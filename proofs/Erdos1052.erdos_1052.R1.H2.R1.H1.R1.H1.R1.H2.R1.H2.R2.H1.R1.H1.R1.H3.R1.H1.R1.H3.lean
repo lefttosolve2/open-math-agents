@@ -1,6 +1,9 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H2_R2_H1_R1_H1_R1_H3_R1_H1_R1
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 10000 in
+section
 
--- Credit: @maxkrut
 
 /-!
 The frontier checker is adapted from AlfredMelson's PR 65066, which builds on
@@ -588,7 +591,6 @@ theorem final_ineq {S Pi N E : ℕ} (hN : 5 ≤ N) (hPi : 0 < Pi)
   rw [e, div_lt_iff₀ (by positivity)]
   linarith
 
-set_option maxRecDepth 8192 in
 theorem low_kill {m : ℕ} {P : Finset ℕ} (C : Ctx P m) {X Y : List ℕ} {N : ℕ}
     (h : St P X Y N) (hchk : lowOk X N = true) : False := by
   obtain ⟨hXP, hXn, -, hcl⟩ := h
@@ -810,7 +812,6 @@ theorem dyadic_order {p k : ℕ} [Fact p.Prime] {w : ZMod p}
 
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (facts prime_dvd_prime_pow exists_prime_mod3 three_dvd_two_pow_add_one)
 
-set_option maxHeartbeats 2000000 in
 theorem forced {P : Finset ℕ} {m : ℕ} (hm : 0 < m)
     (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (h3P : 3 ∉ P)
     (E : (2^m+1)*(1+3^13)*(∏p∈P,(p+1))=2^(m+1)*3^13*(∏p∈P,p))
@@ -861,7 +862,6 @@ theorem forced {P : Finset ℕ} {m : ℕ} (hm : 0 < m)
     exact hCongruence.symm
   exact ⟨q, sin q hq hq2 hn3 hb, hmod, hResidue, sout q hq hq2 hn3 hb⟩
 
-set_option maxHeartbeats 2000000 in
 theorem state {P : Finset ℕ} {m : ℕ} (hm : 0 < m)
     (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (h3P : 3 ∉ P)
     (E : (2^m+1)*(1+3^13)*(∏p∈P,(p+1))=2^(m+1)*3^13*(∏p∈P,p))
@@ -893,7 +893,6 @@ local instance : Cfg := uniformCfg
 
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (facts prime_dvd_prime_pow)
 
-set_option maxHeartbeats 2000000 in
 theorem makeContext {P : Finset ℕ} {m : ℕ} (hm : 512 ≤ m)
     (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (h3P : 3 ∉ P)
     (E : (2^m+1)*(1+3^13)*(∏ p ∈ P, (p+1)) = 2^(m+1)*3^13*(∏ p ∈ P, p))
@@ -1035,8 +1034,6 @@ local instance : Cfg := uniformCfg
 def ex : List ℕ := [3, 23, 47, 53, 71, 257]
 
 def pf1 : List ℕ := [487, 383, 191, 127, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified1 : multi [] ex 1024 pf1 488
     (opens pf1) (succProd pf1) pf1.prod = true := by decide +kernel
 theorem excluded1 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1044,8 +1041,6 @@ theorem excluded1 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   multi_chunk cx _ ex (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified1
 
 def pf2 : List ℕ := [383, 191, 127, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified2 : multi [(pf1, 488)] ex 1024 pf2 384
     (opens pf2) (succProd pf2) pf2.prod = true := by decide +kernel
 theorem excluded2 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1057,8 +1052,6 @@ theorem excluded2 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   ) _ _ _ verified2
 
 def pf3 : List ℕ := [127, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified3 : multi [] ex 1024 pf3 255
     (opens pf3) (succProd pf3) pf3.prod = true := by decide +kernel
 theorem excluded3 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1066,8 +1059,6 @@ theorem excluded3 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   multi_chunk cx _ ex (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified3
 
 def pf4 : List ℕ := [197887, 41023, 15493, 8191, 641, 191, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified4 : multi [] ex 1024 pf4 197888
     (opens pf4) (succProd pf4) pf4.prod = true := by decide +kernel
 theorem excluded4 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1075,8 +1066,6 @@ theorem excluded4 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   multi_chunk cx _ ex (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified4
 
 def pf5 : List ℕ := [131071, 41023, 15493, 8191, 641, 191, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified5 : multi [] ex 1024 pf5 131072
     (opens pf5) (succProd pf5) pf5.prod = true := by decide +kernel
 theorem excluded5 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1084,8 +1073,6 @@ theorem excluded5 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   multi_chunk cx _ ex (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified5
 
 def pf6 : List ℕ := [15493, 8191, 641, 191, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified6 : multi [] ex 1024 pf6 61973
     (opens pf6) (succProd pf6) pf6.prod = true := by decide +kernel
 theorem excluded6 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1093,8 +1080,6 @@ theorem excluded6 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   multi_chunk cx _ ex (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified6
 
 def pf7 : List ℕ := [31231, 16381, 8191, 641, 191, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified7 : multi [] ex 1024 pf7 249849
     (opens pf7) (succProd pf7) pf7.prod = true := by decide +kernel
 theorem excluded7 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1102,8 +1087,6 @@ theorem excluded7 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   multi_chunk cx _ ex (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified7
 
 def pf8 : List ℕ := [15990781, 7995391, 4194271, 197887, 131071, 41023, 16381, 8191, 641, 191, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified8 : multi [] ex 1024 pf8 15990782
     (opens pf8) (succProd pf8) pf8.prod = true := by decide +kernel
 theorem excluded8 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1111,8 +1094,6 @@ theorem excluded8 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   multi_chunk cx _ ex (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified8
 
 def pf9 : List ℕ := [197887, 131071, 41023, 16381, 8191, 641, 191, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified9 : multi [(pf8, 15990782)] ex 1024 pf9 3166193
     (opens pf9) (succProd pf9) pf9.prod = true := by decide +kernel
 theorem excluded9 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1124,8 +1105,6 @@ theorem excluded9 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   ) _ _ _ verified9
 
 def pf10 : List ℕ := [15990781, 7995391, 1048573, 524287, 388111, 131071, 41023, 16381, 8191, 641, 191, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified10 : multi [] ex 1024 pf10 127926249
     (opens pf10) (succProd pf10) pf10.prod = true := by decide +kernel
 theorem excluded10 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1133,8 +1112,6 @@ theorem excluded10 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   multi_chunk cx _ ex (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified10
 
 def pf11 : List ℕ := [255852511, 202637311, 198712831, 84015103, 67108351, 33548287, 7995391, 1048573, 524287, 388111, 131071, 41023, 16381, 8191, 641, 191, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified11 : multi [] ex 1024 pf11 255852512
     (opens pf11) (succProd pf11) pf11.prod = true := by decide +kernel
 theorem excluded11 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1142,8 +1119,6 @@ theorem excluded11 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   multi_chunk cx _ ex (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified11
 
 def pf12 : List ℕ := [198712831, 84015103, 67108351, 33548287, 7995391, 1048573, 524287, 388111, 131071, 41023, 16381, 8191, 641, 191, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified12 : multi [(pf11, 255852512)] ex 1024 pf12 198712832
     (opens pf12) (succProd pf12) pf12.prod = true := by decide +kernel
 theorem excluded12 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1155,8 +1130,6 @@ theorem excluded12 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   ) _ _ _ verified12
 
 def pf13 : List ℕ := [84015103, 67108351, 33548287, 7995391, 1048573, 524287, 388111, 131071, 41023, 16381, 8191, 641, 191, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified13 : multi [(pf12, 198712832)] ex 1024 pf13 84015104
     (opens pf13) (succProd pf13) pf13.prod = true := by decide +kernel
 theorem excluded13 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1168,8 +1141,6 @@ theorem excluded13 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   ) _ _ _ verified13
 
 def pf14 : List ℕ := [67108351, 33548287, 7995391, 1048573, 524287, 388111, 131071, 41023, 16381, 8191, 641, 191, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified14 : multi [(pf13, 84015104)] ex 1024 pf14 67108352
     (opens pf14) (succProd pf14) pf14.prod = true := by decide +kernel
 theorem excluded14 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1181,8 +1152,6 @@ theorem excluded14 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   ) _ _ _ verified14
 
 def pf15 : List ℕ := [7995391, 1048573, 524287, 388111, 131071, 41023, 16381, 8191, 641, 191, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified15 : multi [] ex 1024 pf15 63963129
     (opens pf15) (succProd pf15) pf15.prod = true := by decide +kernel
 theorem excluded15 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1190,8 +1159,6 @@ theorem excluded15 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   multi_chunk cx _ ex (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified15
 
 def pf16 : List ℕ := [15990781, 7995391, 1048573, 524287, 388111, 131071, 41023, 16381, 8191, 641, 191, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified16 : multi [(pf10, 127926249)] ex 1024 pf16 15990782
     (opens pf16) (succProd pf16) pf16.prod = true := by decide +kernel
 theorem excluded16 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1203,8 +1170,6 @@ theorem excluded16 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   ) _ _ _ verified16
 
 def pf17 : List ℕ := [7995391, 1048573, 524287, 388111, 131071, 41023, 16381, 8191, 641, 191, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified17 : multi [(pf16, 15990782), (pf15, 63963129), (pf14, 67108352)] ex 1024 pf17 7995392
     (opens pf17) (succProd pf17) pf17.prod = true := by decide +kernel
 theorem excluded17 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1218,8 +1183,6 @@ theorem excluded17 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   ) _ _ _ verified17
 
 def pf18 : List ℕ := [6209773, 4194271, 3104887, 524287, 388111, 131071, 41023, 16381, 8191, 641, 191, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified18 : multi [] ex 1024 pf18 6209774
     (opens pf18) (succProd pf18) pf18.prod = true := by decide +kernel
 theorem excluded18 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1227,8 +1190,6 @@ theorem excluded18 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   multi_chunk cx _ ex (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified18
 
 def pf19 : List ℕ := [524287, 388111, 131071, 41023, 16381, 8191, 641, 191, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified19 : multi [(pf18, 6209774)] ex 1024 pf19 1048575
     (opens pf19) (succProd pf19) pf19.prod = true := by decide +kernel
 theorem excluded19 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1240,8 +1201,6 @@ theorem excluded19 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   ) _ _ _ verified19
 
 def pf20 : List ℕ := [388111, 131071, 41023, 16381, 8191, 641, 191, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified20 : multi [(pf19, 1048575), (pf17, 7995392)] ex 1024 pf20 388112
     (opens pf20) (succProd pf20) pf20.prod = true := by decide +kernel
 theorem excluded20 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1254,8 +1213,6 @@ theorem excluded20 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   ) _ _ _ verified20
 
 def pf21 : List ℕ := [197887, 41023, 16381, 8191, 641, 191, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified21 : multi [] ex 1024 pf21 197888
     (opens pf21) (succProd pf21) pf21.prod = true := by decide +kernel
 theorem excluded21 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1263,8 +1220,6 @@ theorem excluded21 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   multi_chunk cx _ ex (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified21
 
 def pf22 : List ℕ := [131071, 41023, 16381, 8191, 641, 191, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified22 : multi [(pf20, 388112), (pf9, 3166193)] ex 1024 pf22 131072
     (opens pf22) (succProd pf22) pf22.prod = true := by decide +kernel
 theorem excluded22 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1277,8 +1232,6 @@ theorem excluded22 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   ) _ _ _ verified22
 
 def pf23 : List ℕ := [131071, 16381, 8191, 641, 191, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified23 : multi [] ex 1024 pf23 131072
     (opens pf23) (succProd pf23) pf23.prod = true := by decide +kernel
 theorem excluded23 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1286,8 +1239,6 @@ theorem excluded23 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   multi_chunk cx _ ex (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified23
 
 def pf24 : List ℕ := [16381, 8191, 641, 191, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified24 : multi [(pf22, 131072), (pf21, 197888), (pf23, 131072)] ex 1024 pf24 32763
     (opens pf24) (succProd pf24) pf24.prod = true := by decide +kernel
 theorem excluded24 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1301,8 +1252,6 @@ theorem excluded24 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   ) _ _ _ verified24
 
 def pf25 : List ℕ := [31231, 8191, 641, 191, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified25 : multi [] ex 1024 pf25 31232
     (opens pf25) (succProd pf25) pf25.prod = true := by decide +kernel
 theorem excluded25 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1310,8 +1259,6 @@ theorem excluded25 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   multi_chunk cx _ ex (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified25
 
 def pf26 : List ℕ := [15493, 8191, 641, 191, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified26 : multi [(pf6, 61973), (pf5, 131072), (pf4, 197888)] ex 1024 pf26 15494
     (opens pf26) (succProd pf26) pf26.prod = true := by decide +kernel
 theorem excluded26 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1325,8 +1272,6 @@ theorem excluded26 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   ) _ _ _ verified26
 
 def pf27 : List ℕ := [191, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified27 : multi [] ex 1024 pf27 1529
     (opens pf27) (succProd pf27) pf27.prod = true := by decide +kernel
 theorem excluded27 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1334,8 +1279,6 @@ theorem excluded27 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   multi_chunk cx _ ex (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified27
 
 def pf28 : List ℕ := [191, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified28 : multi [(pf27, 1529)] ex 1024 pf28 765
     (opens pf28) (succProd pf28) pf28.prod = true := by decide +kernel
 theorem excluded28 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1347,8 +1290,6 @@ theorem excluded28 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   ) _ _ _ verified28
 
 def pf29 : List ℕ := [4194271, 1048447, 131071, 8191, 1531, 641, 487, 383, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified29 : multi [] ex 1024 pf29 4194272
     (opens pf29) (succProd pf29) pf29.prod = true := by decide +kernel
 theorem excluded29 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1356,8 +1297,6 @@ theorem excluded29 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   multi_chunk cx _ ex (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified29
 
 def pf30 : List ℕ := [1048447, 131071, 8191, 1531, 641, 487, 383, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified30 : multi [(pf29, 4194272)] ex 1024 pf30 1048448
     (opens pf30) (succProd pf30) pf30.prod = true := by decide +kernel
 theorem excluded30 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1369,8 +1308,6 @@ theorem excluded30 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   ) _ _ _ verified30
 
 def pf31 : List ℕ := [2096893, 1048447, 524287, 197887, 8191, 1531, 641, 487, 383, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified31 : multi [] ex 1024 pf31 2096894
     (opens pf31) (succProd pf31) pf31.prod = true := by decide +kernel
 theorem excluded31 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1378,8 +1315,6 @@ theorem excluded31 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   multi_chunk cx _ ex (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified31
 
 def pf32 : List ℕ := [524221, 262111, 8191, 1531, 641, 487, 383, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified32 : multi [] ex 1024 pf32 524222
     (opens pf32) (succProd pf32) pf32.prod = true := by decide +kernel
 theorem excluded32 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1387,8 +1322,6 @@ theorem excluded32 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   multi_chunk cx _ ex (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified32
 
 def pf33 : List ℕ := [195967, 8191, 1531, 641, 487, 383, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified33 : multi [] ex 1024 pf33 195968
     (opens pf33) (succProd pf33) pf33.prod = true := by decide +kernel
 theorem excluded33 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1396,8 +1329,6 @@ theorem excluded33 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   multi_chunk cx _ ex (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified33
 
 def pf34 : List ℕ := [197887, 8191, 1531, 641, 487, 383, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified34 : multi [(pf31, 2096894)] ex 1024 pf34 197888
     (opens pf34) (succProd pf34) pf34.prod = true := by decide +kernel
 theorem excluded34 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1409,8 +1340,6 @@ theorem excluded34 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   ) _ _ _ verified34
 
 def pf35 : List ℕ := [8191, 1531, 641, 487, 383, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified35 : multi [] ex 1024 pf35 262113
     (opens pf35) (succProd pf35) pf35.prod = true := by decide +kernel
 theorem excluded35 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1418,8 +1347,6 @@ theorem excluded35 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   multi_chunk cx _ ex (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified35
 
 def pf36 : List ℕ := [131071, 8191, 1531, 641, 487, 383, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified36 : multi [(pf30, 1048448)] ex 1024 pf36 131072
     (opens pf36) (succProd pf36) pf36.prod = true := by decide +kernel
 theorem excluded36 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1431,8 +1358,6 @@ theorem excluded36 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   ) _ _ _ verified36
 
 def pf37 : List ℕ := [1531, 641, 487, 383, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified37 : multi [] ex 1024 pf37 12249
     (opens pf37) (succProd pf37) pf37.prod = true := by decide +kernel
 theorem excluded37 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1440,8 +1365,6 @@ theorem excluded37 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   multi_chunk cx _ ex (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified37
 
 def pf38 : List ℕ := [641, 487, 383, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified38 : multi [(pf37, 12249), (pf33, 195968), (pf34, 197888), (pf35, 262113), (pf36, 131072), (pf32, 524222)] ex 1024 pf38 1283
     (opens pf38) (succProd pf38) pf38.prod = true := by decide +kernel
 theorem excluded38 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1458,8 +1381,6 @@ theorem excluded38 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   ) _ _ _ verified38
 
 def pf39 : List ℕ := [6121, 3061, 1531, 487, 383, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified39 : multi [] ex 1024 pf39 6122
     (opens pf39) (succProd pf39) pf39.prod = true := by decide +kernel
 theorem excluded39 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1467,8 +1388,6 @@ theorem excluded39 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   multi_chunk cx _ ex (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified39
 
 def pf40 : List ℕ := [798355423, 112197373, 56098687, 24948607, 524287, 438271, 194911, 24481, 16381, 15583, 12241, 8191, 6121, 6091, 3061, 1531, 1523, 487, 383, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified40 : multi [] ex 1024 pf40 798355424
     (opens pf40) (succProd pf40) pf40.prod = true := by decide +kernel
 theorem excluded40 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1476,8 +1395,6 @@ theorem excluded40 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   multi_chunk cx _ ex (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified40
 
 def pf41 : List ℕ := [202600207, 56098687, 24948607, 524287, 438271, 194911, 24481, 16381, 15583, 12241, 8191, 6121, 6091, 3061, 1531, 1523, 487, 383, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified41 : multi [] ex 1024 pf41 202600208
     (opens pf41) (succProd pf41) pf41.prod = true := by decide +kernel
 theorem excluded41 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1485,8 +1402,6 @@ theorem excluded41 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   multi_chunk cx _ ex (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified41
 
 def pf42 : List ℕ := [56098687, 24948607, 524287, 438271, 194911, 24481, 16381, 15583, 12241, 8191, 6121, 6091, 3061, 1531, 1523, 487, 383, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified42 : multi [(pf41, 202600208)] ex 1024 pf42 112197375
     (opens pf42) (succProd pf42) pf42.prod = true := by decide +kernel
 theorem excluded42 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1498,8 +1413,6 @@ theorem excluded42 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   ) _ _ _ verified42
 
 def pf43 : List ℕ := [24948607, 524287, 438271, 194911, 24481, 16381, 15583, 12241, 8191, 6121, 6091, 3061, 1531, 1523, 487, 383, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified43 : multi [(pf42, 112197375), (pf40, 798355424)] ex 1024 pf43 24948608
     (opens pf43) (succProd pf43) pf43.prod = true := by decide +kernel
 theorem excluded43 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1512,8 +1425,6 @@ theorem excluded43 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   ) _ _ _ verified43
 
 def pf44 : List ℕ := [524287, 438271, 194911, 24481, 16381, 15583, 12241, 8191, 6121, 6091, 3061, 1531, 1523, 487, 383, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified44 : multi [(pf43, 24948608)] ex 1024 pf44 16777185
     (opens pf44) (succProd pf44) pf44.prod = true := by decide +kernel
 theorem excluded44 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1525,8 +1436,6 @@ theorem excluded44 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   ) _ _ _ verified44
 
 def pf45 : List ℕ := [438271, 194911, 24481, 16381, 15583, 12241, 8191, 6121, 6091, 3061, 1531, 1523, 487, 383, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified45 : multi [(pf44, 16777185)] ex 1024 pf45 438272
     (opens pf45) (succProd pf45) pf45.prod = true := by decide +kernel
 theorem excluded45 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1538,8 +1447,6 @@ theorem excluded45 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   ) _ _ _ verified45
 
 def pf46 : List ℕ := [12474367, 524287, 438271, 197887, 24481, 16381, 15583, 12241, 8191, 6121, 6091, 3061, 1531, 1523, 487, 383, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified46 : multi [] ex 1024 pf46 24948735
     (opens pf46) (succProd pf46) pf46.prod = true := by decide +kernel
 theorem excluded46 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1547,8 +1454,6 @@ theorem excluded46 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   multi_chunk cx _ ex (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified46
 
 def pf47 : List ℕ := [112197367, 16777183, 14024671, 524287, 438271, 197887, 24481, 16381, 15583, 12241, 8191, 6121, 6091, 3061, 1531, 1523, 487, 383, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified47 : multi [] ex 1024 pf47 112197368
     (opens pf47) (succProd pf47) pf47.prod = true := by decide +kernel
 theorem excluded47 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1556,8 +1461,6 @@ theorem excluded47 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   multi_chunk cx _ ex (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified47
 
 def pf48 : List ℕ := [16777183, 14024671, 524287, 438271, 197887, 24481, 16381, 15583, 12241, 8191, 6121, 6091, 3061, 1531, 1523, 487, 383, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified48 : multi [(pf47, 112197368)] ex 1024 pf48 16777184
     (opens pf48) (succProd pf48) pf48.prod = true := by decide +kernel
 theorem excluded48 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1569,8 +1472,6 @@ theorem excluded48 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   ) _ _ _ verified48
 
 def pf49 : List ℕ := [14024671, 524287, 438271, 197887, 24481, 16381, 15583, 12241, 8191, 6121, 6091, 3061, 1531, 1523, 487, 383, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified49 : multi [(pf48, 16777184)] ex 1024 pf49 14024672
     (opens pf49) (succProd pf49) pf49.prod = true := by decide +kernel
 theorem excluded49 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1582,8 +1483,6 @@ theorem excluded49 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   ) _ _ _ verified49
 
 def pf50 : List ℕ := [12534271, 524287, 438271, 197887, 24481, 16381, 15583, 12241, 8191, 6121, 6091, 3061, 1531, 1523, 487, 383, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified50 : multi [] ex 1024 pf50 12534272
     (opens pf50) (succProd pf50) pf50.prod = true := by decide +kernel
 theorem excluded50 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1591,8 +1490,6 @@ theorem excluded50 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   multi_chunk cx _ ex (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified50
 
 def pf51 : List ℕ := [16777183, 524287, 438271, 197887, 24481, 16381, 15583, 12241, 8191, 6121, 6091, 3061, 1531, 1523, 487, 383, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified51 : multi [] ex 1024 pf51 16777184
     (opens pf51) (succProd pf51) pf51.prod = true := by decide +kernel
 theorem excluded51 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1600,8 +1497,6 @@ theorem excluded51 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   multi_chunk cx _ ex (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified51
 
 def pf52 : List ℕ := [438271, 197887, 24481, 16381, 15583, 12241, 8191, 6121, 6091, 3061, 1531, 1523, 487, 383, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified52 : multi [(pf49, 14024672), (pf50, 12534272), (pf51, 16777184), (pf46, 24948735)] ex 1024 pf52 438272
     (opens pf52) (succProd pf52) pf52.prod = true := by decide +kernel
 theorem excluded52 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1616,8 +1511,6 @@ theorem excluded52 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   ) _ _ _ verified52
 
 def pf53 : List ℕ := [24481, 16381, 15583, 12241, 8191, 6121, 6091, 3061, 1531, 1523, 487, 383, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified53 : multi [(pf52, 438272)] ex 1024 pf53 195849
     (opens pf53) (succProd pf53) pf53.prod = true := by decide +kernel
 theorem excluded53 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1629,8 +1522,6 @@ theorem excluded53 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   ) _ _ _ verified53
 
 def pf54 : List ℕ := [24481, 16381, 15583, 12241, 8191, 6121, 6091, 3061, 1531, 1523, 487, 383, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified54 : multi [(pf53, 195849), (pf45, 438272)] ex 1024 pf54 97925
     (opens pf54) (succProd pf54) pf54.prod = true := by decide +kernel
 theorem excluded54 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1643,8 +1534,6 @@ theorem excluded54 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   ) _ _ _ verified54
 
 def pf55 : List ℕ := [131071, 109567, 16381, 15583, 12241, 8191, 6121, 6091, 3061, 1531, 1523, 487, 383, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified55 : multi [] ex 1024 pf55 131072
     (opens pf55) (succProd pf55) pf55.prod = true := by decide +kernel
 theorem excluded55 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1652,8 +1541,6 @@ theorem excluded55 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   multi_chunk cx _ ex (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified55
 
 def pf56 : List ℕ := [109567, 97927, 16381, 15583, 12241, 8191, 6121, 6091, 3061, 1531, 1523, 487, 383, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified56 : multi [] ex 1024 pf56 109568
     (opens pf56) (succProd pf56) pf56.prod = true := by decide +kernel
 theorem excluded56 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1661,8 +1548,6 @@ theorem excluded56 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   multi_chunk cx _ ex (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified56
 
 def pf57 : List ℕ := [16381, 15583, 12241, 8191, 6121, 6091, 3061, 1531, 1523, 487, 383, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified57 : multi [] ex 1024 pf57 131049
     (opens pf57) (succProd pf57) pf57.prod = true := by decide +kernel
 theorem excluded57 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1670,8 +1555,6 @@ theorem excluded57 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   multi_chunk cx _ ex (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified57
 
 def pf58 : List ℕ := [16381, 15583, 12241, 8191, 6121, 6091, 3061, 1531, 1523, 487, 383, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified58 : multi [(pf57, 131049), (pf56, 109568), (pf55, 131072), (pf54, 97925)] ex 1024 pf58 16382
     (opens pf58) (succProd pf58) pf58.prod = true := by decide +kernel
 theorem excluded58 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1686,8 +1569,6 @@ theorem excluded58 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   ) _ _ _ verified58
 
 def pf59 : List ℕ := [24481, 15583, 12241, 8191, 6121, 6091, 3061, 1531, 1523, 487, 383, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified59 : multi [] ex 1024 pf59 24482
     (opens pf59) (succProd pf59) pf59.prod = true := by decide +kernel
 theorem excluded59 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1695,8 +1576,6 @@ theorem excluded59 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   multi_chunk cx _ ex (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified59
 
 def pf60 : List ℕ := [16381, 12241, 8191, 6121, 6091, 3061, 1531, 1523, 487, 383, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified60 : multi [] ex 1024 pf60 16382
     (opens pf60) (succProd pf60) pf60.prod = true := by decide +kernel
 theorem excluded60 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1704,8 +1583,6 @@ theorem excluded60 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   multi_chunk cx _ ex (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified60
 
 def pf61 : List ℕ := [6091, 3061, 1531, 1523, 487, 383, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified61 : multi [(pf60, 16382), (pf58, 16382), (pf59, 24482)] ex 1024 pf61 6092
     (opens pf61) (succProd pf61) pf61.prod = true := by decide +kernel
 theorem excluded61 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1719,8 +1596,6 @@ theorem excluded61 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   ) _ _ _ verified61
 
 def pf62 : List ℕ := [1283, 487, 383, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified62 : multi [] ex 1024 pf62 1284
     (opens pf62) (succProd pf62) pf62.prod = true := by decide +kernel
 theorem excluded62 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1728,8 +1603,6 @@ theorem excluded62 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   multi_chunk cx _ ex (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified62
 
 def pf63 : List ℕ := [1523, 487, 383, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified63 : multi [(pf61, 6092)] ex 1024 pf63 1524
     (opens pf63) (succProd pf63) pf63.prod = true := by decide +kernel
 theorem excluded63 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1741,8 +1614,6 @@ theorem excluded63 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   ) _ _ _ verified63
 
 def pf64 : List ℕ := [761, 487, 383, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified64 : multi [] ex 1024 pf64 762
     (opens pf64) (succProd pf64) pf64.prod = true := by decide +kernel
 theorem excluded64 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1750,8 +1621,6 @@ theorem excluded64 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   multi_chunk cx _ ex (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified64
 
 def pf65 : List ℕ := [487, 383, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified65 : multi [(pf64, 762), (pf62, 1284), (pf63, 1524), (pf39, 6122), (pf38, 1283)] ex 1024 pf65 488
     (opens pf65) (succProd pf65) pf65.prod = true := by decide +kernel
 theorem excluded65 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1767,8 +1636,6 @@ theorem excluded65 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   ) _ _ _ verified65
 
 def pf66 : List ℕ := [383, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified66 : multi [] ex 1024 pf66 767
     (opens pf66) (succProd pf66) pf66.prod = true := by decide +kernel
 theorem excluded66 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1776,8 +1643,6 @@ theorem excluded66 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   multi_chunk cx _ ex (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified66
 
 def pf67 : List ℕ := [383, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified67 : multi [(pf65, 488), (pf66, 767)] ex 1024 pf67 384
     (opens pf67) (succProd pf67) pf67.prod = true := by decide +kernel
 theorem excluded67 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1790,8 +1655,6 @@ theorem excluded67 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   ) _ _ _ verified67
 
 def pf68 : List ℕ := [191, 127, 107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified68 : multi [(pf28, 765), (pf26, 15494), (pf24, 32763), (pf7, 249849), (pf25, 31232)] ex 1024 pf68 192
     (opens pf68) (succProd pf68) pf68.prod = true := by decide +kernel
 theorem excluded68 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1807,8 +1670,6 @@ theorem excluded68 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   ) _ _ _ verified68
 
 def pf69 : List ℕ := [107, 31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified69 : multi [(pf68, 192), (pf67, 384)] ex 1024 pf69 108
     (opens pf69) (succProd pf69) pf69.prod = true := by decide +kernel
 theorem excluded69 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
@@ -1821,8 +1682,6 @@ theorem excluded69 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :
   ) _ _ _ verified69
 
 def pf70 : List ℕ := [31, 61, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified70 : multi [(pf69, 108), (pf3, 255), (pf2, 384)] ex 1024 pf70 5
     (opens pf70) (succProd pf70) pf70.prod = true := by decide +kernel
 theorem excluded70 {P : Finset ℕ} {m : ℕ} (cx : Ctx P m) :

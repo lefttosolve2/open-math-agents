@@ -1,4 +1,8 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H3_R1_H2_R1_H1_R3_H2_R1
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 16000 in
+section
 
 /-! Suppliers of three when five is the only repeated odd prime.
 
@@ -23,56 +27,6 @@ namespace OddFiveSupply
 abbrev balance (a e : ℕ) (P : Finset ℕ) : Prop :=
   (2^a+1)*(1+5^e)*∏ p ∈ P,(p+1) = 2^(a+1)*5^e*∏ p ∈ P,p
 end OddFiveSupply
-
-namespace OddFiveFamily
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 hiding H1 H2 H3 main
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1 hiding H1 H2 H3 H4 main
-lemma odd_index_mod_eight{a : ℕ} (hm : a%4=2)
-    (seed : ∀ p, p.Prime → p ∣ 2^a+1 → p%3=2 → p=5) {d : ℕ}
-    (hda : d ∣ a) (ho : d%2=1) : d%8=1 ∨ d%8=3 := by
-  by_contra hgood
-  have h8 : d%8=5 ∨ d%8=7 := by omega
-  have hdiv : 2^(2*d)+1 ∣ 2^a+1 := by
-    rw [Nat.add_comm (2^_), Nat.add_comm (2^a)]
-    exact one_add_pow_dvd_of_odd_mul (mod_of_dvd_two_mod_four hda ho hm)
-  have two3 (i : ℕ) : 2^i%3 = if i%2=0 then 1 else 2 := by
-    induction i with
-    | zero => simp
-    | succ i ih => rw [pow_succ]; split_ifs at ih ⊢ <;> omega
-  have two5 (i : ℕ) : 2^i%5 = match i%4 with | 0 => 1 | 1 => 2 | 2 => 4 | _ => 3 := by
-    induction i with
-    | zero => simp
-    | succ i ih =>
-      rw [pow_succ,Nat.mul_mod,ih]
-      rcases (show i%4=0 ∨ i%4=1 ∨ i%4=2 ∨ i%4=3 by omega) with hi|hi|hi|hi <;>
-        simp [hi,Nat.add_mod]
-  set k := d/2
-  have hdk : d=2*k+1 := by omega
-  set L := 2^(2*k+1)+1-2^(k+1)
-  set M := 2^(2*k+1)+1+2^(k+1)
-  have hle : 2^(k+1) ≤ 2^(2*k+1) := Nat.pow_le_pow_right (by norm_num) (by omega)
-  have hLM : L*M=2^(2*d)+1 := by
-    dsimp [L,M]
-    rw [hdk]
-    zify [show 2^(k+1) ≤ 2^(2*k+1)+1 by omega]
-    have hsquare : ((2:ℤ)^(k+1))^2=2*(2:ℤ)^(2*k+1) := by
-      rw [←pow_mul,←pow_succ']; congr 1; omega
-    have hdouble : (2:ℤ)^(2*(2*k+1))=((2:ℤ)^(2*k+1))^2 := by rw [mul_comm,pow_mul]
-    linarith [hsquare,hdouble]
-  have hm3d : 2^(2*k+1)%3=2 := by rw [two3]; simp
-  have hbad (x : ℕ) (hx : x ∣ 2^(2*d)+1) (hx3 : x%3=2) (hx5 : ¬5 ∣ x) : False := by
-    obtain ⟨p,hp,hpx,hp3⟩ := exists_prime_mod3 x hx3
-    exact hx5 (seed p hp (hpx.trans (hx.trans hdiv)) hp3 ▸ hpx)
-  rcases h8 with h8 | h8
-  · have h3k : 2^(k+1)%3=2 := by rw [two3]; split_ifs <;> omega
-    have h5d : 2^(2*k+1)%5=2 := by rw [two5, show (2*k+1)%4=1 by omega]; rfl
-    have h5k : 2^(k+1)%5=3 := by rw [two5, show (k+1)%4=3 by omega]; rfl
-    apply hbad M (hLM ▸ dvd_mul_left M L) <;> omega
-  · have h3k : 2^(k+1)%3=1 := by rw [two3]; split_ifs <;> omega
-    have h5d : 2^(2*k+1)%5=3 := by rw [two5, show (2*k+1)%4=3 by omega]; rfl
-    have h5k : 2^(k+1)%5=1 := by rw [two5, show (k+1)%4=0 by omega]; rfl
-    apply hbad L (hLM ▸ dvd_mul_right L M) <;> omega
-end OddFiveFamily
 
 /- A bounded supplier of 3 when the five-component consumes 13. The marked
 weight at 3 increases the Graham bound by 7906/7904. The geometric-tail and
@@ -128,8 +82,6 @@ private theorem lw {p c q : ℕ} (X : Finset ℕ) (hc : 0<c)
   rw [heq] at z
   exact Or.inl (z hp h3)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem step {p c : ℕ} (hp : p.Prime) (h3 : ¬3∣p+1)
     (h13 : 13∣p+1 → 1001≤p) (hd : c∣p+1) (hsp : W c≠B c) :
        (1+1/(c:ℚ))*W p ≤ W c := by
@@ -273,8 +225,6 @@ private theorem merge {i : ℕ} {A C : ℚ} (hA : 0≤A)
   change (∏p ∈ Q with J p=i,W p)*(∏p ∈ Q with ¬J p=i,W p) ≤ _ at hh
   rwa [Finset.prod_filter_mul_prod_filter_not] at hh
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem smooth : Bound 1 ((601295421440000/534052262626119)*((640000/634773)*((1000000000/994755249)*((488281250/487207539)*((12500/12499)*((244140625/244117188)*(78125/78122))))))) := by
   apply merge (by norm_num)
   · intro Q hp hf
@@ -356,7 +306,6 @@ theorem thirteen_source {a e : ℕ} {P : Finset ℕ}
   have z := hm.trans (mul_le_mul (mul_le_mul ht hs (by positivity) (by norm_num)) hfull
     (Finset.prod_nonneg fun p hh => (hpos p (hLP hh)).le) (by norm_num))
   norm_num [W,B] at z
-
 
 theorem small_three {a e : ℕ} {P : Finset ℕ} (hP : ∀p∈P,p.Prime ∧ p≠2)
     (E : (2^a+1)*(1+5^e)*∏p∈P,(p+1)=2^(a+1)*5^e*∏p∈P,p)
@@ -552,15 +501,6 @@ theorem binary_bad {a e : ℕ} {P : Finset ℕ} (hP : ∀p∈P,p.Prime ∧ p≠2
   exact no_bad_block hP E nm no2 no5 (fun r rp r2 r5 rd => A r rp r2 (by simpa using r5) (rd.trans dN))
     (fun r rp r2 r5 rs => sq r rp r2 (by simpa using r5) (rs.trans dN)) pr pm pN
 
-theorem all_indices {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
-    (hs : ∀p, p.Prime ∧ p≠2 ∧ p^2∣n ↔ p=5)
-    (he : 5≤n.factorization 5) (ev : n.factorization 5%4=2) (ha : 10≤padicValNat 2 n)
-    {d : ℕ} (da : d∣padicValNat 2 n) (odd : Odd d) : d%8=1 ∨ d%8=3 := by
-  obtain ⟨hP,_,E⟩ := setup hn hs
-  have hm := two_mod_four hn hs he ev ha
-  exact OddFiveFamily.odd_index_mod_eight hm (fun _ => binary_bad hP E hm ev) da (Nat.odd_iff.mp odd)
-
-
 /-- The even five-seed residue lemma is due to adammcarter (H3.R1.H2.R1). -/
 private theorem five_seed_residue {m e : ℕ} {P : Finset ℕ}
     (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
@@ -613,7 +553,6 @@ private theorem five_seed_residue {m e : ℕ} {P : Finset ℕ}
   have hsq : p * p ∣ 1 + 5 ^ e := hU ▸ hs.mul_left 2
   exact S_sq hP (hK5 e) E hp hp2 hp5 ((hsq.mul_left _).mul_right _)
 
-set_option maxHeartbeats 1200000 in
 theorem source_of_supplier {a e q : ℕ} {P : Finset ℕ} (hP : ∀p∈P,p.Prime ∧ p≠2)
     (h5 : 5∉P) (E : OddFiveSupply.balance a e P) (hm : a%4=2) (ev : e%4=2)
     (qP : q∈P) (qd : 3∣q+1) :
@@ -719,8 +658,6 @@ private theorem lw {p c q : ℕ} (X : Finset ℕ) (hc : 0<c)
   rw [heq] at z
   exact Or.inl (z hp h3)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem step {p c : ℕ} (hp : p.Prime) (h3 : ¬3∣p+1)
     (h13 : ¬13∣p+1) (h7 : 7∣p+1 → p=13) (hd : c∣p+1) (hsp : W c≠B c) :
        (1+1/(c:ℚ))*W p ≤ W c := by
@@ -859,8 +796,6 @@ private theorem merge {i : ℕ} {A C : ℚ} (hA : 0≤A)
   change (∏p ∈ Q with J p=i,W p)*(∏p ∈ Q with ¬J p=i,W p) ≤ _ at hh
   rwa [Finset.prod_filter_mul_prod_filter_not] at hh
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem smooth : Bound 1 ((601295421440000/534052262626119)*((640000/634773)*((1000000000/994755249)*((488281250/487207539)*((12500/12499)*((244140625/244117188)*(78125/78122))))))) := by
   apply merge (by norm_num)
   · intro Q hp hf
@@ -892,7 +827,6 @@ private theorem smooth : Bound 1 ((601295421440000/534052262626119)*((640000/634
     have h₂ : (0:ℚ)≤1/(p:ℚ) := by positivity
     linarith) (fun p hh => (wf (hp p hh).two_le).2)
   exact (wt.trans (zleaf_bound (z:=5) (by decide) 7 (by decide) Q hf)).trans (by norm_num)
-
 
 private def G (p : ℕ) : ℚ := (2*(p:ℚ)+2)/(2*(p:ℚ)-1)
 private def V (p : ℕ) : ℚ := if p%3=2 then G p else W p
@@ -1021,7 +955,6 @@ theorem small_three {a e : ℕ} {P : Finset ℕ}
     (Finset.prod_nonneg fun p hh => (hpos p (hLP hh)).le) (by norm_num))
   norm_num [V,W,B] at z
 
-
 end EvenSaturated
 
 /- The saturated sources of 3, 7 and 13 restrict the possible suppliers of 3
@@ -1036,12 +969,9 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1 hiding H1 H2 H3 H4 main
 def feasible : List ℕ := [11,23,29,47,59,113,149,191,227,239,383,443,479,569,599,743,761,887]
 private def excluded : List ℕ := [17,41,53,71,83,89,101,107,131,137,167,173,179,197,233,251,257,263,269,281,293,311,317,347,353,359,389,401,419,431,449,461,467,491,503,509,521,557,563,587,593,617,641,647,653,659,677,683,701,719,773,797,809,821,827,839,857,863,881]
 
-set_option maxRecDepth 16000 in
 private theorem covered : ∀ i : Fin 901, i.val.Prime → i.val≠2 → i.val≠5 →
     3∣i.val+1 → i.val∈feasible ∨ i.val∈excluded := by decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 3000000 in
 theorem filter_supplier {a e q : ℕ} {P : Finset ℕ} (hP : ∀p∈P, p.Prime ∧ p≠2)
     (E : (2^a+1)*(1+5^e)*∏p∈P,(p+1)=2^(a+1)*5^e*∏p∈P,p)
     (ev : e%4=2) (hqP : q∈P) (n5 : q≠5) (q3 : 3∣q+1) (hbound : q≤900) : q∈feasible := by
@@ -1201,27 +1131,6 @@ theorem filter_supplier {a e q : ℕ} {P : Finset ℕ} (hP : ∀p∈P, p.Prime �
 end EvenFiveSuppliers
 
 /- Eleven candidates for the prime supplying three in the large even-exponent family. -/
-namespace EvenFiveSuppliers
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1 hiding H1 H2 H3 H4 main
-
-theorem eleven_suppliers {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
-    (hs : ∀p, p.Prime ∧ p≠2 ∧ p^2∣n ↔ p=5)
-    (he : 10≤n.factorization 5) (ev : n.factorization 5%4=2) (ha : 20≤padicValNat 2 n) :
-    ∃q r : ℕ, q∈([11,23,29,47,59,113,149,191,227,239,383] : List ℕ) ∧
-      q.Prime ∧ q∣n ∧ 3∣q+1 ∧ r.Prime ∧ r∣n ∧ ∃j : ℕ, r+1=(6*j+4)*q := by
-  obtain ⟨hP,h5,E⟩ := setup hn hs
-  obtain ⟨q,hq,three,bound⟩ := EvenSaturated.small_three hP E ha he ev
-  have part := filter_supplier hP E ev hq (fun e => h5 (e ▸ hq)) three (by omega)
-  have chosen : q∈([11,23,29,47,59,113,149,191,227,239,383] : List ℕ) := by
-    simp only [feasible,List.mem_cons,List.not_mem_nil,or_false] at part ⊢
-    omega
-  have hm := EvenMarkedThirteen.two_mod_four hn hs (by omega) ev (by omega)
-  obtain ⟨r,hr,edge,_,_⟩ := EvenMarkedThirteen.source_of_supplier hP h5 E hm ev hq three
-  have divides {x : ℕ} (hx : x∈(n.primeFactors.erase 2).filter (fun p => p∉({5}:Finset ℕ))) : x∣n :=
-    Nat.dvd_of_mem_primeFactors (Finset.mem_of_mem_erase (Finset.mem_filter.mp hx).1)
-  exact ⟨q,r,chosen,(hP q hq).1,divides hq,three,(hP r hr).1,divides hr,edge⟩
-
-end EvenFiveSuppliers
 /- A uniform correction for the one supplier of 3 when it is at least 149. -/
 namespace EvenCapRules
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 hiding H1 H2 H3 main
@@ -1314,8 +1223,6 @@ private def W (p : ℕ) : ℚ :=
   if p=5113 then 20456/20451 else
   B p
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 12000 in
 private theorem wf {p : ℕ} (hp : 2≤p) : 1+1/(p:ℚ)≤W p ∧ W p≤B p := by
   by_cases hx : p∈({3,7,13,19,31,37,61,73,79,127,157,199,313,397,487,499,997,1249,1279,1459,1993,1999,2503,2539,2557,2917,4999,5077,5113} : Finset ℕ)
   · simp only [Finset.mem_insert,Finset.mem_singleton] at hx
@@ -1325,8 +1232,6 @@ private theorem wf {p : ℕ} (hp : 2≤p) : 1+1/(p:ℚ)≤W p ∧ W p≤B p := b
     obtain ⟨h3,h7,h13,h19,h31,h37,h61,h73,h79,h127,h157,h199,h313,h397,h487,h499,h997,h1249,h1279,h1459,h1993,h1999,h2503,h2539,h2557,h2917,h4999,h5077,h5113⟩ := hx
     simpa [W,B,h3,h7,h13,h19,h31,h37,h61,h73,h79,h127,h157,h199,h313,h397,h487,h499,h997,h1249,h1279,h1459,h1993,h1999,h2503,h2539,h2557,h2917,h4999,h5077,h5113] using And.intro (one_add_le_B hp) (le_refl (B p))
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 12000 in
 private theorem nonneg {p : ℕ} (hp : 2≤p) : 0≤W p := by
   have h₁ := (wf hp).1
   have h₂ : (0:ℚ)≤1/(p:ℚ) := by positivity
@@ -1335,8 +1240,6 @@ private theorem nonneg {p : ℕ} (hp : 2≤p) : 0≤W p := by
 private def Good (p : ℕ) : Prop :=
   p.Prime ∧ ¬3∣p+1 ∧ ¬13∣p+1 ∧ (7∣p+1 → p=13)
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 12000 in
 private theorem lw {p c q : ℕ} (X : Finset ℕ) (hc : 0<c) (hp : Good p) (hd : c∣p+1)
     (chk : ∀k : Fin (q/c+1),Good (c*k.val-1) → c*k.val-1∈X) : p∈X ∨ q≤p := by
   by_cases hl : q≤p
@@ -1349,8 +1252,6 @@ private theorem lw {p c q : ℕ} (X : Finset ℕ) (hc : 0<c) (hp : Good p) (hd :
   rw [heq] at z
   exact Or.inl (z hp)
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 12000 in
 private theorem step {p c : ℕ} (hp : Good p) (hd : c∣p+1) (hs : W c≠B c) :
     (1+1/(c:ℚ))*W p≤W c := by
   by_cases hx : c∈({3,7,13,19,31,37,61,73,79,127,157,199,313,397,487,499,997,1249,1279,1459,1993,1999,2503,2539,2557,2917,4999,5077,5113} : Finset ℕ)
@@ -1483,8 +1384,6 @@ private theorem step {p c : ℕ} (hp : Good p) (hd : c∣p+1) (hs : W c≠B c) :
     obtain ⟨h3,h7,h13,h19,h31,h37,h61,h73,h79,h127,h157,h199,h313,h397,h487,h499,h997,h1249,h1279,h1459,h1993,h1999,h2503,h2539,h2557,h2917,h4999,h5077,h5113⟩ := hx
     exact (hs (by simp [W,h3,h7,h13,h19,h31,h37,h61,h73,h79,h127,h157,h199,h313,h397,h487,h499,h997,h1249,h1279,h1459,h1993,h1999,h2503,h2539,h2557,h2917,h4999,h5077,h5113])).elim
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 12000 in
 private theorem fixed_slice {u K : ℕ} (Q X : Finset ℕ) (hu : 3≤u)
     (hp : ∀ p∈Q, p.Prime) (hf : ∀ p∈Q, ∃ k, 1≤k ∧ p+1=2^k*u)
     (hx : ∀ k : Fin (K+1), 1 ≤ k.val → (2^k.val*u-1).Prime → 2^k.val*u-1 ∈ X)
@@ -1533,8 +1432,6 @@ private def Bound (i : ℕ) (A : ℚ) : Prop :=
   ∀ Q : Finset ℕ, (∀ p∈Q,p.Prime) →
     (∀ p∈Q,∃ k j,1≤k ∧ i≤j ∧ p+1=2^k*5^j) → ∏p∈Q,W p ≤ A
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 12000 in
 private theorem merge {i : ℕ} {A C : ℚ} (hA : 0≤A)
     (first : ∀ Q : Finset ℕ, (∀p∈Q,p.Prime) →
        (∀p∈Q, ∃ k,1≤k ∧ p+1=2^k*5^i) → ∏ p∈Q,W p ≤ A)
@@ -1557,8 +1454,6 @@ private theorem merge {i : ℕ} {A C : ℚ} (hA : 0≤A)
   change (∏p ∈ Q with J p=i,W p)*(∏p ∈ Q with ¬J p=i,W p) ≤ _ at hh
   rwa [Finset.prod_filter_mul_prod_filter_not] at hh
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 12000 in
 private theorem smooth : Bound 1 ((2597301565578304867532800000000/2310142739198343090412726181853)*((107374182400000000/106530248164928049)*((1802240000000/1794754746369)*((190000000000000000/189785718027990261)*((250000000000000/249985000224999)*((244140625/244123047)*((312500/312499)*((781250/781249)*(1953125/1953122))))))))) := by
   apply merge (by norm_num)
   · intro Q hp hf
@@ -1599,8 +1494,6 @@ private theorem smooth : Bound 1 ((2597301565578304867532800000000/2310142739198
     linarith) (fun p hh => (wf (hp p hh).two_le).2)
   exact (wt.trans (zleaf_bound (z:=5) (by decide) 9 (by decide) Q hf)).trans (by norm_num)
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 12000 in
 theorem impossible {a e q : ℕ} {P : Finset ℕ} (hP : ∀p∈P,p.Prime ∧ p≠2)
     (h5 : 5∉P) (E : OddFiveSupply.balance a e P) (hm : a%4=2) (ev : e%4=2)
     (ha : 20≤a) (he : 10≤e) (qP : q∈P) (qd : 3∣q+1) (hcase : 149≤q) : False := by
@@ -1682,7 +1575,6 @@ theorem impossible {a e q : ℕ} {P : Finset ℕ} (hP : ∀p∈P,p.Prime ∧ p�
     (Finset.prod_nonneg fun p hh => (hpos p (hLP hh)).le) (by norm_num))
   norm_num [W,B] at z
 
-
 end EvenCaseHigh
 
 /- A finite rational Graham weight table for even five-exponents. -/
@@ -1708,8 +1600,6 @@ private def W (p : ℕ) : ℚ :=
   if p=487 then 4880/4869 else
   B p
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 12000 in
 private theorem wf {p : ℕ} (hp : 2≤p) : 1+1/(p:ℚ)≤W p ∧ W p≤B p := by
   by_cases hx : p∈({3,7,13,19,31,37,61,73,79,127,157,199,313,397,487} : Finset ℕ)
   · simp only [Finset.mem_insert,Finset.mem_singleton] at hx
@@ -1719,8 +1609,6 @@ private theorem wf {p : ℕ} (hp : 2≤p) : 1+1/(p:ℚ)≤W p ∧ W p≤B p := b
     obtain ⟨h3,h7,h13,h19,h31,h37,h61,h73,h79,h127,h157,h199,h313,h397,h487⟩ := hx
     simpa [W,B,h3,h7,h13,h19,h31,h37,h61,h73,h79,h127,h157,h199,h313,h397,h487] using And.intro (one_add_le_B hp) (le_refl (B p))
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 12000 in
 private theorem nonneg {p : ℕ} (hp : 2≤p) : 0≤W p := by
   have h₁ := (wf hp).1
   have h₂ : (0:ℚ)≤1/(p:ℚ) := by positivity
@@ -1729,8 +1617,6 @@ private theorem nonneg {p : ℕ} (hp : 2≤p) : 0≤W p := by
 private def Good (p : ℕ) : Prop :=
   p.Prime ∧ ¬3∣p+1 ∧ ¬13∣p+1 ∧ (7∣p+1 → p=13) ∧ ¬19∣p+1
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 12000 in
 private theorem lw {p c q : ℕ} (X : Finset ℕ) (hc : 0<c) (hp : Good p) (hd : c∣p+1)
     (chk : ∀k : Fin (q/c+1),Good (c*k.val-1) → c*k.val-1∈X) : p∈X ∨ q≤p := by
   by_cases hl : q≤p
@@ -1743,8 +1629,6 @@ private theorem lw {p c q : ℕ} (X : Finset ℕ) (hc : 0<c) (hp : Good p) (hd :
   rw [heq] at z
   exact Or.inl (z hp)
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 12000 in
 private theorem step {p c : ℕ} (hp : Good p) (hd : c∣p+1) (hs : W c≠B c) :
     (1+1/(c:ℚ))*W p≤W c := by
   by_cases hx : c∈({3,7,13,19,31,37,61,73,79,127,157,199,313,397,487} : Finset ℕ)
@@ -1808,8 +1692,6 @@ private theorem step {p c : ℕ} (hp : Good p) (hd : c∣p+1) (hs : W c≠B c) :
     obtain ⟨h3,h7,h13,h19,h31,h37,h61,h73,h79,h127,h157,h199,h313,h397,h487⟩ := hx
     exact (hs (by simp [W,h3,h7,h13,h19,h31,h37,h61,h73,h79,h127,h157,h199,h313,h397,h487])).elim
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 12000 in
 private theorem fixed_slice {u K : ℕ} (Q X : Finset ℕ) (hu : 3≤u)
     (hp : ∀ p∈Q, p.Prime) (hf : ∀ p∈Q, ∃ k, 1≤k ∧ p+1=2^k*u)
     (hx : ∀ k : Fin (K+1), 1 ≤ k.val → (2^k.val*u-1).Prime → 2^k.val*u-1 ∈ X)
@@ -1858,8 +1740,6 @@ private def Bound (i : ℕ) (A : ℚ) : Prop :=
   ∀ Q : Finset ℕ, (∀ p∈Q,p.Prime) →
     (∀ p∈Q,∃ k j,1≤k ∧ i≤j ∧ p+1=2^k*5^j) → ∏p∈Q,W p ≤ A
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 12000 in
 private theorem merge {i : ℕ} {A C : ℚ} (hA : 0≤A)
     (first : ∀ Q : Finset ℕ, (∀p∈Q,p.Prime) →
        (∀p∈Q, ∃ k,1≤k ∧ p+1=2^k*5^i) → ∏ p∈Q,W p ≤ A)
@@ -1882,8 +1762,6 @@ private theorem merge {i : ℕ} {A C : ℚ} (hA : 0≤A)
   change (∏p ∈ Q with J p=i,W p)*(∏p ∈ Q with ¬J p=i,W p) ≤ _ at hh
   rwa [Finset.prod_filter_mul_prod_filter_not] at hh
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 12000 in
 private theorem smooth : Bound 1 ((214748364800000/198960646860711)*((20480000/20316849)*((1000000000/994755249)*((488281250/487207539)*((12500/12499)*((244140625/244117188)*(78125/78122))))))) := by
   apply merge (by norm_num)
   · intro Q hp hf
@@ -1916,8 +1794,6 @@ private theorem smooth : Bound 1 ((214748364800000/198960646860711)*((20480000/2
     linarith) (fun p hh => (wf (hp p hh).two_le).2)
   exact (wt.trans (zleaf_bound (z:=5) (by decide) 7 (by decide) Q hf)).trans (by norm_num)
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 12000 in
 theorem impossible {a e q : ℕ} {P : Finset ℕ} (hP : ∀p∈P,p.Prime ∧ p≠2)
     (h5 : 5∉P) (E : OddFiveSupply.balance a e P) (hm : a%4=2) (ev : e%4=2)
     (ha : 20≤a) (he : 10≤e) (qP : q∈P) (qd : 3∣q+1) (hcase : q=113) : False := by
@@ -2000,7 +1876,6 @@ theorem impossible {a e q : ℕ} {P : Finset ℕ} (hP : ∀p∈P,p.Prime ∧ p�
     (Finset.prod_nonneg fun p hh => (hpos p (hLP hh)).le) (by norm_num))
   norm_num [W,B] at z
 
-
 end EvenCaseOneThirteen
 
 /- Five candidates for the prime supplying three in the large even-exponent family. -/
@@ -2072,7 +1947,6 @@ theorem odd_two_at_least_eleven {a e : ℕ} {P : Finset ℕ}
     exact none3 11 (follows 11 (by decide) (by decide) (by decide) 43 h43 (by decide)) (by decide)
   · subst a
     exact reject9 (by decide)
-
 
 end SpentThreeAnchor
 

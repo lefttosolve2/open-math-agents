@@ -1,12 +1,12 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H3_R1_H2_R2
 import Mathlib
+set_option maxHeartbeats 4000000 in
+section
+set_option maxRecDepth 12000 in
+section
 -- Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H3.R1.H2.R2.H2: shorter proof (unused auxiliary lemmas removed)
--- Credit: @yongukpark
 
 -- Step Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H3.R1.H2.R2.H2
--- Credit: @Cameron-Lyons
--- Adapts the level-24 binary exponent bound by @VestigeClub (merged proof of parent R1.H3.R1.H2).
-
 
 /-!
 # The binary exponent at level 24
@@ -314,38 +314,6 @@ private theorem required_exceeds (B : ℚ) (hB : 8 ≤ B) (u : ℕ) (hu : 2 ≤ 
     (pow_le_pow_right₀ (show 1 ≤ B by linarith) hu)
   linarith
 
-/-- A zero-valuation component supported by an odd geometric block cannot
-attain its required abundance using only Mersenne terminal primes. -/
-theorem no_zero_component {b u : ℕ} (hb : Odd b) (hb3 : 3 ≤ b) (hu : 2 ≤ u)
-    (L : Finset ℕ) (A : ℚ)
-    (value : A=(1+1/(2:ℚ)^b)/(1+1/((2:ℚ)^b)^u))
-    (leaves : ∀ q ∈ L, q.Prime ∧ ∃ e : ℕ, q+1=2^e)
-    (factor_le : ∀ q ∈ L, 1+1/(q:ℚ) ≤ A)
-    (graham : A ≤ ∏ q ∈ L, (((q:ℚ)+1)/(q-1:ℚ))) : False := by
-  let B : ℚ := (2:ℚ)^b
-  have hB : 8 ≤ B := by
-    calc (8:ℚ) = (2:ℚ)^3 := by norm_num
-         _ ≤ B := pow_le_pow_right₀ (by norm_num : (1:ℚ) ≤ 2) hb3
-  have hBpos : 0 < B := by linarith
-  change A=(1+1/B)/(1+1/B^u) at value
-  have hrequired : A < 1+1/B := by
-    rw [value]
-    apply div_lt_self (by positivity)
-    have hi : 0 < 1/B^u := by positivity
-    linarith
-  have hlarge : ∀ q ∈ L, 2^b < q := by
-    intro q hq
-    by_contra! hsmall
-    have hqpos : 0 < (q:ℚ) := by exact_mod_cast (leaves q hq).1.pos
-    have hqB : (q:ℚ) ≤ B := by dsimp [B]; exact_mod_cast hsmall
-    have hi := one_div_le_one_div_of_le hqpos hqB
-    linarith [factor_le q hq]
-  have ht := leaf_bound hb hb3 L (fun q hq =>
-    ⟨(leaves q hq).1, hlarge q hq, (leaves q hq).2⟩)
-  have hA : A ≤ 4*B/(4*B-3) := graham.trans ht
-  have hn := required_exceeds B hB u hu
-  linarith
-
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1
   (exists_child path_bound two_mul_le one_add_le_B B_step two_pow_of_no_odd_prime)
 
@@ -454,7 +422,6 @@ theorem forced_even_forest {b u : ℕ} (hb : Even b) (hb3 : 3 ≤ b) (hu : 2 ≤
       have h : 0 ≤ 1/(i:ℚ) := by positivity
       linarith)
   simpa using h
-
 
 end ForestMersenneTail
 
@@ -624,19 +591,6 @@ namespace EvenLayer
 open Finset
 
 def cubeFactor (k : ℕ) : ℕ := 2^k*(2^k-1)+1
-
-theorem cube_shape (k : ℕ) : cubeFactor k*(2^k+1)=2^(k*3)+1 := by
-  have id (B : ℕ) (hB : 0<B) : (B*(B-1)+1)*(B+1)=B^3+1 := by
-    obtain ⟨r,rfl⟩ := Nat.exists_eq_succ_of_ne_zero hB.ne'
-    simp only [Nat.succ_sub_one,Nat.succ_eq_add_one]
-    ring
-  rw [pow_mul]
-  exact id (2^k) (by positivity)
-
-def layerIndex (b i : ℕ) : ℕ := b*3^i
-
-theorem layer_index_succ (b i : ℕ) : layerIndex b (i+1)=layerIndex b i*3 := by
-  simp only [layerIndex,pow_succ,mul_assoc]
 
 theorem source_coprime {S C D : ℕ} {P : Finset ℕ} (hCD : C*D∣S)
     (simple : ∀ q∈P, ¬q*q∣S) {q : ℕ} (hq : q∈P) (hc : q∣C) : ¬q∣D :=
@@ -908,121 +862,6 @@ theorem factorization {a C J e : ℕ} {Q T : Finset ℕ}
   exact raw
 
 end E5ComponentCharge
-
-namespace CubicChargeGap
-
-/-- The positive dyadic values in a layer with a single ternary factor
-jump from below one to above three halves. -/
-theorem one_charge {b t C : ℕ} {A : ℚ} (hb : 2 ≤ b)
-    (shape : C+2^b=(2^b)^2+1) (hA : 1 ≤ A)
-    (value : A*(C:ℚ)=3*(2:ℚ)^t) : (3/2:ℚ) < A := by
-  have four : (4:ℚ) ≤ 2^b := by
-    calc (4:ℚ) = 2^2 := by norm_num
-      _ ≤ _ := pow_le_pow_right₀ (by norm_num) hb
-  have eq : (C:ℚ)+(2:ℚ)^b=((2:ℚ)^b)^2+1 := by exact_mod_cast shape
-  have cp : (0:ℚ)<C := by nlinarith [sq_nonneg ((2:ℚ)^b-1)]
-  have upper : (C:ℚ) < 2^(b+b) := by
-    rw [pow_add]
-    nlinarith
-  have lower : 3*(2:ℚ)^(b+b) < 4*(C:ℚ) := by
-    rw [pow_add]
-    nlinarith [sq_pos_of_pos (show (0:ℚ) < 2^b-2 by linarith)]
-  by_cases h : t+2 ≤ b+b
-  · have m : (2:ℚ)^(t+2) ≤ 2^(b+b) := pow_le_pow_right₀ (by norm_num) h
-    rw [pow_add] at m
-    norm_num at m
-    have bigger := le_mul_of_one_le_left cp.le hA
-    linarith
-  · have m : (2:ℚ)^(b+b) ≤ 2^(t+1) := pow_le_pow_right₀ (by norm_num) (by omega)
-    rw [pow_succ] at m
-    apply (mul_lt_mul_iff_of_pos_right cp).mp
-    linarith
-
-/-- Abundances multiply on disjoint subsets. The omitted positive prime
-factors only increase the full product. -/
-theorem disjoint_product_le_two {P S T : Finset ℕ} (sP : S⊆P) (tP : T⊆P)
-    (dis : Disjoint S T) (positive : ∀ p∈P,0<p)
-    (total : ∏ p∈P,(((p:ℚ)+1)/p) ≤ 2) :
-    (∏ p∈S,(((p:ℚ)+1)/p)) * (∏ p∈T,(((p:ℚ)+1)/p)) ≤ 2 := by
-  let w (p : ℕ) : ℚ := ((p:ℚ)+1)/p
-  have good (p : ℕ) (hp : p∈P) : 1 ≤ w p := by
-    apply (one_le_div (show (0:ℚ)<p by exact_mod_cast positive p hp)).mpr
-    linarith
-  have sub : S∪T⊆P := Finset.union_subset sP tP
-  have mono := Finset.prod_le_prod_of_subset_of_one_le (f:=w) sub
-    (fun _ hp => zero_le_one.trans (good _ (sub hp))) (fun _ hp _ => good _ hp)
-  rw [Finset.prod_union dis] at mono
-  exact mono.trans total
-
-end CubicChargeGap
-
-namespace NearPowerCharge
-
-private theorem binary_exponent {C d t : ℕ} {A m : ℚ} (j : ℕ)
-    (low : (999:ℚ)*2^d ≤ 1000*(C:ℚ)) (high : (1000:ℚ)*C ≤ 1001*2^d)
-    (hA : 1 ≤ A) (hA2 : A ≤ 2) (value : A*(C:ℚ)=m*(2:ℚ)^t)
-    (below : 1000*m < 999*(2:ℚ)^(j+2)) (above : 2002*(2:ℚ)^j < 1000*m) :
-    d=t+j+1 := by
-  have cp : (0:ℚ) ≤ C := by positivity
-  have positive : (0:ℚ) < 2^t := by positivity
-  have atleast := le_mul_of_one_le_left cp hA
-  have atmost := mul_le_mul_of_nonneg_right hA2 cp
-  have left : ¬t+(j+2)≤d := by
-    intro h
-    have deg : (2:ℚ)^(t+(j+2)) ≤ 2^d := pow_le_pow_right₀ (by norm_num) h
-    rw [pow_add] at deg
-    have vv := mul_lt_mul_of_pos_right below positive
-    nlinarith only [atleast, value, low, deg, vv]
-  have right : ¬d≤t+j := by
-    intro h
-    have deg : (2:ℚ)^d ≤ 2^(t+j) := pow_le_pow_right₀ (by norm_num) h
-    rw [pow_add] at deg
-    have vv := mul_lt_mul_of_pos_right above positive
-    nlinarith only [atmost, value, high, deg, vv]
-  omega
-
-/-- A layer within one part in a thousand of its binary scale has a
-one-charge abundance in the stated narrow interval. -/
-theorem one_charge {C d t : ℕ} {A : ℚ}
-    (low : 999*2^d ≤ 1000*C) (high : 1000*C ≤ 1001*2^d)
-    (hA : 1 ≤ A) (hA2 : A ≤ 2) (value : A*(C:ℚ)=3*(2:ℚ)^t) :
-    (29/20:ℚ) ≤ A ∧ A ≤ 31/20 := by
-  have lo : (999:ℚ)*2^d ≤ 1000*(C:ℚ) := by exact_mod_cast low
-  have hi : (1000:ℚ)*C ≤ 1001*2^d := by exact_mod_cast high
-  have h := binary_exponent 0 lo hi hA hA2 value (by norm_num) (by norm_num)
-  have he : d=t+1 := by omega
-  rw [he,pow_succ] at lo hi
-  have ep : (0:ℚ)<2^t := by positivity
-  have cp : (0:ℚ)<C := by linarith
-  constructor <;> apply (mul_le_mul_iff_of_pos_right cp).mp <;> linarith
-
-/-- A two-charge layer at this scale always falls below eight sevenths. -/
-theorem two_charge {C d t : ℕ} {A : ℚ}
-    (low : 999*2^d ≤ 1000*C) (high : 1000*C ≤ 1001*2^d)
-    (hA : 1 ≤ A) (hA2 : A ≤ 2) (value : A*(C:ℚ)=9*(2:ℚ)^t) :
-    A < (8/7:ℚ) := by
-  have lo : (999:ℚ)*2^d ≤ 1000*(C:ℚ) := by exact_mod_cast low
-  have hi : (1000:ℚ)*C ≤ 1001*2^d := by exact_mod_cast high
-  have h := binary_exponent 2 lo hi hA hA2 value (by norm_num) (by norm_num)
-  have he : d=t+3 := by omega
-  rw [he,pow_add] at lo
-  norm_num at lo
-  have ep : (0:ℚ)<2^t := by positivity
-  have cp : (0:ℚ)<C := by linarith
-  apply (mul_lt_mul_iff_of_pos_right cp).mp
-  linarith
-
-private theorem pow_lower {b : ℕ} (hb : 10 ≤ b) : 1024 ≤ (2:ℕ)^b := by
-  calc 1024 = (2:ℕ)^10 := by decide
-    _ ≤ _ := Nat.pow_le_pow_right (by decide) hb
-
-end NearPowerCharge
-
-namespace E1052FiveLeaves
-
-open Finset
-
-end E1052FiveLeaves
 
 namespace EvenLayer
 open Finset
@@ -1324,8 +1163,6 @@ private theorem parent_bounds (m : ParentCase) {q : ℕ} (hq : q.Prime) (hnot : 
   · rw [parent_default m active hnot]
     exact ⟨one_add_le_B hq.two_le,le_rfl⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem parent_steps (m : ParentCase) :
     ∀ q∈parentActive, q∉denied m →
     (∀ k : Fin 16, (q*k.val-1).Prime →
@@ -1336,8 +1173,6 @@ private theorem parent_steps (m : ParentCase) :
   rcases hq with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;>
     cases m <;> first | exact False.elim (allowed (by decide)) | decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem parent_step (m : ParentCase) {p q : ℕ}
     (hp : p.Prime) (hpnot : p∉denied m) (hqnot : q∉denied m)
     (hd : q∣p+1) (hne : parentWeight m q≠cap q) :
@@ -1817,37 +1652,6 @@ private lemma large_step {p q : ℕ} (pr : p.Prime) (hp3 : p≠3) (hp31 : p≠31
     exact (mul_le_mul_of_nonneg_left (large_le_eleven p) (by positivity)).trans
       (eleven_step pr hp3 hp31 hq3 hq31 hd diff)
 
-private lemma at_most_two {T : Finset ℕ}
-    (hp : ∀ q∈T, q.Prime ∧ q≠2 ∧ q≠3 ∧ q≠31 ∧ 3∣q+1)
-    (budget : ∑ q∈T,(q+1).factorization 3≤2) :
-    ∏ q∈T,largeWeight q ≤ (112/85)*(9/8) := by
-  let v (q : ℕ) := (q+1).factorization 3
-  let R : ℚ := 9/8
-  let corr : ℚ := (112/85)/R
-  have each (q : ℕ) (h : q∈T) :
-      largeWeight q ≤ R^(v q)*(if q=5 then corr else 1) := by
-    obtain ⟨pr,n2,n3,n31,hd⟩ := hp q h
-    by_cases five : q=5
-    · subst q; decide +kernel
-    rw [if_neg five,mul_one]
-    have vv := Nat.prime_three.factorization_pos_of_dvd (by omega : q+1≠0) hd
-    have init : largeWeight q≤R := by
-      by_cases big : 17≤q
-      · exact ((large_bounds pr n3 n31).2.trans (cap_mono (by decide : 2≤17) big)).trans
-          (by norm_num [cap,R])
-      · have chk : ∀ q:Fin 17, q.val.Prime → q.val≠2 → q.val≠3 → q.val≠5 →
-            3∣q.val+1 → largeWeight q.val≤R := by decide +kernel
-        exact chk ⟨q,by omega⟩ pr n2 n3 five hd
-    exact init.trans (by simpa using pow_le_pow_right₀ (by norm_num [R] : 1≤R) vv)
-  have nonneg (q : ℕ) (h : q∈T) : 0≤largeWeight q := by
-    obtain ⟨pr,_,n3,n31,_⟩ := hp q h
-    exact (by positivity : (0:ℚ)≤1+1/(q:ℚ)).trans (large_bounds pr n3 n31).1
-  have bound := prod_le_prod nonneg each
-  rw [prod_mul_distrib,prod_pow_eq_pow_sum,prod_ite_eq'] at bound
-  have hs : R^(∑ q∈T,v q)≤R^2 := pow_le_pow_right₀ (by norm_num [R]) budget
-  by_cases h : 5∈T <;> simp only [h,if_true,if_false,mul_one] at bound <;>
-    norm_num [R,corr] at hs bound ⊢ <;> linarith
-
 end E1052FiveLeaves
 
 namespace E1052FiveLeaves
@@ -1939,8 +1743,6 @@ private theorem low_bounds (mode : Bool) {p : ℕ} (pr : p.Prime) (n3 : p≠3) (
   · subst p; cases mode <;> decide +kernel
   simpa [lowWeight,e,f,h,m] using (large_bounds pr n3 n31).1
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem low_step (mode : Bool) {p q : ℕ} (pr : p.Prime) (n3 : p≠3) (n31 : p≠31)
     (n257 : p≠257) (n131 : p≠131) (n43 : mode=true → p≠43) (q3 : q≠3) (q31 : q≠31)
     (dvd : q∣p+1) (diff : lowWeight mode q≠cap q) :
@@ -2103,8 +1905,6 @@ private theorem term_bounds (mode : Bool) {p : ℕ} (pr : p.Prime) (n3 : p≠3) 
   simp only [terminalWeight,if_neg x,if_neg y,if_neg w]
   exact ⟨(large_bounds pr n3 n31).1,le_rfl⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem term_step (mode : Bool) {p q : ℕ} (pr : p.Prime) (n3 : p≠3) (n31 : p≠31)
     (n43 : mode=true → p≠43) (q3 : q≠3) (q31 : q≠31)
     (dvd : q∣p+1) (diff : terminalWeight mode q≠cap q) :
@@ -2941,8 +2741,6 @@ private theorem node8 {Q : Finset ℕ} (v : Inputs Q) (sub : ({11,47} : Finset �
     (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   exact (not_lt_of_ge v.lower) (bounded.trans_lt (by decide +kernel))
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem node7 {Q : Finset ℕ} (v : Inputs Q) (sub : ({11,47,127} : Finset ℕ) ⊆ Q)
     (ban : Disjoint Q ({3,5,7,31,61,751,1033} : Finset ℕ)) : False := by
   have confined (p : ℕ) (hp : p∈Q) (pay : 3∣p+1) : p∈({11,47,127} : Finset ℕ) := by
@@ -2952,8 +2750,6 @@ private theorem node7 {Q : Finset ℕ} (v : Inputs Q) (sub : ({11,47,127} : Fins
     (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   exact (not_lt_of_ge v.lower) (bounded.trans_lt (by decide +kernel))
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem node6 {Q : Finset ℕ} (v : Inputs Q) (sub : ({11,47,127,1033} : Finset ℕ) ⊆ Q)
     (ban : Disjoint Q ({3,5,7,31,61,751} : Finset ℕ)) : False := by
   have confined (p : ℕ) (hp : p∈Q) (pay : 3∣p+1) : p∈({11,47,127,1033} : Finset ℕ) := by
@@ -2973,8 +2769,6 @@ private theorem node5 {Q : Finset ℕ} (v : Inputs Q) (sub : ({11,47,127} : Fins
     rw [show ({3,5,7,31,61,751,1033} : Finset ℕ)=insert 1033 ({3,5,7,31,61,751} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨h,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem node4 {Q : Finset ℕ} (v : Inputs Q) (sub : ({11,47,127,751} : Finset ℕ) ⊆ Q)
     (ban : Disjoint Q ({3,5,7,31,61,6007} : Finset ℕ)) : False := by
   have confined (p : ℕ) (hp : p∈Q) (pay : 3∣p+1) : p∈({11,47,127,751} : Finset ℕ) := by
@@ -2984,8 +2778,6 @@ private theorem node4 {Q : Finset ℕ} (v : Inputs Q) (sub : ({11,47,127,751} : 
     (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   exact (not_lt_of_ge v.lower) (bounded.trans_lt (by decide +kernel))
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem node3 {Q : Finset ℕ} (v : Inputs Q) (sub : ({11,47,127,751,6007} : Finset ℕ) ⊆ Q)
     (ban : Disjoint Q ({3,5,7,31,61} : Finset ℕ)) : False := by
   have confined (p : ℕ) (hp : p∈Q) (pay : 3∣p+1) : p∈({11,47,127,751,6007} : Finset ℕ) := by
@@ -3134,7 +2926,6 @@ private theorem quotient_charge {C d t : ℕ} {A m L U : ℚ} (j : ℕ)
     have h2 := mul_le_mul_of_nonneg_right right ep.le
     nlinarith only [h1,h2,value]
 
-
 /-- One-sided abundance bounds for every odd geometric quotient. -/
 theorem geometric_charge_bands {b u t v C : ℕ} {A : ℚ} (hb : 51≤b) (hu : 2≤u)
     (shape : C*(2^b+1)=2^(b*u)+1) (lo : 1≤A) (hi : A≤2)
@@ -3171,8 +2962,6 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1
 
 /- The complementary base component, including a paying binary source prime,
 for an arbitrary geometric quotient. -/
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem base_for_quotient {a b k C : ℕ} {Q U : Finset ℕ}
     (qp : ∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3)
     (E : (2^a+1)*256*(∏p∈Q,(p+1))=2^(a+1)*243*(∏p∈Q,p))
@@ -3420,11 +3209,6 @@ theorem level_bound (free : QuotientFreedom) {B : ℕ} (bigB : 51≤B)
   exact blocked (Nat.prime_of_pow_sub_one_prime (by omega) prime).2
 
 end E5ExactLevels
-
-namespace E5ExactLevels
-
-end E5ExactLevels
-
 
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H3_R1_H2_R2.H2 := by
   refine ⟨0, fun n perfect repeat3 val3 residue p hp hdvd => ?_⟩
