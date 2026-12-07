@@ -235,6 +235,25 @@ private theorem add_order_equal {a b : ℕ} (ha : 0 < a) (hb : 0 < b)
     ⟨j, by rw [hA, hB, ← mul_add, hj, pow_succ]; ring⟩
   exact (padicValNat_dvd_iff_le (by omega : a + b ≠ 0)).mp hsum
 
+-- Recover the exact excess by dividing both terms by their common prime power.
+private theorem padicValNat_add_diag {p : ℕ} [Fact p.Prime] {f g : ℕ} (hf : f ≠ 0) (hg : g ≠ 0)
+    (hm : padicValNat p f = padicValNat p g) :
+    padicValNat p (f + g)
+      = padicValNat p f
+        + padicValNat p (f / p ^ padicValNat p f + g / p ^ padicValNat p f) := by
+  have hp0 : 0 < p ^ padicValNat p f := pow_pos (Fact.out : p.Prime).pos _
+  have hp1 : p ≠ 1 := (Fact.out : p.Prime).one_lt.ne'
+  have hdf : p ^ padicValNat p f ∣ f := (Nat.pow_dvd_iff_le_padicValNat hp1 hf).mpr le_rfl
+  have hdg : p ^ padicValNat p f ∣ g := (Nat.pow_dvd_iff_le_padicValNat hp1 hg).mpr hm.le
+  have hsum : f + g
+      = p ^ padicValNat p f * (f / p ^ padicValNat p f + g / p ^ padicValNat p f) := by
+    rw [Nat.mul_add, Nat.mul_div_cancel' hdf, Nat.mul_div_cancel' hdg]
+  have haf : 1 ≤ f / p ^ padicValNat p f :=
+    (Nat.one_le_div_iff hp0).mpr (Nat.le_of_dvd (by omega) hdf)
+  have hab0 : f / p ^ padicValNat p f + g / p ^ padicValNat p f ≠ 0 :=
+    (Nat.add_pos_left haf _).ne'
+  rw [hsum, padicValNat.mul hp0.ne' hab0, padicValNat.prime_pow]
+
 /-- Unequal orders give the smaller order exactly. -/
 def H1 : Prop :=
   ∀ a b x y p k t : ℕ, 0 < a → 1 < b → 2 < x → 2 < y → 2 < k →
@@ -255,7 +274,10 @@ def H2 : Prop :=
     (∀ s : ℕ, 1 ≤ s → s + 2 ≤ x → 2 ^ s ∣ y → Nat.ModEq (2 ^ (s + 2)) p 1) →
     let u := x * padicValNat 2 a
     let v := padicValNat 2 (b - 1) + padicValNat 2 (b + 1) + padicValNat 2 y - 1
-    u = v → u < padicValNat 2 (p - 1) → a ^ x + b ^ y ≠ p ^ k
+    u = v → u < padicValNat 2 (p - 1) →
+    padicValNat 2 (p - 1) =
+      u + padicValNat 2 (a ^ x / 2 ^ u + (b ^ y - 1) / 2 ^ u) →
+    a ^ x + b ^ y ≠ p ^ k
 
 theorem main : H1 → H2 → OMA.R_BealConjecture_beal_conjecture_R2_H1_R1_H2_R1.H2 := by
   intro h1 h2 a b x y p k t ha hb hx hy hk hab hae hbo ha2 hb2 hp hp' ht hg hko hmod heq
@@ -288,9 +310,11 @@ theorem main : H1 → H2 → OMA.R_BealConjecture_beal_conjecture_R2_H1_R1_H2_R1
       padicValNat 2 (b - 1) + padicValNat 2 (b + 1) + padicValNat 2 y - 1 := by omega
   by_cases horders : padicValNat 2 (a ^ x) = padicValNat 2 (b ^ y - 1)
   · have hc := add_order_equal hAp hBp horders
-    rw [hsum, hpk, hvalA] at hc
+    have hexact := padicValNat_add_diag hAp.ne' hBp.ne' horders
+    rw [hsum, hpk, hvalA] at hc hexact
     rw [hvalA, hvalB'] at horders
-    exact h2 a b x y p k t ha hb1 hx hy hk hab hae hbo ha2 hb2 hp hp' ht hg hko hmod horders hc heq
+    exact h2 a b x y p k t ha hb1 hx hy hk hab hae hbo ha2 hb2 hp hp' ht hg hko hmod
+      horders hc hexact heq
   · have hc : padicValNat 2 (a ^ x + (b ^ y - 1)) =
         min (padicValNat 2 (a ^ x)) (padicValNat 2 (b ^ y - 1)) := by
       rcases lt_or_gt_of_ne horders with hlt | hgt
