@@ -1,5 +1,5 @@
 import OMAStatements.S_mo_419063
-open Polynomial
+open PowerSeries
 
 -- Problem: Linear combinations of geometric series
 -- Upstream: formal-conjectures statements/mo-419063.lean:0 (declaration OMA.S_mo_419063.main)
@@ -12,39 +12,39 @@ open OMA.S_mo_419063
 
 /-- `a` has a rational generating function `P / Q` with `Q(1) ≠ 0`. -/
 def Rat1 (a : ℕ → ℂ) : Prop :=
-  ∃ Q P : Polynomial ℂ, Q.eval 1 ≠ 0 ∧ (Q : PowerSeries ℂ) * PowerSeries.mk a = (P : PowerSeries ℂ)
+  ∃ Q P : Polynomial ℂ, Q.eval 1 ≠ 0 ∧ (Q : PowerSeries ℂ) * mk a = (P : PowerSeries ℂ)
 
-theorem mk_add (a b : ℕ → ℂ) : PowerSeries.mk (a + b) = PowerSeries.mk a + PowerSeries.mk b := by
+theorem mk_add (a b : ℕ → ℂ) : mk (a + b) = mk a + mk b := by
   ext n; simp
 
 theorem mk_smul (c : ℂ) (a : ℕ → ℂ) :
-    PowerSeries.mk (c • a) = PowerSeries.C c * PowerSeries.mk a := by
+    mk (c • a) = C c * mk a := by
   ext n; simp
 
 theorem mk_conv (a b : ℕ → ℂ) :
-    PowerSeries.mk (conv a b) = PowerSeries.mk a * PowerSeries.mk b := by
-  ext n; simp [conv, PowerSeries.coeff_mul]
+    mk (conv a b) = mk a * mk b := by
+  ext n; simp [conv, coeff_mul]
 
 theorem mk_geom (z : ℂ) :
-    ((1 - C z * X : Polynomial ℂ) : PowerSeries ℂ) *
-      PowerSeries.mk (fun n => z ^ n) = ((1 : Polynomial ℂ) : PowerSeries ℂ) := by
+    ((1 - Polynomial.C z * Polynomial.X : Polynomial ℂ) : PowerSeries ℂ) *
+      mk (fun n => z ^ n) = ((1 : Polynomial ℂ) : PowerSeries ℂ) := by
   ext n
   rcases n with _ | n
   · simp [sub_mul]
-  · simp [sub_mul, mul_assoc, PowerSeries.coeff_succ_X_mul, pow_succ]
+  · simp [sub_mul, mul_assoc, coeff_succ_X_mul, pow_succ]
     ring
 
 /-- Two representations give the same value at `1`. -/
 theorem indep {a : ℕ → ℂ} {Q P Q' P' : Polynomial ℂ}
-    (h : (Q : PowerSeries ℂ) * PowerSeries.mk a = P)
-    (h' : (Q' : PowerSeries ℂ) * PowerSeries.mk a = P') (hQ : Q.eval 1 ≠ 0)
+    (h : (Q : PowerSeries ℂ) * mk a = P)
+    (h' : (Q' : PowerSeries ℂ) * mk a = P') (hQ : Q.eval 1 ≠ 0)
     (hQ' : Q'.eval 1 ≠ 0) : P.eval 1 / Q.eval 1 = P'.eval 1 / Q'.eval 1 := by
   have e : Q' * P = Q * P' := by
-    apply coe_injective
-    rw [coe_mul, coe_mul, ← h, ← h']
+    apply Polynomial.coe_injective
+    rw [Polynomial.coe_mul, Polynomial.coe_mul, ← h, ← h']
     ring
-  have e1 := congrArg (eval 1) e
-  simp only [eval_mul] at e1
+  have e1 := congrArg (Polynomial.eval 1) e
+  simp only [Polynomial.eval_mul] at e1
   rw [div_eq_div_iff hQ hQ']
   linear_combination e1
 
@@ -54,7 +54,7 @@ noncomputable def sval (a : ℕ → ℂ) : ℂ :=
     (Classical.choose h).eval 1 else 0
 
 theorem sval_eq {a : ℕ → ℂ} {Q P : Polynomial ℂ} (hQ : Q.eval 1 ≠ 0)
-    (h : (Q : PowerSeries ℂ) * PowerSeries.mk a = P) : sval a = P.eval 1 / Q.eval 1 := by
+    (h : (Q : PowerSeries ℂ) * mk a = P) : sval a = P.eval 1 / Q.eval 1 := by
   have hr : Rat1 a := ⟨Q, P, hQ, h⟩
   rw [sval, dif_pos hr]
   obtain ⟨h1, h2⟩ := Classical.choose_spec (Classical.choose_spec hr)
@@ -62,28 +62,28 @@ theorem sval_eq {a : ℕ → ℂ} {Q P : Polynomial ℂ} (hQ : Q.eval 1 ≠ 0)
 
 section reps
 variable {a b : ℕ → ℂ} {Q1 P1 Q2 P2 : Polynomial ℂ}
-  (e1 : (Q1 : PowerSeries ℂ) * PowerSeries.mk a = P1)
-  (e2 : (Q2 : PowerSeries ℂ) * PowerSeries.mk b = P2)
+  (e1 : (Q1 : PowerSeries ℂ) * mk a = P1)
+  (e2 : (Q2 : PowerSeries ℂ) * mk b = P2)
 include e1 e2
 
-theorem rep_add : ((Q1 * Q2 : Polynomial ℂ) : PowerSeries ℂ) * PowerSeries.mk (a + b) =
+theorem rep_add : ((Q1 * Q2 : Polynomial ℂ) : PowerSeries ℂ) * mk (a + b) =
     ((Q2 * P1 + Q1 * P2 : Polynomial ℂ) : PowerSeries ℂ) := by
-  rw [mk_add, coe_mul, coe_add, coe_mul, coe_mul,
+  rw [mk_add, Polynomial.coe_mul, Polynomial.coe_add, Polynomial.coe_mul, Polynomial.coe_mul,
     ← e1, ← e2]
   ring
 
-theorem rep_conv : ((Q1 * Q2 : Polynomial ℂ) : PowerSeries ℂ) * PowerSeries.mk (conv a b) =
+theorem rep_conv : ((Q1 * Q2 : Polynomial ℂ) : PowerSeries ℂ) * mk (conv a b) =
     ((P1 * P2 : Polynomial ℂ) : PowerSeries ℂ) := by
-  rw [mk_conv, coe_mul, coe_mul, ← e1, ← e2]
+  rw [mk_conv, Polynomial.coe_mul, Polynomial.coe_mul, ← e1, ← e2]
   ring
 
 end reps
 
 theorem rep_smul (c : ℂ) {a : ℕ → ℂ} {Q P : Polynomial ℂ}
-    (e : (Q : PowerSeries ℂ) * PowerSeries.mk a = P) :
-    (Q : PowerSeries ℂ) * PowerSeries.mk (c • a) = ((C c * P : Polynomial ℂ) :
+    (e : (Q : PowerSeries ℂ) * mk a = P) :
+    (Q : PowerSeries ℂ) * mk (c • a) = ((Polynomial.C c * P : Polynomial ℂ) :
       PowerSeries ℂ) := by
-  rw [mk_smul, coe_mul, coe_C, ← e]
+  rw [mk_smul, Polynomial.coe_mul, Polynomial.coe_C, ← e]
   ring
 
 theorem eval_mul_ne {Q1 Q2 : Polynomial ℂ} (h1 : Q1.eval 1 ≠ 0) (h2 : Q2.eval 1 ≠ 0) :
@@ -116,13 +116,13 @@ noncomputable def sig : V →ₗ[ℂ] ℂ where
     rintro ⟨a, ⟨Q1, P1, h1, e1⟩⟩ ⟨b, ⟨Q2, P2, h2, e2⟩⟩
     show sval (a + b) = sval a + sval b
     rw [sval_eq (eval_mul_ne h1 h2) (rep_add e1 e2), sval_eq h1 e1, sval_eq h2 e2]
-    simp only [eval_mul, eval_add]
+    simp only [Polynomial.eval_mul, Polynomial.eval_add]
     field_simp
   map_smul' := by
     rintro c ⟨a, ⟨Q, P, h, e⟩⟩
     show sval (c • a) = c • sval a
     rw [sval_eq h (rep_smul c e), sval_eq h e]
-    simp only [eval_mul, eval_C, smul_eq_mul]
+    simp only [Polynomial.eval_mul, Polynomial.eval_C, smul_eq_mul]
     ring
 
 end OMA.P_mo_419063
@@ -131,9 +131,9 @@ open OMA.P_mo_419063 in
 theorem OMA.solution : type_of% @OMA.S_mo_419063.main := by
   refine ⟨V, sig, ?_, ?_, ?_⟩
   · intro z hz
-    have hQ : (1 - C z * X : Polynomial ℂ).eval 1 ≠ 0 := by
-      simp only [eval_sub, eval_one, eval_mul,
-        eval_C, eval_X, mul_one]
+    have hQ : (1 - Polynomial.C z * Polynomial.X : Polynomial ℂ).eval 1 ≠ 0 := by
+      simp only [Polynomial.eval_sub, Polynomial.eval_one, Polynomial.eval_mul,
+        Polynomial.eval_C, Polynomial.eval_X, mul_one]
       exact sub_ne_zero.mpr (Ne.symm hz)
     refine ⟨⟨_, _, hQ, mk_geom z⟩, ?_⟩
     show sval _ = _
@@ -144,6 +144,5 @@ theorem OMA.solution : type_of% @OMA.S_mo_419063.main := by
   · rintro ⟨a, ⟨Q1, P1, h1, e1⟩⟩ ⟨b, ⟨Q2, P2, h2, e2⟩⟩ _
     show sval (OMA.S_mo_419063.conv a b) = sval a * sval b
     rw [sval_eq (eval_mul_ne h1 h2) (rep_conv e1 e2), sval_eq h1 e1, sval_eq h2 e2]
-    simp only [eval_mul]
+    simp only [Polynomial.eval_mul]
     field_simp
-
