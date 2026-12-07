@@ -2,7 +2,6 @@ import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1_H3_
 import Mathlib
 
 -- Step Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.R1.H3.R1.H2.R1.H2.R1.H2.R2.H4.R1.H4.R1.H1: hypothesis H1 of reduction Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.R1.H3.R1.H2.R1.H2.R1.H2.R2.H4.R1.H4.R1
--- Credit: @ReSparkOS
 -- The class is empty, so A = 0 works: a is an odd multiple of 1112, so 2^1112 + 1 divides 2^a + 1.
 -- Forced simple primes of n: 934309676929 (prime factor of 2^1112 + 1); 19 <- 37 <- 934309676929 (prime factor of 2^1112 + 1).
 -- Contradiction: 5 divides both 934309676929 + 1 and 19 + 1, while every odd prime other than 3 occurs
@@ -12,6 +11,11 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (kernel_balance_one facts prime_d
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1 (two_pow_add_one_dvd_of_odd_mul)
 
 namespace OMA.Helpers
+
+theorem pne {p q e x : ℕ} {a : ZMod p} (he : (p - 1) / q = e := by norm_num)
+    (h2 : a ^ e = ((x : ℕ) : ZMod p) := by (push_cast; reduce_mod_char)) (hx : x % p ≠ 1 % p := by norm_num) :
+    a ^ ((p - 1) / q) ≠ 1 := by
+  rw [he, h2]; exact zmod_ne_one hx
 
 theorem prime_934309676929 : Nat.Prime 934309676929 := by
   refine lucas_primality 934309676929 (11 : ZMod 934309676929) ?_ (fun q hq hd => ?_)
@@ -24,36 +28,16 @@ theorem prime_934309676929 : Nat.Prime 934309676929 := by
     rcases hx with rfl | rfl | rfl | rfl
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
-      rw [show (934309676929 - 1) / 2 = 467154838464 from by norm_num]
-      have h2 : (11 : ZMod 934309676929) ^ 467154838464 = ((934309676928 : ℕ) : ZMod 934309676929) := by
-        push_cast
-        reduce_mod_char
-      rw [h2]
-      exact zmod_ne_one (by norm_num)
+      exact pne (e := 467154838464) (x := 934309676928)
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
-      rw [show (934309676929 - 1) / 3 = 311436558976 from by norm_num]
-      have h2 : (11 : ZMod 934309676929) ^ 311436558976 = ((317360937318 : ℕ) : ZMod 934309676929) := by
-        push_cast
-        reduce_mod_char
-      rw [h2]
-      exact zmod_ne_one (by norm_num)
+      exact pne (e := 311436558976) (x := 317360937318)
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
-      rw [show (934309676929 - 1) / 139 = 6721652352 from by norm_num]
-      have h2 : (11 : ZMod 934309676929) ^ 6721652352 = ((470804485640 : ℕ) : ZMod 934309676929) := by
-        push_cast
-        reduce_mod_char
-      rw [h2]
-      exact zmod_ne_one (by norm_num)
+      exact pne (e := 6721652352) (x := 470804485640)
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
-      rw [show (934309676929 - 1) / 17504303 = 53376 from by norm_num]
-      have h2 : (11 : ZMod 934309676929) ^ 53376 = ((411631959599 : ℕ) : ZMod 934309676929) := by
-        push_cast
-        reduce_mod_char
-      rw [h2]
-      exact zmod_ne_one (by norm_num)
+      exact pne (e := 53376) (x := 411631959599)
 
 /-- `a` is not an odd multiple of `1112` when a power of `3` is the only repeated odd prime power. -/
 theorem k_d1112 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
