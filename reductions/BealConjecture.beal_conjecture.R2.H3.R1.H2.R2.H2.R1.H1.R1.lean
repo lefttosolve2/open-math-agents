@@ -1,4 +1,5 @@
 import OMAReductions.R_BealConjecture_beal_conjecture_R2_H3_R1_H2_R2_H2_R1
+import Mathlib
 
 -- Credit: @Cylonyx
 
@@ -126,6 +127,41 @@ private theorem twice_power_mod_three {k : ℕ} (hk : k % 2 = 1) : 2 ^ k % 3 = 2
     simpa only [Nat.cast_pow, Nat.cast_ofNat] using hc
   simpa only [ZMod.val_natCast, show (2 : ZMod 3).val = 2 by decide] using congrArg ZMod.val hh
 
+-- Prime-residue restriction from the local dyadic height theorem.
+private theorem prime_dvd_dyadic_height_of_nonpower {r a b q k ℓ : ℕ}
+    (hr : r.Prime) (hℓ : ℓ.Prime) (hdiv : r ∣ ℓ - 1)
+    (h2 : (2 : ZMod ℓ) ^ ((ℓ - 1) / r) ≠ 1)
+    (hq : 0 < q) (hb : ℓ ∣ b) (he : a ^ r + b ^ q = 2 ^ k) : r ∣ k := by
+  have : Fact ℓ.Prime := ⟨hℓ⟩
+  have : Fact r.Prime := ⟨hr⟩
+  have hdegree : r * ((ℓ - 1) / r) = ℓ - 1 := by
+    rw [Nat.mul_comm, Nat.div_mul_cancel hdiv]
+  have htwo : (2 : ZMod ℓ) ≠ 0 := by
+    change ((2 : ℕ) : ZMod ℓ) ≠ 0
+    intro h
+    have hdvd := (ZMod.natCast_eq_zero_iff 2 ℓ).mp h
+    have := Nat.le_of_dvd (by decide : 0 < (2 : ℕ)) hdvd
+    have hℓ2 := hℓ.two_le
+    have hr2 := hr.two_le
+    have := Nat.le_of_dvd (by omega : 0 < ℓ - 1) hdiv
+    omega
+  have hb0 : (b : ZMod ℓ) = 0 := (ZMod.natCast_eq_zero_iff b ℓ).mpr hb
+  have hc := congrArg (fun n : ℕ => (n : ZMod ℓ)) he
+  push_cast at hc
+  rw [hb0, zero_pow hq.ne', add_zero] at hc
+  have ha0 : (a : ZMod ℓ) ≠ 0 := by
+    intro ha
+    rw [ha, zero_pow hr.ne_zero] at hc
+    exact pow_ne_zero k htwo hc.symm
+  have horder : orderOf ((2 : ZMod ℓ) ^ ((ℓ - 1) / r)) = r := by
+    apply orderOf_eq_prime _ h2
+    rw [← pow_mul, mul_comm, hdegree]
+    exact ZMod.pow_card_sub_one_eq_one htwo
+  have hpower : ((2 : ZMod ℓ) ^ ((ℓ - 1) / r)) ^ k = 1 := by
+    rw [pow_right_comm, ← hc, ← pow_mul, hdegree]
+    exact ZMod.pow_card_sub_one_eq_one ha0
+  exact horder ▸ orderOf_dvd_of_pow_eq_one hpower
+
 /-- The cubic difference is prime to three, with a fifth-power norm equation. -/
 def H1 : Prop :=
   ∀ a k s t : ℕ, 1 < a → a % 2 = 1 → 0 < s → 0 < t → ¬ 3 ∣ s →
@@ -133,6 +169,7 @@ def H1 : Prop :=
     1 < s * t → (s * t) % 2 = 1 → a.Coprime (s * t) →
     (a + s * t) % 3 = 2 → a % 8 + (s * t) % 8 = 8 →
     (a ^ 3 + (s * t) ^ 5) % 512 = 0 →
+    (¬ 5 ∣ k → ∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ a → 5 ∣ ℓ - 1 → (2 : ZMod ℓ) ^ ((ℓ - 1) / 5) = 1) →
     ((a % 3 = 0 ∧ (s * t) % 9 = 8) ∨ (a % 3 = 1 ∧ (s * t) % 9 = 4)) →
     4 * t ^ 5 ≠ s ^ 10 + 3 * (2 * a + s ^ 5) ^ 2
 
@@ -143,11 +180,21 @@ def H2 : Prop :=
     1 < 3 * s * t → (3 * s * t) % 2 = 1 → a.Coprime (3 * s * t) →
     (a + 3 * s * t) % 3 = 2 → a % 8 + (3 * s * t) % 8 = 8 →
     (a ^ 3 + (3 * s * t) ^ 5) % 512 = 0 →
+    (¬ 5 ∣ k → ∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ a → 5 ∣ ℓ - 1 → (2 : ZMod ℓ) ^ ((ℓ - 1) / 5) = 1) →
     a % 3 = 2 →
     4 * t ^ 5 ≠ 2187 * s ^ 10 + (2 * a + 81 * s ^ 5) ^ 2
 
 theorem main : H1 → H2 → OMA.R_BealConjecture_beal_conjecture_R2_H3_R1_H2_R2_H2_R1.H1 := by
   intro h1 h2 a b k ha hb hao hbo hab hk hko hsum h8 h512 he
+  have hres (hk5 : ¬ 5 ∣ k) (ℓ : ℕ) (hℓ : ℓ.Prime) (haℓ : ℓ ∣ a)
+      (hdeg : 5 ∣ ℓ - 1) : (2 : ZMod ℓ) ^ ((ℓ - 1) / 5) = 1 := by
+    by_contra h
+    have hpow : b ^ 5 + a ^ 3 = 2 ^ (3 * k) := by
+      rw [Nat.add_comm]
+      simpa only [← pow_mul, Nat.mul_comm k 3] using he
+    have hdiv := prime_dvd_dyadic_height_of_nonpower
+      (by decide : Nat.Prime 5) hℓ hdeg h (by decide) haℓ hpow
+    omega
   have hlt : a < 2 ^ k := by
     apply (Nat.pow_lt_pow_iff_left (by decide : 3 ≠ 0)).mp
     have := pow_pos (by omega : 0 < b) 5
@@ -170,12 +217,12 @@ theorem main : H1 → H2 → OMA.R_BealConjecture_beal_conjecture_R2_H3_R1_H2_R2
       · exact Or.inr h
       · exact (hndvd h.2).elim
     subst b
-    exact h1 a k s t ha hao hs ht h3 hk hko hk' hb hbo hab hsum h8 h512 hr hN
+    exact h1 a k s t ha hao hs ht h3 hk hko hk' hb hbo hab hsum h8 h512 hres hr hN
   · subst b
     have hr : a % 3 = 2 := by
       have hdvd : 3 ∣ 3 * s * t := dvd_mul_of_dvd_left (dvd_mul_right _ _) _
       rw [Nat.add_mod, Nat.mod_eq_zero_of_dvd hdvd] at hsum
       omega
-    exact h2 a k s t ha hao hs ht h3 hk hko hk' hb hbo hab hsum h8 h512 hr hN
+    exact h2 a k s t ha hao hs ht h3 hk hko hk' hb hbo hab hsum h8 h512 hres hr hN
 
 end OMA.R_BealConjecture_beal_conjecture_R2_H3_R1_H2_R2_H2_R1_H1_R1
