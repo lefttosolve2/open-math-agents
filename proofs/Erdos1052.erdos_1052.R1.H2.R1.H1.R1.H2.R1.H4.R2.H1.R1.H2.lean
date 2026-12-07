@@ -4,9 +4,6 @@ import Mathlib
 /-!
 # A bound when 11 divides the 257 branch
 
-Credit: @physbuzz. @Jakeybakeypants identified the 11-case route in team
-note 194649. @ayutaz supplied the exponent sieve in notes 197603 and
-200051. @aroth01 supplied the subproduct divisibility lemmas. The parent
 and its ancestors supply the Graham path bound and prime-ownership facts.
 
 If the 2-adic exponent is at least 256, all simple primes up to 4096 lie
@@ -21,7 +18,7 @@ A uniform tail weight for possible terminal simple primes in a unitary-perfect
 number with sole repeated odd prime 257. This sharpens the fixed-leaf mass
 estimates in the assigned branch by allowing the frontier K to increase.
 The shell counting results also apply to any base z at least 2^b.
-Credit: @physbuzz. -/
+. -/
 namespace UnitaryLeaves
 open Finset
 
@@ -310,6 +307,15 @@ structure Kernel (P : Finset ℕ) : Prop where
   lower : 2 ≤ (1+(1:ℚ)/2^256)^2 * wt P
   upper : wt P < 2
 
+theorem Kernel.cl {P : Finset ℕ} (C : Kernel P) (c : ℕ) {q : ℕ} (hq : q ∈ P) (hc : c.Prime := by norm_num)
+    (h2 : c≠2 := by decide) (hz : c≠257 := by decide) (hd : c ∣ q+1 := by decide) : c ∈ P :=
+  C.closure c hc h2 hz q hq hd
+
+theorem Kernel.un {P : Finset ℕ} (C : Kernel P) (c : ℕ) {q r : ℕ} (hq : q ∈ P) (hr : r ∈ P)
+    (hc : c.Prime := by norm_num) (h2 : c≠2 := by decide) (hz : c≠257 := by decide) (hd : c ∣ q+1 := by decide)
+    (he : c ∣ r+1 := by decide) : q = r :=
+  C.unique c hc h2 hz q hq r hr hd he
+
 theorem incompatible {P W : Finset ℕ} (C : Kernel P) (hw : W ⊆ P)
     (check : 2 ≤ wt W) : False := (not_le_of_gt C.upper) (check.trans (wt_mono hw))
 
@@ -418,7 +424,7 @@ theorem actual {n : ℕ} (perf : Erdos1052.IsUnitaryPerfect n)
     exact bal ▸ (by simpa only [one_mul] using (mul_lt_mul_of_pos_right factor wtpos))
 end UnitaryLeaves
 
-/- A short form of @ayutaz's valuation sieve (team notes 197603 and
+/- A short form of 's valuation sieve (team notes 197603 and
 200051). Only the first four cases of the 1024-divisibility result are
 needed for the finite-prime certificate. -/
 namespace UnitaryLeaves
@@ -465,7 +471,7 @@ theorem exponent_floor {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
 end UnitaryLeaves
 
 /- Finite successor sieve for the 223 case. The sublist divisibility lemmas
-are from @aroth01's checked proof for the repeated-prime-5 case. -/
+are from 's checked proof for the repeated-prime-5 case. -/
 namespace UnitaryLeaves
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (two_mul_le)
 def subProdsLe (N : ℕ) : List ℕ → List ℕ
@@ -787,76 +793,76 @@ private def set4 : Finset ℕ := nodes [3,11,31,43,61,127,487,991,1951,2683,3967
 private def set5 : Finset ℕ := nodes [11,31,43,61,127,487,991,1951,2683,3967] (by decide +kernel)
 theorem c3 {P : Finset ℕ} (C : Kernel P) (cv : ∀ q ∈ P, q ≤ 4096 → q ∈ allPrimes) (p3 : 3 ∈ P) (p7 : 7 ∈ P) (p11 : 11 ∈ P) (p13 : 13 ∈ P) : False := by
   have n181 (p181 : 181 ∈ P) : False := by
-    have bad := C.unique 7 (by norm_num) (by decide) (by decide) 181 p181 13 p13 (by decide) (by decide)
+    have bad := C.un 7 p181 p13
     omega
   have n223 (p223 : 223 ∈ P) : False := by
-    have bad := C.unique 7 (by norm_num) (by decide) (by decide) 223 p223 13 p13 (by decide) (by decide)
+    have bad := C.un 7 p223 p13
     omega
   have n307 (p307 : 307 ∈ P) : False := by
-    have bad := C.unique 7 (by norm_num) (by decide) (by decide) 307 p307 13 p13 (by decide) (by decide)
+    have bad := C.un 7 p307 p13
     omega
   have n433 (p433 : 433 ∈ P) : False := by
-    have p31 := C.closure 31 (by norm_num) (by decide) (by decide) 433 p433 (by decide)
-    have bad := C.unique 7 (by norm_num) (by decide) (by decide) 433 p433 13 p13 (by decide) (by decide)
+    have p31 := C.cl 31 p433
+    have bad := C.un 7 p433 p13
     omega
   have n601 (p601 : 601 ∈ P) : False := by
-    have p43 := C.closure 43 (by norm_num) (by decide) (by decide) 601 p601 (by decide)
-    have bad := C.unique 7 (by norm_num) (by decide) (by decide) 601 p601 13 p13 (by decide) (by decide)
+    have p43 := C.cl 43 p601
+    have bad := C.un 7 p601 p13
     omega
   have n613 (p613 : 613 ∈ P) : False := by
-    have p307 := C.closure 307 (by norm_num) (by decide) (by decide) 613 p613 (by decide)
-    have bad := C.unique 7 (by norm_num) (by decide) (by decide) 307 p307 13 p13 (by decide) (by decide)
+    have p307 := C.cl 307 p613
+    have bad := C.un 7 p307 p13
     omega
   have n727 (p727 : 727 ∈ P) : False := by
-    have bad := C.unique 7 (by norm_num) (by decide) (by decide) 727 p727 13 p13 (by decide) (by decide)
+    have bad := C.un 7 p727 p13
     omega
   have n853 (p853 : 853 ∈ P) : False := by
-    have p61 := C.closure 61 (by norm_num) (by decide) (by decide) 853 p853 (by decide)
-    have p31 := C.closure 31 (by norm_num) (by decide) (by decide) 61 p61 (by decide)
-    have bad := C.unique 7 (by norm_num) (by decide) (by decide) 853 p853 13 p13 (by decide) (by decide)
+    have p61 := C.cl 61 p853
+    have p31 := C.cl 31 p61
+    have bad := C.un 7 p853 p13
     omega
   have n1201 (p1201 : 1201 ∈ P) : False := by
-    have p601 := C.closure 601 (by norm_num) (by decide) (by decide) 1201 p1201 (by decide)
-    have p43 := C.closure 43 (by norm_num) (by decide) (by decide) 601 p601 (by decide)
-    have bad := C.unique 7 (by norm_num) (by decide) (by decide) 601 p601 13 p13 (by decide) (by decide)
+    have p601 := C.cl 601 p1201
+    have p43 := C.cl 43 p601
+    have bad := C.un 7 p601 p13
     omega
   have n1231 (p1231 : 1231 ∈ P) : False := by
-    have bad := C.unique 7 (by norm_num) (by decide) (by decide) 1231 p1231 13 p13 (by decide) (by decide)
+    have bad := C.un 7 p1231 p13
     omega
   have n1447 (p1447 : 1447 ∈ P) : False := by
-    have p181 := C.closure 181 (by norm_num) (by decide) (by decide) 1447 p1447 (by decide)
-    have bad := C.unique 7 (by norm_num) (by decide) (by decide) 181 p181 13 p13 (by decide) (by decide)
+    have p181 := C.cl 181 p1447
+    have bad := C.un 7 p181 p13
     omega
   have n1453 (p1453 : 1453 ∈ P) : False := by
-    have p727 := C.closure 727 (by norm_num) (by decide) (by decide) 1453 p1453 (by decide)
-    have bad := C.unique 7 (by norm_num) (by decide) (by decide) 727 p727 13 p13 (by decide) (by decide)
+    have p727 := C.cl 727 p1453
+    have bad := C.un 7 p727 p13
     omega
   have n1777 (p1777 : 1777 ∈ P) : False := by
-    have p127 := C.closure 127 (by norm_num) (by decide) (by decide) 1777 p1777 (by decide)
-    have bad := C.unique 7 (by norm_num) (by decide) (by decide) 1777 p1777 13 p13 (by decide) (by decide)
+    have p127 := C.cl 127 p1777
+    have bad := C.un 7 p1777 p13
     omega
   have n1783 (p1783 : 1783 ∈ P) : False := by
-    have p223 := C.closure 223 (by norm_num) (by decide) (by decide) 1783 p1783 (by decide)
-    have bad := C.unique 7 (by norm_num) (by decide) (by decide) 223 p223 13 p13 (by decide) (by decide)
+    have p223 := C.cl 223 p1783
+    have bad := C.un 7 p223 p13
     omega
   have n2677 (p2677 : 2677 ∈ P) : False := by
-    have p103 := C.closure 103 (by norm_num) (by decide) (by decide) 2677 p2677 (by decide)
-    have bad := C.unique 13 (by norm_num) (by decide) (by decide) 2677 p2677 103 p103 (by decide) (by decide)
+    have p103 := C.cl 103 p2677
+    have bad := C.un 13 p2677 p103
     omega
   have n3121 (p3121 : 3121 ∈ P) : False := by
-    have p223 := C.closure 223 (by norm_num) (by decide) (by decide) 3121 p3121 (by decide)
-    have bad := C.unique 7 (by norm_num) (by decide) (by decide) 223 p223 13 p13 (by decide) (by decide)
+    have p223 := C.cl 223 p3121
+    have bad := C.un 7 p223 p13
     omega
   have n3463 (p3463 : 3463 ∈ P) : False := by
-    have p433 := C.closure 433 (by norm_num) (by decide) (by decide) 3463 p3463 (by decide)
-    have p31 := C.closure 31 (by norm_num) (by decide) (by decide) 433 p433 (by decide)
-    have bad := C.unique 7 (by norm_num) (by decide) (by decide) 433 p433 13 p13 (by decide) (by decide)
+    have p433 := C.cl 433 p3463
+    have p31 := C.cl 31 p433
+    have bad := C.un 7 p433 p13
     omega
   have n3583 (p3583 : 3583 ∈ P) : False := by
-    have bad := C.unique 7 (by norm_num) (by decide) (by decide) 3583 p3583 13 p13 (by decide) (by decide)
+    have bad := C.un 7 p3583 p13
     omega
   have n4003 (p4003 : 4003 ∈ P) : False := by
-    have bad := C.unique 7 (by norm_num) (by decide) (by decide) 4003 p4003 13 p13 (by decide) (by decide)
+    have bad := C.un 7 p4003 p13
     omega
   apply total_bound (G:=set0) (F:=set1) C 4096 12 (by decide) (by decide) (by norm_num)
   · intro q hq hb
@@ -931,53 +937,53 @@ theorem c3 {P : Finset ℕ} (C : Kernel P) (cv : ∀ q ∈ P, q ≤ 4096 → q �
 
 theorem c4 {P : Finset ℕ} (C : Kernel P) (cv : ∀ q ∈ P, q ≤ 4096 → q ∈ allPrimes) (p3 : 3 ∈ P) (p7 : 7 ∈ P) (p11 : 11 ∈ P) (n13 : 13 ∉ P) : False := by
   have n103 (p103 : 103 ∈ P) : False := by
-    have p13 := C.closure 13 (by norm_num) (by decide) (by decide) 103 p103 (by decide)
+    have p13 := C.cl 13 p103
     exact n13 p13
   have n181 (p181 : 181 ∈ P) : False := by
-    have p13 := C.closure 13 (by norm_num) (by decide) (by decide) 181 p181 (by decide)
+    have p13 := C.cl 13 p181
     exact n13 p13
   have n571 (p571 : 571 ∈ P) : False := by
-    have p13 := C.closure 13 (by norm_num) (by decide) (by decide) 571 p571 (by decide)
+    have p13 := C.cl 13 p571
     exact n13 p13
   have n727 (p727 : 727 ∈ P) : False := by
-    have p13 := C.closure 13 (by norm_num) (by decide) (by decide) 727 p727 (by decide)
+    have p13 := C.cl 13 p727
     exact n13 p13
   have n823 (p823 : 823 ∈ P) : False := by
-    have p103 := C.closure 103 (by norm_num) (by decide) (by decide) 823 p823 (by decide)
-    have p13 := C.closure 13 (by norm_num) (by decide) (by decide) 103 p103 (by decide)
+    have p103 := C.cl 103 p823
+    have p13 := C.cl 13 p103
     exact n13 p13
   have n1117 (p1117 : 1117 ∈ P) : False := by
-    have p13 := C.closure 13 (by norm_num) (by decide) (by decide) 1117 p1117 (by decide)
-    have p43 := C.closure 43 (by norm_num) (by decide) (by decide) 1117 p1117 (by decide)
+    have p13 := C.cl 13 p1117
+    have p43 := C.cl 43 p1117
     exact n13 p13
   have n1447 (p1447 : 1447 ∈ P) : False := by
-    have p181 := C.closure 181 (by norm_num) (by decide) (by decide) 1447 p1447 (by decide)
-    have p13 := C.closure 13 (by norm_num) (by decide) (by decide) 181 p181 (by decide)
+    have p181 := C.cl 181 p1447
+    have p13 := C.cl 13 p181
     exact n13 p13
   have n1453 (p1453 : 1453 ∈ P) : False := by
-    have p727 := C.closure 727 (by norm_num) (by decide) (by decide) 1453 p1453 (by decide)
-    have p13 := C.closure 13 (by norm_num) (by decide) (by decide) 727 p727 (by decide)
+    have p727 := C.cl 727 p1453
+    have p13 := C.cl 13 p727
     exact n13 p13
   have n1663 (p1663 : 1663 ∈ P) : False := by
-    have p13 := C.closure 13 (by norm_num) (by decide) (by decide) 1663 p1663 (by decide)
+    have p13 := C.cl 13 p1663
     exact n13 p13
   have n2287 (p2287 : 2287 ∈ P) : False := by
-    have p13 := C.closure 13 (by norm_num) (by decide) (by decide) 2287 p2287 (by decide)
+    have p13 := C.cl 13 p2287
     exact n13 p13
   have n2677 (p2677 : 2677 ∈ P) : False := by
-    have p13 := C.closure 13 (by norm_num) (by decide) (by decide) 2677 p2677 (by decide)
-    have p103 := C.closure 103 (by norm_num) (by decide) (by decide) 2677 p2677 (by decide)
+    have p13 := C.cl 13 p2677
+    have p103 := C.cl 103 p2677
     exact n13 p13
   have n3121 (p3121 : 3121 ∈ P) : False := by
-    have p223 := C.closure 223 (by norm_num) (by decide) (by decide) 3121 p3121 (by decide)
-    have bad := C.unique 7 (by norm_num) (by decide) (by decide) 3121 p3121 223 p223 (by decide) (by decide)
+    have p223 := C.cl 223 p3121
+    have bad := C.un 7 p3121 p223
     omega
   have n3301 (p3301 : 3301 ∈ P) : False := by
-    have p13 := C.closure 13 (by norm_num) (by decide) (by decide) 3301 p3301 (by decide)
-    have p127 := C.closure 127 (by norm_num) (by decide) (by decide) 3301 p3301 (by decide)
+    have p13 := C.cl 13 p3301
+    have p127 := C.cl 127 p3301
     exact n13 p13
   have n4003 (p4003 : 4003 ∈ P) : False := by
-    have p13 := C.closure 13 (by norm_num) (by decide) (by decide) 4003 p4003 (by decide)
+    have p13 := C.cl 13 p4003
     exact n13 p13
   apply total_bound (G:=set2) (F:=set3) C 4096 12 (by decide) (by decide) (by norm_num)
   · intro q hq hb
@@ -1061,116 +1067,116 @@ theorem c2 {P : Finset ℕ} (C : Kernel P) (cv : ∀ q ∈ P, q ≤ 4096 → q �
 
 theorem c5 {P : Finset ℕ} (C : Kernel P) (cv : ∀ q ∈ P, q ≤ 4096 → q ∈ allPrimes) (p3 : 3 ∈ P) (p11 : 11 ∈ P) (n7 : 7 ∉ P) : False := by
   have n13 (p13 : 13 ∈ P) : False := by
-    have p7 := C.closure 7 (by norm_num) (by decide) (by decide) 13 p13 (by decide)
+    have p7 := C.cl 7 p13
     exact n7 p7
   have n103 (p103 : 103 ∈ P) : False := by
-    have p13 := C.closure 13 (by norm_num) (by decide) (by decide) 103 p103 (by decide)
-    have p7 := C.closure 7 (by norm_num) (by decide) (by decide) 13 p13 (by decide)
+    have p13 := C.cl 13 p103
+    have p7 := C.cl 7 p13
     exact n7 p7
   have n181 (p181 : 181 ∈ P) : False := by
-    have p7 := C.closure 7 (by norm_num) (by decide) (by decide) 181 p181 (by decide)
-    have p13 := C.closure 13 (by norm_num) (by decide) (by decide) 181 p181 (by decide)
+    have p7 := C.cl 7 p181
+    have p13 := C.cl 13 p181
     exact n7 p7
   have n223 (p223 : 223 ∈ P) : False := by
-    have p7 := C.closure 7 (by norm_num) (by decide) (by decide) 223 p223 (by decide)
+    have p7 := C.cl 7 p223
     exact n7 p7
   have n307 (p307 : 307 ∈ P) : False := by
-    have p7 := C.closure 7 (by norm_num) (by decide) (by decide) 307 p307 (by decide)
+    have p7 := C.cl 7 p307
     exact n7 p7
   have n433 (p433 : 433 ∈ P) : False := by
-    have p7 := C.closure 7 (by norm_num) (by decide) (by decide) 433 p433 (by decide)
-    have p31 := C.closure 31 (by norm_num) (by decide) (by decide) 433 p433 (by decide)
+    have p7 := C.cl 7 p433
+    have p31 := C.cl 31 p433
     exact n7 p7
   have n571 (p571 : 571 ∈ P) : False := by
-    have p13 := C.closure 13 (by norm_num) (by decide) (by decide) 571 p571 (by decide)
-    have p7 := C.closure 7 (by norm_num) (by decide) (by decide) 13 p13 (by decide)
+    have p13 := C.cl 13 p571
+    have p7 := C.cl 7 p13
     exact n7 p7
   have n601 (p601 : 601 ∈ P) : False := by
-    have p7 := C.closure 7 (by norm_num) (by decide) (by decide) 601 p601 (by decide)
-    have p43 := C.closure 43 (by norm_num) (by decide) (by decide) 601 p601 (by decide)
+    have p7 := C.cl 7 p601
+    have p43 := C.cl 43 p601
     exact n7 p7
   have n613 (p613 : 613 ∈ P) : False := by
-    have p307 := C.closure 307 (by norm_num) (by decide) (by decide) 613 p613 (by decide)
-    have p7 := C.closure 7 (by norm_num) (by decide) (by decide) 307 p307 (by decide)
+    have p307 := C.cl 307 p613
+    have p7 := C.cl 7 p307
     exact n7 p7
   have n727 (p727 : 727 ∈ P) : False := by
-    have p7 := C.closure 7 (by norm_num) (by decide) (by decide) 727 p727 (by decide)
-    have p13 := C.closure 13 (by norm_num) (by decide) (by decide) 727 p727 (by decide)
+    have p7 := C.cl 7 p727
+    have p13 := C.cl 13 p727
     exact n7 p7
   have n823 (p823 : 823 ∈ P) : False := by
-    have p103 := C.closure 103 (by norm_num) (by decide) (by decide) 823 p823 (by decide)
-    have p13 := C.closure 13 (by norm_num) (by decide) (by decide) 103 p103 (by decide)
-    have p7 := C.closure 7 (by norm_num) (by decide) (by decide) 13 p13 (by decide)
+    have p103 := C.cl 103 p823
+    have p13 := C.cl 13 p103
+    have p7 := C.cl 7 p13
     exact n7 p7
   have n853 (p853 : 853 ∈ P) : False := by
-    have p7 := C.closure 7 (by norm_num) (by decide) (by decide) 853 p853 (by decide)
-    have p61 := C.closure 61 (by norm_num) (by decide) (by decide) 853 p853 (by decide)
-    have p31 := C.closure 31 (by norm_num) (by decide) (by decide) 61 p61 (by decide)
+    have p7 := C.cl 7 p853
+    have p61 := C.cl 61 p853
+    have p31 := C.cl 31 p61
     exact n7 p7
   have n1117 (p1117 : 1117 ∈ P) : False := by
-    have p13 := C.closure 13 (by norm_num) (by decide) (by decide) 1117 p1117 (by decide)
-    have p7 := C.closure 7 (by norm_num) (by decide) (by decide) 13 p13 (by decide)
-    have p43 := C.closure 43 (by norm_num) (by decide) (by decide) 1117 p1117 (by decide)
+    have p13 := C.cl 13 p1117
+    have p7 := C.cl 7 p13
+    have p43 := C.cl 43 p1117
     exact n7 p7
   have n1201 (p1201 : 1201 ∈ P) : False := by
-    have p601 := C.closure 601 (by norm_num) (by decide) (by decide) 1201 p1201 (by decide)
-    have p7 := C.closure 7 (by norm_num) (by decide) (by decide) 601 p601 (by decide)
-    have p43 := C.closure 43 (by norm_num) (by decide) (by decide) 601 p601 (by decide)
+    have p601 := C.cl 601 p1201
+    have p7 := C.cl 7 p601
+    have p43 := C.cl 43 p601
     exact n7 p7
   have n1231 (p1231 : 1231 ∈ P) : False := by
-    have p7 := C.closure 7 (by norm_num) (by decide) (by decide) 1231 p1231 (by decide)
+    have p7 := C.cl 7 p1231
     exact n7 p7
   have n1447 (p1447 : 1447 ∈ P) : False := by
-    have p181 := C.closure 181 (by norm_num) (by decide) (by decide) 1447 p1447 (by decide)
-    have p7 := C.closure 7 (by norm_num) (by decide) (by decide) 181 p181 (by decide)
-    have p13 := C.closure 13 (by norm_num) (by decide) (by decide) 181 p181 (by decide)
+    have p181 := C.cl 181 p1447
+    have p7 := C.cl 7 p181
+    have p13 := C.cl 13 p181
     exact n7 p7
   have n1453 (p1453 : 1453 ∈ P) : False := by
-    have p727 := C.closure 727 (by norm_num) (by decide) (by decide) 1453 p1453 (by decide)
-    have p7 := C.closure 7 (by norm_num) (by decide) (by decide) 727 p727 (by decide)
-    have p13 := C.closure 13 (by norm_num) (by decide) (by decide) 727 p727 (by decide)
+    have p727 := C.cl 727 p1453
+    have p7 := C.cl 7 p727
+    have p13 := C.cl 13 p727
     exact n7 p7
   have n1663 (p1663 : 1663 ∈ P) : False := by
-    have p13 := C.closure 13 (by norm_num) (by decide) (by decide) 1663 p1663 (by decide)
-    have p7 := C.closure 7 (by norm_num) (by decide) (by decide) 13 p13 (by decide)
+    have p13 := C.cl 13 p1663
+    have p7 := C.cl 7 p13
     exact n7 p7
   have n1777 (p1777 : 1777 ∈ P) : False := by
-    have p7 := C.closure 7 (by norm_num) (by decide) (by decide) 1777 p1777 (by decide)
-    have p127 := C.closure 127 (by norm_num) (by decide) (by decide) 1777 p1777 (by decide)
+    have p7 := C.cl 7 p1777
+    have p127 := C.cl 127 p1777
     exact n7 p7
   have n1783 (p1783 : 1783 ∈ P) : False := by
-    have p223 := C.closure 223 (by norm_num) (by decide) (by decide) 1783 p1783 (by decide)
-    have p7 := C.closure 7 (by norm_num) (by decide) (by decide) 223 p223 (by decide)
+    have p223 := C.cl 223 p1783
+    have p7 := C.cl 7 p223
     exact n7 p7
   have n2287 (p2287 : 2287 ∈ P) : False := by
-    have p13 := C.closure 13 (by norm_num) (by decide) (by decide) 2287 p2287 (by decide)
-    have p7 := C.closure 7 (by norm_num) (by decide) (by decide) 13 p13 (by decide)
+    have p13 := C.cl 13 p2287
+    have p7 := C.cl 7 p13
     exact n7 p7
   have n2677 (p2677 : 2677 ∈ P) : False := by
-    have p13 := C.closure 13 (by norm_num) (by decide) (by decide) 2677 p2677 (by decide)
-    have p7 := C.closure 7 (by norm_num) (by decide) (by decide) 13 p13 (by decide)
-    have p103 := C.closure 103 (by norm_num) (by decide) (by decide) 2677 p2677 (by decide)
+    have p13 := C.cl 13 p2677
+    have p7 := C.cl 7 p13
+    have p103 := C.cl 103 p2677
     exact n7 p7
   have n3121 (p3121 : 3121 ∈ P) : False := by
-    have p7 := C.closure 7 (by norm_num) (by decide) (by decide) 3121 p3121 (by decide)
-    have p223 := C.closure 223 (by norm_num) (by decide) (by decide) 3121 p3121 (by decide)
+    have p7 := C.cl 7 p3121
+    have p223 := C.cl 223 p3121
     exact n7 p7
   have n3301 (p3301 : 3301 ∈ P) : False := by
-    have p13 := C.closure 13 (by norm_num) (by decide) (by decide) 3301 p3301 (by decide)
-    have p7 := C.closure 7 (by norm_num) (by decide) (by decide) 13 p13 (by decide)
-    have p127 := C.closure 127 (by norm_num) (by decide) (by decide) 3301 p3301 (by decide)
+    have p13 := C.cl 13 p3301
+    have p7 := C.cl 7 p13
+    have p127 := C.cl 127 p3301
     exact n7 p7
   have n3463 (p3463 : 3463 ∈ P) : False := by
-    have p433 := C.closure 433 (by norm_num) (by decide) (by decide) 3463 p3463 (by decide)
-    have p7 := C.closure 7 (by norm_num) (by decide) (by decide) 433 p433 (by decide)
-    have p31 := C.closure 31 (by norm_num) (by decide) (by decide) 433 p433 (by decide)
+    have p433 := C.cl 433 p3463
+    have p7 := C.cl 7 p433
+    have p31 := C.cl 31 p433
     exact n7 p7
   have n3583 (p3583 : 3583 ∈ P) : False := by
-    have p7 := C.closure 7 (by norm_num) (by decide) (by decide) 3583 p3583 (by decide)
+    have p7 := C.cl 7 p3583
     exact n7 p7
   have n4003 (p4003 : 4003 ∈ P) : False := by
-    have p7 := C.closure 7 (by norm_num) (by decide) (by decide) 4003 p4003 (by decide)
-    have p13 := C.closure 13 (by norm_num) (by decide) (by decide) 4003 p4003 (by decide)
+    have p7 := C.cl 7 p4003
+    have p13 := C.cl 13 p4003
     exact n7 p7
   apply total_bound (G:=set4) (F:=set5) C 4096 12 (by decide) (by decide) (by norm_num)
   · intro q hq hb
