@@ -1,4 +1,5 @@
 import OMAReductions.R_Erdos552_erdos_552_parts_ii_R1
+open Function
 
 /-!
 # Step H1 of the reduction Erdos552.erdos_552.parts.ii.R1
@@ -61,7 +62,7 @@ theorem star_of_le_degree {N : ℕ} (H : SimpleGraph (Fin N)) [DecidableRel H.Ad
     (m : ℕ) (v : Fin N) (hv : m ≤ Hᶜ.degree v) :
     (completeBipartiteGraph (Fin 1) (Fin m)).IsContained Hᶜ := by
   classical
-  obtain ⟨t, ht, htc⟩ := Finset.exists_subset_card_eq hv
+  obtain ⟨t, ht, htc⟩ := exists_subset_card_eq hv
   let g := t.orderEmbOfFin htc
   have hg : ∀ j, g j ∈ Hᶜ.neighborFinset v := fun j => ht (t.orderEmbOfFin_mem htc j)
   let F : Fin 1 ⊕ Fin m → Fin N := Sum.elim (fun _ => v) (fun j => g j)
@@ -133,7 +134,7 @@ theorem sum_choose_le {N : ℕ} (G : SimpleGraph (Fin N)) [DecidableRel G.Adj]
   have hdisj : ((univ : Finset (Fin N)) : Set (Fin N)).PairwiseDisjoint
       (fun v => (G.neighborFinset v).powersetCard 2) := by
     intro v _ w _ hvw
-    rw [Function.onFun, Finset.disjoint_left]
+    rw [onFun, Finset.disjoint_left]
     intro s hs hs'
     rw [mem_powersetCard] at hs hs'
     obtain ⟨a, b, hab, rfl⟩ := card_eq_two.mp hs.2
@@ -157,34 +158,6 @@ theorem sum_choose_le {N : ℕ} (G : SimpleGraph (Fin N)) [DecidableRel G.Adj]
         exact ⟨subset_univ _, hv⟩
     _ = N.choose 2 := by simp [card_powersetCard]
 
-/-- If every pair of distinct vertices has a common neighbour in T then
-(N choose 2) is at most the sum over T of (degree choose 2). -/
-theorem choose_le_sum_of_cover {N : ℕ} (G : SimpleGraph (Fin N)) [DecidableRel G.Adj]
-    (T : Finset (Fin N))
-    (hcov : ∀ u w, u ≠ w → ∃ x ∈ T, G.Adj u x ∧ G.Adj w x) :
-    N.choose 2 ≤ ∑ x ∈ T, (G.degree x).choose 2 := by
-  classical
-  calc N.choose 2 = (univ.powersetCard 2 : Finset (Finset (Fin N))).card := by
-        simp [card_powersetCard]
-    _ ≤ (T.biUnion fun x => (G.neighborFinset x).powersetCard 2).card := by
-        apply card_le_card
-        intro s hs
-        rw [mem_powersetCard] at hs
-        obtain ⟨a, b, hab, rfl⟩ := card_eq_two.mp hs.2
-        obtain ⟨x, hxT, hax, hbx⟩ := hcov a b hab
-        rw [mem_biUnion]
-        refine ⟨x, hxT, ?_⟩
-        rw [mem_powersetCard]
-        refine ⟨?_, card_pair hab⟩
-        intro z hz
-        rw [mem_insert, mem_singleton] at hz
-        rw [mem_neighborFinset]
-        rcases hz with rfl | rfl
-        · exact hax.symm
-        · exact hbx.symm
-    _ ≤ ∑ x ∈ T, ((G.neighborFinset x).powersetCard 2).card := card_biUnion_le
-    _ = ∑ x ∈ T, (G.degree x).choose 2 := by simp [card_powersetCard]
-
 /-- No d-regular graph with d ≥ 3 on d(d-1)+1 vertices has exactly one common
 neighbour for every pair of distinct vertices. -/
 theorem no_friendship {N d : ℕ} (G : SimpleGraph (Fin N)) [DecidableRel G.Adj]
@@ -205,13 +178,13 @@ theorem no_friendship {N d : ℕ} (G : SimpleGraph (Fin N)) [DecidableRel G.Adj]
       simp [hdeq]
     · rw [adjMatrix_mul_apply]
       simp only [adjMatrix_apply]
-      rw [Finset.sum_boole, hone i j hij]
+      rw [sum_boole, hone i j hij]
       simp
   have hAJ : G.adjMatrix (ZMod p) * (Matrix.of fun _ _ => (1 : ZMod p)) =
       Matrix.of fun _ _ => 1 := by
     ext i j
     rw [adjMatrix_mul_apply]
-    simp only [Matrix.of_apply, Finset.sum_const, nsmul_eq_mul, mul_one]
+    simp only [Matrix.of_apply, sum_const, nsmul_eq_mul, mul_one]
     rw [card_neighborFinset_eq_degree, hreg, hdeq]
   have hpow : ∀ k : ℕ, G.adjMatrix (ZMod p) ^ (k + 2) = Matrix.of fun _ _ => 1 := by
     intro k
@@ -266,7 +239,6 @@ theorem degree_bound {N m : ℕ} (C : SimpleGraph (Fin N)) [DecidableRel C.Adj]
   simp only [Fintype.card_fin] at h2 h3
   exact ⟨h1, by omega⟩
 
-
 /-- In the extremal case of the pair count every pair has a common neighbour. -/
 theorem common_of_sum_ge {N : ℕ} (G : SimpleGraph (Fin N)) [DecidableRel G.Adj]
     (hG : ¬ (cycleGraph 4).IsContained G)
@@ -276,7 +248,7 @@ theorem common_of_sum_ge {N : ℕ} (G : SimpleGraph (Fin N)) [DecidableRel G.Adj
   have hdisj : ((univ : Finset (Fin N)) : Set (Fin N)).PairwiseDisjoint
       (fun v => (G.neighborFinset v).powersetCard 2) := by
     intro v _ w _ hvw
-    rw [Function.onFun, Finset.disjoint_left]
+    rw [onFun, Finset.disjoint_left]
     intro s hs hs'
     rw [mem_powersetCard] at hs hs'
     obtain ⟨a, b, hab, rfl⟩ := card_eq_two.mp hs.2
@@ -319,8 +291,8 @@ theorem regular_of_sum {N d : ℕ} (G : SimpleGraph (Fin N)) [DecidableRel G.Adj
     fun v _ => Nat.choose_le_choose 2 (hdeg v)
   have hconst : ∑ _v : Fin N, d.choose 2 = N * d.choose 2 := by simp
   have heq : ∑ _v : Fin N, d.choose 2 = ∑ v, (G.degree v).choose 2 :=
-    le_antisymm (Finset.sum_le_sum hle) (hconst ▸ hsum)
-  rw [Finset.sum_eq_sum_iff_of_le hle] at heq
+    le_antisymm (sum_le_sum hle) (hconst ▸ hsum)
+  rw [sum_eq_sum_iff_of_le hle] at heq
   intro v
   have h1 := heq v (mem_univ v)
   by_contra hne
@@ -371,8 +343,8 @@ theorem upper_mem (p : ℕ) (hp : p.Prime) : p ^ 2 + p + 1 ∈ RS (p ^ 2) := by
       ring
     omega
   have hlow : ∑ _v : Fin (q + p + 1), (p + 1).choose 2 ≤ ∑ v, (C.degree v).choose 2 :=
-    Finset.sum_le_sum fun v _ => Nat.choose_le_choose 2 (hdeg v)
-  simp only [Finset.sum_const, card_univ, Fintype.card_fin, smul_eq_mul] at hlow
+    sum_le_sum fun v _ => Nat.choose_le_choose 2 (hdeg v)
+  simp only [sum_const, card_univ, Fintype.card_fin, smul_eq_mul] at hlow
   have hup := sum_choose_le C h4
   have hcom := common_of_sum_ge C h4 (by rw [hid]; exact hlow)
   have hreg := regular_of_sum C (by omega) hdeg (by rw [← hid]; exact hup)
@@ -467,7 +439,7 @@ theorem lower_not_mem (p : ℕ) (hp : p.Prime) : p ^ 2 + p ∉ RS (p ^ 2) := by
     intro z hz
     refine ⟨eqv ⟨z, by simp [s, hz]⟩, ?_⟩
     simp [ι]
-  let G : SimpleGraph (Fin (p ^ 2 + p)) := SimpleGraph.fromRel fun i j => (ι i).orthogonal (ι j)
+  let G : SimpleGraph (Fin (p ^ 2 + p)) := fromRel fun i j => (ι i).orthogonal (ι j)
   have hGadj : ∀ i j, G.Adj i j → (ι i).orthogonal (ι j) := by
     intro i j h
     rcases h.2 with h' | h'
