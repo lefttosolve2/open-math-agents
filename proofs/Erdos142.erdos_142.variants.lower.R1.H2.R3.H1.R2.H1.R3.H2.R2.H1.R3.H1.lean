@@ -93,6 +93,20 @@ lemma sl (Φ : ZMod p → ℝ) (c : ZMod p) : ∑ x, ∑ d, Φ (x + c * d) = p *
 lemma rs (u : ZMod p) (hu : u ≠ 0) (F : ZMod p → ℝ) : ∑ h, F (u * h) = ∑ h, F h :=
   Equiv.sum_comp (Equiv.mulLeft₀ u hu) F
 
+lemma c8 {L S T U r : ℝ} (e1 : L ^ 2 ≤ r * S) (e2 : S ^ 2 ≤ r * r * T)
+    (e3 : T ^ 2 ≤ r * r * r * (r * U)) : L ^ 8 ≤ r ^ 12 * U := by
+  have a1 : L ^ 4 ≤ r ^ 4 * T := by
+    calc L ^ 4 = (L ^ 2) ^ 2 := by ring
+      _ ≤ (r * S) ^ 2 := pow_le_pow_left₀ (sq_nonneg L) e1 2
+      _ = r ^ 2 * S ^ 2 := by ring
+      _ ≤ r ^ 2 * (r * r * T) := mul_le_mul_of_nonneg_left e2 (by positivity)
+      _ = r ^ 4 * T := by ring
+  calc L ^ 8 = (L ^ 4) ^ 2 := by ring
+    _ ≤ (r ^ 4 * T) ^ 2 := pow_le_pow_left₀ (by positivity) a1 2
+    _ = r ^ 8 * T ^ 2 := by ring
+    _ ≤ r ^ 8 * (r * r * r * (r * U)) := mul_le_mul_of_nonneg_left e3 (by positivity)
+    _ = r ^ 12 * U := by ring
+
 theorem gvn (c₀ c₁ c₂ c₃ : ZMod p) (hu0 : c₃ - c₀ ≠ 0) (hu1 : c₃ - c₁ ≠ 0) (hu2 : c₃ - c₂ ≠ 0)
     (f₀ f₁ f₂ f₃ : ZMod p → ℝ) (hf₀ : ∀ x, |f₀ x| ≤ 1) (hf₁ : ∀ x, |f₁ x| ≤ 1)
     (hf₂ : ∀ x, |f₂ x| ≤ 1) :
@@ -178,31 +192,8 @@ theorem gvn (c₀ c₁ c₂ c₃ : ZMod p) (hu0 : c₃ - c₀ ≠ 0) (hu1 : c₃
                 Cb f₃ x h₁ h₂ h₃ :=
                 sum_congr rfl fun h₁ _ => sum_comm
             _ = _ := sum_comm
-  set L := ∑ x, ∑ d, f₀ (x + c₀ * d) * f₁ (x + c₁ * d) * f₂ (x + c₂ * d) * f₃ (x + c₃ * d)
-  set S1 := ∑ h, ∑ x, ∑ d, (f₁ (x + c₁ * d) * f₁ (x + c₁ * d + (c₁ - c₀) * h)) *
-        ((f₂ (x + c₂ * d) * f₂ (x + c₂ * d + (c₂ - c₀) * h)) *
-          (f₃ (x + c₃ * d) * f₃ (x + c₃ * d + (c₃ - c₀) * h)))
-  set S2 := ∑ hh : ZMod p × ZMod p, ∑ x, ∑ d,
-        (f₂ (x + c₂ * d) * f₂ (x + c₂ * d + (c₂ - c₀) * hh.1) *
-          (f₂ (x + c₂ * d + (c₂ - c₁) * hh.2) *
-            f₂ (x + c₂ * d + (c₂ - c₁) * hh.2 + (c₂ - c₀) * hh.1))) *
-        (f₃ (x + c₃ * d) * f₃ (x + c₃ * d + (c₃ - c₀) * hh.1) *
-          (f₃ (x + c₃ * d + (c₃ - c₁) * hh.2) *
-            f₃ (x + c₃ * d + (c₃ - c₁) * hh.2 + (c₃ - c₀) * hh.1)))
-  set T := ∑ x, ∑ h₁, ∑ h₂, ∑ h₃, Cb f₃ x h₁ h₂ h₃
   rw [q4] at e3
-  have hp : (0 : ℝ) ≤ p := Nat.cast_nonneg p
-  have a1 : L ^ 4 ≤ (p : ℝ) ^ 4 * S2 := by
-    calc L ^ 4 = (L ^ 2) ^ 2 := by ring
-      _ ≤ (p * S1) ^ 2 := pow_le_pow_left₀ (sq_nonneg L) e1 2
-      _ = (p : ℝ) ^ 2 * S1 ^ 2 := by ring
-      _ ≤ (p : ℝ) ^ 2 * (p * p * S2) := mul_le_mul_of_nonneg_left e2 (by positivity)
-      _ = (p : ℝ) ^ 4 * S2 := by ring
-  calc L ^ 8 = (L ^ 4) ^ 2 := by ring
-    _ ≤ ((p : ℝ) ^ 4 * S2) ^ 2 := pow_le_pow_left₀ (by positivity) a1 2
-    _ = (p : ℝ) ^ 8 * S2 ^ 2 := by ring
-    _ ≤ (p : ℝ) ^ 8 * (p * p * p * (p * T)) := mul_le_mul_of_nonneg_left e3 (by positivity)
-    _ = (p : ℝ) ^ 12 * T := by ring
+  exact c8 e1 e2 e3
 
 end W
 
@@ -229,11 +220,8 @@ lemma pk (T₁ T₂ T₃ T₄ Q B : ℝ) (hQ : 0 ≤ Q) (hs : T₁ + T₂ + T₃
   linarith
 
 lemma cn {q : ℕ} (a b : ℕ) (ha : a < q) (hb : b < q) (hab : a ≠ b) :
-    (a : ZMod q) ≠ (b : ZMod q) := by
-  intro h
-  rw [ZMod.natCast_eq_natCast_iff'] at h
-  rw [Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb] at h
-  exact hab h
+    (a : ZMod q) ≠ (b : ZMod q) :=
+  fun h => hab (by rwa [ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb] at h)
 
 lemma ct {q : ℕ} [Fact q.Prime] (E : Finset (ZMod q))
     (hE : ¬ ∃ a d : ZMod q, d ≠ 0 ∧ ∀ i : ℕ, i < 4 → a + (i : ZMod q) * d ∈ E) :
@@ -241,8 +229,7 @@ lemma ct {q : ℕ} [Fact q.Prime] (E : Finset (ZMod q))
       (if x + 0 * d ∈ E then (1 : ℝ) else 0) * (if x + 1 * d ∈ E then (1 : ℝ) else 0) *
       (if x + 2 * d ∈ E then (1 : ℝ) else 0) * (if x + 3 * d ∈ E then (1 : ℝ) else 0)
       = (E.card : ℝ) := by
-  rw [sum_comm]
-  rw [sum_eq_single (0 : ZMod q)]
+  rw [sum_comm, sum_eq_single (0 : ZMod q)]
   · simp
   · intro d _ hd
     apply sum_eq_zero
@@ -263,8 +250,7 @@ lemma ct {q : ℕ} [Fact q.Prime] (E : Finset (ZMod q))
         · rw [if_neg h2]; ring
       · rw [if_neg h1]; ring
     · rw [if_neg h0]; ring
-  · intro h
-    exact absurd (mem_univ _) h
+  · simp
 
 theorem key {q : ℕ} [Fact q.Prime] (E : Finset (ZMod q))
     (hE : ¬ ∃ a d : ZMod q, d ≠ 0 ∧ ∀ i : ℕ, i < 4 → a + (i : ZMod q) * d ∈ E)
@@ -274,19 +260,10 @@ theorem key {q : ℕ} [Fact q.Prime] (E : Finset (ZMod q))
     (q : ℝ) ^ 4 * (α ^ 4 / 8) ^ 8 ≤ ∑ x, ∑ h₁, ∑ h₂, ∑ h₃, Cb f x h₁ h₂ h₃ := by
   have hqp : q.Prime := Fact.out
   have hq2 : 2 ≤ q := hqp.two_le
-  have hqpos : (0 : ℝ) < q := by exact_mod_cast hqp.pos
-  have hcard : E.card ≤ q := by
-    have := card_le_univ E
-    rwa [ZMod.card] at this
-  have hcardlt : E.card < q := by
-    rcases lt_or_eq_of_le hcard with h | h
-    · exact h
-    · exfalso
-      have hu : E = univ := eq_univ_of_card E (by rw [ZMod.card]; exact h)
-      apply hE
-      refine ⟨0, 1, one_ne_zero, fun i _ => ?_⟩
-      rw [hu]
-      exact mem_univ _
+  have hqpos : (0 : ℝ) < q := Nat.cast_pos.2 hqp.pos
+  have hcard : E.card ≤ q := (card_le_univ E).trans_eq (ZMod.card q)
+  have hcardlt : E.card < q := hcard.lt_of_ne fun h => hE ⟨0, 1, one_ne_zero, fun i _ => by
+    rw [eq_univ_of_card E (by rw [ZMod.card]; exact h)]; exact mem_univ _⟩
   have hα0 : 0 ≤ α := by rw [hαd]; positivity
   have hα1 : α ≤ 1 := by
     rw [hαd, div_le_one hqpos]
@@ -296,11 +273,9 @@ theorem key {q : ℕ} [Fact q.Prime] (E : Finset (ZMod q))
     push Not at hlt
     have hq4 : q ≠ 4 := by
       rintro rfl
-      exact absurd hqp (by norm_num)
+      norm_num at hqp
     have hc : (E.card : ℝ) ≤ (q : ℝ) - 1 := by
-      have : E.card + 1 ≤ q := hcardlt
-      have : ((E.card + 1 : ℕ) : ℝ) ≤ (q : ℝ) := by exact_mod_cast this
-      push_cast at this
+      have : (E.card : ℝ) + 1 ≤ q := by exact_mod_cast hcardlt
       linarith
     have hαle : α ≤ ((q : ℝ) - 1) / q := by
       rw [hαd]
@@ -316,23 +291,17 @@ theorem key {q : ℕ} [Fact q.Prime] (E : Finset (ZMod q))
       norm_num at h2 this
       linarith
   have n01 : (0 : ZMod q) ≠ 1 := by
-    have := cn (q := q) 0 1 (by omega) (by omega) (by omega)
-    simpa only [Nat.cast_zero, Nat.cast_one] using this
+    simpa only [Nat.cast_zero, Nat.cast_one] using cn (q := q) 0 1 (by omega) (by omega) (by omega)
   have n02 : (0 : ZMod q) ≠ 2 := by
-    have := cn (q := q) 0 2 (by omega) (by omega) (by omega)
-    exact_mod_cast this
+    exact_mod_cast cn (q := q) 0 2 (by omega) (by omega) (by omega)
   have n03 : (0 : ZMod q) ≠ 3 := by
-    have := cn (q := q) 0 3 (by omega) (by omega) (by omega)
-    exact_mod_cast this
+    exact_mod_cast cn (q := q) 0 3 (by omega) (by omega) (by omega)
   have n12 : (1 : ZMod q) ≠ 2 := by
-    have := cn (q := q) 1 2 (by omega) (by omega) (by omega)
-    exact_mod_cast this
+    exact_mod_cast cn (q := q) 1 2 (by omega) (by omega) (by omega)
   have n13 : (1 : ZMod q) ≠ 3 := by
-    have := cn (q := q) 1 3 (by omega) (by omega) (by omega)
-    exact_mod_cast this
+    exact_mod_cast cn (q := q) 1 3 (by omega) (by omega) (by omega)
   have n23 : (2 : ZMod q) ≠ 3 := by
-    have := cn (q := q) 2 3 (by omega) (by omega) (by omega)
-    exact_mod_cast this
+    exact_mod_cast cn (q := q) 2 3 (by omega) (by omega) (by omega)
   obtain ⟨I, hI⟩ : ∃ I : ZMod q → ℝ, I = fun x => if x ∈ E then (1 : ℝ) else 0 := ⟨_, rfl⟩
   obtain ⟨A, hA⟩ : ∃ A : ZMod q → ℝ, A = fun _ => α := ⟨_, rfl⟩
   have hI1 : ∀ x, |I x| ≤ 1 := by

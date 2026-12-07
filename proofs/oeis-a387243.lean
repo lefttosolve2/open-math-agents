@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a387243
 import Mathlib
+open Set
+open Real
 
 /-!
 Proof of the A387243 conjecture `a(n) = A382131(n) - n`.
@@ -52,17 +54,17 @@ theorem c_pos {m : ℕ} (hm : 2 ≤ m) : 0 < A381767 m := by
 
 /-! ## The real inequality `X_j + 1 ≤ X_(j+1)` -/
 
-theorem key_log {t : ℝ} (ht : 0 < t) : (t + 1) * Real.log (t + 1) ^ 2 ≤ t ^ 2 := by
+theorem key_log {t : ℝ} (ht : 0 < t) : (t + 1) * log (t + 1) ^ 2 ≤ t ^ 2 := by
   have ht1 : 0 < t + 1 := by linarith
-  have hL0 : 0 ≤ Real.log (t + 1) := Real.log_nonneg (by linarith)
-  have hs : Real.log (t + 1) / 2 ≤ Real.sinh (Real.log (t + 1) / 2) :=
-    Real.self_le_sinh_iff.mpr (div_nonneg hL0 (by norm_num))
-  rw [Real.sinh_eq, Real.exp_neg] at hs
-  have hw0 : 0 < Real.exp (Real.log (t + 1) / 2) := Real.exp_pos _
-  have hw2 : Real.exp (Real.log (t + 1) / 2) ^ 2 = t + 1 := by
-    rw [sq, ← Real.exp_add, add_halves, Real.exp_log ht1]
-  generalize Real.exp (Real.log (t + 1) / 2) = w at hs hw0 hw2
-  generalize Real.log (t + 1) = L at hs hL0 ⊢
+  have hL0 : 0 ≤ log (t + 1) := log_nonneg (by linarith)
+  have hs : log (t + 1) / 2 ≤ sinh (log (t + 1) / 2) :=
+    self_le_sinh_iff.mpr (div_nonneg hL0 (by norm_num))
+  rw [sinh_eq, exp_neg] at hs
+  have hw0 : 0 < exp (log (t + 1) / 2) := exp_pos _
+  have hw2 : exp (log (t + 1) / 2) ^ 2 = t + 1 := by
+    rw [sq, ← exp_add, add_halves, exp_log ht1]
+  generalize exp (log (t + 1) / 2) = w at hs hw0 hw2
+  generalize log (t + 1) = L at hs hL0 ⊢
   have h1 : L * w ≤ t := by
     have h2 : L / 2 * w ≤ (w - w⁻¹) / 2 * w := mul_le_mul_of_nonneg_right hs (le_of_lt hw0)
     have h3 : (w - w⁻¹) / 2 * w = (w * w - w⁻¹ * w) / 2 := by ring
@@ -75,23 +77,23 @@ theorem key_log {t : ℝ} (ht : 0 < t) : (t + 1) * Real.log (t + 1) ^ 2 ≤ t ^ 
     _ ≤ t ^ 2 := h5
 
 theorem phi_hasDeriv {t : ℝ} (ht : 0 < t) :
-    HasDerivAt (fun s : ℝ => Real.exp ((s + 1) * Real.log (s + 1) / s) - s)
-      (Real.exp ((t + 1) * Real.log (t + 1) / t) * ((t - Real.log (t + 1)) / t ^ 2) - 1) t := by
+    HasDerivAt (fun s : ℝ => exp ((s + 1) * log (s + 1) / s) - s)
+      (exp ((t + 1) * log (t + 1) / t) * ((t - log (t + 1)) / t ^ 2) - 1) t := by
   have ht1 : t + 1 ≠ 0 := ne_of_gt (by linarith)
   have h1 : HasDerivAt (fun s : ℝ => s + 1) 1 t := (hasDerivAt_id' t).add_const 1
-  have h2 : HasDerivAt (fun s : ℝ => Real.log (s + 1)) (1 / (t + 1)) t := h1.log ht1
-  have h3 : HasDerivAt (fun s : ℝ => (s + 1) * Real.log (s + 1))
-      (1 * Real.log (t + 1) + (t + 1) * (1 / (t + 1))) t := h1.mul h2
-  have h4 : HasDerivAt (fun s : ℝ => (s + 1) * Real.log (s + 1) / s)
-      (((1 * Real.log (t + 1) + (t + 1) * (1 / (t + 1))) * t - (t + 1) * Real.log (t + 1) * 1) / t ^ 2) t :=
+  have h2 : HasDerivAt (fun s : ℝ => log (s + 1)) (1 / (t + 1)) t := h1.log ht1
+  have h3 : HasDerivAt (fun s : ℝ => (s + 1) * log (s + 1))
+      (1 * log (t + 1) + (t + 1) * (1 / (t + 1))) t := h1.mul h2
+  have h4 : HasDerivAt (fun s : ℝ => (s + 1) * log (s + 1) / s)
+      (((1 * log (t + 1) + (t + 1) * (1 / (t + 1))) * t - (t + 1) * log (t + 1) * 1) / t ^ 2) t :=
     h3.div (hasDerivAt_id' t) (ne_of_gt ht)
-  have h5 : HasDerivAt (fun s : ℝ => Real.exp ((s + 1) * Real.log (s + 1) / s))
-      (Real.exp ((t + 1) * Real.log (t + 1) / t) *
-        (((1 * Real.log (t + 1) + (t + 1) * (1 / (t + 1))) * t - (t + 1) * Real.log (t + 1) * 1) / t ^ 2)) t :=
+  have h5 : HasDerivAt (fun s : ℝ => exp ((s + 1) * log (s + 1) / s))
+      (exp ((t + 1) * log (t + 1) / t) *
+        (((1 * log (t + 1) + (t + 1) * (1 / (t + 1))) * t - (t + 1) * log (t + 1) * 1) / t ^ 2)) t :=
     h4.exp
-  have h6 : HasDerivAt (fun s : ℝ => Real.exp ((s + 1) * Real.log (s + 1) / s) - s)
-      (Real.exp ((t + 1) * Real.log (t + 1) / t) *
-        (((1 * Real.log (t + 1) + (t + 1) * (1 / (t + 1))) * t - (t + 1) * Real.log (t + 1) * 1) / t ^ 2)
+  have h6 : HasDerivAt (fun s : ℝ => exp ((s + 1) * log (s + 1) / s) - s)
+      (exp ((t + 1) * log (t + 1) / t) *
+        (((1 * log (t + 1) + (t + 1) * (1 / (t + 1))) * t - (t + 1) * log (t + 1) * 1) / t ^ 2)
         - 1) t :=
     h5.sub (hasDerivAt_id' t)
   refine h6.congr_deriv ?_
@@ -99,24 +101,24 @@ theorem phi_hasDeriv {t : ℝ} (ht : 0 < t) :
   ring
 
 theorem phi_deriv_nonneg {x : ℝ} (hx : 0 < x) :
-    0 ≤ Real.exp ((x + 1) * Real.log (x + 1) / x) * ((x - Real.log (x + 1)) / x ^ 2) - 1 := by
+    0 ≤ exp ((x + 1) * log (x + 1) / x) * ((x - log (x + 1)) / x ^ 2) - 1 := by
   have hx0 : x ≠ 0 := ne_of_gt hx
   have hx1 : 0 < x + 1 := by linarith
-  have hL0 : 0 ≤ Real.log (x + 1) := Real.log_nonneg (by linarith)
-  have hLx : Real.log (x + 1) ≤ x := by
-    have := Real.log_le_sub_one_of_pos hx1
+  have hL0 : 0 ≤ log (x + 1) := log_nonneg (by linarith)
+  have hLx : log (x + 1) ≤ x := by
+    have := log_le_sub_one_of_pos hx1
     linarith
   have hkey := key_log hx
-  have hsplit : (x + 1) * Real.log (x + 1) / x = Real.log (x + 1) + Real.log (x + 1) / x := by
+  have hsplit : (x + 1) * log (x + 1) / x = log (x + 1) + log (x + 1) / x := by
     rw [add_mul, one_mul, add_div, mul_div_cancel_left₀ _ hx0]
-  have hE : Real.exp ((x + 1) * Real.log (x + 1) / x) =
-      (x + 1) * Real.exp (Real.log (x + 1) / x) := by
-    rw [hsplit, Real.exp_add, Real.exp_log hx1]
-  have hexp := Real.add_one_le_exp (Real.log (x + 1) / x)
-  have hqx : Real.log (x + 1) / x * x = Real.log (x + 1) := div_mul_cancel₀ _ hx0
+  have hE : exp ((x + 1) * log (x + 1) / x) =
+      (x + 1) * exp (log (x + 1) / x) := by
+    rw [hsplit, exp_add, exp_log hx1]
+  have hexp := add_one_le_exp (log (x + 1) / x)
+  have hqx : log (x + 1) / x * x = log (x + 1) := div_mul_cancel₀ _ hx0
   rw [hE]
-  generalize Real.log (x + 1) / x = q at hexp hqx ⊢
-  generalize Real.log (x + 1) = L at hL0 hLx hkey hqx ⊢
+  generalize log (x + 1) / x = q at hexp hqx ⊢
+  generalize log (x + 1) = L at hL0 hLx hkey hqx ⊢
   have hxL : 0 ≤ x - L := by linarith
   have hx2 : 0 < x ^ 2 := pow_pos hx 2
   have hq2 : (x + 1) * q ^ 2 ≤ 1 := by
@@ -128,66 +130,66 @@ theorem phi_deriv_nonneg {x : ℝ} (hx : 0 < x) :
   have hB : x ^ 2 ≤ (x + 1) * (q + 1) * (x - L) := by
     rw [← hqx]
     nlinarith [mul_nonneg (le_of_lt hx) (sub_nonneg.mpr hq2)]
-  have hA : (x + 1) * (q + 1) * (x - L) ≤ (x + 1) * Real.exp q * (x - L) :=
+  have hA : (x + 1) * (q + 1) * (x - L) ≤ (x + 1) * exp q * (x - L) :=
     mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hexp (le_of_lt hx1)) hxL
-  have hC : x ^ 2 ≤ (x + 1) * Real.exp q * (x - L) := le_trans hB hA
-  have hD : x ^ 2 * (x ^ 2)⁻¹ ≤ (x + 1) * Real.exp q * (x - L) * (x ^ 2)⁻¹ :=
+  have hC : x ^ 2 ≤ (x + 1) * exp q * (x - L) := le_trans hB hA
+  have hD : x ^ 2 * (x ^ 2)⁻¹ ≤ (x + 1) * exp q * (x - L) * (x ^ 2)⁻¹ :=
     mul_le_mul_of_nonneg_right hC (le_of_lt (inv_pos.mpr hx2))
   rw [mul_inv_cancel₀ (ne_of_gt hx2)] at hD
-  have hF : (x + 1) * Real.exp q * ((x - L) / x ^ 2) =
-      (x + 1) * Real.exp q * (x - L) * (x ^ 2)⁻¹ := by
+  have hF : (x + 1) * exp q * ((x - L) / x ^ 2) =
+      (x + 1) * exp q * (x - L) * (x ^ 2)⁻¹ := by
     rw [div_eq_mul_inv]
     ring
   rw [hF]
   linarith
 
 theorem phi_mono :
-    MonotoneOn (fun s : ℝ => Real.exp ((s + 1) * Real.log (s + 1) / s) - s) (Set.Ioi 0) := by
+    MonotoneOn (fun s : ℝ => exp ((s + 1) * log (s + 1) / s) - s) (Set.Ioi 0) := by
   refine monotoneOn_of_hasDerivWithinAt_nonneg
-    (f' := fun t : ℝ => Real.exp ((t + 1) * Real.log (t + 1) / t) * ((t - Real.log (t + 1)) / t ^ 2) - 1)
+    (f' := fun t : ℝ => exp ((t + 1) * log (t + 1) / t) * ((t - log (t + 1)) / t ^ 2) - 1)
     (convex_Ioi 0) ?_ ?_ ?_
   · intro x hx
-    exact (phi_hasDeriv (Set.mem_Ioi.mp hx)).continuousAt.continuousWithinAt
+    exact (phi_hasDeriv (mem_Ioi.mp hx)).continuousAt.continuousWithinAt
   · intro x hx
     rw [interior_Ioi] at hx ⊢
-    exact (phi_hasDeriv (Set.mem_Ioi.mp hx)).hasDerivWithinAt
+    exact (phi_hasDeriv (mem_Ioi.mp hx)).hasDerivWithinAt
   · intro x hx
     rw [interior_Ioi] at hx
-    exact phi_deriv_nonneg (Set.mem_Ioi.mp hx)
+    exact phi_deriv_nonneg (mem_Ioi.mp hx)
 
 theorem X_pow (j : ℕ) (hj : 1 ≤ j) :
-    Real.exp (((j : ℝ) + 1) * Real.log ((j : ℝ) + 1) / (j : ℝ)) ^ j = ((j : ℝ) + 1) ^ (j + 1) := by
+    exp (((j : ℝ) + 1) * log ((j : ℝ) + 1) / (j : ℝ)) ^ j = ((j : ℝ) + 1) ^ (j + 1) := by
   have hj0 : (j : ℝ) ≠ 0 := by exact_mod_cast (show j ≠ 0 by omega)
-  rw [← Real.exp_nat_mul]
-  have h : (j : ℝ) * (((j : ℝ) + 1) * Real.log ((j : ℝ) + 1) / (j : ℝ)) =
-      ((j + 1 : ℕ) : ℝ) * Real.log ((j : ℝ) + 1) := by
+  rw [← exp_nat_mul]
+  have h : (j : ℝ) * (((j : ℝ) + 1) * log ((j : ℝ) + 1) / (j : ℝ)) =
+      ((j + 1 : ℕ) : ℝ) * log ((j : ℝ) + 1) := by
     rw [mul_div_assoc', mul_div_cancel_left₀ _ hj0, Nat.cast_succ]
-  rw [h, Real.exp_nat_mul, Real.exp_log (show (0 : ℝ) < (j : ℝ) + 1 by positivity)]
+  rw [h, exp_nat_mul, exp_log (show (0 : ℝ) < (j : ℝ) + 1 by positivity)]
 
 /-- The core step: `N^j < (j+1)^(j+1)` implies `(N+1)^(j+1) < (j+2)^(j+2)`. -/
 theorem core (j N : ℕ) (hj : 1 ≤ j) (h : N ^ j < (j + 1) ^ (j + 1)) :
     (N + 1) ^ (j + 1) < (j + 1 + 1) ^ (j + 1 + 1) := by
   have hX := X_pow j hj
-  have hY : Real.exp (((j : ℝ) + 1 + 1) * Real.log ((j : ℝ) + 1 + 1) / ((j : ℝ) + 1)) ^ (j + 1) =
+  have hY : exp (((j : ℝ) + 1 + 1) * log ((j : ℝ) + 1 + 1) / ((j : ℝ) + 1)) ^ (j + 1) =
       ((j : ℝ) + 1 + 1) ^ (j + 1 + 1) := by
     have := X_pow (j + 1) (by omega)
     rw [Nat.cast_succ] at this
     exact this
   have hj0 : (0 : ℝ) < j := by exact_mod_cast (show 0 < j by omega)
-  have hm := phi_mono (Set.mem_Ioi.mpr hj0) (Set.mem_Ioi.mpr (by linarith : (0 : ℝ) < (j : ℝ) + 1))
+  have hm := phi_mono (mem_Ioi.mpr hj0) (mem_Ioi.mpr (by linarith : (0 : ℝ) < (j : ℝ) + 1))
     (by linarith : (j : ℝ) ≤ (j : ℝ) + 1)
-  have hm' : Real.exp (((j : ℝ) + 1) * Real.log ((j : ℝ) + 1) / (j : ℝ)) - (j : ℝ) ≤
-      Real.exp (((j : ℝ) + 1 + 1) * Real.log ((j : ℝ) + 1 + 1) / ((j : ℝ) + 1)) - ((j : ℝ) + 1) := hm
-  have hX0 : 0 ≤ Real.exp (((j : ℝ) + 1) * Real.log ((j : ℝ) + 1) / (j : ℝ)) :=
-    le_of_lt (Real.exp_pos _)
-  have hNX : (N : ℝ) < Real.exp (((j : ℝ) + 1) * Real.log ((j : ℝ) + 1) / (j : ℝ)) := by
+  have hm' : exp (((j : ℝ) + 1) * log ((j : ℝ) + 1) / (j : ℝ)) - (j : ℝ) ≤
+      exp (((j : ℝ) + 1 + 1) * log ((j : ℝ) + 1 + 1) / ((j : ℝ) + 1)) - ((j : ℝ) + 1) := hm
+  have hX0 : 0 ≤ exp (((j : ℝ) + 1) * log ((j : ℝ) + 1) / (j : ℝ)) :=
+    le_of_lt (exp_pos _)
+  have hNX : (N : ℝ) < exp (((j : ℝ) + 1) * log ((j : ℝ) + 1) / (j : ℝ)) := by
     by_contra hc
     have h1 := pow_le_pow_left₀ hX0 (not_lt.mp hc) j
     rw [hX] at h1
-    have h2 : (N : ℝ) ^ j < ((j : ℝ) + 1) ^ (j + 1) := by exact_mod_cast h
+    have h2 : (N : ℝ) ^ j < ((j : ℝ) + 1) ^ (j + 1) := mod_cast h
     linarith
   have h3 : ((N : ℝ) + 1) ^ (j + 1) <
-      Real.exp (((j : ℝ) + 1 + 1) * Real.log ((j : ℝ) + 1 + 1) / ((j : ℝ) + 1)) ^ (j + 1) :=
+      exp (((j : ℝ) + 1 + 1) * log ((j : ℝ) + 1 + 1) / ((j : ℝ) + 1)) ^ (j + 1) :=
     pow_lt_pow_left₀ (by linarith) (by positivity) (by omega)
   rw [hY] at h3
   exact_mod_cast h3
@@ -298,33 +300,33 @@ theorem count_between [DecidablePred Pr] {m : ℕ} (hm : 1 ≤ m) (j : ℕ)
 
 /-! ## Existence of a positive `k` -/
 
-theorem pow_lt_of_exp (k n : ℕ) (h : Real.exp ((n : ℝ) - 1) < (k : ℝ) + n) :
+theorem pow_lt_of_exp (k n : ℕ) (h : exp ((n : ℝ) - 1) < (k : ℝ) + n) :
     (k + n) ^ k < (k + 1) ^ (k + 1) := by
   have hk1 : (0 : ℝ) < (k : ℝ) + 1 := by positivity
-  have hkn : (0 : ℝ) < (k : ℝ) + n := lt_trans (Real.exp_pos _) h
+  have hkn : (0 : ℝ) < (k : ℝ) + n := lt_trans (exp_pos _) h
   have hq : ((n : ℝ) - 1) / ((k : ℝ) + 1) + 1 = ((k : ℝ) + n) / ((k : ℝ) + 1) := by
     rw [div_add_one (ne_of_gt hk1)]
     ring
-  have hexp := Real.add_one_le_exp (((n : ℝ) - 1) / ((k : ℝ) + 1))
+  have hexp := add_one_le_exp (((n : ℝ) - 1) / ((k : ℝ) + 1))
   rw [hq] at hexp
-  have hpow : (((k : ℝ) + n) / ((k : ℝ) + 1)) ^ (k + 1) ≤ Real.exp ((n : ℝ) - 1) := by
+  have hpow : (((k : ℝ) + n) / ((k : ℝ) + 1)) ^ (k + 1) ≤ exp ((n : ℝ) - 1) := by
     have h1 := pow_le_pow_left₀ (le_of_lt (div_pos hkn hk1)) hexp (k + 1)
-    rw [← Real.exp_nat_mul] at h1
+    rw [← exp_nat_mul] at h1
     have h2 : ((k + 1 : ℕ) : ℝ) * (((n : ℝ) - 1) / ((k : ℝ) + 1)) = (n : ℝ) - 1 := by
       rw [Nat.cast_succ, mul_div_assoc', mul_div_cancel_left₀ _ (ne_of_gt hk1)]
     rw [h2] at h1
     exact h1
   have e : ((k : ℝ) + n) = ((k : ℝ) + 1) * (((k : ℝ) + n) / ((k : ℝ) + 1)) := by
     rw [mul_div_assoc', mul_div_cancel_left₀ _ (ne_of_gt hk1)]
-  have h3 : ((k : ℝ) + n) ^ (k + 1) ≤ ((k : ℝ) + 1) ^ (k + 1) * Real.exp ((n : ℝ) - 1) := by
+  have h3 : ((k : ℝ) + n) ^ (k + 1) ≤ ((k : ℝ) + 1) ^ (k + 1) * exp ((n : ℝ) - 1) := by
     calc ((k : ℝ) + n) ^ (k + 1)
         = ((k : ℝ) + 1) ^ (k + 1) * (((k : ℝ) + n) / ((k : ℝ) + 1)) ^ (k + 1) := by
           rw [← mul_pow, ← e]
-      _ ≤ ((k : ℝ) + 1) ^ (k + 1) * Real.exp ((n : ℝ) - 1) :=
+      _ ≤ ((k : ℝ) + 1) ^ (k + 1) * exp ((n : ℝ) - 1) :=
           mul_le_mul_of_nonneg_left hpow (by positivity)
   have h4 : ((k : ℝ) + n) ^ k * ((k : ℝ) + n) < ((k : ℝ) + 1) ^ (k + 1) * ((k : ℝ) + n) := by
     rw [← pow_succ]
-    calc ((k : ℝ) + n) ^ (k + 1) ≤ ((k : ℝ) + 1) ^ (k + 1) * Real.exp ((n : ℝ) - 1) := h3
+    calc ((k : ℝ) + n) ^ (k + 1) ≤ ((k : ℝ) + 1) ^ (k + 1) * exp ((n : ℝ) - 1) := h3
       _ < ((k : ℝ) + 1) ^ (k + 1) * ((k : ℝ) + n) :=
           mul_lt_mul_of_pos_left h (by positivity)
   have h5 := lt_of_mul_lt_mul_right h4 (le_of_lt hkn)
@@ -332,10 +334,10 @@ theorem pow_lt_of_exp (k n : ℕ) (h : Real.exp ((n : ℝ) - 1) < (k : ℝ) + n)
 
 theorem unbounded (n : ℕ) : ∃ k : ℕ, 0 < k ∧ (k + n) ^ k < (k + 1) ^ (k + 1) := by
   refine ⟨3 ^ n, by positivity, pow_lt_of_exp _ _ ?_⟩
-  have h1 : Real.exp ((n : ℝ) - 1) < Real.exp (n : ℝ) := Real.exp_lt_exp.mpr (by linarith)
-  have h2 : Real.exp (n : ℝ) = Real.exp 1 ^ n := by rw [← Real.exp_nat_mul, mul_one]
-  have h3 : Real.exp 1 ^ n ≤ (3 : ℝ) ^ n :=
-    pow_le_pow_left₀ (le_of_lt (Real.exp_pos 1)) (le_of_lt Real.exp_one_lt_three) n
+  have h1 : exp ((n : ℝ) - 1) < exp (n : ℝ) := exp_lt_exp.mpr (by linarith)
+  have h2 : exp (n : ℝ) = exp 1 ^ n := by rw [← exp_nat_mul, mul_one]
+  have h3 : exp 1 ^ n ≤ (3 : ℝ) ^ n :=
+    pow_le_pow_left₀ (le_of_lt (exp_pos 1)) (le_of_lt exp_one_lt_three) n
   have h4 : (((3 ^ n : ℕ) : ℝ)) = (3 : ℝ) ^ n := by norm_num
   rw [h4]
   have h5 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
