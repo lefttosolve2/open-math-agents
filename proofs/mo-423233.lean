@@ -1,0 +1,11 @@
+import OMAStatements.S_mo_423233
+
+open OMA.S_mo_423233
+
+theorem OMA.solution : type_of% @OMA.S_mo_423233.main := by
+  intro R M _ _ _ _ _
+  constructor
+  · intro _
+    exact Module.free_of_flat_of_isLocalRing
+  · intro _
+    infer_instance
