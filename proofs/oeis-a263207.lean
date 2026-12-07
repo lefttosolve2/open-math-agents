@@ -170,6 +170,7 @@ theorem product_comparison (k : ℕ) (d g : ℕ → ℕ)
   have h := (Real.log_le_log_iff (by exact_mod_cast den_pos' d hd)
     (by exact_mod_cast den_pos' g hg)).mp hl
   exact_mod_cast h
+
 theorem den_succ (d : ℕ → ℕ) (k : ℕ) : den d (k + 1) = den d k * d k :=
   Finset.prod_range_succ _ _
 

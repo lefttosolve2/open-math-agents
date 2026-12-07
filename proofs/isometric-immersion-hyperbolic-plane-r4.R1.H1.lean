@@ -35,9 +35,8 @@ private theorem twoDimensionalSymmetry {E : Type*} [NormedAddCommGroup E] [Norme
 
 namespace HyperbolicImmersion
 
-private abbrev Ambient := EuclideanSpace ℝ (Fin 4)
-
 end HyperbolicImmersion
+
 theorem OMA.solution : OMA.R_isometric_immersion_hyperbolic_plane_r4_R1.H1 := by
   intro form hsmooth hcross
   obtain ⟨f, hf⟩ := halfPlaneConvex.exists_forall_hasFDerivAt_of_fderiv_symmetric halfPlaneOpen
