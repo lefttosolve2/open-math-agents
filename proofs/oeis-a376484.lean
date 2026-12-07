@@ -1,4 +1,5 @@
 import OMAStatements.S_oeis_a376484
+open Complex
 
 open scoped BigOperators
 open Finset
@@ -12,11 +13,11 @@ private theorem polynomial_sum (m : ℕ) (w : ℂ) (hw : w ^ m = 1) (p : Polynom
       obtain ⟨a, ha⟩ := hp
       obtain ⟨b, hb⟩ := hq
       refine ⟨a + b, ?_⟩
-      simp only [Polynomial.eval₂_add, Finset.sum_add_distrib, ha, hb, Int.cast_add]
+      simp only [Polynomial.eval₂_add, sum_add_distrib, ha, hb, Int.cast_add]
   | monomial d a =>
       have comm (j : ℕ) : (w ^ j) ^ d = (w ^ d) ^ j := by
         rw [← pow_mul, Nat.mul_comm j d, pow_mul]
-      simp only [Polynomial.eval₂_monomial, comm, ← Finset.mul_sum]
+      simp only [Polynomial.eval₂_monomial, comm, ← mul_sum]
       by_cases h : w ^ d = 1
       · exact ⟨a * (m : ℤ), by simp [h]⟩
       · have hp : (w ^ d) ^ m = 1 := by
@@ -24,7 +25,7 @@ private theorem polynomial_sum (m : ℕ) (w : ℂ) (hw : w ^ m = 1) (p : Polynom
         have hz := geom_sum_mul (w ^ d) m
         rw [hp, sub_self] at hz
         have hs : (∑ j ∈ range m, (w ^ d) ^ j) = 0 :=
-          (mul_eq_zero.mp hz).resolve_right (sub_ne_zero.mpr h)
+          (mul_eq_zero.1 hz).resolve_right (sub_ne_zero.2 h)
         exact ⟨0, by simp [hs]⟩
 
 private theorem result (n k : ℕ) : ∃ z : ℤ, OMA.S_oeis_a376484.entry n k = z := by
@@ -34,9 +35,9 @@ private theorem result (n k : ℕ) : ∃ z : ℤ, OMA.S_oeis_a376484.entry n k =
   have hmc : (m : ℂ) ≠ 0 := by exact_mod_cast hm.ne'
   let t (j : ℕ) : ℝ := 2 * (j : ℝ) * Real.pi / m
   let F (j : ℕ) : ℝ := 4 ^ k * Real.sin (t j) ^ (2 * k)
-  let w := Complex.exp ((↑(2 * t 1) : ℂ) * Complex.I)
-  have hExp (j : ℕ) : w ^ j = Complex.exp ((↑(2 * t j) : ℂ) * Complex.I) := by
-    rw [← Complex.exp_nat_mul]
+  let w := exp ((↑(2 * t 1) : ℂ) * Complex.I)
+  have hExp (j : ℕ) : w ^ j = exp ((↑(2 * t j) : ℂ) * Complex.I) := by
+    rw [← exp_nat_mul]
     congr 1
     dsimp [t]
     push_cast
@@ -48,25 +49,25 @@ private theorem result (n k : ℕ) : ∃ z : ℤ, OMA.S_oeis_a376484.entry n k =
       dsimp [t]
       push_cast
       field_simp
-    rw [ha, Complex.exp_nat_mul, Complex.exp_two_pi_mul_I, one_pow]
+    rw [ha, exp_nat_mul, exp_two_pi_mul_I, one_pow]
   have hjw (j : ℕ) : (w ^ j) ^ m = 1 := by
     rw [← pow_mul, Nat.mul_comm j m, pow_mul, hw, one_pow]
   have hF (j : ℕ) : (F j : ℂ) = (2 - w ^ j - (w ^ j) ^ (m - 1)) ^ k := by
     have hi : (w ^ j) ^ (m - 1) = (w ^ j)⁻¹ :=
       eq_inv_of_mul_eq_one_left (by rw [← pow_succ, Nat.sub_add_cancel (by omega : 1 ≤ m), hjw])
     have hbase : ((4 * Real.sin (t j) ^ 2 : ℝ) : ℂ) = 2 - w ^ j - (w ^ j) ^ (m - 1) := by
-      rw [hi, hExp, ← Complex.exp_neg]
+      rw [hi, hExp, ← exp_neg]
       rw [show -(((2 * t j : ℝ) : ℂ) * Complex.I) = (-((2 * t j : ℝ) : ℂ)) * Complex.I by ring]
-      rw [Complex.exp_mul_I, Complex.exp_mul_I, Complex.cos_neg, Complex.sin_neg]
+      rw [exp_mul_I, exp_mul_I, cos_neg, sin_neg]
       push_cast
-      rw [Complex.cos_two_mul_eq_one_sub]
+      rw [cos_two_mul_eq_one_sub]
       ring
     change ((4 ^ k * Real.sin (t j) ^ (2 * k) : ℝ) : ℂ) = _
-    rw [pow_mul, ← mul_pow, Complex.ofReal_pow, hbase]
+    rw [pow_mul, ← mul_pow, ofReal_pow, hbase]
   have hhalf : (∑ j ∈ range n, F (j + 1)) = OMA.S_oeis_a376484.entry n k := by
     unfold OMA.S_oeis_a376484.entry
-    rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl
+    rw [mul_sum]
+    apply sum_congr rfl
     intro j _
     simp only [F, t, OMA.S_oeis_a376484.angle, Nat.cast_add, Nat.cast_one, m, Nat.cast_mul, Nat.cast_ofNat]
   have hreflect (j : ℕ) (h : j ≤ m) : F (m - j) = F j := by
@@ -79,15 +80,15 @@ private theorem result (n k : ℕ) : ∃ z : ℤ, OMA.S_oeis_a376484.entry n k =
       ring
     simp only [F, pow_mul _ 2, hs, neg_sq]
   have hsecond : (∑ j ∈ range n, F (n + 1 + j)) = ∑ j ∈ range n, F (j + 1) := by
-    rw [← Finset.sum_range_reflect (fun j => F (n + 1 + j)) n]
-    apply Finset.sum_congr rfl
+    rw [← sum_range_reflect (fun j => F (n + 1 + j)) n]
+    apply sum_congr rfl
     intro j hj
-    have hjn := Finset.mem_range.mp hj
+    have hjn := mem_range.1 hj
     have hind : n + 1 + (n - 1 - j) = m - (j + 1) := by dsimp [m]; omega
     rw [hind, hreflect (j + 1) (by dsimp [m]; omega)]
   have hsplit : (∑ j ∈ range m, F j) = F 0 + 2 * OMA.S_oeis_a376484.entry n k := by
-    rw [show m = n + 1 + n by dsimp [m]; omega, Finset.sum_range_add,
-      Finset.sum_range_succ', hsecond, hhalf]
+    rw [show m = n + 1 + n by dsimp [m]; omega, sum_range_add,
+      sum_range_succ', hsecond, hhalf]
     ring
   let p : Polynomial ℤ := (2 - Polynomial.X - Polynomial.X ^ (m - 1)) ^ k
   have heval (j : ℕ) : p.eval₂ (Int.castRingHom ℂ) (w ^ j) = (F j : ℂ) := by
@@ -103,11 +104,11 @@ private theorem result (n k : ℕ) : ∃ z : ℤ, OMA.S_oeis_a376484.entry n k =
     · have hpos : 2 * k ≠ 0 := by omega
       simp [F, t, z₀, hk, hpos]
   have hfull : (z : ℂ) = (z₀ : ℂ) + 2 * (OMA.S_oeis_a376484.entry n k : ℂ) := by
-    simpa only [hzero, Complex.ofReal_sum, Complex.ofReal_add, Complex.ofReal_mul,
-      Complex.ofReal_intCast, Complex.ofReal_ofNat, hz]
+    simpa only [hzero, ofReal_sum, ofReal_add, ofReal_mul,
+      ofReal_intCast, ofReal_ofNat, hz]
       using congrArg (fun x : ℝ => (x : ℂ)) hsplit
   have hint : IsIntegral ℤ (OMA.S_oeis_a376484.entry n k : ℂ) := by
-    rw [← hhalf, Complex.ofReal_sum]
+    rw [← hhalf, ofReal_sum]
     apply IsIntegral.sum
     intro j _
     rw [hF]
@@ -120,13 +121,13 @@ private theorem result (n k : ℕ) : ∃ z : ℤ, OMA.S_oeis_a376484.entry n k =
     change (q : ℂ) = _
     dsimp [q]
     push_cast
-    apply (div_eq_iff (by norm_num : (2 : ℂ) ≠ 0)).mpr
+    apply (div_eq_iff (by norm_num : (2 : ℂ) ≠ 0)).2
     linear_combination hfull
   have hqi : IsIntegral ℤ q :=
-    (isIntegral_algebraMap_iff (algebraMap ℚ ℂ).injective).mp (hq ▸ hint)
-  obtain ⟨a, ha⟩ := IsIntegrallyClosed.isIntegral_iff.mp hqi
-  refine ⟨a, Complex.ofReal_injective ?_⟩
-  rw [Complex.ofReal_intCast, ← hq, ← ha]
+    (isIntegral_algebraMap_iff (algebraMap ℚ ℂ).injective).1 (hq ▸ hint)
+  obtain ⟨a, ha⟩ := IsIntegrallyClosed.isIntegral_iff.1 hqi
+  refine ⟨a, ofReal_injective ?_⟩
+  rw [ofReal_intCast, ← hq, ← ha]
   simp
 
 end OMA.RootPowerSums
