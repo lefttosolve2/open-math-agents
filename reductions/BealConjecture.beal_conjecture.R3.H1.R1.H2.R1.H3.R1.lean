@@ -8,8 +8,9 @@ import Mathlib
 
 For a putative solution `d^p + e^q = c^p`, factor the difference on
 the right. Away from the exponent prime both factors are q-th powers.
-At that prime the geometric factor has valuation one, which constrains
-the valuation of the linear factor. Distinct exponents carry the local
+At that prime the geometric factor has valuation one. Moving its copy
+of the prime to the linear factor makes both adjusted factors q-th powers.
+Distinct exponents carry the local
 product bound, including its square form below the reciprocal-sum cutoff.
 -/
 
@@ -17,11 +18,9 @@ namespace OMA.R_BealConjecture_beal_conjecture_R3_H1_R1_H2_R1_H3_R1
 
 open Finset
 
-private theorem cofactor_coprime {c d p : ℕ} (hlt : d < c) (hdc : d.Coprime c)
-    (hp : p.Prime) (hu : ¬ p ∣ c - d) :
-    (c - d).Coprime ((∑ i ∈ range p, c ^ i * d ^ (p - 1 - i))) := by
-  apply Nat.coprime_of_dvd
-  intro l hl hld hlQ
+private theorem cofactor_prime {c d p l : ℕ} (hlt : d < c) (hdc : d.Coprime c)
+    (hp : p.Prime) (hl : l.Prime) (hld : l ∣ c - d)
+    (hlQ : l ∣ ∑ i ∈ range p, c ^ i * d ^ (p - 1 - i)) : l = p := by
   have hmod : d ≡ c [MOD l] := (Nat.modEq_iff_dvd' hlt.le).mpr hld
   have hsum : (∑ i ∈ range p, c ^ i * d ^ (p - 1 - i)) ≡ p * d ^ (p - 1) [MOD l] := by
     have hterms := Nat.ModEq.sum (s := range p)
@@ -32,11 +31,70 @@ private theorem cofactor_coprime {c d p : ℕ} (hlt : d < c) (hdc : d.Coprime c)
     exact hterms
   have hdiv := (hsum.dvd_iff (dvd_refl l)).mp hlQ
   rcases hl.dvd_mul.mp hdiv with hlp | hldp
-  · exact hu (((Nat.prime_dvd_prime_iff_eq hl hp).mp hlp) ▸ hld)
+  · exact (Nat.prime_dvd_prime_iff_eq hl hp).mp hlp
   · have hd := hl.dvd_of_dvd_pow hldp
     have hc : l ∣ c := by
       simpa only [Nat.sub_add_cancel hlt.le] using Nat.dvd_add hld hd
-    exact (hl.coprime_iff_not_dvd.mp (hdc.coprime_dvd_left hd)) hc
+    exact ((hl.coprime_iff_not_dvd.mp (hdc.coprime_dvd_left hd)) hc).elim
+
+private theorem coprime_power_factors {x y e q : ℕ} (hq : 0 < q) (hcop : x.Coprime y)
+    (he : x * y = e ^ q) :
+    ∃ s t : ℕ, s.Coprime t ∧ e = s * t ∧ x = s ^ q ∧ y = t ^ q := by
+  obtain ⟨s, hs⟩ := exists_eq_pow_of_mul_eq_pow
+    (by rw [Nat.isUnit_iff, gcd_eq_nat_gcd]; exact hcop) he
+  obtain ⟨t, ht⟩ := exists_eq_pow_of_mul_eq_pow
+    (by rw [Nat.isUnit_iff, gcd_eq_nat_gcd]; exact hcop.symm)
+    (by simpa only [mul_comm] using he : y * x = e ^ q)
+  have hst : s.Coprime t := by
+    rw [hs, ht] at hcop
+    exact (Nat.coprime_pow_right_iff hq s t).mp
+      ((Nat.coprime_pow_left_iff hq s (t ^ q)).mp hcop)
+  have hest : e = s * t := by
+    apply (Nat.pow_left_inj hq.ne').mp
+    rw [mul_pow, ← hs, ← ht, he]
+  exact ⟨s, t, hst, hest, hs, ht⟩
+
+private theorem ramified_factors {c d e p q : ℕ} (hlt : d < c) (hdc : d.Coprime c)
+    (hp : p.Prime) (hq : 0 < q) (hpd : p ∣ c - d)
+    (he : (c - d) * (∑ i ∈ range p, c ^ i * d ^ (p - 1 - i)) = e ^ q)
+    (hv : padicValNat p (∑ i ∈ range p, c ^ i * d ^ (p - 1 - i)) = 1) :
+    ∃ s t : ℕ, s.Coprime t ∧ ¬ p ∣ t ∧ e = p * s * t ∧
+      c - d = p ^ (q - 1) * s ^ q ∧
+      (∑ i ∈ range p, c ^ i * d ^ (p - 1 - i)) = p * t ^ q := by
+  let Q := ∑ i ∈ range p, c ^ i * d ^ (p - 1 - i)
+  have : Fact p.Prime := ⟨hp⟩
+  have hpQ : p ∣ Q := dvd_of_one_le_padicValNat (by simpa [Q, hv])
+  have hQ : p * (Q / p) = Q := Nat.mul_div_cancel' hpQ
+  have hval : padicValNat p (Q / p) = 0 := by
+    rw [padicValNat.div hpQ]
+    simp [Q, hv]
+  have hQdiv : Q / p ≠ 0 := by
+    intro h
+    have hzero : Q = 0 := by simpa [h] using hQ.symm
+    simp [Q, hzero] at hv
+  have hnp : ¬ p ∣ Q / p := by
+    intro h
+    exact (by simpa [hval] using one_le_padicValNat_of_dvd hQdiv h : False)
+  have hcop : (p * (c - d)).Coprime (Q / p) := by
+    apply Nat.coprime_of_dvd
+    intro l hl hlD hlQ
+    have hlQ' : l ∣ Q := hQ ▸ hlQ.mul_left p
+    rcases hl.dvd_mul.mp hlD with hlp | hld
+    · exact hnp (((Nat.prime_dvd_prime_iff_eq hl hp).mp hlp) ▸ hlQ)
+    · exact hnp (cofactor_prime hlt hdc hp hl hld hlQ' ▸ hlQ)
+  have hmul : (p * (c - d)) * (Q / p) = e ^ q := by
+    rw [mul_comm p (c - d), mul_assoc, hQ]
+    exact he
+  obtain ⟨w, t, hwt, hew, hw, ht⟩ := coprime_power_factors hq hcop hmul
+  obtain ⟨s, hws⟩ := hp.dvd_of_dvd_pow (hw ▸ dvd_mul_right p (c - d))
+  have hst : s.Coprime t := hwt.coprime_dvd_left ⟨p, by rw [hws, mul_comm]⟩
+  have hpt : ¬ p ∣ t := fun h => hnp (ht.symm ▸ dvd_pow h hq.ne')
+  have hlin : c - d = p ^ (q - 1) * s ^ q := by
+    apply Nat.eq_of_mul_eq_mul_left hp.pos
+    rw [hw, hws, mul_pow, ← mul_assoc, ← pow_succ', Nat.sub_add_cancel hq]
+  exact ⟨s, t, hst, hpt, by rwa [hws] at hew, hlin, by
+    change Q = p * t ^ q
+    rw [← hQ, ht]⟩
 
 private theorem lt_top {A B C x y z : ℕ} (hB : 0 < B) (heq : A ^ x + B ^ y = C ^ z) :
     A ^ x < C ^ z := by
@@ -96,6 +154,9 @@ def H2 : Prop :=
     (Odd d ∧ Odd e ∧ Even c)) ∧ (Even c → 8 ∣ d + e)) → p ∣ c - d → p ∣ e →
     padicValNat p (∑ i ∈ range p, c ^ i * d ^ (p - 1 - i)) = 1 →
     padicValNat p (c - d) + 1 = q * padicValNat p e →
+    (∃ s t : ℕ, s.Coprime t ∧ ¬ p ∣ t ∧ e = p * s * t ∧
+      c - d = p ^ (q - 1) * s ^ q ∧
+      (∑ i ∈ range p, c ^ i * d ^ (p - 1 - i)) = p * t ^ q) →
     d ^ p + e ^ q ≠ c ^ p
 
 /-- The three exponents are distinct odd primes. -/
@@ -173,20 +234,12 @@ where
         omega
       have hvalmul := congrArg (padicValNat p) hmul
       rw [padicValNat.mul (by omega) hQ, hvQ, padicValNat.pow] at hvalmul
-      exact h2 d e c p q h hdvd hpe hvQ hvalmul heq
-    · have hcop : (c - d).Coprime Q := cofactor_coprime hlt hdc hp hdvd
-      obtain ⟨s, hs⟩ := exists_eq_pow_of_mul_eq_pow
-        (by rw [Nat.isUnit_iff, gcd_eq_nat_gcd]; exact hcop) hmul
-      obtain ⟨t, ht⟩ := exists_eq_pow_of_mul_eq_pow
-        (by rw [Nat.isUnit_iff, gcd_eq_nat_gcd]; exact hcop.symm)
-        (by simpa only [mul_comm] using hmul : Q * (c - d) = e ^ q)
-      have hst : s.Coprime t := by
-        rw [hs, ht] at hcop
-        exact (Nat.coprime_pow_right_iff hq.pos s t).mp
-          ((Nat.coprime_pow_left_iff hq.pos s (t ^ q)).mp hcop)
-      have hest : e = s * t := by
-        apply (Nat.pow_left_inj hq.ne_zero).mp
-        rw [mul_pow, ← hs, ← ht, hmul]
-      exact h1 d e c p q h hdvd ⟨s, t, hst, hest, hs, ht⟩ heq
+      exact h2 d e c p q h hdvd hpe hvQ hvalmul
+        (ramified_factors hlt hdc hp hq.pos hdvd hmul hvQ) heq
+    · have hcop : (c - d).Coprime Q := by
+        apply Nat.coprime_of_dvd
+        intro l hl hlD hlQ
+        exact hdvd (cofactor_prime hlt hdc hp hl hlD hlQ ▸ hlD)
+      exact h1 d e c p q h hdvd (coprime_power_factors hq.pos hcop hmul) heq
 
 end OMA.R_BealConjecture_beal_conjecture_R3_H1_R1_H2_R1_H3_R1
