@@ -88,7 +88,7 @@ bisected at the coordinate maximising $\text{width}/(|\text{mid}|+0.05)$, to dep
 3. Trace enclosure: 2000 sampled points in random boxes, 0 containment violations.
 4. $p \le 32$ and $p \le 33$ certify in about 15 s and 27 s.
 5. Sandbox: `certified: the run's interval [0, 1/39] lies inside the claimed [0, 1/39]`
-   (Docker, one CPU, 2 GB, no network), 428 s.
+   (Docker, one CPU, 2 GB, no network), 323 s.
 
 ## Coverage and reproduction
 
@@ -97,4 +97,4 @@ in the initial box, and the branch-and-bound tree covers that box; each leaf is 
 the trace bound, or shrunk by Krawczyk inside the covering.  So no such sink exists.
 
 `python3 -I run.py` (Python 3.12 + NumPy; no network) prints the interval on its last line and certifies
-$p \le 38$ in about 430 s on one CPU with under 1 GB of memory; it prints its progress to stderr.
+$p \le 38$ in about 320 s on one CPU with under 1 GB of memory; it prints its progress to stderr.
