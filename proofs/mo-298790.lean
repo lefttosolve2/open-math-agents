@@ -1,5 +1,4 @@
 import OMAStatements.S_mo_298790
-import Mathlib
 open OMA.S_mo_298790
 private theorem laws : (∀ x y z, mul (mul x y) z = mul x (mul y z)) ∧ (∀ x, mul oneV x = x ∧ mul x oneV = x) ∧ (∀ x y z, mul (x+y) z = mul x z + mul y z ∧ mul x (y+z) = mul x y + mul x z) := by
   refine ⟨?_, ?_, ?_⟩ <;> intros <;> try constructor
@@ -19,12 +18,9 @@ theorem OMA.solution : type_of% @OMA.S_mo_298790.main := by
   · intro x; ext k; fin_cases k <;> simp [proj,d]
   · intro w; refine ⟨![w 0,w 1,0,0],?_,?_⟩ <;> ext k <;> fin_cases k <;> rfl
   · intro x hx hp
-    have a := congrFun hp 0; have b := congrFun hp 1; have c := congrFun hx 3
-    change x 0 = 0 at a; change x 1 = 0 at b; change x 2 = 0 at c
-    refine ⟨![0,0,x 3,0],?_⟩; ext k; fin_cases k <;> simp [d,a,b,c]
+    simp [funext_iff, Fin.forall_fin_succ, proj, d] at hx hp
+    exact ⟨![0,0,x 3,0], by ext k; fin_cases k <;> simp [d, *]⟩
   · refine ⟨![1,0],fun z => mul_comm _ _,?_⟩
     rintro ⟨x,h,hp⟩
-    have a := congrFun hp 0; have b := congrFun hp 1
-    change x 0 = 1 at a; change x 1 = 0 at b
-    have c := congrFun (h.2 ![0,0,1,0]) 2
-    simpa [mul,a,b] using c
+    simp [funext_iff, Fin.forall_fin_succ, proj] at hp
+    simpa [mul, hp] using congrFun (h.2 ![0,0,1,0]) 2

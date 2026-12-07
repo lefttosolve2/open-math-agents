@@ -1,7 +1,5 @@
 import OMAStatements.S_mo_275765
-import Mathlib
 open OMA.S_mo_275765 MvPolynomial
-namespace CircleExample
 abbrev P := MvPolynomial (Fin 2) ℝ
 noncomputable def a : P := X 0 ^ 2 + X 1 ^ 2 - C 4
 noncomputable def b : P := X 0 ^ 2 + X 1 ^ 2 - X 0
@@ -11,8 +9,6 @@ private lemma bv (x : Pt 2) : eval x b = x 0 ^ 2 + x 1 ^ 2 - x 0 := by simp [b]
 private lemma gx (x : Pt 2) : grad (a*b) x 0 = 2*x 0 * eval x b + eval x a * (2*x 0-1) := by simp [grad,a,b,pderiv_X]; ring
 private lemma gy (x : Pt 2) : grad (a*b) x 1 = 2*x 1 * eval x b + eval x a * (2*x 1) := by simp [grad,a,b,pderiv_X]; ring
 private lemma sep (x : Pt 2) (h : eval x a = 0) : eval x b ≠ 0 := by rw [av] at h; rw [bv]; intro e; nlinarith [sq_nonneg (x 1),sq_nonneg (x 0-4)]
-end CircleExample
-open CircleExample
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_275765.main) := by
   intro H
   have origin : (0 : Pt 2) ∈ zeros F := by intro i; simp [F,b]
@@ -20,14 +16,9 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_275765.main) := by
     intro x hx
     apply linearIndependent_unique_iff.mpr
     intro z
-    have u := congrFun z (0 : Fin 2)
-    have v := congrFun z (1 : Fin 2)
-    change grad (a*b) x 0 = 0 at u
-    change grad (a*b) x 1 = 0 at v
-    rw [gx] at u
-    rw [gy] at v
-    have e := hx (0 : Fin 1)
-    change eval x (a*b) = 0 at e
+    have u := (gx x).symm.trans (congrFun z 0)
+    have v := (gy x).symm.trans (congrFun z 1)
+    have e : eval x (a*b) = 0 := hx 0
     rw [map_mul,mul_eq_zero] at e
     rcases e with e|e
     · have d := sep x e
