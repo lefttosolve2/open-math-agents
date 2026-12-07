@@ -35,8 +35,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_123595.main := by
         · simp [map_mul, hz]
         · simp only [map_mul, mul_assoc, (hloc z hz).2]⟩
       exact ((mul_ne_zero hy (hloc y hy).1) (by simpa only [map_mul] using hx _ hd)).elim
-    obtain ⟨m, hm⟩ := Ideal.mem_radical_iff.mp hr
-    obtain ⟨p, hp⟩ := show (1 : MvPolynomial (Fin n) K) ∈ D by simpa using hm
-    exact ⟨p, fun y => by simpa only [map_one, one_mul] using hp y⟩
+    simpa [Ideal.mem_radical_iff, D, denominators] using hr
   · rintro ⟨p, hp⟩ x
     exact ⟨1, p, 1, by simp, fun y _ => by simp [hp y]⟩

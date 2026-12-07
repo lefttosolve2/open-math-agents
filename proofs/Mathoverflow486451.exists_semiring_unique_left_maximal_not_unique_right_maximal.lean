@@ -35,31 +35,22 @@ def mrMul : MR → MR → MR
 
 theorem mk_eq {a b c d e f : ℕ} (h1 : a = d) (h2 : b = e) (h3 : c = f) :
     (some (a, b, c) : MR) = some (d, e, f) := by
-  subst h1 h2 h3; rfl
+  simp_all
 
 theorem mrAdd_assoc (a b c : MR) : mrAdd (mrAdd a b) c = mrAdd a (mrAdd b c) := by
-  rcases a with _ | ⟨a1, a2, a3⟩ <;> rcases b with _ | ⟨b1, b2, b3⟩ <;>
-    rcases c with _ | ⟨c1, c2, c3⟩ <;>
-    simp [MR, mrAdd] <;> omega
+  cases a <;> cases b <;> cases c <;> simp [MR, mrAdd]; omega
 
 theorem mrAdd_comm (a b : MR) : mrAdd a b = mrAdd b a := by
-  rcases a with _ | ⟨a1, a2, a3⟩ <;> rcases b with _ | ⟨b1, b2, b3⟩ <;>
-    simp [MR, mrAdd] <;> omega
+  cases a <;> cases b <;> simp [MR, mrAdd]; omega
 
 theorem mrMul_assoc (a b c : MR) : mrMul (mrMul a b) c = mrMul a (mrMul b c) := by
-  rcases a with _ | ⟨a1, a2, a3⟩ <;> rcases b with _ | ⟨b1, b2, b3⟩ <;>
-    rcases c with _ | ⟨c1, c2, c3⟩ <;>
-    simp [MR, mrMul, mul_assoc] <;> omega
+  cases a <;> cases b <;> cases c <;> simp [MR, mrMul, mul_assoc]; omega
 
 theorem mr_left_distrib (a b c : MR) : mrMul a (mrAdd b c) = mrAdd (mrMul a b) (mrMul a c) := by
-  rcases a with _ | ⟨a1, a2, a3⟩ <;> rcases b with _ | ⟨b1, b2, b3⟩ <;>
-    rcases c with _ | ⟨c1, c2, c3⟩ <;>
-    simp [MR, mrMul, mrAdd, mul_add] <;> omega
+  cases a <;> cases b <;> cases c <;> simp [MR, mrMul, mrAdd, mul_add]; omega
 
 theorem mr_right_distrib (a b c : MR) : mrMul (mrAdd a b) c = mrAdd (mrMul a c) (mrMul b c) := by
-  rcases a with _ | ⟨a1, a2, a3⟩ <;> rcases b with _ | ⟨b1, b2, b3⟩ <;>
-    rcases c with _ | ⟨c1, c2, c3⟩ <;>
-    simp [MR, mrMul, mrAdd, add_mul] <;> omega
+  cases a <;> cases b <;> cases c <;> simp [MR, mrMul, mrAdd, add_mul]; omega
 
 instance : Zero MR := ⟨none⟩
 instance : One MR := ⟨some (0, 0, 1)⟩

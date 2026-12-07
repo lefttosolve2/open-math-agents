@@ -32,16 +32,16 @@ lemma core (x0 x1 x2 x3 x4 x5 x6 : ℕ) :
     max (min ((max x0 (max x1 x2))) (min ((max x1 (max x2 x3))) ((max x2 (max x3 x4))))) (max (min ((max x1 (max x2 x3))) (min ((max x2 (max x3 x4))) ((max x3 (max x4 x5))))) (min ((max x2 (max x3 x4))) (min ((max x3 (max x4 x5))) ((max x4 (max x5 x6)))))) = (max x2 (max x3 x4)) ∧
     max (min ((max x1 (max x2 x3))) (min ((max x2 (max x3 x4))) ((max x3 (max x4 x5))))) (max (min ((max x2 (max x3 x4))) (min ((max x3 (max x4 x5))) ((max x4 (max x5 x6))))) (min ((max x3 (max x4 x5))) ((max x4 (max x5 x6))))) = (max x3 (max x4 x5)) ∧
     max (min ((max x2 (max x3 x4))) (min ((max x3 (max x4 x5))) ((max x4 (max x5 x6))))) (max (min ((max x3 (max x4 x5))) ((max x4 (max x5 x6)))) ((max x4 (max x5 x6)))) = (max x4 (max x5 x6)) :=
-  ⟨le_antisymm (max_le (le_refl _) (max_le (min_le_left _ _) (min_le_left _ _)))
-    (max_le_max (le_max_left _ _) (max_le_max (le_min ((le_max_left _ _).trans (le_max_right _ _)) (le_max_left _ _)) (le_min ((le_max_right _ _).trans (le_max_right _ _)) (le_min ((le_max_left _ _).trans (le_max_right _ _)) (le_max_left _ _))))),
-   le_antisymm (max_le (min_le_right _ _) (max_le ((min_le_right _ _).trans (min_le_left _ _)) (min_le_left _ _)))
-    (max_le_max (le_min ((le_max_left _ _).trans (le_max_right _ _)) (le_max_left _ _)) (max_le_max (le_min ((le_max_right _ _).trans (le_max_right _ _)) (le_min ((le_max_left _ _).trans (le_max_right _ _)) (le_max_left _ _))) (le_min ((le_max_right _ _).trans (le_max_right _ _)) (le_min ((le_max_left _ _).trans (le_max_right _ _)) (le_max_left _ _))))),
-   le_antisymm (max_le ((min_le_right _ _).trans (min_le_right _ _)) (max_le ((min_le_right _ _).trans (min_le_left _ _)) (min_le_left _ _)))
-    (max_le_max (le_min ((le_max_right _ _).trans (le_max_right _ _)) (le_min ((le_max_left _ _).trans (le_max_right _ _)) (le_max_left _ _))) (max_le_max (le_min ((le_max_right _ _).trans (le_max_right _ _)) (le_min ((le_max_left _ _).trans (le_max_right _ _)) (le_max_left _ _))) (le_min ((le_max_right _ _).trans (le_max_right _ _)) (le_min ((le_max_left _ _).trans (le_max_right _ _)) (le_max_left _ _))))),
-   le_antisymm (max_le ((min_le_right _ _).trans (min_le_right _ _)) (max_le ((min_le_right _ _).trans (min_le_left _ _)) (min_le_left _ _)))
-    (max_le_max (le_min ((le_max_right _ _).trans (le_max_right _ _)) (le_min ((le_max_left _ _).trans (le_max_right _ _)) (le_max_left _ _))) (max_le_max (le_min ((le_max_right _ _).trans (le_max_right _ _)) (le_min ((le_max_left _ _).trans (le_max_right _ _)) (le_max_left _ _))) (le_min ((le_max_right _ _).trans (le_max_right _ _)) ((le_max_left _ _).trans (le_max_right _ _))))),
-   le_antisymm (max_le ((min_le_right _ _).trans (min_le_right _ _)) (max_le (min_le_right _ _) (le_refl _)))
-    (max_le_max (le_min ((le_max_right _ _).trans (le_max_right _ _)) (le_min ((le_max_left _ _).trans (le_max_right _ _)) (le_max_left _ _))) (max_le_max (le_min ((le_max_right _ _).trans (le_max_right _ _)) ((le_max_left _ _).trans (le_max_right _ _))) ((le_max_right _ _).trans (le_max_right _ _))))⟩
+  by
+    constructor
+    · apply le_antisymm <;> grind (splits := 20)
+    constructor
+    · apply le_antisymm <;> grind (splits := 20)
+    constructor
+    · apply le_antisymm <;> grind (splits := 20)
+    constructor
+    · apply le_antisymm <;> grind (splits := 20)
+    · apply le_antisymm <;> grind (splits := 20)
 
 lemma XS_lt {N : ℕ} (Y : Fin 5 → ℕ) (h : ∀ i, Y i < N) (j : Fin 7) : XS Y j < N := by
   have := h 0

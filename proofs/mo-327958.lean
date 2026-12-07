@@ -159,17 +159,8 @@ private def cap (r : Tail) : ℚ := (Q6 r : ℚ) / 60
 
 lemma Q23 (f : Fin 4 → ℚ) :
     Finset.univ.inf' Finset.univ_nonempty f = min (f 0) (min (f 1) (min (f 2) (f 3))) := by
-  apply le_antisymm
-  · exact le_min (Finset.inf'_le f (Finset.mem_univ 0))
-      (le_min (Finset.inf'_le f (Finset.mem_univ 1))
-        (le_min (Finset.inf'_le f (Finset.mem_univ 2)) (Finset.inf'_le f (Finset.mem_univ 3))))
-  · apply Finset.le_inf'
-    intro i _
-    fin_cases i
-    · exact min_le_left _ _
-    · exact (min_le_right _ _).trans (min_le_left _ _)
-    · exact (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _))
-    · exact (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))
+  have hu : (Finset.univ : Finset (Fin 4)) = {0, 1, 2, 3} := by decide
+  simp [hu]
 
 lemma Q22 (r : Tail) :
     cap r = min (((r 0).val : ℚ) / 3)
@@ -178,10 +169,9 @@ lemma Q22 (r : Tail) :
   push_cast
   rw [← min_div_div_right (by norm_num : (0 : ℚ) ≤ 60),
     ← min_div_div_right (by norm_num : (0 : ℚ) ≤ 60)]
-  have h₁ : (20 * ((r 0).val : ℚ)) / 60 = ((r 0).val : ℚ) / 3 := by ring
-  have h₂ : (15 * ((r 1).val : ℚ)) / 60 = ((r 1).val : ℚ) / 4 := by ring
-  have h₃ : (12 * ((r 2).val : ℚ)) / 60 = ((r 2).val : ℚ) / 5 := by ring
-  rw [h₁, h₂, h₃]
+  congr 1
+  · ring
+  · congr 1 <;> ring
 
 lemma Q17 (H : ℕ) :
     S_mo_327958.sumMin (bounds H) =
@@ -232,11 +222,7 @@ lemma Q12 :
 
 lemma Q21 (H : ℕ) (hH : 0 < H) : ∀ i, 0 < bounds H i := by
   intro i
-  fin_cases i
-  · exact hH
-  · exact (by decide : 0 < 3)
-  · exact (by decide : 0 < 4)
-  · exact (by decide : 0 < 5)
+  fin_cases i <;> simp [bounds, Q13, hH]
 
 lemma Q16 (k s : ℕ) (h3 : s.Coprime 3)
     (h4 : s.Coprime 4) (h5 : s.Coprime 5) :

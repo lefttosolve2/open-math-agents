@@ -68,14 +68,7 @@ private lemma row {m n i : ℕ} (hm : 3 ≤ m) (hi : i ∈ Finset.Icc 1 n) :
 lemma Q1 {m n : ℕ} (hm : 3 ≤ m) :
     passes m n ↔ ∀ c, (c=1 ∨ c=2) → ∀ i ∈ Finset.Icc 1 n,
       Nat.Coprime (entry m i c) (target m n c) := by
-  constructor
-  · rintro h c (rfl | rfl) i hi
-    · exact (Q4 hm hi (by decide)).2 ((row hm hi).1 (h i hi)).2
-    · exact (Q4 hm hi (by decide)).2 ((row hm hi).1 (h i hi)).1
-  · intro h i hi
-    apply (row hm hi).2
-    exact ⟨(Q4 hm hi (by decide)).1 (h 2 (Or.inr rfl) i hi),
-      (Q4 hm hi (by decide)).1 (h 1 (Or.inl rfl) i hi)⟩
+  simp (config := { contextual := true }) [passes, row hm, Q4 hm, forall_and, and_comm]
 
 lemma Q2 {m n : ℕ} (hm : 3 ≤ m) (ht : twins m n) : passes m n := by
   apply (Q1 hm).2
@@ -151,11 +144,7 @@ lemma Q3 {m n c : ℕ} (hm : 3 ≤ m) (hodd : Odd m) (hn : m + 3 ≤ n)
     field_simp
     ring
   have hdentry := (ZMod.natCast_eq_zero_iff _ _).mp hzero
-  have hg := Nat.dvd_gcd hdentry hdN
-  have hone := (ht i hi).gcd_eq_one
-  change p ∣ (entry m i c).gcd (target m n c) at hg
-  rw [hone] at hg
-  exact hp.not_dvd_one hg
+  exact hp.not_dvd_one ((ht i hi).gcd_eq_one ▸ Nat.dvd_gcd hdentry hdN)
 
 end N0
 end

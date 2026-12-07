@@ -17,9 +17,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_303943.main) := by
     (Finset.sup_le fun x hx => (hc x hx).elim (Function.IsPeriodicPt.minimalPeriod_le (by decide))
       fun h2 => (Function.IsPeriodicPt.minimalPeriod_le (by decide) h2).trans (by decide))
     (m1 ▸ Finset.le_sup (f := Function.minimalPeriod (σ 9)) (by decide : 1 ∈ Finset.Icc 1 9))
-  have hd : 14 ∣ (Finset.Icc 1 9).lcm (Function.minimalPeriod (σ 9)) :=
-    Nat.Coprime.mul_dvd_of_dvd_of_dvd (by decide : Nat.Coprime 2 7)
-      (m2 ▸ Finset.dvd_lcm (by decide : 2 ∈ Finset.Icc 1 9))
-      (m1 ▸ Finset.dvd_lcm (by decide : 1 ∈ Finset.Icc 1 9))
+  have hd : 2 ∣ (Finset.Icc 1 9).lcm (Function.minimalPeriod (σ 9)) :=
+    m2 ▸ Finset.dvd_lcm (by decide : 2 ∈ Finset.Icc 1 9)
   rw [h9, hsup] at hd
   exact absurd hd (by decide)
