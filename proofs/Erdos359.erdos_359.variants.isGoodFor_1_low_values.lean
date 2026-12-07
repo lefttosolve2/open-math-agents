@@ -11,8 +11,6 @@ namespace O
 
 def B (i : ℕ) : ℕ := [1,2,4,5,8,10,14,15].getD i 0
 
-set_option synthInstance.maxSize 1000 in
-set_option synthInstance.maxHeartbeats 200000 in
 lemma P : ∀ j < 7, B j < B (j+1) ∧
     (∀ a ≤ j, ∀ b ≤ j, B (j+1) ≠ ∑ i ∈ Icc a b, B i) ∧
     ∀ m < B (j+1), B j < m → ∃ a ≤ j, ∃ b ≤ j, m = ∑ i ∈ Icc a b, B i := by
