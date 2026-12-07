@@ -5,8 +5,9 @@ import OMAReductions.R_BealConjecture_beal_conjecture_R2_H3_R1_H3_R1_H1_R1_H2_R1
 /-!
 # The cubic summand with a power-of-two output
 
-The short-height range reduces to a finite check. At larger heights, the
-output is a square or twice a square and exceeds the square of the radical.
+The cube-root certificate excludes all heights below 48. At larger heights,
+the output is a square or twice a square and exceeds the square of the radical.
+If three divides the other base, the output exponent is a multiple of three.
 -/
 
 namespace OMA.R_BealConjecture_beal_conjecture_R2_H3_R1_H3_R1_H1_R1_H2_R1_H1_R1
@@ -50,60 +51,80 @@ private theorem radical_power_lt {a b p q k u v m n : ℕ}
       _ = ((2 ^ k) ^ n) ^ (u * v) := by simp only [← pow_mul]
   exact (Nat.pow_lt_pow_iff_left (Nat.mul_ne_zero hu.ne' hv.ne')).mp hraised
 
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-private theorem short_table :
-    ∀ a : Fin 160,
-      let x := (2 * a.val + 3) ^ 3 + 3 ^ 11
-      let y := (2 * a.val + 3) ^ 3 + 3 ^ 13
-      x ≠ 2 ^ x.log2 ∧ y ≠ 2 ^ y.log2 := by decide
+private def cubicPrimeAt (i : Fin 6) : ℕ :=
+  (![11, 13, 17, 19, 23, 29] : Fin 6 → ℕ) i
 
-private theorem no_short_output {a b q k : ℕ} (ha : 3 ≤ a) (hb : 3 ≤ b)
-    (hao : a % 2 = 1) (hbo : b % 2 = 1) (hq : q.Prime) (hq11 : 11 ≤ q)
-    (hk : k < 26) : a ^ 3 + b ^ q ≠ 2 ^ k := by
-  intro heq
-  have ha3 : a ^ 3 < 2 ^ k := by
-    have := pow_pos (by omega : 0 < b) q
-    omega
-  have hbq : b ^ q < 2 ^ k := by
-    have := pow_pos (by omega : 0 < a) 3
-    omega
-  have hheight : (2 : ℕ) ^ k ≤ 2 ^ 25 :=
-    Nat.pow_le_pow_right (by decide) (by omega)
-  have ha323 : a < 323 := by
-    by_contra! h
-    have := Nat.pow_le_pow_left h 3
-    omega
-  have hb5 : b < 5 := by
+private theorem cubic_prime_index {q : ℕ} (hq : q.Prime) (h11 : 11 ≤ q) (h31 : q < 31) :
+    ∃ i, cubicPrimeAt i = q := by
+  interval_cases q <;> first | decide | norm_num at hq
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 10000000 in
+-- Kernel evaluation traverses the table of base, prime, and height combinations.
+private theorem cubic_short_table :
+    ∀ (i : Fin 6) (b : Fin 9) (k : Fin 48),
+      let d := 2 ^ k.val - (2 * b.val + 3) ^ cubicPrimeAt i
+      0 < d → (Nat.nthRoot 3 d) ^ 3 ≠ d := by decide
+
+/-- Verify all odd-base cubic sums with prime exponent at least 11 and output below 2⁴⁸. -/
+private theorem no_short_cubic_output {a b q k : ℕ} (ha : 0 < a) (hb : 3 ≤ b)
+    (hbo : b % 2 = 1) (hq : q.Prime) (hq11 : 11 ≤ q)
+    (hk : k < 48) : a ^ 3 + b ^ q ≠ 2 ^ k := by
+  intro he
+  have ha3 : 0 < a ^ 3 := pow_pos ha _
+  have hbq : b ^ q < 2 ^ k := by omega
+  have hheight : (2 : ℕ) ^ k < 2 ^ 48 := Nat.pow_lt_pow_right (by decide) hk
+  have hb21 : b < 21 := by
     by_contra! h
     have h1 := Nat.pow_le_pow_left h 11
     have h2 := Nat.pow_le_pow_right (by omega : 0 < b) hq11
+    norm_num at h1 hheight
     omega
-  have hb3 : b = 3 := by omega
-  have hq16 : q < 16 := by
+  have hq31 : q < 31 := by
     by_contra! h
     have h1 := Nat.pow_le_pow_right (by decide : 0 < (3 : ℕ)) h
     have h2 := Nat.pow_le_pow_left hb q
+    norm_num at h1 hheight
     omega
-  have hqs : q = 11 ∨ q = 13 := by
-    interval_cases q <;> first | decide | norm_num at hq
-  let u : Fin 160 := ⟨(a - 3) / 2, by omega⟩
-  have hu : 2 * u.val + 3 = a := by dsimp [u]; omega
-  obtain ⟨h11, h13⟩ := short_table u
-  rw [hu] at h11 h13
-  rcases hqs with rfl | rfl
-  · rw [hb3] at heq
-    rw [heq, Nat.log2_two_pow] at h11
-    exact h11 rfl
-  · rw [hb3] at heq
-    rw [heq, Nat.log2_two_pow] at h13
-    exact h13 rfl
+  obtain ⟨i, hi⟩ := cubic_prime_index hq hq11 hq31
+  let j : Fin 9 := ⟨(b - 3) / 2, by omega⟩
+  have hj : 2 * j.val + 3 = b := by dsimp [j]; omega
+  have hd : (2 : ℕ) ^ k - b ^ q = a ^ 3 := by omega
+  have htable := cubic_short_table i j ⟨k, hk⟩
+  dsimp only at htable
+  rw [hj, hi, hd, Nat.nthRoot_pow (by decide : 3 ≠ 0)] at htable
+  exact htable ha3 rfl
+
+/-- If the noncubic base is divisible by 3, the power-of-two exponent is a multiple of 3. -/
+private theorem three_dvd_dyadic_cube_height {a b q k : ℕ} (hq : 2 ≤ q) (hb : 3 ∣ b)
+    (he : a ^ 3 + b ^ q = 2 ^ k) : 3 ∣ k := by
+  have hb2 : 9 ∣ b ^ 2 := by
+    obtain ⟨t, rfl⟩ := hb
+    rw [mul_pow]
+    exact dvd_mul_of_dvd_left (by decide : 9 ∣ (3 : ℕ) ^ 2) _
+  have hbq : 9 ∣ b ^ q := by
+    rw [show q = 2 + (q - 2) by omega, pow_add]
+    exact dvd_mul_of_dvd_left hb2 _
+  have hc := congrArg (fun n : ℕ => (n : ZMod 9)) he
+  push_cast at hc
+  have hb0 : (b : ZMod 9) ^ q = 0 := by
+    rw [← Nat.cast_pow, ZMod.natCast_eq_zero_iff]
+    exact hbq
+  have hperiod : (2 : ZMod 9) ^ k = (2 : ZMod 9) ^ (k % 6) := by
+    conv_lhs => rw [← Nat.mod_add_div k 6, pow_add, pow_mul,
+      show (2 : ZMod 9) ^ 6 = 1 by decide, one_pow, mul_one]
+  rw [hb0, add_zero, hperiod] at hc
+  have table : ∀ (x : ZMod 9) (i : Fin 6), x ^ 3 = (2 : ZMod 9) ^ i.val →
+      i.val % 3 = 0 := by decide
+  have hmod := table (a : ZMod 9) ⟨k % 6, Nat.mod_lt _ (by decide)⟩ hc
+  change k % 6 % 3 = 0 at hmod
+  omega
 
 /-- The remaining even exponent makes the output a square. -/
 def H1 : Prop :=
   ∀ a b q m : ℕ, 3 ≤ a → 3 ≤ b → a % 2 = 1 → b % 2 = 1 →
-    Nat.gcd a b = 1 → a % 8 + b % 8 = 8 → q.Prime → 11 ≤ q → 13 ≤ m →
-    (a + b) % 3 = 1 →
+    Nat.gcd a b = 1 → a % 8 + b % 8 = 8 → q.Prime → 11 ≤ q → 24 ≤ m →
+    (a + b) % 3 = 1 → (3 ∣ b → 3 ∣ m) →
     (a ^ 3 + b ^ q) % 16 = 0 → a ^ 3 % 16 + b ^ q % 16 = 16 →
     262144 ∣ a ^ 3 + b ^ q → radical (2 * a * b) ^ 2 < (2 ^ m) ^ 2 →
     a ^ 3 + b ^ q ≠ (2 ^ m) ^ 2
@@ -111,8 +132,8 @@ def H1 : Prop :=
 /-- The remaining odd exponent makes the output twice a square. -/
 def H2 : Prop :=
   ∀ a b q m : ℕ, 3 ≤ a → 3 ≤ b → a % 2 = 1 → b % 2 = 1 →
-    Nat.gcd a b = 1 → a % 8 + b % 8 = 8 → q.Prime → 11 ≤ q → 13 ≤ m →
-    (a + b) % 3 = 2 →
+    Nat.gcd a b = 1 → a % 8 + b % 8 = 8 → q.Prime → 11 ≤ q → 24 ≤ m →
+    (a + b) % 3 = 2 → (3 ∣ b → m % 3 = 1) →
     (a ^ 3 + b ^ q) % 16 = 0 → a ^ 3 % 16 + b ^ q % 16 = 16 →
     262144 ∣ a ^ 3 + b ^ q → radical (2 * a * b) ^ 2 < 2 * (2 ^ m) ^ 2 →
     a ^ 3 + b ^ q ≠ 2 * (2 ^ m) ^ 2
@@ -120,8 +141,10 @@ def H2 : Prop :=
 theorem main : H1 → H2 →
     OMA.R_BealConjecture_beal_conjecture_R2_H3_R1_H3_R1_H1_R1_H2_R1.H1 := by
   intro h1 h2 a b q k ha hb hao hbo hab h8 hq hq11 hk h3 h16 hres hd heq
-  by_cases hshort : k < 26
-  · exact no_short_output ha hb hao hbo hq hq11 hshort heq
+  by_cases hshort : k < 48
+  · exact no_short_cubic_output (by omega) hb hbo hq hq11 hshort heq
+  have hthree (hb3 : 3 ∣ b) : 3 ∣ k :=
+    three_dvd_dyadic_cube_height (by omega) hb3 heq
   have hrad : radical (2 * a * b) ^ 2 < 2 ^ k := by
     simpa using radical_power_lt (u := 3) (v := 11) (m := 2) (n := 1)
       (by omega) (by omega) (by decide) (by decide) (by decide) (by decide)
@@ -133,13 +156,13 @@ theorem main : H1 → H2 →
       omega
     rw [hpow] at heq hrad
     exact h1 a b q (k / 2) ha hb hao hbo hab h8 hq hq11 (by omega)
-      hmod h16 hres hd hrad heq
+      hmod (fun hb3 => by have hk3 := hthree hb3; omega) h16 hres hd hrad heq
   · have hpow : (2 : ℕ) ^ k = 2 * (2 ^ (k / 2)) ^ 2 := by
       rw [← pow_mul, ← pow_succ']
       congr 1
       omega
     rw [hpow] at heq hrad
     exact h2 a b q (k / 2) ha hb hao hbo hab h8 hq hq11 (by omega)
-      hmod h16 hres hd hrad heq
+      hmod (fun hb3 => by have hk3 := hthree hb3; omega) h16 hres hd hrad heq
 
 end OMA.R_BealConjecture_beal_conjecture_R2_H3_R1_H3_R1_H1_R1_H2_R1_H1_R1
