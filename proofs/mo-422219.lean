@@ -1,5 +1,9 @@
 import OMAStatements.S_mo_422219
 import Mathlib
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 100000 in
+section
 open OMA.S_mo_422219
 private instance : Fact (Nat.Prime 11) := ⟨by decide⟩
 private abbrev K := ZMod 11
@@ -9,7 +13,6 @@ private def s : List P := [46,35,26,25,12,11,1,0].map pt
 private def pairs (a b : ℕ) (ws : Words K) := ws.flatMap fun w => [pt a :: pt b :: w, pt b :: pt a :: w]
 private def z := pairs 46 35 (pairs 26 25 (pairs 12 11 (pairs 1 0 [[]])))
 private instance (a b c : P) : Decidable (good a b c) := by unfold good; infer_instance
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
 private theorem maximal : ∀ x : P, x ∈ s ∨ ∃ a ∈ s, ∃ b ∈ s, a ≠ b ∧ ¬good a b x := by decide +kernel
 private theorem absent {ws : Words K} (hw : Deg 9 ws) (p : ℕ) : s ∉ faces p ws := by
   intro h
@@ -33,13 +36,9 @@ private instance dArc (l : List P) : Decidable (Arc l) := by
  letI (a b : P) : Decidable (∀ c∈l, a≠b → b≠c → a≠c → good a b c) := List.decidableBAll _ _
  letI (a : P) : Decidable (∀ b∈l, ∀ c∈l, a≠b → b≠c → a≠c → good a b c) := List.decidableBAll _ _
  infer_instance
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
 private theorem big : conic.length > 8 ∧ Arc conic := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
 private theorem hz : Deg 8 z := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
 private theorem cyc : (faces 0 z ++ faces 1 []).Perm (faces 1 z ++ faces 0 []) := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_422219.main) := by
   intro h
   obtain ⟨u,v,hu,hv,eq⟩ := h K (by simp) 8 (by decide) ⟨conic,big⟩ z [] hz (by simp [Deg]) cyc

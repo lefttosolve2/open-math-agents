@@ -2,6 +2,10 @@ import OMAReductions.R_Arxiv_1601_03081_crystals_components_unique_R1_H1_R1_H2_R
 import Mathlib.Data.Nat.Prime.Basic
 import Mathlib.Data.Nat.Sqrt
 import Mathlib.Data.Nat.ModEq
+set_option maxHeartbeats 20000000 in
+section
+set_option maxRecDepth 10000 in
+section
 
 namespace OMA.CrystalFinite
 
@@ -78,73 +82,45 @@ private theorem sieve_table :
       (List.range m).all (fun z => decide ((2*z^2)%m ≠ 1)) || survivors.contains m) = true := by
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 20000000 in
 private theorem cert_23 : certified 23
     [(2, 12), (3, 2), (11, 2), (109, 2)] = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 20000000 in
 private theorem cert_31 : certified 31
     [(2, 16), (3, 2), (5, 2), (11, 2), (19, 2)] = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 20000000 in
 private theorem cert_41 : certified 41
     [(2, 12), (3, 2), (5, 2), (7, 2), (379, 2)] = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 20000000 in
 private theorem cert_47 : certified 47
     [(2, 14), (3, 2), (5, 2), (23, 2), (101, 2)] = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 20000000 in
 private theorem cert_49 : certified 49
     [(2, 14), (3, 2), (5, 4), (19, 2), (29, 2)] = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 20000000 in
 private theorem cert_71 : certified 71
     [(2, 12), (3, 4), (5, 2), (7, 2), (29, 2), (41, 2)] = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 20000000 in
 private theorem cert_73 : certified 73
     [(2, 12), (3, 4), (37, 2), (1259, 2)] = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 20000000 in
 private theorem cert_79 : certified 79
     [(2, 14), (3, 2), (5, 2), (13, 2), (1481, 2)] = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 20000000 in
 private theorem cert_89 : certified 89
     [(2, 12), (3, 4), (5, 2), (11, 2), (31, 2), (61, 2)] = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 20000000 in
 private theorem cert_97 : certified 97
     [(2, 16), (3, 2), (5, 2), (7, 4), (11, 2), (41, 2)] = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 20000000 in
 private theorem cert_103 : certified 103
     [(2, 12), (3, 2), (13, 2), (17, 2), (2549, 2)] = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 20000000 in
 private theorem cert_113 : certified 113
     [(2, 14), (3, 2), (7, 2), (19, 2), (3079, 2)] = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 20000000 in
 private theorem cert_119 : certified 119
     [(2, 12), (3, 2), (5, 2), (11, 2), (59, 2), (311, 2)] = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 20000000 in
 private theorem cert_127 : certified 127
     [(2, 20), (3, 4), (5, 2), (7, 2), (11, 2), (71, 2)] = true := by decide +kernel
 

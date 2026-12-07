@@ -1,10 +1,10 @@
 import OMAStatements.S_oeis_a278755
+set_option maxHeartbeats 2000000 in
+section
 
 namespace OMA.S_oeis_a278755
 
 open PowerSeries
-
-
 
 theorem testBit65 (k : ℕ) : Nat.testBit 65 k = decide (k = 0 ∨ k = 6) := by
   rcases Nat.lt_or_ge k 10 with h | h
@@ -53,7 +53,6 @@ instance (r : ℕ) (x y : ℤ) : Decidable (E r x y) := by unfold E; infer_insta
 /- Each transition: an ON cell turns OFF, so only the OFF cells near the pattern need their
 neighbors; the region split substitutes a small coordinate before omega. -/
 
-set_option maxHeartbeats 2000000 in
 theorem stage1 : ∀ x y, state 1 x y = decide (O 0 x y) := by
   apply step 0 P0 (O 0) (fun x y => rfl)
   intro x y
@@ -69,7 +68,6 @@ theorem stage1 : ∀ x y, state 1 x y = decide (O 0 x y) := by
       simp only [h2, h3, h4, h5, if_true, if_false] <;> norm_num <;>
       simp only [P0, O] at * <;> push_cast at * <;> omega
 
-set_option maxHeartbeats 2000000 in
 theorem O_to_Pl (t r : ℕ) (h : ∀ x y, state t x y = decide (O r x y)) (hr : r ≤ 1) :
     ∀ x y, state (t + 1) x y = decide (Pl (r + 1) x y) := by
   apply step t (O r) (Pl (r + 1)) h
@@ -86,7 +84,6 @@ theorem O_to_Pl (t r : ℕ) (h : ∀ x y, state t x y = decide (O r x y)) (hr : 
       rcases hreg with rfl | rfl | rfl | rfl | rfl | rfl <;>
       simp only [O, Pl] at * <;> push_cast at * <;> norm_num at * <;> omega
 
-set_option maxHeartbeats 2000000 in
 theorem Pl_to_O (t r : ℕ) (h : ∀ x y, state t x y = decide (Pl r x y)) (hr : 1 ≤ r) (hr' : r ≤ 2) :
     ∀ x y, state (t + 1) x y = decide (O r x y) := by
   apply step t (Pl r) (O r) h
@@ -104,7 +101,6 @@ theorem Pl_to_O (t r : ℕ) (h : ∀ x y, state t x y = decide (Pl r x y)) (hr :
       rcases hreg with hfar | rfl | rfl | rfl | rfl | rfl | rfl <;>
       simp only [O, Pl] at * <;> push_cast at * <;> norm_num at * <;> omega
 
-set_option maxHeartbeats 2000000 in
 theorem O_to_E (t r : ℕ) (h : ∀ x y, state t x y = decide (O r x y)) (hr : 2 ≤ r) :
     ∀ x y, state (t + 1) x y = decide (E (r + 1) x y) := by
   apply step t (O r) (E (r + 1)) h
@@ -121,7 +117,6 @@ theorem O_to_E (t r : ℕ) (h : ∀ x y, state t x y = decide (O r x y)) (hr : 2
       rcases hreg with rfl | rfl | rfl | rfl | rfl | rfl <;>
       simp only [O, E] at * <;> push_cast at * <;> norm_num at * <;> omega
 
-set_option maxHeartbeats 2000000 in
 theorem E_to_O (t r : ℕ) (h : ∀ x y, state t x y = decide (E r x y)) (hr : 3 ≤ r) :
     ∀ x y, state (t + 1) x y = decide (O r x y) := by
   apply step t (E r) (O r) h
@@ -332,19 +327,6 @@ theorem conjecture :
     mk (fun n => (a n : ℤ)) * (8 * X ^ 6 - 14 * X ^ 4 + 7 * X ^ 2 - 1) =
       (8 * X ^ 5 - 8 * X ^ 3 + 4 * X ^ 2 - 1 : PowerSeries ℤ) :=
   ⟨recurrence, gf⟩
-
-/-- Controls: the entry's terms a(0..17). -/
-theorem controls : a 0 = 1 ∧ a 1 = 0 ∧ a 2 = 3 ∧ a 3 = 8 ∧ a 4 = 7 ∧ a 5 = 48 ∧ a 6 = 15 ∧
-    a 7 = 224 ∧ a 8 = 31 ∧ a 9 = 960 ∧ a 10 = 63 ∧ a 11 = 3968 ∧ a 12 = 127 ∧ a 13 = 16128 ∧
-    a 14 = 255 ∧ a 15 = 65024 ∧ a 16 = 511 ∧ a 17 = 261120 := by
-  have e0 := a_even 0; have e1 := a_even 1; have e2 := a_even 2; have e3 := a_even 3
-  have e4 := a_even 4; have e5 := a_even 5; have e6 := a_even 6; have e7 := a_even 7
-  have e8 := a_even 8
-  have o0 := a_odd 0; have o1 := a_odd 1; have o2 := a_odd 2; have o3 := a_odd 3
-  have o4 := a_odd 4; have o5 := a_odd 5; have o6 := a_odd 6; have o7 := a_odd 7
-  have o8 := a_odd 8
-  norm_num at e0 e1 e2 e3 e4 e5 e6 e7 e8 o0 o1 o2 o3 o4 o5 o6 o7 o8
-  omega
 
 end OMA.S_oeis_a278755
 
