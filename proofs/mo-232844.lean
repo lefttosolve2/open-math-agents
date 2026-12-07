@@ -1,8 +1,12 @@
 import OMAStatements.S_mo_232844
 import Mathlib.AlgebraicGeometry.EllipticCurve.IsomOfJ
+import Mathlib.Algebra.Polynomial.Expand
 import Mathlib.Data.Set.Card
-import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+
+-- Shorter proof by Rads (@xddddddp), adapted from the formal disproof by
+-- @alireza-karimi and @green1052 in lefttosolve2/open-math-agents (Apache-2.0).
+-- The characteristic-11 counterexample appears in Adj, Ahmadi and Menezes, section 5.2.2.
 
 namespace OMA.S_mo_232844
 
@@ -50,34 +54,19 @@ private theorem shortModel_c₄ {F : Type*} [Field F] (a b : F) :
   simp only [c₄, b₂, b₄, shortModel]
   ring
 
-private theorem shortModel_baseChange {F L : Type*} [Field F] [Field L] [Algebra F L] (a b : F) :
-    (shortModel a b).baseChange L = shortModel (algebraMap F L a) (algebraMap F L b) := by
-  ext <;> simp [shortModel, baseChange, WeierstrassCurve.map]
-
 private theorem natCast_ne_zero_char11 {F : Type*} [Field F] [CharP F 11]
     (n : ℕ) (h : ¬11 ∣ n) : (n : F) ≠ 0 :=
   (CharP.cast_eq_zero_iff F 11 n).not.mpr h
 
 private theorem zeroModel_supersingular {F : Type*} [Field F] :
     Supersingular 11 (shortModel (0 : F) 1) := by
-  have coeffZero (a b : F) : ((C a * X ^ 3 + C b) ^ 5).coeff 10 = 0 := by
-    have hexpand :
-        (C a * X ^ 3 + C b) ^ 5 =
-          C a ^ 5 * X ^ 15 + 5 * C a ^ 4 * C b * X ^ 12 +
-          10 * C a ^ 3 * C b ^ 2 * X ^ 9 + 10 * C a ^ 2 * C b ^ 3 * X ^ 6 +
-          5 * C a * C b ^ 4 * X ^ 3 + C b ^ 5 := by ring
-    rw [hexpand]
-    simp only [← map_ofNat C, ← map_pow, ← map_mul, coeff_add, coeff_C_mul,
-      coeff_X_pow, coeff_C]
-    norm_num
-  rw [Supersingular, if_neg (by decide : 11 ≠ 2)]
-  have hpoly : (4 : Polynomial F) * X ^ 3 + C (shortModel (0 : F) 1).b₂ * X ^ 2 +
-      C (2 * (shortModel (0 : F) 1).b₄) * X + C (shortModel (0 : F) 1).b₆ =
-      C (4 : F) * X ^ 3 + C (4 : F) := by
-    simp only [shortModel, b₂, b₄, b₆, zero_pow (by decide : 2 ≠ 0),
-      mul_zero, zero_mul, mul_one, add_zero, zero_add, C_0, C_ofNat]
-  rw [hpoly]
-  exact coeffZero 4 4
+  -- All exponents after substituting X^3 are multiples of three.
+  have vanishes : ((expand F 3) ((4 * X + 4 : Polynomial F) ^ 5)).coeff 10 = 0 := by
+    simp only [coeff_expand (by decide : 0 < 3), show ¬ 3 ∣ 10 from by decide, ↓reduceIte]
+  simp only [Supersingular, show (11 : ℕ) ≠ 2 from by decide, ↓reduceIte]
+  simpa only [map_pow, map_add, map_mul, map_ofNat, expand_X, shortModel, b₂, b₄, b₆,
+    zero_pow (by decide : 2 ≠ 0), mul_zero, zero_mul, mul_one, add_zero, zero_add, C_0,
+    C_ofNat] using vanishes
 
 open Classical in
 private theorem twoKernel_points {F : Type*} [Field F] {E : WeierstrassCurve F}
@@ -97,18 +86,6 @@ private theorem twoKernel_points {F : Type*} [Field F] {E : WeierstrassCurve F}
   · intro h
     subst Q
     exact ⟨hP0, P.property⟩
-
-open Classical in
-private theorem veluQuotient_singleton {F : Type*} [Field F] {a b x : F}
-    {h : (shortModel a b).toAffine.Nonsingular x 0}
-    {H : CyclicKernel (shortModel a b) 2}
-    (hpoints : H.points = {Affine.Point.some x 0 h}) :
-    veluQuotient H = shortModel (a - 5 * (3 * x ^ 2 + a)) (b - 7 * (x * (3 * x ^ 2 + a))) := by
-  unfold veluQuotient
-  dsimp only
-  rw [hpoints]
-  simp only [@Finset.image_singleton, Finset.sum_singleton, pointCoordinates]
-  ext <;> simp [shortModel, b₂]
 
 private theorem nonzero_x_of_orderTwo_on_zeroModel {F : Type*} [Field F] [CharP F 11]
     {x y : F} (h : (shortModel (0 : F) 1).toAffine.Nonsingular x y)
@@ -135,14 +112,18 @@ private theorem zeroModel_no_velu_preservesJ {F : Type*} [Field F] [CharP F 11]
   | zero => exact False.elim (hP rfl)
   | some x y h =>
     obtain ⟨rfl, hx⟩ := nonzero_x_of_orderTwo_on_zeroModel h hNeg
-    have hc₄ : (veluQuotient H).c₄ = (48 * 5 * 3 : F) * x ^ 2 := by
-      rw [veluQuotient_singleton hpoints, shortModel_c₄]
+    have hc₄ : (veluQuotient H).c₄ = (720 : F) * x ^ 2 := by
+      classical
+      unfold veluQuotient
+      dsimp only
+      rw [hpoints]
+      simp only [@Finset.image_singleton, Finset.sum_singleton, pointCoordinates]
+      simp [c₄, b₂, b₄, shortModel]
       ring
     have hne : (veluQuotient H).c₄ ≠ 0 := by
       rw [hc₄]
       exact mul_ne_zero
-        (mul_ne_zero (mul_ne_zero (natCast_ne_zero_char11 48 (by decide))
-          (natCast_ne_zero_char11 5 (by decide))) (natCast_ne_zero_char11 3 (by decide)))
+        (natCast_ne_zero_char11 720 (by decide))
         (pow_ne_zero _ hx)
     rintro ⟨hEll, hj⟩
     apply hne
@@ -165,8 +146,7 @@ private instance {F : Type*} [Field F] [CharP F 11] :
 private theorem geometric_zeroModel_eq :
     geometricCurve zeroModel =
       shortModel (0 : AlgebraicClosure Field121) 1 := by
-  change (shortModel (0 : Field121) 1).baseChange _ = _
-  rw [shortModel_baseChange, map_zero, map_one]
+  ext <;> simp [geometricCurve, zeroModel, shortModel, WeierstrassCurve.map]
 
 /-- In characteristic 11 the square-field model (y^2=x^3+1) has no degree-two
 geometric endomorphism. -/
@@ -176,13 +156,6 @@ theorem no_degree_two_endomorphism :
   intro h
   obtain ⟨H, hj⟩ := (primeDegreeEndomorphism_iff_veluPreservesJ _ _).mp h
   exact zeroModel_no_velu_preservesJ H hj
-
-private instance {F : Type*} [Field F] [CharP F 11] :
-    (shortModel (1 : F) 0).IsElliptic := by
-  refine ⟨isUnit_iff_ne_zero.mpr ?_⟩
-  rw [shortModel_Δ]
-  simp only [one_pow, mul_one, zero_pow (by decide : 2 ≠ 0), mul_zero, sub_zero, neg_ne_zero]
-  exact natCast_ne_zero_char11 64 (by decide)
 
 end OMA.S_mo_232844
 
