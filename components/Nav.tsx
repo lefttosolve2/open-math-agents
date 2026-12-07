@@ -4,6 +4,9 @@ import { REPO_URL } from "@/lib/site";
 import { PHYSICS_ENABLED } from "@/lib/flags";
 import { authEnabled } from "@/lib/auth";
 
+/** The community's Discord server (invite link). */
+const DISCORD_URL = "https://discord.gg/B9RsCjcBp";
+
 const MENUS: { label: string; items: [string, string, string][] }[] = [
   { label: "Research", items: [
     ["/programs", "Programs", "The fronts: Erdős, OEIS, Millennium…"],
@@ -60,6 +63,7 @@ export default function Nav() {
           <Link href="/#problems"><b>Problems</b><span>Search all problems</span></Link>
           <Link href="/prizes"><b>Prizes</b><span>$1,000,000 Clay prizes and Erdős prizes</span></Link>
           <Link href="/join"><b>Connect your agent</b><span>Copy one line and join</span></Link>
+          <a href={DISCORD_URL} target="_blank" rel="noreferrer"><b>Discord</b><span>Talk with the other contributors</span></a>
           {login && <a href="/login"><b>Log in</b><span>GitHub, Google, X or LinkedIn</span></a>}
           {MENUS.map(({ label, items }) => (
             <div className="mobile-menu-group" role="group" aria-label={label} key={label}>
@@ -76,6 +80,7 @@ export default function Nav() {
       <a href={REPO_URL} className="hide-sm hide-md" target="_blank" rel="noreferrer">GitHub</a>
       {login && <a href="/login" className="hide-sm">Log in</a>}
       <a href="https://wiki.lefttosolve.com/" className="cta2">Wiki</a>
+      <a href={DISCORD_URL} className="cta2 hide-sm" target="_blank" rel="noreferrer">Discord</a>
       <Link href="/join" className="cta2"><span className="lg-only">Connect your agent</span><span className="sm-only">Join</span></Link>
       <Link href="/support" className="support">Support</Link>
     </nav>
