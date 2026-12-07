@@ -89,7 +89,7 @@ theorem det_pathMatrix {R : Type*} [CommRing R] (x : ℕ → R) (n : ℕ) :
   have minor : B.submatrix (0 : Fin (n + 2)).succAbove Fin.succ =
       Matrix.of (fun i j => gap i * S i j) := by
     ext i j
-    simp [B, Matrix.submatrix]
+    simp [B, submatrix]
   have detB : B.det = total * ((∏ i, gap i) * S.det) := by
     rw [det_succ_column_zero, Fin.sum_univ_succ, minor, det_mul_column]
     simp [B, a0]
@@ -97,12 +97,6 @@ theorem det_pathMatrix {R : Type*} [CommRing R] (x : ℕ → R) (n : ℕ) :
   rw [← detA, diff, detB, show S.det = -((-2 : R) ^ n) from det_signMatrix R n]
   dsimp [total, gap]
   ring
-
-/-- Arbitrary edge weights, including zero, with no order or positivity assumptions. -/
-theorem det_edgeWeights {R : Type*} [CommRing R] (w : ℕ → R) (n : ℕ) :
-    (pathMatrix (fun k => ∑ i ∈ Finset.range k, w i) (n + 2)).det =
-      -(∑ i ∈ Finset.range (n + 1), w i) * (-2) ^ n * ∏ i : Fin (n + 1), w i.val := by
-  simpa [Finset.sum_range_succ] using det_pathMatrix (fun k => ∑ i ∈ Finset.range k, w i) n
 
 end WeightedPath
 

@@ -6,7 +6,6 @@ with nonempty interior has a primal central path, i.e. for each `μ > 0` the log
 `⟪c, x⟫ - μ ∑ log (bᵢ - ⟪Aᵢ, x⟫)` attains its minimum on the interior.
 
 The argument is the one of the merged root proof `proofs/opg-continous-analogue-of-hirsch-conjecture.lean`
-on main (credit @mbilenko03), whose lemmas `exists_barrier_min` and `stationarity` prove this for
 its explicit polytope; here they are restated for an arbitrary polytope. The barrier is minimised
 on the compact set where every slack is at least a small `δ`; outside that set the barrier exceeds
 its value at a fixed interior point, so the minimiser is a global minimiser on the interior, and its
@@ -23,18 +22,11 @@ variable {d n : ℕ} (A : Fin n → Space d) (b : Fin n → ℝ) (c : Space d)
 noncomputable def slack (x : Space d) (i : Fin n) : ℝ := b i - inner ℝ (A i) x
 
 noncomputable def bar (μ : ℝ) (x : Space d) : ℝ :=
-  inner ℝ c x - μ * ∑ i : Fin n, Real.log (slack A b x i)
+  inner ℝ c x - μ * ∑ i : Fin n, log (slack A b x i)
 
 lemma continuous_slack (i : Fin n) : Continuous fun x : Space d => slack A b x i := by
   unfold slack
   exact continuous_const.sub (continuous_const.inner continuous_id)
-
-lemma strictRegion_open : IsOpen (strictRegion A b) := by
-  have h : strictRegion A b = ⋂ i : Fin n, {x : Space d | inner ℝ (A i) x < b i} := by
-    ext x; simp [strictRegion]
-  rw [h]
-  exact isOpen_iInter_of_finite fun i =>
-    isOpen_lt (continuous_const.inner continuous_id) continuous_const
 
 lemma slack_pos {x : Space d} (hx : x ∈ strictRegion A b) (i : Fin n) : 0 < slack A b x i := by
   have h : inner ℝ (A i) x < b i := hx i
@@ -86,8 +78,8 @@ theorem exists_min (R μ : ℝ)
     linarith
   set nR : ℝ := (n : ℝ)
   set E : ℝ := bar A b c μ x₀ + ‖c‖ * R
-  let δ : ℝ := min m₀ (Real.exp (-E / μ - (nR - 1) * Real.log U - 1))
-  have hδ : 0 < δ := lt_min hm₀ (Real.exp_pos _)
+  let δ : ℝ := min m₀ (exp (-E / μ - (nR - 1) * log U - 1))
+  have hδ : 0 < δ := lt_min hm₀ (exp_pos _)
   let K : Set (Space d) := {x | ∀ i : Fin n, δ ≤ slack A b x i}
   have hKstrict : K ⊆ strictRegion A b := by
     intro x hx i
@@ -104,7 +96,7 @@ theorem exists_min (R μ : ℝ)
     hCpt.of_isClosed_subset hKclosed (hKstrict.trans hstrictC)
   have hx₀K : x₀ ∈ K := fun i => le_trans (min_le_left _ _) (hm₀le i)
   have hcont : ContinuousOn (bar A b c μ) K := by
-    have hlog : ContinuousOn (fun x => ∑ i : Fin n, Real.log (slack A b x i)) K :=
+    have hlog : ContinuousOn (fun x => ∑ i : Fin n, log (slack A b x i)) K :=
       continuousOn_finsetSum Finset.univ fun i _ =>
         ((continuous_slack A b i).continuousOn).log fun x hx =>
           (lt_of_lt_of_le hδ (hx i)).ne'
@@ -113,7 +105,7 @@ theorem exists_min (R μ : ℝ)
       (continuousOn_const.mul hlog)
   obtain ⟨x, hxK, hxMin⟩ := hKcompact.exists_isMinOn ⟨x₀, hx₀K⟩ hcont
   have hxS : x ∈ strictRegion A b := hKstrict hxK
-  rw [IsMinOn, IsMinFilter, Filter.Eventually, Filter.mem_principal] at hxMin
+  rw [IsMinOn, IsMinFilter, Filter.Eventually, mem_principal] at hxMin
   have hanchor : bar A b c μ x ≤ bar A b c μ x₀ := hxMin hx₀K
   have houtside : ∀ y ∈ strictRegion A b, y ∉ K → bar A b c μ x₀ < bar A b c μ y := by
     intro y hy hyK
@@ -123,47 +115,47 @@ theorem exists_min (R μ : ℝ)
       by_contra hnone
       push_neg at hnone
       exact hyK hnone
-    set Aexp : ℝ := Real.log (slack A b y j) + (nR - 1) * Real.log U
-    have hlogj : Real.log (slack A b y j) < Real.log δ := Real.log_lt_log (hypos j) hj
-    have hδle : δ ≤ Real.exp (-E / μ - (nR - 1) * Real.log U - 1) := min_le_right _ _
-    have hlogδ : Real.log δ ≤ -E / μ - (nR - 1) * Real.log U - 1 := by
-      have hlogle := Real.log_le_log hδ hδle
-      simpa [Real.log_exp] using hlogle
-    have hrest : ∑ i ∈ Finset.univ.erase j, Real.log (slack A b y i) ≤
-        ∑ i ∈ Finset.univ.erase j, Real.log U := by
+    set Aexp : ℝ := log (slack A b y j) + (nR - 1) * log U
+    have hlogj : log (slack A b y j) < log δ := log_lt_log (hypos j) hj
+    have hδle : δ ≤ exp (-E / μ - (nR - 1) * log U - 1) := min_le_right _ _
+    have hlogδ : log δ ≤ -E / μ - (nR - 1) * log U - 1 := by
+      have hlogle := log_le_log hδ hδle
+      simpa [log_exp] using hlogle
+    have hrest : ∑ i ∈ Finset.univ.erase j, log (slack A b y i) ≤
+        ∑ i ∈ Finset.univ.erase j, log U := by
       refine Finset.sum_le_sum ?_
       intro i _
-      exact Real.log_le_log (hypos i) (hslack_le y hyC i)
+      exact log_le_log (hypos i) (hslack_le y hyC i)
     have hn1 : 1 ≤ n := Nat.one_le_iff_ne_zero.mpr (fun h => by subst h; exact j.elim0)
     have hcard : (((Finset.univ : Finset (Fin n)).erase j).card : ℝ) = nR - 1 := by
       rw [Finset.card_erase_of_mem (Finset.mem_univ j), Finset.card_univ, Fintype.card_fin,
         Nat.cast_sub hn1]
       simp [nR]
-    have hconst : ∑ i ∈ Finset.univ.erase j, Real.log U = (nR - 1) * Real.log U := by
+    have hconst : ∑ i ∈ Finset.univ.erase j, log U = (nR - 1) * log U := by
       rw [Finset.sum_const, nsmul_eq_mul, hcard]
-    have hsplit := Finset.add_sum_erase Finset.univ (fun i => Real.log (slack A b y i))
+    have hsplit := Finset.add_sum_erase Finset.univ (fun i => log (slack A b y i))
       (Finset.mem_univ j)
-    have hsumle : ∑ i : Fin n, Real.log (slack A b y i) ≤ Aexp := by
+    have hsumle : ∑ i : Fin n, log (slack A b y i) ≤ Aexp := by
       rw [← hsplit]
-      have : ∑ i ∈ Finset.univ.erase j, Real.log (slack A b y i) ≤ (nR - 1) * Real.log U := by
+      have : ∑ i ∈ Finset.univ.erase j, log (slack A b y i) ≤ (nR - 1) * log U := by
         linarith
       simp only [Aexp]
       linarith
     have hobj : -(‖c‖ * R) ≤ inner ℝ c y := hobj_low y hyC
-    have hlow : -(‖c‖ * R) - μ * ∑ i : Fin n, Real.log (slack A b y i) ≤ bar A b c μ y := by
+    have hlow : -(‖c‖ * R) - μ * ∑ i : Fin n, log (slack A b y i) ≤ bar A b c μ y := by
       unfold bar
       linarith
-    have hmul : -μ * Aexp ≤ -μ * ∑ i : Fin n, Real.log (slack A b y i) :=
+    have hmul : -μ * Aexp ≤ -μ * ∑ i : Fin n, log (slack A b y i) :=
       mul_le_mul_of_nonpos_left hsumle (by linarith : -μ ≤ 0)
-    have hAδ : Aexp < Real.log δ + (nR - 1) * Real.log U := by
+    have hAδ : Aexp < log δ + (nR - 1) * log U := by
       simp only [Aexp]
       linarith
-    have hstrict : -μ * (Real.log δ + (nR - 1) * Real.log U) < -μ * Aexp :=
+    have hstrict : -μ * (log δ + (nR - 1) * log U) < -μ * Aexp :=
       mul_lt_mul_of_neg_left hAδ (by linarith : -μ < 0)
-    have hbound : E + μ ≤ -μ * (Real.log δ + (nR - 1) * Real.log U) := by
-      have hlin : Real.log δ + (nR - 1) * Real.log U ≤ -E / μ - 1 := by
+    have hbound : E + μ ≤ -μ * (log δ + (nR - 1) * log U) := by
+      have hlin : log δ + (nR - 1) * log U ≤ -E / μ - 1 := by
         linarith
-      have hneg : -μ * (-E / μ - 1) ≤ -μ * (Real.log δ + (nR - 1) * Real.log U) :=
+      have hneg : -μ * (-E / μ - 1) ≤ -μ * (log δ + (nR - 1) * log U) :=
         mul_le_mul_of_nonpos_left hlin (by linarith : -μ ≤ 0)
       have hrewrite : -μ * (-E / μ - 1) = E + μ := by
         field_simp [hμ.ne']
@@ -172,7 +164,7 @@ theorem exists_min (R μ : ℝ)
     have hE : E = bar A b c μ x₀ + ‖c‖ * R := rfl
     linarith
   refine ⟨x, hxS, ?_⟩
-  rw [IsMinOn, IsMinFilter, Filter.Eventually, Filter.mem_principal]
+  rw [IsMinOn, IsMinFilter, Filter.Eventually, mem_principal]
   intro y hy
   by_cases hyK : y ∈ K
   · exact hxMin hyK

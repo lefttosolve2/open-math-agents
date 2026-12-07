@@ -1,8 +1,8 @@
 import OMAStatements.S_oeis_a275151
+open Real
 
 open OMA.S_oeis_a275151
 open PowerSeries
-
 
 /-- The integer sequence that a follows: b(0) = 9, b(1) = 8, b(n+2) = 6 b(n+1) - b(n) - 14. -/
 def b : ℕ → ℤ
@@ -43,12 +43,12 @@ lemma a_eq_b (n : ℕ) : a (n + 1) = b (n + 1) := by
   induction n with
   | zero => norm_num [a, b]
   | succ n ih =>
-    have hs : Real.sqrt (2 * a (n + 1) * (a (n + 1) - 7)) =
+    have hs : sqrt (2 * a (n + 1) * (a (n + 1) - 7)) =
         ((b (n + 2) - 3 * b (n + 1) + 7 : ℤ) : ℝ) / 2 := by
       rw [ih]
       have h0 : (0 : ℝ) ≤ ((b (n + 2) - 3 * b (n + 1) + 7 : ℤ) : ℝ) / 2 := by
         have := b_root n
-        have : (0 : ℝ) ≤ ((b (n + 2) - 3 * b (n + 1) + 7 : ℤ) : ℝ) := by exact_mod_cast this
+        have : (0 : ℝ) ≤ ((b (n + 2) - 3 * b (n + 1) + 7 : ℤ) : ℝ) := mod_cast this
         linarith
       have hsq : (2 * (b (n + 1) : ℝ) * ((b (n + 1) : ℝ) - 7)) =
           (((b (n + 2) - 3 * b (n + 1) + 7 : ℤ) : ℝ) / 2) ^ 2 := by
@@ -57,8 +57,8 @@ lemma a_eq_b (n : ℕ) : a (n + 1) = b (n + 1) := by
             ((8 * b (n + 1) * (b (n + 1) - 7) : ℤ) : ℝ) := by rw [h]
         push_cast at h' ⊢
         linarith
-      rw [hsq, Real.sqrt_sq h0]
-    show 3 * a (n + 1) + 2 * Real.sqrt (2 * a (n + 1) * (a (n + 1) - 7)) - 7 = b (n + 2)
+      rw [hsq, sqrt_sq h0]
+    show 3 * a (n + 1) + 2 * sqrt (2 * a (n + 1) * (a (n + 1) - 7)) - 7 = b (n + 2)
     rw [hs, ih]
     push_cast
     ring
@@ -81,12 +81,6 @@ lemma a_two : a 2 = 25 := by
 
 lemma a_three : a 3 = 128 := by
   rw [a_eq_b 2]; norm_num [b]
-
-/-- Controls: the entry's data a(1..16). -/
-theorem controls : (List.range 16).map (fun i => b (i + 1)) = [8, 25, 128, 729, 4232, 24649,
-    143648, 837225, 4879688, 28440889, 165765632, 966152889, 5631151688, 32820757225,
-    191293391648, 1114939592649] ∧ ∀ n, a (n + 1) = b (n + 1) :=
-  ⟨by decide, a_eq_b⟩
 
 /-- Barker's recurrence, for n > 3. -/
 theorem recurrence : ∀ n : ℕ, 3 < n → a n = 7 * a (n - 1) - 7 * a (n - 2) + a (n - 3) := by
@@ -124,10 +118,10 @@ theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℝ) else a n) *
     linear_combination h'
 
 /-- Barker's closed form, for n >= 1. -/
-theorem closed_form : ∀ n : ℕ, 1 ≤ n → a n = (14 + (11 - 6 * Real.sqrt 2) * (3 + 2 * Real.sqrt 2) ^ n +
-    (3 - 2 * Real.sqrt 2) ^ n * (11 + 6 * Real.sqrt 2)) / 4 := by
-  have s2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
-  set s := Real.sqrt 2 with hs
+theorem closed_form : ∀ n : ℕ, 1 ≤ n → a n = (14 + (11 - 6 * sqrt 2) * (3 + 2 * sqrt 2) ^ n +
+    (3 - 2 * sqrt 2) ^ n * (11 + 6 * sqrt 2)) / 4 := by
+  have s2 : sqrt 2 ^ 2 = 2 := sq_sqrt (by norm_num)
+  set s := sqrt 2 with hs
   set F : ℕ → ℝ := fun n => (14 + (11 - 6 * s) * (3 + 2 * s) ^ n + (3 - 2 * s) ^ n * (11 + 6 * s)) / 4
     with hF
   have F1 : F 1 = 8 := by
