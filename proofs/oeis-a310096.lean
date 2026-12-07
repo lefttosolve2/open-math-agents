@@ -55,20 +55,8 @@ def pot (v : V) (i : Fin 10) : ℤ := Ac i * v.1 + Bc i * v.2.1 + Cc v.2.2 i
 /-- The largest facet potential at v. -/
 def F (v : V) : ℤ := max (max (max (max (max (max (max (max (max (pot v 0) (pot v 1)) (pot v 2)) (pot v 3)) (pot v 4)) (pot v 5)) (pot v 6)) (pot v 7)) (pot v 8)) (pot v 9)
 
-theorem le_F0 (v : V) : pot v 0 ≤ F v := le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_refl _)))))))))
-theorem le_F1 (v : V) : pot v 1 ≤ F v := le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_right _ _))))))))
-theorem le_F2 (v : V) : pot v 2 ≤ F v := le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_right _ _)))))))
-theorem le_F3 (v : V) : pot v 3 ≤ F v := le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_right _ _))))))
-theorem le_F4 (v : V) : pot v 4 ≤ F v := le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_right _ _)))))
-theorem le_F5 (v : V) : pot v 5 ≤ F v := le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_right _ _))))
-theorem le_F6 (v : V) : pot v 6 ≤ F v := le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_right _ _)))
-theorem le_F7 (v : V) : pot v 7 ≤ F v := le_max_of_le_left (le_max_of_le_left (le_max_right _ _))
-theorem le_F8 (v : V) : pot v 8 ≤ F v := le_max_of_le_left (le_max_right _ _)
-theorem le_F9 (v : V) : pot v 9 ≤ F v := le_max_right _ _
-
 theorem le_F (v : V) (i : Fin 10) : pot v i ≤ F v := by
-  fin_cases i
-  exacts [le_F0 v, le_F1 v, le_F2 v, le_F3 v, le_F4 v, le_F5 v, le_F6 v, le_F7 v, le_F8 v, le_F9 v]
+  fin_cases i <;> simp only [F, le_max_iff, le_refl, or_true, true_or, Fin.reduceFinMk]
 
 theorem F_le (v : V) (t : ℤ) (h0 : pot v 0 ≤ t) (h1 : pot v 1 ≤ t) (h2 : pot v 2 ≤ t) (h3 : pot v 3 ≤ t) (h4 : pot v 4 ≤ t) (h5 : pot v 5 ≤ t) (h6 : pot v 6 ≤ t) (h7 : pot v 7 ≤ t) (h8 : pot v 8 ≤ t) (h9 : pot v 9 ≤ t) : F v ≤ t :=
   max_le (max_le (max_le (max_le (max_le (max_le (max_le (max_le (max_le (h0) h1) h2) h3) h4) h5) h6) h7) h8) h9
@@ -1716,144 +1704,33 @@ theorem b_recur (q : ℕ) : (b (q + 12) : ℤ) = b (q + 11) - b (q + 10) + b (q 
     · exact recur_base q hq
     · obtain ⟨v, rfl⟩ : ∃ v, q = v + 6 := ⟨q - 6, by omega⟩
       have h0 : (b (v + 12) : ℤ) = b (v + 11) - b (v + 10) + b (v + 9) - b (v + 8) + b (v + 7) + b (v + 6) - b (v + 5) + b (v + 4) - b (v + 3) + b (v + 2) - b (v + 1) := ih (v + 0) (by omega)
-      have s1 : b (v + 7) = b (v + 1) + dv (v + 0) := by
-        have h := b_step (v + 1) (by omega)
-        rw [show v + 1 + 6 = v + 7 by omega,
-          show v + 1 - 1 = v + 0 by omega] at h
-        exact h
-      have s2 : b (v + 8) = b (v + 2) + dv (v + 1) := by
-        have h := b_step (v + 2) (by omega)
-        rw [show v + 2 + 6 = v + 8 by omega,
-          show v + 2 - 1 = v + 1 by omega] at h
-        exact h
-      have s3 : b (v + 9) = b (v + 3) + dv (v + 2) := by
-        have h := b_step (v + 3) (by omega)
-        rw [show v + 3 + 6 = v + 9 by omega,
-          show v + 3 - 1 = v + 2 by omega] at h
-        exact h
-      have s4 : b (v + 10) = b (v + 4) + dv (v + 3) := by
-        have h := b_step (v + 4) (by omega)
-        rw [show v + 4 + 6 = v + 10 by omega,
-          show v + 4 - 1 = v + 3 by omega] at h
-        exact h
-      have s5 : b (v + 11) = b (v + 5) + dv (v + 4) := by
-        have h := b_step (v + 5) (by omega)
-        rw [show v + 5 + 6 = v + 11 by omega,
-          show v + 5 - 1 = v + 4 by omega] at h
-        exact h
-      have s6 : b (v + 12) = b (v + 6) + dv (v + 5) := by
-        have h := b_step (v + 6) (by omega)
-        rw [show v + 6 + 6 = v + 12 by omega,
-          show v + 6 - 1 = v + 5 by omega] at h
-        exact h
-      have s7 : b (v + 13) = b (v + 7) + dv (v + 6) := by
-        have h := b_step (v + 7) (by omega)
-        rw [show v + 7 + 6 = v + 13 by omega,
-          show v + 7 - 1 = v + 6 by omega] at h
-        exact h
-      have s8 : b (v + 14) = b (v + 8) + dv (v + 7) := by
-        have h := b_step (v + 8) (by omega)
-        rw [show v + 8 + 6 = v + 14 by omega,
-          show v + 8 - 1 = v + 7 by omega] at h
-        exact h
-      have s9 : b (v + 15) = b (v + 9) + dv (v + 8) := by
-        have h := b_step (v + 9) (by omega)
-        rw [show v + 9 + 6 = v + 15 by omega,
-          show v + 9 - 1 = v + 8 by omega] at h
-        exact h
-      have s10 : b (v + 16) = b (v + 10) + dv (v + 9) := by
-        have h := b_step (v + 10) (by omega)
-        rw [show v + 10 + 6 = v + 16 by omega,
-          show v + 10 - 1 = v + 9 by omega] at h
-        exact h
-      have s11 : b (v + 17) = b (v + 11) + dv (v + 10) := by
-        have h := b_step (v + 11) (by omega)
-        rw [show v + 11 + 6 = v + 17 by omega,
-          show v + 11 - 1 = v + 10 by omega] at h
-        exact h
-      have s12 : b (v + 18) = b (v + 12) + dv (v + 11) := by
-        have h := b_step (v + 12) (by omega)
-        rw [show v + 12 + 6 = v + 18 by omega,
-          show v + 12 - 1 = v + 11 by omega] at h
-        exact h
       have hd := drec v
-      show (b (v + 18) : ℤ) = b (v + 17) - b (v + 16) + b (v + 15) - b (v + 14) + b (v + 13) + b (v + 12) - b (v + 11) + b (v + 10) - b (v + 9) + b (v + 8) - b (v + 7)
-      omega
+      have s : ∀ k, (b (v + k + 1 + 6) : ℤ) = b (v + k + 1) + dv (v + k) := fun k => by
+        rw [b_step (v + k + 1) (by omega)]; simp
+      linear_combination (norm := ring_nf) s 11 - s 10 + s 9 - s 8 + s 7 - s 6 - s 5 + s 4 - s 3 + s 2 - s 1 + s 0 + h0 + hd
 
 /-- The recurrence. -/
 theorem recur : ∀ n : ℕ, 11 < n → (a n : ℤ) = a (n - 1) - a (n - 2) + a (n - 3) - a (n - 4) + a (n - 5) + a (n - 6) - a (n - 7) + a (n - 8) - a (n - 9) + a (n - 10) - a (n - 11) := by
   intro n hn
   obtain ⟨q, rfl⟩ : ∃ q, n = q + 12 := ⟨n - 12, by omega⟩
-  rw [show q + 12 - 1 = q + 11 by omega, show q + 12 - 2 = q + 10 by omega, show q + 12 - 3 = q + 9 by omega, show q + 12 - 4 = q + 8 by omega, show q + 12 - 5 = q + 7 by omega, show q + 12 - 6 = q + 6 by omega, show q + 12 - 7 = q + 5 by omega, show q + 12 - 8 = q + 4 by omega, show q + 12 - 9 = q + 3 by omega, show q + 12 - 10 = q + 2 by omega, show q + 12 - 11 = q + 1 by omega]
-  simp only [a_eq_b]
-  exact b_recur q
-
-/-- The coefficients of the g.f. below 12, by the kernel. -/
-theorem gf_base : ∀ n : ℕ, n < 12 → 1 * (b n : ℤ) - 1 * (if 1 ≤ n then (b (n - 1) : ℤ) else 0) + 1 * (if 2 ≤ n then (b (n - 2) : ℤ) else 0) - 1 * (if 3 ≤ n then (b (n - 3) : ℤ) else 0) + 1 * (if 4 ≤ n then (b (n - 4) : ℤ) else 0) - 1 * (if 5 ≤ n then (b (n - 5) : ℤ) else 0) - 1 * (if 6 ≤ n then (b (n - 6) : ℤ) else 0) + 1 * (if 7 ≤ n then (b (n - 7) : ℤ) else 0) - 1 * (if 8 ≤ n then (b (n - 8) : ℤ) else 0) + 1 * (if 9 ≤ n then (b (n - 9) : ℤ) else 0) - 1 * (if 10 ≤ n then (b (n - 10) : ℤ) else 0) + 1 * (if 11 ≤ n then (b (n - 11) : ℤ) else 0) = (if n = 0 then (1 : ℤ) else 0) + (if n = 1 then (1 : ℤ) else 0) * 2 + (if n = 2 then (1 : ℤ) else 0) * 4 + (if n = 3 then (1 : ℤ) else 0) * 7 + (if n = 4 then (1 : ℤ) else 0) * 8 + (if n = 5 then (1 : ℤ) else 0) * 9 + (if n = 6 then (1 : ℤ) else 0) * 9 + (if n = 7 then (1 : ℤ) else 0) * 8 + (if n = 8 then (1 : ℤ) else 0) * 6 + (if n = 9 then (1 : ℤ) else 0) * 5 + (if n = 10 then (1 : ℤ) else 0) * 2 + (if n = 11 then (1 : ℤ) else 0) * 1 := by
-  decide +kernel
-
-open PowerSeries in
-/-- The generating function. -/
-theorem gf : PowerSeries.mk (fun n => (a n : ℚ)) * ((X - 1) ^ 2 * (X + 1) * (X ^ 2 - X + 1) ^ 2 * (X ^ 2 + X + 1) ^ 2) =
-      (X ^ 2 + 1) * (X ^ 9 + 2 * X ^ 8 + 4 * X ^ 7 + 4 * X ^ 6 + 4 * X ^ 5 + 5 * X ^ 4 + 5 * X ^ 3 + 3 * X ^ 2 + 2 * X + 1) := by
-  set A : ℚ⟦X⟧ := PowerSeries.mk (fun n => (a n : ℚ)) with hA
-  have e1 : A * ((X - 1) ^ 2 * (X + 1) * (X ^ 2 - X + 1) ^ 2 * (X ^ 2 + X + 1) ^ 2) = C 1 * A - C 1 * (A * X ^ 1) + C 1 * (A * X ^ 2) - C 1 * (A * X ^ 3) + C 1 * (A * X ^ 4) - C 1 * (A * X ^ 5) - C 1 * (A * X ^ 6) + C 1 * (A * X ^ 7) - C 1 * (A * X ^ 8) + C 1 * (A * X ^ 9) - C 1 * (A * X ^ 10) + C 1 * (A * X ^ 11) := by
-    simp only [map_one]
-    ring
-  have e2 : ((X ^ 2 + 1) * (X ^ 9 + 2 * X ^ 8 + 4 * X ^ 7 + 4 * X ^ 6 + 4 * X ^ 5 + 5 * X ^ 4 + 5 * X ^ 3 + 3 * X ^ 2 + 2 * X + 1) : ℚ⟦X⟧) = C 1 + X ^ 1 * C 2 + X ^ 2 * C 4 + X ^ 3 * C 7 + X ^ 4 * C 8 + X ^ 5 * C 9 + X ^ 6 * C 9 + X ^ 7 * C 8 + X ^ 8 * C 6 + X ^ 9 * C 5 + X ^ 10 * C 2 + X ^ 11 * C 1 := by
-    simp only [map_ofNat, map_one]
-    ring
-  rw [e1, e2]
-  ext n
-  have hc : ∀ k, coeff k A = (b k : ℚ) := fun k => by rw [hA, coeff_mk, a_eq_b]
-  simp only [map_add, map_sub, coeff_C_mul, coeff_mul_C, coeff_X_pow, coeff_mul_X_pow',
-    coeff_C, hc]
-  rcases Nat.lt_or_ge n 12 with hn | hn
-  · have h := congrArg (fun z : ℤ => (z : ℚ)) (gf_base n hn)
-    push_cast at h
-    linarith
-  · obtain ⟨q, rfl⟩ : ∃ q, n = q + 12 := ⟨n - 12, by omega⟩
-    have h : (b (q + 12) : ℤ) = b (q + 11) - b (q + 10) + b (q + 9) - b (q + 8) + b (q + 7) + b (q + 6) - b (q + 5) + b (q + 4) - b (q + 3) + b (q + 2) - b (q + 1) := b_recur (q + 0)
-    have hq := congrArg (fun z : ℤ => (z : ℚ)) h
-    push_cast at hq
-    simp only [show q + 12 - 1 = q + 11 by omega, show q + 12 - 2 = q + 10 by omega, show q + 12 - 3 = q + 9 by omega, show q + 12 - 4 = q + 8 by omega, show q + 12 - 5 = q + 7 by omega, show q + 12 - 6 = q + 6 by omega, show q + 12 - 7 = q + 5 by omega, show q + 12 - 8 = q + 4 by omega, show q + 12 - 9 = q + 3 by omega, show q + 12 - 10 = q + 2 by omega, show q + 12 - 11 = q + 1 by omega, show 1 ≤ q + 12 by omega, show 2 ≤ q + 12 by omega, show 3 ≤ q + 12 by omega, show 4 ≤ q + 12 by omega, show 5 ≤ q + 12 by omega, show 6 ≤ q + 12 by omega, show 7 ≤ q + 12 by omega, show 8 ≤ q + 12 by omega, show 9 ≤ q + 12 by omega, show 10 ≤ q + 12 by omega, show 11 ≤ q + 12 by omega, show ¬ q + 12 = 0 by omega, show ¬ q + 12 = 1 by omega, show ¬ q + 12 = 2 by omega, show ¬ q + 12 = 3 by omega, show ¬ q + 12 = 4 by omega, show ¬ q + 12 = 5 by omega, show ¬ q + 12 = 6 by omega, show ¬ q + 12 = 7 by omega, show ¬ q + 12 = 8 by omega, show ¬ q + 12 = 9 by omega, show ¬ q + 12 = 10 by omega, show ¬ q + 12 = 11 by omega, if_true, if_false]
-    linear_combination (1) * hq
+  simpa only [a_eq_b, Nat.reduceSubDiff] using b_recur q
 
 end Count
 
-open PowerSeries in
-/-- The generating function. -/
-theorem gf : PowerSeries.mk (fun n => (a n : ℚ)) * ((X - 1) ^ 2 * (X + 1) * (X ^ 2 - X + 1) ^ 2 * (X ^ 2 + X + 1) ^ 2) =
-      (X ^ 2 + 1) * (X ^ 9 + 2 * X ^ 8 + 4 * X ^ 7 + 4 * X ^ 6 + 4 * X ^ 5 + 5 * X ^ 4 + 5 * X ^ 3 + 3 * X ^ 2 + 2 * X + 1) := Count.gf
-
-/-- The recurrence. -/
-theorem recur : ∀ n : ℕ, 11 < n → (a n : ℤ) = a (n - 1) - a (n - 2) + a (n - 3) - a (n - 4) + a (n - 5) + a (n - 6) - a (n - 7) + a (n - 8) - a (n - 9) + a (n - 10) - a (n - 11) := Count.recur
-
-/-- Controls: the entry's data a(0..49). -/
-theorem controls : (List.range 50).map a =
-    [1, 3, 6, 11, 15, 17, 20, 23, 26, 33, 37, 37, 40, 43, 46, 55, 59, 57, 60, 63, 66, 77, 81, 77, 80, 83, 86, 99, 103, 97, 100, 103, 106, 121, 125, 117, 120, 123, 126, 143, 147, 137, 140, 143, 146, 165, 169, 157, 160, 163] := Count.controls
-
-/-- The step a(n + 6) = a(n) + Count.dv (n - 1) for n ≥ 1. -/
-theorem a_step (n : ℕ) (hn : 1 ≤ n) : a (n + 6) = a n + Count.dv (n - 1) := Count.a_step n hn
-
-/-- The closed form per residue of n mod 6, for n ≥ 1. -/
-theorem a_closed (k : ℕ) :
-    a (6 * k + 1) = 20 * k + 3 ∧
-    a (6 * k + 2) = 20 * k + 6 ∧
-    a (6 * k + 3) = 22 * k + 11 ∧
-    a (6 * k + 4) = 22 * k + 15 ∧
-    a (6 * k + 5) = 20 * k + 17 ∧
-    a (6 * k + 6) = 20 * k + 20 := Count.a_closed k
-
-open PowerSeries in
-/-- main of the statement, word for word. -/
-theorem conjecture :
-    PowerSeries.mk (fun n => (a n : ℚ)) * ((X - 1) ^ 2 * (X + 1) * (X ^ 2 - X + 1) ^ 2 * (X ^ 2 + X + 1) ^ 2) =
-      (X ^ 2 + 1) * (X ^ 9 + 2 * X ^ 8 + 4 * X ^ 7 + 4 * X ^ 6 + 4 * X ^ 5 + 5 * X ^ 4 + 5 * X ^ 3 + 3 * X ^ 2 + 2 * X + 1) ∧
-    ∀ n : ℕ, 11 < n → (a n : ℤ) = a (n - 1) - a (n - 2) + a (n - 3) - a (n - 4) + a (n - 5) + a (n - 6) - a (n - 7) + a (n - 8) - a (n - 9) + a (n - 10) - a (n - 11) :=
-  ⟨gf, recur⟩
-
 end OMA.S_oeis_a310096
 
-theorem OMA.solution : type_of% @OMA.S_oeis_a310096.main :=
-  OMA.S_oeis_a310096.conjecture
+open PowerSeries OMA.S_oeis_a310096 Count in
+theorem OMA.solution : type_of% @OMA.S_oeis_a310096.main := by
+  refine ⟨?_, recur⟩
+  rw [show (((X - 1) ^ 2 * (X + 1) * (X ^ 2 - X + 1) ^ 2 * (X ^ 2 + X + 1) ^ 2) : ℚ⟦X⟧) = 1 - X ^ 1 + X ^ 2 - X ^ 3 + X ^ 4 - X ^ 5 - X ^ 6 + X ^ 7 - X ^ 8 + X ^ 9 - X ^ 10 + X ^ 11 by ring,
+    show ((X ^ 2 + 1) * (X ^ 9 + 2 * X ^ 8 + 4 * X ^ 7 + 4 * X ^ 6 + 4 * X ^ 5 + 5 * X ^ 4 + 5 * X ^ 3 + 3 * X ^ 2 + 2 * X + 1) : ℚ⟦X⟧) = 1 + 2 * X ^ 1 + 4 * X ^ 2 + 7 * X ^ 3 + 8 * X ^ 4 + 9 * X ^ 5 + 9 * X ^ 6 + 8 * X ^ 7 + 6 * X ^ 8 + 5 * X ^ 9 + 2 * X ^ 10 + X ^ 11 by ring]
+  ext n
+  simp only [mul_sub, mul_add, mul_one, ← map_ofNat (C (R := ℚ)), map_add, map_sub, coeff_C_mul,
+    mul_left_comm _ (C _), coeff_mul_X_pow', coeff_X_pow, coeff_C, coeff_one, coeff_mk]
+  rcases Nat.lt_or_ge n 12 with hn | hn
+  · interval_cases n <;> norm_num [a_eq_b, b, initV, dv, dtabV, tblV, ctabN, Nat.shiftRight_eq_div_pow]
+  · obtain ⟨m, rfl⟩ : ∃ m, n = m + 12 := ⟨n - 12, by omega⟩
+    have h := recur (m + 12) (by omega)
+    simp (disch := omega) only [Nat.reduceSubDiff, if_pos, if_neg] at h ⊢
+    qify at h
+    linear_combination h
