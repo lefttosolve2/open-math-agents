@@ -1,4 +1,8 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R2_H2_R1_H3_R1_H2_R2
+set_option maxHeartbeats 2000000 in
+section
+set_option maxRecDepth 8192 in
+section
 
 /-!
 A prime of F₁₄ supplies 77508526903108177, which in turn supplies
@@ -25,8 +29,6 @@ private theorem certify (n a : ℕ) (factors : List (ℕ × ℕ))
   have eq := (Nat.prime_dvd_prime_iff_eq hp (primes d hd)).mp (hp.dvd_of_dvd_pow hpx)
   simpa only [eq] using proper d hd
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 private theorem prime_4945231 : Nat.Prime 4945231 := by
   refine certify _ 3 [(2, 1), (3, 2), (5, 1), (23, 1), (2389, 1)] (by decide +kernel) ?_ (by reduce_mod_char) ?_
   · intro d hd
@@ -36,8 +38,6 @@ private theorem prime_4945231 : Nat.Prime 4945231 := by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hd
     rcases hd with rfl | rfl | rfl | rfl | rfl <;> (reduce_mod_char; decide)
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 private theorem prime_5613799 : Nat.Prime 5613799 := by
   refine certify _ 15 [(2, 1), (3, 1), (179, 1), (5227, 1)] (by decide +kernel) ?_ (by reduce_mod_char) ?_
   · intro d hd
@@ -47,8 +47,6 @@ private theorem prime_5613799 : Nat.Prime 5613799 := by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hd
     rcases hd with rfl | rfl | rfl | rfl <;> (reduce_mod_char; decide)
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 private theorem prime_9959563 : Nat.Prime 9959563 := by
   refine certify _ 2 [(2, 1), (3, 2), (553309, 1)] (by decide +kernel) ?_ (by reduce_mod_char) ?_
   · intro d hd
@@ -58,8 +56,6 @@ private theorem prime_9959563 : Nat.Prime 9959563 := by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hd
     rcases hd with rfl | rfl | rfl <;> (reduce_mod_char; decide)
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 private theorem prime_2937316727 : Nat.Prime 2937316727 := by
   refine certify _ 5 [(2, 1), (2833, 1), (518411, 1)] (by decide +kernel) ?_ (by reduce_mod_char) ?_
   · intro d hd
@@ -69,8 +65,6 @@ private theorem prime_2937316727 : Nat.Prime 2937316727 := by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hd
     rcases hd with rfl | rfl | rfl <;> (reduce_mod_char; decide)
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 private theorem prime_284489248969 : Nat.Prime 284489248969 := by
   refine certify _ 11 [(2, 3), (3, 2), (17, 1), (47, 1), (4945231, 1)] (by decide +kernel) ?_ (by reduce_mod_char) ?_
   · intro d hd
@@ -82,8 +76,6 @@ private theorem prime_284489248969 : Nat.Prime 284489248969 := by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hd
     rcases hd with rfl | rfl | rfl | rfl | rfl <;> (reduce_mod_char; decide)
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 private theorem prime_37552580863909 : Nat.Prime 37552580863909 := by
   refine certify _ 6 [(2, 2), (3, 1), (11, 1), (284489248969, 1)] (by decide +kernel) ?_ (by reduce_mod_char) ?_
   · intro d hd
@@ -95,8 +87,6 @@ private theorem prime_37552580863909 : Nat.Prime 37552580863909 := by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hd
     rcases hd with rfl | rfl | rfl | rfl <;> (reduce_mod_char; decide)
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 private theorem prime_643620696810643 : Nat.Prime 643620696810643 := by
   refine certify _ 2 [(2, 1), (3, 2), (127, 1), (50153, 1), (5613799, 1)] (by decide +kernel) ?_ (by reduce_mod_char) ?_
   · intro d hd
@@ -108,8 +98,6 @@ private theorem prime_643620696810643 : Nat.Prime 643620696810643 := by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hd
     rcases hd with rfl | rfl | rfl | rfl | rfl <;> (reduce_mod_char; decide)
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 private theorem prime_38754263451554089 : Nat.Prime 38754263451554089 := by
   refine certify _ 19 [(2, 3), (3, 1), (43, 1), (37552580863909, 1)] (by decide +kernel) ?_ (by reduce_mod_char) ?_
   · intro d hd
@@ -121,8 +109,6 @@ private theorem prime_38754263451554089 : Nat.Prime 38754263451554089 := by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hd
     rcases hd with rfl | rfl | rfl | rfl <;> (reduce_mod_char; decide)
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 private theorem prime_77508526903108177 : Nat.Prime 77508526903108177 := by
   refine certify _ 5 [(2, 4), (3, 1), (43, 1), (37552580863909, 1)] (by decide +kernel) ?_ (by reduce_mod_char) ?_
   · intro d hd
@@ -134,8 +120,6 @@ private theorem prime_77508526903108177 : Nat.Prime 77508526903108177 := by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hd
     rcases hd with rfl | rfl | rfl | rfl <;> (reduce_mod_char; decide)
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 private theorem prime_761145015334071629 : Nat.Prime 761145015334071629 := by
   refine certify _ 2 [(2, 2), (13, 1), (1439, 1), (3463, 1), (2937316727, 1)] (by decide +kernel) ?_ (by reduce_mod_char) ?_
   · intro d hd
@@ -147,8 +131,6 @@ private theorem prime_761145015334071629 : Nat.Prime 761145015334071629 := by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hd
     rcases hd with rfl | rfl | rfl | rfl | rfl <;> (reduce_mod_char; decide)
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 private theorem prime_8717008205877092841673 : Nat.Prime 8717008205877092841673 := by
   refine certify _ 10 [(2, 3), (3, 2), (188107, 1), (643620696810643, 1)] (by decide +kernel) ?_ (by reduce_mod_char) ?_
   · intro d hd
@@ -160,8 +142,6 @@ private theorem prime_8717008205877092841673 : Nat.Prime 8717008205877092841673 
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hd
     rcases hd with rfl | rfl | rfl | rfl <;> (reduce_mod_char; decide)
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 private theorem prime_116928085873074369829035993834596371340386703423373313 : Nat.Prime 116928085873074369829035993834596371340386703423373313 := by
   refine certify _ 5 [(2, 16), (3, 3), (9959563, 1), (761145015334071629, 1), (8717008205877092841673, 1)] (by decide +kernel) ?_ (by reduce_mod_char) ?_
   · intro d hd
