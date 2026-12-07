@@ -1,7 +1,8 @@
 import OMAReductions.R_NavierStokes_navier_stokes_existence_and_smoothness_periodic_R2_H2_R1_H2_R1_H2_R1_H1_R1
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.MeasureTheory.Integral.FundThmCalculus
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Proof of Exponential Grönwall Closure Lemma on [0, T) (H2)
@@ -131,7 +132,6 @@ theorem OMA.solution :
   have h_le_h0 : h t ≤ h 0 := h_anti h0_mem ht ht.1
   have hh0 : h 0 = Z₀ := by
     simp [h, g, I_K]
-  have hht : h t = g t * Real.exp (-I_K t) := rfl
   have hIK_t : I_K t = ∫ s in (0 : ℝ)..t, K s := integral_extLeft_eq ht.1
   have hg_t : g t = Z₀ + ∫ s in (0 : ℝ)..t, K s * Z s := by
     dsimp [g]
@@ -142,7 +142,6 @@ theorem OMA.solution :
   have hgt_le : g t ≤ Z₀ * Real.exp M_K := by
     have h1 : g t * Real.exp (-I_K t) ≤ Z₀ := by linarith
     have h2 : g t ≤ Z₀ * Real.exp (I_K t) := by
-      have hexp_pos : 0 < Real.exp (-I_K t) := Real.exp_pos _
       calc g t = (g t * Real.exp (-I_K t)) * Real.exp (I_K t) := by
             rw [mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, mul_one]
         _ ≤ Z₀ * Real.exp (I_K t) :=
