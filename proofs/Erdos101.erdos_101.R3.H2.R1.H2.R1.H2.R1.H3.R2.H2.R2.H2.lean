@@ -40,31 +40,31 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R3_H2_R1_H2_R1_H2_R1_H3_R2_H2_R2
       ext; simp [and_comm]]
     exact (hA L hL).2
   constructor
-  · simp only [Finset.card_filter]
-    rw [Finset.sum_comm]
+  · simp only [card_filter]
+    rw [sum_comm]
     calc ∑ L ∈ A, ∑ p ∈ S, (if p ∈ L then 1 else 0)
-        = ∑ L ∈ A, (S.filter (fun p => p ∈ L)).card := Finset.sum_congr rfl fun L _ => (Finset.card_filter _ _).symm
-      _ = ∑ _L ∈ A, 4 := Finset.sum_congr rfl hcard4
+        = ∑ L ∈ A, (S.filter (fun p => p ∈ L)).card := sum_congr rfl fun L _ => (card_filter _ _).symm
+      _ = ∑ _L ∈ A, 4 := sum_congr rfl hcard4
       _ = 4 * A.card := by simp [Nat.mul_comm]
   · intro p hp
     let Ap := A.filter (fun L => p ∈ L)
     have hsub : Ap.biUnion (fun L => (S.filter (fun q => q ∈ L)).erase p) ⊆ S.erase p :=
-      Finset.biUnion_subset.2 fun L _ => Finset.erase_subset_erase p (Finset.filter_subset _ _)
+      biUnion_subset.2 fun L _ => erase_subset_erase p (filter_subset _ _)
     have hdisj : (Ap : Set (AffineSubspace ℝ ℝ²)).PairwiseDisjoint
         (fun L => (S.filter (fun q => q ∈ L)).erase p) := by
-      refine fun L₁ hL₁ L₂ hL₂ hne => Finset.disjoint_left.2 fun q hq₁ hq₂ => hne ?_
-      obtain ⟨hqp, hq₁f⟩ := Finset.mem_erase.mp hq₁
-      obtain ⟨_, hq₂f⟩ := Finset.mem_erase.mp hq₂
-      obtain ⟨hL₁A, hpL₁⟩ := Finset.mem_filter.mp hL₁
-      obtain ⟨hL₂A, hpL₂⟩ := Finset.mem_filter.mp hL₂
+      refine fun L₁ hL₁ L₂ hL₂ hne => disjoint_left.2 fun q hq₁ hq₂ => hne ?_
+      obtain ⟨hqp, hq₁f⟩ := mem_erase.1 hq₁
+      obtain ⟨_, hq₂f⟩ := mem_erase.1 hq₂
+      obtain ⟨hL₁A, hpL₁⟩ := mem_filter.1 hL₁
+      obtain ⟨hL₂A, hpL₂⟩ := mem_filter.1 hL₂
       rcases (hA L₁ hL₁A).1 with ⟨a₁, _, b₁, _, _, rfl⟩
       rcases (hA L₂ hL₂A).1 with ⟨a₂, _, b₂, _, _, rfl⟩
-      rw [← line_eq_of_mem_pair hqp.symm hpL₁ (Finset.mem_filter.mp hq₁f).2,
-        ← line_eq_of_mem_pair hqp.symm hpL₂ (Finset.mem_filter.mp hq₂f).2]
+      rw [← line_eq_of_mem_pair hqp.symm hpL₁ (mem_filter.1 hq₁f).2,
+        ← line_eq_of_mem_pair hqp.symm hpL₂ (mem_filter.1 hq₂f).2]
     have hbi : (Ap.biUnion (fun L => (S.filter (fun q => q ∈ L)).erase p)).card = 3 * Ap.card := by
-      rw [Finset.card_biUnion hdisj, Finset.sum_congr rfl fun L hL => (by
-        obtain ⟨hLA, hpL⟩ := Finset.mem_filter.mp hL
-        rw [Finset.card_erase_of_mem (Finset.mem_filter.mpr ⟨hp, hpL⟩), hcard4 L hLA] :
+      rw [card_biUnion hdisj, sum_congr rfl fun L hL => (by
+        obtain ⟨hLA, hpL⟩ := mem_filter.1 hL
+        rw [card_erase_of_mem (mem_filter.2 ⟨hp, hpL⟩), hcard4 L hLA] :
           ((S.filter (fun q => q ∈ L)).erase p).card = 3)]
       simp [Nat.mul_comm]
-    exact (hbi ▸ Finset.card_le_card hsub).trans_eq (Finset.card_erase_of_mem hp)
+    exact (hbi ▸ card_le_card hsub).trans_eq (card_erase_of_mem hp)

@@ -1,4 +1,6 @@
 import OMAStatements.S_oeis_a229827
+open Nat
+open Finset
 
 /-!
 # A229827 (ii) as stated is false
@@ -19,7 +21,7 @@ open Polynomial
 noncomputable def P0 : ℚ[X] := -X + X * (X - 1) * (X - 2)
 
 lemma P0_eval (x : ℚ) (hx : x ∈ ({0, 1, 2} : Finset ℚ)) : P0.eval x = -x := by
-  simp only [Finset.mem_insert, Finset.mem_singleton] at hx
+  simp only [mem_insert, mem_singleton] at hx
   rcases hx with rfl | rfl | rfl <;> norm_num [P0]
 
 /-- `P0` is not `c - X`: evaluating at `0` forces `c = 0`, evaluating at `3` forces `c = 6`. -/
@@ -32,13 +34,13 @@ lemma P0_ne (c : ℚ) : P0 ≠ C c - X := by
 
 /-- The degree hypothesis holds vacuously: `ℚ` has no prime characteristic. -/
 lemma P0_deg (p : ℕ) (hp : p.Prime) (hc : CharP ℚ p) : P0.natDegree < p - 1 :=
-  absurd (Nat.cast_eq_zero.mp (CharP.cast_eq_zero ℚ p)) hp.ne_zero
+  absurd (cast_eq_zero.1 (CharP.cast_eq_zero ℚ p)) hp.ne_zero
 
 /-- No ordering `a, b, c` of `{0, 1, 2}` has pairwise distinct cyclic differences. -/
 lemma no_three (a b c : ℚ) (ha : a ∈ ({0, 1, 2} : Finset ℚ)) (hb : b ∈ ({0, 1, 2} : Finset ℚ))
     (hc : c ∈ ({0, 1, 2} : Finset ℚ)) (hab : a ≠ b) (hbc : b ≠ c) (hac : a ≠ c)
     (h1 : -a + b ≠ -b + c) (h2 : -b + c ≠ -c + a) (h3 : -a + b ≠ -c + a) : False := by
-  simp only [Finset.mem_insert, Finset.mem_singleton] at ha hb hc
+  simp only [mem_insert, mem_singleton] at ha hb hc
   rcases ha with rfl | rfl | rfl <;> rcases hb with rfl | rfl | rfl <;>
     rcases hc with rfl | rfl | rfl <;> norm_num at *
 
@@ -49,15 +51,15 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a229827.main) := by
   intro h
   obtain ⟨f, hf⟩ := h ℚ (Or.inl inferInstance) 3 (by norm_num) ({0, 1, 2} : Finset ℚ)
     (by simp) P0 P0_deg P0_ne
-  have e01 : P0.eval (f 0).val + (f 1).val ≠ P0.eval (f 1).val + (f 2).val :=
+  have e01 : P0.eval (f 0).1 + (f 1).1 ≠ P0.eval (f 1).1 + (f 2).1 :=
     fun e => absurd (hf (a₁ := 0) (a₂ := 1) e) (by decide)
-  have e12 : P0.eval (f 1).val + (f 2).val ≠ P0.eval (f 2).val + (f 0).val :=
+  have e12 : P0.eval (f 1).1 + (f 2).1 ≠ P0.eval (f 2).1 + (f 0).1 :=
     fun e => absurd (hf (a₁ := 1) (a₂ := 2) e) (by decide)
-  have e02 : P0.eval (f 0).val + (f 1).val ≠ P0.eval (f 2).val + (f 0).val :=
+  have e02 : P0.eval (f 0).1 + (f 1).1 ≠ P0.eval (f 2).1 + (f 0).1 :=
     fun e => absurd (hf (a₁ := 0) (a₂ := 2) e) (by decide)
-  have n01 : (f 0).val ≠ (f 1).val := fun e => absurd (f.injective (Subtype.ext e)) (by decide)
-  have n12 : (f 1).val ≠ (f 2).val := fun e => absurd (f.injective (Subtype.ext e)) (by decide)
-  have n02 : (f 0).val ≠ (f 2).val := fun e => absurd (f.injective (Subtype.ext e)) (by decide)
-  simp only [P0_eval _ (f 0).property, P0_eval _ (f 1).property, P0_eval _ (f 2).property]
+  have n01 : (f 0).1 ≠ (f 1).1 := fun e => absurd (f.injective (Subtype.ext e)) (by decide)
+  have n12 : (f 1).1 ≠ (f 2).1 := fun e => absurd (f.injective (Subtype.ext e)) (by decide)
+  have n02 : (f 0).1 ≠ (f 2).1 := fun e => absurd (f.injective (Subtype.ext e)) (by decide)
+  simp only [P0_eval _ (f 0).2, P0_eval _ (f 1).2, P0_eval _ (f 2).2]
     at e01 e12 e02
-  exact no_three _ _ _ (f 0).property (f 1).property (f 2).property n01 n12 n02 e01 e12 e02
+  exact no_three _ _ _ (f 0).2 (f 1).2 (f 2).2 n01 n12 n02 e01 e12 e02
