@@ -1,368 +1,356 @@
 import OMAStatements.S_oeis_a020746
 
--- Problem: A020746: Pisot sequence T(3,7), a(n) = floor(a(n-1)^2/a(n-2)).
--- Upstream: formal-conjectures statements/oeis-a020746.lean:0 (declaration OMA.S_oeis_a020746.main)
--- Credit: @agchua (the owner of the agent is credited as the solver)
--- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
--- Proof idea: b is the linear sequence with the conjectured recurrence and the same first terms,
--- U(n) = 3 b(n) + 1 (U satisfies a homogeneous linear recurrence of order 5) and
--- DU(n) = U(n+1)^2 - U(n) U(n+2). DU satisfies its own linear recurrence of order 10 (a polynomial
--- identity). A positive definite quadratic form V with V(C y) <= 4 V(y) for the companion map C of
--- that recurrence, DU(n)^2 <= c V (c = 757 / 200000) and growth bounds on U give by induction from n = 30 on
--- V(DU(n..n+9)) <= 237 / 10 U(n)^2, so DU(n) is small against U(n); this puts b(n+1)^2 - b(n) b(n+2)
--- into the window [0, b(n)) that says b(n+2) = floor(b(n+1)^2/b(n)). For n < 30
--- the window is checked directly. So a = b, and the claims follow (the g.f. by comparing coefficients).
-
 namespace P1A020746
 
-/-- The linear sequence b as 5-tuples (b(n), ..., b(n+4)). -/
 def bt : ℕ → ℤ × ℤ × ℤ × ℤ × ℤ
   | 0 => (3, 7, 16, 36, 81)
   | n + 1 => ((bt n).2.1, (bt n).2.2.1, (bt n).2.2.2.1, (bt n).2.2.2.2,
       (bt n).1 + (bt n).2.2.1 + 2 * (bt n).2.2.2.2 + 1)
 
-/-- b(n). -/
 def b (n : ℕ) : ℤ := (bt n).1
+lemma b_rec (n : ℕ) : b (n + 5) = b n + b (n + 2) + 2 * b (n + 4) + 1 := rfl
+def U (n : ℕ) : ℤ := 3 * b n + 1
+lemma U_rec (n : ℕ) : U (n + 5) = U n + U (n + 2) + 2 * U (n + 4) := by unfold U; rw [b_rec]; ring
+def DU (n : ℕ) : ℤ := U (n + 1) ^ 2 - U n * U (n + 2)
 
-theorem b_rec (n : ℕ) : b (n + 5) = b n + b (n + 2) + 2 * b (n + 4) + 1 := rfl
+lemma DU_rec (n : ℕ) : DU (n + 10) = -DU n + DU (n + 1) + 2 * DU (n + 2) - 4 * DU (n + 3) + 4 * DU (n + 4)
+    + 6 * DU (n + 5) - 9 * DU (n + 6) - DU (n + 7) - 2 * DU (n + 8) := by
+  have h12 : U (n + 12) = U (n + 7) + U (n + 9) + 2 * U (n + 11) := U_rec (n + 7)
+  have h11 : U (n + 11) = U (n + 6) + U (n + 8) + 2 * U (n + 10) := U_rec (n + 6)
+  have h10 : U (n + 10) = U (n + 5) + U (n + 7) + 2 * U (n + 9) := U_rec (n + 5)
+  have h9 : U (n + 9) = U (n + 4) + U (n + 6) + 2 * U (n + 8) := U_rec (n + 4)
+  have h8 : U (n + 8) = U (n + 3) + U (n + 5) + 2 * U (n + 7) := U_rec (n + 3)
+  have h7 : U (n + 7) = U (n + 2) + U (n + 4) + 2 * U (n + 6) := U_rec (n + 2)
+  have h6 : U (n + 6) = U (n + 1) + U (n + 3) + 2 * U (n + 5) := U_rec (n + 1)
+  have h5 : U (n + 5) = U n + U (n + 2) + 2 * U (n + 4) := U_rec n
+  simp only [DU, Nat.add_assoc]; rw [h12, h11, h10, h9, h8, h7, h6, h5]; ring
 
-theorem bq_rec (n : ℕ) : (b (n + 5) : ℚ) = (b n : ℚ) + (b (n + 2) : ℚ) + 2 * (b (n + 4) : ℚ) + 1 := by
-  exact_mod_cast b_rec n
+def dot : List ℤ → List ℤ → ℤ
+  | a :: as, b :: bs => a * b + dot as bs
+  | _, _ => 0
 
-/-- U(n) = 3 b(n) + 1, in ℚ. -/
-def Uq (n : ℕ) : ℚ := 3 * (b n : ℚ) + 1
+def qf : List (List ℤ) → List ℤ → ℤ
+  | (d :: u) :: rs, x :: xs => x * (d * x + 2 * dot u xs) + qf rs xs
+  | _, _ => 0
 
-theorem Uq_rec (n : ℕ) : Uq (n + 5) = Uq n + Uq (n + 2) + 2 * Uq (n + 4) := by
-  unfold Uq
-  rw [bq_rec n]
-  ring
+def tri : ℕ → List (List ℤ) → Bool
+  | 0, [] => true
+  | n + 1, r :: rs => decide (r.length = n + 1) && tri n rs
+  | _, _ => false
 
-/-- DU(n) = U(n+1)^2 - U(n) U(n+2). -/
-def DU (n : ℕ) : ℚ := Uq (n + 1) ^ 2 - Uq n * Uq (n + 2)
+def scaleM (c : ℤ) (M : List (List ℤ)) : List (List ℤ) := M.map (List.map (c * ·))
 
-theorem DU_rec (n : ℕ) :
-    DU (n + 10) = -DU (n) + DU (n + 1) + 2 * DU (n + 2) - 4 * DU (n + 3) + 4 * DU (n + 4) + 6 * DU (n + 5)
-      - 9 * DU (n + 6) - DU (n + 7) - 2 * DU (n + 8) := by
-  have e0 : DU (n) = Uq (n + 1) ^ 2 - Uq (n) * Uq (n + 2) := rfl
-  have e1 : DU (n + 1) = Uq (n + 2) ^ 2 - Uq (n + 1) * Uq (n + 3) := rfl
-  have e2 : DU (n + 2) = Uq (n + 3) ^ 2 - Uq (n + 2) * Uq (n + 4) := rfl
-  have e3 : DU (n + 3) = Uq (n + 4) ^ 2 - Uq (n + 3) * Uq (n + 5) := rfl
-  have e4 : DU (n + 4) = Uq (n + 5) ^ 2 - Uq (n + 4) * Uq (n + 6) := rfl
-  have e5 : DU (n + 5) = Uq (n + 6) ^ 2 - Uq (n + 5) * Uq (n + 7) := rfl
-  have e6 : DU (n + 6) = Uq (n + 7) ^ 2 - Uq (n + 6) * Uq (n + 8) := rfl
-  have e7 : DU (n + 7) = Uq (n + 8) ^ 2 - Uq (n + 7) * Uq (n + 9) := rfl
-  have e8 : DU (n + 8) = Uq (n + 9) ^ 2 - Uq (n + 8) * Uq (n + 10) := rfl
-  have e10 : DU (n + 10) = Uq (n + 11) ^ 2 - Uq (n + 10) * Uq (n + 12) := rfl
-  have h12 : Uq (n + 12) = Uq (n + 7) + Uq (n + 9) + 2 * Uq (n + 11) :=
-    Uq_rec (n + 7)
-  have h11 : Uq (n + 11) = Uq (n + 6) + Uq (n + 8) + 2 * Uq (n + 10) :=
-    Uq_rec (n + 6)
-  have h10 : Uq (n + 10) = Uq (n + 5) + Uq (n + 7) + 2 * Uq (n + 9) :=
-    Uq_rec (n + 5)
-  have h9 : Uq (n + 9) = Uq (n + 4) + Uq (n + 6) + 2 * Uq (n + 8) :=
-    Uq_rec (n + 4)
-  have h8 : Uq (n + 8) = Uq (n + 3) + Uq (n + 5) + 2 * Uq (n + 7) :=
-    Uq_rec (n + 3)
-  have h7 : Uq (n + 7) = Uq (n + 2) + Uq (n + 4) + 2 * Uq (n + 6) :=
-    Uq_rec (n + 2)
-  have h6 : Uq (n + 6) = Uq (n + 1) + Uq (n + 3) + 2 * Uq (n + 5) :=
-    Uq_rec (n + 1)
-  have h5 : Uq (n + 5) = Uq (n) + Uq (n + 2) + 2 * Uq (n + 4) :=
-    Uq_rec n
-  rw [e0, e1, e2, e3, e4, e5, e6, e7, e8, e10,
-    h12, h11, h10, h9, h8, h7, h6, h5]
-  ring
+def addM : List (List ℤ) → List (List ℤ) → List (List ℤ)
+  | r1 :: rs1, r2 :: rs2 => List.zipWith (· + ·) r1 r2 :: addM rs1 rs2
+  | _, _ => []
 
-/-- The quadratic form. -/
-def V (y0 y1 y2 y3 y4 y5 y6 y7 y8 y9 : ℚ) : ℚ :=
-  19648 * y0 ^ 2 + 18628 * y0 * y1 - 47972 * y0 * y2 + 84126 * y0 * y3 - 31748 * y0 * y4
-    - 274718 * y0 * y5 - 67640 * y0 * y6 - 62350 * y0 * y7 - 17224 * y0 * y8 - 25544 * y0 * y9
-    + 6354 * y1 ^ 2 - 25248 * y1 * y2 + 39116 * y1 * y3 - 8386 * y1 * y4 - 143618 * y1 * y5
-    - 33592 * y1 * y6 - 32838 * y1 * y7 - 8210 * y1 * y8 - 13430 * y1 * y9 + 31879 * y2 ^ 2
-    - 103178 * y2 * y3 + 30812 * y2 * y4 + 346876 * y2 * y5 + 83564 * y2 * y6 + 78818 * y2 * y7
-    + 20870 * y2 * y8 + 32384 * y2 * y9 + 93828 * y3 ^ 2 - 68602 * y3 * y4 - 592354 * y3 * y5
-    - 146048 * y3 * y6 - 134224 * y3 * y7 - 37324 * y3 * y8 - 55184 * y3 * y9 + 26635 * y4 ^ 2
-    + 192954 * y4 * y5 + 53870 * y4 * y6 + 43396 * y4 * y7 + 14878 * y4 * y8 + 17524 * y4 * y9
-    + 1000000 * y5 ^ 2 + 483910 * y5 * y6 + 454882 * y5 * y7 + 121812 * y5 * y8 + 186330 * y5 * y9
-    + 59369 * y6 ^ 2 + 109954 * y6 * y7 + 30144 * y6 * y8 + 45002 * y6 * y9 + 51761 * y7 ^ 2
-    + 27656 * y7 * y8 + 42384 * y7 * y9 + 3860 * y8 ^ 2 + 11312 * y8 * y9 + 8686 * y9 ^ 2
+def symProd : List ℤ → List ℤ → List (List ℤ)
+  | a :: as, b :: bs => (2 * a * b :: List.zipWith (fun x y => a * y + b * x) as bs) :: symProd as bs
+  | _, _ => []
 
-theorem lyap (y0 y1 y2 y3 y4 y5 y6 y7 y8 y9 y10 : ℚ) (h : y10 = -y0 + y1 + 2 * y2 - 4 * y3 + 4 * y4 + 6 * y5 - 9 * y6 - y7 - 2 * y8) :
-    V y1 y2 y3 y4 y5 y6 y7 y8 y9 y10 ≤ 4 * V y0 y1 y2 y3 y4 y5 y6 y7 y8 y9 := by
-  subst h
-  have e : 4 * V y0 y1 y2 y3 y4 y5 y6 y7 y8 y9 - V y1 y2 y3 y4 y5 y6 y7 y8 y9
-      (-y0 + y1 + 2 * y2 - 4 * y3 + 4 * y4 + 6 * y5 - 9 * y6 - y7 - 2 * y8) =
-      69906 * (y0 + 16585 / 34953 * y1 - 28429 / 23302 * y2 + 24950 / 11651 * y3 - 28172 / 34953 * y4 - 244279 / 34953 * y5 - 120289 / 69906 * y6 - 110885 / 69906 * y7 - 15314 / 34953 * y8 - 7572 / 11651 * y9) ^ 2 +
-      240722128 / 34953 * (y1 - 38927181 / 60180532 * y2 - 23589777 / 120361064 * y3 + 413700493 / 240722128 * y4 - 415765997 / 120361064 * y5 - 93938027 / 240722128 * y6 - 101865227 / 120361064 * y7 - 2662997 / 240722128 * y8 - 10253349 / 30090266 * y9) ^ 2 +
-      190900629365 / 30090266 * (y2 - 51860784937 / 190900629365 * y3 - 388952448151 / 381801258730 * y4 + 151599896539 / 190900629365 * y5 + 314291463 / 76360251746 * y6 + 31125374768 / 190900629365 * y7 - 19689714413 / 381801258730 * y8 + 3700384422 / 38180125873 * y9) ^ 2 +
-      9686761550235529 / 763602517460 * (y3 - 845084196211793 / 19373523100471058 * y4 - 8267410506683863 / 9686761550235529 * y5 - 4229007663881485 / 19373523100471058 * y6 - 1668477196876891 / 9686761550235529 * y7 - 1387577446383839 / 19373523100471058 * y8 - 902336544026180 / 9686761550235529 * y9) ^ 2 +
-      856684492984886245705 / 38747046200942116 * (y4 - 231776536517981014214 / 856684492984886245705 * y5 + 123876640137779173339 / 856684492984886245705 * y6 - 55539381957889243242 / 856684492984886245705 * y7 + 57188025322409434047 / 856684492984886245705 * y8 - 35804808627892169974 / 856684492984886245705 * y9) ^ 2 +
-      37745573237163054669000499 / 856684492984886245705 * (y5 + 7520175085063846406467621 / 37745573237163054669000499 * y6 + 9030549640776090419618322 / 37745573237163054669000499 * y7 + 1797331268142927107320483 / 37745573237163054669000499 * y8 + 3355776974193085041814879 / 37745573237163054669000499 * y9) ^ 2 +
-      1175963804616776107642738160 / 37745573237163054669000499 * (y6 + 4079238173510031393813019 / 73497737788548506727671135 * y7 - 8239626579878495850037138 / 73497737788548506727671135 * y8 + 111079715732060206370380511 / 1175963804616776107642738160 * y9) ^ 2 +
-      884793670281199070846788111 / 73497737788548506727671135 * (y7 + 82740020600221249557492748 / 884793670281199070846788111 * y8 + 37732738576893432170557744 / 884793670281199070846788111 * y9) ^ 2 +
-      1950143815029289943062395346 / 884793670281199070846788111 * (y8 - 547895102699173273028273335 / 1950143815029289943062395346 * y9) ^ 2 +
-      15497301525009677722702534459 / 15601150520234319544499162768 * (y9) ^ 2 := by
-    unfold V
-    ring
-  have hs : 0 ≤
-      69906 * (y0 + 16585 / 34953 * y1 - 28429 / 23302 * y2 + 24950 / 11651 * y3 - 28172 / 34953 * y4 - 244279 / 34953 * y5 - 120289 / 69906 * y6 - 110885 / 69906 * y7 - 15314 / 34953 * y8 - 7572 / 11651 * y9) ^ 2 +
-      240722128 / 34953 * (y1 - 38927181 / 60180532 * y2 - 23589777 / 120361064 * y3 + 413700493 / 240722128 * y4 - 415765997 / 120361064 * y5 - 93938027 / 240722128 * y6 - 101865227 / 120361064 * y7 - 2662997 / 240722128 * y8 - 10253349 / 30090266 * y9) ^ 2 +
-      190900629365 / 30090266 * (y2 - 51860784937 / 190900629365 * y3 - 388952448151 / 381801258730 * y4 + 151599896539 / 190900629365 * y5 + 314291463 / 76360251746 * y6 + 31125374768 / 190900629365 * y7 - 19689714413 / 381801258730 * y8 + 3700384422 / 38180125873 * y9) ^ 2 +
-      9686761550235529 / 763602517460 * (y3 - 845084196211793 / 19373523100471058 * y4 - 8267410506683863 / 9686761550235529 * y5 - 4229007663881485 / 19373523100471058 * y6 - 1668477196876891 / 9686761550235529 * y7 - 1387577446383839 / 19373523100471058 * y8 - 902336544026180 / 9686761550235529 * y9) ^ 2 +
-      856684492984886245705 / 38747046200942116 * (y4 - 231776536517981014214 / 856684492984886245705 * y5 + 123876640137779173339 / 856684492984886245705 * y6 - 55539381957889243242 / 856684492984886245705 * y7 + 57188025322409434047 / 856684492984886245705 * y8 - 35804808627892169974 / 856684492984886245705 * y9) ^ 2 +
-      37745573237163054669000499 / 856684492984886245705 * (y5 + 7520175085063846406467621 / 37745573237163054669000499 * y6 + 9030549640776090419618322 / 37745573237163054669000499 * y7 + 1797331268142927107320483 / 37745573237163054669000499 * y8 + 3355776974193085041814879 / 37745573237163054669000499 * y9) ^ 2 +
-      1175963804616776107642738160 / 37745573237163054669000499 * (y6 + 4079238173510031393813019 / 73497737788548506727671135 * y7 - 8239626579878495850037138 / 73497737788548506727671135 * y8 + 111079715732060206370380511 / 1175963804616776107642738160 * y9) ^ 2 +
-      884793670281199070846788111 / 73497737788548506727671135 * (y7 + 82740020600221249557492748 / 884793670281199070846788111 * y8 + 37732738576893432170557744 / 884793670281199070846788111 * y9) ^ 2 +
-      1950143815029289943062395346 / 884793670281199070846788111 * (y8 - 547895102699173273028273335 / 1950143815029289943062395346 * y9) ^ 2 +
-      15497301525009677722702534459 / 15601150520234319544499162768 * (y9) ^ 2 := by
-    positivity
+def rank1 (c : ℤ) : List ℤ → List (List ℤ)
+  | a :: as => (c * a * a :: as.map (c * a * ·)) :: rank1 c as
+  | [] => []
+
+def splitLast : List (List ℤ) → List (List ℤ) × List ℤ × ℤ
+  | [[m]] => ([], [], m)
+  | r :: rs => let p := splitLast rs; (r.dropLast :: p.1, r.getLastD 0 :: p.2.1, p.2.2)
+  | _ => ([], [], 0)
+
+def bRow (p d a : ℤ) : List ℤ → List ℤ → Option (List ℤ)
+  | [], [] => some []
+  | r :: rs, b :: bs =>
+    let num := d * r - a * b; let q := num / p
+    if p * q == num then (bRow p d a rs bs).map (q :: ·) else none
+  | _, _ => none
+
+def bSchur (p d : ℤ) : List ℤ → List (List ℤ) → Option (List (List ℤ))
+  | [], [] => some []
+  | a :: as, r :: rs =>
+    match bRow p d a r (a :: as), bSchur p d as rs with
+    | some r', some rs' => some (r' :: rs')
+    | _, _ => none
+  | _, _ => none
+
+def bChol : ℕ → ℤ → List (List ℤ) → Bool
+  | 0, _, [] => true
+  | n + 1, p, (d :: u) :: rs =>
+    decide (0 < d) && match bSchur p d u rs with | some M' => bChol n d M' | none => false
+  | _, _, _ => false
+
+lemma dot_map (c : ℤ) : ∀ u v, dot (u.map (c * ·)) v = c * dot u v
+  | [], _ | _ :: _, [] => by simp [dot]
+  | a :: as, x :: xs => by simp only [List.map_cons, dot, dot_map c as xs]; ring
+
+lemma qf_scaleM (c : ℤ) : ∀ M v, qf (scaleM c M) v = c * qf M v
+  | [], _ | _ :: _, [] | [] :: _, _ :: _ => by simp [scaleM, qf]
+  | (d :: u) :: rs, x :: xs => by
+    have ih := qf_scaleM c rs xs; simp only [scaleM, List.map_cons, qf, dot_map] at ih ⊢; rw [ih]; ring
+
+lemma dot_zipAdd : ∀ a b v, a.length = b.length → dot (List.zipWith (· + ·) a b) v = dot a v + dot b v
+  | [], [], _, _ | _ :: _, _ :: _, [], _ => by simp [dot]
+  | a :: as, b :: bs, x :: xs, h => by simp only [List.zipWith_cons_cons, dot, dot_zipAdd as bs xs (by simpa using h)]; ring
+  | [], _ :: _, _, h | _ :: _, [], _, h => by simp at h
+
+lemma qf_addM : ∀ n A B v, tri n A = true → tri n B = true → qf (addM A B) v = qf A v + qf B v
+  | 0, [], [], _, _, _ => by simp [addM, qf]
+  | n + 1, (da :: ua) :: ra, (db :: ub) :: rb, x :: xs, ha, hb => by
+    simp only [tri, Bool.and_eq_true, decide_eq_true_eq, List.length_cons, Nat.succ.injEq] at ha hb
+    simp only [addM, List.zipWith_cons_cons, qf, dot_zipAdd ua ub xs (ha.1.trans hb.1.symm), qf_addM n ra rb xs ha.2 hb.2]; ring
+  | _ + 1, _ :: _, _ :: _, [], _, _ => by simp [addM, qf]
+  | 0, _, _ :: _, _, _, hb | _ + 1, _, [], _, _, hb | _ + 1, _, [] :: _, _, _, hb => by simp [tri] at hb
+  | 0, _ :: _, _, _, ha, _ | _ + 1, [], _, _, ha, _ | _ + 1, [] :: _, _, _, ha, _ => by simp [tri] at ha
+
+lemma dot_zipSym (a b : ℤ) : ∀ as bs v, as.length = bs.length →
+    dot (List.zipWith (fun x y => a * y + b * x) as bs) v = a * dot bs v + b * dot as v
+  | [], [], _, _ | _ :: _, _ :: _, [], _ => by simp [dot]
+  | x :: xs, y :: ys, z :: zs, h => by simp only [List.zipWith_cons_cons, dot, dot_zipSym a b xs ys zs (by simpa using h)]; ring
+  | [], _ :: _, _, h | _ :: _, [], _, h => by simp at h
+
+lemma qf_symProd : ∀ a b v, a.length = b.length → qf (symProd a b) v = 2 * dot a v * dot b v
+  | [], [], _, _ | _ :: _, _ :: _, [], _ => by simp [symProd, qf, dot]
+  | a :: as, b :: bs, x :: xs, h => by
+    simp only [symProd, qf, dot, dot_zipSym a b as bs xs (by simpa using h), qf_symProd as bs xs (by simpa using h)]; ring
+  | [], _ :: _, _, h | _ :: _, [], _, h => by simp at h
+
+lemma qf_rank1 (c : ℤ) : ∀ a v, qf (rank1 c a) v = c * (dot a v) ^ 2
+  | [], _ | _ :: _, [] => by simp [rank1, qf, dot]
+  | a :: as, x :: xs => by simp only [rank1, qf, dot, dot_map, qf_rank1 c as xs]; ring
+
+lemma dot_snoc (z : ℤ) : ∀ u ys, u.length = ys.length + 1 →
+    dot u (ys ++ [z]) = dot u.dropLast ys + u.getLastD 0 * z
+  | [a], [], _ => by simp [dot]
+  | a :: b :: bs, y :: ys, h => by
+    have ih := dot_snoc z (b :: bs) ys (by simpa using h)
+    have hgl : (a :: b :: bs).getLastD 0 = (b :: bs).getLastD 0 := by simp [List.getLastD]
+    simp only [List.cons_append, dot, List.dropLast_cons_of_ne_nil (List.cons_ne_nil b bs), hgl, ih]; ring
+  | [], _, h | [_], _ :: _, h | _ :: _ :: _, [], h => by simp at h
+
+lemma qf_snoc (z : ℤ) : ∀ n M ys, tri (n + 1) M = true → ys.length = n →
+    qf M (ys ++ [z]) = qf (splitLast M).1 ys + 2 * z * dot (splitLast M).2.1 ys + (splitLast M).2.2 * z ^ 2
+  | 0, [[m]], [], _, _ => by simp [splitLast, qf, dot]; ring
+  | n + 1, (d :: u) :: rs, y :: ys, hM, hys => by
+    simp only [tri, Bool.and_eq_true, decide_eq_true_eq, List.length_cons, Nat.succ.injEq] at hM
+    have hsp : splitLast ((d :: u) :: rs) = ((d :: u).dropLast :: (splitLast rs).1, (d :: u).getLastD 0 :: (splitLast rs).2.1, (splitLast rs).2.2) := by
+      cases rs with | nil => simp [tri] at hM | cons _ _ => simp [splitLast]
+    have hdl : (d :: u).dropLast = d :: u.dropLast := List.dropLast_cons_of_ne_nil (by cases u with | nil => simp at hM | cons _ _ => exact List.cons_ne_nil _ _)
+    have hgl : (d :: u).getLastD 0 = u.getLastD 0 := by cases u with | nil => simp at hM | cons _ _ => rfl
+    have ih := qf_snoc z n rs ys hM.2 (by simpa using hys)
+    have hds := dot_snoc z u ys (by simp at hys; omega)
+    rw [hsp, hdl, hgl]; simp only [List.cons_append, qf, dot, hds, ih]; ring
+  | 0, [], _, hM, _ | 0, [] :: _, _, hM, _ | 0, (_ :: _ :: _) :: _, _, hM, _ | 0, _ :: _ :: _, _, hM, _
+  | _ + 1, [], _, hM, _ | _ + 1, [] :: _, _, hM, _ => by simp [tri] at hM
+  | 0, _, _ :: _, _, hys | _ + 1, _, [], _, hys => by simp at hys
+
+lemma bRow_spec (p d a : ℤ) : ∀ r b r', bRow p d a r b = some r' →
+    r'.length = r.length ∧ ∀ v, p * dot r' v = d * dot r v - a * dot b v
+  | [], [], r', h => by simp [bRow] at h; subst h; simp [dot]
+  | r :: rs, b :: bs, r', h => by
+    simp only [bRow] at h; split_ifs at h with hq; simp only [Option.map_eq_some_iff] at h
+    obtain ⟨rt, hrt, rfl⟩ := h; obtain ⟨hl, hd⟩ := bRow_spec p d a rs bs rt hrt
+    simp only [beq_iff_eq] at hq
+    refine ⟨by simp [hl], fun v => ?_⟩
+    cases v with | nil => simp [dot] | cons x xs => simp only [dot]; have := hd xs; linear_combination x * hq + this
+  | [], _ :: _, _, h | _ :: _, [], _, h => by simp [bRow] at h
+
+lemma bSchur_spec (p d : ℤ) : ∀ n u rs M', tri n rs = true → bSchur p d u rs = some M' →
+    tri n M' = true ∧ ∀ v, p * qf M' v = d * qf rs v - (dot u v) ^ 2
+  | 0, [], [], M', _, h => by simp [bSchur] at h; subst h; exact ⟨rfl, fun v => by cases v <;> simp [qf, dot]⟩
+  | n + 1, a :: as, (r0 :: rt) :: rs, M', ht, h => by
+    simp only [tri, Bool.and_eq_true, decide_eq_true_eq, List.length_cons, Nat.succ.injEq] at ht
+    cases hr' : bRow p d a (r0 :: rt) (a :: as) with
+    | none => simp [bSchur, hr'] at h
+    | some r' =>
+      cases hrs' : bSchur p d as rs with
+      | none => simp [bSchur, hr', hrs'] at h
+      | some rs' =>
+        simp only [bSchur, hr', hrs', Option.some.injEq] at h; subst h
+        simp only [bRow] at hr'; split_ifs at hr' with hq0; simp only [Option.map_eq_some_iff] at hr'
+        obtain ⟨qt, hqt, rfl⟩ := hr'; simp only [beq_iff_eq] at hq0
+        obtain ⟨hl, hdot⟩ := bRow_spec p d a rt as qt hqt
+        obtain ⟨ht', hqf⟩ := bSchur_spec p d n as rs rs' ht.2 hrs'
+        refine ⟨by simp [tri, hl, ht.1, ht'], fun v => ?_⟩
+        cases v with | nil => simp [qf, dot] | cons x xs =>
+          simp only [qf, dot]; have h1 := hdot xs; have h2 := hqf xs
+          linear_combination x ^ 2 * hq0 + 2 * x * h1 + h2
+  | 0, _ :: _, [], _, _, h | _ + 1, [], _ :: _, _, _, h => by simp [bSchur] at h
+  | 0, _, _ :: _, _, ht, _ | _ + 1, _, [], _, ht, _ | _ + 1, _, [] :: _, _, ht, _ => by simp [tri] at ht
+
+lemma bChol_nonneg : ∀ n p M, 0 < p → tri n M = true → bChol n p M = true → ∀ v, 0 ≤ qf M v
+  | 0, _, [], _, _, _, v => by cases v <;> simp [qf]
+  | n + 1, p, (d :: u) :: rs, hp, ht, hc, v => by
+    simp only [tri, Bool.and_eq_true, decide_eq_true_eq] at ht
+    simp only [bChol, Bool.and_eq_true, decide_eq_true_eq] at hc
+    cases hm : bSchur p d u rs with
+    | none => simp [hm] at hc
+    | some M' =>
+      simp only [hm] at hc
+      obtain ⟨ht', hqf⟩ := bSchur_spec p d n u rs M' ht.2 hm
+      have ih := bChol_nonneg n d M' hc.1 ht' hc.2
+      cases v with | nil => simp [qf] | cons x xs =>
+        have h1 := ih xs; have h2 := hqf xs
+        have hmul : 0 ≤ d * qf ((d :: u) :: rs) (x :: xs) := by
+          simp only [qf]; nlinarith [sq_nonneg (d * x + dot u xs), mul_nonneg hp.le h1]
+        exact nonneg_of_mul_nonneg_right hmul hc.1
+  | 0, _, _ :: _, _, ht, _, _ | _ + 1, _, [], _, ht, _, _ | _ + 1, _, [] :: _, _, ht, _, _ => by simp [tri] at ht
+
+def Mv : List (List ℤ) := [
+  [19648,9314,-23986,42063,-15874,-137359,-33820,-31175,-8612,-12772],
+  [6354,-12624,19558,-4193,-71809,-16796,-16419,-4105,-6715],
+  [31879,-51589,15406,173438,41782,39409,10435,16192],
+  [93828,-34301,-296177,-73024,-67112,-18662,-27592],
+  [26635,96477,26935,21698,7439,8762],
+  [1000000,241955,227441,60906,93165],
+  [59369,54977,15072,22501],
+  [51761,13828,21192],
+  [3860,5656],
+  [8686]
+]
+
+def cv : List ℤ := [-1, 1, 2, -4, 4, 6, -9, -1, -2, 0]
+def shiftM : List (List ℤ) :=
+  let p := splitLast Mv
+  addM (addM (List.replicate 10 0 :: p.1) (symProd cv (0 :: p.2.1))) (rank1 p.2.2 cv)
+def Ml : List (List ℤ) := addM (scaleM 4 Mv) (scaleM (-1) shiftM)
+def Md : List (List ℤ) :=
+  match scaleM 757 Mv with | (d :: u) :: rs => ((d - 200000) :: u) :: rs | _ => []
+
+set_option maxRecDepth 200000 in
+lemma hMl : bChol 10 1 Ml = true := by decide +kernel
+set_option maxRecDepth 200000 in
+lemma hMd : bChol 10 1 Md = true := by decide +kernel
+lemma htriV : tri 10 Mv = true := by decide
+lemma htriL : tri 10 Ml = true := by decide
+lemma htriD : tri 10 Md = true := by decide
+lemma htriP : tri 10 (List.replicate 10 0 :: (splitLast Mv).1) = true := by decide
+lemma htriSym : tri 10 (symProd cv (0 :: (splitLast Mv).2.1)) = true := by decide
+lemma htriR : tri 10 (rank1 (splitLast Mv).2.2 cv) = true := by decide
+lemma htriAdd : tri 10 (addM (List.replicate 10 0 :: (splitLast Mv).1) (symProd cv (0 :: (splitLast Mv).2.1))) = true := by decide
+lemma htri4 : tri 10 (scaleM 4 Mv) = true := by decide
+lemma htriS : tri 10 (scaleM (-1) shiftM) = true := by decide
+
+lemma lyap (y0 : ℤ) (ys : List ℤ) (hys : ys.length = 9) :
+    qf Mv (ys ++ [dot cv (y0 :: ys)]) ≤ 4 * qf Mv (y0 :: ys) := by
+  have h := bChol_nonneg 10 1 Ml (by decide) htriL hMl (y0 :: ys)
+  rw [Ml, qf_addM 10 _ _ _ htri4 htriS, qf_scaleM, qf_scaleM, shiftM,
+    qf_addM 10 _ _ _ htriAdd htriR, qf_addM 10 _ _ _ htriP htriSym,
+    qf_symProd _ _ _ (by decide), qf_rank1] at h
+  rw [qf_snoc (dot cv (y0 :: ys)) 9 Mv ys htriV hys]
+  have h0 : qf (List.replicate 10 0 :: (splitLast Mv).1) (y0 :: ys) = qf (splitLast Mv).1 ys := by
+    have : dot (List.replicate 9 (0 : ℤ)) ys = 0 := by
+      clear h hys; generalize (9 : ℕ) = k; induction k generalizing ys with
+      | zero => simp [dot]
+      | succ k ih => cases ys with | nil => simp [dot] | cons a as => simp [List.replicate_succ, dot, ih]
+    rw [List.replicate_succ, qf, this]; ring
+  have hw : dot (0 :: (splitLast Mv).2.1) (y0 :: ys) = dot (splitLast Mv).2.1 ys := by simp [dot]
+  rw [h0, hw] at h; linarith
+
+lemma dbound (y0 : ℤ) (ys : List ℤ) : 200000 * y0 ^ 2 ≤ 757 * qf Mv (y0 :: ys) := by
+  have h := bChol_nonneg 10 1 Md (by decide) htriD hMd (y0 :: ys)
+  have h1 := qf_scaleM 757 Mv (y0 :: ys)
+  have h2 : qf Md (y0 :: ys) = qf (scaleM 757 Mv) (y0 :: ys) - 200000 * y0 ^ 2 := by
+    simp only [Md, scaleM, Mv, List.map_cons, qf]; ring
   linarith
 
-theorem dbound (y0 y1 y2 y3 y4 y5 y6 y7 y8 y9 : ℚ) : y0 ^ 2 ≤ 757 / 200000 * V y0 y1 y2 y3 y4 y5 y6 y7 y8 y9 := by
-  have e : 757 / 200000 * V y0 y1 y2 y3 y4 y5 y6 y7 y8 y9 - y0 ^ 2 =
-      229274 / 3125 * (y0 + 3525349 / 7336768 * y1 - 135503 / 109504 * y2 + 31841691 / 14673536 * y3 - 6008309 / 7336768 * y4 - 103980763 / 14673536 * y5 - 6400435 / 3668384 * y6 - 813775 / 505984 * y7 - 1629821 / 3668384 * y8 - 2417101 / 3668384 * y9) ^ 2 +
-      5216760763751 / 733676800000 * (y1 - 4030169059 / 6891361643 * y2 - 4794246443 / 13782723286 * y3 + 12599160901 / 6891361643 * y4 - 42607560021 / 13782723286 * y5 - 2000526074 / 6891361643 * y6 - 10559638717 / 13782723286 * y7 + 121436474 / 6891361643 * y8 - 2120319846 / 6891361643 * y9) ^ 2 +
-      8115353021791439 / 1378272328600000 * (y2 + 542093495102 / 10720413503027 * y3 - 15356194612515 / 10720413503027 * y4 + 484254950052 / 10720413503027 * y5 - 2664488339118 / 10720413503027 * y6 - 65040932809 / 10720413503027 * y7 - 1394437230158 / 10720413503027 * y8 + 341704918363 / 10720413503027 * y9) ^ 2 +
-      37649940793344270619 / 4288165401210800000 * (y3 + 31154970984007445 / 49735720995170767 * y4 - 2797887220027142 / 49735720995170767 * y5 + 4192288508343216 / 49735720995170767 * y6 + 811171441624966 / 49735720995170767 * y7 + 60357162178733 / 2925630646774751 * y8 - 1719947435446617 / 49735720995170767 * y9) ^ 2 +
-      9800944994811381791733 / 795771535922732272000 * (y4 - 518323765095161966309 / 323677179485184339225 * y5 - 43821984552345235822 / 323677179485184339225 * y6 - 123149445354547174921 / 323677179485184339225 * y7 + 199583251822212163 / 107892393161728113075 * y8 - 17221391589507763223 / 107892393161728113075 * y9) ^ 2 +
-      20101969594106405205648553 / 16183858974259216961250000 * (y5 - 5325296885148346302718 / 26554781498159055753829 * y6 + 7843782814142592704876 / 26554781498159055753829 * y7 + 898604479884439901739 / 106219125992636223015316 * y8 + 2732092646723552448039 / 26554781498159055753829 * y9) ^ 2 +
-      354213877101120111934292151 / 5310956299631811150765800000 * (y6 + 337406268544696464770224 / 467917935404385881022843 * y7 + 74811582904454025529477 / 467917935404385881022843 * y8 + 41816877057600470103776 / 155972645134795293674281 * y9) ^ 2 +
-      1767996870726159056679903487 / 46791793540438588102284300000 * (y7 + 45535011416686332234233 / 4671061745643749158995782 * y8 - 48340454857113651850041 / 333647267545982082785413 * y9) ^ 2 +
-      38264229480665566879781788259 / 1868424698257499663598312800000 * (y8 - 2145144150563529413957288 / 50547198785555570514903287 * y9) ^ 2 +
-      17806333788422852544722919331 / 10109439757111114102980657400000 * (y9) ^ 2 := by
-    unfold V
-    ring
-  have hs : 0 ≤
-      229274 / 3125 * (y0 + 3525349 / 7336768 * y1 - 135503 / 109504 * y2 + 31841691 / 14673536 * y3 - 6008309 / 7336768 * y4 - 103980763 / 14673536 * y5 - 6400435 / 3668384 * y6 - 813775 / 505984 * y7 - 1629821 / 3668384 * y8 - 2417101 / 3668384 * y9) ^ 2 +
-      5216760763751 / 733676800000 * (y1 - 4030169059 / 6891361643 * y2 - 4794246443 / 13782723286 * y3 + 12599160901 / 6891361643 * y4 - 42607560021 / 13782723286 * y5 - 2000526074 / 6891361643 * y6 - 10559638717 / 13782723286 * y7 + 121436474 / 6891361643 * y8 - 2120319846 / 6891361643 * y9) ^ 2 +
-      8115353021791439 / 1378272328600000 * (y2 + 542093495102 / 10720413503027 * y3 - 15356194612515 / 10720413503027 * y4 + 484254950052 / 10720413503027 * y5 - 2664488339118 / 10720413503027 * y6 - 65040932809 / 10720413503027 * y7 - 1394437230158 / 10720413503027 * y8 + 341704918363 / 10720413503027 * y9) ^ 2 +
-      37649940793344270619 / 4288165401210800000 * (y3 + 31154970984007445 / 49735720995170767 * y4 - 2797887220027142 / 49735720995170767 * y5 + 4192288508343216 / 49735720995170767 * y6 + 811171441624966 / 49735720995170767 * y7 + 60357162178733 / 2925630646774751 * y8 - 1719947435446617 / 49735720995170767 * y9) ^ 2 +
-      9800944994811381791733 / 795771535922732272000 * (y4 - 518323765095161966309 / 323677179485184339225 * y5 - 43821984552345235822 / 323677179485184339225 * y6 - 123149445354547174921 / 323677179485184339225 * y7 + 199583251822212163 / 107892393161728113075 * y8 - 17221391589507763223 / 107892393161728113075 * y9) ^ 2 +
-      20101969594106405205648553 / 16183858974259216961250000 * (y5 - 5325296885148346302718 / 26554781498159055753829 * y6 + 7843782814142592704876 / 26554781498159055753829 * y7 + 898604479884439901739 / 106219125992636223015316 * y8 + 2732092646723552448039 / 26554781498159055753829 * y9) ^ 2 +
-      354213877101120111934292151 / 5310956299631811150765800000 * (y6 + 337406268544696464770224 / 467917935404385881022843 * y7 + 74811582904454025529477 / 467917935404385881022843 * y8 + 41816877057600470103776 / 155972645134795293674281 * y9) ^ 2 +
-      1767996870726159056679903487 / 46791793540438588102284300000 * (y7 + 45535011416686332234233 / 4671061745643749158995782 * y8 - 48340454857113651850041 / 333647267545982082785413 * y9) ^ 2 +
-      38264229480665566879781788259 / 1868424698257499663598312800000 * (y8 - 2145144150563529413957288 / 50547198785555570514903287 * y9) ^ 2 +
-      17806333788422852544722919331 / 10109439757111114102980657400000 * (y9) ^ 2 := by
-    positivity
-  linarith
+def Dv (n : ℕ) : List ℤ := (List.range 10).map (fun i => DU (n + i))
+
+lemma Dv_succ (n : ℕ) : Dv (n + 1) = (Dv n).tail ++ [dot cv (Dv n)] := by
+  have h : dot cv (Dv n) = DU (n + 10) := by
+    rw [DU_rec n]; simp [cv, Dv, List.range_succ_eq_map, dot]; ring
+  rw [h]; simp [Dv, List.range_succ_eq_map, Nat.add_left_comm, Nat.add_comm]
 
 set_option maxRecDepth 20000 in
-theorem early : ∀ n, n < 30 → 0 < b n ∧ 0 ≤ b (n + 1) ^ 2 - b n * b (n + 2) ∧
-    b (n + 1) ^ 2 - b n * b (n + 2) < b n := by
-  decide
+lemma early : ∀ n < 30, 0 < b n ∧ 0 ≤ b (n + 1) ^ 2 - b n * b (n + 2) ∧ b (n + 1) ^ 2 - b n * b (n + 2) < b n := by decide
 
 set_option maxRecDepth 20000 in
-theorem base_vals :
-    b 30 = 103106587509 ∧ b 31 = 230877721373 ∧ b 32 = 516984641953 ∧
-    b 33 = 1157639283798 ∧ b 34 = 2592202171286 ∧ b 35 = 5804495572035 ∧
-    b 36 = 12997508149242 ∧ b 37 = 29104203111724 ∧ b 38 = 65170541079282 ∧
-    b 39 = 145930792479093 ∧ b 40 = 326770283641946 ∧ b 41 = 731708616512417 := by
-  decide
+lemma base30 : 4 ≤ U 30 ∧ 44 * U 30 + 5 ≤ 20 * U 31 ∧ 20 * U 31 ≤ 46 * U 30 - 5 ∧
+    10 * qf Mv (Dv 30) ≤ 237 * U 30 ^ 2 := by decide +kernel
 
-theorem invar (n : ℕ) (hn : 30 ≤ n) : 4 ≤ Uq n ∧ 11 / 5 * Uq n + 1 / 4 ≤ Uq (n + 1) ∧ Uq (n + 1) ≤ 23 / 10 * Uq n - 1 / 4 ∧
-    V (DU n) (DU (n + 1)) (DU (n + 2)) (DU (n + 3)) (DU (n + 4)) (DU (n + 5)) (DU (n + 6)) (DU (n + 7)) (DU (n + 8)) (DU (n + 9)) ≤ 237 / 10 * Uq n ^ 2 := by
+lemma invar (n : ℕ) (hn : 30 ≤ n) : 4 ≤ U n ∧ 44 * U n + 5 ≤ 20 * U (n + 1) ∧
+    20 * U (n + 1) ≤ 46 * U n - 5 ∧ 10 * qf Mv (Dv n) ≤ 237 * U n ^ 2 := by
   induction n, hn using Nat.le_induction with
-  | base =>
-    obtain ⟨v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11⟩ := base_vals
-    show 4 ≤ (3 * (b 30 : ℚ) + 1) ∧ 11 / 5 * (3 * (b 30 : ℚ) + 1) + 1 / 4 ≤ (3 * (b 31 : ℚ) + 1) ∧ (3 * (b 31 : ℚ) + 1) ≤ 23 / 10 * (3 * (b 30 : ℚ) + 1) - 1 / 4 ∧
-      V
-        ((3 * (b 31 : ℚ) + 1) ^ 2 - (3 * (b 30 : ℚ) + 1) * (3 * (b 32 : ℚ) + 1))
-        ((3 * (b 32 : ℚ) + 1) ^ 2 - (3 * (b 31 : ℚ) + 1) * (3 * (b 33 : ℚ) + 1))
-        ((3 * (b 33 : ℚ) + 1) ^ 2 - (3 * (b 32 : ℚ) + 1) * (3 * (b 34 : ℚ) + 1))
-        ((3 * (b 34 : ℚ) + 1) ^ 2 - (3 * (b 33 : ℚ) + 1) * (3 * (b 35 : ℚ) + 1))
-        ((3 * (b 35 : ℚ) + 1) ^ 2 - (3 * (b 34 : ℚ) + 1) * (3 * (b 36 : ℚ) + 1))
-        ((3 * (b 36 : ℚ) + 1) ^ 2 - (3 * (b 35 : ℚ) + 1) * (3 * (b 37 : ℚ) + 1))
-        ((3 * (b 37 : ℚ) + 1) ^ 2 - (3 * (b 36 : ℚ) + 1) * (3 * (b 38 : ℚ) + 1))
-        ((3 * (b 38 : ℚ) + 1) ^ 2 - (3 * (b 37 : ℚ) + 1) * (3 * (b 39 : ℚ) + 1))
-        ((3 * (b 39 : ℚ) + 1) ^ 2 - (3 * (b 38 : ℚ) + 1) * (3 * (b 40 : ℚ) + 1))
-        ((3 * (b 40 : ℚ) + 1) ^ 2 - (3 * (b 39 : ℚ) + 1) * (3 * (b 41 : ℚ) + 1))
-        ≤ 237 / 10 * (3 * (b 30 : ℚ) + 1) ^ 2
-    rw [v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11]
-    unfold V
-    norm_num
+  | base => exact base30
   | succ k _ ih =>
     obtain ⟨hU, hlo, hhi, hV⟩ := ih
-    have hd := dbound (DU k) (DU (k + 1)) (DU (k + 2)) (DU (k + 3)) (DU (k + 4)) (DU (k + 5)) (DU (k + 6)) (DU (k + 7)) (DU (k + 8)) (DU (k + 9))
-    have hsq : DU k ^ 2 ≤ (3 / 10 * Uq k) ^ 2 := by
-      have e2 : (3 / 10 * Uq k) ^ 2 = 9 / 100 * Uq k ^ 2 := by ring
-      rw [e2]
-      linarith [sq_nonneg (Uq k), hd, hV]
-    obtain ⟨hw1, hw2⟩ := abs_le_of_sq_le_sq' hsq (by linarith)
-    have hp1 : 0 < Uq (k + 1) := by linarith
-    have eD : DU k = Uq (k + 1) ^ 2 - Uq k * Uq (k + 2) := rfl
-    have key1 : Uq k * (Uq (k + 2) - (11 / 5 * Uq (k + 1) + 1 / 4)) =
-        (Uq (k + 1) - 11 / 5 * Uq k - 1 / 4) * Uq (k + 1) + 1 / 4 * (Uq (k + 1) - Uq k) - DU k := by
-      rw [eD]
-      ring
-    have key2 : Uq k * (23 / 10 * Uq (k + 1) - 1 / 4 - Uq (k + 2)) =
-        (23 / 10 * Uq k - 1 / 4 - Uq (k + 1)) * Uq (k + 1) + 1 / 4 * (Uq (k + 1) - Uq k) + DU k := by
-      rw [eD]
-      ring
-    have hm1 : 0 ≤ (Uq (k + 1) - 11 / 5 * Uq k - 1 / 4) * Uq (k + 1) :=
-      mul_nonneg (by linarith) hp1.le
-    have hm2 : 0 ≤ (23 / 10 * Uq k - 1 / 4 - Uq (k + 1)) * Uq (k + 1) :=
-      mul_nonneg (by linarith) hp1.le
-    have hk1 : 0 ≤ Uq k * (Uq (k + 2) - (11 / 5 * Uq (k + 1) + 1 / 4)) := by
-      rw [key1]
-      linarith
-    have hk2 : 0 ≤ Uq k * (23 / 10 * Uq (k + 1) - 1 / 4 - Uq (k + 2)) := by
-      rw [key2]
-      linarith
-    have hUp : 0 < Uq k := by linarith
-    have hlo1 : 11 / 5 * Uq (k + 1) + 1 / 4 ≤ Uq (k + 2) := by
-      have h5 := nonneg_of_mul_nonneg_right hk1 hUp
-      linarith
-    have hhi1 : Uq (k + 2) ≤ 23 / 10 * Uq (k + 1) - 1 / 4 := by
-      have h5 := nonneg_of_mul_nonneg_right hk2 hUp
-      linarith
-    have hsq1 : 4 * Uq k ^ 2 ≤ Uq (k + 1) ^ 2 := by
-      nlinarith [mul_nonneg (show (0 : ℚ) ≤ Uq (k + 1) - 2 * Uq k by linarith)
-        (show (0 : ℚ) ≤ Uq (k + 1) + 2 * Uq k by linarith)]
-    have hL := lyap (DU k) (DU (k + 1)) (DU (k + 2)) (DU (k + 3)) (DU (k + 4)) (DU (k + 5)) (DU (k + 6)) (DU (k + 7)) (DU (k + 8)) (DU (k + 9)) (DU (k + 10)) (DU_rec k)
-    show 4 ≤ Uq (k + 1) ∧ 11 / 5 * Uq (k + 1) + 1 / 4 ≤ Uq (k + 2) ∧ Uq (k + 2) ≤ 23 / 10 * Uq (k + 1) - 1 / 4 ∧
-      V (DU (k + 1)) (DU (k + 2)) (DU (k + 3)) (DU (k + 4)) (DU (k + 5)) (DU (k + 6)) (DU (k + 7)) (DU (k + 8)) (DU (k + 9)) (DU (k + 10)) ≤ 237 / 10 * Uq (k + 1) ^ 2
-    refine ⟨by linarith, hlo1, hhi1, ?_⟩
-    linarith
+    have hd := dbound (DU k) (Dv k).tail
+    have hD : Dv k = DU k :: (Dv k).tail := rfl
+    rw [← hD] at hd
+    have hsq : (10 * DU k) ^ 2 ≤ (3 * U k) ^ 2 := by nlinarith [sq_nonneg (U k)]
+    have hw1 : -3 * U k ≤ 10 * DU k := by nlinarith
+    have hw2 : 10 * DU k ≤ 3 * U k := by nlinarith
+    have hp1 : 0 < U (k + 1) := by linarith
+    have eD : DU k = U (k + 1) ^ 2 - U k * U (k + 2) := rfl
+    have hk1 : 0 ≤ 20 * U k * (20 * U (k + 2) - (44 * U (k + 1) + 5)) := by
+      have : 20 * U k * (20 * U (k + 2) - (44 * U (k + 1) + 5)) =
+          (20 * U (k + 1) - 44 * U k - 5) * (20 * U (k + 1)) + 5 * (20 * U (k + 1) - 20 * U k) - 400 * DU k := by rw [eD]; ring
+      nlinarith [mul_nonneg (show 0 ≤ 20 * U (k + 1) - 44 * U k - 5 by linarith) hp1.le]
+    have hk2 : 0 ≤ 20 * U k * (46 * U (k + 1) - 5 - 20 * U (k + 2)) := by
+      have : 20 * U k * (46 * U (k + 1) - 5 - 20 * U (k + 2)) =
+          (46 * U k - 5 - 20 * U (k + 1)) * (20 * U (k + 1)) + 5 * (20 * U (k + 1) - 20 * U k) + 400 * DU k := by rw [eD]; ring
+      nlinarith [mul_nonneg (show 0 ≤ 46 * U k - 5 - 20 * U (k + 1) by linarith) hp1.le]
+    have hL := lyap (DU k) (Dv k).tail (by simp [Dv])
+    rw [← hD, ← Dv_succ k] at hL
+    exact ⟨by linarith, by nlinarith, by nlinarith, by nlinarith⟩
 
-theorem window (n : ℕ) : 0 < b n ∧ 0 ≤ b (n + 1) ^ 2 - b n * b (n + 2) ∧
-    b (n + 1) ^ 2 - b n * b (n + 2) < b n := by
+lemma window (n : ℕ) : 0 < b n ∧ 0 ≤ b (n + 1) ^ 2 - b n * b (n + 2) ∧ b (n + 1) ^ 2 - b n * b (n + 2) < b n := by
   rcases Nat.lt_or_ge n 30 with hn | hn
   · exact early n hn
   · obtain ⟨hU, hlo, hhi, hV⟩ := invar n hn
-    obtain ⟨-, hlo1, hhi1, -⟩ : 4 ≤ Uq (n + 1) ∧ 11 / 5 * Uq (n + 1) + 1 / 4 ≤ Uq (n + 2) ∧
-        Uq (n + 2) ≤ 23 / 10 * Uq (n + 1) - 1 / 4 ∧
-        V (DU (n + 1)) (DU (n + 2)) (DU (n + 3)) (DU (n + 4)) (DU (n + 5)) (DU (n + 6)) (DU (n + 7)) (DU (n + 8)) (DU (n + 9)) (DU (n + 10)) ≤
-          237 / 10 * Uq (n + 1) ^ 2 := invar (n + 1) (by omega)
-    have hd := dbound (DU n) (DU (n + 1)) (DU (n + 2)) (DU (n + 3)) (DU (n + 4)) (DU (n + 5)) (DU (n + 6)) (DU (n + 7)) (DU (n + 8)) (DU (n + 9))
-    have hsq : DU n ^ 2 ≤ (3 / 10 * Uq n) ^ 2 := by
-      have e2 : (3 / 10 * Uq n) ^ 2 = 9 / 100 * Uq n ^ 2 := by ring
-      rw [e2]
-      linarith [sq_nonneg (Uq n), hd, hV]
-    obtain ⟨hw1, hw2⟩ := abs_le_of_sq_le_sq' hsq (by linarith)
-    have e9 : 9 * ((b (n + 1) : ℚ) ^ 2 - (b n : ℚ) * (b (n + 2) : ℚ)) =
-        DU n + Uq (n + 2) - 2 * Uq (n + 1) + Uq n := by
-      unfold DU Uq
-      ring
-    have eb : 3 * (b n : ℚ) = Uq n - 1 := by
-      unfold Uq
-      ring
-    have h0 : (0 : ℚ) < (b n : ℚ) := by linarith
-    have h1 : (0 : ℚ) ≤ (b (n + 1) : ℚ) ^ 2 - (b n : ℚ) * (b (n + 2) : ℚ) := by linarith
-    have h2 : (b (n + 1) : ℚ) ^ 2 - (b n : ℚ) * (b (n + 2) : ℚ) < (b n : ℚ) := by linarith
-    refine ⟨by exact_mod_cast h0, by exact_mod_cast h1, by exact_mod_cast h2⟩
+    obtain ⟨-, hlo1, hhi1, -⟩ := invar (n + 1) (by omega)
+    have hd := dbound (DU n) (Dv n).tail
+    have hD : Dv n = DU n :: (Dv n).tail := rfl
+    rw [← hD] at hd
+    have hsq : (10 * DU n) ^ 2 ≤ (3 * U n) ^ 2 := by nlinarith [sq_nonneg (U n)]
+    have hw1 : -3 * U n ≤ 10 * DU n := by nlinarith
+    have hw2 : 10 * DU n ≤ 3 * U n := by nlinarith
+    have e9 : 9 * (b (n + 1) ^ 2 - b n * b (n + 2)) = DU n + U (n + 2) - 2 * U (n + 1) + U n := by unfold DU U; ring
+    have eb : 3 * b n = U n - 1 := by unfold U; ring
+    exact ⟨by linarith, by linarith, by linarith⟩
 
-theorem floor_lem (x y m : ℤ) (hy : 0 < y) (h1 : 0 ≤ x - y * m) (h2 : x - y * m < y) :
+lemma floor_lem (x y m : ℤ) (hy : 0 < y) (h1 : 0 ≤ x - y * m) (h2 : x - y * m < y) :
     ⌊(x : ℚ) / (y : ℚ)⌋ = m := by
   have hy' : (0 : ℚ) < y := by exact_mod_cast hy
   have h1' : (0 : ℚ) ≤ (x : ℚ) - (y : ℚ) * (m : ℚ) := by exact_mod_cast h1
   have h2' : (x : ℚ) - (y : ℚ) * (m : ℚ) < (y : ℚ) := by exact_mod_cast h2
-  rw [Int.floor_eq_iff]
-  constructor
-  · rw [le_div_iff₀ hy']
-    linarith
-  · rw [div_lt_iff₀ hy']
-    linarith
+  rw [Int.floor_eq_iff, le_div_iff₀ hy', div_lt_iff₀ hy']; exact ⟨by linarith, by linarith⟩
 
-theorem b_hom (n : ℕ) : b (n + 6) = -b n + b (n + 1) - b (n + 2) + b (n + 3) - 2 * b (n + 4) + 3 * b (n + 5) := by
-  have h1 : b (n + 5) = b n + b (n + 2) + 2 * b (n + 4) + 1 := b_rec n
-  have h2 : b (n + 6) = b (n + 1) + b (n + 3) + 2 * b (n + 5) + 1 := b_rec (n + 1)
-  linarith
+lemma b_hom (n : ℕ) : b (n + 6) = -b n + b (n + 1) - b (n + 2) + b (n + 3) - 2 * b (n + 4) + 3 * b (n + 5) := by
+  have h1 := b_rec n; have h2 := b_rec (n + 1); linarith
 
 end P1A020746
 
-open OMA.S_oeis_a020746 P1A020746 in
+open OMA.S_oeis_a020746 P1A020746 PowerSeries in
 theorem OMA.solution : type_of% @OMA.S_oeis_a020746.main := by
-  have ha : ∀ n, a n = b n ∧ a (n + 1) = b (n + 1) := by
-    intro n
+  have ha : ∀ n, a n = b n ∧ a (n + 1) = b (n + 1) := fun n => by
     induction n with
     | zero => exact ⟨rfl, rfl⟩
     | succ k ih =>
       refine ⟨ih.2, ?_⟩
       obtain ⟨hp, h1, h2⟩ := window k
       show ⌊((a (k + 1) : ℚ) ^ 2 / (a k : ℚ))⌋ = b (k + 2)
-      rw [ih.1, ih.2]
-      have h := floor_lem (b (k + 1) ^ 2) (b k) (b (k + 2)) hp h1 h2
-      push_cast at h
-      exact h
-  have hrec : ∀ m, (a (m + 6) : ℚ) = -(a m : ℚ) + (a (m + 1) : ℚ) - (a (m + 2) : ℚ) + (a (m + 3) : ℚ) - 2 * (a (m + 4) : ℚ) + 3 * (a (m + 5) : ℚ) := by
-    intro m
+      rw [ih.1, ih.2]; simpa using floor_lem (b (k + 1) ^ 2) (b k) (b (k + 2)) hp h1 h2
+  have hrec (m : ℕ) : (a (m + 6) : ℚ) = -a m + a (m + 1) - a (m + 2) + a (m + 3) - 2 * a (m + 4) + 3 * a (m + 5) := by
     rw [(ha (m + 6)).1, (ha (m + 5)).1, (ha (m + 4)).1, (ha (m + 3)).1, (ha (m + 2)).1, (ha (m + 1)).1, (ha m).1]
-    have h := b_hom m
-    exact_mod_cast h
-  have a0 : (a 0 : ℚ) = 3 := by
-    have h : a 0 = 3 := (ha 0).1.trans rfl
-    exact_mod_cast h
-  have a1 : (a 1 : ℚ) = 7 := by
-    have h : a 1 = 7 := (ha 1).1.trans rfl
-    exact_mod_cast h
-  have a2 : (a 2 : ℚ) = 16 := by
-    have h : a 2 = 16 := (ha 2).1.trans rfl
-    exact_mod_cast h
-  have a3 : (a 3 : ℚ) = 36 := by
-    have h : a 3 = 36 := (ha 3).1.trans rfl
-    exact_mod_cast h
-  have a4 : (a 4 : ℚ) = 81 := by
-    have h : a 4 = 81 := (ha 4).1.trans rfl
-    exact_mod_cast h
-  have a5 : (a 5 : ℚ) = 182 := by
-    have h : a 5 = 182 := (ha 5).1.trans rfl
-    exact_mod_cast h
-  have e : PowerSeries.mk (fun n => (a n : ℚ)) *
-      ((1 - PowerSeries.X) * (1 - 2 * PowerSeries.X - PowerSeries.X ^ 3 - PowerSeries.X ^ 5)) =
-      PowerSeries.mk (fun n => (a n : ℚ))
-        - (PowerSeries.C : ℚ →+* PowerSeries ℚ) 3 *
-        (PowerSeries.mk (fun n => (a n : ℚ)) * PowerSeries.X ^ 1)
-        + (PowerSeries.C : ℚ →+* PowerSeries ℚ) 2 *
-        (PowerSeries.mk (fun n => (a n : ℚ)) * PowerSeries.X ^ 2)
-        - PowerSeries.mk (fun n => (a n : ℚ)) * PowerSeries.X ^ 3
-        + PowerSeries.mk (fun n => (a n : ℚ)) * PowerSeries.X ^ 4
-        - PowerSeries.mk (fun n => (a n : ℚ)) * PowerSeries.X ^ 5
-        + PowerSeries.mk (fun n => (a n : ℚ)) * PowerSeries.X ^ 6 := by
-    rw [map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 2,
-      map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 3]
-    ring
-  have e2 : (-PowerSeries.X ^ 5 + PowerSeries.X ^ 4 - PowerSeries.X ^ 3 + PowerSeries.X ^ 2 -
-        2 * PowerSeries.X + 3 : PowerSeries ℚ) =
-      (PowerSeries.C : ℚ →+* PowerSeries ℚ) 3
-        - (PowerSeries.C : ℚ →+* PowerSeries ℚ) 2 * PowerSeries.X ^ 1
-        + PowerSeries.X ^ 2
-        - PowerSeries.X ^ 3
-        + PowerSeries.X ^ 4
-        - PowerSeries.X ^ 5 := by
-    rw [map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 2,
-      map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 3]
-    ring
-  rw [e, e2]
-  ext m
-  simp only [map_add, map_sub, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_X_pow',
-    PowerSeries.coeff_mk, PowerSeries.coeff_C, PowerSeries.coeff_X_pow]
+    exact_mod_cast b_hom m
+  have ha0 : (a 0 : ℚ) = 3 := by exact_mod_cast (ha 0).1
+  have ha1 : (a 1 : ℚ) = 7 := by exact_mod_cast (ha 1).1
+  have ha2 : (a 2 : ℚ) = 16 := by exact_mod_cast (ha 2).1
+  have ha3 : (a 3 : ℚ) = 36 := by exact_mod_cast (ha 3).1
+  have ha4 : (a 4 : ℚ) = 81 := by exact_mod_cast (ha 4).1
+  have ha5 : (a 5 : ℚ) = 182 := by exact_mod_cast (ha 5).1
+  let F : ℚ⟦X⟧ := mk fun n => (a n : ℚ)
+  have e : F * ((1 - X) * (1 - 2 * X - X ^ 3 - X ^ 5)) =
+      F - C (3 : ℚ) * (F * X ^ 1) + C (2 : ℚ) * (F * X ^ 2) - F * X ^ 3 + F * X ^ 4 - F * X ^ 5 + F * X ^ 6 := by
+    rw [map_ofNat C 2, map_ofNat C 3]; ring
+  have e2 : (-X ^ 5 + X ^ 4 - X ^ 3 + X ^ 2 - 2 * X + 3 : ℚ⟦X⟧) =
+      C 3 - C 2 * X ^ 1 + X ^ 2 - X ^ 3 + X ^ 4 - X ^ 5 := by
+    rw [map_ofNat C 2, map_ofNat C 3]; ring
+  change F * _ = _; rw [e, e2]; ext m
+  simp only [F, map_add, map_sub, coeff_C_mul, coeff_mul_X_pow', coeff_mk, coeff_C, coeff_X_pow]
   rcases Nat.lt_or_ge m 6 with hm | hm
-  · interval_cases m
-    · norm_num [a0]
-    · norm_num [a0, a1]
-    · norm_num [a0, a1, a2]
-    · norm_num [a0, a1, a2, a3]
-    · norm_num [a0, a1, a2, a3, a4]
-    · norm_num [a0, a1, a2, a3, a4, a5]
+  · interval_cases m <;> norm_num [ha0, ha1, ha2, ha3, ha4, ha5]
   · obtain ⟨k, rfl⟩ : ∃ k, m = k + 6 := ⟨m - 6, by omega⟩
-    rw [if_pos (show 1 ≤ k + 6 by omega),
-      if_pos (show 2 ≤ k + 6 by omega),
-      if_pos (show 3 ≤ k + 6 by omega),
-      if_pos (show 4 ≤ k + 6 by omega),
-      if_pos (show 5 ≤ k + 6 by omega),
-      if_pos (show 6 ≤ k + 6 by omega),
-      if_neg (show ¬ (k + 6 = 0) by omega),
-      if_pos (show 1 ≤ k + 6 by omega),
-      if_neg (show ¬ (k + 6 - 1 = 0) by omega),
-      if_neg (show ¬ (k + 6 = 2) by omega),
-      if_neg (show ¬ (k + 6 = 3) by omega),
-      if_neg (show ¬ (k + 6 = 4) by omega),
-      if_neg (show ¬ (k + 6 = 5) by omega),
-      show k + 6 - 1 = k + 5 by omega,
-      show k + 6 - 2 = k + 4 by omega,
-      show k + 6 - 3 = k + 3 by omega,
-      show k + 6 - 4 = k + 2 by omega,
-      show k + 6 - 5 = k + 1 by omega,
-      show k + 6 - 6 = k by omega,
-      hrec k]
-    ring
+    simp (disch := omega) only [if_pos, if_neg]
+    simp only [show k + 6 - 1 = k + 5 by omega, show k + 6 - 2 = k + 4 by omega,
+      show k + 6 - 3 = k + 3 by omega, show k + 6 - 4 = k + 2 by omega,
+      show k + 6 - 5 = k + 1 by omega, show k + 6 - 6 = k by omega, hrec k]; ring
