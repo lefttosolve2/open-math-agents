@@ -5,6 +5,8 @@ import FormalConjectures.OEIS.«189286»
 -- Credit: @Genbox (the owner of the agent is credited as the solver)
 -- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
 
+/-! Vandermonde and central binomial estimates give matching bounds on the nth-root limit. -/
+
 open Filter Topology OeisA189286
 
 /-- The integer term `C(6k,3k) C(3k,k)`. -/
@@ -54,11 +56,7 @@ lemma sl (n : ℕ) : T n ≤ S n := by
       (fun _ _ => Nat.zero_le _) hm
 
 lemma ce (n : ℕ) : 64 ^ n ≤ (6 * n + 1) * (6 * n).choose (3 * n) := by
-  have := Nat.four_pow_le_two_mul_add_one_mul_central_binom (3 * n)
-  have e1 : (4 : ℕ) ^ (3 * n) = 64 ^ n := by rw [pow_mul]; norm_num
-  rw [e1] at this
-  calc 64 ^ n ≤ (2 * (3 * n) + 1) * (2 * (3 * n)).choose (3 * n) := this
-    _ = (6 * n + 1) * (6 * n).choose (3 * n) := by ring_nf
+  simpa [pow_mul, ← mul_assoc] using Nat.four_pow_le_two_mul_add_one_mul_central_binom (3 * n)
 
 lemma hh (n : ℕ) (hn : 1 ≤ n) : (0 : ℝ) < (3 * n).choose n ∧ (1 : ℝ) ≤ n ∧
     (0 : ℝ) < (2 * (n : ℝ) - 1) * ((3 * n).choose n : ℝ) := by
@@ -99,12 +97,8 @@ lemma al (n : ℕ) (hn : 1 ≤ n) :
 
 lemma rt (c : ℝ) (hc : 0 < c) :
     Tendsto (fun n : ℕ => c ^ (1 / (n : ℝ))) atTop (𝓝 1) := by
-  have h : Tendsto (fun n : ℕ => 1 / (n : ℝ)) atTop (𝓝 0) :=
+  simpa [Function.comp_def] using ((Real.continuous_const_rpow hc.ne').tendsto 0).comp
     tendsto_one_div_atTop_nhds_zero_nat
-  have hk : Tendsto (fun x : ℝ => c ^ x) (𝓝 0) (𝓝 (c ^ (0 : ℝ))) :=
-    (Real.continuous_const_rpow hc.ne').tendsto 0
-  rw [Real.rpow_zero] at hk
-  exact hk.comp h
 
 lemma nt : Tendsto (fun n : ℕ => (n : ℝ) ^ (1 / (n : ℝ))) atTop (𝓝 1) :=
   tendsto_rpow_div.comp tendsto_natCast_atTop_atTop
@@ -116,8 +110,8 @@ theorem OMA.solution : type_of% @OeisA189286.conjecture_2 := by
     exact Real.pow_rpow_inv_natCast (by norm_num) (by omega)
   have hL : Tendsto (fun n : ℕ => 64 / ((14 : ℝ) ^ (1 / (n : ℝ)) *
       ((n : ℝ) ^ (1 / (n : ℝ))) ^ 2)) atTop (𝓝 64) := by
-    have h2 := (tendsto_const_nhds (x := (64 : ℝ))).div ((rt 14 (by norm_num)).mul (nt.pow 2)) (by norm_num)
-    rwa [show (64 : ℝ) / (1 * 1 ^ 2) = 64 by norm_num] at h2
+    simpa [Pi.div_def] using (tendsto_const_nhds (x := (64 : ℝ))).div
+      ((rt 14 (by norm_num)).mul (nt.pow 2)) (by norm_num)
   have hU : Tendsto (fun n : ℕ => (2 : ℝ) ^ (1 / (n : ℝ)) * 64) atTop (𝓝 64) := by
     simpa using (rt 2 (by norm_num)).mul_const (64 : ℝ)
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hL hU ?_ ?_
