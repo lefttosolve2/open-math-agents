@@ -43,77 +43,77 @@ namespace Feige
 noncomputable section
 
 /-- The lower absolute first moment around one. -/
-def belowMoment (μ : Measure ℝ) : ℝ :=
+def qBM (μ : Measure ℝ) : ℝ :=
   ∫ x, (|x - 1| - (x - 1)) / 2 ∂μ
 
 /-- The upper absolute first moment around one. -/
-def aboveMoment (μ : Measure ℝ) : ℝ :=
+def qUM (μ : Measure ℝ) : ℝ :=
   ∫ x, (|x - 1| + (x - 1)) / 2 ∂μ
 
-theorem integrable_sub_one {μ : Measure ℝ}
+theorem qI1 {μ : Measure ℝ}
     [IsFiniteMeasure μ]
     (hμ : Integrable (fun x : ℝ ↦ x) μ) :
     Integrable (fun x : ℝ ↦ x - 1) μ :=
   hμ.sub (integrable_const 1)
 
-theorem integrable_abs_sub_one {μ : Measure ℝ}
+theorem qI2 {μ : Measure ℝ}
     [IsFiniteMeasure μ]
     (hμ : Integrable (fun x : ℝ ↦ x) μ) :
     Integrable (fun x : ℝ ↦ |x - 1|) μ :=
-  (integrable_sub_one hμ).abs
+  (qI1 hμ).abs
 
 /-- The two expressions for `M` agree whenever the law has mean one.  No
 support assumption is needed for this algebraic identity. -/
-theorem belowMoment_eq_aboveMoment {μ : Measure ℝ}
+theorem qBMUM {μ : Measure ℝ}
     [IsProbabilityMeasure μ]
     (hμ : Integrable (fun x : ℝ ↦ x) μ)
     (hmean : (∫ x : ℝ, x ∂μ) = 1) :
-    belowMoment μ = aboveMoment μ := by
+    qBM μ = qUM μ := by
   have hsub : (∫ x : ℝ, x - 1 ∂μ) = 0 := by
     rw [integral_sub hμ (integrable_const 1), hmean]
     simp
-  unfold belowMoment aboveMoment
-  rw [integral_div, integral_div, integral_sub (integrable_abs_sub_one hμ)
-    (integrable_sub_one hμ), integral_add (integrable_abs_sub_one hμ)
-    (integrable_sub_one hμ), hsub]
+  unfold qBM qUM
+  rw [integral_div, integral_div, integral_sub (qI2 hμ)
+    (qI1 hμ), integral_add (qI2 hμ)
+    (qI1 hμ), hsub]
   ring
 
 /-- Lower weight in the mean-one law supported on `x < 1 < y`. -/
-def twoPointLowerWeight (x y : ℝ) : ℝ :=
+def qLW (x y : ℝ) : ℝ :=
   (y - 1) / (y - x)
 
 /-- Upper weight in the mean-one law supported on `x < 1 < y`. -/
-def twoPointUpperWeight (x y : ℝ) : ℝ :=
+def qUW (x y : ℝ) : ℝ :=
   (1 - x) / (y - x)
 
-theorem twoPointWeights_nonneg {x y : ℝ} (hxy : x < y)
+theorem qWnn {x y : ℝ} (hxy : x < y)
     (hx : x ≤ 1) (hy : 1 ≤ y) :
-    0 ≤ twoPointLowerWeight x y ∧ 0 ≤ twoPointUpperWeight x y := by
+    0 ≤ qLW x y ∧ 0 ≤ qUW x y := by
   constructor
-  · unfold twoPointLowerWeight
+  · unfold qLW
     exact div_nonneg (sub_nonneg.2 hy) (sub_nonneg.2 hxy.le)
-  · unfold twoPointUpperWeight
+  · unfold qUW
     exact div_nonneg (sub_nonneg.2 hx) (sub_nonneg.2 hxy.le)
 
 theorem twoPointWeights_add {x y : ℝ} (hxy : x ≠ y) :
-    twoPointLowerWeight x y + twoPointUpperWeight x y = 1 := by
-  unfold twoPointLowerWeight twoPointUpperWeight
+    qLW x y + qUW x y = 1 := by
+  unfold qLW qUW
   field_simp
   ring
 
 /-- The mean-one two-point law, expressed as a genuine nonnegative measure. -/
-def twoPointMeasure (x y : ℝ) : Measure ℝ :=
-  ENNReal.ofReal (twoPointLowerWeight x y) • Measure.dirac x +
-    ENNReal.ofReal (twoPointUpperWeight x y) • Measure.dirac y
+def qTM (x y : ℝ) : Measure ℝ :=
+  ENNReal.ofReal (qLW x y) • Measure.dirac x +
+    ENNReal.ofReal (qUW x y) • Measure.dirac y
 
-theorem twoPointMeasure_isProbability {x y : ℝ}
+theorem qTMprob {x y : ℝ}
     (hx : x ≤ 1) (hy : 1 ≤ y) (hxy : x < y) :
-    IsProbabilityMeasure (twoPointMeasure x y) := by
+    IsProbabilityMeasure (qTM x y) := by
   constructor
-  simp only [twoPointMeasure, Measure.add_apply, Measure.smul_apply]
+  simp only [qTM, Measure.add_apply, Measure.smul_apply]
   simp only [measure_univ, smul_eq_mul, mul_one]
-  rw [← ENNReal.ofReal_add (twoPointWeights_nonneg hxy hx hy).1
-      (twoPointWeights_nonneg hxy hx hy).2,
+  rw [← ENNReal.ofReal_add (qWnn hxy hx hy).1
+      (qWnn hxy hx hy).2,
     twoPointWeights_add hxy.ne]
   norm_num
 
@@ -121,17 +121,17 @@ theorem twoPointMeasure_isProbability {x y : ℝ}
 theorem twoPointMeasure_scaled_apply {x y : ℝ}
     (hx : x ≤ 1) (hy : 1 ≤ y) (hxy : x < y)
     (B : Set ℝ) :
-    ENNReal.ofReal (y - x) * twoPointMeasure x y B =
+    ENNReal.ofReal (y - x) * qTM x y B =
       ENNReal.ofReal (y - 1) * Measure.dirac x B +
         ENNReal.ofReal (1 - x) * Measure.dirac y B := by
-  rw [twoPointMeasure, Measure.add_apply, Measure.smul_apply,
+  rw [qTM, Measure.add_apply, Measure.smul_apply,
     Measure.smul_apply, mul_add]
-  have hw := twoPointWeights_nonneg hxy hx hy
+  have hw := qWnn hxy hx hy
   change
     ENNReal.ofReal (y - x) *
-          (ENNReal.ofReal (twoPointLowerWeight x y) * Measure.dirac x B) +
+          (ENNReal.ofReal (qLW x y) * Measure.dirac x B) +
         ENNReal.ofReal (y - x) *
-          (ENNReal.ofReal (twoPointUpperWeight x y) * Measure.dirac y B) =
+          (ENNReal.ofReal (qUW x y) * Measure.dirac y B) =
       ENNReal.ofReal (y - 1) * Measure.dirac x B +
         ENNReal.ofReal (1 - x) * Measure.dirac y B
   rw [← mul_assoc, ← ENNReal.ofReal_mul (sub_nonneg.2 hxy.le),
@@ -139,11 +139,11 @@ theorem twoPointMeasure_scaled_apply {x y : ℝ}
   congr 1
   · apply congrArg₂ (· * ·) _ rfl
     apply congrArg ENNReal.ofReal
-    unfold twoPointLowerWeight
+    unfold qLW
     field_simp [sub_ne_zero.mpr hxy.ne']
   · apply congrArg₂ (· * ·) _ rfl
     apply congrArg ENNReal.ofReal
-    unfold twoPointUpperWeight
+    unfold qUW
     field_simp [sub_ne_zero.mpr hxy.ne']
 
 /-- The measure obtained after expanding the double integral in the
@@ -151,14 +151,14 @@ two-point mixture formula.
 
 The first restricted measure is multiplied by the upper moment (integration
 in `y`), and the second by the lower moment (integration in `x`). -/
-def expandedTwoPointMixture (μ : Measure ℝ) (M : ℝ) : Measure ℝ :=
+def qEM (μ : Measure ℝ) (M : ℝ) : Measure ℝ :=
   μ {1} • Measure.dirac 1 +
     (ENNReal.ofReal M)⁻¹ •
-      (ENNReal.ofReal (aboveMoment μ) • μ.restrict (Iio 1) +
-        ENNReal.ofReal (belowMoment μ) • μ.restrict (Ioi 1))
+      (ENNReal.ofReal (qUM μ) • μ.restrict (Iio 1) +
+        ENNReal.ofReal (qBM μ) • μ.restrict (Ioi 1))
 
 /-- Splitting a measure at one into its below, atom, and above pieces. -/
-theorem restrict_below_add_atom_add_above (μ : Measure ℝ) :
+theorem qRBA (μ : Measure ℝ) :
     μ.restrict (Iio 1) + μ {1} • Measure.dirac 1 + μ.restrict (Ioi 1) = μ := by
   rw [← Measure.restrict_singleton]
   have h₁ := Measure.restrict_add_restrict_compl
@@ -171,56 +171,54 @@ theorem restrict_below_add_atom_add_above (μ : Measure ℝ) :
   have ha : {1}ᶜ ∩ (Iio (1 : ℝ))ᶜ = Ioi 1 := by
     ext x
     simp only [mem_inter_iff, mem_compl_iff, mem_singleton_iff, mem_Iio, mem_Ioi]
-    constructor <;> intro h
-    · rcases h with ⟨hne, hle⟩
+    constructor
+    · rintro ⟨hne, hle⟩
       exact lt_of_le_of_ne (le_of_not_gt hle) (Ne.symm hne)
-    · exact ⟨ne_of_gt h, not_lt_of_ge h.le⟩
+    · intro h
+      exact ⟨ne_of_gt h, not_lt_of_ge h.le⟩
   rw [hc, ha] at h₂
-  calc
-    μ.restrict (Iio 1) + μ.restrict {1} + μ.restrict (Ioi 1) =
-        μ.restrict (Iio 1) + (μ.restrict {1} + μ.restrict (Ioi 1)) := add_assoc ..
-    _ = μ.restrict (Iio 1) + μ.restrict (Iio 1)ᶜ := by rw [h₂]
-    _ = μ := h₁
+  rw [add_assoc, h₂]
+  exact h₁
 
 /-- The two-point mixture formula after evaluating its two product integrals.
 The support assumption is not needed for this final algebraic identity; it
 is needed only to ensure that the sampled lower point is nonnegative. -/
-theorem expandedTwoPointMixture_eq
+theorem qEMeq
     {μ : Measure ℝ} [IsProbabilityMeasure μ]
     (hμ : Integrable (fun x : ℝ ↦ x) μ)
     (hmean : (∫ x : ℝ, x ∂μ) = 1)
-    (hM : 0 < belowMoment μ) :
-    expandedTwoPointMixture μ (belowMoment μ) = μ := by
-  have heq := belowMoment_eq_aboveMoment hμ hmean
-  have hne : ENNReal.ofReal (belowMoment μ) ≠ 0 :=
+    (hM : 0 < qBM μ) :
+    qEM μ (qBM μ) = μ := by
+  have heq := qBMUM hμ hmean
+  have hne : ENNReal.ofReal (qBM μ) ≠ 0 :=
     ne_of_gt (ENNReal.ofReal_pos.mpr hM)
-  rw [expandedTwoPointMixture, ← heq]
+  rw [qEM, ← heq]
   rw [smul_add]
   rw [← mul_smul, ← mul_smul, ENNReal.inv_mul_cancel hne (by simp), one_smul]
   rw [one_smul ENNReal]
   calc
     μ {1} • Measure.dirac 1 + (μ.restrict (Iio 1) + μ.restrict (Ioi 1)) =
         μ.restrict (Iio 1) + μ {1} • Measure.dirac 1 + μ.restrict (Ioi 1) := by abel
-    _ = μ := restrict_below_add_atom_add_above μ
+    _ = μ := qRBA μ
 
 /-- The lower moment is nonnegative. -/
 theorem belowMoment_nonneg {μ : Measure ℝ} :
-    0 ≤ belowMoment μ := by
-  unfold belowMoment
+    0 ≤ qBM μ := by
+  unfold qBM
   apply integral_nonneg
   intro x
   exact div_nonneg (sub_nonneg.mpr (le_abs_self (x - 1))) (by norm_num)
 
 /-- The degenerate branch of the mixture decomposition: if `M = 0`, a
 mean-one probability law is concentrated at one. -/
-theorem eq_dirac_one_of_belowMoment_eq_zero
+theorem qdirac1
     {μ : Measure ℝ} [IsProbabilityMeasure μ]
     (hμ : Integrable (fun x : ℝ ↦ x) μ)
     (hmean : (∫ x : ℝ, x ∂μ) = 1)
-    (hM : belowMoment μ = 0) :
+    (hM : qBM μ = 0) :
     μ = Measure.dirac 1 := by
-  have hsub := integrable_sub_one hμ
-  have habs := integrable_abs_sub_one hμ
+  have hsub := qI1 hμ
+  have habs := qI2 hμ
   have hdefInt :
       Integrable (fun x : ℝ ↦ (|x - 1| - (x - 1)) / 2) μ :=
     (habs.sub hsub).div_const 2
@@ -232,13 +230,11 @@ theorem eq_dirac_one_of_belowMoment_eq_zero
   have hzero :
       (fun x : ℝ ↦ (|x - 1| - (x - 1)) / 2) =ᵐ[μ] 0 := by
     apply (integral_eq_zero_iff_of_nonneg hdefNonneg hdefInt).1
-    simpa [belowMoment] using hM
+    simpa [qBM] using hM
   have hone_le : (fun _ : ℝ ↦ (1 : ℝ)) ≤ᵐ[μ] fun x ↦ x := by
     filter_upwards [hzero] with x hx
     change (|x - 1| - (x - 1)) / 2 = 0 at hx
-    have habseq : |x - 1| = x - 1 := by linarith
-    have : 0 ≤ x - 1 := habseq ▸ abs_nonneg (x - 1)
-    linarith
+    linarith [abs_nonneg (x - 1)]
   have hone_ae : (fun _ : ℝ ↦ (1 : ℝ)) =ᵐ[μ] fun x ↦ x := by
     apply (integral_eq_iff_of_ae_le (integrable_const 1) hμ hone_le).1
     simp [hmean]
@@ -247,24 +243,14 @@ theorem eq_dirac_one_of_belowMoment_eq_zero
   by_cases h1 : (1 : ℝ) ∈ B
   · have hBae : (B : Set ℝ) =ᵐ[μ] Set.univ := by
       filter_upwards [hone_ae] with x hx
-      try rw [eq_iff_iff]
-      constructor
-      · intro
-        exact Set.mem_univ x
-      · intro
-        rwa [← hx]
+      rw [eq_iff_iff]
+      exact ⟨fun _ => Set.mem_univ x, fun _ => by rwa [← hx]⟩
     rw [measure_congr hBae, measure_univ]
     simp [Measure.dirac_apply' _ hB, Set.indicator_of_mem h1]
   · have hBae : (B : Set ℝ) =ᵐ[μ] (∅ : Set ℝ) := by
       filter_upwards [hone_ae] with x hx
-      try rw [eq_iff_iff]
-      constructor
-      · intro hxB
-        exfalso
-        apply h1
-        rwa [← hx] at hxB
-      · intro hxE
-        exact False.elim hxE
+      rw [eq_iff_iff]
+      exact ⟨fun hxB => by rw [← hx] at hxB; exact h1 hxB, fun hxE => False.elim hxE⟩
     rw [measure_congr hBae, measure_empty]
     simp [Measure.dirac_apply' _ hB, Set.indicator_of_notMem h1]
 
@@ -307,64 +293,64 @@ noncomputable section
 
 /-- Evaluation of the two-point law on a Borel set is measurable in both
 support points. -/
-theorem measurable_twoPointMeasure_apply {B : Set ℝ} (hB : MeasurableSet B) :
-    Measurable (fun p : ℝ × ℝ ↦ twoPointMeasure p.1 p.2 B) := by
-  simp only [twoPointMeasure, Measure.add_apply, Measure.smul_apply,
+theorem qTMmeas {B : Set ℝ} (hB : MeasurableSet B) :
+    Measurable (fun p : ℝ × ℝ ↦ qTM p.1 p.2 B) := by
+  simp only [qTM, Measure.add_apply, Measure.smul_apply,
     Measure.dirac_apply' _ hB]
-  unfold twoPointLowerWeight twoPointUpperWeight
+  unfold qLW qUW
   fun_prop
 
 /-- Admissible parameters `x ≤ 1 ≤ y`, with distinct support points. -/
-def TwoPointParams :=
+def qTP :=
   {p : ℝ × ℝ // p.1 ≤ 1 ∧ 1 ≤ p.2 ∧ p.1 < p.2}
 
-instance : MeasurableSpace TwoPointParams :=
+instance : MeasurableSpace qTP :=
   MeasurableSpace.comap Subtype.val inferInstance
 
 /-- The coordinate projection on admissible parameters is measurable (added for the vendored copy). -/
-theorem measurable_twoPointParams_val : Measurable (fun q : TwoPointParams ↦ q.1) :=
+theorem measurable_twoPointParams_val : Measurable (fun q : qTP ↦ q.1) :=
   fun s hs ↦ ⟨s, hs, rfl⟩
 
 /-- The Markov kernel sending `(x,y)` to the mean-one two-point law
 `Q_{x,y}`. -/
-noncomputable def twoPointKernel : Kernel TwoPointParams ℝ where
-  toFun p := twoPointMeasure p.1.1 p.1.2
+noncomputable def qTK : Kernel qTP ℝ where
+  toFun p := qTM p.1.1 p.1.2
   measurable' := by
     apply Measure.measurable_of_measurable_coe
     intro B hB
-    exact (measurable_twoPointMeasure_apply hB).comp measurable_subtype_coe
+    exact (qTMmeas hB).comp measurable_subtype_coe
 
-@[simp] theorem twoPointKernel_apply (p : TwoPointParams) :
-    twoPointKernel p = twoPointMeasure p.1.1 p.1.2 :=
+@[simp] theorem twoPointKernel_apply (p : qTP) :
+    qTK p = qTM p.1.1 p.1.2 :=
   rfl
 
-instance : IsMarkovKernel twoPointKernel where
+instance : IsMarkovKernel qTK where
   isProbabilityMeasure p :=
-    twoPointMeasure_isProbability p.2.1 p.2.2.1 p.2.2.2
+    qTMprob p.2.1 p.2.2.1 p.2.2.2
 
 /-- The genuine measure obtained by sampling latent two-point parameters and
 then sampling from their two-point law. -/
-noncomputable def kernelTwoPointMixture (ν : Measure TwoPointParams) : Measure ℝ :=
-  twoPointKernel ∘ₘ ν
+noncomputable def qKM (ν : Measure qTP) : Measure ℝ :=
+  qTK ∘ₘ ν
 
-instance (ν : Measure TwoPointParams) [IsProbabilityMeasure ν] :
-    IsProbabilityMeasure (kernelTwoPointMixture ν) := by
-  unfold kernelTwoPointMixture
+instance (ν : Measure qTP) [IsProbabilityMeasure ν] :
+    IsProbabilityMeasure (qKM ν) := by
+  unfold qKM
   infer_instance
 
 /-- The `Measure.bind` formula for the two-point mixture. -/
-theorem kernelTwoPointMixture_apply (ν : Measure TwoPointParams)
+theorem qKMa (ν : Measure qTP)
     {B : Set ℝ} (hB : MeasurableSet B) :
-    kernelTwoPointMixture ν B =
-      ∫⁻ p, twoPointMeasure p.1.1 p.1.2 B ∂ν := by
-  rw [kernelTwoPointMixture, Measure.bind_apply hB twoPointKernel.aemeasurable]
+    qKM ν B =
+      ∫⁻ p, qTM p.1.1 p.1.2 B ∂ν := by
+  rw [qKM, Measure.bind_apply hB qTK.aemeasurable]
   rfl
 
 /-- The strict below-above region used for the nondegenerate latent pair. -/
-def strictPairSet : Set (ℝ × ℝ) :=
+def qSP : Set (ℝ × ℝ) :=
   {p | p.1 < 1 ∧ 1 < p.2}
 
-theorem measurableSet_strictPairSet : MeasurableSet strictPairSet := by
+theorem measurableSet_strictPairSet : MeasurableSet qSP := by
   have h1 : MeasurableSet {p : ℝ × ℝ | p.1 < 1} :=
     measurableSet_lt measurable_fst measurable_const
   have h2 : MeasurableSet {p : ℝ × ℝ | 1 < p.2} :=
@@ -372,150 +358,151 @@ theorem measurableSet_strictPairSet : MeasurableSet strictPairSet := by
   exact h1.inter h2
 
 /-- Every strict below-above pair is an admissible two-point parameter. -/
-theorem strictPairSet_admissible {p : ℝ × ℝ} (hp : p ∈ strictPairSet) :
+theorem qSPa {p : ℝ × ℝ} (hp : p ∈ qSP) :
     p.1 ≤ 1 ∧ 1 ≤ p.2 ∧ p.1 < p.2 :=
   ⟨hp.1.le, hp.2.le, hp.1.trans hp.2⟩
 
 /-- Classical decidability for membership in the strict parameter region. -/
-local instance : DecidablePred (· ∈ strictPairSet) :=
+local instance : DecidablePred (· ∈ qSP) :=
   Classical.decPred _
 
-/-- A total measurable map into `TwoPointParams`; outside the strict region
+/-- A total measurable map into `qTP`; outside the strict region
 we use the harmless default pair `(0,2)`.  The weighted latent measure below
 is supported on the strict region. -/
-noncomputable def pairToParams (p : ℝ × ℝ) : TwoPointParams :=
-  if hp : p ∈ strictPairSet then ⟨p, strictPairSet_admissible hp⟩
+noncomputable def qPP (p : ℝ × ℝ) : qTP :=
+  if hp : p ∈ qSP then ⟨p, qSPa hp⟩
   else ⟨(0, 2), by norm_num⟩
 
-theorem measurable_pairToParams : Measurable pairToParams := by
+theorem measurable_pairToParams : Measurable qPP := by
   let f : ℝ × ℝ → ℝ × ℝ :=
-    fun p ↦ if p ∈ strictPairSet then p else (0, 2)
+    fun p ↦ if p ∈ qSP then p else (0, 2)
   have hf : Measurable f :=
     Measurable.ite measurableSet_strictPairSet measurable_id measurable_const
   rw [measurable_iff_comap_le]
-  change MeasurableSpace.comap pairToParams
-      (MeasurableSpace.comap (fun p : TwoPointParams ↦ p.val)
+  change MeasurableSpace.comap qPP
+      (MeasurableSpace.comap (fun p : qTP ↦ p.val)
         (inferInstance : MeasurableSpace (ℝ × ℝ))) ≤
     (inferInstance : MeasurableSpace (ℝ × ℝ))
   rw [MeasurableSpace.comap_comp]
-  change MeasurableSpace.comap (fun p ↦ (pairToParams p).val)
+  change MeasurableSpace.comap (fun p ↦ (qPP p).val)
       (inferInstance : MeasurableSpace (ℝ × ℝ)) ≤
     (inferInstance : MeasurableSpace (ℝ × ℝ))
-  rw [show (fun p ↦ (pairToParams p).val) = f by
+  rw [show (fun p ↦ (qPP p).val) = f by
     funext p
-    by_cases hp : p ∈ strictPairSet <;> simp [pairToParams, f, hp]]
+    by_cases hp : p ∈ qSP <;> simp [qPP, f, hp]]
   exact hf.comap_le
 
 /-- The unnormalized product law on a strict below point and a strict above
 point. -/
-noncomputable def belowAboveProduct (μ : Measure ℝ) : Measure (ℝ × ℝ) :=
+noncomputable def qBA (μ : Measure ℝ) : Measure (ℝ × ℝ) :=
   (μ.restrict (Iio 1)).prod (μ.restrict (Ioi 1))
+
+/-- Almost everywhere in the below-above product, the first coordinate is below
+one and the second above it. -/
+theorem ae_prod_restrict_lt {μ : Measure ℝ} :
+    ∀ᵐ p ∂(μ.restrict (Iio 1)).prod (μ.restrict (Ioi 1)), p.1 < 1 ∧ 1 < p.2 :=
+  (Measure.quasiMeasurePreserving_fst.ae (ae_restrict_mem measurableSet_Iio)).and
+    (Measure.quasiMeasurePreserving_snd.ae (ae_restrict_mem measurableSet_Ioi))
 
 /-- The density `(y-x)/M` of the latent below/above pair, written in
 `ℝ≥0∞`. -/
-noncomputable def latentPairDensity (M : ℝ) (p : ℝ × ℝ) : ENNReal :=
+noncomputable def qLD (M : ℝ) (p : ℝ × ℝ) : ENNReal :=
   (ENNReal.ofReal M)⁻¹ * ENNReal.ofReal (p.2 - p.1)
 
-theorem measurable_latentPairDensity (M : ℝ) :
-    Measurable (latentPairDensity M) := by
-  unfold latentPairDensity
+theorem qLDmeas (M : ℝ) :
+    Measurable (qLD M) := by
+  unfold qLD
   fun_prop
 
 /-- The concrete weighted below×above latent measure. -/
-noncomputable def latentPairMeasure (μ : Measure ℝ) (M : ℝ) :
+noncomputable def qLM (μ : Measure ℝ) (M : ℝ) :
     Measure (ℝ × ℝ) :=
-  (belowAboveProduct μ).withDensity (latentPairDensity M)
+  (qBA μ).withDensity (qLD M)
 
 theorem strictPairSet_eq_prod :
-    strictPairSet = Iio (1 : ℝ) ×ˢ Ioi (1 : ℝ) := by
+    qSP = Iio (1 : ℝ) ×ˢ Ioi (1 : ℝ) := by
   ext p
   rfl
 
-theorem belowAboveProduct_compl_strictPairSet (μ : Measure ℝ) [SFinite μ] :
-    belowAboveProduct μ strictPairSetᶜ = 0 := by
-  rw [belowAboveProduct, Measure.prod_restrict,
+theorem qBAc (μ : Measure ℝ) [SFinite μ] :
+    qBA μ qSPᶜ = 0 := by
+  rw [qBA, Measure.prod_restrict,
     strictPairSet_eq_prod,
     Measure.restrict_apply (measurableSet_Iio.prod measurableSet_Ioi).compl]
   simp
 
 /-- The weighted latent pair measure has no mass outside the strict
 below×above parameter region. -/
-theorem latentPairMeasure_compl_strictPairSet (μ : Measure ℝ) [SFinite μ] (M : ℝ) :
-    latentPairMeasure μ M strictPairSetᶜ = 0 := by
-  rw [latentPairMeasure, withDensity_apply _ measurableSet_strictPairSet.compl]
-  exact setLIntegral_measure_zero strictPairSetᶜ (latentPairDensity M)
-    (belowAboveProduct_compl_strictPairSet μ)
+theorem qLMc (μ : Measure ℝ) [SFinite μ] (M : ℝ) :
+    qLM μ M qSPᶜ = 0 := by
+  rw [qLM, withDensity_apply _ measurableSet_strictPairSet.compl]
+  exact setLIntegral_measure_zero qSPᶜ (qLD M)
+    (qBAc μ)
 
 instance (μ : Measure ℝ) [SFinite μ] (M : ℝ) :
-    SFinite (latentPairMeasure μ M) := by
-  unfold latentPairMeasure belowAboveProduct
+    SFinite (qLM μ M) := by
+  unfold qLM qBA
   infer_instance
 
 /-- The weighted pair measure, transported to the admissible parameter
-subtype on which `twoPointKernel` is Markov. -/
-noncomputable def latentParamsMeasure (μ : Measure ℝ) (M : ℝ) :
-    Measure TwoPointParams :=
-  (latentPairMeasure μ M).map pairToParams
+subtype on which `qTK` is Markov. -/
+noncomputable def qLPM (μ : Measure ℝ) (M : ℝ) :
+    Measure qTP :=
+  (qLM μ M).map qPP
 
 /-- The resulting genuine kernel mixture of the nondegenerate latent
 component. -/
-noncomputable def nondegenerateKernelMixture (μ : Measure ℝ) (M : ℝ) :
+noncomputable def qNK (μ : Measure ℝ) (M : ℝ) :
     Measure ℝ :=
-  kernelTwoPointMixture (latentParamsMeasure μ M)
+  qKM (qLPM μ M)
 
 /-- The absolute-value definition of the lower moment is the usual
 restricted first moment below one. -/
-theorem belowMoment_eq_integral_Iio (μ : Measure ℝ) :
-    belowMoment μ = ∫ x in Iio (1 : ℝ), 1 - x ∂μ := by
+theorem qBMint (μ : Measure ℝ) :
+    qBM μ = ∫ x in Iio (1 : ℝ), 1 - x ∂μ := by
   rw [← integral_indicator measurableSet_Iio]
-  unfold belowMoment
+  unfold qBM
   apply integral_congr_ae
   filter_upwards [] with x
   by_cases hx : x < 1
-  · have hxmem : x ∈ Iio (1 : ℝ) := hx
-    rw [Set.indicator_of_mem hxmem]
-    rw [abs_of_neg (sub_neg.mpr hx)]
+  · rw [Set.indicator_of_mem (show x ∈ Iio (1 : ℝ) from hx), abs_of_neg (sub_neg.mpr hx)]
     ring
-  · have hxmem : x ∉ Iio (1 : ℝ) := hx
-    rw [Set.indicator_of_notMem hxmem]
-    rw [abs_of_nonneg (sub_nonneg.mpr (le_of_not_gt hx))]
+  · rw [Set.indicator_of_notMem (show x ∉ Iio (1 : ℝ) from hx),
+      abs_of_nonneg (sub_nonneg.mpr (le_of_not_gt hx))]
     ring
 
 /-- The absolute-value definition of the upper moment is the usual
 restricted first moment above one. -/
-theorem aboveMoment_eq_integral_Ioi (μ : Measure ℝ) :
-    aboveMoment μ = ∫ y in Ioi (1 : ℝ), y - 1 ∂μ := by
+theorem qUMint (μ : Measure ℝ) :
+    qUM μ = ∫ y in Ioi (1 : ℝ), y - 1 ∂μ := by
   rw [← integral_indicator measurableSet_Ioi]
-  unfold aboveMoment
+  unfold qUM
   apply integral_congr_ae
   filter_upwards [] with y
   by_cases hy : 1 < y
-  · have hymem : y ∈ Ioi (1 : ℝ) := hy
-    rw [Set.indicator_of_mem hymem]
-    rw [abs_of_pos (sub_pos.mpr hy)]
+  · rw [Set.indicator_of_mem (show y ∈ Ioi (1 : ℝ) from hy), abs_of_pos (sub_pos.mpr hy)]
     ring
-  · have hymem : y ∉ Ioi (1 : ℝ) := hy
-    rw [Set.indicator_of_notMem hymem]
-    rw [abs_of_nonpos (sub_nonpos.mpr (le_of_not_gt hy))]
+  · rw [Set.indicator_of_notMem (show y ∉ Ioi (1 : ℝ) from hy),
+      abs_of_nonpos (sub_nonpos.mpr (le_of_not_gt hy))]
     ring
 
-theorem ofReal_belowMoment_eq_lintegral_Iio
+theorem qBML
     {μ : Measure ℝ} [IsFiniteMeasure μ]
     (hμ : Integrable (fun x : ℝ ↦ x) μ) :
-    ENNReal.ofReal (belowMoment μ) =
+    ENNReal.ofReal (qBM μ) =
       ∫⁻ x in Iio (1 : ℝ), ENNReal.ofReal (1 - x) ∂μ := by
-  rw [belowMoment_eq_integral_Iio]
+  rw [qBMint]
   apply ofReal_integral_eq_lintegral_ofReal
   · exact ((integrable_const 1).sub hμ).integrableOn
   · filter_upwards [ae_restrict_mem measurableSet_Iio] with x hx
     exact sub_nonneg.mpr hx.le
 
-theorem ofReal_aboveMoment_eq_lintegral_Ioi
+theorem qUML
     {μ : Measure ℝ} [IsFiniteMeasure μ]
     (hμ : Integrable (fun x : ℝ ↦ x) μ) :
-    ENNReal.ofReal (aboveMoment μ) =
+    ENNReal.ofReal (qUM μ) =
       ∫⁻ y in Ioi (1 : ℝ), ENNReal.ofReal (y - 1) ∂μ := by
-  rw [aboveMoment_eq_integral_Ioi]
+  rw [qUMint]
   apply ofReal_integral_eq_lintegral_ofReal
   · exact (hμ.sub (integrable_const 1)).integrableOn
   · filter_upwards [ae_restrict_mem measurableSet_Ioi] with y hy
@@ -526,46 +513,20 @@ measure. -/
 theorem latentPairMeasure_univ
     {μ : Measure ℝ} [IsFiniteMeasure μ]
     (hμ : Integrable (fun x : ℝ ↦ x) μ) (M : ℝ) :
-    latentPairMeasure μ M Set.univ =
+    qLM μ M Set.univ =
       (ENNReal.ofReal M)⁻¹ *
-        (μ (Iio 1) * ENNReal.ofReal (aboveMoment μ) +
-          ENNReal.ofReal (belowMoment μ) * μ (Ioi 1)) := by
-  rw [latentPairMeasure, withDensity_apply _ MeasurableSet.univ,
+        (μ (Iio 1) * ENNReal.ofReal (qUM μ) +
+          ENNReal.ofReal (qBM μ) * μ (Ioi 1)) := by
+  rw [qLM, withDensity_apply _ MeasurableSet.univ,
     setLIntegral_univ]
-  unfold latentPairDensity belowAboveProduct
+  unfold qLD qBA
   rw [lintegral_const_mul]
   · have hae :
         (fun p : ℝ × ℝ ↦ ENNReal.ofReal (p.2 - p.1)) =ᵐ[
           (μ.restrict (Iio 1)).prod (μ.restrict (Ioi 1))]
         (fun p ↦ ENNReal.ofReal (p.2 - 1) + ENNReal.ofReal (1 - p.1)) := by
-      have hf : Measurable (fun p : ℝ × ℝ ↦ ENNReal.ofReal (p.2 - p.1)) := by
-        fun_prop
-      have hg : Measurable (fun p : ℝ × ℝ ↦
-          ENNReal.ofReal (p.2 - 1) + ENNReal.ofReal (1 - p.1)) := by
-        fun_prop
-      have heqmeas : MeasurableSet {p : ℝ × ℝ |
-          ENNReal.ofReal (p.2 - p.1) =
-            ENNReal.ofReal (p.2 - 1) + ENNReal.ofReal (1 - p.1)} := by
-        rw [show {p : ℝ × ℝ |
-            ENNReal.ofReal (p.2 - p.1) =
-              ENNReal.ofReal (p.2 - 1) + ENNReal.ofReal (1 - p.1)} =
-            {p | ENNReal.ofReal (p.2 - p.1) ≤
-              ENNReal.ofReal (p.2 - 1) + ENNReal.ofReal (1 - p.1)} ∩
-            {p | ENNReal.ofReal (p.2 - 1) + ENNReal.ofReal (1 - p.1) ≤
-              ENNReal.ofReal (p.2 - p.1)} by
-                ext p
-                simp only [mem_ofPred_eq, mem_inter_iff]
-                constructor
-                · intro h
-                  exact ⟨h.le, h.ge⟩
-                · rintro ⟨h₁, h₂⟩
-                  exact le_antisymm h₁ h₂]
-        exact (measurableSet_le hf hg).inter (measurableSet_le hg hf)
-      apply (Measure.ae_prod_iff_ae_ae heqmeas).2
-      filter_upwards [ae_restrict_mem measurableSet_Iio] with x hx
-      filter_upwards [ae_restrict_mem measurableSet_Ioi] with y hy
-      rw [← ENNReal.ofReal_add (sub_nonneg.mpr (le_of_lt (show (1 : ℝ) < y from hy)))
-        (sub_nonneg.mpr (le_of_lt (show x < (1 : ℝ) from hx)))]
+      filter_upwards [ae_prod_restrict_lt (μ := μ)] with p hp
+      rw [← ENNReal.ofReal_add (by linarith [hp.1]) (by linarith [hp.2])]
       congr 1
       ring
     rw [lintegral_congr_ae hae]
@@ -575,35 +536,29 @@ theorem latentPairMeasure_univ
           ∂(μ.restrict (Iio 1)).prod (μ.restrict (Ioi 1))) =
         (∫⁻ _x : ℝ, (1 : ENNReal) ∂μ.restrict (Iio 1)) *
           ∫⁻ y : ℝ, ENNReal.ofReal (y - 1) ∂μ.restrict (Ioi 1) := by
-      simpa using
-        (lintegral_prod_mul (μ := μ.restrict (Iio 1))
-          (ν := μ.restrict (Ioi 1))
-          (f := fun _x : ℝ ↦ (1 : ENNReal))
-          (g := fun y : ℝ ↦ ENNReal.ofReal (y - 1))
-          (by fun_prop) (by fun_prop))
+      simpa using lintegral_prod_mul (μ := μ.restrict (Iio 1))
+        (ν := μ.restrict (Ioi 1)) (f := fun _ : ℝ => (1 : ENNReal))
+        (g := fun y : ℝ => ENNReal.ofReal (y - 1)) (by fun_prop) (by fun_prop)
     have hsecond :
         (∫⁻ p : ℝ × ℝ, ENNReal.ofReal (1 - p.1)
           ∂(μ.restrict (Iio 1)).prod (μ.restrict (Ioi 1))) =
         (∫⁻ x : ℝ, ENNReal.ofReal (1 - x) ∂μ.restrict (Iio 1)) *
           ∫⁻ _y : ℝ, (1 : ENNReal) ∂μ.restrict (Ioi 1) := by
-      simpa using
-        (lintegral_prod_mul (μ := μ.restrict (Iio 1))
-          (ν := μ.restrict (Ioi 1))
-          (f := fun x : ℝ ↦ ENNReal.ofReal (1 - x))
-          (g := fun _y : ℝ ↦ (1 : ENNReal))
-          (by fun_prop) (by fun_prop))
+      simpa using lintegral_prod_mul (μ := μ.restrict (Iio 1))
+        (ν := μ.restrict (Ioi 1)) (f := fun x : ℝ => ENNReal.ofReal (1 - x))
+        (g := fun _ : ℝ => (1 : ENNReal)) (by fun_prop) (by fun_prop)
     rw [hfirst, hsecond]
     simp only [lintegral_one, Measure.restrict_apply MeasurableSet.univ,
       Set.univ_inter]
-    rw [← ofReal_aboveMoment_eq_lintegral_Ioi hμ,
-      ← ofReal_belowMoment_eq_lintegral_Iio hμ]
+    rw [← qUML hμ,
+      ← qBML hμ]
   · fun_prop
 
 theorem mass_below_add_above
     (μ : Measure ℝ) [IsProbabilityMeasure μ] :
     μ (Iio 1) + μ (Ioi 1) = 1 - μ {1} := by
   have hparts := congrArg (fun ν : Measure ℝ ↦ ν Set.univ)
-    (restrict_below_add_atom_add_above μ)
+    (qRBA μ)
   simp only [Measure.add_apply, Measure.restrict_apply MeasurableSet.univ,
     Set.univ_inter, Measure.smul_apply, measure_univ,
     Measure.dirac_apply' _ MeasurableSet.univ, Set.indicator_of_mem
@@ -616,15 +571,15 @@ theorem mass_below_add_above
 
 /-- In the mean-one positive-moment branch, the nondegenerate latent
 component has precisely the mass outside the atom at one. -/
-theorem latentPairMeasure_univ_meanOne
+theorem qLMm1
     {μ : Measure ℝ} [IsProbabilityMeasure μ]
     (hμ : Integrable (fun x : ℝ ↦ x) μ)
     (hmean : (∫ x : ℝ, x ∂μ) = 1)
-    (hM : 0 < belowMoment μ) :
-    latentPairMeasure μ (belowMoment μ) Set.univ = 1 - μ {1} := by
+    (hM : 0 < qBM μ) :
+    qLM μ (qBM μ) Set.univ = 1 - μ {1} := by
   rw [latentPairMeasure_univ hμ]
-  rw [← belowMoment_eq_aboveMoment hμ hmean]
-  let a : ENNReal := ENNReal.ofReal (belowMoment μ)
+  rw [← qBMUM hμ hmean]
+  let a : ENNReal := ENNReal.ofReal (qBM μ)
   have ha0 : a ≠ 0 := ne_of_gt (ENNReal.ofReal_pos.mpr hM)
   have hatop : a ≠ ⊤ := by simp [a]
   change a⁻¹ * (μ (Iio 1) * a + a * μ (Ioi 1)) = 1 - μ {1}
@@ -639,47 +594,47 @@ theorem latentPairMeasure_univ_meanOne
 
 /-- The full kernel mixture: the atom at one plus the nondegenerate latent
 two-point component. -/
-noncomputable def fullKernelMixture (μ : Measure ℝ) (M : ℝ) : Measure ℝ :=
-  μ {1} • Measure.dirac 1 + nondegenerateKernelMixture μ M
+noncomputable def qFK (μ : Measure ℝ) (M : ℝ) : Measure ℝ :=
+  μ {1} • Measure.dirac 1 + qNK μ M
 
-theorem nondegenerateKernelMixture_univ
+theorem qNKuniv
     {μ : Measure ℝ} [IsProbabilityMeasure μ]
     (hμ : Integrable (fun x : ℝ ↦ x) μ)
     (hmean : (∫ x : ℝ, x ∂μ) = 1)
-    (hM : 0 < belowMoment μ) :
-    nondegenerateKernelMixture μ (belowMoment μ) Set.univ =
+    (hM : 0 < qBM μ) :
+    qNK μ (qBM μ) Set.univ =
       1 - μ {1} := by
-  rw [nondegenerateKernelMixture, kernelTwoPointMixture_apply _
+  rw [qNK, qKMa _
     MeasurableSet.univ]
   have hmap :
-      latentParamsMeasure μ (belowMoment μ) Set.univ =
-        latentPairMeasure μ (belowMoment μ) Set.univ := by
-    rw [latentParamsMeasure, Measure.map_apply measurable_pairToParams
+      qLPM μ (qBM μ) Set.univ =
+        qLM μ (qBM μ) Set.univ := by
+    rw [qLPM, Measure.map_apply measurable_pairToParams
       MeasurableSet.univ]
     simp
-  rw [show (∫⁻ p : TwoPointParams,
-      twoPointMeasure p.1.1 p.1.2 Set.univ
-        ∂latentParamsMeasure μ (belowMoment μ)) =
-      latentParamsMeasure μ (belowMoment μ) Set.univ by
+  rw [show (∫⁻ p : qTP,
+      qTM p.1.1 p.1.2 Set.univ
+        ∂qLPM μ (qBM μ)) =
+      qLPM μ (qBM μ) Set.univ by
         rw [← lintegral_one]
         apply lintegral_congr
         intro p
-        let := twoPointMeasure_isProbability p.2.1 p.2.2.1 p.2.2.2
+        let := qTMprob p.2.1 p.2.2.1 p.2.2.2
         exact measure_univ]
-  rw [hmap, latentPairMeasure_univ_meanOne hμ hmean hM]
+  rw [hmap, qLMm1 hμ hmean hM]
 
-theorem fullKernelMixture_isProbability
+theorem qFKprob
     {μ : Measure ℝ} [IsProbabilityMeasure μ]
     (hμ : Integrable (fun x : ℝ ↦ x) μ)
     (hmean : (∫ x : ℝ, x ∂μ) = 1)
-    (hM : 0 < belowMoment μ) :
-    IsProbabilityMeasure (fullKernelMixture μ (belowMoment μ)) := by
+    (hM : 0 < qBM μ) :
+    IsProbabilityMeasure (qFK μ (qBM μ)) := by
   constructor
-  rw [fullKernelMixture, Measure.add_apply, Measure.smul_apply,
+  rw [qFK, Measure.add_apply, Measure.smul_apply,
     Measure.dirac_apply' _ MeasurableSet.univ,
     Set.indicator_of_mem (Set.mem_univ (1 : ℝ)), Pi.one_apply,
     smul_eq_mul, mul_one,
-    nondegenerateKernelMixture_univ hμ hmean hM]
+    qNKuniv hμ hmean hM]
   apply add_tsub_cancel_of_le
   calc
     μ ({1} : Set ℝ) ≤ μ Set.univ := measure_mono (subset_univ _)
@@ -688,162 +643,105 @@ theorem fullKernelMixture_isProbability
 /-- Pull the nondegenerate kernel mixture back from the parameter subtype to
 the original weighted pair measure.  This is the change-of-variables layer
 in the Borel-set verification of the two-point mixture formula. -/
-theorem nondegenerateKernelMixture_apply_pair
+theorem qNKpair
     (μ : Measure ℝ) (M : ℝ) {B : Set ℝ} (hB : MeasurableSet B) :
-    nondegenerateKernelMixture μ M B =
+    qNK μ M B =
       ∫⁻ p : ℝ × ℝ,
-        twoPointMeasure (pairToParams p).1.1 (pairToParams p).1.2 B
-          ∂latentPairMeasure μ M := by
-  rw [nondegenerateKernelMixture, kernelTwoPointMixture_apply _ hB]
-  rw [latentParamsMeasure]
-  have hf : Measurable (fun q : TwoPointParams ↦
-      twoPointMeasure q.1.1 q.1.2 B) := by
-    exact (measurable_twoPointMeasure_apply hB).comp measurable_subtype_coe
+        qTM (qPP p).1.1 (qPP p).1.2 B
+          ∂qLM μ M := by
+  rw [qNK, qKMa _ hB]
+  rw [qLPM]
+  have hf : Measurable (fun q : qTP ↦
+      qTM q.1.1 q.1.2 B) := by
+    exact (qTMmeas hB).comp measurable_subtype_coe
   rw [lintegral_map hf measurable_pairToParams]
 
-theorem nondegenerateKernelMixture_apply_strict
+theorem qNKstrict
     (μ : Measure ℝ) [SFinite μ] (M : ℝ)
     {B : Set ℝ} (hB : MeasurableSet B) :
-    nondegenerateKernelMixture μ M B =
-      ∫⁻ p : ℝ × ℝ, twoPointMeasure p.1 p.2 B
-        ∂latentPairMeasure μ M := by
-  rw [nondegenerateKernelMixture_apply_pair μ M hB]
+    qNK μ M B =
+      ∫⁻ p : ℝ × ℝ, qTM p.1 p.2 B
+        ∂qLM μ M := by
+  rw [qNKpair μ M hB]
   apply lintegral_congr_ae
   filter_upwards [compl_mem_ae_iff.2
-    (latentPairMeasure_compl_strictPairSet μ M)] with p hp
-  have hps : p ∈ strictPairSet := by simpa only [compl_compl] using hp
-  simp [pairToParams, hps]
+    (qLMc μ M)] with p hp
+  have hps : p ∈ qSP := by simpa only [compl_compl] using hp
+  simp [qPP, hps]
 
-theorem nondegenerateKernelMixture_apply_expanded
+theorem qNKexp
     {μ : Measure ℝ} [IsFiniteMeasure μ]
     (hμ : Integrable (fun x : ℝ ↦ x) μ) (M : ℝ)
     {B : Set ℝ} (hB : MeasurableSet B) :
-    nondegenerateKernelMixture μ M B =
+    qNK μ M B =
       (ENNReal.ofReal M)⁻¹ *
-        (ENNReal.ofReal (aboveMoment μ) * μ.restrict (Iio 1) B +
-          ENNReal.ofReal (belowMoment μ) * μ.restrict (Ioi 1) B) := by
+        (ENNReal.ofReal (qUM μ) * μ.restrict (Iio 1) B +
+          ENNReal.ofReal (qBM μ) * μ.restrict (Ioi 1) B) := by
   have hdirac : Measurable (fun x : ℝ ↦ Measure.dirac x B) := by
     simp only [Measure.dirac_apply' _ hB]
     exact measurable_const.indicator hB
-  rw [nondegenerateKernelMixture_apply_strict μ M hB]
-  rw [latentPairMeasure, lintegral_withDensity_eq_lintegral_mul _
-    (measurable_latentPairDensity M)
-    (measurable_twoPointMeasure_apply hB)]
-  unfold latentPairDensity belowAboveProduct
+  rw [qNKstrict μ M hB]
+  rw [qLM, lintegral_withDensity_eq_lintegral_mul _
+    (qLDmeas M)
+    (qTMmeas hB)]
+  unfold qLD qBA
   have hae :
       (fun p : ℝ × ℝ ↦
         ((ENNReal.ofReal M)⁻¹ * ENNReal.ofReal (p.2 - p.1)) *
-          twoPointMeasure p.1 p.2 B) =ᵐ[
+          qTM p.1 p.2 B) =ᵐ[
         (μ.restrict (Iio 1)).prod (μ.restrict (Ioi 1))]
       (fun p ↦ (ENNReal.ofReal M)⁻¹ *
         (ENNReal.ofReal (p.2 - 1) * Measure.dirac p.1 B +
           ENNReal.ofReal (1 - p.1) * Measure.dirac p.2 B)) := by
-    apply (Measure.ae_prod_iff_ae_ae (by
-      have hf : Measurable (fun p : ℝ × ℝ ↦
-          ((ENNReal.ofReal M)⁻¹ * ENNReal.ofReal (p.2 - p.1)) *
-            twoPointMeasure p.1 p.2 B) := by
-        exact (measurable_const.mul
-          ((measurable_snd.sub measurable_fst).ennreal_ofReal)).mul
-            (measurable_twoPointMeasure_apply hB)
-      have hg : Measurable (fun p : ℝ × ℝ ↦ (ENNReal.ofReal M)⁻¹ *
-          (ENNReal.ofReal (p.2 - 1) * Measure.dirac p.1 B +
-            ENNReal.ofReal (1 - p.1) * Measure.dirac p.2 B)) := by
-        exact measurable_const.mul
-          (((measurable_snd.sub measurable_const).ennreal_ofReal.mul
-              (hdirac.comp measurable_fst)).add
-            ((measurable_const.sub measurable_fst).ennreal_ofReal.mul
-              (hdirac.comp measurable_snd)))
-      rw [show {p | (fun p : ℝ × ℝ ↦
-          ((ENNReal.ofReal M)⁻¹ * ENNReal.ofReal (p.2 - p.1)) *
-            twoPointMeasure p.1 p.2 B) p =
-          (fun p ↦ (ENNReal.ofReal M)⁻¹ *
-            (ENNReal.ofReal (p.2 - 1) * Measure.dirac p.1 B +
-              ENNReal.ofReal (1 - p.1) * Measure.dirac p.2 B)) p} =
-          {p | (fun p : ℝ × ℝ ↦
-            ((ENNReal.ofReal M)⁻¹ * ENNReal.ofReal (p.2 - p.1)) *
-              twoPointMeasure p.1 p.2 B) p ≤
-            (fun p ↦ (ENNReal.ofReal M)⁻¹ *
-              (ENNReal.ofReal (p.2 - 1) * Measure.dirac p.1 B +
-                ENNReal.ofReal (1 - p.1) * Measure.dirac p.2 B)) p} ∩
-          {p | (fun p : ℝ × ℝ ↦ (ENNReal.ofReal M)⁻¹ *
-              (ENNReal.ofReal (p.2 - 1) * Measure.dirac p.1 B +
-                ENNReal.ofReal (1 - p.1) * Measure.dirac p.2 B)) p ≤
-            (fun p ↦
-              ((ENNReal.ofReal M)⁻¹ * ENNReal.ofReal (p.2 - p.1)) *
-                twoPointMeasure p.1 p.2 B) p} by
-            ext p
-            simp only [Set.mem_ofPred_eq, Set.mem_inter_iff, le_antisymm_iff]]
-      exact (measurableSet_le hf hg).inter (measurableSet_le hg hf))).2
-    filter_upwards [ae_restrict_mem measurableSet_Iio] with x hx
-    filter_upwards [ae_restrict_mem measurableSet_Ioi] with y hy
-    have hs := twoPointMeasure_scaled_apply hx.le hy.le (hx.trans hy) B
+    filter_upwards [ae_prod_restrict_lt (μ := μ)] with p hp
+    have hs := twoPointMeasure_scaled_apply hp.1.le hp.2.le (hp.1.trans hp.2) B
     calc
-      ((ENNReal.ofReal M)⁻¹ * ENNReal.ofReal (y - x)) *
-          twoPointMeasure x y B =
+      ((ENNReal.ofReal M)⁻¹ * ENNReal.ofReal (p.2 - p.1)) *
+          qTM p.1 p.2 B =
         (ENNReal.ofReal M)⁻¹ *
-          (ENNReal.ofReal (y - x) * twoPointMeasure x y B) := by ac_rfl
+          (ENNReal.ofReal (p.2 - p.1) * qTM p.1 p.2 B) := by ac_rfl
       _ = _ := by rw [hs]
   change (∫⁻ p : ℝ × ℝ,
       ((ENNReal.ofReal M)⁻¹ * ENNReal.ofReal (p.2 - p.1)) *
-        twoPointMeasure p.1 p.2 B
+        qTM p.1 p.2 B
       ∂(μ.restrict (Iio 1)).prod (μ.restrict (Ioi 1))) = _
   rw [lintegral_congr_ae hae]
-  have hterm1 : Measurable (fun p : ℝ × ℝ ↦
-      ENNReal.ofReal (p.2 - 1) * Measure.dirac p.1 B) :=
-    (measurable_snd.sub measurable_const).ennreal_ofReal.mul
-      (hdirac.comp measurable_fst)
-  have hterm2 : Measurable (fun p : ℝ × ℝ ↦
-      ENNReal.ofReal (1 - p.1) * Measure.dirac p.2 B) :=
-    (measurable_const.sub measurable_fst).ennreal_ofReal.mul
-      (hdirac.comp measurable_snd)
   rw [lintegral_const_mul]
-  case hf => exact hterm1.add hterm2
-  rw [lintegral_add_left hterm1]
+  case hf => fun_prop
+  rw [lintegral_add_left (by fun_prop)]
   have hfirst :
       (∫⁻ p : ℝ × ℝ,
           ENNReal.ofReal (p.2 - 1) * Measure.dirac p.1 B
           ∂(μ.restrict (Iio 1)).prod (μ.restrict (Ioi 1))) =
-        μ.restrict (Iio 1) B * ENNReal.ofReal (aboveMoment μ) := by
+        μ.restrict (Iio 1) B * ENNReal.ofReal (qUM μ) := by
     rw [show (fun p : ℝ × ℝ ↦
         ENNReal.ofReal (p.2 - 1) * Measure.dirac p.1 B) =
       fun p ↦ Measure.dirac p.1 B * ENNReal.ofReal (p.2 - 1) by
         funext p; ac_rfl]
-    rw [lintegral_prod_mul
-      (μ := μ.restrict (Iio 1)) (ν := μ.restrict (Ioi 1))
-      (f := fun x ↦ Measure.dirac x B)
-      (g := fun y ↦ ENNReal.ofReal (y - 1))
+    rw [lintegral_prod_mul (g := fun y => ENNReal.ofReal (y - 1))
       hdirac.aemeasurable (by fun_prop)]
-    rw [show (∫⁻ x, Measure.dirac x B ∂μ.restrict (Iio 1)) =
-        μ.restrict (Iio 1) B by
-          simp only [Measure.dirac_apply' _ hB]
-          rw [← lintegral_indicator_one hB]]
-    rw [← ofReal_aboveMoment_eq_lintegral_Ioi hμ]
+    simp only [Measure.dirac_apply' _ hB, lintegral_indicator_one hB]
+    rw [← qUML hμ]
   have hsecond :
       (∫⁻ p : ℝ × ℝ,
           ENNReal.ofReal (1 - p.1) * Measure.dirac p.2 B
           ∂(μ.restrict (Iio 1)).prod (μ.restrict (Ioi 1))) =
-        ENNReal.ofReal (belowMoment μ) * μ.restrict (Ioi 1) B := by
-    rw [lintegral_prod_mul
-      (μ := μ.restrict (Iio 1)) (ν := μ.restrict (Ioi 1))
-      (f := fun x ↦ ENNReal.ofReal (1 - x))
-      (g := fun y ↦ Measure.dirac y B)
+        ENNReal.ofReal (qBM μ) * μ.restrict (Ioi 1) B := by
+    rw [lintegral_prod_mul (f := fun x => ENNReal.ofReal (1 - x))
       (by fun_prop) hdirac.aemeasurable]
-    rw [show (∫⁻ y, Measure.dirac y B ∂μ.restrict (Ioi 1)) =
-        μ.restrict (Ioi 1) B by
-          simp only [Measure.dirac_apply' _ hB]
-          rw [← lintegral_indicator_one hB]]
-    rw [← ofReal_belowMoment_eq_lintegral_Iio hμ]
+    simp only [Measure.dirac_apply' _ hB, lintegral_indicator_one hB]
+    rw [← qBML hμ]
   rw [hfirst, hsecond, mul_comm (μ.restrict (Iio 1) B)]
 
 /-- The measurable-kernel construction agrees with the direct expansion of
 the two-point mixture formula. -/
-theorem fullKernelMixture_eq_expanded
+theorem qFKexp
     {μ : Measure ℝ} [IsFiniteMeasure μ]
     (hμ : Integrable (fun x : ℝ ↦ x) μ) (M : ℝ) :
-    fullKernelMixture μ M = expandedTwoPointMixture μ M := by
+    qFK μ M = qEM μ M := by
   ext B hB
-  rw [fullKernelMixture, expandedTwoPointMixture, Measure.add_apply,
-    Measure.add_apply, nondegenerateKernelMixture_apply_expanded hμ M hB]
+  rw [qFK, qEM, Measure.add_apply,
+    Measure.add_apply, qNKexp hμ M hB]
   simp only [Measure.smul_apply, Measure.add_apply, smul_eq_mul]
 
 /-- For a mean-one probability law with a nonzero lower moment, sampling the
@@ -853,10 +751,10 @@ theorem fullKernelMixture_eq
     {μ : Measure ℝ} [IsProbabilityMeasure μ]
     (hμ : Integrable (fun x : ℝ ↦ x) μ)
     (hmean : (∫ x : ℝ, x ∂μ) = 1)
-    (hM : 0 < belowMoment μ) :
-    fullKernelMixture μ (belowMoment μ) = μ := by
-  rw [fullKernelMixture_eq_expanded hμ,
-    expandedTwoPointMixture_eq hμ hmean hM]
+    (hM : 0 < qBM μ) :
+    qFK μ (qBM μ) = μ := by
+  rw [qFKexp hμ,
+    qEMeq hμ hmean hM]
 
 end
 
@@ -897,87 +795,84 @@ noncomputable section
 
 /-- A latent coordinate is either the distinguished atom at one or a genuine
 strict two-point parameter. -/
-abbrev AugmentedTwoPointParams := Unit ⊕ TwoPointParams
+abbrev qAP := Unit ⊕ qTP
 
 /-- The conditional coordinate kernel attached to an augmented parameter. -/
-noncomputable def augmentedTwoPointKernel : Kernel AugmentedTwoPointParams ℝ where
-  toFun := Sum.elim (fun _ ↦ Measure.dirac 1) twoPointKernel
+noncomputable def qAK : Kernel qAP ℝ where
+  toFun := Sum.elim (fun _ ↦ Measure.dirac 1) qTK
   measurable' := by
     refine Measure.measurable_of_measurable_coe _ fun B hB ↦ ?_
-    exact measurable_const.sumElim (twoPointKernel.measurable_coe hB)
+    exact measurable_const.sumElim (qTK.measurable_coe hB)
 
 @[simp]
-theorem augmentedTwoPointKernel_atom :
-    augmentedTwoPointKernel (Sum.inl ()) = Measure.dirac 1 :=
-  by simp [augmentedTwoPointKernel]
+theorem qAKatom :
+    qAK (Sum.inl ()) = Measure.dirac 1 :=
+  by simp [qAK]
 
 @[simp]
-theorem augmentedTwoPointKernel_pair (p : TwoPointParams) :
-    augmentedTwoPointKernel (Sum.inr p) = twoPointMeasure p.1.1 p.1.2 :=
-  by simp [augmentedTwoPointKernel]
+theorem qAKpair (p : qTP) :
+    qAK (Sum.inr p) = qTM p.1.1 p.1.2 :=
+  by simp [qAK]
 
-instance : IsMarkovKernel augmentedTwoPointKernel where
+instance : IsMarkovKernel qAK where
   isProbabilityMeasure p := by
     cases p with
     | inl u =>
         cases u
-        rw [augmentedTwoPointKernel_atom]
+        rw [qAKatom]
         infer_instance
     | inr p =>
-        rw [augmentedTwoPointKernel_pair]
-        exact twoPointMeasure_isProbability p.2.1 p.2.2.1 p.2.2.2
+        rw [qAKpair]
+        exact qTMprob p.2.1 p.2.2.1 p.2.2.2
 
 /-- The complete latent law: its left branch carries the atom at one, and its
 right branch carries the nondegenerate parameter measure. -/
-noncomputable def augmentedLatentMeasure (μ : Measure ℝ) (M : ℝ) :
-    Measure AugmentedTwoPointParams :=
+noncomputable def qAM (μ : Measure ℝ) (M : ℝ) :
+    Measure qAP :=
   μ {1} • Measure.dirac (Sum.inl ()) +
-    (latentParamsMeasure μ M).map Sum.inr
+    (qLPM μ M).map Sum.inr
 
 /-- Binding the augmented latent law against its conditional kernel gives
 exactly the full one-coordinate mixture. -/
-theorem augmentedTwoPointKernel_comp_latent
+theorem qAKcomp
     (μ : Measure ℝ) (M : ℝ) :
-    augmentedTwoPointKernel ∘ₘ augmentedLatentMeasure μ M =
-      fullKernelMixture μ M := by
+    qAK ∘ₘ qAM μ M =
+      qFK μ M := by
   ext B hB
-  rw [Measure.bind_apply hB augmentedTwoPointKernel.aemeasurable]
-  rw [augmentedLatentMeasure, lintegral_add_measure]
+  rw [Measure.bind_apply hB qAK.aemeasurable]
+  rw [qAM, lintegral_add_measure]
   · rw [lintegral_smul_measure]
-    rw [lintegral_dirac' _ (augmentedTwoPointKernel.measurable_coe hB)]
+    rw [lintegral_dirac' _ (qAK.measurable_coe hB)]
     rw [lintegral_map' (by
-      exact (augmentedTwoPointKernel.measurable_coe hB).aemeasurable)
+      exact (qAK.measurable_coe hB).aemeasurable)
       measurable_inr.aemeasurable]
-    simp only [augmentedTwoPointKernel_atom, augmentedTwoPointKernel_pair]
+    simp only [qAKatom, qAKpair]
     change μ {1} * Measure.dirac 1 B +
-        ∫⁻ p, twoPointMeasure p.1.1 p.1.2 B ∂latentParamsMeasure μ M =
-      fullKernelMixture μ M B
-    rw [← kernelTwoPointMixture_apply (latentParamsMeasure μ M) hB]
+        ∫⁻ p, qTM p.1.1 p.1.2 B ∂qLPM μ M =
+      qFK μ M B
+    rw [← qKMa (qLPM μ M) hB]
     rfl
 
 /-- Under the hypotheses of the decomposition, the complete latent law is
 itself a probability measure. -/
-theorem augmentedLatentMeasure_isProbability
+theorem qAMprob
     {μ : Measure ℝ} [IsProbabilityMeasure μ]
     (hμ : Integrable (fun x : ℝ ↦ x) μ)
     (hmean : (∫ x : ℝ, x ∂μ) = 1)
-    (hM : 0 < belowMoment μ) :
+    (hM : 0 < qBM μ) :
     IsProbabilityMeasure
-      (augmentedLatentMeasure μ (belowMoment μ)) := by
+      (qAM μ (qBM μ)) := by
   constructor
   have hfull :
-      fullKernelMixture μ (belowMoment μ) Set.univ = 1 :=
-    (fullKernelMixture_isProbability hμ hmean hM).measure_univ
-  rw [← augmentedTwoPointKernel_comp_latent μ (belowMoment μ),
+      qFK μ (qBM μ) Set.univ = 1 :=
+    (qFKprob hμ hmean hM).measure_univ
+  rw [← qAKcomp μ (qBM μ),
     Measure.bind_apply MeasurableSet.univ
-      augmentedTwoPointKernel.aemeasurable] at hfull
+      qAK.aemeasurable] at hfull
   have hpoint :
-      (fun p : AugmentedTwoPointParams ↦
-        augmentedTwoPointKernel p Set.univ) = fun _ ↦ (1 : ENNReal) := by
-    funext p
-    let : IsProbabilityMeasure (augmentedTwoPointKernel p) :=
-      inferInstance
-    exact measure_univ
+      (fun p : qAP ↦
+        qAK p Set.univ) = fun _ ↦ (1 : ENNReal) :=
+    funext fun p => measure_univ
   rw [hpoint, lintegral_one] at hfull
   exact hfull
 
@@ -1020,20 +915,20 @@ noncomputable section
 
 /-- Given all latent coordinates, the observations are conditionally
 independent with the augmented two-point conditional marginals. -/
-noncomputable def augmentedConditionalProduct {n : ℕ}
-    (p : Fin n → AugmentedTwoPointParams) : Measure (Fin n → ℝ) :=
-  Measure.pi (fun i ↦ augmentedTwoPointKernel (p i))
+noncomputable def qAC {n : ℕ}
+    (p : Fin n → qAP) : Measure (Fin n → ℝ) :=
+  Measure.pi (fun i ↦ qAK (p i))
 
-instance {n : ℕ} (p : Fin n → AugmentedTwoPointParams) :
-    IsProbabilityMeasure (augmentedConditionalProduct p) := by
-  unfold augmentedConditionalProduct
+instance {n : ℕ} (p : Fin n → qAP) :
+    IsProbabilityMeasure (qAC p) := by
+  unfold qAC
   infer_instance
 
 /-- Binary Fubini exchange: independently binding two latent laws against
 their coordinate kernels is the same as binding their product against the
 parallel product kernel.  This is the recursion step needed for a finite
 product. -/
-theorem parallelComp_comp_prod_measure
+theorem qPC
     {α β γ δ : Type*} [MeasurableSpace α] [MeasurableSpace β]
     [MeasurableSpace γ] [MeasurableSpace δ]
     (κ : Kernel α β) [IsSFiniteKernel κ]
@@ -1056,7 +951,7 @@ theorem parallelComp_comp_prod_measure
 section RecursiveFiniteKernel
 
 /-- Measurable head/tail splitting of a homogeneous `Fin (n+1)` vector. -/
-noncomputable def finHeadTailEquiv (α : Type*) [MeasurableSpace α] (n : ℕ) :
+noncomputable def qHT (α : Type*) [MeasurableSpace α] (n : ℕ) :
     (Fin (n + 1) → α) ≃ᵐ α × (Fin n → α) :=
   MeasurableEquiv.piFinSuccAbove (fun _ : Fin (n + 1) => α) 0
 
@@ -1064,30 +959,30 @@ noncomputable def finHeadTailEquiv (α : Type*) [MeasurableSpace α] (n : ℕ) :
 coordinate kernels.  This avoids the unavailable `Kernel.pi`: the successor
 case splits head and tail, uses `parallelComp`, and maps the output pair back
 to a `Fin (n+1)` vector. -/
-noncomputable def recursiveAugmentedKernel :
-    (n : ℕ) → Kernel (Fin n → AugmentedTwoPointParams) (Fin n → ℝ)
+noncomputable def qRK :
+    (n : ℕ) → Kernel (Fin n → qAP) (Fin n → ℝ)
   | 0 => Kernel.const _ (Measure.dirac (fun i => Fin.elim0 i))
   | n + 1 =>
-      (((augmentedTwoPointKernel ∥ₖ recursiveAugmentedKernel n).comap
-          (finHeadTailEquiv AugmentedTwoPointParams n)
-          (finHeadTailEquiv AugmentedTwoPointParams n).measurable).map
-        (finHeadTailEquiv ℝ n).symm)
+      (((qAK ∥ₖ qRK n).comap
+          (qHT qAP n)
+          (qHT qAP n).measurable).map
+        (qHT ℝ n).symm)
 
 instance recursiveAugmentedKernel_markov (n : ℕ) :
-    IsMarkovKernel (recursiveAugmentedKernel n) := by
+    IsMarkovKernel (qRK n) := by
   induction n with
   | zero =>
-      unfold recursiveAugmentedKernel
+      unfold qRK
       infer_instance
   | succ n ih =>
-      let : IsMarkovKernel (recursiveAugmentedKernel n) := ih
-      unfold recursiveAugmentedKernel
+      let : IsMarkovKernel (qRK n) := ih
+      unfold qRK
       exact Kernel.IsMarkovKernel.map _
-        (finHeadTailEquiv ℝ n).symm.measurable
+        (qHT ℝ n).symm.measurable
 
 /-- Binding is invariant under simultaneous measurable-equivalence changes
 of latent and observation coordinates. -/
-theorem bind_congr_measurableEquiv
+theorem qBC
     {α α' β β' : Type*} [MeasurableSpace α] [MeasurableSpace α']
     [MeasurableSpace β] [MeasurableSpace β']
     (κ : Kernel α β) (μ : Measure α)
@@ -1109,89 +1004,89 @@ theorem bind_congr_measurableEquiv
   simp
 
 /-- Recursive latent product aligned definitionally with
-`recursiveAugmentedKernel`. -/
-noncomputable def recursiveAugmentedLatent :
-    (n : ℕ) → (Fin n → Measure AugmentedTwoPointParams) →
-      Measure (Fin n → AugmentedTwoPointParams)
+`qRK`. -/
+noncomputable def qRL :
+    (n : ℕ) → (Fin n → Measure qAP) →
+      Measure (Fin n → qAP)
   | 0 => fun _ => Measure.dirac (fun i => Fin.elim0 i)
   | Nat.succ n => fun latent =>
       ((latent 0).prod
-        (recursiveAugmentedLatent n (fun i => latent (Fin.succ i)))).map
-          (finHeadTailEquiv AugmentedTwoPointParams n).symm
+        (qRL n (fun i => latent (Fin.succ i)))).map
+          (qHT qAP n).symm
 
 /-- The analogous head/tail recursive product of observation marginals. -/
-noncomputable def recursiveRealProduct :
+noncomputable def qRP :
     (n : ℕ) → (Fin n → Measure ℝ) → Measure (Fin n → ℝ)
   | 0 => fun _ => Measure.dirac (fun i => Fin.elim0 i)
   | Nat.succ n => fun μ =>
-      ((μ 0).prod (recursiveRealProduct n (fun i => μ (Fin.succ i)))).map
-        (finHeadTailEquiv ℝ n).symm
+      ((μ 0).prod (qRP n (fun i => μ (Fin.succ i)))).map
+        (qHT ℝ n).symm
 
 instance recursiveAugmentedLatent_sfinite
-    (n : ℕ) (latent : Fin n → Measure AugmentedTwoPointParams)
+    (n : ℕ) (latent : Fin n → Measure qAP)
     [∀ i, SFinite (latent i)] :
-    SFinite (recursiveAugmentedLatent n latent) := by
+    SFinite (qRL n latent) := by
   induction n with
   | zero =>
-      unfold recursiveAugmentedLatent
+      unfold qRL
       infer_instance
   | succ n ih =>
       let : ∀ i : Fin n, SFinite (latent (Fin.succ i)) :=
         fun i => inferInstance
       have htail : SFinite
-          (recursiveAugmentedLatent n (fun i => latent (Fin.succ i))) :=
+          (qRL n (fun i => latent (Fin.succ i))) :=
         ih (fun i => latent (Fin.succ i))
       let := htail
-      unfold recursiveAugmentedLatent
+      unfold qRL
       infer_instance
 
 /-- Finite recursive product-of-binds theorem.  This is the full induction:
 the binary Fubini step handles head/tail and the measurable-equivalence
 conjugation returns to `Fin (n+1)` coordinates. -/
-theorem recursiveAugmentedKernel_comp_latent
-    (n : ℕ) (latent : Fin n → Measure AugmentedTwoPointParams)
+theorem qRKcomp
+    (n : ℕ) (latent : Fin n → Measure qAP)
     [∀ i, SFinite (latent i)] :
-    recursiveAugmentedKernel n ∘ₘ
-        recursiveAugmentedLatent n latent =
-      recursiveRealProduct n
-        (fun i => augmentedTwoPointKernel ∘ₘ latent i) := by
+    qRK n ∘ₘ
+        qRL n latent =
+      qRP n
+        (fun i => qAK ∘ₘ latent i) := by
   induction n with
   | zero =>
-      unfold recursiveAugmentedKernel recursiveAugmentedLatent
-        recursiveRealProduct
+      unfold qRK qRL
+        qRP
       simp
   | succ n ih =>
       let : ∀ i : Fin n, SFinite (latent (Fin.succ i)) :=
         fun i => inferInstance
-      let : IsMarkovKernel (recursiveAugmentedKernel n) :=
+      let : IsMarkovKernel (qRK n) :=
         recursiveAugmentedKernel_markov n
-      unfold recursiveAugmentedKernel recursiveAugmentedLatent
-        recursiveRealProduct
-      rw [bind_congr_measurableEquiv]
-      rw [parallelComp_comp_prod_measure]
+      unfold qRK qRL
+        qRP
+      rw [qBC]
+      rw [qPC]
       rw [ih (fun i => latent (Fin.succ i))]
 
 /-- Zero-dimensional recursive product. -/
-theorem recursiveRealProduct_zero (μ : Fin 0 → Measure ℝ) :
-    recursiveRealProduct 0 μ =
+theorem qRP0 (μ : Fin 0 → Measure ℝ) :
+    qRP 0 μ =
       Measure.dirac (fun i : Fin 0 => Fin.elim0 i) := rfl
 
 /-- The head/tail recursive product is the standard finite `Measure.pi`. -/
-theorem recursiveRealProduct_eq_pi
+theorem qRPpi
     (n : ℕ) (μ : Fin n → Measure ℝ)
     [∀ i, IsProbabilityMeasure (μ i)] :
-    recursiveRealProduct n μ = Measure.pi μ := by
+    qRP n μ = Measure.pi μ := by
   induction n with
   | zero =>
-      rw [recursiveRealProduct_zero, Measure.pi_of_empty]
+      rw [qRP0, Measure.pi_of_empty]
       exact congrArg Measure.dirac (Subsingleton.elim _ _)
   | succ n ih =>
       let : ∀ i : Fin n, IsProbabilityMeasure (μ (Fin.succ i)) :=
         fun i => inferInstance
       change
         ((μ 0).prod
-          (recursiveRealProduct n (fun i => μ (Fin.succ i)))).map
-            (finHeadTailEquiv ℝ n).symm = Measure.pi μ
+          (qRP n (fun i => μ (Fin.succ i)))).map
+            (qHT ℝ n).symm = Measure.pi μ
       rw [ih (fun i => μ (Fin.succ i))]
       have hmp := MeasureTheory.measurePreserving_piFinSuccAbove
         (fun i : Fin (n + 1) => μ i) 0
@@ -1234,24 +1129,24 @@ noncomputable section
 
 instance recursiveAugmentedLatent_isProbability
     (n : ℕ)
-    (latent : Fin n → Measure AugmentedTwoPointParams)
+    (latent : Fin n → Measure qAP)
     [∀ i, IsProbabilityMeasure (latent i)] :
-    IsProbabilityMeasure (recursiveAugmentedLatent n latent) := by
+    IsProbabilityMeasure (qRL n latent) := by
   induction n with
   | zero =>
-      unfold recursiveAugmentedLatent
+      unfold qRL
       infer_instance
   | succ n ih =>
       let : ∀ i : Fin n,
           IsProbabilityMeasure (latent (Fin.succ i)) :=
         fun i ↦ inferInstance
       let : IsProbabilityMeasure
-          (recursiveAugmentedLatent n
+          (qRL n
             (fun i ↦ latent (Fin.succ i))) :=
         ih (fun i ↦ latent (Fin.succ i))
-      unfold recursiveAugmentedLatent
+      unfold qRL
       exact (Measure.isProbabilityMeasure_map_iff
-        (finHeadTailEquiv AugmentedTwoPointParams n).symm.measurable.aemeasurable).mpr
+        (qHT qAP n).symm.measurable.aemeasurable).mpr
           inferInstance
 
 end
@@ -1293,38 +1188,38 @@ namespace Feige
 noncomputable section
 
 /-- The augmented latent law, including the degenerate zero-below-moment case. -/
-def meanOneAugmentedLatent (μ : Measure ℝ) :
-    Measure AugmentedTwoPointParams :=
-  if belowMoment μ = 0 then
+def qML (μ : Measure ℝ) :
+    Measure qAP :=
+  if qBM μ = 0 then
     Measure.dirac (Sum.inl ())
   else
-    augmentedLatentMeasure μ (belowMoment μ)
+    qAM μ (qBM μ)
 
-theorem meanOneAugmentedLatent_isProbability
+theorem qMLprob
     {μ : Measure ℝ} [IsProbabilityMeasure μ]
     (hμ : Integrable (fun x : ℝ ↦ x) μ)
     (hmean : (∫ x : ℝ, x ∂μ) = 1) :
-    IsProbabilityMeasure (meanOneAugmentedLatent μ) := by
-  by_cases hM : belowMoment μ = 0
-  · rw [meanOneAugmentedLatent, if_pos hM]
+    IsProbabilityMeasure (qML μ) := by
+  by_cases hM : qBM μ = 0
+  · rw [qML, if_pos hM]
     infer_instance
-  · rw [meanOneAugmentedLatent, if_neg hM]
-    exact augmentedLatentMeasure_isProbability hμ hmean
+  · rw [qML, if_neg hM]
+    exact qAMprob hμ hmean
       (lt_of_le_of_ne belowMoment_nonneg (Ne.symm hM))
 
 theorem augmentedTwoPointKernel_comp_meanOneLatent
     {μ : Measure ℝ} [IsProbabilityMeasure μ]
     (hμ : Integrable (fun x : ℝ ↦ x) μ)
     (hmean : (∫ x : ℝ, x ∂μ) = 1) :
-    augmentedTwoPointKernel ∘ₘ meanOneAugmentedLatent μ = μ := by
-  by_cases hM : belowMoment μ = 0
-  · rw [meanOneAugmentedLatent, if_pos hM]
-    rw [Measure.dirac_bind augmentedTwoPointKernel.measurable]
-    rw [augmentedTwoPointKernel_atom]
-    exact (eq_dirac_one_of_belowMoment_eq_zero
+    qAK ∘ₘ qML μ = μ := by
+  by_cases hM : qBM μ = 0
+  · rw [qML, if_pos hM]
+    rw [Measure.dirac_bind qAK.measurable]
+    rw [qAKatom]
+    exact (qdirac1
       hμ hmean hM).symm
-  · rw [meanOneAugmentedLatent, if_neg hM,
-      augmentedTwoPointKernel_comp_latent,
+  · rw [qML, if_neg hM,
+      qAKcomp,
       fullKernelMixture_eq hμ hmean
         (lt_of_le_of_ne belowMoment_nonneg (Ne.symm hM))]
 
@@ -1336,22 +1231,22 @@ theorem pi_eq_recursiveMeanOneAugmented_mixture
     [∀ i, IsProbabilityMeasure (μ i)]
     (hμ : ∀ i, Integrable (fun x : ℝ ↦ x) (μ i))
     (hmean : ∀ i, (∫ x : ℝ, x ∂μ i) = 1) :
-    recursiveAugmentedKernel n ∘ₘ
-        recursiveAugmentedLatent n
-          (fun i ↦ meanOneAugmentedLatent (μ i)) =
+    qRK n ∘ₘ
+        qRL n
+          (fun i ↦ qML (μ i)) =
       Measure.pi μ := by
   let hlatent : ∀ i, IsProbabilityMeasure
-      (meanOneAugmentedLatent (μ i)) :=
-    fun i ↦ meanOneAugmentedLatent_isProbability
+      (qML (μ i)) :=
+    fun i ↦ qMLprob
       (hμ i) (hmean i)
-  rw [recursiveAugmentedKernel_comp_latent]
+  rw [qRKcomp]
   have hcoord :
-      (fun i => augmentedTwoPointKernel ∘ₘ
-          meanOneAugmentedLatent (μ i)) = μ := by
+      (fun i => qAK ∘ₘ
+          qML (μ i)) = μ := by
     funext i
     exact augmentedTwoPointKernel_comp_meanOneLatent
       (hμ i) (hmean i)
-  rw [hcoord, recursiveRealProduct_eq_pi]
+  rw [hcoord, qRPpi]
 
 end
 
@@ -1390,30 +1285,30 @@ namespace Feige
 
 noncomputable section
 
-theorem recursiveAugmentedKernel_apply_eq_conditionalProduct
-    (n : ℕ) (p : Fin n → AugmentedTwoPointParams) :
-    recursiveAugmentedKernel n p = augmentedConditionalProduct p := by
+theorem qRKcond
+    (n : ℕ) (p : Fin n → qAP) :
+    qRK n p = qAC p := by
   induction n with
   | zero =>
-      unfold recursiveAugmentedKernel augmentedConditionalProduct
+      unfold qRK qAC
       rw [Measure.pi_of_empty]
       congr
   | succ n ih =>
-      unfold recursiveAugmentedKernel augmentedConditionalProduct
-      rw [Kernel.map_apply _ (finHeadTailEquiv ℝ n).symm.measurable]
+      unfold qRK qAC
+      rw [Kernel.map_apply _ (qHT ℝ n).symm.measurable]
       rw [Kernel.comap_apply]
       rw [Kernel.parallelComp_apply]
       change
-        Measure.map (finHeadTailEquiv ℝ n).symm
-          ((augmentedTwoPointKernel (p 0)).prod
-            (recursiveAugmentedKernel n
+        Measure.map (qHT ℝ n).symm
+          ((qAK (p 0)).prod
+            (qRK n
               (fun i : Fin n ↦ p (Fin.succ i)))) =
-          Measure.pi (fun i : Fin (n + 1) ↦ augmentedTwoPointKernel (p i))
+          Measure.pi (fun i : Fin (n + 1) ↦ qAK (p i))
       rw [ih (fun i : Fin n ↦ p (Fin.succ i))]
-      unfold augmentedConditionalProduct
+      unfold qAC
       exact
         (measurePreserving_piFinSuccAbove
-          (fun i : Fin (n + 1) ↦ augmentedTwoPointKernel (p i)) 0).symm.map_eq
+          (fun i : Fin (n + 1) ↦ qAK (p i)) 0).symm.map_eq
 
 end
 
@@ -1484,7 +1379,7 @@ namespace Feige
 noncomputable section
 
 /-- The nonnegativity condition on an augmented two-point parameter. -/
-def AugmentedParamNonnegative (p : AugmentedTwoPointParams) : Prop :=
+def qPN (p : qAP) : Prop :=
   match p with
   | Sum.inl _ => True
   | Sum.inr q => 0 ≤ q.1.1 ∧ 1 < q.1.2
@@ -1492,9 +1387,9 @@ def AugmentedParamNonnegative (p : AugmentedTwoPointParams) : Prop :=
 /-- The condition enjoyed by latent parameters sampled from a
 nonnegative mean-one law: genuine lower support points are nonnegative and
 genuine upper support points are strictly above one. -/
-def AugmentedParamsNonnegative {n : ℕ}
-    (p : Fin n → AugmentedTwoPointParams) : Prop :=
-  ∀ i, AugmentedParamNonnegative (p i)
+def qPNs {n : ℕ}
+    (p : Fin n → qAP) : Prop :=
+  ∀ i, qPN (p i)
 
 end
 
@@ -1531,12 +1426,12 @@ namespace Feige
 noncomputable section
 
 theorem measurableSet_augmentedParamNonnegative :
-    MeasurableSet {p : AugmentedTwoPointParams |
-      AugmentedParamNonnegative p} := by
+    MeasurableSet {p : qAP |
+      qPN p} := by
   rw [measurableSet_sum_iff]
   constructor
   · simp
-  · change MeasurableSet {q : TwoPointParams |
+  · change MeasurableSet {q : qTP |
       0 ≤ q.1.1 ∧ 1 < q.1.2}
     rw [Set.setOf_and]
     exact (measurableSet_le measurable_const
@@ -1545,12 +1440,12 @@ theorem measurableSet_augmentedParamNonnegative :
         (measurable_snd.comp measurable_twoPointParams_val))
 
 theorem measurableSet_augmentedParamsNonnegative (n : ℕ) :
-    MeasurableSet {p : Fin n → AugmentedTwoPointParams |
-      AugmentedParamsNonnegative p} := by
-  rw [show {p : Fin n → AugmentedTwoPointParams |
-      AugmentedParamsNonnegative p} =
-      ⋂ i, (fun p : Fin n → AugmentedTwoPointParams => p i) ⁻¹'
-        {q | AugmentedParamNonnegative q} by
+    MeasurableSet {p : Fin n → qAP |
+      qPNs p} := by
+  rw [show {p : Fin n → qAP |
+      qPNs p} =
+      ⋂ i, (fun p : Fin n → qAP => p i) ⁻¹'
+        {q | qPN q} by
     ext p
     simp only [Set.mem_ofPred_eq, Set.mem_iInter,
       Set.mem_preimage]
@@ -1562,7 +1457,7 @@ theorem measurableSet_augmentedParamsNonnegative (n : ℕ) :
 theorem ae_latentPair_first_nonnegative
     {μ : Measure ℝ} [SFinite μ] (hsupport : μ (Iio 0) = 0)
     (M : ℝ) :
-    ∀ᵐ p ∂latentPairMeasure μ M, 0 ≤ p.1 := by
+    ∀ᵐ p ∂qLM μ M, 0 ≤ p.1 := by
   have hx : ∀ᵐ x ∂μ.restrict (Iio 1), 0 ≤ x := by
     rw [ae_iff]
     rw [show {a : ℝ | ¬0 ≤ a} = Iio 0 by ext; simp]
@@ -1570,22 +1465,22 @@ theorem ae_latentPair_first_nonnegative
     simpa [inter_eq_left.2 (Iio_subset_Iio (by norm_num : (0 : ℝ) ≤ 1))]
       using hsupport
   have hprod :
-      ∀ᵐ p ∂belowAboveProduct μ, 0 ≤ p.1 := by
-    unfold belowAboveProduct
+      ∀ᵐ p ∂qBA μ, 0 ≤ p.1 := by
+    unfold qBA
     rw [Measure.ae_prod_iff_ae_ae
       (measurableSet_le measurable_const measurable_fst)]
     filter_upwards [hx] with x hx
     exact Filter.Eventually.of_forall fun _ => hx
   exact hprod.filter_mono
     (withDensity_absolutelyContinuous
-      (belowAboveProduct μ) (latentPairDensity M)).ae_le
+      (qBA μ) (qLD M)).ae_le
 
 theorem ae_latentParams_nonnegative
     {μ : Measure ℝ} [SFinite μ] (hsupport : μ (Iio 0) = 0)
     (M : ℝ) :
-    ∀ᵐ q ∂latentParamsMeasure μ M,
+    ∀ᵐ q ∂qLPM μ M,
       0 ≤ q.1.1 ∧ 1 < q.1.2 := by
-  unfold latentParamsMeasure
+  unfold qLPM
   rw [ae_map_iff measurable_pairToParams.aemeasurable
     (by
       rw [Set.setOf_and]
@@ -1595,33 +1490,33 @@ theorem ae_latentParams_nonnegative
           (measurable_snd.comp measurable_twoPointParams_val)))]
   filter_upwards
     [ae_latentPair_first_nonnegative hsupport M,
-      (show ∀ᵐ p ∂latentPairMeasure μ M,
-          p ∈ strictPairSet by
+      (show ∀ᵐ p ∂qLM μ M,
+          p ∈ qSP by
         rw [ae_iff]
-        change latentPairMeasure μ M strictPairSetᶜ = 0
-        exact latentPairMeasure_compl_strictPairSet μ M)]
+        change qLM μ M qSPᶜ = 0
+        exact qLMc μ M)]
     with p hp0 hpstrict
-  simp [pairToParams, hpstrict, hp0, hpstrict.2]
+  simp [qPP, hpstrict, hp0, hpstrict.2]
 
-theorem ae_augmentedLatent_nonnegative
+theorem qMLnn
     {μ : Measure ℝ} [SFinite μ]
     (hsupport : μ (Iio 0) = 0) :
-    ∀ᵐ p ∂meanOneAugmentedLatent μ,
-      AugmentedParamNonnegative p := by
-  by_cases hM : belowMoment μ = 0
-  · rw [meanOneAugmentedLatent, if_pos hM]
+    ∀ᵐ p ∂qML μ,
+      qPN p := by
+  by_cases hM : qBM μ = 0
+  · rw [qML, if_pos hM]
     rw [ae_dirac_iff measurableSet_augmentedParamNonnegative]
-    simp [AugmentedParamNonnegative]
-  · rw [meanOneAugmentedLatent, if_neg hM,
-      augmentedLatentMeasure, ae_add_measure_iff]
+    simp [qPN]
+  · rw [qML, if_neg hM,
+      qAM, ae_add_measure_iff]
     constructor
     · exact Measure.ae_smul_measure
         (by
           rw [ae_dirac_iff measurableSet_augmentedParamNonnegative]
-          simp [AugmentedParamNonnegative]) _
+          simp [qPN]) _
     · rw [ae_map_iff measurable_inr.aemeasurable
         measurableSet_augmentedParamNonnegative]
-      exact ae_latentParams_nonnegative hsupport (belowMoment μ)
+      exact ae_latentParams_nonnegative hsupport (qBM μ)
 
 theorem ae_recursiveAugmentedLatent_nonnegative
     (n : ℕ) (μ : Fin n → Measure ℝ)
@@ -1629,46 +1524,46 @@ theorem ae_recursiveAugmentedLatent_nonnegative
     (hμ : ∀ i, Integrable (fun x : ℝ ↦ x) (μ i))
     (hmean : ∀ i, (∫ x : ℝ, x ∂μ i) = 1)
     (hsupport : ∀ i, μ i (Iio 0) = 0) :
-    ∀ᵐ p ∂recursiveAugmentedLatent n
-        (fun i ↦ meanOneAugmentedLatent (μ i)),
-      AugmentedParamsNonnegative p := by
+    ∀ᵐ p ∂qRL n
+        (fun i ↦ qML (μ i)),
+      qPNs p := by
   induction n with
   | zero =>
-      unfold recursiveAugmentedLatent
-      simp [AugmentedParamsNonnegative]
+      unfold qRL
+      simp [qPNs]
   | succ n ih =>
       let latent := fun i : Fin (n + 1) =>
-        meanOneAugmentedLatent (μ i)
-      let tail := recursiveAugmentedLatent n
-        (fun i => meanOneAugmentedLatent (μ (Fin.succ i)))
+        qML (μ i)
+      let tail := qRL n
+        (fun i => qML (μ (Fin.succ i)))
       let : ∀ i, IsProbabilityMeasure (latent i) :=
-        fun i => meanOneAugmentedLatent_isProbability
+        fun i => qMLprob
           (hμ i) (hmean i)
       have hhead :
-          ∀ᵐ p ∂latent 0, AugmentedParamNonnegative p :=
-        ae_augmentedLatent_nonnegative
+          ∀ᵐ p ∂latent 0, qPN p :=
+        qMLnn
           (hsupport 0)
       have htail :
-          ∀ᵐ p ∂tail, AugmentedParamsNonnegative p :=
+          ∀ᵐ p ∂tail, qPNs p :=
         ih (fun i => μ (Fin.succ i))
           (fun i => hμ (Fin.succ i))
           (fun i => hmean (Fin.succ i))
           (fun i => hsupport (Fin.succ i))
-      unfold recursiveAugmentedLatent
+      unfold qRL
       rw [ae_map_iff
-        (finHeadTailEquiv AugmentedTwoPointParams n).symm.measurable.aemeasurable
+        (qHT qAP n).symm.measurable.aemeasurable
           (measurableSet_augmentedParamsNonnegative (n + 1))]
       rw [Measure.ae_prod_iff_ae_ae
         (by
           exact (measurableSet_augmentedParamsNonnegative (n + 1)).preimage
-            (finHeadTailEquiv AugmentedTwoPointParams n).symm.measurable)]
+            (qHT qAP n).symm.measurable)]
       filter_upwards [hhead] with head hhead
       filter_upwards [htail] with tail htail
       intro i
       refine Fin.cases ?_ (fun j => ?_) i
-      · change AugmentedParamNonnegative head
+      · change qPN head
         exact hhead
-      · change AugmentedParamNonnegative (tail j)
+      · change qPN (tail j)
         exact htail j
 
 end
@@ -3010,7 +2905,7 @@ For probability measures `νᵢ` on `ℝ` with `νᵢ (-∞, 0) = 0` and mean on
 
 The two-point decomposition (Prop. 2.3) and the product mixture (Lemma 2.4) come from the
 vendored LeanPool files (`pi_eq_recursiveMeanOneAugmented_mixture`,
-`ae_recursiveAugmentedLatent_nonnegative`, `recursiveAugmentedKernel_apply_eq_conditionalProduct`).
+`ae_recursiveAugmentedLatent_nonnegative`, `qRKcond`).
 For each fixed latent parameter vector, the conditional law is a product of two-point laws,
 which `pi_twoPt_apply` turns into a finite Bernoulli sum, bounded by `twoPoint_bound`.
 -/
@@ -3024,28 +2919,28 @@ noncomputable section
 open Feige
 
 /-- Bernoulli parameter of an augmented latent coordinate (`0` for the atom at one). -/
-def cp : AugmentedTwoPointParams → ℝ
+def cp : qAP → ℝ
   | Sum.inl _ => 0
   | Sum.inr q => (1 - q.1.1) / (q.1.2 - q.1.1)
 
 /-- Low point of an augmented latent coordinate. -/
-def cx : AugmentedTwoPointParams → ℝ
+def cx : qAP → ℝ
   | Sum.inl _ => 1
   | Sum.inr q => q.1.1
 
 /-- High point of an augmented latent coordinate. -/
-def cy : AugmentedTwoPointParams → ℝ
+def cy : qAP → ℝ
   | Sum.inl _ => 1
   | Sum.inr q => q.1.2
 
-lemma cp_nonneg (a : AugmentedTwoPointParams) : 0 ≤ cp a := by
+lemma cp_nonneg (a : qAP) : 0 ≤ cp a := by
   cases a with
   | inl _ => simp [cp]
   | inr q =>
     simp only [cp]
     exact div_nonneg (by linarith [q.2.1]) (by linarith [q.2.2.2])
 
-lemma cp_le_one (a : AugmentedTwoPointParams) : cp a ≤ 1 := by
+lemma cp_le_one (a : qAP) : cp a ≤ 1 := by
   cases a with
   | inl _ => simp [cp]
   | inr q =>
@@ -3053,28 +2948,28 @@ lemma cp_le_one (a : AugmentedTwoPointParams) : cp a ≤ 1 := by
     rw [div_le_one (by linarith [q.2.2.2])]
     linarith [q.2.2.1]
 
-lemma kernel_eq_twoPt (a : AugmentedTwoPointParams) :
-    augmentedTwoPointKernel a = twoPt (cp a) (cx a) (cy a) := by
+lemma kernel_eq_twoPt (a : qAP) :
+    qAK a = twoPt (cp a) (cx a) (cy a) := by
   cases a with
   | inl u =>
     cases u
-    rw [augmentedTwoPointKernel_atom]
+    rw [qAKatom]
     simp [twoPt, cp, cx, cy]
   | inr q =>
-    rw [augmentedTwoPointKernel_pair]
+    rw [qAKpair]
     have hxy : q.1.1 < q.1.2 := q.2.2.2
     have hne : q.1.2 - q.1.1 ≠ 0 := by linarith
-    simp only [twoPointMeasure, twoPointLowerWeight, twoPointUpperWeight, twoPt, cp, cx, cy]
+    simp only [qTM, qLW, qUW, twoPt, cp, cx, cy]
     congr 3
     field_simp
     ring
 
-lemma props_of_nonneg {a : AugmentedTwoPointParams} (ha : AugmentedParamNonnegative a) :
+lemma props_of_nonneg {a : qAP} (ha : qPN a) :
     0 ≤ cx a ∧ cx a ≤ cy a ∧ cp a < 1 ∧ cp a * (cy a - cx a) = 1 - cx a := by
   cases a with
   | inl _ => simp [cp, cx, cy]
   | inr q =>
-    simp only [AugmentedParamNonnegative] at ha
+    simp only [qPN] at ha
     have hxy : q.1.1 < q.1.2 := q.2.2.2
     have hne : q.1.2 - q.1.1 ≠ 0 := by linarith
     simp only [cp, cx, cy]
@@ -3091,11 +2986,11 @@ lemma measurableSet_evt (δ : ℝ) : MeasurableSet (evt n δ) :=
   measurableSet_lt (Finset.measurable_sum _ fun i _ => measurable_pi_apply i) measurable_const
 
 /-- The bound for a fixed latent parameter vector. -/
-theorem conditional_bound {δ : ℝ} (hδ : 0 < δ) (p : Fin n → AugmentedTwoPointParams)
-    (hp : AugmentedParamsNonnegative p) :
-    ENNReal.ofReal (min (δ / (1 + δ)) (exp (-1))) ≤ recursiveAugmentedKernel n p (evt n δ) := by
-  rw [recursiveAugmentedKernel_apply_eq_conditionalProduct, augmentedConditionalProduct]
-  have hfun : (fun i => augmentedTwoPointKernel (p i)) =
+theorem conditional_bound {δ : ℝ} (hδ : 0 < δ) (p : Fin n → qAP)
+    (hp : qPNs p) :
+    ENNReal.ofReal (min (δ / (1 + δ)) (exp (-1))) ≤ qRK n p (evt n δ) := by
+  rw [qRKcond, qAC]
+  have hfun : (fun i => qAK (p i)) =
       fun i => twoPt (cp (p i)) (cx (p i)) (cy (p i)) := funext fun i => kernel_eq_twoPt (p i)
   rw [hfun]
   have hp0 : ∀ i, 0 ≤ cp (p i) := fun i => cp_nonneg _
@@ -3126,14 +3021,14 @@ theorem pi_meanOne_bound {δ : ℝ} (hδ : 0 < δ) (ν : Fin n → Measure ℝ)
     (hint : ∀ i, Integrable (fun x : ℝ => x) (ν i)) (hmean : ∀ i, (∫ x, x ∂ν i) = 1)
     (hsupp : ∀ i, ν i (Set.Iio 0) = 0) :
     ENNReal.ofReal (min (δ / (1 + δ)) (exp (-1))) ≤ Measure.pi ν (evt n δ) := by
-  haveI : ∀ i, IsProbabilityMeasure (meanOneAugmentedLatent (ν i)) :=
-    fun i => meanOneAugmentedLatent_isProbability (hint i) (hmean i)
+  haveI : ∀ i, IsProbabilityMeasure (qML (ν i)) :=
+    fun i => qMLprob (hint i) (hmean i)
   rw [← pi_eq_recursiveMeanOneAugmented_mixture n ν hint hmean,
     Measure.bind_apply (measurableSet_evt δ) (Kernel.aemeasurable _)]
   have hae := ae_recursiveAugmentedLatent_nonnegative n ν hint hmean hsupp
   calc ENNReal.ofReal (min (δ / (1 + δ)) (exp (-1)))
       = ∫⁻ _, ENNReal.ofReal (min (δ / (1 + δ)) (exp (-1)))
-          ∂recursiveAugmentedLatent n (fun i => meanOneAugmentedLatent (ν i)) := by
+          ∂qRL n (fun i => qML (ν i)) := by
         rw [lintegral_const, measure_univ, mul_one]
     _ ≤ _ := by
         apply lintegral_mono_ae

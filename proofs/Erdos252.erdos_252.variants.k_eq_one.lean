@@ -13,22 +13,18 @@ open Nat ArithmeticFunction
 lemma card_div_le_half (n : ℕ) : n.divisors.card ≤ n / 2 + 1 := by
   have hsub : n.divisors ⊆ insert n (Finset.Icc 1 (n / 2)) := by
     intro d hd
-    rw [Nat.mem_divisors] at hd
-    obtain ⟨⟨e, he⟩, hn⟩ := hd
+    have hd0 := Nat.pos_of_mem_divisors hd
+    obtain ⟨⟨e, he⟩, hn⟩ := Nat.mem_divisors.mp hd
     rw [Finset.mem_insert, Finset.mem_Icc]
     by_cases hdn : d = n
     · left; exact hdn
     · right
-      have hd0 : 0 < d := Nat.pos_of_ne_zero (by rintro rfl; simp at he; exact hn he)
       have he2 : 2 ≤ e := by
-        rcases e with _ | _ | e
-        · simp at he; exact absurd he hn
-        · simp at he; exact absurd he.symm hdn
-        · omega
+        by_contra! h
+        interval_cases e <;> simp_all
       refine ⟨hd0, ?_⟩
       rw [Nat.le_div_iff_mul_le (by norm_num)]
-      calc d * 2 ≤ d * e := Nat.mul_le_mul_left d he2
-        _ = n := he.symm
+      nlinarith
   calc n.divisors.card ≤ (insert n (Finset.Icc 1 (n / 2))).card := Finset.card_le_card hsub
     _ ≤ (Finset.Icc 1 (n / 2)).card + 1 := Finset.card_insert_le _ _
     _ = n / 2 + 1 := by simp
@@ -39,7 +35,7 @@ lemma sigma_le (n : ℕ) : ArithmeticFunction.sigma 1 n ≤ n.divisors.card * n 
     Finset.sum_le_card_nsmul n.divisors id n (fun d hd => Nat.divisor_le hd)
 
 lemma sigma_le_sq (n : ℕ) : ArithmeticFunction.sigma 1 n ≤ n * n := by
-  exact (sigma_le n).trans (Nat.mul_le_mul_right n (card_divisors_le_self n))
+  simpa [pow_two] using sigma_le_pow_succ 1 n
 
 end OMA252b
 
@@ -100,7 +96,6 @@ theorem OMA.solution : type_of% @Erdos252.erdos_252.variants.k_eq_one := by
   -- split the tail into two terms and the rest
   have hsumR : Summable (fun i => f (i + (N + 1))) := (summable_nat_add_iff (N + 1)).mpr hsum
   have hs0 : Summable (fun i => f (i + 1 + (N + 1))) := (summable_nat_add_iff 1).mpr hsumR
-  have hs00 : Summable (fun i => f (i + 1 + 1 + (N + 1))) := (summable_nat_add_iff 1).mpr hs0
   have hR0 : R = f (N + 1) + (f (N + 2) + ∑' i, f (i + 2 + (N + 1))) := by
     rw [hR_def, hsumR.tsum_eq_zero_add, hs0.tsum_eq_zero_add]
     simp [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
@@ -182,16 +177,15 @@ theorem OMA.solution : type_of% @Erdos252.erdos_252.variants.k_eq_one := by
   have hgeo : Summable (fun i : ℕ => (2 / 11 : ℝ) * (1 / 11) ^ i) :=
     (summable_geometric_of_lt_one (by norm_num) (by norm_num)).mul_left _
   have hs2 : Summable (fun i => f (i + 2 + (N + 1))) := by
-    exact hs00.congr (fun i => congrArg f (by omega))
-  have hs1 : Summable (fun i => (N ! : ℝ) * f (i + 2 + (N + 1))) := hs2.mul_left _
+    simpa [Nat.add_assoc] using (summable_nat_add_iff (2 + (N + 1))).mpr hsum
   have h3 : (N ! : ℝ) * ∑' i, f (i + 2 + (N + 1)) ≤ 1 / 5 := by
     rw [← tsum_mul_left]
     calc ∑' i, (N ! : ℝ) * f (i + 2 + (N + 1)) ≤ ∑' i : ℕ, (2 / 11 : ℝ) * (1 / 11) ^ i :=
-          hs1.tsum_le_tsum hb hgeo
+          (hs2.mul_left _).tsum_le_tsum hb hgeo
       _ = 1 / 5 := by
           rw [tsum_mul_left, tsum_geometric_of_lt_one (by norm_num) (by norm_num)]
           norm_num
-  have hf2 : 0 ≤ (N ! : ℝ) * f (N + 2) := mul_nonneg hNf.le (hf0 _)
+  have hf2 := mul_nonneg hNf.le (hf0 (N + 2))
   have hfr : 0 ≤ (N ! : ℝ) * ∑' i, f (i + 2 + (N + 1)) := mul_nonneg hNf.le hrest0
   have hN1 : 1 / ((N : ℝ) + 1) ≤ 1 / 12 := by
     apply div_le_div_of_nonneg_left (by norm_num) (by norm_num) (by linarith)
@@ -205,6 +199,5 @@ theorem OMA.solution : type_of% @Erdos252.erdos_252.variants.k_eq_one := by
     rw [hR0, mul_add, mul_add, h1]
     linarith
   rw [hR] at hlow hupp
-  have a1 : (1 : ℤ) < z1 - (z2 : ℤ) := by exact_mod_cast hlow
-  have a2 : z1 - (z2 : ℤ) < 2 := by exact_mod_cast hupp
+  norm_cast at hlow hupp
   omega

@@ -25,13 +25,11 @@ theorem fd (hd : d ≡ 1 [ZMOD 4]) : NumberField.discr (K d) = d := by
   let v : Fin 2 → 𝓞 (K d) := ![1, ⟨be d, ib hd⟩]
   have hv : Algebra.discr ℤ v = d := by
     apply Int.cast_injective (α := ℚ)
-    have hc (x y : 𝓞 (K d)) : ((x*y : 𝓞 (K d)) : K d) = (x : K d) * (y : K d) :=
-      (algebraMap (𝓞 (K d)) (K d)).map_mul x y
     simp only [Algebra.discr_def, Matrix.det_fin_two, Algebra.traceMatrix_apply,
       Algebra.traceForm_apply]
     push_cast
-    simp only [Algebra.coe_trace_int, hc]
-    simp [tr, v, RingOfIntegers.coe_mk, be]
+    simp only [Algebra.coe_trace_int, map_mul]
+    simp [tr, v, be]
     ring
   have h := Algebra.discr_of_matrix_vecMul b (b.toMatrix v)
   rw [b.toMatrix_map_vecMul v, hv, NumberField.discr_eq_discr] at h
