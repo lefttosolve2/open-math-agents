@@ -34,14 +34,11 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_478801.main) := by
       rw [Finsupp.sum_add_index' (by simp) (by intros; ring), Finsupp.sum_single_index (by simp),
         Finsupp.sum_single_index (by simp)]
       simp only [haar]
-      have hs : Real.sqrt ((2:ℝ)^n) * Real.sqrt ((2:ℝ)^n) = 2^n :=
-        Real.mul_self_sqrt (by positivity)
       set r : ℝ := (1/2:ℝ)^n with hr
       have hr2 : (1/2:ℝ)^(n+1) = r/2 := by rw [hr, pow_succ]; ring
       rw [hr2]
       push_cast
       have e1 := intervalIntegral.integral_add_adjacent_intervals (gi 0 (r/2)) (gi (r/2) r)
-      have e2 := intervalIntegral.integral_add_adjacent_intervals (gi (-r) (-r/2)) (gi (-r/2) 0)
       have e3 := intervalIntegral.integral_add_adjacent_intervals (gi 0 (-r)) (gi (-r) (-r/2))
       have e4 := intervalIntegral.integral_add_adjacent_intervals (gi 0 (-r/2)) (gi (-r/2) 0)
       simp only [intervalIntegral.integral_same] at e4
