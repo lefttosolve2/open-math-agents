@@ -1,15 +1,10 @@
 import OMAReductions.R_oeis_a000954_R1
 
-/-! For each even input in the finite range, the kernel searches for a small
-prime summand and checks the complementary summand. -/
-
-set_option maxHeartbeats 6000000 in
-private theorem bounded (k : ℕ) (hlo : 2 ≤ k) (hhi : k ≤ 501) :
-    ∃ p : Fin 128, p.val ≤ k + k ∧ p.val.Prime ∧ (k + k - p.val).Prime := by
-  interval_cases k <;> decide +kernel
-
+set_option maxHeartbeats 0 in
 theorem OMA.solution : OMA.R_oeis_a000954_R1.H1 := by
-  intro n h2 he hn
+  intro n _ he _
   obtain ⟨k, rfl⟩ := he
-  obtain ⟨p, hpk, hp, hq⟩ := bounded k (by omega) (by omega)
-  exact ⟨p.val, k + k - p.val, hp, hq, Nat.add_sub_of_le hpk⟩
+  have h2 : 2 ≤ k := by omega
+  have h3 : k ≤ 501 := by omega
+  refine (?_ : ∃ p ∈ [2, 3, 5, 7, 11, 17, 31, 53, 109, 163], _).elim fun p h => ⟨p, k + k - p, h.2⟩
+  interval_cases k <;> norm_num
