@@ -9,7 +9,7 @@ abbrev Sp (n : ℕ) := EuclideanSpace ℝ (Fin n)
 abbrev ap {n : ℕ} (C : Set (Sp n)) (x d : Sp n) :=
   (𝓝[>] (0 : ℝ) ×ˢ 𝓝 d) ⊓ 𝓟 {p : ℝ × Sp n | x + p.1 • p.2 ∈ C}
 
-private lemma evf {n : ℕ} {C : Set (Sp n)} {x d : Sp n} :
+lemma evf {n : ℕ} {C : Set (Sp n)} {x d : Sp n} :
     ∀ᶠ p in ap C x d, x + p.1 • p.2 ∈ C :=
   (eventually_mem_principal _).filter_mono inf_le_right
 
@@ -46,8 +46,13 @@ theorem OMA.solution : type_of% @OMA.S_mo_317312.main := by
         simp only [zero_smul, norm_zero] at h
         exact h.eventually (Iio_mem_nhds hδ)
       let c := α * ‖d‖ ^ 2 / 2
-      have hc : 0 < c := by dsimp [c]; positivity
-      have hhalf : c < α * ‖d‖ ^ 2 := by dsimp [c] at hc ⊢; linarith
+      have hc : 0 < c := by
+        have := norm_pos_iff.mpr hd
+        dsimp [c]
+        positivity
+      have hhalf : c < α * ‖d‖ ^ 2 := by
+        dsimp [c] at hc ⊢
+        linarith
       have hlower : ∀ᶠ p in F, c < α * ‖p.2‖ ^ 2 :=
         (tendsto_const_nhds.mul (hv.norm.pow 2)).eventually (Ioi_mem_nhds hhalf)
       refine lt_of_lt_of_le (EReal.coe_pos.mpr hc) ?_
