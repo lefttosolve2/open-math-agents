@@ -7,8 +7,6 @@ import Mathlib
 -- Proof: (2i)$ = C(2i, i); exchanging the two sums, the inner sum over k is
 -- sum_{k <= i} C(n-k, n-i) = C(n+1, i) by the hockey-stick identity.
 
-namespace OMA.P_oeis_a163774
-
 open OMA.S_oeis_a163774
 
 theorem swing_two_mul (i : ℕ) : swing (2 * i) = (2 * i).choose i := by
@@ -29,8 +27,7 @@ theorem inner (n i : ℕ) (hi : i ≤ n) :
   have h2 := Nat.sum_Icc_choose n (n - i)
   rw [← Nat.cast_sum, h1, h2, show n - i + 1 = n + 1 - i by omega, Nat.choose_symm (by omega)]
 
-theorem main' : ∀ n : ℕ, a n = ∑ k ∈ Finset.range (n + 1),
-      (-1) ^ (n - k) * ((n + 1).choose k : ℤ) * ((2 * k).choose k : ℤ) := by
+theorem OMA.solution : type_of% @OMA.S_oeis_a163774.main := by
   intro n
   unfold a T
   rw [Finset.sum_comm' (t' := Finset.range (n + 1)) (s' := fun i => Finset.range (i + 1))]
@@ -44,7 +41,3 @@ theorem main' : ∀ n : ℕ, a n = ∑ k ∈ Finset.range (n + 1),
   · intro k i
     simp only [Finset.mem_range, Finset.mem_Icc]
     omega
-
-end OMA.P_oeis_a163774
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a163774.main := OMA.P_oeis_a163774.main'
