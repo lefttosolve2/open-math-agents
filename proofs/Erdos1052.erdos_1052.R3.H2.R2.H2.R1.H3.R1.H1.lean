@@ -1,8 +1,6 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R3_H2_R2_H2_R1_H3_R1
 import Mathlib
 
-namespace OMA.Helpers
-
 theorem mod4c1052_two_pow_mod (v : ℕ) (hv : v ≠ 0) : 2 ^ v % 4 ≠ 3 := by
   obtain ⟨t, ht⟩ : 2 ∣ 2 ^ v := dvd_pow_self 2 hv
   omega
@@ -49,7 +47,7 @@ theorem mod4c1052_weight_sum (n : ℕ) :
   intro p _
   split_ifs <;> rfl
 
-theorem mod4c1052_main : OMA.R_Erdos1052_erdos_1052_R3_H2_R2_H2_R1_H3_R1.H1 := by
+theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R3_H2_R2_H2_R1_H3_R1.H1 := by
   intro n hn
   have hn0 := hn.2
   have hform := OMA.R_Erdos1052_erdos_1052_R3_H2_R2.ucnt1052_formula n hn
@@ -70,9 +68,3 @@ theorem mod4c1052_main : OMA.R_Erdos1052_erdos_1052_R3_H2_R2_H2_R1_H3_R1.H1 := b
   rw [Nat.factorization_mul (by norm_num) hn0.ne', Finsupp.add_apply,
     Nat.Prime.factorization_self Nat.prime_two] at hv
   omega
-
-end OMA.Helpers
-
-theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R3_H2_R2_H2_R1_H3_R1.H1 :=
-  OMA.Helpers.mod4c1052_main
--- Re-run after the statement or reduction merged upstream.
