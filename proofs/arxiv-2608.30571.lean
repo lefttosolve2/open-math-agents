@@ -79,21 +79,17 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2608_30571.main := by
       mulVec_mulVec w P A, mulVec_mulVec w A (P * A), ← mul_assoc, h1]
   -- spectral data
   obtain ⟨i₀, hi₀⟩ := Finset.card_eq_one.mp hcard
-  have hmem : ∀ i, (hA.eigenvalues i < 0 ↔ i = i₀) := by
-    intro i
-    have e := Finset.ext_iff.mp hi₀ i
-    simpa using e
+  have hmem : ∀ i, (hA.eigenvalues i < 0 ↔ i = i₀) := fun i => by
+    simpa using Finset.ext_iff.mp hi₀ i
   have hneg0 : hA.eigenvalues i₀ < 0 := (hmem i₀).mpr rfl
-  have hnn0 : ∀ i, i ≠ i₀ → 0 ≤ hA.eigenvalues i := by
-    intro i hi
-    exact not_lt.mp (fun h => hi ((hmem i).mp h))
+  have hnn0 : ∀ i, i ≠ i₀ → 0 ≤ hA.eigenvalues i := fun i hi =>
+    not_lt.mp fun h => hi ((hmem i).mp h)
   obtain ⟨U, lam, hUU, hUU', hD, hneg, hnn⟩ : ∃ (U : Matrix (Fin n) (Fin n) ℝ) (lam : Fin n → ℝ),
       star U * U = 1 ∧ U * star U = 1 ∧ star U * A * U = diagonal lam ∧ lam i₀ < 0 ∧
         ∀ i, i ≠ i₀ → 0 ≤ lam i := by
     refine ⟨hA.eigenvectorUnitary, hA.eigenvalues, Unitary.coe_star_mul_self _,
       Unitary.coe_mul_star_self _, ?_, hneg0, hnn0⟩
-    have e := hA.conjStarAlgAut_star_eigenvectorUnitary
-    simpa using e
+    simpa using hA.conjStarAlgAut_star_eigenvectorUnitary
   clear hmem hi₀ hcard hneg0 hnn0
   have hAU : A = U * diagonal lam * star U := by
     rw [← hD]
@@ -101,20 +97,18 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2608_30571.main := by
     rw [hUU', one_mul, mul_assoc, hUU', mul_one]
   have hstar : star U = Uᵀ := by
     rw [star_eq_conjTranspose, conjTranspose_eq_transpose_of_trivial]
+  have hAe : ∀ x, A *ᵥ x = U *ᵥ (diagonal lam *ᵥ (star U *ᵥ x)) := fun x => by
+    rw [hAU, ← mulVec_mulVec, ← mulVec_mulVec]
   have hq : ∀ x, x ⬝ᵥ (A *ᵥ x) = ∑ i, lam i * (star U *ᵥ x) i ^ 2 := by
     intro x
-    have e : A *ᵥ x = U *ᵥ (diagonal lam *ᵥ (star U *ᵥ x)) := by
-      rw [hAU, ← mulVec_mulVec, ← mulVec_mulVec]
-    rw [e, dotProduct_mulVec x U, ← mulVec_transpose, ← hstar]
+    rw [hAe, dotProduct_mulVec x U, ← mulVec_transpose, ← hstar]
     simp only [dotProduct, mulVec_diagonal]
     apply Finset.sum_congr rfl
     intro i _
     ring
   have hAv : ∀ x, A *ᵥ x = U *ᵥ (fun i => lam i * (star U *ᵥ x) i) := by
     intro x
-    have e : A *ᵥ x = U *ᵥ (diagonal lam *ᵥ (star U *ᵥ x)) := by
-      rw [hAU, ← mulVec_mulVec, ← mulVec_mulVec]
-    rw [e]
+    rw [hAe]
     congr 1
     funext i
     rw [mulVec_diagonal]
@@ -148,6 +142,12 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2608_30571.main := by
       simp [Pi.single_apply, hi]
     · intro h
       exact absurd (Finset.mem_univ i₀) h
+  have hα : ∀ c, b ⬝ᵥ c ≠ 0 → ∃ α : ℝ, b ⬝ᵥ ((1 : ℝ) • v + (-α) • c) = 0 ∧
+      α * (b ⬝ᵥ c) = b ⬝ᵥ v := fun c hne =>
+    ⟨(b ⬝ᵥ v) / (b ⬝ᵥ c), by
+      have := div_mul_cancel₀ (b ⬝ᵥ v) hne
+      rw [dotProduct_add, dotProduct_smul, dotProduct_smul, smul_eq_mul, smul_eq_mul]
+      linarith, div_mul_cancel₀ _ hne⟩
   constructor
   · intro hH
     have hrange : b ∈ Set.range A.mulVec := by
@@ -158,18 +158,9 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2608_30571.main := by
         refine ⟨P *ᵥ b, ?_⟩
         rw [h0] at hz
         exact (sub_eq_zero.mp hz.symm).symm
-      have hzpos : 0 < z ⬝ᵥ z := by
-        have hnn' : 0 ≤ z ⬝ᵥ z := by
-          simp only [dotProduct]
-          exact Finset.sum_nonneg (fun i _ => mul_self_nonneg (z i))
-        have hne' : z ⬝ᵥ z ≠ 0 := fun h => hz0 (dotProduct_self_eq_zero.mp h)
-        exact lt_of_le_of_ne hnn' (Ne.symm hne')
-      have hne : b ⬝ᵥ z ≠ 0 := by rw [← hzz]; exact ne_of_gt hzpos
-      obtain ⟨α, hα⟩ : ∃ α : ℝ, α = (b ⬝ᵥ v) / (b ⬝ᵥ z) := ⟨_, rfl⟩
-      have hαz : α * (b ⬝ᵥ z) = b ⬝ᵥ v := by rw [hα, div_mul_cancel₀ _ hne]
-      have hy : b ⬝ᵥ ((1 : ℝ) • v + (-α) • z) = 0 := by
-        rw [dotProduct_add, dotProduct_smul, dotProduct_smul, smul_eq_mul, smul_eq_mul]
-        linarith
+      have hne : b ⬝ᵥ z ≠ 0 := by
+        rw [← hzz]; exact fun h => hz0 (dotProduct_self_eq_zero.mp h)
+      obtain ⟨α, hy, -⟩ := hα z hne
       have e := hH _ hy
       rw [qexp] at e
       simp only [hAz, dotProduct_zero, mul_zero, add_zero, one_pow, one_mul] at e
@@ -181,11 +172,7 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2608_30571.main := by
     have hpos' : 0 < w ⬝ᵥ (A *ᵥ w) := not_le.mp hpos
     have hbw : b ⬝ᵥ w = w ⬝ᵥ (A *ᵥ w) := by rw [← hw, dotProduct_comm]
     have hne : b ⬝ᵥ w ≠ 0 := by rw [hbw]; exact ne_of_gt hpos'
-    obtain ⟨α, hα⟩ : ∃ α : ℝ, α = (b ⬝ᵥ v) / (b ⬝ᵥ w) := ⟨_, rfl⟩
-    have hαw : α * (b ⬝ᵥ w) = b ⬝ᵥ v := by rw [hα, div_mul_cancel₀ _ hne]
-    have hy : b ⬝ᵥ ((1 : ℝ) • v + (-α) • w) = 0 := by
-      rw [dotProduct_add, dotProduct_smul, dotProduct_smul, smul_eq_mul, smul_eq_mul]
-      linarith
+    obtain ⟨α, hy, hαw⟩ := hα w hne
     have e := hH _ hy
     rw [qexp] at e
     have hvAw : v ⬝ᵥ (A *ᵥ w) = b ⬝ᵥ v := by rw [hw, dotProduct_comm]
@@ -205,11 +192,9 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2608_30571.main := by
     rw [qexp, hyw] at e
     have hs : (star U *ᵥ w) i₀ = 0 := by
       by_contra hs
-      have hs2 : 0 < ((star U *ᵥ w) i₀) ^ 2 :=
-        lt_of_le_of_ne (sq_nonneg _) (Ne.symm (pow_ne_zero 2 hs))
-      have a1 : ((star U *ᵥ w) i₀) ^ 2 * (y ⬝ᵥ (A *ᵥ y)) < 0 := mul_neg_of_pos_of_neg hs2 hqy
-      have a2 : (-(star U *ᵥ y) i₀) ^ 2 * (w ⬝ᵥ (A *ᵥ w)) ≤ 0 :=
-        mul_nonpos_of_nonneg_of_nonpos (sq_nonneg _) hle
+      have a1 := mul_neg_of_pos_of_neg
+        (lt_of_le_of_ne (sq_nonneg _) (Ne.symm (pow_ne_zero 2 hs))) hqy
+      have a2 := mul_nonpos_of_nonneg_of_nonpos (sq_nonneg (-(star U *ᵥ y) i₀)) hle
       linarith
     have hqw : w ⬝ᵥ (A *ᵥ w) = 0 := le_antisymm hle (F2 w hs)
     have e2 := F3 w hs hqw
