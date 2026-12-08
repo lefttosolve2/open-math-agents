@@ -7,8 +7,6 @@ namespace MO239490
 
 noncomputable def f : ℚ[X] := X^3 - X^2 - 2*X - 8
 
-lemma f_monic : f.Monic := by unfold f; monicity!
-
 lemma f_natDegree : f.natDegree = 3 := by unfold f; compute_degree!
 
 lemma f_irred : Irreducible f := by
@@ -39,11 +37,9 @@ noncomputable def a : K := AdjoinRoot.root f
 
 lemma ha : a^3 = a^2 + 2*a + 8 := by
   have h : AdjoinRoot.mk f (X^3 - X^2 - 2*X - 8) = 0 := AdjoinRoot.mk_self
-  have : a^3 - a^2 - 2*a - 8 = 0 := by
-    have h2 : (AdjoinRoot.root f)^3 - (AdjoinRoot.root f)^2 - 2*(AdjoinRoot.root f) - 8 = 0 := by
-      simpa only [map_sub, map_pow, map_mul, AdjoinRoot.mk_X, map_ofNat] using h
-    exact h2
-  linear_combination this
+  simp only [map_sub, map_pow, map_mul, AdjoinRoot.mk_X, map_ofNat] at h
+  unfold a
+  linear_combination h
 
 lemma pb_dim : pb.dim = 3 := by
   rw [pb, AdjoinRoot.powerBasis_dim, f_natDegree]
@@ -61,9 +57,8 @@ def Cm : Matrix (Fin 3) (Fin 3) ℚ := !![0,0,8;1,0,2;0,1,1]
 
 lemma repr_aux (c : Fin 3 → ℚ) (x : K) (hx : x = c 0 • (1:K) + c 1 • a + c 2 • a^2) (i : Fin 3) :
     B.repr x i = c i := by
-  have : x = ∑ i, c i • B i := by
-    simp [Fin.sum_univ_three, B_apply, hx]
-  rw [this, Module.Basis.repr_sum_self]
+  rw [show x = ∑ i, c i • B i by simp [Fin.sum_univ_three, B_apply, hx],
+    Module.Basis.repr_sum_self]
 
 lemma hL : L a = Cm := by
   have col0 : ∀ i, B.repr (a * B 0) i = (![0,1,0] : Fin 3 → ℚ) i :=
@@ -87,10 +82,7 @@ noncomputable def e : Fin 3 → K := ![1, a, (1/2:ℚ) • (a^2 + a)]
 noncomputable def E : Fin 3 → Matrix (Fin 3) (Fin 3) ℚ := ![1, Cm, (1/2:ℚ) • (Cm^2 + Cm)]
 
 lemma hLe (i : Fin 3) : L (e i) = E i := by
-  fin_cases i
-  · simp [e, E]
-  · simp [e, E, hL]
-  · simp [e, E, hL, map_add, map_pow]
+  fin_cases i <;> simp [e, E, hL, map_add, map_pow]
 
 lemma tr_eq (y : K) : Algebra.trace ℚ K y = Matrix.trace (L y) :=
   Algebra.trace_eq_matrix_trace B y
@@ -104,15 +96,10 @@ lemma discr_e : Algebra.discr ℚ e = -503 := by
 
 open NumberField
 
-lemma hv : (2:K) * e 2 = a^2 + a := by
-  simp [e, Rat.smul_def]
-  ring
-
 lemma hv' : e 2 = (a^2 + a) / 2 := by
-  field_simp
-  linear_combination hv
+  simp [e, Rat.smul_def] <;> ring
 
-lemma t1 : a^2 = 2 * e 2 - a := by linear_combination -hv
+lemma t1 : a^2 = 2 * e 2 - a := by rw [hv']; ring
 lemma t2 : a * e 2 = 2 * e 2 + 4 := by
   rw [hv']; linear_combination (1/2 : K) * ha
 lemma t3 : e 2 ^ 2 = 3 * e 2 + 2 * a + 6 := by
@@ -145,13 +132,11 @@ lemma discr_cast (v : Fin 3 → 𝓞 K) :
 
 lemma discr_eO : Algebra.discr ℤ eO = -503 := by
   have h := discr_cast eO
-  have h2 : (fun i => ((eO i : 𝓞 K) : K)) = e := funext coe_eO
-  rw [h2, discr_e] at h
+  rw [show (fun i => ((eO i : 𝓞 K) : K)) = e from funext coe_eO, discr_e] at h
   exact_mod_cast h
 
 
-lemma finrank_K : Module.finrank ℚ K = 3 := by
-  exact (PowerBasis.finrank pb).trans pb_dim
+lemma finrank_K : Module.finrank ℚ K = 3 := (PowerBasis.finrank pb).trans pb_dim
 
 lemma hcard : Fintype.card (Module.Free.ChooseBasisIndex ℤ (𝓞 K)) = 3 := by
   rw [← Module.finrank_eq_card_chooseBasisIndex, RingOfIntegers.rank, finrank_K]
@@ -171,12 +156,7 @@ lemma det_unit : IsUnit (b3.toMatrix eO).det := by
   have h := key
   set d := (b3.toMatrix eO).det
   set D := NumberField.discr K
-  have hD : D ≠ 0 := by rintro hD; rw [hD] at h; simp at h
-  have h1 : d ^ 2 ≤ 503 := by
-    have : 1 ≤ |D| := Int.one_le_abs hD
-    have h3 : |d ^ 2 * D| = 503 := by rw [h]; norm_num
-    rw [abs_mul, abs_of_nonneg (sq_nonneg d)] at h3
-    nlinarith [sq_nonneg d]
+  have h1 : d ^ 2 ≤ 503 := Int.le_of_dvd (by norm_num) ⟨-D, by linarith⟩
   have h2 : d ≤ 22 := by nlinarith
   have h3 : -22 ≤ d := by nlinarith
   rw [Int.isUnit_iff]
@@ -190,9 +170,8 @@ lemma hodd : ¬ (2:ℤ) ∣ NumberField.discr K := by
   have : (2:ℤ) ∣ -503 := ⟨(b3.toMatrix eO).det ^ 2 * k, by rw [← h]; ring⟩
   omega
 
-lemma span_eO : Submodule.span ℤ (Set.range eO) = ⊤ := by
-  have := (b3.is_basis_iff_det (v := eO)).2 (by rw [Module.Basis.det_apply]; exact det_unit)
-  exact this.2
+lemma span_eO : Submodule.span ℤ (Set.range eO) = ⊤ :=
+  ((b3.is_basis_iff_det (v := eO)).2 (by rw [Module.Basis.det_apply]; exact det_unit)).2
 
 
 lemma even_poly (y z : ℤ) : (2:ℤ) ∣ 2*y^3 + 5*y^2*z + 3*y*z^2 - 2*z^3 := by
@@ -237,7 +216,7 @@ lemma even_aux (n : ℕ) (hn : n = 3) (θ : 𝓞 K) :
   have := Algebra.discr_of_matrix_mulVec eO N
   rw [← hvec, discr_eO, hdet] at this
   rw [this]
-  exact Dvd.dvd.mul_right (Dvd.dvd.pow (even_poly y z) (by norm_num)) _
+  exact (Dvd.dvd.pow (even_poly y z) (by norm_num)).mul_right _
 
 
 end MO239490
