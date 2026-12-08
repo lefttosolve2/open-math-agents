@@ -1,29 +1,18 @@
 import OMAStatements.S_mo_459015
 open Finset
--- Problem: MathOverflow 459015, deficiency version of Hall's theorem (Ore / Koenig).
--- (=>) the matched part of S injects into N(S), and S minus the matched set has at most n - k elements.
--- (<=) add n - k dummy vertices on the Y side, joined to every x. The deficiency condition is Hall's
--- condition for this graph, so Hall's theorem gives an injection g of X into Y + dummies along edges.
--- At most n - k vertices go to dummies, so at least k go into Y: any k of them form the matching.
 
 theorem OMA.solution : type_of% @OMA.S_mo_459015.main := by
   intro X Y _ _ _ _ E _ n k hX hY hk
   classical
   constructor
   · rintro ⟨S0, hS0, f, hinj, hE⟩ S
-    have h1 : (S ∩ S0).card ≤ (univ.filter fun y => ∃ x ∈ S, E x y).card := by
-      rw [← card_image_of_injOn (hinj.mono (by intro x hx; exact (mem_inter.mp hx).2))]
-      apply card_le_card
-      intro y hy
-      obtain ⟨x, hx, rfl⟩ := mem_image.mp hy
-      have hx' := mem_inter.mp hx
-      simp only [mem_filter, mem_univ, true_and]
-      exact ⟨x, hx'.1, hE x hx'.2⟩
+    have h1 : (S ∩ S0).card ≤ (univ.filter fun y => ∃ x ∈ S, E x y).card :=
+      card_le_card_of_injOn f (fun x hx => by
+        have hx' := mem_inter.mp hx
+        simpa using ⟨x, hx'.1, hE x hx'.2⟩) (hinj.mono fun x hx => (mem_inter.mp hx).2)
     have h2 : (S \ S0).card ≤ n - k := by
-      have : (S \ S0).card ≤ (univ \ S0).card :=
-        card_le_card (sdiff_subset_sdiff (subset_univ S) le_rfl)
-      rw [card_univ_sdiff, hX, hS0] at this
-      exact this
+      have := card_le_card (sdiff_subset_sdiff (subset_univ S) (le_refl S0))
+      rwa [card_univ_sdiff, hX, hS0] at this
     have h3 := card_inter_add_card_sdiff S S0
     omega
   · intro hH
@@ -69,16 +58,13 @@ theorem OMA.solution : type_of% @OMA.S_mo_459015.main := by
     have e : X ≃ Y := Fintype.equivOfCardEq (hX.trans hY.symm)
     refine ⟨S, hSk, fun x => Sum.elim id (fun _ => e x) (g x), ?_, ?_⟩
     · intro x hx x' hx' hxx
-      have hl := (mem_filter.mp (hSS1 hx)).2
-      have hl' := (mem_filter.mp (hSS1 hx')).2
-      obtain ⟨y, hy⟩ := Sum.isLeft_iff.mp hl
-      obtain ⟨y', hy'⟩ := Sum.isLeft_iff.mp hl'
+      obtain ⟨y, hy⟩ := Sum.isLeft_iff.mp (mem_filter.mp (hSS1 hx)).2
+      obtain ⟨y', hy'⟩ := Sum.isLeft_iff.mp (mem_filter.mp (hSS1 hx')).2
       simp only [hy, hy', Sum.elim_inl, id] at hxx
       apply hg
       rw [hy, hy', hxx]
     · intro x hx
-      have hl := (mem_filter.mp (hSS1 hx)).2
-      obtain ⟨y, hy⟩ := Sum.isLeft_iff.mp hl
+      obtain ⟨y, hy⟩ := Sum.isLeft_iff.mp (mem_filter.mp (hSS1 hx)).2
       have := hgt x
       rw [hy] at this
       simp only [t, inl_mem_disjSum, mem_filter, mem_univ, true_and] at this
