@@ -1,5 +1,9 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H2_R2_H1_R1_H1_R1
 import Mathlib.NumberTheory.LucasPrimality
+set_option maxHeartbeats 4000000 in
+section
+set_option maxRecDepth 32768 in
+section
 
 /-!
 # Prime support and exponent phases for a single factor 43
@@ -12,7 +16,6 @@ supplier is at least 4637.
 
 The certificate method for large primes comes from ElevenPratt. The
 successor forest and the one-3 mass bound build on the accepted #48327
-parent, including @npnelson's initial saturation argument. The Fermat
 prime factors are also listed at https://www.fermatsearch.org/factors/faclist.php .
 -/
 
@@ -40,18 +43,12 @@ The Lucas verifier below uses the binary certificate method of ElevenPratt. -/
 namespace OMA.Thirteen43
 open Finset
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 abbrev Balance (a : ℕ) (U : Finset ℕ) : Prop :=
   (2^a+1)*2^19*(∏p∈U,(p+1))=2^(a+1)*(3^8*43)*(∏p∈U,p)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 abbrev Allowed (p : ℕ) : Prop :=
   p.Prime ∧ p≠2 ∧ p≠11 ∧ p≠43 ∧ p∉({3,5,7,13,17,19,103,617,398581} : Finset ℕ)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem support {a c : ℕ} {U : Finset ℕ} (pr : ∀p∈U, Allowed p)
     (bal : Balance a U) (pc : c.Prime) (cop : Nat.Coprime c (2*3*43))
     (dv : c∣(2^a+1)*2^19*(∏p∈U,(p+1))) : c∈U := by
@@ -69,22 +66,16 @@ private theorem support {a c : ℕ} {U : Finset ℕ} (pr : ∀p∈U, Allowed p)
   obtain ⟨p,mem,div⟩ := pc.prime.exists_mem_finset_dvd inProd
   exact ((Nat.prime_dvd_prime_iff_eq pc (pr p mem).1).mp div) ▸ mem
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 theorem seed_mem {a c : ℕ} {U : Finset ℕ} (pr : ∀p∈U, Allowed p)
     (bal : Balance a U) (pc : c.Prime) (cop : Nat.Coprime c (2*3*43))
     (dv : c∣2^a+1) : c∈U :=
   support pr bal pc cop ((dv.mul_right _).mul_right _)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 theorem child_mem {a c p : ℕ} {U : Finset ℕ} (pr : ∀q∈U, Allowed q)
     (bal : Balance a U) (pc : c.Prime) (cop : Nat.Coprime c (2*3*43))
     (mem : p∈U) (dv : c∣p+1) : c∈U :=
   support pr bal pc cop ((dv.trans (Finset.dvd_prod_of_mem (fun r : ℕ => r+1) mem)).mul_left _)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 theorem odd_seed {a d q : ℕ} (residue : a%(2*d)=d) (part : q∣2^d+1) : q∣2^a+1 := by
   have h : a = d*(2*(a/(2*d))+1) := by
     calc
@@ -94,21 +85,15 @@ theorem odd_seed {a d q : ℕ} (residue : a%(2*d)=d) (part : q∣2^d+1) : q∣2^
   rw [h,pow_mul]
   exact part.trans (by simpa using odd.nat_add_dvd_pow_add_pow (2^d) 1)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private def repeatedSquare (q : ℕ) : ℕ → ℕ
   | 0 => 2%q
   | k+1 => let r := repeatedSquare q k; (r*r)%q
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem repeatedSquare_spec (q k : ℕ) : 2^(2^k)%q=repeatedSquare q k := by
   induction k with
   | zero => simp [repeatedSquare]
   | succ k ih => rw [pow_succ 2,pow_mul,pow_two,Nat.mul_mod,ih]; rfl
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 theorem fermat_witness {q k : ℕ} (check : (repeatedSquare q k + 1)%q=0) :
     q∣2^(2^k)+1 := by
   apply Nat.dvd_of_mod_eq_zero
@@ -117,8 +102,6 @@ theorem fermat_witness {q k : ℕ} (check : (repeatedSquare q k + 1)%q=0) :
 
 namespace Pratt
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem fold_sound (p g : ℕ) (bits : List Bool) (e v : ℕ)
     (hv : (v : ZMod p)=(g : ZMod p)^e) :
     ((bits.foldl (fun z b => z*z*(if b then g else 1)%p) v : ℕ) : ZMod p) =
@@ -131,8 +114,6 @@ private theorem fold_sound (p g : ℕ) (bits : List Bool) (e v : ℕ)
     rw [ZMod.natCast_mod]
     cases b <;> simp [hv,Nat.mul_comm 2 e,pow_add,pow_mul,pow_two]
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 theorem checked_pow {p g e r : ℕ} (bits : List Bool)
     (he : bits.foldl (fun n b => 2*n+(if b then 1 else 0)) 0 = e)
     (hr : bits.foldl (fun z b => z*z*(if b then g else 1)%p) 1 = r) :
@@ -141,8 +122,6 @@ theorem checked_pow {p g e r : ℕ} (bits : List Bool)
   rw [he,hr] at h
   exact h.symm
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 theorem binary_pow {p g e r : ℕ} (width : ℕ)
     (he : ((List.range width).reverse.map (fun i => e.testBit i)).foldl
       (fun n b => 2*n+(if b then 1 else 0)) 0 = e)
@@ -150,8 +129,6 @@ theorem binary_pow {p g e r : ℕ} (width : ℕ)
       (fun z b => z*z*(if b then g else 1)%p) 1 = r) : (g : ZMod p)^e = r :=
   checked_pow _ he hr
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 theorem certify {p g : ℕ} (fs : List ℕ) (hf : fs.prod=p-1)
     (one : (g : ZMod p)^(p-1)=1)
     (steps : ∀ r∈fs, r.Prime ∧ (g : ZMod p)^((p-1)/r)≠1) : p.Prime := by
@@ -167,37 +144,20 @@ end OMA.Thirteen43
 namespace OMA.Thirteen43
 open Finset
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem indexPrime19 : Nat.Prime 19 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem indexPrime2 : Nat.Prime 2 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem indexPrime3 : Nat.Prime 3 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem indexPrime7 : Nat.Prime 7 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem indexPrime127 : Nat.Prime 127 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem indexPrime337 : Nat.Prime 337 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem indexPrime5419 : Nat.Prime 5419 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem indexPrime4363953127297 : Nat.Prime 4363953127297 := by
   let fs : List ℕ := [2,2,2,2,2,2,2,3,7,7,127,337,5419]
   refine Pratt.certify (p:=4363953127297) (g:=5) fs (by decide +kernel) ?_ ?_
@@ -225,8 +185,6 @@ private theorem indexPrime4363953127297 : Nat.Prime 4363953127297 := by
       decide +kernel
 
 /- An odd multiple of 49 would force the forbidden successor 19. -/
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 theorem odd_no_49 {a : ℕ} {U : Finset ℕ} (pr : ∀p∈U, Allowed p)
     (bal : Balance a U) (odd : Odd a) : ¬49∣a := by
   intro div
@@ -235,8 +193,6 @@ theorem odd_no_49 {a : ℕ} {U : Finset ℕ} (pr : ∀p∈U, Allowed p)
   have h0 := seed_mem pr bal indexPrime4363953127297 (by decide) (odd_seed residue (by decide +kernel : 4363953127297∣2^49+1))
   have h1 := child_mem pr bal indexPrime19 (by decide) h0 (by decide)
   exact (pr _ h1).2.2.2.2 (by decide)
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 theorem seed_43_index {a : ℕ} (seed : 43∣2^a+1) : a%14=7 := by
   have cycle : 2^a ≡ 2^(a%14) [MOD 43] := by
     calc 2^a = (2^14)^(a/14)*2^(a%14) := by rw [← pow_mul,← pow_add,Nat.div_add_mod]
@@ -247,8 +203,6 @@ theorem seed_43_index {a : ℕ} (seed : 43∣2^a+1) : a%14=7 := by
   exact lookup ⟨a%14,by omega⟩ div
 
 /- Physical inputs for splitting the source at its first factor 2^u+1. -/
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 theorem large_quotient {a : ℕ} {U : Finset ℕ} (pr : ∀p∈U, Allowed p)
     (bal : Balance a U) (floor : 16≤a)
     (sieve : ∀d∈({21,35,63,77,91}:Finset ℕ),a%(2*d)≠d) (seed : 43∣2^a+1) :
@@ -278,61 +232,32 @@ end OMA.Thirteen43
 namespace OMA.Thirteen43
 open Finset
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime5 : Nat.Prime 5 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime7 : Nat.Prime 7 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime13 : Nat.Prime 13 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime17 : Nat.Prime 17 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime19 : Nat.Prime 19 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime59 : Nat.Prime 59 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime67 : Nat.Prime 67 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime113 : Nat.Prime 113 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime1259 : Nat.Prime 1259 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime11621 : Nat.Prime 11621 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime2 : Nat.Prime 2 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime3 : Nat.Prime 3 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime23 : Nat.Prime 23 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime36709 : Nat.Prime 36709 := by
   let fs : List ℕ := [2,2,3,7,19,23]
   refine Pratt.certify (p:=36709) (g:=2) fs (by decide +kernel) ?_ ?_
@@ -356,17 +281,10 @@ private theorem firstPrime36709 : Nat.Prime 36709 := by
       rw [Pratt.binary_pow (p:=36709) (g:=2) (r:=34566) 11 (by decide +kernel) (by decide +kernel)]
       decide +kernel
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime41 : Nat.Prime 41 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime463 : Nat.Prime 463 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime37967 : Nat.Prime 37967 := by
   let fs : List ℕ := [2,41,463]
   refine Pratt.certify (p:=37967) (g:=5) fs (by decide +kernel) ?_ ?_
@@ -384,9 +302,6 @@ private theorem firstPrime37967 : Nat.Prime 37967 := by
       rw [Pratt.binary_pow (p:=37967) (g:=5) (r:=9084) 7 (by decide +kernel) (by decide +kernel)]
       decide +kernel
 
-set_option maxRecDepth 32768 in
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime114689 : Nat.Prime 114689 := by
   let fs : List ℕ := [2,2,2,2,2,2,2,2,2,2,2,2,2,2,7]
   refine Pratt.certify (p:=114689) (g:=3) fs (by decide +kernel) ?_ ?_
@@ -401,9 +316,6 @@ private theorem firstPrime114689 : Nat.Prime 114689 := by
       rw [Pratt.binary_pow (p:=114689) (g:=3) (r:=72185) 15 (by decide +kernel) (by decide +kernel)]
       decide +kernel
 
-set_option maxRecDepth 32768 in
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime319489 : Nat.Prime 319489 := by
   let fs : List ℕ := [2,2,2,2,2,2,2,2,2,2,2,2,2,3,13]
   refine Pratt.certify (p:=319489) (g:=23) fs (by decide +kernel) ?_ ?_
@@ -421,13 +333,8 @@ private theorem firstPrime319489 : Nat.Prime 319489 := by
       rw [Pratt.binary_pow (p:=319489) (g:=23) (r:=26620) 15 (by decide +kernel) (by decide +kernel)]
       decide +kernel
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime37 : Nat.Prime 37 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime2424833 : Nat.Prime 2424833 := by
   let fs : List ℕ := [2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,37]
   refine Pratt.certify (p:=2424833) (g:=3) fs (by decide +kernel) ?_ ?_
@@ -442,9 +349,6 @@ private theorem firstPrime2424833 : Nat.Prime 2424833 := by
       rw [Pratt.binary_pow (p:=2424833) (g:=3) (r:=2139377) 17 (by decide +kernel) (by decide +kernel)]
       decide +kernel
 
-set_option maxRecDepth 32768 in
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime13631489 : Nat.Prime 13631489 := by
   let fs : List ℕ := [2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,13]
   refine Pratt.certify (p:=13631489) (g:=15) fs (by decide +kernel) ?_ ?_
@@ -459,13 +363,8 @@ private theorem firstPrime13631489 : Nat.Prime 13631489 := by
       rw [Pratt.binary_pow (p:=13631489) (g:=15) (r:=5216385) 21 (by decide +kernel) (by decide +kernel)]
       decide +kernel
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime11131 : Nat.Prime 11131 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime45592577 : Nat.Prime 45592577 := by
   let fs : List ℕ := [2,2,2,2,2,2,2,2,2,2,2,2,11131]
   refine Pratt.certify (p:=45592577) (g:=3) fs (by decide +kernel) ?_ ?_
@@ -480,9 +379,6 @@ private theorem firstPrime45592577 : Nat.Prime 45592577 := by
       rw [Pratt.binary_pow (p:=45592577) (g:=3) (r:=6181419) 13 (by decide +kernel) (by decide +kernel)]
       decide +kernel
 
-set_option maxRecDepth 32768 in
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime825753601 : Nat.Prime 825753601 := by
   let fs : List ℕ := [2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,3,3,5,5,7]
   refine Pratt.certify (p:=825753601) (g:=23) fs (by decide +kernel) ?_ ?_
@@ -503,13 +399,8 @@ private theorem firstPrime825753601 : Nat.Prime 825753601 := by
       rw [Pratt.binary_pow (p:=825753601) (g:=23) (r:=709772069) 27 (by decide +kernel) (by decide +kernel)]
       decide +kernel
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime193 : Nat.Prime 193 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime1214251009 : Nat.Prime 1214251009 := by
   let fs : List ℕ := [2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,3,193]
   refine Pratt.certify (p:=1214251009) (g:=7) fs (by decide +kernel) ?_ ?_
@@ -527,13 +418,8 @@ private theorem firstPrime1214251009 : Nat.Prime 1214251009 := by
       rw [Pratt.binary_pow (p:=1214251009) (g:=7) (r:=566651089) 23 (by decide +kernel) (by decide +kernel)]
       decide +kernel
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime1201 : Nat.Prime 1201 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime33629 : Nat.Prime 33629 := by
   let fs : List ℕ := [2,2,7,1201]
   refine Pratt.certify (p:=33629) (g:=2) fs (by decide +kernel) ?_ ?_
@@ -551,9 +437,6 @@ private theorem firstPrime33629 : Nat.Prime 33629 := by
       rw [Pratt.binary_pow (p:=33629) (g:=2) (r:=8778) 5 (by decide +kernel) (by decide +kernel)]
       decide +kernel
 
-set_option maxRecDepth 32768 in
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime70525124609 : Nat.Prime 70525124609 := by
   let fs : List ℕ := [2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,33629]
   refine Pratt.certify (p:=70525124609) (g:=3) fs (by decide +kernel) ?_ ?_
@@ -568,21 +451,12 @@ private theorem firstPrime70525124609 : Nat.Prime 70525124609 := by
       rw [Pratt.binary_pow (p:=70525124609) (g:=3) (r:=41758406289) 22 (by decide +kernel) (by decide +kernel)]
       decide +kernel
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime11 : Nat.Prime 11 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime103 : Nat.Prime 103 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime1217 : Nat.Prime 1217 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime752107 : Nat.Prime 752107 := by
   let fs : List ℕ := [2,3,103,1217]
   refine Pratt.certify (p:=752107) (g:=2) fs (by decide +kernel) ?_ ?_
@@ -603,9 +477,6 @@ private theorem firstPrime752107 : Nat.Prime 752107 := by
       rw [Pratt.binary_pow (p:=752107) (g:=2) (r:=746396) 10 (by decide +kernel) (by decide +kernel)]
       decide +kernel
 
-set_option maxRecDepth 32768 in
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime2710954639361 : Nat.Prime 2710954639361 := by
   let fs : List ℕ := [2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,5,11,752107]
   refine Pratt.certify (p:=2710954639361) (g:=3) fs (by decide +kernel) ?_ ?_
@@ -626,17 +497,10 @@ private theorem firstPrime2710954639361 : Nat.Prime 2710954639361 := by
       rw [Pratt.binary_pow (p:=2710954639361) (g:=3) (r:=213065350207) 22 (by decide +kernel) (by decide +kernel)]
       decide +kernel
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime503 : Nat.Prime 503 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime15643 : Nat.Prime 15643 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime57457 : Nat.Prime 57457 := by
   let fs : List ℕ := [2,2,2,2,3,3,3,7,19]
   refine Pratt.certify (p:=57457) (g:=5) fs (by decide +kernel) ?_ ?_
@@ -657,9 +521,6 @@ private theorem firstPrime57457 : Nat.Prime 57457 := by
       rw [Pratt.binary_pow (p:=57457) (g:=5) (r:=13776) 12 (by decide +kernel) (by decide +kernel)]
       decide +kernel
 
-set_option maxRecDepth 32768 in
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime13562889751591 : Nat.Prime 13562889751591 := by
   let fs : List ℕ := [2,3,5,503,15643,57457]
   refine Pratt.certify (p:=13562889751591) (g:=6) fs (by decide +kernel) ?_ ?_
@@ -686,17 +547,10 @@ private theorem firstPrime13562889751591 : Nat.Prime 13562889751591 := by
       rw [Pratt.binary_pow (p:=13562889751591) (g:=6) (r:=2259943784594) 28 (by decide +kernel) (by decide +kernel)]
       decide +kernel
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime449 : Nat.Prime 449 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime1571 : Nat.Prime 1571 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime2821517 : Nat.Prime 2821517 := by
   let fs : List ℕ := [2,2,449,1571]
   refine Pratt.certify (p:=2821517) (g:=2) fs (by decide +kernel) ?_ ?_
@@ -714,9 +568,6 @@ private theorem firstPrime2821517 : Nat.Prime 2821517 := by
       rw [Pratt.binary_pow (p:=2821517) (g:=2) (r:=2248667) 11 (by decide +kernel) (by decide +kernel)]
       decide +kernel
 
-set_option maxRecDepth 32768 in
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime31065037602817 : Nat.Prime 31065037602817 := by
   let fs : List ℕ := [2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,3,7,2821517]
   refine Pratt.certify (p:=31065037602817) (g:=5) fs (by decide +kernel) ?_ ?_
@@ -737,21 +588,12 @@ private theorem firstPrime31065037602817 : Nat.Prime 31065037602817 := by
       rw [Pratt.binary_pow (p:=31065037602817) (g:=5) (r:=23804604093954) 24 (by decide +kernel) (by decide +kernel)]
       decide +kernel
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime18773 : Nat.Prime 18773 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime1013 : Nat.Prime 1013 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime71 : Nat.Prime 71 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime75403 : Nat.Prime 75403 := by
   let fs : List ℕ := [2,3,3,59,71]
   refine Pratt.certify (p:=75403) (g:=3) fs (by decide +kernel) ?_ ?_
@@ -772,9 +614,6 @@ private theorem firstPrime75403 : Nat.Prime 75403 := by
       rw [Pratt.binary_pow (p:=75403) (g:=3) (r:=6569) 11 (by decide +kernel) (by decide +kernel)]
       decide +kernel
 
-set_option maxRecDepth 32768 in
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime611065913 : Nat.Prime 611065913 := by
   let fs : List ℕ := [2,2,2,1013,75403]
   refine Pratt.certify (p:=611065913) (g:=3) fs (by decide +kernel) ?_ ?_
@@ -792,9 +631,6 @@ private theorem firstPrime611065913 : Nat.Prime 611065913 := by
       rw [Pratt.binary_pow (p:=611065913) (g:=3) (r:=306963438) 13 (by decide +kernel) (by decide +kernel)]
       decide +kernel
 
-set_option maxRecDepth 32768 in
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime206487726925483 : Nat.Prime 206487726925483 := by
   let fs : List ℕ := [2,3,3,18773,611065913]
   refine Pratt.certify (p:=206487726925483) (g:=2) fs (by decide +kernel) ?_ ?_
@@ -815,21 +651,12 @@ private theorem firstPrime206487726925483 : Nat.Prime 206487726925483 := by
       rw [Pratt.binary_pow (p:=206487726925483) (g:=2) (r:=51630314293860) 19 (by decide +kernel) (by decide +kernel)]
       decide +kernel
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime157 : Nat.Prime 157 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime719 : Nat.Prime 719 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime16747 : Nat.Prime 16747 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime3853149761 : Nat.Prime 3853149761 := by
   let fs : List ℕ := [2,2,2,2,2,2,5,719,16747]
   refine Pratt.certify (p:=3853149761) (g:=6) fs (by decide +kernel) ?_ ?_
@@ -850,9 +677,6 @@ private theorem firstPrime3853149761 : Nat.Prime 3853149761 := by
       rw [Pratt.binary_pow (p:=3853149761) (g:=6) (r:=3140195378) 18 (by decide +kernel) (by decide +kernel)]
       decide +kernel
 
-set_option maxRecDepth 32768 in
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime1238926361552897 : Nat.Prime 1238926361552897 := by
   let fs : List ℕ := [2,2,2,2,2,2,2,2,2,2,2,157,3853149761]
   refine Pratt.certify (p:=1238926361552897) (g:=3) fs (by decide +kernel) ?_ ?_
@@ -870,17 +694,10 @@ private theorem firstPrime1238926361552897 : Nat.Prime 1238926361552897 := by
       rw [Pratt.binary_pow (p:=1238926361552897) (g:=3) (r:=437771075092802) 19 (by decide +kernel) (by decide +kernel)]
       decide +kernel
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime181 : Nat.Prime 181 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime823 : Nat.Prime 823 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime52673 : Nat.Prime 52673 := by
   let fs : List ℕ := [2,2,2,2,2,2,823]
   refine Pratt.certify (p:=52673) (g:=3) fs (by decide +kernel) ?_ ?_
@@ -895,9 +712,6 @@ private theorem firstPrime52673 : Nat.Prime 52673 := by
       rw [Pratt.binary_pow (p:=52673) (g:=3) (r:=26011) 7 (by decide +kernel) (by decide +kernel)]
       decide +kernel
 
-set_option maxRecDepth 32768 in
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime1896229 : Nat.Prime 1896229 := by
   let fs : List ℕ := [2,2,3,3,52673]
   refine Pratt.certify (p:=1896229) (g:=2) fs (by decide +kernel) ?_ ?_
@@ -915,9 +729,6 @@ private theorem firstPrime1896229 : Nat.Prime 1896229 := by
       rw [Pratt.binary_pow (p:=1896229) (g:=2) (r:=137776) 6 (by decide +kernel) (by decide +kernel)]
       decide +kernel
 
-set_option maxRecDepth 32768 in
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime18533742247 : Nat.Prime 18533742247 := by
   let fs : List ℕ := [2,3,3,3,181,1896229]
   refine Pratt.certify (p:=18533742247) (g:=6) fs (by decide +kernel) ?_ ?_
@@ -938,9 +749,6 @@ private theorem firstPrime18533742247 : Nat.Prime 18533742247 := by
       rw [Pratt.binary_pow (p:=18533742247) (g:=6) (r:=16378712013) 14 (by decide +kernel) (by decide +kernel)]
       decide +kernel
 
-set_option maxRecDepth 32768 in
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime116503103764643 : Nat.Prime 116503103764643 := by
   let fs : List ℕ := [2,7,449,18533742247]
   refine Pratt.certify (p:=116503103764643) (g:=2) fs (by decide +kernel) ?_ ?_
@@ -961,9 +769,6 @@ private theorem firstPrime116503103764643 : Nat.Prime 116503103764643 := by
       rw [Pratt.binary_pow (p:=116503103764643) (g:=2) (r:=65489195555553) 13 (by decide +kernel) (by decide +kernel)]
       decide +kernel
 
-set_option maxRecDepth 32768 in
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem firstPrime59649589127497217 : Nat.Prime 59649589127497217 := by
   let fs : List ℕ := [2,2,2,2,2,2,2,2,2,116503103764643]
   refine Pratt.certify (p:=59649589127497217) (g:=3) fs (by decide +kernel) ?_ ?_
@@ -978,8 +783,6 @@ private theorem firstPrime59649589127497217 : Nat.Prime 59649589127497217 := by
       rw [Pratt.binary_pow (p:=59649589127497217) (g:=3) (r:=20416608684428934) 10 (by decide +kernel) (by decide +kernel)]
       decide +kernel
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem no7 {a : ℕ} {U : Finset ℕ} (pr : ∀p∈U, Allowed p) (bal : Balance a U) : a%(2*2^7)≠2^7 := by
   intro residue
   have h0 := seed_mem pr bal firstPrime59649589127497217 (by decide) (odd_seed residue (fermat_witness (q:=59649589127497217) (k:=7) (by decide +kernel)))
@@ -988,8 +791,6 @@ private theorem no7 {a : ℕ} {U : Finset ℕ} (pr : ∀p∈U, Allowed p) (bal :
   have h3 := child_mem pr bal firstPrime7 (by decide) h2 (by decide)
   exact (pr _ h3).2.2.2.2 (by decide)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem no8 {a : ℕ} {U : Finset ℕ} (pr : ∀p∈U, Allowed p) (bal : Balance a U) : a%(2*2^8)≠2^8 := by
   intro residue
   have h0 := seed_mem pr bal firstPrime1238926361552897 (by decide) (odd_seed residue (fermat_witness (q:=1238926361552897) (k:=8) (by decide +kernel)))
@@ -998,8 +799,6 @@ private theorem no8 {a : ℕ} {U : Finset ℕ} (pr : ∀p∈U, Allowed p) (bal :
   have h3 := child_mem pr bal firstPrime13 (by decide) h2 (by decide)
   exact (pr _ h3).2.2.2.2 (by decide)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem no9 {a : ℕ} {U : Finset ℕ} (pr : ∀p∈U, Allowed p) (bal : Balance a U) : a%(2*2^9)≠2^9 := by
   intro residue
   have h0 := seed_mem pr bal firstPrime2424833 (by decide) (odd_seed residue (fermat_witness (q:=2424833) (k:=9) (by decide +kernel)))
@@ -1007,8 +806,6 @@ private theorem no9 {a : ℕ} {U : Finset ℕ} (pr : ∀p∈U, Allowed p) (bal :
   have h2 := child_mem pr bal firstPrime5 (by decide) h1 (by decide)
   exact (pr _ h2).2.2.2.2 (by decide)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem no10 {a : ℕ} {U : Finset ℕ} (pr : ∀p∈U, Allowed p) (bal : Balance a U) : a%(2*2^10)≠2^10 := by
   intro residue
   have h0 := seed_mem pr bal firstPrime45592577 (by decide) (odd_seed residue (fermat_witness (q:=45592577) (k:=10) (by decide +kernel)))
@@ -1016,24 +813,18 @@ private theorem no10 {a : ℕ} {U : Finset ℕ} (pr : ∀p∈U, Allowed p) (bal 
   have h2 := child_mem pr bal firstPrime5 (by decide) h1 (by decide)
   exact (pr _ h2).2.2.2.2 (by decide)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem no11 {a : ℕ} {U : Finset ℕ} (pr : ∀p∈U, Allowed p) (bal : Balance a U) : a%(2*2^11)≠2^11 := by
   intro residue
   have h0 := seed_mem pr bal firstPrime319489 (by decide) (odd_seed residue (fermat_witness (q:=319489) (k:=11) (by decide +kernel)))
   have h1 := child_mem pr bal firstPrime5 (by decide) h0 (by decide)
   exact (pr _ h1).2.2.2.2 (by decide)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem no12 {a : ℕ} {U : Finset ℕ} (pr : ∀p∈U, Allowed p) (bal : Balance a U) : a%(2*2^12)≠2^12 := by
   intro residue
   have h0 := seed_mem pr bal firstPrime114689 (by decide) (odd_seed residue (fermat_witness (q:=114689) (k:=12) (by decide +kernel)))
   have h1 := child_mem pr bal firstPrime5 (by decide) h0 (by decide)
   exact (pr _ h1).2.2.2.2 (by decide)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem no13 {a : ℕ} {U : Finset ℕ} (pr : ∀p∈U, Allowed p) (bal : Balance a U) : a%(2*2^13)≠2^13 := by
   intro residue
   have h0 := seed_mem pr bal firstPrime2710954639361 (by decide) (odd_seed residue (fermat_witness (q:=2710954639361) (k:=13) (by decide +kernel)))
@@ -1041,16 +832,12 @@ private theorem no13 {a : ℕ} {U : Finset ℕ} (pr : ∀p∈U, Allowed p) (bal 
   have h2 := child_mem pr bal firstPrime5 (by decide) h1 (by decide)
   exact (pr _ h2).2.2.2.2 (by decide)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem no15 {a : ℕ} {U : Finset ℕ} (pr : ∀p∈U, Allowed p) (bal : Balance a U) : a%(2*2^15)≠2^15 := by
   intro residue
   have h0 := seed_mem pr bal firstPrime1214251009 (by decide) (odd_seed residue (fermat_witness (q:=1214251009) (k:=15) (by decide +kernel)))
   have h1 := child_mem pr bal firstPrime5 (by decide) h0 (by decide)
   exact (pr _ h1).2.2.2.2 (by decide)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem no16 {a : ℕ} {U : Finset ℕ} (pr : ∀p∈U, Allowed p) (bal : Balance a U) : a%(2*2^16)≠2^16 := by
   intro residue
   have h0 := seed_mem pr bal firstPrime825753601 (by decide) (odd_seed residue (fermat_witness (q:=825753601) (k:=16) (by decide +kernel)))
@@ -1058,8 +845,6 @@ private theorem no16 {a : ℕ} {U : Finset ℕ} (pr : ∀p∈U, Allowed p) (bal 
   have h2 := child_mem pr bal firstPrime19 (by decide) h1 (by decide)
   exact (pr _ h2).2.2.2.2 (by decide)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem no17 {a : ℕ} {U : Finset ℕ} (pr : ∀p∈U, Allowed p) (bal : Balance a U) : a%(2*2^17)≠2^17 := by
   intro residue
   have h0 := seed_mem pr bal firstPrime31065037602817 (by decide) (odd_seed residue (fermat_witness (q:=31065037602817) (k:=17) (by decide +kernel)))
@@ -1067,24 +852,18 @@ private theorem no17 {a : ℕ} {U : Finset ℕ} (pr : ∀p∈U, Allowed p) (bal 
   have h2 := child_mem pr bal firstPrime17 (by decide) h1 (by decide)
   exact (pr _ h2).2.2.2.2 (by decide)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem no18 {a : ℕ} {U : Finset ℕ} (pr : ∀p∈U, Allowed p) (bal : Balance a U) : a%(2*2^18)≠2^18 := by
   intro residue
   have h0 := seed_mem pr bal firstPrime13631489 (by decide) (odd_seed residue (fermat_witness (q:=13631489) (k:=18) (by decide +kernel)))
   have h1 := child_mem pr bal firstPrime5 (by decide) h0 (by decide)
   exact (pr _ h1).2.2.2.2 (by decide)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem no19 {a : ℕ} {U : Finset ℕ} (pr : ∀p∈U, Allowed p) (bal : Balance a U) : a%(2*2^19)≠2^19 := by
   intro residue
   have h0 := seed_mem pr bal firstPrime70525124609 (by decide) (odd_seed residue (fermat_witness (q:=70525124609) (k:=19) (by decide +kernel)))
   have h1 := child_mem pr bal firstPrime5 (by decide) h0 (by decide)
   exact (pr _ h1).2.2.2.2 (by decide)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 theorem excluded_fermat_indices {a : ℕ} {U : Finset ℕ} (pr : ∀p∈U, Allowed p) (bal : Balance a U) :
     ∀k∈({7,8,9,10,11,12,13,15,16,17,18,19} : Finset ℕ), a%(2*2^k)≠2^k := by
   intro k hk
@@ -1108,37 +887,20 @@ end OMA.Thirteen43
 namespace OMA.Thirteen43
 open Finset
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem fourteenPrime11 : Nat.Prime 11 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem fourteenPrime2551 : Nat.Prime 2551 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem fourteenPrime2 : Nat.Prime 2 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem fourteenPrime3 : Nat.Prime 3 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem fourteenPrime7 : Nat.Prime 7 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem fourteenPrime13 : Nat.Prime 13 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem fourteenPrime1571 : Nat.Prime 1571 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem fourteenPrime1715533 : Nat.Prime 1715533 := by
   let fs : List ℕ := [2,2,3,7,13,1571]
   refine Pratt.certify (p:=1715533) (g:=11) fs (by decide +kernel) ?_ ?_
@@ -1162,9 +924,6 @@ private theorem fourteenPrime1715533 : Nat.Prime 1715533 := by
       rw [Pratt.binary_pow (p:=1715533) (g:=11) (r:=497554) 11 (by decide +kernel) (by decide +kernel)]
       decide +kernel
 
-set_option maxRecDepth 32768 in
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem fourteenPrime603867617 : Nat.Prime 603867617 := by
   let fs : List ℕ := [2,2,2,2,2,11,1715533]
   refine Pratt.certify (p:=603867617) (g:=3) fs (by decide +kernel) ?_ ?_
@@ -1182,29 +941,16 @@ private theorem fourteenPrime603867617 : Nat.Prime 603867617 := by
       rw [Pratt.binary_pow (p:=603867617) (g:=3) (r:=321754386) 9 (by decide +kernel) (by decide +kernel)]
       decide +kernel
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem fourteenPrime5 : Nat.Prime 5 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem fourteenPrime127 : Nat.Prime 127 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem fourteenPrime17 : Nat.Prime 17 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem fourteenPrime31 : Nat.Prime 31 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem fourteenPrime401 : Nat.Prime 401 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem fourteenPrime845309 : Nat.Prime 845309 := by
   let fs : List ℕ := [2,2,17,31,401]
   refine Pratt.certify (p:=845309) (g:=2) fs (by decide +kernel) ?_ ?_
@@ -1225,9 +971,6 @@ private theorem fourteenPrime845309 : Nat.Prime 845309 := by
       rw [Pratt.binary_pow (p:=845309) (g:=2) (r:=843811) 12 (by decide +kernel) (by decide +kernel)]
       decide +kernel
 
-set_option maxRecDepth 32768 in
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem fourteenPrime9661881871 : Nat.Prime 9661881871 := by
   let fs : List ℕ := [2,3,3,5,127,845309]
   refine Pratt.certify (p:=9661881871) (g:=11) fs (by decide +kernel) ?_ ?_
@@ -1251,13 +994,8 @@ private theorem fourteenPrime9661881871 : Nat.Prime 9661881871 := by
       rw [Pratt.binary_pow (p:=9661881871) (g:=11) (r:=41311167) 14 (by decide +kernel) (by decide +kernel)]
       decide +kernel
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem fourteenPrime941 : Nat.Prime 941 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem fourteenPrime553309 : Nat.Prime 553309 := by
   let fs : List ℕ := [2,2,3,7,7,941]
   refine Pratt.certify (p:=553309) (g:=6) fs (by decide +kernel) ?_ ?_
@@ -1278,9 +1016,6 @@ private theorem fourteenPrime553309 : Nat.Prime 553309 := by
       rw [Pratt.binary_pow (p:=553309) (g:=6) (r:=162011) 10 (by decide +kernel) (by decide +kernel)]
       decide +kernel
 
-set_option maxRecDepth 32768 in
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem fourteenPrime9959563 : Nat.Prime 9959563 := by
   let fs : List ℕ := [2,3,3,553309]
   refine Pratt.certify (p:=9959563) (g:=2) fs (by decide +kernel) ?_ ?_
@@ -1298,29 +1033,16 @@ private theorem fourteenPrime9959563 : Nat.Prime 9959563 := by
       rw [Pratt.binary_pow (p:=9959563) (g:=2) (r:=262144) 5 (by decide +kernel) (by decide +kernel)]
       decide +kernel
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem fourteenPrime1439 : Nat.Prime 1439 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem fourteenPrime3463 : Nat.Prime 3463 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem fourteenPrime2833 : Nat.Prime 2833 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem fourteenPrime47 : Nat.Prime 47 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem fourteenPrime1103 : Nat.Prime 1103 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem fourteenPrime518411 : Nat.Prime 518411 := by
   let fs : List ℕ := [2,5,47,1103]
   refine Pratt.certify (p:=518411) (g:=2) fs (by decide +kernel) ?_ ?_
@@ -1341,9 +1063,6 @@ private theorem fourteenPrime518411 : Nat.Prime 518411 := by
       rw [Pratt.binary_pow (p:=518411) (g:=2) (r:=282182) 9 (by decide +kernel) (by decide +kernel)]
       decide +kernel
 
-set_option maxRecDepth 32768 in
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem fourteenPrime2937316727 : Nat.Prime 2937316727 := by
   let fs : List ℕ := [2,2833,518411]
   refine Pratt.certify (p:=2937316727) (g:=5) fs (by decide +kernel) ?_ ?_
@@ -1361,9 +1080,6 @@ private theorem fourteenPrime2937316727 : Nat.Prime 2937316727 := by
       rw [Pratt.binary_pow (p:=2937316727) (g:=5) (r:=1096917264) 13 (by decide +kernel) (by decide +kernel)]
       decide +kernel
 
-set_option maxRecDepth 32768 in
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem fourteenPrime761145015334071629 : Nat.Prime 761145015334071629 := by
   let fs : List ℕ := [2,2,13,1439,3463,2937316727]
   refine Pratt.certify (p:=761145015334071629) (g:=2) fs (by decide +kernel) ?_ ?_
@@ -1387,17 +1103,10 @@ private theorem fourteenPrime761145015334071629 : Nat.Prime 761145015334071629 :
       rw [Pratt.binary_pow (p:=761145015334071629) (g:=2) (r:=48063209786497848) 28 (by decide +kernel) (by decide +kernel)]
       decide +kernel
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem fourteenPrime107 : Nat.Prime 107 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem fourteenPrime293 : Nat.Prime 293 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem fourteenPrime188107 : Nat.Prime 188107 := by
   let fs : List ℕ := [2,3,107,293]
   refine Pratt.certify (p:=188107) (g:=3) fs (by decide +kernel) ?_ ?_
@@ -1418,13 +1127,8 @@ private theorem fourteenPrime188107 : Nat.Prime 188107 := by
       rw [Pratt.binary_pow (p:=188107) (g:=3) (r:=51751) 10 (by decide +kernel) (by decide +kernel)]
       decide +kernel
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem fourteenPrime6269 : Nat.Prime 6269 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem fourteenPrime50153 : Nat.Prime 50153 := by
   let fs : List ℕ := [2,2,2,6269]
   refine Pratt.certify (p:=50153) (g:=3) fs (by decide +kernel) ?_ ?_
@@ -1439,17 +1143,10 @@ private theorem fourteenPrime50153 : Nat.Prime 50153 := by
       rw [Pratt.binary_pow (p:=50153) (g:=3) (r:=6561) 4 (by decide +kernel) (by decide +kernel)]
       decide +kernel
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem fourteenPrime179 : Nat.Prime 179 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem fourteenPrime5227 : Nat.Prime 5227 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem fourteenPrime5613799 : Nat.Prime 5613799 := by
   let fs : List ℕ := [2,3,179,5227]
   refine Pratt.certify (p:=5613799) (g:=15) fs (by decide +kernel) ?_ ?_
@@ -1470,9 +1167,6 @@ private theorem fourteenPrime5613799 : Nat.Prime 5613799 := by
       rw [Pratt.binary_pow (p:=5613799) (g:=15) (r:=3424730) 11 (by decide +kernel) (by decide +kernel)]
       decide +kernel
 
-set_option maxRecDepth 32768 in
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem fourteenPrime643620696810643 : Nat.Prime 643620696810643 := by
   let fs : List ℕ := [2,3,3,127,50153,5613799]
   refine Pratt.certify (p:=643620696810643) (g:=2) fs (by decide +kernel) ?_ ?_
@@ -1496,9 +1190,6 @@ private theorem fourteenPrime643620696810643 : Nat.Prime 643620696810643 := by
       rw [Pratt.binary_pow (p:=643620696810643) (g:=2) (r:=497809978569278) 27 (by decide +kernel) (by decide +kernel)]
       decide +kernel
 
-set_option maxRecDepth 32768 in
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem fourteenPrime8717008205877092841673 : Nat.Prime 8717008205877092841673 := by
   let fs : List ℕ := [2,2,2,3,3,188107,643620696810643]
   refine Pratt.certify (p:=8717008205877092841673) (g:=10) fs (by decide +kernel) ?_ ?_
@@ -1519,9 +1210,6 @@ private theorem fourteenPrime8717008205877092841673 : Nat.Prime 8717008205877092
       rw [Pratt.binary_pow (p:=8717008205877092841673) (g:=10) (r:=7313602266967842624858) 24 (by decide +kernel) (by decide +kernel)]
       decide +kernel
 
-set_option maxRecDepth 32768 in
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem fourteenPrime116928085873074369829035993834596371340386703423373313 : Nat.Prime 116928085873074369829035993834596371340386703423373313 := by
   let fs : List ℕ := [2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,3,3,3,9959563,761145015334071629,8717008205877092841673]
   refine Pratt.certify (p:=116928085873074369829035993834596371340386703423373313) (g:=5) fs (by decide +kernel) ?_ ?_
@@ -1546,8 +1234,6 @@ private theorem fourteenPrime116928085873074369829035993834596371340386703423373
       decide +kernel
 
 /- The known prime factor of the fourteenth Fermat number forces 11. -/
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 theorem no_fermat_14 {a : ℕ} {U : Finset ℕ} (pr : ∀p∈U, Allowed p)
     (bal : Balance a U) : a%(2*2^14)≠2^14 := by
   intro residue
@@ -1563,8 +1249,6 @@ end OMA.Thirteen43
 namespace OMA.Thirteen43
 open Finset
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem rhs_free {a : ℕ} {U : Finset ℕ} (pr : ∀p∈U, Allowed p) :
     ¬43∣2^(a+1)*3^8*(∏p∈U,p) := by
   have hp : Nat.Prime 43 := by decide
@@ -1576,8 +1260,6 @@ private theorem rhs_free {a : ℕ} {U : Finset ℕ} (pr : ∀p∈U, Allowed p) :
   · obtain ⟨p,mem,hit⟩ := hp.prime.exists_mem_finset_dvd den
     exact (pr p mem).2.2.2.1 ((Nat.prime_dvd_prime_iff_eq hp (pr p mem).1).mp hit).symm
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 theorem single_supplier {a : ℕ} {U : Finset ℕ} (pr : ∀p∈U, Allowed p)
     (bal : Balance a U) (seed : ¬43∣2^a+1) : ∃!q : ℕ,q∈U ∧ 43∣q+1 := by
   have hp : Nat.Prime 43 := by decide
@@ -1596,8 +1278,6 @@ theorem single_supplier {a : ℕ} {U : Finset ℕ} (pr : ∀p∈U, Allowed p)
   rw [Finset.prod_pair neq] at both
   exact two (((mul_dvd_mul pd qd).trans both).mul_left _)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem no_child {a q c : ℕ} {U : Finset ℕ} (pr : ∀p∈U,Allowed p)
     (bal : Balance a U) (mem : q∈U) (off : c∈({5,7,11,13,17,19}:Finset ℕ)) : ¬c∣q+1 := by
   intro edge
@@ -1606,8 +1286,6 @@ private theorem no_child {a q c : ℕ} {U : Finset ℕ} (pr : ∀p∈U,Allowed p
   all_goals have m := child_mem pr bal (by decide) (by decide) mem edge
   all_goals first | exact (pr _ m).2.2.2.2 (by decide) | exact (pr _ m).2.2.1 rfl
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 theorem small_suppliers {a q : ℕ} {U : Finset ℕ} (pr : ∀p∈U,Allowed p)
     (bal : Balance a U) (mem : q∈U) (edge : 43∣q+1) :
     q=257 ∨ q=773 ∨ q=1031 ∨ 2063≤q := by
@@ -1620,22 +1298,16 @@ theorem small_suppliers {a q : ℕ} {U : Finset ℕ} (pr : ∀p∈U,Allowed p)
   · exact Or.inr (Or.inl h)
   · exact Or.inr (Or.inr (Or.inl h))
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 theorem erase257 {a : ℕ} {U : Finset ℕ} (mem : 257∈U) (bal : Balance a U) :
     (2^a+1)*2^20*(∏p∈U.erase 257,(p+1))=2^(a+1)*(3^7*257)*(∏p∈U.erase 257,p) := by
   have erased := ThirteenEleven.erase_member_balance mem bal
   nlinarith only [erased]
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 theorem erase773 {a : ℕ} {U : Finset ℕ} (mem : 773∈U) (bal : Balance a U) :
     (2^a+1)*2^20*(∏p∈U.erase 773,(p+1))=2^(a+1)*(3^6*773)*(∏p∈U.erase 773,p) := by
   have erased := ThirteenEleven.erase_member_balance mem bal
   nlinarith only [erased]
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 theorem forced257 {a : ℕ} {U : Finset ℕ} (pr : ∀p∈U,Allowed p) (bal : Balance a U)
     (idx : a%16=8) : 257∈U :=
   seed_mem pr bal (by norm_num) (by decide) (odd_seed (d:=8) idx (by decide))
@@ -1646,8 +1318,6 @@ end OMA.Thirteen43
 namespace OMA.Thirteen43
 open Finset
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem next {a d : ℕ} (hd : 0<d) (div : d∣a) (bad : a%(2*d)≠d) : 2*d∣a := by
   obtain ⟨n,hn⟩ := div
   rcases Nat.even_or_odd n with ⟨t,ht⟩|⟨t,ht⟩
@@ -1659,8 +1329,6 @@ private theorem next {a d : ℕ} (hd : 0<d) (div : d∣a) (bad : a%(2*d)≠d) : 
 /- Every even exponent allowed by the original reduction is eight modulo
 sixteen or a multiple of 2^20. Each intermediate Fermat factor has a
 successor path ending at a prime prohibited by the original equation. -/
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 theorem exponent_phases {a : ℕ} {U : Finset ℕ} (pr : ∀p∈U,Allowed p) (bal : Balance a U)
     (base : ∀d∈({2,4,16,32,64}:Finset ℕ), a%(2*d)≠d) :
     Odd a ∨ a%16=8 ∨ 1048576∣a := by
@@ -1737,19 +1405,11 @@ end OMA.Thirteen43
 namespace Forest43Gap
 open Finset
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 def v0 : Finset ℕ := {191,8191,16381}
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 theorem cert0 : (∏p∈v0,(1+1/(p:ℚ)))*((100002:ℚ)/100000)^(v0.card+1)*(100002/99998)<129/128 := by
   norm_num [v0, Finset.prod_insert, Finset.card_insert_of_notMem]
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 def v1 : Finset ℕ := {383,1531,2297,3061,6121,6143,8191,9187,12241,13781,16381,18371,24481,24571,36767,36857,48991,55127,73483,97927,98047}
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 theorem cert1 : (∏p∈v1,(1+1/(p:ℚ)))*((100002:ℚ)/100000)^(v1.card+1)*(100002/99998)<129/128 := by
   norm_num [v1, Finset.prod_insert, Finset.card_insert_of_notMem]
 
@@ -1760,8 +1420,6 @@ namespace Forest43Gap
 open Finset
 
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem cons_covered {S V : Finset ℕ} {p : ℕ} {L : List ℕ}
     (head : p∈S → p∈V) (tail : ∀q∈L,q∈S → q∈V) :
     ∀q∈p::L,q∈S → q∈V := by
@@ -1770,8 +1428,6 @@ private theorem cons_covered {S V : Finset ℕ} {p : ℕ} {L : List ℕ}
   · exact head
   · exact tail q keep
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem mass_mono {S T : Finset ℕ} (h : S⊆T) :
     (∏p∈S,(1+1/(p:ℚ)))≤∏p∈T,(1+1/(p:ℚ)) := by
   apply prod_le_prod_of_subset_of_one_le h
@@ -1781,8 +1437,6 @@ private theorem mass_mono {S T : Finset ℕ} (h : S⊆T) :
     have hh : 0≤1/(p:ℚ) := by positivity
     linarith
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem finish {S V : Finset ℕ} (sub : S.filter (·≤100000)⊆V)
     (hf : let T:=S.filter (·≤100000)
       (∏p∈S,(1+1/(p:ℚ)))≤(∏p∈T,(1+1/(p:ℚ)))*
@@ -1797,76 +1451,30 @@ private theorem finish {S V : Finset ℕ} (sub : S.filter (·≤100000)⊆V)
   exact mul_le_mul_of_nonneg_right (mul_le_mul h1 h2 (by positivity)
     (Finset.prod_nonneg (fun p _ => by positivity))) (by norm_num)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem prime47 : Nat.Prime 47 := by norm_num
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem prime127 : Nat.Prime 127 := by norm_num
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem prime191 : Nat.Prime 191 := by norm_num
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem prime281 : Nat.Prime 281 := by norm_num
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem prime383 : Nat.Prime 383 := by norm_num
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem prime563 : Nat.Prime 563 := by norm_num
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem prime751 : Nat.Prime 751 := by norm_num
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem prime761 : Nat.Prime 761 := by norm_num
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem prime1123 : Nat.Prime 1123 := by norm_num
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem prime1523 : Nat.Prime 1523 := by norm_num
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem prime1531 : Nat.Prime 1531 := by norm_num
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem prime2251 : Nat.Prime 2251 := by norm_num
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem prime2297 : Nat.Prime 2297 := by norm_num
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem prime3061 : Nat.Prime 3061 := by norm_num
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem prime4583 : Nat.Prime 4583 := by norm_num
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem prime6091 : Nat.Prime 6091 := by norm_num
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem prime6121 : Nat.Prime 6121 := by norm_num
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem prime6143 : Nat.Prime 6143 := by norm_num
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem prime6737 : Nat.Prime 6737 := by norm_num
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem prime9007 : Nat.Prime 9007 := by norm_num
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem prime12241 : Nat.Prime 12241 := by norm_num
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem prime18371 : Nat.Prime 18371 := by norm_num
 
 /- The gap uses the checked list of small primes and Graham's tail estimate. -/
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 theorem mass_gap {S : Finset ℕ} (prime : ∀ p∈S,p.Prime ∧ p≠2 ∧ p≠3)
     (child : ∀ c,c.Prime → c≠2 → c≠3 → ∀ p∈S,c∣p+1 → c∈S)
     (unique : ∀ c,c.Prime → c≠2 → c≠3 → ∀ p∈S,∀ q∈S,c∣p+1 → c∣q+1 → p=q)
@@ -2098,8 +1706,6 @@ end Forest43Gap
 namespace Forest43Gap
 
 /- Once the 43 component contains 11 as well, its stripped mass is in the forbidden gap. -/
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 theorem phases {u a i j : ℕ} {X Y : ℚ} (hu : 14≤u) (more : u<a) (hj : j≤9)
     (first : ((2:ℚ)^u+1)*X=2^i*3^j)
     (total : (2:ℚ)^14*(2^a+1)*X*Y=3^9*2^a) (oneX : 1≤X) (minY : 48/43≤Y) :
@@ -2161,12 +1767,8 @@ source, including closure at 11 and 43. -/
 namespace Thirteen43Allocation
 open Finset
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 abbrev weight (S : Finset ℕ) : ℚ := ∏p∈S,(1+1/(p:ℚ))
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 structure Branch (a u : ℕ) where
   X : Finset ℕ
   Y : Finset ℕ
@@ -2190,16 +1792,12 @@ structure Branch (a u : ℕ) where
   exactRemaining : ((2^(7*u)+1)/(2^u+1)/43)*48*(∏p∈S,(p+1))=2^k*3^l*(∏p∈S,p)
   oneRemaining : j=7 → ((2^(7*u)+1)/(2^u+1)/43)*16*(∏p∈S,(p+1))=2^k*3*(∏p∈S,p)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 theorem seed_product (u : ℕ) :
     (2^u+1)*((2^(7*u)+1)/(2^u+1)) = 2^(7*u)+1 := by
   apply Nat.mul_div_cancel'
   rw [Nat.mul_comm 7 u,pow_mul]
   simpa only [one_pow] using (by decide : Odd 7).nat_add_dvd_pow_add_pow (2^u) 1
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 theorem residue_43 {a : ℕ} (h : 43∣2^a+1) : a%14=7 := by
   have small : 2^a ≡ 2^(a%14) [MOD 43] := by
     calc 2^a = (2^14)^(a/14)*2^(a%14) := by rw [← pow_mul,← pow_add]; congr 1; omega
@@ -2210,8 +1808,6 @@ theorem residue_43 {a : ℕ} (h : 43∣2^a+1) : a%14=7 := by
   have table : ∀ t : Fin 14, 43∣2^t.val+1 → t.val=7 := by decide
   exact table ⟨a%14,by omega⟩ hd
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 theorem in_second {u : ℕ} (odd : Odd u) (no7 : ¬7∣u) :
     43∣(2^(7*u)+1)/(2^u+1) := by
   have both : 43∣2^(7*u)+1 := by
@@ -2222,8 +1818,6 @@ theorem in_second {u : ℕ} (odd : Odd u) (no7 : ¬7∣u) :
   rw [← seed_product] at both
   exact ((by decide : Nat.Prime 43).dvd_mul.mp both).resolve_left first
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 theorem two_sources {R : Finset ℕ} {a u : ℕ} (floor : 16≤a) (au : a=7*u)
     (odd : Odd u) (no7 : ¬7∣u) (pr : ∀p∈R,p.Prime ∧ p≠2 ∧ p≠3)
     (glob : (2^a+1)*2^15*(∏p∈R,(p+1))=2^(a+1)*3^9*(∏p∈R,p)) :
@@ -2245,8 +1839,6 @@ theorem two_sources {R : Finset ℕ} {a u : ℕ} (floor : 16≤a) (au : a=7*u)
     (by decide) (by decide)).1 43 y43 (by decide)
   exact ⟨X,sub,i,j,k,l,y43,y11,bx,cy,s2,s3⟩
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 theorem trimmed {Y : Finset ℕ} {D k l : ℕ}
     (pr : ∀p∈Y,p.Prime ∧ p≠2 ∧ p≠3) (y43 : 43∈Y) (y11 : 11∈Y)
     (div : 43∣D) (cy : D*(∏p∈Y,(p+1))=2^k*3^l*(∏p∈Y,p)) :
@@ -2287,8 +1879,6 @@ theorem trimmed {Y : Finset ℕ} {D k l : ℕ}
 
 /- Removing 43 and 11 cancels both denominator primes. The numerator at
 43 supplies 11, so only a division by 43 is required in the source. -/
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 theorem trimmed_balance {Y : Finset ℕ} {D k l : ℕ} (y43 : 43∈Y) (y11 : 11∈Y)
     (div : 43∣D) (cy : D*(∏p∈Y,(p+1))=2^k*3^l*(∏p∈Y,p)) :
     let S := (Y.erase 11).erase 43
@@ -2314,8 +1904,6 @@ theorem trimmed_balance {Y : Finset ℕ} {D k l : ℕ} (y43 : 43∈Y) (y11 : 11�
   apply Nat.eq_of_mul_eq_mul_left (by decide : 0<3)
   linear_combination eq
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 theorem trimmed_subset {U X : Finset ℕ} :
     (((insert 11 (insert 43 U) \ X).erase 11).erase 43)⊆U := by
   intro p m
@@ -2325,8 +1913,6 @@ theorem trimmed_subset {U X : Finset ℕ} :
   · exact (n11 h).elim
   · exact (mem_insert.mp m).resolve_left n43
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 theorem branch {a u : ℕ} {U : Finset ℕ} (floor : 16≤a) (au : a=7*u)
     (odd : Odd u) (no7 : ¬7∣u)
     (pr : ∀p∈U,p.Prime ∧ p≠2 ∧ p≠11 ∧ p≠43 ∧ p∉({3,5,7,13,17,19,103,617,398581}:Finset ℕ))
@@ -2386,8 +1972,6 @@ end Thirteen43Allocation
 namespace OMA.Thirteen43
 open Finset
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 theorem no_seed_43 {a : ℕ} {U : Finset ℕ} (pr : ∀p∈U,Allowed p)
     (bal : Balance a U) (floor : 16≤a)
     (sieve : ∀d∈({21,35,63,77,91}:Finset ℕ), a%(2*d)≠d) : ¬43∣2^a+1 := by
@@ -2423,7 +2007,6 @@ theorem mass_mono {T S : Finset ℕ} (sub : T⊆S) : mass T≤ mass S := by
     have : 0≤1/(p:ℚ) := by positivity
     linarith
 
-set_option maxRecDepth 8192 in
 theorem zero_gap {S : Finset ℕ}
     (prime : ∀p∈S,p.Prime ∧ p≠2 ∧ p≠3)
     (child : ∀c, c.Prime → c≠2 → c≠3 → ∀p∈S,c∣p+1 → c∈S)
@@ -2592,7 +2175,6 @@ private theorem not_mod_255 {c r : ℕ} (pc : c.Prime) (cr : c∣256^r+1) (hd : 
   have same := (Nat.prime_dvd_prime_iff_eq pc Nat.prime_two).mp two
   exact (by decide : ¬2∣255) (same ▸ hd)
 
-set_option maxRecDepth 4096 in
 theorem coprime_parts {p q u : ℕ} (odd : Odd u) (pu : p∣u) (qu : q∣u)
     (cp : p.Coprime q) (clean : ¬257∣part u) : (part p).Coprime (part q) := by
   apply Nat.coprime_of_dvd
@@ -2624,7 +2206,6 @@ open Finset
 
 private theorem dyadic (u : ℕ) : 2^(8*u)=256^u := by rw [pow_mul]; rfl
 
-set_option maxRecDepth 4096 in
 theorem erase_seed {u : ℕ} {U : Finset ℕ} (odd : Odd u) (floor : 16 ≤ 8*u)
     (pr : ∀p∈U,p.Prime ∧ p≠2 ∧ p≠11 ∧ p≠43 ∧ p∉({3,5,7,13,17,19,103,617,398581} : Finset ℕ))
     (bal : (2^(8*u)+1)*2^19*(∏p∈U,(p+1))=2^(8*u+1)*(3^8*43)*(∏p∈U,p)) :
@@ -3253,8 +2834,6 @@ end OMA.Prefix43
 namespace OMA.Wald773
 open Finset OMA.Prefix43
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 theorem no_seed773 {a : ℕ} (sieve : a%4≠2) : ¬773∣2^a+1 := by
   intro hd
   have odd : Odd (193:ℕ) := by decide
@@ -3275,14 +2854,10 @@ theorem no_seed773 {a : ℕ} (sieve : a%4≠2) : ¬773∣2^a+1 := by
   have tab : ∀k:Fin 4, 773∣(2^193)^k.val+1 → k.val=2 := by decide +kernel
   exact sieve (tab ⟨a%4,Nat.mod_lt _ (by decide)⟩ small)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 theorem parent773 {a : ℕ} {U : Finset ℕ} (pr : PrimeSet U) (eq : Balance a U)
     (sieve : a%4≠2) (supplier : 773∈U) :
     ∃! q : ℕ,q∈U ∧ 773∣q+1 := forced_parent pr eq (by decide) supplier (no_seed773 sieve)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 theorem parent_floor {a q : ℕ} {U : Finset ℕ} (pr : PrimeSet U) (eq : Balance a U)
     (member : q∈U) (edge : 773∣q+1) :
     4637≤q ∧ (100000<q ∨ q∈({4637,13913,27827,72661,81937}:Finset ℕ)) := by
@@ -3313,8 +2888,6 @@ theorem parent_floor {a q : ℕ} {U : Finset ℕ} (pr : PrimeSet U) (eq : Balanc
     · exact ((pr 11 (child pr eq (by decide) member d11)).2 (by decide)).elim
     · exact ((pr 7 (child pr eq (by decide) member d7)).2 (by decide)).elim
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 theorem sole43 {a q : ℕ} {U : Finset ℕ} (pr : PrimeSet U) (eq : Balance a U)
     (m773 : 773∈U) (mem : q∈U) (ne : q≠773) : ¬43∣q+1 := by
   intro dv
@@ -3327,8 +2900,6 @@ theorem sole43 {a q : ℕ} {U : Finset ℕ} (pr : PrimeSet U) (eq : Balance a U)
   have under : (q+1).factorization 43 < 1 := by omega
   exact (Nat.not_lt_of_ge (show 1≤(q+1).factorization 43 from low)) under
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 theorem after47 {a : ℕ} {U : Finset ℕ} (pr : PrimeSet U) (eq : Balance a U)
     (no23 : 23∉U) (no31 : 31∉U) (q : ℕ) (hq : q∈U\{47,773}) : 48≤q := by
   obtain ⟨mem,miss⟩ := mem_sdiff.mp hq
@@ -3352,34 +2923,22 @@ namespace OMA.Wald773
 open Finset OMA.Prefix43
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (path_bound exists_child two_mul_le B_step B_anti one_add_le_B tail_bound two_pow_of_no_odd_prime)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 abbrev B (p : ℕ) : ℚ := ((p:ℚ)+1)/((p:ℚ)-1)
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 def left3 (S : Finset ℕ) := 8-(∑p∈S,(p+1).factorization 3)
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 structure Known (U S O : Finset ℕ) : Prop where
   sub : S⊆U
   m773 : 773∈S
   openChild : ∀{p c : ℕ},p∈U\S → c∈S → c∣p+1 → c∈O
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 structure Model (a : ℕ) (U : Finset ℕ) (lo hi : ℚ) : Prop where
   pr : PrimeSet U
   eq : Balance a U
   low : lo ≤ mass U
   high : ∀S⊆U,mass S<hi
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 theorem ordinary_mem {U : Finset ℕ} (pr : PrimeSet U) {q : ℕ} (mem : q∈U) : Ordinary q := by
   have h := (pr q mem).2
   refine ⟨(pr q mem).1,?_,?_,?_⟩ <;> rintro rfl <;> exact h (by decide)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 theorem extend {U S O : Finset ℕ} {a p : ℕ} (pr : PrimeSet U) (eq : Balance a U)
     (h : Known U S O) (hp : p∈U\S) :
     Known U (insert p S) (insert p (O.filter fun d => ¬d∣p+1)) := by
@@ -3393,8 +2952,6 @@ theorem extend {U S O : Finset ℕ} {a p : ℕ} (pr : PrimeSet U) (eq : Balance 
     exact mem_insert_of_mem (mem_filter.mpr ⟨h.openChild (mem_sdiff.mpr ⟨qx,fresh⟩) old edge,
       fun opposite => diff (parent_unique pr eq (ordinary_mem pr (h.sub old)) qx (mem_sdiff.mp hp).1 edge opposite)⟩)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 theorem budget {U S : Finset ℕ} {a : ℕ} (pr : PrimeSet U) (eq : Balance a U) (sub : S⊆U) :
     (∑p∈U\S,(p+1).factorization 3) ≤ left3 S := by
   have h := (special_budget pr eq).1
@@ -3402,8 +2959,6 @@ theorem budget {U S : Finset ℕ} {a : ℕ} (pr : PrimeSet U) (eq : Balance a U)
   unfold left3
   omega
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 theorem uniform_cap {U S O : Finset ℕ} {a M : ℕ} (pr : PrimeSet U) (eq : Balance a U)
     (known : Known U S O) (room : 4 ≤ M) (large : ∀p∈U\S,M≤p) :
     mass U ≤ mass S * (((M:ℚ)+1)/((M:ℚ)-3)) * (B M)^(O.card+left3 S) := by
@@ -3507,8 +3062,6 @@ namespace OMA.Wald773
 open Finset OMA.Prefix43
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (two_mul_le)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 theorem first_shape {X S O : Finset ℕ} {a p : ℕ} (pr : PrimeSet X) (eq : Balance a X)
     (state : Known X S O) (hp : p∈X\S) (first : ∀q∈X\S,p≤q) :
     ∃ T⊆O, ∃k l : ℕ, 1≤k ∧ l≤left3 S ∧ p+1=2^k*3^l*(∏c∈T,c) := by
@@ -3575,14 +3128,10 @@ theorem first_shape {X S O : Finset ℕ} {a p : ℕ} (pr : PrimeSet X) (eq : Bal
     _ = _ := by dsimp only [J]; rw [prod_insert a2,prod_insert az,reduced,mul_assoc]
 
 /- Subset products up to the supplied bound, pruned before multiplication. -/
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 def products : List ℕ → ℕ → List ℕ
  | [],_ => [1]
  | c::cs,h => products cs h ++ if c=0 ∨ h<c then [] else (products cs (h/c)).map (c*·)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 theorem products_cover (O : List ℕ) (T : Finset ℕ) (h : ℕ) (sub : T⊆O.toFinset)
     (positive : ∀c∈T,0<c) (bound : (∏c∈T,c)≤h) : (∏c∈T,c)∈products O h := by
   induction O generalizing T h with
@@ -3620,20 +3169,14 @@ end OMA.Wald773
 namespace OMA.Wald773
 open Finset OMA.Prefix43
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 def doubles (h : ℕ) : ℕ → ℕ → List ℕ
  | 0,_ => []
  | fuel+1,n => if n≤h then n :: doubles h fuel (2*n) else []
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 def smooth (h kfuel : ℕ) : ℕ → ℕ → List ℕ
  | 0,_ => []
  | zfuel+1,n => if 2*n≤h then doubles h kfuel (2*n) ++ smooth h kfuel zfuel (3*n) else []
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 theorem doubles_cover {h n k fuel : ℕ} (steps : k<fuel) (bound : n*2^k≤h) :
     n*2^k∈doubles h fuel n := by
   induction fuel generalizing n k with
@@ -3648,8 +3191,6 @@ theorem doubles_cover {h n k fuel : ℕ} (steps : k<fuel) (bound : n*2^k≤h) :
       rw [eq] at bound ⊢
       exact List.mem_cons_of_mem _ (ih (by omega) bound)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 theorem smooth_cover {h n l k zfuel kfuel : ℕ} (zs : l<zfuel) (ks : k<kfuel)
     (bound : n*3^l*2^(k+1)≤h) : n*3^l*2^(k+1)∈smooth h kfuel zfuel n := by
   induction zfuel generalizing n l with
@@ -3668,13 +3209,9 @@ theorem smooth_cover {h n l k zfuel kfuel : ℕ} (zs : l<zfuel) (ks : k<kfuel)
       rw [eq] at bound ⊢
       exact List.mem_append_right _ (ih (by omega) bound)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 def catalog (O : List ℕ) (b m h : ℕ) : List ℕ :=
   (products O (h/2)).flatMap fun d => ((smooth h 48 (b+1) d).filter (fun n => m<n)).map (·-1)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 theorem catalog_cover {X S : Finset ℕ} {O : List ℕ} {a p m h : ℕ}
     (pr : PrimeSet X) (eq : Balance a X) (state : Known X S O.toFinset)
     (hp : p∈X\S) (first : ∀q∈X\S,p≤q) (lower : m≤p) (upper : p<h)
@@ -3719,20 +3256,14 @@ theorem catalog_cover {X S : Finset ℕ} {O : List ℕ} {a p m h : ℕ}
   refine ⟨p+1,List.mem_filter.mpr ⟨?_,by simpa using lower⟩,by omega⟩
   exact form ▸ smooth_cover enough3 enough2 bound
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 def Valid (opts : List ℕ) (q w : ℕ) : Prop := q∈opts ∨ q≤1 ∨ q∈Banned ∨ q=773 ∨
   43∣q+1 ∨ 11∣q+1 ∨ (1<w ∧ w<q ∧ w∣q)
 instance (opts q w) : Decidable (Valid opts q w) := by unfold Valid; infer_instance
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 def rows (opts : List ℕ) : List ℕ → List ℕ → Bool
  | [],_ => true
  | _::_,[] => false
  | q::qs,w::ws => decide (Valid opts q w) && rows opts qs ws
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 theorem allowed {X S O : Finset ℕ} {a : ℕ} (pr : PrimeSet X) (eq : Balance a X)
     (state : Known X S O) {p : ℕ} {qs opts ws : List ℕ}
     (hp : p∈X\S) (member : p∈qs) (table : rows opts qs ws=true) : p∈opts := by
@@ -3763,20 +3294,14 @@ certificate needs just an interval, tail layer, proper divisors and children. -/
 namespace OMA.Wald773
 open Finset OMA.Prefix43
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 inductive Tree where
   | step (m h : ℕ) (witnesses : List ℕ) (children : List (ℕ×Tree))
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 def Bounds (lo hi : ℚ) (S O : List ℕ) (f m h : ℕ) : Prop :=
   (m ≤ f ∨ (1 < m ∧ hi ≤ A (m-1)*mass S.toFinset)) ∧ 4 ≤ h ∧ h < 2^48 ∧
   mass S.toFinset*(((h:ℚ)+1)/((h:ℚ)-3))*(B h)^(O.toFinset.card+left3 S.toFinset) < lo
 instance (lo hi S O f m h) : Decidable (Bounds lo hi S O f m h) := by unfold Bounds;infer_instance
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 def validate (lo hi : ℚ) : ℕ → List ℕ → List ℕ → ℕ → Tree → Bool
  | 0,_,_,_,_ => false
  | fuel+1,S,O,f,.step m h ws next =>
@@ -3784,8 +3309,6 @@ def validate (lo hi : ℚ) : ℕ → List ℕ → List ℕ → ℕ → Tree → 
      (decide (h ≤ m) || rows (next.map Prod.fst) (catalog O (left3 S.toFinset) m h) ws) &&
      next.all (fun z => validate lo hi fuel (z.1::S) (z.1::O.filter (fun q => ¬q ∣ z.1+1)) (z.1+1) z.2)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem min_lower {X S : Finset ℕ} {m p : ℕ} {hi : ℚ}
     (upper : ∀A⊆X,mass A < hi) (sub : S⊆X) (pr : ∀q∈X,q.Prime) (hp : p∈X\S)
     (pos : 1 < m) (cal : hi ≤ A (m-1)*mass S) : m ≤ p := by
@@ -3804,8 +3327,6 @@ private theorem min_lower {X S : Finset ℕ} {m p : ℕ} {hi : ℚ}
   rw [eq] at ru
   exact (not_le_of_gt ru) (cal.trans (mul_le_mul_of_nonneg_right anti posS))
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 theorem sound {a : ℕ} {X : Finset ℕ} {lo hi : ℚ} (model : Model a X lo hi) (fuel : ℕ)
     (S O : List ℕ) (f : ℕ) (t : Tree) (state : Known X S.toFinset O.toFinset)
     (after : ∀q∈X\S.toFinset,f ≤ q) (checked : validate lo hi fuel S O f t=true) : False := by
@@ -3855,51 +3376,27 @@ end OMA.Wald773
 331 exact prefix states. The largest interval stops at 32769. -/
 namespace OMA.Wald773
 open Finset OMA.Prefix43
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 abbrev need : ℚ := c43*(65536/65537)
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private def t1 : Tree := (Tree.step 54 513 [3,0,3,7,5,0,0,0,11,7,3,11,3,0,3,0,3,0] [(71,(Tree.step 72 1025 [0,3,7,3,3,11,3,0,3,0,3,7,3,0,3] [(127,(Tree.step 128 2049 [3,7,3,23,3,11,3,0,3,0,3,7,3,3,0,3,5,11,3,5,3] [(211,(Tree.step 212 4097 [3,7,3,23,3,3,11,3,0,3,31,0,3,5,3,11,3,5,3,17,0,3,7,3] [(283,(Tree.step 430 8193 [7,3,23,3,0,3,11,3,0,3,31,3,3,5,3,17,3,3,7,3,43,5,3,31,3] [(751,(Tree.step 1005 16385 [3,23,3,0,3,3,11,3,83,5,3,17,3,5,7,3,43,3,3,31,3,5,19,3,0,3] [(6007,(Tree.step 6008 32769 [0,3,7,3,83,3,3,5,3,43,3,113,5,3,41,3] [(8191,(Tree.step 8192 32769 [3,7,83,3,5,3,3,113,5,3,41,3,0,3] [(16381,(Tree.step 16382 32769 [3,7,3,3,113,3,3,181] []))]))])),(8191,(Tree.step 8192 32769 [3,7,83,3,5,3,3,113,5,3,3,7,0,3] [(16381,(Tree.step 16382 32769 [3,7,3,3,113,3,7,181] []))]))])),(8191,(Tree.step 8192 8192 [] []))])),(421,(Tree.step 422 4097 [7,3,23,3,3,11,0,3,31,3,5,3,3,5,3,17,29,3,7] [(751,(Tree.step 752 8193 [3,23,3,0,3,11,3,5,3,7,5,3,17,3,29,3,7,3,19,3,0] [(6007,(Tree.step 6008 8193 [0,3,3,3] [(8191,(Tree.step 8192 16385 [3,83,3,5,19,41,0] [(16381,(Tree.step 16382 16382 [] []))]))])),(8191,(Tree.step 8192 8192 [] []))]))])),(751,(Tree.step 752 4097 [3,23,3,3,11,5,3,5,3,17,3,7,3,19,3] []))])),(283,(Tree.step 284 2049 [7,3,23,3,3,0,3,3,7,3,3,5,3,5,3] [(751,(Tree.step 752 4097 [3,23,3,3,11,7,3,0,5,3,17,3,31,19,3] [(3391,(Tree.step 3392 3392 [] []))]))])),(751,(Tree.step 752 2049 [3,23,3,7,3,5,5,3,19] []))])),(211,(Tree.step 212 1025 [3,7,3,3,0,0,3,0,3] [(283,(Tree.step 284 2049 [7,3,23,3,3,0,3,0,3,7,5,3] [(421,(Tree.step 422 2049 [7,3,23,3,0,3,5,3,29,3] [(751,(Tree.step 752 2049 [3,23,3,3,29,3,19] []))])),(751,(Tree.step 752 2049 [3,23,3,3,7,3,19] []))])),(421,(Tree.step 422 2049 [7,3,23,3,0,3,3,5,29,3] [(751,(Tree.step 752 2049 [3,23,3,5,29,3,19] []))])),(751,(Tree.step 752 1025 [3,3] []))])),(283,(Tree.step 284 1025 [7,3,3,0,3,7,5] [(751,(Tree.step 752 1025 [3,7] []))])),(751,(Tree.step 752 752 [] []))])),(127,(Tree.step 128 1025 [3,7,3,0,0,13,11,7,5,11,3,0,0,0,5,0,3,7,0,5,0,11,3,5,0] [(191,(Tree.step 192 1025 [3,7,3,0,13,3,0,0,0,0,3,7,0,5,11,3,5,0,3,7] [(211,(Tree.step 212 2049 [3,7,3,23,0,13,5,3,3,0,3,0,0,7,11,3,5,3,0,0,3,7,3,5,0,3,7,5] [(281,(Tree.step 282 2049 [7,3,23,3,3,5,3,3,7,3,0,3,7,3,0] [(421,(Tree.step 422 2049 [7,3,23,3,3,5,3,7,3,3,0,29,3] [(1123,(Tree.step 1124 2049 [23,3,3,3,3] []))])),(1123,(Tree.step 1124 2049 [23,3,3,3,7] []))])),(383,(Tree.step 384 2049 [7,3,23,3,0,3,3,5,3,7,3,0,3,7,3,0] [(421,(Tree.step 422 2049 [7,3,23,3,0,3,3,5,3,7,3,3,0,29,3] [(751,(Tree.step 752 2049 [3,23,3,5,3,7,3,3,0,29,3,19] [(1531,(Tree.step 1532 4097 [23,3,3,11,3,17,5,3,7,3,0] [(3061,(Tree.step 3062 3062 [] []))]))])),(1531,(Tree.step 1532 2049 [23,3,3,3] []))])),(751,(Tree.step 752 2049 [3,23,3,5,3,7,3,3,7,3,0,19] [(1531,(Tree.step 1532 2049 [23,3,3,7] []))])),(1531,(Tree.step 1532 1532 [] []))])),(421,(Tree.step 422 2049 [7,3,23,13,5,3,0,3,0,7,3,5,3,0,0,7,3,5,29,3] [(563,(Tree.step 564 2049 [3,23,3,5,3,7,3,29,3,3] [])),(751,(Tree.step 752 2049 [3,23,13,5,3,5,3,0,0,7,3,5,29,3,19] [(761,(Tree.step 762 2049 [3,23,3,7,3,29,3,19,3] [])),(1523,(Tree.step 1524 1524 [] []))])),(761,(Tree.step 762 2049 [3,23,3,3,7,3,29,3,3] [])),(1523,(Tree.step 1524 1524 [] []))])),(563,(Tree.step 564 2049 [3,23,3,5,3,7,3,3,7,3] [])),(751,(Tree.step 752 2049 [3,23,13,5,3,5,3,0,0,7,3,5,3,7,5,19] [(761,(Tree.step 762 2049 [3,23,3,7,3,3,7,19,3] [])),(1523,(Tree.step 1524 1524 [] []))])),(761,(Tree.step 762 2049 [3,23,3,3,7,3,3,7,3] [])),(1523,(Tree.step 1524 1524 [] []))])),(281,(Tree.step 282 1025 [7,3,3,7,3,5,3,7,3] [])),(317,(Tree.step 318 1025 [7,3,3,0,3,5,3,7,3] [(751,(Tree.step 752 1025 [3,5,7] []))])),(383,(Tree.step 384 1025 [7,3,0,3,7,3,5,7,3] [(751,(Tree.step 752 2049 [3,23,3,7,3,5,3,7,3,3,0,19] [(1531,(Tree.step 1532 1532 [] []))]))])),(563,(Tree.step 564 1025 [3,7,5,7] [])),(751,(Tree.step 752 1025 [3,13,7,5,0,7] [(761,(Tree.step 762 1025 [3,7,7] []))])),(761,(Tree.step 762 1025 [3,7,7] []))])),(211,(Tree.step 212 1025 [3,7,3,0,13,7,5,3,0,0,0,5,11,3,5,0,0,3] [(281,(Tree.step 282 1025 [7,3,0,13,3,5,0,0,3,3] [(383,(Tree.step 384 1025 [7,3,3,5,0,3,3,3] [(421,(Tree.step 422 2049 [7,3,23,3,3,5,3,3,0,3,0,29,3] [(1123,(Tree.step 1124 2049 [23,3,3,0,3] [(1531,(Tree.step 1532 1532 [] []))])),(1531,(Tree.step 1532 1532 [] []))]))])),(421,(Tree.step 422 1025 [7,3,13,3,5,0,3,29] [(761,(Tree.step 762 1025 [3,29] []))])),(761,(Tree.step 762 1025 [3,3] []))])),(383,(Tree.step 384 1025 [7,3,13,0,0,3,5,0,0,3,3] [(421,(Tree.step 422 2049 [7,3,23,13,5,3,0,3,0,7,3,5,3,0,0,3,0,29,3] [(563,(Tree.step 564 2049 [3,23,3,5,3,3,0,29,3,3] [(1531,(Tree.step 1532 1532 [] []))])),(751,(Tree.step 752 2049 [3,23,13,5,3,5,3,0,0,3,0,29,3,19] [(761,(Tree.step 762 2049 [3,23,3,3,0,29,3,19,3] [(1531,(Tree.step 1532 1532 [] []))])),(1523,(Tree.step 1524 1524 [] [])),(1531,(Tree.step 1532 1532 [] []))])),(761,(Tree.step 762 2049 [3,23,3,3,3,0,29,3,3] [(1531,(Tree.step 1532 1532 [] []))])),(1523,(Tree.step 1524 1524 [] [])),(1531,(Tree.step 1532 1532 [] []))])),(563,(Tree.step 564 1025 [3,5,3,3] [])),(751,(Tree.step 752 1025 [3,13,5,0,3,3] [(761,(Tree.step 762 1025 [3,3,3] []))])),(761,(Tree.step 762 1025 [3,3,3] []))])),(421,(Tree.step 422 1025 [7,3,13,5,0,0,5,3,5,0,29] [(563,(Tree.step 564 1025 [3,13,5,0,29] [(761,(Tree.step 762 1025 [3,29] []))])),(751,(Tree.step 752 1025 [3,13,5,0,29] [(761,(Tree.step 762 1025 [3,13,29] []))])),(761,(Tree.step 762 1025 [3,13,29] []))])),(563,(Tree.step 564 1025 [3,13,5,0,3] [(761,(Tree.step 762 762 [] []))])),(751,(Tree.step 752 1025 [3,13,5,0,3] [(761,(Tree.step 762 1025 [3,13,3] []))])),(761,(Tree.step 762 762 [] []))])),(281,(Tree.step 282 1025 [7,3,0,13,3,7,0,5,3,5,0,3] [(317,(Tree.step 318 1025 [7,3,3,5,3,3] [])),(383,(Tree.step 384 1025 [7,3,3,7,3,5,3,3] [])),(761,(Tree.step 762 762 [] []))])),(317,(Tree.step 318 1025 [7,3,0,13,3,0,0,3,5,0,3] [(383,(Tree.step 384 1025 [7,3,0,3,5,3,3] [(751,(Tree.step 752 1025 [3,5,3] []))])),(563,(Tree.step 564 1025 [3,5,3] [])),(751,(Tree.step 752 752 [] [])),(761,(Tree.step 762 762 [] []))])),(383,(Tree.step 384 1025 [7,3,13,0,0,3,7,5,3,5,0,3] [(563,(Tree.step 564 1025 [3,7,5,3] [])),(751,(Tree.step 752 1025 [3,13,7,5,0,3] [(761,(Tree.step 762 762 [] []))])),(761,(Tree.step 762 762 [] []))])),(563,(Tree.step 564 1025 [3,13,7,5,5,0] [(761,(Tree.step 762 762 [] []))])),(751,(Tree.step 752 752 [] [])),(761,(Tree.step 762 762 [] [])),(953,(Tree.step 954 954 [] []))])),(191,(Tree.step 192 1025 [3,7,3,0,13,3,0,0,0,0,3,7,0,5,3,7] [(211,(Tree.step 212 1025 [3,7,3,0,13,3,0,0,0,3,7,0,3] [(281,(Tree.step 282 1025 [7,3,3,7,0,3,3] [(421,(Tree.step 422 1025 [7,3,7,3,29] []))])),(383,(Tree.step 384 1025 [7,3,0,7,0,3,3] [(421,(Tree.step 422 1025 [7,3,0,7,3,29] [(751,(Tree.step 752 1025 [3,7,3,29] []))])),(751,(Tree.step 752 1025 [3,7,3,3] []))])),(421,(Tree.step 422 1025 [7,3,13,0,0,7,29] [(563,(Tree.step 564 1025 [3,7,29] [])),(751,(Tree.step 752 752 [] []))])),(563,(Tree.step 564 1025 [3,7,3] [])),(751,(Tree.step 752 752 [] []))])),(281,(Tree.step 282 513 [7,3,3] [])),(317,(Tree.step 318 513 [7,3,3] [])),(383,(Tree.step 384 1025 [7,3,0,3,7,7,3] [(751,(Tree.step 752 752 [] []))])),(563,(Tree.step 564 564 [] [])),(751,(Tree.step 752 752 [] []))])),(211,(Tree.step 212 513 [3,7,0,7,3,0,0] [(281,(Tree.step 282 513 [7,0,0] [(383,(Tree.step 384 1025 [7,3,0,3,3,3] [(421,(Tree.step 422 1025 [7,3,3,3,29] []))])),(421,(Tree.step 422 1025 [7,3,13,3,29] []))])),(383,(Tree.step 384 1025 [7,3,13,0,0,0,3,3] [(421,(Tree.step 422 1025 [7,3,13,0,0,3,29] [(563,(Tree.step 564 1025 [3,3,29] [])),(751,(Tree.step 752 752 [] []))])),(563,(Tree.step 564 564 [] [])),(751,(Tree.step 752 752 [] []))])),(421,(Tree.step 422 1025 [7,3,13,5,0,0,5,29] [(563,(Tree.step 564 564 [] [])),(751,(Tree.step 752 752 [] []))]))])),(281,(Tree.step 282 513 [7,0,3,0] [(317,(Tree.step 318 513 [7] [])),(383,(Tree.step 384 513 [7,3] []))])),(317,(Tree.step 318 513 [7,0,3] [(383,(Tree.step 384 513 [7] []))])),(383,(Tree.step 384 513 [7,3] []))])
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private def t171 : Tree := (Tree.step 72 513 [0,3,7,5,0,0,11,7,0,5,0,3,11,3,0,3,0,5] [(107,(Tree.step 108 513 [0,3,7,11,3,3,0,3,7] [(127,(Tree.step 128 1025 [3,7,3,11,3,0,3,0,3,3,7,3,11,3,5] [(283,(Tree.step 284 1025 [7,3,3,0,7,3,3,5,5] [(751,(Tree.step 752 1025 [3,3,5] []))])),(751,(Tree.step 752 752 [] []))])),(283,(Tree.step 284 513 [7,3,7] []))])),(127,(Tree.step 128 1025 [3,7,3,0,0,13,11,7,5,5,0,0,11,3,0,0,0,5,3,0,3,5,23,11,3,5,0] [(191,(Tree.step 192 1025 [3,7,3,0,13,7,5,3,0,0,0,5,0,3,5,23,11,3,5,0,3,7] [(281,(Tree.step 282 1025 [7,3,0,13,0,3,5,23,3,5,0,3,7,3] [(283,(Tree.step 284 1025 [7,3,0,13,3,5,0,3,7,3,5] [(383,(Tree.step 384 2049 [7,3,23,3,3,5,3,7,3,3,0,5,3,3,0] [(1123,(Tree.step 1124 2049 [23,3,3,3,3,0] [(1531,(Tree.step 1532 1532 [] []))])),(1531,(Tree.step 1532 1532 [] []))])),(761,(Tree.step 762 1025 [3,7] []))])),(383,(Tree.step 384 1025 [7,3,3,3,5,7,3,3] [])),(761,(Tree.step 762 762 [] []))])),(283,(Tree.step 284 1025 [7,3,0,13,7,5,3,0,0,5,3,5,0,3,7,5] [(383,(Tree.step 384 1025 [7,3,13,0,0,3,5,0,7,5,3] [(563,(Tree.step 564 1025 [3,5,7,5,3] [])),(751,(Tree.step 752 2049 [3,23,13,5,3,5,3,0,0,7,3,5,3,0,3,0,19] [(761,(Tree.step 762 2049 [3,23,3,7,3,3,3,0,19,3] [(1531,(Tree.step 1532 1532 [] []))])),(1523,(Tree.step 1524 1524 [] [])),(1531,(Tree.step 1532 1532 [] [])),(1697,(Tree.step 1698 1698 [] []))])),(761,(Tree.step 762 1025 [3,7,3] []))])),(563,(Tree.step 564 1025 [3,13,5,0,7,5] [(761,(Tree.step 762 1025 [3,7] []))])),(751,(Tree.step 752 1025 [3,13,5,0,7] [(761,(Tree.step 762 1025 [3,13,7] []))])),(761,(Tree.step 762 1025 [3,13,7] []))])),(383,(Tree.step 384 1025 [7,3,13,0,0,3,5,23,3,5,0,7,3] [(563,(Tree.step 564 1025 [3,3,5,7,3] [])),(751,(Tree.step 752 1025 [3,13,23,5,0,7,3] [(761,(Tree.step 762 1025 [3,7,3] []))])),(761,(Tree.step 762 1025 [3,7,3] []))])),(563,(Tree.step 564 1025 [3,13,3,23,5,0,7] [(761,(Tree.step 762 762 [] []))])),(751,(Tree.step 752 1025 [3,13,23,5,0,7] [(761,(Tree.step 762 762 [] []))])),(761,(Tree.step 762 762 [] []))])),(281,(Tree.step 282 1025 [7,3,0,13,7,5,0,3,5,23,3,5,0,3] [(283,(Tree.step 284 1025 [7,3,0,13,7,5,3,5,0,3,5] [(383,(Tree.step 384 1025 [7,3,13,3,5,0,3,5,3] [(761,(Tree.step 762 1025 [3,3] []))])),(761,(Tree.step 762 762 [] []))])),(383,(Tree.step 384 1025 [7,3,13,3,5,23,3,5,0,3,3] [(761,(Tree.step 762 762 [] []))])),(761,(Tree.step 762 762 [] []))])),(283,(Tree.step 284 1025 [7,3,0,13,7,5,0,0,3,0,0,5,3,5,0,5] [(383,(Tree.step 384 1025 [7,3,13,5,0,0,5,3,5,0,5,3] [(563,(Tree.step 564 1025 [3,13,5,0,5,3] [(761,(Tree.step 762 762 [] []))])),(751,(Tree.step 752 1025 [3,13,5,0,3] [(761,(Tree.step 762 1025 [3,13,3] []))])),(761,(Tree.step 762 762 [] []))])),(431,(Tree.step 432 1025 [7,3,0,3,5,5,3] [(751,(Tree.step 752 752 [] []))])),(563,(Tree.step 564 1025 [3,13,5,5,0,5] [(761,(Tree.step 762 762 [] []))])),(751,(Tree.step 752 752 [] [])),(761,(Tree.step 762 762 [] [])),(863,(Tree.step 864 864 [] []))])),(383,(Tree.step 384 1025 [7,3,13,5,0,0,5,3,5,23,3,5,0,3] [(563,(Tree.step 564 1025 [3,13,3,23,5,0,3] [(761,(Tree.step 762 762 [] []))])),(751,(Tree.step 752 752 [] [])),(761,(Tree.step 762 762 [] []))])),(431,(Tree.step 432 1025 [7,3,0,3,3,5,3] [(751,(Tree.step 752 752 [] []))])),(563,(Tree.step 564 1025 [3,13,5,3,23,5,0] [(761,(Tree.step 762 762 [] []))])),(751,(Tree.step 752 752 [] [])),(761,(Tree.step 762 762 [] [])),(863,(Tree.step 864 864 [] []))])),(191,(Tree.step 192 513 [3,7,0,7,3,0,0,5,3] [(281,(Tree.step 282 513 [7,0,0,5,3] [(283,(Tree.step 284 1025 [7,3,0,13,3,7,3,5] [(383,(Tree.step 384 1025 [7,3,7,3,5,3] []))])),(383,(Tree.step 384 1025 [7,3,3,7,3,3] []))])),(283,(Tree.step 284 1025 [7,3,0,13,7,5,3,0,0,5,3,7,5] [(383,(Tree.step 384 1025 [7,3,13,0,0,7,5,3] [(563,(Tree.step 564 1025 [3,7,5,3] [])),(751,(Tree.step 752 752 [] []))])),(563,(Tree.step 564 564 [] [])),(751,(Tree.step 752 752 [] []))])),(383,(Tree.step 384 1025 [7,3,13,0,0,3,5,23,7,3] [(563,(Tree.step 564 564 [] [])),(751,(Tree.step 752 752 [] []))]))])),(281,(Tree.step 282 513 [7,0,7,0,5] [(283,(Tree.step 284 513 [7,0,7] [(383,(Tree.step 384 513 [7] []))])),(383,(Tree.step 384 513 [7,5] []))])),(283,(Tree.step 284 513 [7,0,7,0,3] [(383,(Tree.step 384 1025 [7,3,13,5,0,0,5,5,3] [(563,(Tree.step 564 564 [] [])),(751,(Tree.step 752 752 [] []))])),(431,(Tree.step 432 432 [] []))])),(383,(Tree.step 384 513 [7,5] [])),(431,(Tree.step 432 432 [] []))])
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private def t273 : Tree := (Tree.step 108 513 [0,3,7,0,0,11,7,11,3,0,3,7] [(127,(Tree.step 128 513 [3,7,0,0,11,7,11,3,0,3,7,11,3] [(191,(Tree.step 192 1025 [3,7,3,0,13,3,0,0,0,3,7,3,0,11,3,5,0,3,7] [(281,(Tree.step 282 1025 [7,3,7,3,3,5,3,7,3] [])),(383,(Tree.step 384 1025 [7,3,0,7,3,3,5,7,3] [(751,(Tree.step 752 752 [] []))])),(563,(Tree.step 564 564 [] [])),(641,(Tree.step 642 642 [] [])),(751,(Tree.step 752 752 [] [])),(761,(Tree.step 762 762 [] []))])),(281,(Tree.step 282 513 [7,0,7,3] [(383,(Tree.step 384 513 [7,7,3] []))])),(383,(Tree.step 384 513 [7,7,3] []))])),(191,(Tree.step 192 513 [3,7,0,3,0,3,7,3] [(281,(Tree.step 282 513 [7,7,3] [])),(383,(Tree.step 384 513 [7,7] []))])),(281,(Tree.step 282 513 [7,0,7] [(383,(Tree.step 384 384 [] []))])),(383,(Tree.step 384 384 [] []))])
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private def t292 : Tree := (Tree.step 128 513 [3,7,0,0,11,7,5,0,7,17,5,11,3,0,11,3] [(191,(Tree.step 192 1025 [3,7,3,0,13,7,5,5,0,0,17,0,3,0,0,0,5,11,3,5,0,3,7] [(281,(Tree.step 282 1025 [7,3,0,13,7,5,0,0,3,5,0,3,7,3] [(383,(Tree.step 384 1025 [7,3,13,5,3,5,0,7,3,3] [(761,(Tree.step 762 762 [] []))])),(431,(Tree.step 432 513 [7,3] [])),(761,(Tree.step 762 762 [] [])),(863,(Tree.step 864 864 [] []))])),(383,(Tree.step 384 1025 [7,3,13,5,0,0,0,0,5,3,5,0,7,3] [(431,(Tree.step 432 513 [7,3] [])),(563,(Tree.step 564 564 [] [])),(751,(Tree.step 752 752 [] [])),(761,(Tree.step 762 762 [] [])),(863,(Tree.step 864 864 [] []))])),(431,(Tree.step 432 513 [7,3] [])),(563,(Tree.step 564 564 [] [])),(647,(Tree.step 648 648 [] [])),(751,(Tree.step 752 752 [] [])),(761,(Tree.step 762 762 [] [])),(863,(Tree.step 864 864 [] []))])),(281,(Tree.step 282 513 [7,0,7,0,17,3] [(383,(Tree.step 384 513 [7,0,3] [(431,(Tree.step 432 432 [] []))])),(431,(Tree.step 432 432 [] []))])),(383,(Tree.step 384 513 [7,0,3] [(431,(Tree.step 432 432 [] []))])),(431,(Tree.step 432 432 [] []))])
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private def t319 : Tree := (Tree.step 192 513 [3,7,0,7,5,0,17,3,0,3] [(281,(Tree.step 282 513 [7,0,7,0,3] [(383,(Tree.step 384 513 [7] [])),(431,(Tree.step 432 432 [] []))])),(383,(Tree.step 384 513 [7,0] [(431,(Tree.step 432 432 [] []))])),(431,(Tree.step 432 432 [] []))])
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private def t326 : Tree := (Tree.step 282 513 [7,0,7,0,17] [(383,(Tree.step 384 384 [] [])),(431,(Tree.step 432 432 [] []))])
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private def t329 : Tree := (Tree.step 384 384 [] [])
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private def t330 : Tree := (Tree.step 432 432 [] [])
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private def total : Tree := .step 48 513 [3,0,3,7,5,0,0,0,11,7,0,0,5,0,7,17,5,3,11,3,0] [(53,t1),(71,t171),(107,t273),(127,t292),(191,t319),(281,t326),(383,t329),(431,t330)]
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 private theorem checked : validate need c43 12 [47,773] [47,773] 48 total=true := by decide +kernel
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
 theorem small_seed {a : ℕ} {U : Finset ℕ} (floor : 16≤a) (pr : PrimeSet U) (eq : Balance a U)
     (m773 : 773∈U) (seed : 23∈U ∨ 31∈U ∨ 47∈U) : 23∈U ∨ 31∈U := by
   by_contra! no

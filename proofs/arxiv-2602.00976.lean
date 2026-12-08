@@ -1,6 +1,9 @@
 import OMAStatements.S_arxiv_2602_00976
 import Mathlib
-
+set_option maxHeartbeats 1500000 in
+section
+set_option synthInstance.maxHeartbeats 150000 in
+section
 
 /-! Grouping the signed crossings of the path of generators. The argument
 uses only commutation of distant crossings, so it applies to the exact
@@ -95,8 +98,6 @@ theorem exists_conjugator (g : ℕ → G)
 
 end TurkAlternatingWord
 
-
-
 /-! The signed Artin crossings as permutations of group-valued tuples. -/
 
 namespace TurkArtinAction
@@ -174,8 +175,6 @@ theorem acts_as_crossing {p : ℕ} (i : ℕ) (A : Fin p → SL₂) :
 
 end TurkArtinAction
 
-
-
 /-! The frozen left-fold convention is a product in the opposite permutation
 group. This lets the abstract conjugacy act on the actual closed braid word. -/
 
@@ -204,25 +203,7 @@ theorem fold_matrix_crossing {p : ℕ} (word : List ℕ) (A : Fin p → SL₂) :
     simp only [List.foldl_cons, acts_as_crossing]
     exact ih _
 
-/-- The actual crossing order can be regrouped into its two parity classes by
-one conjugation in the permutation group. -/
-theorem grouped_conjugacy (H : Type*) [Group H] (m : ℕ) :
-    ∃ c : (Equiv.Perm (Fin (2*m+1) → H))ᵐᵒᵖ,
-      c⁻¹ * actionWord H (2*m+1) (List.range ((2*m+1)-1)) * c =
-        actionWord H (2*m+1)
-          (((List.range m).map fun i => 2*i) ++ (List.range m).map fun i => 2*i+1) := by
-  let g := fun i => MulOpposite.op (generator H (2*m+1) i)
-  have hd : ∀ i j, i+1 < j → Commute (g i) (g j) := by
-    intro i j hij
-    exact congrArg MulOpposite.op (generator_commute H (2*m+1) i j hij).symm.eq
-  obtain ⟨c, _, hc⟩ := TurkAlternatingWord.exists_conjugator g hd m
-  refine ⟨c, ?_⟩
-  simpa [TurkAlternatingWord.ordered, TurkAlternatingWord.evenWord, TurkAlternatingWord.oddWord,
-    actionWord, List.map_append, List.map_map, Function.comp_def, g] using hc
-
 end TurkArtinAction
-
-
 
 namespace TurkArtinAction
 
@@ -331,9 +312,6 @@ theorem grouped_conjugacy_with_words (H : Type*) [Group H] (m : ℕ) :
   simpa [orderedPerm, mul_assoc] using congrArg MulOpposite.unop heq
 
 end TurkArtinAction
-
-
-
 
 namespace TurkArtinAction
 
@@ -517,9 +495,6 @@ theorem frozen_dimension_eq_grouped (m q : ℕ) :
 
 end TurkArtinAction
 
-
-
-
 /-! Dihedral matrices for the exact alternating Artin action in the
 Turk's head statement. The unit labels retain the full braid recurrence.
 -/
@@ -533,10 +508,6 @@ def dihedral (u : ℂˣ) : Mat2 := !![0, (u : ℂ); -(↑(u⁻¹) : ℂ), 0]
 
 theorem dihedral_det (u : ℂˣ) : (dihedral u).det = 1 := by
   simp [dihedral, Matrix.det_fin_two]
-
-theorem dihedral_adjugate (u : ℂˣ) : (dihedral u).adjugate = -dihedral u := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [dihedral, Matrix.adjugate_fin_two_of]
 
 theorem dihedral_positive (a b : ℂˣ) :
     dihedral a * dihedral b * (dihedral a).adjugate = dihedral (a * a * b⁻¹) := by
@@ -586,9 +557,6 @@ theorem fold_dihedral {p : ℕ} (s : List ℕ) (A : Fin p → ℂˣ) :
     simp only [List.foldl_cons, crossing_dihedral]
     exact ih _
 
-def labelWord {U : Type*} [CommGroup U] {p : ℕ} (A : Fin p → U) : Fin p → U :=
-  (List.range (p - 1)).foldl (fun tuple i => labelCross i tuple) A
-
 theorem labelCross_map {U W : Type*} [CommGroup U] [CommGroup W] {p : ℕ}
     (f : U →* W) (i : ℕ) (A : Fin p → U) :
     labelCross i (fun j => f (A j)) = fun j => f (labelCross i A j) := by
@@ -611,32 +579,6 @@ theorem fold_label_map {U W : Type*} [CommGroup U] [CommGroup W] {p : ℕ}
     simp only [List.foldl_cons, labelCross_map]
     exact ih _
 
-theorem iterate_label_map {U W : Type*} [CommGroup U] [CommGroup W] {p : ℕ}
-    (f : U →* W) (q : ℕ) (A : Fin p → U) :
-    (labelWord^[q]) (fun j => f (A j)) = fun j => f ((labelWord^[q]) A j) := by
-  induction q generalizing A with
-  | zero => rfl
-  | succ q ih =>
-    simp only [Function.iterate_succ_apply]
-    rw [show labelWord (fun j => f (A j)) =
-        (fun j => f (labelWord A j)) from fold_label_map f _ _]
-    exact ih _
-
-theorem iterate_dihedral {p : ℕ} (q : ℕ) (A : Fin p → ℂˣ) :
-    (alternatingWord^[q]) (fun j => dihedral (A j)) =
-      fun j => dihedral ((labelWord^[q]) A j) := by
-  induction q generalizing A with
-  | zero => rfl
-  | succ q ih =>
-    simp only [Function.iterate_succ_apply]
-    rw [show alternatingWord (fun j => dihedral (A j)) =
-        (fun j => dihedral (labelWord A j)) from fold_dihedral _ _]
-    exact ih _
-
-/-- A periodic label tuple is a representation of the closed alternating braid. -/
-def periodicRep {p q : ℕ} (A : Fin p → ℂˣ) (h : (labelWord^[q]) A = A) : RepPoints p q :=
-  ⟨fun j => dihedral (A j), fun j => dihedral_det (A j), by rw [iterate_dihedral, h]⟩
-
 noncomputable def zmodUnit (n : ℕ) [NeZero n] : Multiplicative (ZMod n) →* ℂˣ :=
   Circle.toUnits.comp (ZMod.toCircle (N := n)).toMonoidHom
 
@@ -647,74 +589,7 @@ theorem zmodUnit_injective (n : ℕ) [NeZero n] : Function.Injective (zmodUnit n
   apply Subtype.ext
   exact congrArg Units.val h
 
-/-- A periodic Fox coloring of any cyclic modulus constructs a genuine
-representation point in the exact Artin fixed-point model. -/
-noncomputable def coloringRep {n p q : ℕ} [NeZero n]
-    (A : Fin p → Multiplicative (ZMod n)) (h : (labelWord^[q]) A = A) : RepPoints p q :=
-  periodicRep (fun j => zmodUnit n (A j)) (by rw [iterate_label_map, h])
-
-def foxColoringThree : Fin 3 → Multiplicative (ZMod 11) :=
-  fun j => Multiplicative.ofAdd (if j.val = 1 then 1 else 0)
-
-theorem foxColoringThree_period : (labelWord^[5]) foxColoringThree = foxColoringThree := by
-  decide +kernel
-
-noncomputable def explicitThreeFive : RepPoints 3 5 :=
-  coloringRep foxColoringThree foxColoringThree_period
-
-theorem eigen_relation (u : ℂˣ) (z : Fin 2 → ℂ) (a : ℂ)
-    (h : (dihedral u) *ᵥ z = a • z) :
-    (u : ℂ) ^ 2 * z 1 ^ 2 = -(z 0 ^ 2) := by
-  have h0 : (u : ℂ) * z 1 = a * z 0 := by
-    simpa [dihedral, Matrix.mulVec, dotProduct, Fin.sum_univ_two] using congrFun h 0
-  have h1 : -(↑(u⁻¹) : ℂ) * z 0 = a * z 1 := by
-    simpa [dihedral, Matrix.mulVec, dotProduct, Fin.sum_univ_two] using congrFun h 1
-  have hc : (u : ℂ) * z 1 ^ 2 = -(↑(u⁻¹) : ℂ) * z 0 ^ 2 := by
-    calc
-      _ = (a * z 0) * z 1 := by rw [pow_two, ← mul_assoc, h0]
-      _ = (a * z 1) * z 0 := by ring
-      _ = _ := by rw [← h1]; ring
-  calc
-    _ = (u : ℂ) * ((u : ℂ) * z 1 ^ 2) := by ring
-    _ = _ := by rw [hc, ← mul_assoc, mul_neg, u.mul_inv, neg_one_mul]
-
-/-- Two unequal squared labels rule out a shared one-dimensional invariant
-subspace, witnessed here by the absence of a common nonzero eigenvector. -/
-theorem no_common_eigenvector (u v : ℂˣ) (huv : (u : ℂ) ^ 2 ≠ (v : ℂ) ^ 2)
-    (z : Fin 2 → ℂ) (hz : z ≠ 0) (a b : ℂ) :
-    ¬ ((dihedral u) *ᵥ z = a • z ∧ (dihedral v) *ᵥ z = b • z) := by
-  rintro ⟨hu, hv⟩
-  have hzu := eigen_relation u z a hu
-  have hzv := eigen_relation v z b hv
-  have hz1 : z 1 ≠ 0 := by
-    intro hz1
-    have hz0 : z 0 = 0 := by simpa [hz1] using hzu
-    apply hz
-    funext i
-    fin_cases i <;> assumption
-  exact huv (mul_right_cancel₀ (pow_ne_zero _ hz1) (hzu.trans hzv.symm))
-
-theorem coloringRep_no_shared_eigenvector {n p q : ℕ} [NeZero n]
-    (A : Fin p → Multiplicative (ZMod n)) (h : (labelWord^[q]) A = A)
-    (i j : Fin p) (hij : A i ^ 2 ≠ A j ^ 2) (z : Fin 2 → ℂ) (hz : z ≠ 0) :
-    ¬ ∃ c : Fin p → ℂ, ∀ k, (coloringRep A h).val k *ᵥ z = c k • z := by
-  rintro ⟨c, hc⟩
-  have hne : (zmodUnit n (A i) : ℂ) ^ 2 ≠ (zmodUnit n (A j) : ℂ) ^ 2 := by
-    intro hh
-    apply hij
-    apply zmodUnit_injective n
-    apply Units.ext
-    simpa [pow_two] using hh
-  exact no_common_eigenvector _ _ hne z hz _ _ ⟨hc i, hc j⟩
-
-theorem explicitThreeFive_no_shared_eigenvector (z : Fin 2 → ℂ) (hz : z ≠ 0) :
-    ¬ ∃ c : Fin 3 → ℂ, ∀ k, explicitThreeFive.val k *ᵥ z = c k • z :=
-  coloringRep_no_shared_eigenvector foxColoringThree foxColoringThree_period 0 1
-    (by decide +kernel) z hz
-
 end OMA.S_arxiv_2602_00976
-
-
 
 namespace TurkArtinAction
 
@@ -731,8 +606,6 @@ def halfLabels {U : Type*} [CommGroup U] (m r : ℕ) (A : Fin (2*m+1) → U) :
   (groupedLabels m)^[r] ((oddCrossings m).foldl (fun a i ↦ labelCross i a) (fun j ↦ A j.rev))
 
 end TurkArtinAction
-
-
 
 namespace TurkArtinAction
 
@@ -1147,9 +1020,6 @@ theorem commonTrace_twistedHalf (m r : ℕ) (A : Fin (2*m+1) → SL₂) (t : ℂ
 
 end TurkArtinAction
 
-
-
-
 namespace TurkArtinAction
 
 open OMA.S_arxiv_2602_00976
@@ -1248,9 +1118,6 @@ theorem diagonalTwist_conj_inverse_val (X : SL₂) :
 
 end TurkArtinAction
 
-
-
-
 namespace TurkArtinAction
 
 open OMA.S_arxiv_2602_00976
@@ -1299,15 +1166,7 @@ theorem halfLabels_fixed_dihedral {m r : ℕ} (A : Fin (2*m+1) → ℂˣ)
     (h : halfLabels m r A = A) : twistedHalf m r (dihedralTuple A) = dihedralTuple A := by
   rw [twistedHalf_dihedral,h]
 
-theorem groupedPoint_of_halfLabels {m r : ℕ} (A : Fin (2*m+1) → ℂˣ)
-    (h : halfLabels m r A = A) : (groupedPerm SL₂ m ^ (2*r+1)) (dihedralTuple A) =
-      dihedralTuple A :=
-  fixed_twistedHalf_is_grouped m r _ (halfLabels_fixed_dihedral A h)
-
 end TurkArtinAction
-
-
-
 
 /-! Algebraic last-pair equations for a fixed half-braid.
 The last two meridians have a prescribed product and a common trace.
@@ -1325,12 +1184,6 @@ abbrev Mat2 := Matrix (Fin 2) (Fin 2) R
 /-- Inversion followed by diagonal sign conjugation, on determinant-one matrices. -/
 def reflect (A : Mat2 (R := R)) : Mat2 (R := R) :=
   !![A 1 1, A 0 1; A 1 0, A 0 0]
-
-theorem reflect_mul (A B : Mat2 (R := R)) :
-    reflect (A * B) = reflect B * reflect A := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [reflect, Matrix.mul_apply, Fin.sum_univ_two] <;> ring
 
 omit [CommRing R] in
 theorem reflect_eq_self (A : Mat2 (R := R)) :
@@ -1395,8 +1248,6 @@ theorem eq_of_common_product_trace_upper (U U' V V' Q : Mat2 (R := R)) (t : R)
   exact ⟨hu, hrec'.symm.trans hrec⟩
 
 end TurkPairChart
-
-
 
 /-!
 # Recovering gauged matrix entries from traces
@@ -1514,8 +1365,6 @@ theorem gauged_entries_algebraic (K : Subfield L) (U V X : Mat2 (L := L))
   · exact hx1
 
 end TraceDimension.GaugeField
-
-
 
 /-!
 # Finite generation of the algebra of two-by-two matrix word traces
@@ -1710,8 +1559,6 @@ theorem finiteType_signedTraces [Fintype ι] (M : ι → Mat2 B) (hdet : ∀ i, 
 
 end TraceDimension.WordTraces
 
-
-
 /-!
 # Krull dimension of a finite type domain
 
@@ -1764,19 +1611,7 @@ theorem affine_krullDim_eq_trdeg (k A : Type u) [Field k] [CommRing A] [IsDomain
   rw [MvPolynomial.ringKrullDim_of_isNoetherianRing, ringKrullDim_eq_zero_of_field]
   simp
 
-theorem affine_krullDim_eq_of_algebraic (k A B : Type u)
-    [Field k] [CommRing A] [IsDomain A] [CommRing B] [IsDomain B]
-    [Algebra k A] [Algebra k B] [Algebra A B] [IsScalarTower k A B]
-    [Algebra.FiniteType k A] [Algebra.FiniteType k B]
-    [FaithfulSMul A B] [Algebra.IsAlgebraic A B] :
-    ringKrullDim A = ringKrullDim B := by
-  have heq : Algebra.trdeg k A = Algebra.trdeg k B := by
-    simpa only [trdeg_eq_zero, add_zero] using trdeg_add_eq k A (A := B)
-  rw [affine_krullDim_eq_trdeg k A, affine_krullDim_eq_trdeg k B, heq]
-
 end TraceDimension
-
-
 
 namespace TraceDimension
 
@@ -1887,8 +1722,6 @@ end
 
 end TraceDimension
 
-
-
 namespace TraceDimension
 
 /-- If there are at least two more independent affine coordinates than equations
@@ -1932,8 +1765,6 @@ theorem exists_prime_quotient_two_le (R : Type*) [CommRing R]
   simpa [hlen] using hl
 
 end TraceDimension
-
-
 
 /-! Rational points of an affine reduced algebra detect polynomial
 identities. This lets trace functions on actual representation points
@@ -2000,8 +1831,6 @@ theorem restrictToChart_apply (f : ι → S → K) (g : ι → B)
   exact AlgHom.liftOfSurjective_apply _ _ _ _ _
 
 end TurkAffineChart
-
-
 
 namespace TurkChart
 
@@ -2079,10 +1908,6 @@ theorem psi_det {R : Type*} [CommRing R] {p : ℕ} (half : WordTuple p) (A : Tup
   simpa [psi, flipOffdiag, Matrix.det_fin_two, wordTuple] using
     det_signedProduct A hd (half i)
 
-theorem psi_trace {R : Type*} [CommRing R] {p : ℕ} (half : WordTuple p) (A : Tuple R p) (i : Fin p) :
-    (psi half A i).trace = (wordTuple half A i).trace := by
-  simp [psi, flipOffdiag, Matrix.trace_fin_two]
-
 theorem flip_involutive {R : Type*} [CommRing R] (U : Matrix (Fin 2) (Fin 2) R) :
     flipOffdiag (flipOffdiag U) = U := by
   ext i j
@@ -2126,61 +1951,15 @@ theorem first_row_identifies {R : Type*} [CommRing R] [IsDomain R]
 
 end TurkChart
 
-
-
 namespace TurkChart
 
 open TraceDimension.WordTraces
-
-def inverseWord {p : ℕ} (w : Word p) : Word p :=
-  w.reverse.map fun a => (a.1, !a.2)
-
-def substituteWord {p : ℕ} (words : WordTuple p) (w : Word p) : Word p :=
-  w.flatMap fun a => if a.2 then inverseWord (words a.1) else words a.1
 
 theorem signed_append {R : Type*} [CommRing R] {p : ℕ} (A : Tuple R p) (l r : Word p) :
     signedProduct A (l ++ r) = signedProduct A l * signedProduct A r := by
   simp [signedProduct]
 
-theorem signed_inverse {R : Type*} [CommRing R] {p : ℕ} (A : Tuple R p) (w : Word p) :
-    signedProduct A (inverseWord w) = (signedProduct A w).adjugate := by
-  induction w with
-  | nil => simp [inverseWord, signedProduct]
-  | cons a w ih =>
-    obtain ⟨i, flag⟩ := a
-    have hlist : inverseWord ((i, flag) :: w) = inverseWord w ++ [(i, !flag)] := by
-      simp [inverseWord]
-    rw [hlist, signed_append, ih]
-    cases flag <;> simp [signedProduct, letterMatrix, Matrix.adjugate_mul_distrib,
-      Matrix.adjugate_adjugate']
-
-theorem signed_substitute {R : Type*} [CommRing R] {p : ℕ} (A : Tuple R p)
-    (words : WordTuple p) (w : Word p) :
-    signedProduct (wordTuple words A) w = signedProduct A (substituteWord words w) := by
-  induction w with
-  | nil => simp [signedProduct, substituteWord]
-  | cons a w ih =>
-    obtain ⟨i, flag⟩ := a
-    have hs : substituteWord words ((i, flag) :: w) =
-        (if flag then inverseWord (words i) else words i) ++ substituteWord words w := rfl
-    rw [hs, signed_append, ← ih]
-    cases flag
-    · simp [wordTuple, signedProduct, letterMatrix]
-    · change (signedProduct A (words i)).adjugate * signedProduct (wordTuple words A) w =
-        signedProduct A (inverseWord (words i)) * signedProduct (wordTuple words A) w
-      rw [signed_inverse]
-
-theorem signedTrace_as_fold {R : Type*} [CommRing R] {p : ℕ} (A : Tuple R p) (w : Word p) :
-    signedTrace A w =
-      (w.foldl (fun (acc : Matrix (Fin 2) (Fin 2) R) (a : Fin p × Bool) =>
-        acc * (if a.2 then (A a.1).adjugate else A a.1)) 1).trace := by
-  unfold signedTrace signedProduct
-  rw [List.prod_eq_foldl, List.foldl_map]
-  rfl
-
 end TurkChart
-
-
 
 namespace TurkChart
 
@@ -2267,8 +2046,6 @@ theorem gauge_entries {L : Type*} [Field L] [CharZero L] {p : ℕ}
     (htr hX) (htr (mul_mem_wordSpan K A hC hX)) (htr hUX) (htr (mul_mem_wordSpan K A hC hUX))
 
 end TurkChart
-
-
 
 namespace TurkChart
 
@@ -2357,8 +2134,6 @@ theorem fixed_of_equations {R : Type*} [CommRing R] [IsDomain R] {p : ℕ}
   exact hrest' i hi hi'
 
 end TurkChart
-
-
 
 namespace TurkChart
 
@@ -2549,8 +2324,6 @@ theorem chart_dimension {p : ℕ} {half : WordTuple p} {j : ℕ} {hj : j+1 < p}
 
 end TurkChart
 
-
-
 namespace TurkChart
 
 open Matrix
@@ -2558,7 +2331,6 @@ open Matrix
 abbrev Domain {p : ℕ} (half : WordTuple p) {j : ℕ} (hj : j+1 < p) (b₀ : ℂ)
     (P : Ideal (ChartQuotient half hj b₀)) := ChartQuotient half hj b₀ ⧸ P
 
-set_option maxHeartbeats 1000000 in
 noncomputable def openToDomain {p : ℕ} {half : WordTuple p} {j : ℕ} {hj : j+1 < p} {b₀ : ℂ}
     (P : Ideal (ChartQuotient half hj b₀)) : Open half hj →ₐ[ℂ] Domain half hj b₀ P := by
   let f : Open half hj →ₐ[ℂ] ChartQuotient half hj b₀ :=
@@ -2566,12 +2338,10 @@ noncomputable def openToDomain {p : ℕ} {half : WordTuple p} {j : ℕ} {hj : j+
   let g : ChartQuotient half hj b₀ →ₐ[ℂ] Domain half hj b₀ P := Ideal.Quotient.mkₐ ℂ P
   exact g.comp f
 
-set_option maxHeartbeats 1000000 in
 theorem openToDomain_surjective {p : ℕ} {half : WordTuple p} {j : ℕ} {hj : j+1 < p} {b₀ : ℂ}
     (P : Ideal (ChartQuotient half hj b₀)) : Function.Surjective (openToDomain P) :=
   (Ideal.Quotient.mkₐ_surjective ℂ P).comp (Ideal.Quotient.mkₐ_surjective ℂ _)
 
-set_option maxHeartbeats 1000000 in
 noncomputable def polyToDomain {p : ℕ} {half : WordTuple p} {j : ℕ} {hj : j+1 < p} {b₀ : ℂ}
     (P : Ideal (ChartQuotient half hj b₀)) : Poly p →ₐ[ℂ] Domain half hj b₀ P :=
   (openToDomain P).comp (IsScalarTower.toAlgHom ℂ (Poly p) (Open half hj))
@@ -2604,8 +2374,6 @@ theorem equation_zero {p : ℕ} {half : WordTuple p} {j : ℕ} {hj : j+1 < p} {b
     (Ideal.Quotient.mk _ (f (equationPolynomial half hj b₀ e))) = 0
   rw [hq, map_zero]
 
-set_option maxHeartbeats 400000 in
-set_option synthInstance.maxHeartbeats 100000 in
 theorem domain_det {p : ℕ} {half : WordTuple p} {j : ℕ} {hj : j+1 < p} {b₀ : ℂ}
     (P : Ideal (ChartQuotient half hj b₀)) (i : Fin p) : (domainTuple P i).det = 1 := by
   let f : Poly p →+* Domain half hj b₀ P := (polyToDomain P).toRingHom
@@ -2644,8 +2412,6 @@ private theorem eval_open_nonzero {R : Type*} [CommRing R] [IsDomain R]
   obtain ⟨ha, hb⟩ := mul_ne_zero_iff.mp h
   exact ⟨fun i => Finset.prod_ne_zero_iff.mp ha i (Finset.mem_univ i), hb, hc, hd⟩
 
-set_option maxHeartbeats 1300000 in
-set_option synthInstance.maxHeartbeats 150000 in
 theorem domain_nonzero {p : ℕ} {half : WordTuple p} {j : ℕ} {hj : j+1 < p} {b₀ : ℂ}
     (P : Ideal (ChartQuotient half hj b₀)) [P.IsPrime] :
     (∀ i, domainTuple P i 0 1 ≠ 0) ∧
@@ -2660,8 +2426,6 @@ theorem domain_nonzero {p : ℕ} {half : WordTuple p} {j : ℕ} {hj : j+1 < p} {
     @IsUnit.ne_zero (Domain half hj b₀ P) _ _ _ hu
   exact eval_open_nonzero (R := Domain half hj b₀ P) (polyToDomain P).toRingHom h
 
-set_option maxHeartbeats 1000000 in
-set_option synthInstance.maxHeartbeats 150000 in
 theorem domain_gauge {p : ℕ} {half : WordTuple p} {j : ℕ} {hj : j+1 < p} {b₀ : ℂ}
     (P : Ideal (ChartQuotient half hj b₀)) :
     domainTuple (half := half) (hj := hj) (b₀ := b₀) P ⟨j, by omega⟩ 0 1 =
@@ -2673,8 +2437,6 @@ theorem domain_gauge {p : ℕ} {half : WordTuple p} {j : ℕ} {hj : j+1 < p} {b�
   rw [map_sub f] at h
   exact sub_eq_zero.mp h
 
-set_option maxHeartbeats 1500000 in
-set_option synthInstance.maxHeartbeats 150000 in
 theorem domain_fixed {p : ℕ} {half : WordTuple p} {j : ℕ} {hj : j+1 < p} {b₀ : ℂ}
     (P : Ideal (ChartQuotient half hj b₀)) [P.IsPrime]
     (htrace : ∀ i, (psi half (domainTuple P) i).trace = domainTrace P)
@@ -2713,8 +2475,6 @@ theorem domain_fixed {p : ℕ} {half : WordTuple p} {j : ℕ} {hj : j+1 < p} {b�
 
 end TurkChart
 
-
-
 namespace TurkChart
 
 open TraceDimension.WordTraces Matrix
@@ -2733,8 +2493,6 @@ noncomputable def spaceTrace {p : ℕ} {half : WordTuple p} (S : PointSpace half
 noncomputable def spaceAlgebra {p : ℕ} {half : WordTuple p} (S : PointSpace half) :
     Subalgebra ℂ (S.Points → ℂ) := Algebra.adjoin ℂ (Set.range (spaceTrace S))
 
-set_option maxHeartbeats 1200000 in
-set_option synthInstance.maxHeartbeats 150000 in
 theorem spaceAlgebra_finiteType {p : ℕ} {half : WordTuple p} (S : PointSpace half) :
     Algebra.FiniteType ℂ (spaceAlgebra S) := by
   let M : Tuple (S.Points → ℂ) p := fun i a b s => S.matrices s i a b
@@ -2773,8 +2531,6 @@ instance chart_domain_isReduced [P.IsPrime] : IsReduced (Domain half hj b₀ P) 
 noncomputable def evaluatedTuple (χ : Domain half hj b₀ P →ₐ[ℂ] ℂ) : Tuple ℂ p :=
   fun i => χ.toRingHom.mapMatrix (domainTuple P i)
 
-set_option maxHeartbeats 1000000 in
-set_option synthInstance.maxHeartbeats 150000 in
 theorem evaluated_det (χ : Domain half hj b₀ P →ₐ[ℂ] ℂ) (i : Fin p) :
     (evaluatedTuple P χ i).det = 1 := by
   let f := χ.toRingHom
@@ -2783,8 +2539,6 @@ theorem evaluated_det (χ : Domain half hj b₀ P →ₐ[ℂ] ℂ) (i : Fin p) :
   simp only [map_sub f, map_mul f, map_one f] at h
   exact h
 
-set_option maxHeartbeats 1000000 in
-set_option synthInstance.maxHeartbeats 150000 in
 theorem evaluated_trace (χ : Domain half hj b₀ P →ₐ[ℂ] ℂ) (i : Fin p) :
     (evaluatedTuple P χ i).trace = χ (domainTrace P) := by
   have h := AddMonoidHom.map_trace χ.toRingHom (domainTuple P i)
@@ -2793,8 +2547,6 @@ theorem evaluated_trace (χ : Domain half hj b₀ P →ₐ[ℂ] ℂ) (i : Fin p)
 
 variable [P.IsPrime]
 
-set_option maxHeartbeats 1200000 in
-set_option synthInstance.maxHeartbeats 150000 in
 theorem domain_fixed_of_complex
     (htrace : ∀ (A : Tuple ℂ p) (t : ℂ), (∀ i, (A i).det = 1) →
       (∀ i, (A i).trace = t) → ∀ i, (psi half A i).trace = t)
@@ -2831,8 +2583,6 @@ theorem domain_fixed_of_complex
     rw [map_sub f]
     exact sub_eq_zero.mpr hh
 
-set_option maxHeartbeats 1200000 in
-set_option synthInstance.maxHeartbeats 150000 in
 theorem realizes_space_trace (S : PointSpace half) (hfixed : psi half (domainTuple P) = domainTuple P)
     (χ : Domain half hj b₀ P →ₐ[ℂ] ℂ) : ∃ x : S.Points,
     ∀ w, χ (signedTrace (domainTuple P) w) = spaceTrace S w x := by
@@ -2852,16 +2602,12 @@ theorem realizes_space_trace (S : PointSpace half) (hfixed : psi half (domainTup
 private theorem spaceRange_eq (S : PointSpace half) : spaceAlgebra S =
     (MvPolynomial.aeval (R := ℂ) (spaceTrace S)).range := (MvPolynomial.aeval_range _).symm
 
-set_option maxHeartbeats 1200000 in
-set_option synthInstance.maxHeartbeats 150000 in
 noncomputable def spaceTraceMap (S : PointSpace half) (hfixed : psi half (domainTuple P) = domainTuple P) :
     spaceAlgebra S →ₐ[ℂ] Domain half hj b₀ P :=
   (TurkAffineChart.restrictToChart (B := Domain half hj b₀ P) (spaceTrace S) (signedTrace (domainTuple P))
       (realizes_space_trace P S hfixed)).comp
     (Subalgebra.equivOfEq _ _ (spaceRange_eq S)).toAlgHom
 
-set_option maxHeartbeats 1200000 in
-set_option synthInstance.maxHeartbeats 150000 in
 theorem word_trace_in_range (S : PointSpace half) (hfixed : psi half (domainTuple P) = domainTuple P)
     (w : Word p) : signedTrace (domainTuple P) w ∈ (spaceTraceMap P S hfixed).range := by
   let f := MvPolynomial.aeval (R := ℂ) (spaceTrace S)
@@ -2875,8 +2621,6 @@ theorem word_trace_in_range (S : PointSpace half) (hfixed : psi half (domainTupl
 end
 
 end TurkChart
-
-
 
 namespace TurkChart
 
@@ -2936,9 +2680,6 @@ end
 
 end TurkChart
 
-
-
-
 namespace TurkChart
 
 open Matrix TraceDimension.WordTraces
@@ -2968,8 +2709,6 @@ section
 
 variable {B S : Type} [CommRing B] [IsDomain B] [Algebra ℂ B] [CommRing S] [Algebra ℂ S]
 
-set_option maxHeartbeats 1200000 in
-set_option synthInstance.maxHeartbeats 120000 in
 private theorem coordinate_field_algebraic {p : ℕ} {half : WordTuple p} {j : ℕ}
     {hj : j+1 < p} (f : S →ₐ[ℂ] B) (g₀ : Poly p →ₐ[ℂ] B) (u₀ : Open half hj →ₐ[ℂ] B)
     (hu : Function.Surjective u₀)
@@ -3064,8 +2803,6 @@ private theorem coordinate_field_algebraic {p : ℕ} {half : WordTuple p} {j : �
 
 end
 
-set_option maxHeartbeats 1200000 in
-set_option synthInstance.maxHeartbeats 150000 in
 theorem chart_field_algebraic {p : ℕ} {half : WordTuple p} {j : ℕ} {hj : j+1 < p} {b₀ : ℂ}
     (P : Ideal (ChartQuotient half hj b₀)) [P.IsPrime] (S : PointSpace half)
     (hfixed : psi half (domainTuple P) = domainTuple P) :
@@ -3089,7 +2826,6 @@ theorem chart_field_algebraic {p : ℕ} {half : WordTuple p} {j : ℕ} {hj : j+1
   · exact hn.2.2.2
   · exact domain_gauge P
 
-set_option maxHeartbeats 1000000 in
 /-- A nondegenerate dihedral point yields a two-dimensional trace component. -/
 theorem two_le_spaceAlgebra {p : ℕ} {half : WordTuple p} {j : ℕ} {hj : j+1 < p}
     (S : PointSpace half) (x : DihedralPoint half hj)
@@ -3107,9 +2843,6 @@ theorem two_le_spaceAlgebra {p : ℕ} {half : WordTuple p} {j : ℕ} {hj : j+1 <
     (chart_field_algebraic P S hfixed))
 
 end TurkChart
-
-
-
 
 namespace TurkChart
 
@@ -3190,10 +2923,6 @@ theorem two_le_frozen_of_point (m r : ℕ) {j : ℕ} {hj : j+1 < 2*m+1}
   exact two_le_spaceAlgebra (groupedSpace m r) x (complex_half_trace m r) (complex_half_product m r)
 
 end TurkChart
-
-
-
-
 
 open scoped BigOperators Matrix
 
@@ -3285,10 +3014,6 @@ theorem one_lt_abs_det_pow_sub_one_int [Nonempty n] (T : Matrix n n ℤ)
 
 end TurkPositiveDet
 
-
-
-
-
 open scoped Matrix
 
 namespace TurkPositiveDet
@@ -3331,10 +3056,6 @@ theorem abs_det_squareBraidBlock_sub_one {R : Type*}
   simp [M, Matrix.det_fromBlocks_zero₁₂, Matrix.det_transpose, abs_mul, pow_two]
 
 end TurkPositiveDet
-
-
-
-
 
 /-! Integer determinant identities and the modular fixed-vector consequence
 for the half-braid action on consecutive differences. -/
@@ -3400,8 +3121,6 @@ theorem exists_odd_prime_kernel (A : Matrix ι ι ℤ)
   exact ⟨p, hp, hp2, Matrix.exists_mulVec_eq_zero_iff.mpr hdet⟩
 
 end TurkAntisymplectic
-
-
 
 open scoped Matrix BigOperators
 
@@ -3496,9 +3215,6 @@ private theorem rev_mul_transpose_mul_rev :
 theorem reflect_transpose : (reflect R m)ᵀ = reflect R m := by
   simp [reflect, Matrix.fromBlocks_transpose, rev_transpose]
 
-theorem reflect_mul_reflect : reflect R m * reflect R m = 1 := by
-  simp [reflect, Matrix.fromBlocks_multiply, rev_mul_rev, Matrix.fromBlocks_one]
-
 theorem reflect_even_reflect :
     reflect R m * evenShear (bidiagonal R m) * reflect R m = oddShear (bidiagonal R m) := by
   simp [reflect, evenShear, oddShear, Matrix.fromBlocks_multiply, rev_mul_transpose_mul_rev, rev_mul_rev]
@@ -3555,10 +3271,6 @@ theorem half_sq (r : ℕ) :
   omega
 
 end TurkHalfBlock
-
-
-
-
 
 open scoped Matrix BigOperators
 
@@ -3704,10 +3416,6 @@ theorem exists_odd_prime_fixed (m r : ℕ) (hm : 0 < m) (hr : 0 < r)
 
 end TurkHalfBlock
 
-
-
-
-
 /-! The two grouped Artin blocks on additive consecutive differences. The
 coordinates are functions on naturals, and only 0 through 2m are used. -/
 
@@ -3842,8 +3550,6 @@ theorem neg_diff_even (m : ℕ) (x : ℕ → R) (k : Fin m) :
 
 end TurkDifferenceAction
 
-
-
 namespace TurkDifferenceAction
 
 open scoped BigOperators
@@ -3860,11 +3566,6 @@ theorem lift_difference (m : ℕ) (d : ℕ → R) (j : ℕ) :
     difference (liftDiff m d) j = d j := by
   simp only [difference, liftDiff, Finset.sum_range_succ]
   abel
-
-theorem lift_mass (m : ℕ) (d : ℕ → R) :
-    parityMass m (liftDiff m d) = 0 := by
-  simp only [parityMass, lift_difference, liftDiff, Finset.range_zero,
-    Finset.sum_empty, sub_zero, sub_self]
 
 theorem eq_of_mass_and_differences (m : ℕ) (x y : ℕ → R)
     (hm : parityMass m x = parityMass m y)
@@ -3985,8 +3686,6 @@ theorem reverse_mass (m : ℕ) (x : ℕ → R) :
   exact (eq_sub_iff_add_eq).2 (by rw [add_assoc, hs]; abel)
 
 end TurkDifferenceAction
-
-
 
 open scoped Matrix BigOperators
 
@@ -4178,8 +3877,6 @@ theorem fixed_half_lift (m r : ℕ) (d : Index m → R)
     rw [naturalHalf_vec, diffVector_lift, hd]
 
 end TurkDifferenceAction
-
-
 
 open Function
 open scoped BigOperators
@@ -4383,13 +4080,6 @@ theorem grouped_iterate_constant_of_uniform_diff (m q : ℕ) (hm : 0 < m)
   rw [zero_add, hk, hc, nsmul_zero, add_zero] at ht
   simpa only [f, label_zero] using ht
 
-theorem grouped_iterate_fixed_constant (m q : ℕ) (hm : 0 < m)
-    (hcop : Nat.Coprime q (2*m+1)) (x : ℕ → ZMod 2)
-    (h : ∀ j ≤ 2*m, ((grouped m)^[q] x) j = x j) : ∀ j ≤ 2*m, x j = x 0 :=
-  grouped_iterate_constant_of_uniform_diff m q hm hcop x 0
-    (fun j hj => sub_eq_zero.mpr (h j hj))
-
-
 open scoped Matrix
 
 /-- Store consecutive differences with the even positions first. -/
@@ -4467,11 +4157,6 @@ theorem matrix_fixed_zero_of_intertwining (m q : ℕ) (hm : 0 < m)
     rw [hc (2*i.val+1) (by have := i.isLt; omega), hc (2*i.val+1+1) (by have := i.isLt; omega), sub_self]
 
 end TurkModTwo
-
-
-
-
-
 
 namespace TurkDifferenceAction
 
@@ -4589,8 +4274,6 @@ theorem adjacent_distinct_of_nonzero {S : Type*} [CommRing S] {m : ℕ} {x : ℕ
 
 end TurkDifferenceAction
 
-
-
 namespace TurkDifferenceAction
 
 open scoped Matrix
@@ -4678,8 +4361,6 @@ noncomputable def point_of_dihedral {p : ℕ} (half : WordTuple p) (u : Fin p �
     exact mul_ne_zero (neg_ne_zero.mpr (hb i₀)) hk
 
 end TurkDifferenceAction
-
-
 
 open OMA.S_arxiv_2602_00976 TurkArtinAction TurkDifferenceAction
 

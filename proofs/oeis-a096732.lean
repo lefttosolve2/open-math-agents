@@ -1,4 +1,8 @@
 import OMAStatements.S_oeis_a096732
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 200000 in
+section
 
 -- OEIS A096732, conjectured by Vaclav Kotesovec. Numerical evidence against the limit was independently recorded by ComblocMarket.
 
@@ -782,512 +786,174 @@ lemma join_branches (ok : Box → Bool) (d : ℕ) (b : Box)
     treeWith ok (d+1) b = true := by
   rw [treeWith]
   split <;> simp_all
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg2048 : tree 3 ⟨-17592186044416,-17575006175232⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg2049 : tree 3 ⟨-17575006175232,-17557826306048⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg1025 : tree 4 ⟨-17557826306048,-17523466567680⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg1026 : tree 4 ⟨-17523466567680,-17489106829312⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg1027 : tree 4 ⟨-17489106829312,-17454747090944⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg1028 : tree 4 ⟨-17454747090944,-17420387352576⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg1029 : tree 4 ⟨-17420387352576,-17386027614208⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg1030 : tree 4 ⟨-17386027614208,-17351667875840⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg1031 : tree 4 ⟨-17351667875840,-17317308137472⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg516 : tree 5 ⟨-17317308137472,-17248588660736⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg517 : tree 5 ⟨-17248588660736,-17179869184000⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg518 : tree 5 ⟨-17179869184000,-17111149707264⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg519 : tree 5 ⟨-17111149707264,-17042430230528⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg520 : tree 5 ⟨-17042430230528,-16973710753792⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg521 : tree 5 ⟨-16973710753792,-16904991277056⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg522 : tree 5 ⟨-16904991277056,-16836271800320⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg523 : tree 5 ⟨-16836271800320,-16767552323584⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg262 : tree 6 ⟨-16767552323584,-16630113370112⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg263 : tree 6 ⟨-16630113370112,-16492674416640⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg264 : tree 6 ⟨-16492674416640,-16355235463168⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg265 : tree 6 ⟨-16355235463168,-16217796509696⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg266 : tree 6 ⟨-16217796509696,-16080357556224⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg267 : tree 6 ⟨-16080357556224,-15942918602752⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg134 : tree 7 ⟨-15942918602752,-15668040695808⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg135 : tree 7 ⟨-15668040695808,-15393162788864⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg136 : tree 7 ⟨-15393162788864,-15118284881920⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg137 : tree 7 ⟨-15118284881920,-14843406974976⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg138 : tree 7 ⟨-14843406974976,-14568529068032⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg139 : tree 7 ⟨-14568529068032,-14293651161088⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg70 : tree 8 ⟨-14293651161088,-13743895347200⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg71 : tree 8 ⟨-13743895347200,-13194139533312⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg72 : tree 8 ⟨-13194139533312,-12644383719424⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg73 : tree 8 ⟨-12644383719424,-12094627905536⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg74 : tree 8 ⟨-12094627905536,-11544872091648⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg75 : tree 8 ⟨-11544872091648,-10995116277760⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg38 : tree 9 ⟨-10995116277760,-9895604649984⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg39 : tree 9 ⟨-9895604649984,-8796093022208⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg40 : tree 9 ⟨-8796093022208,-7696581394432⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg41 : tree 9 ⟨-7696581394432,-6597069766656⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg42 : tree 9 ⟨-6597069766656,-5497558138880⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg43 : tree 9 ⟨-5497558138880,-4398046511104⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg44 : tree 9 ⟨-4398046511104,-3298534883328⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg45 : tree 9 ⟨-3298534883328,-2199023255552⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg46 : tree 9 ⟨-2199023255552,-1099511627776⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg47 : tree 9 ⟨-1099511627776,0⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg48 : tree 9 ⟨0,1099511627776⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg49 : tree 9 ⟨1099511627776,2199023255552⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg50 : tree 9 ⟨2199023255552,3298534883328⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg102 : tree 8 ⟨3298534883328,3848290697216⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg103 : tree 8 ⟨3848290697216,4398046511104⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg104 : tree 8 ⟨4398046511104,4947802324992⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg105 : tree 8 ⟨4947802324992,5497558138880⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg106 : tree 8 ⟨5497558138880,6047313952768⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg214 : tree 7 ⟨6047313952768,6322191859712⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg215 : tree 7 ⟨6322191859712,6597069766656⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg216 : tree 7 ⟨6597069766656,6871947673600⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg217 : tree 7 ⟨6871947673600,7146825580544⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg218 : tree 7 ⟨7146825580544,7421703487488⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg219 : tree 7 ⟨7421703487488,7696581394432⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg220 : tree 7 ⟨7696581394432,7971459301376⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg442 : tree 6 ⟨7971459301376,8108898254848⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg443 : tree 6 ⟨8108898254848,8246337208320⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg444 : tree 6 ⟨8246337208320,8383776161792⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg445 : tree 6 ⟨8383776161792,8521215115264⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg446 : tree 6 ⟨8521215115264,8658654068736⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg447 : tree 6 ⟨8658654068736,8796093022208⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg448 : tree 6 ⟨8796093022208,8933531975680⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg449 : tree 6 ⟨8933531975680,9070970929152⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg450 : tree 6 ⟨9070970929152,9208409882624⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg451 : tree 6 ⟨9208409882624,9345848836096⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg452 : tree 6 ⟨9345848836096,9483287789568⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg453 : tree 6 ⟨9483287789568,9620726743040⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg454 : tree 6 ⟨9620726743040,9758165696512⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg455 : tree 6 ⟨9758165696512,9895604649984⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg456 : tree 6 ⟨9895604649984,10033043603456⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg457 : tree 6 ⟨10033043603456,10170482556928⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg916 : tree 5 ⟨10170482556928,10239202033664⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg917 : tree 5 ⟨10239202033664,10307921510400⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg918 : tree 5 ⟨10307921510400,10376640987136⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg919 : tree 5 ⟨10376640987136,10445360463872⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg920 : tree 5 ⟨10445360463872,10514079940608⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg921 : tree 5 ⟨10514079940608,10582799417344⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg922 : tree 5 ⟨10582799417344,10651518894080⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg923 : tree 5 ⟨10651518894080,10720238370816⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg924 : tree 5 ⟨10720238370816,10788957847552⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg925 : tree 5 ⟨10788957847552,10857677324288⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg926 : tree 5 ⟨10857677324288,10926396801024⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg927 : tree 5 ⟨10926396801024,10995116277760⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg928 : tree 5 ⟨10995116277760,11063835754496⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg929 : tree 5 ⟨11063835754496,11132555231232⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg930 : tree 5 ⟨11132555231232,11201274707968⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg931 : tree 5 ⟨11201274707968,11269994184704⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg932 : tree 5 ⟨11269994184704,11338713661440⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg933 : tree 5 ⟨11338713661440,11407433138176⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg934 : tree 5 ⟨11407433138176,11476152614912⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg935 : tree 5 ⟨11476152614912,11544872091648⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg936 : tree 5 ⟨11544872091648,11613591568384⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg937 : tree 5 ⟨11613591568384,11682311045120⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg938 : tree 5 ⟨11682311045120,11751030521856⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg939 : tree 5 ⟨11751030521856,11819749998592⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg940 : tree 5 ⟨11819749998592,11888469475328⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg941 : tree 5 ⟨11888469475328,11957188952064⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg942 : tree 5 ⟨11957188952064,12025908428800⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg943 : tree 5 ⟨12025908428800,12094627905536⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg472 : tree 6 ⟨12094627905536,12232066859008⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg473 : tree 6 ⟨12232066859008,12369505812480⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg474 : tree 6 ⟨12369505812480,12506944765952⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg475 : tree 6 ⟨12506944765952,12644383719424⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg476 : tree 6 ⟨12644383719424,12781822672896⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg477 : tree 6 ⟨12781822672896,12919261626368⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg478 : tree 6 ⟨12919261626368,13056700579840⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg479 : tree 6 ⟨13056700579840,13194139533312⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg480 : tree 6 ⟨13194139533312,13331578486784⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg481 : tree 6 ⟨13331578486784,13469017440256⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg482 : tree 6 ⟨13469017440256,13606456393728⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg483 : tree 6 ⟨13606456393728,13743895347200⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg484 : tree 6 ⟨13743895347200,13881334300672⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg485 : tree 6 ⟨13881334300672,14018773254144⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg486 : tree 6 ⟨14018773254144,14156212207616⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg487 : tree 6 ⟨14156212207616,14293651161088⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg488 : tree 6 ⟨14293651161088,14431090114560⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg489 : tree 6 ⟨14431090114560,14568529068032⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg490 : tree 6 ⟨14568529068032,14705968021504⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg491 : tree 6 ⟨14705968021504,14843406974976⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg492 : tree 6 ⟨14843406974976,14980845928448⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg493 : tree 6 ⟨14980845928448,15118284881920⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg494 : tree 6 ⟨15118284881920,15255723835392⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg990 : tree 5 ⟨15255723835392,15324443312128⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg991 : tree 5 ⟨15324443312128,15393162788864⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg992 : tree 5 ⟨15393162788864,15461882265600⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg993 : tree 5 ⟨15461882265600,15530601742336⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg994 : tree 5 ⟨15530601742336,15599321219072⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg995 : tree 5 ⟨15599321219072,15668040695808⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg996 : tree 5 ⟨15668040695808,15736760172544⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg997 : tree 5 ⟨15736760172544,15805479649280⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg998 : tree 5 ⟨15805479649280,15874199126016⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg999 : tree 5 ⟨15874199126016,15942918602752⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg1000 : tree 5 ⟨15942918602752,16011638079488⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg1001 : tree 5 ⟨16011638079488,16080357556224⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg1002 : tree 5 ⟨16080357556224,16149077032960⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg1003 : tree 5 ⟨16149077032960,16217796509696⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg1004 : tree 5 ⟨16217796509696,16286515986432⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg1005 : tree 5 ⟨16286515986432,16355235463168⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg1006 : tree 5 ⟨16355235463168,16423954939904⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg1007 : tree 5 ⟨16423954939904,16492674416640⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg1008 : tree 5 ⟨16492674416640,16561393893376⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg1009 : tree 5 ⟨16561393893376,16630113370112⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg1010 : tree 5 ⟨16630113370112,16698832846848⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg1011 : tree 5 ⟨16698832846848,16767552323584⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg1012 : tree 5 ⟨16767552323584,16836271800320⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg1013 : tree 5 ⟨16836271800320,16904991277056⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg1014 : tree 5 ⟨16904991277056,16973710753792⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg1015 : tree 5 ⟨16973710753792,17042430230528⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg2032 : tree 4 ⟨17042430230528,17076789968896⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg2033 : tree 4 ⟨17076789968896,17111149707264⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg2034 : tree 4 ⟨17111149707264,17145509445632⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg2035 : tree 4 ⟨17145509445632,17179869184000⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg2036 : tree 4 ⟨17179869184000,17214228922368⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg2037 : tree 4 ⟨17214228922368,17248588660736⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg2038 : tree 4 ⟨17248588660736,17282948399104⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg2039 : tree 4 ⟨17282948399104,17317308137472⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg2040 : tree 4 ⟨17317308137472,17351667875840⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg2041 : tree 4 ⟨17351667875840,17386027614208⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg2042 : tree 4 ⟨17386027614208,17420387352576⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg2043 : tree 4 ⟨17420387352576,17454747090944⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg2044 : tree 4 ⟨17454747090944,17489106829312⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg2045 : tree 4 ⟨17489106829312,17523466567680⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg2046 : tree 4 ⟨17523466567680,17557826306048⟩ = true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 lemma seg2047 : tree 4 ⟨17557826306048,17592186044416⟩ = true := by decide +kernel
 lemma seg1024 : tree 4 ⟨-17592186044416,-17557826306048⟩ = true := join_branches passed 3 ⟨-17592186044416,-17557826306048⟩ seg2048 seg2049
 lemma seg512 : tree 5 ⟨-17592186044416,-17523466567680⟩ = true := join_branches passed 4 ⟨-17592186044416,-17523466567680⟩ seg1024 seg1025
