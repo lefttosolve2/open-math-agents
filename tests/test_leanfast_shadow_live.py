@@ -546,6 +546,52 @@ assert live.ANSWER_MAX == 8 << 20
 assert live.BATCH_BYTES <= 16 << 20
 print("run 15 ok")
 
+# 16. a transport failure's note and log line say what failed (type and text), never only "OSError", never the secret
+import contextlib as _cl, errno as _errno, io as _io, socket as _so
+_s = _so.socket(); _s.bind(("127.0.0.1", 0)); _port = _s.getsockname()[1]; _s.close()  # a closed port
+_keys = ("LEANFAST_URL", "LEANFAST_KEY_ID", "LEANFAST_SECRET", "LEANFAST_KEY_MODE", "HTTPS_PROXY", "https_proxy", "NO_PROXY", "no_proxy")
+_old = {k: os.environ.get(k) for k in _keys}
+for k in _keys:
+    os.environ.pop(k, None)
+live.RUN_END[0] = live.WAIT_END[0] = _t.time() + 60
+for url, secret, want in ((f"https://127.0.0.1:{_port}", "abcd", f"URLError: <urlopen error [Errno {_errno.ECONNREFUSED}] {os.strerror(_errno.ECONNREFUSED)}>"),
+                          (f"https://127.0.0.1:{_port}", "not-hex", "ValueError: non-hexadecimal number found in fromhex()"),
+                          ("", "abcd", "SystemExit: leanfast: LEANFAST_URL, LEANFAST_KEY_ID and LEANFAST_SECRET must all be set")):
+    os.environ.update({"LEANFAST_URL": url, "LEANFAST_KEY_ID": "k", "LEANFAST_SECRET": secret})
+    n, err = [], _io.StringIO()
+    with _cl.redirect_stderr(err):
+        assert live.capacity(n) == 0
+    assert len(n) == 1 and n[0].startswith(f"capacity: {want}"), n  # the child's line as it is: no "OSError: " prefix
+    assert want in err.getvalue() and "not-hex" not in n[0] + err.getvalue(), err.getvalue()
+    n, err, live.ORPHANS[:] = [], _io.StringIO(), []
+    with _cl.redirect_stderr(err):
+        live.cancel("shadow-1-1-0", n)
+    assert len(n) == 1 and n[0].startswith(f"cancel shadow-1-1-0: {want}") and n[0].endswith(", kept to retry"), n
+    assert n[0] in err.getvalue(), err.getvalue()  # the step log has it too
+    assert live.ORPHANS == [{"batch_id": "shadow-1-1-0", "tries": 1}]
+live.ORPHANS[:] = []
+# a crashed request child: its last stderr line (flattened), or only the exit code when it wrote nothing
+_crash = tmp / "crash.py"
+_real = live.__file__
+for body, want in (("import sys\nsys.stderr.write('Traceback\\n  x\\nBoom:: bad\\x1b[31m line\\n'); sys.exit(3)", "request helper failed (exit 3): Boom: : bad [31m line"),
+                   ("import sys; sys.exit(4)", "request helper failed (exit 4)")):
+    _crash.write_text(body + "\n")
+    live.__file__ = str(_crash)
+    try:
+        live.req("GET", "/v1/capacity", timeout=10)
+        raise AssertionError("no error")
+    except live.ReqFailed as e:
+        assert str(e) == want and live.why(e) == want, str(e)
+    finally:
+        live.__file__ = _real
+# why(): type alone for an empty text, one line, no "::", clipped
+assert live.why(ValueError()) == "ValueError" and live.why(OSError("  ")) == "OSError"
+w = live.why(RuntimeError("a::b\r\n::error::x" + "y" * 500))
+assert "::" not in w and "\n" not in w and len(w) == 240 and w.startswith("RuntimeError: a: :b ")
+for k, v in _old.items():
+    os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
+print("run 16 ok")
+
 # 13. a broken state file stops the run instead of starting over
 (state / "live/state.json").write_text("{broken")
 r0 = subprocess.run([sys.executable, "-I", str(ROOT / "tools/leanfast_shadow_live.py")], env=env, capture_output=True, text=True)
