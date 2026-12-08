@@ -1,16 +1,7 @@
 import OMAReductions.R_Erdos723_erdos_723_variants_leq_11_R1_H2_R2_H4_R1_H2_R1_H2_R1
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Finset.Powerset
-import Mathlib.Data.Fintype.EquivFin
-import Mathlib.Data.Fintype.Fin
-import Mathlib.Data.Fintype.Sum
-import Mathlib.Data.Nat.Choose.Basic
 
 -- Credit: @avivorly
 open Finset
-open scoped BigOperators
 
 lemma third_point_for_disjoint_heavy_support
     (M : Fin 6 ⊕ (Fin 37 ⊕ Fin 68) → Fin 19 ⊕ Fin 92 → Bool)
@@ -25,38 +16,38 @@ lemma third_point_for_disjoint_heavy_support
   obtain ⟨l,hl,_⟩ := colPairs (.inl p) (.inl q) (fun e => ne (Sum.inl.inj e))
   cases l with
   | inl a =>
-    exact False.elim (Finset.disjoint_left.mp apart ((loc p a).mpr hl.1) ((loc q a).mpr hl.2))
+    exact False.elim (Finset.disjoint_left.1 apart ((loc p a).2 hl.1) ((loc q a).2 hl.2))
   | inr l =>
     cases l with
     | inr c =>
       let onLine := Finset.univ.filter fun x : Fin 19 => M (.inr (.inr c)) (.inl x) = true
       have one : onLine.card ≤ 1 := (cSizes c).le
-      exact False.elim (ne (Finset.card_le_one.mp one p (Finset.mem_filter.mpr ⟨Finset.mem_univ _,hl.1⟩)
-        q (Finset.mem_filter.mpr ⟨Finset.mem_univ _,hl.2⟩)))
+      exact False.elim (ne (Finset.card_le_one.1 one p (Finset.mem_filter.2 ⟨Finset.mem_univ _,hl.1⟩)
+        q (Finset.mem_filter.2 ⟨Finset.mem_univ _,hl.2⟩)))
     | inl b =>
       let onLine := Finset.univ.filter fun x : Fin 19 => M (.inr (.inl b)) (.inl x) = true
       have sz : onLine.card = 3 := bSizes b
       have newPoint : (onLine \ {p,q}).Nonempty := by
-        apply Finset.sdiff_nonempty.mpr
+        apply Finset.sdiff_nonempty.2
         intro sub
         have le := Finset.card_le_card sub
         have lim : ({p,q} : Finset (Fin 19)).card ≤ 2 :=
           (Finset.card_insert_le p {q}).trans_eq (by simp)
         omega
       obtain ⟨t,ht⟩ := newPoint
-      obtain ⟨onB,notOld⟩ := Finset.mem_sdiff.mp ht
-      have tOnB := (Finset.mem_filter.mp onB).2
+      obtain ⟨onB,notOld⟩ := Finset.mem_sdiff.1 ht
+      have tOnB := (Finset.mem_filter.1 onB).2
       have tp : t ≠ p := fun same => notOld (same ▸ Finset.mem_insert_self _ _)
       have tq : t ≠ q := fun same => notOld (same ▸ Finset.mem_insert_of_mem (Finset.mem_singleton_self _))
-      refine ⟨t,tp,tq,Finset.disjoint_left.mpr ?_⟩
+      refine ⟨t,tp,tq,Finset.disjoint_left.2 ?_⟩
       intro a onT onOld
-      have tOnA := (loc t a).mp onT
+      have tOnA := (loc t a).1 onT
       obtain ⟨_,_,unique⟩ := rowPairs (.inl a) (.inr (.inl b)) (by simp)
-      rcases Finset.mem_union.mp onOld with onP | onQ
+      rcases Finset.mem_union.1 onOld with onP | onQ
       · exact tp (Sum.inl.inj ((unique (.inl t) ⟨tOnA,tOnB⟩).trans
-          (unique (.inl p) ⟨(loc p a).mp onP,hl.1⟩).symm))
+          (unique (.inl p) ⟨(loc p a).1 onP,hl.1⟩).symm))
       · exact tq (Sum.inl.inj ((unique (.inl t) ⟨tOnA,tOnB⟩).trans
-          (unique (.inl q) ⟨(loc q a).mp onQ,hl.2⟩).symm))
+          (unique (.inl q) ⟨(loc q a).1 onQ,hl.2⟩).symm))
 
 lemma layout_total (A : Fin 6 → Fin 19 → Bool) (C : Fin 19 → Finset (Fin 6))
     (column_form : ∀ p, C p = Finset.univ.filter fun a => A a p = true)
@@ -87,7 +78,7 @@ lemma layout_counts (C : Fin 19 → Finset (Fin 6)) (total : (∑ p : Fin 19, (C
     by_contra different
     have small := overlap p q different
     rw [same,Finset.inter_self] at small
-    have many := (Finset.mem_filter.mp (Finset.mem_coe.mp hq)).2
+    have many := (Finset.mem_filter.1 (Finset.mem_coe.1 hq)).2
     omega
   have split (p : Fin 19) : (C p).card =
       (if 0 < (C p).card then 1 else 0) +
@@ -121,8 +112,8 @@ theorem OMA.solution : OMA.R_Erdos723_erdos_723_variants_leq_11_R1_H2_R2_H4_R1_H
   have y_size : y = 2 := triples
   have loc (p : Fin 19) (a : Fin 6) : a ∈ C p ↔ A a p = true := by simp [C]
   have csize (T : Finset (Fin 6)) (ht : T ∈ F) : 2 ≤ T.card ∧ T.card ≤ 3 := by
-    obtain ⟨r,hr,rfl⟩ := Finset.mem_image.mp ht
-    exact ⟨(Finset.mem_filter.mp hr).2,atMost r⟩
+    obtain ⟨r,hr,rfl⟩ := Finset.mem_image.1 ht
+    exact ⟨(Finset.mem_filter.1 hr).2,atMost r⟩
   have per_support (T : Finset (Fin 6)) (ht : T ∈ F) :
       T.card-1 = (if T.card = 2 then 1 else 0) + (if T.card = 3 then 2 else 0) := by
     have limits := csize T ht
@@ -136,11 +127,11 @@ theorem OMA.solution : OMA.R_Erdos723_erdos_723_variants_leq_11_R1_H2_R2_H4_R1_H
         simp [x,y,Nat.mul_comm]
       _ = 11 := by rw [x_size,y_size]
   have overlap (p q : Fin 19) (different : p ≠ q) : (C p ∩ C q).card ≤ 1 := by
-    apply Finset.card_le_one.mpr
+    apply Finset.card_le_one.2
     intro a ha b hb
     have on_both (z : Fin 6) (hz : z ∈ C p ∩ C q) : A z p = true ∧ A z q = true := by
-      obtain ⟨hp,hq⟩ := Finset.mem_inter.mp hz
-      exact ⟨(loc p z).mp hp,(loc q z).mp hq⟩
+      obtain ⟨hp,hq⟩ := Finset.mem_inter.1 hz
+      exact ⟨(loc p z).1 hp,(loc q z).1 hq⟩
     obtain ⟨_,_,same⟩ := colPairs (.inl p) (.inl q) (fun e => different (Sum.inl.inj e))
     exact Sum.inl.inj ((same (.inl a) (on_both a ha)).trans (same (.inl b) (on_both b hb)).symm)
   have totals : used.card + ∑ T ∈ F, (T.card - 1) = 30 :=
@@ -155,7 +146,7 @@ theorem OMA.solution : OMA.R_Erdos723_erdos_723_variants_leq_11_R1_H2_R2_H4_R1_H
   have sum := Finset.card_union_add_card_inter (C p) (C q)
   rw [union,Finset.card_univ,Fintype.card_fin,pThree,qThree] at sum
   have emptyInter : (C p ∩ C q).card = 0 := by omega
-  have apart := Finset.disjoint_iff_inter_eq_empty.mpr (Finset.card_eq_zero.mp emptyInter)
+  have apart := Finset.disjoint_iff_inter_eq_empty.2 (Finset.card_eq_zero.1 emptyInter)
   have diff : p ≠ q := by
     intro equal
     rw [equal,Finset.inter_self,qThree] at emptyInter
@@ -164,6 +155,6 @@ theorem OMA.solution : OMA.R_Erdos723_erdos_723_variants_leq_11_R1_H2_R2_H4_R1_H
     C loc p q diff apart
   rw [union] at empty
   have in_use : t ∈ used := allUsed ▸ Finset.mem_univ _
-  have found := Finset.card_pos.mp ((Finset.mem_filter.mp in_use).2)
+  have found := Finset.card_pos.1 ((Finset.mem_filter.1 in_use).2)
   obtain ⟨a,ha⟩ := found
-  exact Finset.disjoint_left.mp empty ha (Finset.mem_univ _)
+  exact Finset.disjoint_left.1 empty ha (Finset.mem_univ _)
