@@ -6,15 +6,15 @@ open AffineSubspace
 private abbrev Pt := EuclideanSpace ℝ (Fin 2)
 
 set_option maxHeartbeats 0 in
+section
 set_option maxRecDepth 10000 in
+section
 private lemma lm_param {a b x : Pt} (h : x ∈ line[ℝ, a, b])
     (ha : x ≠ a) (hb : x ≠ b) : ∃ t : ℝ, t ≠ 0 ∧ t ≠ 1 ∧ x = AffineMap.lineMap a b t := by
   obtain ⟨t, ht⟩ := mem_affineSpan_pair_iff_exists_lineMap_eq.mp h
   exact ⟨t, (by rintro rfl; apply ha; simpa using ht.symm),
     (by rintro rfl; apply hb; simpa using ht.symm), ht.symm⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma fano_impossible (a b c d e f g : Pt)
     (habc : ¬ Collinear ℝ ({a,b,c} : Set Pt))
     (hd : d ∈ line[ℝ,a,b]) (he : e ∈ line[ℝ,a,c]) (hf : f ∈ line[ℝ,b,c])
@@ -109,28 +109,20 @@ private def rows : List (List Block × (Fin 7 → Vertex)) := [
 private def vertices (b : Block) : Finset Vertex := Finset.univ.filter fun i => b.val.testBit i.val = true
 private def encode (s : Finset Vertex) : Block := ⟨(∑ i ∈ s, 2^i.val) % 128, Nat.mod_lt _ (by decide)⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma vertices_encode (s : Finset Vertex) : vertices (encode s) = s := by
   have h : ∀ t : Finset Vertex, vertices (encode t) = t := by decide
   exact h s
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma block_mem (b : Block) : b ∈ blocks ↔ 3 ≤ (vertices b).card ∧ (vertices b).card ≤ 6 := by
   have h : ∀ b : Block, b ∈ blocks ↔ 3 ≤ (vertices b).card ∧ (vertices b).card ≤ 6 := by decide
   exact h b
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma mask_bits (b : Block) (e : Edge) : (emask b).testBit e.val = true ↔
     (pairAt e).1 ∈ vertices b ∧ (pairAt e).2 ∈ vertices b := by
   have h : ∀ (b : Block) (e : Edge), (emask b).testBit e.val = true ↔
       (pairAt e).1 ∈ vertices b ∧ (pairAt e).2 ∈ vertices b := by decide
   exact h b e
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma mask_bound (b : Block) : emask b < 2 ^ 21 := by
   have h : ∀ b : Block, emask b < 2 ^ 21 := by decide
   exact h b
@@ -143,8 +135,6 @@ private def misses : Nat → Nat → Nat
   | 0, _ => 0
   | n+1, m => misses n m + if m.testBit n then 0 else 1
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma misses_spec (m n : Nat) : misses n m = ((Finset.range n).filter fun e => m.testBit e = false).card := by
   induction n with
   | zero => simp [misses]
@@ -153,8 +143,6 @@ private lemma misses_spec (m n : Nat) : misses n m = ((Finset.range n).filter fu
     have h : n ∉ (Finset.range n).filter fun e => m.testBit e = false := by simp
     cases he : m.testBit n <;> simp [he, h, Finset.card_insert_of_notMem] <;> omega
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma misses_eq (m : Nat) : misses 21 m = uncovered m := by
   rw [misses_spec]
   symm
@@ -174,8 +162,6 @@ private def search : List Block → Nat → List Block → Bool
 
 
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma safe_add {m : Nat} {b : Block} (h : ∀ e : Edge, m.testBit e.val = true → ¬ hasTwo b e) :
     m &&& emask b = 0 := by
   apply Nat.zero_of_testBit_eq_false
@@ -191,8 +177,6 @@ private lemma safe_add {m : Nat} {b : Block} (h : ∀ e : Edge, m.testBit e.val 
       ((mask_bound b).trans_le (Nat.pow_le_pow_right (by decide) (by omega)))
     simp [hb]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma search_sound (p : Block → Bool) (xs acc : List Block) (m : Nat)
     (hp : ∀ b ∈ xs, p b = true → ∀ e : Edge, m.testBit e.val = true → ¬ hasTwo b e)
     (hd : ∀ b ∈ xs, p b = true → ∀ c ∈ xs, p c = true → b ≠ c →
@@ -234,409 +218,209 @@ private lemma search_sound (p : Block → Bool) (xs acc : List Block) (m : Nat)
         rw [he e, Nat.testBit_lor, Bool.or_eq_true_iff, mask_bits]
         simp [hpb, or_assoc, hasTwo]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma blocks_nd : blocks.Nodup := by decide
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma pairAt_lt (e : Edge) : (pairAt e).1 < (pairAt e).2 := by
   have h : ∀ e : Edge, (pairAt e).1 < (pairAt e).2 := by decide
   exact h e
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma pairAt_ex (i j : Vertex) (h : i < j) : ∃ e : Edge, pairAt e = (i,j) := by
   have hd : ∀ i j : Vertex, i < j → ∃ e : Edge, pairAt e = (i,j) := by decide
   exact hd i j h
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma mergeYes {b : Block} {tl : List Block} {m k : Nat} {bs : List Block}
     (h : m &&& emask b = 0) (hk : m ||| emask b = k)
     (hs : search tl m bs = true) (ht : search tl k (b::bs) = true) :
     search (b::tl) m bs = true := by simp [search, h, hk, hs, ht]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma mergeNo {b : Block} {tl : List Block} {m : Nat} {bs : List Block}
     (h : m &&& emask b ≠ 0) (hs : search tl m bs = true) :
     search (b::tl) m bs = true := by simp [search, h, hs]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c10_0_empty : search (blocks.drop 10) 0 [] = true := by
   decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c10_32780_25 : search (blocks.drop 10) 32780 [25] = true := by
   decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c9_0_empty : search (blocks.drop 9) 0 [] = true := by
   exact mergeYes (by decide) (by decide) c10_0_empty c10_32780_25
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c10_4427_23 : search (blocks.drop 10) 4427 [23] = true := by
   decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c9_4427_23 : search (blocks.drop 9) 4427 [23] = true := by
   exact mergeNo (by decide) c10_4427_23
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c8_0_empty : search (blocks.drop 8) 0 [] = true := by
   exact mergeYes (by decide) (by decide) c9_0_empty c9_4427_23
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c10_4416_22 : search (blocks.drop 10) 4416 [22] = true := by
   decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c10_37196_25_22 : search (blocks.drop 10) 37196 [25, 22] = true := by
   decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c9_4416_22 : search (blocks.drop 9) 4416 [22] = true := by
   exact mergeYes (by decide) (by decide) c10_4416_22 c10_37196_25_22
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c8_4416_22 : search (blocks.drop 8) 4416 [22] = true := by
   exact mergeNo (by decide) c9_4416_22
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c7_0_empty : search (blocks.drop 7) 0 [] = true := by
   exact mergeYes (by decide) (by decide) c8_0_empty c8_4416_22
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c10_4106_21 : search (blocks.drop 10) 4106 [21] = true := by
   decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c9_4106_21 : search (blocks.drop 9) 4106 [21] = true := by
   exact mergeNo (by decide) c10_4106_21
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c8_4106_21 : search (blocks.drop 8) 4106 [21] = true := by
   exact mergeNo (by decide) c9_4106_21
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c7_4106_21 : search (blocks.drop 7) 4106 [21] = true := by
   exact mergeNo (by decide) c8_4106_21
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c6_0_empty : search (blocks.drop 6) 0 [] = true := by
   exact mergeYes (by decide) (by decide) c7_0_empty c7_4106_21
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c10_265_19 : search (blocks.drop 10) 265 [19] = true := by
   decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c9_265_19 : search (blocks.drop 9) 265 [19] = true := by
   exact mergeNo (by decide) c10_265_19
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c8_265_19 : search (blocks.drop 8) 265 [19] = true := by
   exact mergeNo (by decide) c9_265_19
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c7_265_19 : search (blocks.drop 7) 265 [19] = true := by
   exact mergeNo (by decide) c8_265_19
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c6_265_19 : search (blocks.drop 6) 265 [19] = true := by
   exact mergeNo (by decide) c7_265_19
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c5_0_empty : search (blocks.drop 5) 0 [] = true := by
   exact mergeYes (by decide) (by decide) c6_0_empty c6_265_19
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c10_2247_15 : search (blocks.drop 10) 2247 [15] = true := by
   decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c9_2247_15 : search (blocks.drop 9) 2247 [15] = true := by
   exact mergeNo (by decide) c10_2247_15
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c8_2247_15 : search (blocks.drop 8) 2247 [15] = true := by
   exact mergeNo (by decide) c9_2247_15
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c7_2247_15 : search (blocks.drop 7) 2247 [15] = true := by
   exact mergeNo (by decide) c8_2247_15
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c6_2247_15 : search (blocks.drop 6) 2247 [15] = true := by
   exact mergeNo (by decide) c7_2247_15
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c5_2247_15 : search (blocks.drop 5) 2247 [15] = true := by
   exact mergeNo (by decide) c6_2247_15
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c4_0_empty : search (blocks.drop 4) 0 [] = true := by
   exact mergeYes (by decide) (by decide) c5_0_empty c5_2247_15
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c10_2240_14 : search (blocks.drop 10) 2240 [14] = true := by
   decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c10_35020_25_14 : search (blocks.drop 10) 35020 [25, 14] = true := by
   decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c9_2240_14 : search (blocks.drop 9) 2240 [14] = true := by
   exact mergeYes (by decide) (by decide) c10_2240_14 c10_35020_25_14
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c8_2240_14 : search (blocks.drop 8) 2240 [14] = true := by
   exact mergeNo (by decide) c9_2240_14
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c7_2240_14 : search (blocks.drop 7) 2240 [14] = true := by
   exact mergeNo (by decide) c8_2240_14
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c10_6346_21_14 : search (blocks.drop 10) 6346 [21, 14] = true := by
   decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c9_6346_21_14 : search (blocks.drop 9) 6346 [21, 14] = true := by
   exact mergeNo (by decide) c10_6346_21_14
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c8_6346_21_14 : search (blocks.drop 8) 6346 [21, 14] = true := by
   exact mergeNo (by decide) c9_6346_21_14
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c7_6346_21_14 : search (blocks.drop 7) 6346 [21, 14] = true := by
   exact mergeNo (by decide) c8_6346_21_14
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c6_2240_14 : search (blocks.drop 6) 2240 [14] = true := by
   exact mergeYes (by decide) (by decide) c7_2240_14 c7_6346_21_14
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c10_2505_19_14 : search (blocks.drop 10) 2505 [19, 14] = true := by
   decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c9_2505_19_14 : search (blocks.drop 9) 2505 [19, 14] = true := by
   exact mergeNo (by decide) c10_2505_19_14
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c8_2505_19_14 : search (blocks.drop 8) 2505 [19, 14] = true := by
   exact mergeNo (by decide) c9_2505_19_14
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c7_2505_19_14 : search (blocks.drop 7) 2505 [19, 14] = true := by
   exact mergeNo (by decide) c8_2505_19_14
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c6_2505_19_14 : search (blocks.drop 6) 2505 [19, 14] = true := by
   exact mergeNo (by decide) c7_2505_19_14
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c5_2240_14 : search (blocks.drop 5) 2240 [14] = true := by
   exact mergeYes (by decide) (by decide) c6_2240_14 c6_2505_19_14
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c4_2240_14 : search (blocks.drop 4) 2240 [14] = true := by
   exact mergeNo (by decide) c5_2240_14
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c3_0_empty : search (blocks.drop 3) 0 [] = true := by
   exact mergeYes (by decide) (by decide) c4_0_empty c4_2240_14
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c10_2054_13 : search (blocks.drop 10) 2054 [13] = true := by
   decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c9_2054_13 : search (blocks.drop 9) 2054 [13] = true := by
   exact mergeNo (by decide) c10_2054_13
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c8_2054_13 : search (blocks.drop 8) 2054 [13] = true := by
   exact mergeNo (by decide) c9_2054_13
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c10_6470_22_13 : search (blocks.drop 10) 6470 [22, 13] = true := by
   decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c9_6470_22_13 : search (blocks.drop 9) 6470 [22, 13] = true := by
   exact mergeNo (by decide) c10_6470_22_13
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c8_6470_22_13 : search (blocks.drop 8) 6470 [22, 13] = true := by
   exact mergeNo (by decide) c9_6470_22_13
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c7_2054_13 : search (blocks.drop 7) 2054 [13] = true := by
   exact mergeYes (by decide) (by decide) c8_2054_13 c8_6470_22_13
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c6_2054_13 : search (blocks.drop 6) 2054 [13] = true := by
   exact mergeNo (by decide) c7_2054_13
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c10_2319_19_13 : search (blocks.drop 10) 2319 [19, 13] = true := by
   decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c9_2319_19_13 : search (blocks.drop 9) 2319 [19, 13] = true := by
   exact mergeNo (by decide) c10_2319_19_13
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c8_2319_19_13 : search (blocks.drop 8) 2319 [19, 13] = true := by
   exact mergeNo (by decide) c9_2319_19_13
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c7_2319_19_13 : search (blocks.drop 7) 2319 [19, 13] = true := by
   exact mergeNo (by decide) c8_2319_19_13
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c6_2319_19_13 : search (blocks.drop 6) 2319 [19, 13] = true := by
   exact mergeNo (by decide) c7_2319_19_13
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c5_2054_13 : search (blocks.drop 5) 2054 [13] = true := by
   exact mergeYes (by decide) (by decide) c6_2054_13 c6_2319_19_13
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c4_2054_13 : search (blocks.drop 4) 2054 [13] = true := by
   exact mergeNo (by decide) c5_2054_13
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c3_2054_13 : search (blocks.drop 3) 2054 [13] = true := by
   exact mergeNo (by decide) c4_2054_13
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c2_0_empty : search (blocks.drop 2) 0 [] = true := by
   exact mergeYes (by decide) (by decide) c3_0_empty c3_2054_13
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c10_133_11 : search (blocks.drop 10) 133 [11] = true := by
   decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c9_133_11 : search (blocks.drop 9) 133 [11] = true := by
   exact mergeNo (by decide) c10_133_11
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c8_133_11 : search (blocks.drop 8) 133 [11] = true := by
   exact mergeNo (by decide) c9_133_11
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c10_4549_22_11 : search (blocks.drop 10) 4549 [22, 11] = true := by
   decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c9_4549_22_11 : search (blocks.drop 9) 4549 [22, 11] = true := by
   exact mergeNo (by decide) c10_4549_22_11
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c8_4549_22_11 : search (blocks.drop 8) 4549 [22, 11] = true := by
   exact mergeNo (by decide) c9_4549_22_11
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c7_133_11 : search (blocks.drop 7) 133 [11] = true := by
   exact mergeYes (by decide) (by decide) c8_133_11 c8_4549_22_11
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c10_4239_21_11 : search (blocks.drop 10) 4239 [21, 11] = true := by
   decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c9_4239_21_11 : search (blocks.drop 9) 4239 [21, 11] = true := by
   exact mergeNo (by decide) c10_4239_21_11
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c8_4239_21_11 : search (blocks.drop 8) 4239 [21, 11] = true := by
   exact mergeNo (by decide) c9_4239_21_11
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c7_4239_21_11 : search (blocks.drop 7) 4239 [21, 11] = true := by
   exact mergeNo (by decide) c8_4239_21_11
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c6_133_11 : search (blocks.drop 6) 133 [11] = true := by
   exact mergeYes (by decide) (by decide) c7_133_11 c7_4239_21_11
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c5_133_11 : search (blocks.drop 5) 133 [11] = true := by
   exact mergeNo (by decide) c6_133_11
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c4_133_11 : search (blocks.drop 4) 133 [11] = true := by
   exact mergeNo (by decide) c5_133_11
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c3_133_11 : search (blocks.drop 3) 133 [11] = true := by
   exact mergeNo (by decide) c4_133_11
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c2_133_11 : search (blocks.drop 2) 133 [11] = true := by
   exact mergeNo (by decide) c3_133_11
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c1_0_empty : search (blocks.drop 1) 0 [] = true := by
   exact mergeYes (by decide) (by decide) c2_0_empty c2_133_11
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c10_67_7 : search (blocks.drop 10) 67 [7] = true := by
   decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c10_32847_25_7 : search (blocks.drop 10) 32847 [25, 7] = true := by
   decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c9_67_7 : search (blocks.drop 9) 67 [7] = true := by
   exact mergeYes (by decide) (by decide) c10_67_7 c10_32847_25_7
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c8_67_7 : search (blocks.drop 8) 67 [7] = true := by
   exact mergeNo (by decide) c9_67_7
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c7_67_7 : search (blocks.drop 7) 67 [7] = true := by
   exact mergeNo (by decide) c8_67_7
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c6_67_7 : search (blocks.drop 6) 67 [7] = true := by
   exact mergeNo (by decide) c7_67_7
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c5_67_7 : search (blocks.drop 5) 67 [7] = true := by
   exact mergeNo (by decide) c6_67_7
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c4_67_7 : search (blocks.drop 4) 67 [7] = true := by
   exact mergeNo (by decide) c5_67_7
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c3_67_7 : search (blocks.drop 3) 67 [7] = true := by
   exact mergeNo (by decide) c4_67_7
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c2_67_7 : search (blocks.drop 2) 67 [7] = true := by
   exact mergeNo (by decide) c3_67_7
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c1_67_7 : search (blocks.drop 1) 67 [7] = true := by
   exact mergeNo (by decide) c2_67_7
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma c0_0_empty : search (blocks.drop 0) 0 [] = true := by
   exact mergeYes (by decide) (by decide) c1_0_empty c1_67_7
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma no_bad_pack : search blocks 0 [] = true := c0_0_empty
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma pairAt_inj : Function.Injective pairAt := by
   have h : ∀ i j : Edge, pairAt i = pairAt j → i = j := by decide
   exact fun _ _ => h _ _
@@ -645,23 +429,15 @@ private noncomputable def hit (p : Vertex → Pt) (e : Edge) : Finset Vertex := 
   classical
   exact Finset.univ.filter fun k => p k ∈ line[ℝ, p (pairAt e).1, p (pairAt e).2]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma mem_hit {p : Vertex → Pt} {e : Edge} {i : Vertex} : i ∈ hit p e ↔
     p i ∈ line[ℝ, p (pairAt e).1, p (pairAt e).2] := by simp [hit]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma hit_left (p : Vertex → Pt) (e : Edge) : (pairAt e).1 ∈ hit p e :=
   mem_hit.mpr (left_mem_affineSpan_pair _ _ _)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma hit_right (p : Vertex → Pt) (e : Edge) : (pairAt e).2 ∈ hit p e :=
   mem_hit.mpr (right_mem_affineSpan_pair _ _ _)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma hit_unique {p : Vertex → Pt} (hp : Function.Injective p) {e f : Edge} {i j : Vertex}
     (hne : i ≠ j) (ei : i ∈ hit p e) (ej : j ∈ hit p e) (fi : i ∈ hit p f) (fj : j ∈ hit p f) :
     hit p e = hit p f := by
@@ -672,8 +448,6 @@ private lemma hit_unique {p : Vertex → Pt} (hp : Function.Injective p) {e f : 
   simp only [mem_hit]
   rw [← he, ← hf]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma hit_bound {p : Vertex → Pt} {S : Finset Pt} (hp : Set.range p = (S : Set Pt))
     (hS : ¬ Collinear ℝ (S : Set Pt)) (e : Edge) : (hit p e).card ≤ 6 := by
   by_contra! h
@@ -693,13 +467,9 @@ private noncomputable def chosen (p : Vertex → Pt) (b : Block) : Bool := by
   classical
   exact decide (∃ e : Edge, hit p e = vertices b)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma chosen_iff {p : Vertex → Pt} {b : Block} : chosen p b = true ↔ ∃ e : Edge, hit p e = vertices b := by
   classical simp [chosen]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma chosen_disjoint {p : Vertex → Pt} (hp : Function.Injective p)
     {b c : Block} (hb : chosen p b = true) (hc : chosen p c = true) (hne : b ≠ c)
     (e : Edge) (he : hasTwo b e) (hf : hasTwo c e) : False := by
@@ -725,8 +495,6 @@ private lemma chosen_disjoint {p : Vertex → Pt} (hp : Function.Injective p)
       rw [Nat.testBit_lt_two_pow (b.isLt.trans_le hpow), Nat.testBit_lt_two_pow (c.isLt.trans_le hpow)]
   exact hh h
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma good_witness (bs : List Block) (h : good bs = true) :
     ∃ r ∈ rows, r.1 = bs := by
   simp [good, List.any_eq_true] at h
@@ -749,8 +517,6 @@ private def rowValid (r : List Block × Shape) : Prop := Function.Injective r.2 
     tripleIn r.1 (r.2 2) (r.2 3) (r.2 6) ∧
     tripleIn r.1 (r.2 3) (r.2 4) (r.2 5)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma row_cert_0 : rowValid ([97, 82, 76, 52, 42, 25, 7], ![0, 1, 3, 2, 4, 5, 6]) := by
   exact ⟨(by
     change ∀ a b : Fin 7, (![ 0, 1, 3, 2, 4, 5, 6 ] : Fin 7 → Vertex) a = (![ 0, 1, 3, 2, 4, 5, 6 ] : Fin 7 → Vertex) b → a = b
@@ -764,8 +530,6 @@ private lemma row_cert_0 : rowValid ([97, 82, 76, 52, 42, 25, 7], ![0, 1, 3, 2, 
     ⟨76, by decide, by decide, by decide, by decide⟩,
     ⟨52, by decide, by decide, by decide, by decide⟩⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma row_cert_1 : rowValid ([97, 84, 74, 50, 44, 25, 7], ![0, 1, 3, 2, 4, 6, 5]) := by
   exact ⟨(by
     change ∀ a b : Fin 7, (![ 0, 1, 3, 2, 4, 6, 5 ] : Fin 7 → Vertex) a = (![ 0, 1, 3, 2, 4, 6, 5 ] : Fin 7 → Vertex) b → a = b
@@ -779,8 +543,6 @@ private lemma row_cert_1 : rowValid ([97, 84, 74, 50, 44, 25, 7], ![0, 1, 3, 2, 
     ⟨44, by decide, by decide, by decide, by decide⟩,
     ⟨84, by decide, by decide, by decide, by decide⟩⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma row_cert_2 : rowValid ([98, 81, 76, 52, 41, 26, 7], ![0, 1, 3, 2, 5, 4, 6]) := by
   exact ⟨(by
     change ∀ a b : Fin 7, (![ 0, 1, 3, 2, 5, 4, 6 ] : Fin 7 → Vertex) a = (![ 0, 1, 3, 2, 5, 4, 6 ] : Fin 7 → Vertex) b → a = b
@@ -794,8 +556,6 @@ private lemma row_cert_2 : rowValid ([98, 81, 76, 52, 41, 26, 7], ![0, 1, 3, 2, 
     ⟨76, by decide, by decide, by decide, by decide⟩,
     ⟨52, by decide, by decide, by decide, by decide⟩⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma row_cert_3 : rowValid ([98, 84, 73, 49, 44, 26, 7], ![0, 1, 3, 2, 6, 4, 5]) := by
   exact ⟨(by
     change ∀ a b : Fin 7, (![ 0, 1, 3, 2, 6, 4, 5 ] : Fin 7 → Vertex) a = (![ 0, 1, 3, 2, 6, 4, 5 ] : Fin 7 → Vertex) b → a = b
@@ -809,8 +569,6 @@ private lemma row_cert_3 : rowValid ([98, 84, 73, 49, 44, 26, 7], ![0, 1, 3, 2, 
     ⟨44, by decide, by decide, by decide, by decide⟩,
     ⟨84, by decide, by decide, by decide, by decide⟩⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma row_cert_4 : rowValid ([100, 81, 74, 50, 41, 28, 7], ![0, 1, 3, 2, 5, 6, 4]) := by
   exact ⟨(by
     change ∀ a b : Fin 7, (![ 0, 1, 3, 2, 5, 6, 4 ] : Fin 7 → Vertex) a = (![ 0, 1, 3, 2, 5, 6, 4 ] : Fin 7 → Vertex) b → a = b
@@ -824,8 +582,6 @@ private lemma row_cert_4 : rowValid ([100, 81, 74, 50, 41, 28, 7], ![0, 1, 3, 2,
     ⟨28, by decide, by decide, by decide, by decide⟩,
     ⟨100, by decide, by decide, by decide, by decide⟩⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma row_cert_5 : rowValid ([100, 82, 73, 49, 42, 28, 7], ![0, 1, 3, 2, 6, 5, 4]) := by
   exact ⟨(by
     change ∀ a b : Fin 7, (![ 0, 1, 3, 2, 6, 5, 4 ] : Fin 7 → Vertex) a = (![ 0, 1, 3, 2, 6, 5, 4 ] : Fin 7 → Vertex) b → a = b
@@ -839,8 +595,6 @@ private lemma row_cert_5 : rowValid ([100, 82, 73, 49, 42, 28, 7], ![0, 1, 3, 2,
     ⟨28, by decide, by decide, by decide, by decide⟩,
     ⟨100, by decide, by decide, by decide, by decide⟩⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma row_cert_6 : rowValid ([97, 82, 76, 56, 38, 21, 11], ![0, 1, 2, 3, 4, 5, 6]) := by
   exact ⟨(by
     change ∀ a b : Fin 7, (![ 0, 1, 2, 3, 4, 5, 6 ] : Fin 7 → Vertex) a = (![ 0, 1, 2, 3, 4, 5, 6 ] : Fin 7 → Vertex) b → a = b
@@ -854,8 +608,6 @@ private lemma row_cert_6 : rowValid ([97, 82, 76, 56, 38, 21, 11], ![0, 1, 2, 3,
     ⟨76, by decide, by decide, by decide, by decide⟩,
     ⟨56, by decide, by decide, by decide, by decide⟩⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma row_cert_7 : rowValid ([97, 88, 70, 50, 44, 21, 11], ![0, 1, 2, 3, 4, 6, 5]) := by
   exact ⟨(by
     change ∀ a b : Fin 7, (![ 0, 1, 2, 3, 4, 6, 5 ] : Fin 7 → Vertex) a = (![ 0, 1, 2, 3, 4, 6, 5 ] : Fin 7 → Vertex) b → a = b
@@ -869,8 +621,6 @@ private lemma row_cert_7 : rowValid ([97, 88, 70, 50, 44, 21, 11], ![0, 1, 2, 3,
     ⟨44, by decide, by decide, by decide, by decide⟩,
     ⟨88, by decide, by decide, by decide, by decide⟩⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma row_cert_8 : rowValid ([98, 81, 76, 56, 37, 22, 11], ![0, 1, 2, 3, 5, 4, 6]) := by
   exact ⟨(by
     change ∀ a b : Fin 7, (![ 0, 1, 2, 3, 5, 4, 6 ] : Fin 7 → Vertex) a = (![ 0, 1, 2, 3, 5, 4, 6 ] : Fin 7 → Vertex) b → a = b
@@ -884,8 +634,6 @@ private lemma row_cert_8 : rowValid ([98, 81, 76, 56, 37, 22, 11], ![0, 1, 2, 3,
     ⟨76, by decide, by decide, by decide, by decide⟩,
     ⟨56, by decide, by decide, by decide, by decide⟩⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma row_cert_9 : rowValid ([98, 88, 69, 49, 44, 22, 11], ![0, 1, 2, 3, 6, 4, 5]) := by
   exact ⟨(by
     change ∀ a b : Fin 7, (![ 0, 1, 2, 3, 6, 4, 5 ] : Fin 7 → Vertex) a = (![ 0, 1, 2, 3, 6, 4, 5 ] : Fin 7 → Vertex) b → a = b
@@ -899,8 +647,6 @@ private lemma row_cert_9 : rowValid ([98, 88, 69, 49, 44, 22, 11], ![0, 1, 2, 3,
     ⟨44, by decide, by decide, by decide, by decide⟩,
     ⟨88, by decide, by decide, by decide, by decide⟩⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma row_cert_10 : rowValid ([104, 81, 70, 50, 37, 28, 11], ![0, 1, 2, 3, 5, 6, 4]) := by
   exact ⟨(by
     change ∀ a b : Fin 7, (![ 0, 1, 2, 3, 5, 6, 4 ] : Fin 7 → Vertex) a = (![ 0, 1, 2, 3, 5, 6, 4 ] : Fin 7 → Vertex) b → a = b
@@ -914,8 +660,6 @@ private lemma row_cert_10 : rowValid ([104, 81, 70, 50, 37, 28, 11], ![0, 1, 2, 
     ⟨28, by decide, by decide, by decide, by decide⟩,
     ⟨104, by decide, by decide, by decide, by decide⟩⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma row_cert_11 : rowValid ([104, 82, 69, 49, 38, 28, 11], ![0, 1, 2, 3, 6, 5, 4]) := by
   exact ⟨(by
     change ∀ a b : Fin 7, (![ 0, 1, 2, 3, 6, 5, 4 ] : Fin 7 → Vertex) a = (![ 0, 1, 2, 3, 6, 5, 4 ] : Fin 7 → Vertex) b → a = b
@@ -929,8 +673,6 @@ private lemma row_cert_11 : rowValid ([104, 82, 69, 49, 38, 28, 11], ![0, 1, 2, 
     ⟨28, by decide, by decide, by decide, by decide⟩,
     ⟨104, by decide, by decide, by decide, by decide⟩⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma row_cert_12 : rowValid ([97, 84, 74, 56, 38, 19, 13], ![0, 1, 2, 4, 3, 5, 6]) := by
   exact ⟨(by
     change ∀ a b : Fin 7, (![ 0, 1, 2, 4, 3, 5, 6 ] : Fin 7 → Vertex) a = (![ 0, 1, 2, 4, 3, 5, 6 ] : Fin 7 → Vertex) b → a = b
@@ -944,8 +686,6 @@ private lemma row_cert_12 : rowValid ([97, 84, 74, 56, 38, 19, 13], ![0, 1, 2, 4
     ⟨84, by decide, by decide, by decide, by decide⟩,
     ⟨56, by decide, by decide, by decide, by decide⟩⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma row_cert_13 : rowValid ([97, 88, 70, 52, 42, 19, 13], ![0, 1, 2, 4, 3, 6, 5]) := by
   exact ⟨(by
     change ∀ a b : Fin 7, (![ 0, 1, 2, 4, 3, 6, 5 ] : Fin 7 → Vertex) a = (![ 0, 1, 2, 4, 3, 6, 5 ] : Fin 7 → Vertex) b → a = b
@@ -959,8 +699,6 @@ private lemma row_cert_13 : rowValid ([97, 88, 70, 52, 42, 19, 13], ![0, 1, 2, 4
     ⟨52, by decide, by decide, by decide, by decide⟩,
     ⟨88, by decide, by decide, by decide, by decide⟩⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma row_cert_14 : rowValid ([100, 81, 74, 56, 35, 22, 13], ![0, 1, 2, 5, 3, 4, 6]) := by
   exact ⟨(by
     change ∀ a b : Fin 7, (![ 0, 1, 2, 5, 3, 4, 6 ] : Fin 7 → Vertex) a = (![ 0, 1, 2, 5, 3, 4, 6 ] : Fin 7 → Vertex) b → a = b
@@ -974,8 +712,6 @@ private lemma row_cert_14 : rowValid ([100, 81, 74, 56, 35, 22, 13], ![0, 1, 2, 
     ⟨100, by decide, by decide, by decide, by decide⟩,
     ⟨56, by decide, by decide, by decide, by decide⟩⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma row_cert_15 : rowValid ([100, 88, 67, 49, 42, 22, 13], ![0, 1, 2, 6, 3, 4, 5]) := by
   exact ⟨(by
     change ∀ a b : Fin 7, (![ 0, 1, 2, 6, 3, 4, 5 ] : Fin 7 → Vertex) a = (![ 0, 1, 2, 6, 3, 4, 5 ] : Fin 7 → Vertex) b → a = b
@@ -989,8 +725,6 @@ private lemma row_cert_15 : rowValid ([100, 88, 67, 49, 42, 22, 13], ![0, 1, 2, 
     ⟨100, by decide, by decide, by decide, by decide⟩,
     ⟨88, by decide, by decide, by decide, by decide⟩⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma row_cert_16 : rowValid ([104, 81, 70, 52, 35, 26, 13], ![0, 1, 2, 5, 3, 6, 4]) := by
   exact ⟨(by
     change ∀ a b : Fin 7, (![ 0, 1, 2, 5, 3, 6, 4 ] : Fin 7 → Vertex) a = (![ 0, 1, 2, 5, 3, 6, 4 ] : Fin 7 → Vertex) b → a = b
@@ -1004,8 +738,6 @@ private lemma row_cert_16 : rowValid ([104, 81, 70, 52, 35, 26, 13], ![0, 1, 2, 
     ⟨52, by decide, by decide, by decide, by decide⟩,
     ⟨104, by decide, by decide, by decide, by decide⟩⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma row_cert_17 : rowValid ([104, 84, 67, 49, 38, 26, 13], ![0, 1, 2, 6, 3, 5, 4]) := by
   exact ⟨(by
     change ∀ a b : Fin 7, (![ 0, 1, 2, 6, 3, 5, 4 ] : Fin 7 → Vertex) a = (![ 0, 1, 2, 6, 3, 5, 4 ] : Fin 7 → Vertex) b → a = b
@@ -1019,8 +751,6 @@ private lemma row_cert_17 : rowValid ([104, 84, 67, 49, 38, 26, 13], ![0, 1, 2, 
     ⟨84, by decide, by decide, by decide, by decide⟩,
     ⟨104, by decide, by decide, by decide, by decide⟩⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma row_cert_18 : rowValid ([98, 84, 73, 56, 37, 19, 14], ![0, 1, 2, 4, 5, 3, 6]) := by
   exact ⟨(by
     change ∀ a b : Fin 7, (![ 0, 1, 2, 4, 5, 3, 6 ] : Fin 7 → Vertex) a = (![ 0, 1, 2, 4, 5, 3, 6 ] : Fin 7 → Vertex) b → a = b
@@ -1034,8 +764,6 @@ private lemma row_cert_18 : rowValid ([98, 84, 73, 56, 37, 19, 14], ![0, 1, 2, 4
     ⟨84, by decide, by decide, by decide, by decide⟩,
     ⟨56, by decide, by decide, by decide, by decide⟩⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma row_cert_19 : rowValid ([98, 88, 69, 52, 41, 19, 14], ![0, 1, 2, 4, 6, 3, 5]) := by
   exact ⟨(by
     change ∀ a b : Fin 7, (![ 0, 1, 2, 4, 6, 3, 5 ] : Fin 7 → Vertex) a = (![ 0, 1, 2, 4, 6, 3, 5 ] : Fin 7 → Vertex) b → a = b
@@ -1049,8 +777,6 @@ private lemma row_cert_19 : rowValid ([98, 88, 69, 52, 41, 19, 14], ![0, 1, 2, 4
     ⟨52, by decide, by decide, by decide, by decide⟩,
     ⟨88, by decide, by decide, by decide, by decide⟩⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma row_cert_20 : rowValid ([100, 82, 73, 56, 35, 21, 14], ![0, 1, 2, 5, 4, 3, 6]) := by
   exact ⟨(by
     change ∀ a b : Fin 7, (![ 0, 1, 2, 5, 4, 3, 6 ] : Fin 7 → Vertex) a = (![ 0, 1, 2, 5, 4, 3, 6 ] : Fin 7 → Vertex) b → a = b
@@ -1064,8 +790,6 @@ private lemma row_cert_20 : rowValid ([100, 82, 73, 56, 35, 21, 14], ![0, 1, 2, 
     ⟨100, by decide, by decide, by decide, by decide⟩,
     ⟨56, by decide, by decide, by decide, by decide⟩⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma row_cert_21 : rowValid ([100, 88, 67, 50, 41, 21, 14], ![0, 1, 2, 6, 4, 3, 5]) := by
   exact ⟨(by
     change ∀ a b : Fin 7, (![ 0, 1, 2, 6, 4, 3, 5 ] : Fin 7 → Vertex) a = (![ 0, 1, 2, 6, 4, 3, 5 ] : Fin 7 → Vertex) b → a = b
@@ -1079,8 +803,6 @@ private lemma row_cert_21 : rowValid ([100, 88, 67, 50, 41, 21, 14], ![0, 1, 2, 
     ⟨100, by decide, by decide, by decide, by decide⟩,
     ⟨88, by decide, by decide, by decide, by decide⟩⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma row_cert_22 : rowValid ([104, 82, 69, 52, 35, 25, 14], ![0, 1, 2, 5, 6, 3, 4]) := by
   exact ⟨(by
     change ∀ a b : Fin 7, (![ 0, 1, 2, 5, 6, 3, 4 ] : Fin 7 → Vertex) a = (![ 0, 1, 2, 5, 6, 3, 4 ] : Fin 7 → Vertex) b → a = b
@@ -1094,8 +816,6 @@ private lemma row_cert_22 : rowValid ([104, 82, 69, 52, 35, 25, 14], ![0, 1, 2, 
     ⟨52, by decide, by decide, by decide, by decide⟩,
     ⟨104, by decide, by decide, by decide, by decide⟩⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma row_cert_23 : rowValid ([104, 84, 67, 50, 37, 25, 14], ![0, 1, 2, 6, 5, 3, 4]) := by
   exact ⟨(by
     change ∀ a b : Fin 7, (![ 0, 1, 2, 6, 5, 3, 4 ] : Fin 7 → Vertex) a = (![ 0, 1, 2, 6, 5, 3, 4 ] : Fin 7 → Vertex) b → a = b
@@ -1109,8 +829,6 @@ private lemma row_cert_23 : rowValid ([104, 84, 67, 50, 37, 25, 14], ![0, 1, 2, 
     ⟨84, by decide, by decide, by decide, by decide⟩,
     ⟨104, by decide, by decide, by decide, by decide⟩⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma row_cert_24 : rowValid ([112, 73, 70, 42, 37, 28, 19], ![0, 1, 2, 4, 5, 6, 3]) := by
   exact ⟨(by
     change ∀ a b : Fin 7, (![ 0, 1, 2, 4, 5, 6, 3 ] : Fin 7 → Vertex) a = (![ 0, 1, 2, 4, 5, 6, 3 ] : Fin 7 → Vertex) b → a = b
@@ -1124,8 +842,6 @@ private lemma row_cert_24 : rowValid ([112, 73, 70, 42, 37, 28, 19], ![0, 1, 2, 
     ⟨28, by decide, by decide, by decide, by decide⟩,
     ⟨112, by decide, by decide, by decide, by decide⟩⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma row_cert_25 : rowValid ([112, 74, 69, 41, 38, 28, 19], ![0, 1, 2, 4, 6, 5, 3]) := by
   exact ⟨(by
     change ∀ a b : Fin 7, (![ 0, 1, 2, 4, 6, 5, 3 ] : Fin 7 → Vertex) a = (![ 0, 1, 2, 4, 6, 5, 3 ] : Fin 7 → Vertex) b → a = b
@@ -1139,8 +855,6 @@ private lemma row_cert_25 : rowValid ([112, 74, 69, 41, 38, 28, 19], ![0, 1, 2, 
     ⟨28, by decide, by decide, by decide, by decide⟩,
     ⟨112, by decide, by decide, by decide, by decide⟩⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma row_cert_26 : rowValid ([112, 73, 70, 44, 35, 26, 21], ![0, 1, 2, 5, 4, 6, 3]) := by
   exact ⟨(by
     change ∀ a b : Fin 7, (![ 0, 1, 2, 5, 4, 6, 3 ] : Fin 7 → Vertex) a = (![ 0, 1, 2, 5, 4, 6, 3 ] : Fin 7 → Vertex) b → a = b
@@ -1154,8 +868,6 @@ private lemma row_cert_26 : rowValid ([112, 73, 70, 44, 35, 26, 21], ![0, 1, 2, 
     ⟨44, by decide, by decide, by decide, by decide⟩,
     ⟨112, by decide, by decide, by decide, by decide⟩⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma row_cert_27 : rowValid ([112, 76, 67, 41, 38, 26, 21], ![0, 1, 2, 6, 4, 5, 3]) := by
   exact ⟨(by
     change ∀ a b : Fin 7, (![ 0, 1, 2, 6, 4, 5, 3 ] : Fin 7 → Vertex) a = (![ 0, 1, 2, 6, 4, 5, 3 ] : Fin 7 → Vertex) b → a = b
@@ -1169,8 +881,6 @@ private lemma row_cert_27 : rowValid ([112, 76, 67, 41, 38, 26, 21], ![0, 1, 2, 
     ⟨76, by decide, by decide, by decide, by decide⟩,
     ⟨112, by decide, by decide, by decide, by decide⟩⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma row_cert_28 : rowValid ([112, 74, 69, 44, 35, 25, 22], ![0, 1, 2, 5, 6, 4, 3]) := by
   exact ⟨(by
     change ∀ a b : Fin 7, (![ 0, 1, 2, 5, 6, 4, 3 ] : Fin 7 → Vertex) a = (![ 0, 1, 2, 5, 6, 4, 3 ] : Fin 7 → Vertex) b → a = b
@@ -1184,8 +894,6 @@ private lemma row_cert_28 : rowValid ([112, 74, 69, 44, 35, 25, 22], ![0, 1, 2, 
     ⟨44, by decide, by decide, by decide, by decide⟩,
     ⟨112, by decide, by decide, by decide, by decide⟩⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma row_cert_29 : rowValid ([112, 76, 67, 42, 37, 25, 22], ![0, 1, 2, 6, 5, 4, 3]) := by
   exact ⟨(by
     change ∀ a b : Fin 7, (![ 0, 1, 2, 6, 5, 4, 3 ] : Fin 7 → Vertex) a = (![ 0, 1, 2, 6, 5, 4, 3 ] : Fin 7 → Vertex) b → a = b
@@ -1199,15 +907,11 @@ private lemma row_cert_29 : rowValid ([112, 76, 67, 42, 37, 25, 22], ![0, 1, 2, 
     ⟨76, by decide, by decide, by decide, by decide⟩,
     ⟨112, by decide, by decide, by decide, by decide⟩⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma rows_ok : ∀ r ∈ rows, rowValid r :=
   List.forall_iff_forall_mem.mp (show List.Forall rowValid rows by
     simp only [rows, List.forall_cons]
     exact ⟨row_cert_0, row_cert_1, row_cert_2, row_cert_3, row_cert_4, row_cert_5, row_cert_6, row_cert_7, row_cert_8, row_cert_9, row_cert_10, row_cert_11, row_cert_12, row_cert_13, row_cert_14, row_cert_15, row_cert_16, row_cert_17, row_cert_18, row_cert_19, row_cert_20, row_cert_21, row_cert_22, row_cert_23, row_cert_24, row_cert_25, row_cert_26, row_cert_27, row_cert_28, row_cert_29, trivial⟩)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma triple_cert {p : Vertex → Pt} (hp : Function.Injective p) {bs : List Block}
     (hs : ∀ q ∈ bs, chosen p q = true) {a b c : Vertex} (hne : a ≠ b)
     (ht : tripleIn bs a b c) : p c ∈ line[ℝ, p a, p b] := by
@@ -1217,8 +921,6 @@ private lemma triple_cert {p : Vertex → Pt} (hp : Function.Injective p) {bs : 
   rw [affineSpan_pair_eq_of_mem_of_mem_of_ne (mem_hit.mp ha) (mem_hit.mp hb) (fun h => hne (hp h))]
   exact mem_hit.mp hc
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma separates_cert {p : Vertex → Pt} (hp : Function.Injective p) {bs : List Block}
     (hs : ∀ q ∈ bs, chosen p q = true) {a b c : Vertex} (hne : a ≠ b)
     (ht : separates bs a b c) : ¬ Collinear ℝ ({p a,p b,p c} : Set Pt) := by
@@ -1232,8 +934,6 @@ private lemma separates_cert {p : Vertex → Pt} (hp : Function.Injective p) {bs
   rw [affineSpan_pair_eq_of_mem_of_mem_of_ne (mem_hit.mp ha) (mem_hit.mp hb) hab] at hline
   exact hc (mem_hit.mpr hline)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma geom_good_impossible {p : Vertex → Pt} (hp : Function.Injective p) {bs : List Block}
     (hs : ∀ q ∈ bs, chosen p q = true) (hg : good bs = true) : False := by
   obtain ⟨r, hr, he⟩ := good_witness bs hg
@@ -1249,8 +949,6 @@ private lemma geom_good_impossible {p : Vertex → Pt} (hp : Function.Injective 
     (ne (by decide)) (ne (by decide)) (ne (by decide)) (ne (by decide))
     (ne (by decide)) (ne (by decide)) (ne (by decide)) (ne (by decide))
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma ordinary_bound (no_bad_pack : search blocks 0 [] = true) (S : Finset Pt) (hS : ¬ Collinear ℝ (S : Set Pt)) (h7 : S.card = 7) :
     3 ≤ ordinaryLines S := by
   classical
@@ -1331,7 +1029,8 @@ private lemma ordinary_bound (no_bad_pack : search blocks 0 [] = true) (S : Fins
       exact (hel.not_ge hgf).elim
     · exact (hel.ne (h.trans k.symm)).elim
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem OMA.solution : OMA.R_wp_dirac_motzkin_conjecture_R1.H2 :=
   ordinary_bound no_bad_pack
+end
+end
+
