@@ -2,6 +2,7 @@ import OMAStatements.S_mo_317312
 import Mathlib
 
 open OMA.S_mo_317312 Filter Set
+open scoped Topology
 
 abbrev Sp (n : ℕ) := EuclideanSpace ℝ (Fin n)
 
