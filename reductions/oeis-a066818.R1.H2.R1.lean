@@ -1,10 +1,13 @@
 import OMAReductions.R_oeis_a066818_R1
+import Mathlib.NumberTheory.LSeries.PrimesInAP
 
 /-!
 A finite list of partial sums cannot cover the tail: a translate of a factorial
 makes every one of the shifts composite. Infinitely many Sophie Germain primes
 are therefore necessary. At each such prime cutoff the remaining condition has
 a finite certificate, using ordinary primality and sums over finite intervals.
+The progression results below use the Chinese remainder theorem and Dirichlet's
+theorem on primes in arithmetic progressions to isolate a chosen translate.
 -/
 
 namespace OMA.R_oeis_a066818_R1_H2_R1
@@ -218,27 +221,273 @@ theorem factorial_blocks (A L K : ℕ) : ∃ n > A, ∀ j ≤ L, ∀ k ≤ K,
   rw [← Nat.add_assoc, ← Nat.add_assoc] at hc
   exact Nat.not_prime_of_dvd_of_lt hc (by omega) (by omega)
 
-private theorem infinite_of_tail (cover : OMA.R_oeis_a066818_R1.H2) :
+/-- Choose a progression on which each listed translate has many distinct large
+prime divisors, leaving the translate by t coprime to the modulus. -/
+private theorem force_shift_factors (S : Finset ℕ) (t R B : ℕ) (ht : t ∉ S)
+    {a d : ℕ} (hd : 0 < d) (ha : (a+t).Coprime d) :
+    ∃ D c : ℕ, 0 < D ∧ (c+t).Coprime D ∧ ∀ n > 0, n ≡ c [MOD D] →
+      n ≡ a [MOD d] ∧ ∀ h ∈ S, R ≤ ((n+h).primeFactors.filter (B < ·)).card := by
+  classical
+  have extend (m b h bound : ℕ) (hm : 0 < m) (hb : (b+t).Coprime m) (hne : h ≠ t) :
+      ∃ q u : ℕ, bound < q ∧ q.Prime ∧ (u+t).Coprime (m*q) ∧
+        ∀ n, n ≡ u [MOD m*q] → n ≡ b [MOD m] ∧ q ∣ n+h := by
+    obtain ⟨q, hq, hp⟩ := Nat.exists_infinite_primes (bound+m+h+t+1)
+    have hm' : m.Coprime q := (hp.coprime_iff_not_dvd.mpr
+      (Nat.not_dvd_of_pos_of_lt hm (by omega))).symm
+    obtain ⟨u, hu, hv⟩ := Nat.chineseRemainder hm' b (q-h)
+    have hz : u+h ≡ 0 [MOD q] := by
+      have e := hv.add_right h
+      rw [Nat.sub_add_cancel (by omega : h ≤ q)] at e
+      exact e.trans (Nat.modEq_zero_iff_dvd.mpr (dvd_refl q))
+    have hqt : (u+t).Coprime q := by
+      apply Nat.Coprime.symm
+      apply hp.coprime_iff_not_dvd.mpr
+      intro dvt
+      have he := (Nat.ModEq.rfl (n := q) (a := u)).add_left_cancel
+        (hz.trans (Nat.modEq_zero_iff_dvd.mpr dvt).symm)
+      exact hne (he.eq_of_lt_of_lt (by omega) (by omega))
+    refine ⟨q, u, by omega, hp, (show (u+t).Coprime m from (hu.add_right t).gcd_eq.trans hb).mul_right hqt, ?_⟩
+    intro n hn
+    exact ⟨(hn.of_mul_right q).trans hu, Nat.modEq_zero_iff_dvd.mp
+      (((hn.of_mul_left m).add_right h).trans hz)⟩
+  have one (h : ℕ) (hne : h ≠ t) (m b : ℕ) (hm : 0 < m) (hb : (b+t).Coprime m) :
+      ∃ D c : ℕ, 0 < D ∧ (c+t).Coprime D ∧ (∀ n, n ≡ c [MOD D] → n ≡ b [MOD m]) ∧
+        ∃ Q : Finset ℕ, Q.card = R ∧ ∀ q ∈ Q, B < q ∧ q.Prime ∧
+          ∀ n, n ≡ c [MOD D] → q ∣ n+h := by
+    induction R with
+    | zero => exact ⟨m,b,hm,hb,fun _ e => e,∅,rfl,by simp⟩
+    | succ R ih =>
+      obtain ⟨D,c,hD,hc,old,Q,hcard,hQ⟩ := ih
+      obtain ⟨q,u,hq,hp,hunit,ext⟩ := extend D c h (max B (Q.sup id)) hD hc hne
+      have fresh : q ∉ Q := by
+        intro hmem
+        have le : q ≤ Q.sup id := Finset.le_sup (f := id) hmem
+        omega
+      refine ⟨D*q,u,Nat.mul_pos hD hp.pos,hunit,fun n hn => old n (ext n hn).1,
+        insert q Q,by simp [fresh,hcard],?_⟩
+      intro z hz
+      rcases Finset.mem_insert.mp hz with rfl | hz
+      · exact ⟨by omega,hp,fun n hn => (ext n hn).2⟩
+      · obtain ⟨hzB,hzp,hzd⟩ := hQ z hz
+        exact ⟨hzB,hzp,fun n hn => hzd n (ext n hn).1⟩
+  induction S using Finset.induction_on with
+  | empty => exact ⟨d,a,hd,ha,fun n _ hn => ⟨hn,by simp⟩⟩
+  | @insert h S hnot ih =>
+    obtain ⟨m,b,hm,hb,old⟩ := ih (fun e => ht (Finset.mem_insert_of_mem e))
+    obtain ⟨D,c,hD,hc,ext,Q,hcard,hQ⟩ := one h
+      (fun e => ht (e ▸ Finset.mem_insert_self h S)) m b hm hb
+    refine ⟨D,c,hD,hc,?_⟩
+    intro n hn he
+    obtain ⟨hr,hprev⟩ := old n hn (ext n he)
+    refine ⟨hr,?_⟩
+    intro z hz
+    rcases Finset.mem_insert.mp hz with rfl | hz
+    · rw [← hcard]
+      apply Finset.card_le_card
+      intro q hq
+      obtain ⟨hB,hp,hdiv⟩ := hQ q hq
+      exact Finset.mem_filter.mpr ⟨Nat.mem_primeFactors.mpr ⟨hp,hdiv n he,by omega⟩,hB⟩
+    · exact hprev z hz
+
+/-- Dirichlet's theorem in the surviving class makes one chosen translate prime;
+every other listed translate retains its prescribed number of large prime factors. -/
+private theorem isolate_prime_shift (S : Finset ℕ) (t R B A : ℕ) (ht : t ∉ S)
+    {a d : ℕ} (hd : 0 < d) (ha : (a+t).Coprime d) :
+    ∃ n > A, n ≡ a [MOD d] ∧ (n+t).Prime ∧
+      ∀ h ∈ S, R ≤ ((n+h).primeFactors.filter (B < ·)).card := by
+  obtain ⟨D,c,hD,hc,all⟩ := force_shift_factors S t R B ht hd ha
+  obtain ⟨p,hp,hprime,hres⟩ := Nat.forall_exists_prime_gt_and_modEq (A+t) hD.ne' hc
+  have he : p-t+t = p := Nat.sub_add_cancel (by omega)
+  rw [← he] at hres
+  obtain ⟨hn,hf⟩ := all (p-t) (by omega) (hres.add_right_cancel' t)
+  exact ⟨p-t,by omega,hn,by rwa [he],hf⟩
+
+private theorem prefix_monotone : Monotone (fun k : ℕ => ∑ i ∈ Finset.range k, sg i) := by
+  apply monotone_nat_of_le_succ
+  intro k
+  simp [Finset.sum_range_succ]
+
+private theorem prefix_positive {k : ℕ} (hk : 0 < k) : 0 < ∑ i ∈ Finset.range k, sg i := by
+  let P := fun p : ℕ => p.Prime ∧ (2*p+1).Prime
+  have two : P 2 := by decide
+  have h := Nat.nth_count two
+  have hc : Nat.count P 2 = 0 := by decide
+  rw [hc] at h
+  have hm := prefix_monotone (show 1 ≤ k by omega)
+  change (∑ i ∈ Finset.range 1, sg i) ≤ _ at hm
+  have h0 : sg 0 = 2 := h
+  rw [Finset.sum_range_one, h0] at hm
+  exact lt_of_lt_of_le (by decide : 0 < 2) hm
+
+private theorem composite_of_two_factors {x B : ℕ}
+    (h : 2 ≤ (x.primeFactors.filter (B < ·)).card) : ¬ x.Prime := by
+  intro hp
+  have le := Finset.card_le_card (Finset.filter_subset (B < ·) x.primeFactors)
+  have hc : x.primeFactors.card = 1 := by rw [hp.primeFactors, Finset.card_singleton]
+  omega
+
+private theorem prime_outside_summable {d c : ℕ} (hd : 0 < d) (hc : c.Coprime d)
+    (E : Set ℕ) (hE : Summable (E.indicator fun p : ℕ => Real.log p / p)) (A : ℕ) :
+    ∃ p > A, p.Prime ∧ p ≡ c [MOD d] ∧ p ∉ E := by
+  classical
+  let _ : NeZero d := ⟨hd.ne'⟩
+  let P : Set ℕ := {p | p.Prime ∧ p ≡ c [MOD d]}
+  by_contra! h
+  apply ArithmeticFunction.vonMangoldt.not_summable_residueClass_prime_div
+    ((ZMod.isUnit_iff_coprime c d).mpr hc)
+  apply (hE.indicator P).congr_cofinite
+  rw [Nat.cofinite_eq_atTop]
+  filter_upwards [Filter.eventually_gt_atTop A] with p hp
+  by_cases hprime : p.Prime
+  · by_cases hr : p ≡ c [MOD d]
+    · have e := h p hp hprime hr
+      have hm : p ∈ P := ⟨hprime,hr⟩
+      have hz := (ZMod.natCast_eq_natCast_iff p c d).mpr hr
+      simp [Set.indicator_of_mem hm, Set.indicator_of_mem e, hprime,
+        ArithmeticFunction.vonMangoldt.residueClass, hz, ArithmeticFunction.vonMangoldt_apply_prime hprime]
+    · have hm : p ∉ P := fun hh => hr hh.2
+      have hz := mt (ZMod.natCast_eq_natCast_iff p c d).mp hr
+      simp [Set.indicator_of_notMem hm, hprime, ArithmeticFunction.vonMangoldt.residueClass, hz]
+  · have hm : p ∉ P := fun hh => hprime hh.1
+    simp [Set.indicator_of_notMem hm, hprime]
+
+/-- Arbitrarily far out in any reduced residue class, a prime begins a block on
+which every positive prefix up to K has at least R prime divisors above B. The start can avoid any exceptional set with summable log(p)/p. -/
+theorem prime_start_blocks_outside {a d : ℕ} (hd : 0 < d) (ha : a.Coprime d) (A L K R B : ℕ)
+    (E : Set ℕ) (hE : Summable (E.indicator fun p : ℕ => Real.log p / p)) :
+    ∃ p > A, p ∉ E ∧ p.Prime ∧ p ≡ a [MOD d] ∧ ∀ j ≤ L, ∀ k, 0 < k → k ≤ K →
+      R ≤ ((p+j+∑ i ∈ Finset.range k, sg i).primeFactors.filter (B < ·)).card := by
+  classical
+  let S := ((Finset.range (L+1)).product (Finset.Icc 1 K)).image
+    (fun v : ℕ × ℕ => v.1 + ∑ i ∈ Finset.range v.2, sg i)
+  have hz : 0 ∉ S := by
+    intro h
+    obtain ⟨⟨j,k⟩,hjk,he⟩ := Finset.mem_image.mp h
+    have hk := (Finset.mem_Icc.mp (Finset.mem_product.mp hjk).2).1
+    have hs := prefix_positive (show 0 < k by omega)
+    change j + (∑ i ∈ Finset.range k, sg i) = 0 at he
+    omega
+  obtain ⟨D,c,hD,hc,all⟩ := force_shift_factors S 0 R B hz hd (by simpa using ha)
+  obtain ⟨p,hp,hprime,hclass,hE'⟩ := prime_outside_summable hD (by simpa using hc) E hE A
+  obtain ⟨hr,hf⟩ := all p hprime.pos hclass
+  refine ⟨p,hp,hE',hprime,hr,?_⟩
+  intro j hj k hk hk'
+  have mem : j + (∑ i ∈ Finset.range k, sg i) ∈ S :=
+    Finset.mem_image.mpr ⟨(j,k),Finset.mem_product.mpr ⟨Finset.mem_range.mpr (by omega),
+      Finset.mem_Icc.mpr ⟨hk,hk'⟩⟩,rfl⟩
+  simpa only [Nat.add_assoc] using hf _ mem
+
+/-- Within a prescribed progression, the first successful index can recur
+arbitrarily far out exactly when its sum is new and the target class is reduced.
+All earlier competing translates can be forced to have R large prime factors. -/
+theorem first_witness_in_progression {d : ℕ} (hd : 0 < d) (a k : ℕ) :
+    (∀ A R B : ℕ, ∃ n > A, n ≡ a [MOD d] ∧
+      (n + ∑ i ∈ Finset.range (k+1), sg i).Prime ∧
+      ∀ j, 0 < j → j ≤ k → ¬ (n + ∑ i ∈ Finset.range j, sg i).Prime ∧
+        R ≤ ((n + ∑ i ∈ Finset.range j, sg i).primeFactors.filter (B < ·)).card) ↔
+    (k = 0 ∨ sg k ≠ 0) ∧ (a + ∑ i ∈ Finset.range (k+1), sg i).Coprime d := by
+  classical
+  let S := fun j : ℕ => ∑ i ∈ Finset.range j, sg i
+  have step : S (k+1) = S k + sg k := Finset.sum_range_succ _ _
+  constructor
+  · intro h
+    obtain ⟨n,hn,hr,hp,he⟩ := h d 0 0
+    change (n + S (k+1)).Prime at hp
+    have hcop : (n+S (k+1)).Coprime d := hp.coprime_iff_not_dvd.mpr
+      (Nat.not_dvd_of_pos_of_lt hd (by omega))
+    refine ⟨?_,(hr.add_right (S (k+1))).gcd_eq.symm.trans hcop⟩
+    by_cases hk : k = 0
+    · exact Or.inl hk
+    · refine Or.inr (fun hz => ?_)
+      have hprev := (he k (by omega) le_rfl).1
+      rw [step,hz,Nat.add_zero] at hp
+      exact hprev hp
+  · rintro ⟨hk,hd'⟩ A R B
+    let earlier := (Finset.Icc 1 k).image S
+    have fresh : S (k+1) ∉ earlier := by
+      rintro h
+      obtain ⟨j,hj,he⟩ := Finset.mem_image.mp h
+      obtain ⟨hj1,hjk⟩ := Finset.mem_Icc.mp hj
+      have hle : S j ≤ S k := prefix_monotone hjk
+      rcases hk with hk | hk <;> omega
+    obtain ⟨n,hn,hr,hp,hf⟩ := isolate_prime_shift earlier (S (k+1)) (max 2 R) B A fresh hd hd'
+    refine ⟨n,hn,hr,hp,?_⟩
+    intro j hj hj'
+    have f := hf _ (Finset.mem_image.mpr ⟨j,Finset.mem_Icc.mpr ⟨hj,hj'⟩,rfl⟩)
+    exact ⟨composite_of_two_factors ((le_max_left _ _).trans f),(le_max_right _ _).trans f⟩
+
+/-- A genuine first-witness index recurs in exactly φ(d) starting classes
+modulo d. The classes are counted by their representatives from 0 through d−1. -/
+theorem count_first_witness_classes {d : ℕ} (hd : 0 < d) (k : ℕ) (hk : k = 0 ∨ sg k ≠ 0) :
+    ∃ C : Finset ℕ, C.card = d.totient ∧ ∀ a, a ∈ C ↔ a < d ∧
+      ∀ A : ℕ, ∃ n > A, n ≡ a [MOD d] ∧ (n + ∑ i ∈ Finset.range (k+1), sg i).Prime ∧
+        ∀ j, 0 < j → j ≤ k → ¬ (n + ∑ i ∈ Finset.range j, sg i).Prime := by
+  classical
+  let t := ∑ i ∈ Finset.range (k+1), sg i
+  let T := (Finset.Ico t (t+d)).filter d.Coprime
+  have info {x : ℕ} (hx : x ∈ T) : (t ≤ x ∧ x < t+d) ∧ d.Coprime x := by
+    simpa [T] using hx
+  have inj : Set.InjOn (fun x : ℕ => x-t) ↑T := by
+    intro x hx y hy e
+    have := (info hx).1
+    have := (info hy).1
+    dsimp at e
+    omega
+  refine ⟨T.image (·-t),
+    (Finset.card_image_of_injOn inj).trans (Nat.filter_coprime_Ico_eq_totient d t),?_⟩
+  intro a
+  constructor
+  · intro ha
+    obtain ⟨x,hx,he⟩ := Finset.mem_image.mp ha
+    obtain ⟨⟨hlo,hhi⟩,hc⟩ := info hx
+    have e : a+t = x := by omega
+    refine ⟨by omega,fun A => ?_⟩
+    have good := (first_witness_in_progression hd a k).mpr
+      ⟨hk,show (a+t).Coprime d from e ▸ hc.symm⟩
+    obtain ⟨n,hn,hr,hp,hm⟩ := good A 0 0
+    exact ⟨n,hn,hr,hp,fun j hj hle => (hm j hj hle).1⟩
+  · rintro ⟨ha,h⟩
+    obtain ⟨n,hn,hr,hp,_⟩ := h d
+    change (n+t).Prime at hp
+    have cop : (n+t).Coprime d := hp.coprime_iff_not_dvd.mpr
+      (Nat.not_dvd_of_pos_of_lt hd (by omega))
+    have hc : (a+t).Coprime d := (hr.add_right t).gcd_eq.symm.trans cop
+    exact Finset.mem_image.mpr ⟨a+t,Finset.mem_filter.mpr
+      ⟨Finset.mem_Ico.mpr ⟨by omega,by omega⟩,hc.symm⟩,by omega⟩
+
+/-- Covering the large prime starts of one reduced residue class implies infinitely
+many Sophie Germain primes, even with exceptions of summable logarithmic weight. -/
+theorem infinite_of_summable_prime_exceptions {A a d : ℕ} (hd : 0 < d) (ha : a.Coprime d)
+    (E : Set ℕ) (hE : Summable (E.indicator fun p : ℕ => Real.log p / p))
+    (cover : ∀ p > A, p ∉ E → p.Prime → p ≡ a [MOD d] →
+      ∃ k : ℕ, 0 < k ∧ (p + ∑ i ∈ Finset.range k, sg i).Prime) :
     {p : ℕ | p.Prime ∧ (2*p+1).Prime}.Infinite := by
   classical
   intro h
   let S := fun k : ℕ => ∑ i ∈ Finset.range k, sg i
-  let K := h.toFinset.card
+  let K := h.toFinset.card + 1
+  have hK : 0 < K := Nat.succ_pos _
   have stable (k : ℕ) (hk : K ≤ k) : S k = S K := by
     induction k, hk using Nat.le_induction with
     | base => rfl
     | succ k hk ih =>
-      have hz : sg k = 0 := Nat.nth_of_card_le h hk
+      have hz : sg k = 0 := Nat.nth_of_card_le h (by dsimp [K] at hk; omega)
       simpa [S, Finset.sum_range_succ, hz] using ih
-  obtain ⟨n, hn, block⟩ := factorial_blocks 2000 0 K
-  obtain ⟨k, _, hp⟩ := cover n hn
-  have block' (t : ℕ) (ht : t ≤ K) : ¬ (n + S t).Prime := by
-    simpa [S] using block 0 (by omega) t ht
-  change (n + S k).Prime at hp
-  rcases le_total k K with hk | hk
-  · exact block' k hk hp
-  · rw [stable k hk] at hp
-    exact block' K (le_refl _) hp
+  obtain ⟨p,hp,hE',hprime,hr,obstruct⟩ := prime_start_blocks_outside hd ha A 0 K 2 0 E hE
+  obtain ⟨k,hk,hit⟩ := cover p hp hE' hprime hr
+  change (p+S k).Prime at hit
+  have miss (j : ℕ) (hj : 0 < j) (hle : j ≤ K) : ¬ (p+S j).Prime := by
+    apply composite_of_two_factors (B := 0)
+    simpa [S] using obstruct 0 le_rfl j hj hle
+  rcases le_total k K with le | le
+  · exact miss k hk le hit
+  · rw [stable k le] at hit
+    exact miss K hK le_rfl hit
+
+private theorem infinite_of_tail (cover : OMA.R_oeis_a066818_R1.H2) :
+    {p : ℕ | p.Prime ∧ (2*p+1).Prime}.Infinite :=
+  infinite_of_summable_prime_exceptions (a := 1) (d := 1) (by decide) (by decide)
+    ∅ (by simp) (fun p hp _ _ _ => cover p hp)
 
 /-- The infinitude required by the original covering assertion. -/
 def H1 : Prop := {p : ℕ | p.Prime ∧ (2*p+1).Prime}.Infinite
