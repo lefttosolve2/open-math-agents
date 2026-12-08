@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""Exact certificate: a homogeneous convex polyhedron with integer vertices
+and exactly one unstable equilibrium.  Integer arithmetic only (stdlib)."""
+import json
+import sys
+from itertools import combinations
+from math import gcd
+
+LOWER = 7  # Bozoki, Domokos, Papp, Regos, arXiv:2401.17906 (cited, not proved here)
+
+VERTS = [
+    (1000000, -124725, -10631),
+    (620490, 351432, -6816),
+    (369342, 497577, -4386),
+    (127677, 544270, -1794),
+    (-88195, 517480, 369),
+    (-272673, 432344, 2575),
+    (-414079, 303903, 3249),
+    (-505478, 148123, 6398),
+    (-544323, -21165, 3867),
+    (-526075, -197658, 7564),
+    (-452340, -353893, 2821),
+    (-101967, -707846, 3269),
+    (202838, -759846, -1344),
+    (584781, -629995, -5141),
+]
+
+
+def check(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def sub(p, q):
+    return (p[0] - q[0], p[1] - q[1], p[2] - q[2])
+
+
+def dot(p, q):
+    return p[0] * q[0] + p[1] * q[1] + p[2] * q[2]
+
+
+def cross(p, q):
+    return (p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0])
+
+
+def verify(verts):
+    check(isinstance(verts, list) and len(verts) >= 4, "need at least four points")
+    check(all(isinstance(p, tuple) and len(p) == 3 and all(type(c) is int for c in p)
+              for p in verts), "points must be triples of integers")
+    n = len(verts)
+    check(len(set(verts)) == n, "repeated point")
+
+    # 1. Facets by brute force over all triples: a triple spans a facet iff
+    #    every other point lies strictly on one side of its plane.
+    #    faces[(i,j,k)] = outward normal N (so N.(x - v_i) < 0 for other points).
+    faces = {}
+    for i, j, k in combinations(range(n), 3):
+        normal = cross(sub(verts[j], verts[i]), sub(verts[k], verts[i]))
+        side = [dot(normal, sub(verts[m], verts[i])) for m in range(n) if m not in (i, j, k)]
+        if any(normal) and all(s < 0 for s in side):
+            faces[(i, j, k)] = normal
+        elif any(normal) and all(s > 0 for s in side):
+            faces[(i, k, j)] = tuple(-c for c in normal)
+        else:
+            # not a facet: must be strictly cut by the point set (no coplanar
+            # quadruple on the boundary, no collinear triple)
+            check(any(normal) and min(side) < 0 < max(side),
+                  f"degenerate (non-simplicial) support at triple {(i, j, k)}")
+
+    # 2. Every point is a vertex; the facets form a closed surface.
+    check(set(m for f in faces for m in f) == set(range(n)), "some point is not a vertex")
+    half = {}
+    for f in faces:
+        for e in ((f[0], f[1]), (f[1], f[2]), (f[2], f[0])):
+            check(e not in half, f"oriented edge {e} repeated")
+            half[e] = f
+    check(all((q, p) in half for p, q in half), "surface is not closed")
+    n_edges = len(half) // 2
+    check(n - n_edges + len(faces) == 2, "Euler characteristic differs from two")
+    check(len(faces) == 2 * n - 4, "unexpected facet count")
+
+    # 3. Centroid of the uniform solid.  With apex a = verts[0], the solid is
+    #    the union of the tetrahedra conv(a, facet), interiors disjoint.
+    #    det > 0 for every facet not through a (a lies strictly inside its
+    #    half-space), det = 0 for facets through a.
+    a = verts[0]
+    weight = 0
+    moment = [0, 0, 0]
+    for (i, j, k) in faces:
+        p, q, r = sub(verts[i], a), sub(verts[j], a), sub(verts[k], a)
+        det = dot(p, cross(q, r))
+        check(det > 0 if 0 not in (i, j, k) else det == 0, "orientation error")
+        weight += det
+        for t in range(3):
+            moment[t] += det * (p[t] + q[t] + r[t])
+    check(weight > 0, "zero volume")
+    den = 4 * weight                       # G = gn / den exactly
+    gn = tuple(den * a[t] + moment[t] for t in range(3))
+    common = gcd(den, *gn)
+    den, gn = den // common, tuple(c // common for c in gn)
+    check(den > 0, "denominator sign")
+    # G strictly inside: N.(G - v_i) < 0 for every facet.
+    for (i, j, k), normal in faces.items():
+        check(dot(normal, tuple(gn[t] - den * verts[i][t] for t in range(3))) < 0,
+              "centroid not interior")
+
+    # 4. Unstable vertices.  radial[v] = den * (v - G).
+    radial = [tuple(den * p[t] - gn[t] for t in range(3)) for p in verts]
+    neighbours = [set() for _ in range(n)]
+    for p, q in half:
+        neighbours[p].add(q)
+    unstable = []
+    for v in range(n):
+        check(len(neighbours[v]) >= 3, "vertex of degree below three")
+        adjacent = [dot(sub(verts[w], verts[v]), radial[v]) for w in sorted(neighbours[v])]
+        everyone = [dot(sub(verts[w], verts[v]), radial[v]) for w in range(n) if w != v]
+        check(0 not in everyone, f"degenerate (zero) test at vertex {v}")
+        is_unstable = max(adjacent) < 0
+        # same answer from the definition as a strict local maximum on the
+        # whole body (tangent cone generated by the edges at v)
+        check(is_unstable == (max(everyone) < 0), f"inconsistent tests at vertex {v}")
+        if is_unstable:
+            unstable.append(v)
+    print(f"vertices={n} edges={n_edges} faces={len(faces)} centroid={gn}/{den}", file=sys.stderr)
+    print(f"unstable vertices: {unstable}", file=sys.stderr)
+    check(len(unstable) == 1, "not exactly one unstable vertex")
+    return n
+
+
+def main():
+    try:
+        n = verify(VERTS)
+        check(LOWER <= n, "upper end below the cited lower bound")
+    except (ValueError, TypeError, ArithmeticError, IndexError, KeyError) as exc:
+        sys.exit(f"Certificate failed: {exc}")
+    print(json.dumps({"interval": [str(LOWER), str(n)]}))
+
+
+if __name__ == "__main__":
+    main()
