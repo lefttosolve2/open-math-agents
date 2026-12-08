@@ -1,25 +1,20 @@
 import OMAReductions.R_oeis_a000926_R1
 
 /-!
+T. D. Noe recorded the three surviving forms in OEIS A000926 (April 8, 2004).
 Euler's representation with smallest entry one is equivalent to
 `n + 1 = u * v` with `2 < u < v`. Factoring the odd part of `n + 1`
 leaves three possible forms above the largest listed idoneal number.
 The finite check below supplies ordered triples for every unlisted
-positive value through 1848.
+positive value through 1848. For the square branch, a small divisor
+of `p² - 1 + a²` yields a forbidden triple by factoring `n + a²`.
+This rules out `p² ≡ 1` modulo 9 or 16 and every small prime modulus
+admitting a nonzero square root of `1 - p²`.
 -/
 
 namespace OMA.R_oeis_a000926_R1_H2_R1
 
 open OMA.S_oeis_a000926
-
-def H1 : Prop := ∀ p : ℕ, p.Prime → 1849 < p → (p - 1) % 5 ≠ 1 →
-    ¬ IsIdoneal (p - 1)
-
-def H2 : Prop := ∀ p : ℕ, p.Prime → 1849 < p ^ 2 →
-    ¬ IsIdoneal (p ^ 2 - 1)
-
-def H3 : Prop := ∀ p : ℕ, p.Prime → 1849 < 2 * p → (2 * p - 1) % 5 ≠ 1 →
-    ¬ IsIdoneal (2 * p - 1)
 
 private theorem small {n : ℕ} (hpos : 0 < n) (hn : n ≤ 1848)
     (hknown : n ∉ knownIdoneal) : ¬ IsIdoneal n := by
@@ -47,10 +42,34 @@ private theorem no_factor_pair {n u v : ℕ} (hid : IsIdoneal n)
   obtain ⟨b, rfl⟩ : ∃ b, v = b + 1 := ⟨v - 1, by omega⟩
   exact hid.2 ⟨1, a, b, by decide, by omega, by omega, by nlinarith⟩
 
+private theorem no_small_divisor {p a q : ℕ} (hid : IsIdoneal (p ^ 2 - 1))
+    (hqp : q < p) (ha : 0 < a) (haq : 2 * a < q) :
+    ¬ q ∣ p ^ 2 - 1 + a ^ 2 := by
+  rintro ⟨v, hv⟩
+  have hvq : q < v := by
+    by_contra! hvq
+    have hle := Nat.mul_le_mul_left q hvq
+    have hsq := Nat.pow_lt_pow_left hqp (by decide : 2 ≠ 0)
+    nlinarith [Nat.sub_add_cancel (show 1 ≤ p ^ 2 by exact Nat.one_le_pow _ _ (by omega))]
+  obtain ⟨b, rfl⟩ : ∃ b, q = a + b := ⟨q - a, by omega⟩
+  obtain ⟨c, rfl⟩ : ∃ c, v = a + c := ⟨v - a, by omega⟩
+  exact hid.2 ⟨a, b, c, ha, by omega, by omega, by nlinarith⟩
+
 private theorem prime_pair {t : ℕ} (ht : 2 ≤ t) (hc : ¬ t.Prime) :
     ∃ p q : ℕ, p.Prime ∧ p ≤ q ∧ t = p * q :=
   ⟨t.minFac, t / t.minFac, Nat.minFac_prime (by omega),
     Nat.minFac_le_div (by omega) hc, (Nat.mul_div_cancel' (Nat.minFac_dvd t)).symm⟩
+
+def H1 : Prop := ∀ p : ℕ, p.Prime → 1849 < p → (p - 1) % 5 ≠ 1 →
+    ¬ IsIdoneal (p - 1)
+
+def H2 : Prop := ∀ p : ℕ, p.Prime → 1849 < p ^ 2 →
+    p ^ 2 % 9 ≠ 1 → p ^ 2 % 16 ≠ 1 →
+    (∀ q a : ℕ, q.Prime → q < p → 0 < a → 2 * a < q → ¬ q ∣ p ^ 2 - 1 + a ^ 2) →
+    ¬ IsIdoneal (p ^ 2 - 1)
+
+def H3 : Prop := ∀ p : ℕ, p.Prime → 1849 < 2 * p → (2 * p - 1) % 5 ≠ 1 →
+    ¬ IsIdoneal (2 * p - 1)
 
 theorem main : H1 → H2 → H3 → OMA.R_oeis_a000926_R1.H2 := by
   intro hprime hsquare hdouble n hpos hknown _ hfour _ hfive hid
@@ -69,7 +88,19 @@ theorem main : H1 → H2 → H3 → OMA.R_oeis_a000926_R1.H2 := by
       omega
     rcases hpq.eq_or_lt with rfl | hlt
     · have hs : n + 1 = p ^ 2 := by simpa [pow_two] using hN
-      exact hsquare p hp (by omega) (by simpa [← hs] using hid)
+      have hid' : IsIdoneal (p ^ 2 - 1) := by simpa [← hs] using hid
+      have hp16 : 16 < p := by nlinarith
+      apply hsquare p hp (by omega) _ _ (fun _ _ _ hq ha h2a => no_small_divisor hid' hq ha h2a) hid'
+      · intro h9
+        apply no_small_divisor hid' (q := 9) (a := 3) (by omega) (by decide) (by decide)
+        apply Nat.dvd_iff_mod_eq_zero.mpr
+        norm_num
+        omega
+      · intro h16
+        apply no_small_divisor hid' (q := 16) (a := 4) hp16 (by decide) (by decide)
+        apply Nat.dvd_iff_mod_eq_zero.mpr
+        norm_num
+        omega
     · exact no_factor_pair hid hp3 hlt hN
   · let t := (n + 1) / 2
     have ht : n + 1 = 2 * t := by dsimp [t]; omega
