@@ -1,5 +1,8 @@
 import OMAStatements.S_arxiv_2603_08876
-
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 100000 in
+section
 
 /-!
 # An isolated cut attains the global maximum
@@ -17,7 +20,6 @@ through 11 use rational interval certificates checked by kernel reduction. For
 q at most 4/5, a direct tail estimate proves optimality of the first singleton.
 The mathematical proof and original verifier are available in desk note 82622.
 -/
-
 
 namespace GeometricMaxCut
 
@@ -488,7 +490,6 @@ theorem eligibleBlockChord {q R : ℝ} {h L : ℕ} (ρ : ℕ → ℝ)
       _ ≤ q^h * (R * rowMass q 1 L) := mul_le_mul_of_nonneg_left heligible (pow_nonneg hq0 _)
       _ = _ := by ring
 
-
 end GeometricMaxCut
 
 namespace GeometricMaxCut
@@ -681,7 +682,6 @@ theorem noncentral_pruning {q : ℝ} {h L : ℕ} (hq : 4/5 ≤ q) (hq1 : q ≤ 1
       have hd : (h:ℝ) ≤ L := by exact_mod_cast hl.le
       nlinarith only [mul_nonneg (sub_nonneg.mpr hq1) (sub_nonneg.mpr (overlap h3 hl hm)),
         mul_nonneg (sub_nonneg.mpr hd) (sub_nonneg.mpr (le_of_not_ge hx))]
-
 
 end GeometricMaxCut
 
@@ -954,7 +954,6 @@ theorem central_pruning {q R : ℝ} {h : ℕ} (a : ℕ → ℝ)
     mul_nonneg (show 0 ≤ (h:ℝ)*(h+1)*(1-q) by positivity) (sub_nonneg.mpr hscale),
     mul_nonneg (pow_nonneg hq.le h) (sub_nonneg.mpr hgain)]
 
-
 end GeometricMaxCut
 
 namespace GeometricMaxCut
@@ -969,9 +968,6 @@ noncomputable def prefixSlope (q : ℝ) (n k : ℕ) : ℝ :=
   rowFactor q n k * rowMass q (k+1) (n-k) - rowSum q (n+1) k
 
 theorem rowMass_nonneg {q : ℝ} (hq : 0 ≤ q) (s n : ℕ) : 0 ≤ rowMass q s n :=
-  sum_nonneg fun _ _ => pow_nonneg hq _
-
-theorem rowSum_nonneg {q : ℝ} (hq : 0 ≤ q) (n k : ℕ) : 0 ≤ rowSum q n k :=
   sum_nonneg fun _ _ => pow_nonneg hq _
 
 theorem rowFactor_nonneg {q : ℝ} (hq : 0 ≤ q) (n k : ℕ) : 0 ≤ rowFactor q n k :=
@@ -990,45 +986,8 @@ theorem prefixWeight_step (q : ℝ) {n k : ℕ} (hk : k < n) :
   rw [← show q^k + rowMass q (k+1) (n-k) = rowMass q k (n+1-k) by exact hs.symm]
   ring
 
-theorem prefixSlope_antitone {q : ℝ} (hq : 0 ≤ q) (hq1 : q ≤ 1) {n i j : ℕ}
-    (hij : i ≤ j) (hj : j < n) : prefixSlope q n j ≤ prefixSlope q n i := by
-  have hrow : rowFactor q n j ≤ rowFactor q n i := by
-    induction j, hij using Nat.le_induction with
-    | base => rfl
-    | succ j hi ih =>
-      have hstep := rowFactor_step q (by omega : j < n)
-      rw [hstep]
-      exact (mul_le_of_le_one_right (rowFactor_nonneg hq _ _) (pow_le_one₀ hq hq1)).trans
-        (ih (by omega))
-  have tail : rowMass q (j+1) (n-j) ≤ rowMass q (i+1) (n-i) := by
-    have hs := rowMass_add q (i+1) (j-i) (n-j)
-    rw [show (j-i)+(n-j) = n-i by omega, show i+1+(j-i) = j+1 by omega] at hs
-    linarith [rowMass_nonneg hq (i+1) (j-i)]
-  have partialS : rowSum q (n+1) i ≤ rowSum q (n+1) j :=
-    sum_le_sum_of_subset_of_nonneg (range_mono hij)
-      fun k _ _ => rowFactor_nonneg hq _ _
-  exact sub_le_sub (mul_le_mul hrow tail (rowMass_nonneg hq _ _) (rowFactor_nonneg hq _ _)) partialS
-
 theorem scaled_prefix (q : ℝ) {n k : ℕ} (hk : k ≤ n) :
     q * geomCut q (prefixWord n k false) = prefixWeight q n k := prefix_cut q hk
-
-theorem eligible_of_nonneg_slope {q : ℝ} (hq : 0 < q) (hq1 : q ≤ 1)
-    {n k : ℕ} (hk : k+1 ≤ (n+1)/2) (hs : 0 ≤ prefixSlope q n k) :
-    Eligible q (n+1) (k+1) := by
-  refine ⟨hk, ?_⟩
-  intro i hi
-  apply le_of_mul_le_mul_left (a := q) _ hq
-  rw [scaled_prefix q (by omega : i ≤ n+1), scaled_prefix q (by omega : k+1 ≤ n+1)]
-  have walk : ∀ j, i ≤ j → j ≤ k+1 → prefixWeight q (n+1) i ≤ prefixWeight q (n+1) j := by
-    intro j hij
-    induction j, hij using Nat.le_induction with
-    | base => intro _; rfl
-    | succ j hji ih =>
-      intro hj
-      have hs' := hs.trans (prefixSlope_antitone hq.le hq1 (show j ≤ k by omega) (by omega))
-      have hw := prefixWeight_step q (show j < n by omega)
-      exact (ih (by omega)).trans (by nlinarith [mul_nonneg (pow_nonneg hq.le j) hs'])
-  exact walk _ hi le_rfl
 
 theorem slope_of_eligible {q : ℝ} (hq : 0 < q) {n k : ℕ}
     (hk : Eligible q (n+1) (k+1)) : 0 ≤ prefixSlope q n k := by
@@ -1038,20 +997,6 @@ theorem slope_of_eligible {q : ℝ} (hq : 0 < q) {n k : ℕ}
   rw [scaled_prefix q (by omega : k ≤ n+1),scaled_prefix q (by omega : k+1 ≤ n+1)] at hw
   have hs' := prefixWeight_step q (show k < n by omega)
   exact nonneg_of_mul_nonneg_right (by linarith : 0 ≤ q^k * prefixSlope q n k) (pow_pos hq _)
-
-theorem zero_eligible (q : ℝ) (n : ℕ) : Eligible q n 0 :=
-  ⟨Nat.zero_le _, fun j hj => by cases Nat.eq_zero_of_le_zero hj; rfl⟩
-
-theorem eligible_down {q : ℝ} (hq : 0 < q) (hq1 : q ≤ 1) {n h k : ℕ}
-    (hk : Eligible q n k) (hh : h ≤ k) : Eligible q n h := by
-  cases h with
-  | zero => exact zero_eligible q n
-  | succ h =>
-    have hb := hk.1
-    obtain ⟨n,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (show n ≠ 0 by omega)
-    obtain ⟨k,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (show k ≠ 0 by omega)
-    apply eligible_of_nonneg_slope hq hq1 (by omega)
-    exact (slope_of_eligible hq hk).trans (prefixSlope_antitone hq.le hq1 (by omega) (by omega))
 
 /-- Consecutive child prefix comparison in the row coordinates used by
 the analytic lemmas. The child has h+L vertices and the parent has one more. -/
@@ -1309,7 +1254,6 @@ theorem block_word_chord {q : ℝ} {h L : ℕ} (hq : 4/5 ≤ q) (hq1 : q ≤ 1)
     have hmass : q*rowMass q 0 h = V+q^(h-1)-(1-q^h) := by linarith
     rw [hmass]
     nlinarith only [hwin]
-
 
 end GeometricMaxCut
 
@@ -1838,11 +1782,8 @@ theorem val_eq_of_eqv {p r : P} (h : zeroes (sub p r) = true) (x : ℝ) :
 
 end GeometricMaxCut.FinitePoly
 
-
 namespace GeometricMaxCut.FinitePoly
 open GeometricMaxCut
-
-theorem val_singleton (q : ℝ) (c : ℚ) : val q [c] = (c : ℝ) := by simp [val]
 
 def massP : List Bool → P := List.map (fun b => if b then 1 else 0)
 
@@ -1912,14 +1853,6 @@ theorem eligible_piece {q : ℝ} {n j k : ℕ}
     geomCut q (prefixWord n j false) ≤ geomCut q (prefixWord n k false) := by
   simpa [val_sub,val_cut] using h
 
-theorem bound_negative {q : ℝ} {a b : ℚ} {p : P} (ha : (a:ℝ) ≤ q) (hb : q ≤ (b:ℝ))
-    (cert : 0 < bound a b (scale (-1) p)) : val q p < 0 := by
-  have h := bound_sound ha hb (scale (-1) p)
-  rw [val_scale] at h
-  have pos : (0:ℝ) < (bound a b (scale (-1) p) : ℝ) := by exact_mod_cast cert
-  push_cast at h
-  linarith
-
 theorem bound_positive {q : ℝ} {a b : ℚ} {p : P} (ha : (a:ℝ) ≤ q) (hb : q ≤ (b:ℝ))
     (cert : 0 < bound a b p) : 0 < val q p := by
   exact lt_of_lt_of_le (by exact_mod_cast cert) (bound_sound ha hb p)
@@ -1954,7 +1887,6 @@ theorem seven_word {w : List Bool} (h : w.length = 7) :
   exact ⟨_,_,_,_,_,_,_,rfl⟩
 
 end GeometricMaxCut.FinitePoly
-
 
 namespace GeometricMaxCut.FinitePoly.Certificate
 open GeometricMaxCut
@@ -2154,12 +2086,9 @@ theorem initial_sound {tab : Table} {hints : Array Hint} {n : ℕ} {w : List Boo
 
 end GeometricMaxCut.FinitePoly.Certificate
 
-
 namespace GeometricMaxCut.FinitePoly.F7
 open GeometricMaxCut FinitePoly Certificate
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def coefficients : Table := #[
   [1,1],
   [1,-1,1],
@@ -2468,8 +2397,6 @@ def coefficients : Table := #[
   [-1,0,1,2,2,3,3,2,2,1],
   [-1,0,1,3,3,2,1,1,2,2,2,1]]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def hints : Array Hint := #[
   .positive 1 [(0,false,1),(1,false,1),(2,false,1)],
   .positive 1 [(3,false,1)],
@@ -2913,444 +2840,305 @@ def hints : Array Hint := #[
   .positive 1 [(3,false,5),(0,false,1),(4,true,1),(305,false,1),(1,false,1)]]
 end GeometricMaxCut.FinitePoly.F7
 
-
 namespace GeometricMaxCut.FinitePoly.F7
 open GeometricMaxCut FinitePoly Certificate
 
 def tree0 : Tree := (.leaf 0 0 [])
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w0 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [false,false,false,false,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree0 (by decide +kernel)
 
 def tree1 : Tree := (.leaf 2 2 [0])
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w1 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [true,false,false,false,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree1 (by decide +kernel)
 
 def tree2 : Tree := (.leaf 0 2 [0,1,2,3,4])
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w2 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [false,true,false,false,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree2 (by decide +kernel)
 
 def tree3 : Tree := (.signs 6 (.leaf 2 3 [0,0,1,5,6,7]) (.leaf 4 4 [8,9]) (.leaf 4 4 [8,10]))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w3 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [true,true,false,false,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree3 (by decide +kernel)
 
 def tree4 : Tree := (.leaf 0 2 [0,11,12,3,13])
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w4 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [false,false,true,false,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree4 (by decide +kernel)
 
 def tree5 : Tree := (.bisect (.bisect (.bisect (.leaf 2 3 [0,0,11,14,6,15]) (.leaf 2 4 [0,8,10,11,16,1,17])) (.leaf 0 4 [8,10,18,16,19,20])) (.leaf 0 4 [8,10,18,16,19,20]))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w5 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [true,false,true,false,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree5 (by decide +kernel)
 
 def tree6 : Tree := (.bisect (.leaf 2 3 [0,0,21,22,6,23]) (.leaf 0 4 [8,10,24,12,19,25]))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w6 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [false,true,true,false,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree6 (by decide +kernel)
 
 def tree7 : Tree := (.bisect (.bisect (.leaf 2 3 [0,0,24,26,6,27]) (.leaf 2 5 [0,8,10,24,28,5,29])) (.signs 24 (.leaf 4 5 [8,10,8,10,11,28,30,31]) (.leaf 6 6 [32,33,34]) (.leaf 6 6 [32,33,35])))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w7 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [true,true,true,false,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree7 (by decide +kernel)
 
 end GeometricMaxCut.FinitePoly.F7
 
-
 namespace GeometricMaxCut.FinitePoly.F7
 open GeometricMaxCut FinitePoly Certificate
 
 def tree8 : Tree := (.leaf 0 2 [0,36,37,3,38])
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w8 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [false,false,false,true,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree8 (by decide +kernel)
 
 def tree9 : Tree := (.bisect (.bisect (.leaf 2 3 [0,0,36,39,6,40]) (.leaf 2 4 [0,8,10,36,41,1,42])) (.leaf 0 4 [8,10,43,41,19,44]))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w9 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [true,false,false,true,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree9 (by decide +kernel)
 
 def tree10 : Tree := (.bisect (.leaf 2 3 [0,0,45,46,6,47]) (.leaf 0 4 [8,10,48,37,19,49]))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w10 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [false,true,false,true,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree10 (by decide +kernel)
 
 def tree11 : Tree := (.bisect (.bisect (.leaf 2 3 [0,0,48,50,6,51]) (.leaf 2 5 [0,8,10,48,52,5,53])) (.bisect (.bisect (.leaf 4 5 [8,10,8,10,36,52,30,54]) (.bisect (.bisect (.leaf 4 5 [8,10,8,10,36,52,30,54]) (.leaf 2 6 [0,32,33,35,48,55,24,56])) (.leaf 2 6 [0,32,33,35,48,55,24,56]))) (.leaf 0 6 [32,33,35,57,55,58,59])))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w11 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [true,true,false,true,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree11 (by decide +kernel)
 
 def tree12 : Tree := (.bisect (.leaf 2 1 [0,60,61,62,63]) (.leaf 0 4 [8,10,64,65,19,66]))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w12 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [false,false,true,true,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree12 (by decide +kernel)
 
 def tree13 : Tree := (.bisect (.bisect (.leaf 2 3 [0,0,64,67,6,68]) (.leaf 2 5 [0,8,10,64,69,5,70])) (.bisect (.bisect (.leaf 4 5 [8,10,8,10,71,69,30,72]) (.bisect (.leaf 4 5 [8,10,8,10,71,69,30,72]) (.leaf 0 6 [32,33,35,73,41,58,74]))) (.leaf 0 6 [32,33,35,73,41,58,74])))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w13 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [true,false,true,true,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree13 (by decide +kernel)
 
 def tree14 : Tree := (.bisect (.bisect (.leaf 2 3 [0,0,75,76,6,77]) (.leaf 2 5 [0,8,10,75,78,5,79])) (.bisect (.leaf 4 5 [8,10,8,10,60,78,30,80]) (.leaf 0 6 [32,33,35,81,37,58,82])))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w14 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [false,true,true,true,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree14 (by decide +kernel)
 
 def tree15 : Tree := (.bisect (.signs 50 (.leaf 3 1 [0,83,76,3,84]) (.leaf 3 1 [0,85,76,3,84]) (.leaf 2 3 [0,0,81,69,6,86])) (.bisect (.signs 62 (.leaf 5 1 [8,10,87,76,19,88]) (.leaf 5 1 [8,10,89,76,19,88]) (.leaf 2 5 [0,8,10,81,90,5,91])) (.leaf 7 5 [32,33,35,8,10,92,90,11,93])))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w15 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [true,true,true,true,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree15 (by decide +kernel)
 
 end GeometricMaxCut.FinitePoly.F7
 
-
 namespace GeometricMaxCut.FinitePoly.F7
 open GeometricMaxCut FinitePoly Certificate
 
 def tree16 : Tree := (.leaf 0 2 [0,94,95,3,96])
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w16 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [false,false,false,false,true,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree16 (by decide +kernel)
 
 def tree17 : Tree := (.bisect (.bisect (.leaf 2 3 [0,0,94,97,6,98]) (.leaf 2 4 [0,8,10,94,99,1,100])) (.leaf 2 4 [0,8,10,94,99,1,100]))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w17 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [true,false,false,false,true,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree17 (by decide +kernel)
 
 def tree18 : Tree := (.bisect (.leaf 2 3 [0,0,101,102,6,103]) (.leaf 0 4 [8,10,104,95,19,105]))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w18 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [false,true,false,false,true,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree18 (by decide +kernel)
 
 def tree19 : Tree := (.bisect (.bisect (.leaf 2 3 [0,0,104,106,6,107]) (.leaf 4 3 [8,10,0,94,106,5,108])) (.bisect (.bisect (.leaf 4 5 [8,10,8,10,94,109,30,110]) (.bisect (.bisect (.leaf 4 5 [8,10,8,10,94,109,30,110]) (.leaf 2 6 [0,32,33,35,104,111,24,112])) (.leaf 2 6 [0,32,33,35,104,111,24,112]))) (.leaf 2 6 [0,32,33,35,104,111,24,112])))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w19 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [true,true,false,false,true,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree19 (by decide +kernel)
 
 def tree20 : Tree := (.bisect (.leaf 2 1 [0,113,114,62,115]) (.leaf 0 4 [8,10,116,117,19,118]))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w20 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [false,false,true,false,true,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree20 (by decide +kernel)
 
 def tree21 : Tree := (.bisect (.bisect (.leaf 2 3 [0,0,116,119,6,120]) (.leaf 2 5 [0,8,10,116,121,5,122])) (.bisect (.bisect (.leaf 4 5 [8,10,8,10,123,121,30,124]) (.bisect (.leaf 4 5 [8,10,8,10,123,121,30,124]) (.leaf 2 6 [0,32,33,35,116,99,24,125]))) (.leaf 2 6 [0,32,33,35,116,99,24,125])))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w21 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [true,false,true,false,true,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree21 (by decide +kernel)
 
 def tree22 : Tree := (.bisect (.bisect (.leaf 2 3 [0,0,126,127,6,128]) (.leaf 2 5 [0,8,10,126,129,5,130])) (.bisect (.leaf 4 5 [8,10,8,10,113,129,30,131]) (.leaf 2 6 [0,32,33,35,126,95,24,132])))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w22 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [false,true,true,false,true,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree22 (by decide +kernel)
 
 def tree23 : Tree := (.bisect (.leaf 2 3 [0,0,133,121,6,134]) (.bisect (.signs 95 (.leaf 5 1 [8,10,135,127,19,136]) (.leaf 5 1 [8,10,137,127,19,136]) (.leaf 2 5 [0,8,10,133,138,5,139])) (.leaf 7 5 [32,33,35,8,10,140,138,11,141])))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w23 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [true,true,true,false,true,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree23 (by decide +kernel)
 
 end GeometricMaxCut.FinitePoly.F7
 
-
 namespace GeometricMaxCut.FinitePoly.F7
 open GeometricMaxCut FinitePoly Certificate
 
 def tree24 : Tree := (.bisect (.signs 100 (.leaf 0 2 [0,142,143,3,144]) (.leaf 0 2 [0,142,145,3,144]) (.leaf 2 1 [0,146,147,62,148])) (.leaf 0 4 [8,10,142,149,19,150]))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w24 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [false,false,false,true,true,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree24 (by decide +kernel)
 
 def tree25 : Tree := (.bisect (.bisect (.leaf 2 3 [0,0,142,151,6,152]) (.leaf 2 5 [0,8,10,142,153,5,154])) (.bisect (.bisect (.leaf 4 3 [8,10,0,155,151,5,156]) (.bisect (.leaf 4 5 [8,10,8,10,155,153,30,157]) (.leaf 2 6 [0,32,33,35,142,158,24,159]))) (.leaf 2 6 [0,32,33,35,142,158,24,159])))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w25 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [true,false,false,true,true,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree25 (by decide +kernel)
 
 def tree26 : Tree := (.bisect (.bisect (.leaf 2 3 [0,0,160,161,6,162]) (.leaf 4 1 [8,10,146,163,164,165])) (.bisect (.leaf 4 5 [8,10,8,10,146,166,30,167]) (.leaf 2 6 [0,32,33,35,160,168,24,169])))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w26 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [false,true,false,true,true,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree26 (by decide +kernel)
 
 def tree27 : Tree := (.bisect (.leaf 2 3 [0,0,170,153,6,171]) (.bisect (.leaf 2 5 [0,8,10,170,172,5,173]) (.leaf 7 3 [32,33,35,0,174,153,24,175])))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w27 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [true,true,false,true,true,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree27 (by decide +kernel)
 
 def tree28 : Tree := (.bisect (.bisect (.leaf 2 3 [0,0,176,177,6,178]) (.leaf 4 1 [8,10,179,180,164,181])) (.bisect (.leaf 4 5 [8,10,8,10,179,182,30,183]) (.leaf 2 6 [0,32,33,35,176,149,24,184])))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w28 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [false,false,true,true,true,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree28 (by decide +kernel)
 
 def tree29 : Tree := (.bisect (.bisect (.leaf 2 3 [0,0,185,186,6,187]) (.leaf 4 3 [8,10,0,188,186,5,189])) (.bisect (.leaf 4 5 [8,10,8,10,188,190,30,191]) (.leaf 7 3 [32,33,35,0,192,186,24,193])))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w29 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [true,false,true,true,true,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree29 (by decide +kernel)
 
 def tree30 : Tree := (.bisect (.bisect (.leaf 2 3 [0,0,194,182,6,195]) (.signs 137 (.leaf 5 1 [8,10,196,197,19,198]) (.leaf 0 5 [8,10,199,200,164,201]) (.leaf 0 5 [8,10,199,202,164,201]))) (.bisect (.leaf 4 5 [8,10,8,10,176,202,30,203]) (.leaf 7 5 [32,33,35,8,10,204,202,11,205])))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w30 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [false,true,true,true,true,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree30 (by decide +kernel)
 
 def tree31 : Tree := (.bisect (.signs 132 (.leaf 3 1 [0,206,182,3,207]) (.leaf 0 3 [0,208,209,62,210]) (.leaf 0 3 [0,208,190,62,210])) (.leaf 5 1 [8,10,174,182,19,211]))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w31 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [true,true,true,true,true,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree31 (by decide +kernel)
 
 end GeometricMaxCut.FinitePoly.F7
 
-
 namespace GeometricMaxCut.FinitePoly.F7
 open GeometricMaxCut FinitePoly Certificate
 
 def tree32 : Tree := (.leaf 0 2 [0,212,213,3,214])
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w32 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [false,false,false,false,false,true,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree32 (by decide +kernel)
 
 def tree33 : Tree := (.bisect (.bisect (.leaf 2 3 [0,0,212,215,6,216]) (.leaf 2 4 [0,8,10,212,217,1,218])) (.leaf 2 4 [0,8,10,212,217,1,218]))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w33 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [true,false,false,false,false,true,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree33 (by decide +kernel)
 
 def tree34 : Tree := (.bisect (.leaf 2 3 [0,0,219,220,6,221]) (.leaf 0 4 [8,10,222,213,19,223]))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w34 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [false,true,false,false,false,true,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree34 (by decide +kernel)
 
 def tree35 : Tree := (.bisect (.bisect (.leaf 2 3 [0,0,222,224,6,225]) (.leaf 4 3 [8,10,0,212,224,5,226])) (.bisect (.bisect (.leaf 4 5 [8,10,8,10,212,227,30,228]) (.bisect (.bisect (.leaf 4 5 [8,10,8,10,212,227,30,228]) (.leaf 4 6 [8,10,32,33,35,212,229,11,230])) (.leaf 4 6 [8,10,32,33,35,212,229,11,230]))) (.leaf 4 6 [8,10,32,33,35,212,229,11,230])))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w35 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [true,true,false,false,false,true,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree35 (by decide +kernel)
 
 def tree36 : Tree := (.bisect (.signs 76 (.leaf 0 2 [0,231,232,3,233]) (.leaf 0 2 [0,231,234,3,233]) (.leaf 2 1 [0,235,236,62,237])) (.leaf 0 4 [8,10,231,238,19,239]))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w36 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [false,false,true,false,false,true,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree36 (by decide +kernel)
 
 def tree37 : Tree := (.bisect (.bisect (.leaf 2 3 [0,0,231,240,6,241]) (.leaf 2 5 [0,8,10,231,242,5,243])) (.bisect (.bisect (.leaf 4 5 [8,10,8,10,244,242,30,245]) (.bisect (.leaf 4 5 [8,10,8,10,244,242,30,245]) (.leaf 2 6 [0,32,33,35,231,217,24,246]))) (.leaf 2 6 [0,32,33,35,231,217,24,246])))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w37 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [true,false,true,false,false,true,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree37 (by decide +kernel)
 
 def tree38 : Tree := (.bisect (.bisect (.leaf 2 3 [0,0,247,248,6,249]) (.leaf 4 1 [8,10,235,250,164,251])) (.bisect (.leaf 4 5 [8,10,8,10,235,252,30,253]) (.leaf 2 6 [0,32,33,35,247,213,24,254])))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w38 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [false,true,true,false,false,true,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree38 (by decide +kernel)
 
 def tree39 : Tree := (.bisect (.leaf 2 3 [0,0,255,242,6,256]) (.bisect (.leaf 4 5 [8,10,8,10,231,257,30,258]) (.leaf 7 5 [32,33,35,8,10,259,257,11,260])))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w39 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [true,true,true,false,false,true,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree39 (by decide +kernel)
 
 end GeometricMaxCut.FinitePoly.F7
 
-
 namespace GeometricMaxCut.FinitePoly.F7
 open GeometricMaxCut FinitePoly Certificate
 
 def tree40 : Tree := (.bisect (.signs 22 (.leaf 0 2 [0,261,262,3,263]) (.leaf 0 2 [0,261,264,3,263]) (.leaf 2 1 [0,265,266,62,267])) (.leaf 0 4 [8,10,261,268,19,269]))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w40 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [false,false,false,true,false,true,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree40 (by decide +kernel)
 
 def tree41 : Tree := (.bisect (.bisect (.leaf 2 3 [0,0,261,270,6,271]) (.leaf 2 5 [0,8,10,261,272,5,273])) (.bisect (.bisect (.leaf 4 3 [8,10,0,274,270,5,275]) (.bisect (.leaf 4 5 [8,10,8,10,274,272,30,276]) (.leaf 2 6 [0,32,33,35,261,277,24,278]))) (.leaf 2 6 [0,32,33,35,261,277,24,278])))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w41 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [true,false,false,true,false,true,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree41 (by decide +kernel)
 
 def tree42 : Tree := (.bisect (.bisect (.leaf 2 3 [0,0,279,280,6,281]) (.leaf 4 1 [8,10,265,282,164,283])) (.bisect (.leaf 4 5 [8,10,8,10,265,284,30,285]) (.leaf 2 6 [0,32,33,35,279,286,24,287])))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w42 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [false,true,false,true,false,true,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree42 (by decide +kernel)
 
 def tree43 : Tree := (.bisect (.bisect (.leaf 0 3 [0,288,272,62,289]) (.leaf 4 3 [8,10,0,261,272,5,290])) (.bisect (.leaf 4 5 [8,10,8,10,261,291,30,292]) (.leaf 7 3 [32,33,35,0,293,272,24,294])))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w43 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [true,true,false,true,false,true,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree43 (by decide +kernel)
 
 def tree44 : Tree := (.bisect (.bisect (.leaf 2 3 [0,0,295,296,6,297]) (.leaf 2 5 [0,8,10,295,298,5,299])) (.bisect (.leaf 4 5 [8,10,8,10,300,298,30,301]) (.leaf 2 6 [0,32,33,35,295,268,24,302])))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w44 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [false,false,true,true,false,true,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree44 (by decide +kernel)
 
 def tree45 : Tree := (.bisect (.bisect (.leaf 2 3 [0,0,303,304,6,305]) (.leaf 4 3 [8,10,0,306,304,5,307])) (.bisect (.leaf 4 5 [8,10,8,10,306,308,30,309]) (.leaf 7 3 [32,33,35,0,310,304,24,311])))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w45 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [true,false,true,true,false,true,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree45 (by decide +kernel)
 
 def tree46 : Tree := (.bisect (.bisect (.leaf 2 3 [0,0,312,298,6,313]) (.leaf 0 5 [8,10,314,315,164,316])) (.bisect (.leaf 4 5 [8,10,8,10,295,315,30,317]) (.leaf 7 3 [32,33,35,0,318,298,24,319])))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w46 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [false,true,true,true,false,true,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree46 (by decide +kernel)
 
 def tree47 : Tree := (.bisect (.signs 216 (.leaf 3 1 [0,320,298,3,321]) (.leaf 0 3 [0,322,323,62,324]) (.leaf 0 3 [0,322,308,62,324])) (.leaf 5 1 [8,10,293,298,19,325]))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w47 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [true,true,true,true,false,true,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree47 (by decide +kernel)
 
 end GeometricMaxCut.FinitePoly.F7
 
-
 namespace GeometricMaxCut.FinitePoly.F7
 open GeometricMaxCut FinitePoly Certificate
 
 def tree48 : Tree := (.bisect (.signs 137 (.leaf 0 2 [0,326,327,3,328]) (.leaf 0 2 [0,326,329,3,328]) (.leaf 2 1 [0,330,331,62,332])) (.leaf 0 4 [8,10,326,333,19,334]))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w48 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [false,false,false,false,true,true,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree48 (by decide +kernel)
 
 def tree49 : Tree := (.bisect (.bisect (.leaf 2 3 [0,0,326,335,6,336]) (.leaf 2 5 [0,8,10,326,337,5,338])) (.bisect (.leaf 4 5 [8,10,8,10,339,337,30,340]) (.leaf 2 6 [0,32,33,35,326,341,24,342])))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w49 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [true,false,false,false,true,true,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree49 (by decide +kernel)
 
 def tree50 : Tree := (.bisect (.bisect (.leaf 2 3 [0,0,343,344,6,345]) (.leaf 2 5 [0,8,10,343,346,5,347])) (.bisect (.leaf 4 5 [8,10,8,10,330,346,30,348]) (.leaf 2 6 [0,32,33,35,343,349,24,350])))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w50 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [false,true,false,false,true,true,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree50 (by decide +kernel)
 
 def tree51 : Tree := (.bisect (.bisect (.leaf 2 3 [0,0,351,337,6,352]) (.leaf 4 3 [8,10,0,326,337,5,353])) (.bisect (.leaf 4 5 [8,10,8,10,326,354,30,355]) (.leaf 7 3 [32,33,35,0,356,337,24,357])))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w51 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [true,true,false,false,true,true,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree51 (by decide +kernel)
 
 def tree52 : Tree := (.bisect (.bisect (.leaf 2 3 [0,0,358,359,6,360]) (.leaf 2 5 [0,8,10,358,361,5,362])) (.bisect (.leaf 4 5 [8,10,8,10,363,361,30,364]) (.leaf 2 6 [0,32,33,35,358,333,24,365])))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w52 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [false,false,true,false,true,true,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree52 (by decide +kernel)
 
 def tree53 : Tree := (.bisect (.bisect (.leaf 2 3 [0,0,366,367,6,368]) (.leaf 4 3 [8,10,0,369,367,5,370])) (.bisect (.leaf 4 5 [8,10,8,10,369,371,30,372]) (.leaf 7 3 [32,33,35,0,373,367,24,374])))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w53 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [true,false,true,false,true,true,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree53 (by decide +kernel)
 
 def tree54 : Tree := (.bisect (.bisect (.leaf 2 3 [0,0,375,361,6,376]) (.leaf 2 5 [0,8,10,375,377,5,378])) (.bisect (.leaf 4 5 [8,10,8,10,358,377,30,379]) (.leaf 7 3 [32,33,35,0,380,361,24,381])))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w54 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [false,true,true,false,true,true,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree54 (by decide +kernel)
 
 def tree55 : Tree := (.bisect (.signs 256 (.leaf 3 1 [0,382,361,3,383]) (.leaf 0 3 [0,384,385,62,386]) (.leaf 0 3 [0,384,371,62,386])) (.leaf 5 1 [8,10,356,361,19,387]))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w55 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [true,true,true,false,true,true,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree55 (by decide +kernel)
 
 end GeometricMaxCut.FinitePoly.F7
 
-
 namespace GeometricMaxCut.FinitePoly.F7
 open GeometricMaxCut FinitePoly Certificate
 
 def tree56 : Tree := (.bisect (.bisect (.leaf 2 1 [0,388,389,62,390]) (.leaf 2 5 [0,8,10,388,391,5,392])) (.bisect (.leaf 4 5 [8,10,8,10,393,391,30,394]) (.leaf 2 6 [0,32,33,35,388,395,24,396])))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w56 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [false,false,false,true,true,true,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree56 (by decide +kernel)
 
 def tree57 : Tree := (.bisect (.bisect (.leaf 2 3 [0,0,397,398,6,399]) (.leaf 0 5 [8,10,400,401,164,402])) (.bisect (.leaf 4 5 [8,10,8,10,403,401,30,404]) (.leaf 7 3 [32,33,35,0,405,398,24,406])))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w57 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [true,false,false,true,true,true,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree57 (by decide +kernel)
 
 def tree58 : Tree := (.bisect (.bisect (.leaf 2 3 [0,0,407,391,6,408]) (.leaf 2 5 [0,8,10,407,409,5,410])) (.bisect (.bisect (.leaf 4 5 [8,10,8,10,388,409,30,411]) (.bisect (.leaf 4 5 [8,10,8,10,388,409,30,411]) (.leaf 7 3 [32,33,35,0,412,391,24,413]))) (.leaf 7 3 [32,33,35,0,412,391,24,413])))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w58 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [false,true,false,true,true,true,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree58 (by decide +kernel)
 
 def tree59 : Tree := (.bisect (.signs 278 (.leaf 3 1 [0,414,391,3,415]) (.leaf 0 3 [0,416,417,62,418]) (.leaf 0 3 [0,416,401,62,418])) (.leaf 5 1 [8,10,419,391,19,420]))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w59 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [true,true,false,true,true,true,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree59 (by decide +kernel)
 
 def tree60 : Tree := (.bisect (.bisect (.bisect (.leaf 2 3 [0,0,421,422,6,423]) (.leaf 2 5 [0,8,10,421,424,5,425])) (.leaf 2 5 [0,8,10,421,424,5,425])) (.bisect (.bisect (.leaf 4 5 [8,10,8,10,426,424,30,427]) (.bisect (.bisect (.leaf 4 5 [8,10,8,10,426,424,30,427]) (.leaf 6 5 [32,33,35,8,10,393,424,28,428])) (.leaf 7 5 [32,33,35,8,10,429,424,11,430]))) (.leaf 7 5 [32,33,35,8,10,429,424,11,430])))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w60 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [false,false,true,true,true,true,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree60 (by decide +kernel)
 
 def tree61 : Tree := (.bisect (.leaf 0 3 [0,431,432,62,433]) (.leaf 5 1 [8,10,405,422,19,434]))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w61 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [true,false,true,true,true,true,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree61 (by decide +kernel)
 
 def tree62 : Tree := (.bisect (.bisect (.bisect (.leaf 2 3 [0,0,435,424,6,436]) (.leaf 4 3 [8,10,0,421,424,5,437])) (.leaf 5 3 [8,10,0,412,424,1,438])) (.leaf 5 3 [8,10,0,412,424,1,438]))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w62 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [false,true,true,true,true,true,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree62 (by decide +kernel)
 
 def tree63 : Tree := (.leaf 3 1 [0,405,424,3,439])
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w63 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 7 [true,true,true,true,true,true,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree63 (by decide +kernel)
 
 end GeometricMaxCut.FinitePoly.F7
 
-
 namespace GeometricMaxCut.FinitePoly
 open GeometricMaxCut
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem finite7 (q : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HullAt q 7 := by
   intro w hw t
   obtain ⟨a,b,c,d,e,f,g,rfl⟩ := seven_word hw
@@ -3486,12 +3274,9 @@ theorem finite7 (q : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HullAt q
 
 end GeometricMaxCut.FinitePoly
 
-
 namespace GeometricMaxCut.FinitePoly.F8
 open GeometricMaxCut FinitePoly Certificate
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def coefficients : Table := #[
   [1,1,1,1,1,1,1],
   [0,1],
@@ -3537,8 +3322,6 @@ def coefficients : Table := #[
   [-1,0,1,0,-1,0,0,0,0,0,0,0,0,1,0,0,0,1],
   [0,0,1]]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def hints : Array Hint := #[
   .positive 1 [(0,false,1)],
   .positive 1 [(1,false,1)],
@@ -3597,60 +3380,42 @@ def hints : Array Hint := #[
   .positive 1 [(1,false,2),(36,false,1)]]
 end GeometricMaxCut.FinitePoly.F8
 
-
 namespace GeometricMaxCut.FinitePoly.F8
 open GeometricMaxCut FinitePoly Certificate
 
 def tree0 : Tree := (.leaf 0 0 [])
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w0 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 8 [false,false,false,false,false,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree0 (by decide +kernel)
 
 def tree1 : Tree := (.leaf 2 2 [0])
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w1 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 8 [true,false,false,false,false,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree1 (by decide +kernel)
 
 def tree2 : Tree := (.leaf 0 2 [0,1,2,3,4])
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w2 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 8 [false,true,false,false,false,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree2 (by decide +kernel)
 
 def tree3 : Tree := (.signs 4 (.leaf 2 3 [0,0,1,5,6,7]) (.leaf 4 4 [8,9]) (.leaf 4 4 [8,10]))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w3 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 8 [true,true,false,false,false,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree3 (by decide +kernel)
 
 def tree6 : Tree := (.bisect (.leaf 2 3 [0,0,11,12,6,13]) (.leaf 0 4 [8,10,14,15,16,17]))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w6 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 8 [false,true,true,false,false,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree6 (by decide +kernel)
 
 def tree7 : Tree := (.bisect (.bisect (.leaf 2 3 [0,0,14,18,6,19]) (.leaf 4 5 [8,10,8,10,20,21,22,23])) (.signs 22 (.leaf 4 5 [8,10,8,10,20,21,22,23]) (.leaf 6 6 [24,25,26]) (.leaf 6 6 [24,25,27])))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w7 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 8 [true,true,true,false,false,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree7 (by decide +kernel)
 
 def tree14 : Tree := (.bisect (.bisect (.leaf 2 3 [0,0,28,29,6,30]) (.leaf 4 1 [8,10,31,32,33,34])) (.bisect (.leaf 4 5 [8,10,8,10,31,35,22,36]) (.leaf 0 6 [24,25,27,37,38,39,40])))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w14 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 8 [false,true,true,true,false,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree14 (by decide +kernel)
 
 def tree15 : Tree := (.bisect (.leaf 2 3 [0,0,37,41,6,42]) (.bisect (.bisect (.leaf 2 5 [0,8,10,37,43,5,44]) (.leaf 6 5 [24,25,27,8,10,45,43,21,46])) (.signs 36 (.leaf 6 7 [24,25,27,24,25,27,45,47,48,49]) (.leaf 8 8 [50,51,52,53]) (.leaf 8 8 [50,51,52,54]))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w15 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 8 [true,true,true,true,false,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree15 (by decide +kernel)
 
 end GeometricMaxCut.FinitePoly.F8
-
 
 namespace GeometricMaxCut.FinitePoly
 open GeometricMaxCut
@@ -3679,12 +3444,9 @@ theorem finite8 (q : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HullAt q
 
 end GeometricMaxCut.FinitePoly
 
-
 namespace GeometricMaxCut.FinitePoly.F9
 open GeometricMaxCut FinitePoly Certificate
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def coefficients : Table := #[
   [1,1],
   [1,0,1],
@@ -3747,8 +3509,6 @@ def coefficients : Table := #[
   [1,1,2,-1,0,-3,0,-2,1,0,0,-1,-2,-1,-2,-1,-3,-2,-3,-1,-1,0,0,1,2,1,2,1,2,3,3,3,2,2,1,1],
   [1,2,3,4,6,6,6,7,9,10,11,13,14,14,14,14,14,13,11,9,8,6,5,3,2,1,1]]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def hints : Array Hint := #[
   .positive 1 [(0,false,1),(1,false,1),(2,false,1)],
   .positive 1 [(3,false,1)],
@@ -3832,78 +3592,55 @@ def hints : Array Hint := #[
   .positive 1 [(3,false,1),(1,false,1),(59,false,1),(4,true,2),(0,false,2)]]
 end GeometricMaxCut.FinitePoly.F9
 
-
 namespace GeometricMaxCut.FinitePoly.F9
 open GeometricMaxCut FinitePoly Certificate
 
 def tree0 : Tree := (.leaf 0 0 [])
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w0 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 9 [false,false,false,false,false,false,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree0 (by decide +kernel)
 
 def tree1 : Tree := (.leaf 2 2 [0])
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w1 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 9 [true,false,false,false,false,false,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree1 (by decide +kernel)
 
 def tree2 : Tree := (.leaf 0 2 [0,1,2,3,4])
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w2 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 9 [false,true,false,false,false,false,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree2 (by decide +kernel)
 
 def tree3 : Tree := (.signs 6 (.leaf 2 3 [0,0,1,5,6,7]) (.leaf 4 4 [8,9]) (.leaf 4 4 [8,10]))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w3 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 9 [true,true,false,false,false,false,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree3 (by decide +kernel)
 
 def tree6 : Tree := (.bisect (.leaf 2 1 [0,11,12,13,14]) (.leaf 0 4 [8,10,15,16,17,18]))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w6 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 9 [false,true,true,false,false,false,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree6 (by decide +kernel)
 
 def tree7 : Tree := (.bisect (.bisect (.leaf 2 3 [0,0,15,19,6,20]) (.leaf 4 3 [8,10,0,21,19,5,22])) (.signs 18 (.leaf 4 5 [8,10,8,10,21,23,24,25]) (.leaf 6 6 [26,27,28]) (.leaf 6 6 [26,27,29])))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w7 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 9 [true,true,true,false,false,false,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree7 (by decide +kernel)
 
 def tree14 : Tree := (.bisect (.leaf 2 3 [0,0,30,31,6,32]) (.bisect (.leaf 4 3 [8,10,0,33,31,5,34]) (.leaf 0 6 [26,27,29,35,36,37,38])))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w14 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 9 [false,true,true,true,false,false,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree14 (by decide +kernel)
 
 def tree15 : Tree := (.bisect (.leaf 2 3 [0,0,35,39,6,40]) (.bisect (.bisect (.leaf 2 5 [0,8,10,35,41,5,42]) (.leaf 4 7 [8,10,26,27,29,43,44,23,45])) (.signs 36 (.leaf 6 7 [26,27,29,26,27,29,46,44,47,48]) (.leaf 8 8 [49,50,51,52]) (.leaf 8 8 [49,50,51,53]))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w15 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 9 [true,true,true,true,false,false,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree15 (by decide +kernel)
 
 end GeometricMaxCut.FinitePoly.F9
 
-
 namespace GeometricMaxCut.FinitePoly.F9
 open GeometricMaxCut FinitePoly Certificate
 
 def tree30 : Tree := (.bisect (.leaf 2 3 [0,0,54,55,6,56]) (.bisect (.leaf 4 5 [8,10,8,10,57,58,24,59]) (.bisect (.leaf 6 7 [26,27,29,26,27,29,60,61,47,62]) (.leaf 0 8 [49,50,51,53,63,64,65,66]))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w30 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 9 [false,true,true,true,true,false,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree30 (by decide +kernel)
 
 def tree31 : Tree := (.bisect (.signs 51 (.leaf 3 1 [0,67,55,3,68]) (.leaf 0 3 [0,69,70,13,71]) (.leaf 0 3 [0,69,72,13,71])) (.bisect (.leaf 2 5 [0,8,10,63,73,5,74]) (.bisect (.leaf 4 7 [8,10,26,27,29,75,76,23,77]) (.leaf 9 5 [49,50,51,53,8,10,78,73,43,79]))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w31 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 9 [true,true,true,true,true,false,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree31 (by decide +kernel)
 
 end GeometricMaxCut.FinitePoly.F9
-
 
 namespace GeometricMaxCut.FinitePoly
 open GeometricMaxCut
@@ -3936,12 +3673,9 @@ theorem finite9 (q : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HullAt q
 
 end GeometricMaxCut.FinitePoly
 
-
 namespace GeometricMaxCut.FinitePoly.F10
 open GeometricMaxCut FinitePoly Certificate
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def coefficients : Table := #[
   [1,1,1],
   [1,0,0,1,0,0,1],
@@ -4008,8 +3742,6 @@ def coefficients : Table := #[
   [-1,0,0,0,0,0,0,0,-1,0,0,0,0,0,0,-1,0,0,0,0,0,0,0,1,0,1,0,1,0,1,0,1],
   [0,0,0,1]]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def hints : Array Hint := #[
   .positive 1 [(0,false,1),(1,false,1)],
   .positive 1 [(2,false,1)],
@@ -4098,78 +3830,55 @@ def hints : Array Hint := #[
   .positive 1 [(2,false,3),(59,false,1)]]
 end GeometricMaxCut.FinitePoly.F10
 
-
 namespace GeometricMaxCut.FinitePoly.F10
 open GeometricMaxCut FinitePoly Certificate
 
 def tree0 : Tree := (.leaf 0 0 [])
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w0 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 10 [false,false,false,false,false,false,false,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree0 (by decide +kernel)
 
 def tree1 : Tree := (.leaf 2 2 [0])
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w1 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 10 [true,false,false,false,false,false,false,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree1 (by decide +kernel)
 
 def tree2 : Tree := (.leaf 0 2 [0,1,2,3,4])
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w2 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 10 [false,true,false,false,false,false,false,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree2 (by decide +kernel)
 
 def tree3 : Tree := (.signs 5 (.leaf 2 3 [0,0,1,5,6,7]) (.leaf 4 4 [8,9]) (.leaf 4 4 [8,10]))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w3 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 10 [true,true,false,false,false,false,false,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree3 (by decide +kernel)
 
 def tree6 : Tree := (.bisect (.leaf 2 1 [0,11,12,13,14]) (.leaf 0 4 [8,10,15,16,17,18]))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w6 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 10 [false,true,true,false,false,false,false,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree6 (by decide +kernel)
 
 def tree7 : Tree := (.bisect (.bisect (.leaf 2 3 [0,0,15,19,6,20]) (.leaf 4 3 [8,10,0,21,19,5,22])) (.signs 21 (.leaf 4 5 [8,10,8,10,21,23,24,25]) (.leaf 6 6 [26,27,28]) (.leaf 6 6 [26,27,29])))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w7 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 10 [true,true,true,false,false,false,false,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree7 (by decide +kernel)
 
 def tree14 : Tree := (.bisect (.leaf 2 3 [0,0,30,31,6,32]) (.bisect (.leaf 4 3 [8,10,0,33,31,5,34]) (.leaf 0 6 [26,27,29,35,36,37,38])))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w14 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 10 [false,true,true,true,false,false,false,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree14 (by decide +kernel)
 
 def tree15 : Tree := (.bisect (.leaf 2 3 [0,0,35,39,6,40]) (.bisect (.bisect (.leaf 4 5 [8,10,8,10,41,42,24,43]) (.leaf 6 5 [26,27,29,8,10,44,42,23,45])) (.signs 36 (.leaf 6 7 [26,27,29,26,27,29,44,46,47,48]) (.leaf 8 8 [49,50,51,52]) (.leaf 8 8 [49,50,51,53]))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w15 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 10 [true,true,true,true,false,false,false,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree15 (by decide +kernel)
 
 end GeometricMaxCut.FinitePoly.F10
 
-
 namespace GeometricMaxCut.FinitePoly.F10
 open GeometricMaxCut FinitePoly Certificate
 
 def tree30 : Tree := (.bisect (.leaf 2 3 [0,0,54,55,6,56]) (.bisect (.leaf 4 5 [8,10,8,10,57,58,24,59]) (.bisect (.leaf 6 7 [26,27,29,26,27,29,60,61,47,62]) (.leaf 0 8 [49,50,51,53,63,64,65,66]))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w30 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 10 [false,true,true,true,true,false,false,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree30 (by decide +kernel)
 
 def tree31 : Tree := (.bisect (.leaf 2 3 [0,0,63,67,6,68]) (.bisect (.leaf 4 5 [8,10,8,10,69,70,24,71]) (.bisect (.bisect (.leaf 4 7 [8,10,26,27,29,69,72,23,73]) (.leaf 4 9 [8,10,49,50,51,53,69,74,42,75])) (.signs 59 (.leaf 8 9 [49,50,51,53,49,50,51,53,76,74,77,78]) (.leaf 10 10 [79,80,81,82,83]) (.leaf 10 10 [79,80,81,82,84])))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w31 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 10 [true,true,true,true,true,false,false,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree31 (by decide +kernel)
 
 end GeometricMaxCut.FinitePoly.F10
-
 
 namespace GeometricMaxCut.FinitePoly
 open GeometricMaxCut
@@ -4202,12 +3911,9 @@ theorem finite10 (q : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HullAt 
 
 end GeometricMaxCut.FinitePoly
 
-
 namespace GeometricMaxCut.FinitePoly.F11
 open GeometricMaxCut FinitePoly Certificate
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def coefficients : Table := #[
   [1,1],
   [1,1,1,1,1],
@@ -4298,8 +4004,6 @@ def coefficients : Table := #[
   [1,1,2,1,0,-1,-2,-1,-2,0,-1,2,0,1,-2,-1,-2,0,-1,1,0,0,-1,-2,-1,-2,-1,-3,-2,-4,-2,-3,0,-2,1,-1,2,1,2,1,2,1,2,3,3,4,3,3,2,2,1,1],
   [-1,-1,-2,-2,-3,-3,-2,-2,-1,-2,-1,-3,-2,-4,-3,-3,-2,-3,-2,-3,-3,-4,-4,-3,-3,-2,-1,0,1,1,4,3,6,4,7,3,7,3,6,2,4,1,2,0,1]]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def hints : Array Hint := #[
   .positive 1 [(0,false,1),(1,false,1),(2,false,1)],
   .positive 1 [(3,false,1)],
@@ -4422,90 +4126,63 @@ def hints : Array Hint := #[
   .positive 1 [(3,false,2),(4,true,1),(87,true,1),(0,false,2)]]
 end GeometricMaxCut.FinitePoly.F11
 
-
 namespace GeometricMaxCut.FinitePoly.F11
 open GeometricMaxCut FinitePoly Certificate
 
 def tree0 : Tree := (.leaf 0 0 [])
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w0 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 11 [false,false,false,false,false,false,false,false,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree0 (by decide +kernel)
 
 def tree1 : Tree := (.leaf 2 2 [0])
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w1 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 11 [true,false,false,false,false,false,false,false,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree1 (by decide +kernel)
 
 def tree2 : Tree := (.leaf 0 2 [0,1,2,3,4])
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w2 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 11 [false,true,false,false,false,false,false,false,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree2 (by decide +kernel)
 
 def tree3 : Tree := (.signs 6 (.leaf 2 3 [0,0,1,5,6,7]) (.leaf 4 4 [8,9]) (.leaf 4 4 [8,10]))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w3 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 11 [true,true,false,false,false,false,false,false,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree3 (by decide +kernel)
 
 def tree6 : Tree := (.bisect (.leaf 2 1 [0,11,12,13,14]) (.leaf 0 4 [8,10,15,16,17,18]))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w6 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 11 [false,true,true,false,false,false,false,false,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree6 (by decide +kernel)
 
 def tree7 : Tree := (.bisect (.bisect (.leaf 2 3 [0,0,15,19,6,20]) (.leaf 4 3 [8,10,0,21,19,5,22])) (.signs 20 (.leaf 4 5 [8,10,8,10,21,23,24,25]) (.leaf 6 6 [26,27,28]) (.leaf 6 6 [26,27,29])))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w7 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 11 [true,true,true,false,false,false,false,false,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree7 (by decide +kernel)
 
 def tree14 : Tree := (.bisect (.leaf 2 3 [0,0,30,31,6,32]) (.bisect (.leaf 4 1 [8,10,33,34,35,36]) (.leaf 0 6 [26,27,29,37,38,39,40])))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w14 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 11 [false,true,true,true,false,false,false,false,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree14 (by decide +kernel)
 
 def tree15 : Tree := (.bisect (.leaf 2 3 [0,0,37,41,6,42]) (.bisect (.bisect (.leaf 4 3 [8,10,0,43,41,5,44]) (.leaf 6 5 [26,27,29,8,10,45,46,23,47])) (.signs 39 (.leaf 6 7 [26,27,29,26,27,29,45,48,49,50]) (.leaf 8 8 [51,52,53,54]) (.leaf 8 8 [51,52,53,55]))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w15 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 11 [true,true,true,true,false,false,false,false,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree15 (by decide +kernel)
 
 end GeometricMaxCut.FinitePoly.F11
 
-
 namespace GeometricMaxCut.FinitePoly.F11
 open GeometricMaxCut FinitePoly Certificate
 
 def tree30 : Tree := (.bisect (.leaf 2 3 [0,0,56,57,6,58]) (.bisect (.leaf 4 3 [8,10,0,59,57,5,60]) (.bisect (.leaf 6 5 [26,27,29,8,10,61,62,23,63]) (.leaf 0 8 [51,52,53,55,64,65,66,67]))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w30 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 11 [false,true,true,true,true,false,false,false,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree30 (by decide +kernel)
 
 def tree31 : Tree := (.bisect (.leaf 2 3 [0,0,64,68,6,69]) (.bisect (.leaf 4 5 [8,10,8,10,70,71,24,72]) (.bisect (.bisect (.leaf 4 7 [8,10,26,27,29,70,73,23,74]) (.leaf 6 9 [26,27,29,51,52,53,55,75,76,48,77])) (.signs 62 (.leaf 8 9 [51,52,53,55,51,52,53,55,78,76,79,80]) (.leaf 10 10 [81,82,83,84,85]) (.leaf 10 10 [81,82,83,84,86])))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w31 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 11 [true,true,true,true,true,false,false,false,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree31 (by decide +kernel)
 
 def tree62 : Tree := (.bisect (.leaf 2 3 [0,0,87,88,6,89]) (.bisect (.leaf 4 5 [8,10,8,10,90,91,24,92]) (.bisect (.leaf 6 7 [26,27,29,26,27,29,93,94,49,95]) (.bisect (.leaf 8 9 [51,52,53,55,51,52,53,55,96,97,79,98]) (.leaf 0 10 [81,82,83,84,86,99,100,101,102])))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w62 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 11 [false,true,true,true,true,true,false,false,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree62 (by decide +kernel)
 
 def tree63 : Tree := (.bisect (.signs 78 (.leaf 3 1 [0,103,88,3,104]) (.leaf 0 3 [0,105,106,13,107]) (.leaf 0 3 [0,105,108,13,107])) (.bisect (.leaf 2 5 [0,8,10,99,109,5,110]) (.bisect (.leaf 4 7 [8,10,26,27,29,111,112,23,113]) (.bisect (.leaf 6 9 [26,27,29,51,52,53,55,114,115,48,116]) (.leaf 11 7 [81,82,83,84,86,26,27,29,117,112,75,118])))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem w63 (q t : ℝ) (ha : (((4/5:ℚ)):ℝ) ≤ q) (hq : q < 1) : HasBound q t 11 [true,true,true,true,true,true,false,false,false,false,false] :=
   initial_sound (tab:=coefficients) (hints:=hints) ha hq tree63 (by decide +kernel)
 
 end GeometricMaxCut.FinitePoly.F11
-
 
 namespace GeometricMaxCut.FinitePoly
 open GeometricMaxCut

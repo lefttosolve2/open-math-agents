@@ -1,4 +1,8 @@
 import OMAReductions.R_AlspachConjecture_alspach_conjecture_variants_even_R2_H3_R2_H4_R1_H2_R1_H2_R1
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 8192 in
+section
 
 /-! The small-order construction at order 26. -/
 
@@ -766,8 +770,6 @@ end
 section
 namespace BHP.SmallishVerifier.Order26
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words0 : { ws : List ℕ // verify 26 ⟨0,0,56,6⟩ ws = true } :=
   ⟨[5483539,6304464,13290950,24548675,22306201,21052658,10073131,26321073,24957131,
    117069,1317356,12821203,21780517,17982478,4481709,21247532,21284115,16554674,
@@ -777,13 +779,9 @@ private def words0 : { ws : List ℕ // verify 26 ⟨0,0,56,6⟩ ws = true } :=
    2447378,11159127,18551082,14128344,7429806,1652238,4658576,14363721,11175975,
    20003460,15485737,521940362,713263604168568350887514905435381815001], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case0 : Realizes 26 (shape 26 0 0 56 6) :=
   verify_sound 26 ⟨0,0,56,6⟩ words0.val words0.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words1 : { ws : List ℕ // verify 26 ⟨0,0,55,11⟩ ws = true } :=
   ⟨[15313680,4548258,24588517,8922894,9885285,8969880,9841139,14844490,9015306,
    26744084,14358664,3166288,6626615,13646424,13766224,16101922,1345911,23378604,
@@ -793,13 +791,9 @@ private def words1 : { ws : List ℕ // verify 26 ⟨0,0,55,11⟩ ws = true } :=
    23081166,11713923,11543669,11061936,8132386,10605097,18657931,19948902,20321858,
    6391408,17788336687407156,317835239451126501714940994504130994912], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case1 : Realizes 26 (shape 26 0 0 55 11) :=
   verify_sound 26 ⟨0,0,55,11⟩ words1.val words1.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words2 : { ws : List ℕ // verify 26 ⟨0,0,54,16⟩ ws = true } :=
   ⟨[21322095,11538487,5856568,1255213,8718787,25680044,13928042,25373872,6062403,
    20040232,16918732,18042903,2251435,10007234,17222454,13076661,10786549,20009238,
@@ -809,13 +803,9 @@ private def words2 : { ws : List ℕ // verify 26 ⟨0,0,54,16⟩ ws = true } :=
    22531617,19407969,11293025,12838019,16818319,26320241,5301937,13230457,8475954,
    555363743771125094629593,911150767645266059438517834034441446915], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case2 : Realizes 26 (shape 26 0 0 54 16) :=
   verify_sound 26 ⟨0,0,54,16⟩ words2.val words2.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words3 : { ws : List ℕ // verify 26 ⟨0,0,53,21⟩ ws = true } :=
   ⟨[8428662,2463054,1684778,23378191,23399180,10754159,13799032,22446831,3556585,
    5723751,19383350,15126673,13919862,2379142,18983436,314822,18109145,21761038,
@@ -825,13 +815,9 @@ private def words3 : { ws : List ℕ // verify 26 ⟨0,0,53,21⟩ ws = true } :=
    26464580,5818388,15871224,2608640,266456,19683536,12291117,13346379,30001729903931955728322010692664,
    101046426056608241042831316200457553680], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case3 : Realizes 26 (shape 26 0 0 53 21) :=
   verify_sound 26 ⟨0,0,53,21⟩ words3.val words3.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words4 : { ws : List ℕ // verify 26 ⟨0,1,55,7⟩ ws = true } :=
   ⟨[693604,9883724,16132178,20200153,23210568,22807152,6957523,3583496,1197266,
    21792150,21750483,5299569,1673424,16285928,22262562,14238976,14757553,21283920,
@@ -841,13 +827,9 @@ private def words4 : { ws : List ℕ // verify 26 ⟨0,1,55,7⟩ ws = true } :=
    10264338,12785064,17392643,2109793,2251881,1162328,7815183,23772459,15290852,
    11254825,1631437,13710426709,956763839062646764926635534680224186786], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case4 : Realizes 26 (shape 26 0 1 55 7) :=
   verify_sound 26 ⟨0,1,55,7⟩ words4.val words4.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words5 : { ws : List ℕ // verify 26 ⟨0,1,54,12⟩ ws = true } :=
   ⟨[563306,17378541,8407078,4955481,23085706,10887736,24578832,6018634,13064231,
    18588128,18438457,14289257,6619603,4478353,15238212,18450191,20983270,4243648,
@@ -857,13 +839,9 @@ private def words5 : { ws : List ℕ // verify 26 ⟨0,1,54,12⟩ ws = true } :=
    7513876,14099575,14329347,2728293,13975275,4544199,5790080,25860534,18562274,
    3397132,161488594227205334,900034510437626689648480118153496977410], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case5 : Realizes 26 (shape 26 0 1 54 12) :=
   verify_sound 26 ⟨0,1,54,12⟩ words5.val words5.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words6 : { ws : List ℕ // verify 26 ⟨0,1,53,17⟩ ws = true } :=
   ⟨[117253,8978821,13939503,9167097,21496370,14994986,17865140,23253283,24208404,
    11200136,24951306,13319351,1507766,22058419,18033080,15852865,10880755,15973105,
@@ -873,13 +851,9 @@ private def words6 : { ws : List ℕ // verify 26 ⟨0,1,53,17⟩ ws = true } :=
    24627344,14165671,8623300,4269112,13260824,19271339,6672432,18915414,6609454,
    26768336153753416160938768,142944834480322996567062654520115933376], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case6 : Realizes 26 (shape 26 0 1 53 17) :=
   verify_sound 26 ⟨0,1,53,17⟩ words6.val words6.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words7 : { ws : List ℕ // verify 26 ⟨0,2,54,8⟩ ws = true } :=
   ⟨[49765,316208,11540911,17508007,4953428,18033945,9495218,12229329,11831897,
    24544947,26393827,23469707,20725897,239092,24663598,8133078,20078951,19947594,
@@ -889,22 +863,14 @@ private def words7 : { ws : List ℕ // verify 26 ⟨0,2,54,8⟩ ws = true } :=
    6931599,5525616,18416960,20766061,26423745,12880945,24630368,2264648,21448881,
    14953176,16122538,495068567827,876014162651396094924221194923690537328], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case7 : Realizes 26 (shape 26 0 2 54 8) :=
   verify_sound 26 ⟨0,2,54,8⟩ words7.val words7.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def keys0 : List Key := [⟨0,0,56,6⟩,⟨0,0,55,11⟩,⟨0,0,54,16⟩,⟨0,0,53,21⟩,⟨0,1,55,7⟩,⟨0,1,54,12⟩,⟨0,1,53,17⟩,⟨0,2,54,8⟩]
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem group0 : ∀ v ∈ keys0, Realizes 26 (shape 26 v.t v.f v.p v.k) :=
   (List.forall_mem_cons.mpr ⟨case0, (List.forall_mem_cons.mpr ⟨case1, (List.forall_mem_cons.mpr ⟨case2, (List.forall_mem_cons.mpr ⟨case3, (List.forall_mem_cons.mpr ⟨case4, (List.forall_mem_cons.mpr ⟨case5, (List.forall_mem_cons.mpr ⟨case6, (List.forall_mem_cons.mpr ⟨case7, (by simp)⟩)⟩)⟩)⟩)⟩)⟩)⟩)⟩)
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words8 : { ws : List ℕ // verify 26 ⟨0,2,53,13⟩ ws = true } :=
   ⟨[819593,765074,10066027,23346823,8503589,15378449,17578791,25268659,9787438,
    10989074,7952803,711267,23891544,9510927,22647176,26984113,18546764,25339944,
@@ -914,13 +880,9 @@ private def words8 : { ws : List ℕ // verify 26 ⟨0,2,53,13⟩ ws = true } :=
    10947144,2932145,4718961,12342713,3490222,1874424,6947250,26878180,26744467,
    25573638,239902039457087026,346225780645759116737587973511085988267], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case8 : Realizes 26 (shape 26 0 2 53 13) :=
   verify_sound 26 ⟨0,2,53,13⟩ words8.val words8.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words9 : { ws : List ℕ // verify 26 ⟨0,2,52,18⟩ ws = true } :=
   ⟨[105824,349487,26303725,26492501,7897426,625420,11607318,8948172,17214580,
    6573517,26853578,12110598,21180996,21152014,12060697,23694375,24942639,3604614,
@@ -930,13 +892,9 @@ private def words9 : { ws : List ℕ // verify 26 ⟨0,2,52,18⟩ ws = true } :=
    15413383,24750497,5020974,2834532,17128873,18650391,16363269,22141143,26753385,
    255294365305150964283934400,603563847430085758078709148589029625386], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case9 : Realizes 26 (shape 26 0 2 52 18) :=
   verify_sound 26 ⟨0,2,52,18⟩ words9.val words9.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words10 : { ws : List ℕ // verify 26 ⟨0,3,53,9⟩ ws = true } :=
   ⟨[122886,53712,533067,14466705,3489876,6706541,23364236,17949740,23256722,
    175854,15746220,9582101,17883879,5848789,4802146,2438240,14362868,10527270,
@@ -946,13 +904,9 @@ private def words10 : { ws : List ℕ // verify 26 ⟨0,3,53,9⟩ ws = true } :=
    591161,26577591,3685931,22451460,1409251,5714183,10970515,6611378,25339244,
    7651992,9870483,16894374922021,1091615598400327021545971827115113629456], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case10 : Realizes 26 (shape 26 0 3 53 9) :=
   verify_sound 26 ⟨0,3,53,9⟩ words10.val words10.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words11 : { ws : List ℕ // verify 26 ⟨0,3,52,14⟩ ws = true } :=
   ⟨[133750,558898,5578,22470248,2635574,10244429,2605770,7525906,1429903,
    26218993,24592721,25725202,3579187,451063,21290353,26759212,12899906,4299120,
@@ -962,13 +916,9 @@ private def words11 : { ws : List ℕ // verify 26 ⟨0,3,52,14⟩ ws = true } :
    6828598,1638679,26546469,7382560,9920550,4467468,25238935,20455204,8424227,
    3328716,128345366914917253888,271517688431918775104391411776107978424], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case11 : Realizes 26 (shape 26 0 3 52 14) :=
   verify_sound 26 ⟨0,3,52,14⟩ words11.val words11.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words12 : { ws : List ℕ // verify 26 ⟨0,3,51,19⟩ ws = true } :=
   ⟨[819505,46660,40623,15518433,15736184,5871884,4479596,7820596,111852,
    5441076,15302936,10034924,24828352,9777967,3917029,9515045,809298,24251641,
@@ -978,13 +928,9 @@ private def words12 : { ws : List ℕ // verify 26 ⟨0,3,51,19⟩ ws = true } :
    15128361,18026258,22395064,8968335,25833587,2785799,20604034,4677254,20167853,
    7054445174008539389812159831,311918236354954720659586657126427780520], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case12 : Realizes 26 (shape 26 0 3 51 19) :=
   verify_sound 26 ⟨0,3,51,19⟩ words12.val words12.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words13 : { ws : List ℕ // verify 26 ⟨0,4,54,0⟩ ws = true } :=
   ⟨[297228,173591,349325,12746,1297716,20288620,6702688,26643937,14753142,
    24756238,25643275,702777,15742740,19312132,26436172,5947727,24367512,19532501,
@@ -994,13 +940,9 @@ private def words13 : { ws : List ℕ // verify 26 ⟨0,4,54,0⟩ ws = true } :=
    19095168,22103752,6669321,13911721,1154540,1789271,11999417,3729040,26368386,
    13850338,22390351,25278897,23669798,859476008447405606811609284817967176003], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case13 : Realizes 26 (shape 26 0 4 54 0) :=
   verify_sound 26 ⟨0,4,54,0⟩ words13.val words13.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words14 : { ws : List ℕ // verify 26 ⟨0,4,52,10⟩ ws = true } :=
   ⟨[738738,115300,470279,344536,20370990,4448998,25800102,12591828,25183885,
    6467250,12257591,16866644,5309651,2902419,14804306,632141,5970281,17549321,
@@ -1010,13 +952,9 @@ private def words14 : { ws : List ℕ // verify 26 ⟨0,4,52,10⟩ ws = true } :
    10126774,13163567,3166417,10699121,16096901,1512017,20602358,8889794,17481477,
    14687957,385162,567890499023954,1071387321521777552045082606568612282850], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case14 : Realizes 26 (shape 26 0 4 52 10) :=
   verify_sound 26 ⟨0,4,52,10⟩ words14.val words14.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words15 : { ws : List ℕ // verify 26 ⟨0,4,51,15⟩ ws = true } :=
   ⟨[601816,704805,627929,347671,14451320,7693669,17065711,4930904,18983641,
    13052463,15355120,1483225,4407697,706277,17830392,5646872,1423959,7617614,
@@ -1026,22 +964,14 @@ private def words15 : { ws : List ℕ // verify 26 ⟨0,4,51,15⟩ ws = true } :
    8433675,12701749,25364905,2667765,8001974,465271,20683081,2327652,3711369,
    14394835,6460523138072533385229,328850925287290192304545823720640414281], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case15 : Realizes 26 (shape 26 0 4 51 15) :=
   verify_sound 26 ⟨0,4,51,15⟩ words15.val words15.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def keys1 : List Key := [⟨0,2,53,13⟩,⟨0,2,52,18⟩,⟨0,3,53,9⟩,⟨0,3,52,14⟩,⟨0,3,51,19⟩,⟨0,4,54,0⟩,⟨0,4,52,10⟩,⟨0,4,51,15⟩]
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem group1 : ∀ v ∈ keys1, Realizes 26 (shape 26 v.t v.f v.p v.k) :=
   (List.forall_mem_cons.mpr ⟨case8, (List.forall_mem_cons.mpr ⟨case9, (List.forall_mem_cons.mpr ⟨case10, (List.forall_mem_cons.mpr ⟨case11, (List.forall_mem_cons.mpr ⟨case12, (List.forall_mem_cons.mpr ⟨case13, (List.forall_mem_cons.mpr ⟨case14, (List.forall_mem_cons.mpr ⟨case15, (by simp)⟩)⟩)⟩)⟩)⟩)⟩)⟩)⟩)
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words16 : { ws : List ℕ // verify 26 ⟨0,4,50,20⟩ ws = true } :=
   ⟨[395801,639092,640750,375361,11557337,6825706,20027128,3613323,9119309,
    22544940,21368295,4967847,25396486,5709185,20011695,24707393,22174029,1611958,
@@ -1051,13 +981,9 @@ private def words16 : { ws : List ℕ // verify 26 ⟨0,4,50,20⟩ ws = true } :
    9232037,409320,11174031,11320489,1877442,25703492,20129132,296581,3912757,
    644198004151693076645883400622,109721838439688031800302376690520856599], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case16 : Realizes 26 (shape 26 0 4 50 20) :=
   verify_sound 26 ⟨0,4,50,20⟩ words16.val words16.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words17 : { ws : List ℕ // verify 26 ⟨0,5,52,6⟩ ws = true } :=
   ⟨[177263,515316,690200,461172,767781,26763905,20044237,1133797,6870194,
    3309929,15381593,23310965,13387350,534567,9906991,13421041,6673794,5902795,
@@ -1067,13 +993,9 @@ private def words17 : { ws : List ℕ // verify 26 ⟨0,5,52,6⟩ ws = true } :=
    15278513,10279957,13982223,10169861,3713096,12038360,24190406,15754785,19174133,
    9070287,13357257,10748047,843395592,855210257302902727497211028122697246134], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case17 : Realizes 26 (shape 26 0 5 52 6) :=
   verify_sound 26 ⟨0,5,52,6⟩ words17.val words17.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words18 : { ws : List ℕ // verify 26 ⟨0,5,51,11⟩ ws = true } :=
   ⟨[51300,838312,369303,731284,238615,1391720,16439417,12740208,2860462,
    3326232,10752073,11854261,23442675,26577957,6653677,10033966,12815970,10125776,
@@ -1083,13 +1005,9 @@ private def words18 : { ws : List ℕ // verify 26 ⟨0,5,51,11⟩ ws = true } :
    19543751,7800241,13340961,25645622,16125349,20432011,5889365,23662789,10070019,
    15010280,15409739,22539313582513930,158916295161594675087541943808153039184], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case18 : Realizes 26 (shape 26 0 5 51 11) :=
   verify_sound 26 ⟨0,5,51,11⟩ words18.val words18.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words19 : { ws : List ℕ // verify 26 ⟨0,5,50,16⟩ ws = true } :=
   ⟨[182563,307274,230789,525419,500129,23342576,10936691,19966742,16333507,
    20349058,23731275,26794674,6751029,3966503,3473812,22288172,6739052,23481473,
@@ -1099,13 +1017,9 @@ private def words19 : { ws : List ℕ // verify 26 ⟨0,5,50,16⟩ ws = true } :
    12866340,7969330,16486001,591056,21470953,9584312,9645878,26476781,21584033,
    20627688,952456402066443718467625,331614173940889680469895003163832355849], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case19 : Realizes 26 (shape 26 0 5 50 16) :=
   verify_sound 26 ⟨0,5,50,16⟩ words19.val words19.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words20 : { ws : List ℕ // verify 26 ⟨0,5,49,21⟩ ws = true } :=
   ⟨[606916,471575,634659,374935,265588,2150584,314029,26738884,4557290,
    26828551,472578,17831221,23701258,26436008,9937282,4829488,9088787,19311656,
@@ -1115,13 +1029,9 @@ private def words20 : { ws : List ℕ // verify 26 ⟨0,5,49,21⟩ ws = true } :
    26223380,6888589,21272914,18285736,15741107,4464113,3825048,3592521,6939696,
    32113464978697449338017758252770,945956429539341510249330167878569441880], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case20 : Realizes 26 (shape 26 0 5 49 21) :=
   verify_sound 26 ⟨0,5,49,21⟩ words20.val words20.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words21 : { ws : List ℕ // verify 26 ⟨0,6,51,7⟩ ws = true } :=
   ⟨[739404,549252,209187,217672,87444,89753,23448089,17544363,10258163,
    14927915,18888023,23563302,23225720,24816933,4673066,11551185,23079080,1467594,
@@ -1131,13 +1041,9 @@ private def words21 : { ws : List ℕ // verify 26 ⟨0,6,51,7⟩ ws = true } :=
    16548045,563688,16078132,24620680,10176257,8165129,7048206,24426603,14246389,
    25600514,19999425,14715318,15659213346,574613669033316151354779929199407991140], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case21 : Realizes 26 (shape 26 0 6 51 7) :=
   verify_sound 26 ⟨0,6,51,7⟩ words21.val words21.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words22 : { ws : List ℕ // verify 26 ⟨0,6,50,12⟩ ws = true } :=
   ⟨[741647,71265,13009,402917,111412,832834,20292399,8981653,12265989,
    8107210,12670535,4773192,25600044,17155878,14306016,12944170,14830865,15205138,
@@ -1147,13 +1053,9 @@ private def words22 : { ws : List ℕ // verify 26 ⟨0,6,50,12⟩ ws = true } :
    14924930,4214314,24385281,20234488,478627,25362928,7496233,16138851,25493736,
    1200498,22069327,328537808341342290,662462589782205133216312818239322663672], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case22 : Realizes 26 (shape 26 0 6 50 12) :=
   verify_sound 26 ⟨0,6,50,12⟩ words22.val words22.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words23 : { ws : List ℕ // verify 26 ⟨0,6,49,17⟩ ws = true } :=
   ⟨[771074,801283,428720,732719,179889,386497,1664247,12660502,19418317,
    18553870,20195565,19554567,25516290,18665763,23724193,16342119,1289649,22295139,
@@ -1163,22 +1065,14 @@ private def words23 : { ws : List ℕ // verify 26 ⟨0,6,49,17⟩ ws = true } :
    4784888,2824464,26629545,301817,14751884,14301815,1840371,18173416,19254565,
    4303265,23816604108305019071449492,201132431977012775463002373202235896340], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case23 : Realizes 26 (shape 26 0 6 49 17) :=
   verify_sound 26 ⟨0,6,49,17⟩ words23.val words23.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def keys2 : List Key := [⟨0,4,50,20⟩,⟨0,5,52,6⟩,⟨0,5,51,11⟩,⟨0,5,50,16⟩,⟨0,5,49,21⟩,⟨0,6,51,7⟩,⟨0,6,50,12⟩,⟨0,6,49,17⟩]
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem group2 : ∀ v ∈ keys2, Realizes 26 (shape 26 v.t v.f v.p v.k) :=
   (List.forall_mem_cons.mpr ⟨case16, (List.forall_mem_cons.mpr ⟨case17, (List.forall_mem_cons.mpr ⟨case18, (List.forall_mem_cons.mpr ⟨case19, (List.forall_mem_cons.mpr ⟨case20, (List.forall_mem_cons.mpr ⟨case21, (List.forall_mem_cons.mpr ⟨case22, (List.forall_mem_cons.mpr ⟨case23, (by simp)⟩)⟩)⟩)⟩)⟩)⟩)⟩)⟩)
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words24 : { ws : List ℕ // verify 26 ⟨0,7,50,8⟩ ws = true } :=
   ⟨[67349,590102,746092,631111,115296,205616,702080,6952023,1347346,
    21768740,2772146,5812248,7941870,7660597,13939026,26642803,16918575,11964145,
@@ -1188,13 +1082,9 @@ private def words24 : { ws : List ℕ // verify 26 ⟨0,7,50,8⟩ ws = true } :=
    19355031,18341144,9055623,25593102,19180053,13896214,21468432,21573817,10991046,
    7899456,21446825,297430,225086559565,432917030032004006504705351343154823991], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case24 : Realizes 26 (shape 26 0 7 50 8) :=
   verify_sound 26 ⟨0,7,50,8⟩ words24.val words24.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words25 : { ws : List ℕ // verify 26 ⟨0,7,49,13⟩ ws = true } :=
   ⟨[273807,201494,606567,265505,148175,141767,243233,20056326,9114700,
    9986323,19715397,15074932,3375639,7083241,6345122,1742200,13372585,18431508,
@@ -1204,13 +1094,9 @@ private def words25 : { ws : List ℕ // verify 26 ⟨0,7,49,13⟩ ws = true } :
    7979125,4515220,12736055,21489191,14394920,341615,172619,15777994,23499980,
    9902680,6412921,25781995350264665849,11218873142379485227423770444199930916], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case25 : Realizes 26 (shape 26 0 7 49 13) :=
   verify_sound 26 ⟨0,7,49,13⟩ words25.val words25.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words26 : { ws : List ℕ // verify 26 ⟨0,7,48,18⟩ ws = true } :=
   ⟨[738785,264612,85015,665191,661170,638347,742197,13735179,3511530,
    20615717,18887277,3606732,1337048,6738295,1598071,14997836,19269871,13279553,
@@ -1220,13 +1106,9 @@ private def words26 : { ws : List ℕ // verify 26 ⟨0,7,48,18⟩ ws = true } :
    16852204,12894838,24576280,22321935,1151687,205268,25567328,23553135,15374881,
    9885771,98290627628267145025469973,21630021482445136306678063920807563343], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case26 : Realizes 26 (shape 26 0 7 48 18) :=
   verify_sound 26 ⟨0,7,48,18⟩ words26.val words26.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words27 : { ws : List ℕ // verify 26 ⟨0,8,49,9⟩ ws = true } :=
   ⟨[724237,66273,185649,217130,773773,695044,395747,268417,21467214,
    17073578,8643250,16048519,2299632,19645673,21365942,2693174,7871178,20400901,
@@ -1236,13 +1118,9 @@ private def words27 : { ws : List ℕ // verify 26 ⟨0,8,49,9⟩ ws = true } :=
    15442636,9094808,22450579,11676448,25286351,26643665,26808628,7506541,18191958,
    23377262,116964,1592818,3893577144567,684934521483824316212864618227648147629], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case27 : Realizes 26 (shape 26 0 8 49 9) :=
   verify_sound 26 ⟨0,8,49,9⟩ words27.val words27.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words28 : { ws : List ℕ // verify 26 ⟨0,8,48,14⟩ ws = true } :=
   ⟨[773537,728881,538351,627089,567959,254667,399075,380629,24183236,
    20201561,5825154,20129358,12296228,16417112,16926057,19446858,10704101,22307013,
@@ -1252,13 +1130,9 @@ private def words28 : { ws : List ℕ // verify 26 ⟨0,8,48,14⟩ ws = true } :
    25758103,10782151,9837109,1161391,23613056,1456469,800392,10774003,26576501,
    1788592,11010166,877892500957763438800,362885782132996754691680878104521325963], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case28 : Realizes 26 (shape 26 0 8 48 14) :=
   verify_sound 26 ⟨0,8,48,14⟩ words28.val words28.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words29 : { ws : List ℕ // verify 26 ⟨0,8,47,19⟩ ws = true } :=
   ⟨[131499,416323,460585,727360,201455,540215,208620,91859,7522744,
    13110904,14261800,18275499,23149124,10967417,5461485,8564885,11641292,6593858,
@@ -1268,13 +1142,9 @@ private def words29 : { ws : List ℕ // verify 26 ⟨0,8,47,19⟩ ws = true } :
    17564390,22822240,14176710,9789237,24790066,4986323,7411168,9884357,5872256,
    8603211,27647633274388781882755829869,586786180498229842094895238144888975626], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case29 : Realizes 26 (shape 26 0 8 47 19) :=
   verify_sound 26 ⟨0,8,47,19⟩ words29.val words29.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words30 : { ws : List ℕ // verify 26 ⟨0,9,50,0⟩ ws = true } :=
   ⟨[134776,133359,302818,674359,210179,342645,565574,209647,645809,
    2577196,20076335,24304259,22068813,6907041,10007058,11657620,12354884,9450960,
@@ -1284,13 +1154,9 @@ private def words30 : { ws : List ℕ // verify 26 ⟨0,9,50,0⟩ ws = true } :=
    24266457,25929897,11034669,20585515,8590034,5357184,9076846,14391953,24598035,
    22144271,5627477,10191059,18195169,13731079,937949628182104171347296453576112754466], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case30 : Realizes 26 (shape 26 0 9 50 0) :=
   verify_sound 26 ⟨0,9,50,0⟩ words30.val words30.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words31 : { ws : List ℕ // verify 26 ⟨0,9,48,10⟩ ws = true } :=
   ⟨[18512,11876,201029,501537,427682,15784,799168,510594,255051,
    2864257,21128367,18917385,25598308,12649007,18145067,4678002,8491557,26772944,
@@ -1300,22 +1166,14 @@ private def words31 : { ws : List ℕ // verify 26 ⟨0,9,48,10⟩ ws = true } :
    1845648,24333552,5942676,21009795,22757585,18437932,8902066,17056883,24922927,
    14895811,4966160,20317462,129487977395730,345994510534360854947610472422969132468], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case31 : Realizes 26 (shape 26 0 9 48 10) :=
   verify_sound 26 ⟨0,9,48,10⟩ words31.val words31.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def keys3 : List Key := [⟨0,7,50,8⟩,⟨0,7,49,13⟩,⟨0,7,48,18⟩,⟨0,8,49,9⟩,⟨0,8,48,14⟩,⟨0,8,47,19⟩,⟨0,9,50,0⟩,⟨0,9,48,10⟩]
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem group3 : ∀ v ∈ keys3, Realizes 26 (shape 26 v.t v.f v.p v.k) :=
   (List.forall_mem_cons.mpr ⟨case24, (List.forall_mem_cons.mpr ⟨case25, (List.forall_mem_cons.mpr ⟨case26, (List.forall_mem_cons.mpr ⟨case27, (List.forall_mem_cons.mpr ⟨case28, (List.forall_mem_cons.mpr ⟨case29, (List.forall_mem_cons.mpr ⟨case30, (List.forall_mem_cons.mpr ⟨case31, (by simp)⟩)⟩)⟩)⟩)⟩)⟩)⟩)⟩)
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words32 : { ws : List ℕ // verify 26 ⟨0,9,47,15⟩ ws = true } :=
   ⟨[829547,427474,103751,246545,165472,819393,503076,396009,560537,
    9078804,23674644,13354304,15032369,20462764,7495117,9449104,20197977,16876932,
@@ -1325,13 +1183,9 @@ private def words32 : { ws : List ℕ // verify 26 ⟨0,9,47,15⟩ ws = true } :
    5871970,9153038,7064655,19191992,9549529,9937272,23763524,18521737,18037092,
    7134250,14403599,4769290202700244622080,621751229428359341931497551753409873961], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case32 : Realizes 26 (shape 26 0 9 47 15) :=
   verify_sound 26 ⟨0,9,47,15⟩ words32.val words32.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words33 : { ws : List ℕ // verify 26 ⟨0,9,46,20⟩ ws = true } :=
   ⟨[56435,535695,690564,578575,17737,648937,822762,459989,697061,
    18191654,12323053,17442247,3938484,13061873,20120280,25602112,26814158,15272131,
@@ -1341,13 +1195,9 @@ private def words33 : { ws : List ℕ // verify 26 ⟨0,9,46,20⟩ ws = true } :
    7360771,1329898,23401954,26758502,117139,25669303,19039917,14953508,16494293,
    26728676,375841142210866724498622735907,260945022108057801631252535774697084495], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case33 : Realizes 26 (shape 26 0 9 46 20) :=
   verify_sound 26 ⟨0,9,46,20⟩ words33.val words33.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words34 : { ws : List ℕ // verify 26 ⟨0,10,48,6⟩ ws = true } :=
   ⟨[828627,41490,583343,741000,493061,262642,122540,530937,110212,
    133613,3183936,8947127,15046337,23896260,9189077,9999628,22037643,18305130,
@@ -1357,13 +1207,9 @@ private def words34 : { ws : List ℕ // verify 26 ⟨0,10,48,6⟩ ws = true } :
    8118994,26804844,19645676,17414164,16062503,17176995,14309890,1838579,14242960,
    5363714,9021583,1714763,13981129,436590919,578519741938206065110641286163948950632], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case34 : Realizes 26 (shape 26 0 10 48 6) :=
   verify_sound 26 ⟨0,10,48,6⟩ words34.val words34.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words35 : { ws : List ℕ // verify 26 ⟨0,10,47,11⟩ ws = true } :=
   ⟨[401879,340344,283015,448006,791048,697899,152620,21970,433841,
    112720,1264938,2592329,17391722,15115622,13290638,2500082,3391665,7091849,
@@ -1373,13 +1219,9 @@ private def words35 : { ws : List ℕ // verify 26 ⟨0,10,47,11⟩ ws = true } 
    10967255,19154636,8816196,2727697,10202340,14243567,7387319,8737958,11699731,
    5913856,3918073,5734951,2449407074632006,978463938780755855248262345290909226296], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case35 : Realizes 26 (shape 26 0 10 47 11) :=
   verify_sound 26 ⟨0,10,47,11⟩ words35.val words35.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words36 : { ws : List ℕ // verify 26 ⟨0,10,46,16⟩ ws = true } :=
   ⟨[646646,41142,312358,809268,733699,822027,578798,54547,264878,
    23335,23210002,16786759,8803819,2572425,21142009,16528936,22137111,25725996,
@@ -1389,13 +1231,9 @@ private def words36 : { ws : List ℕ // verify 26 ⟨0,10,46,16⟩ ws = true } 
    11854275,16984789,13353332,17274209,16068711,6874168,10752592,8600153,21128582,
    20161952,20996359,142861410970705704070596,597230617470569510939395876188673608032], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case36 : Realizes 26 (shape 26 0 10 46 16) :=
   verify_sound 26 ⟨0,10,46,16⟩ words36.val words36.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words37 : { ws : List ℕ // verify 26 ⟨0,10,45,21⟩ ws = true } :=
   ⟨[688519,51459,140633,314624,656178,558514,102609,528928,701062,
    699945,1333492,25862346,22632549,23617327,7344496,624138,25658547,2839281,
@@ -1405,13 +1243,9 @@ private def words37 : { ws : List ℕ // verify 26 ⟨0,10,45,21⟩ ws = true } 
    16077608,1262232,24498467,9182711,13828267,19342410,472630,21482221,17282200,
    5737137,9557531324530153068116792781221,1007276348458961286787770490367274232942], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case37 : Realizes 26 (shape 26 0 10 45 21) :=
   verify_sound 26 ⟨0,10,45,21⟩ words37.val words37.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words38 : { ws : List ℕ // verify 26 ⟨1,0,55,8⟩ ws = true } :=
   ⟨[10679,26268269,20254934,19345453,5849386,15329000,5526089,8041041,17990441,
    1237604,8932833,12602437,14932267,11600325,6640171,24601680,3161299,23218528,
@@ -1421,13 +1255,9 @@ private def words38 : { ws : List ℕ // verify 26 ⟨1,0,55,8⟩ ws = true } :=
    23757912,23519790,16460354,12065171,13412619,22372646,7856818,25563246,2560565,
    15352230,21110377,4679894228,608106772607467146871585055698182103617], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case38 : Realizes 26 (shape 26 1 0 55 8) :=
   verify_sound 26 ⟨1,0,55,8⟩ words38.val words38.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words39 : { ws : List ℕ // verify 26 ⟨1,0,54,13⟩ ws = true } :=
   ⟨[3570,13199091,11654852,5538606,6923018,1551075,11765784,3379853,17244397,
    15090247,8408548,24515248,7976108,21301302,613141,8896877,8988470,11592085,
@@ -1437,22 +1267,14 @@ private def words39 : { ws : List ℕ // verify 26 ⟨1,0,54,13⟩ ws = true } :
    20981798,14362360,3294905,16108172,12654321,476432,24381063,14132996,15021067,
    22216805,18690564163793739443,157504635855704249531740441940112705680], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case39 : Realizes 26 (shape 26 1 0 54 13) :=
   verify_sound 26 ⟨1,0,54,13⟩ words39.val words39.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def keys4 : List Key := [⟨0,9,47,15⟩,⟨0,9,46,20⟩,⟨0,10,48,6⟩,⟨0,10,47,11⟩,⟨0,10,46,16⟩,⟨0,10,45,21⟩,⟨1,0,55,8⟩,⟨1,0,54,13⟩]
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem group4 : ∀ v ∈ keys4, Realizes 26 (shape 26 v.t v.f v.p v.k) :=
   (List.forall_mem_cons.mpr ⟨case32, (List.forall_mem_cons.mpr ⟨case33, (List.forall_mem_cons.mpr ⟨case34, (List.forall_mem_cons.mpr ⟨case35, (List.forall_mem_cons.mpr ⟨case36, (List.forall_mem_cons.mpr ⟨case37, (List.forall_mem_cons.mpr ⟨case38, (List.forall_mem_cons.mpr ⟨case39, (by simp)⟩)⟩)⟩)⟩)⟩)⟩)⟩)⟩)
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words40 : { ws : List ℕ // verify 26 ⟨1,0,53,18⟩ ws = true } :=
   ⟨[13958,4733042,102616,14459619,15861538,25220802,17209017,22791603,2676244,
    24907296,9020822,20714183,11746476,18220214,14428224,17976366,9095640,17417706,
@@ -1462,13 +1284,9 @@ private def words40 : { ws : List ℕ // verify 26 ⟨1,0,53,18⟩ ws = true } :
    10957900,11570821,8852141,16864608,8627397,17272536,2137541,7733965,15374604,
    365175902230064571984430423,730441208117787621519830643670883361896], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case40 : Realizes 26 (shape 26 1 0 53 18) :=
   verify_sound 26 ⟨1,0,53,18⟩ words40.val words40.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words41 : { ws : List ℕ // verify 26 ⟨1,1,54,9⟩ ws = true } :=
   ⟨[12459,117386,12046630,5954125,4562342,25445999,9822265,761001,6301880,
    21171510,19209880,11812244,13671818,14332024,14159008,607304,19937409,2346329,
@@ -1478,13 +1296,9 @@ private def words41 : { ws : List ℕ // verify 26 ⟨1,1,54,9⟩ ws = true } :=
    5800290,21237825,26612136,11591123,9492752,14966258,23287404,796112,6840471,
    19108405,19284038,2547528222104,353624463373563279644872400310449608131], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case41 : Realizes 26 (shape 26 1 1 54 9) :=
   verify_sound 26 ⟨1,1,54,9⟩ words41.val words41.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words42 : { ws : List ℕ // verify 26 ⟨1,1,53,14⟩ ws = true } :=
   ⟨[6443,598021,3562537,13081360,19610135,3792645,25799850,7713322,9124999,
    26391788,9686720,5509331,3674488,14162724,10142038,8174240,7423351,23911714,
@@ -1494,13 +1308,9 @@ private def words42 : { ws : List ℕ // verify 26 ⟨1,1,53,14⟩ ws = true } :
    3188881,13689140,9884782,8605858,20253824,20223012,23114407,12268882,6763203,
    2639979,66194721461011897007,523121497692232046004793292409287312994], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case42 : Realizes 26 (shape 26 1 1 53 14) :=
   verify_sound 26 ⟨1,1,53,14⟩ words42.val words42.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words43 : { ws : List ℕ // verify 26 ⟨1,1,52,19⟩ ws = true } :=
   ⟨[25095,764309,10277475,8405028,20199430,24561896,2311923,21109772,18460462,
    25351692,25940206,22520523,3478183,4646162,15360675,24589350,13938819,19170986,
@@ -1510,13 +1320,9 @@ private def words43 : { ws : List ℕ // verify 26 ⟨1,1,52,19⟩ ws = true } :
    6667269,21550704,24266457,2702904,22465934,24427922,23299664,7778021,23715970,
    6333157152154713643291292752,53700820886775324694735892178775052792], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case43 : Realizes 26 (shape 26 1 1 52 19) :=
   verify_sound 26 ⟨1,1,52,19⟩ words43.val words43.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words44 : { ws : List ℕ // verify 26 ⟨1,2,55,0⟩ ws = true } :=
   ⟨[13541,595288,281296,758489,24785225,11155185,12960481,19963918,26285679,
    24529103,3606288,16332944,6998369,2145586,11786039,3539668,24290920,6674873,
@@ -1526,13 +1332,9 @@ private def words44 : { ws : List ℕ // verify 26 ⟨1,2,55,0⟩ ws = true } :=
    23403672,2663814,153061,10137878,12663343,14912857,18263161,12017781,13934080,
    18043104,15816899,21470258,17113294,90803039150624061399813528267257361619], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case44 : Realizes 26 (shape 26 1 2 55 0) :=
   verify_sound 26 ⟨1,2,55,0⟩ words44.val words44.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words45 : { ws : List ℕ // verify 26 ⟨1,2,53,10⟩ ws = true } :=
   ⟨[2816,99112,576620,11683910,2270852,10136742,26379697,17176705,24789352,
    24330531,6936808,26327114,25933013,11256846,1828239,6297265,17546888,1854178,
@@ -1542,13 +1344,9 @@ private def words45 : { ws : List ℕ // verify 26 ⟨1,2,53,10⟩ ws = true } :
    23279970,10231818,14360720,13253162,23867637,9800928,20186564,3758415,2345352,
    22168946,21179001,600749982666213,836675105471123899947221577739329083021], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case45 : Realizes 26 (shape 26 1 2 53 10) :=
   verify_sound 26 ⟨1,2,53,10⟩ words45.val words45.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words46 : { ws : List ℕ // verify 26 ⟨1,2,52,15⟩ ws = true } :=
   ⟨[11913,538804,549331,5791153,1695021,15960441,3195571,21321495,20141080,
    8938822,9964935,15385609,5621865,1642603,22433047,3399224,7022731,12006481,
@@ -1558,13 +1356,9 @@ private def words46 : { ws : List ℕ // verify 26 ⟨1,2,52,15⟩ ws = true } :
    9185452,3605733,23704728,329477,485031,19368230,12280915,6367488,3838184,
    11241937,27587843394955416839845,607003042183099680870336234068412216082], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case46 : Realizes 26 (shape 26 1 2 52 15) :=
   verify_sound 26 ⟨1,2,52,15⟩ words46.val words46.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words47 : { ws : List ℕ // verify 26 ⟨1,2,51,20⟩ ws = true } :=
   ⟨[18215,213805,647658,15130248,5458984,18212292,542895,596743,26972466,
    3419173,21062944,22414822,16876076,9208135,2426541,20166400,1880834,20483863,
@@ -1574,22 +1368,14 @@ private def words47 : { ws : List ℕ // verify 26 ⟨1,2,51,20⟩ ws = true } :
    17565321,11084484,2580821,25478226,12780851,13994388,24720558,22598405,13077193,
    211440418151302229237391833602,52677529692322321604628732571722275351], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case47 : Realizes 26 (shape 26 1 2 51 20) :=
   verify_sound 26 ⟨1,2,51,20⟩ words47.val words47.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def keys5 : List Key := [⟨1,0,53,18⟩,⟨1,1,54,9⟩,⟨1,1,53,14⟩,⟨1,1,52,19⟩,⟨1,2,55,0⟩,⟨1,2,53,10⟩,⟨1,2,52,15⟩,⟨1,2,51,20⟩]
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem group5 : ∀ v ∈ keys5, Realizes 26 (shape 26 v.t v.f v.p v.k) :=
   (List.forall_mem_cons.mpr ⟨case40, (List.forall_mem_cons.mpr ⟨case41, (List.forall_mem_cons.mpr ⟨case42, (List.forall_mem_cons.mpr ⟨case43, (List.forall_mem_cons.mpr ⟨case44, (List.forall_mem_cons.mpr ⟨case45, (List.forall_mem_cons.mpr ⟨case46, (List.forall_mem_cons.mpr ⟨case47, (by simp)⟩)⟩)⟩)⟩)⟩)⟩)⟩)⟩)
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words48 : { ws : List ℕ // verify 26 ⟨1,3,53,6⟩ ws = true } :=
   ⟨[21680,529064,361620,549523,13159621,10072256,19668584,26249453,4609113,
    22647544,5250638,10162405,3555567,24565447,23596491,5685554,25331168,5332630,
@@ -1599,13 +1385,9 @@ private def words48 : { ws : List ℕ // verify 26 ⟨1,3,53,6⟩ ws = true } :=
    7815369,10274260,16299351,8600364,11976017,20001135,11845120,5592552,1165036,
    842228,13255032,7057204,88357007,342170154264369471981456519245369970752], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case48 : Realizes 26 (shape 26 1 3 53 6) :=
   verify_sound 26 ⟨1,3,53,6⟩ words48.val words48.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words49 : { ws : List ℕ // verify 26 ⟨1,3,52,11⟩ ws = true } :=
   ⟨[14404,211370,694632,308468,10211776,20000521,2872786,330928,16868929,
    18595250,22028397,18972742,1845397,12367108,6604023,17482964,20322432,17423698,
@@ -1615,13 +1397,9 @@ private def words49 : { ws : List ℕ // verify 26 ⟨1,3,52,11⟩ ws = true } :
    364018,11704817,25803043,16565348,5946690,666060,22415000,9111852,9484810,
    7715584,24940036,14231019204494754,113421882360418200185865386815077466548], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case49 : Realizes 26 (shape 26 1 3 52 11) :=
   verify_sound 26 ⟨1,3,52,11⟩ words49.val words49.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words50 : { ws : List ℕ // verify 26 ⟨1,3,51,16⟩ ws = true } :=
   ⟨[20911,690508,34840,805367,20042276,22583571,17140196,26838569,10526894,
    2540716,11148872,24484946,2254167,15247456,3980501,17913881,637670,1659143,
@@ -1631,13 +1409,9 @@ private def words50 : { ws : List ℕ // verify 26 ⟨1,3,51,16⟩ ws = true } :
    23503247,19175854,4937194,12362264,16353579,4209953,20721962,9574445,23371235,
    8850193,457752898673285241781294,330262621450245339070915494056271389157], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case50 : Realizes 26 (shape 26 1 3 51 16) :=
   verify_sound 26 ⟨1,3,51,16⟩ words50.val words50.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words51 : { ws : List ℕ // verify 26 ⟨1,3,50,21⟩ ws = true } :=
   ⟨[19927,55531,349783,86318,10232002,19015210,21468855,5651981,24194592,
    13285976,23450409,12705300,25870407,26489967,14097995,1390769,16499990,7050027,
@@ -1647,13 +1421,9 @@ private def words51 : { ws : List ℕ // verify 26 ⟨1,3,50,21⟩ ws = true } :
    10133126,25248918,14732708,1152072,20267064,15750567,10624288,12634291,6329856,
    11862624542108075492076855499890,899389935215422517797029089223327015430], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case51 : Realizes 26 (shape 26 1 3 50 21) :=
   verify_sound 26 ⟨1,3,50,21⟩ words51.val words51.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words52 : { ws : List ℕ // verify 26 ⟨1,4,52,7⟩ ws = true } :=
   ⟨[24662,515080,361877,548109,579276,21438791,4317386,10804865,15850677,
    22328902,8454964,12102243,24597753,10032175,26730918,7619736,4502306,26354066,
@@ -1663,13 +1433,9 @@ private def words52 : { ws : List ℕ // verify 26 ⟨1,4,52,7⟩ ws = true } :=
    14007841,14763728,19019459,14737796,24717698,24525508,2429959,7710319,6867471,
    14472202,9193475,2463123,9888908736,135681829018126188783681090240064870113], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case52 : Realizes 26 (shape 26 1 4 52 7) :=
   verify_sound 26 ⟨1,4,52,7⟩ words52.val words52.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words53 : { ws : List ℕ // verify 26 ⟨1,4,51,12⟩ ws = true } :=
   ⟨[3588,558297,538900,579687,468647,25219266,10964242,26386510,23355625,
    5262849,13326052,15407604,601208,15482531,15393857,15832644,26644039,6415403,
@@ -1679,13 +1445,9 @@ private def words53 : { ws : List ℕ // verify 26 ⟨1,4,51,12⟩ ws = true } :
    22465752,23145970,14230720,8969540,9588907,15248141,2860071,24521862,21046828,
    20619801,11123721,76577004863508176,400168027225197323460387240792950168847], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case53 : Realizes 26 (shape 26 1 4 51 12) :=
   verify_sound 26 ⟨1,4,51,12⟩ words53.val words53.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words54 : { ws : List ℕ // verify 26 ⟨1,4,50,17⟩ ws = true } :=
   ⟨[9396,82218,45273,157059,269648,20589232,13715606,2117833,16519862,
    26842123,1152685,14792273,5848726,22069913,17582371,13380406,6785687,2799911,
@@ -1695,13 +1457,9 @@ private def words54 : { ws : List ℕ // verify 26 ⟨1,4,50,17⟩ ws = true } :
    20244021,3706936,11099688,4429167,9051255,3489291,24755373,5440296,21345746,
    17870086,26979331670380304968178771,799095896477434769969233115371477028262], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case54 : Realizes 26 (shape 26 1 4 50 17) :=
   verify_sound 26 ⟨1,4,50,17⟩ words54.val words54.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words55 : { ws : List ℕ // verify 26 ⟨1,5,51,8⟩ ws = true } :=
   ⟨[12427,639726,172493,737777,517579,771693,13995786,3707641,14190019,
    21599553,21778156,5934473,23289065,9771377,19309653,5644295,6899353,20437461,
@@ -1711,22 +1469,14 @@ private def words55 : { ws : List ℕ // verify 26 ⟨1,5,51,8⟩ ws = true } :=
    23322636,6951253,15490538,2515982,23739672,22565600,7933986,25231916,20743844,
    5709368,18032130,8924337,210152737122,860437310558492514550927981660837785635], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case55 : Realizes 26 (shape 26 1 5 51 8) :=
   verify_sound 26 ⟨1,5,51,8⟩ words55.val words55.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def keys6 : List Key := [⟨1,3,53,6⟩,⟨1,3,52,11⟩,⟨1,3,51,16⟩,⟨1,3,50,21⟩,⟨1,4,52,7⟩,⟨1,4,51,12⟩,⟨1,4,50,17⟩,⟨1,5,51,8⟩]
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem group6 : ∀ v ∈ keys6, Realizes 26 (shape 26 v.t v.f v.p v.k) :=
   (List.forall_mem_cons.mpr ⟨case48, (List.forall_mem_cons.mpr ⟨case49, (List.forall_mem_cons.mpr ⟨case50, (List.forall_mem_cons.mpr ⟨case51, (List.forall_mem_cons.mpr ⟨case52, (List.forall_mem_cons.mpr ⟨case53, (List.forall_mem_cons.mpr ⟨case54, (List.forall_mem_cons.mpr ⟨case55, (by simp)⟩)⟩)⟩)⟩)⟩)⟩)⟩)⟩)
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words56 : { ws : List ℕ // verify 26 ⟨1,5,50,13⟩ ws = true } :=
   ⟨[7722,441669,45319,146029,18607,548281,3629420,22818951,22110753,
    22366606,2273998,24296242,10881305,7112847,6358769,796053,2767191,4491860,
@@ -1736,13 +1486,9 @@ private def words56 : { ws : List ℕ // verify 26 ⟨1,5,50,13⟩ ws = true } :
    25409741,22748587,18557140,26387041,25677347,3582031,10279509,4769846,21803616,
    18225858,1376980,22172052318902925318,328664752657889743975316255354631082368], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case56 : Realizes 26 (shape 26 1 5 50 13) :=
   verify_sound 26 ⟨1,5,50,13⟩ words56.val words56.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words57 : { ws : List ℕ // verify 26 ⟨1,5,49,18⟩ ws = true } :=
   ⟨[3478,201445,494002,644377,819883,760076,2264761,13240073,7414240,
    19616264,7461971,731628,10788384,12157233,9798866,13681223,1676302,10584148,
@@ -1752,13 +1498,9 @@ private def words57 : { ws : List ℕ // verify 26 ⟨1,5,49,18⟩ ws = true } :
    18488661,23872590,12731077,15046406,12638640,19585228,11814711,15444752,1180293,
    13637971,158000353766892874651731753,533840168165285804715611642601508331874], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case57 : Realizes 26 (shape 26 1 5 49 18) :=
   verify_sound 26 ⟨1,5,49,18⟩ words57.val words57.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words58 : { ws : List ℕ // verify 26 ⟨1,6,50,9⟩ ws = true } :=
   ⟨[6480,529125,494835,309029,740457,331116,674061,7857740,11178377,
    3917281,11537207,21551589,8553871,6469108,8764550,21355310,6801589,5595328,
@@ -1768,13 +1510,9 @@ private def words58 : { ws : List ℕ // verify 26 ⟨1,6,50,9⟩ ws = true } :=
    9028291,19565968,13408376,24795212,3153988,2702099,26249907,22430841,14915125,
    10994081,17587513,20363601,27153467124981,521381053144953958959668186198926874126], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case58 : Realizes 26 (shape 26 1 6 50 9) :=
   verify_sound 26 ⟨1,6,50,9⟩ words58.val words58.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words59 : { ws : List ℕ // verify 26 ⟨1,6,49,14⟩ ws = true } :=
   ⟨[7628,207478,344502,53675,352450,254340,469537,2254003,14257289,
    25441732,24579417,3319111,15276052,15974873,24266317,11613241,12597795,301177,
@@ -1784,13 +1522,9 @@ private def words59 : { ws : List ℕ // verify 26 ⟨1,6,49,14⟩ ws = true } :
    21223954,24608873,18010511,566666,6696720,8854325,10038420,6462477,4541199,
    1397445,8798887,471885667825265713361,1038562801069202641986103260763629849289], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case59 : Realizes 26 (shape 26 1 6 49 14) :=
   verify_sound 26 ⟨1,6,49,14⟩ words59.val words59.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words60 : { ws : List ℕ // verify 26 ⟨1,6,48,19⟩ ws = true } :=
   ⟨[22282,369742,43814,836037,142960,557176,419077,1859171,24598787,
    9547559,13862451,23888106,13947595,2831489,24518005,1461421,2925715,5943753,
@@ -1800,13 +1534,9 @@ private def words60 : { ws : List ℕ // verify 26 ⟨1,6,48,19⟩ ws = true } :
    6041126,10802722,19053638,18415779,8540245,7987630,18106893,503064,399490,
    1810185,13022979013832399994864383667,383710476819124001185998397765523225206], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case60 : Realizes 26 (shape 26 1 6 48 19) :=
   verify_sound 26 ⟨1,6,48,19⟩ words60.val words60.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words61 : { ws : List ℕ // verify 26 ⟨1,7,51,0⟩ ws = true } :=
   ⟨[9958,76068,306989,55438,479801,267686,545123,427362,24269056,
    19339041,10105368,9160022,16803425,8770730,16276642,16861736,11111181,7876023,
@@ -1816,13 +1546,9 @@ private def words61 : { ws : List ℕ // verify 26 ⟨1,7,51,0⟩ ws = true } :=
    14234056,5454447,22268682,714116,18295446,25408245,18135819,10624544,11681100,
    3768552,5473424,4800947,18616417,3148246,558545395459334151873579160085708421494], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case61 : Realizes 26 (shape 26 1 7 51 0) :=
   verify_sound 26 ⟨1,7,51,0⟩ words61.val words61.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words62 : { ws : List ℕ // verify 26 ⟨1,7,49,10⟩ ws = true } :=
   ⟨[16504,497964,181879,22260,239689,404723,721100,529515,21338860,
    2704439,5529812,12033778,25667266,25484613,2524846,9033042,21552914,5330221,
@@ -1832,13 +1558,9 @@ private def words62 : { ws : List ℕ // verify 26 ⟨1,7,49,10⟩ ws = true } :
    23662809,19089068,16915718,14881833,2641697,19118437,22855309,11667042,13657546,
    17982057,23323947,2608548,672918568418630,222997107989294810145783985045521042073], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case62 : Realizes 26 (shape 26 1 7 49 10) :=
   verify_sound 26 ⟨1,7,49,10⟩ words62.val words62.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words63 : { ws : List ℕ // verify 26 ⟨1,7,48,15⟩ ws = true } :=
   ⟨[21721,376985,843186,667841,352457,533743,37223,444162,4404529,
    11579718,22648911,3300549,23115856,4512135,19534216,12335505,6760719,21168695,
@@ -1848,22 +1570,14 @@ private def words63 : { ws : List ℕ // verify 26 ⟨1,7,48,15⟩ ws = true } :
    15295143,18562339,21711168,18879175,5524621,1643269,5924339,5839104,22430432,
    3422624,19585296,25092546987473312194193,26201974690984619098780948225419707815], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case63 : Realizes 26 (shape 26 1 7 48 15) :=
   verify_sound 26 ⟨1,7,48,15⟩ words63.val words63.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def keys7 : List Key := [⟨1,5,50,13⟩,⟨1,5,49,18⟩,⟨1,6,50,9⟩,⟨1,6,49,14⟩,⟨1,6,48,19⟩,⟨1,7,51,0⟩,⟨1,7,49,10⟩,⟨1,7,48,15⟩]
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem group7 : ∀ v ∈ keys7, Realizes 26 (shape 26 v.t v.f v.p v.k) :=
   (List.forall_mem_cons.mpr ⟨case56, (List.forall_mem_cons.mpr ⟨case57, (List.forall_mem_cons.mpr ⟨case58, (List.forall_mem_cons.mpr ⟨case59, (List.forall_mem_cons.mpr ⟨case60, (List.forall_mem_cons.mpr ⟨case61, (List.forall_mem_cons.mpr ⟨case62, (List.forall_mem_cons.mpr ⟨case63, (by simp)⟩)⟩)⟩)⟩)⟩)⟩)⟩)⟩)
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words64 : { ws : List ℕ // verify 26 ⟨1,7,47,20⟩ ws = true } :=
   ⟨[9581,115044,154060,614535,746953,655801,297571,398868,5515694,
    6752665,8412659,1586961,15774914,10260970,8966731,23781601,6015793,21226979,
@@ -1873,13 +1587,9 @@ private def words64 : { ws : List ℕ // verify 26 ⟨1,7,47,20⟩ ws = true } :
    5907193,9460485,6996435,15346869,14690539,8478017,10652708,16932147,6599425,
    11551865,181309408640794622884287270280,601187147729289627068345055543590851816], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case64 : Realizes 26 (shape 26 1 7 47 20) :=
   verify_sound 26 ⟨1,7,47,20⟩ words64.val words64.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words65 : { ws : List ℕ // verify 26 ⟨1,8,49,6⟩ ws = true } :=
   ⟨[25321,148978,667343,800042,792150,309648,658898,647401,5543,
    2535174,26936744,21168761,12763183,13279572,9653045,21408228,20462370,6329133,
@@ -1889,13 +1599,9 @@ private def words65 : { ws : List ℕ // verify 26 ⟨1,8,49,6⟩ ws = true } :=
    7457104,26783840,20436406,14230163,2839308,5002451,20256451,16977931,15237863,
    11842341,1850609,4473581,8174795,214637699,640867300172753954030095655212062040072], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case65 : Realizes 26 (shape 26 1 8 49 6) :=
   verify_sound 26 ⟨1,8,49,6⟩ words65.val words65.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words66 : { ws : List ℕ // verify 26 ⟨1,8,48,11⟩ ws = true } :=
   ⟨[25770,427403,21198,308563,661965,120576,239736,244224,634070,
    25665646,16146694,1350195,10013413,22785092,12148776,16962999,416271,16364053,
@@ -1905,13 +1611,9 @@ private def words66 : { ws : List ℕ // verify 26 ⟨1,8,48,11⟩ ws = true } :
    26513751,8837476,3772850,9018905,19350920,7625846,23629320,4442777,11097440,
    6295954,22499718,26231854,25662930137253346,671356526463599417966113167100202352948], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case66 : Realizes 26 (shape 26 1 8 48 11) :=
   verify_sound 26 ⟨1,8,48,11⟩ words66.val words66.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words67 : { ws : List ℕ // verify 26 ⟨1,8,47,16⟩ ws = true } :=
   ⟨[26080,53035,688517,306900,103922,346777,220469,215051,571976,
    3358105,11050625,22554156,12324103,25666954,23354801,26649606,2306405,23283055,
@@ -1921,13 +1623,9 @@ private def words67 : { ws : List ℕ // verify 26 ⟨1,8,47,16⟩ ws = true } :
    15062803,21751296,14440742,25825326,2861492,15770701,26281128,11688973,21446853,
    8783064,20265205,26580770423544692020536,1037479474991924362459291853757324730423], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case67 : Realizes 26 (shape 26 1 8 47 16) :=
   verify_sound 26 ⟨1,8,47,16⟩ words67.val words67.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words68 : { ws : List ℕ // verify 26 ⟨1,8,46,21⟩ ws = true } :=
   ⟨[6745,360772,348230,2308,822913,175411,267911,598415,725768,
    14763831,4660781,13320627,20646329,13852993,8590573,5320303,10235125,1311330,
@@ -1937,13 +1635,9 @@ private def words68 : { ws : List ℕ // verify 26 ⟨1,8,46,21⟩ ws = true } :
    7844867,2448176,24757573,13797074,17280567,14106965,9570048,24779242,26631476,
    4818325,24392067120155088335345901062438,945135034852173557038155442143141573955], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case68 : Realizes 26 (shape 26 1 8 46 21) :=
   verify_sound 26 ⟨1,8,46,21⟩ words68.val words68.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words69 : { ws : List ℕ // verify 26 ⟨1,9,48,7⟩ ws = true } :=
   ⟨[2833,510730,124368,9906,239011,200308,575853,725106,366000,
    178184,6632047,15279917,12880609,25173743,9657892,8508822,18531126,9048843,
@@ -1953,13 +1647,9 @@ private def words69 : { ws : List ℕ // verify 26 ⟨1,9,48,7⟩ ws = true } :=
    25690823,19644473,10236931,11997999,7963016,756788,19029290,9965967,18483429,
    10103539,499490,10732801,12826196,7556870322,543313306040115160151313877638965803216], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case69 : Realizes 26 (shape 26 1 9 48 7) :=
   verify_sound 26 ⟨1,9,48,7⟩ words69.val words69.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words70 : { ws : List ℕ // verify 26 ⟨1,9,47,12⟩ ws = true } :=
   ⟨[19857,694769,317505,104203,410250,396705,220645,702605,840973,
    232981,21443657,24400356,17914996,12812843,7424325,20601646,19030733,14932226,
@@ -1969,13 +1659,9 @@ private def words70 : { ws : List ℕ // verify 26 ⟨1,9,47,12⟩ ws = true } :
    6938187,15261029,6644865,12044467,8749537,25221132,26460296,3646598,13295684,
    20991300,3490368,9459015,803897192553780299,112226711996745522217669974096318258415], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case70 : Realizes 26 (shape 26 1 9 47 12) :=
   verify_sound 26 ⟨1,9,47,12⟩ words70.val words70.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words71 : { ws : List ℕ // verify 26 ⟨1,9,46,17⟩ ws = true } :=
   ⟨[13797,365332,308832,165015,82144,740081,596305,341448,429634,
    477433,17913903,14427765,836912,18112837,10205419,19176789,3696373,24325226,
@@ -1985,22 +1671,14 @@ private def words71 : { ws : List ℕ // verify 26 ⟨1,9,46,17⟩ ws = true } :
    1322695,13389282,6726320,1121911,13154387,22056078,25364625,3826951,22432280,
    25630848,578807,2725564097647714772540183,989103142540503639490328606335532456461], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case71 : Realizes 26 (shape 26 1 9 46 17) :=
   verify_sound 26 ⟨1,9,46,17⟩ words71.val words71.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def keys8 : List Key := [⟨1,7,47,20⟩,⟨1,8,49,6⟩,⟨1,8,48,11⟩,⟨1,8,47,16⟩,⟨1,8,46,21⟩,⟨1,9,48,7⟩,⟨1,9,47,12⟩,⟨1,9,46,17⟩]
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem group8 : ∀ v ∈ keys8, Realizes 26 (shape 26 v.t v.f v.p v.k) :=
   (List.forall_mem_cons.mpr ⟨case64, (List.forall_mem_cons.mpr ⟨case65, (List.forall_mem_cons.mpr ⟨case66, (List.forall_mem_cons.mpr ⟨case67, (List.forall_mem_cons.mpr ⟨case68, (List.forall_mem_cons.mpr ⟨case69, (List.forall_mem_cons.mpr ⟨case70, (List.forall_mem_cons.mpr ⟨case71, (by simp)⟩)⟩)⟩)⟩)⟩)⟩)⟩)⟩)
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words72 : { ws : List ℕ // verify 26 ⟨1,10,47,8⟩ ws = true } :=
   ⟨[8208,287078,365241,215556,800833,218743,376084,630048,563204,
    105164,565029,6372398,19611723,26424500,1182993,25732739,6622959,572579,
@@ -2010,13 +1688,9 @@ private def words72 : { ws : List ℕ // verify 26 ⟨1,10,47,8⟩ ws = true } :
    1362086,2350649,7791114,2523380,21180440,2249130,10143319,5515768,24288665,
    22289782,13669998,14141685,774690,645876199075,576003884303479231649812536673823922948], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case72 : Realizes 26 (shape 26 1 10 47 8) :=
   verify_sound 26 ⟨1,10,47,8⟩ words72.val words72.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words73 : { ws : List ℕ // verify 26 ⟨1,10,46,13⟩ ws = true } :=
   ⟨[24782,668164,670406,673483,361877,724005,514373,363026,106976,
    249216,6661,20290841,3586417,8729366,3321994,7902851,15275360,26514517,
@@ -2026,13 +1700,9 @@ private def words73 : { ws : List ℕ // verify 26 ⟨1,10,46,13⟩ ws = true } 
    26387204,25344245,24820050,12368141,25461426,1317353,6728420,24232203,7047978,
    1819861,1476857,19989249,17909204225645315609,396180853069282055152019813028946746534], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case73 : Realizes 26 (shape 26 1 10 46 13) :=
   verify_sound 26 ⟨1,10,46,13⟩ words73.val words73.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words74 : { ws : List ℕ // verify 26 ⟨1,10,45,18⟩ ws = true } :=
   ⟨[14552,591234,665784,286837,828814,90118,98745,300240,637977,
    746868,296259,4462264,4622598,14410037,23569735,1233155,6966698,21390471,
@@ -2042,13 +1712,9 @@ private def words74 : { ws : List ℕ // verify 26 ⟨1,10,45,18⟩ ws = true } 
    14126672,10575296,5492464,2469895,20644393,1558894,8410195,19442376,15015988,
    16821811,7848626,876863443669300308889715777,984094326821278579273044469522410291592], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case74 : Realizes 26 (shape 26 1 10 45 18) :=
   verify_sound 26 ⟨1,10,45,18⟩ words74.val words74.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words75 : { ws : List ℕ // verify 26 ⟨2,0,56,0⟩ ws = true } :=
   ⟨[4567,2809,20134936,16788257,23763219,5282827,21577415,2396353,17072770,
    469649,5811445,26501458,1795466,4456657,4442635,10931505,17174250,13051567,
@@ -2058,13 +1724,9 @@ private def words75 : { ws : List ℕ // verify 26 ⟨2,0,56,0⟩ ws = true } :=
    24722061,21292152,1638549,6739577,21503265,8789620,1424164,7626402,8454578,
    24666473,14364270,3446369,25758089,396920106458767609094498310476086581910], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case75 : Realizes 26 (shape 26 2 0 56 0) :=
   verify_sound 26 ⟨2,0,56,0⟩ words75.val words75.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words76 : { ws : List ℕ // verify 26 ⟨2,0,54,10⟩ ws = true } :=
   ⟨[9263,15536,23398025,4529840,8534402,14985238,3727152,10032593,5019266,
    2923808,3638003,24479973,12891856,18211878,19408559,9157194,4787654,23465231,
@@ -2074,13 +1736,9 @@ private def words76 : { ws : List ℕ // verify 26 ⟨2,0,54,10⟩ ws = true } :
    9229042,25332752,8096525,17214920,3846407,11110897,15033026,5450123,23114325,
    5690508,18896152,711157045963491,1082002035455500148531711523053934777965], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case76 : Realizes 26 (shape 26 2 0 54 10) :=
   verify_sound 26 ⟨2,0,54,10⟩ words76.val words76.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words77 : { ws : List ℕ // verify 26 ⟨2,0,53,15⟩ ws = true } :=
   ⟨[15127,1197,20360921,17383189,21571808,5490150,21384241,11593048,6685112,
    7442774,18567277,12001417,11702065,2120760,2742417,10209747,4605202,2788665,
@@ -2090,13 +1748,9 @@ private def words77 : { ws : List ℕ // verify 26 ⟨2,0,53,15⟩ ws = true } :
    8571274,10139367,13272217,8487449,10946688,2708502,13960688,11115919,287282,
    12079904,24313027450309105074408,983890628075575233061259130512520365396], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case77 : Realizes 26 (shape 26 2 0 53 15) :=
   verify_sound 26 ⟨2,0,53,15⟩ words77.val words77.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words78 : { ws : List ℕ // verify 26 ⟨2,0,52,20⟩ ws = true } :=
   ⟨[12353,15799,1828373,10137828,21743181,7345891,16425609,17838201,5573428,
    26267172,23700589,6958893,10585586,25894964,22143558,23547974,13208235,4613749,
@@ -2106,13 +1760,9 @@ private def words78 : { ws : List ℕ // verify 26 ⟨2,0,52,20⟩ ws = true } :
    12918806,26228938,5333517,8619799,9182635,9867640,12884136,6398487,5810416,
    119670681094737150608995097359,949948092533269116826576786940592500217], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case78 : Realizes 26 (shape 26 2 0 52 20) :=
   verify_sound 26 ⟨2,0,52,20⟩ words78.val words78.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words79 : { ws : List ℕ // verify 26 ⟨2,1,54,6⟩ ws = true } :=
   ⟨[15399,113,802326,11744041,14207192,18188964,4438402,14685443,6031863,
    22622215,21024428,24695590,14992427,3805456,19535233,16781890,9022645,26642705,
@@ -2122,22 +1772,14 @@ private def words79 : { ws : List ℕ // verify 26 ⟨2,1,54,6⟩ ws = true } :=
    209974,22465642,22318480,23486029,14755152,3393825,12341731,268458,20160933,
    10626230,8872330,23315221,319588984,608892352342636184023428358408017363129], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case79 : Realizes 26 (shape 26 2 1 54 6) :=
   verify_sound 26 ⟨2,1,54,6⟩ words79.val words79.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def keys9 : List Key := [⟨1,10,47,8⟩,⟨1,10,46,13⟩,⟨1,10,45,18⟩,⟨2,0,56,0⟩,⟨2,0,54,10⟩,⟨2,0,53,15⟩,⟨2,0,52,20⟩,⟨2,1,54,6⟩]
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem group9 : ∀ v ∈ keys9, Realizes 26 (shape 26 v.t v.f v.p v.k) :=
   (List.forall_mem_cons.mpr ⟨case72, (List.forall_mem_cons.mpr ⟨case73, (List.forall_mem_cons.mpr ⟨case74, (List.forall_mem_cons.mpr ⟨case75, (List.forall_mem_cons.mpr ⟨case76, (List.forall_mem_cons.mpr ⟨case77, (List.forall_mem_cons.mpr ⟨case78, (List.forall_mem_cons.mpr ⟨case79, (by simp)⟩)⟩)⟩)⟩)⟩)⟩)⟩)⟩)
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words80 : { ws : List ℕ // verify 26 ⟨2,1,53,11⟩ ws = true } :=
   ⟨[774,25067,108083,20353272,12016817,12624452,22666248,21222547,19044641,
    6568739,5591392,2862356,21023762,1384152,4991188,11020068,9935246,23430319,
@@ -2147,13 +1789,9 @@ private def words80 : { ws : List ℕ // verify 26 ⟨2,1,53,11⟩ ws = true } :
    16157241,11131577,22814784,16419528,18604423,4410126,8560153,8937651,12882629,
    24249842,14310448,28233617372590614,1090196160541996404692023169809139836685], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case80 : Realizes 26 (shape 26 2 1 53 11) :=
   verify_sound 26 ⟨2,1,53,11⟩ words80.val words80.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words81 : { ws : List ℕ // verify 26 ⟨2,1,52,16⟩ ws = true } :=
   ⟨[21208,17454,20658,20764071,707097,16064684,10720866,2926353,12063145,
    24568306,17576515,20685451,13852680,23134713,11641071,18492013,10882214,15021587,
@@ -2163,13 +1801,9 @@ private def words81 : { ws : List ℕ // verify 26 ⟨2,1,52,16⟩ ws = true } :
    25517742,19013675,8183573,22652426,15359270,4922895,24361378,24336768,15764099,
    19704103,847044820160548802970347,412839715144189923837487417814473229632], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case81 : Realizes 26 (shape 26 2 1 52 16) :=
   verify_sound 26 ⟨2,1,52,16⟩ words81.val words81.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words82 : { ws : List ℕ // verify 26 ⟨2,1,51,21⟩ ws = true } :=
   ⟨[6208,7316,691498,18155767,592529,5689110,1715338,14880791,10041088,
    21087950,14803025,10739912,16524985,25211621,2461153,20224663,1194760,21153368,
@@ -2179,13 +1813,9 @@ private def words82 : { ws : List ℕ // verify 26 ⟨2,1,51,21⟩ ws = true } :
    22745712,21705005,16469676,429579,1683477,26542596,5491189,26390738,17256073,
    17757805912863867016886298685529,496804684631093598857585020327384160790], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case82 : Realizes 26 (shape 26 2 1 51 21) :=
   verify_sound 26 ⟨2,1,51,21⟩ words82.val words82.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words83 : { ws : List ℕ // verify 26 ⟨2,2,53,7⟩ ws = true } :=
   ⟨[1677,18145,385351,671440,20060673,10194530,10269220,3827055,18154069,
    20367924,18997316,11166197,2858708,2375858,6415787,8619317,22123245,8006670,
@@ -2195,13 +1825,9 @@ private def words83 : { ws : List ℕ // verify 26 ⟨2,2,53,7⟩ ws = true } :=
    8989809,3325072,738919,5950859,24663859,26266007,1511823,4472615,12681992,
    9838127,21450508,8136271,13226803726,451252648826529187586269213391649538802], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case83 : Realizes 26 (shape 26 2 2 53 7) :=
   verify_sound 26 ⟨2,2,53,7⟩ words83.val words83.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words84 : { ws : List ℕ // verify 26 ⟨2,2,52,12⟩ ws = true } :=
   ⟨[14009,4847,648246,413330,6674154,12109888,3884520,5257933,3466480,
    2399895,25445760,3590328,25727027,2588933,697033,8791641,16359465,26327382,
@@ -2211,13 +1837,9 @@ private def words84 : { ws : List ℕ // verify 26 ⟨2,2,52,12⟩ ws = true } :
    19671267,15388390,5976753,23140839,5348111,4469782,19248448,1416739,14750041,
    9994347,5486060,363260074061576341,256007877049589277824769010581456110380], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case84 : Realizes 26 (shape 26 2 2 52 12) :=
   verify_sound 26 ⟨2,2,52,12⟩ words84.val words84.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words85 : { ws : List ℕ // verify 26 ⟨2,2,51,17⟩ ws = true } :=
   ⟨[5772,1202,461974,514307,20623912,17474674,1512167,20068106,13976302,
    1671567,11048008,4564152,3593707,691945,22207694,6693529,13386451,11618873,
@@ -2227,13 +1849,9 @@ private def words85 : { ws : List ℕ // verify 26 ⟨2,2,51,17⟩ ws = true } :
    5965840,1128684,8130354,14265616,17409108,13345590,25539823,4721126,23418209,
    14470806,28382885784173042289290626,713981271362278932617545391519818667596], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case85 : Realizes 26 (shape 26 2 2 51 17) :=
   verify_sound 26 ⟨2,2,51,17⟩ words85.val words85.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words86 : { ws : List ℕ // verify 26 ⟨2,3,52,8⟩ ws = true } :=
   ⟨[143,4394,24845,822903,704130,21533075,9909496,17942863,5785875,
    11108609,26596561,26880713,12288294,9682711,16358529,15063594,22268548,13318722,
@@ -2243,13 +1861,9 @@ private def words86 : { ws : List ℕ // verify 26 ⟨2,3,52,8⟩ ws = true } :=
    12848448,20993446,11981587,821430,24815812,16089288,8620597,10915170,16264749,
    25278498,1146950,14935575,812292475597,1038520598460444439252960884233422851745], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case86 : Realizes 26 (shape 26 2 3 52 8) :=
   verify_sound 26 ⟨2,3,52,8⟩ words86.val words86.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words87 : { ws : List ℕ // verify 26 ⟨2,3,51,13⟩ ws = true } :=
   ⟨[21221,387,756999,316193,504581,19962513,16040205,2344374,20263104,
    1638914,9060806,11227224,14345346,25314471,25920755,11933137,4310311,10212626,
@@ -2259,22 +1873,14 @@ private def words87 : { ws : List ℕ // verify 26 ⟨2,3,51,13⟩ ws = true } :
    24392273,1722883,20693483,25214069,10651010,26627153,10625749,7776377,22431502,
    24338862,26716384,25986157207844458072,1011794662195345512083024182059431636207], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case87 : Realizes 26 (shape 26 2 3 51 13) :=
   verify_sound 26 ⟨2,3,51,13⟩ words87.val words87.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def keys10 : List Key := [⟨2,1,53,11⟩,⟨2,1,52,16⟩,⟨2,1,51,21⟩,⟨2,2,53,7⟩,⟨2,2,52,12⟩,⟨2,2,51,17⟩,⟨2,3,52,8⟩,⟨2,3,51,13⟩]
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem group10 : ∀ v ∈ keys10, Realizes 26 (shape 26 v.t v.f v.p v.k) :=
   (List.forall_mem_cons.mpr ⟨case80, (List.forall_mem_cons.mpr ⟨case81, (List.forall_mem_cons.mpr ⟨case82, (List.forall_mem_cons.mpr ⟨case83, (List.forall_mem_cons.mpr ⟨case84, (List.forall_mem_cons.mpr ⟨case85, (List.forall_mem_cons.mpr ⟨case86, (List.forall_mem_cons.mpr ⟨case87, (by simp)⟩)⟩)⟩)⟩)⟩)⟩)⟩)⟩)
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words88 : { ws : List ℕ // verify 26 ⟨2,3,50,18⟩ ws = true } :=
   ⟨[20832,25099,690417,117455,499792,6576515,25680960,20374928,12018279,
    1429038,13639120,26760823,23090306,19315735,4852267,13216392,23874185,26926516,
@@ -2284,13 +1890,9 @@ private def words88 : { ws : List ℕ // verify 26 ⟨2,3,50,18⟩ ws = true } :
    22817255,14761542,6362836,16092676,18891950,11619501,12593877,2438712,4990130,
    9971893,213459378630372041090608815,872045284406053620290849112864872348869], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case88 : Realizes 26 (shape 26 2 3 50 18) :=
   verify_sound 26 ⟨2,3,50,18⟩ words88.val words88.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words89 : { ws : List ℕ // verify 26 ⟨2,4,51,9⟩ ws = true } :=
   ⟨[24676,17783,312818,622726,696921,628417,21253678,3891598,6564873,
    18986475,13941843,19046020,13697473,1844874,9223280,8132345,14406981,26514833,
@@ -2300,13 +1902,9 @@ private def words89 : { ws : List ℕ // verify 26 ⟨2,4,51,9⟩ ws = true } :=
    23775566,11680496,16791317,6665462,25664627,21502129,560876,6074446,20438060,
    14902601,19542225,1630563,11806162006720,1029801299383935735938439322544782325262], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case89 : Realizes 26 (shape 26 2 4 51 9) :=
   verify_sound 26 ⟨2,4,51,9⟩ words89.val words89.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words90 : { ws : List ℕ // verify 26 ⟨2,4,50,14⟩ ws = true } :=
   ⟨[785,2265,302405,369113,581397,428744,2862668,21612338,16918944,
    2695649,2359748,24945703,22217989,22654344,5035309,16077876,19385552,17440897,
@@ -2316,13 +1914,9 @@ private def words90 : { ws : List ℕ // verify 26 ⟨2,4,50,14⟩ ws = true } :
    6440581,211019,10596898,23235206,23071953,20077570,12901002,22095063,1151383,
    3805773,188722,839818261375536651602,426254014927129168419890999946668054928], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case90 : Realizes 26 (shape 26 2 4 50 14) :=
   verify_sound 26 ⟨2,4,50,14⟩ words90.val words90.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words91 : { ws : List ℕ // verify 26 ⟨2,4,49,19⟩ ws = true } :=
   ⟨[23184,22695,85110,630233,41619,172184,6571448,4771168,16950831,
    25245810,25868823,23505209,10106478,26545634,18209253,14966086,24681601,3704993,
@@ -2332,13 +1926,9 @@ private def words91 : { ws : List ℕ // verify 26 ⟨2,4,49,19⟩ ws = true } :
    26318164,1719033,17367660,6930220,7996108,26496134,3679469,16025976,25510569,
    6874539,24383335167081090884977231413,795049249049594527062960766496793757102], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case91 : Realizes 26 (shape 26 2 4 49 19) :=
   verify_sound 26 ⟨2,4,49,19⟩ words91.val words91.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words92 : { ws : List ℕ // verify 26 ⟨2,5,52,0⟩ ws = true } :=
   ⟨[568,24882,144654,113320,207280,613004,634030,13379875,20493804,
    13053512,10085952,15741222,21239992,25597495,17902863,14245538,14715626,5751594,
@@ -2348,13 +1938,9 @@ private def words92 : { ws : List ℕ // verify 26 ⟨2,5,52,0⟩ ws = true } :=
    7888281,21419234,7963986,10006903,9912578,20105910,9177098,2821798,26369673,
    23379022,4576436,22071512,5989479,16819338,747171049195620049388993473342730361226], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case92 : Realizes 26 (shape 26 2 5 52 0) :=
   verify_sound 26 ⟨2,5,52,0⟩ words92.val words92.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words93 : { ws : List ℕ // verify 26 ⟨2,5,50,10⟩ ws = true } :=
   ⟨[22828,3553,411353,72809,430375,565871,314513,82022,9229893,
    18951345,26237546,13389032,17482824,24587667,21206105,1823941,21701187,13908531,
@@ -2364,13 +1950,9 @@ private def words93 : { ws : List ℕ // verify 26 ⟨2,5,50,10⟩ ws = true } :
    16962675,23618599,17203375,11156245,5638830,150039,3716424,22064429,25309392,
    24446031,20296921,1523940,800498476759362,145807899430105147375201740320430775374], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case93 : Realizes 26 (shape 26 2 5 50 10) :=
   verify_sound 26 ⟨2,5,50,10⟩ words93.val words93.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words94 : { ws : List ℕ // verify 26 ⟨2,5,49,15⟩ ws = true } :=
   ⟨[9554,12770,47889,449830,515723,102823,661762,12260817,770125,
    10657839,17902646,25337461,3510880,13690128,15117591,7691947,17405219,512536,
@@ -2380,13 +1962,9 @@ private def words94 : { ws : List ℕ // verify 26 ⟨2,5,49,15⟩ ws = true } :
    12714069,3183415,7093507,10920642,22550703,20994350,7660936,13928212,6343957,
    1453077,24715042,17864066235781676254889,50086662737888055106555159507959947280], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case94 : Realizes 26 (shape 26 2 5 49 15) :=
   verify_sound 26 ⟨2,5,49,15⟩ words94.val words94.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words95 : { ws : List ℕ // verify 26 ⟨2,5,48,20⟩ ws = true } :=
   ⟨[611,13095,166956,87789,48304,393667,320849,19309002,25289875,
    4481383,4313457,25865382,2573714,12180963,22743250,8755737,16126392,10658279,
@@ -2396,22 +1974,14 @@ private def words95 : { ws : List ℕ // verify 26 ⟨2,5,48,20⟩ ws = true } :
    26266927,23374478,23486918,24155609,17093671,9032816,565465,7978563,12650064,
    18563223,515835769580030469892978850085,651343057251350249143545226492613073188], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case95 : Realizes 26 (shape 26 2 5 48 20) :=
   verify_sound 26 ⟨2,5,48,20⟩ words95.val words95.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def keys11 : List Key := [⟨2,3,50,18⟩,⟨2,4,51,9⟩,⟨2,4,50,14⟩,⟨2,4,49,19⟩,⟨2,5,52,0⟩,⟨2,5,50,10⟩,⟨2,5,49,15⟩,⟨2,5,48,20⟩]
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem group11 : ∀ v ∈ keys11, Realizes 26 (shape 26 v.t v.f v.p v.k) :=
   (List.forall_mem_cons.mpr ⟨case88, (List.forall_mem_cons.mpr ⟨case89, (List.forall_mem_cons.mpr ⟨case90, (List.forall_mem_cons.mpr ⟨case91, (List.forall_mem_cons.mpr ⟨case92, (List.forall_mem_cons.mpr ⟨case93, (List.forall_mem_cons.mpr ⟨case94, (List.forall_mem_cons.mpr ⟨case95, (by simp)⟩)⟩)⟩)⟩)⟩)⟩)⟩)⟩)
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words96 : { ws : List ℕ // verify 26 ⟨2,6,50,6⟩ ws = true } :=
   ⟨[7180,14634,398767,180330,71221,804326,44057,706744,22132336,
    20178209,10935688,10071232,6702160,19335414,26500453,14209654,3610216,17384909,
@@ -2421,13 +1991,9 @@ private def words96 : { ws : List ℕ // verify 26 ⟨2,6,50,6⟩ ws = true } :=
    8020682,10051215,2724394,4629205,24318337,1158960,18962912,22860047,12653130,
    25935666,11244176,9994581,14896249,273376449,458684476227873140086678671870251353812], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case96 : Realizes 26 (shape 26 2 6 50 6) :=
   verify_sound 26 ⟨2,6,50,6⟩ words96.val words96.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words97 : { ws : List ℕ // verify 26 ⟨2,6,49,11⟩ ws = true } :=
   ⟨[16435,1804,345845,445735,711186,825456,497325,351657,19075849,
    11820175,11673346,17287239,12674056,11319843,6773813,24525411,2625942,15814835,
@@ -2437,13 +2003,9 @@ private def words97 : { ws : List ℕ // verify 26 ⟨2,6,49,11⟩ ws = true } :
    21541345,3842629,5718218,7980335,24724760,21596495,21732362,13121081,22090009,
    17900587,3592338,13966594,13832599007076690,85474754649422037319765935358429251265], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case97 : Realizes 26 (shape 26 2 6 49 11) :=
   verify_sound 26 ⟨2,6,49,11⟩ words97.val words97.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words98 : { ws : List ℕ // verify 26 ⟨2,6,48,16⟩ ws = true } :=
   ⟨[6852,17666,665644,550036,133327,810500,464486,22028,23324049,
    12224002,9180811,10117478,19209987,12173056,4817612,20334864,10619918,13949296,
@@ -2453,13 +2015,9 @@ private def words98 : { ws : List ℕ // verify 26 ⟨2,6,48,16⟩ ws = true } :
    4238760,13386306,4442798,1617011,517773,25375029,3629096,17247974,7636471,
    19670187,6000007,798717911402412463265846,904380625085108638095882605518388628514], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case98 : Realizes 26 (shape 26 2 6 48 16) :=
   verify_sound 26 ⟨2,6,48,16⟩ words98.val words98.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words99 : { ws : List ℕ // verify 26 ⟨2,6,47,21⟩ ws = true } :=
   ⟨[15010,9425,734738,613859,602407,273913,444041,277012,10663522,
    21587009,24220422,17980175,11190441,16443108,8432646,11746035,3583729,14934699,
@@ -2469,13 +2027,9 @@ private def words99 : { ws : List ℕ // verify 26 ⟨2,6,47,21⟩ ws = true } :
    13164631,20165761,535854,8575082,11776644,24395370,6069318,19159349,18953412,
    1881577,2706732519844017631817961102496,692538271347008093565868856181508202148], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case99 : Realizes 26 (shape 26 2 6 47 21) :=
   verify_sound 26 ⟨2,6,47,21⟩ words99.val words99.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words100 : { ws : List ℕ // verify 26 ⟨2,7,49,7⟩ ws = true } :=
   ⟨[24821,15941,441041,315475,220270,504423,722120,269497,52366,
    20292643,11719474,4274741,24563336,174216,24502823,13934095,16915141,5657336,
@@ -2485,13 +2039,9 @@ private def words100 : { ws : List ℕ // verify 26 ⟨2,7,49,7⟩ ws = true } :
    6929699,19147815,10212674,14239458,19569281,3550230,11625679,10043398,13810326,
    6456874,9582208,15311385,8424012,3598017044,520792141545557274330670229432966783057], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case100 : Realizes 26 (shape 26 2 7 49 7) :=
   verify_sound 26 ⟨2,7,49,7⟩ words100.val words100.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words101 : { ws : List ℕ // verify 26 ⟨2,7,48,12⟩ ws = true } :=
   ⟨[11318,25770,156294,515883,578144,176134,381090,365604,567937,
    74933,4791728,8595764,3609332,15477153,1460679,4622905,25737287,9221130,
@@ -2501,13 +2051,9 @@ private def words101 : { ws : List ℕ // verify 26 ⟨2,7,48,12⟩ ws = true } 
    17531250,179524,24812913,8096019,26459798,21442788,19674786,6688271,15215712,
    7646612,6776194,20493005,583887702346867081,428875006751007882325260741449640992947], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case101 : Realizes 26 (shape 26 2 7 48 12) :=
   verify_sound 26 ⟨2,7,48,12⟩ words101.val words101.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words102 : { ws : List ℕ // verify 26 ⟨2,7,47,17⟩ ws = true } :=
   ⟨[15155,15606,732237,832993,375177,393490,793300,279696,659046,
    4677195,5509528,6759044,1850385,12080717,26582767,15894246,4702453,10695377,
@@ -2517,13 +2063,9 @@ private def words102 : { ws : List ℕ // verify 26 ⟨2,7,47,17⟩ ws = true } 
    3354284,5692500,448118,22856311,4926057,19399025,26778186,2745033,17523980,
    1121387,4822471,24884608479432317198449175,31060627155365746791839828569112185049], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case102 : Realizes 26 (shape 26 2 7 47 17) :=
   verify_sound 26 ⟨2,7,47,17⟩ words102.val words102.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words103 : { ws : List ℕ // verify 26 ⟨2,8,48,8⟩ ws = true } :=
   ⟨[17419,21550,756160,560851,738745,382456,707350,822855,273546,
    498056,5889507,21772911,8858804,7864961,21602530,18159097,24257868,2633135,
@@ -2533,22 +2075,14 @@ private def words103 : { ws : List ℕ // verify 26 ⟨2,8,48,8⟩ ws = true } :
    17254838,23560616,21812562,8118389,8938500,15442726,2293937,5025172,4285621,
    22085747,25863664,10158465,18094382,417240375555,451606600939502701181515723385290251631], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case103 : Realizes 26 (shape 26 2 8 48 8) :=
   verify_sound 26 ⟨2,8,48,8⟩ words103.val words103.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def keys12 : List Key := [⟨2,6,50,6⟩,⟨2,6,49,11⟩,⟨2,6,48,16⟩,⟨2,6,47,21⟩,⟨2,7,49,7⟩,⟨2,7,48,12⟩,⟨2,7,47,17⟩,⟨2,8,48,8⟩]
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem group12 : ∀ v ∈ keys12, Realizes 26 (shape 26 v.t v.f v.p v.k) :=
   (List.forall_mem_cons.mpr ⟨case96, (List.forall_mem_cons.mpr ⟨case97, (List.forall_mem_cons.mpr ⟨case98, (List.forall_mem_cons.mpr ⟨case99, (List.forall_mem_cons.mpr ⟨case100, (List.forall_mem_cons.mpr ⟨case101, (List.forall_mem_cons.mpr ⟨case102, (List.forall_mem_cons.mpr ⟨case103, (by simp)⟩)⟩)⟩)⟩)⟩)⟩)⟩)⟩)
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words104 : { ws : List ℕ // verify 26 ⟨2,8,47,13⟩ ws = true } :=
   ⟨[20631,13398,502065,283408,754307,270065,382537,779829,36464,
    834625,5557996,6084743,21436434,1531917,19059768,8411685,5464321,23538181,
@@ -2558,13 +2092,9 @@ private def words104 : { ws : List ℕ // verify 26 ⟨2,8,47,13⟩ ws = true } 
    12915222,3581956,9937696,22022922,19391085,15452240,6414581,19148401,12638708,
    17085195,20624654,16442572,12143090615806204627,51205485646307116872282549606396628682], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case104 : Realizes 26 (shape 26 2 8 47 13) :=
   verify_sound 26 ⟨2,8,47,13⟩ words104.val words104.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words105 : { ws : List ℕ // verify 26 ⟨2,8,46,18⟩ ws = true } :=
   ⟨[17842,16057,837229,711425,796916,254500,44531,393497,795300,
    402949,17125792,26597955,20722167,17212999,13246546,25269904,3352976,6084811,
@@ -2574,13 +2104,9 @@ private def words105 : { ws : List ℕ // verify 26 ⟨2,8,46,18⟩ ws = true } 
    6044266,6014294,1257543,19087828,11239597,19210383,22416997,2657547,2308856,
    18032328,19925132,920610901518551945833481932,625048071117025533935230968951533766700], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case105 : Realizes 26 (shape 26 2 8 46 18) :=
   verify_sound 26 ⟨2,8,46,18⟩ words105.val words105.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words106 : { ws : List ℕ // verify 26 ⟨2,9,47,9⟩ ws = true } :=
   ⟨[8912,1543,648429,183782,626710,220740,835671,8600,156139,
    314478,232837,14960940,432724,5289774,23134949,6830705,21760200,16026775,
@@ -2590,13 +2116,9 @@ private def words106 : { ws : List ℕ // verify 26 ⟨2,9,47,9⟩ ws = true } :
    3938358,16929261,1682089,21812716,17474346,16340097,18306817,13932203,8835704,
    25907378,8424074,11651894,25636645,26999284668871,344545923037652266494274683852166358500], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case106 : Realizes 26 (shape 26 2 9 47 9) :=
   verify_sound 26 ⟨2,9,47,9⟩ words106.val words106.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words107 : { ws : List ℕ // verify 26 ⟨2,9,46,14⟩ ws = true } :=
   ⟨[3449,8375,221428,165016,208099,601729,298681,440391,645592,
    464119,595626,18172943,19300622,10204339,26493521,3168812,8892066,6708339,
@@ -2606,13 +2128,9 @@ private def words107 : { ws : List ℕ // verify 26 ⟨2,9,46,14⟩ ws = true } 
    15519893,23334032,21280968,4474953,18210593,4433581,10785880,11589833,14784202,
    26424586,24760920,17611910,490030717791753102346,818542869837078467720012339904557205808], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case107 : Realizes 26 (shape 26 2 9 46 14) :=
   verify_sound 26 ⟨2,9,46,14⟩ words107.val words107.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words108 : { ws : List ℕ // verify 26 ⟨2,9,45,19⟩ ws = true } :=
   ⟨[13953,646,180977,493721,790764,140867,56622,143085,704004,
    548917,478612,21325483,11193699,2569930,25511495,26656000,15027346,11245729,
@@ -2622,13 +2140,9 @@ private def words108 : { ws : List ℕ // verify 26 ⟨2,9,45,19⟩ ws = true } 
    11753986,14319842,17949870,8922356,6893752,7723511,25847523,1124044,25940054,
    18026968,9611412,8707899273698417245153879407,398439621772207855637919777430706732161], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case108 : Realizes 26 (shape 26 2 9 45 19) :=
   verify_sound 26 ⟨2,9,45,19⟩ words108.val words108.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words109 : { ws : List ℕ // verify 26 ⟨2,10,48,0⟩ ws = true } :=
   ⟨[20200,17031,606695,20184,210393,170348,287030,39221,496049,
    121156,98553,470451,6884834,22024560,3770593,1813592,13648495,23281280,
@@ -2638,13 +2152,9 @@ private def words109 : { ws : List ℕ // verify 26 ⟨2,10,48,0⟩ ws = true } 
    22668888,21447416,12362868,3473997,4753752,7788905,8917057,8729163,22503814,
    11001237,19556069,23760386,4604982,1428655,25657421,16588403226984059229443923337267431496], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case109 : Realizes 26 (shape 26 2 10 48 0) :=
   verify_sound 26 ⟨2,10,48,0⟩ words109.val words109.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words110 : { ws : List ℕ // verify 26 ⟨2,10,46,10⟩ ws = true } :=
   ⟨[7353,22853,465223,700970,239024,610838,572035,530793,484853,
    601271,279686,283946,86264,9004139,5886306,14095123,4742194,26554388,
@@ -2654,13 +2164,9 @@ private def words110 : { ws : List ℕ // verify 26 ⟨2,10,46,10⟩ ws = true }
    2721175,15927083,469529,22788496,12756004,23085835,5293781,18259634,22649376,
    20199505,20656494,24316057,23562552,144485202534575,137827792638141353397176353214628516620], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case110 : Realizes 26 (shape 26 2 10 46 10) :=
   verify_sound 26 ⟨2,10,46,10⟩ words110.val words110.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words111 : { ws : List ℕ // verify 26 ⟨2,10,45,15⟩ ws = true } :=
   ⟨[3702,14401,300377,583114,307888,366230,215544,706823,308275,
    401188,276692,209005,20341461,19194179,2632276,2856043,17228420,13163754,
@@ -2670,22 +2176,14 @@ private def words111 : { ws : List ℕ // verify 26 ⟨2,10,45,15⟩ ws = true }
    9159136,16026629,15866035,24237098,16467083,17182324,9818209,564654,7494091,
    1219894,26583478,15286531,940984817795132402313,626572252430495742617025449574964658505], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case111 : Realizes 26 (shape 26 2 10 45 15) :=
   verify_sound 26 ⟨2,10,45,15⟩ words111.val words111.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def keys13 : List Key := [⟨2,8,47,13⟩,⟨2,8,46,18⟩,⟨2,9,47,9⟩,⟨2,9,46,14⟩,⟨2,9,45,19⟩,⟨2,10,48,0⟩,⟨2,10,46,10⟩,⟨2,10,45,15⟩]
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem group13 : ∀ v ∈ keys13, Realizes 26 (shape 26 v.t v.f v.p v.k) :=
   (List.forall_mem_cons.mpr ⟨case104, (List.forall_mem_cons.mpr ⟨case105, (List.forall_mem_cons.mpr ⟨case106, (List.forall_mem_cons.mpr ⟨case107, (List.forall_mem_cons.mpr ⟨case108, (List.forall_mem_cons.mpr ⟨case109, (List.forall_mem_cons.mpr ⟨case110, (List.forall_mem_cons.mpr ⟨case111, (by simp)⟩)⟩)⟩)⟩)⟩)⟩)⟩)⟩)
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words112 : { ws : List ℕ // verify 26 ⟨2,10,44,20⟩ ws = true } :=
   ⟨[7181,21028,283254,543960,605809,91346,600448,483622,209067,
    100103,146786,799429,19338859,15817249,14212499,10540628,26611221,774566,
@@ -2695,13 +2193,9 @@ private def words112 : { ws : List ℕ // verify 26 ⟨2,10,44,20⟩ ws = true }
    19701432,1313385,6407620,18972813,2121844,24645670,12258761,18133031,24956237,
    2785578,8627349,641929108397975384165364915655,73905955277956124383381052730615437812], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case112 : Realizes 26 (shape 26 2 10 44 20) :=
   verify_sound 26 ⟨2,10,44,20⟩ words112.val words112.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words113 : { ws : List ℕ // verify 26 ⟨3,0,54,7⟩ ws = true } :=
   ⟨[20162,7744,12052,8959510,25269841,3978377,806019,8112276,6312048,
    17473986,10575029,6403257,8176266,13849391,12817881,23909792,705840,4961894,
@@ -2711,13 +2205,9 @@ private def words113 : { ws : List ℕ // verify 26 ⟨3,0,54,7⟩ ws = true } :
    1680399,13318825,12175097,16372170,9870617,22057302,25308705,11248003,19192238,
    17836071,6052049,20040202,3269756936,866728521624316507915099177596544980305], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case113 : Realizes 26 (shape 26 3 0 54 7) :=
   verify_sound 26 ⟨3,0,54,7⟩ words113.val words113.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words114 : { ws : List ℕ // verify 26 ⟨3,0,53,12⟩ ws = true } :=
   ⟨[13575,20772,7553,6569665,23873987,1645331,1197524,13238825,15033638,
    2907233,20107479,11995381,11284168,26576407,14920853,20186927,13162648,3391245,
@@ -2727,13 +2217,9 @@ private def words114 : { ws : List ℕ // verify 26 ⟨3,0,53,12⟩ ws = true } 
    1480087,23596051,15766538,20319789,16164363,14371616,22067334,3465866,6393932,
    6786219,21341777,410344671207974400,232255436231991817616272900991260674328], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case114 : Realizes 26 (shape 26 3 0 53 12) :=
   verify_sound 26 ⟨3,0,53,12⟩ words114.val words114.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words115 : { ws : List ℕ // verify 26 ⟨3,0,52,17⟩ ws = true } :=
   ⟨[7215,4743,9837,4992070,11755633,451702,19123575,13255022,13383769,
    12689461,8752376,9093169,7358793,2611973,23903342,22139313,5752556,22632516,
@@ -2743,13 +2229,9 @@ private def words115 : { ws : List ℕ // verify 26 ⟨3,0,52,17⟩ ws = true } 
    3678817,4471363,15217254,26925605,14320164,20748304,18436098,21487681,20588320,
    24762761,6778962608278738746520134,664169351951186941093434314508144219179], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case115 : Realizes 26 (shape 26 3 0 52 17) :=
   verify_sound 26 ⟨3,0,52,17⟩ words115.val words115.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words116 : { ws : List ℕ // verify 26 ⟨3,1,53,8⟩ ws = true } :=
   ⟨[3456,6499,13574,739411,15483050,24526599,7871267,12672455,22059402,
    11126467,21468466,12042350,9638353,5714290,5934123,23602316,16501293,2382887,
@@ -2759,13 +2241,9 @@ private def words116 : { ws : List ℕ // verify 26 ⟨3,1,53,8⟩ ws = true } :
    23903429,9937575,2392838,4875496,15216437,18239204,3909842,19565196,12888501,
    25795125,18897102,23737346,262169790029,1037023344964482118690372646334824473891], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case116 : Realizes 26 (shape 26 3 1 53 8) :=
   verify_sound 26 ⟨3,1,53,8⟩ words116.val words116.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words117 : { ws : List ℕ // verify 26 ⟨3,1,52,13⟩ ws = true } :=
   ⟨[22242,3608,6149,381202,1190480,25397623,22587073,20135940,12356291,
    11193432,22860376,10991049,13883925,13937686,23544872,9214693,9194993,6669962,
@@ -2775,13 +2253,9 @@ private def words117 : { ws : List ℕ // verify 26 ⟨3,1,52,13⟩ ws = true } 
    637265,7742548,23468722,10903728,1483205,23396825,16261443,12717081,2701425,
    15454727,10077892,25031610474168393870,683640137141375727130323884101572466244], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case117 : Realizes 26 (shape 26 3 1 52 13) :=
   verify_sound 26 ⟨3,1,52,13⟩ words117.val words117.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words118 : { ws : List ℕ // verify 26 ⟨3,1,51,18⟩ ws = true } :=
   ⟨[6435,25221,18857,120339,4511757,22367021,15787210,5525657,2477607,
    16483449,19277583,531914,15092747,16015372,22414711,3672754,8168170,25760103,
@@ -2791,13 +2265,9 @@ private def words118 : { ws : List ℕ // verify 26 ⟨3,1,51,18⟩ ws = true } 
    15125737,23335385,768039,18586017,20993646,5353746,5938828,19405270,19994649,
    24303747,10182161508445208087512142,1046362115715616305620052135312477469219], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case118 : Realizes 26 (shape 26 3 1 51 18) :=
   verify_sound 26 ⟨3,1,51,18⟩ words118.val words118.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words119 : { ws : List ℕ // verify 26 ⟨3,2,52,9⟩ ws = true } :=
   ⟨[342,24718,25013,723379,52888,23285835,12338501,19932401,1336052,
    25571042,6661777,16995424,23202051,10798547,21798344,6329455,10145554,24555182,
@@ -2807,22 +2277,14 @@ private def words119 : { ws : List ℕ // verify 26 ⟨3,2,52,9⟩ ws = true } :
    12860490,3623481,8073736,22779382,11993839,16388833,2698252,14731270,19203620,
    14148934,17579681,4629097,20085072204013,242312182123408134334380859614885973589], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case119 : Realizes 26 (shape 26 3 2 52 9) :=
   verify_sound 26 ⟨3,2,52,9⟩ words119.val words119.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def keys14 : List Key := [⟨2,10,44,20⟩,⟨3,0,54,7⟩,⟨3,0,53,12⟩,⟨3,0,52,17⟩,⟨3,1,53,8⟩,⟨3,1,52,13⟩,⟨3,1,51,18⟩,⟨3,2,52,9⟩]
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem group14 : ∀ v ∈ keys14, Realizes 26 (shape 26 v.t v.f v.p v.k) :=
   (List.forall_mem_cons.mpr ⟨case112, (List.forall_mem_cons.mpr ⟨case113, (List.forall_mem_cons.mpr ⟨case114, (List.forall_mem_cons.mpr ⟨case115, (List.forall_mem_cons.mpr ⟨case116, (List.forall_mem_cons.mpr ⟨case117, (List.forall_mem_cons.mpr ⟨case118, (List.forall_mem_cons.mpr ⟨case119, (by simp)⟩)⟩)⟩)⟩)⟩)⟩)⟩)⟩)
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words120 : { ws : List ℕ // verify 26 ⟨3,2,51,14⟩ ws = true } :=
   ⟨[24041,3310,5830,458948,285936,26435189,6064397,11584130,22257711,
    8797622,12967606,12237398,10997763,13764370,11068677,2627986,9783950,9603681,
@@ -2832,13 +2294,9 @@ private def words120 : { ws : List ℕ // verify 26 ⟨3,2,51,14⟩ ws = true } 
    23897226,20473060,6785418,16897175,26219155,20272653,21795595,10066988,19022535,
    11967235,20646019,286020533001072990348,808464239886520001053979090422109351057], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case120 : Realizes 26 (shape 26 3 2 51 14) :=
   verify_sound 26 ⟨3,2,51,14⟩ words120.val words120.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words121 : { ws : List ℕ // verify 26 ⟨3,2,50,19⟩ ws = true } :=
   ⟨[21991,7429,16171,559636,427459,6565522,11945269,10969282,22577762,
    7967064,9880854,288210,15244294,2906361,1809740,18562243,25845333,5811349,
@@ -2848,13 +2306,9 @@ private def words121 : { ws : List ℕ // verify 26 ⟨3,2,50,19⟩ ws = true } 
    3511308,301487,26918916,383779,9900144,12081175,12662039,11244981,5977857,
    20132296,5827276917008996114051935527,654340655943200543933838528638003433506], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case121 : Realizes 26 (shape 26 3 2 50 19) :=
   verify_sound 26 ⟨3,2,50,19⟩ words121.val words121.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words122 : { ws : List ℕ // verify 26 ⟨3,3,53,0⟩ ws = true } :=
   ⟨[24738,21896,9838,16884,733363,770436,26685783,4882851,24777414,
    1327557,10788356,3454533,18997785,24228489,11054777,14766500,16458829,23354853,
@@ -2864,13 +2318,9 @@ private def words122 : { ws : List ℕ // verify 26 ⟨3,3,53,0⟩ ws = true } :
    21158994,1648431,8173239,7471702,20132144,310515,20035627,15734579,16422438,
    19274918,14001322,23445589,10755188,20327505,901613512362179075276209838236080155795], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case122 : Realizes 26 (shape 26 3 3 53 0) :=
   verify_sound 26 ⟨3,3,53,0⟩ words122.val words122.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words123 : { ws : List ℕ // verify 26 ⟨3,3,51,10⟩ ws = true } :=
   ⟨[12900,15636,15574,167641,72499,544178,23120622,16141111,11033964,
    11689601,26707559,26522658,19554414,200164,5554984,7422127,23715505,6661907,
@@ -2880,13 +2330,9 @@ private def words123 : { ws : List ℕ // verify 26 ⟨3,3,51,10⟩ ws = true } 
    7780724,14195754,9770575,12822676,11279810,26259627,14894241,8736099,23217228,
    279173,23743495,21058733,128859085875767,302584190301257854494043497457634817092], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case123 : Realizes 26 (shape 26 3 3 51 10) :=
   verify_sound 26 ⟨3,3,51,10⟩ words123.val words123.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words124 : { ws : List ℕ // verify 26 ⟨3,3,50,15⟩ ws = true } :=
   ⟨[11367,10349,12654,517843,466005,631844,23577364,16962862,18325750,
    20405923,26424874,17969733,3807777,18056872,19676313,20368113,13896896,6422597,
@@ -2896,13 +2342,9 @@ private def words124 : { ws : List ℕ // verify 26 ⟨3,3,50,15⟩ ws = true } 
    11713641,15521477,7086530,15489396,2481353,3735863,19961159,14889046,26984001,
    19928172,24565332,407437951850260828825,940369195761683687265423407832937911489], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case124 : Realizes 26 (shape 26 3 3 50 15) :=
   verify_sound 26 ⟨3,3,50,15⟩ words124.val words124.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words125 : { ws : List ℕ // verify 26 ⟨3,3,49,20⟩ ws = true } :=
   ⟨[4872,707,6637,786519,87246,419088,22492197,22275091,5525035,
    8431214,12343559,25600005,5911641,25517289,15780520,18518616,16295648,19615848,
@@ -2912,13 +2354,9 @@ private def words125 : { ws : List ℕ // verify 26 ⟨3,3,49,20⟩ ws = true } 
    15042103,17491047,23303750,24765475,16318932,25386037,8128002,10593712,19356259,
    19108557,480034281297482724203870978599,643959145324538013709402162645961331445], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case125 : Realizes 26 (shape 26 3 3 49 20) :=
   verify_sound 26 ⟨3,3,49,20⟩ words125.val words125.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words126 : { ws : List ℕ // verify 26 ⟨3,4,51,6⟩ ws = true } :=
   ⟨[3872,9973,2341,431687,827574,77581,563503,24652857,25759191,
    6896131,7424719,22284417,26295893,5768505,8838350,26367431,7923272,10082318,
@@ -2928,13 +2366,9 @@ private def words126 : { ws : List ℕ // verify 26 ⟨3,4,51,6⟩ ws = true } :
    6554380,20338827,21170635,5736171,18567916,22456632,11294754,6341752,23435752,
    7739050,3447823,13277704,26609675,651833860,243424859181497459654724279440072412558], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case126 : Realizes 26 (shape 26 3 4 51 6) :=
   verify_sound 26 ⟨3,4,51,6⟩ words126.val words126.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words127 : { ws : List ℕ // verify 26 ⟨3,4,50,11⟩ ws = true } :=
   ⟨[22282,13458,9400,657462,482646,419247,745704,6984073,1445493,
    20499116,12862966,12083415,2609323,19665135,17225856,759285,1820793,5584230,
@@ -2944,22 +2378,14 @@ private def words127 : { ws : List ℕ // verify 26 ⟨3,4,50,11⟩ ws = true } 
    13061560,15361768,11585863,1369349,11646616,22398391,22092327,22505014,16880181,
    26751058,22452809,3399297,9013153667423939,1024847049887718830896304168436066083969], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case127 : Realizes 26 (shape 26 3 4 50 11) :=
   verify_sound 26 ⟨3,4,50,11⟩ words127.val words127.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def keys15 : List Key := [⟨3,2,51,14⟩,⟨3,2,50,19⟩,⟨3,3,53,0⟩,⟨3,3,51,10⟩,⟨3,3,50,15⟩,⟨3,3,49,20⟩,⟨3,4,51,6⟩,⟨3,4,50,11⟩]
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem group15 : ∀ v ∈ keys15, Realizes 26 (shape 26 v.t v.f v.p v.k) :=
   (List.forall_mem_cons.mpr ⟨case120, (List.forall_mem_cons.mpr ⟨case121, (List.forall_mem_cons.mpr ⟨case122, (List.forall_mem_cons.mpr ⟨case123, (List.forall_mem_cons.mpr ⟨case124, (List.forall_mem_cons.mpr ⟨case125, (List.forall_mem_cons.mpr ⟨case126, (List.forall_mem_cons.mpr ⟨case127, (by simp)⟩)⟩)⟩)⟩)⟩)⟩)⟩)⟩)
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words128 : { ws : List ℕ // verify 26 ⟨3,4,49,16⟩ ws = true } :=
   ⟨[8946,21203,7811,209034,366633,444631,824362,4274413,1681999,
    1464772,17499780,18428244,6956448,11687217,10764077,9981125,26287601,19404888,
@@ -2969,13 +2395,9 @@ private def words128 : { ws : List ℕ // verify 26 ⟨3,4,49,16⟩ ws = true } 
    26938990,18554477,4965030,5527872,7115043,12276976,20688153,78888,16431147,
    19601129,13347600,445103412138725504454100,1090468906380868950430843129643117647175], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case128 : Realizes 26 (shape 26 3 4 49 16) :=
   verify_sound 26 ⟨3,4,49,16⟩ words128.val words128.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words129 : { ws : List ℕ // verify 26 ⟨3,4,48,21⟩ ws = true } :=
   ⟨[1325,3335,1656,841446,767139,376480,367304,25657878,3363917,
    17028274,10017199,14234084,4794886,8159542,12214403,4755211,13426243,11291095,
@@ -2985,13 +2407,9 @@ private def words129 : { ws : List ℕ // verify 26 ⟨3,4,48,21⟩ ws = true } 
    8408620,7407288,20989289,18915648,18268647,22582892,15324289,24384001,9613838,
    17438050,23667065860974208411559209861873,57933467196306732090556529420273148326], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case129 : Realizes 26 (shape 26 3 4 48 21) :=
   verify_sound 26 ⟨3,4,48,21⟩ words129.val words129.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words130 : { ws : List ℕ // verify 26 ⟨3,5,50,7⟩ ws = true } :=
   ⟨[18221,21830,12034,514252,663702,401139,483939,510187,11716867,
    1195336,22848719,19700363,17569929,1415734,25462568,4754478,9604519,12603641,
@@ -3001,13 +2419,9 @@ private def words130 : { ws : List ℕ // verify 26 ⟨3,5,50,7⟩ ws = true } :
    16255685,25770695,7825137,6366785,10717360,22760718,18514419,13387393,21453935,
    25300641,17457867,23486218,11052717,24840876565,362992425830794071475209598270418928237], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case130 : Realizes 26 (shape 26 3 5 50 7) :=
   verify_sound 26 ⟨3,5,50,7⟩ words130.val words130.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words131 : { ws : List ℕ // verify 26 ⟨3,5,49,12⟩ ws = true } :=
   ⟨[12517,26349,19719,823765,648751,99824,625065,280804,4694178,
    16798898,21070001,4858051,13675248,15249012,6644279,12596911,19259394,8426818,
@@ -3017,13 +2431,9 @@ private def words131 : { ws : List ℕ // verify 26 ⟨3,5,49,12⟩ ws = true } 
    4491755,16553418,23645392,24167202,154790,4640422,24752238,250345,18998744,
    11945396,21149456,728590,382822931378638581,282835569688591496417959528658372843986], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case131 : Realizes 26 (shape 26 3 5 49 12) :=
   verify_sound 26 ⟨3,5,49,12⟩ words131.val words131.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words132 : { ws : List ℕ // verify 26 ⟨3,5,48,17⟩ ws = true } :=
   ⟨[5810,17810,17642,233129,373430,37388,492834,533045,3554312,
    12084613,4564407,20461030,16536099,20340015,21276729,8815791,19597574,5347783,
@@ -3033,13 +2443,9 @@ private def words132 : { ws : List ℕ // verify 26 ⟨3,5,48,17⟩ ws = true } 
    26913161,6062630,23584372,3488097,24580401,12659104,24464007,14468466,5880458,
    12179735,7709248,26862301572314595321448878,578637824130007361181194369438885875000], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case132 : Realizes 26 (shape 26 3 5 48 17) :=
   verify_sound 26 ⟨3,5,48,17⟩ words132.val words132.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words133 : { ws : List ℕ // verify 26 ⟨3,6,49,8⟩ ws = true } :=
   ⟨[20113,20682,24037,268740,504266,361929,754915,510485,87745,
    14755155,24478393,4508071,20716707,6722129,23201327,7636310,8478233,5016341,
@@ -3049,13 +2455,9 @@ private def words133 : { ws : List ℕ // verify 26 ⟨3,6,49,8⟩ ws = true } :
    12824181,9047493,19152160,1168716,516200,24316521,21447000,25439433,15377137,
    19569358,23650452,10105932,8171185,830648788683,553964229107776421673890244121751268131], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case133 : Realizes 26 (shape 26 3 6 49 8) :=
   verify_sound 26 ⟨3,6,49,8⟩ words133.val words133.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words134 : { ws : List ℕ // verify 26 ⟨3,6,48,13⟩ ws = true } :=
   ⟨[7885,1545,13870,657796,746700,679239,166439,22888,139757,
    5978913,12826792,10237105,7724457,18240744,22452374,16069218,10968274,2352402,
@@ -3065,13 +2467,9 @@ private def words134 : { ws : List ℕ // verify 26 ⟨3,6,48,13⟩ ws = true } 
    14721219,19183619,23569588,6971403,5879148,25897476,4697632,26628132,16991815,
    16367797,2392234,24163080,19016153806139344515,898249647554736899567269278090165000375], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case134 : Realizes 26 (shape 26 3 6 48 13) :=
   verify_sound 26 ⟨3,6,48,13⟩ words134.val words134.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words135 : { ws : List ℕ // verify 26 ⟨3,6,47,18⟩ ws = true } :=
   ⟨[11469,1383,22985,48332,467052,630575,737573,643409,89774,
    26329363,8787681,14915127,25833122,11813944,7756104,10000449,1575251,1728259,
@@ -3081,22 +2479,14 @@ private def words135 : { ws : List ℕ // verify 26 ⟨3,6,47,18⟩ ws = true } 
    8529378,19456492,17904815,13392695,19128997,11096376,19665110,10970373,22251888,
    12668672,6035915,180864392471807256186732778,1032459700660403693423789258585802255918], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case135 : Realizes 26 (shape 26 3 6 47 18) :=
   verify_sound 26 ⟨3,6,47,18⟩ words135.val words135.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def keys16 : List Key := [⟨3,4,49,16⟩,⟨3,4,48,21⟩,⟨3,5,50,7⟩,⟨3,5,49,12⟩,⟨3,5,48,17⟩,⟨3,6,49,8⟩,⟨3,6,48,13⟩,⟨3,6,47,18⟩]
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem group16 : ∀ v ∈ keys16, Realizes 26 (shape 26 v.t v.f v.p v.k) :=
   (List.forall_mem_cons.mpr ⟨case128, (List.forall_mem_cons.mpr ⟨case129, (List.forall_mem_cons.mpr ⟨case130, (List.forall_mem_cons.mpr ⟨case131, (List.forall_mem_cons.mpr ⟨case132, (List.forall_mem_cons.mpr ⟨case133, (List.forall_mem_cons.mpr ⟨case134, (List.forall_mem_cons.mpr ⟨case135, (by simp)⟩)⟩)⟩)⟩)⟩)⟩)⟩)⟩)
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words136 : { ws : List ℕ // verify 26 ⟨3,7,48,9⟩ ws = true } :=
   ⟨[10257,19490,12889,726064,98768,106102,366055,535247,416811,
    311567,3328045,7930532,5998965,15418474,26920110,9880238,6808845,17542757,
@@ -3106,13 +2496,9 @@ private def words136 : { ws : List ℕ // verify 26 ⟨3,7,48,9⟩ ws = true } :
    8994421,13322325,20041969,18089419,5557465,25668727,745705,21186976,23211201,
    10768114,4872865,2448852,14407236,4924591258384,1049325731649550454863427343200328844946], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case136 : Realizes 26 (shape 26 3 7 48 9) :=
   verify_sound 26 ⟨3,7,48,9⟩ words136.val words136.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words137 : { ws : List ℕ // verify 26 ⟨3,7,47,14⟩ ws = true } :=
   ⟨[22818,20855,4779,280933,763521,343702,335328,241845,310896,
    592297,20363781,4402953,17452077,3707513,21076241,6858882,8181771,14886977,
@@ -3122,13 +2508,9 @@ private def words137 : { ws : List ℕ // verify 26 ⟨3,7,47,14⟩ ws = true } 
    10257959,15991320,15010978,19031508,25826611,22610314,1334469,21318020,26223985,
    13154675,1163657,6882445,16978106203729320326,818404361885634889387502272746933564034], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case137 : Realizes 26 (shape 26 3 7 47 14) :=
   verify_sound 26 ⟨3,7,47,14⟩ words137.val words137.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words138 : { ws : List ℕ // verify 26 ⟨3,7,46,19⟩ ws = true } :=
   ⟨[24996,180,5642,706848,779856,482424,442867,737384,583304,
    308484,21169613,9518667,21711170,15294225,25582184,14987467,15837572,22274262,
@@ -3138,13 +2520,9 @@ private def words138 : { ws : List ℕ // verify 26 ⟨3,7,46,19⟩ ws = true } 
    11177359,2928321,18221330,19049574,6555300,20044228,26385926,804899,3615469,
    4201840,630466,21848059945575707895612325559,403023820118863822999870678391677161249], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case138 : Realizes 26 (shape 26 3 7 46 19) :=
   verify_sound 26 ⟨3,7,46,19⟩ words138.val words138.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words139 : { ws : List ℕ // verify 26 ⟨3,8,49,0⟩ ws = true } :=
   ⟨[22577,25893,11522,594456,336108,638991,787751,557461,471145,
    592649,315178,8442883,4838825,12139105,18307314,13697185,13121313,3510821,
@@ -3154,13 +2532,9 @@ private def words139 : { ws : List ℕ // verify 26 ⟨3,8,49,0⟩ ws = true } :
    17609015,13797578,8106067,7353621,15451245,21373559,3487828,5727718,5742390,
    23174505,22227982,11155717,22161911,14194831,9980116,659536637139185171366556680040603518536], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case139 : Realizes 26 (shape 26 3 8 49 0) :=
   verify_sound 26 ⟨3,8,49,0⟩ words139.val words139.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words140 : { ws : List ℕ // verify 26 ⟨3,8,47,10⟩ ws = true } :=
   ⟨[4672,4537,1745,495923,76967,416883,334574,840009,561359,
    79218,42095,8470039,18995206,24126241,9053575,24787577,2835063,6366996,
@@ -3170,13 +2544,9 @@ private def words140 : { ws : List ℕ // verify 26 ⟨3,8,47,10⟩ ws = true } 
    23712166,23334036,4285895,16319658,24458833,22496642,4581043,21145264,9950443,
    71220,14847297,20358368,17095079,26852539390409,202388717175242104113662408704044609015], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case140 : Realizes 26 (shape 26 3 8 47 10) :=
   verify_sound 26 ⟨3,8,47,10⟩ words140.val words140.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words141 : { ws : List ℕ // verify 26 ⟨3,8,46,15⟩ ws = true } :=
   ⟨[9453,12334,18127,210176,483986,3621,106830,383148,827776,
    278102,727394,15374454,5706137,22623993,792205,17456277,23731309,7056527,
@@ -3186,13 +2556,9 @@ private def words141 : { ws : List ℕ // verify 26 ⟨3,8,46,15⟩ ws = true } 
    15049353,9623076,2350581,14264085,12696816,17836264,22130279,11231373,3464452,
    19242152,1646022,23119209,27293637929779130389761,450958779669110404118193960896704878897], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case141 : Realizes 26 (shape 26 3 8 46 15) :=
   verify_sound 26 ⟨3,8,46,15⟩ words141.val words141.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words142 : { ws : List ℕ // verify 26 ⟨3,8,45,20⟩ ws = true } :=
   ⟨[11686,9263,1411,794997,840004,187872,810370,629144,538953,
    110329,524887,24823107,15933588,2395686,8459570,21281537,21566670,26845194,
@@ -3202,13 +2568,9 @@ private def words142 : { ws : List ℕ // verify 26 ⟨3,8,45,20⟩ ws = true } 
    19957897,18273739,20648459,15320786,3891847,24323424,18128562,1643125,5473624,
    8160529,2720170,106894495585676434081126359861,696548393969886743632402349135910966541], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case142 : Realizes 26 (shape 26 3 8 45 20) :=
   verify_sound 26 ⟨3,8,45,20⟩ words142.val words142.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words143 : { ws : List ℕ // verify 26 ⟨3,9,47,6⟩ ws = true } :=
   ⟨[12953,19076,8773,539175,502541,107920,215435,197816,433544,
    394499,725536,443147,10893687,23232723,15764023,17616427,17294405,22488431,
@@ -3218,22 +2580,14 @@ private def words143 : { ws : List ℕ // verify 26 ⟨3,9,47,6⟩ ws = true } :
    3803345,24788533,10166282,20209675,1808657,1747083,19169802,22406291,25247329,
    5491252,4689062,9585383,3573998,14762634,679270817,17705345304502823585645131019372829077], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case143 : Realizes 26 (shape 26 3 9 47 6) :=
   verify_sound 26 ⟨3,9,47,6⟩ words143.val words143.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def keys17 : List Key := [⟨3,7,48,9⟩,⟨3,7,47,14⟩,⟨3,7,46,19⟩,⟨3,8,49,0⟩,⟨3,8,47,10⟩,⟨3,8,46,15⟩,⟨3,8,45,20⟩,⟨3,9,47,6⟩]
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem group17 : ∀ v ∈ keys17, Realizes 26 (shape 26 v.t v.f v.p v.k) :=
   (List.forall_mem_cons.mpr ⟨case136, (List.forall_mem_cons.mpr ⟨case137, (List.forall_mem_cons.mpr ⟨case138, (List.forall_mem_cons.mpr ⟨case139, (List.forall_mem_cons.mpr ⟨case140, (List.forall_mem_cons.mpr ⟨case141, (List.forall_mem_cons.mpr ⟨case142, (List.forall_mem_cons.mpr ⟨case143, (by simp)⟩)⟩)⟩)⟩)⟩)⟩)⟩)⟩)
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words144 : { ws : List ℕ // verify 26 ⟨3,9,46,11⟩ ws = true } :=
   ⟨[233,9977,23906,157174,153144,461975,565935,416344,273874,
    211281,178731,207234,24130674,20335108,3878583,10559977,10038485,2692303,
@@ -3243,13 +2597,9 @@ private def words144 : { ws : List ℕ // verify 26 ⟨3,9,46,11⟩ ws = true } 
    5680183,2241209,13897273,23324120,17844268,17280008,22631160,17862994,1361039,
    792866,22761989,9056042,15116904,22168613487564120,401958600819406286514289418683635014693], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case144 : Realizes 26 (shape 26 3 9 46 11) :=
   verify_sound 26 ⟨3,9,46,11⟩ words144.val words144.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words145 : { ws : List ℕ // verify 26 ⟨3,9,45,16⟩ ws = true } :=
   ⟨[19875,12466,7447,113321,482678,375096,230916,842066,793711,
    69959,118976,213484,16077604,2767888,15090372,23707992,9193696,11245937,
@@ -3259,13 +2609,9 @@ private def words145 : { ws : List ℕ // verify 26 ⟨3,9,45,16⟩ ws = true } 
    15795750,26857864,19645070,6033781,9617089,24208036,5266727,9983563,8005011,
    26265609,14124373,22136047,242556518583443460771114,565175089891602747053616546063731707248], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case145 : Realizes 26 (shape 26 3 9 45 16) :=
   verify_sound 26 ⟨3,9,45,16⟩ words145.val words145.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words146 : { ws : List ℕ // verify 26 ⟨3,9,44,21⟩ ws = true } :=
   ⟨[15046,5808,24013,662201,431577,12333,577217,353810,702466,
    86342,580166,721058,9015895,22577769,13281794,7947696,8598053,13066546,
@@ -3275,13 +2621,9 @@ private def words146 : { ws : List ℕ // verify 26 ⟨3,9,44,21⟩ ws = true } 
    23876877,10538518,5472769,12717066,12949527,12083405,19664043,15207778,376404,
    18899577,1641897,3074100158832517624742930753719,229447139626207994399387795817103472774], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case146 : Realizes 26 (shape 26 3 9 44 21) :=
   verify_sound 26 ⟨3,9,44,21⟩ words146.val words146.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words147 : { ws : List ℕ // verify 26 ⟨3,10,46,7⟩ ws = true } :=
   ⟨[464,22921,18765,465188,663621,430727,791330,121401,499915,
    77939,83376,401555,643851,26237077,16420425,10497614,16335968,1267301,
@@ -3291,13 +2633,9 @@ private def words147 : { ws : List ℕ // verify 26 ⟨3,10,46,7⟩ ws = true } 
    4274913,6425890,3616007,7874770,26812589,18209356,22591724,24947776,21714345,
    1686698,4612786,14387854,15968944,21388971,12068251024,113590909583628200150443454847575732577], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case147 : Realizes 26 (shape 26 3 10 46 7) :=
   verify_sound 26 ⟨3,10,46,7⟩ words147.val words147.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words148 : { ws : List ℕ // verify 26 ⟨3,10,45,12⟩ ws = true } :=
   ⟨[24236,13515,25299,498827,362664,764014,437012,302790,309331,
    631566,698066,738094,657943,378629,19014017,5911331,7784725,7388480,
@@ -3307,13 +2645,9 @@ private def words148 : { ws : List ℕ // verify 26 ⟨3,10,45,12⟩ ws = true }
    5947410,12728363,5780014,9047255,16357170,24269137,22140942,25711211,8425762,
    4411893,9929329,6703393,17111122,585679665317192801,313134941796322039852874322110654615640], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case148 : Realizes 26 (shape 26 3 10 45 12) :=
   verify_sound 26 ⟨3,10,45,12⟩ words148.val words148.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words149 : { ws : List ℕ // verify 26 ⟨3,10,44,17⟩ ws = true } :=
   ⟨[18501,24321,12488,299507,317650,526613,53605,410738,543849,
    794663,238980,504145,598481,26630473,23175793,612711,14453522,3520142,
@@ -3323,13 +2657,9 @@ private def words149 : { ws : List ℕ // verify 26 ⟨3,10,44,17⟩ ws = true }
    15731058,15378661,22272420,14832344,17138071,13873336,6395298,24588384,4479786,
    15843929,20993463,10500628,29140220883994874478725164,434216860139774572219449484706560628888], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case149 : Realizes 26 (shape 26 3 10 44 17) :=
   verify_sound 26 ⟨3,10,44,17⟩ words149.val words149.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words150 : { ws : List ℕ // verify 26 ⟨4,0,53,9⟩ ws = true } :=
   ⟨[6425,15052,15417,13093,1791117,15521298,14112335,25907747,7785104,
    13802776,21316206,10215584,6362851,17607830,4214513,26348724,9558192,5527569,
@@ -3339,13 +2669,9 @@ private def words150 : { ws : List ℕ // verify 26 ⟨4,0,53,9⟩ ws = true } :
    10591790,8454608,22131215,1195755,2237496,23279146,13374182,5290218,13295825,
    11997461,11796681,1809418,22508866840716,145724635233281455002033929765230547467], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case150 : Realizes 26 (shape 26 4 0 53 9) :=
   verify_sound 26 ⟨4,0,53,9⟩ words150.val words150.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words151 : { ws : List ℕ // verify 26 ⟨4,0,52,14⟩ ws = true } :=
   ⟨[4917,307,8245,7574,6393901,773290,1693442,5652008,3841838,
    3956172,6327606,17442150,9019107,8392276,15735188,11185393,23669261,16089542,
@@ -3355,22 +2681,14 @@ private def words151 : { ws : List ℕ // verify 26 ⟨4,0,52,14⟩ ws = true } 
    5774993,18468934,18309138,12933235,18272469,17424546,1380882,7651816,19637304,
    4926503,5540430,814381430370202892591,396677852048890693203711759988149577272], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case151 : Realizes 26 (shape 26 4 0 52 14) :=
   verify_sound 26 ⟨4,0,52,14⟩ words151.val words151.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def keys18 : List Key := [⟨3,9,46,11⟩,⟨3,9,45,16⟩,⟨3,9,44,21⟩,⟨3,10,46,7⟩,⟨3,10,45,12⟩,⟨3,10,44,17⟩,⟨4,0,53,9⟩,⟨4,0,52,14⟩]
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem group18 : ∀ v ∈ keys18, Realizes 26 (shape 26 v.t v.f v.p v.k) :=
   (List.forall_mem_cons.mpr ⟨case144, (List.forall_mem_cons.mpr ⟨case145, (List.forall_mem_cons.mpr ⟨case146, (List.forall_mem_cons.mpr ⟨case147, (List.forall_mem_cons.mpr ⟨case148, (List.forall_mem_cons.mpr ⟨case149, (List.forall_mem_cons.mpr ⟨case150, (List.forall_mem_cons.mpr ⟨case151, (by simp)⟩)⟩)⟩)⟩)⟩)⟩)⟩)⟩)
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words152 : { ws : List ℕ // verify 26 ⟨4,0,51,19⟩ ws = true } :=
   ⟨[21863,1265,6163,9816,12631460,26295012,26395856,21584281,26731144,
    5771014,5286627,12083473,21106338,1114841,22749322,25804949,10800301,3737226,
@@ -3380,13 +2698,9 @@ private def words152 : { ws : List ℕ // verify 26 ⟨4,0,51,19⟩ ws = true } 
    8901165,24627457,11852868,5911146,26580711,20677142,18619727,23528077,9846118,
    23215330,11278468795829220800656847010,788757938128710198364457198266661213966], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case152 : Realizes 26 (shape 26 4 0 51 19) :=
   verify_sound 26 ⟨4,0,51,19⟩ words152.val words152.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words153 : { ws : List ℕ // verify 26 ⟨4,1,54,0⟩ ws = true } :=
   ⟨[11474,14609,23787,23008,377903,8758773,9541414,5754966,4999500,
    22816146,26974474,12081197,20030033,21117505,20976328,12230446,1520743,1671845,
@@ -3396,13 +2710,9 @@ private def words153 : { ws : List ℕ // verify 26 ⟨4,1,54,0⟩ ws = true } :
    1131139,21430629,24186994,2514969,14161519,13719268,15945144,18634964,5718824,
    7736333,11577049,6859221,13132020,13272837,671438839391684270793214781115952717250], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case153 : Realizes 26 (shape 26 4 1 54 0) :=
   verify_sound 26 ⟨4,1,54,0⟩ words153.val words153.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words154 : { ws : List ℕ // verify 26 ⟨4,1,52,10⟩ ws = true } :=
   ⟨[5870,8742,20553,9998,746993,25928047,25766101,12238964,7900489,
    15969061,1278022,5296881,26452608,1544400,24360533,19015464,6306476,20289105,
@@ -3412,13 +2722,9 @@ private def words154 : { ws : List ℕ // verify 26 ⟨4,1,52,10⟩ ws = true } 
    8479885,2330735,4732243,5777432,3751221,19283705,24187602,367382,22586372,
    5980524,15421650,5575042,298713144221080,955994192144330638189455008834616608202], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case154 : Realizes 26 (shape 26 4 1 52 10) :=
   verify_sound 26 ⟨4,1,52,10⟩ words154.val words154.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words155 : { ws : List ℕ // verify 26 ⟨4,1,51,15⟩ ws = true } :=
   ⟨[8737,9913,9297,25127,712115,14426454,12636875,1286553,5312752,
    5803597,5522039,20105890,5577131,3674473,20230388,7459616,3203533,3427563,
@@ -3428,13 +2734,9 @@ private def words155 : { ws : List ℕ // verify 26 ⟨4,1,51,15⟩ ws = true } 
    3768810,10163856,24132120,8589099,12931426,16794969,6297399,21562502,16384677,
    22550831,9144025,30034948418452832520237,1037482370074899494586061739702078379221], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case155 : Realizes 26 (shape 26 4 1 51 15) :=
   verify_sound 26 ⟨4,1,51,15⟩ words155.val words155.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words156 : { ws : List ℕ // verify 26 ⟨4,1,50,20⟩ ws = true } :=
   ⟨[17091,1259,6477,111,449319,24618370,7487544,19074731,20235384,
    21061810,16848262,8506597,21079488,24139176,25366834,23285128,14736967,12261004,
@@ -3444,13 +2746,9 @@ private def words156 : { ws : List ℕ // verify 26 ⟨4,1,50,20⟩ ws = true } 
    17538389,13278518,11981143,18920206,5880512,15336579,5736913,9783705,22660430,
    26685941,859791179047558984300864347255,639774707742589425482926286951155392787], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case156 : Realizes 26 (shape 26 4 1 50 20) :=
   verify_sound 26 ⟨4,1,50,20⟩ words156.val words156.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words157 : { ws : List ℕ // verify 26 ⟨4,2,52,6⟩ ws = true } :=
   ⟨[10350,23000,20888,19649,89328,332281,25242255,18206232,15049282,
    19402432,6686999,8162306,4639494,22186614,18003250,13285546,6952320,22143274,
@@ -3460,13 +2758,9 @@ private def words157 : { ws : List ℕ // verify 26 ⟨4,2,52,6⟩ ws = true } :
    20185773,17272107,17979469,5482209,14014777,16155148,20258185,13983988,4511095,
    8507024,7479777,9985504,1762929,628530276,663866617820363169124341605639597244617], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case157 : Realizes 26 (shape 26 4 2 52 6) :=
   verify_sound 26 ⟨4,2,52,6⟩ words157.val words157.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words158 : { ws : List ℕ // verify 26 ⟨4,2,51,11⟩ ws = true } :=
   ⟨[18801,3472,21295,26221,561455,201956,21700136,4917497,23398403,
    14975585,8112916,25300206,10245207,10799205,5931410,1807913,23384524,11146596,
@@ -3476,13 +2770,9 @@ private def words158 : { ws : List ℕ // verify 26 ⟨4,2,51,11⟩ ws = true } 
    8606264,5541240,20419847,20582156,11842024,8533570,8039480,11605814,5679126,
    26531082,22065486,2744845,7556382006444771,400952371535958950723785075775217910119], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case158 : Realizes 26 (shape 26 4 2 51 11) :=
   verify_sound 26 ⟨4,2,51,11⟩ words158.val words158.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words159 : { ws : List ℕ // verify 26 ⟨4,2,50,16⟩ ws = true } :=
   ⟨[26069,11040,12873,9304,768051,428662,23244524,10641774,13281492,
    3317184,2608677,4575415,14985748,20256519,16977394,4427212,8959443,318502,
@@ -3492,22 +2782,14 @@ private def words159 : { ws : List ℕ // verify 26 ⟨4,2,50,16⟩ ws = true } 
    13785383,17899073,19357809,22275371,21468376,22137175,14140563,15997633,21583364,
    23634983,10071759,317640487254769832014328,189695788418492805172871369079439690479], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case159 : Realizes 26 (shape 26 4 2 50 16) :=
   verify_sound 26 ⟨4,2,50,16⟩ words159.val words159.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def keys19 : List Key := [⟨4,0,51,19⟩,⟨4,1,54,0⟩,⟨4,1,52,10⟩,⟨4,1,51,15⟩,⟨4,1,50,20⟩,⟨4,2,52,6⟩,⟨4,2,51,11⟩,⟨4,2,50,16⟩]
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem group19 : ∀ v ∈ keys19, Realizes 26 (shape 26 v.t v.f v.p v.k) :=
   (List.forall_mem_cons.mpr ⟨case152, (List.forall_mem_cons.mpr ⟨case153, (List.forall_mem_cons.mpr ⟨case154, (List.forall_mem_cons.mpr ⟨case155, (List.forall_mem_cons.mpr ⟨case156, (List.forall_mem_cons.mpr ⟨case157, (List.forall_mem_cons.mpr ⟨case158, (List.forall_mem_cons.mpr ⟨case159, (by simp)⟩)⟩)⟩)⟩)⟩)⟩)⟩)⟩)
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words160 : { ws : List ℕ // verify 26 ⟨4,2,49,21⟩ ws = true } :=
   ⟨[8746,20869,15699,26097,375225,209037,14159616,15917378,26921600,
    19097312,5933699,8075545,22270319,19016782,15240874,14001546,9656985,16780069,
@@ -3517,13 +2799,9 @@ private def words160 : { ws : List ℕ // verify 26 ⟨4,2,49,21⟩ ws = true } 
    205590,2308791,17450216,10183717,3904585,7818499,3515059,10224967,9119749,
    5456459,19907662743212799867968061968855,697538679619880135461733479971874200726], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case160 : Realizes 26 (shape 26 4 2 49 21) :=
   verify_sound 26 ⟨4,2,49,21⟩ words160.val words160.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words161 : { ws : List ℕ // verify 26 ⟨4,3,51,7⟩ ws = true } :=
   ⟨[552,313,22040,22884,483440,272565,234857,21285030,25431857,
    3332686,8784496,8839787,24947281,6444146,15350820,8080849,23409005,5871949,
@@ -3533,13 +2811,9 @@ private def words161 : { ws : List ℕ // verify 26 ⟨4,3,51,7⟩ ws = true } :
    24729140,26610930,21423147,2756344,13730896,13670882,21708952,9853041,1294341,
    26854530,6757996,8100377,19142273,22631191116,979080486305615574347771743898300881704], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case161 : Realizes 26 (shape 26 4 3 51 7) :=
   verify_sound 26 ⟨4,3,51,7⟩ words161.val words161.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words162 : { ws : List ℕ // verify 26 ⟨4,3,50,12⟩ ws = true } :=
   ⟨[7340,3604,20840,14065,186073,213003,104879,23409124,12011277,
    6570404,14945418,20026577,8038568,1495529,19608696,15765175,2385107,22549965,
@@ -3549,13 +2823,9 @@ private def words162 : { ws : List ℕ // verify 26 ⟨4,3,50,12⟩ ws = true } 
    26806785,12635296,14797161,24316313,11083779,1704406,18169056,6896140,3389046,
    13285416,16452000,10683479,842334116001666072,73467836674896599146839609534730856071], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case162 : Realizes 26 (shape 26 4 3 50 12) :=
   verify_sound 26 ⟨4,3,50,12⟩ words162.val words162.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words163 : { ws : List ℕ // verify 26 ⟨4,3,49,17⟩ ws = true } :=
   ⟨[8577,9889,3819,7244,535310,702163,778854,3768648,14977625,
    19142801,8773809,22481238,20468017,5759648,22552057,14794123,1288879,15991376,
@@ -3565,13 +2835,9 @@ private def words163 : { ws : List ℕ // verify 26 ⟨4,3,49,17⟩ ws = true } 
    5856555,14295105,4506305,24754735,1718416,21351812,17914644,10652173,2809112,
    25736323,12062114,25027380653066691556708138,954603966465876251441152288645594202887], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case163 : Realizes 26 (shape 26 4 3 49 17) :=
   verify_sound 26 ⟨4,3,49,17⟩ words163.val words163.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words164 : { ws : List ℕ // verify 26 ⟨4,4,50,8⟩ ws = true } :=
   ⟨[5362,18066,3245,25927,229506,462604,140953,839430,3475076,
    8539791,6838698,12944695,807379,22170137,1119605,4928077,11548343,13425728,
@@ -3581,13 +2847,9 @@ private def words164 : { ws : List ℕ // verify 26 ⟨4,4,50,8⟩ ws = true } :
    15220498,15507573,11013422,18033896,23179017,24371890,21699136,13126729,25308737,
    26238230,3817729,20351477,10500849,554406031041,539251530247037046763114838510977947110], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case164 : Realizes 26 (shape 26 4 4 50 8) :=
   verify_sound 26 ⟨4,4,50,8⟩ words164.val words164.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words165 : { ws : List ℕ // verify 26 ⟨4,4,49,13⟩ ws = true } :=
   ⟨[1227,14081,2772,20707,6549,80932,237942,16433,1728803,
    19151043,1232264,25411971,7394857,17292435,22751731,2279763,13703907,3319957,
@@ -3597,13 +2859,9 @@ private def words165 : { ws : List ℕ // verify 26 ⟨4,4,49,13⟩ ws = true } 
    19095904,20996819,17908087,18665836,8887652,478265,22394967,9442711,13833491,
    24716737,12888118,25792306,10853772047279601764,786119937192855125347280025163203119340], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case165 : Realizes 26 (shape 26 4 4 49 13) :=
   verify_sound 26 ⟨4,4,49,13⟩ words165.val words165.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words166 : { ws : List ℕ // verify 26 ⟨4,4,48,18⟩ ws = true } :=
   ⟨[16057,19500,10392,19767,444512,241965,429711,58950,5891214,
    5967337,3515976,13315238,26301763,2672880,21432901,671959,11741849,8753357,
@@ -3613,13 +2871,9 @@ private def words166 : { ws : List ℕ // verify 26 ⟨4,4,48,18⟩ ws = true } 
    2297130,5686762,14458562,24235221,20630030,9473209,21538263,12594222,17072747,
    21407798,12028312,688207336714509974621521411,97228617893845523877811533321897184933], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case166 : Realizes 26 (shape 26 4 4 48 18) :=
   verify_sound 26 ⟨4,4,48,18⟩ words166.val words166.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words167 : { ws : List ℕ // verify 26 ⟨4,5,49,9⟩ ws = true } :=
   ⟨[23718,3638,15445,12081,692459,113066,143897,570638,445475,
    5592171,15309217,10226869,25610804,26395040,12263168,10498416,21616942,7359809,
@@ -3629,22 +2883,14 @@ private def words167 : { ws : List ℕ // verify 26 ⟨4,5,49,9⟩ ws = true } :
    12913095,24139969,145134,9439878,4316422,22660422,6410030,7693588,594389,
    10065442,16180984,23909912,3689972,11527929799054,270438834894873394942977089760315236409], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case167 : Realizes 26 (shape 26 4 5 49 9) :=
   verify_sound 26 ⟨4,5,49,9⟩ words167.val words167.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def keys20 : List Key := [⟨4,2,49,21⟩,⟨4,3,51,7⟩,⟨4,3,50,12⟩,⟨4,3,49,17⟩,⟨4,4,50,8⟩,⟨4,4,49,13⟩,⟨4,4,48,18⟩,⟨4,5,49,9⟩]
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem group20 : ∀ v ∈ keys20, Realizes 26 (shape 26 v.t v.f v.p v.k) :=
   (List.forall_mem_cons.mpr ⟨case160, (List.forall_mem_cons.mpr ⟨case161, (List.forall_mem_cons.mpr ⟨case162, (List.forall_mem_cons.mpr ⟨case163, (List.forall_mem_cons.mpr ⟨case164, (List.forall_mem_cons.mpr ⟨case165, (List.forall_mem_cons.mpr ⟨case166, (List.forall_mem_cons.mpr ⟨case167, (by simp)⟩)⟩)⟩)⟩)⟩)⟩)⟩)⟩)
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words168 : { ws : List ℕ // verify 26 ⟨4,5,48,14⟩ ws = true } :=
   ⟨[20840,10643,2788,11716,232793,566794,477301,497298,504116,
    8468807,9804420,7903657,26686224,2470154,4996816,7934501,10980824,2338863,
@@ -3654,13 +2900,9 @@ private def words168 : { ws : List ℕ // verify 26 ⟨4,5,48,14⟩ ws = true } 
    9945497,1770007,341480,24904232,18881968,1489205,13288036,12322867,19444902,
    12106880,9490866,20744756,508640735543594958891,438335511559108484294036857306926060230], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case168 : Realizes 26 (shape 26 4 5 48 14) :=
   verify_sound 26 ⟨4,5,48,14⟩ words168.val words168.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words169 : { ws : List ℕ // verify 26 ⟨4,5,47,19⟩ ws = true } :=
   ⟨[8999,5142,22766,24662,231856,80650,239733,565962,475883,
    3190807,16010922,8993408,11647791,713124,12371238,25430196,13325490,15017537,
@@ -3670,13 +2912,9 @@ private def words169 : { ws : List ℕ // verify 26 ⟨4,5,47,19⟩ ws = true } 
    12081708,16272820,23367873,6035567,4758881,25746723,26612467,17383137,26759370,
    12686575,20177492,29406632048101019083823137159,1040808386838754661528425367839476631979], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case169 : Realizes 26 (shape 26 4 5 47 19) :=
   verify_sound 26 ⟨4,5,47,19⟩ words169.val words169.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words170 : { ws : List ℕ // verify 26 ⟨4,6,50,0⟩ ws = true } :=
   ⟨[24755,24656,17202,10733,366913,333383,433605,733711,86806,
    84360,8559001,9526392,12307215,9849925,1781294,1261676,4949760,24699334,
@@ -3686,13 +2924,9 @@ private def words170 : { ws : List ℕ // verify 26 ⟨4,6,50,0⟩ ws = true } :
    10048996,4832461,108683,11142453,478562,21168313,9962599,19541430,14229557,
    11244784,14823595,14460948,8080917,4267489,18337941,542514598191552795739692967617028113047], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case170 : Realizes 26 (shape 26 4 6 50 0) :=
   verify_sound 26 ⟨4,6,50,0⟩ words170.val words170.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words171 : { ws : List ℕ // verify 26 ⟨4,6,48,10⟩ ws = true } :=
   ⟨[17131,242,8856,12569,504579,664595,788150,459289,285175,
    306867,14828652,15490150,22593127,14439699,11707961,4561378,20025990,16866328,
@@ -3702,13 +2936,9 @@ private def words171 : { ws : List ℕ // verify 26 ⟨4,6,48,10⟩ ws = true } 
    19356856,4592872,20090273,9513111,14395417,18451090,12632214,15223508,11617747,
    78068,22492249,4229824,13130080,163950059947718,1023713967875188645264824020748818670735], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case171 : Realizes 26 (shape 26 4 6 48 10) :=
   verify_sound 26 ⟨4,6,48,10⟩ words171.val words171.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words172 : { ws : List ℕ // verify 26 ⟨4,6,47,15⟩ ws = true } :=
   ⟨[1221,24717,13910,23554,299127,419393,479762,841961,493769,
    200456,26495371,11807303,20748930,1616516,3429585,4706866,16110839,5705344,
@@ -3718,13 +2948,9 @@ private def words172 : { ws : List ℕ // verify 26 ⟨4,6,47,15⟩ ws = true } 
    15839434,20075818,19373129,25696672,18121221,6672815,20586624,15896128,3167862,
    26982469,5645367,15783944,12994223119941670359331,149521583938343196088637001873899002602], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case172 : Realizes 26 (shape 26 4 6 47 15) :=
   verify_sound 26 ⟨4,6,47,15⟩ words172.val words172.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words173 : { ws : List ℕ // verify 26 ⟨4,6,46,20⟩ ws = true } :=
   ⟨[24331,15398,17879,76,43096,179495,3495,37320,81239,
    646952,3184015,21226927,17055298,11752205,15743384,7857237,1597581,24317455,
@@ -3734,13 +2960,9 @@ private def words173 : { ws : List ℕ // verify 26 ⟨4,6,46,20⟩ ws = true } 
    21111862,19977649,20061442,3813721,25277125,7975106,5833379,22531248,1516651,
    6557258,26514771,960852080525338556775300127754,774412464527382846687949101189568378584], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case173 : Realizes 26 (shape 26 4 6 46 20) :=
   verify_sound 26 ⟨4,6,46,20⟩ words173.val words173.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words174 : { ws : List ℕ // verify 26 ⟨4,7,48,6⟩ ws = true } :=
   ⟨[12809,5452,20171,22636,409139,671758,318885,41737,309045,
    729569,613122,11042950,1282133,22534288,26598884,24720632,8067087,21764409,
@@ -3750,13 +2972,9 @@ private def words174 : { ws : List ℕ // verify 26 ⟨4,7,48,6⟩ ws = true } :
    20136649,11144200,1259108,15080787,6375077,23087893,11772365,22041127,3324595,
    7127220,21488883,19553893,20450088,4294157,773363466,14332788186732470546657907596689316329], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case174 : Realizes 26 (shape 26 4 7 48 6) :=
   verify_sound 26 ⟨4,7,48,6⟩ words174.val words174.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words175 : { ws : List ℕ // verify 26 ⟨4,7,47,11⟩ ws = true } :=
   ⟨[19633,22928,21539,18550,308430,368390,82027,734291,310442,
    206228,692997,3806599,14429440,24122801,18324812,23143439,11016311,2331861,
@@ -3766,22 +2984,14 @@ private def words175 : { ws : List ℕ // verify 26 ⟨4,7,47,11⟩ ws = true } 
    12105878,25582784,8479206,18633027,23090982,9584146,4799533,20690601,25216584,
    16158007,9494326,10272427,24188971,8530357797630052,225334600170558827812140767642347887138], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case175 : Realizes 26 (shape 26 4 7 47 11) :=
   verify_sound 26 ⟨4,7,47,11⟩ words175.val words175.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def keys21 : List Key := [⟨4,5,48,14⟩,⟨4,5,47,19⟩,⟨4,6,50,0⟩,⟨4,6,48,10⟩,⟨4,6,47,15⟩,⟨4,6,46,20⟩,⟨4,7,48,6⟩,⟨4,7,47,11⟩]
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem group21 : ∀ v ∈ keys21, Realizes 26 (shape 26 v.t v.f v.p v.k) :=
   (List.forall_mem_cons.mpr ⟨case168, (List.forall_mem_cons.mpr ⟨case169, (List.forall_mem_cons.mpr ⟨case170, (List.forall_mem_cons.mpr ⟨case171, (List.forall_mem_cons.mpr ⟨case172, (List.forall_mem_cons.mpr ⟨case173, (List.forall_mem_cons.mpr ⟨case174, (List.forall_mem_cons.mpr ⟨case175, (by simp)⟩)⟩)⟩)⟩)⟩)⟩)⟩)⟩)
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words176 : { ws : List ℕ // verify 26 ⟨4,7,46,16⟩ ws = true } :=
   ⟨[2663,22017,1195,4719,254297,670467,760521,239713,238740,
    419242,613774,26888360,2299001,24908352,23697904,14870121,9779746,22371443,
@@ -3791,13 +3001,9 @@ private def words176 : { ws : List ℕ // verify 26 ⟨4,7,46,16⟩ ws = true } 
    11554892,4967744,306792,19085314,19596591,24381940,8788118,18124493,20351022,
    13250101,25665632,17209081,699212682678033471694124,1033712976103096609789117525561556715571], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case176 : Realizes 26 (shape 26 4 7 46 16) :=
   verify_sound 26 ⟨4,7,46,16⟩ words176.val words176.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words177 : { ws : List ℕ // verify 26 ⟨4,7,45,21⟩ ws = true } :=
   ⟨[21609,1700,17449,4439,840706,458892,287330,451816,492659,
    763089,789674,9443980,11055343,823672,21605888,5737712,12129320,25410157,
@@ -3807,13 +3013,9 @@ private def words177 : { ws : List ℕ // verify 26 ⟨4,7,45,21⟩ ws = true } 
    23240816,22649415,11753881,22799906,2344585,10688240,18014294,21474597,19575044,
    19976997,17090670,14246849493686076367330812089518,670699614875274447417402870378311726327], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case177 : Realizes 26 (shape 26 4 7 45 21) :=
   verify_sound 26 ⟨4,7,45,21⟩ words177.val words177.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words178 : { ws : List ℕ // verify 26 ⟨4,8,47,7⟩ ws = true } :=
   ⟨[20504,19136,1744,1491,297625,758989,564502,211265,99609,
    809420,662611,15461,12732070,12163778,8086544,5906797,22460524,12259392,
@@ -3823,13 +3025,9 @@ private def words178 : { ws : List ℕ // verify 26 ⟨4,8,47,7⟩ ws = true } :
    1426709,25255497,12674248,26971509,17552684,18416951,16886579,25634315,24462721,
    3937608,2655656,15982344,24531534,14147719,11057414338,480145980385782310282621699147115418962], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case178 : Realizes 26 (shape 26 4 8 47 7) :=
   verify_sound 26 ⟨4,8,47,7⟩ words178.val words178.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words179 : { ws : List ℕ // verify 26 ⟨4,8,46,12⟩ ws = true } :=
   ⟨[10278,4136,16758,16652,779284,759556,768610,248111,320748,
    470134,344489,122375,7660086,13785173,156850,1125996,14111787,1363384,
@@ -3839,13 +3037,9 @@ private def words179 : { ws : List ℕ // verify 26 ⟨4,8,46,12⟩ ws = true } 
    3955265,2281520,14793862,22782763,18343012,18430082,9440884,21718210,11113952,
    11149557,8952310,12094631,2397511,474306285183683335,192048829146811894845117385419370291655], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case179 : Realizes 26 (shape 26 4 8 46 12) :=
   verify_sound 26 ⟨4,8,46,12⟩ words179.val words179.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words180 : { ws : List ℕ // verify 26 ⟨4,8,45,17⟩ ws = true } :=
   ⟨[1380,17480,5687,14739,15634,570069,213292,515754,450153,
    544567,832872,596111,20669578,15049778,22332645,15371917,25508487,25866382,
@@ -3855,13 +3049,9 @@ private def words180 : { ws : List ℕ // verify 26 ⟨4,8,45,17⟩ ws = true } 
    20483360,5001730,8832012,22232769,6849797,5266569,14729475,2458262,3194232,
    9163306,21313203,25891251,29885250980980827326203465,118890683611912715919433863027953391114], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case180 : Realizes 26 (shape 26 4 8 45 17) :=
   verify_sound 26 ⟨4,8,45,17⟩ words180.val words180.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words181 : { ws : List ℕ // verify 26 ⟨4,9,46,8⟩ ws = true } :=
   ⟨[22223,16130,6925,18836,262883,404482,697966,503858,217333,
    481529,515408,22969,286476,4829522,13676325,2798705,17543864,18106539,
@@ -3871,13 +3061,9 @@ private def words181 : { ws : List ℕ // verify 26 ⟨4,9,46,8⟩ ws = true } :
    23673491,7358570,14295241,14247620,9969253,2283617,16896569,4954913,6477075,
    18301071,13980139,2641384,7396997,19093776,495572067415,926975903613218078131296823549282199090], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case181 : Realizes 26 (shape 26 4 9 46 8) :=
   verify_sound 26 ⟨4,9,46,8⟩ words181.val words181.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words182 : { ws : List ℕ // verify 26 ⟨4,9,45,13⟩ ws = true } :=
   ⟨[10390,17196,24896,1166,492101,151893,629157,426739,412689,
    495622,70852,638664,451921,9579737,13739090,15017187,15437410,7524817,
@@ -3887,13 +3073,9 @@ private def words182 : { ws : List ℕ // verify 26 ⟨4,9,45,13⟩ ws = true } 
    8788480,22070384,15996967,23268077,24727649,17965638,21781875,13669748,21182774,
    10226320,13374978,16934634,668377,9734180997370103408,964654455813509650801213376986756592209], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case182 : Realizes 26 (shape 26 4 9 45 13) :=
   verify_sound 26 ⟨4,9,45,13⟩ words182.val words182.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words183 : { ws : List ℕ // verify 26 ⟨4,9,44,18⟩ ws = true } :=
   ⟨[2512,24129,7593,14436,330135,722169,188213,447808,557590,
    498314,377925,631353,774151,5781088,25399788,4934967,5643766,15131946,
@@ -3903,22 +3085,14 @@ private def words183 : { ws : List ℕ // verify 26 ⟨4,9,44,18⟩ ws = true } 
    15060025,13995621,8882410,22333800,3475213,1180236,798006,770342,19703982,
    18486574,6896760,1748105,763138617311993476033424911,450703178077341926012494792408748647638], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case183 : Realizes 26 (shape 26 4 9 44 18) :=
   verify_sound 26 ⟨4,9,44,18⟩ words183.val words183.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def keys22 : List Key := [⟨4,7,46,16⟩,⟨4,7,45,21⟩,⟨4,8,47,7⟩,⟨4,8,46,12⟩,⟨4,8,45,17⟩,⟨4,9,46,8⟩,⟨4,9,45,13⟩,⟨4,9,44,18⟩]
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem group22 : ∀ v ∈ keys22, Realizes 26 (shape 26 v.t v.f v.p v.k) :=
   (List.forall_mem_cons.mpr ⟨case176, (List.forall_mem_cons.mpr ⟨case177, (List.forall_mem_cons.mpr ⟨case178, (List.forall_mem_cons.mpr ⟨case179, (List.forall_mem_cons.mpr ⟨case180, (List.forall_mem_cons.mpr ⟨case181, (List.forall_mem_cons.mpr ⟨case182, (List.forall_mem_cons.mpr ⟨case183, (by simp)⟩)⟩)⟩)⟩)⟩)⟩)⟩)⟩)
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words184 : { ws : List ℕ // verify 26 ⟨4,10,45,9⟩ ws = true } :=
   ⟨[4110,22548,13924,21650,282730,200096,629121,229669,240073,
    572009,747043,510273,452081,549586,278645,13912066,19039916,24953187,
@@ -3928,13 +3102,9 @@ private def words184 : { ws : List ℕ // verify 26 ⟨4,10,45,9⟩ ws = true } 
    3768492,1528616,11971237,16868663,21159697,21277176,6342329,2855461,15980276,
    16036453,1648048,1878089,2600492,11803220,8098713867479,724071466277577883721804925862637864018], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case184 : Realizes 26 (shape 26 4 10 45 9) :=
   verify_sound 26 ⟨4,10,45,9⟩ words184.val words184.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words185 : { ws : List ℕ // verify 26 ⟨4,10,44,14⟩ ws = true } :=
   ⟨[7616,25143,11762,7913,840931,665304,6550,337670,624692,
    441907,367073,264913,377909,45133,21535143,14396501,15910288,13796964,
@@ -3944,13 +3114,9 @@ private def words185 : { ws : List ℕ // verify 26 ⟨4,10,44,14⟩ ws = true }
    16983858,4606521,3856724,803177,21437138,7715205,21726658,9591408,12374021,
    16834691,26228019,22784403,7901558,62822015855536910984,348494801186178878684497109505411614743], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case185 : Realizes 26 (shape 26 4 10 44 14) :=
   verify_sound 26 ⟨4,10,44,14⟩ words185.val words185.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words186 : { ws : List ℕ // verify 26 ⟨4,10,43,19⟩ ws = true } :=
   ⟨[18856,17601,18488,16501,810195,569711,81081,680403,471149,
    774218,645322,201268,536852,85037,4299541,549286,8509845,10804632,
@@ -3960,13 +3126,9 @@ private def words186 : { ws : List ℕ // verify 26 ⟨4,10,43,19⟩ ws = true }
    2578677,22776390,15766856,15963821,18142819,9451660,4513805,2510064,8539440,
    17375023,16468771,25748491,15463811195233030536505213145,1041628094167450773335204219696697292580], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case186 : Realizes 26 (shape 26 4 10 43 19) :=
   verify_sound 26 ⟨4,10,43,19⟩ words186.val words186.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words187 : { ws : List ℕ // verify 26 ⟨5,0,53,6⟩ ws = true } :=
   ⟨[6435,18124,8566,21752,18029,22231426,14834789,22757873,6083137,
    16377142,13872513,5001553,25530671,1346055,8604163,22191848,12050093,25711634,
@@ -3976,13 +3138,9 @@ private def words187 : { ws : List ℕ // verify 26 ⟨5,0,53,6⟩ ws = true } :
    19995424,5326580,13371616,9677518,15984038,12361970,16076500,266947,24514081,
    3618058,7486732,6841386,5642893,59150114,486510005232065693148017803132509326022], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case187 : Realizes 26 (shape 26 5 0 53 6) :=
   verify_sound 26 ⟨5,0,53,6⟩ words187.val words187.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words188 : { ws : List ℕ // verify 26 ⟨5,0,52,11⟩ ws = true } :=
   ⟨[5425,24033,1740,16652,24078,21155052,7624163,8897089,22187064,
    9477635,20032661,15040787,21735460,8952184,24711973,17468205,25338195,14424517,
@@ -3992,13 +3150,9 @@ private def words188 : { ws : List ℕ // verify 26 ⟨5,0,52,11⟩ ws = true } 
    17122341,479788,3802532,6958137,5848450,3743021,1694854,9580661,23268690,
    21611591,8510882,18591222,24254997424773398,962923274584208956836146557069762734852], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case188 : Realizes 26 (shape 26 5 0 52 11) :=
   verify_sound 26 ⟨5,0,52,11⟩ words188.val words188.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words189 : { ws : List ℕ // verify 26 ⟨5,0,51,16⟩ ws = true } :=
   ⟨[6469,24352,23074,14080,26308,7683123,7421603,22457521,4772656,
    17517331,10623617,24467857,18171907,12763587,23387819,7717936,20620075,25577999,
@@ -4008,13 +3162,9 @@ private def words189 : { ws : List ℕ // verify 26 ⟨5,0,51,16⟩ ws = true } 
    3919241,11802214,3296589,24331730,7661167,26810677,10564116,25400898,25638166,
    15906822,24626989,820032307916198151203630,289094328447731250563339110254185662019], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case189 : Realizes 26 (shape 26 5 0 51 16) :=
   verify_sound 26 ⟨5,0,51,16⟩ words189.val words189.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words190 : { ws : List ℕ // verify 26 ⟨5,0,50,21⟩ ws = true } :=
   ⟨[21538,18919,273,1430,11715,3482701,22596227,2557031,17948333,
    12333856,19694752,157044,17571137,13655284,7478029,26565187,17188083,5639944,
@@ -4024,13 +3174,9 @@ private def words190 : { ws : List ℕ // verify 26 ⟨5,0,50,21⟩ ws = true } 
    25633285,4562643,21373518,6939126,18298565,12277043,14900805,4309416,26428777,
    9127558,126756675074852977748826859251,993206275326927282436329372703380542568], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case190 : Realizes 26 (shape 26 5 0 50 21) :=
   verify_sound 26 ⟨5,0,50,21⟩ words190.val words190.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words191 : { ws : List ℕ // verify 26 ⟨5,1,52,7⟩ ws = true } :=
   ⟨[2865,25618,4174,17613,18826,445156,25715991,14870134,12038850,
    8798801,10108467,20415786,19673654,10227342,17090807,17139022,26870372,11977047,
@@ -4040,22 +3186,14 @@ private def words191 : { ws : List ℕ // verify 26 ⟨5,1,52,7⟩ ws = true } :
    16785157,14730261,3882561,15904024,16994018,775276,26684559,14109770,13212933,
    7117943,19028756,19976547,8053300,9110065699,605030058542844525562887170830136614968], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case191 : Realizes 26 (shape 26 5 1 52 7) :=
   verify_sound 26 ⟨5,1,52,7⟩ words191.val words191.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def keys23 : List Key := [⟨4,10,45,9⟩,⟨4,10,44,14⟩,⟨4,10,43,19⟩,⟨5,0,53,6⟩,⟨5,0,52,11⟩,⟨5,0,51,16⟩,⟨5,0,50,21⟩,⟨5,1,52,7⟩]
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem group23 : ∀ v ∈ keys23, Realizes 26 (shape 26 v.t v.f v.p v.k) :=
   (List.forall_mem_cons.mpr ⟨case184, (List.forall_mem_cons.mpr ⟨case185, (List.forall_mem_cons.mpr ⟨case186, (List.forall_mem_cons.mpr ⟨case187, (List.forall_mem_cons.mpr ⟨case188, (List.forall_mem_cons.mpr ⟨case189, (List.forall_mem_cons.mpr ⟨case190, (List.forall_mem_cons.mpr ⟨case191, (by simp)⟩)⟩)⟩)⟩)⟩)⟩)⟩)⟩)
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words192 : { ws : List ℕ // verify 26 ⟨5,1,51,12⟩ ws = true } :=
   ⟨[7796,8610,12323,11795,8327,118504,23437090,664227,11815022,
    10204753,2658505,23308672,2101652,18463318,8735793,1192974,12031794,7095617,
@@ -4065,13 +3203,9 @@ private def words192 : { ws : List ℕ // verify 26 ⟨5,1,51,12⟩ ws = true } 
    12898095,14429253,7754962,1323529,9951012,25217544,11216560,3300687,8588000,
    15253058,15884468,4924021,294599265398571673,873623633209196915278006766809911707659], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case192 : Realizes 26 (shape 26 5 1 51 12) :=
   verify_sound 26 ⟨5,1,51,12⟩ words192.val words192.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words193 : { ws : List ℕ // verify 26 ⟨5,1,50,17⟩ ws = true } :=
   ⟨[6819,23564,16504,3085,24174,108328,21037560,9487751,18660995,
    14887337,25473383,24813185,6350167,9076944,2823562,17907028,16474852,18329645,
@@ -4081,13 +3215,9 @@ private def words193 : { ws : List ℕ // verify 26 ⟨5,1,50,17⟩ ws = true } 
    793063,7453075,1561956,9786416,4918642,20133642,4869136,17426060,21568585,
    20661540,19045430,17884493806926201290995297,655536099269211958731444124023785727347], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case193 : Realizes 26 (shape 26 5 1 50 17) :=
   verify_sound 26 ⟨5,1,50,17⟩ words193.val words193.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words194 : { ws : List ℕ // verify 26 ⟨5,2,51,8⟩ ws = true } :=
   ⟨[25611,16049,2273,8690,4313,463427,138892,14959991,13852839,
    20743431,2500043,1458181,13801764,1595473,3183095,17960160,23505586,14262921,
@@ -4097,13 +3227,9 @@ private def words194 : { ws : List ℕ // verify 26 ⟨5,2,51,8⟩ ws = true } :
    18001401,25274988,17937127,23562673,2796804,17092298,11927699,21345381,7016968,
    13679256,5545491,26753613,22454593,668709439823,67130532256337217944089479717655170744], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case194 : Realizes 26 (shape 26 5 2 51 8) :=
   verify_sound 26 ⟨5,2,51,8⟩ words194.val words194.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words195 : { ws : List ℕ // verify 26 ⟨5,2,50,13⟩ ws = true } :=
   ⟨[17711,19751,14132,3446,5736,795786,689480,7375637,13146784,
    167658,22742316,14260559,26397160,3546688,14385304,15426176,15060473,1608014,
@@ -4113,13 +3239,9 @@ private def words195 : { ws : List ℕ // verify 26 ⟨5,2,50,13⟩ ws = true } 
    24715729,1268235,20717678,22841361,25928198,25636911,7801265,13128234,23248562,
    24426649,26252803,2319923,3077197111794114610,530825971519855029300209815716565225730], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case195 : Realizes 26 (shape 26 5 2 50 13) :=
   verify_sound 26 ⟨5,2,50,13⟩ words195.val words195.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words196 : { ws : List ℕ // verify 26 ⟨5,2,49,18⟩ ws = true } :=
   ⟨[12568,22827,20864,26324,24362,320002,727218,73348,12309252,
    11816608,5865814,24140240,1195330,25658581,2573431,2273397,17898061,6021473,
@@ -4129,13 +3251,9 @@ private def words196 : { ws : List ℕ // verify 26 ⟨5,2,49,18⟩ ws = true } 
    12238983,14819755,512568,13110581,15908917,26848777,6815914,25511662,17839631,
    7812403,24812646,171038895429732584518799817,155000090128807335272331887197727162968], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case196 : Realizes 26 (shape 26 5 2 49 18) :=
   verify_sound 26 ⟨5,2,49,18⟩ words196.val words196.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words197 : { ws : List ℕ // verify 26 ⟨5,3,50,9⟩ ws = true } :=
   ⟨[24140,13105,3346,24589,6322,767280,472212,398984,25723137,
    22789639,24916692,18506414,12944495,23902579,24949863,4417159,17863906,25778439,
@@ -4145,13 +3263,9 @@ private def words197 : { ws : List ℕ // verify 26 ⟨5,3,50,9⟩ ws = true } :
    10511653,2764458,7343789,18418088,6870050,6402519,15740164,9224399,11277422,
    20141764,3486774,5813782,2626837,25437193999369,656155752058562528804889588910563727640], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case197 : Realizes 26 (shape 26 5 3 50 9) :=
   verify_sound 26 ⟨5,3,50,9⟩ words197.val words197.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words198 : { ws : List ℕ // verify 26 ⟨5,3,49,14⟩ ws = true } :=
   ⟨[1177,15372,8289,14592,13426,221739,567478,624136,8475414,
    2151658,11574703,15063245,26824937,14013154,5695086,6012593,19423274,13242026,
@@ -4161,13 +3275,9 @@ private def words198 : { ws : List ℕ // verify 26 ⟨5,3,49,14⟩ ws = true } 
    23900469,5465152,6998243,17237753,6868324,15904324,26922410,25313523,9552933,
    8640818,13047894,12838243,788835572437518656648,267977858996195707549630514460347841295], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case198 : Realizes 26 (shape 26 5 3 49 14) :=
   verify_sound 26 ⟨5,3,49,14⟩ words198.val words198.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words199 : { ws : List ℕ // verify 26 ⟨5,3,48,19⟩ ws = true } :=
   ⟨[20241,5400,14065,6259,6889,178978,238217,375472,8041770,
    15314698,23638538,2811192,11589763,23144498,7425153,1707351,3905193,18166805,
@@ -4177,22 +3287,14 @@ private def words199 : { ws : List ℕ // verify 26 ⟨5,3,48,19⟩ ws = true } 
    4507918,218504,15745138,20622416,5460736,17385256,23381216,2698529,16359508,
    11981271,5284395,30526915851146764792839388545,47543512466097855153151225566508822993], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case199 : Realizes 26 (shape 26 5 3 48 19) :=
   verify_sound 26 ⟨5,3,48,19⟩ words199.val words199.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def keys24 : List Key := [⟨5,1,51,12⟩,⟨5,1,50,17⟩,⟨5,2,51,8⟩,⟨5,2,50,13⟩,⟨5,2,49,18⟩,⟨5,3,50,9⟩,⟨5,3,49,14⟩,⟨5,3,48,19⟩]
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem group24 : ∀ v ∈ keys24, Realizes 26 (shape 26 v.t v.f v.p v.k) :=
   (List.forall_mem_cons.mpr ⟨case192, (List.forall_mem_cons.mpr ⟨case193, (List.forall_mem_cons.mpr ⟨case194, (List.forall_mem_cons.mpr ⟨case195, (List.forall_mem_cons.mpr ⟨case196, (List.forall_mem_cons.mpr ⟨case197, (List.forall_mem_cons.mpr ⟨case198, (List.forall_mem_cons.mpr ⟨case199, (by simp)⟩)⟩)⟩)⟩)⟩)⟩)⟩)⟩)
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words200 : { ws : List ℕ // verify 26 ⟨5,4,51,0⟩ ws = true } :=
   ⟨[14472,24332,1195,4899,134,282328,460045,470262,708081,
    23365045,23500116,7492977,7015714,1463539,17847831,1722498,16107562,2121080,
@@ -4202,13 +3304,9 @@ private def words200 : { ws : List ℕ // verify 26 ⟨5,4,51,0⟩ ws = true } :
    16125382,9969991,18973901,20070424,2474643,16003396,20141861,26696758,11545257,
    21147896,21281387,19675462,19056234,22781519,9058902,851641981468033887151059610759230270745], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case200 : Realizes 26 (shape 26 5 4 51 0) :=
   verify_sound 26 ⟨5,4,51,0⟩ words200.val words200.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words201 : { ws : List ℕ // verify 26 ⟨5,4,49,10⟩ ws = true } :=
   ⟨[13992,13955,3374,22227,23956,761240,25108,76528,366733,
    2796145,2767429,10047731,2563245,15969593,17865206,4777571,18004295,15230056,
@@ -4218,13 +3316,9 @@ private def words201 : { ws : List ℕ // verify 26 ⟨5,4,49,10⟩ ws = true } 
    2249324,14270471,4539097,25502101,20063782,8900790,20711144,18319000,1313366,
    16944617,3198424,1367065,4790920,659796106874229,662095795612708289099322130658845181683], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case201 : Realizes 26 (shape 26 5 4 49 10) :=
   verify_sound 26 ⟨5,4,49,10⟩ words201.val words201.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words202 : { ws : List ℕ // verify 26 ⟨5,4,48,15⟩ ws = true } :=
   ⟨[5408,6585,232,623,358,320161,267993,284888,16856,
    17873139,580981,16341634,9636300,5352848,16908870,14788104,1549732,6408965,
@@ -4234,13 +3328,9 @@ private def words202 : { ws : List ℕ // verify 26 ⟨5,4,48,15⟩ ws = true } 
    7376394,22489101,1315142,19259917,26877109,13308281,10117538,20067046,21251364,
    13275937,22267587,1720408,23304234700870424966872,73762200930094915561802953030239470661], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case202 : Realizes 26 (shape 26 5 4 48 15) :=
   verify_sound 26 ⟨5,4,48,15⟩ words202.val words202.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words203 : { ws : List ℕ // verify 26 ⟨5,4,47,20⟩ ws = true } :=
   ⟨[2318,11973,13441,22128,2183,598177,771085,495929,611652,
    11328643,14822932,23774639,12636519,658712,5463827,8436502,386325,16864045,
@@ -4250,13 +3340,9 @@ private def words203 : { ws : List ℕ // verify 26 ⟨5,4,47,20⟩ ws = true } 
    9487731,21273655,13853198,9930093,19928134,5996748,3347155,8786708,16813516,
    17059058,25668331,799095928832316662216973000716,605214310197842851197530332290945851877], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case203 : Realizes 26 (shape 26 5 4 47 20) :=
   verify_sound 26 ⟨5,4,47,20⟩ words203.val words203.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words204 : { ws : List ℕ // verify 26 ⟨5,5,49,6⟩ ws = true } :=
   ⟨[13396,25207,16740,12554,25836,218272,361997,249366,565678,
    114935,3705451,16553187,19406897,6623348,16107809,4921505,17289685,25661859,
@@ -4266,13 +3352,9 @@ private def words204 : { ws : List ℕ // verify 26 ⟨5,5,49,6⟩ ws = true } :
    6006383,11272901,7657184,8469236,22463890,21506116,23531314,25201842,21567873,
    8509510,12229972,7062531,20200673,6785427,387096711,1031796008225547535010102297947539099810], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case204 : Realizes 26 (shape 26 5 5 49 6) :=
   verify_sound 26 ⟨5,5,49,6⟩ words204.val words204.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words205 : { ws : List ℕ // verify 26 ⟨5,5,48,11⟩ ws = true } :=
   ⟨[3300,5489,3269,24649,10452,702727,321194,208399,113460,
    36614,1773941,24923641,7842905,13777110,18657581,21416015,12755088,25743872,
@@ -4282,13 +3364,9 @@ private def words205 : { ws : List ℕ // verify 26 ⟨5,5,48,11⟩ ws = true } 
    10926852,15837650,6358832,11243815,25897569,19192037,14704263,22207043,24415788,
    18110485,19673207,18042017,18567207,9864049173380834,283214541741673852963409203725996657673], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case205 : Realizes 26 (shape 26 5 5 48 11) :=
   verify_sound 26 ⟨5,5,48,11⟩ words205.val words205.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words206 : { ws : List ℕ // verify 26 ⟨5,5,47,16⟩ ws = true } :=
   ⟨[10928,5386,13593,22215,12482,625716,157356,6691,155400,
    202320,23605285,16310930,3853551,10034347,22387784,17967321,5651795,6333684,
@@ -4298,13 +3376,9 @@ private def words206 : { ws : List ℕ // verify 26 ⟨5,5,47,16⟩ ws = true } 
    6606194,26380656,12306881,13338641,4229677,4315566,24545769,1477992,13403627,
    7348440,15410693,10495382,891953203560028455326017,66798591499413295002557507590398652753], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case206 : Realizes 26 (shape 26 5 5 47 16) :=
   verify_sound 26 ⟨5,5,47,16⟩ words206.val words206.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words207 : { ws : List ℕ // verify 26 ⟨5,5,46,21⟩ ws = true } :=
   ⟨[9296,4710,6863,16722,17862,502176,688677,824066,296334,
    281344,5475022,400994,17980201,10652071,22525094,9210896,23317036,15316693,
@@ -4314,22 +3388,14 @@ private def words207 : { ws : List ℕ // verify 26 ⟨5,5,46,21⟩ ws = true } 
    22779378,24446577,1326327,2766090,6657635,2245262,17903073,19014240,5290784,
    11953396,11149877,26744469660814479593599012112777,473249939228003008438728817777875273033], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case207 : Realizes 26 (shape 26 5 5 46 21) :=
   verify_sound 26 ⟨5,5,46,21⟩ words207.val words207.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def keys25 : List Key := [⟨5,4,51,0⟩,⟨5,4,49,10⟩,⟨5,4,48,15⟩,⟨5,4,47,20⟩,⟨5,5,49,6⟩,⟨5,5,48,11⟩,⟨5,5,47,16⟩,⟨5,5,46,21⟩]
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem group25 : ∀ v ∈ keys25, Realizes 26 (shape 26 v.t v.f v.p v.k) :=
   (List.forall_mem_cons.mpr ⟨case200, (List.forall_mem_cons.mpr ⟨case201, (List.forall_mem_cons.mpr ⟨case202, (List.forall_mem_cons.mpr ⟨case203, (List.forall_mem_cons.mpr ⟨case204, (List.forall_mem_cons.mpr ⟨case205, (List.forall_mem_cons.mpr ⟨case206, (List.forall_mem_cons.mpr ⟨case207, (by simp)⟩)⟩)⟩)⟩)⟩)⟩)⟩)⟩)
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words208 : { ws : List ℕ // verify 26 ⟨5,6,48,7⟩ ws = true } :=
   ⟨[4503,9709,20624,22086,1796,150833,396971,592585,242001,
    739449,269323,12654777,4477106,3464709,7667881,5522095,3357771,16397859,
@@ -4339,13 +3405,9 @@ private def words208 : { ws : List ℕ // verify 26 ⟨5,6,48,7⟩ ws = true } :
    26845198,24157554,13765240,20678902,26710039,296109,12589522,18240769,6045227,
    15393317,2429392,18891865,22761849,17143853,3693758029,517506623091769557504697639496385059366], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case208 : Realizes 26 (shape 26 5 6 48 7) :=
   verify_sound 26 ⟨5,6,48,7⟩ words208.val words208.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words209 : { ws : List ℕ // verify 26 ⟨5,6,47,12⟩ ws = true } :=
   ⟨[2838,7715,1208,7769,22129,498306,110317,495891,74261,
    372788,66342,20300871,19281954,19176896,7396533,24258002,10986130,26887298,
@@ -4355,13 +3417,9 @@ private def words209 : { ws : List ℕ // verify 26 ⟨5,6,47,12⟩ ws = true } 
    6874227,11160611,26743881,13247494,24688294,9788693,6458667,8995526,10686480,
    13088467,10084817,11043502,23641866,925687088252588075,1010511044859889142126317004812976457525], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case209 : Realizes 26 (shape 26 5 6 47 12) :=
   verify_sound 26 ⟨5,6,47,12⟩ words209.val words209.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words210 : { ws : List ℕ // verify 26 ⟨5,6,46,17⟩ ws = true } :=
   ⟨[650,12554,3725,12313,24727,137897,35059,727335,115125,
    11830,796050,25352288,11285508,11622440,4659313,21387399,4709746,16934112,
@@ -4371,13 +3429,9 @@ private def words210 : { ws : List ℕ // verify 26 ⟨5,6,46,17⟩ ws = true } 
    20359920,1288663,1722790,14759648,6929039,16300551,2872070,18959701,10537702,
    17891911,24761745,8404274,10288509289478419441793383,554468872495161762711936318426018188758], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case210 : Realizes 26 (shape 26 5 6 46 17) :=
   verify_sound 26 ⟨5,6,46,17⟩ words210.val words210.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words211 : { ws : List ℕ // verify 26 ⟨5,7,47,8⟩ ws = true } :=
   ⟨[16553,17735,12609,25195,6410,825472,599697,154988,706038,
    833739,530743,695432,8576556,7715353,10487982,23192714,21104198,3506353,
@@ -4387,13 +3441,9 @@ private def words211 : { ws : List ℕ // verify 26 ⟨5,7,47,8⟩ ws = true } :
    728355,1566439,16033864,11322787,13375571,13306647,2539863,12059245,22340045,
    9806402,15937639,11080757,22793251,25873645,118755182276,153140885327763673464232062798826357775], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case211 : Realizes 26 (shape 26 5 7 47 8) :=
   verify_sound 26 ⟨5,7,47,8⟩ words211.val words211.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words212 : { ws : List ℕ // verify 26 ⟨5,7,46,13⟩ ws = true } :=
   ⟨[15541,22539,8550,10883,623,188867,173846,248019,669712,
    123383,572525,312907,14134438,15403225,8004751,2590384,1494088,24368418,
@@ -4403,13 +3453,9 @@ private def words212 : { ws : List ℕ // verify 26 ⟨5,7,46,13⟩ ws = true } 
    19532452,17960661,21705809,23599564,24382515,20503992,20461188,16147188,18106784,
    12766562,1878788,5900018,7877419,25046011344296091782,799826609835618616545468923332989944994], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case212 : Realizes 26 (shape 26 5 7 46 13) :=
   verify_sound 26 ⟨5,7,46,13⟩ words212.val words212.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words213 : { ws : List ℕ // verify 26 ⟨5,7,45,18⟩ ws = true } :=
   ⟨[14645,22850,19189,19688,18473,55554,231785,576267,252362,
    832613,172694,284422,16529091,19247239,13187255,14123626,366257,16387818,
@@ -4419,13 +3465,9 @@ private def words213 : { ws : List ℕ // verify 26 ⟨5,7,45,18⟩ ws = true } 
    22463744,7879769,1429635,20364055,20659778,2568689,18179340,12920355,22354063,
    20386150,5472403,6297143,287394189067026425893636910,485524302848651421915142711893939249262], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case213 : Realizes 26 (shape 26 5 7 45 18) :=
   verify_sound 26 ⟨5,7,45,18⟩ words213.val words213.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words214 : { ws : List ℕ // verify 26 ⟨5,8,46,9⟩ ws = true } :=
   ⟨[4391,8930,19685,10374,6945,266720,351028,577830,280363,
    593642,345760,24073,701699,16123467,22432266,21087456,9772623,5823861,
@@ -4435,13 +3477,9 @@ private def words214 : { ws : List ℕ // verify 26 ⟨5,8,46,9⟩ ws = true } :
    14125105,10918542,21412472,6666296,3597043,16456752,23385363,14697144,2938610,
    8587653,7410260,13697430,14386663,644677,4984680365260,1045172746213939518594592491795828092305], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case214 : Realizes 26 (shape 26 5 8 46 9) :=
   verify_sound 26 ⟨5,8,46,9⟩ words214.val words214.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words215 : { ws : List ℕ // verify 26 ⟨5,8,45,14⟩ ws = true } :=
   ⟨[6956,15602,14960,6185,7682,361016,116352,302230,625841,
    614701,787566,537932,170601,4822098,22651626,26452353,18658410,25899747,
@@ -4451,22 +3489,14 @@ private def words215 : { ws : List ℕ // verify 26 ⟨5,8,45,14⟩ ws = true } 
    10570990,20427424,1664653,21725260,2385048,1597647,19082421,5591232,25566957,
    6423331,20304010,7719360,15338741,594295646113339956299,536703172074219112597240296608622820483], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case215 : Realizes 26 (shape 26 5 8 45 14) :=
   verify_sound 26 ⟨5,8,45,14⟩ words215.val words215.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def keys26 : List Key := [⟨5,6,48,7⟩,⟨5,6,47,12⟩,⟨5,6,46,17⟩,⟨5,7,47,8⟩,⟨5,7,46,13⟩,⟨5,7,45,18⟩,⟨5,8,46,9⟩,⟨5,8,45,14⟩]
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem group26 : ∀ v ∈ keys26, Realizes 26 (shape 26 v.t v.f v.p v.k) :=
   (List.forall_mem_cons.mpr ⟨case208, (List.forall_mem_cons.mpr ⟨case209, (List.forall_mem_cons.mpr ⟨case210, (List.forall_mem_cons.mpr ⟨case211, (List.forall_mem_cons.mpr ⟨case212, (List.forall_mem_cons.mpr ⟨case213, (List.forall_mem_cons.mpr ⟨case214, (List.forall_mem_cons.mpr ⟨case215, (by simp)⟩)⟩)⟩)⟩)⟩)⟩)⟩)⟩)
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words216 : { ws : List ℕ // verify 26 ⟨5,8,44,19⟩ ws = true } :=
   ⟨[2791,171,9805,17807,25232,402997,240236,305177,602454,
    663225,2226,460025,344077,10062244,1233175,2594500,19119758,12846742,
@@ -4476,13 +3506,9 @@ private def words216 : { ws : List ℕ // verify 26 ⟨5,8,44,19⟩ ws = true } 
    20185476,12170935,16959127,9441848,4704519,3278262,26728721,10111798,15783017,
    5540359,15444019,5519481,9113817027206520925230290001,603032521428368408062300465377516741969], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case216 : Realizes 26 (shape 26 5 8 44 19) :=
   verify_sound 26 ⟨5,8,44,19⟩ words216.val words216.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words217 : { ws : List ℕ // verify 26 ⟨5,9,47,0⟩ ws = true } :=
   ⟨[5235,24206,22958,13025,7253,164272,593103,665035,660275,
    50648,2250,492228,310656,313811,15076776,568919,9167274,23343877,
@@ -4492,13 +3518,9 @@ private def words217 : { ws : List ℕ // verify 26 ⟨5,9,47,0⟩ ws = true } :
    6883860,16304153,24565041,3285078,20163638,23266485,24360080,23478891,7658258,
    19052788,21095008,3375313,25531654,11180215,3429153,4810412,767554250791654088840278567123927965386], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case217 : Realizes 26 (shape 26 5 9 47 0) :=
   verify_sound 26 ⟨5,9,47,0⟩ words217.val words217.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words218 : { ws : List ℕ // verify 26 ⟨5,9,45,10⟩ ws = true } :=
   ⟨[9537,15111,12623,24020,3377,459414,828023,107269,238315,
    766089,142055,229676,635973,415174,22846986,21177858,10725126,3859023,
@@ -4508,13 +3530,9 @@ private def words218 : { ws : List ℕ // verify 26 ⟨5,9,45,10⟩ ws = true } 
    8051025,6837298,18099928,5256843,4991407,18203392,16890038,2903044,19259781,
    2790738,3187417,22170925,347954,10269268,684525076289264,403020473524432863623366409395328825605], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case218 : Realizes 26 (shape 26 5 9 45 10) :=
   verify_sound 26 ⟨5,9,45,10⟩ words218.val words218.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words219 : { ws : List ℕ // verify 26 ⟨5,9,44,15⟩ ws = true } :=
   ⟨[5368,3620,2830,8266,1805,393444,369101,8749,466516,
    302764,360591,469195,280601,177907,12258724,12695592,21692486,18470264,
@@ -4524,13 +3542,9 @@ private def words219 : { ws : List ℕ // verify 26 ⟨5,9,44,15⟩ ws = true } 
    3944633,26618443,20207402,11220468,3507731,18206895,19285734,22515032,26509490,
    19572752,13263111,13361358,13712405,17305521514150734384626,536725252750554229626606898653910250774], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case219 : Realizes 26 (shape 26 5 9 44 15) :=
   verify_sound 26 ⟨5,9,44,15⟩ words219.val words219.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words220 : { ws : List ℕ // verify 26 ⟨5,9,43,20⟩ ws = true } :=
   ⟨[13027,26026,14419,8848,3429,788707,15540,198675,564969,
    795182,787680,400870,733478,445719,22087302,16834221,2935501,23324004,
@@ -4540,13 +3554,9 @@ private def words220 : { ws : List ℕ // verify 26 ⟨5,9,43,20⟩ ws = true } 
    21422314,14012545,4669747,730705,13419562,13227121,3344047,21369410,7782130,
    15402597,17515607,13952209,717287164910635503172803254540,236133990475005921724218690675432803847], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case220 : Realizes 26 (shape 26 5 9 43 20) :=
   verify_sound 26 ⟨5,9,43,20⟩ words220.val words220.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words221 : { ws : List ℕ // verify 26 ⟨5,10,45,6⟩ ws = true } :=
   ⟨[4760,22210,20960,2276,5809,835729,413195,730504,311392,
    692690,218223,840236,370467,432721,713075,25906720,24170274,232624,
@@ -4556,13 +3566,9 @@ private def words221 : { ws : List ℕ // verify 26 ⟨5,10,45,6⟩ ws = true } 
    19374829,14682506,22261295,8459911,8399459,2134761,18131617,23661696,7085481,
    4622694,11088569,17177909,23549354,25763532,26227890,488315512,431585409085536900369756120045082759600], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case221 : Realizes 26 (shape 26 5 10 45 6) :=
   verify_sound 26 ⟨5,10,45,6⟩ words221.val words221.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words222 : { ws : List ℕ // verify 26 ⟨5,10,44,11⟩ ws = true } :=
   ⟨[12521,16664,5571,5488,1448,173703,320183,233848,393963,
    761347,810321,540074,789185,7981,602630,21339864,23567915,20235312,
@@ -4572,13 +3578,9 @@ private def words222 : { ws : List ℕ // verify 26 ⟨5,10,44,11⟩ ws = true }
    2919631,4932053,22451523,19014093,6569581,18529858,23400933,20195732,17437717,
    21415395,15773844,13738583,2385569,19582129,144287338993323,144191839078193311961875670617733849266], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case222 : Realizes 26 (shape 26 5 10 44 11) :=
   verify_sound 26 ⟨5,10,44,11⟩ words222.val words222.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words223 : { ws : List ℕ // verify 26 ⟨5,10,43,16⟩ ws = true } :=
   ⟨[25618,5863,1262,24322,10297,432873,634990,313718,509264,
    809226,831556,564760,754957,266988,429326,20164228,14899220,15849874,
@@ -4588,22 +3590,14 @@ private def words223 : { ws : List ℕ // verify 26 ⟨5,10,43,16⟩ ws = true }
    21160428,15514820,15753495,22023345,10784773,23579700,16041418,11257901,10569868,
    7834233,375561,12755465,6471347,892904580403396762221136,822220070066093080241297296324006363511], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case223 : Realizes 26 (shape 26 5 10 43 16) :=
   verify_sound 26 ⟨5,10,43,16⟩ words223.val words223.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def keys27 : List Key := [⟨5,8,44,19⟩,⟨5,9,47,0⟩,⟨5,9,45,10⟩,⟨5,9,44,15⟩,⟨5,9,43,20⟩,⟨5,10,45,6⟩,⟨5,10,44,11⟩,⟨5,10,43,16⟩]
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem group27 : ∀ v ∈ keys27, Realizes 26 (shape 26 v.t v.f v.p v.k) :=
   (List.forall_mem_cons.mpr ⟨case216, (List.forall_mem_cons.mpr ⟨case217, (List.forall_mem_cons.mpr ⟨case218, (List.forall_mem_cons.mpr ⟨case219, (List.forall_mem_cons.mpr ⟨case220, (List.forall_mem_cons.mpr ⟨case221, (List.forall_mem_cons.mpr ⟨case222, (List.forall_mem_cons.mpr ⟨case223, (by simp)⟩)⟩)⟩)⟩)⟩)⟩)⟩)⟩)
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def words224 : { ws : List ℕ // verify 26 ⟨5,10,42,21⟩ ws = true } :=
   ⟨[22319,19735,2504,162,8778,288500,778508,109188,336921,
    441014,7782,466304,763046,306809,826934,22252306,5575214,23150689,
@@ -4613,30 +3607,18 @@ private def words224 : { ws : List ℕ // verify 26 ⟨5,10,42,21⟩ ws = true }
    25201460,23701991,12270849,3726360,3883378,10568993,11283575,19976205,20589636,
    12669496,14234256,12303748,27552301457753162331143952947649,303815204788549838035554501890707678324], by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem case224 : Realizes 26 (shape 26 5 10 42 21) :=
   verify_sound 26 ⟨5,10,42,21⟩ words224.val words224.property
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def keys28 : List Key := [⟨5,10,42,21⟩]
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem group28 : ∀ v ∈ keys28, Realizes 26 (shape 26 v.t v.f v.p v.k) :=
   (List.forall_mem_cons.mpr ⟨case224, (by simp)⟩)
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def catalogue : List Key := keys0 ++ (keys1 ++ (keys2 ++ (keys3 ++ (keys4 ++ (keys5 ++ (keys6 ++ (keys7 ++ (keys8 ++ (keys9 ++ (keys10 ++ (keys11 ++ (keys12 ++ (keys13 ++ (keys14 ++ (keys15 ++ (keys16 ++ (keys17 ++ (keys18 ++ (keys19 ++ (keys20 ++ (keys21 ++ (keys22 ++ (keys23 ++ (keys24 ++ (keys25 ++ (keys26 ++ (keys27 ++ (keys28))))))))))))))))))))))))))))
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem exhaustive : keys 26 = catalogue := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 theorem realize {v : Key} (h : v ∈ keys 26) : Realizes 26 (shape 26 v.t v.f v.p v.k) := by
   rw [exhaustive] at h
   simp only [catalogue,List.mem_append] at h

@@ -41,6 +41,10 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Mathlib.Topology.Instances.Matrix
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 100000 in
+section
 
 /-! Disproof of `OeisA113258.conjecture`. -/
 
@@ -59,32 +63,21 @@ namespace OeisA113258
 /- For n at least three, only the first two summands contribute modulo three. -/
 end OeisA113258
 
-
 namespace FactorialSeries
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def partialSum (n : Nat) : Nat → Nat
   | 0 => 0
   | k+1 => partialSum n k + (Nat.factorial (k+1)) ^ (Nat.factorial (n-k))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def term (n : Nat) := partialSum n n
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def summand (n i : Nat) := (Nat.factorial (i+1))^(Nat.factorial (n-i))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem facAtLeastTwo {k : Nat} (hk : 2 ≤ k) : 2 ≤ Nat.factorial k := by
   obtain ⟨t, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
   change 2 ≤ (t+1)*Nat.factorial t
   exact Nat.le_trans hk (Nat.le_mul_of_pos_right _ (Nat.factorial_pos _))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem nextLeFac {k : Nat} (hk : 3 ≤ k) : k+1 ≤ Nat.factorial k := by
   obtain ⟨t, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
   have := Nat.mul_le_mul_left (t+1) (facAtLeastTwo (k := t) (by omega))
@@ -92,8 +85,6 @@ theorem nextLeFac {k : Nat} (hk : 3 ≤ k) : k+1 ≤ Nat.factorial k := by
   omega
 
 /- After the third summand, each exponent shrinks fast enough to offset its larger base. -/
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem summand_le_prev {n i : Nat} (hi : 2 ≤ i) (hin : i+1 < n) :
     summand n (i+1) ≤ summand n i := by
   have b := nextLeFac (k:=i+1) (by omega)
@@ -112,15 +103,11 @@ theorem summand_le_prev {n i : Nat} (hi : 2 ≤ i) (hin : i+1 < n) :
     rw [show (n-(i+1))+1 = n-i by omega]
   rwa [hfac]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem summand_le_third (n t : Nat) (h : t+2<n) : summand n (t+2) ≤ 6^Nat.factorial (n-2) := by
   induction t with
   | zero => exact Nat.le_refl _
   | succ t ih => exact Nat.le_trans (summand_le_prev (i:=t+2) (by omega) (by omega)) (ih (by omega))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem sum_bounds (n t : Nat) (h : t+2≤n) :
     (1 + 2^Nat.factorial (n-1) ≤ partialSum n (t+2)) ∧
     (partialSum n (t+2) ≤ 1 + 2^Nat.factorial (n-1) + t*6^Nat.factorial (n-2)) := by
@@ -137,8 +124,6 @@ theorem sum_bounds (n t : Nat) (h : t+2≤n) :
     omega
 
 /- The second summand dominates, and all other summands fit inside a gap between powers. -/
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem gap_bounds {n : Nat} (hn : 9 ≤ n) :
     2^Nat.factorial (n-1) < term n ∧ term n < 2^Nat.factorial (n-1) + 2^(4*Nat.factorial (n-2)) := by
   obtain ⟨hl,hu⟩ := sum_bounds n (n-2) (by omega)
@@ -163,8 +148,6 @@ theorem gap_bounds {n : Nat} (hn : 9 ≤ n) :
   omega
 
 /- The leading term is an e-th power because e divides (n-1)!, and the next e-th power is too large. -/
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem ne_small_power {n e : Nat} (hn : 9 ≤ n) (he : 2 ≤ e) (hen : e < n) (b : Nat) :
     term n ≠ b^e := by
   obtain ⟨lo,hi⟩ := gap_bounds hn
@@ -199,9 +182,6 @@ theorem ne_small_power {n e : Nat} (hn : 9 ≤ n) (he : 2 ≤ e) (hen : e < n) (
   rw [← hX, heq] at hi
   omega
 
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem partialSum_eq (n t : ℕ) :
     partialSum n t = ∑ i ∈ Finset.range t, (i+1).factorial ^ (n-i).factorial := by
   induction t with
@@ -213,8 +193,6 @@ end FactorialSeries
 namespace OeisA113258
 
 /- For all n ≥ 9, the sequence avoids every nontrivial e-th power for e < n. -/
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem ne_power_of_exponent_lt {n e : ℕ} (hn : 9 ≤ n) (he : 2 ≤ e) (hen : e < n) (b : ℕ) :
     a n ≠ b^e := by
   simpa only [FactorialSeries.term, FactorialSeries.partialSum_eq, a] using
@@ -230,10 +208,6 @@ private theorem FactorialPowers_not_power_of_single_prime_factor {m p b e : ℕ}
   rintro rfl
   exact hs (pow_dvd_pow_of_dvd_of_le (hp.dvd_of_dvd_pow hd) he)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem ne_power_five_to_eight {n b e : ℕ} (lo : 5 ≤ n) (hi : n ≤ 8) (he : 2 ≤ e) :
     a n ≠ b^e := by
   have hs : n = 5 ∨ n = 6 ∨ n = 7 ∨ n = 8 := by omega
@@ -244,8 +218,6 @@ theorem ne_power_five_to_eight {n b e : ℕ} (lo : 5 ≤ n) (hi : n ≤ 8) (he :
   · apply FactorialPowers_not_power_of_single_prime_factor (p:=733) (by decide) _ _ he <;> decide +kernel
 
 /- Any nontrivial power after term four has prime factors of its exponent at least n. -/
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exponent_factors_ge_index {n b e p : ℕ} (hn : 4 < n) (hp : p.Prime) (hd : p ∣ e)
     (he : 2 ≤ e) (ht : a n = b^e) : n ≤ p := by
   by_contra h
@@ -257,12 +229,9 @@ theorem exponent_factors_ge_index {n b e p : ℕ} (hn : 4 < n) (hp : p.Prime) (h
 
 end OeisA113258
 
-
 namespace OeisA113258
 
 /- A single modular witness excludes all p-th powers with the same residue. -/
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exclude_power_by_witness {q p t : ℕ} (hq : q.Prime) (hpq : p ∣ q - 1)
     (ht : (t : ZMod q) ≠ 0) (hw : (t : ZMod q) ^ ((q - 1) / p) ≠ 1)
     (b : ℕ) : t ≠ b ^ p := by
@@ -281,8 +250,6 @@ theorem exclude_power_by_witness {q p t : ℕ} (hq : q.Prime) (hpq : p ∣ q - 1
   exact ZMod.pow_card_sub_one_eq_one hb
 
 /- The exponent bound established in the written argument using Laurent's Corollary 2. -/
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def AnalyticCutoff : Prop :=
   ∀ n p b : ℕ, 9 ≤ n → p.Prime → a n = b^p → p < 6000 ∧ (p < 3000 ∨ n ≤ 100)
 
@@ -290,20 +257,10 @@ def AnalyticCutoff : Prop :=
 end OeisA113258
 end
 
-
-
-
 section
 namespace OeisA113258.PackedCompute
 
 /- Bounded local exponents use natural-number powers directly. Larger exponents split in base 8. -/
-def powerAux (m b : Nat) : Nat → Nat → Nat
-  | 0,e => b^e % m
-  | k+1,e =>
-    if e < 8 then b^e % m else
-      let t := powerAux m b k (e/8)
-      ((t^8 % m) * (b^(e%8) % m)) % m
-
 def power (m b e : Nat) : Nat :=
   Nat.mod (Nat.mul (Nat.pow (Nat.mod (Nat.pow b (Nat.div e 16)) m) 16)
     (Nat.pow b (Nat.mod e 16))) m
@@ -322,12 +279,6 @@ def state (m : Nat) : Nat → Nat × List Nat
   | n+1 => step m (n+1) (state m n)
 
 /- Check a whole interval using the triangular recurrence exactly once per row. -/
-def replay (m : Nat) : Nat → Nat × List Nat → List Nat → Bool
-  | _, _, [] => true
-  | n, st, r::rs =>
-    let next := step m (n+1) st
-    next.2.sum % m == r && replay m (n+1) next rs
-
 end OeisA113258.PackedCompute
 end
 
@@ -340,21 +291,8 @@ def goodResidue (p r q : Nat) : Bool :=
   let t := r % q
   decide (t ≠ 0) && decide (PackedCompute.power q t ((q-1)/p) ≠ 1)
 
-def cells (p : Nat) (qs : List Nat) : Nat → List Nat → Bool
-  | _, [] => true
-  | n, r::rs =>
-    (decide (n < 9 ∨ p < n) || qs.any (goodResidue p r)) && cells p qs (n+1) rs
-
-def checked (start : Nat) (rs : List Nat) (book : Book) : Bool :=
-  book.all (fun entry => cells entry.1 entry.2 start rs)
-
 end OeisA113258.BookCheck
 
-namespace OeisA113258.BookCheck
-theorem checked_append (n : Nat) (rs : List Nat) (b c : Book) :
-    checked n rs (b++c) = (checked n rs b && checked n rs c) := by
-  simp [checked]
-end OeisA113258.BookCheck
 end
 
 section
@@ -369,9 +307,6 @@ def primeKeys (lo hi : Nat) : List Nat :=
   (List.range' lo (hi-lo)).filter primeTrial
 
 /- Arithmetic conditions on the entries of a packed witness table. -/
-def fastValidBook (M : Nat) (book : Book) : Bool :=
-  book.all (fun e => e.2.all (fun q => primeTrial q && decide (e.1 ∣ q-1 ∧ q ∣ M)))
-
 end OeisA113258.BookCheck
 end
 
@@ -391,67 +326,8 @@ theorem validBook_entry {M : ℕ} {book : Book} (h : validBook M book = true)
   have h' := List.all_eq_true.mp (List.all_eq_true.mp h e he) q hq
   simpa using h'
 
-private lemma PackedBookSound_cells_have_witness {p : ℕ} {qs : List ℕ} :
-    ∀ (rs : List ℕ) (start i : ℕ) (hi : i < rs.length),
-    cells p qs start rs = true → 9 ≤ start+i → start+i ≤ p →
-    ∃ q ∈ qs, goodResidue p rs[i] q = true := by
-  intro rs
-  induction rs with
-  | nil => simp
-  | cons r rs ih =>
-    intro start i hi hc hlo hle
-    rw [cells, Bool.and_eq_true] at hc
-    rcases i with _ | i
-    · simp only [Nat.add_zero] at hlo hle
-      have hskip : ¬ (start < 9 ∨ p < start) := by omega
-      have hgood : qs.any (goodResidue p r) = true := by simpa [hskip] using hc.1
-      exact List.any_eq_true.mp hgood
-    · have hi' : i < rs.length := by simpa using hi
-      exact ih (start+1) i hi' hc.2 (by omega) (by omega)
-
 /- Turn an accepted block into the modular witness for an arbitrary sequence
 whose residues agree with the packed entries. -/
-theorem witness_of_checked
-    (hpow : ∀ m b e, PackedCompute.power m b e = b^e % m)
-    {M start n p : ℕ} {book : Book} {rs : List ℕ} {f : ℕ → ℕ}
-    (hcheck : checked start rs book = true) (hvalid : validBook M book = true)
-    (hres : ∀ i : Fin rs.length, f (start+i.val) % M = rs[i.val])
-    (hmem : p ∈ book.map Prod.fst) (hs : start ≤ n) (hne : n < start+rs.length)
-    (h9 : 9 ≤ n) (hnp : n ≤ p) :
-    ∃ q : ℕ, q.Prime ∧ p ∣ q-1 ∧ (f n : ZMod q) ≠ 0 ∧
-      (f n : ZMod q)^((q-1)/p) ≠ 1 := by
-  obtain ⟨e, he, hep⟩ := List.mem_map.mp hmem
-  rcases e with ⟨p',qs⟩
-  change p' = p at hep
-  subst p'
-  have hc : cells p qs start rs = true := List.all_eq_true.mp hcheck _ he
-  have hi : n-start < rs.length := by omega
-  have hn : start + (n-start) = n := by omega
-  obtain ⟨q, hq, hg⟩ := PackedBookSound_cells_have_witness rs start (n-start) hi hc (by omega) (by omega)
-  obtain ⟨hprime, hd, hqM⟩ := validBook_entry hvalid he hq
-  have heq := hres ⟨n-start,hi⟩
-  change f (start+(n-start)) % M = rs[n-start] at heq
-  rw [hn] at heq
-  let t := rs[n-start] % q
-  have ht : t = f n % q := by
-    dsimp [t]
-    rw [← heq, Nat.mod_mod_of_dvd _ hqM]
-  change (decide (t ≠ 0) && decide (PackedCompute.power q t ((q-1)/p) ≠ 1)) = true at hg
-  rw [Bool.and_eq_true] at hg
-  obtain ⟨ht0, ht1⟩ := hg
-  have not0 : t ≠ 0 := of_decide_eq_true ht0
-  have not1 : t^((q-1)/p) % q ≠ 1 := by
-    rw [← hpow]
-    exact of_decide_eq_true ht1
-  have cast_t : (t:ZMod q) = f n := by rw [ht,ZMod.natCast_mod]
-  refine ⟨q,hprime,hd,?_,?_⟩
-  · intro hz
-    exact not0 (ht.trans (Nat.mod_eq_zero_of_dvd ((ZMod.natCast_eq_zero_iff _ _).mp hz)))
-  · intro hz
-    let _ : Fact (1 < q) := ⟨hprime.one_lt⟩
-    rw [← cast_t, ← Nat.cast_pow] at hz
-    exact not1 (by simpa only [ZMod.val_natCast, ZMod.val_one] using congrArg ZMod.val hz)
-
 end OeisA113258.BookCheck
 end
 
@@ -484,36 +360,13 @@ theorem mem_primeKeys {lo hi p : ℕ} :
   · rintro ⟨hle,hlt,hprime⟩
     exact ⟨⟨hle,by omega⟩,hprime⟩
 
-theorem validBook_of_fast {M : ℕ} {book : Book} (h : fastValidBook M book = true) :
-    validBook M book = true := by
-  rw [validBook, List.all_eq_true]
-  intro e he
-  rw [List.all_eq_true]
-  intro q hq
-  have hw := List.all_eq_true.mp (List.all_eq_true.mp h e he) q hq
-  simpa only [Bool.and_eq_true, primeTrial_iff, decide_eq_true_eq] using hw
-
 end OeisA113258.BookCheck
 end
-
 
 section
 namespace OeisA113258.PackedCompute
 
 def seq (n : ℕ) : ℕ := ∑ i ∈ Finset.range n, (i+1).factorial ^ (n-i).factorial
-
-theorem powerAux_eq (m b : ℕ) (k e : ℕ) : powerAux m b k e = b^e % m := by
-  induction k generalizing e with
-  | zero => rfl
-  | succ k ih =>
-    rw [powerAux]
-    split
-    · rfl
-    · rw [ih]
-      dsimp only
-      rw [← Nat.pow_mod, ← Nat.mul_mod, ← pow_mul, ← pow_add]
-      congr 2
-      omega
 
 theorem power_eq (m b e : ℕ) : power m b e = b^e % m := by
   change (((b^(e/16) % m)^16 * b^(e%16)) % m) = _
@@ -572,21 +425,6 @@ theorem state_sum (m n : ℕ) : (state m n).2.sum % m = seq n % m := by
       congr 2 <;> omega
     _ = _ := Equiv.sum_comp Fin.revPerm (fun i : Fin n => (i.val+1).factorial ^ (n-i.val).factorial)
 
-theorem replay_sound {m start : ℕ} {rs : List ℕ}
-    (hr : replay m start (state m start) rs = true) :
-    ∀ i : Fin rs.length, seq (start+i.val+1) % m = rs[i] := by
-  induction rs generalizing start with
-  | nil => intro i; exact Fin.elim0 i
-  | cons r rs ih =>
-    change ((_ == r) && _) = true at hr
-    obtain ⟨head,tail⟩ := Bool.and_eq_true_iff.mp hr
-    have h0 := (state_sum m (start+1)).symm.trans (beq_iff_eq.mp head)
-    intro i
-    refine Fin.cases ?_ (fun j => ?_) i
-    · simpa using h0
-    · have h := ih (start := start+1) tail j
-      simpa [Nat.add_assoc, Nat.add_comm 1, Nat.add_left_comm] using h
-
 end OeisA113258.PackedCompute
 end
 
@@ -597,12 +435,6 @@ abbrev State := Nat × List Nat
 def reduceState (m : Nat) (s : State) : State := (s.1 % m, s.2.map (· % m))
 
 /- Check the residue emitted at each index and the full state passed to the next chunk. -/
-def checkpoint (m : Nat) (last : State) : Nat → State → List Nat → Bool
-  | _, s, [] => s == last
-  | n, s, r::rs =>
-    let t := step m (n+1) s
-    t.2.sum % m == r && checkpoint m last (n+1) t rs
-
 end OeisA113258.PackedCompute
 end
 
@@ -613,50 +445,15 @@ open PackedCompute
 
 /- Compute all residues of a certified block and its outgoing state together.
 The block is traversed once when its result is materialized. -/
-noncomputable def blockResult (m : Nat) : Nat → Nat → State → List Nat × State
-  | 0,_,s => ([],s)
-  | k+1,n,s =>
-    let t := step m (n+1) s
-    let tail := blockResult m k (n+1) t
-    (t.2.sum % m :: tail.1, tail.2)
-
 /- The computed residues and outgoing state always pass the existing
 checkpoint verifier, for every modulus, number of steps, and incoming state. -/
-theorem blockResult_spec (m k n : Nat) (s : State) :
-    (blockResult m k n s).1.length = k ∧
-    checkpoint m (blockResult m k n s).2 n s (blockResult m k n s).1 = true := by
-  induction k generalizing n s with
-  | zero => simp [blockResult,checkpoint]
-  | succ k ih =>
-    obtain ⟨hlen,hrun⟩ := ih (n+1) (step m (n+1) s)
-    simp only [blockResult,List.length_cons, hlen,checkpoint,beq_self_eq_true,Bool.true_and,hrun,and_self]
-
 /- Project the proof attached to a materialized result into the exact two
 hypotheses used by both the initial and subsequent prefix-chain blocks. -/
-theorem verified_block {m k n : Nat} {s : State} {v : List Nat × State}
-    (h : blockResult m k n s = v) :
-    v.1.length = k ∧ checkpoint m v.2 n s v.1 = true := by
-  rw [← h]
-  exact blockResult_spec m k n s
-
 end OeisA113258.Compact
 end
 
 section
 namespace OeisA113258.PackedCompute
-
-theorem checkpoint_sound {m n : Nat} {last : State} {rs : List Nat}
-    (h : checkpoint m last n (state m n) rs = true) :
-    replay m n (state m n) rs = true ∧ state m (n + rs.length) = last := by
-  induction rs generalizing n with
-  | nil => exact ⟨rfl,by simpa using (beq_iff_eq.mp h)⟩
-  | cons r rs ih =>
-    change ((_ == r) && _) = true at h
-    obtain ⟨hhead,htail⟩ := Bool.and_eq_true_iff.mp h
-    obtain ⟨hr,hend⟩ := ih (n:=n+1) htail
-    constructor
-    · exact Bool.and_eq_true_iff.mpr ⟨hhead,hr⟩
-    · simpa [Nat.add_assoc,Nat.add_comm 1] using hend
 
 theorem reduceState_correct {m k : Nat} (h : k ∣ m) (n : Nat) :
     reduceState k (state m n) = state k n := by
@@ -682,9 +479,6 @@ def gcdPrime (q : Nat) : Bool :=
   else primeTrial q
 
 def gcdPrimeKeys (lo hi : Nat) := (List.range' lo (hi-lo)).filter gcdPrime
-def gcdValidBook (M : Nat) (book : Book) :=
-  book.all (fun e => e.2.all (fun q => gcdPrime q && decide (e.1 ∣ q-1 ∧ q ∣ M)))
-
 end OeisA113258.BookCheck
 end
 section
@@ -704,14 +498,10 @@ private theorem GcdPrimeSound_prime_of_coprime_factorial {q k : ℕ} (h2 : 2 ≤
     change q.Coprime k.factorial
     exact hp.coprime_iff_not_dvd.mpr (fun h => (not_le_of_gt hk) (hp.dvd_factorial.mp h))
 
-set_option maxRecDepth 10000 in
 private theorem GcdPrimeSound_fac80_eq : fac80 = Nat.factorial 80 := by decide +kernel
 
-set_option maxRecDepth 10000 in
 private theorem GcdPrimeSound_fac1024_eq : fac1024 = Nat.factorial 1024 := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem gcdPrime_iff {q : ℕ} : gcdPrime q = true ↔ q.Prime := by
   unfold gcdPrime
   split
@@ -726,21 +516,12 @@ theorem gcdPrime_iff {q : ℕ} : gcdPrime q = true ↔ q.Prime := by
     exact GcdPrimeSound_prime_of_coprime_factorial (by omega) (by omega) (by assumption)
   · exact primeTrial_iff
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem gcdPrime_eq : gcdPrime = primeTrial := by
   funext q
   exact Bool.eq_iff_iff.mpr (gcdPrime_iff.trans primeTrial_iff.symm)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem gcdPrimeKeys_eq (lo hi : ℕ) : gcdPrimeKeys lo hi = primeKeys lo hi := by
   simp only [gcdPrimeKeys, primeKeys, gcdPrime_eq]
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem gcdValidBook_eq (M : ℕ) (book : Book) : gcdValidBook M book = fastValidBook M book := by
-  simp only [gcdValidBook, fastValidBook, gcdPrime_eq]
 
 end OeisA113258.BookCheck
 end
@@ -1199,7 +980,6 @@ theorem runRows_sound (b : Book) (m : Nat) (hval : validBook m b = true) :
 end OeisA113258.BookCheck
 end
 
-
 section
 namespace OeisA113258.Interval9To100
 open PackedCompute BookCheck
@@ -1233,16 +1013,10 @@ def checkInterval : Bool :=
     let s0 := advance (m + 1) 8 0 (1 % (m + 1), [])
     (runRows book (m + 1) 92 8 s0).isSome
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem allCells : checkInterval = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem validNoMod : validBookNoMod book = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem keysByGcd : book.map Prod.fst = gcdPrimeKeys 9 6000 := by decide +kernel
 
 theorem certificates_up_to_100 (n p : ℕ) (hn : 9 ≤ n) (h100 : n ≤ 100)
@@ -1595,8 +1369,6 @@ theorem not_power_of_squareResidue {q n : Nat} (hq : q.Prime) (hnq : n < q)
   have hq2 := pow_dvd_pow_of_dvd_of_le (hq.dvd_of_dvd_pow hdiv) hp
   exact hz (Nat.mod_eq_zero_of_dvd (he ▸ hq2))
 
-
-
 end OeisA113258.ValEval
 end
 
@@ -1609,8 +1381,6 @@ end
 
 section
 namespace OeisA113258.ValEval
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem valCheck_sound {n q : Nat} (hp : q.Prime) (hn : n<q) (hc : ValEval.check n q = true)
     {e b : Nat} (he : 2 ≤ e) : seq n ≠ b^e := by
   unfold ValEval.check at hc
@@ -1621,13 +1391,9 @@ theorem valCheck_sound {n q : Nat} (hp : q.Prime) (hn : n<q) (hc : ValEval.check
     apply not_power_of_squareResidue hp hn _ _ he
     · rw [h]; exact Nat.succ_ne_zero _
     · rw [h]; exact Nat.dvd_of_mod_eq_zero hk
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def isPrimeTrial (q : Nat) : Bool :=
   decide (2 ≤ q) && (List.range (q.sqrt+1)).all (fun d => decide (d < 2 ∨ q%d ≠ 0))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem isPrimeTrial_sound {q : Nat} (h : isPrimeTrial q = true) : q.Prime := by
   rcases Bool.and_eq_true_iff.mp h with ⟨h1,h2⟩
   refine Nat.prime_def_le_sqrt.mpr ⟨of_decide_eq_true h1, ?_⟩
@@ -1637,12 +1403,8 @@ theorem isPrimeTrial_sound {q : Nat} (h : isPrimeTrial q = true) : q.Prime := by
   have hr : d<2 ∨ q%d ≠ 0 := of_decide_eq_true this
   exact (hr.resolve_left (by omega)) (Nat.mod_eq_zero_of_dvd hdvd)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def tableWellFormed (xs : List (Nat × Nat)) : Bool :=
   xs.all (fun x => isPrimeTrial x.2 && decide (x.1<x.2))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem notPower_of_valuationTable (rows : List (Nat × Nat))
     (arith : rows.all (fun x => ValEval.check x.1 x.2) = true)
     (domain : tableWellFormed rows = true)
@@ -1654,9 +1416,6 @@ theorem notPower_of_valuationTable (rows : List (Nat × Nat))
   have ht' : q.Prime ∧ n < q := ⟨isPrimeTrial_sound hh.1, of_decide_eq_true hh.2⟩
   exact valCheck_sound ht'.1 ht'.2 ha he
 
-set_option maxRecDepth 100000 in
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem firstValuationTable_correct {n q : Nat} (hmem : (n,q) ∈ ValEval.rows0)
     {e b : Nat} (he : 2 ≤ e) :
     (∑ i ∈ Finset.range n, (i+1).factorial ^ (n-i).factorial) ≠ b^e :=
@@ -4189,48 +3948,7 @@ def Prefix (n m : ℕ) (last : State) : Prop :=
 
 /- The first hundred rows use the separately verified full-range witnesses.
 The packed state is recomputed for the smaller modulus of the late checks. -/
-theorem start {m : ℕ} {last : State} {rs : List ℕ}
-    (hrun : checkpoint m last 0 (reduceState m (1, [])) rs = true)
-    (hlen : rs.length = 100) : Prefix 100 m last := by
-  have hst : reduceState m (1, []) = state m 0 := rfl
-  rw [hst] at hrun
-  obtain ⟨_,hend⟩ := checkpoint_sound hrun
-  rw [Nat.zero_add, hlen] at hend
-  refine ⟨hend, ?_⟩
-  intro k p h9 h100 hp hkp h6 _
-  exact Interval9To100.certificates_up_to_100 k p h9 h100 hp hkp h6
-
 /- A segment may discard modulus factors once all its future checks are covered by the remainder. -/
-theorem extend {n0 old newM : ℕ} {start last : State}
-    {rs : List ℕ} {book : BookCheck.Book}
-    (hpref : Prefix n0 old start) (hdiv : newM ∣ old)
-    (hrun : checkpoint newM last n0 (reduceState newM start) rs = true)
-    (hchecks : BookCheck.checked (n0+1) rs book = true)
-    (hvalid : BookCheck.validBook newM book = true)
-    (hcover : ∀ p : ℕ, p.Prime → max 9 (n0+1) ≤ p →
-        p < (if n0 < 100 then 6000 else 1300) → p ∈ book.map Prod.fst) :
-    Prefix (n0+rs.length) newM last := by
-  obtain ⟨hst,hold⟩ := hpref
-  rw [← hst, reduceState_correct hdiv] at hrun
-  obtain ⟨hr, hlast⟩ := checkpoint_sound hrun
-  refine ⟨hlast, ?_⟩
-  intro k p h9 hlen hprime hkp h6 h3
-  by_cases hprevious : k ≤ n0
-  · exact hold k p h9 hprevious hprime hkp h6 h3
-  · have hstart : n0+1 ≤ k := by omega
-    have hend : k < (n0+1)+rs.length := by omega
-    have hmax : max 9 (n0+1) ≤ p := by omega
-    have hbound : p < (if n0 < 100 then 6000 else 1300) := by
-      split <;> omega
-    have hres : ∀ i : Fin rs.length, seq ((n0+1)+i.val) % newM = rs[i.val] := by
-      intro i
-      have h := replay_sound hr i
-      have hh : rs[i] = rs[i.val] := by cases i; rfl
-      rw [Nat.add_right_comm n0 1 i.val]
-      exact h.trans hh
-    exact BookCheck.witness_of_checked power_eq hchecks hvalid hres
-      (hcover p hprime hmax hbound) hstart hend h9 hkp
-
 /- Beyond row 1299 the analytic domain is empty since then n ≤ p < 1300. -/
 theorem finish {m : ℕ} {s : State} (h : Prefix 1299 m s) :
     ∀ n p : ℕ, 9 ≤ n → p.Prime → n ≤ p → p < 6000 →
@@ -4276,7 +3994,6 @@ theorem no_perfect_power_of_prefix1300 {m : ℕ} {s : PackedCompute.State}
 
 end OeisA113258.Direct
 end
-
 
 section
 namespace OeisA113258.ChainVerify
@@ -4367,221 +4084,147 @@ theorem runSeg_sound {tb tb' : TimedBook} {n0 n0' : Nat} {s s' : State} {ks : Li
               exact hwit j p (by omega) hj h9 hjp (hcovb p hp (by omega) hp13)
           exact ih ⟨by omega, hpref', hvalb, fun p hp hlo hhi => hcovb p hp (by omega) hhi⟩ hrun
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem validMaster : validBookNoMod (toBook masterBook) = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem keysMaster : (toBook masterBook).map Prod.fst = gcdPrimeKeys 101 1300 := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 noncomputable def seg0 :
     {r : State // advance (bookModulusTimed masterBook) 100 0 (1 % (bookModulusTimed masterBook), []) = r} := by
   refine ⟨?v, ?p⟩
   case p => conv => lhs; reduce
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 noncomputable def seg1 : {r : TimedBook × Nat × State // runSeg masterBook 100 seg0.val [50] = some r} := by
   refine ⟨?v, ?p⟩
   case p => conv => lhs; reduce; rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 noncomputable def seg2 : {r : TimedBook × Nat × State // runSeg seg1.val.1 seg1.val.2.1 seg1.val.2.2 [50] = some r} := by
   refine ⟨?v, ?p⟩
   case p => conv => lhs; reduce; rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 noncomputable def seg3 : {r : TimedBook × Nat × State // runSeg seg2.val.1 seg2.val.2.1 seg2.val.2.2 [39] = some r} := by
   refine ⟨?v, ?p⟩
   case p => conv => lhs; reduce; rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 noncomputable def seg4 : {r : TimedBook × Nat × State // runSeg seg3.val.1 seg3.val.2.1 seg3.val.2.2 [33] = some r} := by
   refine ⟨?v, ?p⟩
   case p => conv => lhs; reduce; rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 noncomputable def seg5 : {r : TimedBook × Nat × State // runSeg seg4.val.1 seg4.val.2.1 seg4.val.2.2 [29] = some r} := by
   refine ⟨?v, ?p⟩
   case p => conv => lhs; reduce; rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 noncomputable def seg6 : {r : TimedBook × Nat × State // runSeg seg5.val.1 seg5.val.2.1 seg5.val.2.2 [26] = some r} := by
   refine ⟨?v, ?p⟩
   case p => conv => lhs; reduce; rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 noncomputable def seg7 : {r : TimedBook × Nat × State // runSeg seg6.val.1 seg6.val.2.1 seg6.val.2.2 [24, 22] = some r} := by
   refine ⟨?v, ?p⟩
   case p => conv => lhs; reduce; rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 noncomputable def seg8 : {r : TimedBook × Nat × State // runSeg seg7.val.1 seg7.val.2.1 seg7.val.2.2 [21, 20] = some r} := by
   refine ⟨?v, ?p⟩
   case p => conv => lhs; reduce; rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 noncomputable def seg9 : {r : TimedBook × Nat × State // runSeg seg8.val.1 seg8.val.2.1 seg8.val.2.2 [19, 18] = some r} := by
   refine ⟨?v, ?p⟩
   case p => conv => lhs; reduce; rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 noncomputable def seg10 : {r : TimedBook × Nat × State // runSeg seg9.val.1 seg9.val.2.1 seg9.val.2.2 [17, 17] = some r} := by
   refine ⟨?v, ?p⟩
   case p => conv => lhs; reduce; rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 noncomputable def seg11 : {r : TimedBook × Nat × State // runSeg seg10.val.1 seg10.val.2.1 seg10.val.2.2 [16, 15] = some r} := by
   refine ⟨?v, ?p⟩
   case p => conv => lhs; reduce; rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 noncomputable def seg12 : {r : TimedBook × Nat × State // runSeg seg11.val.1 seg11.val.2.1 seg11.val.2.2 [15, 15] = some r} := by
   refine ⟨?v, ?p⟩
   case p => conv => lhs; reduce; rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 noncomputable def seg13 : {r : TimedBook × Nat × State // runSeg seg12.val.1 seg12.val.2.1 seg12.val.2.2 [14, 14] = some r} := by
   refine ⟨?v, ?p⟩
   case p => conv => lhs; reduce; rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 noncomputable def seg14 : {r : TimedBook × Nat × State // runSeg seg13.val.1 seg13.val.2.1 seg13.val.2.2 [13, 13, 13] = some r} := by
   refine ⟨?v, ?p⟩
   case p => conv => lhs; reduce; rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 noncomputable def seg15 : {r : TimedBook × Nat × State // runSeg seg14.val.1 seg14.val.2.1 seg14.val.2.2 [13, 12, 12] = some r} := by
   refine ⟨?v, ?p⟩
   case p => conv => lhs; reduce; rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 noncomputable def seg16 : {r : TimedBook × Nat × State // runSeg seg15.val.1 seg15.val.2.1 seg15.val.2.2 [12, 12, 11] = some r} := by
   refine ⟨?v, ?p⟩
   case p => conv => lhs; reduce; rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 noncomputable def seg17 : {r : TimedBook × Nat × State // runSeg seg16.val.1 seg16.val.2.1 seg16.val.2.2 [11, 11, 11] = some r} := by
   refine ⟨?v, ?p⟩
   case p => conv => lhs; reduce; rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 noncomputable def seg18 : {r : TimedBook × Nat × State // runSeg seg17.val.1 seg17.val.2.1 seg17.val.2.2 [11, 10, 10, 10] = some r} := by
   refine ⟨?v, ?p⟩
   case p => conv => lhs; reduce; rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 noncomputable def seg19 : {r : TimedBook × Nat × State // runSeg seg18.val.1 seg18.val.2.1 seg18.val.2.2 [10, 10, 10, 10] = some r} := by
   refine ⟨?v, ?p⟩
   case p => conv => lhs; reduce; rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 noncomputable def seg20 : {r : TimedBook × Nat × State // runSeg seg19.val.1 seg19.val.2.1 seg19.val.2.2 [10, 9, 9, 9] = some r} := by
   refine ⟨?v, ?p⟩
   case p => conv => lhs; reduce; rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 noncomputable def seg21 : {r : TimedBook × Nat × State // runSeg seg20.val.1 seg20.val.2.1 seg20.val.2.2 [9, 9, 9, 9] = some r} := by
   refine ⟨?v, ?p⟩
   case p => conv => lhs; reduce; rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 noncomputable def seg22 : {r : TimedBook × Nat × State // runSeg seg21.val.1 seg21.val.2.1 seg21.val.2.2 [9, 9, 8, 8] = some r} := by
   refine ⟨?v, ?p⟩
   case p => conv => lhs; reduce; rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 noncomputable def seg23 : {r : TimedBook × Nat × State // runSeg seg22.val.1 seg22.val.2.1 seg22.val.2.2 [8, 8, 8, 8] = some r} := by
   refine ⟨?v, ?p⟩
   case p => conv => lhs; reduce; rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 noncomputable def seg24 : {r : TimedBook × Nat × State // runSeg seg23.val.1 seg23.val.2.1 seg23.val.2.2 [8, 8, 8, 8] = some r} := by
   refine ⟨?v, ?p⟩
   case p => conv => lhs; reduce; rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 noncomputable def seg25 : {r : TimedBook × Nat × State // runSeg seg24.val.1 seg24.val.2.1 seg24.val.2.2 [8, 8, 8, 8, 7] = some r} := by
   refine ⟨?v, ?p⟩
   case p => conv => lhs; reduce; rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 noncomputable def seg26 : {r : TimedBook × Nat × State // runSeg seg25.val.1 seg25.val.2.1 seg25.val.2.2 [7, 7, 7, 7, 7] = some r} := by
   refine ⟨?v, ?p⟩
   case p => conv => lhs; reduce; rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 noncomputable def seg27 : {r : TimedBook × Nat × State // runSeg seg26.val.1 seg26.val.2.1 seg26.val.2.2 [7, 7, 7, 7, 7] = some r} := by
   refine ⟨?v, ?p⟩
   case p => conv => lhs; reduce; rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 noncomputable def seg28 : {r : TimedBook × Nat × State // runSeg seg27.val.1 seg27.val.2.1 seg27.val.2.2 [7, 7, 7, 7, 7] = some r} := by
   refine ⟨?v, ?p⟩
   case p => conv => lhs; reduce; rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 noncomputable def seg29 : {r : TimedBook × Nat × State // runSeg seg28.val.1 seg28.val.2.1 seg28.val.2.2 [7, 7, 7, 7, 6] = some r} := by
   refine ⟨?v, ?p⟩
   case p => conv => lhs; reduce; rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 noncomputable def seg30 : {r : TimedBook × Nat × State // runSeg seg29.val.1 seg29.val.2.1 seg29.val.2.2 [6, 6, 6, 6, 6] = some r} := by
   refine ⟨?v, ?p⟩
   case p => conv => lhs; reduce; rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 noncomputable def seg31 : {r : TimedBook × Nat × State // runSeg seg30.val.1 seg30.val.2.1 seg30.val.2.2 [6, 6, 6, 6, 6] = some r} := by
   refine ⟨?v, ?p⟩
   case p => conv => lhs; reduce; rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 noncomputable def seg32 : {r : TimedBook × Nat × State // runSeg seg31.val.1 seg31.val.2.1 seg31.val.2.2 [6, 6, 6, 6, 6] = some r} := by
   refine ⟨?v, ?p⟩
   case p => conv => lhs; reduce; rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 noncomputable def seg33 : {r : TimedBook × Nat × State // runSeg seg32.val.1 seg32.val.2.1 seg32.val.2.2 [6, 6, 6, 6, 6] = some r} := by
   refine ⟨?v, ?p⟩
   case p => conv => lhs; reduce; rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 noncomputable def seg34 : {r : TimedBook × Nat × State // runSeg seg33.val.1 seg33.val.2.1 seg33.val.2.2 [6, 6, 6, 6, 7] = some r} := by
   refine ⟨?v, ?p⟩
   case p => conv => lhs; reduce; rfl
