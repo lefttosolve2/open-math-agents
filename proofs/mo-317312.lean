@@ -165,7 +165,7 @@ lemma mo317312_subdiff_pos_of_growth {n : ℕ} {C : Set (EuclideanSpace ℝ (Fin
             have hz1 := hz.1
             rw [abs_of_pos hz.2] at hz1
             exact hz1
-        exact Filter.prod_mem_prod hIoo (Metric.ball_mem_nhds d (by positivity))
+          exact Filter.prod_mem_prod hIoo (Metric.ball_mem_nhds d (by positivity))
         · exact Filter.mem_principal_self
             {p : ℝ × EuclideanSpace ℝ (Fin n) | x + p.1 • p.2 ∈ C}
       refine Filter.eventually_of_mem hQmem ?_
