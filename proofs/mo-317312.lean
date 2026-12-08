@@ -171,6 +171,7 @@ lemma mo317312_subdiff_pos_of_growth {n : ℕ} {C : Set (EuclideanSpace ℝ (Fin
         linarith [h]
       have hvnorm : ‖d‖ / 2 < ‖v‖ := by
         linarith [htri, hvd ▸ hbd]
+      have hvpos : 0 < ‖v‖ := by linarith [norm_nonneg d, hvnorm]
       have htnorm : ‖t • v‖ = t * ‖v‖ := by
         rw [norm_smul, Real.norm_eq_abs, abs_of_pos ht]
       have hclose : dist (x + t • v) x < δ := by
@@ -186,7 +187,7 @@ lemma mo317312_subdiff_pos_of_growth {n : ℕ} {C : Set (EuclideanSpace ℝ (Fin
         rw [ht₀] at ht
         rw [ht₀] at ht₀pos
         have hmul : t * ‖v‖ < (δ / (3 * ‖d‖)) * ‖v‖ :=
-          mul_lt_mul_of_pos_right ht.2 hvnorm
+          mul_lt_mul_of_pos_right ht.2 hvpos
         have hmul2 : (δ / (3 * ‖d‖)) * ‖v‖ < (δ / (3 * ‖d‖)) * (‖d‖ + ‖d‖ / 2) :=
           mul_lt_mul_of_pos_left h3 ht₀pos
         have hval : (δ / (3 * ‖d‖)) * (‖d‖ + ‖d‖ / 2) = δ / 2 := by
@@ -194,6 +195,8 @@ lemma mo317312_subdiff_pos_of_growth {n : ℕ} {C : Set (EuclideanSpace ℝ (Fin
           norm_num
         linarith [hmul, hmul2, hval]
       have h1 := hgrowth (x + t • v) hvC hclose
+      have hnorm : ‖x + t • v - x‖ = ‖t • v‖ := by simp
+      rw [hnorm] at h1
       have hsq2 : ‖t • v‖ ^ 2 = (t * ‖v‖) ^ 2 := by rw [htnorm]
       have hlow : (α / 2) * (t * ‖v‖) ^ 2 ≥ (α * ‖d‖ ^ 2 / 4) * (t ^ 2 / 2) := by
         have h5 : ‖d‖ / 2 ≤ ‖v‖ := le_of_lt hvnorm
@@ -212,12 +215,22 @@ lemma mo317312_subdiff_pos_of_growth {n : ℕ} {C : Set (EuclideanSpace ℝ (Fin
         rw [h1, hR, hL]; exact h3
       have hnum : 0 ≤ f (x + t • v) - f x - t * inner ℝ (0 : EuclideanSpace ℝ (Fin n)) v := by
         have hzi : inner ℝ (0 : EuclideanSpace ℝ (Fin n)) v = 0 := inner_zero_left _
-        linarith [h1, hzi]
-      have hden : 0 < t ^ 2 / 2 := by positivity
+        rw [hzi, mul_zero, sub_zero]
+        have hsq : 0 ≤ α / 2 * ‖t • v‖ ^ 2 := by positivity
+        linarith [h1, hsq]
+      have hden : 0 < t ^ 2 / 2 := by
+        have ht1 : (0 : ℝ) < t := ht.1
+        positivity
       have hreal : (α * ‖d‖ ^ 2 / 4 : ℝ) ≤
           (f (x + t • v) - f x - t * inner ℝ (0 : EuclideanSpace ℝ (Fin n)) v) / (t ^ 2 / 2) := by
-        rw [div_le_iff hden]
-        nlinarith [hnum, hlow, hden]
+        rw [le_div_iff₀ hden]
+        have hzi2 : inner ℝ (0 : EuclideanSpace ℝ (Fin n)) v = 0 := inner_zero_left _
+        rw [hzi2, mul_zero, sub_zero]
+        have hA : α / 2 * ‖t • v‖ ^ 2 ≤ f (x + t • v) - f x := by linarith [h1]
+        have hB : (α * ‖d‖ ^ 2 / 4) * (t ^ 2 / 2) ≤ α / 2 * ‖t • v‖ ^ 2 := by
+          rw [hsq2]
+          exact hlow
+        linarith [hA, hB]
       exact_mod_cast hreal
     have hli : ((α * ‖d‖ ^ 2 / 4 : ℝ) : EReal) ≤ secondSubderiv f C x 0 d := by
       exact Filter.le_liminf_of_le (by isBoundedDefault) hint
@@ -243,25 +256,21 @@ lemma mo317312_extract_bound {n : ℕ} {C : Set (EuclideanSpace ℝ (Fin n))}
         Filter.principal {p : ℝ × EuclideanSpace ℝ (Fin n) | x + p.1 • p.2 ∈ C}),
       a ≤ (((f (x + p.1 • p.2) - f x - p.1 * inner ℝ (0 : EuclideanSpace ℝ (Fin n)) p.2) /
         (p.1 ^ 2 / 2) : ℝ) : EReal) := by
-    by_contra hcon
-    push_neg at hcon
-    apply hpos
-    apply sSup_le
-    intro a ha
-    by_contra hgt
-    exact hcon a hgt ha
+    rw [Filter.liminf_eq] at hpos
+    obtain ⟨a, ha, hapos⟩ := lt_sSup_iff.mp hpos
+    exact ⟨a, hapos, ha⟩
   obtain ⟨a, hapos, haev⟩ := hex
   -- a > 0 gives a real ε with 0 < ε and ↑ε ≤ a
   obtain ⟨ε, hεpos, hεle⟩ : ∃ ε : ℝ, 0 < ε ∧ (ε : EReal) ≤ a := by
-    rcases EReal.eq_coe_or_top_or_bot a with h | h | h
-    · exact ⟨h, by positivity, le_of_eq (by rw [h]; rfl)⟩
-    · exact ⟨1, by positivity, le_top⟩
-    · exact absurd hapos (by simp [h])
+    cases a with
+    | bot => exact absurd hapos (by simp)
+    | coe r => exact ⟨r, EReal.coe_lt_coe_iff.mp hapos, le_rfl⟩
+    | top => exact ⟨1, by positivity, le_top⟩
   -- unpack the filter membership into a product neighborhood
-  rw [Filter.eventually_inf_iff] at haev
-  obtain ⟨hA, hB⟩ := haev
-  rw [Filter.eventually_prod_iff] at hA
-  obtain ⟨U, hU, V, hV, hsub⟩ := hA
+  rw [Filter.eventually_inf] at haev
+  obtain ⟨s, hs, t, htS, hall⟩ := haev
+  rw [Filter.mem_prod_iff] at hs
+  obtain ⟨U, hU, V, hV, hUV⟩ := hs
   rw [Filter.mem_nhdsWithin_iff] at hU
   obtain ⟨U', hU', hU2⟩ := hU
   rw [Metric.mem_nhds_iff] at hV
@@ -272,14 +281,16 @@ lemma mo317312_extract_bound {n : ℕ} {C : Set (EuclideanSpace ℝ (Fin n))}
     obtain ⟨t₀, ht₀, h⟩ := hU'
     exact ⟨t₀, ht₀, h⟩
   refine ⟨t₀, r, ε, ht₀, hr, hεpos, ?_⟩
-  intro t ht1 ht2 v hv hC
-  -- t ∈ ball 0 t₀ (since 0 < t < t₀) and v ∈ ball d r
-  have htin : t ∈ Metric.ball (0 : ℝ) t₀ := by
+  intro t' ht1 ht2 v hv hC
+  -- t' ∈ ball 0 t₀ (since 0 < t' < t₀) and v ∈ ball d r
+  have htin : t' ∈ Metric.ball (0 : ℝ) t₀ := by
     rw [Metric.mem_ball, dist_zero_right, Real.norm_eq_abs, abs_of_pos ht1]
     exact ht2
   have hvin : v ∈ Metric.ball d r := hv
-  have hmem : (t, v) ∈ U ×ˢ Metric.ball d r := ⟨hU3 htin, hV2 hvin⟩
-  have h1 := hsub hmem hC
+  have hmem : (t', v) ∈ U ×ˢ Metric.ball d r := ⟨hU3 htin, hV2 hvin⟩
+  have hmem2 : (t', v) ∈ s := hUV hmem
+  have hmem3 : (t', v) ∈ t := htS hC
+  have h1 := hall ⟨hmem2, hmem3⟩
   exact le_trans hεle h1
 
 /-- The uniform quadratic growth from pointwise positivity: per-direction bounds + a finite
@@ -299,21 +310,23 @@ lemma mo317312_growth_of_subdiff_pos {n : ℕ} {C : Set (EuclideanSpace ℝ (Fin
               (t ^ 2 / 2) : ℝ) : EReal) := fun d hd =>
     mo317312_extract_bound hd (hpos d hd)
   choose t₀f rf εf hb using hbounds
-  have hcover : (Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1) ⊆
-      ⋃ i : {d : EuclideanSpace ℝ (Fin n) // d ∈ Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1},
-        Metric.ball i.val (rf i.val / 2) := by
-    intro z hz
-    exact Set.mem_iUnion.2 ⟨⟨z, hz⟩, Metric.mem_ball_self (half_pos (hb z z.property).2.1)⟩
-  obtain ⟨t, htcov⟩ := hsphere.elim_finite_subcover
-    (fun i : {d : EuclideanSpace ℝ (Fin n) // d ∈ Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1} =>
-      Metric.ball i.val (rf i.val / 2)) (fun i => Metric.isOpen_ball) hcover
-  have htnz : ∀ i ∈ t, i.val ≠ 0 := by
-    intro i hi
+  have hnz : ∀ i : {d : EuclideanSpace ℝ (Fin n) // d ∈ Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1},
+      i.val ≠ 0 := by
+    intro i
     have hmem : i.val ∈ Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1 := i.property
     rw [Metric.mem_sphere] at hmem
     intro h0
     rw [h0, dist_self] at hmem
     exact zero_ne_one hmem.symm
+  have hcover : (Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1) ⊆
+      ⋃ i : {d : EuclideanSpace ℝ (Fin n) // d ∈ Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1},
+        Metric.ball i.val (rf i.val (hnz i) / 2) := by
+    intro z hz
+    exact Set.mem_iUnion.2 ⟨⟨z, hz⟩, Metric.mem_ball_self (half_pos (hb z (hnz ⟨z, hz⟩)).2.1)⟩
+  obtain ⟨t, htcov⟩ := hsphere.elim_finite_subcover
+    (fun i : {d : EuclideanSpace ℝ (Fin n) // d ∈ Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1} =>
+      Metric.ball i.val (rf i.val (hnz i) / 2)) (fun i => Metric.isOpen_ball) hcover
+  have htnz : ∀ i ∈ t, i.val ≠ 0 := fun i _ => hnz i
   by_cases hne : t.Nonempty
   case neg =>
     have htEmpty : t = ∅ := Finset.not_nonempty_iff.mp hne
@@ -342,17 +355,17 @@ lemma mo317312_growth_of_subdiff_pos {n : ℕ} {C : Set (EuclideanSpace ℝ (Fin
       exact absurd hunit (Set.notMem_empty _)
   case pos =>
     obtain ⟨i₀, hi₀⟩ := hne
-    have ht₀pos : ∀ i ∈ t, 0 < t₀f i.val := fun i hi => (hb i.val (htnz i hi)).1
-    have hεpos : ∀ i ∈ t, 0 < εf i.val := fun i hi => (hb i.val (htnz i hi)).2.2.1
-    have himg₀ : (t.image (fun i : {d : EuclideanSpace ℝ (Fin n) // d ∈ Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1} => t₀f i.val)).Nonempty := hne.image _
-    have himgε : (t.image (fun i : {d : EuclideanSpace ℝ (Fin n) // d ∈ Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1} => εf i.val)).Nonempty := hne.image _
-    set t₀* := (t.image (fun i : {d : EuclideanSpace ℝ (Fin n) // d ∈ Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1} => t₀f i.val)).min' himg₀ with ht₀def
-    set ε* := (t.image (fun i : {d : EuclideanSpace ℝ (Fin n) // d ∈ Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1} => εf i.val)).min' himgε with hεdef
-    have ht₀*pos : 0 < t₀* := (Finset.lt_min'_iff _ himg₀).mpr (fun z hz => by
+    have ht₀pos : ∀ i ∈ t, 0 < t₀f i.val (hnz i) := fun i hi => (hb i.val (htnz i hi)).1
+    have hεpos : ∀ i ∈ t, 0 < εf i.val (hnz i) := fun i hi => (hb i.val (htnz i hi)).2.2.1
+    have himg₀ : (t.image (fun i : {d : EuclideanSpace ℝ (Fin n) // d ∈ Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1} => t₀f i.val (hnz i))).Nonempty := hne.image _
+    have himgε : (t.image (fun i : {d : EuclideanSpace ℝ (Fin n) // d ∈ Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1} => εf i.val (hnz i))).Nonempty := hne.image _
+    set T0 := (t.image (fun i : {d : EuclideanSpace ℝ (Fin n) // d ∈ Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1} => t₀f i.val (hnz i))).min' himg₀ with hT0def
+    set eps := (t.image (fun i : {d : EuclideanSpace ℝ (Fin n) // d ∈ Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1} => εf i.val (hnz i))).min' himgε with hepsdef
+    have hT0pos : 0 < T0 := (Finset.lt_min'_iff _ himg₀).mpr (fun z hz => by
       obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hz; exact ht₀pos i hi)
-    have hε*pos : 0 < ε* := (Finset.lt_min'_iff _ himgε).mpr (fun z hz => by
+    have hepspos : 0 < eps := (Finset.lt_min'_iff _ himgε).mpr (fun z hz => by
       obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hz; exact hεpos i hi)
-    refine ⟨ε*, hε*pos, min t₀* 1, lt_min ht₀*pos zero_lt_one, ?_⟩
+    refine ⟨eps, hepspos, min T0 1, lt_min hT0pos zero_lt_one, ?_⟩
     intro y hy hyball
     by_cases hxy : y = x
     · subst hxy; simp
@@ -365,11 +378,11 @@ lemma mo317312_growth_of_subdiff_pos {n : ℕ} {C : Set (EuclideanSpace ℝ (Fin
       have hv : ((‖y - x‖)⁻¹ • (y - x)) ∈ Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1 := by
         rw [Metric.mem_sphere, dist_eq_norm, sub_zero]; exact hvnorm
       obtain ⟨i, hi, hvi⟩ := (htcov hv : ((‖y - x‖)⁻¹ • (y - x)) ∈ ⋃ i ∈ t, Metric.ball i.val (rf i.val / 2))
-      have hdist : dist ((‖y - x‖)⁻¹ • (y - x)) i.val < rf i.val := by
+      have hdist : dist ((‖y - x‖)⁻¹ • (y - x)) i.val < rf i.val (hnz i) := by
         rw [Metric.mem_ball] at hvi
         exact lt_of_lt_of_le hvi (le_of_lt (half_lt_self_iff.mpr (hb i.val (htnz i hi)).2.1))
-      have htlt : ‖y - x‖ < t₀f i.val := by
-        have h1 : ‖y - x‖ < min t₀* 1 := hyball
+      have htlt : ‖y - x‖ < t₀f i.val (hnz i) := by
+        have h1 : ‖y - x‖ < min T0 1 := hyball
         exact lt_of_lt_of_le (lt_of_lt_of_le h1 (min_le_left _ _))
           (Finset.min'_le _ himg₀ _ (Finset.mem_image_of_mem _ hi))
       have hadd : x + ‖y - x‖ • ((‖y - x‖)⁻¹ • (y - x)) = y := by
@@ -378,13 +391,13 @@ lemma mo317312_growth_of_subdiff_pos {n : ℕ} {C : Set (EuclideanSpace ℝ (Fin
       rw [hadd] at hbound
       have hzi : inner ℝ (0 : EuclideanSpace ℝ (Fin n)) ((‖y - x‖)⁻¹ • (y - x)) = 0 := inner_zero_left _
       rw [hzi, mul_zero, sub_zero] at hbound
-      have hkey : εf i.val ≤ (f y - f x) / (‖y - x‖ ^ 2 / 2) := EReal.coe_le_coe_iff.mp hbound
-      have hminε : ε* ≤ εf i.val := Finset.min'_le _ himgε _ (Finset.mem_image_of_mem _ hi)
+      have hkey : εf i.val (hnz i) ≤ (f y - f x) / (‖y - x‖ ^ 2 / 2) := EReal.coe_le_coe_iff.mp hbound
+      have hminε : eps ≤ εf i.val (hnz i) := Finset.min'_le _ himgε _ (Finset.mem_image_of_mem _ hi)
       have hden : 0 < ‖y - x‖ ^ 2 / 2 := by positivity
-      have hfinal : ε* * (‖y - x‖ ^ 2 / 2) ≤ f y - f x := by
-        have h2 : εf i.val * (‖y - x‖ ^ 2 / 2) ≤ f y - f x := (le_div_iff₀ hden).mp hkey
+      have hfinal : eps * (‖y - x‖ ^ 2 / 2) ≤ f y - f x := by
+        have h2 : εf i.val (hnz i) * (‖y - x‖ ^ 2 / 2) ≤ f y - f x := (le_div_iff₀ hden).mp hkey
         exact le_trans (mul_le_mul_of_nonneg_right hminε (le_of_lt hden)) h2
-      have hmul : (ε* / 2) * ‖y - x‖ ^ 2 = ε* * (‖y - x‖ ^ 2 / 2) := by ring
+      have hmul : (eps / 2) * ‖y - x‖ ^ 2 = eps * (‖y - x‖ ^ 2 / 2) := by ring
       linarith
 
 theorem OMA.solution : type_of% @OMA.S_mo_317312.main := by
@@ -403,5 +416,3 @@ theorem OMA.solution : type_of% @OMA.S_mo_317312.main := by
   · constructor
     · intro hgrowth; exact mo317312_subdiff_pos_of_growth hx hconv hgrowth
     · rintro ⟨hsub, hpos⟩; exact mo317312_growth_of_subdiff_pos hsub hpos
-
-end OMA.S_mo_317312
