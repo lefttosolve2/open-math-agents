@@ -45,8 +45,9 @@ theorem OMA.solution : type_of% @OMA.S_mo_317312.main := by
         have h := (ht.mono_right nhdsWithin_le_nhds).smul hv |>.norm
         simp only [zero_smul, norm_zero] at h
         exact h.eventually (Iio_mem_nhds hδ)
-      have hc : 0 < α * ‖d‖ ^ 2 / 2 := by positivity
-      have hhalf : α * ‖d‖ ^ 2 / 2 < α * ‖d‖ ^ 2 := by linarith
+      let c := α * ‖d‖ ^ 2 / 2
+      have hc : 0 < c := by dsimp [c]; positivity
+      have hhalf : c < α * ‖d‖ ^ 2 := by dsimp [c] at hc ⊢; linarith
       have hlower : ∀ᶠ p in F, c < α * ‖p.2‖ ^ 2 :=
         (tendsto_const_nhds.mul (hv.norm.pow 2)).eventually (Ioi_mem_nhds hhalf)
       refine lt_of_lt_of_le (EReal.coe_pos.mpr hc) ?_
