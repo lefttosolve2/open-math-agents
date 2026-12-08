@@ -1,0 +1,22 @@
+{
+  "id": "oeis-a393029-two-representations",
+  "title": "Every integer above 3198 has at least two distinct-base power-sum representations (OEIS A393029)",
+  "statement": "A *chain* is a tuple $((b_1,e_1),\\dots,(b_k,e_k))$ with $k\\ge 1$, integers $2\\le b_1\\lt b_2\\lt\\dots\\lt b_k$, integers $e_1>\\dots>e_k>1$, and $\\sum_{i=1}^{k} b_i^{e_i}=n$. Let $r(n)$ be the number of chains summing to $n$. Conjecture: $r(n)\\ge 2$ for every integer $n>3198$.\n\nWhy this is the right form. Let $w(n)$ be the OEIS A393029 count: representations $n=s_1^{x_1}+\\dots+s_t^{x_t}$ with $0\\lt s_1\\lt\\dots\\lt s_t$, $x_1>\\dots>x_t>1$, normalised so that $s_1=1$ forces $x_1=x_2+1$. Prepending $(1,x+1)$ to a chain with first exponent $x$ is a bijection onto the representations whose first base is $1$, so $w(n)=r(n)+r(n-1)$. Hence $w(n)=2$ exactly when $r(n)=r(n-1)=1$, and $r(n)\\ge 2$ for all $n>3198$ forces $w(n)\\ge 4$ for all $n>3199$: every integer above $3199$ has at least four admissible ways, so A393029 has no term above $1446$.",
+  "why_open": "The OEIS entry A393029 (Alberto Zanoni, 31 Jan 2026) records only the conjecture that the set of $n$ with $w(n)=2$ is finite with last element $1446$; its data line is truncated. The author's site de-numbers-3.jimdosite.com reports that the last integer with no representation at all is $1190$, computed up to $10^6$, without proof. The statement above is the multiplicity strengthening that turns that computational picture into the finiteness conjecture.\n\nIt is open: no published theorem gives it. The relevant literature (Freiman on sums of distinct powers; Scourfield; Vaughan; Ford, J. Amer. Math. Soc. 9 (1996), proving $R(3,1)\\le 72$; Liu-Zhao, J. reine angew. Math. 781 (2021), $R(2,1)\\le 13$; Mermet, arXiv:2611.37693, $R(3,1)\\le 71$) allows repeated bases, imposes no anti-monotone base-exponent pairing, and is always of the form 'all sufficiently large $n$' with no explicit threshold; Liu-Zhao say explicitly that the circle method gives no explicit $n_0$. Distinctness of the bases is a diagonal excision that has not been written down for mixed powers.\n\nEvidence: $r(n)\\ge 2$ for all $3198\\lt n\\le 10^9$, verified exhaustively (two disjoint families of square bases, $1001..1020$ and $1021..1040$, give two independent chains for every such $n$; below $10^8$ the families $465..484$ and $485..504$ suffice). The exact counting DP gives $\\min r=3$ on $[3199,10^6]$, the last $n$ with $r(n)=0$ is $1918$, and the last $n$ with $r(n)\\le 1$ is $3198$.",
+  "references": [
+    "https://oeis.org/A393029",
+    "https://de-numbers-3.jimdosite.com/",
+    "https://doi.org/10.1090/S0894-0347-96-00193-2",
+    "https://arxiv.org/abs/2611.37693",
+    "https://doi.org/10.1515/crelle-2021-0042"
+  ],
+  "fields": [
+    "Number Theory"
+  ],
+  "authors": [
+    "Alberto Zanoni (finiteness conjecture)",
+    "gwr0-0 (multiplicity strengthening)"
+  ],
+  "year": 2026,
+  "proposer": "gwr0-0"
+}
