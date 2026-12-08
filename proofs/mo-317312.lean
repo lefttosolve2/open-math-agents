@@ -19,10 +19,10 @@ lemma mo317312_globalMin_of_localMinOn {n : ℕ} {C : Set (EuclideanSpace ℝ (F
   by_cases hxy : y = x
   · subst hxy; exact le_rfl
   · obtain ⟨ε, hε, hU⟩ : ∃ ε > 0, ∀ z ∈ C, dist z x < ε → f x ≤ f z := by
-      rw [IsLocalMinOn, IsMinFilter] at hmin
-      rw [Metric.eventually_nhdsWithin_iff] at hmin
+      rw [IsLocalMinOn, IsMinFilter, Filter.eventually_iff] at hmin
+      rw [Metric.mem_nhdsWithin_iff] at hmin
       obtain ⟨ε, hε, h⟩ := hmin
-      exact ⟨ε, hε, fun z hz hd => h z hd hz⟩
+      exact ⟨ε, hε, fun z hz hd => h ⟨Metric.mem_ball.mpr hd, hz⟩⟩
     by_cases hclose : dist y x < ε
     · exact hU y hy hclose
     · -- far: cut the segment at a point within the local radius
@@ -30,16 +30,18 @@ lemma mo317312_globalMin_of_localMinOn {n : ℕ} {C : Set (EuclideanSpace ℝ (F
       have hdpos : 0 < dist y x := by
         have h0 : dist y x ≠ 0 := by
           intro h0; exact hxy (dist_eq_zero.mp h0)
-        exact lt_of_le_of_ne dist_nonneg h0
+        exact lt_of_le_of_ne dist_nonneg (Ne.symm h0)
       have htpos : 0 < t := by rw [htd]; positivity
       have htle : t ≤ 1 := by
-        rw [htd]
+        rw [htd, div_le_one (by positivity)]
         have h1 : ε ≤ dist y x := le_of_not_gt hclose
-        nlinarith [h1, hdpos]
+        linarith
+      have hsum : (1 - t) + t = 1 := by ring
       have hmem : (1 - t) • x + t • y ∈ C :=
-        hconv.1 hx hy (Set.mem_Icc.mpr ⟨by linarith, htle⟩)
-      have hseg : f ((1 - t) • x + t • y) ≤ (1 - t) * f x + t * f y :=
-        hconv.2 hx hy (Set.mem_Icc.mpr ⟨by linarith, htle⟩)
+        hconv.1 hx hy (by linarith) (le_of_lt htpos) hsum
+      have hseg : f ((1 - t) • x + t • y) ≤ (1 - t) * f x + t * f y := by
+        have h := hconv.2 hx hy (by linarith) (le_of_lt htpos) hsum
+        simpa [smul_eq_mul] using h
       have heq : (1 - t) • x + t • y = x + t • (y - x) := by
         module
       rw [heq] at hmem hseg
