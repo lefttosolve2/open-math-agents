@@ -5,22 +5,12 @@ open MeasureTheory
 
 namespace OMA.MO157972
 
-private theorem main : (∀ (n : ℕ) (f g : MvPolynomial (Fin n) ℝ),
-    ConvexOn ℝ Set.univ (fun x => MvPolynomial.eval x f) →
-    ConvexOn ℝ Set.univ (fun x => MvPolynomial.eval x g) →
-    (∀ x, MvPolynomial.eval x f < MvPolynomial.eval x g) →
-    ∃ h : MvPolynomial (Fin n) ℝ,
-      ConvexOn ℝ Set.univ (fun x => MvPolynomial.eval x h) ∧
-      ∀ x, MvPolynomial.eval x f < MvPolynomial.eval x h ∧
-        MvPolynomial.eval x h < MvPolynomial.eval x g) ∧
-  ¬ (∀ (n d : ℕ) (f : MvPolynomial (Fin n) ℝ), f.totalDegree = 2 * d →
-    ∃ g : MvPolynomial (Fin n) ℝ,
-      ConvexOn ℝ Set.univ (fun x => MvPolynomial.eval x g) ∧
-      (∀ x, MvPolynomial.eval x f < MvPolynomial.eval x g) ∧
-      (∀ h : MvPolynomial (Fin n) ℝ, h ≠ g →
-        ConvexOn ℝ Set.univ (fun x => MvPolynomial.eval x h) →
-        (∀ x, MvPolynomial.eval x f < MvPolynomial.eval x h) →
-        0 < ∫ x : Fin n → ℝ, MvPolynomial.eval x h - MvPolynomial.eval x g)) := by
+end OMA.MO157972
+
+open MeasureTheory in
+open OMA.MO157972 in
+theorem OMA.solution : type_of% @OMA.S_mo_157972.main := by
+
   have midpoint (n : ℕ) (f g : MvPolynomial (Fin n) ℝ)
       (hf : ConvexOn ℝ Set.univ (fun x => MvPolynomial.eval x f))
       (hg : ConvexOn ℝ Set.univ (fun x => MvPolynomial.eval x g))
@@ -55,6 +45,3 @@ private theorem main : (∀ (n : ℕ) (f g : MvPolynomial (Fin n) ℝ),
   exact (not_lt_of_ge (MeasureTheory.integral_nonpos (fun x => sub_nonpos.mpr (hclose x).2.le)))
     (hopt h hne hh (fun x => (hclose x).1))
 
-end OMA.MO157972
-
-theorem OMA.solution : type_of% @OMA.S_mo_157972.main := OMA.MO157972.main
