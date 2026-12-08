@@ -1,5 +1,6 @@
 import OMAStatements.S_mo_128670
-import Mathlib
+
+abbrev M3 : Type := Matrix (Fin 3) (Fin 3) ℚ
 
 -- Problem: An expression with an alternating trilinear form, written in terms of the determinant
 -- and a symmetric bilinear form (MathOverflow 128670)
@@ -11,13 +12,7 @@ import Mathlib
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_128670.main) := by
   intro h
   obtain ⟨c, hc⟩ := h ℚ (Fin 3 → ℚ) Matrix.detRowAlternating 0 (fun _ _ => rfl)
-  have h1 := hc (1 : Matrix (Fin 3) (Fin 3) ℚ) (1 : Matrix (Fin 3) (Fin 3) ℚ)
-  have e : (Matrix.detRowAlternating : (Fin 3 → ℚ) [⋀^Fin 3]→ₗ[ℚ] ℚ)
-      (1 : Matrix (Fin 3) (Fin 3) ℚ) = 1 := Matrix.det_one
-  have h0 : (Matrix.of fun i j =>
-      (0 : (Fin 3 → ℚ) →ₗ[ℚ] (Fin 3 → ℚ) →ₗ[ℚ] ℚ) ((1 : Matrix (Fin 3) (Fin 3) ℚ) i)
-        ((1 : Matrix (Fin 3) (Fin 3) ℚ) j)) = 0 := by
-    ext i j
-    rfl
-  rw [e, h0, Matrix.det_zero, mul_zero, mul_one] at h1
-  exact one_ne_zero h1
+  have h1 := hc (1 : M3) (1 : M3)
+  change Matrix.det (1 : M3) * Matrix.det 1 =
+    c * Matrix.det (0 : M3) at h1
+  simpa using h1

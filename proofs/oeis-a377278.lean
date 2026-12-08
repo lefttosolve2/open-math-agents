@@ -8,6 +8,9 @@ import Mathlib
 
 open OMA.S_oeis_a377278
 
+abbrev D (r : ℕ) : Matrix (Fin r) (Fin r) ℚ :=
+  Matrix.diagonal (fun i : Fin r => rowDivisor (i.val+2))
+
 lemma OMA.aux_rd_pos (k : ℕ) : (0:ℚ) < OMA.S_oeis_a377278.rowDivisor (k+1) := by
   unfold OMA.S_oeis_a377278.rowDivisor
   have : (2:ℚ) ≤ 2^(k+1) := by
@@ -37,14 +40,14 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a377278.main := by
   intro r
   rw [OMA.aux_tele]
   have hne : ∀ i : Fin r, rowDivisor (i.val+2) ≠ 0 := fun i => (OMA.aux_rd_pos (i.val+1)).ne'
-  have hdet : (Matrix.diagonal (fun i : Fin r => rowDivisor (i.val+2))).det = twoFactorial r := by
+  have hdet : (D r).det = twoFactorial r := by
     rw [Matrix.det_diagonal]; rfl
-  have hunit : IsUnit (Matrix.diagonal (fun i : Fin r => rowDivisor (i.val+2))).det := by
+  have hunit : IsUnit (D r).det := by
     rw [Matrix.det_diagonal]
     exact isUnit_iff_ne_zero.mpr (Finset.prod_ne_zero_iff.mpr (fun i _ => hne i))
-  letI : Invertible (Matrix.diagonal (fun i : Fin r => rowDivisor (i.val+2))) :=
+  letI : Invertible (D r) :=
     Matrix.invertibleOfIsUnitDet _ hunit
-  have hinv : ⅟(Matrix.diagonal (fun i : Fin r => rowDivisor (i.val+2))) =
+  have hinv : ⅟(D r) =
       Matrix.diagonal (fun i : Fin r => (rowDivisor (i.val+2))⁻¹) := by
     apply invOf_eq_right_inv
     rw [Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
@@ -52,7 +55,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a377278.main := by
     funext i
     exact mul_inv_cancel₀ (hne i)
   have hp : principal r = Matrix.fromBlocks (Matrix.of fun _ _ => (1:ℚ)) (Matrix.of fun _ _ => 1)
-      (Matrix.of fun _ _ => 1) (Matrix.diagonal (fun i : Fin r => rowDivisor (i.val+2))) := rfl
+      (Matrix.of fun _ _ => 1) (D r) := rfl
   have htf : twoFactorial r ≠ 0 := by rw [← hdet]; exact hunit.ne_zero
   rw [hp, Matrix.det_fromBlocks₂₂, hdet, mul_div_cancel_left₀ _ htf, Matrix.det_unique, hinv]
   simp [Matrix.mul_apply, Matrix.diagonal_apply, Finset.sum_range]
