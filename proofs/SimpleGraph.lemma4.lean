@@ -5,7 +5,7 @@ import FormalConjectures.Paper.DegreeSequencesTriangleFree
 
 The bipartite degree gadget and the bridge construction are from the previous proofs on
 upstream main; the first solution is credited to @DarkWingMcQuack.
-This shortening merges the degree lemmas and works with the induced copy of the gadget directly.
+The degree calculations use Mathlib's adjacency sum.
 -/
 
 open SimpleGraph Finset Fintype
@@ -22,13 +22,9 @@ def blockGraph (n : ℕ) : SimpleGraph ((Fin 4 × Fin n) ⊕ (Fin 4 × Fin n)) w
 def lB (b : Fin 4) : ℕ := if b < 2 then 1 else 3
 def rB (b : Fin 4) : ℕ := if b < 2 then 2 else if b = 2 then 1 else 3
 
-lemma sdeg {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (x : V) [Fintype (G.neighborSet x)] :
-    G.degree x = ∑ y, if G.Adj x y then 1 else 0 := by
-  rw [← card_filter, ← card_neighborFinset_eq_degree]; congr 1; ext; simp
-
-lemma deg (n : ℕ) [DecidableRel (blockGraph n).Adj] (x) [Fintype ((blockGraph n).neighborSet x)] : (blockGraph n).degree x =
+lemma deg (n : ℕ) [DecidableRel (blockGraph n).Adj] (x) : (blockGraph n).degree x =
     Sum.elim (fun p => lB p.1 * n + p.2 + 1) (fun p => rB p.1 * n + p.2 + 1) x := by
-  rw [sdeg, sum_sum_type]
+  rw [← Nat.cast_id (degree _ _), degree_eq_sum_if_adj, sum_sum_type]
   rcases x with ⟨b, i⟩ | ⟨b, i⟩ <;> simp only [sum_prod_type] <;>
     have h (j : Fin n) : j.rev ≤ i ↔ i.rev ≤ j := Fin.rev_le_iff <;>
     fin_cases b <;> simp [Fin.sum_univ_four, blockGraph, lB, rB, h, filter_le_eq_Ici, Fin.card_Ici, Fin.val_rev] <;> omega
@@ -46,15 +42,14 @@ lemma cnt (n d : ℕ) [DecidableRel (blockGraph n).Adj] : countDegreeK (blockGra
   simp only [Fin.sum_univ_four, lB, rB]
   norm_num; split_ifs <;> omega
 
-lemma mult3 {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] {d : ℕ}
+lemma mult3 {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] {d : ℕ}
     (hd : countDegreeK G d = 3) (hb : ∀ e, countDegreeK G e ≤ 3) : degreeSequenceMultiplicity G = 3 := by
   let ds := degreeSequence G
   have hc (x : ℕ) : ds.count x = countDegreeK G x := by
     simp [ds, degreeSequence, ← Multiset.coe_count, Multiset.count_map, countDegreeK, ← filter_val, card_val, eq_comm]
-  have hM : (ds.map fun x => ds.count x).max? = some 3 := List.max?_eq_some_iff.mpr
-    ⟨List.mem_map.mpr ⟨d, List.count_pos_iff.mp (by rw [hc, hd]; decide), (hc _).trans hd⟩,
-      fun _ h => by obtain ⟨a, _, rfl⟩ := List.mem_map.mp h; simpa [hc] using hb a⟩
-  change ((ds.map fun x => ds.count x).max?).getD 0 = 3; simp [hM]
+  refine congrArg (·.getD 0) ((List.max?_eq_some_iff (xs := ds.map ds.count)).2 ?_)
+  exact ⟨List.mem_map.mpr ⟨d, List.count_pos_iff.mp (by simp [hc, hd]), (hc d).trans hd⟩,
+    fun _ h => by obtain ⟨a, _, rfl⟩ := List.mem_map.mp h; simpa [hc] using hb a⟩
 
 end OMA
 
@@ -74,7 +69,8 @@ theorem OMA.solution : type_of% @SimpleGraph.lemma4 := by
       convert ((Iso.comap l.symm G).degree_eq (l b)).symm
       exact (l.symm_apply_apply b).symm
     change H.degree (.inl (l b)) = _
-    rw [← h, sdeg, sdeg, sum_sum_type]
+    rw [← h, ← Nat.cast_id (H.degree _), degree_eq_sum_if_adj,
+      ← Nat.cast_id ((G.comap l.symm).degree _), degree_eq_sum_if_adj, sum_sum_type]
     by_cases hb : b = a <;> simp [H, edge_adj, hb]
   refine ⟨_, inferInstance, H, inferInstance, i, ?_, by simp [hdeg], fun b hb => by simp [hdeg, hb], ?_⟩
   · intro s hs
@@ -104,5 +100,4 @@ theorem OMA.solution : type_of% @SimpleGraph.lemma4 := by
     refine K.le_minDegree_of_forall_le_degree _ fun u => ?_
     obtain ⟨b, rfl⟩ := f.surjective u
     rw [f.degree_eq, deg]
-    change n ≤ _
-    rcases b with ⟨j, k⟩ | ⟨j, k⟩ <;> simp only [Sum.elim_inl, Sum.elim_inr, lB, rB] <;> split_ifs <;> omega
+    rcases b with ⟨j, k⟩ | ⟨j, k⟩ <;> fin_cases j <;> simp [lB, rB] <;> omega
