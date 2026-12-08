@@ -186,10 +186,8 @@ theorem ag (c : α → α → κ) {σ τ : Ordinal}
 theorem aj (c : α → α → κ) (σ : Ordinal) :
     Function.Injective (bt c σ) := by
   refine WellFoundedLT.induction (motive := fun τ => Function.Injective (bt c τ)) σ ?_
-  intro σ ih x y hcode
-  apply Subtype.ext
-  rcases lt_trichotomy x.1 y.1 with hxy | hxy | hyx
-  · exfalso
+  intro σ ih
+  have ordered (x y : ch c σ) (hcode : bt c σ x = bt c σ y) (hxy : x.1 < y.1) : False := by
     have hpred : x.1 ∈ cl c y.1 := by
       rw [bf]
       refine ⟨hxy, ?_⟩
@@ -211,20 +209,11 @@ theorem aj (c : α → α → κ) (σ : Ordinal) :
           calc
             bt c τ ⟨z, rfl⟩ i = ck c z i := by rfl
             _ = ck c x.1 (bu c hz i) := be c hz i
-            _ = bt c σ x iσ := by
-              apply congrArg (ck c x.1)
-              apply Subtype.ext
-              rfl
+            _ = bt c σ x iσ := congrArg (ck c x.1) (Subtype.ext rfl)
             _ = bt c σ y iσ := congrFun hcode iσ
-            _ = ck c y.1 (bu c hw iw) := by
-              apply congrArg (ck c y.1)
-              apply Subtype.ext
-              rfl
+            _ = ck c y.1 (bu c hw iw) := congrArg (ck c y.1) (Subtype.ext rfl)
             _ = ck c w iw := (be c hw iw).symm
-            _ = bt c τ ⟨w, hwrank⟩ i := by
-              apply congrArg (ck c w)
-              apply Subtype.ext
-              rfl
+            _ = bt c τ ⟨w, hwrank⟩ i := congrArg (ck c w) (Subtype.ext rfl)
         exact congrArg Subtype.val hlev
       subst w
       let iσ : Set.Iio σ := ⟨τ, hτσ⟩
@@ -240,52 +229,12 @@ theorem aj (c : α → α → κ) (σ : Ordinal) :
     have hrank := ce c hpred
     rw [x.2, y.2] at hrank
     exact hrank.false
+  intro x y hcode
+  apply Subtype.ext
+  rcases lt_trichotomy x.1 y.1 with hxy | hxy | hyx
+  · exact (ordered x y hcode hxy).elim
   · exact hxy
-  · exfalso
-    have hfalse : False := by
-      have hpred : y.1 ∈ cl c x.1 := by
-        rw [bf]
-        refine ⟨hyx, ?_⟩
-        intro z hz
-        let τ := cm c z
-        have hτσ : τ < σ := by rw [← y.2]; exact ce c hz
-        let w := bz c x.1 ⟨τ, by rw [x.2]; exact hτσ⟩
-        have hw : w ∈ cl c x.1 := bd c x.1 _
-        have hwrank : cm c w = τ := az c x.1 _
-        have hzw : z = w := by
-          have hlev : (⟨z, rfl⟩ : ch c τ) = ⟨w, hwrank⟩ := by
-            apply ih τ hτσ
-            apply funext
-            intro i
-            let iσ : Set.Iio σ := ⟨i, i.2.trans hτσ⟩
-            let iw : Set.Iio (cm c w) := ⟨i, by rw [hwrank]; exact i.2⟩
-            calc
-              bt c τ ⟨z, rfl⟩ i = ck c z i := by rfl
-              _ = ck c y.1 (bu c hz i) := be c hz i
-              _ = bt c σ y iσ := by
-                apply congrArg (ck c y.1); apply Subtype.ext; rfl
-              _ = bt c σ x iσ := congrFun hcode.symm iσ
-              _ = ck c x.1 (bu c hw iw) := by
-                apply congrArg (ck c x.1); apply Subtype.ext; rfl
-              _ = ck c w iw := (be c hw iw).symm
-              _ = bt c τ ⟨w, hwrank⟩ i := by
-                apply congrArg (ck c w); apply Subtype.ext; rfl
-          exact congrArg Subtype.val hlev
-        subst w
-        let iσ : Set.Iio σ := ⟨τ, hτσ⟩
-        calc
-          c z y.1 = bt c σ y iσ := by
-            unfold bt ck
-            rw [ak c y hz]
-          _ = bt c σ x iσ := congrFun hcode.symm iσ
-          _ = c z x.1 := by
-            unfold bt ck
-            rw [ag c x hw hwrank hτσ]
-            exact congrArg (fun q => c q x.1) hzw.symm
-      have hrank := ce c hpred
-      rw [y.2, x.2] at hrank
-      exact hrank.false
-    exact hfalse
+  · exact (ordered y x hcode.symm hyx).elim
 
 def bi (κ : Type u) (T : Cardinal.{u}) :=
   Set.Iio T.ord × (Set.Iio T.ord → Option κ)

@@ -14,10 +14,9 @@ theorem OMA.solution : type_of% @NumberField.exists_quadraticAlgebra_of_isQuadra
   rw [hfr] at hr
   change (r:K)=α^2 at hr
   have hα : α ∉ (algebraMap ℚ K).range := fun h => by
-    have e := adjoin_simple_eq_bot_iff.mpr (mem_bot.mpr h)
-    rw [htop] at e
-    have e' := congrArg (fun S : IntermediateField ℚ K => Module.finrank ℚ S) e
-    simp [hfr] at e'
+    have e := finrank_adjoin_simple_eq_one_iff.mpr (mem_bot.mpr h)
+    rw [htop, finrank_top', hfr] at e
+    norm_num at e
   set N : ℤ := r.num * r.den
   set δ : K := (r.den : K) * α
   have hden : (r.den : K) ≠ 0 := by exact_mod_cast r.den_ne_zero
@@ -28,14 +27,14 @@ theorem OMA.solution : type_of% @NumberField.exists_quadraticAlgebra_of_isQuadra
   have hδ : δ ∉ (algebraMap ℚ K).range := fun ⟨q, hq⟩ => hα ⟨q / r.den, by
     rw [map_div₀, hq, map_natCast]; dsimp [δ]; field_simp⟩
   have hN0 : N ≠ 0 := fun h0 => hδ ⟨0, by
-    rw [map_zero]; exact ((pow_eq_zero_iff (n := 2) (by norm_num)).mp (by rw [hδsq, h0, Int.cast_zero])).symm⟩
+    simpa [h0, pow_two, mul_self_eq_zero, eq_comm] using hδsq⟩
   obtain ⟨m, s, hms, hsqf⟩ := Nat.sq_mul_squarefree N.natAbs
   have hs0 : s ≠ 0 := fun h => hN0 (Int.natAbs_eq_zero.mp (by simpa [h] using hms.symm))
   have hsK : (s : K) ≠ 0 := by exact_mod_cast hs0
   set d : ℤ := N.sign * m
   have hdsq : Squarefree d := by
-    rw [← Int.squarefree_natAbs, show d = N.sign * m from rfl, Int.natAbs_mul, Int.natAbs_sign_of_ne_zero hN0, one_mul, Int.natAbs_natCast]
-    exact hsqf
+    rw [← Int.squarefree_natAbs]
+    simpa [d, Int.natAbs_mul, Int.natAbs_sign_of_ne_zero hN0] using hsqf
   set γ : K := δ / s
   have hγsq : γ * γ = (d : K) := by
     have hNd : N = (s : ℤ) ^ 2 * d := by

@@ -8,23 +8,15 @@ namespace OMA.E878
 
 private lemma inv_sq (T : Finset ℕ) {a : ℕ} (ha : 0 < a) (hT : ∀ n ∈ T, a ≤ n) :
     (∑ n ∈ T, 1 / (n : ℝ) ^ 2) ≤ 2 / (a : ℝ) := by
-  let b := max a (T.sup id + 1)
-  have hsub : T ⊆ Ico a b := fun n hn =>
-    mem_Ico.2 ⟨hT n hn, (Nat.lt_succ_of_le (Finset.le_sup (f := id) hn)).trans_le (le_max_right _ _)⟩
-  have hs : (∑ n ∈ Ico a b, (1 / (n : ℝ) - 1 / ((n + 1 : ℕ) : ℝ))) = 1 / a - 1 / b := by
-    rw [sum_Ico_eq_sub _ (le_max_left _ _), sum_range_sub', sum_range_sub']; ring
-  calc ∑ n ∈ T, 1 / (n : ℝ) ^ 2 ≤ ∑ n ∈ Ico a b, 1 / (n : ℝ) ^ 2 :=
-        sum_le_sum_of_subset_of_nonneg hsub fun _ _ _ => by positivity
-    _ ≤ ∑ n ∈ Ico a b, 2 * (1 / (n : ℝ) - 1 / ((n + 1 : ℕ) : ℝ)) := sum_le_sum fun n hn => by
-        have : (1 : ℝ) ≤ n := by exact_mod_cast ha.trans_le (mem_Ico.1 hn).1
-        push_cast; field_simp; nlinarith
-    _ = 2 * (1 / (a : ℝ) - 1 / b) := by rw [← mul_sum, hs]
-    _ ≤ 2 / a := by rw [mul_sub, mul_one_div]; linarith [show (0 : ℝ) ≤ 2 * (1 / b) by positivity]
+  have hsub : T ⊆ Ioo (a - 1) (T.sup id + 1) := fun n hn =>
+    mem_Ioo.mpr ⟨by have := hT n hn; omega, Nat.lt_succ_of_le (le_sup (f := id) hn)⟩
+  simpa only [one_div, Nat.cast_sub ha, Nat.cast_one, sub_add_cancel] using
+    (sum_le_sum_of_subset_of_nonneg hsub (by intros; positivity)).trans
+      (sum_Ioo_inv_sq_le (α := ℝ) (a - 1) (T.sup id + 1))
 
 private lemma prime_block (P : Finset ℕ) {j : ℕ} (hj : 0 < j) (hP : ∀ p ∈ P, p.Prime ∧ Nat.log 2 p = j) :
     (∑ p ∈ P, 1 / ((p : ℝ) * log p)) ≤ (4 / log 2) * (1 / (j : ℝ) ^ 2) := by
   have hl2 : 0 < log 2 := log_pos (by norm_num)
-  have hjR : 0 < (j : ℝ) := by exact_mod_cast hj
   have hb : P ⊆ (2 ^ (j + 1)).primesLE := fun p hp =>
     Nat.mem_primesLE.2 ⟨((hP p hp).2 ▸ Nat.lt_pow_succ_log_self (b := 2) (by decide) p).le, (hP p hp).1⟩
   have hθ := Chebyshev.theta_le_log4_mul_x (x := ((2 ^ (j + 1) : ℕ) : ℝ)) (by positivity)
@@ -171,9 +163,7 @@ theorem OMA.solution : type_of% @Erdos878.erdos_878.variants.H_div_self_liminf_f
     have hs : (Icc 1 N).filter (fun x => ¬ M ≤ x) = Ico 1 M := by ext x; simp only [mem_filter, mem_Icc, mem_Ico]; omega
     rw [← hs, show T = (Icc 1 N).filter (M ≤ ·) by rfl, sum_filter_add_sum_filter_not]
   have harm : log (N : ℝ) ≤ ∑ x ∈ Icc 1 N, 1 / (x : ℝ) := by
-    have h1 := log_add_one_le_harmonic N
-    rw [harmonic_eq_sum_Icc] at h1; push_cast at h1
-    exact (log_le_log (by exact_mod_cast le_max_right (max M X) 1) (by linarith : (N : ℝ) ≤ N + 1)).trans (by simpa [one_div] using h1)
+    simpa [harmonic_eq_sum_Icc] using log_le_harmonic_floor (N : ℝ) (by positivity)
   have htot : C * (∑ x ∈ Icc 1 N, 1 / (x : ℝ)) ≤ 4 * (8 / log 2) * log N + K := by
     rw [← ht, mul_add]
     refine add_le_add ?_ le_rfl

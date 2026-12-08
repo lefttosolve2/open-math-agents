@@ -26,8 +26,7 @@ theorem OMA.solution : type_of% @Erdos12.erdos_12.variants.erdos_sarkozy_density
       choose! a ha using fun r (hr : r ∈ R) => (mem_filter.1 hr).2 0
       let m := (R.sup a).factorial
       let L := m * q
-      have hm : 0 < m := Nat.factorial_pos _
-      have hL : 0 < L := Nat.mul_pos hm hq
+      have hL : 0 < L := Nat.mul_pos (Nat.factorial_pos _) hq
       have dq : q ∣ L := dvd_mul_left _ _
       let S := occ L
       have hS {x} (hx : x ∈ S) : x < L ∧ Live L x := by simpa [S, occ] using hx
@@ -36,9 +35,8 @@ theorem OMA.solution : type_of% @Erdos12.erdos_12.variants.erdos_sarkozy_density
         exact ⟨b, hb, hbA, (he.of_dvd dq).trans (Nat.mod_modEq _ _).symm⟩⟩
       let mir x := (2 * a (x % q) + (L - x)) % L
       have href {x} (hx : x < L) : x + mir x ≡ 2 * a (x % q) [MOD L] := by
-        change (x + mir x) % L = (2 * a (x % q)) % L
-        rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod,
-          show x + (2 * a (x % q) + (L - x)) = 2 * a (x % q) + L by omega, Nat.add_mod_right]
+        simpa [mir, Nat.ModEq, Nat.add_mod] using congrArg (· % L)
+          (show x + (2 * a (x % q) + (L - x)) = 2 * a (x % q) + L by omega)
       have hfix {x} (hx : x ∈ S) : mir x % q = x % q := by
         have haq : a (x % q) ≡ x [MOD q] := (ha _ (hdown hx)).2.2.trans (Nat.mod_modEq x q)
         exact Nat.ModEq.add_left_cancel' x (((href (hS hx).1).of_dvd dq).trans (by
@@ -47,7 +45,7 @@ theorem OMA.solution : type_of% @Erdos12.erdos_12.variants.erdos_sarkozy_density
         have hq' : x % q = y % q := (hfix hx).symm.trans ((congrArg (· % q) hxy).trans (hfix hy))
         have he := Nat.ModEq.add_right_cancel' (mir x) ((href (hS hx).1).trans <|
           by rw [hq', hxy]; exact (href (hS hy).1).symm)
-        simpa [Nat.ModEq, Nat.mod_eq_of_lt (hS hx).1, Nat.mod_eq_of_lt (hS hy).1] using he
+        exact he.eq_of_lt_of_lt (hS hx).1 (hS hy).1
       have hdisj : Disjoint S (S.image mir) := disjoint_left.2 fun y hy hy' => by
         obtain ⟨x, hx, rfl⟩ := mem_image.1 hy'
         obtain ⟨ht, htA, _⟩ := ha _ (hdown hx)
@@ -57,7 +55,7 @@ theorem OMA.solution : type_of% @Erdos12.erdos_12.variants.erdos_sarkozy_density
         have hdiv : a (x % q) ∣ b + c :=
           (((hbx.add hcy).trans (href (hS hx).1)).dvd_iff hd).2 (dvd_mul_left _ 2)
         exact hc.ne' (hA.2 _ htA _ hbA _ hcA hdiv hb (hb.trans hc)).symm
-      have hbnd := henc (S := S ∪ S.image mir) (R := R) hq fun x hx => by
+      have hbnd := henc (S := S ∪ S.image mir) hq fun x hx => by
         rcases mem_union.1 hx with h | h
         · exact ⟨hdown h, (hS h).1⟩
         · obtain ⟨z, hz, rfl⟩ := mem_image.1 h
@@ -72,11 +70,7 @@ theorem OMA.solution : type_of% @Erdos12.erdos_12.variants.erdos_sarkozy_density
   obtain ⟨q, hq, hcap⟩ := hper k
   have hev : ∀ᶠ x in atTop, ∀ r ∈ range q, x ∈ A → x ≡ r [MOD q] → Live q r :=
     (eventually_all_finset _).2 fun r _ => by
-      by_cases h : Live q r
-      · exact Eventually.of_forall fun _ _ _ => h
-      · simp only [Live, not_forall, not_exists, not_and] at h
-        obtain ⟨M, hM⟩ := h
-        exact eventually_atTop.2 ⟨M + 1, fun x hx hxA hxr => (hM x (by omega) hxA hxr).elim⟩
+      simp only [← and_imp, eventually_imp_distrib_right, frequently_atTop', Live, imp_self]
   obtain ⟨M, hM⟩ := eventually_atTop.1 hev
   obtain ⟨n₀, hn₀⟩ := exists_nat_gt (((M : ℝ) + (occ q).card) / (ε / 2))
   filter_upwards [eventually_ge_atTop (max n₀ 1)] with n hn
@@ -88,16 +82,15 @@ theorem OMA.solution : type_of% @Erdos12.erdos_12.variants.erdos_sarkozy_density
       · exact mem_union_left _ (mem_range.2 hxM)
       · exact mem_union_right _ (mem_filter.2 ⟨hxn, mem_filter.2 ⟨mem_range.2 (Nat.mod_lt _ hq),
           hM x (by omega) _ (mem_range.2 (Nat.mod_lt _ hq)) hxA (Nat.mod_modEq _ _).symm⟩⟩)
-    have hS := henc (S := S) (R := occ q) (m := n / q + 1) hq fun x hx => by
+    have hS := henc (S := S) (m := n / q + 1) hq fun x hx => by
       obtain ⟨hx, hr⟩ := mem_filter.1 hx
       exact ⟨hr, (mem_range.1 hx).trans ((Nat.div_lt_iff_lt_mul hq).1 (Nat.lt_succ_self _))⟩
     have := (card_le_card hsub).trans (card_union_le _ _)
     rw [card_range] at this; omega
-  have hn0 : (0 : ℝ) < n := by exact_mod_cast (le_max_right n₀ 1).trans hn
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by omega)
   have h1 : (M : ℝ) + (occ q).card < ε / 2 * n := by
-    have := (div_lt_iff₀ (by positivity : 0 < ε / 2)).1
-      (hn₀.trans_le (by exact_mod_cast (le_max_left n₀ 1).trans hn : (n₀ : ℝ) ≤ n))
-    linarith
+    exact (div_lt_iff₀' (half_pos hε)).1
+      (hn₀.trans_le (by exact_mod_cast (le_max_left n₀ 1).trans hn))
   have h2 : ((occ q).card : ℝ) ≤ ε / 2 * q := by
     have hp := (div_lt_iff₀ hε).1 hk
     have hcap' : (2 : ℝ) ^ k * (occ q).card ≤ q := by exact_mod_cast hcap
