@@ -12,13 +12,9 @@ Write `L = log x`. For large `x` we have `|o x| ≤ 1 / 4`, `log log L ≥ 1` an
 `(1 / 2 + o x) * √(L * log log L) ≥ √L / 4 = L ^ (1 / 3) * L ^ (1 / 6) / 4 ≥ L ^ (1 / 3)`.
 -/
 
-namespace Erdos830CompareStep
-
 open Filter Asymptotics
 
-theorem compare : ∀ o : ℝ → ℝ, o =o[atTop] (1 : ℝ → ℝ) → ∀ᶠ x : ℝ in atTop,
-  x * exp (-(1 / 2 + o x) * sqrt (log x * log (log (log x)))) ≤
-    x * exp (-nthRoot 3 (log x)) := by
+theorem OMA.solution : OMA.R_Erdos830_erdos_830_variants_pomerance_R1.H2 := by
   intro o ho
   have hb := ho.bound (show (0 : ℝ) < 1 / 4 by norm_num)
   have hL : Tendsto log atTop atTop := tendsto_log_atTop
@@ -52,8 +48,3 @@ theorem compare : ∀ o : ℝ → ℝ, o =o[atTop] (1 : ℝ → ℝ) → ∀ᶠ 
   refine mul_le_mul_of_nonneg_left (exp_le_exp.mpr ?_) h4
   rw [hroot]
   nlinarith [mul_nonneg (show (0 : ℝ) ≤ 1 / 2 + o x - 1 / 4 by linarith) hs0]
-
-end Erdos830CompareStep
-
-theorem OMA.solution : OMA.R_Erdos830_erdos_830_variants_pomerance_R1.H2 :=
-  Erdos830CompareStep.compare
