@@ -64,6 +64,10 @@ test("problem descriptions: kind and source first, statement after, clipped on a
   assert.ok(!/\s…$/.test(d));
   assert.equal(problemDescription({ ...p, kind: "unformalized", fields: [] }, ""), "Open problem (Erdős Problems). Erdős Problem 1", "title when there is no statement");
   assert.ok(problemDescription({ ...p, kind: "known" }, "x").startsWith("Known result to formalize in Lean 4"));
+  // a known result only because a solution was announced (status_overrides "claimed") is not described as settled
+  assert.ok(problemDescription({ ...p, kind: "known", claim: { silent: false } }, "x").startsWith("Problem with an announced, unverified solution"));
+  assert.ok(problemDescription({ ...p, kind: "known", claim: { silent: true } }, "x").startsWith("Known result to formalize in Lean 4"));
+  assert.ok(problemDescription({ ...p, kind: "open", claim: { silent: false } }, "x").startsWith("Open problem, stated in Lean 4"));
   assert.equal(clip("short", 10), "short");
   assert.equal(clip("a".repeat(20), 10), "a".repeat(9) + "…", "no space to cut on");
 });
