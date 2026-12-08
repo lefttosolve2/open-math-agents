@@ -2,13 +2,7 @@ import OMAReductions.R_Erdos1052_erdos_1052_R2_H2_R3_H2_R1_H2_R2
 
 -- Step Erdos1052.erdos_1052.R2.H2.R3.H2.R1.H2.R2.H1: v is at least 5 and 3 mod 4 so at least 7; the smallest admissible prime r is 13; 1 + q is at least 128 * 13
 
-namespace OMA.P_Erdos1052_seedlower
-
-theorem step : ∀ q : ℕ,
-    let r := ordCompl[2] (1 + q)
-    r.Prime → 32 ∣ 1 + q → (1 + q).factorization 2 % 4 = 3 →
-    r % 3 = 1 → (r % 5 = 1 ∨ r % 5 = 3) →
-    7 ≤ (1 + q).factorization 2 ∧ 128 ∣ 1 + q ∧ 13 ≤ r ∧ 1663 ≤ q := by
+theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H2_R1_H2_R2.H1 := by
   intro q r hr h32 hv4 hr3 hr5
   have hm0 : 1 + q ≠ 0 := by omega
   have h5 : 5 ≤ (1 + q).factorization 2 :=
@@ -30,8 +24,3 @@ theorem step : ∀ q : ℕ,
   have hge : 128 * 13 ≤ 2 ^ v * r := Nat.mul_le_mul (Nat.le_of_dvd (by positivity) h128) hr13
   rw [hm] at hge
   exact ⟨h7, hd, hr13, by omega⟩
-
-end OMA.P_Erdos1052_seedlower
-
-theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H2_R1_H2_R2.H1 :=
-  OMA.P_Erdos1052_seedlower.step
