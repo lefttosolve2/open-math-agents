@@ -198,3 +198,15 @@ jobs:
           persist-credentials: false
       - name: The site's claims on the remote checking server (tools/site_batch_remote.sh, tools/leanfast.py, mock server; 6 shards at once)
         run: TEST_PARALLEL=6 bash tests/test_site_batch_remote.sh   # (tests/test_leanfast_sign.py: in the merger job)
+  # The site lane split (batch-pr.yml's site_claim, site_renew, site_land and site_final jobs, rented-lane.yml's work job;
+  # tools/site_split.sh), against the mock site and the mock checking server, with its mutation checks. Same triggers.
+  site-split:
+    name: test (site lane split, rented runner)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
+        with:
+          persist-credentials: false
+      - name: The site lane split (tools/site_split.sh; the rented runner's result never taken on its word)
+        run: bash tests/test_site_lane_split.sh

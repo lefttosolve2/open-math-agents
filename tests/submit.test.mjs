@@ -796,6 +796,11 @@ test("the queue: claims never overlap, whole submissions, leases, reports, credi
   // retrying the same claim returns what it holds, nothing more
   assert.deepEqual((await s.claim(10, 8e6, "claimdddddd", 3600, later, FAR)).map((f) => f.seq), [1, 2, 3, 4]);
   assert.deepEqual(await s.renew("claimdddddd", 3600, later), [1, 2, 3, 4]);
+  // the give-back's read: each held receipt's path, blob and the claims that held it; nothing for a claim not holding
+  const det = await s.heldDetail("claimdddddd", later);
+  assert.deepEqual(det.map((f) => [f.seq, f.needsLocal]), [[1, false], [2, false], [3, false], [4, false]]);
+  assert.ok(det.every((f) => typeof f.path === "string" && /^[0-9a-f]{40}$/.test(f.gitBlob) && f.claims.includes("claimdddddd")), JSON.stringify(det));
+  assert.deepEqual(await s.heldDetail("claimzzzzzz", later), []);
   const r2 = await s.report("claimdddddd", [{ seq: 1, outcome: "landed", sha }, { seq: 2, outcome: "landed", sha }, { seq: 3, outcome: "rejected", reason: "no statement" }, { seq: 4, outcome: "fault", reason: "timeout" }], later);
   assert.ok(r2.every((r) => r.ok === true || r.seq === 4), JSON.stringify(r2));
   assert.deepEqual(await s.report("claimdddddd", [{ seq: 1, outcome: "landed", sha }], later), [{ seq: 1, ok: true }]);

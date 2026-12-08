@@ -961,6 +961,23 @@ export class D1SubmitStore implements SubmitStore, QueueStore, MainIndexStore {
       .bind(claim, nowIso).all<{ seq: number }>();
     return r.results.map((x) => Number(x.seq));
   }
+  /**
+   * What a live claim holds, for its give-back (tools/site_split.sh split_release, renew with detail): each receipt's
+   * path, git blob, stored needsLocal and every claim that has held it. Reads only; [] once the lease ran out.
+   */
+  async heldDetail(claim: string, now: Date): Promise<{ seq: number; path: string; gitBlob: string; needsLocal: boolean; claims: string[] }[]> {
+    await this.init();
+    const r = await this.db.prepare(
+      `SELECT q.seq AS seq, r.path AS path, r.git_blob AS git_blob, CASE WHEN nl.seq IS NULL THEN 0 ELSE 1 END AS needs_local,
+         (SELECT GROUP_CONCAT(cf.claim, ' ') FROM sub_claim_files cf WHERE cf.seq = q.seq) AS claims
+       FROM sub_queue q JOIN sub_receipts r ON r.seq = q.seq LEFT JOIN sub_needs_local nl ON nl.seq = q.seq
+       WHERE q.claim = ? AND q.state = 'claimed' AND q.claim_until >= ? ORDER BY q.seq`,
+    ).bind(claim, now.toISOString()).all<{ seq: number; path: string; git_blob: string; needs_local: number; claims: string | null }>();
+    return r.results.map((x) => ({
+      seq: Number(x.seq), path: x.path, gitBlob: x.git_blob, needsLocal: Number(x.needs_local) > 0,
+      claims: String(x.claims ?? "").split(" ").filter(Boolean).sort(),
+    }));
+  }
   async earliestOutstanding(paths: string[], by: string) {
     await this.init();
     const out = new Map<string, { seq: number; handle: string; receivedAt: string }>();
