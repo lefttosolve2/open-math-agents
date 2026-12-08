@@ -1,10 +1,13 @@
 import OMAReductions.R_Erdos13_erdos_13_variants_general_R2
+set_option maxHeartbeats 6000000 in
+section
+set_option maxRecDepth 60000 in
+section
 
 /-!
 Ternary divisor avoidance in an interval of length four times the critical size.
 
 The small-period, odd-column, boundary and removal estimates are adapted from
-@jenil-bodhani's merged R1.H1.R1.H3.R1.H2.R1.H3 and
 R1.H1.R1.H3.R1.H2.R1.H3.R1.H1 proofs of the general variant.
 The Kneser implementation includes work by Mantas Bakšys and Yaël Dillies,
 from gdahia/ExtendingPollardForTRepresentableSums at 516693eeee.
@@ -21,8 +24,6 @@ element divisible by four with a quantitative lower bound on its frequency.
 
 namespace OMA.R_Erdos13_erdos_13_variants_general_R1
 open Finset
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma pair_of_few_holes (B : Finset ℕ) {L U h s : ℕ}
     (holes : (Icc L U \ B).card ≤ h) (hsL : 2 * (L + h) ≤ s)
     (hsU : s + 2 * h ≤ 2 * U) :
@@ -63,78 +64,52 @@ instance (s : Finset α) : DecidablePred (· ∈ stabilizer α (s : Set α)) :=
 
 def mulStab (s : Finset α) : Finset α := {a ∈ s / s | a • s = s}
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 @[simp]
 lemma mem_mulStab (hs : s.Nonempty) : a ∈ s.mulStab ↔ a • s = s := by
   rw [mulStab, mem_filter, mem_div, and_iff_right_of_imp]
   obtain ⟨b, hb⟩ := hs
   exact fun h ↦ ⟨_, by rw [← h]; exact smul_mem_smul_finset hb, _, hb, mul_div_cancel_right _ _⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma mulStab_subset_div_right (ha : a ∈ s) : s.mulStab ⊆ s / {a} := by
   refine fun b hb ↦ mem_div.2 ⟨_, ?_, _, mem_singleton_self _, mul_div_cancel_right _ _⟩
   rw [mem_mulStab ⟨a, ha⟩] at hb
   rw [← hb]
   exact smul_mem_smul_finset ha
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 @[simp]
 lemma coe_mulStab (hs : s.Nonempty) : (s.mulStab : Set α) = stabilizer α (s : Set α) := by
   ext; simp [mem_mulStab hs]
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma mem_mulStab_iff_subset_smul_finset (hs : s.Nonempty) : a ∈ s.mulStab ↔ s ⊆ a • s := by
   rw [← mem_coe, coe_mulStab hs, SetLike.mem_coe, stabilizer_coe_finset,
     mem_stabilizer_finset_iff_subset_smul_finset]
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma mem_mulStab_iff_smul_finset_subset (hs : s.Nonempty) : a ∈ s.mulStab ↔ a • s ⊆ s := by
   rw [← mem_coe, coe_mulStab hs, SetLike.mem_coe, stabilizer_coe_finset,
     mem_stabilizer_finset_iff_smul_finset_subset]
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma mem_mulStab' (hs : s.Nonempty) : a ∈ s.mulStab ↔ ∀ ⦃b⦄, b ∈ s → a • b ∈ s := by
   rw [← mem_coe, coe_mulStab hs, SetLike.mem_coe, stabilizer_coe_finset, mem_stabilizer_finset']
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 @[simp]
 lemma mulStab_empty : mulStab (∅ : Finset α) = ∅ := by simp [mulStab]
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 @[simp]
 lemma mulStab_singleton (a : α) : mulStab ({a} : Finset α) = 1 := by
   simp [mulStab, singleton_one, filter_true_of_mem]
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma Nonempty.of_mulStab : s.mulStab.Nonempty → s.Nonempty := by
   simp_rw [nonempty_iff_ne_empty, not_imp_not]; rintro rfl; exact mulStab_empty
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 @[simp]
 lemma one_mem_mulStab : (1 : α) ∈ s.mulStab ↔ s.Nonempty :=
   ⟨fun h ↦ Nonempty.of_mulStab ⟨_, h⟩, fun h ↦ (mem_mulStab h).2 <| one_smul _ _⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma Nonempty.mulStab (h : s.Nonempty) : s.mulStab.Nonempty := ⟨_, (one_mem_mulStab.mpr h)⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 @[simp]
 lemma mulStab_nonempty : s.mulStab.Nonempty ↔ s.Nonempty := ⟨Nonempty.of_mulStab, Nonempty.mulStab⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 @[simp]
 lemma card_mulStab_eq_one : #s.mulStab = 1 ↔ s.mulStab = 1 := by
   refine ⟨fun h ↦ ?_, fun h ↦ by rw [h, card_one]⟩
@@ -143,13 +118,9 @@ lemma card_mulStab_eq_one : #s.mulStab = 1 ↔ s.mulStab = 1 := by
   rw [eq_singleton_iff_nonempty_unique_mem, mulStab_nonempty, ← one_mem_mulStab] at ha
   rw [← ha.2 _ ha.1, singleton_one]
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma Nonempty.mulStab_nontrivial (h : s.Nonempty) : s.mulStab.Nontrivial ↔ s.mulStab ≠ 1 :=
   nontrivial_iff_ne_singleton (one_mem_mulStab.mpr h)
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma subset_mulStab_mul_left (ht : t.Nonempty) : s.mulStab ⊆ (s * t).mulStab := by
   obtain rfl | hs := s.eq_empty_or_nonempty
   · simp
@@ -157,30 +128,22 @@ lemma subset_mulStab_mul_left (ht : t.Nonempty) : s.mulStab ⊆ (s * t).mulStab 
   rintro a h
   rw [← smul_mul_assoc, h]
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 @[simp]
 lemma mulStab_mul (s : Finset α) : s.mulStab * s = s := by
   obtain rfl | hs := s.eq_empty_or_nonempty
   · exact mul_empty _
   · simp only [← coe_inj, hs, coe_mul, coe_mulStab, stabilizer_mul_self]
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma mul_subset_right_iff (ht : t.Nonempty) : s * t ⊆ t ↔ s ⊆ t.mulStab := by
   simp_rw [← smul_eq_mul, ← biUnion_smul_finset, biUnion_subset,
     ← mem_mulStab_iff_smul_finset_subset ht, subset_iff]
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma smul_mulStab (ha : a ∈ s.mulStab) : a • s.mulStab = s.mulStab := by
   obtain rfl | hs := s.eq_empty_or_nonempty
   · simp
   rw [← mem_coe, coe_mulStab hs, SetLike.mem_coe] at ha
   rw [← coe_inj, coe_smul_finset, coe_mulStab hs, smul_coe_set ha]
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 @[simp]
 lemma mulStab_mul_mulStab (s : Finset α) : s.mulStab * s.mulStab = s.mulStab := by
   obtain rfl | hs := s.eq_empty_or_nonempty
@@ -188,8 +151,6 @@ lemma mulStab_mul_mulStab (s : Finset α) : s.mulStab * s.mulStab = s.mulStab :=
   · simp_rw [← smul_eq_mul, ← biUnion_smul_finset, biUnion_congr rfl fun _ ↦ smul_mulStab,
       ← sup_eq_biUnion, sup_const hs.mulStab]
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma inter_mulStab_subset_mulStab_union : s.mulStab ∩ t.mulStab ⊆ (s ∪ t).mulStab := by
   obtain rfl | hs := s.eq_empty_or_nonempty
   · simp
@@ -202,35 +163,23 @@ lemma inter_mulStab_subset_mulStab_union : s.mulStab ∩ t.mulStab ⊆ (s ∪ t)
 
 end Group
 variable [CommGroup α] [DecidableEq α] {s t : Finset α} {a : α}
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma subset_mulStab_mul_right (hs : s.Nonempty) : t.mulStab ⊆ (s * t).mulStab := by
   rw [mul_comm]; exact subset_mulStab_mul_left hs
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 @[simp]
 lemma mul_mulStab (s : Finset α) : s * s.mulStab = s := by rw [mul_comm]; exact mulStab_mul _
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 @[simp]
 lemma mul_mulStab_mul_mul_mul_mulStab_mul :
     s * (s * t).mulStab * (t * (s * t).mulStab) = s * t := by
   rw [mul_mul_mul_comm, mulStab_mul_mulStab, mul_mulStab]
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma smul_finset_mulStab_subset (ha : a ∈ s) : a • s.mulStab ⊆ s :=
   (smul_finset_subset_smul ha).trans s.mul_mulStab.subset
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma mul_subset_left_iff (hs : s.Nonempty) : s * t ⊆ s ↔ t ⊆ s.mulStab := by
   rw [mul_comm, mul_subset_right_iff hs]
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 @[simp]
 lemma mulStab_idem (s : Finset α) : s.mulStab.mulStab = s.mulStab := by
   obtain rfl | hs := s.eq_empty_or_nonempty
@@ -238,8 +187,6 @@ lemma mulStab_idem (s : Finset α) : s.mulStab.mulStab = s.mulStab := by
   rw [← coe_inj, coe_mulStab hs, coe_mulStab hs.mulStab, coe_mulStab hs]
   simp
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 @[simp]
 lemma mulStab_smul (a : α) (s : Finset α) : (a • s).mulStab = s.mulStab := by
   obtain rfl | hs := s.eq_empty_or_nonempty
@@ -247,21 +194,15 @@ lemma mulStab_smul (a : α) (s : Finset α) : (a • s).mulStab = s.mulStab := b
   · rw [← coe_inj, coe_mulStab hs, coe_mulStab hs.smul_finset, stabilizer_coe_finset,
     stabilizer_coe_finset, stabilizer_smul_eq_right]
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma mulStab_image_coe_quotient (hs : s.Nonempty) :
     (s.image (↑) : Finset (α ⧸ stabilizer α (s : Set α))).mulStab = 1 := by
   simp_rw [← coe_inj, coe_mulStab (hs.image _), coe_image, coe_one]
   rw [stabilizer_image_coe_quotient, Subgroup.coe_bot, Set.singleton_one]
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma preimage_image_quotientMk_stabilizer_eq_mul_mulStab (ht : t.Nonempty) (s : Finset α) :
     QuotientGroup.mk ⁻¹' (Set.image ((↑) : α → α ⧸ stabilizer α (t : Set α)) s) = s * t.mulStab := by
   rw [QuotientGroup.preimage_image_mk_eq_mul, coe_mulStab ht, stabilizer_coe_finset]
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma preimage_image_quotientMk_mulStabilizer (s : Finset α) :
     QuotientGroup.mk ⁻¹' (Set.image ((↑) : α → α ⧸ stabilizer α (s : Set α)) s) = s := by
   classical
@@ -269,8 +210,6 @@ lemma preimage_image_quotientMk_mulStabilizer (s : Finset α) :
   · simp
   · rw [preimage_image_quotientMk_stabilizer_eq_mul_mulStab hs s, ← coe_mul, mul_mulStab]
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma pairwiseDisjoint_smul_finset_mulStab (s : Finset α) :
     (Set.range fun a : α ↦ a • s.mulStab).PairwiseDisjoint id := by
   obtain rfl | hs := s.eq_empty_or_nonempty
@@ -280,8 +219,6 @@ lemma pairwiseDisjoint_smul_finset_mulStab (s : Finset α) :
   simp_rw [← disjoint_coe, ← coe_injective.ne_iff, coe_smul_finset, coe_mulStab hs]
   exact fun h ↦ isBlock_subgroup h
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma disjoint_smul_finset_mulStab_mul_mulStab :
     ¬a • s.mulStab ⊆ t * s.mulStab → Disjoint (a • s.mulStab) (t * s.mulStab) := by
   simp_rw [@not_imp_comm (_ ≤ _), ← smul_eq_mul, ← biUnion_smul_finset, disjoint_biUnion_right,
@@ -290,8 +227,6 @@ lemma disjoint_smul_finset_mulStab_mul_mulStab :
   rw [s.pairwiseDisjoint_smul_finset_mulStab.eq (Set.mem_range_self _) (Set.mem_range_self _) h]
   exact subset_biUnion_of_mem (· • mulStab s) hb
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma card_mulStab_dvd_card_mul_mulStab (s t : Finset α) : #t.mulStab ∣ #(s * t.mulStab) :=
   card_dvd_card_smul_right <|
     t.pairwiseDisjoint_smul_finset_mulStab.subset <| Set.image_subset_range _ _
@@ -302,8 +237,6 @@ abbrev fintypeStabilizerOfMulStab (hs : s.Nonempty) : Fintype (stabilizer α s) 
   complete a := mem_map.2
     ⟨⟨_, (mem_mulStab hs).2 a.2⟩, mem_attach _ ⟨_, (mem_mulStab hs).2 a.2⟩, Subtype.ext rfl⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma card_mulStab_dvd_card_mulStab (hs : s.Nonempty) (h : s.mulStab ⊆ t.mulStab) :
     #s.mulStab ∣ #t.mulStab := by
   obtain rfl | ht := t.eq_empty_or_nonempty
@@ -321,8 +254,6 @@ lemma card_mulStab_dvd_card_mulStab (hs : s.Nonempty) (h : s.mulStab ⊆ t.mulSt
       ⟨Subtype.map id fun _ ↦ (mem_mulStab ht).1, Subtype.map_injective _ injective_id⟩)
     simp
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma card_mulStab_mul_card_image_coe' (s t : Finset α)
     [DecidableEq (α ⧸ stabilizer α (t : Set α))] :
     #t.mulStab * #(s.image ((↑) : α → α ⧸ stabilizer α (t : Set α))) = #(s * t.mulStab) := by
@@ -337,8 +268,6 @@ lemma card_mulStab_mul_card_image_coe' (s t : Finset α)
     toFinset_coe, mem_image, Set.mem_image, mem_coe, forall_const, eq_comm]
     using Fintype.card_congr temp
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma card_mul_card_eq_mulStab_card_mul_coe (s t : Finset α) :
     #(s * t) = #(s * t).mulStab * #((s * t).image ((↑) : α → α ⧸ stabilizer α (↑(s * t) : Set α))) := by
   obtain rfl | hs := s.eq_empty_or_nonempty
@@ -358,8 +287,6 @@ open Function MulAction
 open scoped Pointwise
 variable {α : Type*} [CommGroup α] [DecidableEq α] {s s' t t' C : Finset α} {a b : α}
 namespace Finset
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma mulStab_mul_ssubset_mulStab (hs₁ : (s ∩ a • C.mulStab).Nonempty)
     (ht₁ : (t ∩ b • C.mulStab).Nonempty) (hab : ¬(a * b) • C.mulStab ⊆ s * t) :
     (s ∩ a • C.mulStab * (t ∩ b • C.mulStab)).mulStab ⊂ C.mulStab := by
@@ -404,8 +331,6 @@ lemma mulStab_mul_ssubset_mulStab (hs₁ : (s ∩ a • C.mulStab).Nonempty)
   rw [smul_eq_mul, mul_comm w, ← smul_eq_mul (b := w), hwz]
   exact notMem_mono (mul_subset_mul inter_subset_left inter_subset_left) hzst
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma mulStab_union (hs₁ : (s ∩ a • C.mulStab).Nonempty) (ht₁ : (t ∩ b • C.mulStab).Nonempty)
     (hab : ¬(a * b) • C.mulStab ⊆ s * t)
     (hC : Disjoint C (s ∩ a • C.mulStab * (t ∩ b • C.mulStab))) :
@@ -454,8 +379,6 @@ lemma mulStab_union (hs₁ : (s ∩ a • C.mulStab).Nonempty) (ht₁ : (t ∩ b
   · contrapose hab
     exact hab.trans (mul_subset_mul inter_subset_left inter_subset_left)
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma mul_aux1
     (ih : #(s' * (s' * t').mulStab) + #(t' * (s' * t').mulStab) ≤ #(s' * t') + #(s' * t').mulStab)
     (hconv : #(s ∩ t) + #((s ∪ t) * C.mulStab) ≤ #C + #C.mulStab)
@@ -477,8 +400,6 @@ lemma mul_aux1
       abel
     _ ≤ #H - #(s' * H') - #(t' * H') := by linarith [ih]
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma disjoint_smul_mulStab (hst : s ⊆ t) (has : ¬a • s.mulStab ⊆ t) :
     Disjoint s (a • s.mulStab) := by
   suffices Disjoint (a • s.mulStab) (s * s.mulStab) by
@@ -488,8 +409,6 @@ lemma disjoint_smul_mulStab (hst : s ⊆ t) (has : ¬a • s.mulStab ⊆ t) :
   contrapose has
   exact subset_trans has hst
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma disjoint_mul_sub_card_le {a : α} (b : α) {s t C : Finset α} (has : a ∈ s)
     (hsC : Disjoint t (a • C.mulStab))
     (hst : (s ∩ a • C.mulStab * (t ∩ b • C.mulStab)).mulStab ⊆ C.mulStab) :
@@ -539,8 +458,6 @@ lemma disjoint_mul_sub_card_le {a : α} (b : α) {s t C : Finset α} (has : a �
       rw [← hxyd]
       exact mul_mem_mul (mem_inter.mpr ⟨hyst, hyC⟩) hd
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma inter_mul_sub_card_le {a : α} {s t C : Finset α} (has : a ∈ s)
     (hst : (s ∩ a • C.mulStab * (t ∩ a • C.mulStab)).mulStab ⊆ C.mulStab) :
     (#C.mulStab : ℤ) -
@@ -587,8 +504,6 @@ lemma inter_mul_sub_card_le {a : α} {s t C : Finset α} (has : a ∈ s)
       rw [← hxyd]
       exact mul_mem_mul (mem_inter.mpr ⟨hyst, hyC⟩) hd
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma card_mul_add_card_lt (hC : C.Nonempty) (hs : s' ⊆ s) (ht : t' ⊆ t)
     (hCst : C ⊆ s * t) (hCst' : Disjoint C (s' * t')) :
     #(s' * t') + #s' < #(s * t) + #s :=
@@ -599,8 +514,6 @@ lemma card_mul_add_card_lt (hC : C.Nonempty) (hs : s' ⊆ s) (ht : t' ⊆ t)
     card_le_card hs
 
 variable (s t)
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem mul_kneser :
     #(s * (s * t).mulStab) + #(t * (s * t).mulStab)
       ≤ #(s * t) + #(s * t).mulStab := by
@@ -835,14 +748,10 @@ variable {G : Type*} [AddCommGroup G] [DecidableEq G]
 def addStab (s : Finset G) : Finset G :=
   @mulStab (Multiplicative G) _ _ s
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma mem_addStab {s : Finset G} {x : G} (hs : s.Nonempty) :
     x ∈ s.addStab ↔ x +ᵥ s = s :=
   @mem_mulStab (Multiplicative G) _ _ s x hs
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem add_kneser (s t : Finset G) :
     (s + (s + t).addStab).card + (t + (s + t).addStab).card ≤
       (s + t).card + (s + t).addStab.card :=
@@ -854,30 +763,20 @@ section
 open scoped Pointwise
 namespace Finset
 variable {G : Type*} [AddCommGroup G] [DecidableEq G]
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma coe_addStab {s : Finset G} (hs : s.Nonempty) :
     (s.addStab : Set G) = AddAction.stabilizer G (s : Set G) :=
   @coe_mulStab (Multiplicative G) _ _ s hs
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma zero_mem_addStab {s : Finset G} : (0 : G) ∈ s.addStab ↔ s.Nonempty :=
   @one_mem_mulStab (Multiplicative G) _ _ s
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma add_addStab (s : Finset G) : s + s.addStab = s :=
   @mul_mulStab (Multiplicative G) _ _ s
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma subset_addStab_add_left {s t : Finset G} (ht : t.Nonempty) :
     s.addStab ⊆ (s + t).addStab :=
   @subset_mulStab_mul_left (Multiplicative G) _ _ s t ht
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma card_nsmul_bound {r : ℕ} (hr : 0 < r) (B : Finset G) (hB : B.Nonempty) :
     r * B.card ≤ (r • B).card + (r - 1) * (r • B).addStab.card := by
   have aux (j : ℕ) (hj : j + 1 ≤ r) :
@@ -915,8 +814,6 @@ section
 namespace Erdos13PivotParity
 open Finset
 open scoped Pointwise
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem small_growth {G : Type*} [AddCommGroup G] [DecidableEq G] (O X : Finset G) (δ : ℕ)
     (on : O.Nonempty) (xz : 0∈X) (slack : (O+X).card≤O.card+δ) (many : 2*δ<X.card) :
     let U := O+X
@@ -966,8 +863,6 @@ section
 namespace Erdos13PivotParity
 open Finset
 open scoped Pointwise
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem index_character {q : ℕ} [NeZero q] (U : Finset (ZMod q)) (un : U.Nonempty) :
     ∃ d : ℕ, d*U.addStab.card=q ∧ (∀ n : ℕ, (n : ZMod q)∈U.addStab → d∣n) ∧
       ∀ x y : ℕ, (x : ZMod q)-(y : ZMod q)∈U.addStab → x ≡ y [MOD d] := by
@@ -1010,8 +905,6 @@ theorem index_character {q : ℕ} [NeZero q] (U : Finset (ZMod q)) (un : U.Nonem
     change (x : ZMod q)-(y : ZMod q)∈(H : Set (ZMod q))
     rw [←hs]; exact hh
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem one_coset {G : Type*} [AddCommGroup G] [DecidableEq G] (U : Finset G) (un : U.Nonempty)
     (small : U.card<2*U.addStab.card) (x y : G) (hx : x∈U) (hy : y∈U) : x-y∈U.addStab := by
   classical
@@ -1051,16 +944,12 @@ def oddPart {p : ℕ} (R : Finset (ZMod (6*p))) := R.filter (fun x=>parity p x=1
 
 def evenPart {p : ℕ} (R : Finset (ZMod (6*p))) := R.filter (fun x=>parity p x=0)
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem parity_nat (p n : ℕ) : parity p (n : ZMod (6*p))=1 ↔ Odd n := by
   rw [map_natCast,Nat.odd_iff]
   change (n : ZMod 2)=((1 : ℕ) : ZMod 2) ↔ _
   rw [ZMod.natCast_eq_natCast_iff]
   rfl
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem odd_card (p : ℕ) [NeZero (6*p)] : (oddClasses p).card≤3*p := by
   apply (card_le_card_of_injOn (fun x : ZMod (6*p)=>x.val/2) (t:=range (3*p)) ?_ ?_).trans (by simp)
   · intro x _
@@ -1075,8 +964,6 @@ theorem odd_card (p : ℕ) [NeZero (6*p)] : (oddClasses p).card≤3*p := by
     change x.val/2=y.val/2 at eq
     omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem rigid {p : ℕ} [NeZero (6*p)] (R : Finset (ZMod (6*p)))
     (pair : ∀ x∈R,-x∉R) (triple : ∀ x∈R,∀ y∈R,-(x+y)∉R)
     (heavy : 6*p<4*(oddPart R).card+(evenPart R).card) :
@@ -1174,8 +1061,6 @@ open Finset
 def Free (r : ℕ) (A : Finset ℕ) : Prop :=
   ∀ a ∈ A, ∀ b : Fin r → ℕ, (∀ i, b i ∈ A) → (∀ i, a < b i) → ¬ a ∣ ∑ i, b i
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma allocate (n c k : ℕ) (bound : k ≤ n * c) :
     ∃ t : Fin n → ℕ, (∀ i, t i ≤ c) ∧ ∑ i, t i = k := by
   induction n generalizing k with
@@ -1188,8 +1073,6 @@ lemma allocate (n c k : ℕ) (bound : k ≤ n * c) :
     simp only [Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ, hsum]
     omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma lift_forbidden {A P : Finset ℕ} {a J r : ℕ} (hJ : 0 < J)
     (allLifts : ∀ u ∈ P, ∀ i ∈ Icc 1 J, i * a + u ∈ A) (free : Free r A)
     {u k : ℕ} (hu : u ∈ P) (b : Fin r → ℕ) (hb : ∀ i, b i ∈ P)
@@ -1216,8 +1099,6 @@ lemma lift_forbidden {A P : Finset ℕ} {a J r : ℕ} (hJ : 0 < J)
     rw [Nat.sub_add_cancel lower]
     ring
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma free_shell {A P : Finset ℕ} {a J r : ℕ} (hJ : 0 < J)
     (allLifts : ∀ u ∈ P, ∀ i ∈ Icc 1 J, i * a + u ∈ A)
     (free : Free r A) (X : ℕ) : Free r (P.filter fun x => x ≤ X ∧ X < J*x) := by
@@ -1239,8 +1120,6 @@ lemma free_shell {A P : Finset ℕ} {a J r : ℕ} (hJ : 0 < J)
 def complete (B : Finset ℕ) (a J : ℕ) : Finset ℕ :=
   (B.image (· % a)).filter fun u => ∀ k ∈ Icc 1 J, k * a + u ∈ B
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma card_bound {B : Finset ℕ} {a J : ℕ} (hj : 0 < J)
     (layers : ∀ b ∈ B, b / a ∈ Icc 1 J) :
     B.card ≤ (J-1) * (B.image (· % a)).card + (complete B a J).card := by
@@ -1295,8 +1174,6 @@ def CertAt {t : ℕ} (A : Finset ℕ) (e : Fin t → ℕ) (k s n : ℕ) (b : Fin
 def Certificates {t : ℕ} (A S : Finset ℕ) (e : Fin t → ℕ) (k s : ℕ) : Prop :=
   ∀ n ∈ S, ∃ b : Fin s → ℕ, CertAt A e k s n b
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem variable_witness_at {r s t k x y z : ℕ} {A : Finset ℕ}
     (hs : s<r) (room : s+t≤r) (e : Fin t → ℕ) (b : Fin s → ℕ)
     (free : Free r A) (hx : x∈A) (hz : z∈A) (xz : x<z) (yx : y<x)
@@ -1325,8 +1202,6 @@ theorem variable_witness_at {r s t k x y z : ℕ} {A : Finset ℕ}
   rw [←slots] at free
   exact free x hx f mem high ⟨k+(r-s),tally⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem remove_fixed_offset_at {s t k n c : ℕ} {A : Finset ℕ} {e : Fin t → ℕ}
     {b : Fin (s+1) → ℕ} (hk : 0<k) (cert : CertAt A e k (s+1) n b)
     (i : Fin (s+1)) (fixed : b i=n+c) :
@@ -1339,8 +1214,6 @@ theorem remove_fixed_offset_at {s t k n c : ℕ} {A : Finset ℕ} {e : Fin t →
   rw [off]
   nlinarith only [cert.2,part,fixed,coeff]
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem remove_fixed_offset {s t k c : ℕ} {A S : Finset ℕ} {e : Fin t → ℕ}
     (hk : 0<k) (offsets : ∀ n∈S, ∀ i,n+e i∈A)
     (fixed : ∀ n∈S, ∃ b : Fin (s+1) → ℕ, CertAt A e k (s+1) n b ∧ ∃ i,b i=n+c) :
@@ -1359,8 +1232,6 @@ end
 section
 namespace Erdos13WeakArity
 open Finset
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem scaled_sum_bound {ι α : Type*} (I : Finset ι) (A : ι → Finset α) {K B : ℕ}
     (bound : ∀ i ∈ I, K * I.card * (A i).card ≤ B) :
     K * (∑ i ∈ I, (A i).card) ≤ B := by
@@ -1375,8 +1246,6 @@ theorem scaled_sum_bound {ι α : Type*} (I : Finset ι) (A : ι → Finset α) 
     exact Nat.le_of_mul_le_mul_left h (card_pos.mpr ne)
   · simp [not_nonempty_iff_eq_empty.mp ne]
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem far_close_count {α : Type*} (S far : Finset α) (close : ℕ → Finset α)
     {K L N C Cfar : ℕ}
     (cover : ∀ x ∈ S, x ∈ far ∨ ∃ i ≤ L, x ∈ close i)
@@ -1403,8 +1272,6 @@ theorem far_close_count {α : Type*} (S far : Finset α) (close : ℕ → Finset
     omega
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem finite_union_bound {ι α : Type*} (I : Finset ι) (S : Finset α)
     (A : ι → Finset α) {K B : ℕ}
     (cover : ∀ x ∈ S, ∃ i ∈ I, x ∈ A i)
@@ -1415,8 +1282,6 @@ theorem finite_union_bound {ι α : Type*} (I : Finset ι) (S : Finset α)
   exact (Nat.mul_le_mul_left K ((card_le_card sub).trans (card_biUnion_le ..))).trans
     (scaled_sum_bound I A bound)
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem union_over_multipliers (I : Finset ℕ) (S : Finset ℕ) (A : ℕ → Finset ℕ)
     (C : ℕ → ℕ) {K N : ℕ} (cover : ∀ x ∈ S, ∃ k ∈ I, x ∈ A k)
     (bound : ∀ k ∈ I, K * I.card * (A k).card ≤ N + C k) :
@@ -1443,8 +1308,6 @@ def FixedSparse (r : ℕ) : Prop :=
   ∀ s<r, ∀ k, s<k → ∀ D, 0<D → ∃ C : ℕ, ∀ (N : ℕ) (A F : Finset ℕ),
   F ⊆ range N → F ⊆ A → Free r A → (∀ n∈F, Multiplier A s k n) → D*F.card≤N+C
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem shorter_sparse {r : ℕ} (fixed : FixedSparse r) {s : ℕ} (spos : 0<s) (hs : s<r)
     (K : ℕ) (kpos : 0<K) : ∃ C : ℕ, ∀ (N : ℕ) (A : Finset ℕ),
     A ⊆ Icc 1 N → Free r A → K*(A.filter (fun n => HasWitness A s n)).card ≤ N+C := by
@@ -1515,8 +1378,6 @@ theorem shorter_sparse {r : ℕ} (fixed : FixedSparse r) {s : ℕ} (spos : 0<s) 
   simp only [Nat.mul_assoc] at little bigbound scale
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem simultaneous_removal_of_fixed {r : ℕ} (fixed : FixedSparse r)
     (K : ℕ) (kp : 0<K) : ∃ C : ℕ, ∀ (N : ℕ) (A : Finset ℕ),
     A ⊆ Icc 1 N → Free r A → ∃ B ⊆ A, K*(A \ B).card ≤ N+C ∧
@@ -1561,8 +1422,6 @@ end
 section
 namespace Erdos13Mirrored
 open Finset
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma carries_shape {u v M h i j d : ℕ}
     (small : i+d < M) (_small' : j+d < M)
     {c lo hi : ℕ}
@@ -1575,8 +1434,6 @@ lemma carries_shape {u v M h i j d : ℕ}
   rw [Nat.mul_add] at sc north
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma carries_shape_rev {u v M k i j d : ℕ}
     (_small : i+d < M) (small' : j+d < M)
     {c lo hi : ℕ}
@@ -1589,8 +1446,6 @@ lemma carries_shape_rev {u v M k i j d : ℕ}
   rw [Nat.mul_add] at sc center south
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem pattern_of_corner {S : Finset ℕ} {T : Finset (ℕ × ℕ)} {u v M h k : ℕ}
     (box : T ⊆ range M ×ˢ range M)
     (maps : ∀ ij∈T, (∃ x∈S, h=x+u*(M-ij.1)+v*ij.2) ∧
@@ -1639,8 +1494,6 @@ open Finset
 noncomputable def gridSize (K : ℕ) : ℕ :=
   cornersTheoremBound (((1:ℝ)/((K:ℝ)^2))/9)+1
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem shape_from_large_fiber {S : Finset ℕ} {T : Finset (ℕ × ℕ)}
     {u v M h k K W : ℕ} (Kpos : 0<K) (Wpos : 0<W)
     (grid : gridSize K ≤ M) (wide : W ≤ K*S.card)
@@ -1674,8 +1527,6 @@ noncomputable def fiber (S : Finset ℕ) (u v M h k : ℕ) : Finset (ℕ × ℕ)
     ∃ x ∈ S, ∃ y ∈ S,
       h = x + u * (M-p.1) + v * p.2 ∧ k = y + u * p.1 + v * (M-p.2)
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem card_le_sum_fibers {S : Finset ℕ} {N : ℕ} (sub : S ⊆ range N) (u v M : ℕ) :
     S.card^2 * M^2 ≤
       ∑ h ∈ range (N+(u+v)*M+1), ∑ k ∈ range (N+(u+v)*M+1), (fiber S u v M h k).card := by
@@ -1722,8 +1573,6 @@ theorem card_le_sum_fibers {S : Finset ℕ} {N : ℕ} (sub : S ⊆ range N) (u v
   have cnt := card_le_card_of_injOn f maps (fun _ _ _ _ h => inj h)
   simpa only [dom,tgt,keys,L,card_product,card_range,card_sigma,sum_product,pow_two] using cnt
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem exists_large_fiber {S : Finset ℕ} {N : ℕ} (sub : S ⊆ range N) (u v M : ℕ) :
     ∃ h ∈ range (N+(u+v)*M+1), ∃ k ∈ range (N+(u+v)*M+1),
       S.card^2 * M^2 ≤ (N+(u+v)*M+1)^2 * (fiber S u v M h k).card := by
@@ -1741,8 +1590,6 @@ theorem exists_large_fiber {S : Finset ℕ} {N : ℕ} (sub : S ⊆ range N) (u v
   have maxbound := sum_le_sum (fun z hz => hm z hz)
   exact total.trans (maxbound.trans_eq (by simp [K,L,weight,pow_two]))
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem exists_dense_fiber {S : Finset ℕ} {N : ℕ} (sub : S ⊆ range N) (u v M : ℕ) :
     ∃ h k : ℕ, S.card^2 * M^2 ≤ (N+(u+v)*M+1)^2 * (fiber S u v M h k).card := by
   obtain ⟨h,_,k,_,hk⟩ := exists_large_fiber sub u v M
@@ -1753,8 +1600,6 @@ end
 section
 namespace Erdos13Mirrored
 open Finset
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem dense_positive_shape {S : Finset ℕ} {N u v K : ℕ}
     (sub : S ⊆ range N) (Kpos : 0<K)
     (large : N+(u+v)*gridSize K+1 ≤ K*S.card) :
@@ -1776,8 +1621,6 @@ end
 section
 namespace Erdos13Variable
 open Finset FullColumns Erdos13Mirrored
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem far_certificates {r s t k K N : ℕ}
     (hs : s<r) (room : s+t≤r) (hk : 0<k) (hK : 0<K) (e : Fin t → ℕ)
     {A S : Finset ℕ} (sub : S ⊆ range N) (inside : S ⊆ A) (free : Free r A)
@@ -1807,8 +1650,6 @@ end
 section
 namespace Erdos13WeakArity
 open Finset FullColumns Erdos13Variable Erdos13Mirrored
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma weak_arity_density_uniform (r s k K : ℕ) (hs : s<r) (hk : s<k) (KP : 0<K) :
     ∃ C : ℕ, ∀ (t : ℕ), s+t≤r → ∀ (e : Fin t → ℕ) (N : ℕ) (A S : Finset ℕ),
       S ⊆ range N → S ⊆ A → Free r A → (∀ n∈S, ∀ i, n+e i∈A) →
@@ -1862,8 +1703,6 @@ lemma weak_arity_density_uniform (r s k K : ℕ) (hs : s<r) (hk : s<k) (KP : 0<K
       exact lower (t+1) (by omega) (Fin.snoc e c) N A (close c) (cin.trans sub) (cin.trans inc)
         free offs certs
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem weak_arity_density {r s t k : ℕ} (hs : s<r) (room : s+t≤r) (hk : s<k)
     (e : Fin t→ℕ) (_ep : ∀ i, 0<e i) (K : ℕ) (KP : 0<K) :
     ∃ C : ℕ, ∀ N (A S : Finset ℕ), S⊆range N → S⊆A → FullColumns.Free r A →
@@ -1876,8 +1715,6 @@ end
 section
 namespace Erdos13Shorter
 open Finset FullColumns Erdos13Variable Erdos13WeakArity
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem fixed_multiplier_sparse (r : ℕ) : FixedSparse r := by
   intro s hs k hk D dp
   let e : Fin 0 → ℕ := Fin.elim0
@@ -1890,8 +1727,6 @@ theorem fixed_multiplier_sparse (r : ℕ) : FixedSparse r := by
   obtain ⟨b,mem,eq⟩ := props n hn
   exact ⟨b,mem,by simpa using eq⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem simultaneous_removal (r K : ℕ) (kp : 0<K) :
     ∃ C : ℕ, ∀ (N : ℕ) (A : Finset ℕ), A ⊆ Icc 1 N → Free r A →
       ∃ B ⊆ A, K*(A \ B).card ≤ N+C ∧ ∀ s : ℕ, 0<s → s≤r → Free s B :=
@@ -1903,8 +1738,6 @@ section
 namespace OMA.Erdos13StrongResidues
 open Finset
 open scoped Pointwise
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma unique_zero_sumset {G : Type*} [AddCommGroup G] [DecidableEq G]
     (X Y : Finset G) (x0 : 0∈X) (y0 : 0∈Y)
     (unique : ∀ x∈X, ∀ y∈Y, x+y=0 → x=0) :
@@ -1945,8 +1778,6 @@ lemma unique_zero_sumset {G : Type*} [AddCommGroup G] [DecidableEq G]
   have lc := card_le_card left
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma some_nonzero_summands {G : Type*} [AddCommGroup G] [DecidableEq G]
     (R : Finset G) (n : ℕ) {x : G} (hx : x∈n • (insert 0 R)) :
     ∃ j≤n, x∈j • R := by
@@ -1960,8 +1791,6 @@ lemma some_nonzero_summands {G : Type*} [AddCommGroup G] [DecidableEq G]
     · exact ⟨j,by omega,by simpa using uj⟩
     · exact ⟨j+1,by omega,by rw [succ_nsmul]; exact add_mem_add uj vr⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma growth_without_short_zero {G : Type*} [AddCommGroup G] [DecidableEq G]
     (R : Finset G) {r : ℕ} (hr : 0<r)
     (avoid : ∀ j, 0<j → j≤r → (0:G)∉j • R) :
@@ -1989,15 +1818,11 @@ lemma growth_without_short_zero {G : Type*} [AddCommGroup G] [DecidableEq G]
       omega
   exact step r le_rfl
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma original_residue_bound {r a : ℕ} (hr : 0<r) (ha : 0<a) (R : Finset (ZMod a))
     (avoid : ∀ j, 0<j → j≤r → (0:ZMod a)∉j • R) : r*R.card+1≤a := by
   let : NeZero a := ⟨ha.ne'⟩
   exact (growth_without_short_zero R hr avoid).trans (by simpa using (r • insert 0 R).card_le_univ)
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem tail_bound {r a : ℕ} {A : Finset ℕ} (hr : 0<r) (ha : 0<a) (hain : a∈A)
     (strong : ∀ j, 0<j → j≤r → FullColumns.Free j A) :
     r*((A.filter (a<·)).image (·%a)).card+1 ≤ a := by
@@ -2028,8 +1853,6 @@ namespace Erdos13Smooth
 open Finset FullColumns
 def clean (u : ℕ) : Prop := u%6=1 ∨ u%6=5
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma strip_exists {x : ℕ} (xp : 0<x) (nd : ¬9∣x) :
     ∃ u i e : ℕ, clean u ∧ (e=1 ∨ e=3) ∧ x=u*2^i*e := by
   obtain ⟨i,v,odd,eq⟩:=Nat.exists_eq_two_pow_mul_odd xp.ne'
@@ -2043,16 +1866,12 @@ lemma strip_exists {x : ℕ} (xp : 0<x) (nd : ¬9∣x) :
     refine ⟨u,i,3,by unfold clean;omega,Or.inr rfl,by rw [eq,h];ring⟩
   · exact ⟨v,i,1,by unfold clean;omega,Or.inl rfl,by rw [eq];ring⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma small_pair {s x y : ℕ} {A : Finset ℕ} (strong : ∀ t,0<t → t≤3 → Free t A)
     (xs : s*x∈A) (ys : s*y∈A) (sp : 0<s) (xp : 0<x) (x3 : x≤3) (xy : x<y) : False := by
   apply strong x xp x3 (s*x) xs (fun _=>s*y) (fun _=>ys)
     (fun _=>Nat.mul_lt_mul_of_pos_left xy sp)
   exact ⟨y,by simp;ring⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma strip_unique {A : Finset ℕ} (strong : ∀ t,0<t → t≤3 → Free t A)
     {u i j e f : ℕ} (up : 0<u) (ep : 0<e) (fp : 0<f) (es : e≤3) (fs : f≤3)
     (x : u*2^i*e∈A) (y : u*2^j*f∈A) : u*2^i*e=u*2^j*f := by
@@ -2078,8 +1897,6 @@ end
 section
 namespace Erdos13HalfOccupied
 open Finset
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma count_by_period (q t s : ℕ) (hs : s ≤ q) (R : Finset ℕ) :
     ∀ (v : ℕ) (B : Finset ℕ), B ⊆ Ico v (v + (t * q + s)) →
       (∀ b ∈ B, b % q ∈ R) → B.card ≤ t * R.card + min s R.card := by
@@ -2122,8 +1939,6 @@ lemma count_by_period (q t s : ℕ) (hs : s ≤ q) (R : Finset ℕ) :
     rw [Nat.succ_mul]
     omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma small_period_or_near {m q c b : ℕ} (hq : 0 < q)
     (hqm : q ≤ m) (he : 3*c ≤ q+1) (major : m < 2*b)
     (cap : b ≤ (m / q) * c + min (m % q) c) :
@@ -2152,8 +1967,6 @@ lemma small_period_or_near {m q c b : ℕ} (hq : 0 < q)
   rw [hone, Nat.one_mul] at dec hcap
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma force_large_divisor {r m q a v : ℕ} (hr : 3 ≤ r) (hq : 0 < q)
     (hqa : q ≤ a) (B : Finset ℕ) (hB : B ⊆ Ico v (v+m))
     (major : m < 2*B.card)
@@ -2193,16 +2006,12 @@ lemma force_large_divisor {r m q a v : ℕ} (hr : 3 ≤ r) (hq : 0 < q)
     rw [heq] at quotient
     omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma exceptional_card (m : ℕ) :
     (range 5 ∪ Icc (3*m/4-2) (3*m/4+2)).card ≤ 10 := by
   have h := card_union_le (range 5) (Icc (3*m/4-2) (3*m/4+2))
   simp only [card_range, Nat.card_Icc] at h
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma exceptional_elements (A : Finset ℕ) (f : ℕ → ℕ) (m : ℕ)
     (divides : ∀ a ∈ A, f a ∣ a)
     (only_here : ∀ a ∈ A, ∀ b ∈ A, a < b → ¬ f a ∣ b) :
@@ -2232,8 +2041,6 @@ def twoChoice (C R : Finset G) (d : ℕ) := C.filter (fun x=>d • x∈R ∨ (2*
 
 def missed (C R : Finset G) (d : ℕ) := C.filter (fun x=>d • x∉R ∧ -(d • x)∉R)
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem signed_counts (C R : Finset G) (d : ℕ) (symm : ∀ x∈C,-x∈C)
     (pair : ∀ x∈R,-x∉R) (triple : ∀ x∈R,∀ y∈R,-(x+y)∉R) :
     2*(oneChoice C R d).card+(missed C R d).card≤C.card ∧
@@ -2283,8 +2090,6 @@ theorem signed_counts (C R : Finset G) (d : ℕ) (symm : ∀ x∈C,-x∈C)
   change 2*P.card+M.card≤C.card ∧ 2*T.card≤C.card
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem periodic_cap {q : ℕ} [NeZero q] (T : Finset (ZMod q)) (v t : ℕ) (S : Finset ℕ)
     (sub : S⊆Ioc v (v+t*q)) (allowed : ∀ x∈S,(x : ZMod q)∈T) : S.card≤t*T.card := by
   let R := T.image ZMod.val
@@ -2303,8 +2108,6 @@ section
 namespace Erdos13SignedCores
 open Finset FullColumns Erdos13Smooth
 open scoped Pointwise
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem weighted_strip {q : ℕ} [NeZero q] (d n : ℕ) (A W : Finset ℕ) (C R : Finset (ZMod q))
     (cleanC : ∀ u : ℕ,clean u → (u : ZMod q)∈C) (symm : ∀ x∈C,-x∈C)
     (pair : ∀ x∈R,-x∉R) (triple : ∀ x∈R,∀ y∈R,-(x+y)∉R)
@@ -2448,8 +2251,6 @@ end
 section
 namespace OMA.Erdos13UpperShell
 open Finset
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem count_residues_in_blocks {B : Finset ℕ} {a d k : ℕ} (hd : 0 < d)
     (hs : B ⊆ Ioc a (a + k*d)) :
     B.card ≤ k * (B.image (fun x => x % d)).card := by
@@ -2473,8 +2274,6 @@ theorem count_residues_in_blocks {B : Finset ℕ} {a d k : ℕ} (hd : 0 < d)
       omega
   simpa [card_product] using bound
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem upper_shell_tail {r a d N : ℕ} (hr : 2 ≤ r) (ha : N ≤ 2*a)
     (han : a ≤ N) (hd : 16*r < d) (hdvd : d ∣ a) (B : Finset ℕ)
     (hs : B ⊆ Ioc a N) (hres : r * (B.image (fun x => x%d)).card ≤ d + r - 2) :
@@ -2525,8 +2324,6 @@ end
 section
 namespace Erdos13Smooth
 open Finset
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma clean_period {q d v s : ℕ} (qp : 0<q) (six : Nat.Coprime 6 q) (unit : q.Coprime d)
     (X R : Finset ℕ) (fit : X⊆Ioc v (v+s*(6*q)))
     (hit : ∀ x∈X,clean x ∧ (d*x)%q∈R) : X.card≤2*R.card*s := by
@@ -2562,8 +2359,6 @@ lemma clean_period {q d v s : ℕ} (qp : 0<q) (six : Nat.Coprime 6 q) (unit : q.
   rw [card_product,sz] at vc
   simpa [Nat.mul_comm,Nat.mul_left_comm,Nat.mul_assoc] using count.trans (Nat.mul_le_mul_left s vc)
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma clean_count {n : ℕ} (X : Finset ℕ) (fit : X⊆Ioc 0 (6*n))
     (ok : ∀ x∈X,clean x) : X.card≤2*n := by
   have h:=clean_period (q:=1) (d:=1) (v:=0) (s:=n) (by decide) (by decide) (by decide) X {0}
@@ -2575,8 +2370,6 @@ end
 section
 namespace Erdos13SignedCores
 open Finset FullColumns Erdos13Smooth
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem split_nine (X : Finset ℕ) (N : ℕ) (sub : X⊆Icc 1 (9*N)) :
     let B := (Icc 1 N).filter (fun x=>9*x∈X)
     X.card≤(X.filter (fun x=>¬9∣x)).card+B.card := by
@@ -2591,8 +2384,6 @@ theorem split_nine (X : Finset ℕ) (N : ℕ) (sub : X⊆Icc 1 (9*N)) :
   have part := X.card_filter_add_card_filter_not (fun x=>9∣x)
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem weighted_periods {q : ℕ} [NeZero q] (C R : Finset (ZMod q))
     (cleanC : ∀ u : ℕ,clean u → (u : ZMod q)∈C) (symm : ∀ x∈C,-x∈C)
     (pair : ∀ x∈R,-x∉R) (triple : ∀ x∈R,∀ y∈R,-(x+y)∉R) (card : 3*C.card≤q)
@@ -2648,8 +2439,6 @@ theorem weighted_periods {q : ℕ} [NeZero q] (C R : Finset (ZMod q))
     have w := split W wsub
     omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem clean_support (p : ℕ) [NeZero (6*p)] :
     ∃ C : Finset (ZMod (6*p)), (∀ u : ℕ,clean u → (u : ZMod (6*p))∈C) ∧
       (∀ x∈C,-x∈C) ∧ 3*C.card≤6*p := by
@@ -2692,8 +2481,6 @@ end
 section
 namespace ThirdStrip
 open Finset FullColumns
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma free_wider {r a X : ℕ} {A P S : Finset ℕ}
     (both : ∀ u ∈ P, ∀ k ∈ Icc 1 2, k*a+u ∈ A) (free : Free r A)
     (sub : S ⊆ P) (band : ∀ u ∈ S, 0 < u ∧ u ≤ X ∧ r*X < (2*r+1)*u) :
@@ -2715,8 +2502,6 @@ lemma free_wider {r a X : ℕ} {A P S : Finset ℕ}
   exact lift_forbidden (by decide : 0 < 2) both free (sub hu) b
     (fun i => sub (hb i)) hlt (Nat.le_of_mul_le_mul_right lower (band _ hu).1) bound eq
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma complete_half {r a C D : ℕ} (hr : 3 ≤ r) {A P : Finset ℕ}
     (both : ∀ u ∈ P, ∀ k ∈ Icc 1 2, k*a+u ∈ A) (free : Free r A)
     (wide : ∀ (X : ℕ) (S : Finset ℕ), (∀ x ∈ S, 0 < x ∧ 4*r*X ≤ 8*r*x+X ∧ x ≤ X) →
@@ -2784,8 +2569,6 @@ lemma complete_half {r a C D : ℕ} (hr : 3 ≤ r) {A P : Finset ℕ}
   have eq : F D = P := filter_eq_self.mpr within
   simpa only [eq] using inductionBound D
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma two_layers {r N a E K R P B : ℕ} (hr : 1 ≤ r) (layers : 2*a ≤ N)
     (res : r*R ≤ a+E) (duplicates : P ≤ R) (half : 2*P ≤ N-2*a+K)
     (count : B ≤ R+P) : (r+1)*B ≤ N+2*E+K := by
@@ -2797,8 +2580,6 @@ lemma two_layers {r N a E K R P B : ℕ} (hr : 1 ≤ r) (layers : 2*a ≤ N)
   have dec := Nat.sub_add_cancel layers
   nlinarith only [more, iB, iR, dec, res, count, half]
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma strip_tail {r a N E C : ℕ} {A B : Finset ℕ} (hr : 3 ≤ r) (ha : 0 < a)
     (hain : a ∈ A) (lo : 2*a ≤ N) (hi : N ≤ 3*a) (subA : B ⊆ A)
     (sub : B ⊆ Ioc a N) (free : FullColumns.Free r A)
@@ -2837,8 +2618,6 @@ section
 namespace OMA.Erdos13Cyclic
 open Finset
 open scoped Pointwise
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma quotient_periods {G : Type} [AddCommGroup G] [DecidableEq G]
     (S : Finset G) (hne : S.Nonempty) :
     let H := AddAction.stabilizer G (S : Set G)
@@ -2875,8 +2654,6 @@ lemma quotient_periods {G : Type} [AddCommGroup G] [DecidableEq G]
   · rintro rfl
     simp
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem quotient_witness {r a : ℕ} (hr : 2 ≤ r) (ha : 0 < a)
     (T : Finset ℕ) (hT : T.Nonempty)
     (free : ∀ b : Fin r → ℕ, (∀ i, b i ∈ T) → ¬ a ∣ ∑ i, b i) :
@@ -2975,8 +2752,6 @@ end
 section
 namespace OMA.Erdos13UpperShell
 open Finset
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem wide_shell_tail {r a d N : ℕ} (hr : 3 ≤ r)
     (cut : 4*r*N ≤ 8*r*a + N)
     (han : a ≤ N) (hd : 16*r < d) (hdvd : d ∣ a) (B : Finset ℕ)
@@ -3043,8 +2818,6 @@ theorem wide_shell_tail {r a d N : ℕ} (hr : 3 ≤ r)
     have h3 := Nat.mul_le_mul_right B.card hr
     nlinarith only [hc, hk, hqr, hdb, hq, hh, han, lengthBound, h3, Nat.zero_le N, Nat.zero_le r]
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem wide_shell_of_quotients {r N : ℕ} (hr : 3 ≤ r) (A : Finset ℕ)
     (sub : ∀ a ∈ A, 0 < a ∧ 4*r*N ≤ 8*r*a + N ∧ a ≤ N)
     (witness : ∀ a ∈ A, (A.filter fun x => a < x).Nonempty →
@@ -3118,8 +2891,6 @@ end
 section
 namespace OMA.Erdos13Cyclic
 open Finset
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem witness_of_free {r : ℕ} (hr : 2 ≤ r) {A : Finset ℕ} (free : FullColumns.Free r A)
     (pos : ∀ a ∈ A, 0 < a) (a : ℕ) (ha : a ∈ A)
     (hne : (A.filter fun x => a < x).Nonempty) :
@@ -3129,8 +2900,6 @@ theorem witness_of_free {r : ℕ} (hr : 2 ≤ r) {A : Finset ℕ} (free : FullCo
     (fun b hb => free a ha b (fun i => (mem_filter.mp (hb i)).1) (fun i => (mem_filter.mp (hb i)).2))
   exact ⟨d, hd, hdvd, fun b hb hlt => hno b (mem_filter.mpr ⟨hb,hlt⟩), hsize⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem count_residue_fibers (B : Finset ℕ) {a d : ℕ} (ha : 0 < a) (hd : 0 < d)
     (hdvd : d ∣ a) :
     (B.image (fun x => x % a)).card ≤ (a / d) * (B.image (fun x => x % d)).card := by
@@ -3155,8 +2924,6 @@ theorem count_residue_fibers (B : Finset ℕ) {a d : ℕ} (ha : 0 < a) (hd : 0 <
       rwa [h1, h2, Nat.mod_add_div, eq_comm] at eq
   simpa [card_product] using bound
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem residue_bound_of_quotient (B : Finset ℕ) {r a d : ℕ} (ha : 0 < a) (hd : 0 < d)
     (hdvd : d ∣ a) (hres : r * (B.image (fun x => x % d)).card ≤ d + r - 2) :
     r * (B.image (fun x => x % a)).card ≤ a + (a / d) * r := by
@@ -3167,8 +2934,6 @@ theorem residue_bound_of_quotient (B : Finset ℕ) {r a d : ℕ} (ha : 0 < a) (h
        _ ≤ (a/d) * (d+r) := Nat.mul_le_mul_left _ (by omega)
        _ = _ := by rw [Nat.mul_add, Nat.div_mul_cancel hdvd]
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem wide_shell {r N : ℕ} (hr : 3 ≤ r) (A : Finset ℕ)
     (sub : ∀ a ∈ A, 0 < a ∧ 4*r*N ≤ 8*r*a + N ∧ a ≤ N) (free : FullColumns.Free r A) :
     (r+1)*A.card ≤ N + (r+1)*(16*r+1) + 32*r :=
@@ -3180,8 +2945,6 @@ end
 section
 namespace OMA.Erdos13UpperShell
 open Finset FullColumns
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma third_large_stabilizer {r a d N : ℕ} (hr : 3 ≤ r) (ha : N ≤ 3*a)
     (han : a ≤ N) (hd : 64*r < d) (large : 64 < a/d)
     (B : Finset ℕ) (hs : B ⊆ Ioc a N)
@@ -3213,8 +2976,6 @@ lemma third_large_stabilizer {r a d N : ℕ} (hr : 3 ≤ r) (ha : N ≤ 3*a)
   have h3 := Nat.mul_le_mul_right B.card hr
   nlinarith only [hc, hk, hqr, hD, hq, han, lengthBound, h3, Nat.zero_le N, Nat.zero_le r]
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma select_large_quotient {r N L K : ℕ} (A : Finset ℕ)
     (positive : ∀ a ∈ A, 0 < a)
     (witness : ∀ a ∈ A, (A.filter fun x => a < x).Nonempty →
@@ -3281,8 +3042,6 @@ lemma select_large_quotient {r N L K : ℕ} (A : Finset ℕ)
     have hc := Nat.mul_le_mul_left (r+1) ((card_le_card cover).trans low)
     nlinarith only [hc, Nat.zero_le N, Nat.zero_le r, Nat.zero_le K]
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem bound_on_third_shell {r N : ℕ} (hr : 3 ≤ r) (A : Finset ℕ)
     (sub : ∀ a ∈ A, 0 < a ∧ N ≤ 3*a ∧ a ≤ N) (free : Free r A) :
     (r+1)*A.card ≤ N + (128*r + 24*((r+1)*(16*r+1)+32*r+1)+2) + (r+1)*(64*r+1) := by
@@ -3320,8 +3079,6 @@ end
 section
 namespace Erdos13ReducedProgression
 open Finset OMA.Erdos13UpperShell
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma progression_numeric {r d a N L q t s c b : ℕ}
     (hr : 3 ≤ r) (hd : 2 ≤ d) (hq : r+2 ≤ q)
     (available : a+d*L ≤ N) (base : q ≤ a) (periods : t*q+s = L)
@@ -3355,8 +3112,6 @@ lemma progression_numeric {r d a N L q t s c b : ℕ}
     nlinarith only [hinc,hprice,charge,uses,available,base,dec]
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma progression_tail {r d a N q : ℕ}
     (hr : 3 ≤ r) (hd : 2 ≤ d) (hq : r+2 ≤ q)
     (qa : q ∣ a) (ha : 0 < a) (han : a ≤ N) (cop : a.Coprime d)
@@ -3413,8 +3168,6 @@ lemma progression_tail {r d a N q : ℕ}
   have available := Nat.mul_div_le (N-a) d
   exact progression_numeric hr hd hq (by dsimp [L]; omega) (Nat.le_of_dvd ha qa) periods res (hc.trans cap)
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem reduced_progression_bound {r d c N : ℕ} (hr : 3 ≤ r) (hd : 2 ≤ d) (cop : c.Coprime d)
     (A : Finset ℕ) (within : A ⊆ Icc 1 N) (cong : ∀ a ∈ A, a ≡ c [MOD d])
     (free : FullColumns.Free r A) : A.card ≤ N/(r+d)+r+3 := by
@@ -3450,8 +3203,6 @@ end
 section
 namespace OMA.Erdos13UpperShell
 open Finset FullColumns ThirdStrip
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma complete_strict {r a C D : ℕ} (hr : 3 ≤ r) {A P : Finset ℕ}
     (both : ∀ u ∈ P, ∀ k ∈ Icc 1 2, k*a+u ∈ A) (free : Free r A)
     (wide : ∀ (X : ℕ) (S : Finset ℕ), (∀ x ∈ S, 0 < x ∧ 4*r*X ≤ 8*r*x+X ∧ x ≤ X) →
@@ -3519,8 +3270,6 @@ lemma complete_strict {r a C D : ℕ} (hr : 3 ≤ r) {A P : Finset ℕ}
   have eq : F D = P := filter_eq_self.mpr within
   simpa only [eq] using inductionBound D
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma strip_strict_tail {r a N E C : ℕ} {A B : Finset ℕ} (hr : 3 ≤ r) (ha : 0 < a)
     (hain : a ∈ A) (lo : 2*a ≤ N) (hi : N ≤ 3*a) (subA : B ⊆ A)
     (sub : B ⊆ Ioc a N) (free : FullColumns.Free r A)
@@ -3560,8 +3309,6 @@ lemma strip_strict_tail {r a N E C : ℕ} {A B : Finset ℕ} (hr : 3 ≤ r) (ha 
   have dec := Nat.sub_add_cancel lo
   nlinarith only [res, half, count, weighted, eqB, eqR, dec]
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma third_large_strict {r a d N : ℕ} (hr : 3 ≤ r) (ha : N ≤ 3*a)
     (han : a ≤ N) (hd : 64*r < d) (large : 64 < a/d)
     (B : Finset ℕ) (hs : B ⊆ Ioc a N)
@@ -3593,8 +3340,6 @@ lemma third_large_strict {r a d N : ℕ} (hr : 3 ≤ r) (ha : N ≤ 3*a)
   have h3 := Nat.mul_le_mul_right B.card hr
   nlinarith only [hc, hk, hqr, hD, hq, han, lengthBound, h3, Nat.zero_le N, Nat.zero_le r]
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma select_large_scaled {r t N L K : ℕ} (A : Finset ℕ)
     (positive : ∀ a ∈ A, 0 < a)
     (witness : ∀ a ∈ A, (A.filter fun x => a < x).Nonempty →
@@ -3661,8 +3406,6 @@ lemma select_large_scaled {r t N L K : ℕ} (A : Finset ℕ)
     have hc := Nat.mul_le_mul_left (r+1) ((card_le_card cover).trans low)
     nlinarith only [hc, Nat.zero_le N, Nat.zero_le r, Nat.zero_le K]
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma sparse_upper_strict {r m a E : ℕ} (hr : 3 ≤ r) (A B : Finset ℕ)
     (subA : B ⊆ A) (sub : B ⊆ Ioc a ((r+1)*m))
     (sparse : 2*(Ioc (r*m) ((r+1)*m) ∩ A).card ≤ m)
@@ -3693,8 +3436,6 @@ lemma sparse_upper_strict {r m a E : ℕ} (hr : 3 ≤ r) (A B : Finset ℕ)
     have mul := Nat.mul_le_mul_left r hB
     nlinarith only [hB, mul, Nat.zero_le m, Nat.zero_le E]
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem stability_third {r m : ℕ} (hr : 3 ≤ r) (A : Finset ℕ)
     (sub : ∀ a ∈ A, 0 < a ∧ (r+1)*m ≤ 3*a ∧ a ≤ (r+1)*m)
     (free : Free r A) (sparse : 2*(Ioc (r*m) ((r+1)*m) ∩ A).card ≤ m) :
@@ -3747,8 +3488,6 @@ def Shell (r J C : ℕ) : Prop :=
   ∀ (N : ℕ) (A : Finset ℕ), (∀ a ∈ A, 0 < a ∧ N ≤ J*a ∧ a ≤ N) →
     Free r A → (r+1)*A.card ≤ N+C
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma gap_factor {r J : ℕ} (hJ : 3 ≤ J) (hr : J < r) :
     J*J + (r+1) + 1 ≤ J*(r+1) := by
   have hr' : r-(J+1)+(J+1)=r := by omega
@@ -3757,8 +3496,6 @@ lemma gap_factor {r J : ℕ} (hJ : 3 ≤ J) (hr : J < r) :
   have h' := congrArg (fun z : ℕ => z*(r-(J+1))) hJ'
   nlinarith only [hJ, hr', h, h', Nat.zero_le ((J-1)*(r-(J+1)))]
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma pay_shell {r J X C t b : ℕ} (hJ : 3 ≤ J) (hr : J < r)
     (cap : (r+1)*b ≤ X+C) (round : J*t ≤ X) (big : J*J*C ≤ X) :
     J*b+t ≤ X := by
@@ -3769,8 +3506,6 @@ lemma pay_shell {r J X C t b : ℕ} (hJ : 3 ≤ J) (hr : J < r)
     nlinarith only [hcap, hround, factor, big]
   exact Nat.le_of_mul_le_mul_left hcombine (by positivity)
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma complete_bound {r a J C D : ℕ} (hJ : 3 ≤ J) (hr : J < r) {A P : Finset ℕ}
     (allLifts : ∀ u ∈ P, ∀ k ∈ Icc 1 J, k*a+u ∈ A) (free : Free r A)
     (prev : Shell r J C) (within : ∀ u ∈ P, u ≤ D) :
@@ -3825,8 +3560,6 @@ lemma complete_bound {r a J C D : ℕ} (hJ : 3 ≤ J) (hr : J < r) {A P : Finset
   have eq : F D = P := filter_eq_self.mpr within
   simpa only [eq] using h
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma layers_count {r J N a E K R P B : ℕ} (hJ : 1 ≤ J) (hr : J ≤ r+1)
     (lo : J*a ≤ N) (imageBound : r*R ≤ a+E) (fullSub : P ≤ R)
     (fullBound : J*P ≤ N-J*a+K) (count : B ≤ (J-1)*R+P) :
@@ -3842,8 +3575,6 @@ lemma layers_count {r J N a E K R P B : ℕ} (hJ : 1 ≤ J) (hr : J ≤ r+1)
   have dec := Nat.sub_add_cancel lo
   nlinarith only [c, i, p, fullBound, idj, idp, idr, dec]
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma layer_tail {r J a N E C : ℕ} {A B : Finset ℕ} (hJ : 3 ≤ J) (hr : J < r)
     (ha : 0 < a) (hain : a ∈ A) (lo : J*a ≤ N) (hi : N ≤ (J+1)*a)
     (subA : B ⊆ A) (sub : B ⊆ Ioc a N) (free : Free r A)
@@ -3873,8 +3604,6 @@ lemma layer_tail {r J a N E C : ℕ} {A B : Finset ℕ} (hJ : 3 ≤ J) (hr : J <
   exact layers_count (by omega) (by omega) lo imageBound (card_le_card subR) last
     (FullColumns.card_bound (by omega : 0<J) layers)
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma medium_quotient {r a d N : ℕ} (hr : 3 ≤ r) (han : a ≤ N) (shell : N ≤ r*a)
     (hd : 4*r*r*(r+1) < d) (large : 4*(r+1) < a/d)
     (B : Finset ℕ) (sub : B ⊆ Ioc a N)
@@ -3918,8 +3647,6 @@ lemma medium_quotient {r a d N : ℕ} (hr : 3 ≤ r) (han : a ≤ N) (shell : N 
   have hr' := Nat.mul_le_mul_right (r+1) (show 1≤r by omega)
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma next_shell {r J C : ℕ} (hJ : 3 ≤ J) (hr : J < r) (prev : Shell r J C) :
     ∃ K : ℕ, Shell r (J+1) K := by
   classical
@@ -3965,8 +3692,6 @@ lemma next_shell {r J C : ℕ} (hJ : 3 ≤ J) (hr : J < r) (prev : Shell r J C) 
     dsimp [K]
     omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem shell_to_arity (r : ℕ) (hr : 3 ≤ r) : ∃ C : ℕ, Shell r r C := by
   have go (j : ℕ) : j+3 ≤ r → ∃ C : ℕ, Shell r (j+3) C := by
     induction j with
@@ -3986,8 +3711,6 @@ end
 section
 namespace OMA.Erdos13ManyLayers
 open Finset FullColumns OMA.Erdos13UpperShell
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma gap_factor_strict {r J : ℕ} (hJ : 3 ≤ J) (hr : J < r) :
     (4*J+1)*J + 4*(r+1) + 1 ≤ 4*J*(r+1) := by
   have de : r-(J+1)+(J+1)=r := by omega
@@ -3996,8 +3719,6 @@ lemma gap_factor_strict {r J : ℕ} (hJ : 3 ≤ J) (hr : J < r) :
   have e2 := congrArg (fun z : ℕ => z*(r-(J+1))) hj1
   nlinarith only [hJ,de,hj1,e1,e2,Nat.zero_le ((J-1)*(r-(J+1)))]
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma pay_shell_strict {r J X C t b : ℕ} (hJ : 3 ≤ J) (hr : J < r)
     (cap : (r+1)*b ≤ X+C) (round : J*t ≤ X) (big : J*(4*J+1)*C ≤ X) :
     (4*J+1)*b+4*t ≤ 4*X := by
@@ -4008,8 +3729,6 @@ lemma pay_shell_strict {r J X C t b : ℕ} (hJ : 3 ≤ J) (hr : J < r)
     nlinarith only [hcap, hround, factor, big]
   exact Nat.le_of_mul_le_mul_left hcombine (by positivity)
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma complete_bound_strict {r a J C D : ℕ} (hJ : 3 ≤ J) (hr : J < r) {A P : Finset ℕ}
     (allLifts : ∀ u ∈ P, ∀ k ∈ Icc 1 J, k*a+u ∈ A) (free : Free r A)
     (prev : Shell r J C) (within : ∀ u ∈ P, u ≤ D) :
@@ -4064,8 +3783,6 @@ lemma complete_bound_strict {r a J C D : ℕ} (hJ : 3 ≤ J) (hr : J < r) {A P :
   have eq : F D = P := filter_eq_self.mpr within
   simpa only [eq] using h
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma layers_count_strict {r J N a E K R P B : ℕ} (hJ : 3 ≤ J) (hr : J < r)
     (lo : J*a ≤ N) (imageBound : r*R ≤ a+E) (fullSub : P ≤ R)
     (fullBound : (4*J+1)*P ≤ 4*(N-J*a)+K) (count : B ≤ (J-1)*R+P) :
@@ -4093,8 +3810,6 @@ lemma layers_count_strict {r J N a E K R P B : ℕ} (hJ : 3 ≤ J) (hr : J < r)
   dsimp [H,L] at mult eB eR
   nlinarith only [cb,fb,rb,mult,eB,eR,sj,hdc]
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma layer_tail_strict {r J a N E C : ℕ} {A B : Finset ℕ} (hJ : 3 ≤ J) (hr : J < r)
     (ha : 0 < a) (hain : a ∈ A) (lo : J*a ≤ N) (hi : N ≤ (J+1)*a)
     (subA : B ⊆ A) (sub : B ⊆ Ioc a N) (free : Free r A)
@@ -4124,8 +3839,6 @@ lemma layer_tail_strict {r J a N E C : ℕ} {A B : Finset ℕ} (hJ : 3 ≤ J) (h
   exact layers_count_strict hJ hr lo imageBound (card_le_card subR) last
     (FullColumns.card_bound (by omega : 0<J) layers)
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma medium_quotient_strict {r a d N : ℕ} (hr : 3 ≤ r) (han : a ≤ N) (shell : N ≤ r*a)
     (hd : 4*r*r*(r+1) < d) (large : 4*(r+1) < a/d)
     (B : Finset ℕ) (sub : B ⊆ Ioc a N)
@@ -4169,8 +3882,6 @@ lemma medium_quotient_strict {r a d N : ℕ} (hr : 3 ≤ r) (han : a ≤ N) (she
   have scaled := Nat.mul_le_mul_left r hl
   nlinarith only [card,scaled]
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma lift_gain {r M t N C D b : ℕ} (le : t ≤ M) (major : (r+1)*b ≤ N+C)
     (strict : (t*(r+1)+1)*b ≤ t*N+D) :
     (M*(r+1)+1)*b ≤ M*N+(D+M*C) := by
@@ -4181,8 +3892,6 @@ lemma lift_gain {r M t N C D b : ℕ} (le : t ≤ M) (major : (r+1)*b ≤ N+C)
   have hc := Nat.mul_le_mul_right C (Nat.sub_le M t)
   nlinarith only [mult,strict,hb,hn,hc]
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem sparse_top_stability_scaled (r M : ℕ) (hr : 3 ≤ r) (base : 24 ≤ M)
     (medium : 2*r*r ≤ M) (layers : 4*r ≤ M) :
     ∃ K : ℕ, ∀ (m : ℕ) (A : Finset ℕ),
@@ -4262,8 +3971,6 @@ theorem sparse_top_stability_scaled (r M : ℕ) (hr : 3 ≤ r) (base : 24 ≤ M)
     dsimp [D]
     omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem sparse_top_stability (r : ℕ) (hr : 3 ≤ r) :
     ∃ K : ℕ, ∀ (m : ℕ) (A : Finset ℕ),
       (∀ a ∈ A, 0 < a ∧ (r+1)*m ≤ r*a ∧ a ≤ (r+1)*m) → Free r A →
@@ -4281,8 +3988,6 @@ end
 section
 namespace Erdos13ColumnModulo
 open Finset
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma allocate_mixed (m : ℕ) (l u : Fin m → ℕ) (k : ℕ)
     (each : ∀ i, l i ≤ u i) (low : ∑ i, l i ≤ k) (high : k ≤ ∑ i, u i) :
     ∃ f : Fin m → ℕ, (∀ i, l i ≤ f i ∧ f i ≤ u i) ∧ ∑ i, f i = k := by
@@ -4310,8 +4015,6 @@ end Erdos13ColumnModulo
 end
 section
 namespace Erdos13ColumnModulo
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma choose_base {r j n : ℕ} (hr : 3 ≤ r) (hj : 0 < j) (nc : n ≤ r)
     (top : 2*(r+j) ≤ r*r+1) (c : ℤ)
     (cl : (n:ℤ)-r < c) (cu : c < (r+j:ℕ)) :
@@ -4373,8 +4076,6 @@ end
 section
 namespace Erdos13ColumnModulo
 open Finset
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma dilate_range {r a j : ℕ} {A P : Finset ℕ} (hr : 3 ≤ r) (hj : 0 < j) (top : 2*(r+j) ≤ r*r+1)
     (off : ∀ u ∈ P, 0 < u ∧ u < a)
     (lifts : ∀ u ∈ P, ∀ j ∈ Icc 1 r, j*a+u ∈ A)
@@ -4467,8 +4168,6 @@ section
 namespace Erdos13ColumnModulo
 open Finset
 open scoped Pointwise
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma coprime_scalar {q k : ℕ} (cop : k.Coprime q) :
     Function.Injective (fun x : ZMod q => k • x) := by
   intro x y h
@@ -4481,8 +4180,6 @@ section
 namespace Erdos13ColumnModulo
 open Finset
 open scoped Pointwise
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem reduce_columns {r a L : ℕ} (ha : 0 < a) (P : Finset ℕ) (hne : P.Nonempty)
     (excl : ∀ u ∈ P, ∀ j ∈ Ioc r (r+L), ∀ v : Fin r → ℕ,
       (∀ i,v i ∈ P) → ¬ (∑ i,v i) ≡ j*u [MOD a]) :
@@ -4579,8 +4276,6 @@ end
 section
 namespace Erdos13HalfOccupied
 open Finset
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma three_mul_ge_endpoint {r m b a : ℕ} (hr : 3 ≤ r) (hm : 6 ≤ m)
     (half : m < 2*b) (size : r*b ≤ a+r-2) :
     (r+1)*m ≤ 3*a := by
@@ -4596,8 +4291,6 @@ lemma three_mul_ge_endpoint {r m b a : ℕ} (hr : 3 ≤ r) (hm : 6 ≤ m)
   have hs : r*b+2 ≤ a+r := by omega
   nlinarith only [h₁, hprod, hprod', heq, heq', hs, Nat.zero_le ((r-2)*(m-6))]
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma half_occupied_bridge {r m C : ℕ} (hr : 3 ≤ r) (A : Finset ℕ)
     (sub : A ⊆ Icc 1 ((r+1)*m))
     (half : m < 2*(Ioc (r*m) ((r+1)*m) ∩ A).card)
@@ -4665,8 +4358,6 @@ end
 section
 namespace Erdos13HalfOccupied
 open Finset
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma half_bound_of_shell {r m C : ℕ} (hr : 3 ≤ r) (A : Finset ℕ)
     (sub : A ⊆ Icc 1 ((r+1)*m))
     (free : ∀ a ∈ A, ∀ b : Fin r → ℕ, (∀ i, b i ∈ A) → (∀ i, a < b i) →
@@ -4686,8 +4377,6 @@ lemma half_bound_of_shell {r m C : ℕ} (hr : 3 ≤ r) (A : Finset ℕ)
   rw [Nat.add_mul, Nat.one_mul] at hsmall
   exact ⟨x, mem_filter.mpr ⟨hA, by omega⟩⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem majority_witness {r : ℕ} (hr : 3 ≤ r) : ∃ K : ℕ, ∀ (m : ℕ) (A : Finset ℕ),
     A ⊆ Icc 1 ((r+1)*m) → m+K < A.card →
     m < 2*(Ioc (r*m) ((r+1)*m) ∩ A).card →
@@ -4716,8 +4405,6 @@ end
 section
 namespace OMA.Erdos13Cyclic
 open Finset
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem global_residue_bound {r N K : ℕ} (hr : 2 ≤ r) (hK : 0 < K) (A : Finset ℕ)
     (sub : A ⊆ Icc 1 N) (free : FullColumns.Free r A) :
     r * A.card ≤ N + r * (K + 1 + N / K) := by
@@ -4814,8 +4501,6 @@ end
 section
 namespace Erdos13ColumnModulo
 open Finset FullColumns
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem global_of_sparse {r W C : ℕ} (hr : 3 ≤ r) (wpos : 0 < W)
     (shell : ∀ (m : ℕ) (A : Finset ℕ), (∀ a∈A, 0<a ∧ m ≤ a ∧ a ≤ (r+1)*m) → Free r A →
       2*(Ioc (r*m) ((r+1)*m) ∩ A).card ≤ m → W*A.card+m ≤ W*m+C) :
@@ -4887,8 +4572,6 @@ end
 section
 namespace OMA.Erdos13Universal
 open Finset FullColumns OMA.Erdos13ManyLayers
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma lift_weight {w W a m e : ℕ} (wp : 0<w) (bigger : w≤W)
     (h : w*a+m ≤ w*m+e) : W*a+m ≤ W*m+(W+1)*e := by
   have one := Nat.mul_le_mul_right e (show 1≤w by omega)
@@ -4900,8 +4583,6 @@ lemma lift_weight {w W a m e : ℕ} (wp : 0<w) (bigger : w≤W)
   have step := Nat.mul_le_mul_right e (Nat.sub_le W w)
   nlinarith only [extra,z₁,z₂,step,h]
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma sqrt_absorb (r m C : ℕ) :
     2*C*(((r+1)*m).sqrt+1) ≤ m+2*C*(2*C*(r+1)+1) := by
   let z := ((r+1)*m).sqrt
@@ -4922,8 +4603,6 @@ section
 namespace OMA.Erdos13Cyclic
 open Finset
 open scoped Pointwise
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem mixed_quotient_witness {r a : ℕ} (hr : 2 ≤ r) (ha : 0 < a)
     (U V : Finset ℕ) (hU : U.Nonempty) (hV : V.Nonempty)
     (missing : (0 : ZMod a) ∉ (U.image (fun n : ℕ => (n : ZMod a))) +
@@ -5038,14 +4717,10 @@ def Limited (r : ℕ) (P : Finset ℕ) : Prop :=
   ∀ u ∈ P, ∀ b : Fin r → ℕ, (∀ i, b i ∈ P) → (∀ i, u < b i) →
     ∀ k ≤ r*r, (∑ i, b i) ≠ k*u
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma limited_of_free {r : ℕ} {P : Finset ℕ} (h : Free r P) : Limited r P := by
   intro u hu b hb lt k _ eqn
   exact h u hu b hb lt ⟨k,by simpa [Nat.mul_comm] using eqn⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma limited_lifts {r a : ℕ} {A P : Finset ℕ} (hr : 0<r)
     (lifts : ∀ x ∈ P, ∀ j ∈ Icc 1 r, j*a+x ∈ A) (lim : Limited r A) :
     Limited r P := by
@@ -5074,14 +4749,10 @@ lemma limited_lifts {r a : ℕ} {A P : Finset ℕ} (hr : 0<r)
     rw [Nat.sub_add_cancel rk]
     ring
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma limited_complete {r a : ℕ} {A S : Finset ℕ} (hr : 0<r) (inc : S ⊆ A)
     (lim : Limited r A) : Limited r (complete S a r) :=
   limited_lifts hr (fun _ hx j hj => inc ((mem_filter.mp hx).2 j hj)) lim
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma limited_free_shell {r D : ℕ} {P Q : Finset ℕ} (inc : Q ⊆ P)
     (upper : ∀ b ∈ Q, b ≤ D) (wide : ∀ u ∈ Q, r*D < (r*r+1)*u)
     (lim : Limited r P) : Free r Q := by
@@ -5094,8 +4765,6 @@ lemma limited_free_shell {r D : ℕ} {P Q : Finset ℕ} (inc : Q ⊆ P)
   have num : k*u < (r*r+1)*u := e ▸ bsum.trans_lt (wide u hu)
   exact lim u (inc hu) b (fun i => inc (hb i)) lt k (by have := Nat.lt_of_mul_lt_mul_right num; omega) e
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 private lemma limited_mixed_aux {u n : ℕ} {P T V : Finset ℕ} (hu : u ∈ P)
     (ti : ∀ b ∈ T, b ∈ P ∧ u<b) (vi : ∀ b ∈ V, b ∈ P ∧ u<b)
     (bound : ∀ x ∈ T, ∀ b : Fin n → ℕ, (∀ i,b i ∈ V) →
@@ -5123,8 +4792,6 @@ private lemma limited_mixed_aux {u n : ℕ} {P T V : Finset ℕ} (hu : u ∈ P)
     (Fin.forall_fin_succ.mpr ⟨by simpa using (ti x hx).2,by simpa using fun i => (vi _ (hb i)).2⟩) k cap
   simpa [Fin.sum_univ_succ] using e
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma limited_mixed {r D u : ℕ} {P : Finset ℕ} (hr : 3≤r) (hu : u∈P)
     (_hu0 : 0<u) (cap : D≤(r+1)*u) (within : ∀ b∈P,b≤D) (lim : Limited r P) :
     let S := P.filter (u<·)
@@ -5161,8 +4828,6 @@ end
 section
 namespace OMA.Erdos13Cyclic
 open Finset FullColumns
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem mixed_pivot_witnesses {r D u : ℕ} {P : Finset ℕ}
     (hr : 3 ≤ r) (hu : u ∈ P) (pos : 0<u) (cap : D≤(r+1)*u)
     (within : ∀ b ∈ P, b≤D) (lim : Limited r P)
@@ -5212,8 +4877,6 @@ def Pair (r D u : ℕ) (P : Finset ℕ) : Prop :=
     (S1.image (·%d)).card+(r-1)*(S.image (·%d)).card ≤ d+r-2 ∧
     (S.image (·%e)).card+(r-1)*(Sm.image (·%e)).card ≤ e+r-2
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem pair_or_small {r D u : ℕ} {P : Finset ℕ} (hr : 3≤r) (hu : u∈P) (hu0 : 0<u)
     (cap : D≤(r+1)*u) (within : ∀ b ∈ P, b≤D) (lim : FullColumns.Limited r P)
     (hne : ((P.filter (u<·)).filter (·<2*u)).Nonempty) :
@@ -5231,8 +4894,6 @@ end
 section
 namespace OMA.Erdos13MixedRows
 open Finset FullColumns
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma card_one_fiber {B : Finset ℕ} {r u x : ℕ} (hr : 3 ≤ r)
     (layer : ∀ b ∈ B, b/u ∈ Icc 1 r) (hu : 0<u) (hx : x ∈ B.image (·%u)) :
     (r+1)*(B.filter (fun b => b%u=x)).card ≤
@@ -5309,8 +4970,6 @@ lemma card_one_fiber {B : Finset ℕ} {r u x : ℕ} (hr : 3 ≤ r)
   have hh := Nat.mul_le_mul_left (r+1) sing
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma mixed_rows_count {B : Finset ℕ} {r u : ℕ} (hr : 3 ≤ r) (hu : 0<u)
     (layer : ∀ b ∈ B, b/u ∈ Icc 1 r) :
     (r+1)*B.card ≤ ((B.filter (·<2*u)).image (·%u)).card +
@@ -5328,8 +4987,6 @@ lemma mixed_rows_count {B : Finset ℕ} {r u : ℕ} (hr : 3 ≤ r) (hu : 0<u)
   rw [part] at sum
   simpa [Nat.mul_comm] using sum
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma lift_mixed_size (U V : Finset ℕ) {r D u d : ℕ} (hu : 0<u) (ud : u ≤ D)
     (div : d ∣ u) (big : D.sqrt < d)
     (size : (U.image (·%d)).card + (r-1)*(V.image (·%d)).card ≤ d+r-2) :
@@ -5348,8 +5005,6 @@ lemma lift_mixed_size (U V : Finset ℕ) {r D u d : ℕ} (hu : 0<u) (ud : u ≤ 
   have exactD := Nat.div_mul_cancel div
   nlinarith only [liftU,liftV,ef,ec,exactD]
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma good_pivot {r u d e D : ℕ} (hr : 3 ≤ r) (hu : 0 < u) (ud : r*u ≤ D)
     (B : Finset ℕ) (layer : ∀ b ∈ B, b/u ∈ Icc 1 r)
     (dd : d ∣ u) (ed : e ∣ u) (dbig : D.sqrt<d) (ebig : D.sqrt<e)
@@ -5378,14 +5033,10 @@ private def Output (r D E : ℕ) (B : Finset ℕ) : Prop :=
   ∃ w ≤ D/(r+1), ∃ C : Finset ℕ, C ⊆ Icc 1 w ∧ Limited r C ∧
     (r+1)*B.card+w ≤ D+r*C.card+E*D.sqrt
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 private lemma clear {r D E : ℕ} {B : Finset ℕ} (bound : (r+1)*B.card≤D+E*D.sqrt) :
     Output r D E B :=
   ⟨0,Nat.zero_le _,∅,empty_subset _,by intro x hx; simp at hx,by simpa using bound⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 private lemma pivot_output {r D u K : ℕ} {P : Finset ℕ} (hr : 3≤r)
     (shell : Erdos13ManyLayers.Shell r r K) (hD : 0<D) (sub : P ⊆ Icc 1 D)
     (lim : Limited r P) (hu : u∈P) (high : D/(r+1)<u) :
@@ -5451,8 +5102,6 @@ private lemma pivot_output {r D u K : ℕ} {P : Finset ℕ} (hr : 3≤r)
     have ru := Nat.mul_le_mul_right u (show r+1≤2*r by omega)
     nlinarith only [bound,h,ru]
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem mixed_annulus (r : ℕ) (hr : 3≤r) : ∃ E : ℕ, ∀ D : ℕ, 0<D → ∀ P : Finset ℕ,
     P ⊆ Icc 1 D → Limited r P → ∃ w≤D/(r+1), ∃ C : Finset ℕ, C ⊆ Icc 1 w ∧
       Limited r C ∧ (r+1)*(P.filter (D/(r+1)<·)).card+w ≤ D+r*C.card+E*D.sqrt := by
@@ -5531,8 +5180,6 @@ def AnnulusStep (r E : ℕ) : Prop :=
     ∃ w ≤ D/(r+1), ∃ C : Finset ℕ, C ⊆ Icc 1 w ∧ Limited r C ∧
       (r+1)*(P.filter (D/(r+1)<·)).card + w ≤ D+r*C.card+E*D.sqrt
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma limited_sqrt_of_step {r E : ℕ} (hr : 3≤r) (step : AnnulusStep r E) :
     ∀ (D : ℕ) (P : Finset ℕ), P ⊆ Icc 1 D → Limited r P →
       r*P.card ≤ D + (2*r*E)*D.sqrt := by
@@ -5588,16 +5235,12 @@ end
 section
 namespace OMA.Erdos13Mixed
 open Finset FullColumns
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem limited_sqrt_bound (r : ℕ) (hr : 3 ≤ r) :
     ∃ K, ∀ D (P : Finset ℕ), P ⊆ Icc 1 D → Limited r P →
       r*P.card ≤ D + K*D.sqrt := by
   obtain ⟨E,step⟩ := mixed_annulus r hr
   exact ⟨2*r*E,OMA.Erdos13MixedRows.limited_sqrt_of_step hr step⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem complete_sqrt_bound (r : ℕ) (hr : 3 ≤ r) :
     ∃ K, ∀ (D a : ℕ) (S A : Finset ℕ), S ⊆ A → Free r A →
       complete S a r ⊆ Icc 1 D → r*(complete S a r).card ≤ D + K*D.sqrt := by
@@ -5610,8 +5253,6 @@ end
 section
 namespace Erdos13NoThreeMultiples
 open Finset
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma paired_residues (D : Finset ℕ) {q : ℕ} (cop : (3:ℕ).Coprime q)
     (avoid : ∀ b ∈ D, ¬3 ∣ b) :
     (D.image (·%(3*q))).card ≤ 2*(D.image (·%q)).card := by
@@ -5639,8 +5280,6 @@ end
 section
 namespace Erdos13NoThreeMultiples
 open Finset
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma third_count {v e : ℕ} {S : Finset ℕ} (sub : S ⊆ Ico v (v+e))
     {R : Finset ℕ} (mem : ∀ x ∈ S, x%3 ∈ R) :
     3*S.card ≤ e*R.card+2*R.card := by
@@ -5657,8 +5296,6 @@ lemma third_count {v e : ℕ} {S : Finset ℕ} (sub : S ⊆ Ico v (v+e))
     have frac := Nat.mul_le_mul_right R.card (show 1 ≤ e%3 by omega)
     nlinarith only [h,t,frac,u]
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma one_only {v q e : ℕ} {S : Finset ℕ} (hq : 0<q) (small : e≤q)
     (sub : S ⊆ Ico v (v+q+e)) (avoid : ∀ x ∈ S, ¬3∣x)
     (cop : (3:ℕ).Coprime q) :
@@ -5720,8 +5357,6 @@ lemma one_only {v q e : ℕ} {S : Finset ℕ} (hq : 0<q) (small : e≤q)
   have part : D.card + G.card = S.card := S.card_filter_add_card_filter_not _
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma three_gap_tail {r N a q : ℕ} (hr : 3 ≤ r) (hq : 32*r < q) (qa : q ≤ a)
     (cop : (3:ℕ).Coprime q) (B : Finset ℕ) (avoid : ∀ b ∈ B, ¬3∣b)
     (han : a ≤ N) (sub : B ⊆ Ioc a N) (hR : r*(B.image (·%q)).card ≤ q+r-2) :
@@ -5795,8 +5430,6 @@ lemma three_gap_tail {r N a q : ℕ} (hr : 3 ≤ r) (hq : 32*r < q) (qa : q ≤ 
   rw [← part]
   nlinarith only [fc,pc,cost,dec,endpt]
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem no_three_multiples_gap (r : ℕ) (hr : 3 ≤ r) (N : ℕ) (A : Finset ℕ)
     (sub : A ⊆ Icc 1 N) (avoid : ∀ b ∈ A, ¬3∣b) (free : FullColumns.Free r A) :
     A.card ≤ (3*N+6*r+6)/(3*r+4)+(32*r+1) := by
@@ -5825,8 +5458,6 @@ end
 section
 namespace OMA.Erdos13Mixed
 open Finset FullColumns
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 private lemma multiples_outside {r a : ℕ} {B : Finset ℕ} (div : 3∣a)
     (layer : ∀ b∈B,b/a∈Icc 1 r) (avoid : ∀ x∈complete B a r, ¬3∣x) :
     (B.filter (3∣·)).card+r*(complete B a r).card ≤ r*(B.image (·%a)).card := by
@@ -5860,8 +5491,6 @@ private lemma multiples_outside {r a : ℕ} {B : Finset ℕ} (div : 3∣a)
   change T.card+r*P.card ≤ r*R.card
   nlinarith only [rhs,inj]
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 private lemma three_global {a N : ℕ} {A B : Finset ℕ} (ha : 0<a)
     (sub : B⊆Ioc a N) (inc : B⊆A) (free : Free 3 A) (layer : ∀ b∈B,b/a∈Icc 1 3)
     (div : 3∣a) (avoid : ∀ x∈complete B a 3, ¬3∣x) {e : ℕ}
@@ -5882,8 +5511,6 @@ private lemma three_global {a N : ℕ} {A B : Finset ℕ} (ha : 0<a)
   simp only [Nat.reduceMul,Nat.reduceAdd,Nat.reduceSub] at bigger count
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem critical_tail_gap (r F K : ℕ) (hr : 3≤r) (hF : 0<F) :
     ∃ M>0, ∃ C : ℕ, ∀ (m a : ℕ) (A B : Finset ℕ),
       let N := (r+1)*m
@@ -5970,8 +5597,6 @@ section
 namespace Erdos13ColumnModulo
 open Finset FullColumns
 open scoped Pointwise
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma scalar_card {q : ℕ} (k : ℕ) (kp : 0<k) [NeZero q] (R : Finset (ZMod q)) :
     R.card ≤ k*(R.image (fun x => k • x)).card := by
   let f (x : ZMod q) := (k • x,k*x.val/q)
@@ -5997,8 +5622,6 @@ lemma scalar_card {q : ℕ} (k : ℕ) (kp : 0<k) [NeZero q] (R : Finset (ZMod q)
     exact ZMod.val_injective q (Nat.eq_of_mul_eq_mul_left kp (by omega)))
   simpa [T,Nat.mul_comm] using count
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma unrestricted_cycle {q r L : ℕ} [NeZero q] (hr : 3≤r)
     (R : Finset (ZMod q)) (hne : R.Nonempty) (aper : (r • R).addStab = {0})
     (excluded : ∀ x ∈ R, ∀ j ∈ Ioc r (r+L), j • x ∉ r • R) :
@@ -6055,8 +5678,6 @@ lemma unrestricted_cycle {q r L : ℕ} [NeZero q] (hr : 3≤r)
   rw [Nat.add_mul,Nat.one_mul]
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma small_three_unit {q : ℕ} (hp : 0<q) (sm : q ≤ 24) (dvd : 3 ∣ q) :
     (4:ℕ).Coprime q ∨ (5:ℕ).Coprime q := by
   obtain ⟨v,rfl⟩ := dvd
@@ -6066,8 +5687,6 @@ lemma small_three_unit {q : ℕ} (hp : 0<q) (sm : q ≤ 24) (dvd : 3 ∣ q) :
 
 def densityFactor (r : ℕ) := 2*(r+1)*r
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem universal_cycle {q r : ℕ} [NeZero q] (hr : 3≤r)
     (R : Finset (ZMod q)) (hne : R.Nonempty) (aper : (r • R).addStab = {0})
     (excluded : ∀ x ∈ R, ∀ j ∈ Ioc r ((r*r+1)/2), j • x ∉ r • R) :
@@ -6117,8 +5736,6 @@ theorem universal_cycle {q r : ℕ} [NeZero q] (hr : 3≤r)
     have hp := NeZero.pos q
     exact ⟨rfl,by omega,by simpa [lval] using guard⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem complete_universal {r a : ℕ} (hr : 3≤r) (ha : 0<a) (P : Finset ℕ)
     {A : Finset ℕ} (off : ∀ u ∈ P, 0 < u ∧ u<a)
     (lifts : ∀ u ∈ P, ∀ i ∈ Icc 1 r, i*a+u ∈ A) (free : Free r A) :
@@ -6178,8 +5795,6 @@ end
 section
 namespace OMA.Erdos13Universal
 open Finset FullColumns OMA.Erdos13ManyLayers Erdos13ColumnModulo
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem boundary_sparse_stability (r : ℕ) (hr : 3≤r) : ∃ W C : ℕ, 0<W ∧
     ∀ (m : ℕ) (A : Finset ℕ), (∀ a∈A, 0<a ∧ m≤a ∧ a≤(r+1)*m) → Free r A →
     2*(Ioc (r*m) ((r+1)*m) ∩ A).card ≤ m → W*A.card+m ≤ W*m+C := by
@@ -6266,8 +5881,6 @@ theorem boundary_sparse_stability (r : ℕ) (hr : 3≤r) : ∃ W C : ℕ, 0<W �
   change 2*Q*(N.sqrt+1) ≤ _ at small
   nlinarith only [approx,small]
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem global_subreciprocal (r : ℕ) (hr : 3≤r) : ∃ M C : ℕ, 0<M ∧ ∀ (N : ℕ) (A : Finset ℕ),
     A ⊆ Icc 1 N → Free r A → (M*r+1)*A.card ≤ M*N+C := by
   obtain ⟨W,C,wp,h⟩ := boundary_sparse_stability r hr
@@ -6279,8 +5892,6 @@ end
 section
 namespace Erdos13ProgressionCount
 open Finset FullColumns
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem normalize {r g N : ℕ} (gp : 0<g) (A : Finset ℕ) (sub : A⊆Icc 1 N)
     (div : ∀ x∈A,g∣x) (free : Free r A) :
     ∃ B : Finset ℕ, B⊆Icc 1 (N/g) ∧ Free r B ∧ A.card ≤ B.card ∧ ∀ x∈B,g*x∈A := by
@@ -6308,8 +5919,6 @@ theorem normalize {r g N : ℕ} (gp : 0<g) (A : Finset ℕ) (sub : A⊆Icc 1 N)
       exact (Nat.mul_div_cancel' (div x hx)).symm.trans
         ((congrArg (g*·) he).trans (Nat.mul_div_cancel' (div y hy)))
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem any_class_bound (r : ℕ) (hr : 3≤r) :
     ∃ C : ℕ, ∀ (N q c : ℕ), 2≤q → ∀ A : Finset ℕ, A⊆Icc 1 N →
       (∀ x∈A,x ≡ c [MOD q]) → Free r A → A.card ≤ N/(r+q)+C := by
@@ -6369,8 +5978,6 @@ section
 namespace Erdos13SmallPeriod
 open Finset FullColumns Erdos13SignedCores Erdos13PivotParity
 open scoped Pointwise
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem scaled_three : ∃ D : ℕ, ∀ {N d : ℕ}, 0<d → ∀ A : Finset ℕ, A⊆Icc 1 N →
     (∀ x∈A,d∣x) → Free 3 A → 3*A.card≤N/d+D := by
   obtain ⟨M,C,mp,global⟩ := OMA.Erdos13Universal.global_subreciprocal 3 (by decide)
@@ -6384,8 +5991,6 @@ theorem scaled_three : ∃ D : ℕ, ∀ {N d : ℕ}, 0<d → ∀ A : Finset ℕ,
     nlinarith only [h,cost,Nat.zero_le B.card]
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem exact_gap : ∃ K : ℕ, ∀ (p n : ℕ) [NeZero (6*p)] (A : Finset ℕ) (R : Finset (ZMod (6*p))),
     let N := 12*(n*(6*p))*9^4
     A⊆Icc 1 N → (∀ j,0<j → j≤3 → Free j A) → (∀ x∈A,(x : ZMod (6*p))∈R) →
@@ -6476,8 +6081,6 @@ end
 section
 namespace Erdos13SmallPeriod
 open Finset FullColumns
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem strong_pivot : ∃ C : ℕ, ∀ {N a : ℕ} (A : Finset ℕ), A⊆Icc 1 N → a∈A →
     (∀ j,0<j → j≤3 → Free j A) → 401*A.card≤100*N+47239601*a+C := by
   classical
@@ -6554,12 +6157,8 @@ def cert (n : ℕ) : Prop :=
     ∃ d : Fin 4, ∃ b : Fin n → Fin 4, (∀ i, usable d (b i) (m i) (s i)) ∧
       (∑ i, height (b i))+c.val=5*height d
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem cert_two : cert 2 := by unfold cert; decide
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem cert_three : cert 3 := by unfold cert; decide
 
 end Erdos13FourRow
@@ -6579,8 +6178,6 @@ def full (A : Finset ℕ) (a x : ℕ) := ∀ i : Fin 4, height i*a+x∈A
 
 def almost (A : Finset ℕ) (a x : ℕ) := ∃ m : Fin 4, ∀ i : Fin 4, i≠m → height i*a+x∈A
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 private lemma lift_sum {n a x : ℕ} {A : Finset ℕ} (hn : n≤3) (hc : cert n)
     (xp : 0<x) (xs : 5*x<a) (fx : full A a x) (free : Free n A)
     (y : Fin n → ℕ) (ya : ∀ i,y i<a) (hy : ∀ i,almost A a (y i)) :
@@ -6624,8 +6221,6 @@ private lemma lift_sum {n a x : ℕ} {A : Finset ℕ} (hn : n≤3) (hc : cert n)
     rw [sum_add_distrib,←sum_mul]
     omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem avoid_sum {n a x : ℕ} {A : Finset ℕ}
     (hn : 0<n) (hn' : n≤3) (xp : 0<x) (xs : 5*x<a) (fx : full A a x)
     (free : ∀ j,0<j → j≤3 → Free j A) (y : Fin n → ℕ)
@@ -6671,8 +6266,6 @@ section
 namespace Erdos13FourRow
 open Finset FullColumns OMA.Erdos13StrongResidues
 open scoped Pointwise
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem packing {a : ℕ} {A Q F : Finset ℕ} (ap : 0<a) (ha : a∈A)
     (strong : ∀ j,0<j → j≤3 → Free j A)
     (off : ∀ y∈Q,y<a) (occ : ∀ y∈Q,almost A a y)
@@ -6737,8 +6330,6 @@ end
 section
 namespace Erdos13OddCores
 open Finset
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma odd_window (A : Finset ℕ) {v w : ℕ} (window : A⊆Ioc v (v+w))
     (odd : ∀ x∈A,x%2=1) : 2*A.card≤w+1 := by
   classical
@@ -6763,8 +6354,6 @@ lemma odd_window (A : Finset ℕ) {v w : ℕ} (window : A⊆Ioc v (v+w))
 
 def flip (p x : ℕ) := 2*((x-(p/2+1))/p+1)*p-x
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 private lemma flip_block {p j x : ℕ} (po : p%2=1)
     (range : p/2+j*p<x ∧ x≤p/2+(j+1)*p) :
     p/2+j*p<flip p x ∧ flip p x≤p/2+(j+1)*p ∧ x+flip p x=2*((j+1)*p) := by
@@ -6777,8 +6366,6 @@ private lemma flip_block {p j x : ℕ} (po : p%2=1)
   rw [Nat.add_mul,Nat.one_mul] at range
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 private lemma locate {p k x : ℕ} (pp : 0<p) (bounds : p/2<x ∧ x≤p/2+k*p) :
     ∃ j<k, p/2+j*p<x ∧ x≤p/2+(j+1)*p := by
   let j:=(x-(p/2+1))/p
@@ -6789,8 +6376,6 @@ private lemma locate {p k x : ℕ} (pp : 0<p) (bounds : p/2<x ∧ x≤p/2+k*p) :
     omega
   exact ⟨j,jk,by omega,by omega⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem midpoint_capacity {p k : ℕ} (po : p%2=1) (A : Finset ℕ)
     (window : A⊆Ioc (p/2) (p/2+k*p)) (odd : ∀ x∈A,x%2=1)
     (apart : ∀ x∈A,∀ y∈A,¬p∣x+y) : 4*A.card≤k*p+1 := by
@@ -6828,8 +6413,6 @@ theorem midpoint_capacity {p k : ℕ} (po : p%2=1) (A : Finset ℕ)
   rw [card_union_of_disjoint df,fc] at n
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem resonant_capacity {p N : ℕ} (po : p%2=1) (A : Finset ℕ)
     (window : A⊆Ioc (p/2) N) (odd : ∀ x∈A,x%2=1)
     (apart : ∀ x∈A,∀ y∈A,¬p∣x+y) :
@@ -6868,30 +6451,22 @@ namespace Erdos13OddCores
 open Finset FullColumns
 def core (x : ℕ) := if x%2=0 then x/2 else x
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma core_spec {x : ℕ} (h : ¬4∣x) : (core x)%2=1 ∧ (x=core x ∨ x=2*core x) := by
   unfold core
   split <;> omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 private lemma forbid_two {a x y : ℕ} {A : Finset ℕ} (ha : a∈A) (hx : x∈A) (hy : y∈A)
     (xl : a<x) (yl : a<y) (free : Free 2 A) : ¬a∣x+y := by
   intro dv
   apply free a ha ![x,y] (by intro i; fin_cases i <;> assumption) (by intro i; fin_cases i <;> assumption)
   simpa [Fin.sum_univ_two] using dv
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 private lemma forbid_mixed {a x y : ℕ} {A : Finset ℕ} (ha : a∈A) (hx : x∈A) (hy : y∈A)
     (xl : a<x) (yl : a<y) (free : Free 3 A) : ¬a∣2*x+y := by
   intro dv
   apply free a ha ![x,x,y] (by intro i; fin_cases i <;> assumption) (by intro i; fin_cases i <;> assumption)
   simpa [Fin.sum_univ_three,two_mul,Nat.add_assoc] using dv
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem core_apart {a x y : ℕ} {A : Finset ℕ} (ha : a∈A) (hx : x∈A) (hy : y∈A)
     (xl : a<x) (yl : a<y) (aa : ¬4∣a) (xx : ¬4∣x) (yy : ¬4∣y)
     (pairs : Free 2 A) (triples : Free 3 A) : ¬core a∣core x+core y := by
@@ -6920,8 +6495,6 @@ theorem core_apart {a x y : ℕ} {A : Finset ℕ} (ha : a∈A) (hx : x∈A) (hy 
   · apply forbid_two ha hx hy xl yl pairs
     exact (show x+y=2*s by dsimp [s];omega) ▸ double
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem folded_tail {a N : ℕ} (A : Finset ℕ) (sub : A⊆Icc 1 N) (ha : a∈A) (aa : ¬4∣a)
     (pairs : Free 2 A) (triples : Free 3 A) :
     let p:=core a
@@ -6976,8 +6549,6 @@ def layer (a x : ℕ) := 2*(halfIndex a x/a)+x%2
 
 def offsets (a : ℕ) (H : Finset ℕ) := H.image (offset a)
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma coordinates {a x : ℕ} (ao : a%2=1) (gt : a<x) :
     layer a x*a+2*offset a x=x := by
   have eq:=Nat.mod_add_div (halfIndex a x) a
@@ -6992,20 +6563,14 @@ lemma coordinates {a x : ℕ} (ao : a%2=1) (gt : a<x) :
   dsimp only [offset,layer]
   nlinarith only [eq,scale]
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma offset_mod {a x : ℕ} (ao : a%2=1) (gt : a<x) : x ≡ 2*offset a x [MOD a] := by
   calc x ≡ layer a x*a+2*offset a x [MOD a] := (coordinates ao gt).symm ▸ Nat.ModEq.refl _
        _ ≡ 2*offset a x [MOD a] := by simp [Nat.ModEq,Nat.add_mod]
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma offset_mem {a : ℕ} {H : Finset ℕ} (ap : 0<a) {t : ℕ} (ht : t∈offsets a H) : t<a := by
   obtain ⟨x,hx,rfl⟩:=mem_image.mp ht
   exact Nat.mod_lt _ ap
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem offset_capacity {r a : ℕ} (rp : 0<r) (ao : a%2=1) (A H : Finset ℕ)
     (ha : a∈A) (inc : H⊆A.filter (a<·)) (strong : ∀j,0<j → j≤r → Free j A) :
     r*(offsets a H).card+1≤a := by
@@ -7025,8 +6590,6 @@ theorem offset_capacity {r a : ℕ} (rp : 0<r) (ao : a%2=1) (A H : Finset ℕ)
       simpa only [Nat.ModEq,Nat.mod_eq_of_lt (offset_mem ap ht),Nat.mod_eq_of_lt (offset_mem ap hu)] using h
   exact (Nat.add_le_add_right (Nat.mul_le_mul_left r le) 1).trans cap
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma triple_apart {a : ℕ} (ao : a%2=1) (A H : Finset ℕ)
     (ha : a∈A) (inc : H⊆A.filter (a<·)) (f : Free 3 A)
     {u v t : ℕ} (uu : u∈offsets a H) (vv : v∈offsets a H) (tt : t∈offsets a H) :
@@ -7054,14 +6617,10 @@ def rowCode (t w : ℕ) := if t%2=1 then w-w/4-1 else w-(w+2)/4
 
 def missingRow (t : ℕ) := if t%2=1 then 0 else 2
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma row_inj {t u v : ℕ} (up : u%4≠missingRow t) (vp : v%4≠missingRow t)
     (same : rowCode t u=rowCode t v) : u=v := by
   by_cases odd : t%2=1 <;> simp only [rowCode,missingRow,odd,if_true,if_false] at * <;> omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma row_allowed {a t w : ℕ} (ao : a%2=1) (ok : (w*a+2*t)%4≠2) : w%4≠missingRow t := by
   intro eq
   rw [Nat.add_mod,Nat.mul_mod w a] at ok
@@ -7070,8 +6629,6 @@ lemma row_allowed {a t w : ℕ} (ao : a%2=1) (ok : (w*a+2*t)%4≠2) : w%4≠miss
   rcases (show a%4=1 ∨ a%4=3 by omega) with a4|a4 <;>
     by_cases tt : t%2=1 <;> simp [missingRow,tt,a4] at ok <;> omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma row_endpoints {a k s t w : ℕ} (_ap : 0<a) (short : 2*s<a) (lo : a<w*a+2*t)
     (hi : w*a+2*t≤(2*k+1)*a+2*s) :
     w≤2*k+1 ∧ (w=2*k+1 → t≤ s) ∧ (w=0 → a<2*t) ∧ (w=2*k → 2*t≤a+2*s) := by
@@ -7083,8 +6640,6 @@ lemma row_endpoints {a k s t w : ℕ} (_ap : 0<a) (short : 2*s<a) (lo : a<w*a+2*
   rw [eq] at hi
   nlinarith only [hi]
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma layer_odd_k {a s l t w : ℕ} (short : 2*s<a) (allow : w%4≠missingRow t)
     (wm : w≤2*(2*l+1)+1) (last : w=2*(2*l+1)+1 → t≤ s) (zero : w=0 → a<2*t) :
     rowCode t w ∈ Ico (if t%2=0 ∧ 2*t≤a then 1 else 0)
@@ -7097,8 +6652,6 @@ lemma layer_odd_k {a s l t w : ℕ} (short : 2*s<a) (allow : w%4≠missingRow t)
     simp [missingRow,rowCode,ev] at allow ⊢
     split_ifs <;> omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma layer_even_k {a s l t w : ℕ} (short : 2*s<a) (allow : w%4≠missingRow t)
     (wm : w≤2*(2*l)+1) (last : w=2*(2*l)+1 → t≤ s) (zero : w=0 → a<2*t)
     (pen : w=2*(2*l) → 2*t≤a+2*s) :
@@ -7118,8 +6671,6 @@ end
 section
 namespace Erdos13OddColumns
 open Finset FullColumns
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem row_sum {a k s b : ℕ} (ao : a%2=1) (short : 2*s<a) (H : Finset ℕ)
     (fit : H⊆Ioc a ((2*k+1)*a+2*s)) (avoid : ∀x∈H,x%4≠2)
     (P : ℕ→Prop) [DecidablePred P] (witness : ∀ t w, w%4≠missingRow t →
@@ -7162,8 +6713,6 @@ theorem row_sum {a k s b : ℕ} (ao : a%2=1) (short : 2*s<a) (H : Finset ℕ)
   rw [total,Nat.mul_comm b]
   exact le
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem odd_rows {a s l : ℕ} (ao : a%2=1) (short : 2*s<a) (H : Finset ℕ)
     (fit : H⊆Ioc a ((2*(2*l+1)+1)*a+2*s)) (avoid : ∀x∈H,x%4≠2) :
     2*H.card≤(6*l+4)*(offsets a H).card+s+2 := by
@@ -7178,8 +6727,6 @@ theorem odd_rows {a s l : ℕ} (ao : a%2=1) (short : 2*s<a) (H : Finset ℕ)
   change 2*H.card≤(6*l+4)*T.card+s+2
   nlinarith only [count,cap]
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem even_rows {a s l : ℕ} (ao : a%2=1) (short : 2*s<a) (H : Finset ℕ)
     (fit : H⊆Ioc a ((2*(2*l)+1)*a+2*s)) (avoid : ∀x∈H,x%4≠2) :
     let T:=offsets a H
@@ -7192,8 +6739,6 @@ end
 section
 namespace Erdos13OddColumns
 open Finset FullColumns
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma nonzero_offsets {a : ℕ} (ao : a%2=1) (A H : Finset ℕ) (ha : a∈A)
     (inc : H⊆A.filter (a<·)) (f : Free 1 A) : ∀ t∈offsets a H,0<t := by
   intro t ht
@@ -7206,8 +6751,6 @@ lemma nonzero_offsets {a : ℕ} (ao : a%2=1) (A H : Finset ℕ) (ha : a∈A)
   apply f a ha (fun _=>x) (fun _=>hm.1) (fun _=>hm.2)
   simpa using Nat.dvd_of_mod_eq_zero (by simpa [Nat.ModEq] using d)
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem odd_count {a k s : ℕ} (ao : a%2=1) (lt : s<a) (H : Finset ℕ)
     (fit : H⊆Ioc a ((2*k+1)*a+2*s)) :
     (H.filter (fun x=>x%2=1)).card≤k*(offsets a H).card+((offsets a H).filter (·≤ s)).card := by
@@ -7259,8 +6802,6 @@ theorem odd_count {a k s : ℕ} (ao : a%2=1) (lt : s<a) (H : Finset ℕ)
   change O.card≤k*T.card+U.card
   omega
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma secondary_empty {a s : ℕ} (T : Finset ℕ) (pos : ∀t∈T,0<t) (bound : ∀t∈T,t<a)
     (short : 3*s<a) (occupied : a+2*s+12≤6*(T.filter (·≤ s)).card)
     (triple : ∀u∈T,∀v∈T,∀t∈T,u+v+t≠a) :
@@ -7306,8 +6847,6 @@ end
 section
 namespace Erdos13ExtraRow
 open Finset
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 private theorem choose_pair {r t : ℕ} (hr : 4≤r) (lo : 6≤t) (hi : t≤2*r) (m n : ℕ) :
     ∃ a b : ℕ, 2≤a ∧ a≤r+1 ∧ a≠m ∧ 2≤b ∧ b≤r+1 ∧ b≠n ∧ a+b=t := by
   let a := max 2 (t-(r+1))
@@ -7318,8 +6857,6 @@ private theorem choose_pair {r t : ℕ} (hr : 4≤r) (lo : 6≤t) (hi : t≤2*r)
   · exact ⟨a+1,t-(a+1),by omega,by omega,y.1,by omega,by omega,y.2,by omega⟩
   exact ⟨a+2,t-(a+2),by omega,by omega,by omega,by omega,by omega,by omega,by omega⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem central_heights {r n : ℕ} (hr : 4≤r) (hn : 2≤n) :
     ∀ (m : Fin n → ℕ) (t : ℕ), 3*n≤t → t≤r*n →
       ∃ b : Fin n → ℕ, (∀ i,2≤b i ∧ b i≤r+1 ∧ b i≠m i) ∧ (∑ i,b i)=t := by
@@ -7359,8 +6896,6 @@ def full (r : ℕ) (A : Finset ℕ) (a x : ℕ) :=
 def almost (r : ℕ) (A : Finset ℕ) (a x : ℕ) :=
   ∃ m : ℕ,∀ i∈Icc 1 (r+1),i≠m → i*a+x∈A
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem small_multiple {r n a x : ℕ} {A : Finset ℕ} (hr : 4≤r)
     (np : 0<n) (nr : n≤r) (xp : 0<x) (xs : (4*r-1)*x<a) (fx : full r A a x)
     (free : Free r A) (y : Fin n → ℕ) (ya : ∀ i,y i<a) (hy : ∀ i,almost r A a (y i)) :
@@ -7432,8 +6967,6 @@ section
 namespace Erdos13ExtraRow
 open Finset FullColumns OMA.Erdos13StrongResidues
 open scoped Pointwise
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem packing {r a : ℕ} {A Q F : Finset ℕ} (hr : 4≤r) (ap : 0<a) (ha : a∈A)
     (strong : ∀ j,0<j → j≤r → Free j A)
     (off : ∀ y∈Q,y<a) (occ : ∀ y∈Q,almost r A a y)
@@ -7496,8 +7029,6 @@ end
 section
 namespace Erdos13ExtraRow
 open Finset FullColumns
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem tail_bound (r : ℕ) (hr : 4≤r) : ∃ K : ℕ, ∀ {a D : ℕ} {A : Finset ℕ}, 0<a →
     (4*r-1)*D<a → a∈A → (∀ j,0<j → j≤r → Free j A) → (∀ x∈A,x≤(r+1)*a+D) →
     r*r*(A.filter (a<·)).card≤r*r*a+(r-1)*D+K*D.sqrt := by
@@ -7592,8 +7123,6 @@ end
 section
 namespace Erdos13OddColumns
 open Finset FullColumns
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem ternary_columns {a k s : ℕ} (ao : a%2=1) (lt : s<a) (A H : Finset ℕ)
     (ha : a∈A) (inc : H⊆A.filter (a<·)) (fit : H⊆Ioc a ((2*k+1)*a+2*s))
     (avoid : ∀x∈H,x%4≠2) (strong : ∀j,0<j → j≤3 → Free j A)
@@ -7645,8 +7174,6 @@ end
 section
 namespace Erdos13OddColumns
 open Finset FullColumns
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma strict_four : ∃ M C : ℕ, 0<M ∧ ∀ {N : ℕ} (A : Finset ℕ), A⊆Icc 1 N →
     (∀x∈A,4∣x) → Free 3 A → 4*(3*M+1)*A.card≤M*N+C := by
   obtain ⟨M,C,mp,global⟩:=OMA.Erdos13Universal.global_subreciprocal 3 (by decide)
@@ -7656,8 +7183,6 @@ lemma strict_four : ∃ M C : ℕ, 0<M ∧ ∀ {N : ℕ} (A : Finset ℕ), A⊆I
   have h:=global (N/4) B bs bf
   nlinarith only [Nat.mul_le_mul_left (3*M+1) card,h,Nat.mul_le_mul_left M (Nat.div_mul_le_self N 4)]
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 lemma odd_axes {m a : ℕ} (A : Finset ℕ) (sub : A⊆Icc 1 (4*m)) (ha : a∈A) (ao : a%2=1)
     (least : ∀x∈A,x%2=1 → a≤x) (avoid : ∀x∈A,x%4≠2) (strong : ∀j,0<j → j≤3 → Free j A) :
     let O:=A.filter (fun x=>x%2=1)
@@ -7711,8 +7236,6 @@ end
 section
 namespace Erdos13OddColumns
 open Finset FullColumns
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem ternary_strict_gap : ∃ W E : ℕ, 0<W ∧ ∀ (m : ℕ) (A : Finset ℕ), A⊆Icc 1 (4*m) →
     (∀x∈A,x%4≠2) → (∀j,0<j → j≤3 → Free j A) → W*A.card+m≤W*m+E := by
   classical
@@ -7792,8 +7315,6 @@ end
 section
 namespace Erdos13OddColumns
 open Finset FullColumns Erdos13OddCores
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 6000000 in
 theorem ternary_one_mass : ∃ V C : ℕ, 0<V ∧ ∀ (m : ℕ) (A : Finset ℕ),
     A⊆Icc 1 (4*m) → Free 3 A → m≤A.card → m≤V*(levelOne A).card+C := by
   classical
@@ -7881,27 +7402,6 @@ private lemma class_cap {p d c lo hi : ℕ} (dp:0<d) (S R : Finset ℕ)
   omega
 
 -- Multiplying by the period removes the floor on the number of complete rows.
-private lemma coarse_cap {p lo hi : ℕ} (pp:0<p) (S R : Finset ℕ) (sub : S ⊆ Ioc lo hi)
-    (res : ∀x ∈ S,x%p ∈ R) : p*S.card ≤ (hi-lo+p)*R.card := by
-  let l:=hi-lo
-  have eq : l/p*p+l%p=l := by simpa [Nat.mul_comm p,Nat.add_comm] using Nat.mod_add_div l p
-  have fit : S ⊆ Ico (lo+1) ((lo+1)+(l/p*p+l%p)) := by
-    intro x hx
-    have h:=mem_Ioc.mp (sub hx)
-    rw [eq]
-    dsimp [l]
-    exact mem_Ico.mpr ⟨h.1,by omega⟩
-  have cap:=Erdos13HalfOccupied.count_by_period p (l/p) (l%p) (Nat.mod_lt _ pp).le R _ S fit res
-  have rough : S.card ≤ (l/p+1)*R.card := by
-    rw [Nat.add_mul,Nat.one_mul]
-    exact cap.trans (Nat.add_le_add_left (min_le_right ..) _)
-  have pfit : p*(l/p+1) ≤ l+p := by
-    rw [Nat.mul_add,Nat.mul_one]
-    exact Nat.add_le_add_right (Nat.mul_div_le _ _) _
-  calc p*S.card ≤ p*((l/p+1)*R.card) := Nat.mul_le_mul_left _ rough
-       _ = (p*(l/p+1))*R.card := (Nat.mul_assoc ..).symm
-       _ ≤ _ := Nat.mul_le_mul_right _ pfit
-
 end ResidueScreen
 
 namespace ResidueScreen
@@ -8716,8 +8216,6 @@ end TernaryScreen
 
 namespace TernaryScreen
 open Finset FullColumns
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 2000000 in
 private theorem ternary_record : ∃ W D:ℕ, ∀(m c:ℕ) (A:Finset ℕ), A ⊆ Icc 1 (4*m) → Free 3 A →
     m ≤ A.card → 2*(Ioc (3*m) (4*m)∩A).card ≤ m → 4*(Ioc (3*m) (4*m)∩A).card ≤ 2*m →
     m ≤ 2*(A.filter (fun x=>x%2=1)).card+1 →

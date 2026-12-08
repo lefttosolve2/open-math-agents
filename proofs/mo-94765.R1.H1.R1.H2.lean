@@ -1,5 +1,9 @@
 import OMAReductions.R_mo_94765_R1_H1_R1
 import Mathlib
+set_option maxHeartbeats 8000000 in
+section
+set_option maxRecDepth 20000 in
+section
 
 /-!
 A sharp multiplier distinguishing decimal digit sums. For large pairs, use
@@ -781,105 +785,39 @@ private def tested (r n : ℕ) : Prop :=
 
 private instance (r n : ℕ) : Decidable (tested r n) := by unfold tested; infer_instance
 
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row0 : ∀ l : Fin 32, tested (0*32+l) (tab0[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row1 : ∀ l : Fin 32, tested (1*32+l) (tab1[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row2 : ∀ l : Fin 32, tested (2*32+l) (tab2[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row3 : ∀ l : Fin 32, tested (3*32+l) (tab3[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row4 : ∀ l : Fin 32, tested (4*32+l) (tab4[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row5 : ∀ l : Fin 32, tested (5*32+l) (tab5[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row6 : ∀ l : Fin 32, tested (6*32+l) (tab6[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row7 : ∀ l : Fin 32, tested (7*32+l) (tab7[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row8 : ∀ l : Fin 32, tested (8*32+l) (tab8[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row9 : ∀ l : Fin 32, tested (9*32+l) (tab9[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row10 : ∀ l : Fin 32, tested (10*32+l) (tab10[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row11 : ∀ l : Fin 32, tested (11*32+l) (tab11[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row12 : ∀ l : Fin 32, tested (12*32+l) (tab12[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row13 : ∀ l : Fin 32, tested (13*32+l) (tab13[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row14 : ∀ l : Fin 32, tested (14*32+l) (tab14[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row15 : ∀ l : Fin 32, tested (15*32+l) (tab15[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row16 : ∀ l : Fin 32, tested (16*32+l) (tab16[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row17 : ∀ l : Fin 32, tested (17*32+l) (tab17[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row18 : ∀ l : Fin 32, tested (18*32+l) (tab18[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row19 : ∀ l : Fin 32, tested (19*32+l) (tab19[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row20 : ∀ l : Fin 32, tested (20*32+l) (tab20[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row21 : ∀ l : Fin 32, tested (21*32+l) (tab21[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row22 : ∀ l : Fin 32, tested (22*32+l) (tab22[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row23 : ∀ l : Fin 32, tested (23*32+l) (tab23[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row24 : ∀ l : Fin 32, tested (24*32+l) (tab24[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row25 : ∀ l : Fin 32, tested (25*32+l) (tab25[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row26 : ∀ l : Fin 32, tested (26*32+l) (tab26[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row27 : ∀ l : Fin 32, tested (27*32+l) (tab27[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row28 : ∀ l : Fin 32, tested (28*32+l) (tab28[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row29 : ∀ l : Fin 32, tested (29*32+l) (tab29[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row30 : ∀ l : Fin 32, tested (30*32+l) (tab30[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row31 : ∀ l : Fin 32, 31*32+(l:ℕ)<1000 → tested (31*32+l) (tab31[l.val]?.getD 1) := by decide +kernel
 
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem cover (r : ℕ) (small : r<1000) : ∃ n, tested r n := by
   let h : Fin 32 := ⟨r/32,by omega⟩
   let l : Fin 32 := ⟨r%32,Nat.mod_lt _ (by decide)⟩
@@ -922,8 +860,6 @@ private theorem cover (r : ℕ) (small : r<1000) : ∃ n, tested r n := by
   have yes := rows h l (by rw [rep]; exact small)
   rwa [rep] at yes
 
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 theorem gap (a : ℕ) (da : a%10≠0) (db : (a+18)%10≠0) :
     ∃ n : ℕ, 0<n ∧ n<a+18 ∧ n≤99 ∧ digitSum (n*a)≠digitSum (n*(a+18)) := by
   obtain ⟨n,cert⟩ := cover (a%1000) (Nat.mod_lt _ (by decide))
@@ -983,105 +919,39 @@ private def tested (r n : ℕ) : Prop :=
 
 private instance (r n : ℕ) : Decidable (tested r n) := by unfold tested; infer_instance
 
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row0 : ∀ l : Fin 32, tested (0*32+l) (tab0[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row1 : ∀ l : Fin 32, tested (1*32+l) (tab1[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row2 : ∀ l : Fin 32, tested (2*32+l) (tab2[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row3 : ∀ l : Fin 32, tested (3*32+l) (tab3[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row4 : ∀ l : Fin 32, tested (4*32+l) (tab4[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row5 : ∀ l : Fin 32, tested (5*32+l) (tab5[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row6 : ∀ l : Fin 32, tested (6*32+l) (tab6[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row7 : ∀ l : Fin 32, tested (7*32+l) (tab7[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row8 : ∀ l : Fin 32, tested (8*32+l) (tab8[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row9 : ∀ l : Fin 32, tested (9*32+l) (tab9[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row10 : ∀ l : Fin 32, tested (10*32+l) (tab10[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row11 : ∀ l : Fin 32, tested (11*32+l) (tab11[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row12 : ∀ l : Fin 32, tested (12*32+l) (tab12[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row13 : ∀ l : Fin 32, tested (13*32+l) (tab13[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row14 : ∀ l : Fin 32, tested (14*32+l) (tab14[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row15 : ∀ l : Fin 32, tested (15*32+l) (tab15[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row16 : ∀ l : Fin 32, tested (16*32+l) (tab16[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row17 : ∀ l : Fin 32, tested (17*32+l) (tab17[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row18 : ∀ l : Fin 32, tested (18*32+l) (tab18[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row19 : ∀ l : Fin 32, tested (19*32+l) (tab19[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row20 : ∀ l : Fin 32, tested (20*32+l) (tab20[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row21 : ∀ l : Fin 32, tested (21*32+l) (tab21[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row22 : ∀ l : Fin 32, tested (22*32+l) (tab22[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row23 : ∀ l : Fin 32, tested (23*32+l) (tab23[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row24 : ∀ l : Fin 32, tested (24*32+l) (tab24[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row25 : ∀ l : Fin 32, tested (25*32+l) (tab25[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row26 : ∀ l : Fin 32, tested (26*32+l) (tab26[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row27 : ∀ l : Fin 32, tested (27*32+l) (tab27[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row28 : ∀ l : Fin 32, tested (28*32+l) (tab28[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row29 : ∀ l : Fin 32, tested (29*32+l) (tab29[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row30 : ∀ l : Fin 32, tested (30*32+l) (tab30[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row31 : ∀ l : Fin 32, 31*32+(l:ℕ)<1000 → tested (31*32+l) (tab31[l.val]?.getD 1) := by decide +kernel
 
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem cover (r : ℕ) (small : r<1000) : ∃ n, tested r n := by
   let h : Fin 32 := ⟨r/32,by omega⟩
   let l : Fin 32 := ⟨r%32,Nat.mod_lt _ (by decide)⟩
@@ -1124,8 +994,6 @@ private theorem cover (r : ℕ) (small : r<1000) : ∃ n, tested r n := by
   have yes := rows h l (by rw [rep]; exact small)
   rwa [rep] at yes
 
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 theorem gap (a : ℕ) (da : a%10≠0) (db : (a+36)%10≠0) :
     ∃ n : ℕ, 0<n ∧ n<a+36 ∧ n≤99 ∧ digitSum (n*a)≠digitSum (n*(a+36)) := by
   obtain ⟨n,cert⟩ := cover (a%1000) (Nat.mod_lt _ (by decide))
@@ -1186,105 +1054,39 @@ private def tested (r n : ℕ) : Prop :=
 
 private instance (r n : ℕ) : Decidable (tested r n) := by unfold tested; infer_instance
 
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row0 : ∀ l : Fin 32, tested (0*32+l) (tab0[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row1 : ∀ l : Fin 32, tested (1*32+l) (tab1[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row2 : ∀ l : Fin 32, tested (2*32+l) (tab2[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row3 : ∀ l : Fin 32, tested (3*32+l) (tab3[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row4 : ∀ l : Fin 32, tested (4*32+l) (tab4[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row5 : ∀ l : Fin 32, tested (5*32+l) (tab5[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row6 : ∀ l : Fin 32, tested (6*32+l) (tab6[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row7 : ∀ l : Fin 32, tested (7*32+l) (tab7[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row8 : ∀ l : Fin 32, tested (8*32+l) (tab8[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row9 : ∀ l : Fin 32, tested (9*32+l) (tab9[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row10 : ∀ l : Fin 32, tested (10*32+l) (tab10[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row11 : ∀ l : Fin 32, tested (11*32+l) (tab11[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row12 : ∀ l : Fin 32, tested (12*32+l) (tab12[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row13 : ∀ l : Fin 32, tested (13*32+l) (tab13[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row14 : ∀ l : Fin 32, tested (14*32+l) (tab14[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row15 : ∀ l : Fin 32, tested (15*32+l) (tab15[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row16 : ∀ l : Fin 32, tested (16*32+l) (tab16[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row17 : ∀ l : Fin 32, tested (17*32+l) (tab17[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row18 : ∀ l : Fin 32, tested (18*32+l) (tab18[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row19 : ∀ l : Fin 32, tested (19*32+l) (tab19[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row20 : ∀ l : Fin 32, tested (20*32+l) (tab20[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row21 : ∀ l : Fin 32, tested (21*32+l) (tab21[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row22 : ∀ l : Fin 32, tested (22*32+l) (tab22[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row23 : ∀ l : Fin 32, tested (23*32+l) (tab23[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row24 : ∀ l : Fin 32, tested (24*32+l) (tab24[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row25 : ∀ l : Fin 32, tested (25*32+l) (tab25[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row26 : ∀ l : Fin 32, tested (26*32+l) (tab26[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row27 : ∀ l : Fin 32, tested (27*32+l) (tab27[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row28 : ∀ l : Fin 32, tested (28*32+l) (tab28[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row29 : ∀ l : Fin 32, tested (29*32+l) (tab29[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row30 : ∀ l : Fin 32, tested (30*32+l) (tab30[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row31 : ∀ l : Fin 32, 31*32+(l:ℕ)<1000 → tested (31*32+l) (tab31[l.val]?.getD 1) := by decide +kernel
 
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem cover (r : ℕ) (small : r<1000) : ∃ n, tested r n := by
   let h : Fin 32 := ⟨r/32,by omega⟩
   let l : Fin 32 := ⟨r%32,Nat.mod_lt _ (by decide)⟩
@@ -1327,8 +1129,6 @@ private theorem cover (r : ℕ) (small : r<1000) : ∃ n, tested r n := by
   have yes := rows h l (by rw [rep]; exact small)
   rwa [rep] at yes
 
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 theorem gap (a : ℕ) (da : a%10≠0) (db : (a+54)%10≠0) :
     ∃ n : ℕ, 0<n ∧ n<a+54 ∧ n≤99 ∧ digitSum (n*a)≠digitSum (n*(a+54)) := by
   obtain ⟨n,cert⟩ := cover (a%1000) (Nat.mod_lt _ (by decide))
@@ -1390,105 +1190,39 @@ private def tested (r n : ℕ) : Prop :=
 
 private instance (r n : ℕ) : Decidable (tested r n) := by unfold tested; infer_instance
 
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row0 : ∀ l : Fin 32, tested (0*32+l) (tab0[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row1 : ∀ l : Fin 32, tested (1*32+l) (tab1[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row2 : ∀ l : Fin 32, tested (2*32+l) (tab2[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row3 : ∀ l : Fin 32, tested (3*32+l) (tab3[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row4 : ∀ l : Fin 32, tested (4*32+l) (tab4[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row5 : ∀ l : Fin 32, tested (5*32+l) (tab5[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row6 : ∀ l : Fin 32, tested (6*32+l) (tab6[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row7 : ∀ l : Fin 32, tested (7*32+l) (tab7[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row8 : ∀ l : Fin 32, tested (8*32+l) (tab8[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row9 : ∀ l : Fin 32, tested (9*32+l) (tab9[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row10 : ∀ l : Fin 32, tested (10*32+l) (tab10[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row11 : ∀ l : Fin 32, tested (11*32+l) (tab11[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row12 : ∀ l : Fin 32, tested (12*32+l) (tab12[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row13 : ∀ l : Fin 32, tested (13*32+l) (tab13[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row14 : ∀ l : Fin 32, tested (14*32+l) (tab14[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row15 : ∀ l : Fin 32, tested (15*32+l) (tab15[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row16 : ∀ l : Fin 32, tested (16*32+l) (tab16[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row17 : ∀ l : Fin 32, tested (17*32+l) (tab17[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row18 : ∀ l : Fin 32, tested (18*32+l) (tab18[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row19 : ∀ l : Fin 32, tested (19*32+l) (tab19[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row20 : ∀ l : Fin 32, tested (20*32+l) (tab20[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row21 : ∀ l : Fin 32, tested (21*32+l) (tab21[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row22 : ∀ l : Fin 32, tested (22*32+l) (tab22[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row23 : ∀ l : Fin 32, tested (23*32+l) (tab23[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row24 : ∀ l : Fin 32, tested (24*32+l) (tab24[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row25 : ∀ l : Fin 32, tested (25*32+l) (tab25[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row26 : ∀ l : Fin 32, tested (26*32+l) (tab26[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row27 : ∀ l : Fin 32, tested (27*32+l) (tab27[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row28 : ∀ l : Fin 32, tested (28*32+l) (tab28[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row29 : ∀ l : Fin 32, tested (29*32+l) (tab29[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row30 : ∀ l : Fin 32, tested (30*32+l) (tab30[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row31 : ∀ l : Fin 32, 31*32+(l:ℕ)<1000 → tested (31*32+l) (tab31[l.val]?.getD 1) := by decide +kernel
 
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem cover (r : ℕ) (small : r<1000) : ∃ n, tested r n := by
   let h : Fin 32 := ⟨r/32,by omega⟩
   let l : Fin 32 := ⟨r%32,Nat.mod_lt _ (by decide)⟩
@@ -1531,8 +1265,6 @@ private theorem cover (r : ℕ) (small : r<1000) : ∃ n, tested r n := by
   have yes := rows h l (by rw [rep]; exact small)
   rwa [rep] at yes
 
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 theorem gap (a : ℕ) (da : a%10≠0) (db : (a+72)%10≠0) :
     ∃ n : ℕ, 0<n ∧ n<a+72 ∧ n≤99 ∧ digitSum (n*a)≠digitSum (n*(a+72)) := by
   obtain ⟨n,cert⟩ := cover (a%1000) (Nat.mod_lt _ (by decide))
@@ -1604,105 +1336,39 @@ private def tested (r n : ℕ) : Prop :=
 
 private instance (r n : ℕ) : Decidable (tested r n) := by unfold tested; infer_instance
 
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row0 : ∀ l : Fin 32, tested (0*32+l) (tab0[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row1 : ∀ l : Fin 32, tested (1*32+l) (tab1[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row2 : ∀ l : Fin 32, tested (2*32+l) (tab2[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row3 : ∀ l : Fin 32, tested (3*32+l) (tab3[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row4 : ∀ l : Fin 32, tested (4*32+l) (tab4[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row5 : ∀ l : Fin 32, tested (5*32+l) (tab5[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row6 : ∀ l : Fin 32, tested (6*32+l) (tab6[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row7 : ∀ l : Fin 32, tested (7*32+l) (tab7[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row8 : ∀ l : Fin 32, tested (8*32+l) (tab8[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row9 : ∀ l : Fin 32, tested (9*32+l) (tab9[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row10 : ∀ l : Fin 32, tested (10*32+l) (tab10[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row11 : ∀ l : Fin 32, tested (11*32+l) (tab11[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row12 : ∀ l : Fin 32, tested (12*32+l) (tab12[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row13 : ∀ l : Fin 32, tested (13*32+l) (tab13[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row14 : ∀ l : Fin 32, tested (14*32+l) (tab14[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row15 : ∀ l : Fin 32, tested (15*32+l) (tab15[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row16 : ∀ l : Fin 32, tested (16*32+l) (tab16[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row17 : ∀ l : Fin 32, tested (17*32+l) (tab17[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row18 : ∀ l : Fin 32, tested (18*32+l) (tab18[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row19 : ∀ l : Fin 32, tested (19*32+l) (tab19[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row20 : ∀ l : Fin 32, tested (20*32+l) (tab20[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row21 : ∀ l : Fin 32, tested (21*32+l) (tab21[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row22 : ∀ l : Fin 32, tested (22*32+l) (tab22[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row23 : ∀ l : Fin 32, tested (23*32+l) (tab23[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row24 : ∀ l : Fin 32, tested (24*32+l) (tab24[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row25 : ∀ l : Fin 32, tested (25*32+l) (tab25[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row26 : ∀ l : Fin 32, tested (26*32+l) (tab26[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row27 : ∀ l : Fin 32, tested (27*32+l) (tab27[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row28 : ∀ l : Fin 32, tested (28*32+l) (tab28[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row29 : ∀ l : Fin 32, tested (29*32+l) (tab29[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row30 : ∀ l : Fin 32, tested (30*32+l) (tab30[l.val]?.getD 1) := by decide +kernel
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem row31 : ∀ l : Fin 32, 31*32+(l:ℕ)<1000 → tested (31*32+l) (tab31[l.val]?.getD 1) := by decide +kernel
 
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 private theorem cover (r : ℕ) (small : r<1000) : ∃ n, tested r n := by
   let h : Fin 32 := ⟨r/32,by omega⟩
   let l : Fin 32 := ⟨r%32,Nat.mod_lt _ (by decide)⟩
@@ -1745,8 +1411,6 @@ private theorem cover (r : ℕ) (small : r<1000) : ∃ n, tested r n := by
   have yes := rows h l (by rw [rep]; exact small)
   rwa [rep] at yes
 
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 2500 in
 theorem gap (a : ℕ) (da : a%10≠0) (db : (a+90)%10≠0) :
     ∃ n : ℕ, 0<n ∧ n<a+90 ∧ n≤99 ∧ digitSum (n*a)≠digitSum (n*(a+90)) := by
   obtain ⟨n,cert⟩ := cover (a%1000) (Nat.mod_lt _ (by decide))
@@ -2661,122 +2325,82 @@ def verified (x : ℕ) : Bool := (x%10==0) || accepts compiled 18 17328 x
 end MO94765Work.Bounded
 
 namespace MO94765Work.Bounded
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 theorem lower500 : ∀ i : Fin 500, verified i = true := by decide +kernel
 end MO94765Work.Bounded
 
 namespace MO94765Work.Bounded
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem interval1 : ∀ i : Fin 500, verified (500+i.val)=true := by decide +kernel
 end MO94765Work.Bounded
 
 namespace MO94765Work.Bounded
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem interval2 : ∀ i : Fin 500, verified (1000+i.val)=true := by decide +kernel
 end MO94765Work.Bounded
 
 namespace MO94765Work.Bounded
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem interval3 : ∀ i : Fin 500, verified (1500+i.val)=true := by decide +kernel
 end MO94765Work.Bounded
 
 namespace MO94765Work.Bounded
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem interval4 : ∀ i : Fin 500, verified (2000+i.val)=true := by decide +kernel
 end MO94765Work.Bounded
 
 namespace MO94765Work.Bounded
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem interval5 : ∀ i : Fin 500, verified (2500+i.val)=true := by decide +kernel
 end MO94765Work.Bounded
 
 namespace MO94765Work.Bounded
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem interval6 : ∀ i : Fin 500, verified (3000+i.val)=true := by decide +kernel
 end MO94765Work.Bounded
 
 namespace MO94765Work.Bounded
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem interval7 : ∀ i : Fin 500, verified (3500+i.val)=true := by decide +kernel
 end MO94765Work.Bounded
 
 namespace MO94765Work.Bounded
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem interval8 : ∀ i : Fin 500, verified (4000+i.val)=true := by decide +kernel
 end MO94765Work.Bounded
 
 namespace MO94765Work.Bounded
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem interval9 : ∀ i : Fin 500, verified (4500+i.val)=true := by decide +kernel
 end MO94765Work.Bounded
 
 namespace MO94765Work.Bounded
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem interval10 : ∀ i : Fin 500, verified (5000+i.val)=true := by decide +kernel
 end MO94765Work.Bounded
 
 namespace MO94765Work.Bounded
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem interval11 : ∀ i : Fin 500, verified (5500+i.val)=true := by decide +kernel
 end MO94765Work.Bounded
 
 namespace MO94765Work.Bounded
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem interval12 : ∀ i : Fin 500, verified (6000+i.val)=true := by decide +kernel
 end MO94765Work.Bounded
 
 namespace MO94765Work.Bounded
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem interval13 : ∀ i : Fin 500, verified (6500+i.val)=true := by decide +kernel
 end MO94765Work.Bounded
 
 namespace MO94765Work.Bounded
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem interval14 : ∀ i : Fin 500, verified (7000+i.val)=true := by decide +kernel
 end MO94765Work.Bounded
 
 namespace MO94765Work.Bounded
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem interval15 : ∀ i : Fin 500, verified (7500+i.val)=true := by decide +kernel
 end MO94765Work.Bounded
 
 namespace MO94765Work.Bounded
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem interval16 : ∀ i : Fin 500, verified (8000+i.val)=true := by decide +kernel
 end MO94765Work.Bounded
 
 namespace MO94765Work.Bounded
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem interval17 : ∀ i : Fin 500, verified (8500+i.val)=true := by decide +kernel
 end MO94765Work.Bounded
 
 namespace MO94765Work.Bounded
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem interval18 : ∀ i : Fin 500, verified (9000+i.val)=true := by decide +kernel
 end MO94765Work.Bounded
 
 namespace MO94765Work.Bounded
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem interval19 : ∀ i : Fin 500, verified (9500+i.val)=true := by decide +kernel
 end MO94765Work.Bounded
 
@@ -3090,8 +2714,6 @@ end MO94765Work.Endpoints
 
 namespace MO94765Work.Endpoints
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 def rows1 : List Ends := [
   ⟨1,1,2,2⟩,
   ⟨1,1,3,2⟩,
@@ -3162,24 +2784,14 @@ def rows1 : List Ends := [
   ⟨3,3,3,2⟩,
   ⟨3,5,3,6⟩,
   ⟨3,6,3,5⟩]
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 def keep1 (p : Ends) : Bool := rows1.contains p
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 def rows2 : List Ends := [
   ]
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 def keep2 (p : Ends) : Bool := rows2.contains p
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 def keep3 (_ : Ends) : Bool := false
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem initialCases : ∀ i x j y : Fin 10,
     0 < i.val → i.val≤j.val → 0 < x.val → 0 < y.val → Nat.gcd x.val 10≠Nat.gcd y.val 10 →
     (∀ t : Fin 10, ∀ s : Bool, 0 < t.val → t.val≤j.val → (s=true → t.val < j.val) →
@@ -3190,8 +2802,6 @@ end MO94765Work.Endpoints
 
 namespace MO94765Work.Endpoints
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_0 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 1 false (.branch 9 true (.leaf 0) (.branch 15 false (.leaf 3) (.leaf 0))) (.branch 15 false (.leaf 1020) (.leaf 0)))
@@ -3205,13 +2815,9 @@ private def epTrees2_0 (j : Fin 10) : Tests :=
   | 8 => (.branch 1 true (.branch 5 true (.leaf 0) (.branch 2 true (.leaf 1023) (.leaf 0))) (.leaf 0))
   | _ => (.branch 1 true (.branch 5 true (.leaf 0) (.branch 2 true (.leaf 1023) (.leaf 0))) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_0 : Refines 2 10 ⟨1,1,2,2⟩ keep2 :=
   certify _ _ epTrees2_0 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_1 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 1 false (.branch 19 true (.leaf 0) (.branch 15 false (.leaf 7) (.leaf 0))) (.branch 15 false (.leaf 1016) (.leaf 0)))
@@ -3225,13 +2831,9 @@ private def epTrees2_1 (j : Fin 10) : Tests :=
   | 8 => (.branch 1 true (.branch 5 true (.leaf 0) (.branch 2 true (.leaf 1023) (.leaf 0))) (.leaf 0))
   | _ => (.branch 1 true (.branch 5 true (.leaf 0) (.branch 2 true (.leaf 1023) (.leaf 0))) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_1 : Refines 2 10 ⟨1,1,3,2⟩ keep2 :=
   certify _ _ epTrees2_1 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_2 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 5 false (.leaf 0) (.leaf 1023))
@@ -3245,8 +2847,6 @@ private def epTrees2_2 (j : Fin 10) : Tests :=
   | 8 => (.branch 5 true (.leaf 1023) (.leaf 0))
   | _ => (.branch 5 true (.leaf 1023) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_2 : Refines 2 10 ⟨1,2,1,3⟩ keep2 :=
   certify _ _ epTrees2_2 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
@@ -3254,8 +2854,6 @@ end MO94765Work.Endpoints
 
 namespace MO94765Work.Endpoints
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_3 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 5 false (.leaf 0) (.leaf 1023))
@@ -3269,13 +2867,9 @@ private def epTrees2_3 (j : Fin 10) : Tests :=
   | 8 => (.branch 5 true (.leaf 1023) (.leaf 0))
   | _ => (.branch 5 true (.leaf 1023) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_3 : Refines 2 10 ⟨1,2,1,5⟩ keep2 :=
   certify _ _ epTrees2_3 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_4 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 5 false (.leaf 0) (.leaf 1023))
@@ -3289,13 +2883,9 @@ private def epTrees2_4 (j : Fin 10) : Tests :=
   | 8 => (.branch 5 true (.leaf 1023) (.leaf 0))
   | _ => (.branch 5 true (.leaf 1023) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_4 : Refines 2 10 ⟨1,2,1,7⟩ keep2 :=
   certify _ _ epTrees2_4 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_5 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 5 false (.leaf 0) (.leaf 1023))
@@ -3309,8 +2899,6 @@ private def epTrees2_5 (j : Fin 10) : Tests :=
   | 8 => (.branch 5 true (.leaf 1023) (.leaf 0))
   | _ => (.branch 5 true (.leaf 1023) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_5 : Refines 2 10 ⟨1,2,1,9⟩ keep2 :=
   certify _ _ epTrees2_5 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
@@ -3318,8 +2906,6 @@ end MO94765Work.Endpoints
 
 namespace MO94765Work.Endpoints
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_6 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 15 false (.leaf 0) (.leaf 1023))
@@ -3333,13 +2919,9 @@ private def epTrees2_6 (j : Fin 10) : Tests :=
   | 8 => (.branch 5 true (.leaf 1023) (.leaf 0))
   | _ => (.branch 5 true (.leaf 1023) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_6 : Refines 2 10 ⟨1,2,2,3⟩ keep2 :=
   certify _ _ epTrees2_6 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_7 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 5 false (.leaf 0) (.leaf 1023))
@@ -3353,13 +2935,9 @@ private def epTrees2_7 (j : Fin 10) : Tests :=
   | 8 => (.branch 5 true (.leaf 1023) (.leaf 0))
   | _ => (.branch 5 true (.leaf 1023) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_7 : Refines 2 10 ⟨1,2,2,7⟩ keep2 :=
   certify _ _ epTrees2_7 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_8 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 5 false (.leaf 1023) (.leaf 0))
@@ -3373,8 +2951,6 @@ private def epTrees2_8 (j : Fin 10) : Tests :=
   | 8 => (.branch 3 false (.branch 7 true (.leaf 1023) (.leaf 0)) (.leaf 0))
   | _ => (.branch 3 false (.branch 5 true (.leaf 0) (.branch 1 true (.leaf 1023) (.leaf 0))) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_8 : Refines 2 10 ⟨1,3,1,2⟩ keep2 :=
   certify _ _ epTrees2_8 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
@@ -3382,8 +2958,6 @@ end MO94765Work.Endpoints
 
 namespace MO94765Work.Endpoints
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_9 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 5 false (.leaf 1023) (.leaf 0))
@@ -3397,13 +2971,9 @@ private def epTrees2_9 (j : Fin 10) : Tests :=
   | 8 => (.branch 3 false (.branch 7 true (.leaf 1023) (.leaf 0)) (.leaf 0))
   | _ => (.branch 3 false (.branch 5 true (.leaf 0) (.branch 1 true (.leaf 1023) (.leaf 0))) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_9 : Refines 2 10 ⟨1,3,1,4⟩ keep2 :=
   certify _ _ epTrees2_9 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_10 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 4 false (.leaf 1023) (.leaf 0))
@@ -3417,13 +2987,9 @@ private def epTrees2_10 (j : Fin 10) : Tests :=
   | 8 => (.branch 3 false (.branch 7 true (.leaf 1023) (.leaf 0)) (.leaf 0))
   | _ => (.branch 3 false (.branch 16 true (.leaf 0) (.branch 1 true (.leaf 1023) (.leaf 0))) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_10 : Refines 2 10 ⟨1,3,1,5⟩ keep2 :=
   certify _ _ epTrees2_10 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_11 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 5 false (.leaf 1023) (.leaf 0))
@@ -3437,8 +3003,6 @@ private def epTrees2_11 (j : Fin 10) : Tests :=
   | 8 => (.branch 3 false (.branch 7 true (.leaf 1023) (.leaf 0)) (.leaf 0))
   | _ => (.branch 3 false (.branch 5 true (.leaf 0) (.branch 1 true (.leaf 1023) (.leaf 0))) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_11 : Refines 2 10 ⟨1,3,1,6⟩ keep2 :=
   certify _ _ epTrees2_11 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
@@ -3446,8 +3010,6 @@ end MO94765Work.Endpoints
 
 namespace MO94765Work.Endpoints
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_12 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 5 false (.leaf 1023) (.leaf 0))
@@ -3461,13 +3023,9 @@ private def epTrees2_12 (j : Fin 10) : Tests :=
   | 8 => (.branch 3 false (.branch 7 true (.leaf 1023) (.leaf 0)) (.leaf 0))
   | _ => (.branch 3 false (.branch 15 true (.leaf 0) (.branch 1 true (.leaf 1023) (.leaf 0))) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_12 : Refines 2 10 ⟨1,3,1,8⟩ keep2 :=
   certify _ _ epTrees2_12 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_13 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 15 true (.leaf 0) (.branch 5 false (.leaf 1023) (.leaf 0)))
@@ -3481,13 +3039,9 @@ private def epTrees2_13 (j : Fin 10) : Tests :=
   | 8 => (.branch 20 true (.leaf 1023) (.leaf 0))
   | _ => (.branch 20 true (.leaf 1023) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_13 : Refines 2 10 ⟨1,3,2,4⟩ keep2 :=
   certify _ _ epTrees2_13 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_14 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 5 false (.leaf 0) (.leaf 1023))
@@ -3501,8 +3055,6 @@ private def epTrees2_14 (j : Fin 10) : Tests :=
   | 8 => (.branch 5 true (.leaf 1023) (.leaf 0))
   | _ => (.branch 5 true (.leaf 1023) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_14 : Refines 2 10 ⟨1,4,1,3⟩ keep2 :=
   certify _ _ epTrees2_14 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
@@ -3510,8 +3062,6 @@ end MO94765Work.Endpoints
 
 namespace MO94765Work.Endpoints
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_15 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 4 false (.leaf 1023) (.leaf 0))
@@ -3525,13 +3075,9 @@ private def epTrees2_15 (j : Fin 10) : Tests :=
   | 8 => (.branch 5 true (.leaf 1023) (.leaf 0))
   | _ => (.branch 5 true (.leaf 1023) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_15 : Refines 2 10 ⟨1,4,1,5⟩ keep2 :=
   certify _ _ epTrees2_15 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_16 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 5 false (.leaf 0) (.leaf 1023))
@@ -3545,13 +3091,9 @@ private def epTrees2_16 (j : Fin 10) : Tests :=
   | 8 => (.branch 5 true (.leaf 1023) (.leaf 0))
   | _ => (.branch 5 true (.leaf 1023) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_16 : Refines 2 10 ⟨1,4,1,7⟩ keep2 :=
   certify _ _ epTrees2_16 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_17 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 5 false (.leaf 0) (.leaf 1023))
@@ -3565,8 +3107,6 @@ private def epTrees2_17 (j : Fin 10) : Tests :=
   | 8 => (.branch 5 true (.leaf 1023) (.leaf 0))
   | _ => (.branch 5 true (.leaf 1023) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_17 : Refines 2 10 ⟨1,4,1,9⟩ keep2 :=
   certify _ _ epTrees2_17 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
@@ -3574,8 +3114,6 @@ end MO94765Work.Endpoints
 
 namespace MO94765Work.Endpoints
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_18 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 15 false (.leaf 0) (.leaf 1023))
@@ -3589,13 +3127,9 @@ private def epTrees2_18 (j : Fin 10) : Tests :=
   | 8 => (.branch 5 true (.leaf 1023) (.leaf 0))
   | _ => (.branch 5 true (.leaf 1023) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_18 : Refines 2 10 ⟨1,4,2,3⟩ keep2 :=
   certify _ _ epTrees2_18 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_19 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 5 false (.leaf 0) (.leaf 1023))
@@ -3609,13 +3143,9 @@ private def epTrees2_19 (j : Fin 10) : Tests :=
   | 8 => (.branch 5 true (.leaf 1023) (.leaf 0))
   | _ => (.branch 5 true (.leaf 1023) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_19 : Refines 2 10 ⟨1,4,2,7⟩ keep2 :=
   certify _ _ epTrees2_19 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_20 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 5 false (.leaf 1023) (.leaf 0))
@@ -3629,8 +3159,6 @@ private def epTrees2_20 (j : Fin 10) : Tests :=
   | 8 => (.branch 4 true (.leaf 1023) (.leaf 0))
   | _ => (.branch 4 true (.leaf 1023) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_20 : Refines 2 10 ⟨1,5,1,2⟩ keep2 :=
   certify _ _ epTrees2_20 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
@@ -3638,8 +3166,6 @@ end MO94765Work.Endpoints
 
 namespace MO94765Work.Endpoints
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_21 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 4 false (.leaf 0) (.leaf 1023))
@@ -3653,13 +3179,9 @@ private def epTrees2_21 (j : Fin 10) : Tests :=
   | 8 => (.branch 4 true (.leaf 1023) (.leaf 0))
   | _ => (.branch 4 true (.leaf 1023) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_21 : Refines 2 10 ⟨1,5,1,3⟩ keep2 :=
   certify _ _ epTrees2_21 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_22 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 4 false (.leaf 0) (.leaf 1023))
@@ -3673,13 +3195,9 @@ private def epTrees2_22 (j : Fin 10) : Tests :=
   | 8 => (.branch 4 true (.leaf 1023) (.leaf 0))
   | _ => (.branch 4 true (.leaf 1023) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_22 : Refines 2 10 ⟨1,5,1,4⟩ keep2 :=
   certify _ _ epTrees2_22 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_23 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 2 false (.leaf 0) (.leaf 1023))
@@ -3693,8 +3211,6 @@ private def epTrees2_23 (j : Fin 10) : Tests :=
   | 8 => (.branch 4 true (.leaf 1023) (.leaf 0))
   | _ => (.branch 4 true (.leaf 1023) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_23 : Refines 2 10 ⟨1,5,1,6⟩ keep2 :=
   certify _ _ epTrees2_23 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
@@ -3702,8 +3218,6 @@ end MO94765Work.Endpoints
 
 namespace MO94765Work.Endpoints
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_24 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 2 false (.leaf 0) (.leaf 1023))
@@ -3717,13 +3231,9 @@ private def epTrees2_24 (j : Fin 10) : Tests :=
   | 8 => (.branch 4 true (.leaf 1023) (.leaf 0))
   | _ => (.branch 4 true (.leaf 1023) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_24 : Refines 2 10 ⟨1,5,1,7⟩ keep2 :=
   certify _ _ epTrees2_24 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_25 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 2 false (.leaf 0) (.leaf 1023))
@@ -3737,13 +3247,9 @@ private def epTrees2_25 (j : Fin 10) : Tests :=
   | 8 => (.branch 4 true (.leaf 1023) (.leaf 0))
   | _ => (.branch 4 true (.leaf 1023) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_25 : Refines 2 10 ⟨1,5,1,8⟩ keep2 :=
   certify _ _ epTrees2_25 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_26 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 2 false (.leaf 0) (.leaf 1023))
@@ -3757,8 +3263,6 @@ private def epTrees2_26 (j : Fin 10) : Tests :=
   | 8 => (.branch 4 true (.leaf 1023) (.leaf 0))
   | _ => (.branch 4 true (.leaf 1023) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_26 : Refines 2 10 ⟨1,5,1,9⟩ keep2 :=
   certify _ _ epTrees2_26 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
@@ -3766,8 +3270,6 @@ end MO94765Work.Endpoints
 
 namespace MO94765Work.Endpoints
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_27 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 2 false (.branch 4 false (.leaf 0) (.leaf 33)) (.leaf 990))
@@ -3781,13 +3283,9 @@ private def epTrees2_27 (j : Fin 10) : Tests :=
   | 8 => (.branch 4 true (.leaf 1023) (.leaf 0))
   | _ => (.branch 4 true (.leaf 1023) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_27 : Refines 2 10 ⟨1,5,2,6⟩ keep2 :=
   certify _ _ epTrees2_27 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_28 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 2 false (.branch 6 false (.leaf 0) (.leaf 33)) (.leaf 990))
@@ -3801,13 +3299,9 @@ private def epTrees2_28 (j : Fin 10) : Tests :=
   | 8 => (.branch 4 true (.leaf 1023) (.leaf 0))
   | _ => (.branch 4 true (.leaf 1023) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_28 : Refines 2 10 ⟨1,5,3,6⟩ keep2 :=
   certify _ _ epTrees2_28 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_29 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 5 false (.leaf 0) (.leaf 1023))
@@ -3821,8 +3315,6 @@ private def epTrees2_29 (j : Fin 10) : Tests :=
   | 8 => (.branch 5 true (.leaf 1023) (.leaf 0))
   | _ => (.branch 5 true (.leaf 1023) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_29 : Refines 2 10 ⟨1,6,1,3⟩ keep2 :=
   certify _ _ epTrees2_29 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
@@ -3830,8 +3322,6 @@ end MO94765Work.Endpoints
 
 namespace MO94765Work.Endpoints
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_30 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 2 false (.leaf 1023) (.leaf 0))
@@ -3845,13 +3335,9 @@ private def epTrees2_30 (j : Fin 10) : Tests :=
   | 8 => (.branch 5 true (.leaf 1023) (.leaf 0))
   | _ => (.branch 5 true (.leaf 1023) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_30 : Refines 2 10 ⟨1,6,1,5⟩ keep2 :=
   certify _ _ epTrees2_30 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_31 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 5 false (.leaf 0) (.leaf 1023))
@@ -3865,13 +3351,9 @@ private def epTrees2_31 (j : Fin 10) : Tests :=
   | 8 => (.branch 5 true (.leaf 1023) (.leaf 0))
   | _ => (.branch 5 true (.leaf 1023) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_31 : Refines 2 10 ⟨1,6,1,7⟩ keep2 :=
   certify _ _ epTrees2_31 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_32 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 5 false (.leaf 0) (.leaf 1023))
@@ -3885,8 +3367,6 @@ private def epTrees2_32 (j : Fin 10) : Tests :=
   | 8 => (.branch 5 true (.leaf 1023) (.leaf 0))
   | _ => (.branch 5 true (.leaf 1023) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_32 : Refines 2 10 ⟨1,6,1,9⟩ keep2 :=
   certify _ _ epTrees2_32 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
@@ -3894,8 +3374,6 @@ end MO94765Work.Endpoints
 
 namespace MO94765Work.Endpoints
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_33 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 15 false (.leaf 0) (.leaf 1023))
@@ -3909,13 +3387,9 @@ private def epTrees2_33 (j : Fin 10) : Tests :=
   | 8 => (.branch 5 true (.leaf 1023) (.leaf 0))
   | _ => (.branch 5 true (.leaf 1023) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_33 : Refines 2 10 ⟨1,6,2,3⟩ keep2 :=
   certify _ _ epTrees2_33 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_34 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 5 false (.leaf 0) (.leaf 1023))
@@ -3929,13 +3403,9 @@ private def epTrees2_34 (j : Fin 10) : Tests :=
   | 8 => (.branch 5 true (.leaf 1023) (.leaf 0))
   | _ => (.branch 5 true (.leaf 1023) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_34 : Refines 2 10 ⟨1,6,2,7⟩ keep2 :=
   certify _ _ epTrees2_34 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_35 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 5 false (.leaf 1023) (.leaf 0))
@@ -3949,8 +3419,6 @@ private def epTrees2_35 (j : Fin 10) : Tests :=
   | 8 => (.branch 3 true (.branch 7 false (.leaf 1023) (.leaf 0)) (.leaf 0))
   | _ => (.branch 3 true (.branch 5 true (.leaf 0) (.branch 1 false (.leaf 1023) (.leaf 0))) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_35 : Refines 2 10 ⟨1,7,1,2⟩ keep2 :=
   certify _ _ epTrees2_35 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
@@ -3958,8 +3426,6 @@ end MO94765Work.Endpoints
 
 namespace MO94765Work.Endpoints
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_36 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 5 false (.leaf 1023) (.leaf 0))
@@ -3973,13 +3439,9 @@ private def epTrees2_36 (j : Fin 10) : Tests :=
   | 8 => (.branch 3 true (.branch 7 false (.leaf 1023) (.leaf 0)) (.leaf 0))
   | _ => (.branch 3 true (.branch 5 true (.leaf 0) (.branch 1 false (.leaf 1023) (.leaf 0))) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_36 : Refines 2 10 ⟨1,7,1,4⟩ keep2 :=
   certify _ _ epTrees2_36 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_37 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 2 false (.leaf 1023) (.leaf 0))
@@ -3993,13 +3455,9 @@ private def epTrees2_37 (j : Fin 10) : Tests :=
   | 8 => (.branch 3 true (.branch 7 false (.leaf 1023) (.leaf 0)) (.leaf 0))
   | _ => (.branch 3 true (.branch 4 true (.leaf 0) (.branch 1 false (.leaf 1023) (.leaf 0))) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_37 : Refines 2 10 ⟨1,7,1,5⟩ keep2 :=
   certify _ _ epTrees2_37 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_38 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 5 false (.leaf 1023) (.leaf 0))
@@ -4013,8 +3471,6 @@ private def epTrees2_38 (j : Fin 10) : Tests :=
   | 8 => (.branch 3 true (.branch 7 false (.leaf 1023) (.leaf 0)) (.leaf 0))
   | _ => (.branch 3 true (.branch 5 true (.leaf 0) (.branch 1 false (.leaf 1023) (.leaf 0))) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_38 : Refines 2 10 ⟨1,7,1,6⟩ keep2 :=
   certify _ _ epTrees2_38 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
@@ -4022,8 +3478,6 @@ end MO94765Work.Endpoints
 
 namespace MO94765Work.Endpoints
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_39 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 5 false (.leaf 1023) (.leaf 0))
@@ -4037,13 +3491,9 @@ private def epTrees2_39 (j : Fin 10) : Tests :=
   | 8 => (.branch 3 true (.branch 7 false (.leaf 1023) (.leaf 0)) (.leaf 0))
   | _ => (.branch 3 true (.branch 15 true (.leaf 0) (.branch 1 false (.leaf 1023) (.leaf 0))) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_39 : Refines 2 10 ⟨1,7,1,8⟩ keep2 :=
   certify _ _ epTrees2_39 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_40 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 3 false (.branch 7 true (.leaf 0) (.branch 5 false (.leaf 9) (.leaf 0))) (.branch 5 false (.leaf 1014) (.leaf 0)))
@@ -4057,13 +3507,9 @@ private def epTrees2_40 (j : Fin 10) : Tests :=
   | 8 => (.branch 20 true (.leaf 1023) (.leaf 0))
   | _ => (.branch 20 true (.leaf 1023) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_40 : Refines 2 10 ⟨1,7,2,4⟩ keep2 :=
   certify _ _ epTrees2_40 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_41 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 5 false (.leaf 0) (.leaf 1023))
@@ -4077,8 +3523,6 @@ private def epTrees2_41 (j : Fin 10) : Tests :=
   | 8 => (.branch 15 true (.leaf 1023) (.leaf 0))
   | _ => (.branch 15 true (.leaf 1023) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_41 : Refines 2 10 ⟨1,8,1,3⟩ keep2 :=
   certify _ _ epTrees2_41 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
@@ -4086,8 +3530,6 @@ end MO94765Work.Endpoints
 
 namespace MO94765Work.Endpoints
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_42 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 2 false (.leaf 1023) (.leaf 0))
@@ -4101,13 +3543,9 @@ private def epTrees2_42 (j : Fin 10) : Tests :=
   | 8 => (.branch 15 true (.leaf 1023) (.leaf 0))
   | _ => (.branch 15 true (.leaf 1023) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_42 : Refines 2 10 ⟨1,8,1,5⟩ keep2 :=
   certify _ _ epTrees2_42 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_43 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 5 false (.leaf 0) (.leaf 1023))
@@ -4121,13 +3559,9 @@ private def epTrees2_43 (j : Fin 10) : Tests :=
   | 8 => (.branch 15 true (.leaf 1023) (.leaf 0))
   | _ => (.branch 15 true (.leaf 1023) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_43 : Refines 2 10 ⟨1,8,1,7⟩ keep2 :=
   certify _ _ epTrees2_43 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_44 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 5 false (.leaf 0) (.leaf 1023))
@@ -4141,8 +3575,6 @@ private def epTrees2_44 (j : Fin 10) : Tests :=
   | 8 => (.branch 10 true (.leaf 1023) (.leaf 0))
   | _ => (.branch 10 true (.leaf 1023) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_44 : Refines 2 10 ⟨1,8,1,9⟩ keep2 :=
   certify _ _ epTrees2_44 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
@@ -4150,8 +3582,6 @@ end MO94765Work.Endpoints
 
 namespace MO94765Work.Endpoints
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_45 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 15 false (.leaf 0) (.leaf 1023))
@@ -4165,13 +3595,9 @@ private def epTrees2_45 (j : Fin 10) : Tests :=
   | 8 => (.branch 15 true (.leaf 1023) (.leaf 0))
   | _ => (.branch 15 true (.leaf 1023) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_45 : Refines 2 10 ⟨1,8,2,3⟩ keep2 :=
   certify _ _ epTrees2_45 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_46 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 5 false (.leaf 0) (.leaf 1023))
@@ -4185,13 +3611,9 @@ private def epTrees2_46 (j : Fin 10) : Tests :=
   | 8 => (.branch 15 true (.leaf 1023) (.leaf 0))
   | _ => (.branch 15 true (.leaf 1023) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_46 : Refines 2 10 ⟨1,8,2,7⟩ keep2 :=
   certify _ _ epTrees2_46 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_47 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 5 false (.leaf 1023) (.leaf 0))
@@ -4205,8 +3627,6 @@ private def epTrees2_47 (j : Fin 10) : Tests :=
   | 8 => (.branch 10 true (.leaf 0) (.leaf 1023))
   | _ => (.branch 10 true (.leaf 0) (.leaf 1023))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_47 : Refines 2 10 ⟨1,9,1,2⟩ keep2 :=
   certify _ _ epTrees2_47 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
@@ -4214,8 +3634,6 @@ end MO94765Work.Endpoints
 
 namespace MO94765Work.Endpoints
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_48 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 5 false (.leaf 1023) (.leaf 0))
@@ -4229,13 +3647,9 @@ private def epTrees2_48 (j : Fin 10) : Tests :=
   | 8 => (.branch 10 true (.leaf 0) (.leaf 1023))
   | _ => (.branch 10 true (.leaf 0) (.leaf 1023))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_48 : Refines 2 10 ⟨1,9,1,4⟩ keep2 :=
   certify _ _ epTrees2_48 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_49 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 2 false (.leaf 1023) (.leaf 0))
@@ -4249,13 +3663,9 @@ private def epTrees2_49 (j : Fin 10) : Tests :=
   | 8 => (.branch 10 true (.leaf 0) (.leaf 1023))
   | _ => (.branch 10 true (.leaf 0) (.leaf 1023))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_49 : Refines 2 10 ⟨1,9,1,5⟩ keep2 :=
   certify _ _ epTrees2_49 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_50 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 5 false (.leaf 1023) (.leaf 0))
@@ -4269,8 +3679,6 @@ private def epTrees2_50 (j : Fin 10) : Tests :=
   | 8 => (.branch 10 true (.leaf 0) (.leaf 1023))
   | _ => (.branch 10 true (.leaf 0) (.leaf 1023))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_50 : Refines 2 10 ⟨1,9,1,6⟩ keep2 :=
   certify _ _ epTrees2_50 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
@@ -4278,8 +3686,6 @@ end MO94765Work.Endpoints
 
 namespace MO94765Work.Endpoints
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_51 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 5 false (.leaf 1023) (.leaf 0))
@@ -4293,13 +3699,9 @@ private def epTrees2_51 (j : Fin 10) : Tests :=
   | 8 => (.branch 10 true (.leaf 0) (.leaf 1023))
   | _ => (.branch 10 true (.leaf 0) (.leaf 1023))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_51 : Refines 2 10 ⟨1,9,1,8⟩ keep2 :=
   certify _ _ epTrees2_51 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_52 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 1 true (.branch 9 false (.leaf 0) (.branch 5 false (.leaf 768) (.leaf 0))) (.branch 5 false (.leaf 255) (.leaf 0)))
@@ -4313,13 +3715,9 @@ private def epTrees2_52 (j : Fin 10) : Tests :=
   | 8 => (.branch 1 false (.branch 15 true (.leaf 0) (.branch 2 false (.leaf 1023) (.leaf 0))) (.leaf 0))
   | _ => (.branch 1 false (.branch 15 true (.leaf 0) (.branch 2 false (.leaf 1023) (.leaf 0))) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_52 : Refines 2 10 ⟨1,9,2,8⟩ keep2 :=
   certify _ _ epTrees2_52 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_53 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 1 true (.branch 19 false (.leaf 0) (.branch 5 false (.leaf 896) (.leaf 0))) (.branch 5 false (.leaf 127) (.leaf 0)))
@@ -4333,8 +3731,6 @@ private def epTrees2_53 (j : Fin 10) : Tests :=
   | 8 => (.branch 1 false (.branch 25 true (.leaf 0) (.branch 2 false (.leaf 1023) (.leaf 0))) (.leaf 0))
   | _ => (.branch 1 false (.branch 25 true (.leaf 0) (.branch 2 false (.leaf 1023) (.leaf 0))) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_53 : Refines 2 10 ⟨1,9,3,8⟩ keep2 :=
   certify _ _ epTrees2_53 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
@@ -4342,8 +3738,6 @@ end MO94765Work.Endpoints
 
 namespace MO94765Work.Endpoints
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_54 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 15 false (.leaf 0) (.leaf 1023))
@@ -4357,13 +3751,9 @@ private def epTrees2_54 (j : Fin 10) : Tests :=
   | 8 => (.branch 5 true (.leaf 1023) (.leaf 0))
   | _ => (.branch 5 true (.leaf 1023) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_54 : Refines 2 10 ⟨2,2,3,3⟩ keep2 :=
   certify _ _ epTrees2_54 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_55 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 15 false (.leaf 1023) (.leaf 0))
@@ -4377,13 +3767,9 @@ private def epTrees2_55 (j : Fin 10) : Tests :=
   | 8 => (.branch 20 true (.leaf 1023) (.leaf 0))
   | _ => (.branch 20 true (.leaf 1023) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_55 : Refines 2 10 ⟨2,3,2,4⟩ keep2 :=
   certify _ _ epTrees2_55 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_56 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 15 false (.leaf 0) (.leaf 1023))
@@ -4397,8 +3783,6 @@ private def epTrees2_56 (j : Fin 10) : Tests :=
   | 8 => (.branch 5 true (.leaf 1023) (.leaf 0))
   | _ => (.branch 5 true (.leaf 1023) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_56 : Refines 2 10 ⟨2,4,2,3⟩ keep2 :=
   certify _ _ epTrees2_56 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
@@ -4406,8 +3790,6 @@ end MO94765Work.Endpoints
 
 namespace MO94765Work.Endpoints
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_57 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 5 false (.leaf 0) (.leaf 1023))
@@ -4421,13 +3803,9 @@ private def epTrees2_57 (j : Fin 10) : Tests :=
   | 8 => (.branch 5 true (.leaf 1023) (.leaf 0))
   | _ => (.branch 5 true (.leaf 1023) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_57 : Refines 2 10 ⟨2,4,2,7⟩ keep2 :=
   certify _ _ epTrees2_57 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_58 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 5 false (.leaf 1023) (.leaf 0))
@@ -4441,13 +3819,9 @@ private def epTrees2_58 (j : Fin 10) : Tests :=
   | 8 => (.branch 2 true (.branch 6 true (.leaf 1023) (.leaf 0)) (.leaf 0))
   | _ => (.branch 2 true (.branch 6 true (.leaf 1023) (.leaf 0)) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_58 : Refines 2 10 ⟨2,5,2,6⟩ keep2 :=
   certify _ _ epTrees2_58 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_59 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 2 false (.branch 6 false (.leaf 0) (.leaf 33)) (.leaf 990))
@@ -4461,8 +3835,6 @@ private def epTrees2_59 (j : Fin 10) : Tests :=
   | 8 => (.branch 30 true (.leaf 1023) (.leaf 0))
   | _ => (.branch 30 true (.leaf 1023) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_59 : Refines 2 10 ⟨2,5,3,6⟩ keep2 :=
   certify _ _ epTrees2_59 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
@@ -4470,8 +3842,6 @@ end MO94765Work.Endpoints
 
 namespace MO94765Work.Endpoints
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_60 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 5 false (.leaf 0) (.leaf 1023))
@@ -4485,13 +3855,9 @@ private def epTrees2_60 (j : Fin 10) : Tests :=
   | 8 => (.branch 25 true (.leaf 1023) (.leaf 0))
   | _ => (.branch 25 true (.leaf 1023) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_60 : Refines 2 10 ⟨2,6,2,5⟩ keep2 :=
   certify _ _ epTrees2_60 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_61 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 8 true (.branch 7 false (.leaf 0) (.branch 2 false (.leaf 264) (.leaf 0))) (.branch 6 false (.leaf 759) (.leaf 0)))
@@ -4505,13 +3871,9 @@ private def epTrees2_61 (j : Fin 10) : Tests :=
   | 8 => (.branch 25 true (.leaf 1023) (.leaf 0))
   | _ => (.branch 25 true (.leaf 1023) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_61 : Refines 2 10 ⟨2,6,3,5⟩ keep2 :=
   certify _ _ epTrees2_61 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_62 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 5 false (.leaf 1023) (.leaf 0))
@@ -4525,8 +3887,6 @@ private def epTrees2_62 (j : Fin 10) : Tests :=
   | 8 => (.branch 20 true (.leaf 1023) (.leaf 0))
   | _ => (.branch 20 true (.leaf 1023) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_62 : Refines 2 10 ⟨2,7,2,4⟩ keep2 :=
   certify _ _ epTrees2_62 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
@@ -4534,8 +3894,6 @@ end MO94765Work.Endpoints
 
 namespace MO94765Work.Endpoints
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_63 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 5 false (.leaf 0) (.leaf 1023))
@@ -4549,13 +3907,9 @@ private def epTrees2_63 (j : Fin 10) : Tests :=
   | 8 => (.branch 15 true (.leaf 1023) (.leaf 0))
   | _ => (.branch 15 true (.leaf 1023) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_63 : Refines 2 10 ⟨2,8,2,9⟩ keep2 :=
   certify _ _ epTrees2_63 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_64 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 5 false (.leaf 1023) (.leaf 0))
@@ -4569,13 +3923,9 @@ private def epTrees2_64 (j : Fin 10) : Tests :=
   | 8 => (.branch 20 true (.leaf 0) (.leaf 1023))
   | _ => (.branch 20 true (.leaf 0) (.leaf 1023))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_64 : Refines 2 10 ⟨2,9,2,8⟩ keep2 :=
   certify _ _ epTrees2_64 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_65 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 15 false (.leaf 0) (.leaf 1023))
@@ -4589,8 +3939,6 @@ private def epTrees2_65 (j : Fin 10) : Tests :=
   | 8 => (.branch 5 true (.leaf 1023) (.leaf 0))
   | _ => (.branch 5 true (.leaf 1023) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_65 : Refines 2 10 ⟨3,2,3,3⟩ keep2 :=
   certify _ _ epTrees2_65 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
@@ -4598,8 +3946,6 @@ end MO94765Work.Endpoints
 
 namespace MO94765Work.Endpoints
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_66 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 15 false (.leaf 1023) (.leaf 0))
@@ -4613,13 +3959,9 @@ private def epTrees2_66 (j : Fin 10) : Tests :=
   | 8 => (.branch 30 true (.leaf 0) (.leaf 1023))
   | _ => (.branch 30 true (.leaf 0) (.leaf 1023))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_66 : Refines 2 10 ⟨3,3,3,2⟩ keep2 :=
   certify _ _ epTrees2_66 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_67 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 2 false (.branch 6 false (.leaf 0) (.leaf 33)) (.leaf 990))
@@ -4633,13 +3975,9 @@ private def epTrees2_67 (j : Fin 10) : Tests :=
   | 8 => (.branch 30 true (.leaf 1023) (.leaf 0))
   | _ => (.branch 30 true (.leaf 1023) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_67 : Refines 2 10 ⟨3,5,3,6⟩ keep2 :=
   certify _ _ epTrees2_67 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private def epTrees2_68 (j : Fin 10) : Tests :=
   match j.val with
   | 0 => (.branch 2 false (.branch 6 false (.leaf 1023) (.leaf 0)) (.leaf 0))
@@ -4653,8 +3991,6 @@ private def epTrees2_68 (j : Fin 10) : Tests :=
   | 8 => (.branch 25 true (.leaf 1023) (.leaf 0))
   | _ => (.branch 25 true (.leaf 1023) (.leaf 0))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem epCheck2_68 : Refines 2 10 ⟨3,6,3,5⟩ keep2 :=
   certify _ _ epTrees2_68 (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
@@ -4665,8 +4001,6 @@ namespace MO94765Work.Endpoints
 deriving instance ReflBEq for Ends
 deriving instance LawfulBEq for Ends
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem bank2 (p : Ends) (mem : keep1 p=true) : Refines 2 10 p keep2 := by
   change (rows1.contains p)=true at mem
   have m : p∈rows1 := List.contains_iff_mem.mp mem

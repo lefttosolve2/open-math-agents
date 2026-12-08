@@ -1,4 +1,6 @@
 import OMAReductions.R_Green14_W_3_14_R1_H1_R1_H2_R2
+set_option maxRecDepth 8000 in
+section
 
 
 /-!
@@ -248,6 +250,9 @@ private lemma checked (mask fuel : Nat) (s : St) (ok : check mask fuel s = true)
         exact ih _ ok c hn (fitsL hn f ((show t = pick mask (rest s) by have := of_decide_eq_true bit; omega) ▸ hr))
       · exact bb _ (ih _ (Bool.and_eq_true_iff.mp ok).1) (ih _ (Bool.and_eq_true_iff.mp ok).2)
 
+private def mk (s : St) (mask fuel : Nat) (ok : check mask fuel s = true := by decide +kernel) :
+    {s : St // Closed s} := ⟨s, checked mask fuel s ok⟩
+
 private def initial : St := ⟨0,0x1084210842108421084210842108421084210842108421084210842108421084210842108421084210842108421084210842108421084210842108421084210842108421084210842108421084210842108421084210842108421084210842108421084210842108421084210842108421,high⟩
 private def insertKnown (s : St) (p : Nat) :=
   if s.a.testBit (5*p) then left s p else {s with a := 0}
@@ -298,7 +303,6 @@ private lemma ofCase (rs bs : List Nat) {r b : Nat}
     have hfalse := hs.2 p (of_decide_eq_true hlt) (by simpa [AtBit,Bit] using hbit)
     exact Bool.false_ne_true (hfalse.symm.trans red.2)
 
-set_option maxRecDepth 8000 in
 private theorem goalFromRoot (root : Impossible 181 (0x208000000000000000000000, 0x1f0000000000000000000000)) :
     ∀ c : Nat → Bool, c 87 = true → c 93 = true →
     (∀ q, 87 < q → q < 93 → c q = false) → Goal 181 c := by
@@ -1075,465 +1079,465 @@ private def s735 := left s734 95
 private def s736 := right s734 95
 private def s737 := right s733 112
 private def s738 := right s726 70
-private def h0 : {s : St // Closed s} := ⟨s0, checked rule1 70 _ (by decide +kernel)⟩
-private def h1 : {s : St // Closed s} := ⟨s1, checked rule1 70 _ (by decide +kernel)⟩
-private def h2 : {s : St // Closed s} := ⟨s2, checked rule1 70 _ (by decide +kernel)⟩
-private def h3 : {s : St // Closed s} := ⟨s3, checked rule1 70 _ (by decide +kernel)⟩
-private def h4 : {s : St // Closed s} := ⟨s4, checked rule1 70 _ (by decide +kernel)⟩
-private def h5 : {s : St // Closed s} := ⟨s5, checked rule1 70 _ (by decide +kernel)⟩
-private def h6 : {s : St // Closed s} := ⟨s6, checked rule1 70 _ (by decide +kernel)⟩
-private def h7 : {s : St // Closed s} := ⟨s7, checked rule1 70 _ (by decide +kernel)⟩
-private def h8 : {s : St // Closed s} := ⟨s8, checked rule1 70 _ (by decide +kernel)⟩
-private def h9 : {s : St // Closed s} := ⟨s9, checked rule1 70 _ (by decide +kernel)⟩
-private def h10 : {s : St // Closed s} := ⟨s10, checked rule49 70 _ (by decide +kernel)⟩
-private def h11 : {s : St // Closed s} := ⟨s11, checked rule27 70 _ (by decide +kernel)⟩
-private def h12 : {s : St // Closed s} := ⟨s12, checked rule1 70 _ (by decide +kernel)⟩
-private def h13 : {s : St // Closed s} := ⟨s13, checked rule1 70 _ (by decide +kernel)⟩
-private def h14 : {s : St // Closed s} := ⟨s14, checked rule1 70 _ (by decide +kernel)⟩
-private def h15 : {s : St // Closed s} := ⟨s15, checked rule1 70 _ (by decide +kernel)⟩
-private def h16 : {s : St // Closed s} := ⟨s16, checked rule25 70 _ (by decide +kernel)⟩
-private def h17 : {s : St // Closed s} := ⟨s17, checked rule1 70 _ (by decide +kernel)⟩
-private def h18 : {s : St // Closed s} := ⟨s18, checked rule1 70 _ (by decide +kernel)⟩
-private def h19 : {s : St // Closed s} := ⟨s19, checked rule28 70 _ (by decide +kernel)⟩
-private def h20 : {s : St // Closed s} := ⟨s20, checked rule30 70 _ (by decide +kernel)⟩
-private def h21 : {s : St // Closed s} := ⟨s21, checked rule1 70 _ (by decide +kernel)⟩
-private def h22 : {s : St // Closed s} := ⟨s22, checked rule27 70 _ (by decide +kernel)⟩
-private def h23 : {s : St // Closed s} := ⟨s23, checked rule1 70 _ (by decide +kernel)⟩
-private def h24 : {s : St // Closed s} := ⟨s24, checked rule1 70 _ (by decide +kernel)⟩
-private def h25 : {s : St // Closed s} := ⟨s25, checked rule26 70 _ (by decide +kernel)⟩
-private def h26 : {s : St // Closed s} := ⟨s26, checked rule1 70 _ (by decide +kernel)⟩
-private def h27 : {s : St // Closed s} := ⟨s27, checked rule1 70 _ (by decide +kernel)⟩
-private def h28 : {s : St // Closed s} := ⟨s28, checked rule1 70 _ (by decide +kernel)⟩
-private def h29 : {s : St // Closed s} := ⟨s29, checked rule1 70 _ (by decide +kernel)⟩
-private def h30 : {s : St // Closed s} := ⟨s30, checked rule1 70 _ (by decide +kernel)⟩
-private def h31 : {s : St // Closed s} := ⟨s31, checked rule26 70 _ (by decide +kernel)⟩
-private def h32 : {s : St // Closed s} := ⟨s32, checked rule50 70 _ (by decide +kernel)⟩
-private def h33 : {s : St // Closed s} := ⟨s33, checked rule1 70 _ (by decide +kernel)⟩
-private def h34 : {s : St // Closed s} := ⟨s34, checked rule1 70 _ (by decide +kernel)⟩
-private def h35 : {s : St // Closed s} := ⟨s35, checked rule1 70 _ (by decide +kernel)⟩
-private def h36 : {s : St // Closed s} := ⟨s36, checked rule32 70 _ (by decide +kernel)⟩
-private def h37 : {s : St // Closed s} := ⟨s37, checked rule1 70 _ (by decide +kernel)⟩
-private def h38 : {s : St // Closed s} := ⟨s38, checked rule30 70 _ (by decide +kernel)⟩
-private def h39 : {s : St // Closed s} := ⟨s39, checked rule25 70 _ (by decide +kernel)⟩
-private def h40 : {s : St // Closed s} := ⟨s40, checked rule1 70 _ (by decide +kernel)⟩
-private def h41 : {s : St // Closed s} := ⟨s41, checked rule1 70 _ (by decide +kernel)⟩
-private def h42 : {s : St // Closed s} := ⟨s42, checked rule1 70 _ (by decide +kernel)⟩
-private def h43 : {s : St // Closed s} := ⟨s43, checked rule49 70 _ (by decide +kernel)⟩
-private def h44 : {s : St // Closed s} := ⟨s44, checked rule29 70 _ (by decide +kernel)⟩
-private def h45 : {s : St // Closed s} := ⟨s45, checked rule27 70 _ (by decide +kernel)⟩
-private def h46 : {s : St // Closed s} := ⟨s46, checked rule26 70 _ (by decide +kernel)⟩
-private def h47 : {s : St // Closed s} := ⟨s47, checked rule26 70 _ (by decide +kernel)⟩
-private def h48 : {s : St // Closed s} := ⟨s48, checked rule47 70 _ (by decide +kernel)⟩
-private def h49 : {s : St // Closed s} := ⟨s49, checked rule26 70 _ (by decide +kernel)⟩
-private def h50 : {s : St // Closed s} := ⟨s50, checked rule27 70 _ (by decide +kernel)⟩
-private def h51 : {s : St // Closed s} := ⟨s51, checked rule1 70 _ (by decide +kernel)⟩
-private def h52 : {s : St // Closed s} := ⟨s52, checked rule27 70 _ (by decide +kernel)⟩
-private def h53 : {s : St // Closed s} := ⟨s53, checked rule1 70 _ (by decide +kernel)⟩
-private def h54 : {s : St // Closed s} := ⟨s54, checked rule25 70 _ (by decide +kernel)⟩
-private def h55 : {s : St // Closed s} := ⟨s55, checked rule27 70 _ (by decide +kernel)⟩
-private def h56 : {s : St // Closed s} := ⟨s56, checked rule47 70 _ (by decide +kernel)⟩
-private def h57 : {s : St // Closed s} := ⟨s57, checked rule1 70 _ (by decide +kernel)⟩
-private def h58 : {s : St // Closed s} := ⟨s58, checked rule1 70 _ (by decide +kernel)⟩
-private def h59 : {s : St // Closed s} := ⟨s59, checked rule26 70 _ (by decide +kernel)⟩
-private def h60 : {s : St // Closed s} := ⟨s60, checked rule1 70 _ (by decide +kernel)⟩
-private def h61 : {s : St // Closed s} := ⟨s61, checked rule26 70 _ (by decide +kernel)⟩
-private def h62 : {s : St // Closed s} := ⟨s62, checked rule27 70 _ (by decide +kernel)⟩
-private def h63 : {s : St // Closed s} := ⟨s63, checked rule28 70 _ (by decide +kernel)⟩
-private def h65 : {s : St // Closed s} := ⟨s65, checked rule26 70 _ (by decide +kernel)⟩
-private def h66 : {s : St // Closed s} := ⟨s66, checked rule26 70 _ (by decide +kernel)⟩
-private def h67 : {s : St // Closed s} := ⟨s67, checked rule30 70 _ (by decide +kernel)⟩
-private def h69 : {s : St // Closed s} := ⟨s69, checked rule26 70 _ (by decide +kernel)⟩
-private def h71 : {s : St // Closed s} := ⟨s71, checked rule26 70 _ (by decide +kernel)⟩
-private def h73 : {s : St // Closed s} := ⟨s73, checked rule26 70 _ (by decide +kernel)⟩
-private def h75 : {s : St // Closed s} := ⟨s75, checked rule43 70 _ (by decide +kernel)⟩
-private def h76 : {s : St // Closed s} := ⟨s76, checked rule26 70 _ (by decide +kernel)⟩
-private def h78 : {s : St // Closed s} := ⟨s78, checked rule45 70 _ (by decide +kernel)⟩
-private def h80 : {s : St // Closed s} := ⟨s80, checked rule30 70 _ (by decide +kernel)⟩
-private def h82 : {s : St // Closed s} := ⟨s82, checked rule29 70 _ (by decide +kernel)⟩
-private def h83 : {s : St // Closed s} := ⟨s83, checked rule26 70 _ (by decide +kernel)⟩
-private def h85 : {s : St // Closed s} := ⟨s85, checked rule25 70 _ (by decide +kernel)⟩
-private def h87 : {s : St // Closed s} := ⟨s87, checked rule41 70 _ (by decide +kernel)⟩
-private def h89 : {s : St // Closed s} := ⟨s89, checked rule25 70 _ (by decide +kernel)⟩
-private def h90 : {s : St // Closed s} := ⟨s90, checked rule27 70 _ (by decide +kernel)⟩
-private def h91 : {s : St // Closed s} := ⟨s91, checked rule1 70 _ (by decide +kernel)⟩
-private def h92 : {s : St // Closed s} := ⟨s92, checked rule1 70 _ (by decide +kernel)⟩
-private def h93 : {s : St // Closed s} := ⟨s93, checked rule1 70 _ (by decide +kernel)⟩
-private def h94 : {s : St // Closed s} := ⟨s94, checked rule1 70 _ (by decide +kernel)⟩
-private def h95 : {s : St // Closed s} := ⟨s95, checked rule1 70 _ (by decide +kernel)⟩
-private def h96 : {s : St // Closed s} := ⟨s96, checked rule1 70 _ (by decide +kernel)⟩
-private def h97 : {s : St // Closed s} := ⟨s97, checked rule1 70 _ (by decide +kernel)⟩
-private def h98 : {s : St // Closed s} := ⟨s98, checked rule1 70 _ (by decide +kernel)⟩
-private def h99 : {s : St // Closed s} := ⟨s99, checked rule1 70 _ (by decide +kernel)⟩
-private def h100 : {s : St // Closed s} := ⟨s100, checked rule1 70 _ (by decide +kernel)⟩
-private def h101 : {s : St // Closed s} := ⟨s101, checked rule27 70 _ (by decide +kernel)⟩
-private def h102 : {s : St // Closed s} := ⟨s102, checked rule32 70 _ (by decide +kernel)⟩
-private def h103 : {s : St // Closed s} := ⟨s103, checked rule1 70 _ (by decide +kernel)⟩
-private def h104 : {s : St // Closed s} := ⟨s104, checked rule1 70 _ (by decide +kernel)⟩
-private def h105 : {s : St // Closed s} := ⟨s105, checked rule1 70 _ (by decide +kernel)⟩
-private def h106 : {s : St // Closed s} := ⟨s106, checked rule1 70 _ (by decide +kernel)⟩
-private def h107 : {s : St // Closed s} := ⟨s107, checked rule29 70 _ (by decide +kernel)⟩
-private def h108 : {s : St // Closed s} := ⟨s108, checked rule25 70 _ (by decide +kernel)⟩
-private def h109 : {s : St // Closed s} := ⟨s109, checked rule31 70 _ (by decide +kernel)⟩
-private def h110 : {s : St // Closed s} := ⟨s110, checked rule1 70 _ (by decide +kernel)⟩
-private def h111 : {s : St // Closed s} := ⟨s111, checked rule26 70 _ (by decide +kernel)⟩
-private def h112 : {s : St // Closed s} := ⟨s112, checked rule26 70 _ (by decide +kernel)⟩
-private def h113 : {s : St // Closed s} := ⟨s113, checked rule26 70 _ (by decide +kernel)⟩
-private def h114 : {s : St // Closed s} := ⟨s114, checked rule1 70 _ (by decide +kernel)⟩
-private def h115 : {s : St // Closed s} := ⟨s115, checked rule29 70 _ (by decide +kernel)⟩
-private def h116 : {s : St // Closed s} := ⟨s116, checked rule28 70 _ (by decide +kernel)⟩
-private def h117 : {s : St // Closed s} := ⟨s117, checked rule45 70 _ (by decide +kernel)⟩
-private def h118 : {s : St // Closed s} := ⟨s118, checked rule1 70 _ (by decide +kernel)⟩
-private def h119 : {s : St // Closed s} := ⟨s119, checked rule28 70 _ (by decide +kernel)⟩
-private def h120 : {s : St // Closed s} := ⟨s120, checked rule25 70 _ (by decide +kernel)⟩
-private def h121 : {s : St // Closed s} := ⟨s121, checked rule26 70 _ (by decide +kernel)⟩
-private def h122 : {s : St // Closed s} := ⟨s122, checked rule29 70 _ (by decide +kernel)⟩
-private def h123 : {s : St // Closed s} := ⟨s123, checked rule27 70 _ (by decide +kernel)⟩
-private def h124 : {s : St // Closed s} := ⟨s124, checked rule1 70 _ (by decide +kernel)⟩
-private def h125 : {s : St // Closed s} := ⟨s125, checked rule27 70 _ (by decide +kernel)⟩
-private def h126 : {s : St // Closed s} := ⟨s126, checked rule27 70 _ (by decide +kernel)⟩
-private def h127 : {s : St // Closed s} := ⟨s127, checked rule27 70 _ (by decide +kernel)⟩
-private def h128 : {s : St // Closed s} := ⟨s128, checked rule43 70 _ (by decide +kernel)⟩
-private def h129 : {s : St // Closed s} := ⟨s129, checked rule27 70 _ (by decide +kernel)⟩
-private def h130 : {s : St // Closed s} := ⟨s130, checked rule27 70 _ (by decide +kernel)⟩
-private def h131 : {s : St // Closed s} := ⟨s131, checked rule1 70 _ (by decide +kernel)⟩
-private def h132 : {s : St // Closed s} := ⟨s132, checked rule1 70 _ (by decide +kernel)⟩
-private def h133 : {s : St // Closed s} := ⟨s133, checked rule1 70 _ (by decide +kernel)⟩
-private def h134 : {s : St // Closed s} := ⟨s134, checked rule27 70 _ (by decide +kernel)⟩
-private def h135 : {s : St // Closed s} := ⟨s135, checked rule49 70 _ (by decide +kernel)⟩
-private def h136 : {s : St // Closed s} := ⟨s136, checked rule28 70 _ (by decide +kernel)⟩
-private def h137 : {s : St // Closed s} := ⟨s137, checked rule28 70 _ (by decide +kernel)⟩
-private def h138 : {s : St // Closed s} := ⟨s138, checked rule1 70 _ (by decide +kernel)⟩
-private def h141 : {s : St // Closed s} := ⟨s141, checked rule32 70 _ (by decide +kernel)⟩
-private def h142 : {s : St // Closed s} := ⟨s142, checked rule35 70 _ (by decide +kernel)⟩
-private def h143 : {s : St // Closed s} := ⟨s143, checked rule1 70 _ (by decide +kernel)⟩
-private def h146 : {s : St // Closed s} := ⟨s146, checked rule25 70 _ (by decide +kernel)⟩
-private def h148 : {s : St // Closed s} := ⟨s148, checked rule27 70 _ (by decide +kernel)⟩
-private def h150 : {s : St // Closed s} := ⟨s150, checked rule25 70 _ (by decide +kernel)⟩
-private def h151 : {s : St // Closed s} := ⟨s151, checked rule27 70 _ (by decide +kernel)⟩
-private def h152 : {s : St // Closed s} := ⟨s152, checked rule28 70 _ (by decide +kernel)⟩
-private def h154 : {s : St // Closed s} := ⟨s154, checked rule27 70 _ (by decide +kernel)⟩
-private def h156 : {s : St // Closed s} := ⟨s156, checked rule31 70 _ (by decide +kernel)⟩
-private def h159 : {s : St // Closed s} := ⟨s159, checked rule27 70 _ (by decide +kernel)⟩
-private def h161 : {s : St // Closed s} := ⟨s161, checked rule35 70 _ (by decide +kernel)⟩
-private def h163 : {s : St // Closed s} := ⟨s163, checked rule27 70 _ (by decide +kernel)⟩
-private def h166 : {s : St // Closed s} := ⟨s166, checked rule28 70 _ (by decide +kernel)⟩
-private def h167 : {s : St // Closed s} := ⟨s167, checked rule28 70 _ (by decide +kernel)⟩
-private def h168 : {s : St // Closed s} := ⟨s168, checked rule1 70 _ (by decide +kernel)⟩
-private def h171 : {s : St // Closed s} := ⟨s171, checked rule28 70 _ (by decide +kernel)⟩
-private def h173 : {s : St // Closed s} := ⟨s173, checked rule28 70 _ (by decide +kernel)⟩
-private def h176 : {s : St // Closed s} := ⟨s176, checked rule28 70 _ (by decide +kernel)⟩
-private def h177 : {s : St // Closed s} := ⟨s177, checked rule28 70 _ (by decide +kernel)⟩
-private def h179 : {s : St // Closed s} := ⟨s179, checked rule35 70 _ (by decide +kernel)⟩
-private def h180 : {s : St // Closed s} := ⟨s180, checked rule32 70 _ (by decide +kernel)⟩
-private def h181 : {s : St // Closed s} := ⟨s181, checked rule1 70 _ (by decide +kernel)⟩
-private def h182 : {s : St // Closed s} := ⟨s182, checked rule1 70 _ (by decide +kernel)⟩
-private def h183 : {s : St // Closed s} := ⟨s183, checked rule25 70 _ (by decide +kernel)⟩
-private def h184 : {s : St // Closed s} := ⟨s184, checked rule1 70 _ (by decide +kernel)⟩
-private def h185 : {s : St // Closed s} := ⟨s185, checked rule29 70 _ (by decide +kernel)⟩
-private def h186 : {s : St // Closed s} := ⟨s186, checked rule1 70 _ (by decide +kernel)⟩
-private def h187 : {s : St // Closed s} := ⟨s187, checked rule23 70 _ (by decide +kernel)⟩
-private def h188 : {s : St // Closed s} := ⟨s188, checked rule1 70 _ (by decide +kernel)⟩
-private def h189 : {s : St // Closed s} := ⟨s189, checked rule23 70 _ (by decide +kernel)⟩
-private def h190 : {s : St // Closed s} := ⟨s190, checked rule1 70 _ (by decide +kernel)⟩
-private def h191 : {s : St // Closed s} := ⟨s191, checked rule26 70 _ (by decide +kernel)⟩
-private def h192 : {s : St // Closed s} := ⟨s192, checked rule29 70 _ (by decide +kernel)⟩
-private def h193 : {s : St // Closed s} := ⟨s193, checked rule27 70 _ (by decide +kernel)⟩
-private def h194 : {s : St // Closed s} := ⟨s194, checked rule26 70 _ (by decide +kernel)⟩
-private def h195 : {s : St // Closed s} := ⟨s195, checked rule30 70 _ (by decide +kernel)⟩
-private def h196 : {s : St // Closed s} := ⟨s196, checked rule26 70 _ (by decide +kernel)⟩
-private def h197 : {s : St // Closed s} := ⟨s197, checked rule28 70 _ (by decide +kernel)⟩
-private def h198 : {s : St // Closed s} := ⟨s198, checked rule26 70 _ (by decide +kernel)⟩
-private def h199 : {s : St // Closed s} := ⟨s199, checked rule31 70 _ (by decide +kernel)⟩
-private def h200 : {s : St // Closed s} := ⟨s200, checked rule27 70 _ (by decide +kernel)⟩
-private def h201 : {s : St // Closed s} := ⟨s201, checked rule43 70 _ (by decide +kernel)⟩
-private def h202 : {s : St // Closed s} := ⟨s202, checked rule43 70 _ (by decide +kernel)⟩
-private def h203 : {s : St // Closed s} := ⟨s203, checked rule27 70 _ (by decide +kernel)⟩
-private def h204 : {s : St // Closed s} := ⟨s204, checked rule1 70 _ (by decide +kernel)⟩
-private def h205 : {s : St // Closed s} := ⟨s205, checked rule47 70 _ (by decide +kernel)⟩
-private def h207 : {s : St // Closed s} := ⟨s207, checked rule27 70 _ (by decide +kernel)⟩
-private def h208 : {s : St // Closed s} := ⟨s208, checked rule27 70 _ (by decide +kernel)⟩
-private def h210 : {s : St // Closed s} := ⟨s210, checked rule28 70 _ (by decide +kernel)⟩
-private def h212 : {s : St // Closed s} := ⟨s212, checked rule27 70 _ (by decide +kernel)⟩
-private def h213 : {s : St // Closed s} := ⟨s213, checked rule30 70 _ (by decide +kernel)⟩
-private def h215 : {s : St // Closed s} := ⟨s215, checked rule28 70 _ (by decide +kernel)⟩
-private def h217 : {s : St // Closed s} := ⟨s217, checked rule32 70 _ (by decide +kernel)⟩
-private def h218 : {s : St // Closed s} := ⟨s218, checked rule28 70 _ (by decide +kernel)⟩
-private def h219 : {s : St // Closed s} := ⟨s219, checked rule1 70 _ (by decide +kernel)⟩
-private def h220 : {s : St // Closed s} := ⟨s220, checked rule23 70 _ (by decide +kernel)⟩
-private def h221 : {s : St // Closed s} := ⟨s221, checked rule1 70 _ (by decide +kernel)⟩
-private def h222 : {s : St // Closed s} := ⟨s222, checked rule31 70 _ (by decide +kernel)⟩
-private def h223 : {s : St // Closed s} := ⟨s223, checked rule1 70 _ (by decide +kernel)⟩
-private def h224 : {s : St // Closed s} := ⟨s224, checked rule30 70 _ (by decide +kernel)⟩
-private def h225 : {s : St // Closed s} := ⟨s225, checked rule27 70 _ (by decide +kernel)⟩
-private def h226 : {s : St // Closed s} := ⟨s226, checked rule26 70 _ (by decide +kernel)⟩
-private def h227 : {s : St // Closed s} := ⟨s227, checked rule25 70 _ (by decide +kernel)⟩
-private def h228 : {s : St // Closed s} := ⟨s228, checked rule26 70 _ (by decide +kernel)⟩
-private def h229 : {s : St // Closed s} := ⟨s229, checked rule45 70 _ (by decide +kernel)⟩
-private def h231 : {s : St // Closed s} := ⟨s231, checked rule47 70 _ (by decide +kernel)⟩
-private def h233 : {s : St // Closed s} := ⟨s233, checked rule27 70 _ (by decide +kernel)⟩
-private def h235 : {s : St // Closed s} := ⟨s235, checked rule47 70 _ (by decide +kernel)⟩
-private def h237 : {s : St // Closed s} := ⟨s237, checked rule28 70 _ (by decide +kernel)⟩
-private def h238 : {s : St // Closed s} := ⟨s238, checked rule27 70 _ (by decide +kernel)⟩
-private def h239 : {s : St // Closed s} := ⟨s239, checked rule29 70 _ (by decide +kernel)⟩
-private def h240 : {s : St // Closed s} := ⟨s240, checked rule26 70 _ (by decide +kernel)⟩
-private def h241 : {s : St // Closed s} := ⟨s241, checked rule31 70 _ (by decide +kernel)⟩
-private def h242 : {s : St // Closed s} := ⟨s242, checked rule1 70 _ (by decide +kernel)⟩
-private def h243 : {s : St // Closed s} := ⟨s243, checked rule28 70 _ (by decide +kernel)⟩
-private def h244 : {s : St // Closed s} := ⟨s244, checked rule28 70 _ (by decide +kernel)⟩
-private def h245 : {s : St // Closed s} := ⟨s245, checked rule27 70 _ (by decide +kernel)⟩
-private def h247 : {s : St // Closed s} := ⟨s247, checked rule27 70 _ (by decide +kernel)⟩
-private def h249 : {s : St // Closed s} := ⟨s249, checked rule27 70 _ (by decide +kernel)⟩
-private def h250 : {s : St // Closed s} := ⟨s250, checked rule27 70 _ (by decide +kernel)⟩
-private def h251 : {s : St // Closed s} := ⟨s251, checked rule27 70 _ (by decide +kernel)⟩
-private def h253 : {s : St // Closed s} := ⟨s253, checked rule26 70 _ (by decide +kernel)⟩
-private def h254 : {s : St // Closed s} := ⟨s254, checked rule47 70 _ (by decide +kernel)⟩
-private def h255 : {s : St // Closed s} := ⟨s255, checked rule28 70 _ (by decide +kernel)⟩
-private def h257 : {s : St // Closed s} := ⟨s257, checked rule28 70 _ (by decide +kernel)⟩
-private def h259 : {s : St // Closed s} := ⟨s259, checked rule44 70 _ (by decide +kernel)⟩
-private def h261 : {s : St // Closed s} := ⟨s261, checked rule31 70 _ (by decide +kernel)⟩
-private def h263 : {s : St // Closed s} := ⟨s263, checked rule49 70 _ (by decide +kernel)⟩
-private def h265 : {s : St // Closed s} := ⟨s265, checked rule26 70 _ (by decide +kernel)⟩
-private def h266 : {s : St // Closed s} := ⟨s266, checked rule29 70 _ (by decide +kernel)⟩
-private def h267 : {s : St // Closed s} := ⟨s267, checked rule26 70 _ (by decide +kernel)⟩
-private def h268 : {s : St // Closed s} := ⟨s268, checked rule1 70 _ (by decide +kernel)⟩
-private def h271 : {s : St // Closed s} := ⟨s271, checked rule27 70 _ (by decide +kernel)⟩
-private def h274 : {s : St // Closed s} := ⟨s274, checked rule48 70 _ (by decide +kernel)⟩
-private def h275 : {s : St // Closed s} := ⟨s275, checked rule26 70 _ (by decide +kernel)⟩
-private def h277 : {s : St // Closed s} := ⟨s277, checked rule30 70 _ (by decide +kernel)⟩
-private def h279 : {s : St // Closed s} := ⟨s279, checked rule26 70 _ (by decide +kernel)⟩
-private def h280 : {s : St // Closed s} := ⟨s280, checked rule26 70 _ (by decide +kernel)⟩
-private def h282 : {s : St // Closed s} := ⟨s282, checked rule28 70 _ (by decide +kernel)⟩
-private def h285 : {s : St // Closed s} := ⟨s285, checked rule31 70 _ (by decide +kernel)⟩
-private def h287 : {s : St // Closed s} := ⟨s287, checked rule44 70 _ (by decide +kernel)⟩
-private def h289 : {s : St // Closed s} := ⟨s289, checked rule28 70 _ (by decide +kernel)⟩
-private def h290 : {s : St // Closed s} := ⟨s290, checked rule27 70 _ (by decide +kernel)⟩
-private def h293 : {s : St // Closed s} := ⟨s293, checked rule27 70 _ (by decide +kernel)⟩
-private def h294 : {s : St // Closed s} := ⟨s294, checked rule25 70 _ (by decide +kernel)⟩
-private def h295 : {s : St // Closed s} := ⟨s295, checked rule1 70 _ (by decide +kernel)⟩
-private def h299 : {s : St // Closed s} := ⟨s299, checked rule27 70 _ (by decide +kernel)⟩
-private def h301 : {s : St // Closed s} := ⟨s301, checked rule26 70 _ (by decide +kernel)⟩
-private def h302 : {s : St // Closed s} := ⟨s302, checked rule1 70 _ (by decide +kernel)⟩
-private def h304 : {s : St // Closed s} := ⟨s304, checked rule44 70 _ (by decide +kernel)⟩
-private def h306 : {s : St // Closed s} := ⟨s306, checked rule27 70 _ (by decide +kernel)⟩
-private def h308 : {s : St // Closed s} := ⟨s308, checked rule27 70 _ (by decide +kernel)⟩
-private def h309 : {s : St // Closed s} := ⟨s309, checked rule27 70 _ (by decide +kernel)⟩
-private def h312 : {s : St // Closed s} := ⟨s312, checked rule25 70 _ (by decide +kernel)⟩
-private def h314 : {s : St // Closed s} := ⟨s314, checked rule27 70 _ (by decide +kernel)⟩
-private def h316 : {s : St // Closed s} := ⟨s316, checked rule28 70 _ (by decide +kernel)⟩
-private def h319 : {s : St // Closed s} := ⟨s319, checked rule26 70 _ (by decide +kernel)⟩
-private def h320 : {s : St // Closed s} := ⟨s320, checked rule27 70 _ (by decide +kernel)⟩
-private def h321 : {s : St // Closed s} := ⟨s321, checked rule26 70 _ (by decide +kernel)⟩
-private def h324 : {s : St // Closed s} := ⟨s324, checked rule28 70 _ (by decide +kernel)⟩
-private def h327 : {s : St // Closed s} := ⟨s327, checked rule26 70 _ (by decide +kernel)⟩
-private def h328 : {s : St // Closed s} := ⟨s328, checked rule47 70 _ (by decide +kernel)⟩
-private def h329 : {s : St // Closed s} := ⟨s329, checked rule26 70 _ (by decide +kernel)⟩
-private def h332 : {s : St // Closed s} := ⟨s332, checked rule26 70 _ (by decide +kernel)⟩
-private def h334 : {s : St // Closed s} := ⟨s334, checked rule27 70 _ (by decide +kernel)⟩
-private def h335 : {s : St // Closed s} := ⟨s335, checked rule31 70 _ (by decide +kernel)⟩
-private def h339 : {s : St // Closed s} := ⟨s339, checked rule27 70 _ (by decide +kernel)⟩
-private def h340 : {s : St // Closed s} := ⟨s340, checked rule29 70 _ (by decide +kernel)⟩
-private def h341 : {s : St // Closed s} := ⟨s341, checked rule28 70 _ (by decide +kernel)⟩
-private def h342 : {s : St // Closed s} := ⟨s342, checked rule1 70 _ (by decide +kernel)⟩
-private def h345 : {s : St // Closed s} := ⟨s345, checked rule28 70 _ (by decide +kernel)⟩
-private def h347 : {s : St // Closed s} := ⟨s347, checked rule28 70 _ (by decide +kernel)⟩
-private def h350 : {s : St // Closed s} := ⟨s350, checked rule27 70 _ (by decide +kernel)⟩
-private def h352 : {s : St // Closed s} := ⟨s352, checked rule27 70 _ (by decide +kernel)⟩
-private def h353 : {s : St // Closed s} := ⟨s353, checked rule27 70 _ (by decide +kernel)⟩
-private def h355 : {s : St // Closed s} := ⟨s355, checked rule28 70 _ (by decide +kernel)⟩
-private def h357 : {s : St // Closed s} := ⟨s357, checked rule27 70 _ (by decide +kernel)⟩
-private def h358 : {s : St // Closed s} := ⟨s358, checked rule27 70 _ (by decide +kernel)⟩
-private def h361 : {s : St // Closed s} := ⟨s361, checked rule29 70 _ (by decide +kernel)⟩
-private def h363 : {s : St // Closed s} := ⟨s363, checked rule27 70 _ (by decide +kernel)⟩
-private def h365 : {s : St // Closed s} := ⟨s365, checked rule25 70 _ (by decide +kernel)⟩
-private def h366 : {s : St // Closed s} := ⟨s366, checked rule27 70 _ (by decide +kernel)⟩
-private def h370 : {s : St // Closed s} := ⟨s370, checked rule32 70 _ (by decide +kernel)⟩
-private def h372 : {s : St // Closed s} := ⟨s372, checked rule26 70 _ (by decide +kernel)⟩
-private def h374 : {s : St // Closed s} := ⟨s374, checked rule26 70 _ (by decide +kernel)⟩
-private def h375 : {s : St // Closed s} := ⟨s375, checked rule26 70 _ (by decide +kernel)⟩
-private def h378 : {s : St // Closed s} := ⟨s378, checked rule46 70 _ (by decide +kernel)⟩
-private def h380 : {s : St // Closed s} := ⟨s380, checked rule27 70 _ (by decide +kernel)⟩
-private def h382 : {s : St // Closed s} := ⟨s382, checked rule30 70 _ (by decide +kernel)⟩
-private def h384 : {s : St // Closed s} := ⟨s384, checked rule26 70 _ (by decide +kernel)⟩
-private def h385 : {s : St // Closed s} := ⟨s385, checked rule47 70 _ (by decide +kernel)⟩
-private def h387 : {s : St // Closed s} := ⟨s387, checked rule27 70 _ (by decide +kernel)⟩
-private def h388 : {s : St // Closed s} := ⟨s388, checked rule28 70 _ (by decide +kernel)⟩
-private def h391 : {s : St // Closed s} := ⟨s391, checked rule27 70 _ (by decide +kernel)⟩
-private def h393 : {s : St // Closed s} := ⟨s393, checked rule27 70 _ (by decide +kernel)⟩
-private def h394 : {s : St // Closed s} := ⟨s394, checked rule45 70 _ (by decide +kernel)⟩
-private def h397 : {s : St // Closed s} := ⟨s397, checked rule47 70 _ (by decide +kernel)⟩
-private def h399 : {s : St // Closed s} := ⟨s399, checked rule28 70 _ (by decide +kernel)⟩
-private def h400 : {s : St // Closed s} := ⟨s400, checked rule28 70 _ (by decide +kernel)⟩
-private def h403 : {s : St // Closed s} := ⟨s403, checked rule27 70 _ (by decide +kernel)⟩
-private def h405 : {s : St // Closed s} := ⟨s405, checked rule26 70 _ (by decide +kernel)⟩
-private def h407 : {s : St // Closed s} := ⟨s407, checked rule26 70 _ (by decide +kernel)⟩
-private def h408 : {s : St // Closed s} := ⟨s408, checked rule26 70 _ (by decide +kernel)⟩
-private def h409 : {s : St // Closed s} := ⟨s409, checked rule29 70 _ (by decide +kernel)⟩
-private def h413 : {s : St // Closed s} := ⟨s413, checked rule48 70 _ (by decide +kernel)⟩
-private def h415 : {s : St // Closed s} := ⟨s415, checked rule28 70 _ (by decide +kernel)⟩
-private def h417 : {s : St // Closed s} := ⟨s417, checked rule26 70 _ (by decide +kernel)⟩
-private def h419 : {s : St // Closed s} := ⟨s419, checked rule26 70 _ (by decide +kernel)⟩
-private def h420 : {s : St // Closed s} := ⟨s420, checked rule28 70 _ (by decide +kernel)⟩
-private def h423 : {s : St // Closed s} := ⟨s423, checked rule47 70 _ (by decide +kernel)⟩
-private def h425 : {s : St // Closed s} := ⟨s425, checked rule26 70 _ (by decide +kernel)⟩
-private def h426 : {s : St // Closed s} := ⟨s426, checked rule26 70 _ (by decide +kernel)⟩
-private def h428 : {s : St // Closed s} := ⟨s428, checked rule27 70 _ (by decide +kernel)⟩
-private def h429 : {s : St // Closed s} := ⟨s429, checked rule28 70 _ (by decide +kernel)⟩
-private def h433 : {s : St // Closed s} := ⟨s433, checked rule46 70 _ (by decide +kernel)⟩
-private def h434 : {s : St // Closed s} := ⟨s434, checked rule27 70 _ (by decide +kernel)⟩
-private def h436 : {s : St // Closed s} := ⟨s436, checked rule27 70 _ (by decide +kernel)⟩
-private def h437 : {s : St // Closed s} := ⟨s437, checked rule31 70 _ (by decide +kernel)⟩
-private def h441 : {s : St // Closed s} := ⟨s441, checked rule43 70 _ (by decide +kernel)⟩
-private def h443 : {s : St // Closed s} := ⟨s443, checked rule43 70 _ (by decide +kernel)⟩
-private def h445 : {s : St // Closed s} := ⟨s445, checked rule28 70 _ (by decide +kernel)⟩
-private def h447 : {s : St // Closed s} := ⟨s447, checked rule47 70 _ (by decide +kernel)⟩
-private def h449 : {s : St // Closed s} := ⟨s449, checked rule30 70 _ (by decide +kernel)⟩
-private def h450 : {s : St // Closed s} := ⟨s450, checked rule28 70 _ (by decide +kernel)⟩
-private def h453 : {s : St // Closed s} := ⟨s453, checked rule27 70 _ (by decide +kernel)⟩
-private def h454 : {s : St // Closed s} := ⟨s454, checked rule27 70 _ (by decide +kernel)⟩
-private def h457 : {s : St // Closed s} := ⟨s457, checked rule29 70 _ (by decide +kernel)⟩
-private def h458 : {s : St // Closed s} := ⟨s458, checked rule27 70 _ (by decide +kernel)⟩
-private def h459 : {s : St // Closed s} := ⟨s459, checked rule27 70 _ (by decide +kernel)⟩
-private def h462 : {s : St // Closed s} := ⟨s462, checked rule26 70 _ (by decide +kernel)⟩
-private def h463 : {s : St // Closed s} := ⟨s463, checked rule30 70 _ (by decide +kernel)⟩
-private def h466 : {s : St // Closed s} := ⟨s466, checked rule28 70 _ (by decide +kernel)⟩
-private def h467 : {s : St // Closed s} := ⟨s467, checked rule28 70 _ (by decide +kernel)⟩
-private def h468 : {s : St // Closed s} := ⟨s468, checked rule1 70 _ (by decide +kernel)⟩
-private def h471 : {s : St // Closed s} := ⟨s471, checked rule27 70 _ (by decide +kernel)⟩
-private def h474 : {s : St // Closed s} := ⟨s474, checked rule27 70 _ (by decide +kernel)⟩
-private def h476 : {s : St // Closed s} := ⟨s476, checked rule47 70 _ (by decide +kernel)⟩
-private def h477 : {s : St // Closed s} := ⟨s477, checked rule47 70 _ (by decide +kernel)⟩
-private def h479 : {s : St // Closed s} := ⟨s479, checked rule26 70 _ (by decide +kernel)⟩
-private def h482 : {s : St // Closed s} := ⟨s482, checked rule25 70 _ (by decide +kernel)⟩
-private def h484 : {s : St // Closed s} := ⟨s484, checked rule27 70 _ (by decide +kernel)⟩
-private def h485 : {s : St // Closed s} := ⟨s485, checked rule27 70 _ (by decide +kernel)⟩
-private def h487 : {s : St // Closed s} := ⟨s487, checked rule30 70 _ (by decide +kernel)⟩
-private def h489 : {s : St // Closed s} := ⟨s489, checked rule26 70 _ (by decide +kernel)⟩
-private def h490 : {s : St // Closed s} := ⟨s490, checked rule29 70 _ (by decide +kernel)⟩
-private def h493 : {s : St // Closed s} := ⟨s493, checked rule30 70 _ (by decide +kernel)⟩
-private def h495 : {s : St // Closed s} := ⟨s495, checked rule43 70 _ (by decide +kernel)⟩
-private def h498 : {s : St // Closed s} := ⟨s498, checked rule26 70 _ (by decide +kernel)⟩
-private def h500 : {s : St // Closed s} := ⟨s500, checked rule28 70 _ (by decide +kernel)⟩
-private def h501 : {s : St // Closed s} := ⟨s501, checked rule30 70 _ (by decide +kernel)⟩
-private def h503 : {s : St // Closed s} := ⟨s503, checked rule31 70 _ (by decide +kernel)⟩
-private def h504 : {s : St // Closed s} := ⟨s504, checked rule27 70 _ (by decide +kernel)⟩
-private def h508 : {s : St // Closed s} := ⟨s508, checked rule25 70 _ (by decide +kernel)⟩
-private def h509 : {s : St // Closed s} := ⟨s509, checked rule28 70 _ (by decide +kernel)⟩
-private def h512 : {s : St // Closed s} := ⟨s512, checked rule29 70 _ (by decide +kernel)⟩
-private def h514 : {s : St // Closed s} := ⟨s514, checked rule27 70 _ (by decide +kernel)⟩
-private def h515 : {s : St // Closed s} := ⟨s515, checked rule26 70 _ (by decide +kernel)⟩
-private def h516 : {s : St // Closed s} := ⟨s516, checked rule28 70 _ (by decide +kernel)⟩
-private def h520 : {s : St // Closed s} := ⟨s520, checked rule28 70 _ (by decide +kernel)⟩
-private def h522 : {s : St // Closed s} := ⟨s522, checked rule1 70 _ (by decide +kernel)⟩
-private def h524 : {s : St // Closed s} := ⟨s524, checked rule26 70 _ (by decide +kernel)⟩
-private def h525 : {s : St // Closed s} := ⟨s525, checked rule28 70 _ (by decide +kernel)⟩
-private def h528 : {s : St // Closed s} := ⟨s528, checked rule27 70 _ (by decide +kernel)⟩
-private def h530 : {s : St // Closed s} := ⟨s530, checked rule27 70 _ (by decide +kernel)⟩
-private def h532 : {s : St // Closed s} := ⟨s532, checked rule28 70 _ (by decide +kernel)⟩
-private def h533 : {s : St // Closed s} := ⟨s533, checked rule28 70 _ (by decide +kernel)⟩
-private def h536 : {s : St // Closed s} := ⟨s536, checked rule26 70 _ (by decide +kernel)⟩
-private def h538 : {s : St // Closed s} := ⟨s538, checked rule28 70 _ (by decide +kernel)⟩
-private def h539 : {s : St // Closed s} := ⟨s539, checked rule26 70 _ (by decide +kernel)⟩
-private def h542 : {s : St // Closed s} := ⟨s542, checked rule26 70 _ (by decide +kernel)⟩
-private def h544 : {s : St // Closed s} := ⟨s544, checked rule26 70 _ (by decide +kernel)⟩
-private def h545 : {s : St // Closed s} := ⟨s545, checked rule45 70 _ (by decide +kernel)⟩
-private def h547 : {s : St // Closed s} := ⟨s547, checked rule28 70 _ (by decide +kernel)⟩
-private def h549 : {s : St // Closed s} := ⟨s549, checked rule30 70 _ (by decide +kernel)⟩
-private def h550 : {s : St // Closed s} := ⟨s550, checked rule26 70 _ (by decide +kernel)⟩
-private def h553 : {s : St // Closed s} := ⟨s553, checked rule28 70 _ (by decide +kernel)⟩
-private def h555 : {s : St // Closed s} := ⟨s555, checked rule29 70 _ (by decide +kernel)⟩
-private def h558 : {s : St // Closed s} := ⟨s558, checked rule26 70 _ (by decide +kernel)⟩
-private def h560 : {s : St // Closed s} := ⟨s560, checked rule25 70 _ (by decide +kernel)⟩
-private def h561 : {s : St // Closed s} := ⟨s561, checked rule26 70 _ (by decide +kernel)⟩
-private def h563 : {s : St // Closed s} := ⟨s563, checked rule26 70 _ (by decide +kernel)⟩
-private def h564 : {s : St // Closed s} := ⟨s564, checked rule27 70 _ (by decide +kernel)⟩
-private def h566 : {s : St // Closed s} := ⟨s566, checked rule27 70 _ (by decide +kernel)⟩
-private def h567 : {s : St // Closed s} := ⟨s567, checked rule26 70 _ (by decide +kernel)⟩
-private def h571 : {s : St // Closed s} := ⟨s571, checked rule47 70 _ (by decide +kernel)⟩
-private def h573 : {s : St // Closed s} := ⟨s573, checked rule28 70 _ (by decide +kernel)⟩
-private def h575 : {s : St // Closed s} := ⟨s575, checked rule47 70 _ (by decide +kernel)⟩
-private def h577 : {s : St // Closed s} := ⟨s577, checked rule29 70 _ (by decide +kernel)⟩
-private def h579 : {s : St // Closed s} := ⟨s579, checked rule48 70 _ (by decide +kernel)⟩
-private def h580 : {s : St // Closed s} := ⟨s580, checked rule29 70 _ (by decide +kernel)⟩
-private def h583 : {s : St // Closed s} := ⟨s583, checked rule27 70 _ (by decide +kernel)⟩
-private def h585 : {s : St // Closed s} := ⟨s585, checked rule26 70 _ (by decide +kernel)⟩
-private def h587 : {s : St // Closed s} := ⟨s587, checked rule27 70 _ (by decide +kernel)⟩
-private def h589 : {s : St // Closed s} := ⟨s589, checked rule28 70 _ (by decide +kernel)⟩
-private def h591 : {s : St // Closed s} := ⟨s591, checked rule27 70 _ (by decide +kernel)⟩
-private def h592 : {s : St // Closed s} := ⟨s592, checked rule30 70 _ (by decide +kernel)⟩
-private def h595 : {s : St // Closed s} := ⟨s595, checked rule28 70 _ (by decide +kernel)⟩
-private def h597 : {s : St // Closed s} := ⟨s597, checked rule27 70 _ (by decide +kernel)⟩
-private def h599 : {s : St // Closed s} := ⟨s599, checked rule27 70 _ (by decide +kernel)⟩
-private def h601 : {s : St // Closed s} := ⟨s601, checked rule27 70 _ (by decide +kernel)⟩
-private def h603 : {s : St // Closed s} := ⟨s603, checked rule32 70 _ (by decide +kernel)⟩
-private def h604 : {s : St // Closed s} := ⟨s604, checked rule28 70 _ (by decide +kernel)⟩
-private def h607 : {s : St // Closed s} := ⟨s607, checked rule44 70 _ (by decide +kernel)⟩
-private def h609 : {s : St // Closed s} := ⟨s609, checked rule30 70 _ (by decide +kernel)⟩
-private def h610 : {s : St // Closed s} := ⟨s610, checked rule26 70 _ (by decide +kernel)⟩
-private def h613 : {s : St // Closed s} := ⟨s613, checked rule28 70 _ (by decide +kernel)⟩
-private def h614 : {s : St // Closed s} := ⟨s614, checked rule28 70 _ (by decide +kernel)⟩
-private def h616 : {s : St // Closed s} := ⟨s616, checked rule27 70 _ (by decide +kernel)⟩
-private def h617 : {s : St // Closed s} := ⟨s617, checked rule46 70 _ (by decide +kernel)⟩
-private def h621 : {s : St // Closed s} := ⟨s621, checked rule31 70 _ (by decide +kernel)⟩
-private def h623 : {s : St // Closed s} := ⟨s623, checked rule47 70 _ (by decide +kernel)⟩
-private def h625 : {s : St // Closed s} := ⟨s625, checked rule28 70 _ (by decide +kernel)⟩
-private def h627 : {s : St // Closed s} := ⟨s627, checked rule27 70 _ (by decide +kernel)⟩
-private def h629 : {s : St // Closed s} := ⟨s629, checked rule28 70 _ (by decide +kernel)⟩
-private def h631 : {s : St // Closed s} := ⟨s631, checked rule32 70 _ (by decide +kernel)⟩
-private def h632 : {s : St // Closed s} := ⟨s632, checked rule26 70 _ (by decide +kernel)⟩
-private def h635 : {s : St // Closed s} := ⟨s635, checked rule31 70 _ (by decide +kernel)⟩
-private def h636 : {s : St // Closed s} := ⟨s636, checked rule27 70 _ (by decide +kernel)⟩
-private def h639 : {s : St // Closed s} := ⟨s639, checked rule27 70 _ (by decide +kernel)⟩
-private def h641 : {s : St // Closed s} := ⟨s641, checked rule47 70 _ (by decide +kernel)⟩
-private def h643 : {s : St // Closed s} := ⟨s643, checked rule30 70 _ (by decide +kernel)⟩
-private def h645 : {s : St // Closed s} := ⟨s645, checked rule48 70 _ (by decide +kernel)⟩
-private def h646 : {s : St // Closed s} := ⟨s646, checked rule26 70 _ (by decide +kernel)⟩
-private def h648 : {s : St // Closed s} := ⟨s648, checked rule28 70 _ (by decide +kernel)⟩
-private def h650 : {s : St // Closed s} := ⟨s650, checked rule32 70 _ (by decide +kernel)⟩
-private def h651 : {s : St // Closed s} := ⟨s651, checked rule28 70 _ (by decide +kernel)⟩
-private def h654 : {s : St // Closed s} := ⟨s654, checked rule48 70 _ (by decide +kernel)⟩
-private def h656 : {s : St // Closed s} := ⟨s656, checked rule27 70 _ (by decide +kernel)⟩
-private def h658 : {s : St // Closed s} := ⟨s658, checked rule30 70 _ (by decide +kernel)⟩
-private def h660 : {s : St // Closed s} := ⟨s660, checked rule26 70 _ (by decide +kernel)⟩
-private def h662 : {s : St // Closed s} := ⟨s662, checked rule29 70 _ (by decide +kernel)⟩
-private def h663 : {s : St // Closed s} := ⟨s663, checked rule26 70 _ (by decide +kernel)⟩
-private def h667 : {s : St // Closed s} := ⟨s667, checked rule47 70 _ (by decide +kernel)⟩
-private def h668 : {s : St // Closed s} := ⟨s668, checked rule47 70 _ (by decide +kernel)⟩
-private def h671 : {s : St // Closed s} := ⟨s671, checked rule28 70 _ (by decide +kernel)⟩
-private def h672 : {s : St // Closed s} := ⟨s672, checked rule27 70 _ (by decide +kernel)⟩
-private def h674 : {s : St // Closed s} := ⟨s674, checked rule30 70 _ (by decide +kernel)⟩
-private def h677 : {s : St // Closed s} := ⟨s677, checked rule49 70 _ (by decide +kernel)⟩
-private def h679 : {s : St // Closed s} := ⟨s679, checked rule28 70 _ (by decide +kernel)⟩
-private def h681 : {s : St // Closed s} := ⟨s681, checked rule27 70 _ (by decide +kernel)⟩
-private def h682 : {s : St // Closed s} := ⟨s682, checked rule27 70 _ (by decide +kernel)⟩
-private def h683 : {s : St // Closed s} := ⟨s683, checked rule26 70 _ (by decide +kernel)⟩
-private def h687 : {s : St // Closed s} := ⟨s687, checked rule25 70 _ (by decide +kernel)⟩
-private def h688 : {s : St // Closed s} := ⟨s688, checked rule47 70 _ (by decide +kernel)⟩
-private def h690 : {s : St // Closed s} := ⟨s690, checked rule27 70 _ (by decide +kernel)⟩
-private def h693 : {s : St // Closed s} := ⟨s693, checked rule48 70 _ (by decide +kernel)⟩
-private def h694 : {s : St // Closed s} := ⟨s694, checked rule26 70 _ (by decide +kernel)⟩
-private def h697 : {s : St // Closed s} := ⟨s697, checked rule27 70 _ (by decide +kernel)⟩
-private def h699 : {s : St // Closed s} := ⟨s699, checked rule28 70 _ (by decide +kernel)⟩
-private def h701 : {s : St // Closed s} := ⟨s701, checked rule27 70 _ (by decide +kernel)⟩
-private def h702 : {s : St // Closed s} := ⟨s702, checked rule27 70 _ (by decide +kernel)⟩
-private def h703 : {s : St // Closed s} := ⟨s703, checked rule30 70 _ (by decide +kernel)⟩
-private def h707 : {s : St // Closed s} := ⟨s707, checked rule28 70 _ (by decide +kernel)⟩
-private def h709 : {s : St // Closed s} := ⟨s709, checked rule26 70 _ (by decide +kernel)⟩
-private def h710 : {s : St // Closed s} := ⟨s710, checked rule31 70 _ (by decide +kernel)⟩
-private def h713 : {s : St // Closed s} := ⟨s713, checked rule43 70 _ (by decide +kernel)⟩
-private def h714 : {s : St // Closed s} := ⟨s714, checked rule26 70 _ (by decide +kernel)⟩
-private def h716 : {s : St // Closed s} := ⟨s716, checked rule26 70 _ (by decide +kernel)⟩
-private def h719 : {s : St // Closed s} := ⟨s719, checked rule26 70 _ (by decide +kernel)⟩
-private def h721 : {s : St // Closed s} := ⟨s721, checked rule43 70 _ (by decide +kernel)⟩
-private def h723 : {s : St // Closed s} := ⟨s723, checked rule26 70 _ (by decide +kernel)⟩
-private def h724 : {s : St // Closed s} := ⟨s724, checked rule26 70 _ (by decide +kernel)⟩
-private def h725 : {s : St // Closed s} := ⟨s725, checked rule1 70 _ (by decide +kernel)⟩
-private def h729 : {s : St // Closed s} := ⟨s729, checked rule30 70 _ (by decide +kernel)⟩
-private def h731 : {s : St // Closed s} := ⟨s731, checked rule25 70 _ (by decide +kernel)⟩
-private def h732 : {s : St // Closed s} := ⟨s732, checked rule27 70 _ (by decide +kernel)⟩
-private def h735 : {s : St // Closed s} := ⟨s735, checked rule31 70 _ (by decide +kernel)⟩
-private def h736 : {s : St // Closed s} := ⟨s736, checked rule26 70 _ (by decide +kernel)⟩
-private def h737 : {s : St // Closed s} := ⟨s737, checked rule1 70 _ (by decide +kernel)⟩
-private def h738 : {s : St // Closed s} := ⟨s738, checked rule1 70 _ (by decide +kernel)⟩
+private def h0 := mk s0 rule1 70
+private def h1 := mk s1 rule1 70
+private def h2 := mk s2 rule1 70
+private def h3 := mk s3 rule1 70
+private def h4 := mk s4 rule1 70
+private def h5 := mk s5 rule1 70
+private def h6 := mk s6 rule1 70
+private def h7 := mk s7 rule1 70
+private def h8 := mk s8 rule1 70
+private def h9 := mk s9 rule1 70
+private def h10 := mk s10 rule49 70
+private def h11 := mk s11 rule27 70
+private def h12 := mk s12 rule1 70
+private def h13 := mk s13 rule1 70
+private def h14 := mk s14 rule1 70
+private def h15 := mk s15 rule1 70
+private def h16 := mk s16 rule25 70
+private def h17 := mk s17 rule1 70
+private def h18 := mk s18 rule1 70
+private def h19 := mk s19 rule28 70
+private def h20 := mk s20 rule30 70
+private def h21 := mk s21 rule1 70
+private def h22 := mk s22 rule27 70
+private def h23 := mk s23 rule1 70
+private def h24 := mk s24 rule1 70
+private def h25 := mk s25 rule26 70
+private def h26 := mk s26 rule1 70
+private def h27 := mk s27 rule1 70
+private def h28 := mk s28 rule1 70
+private def h29 := mk s29 rule1 70
+private def h30 := mk s30 rule1 70
+private def h31 := mk s31 rule26 70
+private def h32 := mk s32 rule50 70
+private def h33 := mk s33 rule1 70
+private def h34 := mk s34 rule1 70
+private def h35 := mk s35 rule1 70
+private def h36 := mk s36 rule32 70
+private def h37 := mk s37 rule1 70
+private def h38 := mk s38 rule30 70
+private def h39 := mk s39 rule25 70
+private def h40 := mk s40 rule1 70
+private def h41 := mk s41 rule1 70
+private def h42 := mk s42 rule1 70
+private def h43 := mk s43 rule49 70
+private def h44 := mk s44 rule29 70
+private def h45 := mk s45 rule27 70
+private def h46 := mk s46 rule26 70
+private def h47 := mk s47 rule26 70
+private def h48 := mk s48 rule47 70
+private def h49 := mk s49 rule26 70
+private def h50 := mk s50 rule27 70
+private def h51 := mk s51 rule1 70
+private def h52 := mk s52 rule27 70
+private def h53 := mk s53 rule1 70
+private def h54 := mk s54 rule25 70
+private def h55 := mk s55 rule27 70
+private def h56 := mk s56 rule47 70
+private def h57 := mk s57 rule1 70
+private def h58 := mk s58 rule1 70
+private def h59 := mk s59 rule26 70
+private def h60 := mk s60 rule1 70
+private def h61 := mk s61 rule26 70
+private def h62 := mk s62 rule27 70
+private def h63 := mk s63 rule28 70
+private def h65 := mk s65 rule26 70
+private def h66 := mk s66 rule26 70
+private def h67 := mk s67 rule30 70
+private def h69 := mk s69 rule26 70
+private def h71 := mk s71 rule26 70
+private def h73 := mk s73 rule26 70
+private def h75 := mk s75 rule43 70
+private def h76 := mk s76 rule26 70
+private def h78 := mk s78 rule45 70
+private def h80 := mk s80 rule30 70
+private def h82 := mk s82 rule29 70
+private def h83 := mk s83 rule26 70
+private def h85 := mk s85 rule25 70
+private def h87 := mk s87 rule41 70
+private def h89 := mk s89 rule25 70
+private def h90 := mk s90 rule27 70
+private def h91 := mk s91 rule1 70
+private def h92 := mk s92 rule1 70
+private def h93 := mk s93 rule1 70
+private def h94 := mk s94 rule1 70
+private def h95 := mk s95 rule1 70
+private def h96 := mk s96 rule1 70
+private def h97 := mk s97 rule1 70
+private def h98 := mk s98 rule1 70
+private def h99 := mk s99 rule1 70
+private def h100 := mk s100 rule1 70
+private def h101 := mk s101 rule27 70
+private def h102 := mk s102 rule32 70
+private def h103 := mk s103 rule1 70
+private def h104 := mk s104 rule1 70
+private def h105 := mk s105 rule1 70
+private def h106 := mk s106 rule1 70
+private def h107 := mk s107 rule29 70
+private def h108 := mk s108 rule25 70
+private def h109 := mk s109 rule31 70
+private def h110 := mk s110 rule1 70
+private def h111 := mk s111 rule26 70
+private def h112 := mk s112 rule26 70
+private def h113 := mk s113 rule26 70
+private def h114 := mk s114 rule1 70
+private def h115 := mk s115 rule29 70
+private def h116 := mk s116 rule28 70
+private def h117 := mk s117 rule45 70
+private def h118 := mk s118 rule1 70
+private def h119 := mk s119 rule28 70
+private def h120 := mk s120 rule25 70
+private def h121 := mk s121 rule26 70
+private def h122 := mk s122 rule29 70
+private def h123 := mk s123 rule27 70
+private def h124 := mk s124 rule1 70
+private def h125 := mk s125 rule27 70
+private def h126 := mk s126 rule27 70
+private def h127 := mk s127 rule27 70
+private def h128 := mk s128 rule43 70
+private def h129 := mk s129 rule27 70
+private def h130 := mk s130 rule27 70
+private def h131 := mk s131 rule1 70
+private def h132 := mk s132 rule1 70
+private def h133 := mk s133 rule1 70
+private def h134 := mk s134 rule27 70
+private def h135 := mk s135 rule49 70
+private def h136 := mk s136 rule28 70
+private def h137 := mk s137 rule28 70
+private def h138 := mk s138 rule1 70
+private def h141 := mk s141 rule32 70
+private def h142 := mk s142 rule35 70
+private def h143 := mk s143 rule1 70
+private def h146 := mk s146 rule25 70
+private def h148 := mk s148 rule27 70
+private def h150 := mk s150 rule25 70
+private def h151 := mk s151 rule27 70
+private def h152 := mk s152 rule28 70
+private def h154 := mk s154 rule27 70
+private def h156 := mk s156 rule31 70
+private def h159 := mk s159 rule27 70
+private def h161 := mk s161 rule35 70
+private def h163 := mk s163 rule27 70
+private def h166 := mk s166 rule28 70
+private def h167 := mk s167 rule28 70
+private def h168 := mk s168 rule1 70
+private def h171 := mk s171 rule28 70
+private def h173 := mk s173 rule28 70
+private def h176 := mk s176 rule28 70
+private def h177 := mk s177 rule28 70
+private def h179 := mk s179 rule35 70
+private def h180 := mk s180 rule32 70
+private def h181 := mk s181 rule1 70
+private def h182 := mk s182 rule1 70
+private def h183 := mk s183 rule25 70
+private def h184 := mk s184 rule1 70
+private def h185 := mk s185 rule29 70
+private def h186 := mk s186 rule1 70
+private def h187 := mk s187 rule23 70
+private def h188 := mk s188 rule1 70
+private def h189 := mk s189 rule23 70
+private def h190 := mk s190 rule1 70
+private def h191 := mk s191 rule26 70
+private def h192 := mk s192 rule29 70
+private def h193 := mk s193 rule27 70
+private def h194 := mk s194 rule26 70
+private def h195 := mk s195 rule30 70
+private def h196 := mk s196 rule26 70
+private def h197 := mk s197 rule28 70
+private def h198 := mk s198 rule26 70
+private def h199 := mk s199 rule31 70
+private def h200 := mk s200 rule27 70
+private def h201 := mk s201 rule43 70
+private def h202 := mk s202 rule43 70
+private def h203 := mk s203 rule27 70
+private def h204 := mk s204 rule1 70
+private def h205 := mk s205 rule47 70
+private def h207 := mk s207 rule27 70
+private def h208 := mk s208 rule27 70
+private def h210 := mk s210 rule28 70
+private def h212 := mk s212 rule27 70
+private def h213 := mk s213 rule30 70
+private def h215 := mk s215 rule28 70
+private def h217 := mk s217 rule32 70
+private def h218 := mk s218 rule28 70
+private def h219 := mk s219 rule1 70
+private def h220 := mk s220 rule23 70
+private def h221 := mk s221 rule1 70
+private def h222 := mk s222 rule31 70
+private def h223 := mk s223 rule1 70
+private def h224 := mk s224 rule30 70
+private def h225 := mk s225 rule27 70
+private def h226 := mk s226 rule26 70
+private def h227 := mk s227 rule25 70
+private def h228 := mk s228 rule26 70
+private def h229 := mk s229 rule45 70
+private def h231 := mk s231 rule47 70
+private def h233 := mk s233 rule27 70
+private def h235 := mk s235 rule47 70
+private def h237 := mk s237 rule28 70
+private def h238 := mk s238 rule27 70
+private def h239 := mk s239 rule29 70
+private def h240 := mk s240 rule26 70
+private def h241 := mk s241 rule31 70
+private def h242 := mk s242 rule1 70
+private def h243 := mk s243 rule28 70
+private def h244 := mk s244 rule28 70
+private def h245 := mk s245 rule27 70
+private def h247 := mk s247 rule27 70
+private def h249 := mk s249 rule27 70
+private def h250 := mk s250 rule27 70
+private def h251 := mk s251 rule27 70
+private def h253 := mk s253 rule26 70
+private def h254 := mk s254 rule47 70
+private def h255 := mk s255 rule28 70
+private def h257 := mk s257 rule28 70
+private def h259 := mk s259 rule44 70
+private def h261 := mk s261 rule31 70
+private def h263 := mk s263 rule49 70
+private def h265 := mk s265 rule26 70
+private def h266 := mk s266 rule29 70
+private def h267 := mk s267 rule26 70
+private def h268 := mk s268 rule1 70
+private def h271 := mk s271 rule27 70
+private def h274 := mk s274 rule48 70
+private def h275 := mk s275 rule26 70
+private def h277 := mk s277 rule30 70
+private def h279 := mk s279 rule26 70
+private def h280 := mk s280 rule26 70
+private def h282 := mk s282 rule28 70
+private def h285 := mk s285 rule31 70
+private def h287 := mk s287 rule44 70
+private def h289 := mk s289 rule28 70
+private def h290 := mk s290 rule27 70
+private def h293 := mk s293 rule27 70
+private def h294 := mk s294 rule25 70
+private def h295 := mk s295 rule1 70
+private def h299 := mk s299 rule27 70
+private def h301 := mk s301 rule26 70
+private def h302 := mk s302 rule1 70
+private def h304 := mk s304 rule44 70
+private def h306 := mk s306 rule27 70
+private def h308 := mk s308 rule27 70
+private def h309 := mk s309 rule27 70
+private def h312 := mk s312 rule25 70
+private def h314 := mk s314 rule27 70
+private def h316 := mk s316 rule28 70
+private def h319 := mk s319 rule26 70
+private def h320 := mk s320 rule27 70
+private def h321 := mk s321 rule26 70
+private def h324 := mk s324 rule28 70
+private def h327 := mk s327 rule26 70
+private def h328 := mk s328 rule47 70
+private def h329 := mk s329 rule26 70
+private def h332 := mk s332 rule26 70
+private def h334 := mk s334 rule27 70
+private def h335 := mk s335 rule31 70
+private def h339 := mk s339 rule27 70
+private def h340 := mk s340 rule29 70
+private def h341 := mk s341 rule28 70
+private def h342 := mk s342 rule1 70
+private def h345 := mk s345 rule28 70
+private def h347 := mk s347 rule28 70
+private def h350 := mk s350 rule27 70
+private def h352 := mk s352 rule27 70
+private def h353 := mk s353 rule27 70
+private def h355 := mk s355 rule28 70
+private def h357 := mk s357 rule27 70
+private def h358 := mk s358 rule27 70
+private def h361 := mk s361 rule29 70
+private def h363 := mk s363 rule27 70
+private def h365 := mk s365 rule25 70
+private def h366 := mk s366 rule27 70
+private def h370 := mk s370 rule32 70
+private def h372 := mk s372 rule26 70
+private def h374 := mk s374 rule26 70
+private def h375 := mk s375 rule26 70
+private def h378 := mk s378 rule46 70
+private def h380 := mk s380 rule27 70
+private def h382 := mk s382 rule30 70
+private def h384 := mk s384 rule26 70
+private def h385 := mk s385 rule47 70
+private def h387 := mk s387 rule27 70
+private def h388 := mk s388 rule28 70
+private def h391 := mk s391 rule27 70
+private def h393 := mk s393 rule27 70
+private def h394 := mk s394 rule45 70
+private def h397 := mk s397 rule47 70
+private def h399 := mk s399 rule28 70
+private def h400 := mk s400 rule28 70
+private def h403 := mk s403 rule27 70
+private def h405 := mk s405 rule26 70
+private def h407 := mk s407 rule26 70
+private def h408 := mk s408 rule26 70
+private def h409 := mk s409 rule29 70
+private def h413 := mk s413 rule48 70
+private def h415 := mk s415 rule28 70
+private def h417 := mk s417 rule26 70
+private def h419 := mk s419 rule26 70
+private def h420 := mk s420 rule28 70
+private def h423 := mk s423 rule47 70
+private def h425 := mk s425 rule26 70
+private def h426 := mk s426 rule26 70
+private def h428 := mk s428 rule27 70
+private def h429 := mk s429 rule28 70
+private def h433 := mk s433 rule46 70
+private def h434 := mk s434 rule27 70
+private def h436 := mk s436 rule27 70
+private def h437 := mk s437 rule31 70
+private def h441 := mk s441 rule43 70
+private def h443 := mk s443 rule43 70
+private def h445 := mk s445 rule28 70
+private def h447 := mk s447 rule47 70
+private def h449 := mk s449 rule30 70
+private def h450 := mk s450 rule28 70
+private def h453 := mk s453 rule27 70
+private def h454 := mk s454 rule27 70
+private def h457 := mk s457 rule29 70
+private def h458 := mk s458 rule27 70
+private def h459 := mk s459 rule27 70
+private def h462 := mk s462 rule26 70
+private def h463 := mk s463 rule30 70
+private def h466 := mk s466 rule28 70
+private def h467 := mk s467 rule28 70
+private def h468 := mk s468 rule1 70
+private def h471 := mk s471 rule27 70
+private def h474 := mk s474 rule27 70
+private def h476 := mk s476 rule47 70
+private def h477 := mk s477 rule47 70
+private def h479 := mk s479 rule26 70
+private def h482 := mk s482 rule25 70
+private def h484 := mk s484 rule27 70
+private def h485 := mk s485 rule27 70
+private def h487 := mk s487 rule30 70
+private def h489 := mk s489 rule26 70
+private def h490 := mk s490 rule29 70
+private def h493 := mk s493 rule30 70
+private def h495 := mk s495 rule43 70
+private def h498 := mk s498 rule26 70
+private def h500 := mk s500 rule28 70
+private def h501 := mk s501 rule30 70
+private def h503 := mk s503 rule31 70
+private def h504 := mk s504 rule27 70
+private def h508 := mk s508 rule25 70
+private def h509 := mk s509 rule28 70
+private def h512 := mk s512 rule29 70
+private def h514 := mk s514 rule27 70
+private def h515 := mk s515 rule26 70
+private def h516 := mk s516 rule28 70
+private def h520 := mk s520 rule28 70
+private def h522 := mk s522 rule1 70
+private def h524 := mk s524 rule26 70
+private def h525 := mk s525 rule28 70
+private def h528 := mk s528 rule27 70
+private def h530 := mk s530 rule27 70
+private def h532 := mk s532 rule28 70
+private def h533 := mk s533 rule28 70
+private def h536 := mk s536 rule26 70
+private def h538 := mk s538 rule28 70
+private def h539 := mk s539 rule26 70
+private def h542 := mk s542 rule26 70
+private def h544 := mk s544 rule26 70
+private def h545 := mk s545 rule45 70
+private def h547 := mk s547 rule28 70
+private def h549 := mk s549 rule30 70
+private def h550 := mk s550 rule26 70
+private def h553 := mk s553 rule28 70
+private def h555 := mk s555 rule29 70
+private def h558 := mk s558 rule26 70
+private def h560 := mk s560 rule25 70
+private def h561 := mk s561 rule26 70
+private def h563 := mk s563 rule26 70
+private def h564 := mk s564 rule27 70
+private def h566 := mk s566 rule27 70
+private def h567 := mk s567 rule26 70
+private def h571 := mk s571 rule47 70
+private def h573 := mk s573 rule28 70
+private def h575 := mk s575 rule47 70
+private def h577 := mk s577 rule29 70
+private def h579 := mk s579 rule48 70
+private def h580 := mk s580 rule29 70
+private def h583 := mk s583 rule27 70
+private def h585 := mk s585 rule26 70
+private def h587 := mk s587 rule27 70
+private def h589 := mk s589 rule28 70
+private def h591 := mk s591 rule27 70
+private def h592 := mk s592 rule30 70
+private def h595 := mk s595 rule28 70
+private def h597 := mk s597 rule27 70
+private def h599 := mk s599 rule27 70
+private def h601 := mk s601 rule27 70
+private def h603 := mk s603 rule32 70
+private def h604 := mk s604 rule28 70
+private def h607 := mk s607 rule44 70
+private def h609 := mk s609 rule30 70
+private def h610 := mk s610 rule26 70
+private def h613 := mk s613 rule28 70
+private def h614 := mk s614 rule28 70
+private def h616 := mk s616 rule27 70
+private def h617 := mk s617 rule46 70
+private def h621 := mk s621 rule31 70
+private def h623 := mk s623 rule47 70
+private def h625 := mk s625 rule28 70
+private def h627 := mk s627 rule27 70
+private def h629 := mk s629 rule28 70
+private def h631 := mk s631 rule32 70
+private def h632 := mk s632 rule26 70
+private def h635 := mk s635 rule31 70
+private def h636 := mk s636 rule27 70
+private def h639 := mk s639 rule27 70
+private def h641 := mk s641 rule47 70
+private def h643 := mk s643 rule30 70
+private def h645 := mk s645 rule48 70
+private def h646 := mk s646 rule26 70
+private def h648 := mk s648 rule28 70
+private def h650 := mk s650 rule32 70
+private def h651 := mk s651 rule28 70
+private def h654 := mk s654 rule48 70
+private def h656 := mk s656 rule27 70
+private def h658 := mk s658 rule30 70
+private def h660 := mk s660 rule26 70
+private def h662 := mk s662 rule29 70
+private def h663 := mk s663 rule26 70
+private def h667 := mk s667 rule47 70
+private def h668 := mk s668 rule47 70
+private def h671 := mk s671 rule28 70
+private def h672 := mk s672 rule27 70
+private def h674 := mk s674 rule30 70
+private def h677 := mk s677 rule49 70
+private def h679 := mk s679 rule28 70
+private def h681 := mk s681 rule27 70
+private def h682 := mk s682 rule27 70
+private def h683 := mk s683 rule26 70
+private def h687 := mk s687 rule25 70
+private def h688 := mk s688 rule47 70
+private def h690 := mk s690 rule27 70
+private def h693 := mk s693 rule48 70
+private def h694 := mk s694 rule26 70
+private def h697 := mk s697 rule27 70
+private def h699 := mk s699 rule28 70
+private def h701 := mk s701 rule27 70
+private def h702 := mk s702 rule27 70
+private def h703 := mk s703 rule30 70
+private def h707 := mk s707 rule28 70
+private def h709 := mk s709 rule26 70
+private def h710 := mk s710 rule31 70
+private def h713 := mk s713 rule43 70
+private def h714 := mk s714 rule26 70
+private def h716 := mk s716 rule26 70
+private def h719 := mk s719 rule26 70
+private def h721 := mk s721 rule43 70
+private def h723 := mk s723 rule26 70
+private def h724 := mk s724 rule26 70
+private def h725 := mk s725 rule1 70
+private def h729 := mk s729 rule30 70
+private def h731 := mk s731 rule25 70
+private def h732 := mk s732 rule27 70
+private def h735 := mk s735 rule31 70
+private def h736 := mk s736 rule26 70
+private def h737 := mk s737 rule1 70
+private def h738 := mk s738 rule1 70
 private theorem h734 : Closed s734 := bb 95 h735.2 h736.2
 private theorem h733 : Closed s733 := bb 112 h734 h737.2
 private theorem h730 : Closed s730 := bb 96 h731.2 h732.2
@@ -1814,541 +1818,273 @@ private theorem h72 : Closed s72 := bb 101 h73.2 h74
 private theorem h70 : Closed s70 := bb 98 h71.2 h72
 private theorem h68 : Closed s68 := bb 95 h69.2 h70
 private theorem h64 : Closed s64 := bb 98 h65.2 h66.2
-set_option maxRecDepth 8000 in
 private theorem g6 : Impossible 181 (0x1000020140050208140050080001000000000, 0x1f0000000000000000000000) := ofCase [36,55,64,66,78,80,87,93,100,102,114,116,125,144] [88,89,90,91,92] (by decide) (by decide) h0.2
-set_option maxRecDepth 8000 in
 private theorem g7 : Impossible 181 (0x1000000140050208140050000001000000000, 0x200000001f0000000080000000000000) := ofCase [36,64,66,78,80,87,93,100,102,114,116,144] [55,88,89,90,91,92,125] (by decide) (by decide) h1.2
-set_option maxRecDepth 8000 in
 private theorem g8 : Impossible 181 (0x1000000140050208140050080001000000000, 0x200000001f0000000000000000000000) := ofCase [36,55,64,66,78,80,87,93,100,102,114,116,144] [88,89,90,91,92,125] (by decide) (by decide) h2.2
-set_option maxRecDepth 8000 in
 private theorem g5 : Impossible 181 (0x1000000140050208140050000001000000000, 0x1f0000000000000000000000) := sym_branch3 55 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g6 g7 g8
-set_option maxRecDepth 8000 in
 private theorem g9 : Impossible 181 (0x140050208140050000000000000000, 0x10000000000001f0000000000001000000000) := ofCase [64,66,78,80,87,93,100,102,114,116] [36,88,89,90,91,92,144] (by decide) (by decide) h3.2
-set_option maxRecDepth 8000 in
 private theorem g10 : Impossible 181 (0x140050208140050000001000000000, 0x10000000000001f0000000000000000000000) := ofCase [36,64,66,78,80,87,93,100,102,114,116] [88,89,90,91,92,144] (by decide) (by decide) h4.2
-set_option maxRecDepth 8000 in
 private theorem g4 : Impossible 181 (0x140050208140050000000000000000, 0x1f0000000000000000000000) := sym_branch3 36 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g5 g9 g10
-set_option maxRecDepth 8000 in
 private theorem g14 : Impossible 181 (0x40000340010a0a100058000040000000000, 0x401f0040000000000000000000) := ofCase [42,63,64,66,80,85,87,93,95,100,114,116,117,138] [78,88,89,90,91,92,102] (by decide) (by decide) h5.2
-set_option maxRecDepth 8000 in
 private theorem g15 : Impossible 181 (0x40000140010a0a100050000040000000000, 0x2000401f0040008000000000000000) := ofCase [42,64,66,80,85,87,93,95,100,114,116,138] [63,78,88,89,90,91,92,102,117] (by decide) (by decide) h6.2
-set_option maxRecDepth 8000 in
 private theorem g16 : Impossible 181 (0x40000140010a0a100058000040000000000, 0x2000401f0040000000000000000000) := ofCase [42,63,64,66,80,85,87,93,95,100,114,116,138] [78,88,89,90,91,92,102,117] (by decide) (by decide) h7.2
-set_option maxRecDepth 8000 in
 private theorem g13 : Impossible 181 (0x40000140010a0a100050000040000000000, 0x401f0040000000000000000000) := sym_branch3 63 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g14 g15 g16
-set_option maxRecDepth 8000 in
 private theorem g17 : Impossible 181 (0x40000140010208100050000040000000000, 0x409f2040000000000000000000) := ofCase [42,64,66,80,87,93,100,114,116,138] [78,85,88,89,90,91,92,95,102] (by decide) (by decide) h8.2
-set_option maxRecDepth 8000 in
 private theorem g18 : Impossible 181 (0x4000014001020a100050000040000000000, 0x409f0040000000000000000000) := ofCase [42,64,66,80,85,87,93,100,114,116,138] [78,88,89,90,91,92,95,102] (by decide) (by decide) h9.2
-set_option maxRecDepth 8000 in
 private theorem g12 : Impossible 181 (0x40000140010208100050000040000000000, 0x401f0040000000000000000000) := sym_branch3 85 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g13 g17 g18
-set_option maxRecDepth 8000 in
 private theorem g19 : Impossible 181 (0x140010208100050000000000000000, 0x400000000401f0040000000040000000000) := ofCase [64,66,80,87,93,100,114,116] [42,78,88,89,90,91,92,102,138] (by decide) (by decide) h10.2
-set_option maxRecDepth 8000 in
 private theorem g20 : Impossible 181 (0x140010208100050000040000000000, 0x400000000401f0040000000000000000000) := ofCase [42,64,66,80,87,93,100,114,116] [78,88,89,90,91,92,102,138] (by decide) (by decide) h11.2
-set_option maxRecDepth 8000 in
 private theorem g11 : Impossible 181 (0x140010208100050000000000000000, 0x401f0040000000000000000000) := sym_branch3 42 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g12 g19 g20
-set_option maxRecDepth 8000 in
 private theorem g21 : Impossible 181 (0x140010208140050000000000000000, 0x401f0000000000000000000000) := ofCase [64,66,78,80,87,93,100,114,116] [88,89,90,91,92,102] (by decide) (by decide) h12.2
-set_option maxRecDepth 8000 in
 private theorem g3 : Impossible 181 (0x140010208100050000000000000000, 0x1f0000000000000000000000) := sym_branch3 78 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g4 g11 g21
-set_option maxRecDepth 8000 in
 private theorem g25 : Impossible 181 (0x40200100050208140010008040000000000, 0x400001f0000040000000000000000) := ofCase [42,51,64,78,80,87,93,100,102,116,129,138] [66,88,89,90,91,92,114] (by decide) (by decide) h13.2
-set_option maxRecDepth 8000 in
 private theorem g26 : Impossible 181 (0x40000100050208140010000040000000000, 0x2000400001f0000040008000000000000) := ofCase [42,64,78,80,87,93,100,102,116,138] [51,66,88,89,90,91,92,114,129] (by decide) (by decide) h14.2
-set_option maxRecDepth 8000 in
 private theorem g27 : Impossible 181 (0x40000100050208140010008040000000000, 0x2000400001f0000040000000000000000) := ofCase [42,51,64,78,80,87,93,100,102,116,138] [66,88,89,90,91,92,114,129] (by decide) (by decide) h15.2
-set_option maxRecDepth 8000 in
 private theorem g24 : Impossible 181 (0x40000100050208140010000040000000000, 0x400001f0000040000000000000000) := sym_branch3 51 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g25 g26 g27
-set_option maxRecDepth 8000 in
 private theorem g28 : Impossible 181 (0x100050208140010000000000000000, 0x400000400001f0000040000040000000000) := ofCase [64,78,80,87,93,100,102,116] [42,66,88,89,90,91,92,114,138] (by decide) (by decide) h16.2
-set_option maxRecDepth 8000 in
 private theorem g29 : Impossible 181 (0x100050208140010000040000000000, 0x400000400001f0000040000000000000000) := ofCase [42,64,78,80,87,93,100,102,116] [66,88,89,90,91,92,114,138] (by decide) (by decide) h17.2
-set_option maxRecDepth 8000 in
 private theorem g23 : Impossible 181 (0x100050208140010000000000000000, 0x400001f0000040000000000000000) := sym_branch3 42 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g24 g28 g29
-set_option maxRecDepth 8000 in
 private theorem g30 : Impossible 181 (0x100010208100010000000000000000, 0x400401f0040040000000000000000) := ofCase [64,80,87,93,100,116] [66,78,88,89,90,91,92,102,114] (by decide) (by decide) h18.2
-set_option maxRecDepth 8000 in
 private theorem g31 : Impossible 181 (0x100010208140010000000000000000, 0x400401f0000040000000000000000) := ofCase [64,78,80,87,93,100,116] [66,88,89,90,91,92,102,114] (by decide) (by decide) h19.2
-set_option maxRecDepth 8000 in
 private theorem g22 : Impossible 181 (0x100010208100010000000000000000, 0x400001f0000040000000000000000) := sym_branch3 78 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g23 g30 g31
-set_option maxRecDepth 8000 in
 private theorem g32 : Impossible 181 (0x100010208100050000000000000000, 0x400001f0000000000000000000000) := ofCase [64,66,80,87,93,100,116] [88,89,90,91,92,114] (by decide) (by decide) h20.2
-set_option maxRecDepth 8000 in
 private theorem g2 : Impossible 181 (0x100010208100010000000000000000, 0x1f0000000000000000000000) := sym_branch3 66 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g3 g22 g32
-set_option maxRecDepth 8000 in
 private theorem g38 : Impossible 181 (0x4001000040400110208110004040001000400000, 0x1000001f0000010000000000000000) := ofCase [22,36,54,62,76,80,87,93,100,104,118,126,144,158] [64,88,89,90,91,92,116] (by decide) (by decide) h21.2
-set_option maxRecDepth 8000 in
 private theorem g39 : Impossible 181 (0x1000040400110208110004040001000000000, 0x40000000001000001f0000010000000000400000) := ofCase [36,54,62,76,80,87,93,100,104,118,126,144] [22,64,88,89,90,91,92,116,158] (by decide) (by decide) h22.2
-set_option maxRecDepth 8000 in
 private theorem g40 : Impossible 181 (0x1000040400110208110004040001000400000, 0x40000000001000001f0000010000000000000000) := ofCase [22,36,54,62,76,80,87,93,100,104,118,126,144] [64,88,89,90,91,92,116,158] (by decide) (by decide) h23.2
-set_option maxRecDepth 8000 in
 private theorem g37 : Impossible 181 (0x1000040400110208110004040001000000000, 0x1000001f0000010000000000000000) := sym_branch3 22 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g38 g39 g40
-set_option maxRecDepth 8000 in
 private theorem g41 : Impossible 181 (0x40400110208110004040000000000000, 0x10000001000001f0000010000001000000000) := ofCase [54,62,76,80,87,93,100,104,118,126] [36,64,88,89,90,91,92,116,144] (by decide) (by decide) h24.2
-set_option maxRecDepth 8000 in
 private theorem g42 : Impossible 181 (0x40400110208110004040001000000000, 0x10000001000001f0000010000000000000000) := ofCase [36,54,62,76,80,87,93,100,104,118,126] [64,88,89,90,91,92,116,144] (by decide) (by decide) h25.2
-set_option maxRecDepth 8000 in
 private theorem g36 : Impossible 181 (0x40400110208110004040000000000000, 0x1000001f0000010000000000000000) := sym_branch3 36 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g37 g41 g42
-set_option maxRecDepth 8000 in
 private theorem g45 : Impossible 181 (0x100000440110208110044000010000000000, 0x401000001f0000010040000000000000) := ofCase [40,62,66,76,80,87,93,100,104,114,118,140] [54,64,88,89,90,91,92,116,126] (by decide) (by decide) h26.2
-set_option maxRecDepth 8000 in
 private theorem g46 : Impossible 181 (0x440110208110044000000000000000, 0x1000401000001f0000010040010000000000) := ofCase [62,66,76,80,87,93,100,104,114,118] [40,54,64,88,89,90,91,92,116,126,140] (by decide) (by decide) h27.2
-set_option maxRecDepth 8000 in
 private theorem g47 : Impossible 181 (0x440110208110044000010000000000, 0x1000401000001f0000010040000000000000) := ofCase [40,62,66,76,80,87,93,100,104,114,118] [54,64,88,89,90,91,92,116,126,140] (by decide) (by decide) h28.2
-set_option maxRecDepth 8000 in
 private theorem g44 : Impossible 181 (0x440110208110044000000000000000, 0x401000001f0000010040000000000000) := sym_branch3 40 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g45 g46 g47
-set_option maxRecDepth 8000 in
 private theorem g48 : Impossible 181 (0x400110208110004000000000000000, 0x401400001f0000050040000000000000) := ofCase [62,76,80,87,93,100,104,118] [54,64,66,88,89,90,91,92,114,116,126] (by decide) (by decide) h29.2
-set_option maxRecDepth 8000 in
 private theorem g49 : Impossible 181 (0x400110208110044000000000000000, 0x401400001f0000010040000000000000) := ofCase [62,66,76,80,87,93,100,104,118] [54,64,88,89,90,91,92,114,116,126] (by decide) (by decide) h30.2
-set_option maxRecDepth 8000 in
 private theorem g43 : Impossible 181 (0x400110208110004000000000000000, 0x401000001f0000010040000000000000) := sym_branch3 66 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g44 g48 g49
-set_option maxRecDepth 8000 in
 private theorem g50 : Impossible 181 (0x400110208110004040000000000000, 0x401000001f0000010000000000000000) := ofCase [54,62,76,80,87,93,100,104,118] [64,88,89,90,91,92,116,126] (by decide) (by decide) h31.2
-set_option maxRecDepth 8000 in
 private theorem g35 : Impossible 181 (0x400110208110004000000000000000, 0x1000001f0000010000000000000000) := sym_branch3 54 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g36 g43 g50
-set_option maxRecDepth 8000 in
 private theorem g54 : Impossible 181 (0x84040110208110040420000000000000, 0x5000001f0000014000000000000000) := ofCase [53,58,66,76,80,87,93,100,104,114,122,127] [62,64,88,89,90,91,92,116,118] (by decide) (by decide) h32.2
-set_option maxRecDepth 8000 in
 private theorem g55 : Impossible 181 (0x4040110208110040400000000000000, 0x805000001f0000014020000000000000) := ofCase [58,66,76,80,87,93,100,104,114,122] [53,62,64,88,89,90,91,92,116,118,127] (by decide) (by decide) h33.2
-set_option maxRecDepth 8000 in
 private theorem g56 : Impossible 181 (0x4040110208110040420000000000000, 0x805000001f0000014000000000000000) := ofCase [53,58,66,76,80,87,93,100,104,114,122] [62,64,88,89,90,91,92,116,118,127] (by decide) (by decide) h34.2
-set_option maxRecDepth 8000 in
 private theorem g53 : Impossible 181 (0x4040110208110040400000000000000, 0x5000001f0000014000000000000000) := sym_branch3 53 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g54 g55 g56
-set_option maxRecDepth 8000 in
 private theorem g57 : Impossible 181 (0x4000110208110000400000000000000, 0x5400001f0000054000000000000000) := ofCase [58,76,80,87,93,100,104,122] [62,64,66,88,89,90,91,92,114,116,118] (by decide) (by decide) h35.2
-set_option maxRecDepth 8000 in
 private theorem g58 : Impossible 181 (0x4000110208110040400000000000000, 0x5400001f0000014000000000000000) := ofCase [58,66,76,80,87,93,100,104,122] [62,64,88,89,90,91,92,114,116,118] (by decide) (by decide) h36.2
-set_option maxRecDepth 8000 in
 private theorem g52 : Impossible 181 (0x4000110208110000400000000000000, 0x5000001f0000014000000000000000) := sym_branch3 66 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g53 g57 g58
-set_option maxRecDepth 8000 in
 private theorem g59 : Impossible 181 (0x110208110000000000000000000, 0x45000001f0000014400000000000000) := ofCase [76,80,87,93,100,104] [58,62,64,88,89,90,91,92,116,118,122] (by decide) (by decide) h37.2
-set_option maxRecDepth 8000 in
 private theorem g60 : Impossible 181 (0x110208110000400000000000000, 0x45000001f0000014000000000000000) := ofCase [58,76,80,87,93,100,104] [62,64,88,89,90,91,92,116,118,122] (by decide) (by decide) h38.2
-set_option maxRecDepth 8000 in
 private theorem g51 : Impossible 181 (0x110208110000000000000000000, 0x5000001f0000014000000000000000) := sym_branch3 58 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g52 g59 g60
-set_option maxRecDepth 8000 in
 private theorem g61 : Impossible 181 (0x110208110004000000000000000, 0x5000001f0000010000000000000000) := ofCase [62,76,80,87,93,100,104] [64,88,89,90,91,92,116,118] (by decide) (by decide) h39.2
-set_option maxRecDepth 8000 in
 private theorem g34 : Impossible 181 (0x110208110000000000000000000, 0x1000001f0000010000000000000000) := sym_branch3 62 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g35 g51 g61
-set_option maxRecDepth 8000 in
 private theorem g65 : Impossible 181 (0x404000014208500000404000000000000, 0x1001001f0010010000000000000000) := ofCase [50,58,80,82,87,93,98,100,122,130] [64,76,88,89,90,91,92,104,116] (by decide) (by decide) h40.2
-set_option maxRecDepth 8000 in
 private theorem g66 : Impossible 181 (0x404000010208100000404000000000000, 0x1001041f0410010000000000000000) := ofCase [50,58,80,87,93,100,122,130] [64,76,82,88,89,90,91,92,98,104,116] (by decide) (by decide) h41.2
-set_option maxRecDepth 8000 in
 private theorem g67 : Impossible 181 (0x404000010208500000404000000000000, 0x1001041f0010010000000000000000) := ofCase [50,58,80,82,87,93,100,122,130] [64,76,88,89,90,91,92,98,104,116] (by decide) (by decide) h42.2
-set_option maxRecDepth 8000 in
 private theorem g64 : Impossible 181 (0x404000010208100000404000000000000, 0x1001001f0010010000000000000000) := sym_branch3 82 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g65 g66 g67
-set_option maxRecDepth 8000 in
 private theorem g70 : Impossible 181 (0x4006010208100c00400000000000000, 0x4001001001f0010010004000000000000) := ofCase [58,70,71,80,87,93,100,109,110,122] [50,64,76,88,89,90,91,92,104,116,130] (by decide) (by decide) h43.2
-set_option maxRecDepth 8000 in
 private theorem g71 : Impossible 181 (0x4002010208100800400000000000000, 0x4001041001f0010410004000000000000) := ofCase [58,71,80,87,93,100,109,122] [50,64,70,76,88,89,90,91,92,104,110,116,130] (by decide) (by decide) h44.2
-set_option maxRecDepth 8000 in
 private theorem g72 : Impossible 181 (0x4002010208100c00400000000000000, 0x4001041001f0010010004000000000000) := ofCase [58,70,71,80,87,93,100,109,122] [50,64,76,88,89,90,91,92,104,110,116,130] (by decide) (by decide) h45.2
-set_option maxRecDepth 8000 in
 private theorem g69 : Impossible 181 (0x4002010208100800400000000000000, 0x4001001001f0010010004000000000000) := sym_branch3 70 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g70 g71 g72
-set_option maxRecDepth 8000 in
 private theorem g74 : Impossible 181 (0xc000010208100000600000000000000, 0x4001021001f0010810004000000000000) := ofCase [57,58,80,87,93,100,122,123] [50,64,71,76,88,89,90,91,92,104,109,116,130] (by decide) (by decide) h46.2
-set_option maxRecDepth 8000 in
 private theorem g75 : Impossible 181 (0x4000010208100000400000000000000, 0x4081021001f0010810204000000000000) := ofCase [58,80,87,93,100,122] [50,57,64,71,76,88,89,90,91,92,104,109,116,123,130] (by decide) (by decide) h47.2
-set_option maxRecDepth 8000 in
 private theorem g76 : Impossible 181 (0x4000010208100000600000000000000, 0x4081021001f0010810004000000000000) := ofCase [57,58,80,87,93,100,122] [50,64,71,76,88,89,90,91,92,104,109,116,123,130] (by decide) (by decide) h48.2
-set_option maxRecDepth 8000 in
 private theorem g73 : Impossible 181 (0x4000010208100000400000000000000, 0x4001021001f0010810004000000000000) := sym_branch3 57 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g74 g75 g76
-set_option maxRecDepth 8000 in
 private theorem g77 : Impossible 181 (0x4000010208100800400000000000000, 0x4001021001f0010010004000000000000) := ofCase [58,71,80,87,93,100,122] [50,64,76,88,89,90,91,92,104,109,116,130] (by decide) (by decide) h49.2
-set_option maxRecDepth 8000 in
 private theorem g68 : Impossible 181 (0x4000010208100000400000000000000, 0x4001001001f0010010004000000000000) := sym_branch3 71 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g69 g73 g77
-set_option maxRecDepth 8000 in
 private theorem g78 : Impossible 181 (0x4000010208100000404000000000000, 0x4001001001f0010010000000000000000) := ofCase [50,58,80,87,93,100,122] [64,76,88,89,90,91,92,104,116,130] (by decide) (by decide) h50.2
-set_option maxRecDepth 8000 in
 private theorem g63 : Impossible 181 (0x4000010208100000400000000000000, 0x1001001f0010010000000000000000) := sym_branch3 50 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g64 g68 g78
-set_option maxRecDepth 8000 in
 private theorem g82 : Impossible 181 (0x22000012208900000880000000000000, 0x41001001f0010010400000000000000) := ofCase [55,59,80,83,87,93,97,100,121,125] [58,64,76,88,89,90,91,92,104,116,122] (by decide) (by decide) h51.2
-set_option maxRecDepth 8000 in
 private theorem g83 : Impossible 181 (0x20000012208900000080000000000000, 0x61001001f0010010c00000000000000) := ofCase [55,80,83,87,93,97,100,125] [58,59,64,76,88,89,90,91,92,104,116,121,122] (by decide) (by decide) h52.2
-set_option maxRecDepth 8000 in
 private theorem g84 : Impossible 181 (0x20000012208900000880000000000000, 0x61001001f0010010400000000000000) := ofCase [55,59,80,83,87,93,97,100,125] [58,64,76,88,89,90,91,92,104,116,121,122] (by decide) (by decide) h53.2
-set_option maxRecDepth 8000 in
 private theorem g81 : Impossible 181 (0x20000012208900000080000000000000, 0x41001001f0010010400000000000000) := sym_branch3 59 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g82 g83 g84
-set_option maxRecDepth 8000 in
 private theorem g86 : Impossible 181 (0x20000030208180000080000000000000, 0x41001021f0810010400000000000000) := ofCase [55,79,80,87,93,100,101,125] [58,64,76,83,88,89,90,91,92,97,104,116,122] (by decide) (by decide) h54.2
-set_option maxRecDepth 8000 in
 private theorem g87 : Impossible 181 (0x20000010208100000080000000000000, 0x41001221f0890010400000000000000) := ofCase [55,80,87,93,100,125] [58,64,76,79,83,88,89,90,91,92,97,101,104,116,122] (by decide) (by decide) h55.2
-set_option maxRecDepth 8000 in
 private theorem g88 : Impossible 181 (0x20000010208180000080000000000000, 0x41001221f0810010400000000000000) := ofCase [55,79,80,87,93,100,125] [58,64,76,83,88,89,90,91,92,97,101,104,116,122] (by decide) (by decide) h56.2
-set_option maxRecDepth 8000 in
 private theorem g85 : Impossible 181 (0x20000010208100000080000000000000, 0x41001021f0810010400000000000000) := sym_branch3 79 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g86 g87 g88
-set_option maxRecDepth 8000 in
 private theorem g89 : Impossible 181 (0x20000010208900000080000000000000, 0x41001021f0010010400000000000000) := ofCase [55,80,83,87,93,100,125] [58,64,76,88,89,90,91,92,97,104,116,122] (by decide) (by decide) h57.2
-set_option maxRecDepth 8000 in
 private theorem g80 : Impossible 181 (0x20000010208100000080000000000000, 0x41001001f0010010400000000000000) := sym_branch3 83 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g81 g85 g89
-set_option maxRecDepth 8000 in
 private theorem g92 : Impossible 181 (0x1010a0a101000000000000000000, 0x241001001f0010010480000000000000) := ofCase [72,80,85,87,93,95,100,108] [55,58,64,76,88,89,90,91,92,104,116,122,125] (by decide) (by decide) h58.2
-set_option maxRecDepth 8000 in
 private theorem g93 : Impossible 181 (0x10a0a100000000000000000000, 0x241011001f0011010480000000000000) := ofCase [80,85,87,93,95,100] [55,58,64,72,76,88,89,90,91,92,104,108,116,122,125] (by decide) (by decide) h59.2
-set_option maxRecDepth 8000 in
 private theorem g94 : Impossible 181 (0x10a0a101000000000000000000, 0x241011001f0010010480000000000000) := ofCase [72,80,85,87,93,95,100] [55,58,64,76,88,89,90,91,92,104,108,116,122,125] (by decide) (by decide) h60.2
-set_option maxRecDepth 8000 in
 private theorem g91 : Impossible 181 (0x10a0a100000000000000000000, 0x241001001f0010010480000000000000) := sym_branch3 72 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g92 g93 g94
-set_option maxRecDepth 8000 in
 private theorem g96 : Impossible 181 (0x800010208100002000000000000000, 0x241001009f2010010480000000000000) := ofCase [61,80,87,93,100,119] [55,58,64,76,85,88,89,90,91,92,95,104,116,122,125] (by decide) (by decide) h61.2
-set_option maxRecDepth 8000 in
 private theorem g97 : Impossible 181 (0x10208100000000000000000000, 0x249001009f2010012480000000000000) := ofCase [80,87,93,100] [55,58,61,64,76,85,88,89,90,91,92,95,104,116,119,122,125] (by decide) (by decide) h62.2
-set_option maxRecDepth 8000 in
 private theorem g98 : Impossible 181 (0x10208100002000000000000000, 0x249001009f2010010480000000000000) := ofCase [61,80,87,93,100] [55,58,64,76,85,88,89,90,91,92,95,104,116,119,122,125] (by decide) (by decide) h63.2
-set_option maxRecDepth 8000 in
 private theorem g95 : Impossible 181 (0x10208100000000000000000000, 0x241001009f2010010480000000000000) := sym_branch3 61 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g96 g97 g98
-set_option maxRecDepth 8000 in
 private theorem g99 : Impossible 181 (0x1020a100000000000000000000, 0x241001009f0010010480000000000000) := ofCase [80,85,87,93,100] [55,58,64,76,88,89,90,91,92,95,104,116,122,125] (by decide) (by decide) h64
-set_option maxRecDepth 8000 in
 private theorem g90 : Impossible 181 (0x10208100000000000000000000, 0x241001001f0010010480000000000000) := sym_branch3 85 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g91 g95 g99
-set_option maxRecDepth 8000 in
 private theorem g100 : Impossible 181 (0x10208100000080000000000000, 0x241001001f0010010400000000000000) := ofCase [55,80,87,93,100] [58,64,76,88,89,90,91,92,104,116,122,125] (by decide) (by decide) h67.2
-set_option maxRecDepth 8000 in
 private theorem g79 : Impossible 181 (0x10208100000000000000000000, 0x41001001f0010010400000000000000) := sym_branch3 55 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g80 g90 g100
-set_option maxRecDepth 8000 in
 private theorem g101 : Impossible 181 (0x10208100000400000000000000, 0x41001001f0010010000000000000000) := ofCase [58,80,87,93,100] [64,76,88,89,90,91,92,104,116,122] (by decide) (by decide) h68
-set_option maxRecDepth 8000 in
 private theorem g62 : Impossible 181 (0x10208100000000000000000000, 0x1001001f0010010000000000000000) := sym_branch3 58 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g63 g79 g101
-set_option maxRecDepth 8000 in
 private theorem g102 : Impossible 181 (0x10208110000000000000000000, 0x1001001f0000010000000000000000) := ofCase [76,80,87,93,100] [64,88,89,90,91,92,104,116] (by decide) (by decide) h77
-set_option maxRecDepth 8000 in
 private theorem g33 : Impossible 181 (0x10208100000000000000000000, 0x1000001f0000010000000000000000) := sym_branch3 76 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g34 g62 g102
-set_option maxRecDepth 8000 in
 private theorem g103 : Impossible 181 (0x10208100010000000000000000, 0x1000001f0000000000000000000000) := ofCase [64,80,87,93,100] [88,89,90,91,92,116] (by decide) (by decide) h84
-set_option maxRecDepth 8000 in
 private theorem g1 : Impossible 181 (0x10208100000000000000000000, 0x1f0000000000000000000000) := sym_branch3 64 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g2 g33 g103
-set_option maxRecDepth 8000 in
 private theorem g110 : Impossible 181 (0x8004800340208058002400200000000000, 0x101f0100000000000000000000) := ofCase [45,58,61,75,76,78,87,93,102,104,105,119,122,135] [80,88,89,90,91,92,100] (by decide) (by decide) h91.2
-set_option maxRecDepth 8000 in
 private theorem g111 : Impossible 181 (0x8004800140208050002400200000000000, 0x2101f0108000000000000000000) := ofCase [45,58,61,76,78,87,93,102,104,119,122,135] [75,80,88,89,90,91,92,100,105] (by decide) (by decide) h92.2
-set_option maxRecDepth 8000 in
 private theorem g112 : Impossible 181 (0x8004800140208058002400200000000000, 0x2101f0100000000000000000000) := ofCase [45,58,61,75,76,78,87,93,102,104,119,122,135] [80,88,89,90,91,92,100,105] (by decide) (by decide) h93.2
-set_option maxRecDepth 8000 in
 private theorem g109 : Impossible 181 (0x8004800140208050002400200000000000, 0x101f0100000000000000000000) := sym_branch3 75 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g110 g111 g112
-set_option maxRecDepth 8000 in
 private theorem g113 : Impossible 181 (0x8004000140208050000400200000000000, 0x8000101f0100002000000000000000) := ofCase [45,58,76,78,87,93,102,104,122,135] [61,80,88,89,90,91,92,100,119] (by decide) (by decide) h94.2
-set_option maxRecDepth 8000 in
 private theorem g114 : Impossible 181 (0x8004000140208050002400200000000000, 0x8000101f0100000000000000000000) := ofCase [45,58,61,76,78,87,93,102,104,122,135] [80,88,89,90,91,92,100,119] (by decide) (by decide) h95.2
-set_option maxRecDepth 8000 in
 private theorem g108 : Impossible 181 (0x8004000140208050000400200000000000, 0x101f0100000000000000000000) := sym_branch3 61 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g109 g113 g114
-set_option maxRecDepth 8000 in
 private theorem g117 : Impossible 181 (0x4008001000140208050001000200400000000, 0x40000101f0100000400000000000000) := ofCase [34,45,60,76,78,87,93,102,104,120,135,146] [58,80,88,89,90,91,92,100,122] (by decide) (by decide) h96.2
-set_option maxRecDepth 8000 in
 private theorem g118 : Impossible 181 (0x4008000000140208050000000200400000000, 0x50000101f0100001400000000000000) := ofCase [34,45,76,78,87,93,102,104,135,146] [58,60,80,88,89,90,91,92,100,120,122] (by decide) (by decide) h97.2
-set_option maxRecDepth 8000 in
 private theorem g119 : Impossible 181 (0x4008000000140208050001000200400000000, 0x50000101f0100000400000000000000) := ofCase [34,45,60,76,78,87,93,102,104,135,146] [58,80,88,89,90,91,92,100,120,122] (by decide) (by decide) h98.2
-set_option maxRecDepth 8000 in
 private theorem g116 : Impossible 181 (0x4008000000140208050000000200400000000, 0x40000101f0100000400000000000000) := sym_branch3 60 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g117 g118 g119
-set_option maxRecDepth 8000 in
 private theorem g121 : Impossible 181 (0x48000000140208050000000240000000000, 0x40000040000101f0100000400000400000000) := ofCase [42,45,76,78,87,93,102,104,135,138] [34,58,80,88,89,90,91,92,100,122,146] (by decide) (by decide) h99.2
-set_option maxRecDepth 8000 in
 private theorem g122 : Impossible 181 (0x8000000140208050000000200000000000, 0x40400040000101f0100000400040400000000) := ofCase [45,76,78,87,93,102,104,135] [34,42,58,80,88,89,90,91,92,100,122,138,146] (by decide) (by decide) h100.2
-set_option maxRecDepth 8000 in
 private theorem g123 : Impossible 181 (0x8000000140208050000000240000000000, 0x40400040000101f0100000400000400000000) := ofCase [42,45,76,78,87,93,102,104,135] [34,58,80,88,89,90,91,92,100,122,138,146] (by decide) (by decide) h101.2
-set_option maxRecDepth 8000 in
 private theorem g120 : Impossible 181 (0x8000000140208050000000200000000000, 0x40000040000101f0100000400000400000000) := sym_branch3 42 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g121 g122 g123
-set_option maxRecDepth 8000 in
 private theorem g124 : Impossible 181 (0x8000000140208050000000200400000000, 0x40000040000101f0100000400000000000000) := ofCase [34,45,76,78,87,93,102,104,135] [58,80,88,89,90,91,92,100,122,146] (by decide) (by decide) h102.2
-set_option maxRecDepth 8000 in
 private theorem g115 : Impossible 181 (0x8000000140208050000000200000000000, 0x40000101f0100000400000000000000) := sym_branch3 34 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g116 g120 g124
-set_option maxRecDepth 8000 in
 private theorem g125 : Impossible 181 (0x8000000140208050000400200000000000, 0x40000101f0100000000000000000000) := ofCase [45,58,76,78,87,93,102,104,135] [80,88,89,90,91,92,100,122] (by decide) (by decide) h103.2
-set_option maxRecDepth 8000 in
 private theorem g107 : Impossible 181 (0x8000000140208050000000200000000000, 0x101f0100000000000000000000) := sym_branch3 58 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g108 g115 g125
-set_option maxRecDepth 8000 in
 private theorem g129 : Impossible 181 (0x90000100602080c0100001200000000000, 0x1101f0110000000000000000000) := ofCase [45,48,68,78,79,87,93,101,102,112,132,135] [76,80,88,89,90,91,92,100,104] (by decide) (by decide) h104.2
-set_option maxRecDepth 8000 in
 private theorem g130 : Impossible 181 (0x80000100602080c0100000200000000000, 0x10000001101f0110000001000000000000) := ofCase [45,68,78,79,87,93,101,102,112,135] [48,76,80,88,89,90,91,92,100,104,132] (by decide) (by decide) h105.2
-set_option maxRecDepth 8000 in
 private theorem g131 : Impossible 181 (0x80000100602080c0100001200000000000, 0x10000001101f0110000000000000000000) := ofCase [45,48,68,78,79,87,93,101,102,112,135] [76,80,88,89,90,91,92,100,104,132] (by decide) (by decide) h106.2
-set_option maxRecDepth 8000 in
 private theorem g128 : Impossible 181 (0x80000100602080c0100000200000000000, 0x1101f0110000000000000000000) := sym_branch3 48 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g129 g130 g131
-set_option maxRecDepth 8000 in
 private theorem g133 : Impossible 181 (0x8002010040208040100800200000000000, 0x1301f0190000000000000000000) := ofCase [45,59,68,78,87,93,102,112,121,135] [76,79,80,88,89,90,91,92,100,101,104] (by decide) (by decide) h107.2
-set_option maxRecDepth 8000 in
 private theorem g134 : Impossible 181 (0x8000010040208040100000200000000000, 0x20001301f0190000800000000000000) := ofCase [45,68,78,87,93,102,112,135] [59,76,79,80,88,89,90,91,92,100,101,104,121] (by decide) (by decide) h108.2
-set_option maxRecDepth 8000 in
 private theorem g135 : Impossible 181 (0x8000010040208040100800200000000000, 0x20001301f0190000000000000000000) := ofCase [45,59,68,78,87,93,102,112,135] [76,79,80,88,89,90,91,92,100,101,104,121] (by decide) (by decide) h109.2
-set_option maxRecDepth 8000 in
 private theorem g132 : Impossible 181 (0x8000010040208040100000200000000000, 0x1301f0190000000000000000000) := sym_branch3 59 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g133 g134 g135
-set_option maxRecDepth 8000 in
 private theorem g136 : Impossible 181 (0x80000100402080c0100000200000000000, 0x1301f0110000000000000000000) := ofCase [45,68,78,79,87,93,102,112,135] [76,80,88,89,90,91,92,100,101,104] (by decide) (by decide) h110.2
-set_option maxRecDepth 8000 in
 private theorem g127 : Impossible 181 (0x8000010040208040100000200000000000, 0x1101f0110000000000000000000) := sym_branch3 79 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g128 g132 g136
-set_option maxRecDepth 8000 in
 private theorem g139 : Impossible 181 (0x8001100040208040011000200000000000, 0x101101f0110100000000000000000) := ofCase [45,60,64,78,87,93,102,116,120,135] [68,76,80,88,89,90,91,92,100,104,112] (by decide) (by decide) h111.2
-set_option maxRecDepth 8000 in
 private theorem g140 : Impossible 181 (0x8000100040208040010000200000000000, 0x10101101f0110101000000000000000) := ofCase [45,64,78,87,93,102,116,135] [60,68,76,80,88,89,90,91,92,100,104,112,120] (by decide) (by decide) h112.2
-set_option maxRecDepth 8000 in
 private theorem g141 : Impossible 181 (0x8000100040208040011000200000000000, 0x10101101f0110100000000000000000) := ofCase [45,60,64,78,87,93,102,116,135] [68,76,80,88,89,90,91,92,100,104,112,120] (by decide) (by decide) h113.2
-set_option maxRecDepth 8000 in
 private theorem g138 : Impossible 181 (0x8000100040208040010000200000000000, 0x101101f0110100000000000000000) := sym_branch3 60 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g139 g140 g141
-set_option maxRecDepth 8000 in
 private theorem g142 : Impossible 181 (0x8000000040208040000000200000000000, 0x1101101f0110110000000000000000) := ofCase [45,78,87,93,102,135] [64,68,76,80,88,89,90,91,92,100,104,112,116] (by decide) (by decide) h114.2
-set_option maxRecDepth 8000 in
 private theorem g143 : Impossible 181 (0x8000000040208040010000200000000000, 0x1101101f0110100000000000000000) := ofCase [45,64,78,87,93,102,135] [68,76,80,88,89,90,91,92,100,104,112,116] (by decide) (by decide) h115.2
-set_option maxRecDepth 8000 in
 private theorem g137 : Impossible 181 (0x8000000040208040000000200000000000, 0x101101f0110100000000000000000) := sym_branch3 64 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g138 g142 g143
-set_option maxRecDepth 8000 in
 private theorem g144 : Impossible 181 (0x8000000040208040100000200000000000, 0x101101f0110000000000000000000) := ofCase [45,68,78,87,93,102,135] [76,80,88,89,90,91,92,100,104,112] (by decide) (by decide) h116.2
-set_option maxRecDepth 8000 in
 private theorem g126 : Impossible 181 (0x8000000040208040000000200000000000, 0x1101f0110000000000000000000) := sym_branch3 68 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g127 g137 g144
-set_option maxRecDepth 8000 in
 private theorem g145 : Impossible 181 (0x8000000040208050000000200000000000, 0x1101f0100000000000000000000) := ofCase [45,76,78,87,93,102,135] [80,88,89,90,91,92,100,104] (by decide) (by decide) h117.2
-set_option maxRecDepth 8000 in
 private theorem g106 : Impossible 181 (0x8000000040208040000000200000000000, 0x101f0100000000000000000000) := sym_branch3 76 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g107 g126 g145
-set_option maxRecDepth 8000 in
 private theorem g149 : Impossible 181 (0x200001000000140208050000001000008000000, 0x80000000101f0100000000200000000000) := ofCase [27,48,76,78,87,93,102,104,132,153] [45,80,88,89,90,91,92,100,135] (by decide) (by decide) h118.2
-set_option maxRecDepth 8000 in
 private theorem g151 : Impossible 181 (0x200001010000040208040000101000008000000, 0x80000001101f0110000000200000000000) := ofCase [27,48,56,78,87,93,102,124,132,153] [45,76,80,88,89,90,91,92,100,104,135] (by decide) (by decide) h119.2
-set_option maxRecDepth 8000 in
 private theorem g152 : Impossible 181 (0x200001000000040208040000001000008000000, 0x80100001101f0110000100200000000000) := ofCase [27,48,78,87,93,102,132,153] [45,56,76,80,88,89,90,91,92,100,104,124,135] (by decide) (by decide) h120.2
-set_option maxRecDepth 8000 in
 private theorem g153 : Impossible 181 (0x200001000000040208040000101000008000000, 0x80100001101f0110000000200000000000) := ofCase [27,48,56,78,87,93,102,132,153] [45,76,80,88,89,90,91,92,100,104,124,135] (by decide) (by decide) h121.2
-set_option maxRecDepth 8000 in
 private theorem g150 : Impossible 181 (0x200001000000040208040000001000008000000, 0x80000001101f0110000000200000000000) := sym_branch3 56 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g151 g152 g153
-set_option maxRecDepth 8000 in
 private theorem g154 : Impossible 181 (0x200001000000040208050000001000008000000, 0x80000001101f0100000000200000000000) := ofCase [27,48,76,78,87,93,102,132,153] [45,80,88,89,90,91,92,100,104,135] (by decide) (by decide) h122.2
-set_option maxRecDepth 8000 in
 private theorem g148 : Impossible 181 (0x200001000000040208040000001000008000000, 0x80000000101f0100000000200000000000) := sym_branch3 76 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g149 g150 g154
-set_option maxRecDepth 8000 in
 private theorem g157 : Impossible 181 (0x1200040000000040208040000000040009000000, 0x90000000101f0100000001200000000000) := ofCase [24,27,42,78,87,93,102,138,153,156] [45,48,80,88,89,90,91,92,100,132,135] (by decide) (by decide) h123.2
-set_option maxRecDepth 8000 in
 private theorem g158 : Impossible 181 (0x200040000000040208040000000040008000000, 0x10000090000000101f0100000001200001000000) := ofCase [27,42,78,87,93,102,138,153] [24,45,48,80,88,89,90,91,92,100,132,135,156] (by decide) (by decide) h124.2
-set_option maxRecDepth 8000 in
 private theorem g159 : Impossible 181 (0x200040000000040208040000000040009000000, 0x10000090000000101f0100000001200000000000) := ofCase [24,27,42,78,87,93,102,138,153] [45,48,80,88,89,90,91,92,100,132,135,156] (by decide) (by decide) h125.2
-set_option maxRecDepth 8000 in
 private theorem g156 : Impossible 181 (0x200040000000040208040000000040008000000, 0x90000000101f0100000001200000000000) := sym_branch3 24 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g157 g158 g159
-set_option maxRecDepth 8000 in
 private theorem g161 : Impossible 181 (0x200200000000040208040000000008008000000, 0x490000000101f0100000001240000000000) := ofCase [27,39,78,87,93,102,141,153] [42,45,48,80,88,89,90,91,92,100,132,135,138] (by decide) (by decide) h126.2
-set_option maxRecDepth 8000 in
 private theorem g162 : Impossible 181 (0x200000000000040208040000000000008000000, 0x2490000000101f0100000001248000000000) := ofCase [27,78,87,93,102,153] [39,42,45,48,80,88,89,90,91,92,100,132,135,138,141] (by decide) (by decide) h127.2
-set_option maxRecDepth 8000 in
 private theorem g163 : Impossible 181 (0x200000000000040208040000000008008000000, 0x2490000000101f0100000001240000000000) := ofCase [27,39,78,87,93,102,153] [42,45,48,80,88,89,90,91,92,100,132,135,138,141] (by decide) (by decide) h128.2
-set_option maxRecDepth 8000 in
 private theorem g160 : Impossible 181 (0x200000000000040208040000000000008000000, 0x490000000101f0100000001240000000000) := sym_branch3 39 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g161 g162 g163
-set_option maxRecDepth 8000 in
 private theorem g164 : Impossible 181 (0x200000000000040208040000000040008000000, 0x490000000101f0100000001200000000000) := ofCase [27,42,78,87,93,102,153] [45,48,80,88,89,90,91,92,100,132,135,138] (by decide) (by decide) h129.2
-set_option maxRecDepth 8000 in
 private theorem g155 : Impossible 181 (0x200000000000040208040000000000008000000, 0x90000000101f0100000001200000000000) := sym_branch3 42 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g156 g160 g164
-set_option maxRecDepth 8000 in
 private theorem g165 : Impossible 181 (0x200000000000040208040000001000008000000, 0x90000000101f0100000000200000000000) := ofCase [27,48,78,87,93,102,153] [45,80,88,89,90,91,92,100,132,135] (by decide) (by decide) h130.2
-set_option maxRecDepth 8000 in
 private theorem g147 : Impossible 181 (0x200000000000040208040000000000008000000, 0x80000000101f0100000000200000000000) := sym_branch3 48 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g148 g155 g165
-set_option maxRecDepth 8000 in
 private theorem g169 : Impossible 181 (0x1000010100040208040010100001000000000, 0x2000080000000101f0100000000200008000000) := ofCase [36,56,64,78,87,93,102,116,124,144] [27,45,80,88,89,90,91,92,100,135,153] (by decide) (by decide) h131.2
-set_option maxRecDepth 8000 in
 private theorem g170 : Impossible 181 (0x1000010000040208040000100001000000000, 0x2000080001000101f0100010000200008000000) := ofCase [36,56,78,87,93,102,124,144] [27,45,64,80,88,89,90,91,92,100,116,135,153] (by decide) (by decide) h132.2
-set_option maxRecDepth 8000 in
 private theorem g171 : Impossible 181 (0x1000010000040208040010100001000000000, 0x2000080001000101f0100000000200008000000) := ofCase [36,56,64,78,87,93,102,124,144] [27,45,80,88,89,90,91,92,100,116,135,153] (by decide) (by decide) h133.2
-set_option maxRecDepth 8000 in
 private theorem g168 : Impossible 181 (0x1000010000040208040000100001000000000, 0x2000080000000101f0100000000200008000000) := sym_branch3 64 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g169 g170 g171
-set_option maxRecDepth 8000 in
 private theorem g173 : Impossible 181 (0x1000000010040208040100000001000000000, 0x2000080100000101f0100000100200008000000) := ofCase [36,68,78,87,93,102,112,144] [27,45,56,80,88,89,90,91,92,100,124,135,153] (by decide) (by decide) h134.2
-set_option maxRecDepth 8000 in
 private theorem g174 : Impossible 181 (0x1000000000040208040000000001000000000, 0x2000080100100101f0100100100200008000000) := ofCase [36,78,87,93,102,144] [27,45,56,68,80,88,89,90,91,92,100,112,124,135,153] (by decide) (by decide) h135.2
-set_option maxRecDepth 8000 in
 private theorem g175 : Impossible 181 (0x1000000000040208040100000001000000000, 0x2000080100100101f0100000100200008000000) := ofCase [36,68,78,87,93,102,144] [27,45,56,80,88,89,90,91,92,100,112,124,135,153] (by decide) (by decide) h136.2
-set_option maxRecDepth 8000 in
 private theorem g172 : Impossible 181 (0x1000000000040208040000000001000000000, 0x2000080100000101f0100000100200008000000) := sym_branch3 68 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g173 g174 g175
-set_option maxRecDepth 8000 in
 private theorem g176 : Impossible 181 (0x1000000000040208040000100001000000000, 0x2000080100000101f0100000000200008000000) := ofCase [36,56,78,87,93,102,144] [27,45,80,88,89,90,91,92,100,124,135,153] (by decide) (by decide) h137.2
-set_option maxRecDepth 8000 in
 private theorem g167 : Impossible 181 (0x1000000000040208040000000001000000000, 0x2000080000000101f0100000000200008000000) := sym_branch3 56 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g168 g172 g176
-set_option maxRecDepth 8000 in
 private theorem g177 : Impossible 181 (0x40208040000000000000000000, 0x2010080000000101f0100000000201008000000) := ofCase [78,87,93,102] [27,36,45,80,88,89,90,91,92,100,135,144,153] (by decide) (by decide) h138.2
-set_option maxRecDepth 8000 in
 private theorem g178 : Impossible 181 (0x40208040000000001000000000, 0x2010080000000101f0100000000200008000000) := ofCase [36,78,87,93,102] [27,45,80,88,89,90,91,92,100,135,144,153] (by decide) (by decide) h139
-set_option maxRecDepth 8000 in
 private theorem g166 : Impossible 181 (0x40208040000000000000000000, 0x2000080000000101f0100000000200008000000) := sym_branch3 36 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g167 g177 g178
-set_option maxRecDepth 8000 in
 private theorem g179 : Impossible 181 (0x40208040000000000008000000, 0x2000080000000101f0100000000200000000000) := ofCase [27,78,87,93,102] [45,80,88,89,90,91,92,100,135,153] (by decide) (by decide) h144
-set_option maxRecDepth 8000 in
 private theorem g146 : Impossible 181 (0x40208040000000000000000000, 0x80000000101f0100000000200000000000) := sym_branch3 27 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g147 g166 g179
-set_option maxRecDepth 8000 in
 private theorem g180 : Impossible 181 (0x40208040000000200000000000, 0x80000000101f0100000000000000000000) := ofCase [45,78,87,93,102] [80,88,89,90,91,92,100,135] (by decide) (by decide) h153
-set_option maxRecDepth 8000 in
 private theorem g105 : Impossible 181 (0x40208040000000000000000000, 0x101f0100000000000000000000) := sym_branch3 45 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g106 g146 g180
-set_option maxRecDepth 8000 in
 private theorem g186 : Impossible 181 (0x1000020050100208010140080001000000000, 0x501f0140000000000000000000) := ofCase [36,55,66,68,76,87,93,104,112,114,125,144] [78,80,88,89,90,91,92,100,102] (by decide) (by decide) h182.2
-set_option maxRecDepth 8000 in
 private theorem g187 : Impossible 181 (0x20050100208010140080000000000000, 0x10000000000501f0140000000001000000000) := ofCase [55,66,68,76,87,93,104,112,114,125] [36,78,80,88,89,90,91,92,100,102,144] (by decide) (by decide) h183.2
-set_option maxRecDepth 8000 in
 private theorem g188 : Impossible 181 (0x20050100208010140080001000000000, 0x10000000000501f0140000000000000000000) := ofCase [36,55,66,68,76,87,93,104,112,114,125] [78,80,88,89,90,91,92,100,102,144] (by decide) (by decide) h184.2
-set_option maxRecDepth 8000 in
 private theorem g185 : Impossible 181 (0x20050100208010140080000000000000, 0x501f0140000000000000000000) := sym_branch3 36 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g186 g187 g188
-set_option maxRecDepth 8000 in
 private theorem g189 : Impossible 181 (0x20040100208010040080000000000000, 0x100501f0140100000000000000000) := ofCase [55,66,76,87,93,104,114,125] [68,78,80,88,89,90,91,92,100,102,112] (by decide) (by decide) h185.2
-set_option maxRecDepth 8000 in
 private theorem g190 : Impossible 181 (0x20040100208010140080000000000000, 0x100501f0140000000000000000000) := ofCase [55,66,68,76,87,93,104,114,125] [78,80,88,89,90,91,92,100,102,112] (by decide) (by decide) h186.2
-set_option maxRecDepth 8000 in
 private theorem g184 : Impossible 181 (0x20040100208010040080000000000000, 0x501f0140000000000000000000) := sym_branch3 68 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g185 g189 g190
-set_option maxRecDepth 8000 in
 private theorem g193 : Impossible 181 (0x40040300208018040040000000000000, 0x200000501f0140000080000000000000) := ofCase [54,66,75,76,87,93,104,105,114,126] [55,78,80,88,89,90,91,92,100,102,125] (by decide) (by decide) h187.2
-set_option maxRecDepth 8000 in
 private theorem g194 : Impossible 181 (0x40300208018040000000000000000, 0x600000501f01400000c0000000000000) := ofCase [66,75,76,87,93,104,105,114] [54,55,78,80,88,89,90,91,92,100,102,125,126] (by decide) (by decide) h188.2
-set_option maxRecDepth 8000 in
 private theorem g195 : Impossible 181 (0x40300208018040040000000000000, 0x600000501f0140000080000000000000) := ofCase [54,66,75,76,87,93,104,105,114] [55,78,80,88,89,90,91,92,100,102,125,126] (by decide) (by decide) h189.2
-set_option maxRecDepth 8000 in
 private theorem g192 : Impossible 181 (0x40300208018040000000000000000, 0x200000501f0140000080000000000000) := sym_branch3 54 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g193 g194 g195
-set_option maxRecDepth 8000 in
 private theorem g196 : Impossible 181 (0x40100208010040000000000000000, 0x200002501f0148000080000000000000) := ofCase [66,76,87,93,104,114] [55,75,78,80,88,89,90,91,92,100,102,105,125] (by decide) (by decide) h190.2
-set_option maxRecDepth 8000 in
 private theorem g197 : Impossible 181 (0x40100208018040000000000000000, 0x200002501f0140000080000000000000) := ofCase [66,75,76,87,93,104,114] [55,78,80,88,89,90,91,92,100,102,105,125] (by decide) (by decide) h191.2
-set_option maxRecDepth 8000 in
 private theorem g191 : Impossible 181 (0x40100208010040000000000000000, 0x200000501f0140000080000000000000) := sym_branch3 75 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g192 g196 g197
-set_option maxRecDepth 8000 in
 private theorem g198 : Impossible 181 (0x40100208010040080000000000000, 0x200000501f0140000000000000000000) := ofCase [55,66,76,87,93,104,114] [78,80,88,89,90,91,92,100,102,125] (by decide) (by decide) h192.2
-set_option maxRecDepth 8000 in
 private theorem g183 : Impossible 181 (0x40100208010040000000000000000, 0x501f0140000000000000000000) := sym_branch3 55 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g184 g191 g198
-set_option maxRecDepth 8000 in
 private theorem g202 : Impossible 181 (0x1400180208030005000000000000000, 0x400501f0140040000000000000000) := ofCase [60,62,76,77,87,93,103,104,118,120] [66,78,80,88,89,90,91,92,100,102,114] (by decide) (by decide) h193.2
-set_option maxRecDepth 8000 in
 private theorem g203 : Impossible 181 (0x1400100208010005000000000000000, 0x400d01f0160040000000000000000) := ofCase [60,62,76,87,93,104,118,120] [66,77,78,80,88,89,90,91,92,100,102,103,114] (by decide) (by decide) h194.2
-set_option maxRecDepth 8000 in
 private theorem g204 : Impossible 181 (0x1400100208030005000000000000000, 0x400d01f0140040000000000000000) := ofCase [60,62,76,77,87,93,104,118,120] [66,78,80,88,89,90,91,92,100,102,103,114] (by decide) (by decide) h195.2
-set_option maxRecDepth 8000 in
 private theorem g201 : Impossible 181 (0x1400100208010005000000000000000, 0x400501f0140040000000000000000) := sym_branch3 77 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g202 g203 g204
-set_option maxRecDepth 8000 in
 private theorem g206 : Impossible 181 (0x400100a0a010004000000000000000, 0x10400501f0140041000000000000000) := ofCase [62,76,85,87,93,95,104,118] [60,66,78,80,88,89,90,91,92,100,102,114,120] (by decide) (by decide) h196.2
-set_option maxRecDepth 8000 in
 private theorem g207 : Impossible 181 (0x400100208010004000000000000000, 0x10400509f2140041000000000000000) := ofCase [62,76,87,93,104,118] [60,66,78,80,85,88,89,90,91,92,95,100,102,114,120] (by decide) (by decide) h197.2
-set_option maxRecDepth 8000 in
 private theorem g208 : Impossible 181 (0x40010020a010004000000000000000, 0x10400509f0140041000000000000000) := ofCase [62,76,85,87,93,104,118] [60,66,78,80,88,89,90,91,92,95,100,102,114,120] (by decide) (by decide) h198.2
-set_option maxRecDepth 8000 in
 private theorem g205 : Impossible 181 (0x400100208010004000000000000000, 0x10400501f0140041000000000000000) := sym_branch3 85 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g206 g207 g208
-set_option maxRecDepth 8000 in
 private theorem g209 : Impossible 181 (0x400100208010005000000000000000, 0x10400501f0140040000000000000000) := ofCase [60,62,76,87,93,104,118] [66,78,80,88,89,90,91,92,100,102,114,120] (by decide) (by decide) h199.2
-set_option maxRecDepth 8000 in
 private theorem g200 : Impossible 181 (0x400100208010004000000000000000, 0x400501f0140040000000000000000) := sym_branch3 60 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g201 g205 g209
-set_option maxRecDepth 8000 in
 private theorem g212 : Impossible 181 (0x500a0a014000000000000000000, 0x4400501f0140044000000000000000) := ofCase [74,76,85,87,93,95,104,106] [62,66,78,80,88,89,90,91,92,100,102,114,118] (by decide) (by decide) h200.2
-set_option maxRecDepth 8000 in
 private theorem g213 : Impossible 181 (0x500208014000000000000000000, 0x4400509f2140044000000000000000) := ofCase [74,76,87,93,104,106] [62,66,78,80,85,88,89,90,91,92,95,100,102,114,118] (by decide) (by decide) h201.2
-set_option maxRecDepth 8000 in
 private theorem g214 : Impossible 181 (0x50020a014000000000000000000, 0x4400509f0140044000000000000000) := ofCase [74,76,85,87,93,104,106] [62,66,78,80,88,89,90,91,92,95,100,102,114,118] (by decide) (by decide) h202.2
-set_option maxRecDepth 8000 in
 private theorem g211 : Impossible 181 (0x500208014000000000000000000, 0x4400501f0140044000000000000000) := sym_branch3 85 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g212 g213 g214
-set_option maxRecDepth 8000 in
 private theorem g216 : Impossible 181 (0x10060c010000000000000000000, 0x4404501f0144044000000000000000) := ofCase [76,86,87,93,94,104] [62,66,74,78,80,88,89,90,91,92,100,102,106,114,118] (by decide) (by decide) h203.2
-set_option maxRecDepth 8000 in
 private theorem g217 : Impossible 181 (0x100208010000000000000000000, 0x4404505f4144044000000000000000) := ofCase [76,87,93,104] [62,66,74,78,80,86,88,89,90,91,92,94,100,102,106,114,118] (by decide) (by decide) h204.2
-set_option maxRecDepth 8000 in
 private theorem g218 : Impossible 181 (0x10020c010000000000000000000, 0x4404505f0144044000000000000000) := ofCase [76,86,87,93,104] [62,66,74,78,80,88,89,90,91,92,94,100,102,106,114,118] (by decide) (by decide) h205.2
-set_option maxRecDepth 8000 in
 private theorem g215 : Impossible 181 (0x100208010000000000000000000, 0x4404501f0144044000000000000000) := sym_branch3 86 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g216 g217 g218
-set_option maxRecDepth 8000 in
 private theorem g219 : Impossible 181 (0x100208014000000000000000000, 0x4404501f0140044000000000000000) := ofCase [74,76,87,93,104] [62,66,78,80,88,89,90,91,92,100,102,106,114,118] (by decide) (by decide) h206
-set_option maxRecDepth 8000 in
 private theorem g210 : Impossible 181 (0x100208010000000000000000000, 0x4400501f0140044000000000000000) := sym_branch3 74 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g211 g215 g219
-set_option maxRecDepth 8000 in
 private theorem g220 : Impossible 181 (0x100208010004000000000000000, 0x4400501f0140040000000000000000) := ofCase [62,76,87,93,104] [66,78,80,88,89,90,91,92,100,102,114,118] (by decide) (by decide) h209
-set_option maxRecDepth 8000 in
 private theorem g199 : Impossible 181 (0x100208010000000000000000000, 0x400501f0140040000000000000000) := sym_branch3 62 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g200 g210 g220
-set_option maxRecDepth 8000 in
 private theorem g221 : Impossible 181 (0x100208010040000000000000000, 0x400501f0140000000000000000000) := ofCase [66,76,87,93,104] [78,80,88,89,90,91,92,100,102,114] (by decide) (by decide) h214
-set_option maxRecDepth 8000 in
 private theorem g182 : Impossible 181 (0x100208010000000000000000000, 0x501f0140000000000000000000) := sym_branch3 66 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g183 g199 g221
-set_option maxRecDepth 8000 in
 private theorem g226 : Impossible 181 (0x18008060c020030000000000000000, 0x1501f0150000000000000000000) := ofCase [64,65,77,86,87,93,94,103,115,116] [76,78,80,88,89,90,91,92,100,102,104] (by decide) (by decide) h219.2
-set_option maxRecDepth 8000 in
 private theorem g227 : Impossible 181 (0x10008060c020010000000000000000, 0x801501f0150020000000000000000) := ofCase [64,77,86,87,93,94,103,116] [65,76,78,80,88,89,90,91,92,100,102,104,115] (by decide) (by decide) h220.2
-set_option maxRecDepth 8000 in
 private theorem g228 : Impossible 181 (0x10008060c020030000000000000000, 0x801501f0150000000000000000000) := ofCase [64,65,77,86,87,93,94,103,116] [76,78,80,88,89,90,91,92,100,102,104,115] (by decide) (by decide) h221.2
-set_option maxRecDepth 8000 in
 private theorem g225 : Impossible 181 (0x10008060c020010000000000000000, 0x1501f0150000000000000000000) := sym_branch3 65 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g226 g227 g228
-set_option maxRecDepth 8000 in
 private theorem g230 : Impossible 181 (0x108060c021000000000000000000, 0x1001501f0150010000000000000000) := ofCase [72,77,86,87,93,94,103,108] [64,76,78,80,88,89,90,91,92,100,102,104,116] (by decide) (by decide) h222.2
-set_option maxRecDepth 8000 in
 private theorem g231 : Impossible 181 (0x8060c020000000000000000000, 0x1011501f0151010000000000000000) := ofCase [77,86,87,93,94,103] [64,72,76,78,80,88,89,90,91,92,100,102,104,108,116] (by decide) (by decide) h223.2
-set_option maxRecDepth 8000 in
 private theorem g232 : Impossible 181 (0x8060c021000000000000000000, 0x1011501f0150010000000000000000) := ofCase [72,77,86,87,93,94,103] [64,76,78,80,88,89,90,91,92,100,102,104,108,116] (by decide) (by decide) h224.2
-set_option maxRecDepth 8000 in
 private theorem g229 : Impossible 181 (0x8060c020000000000000000000, 0x1001501f0150010000000000000000) := sym_branch3 72 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g230 g231 g232
-set_option maxRecDepth 8000 in
 private theorem g233 : Impossible 181 (0x8060c020010000000000000000, 0x1001501f0150000000000000000000) := ofCase [64,77,86,87,93,94,103] [76,78,80,88,89,90,91,92,100,102,104,116] (by decide) (by decide) h225.2
-set_option maxRecDepth 8000 in
 private theorem g224 : Impossible 181 (0x8060c020000000000000000000, 0x1501f0150000000000000000000) := sym_branch3 64 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g225 g229 g233
-set_option maxRecDepth 8000 in
 private theorem g236 : Impossible 181 (0x10000020060c008000010000000000000, 0x1d01f0170000000000000000000) := ofCase [52,75,86,87,93,94,105,128] [76,77,78,80,88,89,90,91,92,100,102,103,104] (by decide) (by decide) h226.2
-set_option maxRecDepth 8000 in
 private theorem g237 : Impossible 181 (0x20060c008000000000000000000, 0x1000001d01f0170000010000000000000) := ofCase [75,86,87,93,94,105] [52,76,77,78,80,88,89,90,91,92,100,102,103,104,128] (by decide) (by decide) h227.2
-set_option maxRecDepth 8000 in
 private theorem g238 : Impossible 181 (0x20060c008000010000000000000, 0x1000001d01f0170000000000000000000) := ofCase [52,75,86,87,93,94,105] [76,77,78,80,88,89,90,91,92,100,102,103,104,128] (by decide) (by decide) h228.2
-set_option maxRecDepth 8000 in
 private theorem g235 : Impossible 181 (0x20060c008000000000000000000, 0x1d01f0170000000000000000000) := sym_branch3 52 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g236 g237 g238
-set_option maxRecDepth 8000 in
 private theorem g240 : Impossible 181 (0x40060c004000000000000000000, 0x3d01f0178000000000000000000) := ofCase [74,86,87,93,94,106] [75,76,77,78,80,88,89,90,91,92,100,102,103,104,105] (by decide) (by decide) h229.2
-set_option maxRecDepth 8000 in
 private theorem g241 : Impossible 181 (0x60c000000000000000000000, 0x7d01f017c000000000000000000) := ofCase [86,87,93,94] [74,75,76,77,78,80,88,89,90,91,92,100,102,103,104,105,106] (by decide) (by decide) h230
-set_option maxRecDepth 8000 in
 private theorem g242 : Impossible 181 (0x60c004000000000000000000, 0x7d01f0178000000000000000000) := ofCase [74,86,87,93,94] [75,76,77,78,80,88,89,90,91,92,100,102,103,104,105,106] (by decide) (by decide) h239.2
-set_option maxRecDepth 8000 in
 private theorem g239 : Impossible 181 (0x60c000000000000000000000, 0x3d01f0178000000000000000000) := sym_branch3 74 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g240 g241 g242
-set_option maxRecDepth 8000 in
 private theorem g243 : Impossible 181 (0x60c008000000000000000000, 0x3d01f0170000000000000000000) := ofCase [75,86,87,93,94] [76,77,78,80,88,89,90,91,92,100,102,103,104,105] (by decide) (by decide) h240.2
-set_option maxRecDepth 8000 in
 private theorem g234 : Impossible 181 (0x60c000000000000000000000, 0x1d01f0170000000000000000000) := sym_branch3 75 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g235 g239 g243
-set_option maxRecDepth 8000 in
 private theorem g244 : Impossible 181 (0x60c020000000000000000000, 0x1d01f0150000000000000000000) := ofCase [77,86,87,93,94] [76,78,80,88,89,90,91,92,100,102,103,104] (by decide) (by decide) h241.2
-set_option maxRecDepth 8000 in
 private theorem g223 : Impossible 181 (0x60c000000000000000000000, 0x1501f0150000000000000000000) := sym_branch3 77 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g224 g234 g244
-set_option maxRecDepth 8000 in
 private theorem g248 : Impossible 181 (0x110004208400110000000000000000, 0x1505f4150000000000000000000) := ofCase [64,68,82,87,93,98,112,116] [76,78,80,86,88,89,90,91,92,94,100,102,104] (by decide) (by decide) h242.2
-set_option maxRecDepth 8000 in
 private theorem g249 : Impossible 181 (0x10004208400100000000000000000, 0x1001505f4150010000000000000000) := ofCase [68,82,87,93,98,112] [64,76,78,80,86,88,89,90,91,92,94,100,102,104,116] (by decide) (by decide) h243.2
-set_option maxRecDepth 8000 in
 private theorem g250 : Impossible 181 (0x10004208400110000000000000000, 0x1001505f4150000000000000000000) := ofCase [64,68,82,87,93,98,112] [76,78,80,86,88,89,90,91,92,94,100,102,104,116] (by decide) (by decide) h244.2
-set_option maxRecDepth 8000 in
 private theorem g247 : Impossible 181 (0x10004208400100000000000000000, 0x1505f4150000000000000000000) := sym_branch3 64 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g248 g249 g250
-set_option maxRecDepth 8000 in
 private theorem g252 : Impossible 181 (0x100004208400010000000000000000, 0x101505f4150100000000000000000) := ofCase [64,82,87,93,98,116] [68,76,78,80,86,88,89,90,91,92,94,100,102,104,112] (by decide) (by decide) h245.2
-set_option maxRecDepth 8000 in
 private theorem g253 : Impossible 181 (0x4208400000000000000000000, 0x1101505f4150110000000000000000) := ofCase [82,87,93,98] [64,68,76,78,80,86,88,89,90,91,92,94,100,102,104,112,116] (by decide) (by decide) h246
-set_option maxRecDepth 8000 in
 private theorem g254 : Impossible 181 (0x4208400010000000000000000, 0x1101505f4150100000000000000000) := ofCase [64,82,87,93,98] [68,76,78,80,86,88,89,90,91,92,94,100,102,104,112,116] (by decide) (by decide) h251.2
-set_option maxRecDepth 8000 in
 private theorem g251 : Impossible 181 (0x4208400000000000000000000, 0x101505f4150100000000000000000) := sym_branch3 64 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g252 g253 g254
-set_option maxRecDepth 8000 in
 private theorem g255 : Impossible 181 (0x4208400100000000000000000, 0x101505f4150000000000000000000) := ofCase [68,82,87,93,98] [76,78,80,86,88,89,90,91,92,94,100,102,104,112] (by decide) (by decide) h252
-set_option maxRecDepth 8000 in
 private theorem g246 : Impossible 181 (0x4208400000000000000000000, 0x1505f4150000000000000000000) := sym_branch3 68 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g247 g251 g255
-set_option maxRecDepth 8000 in
 private theorem g258 : Impossible 181 (0x801209002000000000000000000, 0x1545f4550000000000000000000) := ofCase [73,84,87,93,96,107] [76,78,80,82,86,88,89,90,91,92,94,98,100,102,104] (by decide) (by decide) h255.2
-set_option maxRecDepth 8000 in
 private theorem g259 : Impossible 181 (0x1209000000000000000000000, 0x9545f4552000000000000000000) := ofCase [84,87,93,96] [73,76,78,80,82,86,88,89,90,91,92,94,98,100,102,104,107] (by decide) (by decide) h256
-set_option maxRecDepth 8000 in
 private theorem g260 : Impossible 181 (0x1209002000000000000000000, 0x9545f4550000000000000000000) := ofCase [73,84,87,93,96] [76,78,80,82,86,88,89,90,91,92,94,98,100,102,104,107] (by decide) (by decide) h267.2
-set_option maxRecDepth 8000 in
 private theorem g257 : Impossible 181 (0x1209000000000000000000000, 0x1545f4550000000000000000000) := sym_branch3 73 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g258 g259 g260
-set_option maxRecDepth 8000 in
 private theorem g261 : Impossible 181 (0x208000000000000000000000, 0x1555f5550000000000000000000) := ofCase [87,93] [76,78,80,82,84,86,88,89,90,91,92,94,96,98,100,102,104] (by decide) (by decide) h268.2
-set_option maxRecDepth 8000 in
 private theorem g262 : Impossible 181 (0x209000000000000000000000, 0x1555f4550000000000000000000) := ofCase [84,87,93] [76,78,80,82,86,88,89,90,91,92,94,96,98,100,102,104] (by decide) (by decide) h269
-set_option maxRecDepth 8000 in
 private theorem g256 : Impossible 181 (0x208000000000000000000000, 0x1545f4550000000000000000000) := sym_branch3 84 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g257 g261 g262
-set_option maxRecDepth 8000 in
 private theorem g263 : Impossible 181 (0x208400000000000000000000, 0x1545f4150000000000000000000) := ofCase [82,87,93] [76,78,80,86,88,89,90,91,92,94,98,100,102,104] (by decide) (by decide) h296
-set_option maxRecDepth 8000 in
 private theorem g245 : Impossible 181 (0x208000000000000000000000, 0x1505f4150000000000000000000) := sym_branch3 82 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g246 g256 g263
-set_option maxRecDepth 8000 in
 private theorem g264 : Impossible 181 (0x20c000000000000000000000, 0x1505f0150000000000000000000) := ofCase [86,87,93] [76,78,80,88,89,90,91,92,94,100,102,104] (by decide) (by decide) h343
-set_option maxRecDepth 8000 in
 private theorem g222 : Impossible 181 (0x208000000000000000000000, 0x1501f0150000000000000000000) := sym_branch3 86 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g223 g245 g264
-set_option maxRecDepth 8000 in
 private theorem g265 : Impossible 181 (0x208010000000000000000000, 0x1501f0140000000000000000000) := ofCase [76,87,93] [78,80,88,89,90,91,92,100,102,104] (by decide) (by decide) h410
-set_option maxRecDepth 8000 in
 private theorem g181 : Impossible 181 (0x208000000000000000000000, 0x501f0140000000000000000000) := sym_branch3 76 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g182 g222 g265
-set_option maxRecDepth 8000 in
 private theorem g266 : Impossible 181 (0x208040000000000000000000, 0x501f0100000000000000000000) := ofCase [78,87,93] [80,88,89,90,91,92,100,102] (by decide) (by decide) h469
-set_option maxRecDepth 8000 in
 private theorem g104 : Impossible 181 (0x208000000000000000000000, 0x101f0100000000000000000000) := sym_branch3 78 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g105 g181 g266
-set_option maxRecDepth 8000 in
 private theorem g267 : Impossible 181 (0x208100000000000000000000, 0x101f0000000000000000000000) := ofCase [80,87,93] [88,89,90,91,92,100] (by decide) (by decide) h568
-set_option maxRecDepth 8000 in
 private theorem g0 : Impossible 181 (0x208000000000000000000000, 0x1f0000000000000000000000) := sym_branch3 80 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g1 g104 g267
 
  theorem result : ∀ c : Nat → Bool, c 87 = true → c 93 = true → (∀ q, 87 < q → q < 93 → c q = false) → Goal 181 c := goalFromRoot g0
@@ -2603,6 +2339,9 @@ private lemma checked (mask fuel : Nat) (s : St) (ok : check mask fuel s = true)
         exact ih _ ok c hn (fitsL hn f ((show t = pick mask (rest s) by have := of_decide_eq_true bit; omega) ▸ hr))
       · exact bb _ (ih _ (Bool.and_eq_true_iff.mp ok).1) (ih _ (Bool.and_eq_true_iff.mp ok).2)
 
+private def mk (s : St) (mask fuel : Nat) (ok : check mask fuel s = true := by decide +kernel) :
+    {s : St // Closed s} := ⟨s, checked mask fuel s ok⟩
+
 private def initial : St := ⟨0,0x84210842108421084210842108421084210842108421084210842108421084210842108421084210842108421084210842108421084210842108421084210842108421084210842108421084210842108421084210842108421084210842108421084210842108421084210842108421,high⟩
 private def insertKnown (s : St) (p : Nat) :=
   if s.a.testBit (5*p) then left s p else {s with a := 0}
@@ -2653,7 +2392,6 @@ private lemma ofCase (rs bs : List Nat) {r b : Nat}
     have hfalse := hs.2 p (of_decide_eq_true hlt) (by simpa [AtBit,Bit] using hbit)
     exact Bool.false_ne_true (hfalse.symm.trans red.2)
 
-set_option maxRecDepth 8000 in
 private theorem goalFromRoot (root : Impossible 180 (0x204000000000000000000000, 0x1f8000000000000000000000)) :
     ∀ c : Nat → Bool, c 86 = true → c 93 = true →
     (∀ q, 86 < q → q < 93 → c q = false) → Goal 180 c := by
@@ -3494,487 +3232,487 @@ private def s801 := left s800 110
 private def s802 := right s800 110
 private def s803 := right s793 103
 private def s804 := right s792 64
-private def h0 : {s : St // Closed s} := ⟨s0, checked rule1 70 _ (by decide +kernel)⟩
-private def h1 : {s : St // Closed s} := ⟨s1, checked rule1 70 _ (by decide +kernel)⟩
-private def h2 : {s : St // Closed s} := ⟨s2, checked rule1 70 _ (by decide +kernel)⟩
-private def h3 : {s : St // Closed s} := ⟨s3, checked rule1 70 _ (by decide +kernel)⟩
-private def h4 : {s : St // Closed s} := ⟨s4, checked rule1 70 _ (by decide +kernel)⟩
-private def h5 : {s : St // Closed s} := ⟨s5, checked rule1 70 _ (by decide +kernel)⟩
-private def h6 : {s : St // Closed s} := ⟨s6, checked rule1 70 _ (by decide +kernel)⟩
-private def h7 : {s : St // Closed s} := ⟨s7, checked rule1 70 _ (by decide +kernel)⟩
-private def h8 : {s : St // Closed s} := ⟨s8, checked rule1 70 _ (by decide +kernel)⟩
-private def h9 : {s : St // Closed s} := ⟨s9, checked rule1 70 _ (by decide +kernel)⟩
-private def h10 : {s : St // Closed s} := ⟨s10, checked rule1 70 _ (by decide +kernel)⟩
-private def h11 : {s : St // Closed s} := ⟨s11, checked rule1 70 _ (by decide +kernel)⟩
-private def h12 : {s : St // Closed s} := ⟨s12, checked rule1 70 _ (by decide +kernel)⟩
-private def h13 : {s : St // Closed s} := ⟨s13, checked rule1 70 _ (by decide +kernel)⟩
-private def h14 : {s : St // Closed s} := ⟨s14, checked rule1 70 _ (by decide +kernel)⟩
-private def h15 : {s : St // Closed s} := ⟨s15, checked rule1 70 _ (by decide +kernel)⟩
-private def h16 : {s : St // Closed s} := ⟨s16, checked rule1 70 _ (by decide +kernel)⟩
-private def h17 : {s : St // Closed s} := ⟨s17, checked rule1 70 _ (by decide +kernel)⟩
-private def h18 : {s : St // Closed s} := ⟨s18, checked rule1 70 _ (by decide +kernel)⟩
-private def h19 : {s : St // Closed s} := ⟨s19, checked rule1 70 _ (by decide +kernel)⟩
-private def h20 : {s : St // Closed s} := ⟨s20, checked rule1 70 _ (by decide +kernel)⟩
-private def h21 : {s : St // Closed s} := ⟨s21, checked rule27 70 _ (by decide +kernel)⟩
-private def h22 : {s : St // Closed s} := ⟨s22, checked rule27 70 _ (by decide +kernel)⟩
-private def h23 : {s : St // Closed s} := ⟨s23, checked rule1 70 _ (by decide +kernel)⟩
-private def h24 : {s : St // Closed s} := ⟨s24, checked rule1 70 _ (by decide +kernel)⟩
-private def h25 : {s : St // Closed s} := ⟨s25, checked rule1 70 _ (by decide +kernel)⟩
-private def h26 : {s : St // Closed s} := ⟨s26, checked rule1 70 _ (by decide +kernel)⟩
-private def h27 : {s : St // Closed s} := ⟨s27, checked rule1 70 _ (by decide +kernel)⟩
-private def h28 : {s : St // Closed s} := ⟨s28, checked rule1 70 _ (by decide +kernel)⟩
-private def h29 : {s : St // Closed s} := ⟨s29, checked rule27 70 _ (by decide +kernel)⟩
-private def h30 : {s : St // Closed s} := ⟨s30, checked rule29 70 _ (by decide +kernel)⟩
-private def h31 : {s : St // Closed s} := ⟨s31, checked rule27 70 _ (by decide +kernel)⟩
-private def h32 : {s : St // Closed s} := ⟨s32, checked rule26 70 _ (by decide +kernel)⟩
-private def h33 : {s : St // Closed s} := ⟨s33, checked rule1 70 _ (by decide +kernel)⟩
-private def h34 : {s : St // Closed s} := ⟨s34, checked rule45 70 _ (by decide +kernel)⟩
-private def h35 : {s : St // Closed s} := ⟨s35, checked rule45 70 _ (by decide +kernel)⟩
-private def h36 : {s : St // Closed s} := ⟨s36, checked rule27 70 _ (by decide +kernel)⟩
-private def h37 : {s : St // Closed s} := ⟨s37, checked rule45 70 _ (by decide +kernel)⟩
-private def h38 : {s : St // Closed s} := ⟨s38, checked rule1 70 _ (by decide +kernel)⟩
-private def h39 : {s : St // Closed s} := ⟨s39, checked rule1 70 _ (by decide +kernel)⟩
-private def h40 : {s : St // Closed s} := ⟨s40, checked rule1 70 _ (by decide +kernel)⟩
-private def h41 : {s : St // Closed s} := ⟨s41, checked rule28 70 _ (by decide +kernel)⟩
-private def h42 : {s : St // Closed s} := ⟨s42, checked rule1 70 _ (by decide +kernel)⟩
-private def h43 : {s : St // Closed s} := ⟨s43, checked rule1 70 _ (by decide +kernel)⟩
-private def h44 : {s : St // Closed s} := ⟨s44, checked rule27 70 _ (by decide +kernel)⟩
-private def h45 : {s : St // Closed s} := ⟨s45, checked rule1 70 _ (by decide +kernel)⟩
-private def h46 : {s : St // Closed s} := ⟨s46, checked rule26 70 _ (by decide +kernel)⟩
-private def h47 : {s : St // Closed s} := ⟨s47, checked rule28 70 _ (by decide +kernel)⟩
-private def h48 : {s : St // Closed s} := ⟨s48, checked rule1 70 _ (by decide +kernel)⟩
-private def h49 : {s : St // Closed s} := ⟨s49, checked rule32 70 _ (by decide +kernel)⟩
-private def h50 : {s : St // Closed s} := ⟨s50, checked rule28 70 _ (by decide +kernel)⟩
-private def h51 : {s : St // Closed s} := ⟨s51, checked rule1 70 _ (by decide +kernel)⟩
-private def h52 : {s : St // Closed s} := ⟨s52, checked rule43 70 _ (by decide +kernel)⟩
-private def h53 : {s : St // Closed s} := ⟨s53, checked rule26 70 _ (by decide +kernel)⟩
-private def h54 : {s : St // Closed s} := ⟨s54, checked rule43 70 _ (by decide +kernel)⟩
-private def h55 : {s : St // Closed s} := ⟨s55, checked rule1 70 _ (by decide +kernel)⟩
-private def h56 : {s : St // Closed s} := ⟨s56, checked rule1 70 _ (by decide +kernel)⟩
-private def h57 : {s : St // Closed s} := ⟨s57, checked rule1 70 _ (by decide +kernel)⟩
-private def h58 : {s : St // Closed s} := ⟨s58, checked rule25 70 _ (by decide +kernel)⟩
-private def h59 : {s : St // Closed s} := ⟨s59, checked rule1 70 _ (by decide +kernel)⟩
-private def h60 : {s : St // Closed s} := ⟨s60, checked rule1 70 _ (by decide +kernel)⟩
-private def h61 : {s : St // Closed s} := ⟨s61, checked rule27 70 _ (by decide +kernel)⟩
-private def h62 : {s : St // Closed s} := ⟨s62, checked rule1 70 _ (by decide +kernel)⟩
-private def h63 : {s : St // Closed s} := ⟨s63, checked rule1 70 _ (by decide +kernel)⟩
-private def h64 : {s : St // Closed s} := ⟨s64, checked rule1 70 _ (by decide +kernel)⟩
-private def h65 : {s : St // Closed s} := ⟨s65, checked rule29 70 _ (by decide +kernel)⟩
-private def h66 : {s : St // Closed s} := ⟨s66, checked rule1 70 _ (by decide +kernel)⟩
-private def h67 : {s : St // Closed s} := ⟨s67, checked rule1 70 _ (by decide +kernel)⟩
-private def h68 : {s : St // Closed s} := ⟨s68, checked rule1 70 _ (by decide +kernel)⟩
-private def h69 : {s : St // Closed s} := ⟨s69, checked rule28 70 _ (by decide +kernel)⟩
-private def h70 : {s : St // Closed s} := ⟨s70, checked rule1 70 _ (by decide +kernel)⟩
-private def h71 : {s : St // Closed s} := ⟨s71, checked rule1 70 _ (by decide +kernel)⟩
-private def h72 : {s : St // Closed s} := ⟨s72, checked rule26 70 _ (by decide +kernel)⟩
-private def h73 : {s : St // Closed s} := ⟨s73, checked rule49 70 _ (by decide +kernel)⟩
-private def h74 : {s : St // Closed s} := ⟨s74, checked rule26 70 _ (by decide +kernel)⟩
-private def h75 : {s : St // Closed s} := ⟨s75, checked rule25 70 _ (by decide +kernel)⟩
-private def h76 : {s : St // Closed s} := ⟨s76, checked rule29 70 _ (by decide +kernel)⟩
-private def h77 : {s : St // Closed s} := ⟨s77, checked rule27 70 _ (by decide +kernel)⟩
-private def h78 : {s : St // Closed s} := ⟨s78, checked rule26 70 _ (by decide +kernel)⟩
-private def h79 : {s : St // Closed s} := ⟨s79, checked rule26 70 _ (by decide +kernel)⟩
-private def h80 : {s : St // Closed s} := ⟨s80, checked rule1 70 _ (by decide +kernel)⟩
-private def h81 : {s : St // Closed s} := ⟨s81, checked rule25 70 _ (by decide +kernel)⟩
-private def h82 : {s : St // Closed s} := ⟨s82, checked rule1 70 _ (by decide +kernel)⟩
-private def h83 : {s : St // Closed s} := ⟨s83, checked rule25 70 _ (by decide +kernel)⟩
-private def h84 : {s : St // Closed s} := ⟨s84, checked rule27 70 _ (by decide +kernel)⟩
-private def h85 : {s : St // Closed s} := ⟨s85, checked rule25 70 _ (by decide +kernel)⟩
-private def h86 : {s : St // Closed s} := ⟨s86, checked rule26 70 _ (by decide +kernel)⟩
-private def h87 : {s : St // Closed s} := ⟨s87, checked rule25 70 _ (by decide +kernel)⟩
-private def h88 : {s : St // Closed s} := ⟨s88, checked rule1 70 _ (by decide +kernel)⟩
-private def h89 : {s : St // Closed s} := ⟨s89, checked rule26 70 _ (by decide +kernel)⟩
-private def h90 : {s : St // Closed s} := ⟨s90, checked rule25 70 _ (by decide +kernel)⟩
-private def h91 : {s : St // Closed s} := ⟨s91, checked rule46 70 _ (by decide +kernel)⟩
-private def h92 : {s : St // Closed s} := ⟨s92, checked rule29 70 _ (by decide +kernel)⟩
-private def h93 : {s : St // Closed s} := ⟨s93, checked rule30 70 _ (by decide +kernel)⟩
-private def h94 : {s : St // Closed s} := ⟨s94, checked rule47 70 _ (by decide +kernel)⟩
-private def h95 : {s : St // Closed s} := ⟨s95, checked rule1 70 _ (by decide +kernel)⟩
-private def h96 : {s : St // Closed s} := ⟨s96, checked rule32 70 _ (by decide +kernel)⟩
-private def h97 : {s : St // Closed s} := ⟨s97, checked rule31 70 _ (by decide +kernel)⟩
-private def h98 : {s : St // Closed s} := ⟨s98, checked rule29 70 _ (by decide +kernel)⟩
-private def h99 : {s : St // Closed s} := ⟨s99, checked rule32 70 _ (by decide +kernel)⟩
-private def h100 : {s : St // Closed s} := ⟨s100, checked rule32 70 _ (by decide +kernel)⟩
-private def h101 : {s : St // Closed s} := ⟨s101, checked rule48 70 _ (by decide +kernel)⟩
-private def h102 : {s : St // Closed s} := ⟨s102, checked rule1 70 _ (by decide +kernel)⟩
-private def h104 : {s : St // Closed s} := ⟨s104, checked rule23 70 _ (by decide +kernel)⟩
-private def h105 : {s : St // Closed s} := ⟨s105, checked rule47 70 _ (by decide +kernel)⟩
-private def h107 : {s : St // Closed s} := ⟨s107, checked rule30 70 _ (by decide +kernel)⟩
-private def h108 : {s : St // Closed s} := ⟨s108, checked rule29 70 _ (by decide +kernel)⟩
-private def h110 : {s : St // Closed s} := ⟨s110, checked rule26 70 _ (by decide +kernel)⟩
-private def h112 : {s : St // Closed s} := ⟨s112, checked rule31 70 _ (by decide +kernel)⟩
-private def h114 : {s : St // Closed s} := ⟨s114, checked rule30 70 _ (by decide +kernel)⟩
-private def h115 : {s : St // Closed s} := ⟨s115, checked rule31 70 _ (by decide +kernel)⟩
-private def h116 : {s : St // Closed s} := ⟨s116, checked rule1 70 _ (by decide +kernel)⟩
-private def h117 : {s : St // Closed s} := ⟨s117, checked rule1 70 _ (by decide +kernel)⟩
-private def h118 : {s : St // Closed s} := ⟨s118, checked rule1 70 _ (by decide +kernel)⟩
-private def h119 : {s : St // Closed s} := ⟨s119, checked rule1 70 _ (by decide +kernel)⟩
-private def h120 : {s : St // Closed s} := ⟨s120, checked rule31 70 _ (by decide +kernel)⟩
-private def h121 : {s : St // Closed s} := ⟨s121, checked rule27 70 _ (by decide +kernel)⟩
-private def h122 : {s : St // Closed s} := ⟨s122, checked rule27 70 _ (by decide +kernel)⟩
-private def h123 : {s : St // Closed s} := ⟨s123, checked rule28 70 _ (by decide +kernel)⟩
-private def h124 : {s : St // Closed s} := ⟨s124, checked rule43 70 _ (by decide +kernel)⟩
-private def h125 : {s : St // Closed s} := ⟨s125, checked rule28 70 _ (by decide +kernel)⟩
-private def h126 : {s : St // Closed s} := ⟨s126, checked rule28 70 _ (by decide +kernel)⟩
-private def h127 : {s : St // Closed s} := ⟨s127, checked rule28 70 _ (by decide +kernel)⟩
-private def h129 : {s : St // Closed s} := ⟨s129, checked rule27 70 _ (by decide +kernel)⟩
-private def h130 : {s : St // Closed s} := ⟨s130, checked rule27 70 _ (by decide +kernel)⟩
-private def h131 : {s : St // Closed s} := ⟨s131, checked rule28 70 _ (by decide +kernel)⟩
-private def h132 : {s : St // Closed s} := ⟨s132, checked rule43 70 _ (by decide +kernel)⟩
-private def h133 : {s : St // Closed s} := ⟨s133, checked rule27 70 _ (by decide +kernel)⟩
-private def h135 : {s : St // Closed s} := ⟨s135, checked rule27 70 _ (by decide +kernel)⟩
-private def h137 : {s : St // Closed s} := ⟨s137, checked rule26 70 _ (by decide +kernel)⟩
-private def h138 : {s : St // Closed s} := ⟨s138, checked rule26 70 _ (by decide +kernel)⟩
-private def h139 : {s : St // Closed s} := ⟨s139, checked rule1 70 _ (by decide +kernel)⟩
-private def h140 : {s : St // Closed s} := ⟨s140, checked rule1 70 _ (by decide +kernel)⟩
-private def h141 : {s : St // Closed s} := ⟨s141, checked rule1 70 _ (by decide +kernel)⟩
-private def h142 : {s : St // Closed s} := ⟨s142, checked rule45 70 _ (by decide +kernel)⟩
-private def h143 : {s : St // Closed s} := ⟨s143, checked rule28 70 _ (by decide +kernel)⟩
-private def h144 : {s : St // Closed s} := ⟨s144, checked rule31 70 _ (by decide +kernel)⟩
-private def h145 : {s : St // Closed s} := ⟨s145, checked rule1 70 _ (by decide +kernel)⟩
-private def h146 : {s : St // Closed s} := ⟨s146, checked rule32 70 _ (by decide +kernel)⟩
-private def h147 : {s : St // Closed s} := ⟨s147, checked rule27 70 _ (by decide +kernel)⟩
-private def h148 : {s : St // Closed s} := ⟨s148, checked rule25 70 _ (by decide +kernel)⟩
-private def h149 : {s : St // Closed s} := ⟨s149, checked rule25 70 _ (by decide +kernel)⟩
-private def h150 : {s : St // Closed s} := ⟨s150, checked rule43 70 _ (by decide +kernel)⟩
-private def h151 : {s : St // Closed s} := ⟨s151, checked rule28 70 _ (by decide +kernel)⟩
-private def h152 : {s : St // Closed s} := ⟨s152, checked rule27 70 _ (by decide +kernel)⟩
-private def h153 : {s : St // Closed s} := ⟨s153, checked rule29 70 _ (by decide +kernel)⟩
-private def h154 : {s : St // Closed s} := ⟨s154, checked rule1 70 _ (by decide +kernel)⟩
-private def h155 : {s : St // Closed s} := ⟨s155, checked rule29 70 _ (by decide +kernel)⟩
-private def h156 : {s : St // Closed s} := ⟨s156, checked rule46 70 _ (by decide +kernel)⟩
-private def h157 : {s : St // Closed s} := ⟨s157, checked rule43 70 _ (by decide +kernel)⟩
-private def h158 : {s : St // Closed s} := ⟨s158, checked rule43 70 _ (by decide +kernel)⟩
-private def h159 : {s : St // Closed s} := ⟨s159, checked rule29 70 _ (by decide +kernel)⟩
-private def h160 : {s : St // Closed s} := ⟨s160, checked rule26 70 _ (by decide +kernel)⟩
-private def h161 : {s : St // Closed s} := ⟨s161, checked rule26 70 _ (by decide +kernel)⟩
-private def h163 : {s : St // Closed s} := ⟨s163, checked rule27 70 _ (by decide +kernel)⟩
-private def h165 : {s : St // Closed s} := ⟨s165, checked rule29 70 _ (by decide +kernel)⟩
-private def h167 : {s : St // Closed s} := ⟨s167, checked rule25 70 _ (by decide +kernel)⟩
-private def h168 : {s : St // Closed s} := ⟨s168, checked rule31 70 _ (by decide +kernel)⟩
-private def h169 : {s : St // Closed s} := ⟨s169, checked rule47 70 _ (by decide +kernel)⟩
-private def h171 : {s : St // Closed s} := ⟨s171, checked rule29 70 _ (by decide +kernel)⟩
-private def h173 : {s : St // Closed s} := ⟨s173, checked rule30 70 _ (by decide +kernel)⟩
-private def h174 : {s : St // Closed s} := ⟨s174, checked rule28 70 _ (by decide +kernel)⟩
-private def h177 : {s : St // Closed s} := ⟨s177, checked rule28 70 _ (by decide +kernel)⟩
-private def h179 : {s : St // Closed s} := ⟨s179, checked rule28 70 _ (by decide +kernel)⟩
-private def h180 : {s : St // Closed s} := ⟨s180, checked rule47 70 _ (by decide +kernel)⟩
-private def h183 : {s : St // Closed s} := ⟨s183, checked rule26 70 _ (by decide +kernel)⟩
-private def h184 : {s : St // Closed s} := ⟨s184, checked rule44 70 _ (by decide +kernel)⟩
-private def h187 : {s : St // Closed s} := ⟨s187, checked rule27 70 _ (by decide +kernel)⟩
-private def h188 : {s : St // Closed s} := ⟨s188, checked rule29 70 _ (by decide +kernel)⟩
-private def h189 : {s : St // Closed s} := ⟨s189, checked rule1 70 _ (by decide +kernel)⟩
-private def h192 : {s : St // Closed s} := ⟨s192, checked rule30 70 _ (by decide +kernel)⟩
-private def h194 : {s : St // Closed s} := ⟨s194, checked rule30 70 _ (by decide +kernel)⟩
-private def h196 : {s : St // Closed s} := ⟨s196, checked rule32 70 _ (by decide +kernel)⟩
-private def h197 : {s : St // Closed s} := ⟨s197, checked rule28 70 _ (by decide +kernel)⟩
-private def h200 : {s : St // Closed s} := ⟨s200, checked rule30 70 _ (by decide +kernel)⟩
-private def h202 : {s : St // Closed s} := ⟨s202, checked rule43 70 _ (by decide +kernel)⟩
-private def h203 : {s : St // Closed s} := ⟨s203, checked rule28 70 _ (by decide +kernel)⟩
-private def h204 : {s : St // Closed s} := ⟨s204, checked rule28 70 _ (by decide +kernel)⟩
-private def h207 : {s : St // Closed s} := ⟨s207, checked rule29 70 _ (by decide +kernel)⟩
-private def h209 : {s : St // Closed s} := ⟨s209, checked rule26 70 _ (by decide +kernel)⟩
-private def h212 : {s : St // Closed s} := ⟨s212, checked rule31 70 _ (by decide +kernel)⟩
-private def h214 : {s : St // Closed s} := ⟨s214, checked rule31 70 _ (by decide +kernel)⟩
-private def h215 : {s : St // Closed s} := ⟨s215, checked rule26 70 _ (by decide +kernel)⟩
-private def h217 : {s : St // Closed s} := ⟨s217, checked rule1 70 _ (by decide +kernel)⟩
-private def h218 : {s : St // Closed s} := ⟨s218, checked rule26 70 _ (by decide +kernel)⟩
-private def h221 : {s : St // Closed s} := ⟨s221, checked rule32 70 _ (by decide +kernel)⟩
-private def h223 : {s : St // Closed s} := ⟨s223, checked rule28 70 _ (by decide +kernel)⟩
-private def h224 : {s : St // Closed s} := ⟨s224, checked rule28 70 _ (by decide +kernel)⟩
-private def h227 : {s : St // Closed s} := ⟨s227, checked rule31 70 _ (by decide +kernel)⟩
-private def h229 : {s : St // Closed s} := ⟨s229, checked rule1 70 _ (by decide +kernel)⟩
-private def h230 : {s : St // Closed s} := ⟨s230, checked rule47 70 _ (by decide +kernel)⟩
-private def h233 : {s : St // Closed s} := ⟨s233, checked rule26 70 _ (by decide +kernel)⟩
-private def h235 : {s : St // Closed s} := ⟨s235, checked rule28 70 _ (by decide +kernel)⟩
-private def h236 : {s : St // Closed s} := ⟨s236, checked rule29 70 _ (by decide +kernel)⟩
-private def h237 : {s : St // Closed s} := ⟨s237, checked rule1 70 _ (by decide +kernel)⟩
-private def h240 : {s : St // Closed s} := ⟨s240, checked rule26 70 _ (by decide +kernel)⟩
-private def h243 : {s : St // Closed s} := ⟨s243, checked rule27 70 _ (by decide +kernel)⟩
-private def h245 : {s : St // Closed s} := ⟨s245, checked rule30 70 _ (by decide +kernel)⟩
-private def h247 : {s : St // Closed s} := ⟨s247, checked rule47 70 _ (by decide +kernel)⟩
-private def h249 : {s : St // Closed s} := ⟨s249, checked rule31 70 _ (by decide +kernel)⟩
-private def h250 : {s : St // Closed s} := ⟨s250, checked rule48 70 _ (by decide +kernel)⟩
-private def h252 : {s : St // Closed s} := ⟨s252, checked rule27 70 _ (by decide +kernel)⟩
-private def h254 : {s : St // Closed s} := ⟨s254, checked rule29 70 _ (by decide +kernel)⟩
-private def h255 : {s : St // Closed s} := ⟨s255, checked rule28 70 _ (by decide +kernel)⟩
-private def h258 : {s : St // Closed s} := ⟨s258, checked rule47 70 _ (by decide +kernel)⟩
-private def h260 : {s : St // Closed s} := ⟨s260, checked rule29 70 _ (by decide +kernel)⟩
-private def h262 : {s : St // Closed s} := ⟨s262, checked rule31 70 _ (by decide +kernel)⟩
-private def h263 : {s : St // Closed s} := ⟨s263, checked rule26 70 _ (by decide +kernel)⟩
-private def h266 : {s : St // Closed s} := ⟨s266, checked rule26 70 _ (by decide +kernel)⟩
-private def h268 : {s : St // Closed s} := ⟨s268, checked rule28 70 _ (by decide +kernel)⟩
-private def h270 : {s : St // Closed s} := ⟨s270, checked rule47 70 _ (by decide +kernel)⟩
-private def h271 : {s : St // Closed s} := ⟨s271, checked rule27 70 _ (by decide +kernel)⟩
-private def h274 : {s : St // Closed s} := ⟨s274, checked rule26 70 _ (by decide +kernel)⟩
-private def h276 : {s : St // Closed s} := ⟨s276, checked rule27 70 _ (by decide +kernel)⟩
-private def h278 : {s : St // Closed s} := ⟨s278, checked rule45 70 _ (by decide +kernel)⟩
-private def h280 : {s : St // Closed s} := ⟨s280, checked rule29 70 _ (by decide +kernel)⟩
-private def h281 : {s : St // Closed s} := ⟨s281, checked rule25 70 _ (by decide +kernel)⟩
-private def h284 : {s : St // Closed s} := ⟨s284, checked rule30 70 _ (by decide +kernel)⟩
-private def h285 : {s : St // Closed s} := ⟨s285, checked rule28 70 _ (by decide +kernel)⟩
-private def h286 : {s : St // Closed s} := ⟨s286, checked rule1 70 _ (by decide +kernel)⟩
-private def h290 : {s : St // Closed s} := ⟨s290, checked rule27 70 _ (by decide +kernel)⟩
-private def h292 : {s : St // Closed s} := ⟨s292, checked rule27 70 _ (by decide +kernel)⟩
-private def h293 : {s : St // Closed s} := ⟨s293, checked rule30 70 _ (by decide +kernel)⟩
-private def h296 : {s : St // Closed s} := ⟨s296, checked rule26 70 _ (by decide +kernel)⟩
-private def h297 : {s : St // Closed s} := ⟨s297, checked rule26 70 _ (by decide +kernel)⟩
-private def h300 : {s : St // Closed s} := ⟨s300, checked rule47 70 _ (by decide +kernel)⟩
-private def h301 : {s : St // Closed s} := ⟨s301, checked rule31 70 _ (by decide +kernel)⟩
-private def h303 : {s : St // Closed s} := ⟨s303, checked rule29 70 _ (by decide +kernel)⟩
-private def h305 : {s : St // Closed s} := ⟨s305, checked rule26 70 _ (by decide +kernel)⟩
-private def h307 : {s : St // Closed s} := ⟨s307, checked rule29 70 _ (by decide +kernel)⟩
-private def h308 : {s : St // Closed s} := ⟨s308, checked rule43 70 _ (by decide +kernel)⟩
-private def h312 : {s : St // Closed s} := ⟨s312, checked rule26 70 _ (by decide +kernel)⟩
-private def h314 : {s : St // Closed s} := ⟨s314, checked rule48 70 _ (by decide +kernel)⟩
-private def h316 : {s : St // Closed s} := ⟨s316, checked rule26 70 _ (by decide +kernel)⟩
-private def h317 : {s : St // Closed s} := ⟨s317, checked rule48 70 _ (by decide +kernel)⟩
-private def h319 : {s : St // Closed s} := ⟨s319, checked rule26 70 _ (by decide +kernel)⟩
-private def h321 : {s : St // Closed s} := ⟨s321, checked rule26 70 _ (by decide +kernel)⟩
-private def h322 : {s : St // Closed s} := ⟨s322, checked rule29 70 _ (by decide +kernel)⟩
-private def h325 : {s : St // Closed s} := ⟨s325, checked rule26 70 _ (by decide +kernel)⟩
-private def h327 : {s : St // Closed s} := ⟨s327, checked rule28 70 _ (by decide +kernel)⟩
-private def h328 : {s : St // Closed s} := ⟨s328, checked rule28 70 _ (by decide +kernel)⟩
-private def h333 : {s : St // Closed s} := ⟨s333, checked rule27 70 _ (by decide +kernel)⟩
-private def h334 : {s : St // Closed s} := ⟨s334, checked rule48 70 _ (by decide +kernel)⟩
-private def h336 : {s : St // Closed s} := ⟨s336, checked rule26 70 _ (by decide +kernel)⟩
-private def h337 : {s : St // Closed s} := ⟨s337, checked rule26 70 _ (by decide +kernel)⟩
-private def h339 : {s : St // Closed s} := ⟨s339, checked rule26 70 _ (by decide +kernel)⟩
-private def h342 : {s : St // Closed s} := ⟨s342, checked rule29 70 _ (by decide +kernel)⟩
-private def h343 : {s : St // Closed s} := ⟨s343, checked rule25 70 _ (by decide +kernel)⟩
-private def h344 : {s : St // Closed s} := ⟨s344, checked rule29 70 _ (by decide +kernel)⟩
-private def h347 : {s : St // Closed s} := ⟨s347, checked rule26 70 _ (by decide +kernel)⟩
-private def h349 : {s : St // Closed s} := ⟨s349, checked rule26 70 _ (by decide +kernel)⟩
-private def h351 : {s : St // Closed s} := ⟨s351, checked rule28 70 _ (by decide +kernel)⟩
-private def h352 : {s : St // Closed s} := ⟨s352, checked rule28 70 _ (by decide +kernel)⟩
-private def h355 : {s : St // Closed s} := ⟨s355, checked rule26 70 _ (by decide +kernel)⟩
-private def h357 : {s : St // Closed s} := ⟨s357, checked rule31 70 _ (by decide +kernel)⟩
-private def h358 : {s : St // Closed s} := ⟨s358, checked rule28 70 _ (by decide +kernel)⟩
-private def h359 : {s : St // Closed s} := ⟨s359, checked rule1 70 _ (by decide +kernel)⟩
-private def h362 : {s : St // Closed s} := ⟨s362, checked rule27 70 _ (by decide +kernel)⟩
-private def h365 : {s : St // Closed s} := ⟨s365, checked rule27 70 _ (by decide +kernel)⟩
-private def h367 : {s : St // Closed s} := ⟨s367, checked rule28 70 _ (by decide +kernel)⟩
-private def h369 : {s : St // Closed s} := ⟨s369, checked rule27 70 _ (by decide +kernel)⟩
-private def h371 : {s : St // Closed s} := ⟨s371, checked rule26 70 _ (by decide +kernel)⟩
-private def h372 : {s : St // Closed s} := ⟨s372, checked rule27 70 _ (by decide +kernel)⟩
-private def h375 : {s : St // Closed s} := ⟨s375, checked rule27 70 _ (by decide +kernel)⟩
-private def h377 : {s : St // Closed s} := ⟨s377, checked rule30 70 _ (by decide +kernel)⟩
-private def h378 : {s : St // Closed s} := ⟨s378, checked rule26 70 _ (by decide +kernel)⟩
-private def h379 : {s : St // Closed s} := ⟨s379, checked rule28 70 _ (by decide +kernel)⟩
-private def h383 : {s : St // Closed s} := ⟨s383, checked rule43 70 _ (by decide +kernel)⟩
-private def h384 : {s : St // Closed s} := ⟨s384, checked rule27 70 _ (by decide +kernel)⟩
-private def h386 : {s : St // Closed s} := ⟨s386, checked rule29 70 _ (by decide +kernel)⟩
-private def h389 : {s : St // Closed s} := ⟨s389, checked rule27 70 _ (by decide +kernel)⟩
-private def h391 : {s : St // Closed s} := ⟨s391, checked rule29 70 _ (by decide +kernel)⟩
-private def h392 : {s : St // Closed s} := ⟨s392, checked rule26 70 _ (by decide +kernel)⟩
-private def h394 : {s : St // Closed s} := ⟨s394, checked rule30 70 _ (by decide +kernel)⟩
-private def h397 : {s : St // Closed s} := ⟨s397, checked rule28 70 _ (by decide +kernel)⟩
-private def h398 : {s : St // Closed s} := ⟨s398, checked rule27 70 _ (by decide +kernel)⟩
-private def h401 : {s : St // Closed s} := ⟨s401, checked rule28 70 _ (by decide +kernel)⟩
-private def h403 : {s : St // Closed s} := ⟨s403, checked rule26 70 _ (by decide +kernel)⟩
-private def h404 : {s : St // Closed s} := ⟨s404, checked rule27 70 _ (by decide +kernel)⟩
-private def h405 : {s : St // Closed s} := ⟨s405, checked rule27 70 _ (by decide +kernel)⟩
-private def h409 : {s : St // Closed s} := ⟨s409, checked rule45 70 _ (by decide +kernel)⟩
-private def h411 : {s : St // Closed s} := ⟨s411, checked rule27 70 _ (by decide +kernel)⟩
-private def h412 : {s : St // Closed s} := ⟨s412, checked rule30 70 _ (by decide +kernel)⟩
-private def h415 : {s : St // Closed s} := ⟨s415, checked rule27 70 _ (by decide +kernel)⟩
-private def h416 : {s : St // Closed s} := ⟨s416, checked rule26 70 _ (by decide +kernel)⟩
-private def h419 : {s : St // Closed s} := ⟨s419, checked rule27 70 _ (by decide +kernel)⟩
-private def h420 : {s : St // Closed s} := ⟨s420, checked rule47 70 _ (by decide +kernel)⟩
-private def h421 : {s : St // Closed s} := ⟨s421, checked rule28 70 _ (by decide +kernel)⟩
-private def h425 : {s : St // Closed s} := ⟨s425, checked rule27 70 _ (by decide +kernel)⟩
-private def h427 : {s : St // Closed s} := ⟨s427, checked rule26 70 _ (by decide +kernel)⟩
-private def h429 : {s : St // Closed s} := ⟨s429, checked rule28 70 _ (by decide +kernel)⟩
-private def h430 : {s : St // Closed s} := ⟨s430, checked rule31 70 _ (by decide +kernel)⟩
-private def h432 : {s : St // Closed s} := ⟨s432, checked rule27 70 _ (by decide +kernel)⟩
-private def h435 : {s : St // Closed s} := ⟨s435, checked rule27 70 _ (by decide +kernel)⟩
-private def h437 : {s : St // Closed s} := ⟨s437, checked rule30 70 _ (by decide +kernel)⟩
-private def h438 : {s : St // Closed s} := ⟨s438, checked rule26 70 _ (by decide +kernel)⟩
-private def h440 : {s : St // Closed s} := ⟨s440, checked rule28 70 _ (by decide +kernel)⟩
-private def h441 : {s : St // Closed s} := ⟨s441, checked rule27 70 _ (by decide +kernel)⟩
-private def h444 : {s : St // Closed s} := ⟨s444, checked rule28 70 _ (by decide +kernel)⟩
-private def h447 : {s : St // Closed s} := ⟨s447, checked rule27 70 _ (by decide +kernel)⟩
-private def h448 : {s : St // Closed s} := ⟨s448, checked rule27 70 _ (by decide +kernel)⟩
-private def h450 : {s : St // Closed s} := ⟨s450, checked rule47 70 _ (by decide +kernel)⟩
-private def h453 : {s : St // Closed s} := ⟨s453, checked rule43 70 _ (by decide +kernel)⟩
-private def h455 : {s : St // Closed s} := ⟨s455, checked rule27 70 _ (by decide +kernel)⟩
-private def h456 : {s : St // Closed s} := ⟨s456, checked rule28 70 _ (by decide +kernel)⟩
-private def h458 : {s : St // Closed s} := ⟨s458, checked rule30 70 _ (by decide +kernel)⟩
-private def h461 : {s : St // Closed s} := ⟨s461, checked rule26 70 _ (by decide +kernel)⟩
-private def h463 : {s : St // Closed s} := ⟨s463, checked rule27 70 _ (by decide +kernel)⟩
-private def h465 : {s : St // Closed s} := ⟨s465, checked rule27 70 _ (by decide +kernel)⟩
-private def h466 : {s : St // Closed s} := ⟨s466, checked rule28 70 _ (by decide +kernel)⟩
-private def h467 : {s : St // Closed s} := ⟨s467, checked rule1 70 _ (by decide +kernel)⟩
-private def h471 : {s : St // Closed s} := ⟨s471, checked rule27 70 _ (by decide +kernel)⟩
-private def h473 : {s : St // Closed s} := ⟨s473, checked rule28 70 _ (by decide +kernel)⟩
-private def h475 : {s : St // Closed s} := ⟨s475, checked rule30 70 _ (by decide +kernel)⟩
-private def h477 : {s : St // Closed s} := ⟨s477, checked rule48 70 _ (by decide +kernel)⟩
-private def h478 : {s : St // Closed s} := ⟨s478, checked rule27 70 _ (by decide +kernel)⟩
-private def h481 : {s : St // Closed s} := ⟨s481, checked rule29 70 _ (by decide +kernel)⟩
-private def h482 : {s : St // Closed s} := ⟨s482, checked rule27 70 _ (by decide +kernel)⟩
-private def h485 : {s : St // Closed s} := ⟨s485, checked rule27 70 _ (by decide +kernel)⟩
-private def h486 : {s : St // Closed s} := ⟨s486, checked rule26 70 _ (by decide +kernel)⟩
-private def h489 : {s : St // Closed s} := ⟨s489, checked rule27 70 _ (by decide +kernel)⟩
-private def h491 : {s : St // Closed s} := ⟨s491, checked rule28 70 _ (by decide +kernel)⟩
-private def h493 : {s : St // Closed s} := ⟨s493, checked rule28 70 _ (by decide +kernel)⟩
-private def h494 : {s : St // Closed s} := ⟨s494, checked rule27 70 _ (by decide +kernel)⟩
-private def h496 : {s : St // Closed s} := ⟨s496, checked rule26 70 _ (by decide +kernel)⟩
-private def h499 : {s : St // Closed s} := ⟨s499, checked rule26 70 _ (by decide +kernel)⟩
-private def h501 : {s : St // Closed s} := ⟨s501, checked rule26 70 _ (by decide +kernel)⟩
-private def h503 : {s : St // Closed s} := ⟨s503, checked rule26 70 _ (by decide +kernel)⟩
-private def h505 : {s : St // Closed s} := ⟨s505, checked rule26 70 _ (by decide +kernel)⟩
-private def h506 : {s : St // Closed s} := ⟨s506, checked rule26 70 _ (by decide +kernel)⟩
-private def h507 : {s : St // Closed s} := ⟨s507, checked rule1 70 _ (by decide +kernel)⟩
-private def h511 : {s : St // Closed s} := ⟨s511, checked rule26 70 _ (by decide +kernel)⟩
-private def h512 : {s : St // Closed s} := ⟨s512, checked rule27 70 _ (by decide +kernel)⟩
-private def h514 : {s : St // Closed s} := ⟨s514, checked rule31 70 _ (by decide +kernel)⟩
-private def h516 : {s : St // Closed s} := ⟨s516, checked rule27 70 _ (by decide +kernel)⟩
-private def h517 : {s : St // Closed s} := ⟨s517, checked rule28 70 _ (by decide +kernel)⟩
-private def h518 : {s : St // Closed s} := ⟨s518, checked rule1 70 _ (by decide +kernel)⟩
-private def h522 : {s : St // Closed s} := ⟨s522, checked rule31 70 _ (by decide +kernel)⟩
-private def h524 : {s : St // Closed s} := ⟨s524, checked rule26 70 _ (by decide +kernel)⟩
-private def h526 : {s : St // Closed s} := ⟨s526, checked rule26 70 _ (by decide +kernel)⟩
-private def h528 : {s : St // Closed s} := ⟨s528, checked rule41 70 _ (by decide +kernel)⟩
-private def h529 : {s : St // Closed s} := ⟨s529, checked rule29 70 _ (by decide +kernel)⟩
-private def h532 : {s : St // Closed s} := ⟨s532, checked rule27 70 _ (by decide +kernel)⟩
-private def h534 : {s : St // Closed s} := ⟨s534, checked rule29 70 _ (by decide +kernel)⟩
-private def h535 : {s : St // Closed s} := ⟨s535, checked rule47 70 _ (by decide +kernel)⟩
-private def h538 : {s : St // Closed s} := ⟨s538, checked rule27 70 _ (by decide +kernel)⟩
-private def h540 : {s : St // Closed s} := ⟨s540, checked rule31 70 _ (by decide +kernel)⟩
-private def h542 : {s : St // Closed s} := ⟨s542, checked rule30 70 _ (by decide +kernel)⟩
-private def h543 : {s : St // Closed s} := ⟨s543, checked rule26 70 _ (by decide +kernel)⟩
-private def h546 : {s : St // Closed s} := ⟨s546, checked rule26 70 _ (by decide +kernel)⟩
-private def h547 : {s : St // Closed s} := ⟨s547, checked rule47 70 _ (by decide +kernel)⟩
-private def h550 : {s : St // Closed s} := ⟨s550, checked rule47 70 _ (by decide +kernel)⟩
-private def h552 : {s : St // Closed s} := ⟨s552, checked rule31 70 _ (by decide +kernel)⟩
-private def h554 : {s : St // Closed s} := ⟨s554, checked rule31 70 _ (by decide +kernel)⟩
-private def h555 : {s : St // Closed s} := ⟨s555, checked rule25 70 _ (by decide +kernel)⟩
-private def h558 : {s : St // Closed s} := ⟨s558, checked rule29 70 _ (by decide +kernel)⟩
-private def h559 : {s : St // Closed s} := ⟨s559, checked rule26 70 _ (by decide +kernel)⟩
-private def h560 : {s : St // Closed s} := ⟨s560, checked rule31 70 _ (by decide +kernel)⟩
-private def h563 : {s : St // Closed s} := ⟨s563, checked rule27 70 _ (by decide +kernel)⟩
-private def h566 : {s : St // Closed s} := ⟨s566, checked rule47 70 _ (by decide +kernel)⟩
-private def h568 : {s : St // Closed s} := ⟨s568, checked rule46 70 _ (by decide +kernel)⟩
-private def h569 : {s : St // Closed s} := ⟨s569, checked rule26 70 _ (by decide +kernel)⟩
-private def h571 : {s : St // Closed s} := ⟨s571, checked rule27 70 _ (by decide +kernel)⟩
-private def h573 : {s : St // Closed s} := ⟨s573, checked rule31 70 _ (by decide +kernel)⟩
-private def h574 : {s : St // Closed s} := ⟨s574, checked rule26 70 _ (by decide +kernel)⟩
-private def h577 : {s : St // Closed s} := ⟨s577, checked rule26 70 _ (by decide +kernel)⟩
-private def h579 : {s : St // Closed s} := ⟨s579, checked rule27 70 _ (by decide +kernel)⟩
-private def h581 : {s : St // Closed s} := ⟨s581, checked rule27 70 _ (by decide +kernel)⟩
-private def h583 : {s : St // Closed s} := ⟨s583, checked rule43 70 _ (by decide +kernel)⟩
-private def h584 : {s : St // Closed s} := ⟨s584, checked rule27 70 _ (by decide +kernel)⟩
-private def h588 : {s : St // Closed s} := ⟨s588, checked rule26 70 _ (by decide +kernel)⟩
-private def h590 : {s : St // Closed s} := ⟨s590, checked rule26 70 _ (by decide +kernel)⟩
-private def h591 : {s : St // Closed s} := ⟨s591, checked rule26 70 _ (by decide +kernel)⟩
-private def h594 : {s : St // Closed s} := ⟨s594, checked rule27 70 _ (by decide +kernel)⟩
-private def h595 : {s : St // Closed s} := ⟨s595, checked rule26 70 _ (by decide +kernel)⟩
-private def h598 : {s : St // Closed s} := ⟨s598, checked rule25 70 _ (by decide +kernel)⟩
-private def h599 : {s : St // Closed s} := ⟨s599, checked rule26 70 _ (by decide +kernel)⟩
-private def h601 : {s : St // Closed s} := ⟨s601, checked rule27 70 _ (by decide +kernel)⟩
-private def h602 : {s : St // Closed s} := ⟨s602, checked rule27 70 _ (by decide +kernel)⟩
-private def h606 : {s : St // Closed s} := ⟨s606, checked rule27 70 _ (by decide +kernel)⟩
-private def h607 : {s : St // Closed s} := ⟨s607, checked rule26 70 _ (by decide +kernel)⟩
-private def h610 : {s : St // Closed s} := ⟨s610, checked rule43 70 _ (by decide +kernel)⟩
-private def h612 : {s : St // Closed s} := ⟨s612, checked rule26 70 _ (by decide +kernel)⟩
-private def h613 : {s : St // Closed s} := ⟨s613, checked rule29 70 _ (by decide +kernel)⟩
-private def h615 : {s : St // Closed s} := ⟨s615, checked rule27 70 _ (by decide +kernel)⟩
-private def h617 : {s : St // Closed s} := ⟨s617, checked rule27 70 _ (by decide +kernel)⟩
-private def h619 : {s : St // Closed s} := ⟨s619, checked rule29 70 _ (by decide +kernel)⟩
-private def h622 : {s : St // Closed s} := ⟨s622, checked rule26 70 _ (by decide +kernel)⟩
-private def h623 : {s : St // Closed s} := ⟨s623, checked rule29 70 _ (by decide +kernel)⟩
-private def h624 : {s : St // Closed s} := ⟨s624, checked rule1 70 _ (by decide +kernel)⟩
-private def h627 : {s : St // Closed s} := ⟨s627, checked rule45 70 _ (by decide +kernel)⟩
-private def h629 : {s : St // Closed s} := ⟨s629, checked rule26 70 _ (by decide +kernel)⟩
-private def h631 : {s : St // Closed s} := ⟨s631, checked rule29 70 _ (by decide +kernel)⟩
-private def h632 : {s : St // Closed s} := ⟨s632, checked rule29 70 _ (by decide +kernel)⟩
-private def h636 : {s : St // Closed s} := ⟨s636, checked rule26 70 _ (by decide +kernel)⟩
-private def h638 : {s : St // Closed s} := ⟨s638, checked rule28 70 _ (by decide +kernel)⟩
-private def h639 : {s : St // Closed s} := ⟨s639, checked rule44 70 _ (by decide +kernel)⟩
-private def h641 : {s : St // Closed s} := ⟨s641, checked rule26 70 _ (by decide +kernel)⟩
-private def h644 : {s : St // Closed s} := ⟨s644, checked rule26 70 _ (by decide +kernel)⟩
-private def h645 : {s : St // Closed s} := ⟨s645, checked rule28 70 _ (by decide +kernel)⟩
-private def h647 : {s : St // Closed s} := ⟨s647, checked rule26 70 _ (by decide +kernel)⟩
-private def h650 : {s : St // Closed s} := ⟨s650, checked rule41 70 _ (by decide +kernel)⟩
-private def h652 : {s : St // Closed s} := ⟨s652, checked rule26 70 _ (by decide +kernel)⟩
-private def h653 : {s : St // Closed s} := ⟨s653, checked rule27 70 _ (by decide +kernel)⟩
-private def h654 : {s : St // Closed s} := ⟨s654, checked rule1 70 _ (by decide +kernel)⟩
-private def h657 : {s : St // Closed s} := ⟨s657, checked rule26 70 _ (by decide +kernel)⟩
-private def h658 : {s : St // Closed s} := ⟨s658, checked rule28 70 _ (by decide +kernel)⟩
-private def h659 : {s : St // Closed s} := ⟨s659, checked rule1 70 _ (by decide +kernel)⟩
-private def h663 : {s : St // Closed s} := ⟨s663, checked rule27 70 _ (by decide +kernel)⟩
-private def h664 : {s : St // Closed s} := ⟨s664, checked rule27 70 _ (by decide +kernel)⟩
-private def h666 : {s : St // Closed s} := ⟨s666, checked rule44 70 _ (by decide +kernel)⟩
-private def h669 : {s : St // Closed s} := ⟨s669, checked rule27 70 _ (by decide +kernel)⟩
-private def h670 : {s : St // Closed s} := ⟨s670, checked rule27 70 _ (by decide +kernel)⟩
-private def h672 : {s : St // Closed s} := ⟨s672, checked rule27 70 _ (by decide +kernel)⟩
-private def h675 : {s : St // Closed s} := ⟨s675, checked rule26 70 _ (by decide +kernel)⟩
-private def h676 : {s : St // Closed s} := ⟨s676, checked rule25 70 _ (by decide +kernel)⟩
-private def h679 : {s : St // Closed s} := ⟨s679, checked rule26 70 _ (by decide +kernel)⟩
-private def h681 : {s : St // Closed s} := ⟨s681, checked rule28 70 _ (by decide +kernel)⟩
-private def h683 : {s : St // Closed s} := ⟨s683, checked rule30 70 _ (by decide +kernel)⟩
-private def h684 : {s : St // Closed s} := ⟨s684, checked rule28 70 _ (by decide +kernel)⟩
-private def h687 : {s : St // Closed s} := ⟨s687, checked rule29 70 _ (by decide +kernel)⟩
-private def h688 : {s : St // Closed s} := ⟨s688, checked rule29 70 _ (by decide +kernel)⟩
-private def h690 : {s : St // Closed s} := ⟨s690, checked rule27 70 _ (by decide +kernel)⟩
-private def h693 : {s : St // Closed s} := ⟨s693, checked rule44 70 _ (by decide +kernel)⟩
-private def h694 : {s : St // Closed s} := ⟨s694, checked rule28 70 _ (by decide +kernel)⟩
-private def h695 : {s : St // Closed s} := ⟨s695, checked rule1 70 _ (by decide +kernel)⟩
-private def h699 : {s : St // Closed s} := ⟨s699, checked rule27 70 _ (by decide +kernel)⟩
-private def h701 : {s : St // Closed s} := ⟨s701, checked rule27 70 _ (by decide +kernel)⟩
-private def h703 : {s : St // Closed s} := ⟨s703, checked rule1 70 _ (by decide +kernel)⟩
-private def h705 : {s : St // Closed s} := ⟨s705, checked rule43 70 _ (by decide +kernel)⟩
-private def h706 : {s : St // Closed s} := ⟨s706, checked rule46 70 _ (by decide +kernel)⟩
-private def h708 : {s : St // Closed s} := ⟨s708, checked rule25 70 _ (by decide +kernel)⟩
-private def h711 : {s : St // Closed s} := ⟨s711, checked rule27 70 _ (by decide +kernel)⟩
-private def h713 : {s : St // Closed s} := ⟨s713, checked rule25 70 _ (by decide +kernel)⟩
-private def h715 : {s : St // Closed s} := ⟨s715, checked rule27 70 _ (by decide +kernel)⟩
-private def h716 : {s : St // Closed s} := ⟨s716, checked rule26 70 _ (by decide +kernel)⟩
-private def h718 : {s : St // Closed s} := ⟨s718, checked rule29 70 _ (by decide +kernel)⟩
-private def h721 : {s : St // Closed s} := ⟨s721, checked rule27 70 _ (by decide +kernel)⟩
-private def h722 : {s : St // Closed s} := ⟨s722, checked rule27 70 _ (by decide +kernel)⟩
-private def h724 : {s : St // Closed s} := ⟨s724, checked rule26 70 _ (by decide +kernel)⟩
-private def h725 : {s : St // Closed s} := ⟨s725, checked rule28 70 _ (by decide +kernel)⟩
-private def h729 : {s : St // Closed s} := ⟨s729, checked rule27 70 _ (by decide +kernel)⟩
-private def h730 : {s : St // Closed s} := ⟨s730, checked rule27 70 _ (by decide +kernel)⟩
-private def h732 : {s : St // Closed s} := ⟨s732, checked rule27 70 _ (by decide +kernel)⟩
-private def h734 : {s : St // Closed s} := ⟨s734, checked rule30 70 _ (by decide +kernel)⟩
-private def h736 : {s : St // Closed s} := ⟨s736, checked rule43 70 _ (by decide +kernel)⟩
-private def h738 : {s : St // Closed s} := ⟨s738, checked rule28 70 _ (by decide +kernel)⟩
-private def h739 : {s : St // Closed s} := ⟨s739, checked rule28 70 _ (by decide +kernel)⟩
-private def h743 : {s : St // Closed s} := ⟨s743, checked rule29 70 _ (by decide +kernel)⟩
-private def h745 : {s : St // Closed s} := ⟨s745, checked rule28 70 _ (by decide +kernel)⟩
-private def h747 : {s : St // Closed s} := ⟨s747, checked rule27 70 _ (by decide +kernel)⟩
-private def h749 : {s : St // Closed s} := ⟨s749, checked rule26 70 _ (by decide +kernel)⟩
-private def h750 : {s : St // Closed s} := ⟨s750, checked rule27 70 _ (by decide +kernel)⟩
-private def h752 : {s : St // Closed s} := ⟨s752, checked rule26 70 _ (by decide +kernel)⟩
-private def h754 : {s : St // Closed s} := ⟨s754, checked rule28 70 _ (by decide +kernel)⟩
-private def h755 : {s : St // Closed s} := ⟨s755, checked rule28 70 _ (by decide +kernel)⟩
-private def h758 : {s : St // Closed s} := ⟨s758, checked rule28 70 _ (by decide +kernel)⟩
-private def h761 : {s : St // Closed s} := ⟨s761, checked rule26 70 _ (by decide +kernel)⟩
-private def h763 : {s : St // Closed s} := ⟨s763, checked rule27 70 _ (by decide +kernel)⟩
-private def h764 : {s : St // Closed s} := ⟨s764, checked rule26 70 _ (by decide +kernel)⟩
-private def h766 : {s : St // Closed s} := ⟨s766, checked rule28 70 _ (by decide +kernel)⟩
-private def h767 : {s : St // Closed s} := ⟨s767, checked rule30 70 _ (by decide +kernel)⟩
-private def h771 : {s : St // Closed s} := ⟨s771, checked rule28 70 _ (by decide +kernel)⟩
-private def h773 : {s : St // Closed s} := ⟨s773, checked rule27 70 _ (by decide +kernel)⟩
-private def h775 : {s : St // Closed s} := ⟨s775, checked rule27 70 _ (by decide +kernel)⟩
-private def h776 : {s : St // Closed s} := ⟨s776, checked rule28 70 _ (by decide +kernel)⟩
-private def h779 : {s : St // Closed s} := ⟨s779, checked rule26 70 _ (by decide +kernel)⟩
-private def h781 : {s : St // Closed s} := ⟨s781, checked rule26 70 _ (by decide +kernel)⟩
-private def h782 : {s : St // Closed s} := ⟨s782, checked rule27 70 _ (by decide +kernel)⟩
-private def h783 : {s : St // Closed s} := ⟨s783, checked rule25 70 _ (by decide +kernel)⟩
-private def h787 : {s : St // Closed s} := ⟨s787, checked rule25 70 _ (by decide +kernel)⟩
-private def h788 : {s : St // Closed s} := ⟨s788, checked rule26 70 _ (by decide +kernel)⟩
-private def h790 : {s : St // Closed s} := ⟨s790, checked rule27 70 _ (by decide +kernel)⟩
-private def h791 : {s : St // Closed s} := ⟨s791, checked rule26 70 _ (by decide +kernel)⟩
-private def h795 : {s : St // Closed s} := ⟨s795, checked rule27 70 _ (by decide +kernel)⟩
-private def h797 : {s : St // Closed s} := ⟨s797, checked rule43 70 _ (by decide +kernel)⟩
-private def h799 : {s : St // Closed s} := ⟨s799, checked rule29 70 _ (by decide +kernel)⟩
-private def h801 : {s : St // Closed s} := ⟨s801, checked rule31 70 _ (by decide +kernel)⟩
-private def h802 : {s : St // Closed s} := ⟨s802, checked rule30 70 _ (by decide +kernel)⟩
-private def h803 : {s : St // Closed s} := ⟨s803, checked rule26 70 _ (by decide +kernel)⟩
-private def h804 : {s : St // Closed s} := ⟨s804, checked rule1 70 _ (by decide +kernel)⟩
+private def h0 := mk s0 rule1 70
+private def h1 := mk s1 rule1 70
+private def h2 := mk s2 rule1 70
+private def h3 := mk s3 rule1 70
+private def h4 := mk s4 rule1 70
+private def h5 := mk s5 rule1 70
+private def h6 := mk s6 rule1 70
+private def h7 := mk s7 rule1 70
+private def h8 := mk s8 rule1 70
+private def h9 := mk s9 rule1 70
+private def h10 := mk s10 rule1 70
+private def h11 := mk s11 rule1 70
+private def h12 := mk s12 rule1 70
+private def h13 := mk s13 rule1 70
+private def h14 := mk s14 rule1 70
+private def h15 := mk s15 rule1 70
+private def h16 := mk s16 rule1 70
+private def h17 := mk s17 rule1 70
+private def h18 := mk s18 rule1 70
+private def h19 := mk s19 rule1 70
+private def h20 := mk s20 rule1 70
+private def h21 := mk s21 rule27 70
+private def h22 := mk s22 rule27 70
+private def h23 := mk s23 rule1 70
+private def h24 := mk s24 rule1 70
+private def h25 := mk s25 rule1 70
+private def h26 := mk s26 rule1 70
+private def h27 := mk s27 rule1 70
+private def h28 := mk s28 rule1 70
+private def h29 := mk s29 rule27 70
+private def h30 := mk s30 rule29 70
+private def h31 := mk s31 rule27 70
+private def h32 := mk s32 rule26 70
+private def h33 := mk s33 rule1 70
+private def h34 := mk s34 rule45 70
+private def h35 := mk s35 rule45 70
+private def h36 := mk s36 rule27 70
+private def h37 := mk s37 rule45 70
+private def h38 := mk s38 rule1 70
+private def h39 := mk s39 rule1 70
+private def h40 := mk s40 rule1 70
+private def h41 := mk s41 rule28 70
+private def h42 := mk s42 rule1 70
+private def h43 := mk s43 rule1 70
+private def h44 := mk s44 rule27 70
+private def h45 := mk s45 rule1 70
+private def h46 := mk s46 rule26 70
+private def h47 := mk s47 rule28 70
+private def h48 := mk s48 rule1 70
+private def h49 := mk s49 rule32 70
+private def h50 := mk s50 rule28 70
+private def h51 := mk s51 rule1 70
+private def h52 := mk s52 rule43 70
+private def h53 := mk s53 rule26 70
+private def h54 := mk s54 rule43 70
+private def h55 := mk s55 rule1 70
+private def h56 := mk s56 rule1 70
+private def h57 := mk s57 rule1 70
+private def h58 := mk s58 rule25 70
+private def h59 := mk s59 rule1 70
+private def h60 := mk s60 rule1 70
+private def h61 := mk s61 rule27 70
+private def h62 := mk s62 rule1 70
+private def h63 := mk s63 rule1 70
+private def h64 := mk s64 rule1 70
+private def h65 := mk s65 rule29 70
+private def h66 := mk s66 rule1 70
+private def h67 := mk s67 rule1 70
+private def h68 := mk s68 rule1 70
+private def h69 := mk s69 rule28 70
+private def h70 := mk s70 rule1 70
+private def h71 := mk s71 rule1 70
+private def h72 := mk s72 rule26 70
+private def h73 := mk s73 rule49 70
+private def h74 := mk s74 rule26 70
+private def h75 := mk s75 rule25 70
+private def h76 := mk s76 rule29 70
+private def h77 := mk s77 rule27 70
+private def h78 := mk s78 rule26 70
+private def h79 := mk s79 rule26 70
+private def h80 := mk s80 rule1 70
+private def h81 := mk s81 rule25 70
+private def h82 := mk s82 rule1 70
+private def h83 := mk s83 rule25 70
+private def h84 := mk s84 rule27 70
+private def h85 := mk s85 rule25 70
+private def h86 := mk s86 rule26 70
+private def h87 := mk s87 rule25 70
+private def h88 := mk s88 rule1 70
+private def h89 := mk s89 rule26 70
+private def h90 := mk s90 rule25 70
+private def h91 := mk s91 rule46 70
+private def h92 := mk s92 rule29 70
+private def h93 := mk s93 rule30 70
+private def h94 := mk s94 rule47 70
+private def h95 := mk s95 rule1 70
+private def h96 := mk s96 rule32 70
+private def h97 := mk s97 rule31 70
+private def h98 := mk s98 rule29 70
+private def h99 := mk s99 rule32 70
+private def h100 := mk s100 rule32 70
+private def h101 := mk s101 rule48 70
+private def h102 := mk s102 rule1 70
+private def h104 := mk s104 rule23 70
+private def h105 := mk s105 rule47 70
+private def h107 := mk s107 rule30 70
+private def h108 := mk s108 rule29 70
+private def h110 := mk s110 rule26 70
+private def h112 := mk s112 rule31 70
+private def h114 := mk s114 rule30 70
+private def h115 := mk s115 rule31 70
+private def h116 := mk s116 rule1 70
+private def h117 := mk s117 rule1 70
+private def h118 := mk s118 rule1 70
+private def h119 := mk s119 rule1 70
+private def h120 := mk s120 rule31 70
+private def h121 := mk s121 rule27 70
+private def h122 := mk s122 rule27 70
+private def h123 := mk s123 rule28 70
+private def h124 := mk s124 rule43 70
+private def h125 := mk s125 rule28 70
+private def h126 := mk s126 rule28 70
+private def h127 := mk s127 rule28 70
+private def h129 := mk s129 rule27 70
+private def h130 := mk s130 rule27 70
+private def h131 := mk s131 rule28 70
+private def h132 := mk s132 rule43 70
+private def h133 := mk s133 rule27 70
+private def h135 := mk s135 rule27 70
+private def h137 := mk s137 rule26 70
+private def h138 := mk s138 rule26 70
+private def h139 := mk s139 rule1 70
+private def h140 := mk s140 rule1 70
+private def h141 := mk s141 rule1 70
+private def h142 := mk s142 rule45 70
+private def h143 := mk s143 rule28 70
+private def h144 := mk s144 rule31 70
+private def h145 := mk s145 rule1 70
+private def h146 := mk s146 rule32 70
+private def h147 := mk s147 rule27 70
+private def h148 := mk s148 rule25 70
+private def h149 := mk s149 rule25 70
+private def h150 := mk s150 rule43 70
+private def h151 := mk s151 rule28 70
+private def h152 := mk s152 rule27 70
+private def h153 := mk s153 rule29 70
+private def h154 := mk s154 rule1 70
+private def h155 := mk s155 rule29 70
+private def h156 := mk s156 rule46 70
+private def h157 := mk s157 rule43 70
+private def h158 := mk s158 rule43 70
+private def h159 := mk s159 rule29 70
+private def h160 := mk s160 rule26 70
+private def h161 := mk s161 rule26 70
+private def h163 := mk s163 rule27 70
+private def h165 := mk s165 rule29 70
+private def h167 := mk s167 rule25 70
+private def h168 := mk s168 rule31 70
+private def h169 := mk s169 rule47 70
+private def h171 := mk s171 rule29 70
+private def h173 := mk s173 rule30 70
+private def h174 := mk s174 rule28 70
+private def h177 := mk s177 rule28 70
+private def h179 := mk s179 rule28 70
+private def h180 := mk s180 rule47 70
+private def h183 := mk s183 rule26 70
+private def h184 := mk s184 rule44 70
+private def h187 := mk s187 rule27 70
+private def h188 := mk s188 rule29 70
+private def h189 := mk s189 rule1 70
+private def h192 := mk s192 rule30 70
+private def h194 := mk s194 rule30 70
+private def h196 := mk s196 rule32 70
+private def h197 := mk s197 rule28 70
+private def h200 := mk s200 rule30 70
+private def h202 := mk s202 rule43 70
+private def h203 := mk s203 rule28 70
+private def h204 := mk s204 rule28 70
+private def h207 := mk s207 rule29 70
+private def h209 := mk s209 rule26 70
+private def h212 := mk s212 rule31 70
+private def h214 := mk s214 rule31 70
+private def h215 := mk s215 rule26 70
+private def h217 := mk s217 rule1 70
+private def h218 := mk s218 rule26 70
+private def h221 := mk s221 rule32 70
+private def h223 := mk s223 rule28 70
+private def h224 := mk s224 rule28 70
+private def h227 := mk s227 rule31 70
+private def h229 := mk s229 rule1 70
+private def h230 := mk s230 rule47 70
+private def h233 := mk s233 rule26 70
+private def h235 := mk s235 rule28 70
+private def h236 := mk s236 rule29 70
+private def h237 := mk s237 rule1 70
+private def h240 := mk s240 rule26 70
+private def h243 := mk s243 rule27 70
+private def h245 := mk s245 rule30 70
+private def h247 := mk s247 rule47 70
+private def h249 := mk s249 rule31 70
+private def h250 := mk s250 rule48 70
+private def h252 := mk s252 rule27 70
+private def h254 := mk s254 rule29 70
+private def h255 := mk s255 rule28 70
+private def h258 := mk s258 rule47 70
+private def h260 := mk s260 rule29 70
+private def h262 := mk s262 rule31 70
+private def h263 := mk s263 rule26 70
+private def h266 := mk s266 rule26 70
+private def h268 := mk s268 rule28 70
+private def h270 := mk s270 rule47 70
+private def h271 := mk s271 rule27 70
+private def h274 := mk s274 rule26 70
+private def h276 := mk s276 rule27 70
+private def h278 := mk s278 rule45 70
+private def h280 := mk s280 rule29 70
+private def h281 := mk s281 rule25 70
+private def h284 := mk s284 rule30 70
+private def h285 := mk s285 rule28 70
+private def h286 := mk s286 rule1 70
+private def h290 := mk s290 rule27 70
+private def h292 := mk s292 rule27 70
+private def h293 := mk s293 rule30 70
+private def h296 := mk s296 rule26 70
+private def h297 := mk s297 rule26 70
+private def h300 := mk s300 rule47 70
+private def h301 := mk s301 rule31 70
+private def h303 := mk s303 rule29 70
+private def h305 := mk s305 rule26 70
+private def h307 := mk s307 rule29 70
+private def h308 := mk s308 rule43 70
+private def h312 := mk s312 rule26 70
+private def h314 := mk s314 rule48 70
+private def h316 := mk s316 rule26 70
+private def h317 := mk s317 rule48 70
+private def h319 := mk s319 rule26 70
+private def h321 := mk s321 rule26 70
+private def h322 := mk s322 rule29 70
+private def h325 := mk s325 rule26 70
+private def h327 := mk s327 rule28 70
+private def h328 := mk s328 rule28 70
+private def h333 := mk s333 rule27 70
+private def h334 := mk s334 rule48 70
+private def h336 := mk s336 rule26 70
+private def h337 := mk s337 rule26 70
+private def h339 := mk s339 rule26 70
+private def h342 := mk s342 rule29 70
+private def h343 := mk s343 rule25 70
+private def h344 := mk s344 rule29 70
+private def h347 := mk s347 rule26 70
+private def h349 := mk s349 rule26 70
+private def h351 := mk s351 rule28 70
+private def h352 := mk s352 rule28 70
+private def h355 := mk s355 rule26 70
+private def h357 := mk s357 rule31 70
+private def h358 := mk s358 rule28 70
+private def h359 := mk s359 rule1 70
+private def h362 := mk s362 rule27 70
+private def h365 := mk s365 rule27 70
+private def h367 := mk s367 rule28 70
+private def h369 := mk s369 rule27 70
+private def h371 := mk s371 rule26 70
+private def h372 := mk s372 rule27 70
+private def h375 := mk s375 rule27 70
+private def h377 := mk s377 rule30 70
+private def h378 := mk s378 rule26 70
+private def h379 := mk s379 rule28 70
+private def h383 := mk s383 rule43 70
+private def h384 := mk s384 rule27 70
+private def h386 := mk s386 rule29 70
+private def h389 := mk s389 rule27 70
+private def h391 := mk s391 rule29 70
+private def h392 := mk s392 rule26 70
+private def h394 := mk s394 rule30 70
+private def h397 := mk s397 rule28 70
+private def h398 := mk s398 rule27 70
+private def h401 := mk s401 rule28 70
+private def h403 := mk s403 rule26 70
+private def h404 := mk s404 rule27 70
+private def h405 := mk s405 rule27 70
+private def h409 := mk s409 rule45 70
+private def h411 := mk s411 rule27 70
+private def h412 := mk s412 rule30 70
+private def h415 := mk s415 rule27 70
+private def h416 := mk s416 rule26 70
+private def h419 := mk s419 rule27 70
+private def h420 := mk s420 rule47 70
+private def h421 := mk s421 rule28 70
+private def h425 := mk s425 rule27 70
+private def h427 := mk s427 rule26 70
+private def h429 := mk s429 rule28 70
+private def h430 := mk s430 rule31 70
+private def h432 := mk s432 rule27 70
+private def h435 := mk s435 rule27 70
+private def h437 := mk s437 rule30 70
+private def h438 := mk s438 rule26 70
+private def h440 := mk s440 rule28 70
+private def h441 := mk s441 rule27 70
+private def h444 := mk s444 rule28 70
+private def h447 := mk s447 rule27 70
+private def h448 := mk s448 rule27 70
+private def h450 := mk s450 rule47 70
+private def h453 := mk s453 rule43 70
+private def h455 := mk s455 rule27 70
+private def h456 := mk s456 rule28 70
+private def h458 := mk s458 rule30 70
+private def h461 := mk s461 rule26 70
+private def h463 := mk s463 rule27 70
+private def h465 := mk s465 rule27 70
+private def h466 := mk s466 rule28 70
+private def h467 := mk s467 rule1 70
+private def h471 := mk s471 rule27 70
+private def h473 := mk s473 rule28 70
+private def h475 := mk s475 rule30 70
+private def h477 := mk s477 rule48 70
+private def h478 := mk s478 rule27 70
+private def h481 := mk s481 rule29 70
+private def h482 := mk s482 rule27 70
+private def h485 := mk s485 rule27 70
+private def h486 := mk s486 rule26 70
+private def h489 := mk s489 rule27 70
+private def h491 := mk s491 rule28 70
+private def h493 := mk s493 rule28 70
+private def h494 := mk s494 rule27 70
+private def h496 := mk s496 rule26 70
+private def h499 := mk s499 rule26 70
+private def h501 := mk s501 rule26 70
+private def h503 := mk s503 rule26 70
+private def h505 := mk s505 rule26 70
+private def h506 := mk s506 rule26 70
+private def h507 := mk s507 rule1 70
+private def h511 := mk s511 rule26 70
+private def h512 := mk s512 rule27 70
+private def h514 := mk s514 rule31 70
+private def h516 := mk s516 rule27 70
+private def h517 := mk s517 rule28 70
+private def h518 := mk s518 rule1 70
+private def h522 := mk s522 rule31 70
+private def h524 := mk s524 rule26 70
+private def h526 := mk s526 rule26 70
+private def h528 := mk s528 rule41 70
+private def h529 := mk s529 rule29 70
+private def h532 := mk s532 rule27 70
+private def h534 := mk s534 rule29 70
+private def h535 := mk s535 rule47 70
+private def h538 := mk s538 rule27 70
+private def h540 := mk s540 rule31 70
+private def h542 := mk s542 rule30 70
+private def h543 := mk s543 rule26 70
+private def h546 := mk s546 rule26 70
+private def h547 := mk s547 rule47 70
+private def h550 := mk s550 rule47 70
+private def h552 := mk s552 rule31 70
+private def h554 := mk s554 rule31 70
+private def h555 := mk s555 rule25 70
+private def h558 := mk s558 rule29 70
+private def h559 := mk s559 rule26 70
+private def h560 := mk s560 rule31 70
+private def h563 := mk s563 rule27 70
+private def h566 := mk s566 rule47 70
+private def h568 := mk s568 rule46 70
+private def h569 := mk s569 rule26 70
+private def h571 := mk s571 rule27 70
+private def h573 := mk s573 rule31 70
+private def h574 := mk s574 rule26 70
+private def h577 := mk s577 rule26 70
+private def h579 := mk s579 rule27 70
+private def h581 := mk s581 rule27 70
+private def h583 := mk s583 rule43 70
+private def h584 := mk s584 rule27 70
+private def h588 := mk s588 rule26 70
+private def h590 := mk s590 rule26 70
+private def h591 := mk s591 rule26 70
+private def h594 := mk s594 rule27 70
+private def h595 := mk s595 rule26 70
+private def h598 := mk s598 rule25 70
+private def h599 := mk s599 rule26 70
+private def h601 := mk s601 rule27 70
+private def h602 := mk s602 rule27 70
+private def h606 := mk s606 rule27 70
+private def h607 := mk s607 rule26 70
+private def h610 := mk s610 rule43 70
+private def h612 := mk s612 rule26 70
+private def h613 := mk s613 rule29 70
+private def h615 := mk s615 rule27 70
+private def h617 := mk s617 rule27 70
+private def h619 := mk s619 rule29 70
+private def h622 := mk s622 rule26 70
+private def h623 := mk s623 rule29 70
+private def h624 := mk s624 rule1 70
+private def h627 := mk s627 rule45 70
+private def h629 := mk s629 rule26 70
+private def h631 := mk s631 rule29 70
+private def h632 := mk s632 rule29 70
+private def h636 := mk s636 rule26 70
+private def h638 := mk s638 rule28 70
+private def h639 := mk s639 rule44 70
+private def h641 := mk s641 rule26 70
+private def h644 := mk s644 rule26 70
+private def h645 := mk s645 rule28 70
+private def h647 := mk s647 rule26 70
+private def h650 := mk s650 rule41 70
+private def h652 := mk s652 rule26 70
+private def h653 := mk s653 rule27 70
+private def h654 := mk s654 rule1 70
+private def h657 := mk s657 rule26 70
+private def h658 := mk s658 rule28 70
+private def h659 := mk s659 rule1 70
+private def h663 := mk s663 rule27 70
+private def h664 := mk s664 rule27 70
+private def h666 := mk s666 rule44 70
+private def h669 := mk s669 rule27 70
+private def h670 := mk s670 rule27 70
+private def h672 := mk s672 rule27 70
+private def h675 := mk s675 rule26 70
+private def h676 := mk s676 rule25 70
+private def h679 := mk s679 rule26 70
+private def h681 := mk s681 rule28 70
+private def h683 := mk s683 rule30 70
+private def h684 := mk s684 rule28 70
+private def h687 := mk s687 rule29 70
+private def h688 := mk s688 rule29 70
+private def h690 := mk s690 rule27 70
+private def h693 := mk s693 rule44 70
+private def h694 := mk s694 rule28 70
+private def h695 := mk s695 rule1 70
+private def h699 := mk s699 rule27 70
+private def h701 := mk s701 rule27 70
+private def h703 := mk s703 rule1 70
+private def h705 := mk s705 rule43 70
+private def h706 := mk s706 rule46 70
+private def h708 := mk s708 rule25 70
+private def h711 := mk s711 rule27 70
+private def h713 := mk s713 rule25 70
+private def h715 := mk s715 rule27 70
+private def h716 := mk s716 rule26 70
+private def h718 := mk s718 rule29 70
+private def h721 := mk s721 rule27 70
+private def h722 := mk s722 rule27 70
+private def h724 := mk s724 rule26 70
+private def h725 := mk s725 rule28 70
+private def h729 := mk s729 rule27 70
+private def h730 := mk s730 rule27 70
+private def h732 := mk s732 rule27 70
+private def h734 := mk s734 rule30 70
+private def h736 := mk s736 rule43 70
+private def h738 := mk s738 rule28 70
+private def h739 := mk s739 rule28 70
+private def h743 := mk s743 rule29 70
+private def h745 := mk s745 rule28 70
+private def h747 := mk s747 rule27 70
+private def h749 := mk s749 rule26 70
+private def h750 := mk s750 rule27 70
+private def h752 := mk s752 rule26 70
+private def h754 := mk s754 rule28 70
+private def h755 := mk s755 rule28 70
+private def h758 := mk s758 rule28 70
+private def h761 := mk s761 rule26 70
+private def h763 := mk s763 rule27 70
+private def h764 := mk s764 rule26 70
+private def h766 := mk s766 rule28 70
+private def h767 := mk s767 rule30 70
+private def h771 := mk s771 rule28 70
+private def h773 := mk s773 rule27 70
+private def h775 := mk s775 rule27 70
+private def h776 := mk s776 rule28 70
+private def h779 := mk s779 rule26 70
+private def h781 := mk s781 rule26 70
+private def h782 := mk s782 rule27 70
+private def h783 := mk s783 rule25 70
+private def h787 := mk s787 rule25 70
+private def h788 := mk s788 rule26 70
+private def h790 := mk s790 rule27 70
+private def h791 := mk s791 rule26 70
+private def h795 := mk s795 rule27 70
+private def h797 := mk s797 rule43 70
+private def h799 := mk s799 rule29 70
+private def h801 := mk s801 rule31 70
+private def h802 := mk s802 rule30 70
+private def h803 := mk s803 rule26 70
+private def h804 := mk s804 rule1 70
 private theorem h800 : Closed s800 := bb 110 h801.2 h802.2
 private theorem h798 : Closed s798 := bb 106 h799.2 h800
 private theorem h796 : Closed s796 := bb 104 h797.2 h798
@@ -4299,475 +4037,240 @@ private theorem h111 : Closed s111 := bb 85 h112.2 h113
 private theorem h109 : Closed s109 := bb 94 h110.2 h111
 private theorem h106 : Closed s106 := bb 107 h107.2 h108.2
 private theorem h103 : Closed s103 := bb 127 h104.2 h105.2
-set_option maxRecDepth 8000 in
 private theorem g5 : Impossible 180 (0x11000c40204023000880000000000000, 0x1f8000000000000000000000) := ofCase [55,59,72,73,77,86,93,102,106,107,120,124] [87,88,89,90,91,92] (by decide) (by decide) h0.2
-set_option maxRecDepth 8000 in
 private theorem g6 : Impossible 180 (0x1000c40204023000800000000000000, 0x100000001f8000000080000000000000) := ofCase [59,72,73,77,86,93,102,106,107,120] [55,87,88,89,90,91,92,124] (by decide) (by decide) h1.2
-set_option maxRecDepth 8000 in
 private theorem g7 : Impossible 180 (0x1000c40204023000880000000000000, 0x100000001f8000000000000000000000) := ofCase [55,59,72,73,77,86,93,102,106,107,120] [87,88,89,90,91,92,124] (by decide) (by decide) h2.2
-set_option maxRecDepth 8000 in
 private theorem g4 : Impossible 180 (0x1000c40204023000800000000000000, 0x1f8000000000000000000000) := sym_branch3 55 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g5 g6 g7
-set_option maxRecDepth 8000 in
 private theorem g9 : Impossible 180 (0x10000c40204023000080000000000000, 0x10000001f8000000800000000000000) := ofCase [55,72,73,77,86,93,102,106,107,124] [59,87,88,89,90,91,92,120] (by decide) (by decide) h3.2
-set_option maxRecDepth 8000 in
 private theorem g10 : Impossible 180 (0xc40204023000000000000000000, 0x110000001f8000000880000000000000) := ofCase [72,73,77,86,93,102,106,107] [55,59,87,88,89,90,91,92,120,124] (by decide) (by decide) h4.2
-set_option maxRecDepth 8000 in
 private theorem g11 : Impossible 180 (0xc40204023000080000000000000, 0x110000001f8000000800000000000000) := ofCase [55,72,73,77,86,93,102,106,107] [59,87,88,89,90,91,92,120,124] (by decide) (by decide) h5.2
-set_option maxRecDepth 8000 in
 private theorem g8 : Impossible 180 (0xc40204023000000000000000000, 0x10000001f8000000800000000000000) := sym_branch3 55 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g9 g10 g11
-set_option maxRecDepth 8000 in
 private theorem g12 : Impossible 180 (0xc40204023000800000000000000, 0x10000001f8000000000000000000000) := ofCase [59,72,73,77,86,93,102,106,107] [87,88,89,90,91,92,120] (by decide) (by decide) h6.2
-set_option maxRecDepth 8000 in
 private theorem g3 : Impossible 180 (0xc40204023000000000000000000, 0x1f8000000000000000000000) := sym_branch3 59 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g4 g8 g12
-set_option maxRecDepth 8000 in
 private theorem g16 : Impossible 180 (0x200180440204022018004000000000000, 0x8001f8001000000000000000000) := ofCase [50,63,64,73,77,86,93,102,106,115,116,129] [72,87,88,89,90,91,92,107] (by decide) (by decide) h7.2
-set_option maxRecDepth 8000 in
 private theorem g17 : Impossible 180 (0x180440204022018000000000000000, 0x2000008001f8001000004000000000000) := ofCase [63,64,73,77,86,93,102,106,115,116] [50,72,87,88,89,90,91,92,107,129] (by decide) (by decide) h8.2
-set_option maxRecDepth 8000 in
 private theorem g18 : Impossible 180 (0x180440204022018004000000000000, 0x2000008001f8001000000000000000000) := ofCase [50,63,64,73,77,86,93,102,106,115,116] [72,87,88,89,90,91,92,107,129] (by decide) (by decide) h9.2
-set_option maxRecDepth 8000 in
 private theorem g15 : Impossible 180 (0x180440204022018000000000000000, 0x8001f8001000000000000000000) := sym_branch3 50 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g16 g17 g18
-set_option maxRecDepth 8000 in
 private theorem g20 : Impossible 180 (0x20080440204022010040000000000000, 0x1008001f8001008000000000000000) := ofCase [54,64,73,77,86,93,102,106,115,125] [63,72,87,88,89,90,91,92,107,116] (by decide) (by decide) h10.2
-set_option maxRecDepth 8000 in
 private theorem g21 : Impossible 180 (0x80440204022010000000000000000, 0x201008001f8001008040000000000000) := ofCase [64,73,77,86,93,102,106,115] [54,63,72,87,88,89,90,91,92,107,116,125] (by decide) (by decide) h11.2
-set_option maxRecDepth 8000 in
 private theorem g22 : Impossible 180 (0x80440204022010040000000000000, 0x201008001f8001008000000000000000) := ofCase [54,64,73,77,86,93,102,106,115] [63,72,87,88,89,90,91,92,107,116,125] (by decide) (by decide) h12.2
-set_option maxRecDepth 8000 in
 private theorem g19 : Impossible 180 (0x80440204022010000000000000000, 0x1008001f8001008000000000000000) := sym_branch3 54 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g20 g21 g22
-set_option maxRecDepth 8000 in
 private theorem g23 : Impossible 180 (0x80440204022018000000000000000, 0x1008001f8001000000000000000000) := ofCase [63,64,73,77,86,93,102,106,115] [72,87,88,89,90,91,92,107,116] (by decide) (by decide) h13.2
-set_option maxRecDepth 8000 in
 private theorem g14 : Impossible 180 (0x80440204022010000000000000000, 0x8001f8001000000000000000000) := sym_branch3 63 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g15 g19 g23
-set_option maxRecDepth 8000 in
 private theorem g27 : Impossible 180 (0x108010440204022080108000000000000, 0x808001f8001010000000000000000) := ofCase [51,56,67,73,77,86,93,102,106,112,123,128] [64,72,87,88,89,90,91,92,107,115] (by decide) (by decide) h14.2
-set_option maxRecDepth 8000 in
 private theorem g28 : Impossible 180 (0x8010440204022080100000000000000, 0x1000808001f8001010008000000000000) := ofCase [56,67,73,77,86,93,102,106,112,123] [51,64,72,87,88,89,90,91,92,107,115,128] (by decide) (by decide) h15.2
-set_option maxRecDepth 8000 in
 private theorem g29 : Impossible 180 (0x8010440204022080108000000000000, 0x1000808001f8001010000000000000000) := ofCase [51,56,67,73,77,86,93,102,106,112,123] [64,72,87,88,89,90,91,92,107,115,128] (by decide) (by decide) h16.2
-set_option maxRecDepth 8000 in
 private theorem g26 : Impossible 180 (0x8010440204022080100000000000000, 0x808001f8001010000000000000000) := sym_branch3 51 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g27 g28 g29
-set_option maxRecDepth 8000 in
 private theorem g30 : Impossible 180 (0x8000440204022000100000000000000, 0x908001f8001090000000000000000) := ofCase [56,73,77,86,93,102,106,123] [64,67,72,87,88,89,90,91,92,107,112,115] (by decide) (by decide) h17.2
-set_option maxRecDepth 8000 in
 private theorem g31 : Impossible 180 (0x8000440204022080100000000000000, 0x908001f8001010000000000000000) := ofCase [56,67,73,77,86,93,102,106,123] [64,72,87,88,89,90,91,92,107,112,115] (by decide) (by decide) h18.2
-set_option maxRecDepth 8000 in
 private theorem g25 : Impossible 180 (0x8000440204022000100000000000000, 0x808001f8001010000000000000000) := sym_branch3 67 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g26 g30 g31
-set_option maxRecDepth 8000 in
 private theorem g32 : Impossible 180 (0x440204022000000000000000000, 0x80808001f8001010100000000000000) := ofCase [73,77,86,93,102,106] [56,64,72,87,88,89,90,91,92,107,115,123] (by decide) (by decide) h19.2
-set_option maxRecDepth 8000 in
 private theorem g33 : Impossible 180 (0x440204022000100000000000000, 0x80808001f8001010000000000000000) := ofCase [56,73,77,86,93,102,106] [64,72,87,88,89,90,91,92,107,115,123] (by decide) (by decide) h20.2
-set_option maxRecDepth 8000 in
 private theorem g24 : Impossible 180 (0x440204022000000000000000000, 0x808001f8001010000000000000000) := sym_branch3 56 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g25 g32 g33
-set_option maxRecDepth 8000 in
 private theorem g34 : Impossible 180 (0x440204022010000000000000000, 0x808001f8001000000000000000000) := ofCase [64,73,77,86,93,102,106] [72,87,88,89,90,91,92,107,115] (by decide) (by decide) h21.2
-set_option maxRecDepth 8000 in
 private theorem g13 : Impossible 180 (0x440204022000000000000000000, 0x8001f8001000000000000000000) := sym_branch3 64 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g14 g24 g34
-set_option maxRecDepth 8000 in
 private theorem g35 : Impossible 180 (0x440204023000000000000000000, 0x8001f8000000000000000000000) := ofCase [72,73,77,86,93,102,106] [87,88,89,90,91,92,107] (by decide) (by decide) h22.2
-set_option maxRecDepth 8000 in
 private theorem g2 : Impossible 180 (0x440204022000000000000000000, 0x1f8000000000000000000000) := sym_branch3 72 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g3 g13 g35
-set_option maxRecDepth 8000 in
 private theorem g39 : Impossible 180 (0x40002c0204034000200000000000000, 0x4001f8002000000000000000000) := ofCase [57,74,76,77,86,93,102,103,105,122] [73,87,88,89,90,91,92,106] (by decide) (by decide) h23.2
-set_option maxRecDepth 8000 in
 private theorem g41 : Impossible 180 (0x240000c0204030000240000000000000, 0x6001f8006000000000000000000) := ofCase [54,57,76,77,86,93,102,103,122,125] [73,74,87,88,89,90,91,92,105,106] (by decide) (by decide) h24.2
-set_option maxRecDepth 8000 in
 private theorem g42 : Impossible 180 (0x40000c0204030000200000000000000, 0x200006001f8006000040000000000000) := ofCase [57,76,77,86,93,102,103,122] [54,73,74,87,88,89,90,91,92,105,106,125] (by decide) (by decide) h25.2
-set_option maxRecDepth 8000 in
 private theorem g43 : Impossible 180 (0x40000c0204030000240000000000000, 0x200006001f8006000000000000000000) := ofCase [54,57,76,77,86,93,102,103,122] [73,74,87,88,89,90,91,92,105,106,125] (by decide) (by decide) h26.2
-set_option maxRecDepth 8000 in
 private theorem g40 : Impossible 180 (0x40000c0204030000200000000000000, 0x6001f8006000000000000000000) := sym_branch3 54 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g41 g42 g43
-set_option maxRecDepth 8000 in
 private theorem g44 : Impossible 180 (0x40000c0204034000200000000000000, 0x6001f8002000000000000000000) := ofCase [57,74,76,77,86,93,102,103,122] [73,87,88,89,90,91,92,105,106] (by decide) (by decide) h27.2
-set_option maxRecDepth 8000 in
 private theorem g38 : Impossible 180 (0x40000c0204030000200000000000000, 0x4001f8002000000000000000000) := sym_branch3 74 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g39 g40 g44
-set_option maxRecDepth 8000 in
 private theorem g46 : Impossible 180 (0x8c0204031000000000000000000, 0x40004001f8002000200000000000000) := ofCase [72,76,77,86,93,102,103,107] [57,73,87,88,89,90,91,92,106,122] (by decide) (by decide) h28.2
-set_option maxRecDepth 8000 in
 private theorem g49 : Impossible 180 (0x108000c0204030001080000000000000, 0x4000c001f8003000200000000000000) := ofCase [55,60,76,77,86,93,102,103,119,124] [57,72,73,87,88,89,90,91,92,106,107,122] (by decide) (by decide) h29.2
-set_option maxRecDepth 8000 in
 private theorem g50 : Impossible 180 (0x8000c0204030001000000000000000, 0x14000c001f8003000280000000000000) := ofCase [60,76,77,86,93,102,103,119] [55,57,72,73,87,88,89,90,91,92,106,107,122,124] (by decide) (by decide) h30.2
-set_option maxRecDepth 8000 in
 private theorem g51 : Impossible 180 (0x8000c0204030001080000000000000, 0x14000c001f8003000200000000000000) := ofCase [55,60,76,77,86,93,102,103,119] [57,72,73,87,88,89,90,91,92,106,107,122,124] (by decide) (by decide) h31.2
-set_option maxRecDepth 8000 in
 private theorem g48 : Impossible 180 (0x8000c0204030001000000000000000, 0x4000c001f8003000200000000000000) := sym_branch3 55 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g49 g50 g51
-set_option maxRecDepth 8000 in
 private theorem g53 : Impossible 180 (0x200000c0204030000040000000000000, 0x4800c001f8003001200000000000000) := ofCase [54,76,77,86,93,102,103,125] [57,60,72,73,87,88,89,90,91,92,106,107,119,122] (by decide) (by decide) h32.2
-set_option maxRecDepth 8000 in
 private theorem g54 : Impossible 180 (0xc0204030000000000000000000, 0x24800c001f8003001240000000000000) := ofCase [76,77,86,93,102,103] [54,57,60,72,73,87,88,89,90,91,92,106,107,119,122,125] (by decide) (by decide) h33.2
-set_option maxRecDepth 8000 in
 private theorem g55 : Impossible 180 (0xc0204030000040000000000000, 0x24800c001f8003001200000000000000) := ofCase [54,76,77,86,93,102,103] [57,60,72,73,87,88,89,90,91,92,106,107,119,122,125] (by decide) (by decide) h34.2
-set_option maxRecDepth 8000 in
 private theorem g52 : Impossible 180 (0xc0204030000000000000000000, 0x4800c001f8003001200000000000000) := sym_branch3 54 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g53 g54 g55
-set_option maxRecDepth 8000 in
 private theorem g56 : Impossible 180 (0xc0204030001000000000000000, 0x4800c001f8003000200000000000000) := ofCase [60,76,77,86,93,102,103] [57,72,73,87,88,89,90,91,92,106,107,119,122] (by decide) (by decide) h35.2
-set_option maxRecDepth 8000 in
 private theorem g47 : Impossible 180 (0xc0204030000000000000000000, 0x4000c001f8003000200000000000000) := sym_branch3 60 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g48 g52 g56
-set_option maxRecDepth 8000 in
 private theorem g57 : Impossible 180 (0xc0204031000000000000000000, 0x4000c001f8002000200000000000000) := ofCase [72,76,77,86,93,102,103] [57,73,87,88,89,90,91,92,106,107,122] (by decide) (by decide) h36.2
-set_option maxRecDepth 8000 in
 private theorem g45 : Impossible 180 (0xc0204030000000000000000000, 0x40004001f8002000200000000000000) := sym_branch3 72 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g46 g47 g57
-set_option maxRecDepth 8000 in
 private theorem g58 : Impossible 180 (0xc0204030000200000000000000, 0x40004001f8002000000000000000000) := ofCase [57,76,77,86,93,102,103] [73,87,88,89,90,91,92,106,122] (by decide) (by decide) h37.2
-set_option maxRecDepth 8000 in
 private theorem g37 : Impossible 180 (0xc0204030000000000000000000, 0x4001f8002000000000000000000) := sym_branch3 57 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g38 g45 g58
-set_option maxRecDepth 8000 in
 private theorem g63 : Impossible 180 (0x2000900042204420009000400000000000, 0x4801f8012000000000000000000) := ofCase [46,60,63,77,82,86,93,97,102,116,119,133] [73,76,87,88,89,90,91,92,103,106] (by decide) (by decide) h38.2
-set_option maxRecDepth 8000 in
 private theorem g64 : Impossible 180 (0x900042204420009000000000000000, 0x20000004801f8012000000400000000000) := ofCase [60,63,77,82,86,93,97,102,116,119] [46,73,76,87,88,89,90,91,92,103,106,133] (by decide) (by decide) h39.2
-set_option maxRecDepth 8000 in
 private theorem g65 : Impossible 180 (0x900042204420009000400000000000, 0x20000004801f8012000000000000000000) := ofCase [46,60,63,77,82,86,93,97,102,116,119] [73,76,87,88,89,90,91,92,103,106,133] (by decide) (by decide) h40.2
-set_option maxRecDepth 8000 in
 private theorem g62 : Impossible 180 (0x900042204420009000000000000000, 0x4801f8012000000000000000000) := sym_branch3 46 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g63 g64 g65
-set_option maxRecDepth 8000 in
 private theorem g66 : Impossible 180 (0x100042204420008000000000000000, 0x8004801f8012001000000000000000) := ofCase [63,77,82,86,93,97,102,116] [60,73,76,87,88,89,90,91,92,103,106,119] (by decide) (by decide) h41.2
-set_option maxRecDepth 8000 in
 private theorem g67 : Impossible 180 (0x100042204420009000000000000000, 0x8004801f8012000000000000000000) := ofCase [60,63,77,82,86,93,97,102,116] [73,76,87,88,89,90,91,92,103,106,119] (by decide) (by decide) h42.2
-set_option maxRecDepth 8000 in
 private theorem g61 : Impossible 180 (0x100042204420008000000000000000, 0x4801f8012000000000000000000) := sym_branch3 60 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g62 g66 g67
-set_option maxRecDepth 8000 in
 private theorem g70 : Impossible 180 (0x1080042204420010800000000000000, 0x1004801f8012008000000000000000) := ofCase [59,64,77,82,86,93,97,102,115,120] [63,73,76,87,88,89,90,91,92,103,106,116] (by decide) (by decide) h43.2
-set_option maxRecDepth 8000 in
 private theorem g71 : Impossible 180 (0x1000042204420000800000000000000, 0x1804801f8012018000000000000000) := ofCase [59,77,82,86,93,97,102,120] [63,64,73,76,87,88,89,90,91,92,103,106,115,116] (by decide) (by decide) h44.2
-set_option maxRecDepth 8000 in
 private theorem g72 : Impossible 180 (0x1000042204420010800000000000000, 0x1804801f8012008000000000000000) := ofCase [59,64,77,82,86,93,97,102,120] [63,73,76,87,88,89,90,91,92,103,106,115,116] (by decide) (by decide) h45.2
-set_option maxRecDepth 8000 in
 private theorem g69 : Impossible 180 (0x1000042204420000800000000000000, 0x1004801f8012008000000000000000) := sym_branch3 64 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g70 g71 g72
-set_option maxRecDepth 8000 in
 private theorem g74 : Impossible 180 (0x4a204520000000000000000000, 0x11004801f8012008800000000000000) := ofCase [77,80,82,86,93,97,99,102] [59,63,73,76,87,88,89,90,91,92,103,106,116,120] (by decide) (by decide) h46.2
-set_option maxRecDepth 8000 in
 private theorem g75 : Impossible 180 (0x42204420000000000000000000, 0x11004881f8112008800000000000000) := ofCase [77,82,86,93,97,102] [59,63,73,76,80,87,88,89,90,91,92,99,103,106,116,120] (by decide) (by decide) h47.2
-set_option maxRecDepth 8000 in
 private theorem g76 : Impossible 180 (0x42204520000000000000000000, 0x11004881f8012008800000000000000) := ofCase [77,80,82,86,93,97,102] [59,63,73,76,87,88,89,90,91,92,99,103,106,116,120] (by decide) (by decide) h48.2
-set_option maxRecDepth 8000 in
 private theorem g73 : Impossible 180 (0x42204420000000000000000000, 0x11004801f8012008800000000000000) := sym_branch3 80 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g74 g75 g76
-set_option maxRecDepth 8000 in
 private theorem g77 : Impossible 180 (0x42204420000800000000000000, 0x11004801f8012008000000000000000) := ofCase [59,77,82,86,93,97,102] [63,73,76,87,88,89,90,91,92,103,106,116,120] (by decide) (by decide) h49.2
-set_option maxRecDepth 8000 in
 private theorem g68 : Impossible 180 (0x42204420000000000000000000, 0x1004801f8012008000000000000000) := sym_branch3 59 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g69 g73 g77
-set_option maxRecDepth 8000 in
 private theorem g78 : Impossible 180 (0x42204420008000000000000000, 0x1004801f8012000000000000000000) := ofCase [63,77,82,86,93,97,102] [73,76,87,88,89,90,91,92,103,106,116] (by decide) (by decide) h50.2
-set_option maxRecDepth 8000 in
 private theorem g60 : Impossible 180 (0x42204420000000000000000000, 0x4801f8012000000000000000000) := sym_branch3 63 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g61 g68 g78
-set_option maxRecDepth 8000 in
 private theorem g79 : Impossible 180 (0x40204020000000000000000000, 0x4821f8412000000000000000000) := ofCase [77,86,93,102] [73,76,82,87,88,89,90,91,92,97,103,106] (by decide) (by decide) h51.2
-set_option maxRecDepth 8000 in
 private theorem g80 : Impossible 180 (0x40204420000000000000000000, 0x4821f8012000000000000000000) := ofCase [77,82,86,93,102] [73,76,87,88,89,90,91,92,97,103,106] (by decide) (by decide) h52.2
-set_option maxRecDepth 8000 in
 private theorem g59 : Impossible 180 (0x40204020000000000000000000, 0x4801f8012000000000000000000) := sym_branch3 82 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g60 g79 g80
-set_option maxRecDepth 8000 in
 private theorem g81 : Impossible 180 (0x40204030000000000000000000, 0x4801f8002000000000000000000) := ofCase [76,77,86,93,102] [73,87,88,89,90,91,92,103,106] (by decide) (by decide) h53.2
-set_option maxRecDepth 8000 in
 private theorem g36 : Impossible 180 (0x40204020000000000000000000, 0x4001f8002000000000000000000) := sym_branch3 76 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g37 g59 g81
-set_option maxRecDepth 8000 in
 private theorem g82 : Impossible 180 (0x40204022000000000000000000, 0x4001f8000000000000000000000) := ofCase [73,77,86,93,102] [87,88,89,90,91,92,106] (by decide) (by decide) h54.2
-set_option maxRecDepth 8000 in
 private theorem g1 : Impossible 180 (0x40204020000000000000000000, 0x1f8000000000000000000000) := sym_branch3 73 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g2 g36 g82
-set_option maxRecDepth 8000 in
 private theorem g88 : Impossible 180 (0x2801050020400a080140000000000000, 0x401f8020000000000000000000) := ofCase [54,56,67,73,75,86,93,104,106,112,123,125] [77,87,88,89,90,91,92,102] (by decide) (by decide) h55.2
-set_option maxRecDepth 8000 in
 private theorem g89 : Impossible 180 (0x801050020400a080100000000000000, 0x200000401f8020000040000000000000) := ofCase [56,67,73,75,86,93,104,106,112,123] [54,77,87,88,89,90,91,92,102,125] (by decide) (by decide) h56.2
-set_option maxRecDepth 8000 in
 private theorem g90 : Impossible 180 (0x801050020400a080140000000000000, 0x200000401f8020000000000000000000) := ofCase [54,56,67,73,75,86,93,104,106,112,123] [77,87,88,89,90,91,92,102,125] (by decide) (by decide) h57.2
-set_option maxRecDepth 8000 in
 private theorem g87 : Impossible 180 (0x801050020400a080100000000000000, 0x401f8020000000000000000000) := sym_branch3 54 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g88 g89 g90
-set_option maxRecDepth 8000 in
 private theorem g93 : Impossible 180 (0x80321002040084c0100000000000000, 0x4401f8022000000000000000000) := ofCase [56,66,67,70,75,86,93,104,109,112,113,123] [73,77,87,88,89,90,91,92,102,106] (by decide) (by decide) h58.2
-set_option maxRecDepth 8000 in
 private theorem g94 : Impossible 180 (0x80301002040080c0100000000000000, 0x24401f8022400000000000000000) := ofCase [56,66,67,75,86,93,104,112,113,123] [70,73,77,87,88,89,90,91,92,102,106,109] (by decide) (by decide) h59.2
-set_option maxRecDepth 8000 in
 private theorem g95 : Impossible 180 (0x80301002040084c0100000000000000, 0x24401f8022000000000000000000) := ofCase [56,66,67,70,75,86,93,104,112,113,123] [73,77,87,88,89,90,91,92,102,106,109] (by decide) (by decide) h60.2
-set_option maxRecDepth 8000 in
 private theorem g92 : Impossible 180 (0x80301002040080c0100000000000000, 0x4401f8022000000000000000000) := sym_branch3 70 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g93 g94 g95
-set_option maxRecDepth 8000 in
 private theorem g97 : Impossible 180 (0x88010100204008080110000000000000, 0x204401f8022040000000000000000) := ofCase [52,56,67,75,86,93,104,112,123,127] [66,73,77,87,88,89,90,91,92,102,106,113] (by decide) (by decide) h61.2
-set_option maxRecDepth 8000 in
 private theorem g98 : Impossible 180 (0x8010100204008080100000000000000, 0x800204401f8022040010000000000000) := ofCase [56,67,75,86,93,104,112,123] [52,66,73,77,87,88,89,90,91,92,102,106,113,127] (by decide) (by decide) h62.2
-set_option maxRecDepth 8000 in
 private theorem g99 : Impossible 180 (0x8010100204008080110000000000000, 0x800204401f8022040000000000000000) := ofCase [52,56,67,75,86,93,104,112,123] [66,73,77,87,88,89,90,91,92,102,106,113,127] (by decide) (by decide) h63.2
-set_option maxRecDepth 8000 in
 private theorem g96 : Impossible 180 (0x8010100204008080100000000000000, 0x204401f8022040000000000000000) := sym_branch3 52 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g97 g98 g99
-set_option maxRecDepth 8000 in
 private theorem g100 : Impossible 180 (0x80101002040080c0100000000000000, 0x204401f8022000000000000000000) := ofCase [56,66,67,75,86,93,104,112,123] [73,77,87,88,89,90,91,92,102,106,113] (by decide) (by decide) h64.2
-set_option maxRecDepth 8000 in
 private theorem g91 : Impossible 180 (0x8010100204008080100000000000000, 0x4401f8022000000000000000000) := sym_branch3 66 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g92 g96 g100
-set_option maxRecDepth 8000 in
 private theorem g101 : Impossible 180 (0x801010020400a080100000000000000, 0x4401f8020000000000000000000) := ofCase [56,67,73,75,86,93,104,112,123] [77,87,88,89,90,91,92,102,106] (by decide) (by decide) h65.2
-set_option maxRecDepth 8000 in
 private theorem g86 : Impossible 180 (0x8010100204008080100000000000000, 0x401f8020000000000000000000) := sym_branch3 73 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g87 g91 g101
-set_option maxRecDepth 8000 in
 private theorem g105 : Impossible 180 (0x800501802040180a0010000000000000, 0x80000401f8020000100000000000000) := ofCase [52,65,67,75,76,86,93,103,104,112,114,127] [56,77,87,88,89,90,91,92,102,123] (by decide) (by decide) h66.2
-set_option maxRecDepth 8000 in
 private theorem g106 : Impossible 180 (0x800501002040080a0010000000000000, 0x80000c01f8030000100000000000000) := ofCase [52,65,67,75,86,93,104,112,114,127] [56,76,77,87,88,89,90,91,92,102,103,123] (by decide) (by decide) h67.2
-set_option maxRecDepth 8000 in
 private theorem g107 : Impossible 180 (0x800501002040180a0010000000000000, 0x80000c01f8020000100000000000000) := ofCase [52,65,67,75,76,86,93,104,112,114,127] [56,77,87,88,89,90,91,92,102,103,123] (by decide) (by decide) h68.2
-set_option maxRecDepth 8000 in
 private theorem g104 : Impossible 180 (0x800501002040080a0010000000000000, 0x80000401f8020000100000000000000) := sym_branch3 76 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g105 g106 g107
-set_option maxRecDepth 8000 in
 private theorem g109 : Impossible 180 (0x1080010100204008080010800000000000, 0x80400401f8020020100000000000000) := ofCase [47,52,67,75,86,93,104,112,127,132] [56,65,77,87,88,89,90,91,92,102,114,123] (by decide) (by decide) h69.2
-set_option maxRecDepth 8000 in
 private theorem g110 : Impossible 180 (0x80010100204008080010000000000000, 0x10080400401f8020020100800000000000) := ofCase [52,67,75,86,93,104,112,127] [47,56,65,77,87,88,89,90,91,92,102,114,123,132] (by decide) (by decide) h70.2
-set_option maxRecDepth 8000 in
 private theorem g111 : Impossible 180 (0x80010100204008080010800000000000, 0x10080400401f8020020100000000000000) := ofCase [47,52,67,75,86,93,104,112,127] [56,65,77,87,88,89,90,91,92,102,114,123,132] (by decide) (by decide) h71.2
-set_option maxRecDepth 8000 in
 private theorem g108 : Impossible 180 (0x80010100204008080010000000000000, 0x80400401f8020020100000000000000) := sym_branch3 47 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g109 g110 g111
-set_option maxRecDepth 8000 in
 private theorem g112 : Impossible 180 (0x800101002040080a0010000000000000, 0x80400401f8020000100000000000000) := ofCase [52,65,67,75,86,93,104,112,127] [56,77,87,88,89,90,91,92,102,114,123] (by decide) (by decide) h72.2
-set_option maxRecDepth 8000 in
 private theorem g103 : Impossible 180 (0x80010100204008080010000000000000, 0x80000401f8020000100000000000000) := sym_branch3 65 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g104 g108 g112
-set_option maxRecDepth 8000 in
 private theorem g115 : Impossible 180 (0x20010900204009080040000000000000, 0x880000401f8020000110000000000000) := ofCase [54,67,72,75,86,93,104,107,112,125] [52,56,77,87,88,89,90,91,92,102,123,127] (by decide) (by decide) h73.2
-set_option maxRecDepth 8000 in
 private theorem g116 : Impossible 180 (0x10900204009080000000000000000, 0xa80000401f8020000150000000000000) := ofCase [67,72,75,86,93,104,107,112] [52,54,56,77,87,88,89,90,91,92,102,123,125,127] (by decide) (by decide) h74.2
-set_option maxRecDepth 8000 in
 private theorem g117 : Impossible 180 (0x10900204009080040000000000000, 0xa80000401f8020000110000000000000) := ofCase [54,67,72,75,86,93,104,107,112] [52,56,77,87,88,89,90,91,92,102,123,125,127] (by decide) (by decide) h75.2
-set_option maxRecDepth 8000 in
 private theorem g114 : Impossible 180 (0x10900204009080000000000000000, 0x880000401f8020000110000000000000) := sym_branch3 54 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g115 g116 g117
-set_option maxRecDepth 8000 in
 private theorem g118 : Impossible 180 (0x10100204008080000000000000000, 0x880008401f8021000110000000000000) := ofCase [67,75,86,93,104,112] [52,56,72,77,87,88,89,90,91,92,102,107,123,127] (by decide) (by decide) h76.2
-set_option maxRecDepth 8000 in
 private theorem g119 : Impossible 180 (0x10100204009080000000000000000, 0x880008401f8020000110000000000000) := ofCase [67,72,75,86,93,104,112] [52,56,77,87,88,89,90,91,92,102,107,123,127] (by decide) (by decide) h77.2
-set_option maxRecDepth 8000 in
 private theorem g113 : Impossible 180 (0x10100204008080000000000000000, 0x880000401f8020000110000000000000) := sym_branch3 72 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g114 g118 g119
-set_option maxRecDepth 8000 in
 private theorem g120 : Impossible 180 (0x10100204008080010000000000000, 0x880000401f8020000100000000000000) := ofCase [52,67,75,86,93,104,112] [56,77,87,88,89,90,91,92,102,123,127] (by decide) (by decide) h78.2
-set_option maxRecDepth 8000 in
 private theorem g102 : Impossible 180 (0x10100204008080000000000000000, 0x80000401f8020000100000000000000) := sym_branch3 52 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g103 g113 g120
-set_option maxRecDepth 8000 in
 private theorem g121 : Impossible 180 (0x10100204008080100000000000000, 0x80000401f8020000000000000000000) := ofCase [56,67,75,86,93,104,112] [77,87,88,89,90,91,92,102,123] (by decide) (by decide) h79.2
-set_option maxRecDepth 8000 in
 private theorem g85 : Impossible 180 (0x10100204008080000000000000000, 0x401f8020000000000000000000) := sym_branch3 56 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g86 g102 g121
-set_option maxRecDepth 8000 in
 private theorem g126 : Impossible 180 (0x1203100204008c04800000000000000, 0x100401f8020080000000000000000) := ofCase [59,62,70,71,75,86,93,104,108,109,117,120] [67,77,87,88,89,90,91,92,102,112] (by decide) (by decide) h80.2
-set_option maxRecDepth 8000 in
 private theorem g127 : Impossible 180 (0x203100204008c04000000000000000, 0x10100401f8020080800000000000000) := ofCase [62,70,71,75,86,93,104,108,109,117] [59,67,77,87,88,89,90,91,92,102,112,120] (by decide) (by decide) h81.2
-set_option maxRecDepth 8000 in
 private theorem g128 : Impossible 180 (0x203100204008c04800000000000000, 0x10100401f8020080000000000000000) := ofCase [59,62,70,71,75,86,93,104,108,109,117] [67,77,87,88,89,90,91,92,102,112,120] (by decide) (by decide) h82.2
-set_option maxRecDepth 8000 in
 private theorem g125 : Impossible 180 (0x203100204008c04000000000000000, 0x100401f8020080000000000000000) := sym_branch3 59 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g126 g127 g128
-set_option maxRecDepth 8000 in
 private theorem g130 : Impossible 180 (0x202180204018404000000000000000, 0x110401f8020880000000000000000) := ofCase [62,70,75,76,86,93,103,104,109,117] [67,71,77,87,88,89,90,91,92,102,108,112] (by decide) (by decide) h83.2
-set_option maxRecDepth 8000 in
 private theorem g131 : Impossible 180 (0x202100204008404000000000000000, 0x110c01f8030880000000000000000) := ofCase [62,70,75,86,93,104,109,117] [67,71,76,77,87,88,89,90,91,92,102,103,108,112] (by decide) (by decide) h84.2
-set_option maxRecDepth 8000 in
 private theorem g132 : Impossible 180 (0x202100204018404000000000000000, 0x110c01f8020880000000000000000) := ofCase [62,70,75,76,86,93,104,109,117] [67,71,77,87,88,89,90,91,92,102,103,108,112] (by decide) (by decide) h85.2
-set_option maxRecDepth 8000 in
 private theorem g129 : Impossible 180 (0x202100204008404000000000000000, 0x110401f8020880000000000000000) := sym_branch3 76 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g130 g131 g132
-set_option maxRecDepth 8000 in
 private theorem g133 : Impossible 180 (0x202100204008c04000000000000000, 0x110401f8020080000000000000000) := ofCase [62,70,71,75,86,93,104,109,117] [67,77,87,88,89,90,91,92,102,108,112] (by decide) (by decide) h86.2
-set_option maxRecDepth 8000 in
 private theorem g124 : Impossible 180 (0x202100204008404000000000000000, 0x100401f8020080000000000000000) := sym_branch3 71 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g125 g129 g133
-set_option maxRecDepth 8000 in
 private theorem g136 : Impossible 180 (0x4000000000000020050020400a004000000000000020, 0x120401f8020480000000000000000) := ofCase [5,62,73,75,86,93,104,106,117,174] [67,70,77,87,88,89,90,91,92,102,109,112] (by decide) (by decide) h87.2
-set_option maxRecDepth 8000 in
 private theorem g137 : Impossible 180 (0x20050020400a004000000000000000, 0x400000000000000120401f8020480000000000000020) := ofCase [62,73,75,86,93,104,106,117] [5,67,70,77,87,88,89,90,91,92,102,109,112,174] (by decide) (by decide) h88.2
-set_option maxRecDepth 8000 in
 private theorem g138 : Impossible 180 (0x20050020400a004000000000000020, 0x400000000000000120401f8020480000000000000000) := ofCase [5,62,73,75,86,93,104,106,117] [67,70,77,87,88,89,90,91,92,102,109,112,174] (by decide) (by decide) h89.2
-set_option maxRecDepth 8000 in
 private theorem g135 : Impossible 180 (0x20050020400a004000000000000000, 0x120401f8020480000000000000000) := sym_branch3 5 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g136 g137 g138
-set_option maxRecDepth 8000 in
 private theorem g140 : Impossible 180 (0x600100204008006000000000000000, 0x124401f8022480000000000000000) := ofCase [61,62,75,86,93,104,117,118] [67,70,73,77,87,88,89,90,91,92,102,106,109,112] (by decide) (by decide) h90.2
-set_option maxRecDepth 8000 in
 private theorem g141 : Impossible 180 (0x200100204008004000000000000000, 0x4124401f8022482000000000000000) := ofCase [62,75,86,93,104,117] [61,67,70,73,77,87,88,89,90,91,92,102,106,109,112,118] (by decide) (by decide) h91.2
-set_option maxRecDepth 8000 in
 private theorem g142 : Impossible 180 (0x200100204008006000000000000000, 0x4124401f8022480000000000000000) := ofCase [61,62,75,86,93,104,117] [67,70,73,77,87,88,89,90,91,92,102,106,109,112,118] (by decide) (by decide) h92.2
-set_option maxRecDepth 8000 in
 private theorem g139 : Impossible 180 (0x200100204008004000000000000000, 0x124401f8022480000000000000000) := sym_branch3 61 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g140 g141 g142
-set_option maxRecDepth 8000 in
 private theorem g143 : Impossible 180 (0x20010020400a004000000000000000, 0x124401f8020480000000000000000) := ofCase [62,73,75,86,93,104,117] [67,70,77,87,88,89,90,91,92,102,106,109,112] (by decide) (by decide) h93.2
-set_option maxRecDepth 8000 in
 private theorem g134 : Impossible 180 (0x200100204008004000000000000000, 0x120401f8020480000000000000000) := sym_branch3 73 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g135 g139 g143
-set_option maxRecDepth 8000 in
 private theorem g144 : Impossible 180 (0x200100204008404000000000000000, 0x120401f8020080000000000000000) := ofCase [62,70,75,86,93,104,117] [67,77,87,88,89,90,91,92,102,109,112] (by decide) (by decide) h94.2
-set_option maxRecDepth 8000 in
 private theorem g123 : Impossible 180 (0x200100204008004000000000000000, 0x100401f8020080000000000000000) := sym_branch3 70 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g124 g134 g144
-set_option maxRecDepth 8000 in
 private theorem g148 : Impossible 180 (0x802900204009401000000000000000, 0x2100401f8020084000000000000000) := ofCase [60,70,72,75,86,93,104,107,109,119] [62,67,77,87,88,89,90,91,92,102,112,117] (by decide) (by decide) h95.2
-set_option maxRecDepth 8000 in
 private theorem g149 : Impossible 180 (0x800900204009001000000000000000, 0x2120401f8020484000000000000000) := ofCase [60,72,75,86,93,104,107,119] [62,67,70,77,87,88,89,90,91,92,102,109,112,117] (by decide) (by decide) h96.2
-set_option maxRecDepth 8000 in
 private theorem g150 : Impossible 180 (0x800900204009401000000000000000, 0x2120401f8020084000000000000000) := ofCase [60,70,72,75,86,93,104,107,119] [62,67,77,87,88,89,90,91,92,102,109,112,117] (by decide) (by decide) h97.2
-set_option maxRecDepth 8000 in
 private theorem g147 : Impossible 180 (0x800900204009001000000000000000, 0x2100401f8020084000000000000000) := sym_branch3 70 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g148 g149 g150
-set_option maxRecDepth 8000 in
 private theorem g152 : Impossible 180 (0x1000900204009000800000000000000, 0xa100401f8020085000000000000000) := ofCase [59,72,75,86,93,104,107,120] [60,62,67,77,87,88,89,90,91,92,102,112,117,119] (by decide) (by decide) h98.2
-set_option maxRecDepth 8000 in
 private theorem g153 : Impossible 180 (0x900204009000000000000000000, 0x1a100401f8020085800000000000000) := ofCase [72,75,86,93,104,107] [59,60,62,67,77,87,88,89,90,91,92,102,112,117,119,120] (by decide) (by decide) h99.2
-set_option maxRecDepth 8000 in
 private theorem g154 : Impossible 180 (0x900204009000800000000000000, 0x1a100401f8020085000000000000000) := ofCase [59,72,75,86,93,104,107] [60,62,67,77,87,88,89,90,91,92,102,112,117,119,120] (by decide) (by decide) h100.2
-set_option maxRecDepth 8000 in
 private theorem g151 : Impossible 180 (0x900204009000000000000000000, 0xa100401f8020085000000000000000) := sym_branch3 59 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g152 g153 g154
-set_option maxRecDepth 8000 in
 private theorem g155 : Impossible 180 (0x900204009001000000000000000, 0xa100401f8020084000000000000000) := ofCase [60,72,75,86,93,104,107] [62,67,77,87,88,89,90,91,92,102,112,117,119] (by decide) (by decide) h101.2
-set_option maxRecDepth 8000 in
 private theorem g146 : Impossible 180 (0x900204009000000000000000000, 0x2100401f8020084000000000000000) := sym_branch3 60 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g147 g151 g155
-set_option maxRecDepth 8000 in
 private theorem g156 : Impossible 180 (0x100204008000000000000000000, 0x2108401f8021084000000000000000) := ofCase [75,86,93,104] [62,67,72,77,87,88,89,90,91,92,102,107,112,117] (by decide) (by decide) h102.2
-set_option maxRecDepth 8000 in
 private theorem g157 : Impossible 180 (0x100204009000000000000000000, 0x2108401f8020084000000000000000) := ofCase [72,75,86,93,104] [62,67,77,87,88,89,90,91,92,102,107,112,117] (by decide) (by decide) h103
-set_option maxRecDepth 8000 in
 private theorem g145 : Impossible 180 (0x100204008000000000000000000, 0x2100401f8020084000000000000000) := sym_branch3 72 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g146 g156 g157
-set_option maxRecDepth 8000 in
 private theorem g158 : Impossible 180 (0x100204008004000000000000000, 0x2100401f8020080000000000000000) := ofCase [62,75,86,93,104] [67,77,87,88,89,90,91,92,102,112,117] (by decide) (by decide) h106
-set_option maxRecDepth 8000 in
 private theorem g122 : Impossible 180 (0x100204008000000000000000000, 0x100401f8020080000000000000000) := sym_branch3 62 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g123 g145 g158
-set_option maxRecDepth 8000 in
 private theorem g159 : Impossible 180 (0x100204008080000000000000000, 0x100401f8020000000000000000000) := ofCase [67,75,86,93,104] [77,87,88,89,90,91,92,102,112] (by decide) (by decide) h109
-set_option maxRecDepth 8000 in
 private theorem g84 : Impossible 180 (0x100204008000000000000000000, 0x401f8020000000000000000000) := sym_branch3 67 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g85 g122 g159
-set_option maxRecDepth 8000 in
 private theorem g162 : Impossible 180 (0x400a05002000000000000000000, 0x1401f8028000000000000000000) := ofCase [73,84,86,93,95,106] [75,77,87,88,89,90,91,92,102,104] (by decide) (by decide) h116.2
-set_option maxRecDepth 8000 in
 private theorem g166 : Impossible 180 (0x1082400204002410800000000000000, 0x1409f9028000000000000000000) := ofCase [59,64,70,73,86,93,106,109,115,120] [75,77,84,87,88,89,90,91,92,95,102,104] (by decide) (by decide) h117.2
-set_option maxRecDepth 8000 in
 private theorem g167 : Impossible 180 (0x82400204002410000000000000000, 0x10001409f9028000800000000000000) := ofCase [64,70,73,86,93,106,109,115] [59,75,77,84,87,88,89,90,91,92,95,102,104,120] (by decide) (by decide) h118.2
-set_option maxRecDepth 8000 in
 private theorem g168 : Impossible 180 (0x82400204002410800000000000000, 0x10001409f9028000000000000000000) := ofCase [59,64,70,73,86,93,106,109,115] [75,77,84,87,88,89,90,91,92,95,102,104,120] (by decide) (by decide) h119.2
-set_option maxRecDepth 8000 in
 private theorem g165 : Impossible 180 (0x82400204002410000000000000000, 0x1409f9028000000000000000000) := sym_branch3 59 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g166 g167 g168
-set_option maxRecDepth 8000 in
 private theorem g170 : Impossible 180 (0xc0400204002030000000000000000, 0x21409f9028400000000000000000) := ofCase [64,65,73,86,93,106,114,115] [70,75,77,84,87,88,89,90,91,92,95,102,104,109] (by decide) (by decide) h120.2
-set_option maxRecDepth 8000 in
 private theorem g171 : Impossible 180 (0x80400204002010000000000000000, 0x421409f9028420000000000000000) := ofCase [64,73,86,93,106,115] [65,70,75,77,84,87,88,89,90,91,92,95,102,104,109,114] (by decide) (by decide) h121.2
-set_option maxRecDepth 8000 in
 private theorem g172 : Impossible 180 (0x80400204002030000000000000000, 0x421409f9028400000000000000000) := ofCase [64,65,73,86,93,106,115] [70,75,77,84,87,88,89,90,91,92,95,102,104,109,114] (by decide) (by decide) h122.2
-set_option maxRecDepth 8000 in
 private theorem g169 : Impossible 180 (0x80400204002010000000000000000, 0x21409f9028400000000000000000) := sym_branch3 65 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g170 g171 g172
-set_option maxRecDepth 8000 in
 private theorem g173 : Impossible 180 (0x80400204002410000000000000000, 0x21409f9028000000000000000000) := ofCase [64,70,73,86,93,106,115] [75,77,84,87,88,89,90,91,92,95,102,104,109] (by decide) (by decide) h123.2
-set_option maxRecDepth 8000 in
 private theorem g164 : Impossible 180 (0x80400204002010000000000000000, 0x1409f9028000000000000000000) := sym_branch3 70 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g165 g169 g173
-set_option maxRecDepth 8000 in
 private theorem g176 : Impossible 180 (0x8010400204002080100000000000000, 0x801409f9028010000000000000000) := ofCase [56,67,73,86,93,106,112,123] [64,75,77,84,87,88,89,90,91,92,95,102,104,115] (by decide) (by decide) h124.2
-set_option maxRecDepth 8000 in
 private theorem g177 : Impossible 180 (0x8000400204002000100000000000000, 0x901409f9028090000000000000000) := ofCase [56,73,86,93,106,123] [64,67,75,77,84,87,88,89,90,91,92,95,102,104,112,115] (by decide) (by decide) h125.2
-set_option maxRecDepth 8000 in
 private theorem g178 : Impossible 180 (0x8000400204002080100000000000000, 0x901409f9028010000000000000000) := ofCase [56,67,73,86,93,106,123] [64,75,77,84,87,88,89,90,91,92,95,102,104,112,115] (by decide) (by decide) h126.2
-set_option maxRecDepth 8000 in
 private theorem g175 : Impossible 180 (0x8000400204002000100000000000000, 0x801409f9028010000000000000000) := sym_branch3 67 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g176 g177 g178
-set_option maxRecDepth 8000 in
 private theorem g180 : Impossible 180 (0x80000400204002000010000000000000, 0x80801409f9028010100000000000000) := ofCase [52,73,86,93,106,127] [56,64,75,77,84,87,88,89,90,91,92,95,102,104,115,123] (by decide) (by decide) h127.2
-set_option maxRecDepth 8000 in
 private theorem g181 : Impossible 180 (0x400204002000000000000000000, 0x880801409f9028010110000000000000) := ofCase [73,86,93,106] [52,56,64,75,77,84,87,88,89,90,91,92,95,102,104,115,123,127] (by decide) (by decide) h128
-set_option maxRecDepth 8000 in
 private theorem g182 : Impossible 180 (0x400204002000010000000000000, 0x880801409f9028010100000000000000) := ofCase [52,73,86,93,106] [56,64,75,77,84,87,88,89,90,91,92,95,102,104,115,123,127] (by decide) (by decide) h131.2
-set_option maxRecDepth 8000 in
 private theorem g179 : Impossible 180 (0x400204002000000000000000000, 0x80801409f9028010100000000000000) := sym_branch3 52 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g180 g181 g182
-set_option maxRecDepth 8000 in
 private theorem g183 : Impossible 180 (0x400204002000100000000000000, 0x80801409f9028010000000000000000) := ofCase [56,73,86,93,106] [64,75,77,84,87,88,89,90,91,92,95,102,104,115,123] (by decide) (by decide) h132.2
-set_option maxRecDepth 8000 in
 private theorem g174 : Impossible 180 (0x400204002000000000000000000, 0x801409f9028010000000000000000) := sym_branch3 56 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g175 g179 g183
-set_option maxRecDepth 8000 in
 private theorem g184 : Impossible 180 (0x400204002010000000000000000, 0x801409f9028000000000000000000) := ofCase [64,73,86,93,106] [75,77,84,87,88,89,90,91,92,95,102,104,115] (by decide) (by decide) h133.2
-set_option maxRecDepth 8000 in
 private theorem g163 : Impossible 180 (0x400204002000000000000000000, 0x1409f9028000000000000000000) := sym_branch3 64 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g164 g174 g184
-set_option maxRecDepth 8000 in
 private theorem g185 : Impossible 180 (0x400205002000000000000000000, 0x1409f8028000000000000000000) := ofCase [73,84,86,93,106] [75,77,87,88,89,90,91,92,95,102,104] (by decide) (by decide) h134
-set_option maxRecDepth 8000 in
 private theorem g161 : Impossible 180 (0x400204002000000000000000000, 0x1401f8028000000000000000000) := sym_branch3 84 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g162 g163 g185
-set_option maxRecDepth 8000 in
 private theorem g190 : Impossible 180 (0x20011080204010880040000000000000, 0x5401f802a000000000000000000) := ofCase [54,67,71,76,86,93,103,108,112,125] [73,75,77,87,88,89,90,91,92,102,104,106] (by decide) (by decide) h139.2
-set_option maxRecDepth 8000 in
 private theorem g191 : Impossible 180 (0x11080204010880000000000000000, 0x200005401f802a000040000000000000) := ofCase [67,71,76,86,93,103,108,112] [54,73,75,77,87,88,89,90,91,92,102,104,106,125] (by decide) (by decide) h140.2
-set_option maxRecDepth 8000 in
 private theorem g192 : Impossible 180 (0x11080204010880040000000000000, 0x200005401f802a000000000000000000) := ofCase [54,67,71,76,86,93,103,108,112] [73,75,77,87,88,89,90,91,92,102,104,106,125] (by decide) (by decide) h141.2
-set_option maxRecDepth 8000 in
 private theorem g189 : Impossible 180 (0x11080204010880000000000000000, 0x5401f802a000000000000000000) := sym_branch3 54 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g190 g191 g192
-set_option maxRecDepth 8000 in
 private theorem g194 : Impossible 180 (0x13000204000c80000000000000000, 0x5c01f803a000000000000000000) := ofCase [67,70,71,86,93,108,109,112] [73,75,76,77,87,88,89,90,91,92,102,103,104,106] (by decide) (by decide) h142.2
-set_option maxRecDepth 8000 in
 private theorem g195 : Impossible 180 (0x11000204000880000000000000000, 0x25c01f803a400000000000000000) := ofCase [67,71,86,93,108,112] [70,73,75,76,77,87,88,89,90,91,92,102,103,104,106,109] (by decide) (by decide) h143.2
-set_option maxRecDepth 8000 in
 private theorem g196 : Impossible 180 (0x11000204000c80000000000000000, 0x25c01f803a000000000000000000) := ofCase [67,70,71,86,93,108,112] [73,75,76,77,87,88,89,90,91,92,102,103,104,106,109] (by decide) (by decide) h144.2
-set_option maxRecDepth 8000 in
 private theorem g193 : Impossible 180 (0x11000204000880000000000000000, 0x5c01f803a000000000000000000) := sym_branch3 70 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g194 g195 g196
-set_option maxRecDepth 8000 in
 private theorem g197 : Impossible 180 (0x11000204010880000000000000000, 0x5c01f802a000000000000000000) := ofCase [67,71,76,86,93,108,112] [73,75,77,87,88,89,90,91,92,102,103,104,106] (by decide) (by decide) h145.2
-set_option maxRecDepth 8000 in
 private theorem g188 : Impossible 180 (0x11000204000880000000000000000, 0x5401f802a000000000000000000) := sym_branch3 76 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g189 g193 g197
-set_option maxRecDepth 8000 in
 private theorem g200 : Impossible 180 (0x403000204000c02000000000000000, 0x105401f802a080000000000000000) := ofCase [61,70,71,86,93,108,109,118] [67,73,75,77,87,88,89,90,91,92,102,104,106,112] (by decide) (by decide) h146.2
-set_option maxRecDepth 8000 in
 private theorem g201 : Impossible 180 (0x401000204000802000000000000000, 0x125401f802a480000000000000000) := ofCase [61,71,86,93,108,118] [67,70,73,75,77,87,88,89,90,91,92,102,104,106,109,112] (by decide) (by decide) h147.2
-set_option maxRecDepth 8000 in
 private theorem g202 : Impossible 180 (0x401000204000c02000000000000000, 0x125401f802a080000000000000000) := ofCase [61,70,71,86,93,108,118] [67,73,75,77,87,88,89,90,91,92,102,104,106,109,112] (by decide) (by decide) h148.2
-set_option maxRecDepth 8000 in
 private theorem g199 : Impossible 180 (0x401000204000802000000000000000, 0x105401f802a080000000000000000) := sym_branch3 70 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g200 g201 g202
-set_option maxRecDepth 8000 in
 private theorem g204 : Impossible 180 (0x1080204010800000000000000000, 0x4105401f802a082000000000000000) := ofCase [71,76,86,93,103,108] [61,67,73,75,77,87,88,89,90,91,92,102,104,106,112,118] (by decide) (by decide) h149.2
-set_option maxRecDepth 8000 in
 private theorem g205 : Impossible 180 (0x1000204000800000000000000000, 0x4105c01f803a082000000000000000) := ofCase [71,86,93,108] [61,67,73,75,76,77,87,88,89,90,91,92,102,103,104,106,112,118] (by decide) (by decide) h150.2
-set_option maxRecDepth 8000 in
 private theorem g206 : Impossible 180 (0x1000204010800000000000000000, 0x4105c01f802a082000000000000000) := ofCase [71,76,86,93,108] [61,67,73,75,77,87,88,89,90,91,92,102,103,104,106,112,118] (by decide) (by decide) h151.2
-set_option maxRecDepth 8000 in
 private theorem g203 : Impossible 180 (0x1000204000800000000000000000, 0x4105401f802a082000000000000000) := sym_branch3 76 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g204 g205 g206
-set_option maxRecDepth 8000 in
 private theorem g207 : Impossible 180 (0x1000204000802000000000000000, 0x4105401f802a080000000000000000) := ofCase [61,71,86,93,108] [67,73,75,77,87,88,89,90,91,92,102,104,106,112,118] (by decide) (by decide) h152.2
-set_option maxRecDepth 8000 in
 private theorem g198 : Impossible 180 (0x1000204000800000000000000000, 0x105401f802a080000000000000000) := sym_branch3 61 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g199 g203 g207
-set_option maxRecDepth 8000 in
 private theorem g208 : Impossible 180 (0x1000204000880000000000000000, 0x105401f802a000000000000000000) := ofCase [67,71,86,93,108] [73,75,77,87,88,89,90,91,92,102,104,106,112] (by decide) (by decide) h153.2
-set_option maxRecDepth 8000 in
 private theorem g187 : Impossible 180 (0x1000204000800000000000000000, 0x5401f802a000000000000000000) := sym_branch3 67 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g188 g198 g208
-set_option maxRecDepth 8000 in
 private theorem g212 : Impossible 180 (0x14002204400280000000000000000, 0x15401f802a800000000000000000) := ofCase [67,69,82,86,93,97,110,112] [71,73,75,77,87,88,89,90,91,92,102,104,106,108] (by decide) (by decide) h154.2
-set_option maxRecDepth 8000 in
 private theorem g213 : Impossible 180 (0x14000204000280000000000000000, 0x15421f842a800000000000000000) := ofCase [67,69,86,93,110,112] [71,73,75,77,82,87,88,89,90,91,92,97,102,104,106,108] (by decide) (by decide) h155.2
-set_option maxRecDepth 8000 in
 private theorem g214 : Impossible 180 (0x14000204400280000000000000000, 0x15421f802a800000000000000000) := ofCase [67,69,82,86,93,110,112] [71,73,75,77,87,88,89,90,91,92,97,102,104,106,108] (by decide) (by decide) h156.2
-set_option maxRecDepth 8000 in
 private theorem g211 : Impossible 180 (0x14000204000280000000000000000, 0x15401f802a800000000000000000) := sym_branch3 82 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g212 g213 g214
-set_option maxRecDepth 8000 in
 private theorem g216 : Impossible 180 (0x4002204400200000000000000000, 0x115401f802a880000000000000000) := ofCase [69,82,86,93,97,110] [67,71,73,75,77,87,88,89,90,91,92,102,104,106,108,112] (by decide) (by decide) h157.2
-set_option maxRecDepth 8000 in
 private theorem g217 : Impossible 180 (0x4000204000200000000000000000, 0x115421f842a880000000000000000) := ofCase [69,86,93,110] [67,71,73,75,77,82,87,88,89,90,91,92,97,102,104,106,108,112] (by decide) (by decide) h158.2
-set_option maxRecDepth 8000 in
 private theorem g218 : Impossible 180 (0x4000204400200000000000000000, 0x115421f802a880000000000000000) := ofCase [69,82,86,93,110] [67,71,73,75,77,87,88,89,90,91,92,97,102,104,106,108,112] (by decide) (by decide) h159.2
-set_option maxRecDepth 8000 in
 private theorem g215 : Impossible 180 (0x4000204000200000000000000000, 0x115401f802a880000000000000000) := sym_branch3 82 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g216 g217 g218
-set_option maxRecDepth 8000 in
 private theorem g219 : Impossible 180 (0x4000204000280000000000000000, 0x115401f802a800000000000000000) := ofCase [67,69,86,93,110] [71,73,75,77,87,88,89,90,91,92,102,104,106,108,112] (by decide) (by decide) h160.2
-set_option maxRecDepth 8000 in
 private theorem g210 : Impossible 180 (0x4000204000200000000000000000, 0x15401f802a800000000000000000) := sym_branch3 67 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g211 g215 g219
-set_option maxRecDepth 8000 in
 private theorem g222 : Impossible 180 (0x10080204010080000000000000000, 0x55401f802aa00000000000000000) := ofCase [67,76,86,93,103,112] [69,71,73,75,77,87,88,89,90,91,92,102,104,106,108,110] (by decide) (by decide) h161.2
-set_option maxRecDepth 8000 in
 private theorem g223 : Impossible 180 (0x10000204000080000000000000000, 0x55c01f803aa00000000000000000) := ofCase [67,86,93,112] [69,71,73,75,76,77,87,88,89,90,91,92,102,103,104,106,108,110] (by decide) (by decide) h162
-set_option maxRecDepth 8000 in
 private theorem g224 : Impossible 180 (0x10000204010080000000000000000, 0x55c01f802aa00000000000000000) := ofCase [67,76,86,93,112] [69,71,73,75,77,87,88,89,90,91,92,102,103,104,106,108,110] (by decide) (by decide) h169.2
-set_option maxRecDepth 8000 in
 private theorem g221 : Impossible 180 (0x10000204000080000000000000000, 0x55401f802aa00000000000000000) := sym_branch3 76 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g222 g223 g224
-set_option maxRecDepth 8000 in
 private theorem g226 : Impossible 180 (0x40000204000020000000000000000, 0x155401f802aa80000000000000000) := ofCase [65,86,93,114] [67,69,71,73,75,77,87,88,89,90,91,92,102,104,106,108,110,112] (by decide) (by decide) h170
-set_option maxRecDepth 8000 in
 private theorem g227 : Impossible 180 (0x204000000000000000000000, 0x555401f802aaa0000000000000000) := ofCase [86,93] [65,67,69,71,73,75,77,87,88,89,90,91,92,102,104,106,108,110,112,114] (by decide) (by decide) h175
-set_option maxRecDepth 8000 in
 private theorem g228 : Impossible 180 (0x204000020000000000000000, 0x555401f802aa80000000000000000) := ofCase [65,86,93] [67,69,71,73,75,77,87,88,89,90,91,92,102,104,106,108,110,112,114] (by decide) (by decide) h190
-set_option maxRecDepth 8000 in
 private theorem g225 : Impossible 180 (0x204000000000000000000000, 0x155401f802aa80000000000000000) := sym_branch3 65 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g226 g227 g228
-set_option maxRecDepth 8000 in
 private theorem g229 : Impossible 180 (0x204000080000000000000000, 0x155401f802aa00000000000000000) := ofCase [67,86,93] [69,71,73,75,77,87,88,89,90,91,92,102,104,106,108,110,112] (by decide) (by decide) h205
-set_option maxRecDepth 8000 in
 private theorem g220 : Impossible 180 (0x204000000000000000000000, 0x55401f802aa00000000000000000) := sym_branch3 67 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g221 g225 g229
-set_option maxRecDepth 8000 in
 private theorem g230 : Impossible 180 (0x204000200000000000000000, 0x55401f802a800000000000000000) := ofCase [69,86,93] [71,73,75,77,87,88,89,90,91,92,102,104,106,108,110] (by decide) (by decide) h238
-set_option maxRecDepth 8000 in
 private theorem g209 : Impossible 180 (0x204000000000000000000000, 0x15401f802a800000000000000000) := sym_branch3 69 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g210 g220 g230
-set_option maxRecDepth 8000 in
 private theorem g231 : Impossible 180 (0x204000800000000000000000, 0x15401f802a000000000000000000) := ofCase [71,86,93] [73,75,77,87,88,89,90,91,92,102,104,106,108] (by decide) (by decide) h287
-set_option maxRecDepth 8000 in
 private theorem g186 : Impossible 180 (0x204000000000000000000000, 0x5401f802a000000000000000000) := sym_branch3 71 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g187 g209 g231
-set_option maxRecDepth 8000 in
 private theorem g232 : Impossible 180 (0x204002000000000000000000, 0x5401f8028000000000000000000) := ofCase [73,86,93] [75,77,87,88,89,90,91,92,102,104,106] (by decide) (by decide) h360
-set_option maxRecDepth 8000 in
 private theorem g160 : Impossible 180 (0x204000000000000000000000, 0x1401f8028000000000000000000) := sym_branch3 73 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g161 g186 g232
-set_option maxRecDepth 8000 in
 private theorem g233 : Impossible 180 (0x204008000000000000000000, 0x1401f8020000000000000000000) := ofCase [75,86,93] [77,87,88,89,90,91,92,102,104] (by decide) (by decide) h519
-set_option maxRecDepth 8000 in
 private theorem g83 : Impossible 180 (0x204000000000000000000000, 0x401f8020000000000000000000) := sym_branch3 75 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g84 g160 g233
-set_option maxRecDepth 8000 in
 private theorem g234 : Impossible 180 (0x204020000000000000000000, 0x401f8000000000000000000000) := ofCase [77,86,93] [87,88,89,90,91,92,102] (by decide) (by decide) h660
-set_option maxRecDepth 8000 in
 private theorem g0 : Impossible 180 (0x204000000000000000000000, 0x1f8000000000000000000000) := sym_branch3 77 (by decide) (sym_of_decide (by decide +kernel)) (sym_of_decide (by decide +kernel)) g1 g83 g234
 
  theorem result : ∀ c : Nat → Bool, c 86 = true → c 93 = true → (∀ q, 86 < q → q < 93 → c q = false) → Goal 180 c := goalFromRoot g0
