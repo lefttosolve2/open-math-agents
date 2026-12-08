@@ -1,9 +1,9 @@
 import OMAStatements.S_oeis_a273849
 import Mathlib
+open OMA.S_oeis_a273849
 
 namespace A273849Aux
 
-open OMA.S_oeis_a273849 in
 lemma step_gen (code t : ℕ) (f g : ℤ → ℤ → Bool)
     (hf : ∀ i j, cell code t i j = f i j)
     (h : ∀ (i j : ℤ) (c n1 n2 n3 n4 : Bool), f i j = c → f (i + 1) j = n1 → f (i - 1) j = n2 →
@@ -25,45 +25,38 @@ def p3 (i j : ℤ) : Bool :=
 def p4 (i j : ℤ) : Bool := decide (¬((i = 0 ∧ j = 0) ∨ ((i = 1 ∨ i = -1) ∧ (j = 1 ∨ j = -1))))
 def p5 (_ _ : ℤ) : Bool := true
 
-open OMA.S_oeis_a273849 in
 lemma c0 (i j : ℤ) : cell 969 0 i j = p0 i j := rfl
 
-open OMA.S_oeis_a273849 in
 lemma c1 : ∀ i j, cell 969 1 i j = p1 i j := by
   refine step_gen 969 0 p0 p1 c0 ?_
   intro i j c n1 n2 n3 n4 h0 h1 h2 h3 h4
   cases c <;> cases n1 <;> cases n2 <;> cases n3 <;> cases n4 <;>
     simp [p0, p1, Nat.testBit_eq_decide_div_mod_eq] at * <;> omega
 
-open OMA.S_oeis_a273849 in
 lemma c2 : ∀ i j, cell 969 2 i j = p2 i j := by
   refine step_gen 969 1 p1 p2 c1 ?_
   intro i j c n1 n2 n3 n4 h0 h1 h2 h3 h4
   cases c <;> cases n1 <;> cases n2 <;> cases n3 <;> cases n4 <;>
     simp [p1, p2, Nat.testBit_eq_decide_div_mod_eq] at * <;> omega
 
-open OMA.S_oeis_a273849 in
 lemma c3 : ∀ i j, cell 969 3 i j = p3 i j := by
   refine step_gen 969 2 p2 p3 c2 ?_
   intro i j c n1 n2 n3 n4 h0 h1 h2 h3 h4
   cases c <;> cases n1 <;> cases n2 <;> cases n3 <;> cases n4 <;>
     simp [p2, p3, Nat.testBit_eq_decide_div_mod_eq] at * <;> omega
 
-open OMA.S_oeis_a273849 in
 lemma c4 : ∀ i j, cell 969 4 i j = p4 i j := by
   refine step_gen 969 3 p3 p4 c3 ?_
   intro i j c n1 n2 n3 n4 h0 h1 h2 h3 h4
   cases c <;> cases n1 <;> cases n2 <;> cases n3 <;> cases n4 <;>
     simp [p3, p4, Nat.testBit_eq_decide_div_mod_eq] at * <;> omega
 
-open OMA.S_oeis_a273849 in
 lemma c5 : ∀ i j, cell 969 5 i j = p5 i j := by
   refine step_gen 969 4 p4 p5 c4 ?_
   intro i j c n1 n2 n3 n4 h0 h1 h2 h3 h4
   cases c <;> cases n1 <;> cases n2 <;> cases n3 <;> cases n4 <;>
     simp [p4, p5, Nat.testBit_eq_decide_div_mod_eq] at * <;> omega
 
-open OMA.S_oeis_a273849 in
 lemma cN (n : ℕ) : ∀ i j, cell 969 (n + 5) i j = p5 i j := by
   induction n with
   | zero => exact c5
@@ -73,59 +66,46 @@ lemma cN (n : ℕ) : ∀ i j, cell 969 (n + 5) i j = p5 i j := by
     cases c <;> cases n1 <;> cases n2 <;> cases n3 <;> cases n4 <;>
       simp [p5, Nat.testBit_eq_decide_div_mod_eq] at *
 
-open OMA.S_oeis_a273849 in
 lemma on0 : onCount 969 0 = 1 := by
   unfold onCount; simp only [c0]; decide
 
-open OMA.S_oeis_a273849 in
 lemma on1 : onCount 969 1 = 4 := by
   unfold onCount; simp only [c1]; decide
 
-open OMA.S_oeis_a273849 in
 lemma on2 : onCount 969 2 = 21 := by
   unfold onCount; simp only [c2]; decide
 
-open OMA.S_oeis_a273849 in
 lemma on3 : onCount 969 3 = 45 := by
   unfold onCount; simp only [c3]; decide
 
-open OMA.S_oeis_a273849 in
 lemma on4 : onCount 969 4 = 76 := by
   unfold onCount; simp only [c4]; decide
 
-open OMA.S_oeis_a273849 in
 lemma onN (n : ℕ) : onCount 969 (n + 5) = (2 * (n + 5) + 1) ^ 2 := by
   unfold onCount
   simp only [cN, p5]
   simp
   ring
 
-open OMA.S_oeis_a273849 in
 lemma a_succ (n : ℕ) : a (n + 1) = a n + (onCount 969 (n + 1) : ℤ) := by
   unfold a
   rw [Finset.sum_range_succ]
 
-open OMA.S_oeis_a273849 in
 lemma a0 : a 0 = 1 := by
   unfold a; simp [on0]
 
-open OMA.S_oeis_a273849 in
 lemma a1 : a 1 = 5 := by
   rw [a_succ, a0, on1]; norm_num
 
-open OMA.S_oeis_a273849 in
 lemma a2 : a 2 = 26 := by
   rw [a_succ, a1, on2]; norm_num
 
-open OMA.S_oeis_a273849 in
 lemma a3 : a 3 = 71 := by
   rw [a_succ, a2, on3]; norm_num
 
-open OMA.S_oeis_a273849 in
 lemma a4 : a 4 = 147 := by
   rw [a_succ, a3, on4]; norm_num
 
-open OMA.S_oeis_a273849 in
 lemma a_cl (n : ℕ) : 3 * a (n + 4) =
     4 * ((n : ℤ) + 4) ^ 3 + 12 * ((n : ℤ) + 4) ^ 2 + 11 * ((n : ℤ) + 4) - 51 := by
   induction n with
@@ -135,7 +115,6 @@ lemma a_cl (n : ℕ) : 3 * a (n + 4) =
     push_cast
     linarith
 
-open OMA.S_oeis_a273849 in
 lemma aQ (n : ℕ) : (a (n + 4) : ℚ) =
     (4 * ((n : ℚ) + 4) ^ 3 + 12 * ((n : ℚ) + 4) ^ 2 + 11 * ((n : ℚ) + 4) - 51) / 3 := by
   have h := a_cl n
