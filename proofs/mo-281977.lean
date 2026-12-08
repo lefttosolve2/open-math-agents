@@ -29,21 +29,16 @@ private theorem quadratic_poisson {ε : ℝ} (hε : 0 < ε) :
 theorem OMA.solution : type_of% @OMA.S_mo_281977.main := by
   constructor
   · intro E _ _ _ w hw
-    let B : Set E := closedBall 0 (1 / 2)
-    have hsub : B ⊆ ball 0 1 := closedBall_subset_ball (by norm_num)
-    have hcompact : IsCompact B := isCompact_closedBall (0 : E) _
-    have hnonempty : B.Nonempty := ⟨0, mem_closedBall_self (by norm_num)⟩
-    obtain ⟨x, hx, hmin⟩ := hcompact.exists_isMinOn hnonempty
-      (hw.1.continuousOn.mono hsub)
-    have hxpos : 0 < w x := (hw.2 x (hsub hx)).1
-    have h0pos : 0 < w 0 := (hw.2 0 (mem_ball_self (by norm_num))).1
-    refine ⟨w x / w 0, div_pos hxpos h0pos, fun y hy => ?_⟩
+    have hsub : closedBall (0 : E) (1 / 2) ⊆ ball 0 1 := closedBall_subset_ball (by norm_num)
+    obtain ⟨x, hx, hmin⟩ := (isCompact_closedBall (0 : E) _).exists_isMinOn
+      ⟨0, mem_closedBall_self (by norm_num)⟩ (hw.1.continuousOn.mono hsub)
+    have h0pos := (hw.2 0 (mem_ball_self (by norm_num))).1
+    refine ⟨w x / w 0, div_pos (hw.2 x (hsub hx)).1 h0pos, fun y hy => ?_⟩
     rw [div_mul_cancel₀ _ h0pos.ne']
     exact hmin (ball_subset_closedBall hy)
   · intro h
     obtain ⟨c, hc, huniform⟩ := h ℝ
-    have hy : (1 / 4 : ℝ) ∈ ball (0 : ℝ) (1 / 2) := by
-      norm_num [Metric.mem_ball, Real.dist_eq]
-    have hb := huniform (quadratic (c / 64)) (quadratic_poisson (by positivity)) (1 / 4) hy
+    have hb := huniform (quadratic (c / 64)) (quadratic_poisson (by positivity)) (1 / 4)
+      (by norm_num [Metric.mem_ball, Real.dist_eq])
     unfold quadratic at hb
     nlinarith [sq_nonneg c]
