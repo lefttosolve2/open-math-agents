@@ -1,396 +1,387 @@
 import OMAStatements.S_mo_260700
-import Mathlib
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
-open CategoryTheory.Preadditive
 open OMA.S_mo_260700
+open HomologicalComplex
+open scoped ZeroObject
 
 namespace OMA_Helpers
 
 noncomputable section
 
-abbrev Fd := FGModuleCat.{0} ℚ
-abbrev V := SmallModel.{0} Fd
+abbrev W := FGModuleCat.{0} ℚ
+abbrev V := SmallModel.{0} W
 
-def equivV : V ≌ Fd := (equivSmallModel Fd).symm
+def eV : V ≌ W := (equivSmallModel W).symm
 
-instance : Preadditive V := Preadditive.ofFullyFaithful equivV.fullyFaithfulFunctor
+local instance : Preadditive V := Preadditive.ofFullyFaithful (Functor.FullyFaithful.ofFullyFaithful eV.functor)
 
-instance : equivV.functor.Additive :=
-  equivV.fullyFaithfulFunctor.additive_ofFullyFaithful
+local instance : eV.functor.Additive := by
+  exact Functor.FullyFaithful.additive_ofFullyFaithful _
 
-instance : HasFiniteLimits V :=
-  ⟨fun _ _ => Adjunction.hasLimitsOfShape_of_equivalence equivV.functor⟩
+local instance : HasFiniteProducts V := by
+  constructor
+  intro n
+  exact Adjunction.hasLimitsOfShape_of_equivalence eV.functor
 
-instance : Abelian V := abelianOfEquivalence equivV.functor
+local instance : Abelian V := abelianOfEquivalence eV.functor
 
-def toModule : V ⥤ ModuleCat.{0} ℚ :=
-  equivV.functor ⋙ forget₂ Fd (ModuleCat.{0} ℚ)
+local instance : HasDerivedCategory.{0} V := HasDerivedCategory.standard V
 
-instance : toModule.Full := by unfold toModule; infer_instance
-
-instance : toModule.Faithful := by unfold toModule; infer_instance
-
-instance : PreservesFiniteColimits toModule := by unfold toModule; infer_instance
-
-instance : PreservesFiniteLimits toModule := by unfold toModule; infer_instance
-
+abbrev T₀ := DerivedCategory V
+abbrev K := CochainComplex V ℤ
 abbrev G := Discrete ℤ ⥤ V
-abbrev C := CochainComplex V ℤ
-abbrev K := HomotopyCategory V (ComplexShape.up ℤ)
 
-abbrev Q : C ⥤ K := HomotopyCategory.quotient V _
-
-def zc (X : G) : C where
-  X := fun i => X.obj (Discrete.mk i)
-  d := fun _ _ => 0
-  shape := by intros; rfl
-  d_comp_d' := by intros; simp
-
-def liftGraded : G ⥤ C where
-  obj := zc
+def graded : G ⥤ K where
+  obj X :=
+    { X := fun n => X.obj ⟨n⟩
+      d := fun _ _ => 0 }
   map f :=
-    { f := fun i => f.app (Discrete.mk i)
-      comm' := by intros; simp [zc] }
-  map_id X := by ext i; rfl
-  map_comp f g := by ext i; rfl
+    { f := fun n => f.app ⟨n⟩ }
 
-instance : liftGraded.Additive where
-  map_add := by intros; ext i; rfl
-
-def incl : G ⥤ K := liftGraded ⋙ Q
-
-instance : incl.Additive := by
-  dsimp [incl, Q]
-  infer_instance
-
-instance : incl.Full where
-  map_surjective {X Y} f := by
-    obtain ⟨g, hg⟩ := Q.map_surjective f
-    refine ⟨Discrete.natTrans (fun i => g.f i.as), ?_⟩
-    change Q.map _ = f
-    rw [← hg]
-    congr 1
-
-lemma homotopy_zero_d {L M : C} (hL : ∀ i j, L.d i j = 0)
-    (hM : ∀ i j, M.d i j = 0) {f g : L ⟶ M} (h : Homotopy f g) : f = g := by
-  apply HomologicalComplex.Hom.ext
-  funext i
-  have hh := h.comm i
-  simpa [dNext_eq h.hom (show (ComplexShape.up ℤ).Rel i (i + 1) from rfl),
-    prevD_eq h.hom (show (ComplexShape.up ℤ).Rel (i - 1) i from
-      (show i - 1 + 1 = i by lia)), hL, hM] using hh
-
-instance : incl.Faithful where
-  map_injective {X Y} f g h := by
-    have hh : liftGraded.map f = liftGraded.map g :=
-      homotopy_zero_d (by intros; rfl) (by intros; rfl)
-        (HomotopyCategory.homotopyOfEq _ _ h)
-    apply NatTrans.ext
-    funext ⟨i⟩
-    exact congrArg (fun a : zc X ⟶ zc Y => a.f i) hh
-
-
-lemma module_section {X Y : ModuleCat.{0} ℚ} (f : X ⟶ Y) [Epi f] :
-    ∃ s : Y ⟶ X, s ≫ f = 𝟙 Y := by
-  let : Module.Projective ℚ Y := Module.Projective.of_free
-  let : Projective Y := ModuleCat.projective_of_categoryTheory_projective Y
-  exact ⟨Projective.factorThru (𝟙 Y) f, Projective.factorThru_comp _ _⟩
-
-lemma module_retraction {X Y : ModuleCat.{0} ℚ} (f : X ⟶ Y) [Mono f] :
-    ∃ r : Y ⟶ X, f ≫ r = 𝟙 X := by
-  obtain ⟨r, hr⟩ := f.hom.exists_leftInverse_of_injective
-    (LinearMap.ker_eq_bot.mpr ((ModuleCat.mono_iff_injective f).mp inferInstance))
-  exact ⟨ModuleCat.ofHom r, ModuleCat.hom_ext hr⟩
-
-lemma base_section {X Y : V} (f : X ⟶ Y) [Epi f] :
-    ∃ s : Y ⟶ X, s ≫ f = 𝟙 Y := by
-  obtain ⟨s, hs⟩ := module_section (toModule.map f)
-  refine ⟨toModule.preimage s, toModule.map_injective ?_⟩
-  simpa using hs
-
-lemma base_retraction {X Y : V} (f : X ⟶ Y) [Mono f] :
-    ∃ r : Y ⟶ X, f ≫ r = 𝟙 X := by
-  obtain ⟨r, hr⟩ := module_retraction (toModule.map f)
-  refine ⟨toModule.preimage r, toModule.map_injective ?_⟩
-  simpa using hr
-
-lemma inner_inverse {X Y : V} (f : X ⟶ Y) :
-    ∃ b : Y ⟶ X, f ≫ b ≫ f = f := by
-  obtain ⟨s, hs⟩ := base_section (factorThruImage f)
-  obtain ⟨r, hr⟩ := base_retraction (image.ι f)
-  refine ⟨r ≫ s, ?_⟩
-  have hf : factorThruImage f ≫ image.ι f = f := image.fac f
-  calc
-    f ≫ (r ≫ s) ≫ f =
-        factorThruImage f ≫ (image.ι f ≫ r) ≫ (s ≫ factorThruImage f) ≫ image.ι f := by
-      simp only [Category.assoc, ← hf]
-    _ = f := by simp [hr, hs, hf]
-
-lemma graded_model (L : C) : ∃ X : G, Nonempty (incl.obj X ≅ Q.obj L) := by
-  classical
-  choose b hb using fun (i j : ℤ) => inner_inverse (L.d i j)
-  let R (i : ℤ) := 𝟙 (L.X i) - L.d i (i + 1) ≫ b i (i + 1)
-  let B (i : ℤ) := b (i - 1) i ≫ L.d (i - 1) i
-  let P (i : ℤ) := R i - R i ≫ B i
-  have dR (j i : ℤ) : L.d j i ≫ R i = L.d j i := by
-    simp [R, comp_sub, ← Category.assoc, L.d_comp_d]
-  have Rd (i : ℤ) : R i ≫ L.d i (i + 1) = 0 := by
-    simp [R, sub_comp, Category.assoc, hb]
-  have dP (i : ℤ) : L.d (i - 1) i ≫ P i = 0 := by
-    rw [show P i = R i - R i ≫ B i from rfl, comp_sub, ← Category.assoc, dR]
-    simp [B, hb]
-  have Pd (i : ℤ) : P i ≫ L.d i (i + 1) = 0 := by
-    simp [P, B, sub_comp, Category.assoc, Rd, L.d_comp_d]
-  have BB (i : ℤ) : B i ≫ B i = B i := by
-    dsimp [B]
-    rw [Category.assoc, hb]
-  have PP (i : ℤ) : P i ≫ P i = P i := by
-    have h₁ : P i ≫ R i = P i := by
-      simp [R, comp_sub, ← Category.assoc, Pd]
-    have h₂ : P i ≫ B i = 0 := by
-      simp [P, sub_comp, Category.assoc, BB]
-    change P i ≫ (R i - R i ≫ B i) = P i
-    rw [comp_sub, ← Category.assoc, h₁, h₂, sub_zero]
-  let X : G := Discrete.functor fun i => kernel (𝟙 (L.X i) - P i)
-  let ι (i : ℤ) : (zc X).X i ⟶ L.X i := kernel.ι _
-  have hι (i : ℤ) : ι i ≫ P i = ι i := by
-    change kernel.ι (𝟙 (L.X i) - P i) ≫ P i = kernel.ι _
-    exact (sub_eq_zero.mp (by simpa [comp_sub] using
-      (kernel.condition (𝟙 (L.X i) - P i)))).symm
-  let π (i : ℤ) : L.X i ⟶ (zc X).X i :=
-    kernel.lift _ (P i) (by simp [comp_sub, PP])
-  have hπ (i : ℤ) : π i ≫ ι i = P i := kernel.lift_ι _ _ _
-  let f : zc X ⟶ L :=
-    { f := ι
-      comm' := by
-        intro i j hij
-        change ι i ≫ L.d i j = 0 ≫ ι j
-        change i + 1 = j at hij
-        subst j
-        rw [← hι i, Category.assoc, Pd, comp_zero, zero_comp] }
-  let g : L ⟶ zc X :=
-    { f := π
-      comm' := by
-        intro i j hij
-        change π i ≫ 0 = L.d i j ≫ π j
-        have e : j - 1 = i := by
-          change i + 1 = j at hij
-          lia
-        let : Mono (ι j) := by change Mono (kernel.ι _); infer_instance
-        apply (cancel_mono (ι j)).mp
-        rw [comp_zero, zero_comp, Category.assoc, hπ]
-        exact (e ▸ dP j).symm }
-  have hfg : f ≫ g = 𝟙 (zc X) := by
-    apply HomologicalComplex.Hom.ext
-    funext i
-    change ι i ≫ π i = 𝟙 _
-    let : Mono (ι i) := by change Mono (kernel.ι _); infer_instance
-    apply (cancel_mono (ι i)).mp
-    simp [hπ, hι]
-  let s (i j : ℤ) : L.X i ⟶ L.X j :=
-    if (ComplexShape.up ℤ).Rel j i then R i ≫ b j i else 0
-  have hom : Homotopy (𝟙 L) (g ≫ f) :=
-    { hom := s
-      zero := by intro i j hij; exact if_neg hij
-      comm := by
-        intro i
-        have hn : (ComplexShape.up ℤ).Rel i (i + 1) := rfl
-        have hp : (ComplexShape.up ℤ).Rel (i - 1) i :=
-          show i - 1 + 1 = i by lia
-        have hn' := dR i (i + 1)
-        rw [dNext_eq s hn, prevD_eq s hp]
-        change 𝟙 _ = _ + _ + π i ≫ ι i
-        rw [hπ]
-        simp only [s, if_pos hn, if_pos hp, ← Category.assoc, hn']
-        rw [Category.assoc (R i) (b (i - 1) i)]
-        change 𝟙 _ = L.d i (i + 1) ≫ b i (i + 1) + R i ≫ B i + P i
-        dsimp only [P, R]
-        abel }
-  exact ⟨X, ⟨HomotopyCategory.isoOfHomotopyEquiv
-    ⟨f, g, hfg ▸ Homotopy.refl _, hom.symm⟩⟩⟩
-
-instance : incl.EssSurj where
-  mem_essImage Z := by
-    obtain ⟨L, rfl⟩ := HomotopyCategory.quotient_obj_surjective Z
-    exact graded_model L
-
-lemma graded_section {X Y : G} (f : X ⟶ Y) [Epi f] :
-    ∃ s : Y ⟶ X, s ≫ f = 𝟙 Y := by
-  have h (i : Discrete ℤ) := (NatTrans.epi_iff_epi_app f).mp (inferInstance : Epi f) i
-  choose s hs using fun i => @base_section _ _ (f.app i) (h i)
-  exact ⟨Discrete.natTrans s, NatTrans.ext (funext hs)⟩
-
-instance : incl.IsEquivalence where
-
-def scalar : V := equivV.inverse.obj (FGModuleCat.of ℚ ℚ)
-
-instance : toModule.Additive := by unfold toModule; infer_instance
-
-lemma scalar_nonzero : (𝟙 scalar : scalar ⟶ scalar) ≠ 0 := by
-  intro h
-  have z : (𝟙 (toModule.obj scalar) : _ ⟶ _) = 0 := by
-    simpa using congrArg (fun f : scalar ⟶ scalar => toModule.map f) h
-  let e : toModule.obj scalar ≅ ModuleCat.of ℚ ℚ :=
-    (forget₂ Fd (ModuleCat.{0} ℚ)).mapIso (equivV.counitIso.app (FGModuleCat.of ℚ ℚ))
-  have hz : (𝟙 (ModuleCat.of ℚ ℚ) : _ ⟶ _) = 0 := calc
-    _ = e.inv ≫ 𝟙 _ ≫ e.hom := by simp
-    _ = 0 := by rw [z]; simp
-  have hh := congrArg (fun f : ModuleCat.of ℚ ℚ ⟶ ModuleCat.of ℚ ℚ => f.hom (1 : ℚ)) hz
-  change (1 : ℚ) = 0 at hh
-  exact one_ne_zero hh
-
-lemma nonzero_shift : ∃ (X : K) (f : X ⟶ X⟦(1 : ℤ)⟧), f ≠ 0 := by
-  let L : C := zc (Discrete.functor (fun _ => scalar))
-  let M : C := L⟦(1 : ℤ)⟧
-  have hL (i j : ℤ) : L.d i j = 0 := rfl
-  have hM (i j : ℤ) : M.d i j = 0 := by
-    change ((shiftFunctor C (1 : ℤ)).obj L).d i j = 0
-    rw [CochainComplex.shiftFunctor_obj_d', hL, smul_zero]
+local instance : graded.Additive where
+  map_add := by
+    intros
+    ext n
     rfl
-  let f : L ⟶ M :=
-    { f := fun _ => 𝟙 scalar
-      comm' := by
-        intro i j _
-        rw [hL, hM]
-        change (𝟙 scalar) ≫ 0 = 0 ≫ (𝟙 scalar)
-        simp }
-  have eq : (Q.obj L)⟦(1 : ℤ)⟧ = Q.obj M :=
-    HomotopyCategory.shift_quotient_obj L 1
-  refine ⟨Q.obj L, Q.map f ≫ eqToHom eq.symm, ?_⟩
-  intro hz
-  have hz' : Q.map f = 0 := (cancel_mono (eqToHom eq.symm)).mp (by simpa using hz)
-  obtain ⟨hom⟩ := (HomotopyCategory.quotient_map_eq_zero_iff f).mp hz'
-  have hf := homotopy_zero_d hL hM hom
-  apply scalar_nonzero
-  exact congrArg (fun g : L ⟶ M => g.f 0) hf
+
+local instance (M : W) : Projective M := by
+  constructor
+  intro X Y f g hg
+  let F : W ⥤ ModuleCat ℚ := forget₂ _ _
+  have : F.Full := inferInstance
+  have : F.Faithful := inferInstance
+  have : Epi (F.map g) := inferInstance
+  let : Projective (F.obj M) := ModuleCat.projective_of_categoryTheory_projective _
+  refine ⟨F.preimage (Projective.factorThru (F.map f) (F.map g)), ?_⟩
+  apply F.map_injective
+  rw [F.map_comp, F.map_preimage, Projective.factorThru_comp]
+
+local instance (M : V) : Projective M :=
+  (eV.map_projective_iff M).mp inferInstance
+
+
+local instance (X : G) : (graded.obj X).IsKProjective := by
+  constructor
+  intro L f hL
+  have ep (i : ℤ) : Epi (L.sc i).toCycles :=
+    (ShortComplex.exact_iff_epi_toCycles _).mp ((L.exactAt_iff i).mp ((L.acyclic_iff.mp hL) i))
+  have hz (i : ℤ) : f.f i ≫ L.d i (i+1) = 0 := by
+    rw [f.comm i (i+1)]
+    exact zero_comp
+  let f' (i : ℤ) : (graded.obj X).X i ⟶ L.cycles i :=
+    L.liftCycles (f.f i) (i+1) (by simp) (hz i)
+  let t (i : ℤ) : (graded.obj X).X i ⟶ L.X ((ComplexShape.up ℤ).prev i) :=
+    @Projective.factorThru _ _ _ _ _ (by infer_instance) (f' i) (L.sc i).toCycles (ep i)
+  have ht (i : ℤ) : t i ≫ (L.sc i).f = f.f i := by
+    have he : t i ≫ (L.sc i).toCycles = f' i :=
+      @Projective.factorThru_comp _ _ _ _ _ (by infer_instance) (f' i) (L.sc i).toCycles (ep i)
+    have h₁ := congrArg (fun q : (L.sc i).X₁ ⟶ (L.sc i).X₂ => t i ≫ q)
+      (L.sc i).toCycles_i.symm
+    have h₂ := (Category.assoc (t i) (L.sc i).toCycles (L.sc i).iCycles).symm
+    have h₃ := congrArg (fun q => q ≫ (L.sc i).iCycles) he
+    exact h₁.trans (h₂.trans (h₃.trans (L.liftCycles_i _ _ _ _)))
+  classical
+  refine ⟨{ hom := fun i j =>
+              if h : (ComplexShape.up ℤ).prev i = j then t i ≫ eqToHom (congrArg L.X h) else 0
+            zero := ?_
+            comm := ?_ }⟩
+  · intro i j h
+    have hh : (ComplexShape.up ℤ).prev i = i-1 := by simp
+    have hn : (ComplexShape.up ℤ).prev i ≠ j := by
+      intro hj
+      rw [hh] at hj
+      apply h
+      change j + 1 = i
+      omega
+    rw [dif_neg hn]
+  · intro i
+    have hr : (ComplexShape.up ℤ).Rel ((ComplexShape.up ℤ).prev i) i := by
+      rw [show (ComplexShape.up ℤ).prev i = i-1 by simp]
+      simp
+    rw [dNext_eq _ (show (ComplexShape.up ℤ).Rel i (i+1) by simp), prevD_eq _ hr, dif_pos rfl]
+    change f.f i = 0 ≫ _ + (t i ≫ 𝟙 _) ≫ _ + 0
+    erw [zero_comp, zero_add, add_zero, Category.comp_id]
+    exact (ht i).symm
+
+abbrev qK := HomotopyCategory.quotient V (ComplexShape.up ℤ)
+
+abbrev F : G ⥤ T₀ := (graded ⋙ qK) ⋙ DerivedCategory.Qh
+
+local instance : F.Full where
+  map_surjective {X Y} a := by
+    obtain ⟨b, hb⟩ := (CochainComplex.IsKProjective.Qh_map_bijective (graded.obj X)
+      (qK.obj (graded.obj Y))).2 a
+    obtain ⟨f, rfl⟩ := qK.map_surjective b
+    refine ⟨Discrete.natTrans (fun i => f.f i.as), ?_⟩
+    have he : graded.map (Discrete.natTrans (fun i => f.f i.as)) = f := by
+      ext n
+      rfl
+    change DerivedCategory.Qh.map (qK.map (graded.map _)) = a
+    rw [he, hb]
+
+local instance : F.Faithful where
+  map_injective {X Y} f g h := by
+    change DerivedCategory.Qh.map (qK.map (graded.map f)) =
+      DerivedCategory.Qh.map (qK.map (graded.map g)) at h
+    have eq := (CochainComplex.IsKProjective.Qh_map_bijective (graded.obj X)
+      (qK.obj (graded.obj Y))).1 h
+    let ho := HomotopyCategory.homotopyOfEq (graded.map f) (graded.map g) eq
+    ext ⟨n⟩
+    exact (by
+      have hh := ho.comm n
+      rw [dNext_eq _ (show (ComplexShape.up ℤ).Rel n (n+1) by simp),
+        prevD_eq _ (show (ComplexShape.up ℤ).Rel (n-1) n by simp)] at hh
+      change (graded.map f).f n = 0 ≫ _ + _ ≫ 0 + (graded.map g).f n at hh
+      erw [zero_comp, comp_zero, add_zero, zero_add] at hh
+      exact hh : f.app ⟨n⟩ = g.app ⟨n⟩)
+
+def fromHomology (L : K) :
+    graded.obj (Discrete.functor (fun n => L.homology n)) ⟶ L where
+  f n := by
+    change L.homology n ⟶ L.X n
+    exact Projective.factorThru (𝟙 (L.homology n)) (L.homologyπ n) ≫ L.iCycles n
+  comm' i j _ := by
+    change (_ ≫ L.iCycles i) ≫ L.d i j = 0 ≫ _
+    exact (Category.assoc _ _ _).trans (by erw [L.iCycles_d, comp_zero, zero_comp])
+
+local instance (L : K) : QuasiIso (fromHomology L) := by
+  rw [quasiIso_iff]
+  intro n
+  let M := graded.obj (Discrete.functor (fun n => L.homology n))
+  let p := Projective.factorThru (𝟙 (L.homology n)) (L.homologyπ n)
+  have hi : IsIso (M.iCycles n) := M.isIso_iCycles n (n+1) (by simp) rfl
+  have hp : IsIso (M.homologyπ n) := M.isIso_homologyπ (n-1) n (by simp) rfl
+  have h : cyclesMap (fromHomology L) n = M.iCycles n ≫ p := by
+    apply (cancel_mono (L.iCycles n)).1
+    rw [cyclesMap_i]
+    exact (Category.assoc _ _ _).symm
+  have e : M.homologyπ n ≫ homologyMap (fromHomology L) n = M.iCycles n := by
+    rw [homologyπ_naturality, h]
+    change (_ ≫ p) ≫ L.homologyπ n = _
+    refine (Category.assoc _ _ _).trans ?_
+    have he : p ≫ L.homologyπ n = 𝟙 (M.X n) := Projective.factorThru_comp _ _
+    exact (congrArg (fun q : M.X n ⟶ M.X n => M.iCycles n ≫ q) he).trans (Category.comp_id _)
+  have hc : IsIso (M.homologyπ n ≫ homologyMap (fromHomology L) n) := e.symm ▸ hi
+  exact ⟨⟨IsIso.of_isIso_comp_left (M.homologyπ n) (homologyMap (fromHomology L) n)⟩⟩
+
+local instance : F.EssSurj where
+  mem_essImage Z := by
+    let L := (DerivedCategory.Q (C := V)).objPreimage Z
+    exact ⟨Discrete.functor (fun n => L.homology n),
+      ⟨(DerivedCategory.quotientCompQhIso V).app _ ≪≫
+        asIso (DerivedCategory.Q.map (fromHomology L)) ≪≫
+        DerivedCategory.Q.objObjPreimageIso Z⟩⟩
 
 universe u v
 
-local instance : Category.{0} (ULift.{u} K) := uliftCategory K
+section Lift
 
-abbrev T := ULiftHom.{v} (ULift.{u} K)
+local instance (C : Type) [SmallCategory C] : Category.{0} (ULift.{u} C) :=
+  uliftCategory C
 
-def equivT : K ≌ T.{u,v} := ULiftHomULiftCategory.equiv K
+abbrev Lift (C : Type) [SmallCategory C] : Type u := ULiftHom.{v} (ULift.{u} C)
 
-instance : Preadditive T.{u,v} :=
-  Preadditive.ofFullyFaithful equivT.fullyFaithfulInverse
+def eLift (C : Type) [SmallCategory C] : C ≌ Lift.{u,v} C :=
+  ULiftHomULiftCategory.equiv.{v,u,0,0} C
 
-instance : equivT.{u,v}.inverse.Additive :=
-  equivT.fullyFaithfulInverse.additive_ofFullyFaithful
+abbrev up (C : Type) [SmallCategory C] := (eLift.{u,v} C).functor
+abbrev down (C : Type) [SmallCategory C] := (eLift.{u,v} C).inverse
 
-instance : equivT.{u,v}.functor.Additive := by
-  let : equivT.{u,v}.symm.functor.Additive := inferInstanceAs equivT.{u,v}.inverse.Additive
-  exact equivT.{u,v}.symm.inverse_additive
+variable (C : Type) [SmallCategory C] [Preadditive C]
 
-instance : HasZeroObject T.{u,v} := equivT.functor.hasZeroObject_of_additive
+local instance : Preadditive (Lift.{u,v} C) :=
+  Preadditive.ofFullyFaithful (eLift.{u,v} C).fullyFaithfulInverse
 
-abbrev W := MorphismProperty.isomorphisms K
+local instance : (down.{u,v} C).Additive :=
+  Functor.FullyFaithful.additive_ofFullyFaithful _
 
-instance : equivT.{u,v}.functor.IsLocalization W := by
-  exact Functor.IsLocalization.of_equivalence_target (𝟭 K) W equivT.functor equivT
-    (Functor.leftUnitor _)
-
-instance : W.HasLeftCalculusOfFractions :=
-  Adjunction.id.hasLeftCalculusOfFractions'
-
-instance : W.IsCompatibleWithShift ℤ where
-  condition n := by
-    ext X Y f
-    change IsIso ((shiftFunctor K n).map f) ↔ IsIso f
-    exact ⟨fun h => isIso_of_reflects_iso f (shiftFunctor K n), fun h => inferInstance⟩
-
-instance : W.IsCompatibleWithTriangulation := by
+local instance : (up.{u,v} C).Additive := by
   constructor
-  intro T₁ T₂ h₁ h₂ a b ha hb hab
-  obtain ⟨c, hc, hc'⟩ := complete_distinguished_triangle_morphism T₁ T₂ h₁ h₂ a b hab
-  let m : T₁ ⟶ T₂ := ⟨a, b, c, hab, hc, hc'⟩
-  exact ⟨c, isIso₃_of_isIso₁₂ m h₁ h₂ ha hb, hc, hc'⟩
+  intro X Y f g
+  apply (down C).map_injective
+  rw [(down C).map_add]
+  rfl
 
-instance : HasShift T.{u,v} ℤ := HasShift.localized equivT.functor W ℤ
+local instance [HasZeroObject C] : HasZeroObject (Lift.{u,v} C) :=
+  ⟨⟨(up C).obj (0 : C), (IsZero.iff_id_eq_zero _).2 (by
+    rw [← (up C).map_id, (IsZero.iff_id_eq_zero _).mp (isZero_zero C), (up C).map_zero])⟩⟩
 
-instance : equivT.{u,v}.functor.CommShift ℤ := Functor.CommShift.localized equivT.functor W ℤ
+variable [HasShift C ℤ]
 
-instance (n : ℤ) : (shiftFunctor T.{u,v} n).Additive := by
-  have := Functor.additive_of_iso (equivT.functor.commShiftIso n)
-  exact equivT.functor.additive_of_full_essSurj_comp _
+abbrev sl (n : ℤ) := down.{u,v} C ⋙ shiftFunctor C n ⋙ up.{u,v} C
 
-instance : Pretriangulated T.{u,v} :=
-  Triangulated.Localization.pretriangulated equivT.functor W
+local instance : HasShift (Lift.{u,v} C) ℤ :=
+  HasShift.induced (up C) ℤ (sl C) (fun _ => Iso.refl _)
 
-instance : equivT.{u,v}.functor.IsTriangulated :=
-  Triangulated.Localization.isTriangulated_functor equivT.functor W
+local instance [∀ n : ℤ, (shiftFunctor C n).Additive] (n : ℤ) :
+    (shiftFunctor (Lift.{u,v} C) n).Additive :=
+  inferInstanceAs ((sl C n).Additive)
 
-instance : IsTriangulated T.{u,v} :=
-  Triangulated.Localization.isTriangulated equivT.functor W
+variable [HasZeroObject C] [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
 
-def toGraded : T.{u,v} ⥤ G := equivT.inverse ⋙ incl.inv
+def lowerTriangle (P : Triangle (Lift.{u,v} C)) : Triangle C :=
+  Triangle.mk ((down C).map P.mor₁) ((down C).map P.mor₂) ((down C).map P.mor₃)
 
-instance : toGraded.{u,v}.IsEquivalence := by unfold toGraded; infer_instance
 
-instance : HasFiniteLimits T.{u,v} :=
-  ⟨fun _ _ => Adjunction.hasLimitsOfShape_of_equivalence toGraded⟩
+local instance : Pretriangulated (Lift.{u,v} C) where
+  distinguishedTriangles := {P | lowerTriangle C P ∈ distTriang C}
+  isomorphic_distinguished P hP Q i := by
+    change lowerTriangle C Q ∈ distTriang C
+    refine isomorphic_distinguished _ hP _ (Triangle.isoMk _ _
+      ((down C).mapIso (Triangle.π₁.mapIso i))
+      ((down C).mapIso (Triangle.π₂.mapIso i))
+      ((down C).mapIso (Triangle.π₃.mapIso i)) ?_ ?_ ?_)
+    · exact congrArg (fun f => (down C).map f) i.hom.comm₁
+    · exact congrArg (fun f => (down C).map f) i.hom.comm₂
+    · exact congrArg (fun f => (down C).map f) i.hom.comm₃
+  contractible_distinguished X := by
+    change lowerTriangle C (contractibleTriangle X) ∈ distTriang C
+    let Z : Lift.{u,v} C := 0
+    have hz : IsZero ((down C).obj Z) :=
+      (IsZero.iff_id_eq_zero _).2 (by
+        rw [← (down C).map_id, (IsZero.iff_id_eq_zero _).mp (isZero_zero _),
+          (down C).map_zero])
+    refine isomorphic_distinguished _ (contractible_distinguished ((down C).obj X)) _
+      (Triangle.isoMk _ _ (Iso.refl _) (Iso.refl _) hz.isoZero ?_ ?_ ?_)
+    · change (down C).map (𝟙 X) ≫ 𝟙 _ = 𝟙 _ ≫ 𝟙 _
+      simp
+    · change (down C).map (0 : X ⟶ Z) ≫ hz.isoZero.hom = 𝟙 _ ≫ 0
+      simp
+    · change (down C).map (0 : Z ⟶ X⟦(1 : ℤ)⟧) ≫ _ = hz.isoZero.hom ≫ 0
+      erw [(down C).map_zero, zero_comp, comp_zero]
+  distinguished_cocone_triangle f := by
+    obtain ⟨Z, g, h, hh⟩ := distinguished_cocone_triangle ((down C).map f)
+    exact ⟨(up C).obj Z, (up C).map g, (up C).map h, hh⟩
+  rotate_distinguished_triangle P := by
+    change lowerTriangle C P ∈ distTriang C ↔ lowerTriangle C P.rotate ∈ distTriang C
+    rw [rotate_distinguished_triangle]
+    have eq : lowerTriangle C P.rotate = (lowerTriangle C P).rotate := by
+      change Triangle.mk _ _ ((down C).map (-P.mor₁⟦(1 : ℤ)⟧')) = _
+      erw [(down C).map_neg]
+      rfl
+    rw [eq]
+  complete_distinguished_triangle_morphism P Q hP hQ a b eq := by
+    have e : (lowerTriangle C P).mor₁ ≫ (down C).map b =
+        (down C).map a ≫ (lowerTriangle C Q).mor₁ :=
+      congrArg (fun f => (down C).map f) eq
+    obtain ⟨c, hc, hc'⟩ := complete_distinguished_triangle_morphism
+      (lowerTriangle C P) (lowerTriangle C Q) hP hQ _ _ e
+    exact ⟨(up C).map c, (down C).map_injective hc, (down C).map_injective hc'⟩
 
-instance : Abelian T.{u,v} := abelianOfEquivalence toGraded
+local instance [IsTriangulated C] : IsTriangulated (Lift.{u,v} C) where
+  octahedron_axiom {X₁ X₂ X₃ Z₁₂ Z₂₃ Z₁₃ u₁₂ u₂₃ u₁₃} comm
+      {v₁₂ w₁₂} h₁₂ {v₂₃ w₂₃} h₂₃ {v₁₃ w₁₃} h₁₃ := by
+    let D := down.{u,v} C
+    have e : D.map u₁₂ ≫ D.map u₂₃ = D.map u₁₃ :=
+      congrArg (fun f => D.map f) comm
+    change Triangle.mk (D.map u₁₂) (D.map v₁₂) (D.map w₁₂) ∈ distTriang C at h₁₂
+    change Triangle.mk (D.map u₂₃) (D.map v₂₃) (D.map w₂₃) ∈ distTriang C at h₂₃
+    change Triangle.mk (D.map u₁₃) (D.map v₁₃) (D.map w₁₃) ∈ distTriang C at h₁₃
+    obtain ⟨o⟩ := IsTriangulated.octahedron_axiom e h₁₂ h₂₃ h₁₃
+    exact ⟨⟨(up C).map o.m₁, (up C).map o.m₃, D.map_injective o.comm₁,
+      D.map_injective o.comm₂, D.map_injective o.comm₃, D.map_injective o.comm₄, o.mem⟩⟩
 
-lemma lifted_section {X Y : T.{u,v}} (f : X ⟶ Y) [Epi f] :
-    ∃ s : Y ⟶ X, s ≫ f = 𝟙 Y := by
-  obtain ⟨s, hs⟩ := graded_section (toGraded.map f)
-  refine ⟨toGraded.preimage s, toGraded.map_injective ?_⟩
-  simpa using hs
+local instance [HasFiniteProducts C] : HasFiniteProducts (Lift.{u,v} C) := by
+  constructor
+  intro n
+  exact Adjunction.hasLimitsOfShape_of_equivalence (down.{u,v} C)
 
-lemma admissible : IsAdmissible T.{u,v} (𝟭 T.{u,v}) := by
-  intro S hs
-  change ∃ δ, Triangle.mk S.f S.g δ ∈ distinguishedTriangles
-  have := hs.epi_g
-  obtain ⟨s, h⟩ := lifted_section S.g
-  let sp := ShortComplex.Splitting.ofExactOfSection S hs.exact s h hs.mono_f
-  let e : S.X₂ ≅ S.X₁ ⊞ S.X₃ :=
-    { hom := biprod.lift sp.r S.g
-      inv := biprod.desc S.f sp.s
-      hom_inv_id := by rw [biprod.lift_desc]; exact sp.id
-      inv_hom_id := by
-        apply biprod.hom_ext <;> apply biprod.hom_ext' <;>
-          simp [sp.f_r, sp.s_g, sp.s_r, S.zero] }
-  refine ⟨0, isomorphic_distinguished _ (binaryBiproductTriangle_distinguished S.X₁ S.X₃) _
-    (Triangle.isoMk _ _ (Iso.refl _) e (Iso.refl _) ?_ ?_ ?_)⟩
-  · change S.f ≫ biprod.lift sp.r S.g = 𝟙 _ ≫ biprod.inl
-    apply biprod.hom_ext <;> simp [sp.f_r, S.zero]
-  · change S.g ≫ 𝟙 _ = biprod.lift sp.r S.g ≫ biprod.snd
-    simp
-  · change (0 : S.X₃ ⟶ S.X₁⟦(1 : ℤ)⟧) ≫ (shiftFunctor T (1 : ℤ)).map (𝟙 S.X₁) =
-      𝟙 S.X₃ ≫ 0
-    rw [zero_comp, comp_zero]
+local instance (M : G) : Projective M := by
+  constructor
+  intro X Y f g hg
+  have ep (i : Discrete ℤ) := ((NatTrans.epi_iff_epi_app g).mp hg) i
+  let s (i : Discrete ℤ) := @Projective.factorThru _ _ _ _ _ (by infer_instance) (f.app i) (g.app i) (ep i)
+  refine ⟨Discrete.natTrans s, ?_⟩
+  ext i
+  exact @Projective.factorThru_comp _ _ _ _ _ (by infer_instance) (f.app i) (g.app i) (ep i)
 
-lemma stable : IsStableUnderExtension T.{u,v} (𝟭 T.{u,v}) := by
+local instance (M : Lift.{u,v} G) : Projective M :=
+  ((eLift.{u,v} G).symm.map_projective_iff M).mp inferInstance
+
+abbrev Ts := Lift.{u,v} T₀
+abbrev As := Lift.{u,v} G
+
+local instance : Abelian As.{u,v} := abelianOfEquivalence (down.{u,v} G)
+
+abbrev incl : As.{u,v} ⥤ Ts.{u,v} := down G ⋙ F ⋙ up T₀
+
+lemma admissible : IsAdmissible As.{u,v} incl := by
+  intro S hS
+  let s := (hS.splittingOfProjective).map incl
+  refine ⟨0, isomorphic_distinguished _ (binaryBiproductTriangle_distinguished _ _) _
+    (Triangle.isoMk _ _ (Iso.refl _) s.isoBinaryBiproduct (Iso.refl _) ?_ ?_ ?_)⟩
+  · change (S.map incl).f ≫ biprod.lift s.r (S.map incl).g = 𝟙 _ ≫ biprod.inl
+    rw [Category.id_comp]
+    apply biprod.hom_ext
+    · rw [Category.assoc, biprod.lift_fst, biprod.inl_fst, s.f_r]
+    · rw [Category.assoc, biprod.lift_snd, biprod.inl_snd, (S.map incl).zero]
+  · change (S.map incl).g ≫ 𝟙 _ = biprod.lift s.r (S.map incl).g ≫ biprod.snd
+    rw [Category.comp_id, biprod.lift_snd]
+  · erw [zero_comp, comp_zero]
+
+lemma stable : IsStableUnderExtension As.{u,v} incl := by
   intro X Y Z f g h hh
-  exact ⟨Z, ⟨Iso.refl Z⟩⟩
+  exact ⟨incl.objPreimage Z, ⟨incl.objObjPreimageIso Z⟩⟩
 
-lemma lifted_nonzero_shift : ∃ (X : T.{u,v}) (f : X ⟶ X⟦(1 : ℤ)⟧), f ≠ 0 := by
-  obtain ⟨X, f, hf⟩ := nonzero_shift
-  let e := (equivT.{u,v}.functor.commShiftIso (1 : ℤ)).app X
-  refine ⟨equivT.functor.obj X, equivT.functor.map f ≫ e.hom, ?_⟩
-  intro hz
-  have hm : equivT.functor.map f = 0 := (cancel_mono e.hom).mp (by simpa using hz)
-  exact hf (equivT.functor.map_injective (by simpa using hm))
+def W₁ : W := ⟨ModuleCat.of ℚ ℚ, (ModuleCat.isFG_iff _).2 inferInstance⟩
 
+lemma W₁_nonzero : (𝟙 W₁ : W₁ ⟶ W₁) ≠ 0 := by
+  intro h
+  have hh := congrArg (fun f : W₁ ⟶ W₁ => ((forget₂ W (ModuleCat ℚ)).map f).hom (1 : ℚ)) h
+  change (1 : ℚ) = 0 at hh
+  exact one_ne_zero hh
+
+def gradedUnit : G := Discrete.functor (fun _ => eV.inverse.obj W₁)
+
+lemma gradedUnit_nonzero : (𝟙 gradedUnit : gradedUnit ⟶ gradedUnit) ≠ 0 := by
+  intro h
+  have hm := congrArg (fun f : gradedUnit ⟶ gradedUnit => f.app ⟨0⟩) h
+  have hv : (𝟙 (eV.inverse.obj W₁) : _ ⟶ _) = 0 := hm
+  have ha := eV.counitIso.app W₁
+  apply W₁_nonzero
+  have hh := congrArg (fun f => eV.functor.map f) hv
+  rw [eV.functor.map_id, eV.functor.map_zero] at hh
+  exact (IsZero.iff_id_eq_zero _).mp (((IsZero.iff_id_eq_zero _).mpr hh).of_iso ha.symm)
+
+theorem contradictionOf
+    (h : ∀ (T : Type u) [Category.{v} T] [HasZeroObject T] [HasShift T ℤ]
+      [Preadditive T] [∀ n : ℤ, (shiftFunctor T n).Additive]
+      [Pretriangulated T] [IsTriangulated T]
+      (A : Type u) [Category.{v} A] [Abelian A]
+      (ι : A ⥤ T) [ι.Full] [ι.Faithful] [ι.Additive],
+      IsAdmissible A ι → IsStableUnderExtension A ι →
+      ∀ (X Y : A) (δ : ι.obj X ⟶ (ι.obj Y)⟦(1 : ℤ)⟧),
+        ∃ e : YonedaExt1 A X Y, TriangleRealizes1 ι e δ) : False := by
+  let Y := (up.{u,v} G).obj gradedUnit
+  let Z := (incl.obj Y)⟦(1 : ℤ)⟧
+  let X := incl.objPreimage Z
+  let i := incl.objObjPreimageIso Z
+  obtain ⟨e, he⟩ := h Ts.{u,v} As.{u,v} incl admissible stable X Y i.hom
+  have hepi : Epi (incl.map e.g) := by
+    let s := (e.shortExact.splittingOfProjective).map incl
+    exact s.epi_g
+  have hz : incl.map e.g ≫ i.hom = 0 :=
+    comp_distTriang_mor_zero₂₃ _ he
+  have hi : i.hom = 0 := (cancel_epi (incl.map e.g)).1 (hz.trans comp_zero.symm)
+  have hz' : 𝟙 Z = 0 := by rw [← i.inv_hom_id, hi, comp_zero]
+  let S := shiftFunctor Ts.{u,v} (1 : ℤ)
+  have hz'' : 𝟙 (incl.obj Y) = 0 := S.map_injective (by rw [S.map_id, S.map_zero]; exact hz')
+  have hy : 𝟙 Y = 0 := incl.map_injective (by rw [incl.map_id, incl.map_zero]; exact hz'')
+  apply gradedUnit_nonzero
+  have hg := congrArg (fun f => (down.{u,v} G).map f) hy
+  rw [(down.{u,v} G).map_id, (down.{u,v} G).map_zero] at hg
+  exact hg
+
+end Lift
 end
-
 end OMA_Helpers
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_260700.main) := by
   intro h
-  obtain ⟨X, f, hf⟩ := OMA_Helpers.lifted_nonzero_shift
-  obtain ⟨φ, ψ, hφ, _, _, _, hbij, _⟩ := h OMA_Helpers.T OMA_Helpers.T
-    (𝟭 OMA_Helpers.T) OMA_Helpers.admissible OMA_Helpers.stable X X
-  obtain ⟨a, ha⟩ := hbij.surjective f
-  revert ha
-  refine Quot.inductionOn a ?_
-  intro e he
-  have mem := hφ e
-  change Triangle.mk e.f e.g (φ (Quot.mk _ e)) ∈ distinguishedTriangles at mem
-  have hg := comp_distTriang_mor_zero₂₃ _ mem
-  have : Epi e.g := e.shortExact.epi_g
-  change e.g ≫ φ (Quot.mk _ e) = 0 at hg
-  rw [he] at hg
-  exact hf ((cancel_epi e.g).mp (by simpa using hg))
+  apply OMA_Helpers.contradictionOf
+  intro T _ _ _ _ _ _ _ A _ _ ι _ _ _ ha hs X Y δ
+  obtain ⟨φ₁, φ₂, h₁, _, _, _, hbij, _⟩ := h T A ι ha hs X Y
+  obtain ⟨x, hx⟩ := hbij.2 δ
+  induction x using Quot.ind with
+  | mk e => exact ⟨e, hx ▸ h₁ e⟩
