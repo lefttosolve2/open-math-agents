@@ -7,6 +7,11 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Tauto
+set_option maxHeartbeats 400000000 in
+section
+set_option maxRecDepth 1024 in
+section
+
 
 -- Step Erdos470.erdos_470.variants.odd_weird_10_pow_21.R1.H1.R2.H3.R1.H3.R1.H4: hypothesis H4 of reduction Erdos470.erdos_470.variants.odd_weird_10_pow_21.R1.H1.R2.H3.R1.H3.R1
 -- Credit: @zianyan233
@@ -1426,7 +1431,6 @@ lemma checkLast_sound {holes : List ℕ} {n m p lo : ℕ} {done : Bool} (P : Pro
       simp [not_lt.mpr hlo, not_le.mpr htail, not_le.mpr hsz, isPrimeB_of_prime ht.prime] at hpow
       exact checkPowers_sound ht P.size h2 hpow
 
-set_option maxHeartbeats 1000000 in
 lemma checkTail_sound {holes : List ℕ} {n : ℕ} (P : Problem n) :
     ∀ {ps m lo done}, Rest n m ps → 2 ≤ lo → (∀ p ∈ ps, lo ≤ p) → Dense m →
       (done = true → ExcessAdmissible holes n) →
@@ -1558,7 +1562,6 @@ lemma initialRest {n r s t : ℕ} {ps : List ℕ} (P : Problem n) (ho : Odd n)
       List.prod_toFinset _ (Finset.sort_nodup n.primeFactors (· ≤ ·)), hs] at he
     exact he
 
-set_option maxHeartbeats 800000 in
 lemma firstDense {n r s t k : ℕ} {ps : List ℕ}
     (h : Rest n (3 ^ n.factorization 3) (13 :: r :: s :: t :: ps))
     (hr : r ≤ 43) (hs : s ≤ 43) (ht : t ≤ 43) (h3 : minThree r s ≤ n.factorization 3)
@@ -1627,7 +1630,6 @@ lemma reserve_step {n m p B : ℕ} {ps : List ℕ}
     have hp := h.exp p (by simp)
     omega) p) hB
 
-set_option maxHeartbeats 1000000 in
 lemma checkCore_sound {n r s t k : ℕ} {ps : List ℕ} (P : Problem n)
     (h : Rest n (3 ^ n.factorization 3) (13 :: r :: s :: t :: ps))
     (hlen : ps.length = 3) (hr : r ≤ 43) (hs : s ≤ 43) (ht : t ≤ 43)
@@ -1687,76 +1689,29 @@ lemma checkCore_sound {n r s t k : ℕ} {ps : List ℕ} (P : Problem n)
 lemma seed_17_19_23 : checkBase 2 17 19 23 10 = true := by decide +kernel
 lemma holes_17_19_23 : checkHoles 17 19 23 = true := by decide +kernel
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxHeartbeats 400000000 in
 lemma checked_17_19_23 {a : ℕ} (hlo : 2 ≤ a) (hhi : a ≤ 24) :
     checkCore 17 19 23 a = true := by
   interval_cases a <;> decide +kernel
@@ -1764,76 +1719,29 @@ lemma checked_17_19_23 {a : ℕ} (hlo : 2 ≤ a) (hhi : a ≤ 24) :
 lemma seed_17_19_29 : checkBase 2 17 19 29 10 = true := by decide +kernel
 lemma holes_17_19_29 : checkHoles 17 19 29 = true := by decide +kernel
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxHeartbeats 400000000 in
 lemma checked_17_19_29 {a : ℕ} (hlo : 2 ≤ a) (hhi : a ≤ 24) :
     checkCore 17 19 29 a = true := by
   interval_cases a <;> decide +kernel
@@ -1841,76 +1749,29 @@ lemma checked_17_19_29 {a : ℕ} (hlo : 2 ≤ a) (hhi : a ≤ 24) :
 lemma seed_17_19_31 : checkBase 2 17 19 31 10 = true := by decide +kernel
 lemma holes_17_19_31 : checkHoles 17 19 31 = true := by decide +kernel
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxHeartbeats 400000000 in
 lemma checked_17_19_31 {a : ℕ} (hlo : 2 ≤ a) (hhi : a ≤ 24) :
     checkCore 17 19 31 a = true := by
   interval_cases a <;> decide +kernel
@@ -1918,76 +1779,29 @@ lemma checked_17_19_31 {a : ℕ} (hlo : 2 ≤ a) (hhi : a ≤ 24) :
 lemma seed_17_19_37 : checkBase 2 17 19 37 9 = true := by decide +kernel
 lemma holes_17_19_37 : checkHoles 17 19 37 = true := by decide +kernel
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxHeartbeats 400000000 in
 lemma checked_17_19_37 {a : ℕ} (hlo : 2 ≤ a) (hhi : a ≤ 24) :
     checkCore 17 19 37 a = true := by
   interval_cases a <;> decide +kernel
@@ -1995,73 +1809,28 @@ lemma checked_17_19_37 {a : ℕ} (hlo : 2 ≤ a) (hhi : a ≤ 24) :
 lemma seed_17_23_29 : checkBase 3 17 23 29 10 = true := by decide +kernel
 lemma holes_17_23_29 : checkHoles 17 23 29 = true := by decide +kernel
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxHeartbeats 400000000 in
 lemma checked_17_23_29 {a : ℕ} (hlo : 3 ≤ a) (hhi : a ≤ 24) :
     checkCore 17 23 29 a = true := by
   interval_cases a <;> decide +kernel
@@ -2069,73 +1838,28 @@ lemma checked_17_23_29 {a : ℕ} (hlo : 3 ≤ a) (hhi : a ≤ 24) :
 lemma seed_17_23_31 : checkBase 3 17 23 31 10 = true := by decide +kernel
 lemma holes_17_23_31 : checkHoles 17 23 31 = true := by decide +kernel
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxHeartbeats 400000000 in
 lemma checked_17_23_31 {a : ℕ} (hlo : 3 ≤ a) (hhi : a ≤ 24) :
     checkCore 17 23 31 a = true := by
   interval_cases a <;> decide +kernel
@@ -2143,70 +1867,27 @@ lemma checked_17_23_31 {a : ℕ} (hlo : 3 ≤ a) (hhi : a ≤ 24) :
 lemma seed_19_23_29 : checkBase 4 19 23 29 10 = true := by decide +kernel
 lemma holes_19_23_29 : checkHoles 19 23 29 = true := by decide +kernel
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxRecDepth 1024 in
-set_option maxHeartbeats 30000000 in
 
-set_option maxHeartbeats 400000000 in
 lemma checked_19_23_29 {a : ℕ} (hlo : 4 ≤ a) (hhi : a ≤ 24) :
     checkCore 19 23 29 a = true := by
   interval_cases a <;> decide +kernel
@@ -2247,3 +1928,6 @@ theorem OMA.solution : OMA.R_Erdos470_erdos_470_variants_odd_weird_10_pow_21_R1_
     split at hcap <;> (try split at hcap) <;> omega
   exact checkCore_sound P h hlen hr43 hs43 ht43 h3 (by omega)
     hbase hsum (hchecked _ h3 h24)
+
+end
+end
