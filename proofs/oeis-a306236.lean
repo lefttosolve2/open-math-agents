@@ -1,8 +1,6 @@
 import OMAStatements.S_oeis_a306236
 import Mathlib
 
-namespace OMA.A306236Proof
-
 open OMA.S_oeis_a306236
 
 private theorem a306236_mem {k : ℕ} (hk : 1 ≤ k) :
@@ -10,7 +8,7 @@ private theorem a306236_mem {k : ℕ} (hk : 1 ≤ k) :
   Nat.sInf_mem (s := {m : ℕ | k < m ∧ ∃ j : ℕ, m < j ∧ k ^ 2 + j ^ 2 = 2 * m ^ 2})
     ⟨5 * k, by omega, 7 * k, by omega, by ring⟩
 
-theorem solve : ∀ k : ℕ, 1 ≤ k → Nat.gcd k (a306236 k) = 1 → IsInA058529 k := by
+theorem OMA.solution : type_of% @OMA.S_oeis_a306236.main := by
   intro k hk hgcd
   refine ⟨by omega, fun p hp hpk => ?_⟩
   obtain ⟨_, j, _, heq⟩ := a306236_mem hk
@@ -44,8 +42,3 @@ theorem solve : ∀ k : ℕ, 1 ≤ k → Nat.gcd k (a306236 k) = 1 → IsInA0585
       rw [hdiv, hcast, mul_assoc, mul_inv_cancel₀ (pow_ne_zero 2 hm0), mul_one]
     have hmod := (ZMod.exists_sq_eq_two_iff hp2).mp hsq
     omega
-
-end OMA.A306236Proof
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a306236.main :=
-  OMA.A306236Proof.solve
