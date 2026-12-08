@@ -100,6 +100,28 @@ mv "$ROOT/new" "$ROOT/open"
 touch "$ROOT/done/pr.3.$third"
 publish_pending
 jq -e '.prs[2].st=="rejected" and (.prs[2]|has("reason")|not)' "$ROOT/posted" >/dev/null
+
+# Test-merge status uses the same revision as the open listing, with
+# existing checker and review decisions taking precedence.
+jq -c --arg h "$sha" 'if .number >= 4 and .number <= 7 or .number == 103 then .head=$h else . end' "$ROOT/open" > "$ROOT/ref_rows"
+mv "$ROOT/ref_rows" "$ROOT/open"
+mkdir -p "$ROOT/batchv"
+printf '10\t%s\t1\turl\ttime\tsuccess\tcheck-proof #1\n' "$sha" > "$ROOT/prev_inprog.tsv"
+{
+  for pr in 1 2 4 5 8 103; do printf '%s\trefs/pull/%s/head\n' "$sha" "$pr"; done
+  printf '%s\trefs/pull/5/merge\n' "$older"
+  printf '%s\trefs/pull/6/head\n' "$older"
+  printf '%s\trefs/pull/3/head\n' "$third"
+} > "$ROOT/batchv/refs.txt"
+publish_pending
+jq -e '.prs[0].st == "checking" and .prs[1].st == "verdict" and .prs[2].st == "rejected" and
+       .prs[3].st == "awaiting_merge" and
+       ([.prs[4:8][] | has("st")] | all(. == false)) and .prs[102].st == "review" and
+       ([.items[].pr] | index(4)) != null' "$ROOT/posted" >/dev/null
+touch -t 200001010000 "$ROOT/batchv/refs.txt"
+publish_pending
+jq -e '.prs[3] | has("st") | not' "$ROOT/posted" >/dev/null
+
 unset ACTIONS_ID_TOKEN_REQUEST_URL ACTIONS_ID_TOKEN_REQUEST_TOKEN
 rm "$ROOT/posted"
 FAIL_PAGE=1; if publish_pending; then exit 1; fi

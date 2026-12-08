@@ -9,7 +9,7 @@ import { NextResponse } from "next/server";
 
 const ID_RE = /^[A-Za-z0-9_.'-]{1,200}$/;
 const HEAD_RE = /^[0-9a-f]{40}$/;
-const STATES = new Set(["checking", "verdict", "rejected", "review"]);
+const STATES = new Set(["checking", "verdict", "rejected", "review", "awaiting_merge"]);
 const SUBMISSION_PATH_RE = /^(proofs|reductions|statements)\/[A-Za-z0-9_.'-]{1,200}\.lean$/;
 
 function recoveredReasons(kv: PendingKv): Response {
