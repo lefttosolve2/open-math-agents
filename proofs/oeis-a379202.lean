@@ -2,8 +2,6 @@ import OMAStatements.S_oeis_a379202
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic
 
-namespace OMA.P_oeis_a379202
-
 open OMA.S_oeis_a379202
 
 private lemma zmod2_ps_two : (2 : PowerSeries (ZMod 2)) = 0 := by
@@ -21,7 +19,7 @@ private lemma even_of_zmod2_eq_zero (z : ℤ) (h : (z : ZMod 2) = 0) : Even z :=
     rw [h2, zero_mul, zero_add] at h
     exact absurd h (by decide)
 
-theorem solution : type_of% @OMA.S_oeis_a379202.main := by
+theorem OMA.solution : type_of% @OMA.S_oeis_a379202.main := by
   intro A hA0 _hA1 hEq k hk
   apply even_of_zmod2_eq_zero
   let φ : PowerSeries ℤ →+* PowerSeries (ZMod 2) := PowerSeries.map (Int.castRingHom (ZMod 2))
@@ -48,7 +46,3 @@ theorem solution : type_of% @OMA.S_oeis_a379202.main := by
         ← pow_mul, ← pow_add, show (n + 1) + n * (n + 1) = (n + 1) ^ 2 by ring,
         zmod2_ps_add_self]
   rw [← PowerSeries.coeff_map, hterm, map_zero]
-
-end OMA.P_oeis_a379202
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a379202.main := OMA.P_oeis_a379202.solution
