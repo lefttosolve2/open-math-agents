@@ -6,14 +6,12 @@ namespace OMA.P_oeis_a342793
 open OMA.S_oeis_a342793
 
 theorem w_true (k : ℕ) : w (3 * k + 3) = true :: w k := by
-  rw [show 3 * k + 3 = (3 * k + 2) + 1 by ring, w]
-  rw [if_pos (by omega)]
+  rw [show 3 * k + 3 = (3 * k + 2) + 1 by ring, w, if_pos (by omega)]
   congr 2
   omega
 
 theorem w_false (j : ℕ) : w (3 * (j / 2) + 1 + j % 2) = false :: w j := by
-  rw [show 3 * (j / 2) + 1 + j % 2 = (3 * (j / 2) + j % 2) + 1 by ring, w]
-  rw [if_neg (by omega)]
+  rw [show 3 * (j / 2) + 1 + j % 2 = (3 * (j / 2) + j % 2) + 1 by ring, w, if_neg (by omega)]
   congr 2
   omega
 
@@ -23,27 +21,15 @@ theorem w_inj : ∀ N : ℕ, ∀ m m' : ℕ, m + m' ≤ N → w m = w m' → m =
   | zero => intro m m' h _; omega
   | succ N ih =>
     intro m m' hN h
-    rcases m with _ | p <;> rcases m' with _ | p'
-    · rfl
-    · rw [w, w] at h; split_ifs at h <;> simp at h
-    · rw [w, w] at h; split_ifs at h <;> simp at h
-    · rw [w, w] at h
-      split_ifs at h with h1 h2 h2
-      · simp only [List.cons.injEq, true_and] at h
-        have := ih _ _ (by omega) h
-        omega
-      · simp at h
-      · simp at h
-      · simp only [List.cons.injEq, true_and] at h
-        have := ih _ _ (by omega) h
-        omega
+    rcases m with _ | p <;> rcases m' with _ | p' <;> try rfl
+    all_goals
+      rw [w, w] at h
+      split_ifs at h <;> simp at h <;> (have := ih _ _ (by omega) h; omega)
 
-theorem w_surj : ∀ L : List Bool, ∃ k, w k = L := by
-  intro L
-  induction L with
-  | nil => exact ⟨0, by rw [w]⟩
-  | cons b L ih =>
-    obtain ⟨j, hj⟩ := ih
+theorem w_surj : ∀ L : List Bool, ∃ k, w k = L
+  | [] => ⟨0, by rw [w]⟩
+  | b :: L => by
+    obtain ⟨j, hj⟩ := w_surj L
     cases b
     · exact ⟨_, by rw [w_false, hj]⟩
     · exact ⟨_, by rw [w_true, hj]⟩
@@ -52,10 +38,9 @@ def g : List Bool → ℕ
   | [] => 1
   | b :: l => 2 * g l + (if b then 1 else 0)
 
-theorem g_pos (l : List Bool) : 0 < g l := by
-  induction l with
-  | nil => simp [g]
-  | cons b l ih => simp only [g]; omega
+theorem g_pos : ∀ l, 0 < g l
+  | [] => by simp [g]
+  | b :: l => by have := g_pos l; simp only [g]; omega
 
 theorem bits_g (l : List Bool) : (g l).bits = l ++ [true] := by
   induction l with
