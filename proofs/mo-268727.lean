@@ -14,16 +14,9 @@ noncomputable def delta (U : Neighborhood K0) : onOpen U :=
   (BoundedContinuousFunction.evalCLM ℝ (0 : ℝ)).comp
     (TestFunction.toBoundedContinuousFunctionCLM ℝ)
 
-lemma delta_apply (U : Neighborhood K0) (φ : 𝓓((OrderDual.ofDual U).1, ℝ)) :
-    delta U φ = φ 0 := rfl
-
 lemma mono_coe {Ω₁ Ω₂ : Opens ℝ} (h : Ω₁ ≤ Ω₂) (φ : 𝓓(Ω₁, ℝ)) (x : ℝ) :
     (TestFunction.monoCLM ℝ φ : 𝓓(Ω₂, ℝ)) x = φ x := by
   rw [TestFunction.monoCLM_apply, if_pos ⟨le_rfl, h⟩]
-
-lemma transition_apply {K : Compacts ℝ} (U V : Neighborhood K) (h : U ≤ V) (T : onOpen U)
-    (φ : 𝓓((OrderDual.ofDual V).1, ℝ)) :
-    transition U V h T φ = T (TestFunction.monoCLM ℝ φ) := rfl
 
 lemma transition_delta (U V : Neighborhood K0) (h : U ≤ V) :
     transition U V h (delta U) = delta V := by
@@ -33,20 +26,10 @@ lemma transition_delta (U V : Neighborhood K0) (h : U ≤ V) :
 
 lemma supportedIn_zero (φ : 𝓓_{K0}(ℝ, ℝ)) : φ = 0 := by
   ext x
-  by_cases hx : x = 0
-  · subst hx
-    by_contra hne
-    have ho : IsOpen (Function.support φ) := φ.continuous.isOpen_support
-    have hsub : Function.support φ ⊆ {0} := fun y hy =>
-      φ.tsupport_subset (subset_tsupport _ hy)
-    have h0 : (0:ℝ) ∈ Function.support φ := hne
-    obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.1 ho 0 h0
-    have : ε / 2 ∈ Function.support φ := hball (by simp [abs_of_pos hε]; linarith)
-    have := hsub this
-    simp at this; linarith
-  · exact φ.zero_on_compl hx
+  exact congrFun (Continuous.ext_on (dense_compl_singleton (0:ℝ)) φ.continuous continuous_zero
+    fun x hx => φ.zero_on_compl hx) x
 
-lemma exists_test (V : Neighborhood K0) : ∃ φ : 𝓓((OrderDual.ofDual V).1, ℝ), φ 0 = 1 := by
+lemma exists_test (V : Neighborhood K0) : ∃ φ : 𝓓((OrderDual.ofDual V).1, ℝ), delta V φ = 1 := by
   have h0V : (0:ℝ) ∈ ((OrderDual.ofDual V).1 : Set ℝ) := (OrderDual.ofDual V).2 rfl
   obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.1 (OrderDual.ofDual V).1.isOpen 0 h0V
   let b : ContDiffBump (0:ℝ) :=
@@ -106,5 +89,5 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_268727.main) := by
   obtain ⟨V, hV, hV0⟩ := Module.DirectLimit.of.zero_exact h0.symm
   have hd : delta V = 0 := (transition_delta U0 V hV).symm.trans hV0
   obtain ⟨φ, h1⟩ := exists_test V
-  rw [← delta_apply, hd] at h1
+  rw [hd] at h1
   simp at h1
