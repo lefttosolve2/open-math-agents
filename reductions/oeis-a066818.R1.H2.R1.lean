@@ -1,5 +1,6 @@
 import OMAReductions.R_oeis_a066818_R1
 import Mathlib.NumberTheory.LSeries.PrimesInAP
+import Mathlib.Analysis.Normed.Group.Tannery
 
 /-!
 A finite list of partial sums cannot cover the tail: a translate of a factorial
@@ -326,15 +327,73 @@ private theorem composite_of_two_factors {x B : ℕ}
   have hc : x.primeFactors.card = 1 := by rw [hp.primeFactors, Finset.card_singleton]
   omega
 
+open Filter Topology ArithmeticFunction ArithmeticFunction.vonMangoldt in
+/-- The reciprocals of primes in any reduced arithmetic progression have divergent sum. -/
+private theorem prime_reciprocals_in_progression {q : ℕ} [NeZero q] (a : ZMod q) (ha : IsUnit a) :
+    ¬ Summable (fun n : ℕ => if n.Prime ∧ (n : ZMod q) = a then (1:ℝ)/n else 0) := by
+  classical
+  intro hs
+  let g (n : ℕ) : ℝ := if n.Prime ∧ (n : ZMod q) = a then 1/n else 0
+  let h (n : ℕ) : ℝ := (if n.Prime then 0 else residueClass a n) / n
+  let f (t : ℝ) (n : ℕ) : ℝ := t * (residueClass a n / (n:ℝ)^(t+1))
+  have hg : Summable g := hs
+  have hh : Summable h := summable_residueClass_non_primes_div a
+  have small : Tendsto (fun t : ℝ => ∑' n, f t n) (𝓝[>] 0) (𝓝 0) := by
+    have pointwise (n : ℕ) : Tendsto (fun t => f t n) (𝓝[>] (0:ℝ)) (𝓝 0) := by
+      rcases n.eq_zero_or_pos with rfl | hn
+      · simp [f]
+      have hnpos : 0 < (n:ℝ) := by exact_mod_cast hn
+      have nonzero (x : ℝ) : (n:ℝ)^(x+1) ≠ 0 := (Real.rpow_pos_of_pos hnpos _).ne'
+      have hc : Continuous (fun t : ℝ => f t n) := by dsimp [f]; fun_prop (disch := first | assumption | positivity)
+      simpa [f] using hc.continuousAt.continuousWithinAt.tendsto (s := Set.Ioi 0) (x := (0:ℝ))
+    have bound : ∀ᶠ t in 𝓝[>] (0:ℝ), ∀ n, ‖f t n‖ ≤ g n + h n := by
+      filter_upwards [self_mem_nhdsWithin, (eventually_lt_nhds zero_lt_one).filter_mono nhdsWithin_le_nhds] with t ht ht1 n
+      change 0 < t at ht
+      have hr := residueClass_nonneg a n
+      rw [Real.norm_eq_abs, abs_of_nonneg (show 0 ≤ f t n by dsimp [f]; positivity)]
+      rcases n.eq_zero_or_pos with rfl | hn
+      · simp [f,g,h]
+      have hp : 0 < (n:ℝ) := by exact_mod_cast hn
+      have one : 1 ≤ (n:ℝ) := by exact_mod_cast hn
+      by_cases prime : n.Prime
+      · by_cases mem : (n:ZMod q) = a
+        · have le := Real.log_le_rpow_div (Nat.cast_nonneg n) ht
+          have val : residueClass a n = Real.log n := by
+            simp [residueClass, mem, vonMangoldt_apply_prime prime]
+          simp only [f,g,h,prime,mem,and_self,if_true,zero_div,add_zero,val]
+          rw [Real.rpow_add_one hp.ne', mul_div_assoc', div_le_div_iff₀ (mul_pos (Real.rpow_pos_of_pos hp _) hp) hp]
+          nlinarith [((le_div_iff₀ ht).mp le)]
+        · simp [f,g,h,prime,mem,residueClass]
+      · simp only [g,h,prime,false_and,if_false,zero_add]
+        dsimp [f]
+        calc
+          _ ≤ residueClass a n / (n:ℝ)^(t+1) :=
+            mul_le_of_le_one_left (by positivity) ht1.le
+          _ ≤ _ := div_le_div_of_nonneg_left hr hp
+            (Real.self_le_rpow_of_one_le one (by linarith))
+    simpa using tendsto_tsum_of_dominated_convergence (hg.add hh) pointwise bound
+  obtain ⟨C,hC⟩ := LSeries_residueClass_lower_bound ha
+  have lower : ∀ᶠ t in 𝓝[>] (0:ℝ), (q.totient:ℝ)⁻¹ - t*C ≤ ∑' n, f t n := by
+    filter_upwards [self_mem_nhdsWithin, (eventually_lt_nhds zero_lt_one).filter_mono nhdsWithin_le_nhds] with t ht ht1
+    change 0 < t at ht
+    have hbound := hC (x := t+1) ⟨by linarith, by linarith⟩
+    have hscale := mul_le_mul_of_nonneg_left hbound ht.le
+    simp only [add_sub_cancel_right, mul_sub, mul_div_cancel₀ _ ht.ne'] at hscale
+    simpa [f,tsum_mul_left, mul_comm] using hscale
+  have lowlim : Tendsto (fun t : ℝ => (q.totient:ℝ)⁻¹ - t*C) (𝓝[>] 0) (𝓝 (q.totient:ℝ)⁻¹) := by
+    have hc : Continuous (fun t : ℝ => (q.totient:ℝ)⁻¹ - t*C) := by fun_prop
+    simpa using hc.continuousAt.continuousWithinAt.tendsto (s := Set.Ioi 0) (x := (0:ℝ))
+  have contradiction := le_of_tendsto_of_tendsto lowlim small lower
+  exact (inv_pos.mpr (show (0:ℝ) < q.totient by exact_mod_cast Nat.totient_pos.mpr (NeZero.pos q))).not_ge contradiction
+
 private theorem prime_outside_summable {d c : ℕ} (hd : 0 < d) (hc : c.Coprime d)
-    (E : Set ℕ) (hE : Summable (E.indicator fun p : ℕ => Real.log p / p)) (A : ℕ) :
+    (E : Set ℕ) (hE : Summable (E.indicator fun p : ℕ => (1 : ℝ) / p)) (A : ℕ) :
     ∃ p > A, p.Prime ∧ p ≡ c [MOD d] ∧ p ∉ E := by
   classical
   let _ : NeZero d := ⟨hd.ne'⟩
   let P : Set ℕ := {p | p.Prime ∧ p ≡ c [MOD d]}
   by_contra! h
-  apply ArithmeticFunction.vonMangoldt.not_summable_residueClass_prime_div
-    ((ZMod.isUnit_iff_coprime c d).mpr hc)
+  apply prime_reciprocals_in_progression (c : ZMod d) ((ZMod.isUnit_iff_coprime c d).mpr hc)
   apply (hE.indicator P).congr_cofinite
   rw [Nat.cofinite_eq_atTop]
   filter_upwards [Filter.eventually_gt_atTop A] with p hp
@@ -343,18 +402,17 @@ private theorem prime_outside_summable {d c : ℕ} (hd : 0 < d) (hc : c.Coprime 
     · have e := h p hp hprime hr
       have hm : p ∈ P := ⟨hprime,hr⟩
       have hz := (ZMod.natCast_eq_natCast_iff p c d).mpr hr
-      simp [Set.indicator_of_mem hm, Set.indicator_of_mem e, hprime,
-        ArithmeticFunction.vonMangoldt.residueClass, hz, ArithmeticFunction.vonMangoldt_apply_prime hprime]
+      simp [Set.indicator_of_mem hm, Set.indicator_of_mem e, hprime, hz]
     · have hm : p ∉ P := fun hh => hr hh.2
       have hz := mt (ZMod.natCast_eq_natCast_iff p c d).mp hr
-      simp [Set.indicator_of_notMem hm, hprime, ArithmeticFunction.vonMangoldt.residueClass, hz]
+      simp [Set.indicator_of_notMem hm, hprime, hz]
   · have hm : p ∉ P := fun hh => hprime hh.1
     simp [Set.indicator_of_notMem hm, hprime]
 
 /-- Arbitrarily far out in any reduced residue class, a prime begins a block on
-which every positive prefix up to K has at least R prime divisors above B. The start can avoid any exceptional set with summable log(p)/p. -/
+which every positive prefix up to K has at least R prime divisors above B. The start can avoid any exceptional set with summable reciprocals. -/
 theorem prime_start_blocks_outside {a d : ℕ} (hd : 0 < d) (ha : a.Coprime d) (A L K R B : ℕ)
-    (E : Set ℕ) (hE : Summable (E.indicator fun p : ℕ => Real.log p / p)) :
+    (E : Set ℕ) (hE : Summable (E.indicator fun p : ℕ => (1 : ℝ) / p)) :
     ∃ p > A, p ∉ E ∧ p.Prime ∧ p ≡ a [MOD d] ∧ ∀ j ≤ L, ∀ k, 0 < k → k ≤ K →
       R ≤ ((p+j+∑ i ∈ Finset.range k, sg i).primeFactors.filter (B < ·)).card := by
   classical
@@ -456,9 +514,9 @@ theorem count_first_witness_classes {d : ℕ} (hd : 0 < d) (k : ℕ) (hk : k = 0
       ⟨Finset.mem_Ico.mpr ⟨by omega,by omega⟩,hc.symm⟩,by omega⟩
 
 /-- Covering the large prime starts of one reduced residue class implies infinitely
-many Sophie Germain primes, even with exceptions of summable logarithmic weight. -/
+many Sophie Germain primes, even with exceptions of convergent reciprocal sum. -/
 theorem infinite_of_summable_prime_exceptions {A a d : ℕ} (hd : 0 < d) (ha : a.Coprime d)
-    (E : Set ℕ) (hE : Summable (E.indicator fun p : ℕ => Real.log p / p))
+    (E : Set ℕ) (hE : Summable (E.indicator fun p : ℕ => (1 : ℝ) / p))
     (cover : ∀ p > A, p ∉ E → p.Prime → p ≡ a [MOD d] →
       ∃ k : ℕ, 0 < k ∧ (p + ∑ i ∈ Finset.range k, sg i).Prime) :
     {p : ℕ | p.Prime ∧ (2*p+1).Prime}.Infinite := by
