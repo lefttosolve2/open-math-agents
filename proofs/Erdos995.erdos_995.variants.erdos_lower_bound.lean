@@ -1,6 +1,12 @@
 import FormalConjectures.ErdosProblems.«995»
 import Mathlib
 
+open MeasureTheory AddCircle Filter Topology Asymptotics Finset Real
+open scoped ENNReal
+
+abbrev 𝕋 := AddCircle (1 : ℝ)
+noncomputable abbrev 𝔥 : Measure 𝕋 := haarAddCircle (T := 1)
+
 /-!
 # Erdos Problem 995
 
@@ -16,8 +22,6 @@ to the one in FormalConjectures.ErdosProblems.995 and derives the target stateme
 -- Registered lower-bound proof by @caa1982 (PR #4603), with prior shortening by @ppleskov (PR #12438).
 
 -- Statement
-section
-open MeasureTheory AddCircle Filter Topology Asymptotics Finset Real
 
 namespace OMA995
 
@@ -36,23 +40,20 @@ lemma IsDyadicLacunary.isLacunary {n : ℕ → ℕ} (hn : IsDyadicLacunary n) : 
   have h2 : (2 : ℝ) * n k ≤ n (k + 1) := by exact_mod_cast hn.2 k
   linarith
 
-noncomputable def lacSum (f : Lp ℂ 2 (haarAddCircle (T := 1))) (n : ℕ → ℕ)
-    (x : AddCircle (1 : ℝ)) (N : ℕ) : ℂ :=
+noncomputable def lacSum (f : Lp ℂ 2 𝔥) (n : ℕ → ℕ)
+    (x : 𝕋) (N : ℕ) : ℂ :=
   ∑ k ∈ range N, f (n k • x)
 
 def HoLowerBound : Prop :=
-  ∃ (f : Lp ℂ 2 (haarAddCircle (T := 1))) (n : ℕ → ℕ),
-    IsDyadicLacunary n ∧ (∀ᵐ x ∂(haarAddCircle (T := 1)), (f x).im = 0) ∧
-    ∫ x, f x ∂(haarAddCircle (T := 1)) = 0 ∧
-    ∀ᵐ x ∂(haarAddCircle (T := 1)), ∀ ε : ℝ, 0 < ε → ∀ C : ℝ, ∃ᶠ N : ℕ in atTop,
+  ∃ (f : Lp ℂ 2 𝔥) (n : ℕ → ℕ),
+    IsDyadicLacunary n ∧ (∀ᵐ x ∂𝔥, (f x).im = 0) ∧
+    ∫ x, f x ∂𝔥 = 0 ∧
+    ∀ᵐ x ∂𝔥, ∀ ε : ℝ, 0 < ε → ∀ C : ℝ, ∃ᶠ N : ℕ in atTop,
       C * ((N : ℝ) * Real.log N ^ ((1 : ℝ) / 2 - ε)) ≤ (lacSum f n x N).re
 
 end OMA995
-end
 
 -- Statement
-section
-open MeasureTheory AddCircle Filter Topology Asymptotics Finset Real
 
 namespace OMA996
 
@@ -72,33 +73,26 @@ lemma IsDyadicLacunary.isLacunary {n : ℕ → ℕ} (hn : IsDyadicLacunary n) : 
   linarith
 
 end OMA996
-end
 
 -- Defs
-section
-open MeasureTheory AddCircle Filter Topology Asymptotics Finset Real
 
 namespace OMA996
 
-noncomputable def spike (d : ℕ) (x : (AddCircle (1 : ℝ))) : ℝ :=
+noncomputable def spike (d : ℕ) (x : 𝕋) : ℝ :=
   ((Set.indicator (QuotientAddGroup.mk '' Set.Ico (0 : ℝ) ((2 : ℝ)⁻¹ ^ d)) 1 x : ℝ) -
       (2 : ℝ)⁻¹ ^ d) / Real.sqrt ((2 : ℝ)⁻¹ ^ d * (1 - (2 : ℝ)⁻¹ ^ d))
 
-def DeterminedByWindow (a b : ℕ) (E : Set (AddCircle (1 : ℝ))) : Prop :=
-  ∀ x y : (AddCircle (1 : ℝ)), (∀ j, a ≤ j → j < b →
+def DeterminedByWindow (a b : ℕ) (E : Set 𝕋) : Prop :=
+  ∀ x y : 𝕋, (∀ j, a ≤ j → j < b →
       Int.fract ((2 : ℝ) ^ j * (AddCircle.equivIco 1 0 x : ℝ)) < 2⁻¹ ↔
       Int.fract ((2 : ℝ) ^ j * (AddCircle.equivIco 1 0 y : ℝ)) < 2⁻¹) → (x ∈ E ↔ y ∈ E)
 
-noncomputable def block (lam : ℝ) (L d D U : ℕ) (x : (AddCircle (1 : ℝ))) : ℝ :=
+noncomputable def block (lam : ℝ) (L d D U : ℕ) (x : 𝕋) : ℝ :=
   Real.sqrt (lam / L) * ∑ q ∈ Finset.Icc 1 L, spike d ((2 ^ (U + q * D) : ℕ) • x)
 
 end OMA996
-end
 
 -- Construction
-section
-open MeasureTheory AddCircle Filter Topology Asymptotics Finset Real
-open scoped ENNReal
 
 namespace OMA996
 namespace Asm
@@ -138,39 +132,35 @@ def mExp (A j : ℕ) : ℕ :=
 
 def nSeq (A j : ℕ) : ℕ := 2 ^ mExp A j
 
-noncomputable def blk (A k : ℕ) (x : (AddCircle (1 : ℝ))) : ℝ :=
+noncomputable def blk (A k : ℕ) (x : 𝕋) : ℝ :=
   block (lam A k) (blockLen A k) (depth A k) (spacing A k) (shift A k) x
 
-noncomputable def atom (A k q : ℕ) (x : (AddCircle (1 : ℝ))) : ℝ :=
+noncomputable def atom (A k q : ℕ) (x : 𝕋) : ℝ :=
   spike (depth A k) ((2 ^ (shift A k + q * spacing A k) : ℕ) • x)
 
 noncomputable def floorC (A k : ℕ) : ℝ := lam A k / 100
 
-noncomputable def gPos (A : ℕ) (x : (AddCircle (1 : ℝ))) : ℝ≥0∞ :=
+noncomputable def gPos (A : ℕ) (x : 𝕋) : ℝ≥0∞ :=
   ∑' k, ENNReal.ofReal (blk A k x + floorC A k)
 
-noncomputable def gFun (A : ℕ) (x : (AddCircle (1 : ℝ))) : ℝ :=
+noncomputable def gFun (A : ℕ) (x : 𝕋) : ℝ :=
   (gPos A x).toReal - ∑' k, floorC A k
 
-def spikeSet (d : ℕ) : Set (AddCircle (1 : ℝ)) := QuotientAddGroup.mk '' Set.Ico (0 : ℝ) ((2 : ℝ)⁻¹ ^ d)
+def spikeSet (d : ℕ) : Set 𝕋 := QuotientAddGroup.mk '' Set.Ico (0 : ℝ) ((2 : ℝ)⁻¹ ^ d)
 
-def hitSet (d v : ℕ) : Set (AddCircle (1 : ℝ)) := {x | (2 ^ v : ℕ) • x ∈ spikeSet d}
+def hitSet (d v : ℕ) : Set 𝕋 := {x | (2 ^ v : ℕ) • x ∈ spikeSet d}
 
-def goodSet (A s : ℕ) : Set (AddCircle (1 : ℝ)) :=
+def goodSet (A s : ℕ) : Set 𝕋 :=
   ⋃ h ∈ Finset.Icc (trialLen s + 1) (blockLen A (stage A s) + 1),
     hitSet (depth A (stage A s)) (shift A (stage A s) + trialStart A s + h * spacing A (stage A s))
 
-def stageGood (A k : ℕ) : Set (AddCircle (1 : ℝ)) :=
+def stageGood (A k : ℕ) : Set 𝕋 :=
   ⋃ s ∈ Finset.Ico (firstTrial A k) (firstTrial A (k + 1)), goodSet A s
 
 end Asm
 end OMA996
-end
 
 -- Defs
-section
-open MeasureTheory AddCircle Filter Topology Asymptotics Finset Real
-open scoped ENNReal
 
 namespace OMA995
 
@@ -215,50 +205,47 @@ def mExp (j : ℕ) : ℕ :=
 
 def nSeq (j : ℕ) : ℕ := 2 ^ mExp j
 
-noncomputable def blk (k : ℕ) (x : (AddCircle (1 : ℝ))) : ℝ :=
+noncomputable def blk (k : ℕ) (x : 𝕋) : ℝ :=
   OMA996.block (lam k) (blockLen k) (depth k) (spacing k) (shift k) x
 
-noncomputable def atom (k q : ℕ) (x : (AddCircle (1 : ℝ))) : ℝ :=
+noncomputable def atom (k q : ℕ) (x : 𝕋) : ℝ :=
   OMA996.spike (depth k) ((2 ^ (shift k + q * spacing k) : ℕ) • x)
 
 noncomputable def floorC (k : ℕ) : ℝ := lam k / sig k
 
-noncomputable def gPos (x : (AddCircle (1 : ℝ))) : ℝ≥0∞ :=
+noncomputable def gPos (x : 𝕋) : ℝ≥0∞ :=
   ∑' k, ENNReal.ofReal (blk k x + floorC k)
 
-noncomputable def gFun (x : (AddCircle (1 : ℝ))) : ℝ :=
+noncomputable def gFun (x : 𝕋) : ℝ :=
   (gPos x).toReal - ∑' k, floorC k
 
-def goodSet (s : ℕ) : Set (AddCircle (1 : ℝ)) :=
+def goodSet (s : ℕ) : Set 𝕋 :=
   ⋃ h ∈ Finset.Icc (trialLen s + 1) (blockLen (stage s) + 1),
     OMA996.Asm.hitSet (depth (stage s)) (shift (stage s) + trialStart s + h * spacing (stage s))
 
-def stageGood (k : ℕ) : Set (AddCircle (1 : ℝ)) :=
+def stageGood (k : ℕ) : Set 𝕋 :=
   ⋃ s ∈ Finset.Ico (firstTrial k) (firstTrial (k + 1)), goodSet s
 
 end Con
 
 end OMA995
-end
 
 -- BlockFloor
-section
-open MeasureTheory AddCircle Filter Topology Asymptotics Finset Real
 
 namespace OMA996
 
-lemma spike_ge_floor_aux (d : ℕ) (x : (AddCircle (1 : ℝ))) :
+lemma spike_ge_floor_aux (d : ℕ) (x : 𝕋) :
     -((2 : ℝ)⁻¹ ^ d / Real.sqrt ((2 : ℝ)⁻¹ ^ d * (1 - (2 : ℝ)⁻¹ ^ d))) ≤ spike d x := by
   unfold spike
   rw [← neg_div]
   apply div_le_div_of_nonneg_right _ (Real.sqrt_nonneg _)
   have h : (0 : ℝ) ≤ Set.indicator (QuotientAddGroup.mk '' Set.Ico (0 : ℝ) ((2 : ℝ)⁻¹ ^ d))
-      (1 : (AddCircle (1 : ℝ)) → ℝ) x :=
+      (1 : 𝕋 → ℝ) x :=
     Set.indicator_nonneg (fun _ _ => zero_le_one) x
   linarith
 
 lemma spike_floor_exists (d : ℕ) :
-    ∃ g : ℝ, 0 ≤ g ∧ g ^ 2 ≤ 2 * (2 : ℝ)⁻¹ ^ d ∧ ∀ y : (AddCircle (1 : ℝ)), -g ≤ spike d y := by
+    ∃ g : ℝ, 0 ≤ g ∧ g ^ 2 ≤ 2 * (2 : ℝ)⁻¹ ^ d ∧ ∀ y : 𝕋, -g ≤ spike d y := by
   have ht0 : (0 : ℝ) < (2 : ℝ)⁻¹ ^ d := by positivity
   have ht1 : (2 : ℝ)⁻¹ ^ d ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
   refine ⟨(2 : ℝ)⁻¹ ^ d / Real.sqrt ((2 : ℝ)⁻¹ ^ d * (1 - (2 : ℝ)⁻¹ ^ d)),
@@ -274,7 +261,7 @@ lemma spike_floor_exists (d : ℕ) :
     nlinarith [mul_nonneg (sq_nonneg ((2 : ℝ)⁻¹ ^ d)) (sub_nonneg.2 ht2)]
 
 lemma block_lower_floor (lam B : ℝ) (L d D U : ℕ) (hlam : 0 < lam) (hB : 1 ≤ B)
-    (hL : 1 ≤ L) (hd : 64 * B ^ 2 * L / lam ≤ 2 ^ d) (x : (AddCircle (1 : ℝ))) :
+    (hL : 1 ≤ L) (hd : 64 * B ^ 2 * L / lam ≤ 2 ^ d) (x : 𝕋) :
     -(lam / B) ≤ block lam L d D U x := by
   obtain ⟨g, hg0, hg2, hspk⟩ := spike_floor_exists d
   have hLpos : (0 : ℝ) < L := Nat.cast_pos.2 hL
@@ -308,12 +295,8 @@ lemma block_lower_floor (lam B : ℝ) (L d D U : ℕ) (hlam : 0 < lam) (hB : 1 �
   linarith
 
 end OMA996
-end
 
 -- Params
-section
-open MeasureTheory AddCircle Filter Topology Asymptotics Finset Real
-open scoped ENNReal
 
 namespace OMA995
 namespace Con
@@ -458,7 +441,7 @@ lemma trialStart_mono : Monotone trialStart := by
   show trialStart k ≤ trialStart k + (blockLen (stage k) + 2) * spacing (stage k)
   omega
 
-lemma blk_floor (k : ℕ) (x : (AddCircle (1 : ℝ))) : -(floorC k) ≤ blk k x := by
+lemma blk_floor (k : ℕ) (x : 𝕋) : -(floorC k) ≤ blk k x := by
   have := OMA996.block_lower_floor (lam k) (sig k) (blockLen k) (depth k) (spacing k) (shift k)
     (lam_pos k) (by linarith [sig_ge k]) (one_le_blockLen k) (depth_spec k).1 x
   unfold blk floorC
@@ -466,12 +449,8 @@ lemma blk_floor (k : ℕ) (x : (AddCircle (1 : ℝ))) : -(floorC k) ≤ blk k x 
 
 end Con
 end OMA995
-end
 
 -- Sequence
-section
-open MeasureTheory AddCircle Filter Topology Asymptotics Finset Real
-open scoped ENNReal
 
 namespace OMA995
 namespace Con
@@ -537,12 +516,8 @@ lemma isDyadicLacunary_nSeq : IsDyadicLacunary nSeq := by
 
 end Con
 end OMA995
-end
 
 -- SpikeMeasure
-section
-open MeasureTheory AddCircle Filter Topology Asymptotics Finset Real
-open scoped ENNReal
 
 namespace OMA996
 namespace Asm
@@ -554,18 +529,18 @@ lemma measurableSet_spikeSet (d : ℕ) : MeasurableSet (spikeSet d) := by
   exact ((QuotientAddGroup.isOpenMap_coe (N := AddSubgroup.zmultiples (1 : ℝ))) _
     isOpen_Ioo).measurableSet.insert _
 
-lemma haar_eq_volume_Ico (U : Set (AddCircle (1 : ℝ))) (hU : MeasurableSet U) :
-    (haarAddCircle (T := 1)) U = volume (Set.Ico (0 : ℝ) 1 ∩ (((↑) : ℝ → (AddCircle (1 : ℝ))) ⁻¹' U)) := by
-  have h1 : (volume : Measure (AddCircle (1 : ℝ))) = (haarAddCircle (T := 1)) := by
+lemma haar_eq_volume_Ico (U : Set 𝕋) (hU : MeasurableSet U) :
+    𝔥 U = volume (Set.Ico (0 : ℝ) 1 ∩ (((↑) : ℝ → 𝕋) ⁻¹' U)) := by
+  have h1 : (volume : Measure 𝕋) = 𝔥 := by
     rw [volume_eq_smul_haarAddCircle]; simp
   have h2 := AddCircle.add_projection_respects_measure (T := 1) 0 hU
   rw [← h1, h2, zero_add, Set.inter_comm]
   exact measure_congr ((Ico_ae_eq_Ioc (μ := (volume : Measure ℝ))).symm.inter (ae_eq_refl _))
 
-lemma measure_spikeSet (d : ℕ) : (haarAddCircle (T := 1)) (spikeSet d) = (2⁻¹ : ℝ≥0∞) ^ d := by
+lemma measure_spikeSet (d : ℕ) : 𝔥 (spikeSet d) = (2⁻¹ : ℝ≥0∞) ^ d := by
   have ht1 : (2 : ℝ)⁻¹ ^ d ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
   rw [haar_eq_volume_Ico _ (measurableSet_spikeSet d)]
-  have hset : Set.Ico (0 : ℝ) 1 ∩ (((↑) : ℝ → (AddCircle (1 : ℝ))) ⁻¹' spikeSet d) =
+  have hset : Set.Ico (0 : ℝ) 1 ∩ (((↑) : ℝ → 𝕋) ⁻¹' spikeSet d) =
       Set.Ico (0 : ℝ) ((2 : ℝ)⁻¹ ^ d) := by
     ext x
     constructor
@@ -575,7 +550,7 @@ lemma measure_spikeSet (d : ℕ) : (haarAddCircle (T := 1)) (spikeSet d) = (2⁻
       have e1 := AddCircle.equivIco_coe_of_mem hx'
       have e2 := AddCircle.equivIco_coe_of_mem hu'
       have hxu : x = u := by
-        have : (AddCircle.equivIco 1 0 (x : (AddCircle (1 : ℝ))) : ℝ) = (AddCircle.equivIco 1 0 (u : (AddCircle (1 : ℝ))) : ℝ) := by
+        have : (AddCircle.equivIco 1 0 (x : 𝕋) : ℝ) = (AddCircle.equivIco 1 0 (u : 𝕋) : ℝ) := by
           rw [hux]
         rw [e1, e2] at this
         exact this
@@ -586,7 +561,7 @@ lemma measure_spikeSet (d : ℕ) : (haarAddCircle (T := 1)) (spikeSet d) = (2⁻
     ENNReal.ofReal_inv_of_pos (by norm_num)]
   simp
 
-lemma spike_eq (d : ℕ) (x : (AddCircle (1 : ℝ))) :
+lemma spike_eq (d : ℕ) (x : 𝕋) :
     spike d x = ((spikeSet d).indicator 1 x - (2 : ℝ)⁻¹ ^ d) /
       Real.sqrt ((2 : ℝ)⁻¹ ^ d * (1 - (2 : ℝ)⁻¹ ^ d)) := rfl
 
@@ -596,7 +571,7 @@ lemma measurable_spike (d : ℕ) : Measurable (spike d) := by
   rw [this]
   exact ((measurable_one.indicator (measurableSet_spikeSet d)).sub measurable_const).div_const _
 
-lemma abs_spike_le (d : ℕ) (x : (AddCircle (1 : ℝ))) : |spike d x| ≤ 2 ^ d := by
+lemma abs_spike_le (d : ℕ) (x : 𝕋) : |spike d x| ≤ 2 ^ d := by
   rcases Nat.eq_zero_or_pos d with rfl | hd
   · simp [spike]
   rw [spike_eq]
@@ -624,43 +599,43 @@ lemma measurableSet_hitSet (d v : ℕ) : MeasurableSet (hitSet d v) :=
   (continuous_nsmul (2 ^ v)).measurable (measurableSet_spikeSet d)
 
 lemma measurePreserving_nsmul (n : ℕ) (hn : n ≠ 0) :
-    MeasurePreserving (fun x : (AddCircle (1 : ℝ)) => n • x) (haarAddCircle (T := 1)) (haarAddCircle (T := 1)) := by
-  have hmp : MeasurePreserving (fun x : (AddCircle (1 : ℝ)) => (n : ℤ) • x) (haarAddCircle (T := 1)) (haarAddCircle (T := 1)) :=
-    Measure.measurePreserving_zsmul (haarAddCircle (T := 1)) (by exact_mod_cast hn)
-  have e : (fun x : (AddCircle (1 : ℝ)) => n • x) = fun x => (n : ℤ) • x := by
+    MeasurePreserving (fun x : 𝕋 => n • x) 𝔥 𝔥 := by
+  have hmp : MeasurePreserving (fun x : 𝕋 => (n : ℤ) • x) 𝔥 𝔥 :=
+    Measure.measurePreserving_zsmul 𝔥 (by exact_mod_cast hn)
+  have e : (fun x : 𝕋 => n • x) = fun x => (n : ℤ) • x := by
     funext x; exact (natCast_zsmul x n).symm
   rw [e]; exact hmp
 
-lemma measure_hitSet (d v : ℕ) : (haarAddCircle (T := 1)) (hitSet d v) = (2⁻¹ : ℝ≥0∞) ^ d := by
+lemma measure_hitSet (d v : ℕ) : 𝔥 (hitSet d v) = (2⁻¹ : ℝ≥0∞) ^ d := by
   have hmp := measurePreserving_nsmul (2 ^ v) (by positivity)
-  have : hitSet d v = (fun x : (AddCircle (1 : ℝ)) => (2 ^ v : ℕ) • x) ⁻¹' spikeSet d := rfl
+  have : hitSet d v = (fun x : 𝕋 => (2 ^ v : ℕ) • x) ⁻¹' spikeSet d := rfl
   rw [this, hmp.measure_preimage (measurableSet_spikeSet d).nullMeasurableSet]
   exact measure_spikeSet d
 
-lemma integral_nsmul_comp (n : ℕ) (hn : n ≠ 0) (g : (AddCircle (1 : ℝ)) → ℝ) (hg : Measurable g) :
-    ∫ x, g (n • x) ∂(haarAddCircle (T := 1)) = ∫ x, g x ∂(haarAddCircle (T := 1)) := by
+lemma integral_nsmul_comp (n : ℕ) (hn : n ≠ 0) (g : 𝕋 → ℝ) (hg : Measurable g) :
+    ∫ x, g (n • x) ∂𝔥 = ∫ x, g x ∂𝔥 := by
   have hmp := measurePreserving_nsmul n hn
   rw [← integral_map hmp.measurable.aemeasurable
     (by rw [hmp.map_eq]; exact hg.aestronglyMeasurable), hmp.map_eq]
 
 lemma integral_indicator_spikeSet (d : ℕ) :
-    ∫ x, (spikeSet d).indicator (1 : (AddCircle (1 : ℝ)) → ℝ) x ∂(haarAddCircle (T := 1)) = (2 : ℝ)⁻¹ ^ d := by
+    ∫ x, (spikeSet d).indicator (1 : 𝕋 → ℝ) x ∂𝔥 = (2 : ℝ)⁻¹ ^ d := by
   rw [integral_indicator_one (measurableSet_spikeSet d), measureReal_def, measure_spikeSet]
   simp
 
 lemma integrable_indicator_spikeSet (d : ℕ) :
-    Integrable (fun x => (spikeSet d).indicator (1 : (AddCircle (1 : ℝ)) → ℝ) x) (haarAddCircle (T := 1)) :=
+    Integrable (fun x => (spikeSet d).indicator (1 : 𝕋 → ℝ) x) 𝔥 :=
   (integrable_const (1 : ℝ)).indicator (measurableSet_spikeSet d)
 
 lemma integral_spike_nsmul_sq (d n : ℕ) (hd : 1 ≤ d) (hn : n ≠ 0) :
-    ∫ x, spike d (n • x) ^ 2 ∂(haarAddCircle (T := 1)) = 1 := by
+    ∫ x, spike d (n • x) ^ 2 ∂𝔥 = 1 := by
   rw [integral_nsmul_comp n hn (fun y => spike d y ^ 2) ((measurable_spike d).pow_const 2)]
   set t : ℝ := (2 : ℝ)⁻¹ ^ d with ht
   have ht0 : 0 < t := by positivity
   have hthalf : t ≤ 2⁻¹ := pow_le_of_le_one (by norm_num) (by norm_num) (by omega)
   have hpos : 0 < t * (1 - t) := mul_pos ht0 (by linarith)
-  have hpt : ∀ x : (AddCircle (1 : ℝ)), spike d x ^ 2 =
-      ((spikeSet d).indicator (1 : (AddCircle (1 : ℝ)) → ℝ) x * (1 - 2 * t) + t ^ 2) / (t * (1 - t)) := by
+  have hpt : ∀ x : 𝕋, spike d x ^ 2 =
+      ((spikeSet d).indicator (1 : 𝕋 → ℝ) x * (1 - 2 * t) + t ^ 2) / (t * (1 - t)) := by
     intro x
     rw [spike_eq, div_pow, Real.sq_sqrt hpos.le]
     congr 1
@@ -676,21 +651,17 @@ lemma integral_spike_nsmul_sq (d n : ℕ) (hd : 1 ≤ d) (hn : n ≠ 0) :
 
 end Asm
 end OMA996
-end
 
 -- HitWindow
-section
-open MeasureTheory AddCircle Filter Topology Asymptotics Finset Real
-open scoped ENNReal
 
 namespace OMA996
 namespace Asm
 
 lemma coe_mem_image_Ico_iff (z c : ℝ) (hc : c ≤ 1) :
-    ((z : (AddCircle (1 : ℝ))) ∈ (QuotientAddGroup.mk '' Set.Ico (0 : ℝ) c : Set (AddCircle (1 : ℝ)))) ↔ Int.fract z < c := by
+    ((z : 𝕋) ∈ (QuotientAddGroup.mk '' Set.Ico (0 : ℝ) c : Set 𝕋)) ↔ Int.fract z < c := by
   constructor
   · rintro ⟨w, hw, h⟩
-    have h1 : ((w : ℝ) : (AddCircle (1 : ℝ))) = ((Int.fract z : ℝ) : (AddCircle (1 : ℝ))) := by
+    have h1 : ((w : ℝ) : 𝕋) = ((Int.fract z : ℝ) : 𝕋) := by
       rw [AddCircle.coe_fract]; exact h
     have hw' : w ∈ Set.Ico (0 : ℝ) (0 + 1) := ⟨hw.1, by linarith [hw.2]⟩
     have hf' : Int.fract z ∈ Set.Ico (0 : ℝ) (0 + 1) :=
@@ -740,12 +711,12 @@ lemma fract_lt_two_inv_pow_iff (d : ℕ) : ∀ z : ℝ,
       have := h (i + 1) (by omega)
       rw [pow_succ, mul_assoc] at this; exact this
 
-lemma mem_hitSet_iff (d v : ℕ) (x : (AddCircle (1 : ℝ))) :
+lemma mem_hitSet_iff (d v : ℕ) (x : 𝕋) :
     x ∈ hitSet d v ↔ ∀ j, v ≤ j → j < v + d →
       Int.fract ((2 : ℝ) ^ j * (AddCircle.equivIco 1 0 x : ℝ)) < 2⁻¹ := by
   set y : ℝ := (AddCircle.equivIco 1 0 x : ℝ)
-  have hx : ((y : ℝ) : (AddCircle (1 : ℝ))) = x := AddCircle.coe_equivIco
-  have hsmul : (2 ^ v : ℕ) • x = (((2 : ℝ) ^ v * y : ℝ) : (AddCircle (1 : ℝ))) := by
+  have hx : ((y : ℝ) : 𝕋) = x := AddCircle.coe_equivIco
+  have hsmul : (2 ^ v : ℕ) • x = (((2 : ℝ) ^ v * y : ℝ) : 𝕋) := by
     rw [← hx, ← AddCircle.coe_nsmul, nsmul_eq_mul]; push_cast; rfl
   simp only [hitSet, spikeSet, Set.mem_ofPred_eq]
   rw [hsmul, coe_mem_image_Ico_iff _ _ (pow_le_one₀ (by norm_num) (by norm_num)),
@@ -766,33 +737,30 @@ lemma determinedByWindow_hitSet (d v : ℕ) : DeterminedByWindow v (v + d) (hitS
   · intro hx j hj1 hj2; exact (h j).1 (fun _ _ => hx j hj1 hj2)
   · intro hy j hj1 hj2; exact (h j).2 (hy j hj1 hj2) hj1 hj2
 
-lemma DeterminedByWindow.compl' {a b : ℕ} {E : Set (AddCircle (1 : ℝ))} (h : DeterminedByWindow a b E) :
+lemma DeterminedByWindow.compl' {a b : ℕ} {E : Set 𝕋} (h : DeterminedByWindow a b E) :
     DeterminedByWindow a b Eᶜ := by
   intro x y hxy
   exact not_congr (h x y hxy)
 
 end Asm
 end OMA996
-end
 
 -- DigitIndependence
-section
-open MeasureTheory AddCircle Filter Topology Asymptotics Finset Real
 
 namespace OMA996
 
 namespace DigitIndep
 
-lemma haar_eq (U : Set (AddCircle (1 : ℝ))) (hU : MeasurableSet U) :
-    (haarAddCircle (T := 1)) U = volume (Set.Ico (0 : ℝ) 1 ∩ (((↑) : ℝ → (AddCircle (1 : ℝ))) ⁻¹' U)) := by
-  have h1 : (volume : Measure (AddCircle (1 : ℝ))) = (haarAddCircle (T := 1)) := by
+lemma haar_eq (U : Set 𝕋) (hU : MeasurableSet U) :
+    𝔥 U = volume (Set.Ico (0 : ℝ) 1 ∩ (((↑) : ℝ → 𝕋) ⁻¹' U)) := by
+  have h1 : (volume : Measure 𝕋) = 𝔥 := by
     rw [volume_eq_smul_haarAddCircle]; simp
   have h2 := AddCircle.add_projection_respects_measure (T := 1) 0 hU
   rw [← h1, h2, zero_add, Set.inter_comm]
   exact measure_congr ((Ico_ae_eq_Ioc (μ := (volume : Measure ℝ))).symm.inter (ae_eq_refl _))
 
 lemma digit_mk (j : ℕ) (y : ℝ) :
-    Int.fract ((2 : ℝ) ^ j * (AddCircle.equivIco 1 0 (y : (AddCircle (1 : ℝ))) : ℝ)) =
+    Int.fract ((2 : ℝ) ^ j * (AddCircle.equivIco 1 0 (y : 𝕋) : ℝ)) =
       Int.fract ((2 : ℝ) ^ j * y) := by
   rw [coe_equivIco_mk_apply, div_one, mul_one]
   have hy : Int.fract y = y - ⌊y⌋ := rfl
@@ -853,8 +821,8 @@ lemma digit_block {A j : ℕ} (hj : j < A) {m : ℤ} {y y' : ℝ}
   rw [fract_lt_half_iff, fract_lt_half_iff,
     le_antisymm (floor_le_of_block hj h1' h2) (floor_le_of_block hj h1 h2')]
 
-def StrongDet (a b : ℕ) (E : Set (AddCircle (1 : ℝ))) : Prop :=
-  ∀ x y : (AddCircle (1 : ℝ)), (∀ j, a ≤ j → j < b →
+def StrongDet (a b : ℕ) (E : Set 𝕋) : Prop :=
+  ∀ x y : 𝕋, (∀ j, a ≤ j → j < b →
       (Int.fract ((2 : ℝ) ^ j * (AddCircle.equivIco 1 0 x : ℝ)) < 2⁻¹ ↔
       Int.fract ((2 : ℝ) ^ j * (AddCircle.equivIco 1 0 y : ℝ)) < 2⁻¹)) → (x ∈ E ↔ y ∈ E)
 
@@ -924,14 +892,14 @@ lemma proj_digits {a b : ℕ} (hab : a ≤ b) (y : ℝ) (j : ℕ) :
       rw [Int.fract_eq_self.mpr ⟨h0, by linarith⟩]
       exact hhalf
 
-lemma strong_of_det {a b : ℕ} {E : Set (AddCircle (1 : ℝ))} (hE : DeterminedByWindow a b E) : StrongDet a b E := by
+lemma strong_of_det {a b : ℕ} {E : Set 𝕋} (hE : DeterminedByWindow a b E) : StrongDet a b E := by
   intro x x' hxx'
   obtain ⟨y, rfl⟩ := QuotientAddGroup.mk_surjective x
   obtain ⟨y', rfl⟩ := QuotientAddGroup.mk_surjective x'
   by_cases hab : a ≤ b
   · have key : ∀ w : ℝ, (∀ j, a ≤ j → j < b →
         (Int.fract ((2 : ℝ) ^ j * y) < 2⁻¹ ↔ Int.fract ((2 : ℝ) ^ j * w) < 2⁻¹)) →
-        (((w : ℝ) : (AddCircle (1 : ℝ))) ∈ E ↔ ((proj a b y : ℝ) : (AddCircle (1 : ℝ))) ∈ E) := by
+        (((w : ℝ) : 𝕋) ∈ E ↔ ((proj a b y : ℝ) : 𝕋) ∈ E) := by
       intro w hw
       apply hE
       intro j
@@ -948,7 +916,7 @@ lemma strong_of_det {a b : ℕ} {E : Set (AddCircle (1 : ℝ))} (hE : Determined
     refine (key y (fun j _ _ => Iff.rfl)).trans (key y' (fun j h1 h2 => ?_)).symm
     have := hxx' j h1 h2
     rwa [digit_mk, digit_mk] at this
-  · have key : ∀ w : ℝ, (((w : ℝ) : (AddCircle (1 : ℝ))) ∈ E ↔ (((0 : ℝ) : ℝ) : (AddCircle (1 : ℝ))) ∈ E) := by
+  · have key : ∀ w : ℝ, (((w : ℝ) : 𝕋) ∈ E ↔ (((0 : ℝ) : ℝ) : 𝕋) ∈ E) := by
       intro w
       apply hE
       intro j
@@ -1047,28 +1015,28 @@ lemma ennreal_aux (cG cU u t : ENNReal) (h : cU * u = 1) : cG * t = cG * u * (cU
   calc cG * t = cG * t * (cU * u) := by rw [h, mul_one]
     _ = cG * u * (cU * t) := by ring
 
-lemma indep_two {A B : ℕ} {F E : Set (AddCircle (1 : ℝ))} (hF : StrongDet 0 A F)
+lemma indep_two {A B : ℕ} {F E : Set 𝕋} (hF : StrongDet 0 A F)
     (hE : StrongDet A B E) (mF : MeasurableSet F) (mE : MeasurableSet E) :
-    (haarAddCircle (T := 1)) (F ∩ E) = (haarAddCircle (T := 1)) F * (haarAddCircle (T := 1)) E := by
-  have hG : MeasurableSet (((↑) : ℝ → (AddCircle (1 : ℝ))) ⁻¹' F) := AddCircle.measurable_mk' mF
-  have hX : MeasurableSet (((↑) : ℝ → (AddCircle (1 : ℝ))) ⁻¹' E) := AddCircle.measurable_mk' mE
-  have hblock : ∀ m : ℕ, (∀ y ∈ dyBlock A m, y ∈ ((↑) : ℝ → (AddCircle (1 : ℝ))) ⁻¹' F) ∨
-      (∀ y ∈ dyBlock A m, y ∉ ((↑) : ℝ → (AddCircle (1 : ℝ))) ⁻¹' F) := by
+    𝔥 (F ∩ E) = 𝔥 F * 𝔥 E := by
+  have hG : MeasurableSet (((↑) : ℝ → 𝕋) ⁻¹' F) := AddCircle.measurable_mk' mF
+  have hX : MeasurableSet (((↑) : ℝ → 𝕋) ⁻¹' E) := AddCircle.measurable_mk' mE
+  have hblock : ∀ m : ℕ, (∀ y ∈ dyBlock A m, y ∈ ((↑) : ℝ → 𝕋) ⁻¹' F) ∨
+      (∀ y ∈ dyBlock A m, y ∉ ((↑) : ℝ → 𝕋) ⁻¹' F) := by
     intro m
-    by_cases h : ∃ y ∈ dyBlock A m, y ∈ ((↑) : ℝ → (AddCircle (1 : ℝ))) ⁻¹' F
+    by_cases h : ∃ y ∈ dyBlock A m, y ∈ ((↑) : ℝ → 𝕋) ⁻¹' F
     · left
       obtain ⟨y0, hy0, hy0G⟩ := h
       intro y hy
       rw [mem_dyBlock] at hy0 hy
-      exact (hF (y0 : (AddCircle (1 : ℝ))) (y : (AddCircle (1 : ℝ))) (fun j _ hj => by
+      exact (hF (y0 : 𝕋) (y : 𝕋) (fun j _ hj => by
         rw [digit_mk, digit_mk]
         exact digit_block hj (m := (m : ℤ)) (by exact_mod_cast hy0.1) (by exact_mod_cast hy0.2)
           (by exact_mod_cast hy.1) (by exact_mod_cast hy.2))).1 hy0G
     · right
       push_neg at h
       exact h
-  have hinv : ∀ (m : ℕ) (y : ℝ), y + (m : ℝ) / 2 ^ A ∈ ((↑) : ℝ → (AddCircle (1 : ℝ))) ⁻¹' E ↔
-      y ∈ ((↑) : ℝ → (AddCircle (1 : ℝ))) ⁻¹' E := by
+  have hinv : ∀ (m : ℕ) (y : ℝ), y + (m : ℝ) / 2 ^ A ∈ ((↑) : ℝ → 𝕋) ⁻¹' E ↔
+      y ∈ ((↑) : ℝ → 𝕋) ⁻¹' E := by
     intro m y
     apply hE
     intro j hj _
@@ -1082,24 +1050,24 @@ lemma indep_two {A B : ℕ} {F E : Set (AddCircle (1 : ℝ))} (hF : StrongDet 0 
   have kE := sum_formula A _ _ MeasurableSet.univ hX hblockU hinv
   have kU := sum_formula A _ _ MeasurableSet.univ MeasurableSet.univ hblockU hinvU
   rw [haar_eq _ (mF.inter mE), haar_eq _ mF, haar_eq _ mE]
-  have e1 : volume (Set.Ico (0 : ℝ) 1 ∩ (((↑) : ℝ → (AddCircle (1 : ℝ))) ⁻¹' (F ∩ E))) =
-      volume (Set.Ico (0 : ℝ) 1 ∩ ((((↑) : ℝ → (AddCircle (1 : ℝ))) ⁻¹' F) ∩ (((↑) : ℝ → (AddCircle (1 : ℝ))) ⁻¹' E))) := rfl
-  have e2 : volume (Set.Ico (0 : ℝ) 1 ∩ (((↑) : ℝ → (AddCircle (1 : ℝ))) ⁻¹' F)) =
-      volume (Set.Ico (0 : ℝ) 1 ∩ ((((↑) : ℝ → (AddCircle (1 : ℝ))) ⁻¹' F) ∩ Set.univ)) := by
+  have e1 : volume (Set.Ico (0 : ℝ) 1 ∩ (((↑) : ℝ → 𝕋) ⁻¹' (F ∩ E))) =
+      volume (Set.Ico (0 : ℝ) 1 ∩ ((((↑) : ℝ → 𝕋) ⁻¹' F) ∩ (((↑) : ℝ → 𝕋) ⁻¹' E))) := rfl
+  have e2 : volume (Set.Ico (0 : ℝ) 1 ∩ (((↑) : ℝ → 𝕋) ⁻¹' F)) =
+      volume (Set.Ico (0 : ℝ) 1 ∩ ((((↑) : ℝ → 𝕋) ⁻¹' F) ∩ Set.univ)) := by
     rw [Set.inter_univ]
-  have e3 : volume (Set.Ico (0 : ℝ) 1 ∩ (((↑) : ℝ → (AddCircle (1 : ℝ))) ⁻¹' E)) =
-      volume (Set.Ico (0 : ℝ) 1 ∩ (Set.univ ∩ (((↑) : ℝ → (AddCircle (1 : ℝ))) ⁻¹' E))) := by
+  have e3 : volume (Set.Ico (0 : ℝ) 1 ∩ (((↑) : ℝ → 𝕋) ⁻¹' E)) =
+      volume (Set.Ico (0 : ℝ) 1 ∩ (Set.univ ∩ (((↑) : ℝ → 𝕋) ⁻¹' E))) := by
     rw [Set.univ_inter]
   have e4 : volume (Set.Ico (0 : ℝ) 1 ∩ ((Set.univ : Set ℝ) ∩ Set.univ)) = 1 := by simp
   rw [e1, e2, e3, kFE, kF, kE]
   rw [kU] at e4
   exact ennreal_aux _ _ _ _ e4
 
-lemma det_mono {a b a' b' : ℕ} {E : Set (AddCircle (1 : ℝ))} (h : StrongDet a b E)
+lemma det_mono {a b a' b' : ℕ} {E : Set 𝕋} (h : StrongDet a b E)
     (hw : ∀ j, a ≤ j → j < b → a' ≤ j ∧ j < b') : StrongDet a' b' E :=
   fun x y hxy => h x y (fun j h1 h2 => hxy j (hw j h1 h2).1 (hw j h1 h2).2)
 
-lemma det_iInter {ι : Type*} {a b : ℕ} (s : Finset ι) (E : ι → Set (AddCircle (1 : ℝ)))
+lemma det_iInter {ι : Type*} {a b : ℕ} (s : Finset ι) (E : ι → Set 𝕋)
     (h : ∀ i ∈ s, StrongDet a b (E i)) : StrongDet a b (⋂ i ∈ s, E i) := by
   intro x y hxy
   simp only [Set.mem_iInter]
@@ -1110,10 +1078,10 @@ end DigitIndep
 open DigitIndep in
 
 lemma measure_iInter_of_disjoint_windows {ι : Type*} (s : Finset ι) (a b : ι → ℕ)
-    (E : ι → Set (AddCircle (1 : ℝ))) (hE : ∀ i ∈ s, DeterminedByWindow (a i) (b i) (E i))
+    (E : ι → Set 𝕋) (hE : ∀ i ∈ s, DeterminedByWindow (a i) (b i) (E i))
     (hmeas : ∀ i ∈ s, MeasurableSet (E i))
     (hdisj : ∀ i ∈ s, ∀ j ∈ s, i ≠ j → b i ≤ a j ∨ b j ≤ a i) :
-    (haarAddCircle (T := 1)) (⋂ i ∈ s, E i) = ∏ i ∈ s, (haarAddCircle (T := 1)) (E i) := by
+    𝔥 (⋂ i ∈ s, E i) = ∏ i ∈ s, 𝔥 (E i) := by
   classical
   have hE' : ∀ i ∈ s, StrongDet (a i) (b i) (E i) := fun i hi => strong_of_det (hE i hi)
   clear hE
@@ -1140,12 +1108,8 @@ lemma measure_iInter_of_disjoint_windows {ι : Type*} (s : Finset ι) (a b : ι 
       mul_comm]
 
 end OMA996
-end
 
 -- StageProb
-section
-open MeasureTheory AddCircle Filter Topology Asymptotics Finset Real
-open scoped ENNReal
 
 namespace OMA995
 namespace Con
@@ -1279,17 +1243,17 @@ lemma stage_count_real (k : ℕ) :
   exact_mod_cast stage_count_nat k
 
 lemma measure_compl_stageGood_le (k : ℕ) :
-    (haarAddCircle (T := 1)) (stageGood k)ᶜ ≤ (2⁻¹ : ℝ≥0∞) ^ (k + 3) := by
+    𝔥 (stageGood k)ᶜ ≤ (2⁻¹ : ℝ≥0∞) ^ (k + 3) := by
   classical
-  have hmeasI : (haarAddCircle (T := 1)) (⋂ i ∈ stagePairs k, (OMA996.Asm.hitSet (depth k) (pairStart k i))ᶜ) =
-      ∏ i ∈ stagePairs k, (haarAddCircle (T := 1)) (OMA996.Asm.hitSet (depth k) (pairStart k i))ᶜ :=
+  have hmeasI : 𝔥 (⋂ i ∈ stagePairs k, (OMA996.Asm.hitSet (depth k) (pairStart k i))ᶜ) =
+      ∏ i ∈ stagePairs k, 𝔥 (OMA996.Asm.hitSet (depth k) (pairStart k i))ᶜ :=
     OMA996.measure_iInter_of_disjoint_windows (stagePairs k) (pairStart k)
       (fun i => pairStart k i + depth k)
       (fun i => (OMA996.Asm.hitSet (depth k) (pairStart k i))ᶜ)
       (fun i _ => OMA996.Asm.DeterminedByWindow.compl'
         (OMA996.Asm.determinedByWindow_hitSet _ _))
       (fun i _ => (OMA996.Asm.measurableSet_hitSet _ _).compl) (pairStart_disj k)
-  have hEi : ∀ i, (haarAddCircle (T := 1)) (OMA996.Asm.hitSet (depth k) (pairStart k i))ᶜ =
+  have hEi : ∀ i, 𝔥 (OMA996.Asm.hitSet (depth k) (pairStart k i))ᶜ =
       1 - (2⁻¹ : ℝ≥0∞) ^ depth k := by
     intro i
     rw [measure_compl (OMA996.Asm.measurableSet_hitSet _ _) (measure_ne_top _ _), measure_univ,
@@ -1304,18 +1268,14 @@ lemma measure_compl_stageGood_le (k : ℕ) :
 
 end Con
 end OMA995
-end
 
 -- BorelCantelli
-section
-open MeasureTheory AddCircle Filter Topology Asymptotics Finset Real
-open scoped ENNReal
 
 namespace OMA995
 namespace Con
 
-lemma ae_eventually_stageGood : ∀ᵐ x ∂(haarAddCircle (T := 1)), ∀ᶠ k in atTop, x ∈ stageGood k := by
-  have hsum : ∑' k, (haarAddCircle (T := 1)) (stageGood k)ᶜ ≠ ∞ := by
+lemma ae_eventually_stageGood : ∀ᵐ x ∂𝔥, ∀ᶠ k in atTop, x ∈ stageGood k := by
+  have hsum : ∑' k, 𝔥 (stageGood k)ᶜ ≠ ∞ := by
     refine ne_top_of_le_ne_top ?_ (ENNReal.tsum_le_tsum measure_compl_stageGood_le)
     refine ne_top_of_le_ne_top (b := ∑' k : ℕ, (2⁻¹ : ℝ≥0∞) ^ k) ?_ ?_
     · rw [ENNReal.tsum_geometric]; simp
@@ -1326,29 +1286,26 @@ lemma ae_eventually_stageGood : ∀ᵐ x ∂(haarAddCircle (T := 1)), ∀ᶠ k i
 
 end Con
 end OMA995
-end
 
 -- SpikeFourierSupport
-section
-open MeasureTheory AddCircle Filter Topology Asymptotics Finset Real
 
 namespace OMA996
 
-lemma fourierCoeff_nsmul_comp_eq_zero (n : ℕ) (hn : 0 < n) (g : (AddCircle (1 : ℝ)) → ℂ) (r : ℤ)
-    (h : ¬ (n : ℤ) ∣ r) : fourierCoeff (fun x : (AddCircle (1 : ℝ)) => g (n • x)) r = 0 := by
-  obtain ⟨a, ha_def⟩ : ∃ a : (AddCircle (1 : ℝ)), a = (((1 : ℝ) / n : ℝ) : (AddCircle (1 : ℝ))) := ⟨_, rfl⟩
+lemma fourierCoeff_nsmul_comp_eq_zero (n : ℕ) (hn : 0 < n) (g : 𝕋 → ℂ) (r : ℤ)
+    (h : ¬ (n : ℤ) ∣ r) : fourierCoeff (fun x : 𝕋 => g (n • x)) r = 0 := by
+  obtain ⟨a, ha_def⟩ : ∃ a : 𝕋, a = (((1 : ℝ) / n : ℝ) : 𝕋) := ⟨_, rfl⟩
   have hn' : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
   have ha : n • a = 0 := by
-    have e : ((n • ((1 : ℝ) / n) : ℝ) : (AddCircle (1 : ℝ))) = n • (((1 : ℝ) / n : ℝ) : (AddCircle (1 : ℝ))) :=
+    have e : ((n • ((1 : ℝ) / n) : ℝ) : 𝕋) = n • (((1 : ℝ) / n : ℝ) : 𝕋) :=
       AddCircle.coe_nsmul (1 : ℝ)
     rw [ha_def, ← e, nsmul_eq_mul, mul_one_div_cancel hn']
     exact AddCircle.coe_period (1 : ℝ)
-  have hI : fourierCoeff (fun x : (AddCircle (1 : ℝ)) => g (n • x)) r =
-      fourier (-r) a * fourierCoeff (fun x : (AddCircle (1 : ℝ)) => g (n • x)) r := by
+  have hI : fourierCoeff (fun x : 𝕋 => g (n • x)) r =
+      fourier (-r) a * fourierCoeff (fun x : 𝕋 => g (n • x)) r := by
     unfold fourierCoeff
     rw [← integral_const_mul]
-    have hshift := integral_add_right_eq_self (μ := (haarAddCircle (T := 1)))
-      (fun x : (AddCircle (1 : ℝ)) => fourier (-r) x • g (n • x)) a
+    have hshift := integral_add_right_eq_self (μ := 𝔥)
+      (fun x : 𝕋 => fourier (-r) x • g (n • x)) a
     rw [← hshift]
     congr 1
     funext x
@@ -1373,35 +1330,35 @@ lemma fourierCoeff_nsmul_comp_eq_zero (n : ℕ) (hn : 0 < n) (g : (AddCircle (1 
       rw [← h1]; field_simp
     have h3 : r = -k * n := by exact_mod_cast h2
     exact h ⟨-k, by rw [h3]; ring⟩
-  have : (1 - fourier (-r) a) * fourierCoeff (fun x : (AddCircle (1 : ℝ)) => g (n • x)) r = 0 := by
+  have : (1 - fourier (-r) a) * fourierCoeff (fun x : 𝕋 => g (n • x)) r = 0 := by
     rw [sub_mul, one_mul, ← hI, sub_self]
   rcases mul_eq_zero.mp this with h0 | h0
   · exact absurd (sub_eq_zero.mp h0).symm hne
   · exact h0
 
-lemma fourierCoeff_nsmul_comp_mul (n : ℕ) (hn : 0 < n) (g : (AddCircle (1 : ℝ)) → ℂ)
-    (hg : AEStronglyMeasurable g (haarAddCircle (T := 1))) (s : ℤ) :
-    fourierCoeff (fun x : (AddCircle (1 : ℝ)) => g (n • x)) ((n : ℤ) * s) = fourierCoeff g s := by
-  have hmp : MeasurePreserving (fun x : (AddCircle (1 : ℝ)) => (n : ℤ) • x) (haarAddCircle (T := 1)) (haarAddCircle (T := 1)) :=
-    Measure.measurePreserving_zsmul (haarAddCircle (T := 1)) (by exact_mod_cast hn.ne')
-  have hF : AEStronglyMeasurable (fun y : (AddCircle (1 : ℝ)) => fourier (-s) y • g y) (haarAddCircle (T := 1)) :=
+lemma fourierCoeff_nsmul_comp_mul (n : ℕ) (hn : 0 < n) (g : 𝕋 → ℂ)
+    (hg : AEStronglyMeasurable g 𝔥) (s : ℤ) :
+    fourierCoeff (fun x : 𝕋 => g (n • x)) ((n : ℤ) * s) = fourierCoeff g s := by
+  have hmp : MeasurePreserving (fun x : 𝕋 => (n : ℤ) • x) 𝔥 𝔥 :=
+    Measure.measurePreserving_zsmul 𝔥 (by exact_mod_cast hn.ne')
+  have hF : AEStronglyMeasurable (fun y : 𝕋 => fourier (-s) y • g y) 𝔥 :=
     (map_continuous (fourier (-s))).aestronglyMeasurable.smul hg
-  have hpt : ∀ x : (AddCircle (1 : ℝ)), fourier (-((n : ℤ) * s)) x • g (n • x) =
-      (fun y : (AddCircle (1 : ℝ)) => fourier (-s) y • g y) ((n : ℤ) • x) := by
+  have hpt : ∀ x : 𝕋, fourier (-((n : ℤ) * s)) x • g (n • x) =
+      (fun y : 𝕋 => fourier (-s) y • g y) ((n : ℤ) • x) := by
     intro x
     show fourier (-((n : ℤ) * s)) x • g (n • x) = fourier (-s) ((n : ℤ) • x) • g ((n : ℤ) • x)
     have e : n • x = (n : ℤ) • x := (natCast_zsmul x n).symm
     rw [e, fourier_apply, fourier_apply, smul_smul, show -((n : ℤ) * s) = -s * (n : ℤ) by ring]
   rw [fourierCoeff, fourierCoeff]
-  calc ∫ t, fourier (-((n : ℤ) * s)) t • g (n • t) ∂(haarAddCircle (T := 1))
-      = ∫ t, (fun y : (AddCircle (1 : ℝ)) => fourier (-s) y • g y) ((n : ℤ) • t) ∂(haarAddCircle (T := 1)) :=
+  calc ∫ t, fourier (-((n : ℤ) * s)) t • g (n • t) ∂𝔥
+      = ∫ t, (fun y : 𝕋 => fourier (-s) y • g y) ((n : ℤ) • t) ∂𝔥 :=
         integral_congr_ae (ae_of_all _ hpt)
-    _ = ∫ y, fourier (-s) y • g y ∂(Measure.map (fun x : (AddCircle (1 : ℝ)) => (n : ℤ) • x) (haarAddCircle (T := 1))) :=
+    _ = ∫ y, fourier (-s) y • g y ∂(Measure.map (fun x : 𝕋 => (n : ℤ) • x) 𝔥) :=
         (integral_map hmp.measurable.aemeasurable (by rw [hmp.map_eq]; exact hF)).symm
-    _ = ∫ y, fourier (-s) y • g y ∂(haarAddCircle (T := 1)) := by rw [hmp.map_eq]
+    _ = ∫ y, fourier (-s) y • g y ∂𝔥 := by rw [hmp.map_eq]
 
 lemma measurableSet_spikeSet (d : ℕ) :
-    MeasurableSet (QuotientAddGroup.mk '' Set.Ico (0 : ℝ) ((2 : ℝ)⁻¹ ^ d) : Set (AddCircle (1 : ℝ))) := by
+    MeasurableSet (QuotientAddGroup.mk '' Set.Ico (0 : ℝ) ((2 : ℝ)⁻¹ ^ d) : Set 𝕋) := by
   have hb : (0 : ℝ) < (2 : ℝ)⁻¹ ^ d := by positivity
   rw [← Set.Ioo_insert_left hb, Set.image_insert_eq]
   exact ((QuotientAddGroup.isOpenMap_coe (N := AddSubgroup.zmultiples (1 : ℝ))) _
@@ -1413,13 +1370,13 @@ lemma measurable_spike (d : ℕ) : Measurable (spike d) := by
 
 lemma mem_spikeSet_iff (d : ℕ) (hd : 1 ≤ d) (x : ℝ)
     (hx : x ∈ Set.Ioc ((2 : ℝ)⁻¹ ^ d - 1) ((2 : ℝ)⁻¹ ^ d)) :
-    ((x : (AddCircle (1 : ℝ))) ∈ (QuotientAddGroup.mk '' Set.Ico (0 : ℝ) ((2 : ℝ)⁻¹ ^ d) : Set (AddCircle (1 : ℝ)))) ↔
+    ((x : 𝕋) ∈ (QuotientAddGroup.mk '' Set.Ico (0 : ℝ) ((2 : ℝ)⁻¹ ^ d) : Set 𝕋)) ↔
       x ∈ Set.Ico (0 : ℝ) ((2 : ℝ)⁻¹ ^ d) := by
   constructor
   · rintro ⟨u, hu, hux⟩
     have hb : (2 : ℝ)⁻¹ ^ d ≤ 2⁻¹ := pow_le_of_le_one (by norm_num) (by norm_num) (by omega)
-    have hux' : ((x : ℝ) : (AddCircle (1 : ℝ))) = ((u : ℝ) : (AddCircle (1 : ℝ))) := hux.symm
-    have h0 : ((x - u : ℝ) : (AddCircle (1 : ℝ))) = 0 := by
+    have hux' : ((x : ℝ) : 𝕋) = ((u : ℝ) : 𝕋) := hux.symm
+    have h0 : ((x - u : ℝ) : 𝕋) = 0 := by
       rw [AddCircle.coe_sub, hux', sub_self]
     obtain ⟨k, hk⟩ := (AddCircle.coe_eq_zero_iff (1 : ℝ)).mp h0
     rw [zsmul_eq_mul, mul_one] at hk
@@ -1437,7 +1394,7 @@ lemma mem_spikeSet_iff (d : ℕ) (hd : 1 ≤ d) (x : ℝ)
     exact ⟨x, hx', rfl⟩
 
 lemma fourierCoeff_spike_eq_zero (d : ℕ) (hd : 1 ≤ d) (m : ℤ) (hm : m ≠ 0) :
-    fourierCoeff (fun x : (AddCircle (1 : ℝ)) => (spike d x : ℂ)) ((2 : ℤ) ^ d * m) = 0 := by
+    fourierCoeff (fun x : 𝕋 => (spike d x : ℂ)) ((2 : ℤ) ^ d * m) = 0 := by
   have hb0 : (0 : ℝ) < (2 : ℝ)⁻¹ ^ d := by positivity
   have hb1 : (2 : ℝ)⁻¹ ^ d < 1 := pow_lt_one₀ (by norm_num) (by norm_num) (by omega)
   obtain ⟨C, hC_def⟩ : ∃ C : ℂ, C = 2 * π * Complex.I * (((-((2 : ℤ) ^ d * m)) : ℤ) : ℂ) :=
@@ -1457,7 +1414,7 @@ lemma fourierCoeff_spike_eq_zero (d : ℕ) (hd : 1 ≤ d) (m : ℤ) (hm : m ≠ 
     linear_combination (-2 * π * Complex.I * m) * h2
   have hC0 : Complex.exp (C * ((0 : ℝ) : ℂ)) = 1 := by simp
   have hpt : ∀ x ∈ Set.uIoc ((2 : ℝ)⁻¹ ^ d - 1) ((2 : ℝ)⁻¹ ^ d),
-      fourier (-((2 : ℤ) ^ d * m)) (x : (AddCircle (1 : ℝ))) • (spike d (x : (AddCircle (1 : ℝ))) : ℂ) =
+      fourier (-((2 : ℤ) ^ d * m)) (x : 𝕋) • (spike d (x : 𝕋) : ℂ) =
         (1 / ((Real.sqrt ((2 : ℝ)⁻¹ ^ d * (1 - (2 : ℝ)⁻¹ ^ d)) : ℝ) : ℂ)) *
             (Set.Ico (0 : ℝ) ((2 : ℝ)⁻¹ ^ d)).indicator (fun y : ℝ => Complex.exp (C * y)) x -
           ((((2 : ℝ)⁻¹ ^ d : ℝ) : ℂ) /
@@ -1466,7 +1423,7 @@ lemma fourierCoeff_spike_eq_zero (d : ℕ) (hd : 1 ≤ d) (m : ℤ) (hm : m ≠ 
     intro x hx
     rw [Set.uIoc_of_le (by linarith)] at hx
     have hmem := mem_spikeSet_iff d hd x hx
-    have hf : fourier (-((2 : ℤ) ^ d * m)) (x : (AddCircle (1 : ℝ))) = Complex.exp (C * x) := by
+    have hf : fourier (-((2 : ℤ) ^ d * m)) (x : 𝕋) = Complex.exp (C * x) := by
       rw [fourier_coe_apply, hC_def]
       congr 1
       push_cast; ring
@@ -1501,9 +1458,9 @@ lemma fourierCoeff_spike_eq_zero (d : ℕ) (hd : 1 ≤ d) (m : ℤ) (hm : m ≠ 
 
 lemma fourierCoeff_spike_dilate_eq_zero (d v : ℕ) (r : ℤ) (hr : r ≠ 0)
     (h : ¬ (2 ^ v ∣ r ∧ ¬ 2 ^ (v + d) ∣ r)) :
-    fourierCoeff (fun x : (AddCircle (1 : ℝ)) => (spike d ((2 ^ v : ℕ) • x) : ℂ)) r = 0 := by
+    fourierCoeff (fun x : 𝕋 => (spike d ((2 ^ v : ℕ) • x) : ℂ)) r = 0 := by
   rcases Nat.eq_zero_or_pos d with rfl | hd
-  · have : (fun x : (AddCircle (1 : ℝ)) => (spike 0 ((2 ^ v : ℕ) • x) : ℂ)) = fun _ => 0 := by
+  · have : (fun x : 𝕋 => (spike 0 ((2 ^ v : ℕ) • x) : ℂ)) = fun _ => 0 := by
       funext x; simp [spike]
     rw [this]; simp [fourierCoeff]
   have hn : 0 < 2 ^ v := by positivity
@@ -1513,21 +1470,17 @@ lemma fourierCoeff_spike_dilate_eq_zero (d v : ℕ) (r : ℤ) (hr : r ≠ 0)
     have hm : m ≠ 0 := by rintro rfl; simp at hr
     have hr' : (2 : ℤ) ^ (v + d) * m = ((2 ^ v : ℕ) : ℤ) * ((2 : ℤ) ^ d * m) := by
       push_cast; ring
-    have hmeas : AEStronglyMeasurable (fun y : (AddCircle (1 : ℝ)) => (spike d y : ℂ)) (haarAddCircle (T := 1)) :=
+    have hmeas : AEStronglyMeasurable (fun y : 𝕋 => (spike d y : ℂ)) 𝔥 :=
       (Complex.measurable_ofReal.comp (measurable_spike d)).aestronglyMeasurable
     rw [hr']
-    refine (fourierCoeff_nsmul_comp_mul (2 ^ v) hn (fun y : (AddCircle (1 : ℝ)) => (spike d y : ℂ)) hmeas _).trans ?_
+    refine (fourierCoeff_nsmul_comp_mul (2 ^ v) hn (fun y : 𝕋 => (spike d y : ℂ)) hmeas _).trans ?_
     exact fourierCoeff_spike_eq_zero d hd m hm
-  · exact fourierCoeff_nsmul_comp_eq_zero (2 ^ v) hn (fun y : (AddCircle (1 : ℝ)) => (spike d y : ℂ)) r
+  · exact fourierCoeff_nsmul_comp_eq_zero (2 ^ v) hn (fun y : 𝕋 => (spike d y : ℂ)) r
       (by push_cast; exact hv)
 
 end OMA996
-end
 
 -- Params
-section
-open MeasureTheory AddCircle Filter Topology Asymptotics Finset Real
-open scoped ENNReal
 
 namespace OMA996
 namespace Asm
@@ -1658,7 +1611,7 @@ lemma trialStart_mono (A : ℕ) : Monotone (trialStart A) := by
   show trialStart A k ≤ trialStart A k + (blockLen A (stage A k) + 2) * spacing A (stage A k)
   omega
 
-lemma blk_floor (A k : ℕ) (x : (AddCircle (1 : ℝ))) : -(floorC A k) ≤ blk A k x := by
+lemma blk_floor (A k : ℕ) (x : 𝕋) : -(floorC A k) ≤ blk A k x := by
   have := block_lower_floor (lam A k) 100 (blockLen A k) (depth A k) (spacing A k) (shift A k)
     (lam_pos A k) (by norm_num) (one_le_blockLen A k) (depth_spec A k).1 x
   unfold blk floorC
@@ -1666,12 +1619,8 @@ lemma blk_floor (A k : ℕ) (x : (AddCircle (1 : ℝ))) : -(floorC A k) ≤ blk 
 
 end Asm
 end OMA996
-end
 
 -- Atoms
-section
-open MeasureTheory AddCircle Filter Topology Asymptotics Finset Real
-open scoped ENNReal
 
 namespace OMA996
 namespace Asm
@@ -1700,19 +1649,19 @@ lemma alt_band_sep_same (A k q q' : ℕ) (hq : q < q') :
   generalize q' * spacing A k = c at *
   omega
 
-lemma alt_integrable_spike (d : ℕ) : Integrable (fun y : (AddCircle (1 : ℝ)) => (spike d y : ℂ)) (haarAddCircle (T := 1)) := by
-  have h : Integrable (spike d) (haarAddCircle (T := 1)) := by
+lemma alt_integrable_spike (d : ℕ) : Integrable (fun y : 𝕋 => (spike d y : ℂ)) 𝔥 := by
+  have h : Integrable (spike d) 𝔥 := by
     unfold spike
     exact (((integrable_const (1 : ℝ)).indicator (OMA996.measurableSet_spikeSet d)).sub
       (integrable_const _)).div_const _
   exact h.ofReal
 
-lemma alt_integrable_atom (A k q : ℕ) : Integrable (fun x : (AddCircle (1 : ℝ)) => (atom A k q x : ℂ)) (haarAddCircle (T := 1)) := by
+lemma alt_integrable_atom (A k q : ℕ) : Integrable (fun x : 𝕋 => (atom A k q x : ℂ)) 𝔥 := by
   have hn : ((2 ^ (shift A k + q * spacing A k) : ℕ) : ℤ) ≠ 0 := by positivity
-  have hmp : MeasurePreserving (fun x : (AddCircle (1 : ℝ)) => ((2 ^ (shift A k + q * spacing A k) : ℕ) : ℤ) • x)
-      (haarAddCircle (T := 1)) (haarAddCircle (T := 1)) := Measure.measurePreserving_zsmul (haarAddCircle (T := 1)) hn
-  have e : (fun x : (AddCircle (1 : ℝ)) => (atom A k q x : ℂ)) = (fun y : (AddCircle (1 : ℝ)) => (spike (depth A k) y : ℂ)) ∘
-      (fun x : (AddCircle (1 : ℝ)) => ((2 ^ (shift A k + q * spacing A k) : ℕ) : ℤ) • x) := by
+  have hmp : MeasurePreserving (fun x : 𝕋 => ((2 ^ (shift A k + q * spacing A k) : ℕ) : ℤ) • x)
+      𝔥 𝔥 := Measure.measurePreserving_zsmul 𝔥 hn
+  have e : (fun x : 𝕋 => (atom A k q x : ℂ)) = (fun y : 𝕋 => (spike (depth A k) y : ℂ)) ∘
+      (fun x : 𝕋 => ((2 ^ (shift A k + q * spacing A k) : ℕ) : ℤ) • x) := by
     funext x
     simp only [Function.comp, atom, natCast_zsmul]
   rw [e]
@@ -1720,15 +1669,15 @@ lemma alt_integrable_atom (A k q : ℕ) : Integrable (fun x : (AddCircle (1 : �
     hmp.measurable
 
 lemma alt_fourierCoeff_spike_zero (d : ℕ) :
-    fourierCoeff (fun x : (AddCircle (1 : ℝ)) => (spike d x : ℂ)) 0 = 0 := by
+    fourierCoeff (fun x : 𝕋 => (spike d x : ℂ)) 0 = 0 := by
   rcases Nat.eq_zero_or_pos d with rfl | hd
-  · have : (fun x : (AddCircle (1 : ℝ)) => (spike 0 x : ℂ)) = fun _ => 0 := by
+  · have : (fun x : 𝕋 => (spike 0 x : ℂ)) = fun _ => 0 := by
       funext x; simp [spike]
     rw [this]; simp [fourierCoeff]
   have hb0 : (0 : ℝ) < (2 : ℝ)⁻¹ ^ d := by positivity
   have hb1 : (2 : ℝ)⁻¹ ^ d < 1 := pow_lt_one₀ (by norm_num) (by norm_num) (by omega)
   have hpt : ∀ x ∈ Set.uIoc ((2 : ℝ)⁻¹ ^ d - 1) ((2 : ℝ)⁻¹ ^ d),
-      fourier (-(0 : ℤ)) (x : (AddCircle (1 : ℝ))) • (spike d (x : (AddCircle (1 : ℝ))) : ℂ) =
+      fourier (-(0 : ℤ)) (x : 𝕋) • (spike d (x : 𝕋) : ℂ) =
         (1 / ((Real.sqrt ((2 : ℝ)⁻¹ ^ d * (1 - (2 : ℝ)⁻¹ ^ d)) : ℝ) : ℂ)) *
             (Set.Ico (0 : ℝ) ((2 : ℝ)⁻¹ ^ d)).indicator (fun _ : ℝ => (1 : ℂ)) x -
           ((((2 : ℝ)⁻¹ ^ d : ℝ) : ℂ) /
@@ -1768,7 +1717,7 @@ lemma alt_fourierCoeff_spike_zero (d : ℕ) :
   push_cast
   ring
 
-lemma blk_eq_sum_atom (A k : ℕ) (x : (AddCircle (1 : ℝ))) :
+lemma blk_eq_sum_atom (A k : ℕ) (x : 𝕋) :
     blk A k x = Real.sqrt (lam A k / blockLen A k) *
       ∑ q ∈ Finset.Icc 1 (blockLen A k), atom A k q x := by
   rfl
@@ -1778,7 +1727,7 @@ lemma fourierCoeff_blk (A k : ℕ) (r : ℤ) :
       (Real.sqrt (lam A k / blockLen A k) : ℂ) *
         ∑ q ∈ Finset.Icc 1 (blockLen A k), fourierCoeff (fun x => (atom A k q x : ℂ)) r := by
   have hfun : (fun x => (blk A k x : ℂ)) = fun x => (Real.sqrt (lam A k / blockLen A k) : ℂ) *
-      (∑ q ∈ Finset.Icc 1 (blockLen A k), fun x : (AddCircle (1 : ℝ)) => (atom A k q x : ℂ)) x := by
+      (∑ q ∈ Finset.Icc 1 (blockLen A k), fun x : 𝕋 => (atom A k q x : ℂ)) x := by
     funext x
     rw [blk_eq_sum_atom, Finset.sum_apply]
     push_cast
@@ -1787,10 +1736,10 @@ lemma fourierCoeff_blk (A k : ℕ) (r : ℤ) :
     fourierCoeff.sum _ _ (fun q _ => alt_integrable_atom A k q), Finset.sum_apply]
 
 lemma fourierCoeff_atom_zero (A k q : ℕ) : fourierCoeff (fun x => (atom A k q x : ℂ)) 0 = 0 := by
-  have hmeas : AEStronglyMeasurable (fun y : (AddCircle (1 : ℝ)) => (spike (depth A k) y : ℂ)) (haarAddCircle (T := 1)) :=
+  have hmeas : AEStronglyMeasurable (fun y : 𝕋 => (spike (depth A k) y : ℂ)) 𝔥 :=
     (Complex.measurable_ofReal.comp (OMA996.measurable_spike _)).aestronglyMeasurable
   have h := fourierCoeff_nsmul_comp_mul (2 ^ (shift A k + q * spacing A k)) (by positivity)
-    (fun y : (AddCircle (1 : ℝ)) => (spike (depth A k) y : ℂ)) hmeas 0
+    (fun y : 𝕋 => (spike (depth A k) y : ℂ)) hmeas 0
   rw [mul_zero] at h
   exact h.trans (alt_fourierCoeff_spike_zero _)
 
@@ -1827,17 +1776,13 @@ lemma fourierCoeff_atom_disjoint (A k q k' q' : ℕ) (r : ℤ)
 
 end Asm
 end OMA996
-end
 
 -- Atoms
-section
-open MeasureTheory AddCircle Filter Topology Asymptotics Finset Real
-open scoped ENNReal
 
 namespace OMA995
 namespace Con
 
-lemma blk_eq_sum_atom (k : ℕ) (x : (AddCircle (1 : ℝ))) :
+lemma blk_eq_sum_atom (k : ℕ) (x : 𝕋) :
     blk k x = Real.sqrt (lam k / blockLen k) * ∑ q ∈ Finset.Icc 1 (blockLen k), atom k q x := by
   rfl
 
@@ -1865,13 +1810,13 @@ lemma band_sep_same (k q q' : ℕ) (hq : q < q') :
   generalize q' * spacing k = c at *
   omega
 
-lemma integrable_atom (k q : ℕ) : Integrable (fun x : (AddCircle (1 : ℝ)) => (atom k q x : ℂ)) (haarAddCircle (T := 1)) := by
+lemma integrable_atom (k q : ℕ) : Integrable (fun x : 𝕋 => (atom k q x : ℂ)) 𝔥 := by
   have hn : ((2 ^ (shift k + q * spacing k) : ℕ) : ℤ) ≠ 0 := by positivity
-  have hmp : MeasurePreserving (fun x : (AddCircle (1 : ℝ)) => ((2 ^ (shift k + q * spacing k) : ℕ) : ℤ) • x)
-      (haarAddCircle (T := 1)) (haarAddCircle (T := 1)) := Measure.measurePreserving_zsmul (haarAddCircle (T := 1)) hn
-  have e : (fun x : (AddCircle (1 : ℝ)) => (atom k q x : ℂ)) =
-      (fun y : (AddCircle (1 : ℝ)) => (OMA996.spike (depth k) y : ℂ)) ∘
-      (fun x : (AddCircle (1 : ℝ)) => ((2 ^ (shift k + q * spacing k) : ℕ) : ℤ) • x) := by
+  have hmp : MeasurePreserving (fun x : 𝕋 => ((2 ^ (shift k + q * spacing k) : ℕ) : ℤ) • x)
+      𝔥 𝔥 := Measure.measurePreserving_zsmul 𝔥 hn
+  have e : (fun x : 𝕋 => (atom k q x : ℂ)) =
+      (fun y : 𝕋 => (OMA996.spike (depth k) y : ℂ)) ∘
+      (fun x : 𝕋 => ((2 ^ (shift k + q * spacing k) : ℕ) : ℤ) • x) := by
     funext x
     simp only [Function.comp, atom, natCast_zsmul]
   rw [e]
@@ -1879,10 +1824,10 @@ lemma integrable_atom (k q : ℕ) : Integrable (fun x : (AddCircle (1 : ℝ)) =>
     (by rw [hmp.map_eq]; exact OMA996.Asm.alt_integrable_spike _) hmp.measurable
 
 lemma fourierCoeff_atom_zero (k q : ℕ) : fourierCoeff (fun x => (atom k q x : ℂ)) 0 = 0 := by
-  have hmeas : AEStronglyMeasurable (fun y : (AddCircle (1 : ℝ)) => (OMA996.spike (depth k) y : ℂ)) (haarAddCircle (T := 1)) :=
+  have hmeas : AEStronglyMeasurable (fun y : 𝕋 => (OMA996.spike (depth k) y : ℂ)) 𝔥 :=
     (Complex.measurable_ofReal.comp (OMA996.measurable_spike _)).aestronglyMeasurable
   have h := OMA996.fourierCoeff_nsmul_comp_mul (2 ^ (shift k + q * spacing k)) (by positivity)
-    (fun y : (AddCircle (1 : ℝ)) => (OMA996.spike (depth k) y : ℂ)) hmeas 0
+    (fun y : 𝕋 => (OMA996.spike (depth k) y : ℂ)) hmeas 0
   rw [mul_zero] at h
   exact h.trans (OMA996.Asm.alt_fourierCoeff_spike_zero _)
 
@@ -1891,7 +1836,7 @@ lemma fourierCoeff_blk (k : ℕ) (r : ℤ) :
       (Real.sqrt (lam k / blockLen k) : ℂ) *
         ∑ q ∈ Finset.Icc 1 (blockLen k), fourierCoeff (fun x => (atom k q x : ℂ)) r := by
   have hfun : (fun x => (blk k x : ℂ)) = fun x => (Real.sqrt (lam k / blockLen k) : ℂ) *
-      (∑ q ∈ Finset.Icc 1 (blockLen k), fun x : (AddCircle (1 : ℝ)) => (atom k q x : ℂ)) x := by
+      (∑ q ∈ Finset.Icc 1 (blockLen k), fun x : 𝕋 => (atom k q x : ℂ)) x := by
     funext x
     rw [blk_eq_sum_atom, Finset.sum_apply]
     push_cast
@@ -1932,12 +1877,8 @@ lemma fourierCoeff_atom_disjoint (k q k' q' : ℕ) (r : ℤ)
 
 end Con
 end OMA995
-end
 
 -- GlobalL2
-section
-open MeasureTheory AddCircle Filter Topology Asymptotics Finset Real
-open scoped ENNReal
 
 namespace OMA995
 namespace Con
@@ -1951,7 +1892,7 @@ lemma measurable_blk (k : ℕ) : Measurable (blk k) := by
   rw [e]
   exact (Finset.measurable_sum _ fun q _ => measurable_atom' k q).const_mul _
 
-lemma integrable_blk (k : ℕ) : Integrable (blk k) (haarAddCircle (T := 1)) := by
+lemma integrable_blk (k : ℕ) : Integrable (blk k) 𝔥 := by
   refine Integrable.of_bound (measurable_blk k).aestronglyMeasurable
     (Real.sqrt (lam k / blockLen k) * ∑ q ∈ Finset.Icc 1 (blockLen k), (2 : ℝ) ^ depth k)
     (ae_of_all _ fun x => ?_)
@@ -1963,7 +1904,7 @@ lemma integrable_blk (k : ℕ) : Integrable (blk k) (haarAddCircle (T := 1)) := 
 private lemma fourierCoeff_blk_zero (k : ℕ) : fourierCoeff (fun x => (blk k x : ℂ)) 0 = 0 := by
   rw [fourierCoeff_blk, Finset.sum_eq_zero (fun q _ => fourierCoeff_atom_zero k q), mul_zero]
 
-private lemma integral_blk (k : ℕ) : ∫ x, blk k x ∂(haarAddCircle (T := 1)) = 0 := by
+private lemma integral_blk (k : ℕ) : ∫ x, blk k x ∂𝔥 = 0 := by
   have h := fourierCoeff_blk_zero k
   rw [fourierCoeff] at h
   simp only [neg_zero, fourier_zero, one_smul] at h
@@ -1979,14 +1920,14 @@ private lemma measurable_gFun : Measurable gFun := by
   exact measurable_gPos.ennreal_toReal.sub_const _
 
 private lemma lintegral_gPos :
-    ∫⁻ x, gPos x ∂(haarAddCircle (T := 1)) = ∑' k, ENNReal.ofReal (floorC k) := by
+    ∫⁻ x, gPos x ∂𝔥 = ∑' k, ENNReal.ofReal (floorC k) := by
   unfold gPos
   rw [lintegral_tsum fun k => ((measurable_blk k).add_const _).ennreal_ofReal.aemeasurable]
   congr 1
   ext k
-  have hi : Integrable (fun x => blk k x + floorC k) (haarAddCircle (T := 1)) :=
+  have hi : Integrable (fun x => blk k x + floorC k) 𝔥 :=
     (integrable_blk k).add (integrable_const _)
-  have hnn : (0 : (AddCircle (1 : ℝ)) → ℝ) ≤ᵐ[(haarAddCircle (T := 1))] fun x => blk k x + floorC k :=
+  have hnn : (0 : 𝕋 → ℝ) ≤ᵐ[𝔥] fun x => blk k x + floorC k :=
     ae_of_all _ fun x => by
       have := blk_floor k x
       simp only [Pi.zero_apply]
@@ -1995,14 +1936,14 @@ private lemma lintegral_gPos :
     integral_add (integrable_blk k) (integrable_const _), integral_blk, integral_const]
   simp
 
-lemma lintegral_gPos_ne_top : ∫⁻ x, gPos x ∂(haarAddCircle (T := 1)) ≠ ∞ := by
+lemma lintegral_gPos_ne_top : ∫⁻ x, gPos x ∂𝔥 ≠ ∞ := by
   rw [lintegral_gPos, ← ENNReal.ofReal_tsum_of_nonneg floorC_nonneg summable_floorC]
   exact ENNReal.ofReal_ne_top
 
-lemma ae_gPos_ne_top : ∀ᵐ x ∂(haarAddCircle (T := 1)), gPos x ≠ ∞ :=
+lemma ae_gPos_ne_top : ∀ᵐ x ∂𝔥, gPos x ≠ ∞ :=
   (ae_lt_top' measurable_gPos.aemeasurable lintegral_gPos_ne_top).mono fun _ hx => hx.ne
 
-lemma gPos_toReal_eq (x : (AddCircle (1 : ℝ))) (hx : gPos x ≠ ∞) :
+lemma gPos_toReal_eq (x : 𝕋) (hx : gPos x ≠ ∞) :
     Summable (fun k => blk k x + floorC k) ∧ (gPos x).toReal = ∑' k, (blk k x + floorC k) := by
   have hnn : ∀ k, 0 ≤ blk k x + floorC k := fun k => by linarith [blk_floor k x]
   have e : ∀ k, (ENNReal.ofReal (blk k x + floorC k)).toReal = blk k x + floorC k :=
@@ -2015,7 +1956,7 @@ lemma gPos_toReal_eq (x : (AddCircle (1 : ℝ))) (hx : gPos x ≠ ∞) :
     rw [ENNReal.tsum_toReal_eq (fun k => ENNReal.ofReal_ne_top)]
     simp only [e]
 
-private lemma hasSum_blk (x : (AddCircle (1 : ℝ))) (hx : gPos x ≠ ∞) :
+private lemma hasSum_blk (x : 𝕋) (hx : gPos x ≠ ∞) :
     HasSum (fun k => blk k x) (gFun x) := by
   obtain ⟨hs, htr⟩ := gPos_toReal_eq x hx
   have h := hs.hasSum.sub summable_floorC.hasSum
@@ -2024,19 +1965,19 @@ private lemma hasSum_blk (x : (AddCircle (1 : ℝ))) (hx : gPos x ≠ ∞) :
   rw [htr]
   exact h
 
-lemma tendsto_partialSum_gFun (x : (AddCircle (1 : ℝ))) (hx : gPos x ≠ ∞) :
+lemma tendsto_partialSum_gFun (x : 𝕋) (hx : gPos x ≠ ∞) :
     Tendsto (fun K => ∑ k ∈ range K, blk k x) atTop (𝓝 (gFun x)) :=
   (hasSum_blk x hx).tendsto_sum_nat
 
-private lemma memLp_atomC (k q : ℕ) : MemLp (fun x => (atom k q x : ℂ)) 2 (haarAddCircle (T := 1)) :=
+private lemma memLp_atomC (k q : ℕ) : MemLp (fun x => (atom k q x : ℂ)) 2 𝔥 :=
   MemLp.of_bound ((Complex.measurable_ofReal.comp (measurable_atom' k q)).aestronglyMeasurable)
     (2 ^ depth k)
     (Eventually.of_forall fun x => by
       rw [Complex.norm_real, Real.norm_eq_abs]; exact OMA996.Asm.abs_spike_le _ _)
 
-private noncomputable def aLp (k q : ℕ) : Lp ℂ 2 (haarAddCircle (T := 1)) := (memLp_atomC k q).toLp _
+private noncomputable def aLp (k q : ℕ) : Lp ℂ 2 𝔥 := (memLp_atomC k q).toLp _
 
-private lemma coeFn_aLp (k q : ℕ) : ⇑(aLp k q) =ᵐ[(haarAddCircle (T := 1))] fun x => (atom k q x : ℂ) :=
+private lemma coeFn_aLp (k q : ℕ) : ⇑(aLp k q) =ᵐ[𝔥] fun x => (atom k q x : ℂ) :=
   (memLp_atomC k q).coeFn_toLp
 
 private lemma fourierCoeff_aLp (k q : ℕ) (r : ℤ) :
@@ -2060,7 +2001,7 @@ private lemma inner_aLp_eq_zero (k q k' q' : ℕ)
 
 private lemma inner_aLp_self (k q : ℕ) : inner ℂ (aLp k q) (aLp k q) = 1 := by
   rw [MeasureTheory.L2.inner_def]
-  have h : ∀ᵐ x ∂(haarAddCircle (T := 1)), inner ℂ ((aLp k q) x) ((aLp k q) x) =
+  have h : ∀ᵐ x ∂𝔥, inner ℂ ((aLp k q) x) ((aLp k q) x) =
       ((OMA996.spike (depth k) ((2 ^ (shift k + q * spacing k) : ℕ) • x) ^ 2 : ℝ) : ℂ) := by
     filter_upwards [coeFn_aLp k q] with x hx
     rw [hx, RCLike.inner_apply', atom, Complex.conj_ofReal]
@@ -2069,27 +2010,27 @@ private lemma inner_aLp_self (k q : ℕ) : inner ℂ (aLp k q) (aLp k q) = 1 := 
     OMA996.Asm.integral_spike_nsmul_sq _ _ (one_le_depth k) (pow_ne_zero _ two_ne_zero)]
   simp
 
-private lemma coeFn_finset_sum' {ι : Type*} (s : Finset ι) (f : ι → Lp ℂ 2 (haarAddCircle (T := 1))) :
-    ⇑(∑ i ∈ s, f i) =ᵐ[(haarAddCircle (T := 1))] fun x => ∑ i ∈ s, f i x := by
+private lemma coeFn_finset_sum' {ι : Type*} (s : Finset ι) (f : ι → Lp ℂ 2 𝔥) :
+    ⇑(∑ i ∈ s, f i) =ᵐ[𝔥] fun x => ∑ i ∈ s, f i x := by
   classical
   induction s using Finset.induction_on with
   | empty =>
     simp only [Finset.sum_empty]
-    exact Lp.coeFn_zero ℂ 2 (haarAddCircle (T := 1))
+    exact Lp.coeFn_zero ℂ 2 𝔥
   | insert a s ha ih =>
     rw [Finset.sum_insert ha]
     filter_upwards [Lp.coeFn_add (f a) (∑ i ∈ s, f i), ih] with x h1 h2
     rw [h1, Pi.add_apply, h2, Finset.sum_insert ha]
 
 lemma eLpNorm_partialSum_le (K : ℕ) :
-    eLpNorm (fun x => ∑ k ∈ range K, blk k x) 2 (haarAddCircle (T := 1)) ≤ 1 := by
+    eLpNorm (fun x => ∑ k ∈ range K, blk k x) 2 𝔥 ≤ 1 := by
   set c : ℕ → ℝ := fun k => Real.sqrt (lam k / blockLen k) with hc
-  obtain ⟨Gc, hGc⟩ : ∃ Gc : Lp ℂ 2 (haarAddCircle (T := 1)),
+  obtain ⟨Gc, hGc⟩ : ∃ Gc : Lp ℂ 2 𝔥,
       Gc = ∑ k ∈ range K, ∑ q ∈ Icc 1 (blockLen k), ((c k : ℝ) : ℂ) • aLp k q := ⟨_, rfl⟩
-  have hae : ⇑Gc =ᵐ[(haarAddCircle (T := 1))] fun x => (((∑ k ∈ range K, blk k x : ℝ)) : ℂ) := by
+  have hae : ⇑Gc =ᵐ[𝔥] fun x => (((∑ k ∈ range K, blk k x : ℝ)) : ℂ) := by
     have h1 := coeFn_finset_sum' (range K)
       (fun k => ∑ q ∈ Icc 1 (blockLen k), ((c k : ℝ) : ℂ) • aLp k q)
-    have h2 : ∀ᵐ x ∂(haarAddCircle (T := 1)), ∀ k : ℕ,
+    have h2 : ∀ᵐ x ∂𝔥, ∀ k : ℕ,
         (⇑(∑ q ∈ Icc 1 (blockLen k), ((c k : ℝ) : ℂ) • aLp k q)) x =
           ∑ q ∈ Icc 1 (blockLen k), ((c k : ℝ) : ℂ) * (atom k q x : ℂ) := by
       refine ae_all_iff.2 fun k => ?_
@@ -2150,19 +2091,19 @@ lemma eLpNorm_partialSum_le (K : ℕ) :
   have hsum : ∑ k ∈ range K, lam k ≤ 1 :=
     (summable_lam.sum_le_tsum (range K) (fun k _ => (lam_pos k).le)).trans tsum_lam_le_one
   have hnorm : ‖Gc‖ ≤ 1 := by nlinarith [norm_nonneg Gc]
-  have hmeas : AEStronglyMeasurable (fun x => ∑ k ∈ range K, blk k x) (haarAddCircle (T := 1)) :=
+  have hmeas : AEStronglyMeasurable (fun x => ∑ k ∈ range K, blk k x) 𝔥 :=
     (Finset.measurable_sum _ fun k _ => measurable_blk k).aestronglyMeasurable
-  have e1 : eLpNorm (fun x => ∑ k ∈ range K, blk k x) 2 (haarAddCircle (T := 1)) ≤
-      eLpNorm (fun x => (((∑ k ∈ range K, blk k x : ℝ)) : ℂ)) 2 (haarAddCircle (T := 1)) :=
+  have e1 : eLpNorm (fun x => ∑ k ∈ range K, blk k x) 2 𝔥 ≤
+      eLpNorm (fun x => (((∑ k ∈ range K, blk k x : ℝ)) : ℂ)) 2 𝔥 :=
     eLpNorm_mono fun x => le_of_eq (Complex.norm_real _).symm
   refine e1.trans ?_
   rw [← eLpNorm_congr_ae hae, ← Lp.enorm_def, ← ofReal_norm]
   exact ENNReal.ofReal_le_one.2 hnorm
 
-lemma memLp_gFun : MemLp (fun x => (gFun x : ℂ)) 2 (haarAddCircle (T := 1)) := by
-  have hlim : ∀ᵐ x ∂(haarAddCircle (T := 1)), Tendsto (fun K => ∑ k ∈ range K, blk k x) atTop (𝓝 (gFun x)) :=
+lemma memLp_gFun : MemLp (fun x => (gFun x : ℂ)) 2 𝔥 := by
+  have hlim : ∀ᵐ x ∂𝔥, Tendsto (fun K => ∑ k ∈ range K, blk k x) atTop (𝓝 (gFun x)) :=
     ae_gPos_ne_top.mono fun x hx => tendsto_partialSum_gFun x hx
-  have hmeas : ∀ K, AEStronglyMeasurable (fun x => ∑ k ∈ range K, blk k x) (haarAddCircle (T := 1)) := fun K =>
+  have hmeas : ∀ K, AEStronglyMeasurable (fun x => ∑ k ∈ range K, blk k x) 𝔥 := fun K =>
     (Finset.measurable_sum _ fun k _ => measurable_blk k).aestronglyMeasurable
   refine MemLp.ofReal ⟨measurable_gFun.aestronglyMeasurable, ?_⟩
   refine lt_of_le_of_lt (Lp.eLpNorm_lim_le_liminf_eLpNorm hmeas _ hlim) ?_
@@ -2172,17 +2113,13 @@ lemma memLp_gFun : MemLp (fun x => (gFun x : ℂ)) 2 (haarAddCircle (T := 1)) :=
 
 end Con
 end OMA995
-end
 
 -- MeanZero
-section
-open MeasureTheory AddCircle Filter Topology Asymptotics Finset Real
-open scoped ENNReal
 
 namespace OMA995
 namespace Con
 
-lemma meanZero_integral_blk (k : ℕ) : ∫ x, blk k x ∂(haarAddCircle (T := 1)) = 0 := by
+lemma meanZero_integral_blk (k : ℕ) : ∫ x, blk k x ∂𝔥 = 0 := by
   have h : fourierCoeff (fun x => (blk k x : ℂ)) 0 = 0 := by
     rw [fourierCoeff_blk, Finset.sum_eq_zero (fun q _ => fourierCoeff_atom_zero k q), mul_zero]
   rw [fourierCoeff] at h
@@ -2190,18 +2127,18 @@ lemma meanZero_integral_blk (k : ℕ) : ∫ x, blk k x ∂(haarAddCircle (T := 1
   rw [integral_complex_ofReal] at h
   exact_mod_cast h
 
-lemma meanZero_integral_partialSum (K : ℕ) : ∫ x, ∑ k ∈ range K, blk k x ∂(haarAddCircle (T := 1)) = 0 := by
+lemma meanZero_integral_partialSum (K : ℕ) : ∫ x, ∑ k ∈ range K, blk k x ∂𝔥 = 0 := by
   rw [integral_finsetSum _ (fun k _ => integrable_blk k)]
   exact Finset.sum_eq_zero fun k _ => meanZero_integral_blk k
 
-lemma meanZero_integral_gFun_real : ∫ x, gFun x ∂(haarAddCircle (T := 1)) = 0 := by
+lemma meanZero_integral_gFun_real : ∫ x, gFun x ∂𝔥 = 0 := by
   have hS : ∀ K, Measurable (fun x => ∑ k ∈ range K, blk k x) := fun K =>
     Finset.measurable_sum _ fun k _ => measurable_blk k
-  have hG : Integrable (fun x => (gPos x).toReal + ∑' k, floorC k) (haarAddCircle (T := 1)) :=
+  have hG : Integrable (fun x => (gPos x).toReal + ∑' k, floorC k) 𝔥 :=
     (integrable_toReal_of_lintegral_ne_top measurable_gPos.aemeasurable
       lintegral_gPos_ne_top).add (integrable_const _)
-  have ht : Tendsto (fun K => ∫ x, ∑ k ∈ range K, blk k x ∂(haarAddCircle (T := 1))) atTop
-      (𝓝 (∫ x, gFun x ∂(haarAddCircle (T := 1)))) := by
+  have ht : Tendsto (fun K => ∫ x, ∑ k ∈ range K, blk k x ∂𝔥) atTop
+      (𝓝 (∫ x, gFun x ∂𝔥)) := by
     refine tendsto_integral_of_dominated_convergence
       (fun x => (gPos x).toReal + ∑' k, floorC k) (fun K => (hS K).aestronglyMeasurable)
       hG ?_ ?_
@@ -2227,28 +2164,25 @@ lemma meanZero_integral_gFun_real : ∫ x, gFun x ∂(haarAddCircle (T := 1)) = 
   simp only [meanZero_integral_partialSum] at ht
   exact tendsto_nhds_unique ht tendsto_const_nhds
 
-lemma integral_gFun : ∫ x, (gFun x : ℂ) ∂(haarAddCircle (T := 1)) = 0 := by
+lemma integral_gFun : ∫ x, (gFun x : ℂ) ∂𝔥 = 0 := by
   rw [integral_complex_ofReal, meanZero_integral_gFun_real, Complex.ofReal_zero]
 
 end Con
 end OMA995
-end
 
 -- TrialSignal
-section
-open MeasureTheory AddCircle Filter Topology Asymptotics Finset Real
 
 namespace OMA996
 
-lemma spike_ge_neg (d : ℕ) (y : (AddCircle (1 : ℝ))) :
+lemma spike_ge_neg (d : ℕ) (y : 𝕋) :
     -((2 : ℝ)⁻¹ ^ d) / Real.sqrt ((2 : ℝ)⁻¹ ^ d * (1 - (2 : ℝ)⁻¹ ^ d)) ≤ spike d y := by
   unfold spike
   apply div_le_div_of_nonneg_right _ (Real.sqrt_nonneg _)
   have : (0 : ℝ) ≤ Set.indicator (QuotientAddGroup.mk '' Set.Ico (0 : ℝ) ((2 : ℝ)⁻¹ ^ d))
-      (1 : (AddCircle (1 : ℝ)) → ℝ) y := Set.indicator_nonneg (fun _ _ => zero_le_one) y
+      (1 : 𝕋 → ℝ) y := Set.indicator_nonneg (fun _ _ => zero_le_one) y
   linarith
 
-lemma spike_eq_of_mem (d : ℕ) (y : (AddCircle (1 : ℝ)))
+lemma spike_eq_of_mem (d : ℕ) (y : 𝕋)
     (hy : y ∈ QuotientAddGroup.mk '' Set.Ico (0 : ℝ) ((2 : ℝ)⁻¹ ^ d)) :
     spike d y = (1 - (2 : ℝ)⁻¹ ^ d) / Real.sqrt ((2 : ℝ)⁻¹ ^ d * (1 - (2 : ℝ)⁻¹ ^ d)) := by
   unfold spike
@@ -2257,7 +2191,7 @@ lemma spike_eq_of_mem (d : ℕ) (y : (AddCircle (1 : ℝ)))
 
 lemma trial_signal (lam B : ℝ) (L ℓ d D U M : ℕ) (hlam : 0 < lam) (hlam1 : lam ≤ 1)
     (hB : 100 ≤ B) (hL : 1 ≤ L) (hℓ : 8 * ℓ ≤ L) (hD : d + 2 ≤ D)
-    (hd : 64 * B ^ 2 * L / lam ≤ 2 ^ d) (hd' : (2 : ℝ) ^ d < 128 * B ^ 2 * L / lam) (x : (AddCircle (1 : ℝ)))
+    (hd : 64 * B ^ 2 * L / lam ≤ 2 ^ d) (hd' : (2 : ℝ) ^ d < 128 * B ^ 2 * L / lam) (x : 𝕋)
     (hgood : ∃ h ∈ Finset.Icc (ℓ + 1) (L + 1),
       (2 ^ (U + M + h * D) : ℕ) • x ∈ QuotientAddGroup.mk '' Set.Ico (0 : ℝ) ((2 : ℝ)⁻¹ ^ d)) :
     2 * B * ℓ ≤ ∑ r ∈ Finset.Icc 1 ℓ, block lam L d D U ((2 ^ (M + r * D) : ℕ) • x) := by
@@ -2346,23 +2280,19 @@ lemma trial_signal (lam B : ℝ) (L ℓ d D U M : ℕ) (hlam : 0 < lam) (hlam1 :
     _ ≤ _ := Finset.sum_le_sum hterm
 
 end OMA996
-end
 
 -- Master
-section
-open MeasureTheory AddCircle Filter Topology Asymptotics Finset Real
-open scoped ENNReal
 
 namespace OMA995
 namespace Con
 
-lemma gFun_ge (x : (AddCircle (1 : ℝ))) : -(1 / 100 : ℝ) ≤ gFun x := by
+lemma gFun_ge (x : 𝕋) : -(1 / 100 : ℝ) ≤ gFun x := by
   unfold gFun
   have h1 := tsum_floorC_le
   have h2 : 0 ≤ (gPos x).toReal := ENNReal.toReal_nonneg
   linarith
 
-lemma blk_sub_le_gFun (x : (AddCircle (1 : ℝ))) (hx : gPos x ≠ ∞) (k : ℕ) :
+lemma blk_sub_le_gFun (x : 𝕋) (hx : gPos x ≠ ∞) (k : ℕ) :
     blk k x - 1 / 100 ≤ gFun x := by
   unfold gFun
   have h1 := tsum_floorC_le
@@ -2376,13 +2306,13 @@ lemma blk_sub_le_gFun (x : (AddCircle (1 : ℝ))) (hx : gPos x ≠ ∞) (k : ℕ
     rw [ENNReal.toReal_ofReal']; exact le_max_left _ _
   linarith
 
-lemma ae_forall_nSeq {P : (AddCircle (1 : ℝ)) → Prop} (h : ∀ᵐ y ∂(haarAddCircle (T := 1)), P y) :
-    ∀ᵐ x ∂(haarAddCircle (T := 1)), ∀ j, P (nSeq j • x) := by
-  have hv : (volume : Measure (AddCircle (1 : ℝ))) = (haarAddCircle (T := 1)) := by
+lemma ae_forall_nSeq {P : 𝕋 → Prop} (h : ∀ᵐ y ∂𝔥, P y) :
+    ∀ᵐ x ∂𝔥, ∀ j, P (nSeq j • x) := by
+  have hv : (volume : Measure 𝕋) = 𝔥 := by
     rw [volume_eq_smul_haarAddCircle]; simp
   rw [ae_all_iff]
   intro j
-  have hmp : MeasurePreserving (fun y : (AddCircle (1 : ℝ)) => nSeq j • y) (haarAddCircle (T := 1)) (haarAddCircle (T := 1)) := by
+  have hmp : MeasurePreserving (fun y : 𝕋 => nSeq j • y) 𝔥 𝔥 := by
     by_cases h1 : 1 < nSeq j
     · rw [← hv]; exact (ergodic_nsmul h1).toMeasurePreserving
     · have h2 : 1 ≤ nSeq j := one_le_nSeq j
@@ -2391,7 +2321,7 @@ lemma ae_forall_nSeq {P : (AddCircle (1 : ℝ)) → Prop} (h : ∀ᵐ y ∂(haar
       exact MeasurePreserving.id _
   exact hmp.quasiMeasurePreserving.ae h
 
-lemma master_trial (x : (AddCircle (1 : ℝ))) (s : ℕ) (hfin : ∀ j, gPos (nSeq j • x) ≠ ∞) (hx : x ∈ goodSet s) :
+lemma master_trial (x : 𝕋) (s : ℕ) (hfin : ∀ j, gPos (nSeq j • x) ≠ ∞) (hx : x ∈ goodSet s) :
     ∃ N : ℕ, s ≤ N ∧ N ≤ 21 ^ (s + 1) ∧
       sig (stage s) * N ≤ ∑ j ∈ range N, gFun (nSeq j • x) := by
   set k := stage s with hk
@@ -2451,12 +2381,8 @@ lemma master_trial (x : (AddCircle (1 : ℝ))) (s : ℕ) (hfin : ∀ j, gPos (nS
 
 end Con
 end OMA995
-end
 
 -- Growth
-section
-open MeasureTheory AddCircle Filter Topology Asymptotics Finset Real
-open scoped ENNReal
 
 namespace OMA995
 namespace Con
@@ -2580,12 +2506,8 @@ lemma growth {ε : ℝ} (hε : 0 < ε) (C : ℝ) :
 
 end Con
 end OMA995
-end
 
 -- Consequences
-section
-open MeasureTheory AddCircle Filter Topology Asymptotics Finset Real
-open scoped ENNReal
 
 namespace OMA995
 
@@ -2607,25 +2529,21 @@ lemma sqrt_log_le {y : ℝ} (hy : 1 ≤ y) : Real.sqrt (Real.log y) ≤ 2 * y ^ 
   · nlinarith
 
 end OMA995
-end
 
 -- Main
-section
-open MeasureTheory AddCircle Filter Topology Asymptotics Finset Real
-open scoped ENNReal
 
 namespace OMA995
 
 theorem hoLowerBound : HoLowerBound := by
   have hmem := Con.memLp_gFun
-  set f : Lp ℂ 2 (haarAddCircle (T := 1)) := hmem.toLp _ with hfdef
-  have hfg : (f : (AddCircle (1 : ℝ)) → ℂ) =ᵐ[(haarAddCircle (T := 1))] fun x => (Con.gFun x : ℂ) := hmem.coeFn_toLp
+  set f : Lp ℂ 2 𝔥 := hmem.toLp _ with hfdef
+  have hfg : (f : 𝕋 → ℂ) =ᵐ[𝔥] fun x => (Con.gFun x : ℂ) := hmem.coeFn_toLp
   refine ⟨f, Con.nSeq, Con.isDyadicLacunary_nSeq, ?_, ?_, ?_⟩
   · filter_upwards [hfg] with x hx
     rw [hx, Complex.ofReal_im]
   · rw [integral_congr_ae hfg]
     exact Con.integral_gFun
-  · have hall : ∀ᵐ x ∂(haarAddCircle (T := 1)), ∀ j, Con.gPos (Con.nSeq j • x) ≠ ∞ ∧
+  · have hall : ∀ᵐ x ∂𝔥, ∀ j, Con.gPos (Con.nSeq j • x) ≠ ∞ ∧
         f (Con.nSeq j • x) = (Con.gFun (Con.nSeq j • x) : ℂ) :=
       Con.ae_forall_nSeq (P := fun y => Con.gPos y ≠ ∞ ∧ f y = (Con.gFun y : ℂ))
         (by filter_upwards [Con.ae_gPos_ne_top, hfg] with y h1 h2 using ⟨h1, h2⟩)
@@ -2654,14 +2572,11 @@ theorem hoLowerBound : HoLowerBound := by
       exact (hgr N hNle).trans hsig
 
 end OMA995
-end
 
-section
-open MeasureTheory AddCircle Filter Topology Asymptotics Finset Real
 
 namespace OMA995Bridge
 
-lemma haar_eq_volume : (haarAddCircle (T := 1) : Measure (AddCircle (1 : ℝ))) = volume := by
+lemma haar_eq_volume : (𝔥 : Measure 𝕋) = volume := by
   rw [AddCircle.volume_eq_smul_haarAddCircle, ENNReal.ofReal_one, one_smul]
 
 lemma restrict_Icc_eq :
@@ -2669,37 +2584,37 @@ lemma restrict_Icc_eq :
   rw [zero_add]
   exact (Measure.restrict_congr_set Ioc_ae_eq_Icc).symm
 
-lemma mp : MeasurePreserving (QuotientAddGroup.mk : ℝ → AddCircle (1 : ℝ))
-    (volume.restrict (Set.Icc (0 : ℝ) 1)) (haarAddCircle (T := 1)) := by
+lemma mp : MeasurePreserving (QuotientAddGroup.mk : ℝ → 𝕋)
+    (volume.restrict (Set.Icc (0 : ℝ) 1)) 𝔥 := by
   rw [restrict_Icc_eq, haar_eq_volume]
   exact AddCircle.measurePreserving_mk 1 0
 
-lemma ae_transfer {p : AddCircle (1 : ℝ) → Prop} (h : ∀ᵐ x ∂(haarAddCircle (T := 1)), p x) :
-    ∀ᵐ α : ℝ ∂(volume.restrict (Set.Icc (0 : ℝ) 1)), p (α : AddCircle (1 : ℝ)) :=
+lemma ae_transfer {p : 𝕋 → Prop} (h : ∀ᵐ x ∂𝔥, p x) :
+    ∀ᵐ α : ℝ ∂(volume.restrict (Set.Icc (0 : ℝ) 1)), p (α : 𝕋) :=
   mp.quasiMeasurePreserving.ae h
 
-noncomputable def gOf (f : Lp ℂ 2 (haarAddCircle (T := 1))) (t : ℝ) : ℝ :=
-  (f (t : AddCircle (1 : ℝ))).re
+noncomputable def gOf (f : Lp ℂ 2 𝔥) (t : ℝ) : ℝ :=
+  (f (t : 𝕋)).re
 
-lemma memLp_gOf (f : Lp ℂ 2 (haarAddCircle (T := 1))) :
+lemma memLp_gOf (f : Lp ℂ 2 𝔥) :
     MemLp (gOf f) 2 (volume.restrict (Set.Icc (0 : ℝ) 1)) := by
-  have h : MemLp (fun x => (f x).re) 2 (haarAddCircle (T := 1)) := (Lp.memLp f).re
+  have h : MemLp (fun x => (f x).re) 2 𝔥 := (Lp.memLp f).re
   exact h.comp_measurePreserving mp
 
-lemma integral_gOf (f : Lp ℂ 2 (haarAddCircle (T := 1)))
-    (hf : ∫ x, f x ∂(haarAddCircle (T := 1)) = 0) : ∫ x in (0 : ℝ)..1, gOf f x = 0 := by
+lemma integral_gOf (f : Lp ℂ 2 𝔥)
+    (hf : ∫ x, f x ∂𝔥 = 0) : ∫ x in (0 : ℝ)..1, gOf f x = 0 := by
   have h1 := AddCircle.intervalIntegral_preimage 1 0 (fun x => (f x).re)
   rw [zero_add] at h1
   unfold gOf
   rw [h1, ← haar_eq_volume]
-  have hi : Integrable (fun x => f x) (haarAddCircle (T := 1)) :=
+  have hi : Integrable (fun x => f x) 𝔥 :=
     (Lp.memLp f).integrable (by norm_num)
   have h2 := integral_re hi
   simp only [RCLike.re_to_complex] at h2
   rw [h2, hf, Complex.zero_re]
 
-lemma partialSum_gOf (f : Lp ℂ 2 (haarAddCircle (T := 1))) (n : ℕ → ℕ) (α : ℝ) (N : ℕ) :
-    Erdos995.partialSum n (gOf f) α N = (OMA995.lacSum f n (α : AddCircle (1 : ℝ)) N).re := by
+lemma partialSum_gOf (f : Lp ℂ 2 𝔥) (n : ℕ → ℕ) (α : ℝ) (N : ℕ) :
+    Erdos995.partialSum n (gOf f) α N = (OMA995.lacSum f n (α : 𝕋) N).re := by
   unfold Erdos995.partialSum OMA995.lacSum gOf
   rw [Complex.re_sum]
   refine Finset.sum_congr rfl fun k _ => ?_
@@ -2710,10 +2625,7 @@ lemma isLacunary_of {n : ℕ → ℕ} (h : OMA995.IsDyadicLacunary n) : IsLacuna
   exact ⟨c, hc, h⟩
 
 end OMA995Bridge
-end
 
-section
-open MeasureTheory AddCircle Filter Topology Asymptotics Finset Real
 
 namespace OMA995Bridge
 
@@ -2765,7 +2677,6 @@ lemma limsup_top (e : ℝ) (he : e ≤ 1 / 2) (s : ℕ → ℝ)
   linarith
 
 end OMA995Bridge
-end
 
 theorem OMA.solution : type_of% @Erdos995.erdos_995.variants.erdos_lower_bound := by
   obtain ⟨f, n, hn, -, hint, hlow⟩ := OMA995.hoLowerBound
