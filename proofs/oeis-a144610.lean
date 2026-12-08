@@ -1,7 +1,5 @@
 import OMAStatements.S_oeis_a144610
 
-namespace OMA.S_oeis_a144610
-
 lemma up_iff {s : ℝ} (hs : 0 ≤ s) (x y : ℕ) :
     ((y + 1 : ℕ) : ℝ) ≤ s * x ↔ y + 1 ≤ ⌊s * x⌋₊ :=
   (Nat.le_floor_iff (mul_nonneg hs (Nat.cast_nonneg x))).symm
@@ -55,7 +53,7 @@ theorem sturm_le_one (s : ℝ) (n : ℕ) : sturm s n ≤ 1 := by
     rw [sturm]
     split_ifs <;> omega
 
-theorem conjecture : ∀ n : ℕ, 1 ≤ n → sturm (Real.exp 1) n = cut n := by
+theorem OMA.solution : type_of% @OMA.S_oeis_a144610.main := by
   intro n hn
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   have hs : (0 : ℝ) ≤ Real.exp 1 := (Real.exp_pos 1).le
@@ -73,8 +71,3 @@ theorem conjecture : ∀ n : ℕ, 1 ≤ n → sturm (Real.exp 1) n = cut n := by
       obtain ⟨k, hk, heq⟩ := hiff.mp h0
       exact h ⟨k, hk, by rw [heq, mul_comm]⟩
     omega
-
-end OMA.S_oeis_a144610
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a144610.main :=
-  OMA.S_oeis_a144610.conjecture
