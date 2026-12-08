@@ -9806,7 +9806,6 @@ theorem OMA.solution : OMA.R_Erdos138_erdos_138_variants_upper_R2_H2_R1.H4 := by
   intro k hk
   dsimp only
   intro M P floor reserve prime inside upper ψ
-  dsimp only
   intro fail
   have pos : 0 < M :=
     lt_of_lt_of_le (by positivity : 0 < 2^500)
