@@ -47,3 +47,4 @@ theorem main : H1 → H2 → type_of% @OMA.S_opg_seymours_self_minor_conjecture.
   · exact h2 V G hray
 
 end OMA.R_opg_seymours_self_minor_conjecture_R3
+-- no-op: retrigger checker (branch had zero check runs as of 2026-12-08T13:55Z)
