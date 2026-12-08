@@ -27,9 +27,9 @@ private theorem reciprocal_odd {n p m : ℕ} (hm : 2 < m)
     rw [AddMonoidAlgebra.single_pow, one_pow, nsmul_eq_mul, ZMod.natCast_self, zero_mul]
     rfl
   have eval (u : R) (hu : u ^ p = 1) : (u - 1) ^ n = u ^ n - 1 := by
-    have hv := Polynomial.eval₂_eq_zero_of_dvd_of_eval₂_eq_zero
-      (algebraMap (ZMod m) R) u h (by simp [Polynomial.eval₂_pow, hu])
-    simpa [Polynomial.eval₂_pow, sub_eq_zero] using hv
+    simpa [Polynomial.eval₂_pow, sub_eq_zero] using
+      Polynomial.eval₂_eq_zero_of_dvd_of_eval₂_eq_zero (algebraMap (ZMod m) R) u h
+        (by simp [Polynomial.eval₂_pow, hu])
   apply Nat.not_even_iff_odd.mp
   intro he
   have hx : a * (b - 1) = -(a - 1) := by rw [mul_sub, ab, mul_one, neg_sub]
@@ -39,25 +39,20 @@ private theorem reciprocal_odd {n p m : ℕ} (hm : 2 < m)
     _ = (-(a - 1)) ^ n := (he.neg_pow _).symm
     _ = a ^ n * (b - 1) ^ n := by rw [← hx, mul_pow]
     _ = 1 - a ^ n := by rw [eval b bp, mul_sub, habn, mul_one]
-  have hn_cast : (n : ZMod p) ≠ 0 := by
-    intro hz
-    have hg := Nat.dvd_gcd ((ZMod.natCast_eq_zero_iff n p).mp hz) (dvd_refl p)
-    rw [hc.gcd_eq_one] at hg
-    exact hp.not_dvd_one hg
+  have hn_cast : (n : ZMod p) ≠ 0 := fun hz => hp.not_dvd_one
+    (hc.gcd_eq_one ▸ Nat.dvd_gcd ((ZMod.natCast_eq_zero_iff n p).mp hz) (dvd_refl p))
   have hcoeff : (a ^ n).coeff 0 = 0 := by
     change (AddMonoidAlgebra.single (1 : ZMod p) (1 : ZMod m) ^ n).coeff 0 = 0
     rw [AddMonoidAlgebra.single_pow, nsmul_eq_mul, mul_one, AddMonoidAlgebra.coeff_single]
     simp [Ne.symm hn_cast]
   have hdouble : a ^ n + a ^ n = (1 : R) + 1 := by linear_combination hrecip
   have htwo := congrArg (fun z : R => z.coeff 0) hdouble
-  change ((a^n + a^n) : AddMonoidAlgebra (ZMod m) (ZMod p)).coeff 0 =
-    ((1 : AddMonoidAlgebra (ZMod m) (ZMod p)) + 1).coeff 0 at htwo
+  simp only [R] at htwo
   rw [AddMonoidAlgebra.coeff_add, AddMonoidAlgebra.coeff_add] at htwo
   simp only [Finsupp.add_apply, hcoeff, AddMonoidAlgebra.coeff_one_zero, zero_add,
     one_add_one_eq_two] at htwo
-  have hzero : (2 : ZMod m) = 0 := htwo.symm
-  have hle := Nat.le_of_dvd (by decide : (0 : ℕ) < 2)
-    ((ZMod.natCast_eq_zero_iff 2 m).mp hzero)
+  have hle := Nat.le_of_dvd (by decide)
+    ((ZMod.natCast_eq_zero_iff 2 m).mp htwo.symm)
   omega
 
 
@@ -85,6 +80,4 @@ theorem OMA.solution : OMA.R_AgrawalConjecture_agrawal_conjecture_R1_H1_R1.H1 :=
     exact ⟨k.minFac, (isPrimePow_nat_iff _).mpr
       ⟨k.minFac, 1, prime, Nat.one_pos, pow_one _⟩, divides, gt⟩
   obtain ⟨m, hm, hmn, hg⟩ := hf
-  refine ⟨m, hm, hmn, ?_⟩
-  intro h
-  exact (Nat.not_even_iff_odd.mpr (reciprocal_odd hg hp hc h)) even
+  exact ⟨m, hm, hmn, fun h => (Nat.not_even_iff_odd.mpr (reciprocal_odd hg hp hc h)) even⟩
