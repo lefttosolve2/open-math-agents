@@ -6,7 +6,7 @@ import Mathlib
 -- [[m, n], [n, t]] with m, t > 0 and n >= 0; each has exactly one parent in the tree,
 -- which gives a bijection between the fibre of n and the divisors m of n^2 + 1.
 
-namespace OMA.Proof_arxiv_2405_03552
+
 
 theorem bin_induction (P : ℕ → Prop) (h1 : P 1) (h2 : ∀ j, 1 ≤ j → P j → P (2 * j))
     (h3 : ∀ j, 1 ≤ j → P j → P (2 * j + 1)) : ∀ k, 1 ≤ k → P k := by
@@ -33,15 +33,7 @@ def T (k : ℕ) : ℤ := S (2 * k + 1) - S k
 
 end
 
-theorem main_proof : ∀ S : ℕ → ℤ, S 1 = 0 → S 2 = 1 → S 3 = 1 →
-    (∀ k, 1 ≤ k → S (4 * k) = 2 * S (2 * k) - S k) →
-    (∀ k, 1 ≤ k → S (4 * k + 1) = 2 * S (2 * k) + S (2 * k + 1)) →
-    (∀ k, 1 ≤ k → S (4 * k + 2) = 2 * S (2 * k + 1) + S (2 * k)) →
-    (∀ k, 1 ≤ k → S (4 * k + 3) = 2 * S (2 * k + 1) - S k) →
-    (∀ n : ℕ, S (2 ^ n) = n ∧ S (2 ^ (n + 1) - 1) = n) ∧
-    (∀ n : ℕ, {k : ℕ | 1 ≤ k ∧ S k = n}.ncard = (n ^ 2 + 1).divisors.card) ∧
-    (∀ n : ℕ, 1 ≤ n →
-      ((n ^ 2 + 1).Prime ↔ {k : ℕ | 1 ≤ k ∧ S k = n} = {2 ^ n, 2 ^ (n + 1) - 1})) := by
+theorem OMA.solution : type_of% @OMA.S_arxiv_2405_03552.main := by
   intro S hS1 hS2 hS3 hA hB hC hD
   -- the recursions on the triples (M, S, T)
   have hSL : ∀ k, S (2 * k) = S k + M S k := fun k => by unfold M; ring
@@ -192,8 +184,3 @@ theorem main_proof : ∀ S : ℕ → ℤ, S 1 = 0 → S 2 = 1 → S 3 = 1 →
     rw [he] at h1 hN hd
     simp only [Finset.mem_insert, Finset.mem_singleton] at h1 hN hd
     omega
-
-end OMA.Proof_arxiv_2405_03552
-
-open OMA.Proof_arxiv_2405_03552 in
-theorem OMA.solution : type_of% @OMA.S_arxiv_2405_03552.main := main_proof
