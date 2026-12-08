@@ -5,18 +5,14 @@ namespace OMA.H163875
 open OMA.S_mo_163875 Set
 
 lemma filt_fip {X : Type} [TopologicalSpace X] {F : Set (Set X)} (hF : IsOpenFilter F)
-    (t : Finset (Set X)) (ht : (↑t : Set (Set X)) ⊆ F) (U0 : Set X) (hU0 : U0 ∈ F) :
-    U0 ∩ ⋂₀ (↑t : Set (Set X)) ∈ F := by
-  induction t using Finset.induction_on with
+    {T : Set (Set X)} (hT : T.Finite) (ht : T ⊆ F) (U0 : Set X) (hU0 : U0 ∈ F) :
+    U0 ∩ ⋂₀ T ∈ F := by
+  induction T, hT using Set.Finite.induction_on with
   | empty => simpa using hU0
-  | insert a s ha ih =>
-    rw [Finset.coe_insert] at ht ⊢
+  | @insert a s ha hs ih =>
     rw [sInter_insert]
-    have h1 := ih (fun x hx => ht (mem_insert_of_mem _ hx))
-    have h2 := hF.2.2.2.1 _ h1 a (ht (mem_insert _ _))
-    have e : U0 ∩ (a ∩ ⋂₀ (↑s : Set (Set X))) = U0 ∩ ⋂₀ (↑s : Set (Set X)) ∩ a := by
-      ext x; simp only [mem_inter_iff]; tauto
-    rw [e]; exact h2
+    have h2 := hF.2.2.2.1 a (ht (mem_insert _ _)) _ (ih ((subset_insert _ _).trans ht))
+    rwa [Set.inter_left_comm] at h2
 
 theorem X : type_of% @OMA.S_mo_163875.main := by
   intro X _
@@ -41,10 +37,6 @@ theorem X : type_of% @OMA.S_mo_163875.main := by
     intro h2
     by_contra hno
     push_neg at hno
-    have hX : Nonempty X := by
-      by_contra hX
-      rw [not_nonempty_iff] at hX
-      exact hno ∅ finite_empty (fun x => (IsEmpty.false x).elim)
     obtain ⟨y, hy⟩ := h2 (range fun x : X => (closure {x})ᶜ)
       (by rintro _ ⟨x, rfl⟩; exact isClosed_closure.isOpen_compl) (by
         intro 𝒱 hV hVf
@@ -79,10 +71,9 @@ theorem X : type_of% @OMA.S_mo_163875.main := by
     intro h2 F hF
     apply h2 F hF.1
     intro 𝒱 hV hVf
-    obtain ⟨t, rfl⟩ := hVf.exists_finset_coe
     obtain ⟨U0, hU0⟩ := hF.2.1
-    have hm := filt_fip hF t hV U0 hU0
-    have hne : U0 ∩ ⋂₀ (↑t : Set (Set X)) ≠ ∅ := fun h => hF.2.2.1 (h ▸ hm)
+    have hm := filt_fip hF hVf hV U0 hU0
+    have hne : U0 ∩ ⋂₀ 𝒱 ≠ ∅ := fun h => hF.2.2.1 (h ▸ hm)
     obtain ⟨x, hx⟩ := nonempty_iff_ne_empty.2 hne
     exact ⟨x, hx.2⟩
   tfae_have 3 → 2 := by
