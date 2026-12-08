@@ -1816,121 +1816,17 @@ private theorem core_of_equations {S V : Type u} {A : Operations S V}
     exact h 27 (assignment A.zero []) (assignment A.vzero [x, y, z, w])
 
 private theorem coreEquation_real (i : Fin 28) : (coreEquation i).Holds realVector := by
-  fin_cases i
-  · intro s v
-    change realVector.add (realVector.add (s 0) (s 1)) (s 2) = realVector.add (s 0) (realVector.add (s 1) (s 2))
-    simp [realVector, Matrix.vec3_dotProduct, cross_apply, Matrix.cons_val] <;> ring
-  · intro s v
-    change realVector.add (s 0) (s 1) = realVector.add (s 1) (s 0)
-    simp [realVector, Matrix.vec3_dotProduct, cross_apply, Matrix.cons_val] <;> ring
-  · intro s v
-    change realVector.add realVector.zero (s 0) = s 0
-    simp [realVector, Matrix.vec3_dotProduct, cross_apply, Matrix.cons_val] <;> ring
-  · intro s v
-    change realVector.add (realVector.sub realVector.zero (s 0)) (s 0) = realVector.zero
-    simp [realVector, Matrix.vec3_dotProduct, cross_apply, Matrix.cons_val] <;> ring
-  · intro s v
-    change realVector.sub (s 0) (s 1) = realVector.add (s 0) (realVector.sub realVector.zero (s 1))
-    simp [realVector, Matrix.vec3_dotProduct, cross_apply, Matrix.cons_val] <;> ring
-  · intro s v
-    change realVector.mul (realVector.mul (s 0) (s 1)) (s 2) = realVector.mul (s 0) (realVector.mul (s 1) (s 2))
-    simp [realVector, Matrix.vec3_dotProduct, cross_apply, Matrix.cons_val] <;> ring
-  · intro s v
-    change realVector.mul (s 0) (s 1) = realVector.mul (s 1) (s 0)
-    simp [realVector, Matrix.vec3_dotProduct, cross_apply, Matrix.cons_val] <;> ring
-  · intro s v
-    change realVector.mul realVector.one (s 0) = s 0
-    simp [realVector, Matrix.vec3_dotProduct, cross_apply, Matrix.cons_val] <;> ring
-  · intro s v
-    change realVector.mul (s 0) (realVector.add (s 1) (s 2)) = realVector.add (realVector.mul (s 0) (s 1)) (realVector.mul (s 0) (s 2))
-    simp [realVector, Matrix.vec3_dotProduct, cross_apply, Matrix.cons_val] <;> ring
-  · intro s v
-    change realVector.vadd (realVector.vadd (v 0) (v 1)) (v 2) = realVector.vadd (v 0) (realVector.vadd (v 1) (v 2))
-    ext j
-    fin_cases j <;> simp [realVector, Pi.add_apply, Pi.sub_apply, Pi.smul_apply,
-      Matrix.vec3_dotProduct, cross_apply, Matrix.cons_val] <;> ring
-  · intro s v
-    change realVector.vadd (v 0) (v 1) = realVector.vadd (v 1) (v 0)
-    ext j
-    fin_cases j <;> simp [realVector, Pi.add_apply, Pi.sub_apply, Pi.smul_apply,
-      Matrix.vec3_dotProduct, cross_apply, Matrix.cons_val] <;> ring
-  · intro s v
-    change realVector.vadd realVector.vzero (v 0) = v 0
-    ext j
-    fin_cases j <;> simp [realVector, Pi.add_apply, Pi.sub_apply, Pi.smul_apply,
-      Matrix.vec3_dotProduct, cross_apply, Matrix.cons_val] <;> ring
-  · intro s v
-    change realVector.vadd (realVector.vsub realVector.vzero (v 0)) (v 0) = realVector.vzero
-    ext j
-    fin_cases j <;> simp [realVector, Pi.add_apply, Pi.sub_apply, Pi.smul_apply,
-      Matrix.vec3_dotProduct, cross_apply, Matrix.cons_val] <;> ring
-  · intro s v
-    change realVector.vsub (v 0) (v 1) = realVector.vadd (v 0) (realVector.vsub realVector.vzero (v 1))
-    ext j
-    fin_cases j <;> simp [realVector, Pi.add_apply, Pi.sub_apply, Pi.smul_apply,
-      Matrix.vec3_dotProduct, cross_apply, Matrix.cons_val] <;> ring
-  · intro s v
-    change realVector.smul (s 0) (realVector.vadd (v 0) (v 1)) = realVector.vadd (realVector.smul (s 0) (v 0)) (realVector.smul (s 0) (v 1))
-    ext j
-    fin_cases j <;> simp [realVector, Pi.add_apply, Pi.sub_apply, Pi.smul_apply,
-      Matrix.vec3_dotProduct, cross_apply, Matrix.cons_val] <;> ring
-  · intro s v
-    change realVector.smul (realVector.add (s 0) (s 1)) (v 0) = realVector.vadd (realVector.smul (s 0) (v 0)) (realVector.smul (s 1) (v 0))
-    ext j
-    fin_cases j <;> simp [realVector, Pi.add_apply, Pi.sub_apply, Pi.smul_apply,
-      Matrix.vec3_dotProduct, cross_apply, Matrix.cons_val] <;> ring
-  · intro s v
-    change realVector.smul (realVector.mul (s 0) (s 1)) (v 0) = realVector.smul (s 0) (realVector.smul (s 1) (v 0))
-    ext j
-    fin_cases j <;> simp [realVector, Pi.add_apply, Pi.sub_apply, Pi.smul_apply,
-      Matrix.vec3_dotProduct, cross_apply, Matrix.cons_val] <;> ring
-  · intro s v
-    change realVector.smul realVector.one (v 0) = v 0
-    ext j
-    fin_cases j <;> simp [realVector, Pi.add_apply, Pi.sub_apply, Pi.smul_apply,
-      Matrix.vec3_dotProduct, cross_apply, Matrix.cons_val] <;> ring
-  · intro s v
-    change realVector.dot (v 0) (v 1) = realVector.dot (v 1) (v 0)
-    simp [realVector, Matrix.vec3_dotProduct, cross_apply, Matrix.cons_val] <;> ring
-  · intro s v
-    change realVector.dot (realVector.vadd (v 0) (v 1)) (v 2) = realVector.add (realVector.dot (v 0) (v 2)) (realVector.dot (v 1) (v 2))
-    simp [realVector, Matrix.vec3_dotProduct, cross_apply, Matrix.cons_val] <;> ring
-  · intro s v
-    change realVector.dot (realVector.smul (s 0) (v 0)) (v 1) = realVector.mul (s 0) (realVector.dot (v 0) (v 1))
-    simp [realVector, Matrix.vec3_dotProduct, cross_apply, Matrix.cons_val] <;> ring
-  · intro s v
-    change realVector.cross (realVector.vadd (v 0) (v 1)) (v 2) = realVector.vadd (realVector.cross (v 0) (v 2)) (realVector.cross (v 1) (v 2))
-    ext j
-    fin_cases j <;> simp [realVector, Pi.add_apply, Pi.sub_apply, Pi.smul_apply,
-      Matrix.vec3_dotProduct, cross_apply, Matrix.cons_val] <;> ring
-  · intro s v
-    change realVector.cross (v 0) (realVector.vadd (v 1) (v 2)) = realVector.vadd (realVector.cross (v 0) (v 1)) (realVector.cross (v 0) (v 2))
-    ext j
-    fin_cases j <;> simp [realVector, Pi.add_apply, Pi.sub_apply, Pi.smul_apply,
-      Matrix.vec3_dotProduct, cross_apply, Matrix.cons_val] <;> ring
-  · intro s v
-    change realVector.cross (realVector.smul (s 0) (v 0)) (v 1) = realVector.smul (s 0) (realVector.cross (v 0) (v 1))
-    ext j
-    fin_cases j <;> simp [realVector, Pi.add_apply, Pi.sub_apply, Pi.smul_apply,
-      Matrix.vec3_dotProduct, cross_apply, Matrix.cons_val] <;> ring
-  · intro s v
-    change realVector.cross (v 0) (realVector.smul (s 0) (v 1)) = realVector.smul (s 0) (realVector.cross (v 0) (v 1))
-    ext j
-    fin_cases j <;> simp [realVector, Pi.add_apply, Pi.sub_apply, Pi.smul_apply,
-      Matrix.vec3_dotProduct, cross_apply, Matrix.cons_val] <;> ring
-  · intro s v
-    change realVector.cross (v 0) (v 1) = realVector.vsub realVector.vzero (realVector.cross (v 1) (v 0))
-    ext j
-    fin_cases j <;> simp [realVector, Pi.add_apply, Pi.sub_apply, Pi.smul_apply,
-      Matrix.vec3_dotProduct, cross_apply, Matrix.cons_val] <;> ring
-  · intro s v
-    change realVector.cross (v 0) (realVector.cross (v 1) (v 2)) = realVector.vsub (realVector.smul (realVector.dot (v 0) (v 2)) (v 1)) (realVector.smul (realVector.dot (v 0) (v 1)) (v 2))
-    ext j
-    fin_cases j <;> simp [realVector, Pi.add_apply, Pi.sub_apply, Pi.smul_apply,
-      Matrix.vec3_dotProduct, cross_apply, Matrix.cons_val] <;> ring
-  · intro s v
-    change realVector.dot (realVector.cross (v 0) (v 1)) (realVector.cross (v 2) (v 3)) = realVector.sub (realVector.mul (realVector.dot (v 0) (v 2)) (realVector.dot (v 1) (v 3))) (realVector.mul (realVector.dot (v 0) (v 3)) (realVector.dot (v 1) (v 2)))
-    simp [realVector, Matrix.vec3_dotProduct, cross_apply, Matrix.cons_val] <;> ring
+  fin_cases i <;> intro s v <;>
+    simp [coreEquation, scEq, vecEq, Term.eval, realVector, Matrix.vec3_dotProduct,
+      cross_apply, Matrix.cons_val, Pi.add_apply, Pi.smul_apply]
+  all_goals ring_nf
+  all_goals try rfl
+  all_goals simp [add_smul, mul_smul]
+  all_goals try rfl
+  funext j
+  fin_cases j <;>
+    simp [Matrix.cons_val, Matrix.cons_val_zero, Matrix.cons_val_one] <;>
+    ring
 
 private abbrev scalarRing {S V : Type u} {A : Operations S V} (h : Core A) : CommRing S :=
   letI : Add S := ⟨A.add⟩
