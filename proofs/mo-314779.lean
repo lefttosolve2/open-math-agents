@@ -1,5 +1,4 @@
 import OMAStatements.S_mo_314779
-import Mathlib
 open MvPolynomial
 private noncomputable def cut {V : Type*} (s : Set V) : MvPolynomial V ℂ →ₐ[ℂ] MvPolynomial V ℂ := by
   classical
@@ -18,26 +17,16 @@ private theorem pt_spec {V : Type*} (s t : Set V) : s ⊆ t ↔ pt s ∈ closure
   rw [PrimeSpectrum.closure_singleton]
   change s ⊆ t ↔ RingHom.ker (cut t).toRingHom ≤ RingHom.ker (cut s).toRingHom
   constructor
-  · intro h p hp
-    change cut t p = 0 at hp
-    change cut s p = 0
+  · intro h p (hp : cut t p = 0)
+    show cut s p = 0
     rw [← compcut h]
     simp [hp]
   · intro h i hi
     by_contra ht
-    have hz : X i ∈ RingHom.ker (cut t).toRingHom := by change cut t (X i) = 0; simp [cut_X, ht]
-    have hh := h hz
-    change cut s (X i) = 0 at hh
+    have hh : cut s (X i) = 0 := h (show cut t (X i) = 0 by simp [cut_X, ht])
     simp [cut_X, hi] at hh
 theorem OMA.solution : type_of% @OMA.S_mo_314779.main := by
   intro G V _ _ _
-  refine ⟨MvPolynomial V ℂ, inferInstance, inferInstance, fun s => pt s.val, ?_, fun s t => pt_spec _ _⟩
-  intro s t h
-  apply Subtype.ext
-  apply Set.Subset.antisymm
-  · apply (pt_spec _ _).mpr
-    change pt s.val = pt t.val at h
-    rw [h]; exact subset_closure (Set.mem_singleton _)
-  · apply (pt_spec _ _).mpr
-    change pt s.val = pt t.val at h
-    rw [h]; exact subset_closure (Set.mem_singleton _)
+  refine ⟨MvPolynomial V ℂ, inferInstance, inferInstance, fun s => pt s.val, fun s t h => ?_, fun s t => pt_spec _ _⟩
+  beta_reduce at h
+  refine Subtype.ext (Set.Subset.antisymm ((pt_spec _ _).2 ?_) ((pt_spec _ _).2 ?_)) <;> rw [h] <;> exact subset_closure rfl
