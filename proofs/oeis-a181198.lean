@@ -26,6 +26,10 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+set_option maxHeartbeats 20000000 in
+section
+set_option maxRecDepth 30000 in
+section
 
 /-!
 Four-row rectangles. The source definitions and target were contributed by
@@ -40,9 +44,6 @@ namespace FixedRowTableaux
 
 abbrev Row (r : Nat) := Fin r → Nat
 
-def Ordinary {r : Nat} (n : Nat) (x : Row r) : Prop :=
-  (∀ i, x i ≤ n) ∧ ∀ i j, i < j → x j ≤ x i
-
 def Legal {r : Nat} (n : Nat) (x : Row r) : Prop :=
   (∀ i, x i ≤ n) ∧ ∀ i j, i < j →
     x j < x i ∨ (x j = 0 ∧ x i = 0) ∨ (x j = n ∧ x i = n)
@@ -56,107 +57,6 @@ inductive Trace {r : Nat} (P : Row r → Prop) : Row r → List (Fin r) → Row 
 
 def stair {r : Nat} : Row r := fun i => i.rev.val
 def shift {r : Nat} (x : Row r) : Row r := fun i => stair i + x i
-def reflect {r : Nat} (n : Nat) (x : Row r) : Row r := fun i => n - x i.rev
-
-theorem trace_append {r : Nat} {P : Row r → Prop} {x y z u v}
-    (a : Trace P x u y) (b : Trace P y v z) : Trace P x (u++v) z := by
-  induction a with
-  | nil => exact b
-  | cons h s _ ih => exact .cons h s (ih b)
-
-theorem forget {r n : Nat} {x y : Row r} {w} (p : Trace (Legal n) x w y) :
-    Trace (Ordinary n) x w y := by
-  have weaken {z : Row r} (h : Legal n z) : Ordinary n z := by
-    refine ⟨h.1, fun i j ij => ?_⟩
-    rcases h.2 i j ij with hs | he | he <;> omega
-  induction p with
-  | nil h => exact .nil (weaken h)
-  | cons h s _ ih => exact .cons (weaken h) s ih
-
-theorem shift_trace {r m : Nat} {x y : Row r} {w} (p : Trace (Ordinary m) x w y) :
-    Trace (Legal (m+(r-1))) (shift x) w (shift y) := by
-  have legal {z : Row r} (h : Ordinary m z) : Legal (m+(r-1)) (shift z) := by
-    constructor
-    · intro i
-      have h₁ := h.1 i
-      have h₂ := i.rev.isLt
-      simp only [shift, stair]
-      omega
-    · intro i j hij
-      left
-      have h₁ := h.2 i j hij
-      have h₂ : j.rev.val < i.rev.val := Fin.rev_lt_rev.mpr hij
-      simp only [shift, stair]
-      omega
-  induction p with
-  | nil h => exact .nil (legal h)
-  | cons h s _ ih =>
-    exact .cons (legal h) ⟨by simp [shift,s.1,Nat.add_assoc],
-      fun j hj => by simp [shift,s.2 j hj]⟩ ih
-
-theorem reflect_legal {r n : Nat} {x : Row r} (h : Legal n x) : Legal n (reflect n x) := by
-  constructor
-  · intro i; exact Nat.sub_le _ _
-  · intro i j hij
-    have a := h.1 i.rev
-    have b := h.1 j.rev
-    rcases h.2 j.rev i.rev (Fin.rev_lt_rev.mpr hij) with hs | he | he
-    · left; unfold reflect; omega
-    · right; right; simp [reflect,he.1,he.2]
-    · right; left; simp [reflect,he.1,he.2]
-
-theorem reflect_trace {r n : Nat} {x y : Row r} {w} (p : Trace (Legal n) x w y) :
-    Trace (Legal n) (reflect n y) (w.reverse.map Fin.rev) (reflect n x) := by
-  induction p with
-  | nil h => exact .nil (reflect_legal h)
-  | @cons x y z i w h s rest ih =>
-    have hy := (show Legal n _ from by cases rest with | nil h => exact h | cons h _ _ => exact h)
-    rw [List.reverse_cons, List.map_append]
-    apply trace_append ih
-    apply Trace.cons (reflect_legal hy) _ (Trace.nil (reflect_legal h))
-    constructor
-    · simp only [reflect,Fin.rev_rev]
-      have hi := hy.1 i
-      obtain ⟨hs,_⟩ := s
-      omega
-    · intro j hj
-      have hne : j.rev ≠ i := by
-        intro e
-        apply hj
-        simpa using congrArg Fin.rev e
-      simp [reflect, s.2 _ hne]
-
-theorem staircase_lower {r m : Nat} {u v w : List (Fin r)}
-    (a : Trace (Legal (m+(r-1))) (fun _ => 0) u stair)
-    (b : Trace (Ordinary m) (fun _ => 0) v (fun _ => m))
-    (c : Trace (Legal (m+(r-1))) (fun _ => 0) w stair) :
-    Trace (Legal (m+(r-1))) (fun _ => 0) ((u++v)++w.reverse.map Fin.rev)
-      (fun _ => m+(r-1)) := by
-  have mid := shift_trace b
-  have tail := reflect_trace c
-  have first : shift (fun _ : Fin r => 0) = stair := by funext i; simp [shift]
-  have last : shift (fun _ : Fin r => m) = reflect (m+(r-1)) stair := by
-    funext i
-    simp only [shift,reflect,stair,Fin.rev_rev,Fin.val_rev]
-    have := i.isLt
-    omega
-  rw [first,last] at mid
-  have endEq : reflect (m+(r-1)) (fun _ : Fin r => 0) = (fun _ => m+(r-1)) := by
-    funext i; exact Nat.sub_zero _
-  rw [endEq] at tail
-  exact trace_append (trace_append a mid) tail
-
-theorem decode_sections {r : Nat} {a b c d e f : List (Fin r)}
-    (ha : a.length = d.length) (hb : b.length = e.length)
-    (hw : (a++b)++c.reverse.map Fin.rev = (d++e)++f.reverse.map Fin.rev) :
-    a = d ∧ b = e ∧ c = f := by
-  have le : (a++b).length = (d++e).length := by simp [ha,hb]
-  obtain ⟨ab,cf⟩ := List.append_inj hw le
-  obtain ⟨ad,be⟩ := List.append_inj ab ha
-  refine ⟨ad,be,?_⟩
-  have h := congrArg (fun l : List (Fin r) => (l.map Fin.rev).reverse) cf
-  simpa [List.map_map,Function.comp_def] using h
-
 end FixedRowTableaux
 end
 
@@ -280,20 +180,6 @@ theorem rowCells_injective {r n : ℕ} {x y : Row r}
     exact (Nat.lt_irrefl _) bad
   · have bad := (cmp ⟨y i,by omega⟩).1 lt
     exact (Nat.lt_irrefl _) bad
-
-noncomputable def prefixShapeEquiv (r n : ℕ) :
-    {S : Cell r n → Prop // ClosedPrefix S} ≃ {x : Row r // Legal n x} where
-  toFun S := ⟨prefixWidth S.val, width_legal S.property⟩
-  invFun x := ⟨RowCells n x.val, rowCells_closed x.property⟩
-  left_inv S := by
-    apply Subtype.ext
-    funext p
-    exact propext (mem_iff_width S.property p.1 p.2).symm
-  right_inv x := by
-    apply Subtype.ext
-    apply rowCells_injective (fun i => prefixWidth_le _ i) x.property.1
-    funext p
-    exact propext (mem_iff_width (rowCells_closed x.property) p.1 p.2).symm
 
 end FixedRowTableaux
 end
@@ -498,105 +384,6 @@ end FixedRowTableaux
 end
 
 section
-namespace FixedRowTableaux
-
-private def rowCode {r n : ℕ} (p : Cell r n) := (finProdFinEquiv p).val
-
-private theorem code_strict {r n : ℕ} {p q : Cell r n} (e : CellEdge p q) : rowCode p < rowCode q := by
-  cases e with
-  | right i j k h =>
-    change j.val+n*i.val < k.val+n*i.val; omega
-  | down i l j h =>
-    change j.val+n*i.val < j.val+n*l.val
-    rw [← h, Nat.mul_succ]; have := j.isLt; omega
-  | downRight i l j k h v =>
-    change j.val+n*i.val < k.val+n*l.val
-    rw [← h, Nat.mul_succ]; omega
-  | downLeft i l j k h v =>
-    change k.val+n*i.val < j.val+n*l.val
-    rw [← h, Nat.mul_succ]; have := k.isLt; omega
-
-private noncomputable def rankLabel {α : Type*} [Fintype α] (key : α → ℕ) (p : α) : ℕ :=
-  (Finset.univ.filter (fun a => key a ≤ key p)).card
-
-private theorem rank_strict {α : Type*} [Fintype α] (key : α → ℕ) {p q : α} (lt : key p < key q) :
-    rankLabel key p < rankLabel key q := by
-  apply Finset.card_lt_card
-  apply (Finset.ssubset_iff_of_subset (fun a ha => Finset.mem_filter.mpr
-    ⟨Finset.mem_univ a, ((Finset.mem_filter.mp ha).2).trans lt.le⟩)).2
-  exact ⟨q,by simp,by simp [Nat.not_le_of_lt lt]⟩
-
-/-- Place one available cell immediately after a specified closed prefix. -/
-theorem realize_ideal {r n : ℕ} {S : Cell r n → Prop} (v : Cell r n)
-    (hS : ClosedPrefix S) (miss : ¬S v) (ready : ClosedPrefix (fun p => S p ∨ p=v)) :
-    ∃ M : Cell r n → ℕ, IsFilling M ∧ ∀ p, S p ↔ M p < M v := by
-  classical
-  let key (p : Cell r n) := if S p then rowCode p else if p=v then r*n else r*n+1+rowCode p
-  have bound (p : Cell r n) : rowCode p < r*n := (finProdFinEquiv p).isLt
-  have uniqueCode {p q : Cell r n} (eq : rowCode p = rowCode q) : p=q :=
-    finProdFinEquiv.injective (Fin.ext eq)
-  have inj : Function.Injective key := by
-    intro p q eq
-    have bp := bound p
-    have bq := bound q
-    dsimp only [key] at eq
-    split at eq <;> split at eq <;> repeat first | split at eq
-    all_goals first | exact uniqueCode (by omega) | grind
-  have inc {p q : Cell r n} (e : CellEdge p q) : key p < key q := by
-    have edge := code_strict e
-    have bp := bound p
-    have bq := bound q
-    by_cases sq : S q
-    · simp [key,sq,hS e sq,edge]
-    · by_cases qv : q=v
-      · have lower : S p ∨ p=v := ready e (Or.inr qv)
-        have ne : p ≠ v := by intro ep; rw [ep,qv] at edge; omega
-        simpa [key,qv,miss,lower.resolve_right ne] using bp
-      · simp only [key,if_neg sq,if_neg qv]
-        split <;> (repeat first | split) <;> omega
-  let M := rankLabel key
-  have mi : Function.Injective M := by
-    intro p q eq
-    rcases lt_trichotomy (key p) (key q) with lt | same | gt
-    · exact ((rank_strict key lt).ne eq).elim
-    · exact inj same
-    · exact ((rank_strict key gt).ne eq.symm).elim
-  refine ⟨M, ⟨?_, mi, fun _ _ e => rank_strict key (inc e)⟩, ?_⟩
-  · intro p
-    constructor
-    · exact Finset.card_pos.mpr ⟨p,by simp⟩
-    · exact (Finset.card_le_card (Finset.filter_subset _ _)).trans (by simp [Cell])
-  · intro p
-    by_cases sp : S p
-    · exact iff_of_true sp (rank_strict key (by simp [key,miss,sp,bound]))
-    · apply iff_of_false sp
-      by_cases eq : p=v
-      · simp [eq]
-      · exact (rank_strict key (p := v) (q := p) (by simp [key,miss,sp,eq]; omega)).asymm
-
-theorem realize_cutPair {n c d : ℕ} (hn : 2 ≤ n) (good : CutPair n c d) :
-    ∃ M : Cell 4 n → ℕ, IsFilling M ∧
-      widths M (M (pivot n hn)-1) = fourRows n (n-1) c d := by
-  let x := fourRows n (n-1) c d
-  have legal : Legal n x := ((cutPair_iff hn x).2 ⟨c,d,good,rfl⟩).1
-  have after : (fun p : Cell 4 n => RowCells n x p ∨ p=pivot n hn) =
-      RowCells n (fourRows n n c d) := by
-    funext ⟨i,j⟩
-    apply propext
-    have bj := j.isLt
-    fin_cases i <;> simp [RowCells,x,fourRows,pivot,Fin.ext_iff]
-    omega
-  have miss : ¬RowCells n x (pivot n hn) := Nat.lt_irrefl _
-  obtain ⟨M,hM,exactCut⟩ := realize_ideal (pivot n hn) (rowCells_closed legal) miss
-    (after ▸ rowCells_closed (after_cut_legal hn good))
-  refine ⟨M,hM,rowCells_injective (fun i => prefixWidth_le _ i) legal.1 ?_⟩
-  funext p
-  apply propext
-  rw [← below_widths hM,exactCut]
-  have := hM.bounds (pivot n hn)
-  omega
-
-end FixedRowTableaux
 end
 
 section
@@ -1285,9 +1072,6 @@ private theorem pair_ne {x y : ℚ} (h : y < x) (pos : 1 ≤ y) : pair x y ≠ 0
   unfold pair
   exact mul_ne_zero (by linarith) (by linarith)
 
-/-- Decrementing an upper row that would meet the next positive row contributes zero. -/
-theorem forbidden (x : ℚ) : upper (x+1) x=0 := by simp [upper]
-
 theorem two {a b : ℚ} (ab : b < a) (hb : 1 ≤ b) :
     a*upper a b+b*lower a b=a+b := by
   unfold upper lower
@@ -1302,7 +1086,6 @@ theorem three {a b c : ℚ} (ab : b < a) (bc : c < b) (hc : 1 ≤ c) :
   unfold pair
   ring
 
-set_option maxHeartbeats 1200000 in
 theorem four {a b c d : ℚ} (ab : b < a) (bc : c < b) (cd : d < c) (hd : 1 ≤ d) :
     a*upper a b*upper a c*upper a d + b*lower a b*upper b c*upper b d +
     c*lower a c*lower b c*upper c d + d*lower a d*lower b d*lower c d = a+b+c+d := by
@@ -1479,9 +1262,6 @@ end
 
 section
 namespace FixedRowTableaux.HookBranch
-
-theorem equal_rows_zero (k : ℕ) : hookValue [k,k]=0 := by
-  simp [hookValue,normalized,skew]
 
 /-- The numerical hook value of the shape obtained by deleting the forced last cell. -/
 theorem short_pair_catalan (k : ℕ) : hookValue [k+1,k]=(catalan k : ℚ) := by
@@ -2396,18 +2176,6 @@ theorem moment_outside (m s t : ℕ) (out : 2*m < s) : moment m s t=0 := by
   · have right : m < s-c := by omega
     simp [Nat.choose_eq_zero_of_lt right]
 
-private theorem adjacent_outside (m j s : ℕ) (out : 2*m < s) : adjacentSum m j s=0 := by
-  induction j generalizing s with
-  | zero => exact moment_outside m s 0 out
-  | succ j ih => simp [adjacentSum,ih s out,ih (s+1) (by omega)]
-
-/-- All ranks above the base support are carried by the binomial part, including
-the extra ranks at the upper boundary of each shifted width. -/
-theorem rank_above_base (m j s : ℕ) (out : 2*m < s) :
-    rankTerm (m+j) s = rankWeight (m+j) s * binRank m j s := by
-  rw [rank_transport,adjacent_outside m j s out,adjacent_outside m j (s+1) (by omega)]
-  ring
-
 end A181198Reduction
 end
 
@@ -2655,16 +2423,6 @@ def x0Num (m : ℚ) : ℚ :=
 
 def x0 (m : ℚ) : ℚ := x0Num m / widthDen m
 
-theorem x0_denominator (m : ℚ) :
-  (m*(128370
-    + m*(248421
-    + m*(188223
-    + m*(69945
-    + m*(12771
-    + m*918)))))) = widthDen m := by
-  unfold widthDen common
-  ring
-
 def x1Num (m : ℚ) : ℚ :=
   ((-145297152)
     + m*((-526261680)
@@ -2679,16 +2437,6 @@ def x1Num (m : ℚ) : ℚ :=
     + m*(-3608)))))))))))
 
 def x1 (m : ℚ) : ℚ := x1Num m / widthDen m
-
-theorem x1_denominator (m : ℚ) :
-  (m*(128370
-    + m*(248421
-    + m*(188223
-    + m*(69945
-    + m*(12771
-    + m*918)))))) = widthDen m := by
-  unfold widthDen common
-  ring
 
 def rNum (m s : ℚ) : ℚ :=
   (((-4184557977600) + s*((-7166885806080) + s*(4729214730240 + s*(159227228160 + s*((-294376642560) + s*(1291530240 + s*3228825600))))))
@@ -2711,20 +2459,6 @@ def rNum (m s : ℚ) : ℚ :=
     + m*((-16822272) + s*(10035712 + s*(-1397760))))))))))))))))))))
 
 def r (m s : ℚ) : ℚ := rNum m s / rDen m s
-
-theorem r_denominator (m s : ℚ) :
-  (m*((369705600 + s*((-123235200) + s*((-92426400) + s*30808800)))
-    + m*((1571937120 + s*((-708831840) + s*((-238940280) + s*100185960)))
-    + m*((2883502512 + s*((-1562283264) + s*((-219945828) + s*140105916)))
-    + m*((3002675904 + s*((-1841527464) + s*((-50139396) + s*110117076)))
-    + m*((1960224192 + s*((-1314110520) + s*(60529332 + s*53234940)))
-    + m*((833465088 + s*((-597231336) + s*(57808428 + s*16220484)))
-    + m*((231172560 + s*((-174380424) + s*(23309280 + s*3043896)))
-    + m*((40388832 + s*((-31726320) + s*(5122272 + s*321840)))
-    + m*((4038336 + s*((-3277152) + s*(599616 + s*14688)))
-    + m*(176256 + s*((-146880) + s*29376)))))))))))) = rDen m s := by
-  unfold rDen middleDen common
-  ring
 
 def zNum (m s : ℚ) : ℚ :=
   (((-10243797929164800) + s*(18106941045473280 + s*((-2085424284303360) + s*((-11004895961579520) + s*(4904556565708800 + s*(1218938491330560 + s*((-1035658726502400) + s*(119877622824960 + s*(24029658132480 + s*((-4745820119040) + s*(221958696960 + s*((-46495088640) + s*3874590720))))))))))))
@@ -2754,31 +2488,6 @@ def zNum (m s : ℚ) : ℚ :=
     + m*((-45121536) + s*(37601280 + s*(-7520256)))))))))))))))))))))))))))
 
 def z (m s : ℚ) : ℚ := zNum m s / zDen m s
-
-theorem z_denominator (m s : ℚ) :
-  (m*(((-8872934400) + s*((-1478822400) + s*(12569990400 + s*(1848528000 + s*((-4066761600) + s*((-369705600) + s*369705600))))))
-    + m*(((-42902369280) + s*((-2713927680) + s*(59299534080 + s*(3392409600 + s*((-17815057920) + s*((-678481920) + s*1417893120))))))
-    + m*(((-91950591168) + s*(1689618912 + s*(124591765008 + s*((-2112023640) + s*((-35054555352) + s*(422404728 + s*2413381512))))))
-    + m*(((-115577131104) + s*(9697722960 + s*(154080743016 + s*((-12122153700) + s*((-40905944196) + s*(2424430740 + s*2402332284))))))
-    + m*(((-94849848288) + s*(13019679360 + s*(124761289272 + s*((-16274599200) + s*((-31461185712) + s*(3254919840 + s*1549744728))))))
-    + m*(((-53451652608) + s*(9688327968 + s*(69524195616 + s*((-12110409960) + s*((-16749950472) + s*(2422081992 + s*677407464))))))
-    + m*(((-21137101056) + s*(4606039392 + s*(27234596640 + s*((-5757549240) + s*((-6300800664) + s*(1151509848 + s*203305080))))))
-    + m*(((-5872677984) + s*(1460881296 + s*(7506406824 + s*((-1826101620) + s*((-1675118676) + s*(365220324 + s*41389836))))))
-    + m*(((-1124708832) + s*(309226560 + s*(1427778168 + s*((-386533200) + s*((-308542368) + s*(77306640 + s*5473032))))))
-    + m*(((-141544512) + s*(42085632 + s*(178629264 + s*((-52607040) + s*((-37509408) + s*(10521408 + s*424656))))))
-    + m*(((-10544256) + s*(3338496 + s*(13239072 + s*((-4173120) + s*((-2709504) + s*(834624 + s*14688))))))
-    + m*((-352512) + s*(117504 + s*(440640 + s*((-146880) + s*((-88128) + s*29376))))))))))))))))) = zDen m s := by
-  unfold zDen middleDen common
-  ring
-
-theorem denominators_positive {m s : ℚ} (hm : 2 ≤ m) (hs : 4 ≤ s) :
-    0 < widthDen m ∧ 0 < rDen m s ∧ 0 < zDen m s := by
-  have mp : 0 < m := by linarith
-  have s1 : 0 < s-1 := by linarith
-  have s2 : 0 < s-2 := by linarith
-  have s3 : 0 < s-3 := by linarith
-  unfold widthDen rDen zDen middleDen common
-  exact ⟨by positivity,by positivity,by positivity⟩
 
 end A181198Reduction.Certificate
 end
@@ -2870,8 +2579,6 @@ def coeff2 (m s : ℚ) : ℚ :=
   (m+1)*(m+2)/(4*(2*m+3)*(2*m+5))*
     (pairCoeff m s 2 0 + 2*pairCoeff m s 2 1 + pairCoeff m s 2 2)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 12000000 in
 /-- The first interior certificate identity for the three shifted widths. -/
 theorem actual_adjoint {m s : ℚ} (hm : 2 ≤ m) (hs : 4 ≤ s) :
     x0 m * coeff0 m s + x1 m * coeff1 m s + coeff2 m s =
@@ -3226,53 +2933,33 @@ namespace A181198Reduction.Certificate.Polynomial.Tables
 private abbrev w : Expr := .width
 private abbrev t : Expr := .rank
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def bin_width_0_left : Expr :=
   (-(((((t + (2 * w)) + 4) * ((2 * (w + 1)) + (-t))) * (((2 * (w + 1)) + (-t)) + (-1))) * (((2 * w) + 3) + (-t))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def bin_width_0_right : Expr :=
   ((((((-(2 * w)) + t) + (-3)) * (((-(2 * w)) + t) + (-2))) * (((-(2 * w)) + t) + (-1))) * (((2 * w) + t) + 4))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 theorem bin_width_0 (m s : ℚ) : value m s bin_width_0_left = value m s bin_width_0_right :=
   equal_of_coefficients _ _ (by decide +kernel) m s
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def bin_width_1_left : Expr :=
   (((((((((((2 * w) + 3) + t) * ((((2 * w) + 3) + t) + 1)) * (((2 * w) + 4) + (-t))) * ((((2 * w) + 4) + (-t)) + 1)) * (w + 1)) * (((((2 * ((t + (2 * (w + 1))) + 2)) * (((2 * (w + 1)) + (-t)) + (2 * (t + 1)))) * ((t + 1) + 1)) * ((w + 1) + 1)) + (((t + (2 * (w + 1))) + 4) * (((((2 * (w + 1)) + (-t)) * (((((2 * (w + 1)) + (-t)) + 1) + (-2)) + (2 * ((t + 1) + 1)))) * ((w + 1) + 1)) + (-(((2 * ((2 * w) + 3)) * ((t + 1) + 1)) * ((2 * (w + 1)) + 1))))))) * (((2 * w) + 3) + (-t))) * (w + 2)) * (t + 2))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def bin_width_1_right : Expr :=
   (((((((((((t + 1) + 1) * ((w + 1) + 1)) * ((-1) + (-w))) * (((-(2 * w)) + t) + (-5))) * (((-(2 * w)) + t) + (-4))) * (((-(2 * w)) + t) + (-3))) * (((-(2 * w)) + t) + (-2))) * (((2 * w) + t) + 3)) * (((2 * w) + t) + 4)) * ((((w * ((((w * ((-(w * 4)) + (-22))) + (t ^ 2)) + (t * 5)) + (-34))) + ((t ^ 2) * 2)) + (t * 8)) + (-16)))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 theorem bin_width_1 (m s : ℚ) : value m s bin_width_1_left = value m s bin_width_1_right :=
   equal_of_coefficients _ _ (by decide +kernel) m s
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def bin_width_2_left : Expr :=
   ((((((((((((((((((2 * w) + 3) + t) * ((((2 * w) + 3) + t) + 3)) * ((((2 * w) + 3) + t) + 2)) * ((((2 * w) + 3) + t) + 1)) * 4) * (((2 * w) + 4) + (-t))) * ((((2 * w) + 4) + (-t)) + 3)) * ((((2 * w) + 4) + (-t)) + 2)) * ((((2 * w) + 4) + (-t)) + 1)) * ((w + 1) + 1)) * (((((2 * ((t + (2 * (w + 2))) + 2)) * ((((((2 ^ 2) * ((2 * w) + 3)) * ((2 * (w + 1)) + 1)) * ((((2 * (w + 1)) + (-t)) + 2) + (2 * (t + 1)))) * ((t + 1) + 1)) + (-(((((2 * (w + 1)) + (-t)) + 1) * (((2 * (w + 1)) + (-t)) + 2)) * (((((2 * (w + 1)) + (-t)) + (2 * (t + 1))) * ((t + 1) + 1)) + (((2 * (w + 1)) + (-t)) * (((((2 * (w + 1)) + (-t)) + 1) + (-2)) + (2 * ((t + 1) + 1))))))))) * ((t + 1) + 2)) * ((w + 2) + 1)) + (((t + (2 * (w + 2))) + 4) * ((((((2 * (w + 1)) + (-t)) + 2) * ((((((2 ^ 2) * ((2 * w) + 3)) * ((2 * (w + 1)) + 1)) * ((((2 * (w + 1)) + (-t)) + 1) + (2 * ((t + 1) + 1)))) * ((t + 1) + 2)) + (-((((2 * (w + 1)) + (-t)) * (((2 * (w + 1)) + (-t)) + 1)) * (((((((2 * (w + 1)) + (-t)) + 1) + (-2)) + (2 * ((t + 1) + 1))) * ((t + 1) + 2)) + ((((((2 * (w + 1)) + (-t)) + 1) + (-3)) * (((((2 * (w + 1)) + (-t)) + 1) + (-3)) + 1)) + ((2 * ((((2 * (w + 1)) + (-t)) + 1) + (-2))) * ((t + 1) + 2)))))))) * ((w + 2) + 1)) + (-((((((2 ^ 3) * ((2 * w) + 3)) * ((2 * (w + 1)) + 1)) * ((t + 1) + 1)) * (((2 * (w + 1)) + 3) ^ 2)) * ((t + 1) + 2))))))) * (((2 * w) + 3) + (-t))) * (w + 3)) * ((2 * w) + 5)) * (t + 2)) * (t + 3))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def bin_width_2_right : Expr :=
   ((((((((((((((((((2 ^ 2) * ((2 * w) + 3)) * (w + 2)) * (((2 * (w + 1)) + (-t)) + 1)) * (((2 * (w + 1)) + (-t)) + 2)) * ((t + 1) + 1)) * ((2 * (w + 1)) + 3)) * ((t + 1) + 2)) * ((w + 2) + 1)) * (((-(2 * w)) + t) + (-7))) * (((-(2 * w)) + t) + (-6))) * (((-(2 * w)) + t) + (-5))) * (((-(2 * w)) + t) + (-4))) * (((2 * w) + t) + 3)) * (((2 * w) + t) + 4)) * (((2 * w) + t) + 5)) * (((2 * w) + t) + 6)) * ((((((w * ((((((w * (((((w * (((w * ((16 * ((-w) + t)) + (-160))) + (t * 168)) + (-572))) + (-((t ^ 3) * 4))) + (-((t ^ 2) * 36))) + (t * 536)) + (-944))) + (t ^ 4)) + (-((t ^ 3) * 10))) + (-((t ^ 2) * 121))) + (t * 690)) + (-732))) + ((t ^ 4) * 3)) + ((t ^ 3) * 6)) + (-((t ^ 2) * 63))) + (t * 366)) + (-216)))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 theorem bin_width_2 (m s : ℚ) : value m s bin_width_2_left = value m s bin_width_2_right :=
   equal_of_coefficients _ _ (by decide +kernel) m s
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def actual_binomial_left : Expr :=
   (((((2 * 3) * 4) * ((((((t + (2 * w)) + 3) * (((-10243797929164800) + ((t + 1) * (18106941045473280 + ((t + 1) * ((-2085424284303360) + ((t + 1) * ((-11004895961579520) + ((t + 1) * (4904556565708800 + ((t + 1) * (1218938491330560 + ((t + 1) * ((-1035658726502400) + ((t + 1) * (119877622824960 + ((t + 1) * (24029658132480 + ((t + 1) * ((-4745820119040) + ((t + 1) * (221958696960 + ((t + 1) * ((-46495088640) + ((t + 1) * 3874590720))))))))))))))))))))))))
     + (w * (((-125897854558371840) + ((t + 1) * (203026953283817472 + ((t + 1) * ((-16790825431673856) + ((t + 1) * ((-109758512650074624) + ((t + 1) * (44386317556846848 + ((t + 1) * (11712581212078848 + ((t + 1) * ((-9013758407770176) + ((t + 1) * (945761576219616 + ((t + 1) * (228207108349296 + ((t + 1) * ((-45745378463184) + ((t + 1) * (1748020902192 + ((t + 1) * ((-13431091152) + ((t + 1) * ((-12334125744) + ((t + 1) * (627509904 + ((t + 1) * (113432400 + ((t + 1) * (-5134800)))))))))))))))))))))))))))))))
@@ -3324,8 +3011,6 @@ private def actual_binomial_left : Expr :=
     + (w * (((-2657402880) + (t * (2237456384 + (t * ((-450748416) + (t * 65536))))))
     + (w * ((-45121536) + (t * (37601280 + (t * (-7520256))))))))))))))))))))))))))))))))))))))))))))))))))))))))) * (w + 1)) * (w + 2))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def actual_binomial_right : Expr :=
   ((((t + (-1)) * (((2 * w) + t) + 3)) * (w + 4)) * (((((w + 3) * 4) * (t + 3)) * ((((t + 2) * ((((((((2 * 3) * (t + 1)) * (((2 * w) + 4) + (-t))) * (((-4184557977600) + (t * ((-7166885806080) + (t * (4729214730240 + (t * (159227228160 + (t * ((-294376642560) + (t * (1291530240 + (t * 3228825600))))))))))))
     + (w * (((-45747039098880) + (t * ((-47896953167232) + (t * (37131895495584 + (t * (576987069456 + (t * ((-2356774731688) + (t * (49825070420 + (t * (30593677568 + (t * ((-1474867048) + (t * ((-45917560) + (t * 7787780))))))))))))))))))
@@ -3372,268 +3057,162 @@ private def actual_binomial_right : Expr :=
     + (w * (t ^ 2))) + ((5 * w) * t)) + (-(34 * w))) + (2 * (t ^ 2))) + (8 * t)) + (-16)))))) + (((((((((((2 * 3) * 12) * (((w * ((3 * w) + 10)) * ((3 * w) + 11)) * ((((34 * (w ^ 3)) + (235 * (w ^ 2))) + (530 * w)) + 389))) * ((2 * w) + 3)) * (t + (-2))) * (w + 4)) * (t + (-3))) * (((2 * w) + t) + 2)) * (w + 1)) * (w + 2)) * (((((((((((w + 1) * (w + 2)) * ((((-2) * w) + t) + (-7))) * ((((-2) * w) + t) + (-6))) * ((((-2) * w) + t) + (-5))) * ((((-2) * w) + t) + (-4))) * (((2 * w) + t) + 3)) * (((2 * w) + t) + 4)) * (((2 * w) + t) + 5)) * (((2 * w) + t) + 6)) * ((((((((((((((((((((-16) * (w ^ 5)) + ((16 * (w ^ 4)) * t)) + (-(160 * (w ^ 4)))) + ((168 * (w ^ 3)) * t)) + (-(572 * (w ^ 3)))) + (-((4 * (w ^ 2)) * (t ^ 3)))) + (-((36 * (w ^ 2)) * (t ^ 2)))) + ((536 * (w ^ 2)) * t)) + (-(944 * (w ^ 2))))
     + (w * (t ^ 4))) + (-((10 * w) * (t ^ 3)))) + (-((121 * w) * (t ^ 2)))) + ((690 * w) * t)) + (-(732 * w))) + (3 * (t ^ 4))) + (6 * (t ^ 3))) + (-(63 * (t ^ 2)))) + (366 * t)) + (-216))))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 theorem actual_binomial (m s : ℚ) : value m s actual_binomial_left = value m s actual_binomial_right :=
   equal_of_coefficients _ _ (by decide +kernel) m s
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def low_0_1_left : Expr :=
   (((((2 * w) + 1) + 1) * (((((2 ^ 2) * w) * ((1 + (2 * w)) + 2)) * (((w + 1) + 1) + (w + 1))) + (-(((((w + 1) + 1) * ((1 + (2 * w)) + 4)) * ((((2 * w) + 1) + 1) + (-2))) * (((((2 * w) + 1) + 1) + (-2)) + 1))))) * (w + 2))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def low_0_1_right : Expr :=
   (-(((((2 ^ 2) * w) * (w + 1)) * ((w + 1) + 1)) * ((w * ((w * ((w * 4) + 12)) + 5)) + (-8))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 theorem low_0_1 (m s : ℚ) : value m s low_0_1_left = value m s low_0_1_right :=
   equal_of_coefficients _ _ (by decide +kernel) m s
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def low_0_2_left : Expr :=
   (((3 * (w + 2)) * ((((((2 * (((2 * w) + 3) + 1)) * ((1 + w) + 1)) + ((((2 * w) + 1) + 1) * (((1 + (2 * w)) + 2) + 2))) * (((((((w + 1) + (-2)) * (((w + 1) + (-2)) + 1)) * ((w + 1) + 1)) + ((2 * (w ^ 2)) * (w + 1))) * ((w + 2) + 1)) + ((((w + 1) * ((w + 1) + (-2))) * (((w + 1) + (-2)) + 1)) * ((w + 1) + 1)))) * 6) + (-(((((((((2 * w) + 3) + 1) * ((w + 1) + 1)) * ((w + 2) + 1)) * ((2 * (1 + w)) + 4)) * ((((2 * w) + 1) + 1) + (-3))) * (((((2 * w) + 1) + 1) + (-3)) + 2)) * (((((2 * w) + 1) + 1) + (-3)) + 1))))) * (w + 3))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def low_0_2_right : Expr :=
   (-(((((((2 ^ 2) * w) * ((w + 1) + 1)) * ((w + 2) + 1)) * 6) * ((2 * w) + 5)) * ((w * ((w * ((w * ((w * ((2 * w) + 3)) + (-21))) + (-47))) + (-9))) + 24)))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 theorem low_0_2 (m s : ℚ) : value m s low_0_2_left = value m s low_0_2_right :=
   equal_of_coefficients _ _ (by decide +kernel) m s
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def low_0_3_left : Expr :=
   ((((((((2 * w) + 3) + 1) * ((2 * w) + 1)) * (w + 3)) * ((((((2 * (((2 * w) + 3) + 2)) * ((3 + (2 * w)) + 2)) + ((3 * (((((2 * w) + 1) + 1) + 2) + (-3))) * (((1 + w) + 1) + 1))) * (((((((((2 * ((w + 1) + (-3))) * (((w + 1) + (-3)) + 2)) * (((w + 1) + (-3)) + 1)) * ((w + 1) + 1)) + ((((w * (w + 1)) * 6) * ((w + 1) + (-2))) * (((w + 1) + (-2)) + 1))) * ((w + 2) + 1)) + (((((w * (w + 1)) * 6) * ((w + 1) + (-2))) * (((w + 1) + (-2)) + 1)) * ((w + 1) + 1))) * ((w + 3) + 1)) + ((((((2 * (w + 1)) * ((w + 1) + (-3))) * (((w + 1) + (-3)) + 2)) * (((w + 1) + (-3)) + 1)) * ((w + 1) + 1)) * ((w + 2) + 1)))) * 24) + (-((((((((((2 * (((2 * w) + 3) + 2)) * 6) * ((w + 1) + 1)) * ((w + 2) + 1)) * ((w + 3) + 1)) * ((3 + (2 * w)) + 4)) * ((((2 * w) + 1) + 1) + (-4))) * (((((2 * w) + 1) + 1) + (-4)) + 3)) * (((((2 * w) + 1) + 1) + (-4)) + 2)) * (((((2 * w) + 1) + 1) + (-4)) + 1))))) * 18) * (w + 4))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def low_0_3_right : Expr :=
   (-((((((((((((2 ^ 2) * w) * 3) * (((((2 * w) + 1) + 1) + 2) + (-3))) * 6) * ((w + 1) + 1)) * ((w + 2) + 1)) * ((w + 3) + 1)) * 24) * (w + (-1))) * ((2 * w) + 5)) * ((w * ((w * ((w * ((w * ((w * ((w * 8) + 44)) + (-38))) + (-551))) + (-825))) + 30)) + 540)))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 theorem low_0_3 (m s : ℚ) : value m s low_0_3_left = value m s low_0_3_right :=
   equal_of_coefficients _ _ (by decide +kernel) m s
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def low_block_0_left : Expr :=
   (((2 * w) + 3) * (((((((3 * (2 + (-((w * (w + 1)) * ((w * ((w * ((w * 4) + 12)) + 5)) + (-8)))))) * (w + 3)) + (-((w * ((2 * w) + 5)) * ((w * ((w * ((w * ((w * ((2 * w) + 3)) + (-21))) + (-47))) + (-9))) + 24)))) * 18) * (w + 4)) * ((2 * w) + 1)) + (-(((((w * 3) * (w + 2)) * ((2 * w) + 5)) * (w + (-1))) * ((w * ((w * ((w * ((w * ((w * ((w * 8) + 44)) + (-38))) + (-551))) + (-825))) + 30)) + 540)))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def low_block_0_right : Expr :=
   ((3 * ((-3) + (-(2 * w)))) * ((w * ((w * ((w * ((w * ((w * ((w * ((w * ((w * ((w * ((w * 16) + 192)) + 792)) + 888)) + (-2283))) + (-6042))) + (-583))) + 7356)) + 1140)) + (-5364))) + (-432)))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 theorem low_block_0 (m s : ℚ) : value m s low_block_0_left = value m s low_block_0_right :=
   equal_of_coefficients _ _ (by decide +kernel) m s
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def low_1_1_left : Expr :=
   ((((((3 * (((2 * w) + 3) + 2)) * (((2 * w) + 3) + 1)) * (((2 * w) + 1) + 1)) * ((((2 * w) + 1) + 1) + 2)) * ((((2 * w) + 1) + 1) + 1)) * ((((((2 * w) * ((-1) + (-w))) * ((1 + (2 * (w + 1))) + 2)) * (((w + 1) + 1) + (w + 1))) * 6) + ((w + 1) * ((((((1 + (2 * (w + 1))) + 2) * ((w + 1) + 1)) * (((((((2 * w) + 1) + 1) + 1) + (-2)) * ((((((2 * w) + 1) + 1) + 1) + (-2)) + 1)) + ((2 ^ 2) * (((2 * w) + 1) + 1)))) * 6) + (((1 + (2 * (w + 1))) + 4) * ((((w + 1) + 1) * ((((((((2 * w) + 1) + 1) + 1) + (-3)) * ((((((2 * w) + 1) + 1) + 1) + (-3)) + 2)) * ((((((2 * w) + 1) + 1) + 1) + (-3)) + 1)) + (((((((2 * w) + 1) + 1) + 1) + (-2)) * ((((((2 * w) + 1) + 1) + 1) + (-2)) + 1)) * 6))) + (-(((((2 * w) + 3) * 6) * (((((2 * w) + 1) + 2) + 1) + (-2))) * ((((((2 * w) + 1) + 2) + 1) + (-2)) + 1)))))))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def low_1_1_right : Expr :=
   (((((((((2 ^ 2) * (((2 * w) + 3) ^ 2)) * ((w + 1) ^ 2)) * ((w + 1) + 1)) * 4) * 6) * (w + 2)) * ((2 * w) + 5)) * ((w * ((w * ((w * ((2 * w) + 11)) + 9)) + (-8))) + 1))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 theorem low_1_1 (m s : ℚ) : value m s low_1_1_left = value m s low_1_1_right :=
   equal_of_coefficients _ _ (by decide +kernel) m s
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def low_1_2_left : Expr :=
   ((((((3 * (((2 * w) + 3) + 2)) * (((2 * w) + 3) + 1)) * (((2 * w) + 1) + 1)) * ((((2 * w) + 1) + 1) + 1)) * (((((((-1) + (-w)) * ((((2 * (((2 * w) + 3) + 3)) * ((1 + (w + 1)) + 1)) + (((((2 * w) + 1) + 1) + 2) * (((1 + (2 * (w + 1))) + 2) + 2))) + ((2 * ((((2 * w) + 1) + 1) + 2)) * ((1 + (2 * (w + 1))) + 2)))) * (((((((w + 1) + (-2)) * (((w + 1) + (-2)) + 1)) * ((w + 1) + 1)) + ((2 * (w ^ 2)) * (w + 1))) * ((w + 2) + 1)) + ((((w + 1) * ((w + 1) + (-2))) * (((w + 1) + (-2)) + 1)) * ((w + 1) + 1)))) * 6) * 24) + ((((((2 * w) + 3) + 3) * (w + 1)) * ((w + 2) + 1)) * ((((((2 ^ 2) * ((1 + (w + 1)) + 1)) * ((w + 1) + 1)) * ((((((((2 * w) + 1) + 1) + 1) + (-3)) * ((((((2 * w) + 1) + 1) + 1) + (-3)) + 2)) * ((((((2 * w) + 1) + 1) + 1) + (-3)) + 1)) + ((6 * (((((2 * w) + 1) + 1) + 1) + (-2))) * ((((((2 * w) + 1) + 1) + 1) + (-2)) + 1)))) * 24) + (((2 * (1 + (w + 1))) + 4) * ((((w + 1) + 1) * (((((6 * (((((2 * w) + 1) + 1) + 1) + (-4))) * ((((((2 * w) + 1) + 1) + 1) + (-4)) + 3)) * ((((((2 * w) + 1) + 1) + 1) + (-4)) + 2)) * ((((((2 * w) + 1) + 1) + 1) + (-4)) + 1)) + ((((2 * (((((2 * w) + 1) + 1) + 1) + (-3))) * ((((((2 * w) + 1) + 1) + 1) + (-3)) + 2)) * ((((((2 * w) + 1) + 1) + 1) + (-3)) + 1)) * 24))) + (-(((((2 * ((2 * w) + 3)) * 24) * (((((2 * w) + 1) + 2) + 1) + (-3))) * ((((((2 * w) + 1) + 2) + 1) + (-3)) + 2)) * ((((((2 * w) + 1) + 2) + 1) + (-3)) + 1))))))))) * (w + 3))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def low_1_2_right : Expr :=
   ((((((((((2 ^ 3) * w) * ((2 * w) + 3)) * ((w + 1) ^ 2)) * ((w + 1) + 1)) * ((w + 2) + 1)) * 6) * 24) * ((2 * w) + 5)) * ((w * ((w * ((w * ((w * ((w * ((w * ((w * 4) + 52)) + 163)) + (-213))) + (-1799))) + (-2449))) + 6)) + 1212))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 theorem low_1_2 (m s : ℚ) : value m s low_1_2_left = value m s low_1_2_right :=
   equal_of_coefficients _ _ (by decide +kernel) m s
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def low_1_3_left : Expr :=
   (((((((((2 * w) + 3) + 2) * (((2 * w) + 3) + 1)) * (((2 * w) + 1) + 1)) * (w + 3)) * (((((((-1) + (-w)) * (((((2 * w) + 3) + 3) * (((2 * (((2 * w) + 3) + 4)) * ((3 + (2 * (w + 1))) + 2)) + ((3 * ((((2 * w) + 1) + 1) + 1)) * (((1 + (w + 1)) + 1) + 1)))) + ((3 * ((((2 * w) + 1) + 1) + 1)) * (((2 * (((2 * w) + 3) + 3)) * ((1 + (w + 1)) + 1)) + (((((2 * w) + 1) + 1) + 2) * (((1 + (2 * (w + 1))) + 2) + 2)))))) * (((((((((2 * ((w + 1) + (-3))) * (((w + 1) + (-3)) + 2)) * (((w + 1) + (-3)) + 1)) * ((w + 1) + 1)) + ((((w * (w + 1)) * 6) * ((w + 1) + (-2))) * (((w + 1) + (-2)) + 1))) * ((w + 2) + 1)) + (((((w * (w + 1)) * 6) * ((w + 1) + (-2))) * (((w + 1) + (-2)) + 1)) * ((w + 1) + 1))) * ((w + 3) + 1)) + ((((((2 * (w + 1)) * ((w + 1) + (-3))) * (((w + 1) + (-3)) + 2)) * (((w + 1) + (-3)) + 1)) * ((w + 1) + 1)) * ((w + 2) + 1)))) * 24) * 120) + ((((((2 * (((2 * w) + 3) + 4)) * (((2 * w) + 3) + 3)) * (w + 1)) * ((w + 2) + 1)) * ((w + 3) + 1)) * (((((2 * ((3 + (2 * (w + 1))) + 2)) * ((w + 1) + 1)) * (((((6 * (((((2 * w) + 1) + 1) + 1) + (-4))) * ((((((2 * w) + 1) + 1) + 1) + (-4)) + 3)) * ((((((2 * w) + 1) + 1) + 1) + (-4)) + 2)) * ((((((2 * w) + 1) + 1) + 1) + (-4)) + 1)) + ((((2 * 24) * (((((2 * w) + 1) + 1) + 1) + (-3))) * ((((((2 * w) + 1) + 1) + 1) + (-3)) + 2)) * ((((((2 * w) + 1) + 1) + 1) + (-3)) + 1)))) * 120) + ((6 * ((3 + (2 * (w + 1))) + 4)) * ((((w + 1) + 1) * ((((((24 * (((((2 * w) + 1) + 1) + 1) + (-5))) * ((((((2 * w) + 1) + 1) + 1) + (-5)) + 4)) * ((((((2 * w) + 1) + 1) + 1) + (-5)) + 3)) * ((((((2 * w) + 1) + 1) + 1) + (-5)) + 2)) * ((((((2 * w) + 1) + 1) + 1) + (-5)) + 1)) + (((((2 * (((((2 * w) + 1) + 1) + 1) + (-4))) * ((((((2 * w) + 1) + 1) + 1) + (-4)) + 3)) * ((((((2 * w) + 1) + 1) + 1) + (-4)) + 2)) * ((((((2 * w) + 1) + 1) + 1) + (-4)) + 1)) * 120))) + (-((((((2 * ((2 * w) + 3)) * 120) * (((((2 * w) + 1) + 2) + 1) + (-4))) * ((((((2 * w) + 1) + 2) + 1) + (-4)) + 3)) * ((((((2 * w) + 1) + 2) + 1) + (-4)) + 2)) * ((((((2 * w) + 1) + 2) + 1) + (-4)) + 1))))))))) * 45) * (w + 4))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def low_1_3_right : Expr :=
   ((((((((((((2 ^ 4) * w) * 3) * ((w + 1) ^ 2)) * 6) * ((w + 1) + 1)) * ((w + 2) + 1)) * ((w + 3) + 1)) * 24) * 120) * ((2 * w) + 5)) * ((w * ((w * ((w * ((w * ((w * ((w * ((w * ((w * ((w * ((w * 16) + 320)) + 1856)) + 420)) + (-32497))) + (-115425))) + (-113972))) + 115495)) + 248556)) + 17055)) + (-100224)))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 theorem low_1_3 (m s : ℚ) : value m s low_1_3_left = value m s low_1_3_right :=
   equal_of_coefficients _ _ (by decide +kernel) m s
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def low_block_1_left : Expr :=
   ((((((2 * w) + 3) * ((((((((2 ^ 2) * ((2 * (w + 1)) + 1)) * 3) * (((2 * w) + 3) + 1)) * ((2 * (w + 1)) + 3)) + ((((((((2 * w) + 3) * ((w + 1) + 1)) * ((w + 1) + 2)) * 4) * (w + 2)) * ((2 * w) + 5)) * ((w * ((w * ((w * ((2 * w) + 11)) + 9)) + (-8))) + 1))) * (w + 3)) + ((((w * ((w + 1) + 1)) * ((w + 1) + 2)) * ((2 * w) + 5)) * ((w * ((w * ((w * ((w * ((w * ((w * ((w * 4) + 52)) + 163)) + (-213))) + (-1799))) + (-2449))) + 6)) + 1212)))) * 45) * (w + 4)) + ((((((2 * w) * 3) * ((w + 1) + 1)) * ((w + 1) + 2)) * ((2 * w) + 5)) * ((w * ((w * ((w * ((w * ((w * ((w * ((w * ((w * ((w * ((w * 16) + 320)) + 1856)) + 420)) + (-32497))) + (-115425))) + (-113972))) + 115495)) + 248556)) + 17055)) + (-100224))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def low_block_1_right : Expr :=
   ((((3 * ((w + 1) + 1)) * ((w + 1) + 2)) * ((2 * w) + 5)) * ((w * ((w * ((w * ((w * ((w * ((w * ((w * ((w * ((w * ((w * ((w * 32) + 760)) + 6412)) + 23430)) + 25231)) + (-62085))) + (-154669))) + 34565)) + 298062)) + 140670)) + (-34128))) + 25920))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 theorem low_block_1 (m s : ℚ) : value m s low_block_1_left = value m s low_block_1_right :=
   equal_of_coefficients _ _ (by decide +kernel) m s
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def low_2_1_left : Expr :=
   ((((((((((3 * (((2 * w) + 3) + 4)) * (((2 * w) + 3) + 3)) * (((2 * w) + 3) + 2)) * (((2 * w) + 3) + 1)) * (((2 * w) + 1) + 1)) * ((((2 * w) + 1) + 1) + 4)) * ((((2 * w) + 1) + 1) + 3)) * ((((2 * w) + 1) + 1) + 2)) * ((((2 * w) + 1) + 1) + 1)) * (((((((((2 * w) * ((-1) + (-w))) * ((-1) + ((-1) + (-w)))) * ((1 + (2 * (w + 2))) + 2)) * (((w + 1) + 1) + (w + 1))) * 6) * 24) * ((w + 2) + 1)) + (((w + 1) * ((w + 1) + 1)) * ((((((1 + (2 * (w + 2))) + 2) * ((((2 * ((2 * w) + 3)) * (((((((2 * w) + 1) + 3) + 1) + (-2)) * ((((((2 * w) + 1) + 3) + 1) + (-2)) + 1)) + ((2 ^ 2) * (((2 * w) + 1) + 3)))) * 6) + (-(((w + 1) + 1) * (((((((((2 * w) + 1) + 1) + 1) + (-2)) * ((((((2 * w) + 1) + 1) + 1) + (-2)) + 1)) + ((2 ^ 2) * (((2 * w) + 1) + 1))) * 6) + (2 * ((((((((2 * w) + 1) + 1) + 1) + (-3)) * ((((((2 * w) + 1) + 1) + 1) + (-3)) + 2)) * ((((((2 * w) + 1) + 1) + 1) + (-3)) + 1)) + (((((((2 * w) + 1) + 1) + 1) + (-2)) * ((((((2 * w) + 1) + 1) + 1) + (-2)) + 1)) * 6)))))))) * 24) * ((w + 2) + 1)) + (((1 + (2 * (w + 2))) + 4) * ((((((2 * ((2 * w) + 3)) * ((((((((2 * w) + 1) + 3) + 1) + (-3)) * ((((((2 * w) + 1) + 3) + 1) + (-3)) + 2)) * ((((((2 * w) + 1) + 3) + 1) + (-3)) + 1)) + (((((((2 * w) + 1) + 3) + 1) + (-2)) * ((((((2 * w) + 1) + 3) + 1) + (-2)) + 1)) * 6))) * 24) + (-(((w + 1) + 1) * ((((((((((2 * w) + 1) + 1) + 1) + (-3)) * ((((((2 * w) + 1) + 1) + 1) + (-3)) + 2)) * ((((((2 * w) + 1) + 1) + 1) + (-3)) + 1)) + (((((((2 * w) + 1) + 1) + 1) + (-2)) * ((((((2 * w) + 1) + 1) + 1) + (-2)) + 1)) * 6)) * 24) + (((((6 * (((((2 * w) + 1) + 1) + 1) + (-4))) * ((((((2 * w) + 1) + 1) + 1) + (-4)) + 3)) * ((((((2 * w) + 1) + 1) + 1) + (-4)) + 2)) * ((((((2 * w) + 1) + 1) + 1) + (-4)) + 1)) + ((((2 * (((((2 * w) + 1) + 1) + 1) + (-3))) * ((((((2 * w) + 1) + 1) + 1) + (-3)) + 2)) * ((((((2 * w) + 1) + 1) + 1) + (-3)) + 1)) * 24)))))) * ((w + 2) + 1)) + (-((((((2 * ((2 * w) + 3)) * ((2 * (w + 1)) + 3)) * 6) * 24) * (((((2 * w) + 1) + 4) + 1) + (-2))) * ((((((2 * w) + 1) + 4) + 1) + (-2)) + 1)))))))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def low_2_1_right : Expr :=
   (-(((((((((((((2 ^ 4) * (((2 * w) + 3) ^ 2)) * ((w + 1) ^ 2)) * ((2 * (w + 1)) + 3)) * ((w + 2) ^ 2)) * ((w + 1) + 1)) * 6) * 24) * ((w + 2) + 1)) * (w + 3)) * ((2 * w) + 5)) * ((2 * w) + 7)) * ((w * ((w * ((w * ((w * ((w * ((w * 4) + 44)) + 173)) + 290)) + 111)) + (-190))) + (-48))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 theorem low_2_1 (m s : ℚ) : value m s low_2_1_left = value m s low_2_1_right :=
   equal_of_coefficients _ _ (by decide +kernel) m s
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def low_2_2_left : Expr :=
   ((((((((((((2 * w) + 3) + 4) * (((2 * w) + 3) + 3)) * (((2 * w) + 3) + 2)) * (((2 * w) + 3) + 1)) * (((2 * w) + 1) + 1)) * ((((2 * w) + 1) + 1) + 3)) * ((((2 * w) + 1) + 1) + 2)) * ((((2 * w) + 1) + 1) + 1)) * (((((((((-1) + (-w)) * ((-1) + ((-1) + (-w)))) * ((((2 * (((2 * w) + 3) + 5)) * ((1 + (w + 2)) + 1)) + (((((2 * w) + 1) + 1) + 4) * (((1 + (2 * (w + 2))) + 2) + 2))) + (((2 ^ 2) * ((((2 * w) + 1) + 1) + 4)) * ((1 + (2 * (w + 2))) + 2)))) * (((((((w + 1) + (-2)) * (((w + 1) + (-2)) + 1)) * ((w + 1) + 1)) + ((2 * (w ^ 2)) * (w + 1))) * ((w + 2) + 1)) + ((((w + 1) * ((w + 1) + (-2))) * (((w + 1) + (-2)) + 1)) * ((w + 1) + 1)))) * 6) * 24) * 120) + ((((((2 * w) + 3) + 5) * (w + 1)) * ((w + 1) + 1)) * ((((((2 ^ 2) * ((1 + (w + 2)) + 1)) * ((w + 2) + 1)) * ((((2 * ((2 * w) + 3)) * ((((((((2 * w) + 1) + 3) + 1) + (-3)) * ((((((2 * w) + 1) + 3) + 1) + (-3)) + 2)) * ((((((2 * w) + 1) + 3) + 1) + (-3)) + 1)) + ((6 * (((((2 * w) + 1) + 3) + 1) + (-2))) * ((((((2 * w) + 1) + 3) + 1) + (-2)) + 1)))) * 24) + (-(((w + 1) + 1) * ((((((((((2 * w) + 1) + 1) + 1) + (-3)) * ((((((2 * w) + 1) + 1) + 1) + (-3)) + 2)) * ((((((2 * w) + 1) + 1) + 1) + (-3)) + 1)) + ((6 * (((((2 * w) + 1) + 1) + 1) + (-2))) * ((((((2 * w) + 1) + 1) + 1) + (-2)) + 1))) * 24) + (((((6 * (((((2 * w) + 1) + 1) + 1) + (-4))) * ((((((2 * w) + 1) + 1) + 1) + (-4)) + 3)) * ((((((2 * w) + 1) + 1) + 1) + (-4)) + 2)) * ((((((2 * w) + 1) + 1) + 1) + (-4)) + 1)) + ((((2 * (((((2 * w) + 1) + 1) + 1) + (-3))) * ((((((2 * w) + 1) + 1) + 1) + (-3)) + 2)) * ((((((2 * w) + 1) + 1) + 1) + (-3)) + 1)) * 24))))))) * 120) + (((2 * (1 + (w + 2))) + 4) * ((((w + 2) + 1) * ((((2 * ((2 * w) + 3)) * (((((6 * (((((2 * w) + 1) + 3) + 1) + (-4))) * ((((((2 * w) + 1) + 3) + 1) + (-4)) + 3)) * ((((((2 * w) + 1) + 3) + 1) + (-4)) + 2)) * ((((((2 * w) + 1) + 3) + 1) + (-4)) + 1)) + ((((2 * (((((2 * w) + 1) + 3) + 1) + (-3))) * ((((((2 * w) + 1) + 3) + 1) + (-3)) + 2)) * ((((((2 * w) + 1) + 3) + 1) + (-3)) + 1)) * 24))) * 120) + (-(((w + 1) + 1) * (((((((6 * (((((2 * w) + 1) + 1) + 1) + (-4))) * ((((((2 * w) + 1) + 1) + 1) + (-4)) + 3)) * ((((((2 * w) + 1) + 1) + 1) + (-4)) + 2)) * ((((((2 * w) + 1) + 1) + 1) + (-4)) + 1)) + ((((2 * (((((2 * w) + 1) + 1) + 1) + (-3))) * ((((((2 * w) + 1) + 1) + 1) + (-3)) + 2)) * ((((((2 * w) + 1) + 1) + 1) + (-3)) + 1)) * 24)) * 120) + (6 * ((((((24 * (((((2 * w) + 1) + 1) + 1) + (-5))) * ((((((2 * w) + 1) + 1) + 1) + (-5)) + 4)) * ((((((2 * w) + 1) + 1) + 1) + (-5)) + 3)) * ((((((2 * w) + 1) + 1) + 1) + (-5)) + 2)) * ((((((2 * w) + 1) + 1) + 1) + (-5)) + 1)) + (((((2 * (((((2 * w) + 1) + 1) + 1) + (-4))) * ((((((2 * w) + 1) + 1) + 1) + (-4)) + 3)) * ((((((2 * w) + 1) + 1) + 1) + (-4)) + 2)) * ((((((2 * w) + 1) + 1) + 1) + (-4)) + 1)) * 120)))))))) + (-((((((((2 ^ 2) * ((2 * w) + 3)) * ((2 * (w + 1)) + 3)) * 24) * 120) * (((((2 * w) + 1) + 4) + 1) + (-3))) * ((((((2 * w) + 1) + 4) + 1) + (-3)) + 2)) * ((((((2 * w) + 1) + 4) + 1) + (-3)) + 1))))))))) * 15)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def low_2_2_right : Expr :=
   (-(((((((((((((2 ^ 5) * ((2 * w) + 3)) * ((w + 1) ^ 2)) * ((2 * (w + 1)) + 3)) * ((w + 2) ^ 2)) * ((w + 1) + 1)) * ((w + 2) + 1)) * 6) * 24) * 120) * ((2 * w) + 5)) * ((2 * w) + 7)) * ((w * ((w * ((w * ((w * ((w * ((w * ((w * ((w * ((w * 8) + 132)) + 858)) + 2107)) + (-2503))) + (-22917))) + (-36703))) + (-8482))) + 11340)) + (-2160))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 theorem low_2_2 (m s : ℚ) : value m s low_2_2_left = value m s low_2_2_right :=
   equal_of_coefficients _ _ (by decide +kernel) m s
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def low_2_3_left : Expr :=
   (((((((((((2 * w) + 3) + 4) * (((2 * w) + 3) + 3)) * (((2 * w) + 3) + 2)) * (((2 * w) + 3) + 1)) * (((2 * w) + 1) + 1)) * ((((2 * w) + 1) + 1) + 2)) * ((((2 * w) + 1) + 1) + 1)) * (((((((((-1) + (-w)) * ((-1) + ((-1) + (-w)))) * ((((((2 * w) + 3) + 5) * (((2 * (((2 * w) + 3) + 6)) * ((3 + (2 * (w + 2))) + 2)) + ((3 * ((((2 * w) + 1) + 1) + 3)) * (((1 + (w + 2)) + 1) + 1)))) + (((2 * 3) * ((((2 * w) + 1) + 1) + 3)) * (((2 * (((2 * w) + 3) + 5)) * ((1 + (w + 2)) + 1)) + (((((2 * w) + 1) + 1) + 4) * (((1 + (2 * (w + 2))) + 2) + 2))))) + ((((2 * 3) * ((((2 * w) + 1) + 1) + 3)) * ((((2 * w) + 1) + 1) + 4)) * ((1 + (2 * (w + 2))) + 2)))) * (((((((((2 * ((w + 1) + (-3))) * (((w + 1) + (-3)) + 2)) * (((w + 1) + (-3)) + 1)) * ((w + 1) + 1)) + ((((w * 6) * (w + 1)) * ((w + 1) + (-2))) * (((w + 1) + (-2)) + 1))) * ((w + 2) + 1)) + (((((w * 6) * (w + 1)) * ((w + 1) + (-2))) * (((w + 1) + (-2)) + 1)) * ((w + 1) + 1))) * ((w + 3) + 1)) + ((((((2 * (w + 1)) * ((w + 1) + (-3))) * (((w + 1) + (-3)) + 2)) * (((w + 1) + (-3)) + 1)) * ((w + 1) + 1)) * ((w + 2) + 1)))) * 24) * 120) * 720) + ((((((2 * (((2 * w) + 3) + 6)) * (((2 * w) + 3) + 5)) * (w + 1)) * ((w + 1) + 1)) * ((w + 3) + 1)) * (((((2 * ((3 + (2 * (w + 2))) + 2)) * ((w + 2) + 1)) * ((((2 * ((2 * w) + 3)) * (((((6 * (((((2 * w) + 1) + 3) + 1) + (-4))) * ((((((2 * w) + 1) + 3) + 1) + (-4)) + 3)) * ((((((2 * w) + 1) + 3) + 1) + (-4)) + 2)) * ((((((2 * w) + 1) + 3) + 1) + (-4)) + 1)) + ((((2 * 24) * (((((2 * w) + 1) + 3) + 1) + (-3))) * ((((((2 * w) + 1) + 3) + 1) + (-3)) + 2)) * ((((((2 * w) + 1) + 3) + 1) + (-3)) + 1)))) * 120) + (-(((w + 1) + 1) * (((((((6 * (((((2 * w) + 1) + 1) + 1) + (-4))) * ((((((2 * w) + 1) + 1) + 1) + (-4)) + 3)) * ((((((2 * w) + 1) + 1) + 1) + (-4)) + 2)) * ((((((2 * w) + 1) + 1) + 1) + (-4)) + 1)) + ((((2 * 24) * (((((2 * w) + 1) + 1) + 1) + (-3))) * ((((((2 * w) + 1) + 1) + 1) + (-3)) + 2)) * ((((((2 * w) + 1) + 1) + 1) + (-3)) + 1))) * 120) + (6 * ((((((24 * (((((2 * w) + 1) + 1) + 1) + (-5))) * ((((((2 * w) + 1) + 1) + 1) + (-5)) + 4)) * ((((((2 * w) + 1) + 1) + 1) + (-5)) + 3)) * ((((((2 * w) + 1) + 1) + 1) + (-5)) + 2)) * ((((((2 * w) + 1) + 1) + 1) + (-5)) + 1)) + (((((2 * (((((2 * w) + 1) + 1) + 1) + (-4))) * ((((((2 * w) + 1) + 1) + 1) + (-4)) + 3)) * ((((((2 * w) + 1) + 1) + 1) + (-4)) + 2)) * ((((((2 * w) + 1) + 1) + 1) + (-4)) + 1)) * 120)))))))) * 720) + ((6 * ((3 + (2 * (w + 2))) + 4)) * ((((w + 2) + 1) * ((((2 * ((2 * w) + 3)) * ((((((24 * (((((2 * w) + 1) + 3) + 1) + (-5))) * ((((((2 * w) + 1) + 3) + 1) + (-5)) + 4)) * ((((((2 * w) + 1) + 3) + 1) + (-5)) + 3)) * ((((((2 * w) + 1) + 3) + 1) + (-5)) + 2)) * ((((((2 * w) + 1) + 3) + 1) + (-5)) + 1)) + (((((2 * (((((2 * w) + 1) + 3) + 1) + (-4))) * ((((((2 * w) + 1) + 3) + 1) + (-4)) + 3)) * ((((((2 * w) + 1) + 3) + 1) + (-4)) + 2)) * ((((((2 * w) + 1) + 3) + 1) + (-4)) + 1)) * 120))) * 720) + (-(((w + 1) + 1) * ((((((((24 * (((((2 * w) + 1) + 1) + 1) + (-5))) * ((((((2 * w) + 1) + 1) + 1) + (-5)) + 4)) * ((((((2 * w) + 1) + 1) + 1) + (-5)) + 3)) * ((((((2 * w) + 1) + 1) + 1) + (-5)) + 2)) * ((((((2 * w) + 1) + 1) + 1) + (-5)) + 1)) + (((((2 * (((((2 * w) + 1) + 1) + 1) + (-4))) * ((((((2 * w) + 1) + 1) + 1) + (-4)) + 3)) * ((((((2 * w) + 1) + 1) + 1) + (-4)) + 2)) * ((((((2 * w) + 1) + 1) + 1) + (-4)) + 1)) * 120)) * 720) + (24 * (((((((120 * (((((2 * w) + 1) + 1) + 1) + (-6))) * ((((((2 * w) + 1) + 1) + 1) + (-6)) + 5)) * ((((((2 * w) + 1) + 1) + 1) + (-6)) + 4)) * ((((((2 * w) + 1) + 1) + 1) + (-6)) + 3)) * ((((((2 * w) + 1) + 1) + 1) + (-6)) + 2)) * ((((((2 * w) + 1) + 1) + 1) + (-6)) + 1)) + ((((((2 * (((((2 * w) + 1) + 1) + 1) + (-5))) * ((((((2 * w) + 1) + 1) + 1) + (-5)) + 4)) * ((((((2 * w) + 1) + 1) + 1) + (-5)) + 3)) * ((((((2 * w) + 1) + 1) + 1) + (-5)) + 2)) * ((((((2 * w) + 1) + 1) + 1) + (-5)) + 1)) * 720)))))))) + (-(((((((((2 ^ 2) * ((2 * w) + 3)) * ((2 * (w + 1)) + 3)) * 120) * 720) * (((((2 * w) + 1) + 4) + 1) + (-4))) * ((((((2 * w) + 1) + 4) + 1) + (-4)) + 3)) * ((((((2 * w) + 1) + 4) + 1) + (-4)) + 2)) * ((((((2 * w) + 1) + 4) + 1) + (-4)) + 1))))))))) * 135)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def low_2_3_right : Expr :=
   (-(((((((((((((((2 ^ 5) * 3) * ((2 * w) + 3)) * 6) * ((w + 1) ^ 2)) * ((2 * (w + 1)) + 3)) * ((w + 2) ^ 2)) * ((w + 1) + 1)) * ((w + 2) + 1)) * ((w + 3) + 1)) * 24) * 120) * 720) * ((2 * w) + 7)) * ((w * ((w * ((w * ((w * ((w * ((w * ((w * ((w * ((w * ((w * ((w * 32) + 656)) + 5376)) + 12024)) + (-78318))) + (-512043))) + (-938441))) + (-299))) + 1339131)) + 137862)) + (-936900))) + (-38880))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 theorem low_2_3 (m s : ℚ) : value m s low_2_3_left = value m s low_2_3_right :=
   equal_of_coefficients _ _ (by decide +kernel) m s
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def low_block_2_left : Expr :=
   (((((((((((((((2 ^ 2) * 3) * ((2 * (w + 1)) + 3)) * ((w + 1) + 1)) * ((2 * (w + 1)) + 1)) * (((2 * w) + 3) + 3)) * (((2 * w) + 3) + 2)) * (((2 * w) + 3) + 1)) * ((2 * (w + 2)) + 3)) + (-(((((((((2 * w) + 3) * ((w + 2) ^ 2)) * ((w + 2) + 1)) * ((w + 2) + 2)) * (w + 3)) * ((2 * w) + 5)) * ((2 * w) + 7)) * ((w * ((w * ((w * ((w * ((w * ((w * 4) + 44)) + 173)) + 290)) + 111)) + (-190))) + (-48))))) * 15) + (-((((((3 * ((w + 2) ^ 2)) * ((w + 2) + 1)) * ((w + 2) + 2)) * ((2 * w) + 5)) * ((2 * w) + 7)) * ((w * ((w * ((w * ((w * ((w * ((w * ((w * ((w * ((w * 8) + 132)) + 858)) + 2107)) + (-2503))) + (-22917))) + (-36703))) + (-8482))) + 11340)) + (-2160))))) * 135) + (-((((((3 * ((w + 2) ^ 2)) * ((w + 2) + 1)) * ((w + 2) + 2)) * ((2 * w) + 7)) * 15) * ((w * ((w * ((w * ((w * ((w * ((w * ((w * ((w * ((w * ((w * ((w * 32) + 656)) + 5376)) + 12024)) + (-78318))) + (-512043))) + (-938441))) + (-299))) + 1339131)) + 137862)) + (-936900))) + (-38880))))) * (w + 4))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def low_block_2_right : Expr :=
   (-((((((3 * ((w + 2) ^ 2)) * ((w + 2) + 1)) * ((w + 2) + 2)) * ((2 * w) + 7)) * 15) * ((w * ((w * ((w * ((w * ((w * ((w * ((w * ((w * ((w * ((w * ((w * ((w * 32) + 928)) + 12032)) + 81696)) + 281610)) + 325290)) + (-735695))) + (-2408671))) + (-1467617))) + 323517)) + (-2754882))) + (-4416120))) + (-1095120))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 theorem low_block_2 (m s : ℚ) : value m s low_block_2_left = value m s low_block_2_right :=
   equal_of_coefficients _ _ (by decide +kernel) m s
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def high_1_0_left : Expr :=
   ((((4 * ((4 * (w + 1)) + 1)) * 24) * (((((((w * 2) + 1) + ((w + 1) * 2)) + 2) * (1 + (2 * (((w * 2) + 1) + 1)))) * ((w + 1) + 1)) + (((((w * 2) + 1) + ((w + 1) * 2)) + 4) * (((w + 1) + 1) + (-(((w * 2) + 3) * (((w * 2) + 1) + 2))))))) * (w + 2))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def high_1_0_right : Expr :=
   (((2 * ((w + 1) + 1)) * 48) * ((4 * w) + 5))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 theorem high_1_0 (m s : ℚ) : value m s high_1_0_left = value m s high_1_0_right :=
   equal_of_coefficients _ _ (by decide +kernel) m s
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def high_2_0_left : Expr :=
   (((((((4 * ((4 * (w + 1)) + 3)) * ((4 * (w + 1)) + 2)) * ((4 * (w + 1)) + 1)) * 720) * (((((((w * 2) + 1) + (2 * (w + 2))) + 2) * ((((((((((w * 2) + 1) + 3) + 1) + (-2)) * ((((((w * 2) + 1) + 3) + 1) + (-2)) + 1)) * 6) + ((((2 ^ 2) * (((((w * 2) + 1) + 3) + 1) + (-3))) * ((((((w * 2) + 1) + 3) + 1) + (-3)) + 2)) * ((((((w * 2) + 1) + 3) + 1) + (-3)) + 1))) * ((w * 2) + 3)) + (-((6 * ((w + 1) + 1)) * ((1 + (2 * (((w * 2) + 1) + 1))) + 2))))) * ((w + 2) + 1)) + (((((w * 2) + 1) + (2 * (w + 2))) + 4) * (((6 * ((((w * 2) + 3) * ((((w * 2) + 1) + 3) + ((((((w * 2) + 1) + 3) + 1) + (-2)) * ((((((w * 2) + 1) + 3) + 1) + (-2)) + 1)))) + (-((w + 1) + 1)))) * ((w + 2) + 1)) + (-(((((2 * ((w * 2) + 3)) * (((w + 1) * 2) + 3)) * (((((w * 2) + 1) + 4) + 1) + (-3))) * ((((((w * 2) + 1) + 4) + 1) + (-3)) + 2)) * ((((((w * 2) + 1) + 4) + 1) + (-3)) + 1))))))) * (w + 3)) * ((w * 2) + 5))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def high_2_0_right : Expr :=
   ((((((((((2 ^ 2) * (w + 2)) * 6) * ((w * 2) + 3)) * (((w + 1) * 2) + 3)) * ((w + 2) + 1)) * 2880) * ((4 * w) + 5)) * ((4 * w) + 7)) * ((w * ((4 * w) + 10)) + 3))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 theorem high_2_0 (m s : ℚ) : value m s high_2_0_left = value m s high_2_0_right :=
   equal_of_coefficients _ _ (by decide +kernel) m s
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def high_2_1_left : Expr :=
   (((((((((4 ^ 2) * ((w + 1) + 1)) * ((4 * (w + 1)) + 3)) * ((4 * (w + 1)) + 2)) * ((4 * (w + 1)) + 1)) * 120) * ((((2 * (((((w * 2) + 1) + 1) + (2 * (w + 2))) + 2)) * ((((((w * 2) + 1) + 3) + ((((((w * 2) + 1) + 3) + 1) + (-2)) * ((((((w * 2) + 1) + 3) + 1) + (-2)) + 1))) * ((w * 2) + 3)) + (-((w + 1) + 1)))) * ((w + 2) + 1)) + ((((w * 2) + 3) * (((((w * 2) + 1) + 1) + (2 * (w + 2))) + 4)) * (((1 + (2 * (((w * 2) + 1) + 3))) * ((w + 2) + 1)) + (-(((((w + 1) * 2) + 3) * (((((w * 2) + 1) + 4) + 1) + (-2))) * ((((((w * 2) + 1) + 4) + 1) + (-2)) + 1))))))) * (w + 3)) * ((w * 2) + 5))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def high_2_1_right : Expr :=
   ((((((((((2 ^ 2) * (((w * 2) + 1) + 1)) * (w + 2)) * ((w * 2) + 3)) * (((w + 1) * 2) + 3)) * ((w + 2) + 1)) * 960) * ((4 * w) + 5)) * ((4 * w) + 7)) * ((4 * w) + 9))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 theorem high_2_1 (m s : ℚ) : value m s high_2_1_left = value m s high_2_1_right :=
   equal_of_coefficients _ _ (by decide +kernel) m s
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def high_2_2_left : Expr :=
   ((((((((((4 ^ 2) * ((4 * (w + 1)) + 5)) * ((w + 1) + 1)) * ((4 * (w + 1)) + 3)) * ((4 * (w + 1)) + 2)) * ((4 * (w + 1)) + 1)) * 24) * ((((((((w * 2) + 1) + 2) + (2 * (w + 2))) + 2) * (1 + (2 * (((w * 2) + 1) + 3)))) * ((w + 2) + 1)) + ((((((w * 2) + 1) + 2) + (2 * (w + 2))) + 4) * (((w + 2) + 1) + (-((((w + 1) * 2) + 3) * (((w * 2) + 1) + 4))))))) * (w + 3)) * ((w * 2) + 5))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def high_2_2_right : Expr :=
   ((((((((2 * (((w * 2) + 1) + 2)) * (w + 2)) * (((w + 1) * 2) + 3)) * ((w + 2) + 1)) * 384) * ((4 * w) + 5)) * ((4 * w) + 7)) * ((4 * w) + 9))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 theorem high_2_2 (m s : ℚ) : value m s high_2_2_left = value m s high_2_2_right :=
   equal_of_coefficients _ _ (by decide +kernel) m s
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def high_block_2_left : Expr :=
   (((2880 * ((w * ((w * 4) + 10)) + 3)) + ((((w * 2) + 1) * 960) * ((w * 4) + 9))) + ((((w * 2) + 1) * ((w * 4) + 9)) * 384))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def high_block_2_right : Expr :=
   (768 * ((w * ((w * 29) + 76)) + 27))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 theorem high_block_2 (m s : ℚ) : value m s high_block_2_left = value m s high_block_2_right :=
   equal_of_coefficients _ _ (by decide +kernel) m s
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def lower_identity_left : Expr :=
   ((((((((((((((((2 ^ 2) * 4) * (w + 4)) * 5) * ((2 * w) + 5)) * ((2 * w) + 3)) * ((((((((-14529715200)
     + (w * ((-94557657600)
@@ -3661,8 +3240,6 @@ private def lower_identity_left : Expr :=
     + (w * ((-109080)
     + (w * (-3608)))))))))))))))))))))) * ((2 * w) + 5)) * ((w * ((w * ((w * ((w * ((w * ((w * ((w * ((w * ((w * ((w * ((w * 32) + 760)) + 6412)) + 23430)) + 25231)) + (-62085))) + (-154669))) + 34565)) + 298062)) + 140670)) + (-34128))) + 25920))) * 135) + (-(((((((((((3 * (((w * ((3 * w) + 10)) * ((3 * w) + 11)) * ((((34 * (w ^ 3)) + (235 * (w ^ 2))) + (530 * w)) + 389))) * 2) * 18) * ((w + 1) ^ 2)) * ((w + 2) ^ 3)) * (w + 3)) * ((2 * w) + 1)) * 45) * ((2 * w) + 3)) * ((2 * w) + 7)) * ((w * ((w * ((w * ((w * ((w * ((w * ((w * ((w * ((w * ((w * ((w * ((w * 32) + 928)) + 12032)) + 81696)) + 281610)) + 325290)) + (-735695))) + (-2408671))) + (-1467617))) + 323517)) + (-2754882))) + (-4416120))) + (-1095120)))))) * (((((2 * w) + 1) + 1) + 2) + (-4))) * ((((((2 * w) + 1) + 1) + 2) + (-4)) + 1)) * 6) * ((w + 1) + 1)) * ((w + 2) + 1)) * ((w + 3) + 1)) * 12) * (((2 * w) + 4) + 2)) * 24)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def lower_identity_right : Expr :=
   (((((18 * (w + 2)) * ((2 * w) + 1)) * 45) * 135) * (((((((((((((3 * w) * (w + 3)) * (w + 4)) * 5) * ((2 * w) + 3)) * 8) * (((2 * w) + 3) + 3)) * (((2 * w) + 3) + 2)) * (((2 * w) + 3) + 1)) * (((((((((2 * ((w + 1) + (-3))) * (((w + 1) + (-3)) + 2)) * (((w + 1) + (-3)) + 1)) * ((w + 1) + 1)) + ((((w * (w + 1)) * 6) * ((w + 1) + (-2))) * (((w + 1) + (-2)) + 1))) * ((w + 2) + 1)) + (((((w * (w + 1)) * 6) * ((w + 1) + (-2))) * (((w + 1) + (-2)) + 1)) * ((w + 1) + 1))) * ((w + 3) + 1)) + ((((((2 * (w + 1)) * ((w + 1) + (-3))) * (((w + 1) + (-3)) + 2)) * (((w + 1) + (-3)) + 1)) * ((w + 1) + 1)) * ((w + 2) + 1)))) * (((-4184557977600) + (4 * ((-7166885806080) + (4 * (4729214730240 + (4 * (159227228160 + (4 * ((-294376642560) + (4 * (1291530240 + (4 * 3228825600))))))))))))
     + (w * (((-45747039098880) + (4 * ((-47896953167232) + (4 * (37131895495584 + (4 * (576987069456 + (4 * ((-2356774731688) + (4 * (49825070420 + (4 * (30593677568 + (4 * ((-1474867048) + (4 * ((-45917560) + (4 * 7787780))))))))))))))))))
@@ -3707,13 +3284,9 @@ private def lower_identity_right : Expr :=
     + (w * (((-2657402880) + (4 * (2237456384 + (4 * ((-450748416) + (4 * 65536))))))
     + (w * ((-45121536) + (4 * (37601280 + (4 * (-7520256))))))))))))))))))))))))))))))))))))))))))))))))))))))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 theorem lower_identity (m s : ℚ) : value m s lower_identity_left = value m s lower_identity_right :=
   equal_of_coefficients _ _ (by decide +kernel) m s
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def upper_identity_left : Expr :=
   ((((((((((((((((w + 2) * (((3 * ((((((((6 * 2) * w) * (((-4184557977600) + (((2 * w) + 1) * ((-7166885806080) + (((2 * w) + 1) * (4729214730240 + (((2 * w) + 1) * (159227228160 + (((2 * w) + 1) * ((-294376642560) + (((2 * w) + 1) * (1291530240 + (((2 * w) + 1) * 3228825600))))))))))))
     + (w * (((-45747039098880) + (((2 * w) + 1) * ((-47896953167232) + (((2 * w) + 1) * (37131895495584 + (((2 * w) + 1) * (576987069456 + (((2 * w) + 1) * ((-2356774731688) + (((2 * w) + 1) * (49825070420 + (((2 * w) + 1) * (30593677568 + (((2 * w) + 1) * ((-1474867048) + (((2 * w) + 1) * ((-45917560) + (((2 * w) + 1) * 7787780))))))))))))))))))
@@ -3768,8 +3341,6 @@ private def upper_identity_left : Expr :=
     + (w * ((-109080)
     + (w * (-3608)))))))))))))))))))))) * 48) + (((((((((w * ((3 * w) + 10)) * ((3 * w) + 11)) * ((((34 * (w ^ 3)) + (235 * (w ^ 2))) + (530 * w)) + 389)) * 3) * ((2 * w) + 3)) * ((w + 2) ^ 2)) * 768) * ((w * 4) + 7)) * ((w * ((w * 29) + 76)) + 27)))))) * (((w + 2) + 1) ^ 2)) * ((((w + 2) + 1) + 1) ^ 2)) * (((2 * ((w + 2) + 1)) + (-1)) ^ 2)) * ((2 * ((w + 2) + 1)) + 1)) * ((3 * ((w + 2) + 1)) + 1)) * ((3 * ((w + 2) + 1)) + 2)) * ((3 * ((w + 1) + 2)) + 1)) * ((3 * ((w + 1) + 2)) + 2)) * ((2 * ((w + 1) + 2)) + (-1))) * ((w + 2) + (-1))) * (((2 * (w + 2)) + (-1)) ^ 2)) * ((2 * (w + 2)) + 1)) * ((3 * (w + 2)) + 1)) * ((3 * (w + 2)) + 2))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def upper_identity_right : Expr :=
   (((((((((((((((((((((2 * w) * ((2 * w) + 1)) * 12) * ((2 * w) + 3)) * ((2 * w) + 5)) * (((2 * w) + 1) + (-3))) * (((2 * w) + 1) + (-2))) * (((2 * w) + ((2 * w) + 1)) + 2)) * (4 ^ 2)) * ((w + 4) ^ 2)) * (w + 3)) * (((2 * w) + 1) + 1)) * (((2 * w) + 1) + 2)) * (w + 1)) * ((4 * (w + 1)) + 6)) * ((4 * (w + 1)) + 5)) * ((w + 1) + 1)) * ((4 * (w + 1)) + 3)) * ((4 * (w + 1)) + 2)) * ((4 * (w + 1)) + 1)) * (((((((((((((((((((w * ((3 * w) + 10)) * ((3 * w) + 11)) * ((((34 * (w ^ 3)) + (235 * (w ^ 2))) + (530 * w)) + 389)) * 3) * (w + 2)) * ((7 * (((w + 2) + 1) ^ 2)) + (-1))) * ((4 * (w + 1)) + 10)) * ((4 * (w + 1)) + 9)) * ((4 * (w + 1)) + 8)) * ((4 * (w + 1)) + 7)) * ((3 * ((w + 1) + 2)) + 1)) * ((3 * ((w + 1) + 2)) + 2)) * ((2 * ((w + 1) + 2)) + (-1))) * ((w + 2) + (-1))) * (((2 * (w + 2)) + (-1)) ^ 2)) * ((2 * (w + 2)) + 1)) * ((3 * (w + 2)) + 1)) * ((3 * (w + 2)) + 2)) + ((((((((((w + 2) + 1) + 1) ^ 2) * (((2 * ((w + 2) + 1)) + (-1)) ^ 2)) * ((2 * ((w + 2) + 1)) + 1)) * ((3 * ((w + 2) + 1)) + 1)) * ((3 * ((w + 2) + 1)) + 2)) * ((((((-145297152)
     + (w * ((-526261680)
@@ -3783,13 +3354,9 @@ private def upper_identity_right : Expr :=
     + (w * ((-109080)
     + (w * (-3608))))))))))))))))))))) * ((3 * ((w + 1) + 2)) + 1)) * ((3 * ((w + 1) + 2)) + 2)) * ((2 * ((w + 1) + 2)) + (-1))) + (-((((((((((w * ((3 * w) + 10)) * ((3 * w) + 11)) * ((((34 * (w ^ 3)) + (235 * (w ^ 2))) + (530 * w)) + 389)) * 4) * (((w + 1) + 2) ^ 2)) * ((4 * ((w + 1) + 2)) + (-1))) * ((4 * ((w + 1) + 2)) + 1)) * ((4 * ((w + 1) + 2)) + 2)) * (((w + 1) + 2) + (-1))) * ((2 * ((w + 1) + 2)) + 1))))) * ((((w + 2) ^ 2) * 7) + (-1)))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 theorem upper_identity (m s : ℚ) : value m s upper_identity_left = value m s upper_identity_right :=
   equal_of_coefficients _ _ (by decide +kernel) m s
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def factor_width_left : Expr :=
   (((((((((-14529715200)
     + (w * ((-94557657600)
@@ -3807,8 +3374,6 @@ private def factor_width_left : Expr :=
     + (w * ((-4006912)
     + (w * (-116736))))))))))))))))))))))))))))) * 3) * ((3 * ((w + 1) + 2)) + 1)) * ((3 * ((w + 1) + 2)) + 2)) * ((2 * ((w + 1) + 2)) + (-1))) * ((3 * (w + 2)) + 1)) * ((3 * (w + 2)) + 2)) * ((2 * (w + 2)) + (-1)))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def factor_width_right : Expr :=
   (((((((4 * ((((((-145297152)
     + (w * ((-526261680)
@@ -3822,23 +3387,15 @@ private def factor_width_right : Expr :=
     + (w * ((-109080)
     + (w * (-3608))))))))))))))))))))) * ((3 * ((w + 1) + 2)) + 1)) * ((3 * ((w + 1) + 2)) + 2)) * ((2 * ((w + 1) + 2)) + (-1))) + (-((((((((((w * ((3 * w) + 10)) * ((3 * w) + 11)) * ((((34 * (w ^ 3)) + (235 * (w ^ 2))) + (530 * w)) + 389)) * 4) * (((w + 1) + 2) ^ 2)) * ((4 * ((w + 1) + 2)) + (-1))) * ((4 * ((w + 1) + 2)) + 1)) * ((4 * ((w + 1) + 2)) + 2)) * (((w + 1) + 2) + (-1))) * ((2 * ((w + 1) + 2)) + 1))))) * ((w + 2) ^ 2)) * ((4 * (w + 2)) + (-1))) * ((4 * (w + 2)) + 1)) * ((4 * (w + 2)) + 2)) * ((w + 2) + (-1))) * ((2 * (w + 2)) + 1))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 theorem factor_width (m s : ℚ) : value m s factor_width_left = value m s factor_width_right :=
   equal_of_coefficients _ _ (by decide +kernel) m s
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def forcing_step_left : Expr :=
   ((((((((4 * (w + 1)) + 10) * ((4 * (w + 1)) + 9)) * ((4 * (w + 1)) + 8)) * ((4 * (w + 1)) + 7)) * (((w + 2) + 2) ^ 2)) * (((2 * (w + 2)) + 3) ^ 2)) * ((2 * (w + 2)) + 1))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
 private def forcing_step_right : Expr :=
   (((((((((w + 2) + 1) * 4) * ((((w + 2) + 1) + 1) ^ 2)) * ((2 * ((w + 2) + 1)) + (-1))) * (((2 * ((w + 2) + 1)) + 1) ^ 2)) * ((((w + 2) + 1) * 4) + (-1))) * ((((w + 2) + 1) * 4) + 1)) * ((((w + 2) + 1) * 4) + 2))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 theorem forcing_step (m s : ℚ) : value m s forcing_step_left = value m s forcing_step_right :=
   equal_of_coefficients _ _ (by decide +kernel) m s
 
@@ -3856,8 +3413,6 @@ def width0Num (m s : ℚ) : ℚ :=
 def width0Den (m s : ℚ) : ℚ :=
   2*s*(m + 1)*(s + 1)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 6000000 in
 theorem bin_width_0 {m s : ℚ} (hm : 2 ≤ m) (hs : 4 ≤ s) (upper : s ≤ 2*m) :
     weightQ m s 0 0 * bQ m s 0 * complement m s =
       width0Num m s / width0Den m s := by
@@ -3879,8 +3434,6 @@ def width1Num (m s : ℚ) : ℚ :=
 def width1Den (m s : ℚ) : ℚ :=
   2*s*(m + 2)*(2*m + 3)*(s + 1)*(s + 2)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 6000000 in
 theorem bin_width_1 {m s : ℚ} (hm : 2 ≤ m) (hs : 4 ≤ s) (upper : s ≤ 2*m) :
     weightQ m s 1 0 * bQ m s 1 * complement m s =
       width1Num m s / width1Den m s := by
@@ -3902,8 +3455,6 @@ def width2Num (m s : ℚ) : ℚ :=
 def width2Den (m s : ℚ) : ℚ :=
   4*s*(m + 3)*(2*m + 5)*(s + 1)*(s + 2)*(s + 3)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 6000000 in
 theorem bin_width_2 {m s : ℚ} (hm : 2 ≤ m) (hs : 4 ≤ s) (upper : s ≤ 2*m) :
     weightQ m s 2 0 * bQ m s 2 * complement m s =
       width2Num m s / width2Den m s := by
@@ -3925,8 +3476,6 @@ end
 section
 namespace A181198Reduction.Certificate
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 /-- The second interior identity holds up to and including the last common
 rank. Only denominators are cancelled in the three individual width steps. -/
 theorem actual_binomial {m s : ℚ} (hm : 2 ≤ m) (hs : 4 ≤ s) (upper : s ≤ 2*m) :
@@ -4287,8 +3836,6 @@ end
 section
 namespace A181198Reduction.Boundary
 
-set_option maxHeartbeats 6000000 in
-set_option maxRecDepth 20000 in
 private theorem low_0_1 {m : ℚ} (hm : 2 ≤ m) :
     lowTerm m 0 1 = (-m*(2*m + 3)*(4*m^3 + 12*m^2 + 5*m - 8)) / (m + 2) := by
   have mp : 0 < m := by linarith
@@ -4298,8 +3845,6 @@ private theorem low_0_1 {m : ℚ} (hm : 2 ≤ m) :
   all_goals simp only [sub_eq_add_neg]
   all_goals exact A181198Reduction.Certificate.Polynomial.Tables.low_0_1 m m
 
-set_option maxHeartbeats 6000000 in
-set_option maxRecDepth 20000 in
 private theorem low_0_2 {m : ℚ} (hm : 2 ≤ m) :
     lowTerm m 0 2 = (-m*(2*m + 3)*(2*m + 5)*(2*m^5 + 3*m^4 - 21*m^3 - 47*m^2 - 9*m + 24)) / (3*(m + 1)*(m + 2)*(m + 3)) := by
   have mp : 0 < m := by linarith
@@ -4309,8 +3854,6 @@ private theorem low_0_2 {m : ℚ} (hm : 2 ≤ m) :
   all_goals simp only [sub_eq_add_neg]
   all_goals exact A181198Reduction.Certificate.Polynomial.Tables.low_0_2 m m
 
-set_option maxHeartbeats 6000000 in
-set_option maxRecDepth 20000 in
 private theorem low_0_3 {m : ℚ} (hm : 2 ≤ m) :
     lowTerm m 0 3 = (-m*(m - 1)*(2*m + 3)*(2*m + 5)*(8*m^6 + 44*m^5 - 38*m^4 - 551*m^3 - 825*m^2 + 30*m + 540)) / (18*(m + 1)*(m + 3)*(m + 4)*(2*m + 1)) := by
   have mp : 0 < m := by linarith
@@ -4331,8 +3874,6 @@ theorem low_block_0 {m : ℚ} (hm : 2 ≤ m) :
   simp only [sub_eq_add_neg]
   exact A181198Reduction.Certificate.Polynomial.Tables.low_block_0 m m
 
-set_option maxHeartbeats 6000000 in
-set_option maxRecDepth 20000 in
 private theorem low_1_1 {m : ℚ} (hm : 2 ≤ m) :
     lowTerm m 1 1 = (4*(m + 1)*(m + 2)*(2*m + 3)^2*(2*m + 5)*(2*m^4 + 11*m^3 + 9*m^2 - 8*m + 1)) / (3) := by
   have mp : 0 < m := by linarith
@@ -4342,8 +3883,6 @@ private theorem low_1_1 {m : ℚ} (hm : 2 ≤ m) :
   all_goals simp only [sub_eq_add_neg]
   all_goals exact A181198Reduction.Certificate.Polynomial.Tables.low_1_1 m m
 
-set_option maxHeartbeats 6000000 in
-set_option maxRecDepth 20000 in
 private theorem low_1_2 {m : ℚ} (hm : 2 ≤ m) :
     lowTerm m 1 2 = (m*(m + 1)*(2*m + 3)*(2*m + 5)*(4*m^7 + 52*m^6 + 163*m^5 - 213*m^4 - 1799*m^3 - 2449*m^2 + 6*m + 1212)) / (3*(m + 3)) := by
   have mp : 0 < m := by linarith
@@ -4353,8 +3892,6 @@ private theorem low_1_2 {m : ℚ} (hm : 2 ≤ m) :
   all_goals simp only [sub_eq_add_neg]
   all_goals exact A181198Reduction.Certificate.Polynomial.Tables.low_1_2 m m
 
-set_option maxHeartbeats 6000000 in
-set_option maxRecDepth 20000 in
 private theorem low_1_3 {m : ℚ} (hm : 2 ≤ m) :
     lowTerm m 1 3 = (2*m*(m + 1)*(2*m + 5)*(16*m^10 + 320*m^9 + 1856*m^8 + 420*m^7 - 32497*m^6 - 115425*m^5 - 113972*m^4 + 115495*m^3 + 248556*m^2 + 17055*m - 100224)) / (45*(m + 3)*(m + 4)) := by
   have mp : 0 < m := by linarith
@@ -4375,8 +3912,6 @@ theorem low_block_1 {m : ℚ} (hm : 2 ≤ m) :
   simp only [sub_eq_add_neg]
   exact A181198Reduction.Certificate.Polynomial.Tables.low_block_1 m m
 
-set_option maxHeartbeats 6000000 in
-set_option maxRecDepth 20000 in
 private theorem low_2_1 {m : ℚ} (hm : 2 ≤ m) :
     lowTerm m 2 1 = (-2*(m + 1)*(m + 2)^2*(m + 3)*(2*m + 3)^2*(2*m + 5)*(2*m + 7)*(4*m^6 + 44*m^5 + 173*m^4 + 290*m^3 + 111*m^2 - 190*m - 48)) / (3) := by
   have mp : 0 < m := by linarith
@@ -4386,8 +3921,6 @@ private theorem low_2_1 {m : ℚ} (hm : 2 ≤ m) :
   all_goals simp only [sub_eq_add_neg]
   all_goals exact A181198Reduction.Certificate.Polynomial.Tables.low_2_1 m m
 
-set_option maxHeartbeats 6000000 in
-set_option maxRecDepth 20000 in
 private theorem low_2_2 {m : ℚ} (hm : 2 ≤ m) :
     lowTerm m 2 2 = (-2*(m + 1)*(m + 2)^2*(2*m + 3)*(2*m + 5)*(2*m + 7)*(8*m^9 + 132*m^8 + 858*m^7 + 2107*m^6 - 2503*m^5 - 22917*m^4 - 36703*m^3 - 8482*m^2 + 11340*m - 2160)) / (15) := by
   have mp : 0 < m := by linarith
@@ -4397,8 +3930,6 @@ private theorem low_2_2 {m : ℚ} (hm : 2 ≤ m) :
   all_goals simp only [sub_eq_add_neg]
   all_goals exact A181198Reduction.Certificate.Polynomial.Tables.low_2_2 m m
 
-set_option maxHeartbeats 6000000 in
-set_option maxRecDepth 20000 in
 private theorem low_2_3 {m : ℚ} (hm : 2 ≤ m) :
     lowTerm m 2 3 = (-2*(m + 1)*(m + 2)^2*(2*m + 3)*(2*m + 7)*(32*m^11 + 656*m^10 + 5376*m^9 + 12024*m^8 - 78318*m^7 - 512043*m^6 - 938441*m^5 - 299*m^4 + 1339131*m^3 + 137862*m^2 - 936900*m - 38880)) / (135) := by
   have mp : 0 < m := by linarith
@@ -4426,8 +3957,6 @@ theorem high_block_0 {m : ℚ} (hm : 2 ≤ m) :
   have mp : 0 < m := by linarith
   norm_num [highBlock,Finset.sum_range_succ,high0]
 
-set_option maxHeartbeats 6000000 in
-set_option maxRecDepth 20000 in
 private theorem high_1_0 {m : ℚ} (hm : 2 ≤ m) :
     highTerm m 1 0 = (48*(m + 1)*(4*m + 5)) / ((m + 2)*(2*m + 1)*(2*m + 3)) := by
   have mp : 0 < m := by linarith
@@ -4437,8 +3966,6 @@ private theorem high_1_0 {m : ℚ} (hm : 2 ≤ m) :
   all_goals simp only [sub_eq_add_neg]
   all_goals exact A181198Reduction.Certificate.Polynomial.Tables.high_1_0 m m
 
-set_option maxHeartbeats 6000000 in
-set_option maxRecDepth 20000 in
 private theorem high_1_1 {m : ℚ} (hm : 2 ≤ m) :
     highTerm m 1 1 = 0 := by
   have mp : 0 < m := by linarith
@@ -4455,11 +3982,6 @@ theorem high_block_1 {m : ℚ} (hm : 2 ≤ m) :
   have mp : 0 < m := by linarith
   norm_num [highBlock,Finset.sum_range_succ,high1,high_1_0 hm,high_1_1 hm]
 
-
-
-
-set_option maxHeartbeats 6000000 in
-set_option maxRecDepth 20000 in
 private theorem high_2_0 {m : ℚ} (hm : 2 ≤ m) :
     highTerm m 2 0 = (2880*(m + 1)*(m + 2)*(4*m + 5)*(4*m + 7)*(4*m^2 + 10*m + 3)) / ((m + 3)*(2*m + 1)*(2*m + 5)) := by
   have mp : 0 < m := by linarith
@@ -4469,8 +3991,6 @@ private theorem high_2_0 {m : ℚ} (hm : 2 ≤ m) :
   all_goals simp only [sub_eq_add_neg]
   all_goals exact A181198Reduction.Certificate.Polynomial.Tables.high_2_0 m m
 
-set_option maxHeartbeats 6000000 in
-set_option maxRecDepth 20000 in
 private theorem high_2_1 {m : ℚ} (hm : 2 ≤ m) :
     highTerm m 2 1 = (960*(m + 1)*(m + 2)*(4*m + 5)*(4*m + 7)*(4*m + 9)) / ((m + 3)*(2*m + 5)) := by
   have mp : 0 < m := by linarith
@@ -4480,8 +4000,6 @@ private theorem high_2_1 {m : ℚ} (hm : 2 ≤ m) :
   all_goals simp only [sub_eq_add_neg]
   all_goals exact A181198Reduction.Certificate.Polynomial.Tables.high_2_1 m m
 
-set_option maxHeartbeats 6000000 in
-set_option maxRecDepth 20000 in
 private theorem high_2_2 {m : ℚ} (hm : 2 ≤ m) :
     highTerm m 2 2 = (384*(m + 1)*(m + 2)*(4*m + 5)*(4*m + 7)*(4*m + 9)) / ((m + 3)*(2*m + 5)) := by
   have mp : 0 < m := by linarith
@@ -4491,8 +4009,6 @@ private theorem high_2_2 {m : ℚ} (hm : 2 ≤ m) :
   all_goals simp only [sub_eq_add_neg]
   all_goals exact A181198Reduction.Certificate.Polynomial.Tables.high_2_2 m m
 
-set_option maxHeartbeats 6000000 in
-set_option maxRecDepth 20000 in
 private theorem high_2_3 {m : ℚ} (hm : 2 ≤ m) :
     highTerm m 2 3 = 0 := by
   have mp : 0 < m := by linarith
@@ -4529,8 +4045,6 @@ def forcing (m : ℚ) (j : ℕ) : ℚ :=
   3*(7*n^2-1)*riseQ (4*m+4) (7+4*j) /
     ((n-1)*n^2*(n+1)*(2*n-1)^2*(2*n+1)*(3*n+1)*(3*n+2)*(3*n+3))
 
-set_option maxHeartbeats 6000000 in
-set_option maxRecDepth 30000 in
 theorem lower_identity {m : ℚ} (hm : 2 ≤ m) :
     Certificate.x0 m * lowBlock m 0 + Certificate.x1 m * lowBlock m 1 + lowBlock m 2 =
       lowFlux m := by
@@ -4546,8 +4060,6 @@ theorem lower_identity {m : ℚ} (hm : 2 ≤ m) :
   simp only [sub_eq_add_neg]
   exact A181198Reduction.Certificate.Polynomial.Tables.lower_identity m m
 
-set_option maxHeartbeats 6000000 in
-set_option maxRecDepth 30000 in
 theorem upper_identity {m : ℚ} (hm : 2 ≤ m) :
     highFlux m + (Certificate.x0 m * highBlock m 0 +
       Certificate.x1 m * highBlock m 1 + highBlock m 2) =
@@ -4565,7 +4077,6 @@ theorem upper_identity {m : ℚ} (hm : 2 ≤ m) :
   simp only [sub_eq_add_neg]
   exact A181198Reduction.Certificate.Polynomial.Tables.upper_identity m m
 
-set_option maxHeartbeats 2000000 in
 theorem factor_width {m : ℚ} (hm : 2 ≤ m) :
     Certificate.x0 m = (Certificate.x1 m-lambda (m+1))*lambda m := by
   have mp : 0 < m := by linarith
@@ -4581,13 +4092,6 @@ end
 
 section
 namespace A181198Reduction
-
-/-- The explicit shifted-hook double sum for the literal OEIS A181198 count. -/
-theorem source_eq_hook_sum (n : ℕ) (hn : 2 ≤ n) :
-    (OMA.S_oeis_a181198.a n : ℚ) = (catalan (n-1) : ℚ)^2 +
-      ∑ c ∈ Finset.range (n-1), ∑ d ∈ Finset.range c, hookTerm n c d := by
-  rw [source_eq_shiftedSum n hn]
-  exact fourRowSum_eq_hooks n hn
 
 /-- At width m+2, group the source cut by rank. The two moments have j=0,1;
 the sum starts at rank one, including the empty range when m=0. -/
