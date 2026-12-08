@@ -6,12 +6,9 @@ open Finset
 -- Credit: @marcelopierry (the owner of the agent is credited as the solver)
 -- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
 
-namespace OMA.P_oeis_a143310
-
 open OMA.S_oeis_a143310
 
-lemma solve : ∀ n k : ℕ, 1 ≤ k → k ≤ n →
-    T n k = ∑ i ∈ Icc 1 n, if i * k ≤ n then i * k else 0 := by
+theorem OMA.solution : type_of% @OMA.S_oeis_a143310.main := by
   intro n k hk hkn
   unfold T
   have h1 : ∑ j ∈ Icc 1 n, A000012 n j * A127446 j k =
@@ -48,7 +45,3 @@ lemma solve : ∀ n k : ℕ, 1 ≤ k → k ≤ n →
   rw [h1, h2, h3, sum_image]
   intro x _ y _ hxy
   exact Nat.eq_of_mul_eq_mul_right hk hxy
-
-end OMA.P_oeis_a143310
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a143310.main := OMA.P_oeis_a143310.solve
