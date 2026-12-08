@@ -62,10 +62,6 @@ def halfSpecs : Array (List ℕ) := #[
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 2000000 in
-theorem halfSpecs_size : halfSpecs.size = 36 := by decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 def halfSpec (i : Fin 36) : List ℕ :=
   halfSpecs[i.1]'(by simpa [halfSpecs] using i.2)
 
@@ -94,22 +90,6 @@ def cyclicNext (i : Fin 71) : Fin 71 :=
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 2000000 in
 def partCount (i : Fin 71) : ℕ := (blockSpec i).length
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
-def layerSize (i : Fin 71) : ℕ := (blockSpec i).sum
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
-def partSize (i : Fin 71) (a : Fin (partCount i)) : ℕ :=
-  (blockSpec i).get a
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
-theorem partCount_pos : ∀ i : Fin 71, 0 < partCount i := by decide
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
-theorem partSize_pos : ∀ i : Fin 71, ∀ a : Fin (partCount i), 0 < partSize i a := by
-  decide
-
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 2000000 in
 abbrev Coord := Fin 5 × Fin 192
@@ -159,46 +139,10 @@ theorem vertex_card (p : ℕ) : Fintype.card (Vertex p) = 21296 * p + 960 := by
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 2000000 in
-def crossAllowed (i j : Fin 71) (a : Fin (partCount i)) (b : Fin (partCount j)) : Bool :=
-  !((partCount i + partCount j == 7) &&
-    (a.1 + 1 == partCount i) && (b.1 + 1 == partCount j))
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
-def localDegree (i : Fin 71) (a : Fin (partCount i)) : ℕ :=
-  (Finset.univ.filter fun b : Fin (partCount (cyclicPrev i)) =>
-      crossAllowed i (cyclicPrev i) a b).sum (partSize (cyclicPrev i))
-  + (Finset.univ.filter fun b : Fin (partCount i) => b ≠ a).sum (partSize i)
-  + (Finset.univ.filter fun b : Fin (partCount (cyclicNext i)) =>
-      crossAllowed i (cyclicNext i) a b).sum (partSize (cyclicNext i))
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem adjacent_part_count_le_six_or_seven :
     ∀ i : Fin 71,
       partCount i + partCount (cyclicNext i) ≤ 7 := by
   decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
-theorem localDegree_ge_800 :
-    ∀ i : Fin 71, ∀ a : Fin (partCount i), 800 ≤ localDegree i a := by
-  decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
-def crossAllowedFixed (i j : Fin 71) (a b : Fin 5) : Bool :=
-  !((partCount i + partCount j == 7) &&
-    (a.1 + 1 == partCount i) && (b.1 + 1 == partCount j))
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
-def localDegreeFixed (i : Fin 71) (a : Fin 5) : ℕ :=
-  (Finset.univ.filter fun b : Fin 5 => crossAllowedFixed i (cyclicPrev i) a b).sum
-      (sizeAt (cyclicPrev i))
-  + (Finset.univ.filter fun b : Fin 5 => b ≠ a).sum (sizeAt i)
-  + (Finset.univ.filter fun b : Fin 5 => crossAllowedFixed i (cyclicNext i) a b).sum
-      (sizeAt (cyclicNext i))
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 2000000 in
@@ -214,20 +158,6 @@ set_option maxHeartbeats 2000000 in
 theorem validCoord_part_lt_count :
     ∀ i : Fin 71, ∀ c : Coord, ValidCoord i c → c.1.1 < partCount i := by
   decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
-theorem localDegreeFixed_ge_800 :
-    ∀ i : Fin 71, ∀ a : Fin 5, 0 < sizeAt i a → 800 ≤ localDegreeFixed i a := by
-  decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
-def blockOrder : ℕ := ∑ i : Fin 71, layerSize i
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
-theorem blockOrder_eq : blockOrder = 21296 := by decide
 
 end Erdos612K7
 
@@ -586,28 +516,6 @@ theorem walk_layer_dist_le_length {p : ℕ} {u v : Vertex p}
               Nat.dist.triangle_inequality _ _ _
         _ ≤ 1 + W.length := Nat.add_le_add (adj_layer_dist_le_one huv) ih
         _ = (SimpleGraph.Walk.cons huv W).length := by simp; omega
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
-theorem endpoint_dist_lower_bound {p : ℕ} (hp : 0 < p) :
-    71 * p + 1 ≤ (graph p).dist (leftHub p) (rightHub p) := by
-  obtain ⟨W, hW⟩ := (graph_connected hp).exists_walk_length_eq_dist
-    (leftHub p) (rightHub p)
-  calc
-    71 * p + 1 = Nat.dist (layerPos (leftHub p)) (layerPos (rightHub p)) := by
-      simp [Nat.dist]
-    _ ≤ W.length := walk_layer_dist_le_length W
-    _ = (graph p).dist (leftHub p) (rightHub p) := hW
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
-theorem diameter_lower_bound {p : ℕ} (hp : 0 < p) :
-    71 * p + 1 ≤ (graph p).diam := by
-  have hc := graph_connected hp
-  letI : Nonempty (Vertex p) := hc.nonempty
-  have htop : (graph p).ediam ≠ ⊤ :=
-    (SimpleGraph.connected_iff_ediam_ne_top).mp hc
-  exact (endpoint_dist_lower_bound hp).trans (SimpleGraph.dist_le_diam htop)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 2000000 in
@@ -1498,135 +1406,13 @@ end Erdos612K7
 
 namespace Erdos612K7
 
-def counterexampleOrder (p : ℕ) : ℕ := 21296 * p + 960
-def counterexampleDiameter (p : ℕ) : ℕ := 71 * p + 1
-def counterexampleMinDegree : ℕ := 800
-
-theorem minDegree_divisible_by_eight : 8 ∣ counterexampleMinDegree := by
-  norm_num [counterexampleMinDegree]
-
-theorem exact_gap (p : ℕ) :
-    (counterexampleDiameter p : ℚ)
-        - (8 / 3 : ℚ) * (counterexampleOrder p : ℚ) / counterexampleMinDegree
-      = (p : ℚ) / 75 - 11 / 5 := by
-  norm_num [counterexampleDiameter, counterexampleOrder, counterexampleMinDegree]
-  ring
-
-theorem gap_exceeds_every_constant (C : ℕ) :
-    (C : ℚ) <
-      (counterexampleDiameter (75 * (C + 3)) : ℚ)
-        - (8 / 3 : ℚ) *
-            (counterexampleOrder (75 * (C + 3)) : ℚ) / counterexampleMinDegree := by
-  rw [exact_gap]
-  push_cast
-  norm_num
-  linarith
-
 end Erdos612K7
 
 namespace Erdos612
 
-def HasDivisibleDiameterBound (cliqueSize divisor : ℕ) (coefficient : ℝ) : Prop :=
-  ∃ C : ℝ, ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
-    G.Connected → G.CliqueFree cliqueSize → divisor ∣ G.minDegree →
-      (G.diam : ℝ) ≤ coefficient * (n : ℝ) / (G.minDegree : ℝ) + C
-
-def OriginalOddConjectureAt (r : ℕ) : Prop :=
-  HasDivisibleDiameterBound (2 * r + 1) (3 * r - 1)
-    (((3 * r - 1 : ℕ) : ℝ) / (r : ℝ))
-
-def HasAsymptoticDiameterBound (cliqueSize : ℕ) (coefficient : ℝ) : Prop :=
-  ∃ C : ℝ, ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
-    G.Connected → G.CliqueFree cliqueSize →
-      (G.diam : ℝ) ≤ coefficient * (n : ℝ) / (G.minDegree : ℝ) + C
-
-def AmendedConjectureAt (k : ℕ) : Prop :=
-  HasAsymptoticDiameterBound (k + 1) (3 - 2 / (k : ℝ))
-
 end Erdos612
 
 namespace Erdos612K7
-
-theorem counterexample_family (p : ℕ) (hp : 0 < p) :
-    (graph p).Connected ∧
-    (graph p).CliqueFree 7 ∧
-    (graph p).minDegree = 800 ∧
-    Fintype.card (Vertex p) = 21296 * p + 960 ∧
-    71 * p + 1 ≤ (graph p).diam := by
-  exact ⟨graph_connected hp, graph_cliqueFree_seven p, minDegree_eq_800 hp,
-    vertex_card p, diameter_lower_bound hp⟩
-
-theorem graph_gap_exceeds_every_nat_constant (C : ℕ) :
-    let p := 75 * (C + 3)
-    (C : ℚ) <
-      ((graph p).diam : ℚ) -
-        (8 / 3 : ℚ) * (Fintype.card (Vertex p) : ℚ) /
-          ((graph p).minDegree : ℚ) := by
-  dsimp only
-  let p := 75 * (C + 3)
-  have hp : 0 < p := by simp [p]
-  have hdiam : counterexampleDiameter p ≤ (graph p).diam := by
-    simpa [counterexampleDiameter] using diameter_lower_bound hp
-  have hdiamQ : (counterexampleDiameter p : ℚ) ≤ ((graph p).diam : ℚ) := by
-    exact_mod_cast hdiam
-  have hgap := gap_exceeds_every_constant C
-  have hcalc :
-      (C : ℚ) <
-        ((graph p).diam : ℚ) -
-          (8 / 3 : ℚ) * (counterexampleOrder p : ℚ) / counterexampleMinDegree :=
-    hgap.trans_le (sub_le_sub_right hdiamQ _)
-  rw [minDegree_eq_800 hp, vertex_card]
-  simpa [p, counterexampleOrder, counterexampleMinDegree] using hcalc
-
-theorem no_natural_additive_constant :
-    ¬ ∃ C : ℕ, ∀ p : ℕ, 0 < p →
-      ((graph p).diam : ℚ) ≤
-        (8 / 3 : ℚ) * (Fintype.card (Vertex p) : ℚ) /
-          ((graph p).minDegree : ℚ) + C := by
-  rintro ⟨C, hC⟩
-  let p := 75 * (C + 3)
-  have hp : 0 < p := by simp [p]
-  have hupper := hC p hp
-  have hlower := graph_gap_exceeds_every_nat_constant C
-  dsimp only at hlower
-  change (C : ℚ) <
-    ((graph p).diam : ℚ) -
-      (8 / 3 : ℚ) * (Fintype.card (Vertex p) : ℚ) /
-        ((graph p).minDegree : ℚ) at hlower
-  linarith
-
-theorem no_real_additive_constant :
-    ¬ ∃ C : ℝ, ∀ p : ℕ, 0 < p →
-      ((graph p).diam : ℝ) ≤
-        (8 / 3 : ℝ) * (Fintype.card (Vertex p) : ℝ) /
-          ((graph p).minDegree : ℝ) + C := by
-  rintro ⟨C, hC⟩
-  obtain ⟨N : ℕ, hCN⟩ := exists_nat_ge C
-  let p := 75 * (N + 3)
-  have hp : 0 < p := by simp [p]
-  have hupper := hC p hp
-  have hdiam : counterexampleDiameter p ≤ (graph p).diam := by
-    simpa [counterexampleDiameter] using diameter_lower_bound hp
-  have hdiamR : (counterexampleDiameter p : ℝ) ≤ ((graph p).diam : ℝ) := by
-    exact_mod_cast hdiam
-  have hbase : (N : ℝ) <
-      (counterexampleDiameter p : ℝ) -
-        (8 / 3 : ℝ) * (counterexampleOrder p : ℝ) / counterexampleMinDegree := by
-    dsimp [p, counterexampleDiameter, counterexampleOrder, counterexampleMinDegree]
-    push_cast
-    norm_num
-    linarith
-  have hcalc : (N : ℝ) <
-      ((graph p).diam : ℝ) -
-        (8 / 3 : ℝ) * (counterexampleOrder p : ℝ) / counterexampleMinDegree :=
-    hbase.trans_le (sub_le_sub_right hdiamR _)
-  have hlowerR : (N : ℝ) <
-      ((graph p).diam : ℝ) -
-        (8 / 3 : ℝ) * (Fintype.card (Vertex p) : ℝ) /
-          ((graph p).minDegree : ℝ) := by
-    rw [minDegree_eq_800 hp, vertex_card]
-    simpa [counterexampleOrder, counterexampleMinDegree] using hcalc
-  linarith
 
 noncomputable def vertexEquivFin (p : ℕ) :
     Vertex p ≃ Fin (Fintype.card (Vertex p)) := Fintype.equivFin _
@@ -1689,74 +1475,11 @@ theorem graphFin_diameter_lower_bound {p : ℕ} (hp : 0 < p) :
     (SimpleGraph.connected_iff_ediam_ne_top).mp hc
   exact (graphFin_endpoint_dist_lower_bound hp).trans (SimpleGraph.dist_le_diam htop)
 
-abbrev OriginalK7BoundOnFin : Prop := Erdos612.OriginalOddConjectureAt 3
-
-theorem not_originalK7BoundOnFin : ¬OriginalK7BoundOnFin := by
-  rintro ⟨C, hC⟩
-  obtain ⟨N : ℕ, hCN⟩ := exists_nat_ge C
-  let p := 75 * (N + 3)
-  have hp : 0 < p := by simp [p]
-  have hconn := graphFin_connected hp
-  have hfree := graphFin_cliqueFree_seven p
-  have hmin := graphFin_minDegree_eq_800 hp
-  have hdiv : 8 ∣ (graphFin p).minDegree := by rw [hmin]; norm_num
-  have hupper := hC (Fintype.card (Vertex p)) (graphFin p) hconn hfree hdiv
-  have hcardR : (Fintype.card (Vertex p) : ℝ) = (21296 * p + 960 : ℕ) := by
-    exact_mod_cast vertex_card p
-  rw [hmin, hcardR] at hupper
-  push_cast at hupper
-  have hdiam := graphFin_diameter_lower_bound hp
-  have hdiamR : (71 * p + 1 : ℝ) ≤ ((graphFin p).diam : ℝ) := by
-    exact_mod_cast hdiam
-  have hgap : (N : ℝ) <
-      (71 * p + 1 : ℝ) - (8 / 3 : ℝ) * (21296 * p + 960 : ℝ) / 800 := by
-    dsimp [p]
-    push_cast
-    norm_num
-    linarith
-  linarith
-
-def AmendedK7BoundOnFin : Prop :=
-  ∃ C : ℝ, ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
-    G.Connected → G.CliqueFree 7 →
-      (G.diam : ℝ) ≤ (8 / 3 : ℝ) * (n : ℝ) / (G.minDegree : ℝ) + C
-
-theorem not_amendedK7BoundOnFin : ¬AmendedK7BoundOnFin := by
-  rintro ⟨C, hC⟩
-  apply not_originalK7BoundOnFin
-  refine ⟨C, ?_⟩
-  intro n G _ hconn hfree _
-  exact hC n G hconn hfree
-
 end Erdos612K7
 
 namespace Erdos612
 
-theorem original_k7_refuted : ¬OriginalOddConjectureAt 3 :=
-  Erdos612K7.not_originalK7BoundOnFin
-
-theorem amended_k6_refuted : ¬AmendedConjectureAt 6 := by
-  intro h
-  apply Erdos612K7.not_amendedK7BoundOnFin
-  norm_num [AmendedConjectureAt, HasAsymptoticDiameterBound] at h ⊢
-  exact h
-
 end Erdos612
-
-theorem erdos_612.variants.original_k7 :
-    False ↔ Erdos612.OriginalOddConjectureAt 3 := by
-  constructor
-  · intro h
-    exact h.elim
-  · exact Erdos612.original_k7_refuted
-
-theorem erdos_612.variants.amended_k6 :
-    False ↔ Erdos612.AmendedConjectureAt 6 := by
-  constructor
-  · intro h
-    exact h.elim
-  · exact Erdos612.amended_k6_refuted
-
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_erdos_612.main) := by
   intro h
