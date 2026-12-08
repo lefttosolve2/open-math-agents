@@ -9,15 +9,14 @@ open OMA.S_mo_335398
 variable {K : Type*} [Field K] [CharZero K]
 
 lemma schurLog_c0 (q : ℕ → K) : constantCoeff (schurLog q) = 0 := by
-  rw [← coeff_zero_eq_constantCoeff_apply, schurLog, coeff_mk]
-  simp
+  simp [schurLog, ← coeff_zero_eq_constantCoeff_apply]
 
 lemma exp_subst_c0 {g : PowerSeries K} (hg : constantCoeff g = 0) :
     coeff 0 ((exp K).subst g) = 1 := by
   rw [coeff_subst' (HasSubst.of_constantCoeff_zero' hg), finsum_eq_single _ 0]
   · simp
   · intro d hd
-    rw [coeff_zero_eq_constantCoeff_apply, map_pow, hg, zero_pow hd, smul_zero]
+    simp [coeff_zero_eq_constantCoeff_apply, hg, hd]
 
 lemma oneRow_c0 (q : ℕ → K) : coeff 0 (oneRow q) = 1 := exp_subst_c0 (schurLog_c0 q)
 
@@ -37,9 +36,7 @@ lemma rec (q : ℕ → K) (k : ℕ) :
       = ∑ j ∈ Finset.range (k + 1), q (j + 1) * coeff (k - j) (oneRow q) := by
   have h := congrArg (coeff k) (oneRow_deriv q)
   rw [coeff_derivative, coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk] at h
-  rw [h]
-  refine Finset.sum_congr rfl (fun j _ => ?_)
-  rw [coeff_dlog]
+  simpa [coeff_dlog] using h
 
 lemma raise_iter (W : ℕ → K) (hW : ∀ m, W m ≠ 0) (f : PowerSeries K) :
     ∀ i n : ℕ, i ≤ n → coeff n ((raise W)^[i] f) = W n / W (n - i) * coeff (n - i) f := by
@@ -87,6 +84,7 @@ end T335
 
 open OMA.S_mo_335398 in
 theorem OMA.solution : type_of% @OMA.S_mo_335398.main := by
+  have hv : hvar ≠ 0 := by simp [hvar, IsFractionRing.to_map_eq_zero_iff]
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · have hd : d⁄dX ℚ (schurLog (fun j : ℕ => if j = 1 then (1:ℚ) else 0)) = 1 := by
       ext b
@@ -107,32 +105,21 @@ theorem OMA.solution : type_of% @OMA.S_mo_335398.main := by
   · intro p f h
     have h2 := congrArg (coeff 2) h
     have e0 := T335.oneRow_c0 p
-    have e1 : coeff 1 (oneRow p) = 0 := by
-      have := T335.rec p 0
-      simpa [p] using this
     have e2 : coeff 2 (oneRow p) * 2 = 1 := by
       have := T335.rec p 1
-      simp [p, Finset.sum_range_succ, e0, e1] at this
+      simp [p, e0] at this
       norm_num at this
       linarith
     simp only [f, hEuler, wave, coeff_C_mul, coeff_succ_X_mul, coeff_derivative, coeff_mk] at h2
     norm_num at h2
     rw [← coeff_zero_eq_constantCoeff_apply, e0] at h2
     linarith
-  · intro h
-    rw [hvar, ← map_zero (algebraMap (PowerSeries ℂ) FormalField)] at h
-    exact X_ne_zero (IsFractionRing.injective (PowerSeries ℂ) FormalField h)
+  · exact hv
   · intro q w p W
-    apply T335.main_gen
-    · intro m h0
-      rw [show W m = algebraMap (PowerSeries ℂ) FormalField
-          ((PowerSeries.exp ℂ).subst (potential w m)) from rfl,
-        ← map_zero (algebraMap (PowerSeries ℂ) FormalField)] at h0
-      have h1 := congrArg (coeff 0) (IsFractionRing.injective (PowerSeries ℂ) FormalField h0)
-      rw [T335.exp_subst_c0, map_zero] at h1
-      · exact one_ne_zero h1
-      · rw [← coeff_zero_eq_constantCoeff_apply, potential, coeff_mk]
-        simp
-    · intro h
-      rw [hvar, ← map_zero (algebraMap (PowerSeries ℂ) FormalField)] at h
-      exact X_ne_zero (IsFractionRing.injective (PowerSeries ℂ) FormalField h)
+    refine T335.main_gen _ _ _ (fun m h0 => ?_) hv
+    have := T335.exp_subst_c0 (K := ℂ) (g := potential w m)
+      (by simp [potential, ← coeff_zero_eq_constantCoeff_apply])
+    rw [show W m = algebraMap (PowerSeries ℂ) FormalField
+      ((PowerSeries.exp ℂ).subst (potential w m)) from rfl, ← map_zero (algebraMap (PowerSeries ℂ) FormalField)] at h0
+    rw [IsFractionRing.injective (PowerSeries ℂ) FormalField h0] at this
+    simp at this
