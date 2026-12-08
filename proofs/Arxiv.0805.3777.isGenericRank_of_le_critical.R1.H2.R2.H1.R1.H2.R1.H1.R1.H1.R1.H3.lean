@@ -1,0 +1,2071 @@
+import OMAReductions.R_Arxiv_0805_3777_isGenericRank_of_le_critical_R1_H2_R2_H1_R1_H2_R1_H1_R1_H1_R1
+import Mathlib.Data.Complex.Basic
+import Mathlib.Data.ZMod.Basic
+import Mathlib.Logic.Equiv.Fin.Basic
+import Mathlib.Data.Nat.Bitwise
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Algebra.Ring.GeomSum
+import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.GCongr
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.NormNum
+
+/-
+The finite factor arrays and all 567 right-inverse rows are exactly the data of
+FriedlandSevenNineSeed (the four merged upstream leaves credited to @kaceymon),
+re-encoded from axis-indexed bit masks to base-eight words. The source manifest
+records the exact input hashes and the mapping column = 25*factor + axis.
+This uses the same generic radix proof template successfully compiled for
+widths 7, 8 and 10; Lean must independently check every closed numerical group.
+-/
+/- Adapted from upstream proofs/Arxiv.0805.3777.isGenericRank_of_le_critical.R1.H2.R1.H2.R2.H1.lean
+   blob 195fb5cfcd356ee697d18e20eddb52a215f25c68; dimension-specific packed-radix certificate template.
+   Scratch diagnostics only; not an official proof submission. -/
+
+/-! Packed natural-number products with separated tensor coordinates. -/
+
+namespace OMA.TangentRadixSquare9
+
+open Finset
+
+def pack (base : ℕ) (digit : ℕ → ℕ) : ℕ → ℕ
+  | 0 => 0
+  | n+1 => digit 0 + base * pack base (fun i => digit (i+1)) n
+
+theorem pack_sum (base : ℕ) (digit : ℕ → ℕ) (n : ℕ) :
+    pack base digit n = ∑ i : Fin n, digit i.val * base^i.val := by
+  induction n generalizing digit with
+  | zero => simp [pack]
+  | succ n ih =>
+      rw [pack, ih, Fin.sum_univ_succ]
+      simp only [Fin.val_zero, pow_zero, mul_one, Fin.val_succ, Finset.mul_sum]
+      congr 1
+      apply Finset.sum_congr rfl
+      intro i _
+      rw [pow_succ]
+      ring
+
+theorem digit_read {base n i : ℕ} (hb : 0 < base) (digit : ℕ → ℕ)
+    (bounded : ∀ j < n, digit j < base) (hi : i < n) :
+    pack base digit n / base^i % base = digit i := by
+  induction n generalizing digit i with
+  | zero => omega
+  | succ n ih =>
+      have h₀ := bounded 0 (by omega)
+      have ht : ∀ j < n, digit (j+1) < base := fun j hj => bounded _ (by omega)
+      cases i with
+      | zero =>
+          simp [pack, Nat.add_mod, Nat.mod_eq_of_lt h₀]
+      | succ i =>
+          rw [pack, pow_succ', ← Nat.div_div_eq_div_mul,
+            Nat.add_mul_div_left _ _ hb, Nat.div_eq_of_lt h₀, zero_add]
+          exact ih _ ht (by omega)
+
+theorem pack_add (b n : ℕ) (f g : ℕ → ℕ) :
+    pack b f n + pack b g n = pack b (fun i => f i + g i) n := by
+  simp only [pack_sum, add_mul, Finset.sum_add_distrib]
+
+theorem pack_smul (b n s : ℕ) (f : ℕ → ℕ) :
+    s * pack b f n = pack b (fun i => s * f i) n := by
+  simp only [pack_sum, Finset.mul_sum, mul_assoc]
+
+abbrev Axes := Fin 7 × Fin 9 × Fin 9
+
+def index (q : Axes) : ℕ := 81*q.1.val + 9*q.2.1.val + q.2.2.val
+
+def xWord (base : ℕ) (f : Fin 7 → ℕ) : ℕ := ∑ i, f i * base^(81*i.val)
+
+def yWord (base : ℕ) (f : Fin 9 → ℕ) : ℕ := ∑ j, f j * base^(9*j.val)
+
+def zWord (base : ℕ) (f : Fin 9 → ℕ) : ℕ := ∑ k, f k * base^k.val
+
+private theorem distribute3 {I J K : Type*} [Fintype I] [Fintype J] [Fintype K]
+    (f : I → ℕ) (g : J → ℕ) (h : K → ℕ) :
+    (∑ i, f i) * (∑ j, g j) * (∑ k, h k) = ∑ i, ∑ j, ∑ k, f i * g j * h k := by
+  have hf : (∑ i, f i) * (∑ j, g j) = ∑ i, f i * (∑ j, g j) :=
+    Finset.sum_mul _ _ _
+  rw [hf, Finset.sum_mul]
+  apply Finset.sum_congr rfl
+  intro i _
+  have hh : f i * (∑ j, g j) = ∑ j, f i * g j :=
+    Finset.mul_sum _ _ _
+  rw [hh, Finset.sum_mul]
+  apply Finset.sum_congr rfl
+  intro j _
+  exact Finset.mul_sum _ _ _
+
+theorem separable (base : ℕ) (x : Fin 7 → ℕ) (y : Fin 9 → ℕ) (z : Fin 9 → ℕ) :
+    xWord base x * yWord base y * zWord base z =
+      ∑ q : Axes, (x q.1 * y q.2.1 * z q.2.2) * base^(index q) := by
+  rw [xWord, yWord, zWord, distribute3]
+  simp only [index, Fintype.sum_prod_type, pow_add]
+  refine Finset.sum_congr rfl (fun i _ =>
+    Finset.sum_congr rfl (fun j _ => Finset.sum_congr rfl (fun k _ => ?_)))
+  ac_rfl
+
+abbrev XT := Fin 25 → Fin 7 → ℕ
+abbrev YT := Fin 25 → Fin 9 → ℕ
+abbrev ZT := Fin 25 → Fin 9 → ℕ
+
+def coefficients (x : XT) (y : YT) (z : ZT) (u : XT) (v : YT) (w : ZT) (q : Axes) : ℕ :=
+  ∑ t, (u t q.1 * y t q.2.1 * z t q.2.2 + x t q.1 * v t q.2.1 * z t q.2.2 +
+    x t q.1 * y t q.2.1 * w t q.2.2)
+
+def packedProduct (base : ℕ) (x : XT) (y : YT) (z : ZT) (u : XT) (v : YT) (w : ZT) : ℕ :=
+  ∑ t, (xWord base (u t) * yWord base (y t) * zWord base (z t) +
+    xWord base (x t) * yWord base (v t) * zWord base (z t) +
+    xWord base (x t) * yWord base (y t) * zWord base (w t))
+
+theorem packedProduct_eq (base : ℕ) (x : XT) (y : YT) (z : ZT) (u : XT) (v : YT) (w : ZT) :
+    packedProduct base x y z u v w =
+      ∑ q : Axes, (coefficients x y z u v w q) * base^(index q) := by
+  unfold packedProduct coefficients
+  simp only [separable, ← Finset.sum_add_distrib]
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro q _
+  simp only [Finset.sum_mul, add_mul]
+
+def rowIndex : Axes ≃ Fin 567 :=
+  (Equiv.prodCongr (Equiv.refl (Fin 7)) (@finProdFinEquiv 9 9)).trans finProdFinEquiv
+
+theorem rowIndex_val (q : Axes) : (rowIndex q).val = index q := by
+  rcases q with ⟨i,j,k⟩
+  change k.val + 9*j.val + 81*i.val = 81*i.val + 9*j.val + k.val
+  omega
+
+def rowCoeff (x : XT) (y : YT) (z : ZT) (u : XT) (v : YT) (w : ZT) (q : ℕ) : ℕ :=
+  coefficients x y z u v w (rowIndex.symm (Fin.ofNat 567 q))
+
+theorem packed_rows (base : ℕ) (x : XT) (y : YT) (z : ZT) (u : XT) (v : YT) (w : ZT) :
+    packedProduct base x y z u v w = pack base (rowCoeff x y z u v w) 567 := by
+  rw [packedProduct_eq, pack_sum, ← Equiv.sum_comp rowIndex]
+  apply Finset.sum_congr rfl
+  intro q _
+  have hr : Fin.ofNat 567 (rowIndex q).val = rowIndex q := Fin.ext (Nat.mod_eq_of_lt (rowIndex q).isLt)
+  rw [← rowIndex_val q, rowCoeff, hr, Equiv.symm_apply_apply]
+
+end OMA.TangentRadixSquare9
+
+namespace OMA.TangentRadixSquare9
+
+open Finset
+
+theorem pack_congr (b n : ℕ) (f g : ℕ → ℕ) (h : ∀ i < n, f i = g i) :
+    pack b f n = pack b g n := by
+  simp only [pack_sum]
+  exact Finset.sum_congr rfl fun i _ => by rw [h i.val i.isLt]
+
+theorem pack_lt (b n : ℕ) (f : ℕ → ℕ) (h : ∀ i < n, f i < b) :
+    pack b f n < b^n := by
+  induction n generalizing f with
+  | zero => simp [pack]
+  | succ n ih =>
+      rw [pack, pow_succ']
+      have ht := ih (fun i => f (i+1)) (fun i hi => h (i+1) (by omega))
+      calc
+        _ < b + b * pack b (fun i => f (i+1)) n :=
+          Nat.add_lt_add_right (h 0 (by omega)) _
+        _ = b * (pack b (fun i => f (i+1)) n + 1) := by ring
+        _ ≤ _ := Nat.mul_le_mul_left _ (by omega)
+
+theorem pack_read {b : ℕ} (hb : 0 < b) (n w : ℕ) (hw : w < b^n) :
+    pack b (fun i => w / b^i % b) n = w := by
+  induction n generalizing w with
+  | zero => simpa [pack] using (show 0 = w by simp at hw; omega)
+  | succ n ih =>
+      rw [pack, pow_zero, Nat.div_one]
+      have hq : w / b < b^n := (Nat.div_lt_iff_lt_mul hb).mpr (by simpa [pow_succ] using hw)
+      have ht : pack b (fun i => w / b^(i+1) % b) n =
+          pack b (fun i => (w/b) / b^i % b) n := by
+        apply pack_congr
+        intro i _
+        rw [pow_succ', Nat.div_div_eq_div_mul]
+      rw [ht, ih (w/b) hq, Nat.mod_add_div]
+
+theorem and_read (s i a c : ℕ) :
+    (a &&& c) / (2^s)^i % 2^s =
+      (a / (2^s)^i % 2^s) &&& (c / (2^s)^i % 2^s) := by
+  simp only [← pow_mul, ← Nat.shiftRight_eq_div_pow, Nat.shiftRight_and_distrib,
+    Nat.and_mod_two_pow]
+
+theorem pack_and (s n : ℕ) (f g : ℕ → ℕ)
+    (hf : ∀ i < n, f i < 2^s) (hg : ∀ i < n, g i < 2^s) :
+    (pack (2^s) f n &&& pack (2^s) g n) =
+      pack (2^s) (fun i => f i &&& g i) n := by
+  have hb : 0 < (2 : ℕ)^s := pow_pos (by decide) _
+  let w := pack (2^s) f n &&& pack (2^s) g n
+  have hw : w < (2^s)^n := Nat.and_le_right.trans_lt (pack_lt _ _ g hg)
+  calc
+    w = pack (2^s) (fun i => w / (2^s)^i % 2^s) n := (pack_read hb n _ hw).symm
+    _ = _ := by
+      apply pack_congr
+      intro i hi
+      rw [show w = _ from rfl, and_read, digit_read hb f hf hi, digit_read hb g hg hi]
+
+def geom (s n : ℕ) : ℕ := ((1 <<< (s*n)) - 1) / ((1 <<< s) - 1)
+
+theorem geom_eq (s n : ℕ) (hs : 0 < s) :
+    geom s n = pack (2^s) (fun _ => 1) n := by
+  have hb : 1 < (2 : ℕ)^s := one_lt_pow₀ (by decide) (by omega)
+  have hsum := geom_sum_mul_of_one_le (le_of_lt hb) n
+  rw [geom, Nat.one_shiftLeft, Nat.one_shiftLeft, pow_mul, ← hsum,
+    Nat.mul_div_cancel _ (by omega), pack_sum]
+  simp only [one_mul]
+  exact (Fin.sum_univ_eq_sum_range (fun i : ℕ => ((2 : ℕ)^s)^i) n).symm
+
+end OMA.TangentRadixSquare9
+
+namespace OMA.TangentRadixSquare9
+
+private theorem read_mod (w bits off len : ℕ) (h : off+len ≤ bits) :
+    w / 2^off % 2^len = (w % 2^bits) / 2^off % 2^len := by
+  apply Nat.eq_of_testBit_eq
+  intro i
+  simp only [← Nat.shiftRight_eq_div_pow, Nat.testBit_mod_two_pow, Nat.testBit_shiftRight]
+  by_cases hi : i < len
+  · have hl : off+i < bits := by omega
+    simp [hi, hl]
+  · simp [hi]
+
+def spread (w n step : ℕ) : ℕ :=
+  (w * geom (step-3) n) &&& (7 * geom step n)
+
+theorem spread_eq (w n step : ℕ) (hs : 3 ≤ step) (hpos : 0 < step-3)
+    (hspace : 3*n ≤ step-3) (hw : w < 2^(3*n)) :
+    spread w n step = pack (2^step) (fun i => w / 8^i % 8) n := by
+  have hwb : w < 2^(step-3) :=
+    hw.trans_le (Nat.pow_le_pow_right (by decide) hspace)
+  have hb : 0 < (2:ℕ)^step := pow_pos (by decide) _
+  have hb' : 0 < (2:ℕ)^(step-3) := pow_pos (by decide) _
+  have h₇ : 7 < (2:ℕ)^step := lt_of_lt_of_le (by decide : 7 < (2:ℕ)^3)
+    (Nat.pow_le_pow_right (by decide) hs)
+  let wrep := w * geom (step-3) n
+  let mask := 7 * geom step n
+  have hwm : wrep = pack (2^(step-3)) (fun _ => w) n := by
+    simp only [wrep, geom_eq _ _ hpos, pack_smul, mul_one]
+  have hm : mask = pack (2^step) (fun _ => 7) n := by
+    simp only [mask, geom_eq _ _ (by omega : 0 < step), pack_smul, mul_one]
+  have hbound : (wrep &&& mask) < (2^step)^n :=
+    Nat.and_le_right.trans_lt (hm.symm ▸ pack_lt _ _ _ (fun _ _ => h₇))
+  change (wrep &&& mask) = _
+  rw [← pack_read hb n _ hbound]
+  apply pack_congr
+  intro i hi
+  rw [and_read, hm, digit_read hb _ (fun _ _ => h₇) hi]
+  have hpow : (2:ℕ)^step = 2^(step-3) * 2^3 := by
+    rw [← pow_add]
+    congr 1
+    omega
+  have hdvd : (2:ℕ)^3 ∣ 2^step := pow_dvd_pow 2 hs
+  change (wrep / (2^step)^i % 2^step &&& (2^3-1)) = _
+  rw [Nat.and_two_pow_sub_one_eq_mod, Nat.mod_mod_of_dvd _ hdvd]
+  have hsplit : ((2:ℕ)^step)^i = (2^(step-3))^i * 2^(3*i) := by
+    rw [hpow, mul_pow, pow_mul]
+  rw [hsplit, ← Nat.div_div_eq_div_mul]
+  have hcut : 3*i+3 ≤ step-3 := by omega
+  rw [read_mod _ _ _ _ hcut]
+  have hread : wrep/(2^(step-3))^i % 2^(step-3) = w := by
+    rw [hwm]
+    exact digit_read hb' _ (fun _ _ => hwb) hi
+  rw [hread, pow_mul]
+  rfl
+
+end OMA.TangentRadixSquare9
+
+namespace OMA.TangentRadixSquare9
+
+open Finset
+
+def read (word i : ℕ) : ℕ := word / 8^i % 8
+
+def slice (word start size : ℕ) : ℕ := (word / 8^start) % 2^(3*size)
+
+theorem slice_read (word start size i : ℕ) (hi : i < size) :
+    read (slice word start size) i = read word (start+i) := by
+  have he : (8:ℕ)^i = 2^(3*i) := by rw [pow_mul]; rfl
+  change (word / 8^start % 2^(3*size)) / 8^i % (2^3) = word / 8^(start+i) % (2^3)
+  rw [he, ← read_mod _ _ _ _ (by omega : 3*i+3 ≤ 3*size), ← he,
+    Nat.div_div_eq_div_mul, ← pow_add]
+
+theorem slice_spread (w start n step : ℕ) (hs : 3 ≤ step)
+    (hpos : 0 < step-3) (hspace : 3*n ≤ step-3) :
+    spread (slice w start n) n step =
+      pack (2^step) (fun i => read w (start+i)) n := by
+  have hw : slice w start n < 2^(3*n) := Nat.mod_lt _ (pow_pos (by decide) _)
+  rw [spread_eq _ _ _ hs hpos hspace hw]
+  exact pack_congr _ _ _ _ fun i hi => slice_read w start n i hi
+
+def axisX (w start : ℕ) : ℕ :=
+  spread (slice w start 7) 7 (32*81)
+
+def axisY (w start : ℕ) : ℕ :=
+  spread (slice w start 9) 9 (32*9)
+
+def axisZ (w start : ℕ) : ℕ := spread (slice w start 9) 9 32
+
+theorem axisX_eq (w s : ℕ) :
+    axisX w s = xWord (2^32) (fun i => read w (s+i.val)) := by
+  rw [axisX, slice_spread _ _ _ _ (by decide) (by decide) (by decide), pack_sum, xWord]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [← pow_mul, ← pow_mul, Nat.mul_assoc]
+
+theorem axisY_eq (w s : ℕ) :
+    axisY w s = yWord (2^32) (fun i => read w (s+i.val)) := by
+  rw [axisY, slice_spread _ _ _ _ (by decide) (by decide) (by decide), pack_sum, yWord]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [← pow_mul, ← pow_mul, Nat.mul_assoc]
+
+theorem axisZ_eq (w s : ℕ) :
+    axisZ w s = zWord (2^32) (fun i => read w (s+i.val)) := by
+  rw [axisZ, slice_spread _ _ _ _ (by decide) (by decide) (by decide), pack_sum, zWord]
+
+abbrev Words := ℕ → ℕ
+
+def tangentTerm (X Y Z : Words) (v t : ℕ) : ℕ :=
+  let x := axisX (X t) 0
+  let y := axisY (Y t) 0
+  let z := axisZ (Z t) 0
+  let u' := axisX v (25*t)
+  let v' := axisY v (25*t+7)
+  let w' := axisZ v (25*t+16)
+  u'*y*z + x*v'*z + x*y*w'
+
+def fastProduct (X Y Z : Words) (v : ℕ) : ℕ → ℕ
+  | 0 => 0
+  | n+1 => fastProduct X Y Z v n + tangentTerm X Y Z v n
+
+def xAt (X : Words) (t : Fin 25) (i : Fin 7) : ℕ := read (X t.val) i.val
+def yAt (Y : Words) (t : Fin 25) (i : Fin 9) : ℕ := read (Y t.val) i.val
+def zAt (Z : Words) (t : Fin 25) (i : Fin 9) : ℕ := read (Z t.val) i.val
+def uAt (v : ℕ) (t : Fin 25) (i : Fin 7) : ℕ := read v (25*t.val+i.val)
+def vAt (v : ℕ) (t : Fin 25) (i : Fin 9) : ℕ := read v (25*t.val+7+i.val)
+def wAt (v : ℕ) (t : Fin 25) (i : Fin 9) : ℕ := read v (25*t.val+16+i.val)
+
+theorem fastProduct_eq (X Y Z : Words) (v : ℕ) :
+    fastProduct X Y Z v 25 = packedProduct (2^32) (xAt X) (yAt Y) (zAt Z)
+      (uAt v) (vAt v) (wAt v) := by
+  have h (n : ℕ) : fastProduct X Y Z v n = ∑ t ∈ range n, tangentTerm X Y Z v t := by
+    induction n with
+    | zero => simp [fastProduct]
+    | succ n ih => rw [fastProduct, Finset.sum_range_succ, ih]
+  rw [h, ← Fin.sum_univ_eq_sum_range (tangentTerm X Y Z v) 25, packedProduct]
+  apply Finset.sum_congr rfl
+  intro t _
+  simp only [tangentTerm, axisX_eq, axisY_eq, axisZ_eq, Nat.zero_add]
+  rfl
+
+end OMA.TangentRadixSquare9
+
+namespace OMA.TangentRadixSquare9
+
+open Finset
+
+private theorem read_le (w i : ℕ) : read w i ≤ 7 :=
+  Nat.le_of_lt_succ (Nat.mod_lt _ (by decide))
+
+private theorem correction (r : Fin 567) :
+    pack (2^32) (fun i => if i = r.val then 1 else 0) 567 = ((2:ℕ)^32)^r.val := by
+  rw [pack_sum]
+  simp only [← Fin.ext_iff, ite_mul, zero_mul, one_mul, Finset.sum_ite_eq',
+    Finset.mem_univ, if_true]
+
+private theorem coefficients_bound (X Y Z : Words) (word : ℕ) (a : Axes) :
+    coefficients (xAt X) (yAt Y) (zAt Z) (uAt word) (vAt word) (wAt word) a ≤ 25725 := by
+  unfold coefficients
+  calc
+    _ ≤ ∑ _ : Fin 25, 1029 := by
+      apply Finset.sum_le_sum
+      intro t _
+      simp only [xAt, yAt, zAt, uAt, vAt, wAt]
+      calc
+        _ ≤ (7*7*7 + 7*7*7 + 7*7*7 : ℕ) := by
+          gcongr <;> exact read_le _ _
+        _ = _ := by decide
+    _ = _ := by simp
+
+def verified (word r : ℕ) : Prop := word &&& geom 32 567 = ((2:ℕ)^32)^r
+
+theorem modularBasis (X Y Z : Words) (r : Fin 567) (word : ℕ)
+    (h : verified (fastProduct X Y Z word 25) r.val) (q : Axes) :
+    (coefficients (xAt X) (yAt Y) (zAt Z) (uAt word) (vAt word) (wAt word) q : ZMod 2) =
+      if rowIndex q = r then 1 else 0 := by
+  let f := rowCoeff (xAt X) (yAt Y) (zAt Z) (uAt word) (vAt word) (wAt word)
+  have hb j (hj : j < 567) : f j < (2:ℕ)^32 :=
+    (coefficients_bound X Y Z word (rowIndex.symm (Fin.ofNat 567 j))).trans_lt (by decide)
+  unfold verified at h
+  rw [fastProduct_eq, packed_rows, geom_eq _ _ (by decide), ← correction r,
+    pack_and 32 567 f _ hb (fun _ _ => by decide)] at h
+  let i := rowIndex q
+  have e := congrArg (fun t : ℕ => t / ((2:ℕ)^32)^i.val % 2^32) h
+  have hc : ∀ j < 567, f j &&& 1 < (2:ℕ)^32 :=
+    fun j hj => Nat.and_le_left.trans_lt (hb j hj)
+  have hd : ∀ j < 567, (if j = r.val then 1 else 0) < (2:ℕ)^32 := by
+    intro j _
+    split <;> decide
+  rw [digit_read (by decide) _ hc i.isLt, digit_read (by decide) _ hd i.isLt,
+    show f i.val &&& 1 = f i.val % 2 from Nat.and_two_pow_sub_one_eq_mod _ 1] at e
+  have eq := congrArg (fun a : ℕ => (a : ZMod 2)) e
+  have hfin : Fin.ofNat 567 i.val = i := Fin.ext (Nat.mod_eq_of_lt i.isLt)
+  simpa only [ZMod.natCast_mod, Nat.cast_ite, Nat.cast_one, Nat.cast_zero, ← Fin.ext_iff,
+    f, rowCoeff, hfin, i, Equiv.symm_apply_apply] using eq
+
+end OMA.TangentRadixSquare9
+
+namespace OMA.TangentRadixSquare9
+
+open Finset Matrix
+
+private theorem complexLift {I V : Type*} [Fintype I] [Fintype V] [DecidableEq I]
+    (A : Matrix I V ℤ) (b : I → V → ZMod 2)
+    (hb : ∀ i j, (A.map (fun z : ℤ => (z : ZMod 2))).mulVec (b i) j =
+      if j = i then 1 else 0) :
+    Function.Surjective (A.map (fun z : ℤ => (z : ℂ))).mulVec := by
+  let B : Matrix V I ℤ := Matrix.of fun v i => ((b i v).val : ℤ)
+  have hmod : (A * B).map (fun z : ℤ => (z : ZMod 2)) = 1 := by
+    ext i j
+    simp only [Matrix.map_apply, Matrix.mul_apply, Int.cast_sum, Int.cast_mul, B,
+      Matrix.of_apply, Int.cast_natCast, ZMod.natCast_zmod_val, Matrix.one_apply]
+    exact hb j i
+  have hdet : ((A * B).det : ZMod 2) = 1 := by
+    rw [Int.cast_det, hmod, Matrix.det_one]
+  have hInt : (A * B).det ≠ 0 := by
+    intro h
+    rw [h, Int.cast_zero] at hdet
+    exact (by decide : (0 : ZMod 2) ≠ 1) hdet
+  let AC := A.map fun z : ℤ => (z : ℂ)
+  let BC := B.map fun z : ℤ => (z : ℂ)
+  have hcast : ((A * B).det : ℂ) = (AC * BC).det := by
+    rw [Int.cast_det]
+    change ((A * B).map (Int.castRingHom ℂ)).det =
+      (A.map (Int.castRingHom ℂ) * B.map (Int.castRingHom ℂ)).det
+    rw [Matrix.map_mul]
+  have hComplex : (AC * BC).det ≠ 0 := by
+    rw [← hcast]
+    exact Int.cast_ne_zero.mpr hInt
+  have hUnit : IsUnit (AC*BC) :=
+    (Matrix.isUnit_iff_isUnit_det _).mpr (isUnit_iff_ne_zero.mpr hComplex)
+  intro T
+  obtain ⟨v,hv⟩ := Matrix.mulVec_surjective_iff_isUnit.mpr hUnit T
+  exact ⟨BC.mulVec v, (Matrix.mulVec_mulVec v AC BC).trans hv⟩
+
+end OMA.TangentRadixSquare9
+
+namespace OMA.TangentRadixSquare9
+
+open Finset Matrix
+
+abbrev Row := Fin 567
+abbrev Var := Fin 25 × (Fin 7 ⊕ Fin 9 ⊕ Fin 9)
+
+def rowAxes : Row ≃ Axes := rowIndex.symm
+
+def entry (X Y Z : Words) (q : Axes) (j : Var) : ℕ :=
+  match j.2 with
+  | .inl i => if q.1 = i then yAt Y j.1 q.2.1 * zAt Z j.1 q.2.2 else 0
+  | .inr (.inl i) => if q.2.1 = i then xAt X j.1 q.1 * zAt Z j.1 q.2.2 else 0
+  | .inr (.inr i) => if q.2.2 = i then xAt X j.1 q.1 * yAt Y j.1 q.2.1 else 0
+
+def mat (X Y Z : Words) : Matrix Row Var ℤ :=
+  Matrix.of fun i j => (entry X Y Z (rowAxes i) j : ℤ)
+
+private theorem mat_eval (R : Type*) [CommRing R] (X Y Z : Words)
+    (v : Var → R) (r : Row) :
+    ((mat X Y Z).map (fun z : ℤ => (z : R))).mulVec v r =
+      ∑ t, (v (t,.inl (rowAxes r).1) *
+          ((yAt Y t (rowAxes r).2.1 : R) * (zAt Z t (rowAxes r).2.2 : R)) +
+        (xAt X t (rowAxes r).1 : R) *
+          (v (t,.inr (.inl (rowAxes r).2.1)) * (zAt Z t (rowAxes r).2.2 : R)) +
+        (xAt X t (rowAxes r).1 : R) *
+          ((yAt Y t (rowAxes r).2.1 : R) * v (t,.inr (.inr (rowAxes r).2.2)))) := by
+  simp only [Matrix.mulVec, dotProduct, Fintype.sum_prod_type, Fintype.sum_sum_type]
+  apply Finset.sum_congr rfl
+  intro t _
+  simp only [mat, Matrix.map_apply, Matrix.of_apply, entry, Int.cast_ite, Int.cast_mul, Int.cast_zero, Int.cast_natCast,
+    Nat.cast_ite, Nat.cast_mul, Nat.cast_zero, ite_mul, zero_mul, Finset.sum_ite_eq,
+    Finset.mem_univ, if_true]
+  ring
+
+def asBasis (a : ℕ) (j : Var) : ZMod 2 :=
+  match j.2 with
+  | .inl i => uAt a j.1 i
+  | .inr (.inl i) => vAt a j.1 i
+  | .inr (.inr i) => wAt a j.1 i
+
+private theorem basis_eval (X Y Z : Words) (w : ℕ) (r : Row) :
+    ((mat X Y Z).map (fun z : ℤ => (z : ZMod 2))).mulVec (asBasis w) r =
+      (coefficients (xAt X) (yAt Y) (zAt Z) (uAt w) (vAt w) (wAt w) (rowAxes r) : ZMod 2) := by
+  rw [mat_eval]
+  simp only [asBasis, coefficients, Nat.cast_sum, Nat.cast_add, Nat.cast_mul, mul_assoc, mul_left_comm]
+
+private def sample (f : ℕ → ℕ) (t i : ℕ) : Fin 1135 :=
+  ⟨read (f t) i, (read_le _ _).trans_lt (by decide)⟩
+
+theorem exactWitness (X Y Z : Words) (pre : Fin 567 → ℕ)
+    (hp : ∀ r, verified (fastProduct X Y Z (pre r) 25) r.val) :
+    ∃ x : Fin 25 → Fin 7 → Fin 1135, ∃ y z : Fin 25 → Fin 9 → Fin 1135,
+      ∀ T : Fin 7 → Fin 9 → Fin 9 → ℂ, ∃ u : Fin 25 → Fin 7 → ℂ,
+        ∃ v w : Fin 25 → Fin 9 → ℂ, ∀ i j k,
+          T i j k = ∑ t, (u t i*(((y t j).val : ℂ)*((z t k).val : ℂ))+
+              ((x t i).val : ℂ)*(v t j*((z t k).val : ℂ))+
+              ((x t i).val : ℂ)*(((y t j).val : ℂ)*w t k)) := by
+  have modEq (r q : Fin 567) :
+      ((mat X Y Z).map (fun z : ℤ => (z : ZMod 2))).mulVec (asBasis (pre r)) q =
+        if q = r then 1 else 0 := by
+    rw [basis_eval, modularBasis X Y Z r (pre r) (hp r)]
+    simp [rowAxes]
+  have surj := complexLift (mat X Y Z) (asBasis ∘ pre) modEq
+  refine ⟨fun t i => sample X t.val i.val, fun t j => sample Y t.val j.val,
+    fun t k => sample Z t.val k.val, ?_⟩
+  intro T
+  obtain ⟨v,hv⟩ := surj (fun r => T (rowAxes r).1 (rowAxes r).2.1 (rowAxes r).2.2)
+  refine ⟨fun t i => v (t,.inl i), fun t j => v (t,.inr (.inl j)), fun t k => v (t,.inr (.inr k)), ?_⟩
+  intro i j k
+  have h := congrFun hv (rowIndex (i,j,k))
+  rw [mat_eval] at h
+  simpa only [rowAxes, Equiv.symm_apply_apply, sample, xAt, yAt, zAt] using h.symm
+
+end OMA.TangentRadixSquare9
+
+
+namespace OMA.TangentRadixSquare9
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private def X : Array ℕ := #[
+  0x8200,
+  0x41,
+  0x40200,
+  0x1201,
+  0x40009,
+  0x8001,
+  0x40,
+  0x8208,
+  0x1001,
+  0x200,
+  0x1000,
+  0x1008,
+  0x1041,
+  0x8,
+  0x9000,
+  0x41000,
+  0x40000,
+  0x40040,
+  0x48000,
+  0x8000,
+  0x1240,
+  0x1040,
+  0x8008,
+  0x40008,
+  0x1
+]
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private def Y : Array ℕ := #[
+  0x240040,
+  0x9,
+  0x200000,
+  0x8040,
+  0x41040,
+  0x1000,
+  0x208000,
+  0x1041,
+  0x1208040,
+  0x40001,
+  0x8,
+  0x1000000,
+  0x40248,
+  0x1008,
+  0x8000,
+  0x40,
+  0x240000,
+  0x1001009,
+  0x1201,
+  0x1,
+  0x200,
+  0x9040,
+  0x1040000,
+  0x1200200,
+  0x208200
+]
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private def Z : Array ℕ := #[
+  0x1040,
+  0x8,
+  0x200001,
+  0x1000000,
+  0x1,
+  0x1000200,
+  0x1008040,
+  0x200,
+  0x40000,
+  0x8008,
+  0x1000001,
+  0x9000,
+  0x1048000,
+  0x1000,
+  0x201000,
+  0x200000,
+  0x200,
+  0x1240,
+  0x8,
+  0x200200,
+  0x40000,
+  0x8000,
+  0x240000,
+  0x40,
+  0x9
+]
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private def inverse : Array ℕ := #[
+  0x1008008000201200000040000040040240008000000009049008240008200040249001040041048008049201009008201240000041000040008000000000000049040000200000000041040000001040000000200000000249000049041041240000000008200208040009000000008001008000040000000240000000000240240000001000201000200000240241000009048000208040000200000001008049040040041200000200200201009048000008001000000041041040000000000200000200009001001240201248008008000208201040008040040240040009200240000200201200000,
+  0x1008008000201000000040000040040240008000000009049008240008200040249001040041048008049201009008201240000041000040008000000000000049040000200000000041040000001040000000200000000249000049041041240000000008200208040009000000008001008000040000000240000000000240240000001000201000200000240241000009048000208040000200000001008049040040041200000200200201009048000008001000000041041040000000000200000200009001001240201248008008000208201040008040040240040009200240000200201200000,
+  0x1049200000200000000040240040040248008208248000001000000048009041040208000009041240249001009009041008049000000001008049001200200048000008000240008000048001249240209201009040041249040040000008241001208008200040041000201240000009009248241008000240001240001001241208201209201000200000001040000249208008209240200249000000200041000000008001000240248008001200240001040208200040008200200000040000048200001001001200201248008041040008001240240048040009200001000208009040040001001,
+  0x40009000008240000000000000000000000000000000000000000000000040008200201000040008000041040000000000000000000000000000000000000000000000000000000000000000000000000000000000001208200000001001000000000000000000000000000000000000000000000001200200000000000000000000001000240040008000000000000000001000200000009200000000008008000000000040000000000000000000001200000000000000000,
+  0x9041041001048000208040209241001200241001000040209240008049040200209209049009248009200040000240201248200008001048000041241000041008008200001040241040049049040041001241240040240248041001201240040209008000248200209248201008200009200048200000008008040008048240208200248209040201000001241008208240040209049241208000000008009208048008201008201248209201049200240249009008240049240009000240241000000048209209248008049000041200240208200000049040240040008201008000241041008040,
+  0x49249049009000240208000208201201200241049000048001200008241000040201241001001049008009040200001209001041000241048008001208000008048008200201008241008248041240240008209240001040008040041209249009001000008240209201201240200008001008040248001248008008009209200208200000008001001000200049240208208008249048001240000001008041041048001200208241208248201241048248200009048241000200008049240041008208241000209000209001000040200008201240008009200000240009200000009249241000041,
+  0x1048008008009000000000000000000000000000208000000000040000000000208200000001000000008009000201241240049000000240000000000208200008040000000000000041000200001040008000008000040209000001040040000008000008000008001008000001000001008000049008200200001000000000041200000200001000200000249000040040248040040040000249001201000000001048000201200241000200000000000008001000000041049040000009000200000008200000000240241000008008000000001040008240040208000001200200000200201200000,
+  0x40009000008240200000000000000000000000000000000000000000000040008200201000040008000041040000000000000000000000000000000000000000000000000000000000000000000000000000000000001208200000001001000000000000000000000000000000000000000000000001200200000000000000000000001000240040008000000000000000001000200000009200000000008008000000000040000000000000000000001200000000000000000,
+  0x200000009000008240000000000000000000000000000000000000000000000040008200201000040008000041040000000000000000000000000000000000000000000000000000000000000000000000000000000000001208200000001001000000000000000000000000000000000000000000000001200200000000000000000000001000240041008000000000000000001000200000009200000000008008000000000040000000000000000000001200000000000000000,
+  0x1008008000200000000040000040040240008000000009049008240008200040249001040041048008049201009008201240000041000040008000000000000049040000200000000041040000001040000000200000000249000049041041240000000008200208040009000000008001008000040000000240000000000240240000001000201000200000240241000009048000208040000200000001008049040040041200000200200201009048000008001000000041041040000000000200000200009001001240201248008008000208201040008040000240040009000240000200201200000,
+  0x1008008000201000000040000040040240008000000009049008240008200040249001040041048008049201009008201240000041000040008000000000000049040000200000000041040000001040000000200000000249000049041041240000000008200208040009000000008001008000040000000240000000000240240000001000201000200000240241000009048000208040000200000001008049040040041200000200200201009048000008001000000041041040000000000200000200009001001240201248008008000208201040008040000240040009000240000200201200000,
+  0x41200041208000240000240000000008000208208000008208240040249041200209000008041241208209000001041249049041008201000049001208000040040008200240008041008201241240201009008040001009040041040049241009008000200040001001201240008009001248201008001240041040000041001208240009201041200000000240000241248008241200200049000009200009041040009200200240048049008200240001040208040040000200200008000000008000008001208008200200008041200200001240040008240201000001001248009240241201001,
+  0x9249008200000000248000208241001200241241000041209240000001000048201240001009040009200048008000049048000000201040008000200000008048008200040040200008248248200049000240240000009008000041209249001001008008248240009201241008208009000048200000008049008009249041008200200009040201000040249240241200040009048001208000000008009040000001000200041208208209201048240201009208201041240008041200241008008249000001048009009008048240200200200208048200208000000001200001049040240001,
+  0x8208000000040000000000000000000200009041200000000000000000000040040000000000000008008040000009000000200008000000208200000000000000000000000000200000000008008000000040040040048001000240008008000200208000008000000008008000000000000000000001000000200001200000040000000000000200040040041040040040000000000000008008001001000040000200000000000000000000008008008000000049040000009000200008008000000000040000000008000040200201200000000000000000000000200001000000000000,
+  0x49241008201000000208000208201201200241009009008201200008201040049201201041049040000000040200000208008041000241048008001200200049048008200201008241008048048240240000209240001041008049000209009001201000208048209209201240200009001008040248000008048208008009200208240200208248001000000009240209200008009048001240000009000040040048041200208241208008201241048240200009048241041240008041200241049208041001008248009201000040040008000240208049200048000000200000009249241000041,
+  0x1000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x1241049009009008200208040249201241208249241000040209041001041041008000240048249248049201041001200041248209000008040008240200201041049000200001000000000248008200008209040200041000048200041048000240001000201248208209249241000209201200249208000248049040009009201200201208209248201000000200048208048000200001241209000008008048208008048000000240248200200249200241241041248240049040209001240241009208209208201248209201008049200209208000040001040240040009200248009041240248040,
+  0x1008008000200000000040000040040240008000000009049008240008200040249001040041048008049201009008201240000041000040008000000000000049040000200000000041040000001040000000200000000249000049041041240000000008200208040009000000008001008000040000000240000000000240240000001000201000200000200241000009048000208040000200000001008049040040041200000200200201009048000008001000000041041040000000000200000200009001001240201248008008000208201040008040000240040009000240000200201200000,
+  0x49208048000000000000000000000008200000000000040040000000000000040040000000000000000000040040200000000241000000041249200000000000000000000000000000001000008000000000040209200048040208240048000000200008000008008000000000000000000000000000041000000200001200000000000000000000201040048041040040040200000208000000000041041000001000200000000200000000000009000008000000049040200009000200000208040000200040000000008000000048008200040000000208000000000200000000000000000,
+  0x49200048000000000000000000000008200000000000040040000000000000040040000000000000000000040040200000000241000000041249200000000000000000000000000000001000008000000000040209200048040208240048000000200008000008008000000000000000000000000000041000000200001200000000000000000000201040048041040040040200000208000000000041041000001000200000000200000000000009000008000000049040200009000200000208040000200040000000008000000048008200040000000208000000000200000000000000000,
+  0x8009041001000240248240208240209000049001000041209040040001041209200041001000209208209049208001249048200008240040041000200000048048000000048040241040041248001249009200000208200208040041208041000201001208208200009001040200000040200200240001208008240009209200000200048208001201000000201000001248040000201201001001008208048248048049200208000241240000000208241248209248201041040201040200241008200048209201040200041040040200008201240248001040009040009200048001240001048041,
+  0x9001008240000000000000000000000000000000000000000000000040008200201000040008000040040000000000000000000000000000000000000000000000000000000000000000000000000000000000001208200000001001000000000000000000000000000000000000000000000000200000000000000000000000000000240040008000000000000000001000200000009200000000008008000000000040000000000000000000001200000000000000000,
+  0x41200041008000240000240040000041200000049009048008200000249001008209049008041241208209001000041000040041000240000048000208200001000008200240008041008200240240201201008000200200040001001041000008008008200200001001209240000009041200201008001200040240001000040008240048000041000000000200000209248040241040240008001001208048209040048200200240248049209040200000040000040040000200000048040000040200008208208008200000008041040208000000200008200249000001001248000241041048001,
+  0x1008008041209048000040000040040240008008040009049008200048200000249208001000048008041208009209240201200041000201008000040249000000000000200000000041040000000040008000200000041041200008001249000048200008000208040009008000008000000008040040001000040200001040240000041200001208000000241201048001200008240240000008000001008008001040000200200200200001009048000009001000000041049040200008000200009000249000200040001248008008240040008040048000000000040008200240009200201200000,
+  0x8000000000000040000000000000000000240009049008240000240000001200049040048008049208208209000241000041008240008000001000200001040000000000000000000000000040008200200000041040000000041001240000200008200208048008000001008000040008001008000000001200001240241200001200000000000000200041000040240048000000000008000201008049000000040001200001000200000000000008000008000000049040000000000200008200209000000040000048000008240008001200000200040249240008000040009000000000000,
+  0x200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x1008000000001000000040000040040240008000000009049008240008200040249001040041048008049201009008201240000041000040008000000000000049000000200000000041040000000040000008201000000041000049041001240000000008200200040001000000008001008000040000000240000000000240240000001000200208200000040241000009048000208040000200000001008049040040001200000200200001009048000000001000240041000000000000000000041200209001008000200048008008000208200000008040040048040009201240000200201200000,
+  0x1041000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000208000000000000000000000000000,
+  0x8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000208000000000000000000000000000,
+  0x1008040000001000000040000040040240008000000009049008240008200040041001040041048008049201009008201240000041008240008000000000000049000000200000000041040000000040008200200000040041000009041041240000000008200200040001000000008001008000001000000240000000000240240000001000200000000000040241000009048000208040000241000001008049040040001200200241200001009048000040001000000041008000000000000000040200009001001200201048008008000208200000008040040048040009200240000200201200000,
+  0x1008200000201000000040000040040240008000240009049008240008200000249001001001048008049201009008241041008241008000008000001000200008040000200000000041040200201040208200209000001248000008001041000000200000000208040009008001008001008008040000000240001200001040201200001000001000200000241201000041048048208040000200000001008048040048000200040200200001009048000008000000008001041040000200000200000200209000001240200008000000200208201040008040000000040009200040008200201200000,
+  0x1001041041000048000248240208241000008241040009009201240000208001201209048008000200249001048208201248248041000041040040041041000009048000200249000241040040001041249209209040200200048041040249209048209009200040200201009041208000048200240240000208008048009248240000241208009248001000241049208001208000208041241009001009200041208040009200048240009200001248040248200001048200000000000200240041009200040208209208200049040049040248209000000041000249200001000000001249001248040,
+  0x1008008041009000240040000040040240008000200000009208240008200040209000001000000001049201009209201240009041000040008000001008000041040000200000000041040200008040000008200000001249000049000041000008000008000008040009000000008001008008040040000240041000000040241200001000201041000000240201000041248048048040000200000009000048041040041200000200200241009048000008001008000041041040000008040200008200009001201248201048000008000008201240208040000048200001200040009200201200000,
+  0x1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x200000008208000000000000000000000000008200000000000040040000000000000040040000000000000000000040040009000008241000000000208200000000000000000000000000000000000008208000040040009000041040008240008000000200008000008008000000000000000000000000000041000000200001200000000000000000000200040040041040040040200000208000000000041041000001000200000000000000000000009000008000000049040200009000200048208000000000040000000000000040008001200000000000000000000000000001000000000000,
+  0x1008008041008000240000000000000000000000200009040200000000000000248001041041048009000000000201000000009000008200000000001008000008040000000000000000000200008000008208000000041208000040041000240008000000200208000008000000000000000008041040000000041000000200001200000000001041000000200040000048200048240000000041000008008001001000040000200041000240000000000008000008000000049040000008040200048000000000200048000000008000000200001240200000040000240008000200009000000000000,
+  0x1008000000001000000040000040040240008000000009049008240008200040249001040041048008049201009008201240000041000040008000000000000049000000200000000041040000001040000000200000000249000049041041240000000008200208040009000000008001008000040000000240000000000240240000001000201000200000240241000009048000208040000200000001008049040040041200000200200001009048000008001000000041041040000000000200000200009001001240201248008008000208201040008040040048040009200240000200201200000,
+  0x1008000000201000000040000040040240008000000009049008240008200040249001040041048008049201009008201240000041000040008000000000000049000000200000000041040000001040000000200000000249000049041041240000000008200208040009000000008001008000040000000240000000000240240000001000201000200000240241000009048000208040000200000001008049040040041200000200200001009048000008001000000041041040000000000200000200009001001240201248008008000208201040008040040048040009200240000200201200000,
+  0x1000200049200000240040040000041009008000241000009208000008241001249008200008040201240201009008241049009041000200008009000200000001000008000208008200008009248001208009248200200248200048040048001001000001200008048008000000200200000200249000000240041248000001201008041048000041000000201201040048208040201049240009000001200048000000009001240000241049001009040008000208000041041240009241040200048208009208209248209240048008200008201200208008200249000001000201041049000008001,
+  0x40000001000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x8208000000040000000000000000000200009041200000000000000000000040040000000000000008008040000009000000200008000000208200000000000000000000000000200000000008008000000040040040048001000240008008000200208000008000000008000000000000000000000001000000200001200000040000000000000200040040041040040040000000000000008008001001000040000200000000000000000000008008008000000049040000009000200008008000000000040000000008000040200201200000000000000000000000200001000000000000,
+  0x1008008000201000000040000040040240008000000009049008240008200000249201048049040000049201009008201240000041000040008000000000000009000000200000000041040000001040000000200000000249000049041041240000000008200208008009000000000001008000040000000240000000000200040000001200001000200000240241000001208000208040000200000001008049040040041200000200200201009048000008001000000041041040000000000200000200008000001240201248008008000208201040008040040249200001200240000200201200000,
+  0x1008008000201000000040000040040240008000000009049008240000000000248201048049040000048209009008201200000040000040008000000000000009000000200000000041040000001040000000200000000249000048041041240000000008200208008009000000000001008000040200000240000000000200040000001200001000200000240241000001208000208000000040000001008049040040041201000200200201009048000000001000000041001040000000000200000200000000001240201040008008000208201040008040040249200001200240000200201200000,
+  0x40000041000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x40000001000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000008000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x49208000000000000000000000000000200009040200000000000000000000040040000000000000000000000000009000008200000000000208200000000000000000000000000200000000008208000000040000000048001000240008000000200208000008000000000000000000000000000000041000000200001200000000000000000000200040040041040040040000000000000008008001001000040000200000000200000000000008000008000000049040000009040200008008000000000040000000008000040200200200200000000208000000000200001000000000000,
+  0x48208000000000000000000000000000200009040200000000000000000000040040000000000000000000000000009000008200000000000208200000000000000000000000000200000000008208000000040000000048001000240008000000200208000008000000000000000000000000000000041000000200001200000000000000000000200040040041040040040000000000000008008001001000040000200000000200000000000008000008000000049040000009040200008008000000000040000000008000040200200200200000000208000000000200001000000000000,
+  0x1048248049001048000040040041001249008200009000001000200008048001249201240041000208040001009208041241249200000000008009040041200000000008200009048241008208040001208001249200201041040001040001008040208001208008001208049041200200000208009048000240040040001200000008241008000000200000241009248000248048200048200209000008000000208040008201000201209000001241208008048200200040041240008001040200048008001000201040209040048009240040009000200008200000040009200249049241001200000,
+  0x1008000000201000000040000040040240008000240009049008240008200000249001001001048008049201009008241041009241008000008000001000200008040000200000000041040000001000000200001000001240000001001041000000200000000200040001008001008001008008040000000240001200001040201200001000000208000000041200000041048048208040000200000001008048040040001200000200200001009048000000001008248041000000000000000000049200009000008000200008008000240008000200008040000000040009201240009200201200000,
+  0x8000009040200040040000000000000000000000000000000000000040040000000000041000000000000000000000000000000000000000200000000000000000040000009000009041008000000000000000240000000008000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000208000008008040040000041000000000000000000000000001000000000000000000200000040000040200000000000000000000008000000208201000240000000000000000000200000000000000000,
+  0x41008048000000000000000000000008040000000000040040000000000009049041008008008009000201041041200000000241000000040249000009000000000000000000000000001000008000000000041208200041040208240048200000200000048000008000008001008008000040001240040200001240200000040000000208200000001040048000008008048200000208000000000041041000041000200000000200000000000001000000000000008000200008000000009200241000201200200000000000240248209000040040040249240009000000009000000000000,
+  0x1008000000201000000000000040040240008000240000000000000008000000249001001001008008001001201201201001000000008200000000001000200008040000200000000041040000001000008200000000041209000049000040000000200000000000040001000001008001048008040000000240001200001040201200000000001000200000040200000041048048208000000048000200000000040040001201200201200001009048000000001008000041008000000000000000008000009000001200201248008000240200200240008240000000040009200200009200201200000,
+  0x8000009040200040040000000000000000000000000000000000000040040000000000041000000000000000000000000000000000000000200000000000000000040000009000009041008000000000000000200000000008000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000208000008008040040000041000000000000000000000000001000000000000000000200000040000040200000000000000000000008000000208201000240000000000000000000200000000000000000,
+  0x1008000000001000000040000040040240008000000009049008240008200040249001040041048008049201009008201240000041000040008000000000000049000000200000000041040000000040000008201000000041000049041001240000000008200200040001000000008001008000040000000240000000000240240000001000200208200000040241000009048000208040000200000001008049040040001200000200200001009048000000001000240041000000000000000000041200009001008000200208008008000208200000008040040048040009201240000200201200000,
+  0x1008000049209048000040000040040240008008200009049008200048200040249001000001048008049201009008241200200041000201008000041249200049000000200000000041040000000040008000200000040040200001001249000048000008000200040001008000008001008000040000000240041000000040241200001000201000200000041201048048008040248240000008000001008008001040040200200200200201009048000001001008000041008000200008000000040000049001201200201248000008000240209240048040040240040009200040000200201200000,
+  0x1008000041209048000040000040040240008008200009049008200048200040249001000001048008049201009008241200200041000201008000041249200049000000200000000041040000000040008000200000040040200001001249000048000008000200040001008000008001008000040000000240041000000040241200001000201000200000041201048048008040248240000008000001008008001040040200200200200201009048000001001008000041008000200008000000040000049001201200201248000008000240209240048040040240040009200040000200201200000,
+  0x1008209008201000000208200209240200008049240000048001040048240040040208241009040008048008040200240200041241008040048048000000000049048008000240048041048048000000041000048200008048008008001240040001201000008200248001001040000200040000049240001048049008009208001008241000208040201000201000040049040000201248041008001009008000248048040201048000000209001009248249248001248240000200208241240041040008041001008208009201008048000000000040040009240240040008200249040209001040040,
+  0x1000000000000000000000000000000000000000000000000200200040208000209000000008000009000000000000000000000008000008000000000000000000000000000000000000000000000000000000001208200000200001000000000000000000000000000000000000000008001000040000000000000000000008001008240040041040000200000200049000200000009240000000008000040200201240000000000000000000001200001000000000000,
+  0x1209000208000000208000248200041200049241000040209040048048040248208001008049040208209040000201240048200008200048008001008000040048008000208048200008241049241040200000000041241248009041208040001009009208200208001241240200008001008200200001248049000009209241008200200209248201000241200000249048048240240041248000008208048209000000000208040009201201008008209209009208200008200201048240041049200049209008208201201048001040008000200040009240201200001001240009000240208041,
+  0x49241008001048240208000208201201200249249000048001240048241000040201201041001049008009040200041249201041000000048008040041200008008008200201008241008248040240248008209240041249208008001001009041001000208248209209209240200008001008040248001248049008009009201008200000008001001000001009208249248048201248001048000001008000000048000200008241208248201241048241200001048241049240208041240241048008201000009040209001008040200040209040048009200000240009200200009249241000041,
+  0x1048008008009000000000000040040240008000208000000000040008040000248201008001000000000009201200241240049000008040000000000208200009000000200000000000040200001040000200008000000209000041040040000008000008000008009009000000000001048000041008000240001000000000041200000200001000200000241200040040248040248000000000000201000000041008001001000201200201009048000008001000000041041040000009000200000008200000001240201200008008000000001040008240040249200001200200000000000000000,
+  0x1008000008009000000040000040040240008008040009049008240008200000249001041041048008049201009008201001009041008001008000001208000008040000200000000041040200001040000208200000001248000009001241240008200000200208040009000001008001008008040000000240040200001240200000001000001000200000240241040000008008248040000200000001008009001040000200000200200001009048000009001000000041041040200009000200000008009000001240201248000008200000001040008040000000040009200040008200201200000,
+  0x40000049200000240040000040040240008000248000009208200008240000048208000000000001049201009209241001040041008000008000000200000000040000200000000000040000008000000200209000000249000001040001000000200000000000041001000001008000048000001040001200041200001040201200000000001249200000001201040048208040008000000049001008000048040008041000000241200041009048000000001000240041000000000001040000001208209000208008200048000000240208000040208040000208200001001040000000000000000,
+  0x8208000000000000000000000000000200009040200000000000000000000040040000000000000000000000000009000008200000000000208200000000000000000000000000200000000008208000000040000000048001000240008000000200208000008000000000000000000000000000000041000000200001200000000000000000000200040040041040040040000000000000008008001001000040000200000000000000000000008000008000000049040000009040200008008000000000040000000008000040200200200200000000000000000000200001000000000000,
+  0x48208000000000000000000000000000200009040200000000000000000000040040000000000000000000000000009000008200000000000208200000000000000000000000000200000000008208000000040000000048001000240008000000200208000008000000000000000000000000000000041000000200001200000000000000000000200040040041040040040000000000000008008001001000040000200000000000000000000008000008000000049040000009040200008008000000000040000000008000040200200200200000000000000000000200001000000000000,
+  0x40248049000048000000040001041009000200009009048008040000248041208200200000048200009200000200240001249241008240000009040041200049000008000009048200048208040041200201049200241000040008001040248040208009008208041209049041208201008208008048000000040040001040240008240008200000200000201248248009200048008008200048000009008049248000009001200040009001008209208048049200200001049240008001040200008208008001200240008008040001240248209000208048240048000000000009049041200000000,
+  0x1000000000000000000000000000000000000000000000000200200040208000208000000008000009000000000000000000000008000008000000000000000000000000000000000000000000000000000000001208200000200001000000000000000000000000000000000000000008001000040000000000000000000008001008240040041040000200000200049000200000009240000000008000040200201240000000000000000000001200001000000000000,
+  0x1000041041000048000248240208241000008249040000049001200040208001201209048008000200249001048208241208248041000000040040041041000009048000200249000241040240001041249209209000200209048048001241209048209009200200200201001041208000048200240240000208008048009248240000241208009248001000241049208001208000208241241201001001208001248040048200048240009200001248040249200001048200000000200200200041049000040208209208200049048049040040008000240041000249200001000200001249001248040,
+  0x1000008000001048240040000040040240008008240000009208200048200040209009048041008009041208009008240201209041000201008000041241000048040000200000000041040200009040008008200000040041200008040249240040200008200008008009008000000000000000040000001000001200001200041200041000201249200000241241048041240040000240000008000009000009000040000200200200200041009048000009001008000041049040200000040200001000248001000048001048000008240240008240248000040201040008200040000200201200000,
+  0x1048000000201000000000000040040240008000240000000000000008000000249001001001008008001001201200201001000000008200000000001000200008040000200000000041040000001000008200000000041209000049000040000000200000000000040001000001008001048008040000000240001200001040201200000000001000200000040200000041048048208000000048000200000000040040001201200201200001009048000000001008000041008000000000000000008000009000001200201248008000240200200240008240000000040009200200009200201200000,
+  0x8208000000000000000000000000000200009040200000000000000000000040040000000000000000000000000009000008200000000000208200000000000000000000000000200000000008208000000040000000048001000240008000000200208000008000000000000000000000000000000041000000200001200000000000000000000200040040041040040040000000000000008008001001000040000200000000000000000000008000008000000049040000009040200008008000000000040000000008000040200200200240000000000000000000200001000000000000,
+  0x1000008041009000240040000040040240008000200000009208240008200040001000001000000001049201009209201240009041008240008000001008000041040000200000000041040200008040008200201000041249000009000001000008000008000008040009000000008001008008001040000240041000000040241200001000201249200000240201000041248048048040000241000009000048041040041200200241200241009048000008001008240041049040000008040200009200009001208048200208000008000008201240208040000048200001201040009200201200000,
+  0x1049208000000000000200000000000000200009040200000000000000000000040040000000000000000000000000009000008200000000000208200000000000000000000000000200000000008208000000040000000048001000240008000000200208000008000000000000000000000000000000041000000200001200000000000000000000200040040041040040040000000000000008008001001000040000200000000200000000000008000008000000049040000009200240008008000000000040000000008000040200200200200000000208000000000200001000000000000,
+  0x1249208000000000000200000000000000200009040200000000000000000000040040000000000000000000000000009000008200000000000208200000000000000000000000000200000000008208000000040000000048001000240008000000200208000008000000000000000000000000000000041000000200001200000000000000000000200040040041040040040000000000000008008001001000040000200000000200000000000008000008000000049040000009200240008008000000000040000000008000040200200200200000000208000000000200001000000000000,
+  0x1048208049001048000040040041001249008000009000001000200008048001249201240041000208040001009208041241249200000000008009040041200000000008200009048241008208040001208001249200201041040001040001008040208001208008001208049041200200000208009048000240040040001200000008241008000000200000241009248000248048200048200209000008000000208040008201000201209000001241208008048200200040041240008001040200048008001000201040209040048009240040009000200008200000040009200249049241001200000,
+  0x200000000000000000040000000000000000000000000000000000001000000000000000000200000000000000000040000001008200000008000000000000000000000240040000000000000240000001208000000000000041000000000000000000000000000000000000000000000200000000000000000040000000000000000008000000000000000001000000000000000000200000000000000000000000049000248200008000000000000000000000000000000000000200000000000000000000000000000000000008000000000000000001000000000000000000000000000040040,
+  0x1040000008008000000000000000000000008000048000000000040000000040008200009000040000241008001200040241049000000240000000001208000040000000000000000041000200001040008000008000041208000008040000000008200008000000049001000001008000008008200048001000000000001040240200241200201208000000001000040009040008249040000000000000200000001048040200200041200009001000000000000008000000008000000009000000049008000001000000000208000008240200200240000040040009200000000000009200201200000,
+  0x1040000008008000000000000000000000008000048000000000040000000040008200009000040000241008001200040241049000000240000000001208000040000000000000000041000200001040008000008000041208000008040000000008200008000000049001000001008000008008200048001000000000001040240200041200201208000000001000040009040008249040000000000000200000001048040200200041200009001000000000000008000000008000000009000000049008000001000000000208000008240200200240000040040009200000000000009200201200000,
+  0x40008000000000000040000000000000000000240009049008240000240000001200049040048008049208208208000241000041008240008000001000200001040000000000000000000000000040008200200000041040000000041001240000200008200208048008000001008000040008001008000000001200001240241200001200000000000000200041000040240048000040000008000200008049000000040001200001000200000000000008000008000000049040000000000200008200209000000040000048000008240008001200000200040249240008000040009000000000000,
+  0x8008000000000040040000000000000000000000000000000000000040000040000008201000000000000000000000000000000000041000000000040008208008000040001000048000200000000000000000008001008000000000000000000000000000000040000000000000000000000000000000000201000000000000000000000000208000000000040040048041200200000000000000000000009000008000000049040200000000200008200000000000040000000008008040008001200000000000000000000000200001200201200000,
+  0x1000009000009048240040000240040240008008200009049008200048200040001000001000000001049201009209241200200041000201008000040049000041040000200000000041040000009040008008201000041040200009041209000048000008000208040009008000008001008008001040000240041000000040241200001000208209000000241201008041248048049240001049000001008008001040000200200241200041009048000009001008240041049040200008240240001000249001008048200048000008040240009240048040000240200001201040008200201200000,
+  0x1008008000201200000040000040040240008000000009049008240008200040249001040041048008049201009008201240000041008040008000000000000049040000200000000041040200000040000200200000000249000049041041240000000008200208040009000000008001008000040000000240000000000240240000001000201000200000241241008009048000208040000200000001008049040040041200000200200201009048000008001000000041041040000000000200200200009001001240201248008008000008208040008040040240040009200240000200201200000,
+  0x1008008000001001000040000040040240008000000209049008240008240040240208040041008008041208009008201241000041000040008000008200200041040000240000000041040000000040000000200000000041000049041041240000000008200200040001000000008000008008040000001000000001000240240000041000201249200000040241040049200008008040008200000001008049041040001200000200200001009048000000001040000041000000000008000000041200209001000008001048008008000208200000008040001049200200000240000200201200000,
+  0x48201008201048240248200209201200000049248009009201000040249040209000208001048009201009049008201049201041008000040048041241000040008008000041008000048248249040049008249200240009248001040248009040209000200000249001049041000201048000208208001208049008009208001208040000209001201000201009248040048040008209041049001001200000040008041001008040048241008209040209201001048200008200209041240041008008040209001200208249008041200040208000040049240009040009200241041001000208041,
+  0x40000000000000000000000000000000000000000000000000000000000040000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000040000041000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000,
+  0x1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x8041208000240000000000000000000000040009040200000000040040009009040040048009008009000000041201009000008000000000000008200041000000000000000000000200009000000208000000000001000049041000240008200008200208000008000001000001000000000000001240040200001200040000040000200249000000200040000001008000240000000000000008008001001000040000000000000240000000000008000000000000041040000008040200041000200001201248200200000000240000201000200000000048240009000000000000000000000,
+  0x8000000000000000000000000000000000000000000048040000000000001000000000000000000000000000000000000000000000040000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000040000041000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000,
+  0x40000000000001000000000000000000000000000000000000000000000040000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000040000041000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000,
+  0x40200049200000240040040040040240008040240000009208200008241000048208000000000201049201009209041041049041008040008008000200000000040000200240040041041000208240000001200200040241000000000041000000200000000000040001000001008000048200001040001200241240001040201200000008000249200000008201040048208040009000200049001008000248040048009201008041208041009048000000000001040001248001000001040000001208009000208048201208048000240208000000208041000208200001000240000200201240040,
+  0x8200000000000000000000000000000000000000000000000000008200000000040000000040000000000000000000000008000000000000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000040000200000000000000000000008000000000000049040000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000,
+  0x1008008000001001000040000040040240008000000209049008240008240040240208040041008008041208009008201241000041000040008000008200200041040000240000000041040000000040000000200000000041000049041041240000000008200200040001000000008000008008040000001000000001000240240000041000201249200000040241040049200008008040008200000001008049041040001200000200200001009048000000001040000041000000000008000000041200209001000008001048008008000208200000008040001049200200040240000200201200000,
+  0x1040201008000048240208200249240040008049008000040209240048049040040001201040000001248208040000040008201000008240048048040241200048048008200041008041008249208000041008049200001241248041001209049040009000000200209200049041000200040008248208001048048208008009200008041040208001001000241208248001000008200249041249001000208048208048040201208240248240001241040209200009048241000200209041240041040208049209000000009001008049040048208240048009240009000000000200008249001248041,
+  0x8200000000000000000000000000000000000000000000000000008200000000040000000040000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000200000000000000000000008000000000000049000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000,
+  0x8000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x8000001000000000000000000000000000000000000000200000000240000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x1008008008009000000000000040040240008000200000000208240000000000248201008009040000048209001000201200000001000201000000000208200009000000200000000041040000001040008000200000040209000009001041000008000008000000208001000000000001008000040200000240001000000000041200001200001000200000040201040040248040248000000040000009000008001040040200200200200201009048000008201008000041048000000009000000048008000000001200201040008008040200200240008040040249200001200240001200201200000,
+  0x8208000000040000000000000000000200009041200000000000000000000040040000000000000008008000040000000000241008000000208200000000000000000000000000000000000008000000000040040000040040000240008000000200209000008000000000000000000000000000000001000000200001200000000000000000000200040040041040040040000000000000008008041041000001000200000000000000000000008000008000000049040000009000200048208000000000040000000000000040008001200000000000000000000000000001000000000000,
+  0x8200000000000000000000000000000000000000000000000000008200000000040000000040000000000000000000000008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000200000000000000000000008000000000000049040000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000,
+  0x1008000049209048000040000040040240008008200009049008200048200040249001000001048008049201009008241200209041008041008000041249200049000000200000000041040000001000000208000000000040200040041249000048000008000208040009008000008001008000040000000240041000000040241200001000201000200000240200048048008040248240000008000001008008001040000200000200200201009048000009001008000041041040200008008000040008049001201240201248008000000240208240048040040240040009200240000200201200000,
+  0x8000200048240000000000000000000008000009040200040040040000049208001000040001008009000000040041209000008041000000040241000000000000000000000000000200008000000208000000000209200008001208000040000000000208000048008000000001000000000000001240000000000000000000040000000249000000201000008049208000000200000208000008008040041000001000000000000040000000000009000040000000041040200000040200049200240000001248200200000000000248008000240000000208200001040000009000000000000,
+  0x1008000000201000000040000040041240008000240009049008240008200000249001009041048008049201009008241041000041000240008000001000200008040000200000000041040001041040008000200000241248000040041041040000200000200200040001001041000001008008040000000240001200001201201200001040001000200000040201000041048048208040000200000001008048040040001200200200200001009048000000001008000041008000000000000000048200009000001200201248000008240008000240008040000000040009200040009200201240000,
+  0x40000000008200000000000000000000000000000000000000000000000040008200200000040000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000001001240000000000000000000008000000000000049000000000000000000000000000000040000000000008000000000000000000000000000000000000000000000000000,
+  0x40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x40000008009048240040000040040240000008048000009208240048200000009009000041040001200200008208240241240041000241008000041049200009000000200000000000040000008000008008208000040248200009000249040048200008200000009001009000008000008000240048000000000200001240040000000040000041200000040201008008040000249208000008000009200008001008000000200241200248008048000001001008000041008000200009040000000008249000000008001240008000240240009200248040040041000000200240000000000000000,
+  0x1008000008009000000008000040040240008000048000040001000008000000249001041041008008001001241209201041049000008240000000001208000008040000200000000000040240001040008200008000041249000048040041240008200000200200041001000001008001048008040000000240000200001240200000000000001000200000041240040000008008248000000049000200008001041008041001200201200001009048000000001008000041008000000009000000048008009000001200201248000008240200200240008240000000040009200000009000000000000,
+  0x1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x200000000000000000040000000000000040008000000000000000001000000000000000000200000000000000000040000000000000000008000000000000000000000240040041001000200200000201208200040000000000000040000000000000000000001000000000000000000200000000000000200040000000000000000008000000000000000001000000000000001000200000000000000000000040008201008200008000000000000000001001040040209041000000000000000000200000008040001240040008000000000000000001000000000000000000000200201240040,
+  0x1008009001201040240040000040040240008008200009049008200048240040240008000001000001041208009008241201009041000001008000200249201049040000200000000041040000001040000008200000000240200040041249000208000008000200040001008000008000008008040000001000041000000040241200041000201209000000040201000008040048048240000008000001008008001040040200000200200041009048000001001048000041000000200008000040009000249000000008001248008008200240200240048040000240200000200240001200201200000,
+  0x200000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000,
+  0x1048009049209000240208248240201248008049248009000009000048048041009000009001040209049201040000041201001000008000048040000008200049008000000249000241000240208001041009208000200249248000000208208001209001208008241208009041200000048200041208000208009040009208001000041208208209001000001241040040208000249240201040001000000049209040008200008040209248009200208201240009248201041040200009200241049208048001201040200249048048200008201240248041040048240009200249041209001040040,
+  0x40000000000000000000000000000000000000000000000000000000000000000000000000040008000008240000000000000000000000000000000000041000200000200048200000000040000000048040000000000000000000008001008000000000000000000000000000000000000000000000000000000000000000000201000000000000000000000000000000000000000000048000200200000000000000000000008000008000000049040000000000200048000000000000040000000000008040200201200000000000000000000000000001200201200000,
+  0x200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x40001008201000000208040208200000000049048000040209000040041041240201048041008200208209040201001001008200008200040000001000200041048000000048040041000040200241048201208000001041200040041208000009200001208200209001208000008000048208241240000208048040009040200200041008209248001000201201040008008048008208201001001009208048000040048200208041041000000000208209240001248201000000200001240041001208048001001000200041040048200208200000048041000048000001200048008241201240040,
+  0x8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x1000000000000000000000000000000000000000008008000000000009000000000008000000000000000000000000000000000000000000240200000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x8009000208000000240040208200000008048208009049008200048201041000009008049048200049201009008001001008241000241048000001208000041008000000048040041001000201241248009209200001248200041001249200009000001208208049001208000008001008208040000000240041240008040201000001208208248201000241241000049048008049240201008000001008009041040009201208000041209001000208209040009008201200001200008240041009000248001000200201049000048240200200240048041040240000001001048009241201240040,
+  0x8200000000000000000000000000000000000000000000000000008200000000040000000040000000000000000000000008000008000000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000040000200000000000000000000008000000000000049040000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000,
+  0x1008008000001001000040000040040240008000000209049008240008240040240208040041008008041208009008201241000041000040008000008200200041040000240000000041040000000040000000200000000041000049041041240000000008200200040041000000008000008008040000001000000001000240240000041000201249200000040241040049200008008040008200000001008049041040001200000200200001009048000000001040000041000000000008000000041200209001000008001048008008000208200000008040001049200200040240000200201200000,
+  0x1040201008000048240208200249240040008049008000040209240048049040040001201040000001248208040000040008201000008240048048040241200048048008200041008041008249208000041008049200001241248041001209049040009000000200209000049041000200040008248208001048048208008009200008041040208001001000241208248001000008200249041249001000208048208048040201208240248240001241040209200009048241000200209041240041040208049209000000009001008049040048208240048009240009000000000200008249001248041,
+  0x8200000000000000000000000000000000000000000000000000008200000000040000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000200000000000000000000008000000000000049000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000,
+  0x1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x48000001000000000000000000000000000000000000000200000000240000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x1008008008009000000000000040040240008000200000000208240000000000248201008009040000048209001000201200000001000201000000000208200009000000200000000041040000001040008000200000040209000009001041000008000008000000008001000000000001008000040200000240001000000000041200001200001000200000040201040040248040248000000040000009000008001040040200200200200201009048000008201008000041048000000009000000048008000000001200201040008008040200200240008040040249200001200240001200201200000,
+  0x8208000000040000000000000000000200009041200000000000000000000040040000000000000008008000040000000000241008000000208200000000000000000000000000000000000008000000000040040000040040000240008000000200208000008000000000000000000000000000000001000000200001200000000000000000000200040040041040040040000000000000008008041041000001000200000000000000000000008000008000000049040000009000200048208000000000040000000000000040008001200000000000000000000000000001000000000000,
+  0x8200000000000000000000000000000000000000000000000000008200000000040000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000200000000000000000000008000000000000049040000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000,
+  0x1008000049209048000040000040040240008000200000009208240008200040249001000001048008049201009008201240209041008000008000041249200049000000200000000041040200001000000208000000000049000049000041000048000008000008040009000000008001008000040000000240041000000040241200001000201040000000240200048048008040248040000200000009000048041040041200000200200201009048000008001008000041041040000009041200000208009001001240201048000000000008209240208040040240040009200040000200201200000,
+  0x1008009009001041248040001040040240008000000009049008240008200000209200041041040001049201009008201240000041000040008000001248200001040000240000000041040000009040000000200000001041000041001041240200000008200208040009000000008001008008040000000240000001000240240000001000001000200000240241040000208008008040008200000001008049040040041200000200200241009048000008001040000041041040000001041240040208009001201240201248008008040208000000008040001040240209000240008200201200000,
+  0x9041049209048000248040249001241200241201009001009240000000041201209249049009248009200048008200201241000008201040000041049200041008000200009000000000248009241248209241240040200008009000209008048201009200040240201241240008208009200048200000008009240008049041200200008209040201000201201048249200000249049241208000008000008249008049001208241049208201249200248241001008240008000009009240041008008048209209208008249008041240040009000000041040240040008201208001041240248040,
+  0x1008000000201000000040000040040240008000240009049008240008200000249001001001048008049201009008241001000241008040008000001000200008040000200000000041040000001000008200000000041248000000041041008000200000000200040001008001008001008008040000000240001200001040201200001000001000200000040200000041048048208040000200000001008048040040201201040200200001009048000008001008008001041000000000000000048200209040001240200008000000240008000240008040000000040009200040009200201200000,
+  0x8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x40000008009048240040000040040240000008048000009208240048200000009009000001040001200200008208240241240041000241008000041049200009000000200000000000040000008000008008208000040248200009000249040048200008200000041001008000008000008000240048000000000200001240240000000200000041200000040201008008040000249208000008000009200008001008000000200241200248008048000001001008000041008000200009040000000008249000000008001240008000240240009200248040040041000000200240000000000000000,
+  0x40000000000000000000000009009008240000200000000000000000040000048200208209040040000041008040008000000000000000000000000000000000000000000040000200200000000041000009041000000000000000000000000000000000000000040000000000000000000000000000000000001000000000000000000001000000000000000040000249000201008048000000000001000001000000000000000000000000000000000000000000000000040200000000000000000000008008000208200000000200000000000000000240000000000000000,
+  0x200000000008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x200000000000000000040000000000000040008000000000000000001000000000000000000200000000000000000040000000000000000008000000000000000000000240040041001000200200000201208200040000000000000040000000000000000000001000000000000000000200000000000000200040000000000000000008000000000000000001000000000000001000200000000000000000000040008201008200008000000000000000001001040040209041000000000000000000200000008040001241040008000000000000000001000000000000000000000200201240040,
+  0x1008000049209048000040000040040240008008200009049008200048200040249001000001048008049201009008241200209041000241008000041249200049000000200000000041040000001000008008000000040040200000041249000048000008000200040001008000008001008000040000000240041000000040241200001000201000200000040200048048008040248240000008000001008008001040040200200200200201009048000001001008000041008000200008008000040000049001201200201248008000000240208240048040040240040009200240000200201200000,
+  0x49000049000000000000000000000008200200000000040040040040049208041040040000008009000000040040200000000241000000048241000048000000040000000000000000000000008000000000041001200048040208240048000000200000000000008000000001000000000000001240041001000200001200040000200249000000001040048008248040040200008208000000000041041000041000200000000000000000000001000048000000008000200009000000041208240001201208200200008000200048009240040000001008040209200200008000000000000,
+  0x1000208041008048000040040040000040008000000000009208000008201001200000201000008200248208009008240248200041000000008008041249200009000008000208008200008008001041008001041200040240000001040040201041000001008008000008040001200201000200249000001000040048000000000208001208001208200000200248208000240040241049240009000001200049209008048001000000241009001009248008041008200001049240009048040200041200008208200240008000040009000048009240208008200041200000000008000008200048001,
+  0x8000008240000000000000000000000000000000000000000200000000008200208000040000000048040000000000000000000008000008000000000000000000000000000000000000000000000000000000000000000000201001000000000000000000000000000000000000000008040000200000000000000000000008000008000000049040000000000200048000000000000040000000000000040200201200000000000000000000000000001000000000000,
+  0x40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x1008000008209048240040000040040240008008240000009208200048240040200009041041000001041208009008200000209041008201008000040049000048040000200000000041040200009040008208200000041041200048040249240040200000200008040009008001008000008008040000001000001200001240201200041000201249200000241241008040040048248240000008000009000009001040000200200200200241009048000009001008000041049040200009040200041008249001000048001048000008040240008240248040000009000000200040008200201200000,
+  0x40008000000000000040000000000000000001248009049008040000240000001200049040048008049208208208000201049041000000008000001000200001040000000000000041000200000000000000208000001040000048001001240000200008200200049000000001008000040008001008000000009200001240241200001200000000000000001041000040240048000040000208000200008049000048040201000001000200000000000000000000000000000000000000000000040200209000000000000048000000200208200000000200040249240008000040008200201200000,
+  0x1008000008009000000040000040040240008008040009049008240008200000249001041041048008049201009008241041009041008000008000001208000008040000200000000041040200001000000208000000001248000008001041240008200000200208040009000001008001008008040000000240040200001240200000001000001000200000241240040000008008248040000200000001008049041040041200000200200001009048000008001000000041041040000009000200040208009000001240201248000000200208201040008040000000040009200040008200201200000,
+  0x1040208008209000000000040000000000000040040000000000040000041040049208001000000200000000000000040241049001000240000008001208000041000000000240040000000200200240208209201000001000000009040000000008200008000008000008000001000001040208000000001040200240001000040000001008200208200000241001040009040008041040200208001001000000001008048000208200008200000000000008001009200040041040000009000200009008200001009240000200000000240200201200000001000240000000201000009000000040040,
+  0x8208000000000000000000000000000200009040200000000000000000000040040000000000000000000000000000000008240000000000208200000000000000000000000000200000040008200200000040000000049041000240008000000200208000008000000000000000000000000000000041000000200001200000000000000000000201041040041040040040000000000000008008001001000040000200000000000000000000008000008000000049040000009000200008008000000000040000000000008040200201200200000000000000000000000001000000000000,
+  0x1008000049201049000040001040040240008008200009049008200048240000200209001001008008041208009008241201200041000201008000240040001001200000240000000041040000009040008000200000041248200001001249000048000008000208040049008000008000008000040000001000041001000040241200041000001249200000241201048001200040248240008008000001008008001040000200200200200001009048000009001008000041049040200009000200041008249000200048001048000008200240208200048040041040000200040040008200201200000,
+  0x1000208041008048000040040049000040008000000000009208000008201001200000201000008200248208009008240248200041000000008008041249200009000008000208008200008008041041008001041200040240000001040040201041000001008008000008040001200201000200249000001000040048000000000208001208001208200000200248208000240040241049240009000001200049209008048001000000241009001009248008041008200001049240009048040200041200008208200240008000040009000048009240208008200041200000000008000008200048001,
+  0x8000008240000000000000000000000000000000000000000200000000008200200000040000000048040000000000000000000008000008000000000000000000000000000000000000000000000000000000000000000000201001000000000000000000000000000000000000000008040000200000000000000000000008000008000000049040000000000200048000000000000040000000000000040200201200000000000000000000000000001000000000000,
+  0x200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x1049241000208000000248000248241041208249249009001009000040041040249208001040009048049201049208201209001000000040040008000008200049008008000009008200048040249201040000201040040208208001040000209000001001000040249200001241208008001000041248000248049008001049001008241200209040001000240249240248008000241208001209000000000049041000000000048000241009208208240249240009008240008200200248240041048200208001000008200249040008240008000200040009200048040009001048001008040200041,
+  0x1048008008009000000008000040040240008000208000000001000008040000248201008001000000000009241208241240049000008040000000000208200009000000200000000000040240001040000200008000000248000041040040000008000008000008009009000000000001048000041008000240009000000000041200000200001000200000241200040040248040248000000008000201000000041008001001000201200201009048000008001000000041041040000009000200000008200000001240201200008008000000001040008240040249200001200200000000000000000,
+  0x8208000000000000000000000000000200009040200000000000000000000040040000000000000000000000000000000008240000000000208200000000000000000000000000200000040008200200000040000000049041000240008000000200208000008000000000000000000000000000000041000000200001200000000000000000000201041040041040040040000000000000008008001001000040000200000000000000000000008000008000000049040000009000200008008000000000040000000000008040200201200000000000000000000000000001000000000000,
+  0x208000000048240000040008200000000040008000000000000000041000241008049008048201008009000000001041200000008000000008041241000008000000000048040041001200009201208001001200040000000000000040040041000001008008049008208000008001000200000000001240200040008240200000040208001249200000201000008009008040001000200000000000000000000048009201048200241040000000208208040009240000248001000200000200001000201000001008200001040048240240009240000001000208200001000008000241201240040,
+  0x1041000048000000000200000000000008000009040200040040000000000000000000000000000000000000040040200000008001000000041041000000000000000000000000000200001040000200200000000201200001001208000040000000000200000000008000000000000000000000000000000000200000000000000000000040200000000001008000000000000200001208000008008040040000041000000000000200000000000001000000000000000000200000200040008200040000200000000200008008040248208040240000000208000000000200001000000000000,
+  0x1200008001240000000200000000000000000000000000000000000000000200001000008009000000000000000000000000000000000000001200200008000000000000000000000000008000000000000000001208000008040000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000040009240000000000008000000000000000000000000000000000000040000000000000000000000000000000000000240040000000000000200000000000000000040000201040000000000208000000000000008000000000000,
+  0x48201008201048240248200209201200000049248009009201000040249040209000208001048009201009049008201049201041008000040048041241000040008008000041008041008248249040049008249200240009248001040248009040209000200000241200049040000201048000208208001208049008009208001208040000209001201000201009248040048040008209041049001001200000000048040201008040048241008209040209201001048200008200209041240041008008040209001200208249008041200040208000040049240009040009200241041201201008041,
+  0x40000000000000000000000000000000000000000000000041000000000040000000200000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000040040200000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000200201200000,
+  0x1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x1000000000000000000000000000000001200000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x40008000000000000040000000000000000000240009049008240000240000001200049040048008049208208208000241000041008240008000001000200001040000000000000000000000000040008200200000041040000000041001240000200008200208048008000001008000040008001008000000009200001240241200001200000000000000200041000040240048000040000208000200008049000000040001200001000200000000000008000008000000049040000000000200008200209000000040000048000008240008001200000200040249240008000040009000000000000,
+  0x1008000008009000000040000040040240008000048009049008240008200000249001041041048008049201009008241001040041000240008000001208000008040000200000000000040000001040008008008000041248000040041041240008200000200200041001000001008001008008040000000240040200001240200000001000001000200000040240040000008008248040000200000001008049041008041000200200200001009048000000001008000041008000000009000000008208009000001200201248000008240008000240008040000000040009200040009000000000000,
+  0x1041000048000000000200000000000008000009040200040040000000000000000000000000000000000000040040200000008001000000041041000000000000000000000000000200001040000200200000000201200001001208000040000000000200000000008000000000000000000000000000200000000000000000000000008040200000000001008000000000000200001208000008008040040000041000000000000200000000000001000000000000000000200000200040008200040000200000000200008008040248208040240000000208000000000200001000000000000,
+  0x9249008201200000248000208201201200241241000041209240008001000049209240001009040009200048008000009041000000241040008000200000008048008200201008200008248048240240000001240000001008001001209249001001008008248208209201241200008009000048200000008049008009209241008200200008248001001041248240241200040009048001208000000008009040000001001208241208208201241048240200009048241041240008041200241009008049000008248009201000040240200200240208049248208000000200000001049040200041,
+  0x1008008000201000000040000040040240008000000009049008240008200040249001040041048008049201009008201240000041000040008000000000000048000000200000000041040000001040000000200000000249000049041041240000000008200208040009000000008001008000040000000240000000000240240000001000201000200000240241000009048000208040000200000001008049040040041200000200200201009048000008001000000041041040000000000200000200009001001240201248008008000208201040008040040241240009200240000200201200000,
+  0x1001249049208000240208000248241041208241201000048001000000241000209200240000009041048008041000000248041041008041048008000208200000008008000201008241048048040240248208000240040241008000041248249009201000008248248208201241208008001000008200001008009208008249001008241200008209001000040048240249240040041008001008000009008041001040000200008241008249208201048240200009208241049240008049240241049208040000201040008249000040000008200240008009200000200000001040001249241000041,
+  0x8000000000000000000000000000000000000000000000000008200000000000000000000000000000240040000000000200000000200040000040000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000208000000000000000000000000000000000008200000000000000000000000000000000000208000000000000000000000000000000000000000000000000000040040,
+  0x40040240000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000008000000000241040000000200201200000000000000000000000000000000000000000000008000000001000200000000000000000000000200000000000208000000000000000000000000000000000000000000000000000000000000040040001200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000200201200000,
+  0x8041208000240000000000000000000000040009040200000000040040009008040040048009008009000000001001009000000000000000000008200041000000000000000000000200009000000008000000000001000009041000240008200000200208000008000000000001000000000000001240040200001200000000040000200249000000200040000001008000240000000000000008008001001000040000000000000240000000000008000000000000041040000008040200041000200001201248200200000000240000201000200000000048240009000000000000000000000,
+  0x8008208000000000000040040240008000040000000000240008000000041201001000008008048008001001040201000000000200000000001208000000000000200000000041040000000000008000000000041000000000000001000008200008000000040001000000008000040008009008200040000200001040240000000200000000000000008000040001200008248000000001001209000000041040001200200041200201009048000000000000000000008000000009000000040008201000001000040248000000200000000000000000040208040008000040008200201200000,
+  0x8000000000000000000000000000000000000000000000000008208000000000000000000000000000240040000000000200000000200040000040000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000208000000000000000000000000000000000008200000000000000000000000000000000000208000000000000000000000000000000000000000000000000000040040,
+  0x1001241008000000000208000248241041208241241009008201000000201040200208200040041048040001041000001249048041008041048008000200000041008008000201008241048248049240248200000240040240008009000248009001001000208040248200201241208009001000008200000248049008009049001008201200208040001000240008240248248040201008001008000001000040000040040200008241008009208209048248200009208241008200008041200041008208240001000208208049000040240008001240208009200048040009001040001249241000041,
+  0x9249008200000000248000208201201200241241000041209240008001000049209240001009040009200048008000009041000000241040008000200000008048008200201008200008248048240240000001240000001008001001209249001001008008248208209201241200008009000048200000008049008009209241008200200008248001001041248240241200040009048001208000000008009040000001001208241208208201241048240200009048241041240008041200241009008049000008248009201000040240200200240208049200208000000000000001049040200041,
+  0x1008008000201000000040000040040240008000000009049008240008200040249001040041048008049201009008201240000041000040008000000000000048000000200000000041040000001040000000200000000249000049041041240000000008200208040009000000008001008000040000000240000000000240240000001000201000200000240241000009048000208040000200000001008049040040041200000200200201009048000008001000000041041040000000000200000200009001001240201248008008000208201040008040040241240009000240000200201200000,
+  0x9249008200000000248000208201201200241241000041209240008001000049201240001009040009200048008000009041000000241040008000200000008048008200201008200008248048240240000001240000001008001001209249001001008008248208209201241200008009000048200000008049008009209241008200000008248001000041248240241200040009048001208000000008009040000001001208241208208201201048240200009048241041240008041200241009008049000008248009201000040240200200240208049200208000000000000001049040200041,
+  0x9249008200000000248000208241001200241241000041209240008001000048201240001009040009200048008000009041000000241040008000200000008048008200200000200008248048240041000001240000001008001001209249001001008008248240009201241008208009000048200000008049008009249041008200200008248001000041248240241200040009048001208000000008009040000001001208241208208209201048240200009048241041040008041200241009008049000008248009201000040240200200240208049200208000000000000001049040200041,
+  0x9041049209048000248040249201241200241201009001009240008049041200209249009009248009200048008200201241200008201040000041049200041008000200001040000000249049240248209241240000200208009000201000048201008200040208201248200000008009200048200000008009240008248241200200208209040201000201201048249200000249049241208000008000008249008049001208201248209201049200248241001008240000200009009240041008008048209209208008049008041240040009000000041040240040008201208001041240208040,
+  0x8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x1048000000201000000000000040040240008000248000000000200008000000249001001001008008040001001200201041049000000040000000001000200008040000200000000000040200001040000000008000001209000001040041000000200000000008041009000001008001048008040000000240001200001040201200001000001000200000241000000041048048208040000248001008000000040008001001000200200001009048000008001000000041041040000000000200040000001000001240201248008008200000001040008040000000040009200240008000000000000,
+  0x1241049009009008200208040249201241208249241000040209041009041041008000240048249248049201041001200001241209000040240008240200201041049000200241040000000248208240000209201200041008048201001048000240001000201248208209249241000209201200249208000248049040009009201200201208208040001000001201048208048000200001241209000008008048208008048001008040248200200249200241240041008200049240209001240241008208009208208048209009000041200209208040041001040240040009201048009041240208000,
+  0x9249008200000000248000208201201200241241000041209240008001000049209240001009040009200048008000009041000000241040008000200000008048008200201008200008248048240240000001240000001008001001209249001001008008248208209201241200008009000048200000008049008009209241008200200008248001000041248240241200040009048001208000000008009040000001001208241208208201241048240200009048241041240008041200241009008049000008248009201000040240200200240208049200208000000000000001049040200041,
+  0x201000209048040000040001040200000000200009040200000008000009201201000048040208249001000000001209209200008000000008040249000000000008200040048241048000241040008209001000001208200000041008249049000000209200040001040000208201000209241008001240041048000240201008040008040249000001001048208041208008241049240000000009208001249048009201000208240209008040248000040000200040000000001049040000008048001208209008201240008009240040008001200008200000240009200208009208001208041,
+  0x49200048000000000000000000000008200000000000040040000000000000040040000000000000000000040040200000000241000000041249200000000000000000000000000000001000008000000000040209200048040208240048000000200008000008008000000000000000000000000000041000000200001200000000000000000000201040048041040040040200000208000000000041041000001000200000000200000000000009000008000000049040200009000200000208040000200040000000008000000048008200040000000208040000000200000000000000000,
+  0x1008000041008000240040000000000000008000040000009208240000240000241001000001000001200200009008000241000041000000008000000008200008040000000000000000000200008000000008001000000240000041040041000008200008000000000000000001000000008000201008001000040200001000040000041000000041000000001200000008040000049008000200000008200048001000000001000040000049001200000000000000240000000000000008040000040200009000209208001240000000240208000000200040000208200000001040000000000000000,
+  0x240040000000000200000008000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040040,
+  0x1008000041008000240040000000000000008000040000009208240000240000241001000001000001200200009008000241000041000000008000000008200008040000000240000000000201248000000008041000000240000041040041000008200008000000000000000001000000008000201008001000040200001000040000041000000041000000001200000008040000049008000200000008200048001000000001000040000049001200000000000000240000000000000008040000040200009000209208001240000000240208000000200040000208200000001040000000000000040,
+  0x1048000008208048240000000000000000008008208009040200000040040000249008009000008009249001001200001200240000000001000000040049000001040000000000000041000000009040000008008000001000200049041208000048000008000200049000008001008001000008200048000240001000000040241200001000001041000000000000008049008048041248000208000008208040041048001200000041000249001000000001000000000000000000200009040000048208240000001208200008008008000248009040240000040041040009000200009200201200000,
+  0x1048008008009000000000000040040240008000208000000000040008040000248201008001040000008009001001241240049000008040000000000208200009000000200000000000040200001040000200008000000209000041040040000008000008000008009009000000000001008000041008000240001000000000041200001200001000200000241000040040248040248040000241000001000000041008001001000201200201009048000008001000000041041040000009000200000008200000001240201200008008000000001040008040040249200001200200000000000000000,
+  0x8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x40000049200048000040000000000000000008248009049008240040200000008009009001008008049201008208001041240041000001008000040041200009000000000000000041000200001040000000009000001240200008001249000040200000000200049000008000008001008008001040001240041200001040201200040000001000000000001200008041048048008240000008000000008008040048001201000001000200000000000001000000240000000000200001000000008008249000208000201248008008240040009040040040040249240009001240009200201200000,
+  0x8000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000208200000000000000000000000000,
+  0x8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000208200000000000000000000000000,
+  0x8000000000000000000000040000001000008000000000241008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000048000000000008000000000241008000000000000000040200000000200000000000000000000000000000000001048000000000001200000000000000000000000000009000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000,
+  0x41009000240040200001040209200000041000001000240000000041241001241040009049201009008209041008009000008040000000000208200040000001001049248000000008040041240008049200000241208040000009041008001009200008048208248201208200008000248040001240040008000240240208000200200249200000241008200201008040049008000248000008200000001008001000048041049048008041240008041008200040041240008208040200049000001001209248209048040008000200001200200040040201040009200048001008040240040,
+  0x208041209048000040040000040201208000201000001000240000001001001009241008041248048008008209000000209000000240000008040049000009040008200208008241048208208041208009048200001048008049000001200049201001008000040001000000208201008208009048000000041040001040201008040208000000200000040040008240000048048041240248000009000001249040048201240241241001008041008000001008000000000200009248040000040000000208200200008000048001000240208200200048200041240008200240008200041048001,
+  0x1008008041008000240000000000000000008000200009040200000000040000249001049040048009241008000201000000009000008200000000001008000008040000000000000000000200008000008208000000041208000040041000240008000000200208048008000000008000000008200048000000041000000240201200000200001041000000200040000048200048241048000041000009208001001000040000200041000249001000000008000008000000049040000008040200048000000000200040000008008000000200001240200000040000240008000200009000000000000,
+  0x40000000000001200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x8001208040040000000000000000000008000009040200040040040000049208001000240001008009000000040041000000000041000000201241201008000000000000000000000200009000000000000000001009208009041208000200000000000208000008008000000001000000000000001240000000000000000000040000000249000000200000000049208000000200000208000008008040040000001000000000000040000000000009000040000000041040200000040200001200240001201248200200008000200249001000240000000208200001000200008000000000000,
+  0x1008008041008000240000000000000000000000200009040200000000000000248001041040048009000000000201000000009000008200000000001008000008040000000000000000000200008000008208000000041208000040041000240008000000200208000008000000000000000008041040000000041000000200001200000000001041000000200040000048200048240000000041000008008001001000040000200041000240000000000008000008000000049040000008040200048000000000200040000000008000000200001240200000040000240008000200009000000000000,
+  0x1001240008008000200208000248241041208241041000048001000000201040240009241000049041040001041000201249048041008001048008001208000049048008000201008241048048040200248208201240041248008008001248249009001000008240248200201241208009001009008200000248008008009249000208201200249200001001201049240200048008041008001008000009008041001040040201008041008009208209048248201001048200008200008048240041040240040001209008208249000048240208001000000009240048000001000040008249241000041,
+  0x1008000000201000000040000040040240008000000009049008240008200040249001040041048008049201009008201240000041000040008000000000000049000000200000000041040000001040000000200000000249000049041041240000000008200208040009000000008001008000040000000240000000000240240000001000201000200000240241000009048000208040000200000001008049040040041200000200200001009048000008001000000041041040000000000200000200009001001240201248008008000208201040008040040049040009200240000200201200000,
+  0x8000000001000000000000000000000000000000000000000008200000000000000000000000000000000000000000000000000008200000000040000000040000000000000000000000000048000000000008000000000000000000000000000000040200000000200000000000000000000000000000000000000000000000000000000000000000000200000000000008000000000000000000000008000000000000000000000000000000000000208000000000000000000000000000000000000000000000000000000000,
+  0x8000000000000000000000000000000000000000000000000008200000000000000000000000000000000000000000000000000008200000000040000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000008200000000000000000000000000000000000208000000000000000000000000000000000000000000000000000000000,
+  0x9041049209048000248040249201241200241201009001009240008049041200209249009009248009200048008200201241200008201040000041049200041008000200001040000000249049240248209241240000200208009000201000048201008200040208201248200000208009200048200000008009240008248241200200208209040201000201201048249200000249049241208000008000008249008049001208201248209201049200248241001008240000200009009240041008008048209209208008049008041240040009000000041040240040008201208001041240208040,
+  0x1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000048000000000008000000000000000000000000000000040200000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x1008008000201000000040000040040240008000000009049008240000200000248201048049040000049201009008201200000040000040008000000000000009000000200000000041040000001040000000200000000249000048041041240000000008200208008009000000000001008000040200000240000000000200040000001200001000200000240241000001208000208040000200200001008049040040041201000200200201009048000000001000000041001040000000000200000200008000001240201040008008000208201040008040040249200001200240000200201200000,
+  0x9041000208048240208040209241001200241201009000009240001001041208209200009041241240201040000001041248241008241048000040249000041008000000241040041040248200200248209000200001248248049008209240048201000001048248208249240008209009208209208001248049240008249001200240208208001001000040240008241248008048001241208000009200009209048008201208041048241209201200240240001248201041240009008200241008000048209001240208041000049200040208040208041040048200001000008009241041008000,
+  0x8000000000000000000000000000000000000000000000000008200000000000000000000000000000000000000000000000000008200000000040000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000008000000000000000000000000000000000000208000000000000000000000000000000000000000000000000000000000,
+  0x1001041008201048240208040249201241208241241009008201000008201041041208241048009249209000041000200040241241008201048000041041000049048000200241040000000048201240248201200240000040208048040240000040001000201040208201241241000208001200249208001008049040009009201200241208209001201000200001048241240000200041241008000000200040248008049000208249248200200249200248241001248240000200009001200041048208041209000000009209008041000248009001200001040048240008200248001041240208000,
+  0x48208000000000000000000000000000200009040200000000000000000000040040000000000000000000000000009000008200000000000208200000000000000000000000000200000000008208000000040000000048001000240008000000200208000008000000000000000000000000000000041000000200001200000000000000000000200040040041040040040000000000000008008001001000040000200000000200000000000008000008000000049040000009040200008008000000000040000000008000040200200200200000000200000000000200001000000000000,
+  0x1008000041008000240040000000000000008000040000009208240000200000240001008001000001200200009008000241000041000000008000000008200008040000000000000000000200008000000008001000000240000041040041000008200008000000048000000001008000008000201008001000040200001040240000041200000041000000001200000008040000049008000200000008200048001000000001000000201048001000000000000000240000000000000008040000040200009000209208001248000000240208000000200040000208200000001040000000000000000,
+  0x1008000000201000000040000040040240008000240009049008240000201000249001001001048008049201009008241041000241000240008000001000200008040000200240040041040000201040008000240000001248000040041041008000200000000200040001008001008001008008040000000240001200001040201200001000001000200000040201000041048048208040000200000001008048040040001200200200200001009048000000001008000041000200000000000000048200009000001200201040000008240008000240008040000000040009200040009200201240040,
+  0x1001041008201048240208040249201241208241241009008201000008201041041208241048009249209000041000200040241241008201048000041041000049048000200241040000000048201240248201200240000040208048040240000040001000200040208201241241000208001200249208001008049040009009201200241208209001201000200001048241240000200041241008000000200040248008049000208241248240200249200248241001248240000200009001200041048208041209000000009209008041000248009000200001040048240008200248001041240208000,
+  0x1048000008208048240000000000000000008008208009040200000040000000248008001000008009249001001200001200240000000001000000040049000001040000000000000041000000009040000008008000001000200049041208000048000008000200001000008001000001000008200048000240001000000000041200001200001041000000000000008049008048041248000208000008208040041048001200000041000249001000000001000000000000000000200009040000048208240000001208200008008008000248009040240000040041040009000200009200201200000,
+  0x40000008208000000040000000000000000000208009049008200000200000000000040040000000041208008009040000049041008000008000000208200000000000000000000041000200000000000200208000000040000008001001240008000000200200001000000000000000000000000000000000001000000200001200000000000000000000001241040041040040040040000201000000008049001048040201000001000000000000000000000000000000000000000009000000000208008000000000000000000000000208200000000000000000000000000040000200201200000,
+  0x1001041008201048240208040249201241208241241009008201000008201041041208241048009249209000041000200040241241008201048000041041000049048000200241040000000048201240248201200240000040208048040240000040001000201040208201241241000208001200249208001008049040009009201200241208209001201000200001048241240000200041241008000000200040248008049000208241248240200249200248241001248240000200009001200041048208041209000000009209008041000248009000200001040048240008200248001041240208000,
+  0x40000049200048000040000000000000000008248009049008240040200000008009009001008008049201008208001041240041000001008000040041200009000000000000000041000200001040000000009000001240200008001249000040200000000200049000008000008001008008001040001240041200001040201200040000001000000000001200008041048048008240000008000000008008040048001201000001000200000000000001000000240000000000200001000000008008249000208000201240008008240040009040040040040249240009001240009200201200000,
+  0x1001041008201048240208040249201241208241241009008201000008201049041208241048009249209000041000200040241241000001048000041041000049048000200241040000000048201240240001200240040040208008040240000040001000201040208201241241000208001200249208001008049040009009201200241208209049001000200001048241240000200041241008000000200040248008049000008249248200200249200248241001248240008200009001200041048248041209000000009009008041000248009001200001040048240008200248001041240208000,
+  0x1008000041209048000040000040040240008008200009049008200048200040249001000001048008049201009008241200200041000201008000041249200049000000200000000041040000000040008000200000040040200001001249000048000008000200040001008000008001008000040000000240041000000040241200001000201000200000041201048048008040248240000008000001008008001040040200200200200201009048000001001008000041008000200008000000040000049001201200201248000008000240209240048040040200040009200040000200201200000,
+  0x1001249049208000240208000208201201200241201000048001000008201000209200248000009041048008040001000248041041000241048008000208200000008008200201008200008048040240240008000240000241008040041248249009201000008248240209201240208008041000008200001048009208008249001008241200008209001000040048240249240040041048001241001009008041041000001000208201208248001241048240200009208241041240008049240241049208040000201040008049000040000008200240008009200000200000001040001049040200041,
+  0x1008000000201000000040000040040240008000240009049008240000201000249001001001048008049201009008241041000241000240008000001000200008040000200240040041040000201040008000200000001248000040041041008000200000000200040001008001008001008008040000000240001200001040201200001000001000200000040201000041048048208040000200000001008048040040001200200200208001009048000000001008000041000200000000000000048200009000001200201040000008240008000240008040000000040009200040009200201240040,
+  0x1008208000001048240040040041000040000000000009049008240000200041008009001049000209041208008009200049200241008040008008041241000041000008000200048200008201009000008201241000000041200049041049249041000008208208000008040000200200048200040000001040000048000200040208041208201249200000241249208000040040208001240049001001008049208008048001000040200040200008248008041008200001041040001040000200041200008209008248000008008001240048209240008048240240240008200248000008200008041,
+  0x200048240000000000000000000008240009040200040040040040009008000000048009008009000000041041209000000241000000041241000040000000000000000000000200008000008008000000040208200041001208000040200000000200000000008000000001000000000000001240001200001000001200040000200249000000001000048040048040000200000208000008008040040000041000200000000240000000000001000008000000008000200000040000001200240001001208200200008000240048209200240000000009040009000200000000000000000,
+  0x8008208000000000000000000000000000040000000000240000040000001200009000008008048008000000040201000000008000000000001208000001040000000000000000000000000000000200000000001000000040000001000008200008000000048000000001008000000008001008000000000200001040240000000200000000000000000000040001200008040040000240000009000000001000000000000001000200000000000000000000000000000000000009000000040008201000000000000048000000200000000000000000040249240008000040008000000000000,
+  0x1208008009201040040000000040040240008008040009048008240000240000200209040041208009041208001000201040009048008009208008200049201000040000200240040041040000208040248000241000000201200000009241240208200000200200040001000001008000208008040000001000000200001240200000049000000041000000040241040049200008248040000200000001008009001040040200008000200041009048000001000040240001000200200009040000040008049001209208001240000008000041200000249040000208240008201040000200201240040,
+  0x1001249049008048000208000208201201200249041009008201040048241040200208248000041048040001040001041209248041000000048008041049200040008008200201008200008248048240248000000240040049208001040040249049001000008048240209209240208009041000008200000208008008009249000208201200208040001000041048208209208000041248001049001001000001001000040000008201208008201241048241200001208241049240208049200241048008200001200248208249008040240040009040248009200009240009001240001049040200041,
+  0x1001041008201048240208040249201241208241241009008201000008201041041208241048009249209000041000200040241241008201048000041041000049048000200241040000000048201240248201200240000040208048040240000040001000201040208201241241000208001200249208001008049040009009201200241208209001201000200001048241240000200041241008000000200040248008049000208249248240200249200248241001248240000200009001200041048208041209000000009209008041000248009001200001040048240008200248001041240208000,
+  0x48208000000000000000000000000000200009040200000000000000000000040040000000000000000000000000009000008200000000000208200000000000000000000000000200000000008208000000040000000048001000240008000000200208000008000000000000000000000000000000041000000200001200000000000000000000200040040041040040040000000000000008008001001000040000200000000000000000000008000008000000049040000009040200008008000000000040000000008000040200200200200000000200000000000200001000000000000,
+  0x1008000041008000240040000000000000008000040000009208240000200000240001008001000001200200009008000241000041000000008000000008200008040000000000000000000200008000000008001000000240000041040041000008200008000000048000000001008000008000201008001000040200001040240000041200000041000000001200000008040000049008000200000008200048001000000001000000200048001000000000000000240000000000000008040000040200009000209208001248000000240208000000200040000208200000001040000000000000000,
+  0x1008000000201000000040000040040240008000240009049008240000201000249001001001048008049201009008241041000241000240008000001000200008040000200240040041040000201040008000240000001248000040041041008000200000000200040001008001008001008008040000000240001200001040201200001000001000200000040201000041048048208040000200000001008048040040001200200200208001009048000000001008000041000200000000000000048200009000001200201040000008240008000240008040000000040009200040009200201240040,
+  0x1001041008201048240208040249201241208241241009008201000008201041041208241048009249209000041000200040241241008201048000041041000049048000200241040000000048201240248201200240000040208048040240000040001000200040208201241241000208001200249208001008049040009009201200241208209001201000200001048241240000200041241008000000200040248008049000208241208240200249200248241001248240000200009001200041048208041209000000009209008041000248009000200001040048240008200248001041240208000,
+  0x1048000008208048240000000000000000008008208009040200000040000000248008001000008009249001001200001200240000000001000000040049000001040000000000000041000000009040000008008000001000200049041208000048000008000200001000008001000001000008200048000240001000000000041200001200001041000000000000008049008048041248000208000008208040041048001200000041200249001000000001000000000000000000200009040000048208240000001208200008008008000248009040240000040041040009000200009200201200000,
+  0x40000008208000000040000000000000000000208009049008200000200000000000040040000000041208008009040000049041008000008000000208200000000000000000000041000200000000000200208000000040000008001001240008000000200200001000000000000000000000000000000000001000000200001200000000000000000000001241040041040040040040000201000000008049001048040201000000000000000000000000000000000000000000000009000000000208008000000000000000000000000208200000000000000000000000000040000200201200000,
+  0x1001041008201048240208040249201241208241241009008201000008201041041208241048009249209000041000200040241241008201048000041041000049048000200241040000000048201240248201200240000040208048040240000040001000201040208201241241000208001200249208001008049040009009201200241208209001201000200001048241240000200041241008000000200040248008049000208249248240200249200248241001248240000200009001200041048208041209000000009209008041000248009000200001040048240008200248001041240208000,
+  0x40000049200048000040000000000000000008248009049008240040200000008009009001008008049201008208001041240041000001008000040041200009000000000000000041000200001040000000009000001240200008001249000040200000000200049000008000008001008008001040001240041200001040201200040000001000000000001200008041048048008240000008000000008008040048001201000041000200000000000001000000240000000000200001000000008008249000208000201240008008240040009040040040040249240009001240009200201200000,
+  0x1001248000000248200208000248241041208249241000048001040040201040240009201040049041040001041000241209241041000200048008040041200049008008008201008241048248040240240000001240001049208041001040009041001000208248248200209241208009001009008200000248049008209049001008201200249240201001000008200241008048001208000200000009008000040040041201208041008209208209048241201009048200041240208041040040040048000001009048208049000040240040000240040009248240000001000040008249241000041,
+  0x1249208000000000000200000000000000200009040200000000000000000000040040000000000000000000000000009000008200000000000208200000000000000000000000000200000000008208000000040000000048001000240008000000200208000008000000000000000000000000000000041000000200001200000000000000000000200040040041040040040000000000000008008001001000040000200000000200000000000008000008000000049040000009200240008008000000000040000000008000040200200200200000001208000000000200001000000000000,
+  0x1008000041008000240040000000000000008000040000009208240000240000241001000001000001041208009008000241000041000000008000000008200008040000000000000000000200008000000008001000000240000041040041000008200008000000000000000001000000008000040000001000040200001000040000041000000041000000001200000008040000048040000200000009000048001000000001000000200041001000000000000000240000000000000008040000040200009000209208001240000000240208000000200040000208200000001040000000000000000,
+  0x9249008200000000248000208241001200241241000041209240008001000048201240001009040009200048008000009041000000241040008000200000008048009200040040200008248248040248200041240000001008001001209249001001008008248240009201241008208009000048200000008049008009249041008200200008248001000041248240241200040009048001208000000008009040000001001200241208208209201048240200009048241041040008041200241009008049000008248009201000040240200200240208049200208000000000000001049040240001,
+  0x1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000200000000000208000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000200000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x1048008008009000000000000040040240008000208000000000040008040000248201008001040000249001001001241240049000008040000000000208200009000000200000000000040200001040000200008000000209000041040040000008000008000008009009000000000001008000041008000240001000000000041200001200001000200000241000040040248040248040000241000000200000041008001001000200200201009048000008001000000041041040000009000200000008200000001240201200008008000000001040008040040249200001200200000000000000000,
+  0x240008009000040040000000000000000000008208009048008041008240000049208041040240001240201000001000001040048008049208008201049001008000000000240040041000200209000248000249000001008200001049200240208000000200208001008000000000001200000000000001240001000000200001200048000001041200000201241040008248040040040000201000008208009041048041201008201000040000000000009001040240040041240200009040200000008048001208048200008008000200041201040241000000208200001001200008200201240040,
+  0x1008000041008000240040000000000000008000040000009208240000240001241001000001000001041208009008000241000041000000008000000008200008040000000000000000000200008000000008001000000240000041040041000008200008000000000001000001000000008000040000001000040000001000040200041000000041000000001200000008040000048040000200000009000048001000000001000000200049001000000000000000240000000000000008040000040200009000209208001240000000240208000000200040000208200000001040000000000000000,
+  0x40000000000000000000000000000000000000000200001040000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001001008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000200001000000000000000000000000000000000000000000,
+  0x1008008000201000000040000040040240008000000009049008240008200000249001041041048000049201009008201240000041000040008000000000000001000000200000000041040000001040000000200000000249000049041041240000000008200208040009000000008001008000040000000240000000000240240000001000001000200000240241000000008000208040000200000001008049040040041200000200200201009048000008001000000041041040000000000200000200009000001240201248008008000208201040008040040249200001200240000200201200000,
+  0x1049208049001048000040240000040201208000049000001000040008009001208200041041041248249001008008201248249000000200008048040241200001040008000240008000048200048240009209001000201040240009000200200048208208000040009000249241000009049208241008000200040240000200040008201248000208000000041048048200248008009000240208001000200001248008008000240040048008200008008000000008240041000200000241040000001008040008200200200008000049000240208200208048200041240009201001008000240048001,
+  0x40000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000,
+  0x1049208049001048000040240000040201208000049000001000040008009001208200041041041248249001008008201040249000000200008048040241200001040008000240008000048200048240009209001000201040240009000200200048208208000040009000249241000009049208241008000200040240000200040008201248000208000000041048048200248008009000240208001000200001248008008000240040048008200008008000000008240041000200000241040000001008040008200200200008000049000240208200208048200041240009201001008000240248001,
+  0x1008008000201000000040000040040240008000000009049008240008200000249001041041048000049201009008201240000041000040008000000000000001000000200000000041040000001040000000200000000249000049041041240000000008200208040009000000008001008000040000000240000000000240240000001000001000200000240201040040008000208040000200000001008049040040041200000200200201009048000008001000000041041040000000000200000200009000001240201248008008000208201040008040040249200001200240000200201200000,
+  0x1048000000201000000000000040040240008000248000000000200008000000249001001001008008040001201200201041049000000040000000001000200008040000200000000000040200001040000000008000001209000001040041000000200000000008041009000001008001048008040000000240001200001040201200000000001000200000241000000041048048208040000248000208000000040008001001000200200001009048000008001000000041041040000000000200040000001000001240201248008008200000001040008240000000040009200240008000000000000,
+  0x40000000000000000000000000000000000000000000000040000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000,
+  0x1048000049201000240000000000000000000000248009040200040000040040201209040041048009000000000201040241049000008000000000000200000049040000000000000041000000008000000208209000000200000049041040240000200008200200001000000001000001040000041040001040041200001200041200001000200041000000048041040041240040200040000249001009008001000048040200000041000040000000000000000000240000000000000001040000040008200001208208001200000000240000200000200000040240240008201000000200201200000,
+  0x1008008000200000000040000040040240008000000009049008240008200040249001040041048008049201009008201240000041000040008000000000000049040000200000000041040000001040000000200000000249000049041041240000000008200208040009000000008001008000040000000240000000000240240000041000201000200008200241000009048000208040000200000001008049040040041200000200200201009048000008001000000041041040000000000200000200009001001240001248008008000208201040008040000240040009000240000200201200000,
+  0x1008008000201000000040000040040240008000000009049008240008200000249001041041048000049201009008201240000041000040008000000000000001000000200000000041040000001040000000200000000249000049041041240000000008200208040009000000008001008000040000000240000000000240240000001000001000200000240241000000008000208040000200000001008049040040041200000200200201009048000008001000000041041040000000000200000200009000001240201248008008000208201040008040040249200000200240000200201200000,
+  0x1040201000208048240248200209200009008049240009001009240048049040040001241000000001248208048008000048208001208040040049040049000048048008200041008001048049208000049008241200041201208008000209209048001040200008200208008001049200040008248208001048049208008209201208049040208001001000041241208040040048240249041249001008200049049040041200008240248240001241040201200001048241049240209048240241048200049209000040009001000048000248009040048009240009000000000001009209000248041,
+  0x8208000000040000000000000000000200009041200000000000000000000040040000000000000008008040000009000208000008000000208200000000000000000000000000200000000000208000000000040040008001000240008008040200208001008000000048000000000000000000000001000000200001200008000000000000000200040040041040040040000000000000008008001001000000200000000000000000000000000000008000000000040000009000200008008000000000000000000008000040200201200000000000000000000000200001000000000000,
+  0x1008008000201048240000000040040240008000200000008208240008240000200009048009000009041208001000200240200041000240000000040241200000040000200000000041040200208000200000009000041200240041040049000048208000208008008009041040009000008008040000001000001000001000001200041240000249000000241208008048040008208040000200000009000048240048000200240200200041009048208008040000200001049040000200000200049200008000008248000008000008000248009000008040000208240008200049009241201200000,
+  0x1008008000201000000040000040040240008000000009049008240008200000249001041041048000049201009008201240000041000040008000000000000001000000200000000041040000001040000000200000000249000049041041240000000008200208040009000000008001008000040000000240000000000240240000001000001000200000240241000000000000208040000200000001008049040040041200000200200201009048000008001000000041041040000000000200000200009000001240201248008008000208201040008040040249200000200240000200201200000,
+  0x1048000000201000000000000040040240008000248000000000200008000000249001001001008008040000001200201041049000000040000000001000200008040000200000000000040200001040000000008000001209000001040041000000200000000008041009000001008001048008040000000240001200001040201200000000001000200000241000000041048048208040000248001008000000040008001001000200200001009048000008001000000041041040000000000200040000001000001240201248008008200000001040008040000000040009200240008000000000000,
+  0x8200000000000000000000000000000000000000000000000000008200000000040000000240000000000000000000000008000000000000000000000000000000000000000000000000000000048000000000000008240000000000000000000000000000000000000000000000040000200000000000000000000008000000000000049040000000000001000000000000000040200000000000000000040000000000000000000000000000000000000000000,
+  0x1008008000200000000040000040040240008000000009049008240008200040249001040041048008049201009008201240000041000040008000000000000049040000200000000041040000001040000000200000000249000049041041240000000008200208040009000000008001008000040000000240000000000240240000041000201000200000200241000009048000208040000200000001008049040040041200000200200201009048000008001000000041041040000000000200000200009001001240001248008008000208201040008040000240040009000240000200201200000,
+  0x1008000000001000000040000040040240008000000009049008240008200040249001040041048008049201009008201240009041008200008000000000000049000000200000000041040000000000008208000000040249000000041041240000000008200200040001000000008001008000040000000240000000000240240000001000201000200000041240000009048000208040000200000001008049040040001200200200200001009048000000001000000041008000000000000000040200009001001200201248000000000208000040008040040048040009200040000200201200000,
+  0x1008008041009000240040000040040240008000200000009208240008240040240208001001008001041208009008201240009041008240008000001008000041040000200000000041040200008040008208200000041249000009000041000008000008000008040009000000008000008008040000001000041000000040241200041000201249200000240201040001200048048040000200000009000048041040041200200200200241009048000008001008000041049040000008040200009200209001200048001048000008000008201240208040000048200000200040009200201200000,
+  0x48241008201048240248200209201200000241248000049001040000249040209000208001048009201009049008241009201041008041040048041241000040008008000041008041008048249040049008249200240000248000041048008040209000008200241200041040000201048000249208001208049000009208001208040000209001201000201009248040048040008009001200001009208040040048001201008001248241008209000248201001048200008200009041200041048208000201001200208249000041200248009000200049240009040009200041041200201008041,
+  0x40000001008200000000000000000000000000000000000000000000000040008200200000040000000041000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000001240000000000000000000008000000000000049000000000000000000000000000000040000000000008000000000000000000000000000000000000000000000000000,
+  0x1049200041209000240040240000040201208000209000001000040008049001241208040049009249241008008008200041040000000000008048001208000009040008000240008000048200241200209201208040241048040049000208000008208008208040041000208201000008049208241008001040041040000201241208241008001041200000040001000248200008049000240208001000200000249000049000000040048048200008200000041008040001008200000048040000008000041008209208001248008049200200000240208048200249040008201208009041240248001,
+  0x1008008041009000240040000040040240008000200000009208240008240040240208001001008001041208009008201240009041008240008000001008000041040000200000000041040200008040008208200000041249000009000041000008000008000008040009000000008000008008040000001000041000000040241200041000201249200000240201040001240048048040000200000009000048041040041200200200200241009048000008001008000041049040000008040200009200209001200048001048000008000008201240208040000048200000200040009200201200000,
+  0x1048000008009000000040000040040240008000048009049008200008200000249001041041008008041209209208241001049041000200008000001208000008040000200000000000040200001000008000208000041249000041001041240008200000200200041001000001008001048008040000000240000200001240200000000000001000200000041041040000008008248000000008000200008049041008041000200200200001009048000000001008000041008000000009000000008208009000001200201248008000240008000240008240000000040009200240009000000000000,
+  0x40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x9000008240000000000000000000000000000000000000000000000040008200201000040008000041040040000000000000000000000000000000000000000000000000000000000000000000000000000000001208200000001001000000000000000000000000000000000000000000000000200000000000000000000000000000240000008000000000000000001000000000009000001200008008000000000040000000000000000000001200000000000000000,
+  0x1008000041009000200040000040040240008000200000009208240008200040209200001001040000049201009008201240009041000040008000001008000041040000200000000041040200008040000008200000001249000049000041000008000008000008040009000000008001008008040000000240041000000040241200001000201040000000240201000041248048048040000200000009000048041040041200000200200201009048000008001008000041041040000008040200008200009001201240201048000008000008201240208040000240000001200040009200201200000,
+  0x200000000008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x1040001049209048000208240248201240200049248009000009000048008041008000001000008248208209040201041201208000000000048040041049200049008000000249000241000240209001041201208000200241048009000200209041209001000008209208009041208000048200241240000208009048009248201000041008209248001000000241048248008000248208201001001001200049209040008200008001009201009200240201240009248201041040200009200241001208048001209248200241040049200048009200248041040240040009200049040208001040040,
+  0x40000000000000000000000000000000000000000000000000000000000000000000000000040008001008240000008000000000000000000000000000041000200000200208000000000040000000049040000000000000000000008001008000000000000000000000000000000000000000000000000000000000000000000201000000000000000000000000000000000000000000048008201200000000000000000000008000008000000049040000000000200048000000000000040000000000008040200201200000000000000000000000000001200201200000,
+  0x1048201008000048240248000208240201200049049009001009240040000040008009240009000041001209048209001001208200000240040008040041200040048008200240048200048048000200248000240200041201208049000209040048001000000008201008208200208201040008048240000208048000008248200008001000208209201000041201048200208048201201041208001009000048248000040001248241200248009041200201241001248201049240209241240241009208048209001240208049000049200248009040048009240009000001000008009041240208041,
+  0x200000000008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x8009000040040040000000000000000008200000001000040040040000049208041040040001008009008008040041009009008241000008201049001008000000000000000000000000009000248008000000041049200040040208240208000000200000000000008000000001000000000000001240001000000200001200040000000249000000000040040008248040040200000208000000000041041000041001200000000040000000000001000048000000008000200009040000009208240001201208200200000000240049200200240000000208200001000000009000000000000,
+  0x1000000040000040040240008000000009049008240008200040041201040040008008049201009209201240000041008240008000000000000049000000200000000041040000000040008200200000040041000009041041240000000008200200040001000000008001008000001040000240000000000240240000001000200000000000040241000009048000208040000241000001008049040040001200200241200001009048000000001000000041008000000000000000040200009001001200201048008008000208200000008040040048040009200240000200201200000,
+  0x1008000000001000000040000040040240008000000009049008240008200040249001040041048008049201009008201240009041008240008000000000000049000000200000000041040200001040008208200000040249000000041041240000000008200200040001000000008001008000040000000240000000000240240000001000201000200000040241000009048000208040000200000001008049040040001200200200200001009048000000001000000041008000000000000000040000009001001200201248000008000008001040008040040048040009200040000200201200000,
+  0x1008008000201000000040000040040240008000000009049008240008200000249201041041040000049201009008201240000041000040008000000000000009000000200000000041040000001040000000200000000249000049041041240000000008200208040009000000008001008000040000000240000000000240240000001000001000200000240241000000208000208040000200000001008049040040041200000200200201009048000008001000000041041040000000000200000200009000001240201248008008000208201040008040040249200001200240000200201200000,
+  0x8208041209048000000040040001249000000241009040200240000001001049001208041040208201009000000001209200000000240000009040249000001040008200208008241048009040001000001241200201008000041001001241041200001208208040009041040200200008208209000001240041248001201201008000248000208000000240049008041208008049009240209000000208001241048049201200200041008008041248008040000200040041240009048040200009000001208201040209248040000240040009000200048200041240009200048049208001208001,
+  0x40000001008200000000000000000000000000000000000000000000000000008200000000040000000041000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001200000000000000000000008000000000000049000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000,
+  0x1008008000201048240000000040040240008000200000008208240008240000200009048009000009041208001000200240200041000240000000040241200000040000200000000041040200208000200000009000041200240041040049000048208000208008008009041040008000008008040000001000001000001000001200041240000249000000241208008048040008208040000200000009000048240048000200240200200041009048208008040000200001049040000200000200049200008000008248000008000008000248009000008040000208240008200049009241201200000,
+  0x1008008000201000000040000040040240008000000009049008240008200000249201041041040000049201009008201240000041000040008000000000000009000000200000000041040000001040000000200000000249000049041041240000000008200208040009000000008001008000040000000240000000000240240000001000001000200000240241000001208000208040000200000001008049040040041200000200200201009048000008001000000041041040000000000200000200009000001240201248008008000208201040008040040249200001200240000200201200000,
+  0x200000000000000000000000001208000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000240000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x8208000000040000000000000000000200009041200000000000000000000040040000000000000008008040040000041000200008000000208200000000000000000000000000000000000008000000000040040000040001000240008000000200208000008000000000000000000000000000000001000000200001200000000000000000000200040040041040040040000000000000008008001001000040001200000000000000000000008000008000000049040000009000200048208000000000040000000000000040008001200000000000000000000000000001000000000000,
+  0x40000001008200000000000000000000000000000000000000000000000000008200000000040000000041000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001200000000000000000000008000000000000048000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000,
+  0x1008000000001048000040000040040240008008000000009208200048200040249001040041048008049201009008241200200041000241008000041041000049000000200000000041040200001000008000000000040040200000000249240040000008200000040001008000008001008000040000000240000000000240240000001000201040000000040240008009048000208240000008000009000009000040040200200200200001009048000001001000000041008000200000040000048000049001001200201048000000040040208040248040040048040009200040001200201200000,
+  0x41208000240000000000000000000000200009040200000000040040009009041040048001008009000000000000009000008200000000001008000048040000000000000000000200009000008208000000041000000040041000240008000000200200000000000000000001000008000000001240041000000200001200040000200249000000000040040008048048240000000000000008008001001000000000200000000040000000000000000008000000008000000008040000009000200001201208200200008000000200000200200000040201000001000200009000000000000,
+  0x200041009000240000040001040200000008000000000000200040001041241001241040008209201009000201001048009000000201000008000208200040000008200208008241048208040001000009241200000200200000000209041001000009208008040009048001208200008200248040001240040048000240240208000208200249200000241009200201008040049209240040000008200040209048008201200241041048008041240009040008200040041240209048000200009200041209209248209048048000000008200200040048240201040009200248001208001248001,
+  0x40000000008200000000000000000000000000000000000000000000000040000200200000000000000040000000008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000001240000000000000000000008000000008040049000000000000000000000200040000040001240000008000000000000000000000000000000000000000000000000000,
+  0x1008000000201000000040000040040240008008240000009208200048200000249001001001048008049201009008201001000041000201008000001000200008040000200000000041040200001040008000200000041241000041040241000000200000008000040001000001008001008008040000000240001200001040201200001000001000200000040201000041048048208240000008000009000008000040040200200200200001009048000001001008000041008000200000040000008000049000001200201248008008240200201240248040000000040009200240009200201200000,
+  0x41208000240000000000000000000000200009040200000000040040009009041040048001008009000000000000009000008200000000001008000048040000000000000000000200009000008208000000041000000040041000240008000000200200000000000000000001000008000000001240041000000200001200040000200249000000000040040000048048240000000000000008008001001000000000200000000040000000000000000008000000008000000008040000009000200001201208200200008000000200000200200000040201000001000200009000000000000,
+  0x1048000008009000000040000040040240008000048009049008200008200000249001041041008008041209209208241001049041000200008000001208000008040000200000000000040200001000008000208000041249000041001041240008200000200200041001000001008001048008040000000240000200001240200000000000001000200000041041040000008008248040000248000200008049041008041000200200200001009048000000001008000041008000000009000000008208001000001200201248008000240008000240008240000000040009200240009000000000000,
+  0x1008000000201000000040000040040240008008240000009208200048200000249001001001048008049201009008201001000041000201008000001000200008040000200000000041040200001040008000200000041241000041040241000000200000000000040001000001008001008008040000000240001200001040201200001000001000200000040201000041048048208240000008000009000008000040040200200200200001009048000001001008000041008000200000040000008000049000001200201248008008240200201240248040000000040009200240009200201200000,
+  0x9000008240000000000000000000000000000000000000000000000040008200201000040008000041040040000000000000000000000000000000000000000000000000000000000000000000000000000000001208200000001001000000000000000000000000000000000000000000000000200000000000000000000000000000240000008000000000000000001000000000009000001240008008000000000040000000000000000000001200000000000000000,
+  0x40000000000000000000000000000000000000000200001040000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000200001000000000000000000000000000000000000000000,
+  0x1008008000201000000040000040040240008000000009049008240008200000249001041041048000049201009008201240000041000040008000000000000001000000200000000041040000001040000000200000000249000049041041240000000008200208040009000000008001008000040000000240000000000240240000001000001000200000240241040000008000208040000200000001008049040040041200000200200201009048000008001000000041041040000000000200000200009000001240201248008008000208201040008040040249200001200240000200201200000,
+  0x1049208049001048000040240000040201208000049000001000040008009001208200041041041248249001008008201248249000000200008048040241200001040008000240008000048200048240009209001000201040240009000200200048208208000040009000249241000009049208241008000200040240000200040008201248000208000000041048248200248008009000240208001000200001248008008000240040048008200008008000000008240041000200000241040000001008040008200200200008000049000240208200208048200041240009201001008000240048001,
+  0x40000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000,
+  0x1049208049001048000040240000040201208000049000001000040008009001208200041041041248249001008008201040249000000200008048040241200001040008000240008000048200048240009209001000201040240009000200200048208208000040009000249241000009049208241008000200040240000200040008201248000208000000041040048200248008009000240208001000200001248008008000240040048008200008008000000008240041000200000241040000001008040008200200200008000049000240208200208048200041240009201001008000240248001,
+  0x1008008000201000000040000040040240008000000009049008240008200000249001041041048000049201009008201240000041000040008000000000000001000000200000000041040000001040000000200000000249000049041041240000000008200208040009000000008001008000040000000240000000000240240000001000001000200000240241040040008000208040000200000001008049040040041200000200200201009048000008001000000041041040000000000200000200009000001240201248008008000208201040008040040249200001200240000200201200000,
+  0x1048000000201000000000000040040240008000248000000000200008000000249001001001008008040001201200201041049000000040000000001000200008040000200000000000040200001040000000008000001209000001040041000000200000000008041009000001008001048008040000000240001200001040201200000000001000200000241200000041048048208040000248000208000000040008001001000200200001009048000008001000000041041040000000000200040000001000001240201248008008200000001040008240000000040009200240008000000000000,
+  0x40000000000000000000000000000000000000000000000040000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000,
+  0x1048000049201000240000000000000000000000248009040200040000040040201209040041048009000000000201040241049000008000000000000200000049040000000000000041000000008000000208209000000200000049041040240000200008200200001000000001000001040000041040001040041200001200041200001000200041000000040041040041240040200040000249001009008001000048040200000041000040000000000000000000240000000000000001040000040008200001208208001200000000240000200000200000040240240008201000000200201200000,
+  0x9000000040000000000000000000000000000000000000000000000040000008200000000000000001040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008008040000001000000000000000000000000200000000000000000,
+  0x200048240000000000000000000008000009040200040040040040049008000000048009008009000000040040209000008041000000041041000040000000000000000000000200000000000208000000000209200008001208000040000000000208000008008000000001000000000000001240000000000000000000040000200249000000201000048040048000000200000208000008008040040000001000000000000240000000000009000000000000041040200000040200049200240001001248200200000000000248008000240000000009040009000000001000000000000,
+  0x1000208041008048000040040041000040008000000000009208000008201001200000201000008200248208009008240248200041000000008008041249200009000008000208008200008008041041008001041200040240000001040040201041000001008008000008040001200201000200249000001000040048000000000208001208001208200000200248208000240040241049240009000001200049209008048001000000241009001009248008041008200001049240009048040200041200008208200240008000040008000048009240208008200041200000000008000008200048001,
+  0x40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000,
+  0x1249008000000000248000248241041200241041000041209000000001040248208049048049040208209048008201008041000008041040008001200200040048008000009008241048240049201248208000040041208208048001200209009001009208248200208209240200008001008241200001248048008009009240208200200209248201000041248240208008008200040001001000008208009000040000200008041041200209208048240201001208200049240000041200241001008049001008248201001048000000000000000200009240201200001001240008249241000041,
+  0x200048240000000000000000000008000009040200040040040040049008000000048009008009000000040040209000008041000000041041000040000000000000000000000200000000000208000000000209200008001208000040000000000208000008008000000001000000000000001240000000000000000000040000200249000000201000048240048000000200000208000008008040040000001000000000000240000000000009000000000000041040200000040200049200240001001248200200000000000248008000240000000009040009000000001000000000000,
+  0x1008000008009000000040000040040240008000048009049008200008200000249001041041008008000209209209241001049041000200008000001208000008040000200000000000040200001000008000208000041249000041001041240008200000200200041001000001008001048008040000000240000200001240200000000000001000200000041041040000008008248040000209000200008049041008041000200201200001009048000000001008000041008000000009000000008208001000001200201248008000240008000240008240000000040009200240009000000000000,
+  0x9000000040000000000000000000000000000000000000000000000040000008200000000000000001040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000200000000000000000,
+  0x1000008041009000240040000040040240008000200000009208240008200040001000001000000001049201009209201240000041008200008000001008000041040000200000000041040200008000008208001000041241000008040001000008000008000008040009000000008001008008001040000240041000000040241200001000200249200000241200000041248048048040000241000009000048041040041200200241200241009048000008001008240041049040000008040200009200009001200048200208008000000008201200208040000048200001201240009200201200000,
+  0x1048000008009048000000000040040240008008048000000000208048000000249001041041048008009009001001241001249000000241000000040249000008040000200000000000040000000000008000208000041049200049000249240048200000200000041001008001008001008008040000000240040200201240200000001000001040000000041041048000008008248200001209000009200041001008000001200201200001009048000001001008000041008000200009200000040208041000201200201048000000208048009200048040000000040009200040008000000000000,
+  0x1008200041008000240040040040000040240000041000009208000008241001201000209001040241009200009209240040009041008000008008000208200009000008000208008200008008000041008209041200040248200008040048200001000001200008048009000001208201000200049048001000040040000040200248001008000249200000201240001208040040240001240048000000000049209008048001000041041040001009200008041008200001049240009048040200009200008208208048008008048009000008201200208008200249000000000208001201200248001,
+  0x40209008201000000248200209201200248049248009009201000040209040208000200000000048040001049209201049008041000000040048000200000040008008000041008041008248248040049200249200240001048008040240008000209000008000209200049040008201048000008240001208049000009248201208040200208040201000200009240248248040009241041008001000000000000048040201008001248208008209008209201001048200008200209041240041040008040209009008208241000041200000000040040049240201240009200041040200201008041,
+  0x8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000008008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000048000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000,
+  0x1008200041008000240040040040000040240000041000009208000008241001201000209001040241009200009209240040009041008000008008000208200009000008000208008200008008000041008209041200040248200008040048200001000001200008048009000001208201000200049048001000040040000040200208001008000249200000201240000208040040240001240048000000000049209008048001000041041040001009200008041008200001049240009048040200009200008208208048008008048009000008201200208008200249000000000208001201200248001,
+  0x1008200041008000240040040040000040240000041000009208000008241001201000209001040241009200009209240040009041008000008008000208200009000008000208008200008008000041008209041200040248200008040048200001000001200008048009000001208201000200049048001000040040000040200248001008000249200000201240000208040040240001240048000000000049209008048001000041041040001009200008041008200001049240009048040200009200008208208048008008048009000008201200208008200249000000000208001201200248001,
+  0x1008000008009000000040000040040240008000048009049008200008200000249001041041008008000209209209241001049041000200008000001208000008040000200000000000040200001000008000208000041249000041001041240008200000200200041001000001008001048008040000000240000200001240200000000000001000200000041041040000008008248000000049000200208049041008041000200201200001009048000000001008000041008000000009000000008208009000001200201248008000240008000240008240000000040009200240009000000000000,
+  0x40000008208000000040000000000000000000200009049008008000200000000000040040000000040208008009040040000041000200008000000208200000000000000000000000000000000000008000000000040040000040041000240008000000200208000008000000000000000000000000000000001000000200001200000000000000000000201240040041040040040040000201000008208049001000040001200001000000000000000008000008000000049040000009000200048208008000000040000000000000040008001200000000000000000000000000001000000000000,
+  0x1000008041009000240040000040040240008000200000009208240008200040001000001000000001049201009209201240000041008200008000001008000041040000200000000041040200008000008208001000041241000008040001000008000008000008040009000000008001008008001040000240041000000040241200001000200249200000241200000041248048049040000241000009000048041040041200200241200241009048000008001008240041049040000008040200009200209001248048200248008000000008201200208040000048200001201240009200201200000,
+  0x1048000049201000240000000000000000000000248009040200040000040040201209040041048009000000000201240241040000000240000000000200000049040000000000000041000000008040008008008000040208000008001040240000200008200200001000000001000001040000041040001040041200001200041200001000201249208000049040040041240040200040000249001009008001000048040201200241000040000000000000001000000041008000000001040000041008000001201008041200008008240000200040200000040240240008200200000200201200000,
+  0x200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000,
+  0x1040001049009048000208240248201240008049008009000009000040008201201000048000008208049201040201041240208000008200048040040049000008048000000249000208000241248041041001008000009048048040000200009041009001000008240209008000200000048208000248000208008008008249040200041241008248201000000200048200008048249240201001001000000048209000048000008041008209001000200201240001248201049040200009200241009208048000209248200249048041040248209040248041000208040009200249049008200200040,
+  0x8200000000000000000000000000000000000000000000000000000200000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x40200000000008000000000000000000000000000000000000000000000000000000200000000000000000040000000000000000008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x8041208000240000000000000000000000040009040200000000040040009009040040048009008009000000001001009000000000000000000008200041000000000000000000000200009000000008000000000001000009041000240008200000200208000008000000000001000000000000001240040200001200000000040000200249000000200040000001008000240000000000000008008001001000040000000000000240000000000008000000000000041040000008040200041000200001201248200200000000240000201000200000000048240009000000000000000000000,
+  0x1048008008009000000000000000000000000000208000000000040000000000208200000001000000008009000201241240049000000240000000000208200008040000000000000041000200001040008000008000040209000001040040000008000008000008001008000001000001008000049008200200001000000000041200000200001000200000249000040040248040040040000249001001000000001048000201200241000200000000000008001000000041049040000009000200000008200000000240241000008008000000001040008240040208000001200200000200201200000,
+  0x8000000000000000000000000000000000000000000000000000000200000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x1048000049201000240000000000000000000000248009040200040000040040201209040041048009000000000201240241040000000240000000000200000049040000000000000041000000008040008008008000040208000008001040240000200008200200001000000001000001040000041040001040041200001200041200001000201249200000049040040041240040200040000249001009008001000048040201200241000040000000000000001000000041008000000001040000041008000001201008041200008008240000200040200000040240240008200200000200201200000,
+  0x40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x1008000000001000000040000040040240008000000009049008240008200040249001040041048008049201009008201240009041008200008000000000000049000000200000000041040000000000008208000000040049000008001041240000000008200200040001000000008001008000040000000240000000000240240000001000201000200000041240000009048000208040000200000001008049040040001200200200200001009048000000001000000041008000000000000000040200009001001200201248000000000208200040008040040048040009200040000200201200000,
+  0x41008048000000000000000000000008200000000000040040000000040201040040008008000000000000040040200000000241000000041249200000040000000000000000000000001000008000000000040209200048040208240048000000200008000008008000000000000008000000000000041000000200001200000000000000000000201040048041240048240200000208000000000041041000001000200000000200000000000009000008000000049040200008000200040200040000200040000000008000000048008200040000040208040008000200000000000000000,
+  0x1008000000201000000040000040040240008000240009049008240008200000249001009041048008049201009008241041000041000240008000001000200008040000200000000041040001041040008000200000249248000040041041040000200000200200040001001041000001008008040000000240001200001201201200001040001000200000040201000041048048208040000200000001008048040040001200200200200001009048000000001008000041008000000000000000048200009000001200201248000008240008000240008040000000040009200040009200201240000,
+  0x8000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x1008000000201000000040000040040240008000240009049008240008200000249001009041048008049201009008241041000041000240008000001000200008040000200000000041040000001040008000200000041248000040041041040000200000200200040001001041000001008008040000000240001200001201201200001040001000200000040201000041048048208040000200000001008048040040001200200200200001009048000000001008000041008000000000000000048200009000001200201248000008240008000240008040000000040009200040009200201200000,
+  0x1048000008208048240000000000000000008008208009040200000040000000240008009000008009249001001200001200240000000001000000040049000001040000000000000041000000009040000008008000001000200049041208000048000008000200049000008001008001000008200048000240001000000040241200001000001041000000000000008049008048041248000208000008208040041048001200000041000249001000000001000000000000000000200009040000048208240000001208200008008008000248009040240000040041040009000200009200201200000,
+  0x8000000000000040000000000000000000240009049008240000240000001200049040048008049208208209000241000041008240008000001000200001040000000000000000000000000040008200200000041040000000041001240000200008200208048008000001008000040008001008000000001200001240241200001200000000000000200041000040240048000040000249000201008049000000040001200001000200000000000008000008000000049040000000000200008200209000000040000048000008240008001200000200040249240008000040009000000000000,
+  0x40000000000008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x1008000000001000000040000040040240008000000009049008240008200040249001040041048008049201009008201240009041008200008000000000000049000000200000000041040000000000008208000000040049000008001041240000000008200200040001000000008001008000040000000240000000000240240000001000201000000000041240000009048000208040000200000001008049040040001200200200200001009048000000001000000041008000000000000000040200009001001200201248000000000208200040008040040048040009200040000200201200000,
+  0x1008008041009000240040000040040240008000200000009208240008200040209200001001040001049201009008201240009041000040008000001008000041040000200000000041040200008040000008200000001249000049000041000008000008000008040009000000008001008008040000000240041000000040241200001000201040000000240201000041248048048040000200000009000048041040041200000200200241009048000008001008000041041040000008040200008200009001201240201048000008000008201240208040000048200001200040009200201200000,
+  0x8000000000000000000000000000000000000000000000000000000000000200000000008008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000208200000000000000000000000000,
+  0x1040001049209048000208240248201240208049248009000009000048048041009000009000008208049201040201041201208000000000048040041049200049008000000249000241000240209001041201208000200241048009000200209041209001000008241208009041200000048200000248000208009048009208001000041208209248001000000241048248008000249240201001001000000049209040008200008001009208009200240201240009248201041040200009200241001208048001209248200249040049200048009200248041040240040009200049040208001040040,
+  0x41009000240040240001040209200000041000001000240000000041241001241040009249201009008209041048001001000200000008000208200040000001001049248041000208040241048008049200040241208009040009041008001009200000049200248201208200008000248040001240040008000240240208000200200249200000040008200201008040049008000248000008200000001040009201248041049048008041240000041000200040008200008208040000001000001001209208209048040000040000200000200040040201040009200048000208241040040,
+  0x1048009049209000240208040208200000008049248009000009000040001041009000001001040209049201040000001001001200000000040000000008200049008000000048040041000240208241040009208000040249200000000208240001200001008008241009208200000000048200041208000208009040009208001000041208208209001000001241040040208000249240201040001000000049001040008200008000041249001000208201240009248201049040200009200241049208048001201040200049048048200008201240248041040048240009200248001241201240040,
+  0x1008008041008000240000000000000000008000200009040200000000040000249201049040048009241008000201000000009000008200000000001008000008040000000000000000000200008000008208000000041208000040041000240008000000200208048008000000008000000008200048000000041000000240201200000200001041000000200040000048200048241048000041000009208001001000040000200041000249001000000008000008000000049040000008040200048000000000200040000008008000000200001240200000040000240008000200009000000000000,
+  0x1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x8208000000040000000000000000000200009041200000000000000000000040040000000000000008008000000009009008200000008000208200000000000000000000000000200000000248008000000040040008049001000240008000000200208000008000000000000000000000000000000001000000200001200000000000000000000200040040041040040040000000000000008008001001000040001200000000000000000000008000008000000049040000009000200008008000000000040000000008000040200201200000000000000000000000200001000000000000,
+  0x1008008041009000240040000040040240008000200000009208240008200040209200001001040001049201009008201240009041000040008000001008000041040000200000000041040200008040000008200000001249000049000041000008000008000008040009000000008001008008040000000240041000000040241200001000201041000000240201000041248048048040000200000009000048041040041200000200200241009048000008001008000041041040000008040200008200009001201240201048000008000008201240208040000048200001200040009200201200000,
+  0x8200000000000000000000000000000000000000000000000000008200000000040000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x8000000000000000000000000000000000000000000000000000000000000200000000008008000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000000000000200000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000208200008000000000000000000000,
+  0x1008200041208000240040040041000040008000240000009208000000241241008000240001040201248208009209200049009041008200008008001208000048040008000208008200008009001041000209041200209041200001040048000001200009200008000008041040208201000208208040001000041248001041041008001248201249000000201208200240040008241049240048000001200048209008048001200001040048009209240008041000200001041240009048040200001200008209208048008000040008240208001040208008240201000000000008008009200008001,
+  0x8200000000000000000000000000000000000000000000000000008200000000040000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x8000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x48000000000008000000000000000000000000000000040200000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x1008008000201000000040000040040240008000000009049008240000000000248201048049040000048209009008201200000040000040008000000000000009000000200000000041040000001040000000200000000249000048041041240000000008200208008009000000000001008000040200000240000000000200040000001200001000200000240241000001208000208000000040200001008049040040041201000200200201009048000000001000000041001040000000000200000200000000001240201040008008000208201040008040040249200001200240000200201200000,
+  0x8208000000040000000000000000000200009041200000000000000000000040040000000000000008008040040009041000200008000000208200000000000000000000000000200000000008008000000040040040049001000240008000000200208000008000000000000000000000000000000001000000200001200000000000000000000200040040041040040040000000000000008008001001000040001200000000000000000000008000008000000049040000009000200008008000000000040000000008000040200201200000000000000000000000200001000000000000,
+  0x8200000000000000000000000000000000000000000000000000008200000000040000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x1008000000001000000040000040040240008000000009049008240008200040249001040041048008049201009008201240009041008200008000000000000049000000200000000041040000000000008208000000040049000008001041240000000008200200040001000000008001008000040000000240000000000240240000001000201040000000041240000009048000208040000200000001008049040040001200200200200001009048000000001000000041008000000000000000040200009001001200201048000000000208200040008040040048040009200040000200201200000,
+  0x1008008040201000000040000040040240008000200000009208240008200000209000000001048008049201009008201240009041008240008000000208200009040000200000000041040200001040008208200000040249000001040041000008000008000000040001000000008001008008040000000240041000000040241200001000001000200000040201040048008048048040000200000009000048041040001200200200200001009048000000001008000041008000000008040000048200009001001200201248000008040008001240208040000041240009200040001200201200000,
+  0x200041009000240000040001040200000000000009040200240000001041241001241040008209201009000201041008009000000240000008000208200040000008200208008241048008040001000009241200000209200001001009040001000009000208040009040001208200008200248040001240040048000240240208000208200249200000241009200201008040049009240248000000208000249048049201200241041048008041240008040008200040041240009048040200049000001209209248209048040000000200001200200048240201040009200048001209001248001,
+  0x1008000000201000000040000040040240008000240009049008240008200000249001001001048008049201009008241041000241000240008000001000200008040000200000000041040000001040008000200000041248000040041041008000200000000200040001008001008001008008040000000240001200001040201200001000001000200000040201000041048048208040000200000001008048040040001200200200200001009048000000001008000041008000000000000000048200009000001200201248000008240008000240008040000000040009200040009200201200000,
+  0x1008000000201000000040000040040240008000240009049008240008200000249001001001048008049201009008241041000041000240008000001000200008040000200000000041040000001040008000200000041248000040041041040000200000200200040001008001008001008008040000000240001200001040201200001000001000200000040201000041048048208040000200000001008048040040001200200200200001009048000000001008000041008000000000000000048200009000001200201248000008240008000240008040000000040009200040009200201200000,
+  0x1048000008208048240000000000000000008008208009040200000040000000240008001000008009249001001200001200240000000001000000040049000001040000000000000041000000009040000008008000001000200049041208000048000008000200001000008001000001000008200048000240001000000000041200001200001041000000000000008049008048041248000208000008208040041048001200000041000249001000000001000000000000000000200009040000048208240000001208200008008008000248009040240000040041040009000200009200201200000,
+  0x1008000000201000000000000040040240008000240000000000000008000000249001001001008008001001201201201001000000008200000000001000200008040000200000000041040000001000008200000000041209000049000040000000200000000000040001000001008001048008040000000240001200001040201200000000001000200000040200000041048048208000000049000200000000040040001201200201200001009048000000001008000041008000000000000000008000009000001200201248008000240200200240008240000000040009200200009200201200000,
+  0x1008000000201000000040000040040240008000240009049008240008200000249001001001048008049201009008241041000041000240008000001000200008040000200000000041040000001040008000200000041248000040041049000000200000000200040001008001008001008008040000000240001200001040201200001000001000200000040201000041048048208040000200000001008048040040001200200200200001009048000000001008000041008000000000000000048200009000001200201248000008240008000240008040000000040009200040009200201200000,
+  0x1008000000001000000040000040040240008000000009049008240008200040249001040041048008049201009008201240009041008200008000000000000049000000200000000041040000000000008208000000040049000008001041240000000008200200040001000000008001008000040000000240000000000240240000001000201000000000041240000009048000208040000200000001008049040040001200200200200001009048000000001000000041008000000000000000040200009001001200201048000000000208200040008040040048040009200040000200201200000,
+  0x1008000000001000000040000040040240008000000009049008240008200040249001040041048008049201009008201240009041000000008000000000000049000000200000000041040000000000000008000000000049000048001041240000000008200200040001000000008001008000040000000240000000000240240000001000201008200000041240000009048000208040000200000001008049040040001200000200200001009048000000001000000041000000000000000000041200009001001200201248000000000208200040008040040048040009200040000200201200000,
+  0x8041008048000000000000000000000008200000000000040040000000040001040040000000000000000000040040200000000241000000041249200001000000000000000000000000001000008000000000040209200048040208240048000000200008000008008000000000000000000000000000041000000200001200000000200000000000201040048041040048240200000208000000000041041000001000200000000000000000000009000008000000049040200008000200040200040000200040000000008000000048008200040000000041200008000200000000000000000,
+  0x1041041001048000248040249201241200241041009001009240000040041248201240000009248001209048209201200248000000001040000041041000049008000200201000000000049241240048001048240208209208049000201249049001008000040208201209240000209009200009240001248008040008209240000240208209248001000201240008009048000209049241249000008000009248000008001048200200208201249040248200001208200000000009200240041049000049209208008209009008000040040009000000041040240040009201200001001240209040,
+  0x200000000000000000040000000000000000000000000000000000001000000000000000000200000000000000000000001000008200000008000000000000000000000240040041000200200240200000200000040008000049000000008000000000000008001008000000000000000200000000000000000000000000000000000008001208200000200001000000000000000000000000000000000000000048008200208200008000000000000008001008248000041040000000000200049000000000009240001240008000040200201240000001000000000000001200001200201240040,
+  0x1008000008009000000040000040040240008000000009049008240008200000249001041041048008049201009008241041000041008040008000001208000008040000200000000041040000001040000200200000001249000009041041240000000000200208040009040001008001008008040000000240000000001240200000001000001000200000240241040000008008248040000200000001008049041040041200000200200001009048000008001000000041041040000009000200040208009000001240201248008008200208201040008040000000040009200240008200201200000,
+  0x200048240000000000000000000008240009040200040040040040049008000000048009008009000000041041209000000241000000041241000040000000000000000000000200008000008008000000040208200041001208000040200000000200000000008000000001000000000000001240001200001000001200040000200249000000001000048040048040000200000208000008008040040000041000200000000240000000000001000008000000008000200000040000001200240001001208200200008000240048209200240000000009040009000200000000000000000,
+  0x1048008008009000000000000040040240008000208000000000040008040000248201008001000000000009201200241240049000008040000000000208200009000000200000000000040200001040000200008000000209000041040040000008000008000008009009000000000001048000041008000240001000000000041200000200001000200000241200040040248040248000000008000201000000041008001001000201200201009048000008001000000041041040000009000200000008200000001240201200008008000000001040008240040249200001200200000000000000000,
+  0x9000000040000000000000000000000000000000000000000200000040000008200000000001000001040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008008000000000000000000000000000000000200000000000000000,
+  0x1008000000001000000040000040040240008000000009049008240008200040249001040041048008049201009008201240009041000000008000000000000049000000200000000041040000000000000008000000000049000048001041240000000008200200040001000000008001008000040000000240000000000240240000001000201208200000041240000009048000208040000200000001008049040040001200000200200001009048000000001000000041000000000000000000041200009001001200201248000000000208200040008040040048040009200040000200201200000,
+  0x9000000040000000000000000000000000000000000000000000000040000008200000000008000001040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008008000000000040000000000000000000000200000000000000000,
+  0x1008008001209001240040000040040240008000000009049008240008200000249001041041048009049201009008201240000041000040008000001200200001000000200000000041040000009040000000200000001041000041001041240000000008200208040009000000008001008000040000000240000000000240240000001000001000200000240241040000008000208040000200000001008049040040041200000200200041009048000008001000000041041040000000000200000200009001201240201248008008040208000000008040040249200001200240008200201200000,
+  0x1008200041008000240040040041000040008000000000009208000008201001200000201001040201248208009209240248009041008000008008000208200009000008000208008200008008040041008209041200040248200008040048200001000001200008000008040001200201000200208040001000040048000000000208001208000249200000201248200208040040241049240048000001200049209008048001000041041049001009200008041008200001049240009048040200009200008208208048008000048008000008201200208008200249000000000208001009200048001,
+  0x200000000000000000040000000000000000000000000000000000001000000000000000000200000000000000000000001000008200000008000000000000000000000240040041000200200240200001200000040008000049000000008000000000000008001008000000000000000200000000000000000000000000000000000008001208200000200001000000000000000000000000000000000000000048008200208200008000000000000008001008248000041040000000000200049000000000009240001240008000040200201240000001000000000000001200001200201240040,
+  0x1241008000048240248000248241041200241041000041209000000041040201200000040001041200200048008200009241000000041040008040041200048048008000009008241048040240241040008209040041208008048001208209048001009000240248200209240208009001008241200000008048008009049040208240000208001001000240249248201000048200040001001000008208009000048001200048041041240209208240248240009008240008200000241200041000008048001001200000241048000240240009240200009240009000000001248008208241000041,
+  0x1048000008208048240000000000000000008008208009040200000040000000048008001000008009249001001200001200240000000001000000040049000001040000000000000041000000009040000008008000001000200049041208000048000008000200001000008001000001000008200048000240001000000000041200001200001041000000000000008049008048041248000208000008208040041048001200000041200249001000000001000000000000000000200009040000048208240000001208200008008008000248009040240000040041040009000200009200201200000,
+  0x1048000000201000000000000040040240008000240000000000000008000000249001001001008008001001201200201001000000008200000000001000200008040000200000000041040000001000008200000000041209000049000040000000200000000000040001000001008001048008040000000240001200001040201200000000001000200000040200000041048048208000000008000200000000040040001201200201200001009048000000001008000041008000000000000000008000009000001200201248008000240200200240008240000000040009200200009200201200000,
+  0x9000000040000000000000000000000000000000000000000000000040000008200000000008000001040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008008000000000000000000000000000000000200000000000000000,
+  0x9000000040000000000000000000000000000000000000000000000040000008200000000008000001040000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000001001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008008000000000040000000000000000000000200000000000000000,
+  0x1041000048000000000200000000000008000009040200040040000000000000000000000000000000000000040040200000008001000000041041000000000000000000000000000200001040000200200000000201200001001208000040000000000200000000008000000000000000000000000000000000000000000000000000000040200000000001008000000000000200001208000008008040040000041000000000000200000000000001000000000000000000200000200040008200040000200000000200008008040248208040240000000208000000000200001000000000000,
+  0x1200008001240000000200000000000000000000000000000000000000000200001000008009000000000000000000000000000000000000001200200008000000000000000000000000008000000000000000001208000008040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040009240000000000008000000000000000000000000000000000000040000000000000000000000000000000000000240040000000000000200000000000000000040000201040000000000208000000000000008000000000000,
+  0x48201008201048240248200209201200000049248009009201000040249040209000208001048009201009049008201049201041008000040048041241000040008008000041008041008248249040049008249200240009248001040248009040209000200000241200049040000201048000208208001208049000009208001208040000209001201000201009248040048040008209041049001001200000000048040201008040048241008209040209201001048200008200209041240041008008040209001200208249008041200040208000040049240009040009200241041201201008041,
+  0x40000000000000000000000000000000000000000000000041000000000040000000200000000000000000000000000000000000000000001000000000000000000000000000000000000040000000000000000000000000000000000001000000000000000000000000000000000000000040040200000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000200201200000,
+  0x1000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x1000000000000000000000000000000000200000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x40008000000000000040000000000000000000240009049008240000240000001200049040048008049208208208000241000041008240008000001000200001040000000000000000000000000040008200200000041040000000041001240000200008200208048008000001008000040008001008000000001200001240241200001200000000000000200041000040240048000040000208000200008049000000040001200001000200000000000008000008000000049040000000000200008200209000000040000048000008240008001200000200040249240008000040009000000000000,
+  0x1008000008009000000040000040040240008000048009049008240008200000249001041041048008049201009008241001040041000240008000001208000008040000200000000000040000001040008008008000041248000040041041240008200000200200041001000001008001008008040000000240000200001240200000001000001000200000040240040000008008248040000200000001008049041008041000200200200001009048000000001008000041008000000009000000008208009000001200201248000008240008000240008040000000040009200040009000000000000,
+  0x1041000048000000000200000000000008000009040200040040000000000000000000000000000000000000040040200000008001000000041041000000000000000000000000000200001040000200200000000201200001001208000040000000000200000000008000000000000000000000000000000000000000000000000000008040200000000001008000000000000200001208000008008040040000041000000000000200000000000001000000000000000000200000200040008200040000200000000200008008040248208040240000000208000000000200001000000000000,
+  0x200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x1001241000208000000248000248201241208241041000049001000008201040201200240000041048040001049008241209041041200041040008000008200041008008000040040241048048249240041008040240040200048001001248249009009040008248200008201241048209001000008200000248048008009209200208209200208040001200040048200209208000241008001008000009008041001040000200000241008009200249048240200001208248049240008048200241000200240001000248208241008040200208200040200008200048040009001240000249241040001,
+  0x1000000000000000000200009040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000000000000,
+  0x48209008201000000208200249240249000049240000048001000040209040240008249049000008209000041000240208001040208000048049000000000048008008000041008040008049000000241000248200040041008001041240049008201040208208208209049041008200048000208208000048049208009009201208008240208248001000000009240049040000008209041049001009208000208008001000048040048201008209248201240009248240049240209241240241009008041209008248009009008040040200201240040049240201240008200248001048200048041,
+  0x8208000000040000000000000000000200009041200000000000000000000040040000000000000008008040000009000200200008000000208200000000000000000000000000200000000008008000000040040040048001000240008008040200208000008000000048000000000000000000000001000000200001200008000000000000000200040040041040040040000000000000008008001001000040000200000000000000000000008000008000000049040000009000200008008000000000040000000008000040200201200000000000000000000000200001000000000000,
+  0x8208000000040000000000000000000200009041200000000000000000000040040000000000000008008040000009000000200008000000208200000000000000000000000000200000000008008000000040040040048001000240008008000200208000008000000048000000000000000000000001000000200001200000040000000000000200040040041040040040000000000000008008001001000040000200000000000000000000008000008000000049040000009000200008008000000000040000000008000040200201200000000000000000000000200001000000000000,
+  0x40000000200000000009240041001200000000040008048241040000248040041001041040000200201009049209240048001041200200008240201009200048000009001201048000008240249200248209248001241240048040001040209008209000200209248209041040008201048208249248009200049248009248208200040208200208000000200009200249208248209009240200001009208000000000009000240201040009008208040000201000208209009040009240000200041000200209008048200248000249000000001000008049240009200001001041048001000248001,
+  0x1008008008009000000000000040040240008000200000000248240000000000248201008009040000048209001000241240009001000240000000000208200009000000200000000041040200001040008008200000040209040001040041000008008048000001208001000000048001008000040200000240001000000000041200009200001000200000040201040040248040248000000040000009000048041040001200200200200201009048000008201008000041048000000009000000008208000000001200201040000008040008000240008040040249200001200040001200201200000,
+  0x8208000000040000000000000000000200009041200000000000000000000040040000000000000008008040000009000000200008000000208200000000000000000000000000200000000008008000000040040040048001000240008008040200208000008000000048000000000000000000000001000000200001200008000000000000000200040040041040040040000000000000008008001001000040000200000000000000000000008000008000000049040000009000200008008000000000040000000008000040200201200000000000000000000000200001000000000000,
+  0x1001241000208000000248000248201241208241041000049001000008201040201200240000041048040001049008241209041041200041040008000008200041008008000040040241048048249240041008040240040200048001001248249009009040008248200008201241048209001000008200000248048008009209200208209200208040001000040048200209208000241008001008000009008041001040000200000241008009200249048240200001208248049240008048200241000200240001000248208241008040200208200040200008200048040009001240000249241040001,
+  0x1008008049009248000040000040040240008008200009049008200048200040249001000001048008049201009008241200009041008241008000041249200049040000200000000041040200000000008208000000040040200000041249000048000008000200040001008000008001008000040000000240041000000040241200001000201000200000041200048048008040248240000008000001008008001240040200200200200001009048000001001000000041008000200008008000240208049001201200201248008000000040201240048040040048040009200240000200201200000,
+  0x41008048000000000000000000000008200000000000040040000000040201040040008008000000000000040040200000000241000000041249000000040000000000000000000000001000008000000000041209200048040208240048000000200008000008008000000000000008000000000000041000000200001200000000000000000000201040048041240048240200000208000000000041041000001000200000000200000000000009000008000000049040200008000200040200040000200040000000008000000048008200040000040208040008000200000000000000000,
+  0x9041049209048000248040249201241200241201009001009240000000041201209241009009248009200048008200009241000008201040000041049200041008000200201000000000248009200248209241200040200208000000201048048201208000040240201248200000208009200048200000008009240008208041200200048209040201000201209248249200000249049241208000008000008249008049001208241000208201249200248241001008240008000009009240041008008048209209208008249008000240040009000000041040240040008201208001009240040040,
+  0x1000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x1008000000201000000040000040040240008000240009049008240008200000249001009041048008049201009008241041000041000240008000001000200008040000200000000041040000001040008000200040041248000049041041040000200200200200040001001041000001008008040000000240001200001201201200001040001000200000040201000041048048208040000200000001008048040040001200200200200001009048000000001008000041008000000000000000048200009000001200201248000008240008000240008040000000040009200040009200201200000,
+  0x40008008009048240040000040040240000008208000009208240048200000009209009049048009200200008208200040240041000041008000040049000008040000200000000000040000008000000008208000001249200000000249040048000000200008009009008001000000008008240048000000001000000200001200000000000041200000240241008048200048249208000008000009200009001008040000000241200048008048000009041000000041041040200009040200048008248000000048001240000000000040208000248040000208240008200040009000000000000,
+  0x1008000008009000000008000040040240008000048000040201000008000000249001041041008008001001241209201041049000008240000000001208000008040000200000000000040240001040008200008000041249000049041041240008200000200200041001000001008001048008040000000240000200001240200000000000001000200000041240040000008008248000000049000200008001041008041001200201200001009048000000001008000041008000000009000000048008009000001200201248000008240200200240008240000000040009200000009000000000000,
+  0x1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x1008000000001000000040000040040240008000000009049008240008200040249001040041048008049201009008201240009041008200008000000000000049000000200000000041040000000000008208000000040049000008001001240000000008200200040001000000008001008000040000000240000000000240240000001000201000000000041240000009048000208040000200000001008049040040001200200200200001009048000000001000000041008000000000000000040200009001001200200048000000000208200040008040040048040009200040000200201200000,
+  0x1008008040201040240040000040040240008008200009049008200048240040240008000001000001041208009008241201209041000201008000240249201049040000200000000041040200000040008008200000040240200000041249000208000008000208040009008000008000008008040000001000041000000040241200041000201209000000241201008008040048048240000008000001008008001040000200200200200241009048000009001040000041049040200008000200009000249000000048001248008008200040209240048040000048200000200240001200201200000,
+  0x1008000000201000000040000040040240008000000009049008240008200040249001040041048008049201009008201241000041000040008000200000001049000000200000000041040000001040000000200000000249000049041041240000000008200208040009000000008001008000040000000240000000000240240000001000201000200000240241000009048000208040000200000001008049040040041200000200200001009048000008001040000041041040000000000200000200009001001240201248008008000208201040008040040048040009200240000200201200000,
+  0x1040209000208000000208200248241041008049249000040209240048009040009009200048048000240201040000041201008000008040048048001208000040048008200041008000048248001040241000240200241249048008001201249000009000208200249201009041000201040008248208000208049008008008001208001200209248201000240241000049048008240249041249001000208049041000000001048240248200001241248209241009248201008200209248240041049200048209009008208241000048240008000200048009240201200001000009049008000008041,
+  0x1000000000008000000000000000000000000000000000000000000240200000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x1048009041001000240248040208200000008049048000041209000040001041009000041041040209049201048008001001008200008200040000000200000049008000000048040041000040208241048201208000000209208048001208000009201001208200241001208200000000048200041208000208008040009008000200041208208209001000201201000001248040209240201040001008008048000040048200208000041249001000208209240001248201000000200000200041041200048001201000200049040048240208000040248041040048240009200048000241201240040,
+  0x1001041008200000000249240249240201208241041000041209000008009000249208249041041248049201048008240001041200008241048240201209200000048001201241008200000248000040049201209241201000040008001248240009008008208240240200248201008008001208000208001248049040001041048008200008008040201000241241040000248208201009241001000009008009040000008001240201248008200009008248240001048200000200001201200041040008048208009000208049008209200000001040200001040000040009000241048048040008000,
+  0x8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x9000000000008000000000000000000000000000000000000000000240200000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x208041209000240040000040040240008000040000009208240008200000001000040040000001049201009209241041001240000200008008000008200000000000200000000041040000209040040208209000040040000049040041240008200000200000040001008001008001008000001040000240040200001240200000001000000041200000041241000009248000048040000241000009000049041048040201240241200241009048000000000008008201008000000208040000048200209000201208200008008000200008200200208040040000200001200240001200201200000,
+  0x1008000000001000000040000040040240008000000009049008240008200040249001040041048008049201009008201240000041000040008000000000000049000000200000000041040000001040000000200000000249000049041041240000000008200208040009000000008001008000040000000240000000000240240000001000201000200000240241000009048000208040000200000001008049040040041200000200200001009048000008001008000041041040000000000200000200009001001240201248008008000208201040008040040048040009200240000200201200000,
+  0x1008000000201000000040000040040240008000000009049008240008200040249001040041048008049201009008201240000041000040008000000000000049000000200000000041040000001040000000200000000249000049041041240000000008200208040009000000008001008000040000000240000000000240240000001000201000200000240241000009048000208040000200000001008049040040041200000200200001009048000008001040000041041040000000000200000200009001001240201248008008000208201040008040040048040009200240000200201200000,
+  0x1000200049200000240040040000041009008000241000009208000008241001249008200008040201240201009008241049009041000200008009000200000001000008000208008200008009248001208009248200200248200048040048001001000001200008048008000000200200000200249000000240041248000001201008041048000041000000201201040048208040201049240009000001200048000000009001240000241049001009040008000008000041041240009241040200048208009208209248209240048008200008201200208008200249000001000201041049000008001,
+  0x40000001000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x8208000000040000000000000000000200009041200000000000000000000040040000000000000008008040000009000000200008000000208200000000000000000000000000200000000008008000000040040040048001000240008008000200208000008000000008000000000000000000000001000000200001200000040000000000000200040040041040040040000000000000008008001001000040000200000000000000000000008000008000000049040000009000200008008000000000040000000008000040200201200000000000000000000000200001000000000000,
+  0x1008008000201000000040000040040240008000000009049008240008200000249201048049040000049201009008201240000041000040008000000000000009000000200000000041040000001040000000200000000249000049041041240000000008200208008009000000000001008000040000000240000000000200040000001200001000200000240241000001208000208040000200000001008049040040041200000200200201009048000008041000000041041040000000000200000200008000001240201248008008000208201040008040040249200001200240000200201200000,
+  0x1008008000201000000040000040040240008000000009049008240000000000248201048049040000048209009008201200000040000040008000000000000009000000200000000041040000001040000000200000000249000048041041240000000008200208008009000000000001008000040200000240000000000200040000001200001000200000240241000001208000208000000040000001008049040040041201000200200201009048000000201000000041001040000000000200000200000000001240201040008008000208201040008040040249200001200240000200201200000,
+  0x40000041000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x40000001000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x1008000000001000000040000040040240008000000009049008240008200040249001040041048008049201009008201240009041008200008000000000000049000000200000000041040000000000008208000000040049000008001041240040000008200200040001000000008001008000040000000240000000000240240000001000201040000000041240000009048000208040000200000001008049040040001200200200200001009048000000001000000041008000000000000000040200009001001200201048000000000208200040008040040048040009200040000200201200000,
+  0x1008008040201000000040000040040240008000200000009208240008200000209000000001048008049201009008201240009041008240008000000208200009040000200000000041040200001040008208200000040249000001040041000208000008000000040001000000008001008008040000000240041000000040241200001000001000200000040201040048008048048040000200000009000048041040001200200200200001009048000000001008000041008000000008040000048200009001001200201248000008040008001240208040000041240009200040001200201200000,
+  0x200041009000240000040001040200000000000009040200240000001041241001241040008209201009000201041008009000000240000008000208200040000008200208008241048008040001000009241200000209200001001009041001000009000208040009040001208200008200248040001240040048000240240208000208200249200000241009200201008040049009240248000000208000249048049201200241041048008041240008040008200040041240009048040200049000001209209248209048040000000200001200200048240201040009200048001209001248001,
+  0x1008000000201000000040000040040240008000240009049008240008200000249001001001048008049201009008241041000241000240008000001000200008040000200000000041040000001040008000200000041248000040041041000000200000000200040001008001008001008008040000000240001200001040201200001000001000200000040201000041048048208040000200000001008048040040001200200200200001009048000000001008000041008000000000000000048200009000001200201248000008240008000240008040000000040009200040009200201200000,
+  0x1008000000201000000040000040040240008000240009049008240008200000249001001001048008049201009008241041000041000240008000001000200008040000200000000041040000001040008000200000041248000040041041000000200000200200040001008001008001008008040000000240001200001040201200001000001000200000040201000041048048208040000200000001008048040040001200200200200001009048000000001008000041008000000000000000048200009000001200201248000008240008000240008040000000040009200040009200201200000,
+  0x1048000008208048240000000000000000008008208009040200000040000000240008001000008009249001001200001200240000000001000000040049000001040000000000000041000000009040000008008000001000200049041208200048000008000200001000008001000001000008200048000240001000000000041200001200001041000000000000008049008048041248000208000008208040041048001200000041000249001000000001000000000000000000200009040000048208240000001208200008008008000248009040240000040041040009000200009200201200000,
+  0x1008000000201000000000000040040240008000240000000000000008000000249001001001008008001001201201201001000000008200000000001000200008040000200000000041040000001000008200000000041209000049000041000000200000000000040001000001008001048008040000000240001200001040201200000000001000200000040200000041048048208000000049000200000000040040001201200201200001009048000000001008000041008000000000000000008000009000001200201248008000240200200240008240000000040009200200009200201200000,
+  0x1008000000201000000040000040040240008000240009049008240008200000249001001001048008049201009008241041000041000240008000001000200008040000200000000041040000001040008000200000041248000040041041000000200000000200040001008001008001008008040000000240001200001040201200001000001000200000040201000041048048208040000200000001008048040040001200200200200001009048000000001008000041008000000000000000048200009000001200201248000008240008000240008040000000040009200040009200201200000,
+  0x1008000000001000000040000040040240008000000009049008240008200040249001040041048008049201009008201240009041008200008000000000000049000000200000000041040000000000008208000000040049000008001001240000000008200200040001000000008001008000040000000240000000000240240000001000201000000000041240000009048000208040000200000001008049040040001200200200200001009048000000001000000041008000000000000000040200009001001200201048000000000208200040008040040048040009200040000200201200000,
+  0x8049008248000000000000000000000008200000000000040040000000000000040040000000000000000000040040009000008201000000041249200000040000000000000000000200001040008208200000040209200049000208240048000000200008000008008000000000000000000000000000041000000200001200000000000000000000201041048041040040040200000208000000000041041200001000200000000000000000000009000008000000049040200008008200248008040000200040000000000008000248000200040000000000000000000000000000000000000,
+  0x200048240000000000000000000008000009040200040040040040049008000000048009008009000000040040209000008041000000041241000040000000000000000000000200008000000208000000000209200008001208000040000000000208000008008000000001000000000000001240000000000000000000040000200249000000201000048040048000000200000208000008008040040000001000000000000240000000000009000000000000041040200000040200049200240001001248200200000000200248008000240000000009040009000000001000000000000,
+  0x1008000008009000000040000040040240008000000009049008240008200000249001041041048008049201009008241249000041000240008000001208000008040000200000000041040000001040008000200000041248000040041041240000200000200200040001040001008001008008040000000240000000001240200000001000001000200000040249240000008008248040000200000001008049041040001200200200200001009048000000001008000041008000000009000000008208009000001200201248000008240008000240008040000000040009200040009208201000000,
+  0x8000008240000000000000000000000000000000000000000200000040008208200000040000000048040000000000000000000008000008000000000000000000000000000000000000000000000000000000000000000000201001000000000000000000000000000000000000000000040000200000000000000000000008000008000000049040000000000200048000000000000040000000000008040200201200000000000000000000000000001000000000000,
+  0x1008000008009000000040000040040240008000000009049008240008200000249001041041048008049201009008241041000041000240008000001208000008040000200000000041040000001040008000200000041248000040041041240000200000200200040001040001008001008008040000000240000000001240200000001000001000200000040241040000008008248040000200000001008049041040001200200200200001009048000000001008000041008000000009000000008208009000001200201248000008240008000240008040000000040009200040009200201200000,
+  0x200048240000000000000000000008000009040200040040040040049008000000048009008009000000041041209000008041000000041241000040000000000000000000000200008000000208000000000209200008001208000040000000000208000008008000000001000000000000001240000000000000000000040000200249000000201000048040048040000200000208000008008040040000001000000000000240000000000009000000000000041040200000040200049200240001001248200200000000200248008000240000000009040009000000001000000000000,
+  0x1048008008009000000000000040040240008000208008000000200008040000248201008001000000000009201200241240049000000240000000000208200009000000200000000000040200001040008000008000040208000008040040000008000008000000009001000000000001048000041008000240049000000000041200000200001000200000041200040040248040248000000008000201000000041008041001200201200201009048000000001008000041008000000009000000048008200000001200201200000008040200200240008240040249200001200000001000000000000,
+  0x9000008240000000000000000000000000000000000000000200000040008208200000040000000048040000000000000000000008000008000000000000000000000000000000000000000000000000000000000000000000201001000000000000000000000000000000000000000000040000200000000000000000000008000008000000049040000000000200048000000000000040000000000008040200201200000000000000000000000000001000000000000,
+  0x40000049200000240040000040040240008000248000009208200008240000048208000000000001049201009209241001049041000240008000000200000000040000200000000000040000208000200008200000040241000040000001000000200000000000041001000001008000048000001040001200041200001040201200000000000041000000000201040048208040008000000049001008000048040000000000240241200041009048000000000000040001008000000201040000000208009000201208200048008008240208000000208040000208200001000240000000000000000,
+  0x8240000000000000000000000000000000000000000200000040008200200000040000000048040000000000000000000008000008000000000000000000000000000000000000000000000000000000000000000000201001000000000000000000000000000000000000000000040000200000000000000000000008000008000000049040000000000200048000000000000040000000000008040200201000000000000000000000000000001000000000000,
+  0x200048240000000000000000000008000009040200040040040040049008000000048009008009000000040040209000008041000000040041000040000000000000000000000200000000000208000000000209200008001208000040000000000208000008008000000001000000000000001240000000000000000000040000200249000000201000048040048000000200000208000008008040040000001000000000000240000000000009000000000000041040200000040200049200240001001248200200000000200248008000240000000009040009000000001000000000000,
+  0x1000200041008000240040040041000040008000000000009208000008241001249008248008040201240201009008241249009041000200008008000008200001000008000208008200008008248001208009248200000248200048040048201001000001200008048008040001208200000200249000000240040048000040200208041008000041000000201249200009248000241049240009000001200049209000009001240000241049001009040008000008000041041240009248040200008200009208209248209240048008200008201200208008200249000001000200001009200048001,
+  0x8000008240000000000000000000000000000000000000000200000040008200200000040000000048040000000000000000000008000008000000000000000000000000000000000000000000000000000000000000000000201001000000000000000000000000000000000000000000040000200000000000000000000008000008000000049040000000000200048000000000000040000000000008040200201200000000000000000000000000001000000000000,
+  0x1241008000048240248000248241041200241041000041209000000041040201200000040001041200200048008200009248000008241040008040041200048048008000009008241048240240241048200209040001200008001001208209049001009000248248208209240208009001008241200000008048008009049040208240000208001001000040249248201000048200040001001000008208009000048041200248041041240209208240240240001008240041240000241200241048008048001001240000241040000200040208040200009240009000000001048009208241000041,
+  0x40008049201048000040000040040240000008008009049008240048240040000000049009008008208209008208201041249041008241008000041241000048000000200000000000040200009000008200208000040249200040041249200040000000000208009009008001000001008000240048001240040000000000000000040000200208200000240201008209048040009208000008000001208008000008040000200241200008008048000009041008000041049040200001000200041008048001201240201040008000200240208200048040040009240009200248000000000000000,
+  0x1048008000201000000008000040040240008000008008040201000008040000248201048041000000000009241208241240049000008040000000000000000009000000200000000000040240001040000200008000000248000040041040240000000008200208009009000000000001048000041008000240048000000200040000000200001000200000241240000001208000208000000008000209008001040008001001000201200201009048000008001000000041041040000000000200040000200000001240201200008008000000001040008240040249200001200200000000000000000,
+  0x8240000000000000000000000000000000000000000200000040008200200000040000000048040000000000000000000008000008000000000000000000000000000000000000000000000000000000000000000000201001000000000000000000000000000000000000000000040000200000000000000000000008000008000000049040000000000200048000000000000040000000000008040200201200000000000000000000000000001000000000000,
+  0x1000008041009000240040000040040240008000200000009208240008200040001000001000000001049201009209201240000041000000008000001008000041040000200000000041040200208040208000209000001241000048040001000008000008000008040009000000008001008008001040000240041000000040241200001000200041000000241201000041248048048040000241000009000048041048000200040241200241009048000008000008200001041040000208040200008200209001201248200208008000000008201200208040000048200001200240009200201200000,
+  0x1008009041201248000040000240040240008008000040009208200048200040249001040041048008049201009008241200000041000041008000041041000049040000200000000041040000001000000000000000000048200048040249240040000008200008040009008000008001008000040000000240000000200240240000001000201040000000241240008009048000208240001008000009000009000240000200000200200001009048000009001000000041041040200000200240200208049001201240201048000000040240000000248040040048040009200040001200201200000,
+  0x1249208000000000000200000000000000200009040200000000000000000000040040000000000000000000000000009000008200000000008200200000000000040000000000000200000000008208000000040000000048001000240008000000200208000008000000000000000000000000000000041000000200001200000000000000000000200040040041040040040000000000000008008001001000040000200000000200000000000008000048000000049040000009200240008008000000000040000000008000040200200200200000001209000200200200001000000000000,
+  0x40009041200000240248240209241000000049249000049001240040248041240001048040008201000000049008200048001041008240040040001200200041048000200249000200040240249041049009008000241001248040041249048001009001008208201209049040208001040208001208000048009040008048201000040208209209201000041008200040200008001200201240001001008000248000009000208240009249000248208201241001248240049040200000200241041000041001200240001001048040040000201000240001040048200000000209048001200040040,
+  0x8000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000041000000000000000008208000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000048040200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000200201200000,
+  0x1008000008009000000040000040040240008000040009049008240008200000249001041041048008049201009008241041000041000240008000001208000008040000200000000041040000001040008000200000041248000040041041240000200000200200040000000001008001008008040000000240000000001240200000001000001000200000040241040000008008248040000200000001008049041040001200200200200001009048000000001008000041008000000009000000008208009000001200201248000008240008000240008040000000040009200040009200201200000,
+  0x1008000008009000000040000040040240008000040009049008240008200000249001041041048008049201009008241041000041000240008000001208000008040000200000000041040000001040008000200000041248000040041041240000200000200200040000000001008001008008040000000240000000001240201000001000001000200000040241040000008008248040000200000001008049041040001200200200200001009048000000001008000041008000000009000000008208009000001200201248000008240008000240008040000000040009200040009200201200000,
+  0x1048008008009000000000000040040240008000200008000000000008040000248201008001000000000009201200241200000000008000000000000208200009000000200000000041040000001000000200000000000208000040000040000008000008000008008009000000000001048000041008000240049000000000041200000200001000200000240200040040248040248000000008000201000000041040041201000201200201009048000008001000000041041040000009000200000008200000001240201200000000000000001040008240040249200001200000000200201200000,
+  0x8000000000000000000000000000000000000000000000000000000040040000000000000000000000000000000000000000000041000000000000000008208000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000048040200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000200201200000,
+  0x1000209000009048240040040240040240008008208009049008200048201040001000001000000201049201009209241200200040008001008008040049000041040000200240040000040000009200008001201000041040200048041209000048000008000208041009008000008001008208001040000240041040000040241200001008208209000000241201008041248048049240201049000001008008001008009000048041208041009048000009001009240041049040200208240240001000249001008048200048000000040240009240048041000240200001201040008000000040040,
+  0x8000000000000000000000000000000000000000000200001000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000200009000000000000000000000000000000000000000000,
+  0x1000000000000000000200009000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x48201008201048240248200209201240000049248009009201000040249040209000208001048009201009049008201049201041008000040048041241000040008008000041008000048248249040049008249200240009248001040248009040209000200000249001049041000201048000208208001208049008009208001208040000209001201000201009248040048040008209041049001001200000040008041001008040048241008209040209201001048200008200209041240041008008040209001200208249008041200040208000040049240009040009200241041001000208041,
+  0x200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x1049048041009048000040200001000041208208049009041200000048008041000200048001041048249001008008201201240000008241008040041049200040000001201001048000040200009000000000209040240248240041001000240049008000208248009209248201208009049000200008000200040000001041000008201200201208200000241041008209208000049201040041001008208041001008040001208201040008200008008049001008240041049240201008000200041200000209200240200208008001200048008240048040040009240009201201040048040048040,
+  0x1000000000000000000200009000000000000000000000000000008008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000200200000000000000000000000000000000000000000000000000,
+  0x8000000000000008000000000000000001240000040209040008000000001200049048008008000200008008008201000001000201001000001000200001040000000000000000000000000040008000200008041040000009001000240000200008200208048008000001008000000008000200000000009200001240241200000200000000000000200241000040240048000040000249000008008009040000001001200000000200000000000000000008000000009040040000000200048000001000000040000208009008240200201200000000040249240008000240009000000000000,
+  0x8000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x209008200048240249040248240240000049208009009200200048001000009009241008008209240009240209208200200041000200009008240048200000048240200240040000041040209200008201208008001040200008040209240048000008200000249008008000000000008208009240241248048240000200041000001208008001200000209241048008048248201240201041201009200001040000049001208001008048008049000209000009040001240000200001240240040008248000008208248201040008040240009240048241040208240009000000008000000040040,
+  0x1008008000200000000040000040040240008000000009049008240008200040249001040041048008049201009008201240000041008240008000000000000049040000200000000041040000001040008200200000040249000009041041240000000008200200040009000000008001008000040000000240000000000240240000001000201000200000040241000009048000208040000200000001008049040040001200200200200201009048000000001000000041008000000000000201000200009001001200201248008008000208201040008040000240040009000240000200201200000,
+  0x1000000000000000000200009000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000000000000,
+  0x1040201008000048240208200249240240008049008000040209240048049040040001201040000001248208040000040008201000008240048048040241200048048008200041008041008249208000041008049200001241248041001209049040009000000200209200049041000200040008248208001048048208008009200008041040208001001000241208248001000008200249041249001000208048208048040201208240248240001241040209200009048241000200209041240041040208049209000000009001008049040048208240048009240009000000000200008249001248041,
+  0x1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x1049240041209000240040240000001201208208209009041200000040000001241208048049009249241008008008240209040200000041008048001208000009040008000041048041008000241240009201208040001041040048001008049008208008200240049201201241208008049208200008001040041048000201241208241048001041200000040009200248200008049200200041001008208040041040009200000041000049208208240041041008040001000200200048000000048200001000209208001048000008200008201240048048200249040008201008009208241040001,
+  0x1000201041000048000248200249241000008049200000049001200040209000048008208049000000241008048009201008248041008000040048241248000000008049001200040000008248041040041200000201240208248001001209049048009000000208240008049040200001040000240200001048009208008008009200001000009248001000041008208000000240000249041201001001208000000000040001000040248200001249040201201009208200049040201040200241001000240208209248009009000041000240209200240009200208000000001001040001000248001,
+  0x40040240008000000000000001040008240000040001008000000000209008249001008000000000008200001000000000000001040200200000000041040040000000008200000000040041000040000000000000000000000000008001000001000000040000008000200040000000000000000000001000000000000000008200000000000000208040000241200000200000040040001200200040200001009048000000200000000000008000000000000000000000000000001000040200001000000000000000000200000041200000000000000200201200000,
+  0x200000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x1008008000200000000040000040040240008000000009049008240008200040249001040041048008049201009008201240000041008240008000000000000049040000200000000041040000001040008200200000040249000009041041240000000008200200040009000000008001008000040000000240000000000240240000001000201000201000040241000009048000208040000200000001008049040040001200200200200201009048000000001000000041008000000000000201000200009001001200201248008008000208201040008040000240040009000240000200201200000,
+  0x1008000000001000000040000040040240008000000009049008240008200040249001040041048008049201009008201240009041008200008000000000000049000000200000000041040000000000008208000000040249000008001041240000000008200200040001000000008001008000040000000240000000000240240000001000201000200000041240000009048000208040000200000001008049040040001200200200200001009048000000001000000041008000000000000000040200009001001200201248000000000208200040008040040048040009200040000200201200000,
+  0x41008048000000000000000000000008200000000000040040000000040201040040008008000000000000040040200000000241000000041249200000040000000000000000000000001000008000000000041209200048040208240048000000200008000008008000000000000008000000000000041000000200001200000000000000000000201040048041240048240200000208000000000041041000001000200000000200000000000009000008000000049040200008000200040200040000200040000000008000000048008200040000040208040008000200000000000000000,
+  0x1008000000201000000040000040040240008000240009049008240008200000249001009041048008049201009008241041000041000240008000001000200008040000200000000041040001041040008000200000241248000040041041040000200000200200040001001041000001008008040000000240001200001201201200001040001000200000040201000041048048208040000200000001008048040040001200200200200001009048000000001008000041008000000000000000048200009000001200201248000008240008000240008040000000040009200040009200201240000,
+  0x8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x1008000000201000000040000040040240008000240009049008240008200000249001009041048008049201009008241041000041000240008000001000200008040000200000000041040000001040008000200000241248000040041041040000200000200200040001001041000001008008040000000240001200001201201200001040001000200000040201000041048048208040000200000001008048040040001200200200200001009048000000001008000041008000000000000000048200009000001200201248000008240008000240008040000000040009200040009200201200000,
+  0x1048000008208048240000000000000000008008208009040200000040000000240008009000008009249001001200001200240000000001000000040049000001040000000000000041000000009040000008008001001000200049041208000048000008000200049000008001008001000008200048000240001000000040241200001000001041000000000000008049008048041248000208000008208040041048001200000041000249001000000001000000000000000000200009040000048208240000001208200008008008000248009040240000040041040009000200009200201200000,
+  0x8000000000000040000000000000000000240009049008240000240000001200049040048008049208208209000241000041008240008000001000200001040000000000000000000000000040008200200008041040000000041001240000200008200208048008000001008000040008001008000000001200001240241200001200000000000000200041000040240048000040000249000201008049000000040001200001000200000000000008000008000000049040000000000200008200209000000040000048000008240008001200000200040249240008000040009000000000000,
+  0x8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x1008000000001000000040000040040240008000000009049008240008200040249001040041048008049201009008201240009041008200008000000000000049000000200000000041040000000000008208000200040049000008001041240000000008200200040001000000008001008000040000000240000000000240240000001000201000000000041240000009048000208040000200000001008049040040001200200200200001009048000000001000000041008000000000000000040200009001001200201248000000000208200040008040040048040009200040000200201200000,
+  0x1008008040201040240040000040040240008008200009049008200048240040240008000001000001041208009008241201009041000001008000200249201049040000200000000041040000001040000008200000000240200040041249000208000008000200040001008000008000008008040000001000041000000040241200041000201209000000040201000008040048048240000008000001008008001040040200000200200241009048000001001048000041000000200008000000009000249000000008001248008008200240200240048040000048200000200240001200201200000,
+  0x1008000000201000000040000040040240008000000009049008240008200040249001040041048008049201009008201241000041000040008000200001001049000000200000000041040000001040000000200000000249000049041041240000000008200208040009000000008001008000040000000240000000000240240000001000201000200000240241000009048000208040000200000001008049040040041200000200200001009048000008001040000041041040000000000200000200009001001240201248008008000208201040008040040048040009200240000200201200000,
+  0x1048009049209000240208240208201248008049248009000009000048048041009000009001040209049201040000041201001000008000048040000008200049008000000249000241000240208001041009208000200249248000000208208001209001208008241208009041200000048200041208000208009040009208001000041208208209001000001241040040208000249240201040001000000049209040008200008040209248009200208201240009248201041040200009200241049208048001201040200249048048200008201240248041040048240009200249041209001040040,
+  0x40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x1048201049009048000208000209201240008049008009000009000048009001248008001049008008041208040000000209201000000200048048040249000000048009201008040000048040040001049008209000201040048009000200049040009009000000201001241240208001048008041208001048008008008048240200001000008040001000200209248001200008249241041040001000000048041008041001200240001208009200040209200009048241000000201049200041040208049208208008001209040041200048008240248049200208040008200041048001000248001,
+  0x40208049200000240001240001001240000000248009040200040008048000040201001000008209000000001001041049040200008040008048001000200008040009201040000000048000040240209209200000201208048008001000049000209000000200041000049041208000000208000000001000040248009048209000041008001249200000001009240209240048200001240041000009008000040008008001048240240241008200040000001000000000000000001241040000041008000208200000000200008241240000200040200008240000240008000201048001000208041,
+  0x40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x8208000000040000000000000000000200009041200000000000000000000040040000000000000008008000000009009008200000008000208200000000000000000000000000200000000248008000000040040000049001000240008000000200208000008000000000000000000000000000000001000000200001200000000000000000000200040040041040040040000000000000008008001001000040001200000000000000000000008000008000000049040000009000200008008000000000040000000008000040200201200000000000000000000000200001000000000000,
+  0x1049009048000209040208200000008049248009000008040040201000008009201048008208209208249000249201201200000000041000240040000000048240000240040041001040000240248009001008041000200040000248000040200008000000209009000001008001000208008200241008008040001040241000000208008040000000248000048001200248249200201200201000200048001048009201048240208209001001000209000001048200008000200209200240008208041000209000048209048008240248209040240201000208040008200240009200201240040,
+  0x1008000000001000000040000040040240008000000009049008240008200040249001040041048008049201009008201240000041008240008000000000000049000000200000000041040000001040008200200000040249000009041041240000000008200200040001000000008001008000040000000240000000000240240000001000201000200000040241000009048000208040000200000001008049040040001200200200200001009048000000001000000041008000000000000000000200009001001200201248008008000208201040008040040048040009200240000200201200000,
+  0x1008000000201000000040000040040240008000000009049008240008200040249001040041048008049201009008201240000041000040008000000008000049000000200000000041040000001040000000200000000249000049041041240000000008200208040009000000008001008000040000000240000000000240240000001000201000200000240241000009048000208040000200000001008049040040041200000200200001009048000008001040000041041040000000000200000200009001001240201248008008000208201040008040040048040009200240000200201200000,
+  0x1040201008000048240208200249200040008049008000040209240048049040040001201040000001248208040000040008201000008240048048040241200048048008200041008041008249208000041008049200001241248041001209049040009000000200209000049041000200040008248208001048048208008009200008041040208001001000241208248001000008200249041249001000208048208048040201208240248240001241040209200009048241000200209041240041040208049209000000009001008049040048208240048009240009000000000200008249001248041,
+  0x200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x1049240041209000240040240000001201208208209009041200000040000001241208048049009249241008008008240209040200000041008048001208000009040008000041048041008000241240009201208040001041040048001008049008208008200240049201201241008008049208200008001040041048000201241208241048001041200000040009200248200008049200200041001008208040041040009200000041000049208208240041041008040001000200200048000000048200001000209208001048000008200008201240048048200249040008201008009208241040001,
+  0x49241041201000240208000208201201200241209000048001200008241000040208200008009041000000040001001209001041000241048008000200000001008008200201008241008240049240240008209241000041008049041209049009201000008248209209201240200009009000040208000008009208008209201008240200008209201000000009200008200040209048001240000001008040040048041200208241208048201241048240200001048241041240000040240241001200040000208240009001008240240208000040008049240249000000200200000249241000041,
+  0x1008000000201000000048000040040240008001240009009201200008000000249001001001048008048009049000201001000041000241008000001000200008040000200000000041040000001000008000000008041209000041040041000000200000000000040001000001008001008008040000000240009200001040201200001000001000200000040000000041048048208040000209000009000040000040040200200200200001009048000000201008000041008000040000000000048200001000001200201248001000240008000240008040000000040009200000009200201200000,
+  0x8208000000040000000000000000000200009041200000000000000000000040040000000000000008008040040009041000200008000000208200000000000000000000000000200000000008008000000040040000049001000240008000000200208000008000000000000000000000000000000001000000200001200000000000000000000200040040041040040040000000000000008008001001000040001200000000000000000000008000008000000049040000009000200008008000000000040000000008000040200201200000000000000000000000200001000000000000,
+  0x200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x1008000000001048000040000040040240008000000009049008240008200040249001040041048008049201009008201240200041000200008000041041000049000000200000000041040000001000008000000000040049000001001041240040000008200200040001000000008001008000040000000240000000000240240000001000201040000000040240008009048000208040000200000001008049040040001200200200200001009048000000001000000041008000000000000000008200009001001200201048008000040208009040008040040048040009200240001200201200000,
+  0x1008008040201000000040000040040240008000200000009208240008200000209000000001048008049201009008201240009041008240008000000248200009040000200000000041040200001040008208200000040249000001040041000208000008000000040001000000008001008008040000000240041000000040241200001000001000200000040201040048008048048040000200000009000048041040001200200200200001009048000000001008000041008000000008040000048200009001001200201248000008040008001240208040000041240009200040001200201200000,
+  0x9041049209048000248040249201241200241201009001009240000000041201209249049009248009200048008200201241000008201040000041049200041008000200009000000000248009241248209241240040200008009000209008048201009200040240201241240008208009200048200000008009240008049041200200008209040201000201201048249200000249049241208000008000008249008049001208241049208201249200248241001008240008000009009240041008008048209209208008249008041240040009000000041040240040008201208001041240248040,
+  0x1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x1008000000201000000040000040040240008000240009049008240008200000249001001001048008049201009008241041000041000240008000001000200008040000200000000041040000001040008000200000041248200040041049000000200001000200040001008001008001008008040000000240001200001040201200001000001000200000040201000041048048208040000200000001008048040040001200200200200001009048000000001008000041008000000000000000048200009000001200201248000008240008000240008040000000040009200040009200201200000,
+  0x1001241049009048000208000208201201208249001009008201200048241000200200009008001048249001041201000009241041000240048008040249000000048008200201008200008240040200240000201240001041208000000001049041201008008048240209209241208008009008240240000248008208008249040208241200009248201000000009208041208008248200001048000009200000001000040000208200208201200241048241200001048241041240200049200241049008200000209048209009000248240040009000248049200208040009200000009049040200041,
+  0x1008008008009000000000000040040240008000208000000001000008040000248201008001000000000009201201241240049000008040000000000208200009000000200000000000040240001040000200008008000248000041040040000008000008000008009009000000000001048000041008000240001000000000041200000200001000200000241200040040248040248000000049000240000000041008001001000201200201009048000008001000000041041040000009000200000008200000001240201200008008000000001040008240040249200001200200000000000000000,
+  0x1008000000201000000040000040040240008000240009049008240008200000249001001001048008049201009008241041000041000240008000001000200008040000200000000041040000001040008000200000041248200040041049000000200000000200040001008001008001008008040000000240001200001040201200001000001000200000040201000041048048208040000200000001008048040040001200200200200001009048000000001008000041008000000000000000048200009000001200201248000008240008000240008040000000040009200040009200201200000,
+  0x1008000000001000000040000040040240008000000009049008240008200040249001040041048008049201009008201240009041008200008000000000000049000000200000000041040000000000008208000200040049000008001041240000000008200200040001000000008001008000040000000240000000000240240000001000201000000000041240000009048000208040000200000001008049040040001200200200200001009048000000001000000041008000000000000000040200009001001200209248000000000208200040008040040048040009200040000200201200000,
+  0x9000000040000000000000000000000000000000000000000000001040000008200000000000000001040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008008000000001000000000000000000000000200000000000000000,
+  0x200048240000000000000000000008000009040200040040040040049008000000048009008009000000040040209000008041000000041041000040000000000000000000000200008000000208000000000209200008001208000040000000000208000008008000000001000000000000001240000000000000000000040000200249000000201000048040048000000200000208000008008040040000001000000000000240000000000009000000000000041040200000040200049200240001001248200200000000200248008000240000000009040009000000001000000000000,
+  0x1000208041008048000040040041000040008000000000009208000008201001200000201000008200248208009008240248200041000000008008041249200009000008000208008200008008001041008001041200040240000001040040201041000001008008000008040001200201000200249000001000040048000000000208001208001208200000200248208000240040241049240009000001200049209008048001000000241009001009248008041008200001049240009048040200041200008208200240008000040009000048009240208008200041200000000008000008200048001,
+  0x200040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x1249008000000000248000248241041200241041000041209000000001040248208049048049040208209048008201008041000008041040008001200200040048008000009008241048241049201248208000040041208208048001200209009001009208248200208209240200008001008241200001248048008009009240208200200209248201000041248240208008008200040001001000008208009000040000200008041041200209208048240201001208200049240000041200241001008049001008248201001048040000000000000200009240201200001001240008249241000041,
+  0x200048240000000000000000000008000009040200040040040040049008000000048009008009000000040040209000008041000000041041000040000000000000000000000208000000000208000000000209200008001208000040000000000208000008008000000001000000000000001240000000000000000000040000200249000000201000048240048000000200000208000008008040040000001000000000000240000000000009000000000000041040200000040200049200240001001248200200000200000248008000240000000009040009000000001000000000000,
+  0x1008000008009000000040000040040240008000048009049008200008200000249001041041008008000209209209241001049041000200008000001208000008040000200000000000040240001000008000208000041249000041001041240008200000200200041001000001008001048008040000000240000200001240200000000000001000200000041041040000008008248040000209000200008049041008041000200201200001009048000000001008000041008000000009000000008208001000001200201248009000240008000240008240000000040009200240009000000000000,
+  0x9000000040000000000000000000000000000000000000000200000040000008200000000000000001040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008008000000000000000000000000000000000200000000000000000,
+  0x1000008041009000240040000040040240008000200000009208240008200040001000001000000001049201009209201240000041008200008000001008000041040000200000000041041200008000008208001000041241000008040001000008000008000008040009000000008001008008001040000240041000000040241200001000200249200000241200000041248048048040000241000009000048041040041200200241200241009048000008001008240041049040000008040200009200009001200048200208048000000008201200208040000048200001201240009200201200000,
+  0x9000000040000000000000000000000000000000000000000000000040000008200000000000000001040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008008000000001000000000000000000000000200000000000000000,
+  0x200048240000000000000000000008000009040200040040040040049008000000048009008009000000040040209000008041000000041041000040000000000000000000000200000000000208000000000209200008001208000040000000000208000008008000000001000000000000001240000000000000000000040000200249000000201000048040048000000200000208000008008040040000001000000000000240000000000009000000000000041040200000040200049200240001001248200200000000200248008000240000000009040009000000001000000000000,
+  0x1000208041008048000040040041000040008000000000009208000008201001200000201000008200248208009008240248200041000000008008041249200009000008000208008200008008041041008001041200040240000001040040201041000001008008000008040001200201000200249000001000040048000000000208001208001208200000200248208000240040241049240009000001200049209008048001000000241009001009248008041008200001049240009048040200041200008208200240008000040009000048009240208008200041200000000008000008200048001,
+  0x40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x1249008000000000248000248241041200241041000041209000000001040248208049048049040208209048008201008041000008041040008001200200040048008000009008241048240049201248208000040041208208048001200209009001009208248200208209240200008001008241200001248048008009009240208200200209248201000041248240208008008200040001001000008208009000040000200008041041200209208048240201001208200049240000041200241001008049001008248201001048040000000000000200009240201200001001240008249241000041,
+  0x200048240000000000000000000008000009040200040040040040049008000000048009008009000000040040209000008041000000041041000040000000000000000000000200000000000208000000000209200008001208000040000000000208000008008000000001000000000000001240000000000000000000040000200249000000201000048240048000000200000208000008008040040000001000000000000240000000000009000000000000041040200000040200049200240001001248200200000200000248008000240000000009040009000000001000000000000,
+  0x1008000008009000000040000040040240008000048009049008200008200000249001041041008008000209209209241001049041000200008000001208000008040000200000000000040200001000008000208000041249000041001041240008200000200200041001000001008001048008040000000240000200001240200000000000001000200000041041040000008008248040000209000200008049041008041000200201200001009048000000001008000041008000000009000000008208001000001200201248009000240008000240008240000000040009200240009000000000000,
+  0x9000000040000000000000000000000000000000000000000000000040000008200000000000000001040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008008000000000000000000000000000000000200000000000000000,
+  0x1000008041009000240040000040040240008000200000009208240008200040001000001000000001049201009209201240000041008200008000001008000041040000200000000041040200008000008208001000041241000008040001000008000008000008040009000000008001008008001040000240041000000040241200001000200249200000241200000041248048048040000241000009000048041040041200200241200241009048000008001008240041049040000008040200009200009001200048200208048000000008201200208040000048200001201240009200201200000,
+  0x8208048000000000000000000000008200000000000040040000000000000040040000000000000000000040040209000000201000000041249200000000000000000000000000000001040008008200000040201200049000208240048000000200008000008008000000000000000000000000000041000200200001200000000000040200000200041048041040040040200001208000000000041041000001000200000000000000000000009000008000000049040200009200200000208040000200040000200000008000048008240040000000000000000000000000000000000000,
+  0x1249208000000000000200000000000000200009040200000000000000000000040040000000000000000000000000009000008200000000000200200000000000040000000000000200000000008208000000040000000048001000240008000000200208000008000000000000000000000000000000041000000200001200000000000000000000200040040041040040040000000000000008008001001000040000200000000200000000000008000048000000049040000009200240008008000000000040000000008000040200200200200000001209000200200200001000000000000,
+  0x48201008201048240248200249201200000049248009009201000040249040209000208001048009201009049008201049201041008000040048041241000040008008000041008041008248249040049008249200240009248001040248009040209000200000241200049040000201048000208208001208049008009208001208040000209001201000201009248040048040008209041049001001200000000048040201008040048241008209040209201001048200008200209041240041008008040209001200208249008041200040208000040049240009040009200241041201201008041,
+  0x200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+  0x1049048041009048000040200041040201208208049009041200000048008041000200048001041048249001008008201201240000008241008040041049200040000001201001048241000200009200201200209040240248240041001000240049008000208248001208248200008009049000200008000200040000001041000008201200201208200000241041008209208000049201040041001008208041041048041201208201040008200008008049001008240041049240201008000200041200000209200240200208008001200048008240048040040009240009201201040248241248040,
+  0x1049048041009048000040200041040201208208049009041200000048008041000200048001041048249001008008201201240000008241008040041049200040000001201001048241000200009200201200209040240248240041001000240049008000208248001208248200008009049000200008000200040000001041008008201200201208200000241041008209208000049201040041001008208041041048041201208201040008200008008049001008240041049240201008000200041200000209200240200208008001200048008240048040040009240009201201040248241248040,
+  0x1040000000000000000000000040000049008200201000000000000000000000000000000000000000000000000000000000040000000000000000000000041000000000000000000000000000000000000000000000000040000000000000000000000000000000000001000000000000000000200000000000000000000000009000201000000000000000000000001000000000000000000000000000000000000000000000000000000008000000000000000001000000000000000000200000000000000000000000000000000000,
+  0x1008000008009000000040000040040240008000048009049008240008200000249001041041048008049201009008241001040041000240008000001208000008040000200000000000040000001040008008008000041208000040041041240008200000200200041001000001008001008008040000000240000200001240200000001000001000200000040240040000008008248040000200000001008049041008041000200200200001009048000000001008000041008000000009000000008208009000001200201248000008240008000240008040000000040009200040009000000000000,
+  0x1008209049208048000209040248240240008049248009000008040040241001248008241009008208201201249201008041209000008040001008240040000008000240200240040000041240201240200009008008041208200008040248240040200000200008249009008001000000000208049240240248008240001200001200040208009248001000049040048000008248249200201241201000200049041000009001008201208001009049000201001009040040009040200009200241001208041000208240249249048000200048009200240201040000040009000240008000000040040
+]
+
+private def words (a : Array ℕ) : Words := fun i => a[i]!
+private def check (i : ℕ) : Prop :=
+  verified (fastProduct (words X) (words Y) (words Z) inverse[i]! 25) i
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group0 : ∀ i : Fin 8, check (0+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group8 : ∀ i : Fin 8, check (8+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group16 : ∀ i : Fin 8, check (16+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group24 : ∀ i : Fin 8, check (24+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group32 : ∀ i : Fin 8, check (32+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group40 : ∀ i : Fin 8, check (40+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group48 : ∀ i : Fin 8, check (48+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group56 : ∀ i : Fin 8, check (56+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group64 : ∀ i : Fin 8, check (64+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group72 : ∀ i : Fin 8, check (72+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group80 : ∀ i : Fin 8, check (80+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group88 : ∀ i : Fin 8, check (88+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group96 : ∀ i : Fin 8, check (96+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group104 : ∀ i : Fin 8, check (104+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group112 : ∀ i : Fin 8, check (112+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group120 : ∀ i : Fin 8, check (120+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group128 : ∀ i : Fin 8, check (128+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group136 : ∀ i : Fin 8, check (136+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group144 : ∀ i : Fin 8, check (144+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group152 : ∀ i : Fin 8, check (152+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group160 : ∀ i : Fin 8, check (160+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group168 : ∀ i : Fin 8, check (168+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group176 : ∀ i : Fin 8, check (176+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group184 : ∀ i : Fin 8, check (184+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group192 : ∀ i : Fin 8, check (192+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group200 : ∀ i : Fin 8, check (200+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group208 : ∀ i : Fin 8, check (208+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group216 : ∀ i : Fin 8, check (216+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group224 : ∀ i : Fin 8, check (224+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group232 : ∀ i : Fin 8, check (232+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group240 : ∀ i : Fin 8, check (240+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group248 : ∀ i : Fin 8, check (248+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group256 : ∀ i : Fin 8, check (256+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group264 : ∀ i : Fin 8, check (264+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group272 : ∀ i : Fin 8, check (272+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group280 : ∀ i : Fin 8, check (280+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group288 : ∀ i : Fin 8, check (288+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group296 : ∀ i : Fin 8, check (296+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group304 : ∀ i : Fin 8, check (304+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group312 : ∀ i : Fin 8, check (312+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group320 : ∀ i : Fin 8, check (320+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group328 : ∀ i : Fin 8, check (328+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group336 : ∀ i : Fin 8, check (336+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group344 : ∀ i : Fin 8, check (344+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group352 : ∀ i : Fin 8, check (352+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group360 : ∀ i : Fin 8, check (360+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group368 : ∀ i : Fin 8, check (368+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group376 : ∀ i : Fin 8, check (376+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group384 : ∀ i : Fin 8, check (384+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group392 : ∀ i : Fin 8, check (392+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group400 : ∀ i : Fin 8, check (400+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group408 : ∀ i : Fin 8, check (408+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group416 : ∀ i : Fin 8, check (416+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group424 : ∀ i : Fin 8, check (424+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group432 : ∀ i : Fin 8, check (432+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group440 : ∀ i : Fin 8, check (440+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group448 : ∀ i : Fin 8, check (448+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group456 : ∀ i : Fin 8, check (456+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group464 : ∀ i : Fin 8, check (464+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group472 : ∀ i : Fin 8, check (472+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group480 : ∀ i : Fin 8, check (480+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group488 : ∀ i : Fin 8, check (488+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group496 : ∀ i : Fin 8, check (496+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group504 : ∀ i : Fin 8, check (504+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group512 : ∀ i : Fin 8, check (512+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group520 : ∀ i : Fin 8, check (520+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group528 : ∀ i : Fin 8, check (528+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group536 : ∀ i : Fin 8, check (536+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group544 : ∀ i : Fin 8, check (544+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group552 : ∀ i : Fin 8, check (552+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem group560 : ∀ i : Fin 7, check (560+i.val) := by
+  unfold check verified
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem allChecks (c : Fin 567) : check c.val := by
+
+  by_cases h280 : c.val < 280
+  ·
+    by_cases h136 : c.val < 136
+    ·
+      by_cases h64 : c.val < 64
+      ·
+        by_cases h32 : c.val < 32
+        ·
+          by_cases h16 : c.val < 16
+          ·
+            by_cases h8 : c.val < 8
+            ·
+              have h : c.val < 8 := by omega
+              simpa using group0 ⟨c.val,h⟩
+            ·
+              have h : c.val-8 < 8 := by omega
+              have he : 8+(c.val-8)=c.val := by omega
+              simpa only [he] using group8 ⟨c.val-8,h⟩
+          ·
+            by_cases h24 : c.val < 24
+            ·
+              have h : c.val-16 < 8 := by omega
+              have he : 16+(c.val-16)=c.val := by omega
+              simpa only [he] using group16 ⟨c.val-16,h⟩
+            ·
+              have h : c.val-24 < 8 := by omega
+              have he : 24+(c.val-24)=c.val := by omega
+              simpa only [he] using group24 ⟨c.val-24,h⟩
+        ·
+          by_cases h48 : c.val < 48
+          ·
+            by_cases h40 : c.val < 40
+            ·
+              have h : c.val-32 < 8 := by omega
+              have he : 32+(c.val-32)=c.val := by omega
+              simpa only [he] using group32 ⟨c.val-32,h⟩
+            ·
+              have h : c.val-40 < 8 := by omega
+              have he : 40+(c.val-40)=c.val := by omega
+              simpa only [he] using group40 ⟨c.val-40,h⟩
+          ·
+            by_cases h56 : c.val < 56
+            ·
+              have h : c.val-48 < 8 := by omega
+              have he : 48+(c.val-48)=c.val := by omega
+              simpa only [he] using group48 ⟨c.val-48,h⟩
+            ·
+              have h : c.val-56 < 8 := by omega
+              have he : 56+(c.val-56)=c.val := by omega
+              simpa only [he] using group56 ⟨c.val-56,h⟩
+      ·
+        by_cases h96 : c.val < 96
+        ·
+          by_cases h80 : c.val < 80
+          ·
+            by_cases h72 : c.val < 72
+            ·
+              have h : c.val-64 < 8 := by omega
+              have he : 64+(c.val-64)=c.val := by omega
+              simpa only [he] using group64 ⟨c.val-64,h⟩
+            ·
+              have h : c.val-72 < 8 := by omega
+              have he : 72+(c.val-72)=c.val := by omega
+              simpa only [he] using group72 ⟨c.val-72,h⟩
+          ·
+            by_cases h88 : c.val < 88
+            ·
+              have h : c.val-80 < 8 := by omega
+              have he : 80+(c.val-80)=c.val := by omega
+              simpa only [he] using group80 ⟨c.val-80,h⟩
+            ·
+              have h : c.val-88 < 8 := by omega
+              have he : 88+(c.val-88)=c.val := by omega
+              simpa only [he] using group88 ⟨c.val-88,h⟩
+        ·
+          by_cases h112 : c.val < 112
+          ·
+            by_cases h104 : c.val < 104
+            ·
+              have h : c.val-96 < 8 := by omega
+              have he : 96+(c.val-96)=c.val := by omega
+              simpa only [he] using group96 ⟨c.val-96,h⟩
+            ·
+              have h : c.val-104 < 8 := by omega
+              have he : 104+(c.val-104)=c.val := by omega
+              simpa only [he] using group104 ⟨c.val-104,h⟩
+          ·
+            by_cases h120 : c.val < 120
+            ·
+              have h : c.val-112 < 8 := by omega
+              have he : 112+(c.val-112)=c.val := by omega
+              simpa only [he] using group112 ⟨c.val-112,h⟩
+            ·
+              by_cases h128 : c.val < 128
+              ·
+                have h : c.val-120 < 8 := by omega
+                have he : 120+(c.val-120)=c.val := by omega
+                simpa only [he] using group120 ⟨c.val-120,h⟩
+              ·
+                have h : c.val-128 < 8 := by omega
+                have he : 128+(c.val-128)=c.val := by omega
+                simpa only [he] using group128 ⟨c.val-128,h⟩
+    ·
+      by_cases h208 : c.val < 208
+      ·
+        by_cases h168 : c.val < 168
+        ·
+          by_cases h152 : c.val < 152
+          ·
+            by_cases h144 : c.val < 144
+            ·
+              have h : c.val-136 < 8 := by omega
+              have he : 136+(c.val-136)=c.val := by omega
+              simpa only [he] using group136 ⟨c.val-136,h⟩
+            ·
+              have h : c.val-144 < 8 := by omega
+              have he : 144+(c.val-144)=c.val := by omega
+              simpa only [he] using group144 ⟨c.val-144,h⟩
+          ·
+            by_cases h160 : c.val < 160
+            ·
+              have h : c.val-152 < 8 := by omega
+              have he : 152+(c.val-152)=c.val := by omega
+              simpa only [he] using group152 ⟨c.val-152,h⟩
+            ·
+              have h : c.val-160 < 8 := by omega
+              have he : 160+(c.val-160)=c.val := by omega
+              simpa only [he] using group160 ⟨c.val-160,h⟩
+        ·
+          by_cases h184 : c.val < 184
+          ·
+            by_cases h176 : c.val < 176
+            ·
+              have h : c.val-168 < 8 := by omega
+              have he : 168+(c.val-168)=c.val := by omega
+              simpa only [he] using group168 ⟨c.val-168,h⟩
+            ·
+              have h : c.val-176 < 8 := by omega
+              have he : 176+(c.val-176)=c.val := by omega
+              simpa only [he] using group176 ⟨c.val-176,h⟩
+          ·
+            by_cases h192 : c.val < 192
+            ·
+              have h : c.val-184 < 8 := by omega
+              have he : 184+(c.val-184)=c.val := by omega
+              simpa only [he] using group184 ⟨c.val-184,h⟩
+            ·
+              by_cases h200 : c.val < 200
+              ·
+                have h : c.val-192 < 8 := by omega
+                have he : 192+(c.val-192)=c.val := by omega
+                simpa only [he] using group192 ⟨c.val-192,h⟩
+              ·
+                have h : c.val-200 < 8 := by omega
+                have he : 200+(c.val-200)=c.val := by omega
+                simpa only [he] using group200 ⟨c.val-200,h⟩
+      ·
+        by_cases h240 : c.val < 240
+        ·
+          by_cases h224 : c.val < 224
+          ·
+            by_cases h216 : c.val < 216
+            ·
+              have h : c.val-208 < 8 := by omega
+              have he : 208+(c.val-208)=c.val := by omega
+              simpa only [he] using group208 ⟨c.val-208,h⟩
+            ·
+              have h : c.val-216 < 8 := by omega
+              have he : 216+(c.val-216)=c.val := by omega
+              simpa only [he] using group216 ⟨c.val-216,h⟩
+          ·
+            by_cases h232 : c.val < 232
+            ·
+              have h : c.val-224 < 8 := by omega
+              have he : 224+(c.val-224)=c.val := by omega
+              simpa only [he] using group224 ⟨c.val-224,h⟩
+            ·
+              have h : c.val-232 < 8 := by omega
+              have he : 232+(c.val-232)=c.val := by omega
+              simpa only [he] using group232 ⟨c.val-232,h⟩
+        ·
+          by_cases h256 : c.val < 256
+          ·
+            by_cases h248 : c.val < 248
+            ·
+              have h : c.val-240 < 8 := by omega
+              have he : 240+(c.val-240)=c.val := by omega
+              simpa only [he] using group240 ⟨c.val-240,h⟩
+            ·
+              have h : c.val-248 < 8 := by omega
+              have he : 248+(c.val-248)=c.val := by omega
+              simpa only [he] using group248 ⟨c.val-248,h⟩
+          ·
+            by_cases h264 : c.val < 264
+            ·
+              have h : c.val-256 < 8 := by omega
+              have he : 256+(c.val-256)=c.val := by omega
+              simpa only [he] using group256 ⟨c.val-256,h⟩
+            ·
+              by_cases h272 : c.val < 272
+              ·
+                have h : c.val-264 < 8 := by omega
+                have he : 264+(c.val-264)=c.val := by omega
+                simpa only [he] using group264 ⟨c.val-264,h⟩
+              ·
+                have h : c.val-272 < 8 := by omega
+                have he : 272+(c.val-272)=c.val := by omega
+                simpa only [he] using group272 ⟨c.val-272,h⟩
+  ·
+    by_cases h424 : c.val < 424
+    ·
+      by_cases h352 : c.val < 352
+      ·
+        by_cases h312 : c.val < 312
+        ·
+          by_cases h296 : c.val < 296
+          ·
+            by_cases h288 : c.val < 288
+            ·
+              have h : c.val-280 < 8 := by omega
+              have he : 280+(c.val-280)=c.val := by omega
+              simpa only [he] using group280 ⟨c.val-280,h⟩
+            ·
+              have h : c.val-288 < 8 := by omega
+              have he : 288+(c.val-288)=c.val := by omega
+              simpa only [he] using group288 ⟨c.val-288,h⟩
+          ·
+            by_cases h304 : c.val < 304
+            ·
+              have h : c.val-296 < 8 := by omega
+              have he : 296+(c.val-296)=c.val := by omega
+              simpa only [he] using group296 ⟨c.val-296,h⟩
+            ·
+              have h : c.val-304 < 8 := by omega
+              have he : 304+(c.val-304)=c.val := by omega
+              simpa only [he] using group304 ⟨c.val-304,h⟩
+        ·
+          by_cases h328 : c.val < 328
+          ·
+            by_cases h320 : c.val < 320
+            ·
+              have h : c.val-312 < 8 := by omega
+              have he : 312+(c.val-312)=c.val := by omega
+              simpa only [he] using group312 ⟨c.val-312,h⟩
+            ·
+              have h : c.val-320 < 8 := by omega
+              have he : 320+(c.val-320)=c.val := by omega
+              simpa only [he] using group320 ⟨c.val-320,h⟩
+          ·
+            by_cases h336 : c.val < 336
+            ·
+              have h : c.val-328 < 8 := by omega
+              have he : 328+(c.val-328)=c.val := by omega
+              simpa only [he] using group328 ⟨c.val-328,h⟩
+            ·
+              by_cases h344 : c.val < 344
+              ·
+                have h : c.val-336 < 8 := by omega
+                have he : 336+(c.val-336)=c.val := by omega
+                simpa only [he] using group336 ⟨c.val-336,h⟩
+              ·
+                have h : c.val-344 < 8 := by omega
+                have he : 344+(c.val-344)=c.val := by omega
+                simpa only [he] using group344 ⟨c.val-344,h⟩
+      ·
+        by_cases h384 : c.val < 384
+        ·
+          by_cases h368 : c.val < 368
+          ·
+            by_cases h360 : c.val < 360
+            ·
+              have h : c.val-352 < 8 := by omega
+              have he : 352+(c.val-352)=c.val := by omega
+              simpa only [he] using group352 ⟨c.val-352,h⟩
+            ·
+              have h : c.val-360 < 8 := by omega
+              have he : 360+(c.val-360)=c.val := by omega
+              simpa only [he] using group360 ⟨c.val-360,h⟩
+          ·
+            by_cases h376 : c.val < 376
+            ·
+              have h : c.val-368 < 8 := by omega
+              have he : 368+(c.val-368)=c.val := by omega
+              simpa only [he] using group368 ⟨c.val-368,h⟩
+            ·
+              have h : c.val-376 < 8 := by omega
+              have he : 376+(c.val-376)=c.val := by omega
+              simpa only [he] using group376 ⟨c.val-376,h⟩
+        ·
+          by_cases h400 : c.val < 400
+          ·
+            by_cases h392 : c.val < 392
+            ·
+              have h : c.val-384 < 8 := by omega
+              have he : 384+(c.val-384)=c.val := by omega
+              simpa only [he] using group384 ⟨c.val-384,h⟩
+            ·
+              have h : c.val-392 < 8 := by omega
+              have he : 392+(c.val-392)=c.val := by omega
+              simpa only [he] using group392 ⟨c.val-392,h⟩
+          ·
+            by_cases h408 : c.val < 408
+            ·
+              have h : c.val-400 < 8 := by omega
+              have he : 400+(c.val-400)=c.val := by omega
+              simpa only [he] using group400 ⟨c.val-400,h⟩
+            ·
+              by_cases h416 : c.val < 416
+              ·
+                have h : c.val-408 < 8 := by omega
+                have he : 408+(c.val-408)=c.val := by omega
+                simpa only [he] using group408 ⟨c.val-408,h⟩
+              ·
+                have h : c.val-416 < 8 := by omega
+                have he : 416+(c.val-416)=c.val := by omega
+                simpa only [he] using group416 ⟨c.val-416,h⟩
+    ·
+      by_cases h496 : c.val < 496
+      ·
+        by_cases h456 : c.val < 456
+        ·
+          by_cases h440 : c.val < 440
+          ·
+            by_cases h432 : c.val < 432
+            ·
+              have h : c.val-424 < 8 := by omega
+              have he : 424+(c.val-424)=c.val := by omega
+              simpa only [he] using group424 ⟨c.val-424,h⟩
+            ·
+              have h : c.val-432 < 8 := by omega
+              have he : 432+(c.val-432)=c.val := by omega
+              simpa only [he] using group432 ⟨c.val-432,h⟩
+          ·
+            by_cases h448 : c.val < 448
+            ·
+              have h : c.val-440 < 8 := by omega
+              have he : 440+(c.val-440)=c.val := by omega
+              simpa only [he] using group440 ⟨c.val-440,h⟩
+            ·
+              have h : c.val-448 < 8 := by omega
+              have he : 448+(c.val-448)=c.val := by omega
+              simpa only [he] using group448 ⟨c.val-448,h⟩
+        ·
+          by_cases h472 : c.val < 472
+          ·
+            by_cases h464 : c.val < 464
+            ·
+              have h : c.val-456 < 8 := by omega
+              have he : 456+(c.val-456)=c.val := by omega
+              simpa only [he] using group456 ⟨c.val-456,h⟩
+            ·
+              have h : c.val-464 < 8 := by omega
+              have he : 464+(c.val-464)=c.val := by omega
+              simpa only [he] using group464 ⟨c.val-464,h⟩
+          ·
+            by_cases h480 : c.val < 480
+            ·
+              have h : c.val-472 < 8 := by omega
+              have he : 472+(c.val-472)=c.val := by omega
+              simpa only [he] using group472 ⟨c.val-472,h⟩
+            ·
+              by_cases h488 : c.val < 488
+              ·
+                have h : c.val-480 < 8 := by omega
+                have he : 480+(c.val-480)=c.val := by omega
+                simpa only [he] using group480 ⟨c.val-480,h⟩
+              ·
+                have h : c.val-488 < 8 := by omega
+                have he : 488+(c.val-488)=c.val := by omega
+                simpa only [he] using group488 ⟨c.val-488,h⟩
+      ·
+        by_cases h528 : c.val < 528
+        ·
+          by_cases h512 : c.val < 512
+          ·
+            by_cases h504 : c.val < 504
+            ·
+              have h : c.val-496 < 8 := by omega
+              have he : 496+(c.val-496)=c.val := by omega
+              simpa only [he] using group496 ⟨c.val-496,h⟩
+            ·
+              have h : c.val-504 < 8 := by omega
+              have he : 504+(c.val-504)=c.val := by omega
+              simpa only [he] using group504 ⟨c.val-504,h⟩
+          ·
+            by_cases h520 : c.val < 520
+            ·
+              have h : c.val-512 < 8 := by omega
+              have he : 512+(c.val-512)=c.val := by omega
+              simpa only [he] using group512 ⟨c.val-512,h⟩
+            ·
+              have h : c.val-520 < 8 := by omega
+              have he : 520+(c.val-520)=c.val := by omega
+              simpa only [he] using group520 ⟨c.val-520,h⟩
+        ·
+          by_cases h544 : c.val < 544
+          ·
+            by_cases h536 : c.val < 536
+            ·
+              have h : c.val-528 < 8 := by omega
+              have he : 528+(c.val-528)=c.val := by omega
+              simpa only [he] using group528 ⟨c.val-528,h⟩
+            ·
+              have h : c.val-536 < 8 := by omega
+              have he : 536+(c.val-536)=c.val := by omega
+              simpa only [he] using group536 ⟨c.val-536,h⟩
+          ·
+            by_cases h552 : c.val < 552
+            ·
+              have h : c.val-544 < 8 := by omega
+              have he : 544+(c.val-544)=c.val := by omega
+              simpa only [he] using group544 ⟨c.val-544,h⟩
+            ·
+              by_cases h560 : c.val < 560
+              ·
+                have h : c.val-552 < 8 := by omega
+                have he : 552+(c.val-552)=c.val := by omega
+                simpa only [he] using group552 ⟨c.val-552,h⟩
+              ·
+                have h : c.val-560 < 7 := by omega
+                have he : 560+(c.val-560)=c.val := by omega
+                simpa only [he] using group560 ⟨c.val-560,h⟩
+
+theorem bounded_square :
+    ∃ x : Fin 25 → Fin 7 → Fin 1135, ∃ y z : Fin 25 → Fin 9 → Fin 1135,
+      ∀ T : Fin 7 → Fin 9 → Fin 9 → ℂ, ∃ u : Fin 25 → Fin 7 → ℂ,
+        ∃ v w : Fin 25 → Fin 9 → ℂ, ∀ i j k,
+          T i j k = ∑ t, (u t i*(((y t j).val : ℂ)*((z t k).val : ℂ))+
+              ((x t i).val : ℂ)*(v t j*((z t k).val : ℂ))+
+              ((x t i).val : ℂ)*(((y t j).val : ℂ)*w t k)) := by
+  exact exactWitness (words X) (words Y) (words Z) (fun r => inverse[r.val]!) (fun r => allChecks r)
+end OMA.TangentRadixSquare9
+
+theorem OMA.solution : OMA.R_Arxiv_0805_3777_isGenericRank_of_le_critical_R1_H2_R2_H1_R1_H2_R1_H1_R1_H1_R1.H3 := by
+  obtain ⟨x, y, z, h⟩ := OMA.TangentRadixSquare9.bounded_square
+  refine ⟨(fun (t : Fin 25) (i : Fin 7) => ((x t i).val : ℂ)),
+    (fun (t : Fin 25) (j : Fin 9) => ((y t j).val : ℂ)),
+    (fun (t : Fin 25) (k : Fin 9) => ((z t k).val : ℂ)), ?_⟩
+  exact h
