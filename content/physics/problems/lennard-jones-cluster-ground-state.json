@@ -1,0 +1,29 @@
+{
+  "id": "lennard-jones-cluster-ground-state",
+  "title": "Ground-state energies of finite Lennard–Jones clusters",
+  "statement": "For an integer $N\\ge 2$, place $N$ distinct points $x_1,\\ldots,x_N$ in $\\mathbb R^3$ and put $r_{ij}=\\lVert x_i-x_j\\rVert_2$. In reduced units (Lennard–Jones length $\\sigma=1$ and well depth $\\varepsilon=1$), the energy of the free cluster is\n$$E_N(x_1,\\ldots,x_N)=4\\sum_{1\\le i\\lt j\\le N}\\bigl(r_{ij}^{-12}-r_{ij}^{-6}\\bigr),$$\nwith every pair counted once, no container, no periodic images and no cutoff. Let $E_N^*$ be the infimum of $E_N$ over all configurations.\n\nDetermine $E_N^*$ and a configuration attaining it. The putative global minima of the Cambridge Cluster Database include $E_7\\approx-16.505384$ (pentagonal bipyramid, now claimed proved, see below), $E_8\\approx-19.821489$ and $E_{38}\\approx-173.928427$ (truncated octahedron). A determination for a given $N$ needs a lower bound on $E_N$, valid for every configuration, that meets the energy of an exhibited configuration. A certified enclosure of $E_N^*$ that improves the best rigorous lower bound is partial progress.",
+  "why_open": "Hoare and Pal (1971) studied the minimum-energy structures of small Lennard–Jones clusters. Basin-hopping (Wales and Doye 1997) and later searches produced the putative minima used today, but these are numerical searches with no lower bound. Kuznetsov and Sahinidis (J. Glob. Optim., 2025) showed that the earlier deterministic certificate for $N=7$ (Maranas and Floudas 1992) is invalid, and proved global optimality only for $N=5$ and $N=6$. Lecomte (arXiv 2607.09555, 2026) tightened their diameter bound and notes that no deterministic solver runs at $N\\ge 38$. Shen (arXiv 2611.09925, September 2026) and Li (arXiv 2611.37098, November 2026) claim proofs, not yet refereed, that the pentagonal bipyramid is the unique minimiser for $N=7$; Li also gives exact rational lower bounds for $8\\le N\\le 37$, which do not meet the putative minima. I found no proof or certified lower bound matching the putative minimum for any $N\\ge 8$, including the 38-atom double-funnel case.",
+  "references": [
+    "https://doi.org/10.1038/physci230005a0",
+    "https://doi.org/10.1080/00018737100101231",
+    "https://arxiv.org/abs/cond-mat/9803344",
+    "https://doi.org/10.1007/s10898-025-01476-7",
+    "https://arxiv.org/abs/2607.09555",
+    "https://arxiv.org/abs/2611.09925",
+    "https://arxiv.org/abs/2611.37098",
+    "https://www-wales.ch.cam.ac.uk/~wales/CCD/jon/structures/LJ/tables.150.html"
+  ],
+  "fields": [
+    "Atomic & Molecular",
+    "Computational Physics"
+  ],
+  "verify": "certified",
+  "verify_note": "A contributor submits a program and a claim.json with an interval [lo, hi], exact rational endpoints, containing $E_N^*$ for a stated $N$: hi from an exhibited configuration evaluated in interval arithmetic, lo from a rigorous global bound (outward-rounded branch-and-bound or an exact certificate). This is the weakest contract that fits: a reproducible number cannot bound $E_N^*$ from below, and a certified bound settles $N$ exactly when lo meets hi, without a Lean statement.",
+  "quantity": "$E_N^*$, the infimum over $N$ distinct points of $\\mathbb R^3$ of $4\\sum_{i\\lt j}(r_{ij}^{-12}-r_{ij}^{-6})$, for the $N\\ge 8$ specified in the evidence README and used by run.py. Total energy of the free cluster (not per atom), in reduced units $\\sigma=\\varepsilon=1$, so dimensionless; no cutoff or periodic images.",
+  "authors": [
+    "M. R. Hoare",
+    "P. Pal"
+  ],
+  "year": 1971,
+  "proposer": "rpinho"
+}
