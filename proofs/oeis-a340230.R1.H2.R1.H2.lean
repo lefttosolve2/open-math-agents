@@ -1,6 +1,10 @@
 import OMAReductions.R_oeis_a340230_R1_H2_R1
 import Mathlib.NumberTheory.LucasPrimality
 import Mathlib.Data.Nat.Prime.Factorial
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 32768 in
+section
 
 /-!
 Prime starts for the seven-term doubling pattern in OEIS A340230.
@@ -462,7 +466,6 @@ theorem fermatTwo_prime {p : ℕ} (hp : p.Prime) (h₂ : 2 < p) (hhi : p ≤ 2^3
 the stored integer is its verified divisibility into 997 factorial. -/
 def smallMask : ℕ := 0xbe0f0c31d0243c3e18b15e7eb8fd4a97f3ae4a5a61753efe596658ed204dbc89152cce4f6d45ff31e75e47af0d9ee0769cc2359ed51b3d07670fa3841bfb1ab25c81a32286bc76a00d1099cda6579441ac501c02fc26f0af5f8cc3be08a0bf94463ca1907448cce8674a9e295c0ae0e69e87c82733ac3152cbb92ef1bcbd031323b19855bf71377f659746fb77fab5061f6f26bf8cac3eb81bfac313af73f48414820594f2bbfa1772ed42696
 
-set_option maxRecDepth 4096 in
 private theorem smallMask_dvd : smallMask ∣ (997 : ℕ).factorial := by decide +kernel
 
 /-- The trial mask covers the small divisors needed for the factor enumeration.
@@ -2313,58 +2316,41 @@ def cutoffMask (c : ℕ) : ℕ :=
   0xb5a549a6a57b292aeb01c3f8e80c3042a152bc39b798f644f4b02e6cd69d46c28cb7f101bbb5c222196939aa540890a7a4fb76667ef6ba95c7c7626e728717de3398aef12b289c1c683fe1df011c277e55395b43508ffdaf99dbbbe5906f3f47baa48e77eb3314828ea649c6816e39dbc2023da1117a766aa5f4b25fa68fe97ca6a133e921ee08778cb0c29f7a699cd16fb36e31680756bc7c1a829affae91c69929e778b0ecaa4be1e3a6ea9472baf87b02304c5a64107708c02df13af397fad5e78ea48cf00576f1dbb4fd6ae62907388b4eb5ac90ae3050517bbd1cd377b73edc9a2269e4b52890aec15c4a6da186c88c8e7c50460323947f7d13a98bbbc1d835f3367cc7ad4e3ee25792e55e4151fad7d426a7332a98579615762c8f61282fa6d87ab06aec30c4bc7e9f24505377df967bcc201c1a64900b8bd543ea3028696ec8e5911c22a2a16bcc12c7c393d47f31ef5f8d0e4b299ae1c865be12a27a58d5a5e2bf1312066f02ce64770ff1cce4c21e292eca5fc29b0c084e86c3564ef054119d123a390d4179613abe59198de781685f16eb241b0237536b76358374d3dc34b745aeeb71ae0f65cddc6fafc5320b863c3d3d68d0563b760dfc4df81b6396f2d6c280374ef7fc2a4b25e97c051260b86cfb6e5586cf904b5064101801a1f843d7c46f68e75cda339602ce17d069592deae1b6e6e83d9f17085c8aaa60b630f6a8e1e21248a30e12d0a7dfadb22348c35105023636429e2fb1abc12b30b9d2f48f404de52acc0f4926a61d93d4ea2bbc39348129439e26cdb72fcbb04f28d23987e17357a34b7f2f238e281093e8de1e80369c2065edfbe018201992c35ddd5f5b953809006129bf263e9e6b94871c34c58168e9a892a69084c8593a2f1f8863f5e07d9d54c64bf3af3a95a47e652fa3feaa9cd833369041109e74304b0fa57f36af4c1e8e2ee43b1aaffe1bb797bf6e45f62f05c40fe5d22c9fe5d02774a52e01e95bb9edc3f63443deb562421a2064e7652e8fad51cfb92c2b507b5e114ad0ab59b41291307d5f6bbad651c7b85c5625aae1adc3429fb71e400e49e49bb3fadddc2b80d734d1822d08b8c9813c68459f509f0b5b3a03e42b7093f63f9f61a29b91fbcbf9f532b01176ffa177f58bc9f365009bf795a8e0ef95de2d54da5332773fe27a33d2b09f1efd6d7e81d450bcc5e8c6a1eeef3d812115113688620d4ce2aa804753e91b241b5ecb971e0c22a6f11740a32450e4df3df88ab9e5afada0d09001fb857088f0af8f6b364f0e319d9739b136d8d70bc5e9c3995821c7694673576ee6930caae40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
   0x40f4e1ddee91b9e61e0f49ab7c5119a0d393cd6df34074e2e121a5ecda37db9ce130216e527c05846cf6bd154e727259c76a12b5b7fdfad8a80aa283a68cfe09e624d275ee3b96fcb095534562e1d9b3d9fc0083914015dd7133096bb22360f19c54ddd5c17fd15001834e89ba4a9fdea11f92b19ef1c021aea12317a9a84bb63ec7bb1df5a31d54bd11213b16a8580fd0755be5c485f01998e9461d55a2befd14a7fa97d94461abc776c8f73e2edcae9ae82dd084938c11c919dc6b379c55c5f815647d192fc6235cad156a8de9645d1a9178125ae733a5f6135f2d7bee3e514dc7ec28d8da1cd01f9e99dccc1dc72cd939ac378858ec0fa6c3a77bc3432196269b45d549019315554ad53da14d0add38552426e5e214380edf454144c3f909e9e85443a2363c0cfa0f7239610bbbe5d1ff55433af9b890a63aec77c15ea11688ba293e167489b9b9b61a56f7cb8a3eb9d7256466bf17d8134e8410835b9103603a6a324157e9bfdb5015208736073b34a46af3a410b6c3e6c90fb87fa862f713ba97c64781f404feb9ae2b63712bfc0e3bd3dbae604420aaee4a41e964c6dd3ca40ce460920af417b5d08aecb1d900a239d06f198d21bf9cb5cdc4e21bfdfbc909939cb7546437d44b15fdd37866e04ab2de55e8110083cbb6130bb9d68994c3688513fd81aef54d06610f86a25ab8fb8ed5331eaefd28c208afbe3659227a480b913ff4d49fae159d14f5c840fd25ae7004fa028bc66a4a4a31b70feda8a431a150246b7218d279612498283685ef12a89d79cb38795e3be4cd8764034f4d76f2a6d6e29fffc65eb167bc78c3a3d5a2f9f1b4113df7aea834d5ad72367a09107ae5d8552c5a1dd85f35927656aaf3c6f5d84287c462e069ce82b2db5391117be9bf25390b210d9712768cc697eebf6ca1e821e0dd35bf2465cf118b83d44b4ffdab920e9c439cde1d39450d9f8b52ba3451ac8782c7a1a18c5f0ce5ad1b55c247b7b299360c1de50ae08be6614a6c07f69de37c9878da08027a10f8a0d1e6a63c130a4d8057e9a11161c77b02b51528505f3474ed20d5b4e97ade0624f89504bb42ba7431151eaebfcb408d5fb7fafaaaccf7216b981abf9b3ae5bdbf919b8c199a4038165f96050a41972fee605368f073d14a60474614ebdaebd3ec9cecc0f9a54fed76cd77335363fc3677456fb6c1bf9bfeaaccbe65465978d0527dcda703da949b66ad457bc713d9481632d36a0e77ad549062cb7efe004ee9cd62b65de80bc3ee214db84922306af014b907f082617887e46bf7e4ac4e55e90c4360c0af1849f5faf455a43a4473200548aec5b9ff8cc055e24182800efc2cded3d1f9f06d7261c05c84b457f889dde30fc025145c49a37d79a4ca7e118375c06e6e0df69cd622a665632dbaeb8ef5ce535f5de9c96a876fadc54f64acb14e0d305c5cfc2537c5d183f8dc15919ee9f649974532be8f2264d921e15b3abd2664a9db0c4f2ff07ee66ee428f8a474fff8d3846159630fa5c523d5a98a91469a58f4f6806f422b0650bdc7d06338c9e194a479668a1c9af3cc186990a9e5e99909936fa0d1d612c344d8f532cdf5275a3a6dbb6276e42b0695b77e496fbc81c8dce8db768d7a915565420bf01bbdf782fb493ac43fbd8c3f73ab970d319707ec095eb2995206eee153a4ff91349f70feed3bd0c3dbeb24cd69704675d79484a43f28fb5e3a982da17d141a3f753a3f6875db6082c91f315dc18279f090ef43c0ef3dc6c722cc1cb70ba8b23ba3097c67c4f10f6e7c0a9f53ac3ca0a8f8f459115e5f7ede35867a80ef8f707a7d4b3a4af088093d70405e7e685c2abab5adc0c62f3ff6f38539ea42b01a0d1e27bb8aa62b343a4f0ec15e8c47001ac811d0a6b03f934e3d12bf3e4ee1fe8fa2f130b2feb1bb0243a8d0f4b0adaf99d60d0a2b2a8eba2ad2512712bfe7a9353136a228e516c82f7acf3c4a8ca39fa9dfaa8189cf745afd941b079846b6f251b28fcc6d6523a149ba90ecbfc25275310c038eedf6295882e28b082d1dc4aa73d720df99587e48f3ba346f6fa6f2f59e3930ab1a5f04205b9fcb4a53ddc52b54b2ad54a23b40341782c445b60b90274d83d17c3c6fbb6838dbdad5d245e0de5729ad3cc5a7a6c81e00ad06a1aac27459f41edbcd99cca4d3426c81f4f077e33899700ec61c8e819a7363f8853421d5b969e28662948a8c9d89b9e4e37e64a6df1183139cb34965d15ac4a3682180520a26c15d6cf8a42ca41d92548e7fc1f44fed0425bbe2a0db5229fa471ecaa643c42ff63e46f949ab45b6c335344c0831fdc1b21dba04ca05697298349ddaa492be1d222ffe3e7a9eed45be2720089e3e4160e2080b0107bc3edecfa3d7b7943dfca1793005e6f2bf246eae4cf3c368d3c5ea15f668190e919a6e3bcb1911c6a097ee1907a578917210c4b5e8f16fbec6812367d5a6a842361b31527fc102c604c8f625ff5da4f2c1811bd262cf259ed6c4189432f4b934e1ab1596400d1b46b54562095dccaa7e03f5a95b1d50e4a82e74cd8ecf72bfd3f68134d9574152488fc5d42621d86d4d2a1a6fd9ace21b49c21da82233feaa2bbd90cb477dbc13598e73797e94cf47939d3cb5c0c4cd49947c52b4394931b6457f4e610eec7a55a0d0853adefa857a53e52720dfc6629fcdf33d8c47b5be0e14c17fd9775e2911f0afed38ae86c41c24531f06c565037183b8b77c01ed91f6e84ef627cee165a9ffcdf5b7287dfc5ad438c13e66f4fa05ec2bdef2db2cd53f1d851d8650efe51f168f1833203152f6e24617e050c20cd748fc704647dbbbbfa43b9013d06801e5dfa2904c5a9a85b05d008c1150111a2e42f04db2b6d37e286a70d5b6c2ac11d4062b0e769cf98556576e6ae24107de22dc27da05186592e60671b9e9294919e46e96bbe9425082d2dcf5d55f8c78d8c839502a807aecfd1015932410165f13a3e91d8467aef7872c63a7a438e256207ddf5ab94343dc22645114ac203ac5b400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000] : Array ℕ)[c]?.getD 1
 
-set_option maxRecDepth 4096 in
 private theorem mask_ok : ∀ c : Fin 16, cutoffMask c.val = (cutoffValue c.val).factorial := by
   decide +kernel
 
 private def countAt (i : ℕ) := decide (PrimeRejection.count (smoothValue i) = smoothTau i)
 
-set_option maxRecDepth 4096 in
 private def counts0 : PrimePower.RowCertificate countAt 0 32 :=
   ⟨PrimePower.rowBlock_sound countAt 32 0 (by decide +kernel)⟩
-set_option maxRecDepth 4096 in
 private def counts32 : PrimePower.RowCertificate countAt 32 64 :=
   ⟨PrimePower.rowBlock_sound countAt 32 32 (by decide +kernel)⟩
-set_option maxRecDepth 4096 in
 private def counts64 : PrimePower.RowCertificate countAt 64 96 :=
   ⟨PrimePower.rowBlock_sound countAt 32 64 (by decide +kernel)⟩
-set_option maxRecDepth 4096 in
 private def counts96 : PrimePower.RowCertificate countAt 96 128 :=
   ⟨PrimePower.rowBlock_sound countAt 32 96 (by decide +kernel)⟩
-set_option maxRecDepth 4096 in
 private def counts128 : PrimePower.RowCertificate countAt 128 160 :=
   ⟨PrimePower.rowBlock_sound countAt 32 128 (by decide +kernel)⟩
-set_option maxRecDepth 4096 in
 private def counts160 : PrimePower.RowCertificate countAt 160 192 :=
   ⟨PrimePower.rowBlock_sound countAt 32 160 (by decide +kernel)⟩
-set_option maxRecDepth 4096 in
 private def counts192 : PrimePower.RowCertificate countAt 192 224 :=
   ⟨PrimePower.rowBlock_sound countAt 32 192 (by decide +kernel)⟩
-set_option maxRecDepth 4096 in
 private def counts224 : PrimePower.RowCertificate countAt 224 256 :=
   ⟨PrimePower.rowBlock_sound countAt 32 224 (by decide +kernel)⟩
-set_option maxRecDepth 4096 in
 private def counts256 : PrimePower.RowCertificate countAt 256 288 :=
   ⟨PrimePower.rowBlock_sound countAt 32 256 (by decide +kernel)⟩
-set_option maxRecDepth 4096 in
 private def counts288 : PrimePower.RowCertificate countAt 288 320 :=
   ⟨PrimePower.rowBlock_sound countAt 32 288 (by decide +kernel)⟩
-set_option maxRecDepth 4096 in
 private def counts320 : PrimePower.RowCertificate countAt 320 352 :=
   ⟨PrimePower.rowBlock_sound countAt 32 320 (by decide +kernel)⟩
-set_option maxRecDepth 4096 in
 private def counts352 : PrimePower.RowCertificate countAt 352 384 :=
   ⟨PrimePower.rowBlock_sound countAt 32 352 (by decide +kernel)⟩
-set_option maxRecDepth 4096 in
 private def counts384 : PrimePower.RowCertificate countAt 384 416 :=
   ⟨PrimePower.rowBlock_sound countAt 32 384 (by decide +kernel)⟩
-set_option maxRecDepth 4096 in
 private def counts416 : PrimePower.RowCertificate countAt 416 448 :=
   ⟨PrimePower.rowBlock_sound countAt 32 416 (by decide +kernel)⟩
-set_option maxRecDepth 4096 in
 private def counts448 : PrimePower.RowCertificate countAt 448 480 :=
   ⟨PrimePower.rowBlock_sound countAt 32 448 (by decide +kernel)⟩
-set_option maxRecDepth 4096 in
 private def counts480 : PrimePower.RowCertificate countAt 480 512 :=
   ⟨PrimePower.rowBlock_sound countAt 32 480 (by decide +kernel)⟩
 
@@ -2475,833 +2461,281 @@ private def indexOf (q : ℕ) : ℕ :=
   search q (offset (b+1)-offset b) (offset b)
 private def ok (i : ℕ) := rowCheck 213536830506 possiblePrime (rejects isRarePrime) (rowAt i)
 private def known := recognizedBy rowAt indexOf 3368
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b0 : RowCertificate ok 0 14 := ⟨rowBlock_sound ok 14 0 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b1 : RowCertificate ok 14 20 := ⟨rowBlock_sound ok 6 14 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b2 : RowCertificate ok 20 42 := ⟨rowBlock_sound ok 22 20 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b3 : RowCertificate ok 42 54 := ⟨rowBlock_sound ok 12 42 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b4 : RowCertificate ok 54 66 := ⟨rowBlock_sound ok 12 54 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b5 : RowCertificate ok 66 88 := ⟨rowBlock_sound ok 22 66 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b6 : RowCertificate ok 88 90 := ⟨rowBlock_sound ok 2 88 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b7 : RowCertificate ok 90 109 := ⟨rowBlock_sound ok 19 90 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b8 : RowCertificate ok 109 143 := ⟨rowBlock_sound ok 34 109 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b9 : RowCertificate ok 143 166 := ⟨rowBlock_sound ok 23 143 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b10 : RowCertificate ok 166 173 := ⟨rowBlock_sound ok 7 166 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b11 : RowCertificate ok 173 176 := ⟨rowBlock_sound ok 3 173 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b12 : RowCertificate ok 176 181 := ⟨rowBlock_sound ok 5 176 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b13 : RowCertificate ok 181 202 := ⟨rowBlock_sound ok 21 181 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b14 : RowCertificate ok 202 214 := ⟨rowBlock_sound ok 12 202 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b15 : RowCertificate ok 214 228 := ⟨rowBlock_sound ok 14 214 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b16 : RowCertificate ok 228 251 := ⟨rowBlock_sound ok 23 228 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b17 : RowCertificate ok 251 261 := ⟨rowBlock_sound ok 10 251 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b18 : RowCertificate ok 261 268 := ⟨rowBlock_sound ok 7 261 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b19 : RowCertificate ok 268 277 := ⟨rowBlock_sound ok 9 268 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b20 : RowCertificate ok 277 288 := ⟨rowBlock_sound ok 11 277 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b21 : RowCertificate ok 288 295 := ⟨rowBlock_sound ok 7 288 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b22 : RowCertificate ok 295 307 := ⟨rowBlock_sound ok 12 295 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b23 : RowCertificate ok 307 322 := ⟨rowBlock_sound ok 15 307 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b24 : RowCertificate ok 322 354 := ⟨rowBlock_sound ok 32 322 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b25 : RowCertificate ok 354 375 := ⟨rowBlock_sound ok 21 354 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b26 : RowCertificate ok 375 378 := ⟨rowBlock_sound ok 3 375 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b27 : RowCertificate ok 378 397 := ⟨rowBlock_sound ok 19 378 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b28 : RowCertificate ok 397 413 := ⟨rowBlock_sound ok 16 397 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b29 : RowCertificate ok 413 436 := ⟨rowBlock_sound ok 23 413 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b30 : RowCertificate ok 436 447 := ⟨rowBlock_sound ok 11 436 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b31 : RowCertificate ok 447 453 := ⟨rowBlock_sound ok 6 447 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b32 : RowCertificate ok 453 478 := ⟨rowBlock_sound ok 25 453 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b33 : RowCertificate ok 478 479 := ⟨rowBlock_sound ok 1 478 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b34 : RowCertificate ok 479 480 := ⟨rowBlock_sound ok 1 479 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b35 : RowCertificate ok 480 494 := ⟨rowBlock_sound ok 14 480 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b36 : RowCertificate ok 494 500 := ⟨rowBlock_sound ok 6 494 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b37 : RowCertificate ok 500 511 := ⟨rowBlock_sound ok 11 500 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b38 : RowCertificate ok 511 525 := ⟨rowBlock_sound ok 14 511 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b39 : RowCertificate ok 525 534 := ⟨rowBlock_sound ok 9 525 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b40 : RowCertificate ok 534 562 := ⟨rowBlock_sound ok 28 534 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b41 : RowCertificate ok 562 575 := ⟨rowBlock_sound ok 13 562 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b42 : RowCertificate ok 575 597 := ⟨rowBlock_sound ok 22 575 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b43 : RowCertificate ok 597 620 := ⟨rowBlock_sound ok 23 597 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b44 : RowCertificate ok 620 638 := ⟨rowBlock_sound ok 18 620 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b45 : RowCertificate ok 638 641 := ⟨rowBlock_sound ok 3 638 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b46 : RowCertificate ok 641 665 := ⟨rowBlock_sound ok 24 641 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b47 : RowCertificate ok 665 675 := ⟨rowBlock_sound ok 10 665 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b48 : RowCertificate ok 675 679 := ⟨rowBlock_sound ok 4 675 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b49 : RowCertificate ok 679 680 := ⟨rowBlock_sound ok 1 679 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b50 : RowCertificate ok 680 685 := ⟨rowBlock_sound ok 5 680 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b51 : RowCertificate ok 685 691 := ⟨rowBlock_sound ok 6 685 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b52 : RowCertificate ok 691 716 := ⟨rowBlock_sound ok 25 691 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b53 : RowCertificate ok 716 728 := ⟨rowBlock_sound ok 12 716 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b54 : RowCertificate ok 728 739 := ⟨rowBlock_sound ok 11 728 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b55 : RowCertificate ok 739 753 := ⟨rowBlock_sound ok 14 739 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b56 : RowCertificate ok 753 760 := ⟨rowBlock_sound ok 7 753 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b57 : RowCertificate ok 760 771 := ⟨rowBlock_sound ok 11 760 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b58 : RowCertificate ok 771 790 := ⟨rowBlock_sound ok 19 771 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b59 : RowCertificate ok 790 792 := ⟨rowBlock_sound ok 2 790 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b60 : RowCertificate ok 792 798 := ⟨rowBlock_sound ok 6 792 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b61 : RowCertificate ok 798 809 := ⟨rowBlock_sound ok 11 798 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b62 : RowCertificate ok 809 811 := ⟨rowBlock_sound ok 2 809 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b63 : RowCertificate ok 811 818 := ⟨rowBlock_sound ok 7 811 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b64 : RowCertificate ok 818 821 := ⟨rowBlock_sound ok 3 818 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b65 : RowCertificate ok 821 829 := ⟨rowBlock_sound ok 8 821 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b66 : RowCertificate ok 829 832 := ⟨rowBlock_sound ok 3 829 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b67 : RowCertificate ok 832 844 := ⟨rowBlock_sound ok 12 832 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b68 : RowCertificate ok 844 856 := ⟨rowBlock_sound ok 12 844 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b69 : RowCertificate ok 856 867 := ⟨rowBlock_sound ok 11 856 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b70 : RowCertificate ok 867 878 := ⟨rowBlock_sound ok 11 867 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b71 : RowCertificate ok 878 890 := ⟨rowBlock_sound ok 12 878 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b72 : RowCertificate ok 890 906 := ⟨rowBlock_sound ok 16 890 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b73 : RowCertificate ok 906 909 := ⟨rowBlock_sound ok 3 906 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b74 : RowCertificate ok 909 924 := ⟨rowBlock_sound ok 15 909 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b75 : RowCertificate ok 924 930 := ⟨rowBlock_sound ok 6 924 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b76 : RowCertificate ok 930 936 := ⟨rowBlock_sound ok 6 930 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b77 : RowCertificate ok 936 946 := ⟨rowBlock_sound ok 10 936 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b78 : RowCertificate ok 946 952 := ⟨rowBlock_sound ok 6 946 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b79 : RowCertificate ok 952 960 := ⟨rowBlock_sound ok 8 952 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b80 : RowCertificate ok 960 969 := ⟨rowBlock_sound ok 9 960 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b81 : RowCertificate ok 969 980 := ⟨rowBlock_sound ok 11 969 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b82 : RowCertificate ok 980 989 := ⟨rowBlock_sound ok 9 980 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b83 : RowCertificate ok 989 1011 := ⟨rowBlock_sound ok 22 989 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b84 : RowCertificate ok 1011 1024 := ⟨rowBlock_sound ok 13 1011 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b85 : RowCertificate ok 1024 1032 := ⟨rowBlock_sound ok 8 1024 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b86 : RowCertificate ok 1032 1052 := ⟨rowBlock_sound ok 20 1032 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b87 : RowCertificate ok 1052 1065 := ⟨rowBlock_sound ok 13 1052 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b88 : RowCertificate ok 1065 1079 := ⟨rowBlock_sound ok 14 1065 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b89 : RowCertificate ok 1079 1085 := ⟨rowBlock_sound ok 6 1079 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b90 : RowCertificate ok 1085 1104 := ⟨rowBlock_sound ok 19 1085 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b91 : RowCertificate ok 1104 1118 := ⟨rowBlock_sound ok 14 1104 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b92 : RowCertificate ok 1118 1132 := ⟨rowBlock_sound ok 14 1118 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b93 : RowCertificate ok 1132 1137 := ⟨rowBlock_sound ok 5 1132 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b94 : RowCertificate ok 1137 1155 := ⟨rowBlock_sound ok 18 1137 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b95 : RowCertificate ok 1155 1168 := ⟨rowBlock_sound ok 13 1155 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b96 : RowCertificate ok 1168 1171 := ⟨rowBlock_sound ok 3 1168 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b97 : RowCertificate ok 1171 1172 := ⟨rowBlock_sound ok 1 1171 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b98 : RowCertificate ok 1172 1185 := ⟨rowBlock_sound ok 13 1172 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b99 : RowCertificate ok 1185 1200 := ⟨rowBlock_sound ok 15 1185 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b100 : RowCertificate ok 1200 1215 := ⟨rowBlock_sound ok 15 1200 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b101 : RowCertificate ok 1215 1227 := ⟨rowBlock_sound ok 12 1215 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b102 : RowCertificate ok 1227 1239 := ⟨rowBlock_sound ok 12 1227 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b103 : RowCertificate ok 1239 1249 := ⟨rowBlock_sound ok 10 1239 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b104 : RowCertificate ok 1249 1255 := ⟨rowBlock_sound ok 6 1249 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b105 : RowCertificate ok 1255 1266 := ⟨rowBlock_sound ok 11 1255 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b106 : RowCertificate ok 1266 1283 := ⟨rowBlock_sound ok 17 1266 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b107 : RowCertificate ok 1283 1307 := ⟨rowBlock_sound ok 24 1283 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b108 : RowCertificate ok 1307 1322 := ⟨rowBlock_sound ok 15 1307 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b109 : RowCertificate ok 1322 1329 := ⟨rowBlock_sound ok 7 1322 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b110 : RowCertificate ok 1329 1345 := ⟨rowBlock_sound ok 16 1329 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b111 : RowCertificate ok 1345 1362 := ⟨rowBlock_sound ok 17 1345 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b112 : RowCertificate ok 1362 1368 := ⟨rowBlock_sound ok 6 1362 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b113 : RowCertificate ok 1368 1379 := ⟨rowBlock_sound ok 11 1368 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b114 : RowCertificate ok 1379 1394 := ⟨rowBlock_sound ok 15 1379 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b115 : RowCertificate ok 1394 1415 := ⟨rowBlock_sound ok 21 1394 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b116 : RowCertificate ok 1415 1418 := ⟨rowBlock_sound ok 3 1415 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b117 : RowCertificate ok 1418 1448 := ⟨rowBlock_sound ok 30 1418 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b118 : RowCertificate ok 1448 1465 := ⟨rowBlock_sound ok 17 1448 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b119 : RowCertificate ok 1465 1476 := ⟨rowBlock_sound ok 11 1465 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b120 : RowCertificate ok 1476 1486 := ⟨rowBlock_sound ok 10 1476 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b121 : RowCertificate ok 1486 1496 := ⟨rowBlock_sound ok 10 1486 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b122 : RowCertificate ok 1496 1516 := ⟨rowBlock_sound ok 20 1496 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b123 : RowCertificate ok 1516 1545 := ⟨rowBlock_sound ok 29 1516 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b124 : RowCertificate ok 1545 1559 := ⟨rowBlock_sound ok 14 1545 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b125 : RowCertificate ok 1559 1566 := ⟨rowBlock_sound ok 7 1559 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b126 : RowCertificate ok 1566 1569 := ⟨rowBlock_sound ok 3 1566 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b127 : RowCertificate ok 1569 1581 := ⟨rowBlock_sound ok 12 1569 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b128 : RowCertificate ok 1581 1592 := ⟨rowBlock_sound ok 11 1581 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b129 : RowCertificate ok 1592 1611 := ⟨rowBlock_sound ok 19 1592 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b130 : RowCertificate ok 1611 1626 := ⟨rowBlock_sound ok 15 1611 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b131 : RowCertificate ok 1626 1641 := ⟨rowBlock_sound ok 15 1626 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b132 : RowCertificate ok 1641 1660 := ⟨rowBlock_sound ok 19 1641 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b133 : RowCertificate ok 1660 1672 := ⟨rowBlock_sound ok 12 1660 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b134 : RowCertificate ok 1672 1695 := ⟨rowBlock_sound ok 23 1672 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b135 : RowCertificate ok 1695 1721 := ⟨rowBlock_sound ok 26 1695 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b136 : RowCertificate ok 1721 1729 := ⟨rowBlock_sound ok 8 1721 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b137 : RowCertificate ok 1729 1738 := ⟨rowBlock_sound ok 9 1729 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b138 : RowCertificate ok 1738 1750 := ⟨rowBlock_sound ok 12 1738 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b139 : RowCertificate ok 1750 1771 := ⟨rowBlock_sound ok 21 1750 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b140 : RowCertificate ok 1771 1790 := ⟨rowBlock_sound ok 19 1771 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b141 : RowCertificate ok 1790 1808 := ⟨rowBlock_sound ok 18 1790 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b142 : RowCertificate ok 1808 1829 := ⟨rowBlock_sound ok 21 1808 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b143 : RowCertificate ok 1829 1842 := ⟨rowBlock_sound ok 13 1829 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b144 : RowCertificate ok 1842 1852 := ⟨rowBlock_sound ok 10 1842 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b145 : RowCertificate ok 1852 1866 := ⟨rowBlock_sound ok 14 1852 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b146 : RowCertificate ok 1866 1869 := ⟨rowBlock_sound ok 3 1866 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b147 : RowCertificate ok 1869 1882 := ⟨rowBlock_sound ok 13 1869 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b148 : RowCertificate ok 1882 1897 := ⟨rowBlock_sound ok 15 1882 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b149 : RowCertificate ok 1897 1907 := ⟨rowBlock_sound ok 10 1897 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b150 : RowCertificate ok 1907 1925 := ⟨rowBlock_sound ok 18 1907 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b151 : RowCertificate ok 1925 1939 := ⟨rowBlock_sound ok 14 1925 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b152 : RowCertificate ok 1939 1959 := ⟨rowBlock_sound ok 20 1939 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b153 : RowCertificate ok 1959 1981 := ⟨rowBlock_sound ok 22 1959 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b154 : RowCertificate ok 1981 1986 := ⟨rowBlock_sound ok 5 1981 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b155 : RowCertificate ok 1986 1994 := ⟨rowBlock_sound ok 8 1986 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b156 : RowCertificate ok 1994 2005 := ⟨rowBlock_sound ok 11 1994 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b157 : RowCertificate ok 2005 2008 := ⟨rowBlock_sound ok 3 2005 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b158 : RowCertificate ok 2008 2017 := ⟨rowBlock_sound ok 9 2008 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b159 : RowCertificate ok 2017 2048 := ⟨rowBlock_sound ok 31 2017 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b160 : RowCertificate ok 2048 2056 := ⟨rowBlock_sound ok 8 2048 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b161 : RowCertificate ok 2056 2061 := ⟨rowBlock_sound ok 5 2056 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b162 : RowCertificate ok 2061 2076 := ⟨rowBlock_sound ok 15 2061 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b163 : RowCertificate ok 2076 2084 := ⟨rowBlock_sound ok 8 2076 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b164 : RowCertificate ok 2084 2100 := ⟨rowBlock_sound ok 16 2084 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b165 : RowCertificate ok 2100 2120 := ⟨rowBlock_sound ok 20 2100 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b166 : RowCertificate ok 2120 2123 := ⟨rowBlock_sound ok 3 2120 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b167 : RowCertificate ok 2123 2129 := ⟨rowBlock_sound ok 6 2123 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b168 : RowCertificate ok 2129 2137 := ⟨rowBlock_sound ok 8 2129 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b169 : RowCertificate ok 2137 2153 := ⟨rowBlock_sound ok 16 2137 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b170 : RowCertificate ok 2153 2172 := ⟨rowBlock_sound ok 19 2153 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b171 : RowCertificate ok 2172 2183 := ⟨rowBlock_sound ok 11 2172 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b172 : RowCertificate ok 2183 2194 := ⟨rowBlock_sound ok 11 2183 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b173 : RowCertificate ok 2194 2203 := ⟨rowBlock_sound ok 9 2194 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b174 : RowCertificate ok 2203 2211 := ⟨rowBlock_sound ok 8 2203 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b175 : RowCertificate ok 2211 2224 := ⟨rowBlock_sound ok 13 2211 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b176 : RowCertificate ok 2224 2232 := ⟨rowBlock_sound ok 8 2224 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b177 : RowCertificate ok 2232 2245 := ⟨rowBlock_sound ok 13 2232 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b178 : RowCertificate ok 2245 2246 := ⟨rowBlock_sound ok 1 2245 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b179 : RowCertificate ok 2246 2267 := ⟨rowBlock_sound ok 21 2246 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b180 : RowCertificate ok 2267 2280 := ⟨rowBlock_sound ok 13 2267 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b181 : RowCertificate ok 2280 2286 := ⟨rowBlock_sound ok 6 2280 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b182 : RowCertificate ok 2286 2290 := ⟨rowBlock_sound ok 4 2286 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b183 : RowCertificate ok 2290 2297 := ⟨rowBlock_sound ok 7 2290 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b184 : RowCertificate ok 2297 2312 := ⟨rowBlock_sound ok 15 2297 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b185 : RowCertificate ok 2312 2320 := ⟨rowBlock_sound ok 8 2312 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b186 : RowCertificate ok 2320 2333 := ⟨rowBlock_sound ok 13 2320 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b187 : RowCertificate ok 2333 2335 := ⟨rowBlock_sound ok 2 2333 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b188 : RowCertificate ok 2335 2347 := ⟨rowBlock_sound ok 12 2335 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b189 : RowCertificate ok 2347 2363 := ⟨rowBlock_sound ok 16 2347 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b190 : RowCertificate ok 2363 2375 := ⟨rowBlock_sound ok 12 2363 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b191 : RowCertificate ok 2375 2388 := ⟨rowBlock_sound ok 13 2375 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b192 : RowCertificate ok 2388 2397 := ⟨rowBlock_sound ok 9 2388 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b193 : RowCertificate ok 2397 2422 := ⟨rowBlock_sound ok 25 2397 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b194 : RowCertificate ok 2422 2443 := ⟨rowBlock_sound ok 21 2422 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b195 : RowCertificate ok 2443 2461 := ⟨rowBlock_sound ok 18 2443 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b196 : RowCertificate ok 2461 2470 := ⟨rowBlock_sound ok 9 2461 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b197 : RowCertificate ok 2470 2488 := ⟨rowBlock_sound ok 18 2470 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b198 : RowCertificate ok 2488 2506 := ⟨rowBlock_sound ok 18 2488 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b199 : RowCertificate ok 2506 2532 := ⟨rowBlock_sound ok 26 2506 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b200 : RowCertificate ok 2532 2536 := ⟨rowBlock_sound ok 4 2532 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b201 : RowCertificate ok 2536 2539 := ⟨rowBlock_sound ok 3 2536 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b202 : RowCertificate ok 2539 2552 := ⟨rowBlock_sound ok 13 2539 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b203 : RowCertificate ok 2552 2572 := ⟨rowBlock_sound ok 20 2552 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b204 : RowCertificate ok 2572 2587 := ⟨rowBlock_sound ok 15 2572 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b205 : RowCertificate ok 2587 2611 := ⟨rowBlock_sound ok 24 2587 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b206 : RowCertificate ok 2611 2625 := ⟨rowBlock_sound ok 14 2611 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b207 : RowCertificate ok 2625 2651 := ⟨rowBlock_sound ok 26 2625 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b208 : RowCertificate ok 2651 2667 := ⟨rowBlock_sound ok 16 2651 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b209 : RowCertificate ok 2667 2677 := ⟨rowBlock_sound ok 10 2667 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b210 : RowCertificate ok 2677 2679 := ⟨rowBlock_sound ok 2 2677 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b211 : RowCertificate ok 2679 2685 := ⟨rowBlock_sound ok 6 2679 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b212 : RowCertificate ok 2685 2702 := ⟨rowBlock_sound ok 17 2685 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b213 : RowCertificate ok 2702 2709 := ⟨rowBlock_sound ok 7 2702 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b214 : RowCertificate ok 2709 2726 := ⟨rowBlock_sound ok 17 2709 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b215 : RowCertificate ok 2726 2730 := ⟨rowBlock_sound ok 4 2726 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b216 : RowCertificate ok 2730 2743 := ⟨rowBlock_sound ok 13 2730 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b217 : RowCertificate ok 2743 2752 := ⟨rowBlock_sound ok 9 2743 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b218 : RowCertificate ok 2752 2767 := ⟨rowBlock_sound ok 15 2752 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b219 : RowCertificate ok 2767 2786 := ⟨rowBlock_sound ok 19 2767 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b220 : RowCertificate ok 2786 2792 := ⟨rowBlock_sound ok 6 2786 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b221 : RowCertificate ok 2792 2805 := ⟨rowBlock_sound ok 13 2792 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b222 : RowCertificate ok 2805 2814 := ⟨rowBlock_sound ok 9 2805 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b223 : RowCertificate ok 2814 2831 := ⟨rowBlock_sound ok 17 2814 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b224 : RowCertificate ok 2831 2847 := ⟨rowBlock_sound ok 16 2831 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b225 : RowCertificate ok 2847 2856 := ⟨rowBlock_sound ok 9 2847 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b226 : RowCertificate ok 2856 2877 := ⟨rowBlock_sound ok 21 2856 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b227 : RowCertificate ok 2877 2882 := ⟨rowBlock_sound ok 5 2877 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b228 : RowCertificate ok 2882 2908 := ⟨rowBlock_sound ok 26 2882 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b229 : RowCertificate ok 2908 2923 := ⟨rowBlock_sound ok 15 2908 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b230 : RowCertificate ok 2923 2927 := ⟨rowBlock_sound ok 4 2923 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b231 : RowCertificate ok 2927 2932 := ⟨rowBlock_sound ok 5 2927 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b232 : RowCertificate ok 2932 2942 := ⟨rowBlock_sound ok 10 2932 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b233 : RowCertificate ok 2942 2950 := ⟨rowBlock_sound ok 8 2942 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b234 : RowCertificate ok 2950 2959 := ⟨rowBlock_sound ok 9 2950 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b235 : RowCertificate ok 2959 2966 := ⟨rowBlock_sound ok 7 2959 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b236 : RowCertificate ok 2966 2974 := ⟨rowBlock_sound ok 8 2966 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b237 : RowCertificate ok 2974 2982 := ⟨rowBlock_sound ok 8 2974 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b238 : RowCertificate ok 2982 2989 := ⟨rowBlock_sound ok 7 2982 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b239 : RowCertificate ok 2989 2990 := ⟨rowBlock_sound ok 1 2989 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b240 : RowCertificate ok 2990 2998 := ⟨rowBlock_sound ok 8 2990 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b241 : RowCertificate ok 2998 3005 := ⟨rowBlock_sound ok 7 2998 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b242 : RowCertificate ok 3005 3016 := ⟨rowBlock_sound ok 11 3005 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b243 : RowCertificate ok 3016 3030 := ⟨rowBlock_sound ok 14 3016 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b244 : RowCertificate ok 3030 3047 := ⟨rowBlock_sound ok 17 3030 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b245 : RowCertificate ok 3047 3049 := ⟨rowBlock_sound ok 2 3047 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b246 : RowCertificate ok 3049 3064 := ⟨rowBlock_sound ok 15 3049 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b247 : RowCertificate ok 3064 3081 := ⟨rowBlock_sound ok 17 3064 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b248 : RowCertificate ok 3081 3089 := ⟨rowBlock_sound ok 8 3081 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b249 : RowCertificate ok 3089 3096 := ⟨rowBlock_sound ok 7 3089 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b250 : RowCertificate ok 3096 3117 := ⟨rowBlock_sound ok 21 3096 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b251 : RowCertificate ok 3117 3129 := ⟨rowBlock_sound ok 12 3117 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b252 : RowCertificate ok 3129 3130 := ⟨rowBlock_sound ok 1 3129 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b253 : RowCertificate ok 3130 3136 := ⟨rowBlock_sound ok 6 3130 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b254 : RowCertificate ok 3136 3153 := ⟨rowBlock_sound ok 17 3136 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b255 : RowCertificate ok 3153 3163 := ⟨rowBlock_sound ok 10 3153 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b256 : RowCertificate ok 3163 3164 := ⟨rowBlock_sound ok 1 3163 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b257 : RowCertificate ok 3164 3174 := ⟨rowBlock_sound ok 10 3164 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b258 : RowCertificate ok 3174 3180 := ⟨rowBlock_sound ok 6 3174 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b259 : RowCertificate ok 3180 3181 := ⟨rowBlock_sound ok 1 3180 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b260 : RowCertificate ok 3181 3203 := ⟨rowBlock_sound ok 22 3181 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b261 : RowCertificate ok 3203 3205 := ⟨rowBlock_sound ok 2 3203 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b262 : RowCertificate ok 3205 3211 := ⟨rowBlock_sound ok 6 3205 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b263 : RowCertificate ok 3211 3240 := ⟨rowBlock_sound ok 29 3211 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b264 : RowCertificate ok 3240 3249 := ⟨rowBlock_sound ok 9 3240 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b265 : RowCertificate ok 3249 3261 := ⟨rowBlock_sound ok 12 3249 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b266 : RowCertificate ok 3261 3262 := ⟨rowBlock_sound ok 1 3261 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b267 : RowCertificate ok 3262 3270 := ⟨rowBlock_sound ok 8 3262 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b268 : RowCertificate ok 3270 3283 := ⟨rowBlock_sound ok 13 3270 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b269 : RowCertificate ok 3283 3309 := ⟨rowBlock_sound ok 26 3283 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b270 : RowCertificate ok 3309 3320 := ⟨rowBlock_sound ok 11 3309 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b271 : RowCertificate ok 3320 3323 := ⟨rowBlock_sound ok 3 3320 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b272 : RowCertificate ok 3323 3337 := ⟨rowBlock_sound ok 14 3323 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b273 : RowCertificate ok 3337 3348 := ⟨rowBlock_sound ok 11 3337 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b274 : RowCertificate ok 3348 3360 := ⟨rowBlock_sound ok 12 3348 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b275 : RowCertificate ok 3360 3368 := ⟨rowBlock_sound ok 8 3360 (by decide +kernel)⟩
 private theorem s0_20 : RowSpan ok 0 20 := RowSpan.join b0.checked b1.checked
 private theorem s20_54 : RowSpan ok 20 54 := RowSpan.join b2.checked b3.checked
@@ -3591,320 +3025,162 @@ def midKnown := recognizedBy midAt midIndex 79
 theorem midRow (i : ℕ) (h : midOk i=true) : rowCheck 213536830506 possiblePrime (rejects isRarePrime) (midAt i)=true :=
   checkedTree_sound _ _ _ known known_sound _ _ _ _ h
 private abbrev MidCertificate (a b : ℕ) := RowCertificate midOk a b
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid0 : MidCertificate 0 1 :=
   ⟨rowBlock_sound midOk 1 0 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid1 : MidCertificate 1 2 :=
   ⟨rowBlock_sound midOk 1 1 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid2 : MidCertificate 2 3 :=
   ⟨rowBlock_sound midOk 1 2 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid3 : MidCertificate 3 4 :=
   ⟨rowBlock_sound midOk 1 3 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid4 : MidCertificate 4 5 :=
   ⟨rowBlock_sound midOk 1 4 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid5 : MidCertificate 5 6 :=
   ⟨rowBlock_sound midOk 1 5 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid6 : MidCertificate 6 7 :=
   ⟨rowBlock_sound midOk 1 6 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid7 : MidCertificate 7 8 :=
   ⟨rowBlock_sound midOk 1 7 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid8 : MidCertificate 8 9 :=
   ⟨rowBlock_sound midOk 1 8 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid9 : MidCertificate 9 10 :=
   ⟨rowBlock_sound midOk 1 9 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid10 : MidCertificate 10 11 :=
   ⟨rowBlock_sound midOk 1 10 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid11 : MidCertificate 11 12 :=
   ⟨rowBlock_sound midOk 1 11 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid12 : MidCertificate 12 13 :=
   ⟨rowBlock_sound midOk 1 12 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid13 : MidCertificate 13 14 :=
   ⟨rowBlock_sound midOk 1 13 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid14 : MidCertificate 14 15 :=
   ⟨rowBlock_sound midOk 1 14 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid15 : MidCertificate 15 16 :=
   ⟨rowBlock_sound midOk 1 15 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid16 : MidCertificate 16 17 :=
   ⟨rowBlock_sound midOk 1 16 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid17 : MidCertificate 17 18 :=
   ⟨rowBlock_sound midOk 1 17 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid18 : MidCertificate 18 19 :=
   ⟨rowBlock_sound midOk 1 18 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid19 : MidCertificate 19 20 :=
   ⟨rowBlock_sound midOk 1 19 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid20 : MidCertificate 20 21 :=
   ⟨rowBlock_sound midOk 1 20 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid21 : MidCertificate 21 22 :=
   ⟨rowBlock_sound midOk 1 21 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid22 : MidCertificate 22 23 :=
   ⟨rowBlock_sound midOk 1 22 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid23 : MidCertificate 23 24 :=
   ⟨rowBlock_sound midOk 1 23 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid24 : MidCertificate 24 25 :=
   ⟨rowBlock_sound midOk 1 24 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid25 : MidCertificate 25 26 :=
   ⟨rowBlock_sound midOk 1 25 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid26 : MidCertificate 26 27 :=
   ⟨rowBlock_sound midOk 1 26 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid27 : MidCertificate 27 28 :=
   ⟨rowBlock_sound midOk 1 27 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid28 : MidCertificate 28 29 :=
   ⟨rowBlock_sound midOk 1 28 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid29 : MidCertificate 29 30 :=
   ⟨rowBlock_sound midOk 1 29 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid30 : MidCertificate 30 31 :=
   ⟨rowBlock_sound midOk 1 30 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid31 : MidCertificate 31 32 :=
   ⟨rowBlock_sound midOk 1 31 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid32 : MidCertificate 32 33 :=
   ⟨rowBlock_sound midOk 1 32 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid33 : MidCertificate 33 34 :=
   ⟨rowBlock_sound midOk 1 33 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid34 : MidCertificate 34 35 :=
   ⟨rowBlock_sound midOk 1 34 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid35 : MidCertificate 35 36 :=
   ⟨rowBlock_sound midOk 1 35 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid36 : MidCertificate 36 37 :=
   ⟨rowBlock_sound midOk 1 36 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid37 : MidCertificate 37 38 :=
   ⟨rowBlock_sound midOk 1 37 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid38 : MidCertificate 38 39 :=
   ⟨rowBlock_sound midOk 1 38 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid39 : MidCertificate 39 40 :=
   ⟨rowBlock_sound midOk 1 39 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid40 : MidCertificate 40 41 :=
   ⟨rowBlock_sound midOk 1 40 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid41 : MidCertificate 41 42 :=
   ⟨rowBlock_sound midOk 1 41 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid42 : MidCertificate 42 43 :=
   ⟨rowBlock_sound midOk 1 42 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid43 : MidCertificate 43 44 :=
   ⟨rowBlock_sound midOk 1 43 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid44 : MidCertificate 44 45 :=
   ⟨rowBlock_sound midOk 1 44 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid45 : MidCertificate 45 46 :=
   ⟨rowBlock_sound midOk 1 45 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid46 : MidCertificate 46 47 :=
   ⟨rowBlock_sound midOk 1 46 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid47 : MidCertificate 47 48 :=
   ⟨rowBlock_sound midOk 1 47 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid48 : MidCertificate 48 49 :=
   ⟨rowBlock_sound midOk 1 48 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid49 : MidCertificate 49 50 :=
   ⟨rowBlock_sound midOk 1 49 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid50 : MidCertificate 50 51 :=
   ⟨rowBlock_sound midOk 1 50 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid51 : MidCertificate 51 52 :=
   ⟨rowBlock_sound midOk 1 51 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid52 : MidCertificate 52 53 :=
   ⟨rowBlock_sound midOk 1 52 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid53 : MidCertificate 53 54 :=
   ⟨rowBlock_sound midOk 1 53 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid54 : MidCertificate 54 55 :=
   ⟨rowBlock_sound midOk 1 54 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid55 : MidCertificate 55 56 :=
   ⟨rowBlock_sound midOk 1 55 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid56 : MidCertificate 56 57 :=
   ⟨rowBlock_sound midOk 1 56 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid57 : MidCertificate 57 58 :=
   ⟨rowBlock_sound midOk 1 57 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid58 : MidCertificate 58 59 :=
   ⟨rowBlock_sound midOk 1 58 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid59 : MidCertificate 59 60 :=
   ⟨rowBlock_sound midOk 1 59 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid60 : MidCertificate 60 61 :=
   ⟨rowBlock_sound midOk 1 60 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid61 : MidCertificate 61 62 :=
   ⟨rowBlock_sound midOk 1 61 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid62 : MidCertificate 62 63 :=
   ⟨rowBlock_sound midOk 1 62 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid63 : MidCertificate 63 64 :=
   ⟨rowBlock_sound midOk 1 63 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid64 : MidCertificate 64 65 :=
   ⟨rowBlock_sound midOk 1 64 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid65 : MidCertificate 65 66 :=
   ⟨rowBlock_sound midOk 1 65 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid66 : MidCertificate 66 67 :=
   ⟨rowBlock_sound midOk 1 66 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid67 : MidCertificate 67 68 :=
   ⟨rowBlock_sound midOk 1 67 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid68 : MidCertificate 68 69 :=
   ⟨rowBlock_sound midOk 1 68 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid69 : MidCertificate 69 70 :=
   ⟨rowBlock_sound midOk 1 69 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid70 : MidCertificate 70 71 :=
   ⟨rowBlock_sound midOk 1 70 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid71 : MidCertificate 71 72 :=
   ⟨rowBlock_sound midOk 1 71 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid72 : MidCertificate 72 73 :=
   ⟨rowBlock_sound midOk 1 72 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid73 : MidCertificate 73 74 :=
   ⟨rowBlock_sound midOk 1 73 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid74 : MidCertificate 74 75 :=
   ⟨rowBlock_sound midOk 1 74 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid75 : MidCertificate 75 76 :=
   ⟨rowBlock_sound midOk 1 75 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid76 : MidCertificate 76 77 :=
   ⟨rowBlock_sound midOk 1 76 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid77 : MidCertificate 77 78 :=
   ⟨rowBlock_sound midOk 1 77 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 def mid78 : MidCertificate 78 79 :=
   ⟨rowBlock_sound midOk 1 78 (by decide +kernel)⟩
 private theorem allMiddle : RowSpan midOk 0 79 := (RowSpan.join (RowSpan.join (RowSpan.join (RowSpan.join (RowSpan.join (RowSpan.join mid0.checked mid1.checked) (RowSpan.join mid2.checked mid3.checked)) (RowSpan.join (RowSpan.join mid4.checked mid5.checked) (RowSpan.join mid6.checked (RowSpan.join mid7.checked mid8.checked)))) (RowSpan.join (RowSpan.join (RowSpan.join mid9.checked mid10.checked) (RowSpan.join mid11.checked (RowSpan.join mid12.checked mid13.checked))) (RowSpan.join (RowSpan.join mid14.checked mid15.checked) (RowSpan.join mid16.checked (RowSpan.join mid17.checked mid18.checked))))) (RowSpan.join (RowSpan.join (RowSpan.join (RowSpan.join mid19.checked mid20.checked) (RowSpan.join mid21.checked (RowSpan.join mid22.checked mid23.checked))) (RowSpan.join (RowSpan.join mid24.checked mid25.checked) (RowSpan.join mid26.checked (RowSpan.join mid27.checked mid28.checked)))) (RowSpan.join (RowSpan.join (RowSpan.join mid29.checked mid30.checked) (RowSpan.join mid31.checked (RowSpan.join mid32.checked mid33.checked))) (RowSpan.join (RowSpan.join mid34.checked mid35.checked) (RowSpan.join mid36.checked (RowSpan.join mid37.checked mid38.checked)))))) (RowSpan.join (RowSpan.join (RowSpan.join (RowSpan.join (RowSpan.join mid39.checked mid40.checked) (RowSpan.join mid41.checked (RowSpan.join mid42.checked mid43.checked))) (RowSpan.join (RowSpan.join mid44.checked mid45.checked) (RowSpan.join mid46.checked (RowSpan.join mid47.checked mid48.checked)))) (RowSpan.join (RowSpan.join (RowSpan.join mid49.checked mid50.checked) (RowSpan.join mid51.checked (RowSpan.join mid52.checked mid53.checked))) (RowSpan.join (RowSpan.join mid54.checked mid55.checked) (RowSpan.join mid56.checked (RowSpan.join mid57.checked mid58.checked))))) (RowSpan.join (RowSpan.join (RowSpan.join (RowSpan.join mid59.checked mid60.checked) (RowSpan.join mid61.checked (RowSpan.join mid62.checked mid63.checked))) (RowSpan.join (RowSpan.join mid64.checked mid65.checked) (RowSpan.join mid66.checked (RowSpan.join mid67.checked mid68.checked)))) (RowSpan.join (RowSpan.join (RowSpan.join mid69.checked mid70.checked) (RowSpan.join mid71.checked (RowSpan.join mid72.checked mid73.checked))) (RowSpan.join (RowSpan.join mid74.checked mid75.checked) (RowSpan.join mid76.checked (RowSpan.join mid77.checked mid78.checked)))))))
@@ -3914,8 +3190,6 @@ private def both (d k l b : ℕ) : Bool := midKnown d k l b || known d k l b
 private theorem both_sound (d k l b : ℕ) (h : both d k l b=true) : verify 213536830506 possiblePrime (rejects isRarePrime) d k l b=true := by
   simp only [both, Bool.or_eq_true] at h
   exact h.elim (middle_sound d k l b) (known_sound d k l b)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem top_checked : checkedTree 213536830506 possiblePrime (rejects isRarePrime) both 7 7 7 1=true := by decide +kernel
 theorem complete : verify 213536830506 possiblePrime (rejects isRarePrime) 7 7 7 1=true :=
   checkedTree_sound _ _ _ both both_sound _ _ _ _ top_checked
