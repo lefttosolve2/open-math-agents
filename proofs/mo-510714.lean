@@ -1,4 +1,5 @@
 import OMAStatements.S_mo_510714
+import Mathlib.Tactic
 
 open CategoryTheory OMA.S_mo_510714
 
@@ -8,22 +9,16 @@ variable {C : Type*} [Category C] [Fintype C] [DecidableEq C]
 theorem memWitnessSources (G : C) (p : ParallelPair C) :
     G ∈ witnessSources p ↔ ∃ h : G ⟶ p.1, h ≫ p.2.2.1 ≠ h ≫ p.2.2.2 := by
   unfold witnessSources
-  constructor
-  · intro h
-    obtain ⟨⟨A, f⟩, hf, rfl⟩ := Finset.mem_image.mp h
-    exact ⟨f, (Finset.mem_filter.mp hf).2⟩
-  · rintro ⟨f, hf⟩
-    exact Finset.mem_image.mpr ⟨⟨G, f⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hf⟩, rfl⟩
+  rw [Finset.mem_image]
+  exact ⟨fun ⟨⟨_, f⟩, hf, rfl⟩ => ⟨f, (Finset.mem_filter.mp hf).2⟩,
+    fun ⟨f, hf⟩ => ⟨⟨G, f⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hf⟩, rfl⟩⟩
 
 theorem memWitnessTargets (G : C) (p : ParallelPair C) :
     G ∈ witnessTargets p ↔ ∃ h : p.2.1 ⟶ G, p.2.2.1 ≫ h ≠ p.2.2.2 ≫ h := by
   unfold witnessTargets
-  constructor
-  · intro h
-    obtain ⟨⟨A, f⟩, hf, rfl⟩ := Finset.mem_image.mp h
-    exact ⟨f, (Finset.mem_filter.mp hf).2⟩
-  · rintro ⟨f, hf⟩
-    exact Finset.mem_image.mpr ⟨⟨G, f⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hf⟩, rfl⟩
+  rw [Finset.mem_image]
+  exact ⟨fun ⟨⟨_, f⟩, hf, rfl⟩ => ⟨f, (Finset.mem_filter.mp hf).2⟩,
+    fun ⟨f, hf⟩ => ⟨⟨G, f⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hf⟩, rfl⟩⟩
 
 theorem OMA.solution : type_of% @OMA.S_mo_510714.main := by
   intro C _ _ _ _ _ G
@@ -32,8 +27,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_510714.main := by
     constructor
     · intro h X Y f g hfg
       by_contra hne
-      let p : ParallelPair C := ⟨X, Y, f, g⟩
-      obtain ⟨u, hu⟩ := (memWitnessSources G p).1 (h p (by simp [distinctPairs, p, hne]))
+      obtain ⟨u, hu⟩ := (memWitnessSources G ⟨X, Y, f, g⟩).1 (h _ (by simp [distinctPairs, hne]))
       exact hu (hfg u)
     · intro h p hp
       apply (memWitnessSources G p).2
@@ -43,8 +37,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_510714.main := by
     constructor
     · intro h X Y f g hfg
       by_contra hne
-      let p : ParallelPair C := ⟨X, Y, f, g⟩
-      obtain ⟨u, hu⟩ := (memWitnessTargets G p).1 (h p (by simp [distinctPairs, p, hne]))
+      obtain ⟨u, hu⟩ := (memWitnessTargets G ⟨X, Y, f, g⟩).1 (h _ (by simp [distinctPairs, hne]))
       exact hu (hfg u)
     · intro h p hp
       apply (memWitnessTargets G p).2
