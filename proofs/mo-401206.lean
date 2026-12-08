@@ -1,39 +1,11 @@
 import OMAStatements.S_mo_401206
 import Mathlib
 
-namespace OMA.P401206
 open OMA.S_mo_401206 MvPolynomial Filter Topology
 
 theorem vanish_zero {σ : Type} (q : MvPolynomial σ ℂ) (h : ∀ x, eval x q = 0) : q = 0 :=
-  MvPolynomial.funext (fun x => by rw [h x, map_zero])
+  MvPolynomial.funext fun x => by simp [h]
 
-theorem closed_limit (G : ℂ → ℂ) (hG : Continuous G) (s : ℕ → ℂ) (s0 : ℂ)
-    (hs : Tendsto s atTop (𝓝 s0)) (h : ∀ n, G (s n) = 0) : G s0 = 0 :=
-  (isClosed_eq hG continuous_const).mem_of_tendsto hs (Eventually.of_forall h)
-
-theorem seq_facts (ε : ℝ) (hε : 0 < ε) :
-    let s : ℕ → ℂ := fun n => ((ε / ((n:ℝ) + 2) : ℝ) : ℂ)
-    Tendsto s atTop (𝓝 0) ∧ (∀ n, s n ≠ 0) ∧ (∀ n, ‖s n‖ < ε) := by
-  intro s
-  refine ⟨?_, ?_, ?_⟩
-  · have h3 : Tendsto (fun n : ℕ => ((n:ℝ) + 2)) atTop atTop :=
-      tendsto_atTop_add_const_right _ 2 tendsto_natCast_atTop_atTop
-    have h4 : Tendsto (fun n : ℕ => ε / ((n:ℝ) + 2)) atTop (𝓝 0) :=
-      tendsto_const_nhds.div_atTop h3
-    have h5 := (Complex.continuous_ofReal.tendsto 0).comp h4
-    exact h5
-  · intro n
-    simp only [s, ne_eq, Complex.ofReal_eq_zero]
-    positivity
-  · intro n
-    simp only [s, Complex.norm_real, Real.norm_eq_abs]
-    rw [abs_of_pos (by positivity), div_lt_iff₀ (by positivity)]
-    have : (0:ℝ) ≤ n := Nat.cast_nonneg n
-    nlinarith
-
-end OMA.P401206
-
-open OMA.S_mo_401206 OMA.P401206 MvPolynomial Filter Topology in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_401206.main) := by
   intro H
   let Pf : Fin 2 → MvPolynomial (Fin 2) ℂ := ![1, X 0]
@@ -108,22 +80,15 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_401206.main) := by
     simp [p0] at this
   obtain ⟨q, e, d, P, _, _, hq0, hregF⟩ := hFreg p0 hp0 (hcl _)
   let Φ : ℂ × ℂ → Fin 3 → ℂ := fun z => ![z.1, z.2, 1]
-  have hΦ : Continuous Φ := by
-    apply continuous_pi
-    intro i
-    fin_cases i
-    · exact continuous_fst
-    · exact continuous_snd
-    · exact continuous_const
+  have hΦ : Continuous Φ := continuous_pi fun i => by
+    fin_cases i <;> first | exact continuous_fst | exact continuous_snd | exact continuous_const
   have hΦ0 : Φ (0, 0) = p0 := rfl
-  have hΦne : ∀ z, Φ z ≠ 0 := by
-    intro z h
-    have := congrFun h 2
-    simp [Φ] at this
-  have hqc : Continuous (fun z => eval (Φ z) q) := (MvPolynomial.continuous_eval q).comp hΦ
+  have hΦne : ∀ z, Φ z ≠ 0 := fun z h => by simpa [Φ] using congrFun h 2
+  have hc : ∀ r (f : ℂ → ℂ × ℂ), Continuous f → Continuous fun a => eval (Φ (f a)) r :=
+    fun r f hf => (continuous_eval r).comp (hΦ.comp hf)
   have hev : ∀ᶠ z in 𝓝 ((0:ℂ), (0:ℂ)), eval (Φ z) q ≠ 0 := by
-    apply hqc.continuousAt.eventually_ne
-    rw [hΦ0]; exact hq0
+    apply ((continuous_eval q).comp hΦ).continuousAt.eventually_ne
+    exact hq0
   obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff.mp hev
   have hnear : ∀ a b : ℂ, ‖a‖ < ε → ‖b‖ < ε → eval (Φ (a, b)) q ≠ 0 := by
     intro a b ha hb
@@ -157,37 +122,22 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_401206.main) := by
     simp [Pf, x] at h0 h1
     rw [← h0, ← h1]
     field_simp
-  obtain ⟨hs, hsne, hsnorm⟩ := seq_facts ε hε
-  set s : ℕ → ℂ := fun n => ((ε / ((n:ℝ) + 2) : ℝ) : ℂ) with hsdef
-  have hz : ‖(0:ℂ)‖ < ε := by simpa using hε
-  -- P 1 vanishes at p0
+  have lim : ∀ G : ℂ → ℂ, Continuous G → (∀ a, a ≠ 0 → ‖a‖ < ε → G a = 0) → G 0 = 0 := fun G hG h =>
+    tendsto_nhds_unique_of_eventuallyEq (l := 𝓝[≠] (0:ℂ)) (hG.continuousAt.tendsto.mono_left nhdsWithin_le_nhds)
+      (tendsto_const_nhds : Tendsto (fun _ : ℂ => (0:ℂ)) _ _)
+      (by filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds (Metric.ball_mem_nhds (0:ℂ) hε)]
+            with a ha hb using h a ha (by simpa using hb))
   have hP1 : eval p0 (P 1) = 0 := by
-    have := closed_limit (fun a => eval (Φ (a, 0)) (P 1))
-      ((MvPolynomial.continuous_eval _).comp (hΦ.comp (continuous_id.prodMk continuous_const)))
-      s 0 hs (fun n => by
-        have := hkey (s n) 0 (hsne n) (hsnorm n) hz
+    simpa [hΦ0] using lim (fun a => eval (Φ (a, 0)) (P 1)) (hc _ _ (continuous_id.prodMk continuous_const))
+      fun a ha ha' => by
+        have := hkey a 0 ha ha' (by simpa using hε)
         simp only [zero_mul] at this
-        exact (mul_eq_zero.mp this).resolve_left (hsne n))
-    simpa [hΦ0] using this
-  -- P 0 vanishes on (0, b, 1) for small b ≠ 0
-  have hP0b : ∀ b : ℂ, b ≠ 0 → ‖b‖ < ε → eval (Φ (0, b)) (P 0) = 0 := by
-    intro b hb0 hb
-    have hlim := closed_limit (fun a => a * eval (Φ (a, b)) (P 1) - b * eval (Φ (a, b)) (P 0))
-      (by
-        have c1 : Continuous (fun a : ℂ => eval (Φ (a, b)) (P 1)) :=
-          (MvPolynomial.continuous_eval _).comp (hΦ.comp (continuous_id.prodMk continuous_const))
-        have c0 : Continuous (fun a : ℂ => eval (Φ (a, b)) (P 0)) :=
-          (MvPolynomial.continuous_eval _).comp (hΦ.comp (continuous_id.prodMk continuous_const))
-        exact (continuous_id.mul c1).sub (continuous_const.mul c0))
-      s 0 hs (fun n => by
-        rw [hkey (s n) b (hsne n) (hsnorm n) hb, sub_self])
-    simp only [zero_mul, zero_sub, neg_eq_zero] at hlim
-    exact (mul_eq_zero.mp hlim).resolve_left hb0
+        exact (mul_eq_zero.mp this).resolve_left ha
   have hP0 : eval p0 (P 0) = 0 := by
-    have := closed_limit (fun b => eval (Φ (0, b)) (P 0))
-      ((MvPolynomial.continuous_eval _).comp (hΦ.comp (continuous_const.prodMk continuous_id)))
-      s 0 hs (fun n => hP0b (s n) (hsne n) (hsnorm n))
-    simpa [hΦ0] using this
+    have := lim (fun a => eval (Φ (a, a)) (P 1) - eval (Φ (a, a)) (P 0))
+      ((hc _ _ (continuous_id.prodMk continuous_id)).sub (hc _ _ (continuous_id.prodMk continuous_id)))
+      fun a ha ha' => sub_eq_zero.2 (mul_left_cancel₀ ha (hkey a a ha ha' ha'))
+    simpa [hΦ0, hP1] using this
   obtain ⟨hne, _⟩ := hregF p0 hp0 (hcl _) hq0
   apply hne
   funext i

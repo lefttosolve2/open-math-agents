@@ -49,22 +49,13 @@ theorem dirac_not (lam : ℝ≥0) (η : Measure ℝ) [IsProbabilityMeasure η]
     nlinarith [norm_nonneg ψ]
   have hmod := congrArg norm h1
   rw [norm_neg, norm_one, norm_exp] at hmod
-  have hre : ((lam : ℂ) * (ψ - 1)).re = 0 := by
-    have := Real.exp_eq_one_iff _ |>.1 hmod.symm
-    exact this
-  simp only [mul_re, ofReal_re, sub_re, one_re, ofReal_im, sub_im, one_im, zero_mul,
-    sub_zero,] at hre
-  have hre' : (lam : ℝ) * (ψ.re - 1) = 0 := by
-    simpa using hre
-  rcases mul_eq_zero.1 hre' with h0 | h0
-  · have : ((lam : ℂ)) = 0 := by exact_mod_cast h0
-    rw [this, zero_mul, Complex.exp_zero] at h1
-    norm_num at h1
-  · have hr : ψ.re = 1 := by linarith
-    have hi : ψ.im = 0 := by nlinarith
-    have : ψ = 1 := Complex.ext (by simp [hr]) (by simp [hi])
-    rw [this, sub_self, mul_zero, Complex.exp_zero] at h1
-    norm_num at h1
+  have hre := (Real.exp_eq_one_iff _).1 hmod.symm
+  simp at hre
+  rcases hre with h0 | h0
+  · simp [h0] at h1; norm_num at h1
+  · have hi : ψ.im = 0 := by nlinarith
+    have : ψ = 1 := Complex.ext (by simp; linarith) (by simp [hi])
+    simp [this] at h1; norm_num at h1
 
 end OMA.P_mo_433348
 
