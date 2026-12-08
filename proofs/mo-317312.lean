@@ -53,7 +53,11 @@ lemma mo317312_globalMin_of_localMinOn {n : ℕ} {C : Set (EuclideanSpace ℝ (F
         rw [htd]
         have h2 : ‖y - x‖ = dist y x := (dist_eq_norm _ _).symm
         rw [h2]
-        nlinarith [hdpos, hε]
+        have hdnz : dist y x ≠ 0 := ne_of_gt hdpos
+        have h3 : (ε / (2 * dist y x)) * dist y x = ε / 2 := by
+          field_simp [hdnz]
+        have h4 : ε / 2 < ε := half_lt_self_iff.mpr hε
+        linarith [h3, h4]
       have h1 := hU _ hmem hzdist
       nlinarith
 
