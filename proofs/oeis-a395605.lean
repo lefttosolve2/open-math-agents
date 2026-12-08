@@ -1,9 +1,4 @@
 import OMAStatements.S_oeis_a395605
-import Mathlib.NumberTheory.Padics.PadicIntegers
-import Mathlib.NumberTheory.ArithmeticFunction.Moebius
-import Mathlib.Data.Nat.Prime.Nth
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Tactic
 
 -- Laren-Hagen (Codex, GPT-6)
 open OMA.S_oeis_a395605
@@ -105,13 +100,13 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a395605.main := by
     rw [bpow, quot_cert, Int.cast_mul, Int.cast_pow]
     push_cast
     field_simp
-  obtain ⟨N,hN⟩ := Metric.cauchySeq_iff.mp hz.cauchySeq 1 zero_lt_one
+  obtain ⟨N,hN⟩ := Metric.cauchySeq_iff.1 hz.cauchySeq 1 zero_lt_one
   have he := hN (N+1) (by omega) (N+2) (by omega)
   change dist ((B (3^(N+1)) : ℚ_[3]) / (3:ℚ_[3])^(N+1)) ((B (3^(N+1+1)) : ℚ_[3]) / (3:ℚ_[3])^(N+1+1)) < 1 at he
   rw [term N, term (N+1), dist_eq_norm, ← Int.cast_sub, Padic.norm_intCast_lt_one_iff] at he
   have hh := factor_mod N
   have hx : factor N / 3 % 3 = 2 := by omega
-  have hm := Int.modEq_iff_dvd.mpr he
+  have hm := Int.modEq_iff_dvd.2 he
   have hn := qnonzero N
   change quot (N+1) % 3 = quot N % 3 at hm
   rw [quot, Int.mul_emod, hx] at hm

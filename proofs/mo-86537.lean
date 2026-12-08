@@ -1,8 +1,6 @@
 import OMAStatements.S_mo_86537
-import Mathlib.Data.Fin.SuccPred
 
 open OMA.S_mo_86537
-open scoped BigOperators
 
 theorem OMA.solution : type_of% @OMA.S_mo_86537.main := by
   classical
