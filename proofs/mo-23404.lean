@@ -38,16 +38,12 @@ theorem mo23404_inner {k m : ℕ} (known : Fin k → ℝ) (target : Fin m → �
 
 theorem OMA.solution : type_of% @OMA.S_mo_23404.main := by
   intro Ω _ μ _ k m known target U hU
-  have hI : ∀ i, Integrable (fun w => U w i) μ := fun i =>
-    (mo23404_comp μ _ (hU i) id continuous_id).1
-  have hE : ∀ i, ∫ w, U w i ∂μ = 0 := fun i => by
-    have := (mo23404_comp μ _ (hU i) id continuous_id).2
-    simp only [id] at this
-    rw [this, mo23404_uid]
-  have hI2 : ∀ i, Integrable (fun w => U w i ^ 2) μ := fun i =>
-    (mo23404_comp μ _ (hU i) (fun x => x ^ 2) (continuous_pow 2)).1
-  have hE2 : ∀ i, ∫ w, U w i ^ 2 ∂μ = 1 / 3 := fun i => by
-    rw [(mo23404_comp μ _ (hU i) (fun x => x ^ 2) (continuous_pow 2)).2, mo23404_usq]
+  have C := fun i => mo23404_comp μ _ (hU i)
+  have hI : ∀ i, Integrable (fun w => U w i) μ := fun i => (C i id continuous_id).1
+  have hE : ∀ i, ∫ w, U w i ∂μ = 0 := fun i => (C i id continuous_id).2.trans mo23404_uid
+  have hI2 : ∀ i, Integrable (fun w => U w i ^ 2) μ := fun i => (C i _ (continuous_pow 2)).1
+  have hE2 : ∀ i, ∫ w, U w i ^ 2 ∂μ = 1 / 3 := fun i =>
+    (C i _ (continuous_pow 2)).2.trans mo23404_usq
   set Sk := ∑ j, known j ^ 2
   set N : Ω → ℝ := fun w => ‖differences known target (U w)‖ with hNdef
   have hN2 : ∀ w, N w ^ 2 = Sk + ∑ i, (target i - U w i) ^ 2 := fun w => mo23404_nsq _ _ _
@@ -115,16 +111,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_23404.main := by
     rcases hd0.eq_or_lt with h | h
     · rw [← h]; exact hc0
     · nlinarith
-  · -- upper bound
-    have hvar : 0 ≤ ∫ w, (N w - c) ^ 2 ∂μ := integral_nonneg fun w => sq_nonneg _
-    have e : (fun w => (N w - c) ^ 2) = fun w => (N w ^ 2 - 2 * c * N w) + c ^ 2 := by
-      funext w; ring
-    have hA : Integrable (fun w => N w ^ 2 - 2 * c * N w) μ := hN2I.sub (hNI.const_mul _)
-    have hB : Integrable (fun w => 2 * c * N w) μ := hNI.const_mul _
-    rw [e, integral_add hA (integrable_const _),
-      integral_sub hN2I hB, integral_const_mul, integral_const] at hvar
-    rw [hN2E, probReal_univ, one_smul] at hvar
-    have hcc : (∫ a, N a ∂μ) = c := rfl
-    rw [hcc] at hvar
-    have hsq : c ^ 2 ≤ ‖differences known target 0‖ ^ 2 + (m : ℝ) / 3 := by nlinarith
-    exact le_trans (le_abs_self c) (Real.abs_le_sqrt hsq)
+  · exact (le_abs_self _).trans (Real.abs_le_sqrt (((convexOn_pow 2).map_integral_le
+      (continuousOn_pow 2) isClosed_Ici (Filter.Eventually.of_forall fun w => norm_nonneg _) hNI
+      hN2I).trans_eq hN2E))
