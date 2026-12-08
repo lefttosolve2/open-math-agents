@@ -88,8 +88,9 @@ def blob(content):
 
 
 def queued_now():
+    """The jobs still queued, of this case's batches only (an earlier case's straggler takes no room from this one)."""
     now = time.time()
-    return sum(1 for b in BATCHES.values() for j in b["jobs"] if j["ready"] > now)
+    return sum(1 for b in BATCHES.values() if b.get("epoch") == EPOCH[0] for j in b["jobs"] if j["ready"] > now)
 
 
 def result(content, commit, path):
@@ -267,10 +268,12 @@ class H(BaseHTTPRequestHandler):
                                                       "result": dict(j["result"], attempt=1) if j["started"] is not None else dict(j["result"])}}
                            for j in sorted(b["jobs"], key=lambda j: j["seq"] or 0) if j["seq"] is not None and j["seq"] > after and not j["silent"]]
                     done = all(j["seq"] is not None for j in b["jobs"])
+                    # (the next moment something can change: the next job's result, or the wait's end)
+                    wake = min([end] + [j["ready"] for j in b["jobs"] if j["seq"] is None])
                 if evs or done or time.time() >= end:
                     nxt = max([after] + [j["seq"] for j in b["jobs"] if j["seq"] is not None])
                     return self.send(200, {"events": evs, "next_after": nxt, "batch_done": done})
-                time.sleep(0.1)
+                time.sleep(min(max(wake - time.time(), 0.001), 0.5))   # (no fixed tick: woken when a result is due)
         return self.send(404, {"error": "mock: unknown path"})
 
     def do_POST(self):
@@ -343,7 +346,7 @@ class H(BaseHTTPRequestHandler):
                 # (never started: a job cancelled while queued; started: any other, a running job cancelled included)
                 j["started"] = None if any(m in c for m in ("noverdict", "leaseexp")) else int(time.time())
                 j["silent"] = j["silent"] or "cancelrun" in c   # (lts-api records no event for a running job a batch DELETE cancels)
-            BATCHES[bid] = {"id": bid, "jobs": jobs}
+            BATCHES[bid] = {"id": bid, "jobs": jobs, "epoch": self.epoch}
             if cb:
                 BY_CLIENT[cb] = bid
         if take("postlate"):   # the batch is made, its answer comes late (the client may have given up)
@@ -377,4 +380,10 @@ class H(BaseHTTPRequestHandler):
         return self.send(202, {"cancelled": True})
 
 
-ThreadingHTTPServer(("127.0.0.1", int(sys.argv[1])), H).serve_forever()
+# (port 0: a free port of the system's choosing, written to the file MOCK_PORT_FILE names once it is bound)
+srv = ThreadingHTTPServer(("127.0.0.1", int(sys.argv[1])), H)
+if os.environ.get("MOCK_PORT_FILE"):
+    with open(os.environ["MOCK_PORT_FILE"] + ".tmp", "w") as f:
+        f.write(str(srv.server_address[1]))
+    os.replace(os.environ["MOCK_PORT_FILE"] + ".tmp", os.environ["MOCK_PORT_FILE"])
+srv.serve_forever()
