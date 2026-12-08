@@ -436,3 +436,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_317312.main := by
   · constructor
     · intro hgrowth; exact mo317312_subdiff_pos_of_growth hx hconv hgrowth
     · rintro ⟨hsub, hpos⟩; exact mo317312_growth_of_subdiff_pos hsub hpos
+-- no-op: retrigger checker (branch had zero check runs as of 2026-12-08T13:55Z)
