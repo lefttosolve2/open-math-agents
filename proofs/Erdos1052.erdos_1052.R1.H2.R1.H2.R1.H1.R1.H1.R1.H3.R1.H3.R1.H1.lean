@@ -1,6 +1,6 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_R1_H3_R1
 
-/-! Completes the odd-exponent minimum case of PR #41991. The proof excludes every possible minimum using the unitary product and ordinary-prime successor inequalities. The finite descent and collision lemma of @Pixelstorm44 are used in the lower-prime part. -/
+/-! Completes the odd-exponent minimum case of PR #41991. The proof excludes every possible minimum using the unitary product and ordinary-prime successor inequalities. The finite descent and collision lemma of  are used in the lower-prime part. -/
 
 /-
 # The three remaining least odd repeated primes in the thick 991 branch
@@ -120,7 +120,7 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H
 
 end OMA.OddMinimumCompletion
 
-/- Structural H1 of the least odd repeated prime reduction. The source uses the Graham predecessor bounds and smooth leaf sums from the registered C7/C11/C16 reductions. The lower-prime descent and collision argument are due to @Pixelstorm44, PR #41991. -/
+/- Structural H1 of the least odd repeated prime reduction. The source uses the Graham predecessor bounds and smooth leaf sums from the registered C7/C11/C16 reductions. The lower-prime descent and collision argument are due to , PR #41991. -/
 
 
 namespace OMA.Minimum37657
@@ -797,28 +797,7 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1 hiding H1 H2 H3 main
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1.Erdos1052C7
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1.Erdos1052C11
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
-private theorem collision {n z p q : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
-    (hz : z ∈ n.primeFactors) (hp : p ∈ n.primeFactors) (hne : z ≠ p)
-    (he : n.factorization p = 1) (hq : q.Prime) (hq2 : q ≠ 2)
-    (hqs : ¬ q^2 ∣ n) (hqp : q ∣ p+1) : ¬ q ∣ z^n.factorization z+1 := by
-  intro hd
-  have sub : ({z,p} : Finset ℕ) ⊆ n.primeFactors := by
-    intro t ht
-    simp only [Finset.mem_insert, Finset.mem_singleton] at ht
-    rcases ht with rfl | rfl
-    · exact hz
-    · exact hp
-  have hprod := Finset.prod_dvd_prod_of_subset ({z,p} : Finset ℕ) n.primeFactors
-    (fun t : ℕ => 1+t^n.factorization t) sub
-  rw [Finset.prod_pair hne, he, pow_one, prod_eq_two_mul hn] at hprod
-  have hdiv : q^2 ∣ 2*n := by
-    rw [pow_two]
-    exact (Nat.mul_dvd_mul (by simpa [Nat.add_comm] using hd : q ∣ 1+z^n.factorization z)
-      (by simpa [Nat.add_comm] using hqp : q ∣ 1+p)).trans hprod
-  have hcop : q.Coprime 2 := (Nat.coprime_primes hq Nat.prime_two).mpr hq2
-  exact hqs ((hcop.pow_left 2).dvd_of_dvd_mul_left hdiv)
+alias collision := OMA.Minimum37657.collision
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 3000000 in
@@ -1051,7 +1030,7 @@ theorem OMA.OddMinimumCompletion.case1 : OMA.OddMinimumCompletion.H1 := by
 
 /- The least repeated odd prime 7927 cannot have odd valuation in the physical
 hypotheses of H2. This specializes the Graham forest of the registered C7/C11/C16
-modules and uses the component collision from @Pixelstorm44 in PR 41991. -/
+modules and uses the component collision from  in PR 41991. -/
 namespace OMA.OddMinimum7927
 open Finset
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1.Erdos1052C7
@@ -1599,28 +1578,7 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1 hiding H1 H2 H3 main
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1.Erdos1052C7
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1.Erdos1052C11
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
-private theorem collision {n z p q : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
-    (hz : z ∈ n.primeFactors) (hp : p ∈ n.primeFactors) (hne : z ≠ p)
-    (he : n.factorization p = 1) (hq : q.Prime) (hq2 : q ≠ 2)
-    (hqs : ¬ q^2 ∣ n) (hqp : q ∣ p+1) : ¬ q ∣ z^n.factorization z+1 := by
-  intro hd
-  have sub : ({z,p} : Finset ℕ) ⊆ n.primeFactors := by
-    intro t ht
-    simp only [Finset.mem_insert, Finset.mem_singleton] at ht
-    rcases ht with rfl | rfl
-    · exact hz
-    · exact hp
-  have hprod := Finset.prod_dvd_prod_of_subset ({z,p} : Finset ℕ) n.primeFactors
-    (fun t : ℕ => 1+t^n.factorization t) sub
-  rw [Finset.prod_pair hne, he, pow_one, prod_eq_two_mul hn] at hprod
-  have hdiv : q^2 ∣ 2*n := by
-    rw [pow_two]
-    exact (Nat.mul_dvd_mul (by simpa [Nat.add_comm] using hd : q ∣ 1+z^n.factorization z)
-      (by simpa [Nat.add_comm] using hqp : q ∣ 1+p)).trans hprod
-  have hcop : q.Coprime 2 := (Nat.coprime_primes hq Nat.prime_two).mpr hq2
-  exact hqs ((hcop.pow_left 2).dvd_of_dvd_mul_left hdiv)
+alias collision := OMA.Minimum37657.collision
 
 /- An odd exponent at the repeated minimum 7927 consumes the simple prime 991.
 The statement uses the original unitary balance and only the indicated branch data. -/
@@ -1708,7 +1666,7 @@ theorem OMA.OddMinimumCompletion.case2 : OMA.OddMinimumCompletion.H2 := by
   exact (OMA.OddMinimum7927.impossible_minimum hn reps (fun p hp => (geo p hp).2) adm
     ((by decide : 20≤48).trans ha) d5 d19 d223 d991 d1783 small mem low odd).elim
 
-/- Solves the entire 8191 minimum case using the unitary balance and prime-leaf bounds. The finite descent argument comes from @Pixelstorm44 in PR #41991. -/
+/- Solves the entire 8191 minimum case using the unitary balance and prime-leaf bounds. The finite descent argument comes from  in PR #41991. -/
 
 /- Dyadic leaf products at the minimum 8191 and the exceptionally small seed 13313. -/
 namespace OMA.Minimum8191Leaves
@@ -2530,7 +2488,7 @@ theorem weights_out {m K K' : ℕ} {N P : Finset ℕ} (hP : ∀p∈P,p.Prime ∧
 end OMA.Minimum8191
 
 /- Physical connection to the least-odd-repeated-prime child of PR 41991.
-The two-component collision argument is the one used by @Pixelstorm44 in PR 41991. -/
+The two-component collision argument is the one used by  in PR 41991. -/
 namespace OMA.Minimum8191
 open Finset
 
@@ -2539,162 +2497,17 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1 hiding H1 H2 H3 main
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1.Erdos1052C7
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1.Erdos1052C11
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
-private theorem collision {n z p q : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
-    (hz : z ∈ n.primeFactors) (hp : p ∈ n.primeFactors) (hne : z ≠ p)
-    (he : n.factorization p = 1) (hq : q.Prime) (hq2 : q ≠ 2)
-    (hqs : ¬ q^2 ∣ n) (hqp : q ∣ p+1) : ¬ q ∣ z^n.factorization z+1 := by
-  intro hd
-  have sub : ({z,p} : Finset ℕ) ⊆ n.primeFactors := by
-    intro t ht
-    simp only [Finset.mem_insert, Finset.mem_singleton] at ht
-    rcases ht with rfl | rfl
-    · exact hz
-    · exact hp
-  have hprod := Finset.prod_dvd_prod_of_subset ({z,p} : Finset ℕ) n.primeFactors
-    (fun t : ℕ => 1+t^n.factorization t) sub
-  rw [Finset.prod_pair hne, he, pow_one, prod_eq_two_mul hn] at hprod
-  have hdiv : q^2 ∣ 2*n := by
-    rw [pow_two]
-    exact (Nat.mul_dvd_mul (by simpa [Nat.add_comm] using hd : q ∣ 1+z^n.factorization z)
-      (by simpa [Nat.add_comm] using hqp : q ∣ 1+p)).trans hprod
-  have hcop : q.Coprime 2 := (Nat.coprime_primes hq Nat.prime_two).mpr hq2
-  exact hqs ((hcop.pow_left 2).dvd_of_dvd_mul_left hdiv)
+alias collision := OMA.Minimum37657.collision
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 800000 in
-private theorem local_sieve {n z : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
-    (hS : ∀ p, p ∈ S ↔ p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n) (zmem : z ∈ n.primeFactors) (zlo : 1899 ≤ z)
-    (hbig : ∀ t ∈ S, 2622 ≤ t)
-    (hs : ∀ q : ℕ, q.Prime → q ∣ n → q < 1899 →
-      q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 7 ∨ q = 19 ∨ q = 31 ∨ q = 223 ∨ q = 991 ∨ q = 1783)
-    (h5 : 5 ∣ n) (h19 : 19 ∣ n) (h223 : 223 ∣ n) (h991 : 991 ∣ n) (h1783 : 1783 ∣ n) :
-    ∀ q : ℕ, q.Prime → q ≠ 2 → q < 1899 → q ∣ z^n.factorization z+1 →
-      (q = 19 ∨ q = 991 ∨ q = 1783) ∧ ¬ q^2 ∣ z^n.factorization z+1 := by
-  have nz := hn.2.ne'
-  have small {q : ℕ} (hq : q.Prime) (h2 : q ≠ 2) (hlt : q < 2622) : ¬ q^2 ∣ n :=
-    fun hd => Nat.not_le_of_gt hlt (hbig q ((hS q).mpr ⟨hq,h2,hd⟩))
-  have clashes {p q : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hlt : p < 1899) (hpdiv : p ∣ n)
-      (hq : q.Prime) (hq2 : q ≠ 2) (hqlt : q < 2622) (hsuc : q ∣ p+1) :
-      ¬ q ∣ z^n.factorization z+1 := by
-    have he := hp.factorization_pos_of_dvd nz hpdiv
-    have hne := small hp hp2 (hlt.trans (by decide : 1899 < 2622))
-    rw [hp.pow_dvd_iff_le_factorization nz] at hne
-    exact collision hn zmem (Nat.mem_primeFactors.mpr ⟨hp,hpdiv,nz⟩)
-      (by exact ne_of_gt (hlt.trans_le zlo)) (by clear * - he hne; omega) hq hq2 (small hq hq2 hqlt) hsuc
-  have component : z^n.factorization z+1 ∣ 2*n := by
-    rw [← prod_eq_two_mul hn, Nat.add_comm (z^n.factorization z) 1]
-    exact Finset.dvd_prod_of_mem _ zmem
-  intro q hq hq2 hlt hd
-  have hcop : q.Coprime 2 := (Nat.coprime_primes hq Nat.prime_two).mpr hq2
-  have hqn := hcop.dvd_of_dvd_mul_left (hd.trans component)
-  refine ⟨?_, fun h => small hq hq2 (hlt.trans (by decide : 1899<2622)) ((hcop.pow_left 2).dvd_of_dvd_mul_left (h.trans component))⟩
-  rcases hs q hq hqn hlt with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
-  · contradiction
-  · exact (clashes (by norm_num) (by decide) (by decide) h5 hq hq2 (by decide) (by decide) hd).elim
-  · exact (clashes (by norm_num) (by decide) (by decide) h19 hq hq2 (by decide) (by decide) hd).elim
-  · exact (clashes (by norm_num) (by decide) (by decide) h223 hq hq2 (by decide) (by decide) hd).elim
-  · simp
-  · exact (clashes (by norm_num) (by decide) (by decide) h991 hq hq2 (by decide) (by decide) hd).elim
-  · exact (clashes (by norm_num) (by decide) (by decide) h1783 hq hq2 (by decide) (by decide) hd).elim
-  · simp
-  · simp
+alias local_sieve := OMA.HighOddMinimum.local_sieve
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
-private theorem odd_parts : ∀ t ∈ ({19,991,1783,7927,8191,16381,37657,131071,228223} : Finset ℕ).powerset,
-    (∏ q ∈ t, q) ≤ 250100 → (∏ q ∈ t, q) ∈ ({1,19,991,1783,7927,8191,16381,18829,33877,37657,131071,150613,155629,228223} : Finset ℕ) := by decide
+alias odd_parts := OMA.HighOddMinimum.odd_parts
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
-private theorem next_primes : ∀ v ∈ ({1,19,991,1783,7927,8191,16381,18829,33877,37657,131071,150613,155629,228223} : Finset ℕ), ∀ j ∈ Finset.range 18,
-    let p := 2^j*v-1
-    1899 ≤ p → p < 250100 → p ∈ ({7927,8191,16381,37657,131071,228223} : Finset ℕ) ∨ ∃ d ∈ ({2,3,5,7,11,13,17,19,23,71,83,167,181,317} : Finset ℕ), 1 < d ∧ d < p ∧ d ∣ p := by decide
+alias next_primes := OMA.HighOddMinimum.next_primes
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
-private theorem closed_step {p : ℕ} (hp : p.Prime) (hlo : 1899 ≤ p) (hhi : p < 250100)
-    (hodd : ∀ q : ℕ, q.Prime → q ≠ 2 → q ∣ p+1 → q ∈ ({19,991,1783,7927,8191,16381,37657,131071,228223} : Finset ℕ) ∧ ¬ q^2 ∣ p+1) :
-    p ∈ ({7927,8191,16381,37657,131071,228223} : Finset ℕ) := by
-  obtain ⟨j,v,hv,hj⟩ := Nat.exists_eq_two_pow_mul_odd (Nat.succ_ne_zero p)
-  change p+1 = 2^j*v at hj
-  have vdiv : v ∣ p+1 := by rw [hj]; exact dvd_mul_left .. 
-  have sub : v.primeFactors ⊆ ({19,991,1783,7927,8191,16381,37657,131071,228223} : Finset ℕ) := by
-    intro q hq
-    obtain ⟨qp,qd,_⟩ := Nat.mem_primeFactors.mp hq
-    have q2 : q ≠ 2 := fun he => hv.not_two_dvd_nat (he ▸ qd)
-    exact (hodd q qp q2 (qd.trans vdiv)).1
-  have sq : Squarefree v := Nat.squarefree_iff_prime_squarefree.mpr (by
-    intro q qp qsq
-    have qd := (dvd_mul_right q q).trans qsq
-    have q2 : q ≠ 2 := fun he => hv.not_two_dvd_nat (he ▸ qd)
-    exact (hodd q qp q2 (qd.trans vdiv)).2 (by simpa [pow_two] using qsq.trans vdiv))
-  have prod_eq := Nat.prod_primeFactors_of_squarefree sq
-  have hvl : v ≤ 250100 := (Nat.le_of_dvd (Nat.succ_pos p) vdiv).trans hhi
-  have vin := odd_parts _ (Finset.mem_powerset.mpr sub)
-  rw [prod_eq] at vin
-  have jlt : j < 18 := by
-    by_contra! h
-    have htwo := Nat.pow_le_pow_right (by decide : 0 < 2) h
-    have hdiv : 2^j ∣ p+1 := by rw [hj]; exact dvd_mul_right .. 
-    have hbound := Nat.le_of_dvd (Nat.succ_pos p) hdiv
-    norm_num at htwo
-    clear * - hbound htwo hhi
-    omega
-  have e : 2^j*v-1 = p := by clear * - hj; omega
-  have hh := next_primes v (vin hvl) j (Finset.mem_range.mpr jlt)
-  dsimp only at hh
-  rw [e] at hh
-  rcases hh hlo hhi with hout | ⟨d,_,h1,h2,hd⟩
-  · exact hout
-  · rcases (Nat.dvd_prime hp).mp hd with h | h
-    · exact (Nat.ne_of_gt h1 h).elim
-    · exact (Nat.ne_of_lt h2 h).elim
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
-private theorem descent {n z : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
-    (hS : ∀ p, p ∈ S ↔ p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n)
-    (hbig : ∀ t ∈ S, 2622 ≤ t) (hmin : ∀ t ∈ S, z ≤ t) (hzb : z < 250100)
-    (hs : ∀ q : ℕ, q.Prime → q ∣ n → q < 1899 →
-      q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 7 ∨ q = 19 ∨ q = 31 ∨ q = 223 ∨ q = 991 ∨ q = 1783)
-    (h5 : 5 ∣ n) (h19 : 19 ∣ n) (h223 : 223 ∣ n) (h991 : 991 ∣ n) (h1783 : 1783 ∣ n) :
-    ∀ p : ℕ, p.Prime → p ∣ n → 1899 ≤ p → p ≤ z → Odd (n.factorization p) →
-      p ∈ ({7927,8191,16381,37657,131071,228223} : Finset ℕ) := by
-  have nz := hn.2.ne'
-  intro p
-  induction p using Nat.strong_induction_on with
-  | h p ih =>
-    intro hp hpn hlo hpz he
-    have pm := Nat.mem_primeFactors.mpr ⟨hp,hpn,nz⟩
-    have ls := local_sieve hn hS pm hlo hbig hs h5 h19 h223 h991 h1783
-    have suc : p+1 ∣ p^n.factorization p+1 := by simpa using he.nat_add_dvd_pow_add_pow p 1
-    have comp : p^n.factorization p+1 ∣ 2*n := by
-      rw [← prod_eq_two_mul hn,Nat.add_comm (p^n.factorization p) 1]
-      exact Finset.dvd_prod_of_mem _ pm
-    apply closed_step hp hlo (hpz.trans_lt hzb)
-    intro q hq h2 hd
-    have cop : q.Coprime 2 := (Nat.coprime_primes hq Nat.prime_two).mpr h2
-    have hqn := cop.dvd_of_dvd_mul_left ((hd.trans suc).trans comp)
-    have po := Nat.odd_iff.mp (hp.odd_of_ne_two (ne_of_gt (lt_of_lt_of_le (by decide : 2 < 1899) hlo)))
-    have qo := Nat.odd_iff.mp (hq.odd_of_ne_two h2)
-    have qle := Nat.le_of_dvd (Nat.succ_pos p) hd
-    have qne : q ≠ p := by
-      rintro rfl
-      have h1 := (Nat.dvd_add_right (dvd_refl q)).mp hd
-      exact (Nat.not_le_of_gt hq.one_lt) (Nat.le_of_dvd (by decide : 0 < 1) h1)
-    have qlt : q < p := by clear * - qle po qo qne; omega
-    have sq : ¬ q^2 ∣ n := fun h => (Nat.not_le_of_gt (qlt.trans_le hpz))
-      (hmin q ((hS q).mpr ⟨hq,h2,h⟩))
-    refine ⟨?_,fun hh => sq ((cop.pow_left 2).dvd_of_dvd_mul_left ((hh.trans suc).trans comp))⟩
-    by_cases small : q < 1899
-    · rcases (ls q hq h2 small (hd.trans suc)).1 with rfl | rfl | rfl <;> decide
-    · have qe := hq.factorization_pos_of_dvd nz hqn
-      rw [hq.pow_dvd_iff_le_factorization nz] at sq
-      have one : n.factorization q = 1 := by clear * - qe sq; omega
-      have mem := ih q qlt hq hqn (Nat.le_of_not_gt small) (qlt.le.trans hpz) (one ▸ odd_one)
-      exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (Finset.mem_insert_of_mem mem))
+alias closed_step := OMA.HighOddMinimum.closed_step
 
+alias descent := OMA.HighOddMinimum.descent
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 3000000 in
@@ -2887,7 +2700,6 @@ least 622477. An explicit bound for the remaining smooth reciprocal mass
 then contradicts the physical product equation in both cases.
 The smooth-mass and predecessor arguments use the registered Erdos1052C7,
 C9, C11 and C16 reductions. The small-prime descent is adapted from
-@Pixelstorm44's PR 41991. This proof uses the full original H4 quantifiers.
 -/
 
 namespace OMA.Minimum16381
@@ -3799,162 +3611,17 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1 hiding H1 H2 H3 main
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1.Erdos1052C7
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1.Erdos1052C11
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
-private theorem collision {n z p q : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
-    (hz : z ∈ n.primeFactors) (hp : p ∈ n.primeFactors) (hne : z ≠ p)
-    (he : n.factorization p = 1) (hq : q.Prime) (hq2 : q ≠ 2)
-    (hqs : ¬ q^2 ∣ n) (hqp : q ∣ p+1) : ¬ q ∣ z^n.factorization z+1 := by
-  intro hd
-  have sub : ({z,p} : Finset ℕ) ⊆ n.primeFactors := by
-    intro t ht
-    simp only [Finset.mem_insert, Finset.mem_singleton] at ht
-    rcases ht with rfl | rfl
-    · exact hz
-    · exact hp
-  have hprod := Finset.prod_dvd_prod_of_subset ({z,p} : Finset ℕ) n.primeFactors
-    (fun t : ℕ => 1+t^n.factorization t) sub
-  rw [Finset.prod_pair hne, he, pow_one, prod_eq_two_mul hn] at hprod
-  have hdiv : q^2 ∣ 2*n := by
-    rw [pow_two]
-    exact (Nat.mul_dvd_mul (by simpa [Nat.add_comm] using hd : q ∣ 1+z^n.factorization z)
-      (by simpa [Nat.add_comm] using hqp : q ∣ 1+p)).trans hprod
-  have hcop : q.Coprime 2 := (Nat.coprime_primes hq Nat.prime_two).mpr hq2
-  exact hqs ((hcop.pow_left 2).dvd_of_dvd_mul_left hdiv)
+alias collision := OMA.Minimum37657.collision
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
-private theorem local_sieve {n z : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
-    (hS : ∀ p, p ∈ S ↔ p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n) (zmem : z ∈ n.primeFactors) (zlo : 1899 ≤ z)
-    (hbig : ∀ t ∈ S, 2622 ≤ t)
-    (hs : ∀ q : ℕ, q.Prime → q ∣ n → q < 1899 →
-      q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 7 ∨ q = 19 ∨ q = 31 ∨ q = 223 ∨ q = 991 ∨ q = 1783)
-    (h5 : 5 ∣ n) (h19 : 19 ∣ n) (h223 : 223 ∣ n) (h991 : 991 ∣ n) (h1783 : 1783 ∣ n) :
-    ∀ q : ℕ, q.Prime → q ≠ 2 → q < 1899 → q ∣ z^n.factorization z+1 →
-      (q = 19 ∨ q = 991 ∨ q = 1783) ∧ ¬ q^2 ∣ z^n.factorization z+1 := by
-  have nz := hn.2.ne'
-  have small {q : ℕ} (hq : q.Prime) (h2 : q ≠ 2) (hlt : q < 2622) : ¬ q^2 ∣ n :=
-    fun hd => Nat.not_le_of_gt hlt (hbig q ((hS q).mpr ⟨hq,h2,hd⟩))
-  have clashes {p q : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hlt : p < 1899) (hpdiv : p ∣ n)
-      (hq : q.Prime) (hq2 : q ≠ 2) (hqlt : q < 2622) (hsuc : q ∣ p+1) :
-      ¬ q ∣ z^n.factorization z+1 := by
-    have he := hp.factorization_pos_of_dvd nz hpdiv
-    have hne := small hp hp2 (hlt.trans (by decide : 1899 < 2622))
-    rw [hp.pow_dvd_iff_le_factorization nz] at hne
-    exact collision hn zmem (Nat.mem_primeFactors.mpr ⟨hp,hpdiv,nz⟩)
-      (by exact ne_of_gt (hlt.trans_le zlo)) (by clear * - he hne; omega) hq hq2 (small hq hq2 hqlt) hsuc
-  have component : z^n.factorization z+1 ∣ 2*n := by
-    rw [← prod_eq_two_mul hn, Nat.add_comm (z^n.factorization z) 1]
-    exact Finset.dvd_prod_of_mem _ zmem
-  intro q hq hq2 hlt hd
-  have hcop : q.Coprime 2 := (Nat.coprime_primes hq Nat.prime_two).mpr hq2
-  have hqn := hcop.dvd_of_dvd_mul_left (hd.trans component)
-  refine ⟨?_, fun h => small hq hq2 (hlt.trans (by decide : 1899<2622)) ((hcop.pow_left 2).dvd_of_dvd_mul_left (h.trans component))⟩
-  rcases hs q hq hqn hlt with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
-  · contradiction
-  · exact (clashes (by norm_num) (by decide) (by decide) h5 hq hq2 (by decide) (by decide) hd).elim
-  · exact (clashes (by norm_num) (by decide) (by decide) h19 hq hq2 (by decide) (by decide) hd).elim
-  · exact (clashes (by norm_num) (by decide) (by decide) h223 hq hq2 (by decide) (by decide) hd).elim
-  · simp
-  · exact (clashes (by norm_num) (by decide) (by decide) h991 hq hq2 (by decide) (by decide) hd).elim
-  · exact (clashes (by norm_num) (by decide) (by decide) h1783 hq hq2 (by decide) (by decide) hd).elim
-  · simp
-  · simp
+alias local_sieve := OMA.HighOddMinimum.local_sieve
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
-private theorem odd_parts : ∀ t ∈ ({19,991,1783,7927,8191,16381,37657,131071,228223} : Finset ℕ).powerset,
-    (∏ q ∈ t, q) ≤ 250100 → (∏ q ∈ t, q) ∈ ({1,19,991,1783,7927,8191,16381,18829,33877,37657,131071,150613,155629,228223} : Finset ℕ) := by decide
+alias odd_parts := OMA.HighOddMinimum.odd_parts
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
-private theorem next_primes : ∀ v ∈ ({1,19,991,1783,7927,8191,16381,18829,33877,37657,131071,150613,155629,228223} : Finset ℕ), ∀ j ∈ Finset.range 18,
-    let p := 2^j*v-1
-    1899 ≤ p → p < 250100 → p ∈ ({7927,8191,16381,37657,131071,228223} : Finset ℕ) ∨ ∃ d ∈ ({2,3,5,7,11,13,17,19,23,71,83,167,181,317} : Finset ℕ), 1 < d ∧ d < p ∧ d ∣ p := by decide
+alias next_primes := OMA.HighOddMinimum.next_primes
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
-private theorem closed_step {p : ℕ} (hp : p.Prime) (hlo : 1899 ≤ p) (hhi : p < 250100)
-    (hodd : ∀ q : ℕ, q.Prime → q ≠ 2 → q ∣ p+1 → q ∈ ({19,991,1783,7927,8191,16381,37657,131071,228223} : Finset ℕ) ∧ ¬ q^2 ∣ p+1) :
-    p ∈ ({7927,8191,16381,37657,131071,228223} : Finset ℕ) := by
-  obtain ⟨j,v,hv,hj⟩ := Nat.exists_eq_two_pow_mul_odd (Nat.succ_ne_zero p)
-  change p+1 = 2^j*v at hj
-  have vdiv : v ∣ p+1 := by rw [hj]; exact dvd_mul_left .. 
-  have sub : v.primeFactors ⊆ ({19,991,1783,7927,8191,16381,37657,131071,228223} : Finset ℕ) := by
-    intro q hq
-    obtain ⟨qp,qd,_⟩ := Nat.mem_primeFactors.mp hq
-    have q2 : q ≠ 2 := fun he => hv.not_two_dvd_nat (he ▸ qd)
-    exact (hodd q qp q2 (qd.trans vdiv)).1
-  have sq : Squarefree v := Nat.squarefree_iff_prime_squarefree.mpr (by
-    intro q qp qsq
-    have qd := (dvd_mul_right q q).trans qsq
-    have q2 : q ≠ 2 := fun he => hv.not_two_dvd_nat (he ▸ qd)
-    exact (hodd q qp q2 (qd.trans vdiv)).2 (by simpa [pow_two] using qsq.trans vdiv))
-  have prod_eq := Nat.prod_primeFactors_of_squarefree sq
-  have hvl : v ≤ 250100 := (Nat.le_of_dvd (Nat.succ_pos p) vdiv).trans hhi
-  have vin := odd_parts _ (Finset.mem_powerset.mpr sub)
-  rw [prod_eq] at vin
-  have jlt : j < 18 := by
-    by_contra! h
-    have htwo := Nat.pow_le_pow_right (by decide : 0 < 2) h
-    have hdiv : 2^j ∣ p+1 := by rw [hj]; exact dvd_mul_right .. 
-    have hbound := Nat.le_of_dvd (Nat.succ_pos p) hdiv
-    norm_num at htwo
-    clear * - hbound htwo hhi
-    omega
-  have e : 2^j*v-1 = p := by clear * - hj; omega
-  have hh := next_primes v (vin hvl) j (Finset.mem_range.mpr jlt)
-  dsimp only at hh
-  rw [e] at hh
-  rcases hh hlo hhi with hout | ⟨d,_,h1,h2,hd⟩
-  · exact hout
-  · rcases (Nat.dvd_prime hp).mp hd with h | h
-    · exact (Nat.ne_of_gt h1 h).elim
-    · exact (Nat.ne_of_lt h2 h).elim
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
-private theorem descent {n z : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
-    (hS : ∀ p, p ∈ S ↔ p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n)
-    (hbig : ∀ t ∈ S, 2622 ≤ t) (hmin : ∀ t ∈ S, z ≤ t) (hzb : z < 250100)
-    (hs : ∀ q : ℕ, q.Prime → q ∣ n → q < 1899 →
-      q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 7 ∨ q = 19 ∨ q = 31 ∨ q = 223 ∨ q = 991 ∨ q = 1783)
-    (h5 : 5 ∣ n) (h19 : 19 ∣ n) (h223 : 223 ∣ n) (h991 : 991 ∣ n) (h1783 : 1783 ∣ n) :
-    ∀ p : ℕ, p.Prime → p ∣ n → 1899 ≤ p → p ≤ z → Odd (n.factorization p) →
-      p ∈ ({7927,8191,16381,37657,131071,228223} : Finset ℕ) := by
-  have nz := hn.2.ne'
-  intro p
-  induction p using Nat.strong_induction_on with
-  | h p ih =>
-    intro hp hpn hlo hpz he
-    have pm := Nat.mem_primeFactors.mpr ⟨hp,hpn,nz⟩
-    have ls := local_sieve hn hS pm hlo hbig hs h5 h19 h223 h991 h1783
-    have suc : p+1 ∣ p^n.factorization p+1 := by simpa using he.nat_add_dvd_pow_add_pow p 1
-    have comp : p^n.factorization p+1 ∣ 2*n := by
-      rw [← prod_eq_two_mul hn,Nat.add_comm (p^n.factorization p) 1]
-      exact Finset.dvd_prod_of_mem _ pm
-    apply closed_step hp hlo (hpz.trans_lt hzb)
-    intro q hq h2 hd
-    have cop : q.Coprime 2 := (Nat.coprime_primes hq Nat.prime_two).mpr h2
-    have hqn := cop.dvd_of_dvd_mul_left ((hd.trans suc).trans comp)
-    have po := Nat.odd_iff.mp (hp.odd_of_ne_two (ne_of_gt (lt_of_lt_of_le (by decide : 2 < 1899) hlo)))
-    have qo := Nat.odd_iff.mp (hq.odd_of_ne_two h2)
-    have qle := Nat.le_of_dvd (Nat.succ_pos p) hd
-    have qne : q ≠ p := by
-      rintro rfl
-      have h1 := (Nat.dvd_add_right (dvd_refl q)).mp hd
-      exact (Nat.not_le_of_gt hq.one_lt) (Nat.le_of_dvd (by decide : 0 < 1) h1)
-    have qlt : q < p := by clear * - qle po qo qne; omega
-    have sq : ¬ q^2 ∣ n := fun h => (Nat.not_le_of_gt (qlt.trans_le hpz))
-      (hmin q ((hS q).mpr ⟨hq,h2,h⟩))
-    refine ⟨?_,fun hh => sq ((cop.pow_left 2).dvd_of_dvd_mul_left ((hh.trans suc).trans comp))⟩
-    by_cases small : q < 1899
-    · rcases (ls q hq h2 small (hd.trans suc)).1 with rfl | rfl | rfl <;> decide
-    · have qe := hq.factorization_pos_of_dvd nz hqn
-      rw [hq.pow_dvd_iff_le_factorization nz] at sq
-      have one : n.factorization q = 1 := by clear * - qe sq; omega
-      have mem := ih q qlt hq hqn (Nat.le_of_not_gt small) (qlt.le.trans hpz) (one ▸ odd_one)
-      exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (Finset.mem_insert_of_mem mem))
+alias closed_step := OMA.HighOddMinimum.closed_step
 
+alias descent := OMA.HighOddMinimum.descent
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 3000000 in
