@@ -158,13 +158,13 @@ lemma mo317312_subdiff_pos_of_growth {n : ℕ} {C : Set (EuclideanSpace ℝ (Fin
             Filter.principal {p : ℝ × EuclideanSpace ℝ (Fin n) | x + p.1 • p.2 ∈ C}) := by
         refine Filter.inter_mem_inf ?_ ?_
         · have hIoo : Set.Ioo (0 : ℝ) t₀ ∈ 𝓝[Set.Ioi 0] 0 := by
-          rw [Metric.mem_nhdsWithin_iff]
-          refine ⟨t₀, ht₀pos, fun z hz => ?_⟩
-          rw [Set.mem_inter_iff, Metric.mem_ball, dist_zero_right, Real.norm_eq_abs] at hz
-          refine ⟨hz.2, ?_⟩
-          have hz1 := hz.1
-          rw [abs_of_pos hz.2] at hz1
-          exact hz1
+            rw [Metric.mem_nhdsWithin_iff]
+            refine ⟨t₀, ht₀pos, fun z hz => ?_⟩
+            rw [Set.mem_inter_iff, Metric.mem_ball, dist_zero_right, Real.norm_eq_abs] at hz
+            refine ⟨hz.2, ?_⟩
+            have hz1 := hz.1
+            rw [abs_of_pos hz.2] at hz1
+            exact hz1
         exact Filter.prod_mem_prod hIoo (Metric.ball_mem_nhds d (by positivity))
         · exact Filter.mem_principal_self
             {p : ℝ × EuclideanSpace ℝ (Fin n) | x + p.1 • p.2 ∈ C}
