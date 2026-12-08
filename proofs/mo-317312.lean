@@ -6,6 +6,7 @@ import OMAStatements.S_mo_317312
 -- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
 
 open OMA.S_mo_317312
+open scoped Topology
 
 /-! ### Part 1 -/
 
@@ -64,11 +65,8 @@ lemma mo317312_localMinOn_of_subdiff {n : ℕ} {C : Set (EuclideanSpace ℝ (Fin
     have h0 := hsub y hy
     have hzi : inner ℝ (0 : EuclideanSpace ℝ (Fin n)) (y - x) = 0 := inner_zero_left _
     linarith
-  have hCmem : C ∈ 𝓝[C] x := by
-    rw [nhdsWithin_def]
-    have h : (Set.univ : Set (EuclideanSpace ℝ (Fin n))) ∩ C ∈ 𝓝 x ⊓ 𝓟 C :=
-      Filter.inter_mem Filter.univ_mem (Filter.mem_principal_self C)
-    rwa [Set.univ_inter] at h
+  have hCmem : C ∈ 𝓝[C] x :=
+    Filter.inter_mem Filter.univ_mem (Filter.mem_principal_self C)
   rw [IsLocalMinOn, IsMinFilter]
   exact Filter.eventually_of_mem hCmem (fun z hz => hglob z hz)
 
@@ -88,19 +86,22 @@ lemma mo317312_secondSubderiv_nonneg {n : ℕ} {C : Set (EuclideanSpace ℝ (Fin
         {p : ℝ × EuclideanSpace ℝ (Fin n) | x + p.1 • p.2 ∈ C}) ∈
         ((nhdsWithin (0 : ℝ) (Set.Ioi 0) ×ˢ nhds d) ⊓
           Filter.principal {p : ℝ × EuclideanSpace ℝ (Fin n) | x + p.1 • p.2 ∈ C}) := by
-      refine Filter.inter_mem ?_ (Filter.mem_principal_self _)
-      exact Filter.prod_mem_prod self_mem_nhdsWithin Filter.univ_mem
+      refine Filter.inter_mem ?_ ?_
+      · exact Filter.prod_mem_prod self_mem_nhdsWithin Filter.univ_mem
+      · exact Filter.mem_principal_self
+          {p : ℝ × EuclideanSpace ℝ (Fin n) | x + p.1 • p.2 ∈ C}
     refine Filter.eventually_of_mem hQmem ?_
     rintro ⟨t, v⟩ ⟨⟨ht, -⟩, hvC⟩
     have htpos : 0 < t := ht
     have hyC : x + t • v ∈ C := hvC
     have hsub' := hsub (x + t • v) hyC
-    have hsm : inner ℝ g (t • v) = t * inner ℝ g v := by
-      rw [inner_smul_right]; ring
+    have hsm : inner ℝ g (t • v) = t * inner ℝ g v := inner_smul_right g v t
     have hden : 0 < t ^ 2 / 2 := by positivity
     have hnum : 0 ≤ f (x + t • v) - f x - t * inner ℝ g v := by
       have hkey : f x + t * inner ℝ g v ≤ f (x + t • v) := by
-        rw [← hsm]; exact hsub'
+        have hsub'' : f x + inner ℝ g (t • v) ≤ f (x + t • v) := by
+          simpa [add_sub_cancel_left] using hsub'
+        rwa [hsm] at hsub''
       linarith
     have hreal : (0 : ℝ) ≤ (f (x + t • v) - f x - t * inner ℝ g v) / (t ^ 2 / 2) :=
       div_nonneg hnum hden.le
@@ -119,9 +120,8 @@ lemma mo317312_subdiff_pos_of_growth {n : ℕ} {C : Set (EuclideanSpace ℝ (Fin
   constructor
   · -- 0 ∈ subdiff: growth ⟹ local min ⟹ (Part 1) global min ⟹ 0 is a subgradient
     have hlocmin : IsLocalMinOn f C x := by
-      have hCmem : (Metric.ball x (δ / 2) ∩ C) ∈ 𝓝[C] x := by
-        rw [nhdsWithin_def]
-        exact Filter.inter_mem (Metric.ball_mem_nhds x (δ / 2) (by positivity))
+      have hCmem : (Metric.ball x (δ / 2) ∩ C) ∈ 𝓝[C] x :=
+        Filter.inter_mem (Metric.ball_mem_nhds x (by positivity))
           (Filter.mem_principal_self C)
       rw [IsLocalMinOn, IsMinFilter]
       refine Filter.eventually_of_mem hCmem ?_
@@ -155,7 +155,7 @@ lemma mo317312_subdiff_pos_of_growth {n : ℕ} {C : Set (EuclideanSpace ℝ (Fin
           ((nhdsWithin (0 : ℝ) (Set.Ioi 0) ×ˢ nhds d) ⊓
             Filter.principal {p : ℝ × EuclideanSpace ℝ (Fin n) | x + p.1 • p.2 ∈ C}) := by
         refine Filter.inter_mem ?_ ?_
-        · refine Filter.prod_mem_prod ?_ (Metric.ball_mem_nhds d (‖d‖ / 2) (by positivity))
+        · refine Filter.prod_mem_prod ?_ (Metric.ball_mem_nhds d (by positivity))
           have hsub : Set.Ioo (0 : ℝ) t₀ ⊆ Set.Ioi (0 : ℝ) := fun z hz => hz.1
           exact Filter.mem_nhdsWithin_of_mem_nhdsWithin (Filter.eventually_of_mem
             (Metric.ball_mem_nhds (0 : ℝ) t₀ (by positivity)) (fun z hz => ⟨hz, hsub hz⟩))
@@ -283,7 +283,7 @@ lemma mo317312_extract_bound {n : ℕ} {C : Set (EuclideanSpace ℝ (Fin n))}
   have htin : t' ∈ Metric.ball (0 : ℝ) t₀ := by
     rw [Metric.mem_ball, dist_zero_right, Real.norm_eq_abs, abs_of_pos ht1]
     exact ht2
-  have hmemU : (t', v) ∈ U := hU2 ⟨htin, ht1⟩
+  have hmemU : t' ∈ U := hU2 ⟨htin, ht1⟩
   have hmem : (t', v) ∈ U ×ˢ V := ⟨hmemU, hV2 hv⟩
   have hmem2 : (t', v) ∈ s := hUV hmem
   have hmem3 : (t', v) ∈ t := htS hC
@@ -331,7 +331,7 @@ lemma mo317312_growth_of_subdiff_pos {n : ℕ} {C : Set (EuclideanSpace ℝ (Fin
     have hsphereEmpty : (Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1) = ∅ := by
       apply Set.eq_empty_of_subset_empty
       intro z hz
-      have hmem := htcov _ hz
+      have hmem := htcov hz
       rw [Set.mem_iUnion₂] at hmem
       obtain ⟨i, hi, -⟩ := hmem
       rw [htEmpty] at hi
@@ -352,18 +352,18 @@ lemma mo317312_growth_of_subdiff_pos {n : ℕ} {C : Set (EuclideanSpace ℝ (Fin
       exact absurd hunit (Set.notMem_empty _)
   case pos =>
     obtain ⟨i₀, hi₀⟩ := hne
-    have himg₀ : (t.image t₀f).Nonempty := hne.image _
-    have himgε : (t.image εf).Nonempty := hne.image _
+    have himg₀ : (t.image t₀f).Nonempty := Finset.Nonempty.image hne _
+    have himgε : (t.image εf).Nonempty := Finset.Nonempty.image hne _
     set T0 := (t.image t₀f).min' himg₀ with hT0def
     set eps := (t.image εf).min' himgε with hepsdef
     have hT0pos : 0 < T0 := by
       rw [hT0def]
-      exact Finset.lt_min'_iff.mpr (fun z hz => by
+      exact (Finset.lt_min'_iff _ himg₀).mpr (fun z hz => by
         obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hz
         exact (hb i).1)
     have hepspos : 0 < eps := by
       rw [hepsdef]
-      exact Finset.lt_min'_iff.mpr (fun z hz => by
+      exact (Finset.lt_min'_iff _ himgε).mpr (fun z hz => by
         obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hz
         exact (hb i).2.2.1)
     refine ⟨eps, hepspos, min T0 1, lt_min hT0pos zero_lt_one, ?_⟩
@@ -377,7 +377,7 @@ lemma mo317312_growth_of_subdiff_pos {n : ℕ} {C : Set (EuclideanSpace ℝ (Fin
         rw [Metric.mem_sphere, dist_eq_norm, sub_zero]
         rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr htpos)]
         exact inv_mul_cancel₀ hynz
-      have hmem := htcov _ hv
+      have hmem := htcov hv
       rw [Set.mem_iUnion₂] at hmem
       obtain ⟨i, hi, hvi⟩ := hmem
       rw [Metric.mem_ball] at hvi
