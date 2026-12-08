@@ -1,0 +1,9 @@
+n=10 posets 2420000/2567284 pairs=727831 sieved=1009 sieveNT=0 star=107995 naive=7 hyp=2  23s (0.0 ms/poset)
+n=10 posets 2440000/2567284 pairs=1597000 sieved=1476 sieveNT=0 star=186357 naive=7 hyp=2  44s (0.0 ms/poset)
+n=10 posets 2460000/2567284 pairs=2468226 sieved=3492 sieveNT=0 star=259150 naive=7 hyp=2  62s (0.0 ms/poset)
+n=10 posets 2480000/2567284 pairs=3283998 sieved=5887 sieveNT=0 star=333336 naive=7 hyp=2  77s (0.0 ms/poset)
+n=10 posets 2500000/2567284 pairs=3974375 sieved=8981 sieveNT=0 star=402598 naive=16 hyp=6  93s (0.0 ms/poset)
+n=10 posets 2520000/2567284 pairs=4864092 sieved=11892 sieveNT=0 star=500253 naive=16 hyp=6  111s (0.0 ms/poset)
+n=10 posets 2540000/2567284 pairs=5799045 sieved=12194 sieveNT=0 star=584692 naive=16 hyp=6  128s (0.1 ms/poset)
+n=10 posets 2560000/2567284 pairs=6410427 sieved=15854 sieveNT=0 star=662349 naive=29 hyp=8  143s (0.1 ms/poset)
+DONE {"c2_bad": 0, "c3_bad": 0, "counter": 0, "gamma_pass": 257372, "hist_cap": 6701222, "hyp": 22, "hyp_ok": 22, "naive": 63, "naive_C_nontower": 0, "naive_C_tower": 63, "naive_nontower": 0, "pairs": 6609514, "posets": 2567284, "shapes": {"chain2": 13, "empty": 28, "pt": 22}, "sieve_all_pass": 18463, "sieve_all_pass_nontower": 0, "sieve_all_pass_tower": 0, "star_pass": 681191}

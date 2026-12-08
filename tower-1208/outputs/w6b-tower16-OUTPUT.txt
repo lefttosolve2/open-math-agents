@@ -1,0 +1,22 @@
+m= 1 towers=  1 naive Q=  1
+m= 2 towers=  1 naive Q=  2
+m= 3 towers=  2 naive Q=  3
+m= 4 towers=  3 naive Q=  4
+m= 5 towers=  4 naive Q=  6
+m= 6 towers=  6 naive Q=  9
+m= 7 towers=  9 naive Q= 13
+m= 8 towers= 13 naive Q= 19
+m= 9 towers= 19 naive Q= 28
+m=10 towers= 28 naive Q= 41
+m=11 towers= 41 naive Q= 60
+m=12 towers= 60 naive Q= 88
+m=13 towers= 88 naive Q=129
+m=14 towers=129 naive Q=189
+m=15 towers=189 naive Q=277
+m=16 towers=277 naive Q=406
+TOTALS {'towers': 870, 'pairs': 17365, 'naive': 1275, 'naive_tower': 1275, 'T2bad': 0, 'hyp': 0}
+faces (m, #towers, #naive Q over tower bases):
+{"1": [1, 1], "2": [1, 2], "3": [2, 3], "4": [3, 4], "5": [4, 6], "6": [6, 9], "7": [9, 13], "8": [13, 19], "9": [19, 28], "10": [28, 41], "11": [41, 60], "12": [60, 88], "13": [88, 129], "14": [129, 189], "15": [189, 277], "16": [277, 406]}
+A000930: [1, 1, 1, 2, 3, 4, 6, 9, 13, 19, 28, 41, 60, 88, 129, 189, 277]
+expected: #towers(m)=A(m);  #naive over tower bases = A(m-2) [chain2 branch] + A(m) [D=empty]
+identity holds for m=3..16: True

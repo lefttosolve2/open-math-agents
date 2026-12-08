@@ -1,0 +1,27 @@
+tight posets examined (n<=9 exhaustive; n=10,11,13 witness bins): 203
+central set Z = elements comparable to all others
+mismatch |Z| != n - 3*(#V3 blocks): 0
+residual (Q minus Z) not V3^k: 0
+residual block multisets by n:
+   (3, (3,)) 1
+   (4, (3,)) 2
+   (5, (3,)) 3
+   (6, (3,)) 4
+   (6, (3, 3)) 1
+   (7, (3,)) 5
+   (7, (3, 3)) 3
+   (8, (3,)) 6
+   (8, (3, 3)) 6
+   (9, (3,)) 7
+   (9, (3, 3)) 10
+   (9, (3, 3, 3)) 1
+   (10, (3,)) 8
+   (10, (3, 3)) 15
+   (10, (3, 3, 3)) 4
+   (11, (3,)) 9
+   (11, (3, 3)) 21
+   (11, (3, 3, 3)) 10
+   (13, (3,)) 11
+   (13, (3, 3)) 36
+   (13, (3, 3, 3)) 35
+   (13, (3, 3, 3, 3)) 5

@@ -1,0 +1,13 @@
+n=2 {"V1": 1, "V1_nontower": 1, "V2": 0, "V2_nontower": 0, "ideals": 5, "ideals_band": 3, "ideals_sieved": 3, "posets": 2, "principals": 3, "principals_sieved": 2, "towers": 1}  0s
+   V1 counterexamples: [(0, (0, 0))]
+n=3 {"V1": 0, "V1_nontower": 0, "V2": 0, "V2_nontower": 0, "ideals": 23, "ideals_band": 10, "ideals_sieved": 6, "posets": 5, "principals": 7, "principals_sieved": 2, "towers": 2}  0s
+n=4 {"V1": 0, "V1_nontower": 0, "V2": 0, "V2_nontower": 0, "ideals": 119, "ideals_band": 47, "ideals_sieved": 17, "posets": 16, "principals": 20, "principals_sieved": 4, "towers": 3}  0s
+n=5 {"V1": 0, "V1_nontower": 0, "V2": 0, "V2_nontower": 0, "ideals": 703, "ideals_band": 220, "ideals_sieved": 38, "posets": 63, "principals": 70, "principals_sieved": 7, "towers": 4}  0s
+n=6 {"V1": 0, "V1_nontower": 0, "V2": 0, "V2_nontower": 0, "ideals": 5121, "ideals_band": 1302, "ideals_sieved": 122, "posets": 318, "principals": 346, "principals_sieved": 28, "towers": 6}  0s
+n=7 {"V1": 0, "V1_nontower": 0, "V2": 0, "V2_nontower": 0, "ideals": 46301, "ideals_band": 9608, "ideals_sieved": 394, "posets": 2045, "principals": 2142, "principals_sieved": 97, "towers": 9}  0s
+n=8 {"V1": 0, "V1_nontower": 0, "V2": 0, "V2_nontower": 0, "ideals": 533339, "ideals_band": 93890, "ideals_sieved": 1943, "posets": 16999, "principals": 17491, "principals_sieved": 492, "towers": 13}  3s
+  n=9 40000/183231 15s V1=0 V1bad=0 V2=0 V2bad=0
+  n=9 80000/183231 31s V1=0 V1bad=0 V2=0 V2bad=0
+  n=9 120000/183231 43s V1=0 V1bad=0 V2=0 V2bad=0
+  n=9 160000/183231 56s V1=0 V1bad=0 V2=0 V2bad=0
+n=9 {"V1": 0, "V1_nontower": 0, "V2": 0, "V2_nontower": 0, "ideals": 7887293, "ideals_band": 1208175, "ideals_sieved": 10672, "posets": 183231, "principals": 186067, "principals_sieved": 2836, "towers": 19}  63s

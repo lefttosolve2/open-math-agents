@@ -1,0 +1,8 @@
+n=4: posets=16 |Min|=3:3 extreme3=0 (with interior 0, X>0 0)   |Min|>=4:1 extreme-quad=0 (with interior 0)   0s
+n=5: posets=63 |Min|=3:15 extreme3=0 (with interior 0, X>0 0)   |Min|>=4:5 extreme-quad=0 (with interior 0)   0s
+n=6: posets=318 |Min|=3:88 extreme3=2 (with interior 2, X>0 2)   |Min|>=4:33 extreme-quad=0 (with interior 0)   0s
+n=7: posets=2045 |Min|=3:642 extreme3=23 (with interior 23, X>0 23)   |Min|>=4:271 extreme-quad=0 (with interior 0)   0s
+n=8: posets=16999 |Min|=3:5828 extreme3=264 (with interior 264, X>0 264)   |Min|>=4:2868 extreme-quad=0 (with interior 0)   1s
+n=9: posets=183231 |Min|=3:66612 extreme3=3470 (with interior 3470, X>0 3470)   |Min|>=4:38743 extreme-quad=0 (with interior 0)   22s
+
+SUMMARY {"posets_4": 16, "posets_5": 63, "posets_6": 318, "posets_7": 2045, "posets_8": 16999, "posets_9": 183231}

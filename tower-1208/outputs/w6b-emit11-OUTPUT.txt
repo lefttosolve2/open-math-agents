@@ -1,0 +1,1 @@
+parents=2567284 k=10 raw=563701582 orbits=484731591 accepted=46749427 raw/acc=12.058 orb/acc=10.369 h1cmp=1456391346 h2cmp=26663581 iso=10706742 aut_nontriv=1251906 aut_capped=62 iso_s=10.87 tight=0 emitted=46749427 sec=79.930 par/s=32119 us/orbit=0.16 maxb=0/0/0/0 tightb=0/0/0/0

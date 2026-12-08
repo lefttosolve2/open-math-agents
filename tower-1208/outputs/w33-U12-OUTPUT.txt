@@ -1,0 +1,9 @@
+loaded 1907 C1 windows in 5.0s
+U12 the coexistence census: 2-ideal mass P2 vs boundary mass MB, all conventions
+   windows with BOTH a 2-ideal mass (P2>0) and boundary mass (MB1|MC1>0):
+      {'G0_ab (pair a,b, middle c)': 1832, 'G0_ac (pair a,c, middle b)': 1832, 'G0_bc (pair b,c, middle a)': 1832, 'MBpos_ab (pair a,b, middle c)': 22, 'MBpos_ac (pair a,c, middle b)': 5, 'MBpos_bc (pair b,c, middle a)': 1, 'P2pos_ab (pair a,b, middle c)': 110, 'P2pos_ac (pair a,c, middle b)': 110, 'P2pos_bc (pair b,c, middle a)': 110, 'both_ab (pair a,b, middle c)': 0, 'both_ac (pair a,c, middle b)': 0, 'both_bc (pair b,c, middle a)': 0, 'twin_ab (pair a,b, middle c)': 1856, 'twin_ac (pair a,c, middle b)': 1839, 'twin_bc (pair b,c, middle a)': 1835}
+   min ratio m3/P2 over windows with P2>0: 5/2   (count of ratios at min: 324)
+   windows with P2>0 and B|Cp nonempty (the SHAPE-Q2 target cell): 0
+   conditional ratio face (Lemma T5): the boundary law MB=(2/3)m3 + LED-T force
+      m3 >= (45/14) P2 = 45/14 ; measured max ratio among |A|>=2 twin windows: 17/5
+done 5.1s

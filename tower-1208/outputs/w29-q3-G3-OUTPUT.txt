@@ -1,0 +1,9 @@
+windows 1907 loaded 4.3s
+G3 sufficiency chain
+   (no 2-ideal in A) => (no level>=2 carrier): 1774/1774 windows, 0 violations
+   (Min(C)&(Wb\Wa)=empty) => (no (0,beta,0) carrier): 1907/1907 windows, 0 violations
+   a,c-twin + both shape conditions => DELTA==0 on support: 1729/1729 windows, 0 violations
+   the six under the chain (C, cls, |A|, MinCp, 2ideal, maxexit, swapinv): [(702, 'xyx', 1, False, False, 2, False), (750, 'xyx', 1, False, False, 2, False), (815, 'xyx', 1, False, False, 2, False), (847, 'xyx', 1, False, False, 2, False), (923, 'yzz', 1, False, False, 2, False), (942, 'xyx', 1, False, False, 2, False)]
+   NON-swap-invariant C1 windows: 6 ; all of them satisfy both shape conditions: True
+   (C, cls, |A|, MaxCp, 2ideal) for the non-swap-invariant set: [(702, 'xyx', 1, False, False), (750, 'xyx', 1, False, False), (815, 'xyx', 1, False, False), (847, 'xyx', 1, False, False), (923, 'yzz', 1, False, False), (942, 'xyx', 1, False, False)]
+done 4.3s

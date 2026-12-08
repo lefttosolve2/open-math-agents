@@ -1,0 +1,11 @@
+Q16  magnitude-class cross-tab on the 1,403 (T-carriers vs twin/swap)
+   mags=(0,)           swap=True  twin=True  us=xxx  : 1354
+   mags=(0,)           swap=True  twin=True  us=xxy  : 14
+   mags=(0, 8)         swap=True  twin=False us=xyz  : 28
+   mags=(0, 8, 12)     swap=False twin=False us=xyx  : 5
+   mags=(0, 8, 12)     swap=False twin=False us=yzz  : 1
+   mags=(0, 11, 12, 14, 22) swap=True  twin=False us=xyz  : 1
+door: date -u +%s = 1796691105  (0.0 s total)
+Q17  Theorem R1 on the 1,403: mu*lam_Q(a,b) - mu/2 = e(p-1/2)+A_c(q-1/2)+(ka-kb)/2
+   records 1403: R1/nu mismatches 0 ; lam_Q(a,b)==1/2 on 1403/1403 (expect 1403)
+door: date -u +%s = 1796691107  (2.8 s total)

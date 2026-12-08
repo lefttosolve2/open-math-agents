@@ -1,0 +1,25 @@
+Z1  certificate: sumG in span{C1a,C1b,C1c,walk} on the atom space
+   10   xxx   ('certified', 'ca=0 cb=0 cc=0 walks=0') : 1352
+   10   xxx   ('max exit > 2 (skipped)',)  : 2
+   10   xxy   ('certified', 'ca=0 cb=0 cc=0 walks=0') : 12
+   10   xxy   ('max exit > 2 (skipped)',)  : 2
+   10   xyx   ('certified', 'ca=0 cb=1 cc=0 walks=0') : 5
+   10   xyz   ('certified', 'ca=0 cb=1 cc=0 walks=0') : 28
+   10   xyz   ('max exit > 2 (skipped)',)  : 1
+   10   yzz   ('certified', 'ca=0 cb=1 cc=0 walks=0') : 1
+   8    xxx   ('certified', 'ca=0 cb=0 cc=0 walks=0') : 100
+   8    xxy   ('certified', 'ca=0 cb=0 cc=0 walks=0') : 2
+   8    xyz   ('certified', 'ca=0 cb=1 cc=0 walks=0') : 4
+   9    xxx   ('certified', 'ca=0 cb=0 cc=0 walks=0') : 380
+   9    xxy   ('certified', 'ca=0 cb=0 cc=0 walks=0') : 6
+   9    xyz   ('certified', 'ca=0 cb=1 cc=0 walks=0') : 12
+   windows skipped (max exit time > 2): 5  (faces below cover them)
+   coefficients at the six:
+      depth 10 cls xyx C=702 -> ['0', '1', '0']
+      depth 10 cls xyx C=750 -> ['0', '1', '0']
+      depth 10 cls xyx C=815 -> ['0', '1', '0']
+      depth 10 cls xyx C=847 -> ['0', '1', '0']
+      depth 10 cls xyx C=942 -> ['0', '1', '0']
+      depth 10 cls yzz C=923 -> ['0', '1', '0']
+   non-certified roster (0): []
+(6.1 s)

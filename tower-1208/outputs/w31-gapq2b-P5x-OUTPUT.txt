@@ -1,0 +1,22 @@
+loaded 1907 windows in 5.6s
+
+P5 AUT-3 mechanism: a<->b automorphism fixing c, induced pointwise swap on fp
+   six   C=702   cls=xyx  |C|=7 autos(a~b,fixc)=0   pointwise-fp-swap 0   swapinv(fp)=False |A|=1
+   six   C=750   cls=xyx  |C|=7 autos(a~b,fixc)=0   pointwise-fp-swap 0   swapinv(fp)=False |A|=1
+   six   C=815   cls=xyx  |C|=7 autos(a~b,fixc)=0   pointwise-fp-swap 0   swapinv(fp)=False |A|=1
+   six   C=847   cls=xyx  |C|=7 autos(a~b,fixc)=0   pointwise-fp-swap 0   swapinv(fp)=False |A|=1
+   six   C=923   cls=yzz  |C|=7 autos(a~b,fixc)=0   pointwise-fp-swap 0   swapinv(fp)=False |A|=1
+   six   C=942   cls=xyx  |C|=7 autos(a~b,fixc)=0   pointwise-fp-swap 0   swapinv(fp)=False |A|=1
+   110?  C=207   cls=xxx  |C|=6 autos(a~b,fixc)=6   pointwise-fp-swap 6   swapinv(fp)=True  |A|=2
+   110?  C=207   cls=xxx  |C|=6 autos(a~b,fixc)=2   pointwise-fp-swap 2   swapinv(fp)=True  |A|=2
+   110?  C=222   cls=xxx  |C|=6 autos(a~b,fixc)=1   pointwise-fp-swap 1   swapinv(fp)=True  |A|=2
+   110?  C=243   cls=xxx  |C|=6 autos(a~b,fixc)=2   pointwise-fp-swap 2   swapinv(fp)=True  |A|=2
+   110?  C=254   cls=xxx  |C|=7 autos(a~b,fixc)=6   pointwise-fp-swap 6   swapinv(fp)=True  |A|=2
+   110?  C=254   cls=xxx  |C|=7 autos(a~b,fixc)=1   pointwise-fp-swap 1   swapinv(fp)=True  |A|=2
+   110?  C=254   cls=xxx  |C|=7 autos(a~b,fixc)=1   pointwise-fp-swap 1   swapinv(fp)=True  |A|=2
+   110?  C=311   cls=xxx  |C|=6 autos(a~b,fixc)=1   pointwise-fp-swap 1   swapinv(fp)=True  |A|=2
+   sweep over 1907 windows (depths 8,9,10): automorphic(a~b,fixc) 1899 ; a one inducing the pointwise fp-swap 1899 ; non-automorphic 8 ; non-swapinv & no such automorphism 6
+   non-automorphic roster: [('xyx', 702), ('xyx', 750), ('xyx', 815), ('xyx', 847), ('xyx', 942), ('xyz', 415), ('xyz', 443), ('yzz', 923)]
+
+done 6.2s
+EXITP 0

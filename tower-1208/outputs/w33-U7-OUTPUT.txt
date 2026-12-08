@@ -1,0 +1,26 @@
+loaded 1907 C1 windows in 4.3s
+U7 closure test: the exact margin the target configuration must beat
+   at ac-twins with (X1)(X2):  F = 12 m0 + 18 P2 + 4*(3 P2 + MB) = 12 m0 + 30 P2 + 4 MB
+   (S_a = S_c = the A-layer mass, S_b = A-layer + B-boundary; the C'-boundary needs
+   BOTH a and c removed -> coefficient 0 in the S5 ledger, it pays in the pair shells)
+   so  G = 12c - F = 12 m3 - 30 P2 - 4 MB   (MB = the B-boundary mass)
+   cells (|A|>=2, B<>0, Cp<>0) x (G==0): count
+      |A|>=2=False B=False Cp=False G=0=True  : 1724
+      |A|>=2=False B=True  Cp=True  G=0=False : 5
+      |A|>=2=True  B=False Cp=False G=0=False : 2
+      |A|>=2=True  B=False Cp=False G=0=True  : 108
+   rows with B<>0 or Cp<>0 (the proper twins):
+      C=702   xyx |A|=1 |B|=1 |Cp|=1 m0=48   m3=18   P2=0    A=0    B=0    Cp=0    T=12   G=168    margin(12c-pred)=216
+      C=750   xyx |A|=1 |B|=1 |Cp|=1 m0=48   m3=18   P2=0    A=0    B=0    Cp=0    T=12   G=168    margin(12c-pred)=216
+      C=815   xyx |A|=1 |B|=1 |Cp|=1 m0=40   m3=12   P2=0    A=0    B=0    Cp=0    T=8    G=112    margin(12c-pred)=144
+      C=847   xyx |A|=1 |B|=1 |Cp|=1 m0=40   m3=12   P2=0    A=0    B=0    Cp=0    T=8    G=112    margin(12c-pred)=144
+      C=942   xyx |A|=1 |B|=1 |Cp|=1 m0=16   m3=6    P2=0    A=0    B=0    Cp=0    T=4    G=56     margin(12c-pred)=72
+   saturation census over ALL 1,907: G==0 by (twin, |A|>=2, B<>0|Cp<>0)
+      twin=False |A|>=2=False proper=True  G=0=False : 45
+      twin=False |A|>=2=True  proper=False G=0=False : 22
+      twin=False |A|>=2=True  proper=True  G=0=False : 1
+      twin=True  |A|>=2=False proper=False G=0=True  : 1724
+      twin=True  |A|>=2=False proper=True  G=0=False : 5
+      twin=True  |A|>=2=True  proper=False G=0=False : 2
+      twin=True  |A|>=2=True  proper=False G=0=True  : 108
+done 4.6s

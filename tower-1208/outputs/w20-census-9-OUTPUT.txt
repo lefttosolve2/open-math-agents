@@ -1,0 +1,13 @@
+G1  census: C1 windows, twins, automorphisms, balance
+   n=1  windows 0  C1 0  (0.0 s)
+   n=2  windows 0  C1 0  (0.0 s)
+   n=3  windows 0  C1 0  (0.0 s)
+   n=4  windows 7  C1 4  (0.0 s)
+   n=5  windows 41  C1 4  (0.0 s)
+   n=6  windows 266  C1 8  (0.0 s)
+   n=7  windows 2111  C1 20  (0.2 s)
+   n=8  windows 21455  C1 70  (2.7 s)
+   n=9  windows 281856  C1 292  (62.5 s)
+   TOTAL windows 305736   C1 398   twins 386   automorphic 398   balance 398
+   non-automorphic C1 windows: 0
+   total 65.3 s

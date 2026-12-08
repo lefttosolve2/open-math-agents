@@ -1,0 +1,104 @@
+level 2 done: 0.0 s  {"win": 0, "deep": 0, "killed": 0, "unjust": 0, "cc_only": 0}
+level 3 done: 0.0 s  {"win": 3, "deep": 3, "killed": 3, "unjust": 0, "cc_only": 0}
+level 4 done: 0.0 s  {"win": 12, "deep": 12, "killed": 12, "unjust": 0, "cc_only": 0}
+level 5 done: 0.0 s  {"win": 58, "deep": 58, "killed": 58, "unjust": 0, "cc_only": 0}
+level 6 done: 0.1 s  {"win": 339, "deep": 339, "killed": 339, "unjust": 0, "cc_only": 0}
+level 7 done: 0.8 s  {"win": 2522, "deep": 2522, "killed": 2522, "unjust": 0, "cc_only": 2}
+level 8 done: 5.2 s  {"win": 24592, "deep": 6000, "killed": 6000, "unjust": 0, "cc_only": 4}
+level 9 done: 60.5 s  {"win": 312566, "deep": 6000, "killed": 6000, "unjust": 0, "cc_only": 1}
+level 10 done: 146.9 s  {"win": 522527, "deep": 1500, "killed": 1500, "unjust": 0, "cc_only": 0}
+{
+ "windows": 862619,
+ "deep": 16434,
+ "killed": 16434,
+ "no_killer": 0,
+ "just_dd": 13265,
+ "just_z": 0,
+ "just_pl1": 15951,
+ "just_pl2": 0,
+ "cc_only": 7,
+ "cc_twinwin": 10950,
+ "cc_only_nontwin": 0,
+ "windows_unjust_killer": 0,
+ "pl2_chain_fail": 0,
+ "bandpairs": 202952,
+ "cd_killers": 83402,
+ "cd_pl1": 83402,
+ "cd_pl2": 0,
+ "cd_unjust": 0,
+ "per_level": {
+  "2": {
+   "win": 0,
+   "deep": 0,
+   "killed": 0,
+   "unjust": 0,
+   "cc_only": 0
+  },
+  "3": {
+   "win": 3,
+   "deep": 3,
+   "killed": 3,
+   "unjust": 0,
+   "cc_only": 0
+  },
+  "4": {
+   "win": 12,
+   "deep": 12,
+   "killed": 12,
+   "unjust": 0,
+   "cc_only": 0
+  },
+  "5": {
+   "win": 58,
+   "deep": 58,
+   "killed": 58,
+   "unjust": 0,
+   "cc_only": 0
+  },
+  "6": {
+   "win": 339,
+   "deep": 339,
+   "killed": 339,
+   "unjust": 0,
+   "cc_only": 0
+  },
+  "7": {
+   "win": 2522,
+   "deep": 2522,
+   "killed": 2522,
+   "unjust": 0,
+   "cc_only": 2
+  },
+  "8": {
+   "win": 24592,
+   "deep": 6000,
+   "killed": 6000,
+   "unjust": 0,
+   "cc_only": 4
+  },
+  "9": {
+   "win": 312566,
+   "deep": 6000,
+   "killed": 6000,
+   "unjust": 0,
+   "cc_only": 1
+  },
+  "10": {
+   "win": 522527,
+   "deep": 1500,
+   "killed": 1500,
+   "unjust": 0,
+   "cc_only": 0
+  }
+ },
+ "iso_killer_hist": {
+  "2": 1405,
+  "1": 3964,
+  "0": 11065
+ }
+}
+unjust_windows: []
+pl2_fail: []
+iso_killer_hist: {"2": 1405, "1": 3964, "0": 11065}
+per_level: {"2": {"win": 0, "deep": 0, "killed": 0, "unjust": 0, "cc_only": 0}, "3": {"win": 3, "deep": 3, "killed": 3, "unjust": 0, "cc_only": 0}, "4": {"win": 12, "deep": 12, "killed": 12, "unjust": 0, "cc_only": 0}, "5": {"win": 58, "deep": 58, "killed": 58, "unjust": 0, "cc_only": 0}, "6": {"win": 339, "deep": 339, "killed": 339, "unjust": 0, "cc_only": 0}, "7": {"win": 2522, "deep": 2522, "killed": 2522, "unjust": 0, "cc_only": 2}, "8": {"win": 24592, "deep": 6000, "killed": 6000, "unjust": 0, "cc_only": 4}, "9": {"win": 312566, "deep": 6000, "killed": 6000, "unjust": 0, "cc_only": 1}, "10": {"win": 522527, "deep": 1500, "killed": 1500, "unjust": 0, "cc_only": 0}}
+elapsed 146.9 s

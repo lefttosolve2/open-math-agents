@@ -1,0 +1,498 @@
+n=4  (0.0s)  ac: twin 6       bal 5      c1 4     real 1      realbal 0    shape 0   anti 0   | ab: twin 5       bal 5      c1 4     real 0      realbal 0    shape 0   anti 0   | bc: twin 6      bal 5      c1 4     real 1      realbal 0    shape 0   anti 0  
+n=5  (0.0s)  ac: twin 21      bal 18     c1 4     real 2      realbal 0    shape 0   anti 0   | ab: twin 27      bal 18     c1 4     real 6      realbal 0    shape 0   anti 0   | bc: twin 25     bal 18     c1 4     real 6      realbal 0    shape 0   anti 0  
+n=6  (0.0s)  ac: twin 95      bal 62     c1 8     real 25     realbal 0    shape 0   anti 0   | ab: twin 114     bal 62     c1 8     real 24     realbal 0    shape 0   anti 0   | bc: twin 116    bal 62     c1 8     real 41     realbal 0    shape 0   anti 0  
+n=7  (0.2s)  ac: twin 499     bal 239    c1 20    real 185    realbal 1    shape 0   anti 0   | ab: twin 616     bal 238    c1 20    real 193    realbal 0    shape 0   anti 0   | bc: twin 596    bal 238    c1 20    real 232    realbal 0    shape 0   anti 0  
+n=8  (2.8s)  ac: twin 3073    bal 1128   c1 64    real 1372   realbal 5    shape 0   anti 0   | ab: twin 4534    bal 1130   c1 66    real 1845   realbal 4    shape 0   anti 0   | bc: twin 3956   bal 1126   c1 64    real 1724   realbal 1    shape 0   anti 0  
+n=9  (66.0s)  ac: twin 26272   bal 6910   c1 280   real 13291  realbal 25   shape 0   anti 0   | ab: twin 42186   bal 6913   c1 284   real 19841  realbal 23   shape 0   anti 0   | bc: twin 33995  bal 6899   c1 280   real 16370  realbal 10   shape 0   anti 0  
+n=10 (1588.0s)  ac: twin 300445  bal 56023  c1 1359  real 164860 realbal 158  shape 0   anti 0   | ab: twin 513101  bal 56088  c1 1368  real 262664 realbal 152  shape 0   anti 0   | bc: twin 381970 bal 55967  c1 1355  real 199182 realbal 104  shape 0   anti 0  
+TOTAL |P|<=10: {'bal_ab': 64454, 'bal_ac': 64385, 'bal_bc': 64315, 'c1_ab': 1754, 'c1_ac': 1739, 'c1_bc': 1735, 'real_ab': 284573, 'real_ac': 179736, 'real_bc': 217556, 'realbal_ab': 179, 'realbal_ac': 189, 'realbal_bc': 115, 'twin_ab': 560583, 'twin_ac': 330411, 'twin_bc': 420664}
+--- HARD CORE (kappa-balanced + real boundary minima), residual roster ---
+   distinct residuals: [-15456, -10416, -8856, -7728, -7200, -6840, -6240, -5904, -5328, -5208, -5088, -4992, -4968, -4800, -4680, -4428, -4320, -3960, -3864, -3852, -3744, -3600, -3540, -3420, -3360, -3312, -3180, -3120, -3048, -2952, -2880, -2808, -2628, -2544, -2484, -2400, -2340, -2280, -2268, -2232, -2220, -2184, -2160, -2104, -2052, -1980, -1932, -1926, -1920, -1890, -1872, -1800, -1770, -1746, -1716, -1680, -1656, -1560, -1536, -1524, -1476, -1440, -1416, -1404, -1396, -1376, -1344, -1314, -1272, -1260, -1248, -1200, -1140, -1134, -1116, -1104, -1092, -1080, -1052, -1020, -1008, -980, -972, -968, -966, -960, -936, -912, -900, -896, -882, -876, -864, -840, -830, -828, -816, -810, -798, -780, -756, -720, -708, -688, -684, -672, -648, -636, -630, -624, -600, -552, -546, -540, -504, -496, -490, -486, -480, -468, -456, -450, -438, -432, -420, -384, -372, -360, -344, -336, -324, -312, -300, -290, -276, -270, -256, -252, -248, -244, -234, -228, -216, -210, -192, -180, -160, -156, -138, -122, -108, -96, -90, -78, -64, -32, -6, 18, 36, 40, 48, 72, 80, 84, 96, 108, 120, 144, 168, 180, 192, 216, 240, 252, 264, 288, 312, 314, 336, 338, 360, 362, 392, 468, 472, 480, 504, 624, 676, 720, 772, 784, 850, 936, 960, 1008, 1014, 1080, 1146, 1226, 1384, 1440, 2028, 2292, 2312, 2352, 2448, 2452, 2880, 3192, 3644, 3678, 4584, 4596, 4624, 4704, 4712, 4896, 4956, 5358, 5496, 7288, 7356, 8184, 9408, 9912, 10436, 10992, 11556, 14868, 18816, 19048, 19824, 29736, 59472]
+   res=-15456 n=10 conv=ac rows=(0, 0, 9, 0, 258, 2, 9, 11, 0, 11) tri=(0, 1, 3) order=(0, 1, 2) |A|=1 |B|=2 |Cp|=2 MinA=1 MinB=1 MinCp=2 e=40320 c=2520
+   res=-10416 n=10 conv=ac rows=(940, 524, 0, 0, 516, 0, 516, 8, 524, 0) tri=(2, 3, 9) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=2 MinA=1 MinB=1 MinCp=2 e=16400 c=1260
+   res=-8856  n=10 conv=ac rows=(0, 357, 289, 293, 293, 0, 257, 289, 0, 32) tri=(0, 5, 8) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=5544 c=756
+   res=-7728  n=10 conv=ac rows=(0, 0, 9, 0, 258, 2, 13, 11, 0, 11) tri=(0, 1, 3) order=(0, 1, 2) |A|=1 |B|=2 |Cp|=2 MinA=1 MinB=1 MinCp=1 e=20160 c=1260
+   res=-7728  n=10 conv=bc rows=(0, 101, 97, 1, 0, 0, 0, 96, 96, 17) tri=(0, 5, 6) order=(1, 0, 2) |A|=1 |B|=2 |Cp|=2 MinA=1 MinB=1 MinCp=2 e=20160 c=1260
+   res=-7200  n=10 conv=bc rows=(176, 176, 16, 160, 0, 0, 180, 0, 697, 160) tri=(4, 5, 7) order=(1, 0, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=2 e=5460 c=630
+   res=-6840  n=10 conv=bc rows=(336, 336, 336, 320, 0, 16, 0, 379, 0, 344) tri=(4, 6, 8) order=(1, 0, 2) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=4536 c=588
+   res=-6240  n=10 conv=bc rows=(432, 432, 16, 160, 0, 0, 180, 0, 160, 180) tri=(4, 5, 7) order=(1, 0, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=2 e=5600 c=560
+   res=-5904  n=10 conv=bc rows=(0, 965, 769, 769, 1, 965, 768, 769, 0, 0) tri=(0, 8, 9) order=(1, 0, 2) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=3696 c=504
+   res=-5328  n=10 conv=ab rows=(672, 512, 737, 738, 736, 0, 160, 0, 672, 0) tri=(5, 7, 9) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=3780 c=462
+   res=-5208  n=10 conv=ab rows=(192, 704, 704, 512, 193, 0, 0, 0, 746, 0) tri=(6, 7, 9) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=2 MinA=1 MinB=1 MinCp=1 e=8200 c=630
+   res=-5088  n=10 conv=ab rows=(944, 944, 816, 816, 0, 0, 304, 256, 0, 48) tri=(4, 5, 8) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=4032 c=448
+   res=-4992  n=10 conv=ac rows=(0, 0, 33, 2, 0, 0, 35, 563, 55, 35) tri=(0, 1, 5) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=1 MinCp=1 e=9348 c=672
+   res=-4968  n=10 conv=ab rows=(176, 48, 48, 128, 0, 0, 439, 0, 128, 54) tri=(4, 5, 7) order=(0, 2, 1) |A|=0 |B|=2 |Cp|=3 MinA=0 MinB=2 MinCp=2 e=4424 c=448
+   res=-4800  n=10 conv=ab rows=(944, 176, 560, 48, 0, 0, 48, 0, 512, 0) tri=(4, 5, 9) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=2 e=19840 c=1050
+   res=-4680  n=10 conv=ab rows=(0, 533, 17, 983, 0, 512, 512, 529, 17, 0) tri=(0, 4, 9) order=(0, 2, 1) |A|=0 |B|=2 |Cp|=2 MinA=0 MinB=2 MinCp=2 e=4056 c=420
+   res=-4680  n=10 conv=ac rows=(124, 36, 0, 0, 8, 0, 36, 108, 60, 124) tri=(2, 3, 5) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=2 e=4200 c=420
+   res=-4428  n=10 conv=ab rows=(0, 357, 353, 865, 64, 0, 0, 97, 97, 33) tri=(0, 5, 6) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=2772 c=378
+   res=-4320  n=10 conv=ab rows=(108, 332, 0, 0, 332, 64, 0, 76, 12, 460) tri=(2, 3, 6) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=3276 c=378
+   res=-4320  n=10 conv=ac rows=(0, 709, 513, 581, 581, 581, 0, 64, 705, 0) tri=(0, 6, 9) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=3648 c=384
+   res=-3960  n=10 conv=bc rows=(0, 837, 577, 576, 576, 601, 0, 833, 1, 0) tri=(0, 6, 9) order=(1, 0, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=2 e=3220 c=350
+   res=-3864  n=10 conv=ac rows=(0, 245, 65, 245, 0, 16, 0, 81, 69, 81) tri=(0, 4, 6) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=1 e=2800 c=336
+   res=-3864  n=10 conv=ac rows=(416, 288, 417, 290, 128, 0, 0, 0, 0, 192) tri=(5, 7, 8) order=(0, 1, 2) |A|=1 |B|=2 |Cp|=2 MinA=1 MinB=1 MinCp=1 e=10080 c=630
+   res=-3852  n=10 conv=bc rows=(0, 965, 1, 769, 769, 901, 897, 768, 0, 0) tri=(0, 8, 9) order=(1, 0, 2) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=2856 c=336
+   res=-3744  n=10 conv=bc rows=(752, 752, 752, 640, 0, 640, 16, 0, 752, 0) tri=(4, 7, 9) order=(1, 0, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=2 e=3360 c=336
+   res=-3600  n=10 conv=ab rows=(0, 717, 137, 0, 553, 512, 521, 9, 521, 0) tri=(0, 3, 9) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=1 e=2730 c=315
+   res=-3540  n=10 conv=ab rows=(496, 240, 240, 880, 0, 0, 0, 48, 64, 112) tri=(4, 5, 6) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=2700 c=310
+   res=-3420  n=10 conv=ab rows=(0, 101, 97, 353, 64, 0, 0, 97, 33, 375) tri=(0, 5, 6) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=2268 c=294
+   res=-3360  n=10 conv=bc rows=(944, 944, 16, 672, 0, 0, 180, 0, 176, 160) tri=(4, 5, 7) order=(1, 0, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=1 e=2548 c=294
+   res=-3312  n=10 conv=bc rows=(0, 544, 955, 544, 1, 0, 561, 561, 544, 0) tri=(0, 5, 9) order=(1, 0, 2) |A|=0 |B|=1 |Cp|=3 MinA=0 MinB=1 MinCp=3 e=3144 c=300
+   res=-3180  n=10 conv=ab rows=(108, 332, 0, 0, 332, 64, 0, 76, 12, 366) tri=(2, 3, 6) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=2520 c=280
+   res=-3120  n=10 conv=bc rows=(0, 805, 801, 1, 544, 0, 553, 553, 544, 0) tri=(0, 5, 9) order=(1, 0, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=2 e=2800 c=280
+   res=-3120  n=10 conv=bc rows=(432, 432, 16, 160, 0, 0, 180, 0, 160, 244) tri=(4, 5, 7) order=(1, 0, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=2 e=2800 c=280
+   res=-3048  n=10 conv=ab rows=(0, 229, 33, 613, 37, 0, 0, 97, 613, 64) tri=(0, 5, 6) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=1 e=2392 c=268
+   res=-2952  n=10 conv=ab rows=(0, 101, 97, 97, 64, 0, 0, 33, 231, 231) tri=(0, 5, 6) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=1848 c=252
+   res=-2952  n=10 conv=ab rows=(0, 997, 545, 545, 512, 0, 933, 545, 33, 0) tri=(0, 5, 9) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=1848 c=252
+   res=-2880  n=10 conv=bc rows=(220, 4, 0, 0, 72, 222, 0, 72, 78, 78) tri=(2, 3, 6) order=(1, 0, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=2 e=2680 c=260
+   res=-2808  n=10 conv=ac rows=(124, 36, 0, 0, 8, 0, 36, 124, 24, 102) tri=(2, 3, 5) order=(0, 1, 2) |A|=0 |B|=2 |Cp|=3 MinA=0 MinB=1 MinCp=2 e=2784 c=258
+   res=-2628  n=10 conv=ac rows=(0, 453, 257, 837, 837, 837, 0, 64, 0, 321) tri=(0, 6, 8) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=1872 c=228
+   res=-2544  n=10 conv=ab rows=(364, 332, 0, 0, 332, 64, 0, 76, 12, 365) tri=(2, 3, 6) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=2016 c=224
+   res=-2544  n=10 conv=bc rows=(316, 292, 0, 288, 4, 0, 428, 300, 0, 316) tri=(2, 5, 8) order=(1, 0, 2) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=2016 c=224
+   res=-2484  n=10 conv=ac rows=(0, 261, 257, 128, 128, 263, 385, 0, 0, 463) tri=(0, 7, 8) order=(0, 1, 2) |A|=0 |B|=2 |Cp|=3 MinA=0 MinB=2 MinCp=1 e=2212 c=224
+   res=-2400  n=10 conv=ac rows=(0, 0, 161, 2, 0, 0, 35, 33, 49, 59) tri=(0, 1, 5) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=1 e=9920 c=525
+   res=-2340  n=10 conv=ac rows=(636, 36, 0, 0, 8, 0, 36, 108, 60, 124) tri=(2, 3, 5) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=2 e=2100 c=210
+   res=-2280  n=10 conv=ab rows=(0, 741, 33, 101, 37, 0, 0, 609, 101, 64) tri=(0, 5, 6) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=1 e=2008 c=204
+   res=-2268  n=10 conv=bc rows=(0, 53, 1, 53, 0, 0, 305, 885, 48, 48) tri=(0, 4, 5) order=(1, 0, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=2 e=2064 c=204
+   res=-2232  n=10 conv=ac rows=(764, 36, 0, 0, 8, 0, 36, 620, 60, 44) tri=(2, 3, 5) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=2 e=1736 c=196
+   res=-2220  n=10 conv=ac rows=(176, 688, 176, 32, 0, 0, 185, 0, 695, 144) tri=(4, 5, 7) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=1544 c=192
+   res=-2184  n=10 conv=ab rows=(0, 677, 33, 512, 512, 0, 37, 37, 573, 0) tri=(0, 5, 9) order=(0, 2, 1) |A|=0 |B|=2 |Cp|=3 MinA=0 MinB=2 MinCp=1 e=2312 c=204
+   res=-2160  n=10 conv=ab rows=(0, 653, 9, 0, 553, 512, 557, 525, 525, 0) tri=(0, 3, 9) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=1824 c=192
+   res=-2160  n=10 conv=ac rows=(480, 448, 481, 482, 128, 320, 0, 0, 0, 464) tri=(6, 7, 8) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=1638 c=189
+   res=-2104  n=10 conv=ab rows=(0, 357, 33, 289, 256, 0, 0, 357, 0, 320) tri=(0, 5, 8) order=(0, 2, 1) |A|=1 |B|=2 |Cp|=1 MinA=1 MinB=1 MinCp=1 e=11672 c=588
+   res=-2052  n=10 conv=ab rows=(508, 28, 0, 0, 0, 284, 12, 76, 16, 92) tri=(2, 3, 4) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=1 e=1708 c=182
+   res=-1980  n=10 conv=ab rows=(0, 69, 65, 961, 705, 199, 0, 0, 193, 128) tri=(0, 6, 7) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=1 e=1610 c=175
+   res=-1932  n=10 conv=ac rows=(320, 997, 993, 321, 448, 128, 0, 0, 0, 448) tri=(6, 7, 8) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=1 e=1400 c=168
+   res=-1926  n=10 conv=ab rows=(0, 269, 265, 0, 873, 256, 9, 361, 0, 329) tri=(0, 3, 8) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=1428 c=168
+   res=-1920  n=10 conv=ac rows=(892, 36, 0, 0, 8, 0, 36, 620, 572, 44) tri=(2, 3, 5) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=2 e=1456 c=168
+   res=-1890  n=10 conv=bc rows=(1020, 4, 0, 160, 4, 0, 168, 0, 188, 160) tri=(2, 5, 7) order=(1, 0, 2) |A|=0 |B|=2 |Cp|=3 MinA=0 MinB=2 MinCp=2 e=1934 c=175
+   res=-1872  n=10 conv=bc rows=(1008, 880, 880, 544, 0, 0, 16, 880, 544, 0) tri=(4, 5, 9) order=(1, 0, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=2 e=1680 c=168
+   res=-1800  n=10 conv=bc rows=(0, 309, 1, 309, 0, 0, 53, 304, 48, 433) tri=(0, 4, 5) order=(1, 0, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=1 e=1644 c=162
+   res=-1770  n=10 conv=bc rows=(316, 292, 0, 288, 4, 0, 428, 300, 0, 310) tri=(2, 5, 8) order=(1, 0, 2) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=1350 c=155
+   res=-1746  n=10 conv=ab rows=(508, 444, 0, 0, 256, 0, 268, 12, 0, 140) tri=(2, 3, 8) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=2 MinA=1 MinB=1 MinCp=1 e=3722 c=246
+   res=-1716  n=10 conv=ac rows=(124, 36, 0, 0, 8, 0, 36, 108, 60, 508) tri=(2, 3, 5) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=2 e=1540 c=154
+   res=-1680  n=10 conv=ab rows=(0, 909, 9, 0, 553, 512, 13, 781, 521, 0) tri=(0, 3, 9) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=1 e=1274 c=147
+   res=-1656  n=10 conv=ab rows=(0, 13, 9, 0, 553, 0, 703, 9, 553, 32) tri=(0, 3, 5) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=3 MinA=0 MinB=1 MinCp=2 e=1572 c=150
+   res=-1560  n=10 conv=ab rows=(0, 333, 9, 0, 105, 64, 0, 121, 77, 9) tri=(0, 3, 6) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=2 e=1400 c=140
+   res=-1560  n=10 conv=ab rows=(0, 581, 65, 705, 705, 839, 0, 512, 69, 0) tri=(0, 6, 9) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=1 e=1400 c=140
+   res=-1536  n=10 conv=ab rows=(0, 845, 265, 0, 1001, 256, 9, 841, 0, 265) tri=(0, 3, 8) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=1016 c=132
+   res=-1524  n=10 conv=ac rows=(320, 485, 481, 321, 448, 128, 0, 0, 0, 465) tri=(6, 7, 8) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=1 e=1196 c=134
+   res=-1476  n=10 conv=ab rows=(0, 101, 97, 97, 64, 0, 0, 33, 231, 487) tri=(0, 5, 6) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=924 c=126
+   res=-1476  n=10 conv=ab rows=(560, 560, 48, 512, 0, 0, 567, 561, 759, 0) tri=(4, 5, 9) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=924 c=126
+   res=-1440  n=10 conv=ab rows=(0, 13, 9, 0, 553, 512, 559, 527, 553, 0) tri=(0, 3, 9) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=1 e=1340 c=130
+   res=-1440  n=10 conv=ab rows=(236, 12, 0, 0, 12, 0, 172, 32, 190, 62) tri=(2, 3, 5) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=2 e=1340 c=130
+   res=-1440  n=10 conv=ab rows=(252, 540, 0, 0, 0, 28, 12, 92, 252, 16) tri=(2, 3, 4) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=1092 c=126
+   res=-1440  n=10 conv=ab rows=(496, 240, 240, 368, 0, 0, 0, 48, 64, 246) tri=(4, 5, 6) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=1216 c=128
+   res=-1440  n=10 conv=ab rows=(496, 752, 752, 368, 0, 0, 0, 48, 64, 240) tri=(4, 5, 6) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=1216 c=128
+   res=-1416  n=10 conv=ab rows=(48, 48, 176, 128, 0, 0, 187, 0, 184, 507) tri=(4, 5, 7) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=2 e=1204 c=126
+   res=-1404  n=10 conv=ac rows=(252, 36, 0, 0, 8, 0, 36, 108, 60, 380) tri=(2, 3, 5) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=2 e=1260 c=126
+   res=-1404  n=10 conv=ac rows=(700, 612, 0, 0, 8, 516, 516, 572, 24, 0) tri=(2, 3, 9) order=(0, 1, 2) |A|=0 |B|=2 |Cp|=3 MinA=0 MinB=1 MinCp=2 e=1392 c=129
+   res=-1396  n=10 conv=ab rows=(0, 741, 161, 33, 64, 0, 0, 0, 225, 97) tri=(0, 5, 6) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=2 MinA=1 MinB=1 MinCp=1 e=9428 c=462
+   res=-1376  n=10 conv=ab rows=(0, 781, 9, 0, 617, 512, 0, 617, 9, 0) tri=(0, 3, 9) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=2 MinA=1 MinB=1 MinCp=2 e=5360 c=280
+   res=-1344  n=10 conv=bc rows=(1020, 36, 0, 0, 72, 4, 0, 76, 72, 476) tri=(2, 3, 6) order=(1, 0, 2) |A|=0 |B|=2 |Cp|=2 MinA=0 MinB=1 MinCp=2 e=1132 c=120
+   res=-1314  n=10 conv=ab rows=(0, 341, 17, 343, 0, 64, 0, 341, 81, 117) tri=(0, 4, 6) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=936 c=114
+   res=-1272  n=10 conv=bc rows=(828, 292, 0, 288, 4, 0, 428, 300, 0, 316) tri=(2, 5, 8) order=(1, 0, 2) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=1008 c=112
+   res=-1260  n=9 conv=ac rows=(0, 357, 289, 293, 293, 0, 257, 32, 0) tri=(0, 5, 8) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=816 c=108
+   res=-1260  n=10 conv=ab rows=(720, 720, 1019, 144, 0, 512, 656, 0, 728, 0) tri=(4, 7, 9) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=816 c=108
+   res=-1248  n=10 conv=ac rows=(124, 36, 0, 0, 8, 0, 36, 108, 60, 509) tri=(2, 3, 5) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=2 e=1120 c=112
+   res=-1248  n=10 conv=bc rows=(752, 752, 752, 640, 0, 640, 16, 0, 755, 0) tri=(4, 7, 9) order=(1, 0, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=2 e=1120 c=112
+   res=-1248  n=10 conv=bc rows=(1008, 1008, 752, 640, 0, 640, 16, 0, 752, 0) tri=(4, 7, 9) order=(1, 0, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=2 e=1120 c=112
+   res=-1200  n=10 conv=ac rows=(0, 949, 129, 949, 0, 657, 149, 0, 129, 16) tri=(0, 4, 7) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=2 e=1096 c=108
+   res=-1140  n=10 conv=ac rows=(736, 928, 737, 994, 608, 0, 544, 0, 128, 0) tri=(5, 7, 9) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=1 e=1004 c=102
+   res=-1134  n=10 conv=ab rows=(236, 12, 0, 0, 12, 0, 172, 32, 702, 46) tri=(2, 3, 5) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=2 e=1032 c=102
+   res=-1116  n=10 conv=bc rows=(0, 397, 265, 0, 265, 415, 1, 264, 0, 463) tri=(0, 3, 8) order=(1, 0, 2) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=744 c=96
+   res=-1104  n=10 conv=ac rows=(60, 36, 0, 0, 8, 0, 447, 36, 166, 60) tri=(2, 3, 5) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=3 MinA=0 MinB=1 MinCp=2 e=1048 c=100
+   res=-1104  n=10 conv=ac rows=(60, 292, 0, 0, 8, 0, 447, 292, 36, 60) tri=(2, 3, 5) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=3 MinA=0 MinB=1 MinCp=1 e=1048 c=100
+   res=-1092  n=10 conv=ac rows=(672, 256, 929, 258, 672, 640, 938, 0, 0, 0) tri=(7, 8, 9) order=(0, 1, 2) |A|=0 |B|=2 |Cp|=3 MinA=0 MinB=1 MinCp=1 e=1156 c=102
+   res=-1080  n=10 conv=ab rows=(0, 269, 9, 0, 297, 256, 303, 271, 0, 303) tri=(0, 3, 8) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=912 c=96
+   res=-1052  n=10 conv=ac rows=(0, 741, 737, 641, 160, 0, 513, 0, 128, 0) tri=(0, 7, 9) order=(0, 1, 2) |A|=1 |B|=2 |Cp|=1 MinA=1 MinB=1 MinCp=1 e=5836 c=294
+   res=-1020  n=10 conv=bc rows=(812, 588, 0, 0, 780, 0, 4, 828, 520, 0) tri=(2, 3, 9) order=(1, 0, 2) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=1 MinCp=1 e=2856 c=168
+   res=-1008  n=10 conv=bc rows=(0, 949, 1, 949, 0, 657, 405, 0, 145, 144) tri=(0, 4, 7) order=(1, 0, 2) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=752 c=88
+   res=-980   n=10 conv=ac rows=(0, 0, 33, 2, 0, 0, 183, 33, 43, 447) tri=(0, 1, 5) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=2 MinA=1 MinB=1 MinCp=2 e=2524 c=150
+   res=-972   n=9 conv=ab rows=(176, 176, 432, 128, 0, 0, 443, 0, 48) tri=(4, 5, 7) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=672 c=84
+   res=-972   n=10 conv=ab rows=(0, 101, 33, 97, 97, 0, 0, 637, 767, 64) tri=(0, 5, 6) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=672 c=84
+   res=-968   n=10 conv=bc rows=(0, 677, 641, 999, 933, 640, 1, 0, 0, 0) tri=(0, 7, 9) order=(1, 0, 2) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=1 MinCp=1 e=1686 c=124
+   res=-966   n=10 conv=bc rows=(0, 373, 49, 887, 0, 0, 1, 304, 48, 53) tri=(0, 4, 5) order=(1, 0, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=1 e=700 c=84
+   res=-960   n=10 conv=ab rows=(428, 460, 0, 0, 460, 256, 0, 12, 0, 332) tri=(2, 3, 8) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=1 MinCp=1 e=5232 c=258
+   res=-936   n=10 conv=ab rows=(0, 941, 297, 0, 9, 0, 941, 553, 9, 32) tri=(0, 3, 5) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=2 e=840 c=84
+   res=-936   n=10 conv=ac rows=(124, 36, 0, 0, 8, 0, 36, 124, 765, 124) tri=(2, 3, 5) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=2 e=840 c=84
+   res=-936   n=10 conv=bc rows=(0, 837, 1, 839, 837, 853, 768, 768, 0, 0) tri=(0, 8, 9) order=(1, 0, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=2 e=840 c=84
+   res=-936   n=10 conv=bc rows=(1008, 1008, 1008, 640, 0, 640, 16, 0, 752, 0) tri=(4, 7, 9) order=(1, 0, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=2 e=840 c=84
+   res=-912   n=10 conv=ac rows=(0, 1013, 513, 1013, 256, 849, 769, 513, 0, 0) tri=(0, 8, 9) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=2 e=704 c=80
+   res=-900   n=10 conv=bc rows=(0, 181, 1, 53, 0, 0, 183, 48, 176, 433) tri=(0, 4, 5) order=(1, 0, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=1 e=822 c=81
+   res=-896   n=10 conv=ac rows=(0, 357, 289, 257, 32, 0, 0, 889, 0, 361) tri=(0, 5, 8) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=1 MinCp=1 e=2310 c=144
+   res=-882   n=10 conv=ab rows=(0, 653, 137, 0, 9, 735, 157, 0, 25, 128) tri=(0, 3, 7) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=1 e=658 c=77
+   res=-876   n=10 conv=ab rows=(0, 405, 145, 407, 0, 128, 407, 0, 17, 433) tri=(0, 4, 7) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=624 c=76
+   res=-876   n=10 conv=ac rows=(0, 181, 129, 181, 0, 145, 405, 0, 16, 191) tri=(0, 4, 7) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=624 c=76
+   res=-864   n=10 conv=ac rows=(0, 1013, 257, 1013, 128, 128, 901, 0, 0, 257) tri=(0, 7, 8) order=(0, 1, 2) |A|=0 |B|=2 |Cp|=2 MinA=0 MinB=2 MinCp=2 e=880 c=80
+   res=-864   n=10 conv=bc rows=(496, 208, 507, 16, 0, 192, 0, 0, 0, 466) tri=(4, 6, 7) order=(1, 0, 2) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=1 MinCp=1 e=2150 c=136
+   res=-840   n=9 conv=ab rows=(304, 304, 48, 256, 0, 0, 311, 311, 0) tri=(4, 5, 8) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=544 c=72
+   res=-840   n=10 conv=bc rows=(0, 469, 385, 469, 384, 991, 385, 0, 0, 1) tri=(0, 7, 8) order=(1, 0, 2) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=544 c=72
+   res=-830   n=10 conv=ac rows=(0, 0, 409, 128, 257, 401, 441, 0, 0, 443) tri=(0, 7, 8) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=1 MinCp=1 e=1684 c=112
+   res=-828   n=10 conv=ac rows=(700, 676, 0, 0, 8, 0, 702, 516, 524, 0) tri=(2, 3, 9) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=2 MinA=1 MinB=1 MinCp=1 e=2724 c=154
+   res=-816   n=10 conv=ab rows=(0, 821, 257, 887, 769, 512, 789, 773, 0, 0) tri=(0, 8, 9) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=594 c=71
+   res=-810   n=10 conv=ab rows=(0, 397, 137, 0, 297, 256, 445, 9, 0, 425) tri=(0, 3, 8) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=1 e=746 c=73
+   res=-798   n=10 conv=ab rows=(0, 909, 777, 0, 809, 512, 829, 521, 9, 0) tri=(0, 3, 9) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=616 c=70
+   res=-780   n=10 conv=ab rows=(0, 845, 9, 0, 105, 64, 0, 121, 13, 77) tri=(0, 3, 6) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=1 e=700 c=70
+   res=-780   n=10 conv=bc rows=(0, 837, 1, 967, 839, 768, 768, 837, 0, 0) tri=(0, 8, 9) order=(1, 0, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=2 e=700 c=70
+   res=-756   n=9 conv=ac rows=(0, 181, 129, 421, 161, 0, 165, 0, 32) tri=(0, 5, 7) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=564 c=66
+   res=-756   n=10 conv=ac rows=(0, 309, 257, 805, 289, 0, 293, 895, 0, 32) tri=(0, 5, 8) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=564 c=66
+   res=-720   n=9 conv=ab rows=(0, 421, 33, 421, 293, 0, 293, 256, 0) tri=(0, 5, 8) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=608 c=64
+   res=-720   n=10 conv=ab rows=(0, 85, 17, 343, 0, 64, 0, 113, 87, 117) tri=(0, 4, 6) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=608 c=64
+   res=-720   n=10 conv=ab rows=(0, 85, 17, 855, 0, 64, 0, 113, 599, 81) tri=(0, 4, 6) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=546 c=63
+   res=-720   n=10 conv=ab rows=(0, 421, 33, 421, 293, 0, 293, 256, 0, 511) tri=(0, 5, 8) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=608 c=64
+   res=-720   n=10 conv=ab rows=(0, 589, 521, 0, 105, 64, 0, 121, 621, 9) tri=(0, 3, 6) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=1 e=670 c=65
+   res=-708   n=10 conv=ab rows=(1020, 28, 0, 0, 0, 284, 12, 76, 16, 476) tri=(2, 3, 4) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=1 e=602 c=63
+   res=-688   n=10 conv=ab rows=(0, 781, 9, 0, 617, 512, 0, 633, 9, 0) tri=(0, 3, 9) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=2 MinA=1 MinB=1 MinCp=2 e=2680 c=140
+   res=-688   n=10 conv=ac rows=(0, 517, 513, 961, 961, 775, 256, 0, 0, 0) tri=(0, 8, 9) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=2 MinA=1 MinB=1 MinCp=1 e=2680 c=140
+   res=-684   n=10 conv=ac rows=(0, 501, 65, 757, 0, 16, 0, 81, 241, 69) tri=(0, 4, 6) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=1 e=528 c=60
+   res=-672   n=10 conv=ac rows=(0, 261, 257, 289, 544, 0, 943, 303, 0, 32) tri=(0, 5, 8) order=(0, 1, 2) |A|=0 |B|=2 |Cp|=2 MinA=0 MinB=1 MinCp=1 e=566 c=60
+   res=-648   n=9 conv=ac rows=(444, 292, 0, 128, 388, 260, 428, 0, 0) tri=(2, 7, 8) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=1 e=510 c=57
+   res=-648   n=10 conv=ab rows=(764, 740, 0, 512, 520, 132, 132, 0, 750, 0) tri=(2, 7, 9) order=(0, 2, 1) |A|=0 |B|=2 |Cp|=2 MinA=0 MinB=1 MinCp=2 e=660 c=60
+   res=-648   n=10 conv=bc rows=(0, 917, 1, 661, 0, 991, 656, 0, 145, 144) tri=(0, 4, 7) order=(1, 0, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=1 e=510 c=57
+   res=-636   n=10 conv=ab rows=(0, 549, 33, 951, 807, 0, 545, 805, 512, 0) tri=(0, 5, 9) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=504 c=56
+   res=-630   n=9 conv=ac rows=(0, 181, 161, 229, 129, 0, 165, 0, 32) tri=(0, 5, 7) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=408 c=54
+   res=-630   n=10 conv=ab rows=(0, 717, 649, 0, 553, 512, 649, 9, 701, 0) tri=(0, 3, 9) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=532 c=56
+   res=-630   n=10 conv=bc rows=(0, 645, 641, 647, 709, 991, 640, 0, 1, 0) tri=(0, 7, 9) order=(1, 0, 2) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=408 c=54
+   res=-624   n=10 conv=ac rows=(124, 36, 0, 0, 8, 0, 36, 124, 253, 253) tri=(2, 3, 5) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=2 e=560 c=56
+   res=-624   n=10 conv=ac rows=(640, 997, 929, 929, 640, 256, 933, 0, 0, 0) tri=(7, 8, 9) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=2 e=560 c=56
+   res=-600   n=10 conv=ac rows=(0, 501, 65, 501, 0, 16, 0, 81, 213, 469) tri=(0, 4, 6) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=424 c=52
+   res=-600   n=10 conv=ac rows=(892, 612, 0, 32, 516, 0, 516, 893, 556, 0) tri=(2, 5, 9) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=2 e=548 c=54
+   res=-552   n=10 conv=ac rows=(0, 645, 129, 225, 225, 0, 32, 0, 751, 133) tri=(0, 5, 7) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=3 MinA=0 MinB=1 MinCp=1 e=524 c=50
+   res=-546   n=9 conv=bc rows=(380, 292, 0, 288, 4, 0, 300, 316, 0) tri=(2, 5, 8) order=(1, 0, 2) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=428 c=48
+   res=-546   n=10 conv=bc rows=(0, 917, 1, 1015, 897, 901, 769, 768, 0, 0) tri=(0, 8, 9) order=(1, 0, 2) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=428 c=48
+   res=-540   n=10 conv=ab rows=(0, 253, 9, 0, 128, 157, 141, 0, 221, 221) tri=(0, 3, 7) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=456 c=48
+   res=-540   n=10 conv=ab rows=(0, 269, 9, 0, 297, 256, 303, 271, 0, 367) tri=(0, 3, 8) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=456 c=48
+   res=-540   n=10 conv=ac rows=(0, 533, 513, 533, 0, 863, 16, 607, 593, 0) tri=(0, 4, 9) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=456 c=48
+   res=-504   n=9 conv=ab rows=(0, 269, 9, 0, 361, 256, 0, 269, 0) tri=(0, 3, 8) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=1 MinCp=1 e=1328 c=80
+   res=-504   n=10 conv=ab rows=(512, 1021, 617, 0, 864, 0, 0, 864, 96, 0) tri=(5, 6, 9) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=1 MinCp=1 e=1328 c=80
+   res=-504   n=10 conv=bc rows=(0, 757, 49, 759, 0, 0, 1, 561, 117, 48) tri=(0, 4, 5) order=(1, 0, 2) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=376 c=44
+   res=-496   n=10 conv=ac rows=(0, 789, 257, 789, 0, 389, 437, 0, 0, 16) tri=(0, 4, 8) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=2 MinA=1 MinB=1 MinCp=1 e=1984 c=104
+   res=-490   n=10 conv=ab rows=(0, 909, 137, 0, 297, 256, 957, 9, 0, 0) tri=(0, 3, 8) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=2 MinA=1 MinB=1 MinCp=1 e=1262 c=75
+   res=-486   n=9 conv=ac rows=(0, 293, 289, 257, 32, 0, 319, 297, 0) tri=(0, 5, 8) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=336 c=42
+   res=-486   n=10 conv=ab rows=(0, 949, 257, 1015, 769, 512, 773, 785, 0, 0) tri=(0, 8, 9) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=336 c=42
+   res=-480   n=10 conv=bc rows=(316, 804, 0, 288, 4, 0, 940, 812, 0, 0) tri=(2, 5, 8) order=(1, 0, 2) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=1 MinCp=1 e=2616 c=129
+   res=-480   n=10 conv=bc rows=(412, 132, 0, 0, 264, 280, 316, 4, 0, 509) tri=(2, 3, 8) order=(1, 0, 2) |A|=0 |B|=2 |Cp|=2 MinA=0 MinB=1 MinCp=1 e=470 c=44
+   res=-468   n=10 conv=ac rows=(0, 453, 257, 455, 453, 479, 128, 0, 0, 257) tri=(0, 7, 8) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=2 e=420 c=42
+   res=-468   n=10 conv=ac rows=(1020, 516, 0, 32, 516, 0, 564, 892, 556, 0) tri=(2, 5, 9) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=2 e=420 c=42
+   res=-468   n=10 conv=bc rows=(0, 245, 241, 247, 0, 0, 1, 48, 245, 48) tri=(0, 4, 5) order=(1, 0, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=2 e=420 c=42
+   res=-468   n=10 conv=bc rows=(0, 949, 1, 693, 0, 0, 693, 48, 176, 181) tri=(0, 4, 5) order=(1, 0, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=1 e=420 c=42
+   res=-456   n=8 conv=ab rows=(236, 12, 0, 0, 12, 0, 44, 32) tri=(2, 3, 5) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=2 e=352 c=40
+   res=-456   n=9 conv=ac rows=(316, 36, 0, 0, 8, 0, 447, 36, 44) tri=(2, 3, 5) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=2 e=352 c=40
+   res=-456   n=10 conv=ab rows=(620, 12, 0, 0, 12, 0, 44, 895, 639, 32) tri=(2, 3, 5) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=2 e=352 c=40
+   res=-456   n=10 conv=ac rows=(0, 1013, 321, 1013, 0, 16, 0, 81, 65, 241) tri=(0, 4, 6) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=1 e=352 c=40
+   res=-450   n=9 conv=ab rows=(0, 269, 9, 0, 297, 256, 303, 269, 0) tri=(0, 3, 8) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=380 c=40
+   res=-450   n=10 conv=bc rows=(0, 917, 1, 1015, 897, 773, 897, 768, 0, 0) tri=(0, 8, 9) order=(1, 0, 2) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=380 c=40
+   res=-438   n=10 conv=ac rows=(0, 869, 513, 871, 677, 0, 805, 32, 545, 0) tri=(0, 5, 9) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=312 c=38
+   res=-432   n=8 conv=ab rows=(0, 229, 33, 128, 128, 0, 33, 0) tri=(0, 5, 7) order=(0, 2, 1) |A|=0 |B|=2 |Cp|=2 MinA=0 MinB=2 MinCp=2 e=440 c=40
+   res=-432   n=9 conv=bc rows=(496, 16, 507, 16, 0, 0, 288, 288, 0) tri=(4, 5, 8) order=(1, 0, 2) |A|=0 |B|=2 |Cp|=2 MinA=0 MinB=2 MinCp=2 e=440 c=40
+   res=-432   n=10 conv=ab rows=(0, 613, 33, 512, 512, 0, 33, 895, 639, 0) tri=(0, 5, 9) order=(0, 2, 1) |A|=0 |B|=2 |Cp|=2 MinA=0 MinB=2 MinCp=2 e=440 c=40
+   res=-432   n=10 conv=ab rows=(256, 160, 507, 160, 257, 0, 426, 0, 0, 507) tri=(5, 7, 8) order=(0, 2, 1) |A|=0 |B|=2 |Cp|=2 MinA=0 MinB=1 MinCp=2 e=440 c=40
+   res=-432   n=10 conv=ac rows=(0, 1013, 769, 1013, 128, 128, 901, 0, 0, 257) tri=(0, 7, 8) order=(0, 1, 2) |A|=0 |B|=2 |Cp|=2 MinA=0 MinB=2 MinCp=1 e=440 c=40
+   res=-420   n=9 conv=ab rows=(0, 149, 145, 407, 0, 128, 407, 0, 17) tri=(0, 4, 7) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=272 c=36
+   res=-420   n=9 conv=ab rows=(304, 304, 48, 256, 0, 0, 311, 375, 0) tri=(4, 5, 8) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=272 c=36
+   res=-420   n=9 conv=ab rows=(492, 268, 0, 0, 268, 0, 172, 32, 12) tri=(2, 3, 5) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=3 MinA=0 MinB=1 MinCp=1 e=396 c=38
+   res=-420   n=10 conv=ab rows=(0, 53, 49, 1015, 0, 0, 311, 311, 17, 32) tri=(0, 4, 5) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=272 c=36
+   res=-420   n=10 conv=ab rows=(0, 485, 289, 1015, 487, 0, 289, 33, 0, 256) tri=(0, 5, 8) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=272 c=36
+   res=-420   n=10 conv=ac rows=(60, 292, 0, 0, 8, 0, 959, 292, 36, 317) tri=(2, 3, 5) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=3 MinA=0 MinB=1 MinCp=1 e=396 c=38
+   res=-384   n=9 conv=ab rows=(112, 112, 48, 0, 0, 0, 0, 72, 248) tri=(4, 5, 6) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=2320 c=120
+   res=-384   n=10 conv=ab rows=(112, 112, 48, 0, 0, 0, 0, 72, 248, 511) tri=(4, 5, 6) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=2320 c=120
+   res=-372   n=10 conv=ac rows=(508, 228, 0, 0, 72, 196, 0, 0, 132, 88) tri=(2, 6, 7) order=(0, 1, 2) |A|=1 |B|=2 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=2672 c=134
+   res=-360   n=9 conv=ab rows=(0, 85, 17, 87, 0, 64, 0, 117, 117) tri=(0, 4, 6) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=304 c=32
+   res=-360   n=9 conv=ac rows=(0, 357, 257, 359, 293, 0, 32, 293, 0) tri=(0, 5, 8) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=304 c=32
+   res=-360   n=10 conv=ac rows=(0, 357, 257, 359, 293, 0, 32, 293, 0, 511) tri=(0, 5, 8) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=304 c=32
+   res=-360   n=10 conv=bc rows=(0, 565, 1, 565, 0, 0, 561, 895, 625, 48) tri=(0, 4, 5) order=(1, 0, 2) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=304 c=32
+   res=-344   n=10 conv=ab rows=(0, 333, 9, 0, 617, 64, 0, 633, 13, 0) tri=(0, 3, 6) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=2 MinA=1 MinB=1 MinCp=1 e=1340 c=70
+   res=-336   n=10 conv=ab rows=(0, 101, 33, 737, 225, 0, 0, 0, 231, 128) tri=(0, 5, 7) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=2 MinA=1 MinB=1 MinCp=1 e=2976 c=134
+   res=-324   n=10 conv=bc rows=(220, 4, 0, 0, 200, 223, 0, 72, 734, 6) tri=(2, 3, 6) order=(1, 0, 2) |A|=0 |B|=2 |Cp|=2 MinA=0 MinB=1 MinCp=1 e=330 c=30
+   res=-312   n=10 conv=ab rows=(0, 765, 9, 0, 512, 541, 13, 541, 765, 0) tri=(0, 3, 9) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=1 e=280 c=28
+   res=-312   n=10 conv=ac rows=(636, 36, 0, 0, 8, 0, 36, 636, 765, 124) tri=(2, 3, 5) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=2 e=280 c=28
+   res=-312   n=10 conv=bc rows=(0, 245, 241, 247, 0, 0, 1, 48, 247, 48) tri=(0, 4, 5) order=(1, 0, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=2 e=280 c=28
+   res=-312   n=10 conv=bc rows=(0, 501, 241, 503, 0, 0, 1, 48, 241, 48) tri=(0, 4, 5) order=(1, 0, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=2 e=280 c=28
+   res=-300   n=10 conv=ac rows=(0, 357, 289, 887, 871, 0, 257, 359, 0, 32) tri=(0, 5, 8) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=212 c=26
+   res=-290   n=10 conv=ac rows=(0, 1013, 65, 501, 0, 16, 0, 337, 0, 85) tri=(0, 4, 6) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=1 MinCp=1 e=1420 c=72
+   res=-276   n=10 conv=ab rows=(636, 540, 0, 0, 0, 540, 12, 606, 16, 0) tri=(2, 3, 4) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=1 MinCp=1 e=3480 c=154
+   res=-270   n=10 conv=ab rows=(0, 837, 833, 983, 256, 855, 0, 337, 0, 65) tri=(0, 6, 8) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=228 c=24
+   res=-270   n=10 conv=ac rows=(0, 128, 921, 0, 257, 401, 441, 0, 0, 136) tri=(0, 7, 8) order=(0, 1, 2) |A|=1 |B|=2 |Cp|=1 MinA=1 MinB=1 MinCp=1 e=2790 c=126
+   res=-270   n=10 conv=bc rows=(0, 693, 1, 181, 0, 0, 695, 48, 701, 177) tri=(0, 4, 5) order=(1, 0, 2) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=228 c=24
+   res=-256   n=10 conv=ab rows=(0, 597, 17, 599, 0, 64, 0, 629, 631, 0) tri=(0, 4, 6) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=1 MinCp=1 e=1280 c=64
+   res=-252   n=9 conv=ab rows=(0, 85, 17, 87, 0, 64, 0, 369, 0) tri=(0, 4, 6) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=1 MinCp=1 e=664 c=40
+   res=-252   n=10 conv=bc rows=(652, 916, 0, 640, 4, 653, 959, 0, 0, 0) tri=(2, 7, 9) order=(1, 0, 2) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=1 MinCp=1 e=664 c=40
+   res=-248   n=10 conv=ab rows=(0, 845, 777, 0, 617, 64, 0, 633, 0, 9) tri=(0, 3, 6) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=2 MinA=1 MinB=1 MinCp=1 e=992 c=52
+   res=-244   n=9 conv=ac rows=(0, 0, 33, 2, 0, 0, 63, 63, 37) tri=(0, 1, 5) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=2 MinA=1 MinB=1 MinCp=1 e=900 c=48
+   res=-244   n=10 conv=ac rows=(0, 0, 513, 2, 0, 991, 517, 543, 543, 0) tri=(0, 1, 9) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=2 MinA=1 MinB=1 MinCp=1 e=900 c=48
+   res=-234   n=10 conv=ac rows=(572, 548, 0, 0, 8, 0, 573, 637, 575, 36) tri=(2, 3, 5) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=1 e=210 c=21
+   res=-228   n=8 conv=ac rows=(0, 133, 129, 161, 32, 0, 185, 0) tri=(0, 5, 7) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=1 e=176 c=20
+   res=-228   n=9 conv=ac rows=(0, 133, 129, 161, 32, 0, 447, 0, 185) tri=(0, 5, 7) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=1 e=176 c=20
+   res=-228   n=10 conv=ab rows=(0, 0, 465, 162, 193, 130, 0, 0, 65, 243) tri=(0, 6, 7) order=(0, 2, 1) |A|=1 |B|=2 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=2480 c=117
+   res=-228   n=10 conv=ac rows=(316, 548, 0, 0, 8, 0, 831, 895, 44, 36) tri=(2, 3, 5) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=1 e=176 c=20
+   res=-216   n=8 conv=ac rows=(0, 133, 129, 32, 32, 0, 167, 0) tri=(0, 5, 7) order=(0, 1, 2) |A|=0 |B|=2 |Cp|=2 MinA=0 MinB=2 MinCp=1 e=220 c=20
+   res=-216   n=8 conv=bc rows=(0, 5, 1, 96, 96, 0, 0, 121) tri=(0, 5, 6) order=(1, 0, 2) |A|=0 |B|=2 |Cp|=2 MinA=0 MinB=1 MinCp=2 e=220 c=20
+   res=-216   n=9 conv=ab rows=(256, 160, 507, 160, 257, 0, 426, 0, 0) tri=(5, 7, 8) order=(0, 2, 1) |A|=0 |B|=2 |Cp|=2 MinA=0 MinB=1 MinCp=2 e=220 c=20
+   res=-216   n=9 conv=ac rows=(0, 261, 257, 128, 128, 391, 447, 0, 0) tri=(0, 7, 8) order=(0, 1, 2) |A|=0 |B|=2 |Cp|=2 MinA=0 MinB=2 MinCp=1 e=220 c=20
+   res=-216   n=10 conv=ab rows=(256, 160, 507, 160, 257, 0, 426, 0, 0, 511) tri=(5, 7, 8) order=(0, 2, 1) |A|=0 |B|=2 |Cp|=2 MinA=0 MinB=1 MinCp=2 e=220 c=20
+   res=-216   n=10 conv=ac rows=(0, 0, 529, 34, 513, 2, 831, 831, 535, 0) tri=(0, 1, 9) order=(0, 1, 2) |A|=0 |B|=2 |Cp|=2 MinA=0 MinB=1 MinCp=1 e=220 c=20
+   res=-216   n=10 conv=bc rows=(220, 4, 0, 0, 200, 991, 0, 72, 735, 4) tri=(2, 3, 6) order=(1, 0, 2) |A|=0 |B|=2 |Cp|=2 MinA=0 MinB=2 MinCp=1 e=220 c=20
+   res=-210   n=9 conv=ac rows=(0, 293, 289, 257, 32, 0, 431, 303, 0) tri=(0, 5, 8) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=136 c=18
+   res=-210   n=9 conv=ac rows=(396, 340, 0, 0, 324, 461, 260, 8, 0) tri=(2, 3, 8) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=3 MinA=0 MinB=1 MinCp=1 e=198 c=19
+   res=-210   n=10 conv=ac rows=(396, 340, 0, 0, 324, 461, 260, 8, 0, 511) tri=(2, 3, 8) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=3 MinA=0 MinB=1 MinCp=1 e=198 c=19
+   res=-210   n=10 conv=bc rows=(0, 933, 801, 1015, 935, 769, 1, 768, 0, 0) tri=(0, 8, 9) order=(1, 0, 2) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=136 c=18
+   res=-192   n=9 conv=ab rows=(0, 256, 345, 0, 65, 347, 0, 345, 0) tri=(0, 6, 8) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=1 MinCp=1 e=960 c=48
+   res=-192   n=9 conv=ab rows=(416, 0, 417, 258, 160, 0, 426, 0, 0) tri=(5, 7, 8) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=1160 c=60
+   res=-192   n=10 conv=ac rows=(0, 0, 33, 2, 0, 0, 575, 575, 575, 55) tri=(0, 1, 5) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=1 MinCp=1 e=960 c=48
+   res=-192   n=10 conv=ac rows=(0, 165, 161, 1015, 96, 0, 0, 0, 129, 241) tri=(0, 5, 7) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=1160 c=60
+   res=-192   n=10 conv=ac rows=(0, 405, 257, 405, 0, 991, 16, 0, 0, 469) tri=(0, 4, 8) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=1 MinCp=1 e=960 c=48
+   res=-180   n=9 conv=ac rows=(0, 357, 257, 359, 421, 0, 32, 293, 0) tri=(0, 5, 8) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=152 c=16
+   res=-180   n=10 conv=ab rows=(0, 1013, 993, 1013, 929, 0, 417, 33, 0, 256) tri=(0, 5, 8) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=152 c=16
+   res=-180   n=10 conv=ac rows=(0, 357, 257, 359, 421, 0, 32, 293, 0, 511) tri=(0, 5, 8) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=152 c=16
+   res=-180   n=10 conv=bc rows=(0, 501, 65, 501, 0, 401, 0, 272, 0, 1) tri=(0, 4, 8) order=(1, 0, 2) |A|=1 |B|=2 |Cp|=1 MinA=1 MinB=1 MinCp=1 e=1860 c=84
+   res=-160   n=10 conv=ab rows=(0, 557, 553, 0, 321, 0, 0, 877, 64, 40) tri=(3, 5, 6) order=(0, 2, 1) |A|=1 |B|=2 |Cp|=3 MinA=1 MinB=1 MinCp=1 e=1540 c=68
+   res=-156   n=8 conv=ac rows=(188, 164, 0, 0, 8, 132, 188, 0) tri=(2, 3, 7) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=1 e=140 c=14
+   res=-156   n=9 conv=bc rows=(0, 405, 1, 405, 0, 479, 400, 0, 144) tri=(0, 4, 7) order=(1, 0, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=1 e=140 c=14
+   res=-156   n=10 conv=bc rows=(0, 245, 241, 759, 0, 0, 1, 48, 759, 176) tri=(0, 4, 5) order=(1, 0, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=1 e=140 c=14
+   res=-156   n=10 conv=bc rows=(0, 789, 1, 789, 0, 863, 784, 895, 0, 272) tri=(0, 4, 8) order=(1, 0, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=1 e=140 c=14
+   res=-156   n=10 conv=bc rows=(0, 981, 977, 983, 640, 640, 1, 0, 721, 0) tri=(0, 7, 9) order=(1, 0, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=2 e=140 c=14
+   res=-138   n=10 conv=ab rows=(540, 12, 0, 0, 0, 512, 671, 541, 543, 0) tri=(2, 3, 9) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=1 MinCp=1 e=1740 c=77
+   res=-138   n=10 conv=bc rows=(0, 909, 777, 0, 777, 927, 1, 264, 0, 0) tri=(0, 3, 8) order=(1, 0, 2) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=1 MinCp=1 e=1740 c=77
+   res=-122   n=9 conv=ac rows=(0, 0, 33, 2, 0, 0, 191, 63, 37) tri=(0, 1, 5) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=2 MinA=1 MinB=1 MinCp=1 e=450 c=24
+   res=-122   n=10 conv=bc rows=(0, 757, 753, 1015, 0, 0, 1, 48, 176, 0) tri=(0, 4, 5) order=(1, 0, 2) |A|=1 |B|=1 |Cp|=2 MinA=1 MinB=1 MinCp=1 e=450 c=24
+   res=-108   n=8 conv=ac rows=(0, 0, 81, 34, 65, 2, 0, 87) tri=(0, 1, 6) order=(0, 1, 2) |A|=0 |B|=2 |Cp|=2 MinA=0 MinB=1 MinCp=1 e=110 c=10
+   res=-108   n=9 conv=ac rows=(0, 0, 81, 34, 65, 2, 0, 383, 87) tri=(0, 1, 6) order=(0, 1, 2) |A|=0 |B|=2 |Cp|=2 MinA=0 MinB=1 MinCp=1 e=110 c=10
+   res=-108   n=10 conv=bc rows=(220, 516, 0, 0, 200, 991, 0, 72, 735, 4) tri=(2, 3, 6) order=(1, 0, 2) |A|=0 |B|=2 |Cp|=2 MinA=0 MinB=1 MinCp=1 e=110 c=10
+   res=-96    n=9 conv=bc rows=(380, 444, 0, 0, 0, 0, 316, 4, 24) tri=(2, 3, 4) order=(1, 0, 2) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=1 MinCp=1 e=480 c=24
+   res=-96    n=10 conv=ab rows=(444, 700, 0, 0, 0, 0, 959, 12, 188, 16) tri=(2, 3, 4) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=1 MinCp=1 e=480 c=24
+   res=-96    n=10 conv=ac rows=(0, 0, 33, 2, 0, 0, 447, 319, 55, 319) tri=(0, 1, 5) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=1 MinCp=1 e=480 c=24
+   res=-90    n=8 conv=ab rows=(0, 197, 65, 231, 229, 128, 0, 0) tri=(0, 6, 7) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=76 c=8
+   res=-90    n=9 conv=ab rows=(0, 509, 9, 0, 128, 157, 141, 0, 221) tri=(0, 3, 7) order=(0, 2, 1) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=76 c=8
+   res=-90    n=10 conv=bc rows=(0, 1013, 497, 1015, 0, 0, 1, 48, 177, 241) tri=(0, 4, 5) order=(1, 0, 2) |A|=0 |B|=1 |Cp|=1 MinA=0 MinB=1 MinCp=1 e=76 c=8
+   res=-90    n=10 conv=bc rows=(1020, 4, 0, 0, 260, 588, 520, 892, 0, 0) tri=(2, 3, 9) order=(1, 0, 2) |A|=1 |B|=2 |Cp|=1 MinA=1 MinB=1 MinCp=1 e=930 c=42
+   res=-78    n=8 conv=ac rows=(188, 164, 0, 0, 8, 0, 189, 36) tri=(2, 3, 5) order=(0, 1, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=1 e=70 c=7
+   res=-78    n=9 conv=bc rows=(0, 245, 241, 503, 0, 0, 1, 48, 176) tri=(0, 4, 5) order=(1, 0, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=1 e=70 c=7
+   res=-78    n=10 conv=bc rows=(0, 245, 241, 503, 0, 0, 1, 48, 176, 511) tri=(0, 4, 5) order=(1, 0, 2) |A|=0 |B|=1 |Cp|=2 MinA=0 MinB=1 MinCp=1 e=70 c=7
+   res=-64    n=9 conv=ac rows=(0, 0, 33, 2, 0, 0, 319, 319, 55) tri=(0, 1, 5) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=1 MinCp=1 e=320 c=16
+   res=-64    n=10 conv=ab rows=(0, 981, 65, 981, 0, 991, 0, 597, 512, 0) tri=(0, 6, 9) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=1 MinCp=1 e=320 c=16
+   res=-64    n=10 conv=ac rows=(0, 757, 241, 759, 0, 0, 129, 0, 759, 16) tri=(0, 4, 7) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=1 MinCp=1 e=320 c=16
+   res=-32    n=7 conv=ac rows=(0, 0, 33, 2, 0, 0, 55) tri=(0, 1, 5) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=1 MinCp=1 e=160 c=8
+   res=-32    n=8 conv=ab rows=(0, 128, 217, 0, 65, 223, 0, 0) tri=(0, 6, 7) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=1 MinCp=1 e=160 c=8
+   res=-32    n=9 conv=ac rows=(0, 0, 33, 2, 0, 0, 447, 319, 55) tri=(0, 1, 5) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=1 MinCp=1 e=160 c=8
+   res=-32    n=10 conv=bc rows=(0, 1013, 1009, 1015, 0, 0, 1, 48, 689, 0) tri=(0, 4, 5) order=(1, 0, 2) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=1 MinCp=1 e=160 c=8
+   res=-6     n=10 conv=ac rows=(252, 36, 0, 0, 8, 0, 164, 0, 255, 238) tri=(2, 3, 5) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=2 MinA=1 MinB=1 MinCp=1 e=1146 c=45
+   res=18     n=10 conv=ab rows=(0, 485, 481, 737, 256, 0, 0, 33, 0, 64) tri=(0, 5, 6) order=(0, 2, 1) |A|=2 |B|=1 |Cp|=1 MinA=1 MinB=1 MinCp=1 e=3240 c=129
+   res=36     n=9 conv=bc rows=(0, 381, 361, 0, 96, 0, 0, 377, 9) tri=(0, 5, 6) order=(1, 0, 2) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=320 c=11
+   res=36     n=9 conv=bc rows=(0, 381, 361, 0, 96, 0, 0, 377, 9) tri=(3, 5, 6) order=(1, 0, 2) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=320 c=11
+   res=36     n=10 conv=ab rows=(0, 885, 305, 887, 0, 0, 257, 48, 0, 309) tri=(4, 5, 8) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=560 c=21
+   res=36     n=10 conv=ab rows=(428, 460, 0, 0, 460, 256, 0, 12, 0, 64) tri=(2, 3, 8) order=(0, 2, 1) |A|=2 |B|=1 |Cp|=1 MinA=1 MinB=1 MinCp=1 e=6480 c=258
+   res=36     n=10 conv=ab rows=(572, 36, 0, 0, 520, 0, 575, 895, 574, 0) tri=(2, 5, 9) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=320 c=11
+   res=36     n=10 conv=ac rows=(572, 36, 0, 0, 520, 0, 575, 895, 574, 0) tri=(2, 3, 5) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=320 c=11
+   res=36     n=10 conv=bc rows=(0, 885, 305, 887, 0, 0, 257, 48, 0, 309) tri=(0, 4, 5) order=(1, 0, 2) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=560 c=21
+   res=40     n=10 conv=bc rows=(0, 501, 433, 503, 0, 0, 1, 0, 176, 48) tri=(0, 4, 5) order=(1, 0, 2) |A|=1 |B|=1 |Cp|=2 MinA=1 MinB=1 MinCp=1 e=768 c=28
+   res=48     n=9 conv=ac rows=(508, 484, 0, 0, 8, 452, 0, 0, 196) tri=(2, 3, 6) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=294 c=9
+   res=48     n=9 conv=ac rows=(508, 484, 0, 0, 8, 452, 0, 0, 196) tri=(2, 3, 7) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=294 c=9
+   res=48     n=9 conv=bc rows=(508, 484, 0, 0, 8, 452, 0, 0, 196) tri=(3, 6, 7) order=(1, 0, 2) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=294 c=9
+   res=48     n=10 conv=ac rows=(892, 868, 0, 0, 8, 772, 804, 895, 0, 0) tri=(2, 3, 8) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=294 c=9
+   res=48     n=10 conv=ac rows=(892, 868, 0, 0, 8, 772, 804, 895, 0, 0) tri=(2, 3, 9) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=294 c=9
+   res=48     n=10 conv=bc rows=(892, 868, 0, 0, 8, 772, 804, 895, 0, 0) tri=(3, 8, 9) order=(1, 0, 2) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=294 c=9
+   res=72     n=10 conv=ab rows=(0, 709, 705, 727, 640, 727, 0, 0, 65, 0) tri=(0, 6, 7) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=1120 c=42
+   res=72     n=10 conv=ab rows=(0, 709, 705, 727, 640, 727, 0, 0, 65, 0) tri=(0, 6, 9) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=1120 c=42
+   res=72     n=10 conv=ac rows=(0, 869, 257, 871, 933, 0, 544, 805, 0, 0) tri=(5, 8, 9) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=640 c=22
+   res=72     n=10 conv=ac rows=(0, 1005, 169, 0, 129, 0, 169, 0, 40, 493) tri=(0, 3, 7) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=1120 c=42
+   res=72     n=10 conv=ac rows=(0, 1005, 169, 0, 129, 0, 169, 0, 40, 493) tri=(0, 5, 7) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=1120 c=42
+   res=72     n=10 conv=bc rows=(0, 869, 257, 871, 933, 0, 544, 805, 0, 0) tri=(0, 5, 9) order=(1, 0, 2) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=640 c=22
+   res=80     n=10 conv=ab rows=(0, 941, 681, 0, 9, 0, 941, 0, 32, 137) tri=(0, 3, 5) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=2 MinA=1 MinB=1 MinCp=1 e=1536 c=56
+   res=84     n=10 conv=ac rows=(1020, 292, 0, 0, 584, 260, 0, 892, 0, 72) tri=(2, 3, 8) order=(0, 1, 2) |A|=1 |B|=2 |Cp|=2 MinA=1 MinB=0 MinCp=1 e=560 c=18
+   res=84     n=10 conv=ac rows=(1020, 292, 0, 0, 584, 260, 0, 892, 0, 72) tri=(2, 6, 8) order=(0, 1, 2) |A|=1 |B|=2 |Cp|=2 MinA=1 MinB=0 MinCp=1 e=560 c=18
+   res=96     n=9 conv=ab rows=(0, 485, 161, 417, 256, 0, 165, 0, 0) tri=(0, 5, 8) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=2 MinA=1 MinB=1 MinCp=0 e=732 c=24
+   res=96     n=9 conv=ab rows=(0, 485, 161, 417, 256, 0, 165, 0, 0) tri=(0, 7, 8) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=2 MinA=1 MinB=1 MinCp=0 e=732 c=24
+   res=96     n=9 conv=ab rows=(0, 485, 161, 417, 256, 0, 165, 0, 0) tri=(5, 7, 8) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=2 MinA=1 MinB=1 MinCp=0 e=732 c=24
+   res=96     n=9 conv=ac rows=(508, 484, 0, 0, 8, 388, 388, 0, 0) tri=(2, 3, 7) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=588 c=18
+   res=96     n=9 conv=ac rows=(508, 484, 0, 0, 8, 388, 388, 0, 0) tri=(2, 3, 8) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=588 c=18
+   res=96     n=9 conv=bc rows=(508, 484, 0, 0, 8, 388, 388, 0, 0) tri=(3, 7, 8) order=(1, 0, 2) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=588 c=18
+   res=96     n=10 conv=ab rows=(0, 141, 137, 0, 169, 0, 959, 0, 175, 32) tri=(0, 3, 5) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=2 MinA=1 MinB=1 MinCp=0 e=732 c=24
+   res=96     n=10 conv=ab rows=(0, 597, 529, 599, 0, 64, 0, 639, 533, 0) tri=(0, 4, 6) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=2 MinA=1 MinB=1 MinCp=0 e=708 c=23
+   res=96     n=10 conv=ac rows=(0, 141, 137, 0, 169, 0, 959, 0, 175, 32) tri=(0, 5, 7) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=2 MinA=1 MinB=1 MinCp=0 e=732 c=24
+   res=96     n=10 conv=ac rows=(0, 141, 137, 0, 169, 0, 959, 0, 175, 32) tri=(3, 5, 7) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=2 MinA=1 MinB=1 MinCp=0 e=732 c=24
+   res=96     n=10 conv=ac rows=(0, 597, 529, 599, 0, 64, 0, 639, 533, 0) tri=(0, 6, 9) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=2 MinA=1 MinB=1 MinCp=0 e=708 c=23
+   res=96     n=10 conv=ac rows=(0, 597, 529, 599, 0, 64, 0, 639, 533, 0) tri=(4, 6, 9) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=2 MinA=1 MinB=1 MinCp=0 e=708 c=23
+   res=96     n=10 conv=ac rows=(508, 484, 0, 0, 8, 388, 388, 0, 0, 511) tri=(2, 3, 7) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=588 c=18
+   res=96     n=10 conv=ac rows=(508, 484, 0, 0, 8, 388, 388, 0, 0, 511) tri=(2, 3, 8) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=588 c=18
+   res=96     n=10 conv=ac rows=(1020, 228, 0, 0, 8, 196, 0, 0, 764, 228) tri=(2, 3, 6) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=588 c=18
+   res=96     n=10 conv=ac rows=(1020, 228, 0, 0, 8, 196, 0, 0, 764, 228) tri=(2, 3, 7) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=588 c=18
+   res=96     n=10 conv=bc rows=(508, 484, 0, 0, 8, 388, 388, 0, 0, 511) tri=(3, 7, 8) order=(1, 0, 2) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=588 c=18
+   res=96     n=10 conv=bc rows=(1020, 228, 0, 0, 8, 196, 0, 0, 764, 228) tri=(3, 6, 7) order=(1, 0, 2) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=588 c=18
+   res=108    n=10 conv=ab rows=(0, 125, 105, 0, 96, 0, 0, 109, 237, 9) tri=(0, 3, 5) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=1680 c=63
+   res=108    n=10 conv=ab rows=(0, 125, 105, 0, 96, 0, 0, 109, 237, 9) tri=(0, 3, 6) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=1680 c=63
+   res=108    n=10 conv=bc rows=(1020, 316, 0, 0, 0, 0, 188, 60, 12, 48) tri=(2, 4, 5) order=(1, 0, 2) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=1392 c=51
+   res=108    n=10 conv=bc rows=(1020, 316, 0, 0, 0, 0, 188, 60, 12, 48) tri=(3, 4, 5) order=(1, 0, 2) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=1392 c=51
+   res=120    n=10 conv=ac rows=(636, 36, 0, 0, 8, 0, 548, 876, 620, 0) tri=(2, 3, 5) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=2 MinA=1 MinB=1 MinCp=1 e=2304 c=84
+   res=144    n=10 conv=ab rows=(0, 485, 33, 481, 481, 0, 0, 0, 192, 487) tri=(0, 5, 6) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=1280 c=44
+   res=144    n=10 conv=ab rows=(0, 485, 33, 481, 481, 0, 0, 0, 192, 487) tri=(0, 5, 7) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=1280 c=44
+   res=144    n=10 conv=ab rows=(0, 965, 961, 993, 993, 384, 513, 0, 0, 0) tri=(7, 8, 9) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=1280 c=44
+   res=144    n=10 conv=ac rows=(0, 493, 169, 0, 129, 0, 169, 0, 40, 493) tri=(0, 3, 7) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=2240 c=84
+   res=144    n=10 conv=ac rows=(0, 493, 169, 0, 129, 0, 169, 0, 40, 493) tri=(0, 5, 7) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=2240 c=84
+   res=144    n=10 conv=bc rows=(0, 965, 961, 993, 993, 384, 513, 0, 0, 0) tri=(0, 7, 8) order=(1, 0, 2) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=1280 c=44
+   res=168    n=10 conv=ac rows=(892, 292, 0, 0, 584, 260, 0, 892, 0, 72) tri=(2, 3, 8) order=(0, 1, 2) |A|=1 |B|=2 |Cp|=2 MinA=1 MinB=0 MinCp=1 e=1120 c=36
+   res=168    n=10 conv=ac rows=(892, 292, 0, 0, 584, 260, 0, 892, 0, 72) tri=(2, 6, 8) order=(0, 1, 2) |A|=1 |B|=2 |Cp|=2 MinA=1 MinB=0 MinCp=1 e=1120 c=36
+   res=168    n=10 conv=ac rows=(1020, 292, 0, 0, 72, 260, 0, 892, 0, 72) tri=(2, 3, 8) order=(0, 1, 2) |A|=1 |B|=2 |Cp|=2 MinA=1 MinB=0 MinCp=1 e=1120 c=36
+   res=168    n=10 conv=ac rows=(1020, 292, 0, 0, 72, 260, 0, 892, 0, 72) tri=(2, 6, 8) order=(0, 1, 2) |A|=1 |B|=2 |Cp|=2 MinA=1 MinB=0 MinCp=1 e=1120 c=36
+   res=180    n=10 conv=bc rows=(0, 205, 9, 0, 233, 192, 0, 0, 749, 205) tri=(0, 6, 7) order=(1, 0, 2) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=1600 c=55
+   res=180    n=10 conv=bc rows=(0, 205, 9, 0, 233, 192, 0, 0, 749, 205) tri=(3, 6, 7) order=(1, 0, 2) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=1600 c=55
+   res=180    n=10 conv=bc rows=(0, 381, 361, 0, 96, 0, 0, 377, 9, 105) tri=(0, 5, 6) order=(1, 0, 2) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=1792 c=63
+   res=180    n=10 conv=bc rows=(0, 381, 361, 0, 96, 0, 0, 377, 9, 105) tri=(3, 5, 6) order=(1, 0, 2) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=1792 c=63
+   res=192    n=9 conv=ab rows=(0, 485, 97, 225, 128, 0, 0, 0, 97) tri=(0, 5, 7) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=2 MinA=1 MinB=1 MinCp=0 e=1464 c=48
+   res=192    n=9 conv=ab rows=(0, 485, 97, 225, 128, 0, 0, 0, 97) tri=(0, 6, 7) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=2 MinA=1 MinB=1 MinCp=0 e=1464 c=48
+   res=192    n=9 conv=ab rows=(0, 485, 97, 225, 128, 0, 0, 0, 97) tri=(5, 6, 7) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=2 MinA=1 MinB=1 MinCp=0 e=1464 c=48
+   res=192    n=10 conv=ab rows=(0, 1021, 137, 0, 0, 137, 16, 0, 189, 153) tri=(0, 3, 4) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=2 MinA=1 MinB=1 MinCp=0 e=1464 c=48
+   res=192    n=10 conv=ab rows=(188, 188, 0, 0, 0, 0, 703, 28, 156, 32) tri=(2, 3, 5) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=2 MinA=1 MinB=1 MinCp=0 e=1416 c=46
+   res=192    n=10 conv=ab rows=(188, 188, 0, 0, 0, 0, 703, 28, 156, 32) tri=(2, 4, 5) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=2 MinA=1 MinB=1 MinCp=0 e=1416 c=46
+   res=192    n=10 conv=ab rows=(188, 188, 0, 0, 0, 0, 703, 28, 156, 32) tri=(3, 4, 5) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=2 MinA=1 MinB=1 MinCp=0 e=1416 c=46
+   res=192    n=10 conv=ac rows=(0, 501, 193, 501, 0, 16, 0, 0, 197, 197) tri=(0, 4, 6) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=1176 c=36
+   res=192    n=10 conv=ac rows=(0, 501, 193, 501, 0, 16, 0, 0, 197, 197) tri=(0, 4, 7) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=1176 c=36
+   res=192    n=10 conv=ac rows=(0, 1021, 137, 0, 0, 137, 16, 0, 189, 153) tri=(0, 4, 7) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=2 MinA=1 MinB=1 MinCp=0 e=1464 c=48
+   res=192    n=10 conv=ac rows=(0, 1021, 137, 0, 0, 137, 16, 0, 189, 153) tri=(3, 4, 7) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=2 MinA=1 MinB=1 MinCp=0 e=1464 c=48
+   res=192    n=10 conv=bc rows=(0, 501, 193, 501, 0, 16, 0, 0, 197, 197) tri=(4, 6, 7) order=(1, 0, 2) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=1176 c=36
+   res=216    n=10 conv=ab rows=(0, 365, 105, 0, 9, 0, 0, 361, 96, 377) tri=(0, 3, 5) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=2352 c=84
+   res=216    n=10 conv=ab rows=(0, 365, 105, 0, 9, 0, 0, 361, 96, 377) tri=(0, 3, 6) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=2352 c=84
+   res=216    n=10 conv=ab rows=(0, 509, 105, 0, 96, 0, 0, 105, 9, 121) tri=(0, 3, 5) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=2784 c=102
+   res=216    n=10 conv=ab rows=(0, 509, 105, 0, 96, 0, 0, 105, 9, 121) tri=(0, 3, 6) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=2784 c=102
+   res=216    n=10 conv=bc rows=(0, 485, 33, 481, 481, 0, 0, 0, 225, 192) tri=(0, 6, 7) order=(1, 0, 2) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=3360 c=126
+   res=216    n=10 conv=bc rows=(0, 485, 33, 481, 481, 0, 0, 0, 225, 192) tri=(5, 6, 7) order=(1, 0, 2) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=3360 c=126
+   res=240    n=10 conv=ab rows=(0, 229, 161, 929, 256, 0, 165, 0, 0, 417) tri=(0, 5, 8) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=2070 c=70
+   res=240    n=10 conv=ab rows=(0, 229, 161, 929, 256, 0, 165, 0, 0, 417) tri=(0, 7, 8) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=2070 c=70
+   res=240    n=10 conv=ab rows=(0, 229, 161, 929, 256, 0, 165, 0, 0, 417) tri=(5, 7, 8) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=2070 c=70
+   res=240    n=10 conv=ac rows=(496, 496, 272, 32, 0, 0, 0, 336, 0, 504) tri=(4, 5, 8) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=2 MinA=1 MinB=1 MinCp=1 e=4608 c=168
+   res=252    n=10 conv=ac rows=(1020, 292, 0, 0, 8, 260, 0, 64, 0, 508) tri=(2, 3, 8) order=(0, 1, 2) |A|=2 |B|=1 |Cp|=2 MinA=1 MinB=1 MinCp=1 e=1680 c=54
+   res=252    n=10 conv=ac rows=(1020, 292, 0, 0, 8, 260, 0, 64, 0, 508) tri=(2, 6, 8) order=(0, 1, 2) |A|=2 |B|=1 |Cp|=2 MinA=1 MinB=1 MinCp=1 e=1680 c=54
+   res=264    n=10 conv=ab rows=(492, 268, 0, 0, 12, 0, 428, 288, 0, 508) tri=(2, 3, 5) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=2 MinA=1 MinB=0 MinCp=1 e=1638 c=52
+   res=288    n=10 conv=ab rows=(0, 149, 145, 215, 0, 64, 0, 0, 245, 149) tri=(0, 4, 6) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=1764 c=54
+   res=288    n=10 conv=ac rows=(0, 149, 145, 215, 0, 64, 0, 0, 245, 149) tri=(0, 6, 7) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=1764 c=54
+   res=288    n=10 conv=ac rows=(0, 149, 145, 215, 0, 64, 0, 0, 245, 149) tri=(4, 6, 7) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=1764 c=54
+   res=288    n=10 conv=bc rows=(0, 933, 33, 933, 805, 0, 805, 768, 0, 0) tri=(0, 8, 9) order=(1, 0, 2) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=2560 c=88
+   res=288    n=10 conv=bc rows=(0, 933, 33, 933, 805, 0, 805, 768, 0, 0) tri=(5, 8, 9) order=(1, 0, 2) |A|=1 |B|=1 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=2560 c=88
+   res=312    n=10 conv=ac rows=(0, 0, 9, 0, 66, 66, 0, 79, 13, 479) tri=(1, 3, 6) order=(0, 1, 2) |A|=1 |B|=2 |Cp|=2 MinA=1 MinB=0 MinCp=2 e=2160 c=70
+   res=312    n=10 conv=bc rows=(0, 0, 9, 0, 66, 66, 0, 79, 13, 479) tri=(0, 1, 6) order=(1, 0, 2) |A|=1 |B|=2 |Cp|=2 MinA=1 MinB=0 MinCp=2 e=2160 c=70
+   res=314    n=10 conv=bc rows=(0, 1005, 489, 0, 1, 0, 0, 105, 40, 64) tri=(0, 3, 5) order=(1, 0, 2) |A|=2 |B|=1 |Cp|=1 MinA=1 MinB=1 MinCp=1 e=2300 c=77
+   res=336    n=10 conv=ac rows=(892, 292, 0, 0, 72, 260, 0, 892, 0, 72) tri=(2, 3, 8) order=(0, 1, 2) |A|=1 |B|=2 |Cp|=2 MinA=1 MinB=0 MinCp=1 e=2240 c=72
+   res=336    n=10 conv=ac rows=(892, 292, 0, 0, 72, 260, 0, 892, 0, 72) tri=(2, 6, 8) order=(0, 1, 2) |A|=1 |B|=2 |Cp|=2 MinA=1 MinB=0 MinCp=1 e=2240 c=72
+   res=338    n=10 conv=ab rows=(0, 485, 97, 1, 128, 0, 0, 0, 229, 495) tri=(5, 6, 7) order=(0, 2, 1) |A|=2 |B|=1 |Cp|=1 MinA=1 MinB=1 MinCp=0 e=1122 c=28
+   res=360    n=10 conv=ab rows=(924, 996, 0, 640, 648, 388, 260, 0, 0, 0) tri=(2, 8, 9) order=(0, 2, 1) |A|=1 |B|=2 |Cp|=2 MinA=1 MinB=0 MinCp=1 e=1716 c=50
+   res=362    n=10 conv=bc rows=(764, 4, 0, 0, 68, 0, 0, 40, 748, 104) tri=(2, 3, 5) order=(1, 0, 2) |A|=1 |B|=2 |Cp|=2 MinA=1 MinB=1 MinCp=1 e=3858 c=133
+   res=392    n=10 conv=ac rows=(0, 0, 33, 2, 0, 0, 47, 309, 16, 127) tri=(0, 4, 5) order=(0, 1, 2) |A|=2 |B|=1 |Cp|=2 MinA=1 MinB=1 MinCp=1 e=1820 c=53
+   res=468    n=10 conv=ab rows=(0, 261, 257, 161, 160, 0, 431, 0, 0, 425) tri=(5, 7, 8) order=(0, 2, 1) |A|=1 |B|=2 |Cp|=2 MinA=1 MinB=0 MinCp=1 e=2176 c=63
+   res=472    n=10 conv=ab rows=(0, 293, 289, 384, 128, 0, 445, 0, 0, 33) tri=(0, 5, 8) order=(0, 2, 1) |A|=2 |B|=1 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=5120 c=196
+   res=480    n=10 conv=ab rows=(0, 325, 321, 449, 449, 327, 0, 0, 0, 128) tri=(0, 6, 7) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=4140 c=140
+   res=480    n=10 conv=ab rows=(0, 613, 97, 225, 128, 0, 0, 0, 233, 97) tri=(0, 5, 7) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=4140 c=140
+   res=480    n=10 conv=ab rows=(0, 613, 97, 225, 128, 0, 0, 0, 233, 97) tri=(0, 6, 7) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=4140 c=140
+   res=480    n=10 conv=ab rows=(0, 613, 97, 225, 128, 0, 0, 0, 233, 97) tri=(5, 6, 7) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=4140 c=140
+   res=480    n=10 conv=ab rows=(364, 396, 0, 0, 396, 0, 300, 268, 0, 32) tri=(2, 3, 5) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=4140 c=140
+   res=480    n=10 conv=ac rows=(0, 325, 321, 449, 449, 327, 0, 0, 0, 128) tri=(0, 7, 8) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=4140 c=140
+   res=480    n=10 conv=ac rows=(0, 325, 321, 449, 449, 327, 0, 0, 0, 128) tri=(6, 7, 8) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=4140 c=140
+   res=480    n=10 conv=ac rows=(364, 396, 0, 0, 396, 0, 300, 268, 0, 32) tri=(2, 5, 8) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=4140 c=140
+   res=480    n=10 conv=ac rows=(364, 396, 0, 0, 396, 0, 300, 268, 0, 32) tri=(3, 5, 8) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=4140 c=140
+   res=504    n=10 conv=ac rows=(0, 0, 33, 2, 0, 0, 447, 319, 0, 37) tri=(0, 1, 5) order=(0, 1, 2) |A|=2 |B|=1 |Cp|=2 MinA=2 MinB=1 MinCp=1 e=3360 c=108
+   res=504    n=10 conv=ac rows=(508, 292, 0, 0, 8, 260, 0, 64, 0, 508) tri=(2, 3, 8) order=(0, 1, 2) |A|=2 |B|=1 |Cp|=2 MinA=1 MinB=1 MinCp=1 e=3360 c=108
+   res=504    n=10 conv=ac rows=(508, 292, 0, 0, 8, 260, 0, 64, 0, 508) tri=(2, 6, 8) order=(0, 1, 2) |A|=2 |B|=1 |Cp|=2 MinA=1 MinB=1 MinCp=1 e=3360 c=108
+   res=624    n=10 conv=ac rows=(880, 624, 720, 352, 0, 0, 0, 528, 96, 0) tri=(4, 5, 9) order=(0, 1, 2) |A|=1 |B|=2 |Cp|=2 MinA=1 MinB=0 MinCp=1 e=4784 c=160
+   res=676    n=10 conv=bc rows=(752, 752, 16, 32, 0, 0, 0, 592, 759, 0) tri=(5, 6, 9) order=(1, 0, 2) |A|=2 |B|=1 |Cp|=1 MinA=1 MinB=1 MinCp=0 e=2244 c=56
+   res=720    n=10 conv=ab rows=(0, 0, 9, 0, 66, 66, 0, 123, 11, 335) tri=(0, 3, 6) order=(0, 2, 1) |A|=1 |B|=2 |Cp|=2 MinA=1 MinB=0 MinCp=1 e=3432 c=100
+   res=720    n=10 conv=ac rows=(0, 645, 641, 673, 32, 0, 681, 0, 641, 0) tri=(0, 5, 7) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=6210 c=210
+   res=720    n=10 conv=ac rows=(0, 645, 641, 673, 32, 0, 681, 0, 641, 0) tri=(0, 5, 9) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=6210 c=210
+   res=720    n=10 conv=bc rows=(0, 645, 641, 673, 32, 0, 681, 0, 641, 0) tri=(5, 7, 9) order=(1, 0, 2) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=6210 c=210
+   res=772    n=10 conv=ac rows=(0, 0, 121, 0, 65, 0, 0, 893, 8, 105) tri=(0, 3, 6) order=(0, 1, 2) |A|=2 |B|=1 |Cp|=1 MinA=2 MinB=1 MinCp=1 e=5320 c=175
+   res=784    n=10 conv=ac rows=(0, 0, 617, 0, 2, 0, 0, 623, 539, 9) tri=(0, 1, 3) order=(0, 1, 2) |A|=2 |B|=1 |Cp|=2 MinA=2 MinB=1 MinCp=1 e=3640 c=106
+   res=850    n=10 conv=ab rows=(0, 381, 361, 0, 96, 0, 0, 633, 32, 9) tri=(0, 3, 6) order=(0, 2, 1) |A|=2 |B|=1 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=2120 c=44
+   res=936    n=10 conv=ab rows=(1004, 908, 0, 0, 12, 768, 768, 268, 0, 0) tri=(2, 3, 9) order=(0, 2, 1) |A|=1 |B|=2 |Cp|=2 MinA=1 MinB=0 MinCp=1 e=4352 c=126
+   res=960    n=10 conv=ab rows=(28, 28, 0, 0, 0, 31, 512, 540, 540, 0) tri=(2, 3, 9) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=8280 c=280
+   res=960    n=10 conv=ab rows=(28, 28, 0, 0, 0, 31, 512, 540, 540, 0) tri=(2, 4, 9) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=8280 c=280
+   res=960    n=10 conv=ab rows=(28, 28, 0, 0, 0, 31, 512, 540, 540, 0) tri=(3, 4, 9) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=8280 c=280
+   res=960    n=10 conv=ab rows=(240, 240, 368, 368, 0, 0, 0, 0, 112, 128) tri=(4, 5, 7) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=8280 c=280
+   res=960    n=10 conv=ab rows=(240, 240, 368, 368, 0, 0, 0, 0, 112, 128) tri=(4, 6, 7) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=8280 c=280
+   res=960    n=10 conv=ab rows=(240, 240, 368, 368, 0, 0, 0, 0, 112, 128) tri=(5, 6, 7) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=8280 c=280
+   res=1008   n=10 conv=ac rows=(0, 0, 33, 2, 0, 0, 575, 575, 37, 0) tri=(0, 1, 5) order=(0, 1, 2) |A|=2 |B|=1 |Cp|=2 MinA=2 MinB=1 MinCp=1 e=6720 c=216
+   res=1014   n=10 conv=ac rows=(0, 101, 97, 0, 0, 0, 0, 8, 255, 103) tri=(0, 3, 5) order=(0, 1, 2) |A|=2 |B|=1 |Cp|=3 MinA=2 MinB=1 MinCp=0 e=2520 c=50
+   res=1014   n=10 conv=ac rows=(0, 101, 97, 0, 0, 0, 0, 8, 255, 103) tri=(0, 3, 6) order=(0, 1, 2) |A|=2 |B|=1 |Cp|=3 MinA=2 MinB=1 MinCp=0 e=2520 c=50
+   res=1014   n=10 conv=bc rows=(0, 101, 97, 0, 0, 0, 0, 8, 255, 103) tri=(3, 5, 6) order=(1, 0, 2) |A|=2 |B|=1 |Cp|=3 MinA=2 MinB=1 MinCp=0 e=2520 c=50
+   res=1080   n=10 conv=ac rows=(0, 0, 521, 0, 514, 514, 9, 523, 671, 0) tri=(0, 1, 3) order=(0, 1, 2) |A|=1 |B|=2 |Cp|=2 MinA=1 MinB=0 MinCp=1 e=6592 c=210
+   res=1146   n=10 conv=bc rows=(0, 0, 1, 2, 0, 855, 0, 87, 81, 341) tri=(1, 4, 6) order=(1, 0, 2) |A|=2 |B|=1 |Cp|=2 MinA=1 MinB=1 MinCp=0 e=2634 c=49
+   res=1226   n=9 conv=ac rows=(0, 0, 25, 0, 1, 17, 57, 258, 0) tri=(1, 3, 8) order=(0, 1, 2) |A|=3 |B|=2 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=1848 c=18
+   res=1226   n=9 conv=ac rows=(256, 0, 425, 0, 66, 256, 0, 265, 0) tri=(1, 3, 6) order=(0, 1, 2) |A|=3 |B|=2 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=1848 c=18
+   res=1226   n=10 conv=ab rows=(0, 5, 1, 0, 0, 263, 959, 261, 0, 24) tri=(3, 4, 8) order=(0, 2, 1) |A|=3 |B|=2 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=1848 c=18
+   res=1226   n=10 conv=ac rows=(512, 0, 681, 0, 66, 512, 0, 521, 767, 0) tri=(1, 3, 6) order=(0, 1, 2) |A|=3 |B|=2 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=1848 c=18
+   res=1384   n=10 conv=ab rows=(0, 0, 521, 0, 514, 2, 9, 523, 575, 0) tri=(0, 3, 9) order=(0, 2, 1) |A|=2 |B|=1 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=7992 c=266
+   res=1440   n=10 conv=ab rows=(0, 101, 97, 609, 512, 0, 0, 609, 97, 0) tri=(0, 5, 9) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=12420 c=420
+   res=1440   n=10 conv=ab rows=(0, 101, 97, 609, 512, 0, 0, 609, 97, 0) tri=(0, 6, 9) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=12420 c=420
+   res=1440   n=10 conv=ab rows=(0, 101, 97, 609, 512, 0, 0, 609, 97, 0) tri=(5, 6, 9) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=12420 c=420
+   res=1440   n=10 conv=ac rows=(848, 784, 784, 64, 0, 784, 0, 849, 0, 0) tri=(4, 6, 8) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=12420 c=420
+   res=1440   n=10 conv=ac rows=(848, 784, 784, 64, 0, 784, 0, 849, 0, 0) tri=(4, 6, 9) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=12420 c=420
+   res=1440   n=10 conv=bc rows=(848, 784, 784, 64, 0, 784, 0, 849, 0, 0) tri=(6, 8, 9) order=(1, 0, 2) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=12420 c=420
+   res=2028   n=10 conv=ab rows=(0, 613, 97, 256, 0, 0, 0, 893, 0, 97) tri=(0, 5, 8) order=(0, 2, 1) |A|=2 |B|=1 |Cp|=3 MinA=2 MinB=1 MinCp=0 e=5040 c=100
+   res=2028   n=10 conv=ab rows=(0, 613, 97, 256, 0, 0, 0, 893, 0, 97) tri=(0, 6, 8) order=(0, 2, 1) |A|=2 |B|=1 |Cp|=3 MinA=2 MinB=1 MinCp=0 e=5040 c=100
+   res=2028   n=10 conv=ab rows=(0, 613, 97, 256, 0, 0, 0, 893, 0, 97) tri=(5, 6, 8) order=(0, 2, 1) |A|=2 |B|=1 |Cp|=3 MinA=2 MinB=1 MinCp=0 e=5040 c=100
+   res=2292   n=10 conv=ab rows=(0, 741, 161, 929, 512, 0, 165, 0, 0, 0) tri=(0, 5, 9) order=(0, 2, 1) |A|=2 |B|=1 |Cp|=2 MinA=2 MinB=1 MinCp=0 e=5268 c=98
+   res=2292   n=10 conv=ab rows=(0, 741, 161, 929, 512, 0, 165, 0, 0, 0) tri=(0, 7, 9) order=(0, 2, 1) |A|=2 |B|=1 |Cp|=2 MinA=2 MinB=1 MinCp=0 e=5268 c=98
+   res=2292   n=10 conv=ab rows=(0, 741, 161, 929, 512, 0, 165, 0, 0, 0) tri=(5, 7, 9) order=(0, 2, 1) |A|=2 |B|=1 |Cp|=2 MinA=2 MinB=1 MinCp=0 e=5268 c=98
+   res=2312   n=10 conv=ac rows=(0, 101, 97, 0, 0, 0, 0, 111, 16, 57) tri=(0, 4, 5) order=(0, 1, 2) |A|=2 |B|=1 |Cp|=3 MinA=2 MinB=1 MinCp=0 e=5286 c=98
+   res=2352   n=10 conv=ac rows=(0, 0, 9, 0, 834, 578, 512, 13, 514, 0) tri=(0, 1, 3) order=(0, 1, 2) |A|=2 |B|=3 |Cp|=2 MinA=1 MinB=0 MinCp=1 e=5460 c=105
+   res=2448   n=10 conv=bc rows=(252, 444, 0, 0, 0, 0, 140, 4, 132, 48) tri=(3, 4, 5) order=(1, 0, 2) |A|=3 |B|=1 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=3864 c=42
+   res=2452   n=9 conv=ab rows=(32, 32, 161, 162, 0, 0, 0, 0, 80) tri=(4, 6, 7) order=(0, 2, 1) |A|=3 |B|=2 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=3696 c=36
+   res=2452   n=9 conv=ac rows=(0, 0, 169, 0, 66, 0, 0, 9, 41) tri=(1, 5, 6) order=(0, 1, 2) |A|=3 |B|=2 |Cp|=1 MinA=2 MinB=0 MinCp=1 e=3696 c=36
+   res=2452   n=10 conv=ab rows=(0, 0, 9, 0, 706, 194, 0, 0, 767, 66) tri=(0, 3, 7) order=(0, 2, 1) |A|=3 |B|=2 |Cp|=1 MinA=2 MinB=0 MinCp=1 e=3696 c=36
+   res=2452   n=10 conv=ac rows=(512, 512, 545, 546, 0, 0, 144, 0, 767, 0) tri=(4, 5, 7) order=(0, 1, 2) |A|=3 |B|=2 |Cp|=1 MinA=1 MinB=0 MinCp=1 e=3696 c=36
+   res=2880   n=10 conv=ab rows=(688, 688, 560, 560, 0, 0, 560, 0, 128, 0) tri=(4, 5, 7) order=(0, 2, 1) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=24840 c=840
+   res=2880   n=10 conv=ac rows=(688, 688, 560, 560, 0, 0, 560, 0, 128, 0) tri=(4, 7, 9) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=24840 c=840
+   res=2880   n=10 conv=ac rows=(688, 688, 560, 560, 0, 0, 560, 0, 128, 0) tri=(5, 7, 9) order=(0, 1, 2) |A|=1 |B|=1 |Cp|=3 MinA=1 MinB=1 MinCp=0 e=24840 c=840
+   res=3192   n=10 conv=ac rows=(0, 0, 33, 258, 0, 0, 291, 367, 0, 49) tri=(1, 5, 8) order=(0, 1, 2) |A|=2 |B|=2 |Cp|=1 MinA=2 MinB=0 MinCp=1 e=7656 c=156
+   res=3192   n=10 conv=bc rows=(0, 0, 33, 258, 0, 0, 291, 367, 0, 49) tri=(0, 1, 8) order=(1, 0, 2) |A|=2 |B|=2 |Cp|=1 MinA=2 MinB=0 MinCp=1 e=7656 c=156
+   res=3644   n=10 conv=ac rows=(0, 0, 33, 514, 0, 0, 559, 309, 16, 0) tri=(1, 5, 9) order=(0, 1, 2) |A|=3 |B|=2 |Cp|=1 MinA=2 MinB=0 MinCp=1 e=6240 c=81
+   res=3644   n=10 conv=bc rows=(0, 0, 33, 514, 0, 0, 559, 309, 16, 0) tri=(0, 1, 9) order=(1, 0, 2) |A|=3 |B|=2 |Cp|=1 MinA=2 MinB=0 MinCp=1 e=6240 c=81
+   res=3678   n=9 conv=ac rows=(256, 0, 289, 290, 0, 0, 144, 0, 0) tri=(4, 5, 7) order=(0, 1, 2) |A|=3 |B|=2 |Cp|=1 MinA=2 MinB=0 MinCp=1 e=5544 c=54
+   res=3678   n=10 conv=ac rows=(512, 0, 545, 546, 0, 0, 144, 0, 767, 0) tri=(4, 5, 7) order=(0, 1, 2) |A|=3 |B|=2 |Cp|=1 MinA=2 MinB=0 MinCp=1 e=5544 c=54
+   res=4584   n=10 conv=ab rows=(0, 485, 289, 128, 0, 0, 289, 0, 0, 433) tri=(0, 5, 7) order=(0, 2, 1) |A|=2 |B|=1 |Cp|=2 MinA=2 MinB=1 MinCp=0 e=10536 c=196
+   res=4584   n=10 conv=ac rows=(0, 485, 289, 128, 0, 0, 289, 0, 0, 433) tri=(0, 7, 8) order=(0, 1, 2) |A|=2 |B|=1 |Cp|=2 MinA=2 MinB=1 MinCp=0 e=10536 c=196
+   res=4584   n=10 conv=ac rows=(0, 485, 289, 128, 0, 0, 289, 0, 0, 433) tri=(5, 7, 8) order=(0, 1, 2) |A|=2 |B|=1 |Cp|=2 MinA=2 MinB=1 MinCp=0 e=10536 c=196
+   res=4596   n=10 conv=ac rows=(0, 0, 513, 2, 0, 531, 0, 595, 535, 0) tri=(0, 1, 9) order=(0, 1, 2) |A|=2 |B|=1 |Cp|=1 MinA=2 MinB=1 MinCp=1 e=17160 c=462
+   res=4624   n=10 conv=bc rows=(704, 0, 969, 704, 834, 2, 0, 0, 0, 0) tri=(1, 6, 9) order=(1, 0, 2) |A|=2 |B|=1 |Cp|=3 MinA=2 MinB=1 MinCp=0 e=10572 c=196
+   res=4704   n=10 conv=ab rows=(0, 0, 9, 0, 322, 66, 2, 13, 0, 256) tri=(0, 3, 8) order=(0, 2, 1) |A|=3 |B|=2 |Cp|=2 MinA=1 MinB=1 MinCp=1 e=10920 c=210
+   res=4704   n=10 conv=bc rows=(0, 0, 81, 162, 65, 130, 0, 0, 0, 257) tri=(0, 1, 7) order=(1, 0, 2) |A|=2 |B|=3 |Cp|=2 MinA=2 MinB=0 MinCp=1 e=10920 c=210
+   res=4704   n=10 conv=bc rows=(624, 560, 384, 384, 0, 512, 528, 0, 0, 0) tri=(4, 7, 8) order=(1, 0, 2) |A|=2 |B|=3 |Cp|=2 MinA=1 MinB=0 MinCp=2 e=10920 c=210
+   res=4712   n=10 conv=ac rows=(0, 0, 41, 0, 66, 0, 0, 875, 9, 99) tri=(1, 3, 6) order=(0, 1, 2) |A|=2 |B|=2 |Cp|=2 MinA=2 MinB=0 MinCp=1 e=8904 c=133
+   res=4896   n=10 conv=ab rows=(380, 36, 0, 0, 72, 0, 0, 876, 0, 328) tri=(2, 5, 8) order=(0, 2, 1) |A|=3 |B|=1 |Cp|=1 MinA=2 MinB=0 MinCp=1 e=7728 c=84
+   res=4956   n=10 conv=ac rows=(0, 0, 513, 2, 0, 527, 0, 336, 80, 0) tri=(0, 4, 9) order=(0, 1, 2) |A|=3 |B|=2 |Cp|=2 MinA=2 MinB=0 MinCp=1 e=8400 c=105
+   res=4956   n=10 conv=ac rows=(0, 0, 513, 2, 0, 527, 0, 336, 80, 0) tri=(0, 6, 9) order=(0, 1, 2) |A|=3 |B|=2 |Cp|=2 MinA=2 MinB=0 MinCp=1 e=8400 c=105
+   res=5358   n=10 conv=bc rows=(412, 484, 0, 384, 4, 0, 4, 0, 0, 32) tri=(5, 7, 8) order=(1, 0, 2) |A|=3 |B|=1 |Cp|=2 MinA=1 MinB=1 MinCp=1 e=10940 c=182
+   res=5496   n=10 conv=ac rows=(0, 0, 33, 642, 0, 0, 528, 514, 699, 0) tri=(0, 4, 5) order=(0, 1, 2) |A|=4 |B|=1 |Cp|=1 MinA=2 MinB=0 MinCp=1 e=7784 c=63
+   res=7288   n=10 conv=ac rows=(0, 0, 33, 66, 0, 0, 0, 111, 0, 309) tri=(1, 5, 6) order=(0, 1, 2) |A|=3 |B|=2 |Cp|=1 MinA=3 MinB=0 MinCp=1 e=12480 c=162
+   res=7288   n=10 conv=bc rows=(0, 0, 33, 66, 0, 0, 0, 111, 0, 309) tri=(0, 1, 6) order=(1, 0, 2) |A|=3 |B|=2 |Cp|=1 MinA=3 MinB=0 MinCp=1 e=12480 c=162
+   res=7356   n=9 conv=ab rows=(144, 16, 0, 0, 0, 0, 20, 0, 40) tri=(3, 5, 7) order=(0, 2, 1) |A|=4 |B|=1 |Cp|=1 MinA=2 MinB=0 MinCp=1 e=11088 c=108
+   res=7356   n=9 conv=bc rows=(144, 16, 0, 0, 0, 0, 20, 0, 40) tri=(2, 3, 5) order=(1, 0, 2) |A|=4 |B|=1 |Cp|=1 MinA=2 MinB=0 MinCp=1 e=11088 c=108
+   res=7356   n=10 conv=bc rows=(0, 0, 33, 34, 0, 0, 144, 0, 767, 32) tri=(0, 4, 7) order=(1, 0, 2) |A|=4 |B|=1 |Cp|=1 MinA=2 MinB=0 MinCp=1 e=11088 c=108
+   res=7356   n=10 conv=bc rows=(0, 0, 33, 34, 0, 0, 144, 0, 767, 32) tri=(1, 4, 7) order=(1, 0, 2) |A|=4 |B|=1 |Cp|=1 MinA=2 MinB=0 MinCp=1 e=11088 c=108
+   res=8184   n=10 conv=ab rows=(0, 128, 185, 0, 1, 0, 425, 0, 40, 0) tri=(3, 5, 7) order=(0, 2, 1) |A|=3 |B|=1 |Cp|=1 MinA=2 MinB=1 MinCp=1 e=19200 c=378
+   res=9408   n=10 conv=ab rows=(0, 0, 9, 0, 322, 66, 0, 13, 0, 256) tri=(0, 3, 8) order=(0, 2, 1) |A|=3 |B|=2 |Cp|=2 MinA=2 MinB=1 MinCp=1 e=21840 c=420
+   res=9408   n=10 conv=ab rows=(0, 37, 33, 640, 640, 0, 0, 0, 192, 0) tri=(0, 5, 7) order=(0, 2, 1) |A|=2 |B|=3 |Cp|=2 MinA=2 MinB=0 MinCp=1 e=21840 c=420
+   res=9408   n=10 conv=bc rows=(0, 37, 33, 640, 640, 0, 0, 0, 65, 0) tri=(0, 7, 9) order=(1, 0, 2) |A|=2 |B|=3 |Cp|=2 MinA=2 MinB=0 MinCp=2 e=21840 c=420
+   res=9408   n=10 conv=bc rows=(0, 384, 25, 0, 1, 17, 384, 0, 0, 8) tri=(3, 7, 8) order=(1, 0, 2) |A|=3 |B|=2 |Cp|=2 MinA=1 MinB=1 MinCp=2 e=21840 c=420
+   res=9912   n=10 conv=ab rows=(0, 0, 257, 2, 640, 271, 640, 0, 0, 0) tri=(0, 8, 9) order=(0, 2, 1) |A|=3 |B|=2 |Cp|=2 MinA=2 MinB=0 MinCp=1 e=16800 c=210
+   res=9912   n=10 conv=ac rows=(0, 0, 257, 2, 640, 271, 640, 0, 0, 0) tri=(0, 7, 8) order=(0, 1, 2) |A|=3 |B|=2 |Cp|=2 MinA=2 MinB=0 MinCp=1 e=16800 c=210
+   res=9912   n=10 conv=ac rows=(0, 37, 33, 0, 0, 0, 0, 264, 0, 472) tri=(3, 5, 8) order=(0, 1, 2) |A|=3 |B|=2 |Cp|=2 MinA=3 MinB=0 MinCp=1 e=16800 c=210
+   res=9912   n=10 conv=bc rows=(0, 37, 33, 0, 0, 0, 0, 264, 0, 472) tri=(0, 3, 8) order=(1, 0, 2) |A|=3 |B|=2 |Cp|=2 MinA=3 MinB=0 MinCp=1 e=16800 c=210
+   res=10436  n=10 conv=ac rows=(0, 0, 33, 322, 0, 0, 0, 823, 0, 18) tri=(0, 1, 5) order=(0, 1, 2) |A|=3 |B|=2 |Cp|=1 MinA=3 MinB=0 MinCp=1 e=16800 c=192
+   res=10992  n=10 conv=ab rows=(0, 0, 9, 0, 66, 66, 0, 379, 0, 258) tri=(0, 3, 8) order=(0, 2, 1) |A|=4 |B|=1 |Cp|=1 MinA=2 MinB=0 MinCp=1 e=15568 c=126
+   res=11556  n=10 conv=ac rows=(0, 0, 929, 2, 32, 0, 801, 769, 0, 0) tri=(0, 1, 8) order=(0, 1, 2) |A|=3 |B|=1 |Cp|=3 MinA=2 MinB=1 MinCp=0 e=19440 c=231
+   res=11556  n=10 conv=ac rows=(0, 0, 929, 2, 32, 0, 801, 769, 0, 0) tri=(0, 1, 9) order=(0, 1, 2) |A|=3 |B|=1 |Cp|=3 MinA=2 MinB=1 MinCp=0 e=19440 c=231
+   res=11556  n=10 conv=bc rows=(0, 0, 929, 2, 32, 0, 801, 769, 0, 0) tri=(1, 8, 9) order=(1, 0, 2) |A|=3 |B|=1 |Cp|=3 MinA=2 MinB=1 MinCp=0 e=19440 c=231
+   res=14868  n=10 conv=ac rows=(0, 0, 257, 2, 0, 271, 0, 16, 0, 64) tri=(0, 4, 8) order=(0, 1, 2) |A|=4 |B|=1 |Cp|=2 MinA=2 MinB=1 MinCp=1 e=25200 c=315
+   res=14868  n=10 conv=ac rows=(0, 0, 257, 2, 0, 271, 0, 16, 0, 64) tri=(0, 6, 8) order=(0, 1, 2) |A|=4 |B|=1 |Cp|=2 MinA=2 MinB=1 MinCp=1 e=25200 c=315
+   res=18816  n=10 conv=ac rows=(272, 272, 192, 192, 0, 576, 0, 0, 0, 0) tri=(4, 6, 8) order=(0, 1, 2) |A|=2 |B|=3 |Cp|=2 MinA=2 MinB=0 MinCp=2 e=43680 c=840
+   res=18816  n=10 conv=bc rows=(28, 12, 0, 0, 0, 384, 384, 0, 0, 16) tri=(4, 7, 8) order=(1, 0, 2) |A|=3 |B|=2 |Cp|=2 MinA=2 MinB=1 MinCp=2 e=43680 c=840
+   res=19048  n=10 conv=bc rows=(0, 0, 33, 34, 0, 0, 144, 0, 35, 177) tri=(1, 4, 7) order=(1, 0, 2) |A|=3 |B|=2 |Cp|=2 MinA=2 MinB=0 MinCp=1 e=31600 c=378
+   res=19824  n=10 conv=ac rows=(80, 80, 0, 0, 0, 0, 0, 260, 0, 428) tri=(2, 4, 8) order=(0, 1, 2) |A|=3 |B|=2 |Cp|=2 MinA=3 MinB=0 MinCp=1 e=33600 c=420
+   res=19824  n=10 conv=ac rows=(80, 80, 0, 0, 0, 0, 0, 260, 0, 428) tri=(2, 6, 8) order=(0, 1, 2) |A|=3 |B|=2 |Cp|=2 MinA=3 MinB=0 MinCp=1 e=33600 c=420
+   res=29736  n=10 conv=ac rows=(0, 0, 0, 0, 65, 0, 0, 2, 4, 121) tri=(0, 1, 6) order=(0, 1, 2) |A|=4 |B|=1 |Cp|=2 MinA=3 MinB=1 MinCp=1 e=50400 c=630
+   res=29736  n=10 conv=ac rows=(0, 0, 0, 0, 65, 0, 0, 2, 4, 121) tri=(0, 2, 6) order=(0, 1, 2) |A|=4 |B|=1 |Cp|=2 MinA=3 MinB=1 MinCp=1 e=50400 c=630
+   res=29736  n=10 conv=ac rows=(0, 0, 257, 2, 0, 271, 0, 16, 0, 0) tri=(0, 4, 8) order=(0, 1, 2) |A|=4 |B|=1 |Cp|=2 MinA=3 MinB=1 MinCp=1 e=50400 c=630
+   res=59472  n=10 conv=ac rows=(0, 677, 33, 0, 0, 0, 0, 0, 8, 0) tri=(0, 3, 5) order=(0, 1, 2) |A|=4 |B|=1 |Cp|=2 MinA=4 MinB=1 MinCp=1 e=100800 c=1260
+--- SHAPE-Q2 counterexamples at C1 (|A|>=2 & B union Cp nonempty) ---
+   count 0
+--- antipodality violations at C1 (exactly one of B,Cp nonempty) ---
+   count 0
+   of which satisfying (X1)(X2) (MinB=MinCp=empty) with Min&A nonempty [the Lemma T2 violation class]: 0

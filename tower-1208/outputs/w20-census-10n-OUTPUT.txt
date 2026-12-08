@@ -1,0 +1,14 @@
+G0  window enumeration (Min-triples) vs w18_rgamma.win_iter; C1 counts
+G1  census: C1 windows, twins, automorphisms, balance
+   n=10  windows 4797579  C1 1403  (1457.4 s)
+   TOTAL windows 4797579   C1 1403   twins 1368   automorphic 1395   balance 1403
+   non-automorphic C1 windows: 8
+      n=10 rows=(240, 176, 208, 96, 0, 0, 0, 0, 767, 246) C=847 tri=(4, 5, 7) U=(103, 107, 103) |LE(C)|=52
+      n=10 rows=(240, 176, 208, 96, 0, 0, 0, 0, 767, 246) C=815 tri=(4, 6, 7) U=(103, 109, 103) |LE(C)|=52
+      n=10 rows=(252, 356, 0, 224, 132, 0, 0, 0, 100, 236) C=923 tri=(2, 5, 6) U=(107, 103, 103) |LE(C)|=105
+      n=10 rows=(636, 100, 0, 608, 580, 0, 0, 548, 742, 0) C=443 tri=(2, 6, 9) U=(107, 79, 109) |LE(C)|=100
+      n=10 rows=(636, 100, 0, 608, 580, 0, 0, 548, 742, 0) C=415 tri=(5, 6, 9) U=(107, 91, 121) |LE(C)|=100
+      n=10 rows=(0, 1013, 577, 1013, 0, 528, 0, 81, 725, 0) C=942 tri=(0, 4, 6) U=(55, 61, 55) |LE(C)|=22
+      n=10 rows=(0, 373, 321, 373, 0, 273, 0, 80, 0, 501) C=750 tri=(0, 4, 8) U=(79, 109, 79) |LE(C)|=66
+      n=10 rows=(0, 373, 321, 373, 0, 273, 0, 80, 0, 501) C=702 tri=(0, 6, 8) U=(87, 103, 87) |LE(C)|=66
+G2  structure of the C1 family

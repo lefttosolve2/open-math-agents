@@ -1,0 +1,2 @@
+W-A' check: pairs = 675  with NO interior pair = 0
+  counterexamples: []

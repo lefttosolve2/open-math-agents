@@ -1,0 +1,14 @@
+windows 1907 loaded 5.4s
+F3 measure: sharp squeeze + witness per a,c-twin C1 window
+   twins 1839  witness-closed (12c < 3(nC+1)S_wb): 1780  NOT closed: 59
+   closure by |C|: {4: 40, 5: 128, 6: 265, 7: 1347}   (|C| histogram {1: 8, 2: 8, 3: 16, 4: 40, 5: 128, 6: 280, 7: 1359})
+   --- the six (xyx/yzz):  nC c Sa Sb Scp Sout | 12c  3(nC+1)Swb  gap  witness
+      C=847   nC=7 c=52    Sa=40   Sb=0   Sc=0   So=12  Swb=40    | 624  960  +336  True
+      C=815   nC=7 c=52    Sa=40   Sb=0   Sc=0   So=12  Swb=40    | 624  960  +336  True
+      C=942   nC=7 c=22    Sa=16   Sb=0   Sc=0   So=6   Swb=16    | 264  384  +120  True
+      C=750   nC=7 c=66    Sa=48   Sb=0   Sc=0   So=18  Swb=48    | 792  1152  +360  True
+      C=702   nC=7 c=66    Sa=48   Sb=0   Sc=0   So=18  Swb=48    | 792  1152  +360  True
+   --- NOT-closed windows, smallest gap (need-12c):  [(862, 'xxx', 7, 9072, 8352), (399, 'xxx', 6, 2880, 2520), (862, 'xxx', 7, 4536, 4176), (207, 'xxx', 6, 1440, 1260), (371, 'xxx', 6, 1440, 1260), (371, 'xxx', 6, 960, 840), (371, 'xxx', 6, 960, 840), (374, 'xxx', 6, 720, 630), (414, 'xxx', 6, 480, 420), (374, 'xxx', 6, 480, 420), (374, 'xxx', 6, 480, 420), (414, 'xxx', 6, 792, 756)]
+   --- closed windows, largest gap: [(719, 'xxx', 7, 8640, 17280), (463, 'xxx', 7, 8640, 17280), (239, 'xxx', 7, 8640, 17280), (223, 'xxx', 7, 8640, 17280), (911, 'xxx', 7, 4320, 8640), (847, 'xxx', 7, 4320, 8640), (815, 'xxx', 7, 4320, 8640), (799, 'xxx', 7, 4320, 8640)]
+   front bound 6Sa+Sb<=6c: 1839/1839   (six-slack face 6Sa=240 vs 6c=312 checked in S4 of desk Q)
+done 6.3s

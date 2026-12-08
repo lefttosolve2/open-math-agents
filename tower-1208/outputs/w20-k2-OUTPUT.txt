@@ -1,0 +1,4 @@
+K2  Lemma E5 (Min(C) <= U_x u U_y  =>  pair at 1/2, under C1): coverage and vacuity
+   windows 23880   hypothesis met 6444   of which C1 0
+   pointwise identity d3+d2 = dk failures 0
+   C1 + hypothesis windows with the pair at 1/2: 0 / 0

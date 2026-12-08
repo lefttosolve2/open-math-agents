@@ -1,0 +1,31 @@
+(A) FIRST-BLOCK TABLE
+  block point: up-sets at masks ['0b0', '0b1']
+    A=   0b0 B=   0b1:  A or B empty in block 1 -> Case beta / excluded
+    A=   0b1 B=   0b0:  A or B empty in block 1 -> Case beta / excluded
+    A=   0b1 B=   0b1:  Xbar=0 Ybar=0  p=1/2  INTERIOR
+  block V3: up-sets at masks ['0b0', '0b1', '0b100', '0b101', '0b110', '0b111']
+    A=   0b0 B= 0b111:  A or B empty in block 1 -> Case beta / excluded
+    A=   0b1 B= 0b110:  Xbar=1 Ybar=1/3  p=2/5  INTERIOR
+    A=   0b1 B= 0b111:  Xbar=1 Ybar=0  p=1/3  p<=1/3
+    A= 0b100 B= 0b111:  Xbar=5/3 Ybar=0  p=3/11  p<=1/3
+    A= 0b101 B= 0b110:  Xbar=2/3 Ybar=1/3  p=4/9  INTERIOR
+    A= 0b101 B= 0b111:  Xbar=2/3 Ybar=0  p=3/8  INTERIOR
+    A= 0b110 B=   0b1:  Xbar=1/3 Ybar=1  p=3/5  INTERIOR
+    A= 0b110 B= 0b101:  Xbar=1/3 Ybar=2/3  p=5/9  INTERIOR
+    A= 0b110 B= 0b111:  Xbar=1/3 Ybar=0  p=3/7  INTERIOR
+    A= 0b111 B=   0b0:  A or B empty in block 1 -> Case beta / excluded
+    A= 0b111 B=   0b1:  Xbar=0 Ybar=1  p=2/3  p>=2/3
+    A= 0b111 B= 0b100:  Xbar=0 Ybar=5/3  p=8/11  p>=2/3
+    A= 0b111 B= 0b101:  Xbar=0 Ybar=2/3  p=5/8  INTERIOR
+    A= 0b111 B= 0b110:  Xbar=0 Ybar=1/3  p=4/7  INTERIOR
+    A= 0b111 B= 0b111:  Xbar=0 Ybar=0  p=1/2  INTERIOR
+
+(B) PREFIX SPREAD CHECK: (2+q_r)/(2+O+r) inside (1/3,2/3)?
+  exceptions (no interior value): 5
+    (0, (), '0')
+    (0, (), '1/3')
+    (0, (), '2/3')
+    (0, (), '5/3')
+    (1, (1,), '0')
+  exception set is exactly {O=0} u {(O,r)=(1,0)}: True
+  exceptions with O>=2: 0

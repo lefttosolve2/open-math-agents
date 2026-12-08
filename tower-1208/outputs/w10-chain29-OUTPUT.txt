@@ -1,0 +1,117 @@
+level 2 done: 0.0 s {"chain3": 0, "sp": 0, "band": 0, "minC": 0, "delta": 0, "dUHC": 0, "dLO": 0, "dclone": 0}
+level 3 done: 0.0 s {"chain3": 1, "sp": 0, "band": 0, "minC": 0, "delta": 0, "dUHC": 0, "dLO": 0, "dclone": 0}
+level 4 done: 0.0 s {"chain3": 6, "sp": 1, "band": 1, "minC": 1, "delta": 0, "dUHC": 0, "dLO": 0, "dclone": 0}
+level 5 done: 0.0 s {"chain3": 33, "sp": 3, "band": 3, "minC": 3, "delta": 0, "dUHC": 0, "dLO": 0, "dclone": 0}
+level 6 done: 0.0 s {"chain3": 196, "sp": 12, "band": 12, "minC": 12, "delta": 0, "dUHC": 0, "dLO": 0, "dclone": 0}
+level 7 done: 0.2 s {"chain3": 1389, "sp": 42, "band": 42, "minC": 42, "delta": 0, "dUHC": 0, "dLO": 0, "dclone": 0}
+level 8 done: 2.7 s {"chain3": 12204, "sp": 284, "band": 283, "minC": 279, "delta": 4, "dUHC": 0, "dLO": 3, "dclone": 0}
+level 9 done: 50.1 s {"chain3": 135700, "sp": 2810, "band": 2809, "minC": 2743, "delta": 66, "dUHC": 3, "dLO": 48, "dclone": 0}
+{
+ "chain3": 149529,
+ "starpass": 3152,
+ "lower": 1401,
+ "upper": 1751,
+ "naive": 0,
+ "bandwin": 3150,
+ "bandwin_minC": 3080,
+ "delta": 70,
+ "delta_UHC": 3,
+ "delta_LO": 51,
+ "delta_clone": 0,
+ "delta_clone_tried": 4,
+ "bandpairs": 12460,
+ "minUHC": -50520,
+ "minLO": -24840,
+ "maxLOfail": 2478,
+ "minE1": 1,
+ "minE2": 1,
+ "per_level": {
+  "2": {
+   "chain3": 0,
+   "sp": 0,
+   "band": 0,
+   "minC": 0,
+   "delta": 0,
+   "dUHC": 0,
+   "dLO": 0,
+   "dclone": 0
+  },
+  "3": {
+   "chain3": 1,
+   "sp": 0,
+   "band": 0,
+   "minC": 0,
+   "delta": 0,
+   "dUHC": 0,
+   "dLO": 0,
+   "dclone": 0
+  },
+  "4": {
+   "chain3": 6,
+   "sp": 1,
+   "band": 1,
+   "minC": 1,
+   "delta": 0,
+   "dUHC": 0,
+   "dLO": 0,
+   "dclone": 0
+  },
+  "5": {
+   "chain3": 33,
+   "sp": 3,
+   "band": 3,
+   "minC": 3,
+   "delta": 0,
+   "dUHC": 0,
+   "dLO": 0,
+   "dclone": 0
+  },
+  "6": {
+   "chain3": 196,
+   "sp": 12,
+   "band": 12,
+   "minC": 12,
+   "delta": 0,
+   "dUHC": 0,
+   "dLO": 0,
+   "dclone": 0
+  },
+  "7": {
+   "chain3": 1389,
+   "sp": 42,
+   "band": 42,
+   "minC": 42,
+   "delta": 0,
+   "dUHC": 0,
+   "dLO": 0,
+   "dclone": 0
+  },
+  "8": {
+   "chain3": 12204,
+   "sp": 284,
+   "band": 283,
+   "minC": 279,
+   "delta": 4,
+   "dUHC": 0,
+   "dLO": 3,
+   "dclone": 0
+  },
+  "9": {
+   "chain3": 135700,
+   "sp": 2810,
+   "band": 2809,
+   "minC": 2743,
+   "delta": 66,
+   "dUHC": 3,
+   "dLO": 48,
+   "dclone": 0
+  }
+ },
+ "clone_tried": 4,
+ "clone_band": 0,
+ "clone_minC_band": 0,
+ "clone_transport_ok": 0
+}
+delta_faces (clone-covered):
+per_level: {"2": {"chain3": 0, "sp": 0, "band": 0, "minC": 0, "delta": 0, "dUHC": 0, "dLO": 0, "dclone": 0}, "3": {"chain3": 1, "sp": 0, "band": 0, "minC": 0, "delta": 0, "dUHC": 0, "dLO": 0, "dclone": 0}, "4": {"chain3": 6, "sp": 1, "band": 1, "minC": 1, "delta": 0, "dUHC": 0, "dLO": 0, "dclone": 0}, "5": {"chain3": 33, "sp": 3, "band": 3, "minC": 3, "delta": 0, "dUHC": 0, "dLO": 0, "dclone": 0}, "6": {"chain3": 196, "sp": 12, "band": 12, "minC": 12, "delta": 0, "dUHC": 0, "dLO": 0, "dclone": 0}, "7": {"chain3": 1389, "sp": 42, "band": 42, "minC": 42, "delta": 0, "dUHC": 0, "dLO": 0, "dclone": 0}, "8": {"chain3": 12204, "sp": 284, "band": 283, "minC": 279, "delta": 4, "dUHC": 0, "dLO": 3, "dclone": 0}, "9": {"chain3": 135700, "sp": 2810, "band": 2809, "minC": 2743, "delta": 66, "dUHC": 3, "dLO": 48, "dclone": 0}}
+elapsed 50.1 s

@@ -1,0 +1,31 @@
+F1 primitive validation
+  posets 405: e-mismatches 0, N-mismatches 0
+F5 permutation-sum identity, all posets |R| <= 7
+  posets 2450: identity violations 0
+F2/F3/F4 window census |P| <= 9
+  n= 1 posets=     1 windows=     0 t1=    0 mixed=    0 other=     0 e2eC=    0 grid=   0 [0.0s]
+  n= 2 posets=     2 windows=     3 t1=    2 mixed=    0 other=     1 e2eC=    2 grid=   2 [0.0s]
+  n= 3 posets=     5 windows=     9 t1=    2 mixed=    1 other=     6 e2eC=    2 grid=   2 [0.0s]
+  n= 4 posets=    16 windows=    32 t1=    4 mixed=    3 other=    25 e2eC=    7 grid=   2 [0.0s]
+  n= 5 posets=    63 windows=   136 t1=   10 mixed=   11 other=   115 e2eC=   15 grid=   4 [0.0s]
+  n= 6 posets=   318 windows=   734 t1=   32 mixed=   47 other=   655 e2eC=   62 grid=   6 [0.1s]
+  n= 7 posets=  2045 windows=  5014 t1=  126 mixed=  243 other=  4645 e2eC=  218 grid=   8 [1.1s]
+  n= 8 posets= 16999 windows= 44147 t1=  636 mixed= 1533 other= 41978 e2eC= 1206 grid=  12 [3.1s]
+  n= 9 posets=183231 windows=502745 t1= 4090 mixed=12038 other=486617 e2eC= 6874 grid=  18 [43.7s]
+  totals: {'posets': 202680, 'windows': 552820, 't1': 4902, 'e2eC': 8386, 'grid': 54, 'grid_t1': 54, 'grid_s2': 54, 'grid_S_ok': 54, 'other': 534042, 'mixed': 13876, '2eC_not_grid': 8332}
+  t1 windows with s==2 uniform: 4902/4902
+F6 sample mixed windows, killer pair (z,x) computed directly:
+    {'n': 3, 'rows': [0, 0, 1], 'x': 0, 'y': 1, 'mp': 2, 'e': 3, 'eC': 2, 'mu': 5, 'beta': 1, 'betap': 1, 'sigma_zx': '3/5', 'sigma_formula': '3/5', 'nbad': 3, 'first_bad': (0, 1, 4, 5)}
+    {'n': 4, 'rows': [12, 4, 0, 0], 'x': 2, 'y': 3, 'mp': 1, 'e': 5, 'eC': 3, 'mu': 8, 'beta': 2, 'betap': 1, 'sigma_zx': '5/8', 'sigma_formula': '5/8', 'nbad': 4, 'first_bad': (0, 1, 3, 8)}
+    {'n': 4, 'rows': [0, 5, 1, 0], 'x': 0, 'y': 3, 'mp': 2, 'e': 4, 'eC': 3, 'mu': 7, 'beta': 1, 'betap': 2, 'sigma_zx': '4/7', 'sigma_formula': '4/7', 'nbad': 4, 'first_bad': (0, 3, 6, 7)}
+F7 grid-clean posets by size, and the theorem's prediction
+  clean: {0: 1, 1: 1, 2: 1, 3: 2, 4: 3, 5: 4, 6: 6, 7: 9}
+  predicted #grid(n) = 2*clean(n-2): {2: 2, 3: 2, 4: 2, 5: 4, 6: 6, 7: 8, 8: 12, 9: 18}
+  measured: {2: 2, 3: 2, 4: 2, 5: 4, 6: 6, 7: 8, 8: 12, 9: 18}
+F8 mean-position table (M = |C\y|, all c in S have mean 3/2):
+   M=1: mean(m') = 1,  admissible (<= M): True
+   M=2: mean(m') = 3/2,  admissible (<= M): True
+   M=3: mean(m') = 3,  admissible (<= M): True
+   M=4: mean(m') = 11/2,  admissible (<= M): False
+   M=5: mean(m') = 9,  admissible (<= M): False
+   M=6: mean(m') = 27/2,  admissible (<= M): False

@@ -1,0 +1,17 @@
+  [n=10] R 0/16999  pairs=0  full=0  naive=0  0s
+  [n=10] R 1500/16999  pairs=180797  full=20280  naive=0  199s
+  [n=10] R 3000/16999  pairs=260521  full=26581  naive=0  270s
+  [n=10] R 4500/16999  pairs=349832  full=35701  naive=0  352s
+  [n=10] R 6000/16999  pairs=467408  full=47027  naive=0  464s
+  [n=10] R 7500/16999  pairs=588310  full=59986  naive=0  581s
+  [n=10] R 9000/16999  pairs=675016  full=67564  naive=0  662s
+  [n=10] R 10500/16999  pairs=775196  full=78696  naive=0  758s
+  [n=10] R 12000/16999  pairs=850069  full=85434  naive=0  825s
+  [n=10] R 13500/16999  pairs=907025  full=88132  naive=1  872s
+  [n=10] R 15000/16999  pairs=950055  full=90119  naive=1  907s
+  [n=10] R 16500/16999  pairs=995414  full=92649  naive=5  943s
+n=10: {'pairs': 1009630, 'star_pruned': 916552, 'full_checked': 93078, 'naive_two_min': 9, 'NO_INTERIOR_Q': 9, 'R_also_naive': 9, 'Rs': 16999, 'sec': 954.2}
+
+real	15m54.243s
+user	0m0.015s
+sys	0m0.000s

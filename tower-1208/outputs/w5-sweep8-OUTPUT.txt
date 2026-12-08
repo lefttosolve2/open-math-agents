@@ -1,0 +1,10 @@
+n=8 posets 2000/16999  pairs=94577 star=20509 gamma=12257 naive=0 hyp=0 tow=0  4s  (1.8 ms/poset)
+n=8 posets 4000/16999  pairs=154634 star=29835 gamma=15910 naive=0 hyp=0 tow=0  4s  (1.1 ms/poset)
+n=8 posets 6000/16999  pairs=227268 star=48193 gamma=26160 naive=0 hyp=0 tow=0  7s  (1.1 ms/poset)
+n=8 posets 8000/16999  pairs=306790 star=65743 gamma=35959 naive=0 hyp=0 tow=0  9s  (1.1 ms/poset)
+n=8 posets 10000/16999  pairs=370899 star=79879 gamma=44069 naive=0 hyp=0 tow=0  10s  (1.0 ms/poset)
+n=8 posets 12000/16999  pairs=430653 star=92308 gamma=50191 naive=2 hyp=2 tow=2  12s  (1.0 ms/poset)
+n=8 posets 14000/16999  pairs=485173 star=100111 gamma=53884 naive=4 hyp=2 tow=2  12s  (0.9 ms/poset)
+n=8 posets 16000/16999  pairs=529657 star=108188 gamma=57961 naive=7 hyp=4 tow=4  13s  (0.8 ms/poset)
+n=8 posets 16999/16999  pairs=550338 star=110889 gamma=58929 naive=31 hyp=12 tow=12  13s  (0.8 ms/poset)
+LEVEL 8 STATS {'pairs': 550338, 'star_pass': 110889, 'gamma_pass': 58929, 'naive': 31, 'hyp': 12, 'hyp_tower': 12, 'counter': 0, 'naive_nontower': 0}

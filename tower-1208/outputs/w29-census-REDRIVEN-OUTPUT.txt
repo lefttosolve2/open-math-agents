@@ -1,0 +1,88 @@
+loaded 1907 windows in 5.1s
+A0 validation
+   dump records 1801   mismatches {}
+   |P|<=8 C1 windows (own test) 106
+   total windows 1907  (|LE(C)| sum 72974)
+   class census {('10', 'xxx'): 1354, ('10', 'xxy'): 14, ('10', 'xyx'): 5, ('10', 'xyz'): 29, ('10', 'yzz'): 1, ('8', 'xxx'): 100, ('8', 'xxy'): 2, ('8', 'xyz'): 4, ('9', 'xxx'): 380, ('9', 'xxy'): 6, ('9', 'xyz'): 12}
+   twin pointwise (alpha=gamma resp beta=gamma) {True: 6}
+A1 census: class x |Min(C)| x max-exit  (all 1907 C1 windows)
+   cls  |MinC| mxex windows
+   xxx  1      1    1724
+   xxx  2      2    35
+   xxx  3      2    54
+   xxx  4      2    17
+   xxx  4      3    1
+   xxx  5      2    2
+   xxx  5      3    1
+   xxy  2      2    19
+   xxy  2      3    2
+   xxy  3      2    1
+   xyx  2      2    5
+   xyz  2      2    44
+   xyz  2      3    1
+   yzz  2      2    1
+   --- marginal: |Min(C)| vs class
+      xxx  |Min(C)|=1  : 1724
+      xxx  |Min(C)|=2  : 35
+      xxx  |Min(C)|=3  : 54
+      xxx  |Min(C)|=4  : 18
+      xxx  |Min(C)|=5  : 3
+      xxy  |Min(C)|=2  : 21
+      xxy  |Min(C)|=3  : 1
+      xyx  |Min(C)|=2  : 5
+      xyz  |Min(C)|=2  : 45
+      yzz  |Min(C)|=2  : 1
+   --- marginal: max exit vs class
+      xxx  maxexit=1  : 1724
+      xxx  maxexit=2  : 108
+      xxx  maxexit=3  : 2
+      xxy  maxexit=2  : 20
+      xxy  maxexit=3  : 2
+      xyx  maxexit=2  : 5
+      xyz  maxexit=2  : 44
+      xyz  maxexit=3  : 1
+      yzz  maxexit=2  : 1
+   --- |Min(C)|=2 and maxexit>=3: list
+      depth 10 cls xxy C=799 |Min(C)|=2 maxexit=3 support=[(0, 0, 0), (1, 1, 1), (1, 1, 2), (1, 1, 3), (2, 2, 1)]
+      depth 10 cls xxy C=979 |Min(C)|=2 maxexit=3 support=[(0, 0, 0), (1, 1, 1), (1, 1, 2), (1, 1, 3), (2, 2, 1)]
+      depth 10 cls xyz C=1004 |Min(C)|=2 maxexit=3 support=[(0, 0, 0), (1, 1, 1), (1, 2, 2), (1, 2, 3), (1, 3, 2), (2, 1, 2), (2, 1, 3), (2, 2, 1), (2, 3, 1), (3, 1, 2), (3, 2, 1)]
+   --- |Min(C)|=2 count by maxexit (all classes)
+      {2: 104, 3: 3}
+A2 all C1 windows with max exit >= 3
+   depth 10 cls xxy  C=799   n=10 |Min(C)|=2 |Min(P)|=4 maxexit=3
+      rows=[252, 356, 0, 224, 132, 0, 0, 0, 100, 236] tri=[5, 6, 7]
+      e=2480 A=[610, 610, 630] E=[210, 200, 200] c=105
+      |LE(C)|=105 support=[(0, 0, 0), (1, 1, 1), (1, 1, 2), (1, 1, 3), (2, 2, 1)]
+      sumG=0 sumDELTA=0 G-carriers={}
+      DELTA-carriers={}
+      swap=True cmin=2
+   depth 10 cls xxy  C=979   n=10 |Min(C)|=2 |Min(P)|=4 maxexit=3
+      rows=[748, 140, 0, 0, 140, 0, 44, 0, 236, 160] tri=[2, 3, 5]
+      e=4960 A=[1220, 1220, 1260] E=[420, 400, 400] c=210
+      |LE(C)|=210 support=[(0, 0, 0), (1, 1, 1), (1, 1, 2), (1, 1, 3), (2, 2, 1)]
+      sumG=0 sumDELTA=0 G-carriers={}
+      DELTA-carriers={}
+      swap=True cmin=2
+   depth 10 cls xyz  C=1004  n=10 |Min(C)|=2 |Min(P)|=4 maxexit=3
+      rows=[0, 0, 257, 258, 0, 272, 19, 83, 0, 339] tri=[0, 1, 4]
+      e=8928 A=[2208, 2208, 2208] E=[720, 720, 720] c=384
+      |LE(C)|=384 support=[(0, 0, 0), (1, 1, 1), (1, 2, 2), (1, 2, 3), (1, 3, 2), (2, 1, 2), (2, 1, 3), (2, 2, 1), (2, 3, 1), (3, 1, 2), (3, 2, 1)]
+      sumG=0 sumDELTA=0 G-carriers={(1, 2, 3): 8, (1, 3, 2): 8, (1, 2, 2): 24, (2, 1, 3): 8, (3, 1, 2): 8, (2, 1, 2): 24, (2, 3, 1): 8, (3, 2, 1): 8}
+      DELTA-carriers={(2, 3, 1): 8, (3, 2, 1): 8}
+      swap=True cmin=2
+   depth 10 cls xxx  C=862   n=10 |Min(C)|=5 |Min(P)|=5 maxexit=3
+      rows=[0, 741, 161, 161, 64, 0, 0, 0, 0, 161] tri=[0, 5, 7]
+      e=16560 A=[3816, 3816, 3816] E=[1248, 1248, 1248] c=756
+      |LE(C)|=756 support=[(0, 0, 0), (1, 1, 1), (2, 2, 2), (3, 3, 3)]
+      sumG=0 sumDELTA=0 G-carriers={}
+      DELTA-carriers={}
+      swap=True cmin=5
+   depth 10 cls xxx  C=862   n=10 |Min(C)|=4 |Min(P)|=5 maxexit=3
+      rows=[0, 741, 161, 161, 64, 0, 0, 0, 0, 165] tri=[0, 5, 7]
+      e=8280 A=[1908, 1908, 1908] E=[624, 624, 624] c=378
+      |LE(C)|=378 support=[(0, 0, 0), (1, 1, 1), (2, 2, 2), (3, 3, 3)]
+      sumG=0 sumDELTA=0 G-carriers={}
+      DELTA-carriers={}
+      swap=True cmin=4
+   count 5
+done 5.1s

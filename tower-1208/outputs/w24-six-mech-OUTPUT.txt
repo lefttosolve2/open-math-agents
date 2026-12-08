@@ -1,0 +1,104 @@
+P0  records = 1403
+
+P1  swap==false count = 6 (expect 6)
+    n=10 rows=[240, 176, 208, 96, 0, 0, 0, 0, 767, 246] C=847 tri=(4, 5, 7) cchain=False cmin=2 minP=4 nauto=0 pointwise=False twin=False
+    n=10 rows=[240, 176, 208, 96, 0, 0, 0, 0, 767, 246] C=815 tri=(4, 6, 7) cchain=False cmin=2 minP=4 nauto=0 pointwise=False twin=False
+    n=10 rows=[252, 356, 0, 224, 132, 0, 0, 0, 100, 236] C=923 tri=(2, 5, 6) cchain=False cmin=2 minP=4 nauto=0 pointwise=False twin=False
+    n=10 rows=[0, 1013, 577, 1013, 0, 528, 0, 81, 725, 0] C=942 tri=(0, 4, 6) cchain=False cmin=2 minP=4 nauto=0 pointwise=False twin=False
+    n=10 rows=[0, 373, 321, 373, 0, 273, 0, 80, 0, 501] C=750 tri=(0, 4, 8) cchain=False cmin=2 minP=4 nauto=0 pointwise=False twin=False
+    n=10 rows=[0, 373, 321, 373, 0, 273, 0, 80, 0, 501] C=702 tri=(0, 6, 8) cchain=False cmin=2 minP=4 nauto=0 pointwise=False twin=False
+
+P2  E3 decomposition over dump fp (T = d3 + (min(a,b)+1)(b-a))
+  window n=10 rows=[240, 176, 208, 96, 0, 0, 0, 0, 767, 246] C=847  |LE(C)|=52 (len fp=52, cc=52)
+     T-multiset (value x multiplicity): -12 x8, 0 x32, 8 x12
+     d3-sum=-8  d2-sum=8  E3 total-sum=0  (expect 0)
+     fp-triple multiset: (0,0,0) x12, (1,1,1) x20, (1,2,1) x12, (2,1,2) x8
+  window n=10 rows=[240, 176, 208, 96, 0, 0, 0, 0, 767, 246] C=815  |LE(C)|=52 (len fp=52, cc=52)
+     T-multiset (value x multiplicity): -12 x8, 0 x32, 8 x12
+     d3-sum=-8  d2-sum=8  E3 total-sum=0  (expect 0)
+     fp-triple multiset: (0,0,0) x12, (1,1,1) x20, (1,2,1) x12, (2,1,2) x8
+  window n=10 rows=[252, 356, 0, 224, 132, 0, 0, 0, 100, 236] C=923  |LE(C)|=105 (len fp=105, cc=105)
+     T-multiset (value x multiplicity): -8 x30, 0 x55, 12 x20
+     d3-sum=20  d2-sum=-20  E3 total-sum=0  (expect 0)
+     fp-triple multiset: (0,0,0) x30, (1,1,1) x25, (1,2,2) x20, (2,1,1) x30
+  window n=10 rows=[0, 1013, 577, 1013, 0, 528, 0, 81, 725, 0] C=942  |LE(C)|=22 (len fp=22, cc=22)
+     T-multiset (value x multiplicity): -12 x4, 0 x12, 8 x6
+     d3-sum=-4  d2-sum=4  E3 total-sum=0  (expect 0)
+     fp-triple multiset: (0,0,0) x6, (1,1,1) x6, (1,2,1) x6, (2,1,2) x4
+  window n=10 rows=[0, 373, 321, 373, 0, 273, 0, 80, 0, 501] C=750  |LE(C)|=66 (len fp=66, cc=66)
+     T-multiset (value x multiplicity): -12 x12, 0 x36, 8 x18
+     d3-sum=-12  d2-sum=12  E3 total-sum=0  (expect 0)
+     fp-triple multiset: (0,0,0) x18, (1,1,1) x18, (1,2,1) x18, (2,1,2) x12
+  window n=10 rows=[0, 373, 321, 373, 0, 273, 0, 80, 0, 501] C=702  |LE(C)|=66 (len fp=66, cc=66)
+     T-multiset (value x multiplicity): -12 x12, 0 x36, 8 x18
+     d3-sum=-12  d2-sum=12  E3 total-sum=0  (expect 0)
+     fp-triple multiset: (0,0,0) x18, (1,1,1) x18, (1,2,1) x18, (2,1,2) x12
+
+P3  involution candidates on the six (pass = multiset-invariant + T-antisym)
+  window            swap                cyclic              rot3                signsym  residual
+  n=10 C=847  tri=(4, 5, 7)   fail(inv=0,ant=1) fail(inv=0,ant=1) fail(inv=1,ant=0) signsym=0  resid=[-12 x8, 8 x12]
+  n=10 C=815  tri=(4, 6, 7)   fail(inv=0,ant=1) fail(inv=0,ant=1) fail(inv=1,ant=0) signsym=0  resid=[-12 x8, 8 x12]
+  n=10 C=923  tri=(2, 5, 6)   fail(inv=0,ant=1) fail(inv=0,ant=0) fail(inv=0,ant=0) signsym=0  resid=[-8 x30, 12 x20]
+  n=10 C=942  tri=(0, 4, 6)   fail(inv=0,ant=1) fail(inv=0,ant=1) fail(inv=1,ant=0) signsym=0  resid=[-12 x4, 8 x6]
+  n=10 C=750  tri=(0, 4, 8)   fail(inv=0,ant=1) fail(inv=0,ant=1) fail(inv=1,ant=0) signsym=0  resid=[-12 x12, 8 x18]
+  n=10 C=702  tri=(0, 6, 8)   fail(inv=0,ant=1) fail(inv=0,ant=1) fail(inv=1,ant=0) signsym=0  resid=[-12 x12, 8 x18]
+  candidate pass counts over the six:
+     swap: 0 / 6
+     cyclic: 0 / 6
+     rot3: 0 / 6
+     generic sign-symmetry of T-multiset (necessary for ANY T<->-T pairing): 0 / 6
+
+P3b  weighted cancellation structure (the residual IS the witness):
+  n=10 C=847   |LE(C)|=52  T!=0 terms: 20  cancel: 12*(8) + 8*(-12) = 0
+       nonzero triple types: (1,2,1) T=+8 x12, (2,1,2) T=-12 x8
+       D-pair vals (dump): {'4,5': '1/2', '4,7': '1/2', '5,4': '1/2', '5,7': '1/2', '7,4': '1/2', '7,5': '1/2'}  bal=True
+  n=10 C=815   |LE(C)|=52  T!=0 terms: 20  cancel: 12*(8) + 8*(-12) = 0
+       nonzero triple types: (1,2,1) T=+8 x12, (2,1,2) T=-12 x8
+       D-pair vals (dump): {'4,6': '1/2', '4,7': '1/2', '6,4': '1/2', '6,7': '1/2', '7,4': '1/2', '7,6': '1/2'}  bal=True
+  n=10 C=923   |LE(C)|=105  T!=0 terms: 50  cancel: 20*(12) + 30*(-8) = 0
+       nonzero triple types: (1,2,2) T=+12 x20, (2,1,1) T=-8 x30
+       D-pair vals (dump): {'2,5': '1/2', '2,6': '1/2', '5,2': '1/2', '5,6': '1/2', '6,2': '1/2', '6,5': '1/2'}  bal=True
+  n=10 C=942   |LE(C)|=22  T!=0 terms: 10  cancel: 6*(8) + 4*(-12) = 0
+       nonzero triple types: (1,2,1) T=+8 x6, (2,1,2) T=-12 x4
+       D-pair vals (dump): {'0,4': '1/2', '0,6': '1/2', '4,0': '1/2', '4,6': '1/2', '6,0': '1/2', '6,4': '1/2'}  bal=True
+  n=10 C=750   |LE(C)|=66  T!=0 terms: 30  cancel: 18*(8) + 12*(-12) = 0
+       nonzero triple types: (1,2,1) T=+8 x18, (2,1,2) T=-12 x12
+       D-pair vals (dump): {'0,4': '1/2', '0,8': '1/2', '4,0': '1/2', '4,8': '1/2', '8,0': '1/2', '8,4': '1/2'}  bal=True
+  n=10 C=702   |LE(C)|=66  T!=0 terms: 30  cancel: 18*(8) + 12*(-12) = 0
+       nonzero triple types: (1,2,1) T=+8 x18, (2,1,2) T=-12 x12
+       D-pair vals (dump): {'0,6': '1/2', '0,8': '1/2', '6,0': '1/2', '6,8': '1/2', '8,0': '1/2', '8,6': '1/2'}  bal=True
+
+P4  U-pattern faces (Us field, classify)
+  n=10 rows=[240, 176, 208, 96, 0, 0, 0, 0, 767, 246] C=847  Us=[103, 107, 103]  class=xyx
+  n=10 rows=[240, 176, 208, 96, 0, 0, 0, 0, 767, 246] C=815  Us=[103, 109, 103]  class=xyx
+  n=10 rows=[252, 356, 0, 224, 132, 0, 0, 0, 100, 236] C=923  Us=[107, 103, 103]  class=yzz
+  n=10 rows=[0, 1013, 577, 1013, 0, 528, 0, 81, 725, 0] C=942  Us=[55, 61, 55]  class=xyx
+  n=10 rows=[0, 373, 321, 373, 0, 273, 0, 80, 0, 501] C=750  Us=[79, 109, 79]  class=xyx
+  n=10 rows=[0, 373, 321, 373, 0, 273, 0, 80, 0, 501] C=702  Us=[87, 103, 87]  class=xyx
+  class tally over the six: {'xyx': 5, 'yzz': 1}
+
+P5  cross-check on ALL 1403 records
+  windows with E3 sum == 0 : 1403 / 1403 (expect 1403)
+  candidate 'swap' passes on : 1397 / 1403
+  candidate 'cyclic' passes on : 1354 / 1403
+  candidate 'rot3' passes on : 1354 / 1403
+  generic sign-symmetry of T-multiset : 1397 / 1403
+  windows with NON-EMPTY residual after greedy +/- cancel : 6 / 1403
+  cross-tab (swap-cand-pass, signsym, swap==false):
+     swap=0 signsym=0 swapfalse=1 : 6 windows
+     swap=1 signsym=1 swapfalse=0 : 1397 windows
+  swap-candidate failures = 6 ; identical to dump swap==false set: True
+
+P6  p = lam_P(a,b), q = lam_{P-c}(a,b) at the six (direct vs formula)
+  C=847  e=1232  A_c=304  : p=153/308 q=39/76  (formula p=153/308 q=39/76; match YES)
+      p-1/2 = -1/308 = D3/2e ; q-1/2 = 1/76 = D2/2A_c ; e(p-1/2)+A_c(q-1/2) = 0  [p==1/2: False, q==1/2: False]
+  C=815  e=1232  A_c=304  : p=153/308 q=39/76  (formula p=153/308 q=39/76; match YES)
+      p-1/2 = -1/308 = D3/2e ; q-1/2 = 1/76 = D2/2A_c ; e(p-1/2)+A_c(q-1/2) = 0  [p==1/2: False, q==1/2: False]
+  C=923  e=2480  A_c=610  : p=125/248 q=59/122  (formula p=125/248 q=59/122; match YES)
+      p-1/2 = 1/248 = D3/2e ; q-1/2 = -1/61 = D2/2A_c ; e(p-1/2)+A_c(q-1/2) = 0  [p==1/2: False, q==1/2: False]
+  C=942  e=520   A_c=128  : p=129/260 q=33/64  (formula p=129/260 q=33/64; match YES)
+      p-1/2 = -1/260 = D3/2e ; q-1/2 = 1/64 = D2/2A_c ; e(p-1/2)+A_c(q-1/2) = 0  [p==1/2: False, q==1/2: False]
+  C=750  e=1560  A_c=384  : p=129/260 q=33/64  (formula p=129/260 q=33/64; match YES)
+      p-1/2 = -1/260 = D3/2e ; q-1/2 = 1/64 = D2/2A_c ; e(p-1/2)+A_c(q-1/2) = 0  [p==1/2: False, q==1/2: False]
+  C=702  e=1560  A_c=384  : p=129/260 q=33/64  (formula p=129/260 q=33/64; match YES)
+      p-1/2 = -1/260 = D3/2e ; q-1/2 = 1/64 = D2/2A_c ; e(p-1/2)+A_c(q-1/2) = 0  [p==1/2: False, q==1/2: False]

@@ -1,0 +1,14 @@
+n=3: {'case1': 1, 'case1_half': 1}
+n=4: {'case1': 3, 'case1_half': 3, 'minR2': 5, 'minR2_B': 3, 'minR2_none': 1, 'minR2_AB': 1, 'caseC': 1, 'caseC_both_towers': 1, 'caseC_half': 1, 'caseC_not_half': 0, 'caseC_structure': 1}
+n=5: {'case1': 8, 'case1_half': 8, 'minR2': 33, 'minR2_B': 19, 'minR2_none': 4, 'minR2_AB': 10, 'caseC': 7, 'caseC_both_towers': 2, 'caseC_half': 2, 'caseC_not_half': 0, 'caseC_structure': 2}
+n=6: {'case1': 24, 'case1_half': 24, 'minR2': 201, 'minR2_B': 110, 'minR2_none': 15, 'minR2_AB': 76, 'caseC': 41, 'caseC_both_towers': 3, 'caseC_half': 3, 'caseC_not_half': 0, 'caseC_structure': 3}
+n=7: {'case1': 87, 'case1_half': 87, 'minR2': 1291, 'minR2_B': 678, 'minR2_none': 62, 'minR2_AB': 551, 'caseC': 240, 'caseC_both_towers': 5, 'caseC_half': 5, 'caseC_not_half': 0, 'caseC_structure': 5}
+n=8: {'case1': 405, 'case1_half': 405, 'minR2': 9791, 'minR2_B': 5033, 'minR2_none': 317, 'minR2_AB': 4441, 'caseC': 1661, 'caseC_both_towers': 8, 'caseC_half': 8, 'caseC_not_half': 0, 'caseC_structure': 8}
+
+FINAL {'case1': 405, 'case1_half': 405, 'minR2': 9791, 'minR2_B': 5033, 'minR2_none': 317, 'minR2_AB': 4441, 'caseC': 1661, 'caseC_both_towers': 8, 'caseC_half': 8, 'caseC_not_half': 0, 'caseC_structure': 8}
+  caseC example: (4, (0, 0), 1, 2, '1/2', False, 2, True)
+  caseC example: (5, (0, 0, 3), 1, 2, '1/2', False, 2, True)
+  caseC example: (6, (0, 13, 9, 0), 1, 8, '1/2', False, 2, True)
+  caseC example: (7, (0, 13, 9, 0, 9), 1, 8, '1/2', False, 2, True)
+  caseC example: (7, (0, 21, 17, 23, 0), 1, 16, '1/2', False, 2, True)
+  caseC example: (8, (0, 13, 9, 0, 9, 31), 1, 8, '1/2', False, 2, True)

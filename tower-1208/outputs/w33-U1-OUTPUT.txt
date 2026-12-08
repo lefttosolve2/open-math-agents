@@ -1,0 +1,17 @@
+loaded 1907 C1 windows in 4.3s
+U1 legs / pair shells / kappas / balance identity (star), re-derived at my door
+   fields_A 1907/1907
+   fields_E 1907/1907
+   legA     1907/1907
+   legB     1907/1907
+   legC     1907/1907
+   walk     1907/1907
+   C1a      1907/1907
+   C1b      1907/1907
+   sh_ac    1907/1907
+   sh_bc    1907/1907
+   sh_ab    1907/1907
+   kappa-balance form 3(E_ac-E_bc) = sum_{Min&Wa}e(b,y)-sum_{Min&A}e(a,y): 1839/1839 twins
+   (star) sum_{Min&A}[e(b,m)-e(a,m)] = 3 sum_{Min&A}[e(a,c,m)-e(b,c,m)]: 1839/1839 twins, failures 0
+   twins with e(a,m)=e(b,m) for every m in Min&A: 1834/1839
+done 4.6s

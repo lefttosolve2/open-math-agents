@@ -1,0 +1,2 @@
+{'pairs': 2318, 'naive': 0, 'has_a_pair': 2318}
+no-interior examples: []

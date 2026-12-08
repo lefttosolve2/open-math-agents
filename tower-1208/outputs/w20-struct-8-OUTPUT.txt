@@ -1,0 +1,21 @@
+L1  partition lemma: D = Min(P)  =>  e = A_a+A_b+A_c
+   windows with |Min(P)| = 3: 6576   identity holds 6576   fails 0
+L2  sigma at |Min(P)| = 3 windows: is 2/3 ever attained?
+   windows 6576   max sigma 13/16   #(sigma = 2/3) 116
+   most frequent sigma: [('1/2', 4665), ('5/8', 310), ('7/10', 157), ('4/7', 142), ('9/16', 140), ('3/4', 129)]
+L3  C1 family invariants (n = 398 windows)
+   |Min(C)| x twin: Counter({(1, True): 352, (3, True): 16, (2, False): 12, (2, True): 12, (4, True): 5, (5, True): 1})
+   |Min(P)| x twin: Counter({(4, True): 369, (5, True): 17, (4, False): 12})
+   C a chain x twin: Counter({(False, True): 362, (True, True): 24, (False, False): 12})
+   nauto distribution: Counter({2: 159, 1: 145, 6: 38, 4: 31, 24: 12, 12: 9, 120: 4})
+   triples all equal pointwise: 380
+   |LE(C)| distribution: {1: 24, 2: 40, 3: 24, 4: 28, 5: 16, 6: 44, 7: 8, 8: 28, 9: 8, 10: 16, 11: 8, 12: 22, 14: 8, 15: 8, 16: 8, 18: 8, 20: 17, 24: 14, 25: 4, 30: 20, 33: 2, 36: 2, 40: 11, 45: 2, 52: 2, 60: 5, 66: 1, 72: 2, 80: 2, 90: 3, 96: 1, 120: 6, 144: 4, 180: 1, 240: 1}
+L4  desk I F4c re-verification: the 4 non-twin C1 windows at n = 8
+   rows=(76, 84, 0, 0, 0, 28, 0, 88) C=167 tri=[3, 4, 6] U=[25, 26, 19]
+      pi=[1, 0, 2, 4, 3, 5, 6, 7]   LE(C)=30   pointwise-swap failures 0
+   rows=(76, 84, 0, 0, 0, 28, 0, 88) C=171 tri=[2, 4, 6] U=[11, 26, 19]
+      pi=[7, 1, 4, 3, 2, 5, 6, 0]   LE(C)=30   pointwise-swap failures 0
+   rows=(76, 84, 0, 0, 0, 28, 0, 88) C=179 tri=[2, 3, 6] U=[11, 25, 19]
+      pi=[0, 7, 3, 2, 4, 5, 6, 1]   LE(C)=30   pointwise-swap failures 0
+   rows=(76, 84, 0, 0, 0, 28, 0, 88) C=227 tri=[2, 3, 4] U=[7, 21, 22]
+      pi=[0, 7, 3, 2, 4, 5, 6, 1]   LE(C)=30   pointwise-swap failures 0

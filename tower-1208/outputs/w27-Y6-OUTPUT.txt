@@ -1,0 +1,15 @@
+Y6  ratio derivation + shape reduction (cut formula as e-atoms)
+   xyx  depth 10  C=702   4*M(1,2,1)=72 6*M(2,1,2)=72  OK  ratio 3:2
+   xyx  depth 10  C=750   4*M(1,2,1)=72 6*M(2,1,2)=72  OK  ratio 3:2
+   xyx  depth 10  C=815   4*M(1,2,1)=48 6*M(2,1,2)=48  OK  ratio 3:2
+   xyx  depth 10  C=847   4*M(1,2,1)=48 6*M(2,1,2)=48  OK  ratio 3:2
+   yzz  depth 10  C=923   6*M(1,2,2)=120 4*M(2,1,1)=120  OK  ratio 2:3
+   xyx  depth 10  C=942   4*M(1,2,1)=24 6*M(2,1,2)=24  OK  ratio 3:2
+   shape reduction: carriers as single e-atoms at the six
+      C=702   cls=xyx m=3 u=4 v=5  M((1, 2, 1))=18 = e(C\{m,u})=18 [True]  M((2, 1, 2))=12 = e(C\{m,v})=12 [True]  saturated True/True  ratio 3:2
+      C=750   cls=xyx m=4 u=1 v=5  M((1, 2, 1))=18 = e(C\{m,u})=18 [True]  M((2, 1, 2))=12 = e(C\{m,v})=12 [True]  saturated True/True  ratio 3:2
+      C=815   cls=xyx m=4 u=1 v=3  M((1, 2, 1))=12 = e(C\{m,u})=12 [True]  M((2, 1, 2))=8 = e(C\{m,v})=8 [True]  saturated True/True  ratio 3:2
+      C=847   cls=xyx m=4 u=2 v=3  M((1, 2, 1))=12 = e(C\{m,u})=12 [True]  M((2, 1, 2))=8 = e(C\{m,v})=8 [True]  saturated True/True  ratio 3:2
+      C=923   cls=yzz m=4 u=2 v=3  M((1, 2, 2))=20 = e(C\{m,v})=20 [True]  M((2, 1, 1))=30 = e(C\{m,u})=30 [True]  saturated False/False  ratio 2:3
+      C=942   cls=xyx m=6 u=1 v=3  M((1, 2, 1))=6 = e(C\{m,u})=6 [True]  M((2, 1, 2))=4 = e(C\{m,v})=4 [True]  saturated True/True  ratio 3:2
+(5.4 s)

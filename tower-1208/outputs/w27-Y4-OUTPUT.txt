@@ -1,0 +1,9 @@
+Y4  G-value table + the 1:1 side
+   G(1,2,g) = [2, 4, 6, 7, 8] ; G(2,1,g) = [-2, -4, -6, -7, -8] (g=0..4)  [G(1,2,g)=2(g+1)]
+   carrier/swap count relation tally (depth, class, verdict):
+      10   xyx  NOT 1:1   : 10 carrier types
+      10   xyz  1:1       : 64 carrier types
+      10   yzz  NOT 1:1   : 2 carrier types
+      8    xyz  1:1       : 8 carrier types
+      9    xyz  1:1       : 24 carrier types
+(5.3 s)

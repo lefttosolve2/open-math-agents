@@ -1,0 +1,11 @@
+loaded 1907 C1 windows in 4.4s
+U4 L-T1 augmented front bound for every (x,y) at twins + the deep j=0 floor
+   (x,y) augmented bound: 36195 pairs, violations 0
+   deep j=0 floor e(P\{y}) >= 6q + 6*Min(C\{y})&A mass: 1901 pairs, violations 0
+   region A    x=0: pairs 1901  min ratio 2.0000  max ratio 4.1818  integral ratios [2, 4]
+   region A    x=1: pairs 1901  min ratio 2.0000  max ratio 4.1818  integral ratios [2, 3, 4]
+   region A    x=2: pairs 1901  min ratio 2.0000  max ratio 4.1818  integral ratios [2, 4]
+   region OUT  x=0: pairs 152  min ratio 5.9259  max ratio 8.4000  integral ratios [7, 8]
+   region OUT  x=1: pairs 152  min ratio 5.9259  max ratio 8.4000  integral ratios [7, 8]
+   region OUT  x=2: pairs 152  min ratio 5.9259  max ratio 8.4000  integral ratios [7, 8]
+done 4.7s

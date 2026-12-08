@@ -1,0 +1,36 @@
+   ... n=4  0.0s
+   ... n=5  0.0s
+   ... n=6  0.1s
+   ... n=7  0.7s
+   ... n=8  9.7s
+
+J1  |D| = 3, D antichain, |P| <= 8 : 23880 windows
+    sigma quantized 106 ; sigma all 2/3 106
+    all-2/3 windows that are literal twins 100 ; symmetric A and E 104
+    arithmetic predicate holds 106 ; of those NOT twins 6
+    GRID SURVIVORS 0
+    D-pair value hist (all-2/3): [(('1/2', '1/2', '1/2'), 106)]
+    PREDICATE-NON-TWIN (8, (76, 84, 0, 0, 0, 28, 0, 88), 167, [180, 180, 180], [60, 60, 60], 30, (60, 60, 60), (Fraction(2, 3), Fraction(2, 3), Fraction(2, 3)))
+    PREDICATE-NON-TWIN (8, (76, 84, 0, 0, 0, 28, 0, 88), 171, [180, 180, 180], [60, 60, 60], 30, (60, 60, 60), (Fraction(2, 3), Fraction(2, 3), Fraction(2, 3)))
+    PREDICATE-NON-TWIN (8, (76, 84, 0, 0, 0, 28, 0, 88), 179, [180, 180, 180], [60, 60, 60], 30, (60, 60, 60), (Fraction(2, 3), Fraction(2, 3), Fraction(2, 3)))
+    PREDICATE-NON-TWIN (8, (76, 84, 0, 0, 0, 28, 0, 88), 227, [180, 180, 180], [60, 60, 60], 30, (60, 60, 60), (Fraction(2, 3), Fraction(2, 3), Fraction(2, 3)))
+    PREDICATE-NON-TWIN (8, (0, 125, 41, 0, 0, 0, 25, 48), 214, [64, 64, 66], [22, 21, 21], 11, (22, 22, 22), (Fraction(2, 3), Fraction(2, 3), Fraction(2, 3)))
+
+J2  |D| = 3, D = V3, |P| <= 8 : 41039 windows ; sigma quantized 47 ; survivors 0
+    killers of the quantized ones: {'CC+DC+DD': 42, 'DC+DD': 5}
+    sigma tuples (all):
+       ('1/3', '2/3', '2/3')                    26
+       ('2/3', '2/3', '1/3')                    14
+       ('2/3', '1/3', '2/3')                    7
+
+J3  |D| >= 4 with a D-antichain pair:
+    |D|=3 windows 27298   quantized 0     all-2/3 0    survivors 0
+    |D|=4 windows 107629  quantized 78    all-2/3 45   survivors 0
+       D-pair hist (top): [(('1/2', '1/2', '1/2', '1/2', '1/2', '1/2'), 45)]
+    |D|=5 windows 100252  quantized 33    all-2/3 24   survivors 0
+       D-pair hist (top): [(('1/2', '1/2', '1/2', '1/2', '1/2', '1/2', '1/2', '1/2', '1/2', '1/2'), 24)]
+    |D|=6 windows 76955   quantized 19    all-2/3 14   survivors 0
+       D-pair hist (top): [(('1/2', '1/2', '1/2', '1/2', '1/2', '1/2', '1/2', '1/2', '1/2', '1/2', '1/2', '1/2', '1/2', '1/2', '1/2'), 14)]
+    |D|=7 windows 44138   quantized 8     all-2/3 8    survivors 0
+       D-pair hist (top): [(('1/2', '1/2', '1/2', '1/2', '1/2', '1/2', '1/2', '1/2', '1/2', '1/2', '1/2', '1/2', '1/2', '1/2', '1/2', '1/2', '1/2', '1/2', '1/2', '1/2', '1/2'), 8)]
+wall 9.7s

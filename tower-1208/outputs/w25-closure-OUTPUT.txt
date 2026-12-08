@@ -1,0 +1,51 @@
+Q7  closure projection: T onto span(C1 functionals), box 0..12
+   rank of C1 rows = 3 / 6 rows ; coefficients c_i:
+      C1a  e-2E-12c c = 0
+      C1b  ka-kb   c = 193805/63301
+      C1c  kb-kc   c = 0
+      C1d  3sig_a-2 c = 0
+      C1e  3sig_b-2 c = 0
+      C1f  3sig_c-2 c = 0
+   residual T~ support: 2028 types of 2197
+   min(alpha,beta) over the support = 0   (all support types have min>=1: False)
+   T~ antisymmetric in (alpha,beta): True
+   T~ values on the small support box (sorted, first 24):
+      (0,1,0) T~=-391512/63301
+      (0,1,1) T~=-652520/63301
+      (0,1,2) T~=-783024/63301
+      (0,1,3) T~=-130504/9043
+      (0,1,4) T~=-1044032/63301
+      (0,1,5) T~=-1174536/63301
+      (0,1,6) T~=-1305040/63301
+      (0,1,7) T~=-1435544/63301
+      (0,1,8) T~=-1566048/63301
+      (0,1,9) T~=-1696552/63301
+      (0,1,10) T~=-261008/9043
+      (0,1,11) T~=-1957560/63301
+      (0,1,12) T~=-2088064/63301
+      (0,2,0) T~=-783024/63301
+      (0,2,1) T~=-1174536/63301
+      (0,2,2) T~=-1566048/63301
+      (0,2,3) T~=-261008/9043
+      (0,2,4) T~=-2088064/63301
+      (0,2,5) T~=-2349072/63301
+      (0,2,6) T~=-2610080/63301
+      (0,2,7) T~=-2871088/63301
+      (0,2,8) T~=-3132096/63301
+      (0,2,9) T~=-3393104/63301
+      (0,2,10) T~=-522016/9043
+   T~ on the six's carrier triples:
+      (1, 2, 1) T=8  T~=-268812/63301
+      (2, 1, 2) T=-12  T~=403218/63301
+      (1, 2, 2) T=12  T~=-403218/63301
+      (2, 1, 1) T=-8  T~=268812/63301
+Q8  closure face on all 1,403: sum(T~) == sum(T) == 0 at every C1 window
+   records 1403  sum(T~)==sum(T) on 1403  sum(T)==0 on 1403  forms {'1:1': 1397, '+8x3k': 5, '+12x2k': 1}
+   six with sum(T)=0: 6/6
+Q9  realizability of the free-system witnesses at |P|<=8
+   windows 23880
+   witness ((0, 2, 0), (2, 1, 2))             multiset hits 0   arithmetic-profile hits 0
+   witness ((1, 2, 2), (2, 0, 0))             multiset hits 0   arithmetic-profile hits 0
+   witness ((0, 2, 0), (1, 1, 1), (2, 1, 2))  multiset hits 0   arithmetic-profile hits 0
+   witness ((0, 3, 0), (1, 4, 1), (3, 0, 3))  multiset hits 0   arithmetic-profile hits 0
+door: date -u +%s = 1796690244  (4.2 s total)

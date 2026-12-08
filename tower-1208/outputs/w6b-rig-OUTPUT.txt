@@ -1,0 +1,12 @@
+n=2 {"band_full": 0, "band_full_nontower": 0, "band_full_tower": 0, "band_ideals": 3, "bf_hyp": 0, "bf_hyp_tower": 0, "bf_naive_ins": 0, "bf_naive_nontower": 0, "ideals": 5, "posets": 2, "towers": 1}  0s
+n=3 {"band_full": 0, "band_full_nontower": 0, "band_full_tower": 0, "band_ideals": 10, "bf_hyp": 0, "bf_hyp_tower": 0, "bf_naive_ins": 0, "bf_naive_nontower": 0, "ideals": 23, "posets": 5, "towers": 2}  0s
+n=4 {"band_full": 0, "band_full_nontower": 0, "band_full_tower": 0, "band_ideals": 47, "bf_hyp": 0, "bf_hyp_tower": 0, "bf_naive_ins": 0, "bf_naive_nontower": 0, "ideals": 119, "posets": 16, "towers": 3}  0s
+n=5 {"band_full": 0, "band_full_nontower": 0, "band_full_tower": 0, "band_ideals": 220, "bf_hyp": 0, "bf_hyp_tower": 0, "bf_naive_ins": 0, "bf_naive_nontower": 0, "ideals": 703, "posets": 63, "towers": 4}  0s
+n=6 {"band_full": 0, "band_full_nontower": 0, "band_full_tower": 0, "band_ideals": 1302, "bf_hyp": 0, "bf_hyp_tower": 0, "bf_naive_ins": 0, "bf_naive_nontower": 0, "ideals": 5121, "posets": 318, "towers": 6}  0s
+n=7 {"band_full": 0, "band_full_nontower": 0, "band_full_tower": 0, "band_ideals": 9608, "bf_hyp": 0, "bf_hyp_tower": 0, "bf_naive_ins": 0, "bf_naive_nontower": 0, "ideals": 46301, "posets": 2045, "towers": 9}  0s
+n=8 {"band_full": 0, "band_full_nontower": 0, "band_full_tower": 0, "band_ideals": 93890, "bf_hyp": 0, "bf_hyp_tower": 0, "bf_naive_ins": 0, "bf_naive_nontower": 0, "ideals": 533339, "posets": 16999, "towers": 13}  2s
+  n=9 40000/183231 12s bandfull=0 nontower=0 naiveIns=0 hyp=0
+  n=9 80000/183231 22s bandfull=0 nontower=0 naiveIns=0 hyp=0
+  n=9 120000/183231 32s bandfull=0 nontower=0 naiveIns=0 hyp=0
+  n=9 160000/183231 43s bandfull=0 nontower=0 naiveIns=0 hyp=0
+n=9 {"band_full": 0, "band_full_nontower": 0, "band_full_tower": 0, "band_ideals": 1208175, "bf_hyp": 0, "bf_hyp_tower": 0, "bf_naive_ins": 0, "bf_naive_nontower": 0, "ideals": 7887293, "posets": 183231, "towers": 19}  50s

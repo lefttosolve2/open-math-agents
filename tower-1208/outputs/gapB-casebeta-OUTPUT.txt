@@ -1,0 +1,12 @@
+m=1: tot=1 naive=1 normal-form-ok=1 (t=0.0s)
+m=2: tot=3 naive=2 normal-form-ok=2 (t=0.0s)
+m=3: tot=10 naive=3 normal-form-ok=3 (t=0.0s)
+m=4: tot=38 naive=5 normal-form-ok=5 (t=0.0s)
+m=5: tot=173 naive=8 normal-form-ok=8 (t=0.0s)
+m=6: tot=939 naive=12 normal-form-ok=12 (t=0.3s)
+m=7: tot=6378 naive=18 normal-form-ok=18 (t=3.8s)
+
+NON-normal-form naive members (should be none): []
+
+avg-formula identity holds: 6378/6378
+total 6378 naive 18 naive_ok 18

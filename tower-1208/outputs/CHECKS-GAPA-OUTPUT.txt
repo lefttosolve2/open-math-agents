@@ -1,0 +1,17 @@
+n=4: 0 posets with exactly 3 minima and all three minimum-pairs extreme
+n=5: 0 posets with exactly 3 minima and all three minimum-pairs extreme
+n=6: 2 posets with exactly 3 minima and all three minimum-pairs extreme
+n=7: 23 posets with exactly 3 minima and all three minimum-pairs extreme
+n=8: 264 posets with exactly 3 minima and all three minimum-pairs extreme
+n=9: 3470 posets with exactly 3 minima and all three minimum-pairs extreme
+
+labeled tournament patterns found (proposition 4 forbids cyclic):
+  ((0, 1), (0, 2), (1, 2))  transitive  count=395  interior pairs range [2,14]
+  ((0, 1), (0, 2), (2, 1))  transitive  count=708  interior pairs range [2,21]
+  ((0, 1), (2, 0), (2, 1))  transitive  count=179  interior pairs range [3,16]
+  ((0, 2), (1, 0), (1, 2))  transitive  count=659  interior pairs range [1,20]
+  ((1, 0), (1, 2), (2, 0))  transitive  count=1001  interior pairs range [1,15]
+  ((1, 0), (2, 0), (2, 1))  transitive  count=817  interior pairs range [1,21]
+
+cyclic instances (must be 0): 0
+total such posets n<=9: 3759

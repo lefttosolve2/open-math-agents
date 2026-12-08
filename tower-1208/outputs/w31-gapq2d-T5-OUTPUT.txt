@@ -1,0 +1,7 @@
+loaded 1907 windows in 5.7s
+
+T5 the DELTA/dk mass at the lev2 carriers (is any real mass exposed?)
+   Sum dk*M = kappa_a - kappa_b : failures 0/1907
+   windows with nonzero DELTA mass: 0  (desk Q face: only C=1004, and its sum is 0)
+
+done 5.8s

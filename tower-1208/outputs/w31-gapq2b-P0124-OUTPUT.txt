@@ -1,0 +1,38 @@
+loaded 1907 windows in 5.8s
+
+P0 census rebuild (GP841, own rig)
+   windows 1907  |LE(C)| sum 72974  by depth {'10': 1403, '8': 106, '9': 398}
+   by class {'xxx': 1834, 'xxy': 22, 'xyx': 5, 'xyz': 45, 'yzz': 1}
+   non-swap-invariant 6: [('xyx', 702), ('xyx', 750), ('xyx', 815), ('xyx', 847), ('xyx', 942), ('yzz', 923)]  with |A| = [1, 1, 1, 1, 1, 1]
+   ac-twin 1839 ; ac-twin |A|>=2 110 ; |A|>=2 overall 133 by class {'xxx': 110, 'xxy': 22, 'xyz': 1}
+   the 110: classes {'xxx': 110} ; pointwise-diagonal fp 110/110 ; swapinv 110/110
+   ac-twins realizing a NON-diagonal min>=2 triple: 0
+
+P1 THE INVOLUTION tau_S (swap positions 1,2 when both in S), S = 2-minima ideal in A
+   windows with >=1 two-minima 2-ideal in A: 62 ; of the 110 ac-twin |A|>=2: 62
+   over all 62 (window,S) maps: pairs 671  fixed points 0  pairs whose swap is NOT a linear extension 0
+      pairs with fp(tau L) = fp(L)        : 1342/671
+      pairs with fp(tau L) = swap(fp(L))  : 1342/671
+   => tau_S preserves the signature (both positions lie in A = Wa&Wb&Wc at a twin),
+      it does NOT exchange alpha and beta; it halves the chain set, not the multiset.
+
+P1c LE(C) closure under the 1,2-swap (survivor G3 tail, guarded -- len(L)>=2)
+   |C|>=2 windows: 1899 ; LE(C) closed under swapping positions 1,2: 18
+   |C|<2 windows (survivor G3 crash class, len(L)=1): 8
+   closure at the 110: 18/110 ; at the six: 0/6
+
+P2 exit-first-hit analysis at ac-twin windows with a 2-element ideal in A
+   chains through A (min(alpha,beta)>=2) at the 110 windows: 1896
+   first region hit outside A: {'OUT': 1896}   (OUT <=> alpha=beta ; B <=> beta<alpha ; Cp <=> alpha<beta)
+   windows with >=1 chain through A hitting B or Cp first (alpha!=beta carriers): 0/110
+   the 110 with C = A (no element outside A at all): 0/110 ; |B|=|C'|=0: 110/110
+
+P4 SHAPE-Q2 face: at ac-twin windows, |A|>=2 => B = C' = 0 (i.e. class xxx)
+   ac-twins 1839 ; |A|>=2 110 ; classes of the |A|>=2 set {'xxx': 110}
+   |A|>=2 with B or C' nonempty: 0  (SHAPE-Q2 counterexample count)
+   proper ac-twins (xyx): 5 ; all |A|=1: True ; |A| roster [1, 1, 1, 1, 1]
+   b,c-twins 1835 (mirror) ; |A|=1 at 1724 ; non-xxx among |A|>=2: 1
+   --- the 133 |A|>=2 windows: class x swapinv x (B,C' empty?)
+      {('xxx', True, True): 110, ('xxy', True, True): 22, ('xyz', True, False): 1}
+
+done 6.5s

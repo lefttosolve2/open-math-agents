@@ -1,0 +1,3 @@
+T-faces over C1 windows |P|<=7: 36 windows ; failures {}
+class law tally: {"('xxx', 'carrier-free')": 36}
+(0.3 s)

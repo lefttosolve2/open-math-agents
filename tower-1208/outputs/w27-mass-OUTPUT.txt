@@ -1,0 +1,32 @@
+W1  Lemma E1: S_x = mu/3 at every C1 window; twin-side mass equality
+   windows 1907  failures {}  (expect {})
+   (depth, U-class) coverage: {"('10', 'xxx')": 1354, "('10', 'xxy')": 14, "('10', 'xyx')": 5, "('10', 'xyz')": 29, "('10', 'yzz')": 1, "('8', 'xxx')": 100, "('8', 'xxy')": 2, "('8', 'xyz')": 4, "('9', 'xxx')": 380, "('9', 'xxy')": 6, "('9', 'xyz')": 12}
+W2  minima-walk bookkeeping e(P) = P_x + R_x at the six
+   C=702   x=0  P_x=774 R_x=786  P_x+R_x=1560  e(P)=1560  [True]  R_x >= 2*e(C)=132 [True]
+   C=702   x=6  P_x=780 R_x=780  P_x+R_x=1560  e(P)=1560  [True]  R_x >= 2*e(C)=132 [True]
+   C=702   x=8  P_x=774 R_x=786  P_x+R_x=1560  e(P)=1560  [True]  R_x >= 2*e(C)=132 [True]
+   C=750   x=0  P_x=774 R_x=786  P_x+R_x=1560  e(P)=1560  [True]  R_x >= 2*e(C)=132 [True]
+   C=750   x=4  P_x=780 R_x=780  P_x+R_x=1560  e(P)=1560  [True]  R_x >= 2*e(C)=132 [True]
+   C=750   x=8  P_x=774 R_x=786  P_x+R_x=1560  e(P)=1560  [True]  R_x >= 2*e(C)=132 [True]
+   C=815   x=4  P_x=612 R_x=620  P_x+R_x=1232  e(P)=1232  [True]  R_x >= 2*e(C)=104 [True]
+   C=815   x=6  P_x=616 R_x=616  P_x+R_x=1232  e(P)=1232  [True]  R_x >= 2*e(C)=104 [True]
+   C=815   x=7  P_x=612 R_x=620  P_x+R_x=1232  e(P)=1232  [True]  R_x >= 2*e(C)=104 [True]
+   C=847   x=4  P_x=612 R_x=620  P_x+R_x=1232  e(P)=1232  [True]  R_x >= 2*e(C)=104 [True]
+   C=847   x=5  P_x=616 R_x=616  P_x+R_x=1232  e(P)=1232  [True]  R_x >= 2*e(C)=104 [True]
+   C=847   x=7  P_x=612 R_x=620  P_x+R_x=1232  e(P)=1232  [True]  R_x >= 2*e(C)=104 [True]
+   C=923   x=2  P_x=1240 R_x=1240  P_x+R_x=2480  e(P)=2480  [True]  R_x >= 2*e(C)=210 [True]
+   C=923   x=5  P_x=1230 R_x=1250  P_x+R_x=2480  e(P)=2480  [True]  R_x >= 2*e(C)=210 [True]
+   C=923   x=6  P_x=1230 R_x=1250  P_x+R_x=2480  e(P)=2480  [True]  R_x >= 2*e(C)=210 [True]
+   C=942   x=0  P_x=258 R_x=262  P_x+R_x=520  e(P)=520  [True]  R_x >= 2*e(C)=44 [True]
+   C=942   x=4  P_x=260 R_x=260  P_x+R_x=520  e(P)=520  [True]  R_x >= 2*e(C)=44 [True]
+   C=942   x=6  P_x=258 R_x=262  P_x+R_x=520  e(P)=520  [True]  R_x >= 2*e(C)=44 [True]
+   walk failures 0 (expect 0)
+W3  Lemma M-k pair mixture vs direct pair counts on Q, at the six
+   C=702    mu=3888 e(Q)=3888 [True]  lam_Q(a,b)=1/2
+   C=750    mu=3888 e(Q)=3888 [True]  lam_Q(a,b)=1/2
+   C=815    mu=3072 e(Q)=3072 [True]  lam_Q(a,b)=1/2
+   C=847    mu=3072 e(Q)=3072 [True]  lam_Q(a,b)=1/2
+   C=923    mu=6180 e(Q)=6180 [True]  lam_Q(a,b)=1/2
+   C=942    mu=1296 e(Q)=1296 [True]  lam_Q(a,b)=1/2
+   mismatches {}  (expect {})
+(4.2 s)

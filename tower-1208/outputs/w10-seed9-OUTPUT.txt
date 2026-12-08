@@ -1,0 +1,208 @@
+level 2 done: 0.0 s family=0
+level 3 done: 0.0 s family=0
+level 4 done: 0.0 s family=1
+level 5 done: 0.0 s family=2
+level 6 done: 0.0 s family=6
+level 7 done: 0.2 s family=14
+level 8 done: 2.6 s family=45
+level 9 done: 48.7 s family=154
+{
+ "posets": 3152,
+ "starpass": 3152
+}
+== family (scaled-seed) faces ==
+   (11, 11, 8, 3) s=1 n=6 mu=33 mseq [11, 11, 8, 3] classes ['CD'] nband 1 ccmargin None dccmargin 12 P [60, 36, 32, 32, 36, 0] D 0b110100 CCpairs []
+   (11, 11, 8, 3) s=1 n=7 mu=33 mseq [11, 11, 8, 3] classes ['DC'] nband 1 ccmargin None dccmargin 12 P [0, 5, 1, 71, 5, 95, 1] D 0b111 CCpairs []
+   (11, 11, 8, 3) s=1 n=8 mu=33 mseq [11, 11, 8, 3] classes ['DC'] nband 1 ccmargin None dccmargin 12 P [128, 245, 129, 247, 129, 128, 165, 0] D 0b10000101 CCpairs []
+   (11, 11, 8, 3) s=1 n=9 mu=33 mseq [11, 11, 8, 3] classes ['CD'] nband 1 ccmargin None dccmargin 12 P [128, 485, 417, 503, 487, 128, 129, 0, 129] D 0b110000001 CCpairs []
+   (11, 11, 8, 3) s=2 n=8 mu=66 mseq [22, 22, 16, 6] classes ['CC', 'CD'] nband 2 ccmargin 33 dccmargin 24 P [128, 245, 129, 245, 128, 209, 129, 0] D 0b11000001 CCpairs [(1, 3, 33, 66)]
+   (11, 11, 8, 3) s=2 n=9 mu=66 mseq [22, 22, 16, 6] classes ['CC', 'CD'] nband 2 ccmargin 33 dccmargin 24 P [128, 501, 129, 501, 128, 209, 129, 0, 245] D 0b11000001 CCpairs [(1, 3, 33, 66)]
+   (11, 11, 8, 3) s=2 n=9 mu=66 mseq [22, 22, 16, 6] classes ['CC', 'CD'] nband 2 ccmargin 33 dccmargin 24 P [128, 245, 129, 245, 128, 209, 129, 0, 255] D 0b11000001 CCpairs [(1, 3, 33, 66)]
+   (11, 11, 8, 3) s=3 n=8 mu=99 mseq [33, 33, 24, 9] classes ['CC', 'DC'] nband 2 ccmargin 27 dccmargin 36 P [192, 205, 201, 128, 233, 192, 128, 0] D 0b11000001 CCpairs [(1, 4, 42, 99)]
+   (11, 11, 8, 3) s=3 n=9 mu=99 mseq [33, 33, 24, 9] classes ['CD'] nband 1 ccmargin None dccmargin 36 P [128, 501, 129, 245, 128, 209, 129, 0, 245] D 0b11000001 CCpairs []
+   (11, 11, 8, 3) s=3 n=9 mu=99 mseq [33, 33, 24, 9] classes ['CC', 'DC'] nband 2 ccmargin 27 dccmargin 36 P [0, 325, 65, 327, 453, 479, 1, 65, 1] D 0b1000101 CCpairs [(3, 4, 42, 99)]
+   (11, 11, 8, 3) s=6 n=8 mu=198 mseq [66, 66, 48, 18] classes ['CC', 'DC'] nband 4 ccmargin 45 dccmargin 72 P [236, 204, 192, 128, 204, 192, 128, 0] D 0b11000100 CCpairs [(0, 1, 81, 198), (0, 4, 81, 198), (1, 4, 99, 198)]
+   (11, 11, 8, 3) s=6 n=9 mu=198 mseq [66, 66, 48, 18] classes ['CC', 'DC'] nband 4 ccmargin 45 dccmargin 72 P [32, 309, 33, 53, 32, 0, 447, 53, 33] D 0b100101 CCpairs [(1, 3, 81, 198), (1, 7, 81, 198), (3, 7, 99, 198)]
+   (11, 11, 8, 3) s=6 n=9 mu=198 mseq [66, 66, 48, 18] classes ['CC', 'CD'] nband 4 ccmargin 99 dccmargin 72 P [128, 245, 129, 245, 128, 209, 129, 0, 245] D 0b11000001 CCpairs [(1, 3, 99, 198), (1, 8, 99, 198), (3, 8, 99, 198)]
+   (11, 11, 8, 3) s=8 n=9 mu=264 mseq [88, 88, 64, 24] classes ['CC', 'DC'] nband 4 ccmargin 60 dccmargin 96 P [0, 149, 129, 407, 1, 151, 405, 1, 129] D 0b10000101 CCpairs [(3, 5, 123, 264), (3, 6, 108, 264), (5, 6, 117, 264)]
+   (3, 3, 2, 1) s=1 n=4 mu=9 mseq [3, 3, 2, 1] classes ['DC'] nband 1 ccmargin None dccmargin 3 P [0, 5, 1, 1] D 0b111 CCpairs []
+   (3, 3, 2, 1) s=1 n=5 mu=9 mseq [3, 3, 2, 1] classes ['DC'] nband 1 ccmargin None dccmargin 3 P [0, 5, 1, 23, 1] D 0b111 CCpairs []
+   (3, 3, 2, 1) s=1 n=6 mu=9 mseq [3, 3, 2, 1] classes ['DC'] nband 1 ccmargin None dccmargin 3 P [0, 53, 33, 55, 1, 1] D 0b100101 CCpairs []
+   (3, 3, 2, 1) s=1 n=7 mu=9 mseq [3, 3, 2, 1] classes ['DC'] nband 1 ccmargin None dccmargin 3 P [0, 101, 33, 119, 103, 1, 1] D 0b100101 CCpairs []
+   (3, 3, 2, 1) s=1 n=8 mu=9 mseq [3, 3, 2, 1] classes ['DC'] nband 1 ccmargin None dccmargin 3 P [128, 229, 225, 247, 231, 129, 128, 0] D 0b10100001 CCpairs []
+   (3, 3, 2, 1) s=1 n=9 mu=9 mseq [3, 3, 2, 1] classes ['DC'] nband 1 ccmargin None dccmargin 3 P [256, 357, 353, 375, 359, 257, 256, 383, 0] D 0b100100001 CCpairs []
+   (3, 3, 2, 1) s=2 n=6 mu=18 mseq [6, 6, 4, 2] classes ['CC', 'DC'] nband 2 ccmargin 9 dccmargin 6 P [32, 53, 33, 53, 32, 0] D 0b100101 CCpairs [(1, 3, 9, 18)]
+   (3, 3, 2, 1) s=2 n=7 mu=18 mseq [6, 6, 4, 2] classes ['CC', 'DC'] nband 2 ccmargin 9 dccmargin 6 P [32, 53, 33, 53, 32, 0, 63] D 0b100101 CCpairs [(1, 3, 9, 18)]
+   (3, 3, 2, 1) s=2 n=7 mu=18 mseq [6, 6, 4, 2] classes ['CC', 'DC'] nband 2 ccmargin 9 dccmargin 6 P [0, 85, 65, 87, 1, 87, 1] D 0b1000101 CCpairs [(3, 5, 9, 18)]
+   (3, 3, 2, 1) s=2 n=8 mu=18 mseq [6, 6, 4, 2] classes ['CC', 'DC'] nband 2 ccmargin 9 dccmargin 6 P [32, 53, 33, 53, 32, 0, 63, 127] D 0b100101 CCpairs [(1, 3, 9, 18)]
+   (3, 3, 2, 1) s=2 n=8 mu=18 mseq [6, 6, 4, 2] classes ['CC', 'CD'] nband 2 ccmargin 9 dccmargin 6 P [0, 213, 1, 215, 1, 215, 149, 5] D 0b10000101 CCpairs [(3, 5, 9, 18)]
+   (3, 3, 2, 1) s=2 n=8 mu=18 mseq [6, 6, 4, 2] classes ['CC', 'CD'] nband 2 ccmargin 9 dccmargin 6 P [0, 149, 1, 151, 1, 151, 191, 5] D 0b10000101 CCpairs [(3, 5, 9, 18)]
+   (3, 3, 2, 1) s=2 n=9 mu=18 mseq [6, 6, 4, 2] classes ['CC', 'DC'] nband 2 ccmargin 9 dccmargin 6 P [256, 485, 353, 503, 487, 257, 256, 353, 0] D 0b100100001 CCpairs [(2, 7, 9, 18)]
+   (3, 3, 2, 1) s=2 n=9 mu=18 mseq [6, 6, 4, 2] classes ['CC', 'DC'] nband 2 ccmargin 9 dccmargin 6 P [256, 357, 353, 375, 359, 257, 256, 375, 0] D 0b100100001 CCpairs [(3, 7, 9, 18)]
+   (3, 3, 2, 1) s=2 n=9 mu=18 mseq [6, 6, 4, 2] classes ['CC', 'DC'] nband 2 ccmargin 9 dccmargin 6 P [0, 421, 417, 503, 423, 129, 423, 1, 1] D 0b10100001 CCpairs [(4, 6, 9, 18)]
+   (3, 3, 2, 1) s=2 n=9 mu=18 mseq [6, 6, 4, 2] classes ['CC', 'DC'] nband 2 ccmargin 9 dccmargin 6 P [0, 293, 33, 375, 295, 1, 295, 383, 1] D 0b100101 CCpairs [(4, 6, 9, 18)]
+   (3, 3, 2, 1) s=3 n=6 mu=27 mseq [9, 9, 6, 3] classes ['CC', 'DC'] nband 2 ccmargin 12 dccmargin 9 P [0, 5, 1, 7, 37, 1] D 0b111 CCpairs [(3, 4, 13, 27)]
+   (3, 3, 2, 1) s=3 n=7 mu=27 mseq [9, 9, 6, 3] classes ['DC'] nband 1 ccmargin None dccmargin 9 P [32, 53, 33, 53, 32, 0, 55] D 0b100101 CCpairs []
+   (3, 3, 2, 1) s=3 n=7 mu=27 mseq [9, 9, 6, 3] classes ['CC', 'DC'] nband 2 ccmargin 12 dccmargin 9 P [0, 5, 1, 7, 69, 95, 1] D 0b111 CCpairs [(3, 4, 13, 27)]
+   (3, 3, 2, 1) s=3 n=8 mu=27 mseq [9, 9, 6, 3] classes ['CC', 'DC'] nband 2 ccmargin 12 dccmargin 9 P [0, 133, 129, 247, 1, 145, 183, 1] D 0b10000101 CCpairs [(1, 5, 13, 27)]
+   (3, 3, 2, 1) s=3 n=8 mu=27 mseq [9, 9, 6, 3] classes ['CD'] nband 1 ccmargin None dccmargin 9 P [0, 149, 1, 151, 1, 151, 159, 5] D 0b10000101 CCpairs []
+   (3, 3, 2, 1) s=3 n=8 mu=27 mseq [9, 9, 6, 3] classes ['DC'] nband 1 ccmargin None dccmargin 9 P [0, 197, 65, 199, 197, 223, 1, 1] D 0b1000101 CCpairs []
+   (3, 3, 2, 1) s=3 n=9 mu=27 mseq [9, 9, 6, 3] classes ['CC', 'DC'] nband 2 ccmargin 12 dccmargin 9 P [64, 69, 65, 375, 64, 343, 0, 383, 81] D 0b1000101 CCpairs [(1, 8, 13, 27)]
+   (3, 3, 2, 1) s=3 n=9 mu=27 mseq [9, 9, 6, 3] classes ['DC'] nband 1 ccmargin None dccmargin 9 P [0, 277, 257, 407, 1, 407, 415, 279, 1] D 0b100000101 CCpairs []
+   (3, 3, 2, 1) s=3 n=9 mu=27 mseq [9, 9, 6, 3] classes ['DC'] nband 1 ccmargin None dccmargin 9 P [0, 453, 449, 455, 453, 479, 129, 1, 1] D 0b11000001 CCpairs []
+   (3, 3, 2, 1) s=3 n=9 mu=27 mseq [9, 9, 6, 3] classes ['DC'] nband 1 ccmargin None dccmargin 9 P [0, 325, 65, 327, 325, 479, 1, 351, 1] D 0b1000101 CCpairs []
+   (3, 3, 2, 1) s=4 n=8 mu=36 mseq [12, 12, 8, 4] classes ['CC', 'DC'] nband 3 ccmargin 18 dccmargin 12 P [192, 245, 225, 245, 225, 64, 0, 64] D 0b11000001 CCpairs [(1, 3, 18, 36), (2, 4, 18, 36)]
+   (3, 3, 2, 1) s=4 n=8 mu=36 mseq [12, 12, 8, 4] classes ['CC', 'DC'] nband 2 ccmargin 18 dccmargin 12 P [0, 165, 33, 183, 167, 1, 165, 1] D 0b100101 CCpairs [(4, 6, 18, 36)]
+   (3, 3, 2, 1) s=4 n=9 mu=36 mseq [12, 12, 8, 4] classes ['CC', 'DC'] nband 3 ccmargin 18 dccmargin 12 P [32, 53, 33, 53, 32, 0, 63, 383, 63] D 0b100101 CCpairs [(1, 3, 18, 36), (6, 8, 18, 36)]
+   (3, 3, 2, 1) s=4 n=9 mu=36 mseq [12, 12, 8, 4] classes ['CC', 'DC'] nband 3 ccmargin 18 dccmargin 12 P [320, 501, 353, 501, 353, 256, 256, 373, 0] D 0b101000001 CCpairs [(1, 3, 18, 36), (2, 4, 18, 36)]
+   (3, 3, 2, 1) s=4 n=9 mu=36 mseq [12, 12, 8, 4] classes ['CC', 'DC'] nband 2 ccmargin 18 dccmargin 12 P [0, 165, 33, 183, 167, 1, 165, 1, 255] D 0b100101 CCpairs [(4, 6, 18, 36)]
+   (3, 3, 2, 1) s=4 n=9 mu=36 mseq [12, 12, 8, 4] classes ['CC', 'DC'] nband 2 ccmargin 18 dccmargin 12 P [0, 421, 417, 439, 423, 129, 421, 1, 1] D 0b10100001 CCpairs [(4, 6, 18, 36)]
+   (3, 3, 2, 1) s=4 n=9 mu=36 mseq [12, 12, 8, 4] classes ['CC', 'DC'] nband 3 ccmargin 18 dccmargin 12 P [0, 389, 129, 471, 391, 471, 391, 1, 1] D 0b10000101 CCpairs [(3, 5, 18, 36), (4, 6, 18, 36)]
+   (3, 3, 2, 1) s=5 n=8 mu=45 mseq [15, 15, 10, 5] classes ['CC', 'DC'] nband 3 ccmargin 9 dccmargin 15 P [0, 149, 129, 215, 1, 151, 149, 1] D 0b10000101 CCpairs [(1, 6, 27, 45), (3, 5, 18, 45)]
+   (3, 3, 2, 1) s=5 n=9 mu=45 mseq [15, 15, 10, 5] classes ['CC', 'DC'] nband 3 ccmargin 9 dccmargin 15 P [32, 53, 33, 53, 32, 0, 63, 383, 55] D 0b100101 CCpairs [(1, 3, 27, 45), (6, 8, 18, 45)]
+   (3, 3, 2, 1) s=5 n=9 mu=45 mseq [15, 15, 10, 5] classes ['CC', 'DC'] nband 3 ccmargin 9 dccmargin 15 P [0, 405, 257, 471, 1, 407, 405, 277, 1] D 0b100000101 CCpairs [(1, 6, 27, 45), (3, 5, 18, 45)]
+   (3, 3, 2, 1) s=5 n=9 mu=45 mseq [15, 15, 10, 5] classes ['CC', 'DC'] nband 3 ccmargin 9 dccmargin 15 P [0, 293, 33, 439, 423, 1, 293, 295, 1] D 0b100101 CCpairs [(4, 6, 18, 45), (6, 7, 18, 45)]
+   (3, 3, 2, 1) s=6 n=7 mu=54 mseq [18, 18, 12, 6] classes ['CC', 'DC'] nband 4 ccmargin 27 dccmargin 18 P [0, 101, 33, 101, 101, 1, 1] D 0b100101 CCpairs [(1, 3, 27, 54), (1, 4, 27, 54), (3, 4, 27, 54)]
+   (3, 3, 2, 1) s=6 n=8 mu=54 mseq [18, 18, 12, 6] classes ['CC', 'DC'] nband 3 ccmargin 24 dccmargin 18 P [96, 245, 97, 245, 32, 0, 32, 112] D 0b1100001 CCpairs [(1, 3, 27, 54), (2, 7, 26, 54)]
+   (3, 3, 2, 1) s=6 n=8 mu=54 mseq [18, 18, 12, 6] classes ['CC', 'DC'] nband 4 ccmargin 27 dccmargin 18 P [32, 53, 33, 53, 32, 0, 191, 53] D 0b100101 CCpairs [(1, 3, 27, 54), (1, 7, 27, 54), (3, 7, 27, 54)]
+   (3, 3, 2, 1) s=6 n=8 mu=54 mseq [18, 18, 12, 6] classes ['CC', 'DC'] nband 4 ccmargin 27 dccmargin 18 P [0, 85, 65, 87, 1, 87, 1, 87] D 0b1000101 CCpairs [(3, 5, 27, 54), (3, 7, 27, 54), (5, 7, 27, 54)]
+   (3, 3, 2, 1) s=6 n=8 mu=54 mseq [18, 18, 12, 6] classes ['CC', 'DC'] nband 3 ccmargin 27 dccmargin 18 P [0, 197, 129, 199, 197, 213, 1, 1] D 0b10000101 CCpairs [(1, 4, 27, 54), (3, 5, 27, 54)]
+   (3, 3, 2, 1) s=6 n=9 mu=54 mseq [18, 18, 12, 6] classes ['CC', 'DC'] nband 3 ccmargin 24 dccmargin 18 P [96, 501, 97, 501, 32, 0, 32, 373, 112] D 0b1100001 CCpairs [(1, 3, 27, 54), (2, 8, 26, 54)]
+   (3, 3, 2, 1) s=6 n=9 mu=54 mseq [18, 18, 12, 6] classes ['CC', 'DC'] nband 2 ccmargin 27 dccmargin 18 P [32, 53, 33, 53, 32, 0, 63, 127, 63] D 0b100101 CCpairs [(1, 3, 27, 54)]
+   (3, 3, 2, 1) s=6 n=9 mu=54 mseq [18, 18, 12, 6] classes ['CC', 'DC'] nband 4 ccmargin 27 dccmargin 18 P [320, 485, 481, 485, 485, 449, 256, 256, 0] D 0b101000001 CCpairs [(1, 3, 27, 54), (1, 4, 27, 54), (3, 4, 27, 54)]
+   (3, 3, 2, 1) s=6 n=9 mu=54 mseq [18, 18, 12, 6] classes ['CC', 'DC'] nband 3 ccmargin 24 dccmargin 18 P [0, 261, 257, 503, 1, 273, 311, 311, 1] D 0b100000101 CCpairs [(1, 5, 26, 54), (6, 7, 27, 54)]
+   (3, 3, 2, 1) s=6 n=9 mu=54 mseq [18, 18, 12, 6] classes ['CC', 'DC'] nband 4 ccmargin 27 dccmargin 18 P [0, 277, 257, 503, 1, 277, 439, 277, 1] D 0b100000101 CCpairs [(1, 5, 27, 54), (1, 7, 27, 54), (5, 7, 27, 54)]
+   (3, 3, 2, 1) s=6 n=9 mu=54 mseq [18, 18, 12, 6] classes ['CC', 'DC'] nband 3 ccmargin 27 dccmargin 18 P [256, 453, 257, 455, 453, 469, 389, 256, 0] D 0b100000101 CCpairs [(1, 4, 27, 54), (3, 5, 27, 54)]
+   (3, 3, 2, 1) s=6 n=9 mu=54 mseq [18, 18, 12, 6] classes ['CC', 'DC'] nband 3 ccmargin 27 dccmargin 18 P [0, 197, 65, 199, 197, 479, 1, 1, 213] D 0b1000101 CCpairs [(1, 4, 27, 54), (3, 8, 27, 54)]
+   (3, 3, 2, 1) s=6 n=9 mu=54 mseq [18, 18, 12, 6] classes ['CC', 'DC'] nband 2 ccmargin 27 dccmargin 18 P [0, 325, 65, 327, 325, 351, 1, 351, 1] D 0b1000101 CCpairs [(5, 7, 27, 54)]
+   (3, 3, 2, 1) s=6 n=9 mu=54 mseq [18, 18, 12, 6] classes ['CC', 'DC'] nband 4 ccmargin 27 dccmargin 18 P [0, 293, 33, 503, 295, 1, 295, 295, 1] D 0b100101 CCpairs [(4, 6, 27, 54), (4, 7, 27, 54), (6, 7, 27, 54)]
+   (3, 3, 2, 1) s=7 n=9 mu=63 mseq [21, 21, 14, 7] classes ['CC', 'DC'] nband 3 ccmargin 18 dccmargin 21 P [0, 405, 257, 471, 1, 407, 277, 277, 1] D 0b100000101 CCpairs [(1, 6, 27, 63), (3, 5, 27, 63)]
+   (3, 3, 2, 1) s=7 n=9 mu=63 mseq [21, 21, 14, 7] classes ['CC', 'DC'] nband 3 ccmargin 18 dccmargin 21 P [0, 293, 33, 439, 423, 1, 421, 293, 1] D 0b100101 CCpairs [(1, 7, 27, 63), (4, 6, 36, 63)]
+   (3, 3, 2, 1) s=8 n=7 mu=72 mseq [24, 24, 16, 8] classes ['CC', 'DC'] nband 4 ccmargin 21 dccmargin 24 P [0, 85, 65, 69, 1, 81, 1] D 0b1000101 CCpairs [(1, 3, 32, 72), (1, 5, 31, 72), (3, 5, 35, 72)]
+   (3, 3, 2, 1) s=8 n=8 mu=72 mseq [24, 24, 16, 8] classes ['CC', 'DC'] nband 4 ccmargin 9 dccmargin 24 P [32, 53, 33, 53, 32, 0, 63, 53] D 0b100101 CCpairs [(1, 3, 36, 72), (1, 7, 45, 72), (3, 7, 45, 72)]
+   (3, 3, 2, 1) s=8 n=8 mu=72 mseq [24, 24, 16, 8] classes ['CC', 'DC'] nband 4 ccmargin 21 dccmargin 24 P [0, 149, 129, 133, 1, 145, 191, 1] D 0b10000101 CCpairs [(1, 3, 32, 72), (1, 5, 31, 72), (3, 5, 35, 72)]
+   (3, 3, 2, 1) s=8 n=8 mu=72 mseq [24, 24, 16, 8] classes ['CC', 'DC'] nband 4 ccmargin 9 dccmargin 24 P [0, 149, 129, 151, 1, 151, 149, 1] D 0b10000101 CCpairs [(3, 5, 36, 72), (3, 6, 27, 72), (5, 6, 27, 72)]
+   (3, 3, 2, 1) s=8 n=9 mu=72 mseq [24, 24, 16, 8] classes ['CC', 'DC'] nband 4 ccmargin 9 dccmargin 24 P [32, 53, 33, 53, 32, 0, 63, 383, 53] D 0b100101 CCpairs [(1, 3, 36, 72), (1, 8, 45, 72), (3, 8, 45, 72)]
+   (3, 3, 2, 1) s=8 n=9 mu=72 mseq [24, 24, 16, 8] classes ['CC', 'DC'] nband 4 ccmargin 9 dccmargin 24 P [0, 405, 129, 407, 1, 407, 405, 1, 149] D 0b10000101 CCpairs [(3, 5, 36, 72), (3, 6, 27, 72), (5, 6, 27, 72)]
+   (3, 3, 2, 1) s=8 n=9 mu=72 mseq [24, 24, 16, 8] classes ['CC', 'DC'] nband 4 ccmargin 9 dccmargin 24 P [0, 149, 129, 151, 1, 151, 149, 1, 255] D 0b10000101 CCpairs [(3, 5, 36, 72), (3, 6, 27, 72), (5, 6, 27, 72)]
+   (3, 3, 2, 1) s=8 n=9 mu=72 mseq [24, 24, 16, 8] classes ['CC', 'DC'] nband 3 ccmargin 9 dccmargin 24 P [0, 277, 257, 471, 1, 407, 405, 277, 1] D 0b100000101 CCpairs [(1, 7, 27, 72), (3, 5, 27, 72)]
+   (3, 3, 2, 1) s=8 n=9 mu=72 mseq [24, 24, 16, 8] classes ['CC', 'DC'] nband 4 ccmargin 9 dccmargin 24 P [0, 277, 257, 279, 1, 279, 319, 279, 1] D 0b100000101 CCpairs [(3, 5, 36, 72), (3, 7, 45, 72), (5, 7, 45, 72)]
+   (3, 3, 2, 1) s=8 n=9 mu=72 mseq [24, 24, 16, 8] classes ['CC', 'DC'] nband 4 ccmargin 21 dccmargin 24 P [0, 5, 1, 263, 261, 351, 7, 383, 1] D 0b111 CCpairs [(3, 4, 31, 72), (3, 6, 32, 72), (4, 6, 37, 72)]
+   (3, 3, 2, 1) s=9 n=8 mu=81 mseq [27, 27, 18, 9] classes ['CC', 'DC'] nband 3 ccmargin 36 dccmargin 27 P [32, 117, 33, 181, 32, 0, 37, 49] D 0b100101 CCpairs [(1, 3, 40, 81), (6, 7, 39, 81)]
+   (3, 3, 2, 1) s=9 n=9 mu=81 mseq [27, 27, 18, 9] classes ['CC', 'DC'] nband 2 ccmargin 36 dccmargin 27 P [96, 501, 97, 373, 32, 0, 32, 373, 112] D 0b1100001 CCpairs [(2, 8, 39, 81)]
+   (3, 3, 2, 1) s=9 n=9 mu=81 mseq [27, 27, 18, 9] classes ['CC', 'DC'] nband 2 ccmargin 27 dccmargin 27 P [256, 357, 257, 359, 293, 256, 293, 373, 0] D 0b100000101 CCpairs [(3, 7, 36, 81)]
+   (3, 3, 2, 1) s=9 n=9 mu=81 mseq [27, 27, 18, 9] classes ['CC', 'DC'] nband 3 ccmargin 36 dccmargin 27 P [0, 69, 65, 327, 453, 479, 1, 321, 1] D 0b1000101 CCpairs [(1, 7, 39, 81), (3, 4, 40, 81)]
+   (3, 3, 2, 1) s=9 n=9 mu=81 mseq [27, 27, 18, 9] classes ['CC', 'DC'] nband 2 ccmargin 27 dccmargin 27 P [0, 165, 33, 439, 167, 1, 421, 1, 165] D 0b100101 CCpairs [(1, 8, 45, 81)]
+   (3, 3, 2, 1) s=10 n=8 mu=90 mseq [30, 30, 20, 10] classes ['CC', 'CD'] nband 3 ccmargin 39 dccmargin 30 P [76, 212, 64, 64, 68, 77, 0, 84] D 0b1010100 CCpairs [(0, 7, 47, 90), (1, 5, 44, 90)]
+   (3, 3, 2, 1) s=10 n=9 mu=90 mseq [30, 30, 20, 10] classes ['CC', 'DC'] nband 3 ccmargin 18 dccmargin 30 P [320, 469, 449, 471, 449, 449, 256, 256, 0] D 0b101000001 CCpairs [(1, 5, 36, 90), (2, 4, 45, 90)]
+   (3, 3, 2, 1) s=10 n=9 mu=90 mseq [30, 30, 20, 10] classes ['CC', 'DC'] nband 4 ccmargin 45 dccmargin 30 P [0, 149, 129, 151, 1, 151, 149, 1, 191] D 0b10000101 CCpairs [(3, 5, 45, 90), (3, 6, 45, 90), (5, 6, 45, 90)]
+   (3, 3, 2, 1) s=10 n=9 mu=90 mseq [30, 30, 20, 10] classes ['CC', 'DC'] nband 3 ccmargin 18 dccmargin 30 P [0, 405, 257, 407, 1, 407, 277, 277, 1] D 0b100000101 CCpairs [(1, 6, 54, 90), (3, 5, 45, 90)]
+   (3, 3, 2, 1) s=10 n=9 mu=90 mseq [30, 30, 20, 10] classes ['CC', 'DC'] nband 3 ccmargin 39 dccmargin 30 P [0, 37, 33, 503, 39, 1, 1, 97, 225] D 0b100101 CCpairs [(1, 7, 43, 90), (4, 8, 44, 90)]
+   (3, 3, 2, 1) s=10 n=9 mu=90 mseq [30, 30, 20, 10] classes ['CC', 'DC'] nband 3 ccmargin 18 dccmargin 30 P [0, 293, 33, 311, 295, 1, 421, 293, 1] D 0b100101 CCpairs [(1, 7, 54, 90), (3, 6, 36, 90)]
+   (3, 3, 2, 1) s=11 n=8 mu=99 mseq [33, 33, 22, 11] classes ['CC', 'DC'] nband 2 ccmargin 45 dccmargin 33 P [32, 245, 33, 53, 32, 0, 37, 49] D 0b100101 CCpairs [(6, 7, 48, 99)]
+   (3, 3, 2, 1) s=11 n=9 mu=99 mseq [33, 33, 22, 11] classes ['CC', 'DC'] nband 3 ccmargin 9 dccmargin 33 P [0, 149, 129, 151, 1, 151, 149, 1, 223] D 0b10000101 CCpairs [(3, 5, 63, 99), (3, 6, 36, 99)]
+   (3, 3, 2, 1) s=11 n=9 mu=99 mseq [33, 33, 22, 11] classes ['CC', 'CD'] nband 2 ccmargin 45 dccmargin 33 P [0, 133, 1, 455, 389, 479, 385, 1, 129] D 0b110000001 CCpairs [(1, 6, 51, 99)]
+   (3, 3, 2, 1) s=12 n=8 mu=108 mseq [36, 36, 24, 12] classes ['CC', 'DC'] nband 2 ccmargin 54 dccmargin 36 P [32, 53, 33, 53, 32, 0, 55, 53] D 0b100101 CCpairs [(3, 7, 54, 108)]
+   (3, 3, 2, 1) s=12 n=9 mu=108 mseq [36, 36, 24, 12] classes ['CC', 'DC'] nband 5 ccmargin 54 dccmargin 36 P [192, 245, 225, 245, 225, 64, 0, 64, 245] D 0b11000001 CCpairs [(1, 3, 54, 108), (1, 8, 54, 108), (2, 4, 54, 108), (3, 8, 54, 108)]
+   (3, 3, 2, 1) s=12 n=9 mu=108 mseq [36, 36, 24, 12] classes ['CC', 'DC'] nband 5 ccmargin 54 dccmargin 36 P [320, 501, 353, 501, 353, 64, 0, 353, 64] D 0b101000001 CCpairs [(1, 3, 54, 108), (2, 4, 54, 108), (2, 7, 54, 108), (4, 7, 54, 108)]
+   (3, 3, 2, 1) s=12 n=9 mu=108 mseq [36, 36, 24, 12] classes ['CC', 'DC'] nband 2 ccmargin 54 dccmargin 36 P [0, 277, 257, 279, 1, 279, 287, 279, 1] D 0b100000101 CCpairs [(5, 7, 54, 108)]
+   (3, 3, 2, 1) s=12 n=9 mu=108 mseq [36, 36, 24, 12] classes ['CC', 'DC'] nband 2 ccmargin 54 dccmargin 36 P [0, 325, 65, 327, 325, 479, 1, 325, 1] D 0b1000101 CCpairs [(4, 7, 54, 108)]
+   (3, 3, 2, 1) s=14 n=9 mu=126 mseq [42, 42, 28, 14] classes ['CC', 'DC'] nband 5 ccmargin 36 dccmargin 42 P [0, 149, 129, 407, 1, 407, 405, 1, 149] D 0b10000101 CCpairs [(1, 8, 54, 126), (3, 5, 63, 126), (3, 6, 54, 126), (5, 6, 54, 126)]
+   (3, 3, 2, 1) s=14 n=9 mu=126 mseq [42, 42, 28, 14] classes ['CC', 'CD'] nband 3 ccmargin 12 dccmargin 42 P [0, 21, 1, 471, 1, 23, 405, 261, 5] D 0b100000101 CCpairs [(1, 7, 61, 126), (5, 6, 46, 126)]
+   (3, 3, 2, 1) s=14 n=9 mu=126 mseq [42, 42, 28, 14] classes ['CC', 'DC'] nband 3 ccmargin 6 dccmargin 42 P [256, 453, 257, 487, 293, 261, 256, 321, 0] D 0b100000101 CCpairs [(1, 4, 82, 126), (5, 7, 56, 126)]
+   (3, 3, 2, 1) s=14 n=9 mu=126 mseq [42, 42, 28, 14] classes ['CC', 'DC'] nband 5 ccmargin 36 dccmargin 42 P [256, 389, 257, 487, 485, 389, 389, 256, 0] D 0b100000101 CCpairs [(1, 5, 54, 126), (1, 6, 54, 126), (3, 4, 54, 126), (5, 6, 63, 126)]
+   (3, 3, 2, 1) s=14 n=9 mu=126 mseq [42, 42, 28, 14] classes ['CC', 'DC'] nband 3 ccmargin 36 dccmargin 42 P [0, 37, 33, 439, 423, 1, 293, 289, 1] D 0b100101 CCpairs [(1, 7, 61, 126), (4, 6, 54, 126)]
+   (3, 3, 2, 1) s=15 n=8 mu=135 mseq [45, 45, 30, 15] classes ['CC', 'DC'] nband 4 ccmargin 24 dccmargin 45 P [0, 117, 33, 37, 1, 1, 53, 49] D 0b100101 CCpairs [(3, 6, 53, 135), (3, 7, 66, 135), (6, 7, 80, 135)]
+   (3, 3, 2, 1) s=15 n=9 mu=135 mseq [45, 45, 30, 15] classes ['CC', 'DC'] nband 4 ccmargin 24 dccmargin 45 P [0, 277, 257, 261, 1, 273, 447, 279, 1] D 0b100000101 CCpairs [(1, 3, 82, 135), (1, 5, 80, 135), (3, 5, 66, 135)]
+   (3, 3, 2, 1) s=15 n=9 mu=135 mseq [45, 45, 30, 15] classes ['CC', 'DC'] nband 3 ccmargin 27 dccmargin 45 P [0, 149, 129, 407, 1, 151, 149, 1, 151] D 0b10000101 CCpairs [(5, 6, 54, 135), (6, 8, 63, 135)]
+   (3, 3, 2, 1) s=15 n=9 mu=135 mseq [45, 45, 30, 15] classes ['CC', 'DC'] nband 3 ccmargin 27 dccmargin 45 P [0, 165, 33, 439, 167, 1, 165, 1, 165] D 0b100101 CCpairs [(4, 6, 63, 135), (6, 8, 54, 135)]
+   (3, 3, 2, 1) s=16 n=9 mu=144 mseq [48, 48, 32, 16] classes ['CC', 'DC'] nband 5 ccmargin 45 dccmargin 48 P [0, 149, 129, 407, 1, 151, 405, 1, 149] D 0b10000101 CCpairs [(1, 8, 72, 144), (3, 5, 63, 144), (3, 6, 63, 144), (5, 6, 72, 144)]
+   (3, 3, 2, 1) s=16 n=9 mu=144 mseq [48, 48, 32, 16] classes ['CC', 'DC'] nband 5 ccmargin 45 dccmargin 48 P [0, 325, 1, 455, 325, 469, 5, 325, 1] D 0b1000101 CCpairs [(1, 4, 72, 144), (1, 7, 63, 144), (3, 5, 72, 144), (4, 7, 63, 144)]
+   (3, 3, 2, 1) s=16 n=9 mu=144 mseq [48, 48, 32, 16] classes ['CC', 'DC'] nband 5 ccmargin 42 dccmargin 48 P [0, 5, 1, 263, 261, 351, 7, 351, 1] D 0b111 CCpairs [(3, 4, 62, 144), (3, 6, 64, 144), (4, 6, 74, 144), (5, 7, 72, 144)]
+   (3, 3, 2, 1) s=18 n=9 mu=162 mseq [54, 54, 36, 18] classes ['CC', 'DC'] nband 4 ccmargin 27 dccmargin 54 P [464, 464, 475, 464, 256, 465, 272, 256, 0] D 0b101010000 CCpairs [(0, 1, 99, 162), (0, 3, 99, 162), (1, 3, 81, 162)]
+   (3, 3, 2, 1) s=18 n=9 mu=162 mseq [54, 54, 36, 18] classes ['CC', 'CD'] nband 5 ccmargin 72 dccmargin 54 P [128, 437, 385, 437, 128, 145, 437, 0, 129] D 0b110000001 CCpairs [(1, 3, 81, 162), (1, 6, 81, 162), (2, 5, 78, 162), (3, 6, 81, 162)]
+   (3, 3, 2, 1) s=18 n=9 mu=162 mseq [54, 54, 36, 18] classes ['CC', 'DC'] nband 4 ccmargin 27 dccmargin 54 P [0, 149, 129, 151, 1, 151, 149, 1, 215] D 0b10000101 CCpairs [(3, 5, 81, 162), (3, 8, 99, 162), (5, 8, 99, 162)]
+   (3, 3, 2, 1) s=19 n=9 mu=171 mseq [57, 57, 38, 19] classes ['CC', 'DC'] nband 5 ccmargin 15 dccmargin 57 P [0, 85, 65, 375, 1, 69, 1, 373, 81] D 0b1000101 CCpairs [(1, 5, 64, 171), (1, 8, 62, 171), (3, 7, 72, 171), (5, 8, 83, 171)]
+   (3, 3, 2, 1) s=20 n=8 mu=180 mseq [60, 60, 40, 20] classes ['CC', 'CD'] nband 4 ccmargin 15 dccmargin 60 P [140, 148, 128, 128, 132, 148, 141, 0] D 0b10010100 CCpairs [(1, 5, 90, 180), (1, 6, 115, 180), (5, 6, 115, 180)]
+   (3, 3, 2, 1) s=20 n=8 mu=180 mseq [60, 60, 40, 20] classes ['CC', 'DC'] nband 6 ccmargin 3 dccmargin 60 P [128, 133, 129, 193, 193, 135, 128, 0] D 0b10000101 CCpairs [(1, 3, 114, 180), (1, 4, 114, 180), (3, 4, 90, 180), (3, 5, 119, 180)]
+   (3, 3, 2, 1) s=20 n=9 mu=180 mseq [60, 60, 40, 20] classes ['CC', 'DC'] nband 6 ccmargin 3 dccmargin 60 P [128, 133, 129, 193, 193, 135, 128, 0, 255] D 0b10000101 CCpairs [(1, 3, 114, 180), (1, 4, 114, 180), (3, 4, 90, 180), (3, 5, 119, 180)]
+   (3, 3, 2, 1) s=20 n=9 mu=180 mseq [60, 60, 40, 20] classes ['CC', 'CD'] nband 4 ccmargin 15 dccmargin 60 P [0, 133, 1, 385, 385, 135, 447, 1, 129] D 0b110000001 CCpairs [(3, 4, 90, 180), (3, 5, 115, 180), (4, 5, 115, 180)]
+   (3, 3, 2, 1) s=20 n=9 mu=180 mseq [60, 60, 40, 20] classes ['CC', 'DC'] nband 3 ccmargin 90 dccmargin 60 P [0, 149, 129, 407, 1, 407, 149, 1, 149] D 0b10000101 CCpairs [(1, 8, 90, 180), (3, 5, 90, 180)]
+   (3, 3, 2, 1) s=20 n=9 mu=180 mseq [60, 60, 40, 20] classes ['CC', 'DC'] nband 5 ccmargin 36 dccmargin 60 P [0, 149, 129, 151, 1, 151, 405, 1, 149] D 0b10000101 CCpairs [(1, 8, 108, 180), (3, 5, 90, 180), (3, 6, 99, 180), (5, 6, 99, 180)]
+   (3, 3, 2, 1) s=20 n=9 mu=180 mseq [60, 60, 40, 20] classes ['CC', 'DC'] nband 5 ccmargin 36 dccmargin 60 P [0, 325, 1, 455, 325, 341, 5, 325, 1] D 0b1000101 CCpairs [(1, 4, 81, 180), (1, 7, 90, 180), (3, 5, 72, 180), (4, 7, 99, 180)]
+   (3, 3, 2, 1) s=20 n=9 mu=180 mseq [60, 60, 40, 20] classes ['CC', 'DC'] nband 4 ccmargin 90 dccmargin 60 P [0, 165, 33, 183, 167, 1, 165, 1, 165] D 0b100101 CCpairs [(4, 6, 90, 180), (4, 8, 90, 180), (6, 8, 90, 180)]
+   (3, 3, 2, 1) s=21 n=9 mu=189 mseq [63, 63, 42, 21] classes ['CC', 'DC'] nband 5 ccmargin 87 dccmargin 63 P [256, 261, 257, 423, 485, 389, 385, 256, 0] D 0b100000101 CCpairs [(1, 5, 93, 189), (1, 6, 92, 189), (3, 4, 94, 189), (5, 6, 93, 189)]
+   (3, 3, 2, 1) s=23 n=9 mu=207 mseq [69, 69, 46, 23] classes ['CC', 'DC'] nband 5 ccmargin 9 dccmargin 69 P [0, 5, 1, 263, 261, 351, 7, 271, 1] D 0b111 CCpairs [(3, 4, 111, 207), (3, 6, 114, 207), (4, 6, 106, 207), (5, 7, 72, 207)]
+   (3, 3, 2, 1) s=24 n=8 mu=216 mseq [72, 72, 48, 24] classes ['CC', 'DC'] nband 7 ccmargin 108 dccmargin 72 P [128, 197, 129, 197, 197, 197, 128, 0] D 0b10000101 CCpairs [(1, 3, 108, 216), (1, 4, 108, 216), (1, 5, 108, 216), (3, 4, 108, 216)]
+   (3, 3, 2, 1) s=24 n=9 mu=216 mseq [72, 72, 48, 24] classes ['CC', 'DC'] nband 7 ccmargin 108 dccmargin 72 P [64, 357, 353, 357, 357, 65, 0, 357, 64] D 0b1100001 CCpairs [(1, 3, 108, 216), (1, 4, 108, 216), (1, 7, 108, 216), (3, 4, 108, 216)]
+   (3, 3, 2, 1) s=24 n=9 mu=216 mseq [72, 72, 48, 24] classes ['CC', 'DC'] nband 7 ccmargin 108 dccmargin 72 P [128, 197, 129, 197, 197, 197, 128, 0, 255] D 0b10000101 CCpairs [(1, 3, 108, 216), (1, 4, 108, 216), (1, 5, 108, 216), (3, 4, 108, 216)]
+   (3, 3, 2, 1) s=24 n=9 mu=216 mseq [72, 72, 48, 24] classes ['CC', 'CD'] nband 5 ccmargin 66 dccmargin 72 P [0, 21, 1, 407, 1, 279, 405, 261, 5] D 0b100000101 CCpairs [(1, 7, 112, 216), (3, 5, 94, 216), (3, 6, 95, 216), (5, 6, 109, 216)]
+   (3, 3, 2, 1) s=24 n=9 mu=216 mseq [72, 72, 48, 24] classes ['CC', 'DC'] nband 4 ccmargin 78 dccmargin 72 P [0, 293, 33, 311, 295, 1, 37, 289, 1] D 0b100101 CCpairs [(4, 6, 100, 216), (4, 7, 98, 216), (6, 7, 106, 216)]
+   (3, 3, 2, 1) s=25 n=9 mu=225 mseq [75, 75, 50, 25] classes ['CC', 'DC'] nband 5 ccmargin 18 dccmargin 75 P [0, 149, 129, 407, 1, 151, 149, 1, 149] D 0b10000101 CCpairs [(1, 8, 135, 225), (3, 5, 90, 225), (5, 6, 81, 225), (6, 8, 81, 225)]
+   (3, 3, 2, 1) s=26 n=9 mu=234 mseq [78, 78, 52, 26] classes ['CC', 'DC'] nband 5 ccmargin 63 dccmargin 78 P [0, 117, 33, 37, 1, 1, 53, 317, 49] D 0b100101 CCpairs [(1, 7, 135, 234), (3, 6, 120, 234), (3, 8, 114, 234), (6, 8, 111, 234)]
+   (3, 3, 2, 1) s=26 n=9 mu=234 mseq [78, 78, 52, 26] classes ['CC', 'DC'] nband 5 ccmargin 60 dccmargin 78 P [32, 37, 33, 311, 32, 0, 39, 305, 49] D 0b100101 CCpairs [(1, 8, 112, 234), (3, 6, 100, 234), (3, 7, 98, 234), (6, 7, 115, 234)]
+   (3, 3, 2, 1) s=28 n=9 mu=252 mseq [84, 84, 56, 28] classes ['CC', 'DC'] nband 3 ccmargin 114 dccmargin 84 P [0, 485, 33, 485, 293, 1, 37, 289, 1] D 0b100101 CCpairs [(1, 3, 126, 252), (6, 7, 122, 252)]
+   (3, 3, 2, 1) s=30 n=8 mu=270 mseq [90, 90, 60, 30] classes ['CC', 'DC'] nband 7 ccmargin 90 dccmargin 90 P [240, 240, 208, 224, 192, 128, 128, 0] D 0b11010000 CCpairs [(0, 1, 135, 270), (0, 2, 123, 270), (0, 3, 120, 270), (1, 2, 123, 270)]
+   (3, 3, 2, 1) s=30 n=9 mu=270 mseq [90, 90, 60, 30] classes ['CC', 'DC'] nband 7 ccmargin 54 dccmargin 90 P [464, 464, 475, 464, 384, 464, 128, 0, 128] D 0b110010000 CCpairs [(0, 1, 135, 270), (0, 3, 135, 270), (0, 5, 162, 270), (1, 3, 135, 270)]
+   (3, 3, 2, 1) s=30 n=9 mu=270 mseq [90, 90, 60, 30] classes ['CC', 'DC'] nband 7 ccmargin 90 dccmargin 90 P [256, 277, 257, 277, 256, 479, 261, 273, 0] D 0b100000101 CCpairs [(1, 3, 135, 270), (1, 6, 123, 270), (1, 7, 120, 270), (3, 6, 123, 270)]
+   (3, 3, 2, 1) s=30 n=9 mu=270 mseq [90, 90, 60, 30] classes ['CC', 'DC'] nband 7 ccmargin 54 dccmargin 90 P [0, 149, 129, 151, 1, 151, 149, 1, 151] D 0b10000101 CCpairs [(3, 5, 135, 270), (3, 6, 108, 270), (3, 8, 135, 270), (5, 6, 108, 270)]
+   (3, 3, 2, 1) s=30 n=9 mu=270 mseq [90, 90, 60, 30] classes ['CC', 'DC'] nband 3 ccmargin 135 dccmargin 90 P [0, 325, 1, 327, 325, 341, 5, 325, 1] D 0b1000101 CCpairs [(1, 4, 135, 270), (3, 5, 135, 270)]
+   (3, 3, 2, 1) s=38 n=9 mu=342 mseq [114, 114, 76, 38] classes ['CC', 'DC'] nband 7 ccmargin 18 dccmargin 114 P [0, 277, 257, 261, 1, 273, 319, 277, 1] D 0b100000101 CCpairs [(1, 3, 155, 342), (1, 5, 151, 342), (1, 7, 207, 342), (3, 5, 167, 342)]
+   (3, 3, 2, 1) s=40 n=8 mu=360 mseq [120, 120, 80, 40] classes ['CC', 'DC'] nband 7 ccmargin 165 dccmargin 120 P [64, 69, 65, 193, 193, 69, 0, 64] D 0b1000101 CCpairs [(1, 3, 175, 360), (1, 4, 175, 360), (1, 5, 180, 360), (3, 4, 180, 360)]
+   (3, 3, 2, 1) s=40 n=9 mu=360 mseq [120, 120, 80, 40] classes ['CC', 'DC'] nband 7 ccmargin 165 dccmargin 120 P [192, 224, 507, 224, 193, 64, 0, 64, 193] D 0b11000001 CCpairs [(1, 3, 180, 360), (1, 4, 185, 360), (1, 8, 185, 360), (3, 4, 185, 360)]
+   (3, 3, 2, 1) s=40 n=9 mu=360 mseq [120, 120, 80, 40] classes ['CC', 'DC'] nband 7 ccmargin 45 dccmargin 120 P [0, 149, 129, 151, 1, 151, 149, 1, 149] D 0b10000101 CCpairs [(3, 5, 180, 360), (3, 6, 135, 360), (3, 8, 135, 360), (5, 6, 135, 360)]
+   (3, 3, 2, 1) s=40 n=9 mu=360 mseq [120, 120, 80, 40] classes ['CC', 'DC'] nband 7 ccmargin 45 dccmargin 120 P [0, 389, 257, 455, 389, 389, 389, 1, 1] D 0b100000101 CCpairs [(1, 4, 225, 360), (1, 5, 225, 360), (1, 6, 180, 360), (4, 5, 180, 360)]
+   (3, 3, 2, 1) s=42 n=9 mu=378 mseq [126, 126, 84, 42] classes ['CC', 'DC'] nband 5 ccmargin 24 dccmargin 126 P [256, 405, 257, 277, 256, 261, 309, 273, 0] D 0b100000101 CCpairs [(1, 3, 136, 378), (1, 6, 191, 378), (3, 6, 244, 378), (5, 7, 183, 378)]
+   (3, 3, 2, 1) s=45 n=9 mu=405 mseq [135, 135, 90, 45] classes ['CC', 'DC'] nband 5 ccmargin 48 dccmargin 135 P [0, 69, 1, 71, 325, 261, 5, 293, 1] D 0b1000101 CCpairs [(1, 5, 195, 405), (3, 4, 151, 405), (3, 7, 199, 405), (4, 7, 250, 405)]
+   (3, 3, 2, 1) s=48 n=9 mu=432 mseq [144, 144, 96, 48] classes ['CC', 'DC'] nband 7 ccmargin 114 dccmargin 144 P [368, 368, 336, 352, 320, 256, 256, 371, 0] D 0b101010000 CCpairs [(0, 1, 216, 432), (0, 2, 250, 432), (0, 3, 245, 432), (1, 2, 250, 432)]
+   (3, 3, 2, 1) s=48 n=9 mu=432 mseq [144, 144, 96, 48] classes ['CC', 'DC'] nband 7 ccmargin 9 dccmargin 144 P [128, 213, 129, 213, 128, 133, 149, 0, 145] D 0b10000101 CCpairs [(1, 3, 216, 432), (1, 5, 150, 432), (1, 8, 147, 432), (3, 5, 150, 432)]
+   (3, 3, 2, 1) s=52 n=9 mu=468 mseq [156, 156, 104, 52] classes ['CC', 'DC'] nband 3 ccmargin 216 dccmargin 156 P [0, 261, 257, 455, 389, 389, 385, 1, 1] D 0b100000101 CCpairs [(1, 6, 228, 468), (4, 5, 234, 468)]
+   (3, 3, 2, 1) s=60 n=9 mu=540 mseq [180, 180, 120, 60] classes ['CC', 'DC'] nband 4 ccmargin 270 dccmargin 180 P [0, 325, 257, 327, 325, 325, 1, 325, 1] D 0b100000101 CCpairs [(4, 5, 270, 540), (4, 7, 270, 540), (5, 7, 270, 540)]
+   (3, 3, 2, 1) s=66 n=9 mu=594 mseq [198, 198, 132, 66] classes ['CC', 'CD'] nband 7 ccmargin 72 dccmargin 198 P [444, 388, 128, 128, 388, 140, 140, 0, 132] D 0b110000100 CCpairs [(1, 4, 224, 594), (1, 5, 222, 594), (1, 6, 290, 594), (4, 5, 288, 594)]
+   (3, 3, 2, 1) s=72 n=9 mu=648 mseq [216, 216, 144, 72] classes ['CC', 'DC'] nband 6 ccmargin 96 dccmargin 216 P [0, 117, 33, 37, 1, 1, 53, 53, 49] D 0b100101 CCpairs [(3, 6, 248, 648), (3, 7, 348, 648), (3, 8, 318, 648), (6, 8, 392, 648)]
+   (3, 3, 2, 1) s=90 n=9 mu=810 mseq [270, 270, 180, 90] classes ['CC', 'CD'] nband 7 ccmargin 48 dccmargin 270 P [140, 148, 128, 128, 132, 148, 141, 0, 156] D 0b10010100 CCpairs [(1, 5, 405, 810), (1, 6, 524, 810), (1, 8, 441, 810), (5, 6, 524, 810)]
+   (3, 3, 2, 1) s=90 n=9 mu=810 mseq [270, 270, 180, 90] classes ['CC', 'DC'] nband 9 ccmargin 6 dccmargin 270 P [128, 133, 129, 193, 193, 135, 128, 0, 197] D 0b10000101 CCpairs [(1, 3, 520, 810), (1, 4, 520, 810), (3, 4, 405, 810), (3, 5, 538, 810)]
+   (3, 3, 2, 1) s=120 n=9 mu=1080 mseq [360, 360, 240, 120] classes ['CC', 'DC'] nband 11 ccmargin 540 dccmargin 360 P [128, 197, 129, 197, 197, 197, 128, 0, 197] D 0b10000101 CCpairs [(1, 3, 540, 1080), (1, 4, 540, 1080), (1, 5, 540, 1080), (1, 8, 540, 1080)]
+   (3, 3, 2, 1) s=144 n=9 mu=1296 mseq [432, 432, 288, 144] classes ['CC', 'CD'] nband 11 ccmargin 468 dccmargin 432 P [368, 368, 368, 352, 64, 64, 0, 112, 96] D 0b101100000 CCpairs [(0, 1, 648, 1296), (0, 2, 648, 1296), (0, 3, 600, 1296), (0, 7, 588, 1296)]
+   (3, 3, 2, 1) s=180 n=9 mu=1620 mseq [540, 540, 360, 180] classes ['CC', 'DC'] nband 11 ccmargin 540 dccmargin 540 P [0, 389, 257, 385, 385, 261, 261, 1, 1] D 0b100000101 CCpairs [(1, 3, 720, 1620), (1, 4, 720, 1620), (1, 5, 738, 1620), (1, 6, 738, 1620)]
+== clone steps (S(s) -> R(S(s))) ==
+   {"s": 1, "n": 4, "mu": 9, "mseq": [3, 3, 2, 1], "star2": true, "mseq2": [8, 8, 6, 2], "pred2": [11, 11, 8, 3], "match": false, "mu2": 24, "classes2": "['CC', 'DC']", "ccmargin2": 6, "naive2": false}
+   {"s": 1, "n": 5, "mu": 9, "mseq": [3, 3, 2, 1], "star2": true, "mseq2": [8, 8, 6, 2], "pred2": [11, 11, 8, 3], "match": false, "mu2": 24, "classes2": "['CC', 'DC']", "ccmargin2": 6, "naive2": false}
+   {"s": 2, "n": 6, "mu": 18, "mseq": [6, 6, 4, 2], "star2": true, "mseq2": [16, 16, 12, 4], "pred2": [22, 22, 16, 6], "match": false, "mu2": 48, "classes2": "['CC', 'DC']", "ccmargin2": 12, "naive2": false}
+   {"s": 1, "n": 6, "mu": 9, "mseq": [3, 3, 2, 1], "star2": true, "mseq2": [8, 8, 6, 2], "pred2": [11, 11, 8, 3], "match": false, "mu2": 24, "classes2": "['CC', 'DC']", "ccmargin2": 6, "naive2": false}
+   {"s": 3, "n": 6, "mu": 27, "mseq": [9, 9, 6, 3], "star2": false, "mseq2": [28, 28, 20, 6], "pred2": [33, 33, 24, 9], "match": false, "mu2": 82, "classes2": "['CC', 'DC', 'Dz']", "ccmargin2": 8, "naive2": false}
+   {"s": 3, "n": 7, "mu": 27, "mseq": [9, 9, 6, 3], "star2": true, "mseq2": [24, 24, 18, 6], "pred2": [33, 33, 24, 9], "match": false, "mu2": 72, "classes2": "['CC', 'DC']", "ccmargin2": 18, "naive2": false}
+   {"s": 2, "n": 7, "mu": 18, "mseq": [6, 6, 4, 2], "star2": true, "mseq2": [16, 16, 12, 4], "pred2": [22, 22, 16, 6], "match": false, "mu2": 48, "classes2": "['CC', 'DC']", "ccmargin2": 12, "naive2": false}
+   {"s": 8, "n": 7, "mu": 72, "mseq": [24, 24, 16, 8], "star2": false, "mseq2": [72, 72, 52, 16], "pred2": [88, 88, 64, 24], "match": false, "mu2": 212, "classes2": "['CC', 'DC', 'Dz']", "ccmargin2": 25, "naive2": false}
+   {"s": 6, "n": 7, "mu": 54, "mseq": [18, 18, 12, 6], "star2": true, "mseq2": [48, 48, 36, 12], "pred2": [66, 66, 48, 18], "match": false, "mu2": 144, "classes2": "['CC', 'DC']", "ccmargin2": 36, "naive2": false}
+   {"s": 2, "n": 7, "mu": 18, "mseq": [6, 6, 4, 2], "star2": true, "mseq2": [16, 16, 12, 4], "pred2": [22, 22, 16, 6], "match": false, "mu2": 48, "classes2": "['CC', 'DC']", "ccmargin2": 12, "naive2": false}
+   {"s": 3, "n": 7, "mu": 27, "mseq": [9, 9, 6, 3], "star2": false, "mseq2": [28, 28, 20, 6], "pred2": [33, 33, 24, 9], "match": false, "mu2": 82, "classes2": "['CC', 'DC', 'Dz']", "ccmargin2": 8, "naive2": false}
+   {"s": 1, "n": 7, "mu": 9, "mseq": [3, 3, 2, 1], "star2": true, "mseq2": [8, 8, 6, 2], "pred2": [11, 11, 8, 3], "match": false, "mu2": 24, "classes2": "['CC', 'DC']", "ccmargin2": 6, "naive2": false}
+   {"s": 30, "n": 8, "mu": 270, "mseq": [90, 90, 60, 30], "star2": false, "mseq2": [264, 264, 192, 60], "pred2": [330, 330, 240, 90], "match": false, "mu2": 780, "classes2": "['CC', 'DC', 'Dz']", "ccmargin2": 120, "naive2": false}
+   {"s": 10, "n": 8, "mu": 90, "mseq": [30, 30, 20, 10], "star2": false, "mseq2": [100, 100, 70, 20], "pred2": [110, 110, 80, 30], "match": false, "mu2": 290, "classes2": "['CC', 'CD', 'DC', 'Dz']", "ccmargin2": 10, "naive2": false}
+   {"s": 20, "n": 8, "mu": 180, "mseq": [60, 60, 40, 20], "star2": false, "mseq2": [200, 200, 140, 40], "pred2": [220, 220, 160, 60], "match": false, "mu2": 580, "classes2": "['CC', 'CD', 'DC', 'Dz']", "ccmargin2": 20, "naive2": false}
+   {"s": 40, "n": 8, "mu": 360, "mseq": [120, 120, 80, 40], "star2": false, "mseq2": [400, 400, 280, 80], "pred2": [440, 440, 320, 120], "match": false, "mu2": 1160, "classes2": "['CC', 'DC', 'Dz']", "ccmargin2": 40, "naive2": false}
+   {"s": 20, "n": 8, "mu": 180, "mseq": [60, 60, 40, 20], "star2": false, "mseq2": [200, 200, 140, 40], "pred2": [220, 220, 160, 60], "match": false, "mu2": 580, "classes2": "['CC', 'DC', 'Dz']", "ccmargin2": 20, "naive2": false}
+   {"s": 6, "n": 8, "mu": 54, "mseq": [18, 18, 12, 6], "star2": false, "mseq2": [56, 56, 40, 12], "pred2": [66, 66, 48, 18], "match": false, "mu2": 164, "classes2": "['CC', 'DC', 'Dz']", "ccmargin2": 16, "naive2": false}
+   {"s": 11, "n": 8, "mu": 99, "mseq": [33, 33, 22, 11], "star2": false, "mseq2": [100, 100, 72, 22], "pred2": [121, 121, 88, 33], "match": false, "mu2": 294, "classes2": "['CC', 'DC', 'Dz']", "ccmargin2": 3, "naive2": false}
+   {"s": 9, "n": 8, "mu": 81, "mseq": [27, 27, 18, 9], "star2": false, "mseq2": [84, 84, 60, 18], "pred2": [99, 99, 72, 27], "match": false, "mu2": 246, "classes2": "['CC', 'DC', 'Dz']", "ccmargin2": 24, "naive2": false}
+   {"s": 12, "n": 8, "mu": 108, "mseq": [36, 36, 24, 12], "star2": true, "mseq2": [96, 96, 72, 24], "pred2": [132, 132, 96, 36], "match": false, "mu2": 288, "classes2": "['CC', 'DC']", "ccmargin2": 72, "naive2": false}
+   {"s": 8, "n": 8, "mu": 72, "mseq": [24, 24, 16, 8], "star2": true, "mseq2": [64, 64, 48, 16], "pred2": [88, 88, 64, 24], "match": false, "mu2": 192, "classes2": "['CC', 'DC']", "ccmargin2": 24, "naive2": false}
+   {"s": 6, "n": 8, "mu": 54, "mseq": [18, 18, 12, 6], "star2": true, "mseq2": [48, 48, 36, 12], "pred2": [66, 66, 48, 18], "match": false, "mu2": 144, "classes2": "['CC', 'DC']", "ccmargin2": 36, "naive2": false}
+   {"s": 2, "n": 8, "mu": 18, "mseq": [6, 6, 4, 2], "star2": true, "mseq2": [16, 16, 12, 4], "pred2": [22, 22, 16, 6], "match": false, "mu2": 48, "classes2": "['CC', 'DC']", "ccmargin2": 12, "naive2": false}
+   {"s": 15, "n": 8, "mu": 135, "mseq": [45, 45, 30, 15], "star2": false, "mseq2": [132, 132, 96, 30], "pred2": [165, 165, 120, 45], "match": false, "mu2": 390, "classes2": "['CC', 'DC', 'Dz']", "ccmargin2": 42, "naive2": false}
+   {"s": 8, "n": 8, "mu": 72, "mseq": [24, 24, 16, 8], "star2": false, "mseq2": [72, 72, 52, 16], "pred2": [88, 88, 64, 24], "match": false, "mu2": 212, "classes2": "['CC', 'DC', 'Dz']", "ccmargin2": 25, "naive2": false}
+   {"s": 4, "n": 8, "mu": 36, "mseq": [12, 12, 8, 4], "star2": true, "mseq2": [32, 32, 24, 8], "pred2": [44, 44, 32, 12], "match": false, "mu2": 96, "classes2": "['CC', 'DC']", "ccmargin2": 24, "naive2": false}
+   {"s": 24, "n": 8, "mu": 216, "mseq": [72, 72, 48, 24], "star2": true, "mseq2": [192, 192, 144, 48], "pred2": [264, 264, 192, 72], "match": false, "mu2": 576, "classes2": "['CC', 'DC']", "ccmargin2": 144, "naive2": false}
+   {"s": 3, "n": 8, "mu": 27, "mseq": [9, 9, 6, 3], "star2": false, "mseq2": [28, 28, 20, 6], "pred2": [33, 33, 24, 9], "match": false, "mu2": 82, "classes2": "['CC', 'DC', 'Dz']", "ccmargin2": 8, "naive2": false}
+   {"s": 6, "n": 8, "mu": 54, "mseq": [18, 18, 12, 6], "star2": true, "mseq2": [48, 48, 36, 12], "pred2": [66, 66, 48, 18], "match": false, "mu2": 144, "classes2": "['CC', 'DC']", "ccmargin2": 36, "naive2": false}
+   {"s": 8, "n": 8, "mu": 72, "mseq": [24, 24, 16, 8], "star2": true, "mseq2": [64, 64, 48, 16], "pred2": [88, 88, 64, 24], "match": false, "mu2": 192, "classes2": "['CC', 'DC']", "ccmargin2": 24, "naive2": false}
+   {"s": 5, "n": 8, "mu": 45, "mseq": [15, 15, 10, 5], "star2": true, "mseq2": [40, 40, 30, 10], "pred2": [55, 55, 40, 15], "match": false, "mu2": 120, "classes2": "['CC', 'DC']", "ccmargin2": 24, "naive2": false}
+   {"s": 2, "n": 8, "mu": 18, "mseq": [6, 6, 4, 2], "star2": true, "mseq2": [16, 16, 12, 4], "pred2": [22, 22, 16, 6], "match": false, "mu2": 48, "classes2": "['CC', 'CD', 'DC']", "ccmargin2": 12, "naive2": false}
+   {"s": 3, "n": 8, "mu": 27, "mseq": [9, 9, 6, 3], "star2": true, "mseq2": [24, 24, 18, 6], "pred2": [33, 33, 24, 9], "match": false, "mu2": 72, "classes2": "['CC', 'CD', 'DC']", "ccmargin2": 18, "naive2": false}
+   {"s": 2, "n": 8, "mu": 18, "mseq": [6, 6, 4, 2], "star2": true, "mseq2": [16, 16, 12, 4], "pred2": [22, 22, 16, 6], "match": false, "mu2": 48, "classes2": "['CC', 'CD', 'DC']", "ccmargin2": 12, "naive2": false}
+   {"s": 6, "n": 8, "mu": 54, "mseq": [18, 18, 12, 6], "star2": true, "mseq2": [48, 48, 36, 12], "pred2": [66, 66, 48, 18], "match": false, "mu2": 144, "classes2": "['CC', 'DC']", "ccmargin2": 36, "naive2": false}
+   {"s": 3, "n": 8, "mu": 27, "mseq": [9, 9, 6, 3], "star2": true, "mseq2": [24, 24, 18, 6], "pred2": [33, 33, 24, 9], "match": false, "mu2": 72, "classes2": "['CC', 'DC']", "ccmargin2": 18, "naive2": false}
+   {"s": 1, "n": 8, "mu": 9, "mseq": [3, 3, 2, 1], "star2": true, "mseq2": [8, 8, 6, 2], "pred2": [11, 11, 8, 3], "match": false, "mu2": 24, "classes2": "['CC', 'DC']", "ccmargin2": 6, "naive2": false}
+   {"s": 4, "n": 8, "mu": 36, "mseq": [12, 12, 8, 4], "star2": true, "mseq2": [32, 32, 24, 8], "pred2": [44, 44, 32, 12], "match": false, "mu2": 96, "classes2": "['CC', 'DC']", "ccmargin2": 24, "naive2": false}
+elapsed 48.7 s

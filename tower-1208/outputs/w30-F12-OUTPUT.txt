@@ -1,0 +1,17 @@
+windows 1907 loaded 5.8s
+F12 hard core: kappa-balanced real Cp windows, C1a residual + closing numbers
+   kappa-balanced real Cp windows: 6
+   (*) failures among kappa-balanced windows: 0 []
+   n=7  rows=(0, 0, 33, 2, 0, 0, 55)      tri=(0, 1, 5) nC=4 c=8    | Sa=3    Sb=2  Sc=3  T=2   | S(M)=100    12c=64    C1a-resid=-32    | 12Sa+2Sb=40    bound6Sc=154   6Sc=18
+        Cp (y, Q_measured, L-R3 floor): [(2, 6, 14)]
+   n=8  rows=(188, 164, 0, 0, 8, 0, 189, 36) tri=(2, 3, 5) nC=5 c=7    | Sa=0    Sb=3  Sc=4  T=0   | S(M)=30     12c=6     C1a-resid=-78    | 12Sa+2Sb=6     bound6Sc=135   6Sc=24
+        Cp (y, Q_measured, L-R3 floor): [(7, 3, 8)]
+   n=8  rows=(188, 164, 0, 0, 8, 132, 188, 0) tri=(2, 3, 7) nC=5 c=14   | Sa=0    Sb=6  Sc=8  T=0   | S(M)=60     12c=12    C1a-resid=-156   | 12Sa+2Sb=12    bound6Sc=270   6Sc=48
+        Cp (y, Q_measured, L-R3 floor): [(5, 3, 16)]
+   n=8  rows=(0, 0, 81, 34, 65, 2, 0, 87) tri=(0, 1, 6) nC=5 c=10   | Sa=0    Sb=4  Sc=6  T=0   | S(M)=50     12c=12    C1a-resid=-108   | 12Sa+2Sb=8     bound6Sc=180   6Sc=36
+        Cp (y, Q_measured, L-R3 floor): [(4, -1, 12)]
+   n=8  rows=(0, 133, 129, 32, 32, 0, 167, 0) tri=(0, 5, 7) nC=5 c=20   | Sa=0    Sb=8  Sc=12 T=0   | S(M)=100    12c=24    C1a-resid=-216   | 12Sa+2Sb=16    bound6Sc=360   6Sc=72
+        Cp (y, Q_measured, L-R3 floor): [(2, -1, 24)]
+   n=8  rows=(0, 133, 129, 161, 32, 0, 185, 0) tri=(0, 5, 7) nC=5 c=20   | Sa=0    Sb=6  Sc=8  T=0   | S(M)=54     12c=12    C1a-resid=-228   | 12Sa+2Sb=12    bound6Sc=270   6Sc=48
+        Cp (y, Q_measured, L-R3 floor): [(2, -1, 16)]
+done 8.7s

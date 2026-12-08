@@ -1,0 +1,8 @@
+Q4  census rerun |P|<=8 (w18 machinery): Z3 sums, R1, two routes, taxonomy
+   windows 23880   C1 windows 106   (17.4 s)
+   mismatches: {}   (expect {})
+   C1 balanced (lam_Q(a,b)==1/2) : 106 / 106
+   C1 with sum(T)==0             : 106 / 106
+   C1 taxonomy                   : {'1:1': 106}
+   ALL windows with sum(T)==0    : 6043 / 23880 (non-C1 balanced-by-accident: 5937)
+door: date -u +%s = 1796690231  (17.4 s total)

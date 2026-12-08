@@ -1,0 +1,23 @@
+windows 1907 loaded 5.7s
+F3 the six: per-y mass ledger, (M) exact, budgets
+   C=847   nC=7 c=52    12c=624   (M)lhs=624   exact=True | Sa=40   Sb=0 Sc=0 So=12  Swb=40
+        y=1  reg=OUT  q=12   e(a,y)=90     e(c,y)=90     e(b,y)=90     e(y)=372    Q_a=n/a
+        y=4  reg=A    q=40   e(a,y)=100    e(c,y)=100    e(b,y)=112    e(y)=312    Q_a=n/a
+        budget 12c-12Sa-2Sb = 144  vs  4Sc = 0 ;  desk Q face 6Sa+Sb=240 <= 6c=312
+   C=815   nC=7 c=52    12c=624   (M)lhs=624   exact=True | Sa=40   Sb=0 Sc=0 So=12  Swb=40
+        y=2  reg=OUT  q=12   e(a,y)=90     e(c,y)=90     e(b,y)=90     e(y)=372    Q_a=n/a
+        y=4  reg=A    q=40   e(a,y)=100    e(c,y)=100    e(b,y)=112    e(y)=312    Q_a=n/a
+        budget 12c-12Sa-2Sb = 144  vs  4Sc = 0 ;  desk Q face 6Sa+Sb=240 <= 6c=312
+   C=942   nC=7 c=22    12c=264   (M)lhs=264   exact=True | Sa=16   Sb=0 Sc=0 So=6   Swb=16
+        y=4  reg=OUT  q=6    e(a,y)=48     e(c,y)=48     e(b,y)=48     e(y)=200    Q_a=8
+        y=6  reg=A    q=16   e(a,y)=42     e(c,y)=42     e(b,y)=48     e(y)=132    Q_a=n/a
+        budget 12c-12Sa-2Sb = 72  vs  4Sc = 0 ;  desk Q face 6Sa+Sb=96 <= 6c=132
+   C=750   nC=7 c=66    12c=792   (M)lhs=792   exact=True | Sa=48   Sb=0 Sc=0 So=18  Swb=48
+        y=3  reg=OUT  q=18   e(a,y)=144    e(c,y)=144    e(b,y)=144    e(y)=600    Q_a=8
+        y=4  reg=A    q=48   e(a,y)=126    e(c,y)=126    e(b,y)=144    e(y)=396    Q_a=n/a
+        budget 12c-12Sa-2Sb = 216  vs  4Sc = 0 ;  desk Q face 6Sa+Sb=288 <= 6c=396
+   C=702   nC=7 c=66    12c=792   (M)lhs=792   exact=True | Sa=48   Sb=0 Sc=0 So=18  Swb=48
+        y=1  reg=OUT  q=18   e(a,y)=144    e(c,y)=144    e(b,y)=144    e(y)=600    Q_a=8
+        y=3  reg=A    q=48   e(a,y)=126    e(c,y)=126    e(b,y)=144    e(y)=396    Q_a=n/a
+        budget 12c-12Sa-2Sb = 216  vs  4Sc = 0 ;  desk Q face 6Sa+Sb=288 <= 6c=396
+done 5.7s

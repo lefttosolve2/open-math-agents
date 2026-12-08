@@ -1,0 +1,11 @@
+windows 1907 loaded 4.2s
+G2 twin support faces (a,c-twin C1 windows of the 1907)
+   a,c-twin windows 1839 ; with a (0,beta,0) beta>=1 carrier: 0  []
+   a,c-twin windows with a level>=2 triple with alpha<>beta: 0  []
+   a,c-twin windows with any level>=2 triple: 110 ; all of them alpha=beta? True
+   sample level>=2 supports: [(399, 'xxx', [(2, 2, 2)]), (399, 'xxx', [(2, 2, 2)]), (399, 'xxx', [(2, 2, 2)])]
+   G-carrier types at a,c-twin windows: {('xyx', (1, 2, 1)): 5, ('xyx', (2, 1, 2)): 5}
+   DELTA-carrier types at a,c-twin windows: {}
+   a,c-twin maxexit<=2: 1837/1839 ; maxexit>=3 list: [(862, 'xxx', 3), (862, 'xxx', 3)]
+   a,c-twin windows with Max(C)&C' nonempty: 0 ; with 2-ideal in A: 110
+done 4.3s

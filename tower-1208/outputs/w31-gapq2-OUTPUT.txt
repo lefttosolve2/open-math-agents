@@ -1,0 +1,55 @@
+loaded 1907 windows in 5.8s
+
+G0 census rebuild + validation
+   windows 1907  |LE(C)| sum 72974  by depth {'10': 1403, '8': 106, '9': 398}
+   by class {'xxx': 1834, 'xxy': 22, 'xyx': 5, 'xyz': 45, 'yzz': 1}
+   by class x depth {('xxx', '10'): 1354, ('xxx', '8'): 100, ('xxx', '9'): 380, ('xxy', '10'): 14, ('xxy', '8'): 2, ('xxy', '9'): 6, ('xyx', '10'): 5, ('xyz', '10'): 29, ('xyz', '8'): 4, ('xyz', '9'): 12, ('yzz', '10'): 1}
+   non-swap-invariant: 6  [('xyx', 702), ('xyx', 750), ('xyx', 815), ('xyx', 847), ('xyx', 942), ('yzz', 923)]
+   non-swap-invariant classes {'xyx': 5, 'yzz': 1} ; proper-twin windows 6 {'xyx': 5, 'yzz': 1}
+   ac-twin 1839 {'xxx': 1834, 'xyx': 5} ; ac-twin with |A|>=2 110 ; |A|>=2 overall 133
+   ac-twins realizing min(alpha,beta)>=2: 110 ; with a NON-diagonal such triple: 0
+
+G1 joint table: class x swap-invariant x |A|   [all 1907 windows]
+   cls  swapinv |A|    windows
+   xxx  True   1      1724
+   xxx  True   2      108
+   xxx  True   3+     2
+   xxy  True   2      22
+   xyx  False  1      5
+   xyz  True   1      44
+   xyz  True   2      1
+   yzz  False  1      1
+   --- non-swap-invariant x class x |A|: {('xyx', 1): 5, ('yzz', 1): 1}
+   --- |A|>=2 x class x swapinv: {('xxx', True): 110, ('xxy', True): 22, ('xyz', True): 1}
+   --- |A|>=2 windows by class: {'xxx': 110, 'xxy': 22, 'xyz': 1}
+
+G2 the 110 |A|>=2 ac-twin windows
+   count 110  swapinv {True: 110}  classes {'xxx': 110}
+   2-ideal-in-A kinds (set per window): {('min2',): 60, ('chain',): 48, ('chain', 'min2'): 2}
+   (#2ideals, all-min2, #level>=2 sigs, #non-diag level>=2 sigs) -> windows
+      (1, False, 1, 0) -> 48
+      (1, True, 1, 0) -> 60
+      (2, False, 2, 0) -> 2
+   all realized triples diagonal (alpha=beta=gamma): 110/110
+   full multiset swap-invariant: 110/110
+   |B| = 0 at 110/110 ; |A| distribution {2: 108, 3: 2}
+   |C| distribution {6: 28, 7: 82} ; |LE(C)| range 12..756
+
+G3 mechanism refutation: first-two-position chain swap on LE(C)
+   windows with a two-minima 2-ideal in A: 62 ; only chain 2-ideals: 71 ; mixed: 2
+   among the 110: two-minima 62 ; only-chain 48 ; mixed 2
+   of those 62 windows:
+      multiset (alpha,beta)-symmetric on min>=2 : 62/62 (failures 0)
+      multiset (alpha,beta)-symmetric on min>=3 : 62/62 (failures 0)
+Traceback (most recent call last):
+  File "C:\Users\user\shop4\data\tower-lemma-1206\w31_gapq2.py", line 351, in <module>
+    main()
+  File "C:\Users\user\shop4\data\tower-lemma-1206\w31_gapq2.py", line 345, in main
+    globals()[f](R)
+  File "C:\Users\user\shop4\data\tower-lemma-1206\w31_gapq2.py", line 204, in G3
+    if all((L[1], L[0]) + tuple(L[2:]) in le for L in le):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\shop4\data\tower-lemma-1206\w31_gapq2.py", line 204, in <genexpr>
+    if all((L[1], L[0]) + tuple(L[2:]) in le for L in le):
+            ~^^^
+IndexError: tuple index out of range

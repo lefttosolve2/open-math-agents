@@ -1,0 +1,29 @@
+posets=2000000 chain3_sp=69173 killed=69173 surv=0 strict3=179 ssurv=0 anti2sp=8316548 caseA=0 boundbad=55
+posets=4000000 chain3_sp=107945 killed=107945 surv=0 strict3=283 ssurv=0 anti2sp=14797118 caseA=0 boundbad=216
+posets=6000000 chain3_sp=170284 killed=170284 surv=0 strict3=1375 ssurv=0 anti2sp=20686586 caseA=0 boundbad=2614
+posets=8000000 chain3_sp=203939 killed=203939 surv=0 strict3=1458 ssurv=0 anti2sp=26437507 caseA=0 boundbad=2677
+posets=10000000 chain3_sp=240874 killed=240874 surv=0 strict3=1511 ssurv=0 anti2sp=29975373 caseA=0 boundbad=2874
+posets=12000000 chain3_sp=298916 killed=298916 surv=0 strict3=1658 ssurv=0 anti2sp=34108176 caseA=0 boundbad=3005
+posets=14000000 chain3_sp=353956 killed=353956 surv=0 strict3=5514 ssurv=0 anti2sp=40800769 caseA=0 boundbad=3246
+posets=16000000 chain3_sp=391448 killed=391448 surv=0 strict3=5682 ssurv=0 anti2sp=46133660 caseA=0 boundbad=3368
+posets=18000000 chain3_sp=475169 killed=475169 surv=0 strict3=5697 ssurv=0 anti2sp=52669035 caseA=0 boundbad=3457
+posets=20000000 chain3_sp=564092 killed=564092 surv=0 strict3=5721 ssurv=0 anti2sp=59552262 caseA=0 boundbad=3509
+posets=22000000 chain3_sp=683404 killed=683404 surv=0 strict3=5737 ssurv=0 anti2sp=65397646 caseA=0 boundbad=3592
+posets=24000000 chain3_sp=764712 killed=764712 surv=0 strict3=5905 ssurv=0 anti2sp=68876307 caseA=0 boundbad=4037
+posets=26000000 chain3_sp=940294 killed=940294 surv=0 strict3=6050 ssurv=0 anti2sp=74659279 caseA=0 boundbad=4212
+posets=28000000 chain3_sp=971697 killed=971697 surv=0 strict3=6936 ssurv=0 anti2sp=78200159 caseA=0 boundbad=9624
+posets=30000000 chain3_sp=1037676 killed=1037676 surv=0 strict3=7049 ssurv=0 anti2sp=83896389 caseA=0 boundbad=9835
+posets=32000000 chain3_sp=1057182 killed=1057182 surv=0 strict3=7456 ssurv=0 anti2sp=89467354 caseA=0 boundbad=18259
+posets=34000000 chain3_sp=1110652 killed=1110652 surv=0 strict3=7523 ssurv=0 anti2sp=95640541 caseA=0 boundbad=18501
+posets=36000000 chain3_sp=1153671 killed=1153671 surv=0 strict3=7565 ssurv=0 anti2sp=99126415 caseA=0 boundbad=18857
+posets=38000000 chain3_sp=1164545 killed=1164545 surv=0 strict3=9015 ssurv=0 anti2sp=100778107 caseA=0 boundbad=25317
+posets=40000000 chain3_sp=1184979 killed=1184979 surv=0 strict3=9575 ssurv=0 anti2sp=103888693 caseA=0 boundbad=26054
+posets=42000000 chain3_sp=1196041 killed=1196041 surv=0 strict3=11282 ssurv=0 anti2sp=106185429 caseA=0 boundbad=39638
+posets=44000000 chain3_sp=1230408 killed=1230408 surv=0 strict3=13592 ssurv=0 anti2sp=108959316 caseA=0 boundbad=50062
+posets=46000000 chain3_sp=1253804 killed=1253804 surv=0 strict3=15737 ssurv=0 anti2sp=110623496 caseA=0 boundbad=52001
+DONE posets=46749427 ideals3=3305857596 starpass_d3=340597590 strict3=16753
+chain3_sp=1265781 lower=63100 upper=1202681 killed=1265781 (lower_k=63100 upper_k=1202681) survive=0
+chainC0=0
+anti2_sp=111168670 caseA=0 corner=55587 bound_ok=111113083 bound_bad=55587
+chain2_sp=29950630 chain2_survive=19
+d3_killed=16753 d3_survive=0 killers CD=1226208 CC=1480151 DD=0 ZD=0
