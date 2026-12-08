@@ -68,39 +68,27 @@ theorem coprime_den (q k M : ℕ) (hq : 1 ≤ q) (hk : q + 1 = 2 * k) (hM : M �
     Nat.Coprime k (((∑ i ∈ Finset.range M, (q ^ 2) ^ i : ℕ) : ℚ) / (M : ℚ)).den := by
   apply Nat.coprime_of_dvd
   intro r hr hrk hrden
-  set T := ∑ i ∈ Finset.range M, (q ^ 2) ^ i with hT
-  have hmod : q ^ 2 ≡ 1 [MOD r] :=
-    sq_modEq_one q r hq (by rw [hk]; exact Dvd.dvd.mul_left hrk 2)
-  have hTd : r ^ M.factorization r ∣ T := pow_dvd_geom r _ M (q ^ 2) hmod (Nat.ordProj_dvd M r)
-  obtain ⟨t, ht⟩ := hTd
-  set c := M / r ^ M.factorization r with hc
+  obtain ⟨t, ht⟩ := pow_dvd_geom r _ M (q ^ 2)
+    (sq_modEq_one q r hq (by rw [hk]; exact Dvd.dvd.mul_left hrk 2)) (Nat.ordProj_dvd M r)
+  set T := ∑ i ∈ Finset.range M, (q ^ 2) ^ i
+  set c := M / r ^ M.factorization r
   have hMc : M = r ^ M.factorization r * c := (Nat.ordProj_mul_ordCompl_eq_self M r).symm
-  have hpos : (r : ℚ) ^ M.factorization r ≠ 0 := pow_ne_zero _ (by exact_mod_cast hr.ne_zero)
   have hc0 : c ≠ 0 := by
     intro h0; apply hM; rw [hMc, h0, mul_zero]
   have hy : ((T : ℕ) : ℚ) / (M : ℚ) = (t : ℚ) / (c : ℚ) := by
-    have hc0' : (c : ℚ) ≠ 0 := by exact_mod_cast hc0
-    have hM0 : (M : ℚ) ≠ 0 := by exact_mod_cast hM
-    rw [div_eq_div_iff hM0 hc0']
+    rw [div_eq_div_iff (by exact_mod_cast hM) (by exact_mod_cast hc0)]
     have : T * c = t * M := by
       rw [ht]; nth_rewrite 2 [hMc]; ring
     exact_mod_cast this
   rw [hy] at hrden
-  have h1 := dvd_trans hrden (den_dvd_nat t c)
-  exact Nat.not_dvd_ordCompl hr hM h1
+  exact Nat.not_dvd_ordCompl hr hM (hrden.trans (den_dvd_nat t c))
 
 theorem solution : type_of% @OMA.S_oeis_a336838.main := by
   intro p q e hp hq hpq _ he
   obtain ⟨m, rfl⟩ := he
-  have hq2 : q ≠ 2 := by have := hp.two_le; omega
-  have hqodd : q % 2 = 1 := by
-    rcases hq.eq_two_or_odd with h | h
-    · exact absurd h hq2
-    · exact h
+  have hqodd : q % 2 = 1 := hq.eq_two_or_odd.resolve_left (by have := hp.two_le; omega)
   obtain ⟨k, hk⟩ : ∃ k, q + 1 = 2 * k := ⟨(q + 1) / 2, by omega⟩
-  have hkdef : (q + 1) / 2 = k := by omega
-  rw [hkdef]
-  have hq1 : 1 ≤ q := hq.one_lt.le
+  rw [show (q + 1) / 2 = k by omega]
   have hsum : ∑ d ∈ (q ^ (2 * m + 1)).divisors, d =
       (q + 1) * ∑ i ∈ Finset.range (m + 1), (q ^ 2) ^ i := by
     rw [Nat.sum_divisors_prime_pow hq]
@@ -117,9 +105,7 @@ theorem solution : type_of% @OMA.S_oeis_a336838.main := by
     push_cast
     field_simp
   rw [hmean]
-  have h := num_dvd k _ (coprime_den q k (m + 1) hq1 hk (by omega))
-  have h2 := Int.natAbs_dvd_natAbs.mpr h
-  simpa using h2
+  simpa using Int.natAbs_dvd_natAbs.mpr (num_dvd k _ (coprime_den q k (m + 1) hq.one_lt.le hk (by omega)))
 
 end OMAProof336838
 

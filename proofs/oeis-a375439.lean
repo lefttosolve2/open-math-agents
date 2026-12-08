@@ -26,16 +26,13 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a375439.main := by
   induction n using Nat.strong_induction_on with
   | _ n ih =>
   have h := congrArg (coeff n) hA
-  rw [show (3 : PowerSeries ℤ) = C 3 from rfl, show (2 : PowerSeries ℤ) = C 2 from rfl] at h
+  rw [show (3 : ℤ⟦X⟧) = C 3 from rfl, show (2 : ℤ⟦X⟧) = C 2 from rfl] at h
   simp only [map_add, coeff_C_mul, coeff_X, coeff_X_pow, psSubPow, coeff_mk] at h
   match n, ih, h with
   | 0, _, _ =>
     rw [h0]; exact ⟨by omega, fun ⟨k, h⟩ => by have := Nat.one_le_pow k 3 (by norm_num); omega⟩
-  | 1, _, h => norm_num at h; exact ⟨fun _ => ⟨0, by simp⟩, fun _ => by omega⟩
-  | 2, _, h => norm_num at h; exact ⟨fun _ => ⟨0, by simp⟩, fun _ => by omega⟩
+  | 1, _, h | 2, _, h => norm_num at h; exact ⟨fun _ => ⟨0, by simp⟩, fun _ => by omega⟩
   | m + 3, ih, h =>
     rw [OeisA375439Short.memS, ← ih ((m + 3) / 3) (by omega)]
     simp only [show m + 3 ≠ 1 by omega, show m + 3 ≠ 2 by omega, ↓reduceIte] at h
-    by_cases h3 : 3 ∣ m + 3
-    · simp only [h3, ↓reduceIte, true_and] at h ⊢; omega
-    · simp only [h3, ↓reduceIte, false_and, iff_false] at h ⊢; omega
+    by_cases h3 : 3 ∣ m + 3 <;> simp only [h3, ↓reduceIte, true_and, false_and, iff_false] at h ⊢ <;> omega
