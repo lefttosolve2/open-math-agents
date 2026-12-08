@@ -126,10 +126,7 @@ theorem S_ne_T (m n : ℕ) (hm : 1 ≤ m) (hn : 1 ≤ n) : S m ≠ T n := by
     have := cc_bd u <;> have := cc_bd v <;> have := cz u <;> have := cz v <;>
     have := key1 u v <;> have := key2 u v <;> omega
 
-theorem S_adm : Admissible S := by
-  refine ⟨S_pos, S_inj, ?_, ?_⟩
-  · intro m n hm hn h; exact T_inj m n hm hn h
-  · intro m n hm hn h; exact S_ne_T m n hm hn h
+theorem S_adm : Admissible S := ⟨S_pos, S_inj, T_inj, S_ne_T⟩
 
 theorem helper12 (q : ℕ) (hq : 1 ≤ q) (y : ℤ) (hy : y = 5 * q + 1 ∨ y = 5 * q + 2) :
     T (4 * q) = y ∨ (∃ w, 1 ≤ w ∧ q = 2 * w ∧ S (4 * w + 1) = y) ∨
@@ -152,21 +149,20 @@ theorem cover (y : ℤ) (hy : 1 ≤ y) :
   obtain ⟨y, rfl⟩ := Int.eq_ofNat_of_zero_le (by omega : (0 : ℤ) ≤ y)
   have hy' : 1 ≤ y := by exact_mod_cast hy
   obtain ⟨q, r, hr, rfl⟩ : ∃ q r, r < 5 ∧ y = 5 * q + r := ⟨y / 5, y % 5, by omega, by omega⟩
-  have hc0 := cc_zero
   interval_cases r
   · left; refine ⟨4 * q, by omega, ?_, ?_⟩
     · rw [S0]; push_cast; ring
     · left; push_cast; omega
   · rcases Nat.eq_zero_or_pos q with hq | hq
     · subst hq; left; refine ⟨1, le_refl _, ?_, Or.inr rfl⟩
-      have := S1 0; simp only [hc0] at this; simpa using this
+      simpa [cc_zero] using S1 0
     · rcases helper12 q hq (5 * q + 1) (Or.inl rfl) with h | ⟨w, hw1, hw, h⟩ | ⟨w, hw, h⟩
       · right; refine ⟨4 * q, by omega, by rw [h]; push_cast; ring, ?_⟩; push_cast; omega
       · left; refine ⟨4 * w + 1, by omega, by rw [h]; push_cast; ring, ?_⟩; left; push_cast; omega
       · left; refine ⟨4 * w + 3, by omega, by rw [h]; push_cast; ring, ?_⟩; left; push_cast; omega
   · rcases Nat.eq_zero_or_pos q with hq | hq
     · subst hq; right; refine ⟨1, le_refl _, ?_, by norm_num⟩
-      have := T1 0; simp only [hc0] at this; simpa using this
+      simpa [cc_zero] using T1 0
     · rcases helper12 q hq (5 * q + 2) (Or.inr rfl) with h | ⟨w, hw1, hw, h⟩ | ⟨w, hw, h⟩
       · right; refine ⟨4 * q, by omega, by rw [h]; push_cast; ring, ?_⟩; push_cast; omega
       · left; refine ⟨4 * w + 1, by omega, by rw [h]; push_cast; ring, ?_⟩; left; push_cast; omega
@@ -222,14 +218,10 @@ theorem minimal (m : ℕ) (hm : 1 ≤ m) (x : ℤ) (hx1 : 1 ≤ x) (hx : x < S (
     have hxv : x = 5 * u + 1 ∨ x = 5 * u + 2 := by push_cast at *; omega
     rcases Nat.eq_zero_or_pos u with hu0 | hu0
     · subst hu0
+      have hS1 : S 1 = 1 := by simpa [cc_zero] using S1 0
       rcases hxv with hxv | hxv
-      · left; have := S1 0; simp only [cc_zero] at this
-        rw [hxv]; simp only [Nat.cast_zero, mul_zero, zero_add]
-        rw [show (1 : ℤ) = S 1 from (by simpa using this : S 1 = 1).symm]; exact confS _ _ le_rfl le_rfl
-      · right; have := S1 0; simp only [cc_zero] at this
-        have h1' : S 1 = 1 := by simpa using this
-        rw [show 4 * 0 + 1 = 1 by rfl, h1', hxv]; simp only [Nat.cast_zero, mul_zero, zero_add]
-        rw [show (2 : ℤ) - 1 = S 1 by rw [h1']; norm_num]; exact confS _ _ le_rfl le_rfl
+      · left; rw [hxv]; norm_num; rw [← hS1]; exact confS _ _ le_rfl le_rfl
+      · right; rw [hxv]; norm_num; rw [hS1]; norm_num; rw [← hS1]; exact confS _ _ le_rfl le_rfl
     · left
       rcases helper12 u hu0 x hxv with h | ⟨w, hw1, hw, h⟩ | ⟨w, hw, h⟩
       · rw [← h]; exact confT _ _ (by omega) (by omega)
@@ -254,8 +246,7 @@ theorem S_min (g : ℕ → ℤ) (hg : Admissible g) : ¬ LexLt g S := by
   rcases Nat.lt_or_ge n 2 with h | h
   · have : n = 1 := by omega
     subst this
-    have := S1 0; simp only [cc_zero] at this
-    have h1 : S 1 = 1 := by simpa using this
+    have h1 : S 1 = 1 := by simpa [cc_zero] using S1 0
     omega
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   have hm : 1 ≤ m := by omega
@@ -285,32 +276,23 @@ theorem uniq (f : ℕ → ℤ) (hf : IsA328190 f) : ∀ n, 1 ≤ n → f n = S n
 
 end OMA.P_oeis_a328196
 
-open OMA.S_oeis_a328196 in
+open OMA.S_oeis_a328196 OMA.P_oeis_a328196 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a328196.main := by
-  refine ⟨⟨_, OMA.P_oeis_a328196.S_is⟩, ?_⟩
+  refine ⟨⟨_, S_is⟩, ?_⟩
   intro f hf
-  have hu := OMA.P_oeis_a328196.uniq f hf
+  have hu := uniq f hf
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro t ht
     rw [hu _ (by omega), hu _ (by omega)]
-    exact OMA.P_oeis_a328196.T0 t
+    exact T0 t
   · intro t ht
     rw [hu _ (by omega), hu _ (by omega)]
-    have := OMA.P_oeis_a328196.T1 t
-    unfold OMA.P_oeis_a328196.T at this
-    rw [show 4 * t + 1 + 1 = 4 * t + 2 by ring] at this
-    exact this
+    exact T1 t
   · intro t
     rw [hu _ (by omega), hu _ (by omega)]
-    have := OMA.P_oeis_a328196.T2 t
-    unfold OMA.P_oeis_a328196.T at this
-    rw [show 4 * t + 2 + 1 = 4 * t + 3 by ring] at this
-    exact this
+    exact T2 t
   · intro t
     rw [hu _ (by omega), hu _ (by omega)]
-    have := OMA.P_oeis_a328196.T3 t
-    unfold OMA.P_oeis_a328196.T at this
-    rw [show 4 * t + 3 + 1 = 4 * t + 4 by ring] at this
-    exact this
+    exact T3 t
 
 -- The statement statements/oeis-a328196.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
