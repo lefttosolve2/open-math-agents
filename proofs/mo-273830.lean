@@ -6,43 +6,21 @@ namespace OMA.GaussianPolynomial
 
 lemma integrable_moment {b : ℝ} (hb : 0 < b) (n : ℕ) :
     Integrable (fun x : ℝ => x ^ n * Real.exp (-b * x ^ 2)) := by
-  have hn : (-1 : ℝ) < (n : ℝ) := by
-    have : 0 ≤ (n : ℝ) := by positivity
-    linarith
-  simpa only [Real.rpow_natCast] using integrable_rpow_mul_exp_neg_mul_sq hb hn
+  simpa only [Real.rpow_natCast] using integrable_rpow_mul_exp_neg_mul_sq hb
+    (by linarith [(n.cast_nonneg : (0 : ℝ) ≤ n)] : (-1 : ℝ) < n)
 
 lemma moment_odd (b : ℝ) {n : ℕ} (hn : Odd n) :
     (∫ x : ℝ, x ^ n * Real.exp (-b * x ^ 2)) = 0 := by
-  let f : ℝ → ℝ := fun x => x ^ n * Real.exp (-b * x ^ 2)
-  have he := (Measure.measurePreserving_neg (volume : Measure ℝ)).integral_comp
-    (MeasurableEquiv.neg ℝ).measurableEmbedding f
-  have hf (x : ℝ) : f (-x) = -f x := by
-    simp [f, hn.neg_pow]
-  simp only [hf, integral_neg] at he
-  change -(∫ x : ℝ, x ^ n * Real.exp (-b * x ^ 2)) =
-    ∫ x : ℝ, x ^ n * Real.exp (-b * x ^ 2) at he
+  have := integral_neg_eq_self (fun x : ℝ => x ^ n * Real.exp (-b * x ^ 2)) volume
+  simp only [hn.neg_pow, neg_sq, neg_mul, integral_neg] at this
+  simp only [neg_mul] at *
   linarith
 
-lemma moment_even_half {b : ℝ} (hb : 0 < b) (k : ℕ) :
+lemma moment_even_half {b : ℝ} (k : ℕ) :
     (∫ x : ℝ, x ^ (2 * k) * Real.exp (-b * x ^ 2)) =
       2 * ∫ x : ℝ in Ioi 0, x ^ (2 * k) * Real.exp (-b * x ^ 2) := by
-  let f : ℝ → ℝ := fun x => x ^ (2 * k) * Real.exp (-b * x ^ 2)
-  have hEven : Even (2 * k) := ⟨k, by omega⟩
-  have hf (x : ℝ) : f (-x) = f x := by
-    simp [f, hEven.neg_pow]
-  have he := (Measure.measurePreserving_neg (volume : Measure ℝ)).setIntegral_preimage_emb
-    (MeasurableEquiv.neg ℝ).measurableEmbedding f (Ioi 0)
-  have hset : Neg.neg ⁻¹' (Ioi 0 : Set ℝ) = Iio 0 := by
-    ext x
-    simp
-  rw [hset] at he
-  simp only [hf] at he
-  have hadd := integral_add_compl (s := Ioi (0 : ℝ)) measurableSet_Ioi
-    (integrable_moment hb (2 * k))
-  change (∫ x in Ioi (0 : ℝ), f x) + (∫ x in (Ioi (0 : ℝ))ᶜ, f x) =
-    (∫ x : ℝ, x ^ (2 * k) * Real.exp (-b * x ^ 2)) at hadd
-  rw [compl_Ioi, integral_Iic_eq_integral_Iio, he] at hadd
-  rw [← hadd, two_mul]
+  have := integral_comp_abs (f := fun x : ℝ => x ^ (2 * k) * Real.exp (-b * x ^ 2))
+  simpa only [(even_two_mul k).pow_abs, sq_abs] using this
 
 lemma factorial_split (k : ℕ) :
     (2 * k).factorial = 2 ^ k * k.factorial * (2 * k - 1).doubleFactorial := by
@@ -64,7 +42,7 @@ lemma moment_even {b : ℝ} (hb : 0 < b) (k : ℕ) :
   have hh := integral_rpow_mul_exp_neg_mul_rpow
     (p := (2 : ℝ)) (by norm_num) hn hb
   simp only [Real.rpow_natCast, Real.rpow_two] at hh
-  rw [moment_even_half hb, hh]
+  rw [moment_even_half, hh]
   have hs : (((2 * k : ℕ) : ℝ) + 1) / 2 = (k : ℝ) + 1 / 2 := by
     push_cast
     ring
@@ -96,7 +74,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_273830.main := by
   rw [← hscale]
   let s := Finset.range (f.natDegree + 1)
   let t := Finset.range (2 * f.natDegree + 1)
-  let u := s.image (fun k : ℕ => 2 * k)
   let g : ℕ → ℝ := fun n => f.coeff n * ∫ x : ℝ, x ^ n * Real.exp (-b * x ^ 2)
   change (∫ x : ℝ, f.eval x * Real.exp (-b * x ^ 2)) =
     Real.sqrt (Real.pi / b) *
@@ -115,7 +92,9 @@ theorem OMA.solution : type_of% @OMA.S_mo_273830.main := by
       have hd : f.natDegree < n := by
         simpa only [s, Finset.mem_range, not_lt, Nat.succ_le_iff] using hn
       simp [g, coeff_eq_zero_of_natDegree_lt hd]
-  have hut : ∑ n ∈ u, g n = ∑ n ∈ t, g n := by
+  have hut : ∑ k ∈ s, g (2 * k) = ∑ n ∈ t, g n := by
+    rw [← Finset.sum_image (f := g) (s := s) (g := fun k => 2 * k) (fun i _ j _ h => by
+      simpa using h)]
     apply Finset.sum_subset
     · intro n hn
       obtain ⟨k, hk, rfl⟩ := Finset.mem_image.mp hn
@@ -131,12 +110,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_273830.main := by
         omega
       · dsimp only [g]
         rw [moment_odd b (show Odd (2 * k + 1) from ⟨k, rfl⟩), mul_zero]
-  have hu : ∑ n ∈ u, g n = ∑ k ∈ s, g (2 * k) := by
-    apply Finset.sum_image
-    intro i _ j _ hij
-    change 2 * i = 2 * j at hij
-    omega
-  rw [hint, hst, ← hut, hu, Finset.mul_sum]
+  rw [hint, hst, ← hut, Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro k _
   dsimp only [g]
