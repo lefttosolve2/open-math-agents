@@ -10,17 +10,16 @@ theorem OMA.solution : type_of% @OMA.S_mo_221814.main := by
     change (Ideal.Quotient.mk J X)^3 = 0
     rw [← map_pow, Ideal.Quotient.eq_zero_iff_mem]
     exact Ideal.subset_span (by simp)
-  dsimp only
   refine ⟨by ring, by ring, ?_, ?_, by ring, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · linear_combination h
-  · linear_combination k
-  · linear_combination k
-  · linear_combination x*h-k
-  · linear_combination y*k
-  · linear_combination x^2*h-x*k
-  · linear_combination x*k
-  · linear_combination y*k
-  · linear_combination x^2*h-(x+y)*k
-  · linear_combination x*y*k
-  · linear_combination y^2*k
-  · linear_combination x*y^2*k
+  · grind
+  · grind
+  · grind
+  · grind
+  · grind
+  · grind
+  · grind
+  · grind
+  · grind
+  · grind
+  · grind
+  · grind

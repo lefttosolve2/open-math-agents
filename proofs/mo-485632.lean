@@ -9,17 +9,14 @@ theorem OMA.solution : type_of% @OMA.S_mo_485632.main := by
   have hD : (E a c).Δ = 27 * a ^ 3 * b := by
     simp only [WeierstrassCurve.Δ, WeierstrassCurve.b₂, WeierstrassCurve.b₄, WeierstrassCurve.b₆,
       WeierstrassCurve.b₈, E]
-    rw [hb]; ring
+    grind
   have hc : (E a c).c₄ = 9 * c * (a + 9 * b) := by
     simp only [WeierstrassCurve.c₄, WeierstrassCurve.b₂, WeierstrassCurve.b₄, E]
-    rw [hb]; ring
+    grind
   refine ⟨hD, hc, ?_, ?_⟩
   · intro ha hb0
     rw [hD, hc]
     push_cast
-    have ha' : (a : ℚ) ≠ 0 := by exact_mod_cast ha
-    have hb' : (b : ℚ) ≠ 0 := by exact_mod_cast hb0
-    field_simp
     ring
   · intro p hp hp3 ⟨h1, h2⟩
     rw [hD] at h1
@@ -41,30 +38,30 @@ theorem OMA.solution : type_of% @OMA.S_mo_485632.main := by
     have hab' : (p : ℤ) ∣ a ∨ (p : ℤ) ∣ b := by
       rcases pp.dvd_or_dvd h1 with h | h
       · rcases pp.dvd_or_dvd h with h | h
-        · exact absurd h h27
+        · grind
         · exact Or.inl (pp.dvd_of_dvd_pow h)
-      · exact Or.inr h
+      · grind
     have hc' : (p : ℤ) ∣ c ∨ (p : ℤ) ∣ a + 9 * b := by
       rcases pp.dvd_or_dvd h2 with h | h
       · rcases pp.dvd_or_dvd h with h | h
-        · exact absurd h h9
-        · exact Or.inl h
-      · exact Or.inr h
+        · grind
+        · grind
+      · grind
     rcases hab' with ha | hb'
     · rcases hc' with hc'' | hc''
       · have : (p : ℤ) ∣ b := by
           rw [hb]; exact dvd_sub (dvd_pow hc'' (by norm_num)) ha
-        exact hnot ⟨ha, this⟩
+        grind
       · have h9b : (p : ℤ) ∣ 9 * b := by
           have := dvd_sub hc'' ha; simpa using this
         rcases pp.dvd_or_dvd h9b with h | h
-        · exact h9 h
-        · exact hnot ⟨ha, h⟩
+        · grind
+        · grind
     · rcases hc' with hc'' | hc''
       · have : (p : ℤ) ∣ a := by
           have : a = c ^ 3 - b := by linear_combination hsum
           rw [this]; exact dvd_sub (dvd_pow hc'' (by norm_num)) hb'
-        exact hnot ⟨this, hb'⟩
+        grind
       · have : (p : ℤ) ∣ a := by
           have := dvd_sub hc'' (dvd_mul_of_dvd_right hb' 9); simpa using this
-        exact hnot ⟨this, hb'⟩
+        grind

@@ -11,9 +11,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_93231.main := by
     · unfold Feasible
       simp [List.all_eq_true, Finset.mem_toList, Bool.or_eq_true, Bool.not_eq_true', Prod.forall]
       constructor <;> rintro ⟨f, hf⟩ <;> refine ⟨f, ?_⟩
-      · intro i j
-        constructor <;> tauto
-      · constructor <;> intro i j h <;> specialize hf i j <;> tauto
+      · grind
+      · grind
   · intro a G
     simp [Feasible, SimpleGraph.top_adj]
   · intro a H
@@ -28,5 +27,5 @@ theorem OMA.solution : type_of% @OMA.S_mo_93231.main := by
       refine ⟨e, ?_, fun i j h => congrArg Fin.val (e.injective h)⟩
       intro i j h
       rcases SimpleGraph.pathGraph_adj.mp h with h | h
-      · exact he i j h
+      · grind
       · exact (he j i h).symm
