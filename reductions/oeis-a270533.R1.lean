@@ -3,6 +3,7 @@ import Mathlib
 
 -- Reduction oeis-a270533.R1 of A270533
 -- Credit: @theopavlove
+-- fleet worker 9
 -- Each H becomes its own step once this file is accepted. Proving all of them closes the problem.
 
 /-!
