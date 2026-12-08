@@ -1,4 +1,8 @@
 import OMAStatements.S_oeis_a114111
+set_option maxHeartbeats 2000000 in
+section
+set_option maxRecDepth 20000 in
+section
 
 
 namespace RecordGreedy.Certificate
@@ -558,202 +562,100 @@ private theorem oneGood (i : ℕ) (h : checkWords rowAt facLiteral wordBase (blo
   exact h
 private theorem joinGood (s a b : ℕ) (h : Good s a) (k : Good (s+a) b) : Good s (a+b) := by
   intro i h1 h2; by_cases z : i<s+a; exact h i h1 z; exact k i (by omega) (by omega)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good0_1 : Good 0 1 := oneGood 0 (show checkWords rowAt facLiteral wordBase b0 0 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good1_1 : Good 1 1 := oneGood 1 (show checkWords rowAt facLiteral wordBase b1 64 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good2_1 : Good 2 1 := oneGood 2 (show checkWords rowAt facLiteral wordBase b2 128 64 = true by decide +kernel)
 private theorem good1_2 : Good 1 2 := joinGood 1 1 1 good1_1 good2_1
 private theorem good0_3 : Good 0 3 := joinGood 0 1 2 good0_1 good1_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good3_1 : Good 3 1 := oneGood 3 (show checkWords rowAt facLiteral wordBase b3 192 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good4_1 : Good 4 1 := oneGood 4 (show checkWords rowAt facLiteral wordBase b4 256 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good5_1 : Good 5 1 := oneGood 5 (show checkWords rowAt facLiteral wordBase b5 320 64 = true by decide +kernel)
 private theorem good4_2 : Good 4 2 := joinGood 4 1 1 good4_1 good5_1
 private theorem good3_3 : Good 3 3 := joinGood 3 1 2 good3_1 good4_2
 private theorem good0_6 : Good 0 6 := joinGood 0 3 3 good0_3 good3_3
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good6_1 : Good 6 1 := oneGood 6 (show checkWords rowAt facLiteral wordBase b6 384 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good7_1 : Good 7 1 := oneGood 7 (show checkWords rowAt facLiteral wordBase b7 448 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good8_1 : Good 8 1 := oneGood 8 (show checkWords rowAt facLiteral wordBase b8 512 64 = true by decide +kernel)
 private theorem good7_2 : Good 7 2 := joinGood 7 1 1 good7_1 good8_1
 private theorem good6_3 : Good 6 3 := joinGood 6 1 2 good6_1 good7_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good9_1 : Good 9 1 := oneGood 9 (show checkWords rowAt facLiteral wordBase b9 576 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good10_1 : Good 10 1 := oneGood 10 (show checkWords rowAt facLiteral wordBase b10 640 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good11_1 : Good 11 1 := oneGood 11 (show checkWords rowAt facLiteral wordBase b11 704 64 = true by decide +kernel)
 private theorem good10_2 : Good 10 2 := joinGood 10 1 1 good10_1 good11_1
 private theorem good9_3 : Good 9 3 := joinGood 9 1 2 good9_1 good10_2
 private theorem good6_6 : Good 6 6 := joinGood 6 3 3 good6_3 good9_3
 private theorem good0_12 : Good 0 12 := joinGood 0 6 6 good0_6 good6_6
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good12_1 : Good 12 1 := oneGood 12 (show checkWords rowAt facLiteral wordBase b12 768 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good13_1 : Good 13 1 := oneGood 13 (show checkWords rowAt facLiteral wordBase b13 832 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good14_1 : Good 14 1 := oneGood 14 (show checkWords rowAt facLiteral wordBase b14 896 64 = true by decide +kernel)
 private theorem good13_2 : Good 13 2 := joinGood 13 1 1 good13_1 good14_1
 private theorem good12_3 : Good 12 3 := joinGood 12 1 2 good12_1 good13_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good15_1 : Good 15 1 := oneGood 15 (show checkWords rowAt facLiteral wordBase b15 960 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good16_1 : Good 16 1 := oneGood 16 (show checkWords rowAt facLiteral wordBase b16 1024 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good17_1 : Good 17 1 := oneGood 17 (show checkWords rowAt facLiteral wordBase b17 1088 64 = true by decide +kernel)
 private theorem good16_2 : Good 16 2 := joinGood 16 1 1 good16_1 good17_1
 private theorem good15_3 : Good 15 3 := joinGood 15 1 2 good15_1 good16_2
 private theorem good12_6 : Good 12 6 := joinGood 12 3 3 good12_3 good15_3
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good18_1 : Good 18 1 := oneGood 18 (show checkWords rowAt facLiteral wordBase b18 1152 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good19_1 : Good 19 1 := oneGood 19 (show checkWords rowAt facLiteral wordBase b19 1216 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good20_1 : Good 20 1 := oneGood 20 (show checkWords rowAt facLiteral wordBase b20 1280 64 = true by decide +kernel)
 private theorem good19_2 : Good 19 2 := joinGood 19 1 1 good19_1 good20_1
 private theorem good18_3 : Good 18 3 := joinGood 18 1 2 good18_1 good19_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good21_1 : Good 21 1 := oneGood 21 (show checkWords rowAt facLiteral wordBase b21 1344 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good22_1 : Good 22 1 := oneGood 22 (show checkWords rowAt facLiteral wordBase b22 1408 64 = true by decide +kernel)
 private theorem good21_2 : Good 21 2 := joinGood 21 1 1 good21_1 good22_1
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good23_1 : Good 23 1 := oneGood 23 (show checkWords rowAt facLiteral wordBase b23 1472 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good24_1 : Good 24 1 := oneGood 24 (show checkWords rowAt facLiteral wordBase b24 1536 64 = true by decide +kernel)
 private theorem good23_2 : Good 23 2 := joinGood 23 1 1 good23_1 good24_1
 private theorem good21_4 : Good 21 4 := joinGood 21 2 2 good21_2 good23_2
 private theorem good18_7 : Good 18 7 := joinGood 18 3 4 good18_3 good21_4
 private theorem good12_13 : Good 12 13 := joinGood 12 6 7 good12_6 good18_7
 private theorem good0_25 : Good 0 25 := joinGood 0 12 13 good0_12 good12_13
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good25_1 : Good 25 1 := oneGood 25 (show checkWords rowAt facLiteral wordBase b25 1600 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good26_1 : Good 26 1 := oneGood 26 (show checkWords rowAt facLiteral wordBase b26 1664 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good27_1 : Good 27 1 := oneGood 27 (show checkWords rowAt facLiteral wordBase b27 1728 64 = true by decide +kernel)
 private theorem good26_2 : Good 26 2 := joinGood 26 1 1 good26_1 good27_1
 private theorem good25_3 : Good 25 3 := joinGood 25 1 2 good25_1 good26_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good28_1 : Good 28 1 := oneGood 28 (show checkWords rowAt facLiteral wordBase b28 1792 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good29_1 : Good 29 1 := oneGood 29 (show checkWords rowAt facLiteral wordBase b29 1856 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good30_1 : Good 30 1 := oneGood 30 (show checkWords rowAt facLiteral wordBase b30 1920 64 = true by decide +kernel)
 private theorem good29_2 : Good 29 2 := joinGood 29 1 1 good29_1 good30_1
 private theorem good28_3 : Good 28 3 := joinGood 28 1 2 good28_1 good29_2
 private theorem good25_6 : Good 25 6 := joinGood 25 3 3 good25_3 good28_3
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good31_1 : Good 31 1 := oneGood 31 (show checkWords rowAt facLiteral wordBase b31 1984 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good32_1 : Good 32 1 := oneGood 32 (show checkWords rowAt facLiteral wordBase b32 2048 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good33_1 : Good 33 1 := oneGood 33 (show checkWords rowAt facLiteral wordBase b33 2112 64 = true by decide +kernel)
 private theorem good32_2 : Good 32 2 := joinGood 32 1 1 good32_1 good33_1
 private theorem good31_3 : Good 31 3 := joinGood 31 1 2 good31_1 good32_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good34_1 : Good 34 1 := oneGood 34 (show checkWords rowAt facLiteral wordBase b34 2176 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good35_1 : Good 35 1 := oneGood 35 (show checkWords rowAt facLiteral wordBase b35 2240 64 = true by decide +kernel)
 private theorem good34_2 : Good 34 2 := joinGood 34 1 1 good34_1 good35_1
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good36_1 : Good 36 1 := oneGood 36 (show checkWords rowAt facLiteral wordBase b36 2304 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good37_1 : Good 37 1 := oneGood 37 (show checkWords rowAt facLiteral wordBase b37 2368 64 = true by decide +kernel)
 private theorem good36_2 : Good 36 2 := joinGood 36 1 1 good36_1 good37_1
 private theorem good34_4 : Good 34 4 := joinGood 34 2 2 good34_2 good36_2
 private theorem good31_7 : Good 31 7 := joinGood 31 3 4 good31_3 good34_4
 private theorem good25_13 : Good 25 13 := joinGood 25 6 7 good25_6 good31_7
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good38_1 : Good 38 1 := oneGood 38 (show checkWords rowAt facLiteral wordBase b38 2432 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good39_1 : Good 39 1 := oneGood 39 (show checkWords rowAt facLiteral wordBase b39 2496 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good40_1 : Good 40 1 := oneGood 40 (show checkWords rowAt facLiteral wordBase b40 2560 64 = true by decide +kernel)
 private theorem good39_2 : Good 39 2 := joinGood 39 1 1 good39_1 good40_1
 private theorem good38_3 : Good 38 3 := joinGood 38 1 2 good38_1 good39_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good41_1 : Good 41 1 := oneGood 41 (show checkWords rowAt facLiteral wordBase b41 2624 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good42_1 : Good 42 1 := oneGood 42 (show checkWords rowAt facLiteral wordBase b42 2688 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good43_1 : Good 43 1 := oneGood 43 (show checkWords rowAt facLiteral wordBase b43 2752 64 = true by decide +kernel)
 private theorem good42_2 : Good 42 2 := joinGood 42 1 1 good42_1 good43_1
 private theorem good41_3 : Good 41 3 := joinGood 41 1 2 good41_1 good42_2
 private theorem good38_6 : Good 38 6 := joinGood 38 3 3 good38_3 good41_3
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good44_1 : Good 44 1 := oneGood 44 (show checkWords rowAt facLiteral wordBase b44 2816 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good45_1 : Good 45 1 := oneGood 45 (show checkWords rowAt facLiteral wordBase b45 2880 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good46_1 : Good 46 1 := oneGood 46 (show checkWords rowAt facLiteral wordBase b46 2944 64 = true by decide +kernel)
 private theorem good45_2 : Good 45 2 := joinGood 45 1 1 good45_1 good46_1
 private theorem good44_3 : Good 44 3 := joinGood 44 1 2 good44_1 good45_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good47_1 : Good 47 1 := oneGood 47 (show checkWords rowAt facLiteral wordBase b47 3008 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good48_1 : Good 48 1 := oneGood 48 (show checkWords rowAt facLiteral wordBase b48 3072 64 = true by decide +kernel)
 private theorem good47_2 : Good 47 2 := joinGood 47 1 1 good47_1 good48_1
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good49_1 : Good 49 1 := oneGood 49 (show checkWords rowAt facLiteral wordBase b49 3136 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good50_1 : Good 50 1 := oneGood 50 (show checkWords rowAt facLiteral wordBase b50 3200 64 = true by decide +kernel)
 private theorem good49_2 : Good 49 2 := joinGood 49 1 1 good49_1 good50_1
 private theorem good47_4 : Good 47 4 := joinGood 47 2 2 good47_2 good49_2
@@ -761,206 +663,102 @@ private theorem good44_7 : Good 44 7 := joinGood 44 3 4 good44_3 good47_4
 private theorem good38_13 : Good 38 13 := joinGood 38 6 7 good38_6 good44_7
 private theorem good25_26 : Good 25 26 := joinGood 25 13 13 good25_13 good38_13
 private theorem good0_51 : Good 0 51 := joinGood 0 25 26 good0_25 good25_26
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good51_1 : Good 51 1 := oneGood 51 (show checkWords rowAt facLiteral wordBase b51 3264 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good52_1 : Good 52 1 := oneGood 52 (show checkWords rowAt facLiteral wordBase b52 3328 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good53_1 : Good 53 1 := oneGood 53 (show checkWords rowAt facLiteral wordBase b53 3392 64 = true by decide +kernel)
 private theorem good52_2 : Good 52 2 := joinGood 52 1 1 good52_1 good53_1
 private theorem good51_3 : Good 51 3 := joinGood 51 1 2 good51_1 good52_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good54_1 : Good 54 1 := oneGood 54 (show checkWords rowAt facLiteral wordBase b54 3456 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good55_1 : Good 55 1 := oneGood 55 (show checkWords rowAt facLiteral wordBase b55 3520 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good56_1 : Good 56 1 := oneGood 56 (show checkWords rowAt facLiteral wordBase b56 3584 64 = true by decide +kernel)
 private theorem good55_2 : Good 55 2 := joinGood 55 1 1 good55_1 good56_1
 private theorem good54_3 : Good 54 3 := joinGood 54 1 2 good54_1 good55_2
 private theorem good51_6 : Good 51 6 := joinGood 51 3 3 good51_3 good54_3
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good57_1 : Good 57 1 := oneGood 57 (show checkWords rowAt facLiteral wordBase b57 3648 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good58_1 : Good 58 1 := oneGood 58 (show checkWords rowAt facLiteral wordBase b58 3712 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good59_1 : Good 59 1 := oneGood 59 (show checkWords rowAt facLiteral wordBase b59 3776 64 = true by decide +kernel)
 private theorem good58_2 : Good 58 2 := joinGood 58 1 1 good58_1 good59_1
 private theorem good57_3 : Good 57 3 := joinGood 57 1 2 good57_1 good58_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good60_1 : Good 60 1 := oneGood 60 (show checkWords rowAt facLiteral wordBase b60 3840 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good61_1 : Good 61 1 := oneGood 61 (show checkWords rowAt facLiteral wordBase b61 3904 64 = true by decide +kernel)
 private theorem good60_2 : Good 60 2 := joinGood 60 1 1 good60_1 good61_1
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good62_1 : Good 62 1 := oneGood 62 (show checkWords rowAt facLiteral wordBase b62 3968 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good63_1 : Good 63 1 := oneGood 63 (show checkWords rowAt facLiteral wordBase b63 4032 64 = true by decide +kernel)
 private theorem good62_2 : Good 62 2 := joinGood 62 1 1 good62_1 good63_1
 private theorem good60_4 : Good 60 4 := joinGood 60 2 2 good60_2 good62_2
 private theorem good57_7 : Good 57 7 := joinGood 57 3 4 good57_3 good60_4
 private theorem good51_13 : Good 51 13 := joinGood 51 6 7 good51_6 good57_7
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good64_1 : Good 64 1 := oneGood 64 (show checkWords rowAt facLiteral wordBase b64 4096 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good65_1 : Good 65 1 := oneGood 65 (show checkWords rowAt facLiteral wordBase b65 4160 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good66_1 : Good 66 1 := oneGood 66 (show checkWords rowAt facLiteral wordBase b66 4224 64 = true by decide +kernel)
 private theorem good65_2 : Good 65 2 := joinGood 65 1 1 good65_1 good66_1
 private theorem good64_3 : Good 64 3 := joinGood 64 1 2 good64_1 good65_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good67_1 : Good 67 1 := oneGood 67 (show checkWords rowAt facLiteral wordBase b67 4288 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good68_1 : Good 68 1 := oneGood 68 (show checkWords rowAt facLiteral wordBase b68 4352 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good69_1 : Good 69 1 := oneGood 69 (show checkWords rowAt facLiteral wordBase b69 4416 64 = true by decide +kernel)
 private theorem good68_2 : Good 68 2 := joinGood 68 1 1 good68_1 good69_1
 private theorem good67_3 : Good 67 3 := joinGood 67 1 2 good67_1 good68_2
 private theorem good64_6 : Good 64 6 := joinGood 64 3 3 good64_3 good67_3
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good70_1 : Good 70 1 := oneGood 70 (show checkWords rowAt facLiteral wordBase b70 4480 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good71_1 : Good 71 1 := oneGood 71 (show checkWords rowAt facLiteral wordBase b71 4544 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good72_1 : Good 72 1 := oneGood 72 (show checkWords rowAt facLiteral wordBase b72 4608 64 = true by decide +kernel)
 private theorem good71_2 : Good 71 2 := joinGood 71 1 1 good71_1 good72_1
 private theorem good70_3 : Good 70 3 := joinGood 70 1 2 good70_1 good71_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good73_1 : Good 73 1 := oneGood 73 (show checkWords rowAt facLiteral wordBase b73 4672 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good74_1 : Good 74 1 := oneGood 74 (show checkWords rowAt facLiteral wordBase b74 4736 64 = true by decide +kernel)
 private theorem good73_2 : Good 73 2 := joinGood 73 1 1 good73_1 good74_1
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good75_1 : Good 75 1 := oneGood 75 (show checkWords rowAt facLiteral wordBase b75 4800 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good76_1 : Good 76 1 := oneGood 76 (show checkWords rowAt facLiteral wordBase b76 4864 64 = true by decide +kernel)
 private theorem good75_2 : Good 75 2 := joinGood 75 1 1 good75_1 good76_1
 private theorem good73_4 : Good 73 4 := joinGood 73 2 2 good73_2 good75_2
 private theorem good70_7 : Good 70 7 := joinGood 70 3 4 good70_3 good73_4
 private theorem good64_13 : Good 64 13 := joinGood 64 6 7 good64_6 good70_7
 private theorem good51_26 : Good 51 26 := joinGood 51 13 13 good51_13 good64_13
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good77_1 : Good 77 1 := oneGood 77 (show checkWords rowAt facLiteral wordBase b77 4928 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good78_1 : Good 78 1 := oneGood 78 (show checkWords rowAt facLiteral wordBase b78 4992 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good79_1 : Good 79 1 := oneGood 79 (show checkWords rowAt facLiteral wordBase b79 5056 64 = true by decide +kernel)
 private theorem good78_2 : Good 78 2 := joinGood 78 1 1 good78_1 good79_1
 private theorem good77_3 : Good 77 3 := joinGood 77 1 2 good77_1 good78_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good80_1 : Good 80 1 := oneGood 80 (show checkWords rowAt facLiteral wordBase b80 5120 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good81_1 : Good 81 1 := oneGood 81 (show checkWords rowAt facLiteral wordBase b81 5184 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good82_1 : Good 82 1 := oneGood 82 (show checkWords rowAt facLiteral wordBase b82 5248 64 = true by decide +kernel)
 private theorem good81_2 : Good 81 2 := joinGood 81 1 1 good81_1 good82_1
 private theorem good80_3 : Good 80 3 := joinGood 80 1 2 good80_1 good81_2
 private theorem good77_6 : Good 77 6 := joinGood 77 3 3 good77_3 good80_3
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good83_1 : Good 83 1 := oneGood 83 (show checkWords rowAt facLiteral wordBase b83 5312 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good84_1 : Good 84 1 := oneGood 84 (show checkWords rowAt facLiteral wordBase b84 5376 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good85_1 : Good 85 1 := oneGood 85 (show checkWords rowAt facLiteral wordBase b85 5440 64 = true by decide +kernel)
 private theorem good84_2 : Good 84 2 := joinGood 84 1 1 good84_1 good85_1
 private theorem good83_3 : Good 83 3 := joinGood 83 1 2 good83_1 good84_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good86_1 : Good 86 1 := oneGood 86 (show checkWords rowAt facLiteral wordBase b86 5504 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good87_1 : Good 87 1 := oneGood 87 (show checkWords rowAt facLiteral wordBase b87 5568 64 = true by decide +kernel)
 private theorem good86_2 : Good 86 2 := joinGood 86 1 1 good86_1 good87_1
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good88_1 : Good 88 1 := oneGood 88 (show checkWords rowAt facLiteral wordBase b88 5632 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good89_1 : Good 89 1 := oneGood 89 (show checkWords rowAt facLiteral wordBase b89 5696 64 = true by decide +kernel)
 private theorem good88_2 : Good 88 2 := joinGood 88 1 1 good88_1 good89_1
 private theorem good86_4 : Good 86 4 := joinGood 86 2 2 good86_2 good88_2
 private theorem good83_7 : Good 83 7 := joinGood 83 3 4 good83_3 good86_4
 private theorem good77_13 : Good 77 13 := joinGood 77 6 7 good77_6 good83_7
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good90_1 : Good 90 1 := oneGood 90 (show checkWords rowAt facLiteral wordBase b90 5760 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good91_1 : Good 91 1 := oneGood 91 (show checkWords rowAt facLiteral wordBase b91 5824 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good92_1 : Good 92 1 := oneGood 92 (show checkWords rowAt facLiteral wordBase b92 5888 64 = true by decide +kernel)
 private theorem good91_2 : Good 91 2 := joinGood 91 1 1 good91_1 good92_1
 private theorem good90_3 : Good 90 3 := joinGood 90 1 2 good90_1 good91_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good93_1 : Good 93 1 := oneGood 93 (show checkWords rowAt facLiteral wordBase b93 5952 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good94_1 : Good 94 1 := oneGood 94 (show checkWords rowAt facLiteral wordBase b94 6016 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good95_1 : Good 95 1 := oneGood 95 (show checkWords rowAt facLiteral wordBase b95 6080 64 = true by decide +kernel)
 private theorem good94_2 : Good 94 2 := joinGood 94 1 1 good94_1 good95_1
 private theorem good93_3 : Good 93 3 := joinGood 93 1 2 good93_1 good94_2
 private theorem good90_6 : Good 90 6 := joinGood 90 3 3 good90_3 good93_3
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good96_1 : Good 96 1 := oneGood 96 (show checkWords rowAt facLiteral wordBase b96 6144 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good97_1 : Good 97 1 := oneGood 97 (show checkWords rowAt facLiteral wordBase b97 6208 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good98_1 : Good 98 1 := oneGood 98 (show checkWords rowAt facLiteral wordBase b98 6272 64 = true by decide +kernel)
 private theorem good97_2 : Good 97 2 := joinGood 97 1 1 good97_1 good98_1
 private theorem good96_3 : Good 96 3 := joinGood 96 1 2 good96_1 good97_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good99_1 : Good 99 1 := oneGood 99 (show checkWords rowAt facLiteral wordBase b99 6336 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good100_1 : Good 100 1 := oneGood 100 (show checkWords rowAt facLiteral wordBase b100 6400 64 = true by decide +kernel)
 private theorem good99_2 : Good 99 2 := joinGood 99 1 1 good99_1 good100_1
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good101_1 : Good 101 1 := oneGood 101 (show checkWords rowAt facLiteral wordBase b101 6464 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good102_1 : Good 102 1 := oneGood 102 (show checkWords rowAt facLiteral wordBase b102 6528 64 = true by decide +kernel)
 private theorem good101_2 : Good 101 2 := joinGood 101 1 1 good101_1 good102_1
 private theorem good99_4 : Good 99 4 := joinGood 99 2 2 good99_2 good101_2
@@ -969,206 +767,102 @@ private theorem good90_13 : Good 90 13 := joinGood 90 6 7 good90_6 good96_7
 private theorem good77_26 : Good 77 26 := joinGood 77 13 13 good77_13 good90_13
 private theorem good51_52 : Good 51 52 := joinGood 51 26 26 good51_26 good77_26
 private theorem good0_103 : Good 0 103 := joinGood 0 51 52 good0_51 good51_52
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good103_1 : Good 103 1 := oneGood 103 (show checkWords rowAt facLiteral wordBase b103 6592 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good104_1 : Good 104 1 := oneGood 104 (show checkWords rowAt facLiteral wordBase b104 6656 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good105_1 : Good 105 1 := oneGood 105 (show checkWords rowAt facLiteral wordBase b105 6720 64 = true by decide +kernel)
 private theorem good104_2 : Good 104 2 := joinGood 104 1 1 good104_1 good105_1
 private theorem good103_3 : Good 103 3 := joinGood 103 1 2 good103_1 good104_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good106_1 : Good 106 1 := oneGood 106 (show checkWords rowAt facLiteral wordBase b106 6784 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good107_1 : Good 107 1 := oneGood 107 (show checkWords rowAt facLiteral wordBase b107 6848 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good108_1 : Good 108 1 := oneGood 108 (show checkWords rowAt facLiteral wordBase b108 6912 64 = true by decide +kernel)
 private theorem good107_2 : Good 107 2 := joinGood 107 1 1 good107_1 good108_1
 private theorem good106_3 : Good 106 3 := joinGood 106 1 2 good106_1 good107_2
 private theorem good103_6 : Good 103 6 := joinGood 103 3 3 good103_3 good106_3
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good109_1 : Good 109 1 := oneGood 109 (show checkWords rowAt facLiteral wordBase b109 6976 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good110_1 : Good 110 1 := oneGood 110 (show checkWords rowAt facLiteral wordBase b110 7040 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good111_1 : Good 111 1 := oneGood 111 (show checkWords rowAt facLiteral wordBase b111 7104 64 = true by decide +kernel)
 private theorem good110_2 : Good 110 2 := joinGood 110 1 1 good110_1 good111_1
 private theorem good109_3 : Good 109 3 := joinGood 109 1 2 good109_1 good110_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good112_1 : Good 112 1 := oneGood 112 (show checkWords rowAt facLiteral wordBase b112 7168 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good113_1 : Good 113 1 := oneGood 113 (show checkWords rowAt facLiteral wordBase b113 7232 64 = true by decide +kernel)
 private theorem good112_2 : Good 112 2 := joinGood 112 1 1 good112_1 good113_1
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good114_1 : Good 114 1 := oneGood 114 (show checkWords rowAt facLiteral wordBase b114 7296 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good115_1 : Good 115 1 := oneGood 115 (show checkWords rowAt facLiteral wordBase b115 7360 64 = true by decide +kernel)
 private theorem good114_2 : Good 114 2 := joinGood 114 1 1 good114_1 good115_1
 private theorem good112_4 : Good 112 4 := joinGood 112 2 2 good112_2 good114_2
 private theorem good109_7 : Good 109 7 := joinGood 109 3 4 good109_3 good112_4
 private theorem good103_13 : Good 103 13 := joinGood 103 6 7 good103_6 good109_7
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good116_1 : Good 116 1 := oneGood 116 (show checkWords rowAt facLiteral wordBase b116 7424 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good117_1 : Good 117 1 := oneGood 117 (show checkWords rowAt facLiteral wordBase b117 7488 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good118_1 : Good 118 1 := oneGood 118 (show checkWords rowAt facLiteral wordBase b118 7552 64 = true by decide +kernel)
 private theorem good117_2 : Good 117 2 := joinGood 117 1 1 good117_1 good118_1
 private theorem good116_3 : Good 116 3 := joinGood 116 1 2 good116_1 good117_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good119_1 : Good 119 1 := oneGood 119 (show checkWords rowAt facLiteral wordBase b119 7616 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good120_1 : Good 120 1 := oneGood 120 (show checkWords rowAt facLiteral wordBase b120 7680 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good121_1 : Good 121 1 := oneGood 121 (show checkWords rowAt facLiteral wordBase b121 7744 64 = true by decide +kernel)
 private theorem good120_2 : Good 120 2 := joinGood 120 1 1 good120_1 good121_1
 private theorem good119_3 : Good 119 3 := joinGood 119 1 2 good119_1 good120_2
 private theorem good116_6 : Good 116 6 := joinGood 116 3 3 good116_3 good119_3
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good122_1 : Good 122 1 := oneGood 122 (show checkWords rowAt facLiteral wordBase b122 7808 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good123_1 : Good 123 1 := oneGood 123 (show checkWords rowAt facLiteral wordBase b123 7872 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good124_1 : Good 124 1 := oneGood 124 (show checkWords rowAt facLiteral wordBase b124 7936 64 = true by decide +kernel)
 private theorem good123_2 : Good 123 2 := joinGood 123 1 1 good123_1 good124_1
 private theorem good122_3 : Good 122 3 := joinGood 122 1 2 good122_1 good123_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good125_1 : Good 125 1 := oneGood 125 (show checkWords rowAt facLiteral wordBase b125 8000 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good126_1 : Good 126 1 := oneGood 126 (show checkWords rowAt facLiteral wordBase b126 8064 64 = true by decide +kernel)
 private theorem good125_2 : Good 125 2 := joinGood 125 1 1 good125_1 good126_1
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good127_1 : Good 127 1 := oneGood 127 (show checkWords rowAt facLiteral wordBase b127 8128 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good128_1 : Good 128 1 := oneGood 128 (show checkWords rowAt facLiteral wordBase b128 8192 64 = true by decide +kernel)
 private theorem good127_2 : Good 127 2 := joinGood 127 1 1 good127_1 good128_1
 private theorem good125_4 : Good 125 4 := joinGood 125 2 2 good125_2 good127_2
 private theorem good122_7 : Good 122 7 := joinGood 122 3 4 good122_3 good125_4
 private theorem good116_13 : Good 116 13 := joinGood 116 6 7 good116_6 good122_7
 private theorem good103_26 : Good 103 26 := joinGood 103 13 13 good103_13 good116_13
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good129_1 : Good 129 1 := oneGood 129 (show checkWords rowAt facLiteral wordBase b129 8256 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good130_1 : Good 130 1 := oneGood 130 (show checkWords rowAt facLiteral wordBase b130 8320 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good131_1 : Good 131 1 := oneGood 131 (show checkWords rowAt facLiteral wordBase b131 8384 64 = true by decide +kernel)
 private theorem good130_2 : Good 130 2 := joinGood 130 1 1 good130_1 good131_1
 private theorem good129_3 : Good 129 3 := joinGood 129 1 2 good129_1 good130_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good132_1 : Good 132 1 := oneGood 132 (show checkWords rowAt facLiteral wordBase b132 8448 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good133_1 : Good 133 1 := oneGood 133 (show checkWords rowAt facLiteral wordBase b133 8512 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good134_1 : Good 134 1 := oneGood 134 (show checkWords rowAt facLiteral wordBase b134 8576 64 = true by decide +kernel)
 private theorem good133_2 : Good 133 2 := joinGood 133 1 1 good133_1 good134_1
 private theorem good132_3 : Good 132 3 := joinGood 132 1 2 good132_1 good133_2
 private theorem good129_6 : Good 129 6 := joinGood 129 3 3 good129_3 good132_3
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good135_1 : Good 135 1 := oneGood 135 (show checkWords rowAt facLiteral wordBase b135 8640 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good136_1 : Good 136 1 := oneGood 136 (show checkWords rowAt facLiteral wordBase b136 8704 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good137_1 : Good 137 1 := oneGood 137 (show checkWords rowAt facLiteral wordBase b137 8768 64 = true by decide +kernel)
 private theorem good136_2 : Good 136 2 := joinGood 136 1 1 good136_1 good137_1
 private theorem good135_3 : Good 135 3 := joinGood 135 1 2 good135_1 good136_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good138_1 : Good 138 1 := oneGood 138 (show checkWords rowAt facLiteral wordBase b138 8832 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good139_1 : Good 139 1 := oneGood 139 (show checkWords rowAt facLiteral wordBase b139 8896 64 = true by decide +kernel)
 private theorem good138_2 : Good 138 2 := joinGood 138 1 1 good138_1 good139_1
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good140_1 : Good 140 1 := oneGood 140 (show checkWords rowAt facLiteral wordBase b140 8960 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good141_1 : Good 141 1 := oneGood 141 (show checkWords rowAt facLiteral wordBase b141 9024 64 = true by decide +kernel)
 private theorem good140_2 : Good 140 2 := joinGood 140 1 1 good140_1 good141_1
 private theorem good138_4 : Good 138 4 := joinGood 138 2 2 good138_2 good140_2
 private theorem good135_7 : Good 135 7 := joinGood 135 3 4 good135_3 good138_4
 private theorem good129_13 : Good 129 13 := joinGood 129 6 7 good129_6 good135_7
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good142_1 : Good 142 1 := oneGood 142 (show checkWords rowAt facLiteral wordBase b142 9088 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good143_1 : Good 143 1 := oneGood 143 (show checkWords rowAt facLiteral wordBase b143 9152 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good144_1 : Good 144 1 := oneGood 144 (show checkWords rowAt facLiteral wordBase b144 9216 64 = true by decide +kernel)
 private theorem good143_2 : Good 143 2 := joinGood 143 1 1 good143_1 good144_1
 private theorem good142_3 : Good 142 3 := joinGood 142 1 2 good142_1 good143_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good145_1 : Good 145 1 := oneGood 145 (show checkWords rowAt facLiteral wordBase b145 9280 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good146_1 : Good 146 1 := oneGood 146 (show checkWords rowAt facLiteral wordBase b146 9344 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good147_1 : Good 147 1 := oneGood 147 (show checkWords rowAt facLiteral wordBase b147 9408 64 = true by decide +kernel)
 private theorem good146_2 : Good 146 2 := joinGood 146 1 1 good146_1 good147_1
 private theorem good145_3 : Good 145 3 := joinGood 145 1 2 good145_1 good146_2
 private theorem good142_6 : Good 142 6 := joinGood 142 3 3 good142_3 good145_3
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good148_1 : Good 148 1 := oneGood 148 (show checkWords rowAt facLiteral wordBase b148 9472 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good149_1 : Good 149 1 := oneGood 149 (show checkWords rowAt facLiteral wordBase b149 9536 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good150_1 : Good 150 1 := oneGood 150 (show checkWords rowAt facLiteral wordBase b150 9600 64 = true by decide +kernel)
 private theorem good149_2 : Good 149 2 := joinGood 149 1 1 good149_1 good150_1
 private theorem good148_3 : Good 148 3 := joinGood 148 1 2 good148_1 good149_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good151_1 : Good 151 1 := oneGood 151 (show checkWords rowAt facLiteral wordBase b151 9664 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good152_1 : Good 152 1 := oneGood 152 (show checkWords rowAt facLiteral wordBase b152 9728 64 = true by decide +kernel)
 private theorem good151_2 : Good 151 2 := joinGood 151 1 1 good151_1 good152_1
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good153_1 : Good 153 1 := oneGood 153 (show checkWords rowAt facLiteral wordBase b153 9792 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good154_1 : Good 154 1 := oneGood 154 (show checkWords rowAt facLiteral wordBase b154 9856 64 = true by decide +kernel)
 private theorem good153_2 : Good 153 2 := joinGood 153 1 1 good153_1 good154_1
 private theorem good151_4 : Good 151 4 := joinGood 151 2 2 good151_2 good153_2
@@ -1176,206 +870,102 @@ private theorem good148_7 : Good 148 7 := joinGood 148 3 4 good148_3 good151_4
 private theorem good142_13 : Good 142 13 := joinGood 142 6 7 good142_6 good148_7
 private theorem good129_26 : Good 129 26 := joinGood 129 13 13 good129_13 good142_13
 private theorem good103_52 : Good 103 52 := joinGood 103 26 26 good103_26 good129_26
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good155_1 : Good 155 1 := oneGood 155 (show checkWords rowAt facLiteral wordBase b155 9920 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good156_1 : Good 156 1 := oneGood 156 (show checkWords rowAt facLiteral wordBase b156 9984 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good157_1 : Good 157 1 := oneGood 157 (show checkWords rowAt facLiteral wordBase b157 10048 64 = true by decide +kernel)
 private theorem good156_2 : Good 156 2 := joinGood 156 1 1 good156_1 good157_1
 private theorem good155_3 : Good 155 3 := joinGood 155 1 2 good155_1 good156_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good158_1 : Good 158 1 := oneGood 158 (show checkWords rowAt facLiteral wordBase b158 10112 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good159_1 : Good 159 1 := oneGood 159 (show checkWords rowAt facLiteral wordBase b159 10176 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good160_1 : Good 160 1 := oneGood 160 (show checkWords rowAt facLiteral wordBase b160 10240 64 = true by decide +kernel)
 private theorem good159_2 : Good 159 2 := joinGood 159 1 1 good159_1 good160_1
 private theorem good158_3 : Good 158 3 := joinGood 158 1 2 good158_1 good159_2
 private theorem good155_6 : Good 155 6 := joinGood 155 3 3 good155_3 good158_3
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good161_1 : Good 161 1 := oneGood 161 (show checkWords rowAt facLiteral wordBase b161 10304 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good162_1 : Good 162 1 := oneGood 162 (show checkWords rowAt facLiteral wordBase b162 10368 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good163_1 : Good 163 1 := oneGood 163 (show checkWords rowAt facLiteral wordBase b163 10432 64 = true by decide +kernel)
 private theorem good162_2 : Good 162 2 := joinGood 162 1 1 good162_1 good163_1
 private theorem good161_3 : Good 161 3 := joinGood 161 1 2 good161_1 good162_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good164_1 : Good 164 1 := oneGood 164 (show checkWords rowAt facLiteral wordBase b164 10496 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good165_1 : Good 165 1 := oneGood 165 (show checkWords rowAt facLiteral wordBase b165 10560 64 = true by decide +kernel)
 private theorem good164_2 : Good 164 2 := joinGood 164 1 1 good164_1 good165_1
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good166_1 : Good 166 1 := oneGood 166 (show checkWords rowAt facLiteral wordBase b166 10624 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good167_1 : Good 167 1 := oneGood 167 (show checkWords rowAt facLiteral wordBase b167 10688 64 = true by decide +kernel)
 private theorem good166_2 : Good 166 2 := joinGood 166 1 1 good166_1 good167_1
 private theorem good164_4 : Good 164 4 := joinGood 164 2 2 good164_2 good166_2
 private theorem good161_7 : Good 161 7 := joinGood 161 3 4 good161_3 good164_4
 private theorem good155_13 : Good 155 13 := joinGood 155 6 7 good155_6 good161_7
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good168_1 : Good 168 1 := oneGood 168 (show checkWords rowAt facLiteral wordBase b168 10752 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good169_1 : Good 169 1 := oneGood 169 (show checkWords rowAt facLiteral wordBase b169 10816 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good170_1 : Good 170 1 := oneGood 170 (show checkWords rowAt facLiteral wordBase b170 10880 64 = true by decide +kernel)
 private theorem good169_2 : Good 169 2 := joinGood 169 1 1 good169_1 good170_1
 private theorem good168_3 : Good 168 3 := joinGood 168 1 2 good168_1 good169_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good171_1 : Good 171 1 := oneGood 171 (show checkWords rowAt facLiteral wordBase b171 10944 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good172_1 : Good 172 1 := oneGood 172 (show checkWords rowAt facLiteral wordBase b172 11008 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good173_1 : Good 173 1 := oneGood 173 (show checkWords rowAt facLiteral wordBase b173 11072 64 = true by decide +kernel)
 private theorem good172_2 : Good 172 2 := joinGood 172 1 1 good172_1 good173_1
 private theorem good171_3 : Good 171 3 := joinGood 171 1 2 good171_1 good172_2
 private theorem good168_6 : Good 168 6 := joinGood 168 3 3 good168_3 good171_3
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good174_1 : Good 174 1 := oneGood 174 (show checkWords rowAt facLiteral wordBase b174 11136 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good175_1 : Good 175 1 := oneGood 175 (show checkWords rowAt facLiteral wordBase b175 11200 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good176_1 : Good 176 1 := oneGood 176 (show checkWords rowAt facLiteral wordBase b176 11264 64 = true by decide +kernel)
 private theorem good175_2 : Good 175 2 := joinGood 175 1 1 good175_1 good176_1
 private theorem good174_3 : Good 174 3 := joinGood 174 1 2 good174_1 good175_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good177_1 : Good 177 1 := oneGood 177 (show checkWords rowAt facLiteral wordBase b177 11328 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good178_1 : Good 178 1 := oneGood 178 (show checkWords rowAt facLiteral wordBase b178 11392 64 = true by decide +kernel)
 private theorem good177_2 : Good 177 2 := joinGood 177 1 1 good177_1 good178_1
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good179_1 : Good 179 1 := oneGood 179 (show checkWords rowAt facLiteral wordBase b179 11456 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good180_1 : Good 180 1 := oneGood 180 (show checkWords rowAt facLiteral wordBase b180 11520 64 = true by decide +kernel)
 private theorem good179_2 : Good 179 2 := joinGood 179 1 1 good179_1 good180_1
 private theorem good177_4 : Good 177 4 := joinGood 177 2 2 good177_2 good179_2
 private theorem good174_7 : Good 174 7 := joinGood 174 3 4 good174_3 good177_4
 private theorem good168_13 : Good 168 13 := joinGood 168 6 7 good168_6 good174_7
 private theorem good155_26 : Good 155 26 := joinGood 155 13 13 good155_13 good168_13
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good181_1 : Good 181 1 := oneGood 181 (show checkWords rowAt facLiteral wordBase b181 11584 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good182_1 : Good 182 1 := oneGood 182 (show checkWords rowAt facLiteral wordBase b182 11648 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good183_1 : Good 183 1 := oneGood 183 (show checkWords rowAt facLiteral wordBase b183 11712 64 = true by decide +kernel)
 private theorem good182_2 : Good 182 2 := joinGood 182 1 1 good182_1 good183_1
 private theorem good181_3 : Good 181 3 := joinGood 181 1 2 good181_1 good182_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good184_1 : Good 184 1 := oneGood 184 (show checkWords rowAt facLiteral wordBase b184 11776 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good185_1 : Good 185 1 := oneGood 185 (show checkWords rowAt facLiteral wordBase b185 11840 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good186_1 : Good 186 1 := oneGood 186 (show checkWords rowAt facLiteral wordBase b186 11904 64 = true by decide +kernel)
 private theorem good185_2 : Good 185 2 := joinGood 185 1 1 good185_1 good186_1
 private theorem good184_3 : Good 184 3 := joinGood 184 1 2 good184_1 good185_2
 private theorem good181_6 : Good 181 6 := joinGood 181 3 3 good181_3 good184_3
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good187_1 : Good 187 1 := oneGood 187 (show checkWords rowAt facLiteral wordBase b187 11968 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good188_1 : Good 188 1 := oneGood 188 (show checkWords rowAt facLiteral wordBase b188 12032 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good189_1 : Good 189 1 := oneGood 189 (show checkWords rowAt facLiteral wordBase b189 12096 64 = true by decide +kernel)
 private theorem good188_2 : Good 188 2 := joinGood 188 1 1 good188_1 good189_1
 private theorem good187_3 : Good 187 3 := joinGood 187 1 2 good187_1 good188_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good190_1 : Good 190 1 := oneGood 190 (show checkWords rowAt facLiteral wordBase b190 12160 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good191_1 : Good 191 1 := oneGood 191 (show checkWords rowAt facLiteral wordBase b191 12224 64 = true by decide +kernel)
 private theorem good190_2 : Good 190 2 := joinGood 190 1 1 good190_1 good191_1
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good192_1 : Good 192 1 := oneGood 192 (show checkWords rowAt facLiteral wordBase b192 12288 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good193_1 : Good 193 1 := oneGood 193 (show checkWords rowAt facLiteral wordBase b193 12352 64 = true by decide +kernel)
 private theorem good192_2 : Good 192 2 := joinGood 192 1 1 good192_1 good193_1
 private theorem good190_4 : Good 190 4 := joinGood 190 2 2 good190_2 good192_2
 private theorem good187_7 : Good 187 7 := joinGood 187 3 4 good187_3 good190_4
 private theorem good181_13 : Good 181 13 := joinGood 181 6 7 good181_6 good187_7
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good194_1 : Good 194 1 := oneGood 194 (show checkWords rowAt facLiteral wordBase b194 12416 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good195_1 : Good 195 1 := oneGood 195 (show checkWords rowAt facLiteral wordBase b195 12480 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good196_1 : Good 196 1 := oneGood 196 (show checkWords rowAt facLiteral wordBase b196 12544 64 = true by decide +kernel)
 private theorem good195_2 : Good 195 2 := joinGood 195 1 1 good195_1 good196_1
 private theorem good194_3 : Good 194 3 := joinGood 194 1 2 good194_1 good195_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good197_1 : Good 197 1 := oneGood 197 (show checkWords rowAt facLiteral wordBase b197 12608 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good198_1 : Good 198 1 := oneGood 198 (show checkWords rowAt facLiteral wordBase b198 12672 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good199_1 : Good 199 1 := oneGood 199 (show checkWords rowAt facLiteral wordBase b199 12736 64 = true by decide +kernel)
 private theorem good198_2 : Good 198 2 := joinGood 198 1 1 good198_1 good199_1
 private theorem good197_3 : Good 197 3 := joinGood 197 1 2 good197_1 good198_2
 private theorem good194_6 : Good 194 6 := joinGood 194 3 3 good194_3 good197_3
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good200_1 : Good 200 1 := oneGood 200 (show checkWords rowAt facLiteral wordBase b200 12800 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good201_1 : Good 201 1 := oneGood 201 (show checkWords rowAt facLiteral wordBase b201 12864 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good202_1 : Good 202 1 := oneGood 202 (show checkWords rowAt facLiteral wordBase b202 12928 64 = true by decide +kernel)
 private theorem good201_2 : Good 201 2 := joinGood 201 1 1 good201_1 good202_1
 private theorem good200_3 : Good 200 3 := joinGood 200 1 2 good200_1 good201_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good203_1 : Good 203 1 := oneGood 203 (show checkWords rowAt facLiteral wordBase b203 12992 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good204_1 : Good 204 1 := oneGood 204 (show checkWords rowAt facLiteral wordBase b204 13056 64 = true by decide +kernel)
 private theorem good203_2 : Good 203 2 := joinGood 203 1 1 good203_1 good204_1
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good205_1 : Good 205 1 := oneGood 205 (show checkWords rowAt facLiteral wordBase b205 13120 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good206_1 : Good 206 1 := oneGood 206 (show checkWords rowAt facLiteral wordBase b206 13184 64 = true by decide +kernel)
 private theorem good205_2 : Good 205 2 := joinGood 205 1 1 good205_1 good206_1
 private theorem good203_4 : Good 203 4 := joinGood 203 2 2 good203_2 good205_2
@@ -1385,206 +975,102 @@ private theorem good181_26 : Good 181 26 := joinGood 181 13 13 good181_13 good19
 private theorem good155_52 : Good 155 52 := joinGood 155 26 26 good155_26 good181_26
 private theorem good103_104 : Good 103 104 := joinGood 103 52 52 good103_52 good155_52
 private theorem good0_207 : Good 0 207 := joinGood 0 103 104 good0_103 good103_104
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good207_1 : Good 207 1 := oneGood 207 (show checkWords rowAt facLiteral wordBase b207 13248 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good208_1 : Good 208 1 := oneGood 208 (show checkWords rowAt facLiteral wordBase b208 13312 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good209_1 : Good 209 1 := oneGood 209 (show checkWords rowAt facLiteral wordBase b209 13376 64 = true by decide +kernel)
 private theorem good208_2 : Good 208 2 := joinGood 208 1 1 good208_1 good209_1
 private theorem good207_3 : Good 207 3 := joinGood 207 1 2 good207_1 good208_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good210_1 : Good 210 1 := oneGood 210 (show checkWords rowAt facLiteral wordBase b210 13440 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good211_1 : Good 211 1 := oneGood 211 (show checkWords rowAt facLiteral wordBase b211 13504 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good212_1 : Good 212 1 := oneGood 212 (show checkWords rowAt facLiteral wordBase b212 13568 64 = true by decide +kernel)
 private theorem good211_2 : Good 211 2 := joinGood 211 1 1 good211_1 good212_1
 private theorem good210_3 : Good 210 3 := joinGood 210 1 2 good210_1 good211_2
 private theorem good207_6 : Good 207 6 := joinGood 207 3 3 good207_3 good210_3
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good213_1 : Good 213 1 := oneGood 213 (show checkWords rowAt facLiteral wordBase b213 13632 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good214_1 : Good 214 1 := oneGood 214 (show checkWords rowAt facLiteral wordBase b214 13696 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good215_1 : Good 215 1 := oneGood 215 (show checkWords rowAt facLiteral wordBase b215 13760 64 = true by decide +kernel)
 private theorem good214_2 : Good 214 2 := joinGood 214 1 1 good214_1 good215_1
 private theorem good213_3 : Good 213 3 := joinGood 213 1 2 good213_1 good214_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good216_1 : Good 216 1 := oneGood 216 (show checkWords rowAt facLiteral wordBase b216 13824 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good217_1 : Good 217 1 := oneGood 217 (show checkWords rowAt facLiteral wordBase b217 13888 64 = true by decide +kernel)
 private theorem good216_2 : Good 216 2 := joinGood 216 1 1 good216_1 good217_1
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good218_1 : Good 218 1 := oneGood 218 (show checkWords rowAt facLiteral wordBase b218 13952 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good219_1 : Good 219 1 := oneGood 219 (show checkWords rowAt facLiteral wordBase b219 14016 64 = true by decide +kernel)
 private theorem good218_2 : Good 218 2 := joinGood 218 1 1 good218_1 good219_1
 private theorem good216_4 : Good 216 4 := joinGood 216 2 2 good216_2 good218_2
 private theorem good213_7 : Good 213 7 := joinGood 213 3 4 good213_3 good216_4
 private theorem good207_13 : Good 207 13 := joinGood 207 6 7 good207_6 good213_7
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good220_1 : Good 220 1 := oneGood 220 (show checkWords rowAt facLiteral wordBase b220 14080 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good221_1 : Good 221 1 := oneGood 221 (show checkWords rowAt facLiteral wordBase b221 14144 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good222_1 : Good 222 1 := oneGood 222 (show checkWords rowAt facLiteral wordBase b222 14208 64 = true by decide +kernel)
 private theorem good221_2 : Good 221 2 := joinGood 221 1 1 good221_1 good222_1
 private theorem good220_3 : Good 220 3 := joinGood 220 1 2 good220_1 good221_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good223_1 : Good 223 1 := oneGood 223 (show checkWords rowAt facLiteral wordBase b223 14272 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good224_1 : Good 224 1 := oneGood 224 (show checkWords rowAt facLiteral wordBase b224 14336 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good225_1 : Good 225 1 := oneGood 225 (show checkWords rowAt facLiteral wordBase b225 14400 64 = true by decide +kernel)
 private theorem good224_2 : Good 224 2 := joinGood 224 1 1 good224_1 good225_1
 private theorem good223_3 : Good 223 3 := joinGood 223 1 2 good223_1 good224_2
 private theorem good220_6 : Good 220 6 := joinGood 220 3 3 good220_3 good223_3
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good226_1 : Good 226 1 := oneGood 226 (show checkWords rowAt facLiteral wordBase b226 14464 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good227_1 : Good 227 1 := oneGood 227 (show checkWords rowAt facLiteral wordBase b227 14528 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good228_1 : Good 228 1 := oneGood 228 (show checkWords rowAt facLiteral wordBase b228 14592 64 = true by decide +kernel)
 private theorem good227_2 : Good 227 2 := joinGood 227 1 1 good227_1 good228_1
 private theorem good226_3 : Good 226 3 := joinGood 226 1 2 good226_1 good227_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good229_1 : Good 229 1 := oneGood 229 (show checkWords rowAt facLiteral wordBase b229 14656 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good230_1 : Good 230 1 := oneGood 230 (show checkWords rowAt facLiteral wordBase b230 14720 64 = true by decide +kernel)
 private theorem good229_2 : Good 229 2 := joinGood 229 1 1 good229_1 good230_1
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good231_1 : Good 231 1 := oneGood 231 (show checkWords rowAt facLiteral wordBase b231 14784 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good232_1 : Good 232 1 := oneGood 232 (show checkWords rowAt facLiteral wordBase b232 14848 64 = true by decide +kernel)
 private theorem good231_2 : Good 231 2 := joinGood 231 1 1 good231_1 good232_1
 private theorem good229_4 : Good 229 4 := joinGood 229 2 2 good229_2 good231_2
 private theorem good226_7 : Good 226 7 := joinGood 226 3 4 good226_3 good229_4
 private theorem good220_13 : Good 220 13 := joinGood 220 6 7 good220_6 good226_7
 private theorem good207_26 : Good 207 26 := joinGood 207 13 13 good207_13 good220_13
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good233_1 : Good 233 1 := oneGood 233 (show checkWords rowAt facLiteral wordBase b233 14912 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good234_1 : Good 234 1 := oneGood 234 (show checkWords rowAt facLiteral wordBase b234 14976 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good235_1 : Good 235 1 := oneGood 235 (show checkWords rowAt facLiteral wordBase b235 15040 64 = true by decide +kernel)
 private theorem good234_2 : Good 234 2 := joinGood 234 1 1 good234_1 good235_1
 private theorem good233_3 : Good 233 3 := joinGood 233 1 2 good233_1 good234_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good236_1 : Good 236 1 := oneGood 236 (show checkWords rowAt facLiteral wordBase b236 15104 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good237_1 : Good 237 1 := oneGood 237 (show checkWords rowAt facLiteral wordBase b237 15168 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good238_1 : Good 238 1 := oneGood 238 (show checkWords rowAt facLiteral wordBase b238 15232 64 = true by decide +kernel)
 private theorem good237_2 : Good 237 2 := joinGood 237 1 1 good237_1 good238_1
 private theorem good236_3 : Good 236 3 := joinGood 236 1 2 good236_1 good237_2
 private theorem good233_6 : Good 233 6 := joinGood 233 3 3 good233_3 good236_3
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good239_1 : Good 239 1 := oneGood 239 (show checkWords rowAt facLiteral wordBase b239 15296 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good240_1 : Good 240 1 := oneGood 240 (show checkWords rowAt facLiteral wordBase b240 15360 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good241_1 : Good 241 1 := oneGood 241 (show checkWords rowAt facLiteral wordBase b241 15424 64 = true by decide +kernel)
 private theorem good240_2 : Good 240 2 := joinGood 240 1 1 good240_1 good241_1
 private theorem good239_3 : Good 239 3 := joinGood 239 1 2 good239_1 good240_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good242_1 : Good 242 1 := oneGood 242 (show checkWords rowAt facLiteral wordBase b242 15488 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good243_1 : Good 243 1 := oneGood 243 (show checkWords rowAt facLiteral wordBase b243 15552 64 = true by decide +kernel)
 private theorem good242_2 : Good 242 2 := joinGood 242 1 1 good242_1 good243_1
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good244_1 : Good 244 1 := oneGood 244 (show checkWords rowAt facLiteral wordBase b244 15616 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good245_1 : Good 245 1 := oneGood 245 (show checkWords rowAt facLiteral wordBase b245 15680 64 = true by decide +kernel)
 private theorem good244_2 : Good 244 2 := joinGood 244 1 1 good244_1 good245_1
 private theorem good242_4 : Good 242 4 := joinGood 242 2 2 good242_2 good244_2
 private theorem good239_7 : Good 239 7 := joinGood 239 3 4 good239_3 good242_4
 private theorem good233_13 : Good 233 13 := joinGood 233 6 7 good233_6 good239_7
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good246_1 : Good 246 1 := oneGood 246 (show checkWords rowAt facLiteral wordBase b246 15744 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good247_1 : Good 247 1 := oneGood 247 (show checkWords rowAt facLiteral wordBase b247 15808 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good248_1 : Good 248 1 := oneGood 248 (show checkWords rowAt facLiteral wordBase b248 15872 64 = true by decide +kernel)
 private theorem good247_2 : Good 247 2 := joinGood 247 1 1 good247_1 good248_1
 private theorem good246_3 : Good 246 3 := joinGood 246 1 2 good246_1 good247_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good249_1 : Good 249 1 := oneGood 249 (show checkWords rowAt facLiteral wordBase b249 15936 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good250_1 : Good 250 1 := oneGood 250 (show checkWords rowAt facLiteral wordBase b250 16000 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good251_1 : Good 251 1 := oneGood 251 (show checkWords rowAt facLiteral wordBase b251 16064 64 = true by decide +kernel)
 private theorem good250_2 : Good 250 2 := joinGood 250 1 1 good250_1 good251_1
 private theorem good249_3 : Good 249 3 := joinGood 249 1 2 good249_1 good250_2
 private theorem good246_6 : Good 246 6 := joinGood 246 3 3 good246_3 good249_3
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good252_1 : Good 252 1 := oneGood 252 (show checkWords rowAt facLiteral wordBase b252 16128 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good253_1 : Good 253 1 := oneGood 253 (show checkWords rowAt facLiteral wordBase b253 16192 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good254_1 : Good 254 1 := oneGood 254 (show checkWords rowAt facLiteral wordBase b254 16256 64 = true by decide +kernel)
 private theorem good253_2 : Good 253 2 := joinGood 253 1 1 good253_1 good254_1
 private theorem good252_3 : Good 252 3 := joinGood 252 1 2 good252_1 good253_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good255_1 : Good 255 1 := oneGood 255 (show checkWords rowAt facLiteral wordBase b255 16320 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good256_1 : Good 256 1 := oneGood 256 (show checkWords rowAt facLiteral wordBase b256 16384 64 = true by decide +kernel)
 private theorem good255_2 : Good 255 2 := joinGood 255 1 1 good255_1 good256_1
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good257_1 : Good 257 1 := oneGood 257 (show checkWords rowAt facLiteral wordBase b257 16448 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good258_1 : Good 258 1 := oneGood 258 (show checkWords rowAt facLiteral wordBase b258 16512 64 = true by decide +kernel)
 private theorem good257_2 : Good 257 2 := joinGood 257 1 1 good257_1 good258_1
 private theorem good255_4 : Good 255 4 := joinGood 255 2 2 good255_2 good257_2
@@ -1592,206 +1078,102 @@ private theorem good252_7 : Good 252 7 := joinGood 252 3 4 good252_3 good255_4
 private theorem good246_13 : Good 246 13 := joinGood 246 6 7 good246_6 good252_7
 private theorem good233_26 : Good 233 26 := joinGood 233 13 13 good233_13 good246_13
 private theorem good207_52 : Good 207 52 := joinGood 207 26 26 good207_26 good233_26
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good259_1 : Good 259 1 := oneGood 259 (show checkWords rowAt facLiteral wordBase b259 16576 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good260_1 : Good 260 1 := oneGood 260 (show checkWords rowAt facLiteral wordBase b260 16640 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good261_1 : Good 261 1 := oneGood 261 (show checkWords rowAt facLiteral wordBase b261 16704 64 = true by decide +kernel)
 private theorem good260_2 : Good 260 2 := joinGood 260 1 1 good260_1 good261_1
 private theorem good259_3 : Good 259 3 := joinGood 259 1 2 good259_1 good260_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good262_1 : Good 262 1 := oneGood 262 (show checkWords rowAt facLiteral wordBase b262 16768 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good263_1 : Good 263 1 := oneGood 263 (show checkWords rowAt facLiteral wordBase b263 16832 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good264_1 : Good 264 1 := oneGood 264 (show checkWords rowAt facLiteral wordBase b264 16896 64 = true by decide +kernel)
 private theorem good263_2 : Good 263 2 := joinGood 263 1 1 good263_1 good264_1
 private theorem good262_3 : Good 262 3 := joinGood 262 1 2 good262_1 good263_2
 private theorem good259_6 : Good 259 6 := joinGood 259 3 3 good259_3 good262_3
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good265_1 : Good 265 1 := oneGood 265 (show checkWords rowAt facLiteral wordBase b265 16960 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good266_1 : Good 266 1 := oneGood 266 (show checkWords rowAt facLiteral wordBase b266 17024 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good267_1 : Good 267 1 := oneGood 267 (show checkWords rowAt facLiteral wordBase b267 17088 64 = true by decide +kernel)
 private theorem good266_2 : Good 266 2 := joinGood 266 1 1 good266_1 good267_1
 private theorem good265_3 : Good 265 3 := joinGood 265 1 2 good265_1 good266_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good268_1 : Good 268 1 := oneGood 268 (show checkWords rowAt facLiteral wordBase b268 17152 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good269_1 : Good 269 1 := oneGood 269 (show checkWords rowAt facLiteral wordBase b269 17216 64 = true by decide +kernel)
 private theorem good268_2 : Good 268 2 := joinGood 268 1 1 good268_1 good269_1
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good270_1 : Good 270 1 := oneGood 270 (show checkWords rowAt facLiteral wordBase b270 17280 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good271_1 : Good 271 1 := oneGood 271 (show checkWords rowAt facLiteral wordBase b271 17344 64 = true by decide +kernel)
 private theorem good270_2 : Good 270 2 := joinGood 270 1 1 good270_1 good271_1
 private theorem good268_4 : Good 268 4 := joinGood 268 2 2 good268_2 good270_2
 private theorem good265_7 : Good 265 7 := joinGood 265 3 4 good265_3 good268_4
 private theorem good259_13 : Good 259 13 := joinGood 259 6 7 good259_6 good265_7
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good272_1 : Good 272 1 := oneGood 272 (show checkWords rowAt facLiteral wordBase b272 17408 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good273_1 : Good 273 1 := oneGood 273 (show checkWords rowAt facLiteral wordBase b273 17472 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good274_1 : Good 274 1 := oneGood 274 (show checkWords rowAt facLiteral wordBase b274 17536 64 = true by decide +kernel)
 private theorem good273_2 : Good 273 2 := joinGood 273 1 1 good273_1 good274_1
 private theorem good272_3 : Good 272 3 := joinGood 272 1 2 good272_1 good273_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good275_1 : Good 275 1 := oneGood 275 (show checkWords rowAt facLiteral wordBase b275 17600 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good276_1 : Good 276 1 := oneGood 276 (show checkWords rowAt facLiteral wordBase b276 17664 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good277_1 : Good 277 1 := oneGood 277 (show checkWords rowAt facLiteral wordBase b277 17728 64 = true by decide +kernel)
 private theorem good276_2 : Good 276 2 := joinGood 276 1 1 good276_1 good277_1
 private theorem good275_3 : Good 275 3 := joinGood 275 1 2 good275_1 good276_2
 private theorem good272_6 : Good 272 6 := joinGood 272 3 3 good272_3 good275_3
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good278_1 : Good 278 1 := oneGood 278 (show checkWords rowAt facLiteral wordBase b278 17792 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good279_1 : Good 279 1 := oneGood 279 (show checkWords rowAt facLiteral wordBase b279 17856 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good280_1 : Good 280 1 := oneGood 280 (show checkWords rowAt facLiteral wordBase b280 17920 64 = true by decide +kernel)
 private theorem good279_2 : Good 279 2 := joinGood 279 1 1 good279_1 good280_1
 private theorem good278_3 : Good 278 3 := joinGood 278 1 2 good278_1 good279_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good281_1 : Good 281 1 := oneGood 281 (show checkWords rowAt facLiteral wordBase b281 17984 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good282_1 : Good 282 1 := oneGood 282 (show checkWords rowAt facLiteral wordBase b282 18048 64 = true by decide +kernel)
 private theorem good281_2 : Good 281 2 := joinGood 281 1 1 good281_1 good282_1
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good283_1 : Good 283 1 := oneGood 283 (show checkWords rowAt facLiteral wordBase b283 18112 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good284_1 : Good 284 1 := oneGood 284 (show checkWords rowAt facLiteral wordBase b284 18176 64 = true by decide +kernel)
 private theorem good283_2 : Good 283 2 := joinGood 283 1 1 good283_1 good284_1
 private theorem good281_4 : Good 281 4 := joinGood 281 2 2 good281_2 good283_2
 private theorem good278_7 : Good 278 7 := joinGood 278 3 4 good278_3 good281_4
 private theorem good272_13 : Good 272 13 := joinGood 272 6 7 good272_6 good278_7
 private theorem good259_26 : Good 259 26 := joinGood 259 13 13 good259_13 good272_13
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good285_1 : Good 285 1 := oneGood 285 (show checkWords rowAt facLiteral wordBase b285 18240 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good286_1 : Good 286 1 := oneGood 286 (show checkWords rowAt facLiteral wordBase b286 18304 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good287_1 : Good 287 1 := oneGood 287 (show checkWords rowAt facLiteral wordBase b287 18368 64 = true by decide +kernel)
 private theorem good286_2 : Good 286 2 := joinGood 286 1 1 good286_1 good287_1
 private theorem good285_3 : Good 285 3 := joinGood 285 1 2 good285_1 good286_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good288_1 : Good 288 1 := oneGood 288 (show checkWords rowAt facLiteral wordBase b288 18432 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good289_1 : Good 289 1 := oneGood 289 (show checkWords rowAt facLiteral wordBase b289 18496 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good290_1 : Good 290 1 := oneGood 290 (show checkWords rowAt facLiteral wordBase b290 18560 64 = true by decide +kernel)
 private theorem good289_2 : Good 289 2 := joinGood 289 1 1 good289_1 good290_1
 private theorem good288_3 : Good 288 3 := joinGood 288 1 2 good288_1 good289_2
 private theorem good285_6 : Good 285 6 := joinGood 285 3 3 good285_3 good288_3
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good291_1 : Good 291 1 := oneGood 291 (show checkWords rowAt facLiteral wordBase b291 18624 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good292_1 : Good 292 1 := oneGood 292 (show checkWords rowAt facLiteral wordBase b292 18688 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good293_1 : Good 293 1 := oneGood 293 (show checkWords rowAt facLiteral wordBase b293 18752 64 = true by decide +kernel)
 private theorem good292_2 : Good 292 2 := joinGood 292 1 1 good292_1 good293_1
 private theorem good291_3 : Good 291 3 := joinGood 291 1 2 good291_1 good292_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good294_1 : Good 294 1 := oneGood 294 (show checkWords rowAt facLiteral wordBase b294 18816 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good295_1 : Good 295 1 := oneGood 295 (show checkWords rowAt facLiteral wordBase b295 18880 64 = true by decide +kernel)
 private theorem good294_2 : Good 294 2 := joinGood 294 1 1 good294_1 good295_1
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good296_1 : Good 296 1 := oneGood 296 (show checkWords rowAt facLiteral wordBase b296 18944 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good297_1 : Good 297 1 := oneGood 297 (show checkWords rowAt facLiteral wordBase b297 19008 64 = true by decide +kernel)
 private theorem good296_2 : Good 296 2 := joinGood 296 1 1 good296_1 good297_1
 private theorem good294_4 : Good 294 4 := joinGood 294 2 2 good294_2 good296_2
 private theorem good291_7 : Good 291 7 := joinGood 291 3 4 good291_3 good294_4
 private theorem good285_13 : Good 285 13 := joinGood 285 6 7 good285_6 good291_7
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good298_1 : Good 298 1 := oneGood 298 (show checkWords rowAt facLiteral wordBase b298 19072 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good299_1 : Good 299 1 := oneGood 299 (show checkWords rowAt facLiteral wordBase b299 19136 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good300_1 : Good 300 1 := oneGood 300 (show checkWords rowAt facLiteral wordBase b300 19200 64 = true by decide +kernel)
 private theorem good299_2 : Good 299 2 := joinGood 299 1 1 good299_1 good300_1
 private theorem good298_3 : Good 298 3 := joinGood 298 1 2 good298_1 good299_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good301_1 : Good 301 1 := oneGood 301 (show checkWords rowAt facLiteral wordBase b301 19264 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good302_1 : Good 302 1 := oneGood 302 (show checkWords rowAt facLiteral wordBase b302 19328 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good303_1 : Good 303 1 := oneGood 303 (show checkWords rowAt facLiteral wordBase b303 19392 64 = true by decide +kernel)
 private theorem good302_2 : Good 302 2 := joinGood 302 1 1 good302_1 good303_1
 private theorem good301_3 : Good 301 3 := joinGood 301 1 2 good301_1 good302_2
 private theorem good298_6 : Good 298 6 := joinGood 298 3 3 good298_3 good301_3
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good304_1 : Good 304 1 := oneGood 304 (show checkWords rowAt facLiteral wordBase b304 19456 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good305_1 : Good 305 1 := oneGood 305 (show checkWords rowAt facLiteral wordBase b305 19520 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good306_1 : Good 306 1 := oneGood 306 (show checkWords rowAt facLiteral wordBase b306 19584 64 = true by decide +kernel)
 private theorem good305_2 : Good 305 2 := joinGood 305 1 1 good305_1 good306_1
 private theorem good304_3 : Good 304 3 := joinGood 304 1 2 good304_1 good305_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good307_1 : Good 307 1 := oneGood 307 (show checkWords rowAt facLiteral wordBase b307 19648 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good308_1 : Good 308 1 := oneGood 308 (show checkWords rowAt facLiteral wordBase b308 19712 64 = true by decide +kernel)
 private theorem good307_2 : Good 307 2 := joinGood 307 1 1 good307_1 good308_1
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good309_1 : Good 309 1 := oneGood 309 (show checkWords rowAt facLiteral wordBase b309 19776 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good310_1 : Good 310 1 := oneGood 310 (show checkWords rowAt facLiteral wordBase b310 19840 64 = true by decide +kernel)
 private theorem good309_2 : Good 309 2 := joinGood 309 1 1 good309_1 good310_1
 private theorem good307_4 : Good 307 4 := joinGood 307 2 2 good307_2 good309_2
@@ -1800,206 +1182,102 @@ private theorem good298_13 : Good 298 13 := joinGood 298 6 7 good298_6 good304_7
 private theorem good285_26 : Good 285 26 := joinGood 285 13 13 good285_13 good298_13
 private theorem good259_52 : Good 259 52 := joinGood 259 26 26 good259_26 good285_26
 private theorem good207_104 : Good 207 104 := joinGood 207 52 52 good207_52 good259_52
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good311_1 : Good 311 1 := oneGood 311 (show checkWords rowAt facLiteral wordBase b311 19904 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good312_1 : Good 312 1 := oneGood 312 (show checkWords rowAt facLiteral wordBase b312 19968 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good313_1 : Good 313 1 := oneGood 313 (show checkWords rowAt facLiteral wordBase b313 20032 64 = true by decide +kernel)
 private theorem good312_2 : Good 312 2 := joinGood 312 1 1 good312_1 good313_1
 private theorem good311_3 : Good 311 3 := joinGood 311 1 2 good311_1 good312_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good314_1 : Good 314 1 := oneGood 314 (show checkWords rowAt facLiteral wordBase b314 20096 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good315_1 : Good 315 1 := oneGood 315 (show checkWords rowAt facLiteral wordBase b315 20160 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good316_1 : Good 316 1 := oneGood 316 (show checkWords rowAt facLiteral wordBase b316 20224 64 = true by decide +kernel)
 private theorem good315_2 : Good 315 2 := joinGood 315 1 1 good315_1 good316_1
 private theorem good314_3 : Good 314 3 := joinGood 314 1 2 good314_1 good315_2
 private theorem good311_6 : Good 311 6 := joinGood 311 3 3 good311_3 good314_3
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good317_1 : Good 317 1 := oneGood 317 (show checkWords rowAt facLiteral wordBase b317 20288 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good318_1 : Good 318 1 := oneGood 318 (show checkWords rowAt facLiteral wordBase b318 20352 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good319_1 : Good 319 1 := oneGood 319 (show checkWords rowAt facLiteral wordBase b319 20416 64 = true by decide +kernel)
 private theorem good318_2 : Good 318 2 := joinGood 318 1 1 good318_1 good319_1
 private theorem good317_3 : Good 317 3 := joinGood 317 1 2 good317_1 good318_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good320_1 : Good 320 1 := oneGood 320 (show checkWords rowAt facLiteral wordBase b320 20480 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good321_1 : Good 321 1 := oneGood 321 (show checkWords rowAt facLiteral wordBase b321 20544 64 = true by decide +kernel)
 private theorem good320_2 : Good 320 2 := joinGood 320 1 1 good320_1 good321_1
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good322_1 : Good 322 1 := oneGood 322 (show checkWords rowAt facLiteral wordBase b322 20608 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good323_1 : Good 323 1 := oneGood 323 (show checkWords rowAt facLiteral wordBase b323 20672 64 = true by decide +kernel)
 private theorem good322_2 : Good 322 2 := joinGood 322 1 1 good322_1 good323_1
 private theorem good320_4 : Good 320 4 := joinGood 320 2 2 good320_2 good322_2
 private theorem good317_7 : Good 317 7 := joinGood 317 3 4 good317_3 good320_4
 private theorem good311_13 : Good 311 13 := joinGood 311 6 7 good311_6 good317_7
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good324_1 : Good 324 1 := oneGood 324 (show checkWords rowAt facLiteral wordBase b324 20736 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good325_1 : Good 325 1 := oneGood 325 (show checkWords rowAt facLiteral wordBase b325 20800 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good326_1 : Good 326 1 := oneGood 326 (show checkWords rowAt facLiteral wordBase b326 20864 64 = true by decide +kernel)
 private theorem good325_2 : Good 325 2 := joinGood 325 1 1 good325_1 good326_1
 private theorem good324_3 : Good 324 3 := joinGood 324 1 2 good324_1 good325_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good327_1 : Good 327 1 := oneGood 327 (show checkWords rowAt facLiteral wordBase b327 20928 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good328_1 : Good 328 1 := oneGood 328 (show checkWords rowAt facLiteral wordBase b328 20992 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good329_1 : Good 329 1 := oneGood 329 (show checkWords rowAt facLiteral wordBase b329 21056 64 = true by decide +kernel)
 private theorem good328_2 : Good 328 2 := joinGood 328 1 1 good328_1 good329_1
 private theorem good327_3 : Good 327 3 := joinGood 327 1 2 good327_1 good328_2
 private theorem good324_6 : Good 324 6 := joinGood 324 3 3 good324_3 good327_3
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good330_1 : Good 330 1 := oneGood 330 (show checkWords rowAt facLiteral wordBase b330 21120 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good331_1 : Good 331 1 := oneGood 331 (show checkWords rowAt facLiteral wordBase b331 21184 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good332_1 : Good 332 1 := oneGood 332 (show checkWords rowAt facLiteral wordBase b332 21248 64 = true by decide +kernel)
 private theorem good331_2 : Good 331 2 := joinGood 331 1 1 good331_1 good332_1
 private theorem good330_3 : Good 330 3 := joinGood 330 1 2 good330_1 good331_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good333_1 : Good 333 1 := oneGood 333 (show checkWords rowAt facLiteral wordBase b333 21312 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good334_1 : Good 334 1 := oneGood 334 (show checkWords rowAt facLiteral wordBase b334 21376 64 = true by decide +kernel)
 private theorem good333_2 : Good 333 2 := joinGood 333 1 1 good333_1 good334_1
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good335_1 : Good 335 1 := oneGood 335 (show checkWords rowAt facLiteral wordBase b335 21440 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good336_1 : Good 336 1 := oneGood 336 (show checkWords rowAt facLiteral wordBase b336 21504 64 = true by decide +kernel)
 private theorem good335_2 : Good 335 2 := joinGood 335 1 1 good335_1 good336_1
 private theorem good333_4 : Good 333 4 := joinGood 333 2 2 good333_2 good335_2
 private theorem good330_7 : Good 330 7 := joinGood 330 3 4 good330_3 good333_4
 private theorem good324_13 : Good 324 13 := joinGood 324 6 7 good324_6 good330_7
 private theorem good311_26 : Good 311 26 := joinGood 311 13 13 good311_13 good324_13
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good337_1 : Good 337 1 := oneGood 337 (show checkWords rowAt facLiteral wordBase b337 21568 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good338_1 : Good 338 1 := oneGood 338 (show checkWords rowAt facLiteral wordBase b338 21632 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good339_1 : Good 339 1 := oneGood 339 (show checkWords rowAt facLiteral wordBase b339 21696 64 = true by decide +kernel)
 private theorem good338_2 : Good 338 2 := joinGood 338 1 1 good338_1 good339_1
 private theorem good337_3 : Good 337 3 := joinGood 337 1 2 good337_1 good338_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good340_1 : Good 340 1 := oneGood 340 (show checkWords rowAt facLiteral wordBase b340 21760 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good341_1 : Good 341 1 := oneGood 341 (show checkWords rowAt facLiteral wordBase b341 21824 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good342_1 : Good 342 1 := oneGood 342 (show checkWords rowAt facLiteral wordBase b342 21888 64 = true by decide +kernel)
 private theorem good341_2 : Good 341 2 := joinGood 341 1 1 good341_1 good342_1
 private theorem good340_3 : Good 340 3 := joinGood 340 1 2 good340_1 good341_2
 private theorem good337_6 : Good 337 6 := joinGood 337 3 3 good337_3 good340_3
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good343_1 : Good 343 1 := oneGood 343 (show checkWords rowAt facLiteral wordBase b343 21952 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good344_1 : Good 344 1 := oneGood 344 (show checkWords rowAt facLiteral wordBase b344 22016 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good345_1 : Good 345 1 := oneGood 345 (show checkWords rowAt facLiteral wordBase b345 22080 64 = true by decide +kernel)
 private theorem good344_2 : Good 344 2 := joinGood 344 1 1 good344_1 good345_1
 private theorem good343_3 : Good 343 3 := joinGood 343 1 2 good343_1 good344_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good346_1 : Good 346 1 := oneGood 346 (show checkWords rowAt facLiteral wordBase b346 22144 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good347_1 : Good 347 1 := oneGood 347 (show checkWords rowAt facLiteral wordBase b347 22208 64 = true by decide +kernel)
 private theorem good346_2 : Good 346 2 := joinGood 346 1 1 good346_1 good347_1
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good348_1 : Good 348 1 := oneGood 348 (show checkWords rowAt facLiteral wordBase b348 22272 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good349_1 : Good 349 1 := oneGood 349 (show checkWords rowAt facLiteral wordBase b349 22336 64 = true by decide +kernel)
 private theorem good348_2 : Good 348 2 := joinGood 348 1 1 good348_1 good349_1
 private theorem good346_4 : Good 346 4 := joinGood 346 2 2 good346_2 good348_2
 private theorem good343_7 : Good 343 7 := joinGood 343 3 4 good343_3 good346_4
 private theorem good337_13 : Good 337 13 := joinGood 337 6 7 good337_6 good343_7
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good350_1 : Good 350 1 := oneGood 350 (show checkWords rowAt facLiteral wordBase b350 22400 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good351_1 : Good 351 1 := oneGood 351 (show checkWords rowAt facLiteral wordBase b351 22464 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good352_1 : Good 352 1 := oneGood 352 (show checkWords rowAt facLiteral wordBase b352 22528 64 = true by decide +kernel)
 private theorem good351_2 : Good 351 2 := joinGood 351 1 1 good351_1 good352_1
 private theorem good350_3 : Good 350 3 := joinGood 350 1 2 good350_1 good351_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good353_1 : Good 353 1 := oneGood 353 (show checkWords rowAt facLiteral wordBase b353 22592 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good354_1 : Good 354 1 := oneGood 354 (show checkWords rowAt facLiteral wordBase b354 22656 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good355_1 : Good 355 1 := oneGood 355 (show checkWords rowAt facLiteral wordBase b355 22720 64 = true by decide +kernel)
 private theorem good354_2 : Good 354 2 := joinGood 354 1 1 good354_1 good355_1
 private theorem good353_3 : Good 353 3 := joinGood 353 1 2 good353_1 good354_2
 private theorem good350_6 : Good 350 6 := joinGood 350 3 3 good350_3 good353_3
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good356_1 : Good 356 1 := oneGood 356 (show checkWords rowAt facLiteral wordBase b356 22784 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good357_1 : Good 357 1 := oneGood 357 (show checkWords rowAt facLiteral wordBase b357 22848 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good358_1 : Good 358 1 := oneGood 358 (show checkWords rowAt facLiteral wordBase b358 22912 64 = true by decide +kernel)
 private theorem good357_2 : Good 357 2 := joinGood 357 1 1 good357_1 good358_1
 private theorem good356_3 : Good 356 3 := joinGood 356 1 2 good356_1 good357_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good359_1 : Good 359 1 := oneGood 359 (show checkWords rowAt facLiteral wordBase b359 22976 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good360_1 : Good 360 1 := oneGood 360 (show checkWords rowAt facLiteral wordBase b360 23040 64 = true by decide +kernel)
 private theorem good359_2 : Good 359 2 := joinGood 359 1 1 good359_1 good360_1
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good361_1 : Good 361 1 := oneGood 361 (show checkWords rowAt facLiteral wordBase b361 23104 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good362_1 : Good 362 1 := oneGood 362 (show checkWords rowAt facLiteral wordBase b362 23168 64 = true by decide +kernel)
 private theorem good361_2 : Good 361 2 := joinGood 361 1 1 good361_1 good362_1
 private theorem good359_4 : Good 359 4 := joinGood 359 2 2 good359_2 good361_2
@@ -2007,206 +1285,102 @@ private theorem good356_7 : Good 356 7 := joinGood 356 3 4 good356_3 good359_4
 private theorem good350_13 : Good 350 13 := joinGood 350 6 7 good350_6 good356_7
 private theorem good337_26 : Good 337 26 := joinGood 337 13 13 good337_13 good350_13
 private theorem good311_52 : Good 311 52 := joinGood 311 26 26 good311_26 good337_26
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good363_1 : Good 363 1 := oneGood 363 (show checkWords rowAt facLiteral wordBase b363 23232 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good364_1 : Good 364 1 := oneGood 364 (show checkWords rowAt facLiteral wordBase b364 23296 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good365_1 : Good 365 1 := oneGood 365 (show checkWords rowAt facLiteral wordBase b365 23360 64 = true by decide +kernel)
 private theorem good364_2 : Good 364 2 := joinGood 364 1 1 good364_1 good365_1
 private theorem good363_3 : Good 363 3 := joinGood 363 1 2 good363_1 good364_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good366_1 : Good 366 1 := oneGood 366 (show checkWords rowAt facLiteral wordBase b366 23424 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good367_1 : Good 367 1 := oneGood 367 (show checkWords rowAt facLiteral wordBase b367 23488 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good368_1 : Good 368 1 := oneGood 368 (show checkWords rowAt facLiteral wordBase b368 23552 64 = true by decide +kernel)
 private theorem good367_2 : Good 367 2 := joinGood 367 1 1 good367_1 good368_1
 private theorem good366_3 : Good 366 3 := joinGood 366 1 2 good366_1 good367_2
 private theorem good363_6 : Good 363 6 := joinGood 363 3 3 good363_3 good366_3
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good369_1 : Good 369 1 := oneGood 369 (show checkWords rowAt facLiteral wordBase b369 23616 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good370_1 : Good 370 1 := oneGood 370 (show checkWords rowAt facLiteral wordBase b370 23680 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good371_1 : Good 371 1 := oneGood 371 (show checkWords rowAt facLiteral wordBase b371 23744 64 = true by decide +kernel)
 private theorem good370_2 : Good 370 2 := joinGood 370 1 1 good370_1 good371_1
 private theorem good369_3 : Good 369 3 := joinGood 369 1 2 good369_1 good370_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good372_1 : Good 372 1 := oneGood 372 (show checkWords rowAt facLiteral wordBase b372 23808 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good373_1 : Good 373 1 := oneGood 373 (show checkWords rowAt facLiteral wordBase b373 23872 64 = true by decide +kernel)
 private theorem good372_2 : Good 372 2 := joinGood 372 1 1 good372_1 good373_1
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good374_1 : Good 374 1 := oneGood 374 (show checkWords rowAt facLiteral wordBase b374 23936 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good375_1 : Good 375 1 := oneGood 375 (show checkWords rowAt facLiteral wordBase b375 24000 64 = true by decide +kernel)
 private theorem good374_2 : Good 374 2 := joinGood 374 1 1 good374_1 good375_1
 private theorem good372_4 : Good 372 4 := joinGood 372 2 2 good372_2 good374_2
 private theorem good369_7 : Good 369 7 := joinGood 369 3 4 good369_3 good372_4
 private theorem good363_13 : Good 363 13 := joinGood 363 6 7 good363_6 good369_7
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good376_1 : Good 376 1 := oneGood 376 (show checkWords rowAt facLiteral wordBase b376 24064 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good377_1 : Good 377 1 := oneGood 377 (show checkWords rowAt facLiteral wordBase b377 24128 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good378_1 : Good 378 1 := oneGood 378 (show checkWords rowAt facLiteral wordBase b378 24192 64 = true by decide +kernel)
 private theorem good377_2 : Good 377 2 := joinGood 377 1 1 good377_1 good378_1
 private theorem good376_3 : Good 376 3 := joinGood 376 1 2 good376_1 good377_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good379_1 : Good 379 1 := oneGood 379 (show checkWords rowAt facLiteral wordBase b379 24256 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good380_1 : Good 380 1 := oneGood 380 (show checkWords rowAt facLiteral wordBase b380 24320 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good381_1 : Good 381 1 := oneGood 381 (show checkWords rowAt facLiteral wordBase b381 24384 64 = true by decide +kernel)
 private theorem good380_2 : Good 380 2 := joinGood 380 1 1 good380_1 good381_1
 private theorem good379_3 : Good 379 3 := joinGood 379 1 2 good379_1 good380_2
 private theorem good376_6 : Good 376 6 := joinGood 376 3 3 good376_3 good379_3
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good382_1 : Good 382 1 := oneGood 382 (show checkWords rowAt facLiteral wordBase b382 24448 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good383_1 : Good 383 1 := oneGood 383 (show checkWords rowAt facLiteral wordBase b383 24512 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good384_1 : Good 384 1 := oneGood 384 (show checkWords rowAt facLiteral wordBase b384 24576 64 = true by decide +kernel)
 private theorem good383_2 : Good 383 2 := joinGood 383 1 1 good383_1 good384_1
 private theorem good382_3 : Good 382 3 := joinGood 382 1 2 good382_1 good383_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good385_1 : Good 385 1 := oneGood 385 (show checkWords rowAt facLiteral wordBase b385 24640 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good386_1 : Good 386 1 := oneGood 386 (show checkWords rowAt facLiteral wordBase b386 24704 64 = true by decide +kernel)
 private theorem good385_2 : Good 385 2 := joinGood 385 1 1 good385_1 good386_1
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good387_1 : Good 387 1 := oneGood 387 (show checkWords rowAt facLiteral wordBase b387 24768 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good388_1 : Good 388 1 := oneGood 388 (show checkWords rowAt facLiteral wordBase b388 24832 64 = true by decide +kernel)
 private theorem good387_2 : Good 387 2 := joinGood 387 1 1 good387_1 good388_1
 private theorem good385_4 : Good 385 4 := joinGood 385 2 2 good385_2 good387_2
 private theorem good382_7 : Good 382 7 := joinGood 382 3 4 good382_3 good385_4
 private theorem good376_13 : Good 376 13 := joinGood 376 6 7 good376_6 good382_7
 private theorem good363_26 : Good 363 26 := joinGood 363 13 13 good363_13 good376_13
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good389_1 : Good 389 1 := oneGood 389 (show checkWords rowAt facLiteral wordBase b389 24896 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good390_1 : Good 390 1 := oneGood 390 (show checkWords rowAt facLiteral wordBase b390 24960 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good391_1 : Good 391 1 := oneGood 391 (show checkWords rowAt facLiteral wordBase b391 25024 64 = true by decide +kernel)
 private theorem good390_2 : Good 390 2 := joinGood 390 1 1 good390_1 good391_1
 private theorem good389_3 : Good 389 3 := joinGood 389 1 2 good389_1 good390_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good392_1 : Good 392 1 := oneGood 392 (show checkWords rowAt facLiteral wordBase b392 25088 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good393_1 : Good 393 1 := oneGood 393 (show checkWords rowAt facLiteral wordBase b393 25152 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good394_1 : Good 394 1 := oneGood 394 (show checkWords rowAt facLiteral wordBase b394 25216 64 = true by decide +kernel)
 private theorem good393_2 : Good 393 2 := joinGood 393 1 1 good393_1 good394_1
 private theorem good392_3 : Good 392 3 := joinGood 392 1 2 good392_1 good393_2
 private theorem good389_6 : Good 389 6 := joinGood 389 3 3 good389_3 good392_3
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good395_1 : Good 395 1 := oneGood 395 (show checkWords rowAt facLiteral wordBase b395 25280 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good396_1 : Good 396 1 := oneGood 396 (show checkWords rowAt facLiteral wordBase b396 25344 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good397_1 : Good 397 1 := oneGood 397 (show checkWords rowAt facLiteral wordBase b397 25408 64 = true by decide +kernel)
 private theorem good396_2 : Good 396 2 := joinGood 396 1 1 good396_1 good397_1
 private theorem good395_3 : Good 395 3 := joinGood 395 1 2 good395_1 good396_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good398_1 : Good 398 1 := oneGood 398 (show checkWords rowAt facLiteral wordBase b398 25472 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good399_1 : Good 399 1 := oneGood 399 (show checkWords rowAt facLiteral wordBase b399 25536 64 = true by decide +kernel)
 private theorem good398_2 : Good 398 2 := joinGood 398 1 1 good398_1 good399_1
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good400_1 : Good 400 1 := oneGood 400 (show checkWords rowAt facLiteral wordBase b400 25600 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good401_1 : Good 401 1 := oneGood 401 (show checkWords rowAt facLiteral wordBase b401 25664 64 = true by decide +kernel)
 private theorem good400_2 : Good 400 2 := joinGood 400 1 1 good400_1 good401_1
 private theorem good398_4 : Good 398 4 := joinGood 398 2 2 good398_2 good400_2
 private theorem good395_7 : Good 395 7 := joinGood 395 3 4 good395_3 good398_4
 private theorem good389_13 : Good 389 13 := joinGood 389 6 7 good389_6 good395_7
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good402_1 : Good 402 1 := oneGood 402 (show checkWords rowAt facLiteral wordBase b402 25728 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good403_1 : Good 403 1 := oneGood 403 (show checkWords rowAt facLiteral wordBase b403 25792 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good404_1 : Good 404 1 := oneGood 404 (show checkWords rowAt facLiteral wordBase b404 25856 64 = true by decide +kernel)
 private theorem good403_2 : Good 403 2 := joinGood 403 1 1 good403_1 good404_1
 private theorem good402_3 : Good 402 3 := joinGood 402 1 2 good402_1 good403_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good405_1 : Good 405 1 := oneGood 405 (show checkWords rowAt facLiteral wordBase b405 25920 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good406_1 : Good 406 1 := oneGood 406 (show checkWords rowAt facLiteral wordBase b406 25984 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good407_1 : Good 407 1 := oneGood 407 (show checkWords rowAt facLiteral wordBase b407 26048 64 = true by decide +kernel)
 private theorem good406_2 : Good 406 2 := joinGood 406 1 1 good406_1 good407_1
 private theorem good405_3 : Good 405 3 := joinGood 405 1 2 good405_1 good406_2
 private theorem good402_6 : Good 402 6 := joinGood 402 3 3 good402_3 good405_3
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good408_1 : Good 408 1 := oneGood 408 (show checkWords rowAt facLiteral wordBase b408 26112 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good409_1 : Good 409 1 := oneGood 409 (show checkWords rowAt facLiteral wordBase b409 26176 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good410_1 : Good 410 1 := oneGood 410 (show checkWords rowAt facLiteral wordBase b410 26240 64 = true by decide +kernel)
 private theorem good409_2 : Good 409 2 := joinGood 409 1 1 good409_1 good410_1
 private theorem good408_3 : Good 408 3 := joinGood 408 1 2 good408_1 good409_2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good411_1 : Good 411 1 := oneGood 411 (show checkWords rowAt facLiteral wordBase b411 26304 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good412_1 : Good 412 1 := oneGood 412 (show checkWords rowAt facLiteral wordBase b412 26368 64 = true by decide +kernel)
 private theorem good411_2 : Good 411 2 := joinGood 411 1 1 good411_1 good412_1
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good413_1 : Good 413 1 := oneGood 413 (show checkWords rowAt facLiteral wordBase b413 26432 64 = true by decide +kernel)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 private theorem good414_1 : Good 414 1 := oneGood 414 (show checkWords rowAt facLiteral wordBase b414 26496 64 = true by decide +kernel)
 private theorem good413_2 : Good 413 2 := joinGood 413 1 1 good413_1 good414_1
 private theorem good411_4 : Good 411 4 := joinGood 411 2 2 good411_2 good413_2
@@ -2518,656 +1692,438 @@ private def q1 : Sim := ⟨#[26538,26538,2,2,6,4,12,8,24,6,48,32,60,64,192],1,1,
 private theorem ok1 : InSync (state 0) q1 := sync0 #[26538,26538,2,2,6,4,12,8,24,6,48,32,60,64,192] (by decide) (by decide +kernel)
 private def q129 : Sim := ⟨#[26538,26538,29,53,33,121,28,125,222,119,272,26538,126,26538,192],9,282475249,21⟩
 private def moves129 : ℕ := 0xef20442803b480de800e72030e0037c80be800d5202f6002fc80ba800bd202e2002ec80d0a00b7202da002bc80ae800ad202aa002ac80b0a00a5202960028c809a8009b2026200254808a8008b202220020c80878007d2020a001d4808080073201ca001bc806e80067201a60017480688004f2019a0013480a2acf55601fb33d56806cc834f601831e84e805ac186b60153016ce8048c01e7601c28011c8058800452013a0010c8046800352010a000b480388002b201428008480368001f200aa000748028800152007a003eb801c600f2a0085001a9801b4005e6007480159801a40052600590012980172003e6004c800e980154002e6004480099800d200226003d0018a801460036e0049800ca800e4001a6002c80059800a40012a00210003980072000a600148001980032
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck129 : run 128 moves129 q1 = some q129 := by decide +kernel
 private theorem ok129 : InSync (state 128) q129 := run_ok 0 128 moves129 q1 q129 ok1 ck129
 private def q257 : Sim := ⟨#[26538,26538,127,293,118,2809,116,4913,238,129,272,26538,126,26538,192],5,282475249,21⟩
 private def moves257 : ℕ := 0x15f2a01d18998b806361142a0189839ca805c60d22a0131844ab804b60ab2a011181e0a803f60692a00d18108a803260a66e00b580b4a80764024a601fc808d9807340232601c4808a9806d2021e601bd00869806b2020e6019c808098065201f6601a900789805f401de6017900749805d401ca6018480719805b401be6015d0069980564018e60164806298055401826014c805f980524016a6013500599804f2015a6012480539804a401466011c804e980454012e60105004a9804320116600f480449803e40106600e9003f98039400e2600ec803698037400d6600d4803398033400ca600bc80309802b200b2600b90029980274009e600a48024980264008e6008d0021980252007a6007c801d9802240242a00b18054a8020602aee03ba0040c80e8800f72039e003d480e68
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck257 : run 128 moves257 q129 = some q257 := by decide +kernel
 private theorem ok257 : InSync (state 256) q257 := run_ok 128 128 moves257 q129 q257 ok129 ck257
 private def q385 : Sim := ⟨#[26538,26538,241,683,247,3721,124,4913,238,129,272,26538,126,26538,192],3,282475249,21⟩
 private def moves385 : ℕ := 0x556603c48152980f740542603b5014a980ef20526603a48146980e52050e603ad0141980e32050260389013b980dd404d66036d0134980da404ca60365012f980d7404b260359012b980df204a2603550125980d14048260339011d980cd404726032d0119980ca4045a6034c8111980c72043a603250105980c5204126030480fe980c2403ee602ed00f9980b9403d6602fc80f3980b5203be602dd00e9980b24039e602cc80e6980ad20392602c500e0980a7203766029900db980a1403626027d00d7980a32034a6027900d19809d203326025c80c89809b4031a6024900c298091402fe6023d00bd9808e402ea6025480b79808b202ce6023500b098086402ba6022480ad98085402a26020c80a5980814027a601f5009c9807b4026e601e900999807741d12a01f186cca80756
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck385 : run 128 moves385 q257 = some q385 := by decide +kernel
 private theorem ok385 : InSync (state 384) q385 := run_ok 256 128 moves385 q257 q385 ok257 ck385
 private def q513 : Sim := ⟨#[26538,26538,383,1123,386,3721,124,4913,238,129,272,26538,126,26538,192],3,282475249,21⟩
 private def moves513 : ℕ := 0x8c660609022e9817e408aa605fc82279817d40892605ec82229817940886605d4821f981734085a605b502139816f2084a605a9020d98166408326059c8207981612081260574820398163407fa6056901fd98157407ea6055501f89815b207ca6054d01ef9814f407ae6054481e89814e407966052501e398147407726051901d9981434075a6050501d49814b20742604fd01cb9813d2071e604e481c59813a406ee604dc81b998135406e2604c501b69812f406be604b901ad9812d406b2604ad01aa9812a4068e604cc819e98127406766048d019b981252066a6046c81959811f4065260464818e98116406266045481829810f2060260449017c9810b405ea60434817798109405ce60419017198107205ba6040d016b980fe4059e604048162980fd4057a603e50159980fb2
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck513 : run 128 moves513 q385 = some q513 := by decide +kernel
 private theorem ok513 : InSync (state 512) q513 := run_ok 384 128 moves513 q385 q513 ok385 ck513
 private def q641 : Sim := ⟨#[26538,26538,523,1601,526,3721,124,4913,238,129,272,26538,126,26538,192],3,282475249,21⟩
 private def moves641 : ℕ := 0xc826082c831e9820e40c5e6081d03159820540c466080d030f9820240c2e608248308981ff40c1a607f48303981f940bf6607d902f9981f720bce607d502ed981f140baa607cc82e8981ed40b9e607ac82e5981e940b926079502df981e240b666079c82d6981e140b566077902d3981d940b3e6075d02cc981df20b2a6075502c9981d320b1e6073c82c0981d240aee6073482b2981ca40aba6071902ab981c540aa2607248297981c340a52606fd0293981be40a3660704828b981bb20a2a606f50288981b720a16606c48284981b540a06606ad027f981af209fa606948275981a6409c260685026a9819f4099e606750266981a32098e6066d0260981974097a60664825898193409526064482519818e4093a6062d02499818a409166062502409818d208fe6061d0234981852
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck641 : run 128 moves641 q513 = some q641 := by decide +kernel
 private theorem ok641 : InSync (state 640) q641 := run_ok 512 128 moves641 q513 q641 ok513 ck641
 private def q769 : Sim := ⟨#[26538,26538,677,2089,679,3721,124,4913,238,129,272,26538,126,26538,192],3,282475249,21⟩
 private def moves769 : ℕ := 0x105260a9d0413982a52104660a8904109829f4102a60a7504079829b4100a60a8483fb9829520fda60a5903f59829320fc260a3d03ed9828d20fa660a1c83e79828320f9a60a2503e49827b40f86609e903dd9828120f6a609e503cf9827540f3a609c903c69826f40f16609dc83bc9826b20ee6609b903b69826920ec26099903ab9826520eaa6097c83a89825920e9e6098d03a59825720e8a60955039b9824f40e4e60944838f9824d40e266092903849824740dfa60915037d9824b20dee6090d03789824120dbe608ec836c9823d40da6608d903669823920d8a608d5035d9823240d72608cc83569822f40d46608a903509822940d3a608b483429822740d0660885033f9821f40cf26088c83329821e40cb660869032a9821940ca66085d03269821540c926083d03239821d2
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck769 : run 128 moves769 q641 = some q769 := by decide +kernel
 private theorem ok769 : InSync (state 768) q769 := run_ok 640 128 moves769 q641 q769 ok641 ck769
 private def q897 : Sim := ⟨#[26538,26538,821,2617,817,3721,124,4913,238,129,272,26538,126,26538,192],3,282475249,21⟩
 private def moves897 : ℕ := 0x147260cc505189832f4144260cd4850f9832b2142660cb504fe98327413ee60c8d04fa98322413de60ca484f59831f413c660c6904ec983194138e60c5d04d69831d2135260c5504d1983114133660c3504c79830b4131260c4c84c29830a412ee60c1484b898303412d660bfd04af982fe412b260c0484aa982fb4129e60be484a6982f64129260bcd04a1982f52126a60bc50497982ed4125660ba90492982ef2124660b9c848e982e94120e60b850482982e3211f260b79047a982dd211de60b6d0474982d3411c260b5c846e982d1411b660b390465982cd4118660b3c845f982c94117a60b0d0456982c24114a60b14844f982bf4113660aed0441982ba410e260ae50434982b7410be60af4842e982b6410b260ac50429982af410a260acc8420982ad4107e60aa50419982ab2
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck897 : run 128 moves897 q769 = some q897 := by decide +kernel
 private theorem ok897 : InSync (state 896) q897 := run_ok 768 128 moves897 q769 q897 ok769 ck897
 private def q1025 : Sim := ⟨#[26538,26538,977,3119,973,3721,124,4913,238,129,272,26538,126,26538,192],3,282475249,21⟩
 private def moves1025 : ℕ := 0x185e60f448612983cb2182260f350605983c54180e60efd05fd983be417ea60f1c85f4983bb417c260edd05ee983b92179e60ed505e5983b32178660ebd05dc983ad2176e60ead05cd983a64173260ea485c9983a54171a60e7905c49839b416f660e6905b7983a1216ca60e6505ae98395416ae60e4905a8983972168e60e3c859f983914165a60e250594983854164660e0d058d983824162a60dfd05889837d4160660e2c857998379415e260ddc857698373215ce60dd905729836f415b260dc485679836e4158260d9d055e983654156a60d8905559836d2155260d85054f9835f2153260d6c854b983592152660d790545983534150a60d4505409834b414fe60d54853d9834a414ea60d19053798343414ce60d1c85319833d214c260cec852b983372149260cfd051e983324
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck1025 : run 128 moves1025 q897 = some q1025 := by decide +kernel
 private theorem ok1025 : InSync (state 1024) q1025 := run_ok 896 128 moves1025 q897 q1025 ok897 ck1025
 private def q1153 : Sim := ⟨#[26538,26538,1151,3631,1133,3721,124,4913,238,129,272,26538,126,26538,192],3,282475249,21⟩
 private def moves1153 : ℕ := 0x1c5e611fc87139846d41c42611a4870e9846641c2e6118507049846321bfe6117d06fe9845b41be66116906f39845d21bca6115486ed9845741baa6113506e99844f21b9a6112d06e49844921b8e6111486de9844321b6e6111906d59843a41b46610e506c69843741b16610d506c39843f21b0a610c506c09842d21af26109c86b49842b41aaa6108d06a79842141a7e61094869e9841b21a5a6107d06959841741a4261059068f9841341a266104906879841921a066104506809840f219f661024867b9840d419e26101c8675983fd219ca6100d0671983fb2198e60fe9065d983f52197260fcd065a983ef4196660fb9064e983eb4192a60fc48648983e64191260f8d0641983e5218ee60f850639983dd418da60f7c8630983d9418be60f59062d983d72188260f4d0618983ce4
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck1153 : run 128 moves1153 q1025 = some q1153 := by decide +kernel
 private theorem ok1153 : InSync (state 1152) q1153 := run_ok 1024 128 moves1153 q1025 q1153 ok1025 ck1153
 private def q1281 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,418,253,464,26538,126,26538,192],9,282475249,21⟩
 private def moves1281 : ℕ := 0x1fb2068a007cc819a801ef207428076c8196801d72064a00714818f801bb20606006dc8178801b5205de006cc8176801af20656806b48172801ab205ba0068c81658019d2058a0066c815f8019720566006548158801932052200614814280177204fa005cc8170a016f204da00594812980163204a2005348122801432047a004fc811d8013d2046a004dc8130a0125204460048c810a8011f2040a0047480ff8011b203ea0043480f88010b203da2fa2b80f4663c2a03cd9734a80f265972a03b194b8a80d464fb2a033d9260a80bc63de2a02bd97c3b80ac635d2a02ad8c30a80a4629a2a02658d65b809462762a024d88c4a848541d1e6122c87439848121cfa61209073a9847d41ce2611ed07359847941cba611d9072c9847541cae611cd07259847241c76611c5071a9846f4
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck1281 : run 128 moves1281 q1153 = some q1281 := by decide +kernel
 private theorem ok1281 : InSync (state 1280) q1281 := run_ok 1152 128 moves1281 q1153 q1281 ok1153 ck1281
 private def q1409 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,705,478,752,26538,126,26538,192],9,282475249,21⟩
 private def moves1409 : ℕ := 0x3bd20bc280ecc82c1803af20aba00eac82aa803a520a9a00e54829e8038d20a6600e2c82988038720a5e00dfc82b0a037d20a4a00dec828e8036b20a2e00d5c82868034d20a1600d0c82828033f209fa00cec827880337209ce00cbc826d80327209aa00c748267803172098a00c548261803132097a00c3c825a803052095a00bf48290a02fb2094e00bcc824e802e72092200b6c8246802d5208fa00b348250a02c7208e200ad48231802ab208ae00a9c82188029f2085a00a748212802932081a00a3c8237a028d2080600a1c81fa8028320802809fc81f280275207ba009ac81e8802632078e0097c81da8025d207620096c81d680257207c28095481d18024f2072e0091c81c78023f206ea008b481b680225206ce0085c81b280213206ba0083481ad80207206aa007f481a88
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck1409 : run 128 moves1409 q1281 = some q1409 := by decide +kernel
 private theorem ok1409 : InSync (state 1408) q1409 := run_ok 1280 128 moves1409 q1281 q1409 ok1281 ck1409
 private def q1537 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,1015,698,1053,26538,126,26538,192],9,282475249,21⟩
 private def moves1537 : ℕ := 0x57520fde015cc83f28056f20fb6015b483ea8056320fa60157c83e78055b20f8a0154c83db8054f20f6a01514841da053f20f4a014ec83ca8053720f26014b483c28051f20ef60144c83d0a04f720eca013d483ae804f320eaa013ac83a7804e520e4e0138c838a804df20e22013748387804cd20e1a0131c8381804ab20ec28127c837e8049b20dea0125483758048f20dae0122c836a8048720da2011ec835d8046d20d62011ac837ba046520d5a0117c83458045520d0a0114c833e8044f20cea0110c83388043f20cda010f4832e8043520ca2010cc83268042f20c96010ac831b8041f20c5a0107483128040f20c3e0102c830e8040720c26010148308803ff20bea00fcc82f7803ed20d4280fac82f2803e320b9a00f6c82e5803d320b6a00f2c82cb803c520b2200f0c82c68
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck1537 : run 128 moves1537 q1409 = some q1537 := by decide +kernel
 private theorem ok1537 : InSync (state 1536) q1537 := run_ok 1408 128 moves1537 q1409 q1537 ok1409 ck1537
 private def q1665 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,1309,921,1328,26538,126,26538,192],9,282475249,21⟩
 private def moves1665 : ℕ := 0x7332147601cac8518807252144a01c8c850f807132140601c2c84f680707213d601c1484f2806ff214c281bec84f1806f3213aa01bb484f0a06df213a201b7484de806cf2137601b2c84d7806c52134e01b0c84c6806bd2131601a9c84b9806a3212e201a5c84aa80695212a201a3484a1806872127a019fc849a806652138a8198c84958065f2123a0196c848a8064f212260191c84868064521242818fc847a80635211ae018cc846a8062f2117a018ac845980623211620186c8453806172114a018548451806072113a017fc8448805fd2111e017dc8442805ed210fa0179c843d805e3211c28176c8432805d5210ba0174c842a805c3210a6016f48430a05b72107a0169c8418805a32105601674840e8059b2102a0164c840680587210160161483ff8057f20ffa015dc83f88
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck1665 : run 128 moves1665 q1537 = some q1665 := by decide +kernel
 private theorem ok1665 : InSync (state 1664) q1665 := run_ok 1536 128 moves1665 q1537 q1665 ok1537 ck1665
 private def q1793 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,1581,1157,1616,26538,126,26538,192],9,282475249,21⟩
 private def moves1793 : ℕ := 0x90b218b602414862a808fb218a2023dc8622808f32186a023b48650a08eb2185a0239c860f808e52182e0238c8609808df218220236c8610a08cd2181a0230c85fe808bf217f6022dc85f8808b5217da022bc85eb8089b2179a0225c85e28088d21786021d485da808732175e021bc85d38086b2174a0218c85c7808572170a0211c85b780843216da020fc85af8082f216a2020b485a6808272168e0209485a2808232166e0206c859a808072166201fd48597807e72180e81f7c8592807dd2162e01f5c8586807cd215fe01f1c857e807c3215da01eec8572807b3215ba01eb48568807a72164281e7485628079b2157e01e2c855e8077f2156a01df48552807772153a01dbc85498076b214fa01d7c853a80757214e201d3485378074b2158681cf48536807372147e01cd4851e8
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck1793 : run 128 moves1793 q1665 = some q1793 := by decide +kernel
 private theorem ok1793 : InSync (state 1792) q1793 := run_ok 1664 128 moves1793 q1665 q1793 ok1665 ck1793
 private def q1921 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,1869,1379,1875,26538,126,26538,192],9,282475249,21⟩
 private def moves1921 : ℕ := 0xac721d3602adc874a80aad21d4e82a9c874880a9b21cfe02a5c873680a9521cca02a3c872a80a8b21ca602a1c872880a8521c8a02a0c871880a7f21c4a029dc8747a0a7321c46029ac870a80a6321c1a0295486fe80a4d21bea0292c86f880a4721bca0290c86eb80a3521b9e0289c86de80a1d21c428286c86d580a0d21b3e0282c86ce80a0521b2a027cc86c2809ef21b060279c86d0a09df21ace0277486a9809db21a9a0274c86a2809cf21a7e0272c8698809bf21a5a026dc868d809b321a1a026b4867e809a5219ee0265c86b0a0995219d60261c866f8097d219b6025dc86638096f2198a025ac865e809672196a025948670a095f2196602574864f809572193a0253c86468094b2191602514863f80933218fa024b4863b80923218e60247c86388091b218ca0243c862e8
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck1921 : run 128 moves1921 q1793 = some q1921 := by decide +kernel
 private theorem ok1921 : InSync (state 1920) q1921 := run_ok 1792 128 moves1921 q1793 q1921 ok1793 ck1921
 private def q2049 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,2163,1641,2192,26538,126,26538,192],9,282475249,21⟩
 private def moves2049 : ℕ := 0xcd3221ce0333c887280cc3221ba032fc886a80caf221a2032b4886280ca52216e0321c885780c752215a031bc885580c6b221360318c884980c532211a03134884280c43220fa030ec883d80c3722242830cc883880c27220ba03054882d80c0b220ae03014882680c032209602ffc882280bf32206a02fbc881380be52204602f6c880880bd52201e02f4c880680bcb21fd602f1c8830a0bbd21fce02eec87e680bb321f7e02e7487de80b8d21f7602e2c87d880b8321f5a02dec87d180b7521f1a02dcc87c280b6b21eea02d8c87b380b5d21eca02d0c87ad80b3d21e9a02cec87a380b1521e6e02c4c879a80b0f21e2a02c1c878880afb21dfa02bdc877d80af521de202bcc877680aeb21dc602b8c876e80adf21daa02b6c875f80ad721d7a02b4c875d80acf21fc282b3487568
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck2049 : run 128 moves2049 q1921 = some q2049 := by decide +kernel
 private theorem ok2049 : InSync (state 2048) q2049 := run_ok 1920 128 moves2049 q1921 q2049 ok1921 ck2049
 private def q2177 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,2422,1857,2511,26538,126,26538,192],9,282475249,21⟩
 private def moves2177 : ℕ := 0xe832273e839ec897680e77225ba0399c896a80e63225a60397c896680e5d225960396c896380e572257a0392c895d80e3d2255a038ec8970a0e372254e038cc894e80e2d2252e0387c894a80e172251e0383c894580e0b224f60381c893380e0322542837ac893280de7224a603774892880dd32249e03734892280dcb224860371c891e80dc52246a0370c890e80dbb2242a036d488fd80daf223ea0368c88f680d97223ca0363c88f180d87223aa035fc88e680d7d2238a035b488de80d6b2236a0359488d980d63223620357c88d580d572233e0355488c880d4f2231e034dc88c280d3322306034bc88be80d2b222ee0347c88b980d1d224b68344c88b680d0f222ba033ec88a880cf52228e033bc889a80ced2225a0339c88b0a0ce32224603374888b80cd7222260335488788
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck2177 : run 128 moves2177 q2049 = some q2177 := by decide +kernel
 private theorem ok2177 : InSync (state 2176) q2177 := run_ok 2048 128 moves2177 q2049 q2177 ok2049 ck2177
 private def q2305 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,2717,2098,2768,26538,126,26538,192],9,282475249,21⟩
 private def moves2305 : ℕ := 0x106522a760417c8a9b8103d22a6a040ec8a968103322a3e040bc8a8e8102522a2a040748a898101722a220401c8a868100322a0a03ffc8a7e80ffb229f603fd48a7780ff3229da03fb48ad0a0fe3229ca03f7c8a6b80fd5229aa03f2c8a6980fc72299a03f148a6280fab2296203e548a4f80f8f2292e03e0c8a4a80f7f2291a03df48a4280f7b228ee03dcc8a70a0f63228d603d7c8a2f80f5d2289a03d5c8a2380f532286a03d3c8a1980f4b2282a03d1489fb80f33227e603cbc89f280f2d227ba03cac89e880f272279a03c8c89de80f1d2276a03c4c8a30a0f0f2274283c1c89d280f032273a03bfc89ca80ef72272603bac89c880ee5226fa03b7c89b880ed3226da03b3c89b580ecd226ca03b2c89a180ec72266203adc899680eb52264e03a94898d80e932261a03a14897f8
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck2305 : run 128 moves2305 q2177 = some q2305 := by decide +kernel
 private theorem ok2305 : InSync (state 2304) q2305 := run_ok 2176 128 moves2305 q2177 q2305 ok2177 ck2305
 private def q2433 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,3009,2327,3056,26538,126,26538,192],9,282475249,21⟩
 private def moves2433 : ℕ := 0x122f22f06048b48bf0a122722eea0488c8bb28121f22ea60486c8ba88121722e5e0481c8b8b8120522e2a0480c8b82811fd22e060479c8b7f811db22dea0475c8b79811cf22de2046fc8b72811af22daa046948b67811a322d8e0466c8b628119322ed6846348b598118b22d3e045d48b498116f22d0a045ac8b3d8116722cee0455c8b3a8115522ce20454c8b50a114f22cc6044f48b218113322c7e044bc8b128112722c3a044948b0d8111f22c220446c8b068111522c160443c8afa8110d22bda0442c8af28110322bae043f48aea810fb22ba2043dc8ae2810ef22b7a043ac8add810df22b6a0436c8ad8810d722b5a0432c8ad2810c722cc2842d48ad18109f22b3a042748acd8109722b1a042548ac38108f22afe0422c8ab68107322ace041bc8ab18106d22a9e041ac8aa68
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck2433 : run 128 moves2433 q2305 = some q2433 := by decide +kernel
 private theorem ok2433 : InSync (state 2432) q2433 := run_ok 2304 128 moves2433 q2305 q2433 ok2305 ck2433
 private def q2561 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,3345,2569,3376,26538,126,26538,192],9,282475249,21⟩
 private def moves2561 : ℕ := 0x1413234460503c8d0e8140d2341e0501c8d0581403234c284ffc8cfa813fd233be04fd48cee813e32339a04f4c8ce2813cb2338604ebc8cd9813ad2335a04eac8cd2813a72333a04e8c8cc88139b2330a04e5c8cbe8138b232ba04e148cad81383232ae04dfc8ca5813772324e04dcc8c888136f2321a04d9c8cf9a13632320604d7c8c6e81355231aa04d3c8c688134b2318e04cfc8c628133d2317604cec8c5581335231c284cbc8c528132b2312604c8c8c428131d230ea04c5c8c3981307230da04c148c3281303230ae04bec8c28812f72309e04bd48c50a12e72309a04b6c8c0a812cf2302604b148c02812c322ffa04adc8bf8812af22fce04a948c10a128d22fca04a0c8bef8127722fba049d48beb8127322f6a049bc8bd88126322f4a049348bcd8123f22f2a048cc8bc68
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck2561 : run 128 moves2561 q2433 = some q2561 := by decide +kernel
 private theorem ok2561 : InSync (state 2560) q2561 := run_ok 2432 128 moves2561 q2433 q2561 ok2433 ck2561
 private def q2689 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,3597,2845,3632,26538,126,26538,192],9,282475249,21⟩
 private def moves2689 : ℕ := 0x163b23836058cc8e0a8162f238220587c8e06816172380a0583c8e30a160523806057fc8def815fb237b6057dc8dea815ef2379a057748de1815c7237620570c8dd2815b723746056ac8dcf815a72372e056548dca815932371a0563c8dc28158b236ee055dc8dba81575236e2055bc8db38155f236ba055748da78155b2368a0551c8df0a1545236760550c8d9681523236560546c8d8f814f32363a0536c8d88814cb2361a052f48d7e814bb235ee052dc8d78814b3235d60529c8d71814a5235ae0528c8d6a8149d235960523c8d628148b2357e0521c8d5e8147f23566051bc8d568146d2353a0519c8d4d8145d2351e0516c8d4381457234da051548d9ba144f234ca051148d2e8143b234aa050dc8d288142d2349e050ac8d23814252347a0508c8d1b8141b234620505c8d128
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck2689 : run 128 moves2689 q2561 = some q2689 := by decide +kernel
 private theorem ok2689 : InSync (state 2688) q2689 := run_ok 2560 128 moves2689 q2561 q2689 ok2561 ck2689
 private def q2817 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,3854,3062,3856,26538,126,26538,192],9,282475249,21⟩
 private def moves2817 : ℕ := 0x17ed23c3a05f8c8f06817db23c0a05f3c8efe817cd23bee05f1c8ef8817bf23c4285edc8ef6817af23bae05eac8eea817a723b9e05e748ef0a179323b9605e2c8ede8177f23b6605dec8ed28176d23b3a05d9c8eca8176323b1e05d7c8ec68175723af605d548eb68174f23ad605d2c8eaf8174523aa605d0c8ea18173d23a7605cec8e988172d23a4e05cac8e928172523b7e85c7c8e918170f23a2e05c2c8e8281707239ea05bf48e78816fb239da05bbc8e73816eb239a605b9c8e68816e32399a05b5c8e65816d32398a05b348e5e816c32396a05afc8e90a16b52395a05ab48e4a816ab2392605a9c8e488169d2391e05a6c8e3a8168b238da05a0c8e328167d23942859ac8e3181667238a6059948e258165f2388e0595c8e1f816552387a0593c8e168164d23856058f48e0e8
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck2817 : run 128 moves2817 q2689 = some q2817 := by decide +kernel
 private theorem ok2817 : InSync (state 2816) q2817 := run_ok 2688 128 moves2817 q2689 q2817 ok2689 ck2817
 private def q2945 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,4123,3273,4208,26538,126,26538,192],9,282475249,21⟩
 private def moves2945 : ℕ := 0x19932406e0662c9070a19832405a065fc90068197b2400a065b48ffe8195f23fea065548ff98195323fd60653c8ff28194d23fc60651c8fed8194323fa2064dc8fe78193523f8a064bc8fe18192523f7a0647c8fd58191d23f3e0643c8fca8190b23f1a064148fc3818ff23ef6063ec8fb8818f523ede063cc9010a18eb23ec60637c8faf818cb23eae062f48faa818b323e7e062b48f9b818a723e660628c8f988189f23e3a0626c8f828189723dfa0623c8f7d8188d23dea0621c8f738187d23dca061ec8f698187723d8e061bc8f628185d23d7a0616c8f588185323d5a0611c8f528184523d3a060fc8f4a8183b23d26060dc8f418183523ce2060cc8f378182f23cca060ac8f2e8182723caa060748f268181b23c8e0602c8f228180323c4a05ffc8fb0a17f323c4605fbc8f0f8
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck2945 : run 128 moves2945 q2817 = some q2945 := by decide +kernel
 private theorem ok2945 : InSync (state 2944) q2945 := run_ok 2816 128 moves2945 q2817 q2945 ok2817 ck2945
 private def q3073 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,4430,3523,4432,26538,126,26538,192],9,282475249,21⟩
 private def moves3073 : ℕ := 0x1b872453a06e0c913781b7d244ce06dcc913281b65244c606d8c912e81b5f244ae06d4c912a81b4d2449a06d2c911e81b432446a06cfc9150a1b352446206c8c911381b152443a06c1c910a81aff2440e06bec910281aed243ea06b9c90f981ae52445e86b7c90f681adb243ba06b3c90ea81ac7243a206aec90e381ab72437a06ad490da81aaf243c286a8c90d681a972433606a4c90ca81a8d2434286a2c90c681a85242d6069dc909f81a752427a069cc909b81a6f2425a0699c909581a632423e0694c908e81a4b2422a068cc908981a2f241de068ac907281a1b2431686854907181a13241ba06834906a819ff2419e067f4905f819eb2417a067949058819db2414e0674c904d819bf24122066ec9041819b7240ee066bc903a819a3240ce0667c90328199b240ba0665490298
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck3073 : run 128 moves3073 q2945 = some q3073 := by decide +kernel
 private theorem ok3073 : InSync (state 3072) q3073 := run_ok 2944 128 moves3073 q2945 q3073 ok2945 ck3073
 private def q3201 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,4715,3802,4779,26538,126,26538,192],9,282475249,21⟩
 private def moves3201 : ℕ := 0x1db5249ae076bc926281d9f249660765c925881d9324aae8762c925781d852492e0760c923f81d67248fa07574923d81d57248e607554923281d4b248ba0751c922681d452488a074fc921e81d3d2486a074cc921681d2d2484607454920f81d07248220740c920781cff2481a073dc920381cdf2480a0737491fd81cdb247ae0733c91e981cc72479a072fc91da81cab247620729c91d681ca3247560727491ce81c9b247220722c91c781c87246fe0720c91be81c7f24942871f491bb81c73246ba071bc91a981c672468a0716c919d81c4d2466a070dc919981c272466207094919781c23246c28707c919281c172463e0702c918a81c07245c606fdc916e81bf5245ae06fb4916a81be3245a206f74916681bd72457606f4c915681bc52454a06efc9190a1bb32454606ebc914f8
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck3201 : run 128 moves3201 q3073 = some q3201 := by decide +kernel
 private theorem ok3201 : InSync (state 3200) q3201 := run_ok 3072 128 moves3201 q3073 q3201 ok3073 ck3201
 private def q3329 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,4990,4045,5008,26538,126,26538,192],9,282475249,21⟩
 private def moves3329 : ℕ := 0x1f9b24dfa07e5c937781f8f24dda07e2c9390a1f8524dca07e0c936e81f7f24d9a07db4936581f5324d8a07d34935e81f3d24d6607cec935881f3524d4e07cbc935181f2524dc287c8c934e81f1f24d2a07c6c934881f1724d0607c4c933e81f0d24cea07c2c933981ef724d3687bcc933581eef24cba07bb4932a81eeb24ca207b8c932381edb24c8a07b54931f81ecb24c7607b0c931781ebf24c5a07a8c930f81e8b24c1a079fc930281e7d24c06079ec92fa81e7724be2079d492f681e6b24b9a0799c92e181e5724b6a0790c92d781e3b24b3a078dc92c981e3524b22078cc9330a1e2d24b1e0789c92bb81e1324ae20782c92b681e0324b0a877fc92ae81dfb24a96077bc929f81deb24a4e0779c928981de524a220774c928281dcd249ee0771c927681dc3249ca076ec926e8
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck3329 : run 128 moves3329 q3201 = some q3329 := by decide +kernel
 private theorem ok3329 : InSync (state 3328) q3329 := run_ok 3200 128 moves3329 q3201 q3329 ok3201 ck3329
 private def q3457 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,5271,4295,5296,26538,126,26538,192],9,282475249,21⟩
 private def moves3457 : ℕ := 0x218f2525e0861c948e8217f2522a085f494868217b25216085d4947e82173251ce085bc946e82165251a20856c946682157251860854c945f8214d2516e08514945a821332515a084bc94558211b2513a0841c944182105250f6083fc943a820fd250e2083ac9436820df250aa083349427820cb250960831c9422820c32507e082ec941a820b725062082bc9416820ab2504a08294940f8209d2503a0825c940d820932502208234940682087250160821494028206f24ffa0818c93fd8205f24fd60816c93e28205524f6e0813c93d28203d252c2880cc93d18202f24f2a080ac93c58202724efe0806c93b88201524eba0804c93ad8200f24eae0802c93aa8200324e9a07fbc93a281fe724e6e07f74939a81fcb24e5e07efc93d0a1fbb24e5a07ed4938a81faf24e0a07eb4937f8
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck3457 : run 128 moves3457 q3329 = some q3457 := by decide +kernel
 private theorem ok3457 : InSync (state 3456) q3457 := run_ok 3328 128 moves3457 q3329 q3457 ok3329 ck3457
 private def q3585 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,5559,4537,5584,26538,126,26538,192],9,282475249,21⟩
 private def moves3585 : ℕ := 0x2373256de08dbc95b68236d2574288dac95b382367256be08d8c95aa8233f2569a08cb495998232b2566208c9c9593823232564a08c3c958e8230d2562a08bfc9587822fd2560608bd49577822ef255da08bac956f822e7255ba08b6c955e822cb2556e08b0c955a822b72556208ad49551822af2553608a9c954b8229b2551a08a5c95b0a22952550a08a0c952f8227f254b6089f495288227b2548a089dc951d8226d2546a089ac95158225f254ce8894c951382247254260890c95088223b2540e088dc94ff82233253f60888c94f98221f253d60883c94f28220d2537e0880c94da821ff2535e087bc94ca821eb2531e0876c94bb821d7252ea0871494b6821c325442886fc94b2821bb252be086dc94ab821b3252a6086ac94a8821a72529a0869494a58219f2528a0865c94988
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck3585 : run 128 moves3585 q3457 = some q3585 := by decide +kernel
 private theorem ok3585 : InSync (state 3584) q3585 := run_ok 3456 128 moves3585 q3457 q3585 ok3457 ck3585
 private def q3713 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,5846,4765,5872,26538,126,26538,192],9,282475249,21⟩
 private def moves3713 : ℕ := 0x253b25b5a094dc96d58253525b4a094ac96cb8252525b1e0946c96c58251725b0a0943496be8250b25ae60941c96b88250325ace093fc96aa824ef25a9a0936c96a5824d525a8e0934c969a824cf25a660932c9695824c325a2a092f49683824bb25a0a092dc967d824ad25bc28927c96788249b259de89254967182493259aa0923496678248b2599a091dc965f824752597a091ac9657824672595a0913c964e8244b25936090cc96498242f25906090ac963f82427258ee09074963a82417258d60905496328240b258c60900c962e823ff258a608fcc9628823e72588608f94961e823e32585a08f6c9670a23d52584608f1c960e823c3257fa08ef495fa823bb257da08edc95f5823b3257ba08e9495e88239f2579608e5c95db823932584288e1495d98237b2571a08dd495c28
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck3713 : run 128 moves3713 q3585 = some q3713 := by decide +kernel
 private theorem ok3713 : InSync (state 3712) q3713 := run_ok 3584 128 moves3713 q3585 q3713 ok3585 ck3713
 private def q3841 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,6106,5033,6128,26538,126,26538,192],9,282475249,21⟩
 private def moves3841 : ℕ := 0x275325f6a09d2c97d38274725f4609ccc97cf8271f25f3a09c7497c88271325f1a09c2c97c3826fb25efa09bcc97f0a26eb25eda09b9c97af826d725eba09b1c97ad826b725eaa09ad497a8826a525e9e09a5c97a68268d25e4e099fc97928266d25e2a0999c97858265f25dfe0995c977e8264325dea098f497788263725dae098ac97668262725d8a09894975e8262325d5a0985497b0a261325d560981c974e825ff25d2a097dc9745825f325d0e097bc9742825eb25cea0978c9739825df25ce2097749737825d725caa0974c9750a25cf25c7a0972c9718825c725c4e09714970e825bb25c36096dc970a825ad25c1a096ac9701825a725bf60965c96fb8258725bea095f49719a256f25bce0959496ef8255b25bba0955496ea8255325ba20951c96e78254325b9a094f496e28
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck3841 : run 128 moves3841 q3713 = some q3841 := by decide +kernel
 private theorem ok3841 : InSync (state 3840) q3841 := run_ok 3712 128 moves3841 q3713 q3841 ok3713 ck3841
 private def q3969 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,6369,5269,6399,26538,126,26538,192],9,282475249,21⟩
 private def moves3969 : ℕ := 0x292b263860a49c98de82925263760a47c98d582917263fe8a44c98d38290f2633e0a41c98ca82903262fe0a3ec98b2828f5262ae0a3cc98a6828e52628e0a33c98a2828cb262860a31c989f828c52627a0a2ec989a828af262620a28c98968289f262560a25c98938288f2623a0a214988d8287f2621a0a1f4987a82873261e60a1ac987682863261ba0a16c986b828572616e0a14c985a8284d2615e0a11c98d0a283b2614a0a0bc98478282b2611a0a08c984582817260fa0a04c983d8280f260ea0a01c9836827f5260ca09fbc982e827e3260aa09f749828827d52609e09f4c9826827cf2608609f2c981a827c72602a09f0c9809827bd2602209ebc9805827ad2600a09e7c97fe8279b25ff609e4c97f78278f25fca09e349850a278325fc609dec97ee8276b25fae09d9497e28
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck3969 : run 128 moves3969 q3841 = some q3969 := by decide +kernel
 private theorem ok3969 : InSync (state 3968) q3969 := run_ok 3840 128 moves3969 q3841 q3969 ok3841 ck3969
 private def q4097 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,6634,5515,6704,26538,126,26538,192],9,282475249,21⟩
 private def moves4097 : ℕ := 0x2b17267aa0ac4c99e882b0b267860ac1499da82af5267620abcc99d282aeb2672e0ab8c99c982adb266fe0ab5499be82ac3266ea0aaec99b982ab3266e20aab499b682aab266ba0aa9c99ad82aa5266a20aa7c99a782a8f266960a9f499a282a772667a0a9cc999a82a6b266560a9949a30a2a5d2664a0a934998a82a472660e0a8dc998282a33265fa0a8b4997a82a1b265de0a854997582a0f265c60a814996b82a03265960a7f4995f829f72657a0a7bc9958829ed2654a0a79c994f829e32653a0a77c994d829db265220a7549946829d32650a0a72c9941829c3264f60a6f49936829b7264d60a69c992f8299f264ba0a674992982993266428a634991e8298b2643a0a61c990a82985264428a5fc990982973263fa0a59c98fa8295d263de0a56c98f28294f263aa0a4ec98e88
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck4097 : run 128 moves4097 q3969 = some q4097 := by decide +kernel
 private theorem ok4097 : InSync (state 4096) q4097 := run_ok 3968 128 moves4097 q3969 q4097 ok3969 ck4097
 private def q4225 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,6915,5771,6928,26538,126,26538,192],9,282475249,21⟩
 private def moves4225 : ℕ := 0x2d1726c0e0b43c9afe82d0b26bea0b40c9b10a2cff26be20b3f49aef82cf726b9a0b3cc9af0a2ce726b7a0b35c9ada82cc726b660b30c9ad882cb726b3a0b2d49ac882cb326b1e0b2949ac682ca326b160b25c9ac382c8f26aea0b2349ab682c8726ad60b1b49aae82c5b26aa20b1549aa282c4f26a7e0b11c9a9682c4526a4a0b0fc9a8a82c1b26a160b0349a8182c0b269e60b00c9a7682bff269ce0afec9a7282bf7269ba0af9c9a6682be32698e0af7c9a6282bdb2696e0af5c9a5982bd326b6e8af349a5282bc72693e0af149a50a2bc32692a0aefc9a4182bbb268ee0aed49a3882ba72690e8ae8c9a3282b9f268ba0ae749a2a82b972689e0ae549a2582b7f268760adcc9a1a82b65268660ad6c9a1282b53268260ad3c9a0182b4b267fe0ad1c99fe82b3d267d60acec99f38
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck4225 : run 128 moves4225 q4097 = some q4225 := by decide +kernel
 private theorem ok4225 : InSync (state 4224) q4225 := run_ok 4096 128 moves4225 q4097 q4225 ok4097 ck4225
 private def q4353 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,7222,6022,7312,26538,126,26538,192],9,282475249,21⟩
 private def moves4353 : ℕ := 0x2f0d270da0bc1c9c90a2f03270d60bbec9c2682ef3270a68bbac9c2582ee52708a0bb8c9c1e82edf2705a0bb749c1582edb2708e8bb4c9c1182ecf2702a0bb2c9c0682ebf26fee0badc9bf682eb326f8a0ba9c9bd682ea326f4a0ba6c9bc382e9726efa0ba4c9bbd82e8f26ee20b9fc9bb282e77270428b9b49bb182e6b26eba0b9949bad82e6326e960b97c9b9882e5b26e4e0b9349b8f82e4326e260b8fc9b8882e3b26e1a0b8d49b8282e2f26ec28b8ac9b7282e2526db60b88c9b6882e1726d9e0b82c9b6282e0726d7a0b7b49b5d82de326d4a0b6fc9b4b82dbd26d2a0b6ec9b4982daf26d160b66c9b4282d9526cfa0b64c9b3982d7526cd60b5bc9b3382d6326cae0b5749b2782d5726c8a0b53c9b2182d4526c6e0b50c9b70a2d3b26c5e0b48c9b0b82d1d26c1e0b46c9b068
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck4353 : run 128 moves4353 q4225 = some q4353 := by decide +kernel
 private theorem ok4353 : InSync (state 4352) q4353 := run_ok 4224 128 moves4353 q4225 q4353 ok4225 ck4353
 private def q4481 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,7510,6295,7664,26538,126,26538,192],9,282475249,21⟩
 private def moves4481 : ℕ := 0x312f2755a0c48c9d51831172753e0c44c9d4a83105275220c3dc9d46830eb2750e0c39c9d3e830d3274f60c32c9d37830c7274ca0c3149df0a30bf274c60c2f49d2d830b3274ae0c29c9d1983095274360c20c9d088307f2741a0c18c9d058305f2740a0c16c9cfe83057273da0c14c9d30a304b273d60c11c9cde830452736a0c0cc9cd98302f273c28c0b49cd7830232733e0c07c9cce8301d2731a0c06c9cc583017272fe0c00c9cbe82ff7272e20bfb49cb382fdf272c60bf549caa82fcf272a60bf2c9ca682fc72728a0beec9ca182fb72726a0bebc9cd0a2fa5272560be3c9c8a82f8b272260be149c8682f832720a0bdec9c7e82f75271e20bdbc9c7782f63271d60bd5c9c7282f47271ba0bd0c9c6682f3d2717e0bccc9c5b82f2d2716a0bc8c9c5982f1f271620bc3c9c478
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck4481 : run 128 moves4481 q4353 = some q4481 := by decide +kernel
 private theorem ok4481 : InSync (state 4480) q4481 := run_ok 4352 128 moves4481 q4353 q4481 ok4353 ck4481
 private def q4609 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,7782,6535,7792,26538,126,26538,192],9,282475249,21⟩
 private def moves4609 : ℕ := 0x330f2799a0cc2c9e61832ff279620cbdc9e56832ed279460cb9c9e42832e5278fe0cb7c9e3a832db278e20cb549e36832d3278d60cb3c9e32832cd2789e0cb1c9e26832c32786e0caec9e19832af278560caac9e12832a72782a0ca1c9e098327f278160c9dc9e03832752780a0c9cc9dfe8326f277ea0c96c9e70a3257277ce0c9549dee8324f277aa0c92c9de9832452779a0c90c9ddd8323f277660c8ec9dd38322f2774a0c8949dc98321f277220c85c9dc68320f2770a0c8349dbb83207276ea0c80c9daf831f7276ba0c7cc9da3831e7276860c78c9d9e831df2766e0c7749d98831d32765a0c7349d92831c72763e0c6d49d8d8319b2762a0c65c9d858318b2760a0c61c9d8183185275e60c5f49d738317b275be0c5dc9d688316d2759e0c57c9d6683153275860c4cc9d578
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck4609 : run 128 moves4609 q4481 = some q4609 := by decide +kernel
 private theorem ok4609 : InSync (state 4608) q4609 := run_ok 4480 128 moves4609 q4481 q4609 ok4481 ck4609
 private def q4737 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,8078,6801,8125,26538,126,26538,192],9,282475249,21⟩
 private def moves4737 : ℕ := 0x352327e3a0d47c9f8a8351b27e220d41c9f82834fd27ef68d3d49f7e834eb27dae0d38c9f69834df27d760d32c9f52834c327d3e0d2fc9f47834bb27dc28d2d49f3a834af27cba0d2b49f28834a727c960d25c9f228349327c7a0d2149f1a8347d27c5e0d1ec9f168346f27c4e0d19c9f128345327c460d1349f0a8343d27c260d0dc9efb8342b27be20d07c9ef68341727bce0d03c9ef28340d27bba0d0149eea833f327b9e0cfb49ee2833e327b6a0cf7c9ed1833dd27b3e0cf5c9ecd833cf27b2a0cf2c9ec9833c527b0a0cefc9ebe833bb27af60cecc9f30a33ad27ac68ceac9eb8833a727a9e0ce8c9ea58339b27a8e0ce549ea28338d27a660ce1c9e8a8338327a220cdec9e878337727a060cdbc9e7e8333f279f60ccec9e7a8331d279da0cc6c9eb0a3317279d60cc4c9e6a8
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck4737 : run 128 moves4737 q4609 = some q4737 := by decide +kernel
 private theorem ok4737 : InSync (state 4736) q4737 := run_ok 4608 128 moves4737 q4609 q4737 ok4609 ck4737
 private def q4865 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,8366,7073,8368,26538,126,26538,192],9,282475249,21⟩
 private def moves4865 : ℕ := 0x3743282ba0dcfca0ad83737282aa0dcd4a0b0a372f2828e0dcaca096837252824a0dc74a097a371b282460dc5ca0868370b2820e0dc0ca07f836fb281e60dbd4a078836f3281c60dbbca06e836df2818a0db74a061836d32817a0db0ca05b836b72816a0dabca055836ad2813a0da9ca0488369b280fe0da34a03883687280d60d9eca03283653280c60d8fca02f8363b280ba0d8d4a02a836332809a0d8b4a0258362b2806a0d89ca0178361f2804a0d874a00e83615280360d814a00a836032800e0d7cca090a35eb2800a0d7949ff1835db27fba0d75c9fe9835cf27fa20d70c9fe6835bf27f960d6949fdb835a327fd68d66c9fd88357f27f2a0d5dc9fd0a356f27efa0d59c9fba8355527ece0d52c9fb18354727eba0d50c9fa88353d27e9e0d4cc9fa38352f27e6a0d4ac9f968
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck4865 : run 128 moves4865 q4737 = some q4865 := by decide +kernel
 private theorem ok4865 : InSync (state 4864) q4865 := run_ok 4736 128 moves4865 q4737 q4865 ok4737 ck4865
 private def q4993 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,8643,7286,8656,26538,126,26538,192],9,282475249,21⟩
 private def moves4993 : ℕ := 0x38ed2870e0e37ca1c2838db286fa0e354a1bb838d3286ea0e33ca1b6838cb286ca0e30ca1aa838bd2869a0e2eca19f838af2867a0e29ca199838a32865a0e274a18e83893286360e21ca189838852861a0e20ca17e8387f285ea0e1d4a1798386f285d60e18ca1728385d285be0e10ca16e8383f285ae0e0eca168838372856a0e094a1578381f2855a0e06ca155838172854a0e01ca145838032850e0dffca138837fd284ca0dfeca12e837f5284b60dfaca128837e3284860df6ca11a837d72841e0df4ca106837cf2840e0df34a101837cb283fa0defca0fd837bb283de0dedca0f5837a7283ce0de74a0ea8379b283960de5ca0de83795283620de4ca0cd8378f2832e0dddca0ca83773283260ddb4a0c88376b2831a0dd9ca0c28375f282ea0dd54a0b783753287428dd34a0b68
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck4993 : run 128 moves4993 q4865 = some q4993 := by decide +kernel
 private theorem ok4993 : InSync (state 4992) q4993 := run_ok 4864 128 moves4993 q4865 q4993 ok4865 ck4993
 private def q5121 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,8897,7534,8912,26538,126,26538,192],9,282475249,21⟩
 private def moves5121 : ℕ := 0x3add28b060eb5ca2bf83ac528ada0eafca2ae83ab328ab60eaaca2ab83a9b28aa20ea3ca2a683a8b28a6a0e9dca29683a6d28a560e97ca28d83a5528a260e94ca28283a4f28b428e8f4a27e83a3b289ee0e8bca27a83a2b289e20e88ca27783a1f289da0e874a26f83a17289aa0e83ca26583a072897e0e7fca25e839fb289560e7dca253839f52894a0e7bca251839e3289220e76ca246839d72890a0e754a241839d3288ee0e72ca23a839c5288da0e6fca233839b7289f68e6b4a232839a7288a20e68ca2228399b2887a0e63ca21d83987288660e60ca2188397b2884e0e5dca20e839752880a0e594a1fe8395f287f60e574a1f98395b287e20e55ca1f78393f287be0e4dca1ee8392f287aa0e4b4a1e783923288c28e47ca1df8390f2876a0e3fca1dba38f72875a0e3cca1cf8
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck5121 : run 128 moves5121 q4993 = some q5121 := by decide +kernel
 private theorem ok5121 : InSync (state 5120) q5121 := run_ok 4992 128 moves5121 q4993 q5121 ok4993 ck5121
 private def q5249 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,9159,7807,9232,26538,126,26538,192],9,282475249,21⟩
 private def moves5249 : ℕ := 0x3cff28f1e0f3cca3c683cef290428f39ca3c283cd728eea0f33ca3b983ccb28eda0f31ca3b583cc528ece0f2eca3c1a3cb728eca0f2cca3a983cab28e960f29ca39e83ca528e5a0f254a39283c8f28ec28f21ca39183c8328e2e0f1dca38783c7328e160f18ca37f83c5d28df60f14ca37a83c4728dca0f0fca36e83c3b28daa0f0d4a36683c2d28d960f08ca36283c1d28d6e0effca34f83bef28d2e0ef94a34883bdf28cfa0ef6ca33d83bcf28e428ef2ca33783bc728caa0eefca32683bbd28c8e0eed4a32283bab28c6e0ee8ca31983b9f28c620ee6ca31383b9728c3a0ee1ca30583b8328c060edfca2fe83b7b28bd60edcca2ef83b6d28bba0ed8ca2ea83b5b28ba60ed54a2e883b5328b9a0ed14a2e383b2728cc28ec5ca2da83b0d28b3e0ec1ca2ca83aef28b260eb94a2c28
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck5249 : run 128 moves5249 q5121 = some q5249 := by decide +kernel
 private theorem ok5249 : InSync (state 5248) q5249 := run_ok 5120 128 moves5249 q5121 q5249 ok5121 ck5249
 private def q5377 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,9426,8045,9488,26538,126,26538,192],9,282475249,21⟩
 private def moves5377 : ℕ := 0x3edb2934a0fb54a4cf83ecd2933a0fb1ca4ca83ec3293260fafca4c783eb72930a0fad4a4ba83eaf292e60faaca4b783e9d292da0fa6ca510a3e8d292c60fa2ca4a583e872927a0fa14a49d83e7f2926a0f9eca49983e6f292620f9aca49783e632924a0f96ca49183e572922a0f954a47b83e53291da0f91ca47383e43291aa0f8fca46983e332919a0f8aca46583e0b291760f81ca45883dfd2915e0f75ca44e83dd32912e0f72ca44a83dbf291160f6dca43983db3290d60f6bca43283dad290c60f69ca42e83d9d290aa0f5fca42783d6f2909a0f5b4a4b0a3d6b2905a0f59ca40f83d652902a0f57ca40883d572900e0f54ca40283d4d28ffe0f4f4a3fe83d3b28ff60f4dca3f883d3528fd60f4bca3f283d2728fae0f474a3e783d1728f9a0f434a3e283d0b28f860f41ca3da8
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck5377 : run 128 moves5377 q5249 = some q5377 := by decide +kernel
 private theorem ok5377 : InSync (state 5376) q5377 := run_ok 5248 128 moves5377 q5249 q5377 ok5249 ck5377
 private def q5505 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,9695,8285,9712,26538,126,26538,192],9,282475249,21⟩
 private def moves5505 : ℕ := 0x40bb2977e102bca5de840ad297761025ca5d684095297561022ca5d2840872974610214a5ce840832972a101f4a5c68407729716101cca5ba8406f296da1011ca5ad8403f296aa100f4a5a68402b2968e1007ca5f0a40172965a1004ca58f8400d296221002ca58684003296160ffeca57d83ff7295ee0ffd4a590a3ff3295de0ffb4a56e83fdb295b60fefca56b83fbd2956a0feeca55283fb3295260feaca54883fa52951a0fe7ca54583f9b2950a0fe5ca53b83f93294ea0fe3ca53683f8b294be0fe1ca52b83f83294aa0fdcca51f83f6f2946e0fd94a51a83f53294620fd34a570a3f452945a0fd0ca50d83f3f2942e0fc9ca50a83f1f2941a0fc6ca50283f0f293fa0fc1ca4f983f03293be0fbfca4ee83efb293b60fbcca4e883eed2939e0fb9ca4e383ee32936a0fb7ca4d58
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck5505 : run 128 moves5505 q5377 = some q5505 := by decide +kernel
 private theorem ok5505 : InSync (state 5504) q5505 := run_ok 5376 128 moves5505 q5377 q5505 ok5377 ck5505
 private def q5633 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,9942,8522,10096,26538,126,26538,192],9,282475249,21⟩
 private def moves5633 : ℕ := 0x429529b5a10a3ca6c68428d29afe109fca6bb8427b29ade109dca6b68427529ad6109bca770a426729ac61098ca6a88425f29a861095ca69d8425329a5e10934a6968424b29a561091ca6b0a424529a4e108fca68584233299fa108bca67884223299d610874a67384217299ae10854a668842132999e1082ca666841f32998a107b4a65f841e52997a10734a65d841c32995e106eca690a41b72995a106cca64f841af299361069ca643841a52990a1068ca63d8419f298e61063ca6388417f298da105aca63384167298aa1057ca6268414f2988a1052ca6128414529836104fca6098413729822104cca6068412b297fa1049ca5fb8411f297da1046ca5f584117297ce1043ca650a4103297ca103f4a5ee840f7297b6103d4a5ea840eb297a610394a5e8840db2978e1035ca5e28
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck5633 : run 128 moves5633 q5505 = some q5633 := by decide +kernel
 private theorem ok5633 : InSync (state 5632) q5633 := run_ok 5504 128 moves5633 q5505 q5633 ok5505 ck5633
 private def q5761 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,10257,8801,10287,26538,126,26538,192],9,282475249,21⟩
 private def moves5761 : ℕ := 0x44c32a0be912eca811844b72a03e112d4a80e844af2a01a11274a8058449b29fee1124ca7f98448b29fe2111fca7f38447b29fba111bca7e88445f29f8a1116ca7e18445529f761113ca7db8443f29f5e110bca7d28442d29f3e1106ca7ce8441529f2a1103ca7c68440b29f0a1100ca7b5843f529eba10f9ca7ab843d729ea610f34a7a5843c529e7a10ecca79a843ab29e6610e9ca793843a329e4a10e74a78f8439b29e3a10e5ca7828437f29dea10deca810a437329de610d6ca76f8435329daa10d3ca7678434729d6210ceca7578433729d4a10c94a74b8432329d2a10c5ca7468430f29cfe10c1ca7328430529c9e10bdca71e842ef29c7610bb4a71b842e329c4a10b6ca70a842d329c2210b3ca6fa842cb29bca10b14a6ea842c329b9a10af4a6e3842a729b7e10a8ca6db8
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck5761 : run 128 moves5761 q5633 = some q5761 := by decide +kernel
 private theorem ok5761 : InSync (state 5760) q5761 := run_ok 5632 128 moves5761 q5633 q5761 ok5633 ck5761
 private def q5889 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,10514,9073,10544,26538,126,26538,192],9,282475249,21⟩
 private def moves5889 : ℕ := 0x46e32a44a11b7ca90e846db2a43611b0ca90b846bf2a42611aeca907846af2a41a11ab4a9028469d2a3ee11a6ca8fa846952a3ca11a4ca8ef8468f2a37611a14a930a467f2a362119dca8ce846732a32a119b4a8c78465b2a31a1195ca8ba8464b2a2e2118eca8b3846352a2ba118bca8a88462b2a28a1188ca89e8460d2a25a11814a893845f32a2461179ca88e845e32a2221175ca887845cf2a216116fca87e845bd2a1f6116cca873845ab2a3429169ca872845a52a1aa1168ca8658459b2a18a1165ca85a8458f2a16611634a858845872a15a115f4a852845772a136115cca8488456b2a11e11594a846845632a0ea1157ca837845532a1c29153ca830a45372a0d6114cca82e845272a0ae11474a82a845172a0a611454a822844e52a0621138ca817844db2a05a1134ca8128
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck5889 : run 128 moves5889 q5761 = some q5889 := by decide +kernel
 private theorem ok5889 : InSync (state 5888) q5889 := run_ok 5760 128 moves5889 q5761 q5889 ok5761 ck5889
 private def q6017 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,10803,9329,10832,26538,126,26538,192],9,282475249,21⟩
 private def moves6017 : ℕ := 0x48e32a8ce1237caa32848dd2a8b612314aa2b848c32a88e122dcaa21848b32a942922b4aa1a848ab2a83e1229caa0e848a52a8261224caa078488f2a80a12234a9f98487d2a7da121d4a9ef8486f2a7ba1219ca9e68485f2a78a1215ca9df8484b2a77a1210ca9da8483f2a74e120d4a9d28482b2a73e1209ca9ca848232a70a1206ca9c18480f2a6da1200ca9a6847f72a67a11fb4a99d847e32a64a11f6ca98b847d52a62a11f4ca989847bf2a84291ef4a986847b72a5fa11e8ca97d8479f2a5ee11e74a978847872a60691deca977847772a5ca11dbca9668475d2a58e11d5ca95f847472a56a11d14a973a47432a56611cfca94e847372a52611ccca9488472f2a50e11c9ca93a8471b2a4e211c54a950a47132a4d611c34a92a847032a49a11bdca91e846ef2a45a11baca9138
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck6017 : run 128 moves6017 q5889 = some q6017 := by decide +kernel
 private theorem ok6017 : InSync (state 6016) q6017 := run_ok 5888 128 moves6017 q5889 q6017 ok5889 ck6017
 private def q6145 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,11121,9611,11216,26538,126,26538,192],9,282475249,21⟩
 private def moves6145 : ℕ := 0x4b172adc612c4cabd0a4b0f2ad6a12c14ab5784aff2ad4a12bf4ab4e84af32ad3612bacab4a84ae52ad1a12b54ab4584ad32acea12b34ab59a4acb2acde12b1cab2984ac32aca212af4ab2384abb2ac7e12adcab1d84ab32ac6612aacab1684aa32ac4a12a3cab0a84a7f2abf6129ccaaf984a6f2abce1299caaf284a5d2abaa1296caae984a4b2aba21291caae784a432ab8a128f4aada84a3b2ab3e128acaacb84a232ab0e1287caac284a132ab06127ecaabd849f52aaea12794aab8849d72acc29274caab2849cd2aaae1272caaaa849c52aa9a1269caaa3849872aa7a125fcaa998497d2aa3a1259caa888495b2aa1e1254caa858494f2a9fe12534aa76849472a9ca124acaa71849272a9aa12474aa678491b2a94e1245caab0a49132a9461241caa4b849052a91a123bcaa368
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck6145 : run 128 moves6145 q6017 = some q6145 := by decide +kernel
 private theorem ok6145 : InSync (state 6144) q6145 := run_ok 6016 128 moves6145 q6017 q6145 ok6017 ck6145
 private def q6273 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,11427,9902,11504,26538,126,26538,192],9,282475249,21⟩
 private def moves6273 : ℕ := 0x4d5d2b28e1355caca284d532b2621353cac9784d4b2b25a134f4ac8f84d332b23a13494ac8684d1b2b21613454ac8384d132b1e21343cac6d84d0d2b19e133ecac6184cef2b16e1338cacf0a4cdd2b16a1331cac4f84cb52b13a132acac4b84ca32b11a13274ac3e84c8f2b0ce1322cac3184c832b08613194ac1a84c632b0661316cac1584c572b02a1311cac0884c432b00a130fcac0184c3b2b142930dcabfe84c352afea130ccabf684c232afbe13074abed84c072af9a12ffcabe284bf52af7a12f8cabdd84bd72af6a12f3cabd684bcb2afee92edcabd284baf2af2e12e9cabc684b932af0a12e3cabbe84b872aeea12e0cabb884b7f2ae9a12df4aba284b772ae7a12dbcab9684b672ae4e12d7cab8984b532ae0e12d2cab8184b452adfe12cdcab7e84b352add612c8cab728
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck6273 : run 128 moves6273 q6145 = some q6273 := by decide +kernel
 private theorem ok6273 : InSync (state 6272) q6273 := run_ok 6144 128 moves6273 q6145 q6273 ok6145 ck6273
 private def q6401 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,11706,10121,11728,26538,126,26538,192],9,282475249,21⟩
 private def moves6401 : ℕ := 0x4f132b6ea13c3cadb784f0d2b6c613c2cadae84f032b6ae13becada784eed2b67e13b8cad9a84ecb2b66213b1cad9284ec32b60613af4ad7d84ebb2b5d613accadd0a4e9f2b5ce13a4cad6e84e8f2b5ae13a0cad6884e7d2b58a139d4ad5f84e732b5661398cad5884e5f2b55e1396cad5684e572b55613934ad4e84e4b2b52e1391cad4284e452b506138fcad3a84e2d2b4e61389cad3884e232b49613874ad2284e1b2b46a1385cad1784e132b45a1383cad0f84e0b2b43a1381cad0a84e052b40e1380cad0284dff2b3fa137dcacfd84df32b3e2137b4acf684de32b5c29376cacf284dd32b3b61373cace684dcb2b37e1370cacd984db52b35a136bcacd184da72b32213694acc684da32b30a1367cacbf84d9d2b2ee1360cacb684d7b2b2ca135d4aca984d732b2a21357caca78
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck6401 : run 128 moves6401 q6273 = some q6401 := by decide +kernel
 private theorem ok6401 : InSync (state 6400) q6401 := run_ok 6272 128 moves6401 q6273 q6401 ok6273 ck6401
 private def q6529 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,11977,10401,12005,26538,126,26538,192],9,282475249,21⟩
 private def moves6529 : ℕ := 0x51432bb26144ecaec5851352bafa144ccaeb98512b2bada1447caeb38511b2baca1445caeaf851152bab61441caea8850ff2ba9a143dcaea2850f32ba86143b4ae9b850df2ba6a1436cae96850d72ba4a1434cae91850cd2ba3e142f4ae8e850af2ba221427cae7e850972b9e21421cae76850852bb96941dcae73850732b9ae141b4ae6a850672b9c29413cae658504b2b98a140ccae5e8502b2b9761404cae5a84fff2b96213ff4ae5384ffb2b93613fbcae4884feb2b91e13f94ae4584fdb2b90a13f5cae3e84fd32b8f613f34ae63a4fcb2b8ea13efcae2f84fb52b8ba13eb4ae2a84fa72b89e13e6cae2384f972b88a13e3cae1d84f7d2b86e13decae1684f772b84e13dbcae0a84f652b81a13d6cadf884f552b7d613d1cade984f432b8c293cbcade284f232b70613c5cadbe8
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck6529 : run 128 moves6529 q6401 = some q6529 := by decide +kernel
 private theorem ok6529 : InSync (state 6528) q6529 := run_ok 6400 128 moves6529 q6401 q6529 ok6401 ck6529
 private def q6657 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,12248,10649,12304,26538,126,26538,192],9,282475249,21⟩
 private def moves6657 : ℕ := 0x53332bf6214cb4afd58532b2bf3a14c9cb010a53232bf2a14c6cafc6852ff2beea14bd4afb7852f32beda14b74afaf852d72beba14b3caf9d852c52be6214adcafc7a52af2be5e14aacaf8e852a72be3614a8caf8a8529b2be1614a2caf82852852bdea14a0caf718527d2bdba149dcaf67852732bd8a149bcaf61852672bd7614994af5b8525f2bd661496caf56852532be429492caf55852372bd3e148d4af468522f2bd0e148acaf428521f2bcfe1480caf3d851ff2bce6147ecaf38851f32bd429479caf32851e32bc8a14754af21851d32bc7a1473caf0e851c52bc1a146f4af03851ad2bc0a1469caefb8519f2bbea1466caef3851932bc969461caef28516f2bbc2945acaeea851652bb8a1458caede8515f2bb6a1455caed8851532bb5e1453caed28514b2bb3a1451caeca8
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck6657 : run 128 moves6657 q6529 = some q6657 := by decide +kernel
 private theorem ok6657 : InSync (state 6656) q6657 := run_ok 6528 128 moves6657 q6529 q6657 ok6529 ck6657
 private def q6785 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,12518,10895,12592,26538,126,26538,192],9,282475249,21⟩
 private def moves6785 : ℕ := 0x551f2c39a1546cb0e18550d2c36e15414b0d9854fb2c356153d4b0d2854f32c32a153bcb0c9854eb2c31a15374b0c5854c72c2fa1530cb0b8854b72c2ce152ccb0b2854af2c29e152b4b0a6854a52c29615254b09f8548f2c2761522cb093854872c2221520cb0878547d2c20a151ecb07f854772c1fa151bcb0758546b2c1ae1518cb0688545d2c18a1514cb05f854452c17a150fcb05a854372c15a150ccb130a542d2c14a1506cb04b854172c12a15054b0468540b2c10e14ffcb03f853fb2c0e614fdcb038853ef2c0d614facb033853cf2c0ca14f0cb02e853bb2c0ae14edcb027853b32c08a14e8cb01e8539d2c06e14e5cb01a853932c05a14e34b0158537b2c14294dccb0118536f2c00e14dacb002853632bfda14d7cafe98535b2bf9614d54afe38534b2bf8614cfcafde8
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck6785 : run 128 moves6785 q6657 = some q6785 := by decide +kernel
 private theorem ok6785 : InSync (state 6784) q6785 := run_ok 6656 128 moves6785 q6657 q6785 ok6657 ck6785
 private def q6913 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,12803,11146,12944,26538,126,26538,192],9,282475249,21⟩
 private def moves6913 : ℕ := 0x57152c80e15c3cb2028570b2c80615c14b1fb856f32c7da15bbcb1f2856ed2c7a215b54b1e6856cf2c78a15b1cb1de856c32ca4295afcb1d2856bb2c73615adcb1cb856a72c71a15a8cb1c5856932c6f615a0cb1b7856732c742959b4b1af8565d2c69e1596cb19a856572c65a15914b193856432c636158f4b18a856372c61a158bcb1818562b2c5f61587cb17a8561b2c5e61585cb178856132c5da1583cb1698560d2c57e1582cb15e856032c562157f4b152855f52c546157bcb14d855eb2c5261577cb141855cb2c4ce1570cb1ada55b32c4ca156bcb12e855ad2c4a61569cb123855a32c48a15674b118855952c45e1563cb1168557f2c456155f4b112855672c4461558cb107855532c4161553cb101855432c3fe154fcb0f8855372c3de154acb0f6855252c3c61548cb0ea8
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck6913 : run 128 moves6913 q6785 = some q6913 := by decide +kernel
 private theorem ok6913 : InSync (state 6912) q6913 := run_ok 6784 128 moves6913 q6785 q6913 ok6785 ck6913
 private def q7041 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,13022,11386,13136,26538,126,26538,192],9,282475249,21⟩
 private def moves7041 : ℕ := 0x58f52cb7a163acb2da858e72cb6216394b2d7858e32cb4a1635cb2ce858cd2cb1e1632cb2c6858c72cb0e162fcb2c2858bb2cb061629cb350a58a32caea1626cb2ae858952caae1624cb2aa8588f2caa21622cb2a68587f2ca8e161b4b29d858652ca621616cb2b0a58572ca4616154b28b8584f2ca1e16134b2868584b2ca16160f4b27f8583b2c9fa160dcb279858272c9da16094b272858232c9ba16074b26d8580b2c9a61601cb268857ff2c99615fbcb25a857e32c95a15f74b255857cb2c93a15f0cb24b857bf2c92a15edcb249857a72c92215e8cb2428579f2c90615e4cb23e8578f2c8ee15e1cb23a857832c8e615dfcb238857772c8de15dacb22e857632c8b615d7cb2258575d2c88e15d6cb21e857572c85a15cfcb20f857352c83a15cacb208857232c81a15c5cb2058
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck7041 : run 128 moves7041 q6913 = some q7041 := by decide +kernel
 private theorem ok7041 : InSync (state 7040) q7041 := run_ok 6912 128 moves7041 q6913 q7041 ok6913 ck7041
 private def q7169 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,13282,11642,13424,26538,126,26538,192],9,282475249,21⟩
 private def moves7169 : ℕ := 0x5af52cf8a16bccb3e185aef2cf7a16b7cb3dd85adb2cf5a16b54b470a5acf2cf4616af4b3ce85ab72cf2a16a9cb3c985aa52cf2216a7cb3c785a8f2cf0e16a2cb3be85a7d2cef6169ecb3bb85a6b2ceea1698cb3b585a5f2ceca16974b3d0a5a572cec61694cb3aa85a4f2ce9a16934b3a285a472ce7e1690cb39a85a332cec2968acb39585a272ce361688cb38685a1b2ce0a1685cb37b85a032cdea167ccb393a59eb2cdda1679cb36e859d72cda616754b363859bd2cd76166ecb359859b52cd5e166bcb370a59ab2cd4616694b34f8599b2ccfa1664cb33b8598f2ccea1662cb333859872ccb6165ecb328859632cc8e1655cb31a859552cc5e1652cb3168593d2cc4a164dcb30e8592b2cc2a1648cb2ff8591b2cbfa16454b2fd859132cbda163fcb2ef858fb2cb9a163dcb2e58
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck7169 : run 128 moves7169 q7041 = some q7169 := by decide +kernel
 private theorem ok7169 : InSync (state 7168) q7169 := run_ok 7040 128 moves7169 q7041 q7169 ok7041 ck7169
 private def q7297 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,13611,11893,13648,26538,126,26538,192],9,282475249,21⟩
 private def moves7297 : ℕ := 0x5ceb2d4ae1736cb52a85ccf2d49617334b52285cc32d486172acb51e85ca32d46a1727cb51985c9d2d4621725cb51385c8d2d4361721cb50885c832d41a171acb4f785c572d3ae170f4b4ea85c2b2d3a217094b4e285c232d37a1707cb550a5c172d3761704cb4ca85bfb2d30a16fdcb4c185bf32d2fe16f94b4be85be32d2ea16f7cb4b985bdd2d2c616f6cb4ae85bd72d2a616f3cb4a685bcb2d28616f1cb49685bbb2d25616ed4b49285baf2d21e16eb4b47a85bab2d35e96e8cb47985b972d1ba16e54b46685b932d19616e14b46185b772d17e16dccb45d85b6d2d14a16d94b43f85b5f2d0da16d6cb43385b4d2d0be16d1cb42a85b3d2d0a216cbcb42185b2b2d07a16c9cb41885b232d05a16c7cb40e85b172d02616c34b40585b0b2cfe616c1cb3f885aff2cfca16bdcb3e78
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck7297 : run 128 moves7297 q7169 = some q7297 := by decide +kernel
 private theorem ok7297 : InSync (state 7296) q7297 := run_ok 7168 128 moves7297 q7169 q7297 ok7169 ck7297
 private def q7425 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,13881,12169,14013,26538,126,26538,192],9,282475249,21⟩
 private def moves7425 : ℕ := 0x5f132d8e617bf4b63285ef32d8be17bbcb62a85ee72d8a617b94b62885ed72d89a17b4cb62185ecd2d87e17b2cb61e85ec72d83e17afcb60385ea72d80a17a54b5fd85e7d2daf6979dcb5f285e6d2d7b6179acb5eb85e672d7aa1798cb5e385e5f2d76a1796cb5d985e552d7621791cb5d785e3f2d75a178ecb5ce85e372d722178d4b5c785e332d70a178bcb5f0a5e2b2d6fa1787cb5af85e0f2d6b6177fcb5a985dfb2d69e177bcb5a385ded2d68a177acb59f85de32d66a17774b59785ddb2d65a1774cb59585dc72d64e1770cb5b0a5db72d646176ccb58385dab2d5fa1767cb57685d8d2d5ba175fcb56d85d7b2d5a2175dcb56685d752d586175acb55b85d572d6429754cb55385d332d52a1746cb54685d172d50a1743cb53985d052d4de1740cb53285cfb2d4be173dcb52e8
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck7425 : run 128 moves7425 q7297 = some q7425 := by decide +kernel
 private theorem ok7425 : InSync (state 7424) q7425 := run_ok 7296 128 moves7425 q7297 q7425 ok7297 ck7425
 private def q7553 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,14181,12422,14192,26538,126,26538,192],9,282475249,21⟩
 private def moves7553 : ℕ := 0x610d2dd961841cb75e861032dd4a183bcb74b860ed2dd1e1839cb743860df2dd0a18374b73e860d52dcde1832cb736860c72ddc29830cb735860bb2dcbe1829cb72e8609f2dcb61826cb72a860932dca61823cb723860832dc6a181ecb716860752dcc29817cb7118605b2dc2a18134b7028603f2dbea180ecb6f8860332dbce180bcb6f2860272dbc618074b6ef860132dbba1803cb6ed8600b2db9e17ffcb6e585ffd2db7a17fdcb6db85fef2db4e17f8cb710a5fdf2db4a17f54b6c885fcd2db4297ebcb6c285fa52dada17e6cb6b385f972dac617e4cb6ae85f8b2da9a17e14b69f85f7f2da7617ddcb69a85f732da6217d8cb68685f5b2d9f617d54b67a85f4f2d9c617d0cb66f85f3f2d9a217cdcb65285f332d92e17cb4b64785f2b2d91617c9cb64185f252d8fa17c5cb63a8
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck7553 : run 128 moves7553 q7425 = some q7553 := by decide +kernel
 private theorem ok7553 : InSync (state 7552) q7553 := run_ok 7424 128 moves7553 q7425 q7553 ok7425 ck7553
 private def q7681 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,14465,12707,14499,26538,126,26538,192],9,282475249,21⟩
 private def moves7681 : ℕ := 0x63472e20618d14b87e8633b2e1e618cbcb86e8632b2e1ae18c7cb8628631d2e18618c5cb84d8630f2e12218c2cb845863052e10a18bdcb83e862eb2e0ea18b94b8a3a62e32e0da18b7cb81e862d72e06a18b34b816862c72e02618ad4b807862b32e01a18abcb802862ab2dffe18a7cb7fe8629d2dfee189fcb7fa8627b2dfe6189dcb7eb862752dfaa189bcb7e98626d2dfa21895cb7e38624b2df8a188f4b7da862372df621889cb7d78621f2df5a1886cb7d2862152df46187f4b7cf861f52df3a187acb7ca861e72defe18774b7be861d72deea1874cb7b8861c72deda18714b7a6861bb2de861869cb79a8619d2de5e1860cb7968617b2de4a185bcb78f8616b2de3a1856cb789861572de2218554b77d861432ddda184dcb773861352e09e984bcb772861252ddaa1847cb7668
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck7681 : run 128 moves7681 q7553 = some q7681 := by decide +kernel
 private theorem ok7681 : InSync (state 7680) q7681 := run_ok 7552 128 moves7681 q7553 q7681 ok7553 ck7681
 private def q7809 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,14710,12982,14864,26538,126,26538,192],9,282475249,21⟩
 private def moves7809 : ℕ := 0x656d2e5da195acb973865632e8429952cb971865452e58e1950cb95e865372e56a194acb956865252e54619454b949865132e5c29941cb947865032e4fe1938cb93e864cd2e4e619314b938864bf2e4da192dcb935864a72e4ba1928cb9228649b2e47a1923cb91b8648b2e45e1921cb90f8647f2e43a191b4b90d864672e4261918cb8fe8645f2e3e219154b8f68644f2e3ca1910cb945a64372e3c61909cb8ed864232e3961906cb8df864172e37a18fecb8db863f52e36a18fccb8d3863e72e34a18f8cb8ce863df2e33618f5cb8cb863d52e32a18f4cb8c2863cb2e30618efcb8bb863b32e3c298ebcb8ba863ad2e2be18e9cb8ae8639f2e2a618e54b8b0a63932e29a18e0cb8a28637d2e28618ddcb89f863732e26218d9cb897863652e24a18d74b886863572e20e18d2cb8828
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck7809 : run 128 moves7809 q7681 = some q7809 := by decide +kernel
 private theorem ok7809 : InSync (state 7808) q7809 := run_ok 7680 128 moves7809 q7681 q7809 ok7681 ck7809
 private def q7937 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,14968,13261,14992,26538,126,26538,192],9,282475249,21⟩
 private def moves7937 : ℕ := 0x679b2e9e219e2cba768677f2e9d619db4ba6b867672e97e19d7cba5e867572e96619d3cba588673d2e95e19cecba52867372e93e19cbcba4e867232e90e19c7cba3f8671d2e8ea19c4cba398670f2e8ba19bacba2a866e32e8a619b6cba28866d52e89619b2cba22866c52e87a19b0cba16866ad2ea4299aacba11866a72e83a19a94ba0d8669b2e81a19a4cb9fe8668d2e7ea19a1cb9f78667f2e7da199ecb9f18666f2e7ba19994b9e3866632e78a19974b9e1866532e76a19934b9d7866432e75a198fcb9d28663b2e72e198ccb9ca866232e6fa1987cb9bd8661b2e6e21985cb9b68660b2e6d619814b9b1866032e69a197dcb9a3865ef2e68a197acb99d865e52e66a1973cb999865c72e64e196ecb98f865b72e63a196ccb989865a72e61a1962cb9828657f2e606195ecb97a8
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck7937 : run 128 moves7937 q7809 = some q7937 := by decide +kernel
 private theorem ok7937 : InSync (state 7936) q7937 := run_ok 7808 128 moves7937 q7809 q7937 ok7809 ck7937
 private def q8065 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,15266,13507,15471,26538,126,26538,192],9,282475249,21⟩
 private def moves8065 : ℕ := 0x69872ee8a1a5ecbba18696f2ee7a1a5acbb9a869572ee661a53cbb98869452f1be9a4fcbb96869352ee1a1a4ccbb83869272ee0a1a46cbb7e869132edea1a42cbb72869072edbe1a3fcbb6d868fd2edae1a3dcbb68868eb2ed9e1a39cbb62868df2ed861a354bb5d868cf2ed6e1a2f4bb5a868b72ed561a2d4bb52868a32ed361a27cbb438689b2ed061a25cbb37868932ee429a234bb33868872eca61a214bb268687b2ec7e1a1dcbb16868732ec261a18cbb088685d2ec1a1a15cbafb868532ebbe1a12cbaee868452ebb61a0fcbae98683b2eb6e1a0acbad9868172ecc29a054bad68680f2eb2e1a034babf868072eafa19fdcbabb867f52eae219fbcbab5867eb2eaca19f7cbaaa867d32eaa219f2cba9a867c72eb4299ed4ba91867b32ea3e19ebcba8e867ab2ea2a19e7cba888
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck8065 : run 128 moves8065 q7937 = some q8065 := by decide +kernel
 private theorem ok8065 : InSync (state 8064) q8065 := run_ok 7936 128 moves8065 q7937 q8065 ok7937 ck8065
 private def q8193 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,15538,13765,15536,26538,126,26538,192],9,282475249,21⟩
 private def moves8193 : ℕ := 0x6b8b2f2ca1adccbcaf86b6b2f2ae1ad9cbcaa86b632f29a1ad74bca186b572f27e1ad54bc9b86b4b2f2461acf4bc8e86b252f21e1ac4cbc8686b0f2f20a1ac2cbc7d86ae72f1ee1ab94bc7686ac72f2c29ab14bc70a6abf2f1ca1aaecbc6986ab52f1a21aaccbc6286aaf2f1861aab4bc5f86a9f2f1621aa74bc5786a9b2f14a1aa5cbc4986a932f11a1aa3cbc4586a8b2f0fe1a9fcbc3e86a6b2f0ea1a94cbc3986a4f2f0ce1a934bc2f86a472f08a1a8dcbc2186a2b2f06e1a894bc1986a1d2f04e1a85cbc0986a072f0161a80cbc03869fb2effa1a7d4bbfb869f32efba1a7b4bbe5869eb2ef7a1a79cbbdb869df2ef6a1a76cbbd3869cf2ef3a1a72cbbca869c72ef221a6fcbbc6869b72ef161a6ccbbbe869ad2eed61a694bbb3869a32eec61a67cbbaf8699b2eeaa1a63cbba38
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck8193 : run 128 moves8193 q8065 = some q8193 := by decide +kernel
 private theorem ok8193 : InSync (state 8192) q8193 := run_ok 8064 128 moves8193 q8065 q8193 ok8065 ck8193
 private def q8321 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,15799,14002,15856,26538,126,26538,192],9,282475249,21⟩
 private def moves8321 : ℕ := 0x6d652f6de1b554bdb686d532f6ca1b53cbdae86d4b2f6b61b51cbda886d432f69a1b4f4bd9b86d372f6561b4acbd8b86d272f6261b48cbd8386d1d2f6061b44cbd7f86d0b2f5fa1b41cbdf0a6d052f5de1b40cbd6e86cff2f5aa1b3dcbd6686cf32f58e1b3bcbd5e86ced2f55a1b39cbd5286cdd2f53e1b34cbd4b86ccf2f4ea1b314bd3686cbf2f4c61b2f4bd2f86cbb2f4ba1b2bcbd2986cab2f49e1b254bd2686c932f45e1b234bd1686c872f5c29b1ecbd11a6c4f2f44e1b12cbd0a86c3b2f41a1b0ccbd0586c2f2f4061b09cbcfe86c1b2f3e21b05cbcf386c152f3ca1affcbcee86bfd2f3a21afdcbce686bf32f3961afb4bce386beb2f3861af9cbcdb86be32f35a1af4cbcd586bcd2f33a1af0cbccd86bbf2f32a1aedcbcc686ba32f2f61ae6cbcba86b972f2da1ae34bd10a
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck8321 : run 128 moves8321 q8193 = some q8321 := by decide +kernel
 private theorem ok8321 : InSync (state 8320) q8321 := run_ok 8192 128 moves8321 q8193 q8321 ok8193 ck8321
 private def q8449 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,16066,14254,16119,26538,126,26538,192],9,282475249,21⟩
 private def moves8449 : ℕ := 0x6f5d2fb0a1bd6cbebe86f452faee1bcfcbeb686f3b2faba1bcccbeaa86f272fa961bc5cbea386f152fa7e1bc3cbe9b86f0b2fa6a1bc0cbe9886efd2fa461bbdcbe8b86ef32fa2a1bbbcbe8686edf2f9fa1bb6cbe7b86ed72f9ea1bb4cbe7886ecf2f9c61bb1cbe6e86eb72f9b61baccbe6a86eaf2f9a21baacbe6286ea72f9761ba74be5b86e7b2f96a1b9d4bef7a6e732f95a1b99cbe5286e632f9569b95cbe5186e4f2f93e1b92cbe4986e452f9221b90cbe4686e3f2f90a1b8ecbe3e86e2b2f8f61b89cbe3286e1f2f8ae1b86cbe2a86e132f8661b834be1886dfd2f82a1b7ecbe0786df32f81a1b7acbe0386dd72f7e61b734be50a6dbf2f7d61b6ccbde986daf2f79e1b6b4bde186dab2f7621b654bdd686d8f2f74a1b62cbdca86d872f6fe1b60cbdbe86d7f2f6f61b5acbdb98
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck8449 : run 128 moves8449 q8321 = some q8449 := by decide +kernel
 private theorem ok8449 : InSync (state 8448) q8449 := run_ok 8320 128 moves8449 q8321 q8449 ok8321 ck8449
 private def q8577 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,16305,14501,16336,26538,126,26538,192],9,282475249,21⟩
 private def moves8577 : ℕ := 0x714b2ff429c4f4bfb18713b2febe1c4dcbfaa8712d2fe861c4acbf9f871272fe7a1c46cbf9a871152fe5a1c44cbf928710f2fe3a1c3dcbf8a870f52fe1a1c3acbf85870e72fe0a1c34cbf77870cf2fdca1c334bf6e870c72fdae1c2ecbf69870b52fda21c2b4bf63870a32fd621c274bf53870872fec29c1ecbf52870772fd361c1ccbf4b870652fd0e1c17cbf428705b2fcfa1c15cbf2d870532fca61c134bf27870472fc9a1c0fcbf25870372fc7e1c0ccbf1e8702f2fc6a1c094bf50a70232fc561c07cbf0e8701b2fc221c01cbf0786ffb2fc1a1bf74bf0586fdb2fc0e1bf3cbf0286fcb2fbfa1bf0cbefa86fbd2fc429bedcbef986fa72fbce1be6cbef286f8f2fbc61be2cbee686f832fb8a1bdecbede86f772fb6a1bdbcbed986f6b2fb621bd94becd86f632fb1e1bd7cbec68
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck8577 : run 128 moves8577 q8449 = some q8577 := by decide +kernel
 private theorem ok8577 : InSync (state 8576) q8577 := run_ok 8448 128 moves8577 q8449 q8577 ok8449 ck8577
 private def q8705 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,16618,14803,16624,26538,126,26538,192],9,282475249,21⟩
 private def moves8705 : ℕ := 0x73a7303aa1ce7cc0e9873933036a1ce3cc0d78738b3035a1ce14c0c9873833031e1cdccc0ba8735b302ba1cd4cc0a88734b3029e1ccbcc0a587325302861cc3cc09d872ff3026e1cbbcc0f0a72eb3025a1cb74c08f872db3022e1cb54c08a872cf3021a1cb2cc082872c3301fe1cafcc078872b3301da1caacc090a729f301ca1ca5cc06e87295301ae1ca34c057872873014e1c9bcc051872653011e1c98cc04687257300fa1c93cc0338723f300aa1c8d4c028872333008e1c8b4c01e8722b3005a1c89cc015872233004a1c85cc00b8720f3002a1c82cc005872053000a1c7dcc001871f32fffe1c7bcbffa871eb2ffe61c79cbff7871d32ffda1c73cbff2871cd2ffb61c68cbfda871872ff661c5fcc070a71732ff561c59cbfbe871632feee1c56cbfba871572fee21c554bfb28
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck8705 : run 128 moves8705 q8577 = some q8705 := by decide +kernel
 private theorem ok8705 : InSync (state 8704) q8705 := run_ok 8576 128 moves8705 q8577 q8705 ok8577 ck8705
 private def q8833 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,16888,15049,16976,26538,126,26538,192],9,282475249,21⟩
 private def moves8833 : ℕ := 0x7593307e21d63cc1f78758d307d61d5ecc1f287575307c61d5ccc1d387567307461d57cc1cd875573070a1d534c1c187547306ee1d50cc1ba8753f306da1d4ecc250a7533306ca1d4bcc1ae8752d306b61d4acc1a9875273069a1d46cc1a2875173067a1d42cc19d87507306621d414c1b0a75033065e1d3f4c18e874f7305fa1d39cc17d874e5305e61d38cc173874df305aa1d354c169874d33059a1d2ecc161874ab3057a1d24cc14e8748f3052a1d234c1498748b305221d214c1418747b304fa1d1dcc13d8746f304e21d1b4c1368746b304ca1d19cc12f8745b304b61d10cc12b87433304aa1d0bcc126874253047a1d07cc11a87413304621d03cc1168740b3044e1d00cc10e873fb304221cfacc107873e53040e1cf6cc102873cd303ee1cefcc0f6873b7306429ceccc0f58
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck8833 : run 128 moves8833 q8705 = some q8833 := by decide +kernel
 private theorem ok8833 : InSync (state 8832) q8833 := run_ok 8704 128 moves8833 q8705 q8833 ok8705 ck8833
 private def q8961 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,17143,15338,17392,26538,126,26538,192],9,282475249,21⟩
 private def moves8961 : ℕ := 0x77d530bde1df3cc2f6877b330bce1de7cc2ef8779330bba1de3cc2e88778530b961de0cc2e28777b30b861ddb4c2df8775d30b6a1dcecc2d28772b30fc29dc9cc2d18771f30b3a1dc6cc2ca8771730b261dc54c2c8876ff30b429dbecc2c7876ef30b0a1dbacc2b9876dd30a9a1db4cc2a2876cd30a621db2cc295876c730a3a1dabcc28d876a330a221da74c28787697309fa1da54c27a87693309de1d9fcc2768767d30b0e9d9dcc2758766b309ba1d994c26d876633099a1d97cc262876553097a1d93cc25d8763b309661d8bcc25687625309c29d87cc2528761d3092a1d86cc24687617308fa1d82cc237875ff308ca1d7d4c22e875f33089e1d7bcc225875ed3088a1d78cc216875d53084e1d73cc212875c53082e1d6fcc20a875bb308221d6bcc203875a5307fe1d67cc1fb8
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck8961 : run 128 moves8961 q8833 = some q8961 := by decide +kernel
 private theorem ok8961 : InSync (state 8960) q8961 := run_ok 8832 128 moves8961 q8833 q8961 ok8833 ck8961
 private def q9089 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,17437,15613,17456,26538,126,26538,192],9,282475249,21⟩
 private def moves9089 : ℕ := 0x79fb310761e7dcc41b879eb3106a1e77cc418879d73104e1e74cc40f879cf3103a1e714c40a879b53100a1e6ccc430a79a7310061e67cc3e68799730f961e62cc3df8798330f5e1e5dcc3d68797330f561e59cc3d18796330f261e54cc3c38793d30ece1e4ecc3b28793530ec61e4ccc3aa8792b30e9e1e494c3a68791f30e8a1e46cc3a18791730e6e1e41cc39a878ff30e5e1e3d4c396878f330e561e3bcc38f878db30e221e31cc383878bd30dfa1e2ccc37d878ad30dea1e2acc372878a330dc61e26cc36b8789530d6a1e23cc3598787b30d4a1e1dcc34e8786f30d2e1e18cc3488785d30d1a1e15cc33f8784d30cea1e12cc3368784730cae1e0ecc3298782d30c8e1e074c3228781730c861e014c316877fb30c4e1dfccc311877e730c3a1df94c306877df30c0e1df5cc2f88
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck9089 : run 128 moves9089 q8961 = some q9089 := by decide +kernel
 private theorem ok9089 : InSync (state 9088) q9089 := run_ok 8960 128 moves9089 q8961 q9089 ok8961 ck9089
 private def q9217 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,17758,15893,17872,26538,126,26538,192],9,282475249,21⟩
 private def moves9217 : ℕ := 0x7c2b3157a1f09cc55b87c173155e1f014c5d0a7bff3154a1efecc54e87bf5315161efbcc54387be3314fe1ef74c53787bdb314da1ef2cc53387bc7314ca1eefcc52887bbd3149a1eeecc52187bb73145a1eeccc50f87bab314261ee6cc550a7b97313e21ee3cc4e987b8d3138a1ee1cc4e187b753137e1ed8cc4da87b4f313621ed2cc4d387b473134a1ecccc4cf87b2d313161ec9cc4c287b1d312ea1ec6cc4b687b15312ba1ec3cc49d87b053126e1ebb4c49a87ad3313c29eb3cc49287ac3312361eafcc48a87abb312061eadcc47e87ab5311ea1eabcc46e87aab311ae1ea9cc46787aa33118e1ea6cc45e87a93311761ea2cc45b87a85312429ea0cc45a87a7b3113a1e9ccc44d87a573111e1e954c43e87a4b310f61e8f4c43987a2b311429e894c43387a17310ba1e83cc4258
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck9217 : run 128 moves9217 q9089 = some q9217 := by decide +kernel
 private theorem ok9217 : InSync (state 9216) q9217 := run_ok 9088 128 moves9217 q9089 q9217 ok9089 ck9217
 private def q9345 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,18011,16171,18063,26538,126,26538,192],9,282475249,21⟩
 private def moves9345 : ℕ := 0x7e573196e1f91cc65a87e45319621f90cc65687e3b319561f8ccc65387e2f319361f89cc64b87e233192a1f87cc63b87e15318ea1f7dcc68fa7ded318c61f7acc62f87ddb318ba1f754c62b87dd3318aa1f71cc62287dab318761f68cc61987d9f318621f674c61587d6b3183e1f59cc60b87d633181e1f56cc5fd87d57317e61f54cc5f887d4f317ce1f514c5f287d2d317a21f4acc5e787d273179a1f494c5e287d1f317861f46cc5d687d13318c29f41cc5d587cff3173a1f3ecc5be87ceb316f61f394c5b787cdf316d61f34cc5b287cc3316c61f2fcc5aa87cb33169a1f29cc5a287c9b3167e1f25cc59a87c8f3165e1f22cc59687c7f3163a1f1dcc58d87c733161e1f1bcc58687c6d316061f16cc57687c4f315ca1f12cc56a87c43315a21f0f4c56387c373158a1f0d4c55f8
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck9345 : run 128 moves9345 q9217 = some q9345 := by decide +kernel
 private theorem ok9345 : InSync (state 9344) q9345 := run_ok 9216 128 moves9345 q9217 q9345 ok9217 ck9345
 private def q9473 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,18262,16418,18387,26538,126,26538,192],9,282475249,21⟩
 private def moves9473 : ℕ := 0x804531d5a200ecc74f8803331d222009cc7468801b31d162003cc7428800731d061fff4c73f87ff731cfa1ffacc73b87fdf31cde1ff34c73687fcb31cca1ff1cc72e87fbf31cb61fedcc72687faf31c961feb4c71d87f9d31c6a1fe5cc71387f9331c4a1fe3cc71187f8731c221fe14c70387f8331c0a1fdccc70187f6f31bee1fdacc6f687f6731bc61fd4cc6ee87f4f31baa1fd34c6e887f4b31b8e1fd1cc6e287f3b31b861fcdcc6de87f2f31b6e1fcacc6da87f1f31f4e9fc4cc6d887f0731b2e1fc0cc6c287eff31afa1fbdcc6bd87eed31aea1fb9cc6ae87ee331ab61fb7cc69a87edb31a661fb54c69587ebd31a4e1faecc6cda7eab31a429fa7cc69287e9531a3a1fa4cc68987e8f31a1e1fa2cc68387e75319fa1f9acc67787e67319da1f994c67287e63319be1f974c65f8
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck9473 : run 128 moves9473 q9345 = some q9473 := by decide +kernel
 private theorem ok9473 : InSync (state 9472) q9473 := run_ok 9344 128 moves9473 q9345 q9473 ok9345 ck9473
 private def q9601 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,18555,16658,18549,26538,126,26538,192],9,282475249,21⟩
 private def moves9601 : ℕ := 0x8225321ee2087cc86f8820b321ba207fcc869881fb3219e207d4c866881e73217a20774c856881db3212e2073cc84a881cb321162070cc842881b3320fa206acc838881a7320de20694c833881a3320aa2067cc8288819b3209e20654c8268818d320962062cc8228818732086205f4c875a81773206a205acc80e88167320262057cc8038815b3200a20514c7f68813f32042a04d4c7f18813331fbe204bcc7e38812731f8a20474c7db8811331f6a2042cc7f0a80fb31f56203dcc7d2880f331f36203bcc7c9880eb31f222039cc7be880df31ee62034cc7b6880cd31ed62031cc7a9880b531ea2202acc7a7880a531e8a2027cc79f8809d31e7a2025cc7978809331e462020cc7868807531e16201ccc7818806f31dea201b4c7788806b31dda2017cc76e8805b31d9e2013cc7598
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck9601 : run 128 moves9601 q9473 = some q9601 := by decide +kernel
 private theorem ok9601 : InSync (state 9600) q9601 := run_ok 9472 128 moves9601 q9473 q9601 ok9473 ck9601
 private def q9729 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,18898,16917,18896,26538,126,26538,192],9,286049569,43⟩
 private def moves9729 : ℕ := 0x842b3274a2108cc9ca8841b3271e2100cc9c5883fd32742a0fb4c9bb883db326ce20f4cc9a8883cb3269a20f1cc9a1883c33266e20ef4c986883bb3261620edcc97f883b5325fa20ebcc978883ab3259e20e7cc9668839d3256a20e4cc9598838d3256220e2cc952883633253a20d2cc94688343326e6a0cfcc93988337324be20cccc92d8832b324aa20c7cc9288831b3249a20c54c91d883133246e20c34c91a8830b3246220c1cc916883033244a20bacc90b882e53241a20b8cc8fd882df323ee20b3cc8f9882c7323ba20b14c8e8882bf3238a20aecc8e1882af3237a20ab4c8c3882a73230a20a8cc8c18829f322da20a6cc930a8297322ca20a3cc8aa88287322a620a14c8a6882733224e2098cc892882533223a2093cc88d8823f32216208ecc88188237321f6208bcc8b0a
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck9729 : run 128 moves9729 q9601 = some q9729 := by decide +kernel
 private theorem ok9729 : InSync (state 9728) q9729 := run_ok 9600 128 moves9729 q9601 q9729 ok9601 ck9729
 private def q9857 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,19195,17198,19216,26538,126,26538,192],9,295736809,107⟩
 private def moves9857 : ℕ := 0x865d32bee2196ccaf88865532bca218dccaf18863332baa218accad38861b32b4a21854cacd8860332b2a217fccac9885fb32b22217dccac7885f532b1a217accac2885db32afe2175ccabb885d332aea21734cab9885b332ada216bccab28859f32aaa2160ccaa98857f32aa2215f4cb10a857732a8a215bcca8e8856d32a3621594ca7e8855f329e22155cca7288553329c62153cca6f88547329ba2150cca688853d3299e214ccca6688525329962147cca61885173296a21414ca4f884ff3292a2138cca48884df3291a21354ca42884cf328ea2132cca33884bf32a42a128cca318849b328aa2125cca22884933287a2120cca188847f3284a211ecca0d884773282e211ccc9fd8846b327ee2118cc9fa8845b327de2115cc9ef8844d3276e210dcc9d9884353275a210bcca30a
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck9857 : run 128 moves9857 q9729 = some q9857 := by decide +kernel
 private theorem ok9857 : InSync (state 9856) q9857 := run_ok 9728 128 moves9857 q9729 q9857 ok9729 ck9857
 private def q9985 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,19465,17453,19472,26538,126,26538,192],9,304397809,171⟩
 private def moves9985 : ℕ := 0x885b330262213ccc068884333016220fccc038883d32ffe220accbfe8882532f8a2206ccbd78880d32f5a2202ccbd58880733042a1fdccbd3887ef32f3a21fb4cbca887d532f2621f14cbc5887bb32f0621edccbbd887b332ee221e9ccbd0a87a532eda21e6ccbae8879532eae21e2ccba68878332ebea1ddccba58877532e4a21dcccb918876f32e3a21d74cb888875732e1e21d1ccb868873f32e0a21ceccb818873332dfe21c74cb7e8870f32dda21c2ccb758870532dc621c0ccb6f886ff32dba21bcccb66886eb32d8e21b9ccb5f886df32d7a21b6ccb5d886d532d6221b34cb52886c732d2a21b0ccb3d886bf32cda21af4cb2d886bb32c8a21adccb1d886ab32c5a21a8ccb158869b32e7ea1a3ccb128868b32c3a21a1ccb098868532c16219eccb038867732c062198ccafe8
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck9985 : run 128 moves9985 q9857 = some q9985 := by decide +kernel
 private theorem ok9985 : InSync (state 9984) q9985 := run_ok 9856 128 moves9985 q9857 q9985 ok9857 ck9985
 private def q10113 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,19749,17698,19792,26538,126,26538,192],9,313113025,235⟩
 private def moves10113 : ℕ := 0x8a4533496228fccd2188a3b3346a228dccd1888a2f3344a22874cd0e88a1b3342622854ccfa88a0f333e62280ccd50a89ff333de227f4ccee889eb333ae2279cccf0a89df333962276ccce2889d73337622754ccd8889cf3335e22734cce3a89cb333562271cccc6889ab332b62268cccaa8899d332a62265ccca78898f3328a22634cca188987332562260ccc8f889733323a2259ccc8a889633321e2257ccc8288947331f6224fccc788893d33342a24cccc718892d3318a224accc5a88927331662248ccc5688917331362243ccc48888fb3311e223dccc46888f3331c2a23bccc42888e5330fa2238ccc3b888db330ea2234ccc39888c5330da222fccc35888af330ca222b4cc3188895330ae2224ccc2988885330a22220ccc278886f3308e221b4cc228886b33106a217ccc178
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck10113 : run 128 moves10113 q9985 = some q10113 := by decide +kernel
 private theorem ok10113 : InSync (state 10112) q10113 := run_ok 9984 128 moves10113 q9985 q10113 ok9985 ck10113
 private def q10241 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,19994,17961,20144,26538,126,26538,192],9,322310209,299⟩
 private def moves10241 : ℕ := 0x8c533386a2310cce1688c3f3384e230dcce1288c2f33ac2a30b4ce1188c253383a2306cce0d88c0d3382a22fdcce0688be33380a22f74cdfe88bd7337da22f4ccdf388bcb337ca22efccdf188bb5337ae22ebccde288ba33376a22e6ccdd388b973374a22e54cdce88b8b3372e22e1ccdca88b853370a22e0ccdc188b7f336de22dcccdb588b6d336be22d9ccdae88b53336b622d3ccda688b3b3369622cdccda288b333368622caccd9e88b233367622c5ccd9988b133362e22c1ccd8288af5335fe22bcccd7a88aeb335e622b9ccd7288ae3335a622b74cd6888adb3359e22b5ccd5e88ad33357622b3ccd5688ab33354e22a7cce10a8a9b3354a22a3ccd4f88a8d3353a229f4cd4d88a773352a229d4cd4988a6b335222297ccd4388a5b334de2294ccd3588a4b334ca2291ccd318
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck10241 : run 128 moves10241 q10113 = some q10241 := by decide +kernel
 private theorem ok10241 : InSync (state 10240) q10241 := run_ok 10112 128 moves10241 q10113 q10241 ok10113 ck10241
 private def q10369 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,20293,18267,20331,26538,126,26538,192],9,333646756,363⟩
 private def moves10369 : ℕ := 0x8eb733d1623ad4cf4288eaf33cd623a74cf3188e8f33cbe239eccf2e88e6733c8a2395ccf1d88e5533c6e2393ccf1888e4333c5e238f4cf1688e3733c4a238cccf0e88e2b33c362385ccf0a88e1333c1623834cf0288dfb33bea237bccef988de733bde2377ccef588ddb33b8e2375ccee288dcf33b86236ecced988db333b2a236b4cec888da333b1e23634cec688d8733b162360ccec288d7f33aee235dcceba88d6f33daea35acceb288d6533a7a2355cce9988d4f33a5e23534ce9288d4b33a3a23514ce8288d3f339ee234bcce7388d23339ca23454ce6588d0b3398a233acce5e88ce7339762338cce5a88cd53395a2333cce5188ccd339362332cce4a88cc73391a2330cce4188cbd338fe232bcce3e88ca5338e22328cce2d88c9f338a623274ce2688c933388a2316cce218
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck10369 : run 128 moves10369 q10241 = some q10369 := by decide +kernel
 private theorem ok10369 : InSync (state 10368) q10369 := run_ok 10240 128 moves10369 q10241 q10369 ok10241 ck10369
 private def q10497 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,20577,18545,20624,26538,126,26538,192],9,343472089,427⟩
 private def moves10497 : ℕ := 0x90e3341862432cd04e890c33412a242fcd043890af3410624294d03d8909f340ee2426cd090a9093340ca2421cd02a8908334096241ccd0238906b3406624194d0178905f3405624174d0128904734016240fccffe8902f340c2a40b4cffa8902b33fbe2408ccfee8901533fb62402ccfea88fff33fa223feccfe388fe733f7e23f94cfda88fd333f5e23f3ccfd688fcd33f4e23efccff0a8fbd33f4a23ecccfcb88faf33f2a23e8ccfbf88f9f33efa23e34cfb888f8b33eb623deccfa888f7733e9e23dd4cfa688f6f33e8e23d9ccf9f88f5b33e6a23d5ccf9988f5533e5e23d1ccf9688f4333e3a23cdccf8988f2733dea23c94cf7988f1f33de223c6ccf7688f1533f42a3bfccf6e88efd33d7e23bdccf5b88eef33d6a23baccf5888ed733d4e23b4ccf5188ec533d3623b0ccf468
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck10497 : run 128 moves10497 q10369 = some q10497 := by decide +kernel
 private theorem ok10497 : InSync (state 10496) q10497 := run_ok 10368 128 moves10497 q10369 q10497 ok10369 ck10497
 private def q10625 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,20845,18779,20848,26538,126,26538,192],9,352350441,491⟩
 private def moves10625 : ℕ := 0x92b7345b624a9cd16a892973459e24a4cd162892853457a249fcd15d8926d3455e249acd15689267345c2a498cd151a924f3454a2490cd14f8922b3453a2489cd14b8921f3452a24854d146892133450a2483cd14189203344ea247fcd139891fd344ca247d4d12a891eb3447a24794d11b891e33446a2475cd116891d334542a473cd113891c734422246ecd106891b73440e246ccd0fe891af343e2246b4d0f6891a7343ce2468cd0f28919d343ae2465cd0e989193343862463cd0df8918b3437a245fcd0da8917d3435a245dcd0d28916b3432e2459cd0c789163343162457cd0b58914f34442a452cd0b189147342ba244fcd0a38913b3427a244d4d0988912b342c2a448cd096891133421a24434d07d89107341da24414d073890ff341ca243d4d06b890ef341a62439cd0668
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck10625 : run 128 moves10625 q10497 = some q10625 := by decide +kernel
 private theorem ok10625 : InSync (state 10624) q10625 := run_ok 10496 128 moves10625 q10497 q10625 ok10497 ck10625
 private def q10753 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,21122,18982,21136,26538,126,26538,192],9,360126529,555⟩
 private def moves10753 : ℕ := 0x944d34a0a2510cd27b89437349de250ccd2768942f349d6250acd290a9423349ca25074d26e89413349ae2503cd2668940b3499625014d263893ff3497a24fccd25a893ed3494a24facd24a893e73492624f8cd248893dd348e624f5cd236893d5348ba24ebcd22b893ab348aa24e8cd2238939f3487a24e6cd211893933481e24e1cd20289383347fa24df4d1fa8937b347e624dd4d1f28936f347a224d94d1e78935f3479a24d74d1e58935b3478a24d4cd1d78934b3474a24d1cd1d18933f3473a24cecd1c9893353472224cccd1c78932d346ee24c9cd1b789323349c2a4c7cd1b38931b346b624c5cd1a9893153469a24c3cd19e893033466a24becd192892f73464624bccd18b892ef3462224bb4d187892eb3461a24b7cd183892d5345ee24b2cd1b0a92bd345de24aecd16e8
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck10753 : run 128 moves10753 q10625 = some q10753 := by decide +kernel
 private theorem ok10753 : InSync (state 10752) q10753 := run_ok 10624 128 moves10753 q10625 q10753 ok10625 ck10753
 private def q10881 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,21371,19243,21776,26538,126,26538,192],9,370216081,619⟩
 private def moves10881 : ℕ := 0x965734dee2594cd37a8964d34de62591cd3788963534dca258bcd36f8962334dba25814d36a895ff34d9e257ccd362895ef34d86257acd35e895e734d6a2574cd357895cd34d562571cd351895c334d2a256fcd33e895bb34cee2568cd510a959f34ce22565cd3358958334cca255bcd3318956734cae2557cd32a8955b34c9a2555cd3228954f34c7e2552cd31a8954334c66254fcd3188953d34c36254ecd3088953734c06254b4d2fe8952b34bf62549cd2fb8951734bce25434d337a950b34bca253dcd2ed894f534b8e253bcd2d6894e734b4e2534cd2d1894c734b3e25314d2ce894bf34b36252ccd2c5894ab34b062529cd2bf8949d34ae22526cd2b68948f34aba2521cd2aa8947f34a9a251dcd2a28946534a862517cd2f0a945b34a6a2515cd28f8945334a2e2513cd28a8
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck10881 : run 128 moves10881 q10753 = some q10881 := by decide +kernel
 private theorem ok10881 : InSync (state 10880) q10881 := run_ok 10752 128 moves10881 q10753 q10881 ok10753 ck10881
 private def q11009 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,21626,19538,21776,26538,126,26538,192],9,381694369,683⟩
 private def moves11009 : ℕ := 0x98a5351ea2628cd4798989f351da26274d46e89893351aa2621cd4678987f35196261ecd4638986f3518a26154d45d8984b3516e260fcd4598983d35162260b4d452898233514626054d443897f7350fa25facd43d897e7350da25f94d432897df350b625f74d429897b7350a225e8cd4278979f3508e25e6cd41f8978f3506a25e14d417897733505a25d94d40f897533502e25d3cd40a897433502625cf4d4088973b3500e25cd4d3fe8973334fea25cbcd3f98972b34fe225c9cd3f78971734fda25c4cd3ee8970734faa25bd4d3df896e734f6225b5cd3d3896cf34f3e25b14d3ce896c334f0a25adcd3c1896ad34ef625a9cd3bb896a334eea25a7cd3b68969b34eca25a3cd3af8968334ea2259fcd3a28967d34e76259d4d3978966f34e5a259acd3938965f34e4a25974d37d8
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck11009 : run 128 moves11009 q10881 = some q11009 := by decide +kernel
 private theorem ok11009 : InSync (state 11008) q11009 := run_ok 10880 128 moves11009 q10881 q11009 ok10881 ck11009
 private def q11137 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,21885,19781,21951,26538,126,26538,192],9,391011076,747⟩
 private def moves11137 : ℕ := 0x9a8b355f6269f4d5bfa9a77355c6269ccd56b89a6d3559a2696cd56289a3f35562268f4d55589a3b3554e268bcd55289a2b3553a2689cd54d89a233552e26834d54889a073551e26814d54389a033550a267fcd53e899f7354ee267b4d536899db354d62674cd52a899bf3548e266f4d522899b3354862669cd51f899a5355c2a665cd51e899953546a2664cd51da998f3545e2662cd50589987353ee265ecd4fa89977353e2265ccd4f58996f353ce265acd4f289965353ba2658cd4ea8995f3536e2655cd4d98994d3534e2652cd4c98994735322264fcd4c68993b3530a264bcd4bd8992d352e22648cd4b689917352ca2642cd4af89907352ba2640cd4a5898fd35286263dcd498898ed3525e2637cd493898d73523a26354d48a898d3352262631cd486898bb35216262dcd4828
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck11137 : run 128 moves11137 q11009 = some q11137 := by decide +kernel
 private theorem ok11137 : InSync (state 11136) q11137 := run_ok 11008 128 moves11137 q11009 q11137 ok11009 ck11137
 private def q11265 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,22146,20073,22384,26538,126,26538,192],9,402684489,811⟩
 private def moves11265 : ℕ := 0x9cd335a0a2731cd68189cc3359e6272dcd67889cb3359de272acd67289c8f359be2722cd66789c873596a271dcd65689c6735dc2a7194d65589c63359262717cd64589c5d3590e2712cd64289c47358de270fcd63689c1f358c62704cd62e89c03358aa26ffcd62989bef3589e26facd61e89bdf3586e26f54d61a89bd33585a26f1cd61289bbd3583a26eecd60d89bb73582a26e8cd60889b8f3580a26e2cd60189b87357ba26dfcd5eb89b7b357aa26dd4d5e889b733577e26d5cd5de89b553577626d3cd650a9b3f3575626cb4d5cd89b273572a26c94d5c589b2335742a6c4cd5c289b0f356ce26c34d5b289afb356be26bdcd5ae89aef356ae26bacd5a889adf3569a26b6cd5a289acd3567626b1cd59589abf3564626ad4d58e89aaf3562626aacd58789a973560626a3cd57e8
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck11265 : run 128 moves11265 q11137 = some q11265 := by decide +kernel
 private theorem ok11265 : InSync (state 11264) q11265 := run_ok 11136 128 moves11265 q11137 q11265 ok11137 ck11265
 private def q11393 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,22402,20326,22437,26538,126,26538,192],9,412943041,875⟩
 private def moves11393 : ℕ := 0x9ecd35e0a27b0cd77e89ebd35dee27aecd77689eaf35e96a7aacd77589e9f35dbe27a74d76b89e9735daa27a1cd76889e8335d9e279ecd76289e7735d7a279d4d75b89e7335d6a279bcd75789e6d35d5a2795cd75389e5535d3e2793cd74989e4335d16278fcd73f89e2b35cfa2789cd73989e1f35ce22781cd73389dfd35cc6277ecd72d89de735caa2778cd72889ddd35c8a2775cd72189dcf35c5a27734d70e89dcb35c2a276fcd70989dbb35bf6276d4d6f989dad35bde2769cd6f289d9735bba275fcd6e589d7d35b8e275ecd6d789d7335b4e2756cd6ce89d5535b362754cd6c889d4f35b1e27534d6c689d4735b0e274fcd6c289d3535b062746cd6be89d1335aea2743cd6b689d0735ace273fcd6af89cfb35a9a273bcd6a289ce335a7627374d69789cdb35a4a27354d6918
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck11393 : run 128 moves11393 q11265 = some q11393 := by decide +kernel
 private theorem ok11393 : InSync (state 11392) q11393 := run_ok 11264 128 moves11393 q11265 q11393 ok11265 ck11393
 private def q11521 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,22690,20597,22761,26538,126,26538,192],9,423989281,939⟩
 private def moves11521 : ℕ := 0xa0eb3628a2837cd89d8a0db3626a2832cd8928a0c73624628314d88e8a0bb3622a282dcd8898a0b336222282bcd8858a0a3361fe2826cd87e8a097361f628214d8798a07d361d6281ccd8678a06d361962817cd8638a0573618628134d85a8a0433615a280d4d84f8a0273613a2808cd84a8a01f3610628074d83f8a017360ea2804cd8368a00f3609a28034d8228a0033608627fccd81d89fef3606e27facd8e9a9fe73606227f8cd80b89fd73602a27f3cd80689fcb35ffa27ef4d7f589fab35fba27e6cd7e989f8f35f9e27e34d7e289f8735f7e27e0cd7d589f7b35f3e27dccd7ca89f6335f0a27d5cd7be89f4535eda27cecd7b389f3735ec627cacd810a9f2735e9a27c6cd7a389f1735e8a27c54d79e89f0535e6227bfcd79289eef35e3a27b94d78d89ee335e2227b4cd7868
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck11521 : run 128 moves11521 q11393 = some q11521 := by decide +kernel
 private theorem ok11521 : InSync (state 11520) q11521 := run_ok 11392 128 moves11521 q11393 q11521 ok11393 ck11521
 private def q11649 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,22945,20847,23024,26538,126,26538,192],9,434430649,1003⟩
 private def moves11649 : ℕ := 0xa2df3668628b5cd99b8a2d33666a28b2cd9958a2c3367c2a8afcd9928a2b736642a8aacd98e8a2a73662a28a6cd9878a2873661a289f4d97f8a27b365ea289dcd9738a26f365be2898cd96d8a25f365a228974d9658a2573658a2894cd9618a23f3655a288ecd98baa233365462887cd94a8a20b3652628814d9488a2033651e287ecd93f8a1f3364f62878cd9398a1d5364de2873cd950aa1bb364da286dcd92b8a1b3364aa286bcd9228a1a33646a2867cd9188a19d3644e28614d9128a17f3642e285ecd9078a175363fa285ccd8fd8a16d363ea2859cd930aa15b363da2855cd8ed8a153363ae2853cd8f0aa14b363aa28514d8e68a1373638a284ccd8d88a1253635a2847cd8ca8a11b363262844cd8c68a10b362fa2840cd8ba8a0ff362e6283f4d8b18a0f7362a2283d4d8a68
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck11649 : run 128 moves11649 q11521 = some q11649 := by decide +kernel
 private theorem ok11649 : InSync (state 11648) q11649 := run_ok 11520 128 moves11649 q11521 q11649 ok11521 ck11649
 private def q11777 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,23217,21117,23216,26538,126,26538,192],9,445758769,1067⟩
 private def moves11777 : ℕ := 0xa4fb36ac6293ccdaa68a4df36a7a2933cda998a4bb36a4e292dcda8e8a4b336a2a292bcda888a4ab36a0e2928cda7d8a49f369ee29234da7a8a485369e62920cdab0aa47f369ce291ecda6a8a46f369a62919cda638a4633698a2917cda5f8a45b3697a2912cda5d8a4453695e2907cda70aa41b3695a2905cda528a4153693a29034da468a4033690a28ffcda388a3fb368de28fdcda338a3e3368ca28f74da2a8a3db3689a28f5cda228a3d33687628eecda1a8a3b53686628eccda168a3ab3682e28e6cda058a3873680a28dfcd9fd8a37d367ee28db4d9f88a36b367de28d94da55aa363367ca28d7cd9ea8a3553679a28d2cd9e18a33b3677628cdcd9d68a32b3675628c9cd9cd8a31b3671e28c2cd9c58a305366ea28bfcd9b78a2fb366d628bd4d9ae8a2ed366aa28b9cd9a98
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck11777 : run 128 moves11777 q11649 = some q11777 := by decide +kernel
 private theorem ok11777 : InSync (state 11776) q11777 := run_ok 11648 128 moves11777 q11649 q11777 ok11649 ck11777
 private def q11905 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,23494,21382,23536,26538,126,26538,192],9,457147161,1131⟩
 private def moves11905 : ℕ := 0xa70d36f1a29c2cdbc58a6fd36eea29bbcdbae8a6eb36eaa29b9cdba28a6e336e8629b5cdb968a6d336e4e29b2cdb928a6bf36e3e29accdb8b8a6ad36e2629a9cdb7d8a69f36de229a74db768a68536dca299fcdb6d8a67b36dae299ccdb658a66d36d7a2997cdb5b8a65b36d6a2994cdb598a64f36d1a2990cdb418a63d36cfe298bcdbf0aa62336cd62987cdb2f8a61d36cba2985cdb2a8a61336ca229834db278a60b36c9a2981cdb228a5f336c7a297bcdb168a5eb36c462978cdb0d8a5d536c2e2973cdb0a8a5bf36c26296f4db068a5b336c16296bcdaff8a5ab36bfa29694daf98a59536bde295ecdaf68a57536bca295acdaee8a56736ba22957cdade8a55336b6a2951cdb30aa53f36b56294ccdace8a52336b2629474dac38a51b36ae22944cdab68a50f36ace293f4dad0a
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck11905 : run 128 moves11905 q11777 = some q11905 := by decide +kernel
 private theorem ok11905 : InSync (state 11904) q11905 := run_ok 11776 128 moves11905 q11777 q11905 ok11777 ck11905
 private def q12033 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,23752,21695,23792,26538,126,26538,192],9,470629636,1195⟩
 private def moves12033 : ℕ := 0xa97f373222a5f4dcc58a9773730a2a5bcdcc18a96b372ee2a56cdcf0aa955372d6aa53cdcb78a947372be2a4f4dcaa8a9333728a2a4acdc9e8a917372762a43cdc998a907372622a40cdcb0aa8ff3725a2a3ecdc8f8a8ef372362a3acdc8b8a8e73721a2a2f4dc858a89f3720a2a26cdc818a897371fe2a254dc798a875371aa2a1ccdc688a863371962a17cdc5f8a8573715e2a134dc568a84b3714e2a0ecdc488a837371162a02cdc418a805370f629f6cdc2a8a7cf3708a29f34dc218a7cb3707e29f0cdc1e8a7bb3706e29ed4dc198a7ab3705a29e94dc128a7a33703629e6cdc038a79736fee29e4cdbfa8a78d36fe629e2cdbf68a78737242a9dfcdbf28a76f36f8a29d9cdbde8a75d36f6a29d6cdbd88a75536f5e29d3cdbd68a74336f4629cdcdbce8a71b36f2a29c5cdbc78
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck12033 : run 128 moves12033 q11905 = some q12033 := by decide +kernel
 private theorem ok12033 : InSync (state 12032) q12033 := run_ok 11904 128 moves12033 q11905 q12033 ok11905 ck12033
 private def q12161 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,24015,21967,24176,26538,126,26538,192],9,482373369,1259⟩
 private def moves12161 : ℕ := 0xab9f3773e2ae5cddcd8ab8f377262ae34ddc88ab873771a2ae0cddc28ab7b376f62addcddb88ab75376de2adacddb68ab4f376d62ad1cde70aab43376ca2acfcddaa8ab35376962acccdd9e8ab273765e2ac5cdd938ab15376362ac1cdd8b8aaff3761e2abdcdd818aaed375fa2abacdd7d8aae5375ea2ab6cdd768aad3375aa2ab0cdd638aab3375862aabcdd5f8aa93375762aa2cdd568aa7f376c2aa9d4dd528aa6f375362a99cdd4b8aa63375262a974dd438aa4b374fe2a8ccdd328aa2d374be2a8acdd2b8aa27374962a894dd218aa133746a2a834dd50aaa073745a2a80cdd0e8a9ff374362a78cdd098a9df3741e2a76cdd028a9cd373fe2a72cdcfa8a9c737442aa70cdcf68a9b5373ae2a6bcdcea8a9ad373a62a67cdce38a99b373862a654dcda8a98f373622a60cdcce8
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck12161 : run 128 moves12161 q12033 = some q12161 := by decide +kernel
 private theorem ok12161 : InSync (state 12160) q12161 := run_ok 12032 128 moves12161 q12033 q12161 ok12033 ck12161
 private def q12289 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,24285,22262,24368,26538,126,26538,192],9,495552121,1323⟩
 private def moves12289 : ℕ := 0xaded37b762b7acded68addf37b4a2b75cdeca8add337b262b70cdec68adbd37afa2b6ecdeb98adb737ad62b6d4deab8adb337a9e2b694dea68ad9f37a5e2b65cde958ad9337a4e2b62cde8d8ad7f37a0e2b5ecde7d8ad6f379e62b55cde788ad5537cc2ab53cde768ad4b379ae2b51cde6a8ad433799e2b4f4de668ad333798a2b4b4de5e8ad273796a2b43cde598acfd379622b3ecde558acf5379462b34cde4d8accd3791e2b32cde468acc7378fa2b314de3d8acb7378ea2b2ccde368aca3378ca2b274de2e8ac8f378aa2b20cde298ac6b378962b16cde238ac4d3787e2b12cde1e8ac43378662b0fcde188ac3b378462b08cde0e8ac07378262afccde058abef377fe2afb4ddfe8abdf377ea2af4cddf78abcb377ba2af14ddea8abc33778a2aedcddda8abad3774a2ae9cddd18
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck12289 : run 128 moves12289 q12161 = some q12289 := by decide +kernel
 private theorem ok12289 : InSync (state 12288) q12289 := run_ok 12160 128 moves12289 q12161 q12289 ok12161 ck12289
 private def q12417 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,24567,22522,24688,26538,126,26538,192],9,507195441,1387⟩
 private def moves12417 : ℕ := 0xaff537fde2bfccdff68afef37fd62bf94dfee8afe337fae2bf5cdfe28afcd37f7a2bf1cdfdd8afc337f622beecdfd78afb337f262bebcdfc78afad381c2abe74dfb18af8f37eba2be1cdfa98af8337ea22bdfcdfa58af7b37e7e2bddcdf9d8af7337e6a2bd5cdf968af4f37e4a2bcfcdf8b8af3b37e2a2bcdcdf878af3537dfe2bcbcdf7e8af2b37dda2bc8cdf728af1f37db62bc5cdf678af0b37d8a2bc1cdf5f8aeff37d6e2bbd4df5a8aee737d662bb4cdf558aecb37d3a2bb1cdf498aeb337d222baacdf438aea537d0a2ba8cdf3e8ae9537cda2ba34dfb0aae8737cca2ba0cdf2d8ae7b37caa2b9dcdf268ae6f37c962b994df218ae5f37c5a2b974df128ae5737c3e2b94cdf0e8ae4b37c222b8ecdefb8ae3737bde2b8d4def28ae3337bba2b88cdee88ae1b37b9e2b7dcdee68
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck12417 : run 128 moves12417 q12289 = some q12417 := by decide +kernel
 private theorem ok12417 : InSync (state 12416) q12417 := run_ok 12288 128 moves12417 q12289 q12417 ok12289 ck12417
 private def q12545 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,24875,22798,24944,26538,126,26538,192],9,519520849,1451⟩
 private def moves12545 : ℕ := 0xb21d384ae2c84ce170ab20b384a22c814e11e8b1eb384662c79ce123ab1df3845e2c774e1068b1cf384162c72ce1028b1c3383ee2c6ece0f18b1b3383be2c694e0ee8b19f383b62c66ce0e68b197383862c61ce110ab17f3837a2c5bce0cf8b1653832a2c57ce0c68b15d3830e2c52ce0c28b137383062c4cce0ba8b12b382c62c45ce0ab8b10f3829a2c414e0a38b1033827a2c3bce09a8b0e53824a2c38ce08e8b0d5382222c34ce0828b0bf381ea2c2f4e0d0ab0af381de2c29ce0698b0a33819e2c25ce05e8b0933816a2c234e0588b08b381562c21ce03f8b077380fa2c1cce03b8b06f380ea2c19ce0388b063380ca2c174e0318b053380ba2c12ce02d8b03f3809a2c0f4e0218b0333806e2c0bce0158b0273804a2c094e00f8b0133803a2c03ce00a8b0033801e2bfdcdffe8
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck12545 : run 128 moves12545 q12417 = some q12545 := by decide +kernel
 private theorem ok12545 : InSync (state 12544) q12545 := run_ok 12416 128 moves12545 q12417 q12545 ok12417 ck12545
 private def q12673 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,25197,23093,25264,26538,126,26538,192],9,533101921,1515⟩
 private def moves12673 : ℕ := 0xb46b389b62d18ce2b0ab457389a62d12ce2568b443389362d0ace24a8b41d388f62d03ce2398b4073899eacff4e2368b3f3388be2cf5ce2268b3cf3888e2cefce21e8b3bd3886a2cebce2198b3a5388562ce7ce2088b397387f62ce4ce1fb8b38d388c2ace1ce1f58b385387be2cdcce1ed8b36d387aa2cd6ce1e68b357387762cd3ce1db8b34b3875a2cd1ce1d28b33d387462ccb4e1cf8b3273872e2cc8ce1c68b31f386fe2cc2ce1ba8b307386e62cc0ce1ad8b2fb3869e2cbbce1a68b2e3386662cb74e1978b2d7386562cb4ce18d8b2cd386222cafce1838b2b53860a2cacce17a8b2a7385e22ca7ce1738b283387c2ac9f4e1718b277385ba2c9ace16a8b2673857e2c96ce15a8b24f3855a2c934e1498b24b3850a2c91ce1418b23b384fe2c8cce13d8b22b384da2c87ce12e8
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck12673 : run 128 moves12673 q12545 = some q12673 := by decide +kernel
 private theorem ok12673 : InSync (state 12672) q12673 := run_ok 12544 128 moves12673 q12545 q12673 ok12545 ck12673
 private def q12801 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,25462,23362,25552,26538,126,26538,192],9,545409316,1579⟩
 private def moves12801 : ℕ := 0xb68538dda2d9d4e3728b66f38dbe2d99ce3698b65b38da22d90ce3668b63738d962d8ace3618b62738d762d894e3568b60f38d2e2d81ce34a8b5eb38d1a2d78ce3458b5db38cfe2d73ce33b8b5c738cea2d714e3338b5bf38cba2d6ece32a8b5b738c862d6cce31e8b5af38c5a2d68ce30f8b59b38c3a2d65ce30b8b59538f42ad63ce30a8b58b38c222d614e3018b58338be22d5fce309ab56f38bda2d5ace2ef8b55f38bae2d56ce2ea8b54f38b8e2d4dce2e28b53538b7a2d4bce2d88b52538b5a2d48ce2d38b51f38b262d46ce2c68b51738b162d434e2bd8b50338aca2d3b4e2f0ab4df38ac62d36ce2ae8b4d738aae2d32ce2aa8b4c338a8e2d2cce29e8b4a738a5e2d27ce2918b49338a162d22ce27e8b487389ea2d20ce2778b47d389da2d1ece2738b475389c62d1cce26e8
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck12801 : run 128 moves12801 q12673 = some q12801 := by decide +kernel
 private theorem ok12801 : InSync (state 12800) q12801 := run_ok 12672 128 moves12801 q12673 q12801 ok12673 ck12801
 private def q12929 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,25702,23614,25712,26538,126,26538,192],9,557479321,1643⟩
 private def moves12929 : ℕ := 0xb87d3919a2e1dce4658b86b3918a2e194e45e8b863391562e16ce4538b84f391c2ae11ce44e8b835391222e0ace4478b81d391162e03ce4428b80d390de2e014e4368b7ff390d62dfbce42f8b7db390b62df3ce4268b7c73908e2df0ce4228b7bf39136adedce41a8b7b3390622de9ce4168b79f39066ade6ce4138b7833903e2ddfce3fd8b77d38fea2dddce3f98b76f38fca2ddace3e68b75b38f8e2dd5ce3e28b74d38f862dd2ce3de8b73f38f5a2dcece3d58b73738f4e2dccce3d28b72339042adc74e3d18b71b38f2a2dc54e3c78b70b38efa2dbfce3b88b6f738ede2dbace3b28b6e738ec62db7ce3ae8b6d538eb62db4ce3a68b6cd38e962db1ce39e8b6c338e622daece3958b6af38e4e2daace3928b6a738e3e2da94e38d8b6a338e0a2da3ce3818b68b38dee2da1ce3798
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck12929 : run 128 moves12929 q12801 = some q12929 := by decide +kernel
 private theorem ok12929 : InSync (state 12928) q12929 := run_ok 12800 128 moves12929 q12801 q12929 ok12801 ck12929
 private def q13057 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,25995,23897,26032,26538,126,26538,192],9,570779881,1707⟩
 private def moves13057 : ℕ := 0xbab33962e2ea9ce58a8baa3396262ea54e5878ba8d395fa2e9dce57a8ba75395e62e9ace5738ba5d395aa2e96ce5678ba533958e2e93ce5628ba4d395862e91ce5b0aba3f395762e854e54a8ba073950a2e80ce53d8b9fd394ee2e7dce550ab9ef394da2e7ace52b8b9e7394aa2e794e5298b9df394762e73ce51b8b9cb3944a2e6f4e5098b9b73941e2e67ce5068b99b3940a2e65ce4fb8b973393d62e5b4e4e98b967393a22e58ce4e28b95d3935e2e55ce530ab953393462e52ce4cd8b943392fa2e4fce4bd8b937392de2e4bce4b68b92b392d62e49ce4b38b907392a22e3f4e4a68b8e53928a2e38ce4a18b8dd3926a2e35ce4998b8d339342ae334e4918b8c73923a2e30ce48a8b8bb392262e2d4e4888b8b33921a2e2ace4838b89f391fa2e254e490ab887391ce2e1fce4698
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck13057 : run 128 moves13057 q12929 = some q13057 := by decide +kernel
 private theorem ok13057 : InSync (state 13056) q13057 := run_ok 12928 128 moves13057 q12929 q13057 ok12929 ck13057
 private def q13185 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,26306,24217,26411,26538,126,26538,192],9,586317796,1771⟩
 private def moves13185 : ℕ := 0xbd3339b0a2f4b4e6bd8bd2339ade2f47ce6ad8bd1539aaa2f43ce6a68bd0539a962f40ce6a18bcff39a6a2f38ce6928bcdb39a3e2f31ce6878bcc339a1a2f2fce6858bcb739a0e2f294e67e8bc9f399ea2f274e6758bc97399ba2f21ce6698bc7f3998a2f1bce65d8bc6b399662f114e6558bc2d39caeaf0ace6528bc253990a2f054e63e8bc07398ea2f00ce6388bbeb398ca2ef9ce62f8bbdf3989e2ef4ce6228bbc33987a2eefce61a8bbb73985a2eeb4e6158bb9d398462ee5ce60a8bb8b3980e2edfce6028bb77397f62ed7ce5f98bb57397da2ed34e5ef8bb43397ba2ecece5ea8bb37397622ecd4e5d18bb233973a2ec7ce5cb8bb13397222ec34e5c68bb0b397062ec1ce5ba8bb05396da2ebfce5b38baef39942aeb9ce5b28bae3396a22eb74e5a68bad7396622eb14e5958
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck13185 : run 128 moves13185 q13057 = some q13185 := by decide +kernel
 private theorem ok13185 : InSync (state 13184) q13185 := run_ok 13056 128 moves13185 q13057 q13185 ok13057 ck13185
 private def q13280 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,26537,24385,26538,26538,126,26538,192],8,594530689,1818⟩
 private def moves13280 : ℕ := 0x19ea62fa0ce7a18be7f39e7a2f9cce7aaabe6339e6a2f94ce78a8be4739e222f8fce77f8be3b39dfa2f8dce76d8be2f39d9a2f8ace7638be1b39d862f85ce75e8be0d39d622f81ce7568be0539d3a2f7fce7478bdf539d0e2f7cce73d8bde739cee2f78ce73a8bddf39cda2f76ce790abdd539cba2f72ce7288bdc339c8e2f6fce7228bdbd39c7a2f6dce7188bdaf39c5e2f6ace7128bd9f39c462f66ce70e8bd9739c362f63ce70b8bd8b39c1e2f61ce7058bd8339baa2f5ece6e98bd6739b962f58ce6e28bd5d39b7e2f54ce6db8bd4739b6a2f514e6cf8bd3b39b2e2f4d4e6ca8
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck13280 : run 95 moves13280 q13185 = some q13280 := by decide +kernel
 private theorem ok13280 : InSync (state 13279) q13280 := run_ok 13184 95 moves13280 q13185 q13280 ok13185 ck13280
 private def q13281 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,26537,24394,26538,26538,126,26538,192],9,594628225,1819⟩
 private def moves13281 : ℕ := 0x5f4a9
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck13281 : run 1 moves13281 q13280 = some q13281 := by decide +kernel
 private theorem ok13281 : InSync (state 13280) q13281 := run_ok 13279 1 moves13281 q13280 q13281 ok13280 ck13281
 private def q13282 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,24389,26538,24394,26538,26538,126,26538,192],8,594628225,1819⟩
 private def moves13282 : ℕ := 0x67aa8
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck13282 : run 1 moves13282 q13281 = some q13282 := by decide +kernel
 private theorem ok13282 : InSync (state 13281) q13282 := run_ok 13280 1 moves13282 q13281 q13282 ok13281 ck13282
 private def q13283 : Sim := ⟨#[26538,26538,1163,3727,1157,12769,244,26538,26538,24394,26538,26538,126,26538,192],7,594823321,1820⟩
 private def moves13283 : ℕ := 0x67aa7
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck13283 : run 1 moves13283 q13282 = some q13283 := by decide +kernel
 private theorem ok13283 : InSync (state 13282) q13283 := run_ok 13281 1 moves13283 q13282 q13283 ok13282 ck13283
 private def q13298 : Sim := ⟨#[26538,26538,1163,3727,1157,24649,316,26538,26538,24394,26538,26538,126,26538,192],6,594823321,1820⟩
 private def moves13298 : ℕ := 0x4f1b024a81246b222a0471ab5ca8117696f2a044da4a8a810c68612a04159f80a80f56
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck13298 : run 15 moves13298 q13283 = some q13298 := by decide +kernel
 private theorem ok13298 : InSync (state 13297) q13298 := run_ok 13282 15 moves13298 q13283 q13298 ok13283 ck13298
 private def q13299 : Sim := ⟨#[26538,26538,1163,3727,1157,26538,316,26538,26538,24394,26538,26538,126,26538,192],5,607573201,1821⟩
 private def moves13299 : ℕ := 0x67aa5
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem ck13299 : run 1 moves13299 q13298 = some q13299 := by decide +kernel
 private theorem ok13299 : InSync (state 13298) q13299 := run_ok 13297 1 moves13299 q13298 q13299 ok13298 ck13299
 

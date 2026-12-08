@@ -1,8 +1,9 @@
 import OMAReductions.R_wp_fujita_conjecture_R2_H1_R1
+set_option maxHeartbeats 1500000 in
+section
 
 -- Curvature and singular metric construction adapted from the earlier Antigravity curve formalization.
 -- The weighted maximum principle and the componentwise pole-order bound complete the argument.
-
 
 namespace FujitaR2H1
 
@@ -25,12 +26,6 @@ def dzC (f : ℂ → ℂ) (z : ℂ) : ℂ :=
 
 def dbarC (f : ℂ → ℂ) (z : ℂ) : ℂ :=
   (2 : ℂ)⁻¹ * (px f z + Complex.I * py f z)
-
-def dzR (f : ℂ → ℝ) (z : ℂ) : ℂ :=
-  (2 : ℂ)⁻¹ * (Complex.ofReal (px f z) - Complex.I * Complex.ofReal (py f z))
-
-def dbarR (f : ℂ → ℝ) (z : ℂ) : ℂ :=
-  (2 : ℂ)⁻¹ * (Complex.ofReal (px f z) + Complex.I * Complex.ofReal (py f z))
 
 lemma px_congr_nhds {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {f g : ℂ → E} {z : ℂ} (h : f =ᶠ[𝓝 z] g) : px f z = px g z := by
@@ -204,15 +199,6 @@ lemma dbarC_eq_zero_of_differentiableAt {f : ℂ → ℂ} {z : ℂ} (hf : Differ
     dbarC f z = 0 :=
   (differentiableAt_complex_iff_dbarC_eq_zero.mp hf).2
 
-lemma dzC_eq_deriv_of_differentiableAt {f : ℂ → ℂ} {z : ℂ} (hf : DifferentiableAt ℂ f z) :
-    dzC f z = deriv f z := by
-  have hcr := (differentiableAt_complex_iff_differentiableAt_real.mp hf).2
-  have hd : deriv f z = fderiv ℝ f z 1 :=
-    complexOfReal_deriv hf.real_of_complex hcr
-  unfold dzC px py
-  rw [hcr, hd, smul_eq_mul, ← mul_assoc, Complex.I_mul_I]
-  ring
-
 lemma px_eq_deriv_of_differentiableAt {f : ℂ → ℂ} {z : ℂ} (hf : DifferentiableAt ℂ f z) :
     px f z = deriv f z :=
   (complexOfReal_deriv hf.real_of_complex
@@ -287,13 +273,6 @@ lemma dbarC_comp_holomorphic {f w : ℂ → ℂ} {z : ℂ}
   rw [hconj]
   ring_nf
   rw [Complex.I_sq]
-  ring
-
-lemma dzC_mul {f g : ℂ → ℂ} {z : ℂ}
-    (hf : DifferentiableAt ℝ f z) (hg : DifferentiableAt ℝ g z) :
-    dzC (fun w => f w * g w) z = dzC f z * g z + f z * dzC g z := by
-  unfold dzC
-  rw [px_mul hf hg, py_mul hf hg]
   ring
 
 lemma dbarC_mul {f g : ℂ → ℂ} {z : ℂ}
@@ -386,25 +365,9 @@ structure RiemannBundle (X : Type*) [TopologicalSpace X] where
     φ p (chart p x) - φ q (chart q x) = -2 * Real.log ‖g p q x‖
   φ_lap_pos : ∀ p z, z ∈ Metric.ball 0 4 → 0 < (Δ (φ p)) z
 
-def riemannAdjTrans {X : Type*} [TopologicalSpace X] (B : RiemannBundle X)
-    (m : ℕ) (p q x : X) : ℂ :=
-  deriv (B.chart p ∘ (B.chart q).symm) (B.chart q x) * B.g p q x ^ m
-
-abbrev RiemannSection {X : Type*} [TopologicalSpace X] (B : RiemannBundle X) (m : ℕ) :=
-  {s : X → ℂ → ℂ //
-    (∀ p, AnalyticOnNhd ℂ (s p) (Metric.ball 0 4)) ∧
-    (∀ p q x, x ∈ (B.chart p).source → x ∈ (B.chart q).source →
-      s q (B.chart q x) = riemannAdjTrans B m p q x * s p (B.chart p x))}
-
 lemma RiemannBundle.g_self {X : Type*} [TopologicalSpace X] (B : RiemannBundle X)
     (p x : X) (hx : x ∈ (B.chart p).source) : B.g p p x = 1 :=
   (mul_eq_left₀ (B.g_ne p p x hx hx)).mp (B.g_comp p p p x hx hx hx)
-
-lemma RiemannBundle.g_symm {X : Type*} [TopologicalSpace X] (B : RiemannBundle X)
-    (p q x : X) (hp : x ∈ (B.chart p).source) (hq : x ∈ (B.chart q).source) :
-    B.g q p x = (B.g p q x)⁻¹ := by
-  apply eq_inv_of_mul_eq_one_left
-  rw [B.g_comp p q p x hp hq hp, B.g_self p x hp]
 
 lemma RiemannBundle.isOpen_overlap {X : Type*} [TopologicalSpace X] (B : RiemannBundle X)
     (p q : X) : IsOpen ((B.chart q).target ∩ (B.chart q).symm ⁻¹' (B.chart p).source) :=
@@ -459,85 +422,6 @@ def e1CLE : Coordinates 1 ≃L[ℂ] ℂ := ContinuousLinearEquiv.funUnique (Fin 
 lemma e1CLE_apply (z : Coordinates 1) : e1CLE z = z 0 := rfl
 lemma e1CLE_symm_apply (w : ℂ) : e1CLE.symm w = fun _ => w := rfl
 
-lemma det_fderiv_coordinates_one (F : Coordinates 1 → Coordinates 1) (z : Coordinates 1)
-    (hF : DifferentiableAt ℂ F z) :
-    LinearMap.det ((fderiv ℂ F z).toLinearMap) =
-      deriv (e1CLE ∘ F ∘ e1CLE.symm) (e1CLE z) := by
-  let b := Pi.basisFun ℂ (Fin 1)
-  rw [← LinearMap.det_toMatrix b, Matrix.det_fin_one]
-  simp only [b, LinearMap.toMatrix_apply, Pi.basisFun_apply, Pi.basisFun_repr]
-  have hcomp : HasFDerivAt (e1CLE ∘ F ∘ e1CLE.symm)
-      (e1CLE.toContinuousLinearMap.comp
-        ((fderiv ℂ F z).comp e1CLE.symm.toContinuousLinearMap)) (e1CLE z) := by
-    have h1 : HasFDerivAt e1CLE.symm e1CLE.symm.toContinuousLinearMap (e1CLE z) :=
-      e1CLE.symm.hasFDerivAt
-    have h2 : HasFDerivAt F (fderiv ℂ F z) (e1CLE.symm (e1CLE z)) := by
-      simpa using hF.hasFDerivAt
-    have h3 : HasFDerivAt e1CLE e1CLE.toContinuousLinearMap (F (e1CLE.symm (e1CLE z))) :=
-      e1CLE.hasFDerivAt
-    exact h3.comp (e1CLE z) (h2.comp (e1CLE z) h1)
-  rw [hcomp.hasDerivAt.deriv]
-  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe]
-  have hs : e1CLE.symm 1 = Pi.single (0 : Fin 1) (1 : ℂ) := by
-    ext i; fin_cases i; rfl
-  rw [hs]
-  rfl
-
-lemma adjointTransition_comp {M : Type*} [TopologicalSpace M]
-    [ChartedSpace (Coordinates 1) M] [IsManifold (𝓘(ℂ, Coordinates 1)) ω M]
-    (L : HolomorphicLineBundle 1 M) (m : ℕ) (i j k x : M)
-    (hi : x ∈ (L.chart i).source) (hj : x ∈ (L.chart j).source) (hk : x ∈ (L.chart k).source) :
-    adjointTransition L m j k x * adjointTransition L m i j x = adjointTransition L m i k x := by
-  unfold adjointTransition
-  have hcomp_chart : (L.chart i ∘ (L.chart k).symm) =ᶠ[𝓝 (L.chart k x)]
-      ((L.chart i ∘ (L.chart j).symm) ∘ (L.chart j ∘ (L.chart k).symm)) := by
-    have hU : IsOpen ((L.chart k).target ∩
-        (L.chart k).symm ⁻¹' ((L.chart j).source ∩ (L.chart i).source)) :=
-      (L.chart k).isOpen_inter_preimage_symm ((L.chart j).open_source.inter (L.chart i).open_source)
-    have hxU : L.chart k x ∈ (L.chart k).target ∩
-        (L.chart k).symm ⁻¹' ((L.chart j).source ∩ (L.chart i).source) :=
-      ⟨(L.chart k).map_source hk, by simp [(L.chart k).left_inv hk, hj, hi]⟩
-    filter_upwards [hU.mem_nhds hxU] with z hz
-    simp only [Function.comp_apply]
-    rw [(L.chart j).left_inv hz.2.1]
-  have hdiff (a b : M) (ha : x ∈ (L.chart a).source) (hb : x ∈ (L.chart b).source) :
-      DifferentiableAt ℂ (L.chart a ∘ (L.chart b).symm) (L.chart b x) := by
-    have hmem := IsManifold.compatible_of_mem_maximalAtlas (L.compatible b) (L.compatible a)
-    have hcd := contMDiffOn_iff_contDiffOn.mp (contMDiffOn_of_mem_contDiffGroupoid hmem)
-    have hopen := ((L.chart b).symm ≫ₕ L.chart a).open_source
-    have hpt : L.chart b x ∈ ((L.chart b).symm ≫ₕ L.chart a).source :=
-      ⟨(L.chart b).map_source hb, by simp [(L.chart b).left_inv hb, ha]⟩
-    exact (hcd.differentiableOn (by simp)).differentiableAt (hopen.mem_nhds hpt)
-  have hfderiv : fderiv ℂ (L.chart i ∘ (L.chart k).symm) (L.chart k x) =
-      (fderiv ℂ (L.chart i ∘ (L.chart j).symm) (L.chart j x)).comp
-        (fderiv ℂ (L.chart j ∘ (L.chart k).symm) (L.chart k x)) := by
-    rw [hcomp_chart.fderiv_eq]
-    have hd1 : DifferentiableAt ℂ (L.chart i ∘ (L.chart j).symm)
-        ((L.chart j ∘ (L.chart k).symm) (L.chart k x)) := by
-      simpa [(L.chart k).left_inv hk] using hdiff i j hi hj
-    simpa [(L.chart k).left_inv hk] using fderiv_comp (L.chart k x) hd1 (hdiff j k hj hk)
-  have hdet_mul : LinearMap.det
-      (((fderiv ℂ (L.chart i ∘ (L.chart j).symm) (L.chart j x)).comp
-        (fderiv ℂ (L.chart j ∘ (L.chart k).symm) (L.chart k x))).toLinearMap) =
-      LinearMap.det ((fderiv ℂ (L.chart i ∘ (L.chart j).symm) (L.chart j x)).toLinearMap) *
-        LinearMap.det ((fderiv ℂ (L.chart j ∘ (L.chart k).symm) (L.chart k x)).toLinearMap) :=
-    LinearMap.det_comp _ _
-  rw [hfderiv, hdet_mul, ← L.transition_comp i j k x hi hj hk, mul_pow]
-  ring
-
-lemma adjointTransition_self {M : Type*} [TopologicalSpace M]
-    [ChartedSpace (Coordinates 1) M] (L : HolomorphicLineBundle 1 M) (m : ℕ) (i x : M)
-    (hi : x ∈ (L.chart i).source) :
-    adjointTransition L m i i x = 1 := by
-  have ht : L.transition i i x = 1 :=
-    (mul_eq_left₀ (L.transition_ne i i x hi hi)).mp (L.transition_comp i i i x hi hi hi)
-  unfold adjointTransition
-  have heq : (L.chart i ∘ (L.chart i).symm) =ᶠ[𝓝 (L.chart i x)] id := by
-    filter_upwards [(L.chart i).open_target.mem_nhds ((L.chart i).map_source hi)] with z hz
-    exact (L.chart i).right_inv hz
-  rw [heq.fderiv_eq, fderiv_id, ht]
-  simp
-
 lemma chart_transition_holo_1D {M : Type*} [TopologicalSpace M]
     [ChartedSpace (Coordinates 1) M] [IsManifold (𝓘(ℂ, Coordinates 1)) ω M]
     (L : HolomorphicLineBundle 1 M) (i j : M) :
@@ -556,60 +440,6 @@ lemma chart_transition_holo_1D {M : Type*} [TopologicalSpace M]
   exact (e1CLE.differentiableAt.comp (e1CLE z)
     ((by simpa using hd : DifferentiableAt ℂ _ (e1CLE.symm (e1CLE z))).comp
       (e1CLE z) e1CLE.symm.differentiableAt)).differentiableWithinAt
-
-lemma adjointTransition_holo {M : Type*} [TopologicalSpace M]
-    [ChartedSpace (Coordinates 1) M] [IsManifold (𝓘(ℂ, Coordinates 1)) ω M]
-    (L : HolomorphicLineBundle 1 M) (m : ℕ) (i j : M) :
-    AnalyticOnNhd ℂ (fun z => adjointTransition L m i j ((L.chart j).symm z))
-      ((L.chart j).target ∩ (L.chart j).symm ⁻¹' (L.chart i).source) := by
-  set U := (L.chart j).target ∩ (L.chart j).symm ⁻¹' (L.chart i).source
-  have hU : IsOpen U := (L.chart j).isOpen_inter_preimage_symm (L.chart i).open_source
-  have hmem := IsManifold.compatible_of_mem_maximalAtlas (L.compatible j) (L.compatible i)
-  have hcd := contMDiffOn_iff_contDiffOn.mp (contMDiffOn_of_mem_contDiffGroupoid hmem)
-  have hphi_diff : DifferentiableOn ℂ (L.chart i ∘ (L.chart j).symm) U :=
-    hcd.differentiableOn (by simp)
-  have hw_holo := chart_transition_holo_1D L i j
-  have hdet_holo : AnalyticOnNhd ℂ
-      (fun z => LinearMap.det ((fderiv ℂ (L.chart i ∘ (L.chart j).symm) z).toLinearMap)) U := by
-    intro z hz
-    have heq : (fun z' => LinearMap.det ((fderiv ℂ (L.chart i ∘ (L.chart j).symm) z').toLinearMap))
-        =ᶠ[𝓝 z] (fun z' => deriv (e1CLE ∘ (L.chart i ∘ (L.chart j).symm) ∘ e1CLE.symm)
-          (e1CLE z')) := by
-      filter_upwards [hU.mem_nhds hz] with z' hz'
-      rw [Function.comp_assoc]
-      exact det_fderiv_coordinates_one _ z' (hphi_diff.differentiableAt (hU.mem_nhds hz'))
-    rw [analyticAt_congr heq]
-    exact (hw_holo.deriv (e1CLE z) ⟨z, hz, rfl⟩).comp (e1CLE.analyticAt z)
-  have hg_holo : AnalyticOnNhd ℂ (fun z => L.transition i j ((L.chart j).symm z) ^ m) U := by
-    refine AnalyticOnNhd.pow ?_ m
-    intro z hz
-    have hcomp_ana : AnalyticAt ℂ (L.chart i ∘ (L.chart j).symm) z := by
-      have heq : (L.chart i ∘ (L.chart j).symm) =
-          e1CLE.symm ∘ (e1CLE ∘ (L.chart i ∘ (L.chart j).symm) ∘ e1CLE.symm) ∘ e1CLE := by
-        ext z'; simp
-      rw [heq]
-      exact (e1CLE.symm.analyticAt _).comp
-        ((hw_holo (e1CLE z) ⟨z, hz, rfl⟩).comp (e1CLE.analyticAt z))
-    have hti : AnalyticAt ℂ (L.transition i j ∘ (L.chart i).symm)
-        (L.chart i ((L.chart j).symm z)) :=
-      L.transition_holomorphic i j (L.chart i ((L.chart j).symm z))
-        ⟨(L.chart i).map_source hz.2,
-          by simp [(L.chart i).left_inv hz.2, (L.chart j).map_target hz.1]⟩
-    have heq2 : (fun z' => L.transition i j ((L.chart j).symm z')) =ᶠ[𝓝 z]
-        ((L.transition i j ∘ (L.chart i).symm) ∘ (L.chart i ∘ (L.chart j).symm)) := by
-      filter_upwards [hU.mem_nhds hz] with z' hz'
-      simp [(L.chart i).left_inv hz'.2]
-    rw [analyticAt_congr heq2]
-    exact AnalyticAt.comp (g := L.transition i j ∘ (L.chart i).symm)
-      (f := L.chart i ∘ (L.chart j).symm) hti hcomp_ana
-  intro z hz
-  have heq : (fun z' => adjointTransition L m i j ((L.chart j).symm z')) =ᶠ[𝓝 z]
-      (fun z' => LinearMap.det ((fderiv ℂ (L.chart i ∘ (L.chart j).symm) z').toLinearMap) *
-        L.transition i j ((L.chart j).symm z') ^ m) := by
-    filter_upwards [hU.mem_nhds hz] with z' hz'
-    simp [adjointTransition, (L.chart j).right_inv hz'.1]
-  rw [analyticAt_congr heq]
-  exact (hdet_holo z hz).mul (hg_holo z hz)
 
 lemma isClopen_connectedComponent_of_charted {M : Type*} [TopologicalSpace M]
     [ChartedSpace (Coordinates 1) M] (L : HolomorphicLineBundle 1 M) (x₀ : M) :
@@ -927,427 +757,6 @@ def mkRiemannBundle (L : HolomorphicLineBundle 1 M)
       rw [Complex.norm_real, Real.norm_of_nonneg (diskRad_pos L x₀ p).le]
       exact pow_pos (diskRad_pos L x₀ p) 2
     exact mul_pos hr_pos (hh_curv p.1 z hz _ hv)
-
-lemma riemannAdjTrans_mkRiemannBundle (L : HolomorphicLineBundle 1 M)
-    (h : M → Coordinates 1 → ℝ)
-    (hh_smooth : ∀ i, ContDiffOn ℝ ∞ (h i) (L.chart i).target)
-    (hh_pos : ∀ i z, z ∈ (L.chart i).target → 0 < h i z)
-    (hh_trans : ∀ i j x, x ∈ (L.chart i).source → x ∈ (L.chart j).source →
-      h i (L.chart i x) = ‖L.transition i j x‖ ^ 2 * h j (L.chart j x))
-    (hh_curv : ∀ i z, z ∈ (L.chart i).target → ∀ v ≠ 0, 0 < curvature (h i) z v)
-    (x₀ : M) (m : ℕ) (p q x : connectedComponent x₀)
-    (hp : x ∈ (mkDiskChart L x₀ p).source) (hq : x ∈ (mkDiskChart L x₀ q).source) :
-    riemannAdjTrans (mkRiemannBundle L h hh_smooth hh_pos hh_trans hh_curv x₀) m p q x =
-      (diskRad L x₀ q : ℂ) * (diskRad L x₀ p : ℂ)⁻¹ *
-        adjointTransition L m p.1 q.1 x.1 := by
-  set B := mkRiemannBundle L h hh_smooth hh_pos hh_trans hh_curv x₀
-  unfold riemannAdjTrans adjointTransition
-  have hw_ball : mkDiskChart L x₀ q x ∈ Metric.ball (0 : ℂ) 4 := hq.2
-  have hrq : (diskRad L x₀ q : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (diskRad_pos L x₀ q).ne'
-  have hmem := IsManifold.compatible_of_mem_maximalAtlas (L.compatible q.1) (L.compatible p.1)
-  have hcd := contMDiffOn_iff_contDiffOn.mp (contMDiffOn_of_mem_contDiffGroupoid hmem)
-  have hopen := ((L.chart q.1).symm ≫ₕ L.chart p.1).open_source
-  have hpt : L.chart q.1 x.1 ∈ ((L.chart q.1).symm ≫ₕ L.chart p.1).source :=
-    ⟨(L.chart q.1).map_source hq.1, by simp [(L.chart q.1).left_inv hq.1, hp.1]⟩
-  have hdiff_pq : DifferentiableAt ℂ (L.chart p.1 ∘ (L.chart q.1).symm) (L.chart q.1 x.1) :=
-    (hcd.differentiableOn (by simp)).differentiableAt (hopen.mem_nhds hpt)
-  rw [det_fderiv_coordinates_one _ _ hdiff_pq]
-  set F1 : ℂ → ℂ := e1CLE ∘ (L.chart p.1 ∘ (L.chart q.1).symm) ∘ e1CLE.symm
-  have heq : (B.chart p ∘ (B.chart q).symm) =ᶠ[𝓝 (B.chart q x)]
-      (fun w' => (F1 (e1CLE (L.chart q.1 q.1) + diskRad L x₀ q * w') -
-        e1CLE (L.chart p.1 p.1)) * (diskRad L x₀ p : ℂ)⁻¹) := by
-    filter_upwards [isOpen_ball.mem_nhds hw_ball] with w' hw'
-    simp only [B, mkRiemannBundle, Function.comp_apply, F1]
-    rw [← mkDiskChart_symm_val L x₀ q hw']
-    rfl
-  rw [heq.deriv_eq]
-  have hbase_pt : e1CLE (L.chart q.1 q.1) + diskRad L x₀ q * mkDiskChart L x₀ q x =
-      e1CLE (L.chart q.1 x.1) := by
-    change e1CLE (L.chart q.1 q.1) + (diskRad L x₀ q : ℂ) *
-      ((e1CLE (L.chart q.1 x.1) - e1CLE (L.chart q.1 q.1)) / diskRad L x₀ q) = _
-    field_simp [hrq]; ring
-  have hF1_diff : DifferentiableAt ℂ F1 (e1CLE (L.chart q.1 x.1)) := by
-    have := chart_transition_holo_1D L p.1 q.1 (e1CLE (L.chart q.1 x.1))
-      ⟨L.chart q.1 x.1, hpt, rfl⟩
-    exact this.differentiableAt
-  have hd_aff : HasDerivAt (fun w' : ℂ => e1CLE (L.chart q.1 q.1) + diskRad L x₀ q * w')
-      (diskRad L x₀ q : ℂ) (mkDiskChart L x₀ q x) := by
-    have h0 := (hasDerivAt_const (mkDiskChart L x₀ q x) (e1CLE (L.chart q.1 q.1))).add
-      ((hasDerivAt_id (mkDiskChart L x₀ q x)).const_mul (diskRad L x₀ q : ℂ))
-    simp only [zero_add, mul_one] at h0
-    exact h0
-  have hd_F1 : HasDerivAt (fun w' => F1 (e1CLE (L.chart q.1 q.1) + diskRad L x₀ q * w'))
-      (deriv F1 (e1CLE (L.chart q.1 x.1)) * (diskRad L x₀ q : ℂ)) (mkDiskChart L x₀ q x) := by
-    have h1 := hF1_diff.hasDerivAt
-    rw [← hbase_pt] at h1
-    have h2 := HasDerivAt.comp (h := fun w' => e1CLE (L.chart q.1 q.1) + diskRad L x₀ q * w')
-      (mkDiskChart L x₀ q x) h1 hd_aff
-    simpa only [Function.comp_def, hbase_pt] using h2
-  have hd_all : HasDerivAt
-      (fun w' => (F1 (e1CLE (L.chart q.1 q.1) + diskRad L x₀ q * w') -
-        e1CLE (L.chart p.1 p.1)) * (diskRad L x₀ p : ℂ)⁻¹)
-      ((deriv F1 (e1CLE (L.chart q.1 x.1)) * (diskRad L x₀ q : ℂ)) * (diskRad L x₀ p : ℂ)⁻¹)
-      (mkDiskChart L x₀ q x) := by
-    simpa using (hd_F1.sub_const (e1CLE (L.chart p.1 p.1))).mul_const (diskRad L x₀ p : ℂ)⁻¹
-  change deriv _ (mkDiskChart L x₀ q x) * L.transition p.1 q.1 x.1 ^ m = _
-  rw [hd_all.deriv]
-  simp only [F1, Function.comp_assoc]
-  ring
-
-def extendRiemannSectionFun (L : HolomorphicLineBundle 1 M)
-    (h : M → Coordinates 1 → ℝ)
-    (hh_smooth : ∀ i, ContDiffOn ℝ ∞ (h i) (L.chart i).target)
-    (hh_pos : ∀ i z, z ∈ (L.chart i).target → 0 < h i z)
-    (hh_trans : ∀ i j x, x ∈ (L.chart i).source → x ∈ (L.chart j).source →
-      h i (L.chart i x) = ‖L.transition i j x‖ ^ 2 * h j (L.chart j x))
-    (hh_curv : ∀ i z, z ∈ (L.chart i).target → ∀ v ≠ 0, 0 < curvature (h i) z v)
-    (x₀ : M) (m : ℕ)
-    (s : RiemannSection (mkRiemannBundle L h hh_smooth hh_pos hh_trans hh_curv x₀) m)
-    (i : M) (z : Coordinates 1) : ℂ := by
-  classical
-  exact if hz : z ∈ (L.chart i).target ∧ (L.chart i).symm z ∈ connectedComponent x₀ then
-    let x : connectedComponent x₀ := ⟨(L.chart i).symm z, hz.2⟩
-    adjointTransition L m x.1 i x.1 * ((diskRad L x₀ x : ℂ)⁻¹ * s.val x 0)
-  else 0
-
-lemma extendRiemannSectionFun_pos (L : HolomorphicLineBundle 1 M)
-    (h : M → Coordinates 1 → ℝ)
-    (hh_smooth : ∀ i, ContDiffOn ℝ ∞ (h i) (L.chart i).target)
-    (hh_pos : ∀ i z, z ∈ (L.chart i).target → 0 < h i z)
-    (hh_trans : ∀ i j x, x ∈ (L.chart i).source → x ∈ (L.chart j).source →
-      h i (L.chart i x) = ‖L.transition i j x‖ ^ 2 * h j (L.chart j x))
-    (hh_curv : ∀ i z, z ∈ (L.chart i).target → ∀ v ≠ 0, 0 < curvature (h i) z v)
-    (x₀ : M) (m : ℕ)
-    (s : RiemannSection (mkRiemannBundle L h hh_smooth hh_pos hh_trans hh_curv x₀) m)
-    (i : M) (z : Coordinates 1)
-    (hz : z ∈ (L.chart i).target ∧ (L.chart i).symm z ∈ connectedComponent x₀) :
-    extendRiemannSectionFun L h hh_smooth hh_pos hh_trans hh_curv x₀ m s i z =
-      adjointTransition L m ((L.chart i).symm z) i ((L.chart i).symm z) *
-        ((diskRad L x₀ ⟨(L.chart i).symm z, hz.2⟩ : ℂ)⁻¹ *
-          s.val ⟨(L.chart i).symm z, hz.2⟩ 0) := by
-  unfold extendRiemannSectionFun
-  exact dif_pos hz
-
-lemma extendRiemannSectionFun_neg (L : HolomorphicLineBundle 1 M)
-    (h : M → Coordinates 1 → ℝ)
-    (hh_smooth : ∀ i, ContDiffOn ℝ ∞ (h i) (L.chart i).target)
-    (hh_pos : ∀ i z, z ∈ (L.chart i).target → 0 < h i z)
-    (hh_trans : ∀ i j x, x ∈ (L.chart i).source → x ∈ (L.chart j).source →
-      h i (L.chart i x) = ‖L.transition i j x‖ ^ 2 * h j (L.chart j x))
-    (hh_curv : ∀ i z, z ∈ (L.chart i).target → ∀ v ≠ 0, 0 < curvature (h i) z v)
-    (x₀ : M) (m : ℕ)
-    (s : RiemannSection (mkRiemannBundle L h hh_smooth hh_pos hh_trans hh_curv x₀) m)
-    (i : M) (z : Coordinates 1)
-    (hz : ¬ (z ∈ (L.chart i).target ∧ (L.chart i).symm z ∈ connectedComponent x₀)) :
-    extendRiemannSectionFun L h hh_smooth hh_pos hh_trans hh_curv x₀ m s i z = 0 := by
-  unfold extendRiemannSectionFun
-  exact dif_neg hz
-
-def extendRiemannSection (L : HolomorphicLineBundle 1 M)
-    (h : M → Coordinates 1 → ℝ)
-    (hh_smooth : ∀ i, ContDiffOn ℝ ∞ (h i) (L.chart i).target)
-    (hh_pos : ∀ i z, z ∈ (L.chart i).target → 0 < h i z)
-    (hh_trans : ∀ i j x, x ∈ (L.chart i).source → x ∈ (L.chart j).source →
-      h i (L.chart i x) = ‖L.transition i j x‖ ^ 2 * h j (L.chart j x))
-    (hh_curv : ∀ i z, z ∈ (L.chart i).target → ∀ v ≠ 0, 0 < curvature (h i) z v)
-    (x₀ : M) (m : ℕ)
-    (s : RiemannSection (mkRiemannBundle L h hh_smooth hh_pos hh_trans hh_curv x₀) m) :
-    GlobalSection L (adjointTransition L m) :=
-  ⟨extendRiemannSectionFun L h hh_smooth hh_pos hh_trans hh_curv x₀ m s, by
-    let B := mkRiemannBundle L h hh_smooth hh_pos hh_trans hh_curv x₀
-    refine ⟨?_, ?_⟩
-    · intro i z₀ hz₀
-      have hC := isClopen_connectedComponent_of_charted L x₀
-      by_cases hx₀C : (L.chart i).symm z₀ ∈ connectedComponent x₀
-      · let p₀ : connectedComponent x₀ := ⟨(L.chart i).symm z₀, hx₀C⟩
-        set V : Set (Coordinates 1) := {z ∈ (L.chart i).target |
-          (L.chart i).symm z ∈ connectedComponent x₀ ∧
-          (L.chart i).symm z ∈ (L.chart p₀.1).source ∧
-          (e1CLE (L.chart p₀.1 ((L.chart i).symm z)) - e1CLE (L.chart p₀.1 p₀.1)) /
-            diskRad L x₀ p₀ ∈ Metric.ball (0 : ℂ) 4}
-        have hV_open : IsOpen V := by
-          have h1 : IsOpen (connectedComponent x₀ ∩ ((L.chart p₀.1).source ∩
-              L.chart p₀.1 ⁻¹' ((fun u => (e1CLE u - e1CLE (L.chart p₀.1 p₀.1)) /
-                diskRad L x₀ p₀) ⁻¹' Metric.ball 0 4))) :=
-            hC.2.inter ((L.chart p₀.1).isOpen_inter_preimage (isOpen_ball.preimage (by fun_prop)))
-          exact (L.chart i).isOpen_inter_preimage_symm h1
-        have hz₀V : z₀ ∈ V := ⟨hz₀, hx₀C, L.mem_source p₀.1, by simp [p₀]⟩
-        have heq : extendRiemannSectionFun L h hh_smooth hh_pos hh_trans hh_curv x₀ m s i =ᶠ[𝓝 z₀]
-            (fun z => adjointTransition L m p₀.1 i ((L.chart i).symm z) *
-              ((diskRad L x₀ p₀ : ℂ)⁻¹ * s.val p₀
-                ((e1CLE (L.chart p₀.1 ((L.chart i).symm z)) - e1CLE (L.chart p₀.1 p₀.1)) /
-                  diskRad L x₀ p₀))) := by
-          filter_upwards [hV_open.mem_nhds hz₀V] with z ⟨hzt, hzc, hzp0, hzball⟩
-          rw [extendRiemannSectionFun_pos L h hh_smooth hh_pos hh_trans hh_curv
-            x₀ m s i z ⟨hzt, hzc⟩]
-          let x : connectedComponent x₀ := ⟨(L.chart i).symm z, hzc⟩
-          have hx_p0 : x ∈ (B.chart p₀).source := ⟨hzp0, hzball⟩
-          have hx_x : x ∈ (B.chart x).source := B.mem_source x
-          have hcoc := s.property.2 p₀ x x hx_p0 hx_x
-          rw [B.center_eq x, riemannAdjTrans_mkRiemannBundle L h hh_smooth hh_pos hh_trans hh_curv
-            x₀ m p₀ x x hx_p0 hx_x] at hcoc
-          have hr_x : (diskRad L x₀ x : ℂ) ≠ 0 :=
-            Complex.ofReal_ne_zero.mpr (diskRad_pos L x₀ x).ne'
-          have hcoc2 : (diskRad L x₀ x : ℂ)⁻¹ * s.val x 0 =
-              adjointTransition L m p₀.1 x.1 x.1 *
-                ((diskRad L x₀ p₀ : ℂ)⁻¹ * s.val p₀ (B.chart p₀ x)) := by
-            rw [hcoc]; field_simp [hr_x]; rfl
-          change adjointTransition L m x.1 i x.1 * ((diskRad L x₀ x : ℂ)⁻¹ * s.val x 0) = _
-          rw [hcoc2, ← mul_assoc,
-            adjointTransition_comp L m p₀.1 x.1 i x.1 hzp0 (L.mem_source x.1)
-              ((L.chart i).map_target hzt)]
-          rfl
-        rw [analyticAt_congr heq]
-        have hadj := adjointTransition_holo L m p₀.1 i z₀ ⟨hz₀, L.mem_source p₀.1⟩
-        have hcoord_ana : AnalyticAt ℂ (fun z =>
-            (e1CLE (L.chart p₀.1 ((L.chart i).symm z)) - e1CLE (L.chart p₀.1 p₀.1)) /
-              diskRad L x₀ p₀) z₀ := by
-          have hw := chart_transition_holo_1D L p₀.1 i (e1CLE z₀)
-            ⟨z₀, ⟨hz₀, L.mem_source p₀.1⟩, rfl⟩
-          have h1 : AnalyticAt ℂ (fun z => e1CLE (L.chart p₀.1 ((L.chart i).symm z))) z₀ := by
-            have heq_c : (fun z => e1CLE (L.chart p₀.1 ((L.chart i).symm z))) =
-                (e1CLE ∘ (L.chart p₀.1 ∘ (L.chart i).symm) ∘ e1CLE.symm) ∘ e1CLE := by
-              ext z; simp
-            rw [heq_c]
-            exact AnalyticAt.comp (g := e1CLE ∘ (L.chart p₀.1 ∘ (L.chart i).symm) ∘ e1CLE.symm)
-              (f := e1CLE) hw (e1CLE.analyticAt z₀)
-          exact (h1.sub analyticAt_const).mul analyticAt_const
-        have hs_ana := s.property.1 p₀ _ hz₀V.2.2.2
-        exact hadj.mul (analyticAt_const.mul (AnalyticAt.comp (g := s.val p₀)
-          (f := fun z => (e1CLE (L.chart p₀.1 ((L.chart i).symm z)) - e1CLE (L.chart p₀.1 p₀.1)) /
-            diskRad L x₀ p₀) hs_ana hcoord_ana))
-      · set V : Set (Coordinates 1) :=
-          (L.chart i).target ∩ (L.chart i).symm ⁻¹' (connectedComponent x₀)ᶜ
-        have hV_open : IsOpen V := (L.chart i).isOpen_inter_preimage_symm hC.1.isOpen_compl
-        have hz₀V : z₀ ∈ V := ⟨hz₀, hx₀C⟩
-        have heq : extendRiemannSectionFun L h hh_smooth hh_pos hh_trans hh_curv x₀ m s i =ᶠ[𝓝 z₀]
-            (fun _ => 0) := by
-          filter_upwards [hV_open.mem_nhds hz₀V] with z hzV
-          exact extendRiemannSectionFun_neg L h hh_smooth hh_pos hh_trans hh_curv
-            x₀ m s i z (fun h => hzV.2 h.2)
-        rw [analyticAt_congr heq]
-        exact analyticAt_const
-    · intro i j x hi hj
-      have hzi : L.chart i x ∈ (L.chart i).target := (L.chart i).map_source hi
-      have hzj : L.chart j x ∈ (L.chart j).target := (L.chart j).map_source hj
-      by_cases hxC : x ∈ connectedComponent x₀
-      · have hci : (L.chart i).symm (L.chart i x) ∈ connectedComponent x₀ := by
-          rwa [(L.chart i).left_inv hi]
-        have hcj : (L.chart j).symm (L.chart j x) ∈ connectedComponent x₀ := by
-          rwa [(L.chart j).left_inv hj]
-        rw [extendRiemannSectionFun_pos L h hh_smooth hh_pos hh_trans hh_curv x₀ m s j _ ⟨hzj, hcj⟩,
-          extendRiemannSectionFun_pos L h hh_smooth hh_pos hh_trans hh_curv x₀ m s i _ ⟨hzi, hci⟩]
-        have heqx : (⟨(L.chart i).symm (L.chart i x), hci⟩ : connectedComponent x₀) = ⟨x, hxC⟩ :=
-          Subtype.ext ((L.chart i).left_inv hi)
-        have heqy : (⟨(L.chart j).symm (L.chart j x), hcj⟩ : connectedComponent x₀) = ⟨x, hxC⟩ :=
-          Subtype.ext ((L.chart j).left_inv hj)
-        rw [heqx, heqy]
-        simp only [(L.chart i).left_inv hi, (L.chart j).left_inv hj]
-        rw [← adjointTransition_comp L m x i j x (L.mem_source x) hi hj]
-        ring
-      · have hci : ¬ ((L.chart i).symm (L.chart i x) ∈ connectedComponent x₀) := by
-          rwa [(L.chart i).left_inv hi]
-        have hcj : ¬ ((L.chart j).symm (L.chart j x) ∈ connectedComponent x₀) := by
-          rwa [(L.chart j).left_inv hj]
-        rw [extendRiemannSectionFun_neg L h hh_smooth hh_pos hh_trans hh_curv x₀ m s j _
-            (not_and_of_not_right _ hcj),
-          extendRiemannSectionFun_neg L h hh_smooth hh_pos hh_trans hh_curv x₀ m s i _
-            (not_and_of_not_right _ hci), mul_zero]⟩
-
-lemma extendRiemannSection_eval_same (L : HolomorphicLineBundle 1 M)
-    (h : M → Coordinates 1 → ℝ)
-    (hh_smooth : ∀ i, ContDiffOn ℝ ∞ (h i) (L.chart i).target)
-    (hh_pos : ∀ i z, z ∈ (L.chart i).target → 0 < h i z)
-    (hh_trans : ∀ i j x, x ∈ (L.chart i).source → x ∈ (L.chart j).source →
-      h i (L.chart i x) = ‖L.transition i j x‖ ^ 2 * h j (L.chart j x))
-    (hh_curv : ∀ i z, z ∈ (L.chart i).target → ∀ v ≠ 0, 0 < curvature (h i) z v)
-    (x₀ : M) (m : ℕ)
-    (s : RiemannSection (mkRiemannBundle L h hh_smooth hh_pos hh_trans hh_curv x₀) m)
-    (p : connectedComponent x₀) :
-    (extendRiemannSection L h hh_smooth hh_pos hh_trans hh_curv x₀ m s).val p.1
-      (L.chart p.1 p.1) = (diskRad L x₀ p : ℂ)⁻¹ * s.val p 0 := by
-  have hzt : L.chart p.1 p.1 ∈ (L.chart p.1).target :=
-    (L.chart p.1).map_source (L.mem_source p.1)
-  have hzc : (L.chart p.1).symm (L.chart p.1 p.1) ∈ connectedComponent x₀ := by
-    rw [(L.chart p.1).left_inv (L.mem_source p.1)]; exact p.2
-  change extendRiemannSectionFun L h hh_smooth hh_pos hh_trans hh_curv x₀ m s p.1 _ = _
-  rw [extendRiemannSectionFun_pos L h hh_smooth hh_pos hh_trans hh_curv x₀ m s p.1 _ ⟨hzt, hzc⟩]
-  have heq : (⟨(L.chart p.1).symm (L.chart p.1 p.1), hzc⟩ : connectedComponent x₀) = p :=
-    Subtype.ext ((L.chart p.1).left_inv (L.mem_source p.1))
-  rw [heq, (L.chart p.1).left_inv (L.mem_source p.1),
-    adjointTransition_self L m p.1 p.1 (L.mem_source p.1), one_mul]
-
-lemma extendRiemannSection_eval_other (L : HolomorphicLineBundle 1 M)
-    (h : M → Coordinates 1 → ℝ)
-    (hh_smooth : ∀ i, ContDiffOn ℝ ∞ (h i) (L.chart i).target)
-    (hh_pos : ∀ i z, z ∈ (L.chart i).target → 0 < h i z)
-    (hh_trans : ∀ i j x, x ∈ (L.chart i).source → x ∈ (L.chart j).source →
-      h i (L.chart i x) = ‖L.transition i j x‖ ^ 2 * h j (L.chart j x))
-    (hh_curv : ∀ i z, z ∈ (L.chart i).target → ∀ v ≠ 0, 0 < curvature (h i) z v)
-    (x₀ : M) (m : ℕ)
-    (s : RiemannSection (mkRiemannBundle L h hh_smooth hh_pos hh_trans hh_curv x₀) m)
-    (y : M) (hy : y ∉ connectedComponent x₀) :
-    (extendRiemannSection L h hh_smooth hh_pos hh_trans hh_curv x₀ m s).val y
-      (L.chart y y) = 0 := by
-  have hzc : ¬ ((L.chart y).symm (L.chart y y) ∈ connectedComponent x₀) := by
-    rwa [(L.chart y).left_inv (L.mem_source y)]
-  exact extendRiemannSectionFun_neg L h hh_smooth hh_pos hh_trans hh_curv x₀ m s y _
-    (not_and_of_not_right _ hzc)
-
-lemma extendRiemannSection_fderiv_self (L : HolomorphicLineBundle 1 M)
-    (h : M → Coordinates 1 → ℝ)
-    (hh_smooth : ∀ i, ContDiffOn ℝ ∞ (h i) (L.chart i).target)
-    (hh_pos : ∀ i z, z ∈ (L.chart i).target → 0 < h i z)
-    (hh_trans : ∀ i j x, x ∈ (L.chart i).source → x ∈ (L.chart j).source →
-      h i (L.chart i x) = ‖L.transition i j x‖ ^ 2 * h j (L.chart j x))
-    (hh_curv : ∀ i z, z ∈ (L.chart i).target → ∀ v ≠ 0, 0 < curvature (h i) z v)
-    (x₀ : M) (m : ℕ)
-    (s : RiemannSection (mkRiemannBundle L h hh_smooth hh_pos hh_trans hh_curv x₀) m)
-    (p : connectedComponent x₀) (v : Coordinates 1) :
-    fderiv ℂ ((extendRiemannSection L h hh_smooth hh_pos hh_trans hh_curv x₀ m s).val p.1)
-      (L.chart p.1 p.1) v =
-      (diskRad L x₀ p : ℂ)⁻¹ ^ 2 * deriv (s.val p) 0 * e1CLE v := by
-  let B := mkRiemannBundle L h hh_smooth hh_pos hh_trans hh_curv x₀
-  have hC := isClopen_connectedComponent_of_charted L x₀
-  set V : Set (Coordinates 1) :=
-    ((L.chart p.1).target ∩ (L.chart p.1).symm ⁻¹' connectedComponent x₀) ∩
-      ((fun z : Coordinates 1 => (e1CLE z - e1CLE (L.chart p.1 p.1)) / diskRad L x₀ p) ⁻¹'
-        Metric.ball (0 : ℂ) 4)
-  have hV_open : IsOpen V :=
-    ((L.chart p.1).isOpen_inter_preimage_symm hC.2).inter
-      (isOpen_ball.preimage (by fun_prop))
-  have hzpV : L.chart p.1 p.1 ∈ V :=
-    ⟨⟨(L.chart p.1).map_source (L.mem_source p.1),
-      Set.mem_preimage.mpr (by rw [(L.chart p.1).left_inv (L.mem_source p.1)]; exact p.2)⟩,
-      by simp⟩
-  have heq : extendRiemannSectionFun L h hh_smooth hh_pos hh_trans hh_curv x₀ m s p.1
-      =ᶠ[𝓝 (L.chart p.1 p.1)]
-      (fun z => (diskRad L x₀ p : ℂ)⁻¹ *
-        s.val p ((e1CLE z - e1CLE (L.chart p.1 p.1)) / diskRad L x₀ p)) := by
-    filter_upwards [hV_open.mem_nhds hzpV] with z ⟨⟨hzt, hzc⟩, hzball⟩
-    rw [extendRiemannSectionFun_pos L h hh_smooth hh_pos hh_trans hh_curv x₀ m s p.1 z ⟨hzt, hzc⟩]
-    let x : connectedComponent x₀ := ⟨(L.chart p.1).symm z, hzc⟩
-    have hx_p : x ∈ (B.chart p).source :=
-      ⟨(L.chart p.1).map_target hzt,
-        by simpa [x, (L.chart p.1).right_inv hzt] using hzball⟩
-    have hcoc := s.property.2 p x x hx_p (B.mem_source x)
-    rw [B.center_eq x, riemannAdjTrans_mkRiemannBundle L h hh_smooth hh_pos hh_trans hh_curv
-      x₀ m p x x hx_p (B.mem_source x)] at hcoc
-    have hr_x : (diskRad L x₀ x : ℂ) ≠ 0 :=
-      Complex.ofReal_ne_zero.mpr (diskRad_pos L x₀ x).ne'
-    have hcoc2 : (diskRad L x₀ x : ℂ)⁻¹ * s.val x 0 =
-        adjointTransition L m p.1 x.1 x.1 *
-          ((diskRad L x₀ p : ℂ)⁻¹ * s.val p (B.chart p x)) := by
-      rw [hcoc]; field_simp [hr_x]; rfl
-    change adjointTransition L m x.1 p.1 x.1 * ((diskRad L x₀ x : ℂ)⁻¹ * s.val x 0) = _
-    rw [hcoc2, ← mul_assoc,
-      adjointTransition_comp L m p.1 x.1 p.1 x.1 hx_p.1 (L.mem_source x.1) hx_p.1,
-      adjointTransition_self L m p.1 x.1 hx_p.1, one_mul]
-    simp [B, mkRiemannBundle, mkDiskChart, x, (L.chart p.1).right_inv hzt]
-  change fderiv ℂ (extendRiemannSectionFun L h hh_smooth hh_pos hh_trans hh_curv x₀ m s p.1)
-    (L.chart p.1 p.1) v = _
-  rw [heq.fderiv_eq]
-  have hs_diff : HasDerivAt (s.val p) (deriv (s.val p) 0) 0 :=
-    (s.property.1 p 0 (mem_ball_self (by norm_num))).differentiableAt.hasDerivAt
-  have hlin : HasFDerivAt
-      (fun z : Coordinates 1 => (e1CLE z - e1CLE (L.chart p.1 p.1)) * (diskRad L x₀ p : ℂ)⁻¹)
-      ((diskRad L x₀ p : ℂ)⁻¹ • e1CLE.toContinuousLinearMap) (L.chart p.1 p.1) := by
-    simpa [smul_eq_mul, mul_comm] using
-      (e1CLE.hasFDerivAt.sub_const (e1CLE (L.chart p.1 p.1))).mul_const (diskRad L x₀ p : ℂ)⁻¹
-  have hcomp : HasFDerivAt
-      (fun z : Coordinates 1 => (diskRad L x₀ p : ℂ)⁻¹ *
-        s.val p ((e1CLE z - e1CLE (L.chart p.1 p.1)) / diskRad L x₀ p))
-      ((diskRad L x₀ p : ℂ)⁻¹ •
-        ((ContinuousLinearMap.toSpanSingleton ℂ (deriv (s.val p) 0)).comp
-          ((diskRad L x₀ p : ℂ)⁻¹ • e1CLE.toContinuousLinearMap))) (L.chart p.1 p.1) := by
-    simp_rw [div_eq_mul_inv]
-    have h1 : HasFDerivAt (s.val p)
-        (ContinuousLinearMap.toSpanSingleton ℂ (deriv (s.val p) 0))
-        ((e1CLE (L.chart p.1 p.1) - e1CLE (L.chart p.1 p.1)) * (diskRad L x₀ p : ℂ)⁻¹) := by
-      simpa using hs_diff.hasFDerivAt
-    exact (h1.comp (L.chart p.1 p.1) hlin).const_mul (diskRad L x₀ p : ℂ)⁻¹
-  rw [hcomp.fderiv]
-  simp only [smul_apply, ContinuousLinearMap.comp_apply,
-    ContinuousLinearMap.toSpanSingleton_apply, ContinuousLinearEquiv.coe_coe, smul_eq_mul]
-  ring
-
-theorem reduce_H1_to_riemannBundle
-    (h_eval : ∀ (X : Type) [TopologicalSpace X] [T2Space X] [CompactSpace X]
-      [ConnectedSpace X] [Nonempty X] (B : RiemannBundle X) (m : ℕ), 2 ≤ m →
-      ∀ x : X, ∃ s : RiemannSection B m, s.val x 0 ≠ 0)
-    (h_sep : ∀ (X : Type) [TopologicalSpace X] [T2Space X] [CompactSpace X]
-      [ConnectedSpace X] [Nonempty X] (B : RiemannBundle X) (m : ℕ), 3 ≤ m →
-      ∀ x y : X, x ≠ y → ∃ s : RiemannSection B m, s.val x 0 = 0 ∧ s.val y 0 ≠ 0)
-    (h_jet : ∀ (X : Type) [TopologicalSpace X] [T2Space X] [CompactSpace X]
-      [ConnectedSpace X] [Nonempty X] (B : RiemannBundle X) (m : ℕ), 3 ≤ m →
-      ∀ x : X, ∃ s : RiemannSection B m, s.val x 0 = 0 ∧ deriv (s.val x) 0 ≠ 0) :
-    OMA.R_wp_fujita_conjecture_R2.H1 := by
-  intro M _ _ _ _ _ L ⟨h, hh_smooth, hh_pos, hh_trans, hh_curv⟩ m
-  have hspan (hm : 2 ≤ m) : SpannedBySections L (adjointTransition L m) := by
-    intro x
-    let C := connectedComponent x
-    have hC := isClopen_connectedComponent_of_charted L x
-    have : CompactSpace C := isCompact_iff_compactSpace.mp hC.1.isCompact
-    have : ConnectedSpace C := Subtype.connectedSpace isConnected_connectedComponent
-    have : Nonempty C := ⟨⟨x, mem_connectedComponent⟩⟩
-    let B := mkRiemannBundle L h hh_smooth hh_pos hh_trans hh_curv x
-    obtain ⟨s, hs⟩ := h_eval C B m hm ⟨x, mem_connectedComponent⟩
-    refine ⟨extendRiemannSection L h hh_smooth hh_pos hh_trans hh_curv x m s, ?_⟩
-    rw [extendRiemannSection_eval_same L h hh_smooth hh_pos hh_trans hh_curv
-      x m s ⟨x, mem_connectedComponent⟩]
-    exact mul_ne_zero (inv_ne_zero (Complex.ofReal_ne_zero.mpr
-      (diskRad_pos L x ⟨x, mem_connectedComponent⟩).ne')) hs
-  refine ⟨hspan, fun hm => ⟨hspan (by omega), ?_, ?_⟩⟩
-  · intro x y hxy
-    by_cases hsame : x ∈ connectedComponent y
-    · let C := connectedComponent y
-      have hC := isClopen_connectedComponent_of_charted L y
-      have : CompactSpace C := isCompact_iff_compactSpace.mp hC.1.isCompact
-      have : ConnectedSpace C := Subtype.connectedSpace isConnected_connectedComponent
-      have : Nonempty C := ⟨⟨y, mem_connectedComponent⟩⟩
-      let B := mkRiemannBundle L h hh_smooth hh_pos hh_trans hh_curv y
-      have hxy' : (⟨x, hsame⟩ : C) ≠ ⟨y, mem_connectedComponent⟩ :=
-        fun heq => hxy (congrArg Subtype.val heq)
-      obtain ⟨s, hsx, hsy⟩ := h_sep C B m hm ⟨x, hsame⟩ ⟨y, mem_connectedComponent⟩ hxy'
-      refine ⟨extendRiemannSection L h hh_smooth hh_pos hh_trans hh_curv y m s, ?_, ?_⟩
-      · rw [extendRiemannSection_eval_same L h hh_smooth hh_pos hh_trans hh_curv
-          y m s ⟨x, hsame⟩, hsx, mul_zero]
-      · rw [extendRiemannSection_eval_same L h hh_smooth hh_pos hh_trans hh_curv
-          y m s ⟨y, mem_connectedComponent⟩]
-        exact mul_ne_zero (inv_ne_zero (Complex.ofReal_ne_zero.mpr
-          (diskRad_pos L y ⟨y, mem_connectedComponent⟩).ne')) hsy
-    · let C := connectedComponent y
-      have hC := isClopen_connectedComponent_of_charted L y
-      have : CompactSpace C := isCompact_iff_compactSpace.mp hC.1.isCompact
-      have : ConnectedSpace C := Subtype.connectedSpace isConnected_connectedComponent
-      have : Nonempty C := ⟨⟨y, mem_connectedComponent⟩⟩
-      let B := mkRiemannBundle L h hh_smooth hh_pos hh_trans hh_curv y
-      obtain ⟨s, hsy⟩ := h_eval C B m (by omega) ⟨y, mem_connectedComponent⟩
-      refine ⟨extendRiemannSection L h hh_smooth hh_pos hh_trans hh_curv y m s, ?_, ?_⟩
-      · exact extendRiemannSection_eval_other L h hh_smooth hh_pos hh_trans hh_curv
-          y m s x hsame
-      · rw [extendRiemannSection_eval_same L h hh_smooth hh_pos hh_trans hh_curv
-          y m s ⟨y, mem_connectedComponent⟩]
-        exact mul_ne_zero (inv_ne_zero (Complex.ofReal_ne_zero.mpr
-          (diskRad_pos L y ⟨y, mem_connectedComponent⟩).ne')) hsy
-  · intro x v hv
-    let C := connectedComponent x
-    have hC := isClopen_connectedComponent_of_charted L x
-    have : CompactSpace C := isCompact_iff_compactSpace.mp hC.1.isCompact
-    have : ConnectedSpace C := Subtype.connectedSpace isConnected_connectedComponent
-    have : Nonempty C := ⟨⟨x, mem_connectedComponent⟩⟩
-    let B := mkRiemannBundle L h hh_smooth hh_pos hh_trans hh_curv x
-    obtain ⟨s, hs0, hsd⟩ := h_jet C B m hm ⟨x, mem_connectedComponent⟩
-    refine ⟨extendRiemannSection L h hh_smooth hh_pos hh_trans hh_curv x m s, ?_, ?_⟩
-    · rw [extendRiemannSection_eval_same L h hh_smooth hh_pos hh_trans hh_curv
-        x m s ⟨x, mem_connectedComponent⟩, hs0, mul_zero]
-    · rw [extendRiemannSection_fderiv_self L h hh_smooth hh_pos hh_trans hh_curv
-        x m s ⟨x, mem_connectedComponent⟩ v]
-      have hr : (diskRad L x ⟨x, mem_connectedComponent⟩ : ℂ)⁻¹ ^ 2 ≠ 0 :=
-        pow_ne_zero 2 (inv_ne_zero (Complex.ofReal_ne_zero.mpr
-          (diskRad_pos L x ⟨x, mem_connectedComponent⟩).ne'))
-      have hv1 : e1CLE v ≠ 0 := fun h0 => hv (e1CLE.injective (by simpa using h0))
-      exact mul_ne_zero (mul_ne_zero hr hsd) hv1
 
 end ComponentBundle
 
@@ -2081,7 +1490,6 @@ lemma intX_curl_eq_zero {X E : Type*} [TopologicalSpace X] [T2Space X]
 
 end
 end FujitaR2H1
-
 
 namespace FujitaR2H1
 
@@ -4512,8 +3920,6 @@ theorem chern_weil_lower_bound {X : Type*} [TopologicalSpace X] [T2Space X]
 end
 end FujitaR2H1
 
-
-
 namespace FujitaR2H1
 
 open OMA.S_wp_fujita_conjecture
@@ -5175,7 +4581,6 @@ def mkTestCM {X : Type*} [TopologicalSpace X] [T2Space X] (B : RiemannBundle X)
       fun w _ hnb => by
         rw [hψ_supp w fun hm => hnb (closedBall_subset_closedBall (by norm_num) hm), zero_div]⟩
 
-set_option maxHeartbeats 1500000 in
 theorem exists_potential_making_density_pos {X : Type*} [TopologicalSpace X] [T2Space X]
     [CompactSpace X] [ConnectedSpace X] [Nonempty X]
     {B : RiemannBundle X} (C : AtlasCover B)
@@ -6900,7 +6305,6 @@ theorem exists_singularWeight_two {X : Type*} [TopologicalSpace X] [T2Space X]
 
 end
 end FujitaR2H1
-
 
 namespace FujitaPoleBound
 

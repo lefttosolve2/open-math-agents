@@ -9,6 +9,10 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.SplitIfs
 import Mathlib.Tactic.Eval
 import Mathlib.Tactic.DSimpPercent
+set_option maxHeartbeats 100000000 in
+section
+set_option maxRecDepth 100000 in
+section
 
 /- BitsetSupport -/
 
@@ -693,8 +697,6 @@ namespace SmallPrimesData
 
 def tinyPrimes : List ℕ := [3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151, 157, 163, 167, 173, 179, 181]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 50000000 in
 theorem tinyPrimes_eq_reference : tinyPrimes = referenceOddPrimes 181 := by
   decide +kernel
 
@@ -714,8 +716,6 @@ theorem tinyPrimes_complete (p : ℕ) (hp : p.Prime)
 /-- The finite sieve contains precisely the odd primes through 32768. -/
 def smallPrimeSieveBits : ℕ := 0x200069024000240821901129800b0014904100182430802994820582580002902802106420406006010922590030090422120000010110810c00080480180420d80104014890100480424016102c008a2000000002d100200a4c10002512c245000a6804d10180010c24104812000490022900402086130c208900221200040948824209240000808068108220b00300805001060040120149020061208041121208801a04a49804104020300240041004a0000c94102810102000c820120001064008a0104122c00094002010802122410c34010112404484020110420c841240909900200205000968800100820248220045101200a40a0104c009044840268905305241304328028120204044a01909000060004308960000021108060104001061848209005100a0404896006022100014014894c125065a0002980802404090006000430c02004c00882500c200048008800101a4120c00102410000404034102930104090092004d00480430c06084822080480400992c325820048900024020a01000828840108244844901021100a20a0016182100902490882004d10100020822816020804530484080900c80100c801141220204204908148209825808028100000064a44041804024225008360000225221000241909004a4084080802c020021940840161008201148020848205020200209124100044100801005024221008a00140324041304008820000800144240120308040a08b49124209025048829020008261244a0800d12082024896004000c264000b40948205a21900208008104040804001820124840b04201001009a20244041020104845a0c329108021804808120024320000940148804304a2190420116032000034026100420182024880082420c02400014116c104020000a0106902906030494106502124080804880402084510c02814102424184082010820c000b0c308960009a05348100008104a4580012016800122004012100d109225008120801300045b0806014110880584480880000c020304b4106102080400c101048001064208300160001840144a0086922500084022080c100804a0834092920804414026102c12182084480180122180120880814c104221848020000009204904861001209264848b6810532000020422080910824134006012030080004ca0102402880120410006c100021004000129020224104821044200200800940008301a04208029149020a0114082080d20c020b00a4904420802434c00882030d800200329060109864108041061004064008308809001821800140860328041004209925009041808b48044224a0130000804400d064044008121120200248b2100930100494806094400106410010014120800530082980c105000248900840024a00340929000209821204020009028064800b40000304044940b6800800484030400814920ca01000048925024821b4000014520d821048060844204040a00921141020844a0c20184910c265008908049020821908121128220040a00040825109000944301105220205144929128101020a04b2000c001a64a0404084020c245148300801205804208001900204200a04a40001005840900a01860005000308960168100860044220164009860b4c200809120240840808108104224908029060204001940a0900110882180014914500482520004092800d805244820165128000208260844201205008848804124a01308248809304244944809028228841a00140900208a2430c101120001a24004b2800c009a0014012184832502484014004d224825800041060308a0080082802910006004404990500520410484080c008a41044829140020200b0c201068025061840100109120221800241901324240004221008129060140149045024a20044001808304205a00b00044008204b0886080d12500410082894432004530432006000c000240221901205041904a0910520c02520c00886020906520810000512084090496006c321240900268144021a0080c120941220a40a4024100110982034c001904229000240160864305005008929049128a24048340860221005848820001205065000308908008240b40a4012c30804114810012422c821204009808001060a44120169020824800a00068205205148a00940205064a0c32892110ca0190080900800806030830810002522134090804400c824004208141120a4494c300025101064808b4010c301800a0426184832020104402990d008800108a0180120022124c84892430426484022916002104430882184902522014012000810500480c329941224845000268024229021b4c04000422920014c160164009a41a4492000502102480c82002d008221140900049304a0110406194902c244b04240824200040a0cb4004402980410484996020124404830016902180494806082402122184000890c32186190800806812c041304809801325820040141965008a0434086012810c80124422902c101244a4086106132c24110036880802406030c141949300041b0022890520d00080c200941208a0510c001928104224844029128101a60840a2184d12d24584082880c100265108040029104a04904a69025320060a48b0116022500100886980c10d82420430916912006030092086d204044108348049221821a0034802132ca05144a4110412d841344b4084022480004c169960108264a0892110c009224b4026184c328244940928845005a05a04361821028a45244221128325841a4c90992120182514416894c308a25244b0902d021a6490cb4106c325261940b6894d325a65b7
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 50000000 in
 theorem smallPrimeSieveBits_eq : smallPrimeSieveBits =
     restoredInitialBoard (primeBoardTable (sieveTable tinyPrimes 16383) 3 16383)
       16383 tinyPrimes := by
@@ -1058,8 +1058,6 @@ open SmallPrimesData
 def smallPrimes : List ℕ :=
   block00 ++ block01 ++ block02 ++ block03 ++ block04 ++ block05 ++ block06 ++ block07 ++ block08 ++ block09 ++ block10 ++ block11 ++ block12 ++ block13 ++ block14 ++ block15 ++ block16 ++ block17 ++ block18 ++ block19 ++ block20 ++ block21 ++ block22 ++ block23 ++ block24 ++ block25 ++ block26 ++ block27 ++ block28 ++ block29 ++ block30 ++ block31
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 50000000 in
 theorem smallPrimes_shape_check :
     smallPrimes.all (fun p => decide (3 ≤ p ∧ p % 2 = 1 ∧ p ≤ 32768)) = true := by
   decide +kernel
@@ -1068,8 +1066,6 @@ theorem smallPrimes_shape (p : ℕ) (hp : p ∈ smallPrimes) :
     3 ≤ p ∧ p % 2 = 1 ∧ p ≤ 32768 :=
   of_decide_eq_true (List.all_eq_true.mp smallPrimes_shape_check p hp)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 50000000 in
 theorem smallPrimes_bits : initialPrimeRestoration smallPrimes = smallPrimeSieveBits := by
   decide +kernel
 
@@ -1356,8 +1352,6 @@ def packedWitnessPool : ℕ := 0x57af57a957a15789577d5777576d5761575f574d5747572
 def packedWitnessLookup (i : ℕ) : ℕ :=
   if 0 < i ∧ i < 2511 then (packedWitnessPool >>> (16 * i)) % 65536 else 3
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 50000000 in
 theorem packedWitnessPool_checked :
     (List.range 2511).all (fun i => boundedOddPrimeCheck (packedWitnessLookup i)) = true := by
   decide +kernel
@@ -1576,8 +1570,6 @@ theorem initialHundredThousandTrialPrimes_complete (p : Nat) (hp : p.Prime)
   exact List.mem_filter.mpr
     ⟨smallPrimes_complete p hp (hB.trans (by decide)) h2, decide_eq_true hB⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 50000000 in
 theorem initialHundredThousandBoard_eq :
     initialHundredThousandBits =
       restoredInitialBoard
@@ -1628,15 +1620,11 @@ theorem initialHundredThousandEvenWitnesses_prime (p : Nat)
   · exact Nat.prime_two
   · exact initialHundredThousandOddWitnesses_prime p hp
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 50000000 in
 theorem initialHundredThousandOddCoverage_checked :
     initialOddCoverage initialHundredThousandBits initialHundredThousandOddWitnesses &&& lowMask 50000 =
       lowMask 50000 := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 50000000 in
 theorem initialHundredThousandEvenCoverage_checked :
     initialEvenCoverage initialHundredThousandBits initialHundredThousandEvenWitnesses &&& lowMask 50000 =
       lowMask 50000 := by
@@ -2244,8 +2232,6 @@ namespace P8Certificate
 /-- A short explicit prefix, independently identified with the proved prime list. -/
 def wheelCommonRaw : List Nat := [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151, 157, 163, 167, 173, 179, 181, 191, 193, 197, 199, 211, 223, 227, 229, 233, 239, 241, 251, 257, 263, 269, 271, 277, 281, 283, 293, 307, 311, 313, 317, 331, 337, 347, 349, 353, 359, 367, 373, 379, 383, 389, 397, 401, 409, 419, 421, 431, 433, 439, 443, 449, 457, 461, 463, 467, 479, 487, 491, 499, 503, 509, 521, 523, 541, 547, 557, 563, 569, 571, 577, 587, 593, 599, 601, 607, 613, 617, 619, 631, 641, 643, 647, 653, 659, 661, 673, 677, 683, 691, 701, 709, 719, 727, 733, 739, 743, 751, 757, 761, 769, 773, 787, 797, 809, 811, 821, 823, 827, 829, 839, 853, 857, 859, 863, 877, 881, 883, 887, 907, 911, 919, 929, 937, 941, 947, 953, 967, 971, 977, 983, 991, 997, 1009, 1013, 1019, 1021, 1031, 1033, 1039, 1049, 1051, 1061, 1063, 1069, 1087, 1091, 1093, 1097, 1103, 1109, 1117, 1123, 1129, 1151, 1153, 1163, 1171, 1181, 1187, 1193, 1201, 1213, 1217, 1223, 1229, 1231, 1237, 1249, 1259, 1277, 1279, 1283, 1289, 1291, 1297, 1301, 1303, 1307, 1319, 1321, 1327, 1361, 1367, 1373, 1381, 1399, 1409, 1423, 1427, 1429, 1433, 1439, 1447, 1451, 1453, 1459, 1471, 1481, 1483, 1487, 1489, 1493, 1499, 1511, 1523, 1531, 1543, 1549, 1553, 1559, 1567, 1571, 1579, 1583, 1597, 1601, 1607, 1609, 1613, 1619, 1621, 1627, 1637, 1657, 1663, 1667, 1669, 1693, 1697, 1699, 1709, 1721, 1723, 1733, 1741, 1747, 1753, 1759, 1777, 1783, 1787, 1789, 1801, 1811, 1823, 1831, 1847, 1861, 1867, 1871, 1873, 1877, 1879, 1889, 1901, 1907, 1913, 1931, 1933, 1949, 1951, 1973, 1979, 1987]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 50000000 in
 theorem wheelCommonRaw_eq : wheelCommonRaw = tiledEvenWitnesses 22500 299 := by
   decide +kernel
 
@@ -2453,8 +2439,6 @@ theorem actual_rows_zero (r : Nat) (hr : r ∉ wheelResidues) :
   unfold P8WheelData.rows
   split <;> simp_all [wheelResidues]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem actual_rows_bounds : rowsBoundCheck P8WheelData.rows = true := by
   decide +kernel
 
@@ -2481,1113 +2465,669 @@ namespace P8WheelPrimeCertificate
 
 open P8WheelData P8WheelMath
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch000 : CertifiedBatch primeCheckBool :=
   ⟨[7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch001 : CertifiedBatch primeCheckBool :=
   ⟨[71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127, 131, 137, 139, 149], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch002 : CertifiedBatch primeCheckBool :=
   ⟨[151, 157, 163, 167, 173, 179, 181, 191, 193, 197, 199, 211, 223, 227, 229, 233], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch003 : CertifiedBatch primeCheckBool :=
   ⟨[239, 241, 251, 257, 263, 269, 271, 277, 281, 283, 293, 307, 311, 313, 317, 331], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch004 : CertifiedBatch primeCheckBool :=
   ⟨[337, 347, 349, 353, 359, 367, 373, 379, 383, 389, 397, 401, 409, 419, 421, 431], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch005 : CertifiedBatch primeCheckBool :=
   ⟨[433, 439, 443, 449, 457, 461, 463, 467, 479, 487, 491, 499, 503, 509, 521, 523], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch006 : CertifiedBatch primeCheckBool :=
   ⟨[541, 547, 557, 563, 569, 571, 577, 587, 593, 599, 601, 607, 613, 617, 619, 631], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch007 : CertifiedBatch primeCheckBool :=
   ⟨[641, 643, 647, 653, 659, 661, 673, 677, 683, 691, 701, 709, 719, 727, 733, 739], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch008 : CertifiedBatch primeCheckBool :=
   ⟨[743, 751, 757, 761, 769, 773, 787, 797, 809, 811, 821, 823, 827, 829, 839, 853], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch009 : CertifiedBatch primeCheckBool :=
   ⟨[857, 859, 863, 877, 881, 883, 887, 907, 911, 919, 929, 937, 941, 947, 953, 967], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch010 : CertifiedBatch primeCheckBool :=
   ⟨[971, 977, 983, 991, 997, 1009, 1013, 1019, 1021, 1031, 1033, 1039, 1049, 1051, 1061, 1063], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch011 : CertifiedBatch primeCheckBool :=
   ⟨[1069, 1087, 1091, 1093, 1097, 1103, 1109, 1117, 1123, 1129, 1151, 1153, 1163, 1171, 1181, 1187], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch012 : CertifiedBatch primeCheckBool :=
   ⟨[1193, 1201, 1213, 1217, 1223, 1229, 1231, 1237, 1249, 1259, 1277, 1279, 1283, 1289, 1291, 1297], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch013 : CertifiedBatch primeCheckBool :=
   ⟨[1301, 1303, 1307, 1319, 1321, 1327, 1361, 1367, 1373, 1381, 1399, 1409, 1423, 1427, 1429, 1433], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch014 : CertifiedBatch primeCheckBool :=
   ⟨[1439, 1447, 1451, 1453, 1459, 1471, 1481, 1483, 1487, 1489, 1493, 1499, 1511, 1523, 1531, 1543], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch015 : CertifiedBatch primeCheckBool :=
   ⟨[1549, 1553, 1559, 1567, 1571, 1579, 1583, 1597, 1601, 1607, 1609, 1613, 1619, 1621, 1627, 1637], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch016 : CertifiedBatch primeCheckBool :=
   ⟨[1657, 1663, 1667, 1669, 1693, 1697, 1699, 1709, 1721, 1723, 1733, 1741, 1747, 1753, 1759, 1777], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch017 : CertifiedBatch primeCheckBool :=
   ⟨[1783, 1787, 1789, 1801, 1811, 1823, 1831, 1847, 1861, 1867, 1871, 1873, 1877, 1879, 1889, 1901], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch018 : CertifiedBatch primeCheckBool :=
   ⟨[1907, 1913, 1931, 1933, 1949, 1951, 1973, 1979, 1987, 1993, 1997, 1999, 2003, 2011, 2017, 2027], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch019 : CertifiedBatch primeCheckBool :=
   ⟨[2029, 2039, 2053, 2063, 2069, 2081, 2083, 2087, 2089, 2099, 2111, 2113, 2129, 2131, 2137, 2141], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch020 : CertifiedBatch primeCheckBool :=
   ⟨[2143, 2153, 2161, 2179, 2203, 2207, 2213, 2221, 2237, 2239, 2243, 2251, 2267, 2269, 2273, 2281], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch021 : CertifiedBatch primeCheckBool :=
   ⟨[2287, 2293, 2297, 2309, 2311, 2333, 2339, 2341, 2347, 2351, 2357, 2371, 2377, 2381, 2383, 2389], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch022 : CertifiedBatch primeCheckBool :=
   ⟨[2393, 2399, 2411, 2417, 2423, 2437, 2441, 2447, 2459, 2467, 2473, 2477, 2503, 2521, 2531, 2539], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch023 : CertifiedBatch primeCheckBool :=
   ⟨[2543, 2549, 2551, 2557, 2579, 2591, 2593, 2609, 2617, 2621, 2633, 2647, 2657, 2659, 2663, 2671], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch024 : CertifiedBatch primeCheckBool :=
   ⟨[2677, 2683, 2687, 2689, 2693, 2699, 2707, 2711, 2713, 2719, 2729, 2731, 2741, 2749, 2753, 2767], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch025 : CertifiedBatch primeCheckBool :=
   ⟨[2777, 2789, 2791, 2797, 2801, 2803, 2819, 2833, 2837, 2843, 2851, 2857, 2861, 2879, 2887, 2897], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch026 : CertifiedBatch primeCheckBool :=
   ⟨[2903, 2909, 2917, 2927, 2939, 2953, 2957, 2963, 2969, 2971, 2999, 3001, 3011, 3019, 3023, 3037], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch027 : CertifiedBatch primeCheckBool :=
   ⟨[3041, 3049, 3061, 3067, 3079, 3083, 3089, 3109, 3119, 3121, 3137, 3163, 3167, 3169, 3181, 3187], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch028 : CertifiedBatch primeCheckBool :=
   ⟨[3191, 3203, 3209, 3217, 3221, 3229, 3251, 3253, 3257, 3259, 3271, 3299, 3301, 3307, 3313, 3319], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch029 : CertifiedBatch primeCheckBool :=
   ⟨[3323, 3329, 3331, 3343, 3347, 3359, 3361, 3371, 3373, 3389, 3391, 3407, 3413, 3433, 3449, 3457], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch030 : CertifiedBatch primeCheckBool :=
   ⟨[3461, 3463, 3467, 3469, 3491, 3499, 3511, 3517, 3527, 3529, 3533, 3539, 3541, 3547, 3557, 3559], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch031 : CertifiedBatch primeCheckBool :=
   ⟨[3571, 3581, 3583, 3593, 3607, 3613, 3617, 3623, 3631, 3637, 3643, 3659, 3671, 3673, 3677, 3691], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch032 : CertifiedBatch primeCheckBool :=
   ⟨[3697, 3701, 3709, 3719, 3727, 3733, 3739, 3761, 3767, 3769, 3779, 3793, 3797, 3803, 3821, 3823], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch033 : CertifiedBatch primeCheckBool :=
   ⟨[3833, 3847, 3851, 3853, 3863, 3877, 3881, 3889, 3907, 3911, 3917, 3919, 3923, 3929, 3931, 3943], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch034 : CertifiedBatch primeCheckBool :=
   ⟨[3947, 3967, 3989, 4001, 4003, 4007, 4013, 4019, 4021, 4027, 4049, 4051, 4057, 4073, 4079, 4091], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch035 : CertifiedBatch primeCheckBool :=
   ⟨[4093, 4099, 4111, 4127, 4129, 4133, 4139, 4153, 4157, 4159, 4177, 4201, 4211, 4217, 4219, 4229], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch036 : CertifiedBatch primeCheckBool :=
   ⟨[4231, 4241, 4243, 4253, 4259, 4261, 4271, 4273, 4283, 4289, 4297, 4327, 4337, 4339, 4349, 4357], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch037 : CertifiedBatch primeCheckBool :=
   ⟨[4363, 4373, 4391, 4397, 4409, 4421, 4423, 4441, 4447, 4451, 4457, 4463, 4481, 4483, 4493, 4507], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch038 : CertifiedBatch primeCheckBool :=
   ⟨[4513, 4517, 4519, 4523, 4547, 4549, 4561, 4567, 4583, 4591, 4597, 4603, 4621, 4637, 4639, 4643], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch039 : CertifiedBatch primeCheckBool :=
   ⟨[4649, 4651, 4657, 4663, 4673, 4679, 4691, 4703, 4721, 4723, 4729, 4733, 4751, 4759, 4783, 4787], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch040 : CertifiedBatch primeCheckBool :=
   ⟨[4789, 4793, 4799, 4801, 4813, 4817, 4831, 4861, 4871, 4877, 4889, 4903, 4909, 4919, 4931, 4933], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch041 : CertifiedBatch primeCheckBool :=
   ⟨[4937, 4943, 4951, 4957, 4967, 4969, 4973, 4987, 4993, 4999, 5003, 5009, 5011, 5021, 5023, 5039], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch042 : CertifiedBatch primeCheckBool :=
   ⟨[5051, 5059, 5077, 5081, 5087, 5099, 5101, 5107, 5113, 5119, 5147, 5153, 5167, 5171, 5179, 5189], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch043 : CertifiedBatch primeCheckBool :=
   ⟨[5197, 5209, 5227, 5231, 5233, 5237, 5261, 5273, 5279, 5281, 5297, 5303, 5309, 5323, 5333, 5347], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch044 : CertifiedBatch primeCheckBool :=
   ⟨[5351, 5381, 5387, 5393, 5399, 5407, 5413, 5417, 5419, 5431, 5437, 5441, 5443, 5449, 5471, 5477], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch045 : CertifiedBatch primeCheckBool :=
   ⟨[5479, 5483, 5501, 5503, 5507, 5519, 5521, 5527, 5531, 5557, 5563, 5569, 5573, 5581, 5591, 5623], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch046 : CertifiedBatch primeCheckBool :=
   ⟨[5639, 5641, 5647, 5651, 5653, 5657, 5659, 5669, 5683, 5689, 5693, 5701, 5711, 5717, 5737, 5741], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch047 : CertifiedBatch primeCheckBool :=
   ⟨[5743, 5749, 5779, 5783, 5791, 5801, 5807, 5813, 5821, 5827, 5839, 5843, 5849, 5851, 5857, 5861], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch048 : CertifiedBatch primeCheckBool :=
   ⟨[5867, 5869, 5879, 5881, 5897, 5903, 5923, 5927, 5939, 5953, 5981, 5987, 6007, 6011, 6029, 6037], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch049 : CertifiedBatch primeCheckBool :=
   ⟨[6043, 6047, 6053, 6067, 6073, 6079, 6089, 6091, 6101, 6113, 6121, 6131, 6133, 6143, 6151, 6163], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch050 : CertifiedBatch primeCheckBool :=
   ⟨[6173, 6197, 6199, 6203, 6211, 6217, 6221, 6229, 6247, 6257, 6263, 6269, 6271, 6277, 6287, 6299], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch051 : CertifiedBatch primeCheckBool :=
   ⟨[6301, 6311, 6317, 6323, 6329, 6337, 6343, 6353, 6359, 6361, 6367, 6373, 6379, 6389, 6397, 6421], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch052 : CertifiedBatch primeCheckBool :=
   ⟨[6427, 6449, 6451, 6469, 6473, 6481, 6491, 6521, 6529, 6547, 6551, 6553, 6563, 6569, 6571, 6577], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch053 : CertifiedBatch primeCheckBool :=
   ⟨[6581, 6599, 6607, 6619, 6637, 6653, 6659, 6661, 6673, 6679, 6689, 6691, 6701, 6703, 6709, 6719], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch054 : CertifiedBatch primeCheckBool :=
   ⟨[6733, 6737, 6761, 6763, 6779, 6781, 6791, 6793, 6803, 6823, 6827, 6829, 6833, 6841, 6857, 6863], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch055 : CertifiedBatch primeCheckBool :=
   ⟨[6869, 6871, 6883, 6899, 6907, 6911, 6917, 6947, 6949, 6959, 6961, 6967, 6971, 6977, 6983, 6991], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch056 : CertifiedBatch primeCheckBool :=
   ⟨[6997, 7001, 7013, 7019, 7027, 7039, 7043, 7057, 7069, 7079, 7103, 7109, 7121, 7127, 7129, 7151], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch057 : CertifiedBatch primeCheckBool :=
   ⟨[7159, 7177, 7187, 7193, 7207, 7211, 7213, 7219, 7229, 7237, 7243, 7247, 7253, 7283, 7297, 7307], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch058 : CertifiedBatch primeCheckBool :=
   ⟨[7309, 7321, 7331, 7333, 7349, 7351, 7369, 7393, 7411, 7417, 7433, 7451, 7457, 7459, 7477, 7481], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch059 : CertifiedBatch primeCheckBool :=
   ⟨[7487, 7489, 7499, 7507, 7517, 7523, 7529, 7537, 7541, 7547, 7549, 7559, 7561, 7573, 7577, 7583], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch060 : CertifiedBatch primeCheckBool :=
   ⟨[7589, 7591, 7603, 7607, 7621, 7639, 7643, 7649, 7669, 7673, 7681, 7687, 7691, 7699, 7703, 7717], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch061 : CertifiedBatch primeCheckBool :=
   ⟨[7723, 7727, 7741, 7753, 7757, 7759, 7789, 7793, 7817, 7823, 7829, 7841, 7853, 7867, 7873, 7877], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch062 : CertifiedBatch primeCheckBool :=
   ⟨[7879, 7883, 7901, 7907, 7919, 7927, 7933, 7937, 7949, 7951, 7963, 7993, 8009, 8011, 8017, 8039], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch063 : CertifiedBatch primeCheckBool :=
   ⟨[8053, 8059, 8069, 8081, 8087, 8089, 8093, 8101, 8111, 8117, 8123, 8147, 8161, 8167, 8171, 8179], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch064 : CertifiedBatch primeCheckBool :=
   ⟨[8191, 8209, 8219, 8221, 8231, 8233, 8237, 8243, 8263, 8269, 8273, 8287, 8291, 8293, 8297, 8311], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch065 : CertifiedBatch primeCheckBool :=
   ⟨[8317, 8329, 8353, 8363, 8369, 8377, 8387, 8389, 8419, 8423, 8429, 8431, 8443, 8447, 8461, 8467], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch066 : CertifiedBatch primeCheckBool :=
   ⟨[8501, 8513, 8521, 8527, 8537, 8539, 8543, 8563, 8573, 8581, 8597, 8599, 8609, 8623, 8627, 8629], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch067 : CertifiedBatch primeCheckBool :=
   ⟨[8641, 8647, 8663, 8669, 8677, 8681, 8689, 8693, 8699, 8707, 8713, 8719, 8731, 8737, 8741, 8747], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch068 : CertifiedBatch primeCheckBool :=
   ⟨[8753, 8761, 8779, 8783, 8803, 8807, 8819, 8821, 8831, 8837, 8839, 8849, 8861, 8863, 8867, 8887], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch069 : CertifiedBatch primeCheckBool :=
   ⟨[8893, 8923, 8929, 8933, 8941, 8951, 8963, 8969, 8971, 8999, 9001, 9007, 9011, 9013, 9029, 9041], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch070 : CertifiedBatch primeCheckBool :=
   ⟨[9043, 9049, 9059, 9067, 9091, 9103, 9109, 9127, 9133, 9137, 9151, 9157, 9161, 9173, 9181, 9187], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch071 : CertifiedBatch primeCheckBool :=
   ⟨[9199, 9203, 9209, 9221, 9227, 9239, 9241, 9257, 9277, 9281, 9283, 9293, 9311, 9319, 9323, 9337], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch072 : CertifiedBatch primeCheckBool :=
   ⟨[9341, 9343, 9349, 9371, 9377, 9391, 9397, 9403, 9413, 9419, 9421, 9431, 9433, 9437, 9439, 9461], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch073 : CertifiedBatch primeCheckBool :=
   ⟨[9463, 9467, 9473, 9479, 9491, 9497, 9511, 9521, 9533, 9539, 9547, 9551, 9587, 9601, 9613, 9619], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch074 : CertifiedBatch primeCheckBool :=
   ⟨[9623, 9629, 9631, 9643, 9649, 9661, 9677, 9679, 9689, 9697, 9719, 9721, 9733, 9739, 9743, 9749], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch075 : CertifiedBatch primeCheckBool :=
   ⟨[9767, 9769, 9781, 9787, 9791, 9803, 9811, 9817, 9829, 9833, 9839, 9851, 9857, 9859, 9871, 9883], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch076 : CertifiedBatch primeCheckBool :=
   ⟨[9887, 9901, 9907, 9923, 9929, 9931, 9941, 9949, 9967, 9973, 10007, 10009, 10037, 10039, 10061, 10067], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch077 : CertifiedBatch primeCheckBool :=
   ⟨[10069, 10079, 10091, 10093, 10099, 10103, 10111, 10133, 10139, 10141, 10151, 10159, 10163, 10169, 10177, 10181], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch078 : CertifiedBatch primeCheckBool :=
   ⟨[10193, 10211, 10223, 10243, 10247, 10253, 10259, 10267, 10271, 10273, 10289, 10301, 10303, 10313, 10321, 10331], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch079 : CertifiedBatch primeCheckBool :=
   ⟨[10333, 10337, 10343, 10357, 10369, 10391, 10399, 10427, 10429, 10433, 10453, 10457, 10459, 10463, 10477, 10487], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch080 : CertifiedBatch primeCheckBool :=
   ⟨[10499, 10501, 10513, 10529, 10531, 10559, 10567, 10589, 10597, 10601, 10607, 10613, 10627, 10631, 10639, 10651], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch081 : CertifiedBatch primeCheckBool :=
   ⟨[10657, 10663, 10667, 10687, 10691, 10709, 10711, 10723, 10729, 10733, 10739, 10753, 10771, 10781, 10789, 10799], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch082 : CertifiedBatch primeCheckBool :=
   ⟨[10831, 10837, 10847, 10853, 10859, 10861, 10867, 10883, 10889, 10891, 10903, 10909, 10937, 10939, 10949, 10957], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch083 : CertifiedBatch primeCheckBool :=
   ⟨[10973, 10979, 10987, 10993, 11003, 11027, 11047, 11057, 11059, 11069, 11071, 11083, 11087, 11093, 11113, 11117], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch084 : CertifiedBatch primeCheckBool :=
   ⟨[11119, 11131, 11149, 11159, 11161, 11171, 11173, 11177, 11197, 11213, 11239, 11243, 11251, 11257, 11261, 11273], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch085 : CertifiedBatch primeCheckBool :=
   ⟨[11279, 11287, 11299, 11311, 11317, 11321, 11329, 11351, 11353, 11369, 11383, 11393, 11399, 11411, 11423, 11437], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch086 : CertifiedBatch primeCheckBool :=
   ⟨[11443, 11447, 11467, 11471, 11483, 11489, 11491, 11497, 11503, 11519, 11527, 11549, 11551, 11579, 11587, 11593], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch087 : CertifiedBatch primeCheckBool :=
   ⟨[11597, 11617, 11621, 11633, 11657, 11677, 11681, 11689, 11699, 11701, 11717, 11719, 11731, 11743, 11777, 11779], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch088 : CertifiedBatch primeCheckBool :=
   ⟨[11783, 11789, 11801, 11807, 11813, 11821, 11827, 11831, 11833, 11839, 11863, 11867, 11887, 11897, 11903, 11909], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch089 : CertifiedBatch primeCheckBool :=
   ⟨[11923, 11927, 11933, 11939, 11941, 11953, 11959, 11969, 11971, 11981, 11987, 12007, 12011, 12037, 12041, 12043], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch090 : CertifiedBatch primeCheckBool :=
   ⟨[12049, 12071, 12073, 12097, 12101, 12107, 12109, 12113, 12119, 12143, 12149, 12157, 12161, 12163, 12197, 12203], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch091 : CertifiedBatch primeCheckBool :=
   ⟨[12211, 12227, 12239, 12241, 12251, 12253, 12263, 12269, 12277, 12281, 12289, 12301, 12323, 12329, 12343, 12347], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch092 : CertifiedBatch primeCheckBool :=
   ⟨[12373, 12377, 12379, 12391, 12401, 12409, 12413, 12421, 12433, 12437, 12451, 12457, 12473, 12479, 12487, 12491], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch093 : CertifiedBatch primeCheckBool :=
   ⟨[12497, 12503, 12511, 12517, 12527, 12539, 12541, 12547, 12553, 12569, 12577, 12583, 12589, 12601, 12611, 12613], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch094 : CertifiedBatch primeCheckBool :=
   ⟨[12619, 12637, 12641, 12647, 12653, 12659, 12671, 12689, 12697, 12703, 12713, 12721, 12739, 12743, 12757, 12763], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch095 : CertifiedBatch primeCheckBool :=
   ⟨[12781, 12791, 12799, 12809, 12821, 12823, 12829, 12841, 12853, 12889, 12893, 12899, 12907, 12911, 12917, 12919], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch096 : CertifiedBatch primeCheckBool :=
   ⟨[12923, 12941, 12953, 12959, 12967, 12973, 12979, 12983, 13001, 13003, 13007, 13009, 13033, 13037, 13043, 13049], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch097 : CertifiedBatch primeCheckBool :=
   ⟨[13063, 13093, 13099, 13103, 13109, 13121, 13127, 13147, 13151, 13159, 13163, 13171, 13177, 13183, 13187, 13217], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch098 : CertifiedBatch primeCheckBool :=
   ⟨[13219, 13229, 13241, 13249, 13259, 13267, 13291, 13297, 13309, 13313, 13327, 13331, 13337, 13339, 13367, 13381], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch099 : CertifiedBatch primeCheckBool :=
   ⟨[13397, 13399, 13411, 13417, 13421, 13441, 13451, 13457, 13463, 13469, 13477, 13487, 13499, 13513, 13523, 13537], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch100 : CertifiedBatch primeCheckBool :=
   ⟨[13553, 13567, 13577, 13591, 13597, 13613, 13619, 13627, 13633, 13649, 13669, 13679, 13681, 13687, 13691, 13693], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch101 : CertifiedBatch primeCheckBool :=
   ⟨[13697, 13709, 13711, 13721, 13723, 13729, 13751, 13757, 13759, 13763, 13781, 13789, 13799, 13807, 13829, 13831], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch102 : CertifiedBatch primeCheckBool :=
   ⟨[13841, 13859, 13873, 13877, 13879, 13883, 13901, 13903, 13907, 13913, 13921, 13931, 13933, 13963, 13967, 13997], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch103 : CertifiedBatch primeCheckBool :=
   ⟨[13999, 14009, 14011, 14029, 14033, 14051, 14057, 14071, 14081, 14083, 14087, 14107, 14143, 14149, 14153, 14159], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch104 : CertifiedBatch primeCheckBool :=
   ⟨[14173, 14177, 14197, 14207, 14221, 14243, 14249, 14251, 14281, 14293, 14303, 14321, 14323, 14327, 14341, 14347], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch105 : CertifiedBatch primeCheckBool :=
   ⟨[14369, 14387, 14389, 14401, 14407, 14411, 14419, 14423, 14431, 14437, 14447, 14449, 14461, 14479, 14489, 14503], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch106 : CertifiedBatch primeCheckBool :=
   ⟨[14519, 14533, 14537, 14543, 14549, 14551, 14557, 14561, 14563, 14591, 14593, 14621, 14627, 14629, 14633, 14639], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch107 : CertifiedBatch primeCheckBool :=
   ⟨[14653, 14657, 14669, 14683, 14699, 14713, 14717, 14723, 14731, 14737, 14741, 14747, 14753, 14759, 14767, 14771], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch108 : CertifiedBatch primeCheckBool :=
   ⟨[14779, 14783, 14797, 14813, 14821, 14827, 14831, 14843, 14851, 14867, 14869, 14879, 14887, 14891, 14897, 14923], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch109 : CertifiedBatch primeCheckBool :=
   ⟨[14929, 14939, 14947, 14951, 14957, 14969, 14983, 15013, 15017, 15031, 15053, 15061, 15073, 15077, 15083, 15091], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch110 : CertifiedBatch primeCheckBool :=
   ⟨[15101, 15107, 15121, 15131, 15137, 15139, 15149, 15161, 15173, 15187, 15193, 15199, 15217, 15227, 15233, 15241], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch111 : CertifiedBatch primeCheckBool :=
   ⟨[15259, 15263, 15269, 15271, 15277, 15287, 15289, 15299, 15307, 15313, 15319, 15329, 15331, 15349, 15359, 15361], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch112 : CertifiedBatch primeCheckBool :=
   ⟨[15373, 15377, 15383, 15391, 15401, 15413, 15427, 15439, 15443, 15451, 15461, 15467, 15473, 15493, 15497, 15511], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch113 : CertifiedBatch primeCheckBool :=
   ⟨[15527, 15541, 15551, 15559, 15569, 15581, 15583, 15601, 15607, 15619, 15629, 15641, 15643, 15647, 15649, 15661], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch114 : CertifiedBatch primeCheckBool :=
   ⟨[15667, 15671, 15679, 15683, 15727, 15731, 15733, 15737, 15739, 15749, 15761, 15767, 15773, 15787, 15791, 15797], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch115 : CertifiedBatch primeCheckBool :=
   ⟨[15803, 15809, 15817, 15823, 15859, 15877, 15881, 15887, 15889, 15901, 15907, 15913, 15919, 15923, 15937, 15959], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch116 : CertifiedBatch primeCheckBool :=
   ⟨[15971, 15973, 15991, 16001, 16007, 16033, 16057, 16061, 16063, 16067, 16069, 16073, 16087, 16091, 16097, 16103], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch117 : CertifiedBatch primeCheckBool :=
   ⟨[16111, 16127, 16139, 16141, 16183, 16187, 16189, 16193, 16217, 16223, 16229, 16231, 16249, 16253, 16267, 16273], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch118 : CertifiedBatch primeCheckBool :=
   ⟨[16301, 16319, 16333, 16339, 16349, 16361, 16363, 16369, 16381, 16411, 16417, 16421, 16427, 16433, 16447, 16451], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch119 : CertifiedBatch primeCheckBool :=
   ⟨[16453, 16477, 16481, 16487, 16493, 16519, 16529, 16547, 16553, 16561, 16567, 16573, 16603, 16607, 16619, 16631], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch120 : CertifiedBatch primeCheckBool :=
   ⟨[16633, 16649, 16651, 16657, 16661, 16673, 16691, 16693, 16699, 16703, 16729, 16741, 16747, 16759, 16763, 16787], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch121 : CertifiedBatch primeCheckBool :=
   ⟨[16811, 16823, 16829, 16831, 16843, 16871, 16879, 16883, 16889, 16901, 16903, 16921, 16927, 16931, 16937, 16943], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch122 : CertifiedBatch primeCheckBool :=
   ⟨[16963, 16979, 16981, 16987, 16993, 17011, 17021, 17027, 17029, 17033, 17041, 17047, 17053, 17077, 17093, 17099], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch123 : CertifiedBatch primeCheckBool :=
   ⟨[17107, 17117, 17123, 17137, 17159, 17167, 17183, 17189, 17191, 17203, 17207, 17209, 17231, 17239, 17257, 17291], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch124 : CertifiedBatch primeCheckBool :=
   ⟨[17293, 17299, 17317, 17321, 17327, 17333, 17341, 17351, 17359, 17377, 17383, 17387, 17389, 17393, 17401, 17417], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch125 : CertifiedBatch primeCheckBool :=
   ⟨[17419, 17431, 17443, 17449, 17467, 17471, 17477, 17483, 17489, 17491, 17497, 17509, 17519, 17539, 17551, 17569], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch126 : CertifiedBatch primeCheckBool :=
   ⟨[17573, 17579, 17581, 17597, 17599, 17609, 17623, 17627, 17657, 17659, 17669, 17681, 17683, 17707, 17713, 17729], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch127 : CertifiedBatch primeCheckBool :=
   ⟨[17737, 17747, 17749, 17761, 17783, 17789, 17791, 17807, 17827, 17837, 17839, 17851, 17863, 17881, 17891, 17903], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch128 : CertifiedBatch primeCheckBool :=
   ⟨[17909, 17911, 17921, 17923, 17929, 17939, 17957, 17959, 17971, 17977, 17981, 17987, 17989, 18013, 18041, 18043], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch129 : CertifiedBatch primeCheckBool :=
   ⟨[18047, 18049, 18059, 18061, 18077, 18089, 18097, 18119, 18121, 18127, 18131, 18133, 18143, 18149, 18169, 18181], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch130 : CertifiedBatch primeCheckBool :=
   ⟨[18191, 18199, 18211, 18217, 18223, 18229, 18233, 18251, 18253, 18257, 18269, 18287, 18289, 18301, 18307, 18311], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch131 : CertifiedBatch primeCheckBool :=
   ⟨[18313, 18329, 18341, 18353, 18367, 18371, 18379, 18397, 18401, 18413, 18427, 18433, 18439, 18443, 18451, 18457], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch132 : CertifiedBatch primeCheckBool :=
   ⟨[18461, 18481, 18493, 18503, 18517, 18521, 18523, 18539, 18541, 18553, 18583, 18587, 18593, 18617, 18637, 18661], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch133 : CertifiedBatch primeCheckBool :=
   ⟨[18671, 18679, 18691, 18701, 18713, 18719, 18731, 18743, 18749, 18757, 18773, 18787, 18793, 18797, 18803, 18839], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch134 : CertifiedBatch primeCheckBool :=
   ⟨[18859, 18869, 18899, 18911, 18913, 18917, 18919, 18947, 18959, 18973, 18979, 19001, 19009, 19013, 19031, 19037], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch135 : CertifiedBatch primeCheckBool :=
   ⟨[19051, 19069, 19073, 19079, 19081, 19087, 19121, 19139, 19141, 19157, 19163, 19181, 19183, 19207, 19211, 19213], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch136 : CertifiedBatch primeCheckBool :=
   ⟨[19219, 19231, 19237, 19249, 19259, 19267, 19273, 19289, 19301, 19309, 19319, 19333, 19373, 19379, 19381, 19387], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch137 : CertifiedBatch primeCheckBool :=
   ⟨[19391, 19403, 19417, 19421, 19423, 19427, 19429, 19433, 19441, 19447, 19457, 19463, 19469, 19471, 19477, 19483], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch138 : CertifiedBatch primeCheckBool :=
   ⟨[19489, 19501, 19507, 19531, 19541, 19543, 19553, 19559, 19571, 19577, 19583, 19597, 19603, 19609, 19661, 19681], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch139 : CertifiedBatch primeCheckBool :=
   ⟨[19687, 19697, 19699, 19709, 19717, 19727, 19739, 19751, 19753, 19759, 19763, 19777, 19793, 19801, 19813, 19819], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch140 : CertifiedBatch primeCheckBool :=
   ⟨[19841, 19843, 19853, 19861, 19867, 19889, 19891, 19913, 19919, 19927, 19937, 19949, 19961, 19963, 19973, 19979], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch141 : CertifiedBatch primeCheckBool :=
   ⟨[19991, 19993, 19997, 20011, 20021, 20023, 20029, 20047, 20051, 20063, 20071, 20089, 20101, 20107, 20113, 20117], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch142 : CertifiedBatch primeCheckBool :=
   ⟨[20123, 20129, 20143, 20147, 20149, 20161, 20173, 20177, 20183, 20201, 20219, 20231, 20233, 20249, 20261, 20269], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch143 : CertifiedBatch primeCheckBool :=
   ⟨[20287, 20297, 20323, 20327, 20333, 20341, 20347, 20353, 20357, 20359, 20369, 20389, 20393, 20399, 20407, 20411], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch144 : CertifiedBatch primeCheckBool :=
   ⟨[20431, 20441, 20443, 20477, 20479, 20483, 20507, 20509, 20521, 20533, 20543, 20549, 20551, 20563, 20593, 20599], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch145 : CertifiedBatch primeCheckBool :=
   ⟨[20611, 20627, 20639, 20641, 20663, 20681, 20693, 20707, 20717, 20719, 20731, 20743, 20747, 20749, 20753, 20759], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch146 : CertifiedBatch primeCheckBool :=
   ⟨[20771, 20773, 20789, 20807, 20809, 20849, 20857, 20873, 20879, 20887, 20897, 20899, 20903, 20921, 20929, 20939], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch147 : CertifiedBatch primeCheckBool :=
   ⟨[20947, 20959, 20963, 20981, 20983, 21001, 21011, 21013, 21017, 21019, 21023, 21031, 21059, 21061, 21067, 21089], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch148 : CertifiedBatch primeCheckBool :=
   ⟨[21101, 21107, 21121, 21139, 21143, 21149, 21157, 21163, 21169, 21179, 21187, 21191, 21193, 21211, 21221, 21227], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch149 : CertifiedBatch primeCheckBool :=
   ⟨[21247, 21269, 21277, 21283, 21313, 21317, 21319, 21323, 21341, 21347, 21377, 21379, 21383, 21391, 21397, 21401], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch150 : CertifiedBatch primeCheckBool :=
   ⟨[21407, 21419, 21433, 21467, 21481, 21487, 21491, 21493, 21499, 21503, 21517, 21521, 21523, 21529, 21557, 21559], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch151 : CertifiedBatch primeCheckBool :=
   ⟨[21563, 21569, 21577, 21587, 21589, 21599, 21601, 21611, 21613, 21617, 21647, 21649, 21661, 21673, 21683, 21701], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch152 : CertifiedBatch primeCheckBool :=
   ⟨[21713, 21727, 21737, 21739, 21751, 21757, 21767, 21773, 21787, 21799, 21803, 21817, 21821, 21839, 21841, 21851], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch153 : CertifiedBatch primeCheckBool :=
   ⟨[21859, 21863, 21871, 21881, 21893, 21911, 21929, 21937, 21943, 21961, 21977, 21991, 21997, 22003, 22013, 22027], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch154 : CertifiedBatch primeCheckBool :=
   ⟨[22031, 22037, 22039, 22051, 22063, 22067, 22073, 22079, 22091, 22093, 22109, 22111, 22123, 22129, 22133, 22147], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch155 : CertifiedBatch primeCheckBool :=
   ⟨[22153, 22157, 22159, 22171, 22189, 22193, 22229, 22247, 22259, 22271, 22273, 22277, 22279, 22283, 22291, 22303], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch156 : CertifiedBatch primeCheckBool :=
   ⟨[22307, 22343, 22349, 22367, 22369, 22381, 22391, 22397, 22409, 22433, 22441, 22447, 22453, 22469, 22481, 22483], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch157 : CertifiedBatch primeCheckBool :=
   ⟨[22501, 22511, 22531, 22541, 22543, 22549, 22567, 22571, 22573, 22613, 22619, 22621, 22637, 22639, 22643, 22651], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch158 : CertifiedBatch primeCheckBool :=
   ⟨[22669, 22679, 22691, 22697, 22699, 22709, 22717, 22721, 22727, 22739, 22741, 22751, 22769, 22777, 22783, 22787], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch159 : CertifiedBatch primeCheckBool :=
   ⟨[22807, 22811, 22817, 22853, 22859, 22861, 22871, 22877, 22901, 22907, 22921, 22937, 22943, 22961, 22963, 22973], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch160 : CertifiedBatch primeCheckBool :=
   ⟨[22993, 23003, 23011, 23017, 23021, 23027, 23029, 23039, 23041, 23053, 23057, 23059, 23063, 23071, 23081, 23087], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch161 : CertifiedBatch primeCheckBool :=
   ⟨[23099, 23117, 23131, 23143, 23159, 23167, 23173, 23189, 23197, 23201, 23203, 23209, 23227, 23251, 23269, 23279], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch162 : CertifiedBatch primeCheckBool :=
   ⟨[23291, 23293, 23297, 23311, 23321, 23327, 23333, 23339, 23357, 23369, 23371, 23399, 23417, 23431, 23447, 23459], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch163 : CertifiedBatch primeCheckBool :=
   ⟨[23473, 23497, 23509, 23531, 23537, 23539, 23549, 23557, 23561, 23563, 23567, 23581, 23593, 23599, 23603, 23609], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch164 : CertifiedBatch primeCheckBool :=
   ⟨[23623, 23627, 23629, 23633, 23663, 23669, 23671, 23677, 23687, 23689, 23719, 23741, 23743, 23747, 23753, 23761], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch165 : CertifiedBatch primeCheckBool :=
   ⟨[23767, 23773, 23789, 23801, 23813, 23819, 23827, 23831, 23833, 23857, 23869, 23873, 23879, 23887, 23893, 23899], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch166 : CertifiedBatch primeCheckBool :=
   ⟨[23909, 23911, 23917, 23929, 23957, 23971, 23977, 23981, 23993, 24001, 24007, 24019, 24023, 24029, 24043, 24049], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch167 : CertifiedBatch primeCheckBool :=
   ⟨[24061, 24071, 24077, 24083, 24091, 24097, 24103, 24107, 24109, 24113, 24121, 24133, 24137, 24151, 24169, 24179], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch168 : CertifiedBatch primeCheckBool :=
   ⟨[24181, 24197, 24203, 24223, 24229, 24239, 24247, 24251, 24281, 24317, 24329, 24337, 24359, 24371, 24373, 24379], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch169 : CertifiedBatch primeCheckBool :=
   ⟨[24391, 24407, 24413, 24419, 24421, 24439, 24443, 24469, 24473, 24481, 24499, 24509, 24517, 24527, 24533, 24547], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch170 : CertifiedBatch primeCheckBool :=
   ⟨[24551, 24571, 24593, 24611, 24623, 24631, 24659, 24671, 24677, 24683, 24691, 24697, 24709, 24733, 24749, 24763], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch171 : CertifiedBatch primeCheckBool :=
   ⟨[24767, 24781, 24793, 24799, 24809, 24821, 24841, 24847, 24851, 24859, 24877, 24889, 24907, 24917, 24919, 24923], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch172 : CertifiedBatch primeCheckBool :=
   ⟨[24943, 24953, 24967, 24971, 24977, 24979, 24989, 25013, 25031, 25033, 25037, 25057, 25073, 25087, 25097, 25111], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch173 : CertifiedBatch primeCheckBool :=
   ⟨[25117, 25121, 25127, 25147, 25153, 25163, 25169, 25171, 25183, 25189, 25219, 25229, 25237, 25243, 25247, 25253], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch174 : CertifiedBatch primeCheckBool :=
   ⟨[25261, 25301, 25303, 25307, 25309, 25321, 25339, 25343, 25349, 25357, 25367, 25373, 25391, 25409, 25411, 25423], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch175 : CertifiedBatch primeCheckBool :=
   ⟨[25439, 25447, 25453, 25457, 25463, 25469, 25471, 25523, 25537, 25541, 25561, 25577, 25579, 25583, 25589, 25601], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch176 : CertifiedBatch primeCheckBool :=
   ⟨[25603, 25609, 25621, 25633, 25639, 25643, 25657, 25667, 25673, 25679, 25693, 25703, 25717, 25733, 25741, 25747], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch177 : CertifiedBatch primeCheckBool :=
   ⟨[25759, 25763, 25771, 25793, 25799, 25801, 25819, 25841, 25847, 25849, 25867, 25873, 25889, 25903, 25913, 25919], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch178 : CertifiedBatch primeCheckBool :=
   ⟨[25931, 25933, 25939, 25943, 25951, 25969, 25981, 25997, 25999, 26003, 26017, 26021, 26029, 26041, 26053, 26083], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch179 : CertifiedBatch primeCheckBool :=
   ⟨[26099, 26107, 26111, 26113, 26119, 26141, 26153, 26161, 26171, 26177, 26183, 26189, 26203, 26209, 26227, 26237], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch180 : CertifiedBatch primeCheckBool :=
   ⟨[26249, 26251, 26261, 26263, 26267, 26293, 26297, 26309, 26317, 26321, 26339, 26347, 26357, 26371, 26387, 26393], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch181 : CertifiedBatch primeCheckBool :=
   ⟨[26399, 26407, 26417, 26423, 26431, 26437, 26449, 26459, 26479, 26489, 26497, 26501, 26513, 26539, 26557, 26561], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch182 : CertifiedBatch primeCheckBool :=
   ⟨[26573, 26591, 26597, 26627, 26633, 26641, 26647, 26669, 26681, 26683, 26687, 26693, 26699, 26701, 26711, 26713], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch183 : CertifiedBatch primeCheckBool :=
   ⟨[26717, 26723, 26729, 26731, 26737, 26759, 26777, 26783, 26801, 26813, 26821, 26833, 26839, 26849, 26861, 26863], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch184 : CertifiedBatch primeCheckBool :=
   ⟨[26879, 26881, 26891, 26893, 26903, 26921, 26927, 26947, 26951, 26953, 26959, 26981, 26987, 26993, 27011, 27017], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch185 : CertifiedBatch primeCheckBool :=
   ⟨[27031, 27043, 27059, 27061, 27067, 27073, 27077, 27091, 27103, 27107, 27109, 27127, 27143, 27179, 27191, 27197], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch186 : CertifiedBatch primeCheckBool :=
   ⟨[27211, 27239, 27241, 27253, 27259, 27271, 27277, 27281, 27283, 27299, 27329, 27337, 27361, 27367, 27397, 27407], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch187 : CertifiedBatch primeCheckBool :=
   ⟨[27409, 27427, 27431, 27437, 27449, 27457, 27479, 27481, 27487, 27509, 27527, 27529, 27539, 27541, 27551, 27581], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch188 : CertifiedBatch primeCheckBool :=
   ⟨[27583, 27611, 27617, 27631, 27647, 27653, 27673, 27689, 27691, 27697, 27701, 27733, 27737, 27739, 27743, 27749], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch189 : CertifiedBatch primeCheckBool :=
   ⟨[27751, 27763, 27767, 27773, 27779, 27791, 27793, 27799, 27803, 27809, 27817, 27823, 27827, 27847, 27851, 27883], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch190 : CertifiedBatch primeCheckBool :=
   ⟨[27893, 27901, 27917, 27919, 27941, 27943, 27947, 27953, 27961, 27967, 27983, 27997, 28001, 28019, 28027, 28031], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch191 : CertifiedBatch primeCheckBool :=
   ⟨[28051, 28057, 28069, 28081, 28087, 28097, 28099, 28109, 28111, 28123, 28151, 28163, 28181, 28183, 28201, 28211], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch192 : CertifiedBatch primeCheckBool :=
   ⟨[28219, 28229, 28277, 28279, 28283, 28289, 28297, 28307, 28309, 28319, 28349, 28351, 28387, 28393, 28403, 28409], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch193 : CertifiedBatch primeCheckBool :=
   ⟨[28411, 28429, 28433, 28439, 28447, 28463, 28477, 28493, 28499, 28513, 28517, 28537, 28541, 28547, 28549, 28559], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch194 : CertifiedBatch primeCheckBool :=
   ⟨[28571, 28573, 28579, 28591, 28597, 28603, 28607, 28619, 28621, 28627, 28631, 28643, 28649, 28657, 28661, 28663], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch195 : CertifiedBatch primeCheckBool :=
   ⟨[28669, 28687, 28697, 28703, 28711, 28723, 28729, 28751, 28753, 28759, 28771, 28789, 28793, 28807, 28813, 28817], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch196 : CertifiedBatch primeCheckBool :=
   ⟨[28837, 28843, 28859, 28867, 28871, 28879, 28901, 28909, 28921, 28927, 28933, 28949, 28961, 28979, 29009, 29017], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch197 : CertifiedBatch primeCheckBool :=
   ⟨[29021, 29023, 29027, 29033, 29059, 29063, 29077, 29101, 29123, 29129, 29131, 29137, 29147, 29153, 29167, 29173], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch198 : CertifiedBatch primeCheckBool :=
   ⟨[29179, 29191, 29201, 29207, 29209, 29221, 29231, 29243, 29251, 29269, 29287, 29297, 29303, 29311, 29327, 29333], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch199 : CertifiedBatch primeCheckBool :=
   ⟨[29339, 29347, 29363, 29383, 29387, 29389, 29399, 29401, 29411, 29423, 29429, 29437, 29443, 29453, 29473, 29483], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch200 : CertifiedBatch primeCheckBool :=
   ⟨[29501, 29527, 29531, 29537, 29567, 29569, 29573, 29581, 29587, 29599, 29611, 29629, 29633, 29641, 29663, 29669], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch201 : CertifiedBatch primeCheckBool :=
   ⟨[29671, 29683, 29717, 29723, 29741, 29753, 29759, 29761, 29789, 29803, 29819, 29833, 29837, 29851, 29863, 29867], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch202 : CertifiedBatch primeCheckBool :=
   ⟨[29873, 29879, 29881, 29917, 29921, 29927, 29947, 29959, 29983, 29989, 30011, 30013, 30029, 30047, 30059, 30071], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch203 : CertifiedBatch primeCheckBool :=
   ⟨[30089, 30091, 30097, 30103, 30109, 30113, 30119, 30133, 30137, 30139, 30161, 30169, 30181, 30187, 30197, 30203], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch204 : CertifiedBatch primeCheckBool :=
   ⟨[30211, 30223, 30241, 30253, 30259, 30269, 30271, 30293, 30307, 30313, 30319, 30323, 30341, 30347, 30367, 30389], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch205 : CertifiedBatch primeCheckBool :=
   ⟨[30391, 30403, 30427, 30431, 30449, 30467, 30469, 30491, 30493, 30497, 30509, 30517, 30529, 30539, 30553, 30557], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch206 : CertifiedBatch primeCheckBool :=
   ⟨[30559, 30577, 30593, 30631, 30637, 30643, 30649, 30661, 30671, 30677, 30689, 30697, 30703, 30707, 30713, 30727], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch207 : CertifiedBatch primeCheckBool :=
   ⟨[30757, 30763, 30773, 30781, 30803, 30809, 30817, 30829, 30839, 30841, 30851, 30853, 30859, 30869, 30871, 30881], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch208 : CertifiedBatch primeCheckBool :=
   ⟨[30893, 30911, 30931, 30937, 30941, 30949, 30971, 30977, 30983, 31013, 31019, 31033, 31039, 31051, 31063, 31069], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch209 : CertifiedBatch primeCheckBool :=
   ⟨[31079, 31081, 31091, 31121, 31123, 31139, 31147, 31151, 31153, 31159, 31177, 31181, 31183, 31189, 31193, 31219], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch210 : CertifiedBatch primeCheckBool :=
   ⟨[31223, 31231, 31237, 31247, 31249, 31253, 31259, 31267, 31271, 31277, 31307, 31319, 31321, 31327, 31333, 31337], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch211 : CertifiedBatch primeCheckBool :=
   ⟨[31357, 31379, 31387, 31391, 31393, 31397, 31469, 31477, 31481, 31489, 31511, 31513, 31517, 31531, 31541, 31543], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch212 : CertifiedBatch primeCheckBool :=
   ⟨[31547, 31567, 31573, 31583, 31601, 31607, 31627, 31643, 31649, 31657, 31663, 31667, 31687, 31699, 31721, 31723], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch213 : CertifiedBatch primeCheckBool :=
   ⟨[31727, 31729, 31741, 31751, 31769, 31771, 31793, 31799, 31817, 31847, 31849, 31859, 31873, 31883, 31891, 31907], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch214 : CertifiedBatch primeCheckBool :=
   ⟨[31957, 31963, 31973, 31981, 31991, 32003, 32009, 32027, 32029, 32051, 32057, 32059, 32063, 32069, 32077, 32083], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch215 : CertifiedBatch primeCheckBool :=
   ⟨[32089, 32099, 32117, 32119, 32141, 32143, 32159, 32173, 32183, 32189, 32191, 32203, 32213, 32233, 32237, 32251], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch216 : CertifiedBatch primeCheckBool :=
   ⟨[32257, 32261, 32297, 32299, 32303, 32309, 32321, 32323, 32327, 32341, 32353, 32359, 32363, 32369, 32371, 32377], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch217 : CertifiedBatch primeCheckBool :=
   ⟨[32381, 32401, 32411, 32413, 32423, 32429, 32441, 32443, 32467, 32479, 32491, 32497, 32503, 32507, 32531, 32533], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch218 : CertifiedBatch primeCheckBool :=
   ⟨[32537, 32561, 32563, 32569, 32573, 32579, 32587, 32603, 32609, 32611, 32621, 32633, 32647, 32653, 32687, 32693], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batch219 : CertifiedBatch primeCheckBool :=
   ⟨[32707, 32713, 32717, 32719, 32749], by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def batches : List (CertifiedBatch primeCheckBool) :=
   [batch000, batch001, batch002, batch003, batch004, batch005, batch006, batch007, batch008, batch009, batch010, batch011, batch012, batch013, batch014, batch015, batch016, batch017, batch018, batch019, batch020, batch021, batch022, batch023, batch024, batch025, batch026, batch027, batch028, batch029, batch030, batch031, batch032, batch033, batch034, batch035, batch036, batch037, batch038, batch039, batch040, batch041, batch042, batch043, batch044, batch045, batch046, batch047, batch048, batch049, batch050, batch051, batch052, batch053, batch054, batch055, batch056, batch057, batch058, batch059, batch060, batch061, batch062, batch063, batch064, batch065, batch066, batch067, batch068, batch069, batch070, batch071, batch072, batch073, batch074, batch075, batch076, batch077, batch078, batch079, batch080, batch081, batch082, batch083, batch084, batch085, batch086, batch087, batch088, batch089, batch090, batch091, batch092, batch093, batch094, batch095, batch096, batch097, batch098, batch099, batch100, batch101, batch102, batch103, batch104, batch105, batch106, batch107, batch108, batch109, batch110, batch111, batch112, batch113, batch114, batch115, batch116, batch117, batch118, batch119, batch120, batch121, batch122, batch123, batch124, batch125, batch126, batch127, batch128, batch129, batch130, batch131, batch132, batch133, batch134, batch135, batch136, batch137, batch138, batch139, batch140, batch141, batch142, batch143, batch144, batch145, batch146, batch147, batch148, batch149, batch150, batch151, batch152, batch153, batch154, batch155, batch156, batch157, batch158, batch159, batch160, batch161, batch162, batch163, batch164, batch165, batch166, batch167, batch168, batch169, batch170, batch171, batch172, batch173, batch174, batch175, batch176, batch177, batch178, batch179, batch180, batch181, batch182, batch183, batch184, batch185, batch186, batch187, batch188, batch189, batch190, batch191, batch192, batch193, batch194, batch195, batch196, batch197, batch198, batch199, batch200, batch201, batch202, batch203, batch204, batch205, batch206, batch207, batch208, batch209, batch210, batch211, batch212, batch213, batch214, batch215, batch216, batch217, batch218, batch219]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem batches_cover : certifiedPrimes batches = wheelTrialPrimes := by
   decide +kernel
 
@@ -4856,56 +4396,38 @@ noncomputable def ws8 : List (List Nat) :=
 noncomputable def witnesses (b t : Nat) : List Nat :=
   ([ws0, ws1, ws2, ws3, ws4, ws5, ws6, ws7, ws8].getD b []).getD t []
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem good0 :
     (List.range 30).all (fun t => (witnesses 0 t).all wheelWitnessCheck) = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem good1 :
     (List.range 30).all (fun t => (witnesses 1 t).all wheelWitnessCheck) = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem good2 :
     (List.range 30).all (fun t => (witnesses 2 t).all wheelWitnessCheck) = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem good3 :
     (List.range 30).all (fun t => (witnesses 3 t).all wheelWitnessCheck) = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem good4 :
     (List.range 30).all (fun t => (witnesses 4 t).all wheelWitnessCheck) = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem good5 :
     (List.range 30).all (fun t => (witnesses 5 t).all wheelWitnessCheck) = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem good6 :
     (List.range 30).all (fun t => (witnesses 6 t).all wheelWitnessCheck) = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem good7 :
     (List.range 30).all (fun t => (witnesses 7 t).all wheelWitnessCheck) = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem good8 :
     (List.range 30).all (fun t => (witnesses 8 t).all wheelWitnessCheck) = true := by
   decide +kernel
@@ -4929,7 +4451,6 @@ noncomputable def c0_1 : Nat :=
   dsimp% [P8WheelData.b1]
     (Nat.land (Nat.shiftRight P8WheelData.b1 833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e0_1 : c0_1 = (P8WheelData.b1 >>> 833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -4937,7 +4458,6 @@ noncomputable def c0_7 : Nat :=
   dsimp% [P8WheelData.b7]
     (Nat.land (Nat.shiftRight P8WheelData.b7 833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e0_7 : c0_7 = (P8WheelData.b7 >>> 833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -4945,7 +4465,6 @@ noncomputable def c0_11 : Nat :=
   dsimp% [P8WheelData.b11]
     (Nat.land (Nat.shiftRight P8WheelData.b11 833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e0_11 : c0_11 = (P8WheelData.b11 >>> 833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -4953,7 +4472,6 @@ noncomputable def c0_13 : Nat :=
   dsimp% [P8WheelData.b13]
     (Nat.land (Nat.shiftRight P8WheelData.b13 833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e0_13 : c0_13 = (P8WheelData.b13 >>> 833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -4961,7 +4479,6 @@ noncomputable def c0_17 : Nat :=
   dsimp% [P8WheelData.b17]
     (Nat.land (Nat.shiftRight P8WheelData.b17 833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e0_17 : c0_17 = (P8WheelData.b17 >>> 833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -4969,7 +4486,6 @@ noncomputable def c0_19 : Nat :=
   dsimp% [P8WheelData.b19]
     (Nat.land (Nat.shiftRight P8WheelData.b19 833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e0_19 : c0_19 = (P8WheelData.b19 >>> 833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -4977,7 +4493,6 @@ noncomputable def c0_23 : Nat :=
   dsimp% [P8WheelData.b23]
     (Nat.land (Nat.shiftRight P8WheelData.b23 833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e0_23 : c0_23 = (P8WheelData.b23 >>> 833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -4985,7 +4500,6 @@ noncomputable def c0_29 : Nat :=
   dsimp% [P8WheelData.b29]
     (Nat.land (Nat.shiftRight P8WheelData.b29 833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e0_29 : c0_29 = (P8WheelData.b29 >>> 833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -5000,240 +4514,180 @@ theorem localRows0_sound :
     P8WheelPrimeCertificate.rows_prime
     e0_1 e0_7 e0_11 e0_13 e0_17 e0_19 e0_23 e0_29
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked0_0 :
     {_token : Nat // wheelCoverageCheck localRows0 0 4000000 (witnesses 0 0) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked0_1 :
     {_token : Nat // wheelCoverageCheck localRows0 1 4000000 (witnesses 0 1) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked0_2 :
     {_token : Nat // wheelCoverageCheck localRows0 2 4000000 (witnesses 0 2) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked0_3 :
     {_token : Nat // wheelCoverageCheck localRows0 3 4000000 (witnesses 0 3) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked0_4 :
     {_token : Nat // wheelCoverageCheck localRows0 4 4000000 (witnesses 0 4) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked0_5 :
     {_token : Nat // wheelCoverageCheck localRows0 5 4000000 (witnesses 0 5) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked0_6 :
     {_token : Nat // wheelCoverageCheck localRows0 6 4000000 (witnesses 0 6) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked0_7 :
     {_token : Nat // wheelCoverageCheck localRows0 7 4000000 (witnesses 0 7) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked0_8 :
     {_token : Nat // wheelCoverageCheck localRows0 8 4000000 (witnesses 0 8) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked0_9 :
     {_token : Nat // wheelCoverageCheck localRows0 9 4000000 (witnesses 0 9) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked0_10 :
     {_token : Nat // wheelCoverageCheck localRows0 10 4000000 (witnesses 0 10) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked0_11 :
     {_token : Nat // wheelCoverageCheck localRows0 11 4000000 (witnesses 0 11) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked0_12 :
     {_token : Nat // wheelCoverageCheck localRows0 12 4000000 (witnesses 0 12) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked0_13 :
     {_token : Nat // wheelCoverageCheck localRows0 13 4000000 (witnesses 0 13) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked0_14 :
     {_token : Nat // wheelCoverageCheck localRows0 14 4000000 (witnesses 0 14) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked0_15 :
     {_token : Nat // wheelCoverageCheck localRows0 15 4000000 (witnesses 0 15) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked0_16 :
     {_token : Nat // wheelCoverageCheck localRows0 16 4000000 (witnesses 0 16) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked0_17 :
     {_token : Nat // wheelCoverageCheck localRows0 17 4000000 (witnesses 0 17) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked0_18 :
     {_token : Nat // wheelCoverageCheck localRows0 18 4000000 (witnesses 0 18) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked0_19 :
     {_token : Nat // wheelCoverageCheck localRows0 19 4000000 (witnesses 0 19) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked0_20 :
     {_token : Nat // wheelCoverageCheck localRows0 20 4000000 (witnesses 0 20) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked0_21 :
     {_token : Nat // wheelCoverageCheck localRows0 21 4000000 (witnesses 0 21) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked0_22 :
     {_token : Nat // wheelCoverageCheck localRows0 22 4000000 (witnesses 0 22) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked0_23 :
     {_token : Nat // wheelCoverageCheck localRows0 23 4000000 (witnesses 0 23) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked0_24 :
     {_token : Nat // wheelCoverageCheck localRows0 24 4000000 (witnesses 0 24) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked0_25 :
     {_token : Nat // wheelCoverageCheck localRows0 25 4000000 (witnesses 0 25) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked0_26 :
     {_token : Nat // wheelCoverageCheck localRows0 26 4000000 (witnesses 0 26) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked0_27 :
     {_token : Nat // wheelCoverageCheck localRows0 27 4000000 (witnesses 0 27) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked0_28 :
     {_token : Nat // wheelCoverageCheck localRows0 28 4000000 (witnesses 0 28) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked0_29 :
     {_token : Nat // wheelCoverageCheck localRows0 29 4000000 (witnesses 0 29) = true} :=
   ⟨0, by
@@ -5251,7 +4705,6 @@ noncomputable def c1_1 : Nat :=
   dsimp% [P8WheelData.b1]
     (Nat.land (Nat.shiftRight P8WheelData.b1 4000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e1_1 : c1_1 = (P8WheelData.b1 >>> 4000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -5259,7 +4712,6 @@ noncomputable def c1_7 : Nat :=
   dsimp% [P8WheelData.b7]
     (Nat.land (Nat.shiftRight P8WheelData.b7 4000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e1_7 : c1_7 = (P8WheelData.b7 >>> 4000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -5267,7 +4719,6 @@ noncomputable def c1_11 : Nat :=
   dsimp% [P8WheelData.b11]
     (Nat.land (Nat.shiftRight P8WheelData.b11 4000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e1_11 : c1_11 = (P8WheelData.b11 >>> 4000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -5275,7 +4726,6 @@ noncomputable def c1_13 : Nat :=
   dsimp% [P8WheelData.b13]
     (Nat.land (Nat.shiftRight P8WheelData.b13 4000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e1_13 : c1_13 = (P8WheelData.b13 >>> 4000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -5283,7 +4733,6 @@ noncomputable def c1_17 : Nat :=
   dsimp% [P8WheelData.b17]
     (Nat.land (Nat.shiftRight P8WheelData.b17 4000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e1_17 : c1_17 = (P8WheelData.b17 >>> 4000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -5291,7 +4740,6 @@ noncomputable def c1_19 : Nat :=
   dsimp% [P8WheelData.b19]
     (Nat.land (Nat.shiftRight P8WheelData.b19 4000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e1_19 : c1_19 = (P8WheelData.b19 >>> 4000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -5299,7 +4747,6 @@ noncomputable def c1_23 : Nat :=
   dsimp% [P8WheelData.b23]
     (Nat.land (Nat.shiftRight P8WheelData.b23 4000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e1_23 : c1_23 = (P8WheelData.b23 >>> 4000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -5307,7 +4754,6 @@ noncomputable def c1_29 : Nat :=
   dsimp% [P8WheelData.b29]
     (Nat.land (Nat.shiftRight P8WheelData.b29 4000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e1_29 : c1_29 = (P8WheelData.b29 >>> 4000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -5322,240 +4768,180 @@ theorem localRows1_sound :
     P8WheelPrimeCertificate.rows_prime
     e1_1 e1_7 e1_11 e1_13 e1_17 e1_19 e1_23 e1_29
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked1_0 :
     {_token : Nat // wheelCoverageCheck localRows1 0 4000000 (witnesses 1 0) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked1_1 :
     {_token : Nat // wheelCoverageCheck localRows1 1 4000000 (witnesses 1 1) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked1_2 :
     {_token : Nat // wheelCoverageCheck localRows1 2 4000000 (witnesses 1 2) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked1_3 :
     {_token : Nat // wheelCoverageCheck localRows1 3 4000000 (witnesses 1 3) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked1_4 :
     {_token : Nat // wheelCoverageCheck localRows1 4 4000000 (witnesses 1 4) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked1_5 :
     {_token : Nat // wheelCoverageCheck localRows1 5 4000000 (witnesses 1 5) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked1_6 :
     {_token : Nat // wheelCoverageCheck localRows1 6 4000000 (witnesses 1 6) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked1_7 :
     {_token : Nat // wheelCoverageCheck localRows1 7 4000000 (witnesses 1 7) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked1_8 :
     {_token : Nat // wheelCoverageCheck localRows1 8 4000000 (witnesses 1 8) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked1_9 :
     {_token : Nat // wheelCoverageCheck localRows1 9 4000000 (witnesses 1 9) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked1_10 :
     {_token : Nat // wheelCoverageCheck localRows1 10 4000000 (witnesses 1 10) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked1_11 :
     {_token : Nat // wheelCoverageCheck localRows1 11 4000000 (witnesses 1 11) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked1_12 :
     {_token : Nat // wheelCoverageCheck localRows1 12 4000000 (witnesses 1 12) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked1_13 :
     {_token : Nat // wheelCoverageCheck localRows1 13 4000000 (witnesses 1 13) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked1_14 :
     {_token : Nat // wheelCoverageCheck localRows1 14 4000000 (witnesses 1 14) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked1_15 :
     {_token : Nat // wheelCoverageCheck localRows1 15 4000000 (witnesses 1 15) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked1_16 :
     {_token : Nat // wheelCoverageCheck localRows1 16 4000000 (witnesses 1 16) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked1_17 :
     {_token : Nat // wheelCoverageCheck localRows1 17 4000000 (witnesses 1 17) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked1_18 :
     {_token : Nat // wheelCoverageCheck localRows1 18 4000000 (witnesses 1 18) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked1_19 :
     {_token : Nat // wheelCoverageCheck localRows1 19 4000000 (witnesses 1 19) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked1_20 :
     {_token : Nat // wheelCoverageCheck localRows1 20 4000000 (witnesses 1 20) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked1_21 :
     {_token : Nat // wheelCoverageCheck localRows1 21 4000000 (witnesses 1 21) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked1_22 :
     {_token : Nat // wheelCoverageCheck localRows1 22 4000000 (witnesses 1 22) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked1_23 :
     {_token : Nat // wheelCoverageCheck localRows1 23 4000000 (witnesses 1 23) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked1_24 :
     {_token : Nat // wheelCoverageCheck localRows1 24 4000000 (witnesses 1 24) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked1_25 :
     {_token : Nat // wheelCoverageCheck localRows1 25 4000000 (witnesses 1 25) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked1_26 :
     {_token : Nat // wheelCoverageCheck localRows1 26 4000000 (witnesses 1 26) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked1_27 :
     {_token : Nat // wheelCoverageCheck localRows1 27 4000000 (witnesses 1 27) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked1_28 :
     {_token : Nat // wheelCoverageCheck localRows1 28 4000000 (witnesses 1 28) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked1_29 :
     {_token : Nat // wheelCoverageCheck localRows1 29 4000000 (witnesses 1 29) = true} :=
   ⟨0, by
@@ -5573,7 +4959,6 @@ noncomputable def c2_1 : Nat :=
   dsimp% [P8WheelData.b1]
     (Nat.land (Nat.shiftRight P8WheelData.b1 8000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e2_1 : c2_1 = (P8WheelData.b1 >>> 8000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -5581,7 +4966,6 @@ noncomputable def c2_7 : Nat :=
   dsimp% [P8WheelData.b7]
     (Nat.land (Nat.shiftRight P8WheelData.b7 8000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e2_7 : c2_7 = (P8WheelData.b7 >>> 8000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -5589,7 +4973,6 @@ noncomputable def c2_11 : Nat :=
   dsimp% [P8WheelData.b11]
     (Nat.land (Nat.shiftRight P8WheelData.b11 8000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e2_11 : c2_11 = (P8WheelData.b11 >>> 8000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -5597,7 +4980,6 @@ noncomputable def c2_13 : Nat :=
   dsimp% [P8WheelData.b13]
     (Nat.land (Nat.shiftRight P8WheelData.b13 8000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e2_13 : c2_13 = (P8WheelData.b13 >>> 8000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -5605,7 +4987,6 @@ noncomputable def c2_17 : Nat :=
   dsimp% [P8WheelData.b17]
     (Nat.land (Nat.shiftRight P8WheelData.b17 8000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e2_17 : c2_17 = (P8WheelData.b17 >>> 8000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -5613,7 +4994,6 @@ noncomputable def c2_19 : Nat :=
   dsimp% [P8WheelData.b19]
     (Nat.land (Nat.shiftRight P8WheelData.b19 8000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e2_19 : c2_19 = (P8WheelData.b19 >>> 8000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -5621,7 +5001,6 @@ noncomputable def c2_23 : Nat :=
   dsimp% [P8WheelData.b23]
     (Nat.land (Nat.shiftRight P8WheelData.b23 8000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e2_23 : c2_23 = (P8WheelData.b23 >>> 8000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -5629,7 +5008,6 @@ noncomputable def c2_29 : Nat :=
   dsimp% [P8WheelData.b29]
     (Nat.land (Nat.shiftRight P8WheelData.b29 8000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e2_29 : c2_29 = (P8WheelData.b29 >>> 8000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -5644,240 +5022,180 @@ theorem localRows2_sound :
     P8WheelPrimeCertificate.rows_prime
     e2_1 e2_7 e2_11 e2_13 e2_17 e2_19 e2_23 e2_29
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked2_0 :
     {_token : Nat // wheelCoverageCheck localRows2 0 4000000 (witnesses 2 0) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked2_1 :
     {_token : Nat // wheelCoverageCheck localRows2 1 4000000 (witnesses 2 1) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked2_2 :
     {_token : Nat // wheelCoverageCheck localRows2 2 4000000 (witnesses 2 2) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked2_3 :
     {_token : Nat // wheelCoverageCheck localRows2 3 4000000 (witnesses 2 3) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked2_4 :
     {_token : Nat // wheelCoverageCheck localRows2 4 4000000 (witnesses 2 4) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked2_5 :
     {_token : Nat // wheelCoverageCheck localRows2 5 4000000 (witnesses 2 5) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked2_6 :
     {_token : Nat // wheelCoverageCheck localRows2 6 4000000 (witnesses 2 6) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked2_7 :
     {_token : Nat // wheelCoverageCheck localRows2 7 4000000 (witnesses 2 7) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked2_8 :
     {_token : Nat // wheelCoverageCheck localRows2 8 4000000 (witnesses 2 8) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked2_9 :
     {_token : Nat // wheelCoverageCheck localRows2 9 4000000 (witnesses 2 9) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked2_10 :
     {_token : Nat // wheelCoverageCheck localRows2 10 4000000 (witnesses 2 10) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked2_11 :
     {_token : Nat // wheelCoverageCheck localRows2 11 4000000 (witnesses 2 11) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked2_12 :
     {_token : Nat // wheelCoverageCheck localRows2 12 4000000 (witnesses 2 12) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked2_13 :
     {_token : Nat // wheelCoverageCheck localRows2 13 4000000 (witnesses 2 13) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked2_14 :
     {_token : Nat // wheelCoverageCheck localRows2 14 4000000 (witnesses 2 14) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked2_15 :
     {_token : Nat // wheelCoverageCheck localRows2 15 4000000 (witnesses 2 15) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked2_16 :
     {_token : Nat // wheelCoverageCheck localRows2 16 4000000 (witnesses 2 16) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked2_17 :
     {_token : Nat // wheelCoverageCheck localRows2 17 4000000 (witnesses 2 17) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked2_18 :
     {_token : Nat // wheelCoverageCheck localRows2 18 4000000 (witnesses 2 18) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked2_19 :
     {_token : Nat // wheelCoverageCheck localRows2 19 4000000 (witnesses 2 19) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked2_20 :
     {_token : Nat // wheelCoverageCheck localRows2 20 4000000 (witnesses 2 20) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked2_21 :
     {_token : Nat // wheelCoverageCheck localRows2 21 4000000 (witnesses 2 21) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked2_22 :
     {_token : Nat // wheelCoverageCheck localRows2 22 4000000 (witnesses 2 22) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked2_23 :
     {_token : Nat // wheelCoverageCheck localRows2 23 4000000 (witnesses 2 23) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked2_24 :
     {_token : Nat // wheelCoverageCheck localRows2 24 4000000 (witnesses 2 24) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked2_25 :
     {_token : Nat // wheelCoverageCheck localRows2 25 4000000 (witnesses 2 25) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked2_26 :
     {_token : Nat // wheelCoverageCheck localRows2 26 4000000 (witnesses 2 26) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked2_27 :
     {_token : Nat // wheelCoverageCheck localRows2 27 4000000 (witnesses 2 27) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked2_28 :
     {_token : Nat // wheelCoverageCheck localRows2 28 4000000 (witnesses 2 28) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked2_29 :
     {_token : Nat // wheelCoverageCheck localRows2 29 4000000 (witnesses 2 29) = true} :=
   ⟨0, by
@@ -5895,7 +5213,6 @@ noncomputable def c3_1 : Nat :=
   dsimp% [P8WheelData.b1]
     (Nat.land (Nat.shiftRight P8WheelData.b1 12000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e3_1 : c3_1 = (P8WheelData.b1 >>> 12000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -5903,7 +5220,6 @@ noncomputable def c3_7 : Nat :=
   dsimp% [P8WheelData.b7]
     (Nat.land (Nat.shiftRight P8WheelData.b7 12000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e3_7 : c3_7 = (P8WheelData.b7 >>> 12000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -5911,7 +5227,6 @@ noncomputable def c3_11 : Nat :=
   dsimp% [P8WheelData.b11]
     (Nat.land (Nat.shiftRight P8WheelData.b11 12000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e3_11 : c3_11 = (P8WheelData.b11 >>> 12000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -5919,7 +5234,6 @@ noncomputable def c3_13 : Nat :=
   dsimp% [P8WheelData.b13]
     (Nat.land (Nat.shiftRight P8WheelData.b13 12000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e3_13 : c3_13 = (P8WheelData.b13 >>> 12000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -5927,7 +5241,6 @@ noncomputable def c3_17 : Nat :=
   dsimp% [P8WheelData.b17]
     (Nat.land (Nat.shiftRight P8WheelData.b17 12000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e3_17 : c3_17 = (P8WheelData.b17 >>> 12000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -5935,7 +5248,6 @@ noncomputable def c3_19 : Nat :=
   dsimp% [P8WheelData.b19]
     (Nat.land (Nat.shiftRight P8WheelData.b19 12000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e3_19 : c3_19 = (P8WheelData.b19 >>> 12000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -5943,7 +5255,6 @@ noncomputable def c3_23 : Nat :=
   dsimp% [P8WheelData.b23]
     (Nat.land (Nat.shiftRight P8WheelData.b23 12000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e3_23 : c3_23 = (P8WheelData.b23 >>> 12000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -5951,7 +5262,6 @@ noncomputable def c3_29 : Nat :=
   dsimp% [P8WheelData.b29]
     (Nat.land (Nat.shiftRight P8WheelData.b29 12000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e3_29 : c3_29 = (P8WheelData.b29 >>> 12000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -5966,240 +5276,180 @@ theorem localRows3_sound :
     P8WheelPrimeCertificate.rows_prime
     e3_1 e3_7 e3_11 e3_13 e3_17 e3_19 e3_23 e3_29
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked3_0 :
     {_token : Nat // wheelCoverageCheck localRows3 0 4000000 (witnesses 3 0) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked3_1 :
     {_token : Nat // wheelCoverageCheck localRows3 1 4000000 (witnesses 3 1) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked3_2 :
     {_token : Nat // wheelCoverageCheck localRows3 2 4000000 (witnesses 3 2) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked3_3 :
     {_token : Nat // wheelCoverageCheck localRows3 3 4000000 (witnesses 3 3) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked3_4 :
     {_token : Nat // wheelCoverageCheck localRows3 4 4000000 (witnesses 3 4) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked3_5 :
     {_token : Nat // wheelCoverageCheck localRows3 5 4000000 (witnesses 3 5) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked3_6 :
     {_token : Nat // wheelCoverageCheck localRows3 6 4000000 (witnesses 3 6) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked3_7 :
     {_token : Nat // wheelCoverageCheck localRows3 7 4000000 (witnesses 3 7) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked3_8 :
     {_token : Nat // wheelCoverageCheck localRows3 8 4000000 (witnesses 3 8) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked3_9 :
     {_token : Nat // wheelCoverageCheck localRows3 9 4000000 (witnesses 3 9) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked3_10 :
     {_token : Nat // wheelCoverageCheck localRows3 10 4000000 (witnesses 3 10) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked3_11 :
     {_token : Nat // wheelCoverageCheck localRows3 11 4000000 (witnesses 3 11) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked3_12 :
     {_token : Nat // wheelCoverageCheck localRows3 12 4000000 (witnesses 3 12) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked3_13 :
     {_token : Nat // wheelCoverageCheck localRows3 13 4000000 (witnesses 3 13) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked3_14 :
     {_token : Nat // wheelCoverageCheck localRows3 14 4000000 (witnesses 3 14) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked3_15 :
     {_token : Nat // wheelCoverageCheck localRows3 15 4000000 (witnesses 3 15) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked3_16 :
     {_token : Nat // wheelCoverageCheck localRows3 16 4000000 (witnesses 3 16) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked3_17 :
     {_token : Nat // wheelCoverageCheck localRows3 17 4000000 (witnesses 3 17) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked3_18 :
     {_token : Nat // wheelCoverageCheck localRows3 18 4000000 (witnesses 3 18) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked3_19 :
     {_token : Nat // wheelCoverageCheck localRows3 19 4000000 (witnesses 3 19) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked3_20 :
     {_token : Nat // wheelCoverageCheck localRows3 20 4000000 (witnesses 3 20) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked3_21 :
     {_token : Nat // wheelCoverageCheck localRows3 21 4000000 (witnesses 3 21) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked3_22 :
     {_token : Nat // wheelCoverageCheck localRows3 22 4000000 (witnesses 3 22) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked3_23 :
     {_token : Nat // wheelCoverageCheck localRows3 23 4000000 (witnesses 3 23) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked3_24 :
     {_token : Nat // wheelCoverageCheck localRows3 24 4000000 (witnesses 3 24) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked3_25 :
     {_token : Nat // wheelCoverageCheck localRows3 25 4000000 (witnesses 3 25) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked3_26 :
     {_token : Nat // wheelCoverageCheck localRows3 26 4000000 (witnesses 3 26) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked3_27 :
     {_token : Nat // wheelCoverageCheck localRows3 27 4000000 (witnesses 3 27) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked3_28 :
     {_token : Nat // wheelCoverageCheck localRows3 28 4000000 (witnesses 3 28) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked3_29 :
     {_token : Nat // wheelCoverageCheck localRows3 29 4000000 (witnesses 3 29) = true} :=
   ⟨0, by
@@ -6217,7 +5467,6 @@ noncomputable def c4_1 : Nat :=
   dsimp% [P8WheelData.b1]
     (Nat.land (Nat.shiftRight P8WheelData.b1 16000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e4_1 : c4_1 = (P8WheelData.b1 >>> 16000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -6225,7 +5474,6 @@ noncomputable def c4_7 : Nat :=
   dsimp% [P8WheelData.b7]
     (Nat.land (Nat.shiftRight P8WheelData.b7 16000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e4_7 : c4_7 = (P8WheelData.b7 >>> 16000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -6233,7 +5481,6 @@ noncomputable def c4_11 : Nat :=
   dsimp% [P8WheelData.b11]
     (Nat.land (Nat.shiftRight P8WheelData.b11 16000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e4_11 : c4_11 = (P8WheelData.b11 >>> 16000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -6241,7 +5488,6 @@ noncomputable def c4_13 : Nat :=
   dsimp% [P8WheelData.b13]
     (Nat.land (Nat.shiftRight P8WheelData.b13 16000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e4_13 : c4_13 = (P8WheelData.b13 >>> 16000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -6249,7 +5495,6 @@ noncomputable def c4_17 : Nat :=
   dsimp% [P8WheelData.b17]
     (Nat.land (Nat.shiftRight P8WheelData.b17 16000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e4_17 : c4_17 = (P8WheelData.b17 >>> 16000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -6257,7 +5502,6 @@ noncomputable def c4_19 : Nat :=
   dsimp% [P8WheelData.b19]
     (Nat.land (Nat.shiftRight P8WheelData.b19 16000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e4_19 : c4_19 = (P8WheelData.b19 >>> 16000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -6265,7 +5509,6 @@ noncomputable def c4_23 : Nat :=
   dsimp% [P8WheelData.b23]
     (Nat.land (Nat.shiftRight P8WheelData.b23 16000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e4_23 : c4_23 = (P8WheelData.b23 >>> 16000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -6273,7 +5516,6 @@ noncomputable def c4_29 : Nat :=
   dsimp% [P8WheelData.b29]
     (Nat.land (Nat.shiftRight P8WheelData.b29 16000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e4_29 : c4_29 = (P8WheelData.b29 >>> 16000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -6288,240 +5530,180 @@ theorem localRows4_sound :
     P8WheelPrimeCertificate.rows_prime
     e4_1 e4_7 e4_11 e4_13 e4_17 e4_19 e4_23 e4_29
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked4_0 :
     {_token : Nat // wheelCoverageCheck localRows4 0 4000000 (witnesses 4 0) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked4_1 :
     {_token : Nat // wheelCoverageCheck localRows4 1 4000000 (witnesses 4 1) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked4_2 :
     {_token : Nat // wheelCoverageCheck localRows4 2 4000000 (witnesses 4 2) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked4_3 :
     {_token : Nat // wheelCoverageCheck localRows4 3 4000000 (witnesses 4 3) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked4_4 :
     {_token : Nat // wheelCoverageCheck localRows4 4 4000000 (witnesses 4 4) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked4_5 :
     {_token : Nat // wheelCoverageCheck localRows4 5 4000000 (witnesses 4 5) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked4_6 :
     {_token : Nat // wheelCoverageCheck localRows4 6 4000000 (witnesses 4 6) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked4_7 :
     {_token : Nat // wheelCoverageCheck localRows4 7 4000000 (witnesses 4 7) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked4_8 :
     {_token : Nat // wheelCoverageCheck localRows4 8 4000000 (witnesses 4 8) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked4_9 :
     {_token : Nat // wheelCoverageCheck localRows4 9 4000000 (witnesses 4 9) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked4_10 :
     {_token : Nat // wheelCoverageCheck localRows4 10 4000000 (witnesses 4 10) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked4_11 :
     {_token : Nat // wheelCoverageCheck localRows4 11 4000000 (witnesses 4 11) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked4_12 :
     {_token : Nat // wheelCoverageCheck localRows4 12 4000000 (witnesses 4 12) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked4_13 :
     {_token : Nat // wheelCoverageCheck localRows4 13 4000000 (witnesses 4 13) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked4_14 :
     {_token : Nat // wheelCoverageCheck localRows4 14 4000000 (witnesses 4 14) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked4_15 :
     {_token : Nat // wheelCoverageCheck localRows4 15 4000000 (witnesses 4 15) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked4_16 :
     {_token : Nat // wheelCoverageCheck localRows4 16 4000000 (witnesses 4 16) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked4_17 :
     {_token : Nat // wheelCoverageCheck localRows4 17 4000000 (witnesses 4 17) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked4_18 :
     {_token : Nat // wheelCoverageCheck localRows4 18 4000000 (witnesses 4 18) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked4_19 :
     {_token : Nat // wheelCoverageCheck localRows4 19 4000000 (witnesses 4 19) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked4_20 :
     {_token : Nat // wheelCoverageCheck localRows4 20 4000000 (witnesses 4 20) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked4_21 :
     {_token : Nat // wheelCoverageCheck localRows4 21 4000000 (witnesses 4 21) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked4_22 :
     {_token : Nat // wheelCoverageCheck localRows4 22 4000000 (witnesses 4 22) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked4_23 :
     {_token : Nat // wheelCoverageCheck localRows4 23 4000000 (witnesses 4 23) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked4_24 :
     {_token : Nat // wheelCoverageCheck localRows4 24 4000000 (witnesses 4 24) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked4_25 :
     {_token : Nat // wheelCoverageCheck localRows4 25 4000000 (witnesses 4 25) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked4_26 :
     {_token : Nat // wheelCoverageCheck localRows4 26 4000000 (witnesses 4 26) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked4_27 :
     {_token : Nat // wheelCoverageCheck localRows4 27 4000000 (witnesses 4 27) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked4_28 :
     {_token : Nat // wheelCoverageCheck localRows4 28 4000000 (witnesses 4 28) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked4_29 :
     {_token : Nat // wheelCoverageCheck localRows4 29 4000000 (witnesses 4 29) = true} :=
   ⟨0, by
@@ -6539,7 +5721,6 @@ noncomputable def c5_1 : Nat :=
   dsimp% [P8WheelData.b1]
     (Nat.land (Nat.shiftRight P8WheelData.b1 20000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e5_1 : c5_1 = (P8WheelData.b1 >>> 20000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -6547,7 +5728,6 @@ noncomputable def c5_7 : Nat :=
   dsimp% [P8WheelData.b7]
     (Nat.land (Nat.shiftRight P8WheelData.b7 20000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e5_7 : c5_7 = (P8WheelData.b7 >>> 20000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -6555,7 +5735,6 @@ noncomputable def c5_11 : Nat :=
   dsimp% [P8WheelData.b11]
     (Nat.land (Nat.shiftRight P8WheelData.b11 20000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e5_11 : c5_11 = (P8WheelData.b11 >>> 20000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -6563,7 +5742,6 @@ noncomputable def c5_13 : Nat :=
   dsimp% [P8WheelData.b13]
     (Nat.land (Nat.shiftRight P8WheelData.b13 20000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e5_13 : c5_13 = (P8WheelData.b13 >>> 20000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -6571,7 +5749,6 @@ noncomputable def c5_17 : Nat :=
   dsimp% [P8WheelData.b17]
     (Nat.land (Nat.shiftRight P8WheelData.b17 20000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e5_17 : c5_17 = (P8WheelData.b17 >>> 20000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -6579,7 +5756,6 @@ noncomputable def c5_19 : Nat :=
   dsimp% [P8WheelData.b19]
     (Nat.land (Nat.shiftRight P8WheelData.b19 20000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e5_19 : c5_19 = (P8WheelData.b19 >>> 20000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -6587,7 +5763,6 @@ noncomputable def c5_23 : Nat :=
   dsimp% [P8WheelData.b23]
     (Nat.land (Nat.shiftRight P8WheelData.b23 20000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e5_23 : c5_23 = (P8WheelData.b23 >>> 20000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -6595,7 +5770,6 @@ noncomputable def c5_29 : Nat :=
   dsimp% [P8WheelData.b29]
     (Nat.land (Nat.shiftRight P8WheelData.b29 20000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e5_29 : c5_29 = (P8WheelData.b29 >>> 20000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -6610,240 +5784,180 @@ theorem localRows5_sound :
     P8WheelPrimeCertificate.rows_prime
     e5_1 e5_7 e5_11 e5_13 e5_17 e5_19 e5_23 e5_29
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked5_0 :
     {_token : Nat // wheelCoverageCheck localRows5 0 4000000 (witnesses 5 0) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked5_1 :
     {_token : Nat // wheelCoverageCheck localRows5 1 4000000 (witnesses 5 1) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked5_2 :
     {_token : Nat // wheelCoverageCheck localRows5 2 4000000 (witnesses 5 2) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked5_3 :
     {_token : Nat // wheelCoverageCheck localRows5 3 4000000 (witnesses 5 3) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked5_4 :
     {_token : Nat // wheelCoverageCheck localRows5 4 4000000 (witnesses 5 4) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked5_5 :
     {_token : Nat // wheelCoverageCheck localRows5 5 4000000 (witnesses 5 5) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked5_6 :
     {_token : Nat // wheelCoverageCheck localRows5 6 4000000 (witnesses 5 6) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked5_7 :
     {_token : Nat // wheelCoverageCheck localRows5 7 4000000 (witnesses 5 7) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked5_8 :
     {_token : Nat // wheelCoverageCheck localRows5 8 4000000 (witnesses 5 8) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked5_9 :
     {_token : Nat // wheelCoverageCheck localRows5 9 4000000 (witnesses 5 9) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked5_10 :
     {_token : Nat // wheelCoverageCheck localRows5 10 4000000 (witnesses 5 10) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked5_11 :
     {_token : Nat // wheelCoverageCheck localRows5 11 4000000 (witnesses 5 11) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked5_12 :
     {_token : Nat // wheelCoverageCheck localRows5 12 4000000 (witnesses 5 12) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked5_13 :
     {_token : Nat // wheelCoverageCheck localRows5 13 4000000 (witnesses 5 13) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked5_14 :
     {_token : Nat // wheelCoverageCheck localRows5 14 4000000 (witnesses 5 14) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked5_15 :
     {_token : Nat // wheelCoverageCheck localRows5 15 4000000 (witnesses 5 15) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked5_16 :
     {_token : Nat // wheelCoverageCheck localRows5 16 4000000 (witnesses 5 16) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked5_17 :
     {_token : Nat // wheelCoverageCheck localRows5 17 4000000 (witnesses 5 17) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked5_18 :
     {_token : Nat // wheelCoverageCheck localRows5 18 4000000 (witnesses 5 18) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked5_19 :
     {_token : Nat // wheelCoverageCheck localRows5 19 4000000 (witnesses 5 19) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked5_20 :
     {_token : Nat // wheelCoverageCheck localRows5 20 4000000 (witnesses 5 20) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked5_21 :
     {_token : Nat // wheelCoverageCheck localRows5 21 4000000 (witnesses 5 21) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked5_22 :
     {_token : Nat // wheelCoverageCheck localRows5 22 4000000 (witnesses 5 22) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked5_23 :
     {_token : Nat // wheelCoverageCheck localRows5 23 4000000 (witnesses 5 23) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked5_24 :
     {_token : Nat // wheelCoverageCheck localRows5 24 4000000 (witnesses 5 24) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked5_25 :
     {_token : Nat // wheelCoverageCheck localRows5 25 4000000 (witnesses 5 25) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked5_26 :
     {_token : Nat // wheelCoverageCheck localRows5 26 4000000 (witnesses 5 26) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked5_27 :
     {_token : Nat // wheelCoverageCheck localRows5 27 4000000 (witnesses 5 27) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked5_28 :
     {_token : Nat // wheelCoverageCheck localRows5 28 4000000 (witnesses 5 28) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked5_29 :
     {_token : Nat // wheelCoverageCheck localRows5 29 4000000 (witnesses 5 29) = true} :=
   ⟨0, by
@@ -6861,7 +5975,6 @@ noncomputable def c6_1 : Nat :=
   dsimp% [P8WheelData.b1]
     (Nat.land (Nat.shiftRight P8WheelData.b1 24000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e6_1 : c6_1 = (P8WheelData.b1 >>> 24000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -6869,7 +5982,6 @@ noncomputable def c6_7 : Nat :=
   dsimp% [P8WheelData.b7]
     (Nat.land (Nat.shiftRight P8WheelData.b7 24000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e6_7 : c6_7 = (P8WheelData.b7 >>> 24000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -6877,7 +5989,6 @@ noncomputable def c6_11 : Nat :=
   dsimp% [P8WheelData.b11]
     (Nat.land (Nat.shiftRight P8WheelData.b11 24000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e6_11 : c6_11 = (P8WheelData.b11 >>> 24000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -6885,7 +5996,6 @@ noncomputable def c6_13 : Nat :=
   dsimp% [P8WheelData.b13]
     (Nat.land (Nat.shiftRight P8WheelData.b13 24000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e6_13 : c6_13 = (P8WheelData.b13 >>> 24000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -6893,7 +6003,6 @@ noncomputable def c6_17 : Nat :=
   dsimp% [P8WheelData.b17]
     (Nat.land (Nat.shiftRight P8WheelData.b17 24000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e6_17 : c6_17 = (P8WheelData.b17 >>> 24000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -6901,7 +6010,6 @@ noncomputable def c6_19 : Nat :=
   dsimp% [P8WheelData.b19]
     (Nat.land (Nat.shiftRight P8WheelData.b19 24000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e6_19 : c6_19 = (P8WheelData.b19 >>> 24000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -6909,7 +6017,6 @@ noncomputable def c6_23 : Nat :=
   dsimp% [P8WheelData.b23]
     (Nat.land (Nat.shiftRight P8WheelData.b23 24000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e6_23 : c6_23 = (P8WheelData.b23 >>> 24000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -6917,7 +6024,6 @@ noncomputable def c6_29 : Nat :=
   dsimp% [P8WheelData.b29]
     (Nat.land (Nat.shiftRight P8WheelData.b29 24000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e6_29 : c6_29 = (P8WheelData.b29 >>> 24000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -6932,240 +6038,180 @@ theorem localRows6_sound :
     P8WheelPrimeCertificate.rows_prime
     e6_1 e6_7 e6_11 e6_13 e6_17 e6_19 e6_23 e6_29
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked6_0 :
     {_token : Nat // wheelCoverageCheck localRows6 0 4000000 (witnesses 6 0) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked6_1 :
     {_token : Nat // wheelCoverageCheck localRows6 1 4000000 (witnesses 6 1) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked6_2 :
     {_token : Nat // wheelCoverageCheck localRows6 2 4000000 (witnesses 6 2) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked6_3 :
     {_token : Nat // wheelCoverageCheck localRows6 3 4000000 (witnesses 6 3) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked6_4 :
     {_token : Nat // wheelCoverageCheck localRows6 4 4000000 (witnesses 6 4) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked6_5 :
     {_token : Nat // wheelCoverageCheck localRows6 5 4000000 (witnesses 6 5) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked6_6 :
     {_token : Nat // wheelCoverageCheck localRows6 6 4000000 (witnesses 6 6) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked6_7 :
     {_token : Nat // wheelCoverageCheck localRows6 7 4000000 (witnesses 6 7) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked6_8 :
     {_token : Nat // wheelCoverageCheck localRows6 8 4000000 (witnesses 6 8) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked6_9 :
     {_token : Nat // wheelCoverageCheck localRows6 9 4000000 (witnesses 6 9) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked6_10 :
     {_token : Nat // wheelCoverageCheck localRows6 10 4000000 (witnesses 6 10) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked6_11 :
     {_token : Nat // wheelCoverageCheck localRows6 11 4000000 (witnesses 6 11) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked6_12 :
     {_token : Nat // wheelCoverageCheck localRows6 12 4000000 (witnesses 6 12) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked6_13 :
     {_token : Nat // wheelCoverageCheck localRows6 13 4000000 (witnesses 6 13) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked6_14 :
     {_token : Nat // wheelCoverageCheck localRows6 14 4000000 (witnesses 6 14) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked6_15 :
     {_token : Nat // wheelCoverageCheck localRows6 15 4000000 (witnesses 6 15) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked6_16 :
     {_token : Nat // wheelCoverageCheck localRows6 16 4000000 (witnesses 6 16) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked6_17 :
     {_token : Nat // wheelCoverageCheck localRows6 17 4000000 (witnesses 6 17) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked6_18 :
     {_token : Nat // wheelCoverageCheck localRows6 18 4000000 (witnesses 6 18) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked6_19 :
     {_token : Nat // wheelCoverageCheck localRows6 19 4000000 (witnesses 6 19) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked6_20 :
     {_token : Nat // wheelCoverageCheck localRows6 20 4000000 (witnesses 6 20) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked6_21 :
     {_token : Nat // wheelCoverageCheck localRows6 21 4000000 (witnesses 6 21) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked6_22 :
     {_token : Nat // wheelCoverageCheck localRows6 22 4000000 (witnesses 6 22) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked6_23 :
     {_token : Nat // wheelCoverageCheck localRows6 23 4000000 (witnesses 6 23) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked6_24 :
     {_token : Nat // wheelCoverageCheck localRows6 24 4000000 (witnesses 6 24) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked6_25 :
     {_token : Nat // wheelCoverageCheck localRows6 25 4000000 (witnesses 6 25) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked6_26 :
     {_token : Nat // wheelCoverageCheck localRows6 26 4000000 (witnesses 6 26) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked6_27 :
     {_token : Nat // wheelCoverageCheck localRows6 27 4000000 (witnesses 6 27) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked6_28 :
     {_token : Nat // wheelCoverageCheck localRows6 28 4000000 (witnesses 6 28) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked6_29 :
     {_token : Nat // wheelCoverageCheck localRows6 29 4000000 (witnesses 6 29) = true} :=
   ⟨0, by
@@ -7183,7 +6229,6 @@ noncomputable def c7_1 : Nat :=
   dsimp% [P8WheelData.b1]
     (Nat.land (Nat.shiftRight P8WheelData.b1 28000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e7_1 : c7_1 = (P8WheelData.b1 >>> 28000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -7191,7 +6236,6 @@ noncomputable def c7_7 : Nat :=
   dsimp% [P8WheelData.b7]
     (Nat.land (Nat.shiftRight P8WheelData.b7 28000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e7_7 : c7_7 = (P8WheelData.b7 >>> 28000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -7199,7 +6243,6 @@ noncomputable def c7_11 : Nat :=
   dsimp% [P8WheelData.b11]
     (Nat.land (Nat.shiftRight P8WheelData.b11 28000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e7_11 : c7_11 = (P8WheelData.b11 >>> 28000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -7207,7 +6250,6 @@ noncomputable def c7_13 : Nat :=
   dsimp% [P8WheelData.b13]
     (Nat.land (Nat.shiftRight P8WheelData.b13 28000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e7_13 : c7_13 = (P8WheelData.b13 >>> 28000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -7215,7 +6257,6 @@ noncomputable def c7_17 : Nat :=
   dsimp% [P8WheelData.b17]
     (Nat.land (Nat.shiftRight P8WheelData.b17 28000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e7_17 : c7_17 = (P8WheelData.b17 >>> 28000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -7223,7 +6264,6 @@ noncomputable def c7_19 : Nat :=
   dsimp% [P8WheelData.b19]
     (Nat.land (Nat.shiftRight P8WheelData.b19 28000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e7_19 : c7_19 = (P8WheelData.b19 >>> 28000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -7231,7 +6271,6 @@ noncomputable def c7_23 : Nat :=
   dsimp% [P8WheelData.b23]
     (Nat.land (Nat.shiftRight P8WheelData.b23 28000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e7_23 : c7_23 = (P8WheelData.b23 >>> 28000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -7239,7 +6278,6 @@ noncomputable def c7_29 : Nat :=
   dsimp% [P8WheelData.b29]
     (Nat.land (Nat.shiftRight P8WheelData.b29 28000833) ((1 <<< 4003000) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e7_29 : c7_29 = (P8WheelData.b29 >>> 28000833) &&& lowMask 4003000 := by
   decide +kernel
 
@@ -7254,240 +6292,180 @@ theorem localRows7_sound :
     P8WheelPrimeCertificate.rows_prime
     e7_1 e7_7 e7_11 e7_13 e7_17 e7_19 e7_23 e7_29
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked7_0 :
     {_token : Nat // wheelCoverageCheck localRows7 0 4000000 (witnesses 7 0) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked7_1 :
     {_token : Nat // wheelCoverageCheck localRows7 1 4000000 (witnesses 7 1) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked7_2 :
     {_token : Nat // wheelCoverageCheck localRows7 2 4000000 (witnesses 7 2) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked7_3 :
     {_token : Nat // wheelCoverageCheck localRows7 3 4000000 (witnesses 7 3) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked7_4 :
     {_token : Nat // wheelCoverageCheck localRows7 4 4000000 (witnesses 7 4) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked7_5 :
     {_token : Nat // wheelCoverageCheck localRows7 5 4000000 (witnesses 7 5) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked7_6 :
     {_token : Nat // wheelCoverageCheck localRows7 6 4000000 (witnesses 7 6) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked7_7 :
     {_token : Nat // wheelCoverageCheck localRows7 7 4000000 (witnesses 7 7) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked7_8 :
     {_token : Nat // wheelCoverageCheck localRows7 8 4000000 (witnesses 7 8) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked7_9 :
     {_token : Nat // wheelCoverageCheck localRows7 9 4000000 (witnesses 7 9) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked7_10 :
     {_token : Nat // wheelCoverageCheck localRows7 10 4000000 (witnesses 7 10) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked7_11 :
     {_token : Nat // wheelCoverageCheck localRows7 11 4000000 (witnesses 7 11) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked7_12 :
     {_token : Nat // wheelCoverageCheck localRows7 12 4000000 (witnesses 7 12) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked7_13 :
     {_token : Nat // wheelCoverageCheck localRows7 13 4000000 (witnesses 7 13) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked7_14 :
     {_token : Nat // wheelCoverageCheck localRows7 14 4000000 (witnesses 7 14) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked7_15 :
     {_token : Nat // wheelCoverageCheck localRows7 15 4000000 (witnesses 7 15) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked7_16 :
     {_token : Nat // wheelCoverageCheck localRows7 16 4000000 (witnesses 7 16) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked7_17 :
     {_token : Nat // wheelCoverageCheck localRows7 17 4000000 (witnesses 7 17) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked7_18 :
     {_token : Nat // wheelCoverageCheck localRows7 18 4000000 (witnesses 7 18) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked7_19 :
     {_token : Nat // wheelCoverageCheck localRows7 19 4000000 (witnesses 7 19) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked7_20 :
     {_token : Nat // wheelCoverageCheck localRows7 20 4000000 (witnesses 7 20) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked7_21 :
     {_token : Nat // wheelCoverageCheck localRows7 21 4000000 (witnesses 7 21) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked7_22 :
     {_token : Nat // wheelCoverageCheck localRows7 22 4000000 (witnesses 7 22) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked7_23 :
     {_token : Nat // wheelCoverageCheck localRows7 23 4000000 (witnesses 7 23) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked7_24 :
     {_token : Nat // wheelCoverageCheck localRows7 24 4000000 (witnesses 7 24) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked7_25 :
     {_token : Nat // wheelCoverageCheck localRows7 25 4000000 (witnesses 7 25) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked7_26 :
     {_token : Nat // wheelCoverageCheck localRows7 26 4000000 (witnesses 7 26) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked7_27 :
     {_token : Nat // wheelCoverageCheck localRows7 27 4000000 (witnesses 7 27) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked7_28 :
     {_token : Nat // wheelCoverageCheck localRows7 28 4000000 (witnesses 7 28) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked7_29 :
     {_token : Nat // wheelCoverageCheck localRows7 29 4000000 (witnesses 7 29) = true} :=
   ⟨0, by
@@ -7505,7 +6483,6 @@ noncomputable def c8_1 : Nat :=
   dsimp% [P8WheelData.b1]
     (Nat.land (Nat.shiftRight P8WheelData.b1 32000833) ((1 <<< 1333001) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e8_1 : c8_1 = (P8WheelData.b1 >>> 32000833) &&& lowMask 1333001 := by
   decide +kernel
 
@@ -7513,7 +6490,6 @@ noncomputable def c8_7 : Nat :=
   dsimp% [P8WheelData.b7]
     (Nat.land (Nat.shiftRight P8WheelData.b7 32000833) ((1 <<< 1333001) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e8_7 : c8_7 = (P8WheelData.b7 >>> 32000833) &&& lowMask 1333001 := by
   decide +kernel
 
@@ -7521,7 +6497,6 @@ noncomputable def c8_11 : Nat :=
   dsimp% [P8WheelData.b11]
     (Nat.land (Nat.shiftRight P8WheelData.b11 32000833) ((1 <<< 1333001) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e8_11 : c8_11 = (P8WheelData.b11 >>> 32000833) &&& lowMask 1333001 := by
   decide +kernel
 
@@ -7529,7 +6504,6 @@ noncomputable def c8_13 : Nat :=
   dsimp% [P8WheelData.b13]
     (Nat.land (Nat.shiftRight P8WheelData.b13 32000833) ((1 <<< 1333001) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e8_13 : c8_13 = (P8WheelData.b13 >>> 32000833) &&& lowMask 1333001 := by
   decide +kernel
 
@@ -7537,7 +6511,6 @@ noncomputable def c8_17 : Nat :=
   dsimp% [P8WheelData.b17]
     (Nat.land (Nat.shiftRight P8WheelData.b17 32000833) ((1 <<< 1333001) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e8_17 : c8_17 = (P8WheelData.b17 >>> 32000833) &&& lowMask 1333001 := by
   decide +kernel
 
@@ -7545,7 +6518,6 @@ noncomputable def c8_19 : Nat :=
   dsimp% [P8WheelData.b19]
     (Nat.land (Nat.shiftRight P8WheelData.b19 32000833) ((1 <<< 1333001) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e8_19 : c8_19 = (P8WheelData.b19 >>> 32000833) &&& lowMask 1333001 := by
   decide +kernel
 
@@ -7553,7 +6525,6 @@ noncomputable def c8_23 : Nat :=
   dsimp% [P8WheelData.b23]
     (Nat.land (Nat.shiftRight P8WheelData.b23 32000833) ((1 <<< 1333001) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e8_23 : c8_23 = (P8WheelData.b23 >>> 32000833) &&& lowMask 1333001 := by
   decide +kernel
 
@@ -7561,7 +6532,6 @@ noncomputable def c8_29 : Nat :=
   dsimp% [P8WheelData.b29]
     (Nat.land (Nat.shiftRight P8WheelData.b29 32000833) ((1 <<< 1333001) - 1))
 
-set_option maxRecDepth 100000 in
 theorem e8_29 : c8_29 = (P8WheelData.b29 >>> 32000833) &&& lowMask 1333001 := by
   decide +kernel
 
@@ -7576,240 +6546,180 @@ theorem localRows8_sound :
     P8WheelPrimeCertificate.rows_prime
     e8_1 e8_7 e8_11 e8_13 e8_17 e8_19 e8_23 e8_29
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked8_0 :
     {_token : Nat // wheelCoverageCheck localRows8 0 1330001 (witnesses 8 0) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked8_1 :
     {_token : Nat // wheelCoverageCheck localRows8 1 1330001 (witnesses 8 1) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked8_2 :
     {_token : Nat // wheelCoverageCheck localRows8 2 1330001 (witnesses 8 2) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked8_3 :
     {_token : Nat // wheelCoverageCheck localRows8 3 1330001 (witnesses 8 3) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked8_4 :
     {_token : Nat // wheelCoverageCheck localRows8 4 1330001 (witnesses 8 4) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked8_5 :
     {_token : Nat // wheelCoverageCheck localRows8 5 1330001 (witnesses 8 5) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked8_6 :
     {_token : Nat // wheelCoverageCheck localRows8 6 1330001 (witnesses 8 6) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked8_7 :
     {_token : Nat // wheelCoverageCheck localRows8 7 1330001 (witnesses 8 7) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked8_8 :
     {_token : Nat // wheelCoverageCheck localRows8 8 1330001 (witnesses 8 8) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked8_9 :
     {_token : Nat // wheelCoverageCheck localRows8 9 1330001 (witnesses 8 9) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked8_10 :
     {_token : Nat // wheelCoverageCheck localRows8 10 1330001 (witnesses 8 10) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked8_11 :
     {_token : Nat // wheelCoverageCheck localRows8 11 1330001 (witnesses 8 11) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked8_12 :
     {_token : Nat // wheelCoverageCheck localRows8 12 1330001 (witnesses 8 12) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked8_13 :
     {_token : Nat // wheelCoverageCheck localRows8 13 1330001 (witnesses 8 13) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked8_14 :
     {_token : Nat // wheelCoverageCheck localRows8 14 1330001 (witnesses 8 14) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked8_15 :
     {_token : Nat // wheelCoverageCheck localRows8 15 1330001 (witnesses 8 15) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked8_16 :
     {_token : Nat // wheelCoverageCheck localRows8 16 1330001 (witnesses 8 16) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked8_17 :
     {_token : Nat // wheelCoverageCheck localRows8 17 1330001 (witnesses 8 17) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked8_18 :
     {_token : Nat // wheelCoverageCheck localRows8 18 1330001 (witnesses 8 18) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked8_19 :
     {_token : Nat // wheelCoverageCheck localRows8 19 1330001 (witnesses 8 19) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked8_20 :
     {_token : Nat // wheelCoverageCheck localRows8 20 1330001 (witnesses 8 20) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked8_21 :
     {_token : Nat // wheelCoverageCheck localRows8 21 1330001 (witnesses 8 21) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked8_22 :
     {_token : Nat // wheelCoverageCheck localRows8 22 1330001 (witnesses 8 22) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked8_23 :
     {_token : Nat // wheelCoverageCheck localRows8 23 1330001 (witnesses 8 23) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked8_24 :
     {_token : Nat // wheelCoverageCheck localRows8 24 1330001 (witnesses 8 24) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked8_25 :
     {_token : Nat // wheelCoverageCheck localRows8 25 1330001 (witnesses 8 25) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked8_26 :
     {_token : Nat // wheelCoverageCheck localRows8 26 1330001 (witnesses 8 26) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked8_27 :
     {_token : Nat // wheelCoverageCheck localRows8 27 1330001 (witnesses 8 27) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked8_28 :
     {_token : Nat // wheelCoverageCheck localRows8 28 1330001 (witnesses 8 28) = true} :=
   ⟨0, by
     apply fromBalanced
     decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 noncomputable def checked8_29 :
     {_token : Nat // wheelCoverageCheck localRows8 29 1330001 (witnesses 8 29) = true} :=
   ⟨0, by
