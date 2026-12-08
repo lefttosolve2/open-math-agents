@@ -15,16 +15,9 @@ private theorem compactRhs_dense (d : ℕ) : Dense (RightHandSides d) := by
   obtain ⟨f, hfSupport, hfClose, hfContinuous, hfLp⟩ :=
     (Lp.memLp g).exists_hasCompactSupport_eLpNorm_sub_le (by norm_num) hr
   refine ⟨hfLp.toLp f, ⟨f, hfSupport, hfContinuous, hfLp.coeFn_toLp⟩, ?_⟩
-  have hdist : edist g (hfLp.toLp f) = eLpNorm (⇑g - f) 2 volume := by
-    rw [Lp.edist_def]
-    exact eLpNorm_congr_ae (Filter.EventuallyEq.rfl.sub hfLp.coeFn_toLp)
-  have hlt : edist g (hfLp.toLp f) < ENNReal.ofReal ε := by
-    rw [hdist]
-    exact hfClose.trans_lt ((ENNReal.ofReal_lt_ofReal_iff hε).2 (by linarith))
-  rw [edist_dist, ENNReal.ofReal_lt_ofReal_iff hε] at hlt
-  exact hlt
-
-section Hilbert
+  rw [← ENNReal.ofReal_lt_ofReal_iff hε, ← edist_dist, Lp.edist_def]
+  exact ((eLpNorm_congr_ae (Filter.EventuallyEq.rfl.sub hfLp.coeFn_toLp)).trans_le hfClose).trans_lt
+    ((ENNReal.ofReal_lt_ofReal_iff hε).2 (by linarith))
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
@@ -39,10 +32,9 @@ private theorem graphShift_norm (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (w
   have hsym : inner ℂ v u = inner ℂ u v := by
     have hw : (u, v) ∈ A.graph.adjoint := hGraph.symm ▸ huv
     exact sub_eq_zero.mp ((Submodule.mem_adjoint_iff _ _).mp hw u v huv)
-  have hstar : starRingEnd ℂ Complex.I = -Complex.I := Complex.conj_I
   have hinner :
       inner ℂ (v - Complex.I • u) (v - Complex.I • u) = inner ℂ v v + inner ℂ u u := by
-    simp only [inner_sub_left, inner_sub_right, inner_smul_left, inner_smul_right, hsym, hstar]
+    simp only [inner_sub_left, inner_sub_right, inner_smul_left, inner_smul_right, hsym, Complex.conj_I]
     linear_combination -inner ℂ u u * Complex.I_mul_I
   have hsquare : ‖v - Complex.I • u‖ ^ 2 = ‖v‖ ^ 2 + ‖u‖ ^ 2 := by
     rw [norm_sq_eq_re_inner (𝕜 := ℂ), hinner]
@@ -82,23 +74,15 @@ private theorem graphShift_surjective (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint
       have hzxy := (Submodule.mem_orthogonal _ _).mp hz
         (graphShift A ⟨(x, y), hxy⟩) ⟨⟨(x, y), hxy⟩, rfl⟩
       change inner ℂ (y - Complex.I • x) z = 0 at hzxy
-      have hstar : starRingEnd ℂ Complex.I = -Complex.I := Complex.conj_I
-      simpa only [inner_sub_left, inner_smul_left, inner_smul_right, hstar] using hzxy
+      simpa only [inner_sub_left, inner_smul_left, inner_smul_right, Complex.conj_I] using hzxy
     have hz0 := (Submodule.mem_orthogonal _ _).mp hz
       (graphShift A ⟨(z, -Complex.I • z), hzGraph⟩) ⟨⟨(z, -Complex.I • z), hzGraph⟩, rfl⟩
     change inner ℂ (-Complex.I • z - Complex.I • z) z = 0 at hz0
     have hcoef : star (-Complex.I - Complex.I) ≠ 0 := by simp
     rw [← sub_smul, inner_smul_left, starRingEnd_apply, mul_eq_zero, or_iff_not_imp_left] at hz0
     exact (inner_self_eq_zero.mp (hz0 hcoef))
-  have htop : (graphShift A).range = ⊤ := by
-    calc
-      _ = (graphShift A).range.topologicalClosure :=
-        hclosed.submodule_topologicalClosure_eq.symm
-      _ = (graphShift A).rangeᗮᗮ := (Submodule.orthogonal_orthogonal_eq_closure _).symm
-      _ = ⊤ := by rw [horthogonal, Submodule.bot_orthogonal_eq_top]
-  exact LinearMap.range_eq_top.mp htop
-
-end Hilbert
+  haveI : CompleteSpace (graphShift A).range := hclosed.completeSpace_coe
+  exact LinearMap.range_eq_top.mp (Submodule.orthogonal_eq_bot_iff.1 horthogonal)
 
 end OMA.S_mo_85452
 
