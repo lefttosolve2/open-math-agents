@@ -6,17 +6,7 @@ import Mathlib
 
 open Filter
 
-namespace OMAE423
-
-theorem step : ∀ b d : ℕ → ℕ,
-    (∀ m, b (m / 2) ≤ d m) →
-    ∀ r : ℝ,
-      (∃ C : ℝ, 0 < C ∧
-        ∀ᶠ k : ℕ in atTop,
-          (k : ℝ) ^ r ≤ C * (b k : ℝ)) →
-      ∃ D : ℝ, 0 < D ∧
-        ∀ᶠ m : ℕ in atTop,
-          (m : ℝ) ^ r ≤ D * (d m : ℝ) := by
+theorem OMA.solution : OMA.R_Erdos423_erdos_423_variants_upper_bound_R1_H1_R1.H2 := by
   intro b d hbd r ⟨C, hC, hev⟩
   obtain ⟨K, hK⟩ := eventually_atTop.1 hev
   refine ⟨(3 : ℝ) ^ |r| * C, by positivity, eventually_atTop.2 ⟨2 * K + 2, fun m hm => ?_⟩⟩
@@ -44,7 +34,3 @@ theorem step : ∀ b d : ℕ → ℕ,
     _ ≤ (3 : ℝ) ^ |r| * (C * (d m : ℝ)) :=
         mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hd hC.le) h3
     _ = (3 : ℝ) ^ |r| * C * (d m : ℝ) := by ring
-
-end OMAE423
-
-theorem OMA.solution : OMA.R_Erdos423_erdos_423_variants_upper_bound_R1_H1_R1.H2 := OMAE423.step
