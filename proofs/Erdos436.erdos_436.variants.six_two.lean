@@ -1,9 +1,12 @@
 import FormalConjectures.ErdosProblems.«436»
 import Mathlib
+set_option maxHeartbeats 20000000 in
+section
+set_option maxRecDepth 16000 in
+section
 
 -- Problem: Erdős Problem 436 — six two
 -- Upstream: formal-conjectures FormalConjectures/ErdosProblems/436.lean:112 (declaration Erdos436.erdos_436.variants.six_two)
--- Credit: @luciusacarr (reduction R1, reductions/Erdos436.erdos_436.variants.six_two.R1.lean, merged)
 -- Credit: Hiphex (PRs #3927, #3957, #4172) for the reduction and leaf proofs R1, R1.H1, R1.H2.R1, R1.H2.R1.H1;
 --   Marcus Buffett (PR #4559) for the realization leaf R1.H2.R1.H2. Copied inline from upstream/main:
 --   proofs/Erdos436.erdos_436.variants.six_two.R1.H1.lean (finite search),
@@ -12,9 +15,7 @@ import Mathlib
 --   proofs/Erdos436.erdos_436.variants.six_two.R1.H2.R1.H2.lean (realization of the labels).
 -- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
 
-
 -- Reduction Erdos436.erdos_436.variants.six_two.R1 of Erdős Problem 436 — six two
--- Credit: @luciusacarr
 -- Each H becomes its own step once this file is accepted. Proving all of them closes the problem.
 
 /-!
@@ -108,7 +109,7 @@ namespace OMA.LeafR1H1
 /-! Finite covering for the sixth-power case of Lehmer, Lehmer and Mills
 (1963), DOI 10.4153/CJM-1963-020-4. Every leaf verifies both factorizations
 under the labels on its path. Negation identifies the cases 1 and 5, and
-the cases 2 and 4, for the initial label at the prime 2. The target language follows the reduction by @luciusacarr. -/
+the cases 2 and 4, for the initial label at the prime 2. The target language follows the reduction. -/
 
 namespace OMA.SixthPairs
 
@@ -206,38 +207,26 @@ private def env0_0 : Env := put (put emptyEnv 2 1) 3 0
 
 private def env1_0 : Env := put (env0_0) 5 0
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok2 : Covered (env1_0) := replay_ok (k := 9) (i := 48) (by decide +kernel)
 
 private def env1_1 : Env := put (env0_0) 5 1
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok3 : Covered (env1_1) := replay_ok (k := 11) (i := 155) (by decide +kernel)
 
 private def env1_2 : Env := put (env0_0) 5 2
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok4 : Covered (env1_2) := replay_ok (k := 1) (i := 33012) (by decide +kernel)
 
 private def env1_3 : Env := put (env0_0) 5 3
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok5 : Covered (env1_3) := replay_ok (k := 9) (i := 223) (by decide +kernel)
 
 private def env1_4 : Env := put (env0_0) 5 4
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok6 : Covered (env1_4) := replay_ok (k := 10) (i := 284) (by decide +kernel)
 
 private def env1_5 : Env := put (env0_0) 5 5
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok7 : Covered (env1_5) := replay_ok (k := 1) (i := 33096) (by decide +kernel)
 
 private theorem ok1 : Covered (env0_0) := combine _ 5 ok2 ok3 ok4 ok5 ok6 ok7
@@ -246,84 +235,58 @@ private def env0_1 : Env := put (put emptyEnv 2 1) 3 1
 
 private def env8_0 : Env := put (env0_1) 5 0
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok9 : Covered (env8_0) := replay_ok (k := 9) (i := 324) (by decide +kernel)
 
 private def env8_1 : Env := put (env0_1) 5 1
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok10 : Covered (env8_1) := replay_ok (k := 11) (i := 414) (by decide +kernel)
 
 private def env8_2 : Env := put (env0_1) 5 2
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok11 : Covered (env8_2) := replay_ok (k := 8) (i := 437) (by decide +kernel)
 
 private def env8_3 : Env := put (env0_1) 5 3
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok12 : Covered (env8_3) := replay_ok (k := 8) (i := 458) (by decide +kernel)
 
 private def env8_4 : Env := put (env0_1) 5 4
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok13 : Covered (env8_4) := replay_ok (k := 11) (i := 495) (by decide +kernel)
 
 private def env8_5 : Env := put (env0_1) 5 5
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok14 : Covered (env8_5) := replay_ok (k := 8) (i := 544) (by decide +kernel)
 
 private theorem ok8 : Covered (env0_1) := combine _ 5 ok9 ok10 ok11 ok12 ok13 ok14
 
 private def env0_2 : Env := put (put emptyEnv 2 1) 3 2
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok15 : Covered (env0_2) := replay_ok (k := 10) (i := 604) (by decide +kernel)
 
 private def env0_3 : Env := put (put emptyEnv 2 1) 3 3
 
 private def env16_0 : Env := put (env0_3) 5 0
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok17 : Covered (env16_0) := replay_ok (k := 1) (i := 33226) (by decide +kernel)
 
 private def env16_1 : Env := put (env0_3) 5 1
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok18 : Covered (env16_1) := replay_ok (k := 9) (i := 694) (by decide +kernel)
 
 private def env16_2 : Env := put (env0_3) 5 2
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok19 : Covered (env16_2) := replay_ok (k := 1) (i := 33012) (by decide +kernel)
 
 private def env16_3 : Env := put (env0_3) 5 3
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok20 : Covered (env16_3) := replay_ok (k := 1) (i := 33226) (by decide +kernel)
 
 private def env16_4 : Env := put (env0_3) 5 4
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok21 : Covered (env16_4) := replay_ok (k := 9) (i := 802) (by decide +kernel)
 
 private def env16_5 : Env := put (env0_3) 5 5
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok22 : Covered (env16_5) := replay_ok (k := 1) (i := 33096) (by decide +kernel)
 
 private theorem ok16 : Covered (env0_3) := combine _ 5 ok17 ok18 ok19 ok20 ok21 ok22
@@ -332,46 +295,32 @@ private def env0_4 : Env := put (put emptyEnv 2 1) 3 4
 
 private def env23_0 : Env := put (env0_4) 7 0
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok24 : Covered (env23_0) := replay_ok (k := 8) (i := 846) (by decide +kernel)
 
 private def env23_1 : Env := put (env0_4) 7 1
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok25 : Covered (env23_1) := replay_ok (k := 9) (i := 920) (by decide +kernel)
 
 private def env23_2 : Env := put (env0_4) 7 2
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok26 : Covered (env23_2) := replay_ok (k := 5) (i := 931) (by decide +kernel)
 
 private def env23_3 : Env := put (env0_4) 7 3
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok27 : Covered (env23_3) := replay_ok (k := 5) (i := 942) (by decide +kernel)
 
 private def env23_4 : Env := put (env0_4) 7 4
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok28 : Covered (env23_4) := replay_ok (k := 1) (i := 32862) (by decide +kernel)
 
 private def env23_5 : Env := put (env0_4) 7 5
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok29 : Covered (env23_5) := replay_ok (k := 7) (i := 952) (by decide +kernel)
 
 private theorem ok23 : Covered (env0_4) := combine _ 7 ok24 ok25 ok26 ok27 ok28 ok29
 
 private def env0_5 : Env := put (put emptyEnv 2 1) 3 5
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok30 : Covered (env0_5) := replay_ok (k := 12) (i := 1079) (by decide +kernel)
 
 private theorem ok0 : Covered (put emptyEnv 2 1) := combine _ 3 ok1 ok8 ok15 ok16 ok23 ok30
@@ -382,104 +331,72 @@ private theorem case1 (w : ℕ → F) (h : w 2 = 1) : Wins w := by
 
 private def env31_0 : Env := put (put emptyEnv 2 2) 3 0
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok32 : Covered (env31_0) := replay_ok (k := 1) (i := 33295) (by decide +kernel)
 
 private def env31_1 : Env := put (put emptyEnv 2 2) 3 1
 
 private def env33_0 : Env := put (env31_1) 7 0
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok34 : Covered (env33_0) := replay_ok (k := 1) (i := 33296) (by decide +kernel)
 
 private def env33_1 : Env := put (env31_1) 7 1
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok35 : Covered (env33_1) := replay_ok (k := 9) (i := 1166) (by decide +kernel)
 
 private def env33_2 : Env := put (env31_1) 7 2
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok36 : Covered (env33_2) := replay_ok (k := 9) (i := 1210) (by decide +kernel)
 
 private def env33_3 : Env := put (env31_1) 7 3
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok37 : Covered (env33_3) := replay_ok (k := 9) (i := 1291) (by decide +kernel)
 
 private def env33_4 : Env := put (env31_1) 7 4
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok38 : Covered (env33_4) := replay_ok (k := 1) (i := 32768) (by decide +kernel)
 
 private def env33_5 : Env := put (env31_1) 7 5
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok39 : Covered (env33_5) := replay_ok (k := 7) (i := 1316) (by decide +kernel)
 
 private theorem ok33 : Covered (env31_1) := combine _ 7 ok34 ok35 ok36 ok37 ok38 ok39
 
 private def env31_2 : Env := put (put emptyEnv 2 2) 3 2
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok40 : Covered (env31_2) := replay_ok (k := 10) (i := 1445) (by decide +kernel)
 
 private def env31_3 : Env := put (put emptyEnv 2 2) 3 3
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok41 : Covered (env31_3) := replay_ok (k := 1) (i := 33295) (by decide +kernel)
 
 private def env31_4 : Env := put (put emptyEnv 2 2) 3 4
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok42 : Covered (env31_4) := replay_ok (k := 9) (i := 1515) (by decide +kernel)
 
 private def env31_5 : Env := put (put emptyEnv 2 2) 3 5
 
 private def env43_0 : Env := put (env31_5) 7 0
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok44 : Covered (env43_0) := replay_ok (k := 1) (i := 33296) (by decide +kernel)
 
 private def env43_1 : Env := put (env31_5) 7 1
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok45 : Covered (env43_1) := replay_ok (k := 6) (i := 1548) (by decide +kernel)
 
 private def env43_2 : Env := put (env31_5) 7 2
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok46 : Covered (env43_2) := replay_ok (k := 1) (i := 32768) (by decide +kernel)
 
 private def env43_3 : Env := put (env31_5) 7 3
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok47 : Covered (env43_3) := replay_ok (k := 8) (i := 1588) (by decide +kernel)
 
 private def env43_4 : Env := put (env31_5) 7 4
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok48 : Covered (env43_4) := replay_ok (k := 6) (i := 1611) (by decide +kernel)
 
 private def env43_5 : Env := put (env31_5) 7 5
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok49 : Covered (env43_5) := replay_ok (k := 8) (i := 1674) (by decide +kernel)
 
 private theorem ok43 : Covered (env31_5) := combine _ 7 ok44 ok45 ok46 ok47 ok48 ok49
@@ -492,46 +409,32 @@ private theorem case2 (w : ℕ → F) (h : w 2 = 2) : Wins w := by
 
 private def env50_0 : Env := put (put emptyEnv 2 3) 3 0
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok51 : Covered (env50_0) := replay_ok (k := 1) (i := 33390) (by decide +kernel)
 
 private def env50_1 : Env := put (put emptyEnv 2 3) 3 1
 
 private def env52_0 : Env := put (env50_1) 5 0
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok53 : Covered (env52_0) := replay_ok (k := 1) (i := 33391) (by decide +kernel)
 
 private def env52_1 : Env := put (env50_1) 5 1
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok54 : Covered (env52_1) := replay_ok (k := 9) (i := 1745) (by decide +kernel)
 
 private def env52_2 : Env := put (env50_1) 5 2
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok55 : Covered (env52_2) := replay_ok (k := 8) (i := 1789) (by decide +kernel)
 
 private def env52_3 : Env := put (env50_1) 5 3
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok56 : Covered (env52_3) := replay_ok (k := 9) (i := 1834) (by decide +kernel)
 
 private def env52_4 : Env := put (env50_1) 5 4
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok57 : Covered (env52_4) := replay_ok (k := 9) (i := 1857) (by decide +kernel)
 
 private def env52_5 : Env := put (env50_1) 5 5
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok58 : Covered (env52_5) := replay_ok (k := 1) (i := 33412) (by decide +kernel)
 
 private theorem ok52 : Covered (env50_1) := combine _ 5 ok53 ok54 ok55 ok56 ok57 ok58
@@ -540,38 +443,26 @@ private def env50_2 : Env := put (put emptyEnv 2 3) 3 2
 
 private def env59_0 : Env := put (env50_2) 5 0
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok60 : Covered (env59_0) := replay_ok (k := 1) (i := 33391) (by decide +kernel)
 
 private def env59_1 : Env := put (env50_2) 5 1
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok61 : Covered (env59_1) := replay_ok (k := 11) (i := 1914) (by decide +kernel)
 
 private def env59_2 : Env := put (env50_2) 5 2
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok62 : Covered (env59_2) := replay_ok (k := 10) (i := 1975) (by decide +kernel)
 
 private def env59_3 : Env := put (env50_2) 5 3
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok63 : Covered (env59_3) := replay_ok (k := 9) (i := 2018) (by decide +kernel)
 
 private def env59_4 : Env := put (env50_2) 5 4
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok64 : Covered (env59_4) := replay_ok (k := 1) (i := 33412) (by decide +kernel)
 
 private def env59_5 : Env := put (env50_2) 5 5
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok65 : Covered (env59_5) := replay_ok (k := 9) (i := 2077) (by decide +kernel)
 
 private theorem ok59 : Covered (env50_2) := combine _ 5 ok60 ok61 ok62 ok63 ok64 ok65
@@ -580,38 +471,26 @@ private def env50_3 : Env := put (put emptyEnv 2 3) 3 3
 
 private def env66_0 : Env := put (env50_3) 5 0
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok67 : Covered (env66_0) := replay_ok (k := 1) (i := 33391) (by decide +kernel)
 
 private def env66_1 : Env := put (env50_3) 5 1
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok68 : Covered (env66_1) := replay_ok (k := 10) (i := 2168) (by decide +kernel)
 
 private def env66_2 : Env := put (env50_3) 5 2
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok69 : Covered (env66_2) := replay_ok (k := 9) (i := 2227) (by decide +kernel)
 
 private def env66_3 : Env := put (env50_3) 5 3
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok70 : Covered (env66_3) := replay_ok (k := 1) (i := 33096) (by decide +kernel)
 
 private def env66_4 : Env := put (env50_3) 5 4
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok71 : Covered (env66_4) := replay_ok (k := 9) (i := 2286) (by decide +kernel)
 
 private def env66_5 : Env := put (env50_3) 5 5
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok72 : Covered (env66_5) := replay_ok (k := 10) (i := 2376) (by decide +kernel)
 
 private theorem ok66 : Covered (env50_3) := combine _ 5 ok67 ok68 ok69 ok70 ok71 ok72
@@ -620,38 +499,26 @@ private def env50_4 : Env := put (put emptyEnv 2 3) 3 4
 
 private def env73_0 : Env := put (env50_4) 5 0
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok74 : Covered (env73_0) := replay_ok (k := 1) (i := 33391) (by decide +kernel)
 
 private def env73_1 : Env := put (env50_4) 5 1
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok75 : Covered (env73_1) := replay_ok (k := 9) (i := 2436) (by decide +kernel)
 
 private def env73_2 : Env := put (env50_4) 5 2
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok76 : Covered (env73_2) := replay_ok (k := 1) (i := 33412) (by decide +kernel)
 
 private def env73_3 : Env := put (env50_4) 5 3
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok77 : Covered (env73_3) := replay_ok (k := 9) (i := 2479) (by decide +kernel)
 
 private def env73_4 : Env := put (env50_4) 5 4
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok78 : Covered (env73_4) := replay_ok (k := 10) (i := 2540) (by decide +kernel)
 
 private def env73_5 : Env := put (env50_4) 5 5
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok79 : Covered (env73_5) := replay_ok (k := 11) (i := 2596) (by decide +kernel)
 
 private theorem ok73 : Covered (env50_4) := combine _ 5 ok74 ok75 ok76 ok77 ok78 ok79
@@ -660,38 +527,26 @@ private def env50_5 : Env := put (put emptyEnv 2 3) 3 5
 
 private def env80_0 : Env := put (env50_5) 5 0
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok81 : Covered (env80_0) := replay_ok (k := 1) (i := 33391) (by decide +kernel)
 
 private def env80_1 : Env := put (env50_5) 5 1
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok82 : Covered (env80_1) := replay_ok (k := 1) (i := 33412) (by decide +kernel)
 
 private def env80_2 : Env := put (env50_5) 5 2
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok83 : Covered (env80_2) := replay_ok (k := 9) (i := 2620) (by decide +kernel)
 
 private def env80_3 : Env := put (env50_5) 5 3
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok84 : Covered (env80_3) := replay_ok (k := 9) (i := 2665) (by decide +kernel)
 
 private def env80_4 : Env := put (env50_5) 5 4
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok85 : Covered (env80_4) := replay_ok (k := 8) (i := 2709) (by decide +kernel)
 
 private def env80_5 : Env := put (env50_5) 5 5
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 private theorem ok86 : Covered (env80_5) := replay_ok (k := 9) (i := 2778) (by decide +kernel)
 
 private theorem ok80 : Covered (env50_5) := combine _ 5 ok81 ok82 ok83 ok84 ok85 ok86
@@ -728,7 +583,6 @@ end OMA.SixthPairs
 theorem solve : OMA.R_Erdos436_erdos_436_variants_six_two_R1.H1 :=
   OMA.SixthPairs.allCases
 end OMA.LeafR1H1
-
 
 /-!
 Equation (13) in D. H. Lehmer, Emma Lehmer and W. H. Mills,
@@ -894,8 +748,6 @@ private theorem check_sound (k x w low : ℕ) (s : List ℕ) (hcheck : check k x
         (fun q hq => hpos q (by simp [hq])) hN'
       simpa [score, Nat.mul_assoc, Nat.add_assoc] using h
 
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 8192 in
 private theorem checked : check 11 1 0 0 = true := by decide +kernel
 
 private theorem odd_neighbors (n : ℕ) (hn : 0 < n) (hN : n ≤ 202124) (ho : Odd n)
@@ -982,25 +834,6 @@ theorem tendsto_log_one_div_sub_one_atTop :
         linarith)
   simpa only [one_div] using! h1.inv_tendsto_nhdsGT_zero
 
-theorem tendsto_ratio_one_of_div_atTop_pm_bounded
-    {l : Filter ℝ} {g f : ℝ → ℝ} (hg : Tendsto g l atTop)
-    (h_le : ∃ C : ℝ, ∀ᶠ s in l, f s ≤ g s + C)
-    (h_lower : ∃ C : ℝ, ∀ᶠ s in l, g s - C ≤ f s) :
-    Tendsto (fun s : ℝ ↦ f s / g s) l (𝓝 1) := by
-  obtain ⟨C₁, hle⟩ := h_le
-  obtain ⟨C₂, hlower⟩ := h_lower
-  have h0 : Tendsto (fun s ↦ (f s - g s) / g s) l (𝓝 0) :=
-    tendsto_bdd_div_atTop_nhds_zero (b := -C₂) (B := C₁)
-      (hlower.mono fun s h ↦ by linarith) (hle.mono fun s h ↦ by linarith) hg
-  refine (add_zero (1 : ℝ) ▸ h0.const_add 1).congr' ?_
-  filter_upwards [hg.eventually_gt_atTop 0] with s h
-  rw [add_div_eq_mul_add_div _ _ h.ne', one_mul, add_sub_cancel]
-
-theorem tendsto_ratio_one_of_log_pm_bounded (f : ℝ → ℝ)
-    (h_le : ∃ C : ℝ, ∀ᶠ s in 𝓝[>] (1 : ℝ), f s ≤ Real.log (1 / (s - 1)) + C)
-    (h_lower : ∃ C : ℝ, ∀ᶠ s in 𝓝[>] (1 : ℝ), Real.log (1 / (s - 1)) - C ≤ f s) :
-    Tendsto (fun s : ℝ ↦ f s / Real.log (1 / (s - 1))) (𝓝[>] 1) (𝓝 1) :=
-  tendsto_ratio_one_of_div_atTop_pm_bounded tendsto_log_one_div_sub_one_atTop h_le h_lower
 end
 noncomputable section
 
@@ -1022,14 +855,6 @@ lemma idealNormMultiplicity_zero : idealNormMultiplicity L 0 = 0 := by
   unfold idealNormMultiplicity
   rw [Nat.card_eq_zero]
   exact Or.inl ⟨fun ⟨⟨I, hI⟩, hnorm⟩ ↦ hI (Ideal.absNorm_eq_zero_iff.mp hnorm)⟩
-
-lemma idealNormMultiplicity_one : idealNormMultiplicity L 1 = 1 := by
-  unfold idealNormMultiplicity
-  have : Unique {I : NonzeroIdeal L // Ideal.absNorm I.1 = 1} :=
-    { default := ⟨⟨⊤, by simp⟩, Ideal.absNorm_top⟩
-      uniq := fun ⟨⟨I, hI⟩, hnorm⟩ ↦
-        Subtype.ext (Subtype.ext (Ideal.absNorm_eq_one_iff.mp hnorm)) }
-  exact Nat.card_unique
 
 lemma dedekindZeta_eq_tsum_idealNormMultiplicity {s : ℂ} (hs : 1 < s.re) :
     NumberField.dedekindZeta L s =
@@ -1213,27 +1038,6 @@ lemma norm_absNorm_cpow_neg_lt_one {s : ℂ} (hs : 1 < s.re)
   have h2 : 2 ≤ Ideal.absNorm 𝔭.1 := by lia
   rw [Complex.norm_natCast_cpow_of_pos (by lia), Complex.neg_re]
   exact Real.rpow_lt_one_of_one_lt_of_neg (by exact_mod_cast h2.trans_lt' one_lt_two) (by linarith)
-
-theorem prod_eulerFactor_eq_tsum_exponentVector {s : ℂ} (hs : 1 < s.re)
-    (S : Finset {𝔭 : Ideal (𝓞 L) // 𝔭.IsPrime ∧ 𝔭 ≠ ⊥}) :
-    (∏ 𝔭 ∈ S, (1 - (Ideal.absNorm 𝔭.1 : ℂ) ^ (-s))⁻¹) =
-      ∑' e : S →₀ ℕ, ∏ 𝔭 ∈ S.attach, (Ideal.absNorm 𝔭.1.1 : ℂ) ^ (-(e 𝔭 : ℂ) * s) := by
-  classical
-  have hg : ∀ 𝔭 : {𝔭 : Ideal (𝓞 L) // 𝔭.IsPrime ∧ 𝔭 ≠ ⊥},
-      ‖(Ideal.absNorm 𝔭.1 : ℂ) ^ (-s)‖ < 1 := norm_absNorm_cpow_neg_lt_one L hs
-  have hHS := (finsetGeometricProd_summable_and_hasSum
-    (fun 𝔭 : {𝔭 : Ideal (𝓞 L) // 𝔭.IsPrime ∧ 𝔭 ≠ ⊥} ↦ (Ideal.absNorm 𝔭.1 : ℂ) ^ (-s)) hg S).2
-  have hrw : ∀ e : S → ℕ,
-      (∏ 𝔭 ∈ S.attach, ((Ideal.absNorm 𝔭.1.1 : ℂ) ^ (-s)) ^ e 𝔭) =
-        ∏ 𝔭 ∈ S.attach, (Ideal.absNorm 𝔭.1.1 : ℂ) ^ (-(e 𝔭 : ℂ) * s) := fun e ↦
-    Finset.prod_congr rfl fun 𝔭 _ ↦ by
-      rw [← Complex.cpow_nat_mul]
-      ring_nf
-  rw [← hHS.tsum_eq, ← (Finsupp.equivFunOnFinite (α := S) (M := ℕ)).tsum_eq
-    (fun e : S → ℕ ↦ ∏ 𝔭 ∈ S.attach, ((Ideal.absNorm 𝔭.1.1 : ℂ) ^ (-s)) ^ e 𝔭)]
-  refine tsum_congr fun e ↦ ?_
-  simp only [Finsupp.equivFunOnFinite_apply]
-  rw [hrw]
 
 theorem absNorm_prod_pow_of_primeIdeal
     (S : Finset {𝔭 : Ideal (𝓞 L) // 𝔭.IsPrime ∧ 𝔭 ≠ ⊥}) (e : S → ℕ) :
@@ -1549,34 +1353,6 @@ theorem dedekindZeta_eq_tprod_primeIdeal {s : ℂ} (hs : 1 < s.re) :
   simp only [one_mul] at hw
   exact (hw.trans (hasSum_nonzeroIdeal_absNorm_cpow L hs).tsum_eq).symm
 
-theorem dedekindZeta_re_pos_of_one_lt (s : ℝ) (hs : 1 < s) :
-    0 < (NumberField.dedekindZeta L (s : ℂ)).re := by
-  have hs' : (1 : ℝ) < ((s : ℂ)).re := by simpa using hs
-  set g : ℕ → ℝ := fun n ↦ (idealNormMultiplicity L n : ℝ) * (n : ℝ) ^ (-s) with hg
-  have key : ∀ n : ℕ,
-      (idealNormMultiplicity L n : ℂ) * (n : ℂ) ^ (-(s : ℂ)) = ((g n : ℝ) : ℂ) := by
-    intro n
-    have hcast : ((n : ℝ) ^ (-s) : ℝ) = ((n : ℂ) ^ (-(s : ℂ))) := by
-      rw [Complex.ofReal_cpow (Nat.cast_nonneg n) (-s)]
-      norm_cast
-    rw [hg]
-    push_cast [hcast]
-    ring
-  have hsumC : Summable
-      fun n : ℕ ↦ (idealNormMultiplicity L n : ℂ) * (n : ℂ) ^ (-(s : ℂ)) :=
-    (summable_idealNormMultiplicity_mul_cpow_neg L hs').of_norm
-  have hsumR : Summable g := Complex.summable_ofReal.mp (by simpa only [key] using hsumC)
-  have hre : (NumberField.dedekindZeta L (s : ℂ)).re = ∑' n : ℕ, g n := by
-    rw [dedekindZeta_eq_tsum_idealNormMultiplicity L hs']
-    simp_rw [key]
-    rw [Complex.re_tsum (by simpa only [key] using hsumC)]
-    simp
-  rw [hre]
-  refine hsumR.tsum_pos (fun n ↦ ?_) 1 ?_
-  · exact mul_nonneg (Nat.cast_nonneg _) (Real.rpow_nonneg (Nat.cast_nonneg _) _)
-  · rw [hg]
-    simp [idealNormMultiplicity_one]
-
 end NumberFieldEulerProduct
 
 end Chebotarev
@@ -1614,28 +1390,6 @@ theorem summable_prime_absNorm_rpow (S : Set (Ideal (𝓞 K))) {s : ℝ} (hs : 1
     fun a b hab ↦ Subtype.ext (Subtype.mk_eq_mk.mp hab)
   exact ((summable_nonzeroIdeal_absNorm_rpow hs).comp_injective hi).congr fun _ ↦ rfl
 
-private theorem primeIdealZetaSum_nonneg (S : Set (Ideal (𝓞 K))) (s : ℝ) :
-    0 ≤ primeIdealZetaSum S s :=
-  tsum_nonneg fun _ ↦ by positivity
-
-private theorem primeIdealZetaSum_le_univ {s : ℝ} (hs : 1 < s) :
-    primeIdealZetaSum S s ≤ primeIdealZetaSum (univ : Set (Ideal (𝓞 K))) s := by
-  rw [primeIdealZetaSum_def, primeIdealZetaSum_def]
-  refine (summable_prime_absNorm_rpow S hs).tsum_le_tsum_of_inj
-    (fun 𝔭 ↦ ⟨𝔭.1, ⟨mem_univ _, 𝔭.2.2.1, 𝔭.2.2.2⟩⟩)
-    (fun a b hab ↦ Subtype.ext (Subtype.mk_eq_mk.mp hab))
-    (fun c _ ↦ Real.rpow_nonneg (Nat.cast_nonneg _) _)
-    (fun 𝔭 ↦ le_of_eq rfl) (summable_prime_absNorm_rpow (univ : Set (Ideal (𝓞 K))) hs)
-
-theorem primeIdealZetaSum_le_of_subset {T : Set (Ideal (𝓞 K))} (hST : S ⊆ T) {s : ℝ} (hs : 1 < s) :
-    primeIdealZetaSum S s ≤ primeIdealZetaSum T s := by
-  rw [primeIdealZetaSum_def, primeIdealZetaSum_def]
-  refine (summable_prime_absNorm_rpow S hs).tsum_le_tsum_of_inj
-    (fun 𝔭 ↦ ⟨𝔭.1, hST 𝔭.2.1, 𝔭.2.2.1, 𝔭.2.2.2⟩)
-    (fun a b hab ↦ Subtype.ext (Subtype.mk_eq_mk.mp hab))
-    (fun c _ ↦ Real.rpow_nonneg (Nat.cast_nonneg _) _)
-    (fun _ ↦ le_rfl) (summable_prime_absNorm_rpow T hs)
-
 theorem primeIdealZetaSum_union_of_disjoint {T : Set (Ideal (𝓞 K))} (hDisj : Disjoint S T) {s : ℝ}
     (hs : 1 < s) :
     primeIdealZetaSum (S ∪ T) s = primeIdealZetaSum S s + primeIdealZetaSum T s := by
@@ -1657,36 +1411,6 @@ theorem primeIdealZetaSum_union_of_disjoint {T : Set (Ideal (𝓞 K))} (hDisj : 
       {x | (x.1 : Ideal (𝓞 K)) ∈ S},
     ← eS.tsum_eq (fun x ↦ (Ideal.absNorm (x.1 : Ideal (𝓞 K)) : ℝ) ^ (-s)),
     ← eT.tsum_eq (fun x ↦ (Ideal.absNorm (x.1 : Ideal (𝓞 K)) : ℝ) ^ (-s))]
-  rfl
-
-theorem primeIdealZetaSum_empty (s : ℝ) : primeIdealZetaSum (∅ : Set (Ideal (𝓞 K))) s = 0 := by
-  have : IsEmpty {𝔭 : Ideal (𝓞 K) // 𝔭 ∈ (∅ : Set (Ideal (𝓞 K))) ∧ 𝔭.IsPrime ∧ 𝔭 ≠ ⊥} :=
-    ⟨fun x ↦ x.2.1⟩
-  rw [primeIdealZetaSum_def, tsum_empty]
-
-theorem primeIdealZetaSum_biUnion_of_pairwiseDisjoint {ι : Type*} (t : Finset ι)
-    (g : ι → Set (Ideal (𝓞 K))) (hg : (t : Set ι).PairwiseDisjoint g) {s : ℝ} (hs : 1 < s) :
-    primeIdealZetaSum (⋃ i ∈ t, g i) s = ∑ i ∈ t, primeIdealZetaSum (g i) s := by
-  classical
-  induction t using Finset.induction with
-  | empty => simp [primeIdealZetaSum_empty]
-  | insert a t ha ih =>
-      have hdisj : Disjoint (g a) (⋃ i ∈ t, g i) :=
-        disjoint_iUnion₂_right.2 fun i hi ↦
-          hg (Finset.mem_insert_self a t) (Finset.mem_insert_of_mem hi)
-            (fun h ↦ ha (h ▸ hi))
-      rw [Finset.set_biUnion_insert, primeIdealZetaSum_union_of_disjoint hdisj hs,
-        Finset.sum_insert ha, ih (hg.subset (Finset.coe_subset.mpr (Finset.subset_insert a t)))]
-
-theorem primeIdealZetaSum_eq_univ_of_forall_prime_mem
-    (hS : ∀ 𝔭 : Ideal (𝓞 K), 𝔭.IsPrime → 𝔭 ≠ ⊥ → 𝔭 ∈ S) (s : ℝ) :
-    primeIdealZetaSum S s = primeIdealZetaSum (univ : Set (Ideal (𝓞 K))) s := by
-  let e : {𝔭 : Ideal (𝓞 K) // 𝔭 ∈ S ∧ 𝔭.IsPrime ∧ 𝔭 ≠ ⊥} ≃
-      {𝔭 : Ideal (𝓞 K) // 𝔭 ∈ (univ : Set (Ideal (𝓞 K))) ∧ 𝔭.IsPrime ∧ 𝔭 ≠ ⊥} :=
-    Equiv.subtypeEquivRight fun 𝔭 ↦
-      ⟨fun h ↦ ⟨mem_univ _, h.2⟩, fun h ↦ ⟨hS 𝔭 h.2.1 h.2.2, h.2⟩⟩
-  rw [primeIdealZetaSum_def, primeIdealZetaSum_def,
-    ← e.tsum_eq (fun 𝔭 ↦ (Ideal.absNorm (𝔭.1 : Ideal (𝓞 K)) : ℝ) ^ (-s))]
   rfl
 
 variable (K)
@@ -1902,26 +1626,6 @@ theorem primeIdealZetaSum_le_log_plus_bounded :
   refine ⟨C₁ + C₂, ?_⟩
   filter_upwards [h₁, h₂] with s hs₁ hs₂
   linarith [abs_le.mp hs₁, abs_le.mp hs₂]
-
-theorem primeIdealZetaSum_univ_tendsto_log :
-    Tendsto
-      (fun s : ℝ ↦ primeIdealZetaSum (univ : Set (Ideal (𝓞 K))) s
-        / Real.log (1 / (s - 1)))
-      (𝓝[>] 1) (𝓝 1) :=
-  tendsto_ratio_one_of_log_pm_bounded
-    (primeIdealZetaSum (univ : Set (Ideal (𝓞 K))))
-    (primeIdealZetaSum_le_log_plus_bounded K)
-    (log_minus_bounded_le_primeIdealZetaSum K)
-
-theorem primeIdealZetaSum_univ_tendsto_atTop :
-    Tendsto (primeIdealZetaSum (univ : Set (Ideal (𝓞 K)))) (𝓝[>] 1) atTop := by
-  have hL := tendsto_log_one_div_sub_one_atTop
-  have hhalf : Tendsto (fun s : ℝ ↦ (1 / 2 : ℝ) * Real.log (1 / (s - 1))) (𝓝[>] 1) atTop :=
-    hL.const_mul_atTop (by norm_num)
-  refine tendsto_atTop_mono' _ ?_ hhalf
-  filter_upwards [(primeIdealZetaSum_univ_tendsto_log K).eventually
-      (Ioi_mem_nhds (show (1 / 2 : ℝ) < 1 by norm_num)), hL.eventually_gt_atTop 0] with s hs hpos
-  exact ((lt_div_iff₀ hpos).mp (mem_Ioi.mp hs)).le
 
 end Chebotarev
 end
@@ -2475,7 +2179,6 @@ lemma square_descends {F : Type} [Field F] [CharZero F] [FiniteDimensional ℚ F
 
 end QuadraticPrescribe436
 
-
 namespace Sextic436
 open QuadraticPrescribe436 Polynomial
 lemma prescribe {I F E : Type} [Fintype I] [Field F] [CharZero F] [FiniteDimensional ℚ F]
@@ -2532,7 +2235,6 @@ lemma prescribe {I F E : Type} [Fintype I] [Field F] [CharZero F] [FiniteDimensi
     rw [←mul_pow,←mul_pow,←pow_add,←pow_add,show 2+2+3=6+1 by decide,pow_add,hu.pow_eq_one,one_mul,pow_one]
   linear_combination (r i)*eq
 end Sextic436
-
 
 open Polynomial NumberField
 open scoped IntermediateField
@@ -2607,7 +2309,6 @@ lemma lift_roots {I : Type} [Fintype I] (p : I → ℕ) (hp : ∀ i, (p i).Prime
 
 end Sextic436
 
-
 open NumberField Filter Set Chebotarev
 open scoped Topology
 namespace WeakDensity436
@@ -2671,7 +2372,6 @@ theorem triple (E K L : Type) [Field E] [NumberField E] [Field K] [NumberField K
   linarith [tail s hs,trimmed_le_univ K B s hs,trimmed_le_univ L B s hs]
 end
 end WeakDensity436
-
 
 open NumberField
 open NumberField
@@ -2813,7 +2513,6 @@ lemma choose_prime (L:Type) [Field L] [NumberField L] (σ:(𝓞 L)≃+*(𝓞 L))
       (by rw [map_pow]; exact pow_ne_zero _ nz) (good 2 3 (by decide) rfl (ha₃ p (by omega) F φ))
 end CombinedOrder436
 
-
 open NumberField
 lemma iterate_radical {R : Type} [CommRing R] (σ : R ≃+* R) (u : R) (hu : σ u=u)
     (r : R) (k : ℕ) (hr : σ r=r*u^k) (t : ℕ) :
@@ -2893,7 +2592,6 @@ theorem prescribe_sextic (v : ℕ → ℕ) (M B : ℕ) :
   simp only [map_pow,map_natCast,hz,← ec,← pow_mul,Nat.mul_div_cancel' pd,ep]
   all_goals simp [w,show q≠Q by omega]
 
-
 lemma criterion (p k : ℕ) (hp : p.Prime) (hk : k ∣ p-1) (hk0 : 0<k)
     (a : ZMod p) (ha : a ≠ 0) : (∃ x : ZMod p, x^k=a) ↔ a^((p-1)/k)=1 := by
   letI : Fact p.Prime := ⟨hp⟩
@@ -2924,7 +2622,6 @@ lemma criterion (p k : ℕ) (hp : p.Prime) (hk : k ∣ p-1) (hk0 : 0<k)
     rw [← pow_mul,Nat.mul_comm,← hj]
     exact congrArg (fun x : (ZMod p)ˣ => (x : ZMod p)) he
 
-
 lemma eval_list {p : ℕ} (w : ℕ → ℕ) (u : ZMod p) (e : ℕ) (l : List ℕ)
     (h : ∀ q ∈ l, (q : ZMod p)^e = u^(w q)) :
     (l.prod : ZMod p)^e = u^(l.map w).sum := by
@@ -2933,7 +2630,6 @@ lemma eval_list {p : ℕ} (w : ℕ → ℕ) (u : ZMod p) (e : ℕ) (l : List ℕ
   | cons q l ih =>
     simp only [List.prod_cons,Nat.cast_mul,mul_pow,List.map_cons,List.sum_cons,pow_add]
     rw [h q (by simp),ih (fun x hx => h x (by simp [hx]))]
-
 
 theorem solve : OMA.R_Erdos436_erdos_436_variants_six_two_R1_H2_R1.H2 := by
   intro B

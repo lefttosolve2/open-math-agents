@@ -1,5 +1,9 @@
 import OMAReductions.R_Erdos470_erdos_470_variants_odd_weird_10_pow_21_R1_H1_R1_H1_R1
 import Mathlib
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 12000 in
+section
 
 /-!
 The abstract coordinate-box lemmas and replay below are adapted from the
@@ -793,8 +797,6 @@ theorem replay_closes {witness : ℕ → List ℕ} {fuel : ℕ} {b : Box}
         intro hp
         exact ih hlo' hodd' (by simpa only [if_pos hp.minFac_eq] using htake)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box0 : (⟨[⟨3, 1, true⟩], 5, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([] : List (ℕ × List ℕ)).lookup n).getD [])
     (fuel := 1)
@@ -802,8 +804,6 @@ private theorem box0 : (⟨[⟨3, 1, true⟩], 5, 0⟩ : Box).Closed := by
   · exact ⟨2, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box1 : (⟨[⟨3, 1, true⟩], 5, 1⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([] : List (ℕ × List ℕ)).lookup n).getD [])
     (fuel := 1)
@@ -811,8 +811,6 @@ private theorem box1 : (⟨[⟨3, 1, true⟩], 5, 1⟩ : Box).Closed := by
   · exact ⟨2, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box2 : (⟨[⟨3, 1, true⟩], 5, 2⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([] : List (ℕ × List ℕ)).lookup n).getD [])
     (fuel := 1)
@@ -820,8 +818,6 @@ private theorem box2 : (⟨[⟨3, 1, true⟩], 5, 2⟩ : Box).Closed := by
   · exact ⟨2, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box3 : (⟨[⟨3, 1, true⟩], 5, 3⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (5775, [7, 11, 15, 21, 25, 33, 35, 55, 75, 77]),
@@ -842,8 +838,6 @@ private theorem box3 : (⟨[⟨3, 1, true⟩], 5, 3⟩ : Box).Closed := by
   · exact ⟨2, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box4 : (⟨[⟨3, 2, false⟩], 5, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([] : List (ℕ × List ℕ)).lookup n).getD [])
     (fuel := 1)
@@ -851,8 +845,6 @@ private theorem box4 : (⟨[⟨3, 2, false⟩], 5, 0⟩ : Box).Closed := by
   · exact ⟨2, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box5 : (⟨[⟨3, 2, false⟩], 5, 1⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([] : List (ℕ × List ℕ)).lookup n).getD [])
     (fuel := 1)
@@ -860,8 +852,6 @@ private theorem box5 : (⟨[⟨3, 2, false⟩], 5, 1⟩ : Box).Closed := by
   · exact ⟨2, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box6 : (⟨[⟨3, 2, false⟩], 5, 2⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (945, [3, 5, 7, 15]),
@@ -877,8 +867,6 @@ private theorem box6 : (⟨[⟨3, 2, false⟩], 5, 2⟩ : Box).Closed := by
   · exact ⟨2, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box7 : (⟨[⟨3, 2, false⟩], 7, 3⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (81081, [3, 7, 9, 11, 21, 27, 33, 39, 63, 77, 81, 91]),
@@ -925,8 +913,6 @@ private theorem box7 : (⟨[⟨3, 2, false⟩], 7, 3⟩ : Box).Closed := by
   · exact ⟨3, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box8 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩], 21, 2⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (4052025, [1, 3, 5, 15, 23, 25, 27, 29, 45, 69, 75, 81, 87, 115, 145, 207, 225, 243, 261, 345, 405, 435, 575, 621, 667, 675, 725, 783, 1035, 1215, 1305, 1725, 1863, 2001, 2025, 2349]),
@@ -965,8 +951,6 @@ private theorem box8 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩], 21, 2⟩ : Bo
   · exact ⟨10, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box9 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨19, 1, false⟩], 21, 1⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (294975, [3, 9, 15, 19, 23, 25, 27, 45, 57, 69, 75, 95, 115, 135, 207, 225, 285, 345, 437, 475, 513, 575, 621, 855]),
@@ -1037,16 +1021,12 @@ private theorem box9 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨19, 1, fals
   · exact ⟨10, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box10 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩], 19, 2⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 2, false⟩, ⟨5, 1, false⟩]) (p := 19) (r := 1)
     (⟨9, rfl⟩ : Odd 19) box8
   intro hp
   exact box9
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box11 : (⟨[⟨3, 2, false⟩, ⟨5, 1, true⟩, ⟨17, 1, false⟩], 27, 1⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([] : List (ℕ × List ℕ)).lookup n).getD [])
     (fuel := 1)
@@ -1054,8 +1034,6 @@ private theorem box11 : (⟨[⟨3, 2, false⟩, ⟨5, 1, true⟩, ⟨17, 1, fals
   · exact ⟨13, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box12 : (⟨[⟨3, 2, true⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 29, 1⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([] : List (ℕ × List ℕ)).lookup n).getD [])
     (fuel := 1)
@@ -1063,8 +1041,6 @@ private theorem box12 : (⟨[⟨3, 2, true⟩, ⟨5, 2, false⟩, ⟨17, 1, fals
   · exact ⟨14, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box13 : (⟨[⟨3, 3, true⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 83, 1⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([] : List (ℕ × List ℕ)).lookup n).getD [])
     (fuel := 1)
@@ -1072,8 +1048,6 @@ private theorem box13 : (⟨[⟨3, 3, true⟩, ⟨5, 2, false⟩, ⟨17, 1, fals
   · exact ⟨41, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box14 : (⟨[⟨3, 4, false⟩, ⟨5, 2, true⟩, ⟨17, 1, false⟩], 127, 1⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([] : List (ℕ × List ℕ)).lookup n).getD [])
     (fuel := 1)
@@ -1081,8 +1055,6 @@ private theorem box14 : (⟨[⟨3, 4, false⟩, ⟨5, 2, true⟩, ⟨17, 1, fals
   · exact ⟨63, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box15 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩], 183, 1⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (25150044375, [3, 5, 9, 85, 3375, 65025, 1755675, 14630625]),
@@ -1135,8 +1107,6 @@ private theorem box15 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, fal
   · exact ⟨91, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box16 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩, ⟨181, 1, false⟩], 183, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (23833288125, [3, 9, 15, 135, 905, 67875, 1755675, 27489375]),
@@ -1149,16 +1119,12 @@ private theorem box16 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, fal
   · exact ⟨91, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box17 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩], 181, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩]) (p := 181) (r := 0)
     (⟨90, rfl⟩ : Odd 181) box15
   intro hp
   exact box16
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box18 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩, ⟨179, 1, false⟩], 181, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (23569936875, [1, 3, 5, 9, 17, 51, 289, 21675, 1053405, 30810375]),
@@ -1171,32 +1137,24 @@ private theorem box18 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, fal
   · exact ⟨90, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box19 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩], 179, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩]) (p := 179) (r := 0)
     (⟨89, rfl⟩ : Odd 179) box17
   intro hp
   exact box18
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box20 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩], 177, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩]) (p := 177) (r := 0)
     (⟨88, rfl⟩ : Odd 177) box19
   intro hp
   exact (by decide : ¬ Nat.Prime 177) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box21 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩], 175, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩]) (p := 175) (r := 0)
     (⟨87, rfl⟩ : Odd 175) box20
   intro hp
   exact (by decide : ¬ Nat.Prime 175) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box22 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩, ⟨173, 1, false⟩], 175, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (22779883125, [3, 9, 75, 519, 3152925, 36447813]),
@@ -1210,32 +1168,24 @@ private theorem box22 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, fal
   · exact ⟨87, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box23 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩], 173, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩]) (p := 173) (r := 0)
     (⟨86, rfl⟩ : Odd 173) box21
   intro hp
   exact box22
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box24 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩], 171, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩]) (p := 171) (r := 0)
     (⟨85, rfl⟩ : Odd 171) box23
   intro hp
   exact (by decide : ¬ Nat.Prime 171) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box25 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩], 169, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩]) (p := 169) (r := 0)
     (⟨84, rfl⟩ : Odd 169) box24
   intro hp
   exact (by decide : ¬ Nat.Prime 169) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box26 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩, ⟨167, 1, false⟩], 169, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (7329943125, [5, 9, 85, 1275, 172125, 2171835]),
@@ -1246,24 +1196,18 @@ private theorem box26 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, fal
   · exact ⟨84, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box27 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩], 167, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩]) (p := 167) (r := 0)
     (⟨83, rfl⟩ : Odd 167) box25
   intro hp
   exact box26
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box28 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩], 165, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩]) (p := 165) (r := 0)
     (⟨82, rfl⟩ : Odd 165) box27
   intro hp
   exact (by decide : ¬ Nat.Prime 165) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box29 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩, ⟨163, 1, false⟩], 165, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (7154375625, [1, 3, 9, 85, 489, 13203, 550125, 3815667]),
@@ -1274,32 +1218,24 @@ private theorem box29 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, fal
   · exact ⟨82, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box30 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩], 163, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩]) (p := 163) (r := 0)
     (⟨81, rfl⟩ : Odd 163) box28
   intro hp
   exact box29
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box31 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩], 161, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩]) (p := 161) (r := 0)
     (⟨80, rfl⟩ : Odd 161) box30
   intro hp
   exact (by decide : ¬ Nat.Prime 161) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box32 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩], 159, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩]) (p := 159) (r := 0)
     (⟨79, rfl⟩ : Odd 159) box31
   intro hp
   exact (by decide : ¬ Nat.Prime 159) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box33 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩, ⟨157, 1, false⟩], 159, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (4134614625, [5, 15, 157, 6375, 200175, 1225071]),
@@ -1309,32 +1245,24 @@ private theorem box33 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, fal
   · exact ⟨79, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box34 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩], 157, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩]) (p := 157) (r := 0)
     (⟨78, rfl⟩ : Odd 157) box32
   intro hp
   exact box33
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box35 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩], 155, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩]) (p := 155) (r := 0)
     (⟨77, rfl⟩ : Odd 155) box34
   intro hp
   exact (by decide : ¬ Nat.Prime 155) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box36 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩], 153, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩]) (p := 153) (r := 0)
     (⟨76, rfl⟩ : Odd 153) box35
   intro hp
   exact (by decide : ¬ Nat.Prime 153) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box37 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩, ⟨151, 1, false⟩], 153, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (3976603875, [3, 9, 75, 1275, 103275, 3272925]),
@@ -1344,16 +1272,12 @@ private theorem box37 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, fal
   · exact ⟨76, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box38 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩], 151, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩]) (p := 151) (r := 0)
     (⟨75, rfl⟩ : Odd 151) box36
   intro hp
   exact box37
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box39 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩, ⟨149, 1, false⟩], 151, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (3923933625, [1, 3, 5, 15, 135, 21675, 516375, 3487941]),
@@ -1363,48 +1287,36 @@ private theorem box39 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, fal
   · exact ⟨75, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box40 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩], 149, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩]) (p := 149) (r := 0)
     (⟨74, rfl⟩ : Odd 149) box38
   intro hp
   exact box39
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box41 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩], 147, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩]) (p := 147) (r := 0)
     (⟨73, rfl⟩ : Odd 147) box40
   intro hp
   exact (by decide : ¬ Nat.Prime 147) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box42 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩], 145, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩]) (p := 145) (r := 0)
     (⟨72, rfl⟩ : Odd 145) box41
   intro hp
   exact (by decide : ¬ Nat.Prime 145) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box43 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩], 143, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩]) (p := 143) (r := 0)
     (⟨71, rfl⟩ : Odd 143) box42
   intro hp
   exact (by decide : ¬ Nat.Prime 143) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box44 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩], 141, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩]) (p := 141) (r := 0)
     (⟨70, rfl⟩ : Odd 141) box43
   intro hp
   exact (by decide : ¬ Nat.Prime 141) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box45 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩, ⟨139, 1, false⟩], 141, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (1220194125, [5, 15, 17, 25, 27, 45, 51, 75, 81, 85, 125, 135, 139, 153, 225, 243, 255, 289, 375, 405, 417, 425, 459, 675, 695, 765, 867, 1125, 1215, 1251, 1275, 1377, 1445, 2085, 2125, 2295, 2363, 2601, 3375, 3475, 3753, 3825, 4131, 4335, 6075, 6255, 6375, 6885, 7089, 7225, 7803, 10125, 10425, 11259, 11475, 11815, 17375, 18765])] : List (ℕ × List ℕ)).lookup n).getD [])
@@ -1413,16 +1325,12 @@ private theorem box45 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, fal
   · exact ⟨70, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box46 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩], 139, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩]) (p := 139) (r := 0)
     (⟨69, rfl⟩ : Odd 139) box44
   intro hp
   exact box45
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box47 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩, ⟨137, 1, false⟩], 139, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (1202637375, [3, 9, 81, 289, 1445, 7803, 70227, 356337])] : List (ℕ × List ℕ)).lookup n).getD [])
@@ -1431,32 +1339,24 @@ private theorem box47 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, fal
   · exact ⟨69, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box48 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩], 137, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩]) (p := 137) (r := 0)
     (⟨68, rfl⟩ : Odd 137) box46
   intro hp
   exact box47
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box49 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩], 135, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩]) (p := 135) (r := 0)
     (⟨67, rfl⟩ : Odd 135) box48
   intro hp
   exact (by decide : ¬ Nat.Prime 135) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box50 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩], 133, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩]) (p := 133) (r := 0)
     (⟨66, rfl⟩ : Odd 133) box49
   intro hp
   exact (by decide : ¬ Nat.Prime 133) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box51 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩, ⟨131, 1, false⟩], 133, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (1149967125, [3, 9, 375, 10611, 147375, 1022193]),
@@ -1466,24 +1366,18 @@ private theorem box51 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, fal
   · exact ⟨66, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box52 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩], 131, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩]) (p := 131) (r := 0)
     (⟨65, rfl⟩ : Odd 131) box50
   intro hp
   exact box51
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box53 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩], 129, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩]) (p := 129) (r := 0)
     (⟨64, rfl⟩ : Odd 129) box52
   intro hp
   exact (by decide : ¬ Nat.Prime 129) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box54 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩, ⟨127, 1, false⟩], 129, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (1114853625, [1, 3, 15, 17, 289, 1445, 23409, 1651635]),
@@ -1497,69 +1391,51 @@ private theorem box54 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, fal
   · exact ⟨64, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box55 : (⟨[⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩], 127, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 3, false⟩, ⟨17, 1, false⟩]) (p := 127) (r := 0)
     (⟨63, rfl⟩ : Odd 127) box53
   intro hp
   exact box54
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box56 : (⟨[⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 127, 1⟩ : Box).Closed := by
   exact close_split_slot (b := ⟨[⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 127, 1⟩) (i := 1) (s := ⟨5, 2, false⟩) rfl rfl box14 box55
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box57 : (⟨[⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 125, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 125) (r := 0)
     (⟨62, rfl⟩ : Odd 125) box56
   intro hp
   exact (by decide : ¬ Nat.Prime 125) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box58 : (⟨[⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 123, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 123) (r := 0)
     (⟨61, rfl⟩ : Odd 123) box57
   intro hp
   exact (by decide : ¬ Nat.Prime 123) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box59 : (⟨[⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 121, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 121) (r := 0)
     (⟨60, rfl⟩ : Odd 121) box58
   intro hp
   exact (by decide : ¬ Nat.Prime 121) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box60 : (⟨[⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 119, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 119) (r := 0)
     (⟨59, rfl⟩ : Odd 119) box59
   intro hp
   exact (by decide : ¬ Nat.Prime 119) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box61 : (⟨[⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 117, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 117) (r := 0)
     (⟨58, rfl⟩ : Odd 117) box60
   intro hp
   exact (by decide : ¬ Nat.Prime 117) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box62 : (⟨[⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 115, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 115) (r := 0)
     (⟨57, rfl⟩ : Odd 115) box61
   intro hp
   exact (by decide : ¬ Nat.Prime 115) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box63 : (⟨[⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩, ⟨113, 1, false⟩], 115, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (875255625, [5, 17, 51, 153, 2825, 20655, 259335, 860625]),
@@ -1572,24 +1448,18 @@ private theorem box63 : (⟨[⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, fal
   · exact ⟨57, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box64 : (⟨[⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 113, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 113) (r := 0)
     (⟨56, rfl⟩ : Odd 113) box62
   intro hp
   exact box63
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box65 : (⟨[⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 111, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 111) (r := 0)
     (⟨55, rfl⟩ : Odd 111) box64
   intro hp
   exact (by decide : ¬ Nat.Prime 111) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box66 : (⟨[⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩, ⟨109, 1, false⟩], 111, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (281424375, [3, 5, 9, 17, 25, 27, 45, 51, 75, 81, 85, 109, 125, 135, 153, 225, 243, 255, 327, 375, 425, 459, 545, 625, 675, 765, 981, 1125, 1215, 1275, 1377, 1635, 1853, 1875, 2025, 2125, 2295, 2725, 3375, 3825]),
@@ -1602,16 +1472,12 @@ private theorem box66 : (⟨[⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, fal
   · exact ⟨55, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box67 : (⟨[⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 109, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 109) (r := 0)
     (⟨54, rfl⟩ : Odd 109) box65
   intro hp
   exact box66
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box68 : (⟨[⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩, ⟨107, 1, false⟩], 109, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (276260625, [1, 9, 15, 17, 25, 27, 51, 75, 81, 85, 107, 125, 135, 153, 225, 243, 255, 375, 405, 425, 459, 535, 625, 675, 765, 963, 1125, 1215, 1275, 1377, 1605, 1819, 1875, 2025, 2125, 2295, 2675, 2889, 3375, 3825, 4131, 4815, 5457, 5625, 6075, 6375, 8025, 8667, 9095, 10125, 10625, 11475]),
@@ -1623,24 +1489,18 @@ private theorem box68 : (⟨[⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, fal
   · exact ⟨54, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box69 : (⟨[⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 107, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 107) (r := 0)
     (⟨53, rfl⟩ : Odd 107) box67
   intro hp
   exact box68
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box70 : (⟨[⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 105, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 105) (r := 0)
     (⟨52, rfl⟩ : Odd 105) box69
   intro hp
   exact (by decide : ¬ Nat.Prime 105) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box71 : (⟨[⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩, ⟨103, 1, false⟩], 105, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (159559875, [1, 3, 5, 9, 17, 25, 27, 45, 51, 75, 81, 85, 103, 125, 135, 153, 225, 243, 255, 375, 405, 425, 459, 515, 675, 729, 765, 927, 1125, 1215, 1275, 1377, 1545, 1751, 2025, 2125, 2295, 2575, 2781, 3375, 3645, 3825, 4131, 4635, 5253, 6075, 6375, 6885]),
@@ -1653,16 +1513,12 @@ private theorem box71 : (⟨[⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, fal
   · exact ⟨52, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box72 : (⟨[⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 103, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 103) (r := 0)
     (⟨51, rfl⟩ : Odd 103) box70
   intro hp
   exact box71
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box73 : (⟨[⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩, ⟨101, 1, false⟩], 103, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (156461625, [1, 3, 9, 15, 17, 25, 27, 51, 75, 81, 85, 101, 125, 135, 153, 225, 243, 255, 303, 375, 405, 425, 459, 505, 675, 729, 765, 909, 1125, 1215, 1275, 1377, 1515, 1717, 2025, 2125, 2295, 2525, 2727, 3375, 3645, 3825, 4131, 4545, 5151, 6075, 6375, 6885, 7575, 8181, 8585, 10125, 11475, 12393]),
@@ -1673,24 +1529,18 @@ private theorem box73 : (⟨[⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, fal
   · exact ⟨51, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box74 : (⟨[⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 101, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 101) (r := 0)
     (⟨50, rfl⟩ : Odd 101) box72
   intro hp
   exact box73
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box75 : (⟨[⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 99, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 99) (r := 0)
     (⟨49, rfl⟩ : Odd 99) box74
   intro hp
   exact (by decide : ¬ Nat.Prime 99) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box76 : (⟨[⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩, ⟨97, 1, false⟩], 99, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (150265125, [1, 3, 9, 15, 17, 1377, 21825, 222615]),
@@ -1702,40 +1552,30 @@ private theorem box76 : (⟨[⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, fal
   · exact ⟨49, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box77 : (⟨[⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 97, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 97) (r := 0)
     (⟨48, rfl⟩ : Odd 97) box75
   intro hp
   exact box76
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box78 : (⟨[⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 95, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 95) (r := 0)
     (⟨47, rfl⟩ : Odd 95) box77
   intro hp
   exact (by decide : ¬ Nat.Prime 95) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box79 : (⟨[⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 93, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 93) (r := 0)
     (⟨46, rfl⟩ : Odd 93) box78
   intro hp
   exact (by decide : ¬ Nat.Prime 93) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box80 : (⟨[⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 91, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 91) (r := 0)
     (⟨45, rfl⟩ : Odd 91) box79
   intro hp
   exact (by decide : ¬ Nat.Prime 91) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box81 : (⟨[⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩, ⟨89, 1, false⟩], 91, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (45957375, [1, 3, 5, 9, 17, 25, 27, 45, 51, 75, 85, 89, 125, 135, 153, 225, 243, 255, 267, 375, 405, 425, 445, 675, 765, 801, 1125, 1215, 1275, 1335, 1377, 1513, 2025, 2125, 2225, 2295, 3375, 3825, 4005, 4131, 4539, 6075, 6375, 6675, 6885, 7209]),
@@ -1745,32 +1585,24 @@ private theorem box81 : (⟨[⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, fal
   · exact ⟨45, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box82 : (⟨[⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 89, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 89) (r := 0)
     (⟨44, rfl⟩ : Odd 89) box80
   intro hp
   exact box81
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box83 : (⟨[⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 87, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 87) (r := 0)
     (⟨43, rfl⟩ : Odd 87) box82
   intro hp
   exact (by decide : ¬ Nat.Prime 87) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box84 : (⟨[⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 85, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 85) (r := 0)
     (⟨42, rfl⟩ : Odd 85) box83
   intro hp
   exact (by decide : ¬ Nat.Prime 85) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box85 : (⟨[⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩, ⟨83, 1, false⟩], 85, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (42859125, [1, 3, 5, 9, 15, 25, 27, 45, 51, 75, 81, 83, 85, 125, 135, 153, 225, 243, 249, 375, 405, 415, 425, 459, 675, 747, 765, 1125, 1215, 1245, 1275, 1377, 2025, 2075, 2125, 2241, 2295, 3375, 3735, 3825, 4131, 6075, 6225, 6375, 6723, 6885, 7055, 10125, 10375, 11205, 11475, 18675]),
@@ -1783,29 +1615,21 @@ private theorem box85 : (⟨[⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, fal
   · exact ⟨42, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box86 : (⟨[⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 83, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 83) (r := 0)
     (⟨41, rfl⟩ : Odd 83) box84
   intro hp
   exact box85
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box87 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 83, 1⟩ : Box).Closed := by
   exact close_split_slot (b := ⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 83, 1⟩) (i := 0) (s := ⟨3, 3, false⟩) rfl rfl box13 box86
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box88 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 81, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 81) (r := 0)
     (⟨40, rfl⟩ : Odd 81) box87
   intro hp
   exact (by decide : ¬ Nat.Prime 81) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box89 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩, ⟨79, 1, false⟩], 81, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (40793625, [5, 9, 15, 17, 25, 27, 51, 75, 79, 81, 85, 125, 135, 225, 237, 243, 255, 375, 395, 405, 425, 459, 675, 711, 765, 1125, 1185, 1215, 1275, 1343, 1377, 1975, 2025, 2125, 2133, 2295, 3375, 3555, 3825, 4029, 4131, 5925, 6075, 6375, 6399, 6715, 6885, 10125, 10665, 11475, 12087, 17775, 19125, 19197]),
@@ -1819,32 +1643,24 @@ private theorem box89 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, fal
   · exact ⟨40, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box90 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 79, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 79) (r := 0)
     (⟨39, rfl⟩ : Odd 79) box88
   intro hp
   exact box89
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box91 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 77, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 77) (r := 0)
     (⟨38, rfl⟩ : Odd 77) box90
   intro hp
   exact (by decide : ¬ Nat.Prime 77) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box92 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 75, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 75) (r := 0)
     (⟨37, rfl⟩ : Odd 75) box91
   intro hp
   exact (by decide : ¬ Nat.Prime 75) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box93 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩, ⟨73, 1, false⟩], 75, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (12565125, [3, 5, 9, 15, 17, 25, 27, 45, 51, 73, 75, 81, 125, 135, 153, 219, 225, 365, 375, 405, 425, 459, 657, 675, 1095, 1125, 1241, 1275, 1377, 1825]),
@@ -1854,16 +1670,12 @@ private theorem box93 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, fal
   · exact ⟨37, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box94 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 73, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 73) (r := 0)
     (⟨36, rfl⟩ : Odd 73) box92
   intro hp
   exact box93
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box95 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩, ⟨71, 1, false⟩], 73, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (12220875, [1, 3, 15, 17, 25, 27, 45, 51, 71, 75, 81, 125, 135, 153, 213, 225, 355, 375, 405, 425, 459, 639, 675, 765, 1065, 1125, 1207, 1275, 1377, 1775, 1917, 2025, 2125, 2295]),
@@ -1873,24 +1685,18 @@ private theorem box95 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, fal
   · exact ⟨36, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box96 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 71, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 71) (r := 0)
     (⟨35, rfl⟩ : Odd 71) box94
   intro hp
   exact box95
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box97 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 69, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 69) (r := 0)
     (⟨34, rfl⟩ : Odd 69) box96
   intro hp
   exact (by decide : ¬ Nat.Prime 69) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box98 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩, ⟨67, 1, false⟩], 69, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (11532375, [1, 3, 5, 9, 15, 17, 25, 27, 45, 51, 67, 75, 81, 85, 125, 135, 153, 201, 225, 255, 335, 375, 405, 425, 459, 603, 765, 1005, 1125, 1139, 1275, 1377, 1675, 1809, 2025, 2125, 2295, 3015, 3375, 3417, 3825, 5025]),
@@ -1900,32 +1706,24 @@ private theorem box98 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, fal
   · exact ⟨34, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box99 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 67, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 67) (r := 0)
     (⟨33, rfl⟩ : Odd 67) box97
   intro hp
   exact box98
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box100 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 65, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 65) (r := 0)
     (⟨32, rfl⟩ : Odd 65) box99
   intro hp
   exact (by decide : ¬ Nat.Prime 65) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box101 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 63, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 63) (r := 0)
     (⟨31, rfl⟩ : Odd 63) box100
   intro hp
   exact (by decide : ¬ Nat.Prime 63) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box102 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩, ⟨61, 1, false⟩], 63, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (10499625, [1, 3, 5, 9, 15, 17, 25, 27, 51, 61, 75, 81, 85, 125, 135, 153, 183, 225, 255, 305, 375, 405, 425, 459, 549, 675, 765, 915, 1037, 1125, 1275, 1377, 1525, 1647, 2025, 2125, 2295, 2745, 3375, 3825, 4575, 4941, 5185, 6375, 6885, 7625]),
@@ -1939,16 +1737,12 @@ private theorem box102 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, fa
   · exact ⟨31, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box103 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 61, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 61) (r := 0)
     (⟨30, rfl⟩ : Odd 61) box101
   intro hp
   exact box102
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box104 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩, ⟨59, 1, false⟩], 61, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (6093225, [1, 5, 9, 15, 17, 25, 27, 45, 51, 75]),
@@ -1962,32 +1756,24 @@ private theorem box104 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, fa
   · exact ⟨30, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box105 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 59, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 59) (r := 0)
     (⟨29, rfl⟩ : Odd 59) box103
   intro hp
   exact box104
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box106 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 57, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 57) (r := 0)
     (⟨28, rfl⟩ : Odd 57) box105
   intro hp
   exact (by decide : ¬ Nat.Prime 57) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box107 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 55, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 55) (r := 0)
     (⟨27, rfl⟩ : Odd 55) box106
   intro hp
   exact (by decide : ¬ Nat.Prime 55) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box108 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩, ⟨53, 1, false⟩], 55, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (5473575, [3, 5, 9, 15, 17, 25, 27, 45, 51, 75, 81, 85, 135, 153, 159, 225, 243, 255, 265, 405, 425, 459, 675, 765, 795, 901, 1215, 1275, 1325, 1377, 2025, 2295, 2385, 2703]),
@@ -1999,32 +1785,24 @@ private theorem box108 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, fa
   · exact ⟨27, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box109 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 53, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 53) (r := 0)
     (⟨26, rfl⟩ : Odd 53) box107
   intro hp
   exact box108
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box110 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 51, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 51) (r := 0)
     (⟨25, rfl⟩ : Odd 51) box109
   intro hp
   exact (by decide : ¬ Nat.Prime 51) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box111 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 49, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 49) (r := 0)
     (⟨24, rfl⟩ : Odd 49) box110
   intro hp
   exact (by decide : ¬ Nat.Prime 49) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box112 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩, ⟨47, 1, false⟩], 49, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (1617975, [5, 9, 15, 17, 27, 45, 47, 51, 75, 81, 135, 141, 153, 225, 235, 255, 405, 423, 425, 675, 705, 765]),
@@ -2036,24 +1814,18 @@ private theorem box112 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, fa
   · exact ⟨24, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box113 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 47, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 47) (r := 0)
     (⟨23, rfl⟩ : Odd 47) box111
   intro hp
   exact box112
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box114 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 45, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 45) (r := 0)
     (⟨22, rfl⟩ : Odd 45) box113
   intro hp
   exact (by decide : ¬ Nat.Prime 45) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box115 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩, ⟨43, 1, false⟩], 45, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (1480275, [3, 5, 9, 15, 17, 25, 27, 43, 45, 51, 75, 81, 85, 129, 135, 153, 215, 225, 255, 387, 405, 425, 459, 645, 675, 765, 1075, 1161, 1275, 1377]),
@@ -2063,16 +1835,12 @@ private theorem box115 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, fa
   · exact ⟨22, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box116 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 43, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 43) (r := 0)
     (⟨21, rfl⟩ : Odd 43) box114
   intro hp
   exact box115
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box117 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩, ⟨41, 1, false⟩], 43, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (1411425, [1, 3, 5, 9, 15, 25, 27, 41, 45, 51, 75, 81, 123, 135, 153, 205, 225, 369, 405, 425, 459, 615, 675, 697, 765, 1025, 1107, 1275, 1845, 2025]),
@@ -2083,24 +1851,18 @@ private theorem box117 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, fa
   · exact ⟨21, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box118 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 41, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 41) (r := 0)
     (⟨20, rfl⟩ : Odd 41) box116
   intro hp
   exact box117
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box119 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 39, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 39) (r := 0)
     (⟨19, rfl⟩ : Odd 39) box118
   intro hp
   exact (by decide : ¬ Nat.Prime 39) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box120 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩, ⟨37, 1, false⟩], 39, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (1273725, [1, 3, 5, 9, 15, 17, 25, 27, 37, 45, 51, 75, 81, 85, 111, 135, 153, 185, 225, 255, 333, 405, 425, 459, 555, 629, 675, 765, 925, 999, 1275, 1377, 1665, 1887, 2025, 2295]),
@@ -2111,32 +1873,24 @@ private theorem box120 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, fa
   · exact ⟨19, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box121 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 37, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 37) (r := 0)
     (⟨18, rfl⟩ : Odd 37) box119
   intro hp
   exact box120
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box122 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 35, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 35) (r := 0)
     (⟨17, rfl⟩ : Odd 35) box121
   intro hp
   exact (by decide : ¬ Nat.Prime 35) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box123 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 33, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 33) (r := 0)
     (⟨16, rfl⟩ : Odd 33) box122
   intro hp
   exact (by decide : ¬ Nat.Prime 33) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box124 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩, ⟨31, 1, false⟩], 33, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (355725, [3, 5, 9, 15, 25, 27, 31, 45, 51, 75, 85, 93, 135, 153, 155, 255, 279, 425, 459, 465])] : List (ℕ × List ℕ)).lookup n).getD [])
@@ -2145,16 +1899,12 @@ private theorem box124 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, fa
   · exact ⟨16, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box125 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 31, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 31) (r := 0)
     (⟨15, rfl⟩ : Odd 31) box123
   intro hp
   exact box124
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box126 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩, ⟨29, 1, false⟩], 31, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (332775, [1, 3, 5, 9, 15, 17, 25, 27, 29, 45, 51, 75, 87, 135, 145, 153, 225, 255, 261, 425, 435, 459, 493, 675])] : List (ℕ × List ℕ)).lookup n).getD [])
@@ -2163,42 +1913,30 @@ private theorem box126 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, fa
   · exact ⟨15, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box127 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 29, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 29) (r := 0)
     (⟨14, rfl⟩ : Odd 29) box125
   intro hp
   exact box126
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box128 : (⟨[⟨3, 2, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 29, 1⟩ : Box).Closed := by
   exact close_split_slot (b := ⟨[⟨3, 2, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 29, 1⟩) (i := 0) (s := ⟨3, 2, false⟩) rfl rfl box12 box127
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box129 : (⟨[⟨3, 2, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩], 27, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 2, false⟩, ⟨5, 2, false⟩, ⟨17, 1, false⟩]) (p := 27) (r := 0)
     (⟨13, rfl⟩ : Odd 27) box128
   intro hp
   exact (by decide : ¬ Nat.Prime 27) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box130 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨17, 1, false⟩], 27, 1⟩ : Box).Closed := by
   exact close_split_slot (b := ⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨17, 1, false⟩], 27, 1⟩) (i := 1) (s := ⟨5, 1, false⟩) rfl rfl box11 box129
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box131 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨17, 1, false⟩], 25, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨17, 1, false⟩]) (p := 25) (r := 0)
     (⟨12, rfl⟩ : Odd 25) box130
   intro hp
   exact (by decide : ¬ Nat.Prime 25) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box132 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨17, 1, false⟩, ⟨23, 1, false⟩], 25, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (263925, [5, 9, 15, 23, 25, 27, 45, 51, 69, 75, 85, 115, 135, 207, 225, 255, 345, 391, 425, 459, 575, 621, 675, 765, 1035, 1173]),
@@ -2209,24 +1947,18 @@ private theorem box132 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨17, 1, fa
   · exact ⟨12, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box133 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨17, 1, false⟩], 23, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨17, 1, false⟩]) (p := 23) (r := 0)
     (⟨11, rfl⟩ : Odd 23) box131
   intro hp
   exact box132
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box134 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨17, 1, false⟩], 21, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨17, 1, false⟩]) (p := 21) (r := 0)
     (⟨10, rfl⟩ : Odd 21) box133
   intro hp
   exact (by decide : ¬ Nat.Prime 21) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box135 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨17, 1, false⟩, ⟨19, 1, false⟩], 21, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (218025, [3, 5, 15, 17, 19, 25, 45, 51, 57, 75, 85, 95, 135, 153, 225, 255, 285, 323, 425, 459, 475, 513, 675, 765, 855, 1275, 1425, 1615]),
@@ -2241,32 +1973,24 @@ private theorem box135 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨17, 1, fa
   · exact ⟨10, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box136 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨17, 1, false⟩], 19, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨17, 1, false⟩]) (p := 19) (r := 0)
     (⟨9, rfl⟩ : Odd 19) box134
   intro hp
   exact box135
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box137 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩], 17, 2⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 2, false⟩, ⟨5, 1, false⟩]) (p := 17) (r := 1)
     (⟨8, rfl⟩ : Odd 17) box10
   intro hp
   exact box136
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box138 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩], 15, 2⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 2, false⟩, ⟨5, 1, false⟩]) (p := 15) (r := 1)
     (⟨7, rfl⟩ : Odd 15) box137
   intro hp
   exact (by decide : ¬ Nat.Prime 15) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box139 : (⟨[⟨3, 2, false⟩, ⟨5, 1, true⟩, ⟨13, 1, false⟩], 27, 1⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (458055, [1, 5, 9, 13, 15, 27, 29, 39, 45, 65, 87, 117, 135, 145, 195, 243]),
@@ -2281,8 +2005,6 @@ private theorem box139 : (⟨[⟨3, 2, false⟩, ⟨5, 1, true⟩, ⟨13, 1, fal
   · exact ⟨13, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box140 : (⟨[⟨3, 2, true⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩], 29, 1⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (424125, [3, 5, 9, 13, 15, 25, 29, 39, 45, 75, 87, 117, 125, 145, 195, 225, 261, 325, 375, 377, 435, 585]),
@@ -2301,8 +2023,6 @@ private theorem box140 : (⟨[⟨3, 2, true⟩, ⟨5, 2, false⟩, ⟨13, 1, fal
   · exact ⟨14, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box141 : (⟨[⟨3, 3, true⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩], 99, 1⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (4431375, [5, 9, 15, 25, 27, 39, 45, 65, 101, 117, 125, 135, 195, 225, 303, 325, 351, 375, 505, 585, 675, 909, 975, 1125, 1313, 1515, 1625, 1755, 2525, 2727, 2925, 3375, 3939, 4875, 6565, 7575]),
@@ -2377,8 +2097,6 @@ private theorem box141 : (⟨[⟨3, 3, true⟩, ⟨5, 2, false⟩, ⟨13, 1, fal
   · exact ⟨49, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box142 : (⟨[⟨3, 3, true⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩, ⟨97, 1, false⟩], 99, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (4255875, [1, 3, 5, 13, 15, 27, 39, 45, 65, 75, 97, 117, 125, 135, 195, 225, 291, 325, 351, 375, 485, 585, 675, 873, 975, 1125, 1261, 1455, 1625, 2425, 2619, 2925, 3375, 3783, 4365, 4875, 6305, 7275]),
@@ -2388,40 +2106,30 @@ private theorem box142 : (⟨[⟨3, 3, true⟩, ⟨5, 2, false⟩, ⟨13, 1, fal
   · exact ⟨49, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box143 : (⟨[⟨3, 3, true⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩], 97, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, true⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩]) (p := 97) (r := 0)
     (⟨48, rfl⟩ : Odd 97) box141
   intro hp
   exact box142
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box144 : (⟨[⟨3, 3, true⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩], 95, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, true⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩]) (p := 95) (r := 0)
     (⟨47, rfl⟩ : Odd 95) box143
   intro hp
   exact (by decide : ¬ Nat.Prime 95) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box145 : (⟨[⟨3, 3, true⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩], 93, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, true⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩]) (p := 93) (r := 0)
     (⟨46, rfl⟩ : Odd 93) box144
   intro hp
   exact (by decide : ¬ Nat.Prime 93) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box146 : (⟨[⟨3, 3, true⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩], 91, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, true⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩]) (p := 91) (r := 0)
     (⟨45, rfl⟩ : Odd 91) box145
   intro hp
   exact (by decide : ¬ Nat.Prime 91) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box147 : (⟨[⟨3, 3, true⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩, ⟨89, 1, false⟩], 91, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (780975, [1, 5, 9, 13, 15, 25, 27, 39, 45, 65, 89, 117])] : List (ℕ × List ℕ)).lookup n).getD [])
@@ -2430,32 +2138,24 @@ private theorem box147 : (⟨[⟨3, 3, true⟩, ⟨5, 2, false⟩, ⟨13, 1, fal
   · exact ⟨45, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box148 : (⟨[⟨3, 3, true⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩], 89, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, true⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩]) (p := 89) (r := 0)
     (⟨44, rfl⟩ : Odd 89) box146
   intro hp
   exact box147
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box149 : (⟨[⟨3, 3, true⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩], 87, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, true⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩]) (p := 87) (r := 0)
     (⟨43, rfl⟩ : Odd 87) box148
   intro hp
   exact (by decide : ¬ Nat.Prime 87) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box150 : (⟨[⟨3, 3, true⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩], 85, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, true⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩]) (p := 85) (r := 0)
     (⟨42, rfl⟩ : Odd 85) box149
   intro hp
   exact (by decide : ¬ Nat.Prime 85) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box151 : (⟨[⟨3, 3, true⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩, ⟨83, 1, false⟩], 85, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (728325, [3, 5, 9, 13, 25, 27, 39, 65, 75, 83, 117, 135, 195, 225, 249, 325])] : List (ℕ × List ℕ)).lookup n).getD [])
@@ -2464,16 +2164,12 @@ private theorem box151 : (⟨[⟨3, 3, true⟩, ⟨5, 2, false⟩, ⟨13, 1, fal
   · exact ⟨42, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box152 : (⟨[⟨3, 3, true⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩], 83, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, true⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩]) (p := 83) (r := 0)
     (⟨41, rfl⟩ : Odd 83) box150
   intro hp
   exact box151
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box153 : (⟨[⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩], 83, 1⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (2553525, [3, 5, 9, 13, 15, 27, 39, 45, 65, 75, 81, 97, 117, 135, 195, 225, 291, 325, 351, 405, 485, 585, 675, 873, 975, 1053, 1261, 1455, 1755, 2425, 2619, 2925, 3783, 4365, 5265, 6305]),
@@ -2533,21 +2229,15 @@ private theorem box153 : (⟨[⟨3, 4, false⟩, ⟨5, 2, false⟩, ⟨13, 1, fa
   · exact ⟨41, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box154 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩], 83, 1⟩ : Box).Closed := by
   exact close_split_slot (b := ⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩], 83, 1⟩) (i := 0) (s := ⟨3, 3, false⟩) rfl rfl box152 box153
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box155 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩], 81, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩]) (p := 81) (r := 0)
     (⟨40, rfl⟩ : Odd 81) box154
   intro hp
   exact (by decide : ¬ Nat.Prime 81) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box156 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩, ⟨79, 1, false⟩], 81, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (693225, [5, 9, 13, 15, 25, 39, 45, 65, 75, 79, 117, 135, 195, 225, 237, 325, 351, 395])] : List (ℕ × List ℕ)).lookup n).getD [])
@@ -2556,32 +2246,24 @@ private theorem box156 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, fa
   · exact ⟨40, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box157 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩], 79, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩]) (p := 79) (r := 0)
     (⟨39, rfl⟩ : Odd 79) box155
   intro hp
   exact box156
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box158 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩], 77, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩]) (p := 77) (r := 0)
     (⟨38, rfl⟩ : Odd 77) box157
   intro hp
   exact (by decide : ¬ Nat.Prime 77) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box159 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩], 75, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩]) (p := 75) (r := 0)
     (⟨37, rfl⟩ : Odd 75) box158
   intro hp
   exact (by decide : ¬ Nat.Prime 75) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box160 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩, ⟨73, 1, false⟩], 75, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (640575, [5, 9, 13, 15, 25, 27, 39, 45, 65, 73, 117, 135, 195, 219, 225, 325, 351, 365, 585, 657])] : List (ℕ × List ℕ)).lookup n).getD [])
@@ -2590,16 +2272,12 @@ private theorem box160 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, fa
   · exact ⟨37, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box161 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩], 73, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩]) (p := 73) (r := 0)
     (⟨36, rfl⟩ : Odd 73) box159
   intro hp
   exact box160
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box162 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩, ⟨71, 1, false⟩], 73, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (623025, [1, 3, 5, 9, 15, 25, 27, 39, 45, 65, 71, 75, 117, 135, 195, 213, 225, 351, 355, 585, 639, 675])] : List (ℕ × List ℕ)).lookup n).getD [])
@@ -2608,24 +2286,18 @@ private theorem box162 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, fa
   · exact ⟨36, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box163 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩], 71, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩]) (p := 71) (r := 0)
     (⟨35, rfl⟩ : Odd 71) box161
   intro hp
   exact box162
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box164 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩], 69, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩]) (p := 69) (r := 0)
     (⟨34, rfl⟩ : Odd 69) box163
   intro hp
   exact (by decide : ¬ Nat.Prime 69) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box165 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩, ⟨67, 1, false⟩], 69, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (587925, [3, 5, 9, 13, 15, 27, 39, 45, 65, 67, 75, 117, 135, 195, 201, 225, 325, 335, 585, 603, 675, 871])] : List (ℕ × List ℕ)).lookup n).getD [])
@@ -2634,32 +2306,24 @@ private theorem box165 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, fa
   · exact ⟨34, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box166 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩], 67, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩]) (p := 67) (r := 0)
     (⟨33, rfl⟩ : Odd 67) box164
   intro hp
   exact box165
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box167 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩], 65, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩]) (p := 65) (r := 0)
     (⟨32, rfl⟩ : Odd 65) box166
   intro hp
   exact (by decide : ¬ Nat.Prime 65) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box168 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩], 63, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩]) (p := 63) (r := 0)
     (⟨31, rfl⟩ : Odd 63) box167
   intro hp
   exact (by decide : ¬ Nat.Prime 63) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box169 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩, ⟨61, 1, false⟩], 63, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (535275, [3, 5, 9, 13, 15, 27, 39, 45, 61, 65, 75, 117, 135, 183, 195, 225, 305, 325, 351, 549, 585, 675, 793, 975])] : List (ℕ × List ℕ)).lookup n).getD [])
@@ -2668,16 +2332,12 @@ private theorem box169 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, fa
   · exact ⟨31, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box170 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩], 61, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩]) (p := 61) (r := 0)
     (⟨30, rfl⟩ : Odd 61) box168
   intro hp
   exact box169
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box171 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩, ⟨59, 1, false⟩], 61, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (517725, [3, 5, 9, 13, 15, 25, 27, 39, 45, 59, 65, 75, 135, 177, 195, 225, 295, 325, 531, 585, 675, 767, 885, 975])] : List (ℕ × List ℕ)).lookup n).getD [])
@@ -2686,32 +2346,24 @@ private theorem box171 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, fa
   · exact ⟨30, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box172 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩], 59, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩]) (p := 59) (r := 0)
     (⟨29, rfl⟩ : Odd 59) box170
   intro hp
   exact box171
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box173 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩], 57, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩]) (p := 57) (r := 0)
     (⟨28, rfl⟩ : Odd 57) box172
   intro hp
   exact (by decide : ¬ Nat.Prime 57) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box174 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩], 55, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩]) (p := 55) (r := 0)
     (⟨27, rfl⟩ : Odd 55) box173
   intro hp
   exact (by decide : ¬ Nat.Prime 55) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box175 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩, ⟨53, 1, false⟩], 55, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (465075, [1, 3, 5, 9, 13, 15, 25, 39, 45, 53, 65, 75, 117, 135, 159, 195, 225, 265, 325, 477, 585, 675, 689, 795, 975, 1325])] : List (ℕ × List ℕ)).lookup n).getD [])
@@ -2720,32 +2372,24 @@ private theorem box175 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, fa
   · exact ⟨27, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box176 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩], 53, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩]) (p := 53) (r := 0)
     (⟨26, rfl⟩ : Odd 53) box174
   intro hp
   exact box175
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box177 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩], 51, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩]) (p := 51) (r := 0)
     (⟨25, rfl⟩ : Odd 51) box176
   intro hp
   exact (by decide : ¬ Nat.Prime 51) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box178 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩], 49, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩]) (p := 49) (r := 0)
     (⟨24, rfl⟩ : Odd 49) box177
   intro hp
   exact (by decide : ¬ Nat.Prime 49) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box179 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩, ⟨47, 1, false⟩], 49, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (412425, [3, 9, 13, 15, 25, 27, 39, 45, 47, 65, 117, 135, 141, 195, 225, 235, 325, 351, 423, 585, 611, 675, 705, 975, 1175, 1269])] : List (ℕ × List ℕ)).lookup n).getD [])
@@ -2754,24 +2398,18 @@ private theorem box179 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, fa
   · exact ⟨24, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box180 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩], 47, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩]) (p := 47) (r := 0)
     (⟨23, rfl⟩ : Odd 47) box178
   intro hp
   exact box179
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box181 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩], 45, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩]) (p := 45) (r := 0)
     (⟨22, rfl⟩ : Odd 45) box180
   intro hp
   exact (by decide : ¬ Nat.Prime 45) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box182 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩, ⟨43, 1, false⟩], 45, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (377325, [3, 9, 13, 25, 27, 39, 43, 45, 65, 75, 117, 129, 135, 195, 215, 225, 325, 351, 387, 559, 645, 675, 975, 1075, 1161, 1677])] : List (ℕ × List ℕ)).lookup n).getD [])
@@ -2780,16 +2418,12 @@ private theorem box182 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, fa
   · exact ⟨22, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box183 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩], 43, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩]) (p := 43) (r := 0)
     (⟨21, rfl⟩ : Odd 43) box181
   intro hp
   exact box182
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box184 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩, ⟨41, 1, false⟩], 43, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (359775, [3, 9, 13, 15, 25, 39, 41, 45, 65, 117, 123, 135, 195, 205, 225, 325, 351, 369, 533, 585, 615, 675, 975, 1025, 1107, 1755])] : List (ℕ × List ℕ)).lookup n).getD [])
@@ -2798,24 +2432,18 @@ private theorem box184 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, fa
   · exact ⟨21, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box185 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩], 41, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩]) (p := 41) (r := 0)
     (⟨20, rfl⟩ : Odd 41) box183
   intro hp
   exact box184
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box186 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩], 39, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩]) (p := 39) (r := 0)
     (⟨19, rfl⟩ : Odd 39) box185
   intro hp
   exact (by decide : ¬ Nat.Prime 39) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box187 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩, ⟨37, 1, false⟩], 39, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (324675, [1, 3, 5, 13, 15, 25, 27, 37, 39, 45, 65, 111, 117, 135, 185, 195, 325, 333, 351, 481, 555, 585, 675, 925, 975, 999, 1443, 1665])] : List (ℕ × List ℕ)).lookup n).getD [])
@@ -2824,32 +2452,24 @@ private theorem box187 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, fa
   · exact ⟨19, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box188 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩], 37, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩]) (p := 37) (r := 0)
     (⟨18, rfl⟩ : Odd 37) box186
   intro hp
   exact box187
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box189 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩], 35, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩]) (p := 35) (r := 0)
     (⟨17, rfl⟩ : Odd 35) box188
   intro hp
   exact (by decide : ¬ Nat.Prime 35) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box190 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩], 33, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩]) (p := 33) (r := 0)
     (⟨16, rfl⟩ : Odd 33) box189
   intro hp
   exact (by decide : ¬ Nat.Prime 33) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box191 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩, ⟨31, 1, false⟩], 33, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (272025, [5, 9, 15, 25, 27, 31, 39, 45, 65, 93, 117, 135, 155, 195, 225, 279, 325, 351, 403, 465, 585, 675, 775, 837, 975, 1209, 1395, 2015])] : List (ℕ × List ℕ)).lookup n).getD [])
@@ -2858,16 +2478,12 @@ private theorem box191 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, fa
   · exact ⟨16, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box192 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩], 31, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩]) (p := 31) (r := 0)
     (⟨15, rfl⟩ : Odd 31) box190
   intro hp
   exact box191
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box193 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩, ⟨29, 1, false⟩], 31, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (254475, [1, 3, 5, 9, 13, 15, 25, 27, 29, 39, 65, 75, 87, 117, 135, 195, 225, 261, 325, 351, 377, 435, 585, 675, 725, 975, 1131, 1305, 1755, 1885])] : List (ℕ × List ℕ)).lookup n).getD [])
@@ -2876,42 +2492,30 @@ private theorem box193 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, fa
   · exact ⟨15, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box194 : (⟨[⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩], 29, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 3, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩]) (p := 29) (r := 0)
     (⟨14, rfl⟩ : Odd 29) box192
   intro hp
   exact box193
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box195 : (⟨[⟨3, 2, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩], 29, 1⟩ : Box).Closed := by
   exact close_split_slot (b := ⟨[⟨3, 2, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩], 29, 1⟩) (i := 0) (s := ⟨3, 2, false⟩) rfl rfl box140 box194
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box196 : (⟨[⟨3, 2, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩], 27, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 2, false⟩, ⟨5, 2, false⟩, ⟨13, 1, false⟩]) (p := 27) (r := 0)
     (⟨13, rfl⟩ : Odd 27) box195
   intro hp
   exact (by decide : ¬ Nat.Prime 27) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box197 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨13, 1, false⟩], 27, 1⟩ : Box).Closed := by
   exact close_split_slot (b := ⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨13, 1, false⟩], 27, 1⟩) (i := 1) (s := ⟨5, 1, false⟩) rfl rfl box139 box196
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box198 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨13, 1, false⟩], 25, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨13, 1, false⟩]) (p := 25) (r := 0)
     (⟨12, rfl⟩ : Odd 25) box197
   intro hp
   exact (by decide : ¬ Nat.Prime 25) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box199 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨13, 1, false⟩, ⟨23, 1, false⟩], 25, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (67275, [3, 5, 9, 13, 15, 23, 25, 39, 65, 69, 75, 115, 195, 207]),
@@ -2923,24 +2527,18 @@ private theorem box199 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨13, 1, fa
   · exact ⟨12, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box200 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨13, 1, false⟩], 23, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨13, 1, false⟩]) (p := 23) (r := 0)
     (⟨11, rfl⟩ : Odd 23) box198
   intro hp
   exact box199
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box201 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨13, 1, false⟩], 21, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨13, 1, false⟩]) (p := 21) (r := 0)
     (⟨10, rfl⟩ : Odd 21) box200
   intro hp
   exact (by decide : ¬ Nat.Prime 21) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box202 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨13, 1, false⟩, ⟨19, 1, false⟩], 21, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (33345, [1, 3, 5, 9, 13, 15, 19, 27, 39, 45, 57, 65, 95, 117]),
@@ -2950,16 +2548,12 @@ private theorem box202 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨13, 1, fa
   · exact ⟨10, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box203 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨13, 1, false⟩], 19, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨13, 1, false⟩]) (p := 19) (r := 0)
     (⟨9, rfl⟩ : Odd 19) box201
   intro hp
   exact box202
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box204 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨13, 1, false⟩, ⟨17, 1, false⟩], 19, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (29835, [1, 5, 13, 15, 17, 27, 39, 45, 51, 65, 85, 117, 135, 195]),
@@ -2969,32 +2563,24 @@ private theorem box204 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨13, 1, fa
   · exact ⟨9, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box205 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨13, 1, false⟩], 17, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨13, 1, false⟩]) (p := 17) (r := 0)
     (⟨8, rfl⟩ : Odd 17) box203
   intro hp
   exact box204
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box206 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨13, 1, false⟩], 15, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨13, 1, false⟩]) (p := 15) (r := 0)
     (⟨7, rfl⟩ : Odd 15) box205
   intro hp
   exact (by decide : ¬ Nat.Prime 15) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box207 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩], 13, 2⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 2, false⟩, ⟨5, 1, false⟩]) (p := 13) (r := 1)
     (⟨6, rfl⟩ : Odd 13) box138
   intro hp
   exact box206
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box208 : (⟨[⟨3, 2, false⟩, ⟨5, 1, true⟩, ⟨11, 1, false⟩], 27, 1⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (43065, [1, 3, 9, 11, 15, 27, 29, 33, 55, 87]),
@@ -3033,8 +2619,6 @@ private theorem box208 : (⟨[⟨3, 2, false⟩, ⟨5, 1, true⟩, ⟨11, 1, fal
   · exact ⟨13, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box209 : (⟨[⟨3, 2, false⟩, ⟨5, 2, false⟩, ⟨11, 1, false⟩], 27, 1⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (71775, [1, 3, 5, 9, 11, 15, 25, 29, 45, 55, 75, 87, 99, 145, 165, 225, 261, 275]),
@@ -3081,21 +2665,15 @@ private theorem box209 : (⟨[⟨3, 2, false⟩, ⟨5, 2, false⟩, ⟨11, 1, fa
   · exact ⟨13, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box210 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨11, 1, false⟩], 27, 1⟩ : Box).Closed := by
   exact close_split_slot (b := ⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨11, 1, false⟩], 27, 1⟩) (i := 1) (s := ⟨5, 1, false⟩) rfl rfl box208 box209
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box211 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨11, 1, false⟩], 25, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨11, 1, false⟩]) (p := 25) (r := 0)
     (⟨12, rfl⟩ : Odd 25) box210
   intro hp
   exact (by decide : ¬ Nat.Prime 25) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box212 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨11, 1, false⟩, ⟨23, 1, false⟩], 25, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (34155, [1, 3, 5, 9, 11, 15, 23, 27, 33, 45, 55, 69, 99, 115, 135, 165]),
@@ -3105,24 +2683,18 @@ private theorem box212 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨11, 1, fa
   · exact ⟨12, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box213 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨11, 1, false⟩], 23, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨11, 1, false⟩]) (p := 23) (r := 0)
     (⟨11, rfl⟩ : Odd 23) box211
   intro hp
   exact box212
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box214 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨11, 1, false⟩], 21, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨11, 1, false⟩]) (p := 21) (r := 0)
     (⟨10, rfl⟩ : Odd 21) box213
   intro hp
   exact (by decide : ¬ Nat.Prime 21) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box215 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨11, 1, false⟩, ⟨19, 1, false⟩], 21, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (28215, [1, 5, 9, 11, 15, 19, 27, 33, 45, 55, 95, 99, 135, 165, 171, 285]),
@@ -3133,16 +2705,12 @@ private theorem box215 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨11, 1, fa
   · exact ⟨10, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box216 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨11, 1, false⟩], 19, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨11, 1, false⟩]) (p := 19) (r := 0)
     (⟨9, rfl⟩ : Odd 19) box214
   intro hp
   exact box215
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box217 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨11, 1, false⟩, ⟨17, 1, false⟩], 19, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (8415, [1, 3, 5, 9])] : List (ℕ × List ℕ)).lookup n).getD [])
@@ -3151,24 +2719,18 @@ private theorem box217 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨11, 1, fa
   · exact ⟨9, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box218 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨11, 1, false⟩], 17, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨11, 1, false⟩]) (p := 17) (r := 0)
     (⟨8, rfl⟩ : Odd 17) box216
   intro hp
   exact box217
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box219 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨11, 1, false⟩], 15, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨11, 1, false⟩]) (p := 15) (r := 0)
     (⟨7, rfl⟩ : Odd 15) box218
   intro hp
   exact (by decide : ¬ Nat.Prime 15) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box220 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨11, 1, false⟩, ⟨13, 1, false⟩], 15, 0⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (6435, [1, 3, 9, 11, 13, 15, 33, 39, 45, 65])] : List (ℕ × List ℕ)).lookup n).getD [])
@@ -3177,32 +2739,24 @@ private theorem box220 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨11, 1, fa
   · exact ⟨7, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box221 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨11, 1, false⟩], 13, 1⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨11, 1, false⟩]) (p := 13) (r := 0)
     (⟨6, rfl⟩ : Odd 13) box219
   intro hp
   exact box220
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box222 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩], 11, 2⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 2, false⟩, ⟨5, 1, false⟩]) (p := 11) (r := 1)
     (⟨5, rfl⟩ : Odd 11) box207
   intro hp
   exact box221
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box223 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩], 9, 2⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 2, false⟩, ⟨5, 1, false⟩]) (p := 9) (r := 1)
     (⟨4, rfl⟩ : Odd 9) box222
   intro hp
   exact (by decide : ¬ Nat.Prime 9) hp |>.elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box224 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨7, 1, false⟩], 9, 1⟩ : Box).Closed := by
   apply replay_closes (witness := fun n => (([
     (3465, [1, 3, 7, 9, 11, 15, 33, 35, 45, 55, 63, 77, 99, 105]),
@@ -3233,16 +2787,12 @@ private theorem box224 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩, ⟨7, 1, fal
   · exact ⟨4, rfl⟩
   · decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box225 : (⟨[⟨3, 2, false⟩, ⟨5, 1, false⟩], 7, 2⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 2, false⟩, ⟨5, 1, false⟩]) (p := 7) (r := 1)
     (⟨3, rfl⟩ : Odd 7) box223
   intro hp
   exact box224
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem box226 : (⟨[⟨3, 2, false⟩], 5, 3⟩ : Box).Closed := by
   apply close_split_next (ss := [⟨3, 2, false⟩]) (p := 5) (r := 2)
     (⟨2, rfl⟩ : Odd 5) box7
@@ -3350,8 +2900,6 @@ private theorem represented_of_mem_subsetSums {ds : List ℕ} (hd : ds.Nodup) {x
 private def Covers (ds : List ℕ) (lo hi : ℕ) : Prop :=
   ∀ x, lo ≤ x → x ≤ hi → ∃ s ⊆ ds.toFinset, ∑ d ∈ s, d = x
 
-set_option maxRecDepth 2000 in
-set_option maxHeartbeats 0 in
 private theorem seedCheck : ∀ i : Fin 27, 12 + i.val ∈ subsetSums seedDivisors := by
   decide +kernel
 
@@ -3428,8 +2976,6 @@ private theorem increasing_pairwise {ds : List ℕ} (h : increasing ds = true) :
       · exact h.1
       · exact h.1.trans ((List.pairwise_cons.mp hpw).1 c hc)
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private theorem divisorChecks :
     increasing (seedDivisors ++ tailDivisors) = true ∧
     (seedDivisors ++ tailDivisors).all (fun d => decide (d ∣ base ∧ d < base)) = true ∧
@@ -3468,7 +3014,6 @@ private theorem baseCoprime {q : ℕ} (hq : q.Prime) (hql : 1000000 ≤ q) :
   · have h := Nat.le_of_dvd (by decide : 0 < 233) hd
     omega
 
-set_option maxRecDepth 5000 in
 private theorem sigmaBase : sigma 1 base = 4602062967840 := by
   have h1 : Nat.Coprime (3^7 * 5^6 * 17^2) 233 := by decide
   have h2 : Nat.Coprime (3^7 * 5^6) (17^2) := by decide
@@ -3608,8 +3153,6 @@ private theorem exponentBound {p e k : ℕ} (hp : 0 < p)
   by_contra! h
   exact (not_le_of_gt he) (hlim.trans (Nat.pow_le_pow_right hp h))
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 0 in
 private theorem prefixExponents (u v w x : ℕ) (hu : 0 < u) (hv : 0 < v)
     (hw : 0 < w) (hx : 0 < x)
     (hsmall : prefixNumber u v w x < 10^15)
@@ -3983,7 +3526,6 @@ private theorem prefixExponents (u v w x : ℕ) (hu : 0 < u) (hv : 0 < v)
     have hb : 10^15 ≤ prefixNumber 1 1 1 6 := by norm_num [prefixNumber]
     exact False.elim ((not_le_of_gt hsmall) (hb.trans hmono))
 
-set_option maxRecDepth 6000 in
 private theorem sigmaPrefix (u v w x : ℕ) :
     sigma 1 (prefixNumber u v w x) = geom 3 u * geom 5 v * geom 17 w * geom 233 x := by
   have c35 : (3 : ℕ).Coprime 5 := by decide

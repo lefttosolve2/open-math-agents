@@ -1,7 +1,8 @@
 import OMAReductions.R_opg_4_flow_conjecture_R1
 import Mathlib
+set_option maxHeartbeats 0 in
+section
 
--- Credit: @Squee451
 
 /-!
 # Nowhere-Zero 4-Flows on Bridgeless Multigraphs of Order at Most 9 (`opg-4-flow-conjecture.R1.H1`)
@@ -1499,7 +1500,6 @@ def lookupWitness (n D k code : ℕ) : List (ℕ × ℕ) × List (ℕ × ℕ) :=
     if code == 1023 then ([(0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (0, 6), (1, 8), (2, 8), (3, 7), (4, 7), (5, 7), (6, 7)], [(0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (0, 6), (1, 7), (2, 7), (3, 8), (4, 8), (5, 8), (6, 8)]) else ([], [])
   | _, _, _ => ([], [])
 
-
 def pairMemSym (ps : List (ℕ × ℕ)) (u v : ℕ) : Bool :=
   if u < v then decide ((u, v) ∈ ps)
   else if v < u then decide ((v, u) ∈ ps)
@@ -1574,9 +1574,6 @@ private lemma checkTriple_8_3_2 : checkAllConfigs 8 3 2 = true := by decide
 private lemma checkTriple_8_4_2 : checkAllConfigs 8 4 2 = true := by decide
 private lemma checkTriple_8_4_3 : checkAllConfigs 8 4 3 = true := by decide
 private lemma checkTriple_8_5_2 : checkAllConfigs 8 5 2 = true := by decide
-private lemma checkTriple_9_4_2_p0_0 : (List.map (fun x => [false, false, true, true] :: x) (List.map (fun x => [false, false, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, false, true, true] ≤ bCode y)) [[false, false, true, true], [false, true, true, true], [true, false, true, true]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_2_p0_3 : (List.map (fun x => [false, false, true, true] :: x) (List.map (fun x => [false, true, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, true, true, true] ≤ bCode y)) [[false, false, true, true], [false, true, true, true], [true, false, true, true]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_2_p0_6 : (List.map (fun x => [false, false, true, true] :: x) (List.map (fun x => [true, false, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, false, true, true] ≤ bCode y)) [[false, false, true, true], [false, true, true, true], [true, false, true, true]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
 private lemma checkTriple_9_4_2_h0 : checkHead 9 4 2 [false, false, true, true] = true := by
   unfold checkHead
   have hfilt : (checkPool 9 4).filter (fun y => decide (bCode [false, false, true, true] ≤ bCode y)) = [[false, false, true, true], [false, true, true, true], [true, false, true, true]] := by decide
@@ -1585,15 +1582,7 @@ private lemma checkTriple_9_4_2_h0 : checkHead 9 4 2 [false, false, true, true] 
   apply all_flatMap_eq_true
   intro y hy
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hy
-  rcases hy with rfl | rfl | rfl
-  · exact checkTriple_9_4_2_p0_0
-  · exact checkTriple_9_4_2_p0_3
-  · exact checkTriple_9_4_2_p0_6
-private lemma checkTriple_9_4_2_p1_0 : (List.map (fun x => [false, true, false, true] :: x) (List.map (fun x => [false, false, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, false, true, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, true], [true, false, true, true], [true, true, false, true]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_2_p1_1 : (List.map (fun x => [false, true, false, true] :: x) (List.map (fun x => [false, true, false, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, true, false, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, true], [true, false, true, true], [true, true, false, true]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_2_p1_3 : (List.map (fun x => [false, true, false, true] :: x) (List.map (fun x => [false, true, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, true, true, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, true], [true, false, true, true], [true, true, false, true]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_2_p1_6 : (List.map (fun x => [false, true, false, true] :: x) (List.map (fun x => [true, false, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, false, true, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, true], [true, false, true, true], [true, true, false, true]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_2_p1_8 : (List.map (fun x => [false, true, false, true] :: x) (List.map (fun x => [true, true, false, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, true, false, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, true], [true, false, true, true], [true, true, false, true]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
+  rcases hy with rfl | rfl | rfl <;> decide
 private lemma checkTriple_9_4_2_h1 : checkHead 9 4 2 [false, true, false, true] = true := by
   unfold checkHead
   have hfilt : (checkPool 9 4).filter (fun y => decide (bCode [false, true, false, true] ≤ bCode y)) = [[false, false, true, true], [false, true, false, true], [false, true, true, true], [true, false, true, true], [true, true, false, true]] := by decide
@@ -1602,20 +1591,7 @@ private lemma checkTriple_9_4_2_h1 : checkHead 9 4 2 [false, true, false, true] 
   apply all_flatMap_eq_true
   intro y hy
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hy
-  rcases hy with rfl | rfl | rfl | rfl | rfl
-  · exact checkTriple_9_4_2_p1_0
-  · exact checkTriple_9_4_2_p1_1
-  · exact checkTriple_9_4_2_p1_3
-  · exact checkTriple_9_4_2_p1_6
-  · exact checkTriple_9_4_2_p1_8
-private lemma checkTriple_9_4_2_p2_0 : (List.map (fun x => [false, true, true, false] :: x) (List.map (fun x => [false, false, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, false, true, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, true], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_2_p2_1 : (List.map (fun x => [false, true, true, false] :: x) (List.map (fun x => [false, true, false, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, true, false, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, true], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_2_p2_2 : (List.map (fun x => [false, true, true, false] :: x) (List.map (fun x => [false, true, true, false] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, true, true, false] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, true], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_2_p2_3 : (List.map (fun x => [false, true, true, false] :: x) (List.map (fun x => [false, true, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, true, true, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, true], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_2_p2_4 : (List.map (fun x => [false, true, true, false] :: x) (List.map (fun x => [true, false, false, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, false, false, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, true], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_2_p2_6 : (List.map (fun x => [false, true, true, false] :: x) (List.map (fun x => [true, false, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, false, true, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, true], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_2_p2_8 : (List.map (fun x => [false, true, true, false] :: x) (List.map (fun x => [true, true, false, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, true, false, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, true], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_2_p2_9 : (List.map (fun x => [false, true, true, false] :: x) (List.map (fun x => [true, true, true, false] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, true, true, false] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, true], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
+  rcases hy with rfl | rfl | rfl | rfl | rfl <;> decide
 private lemma checkTriple_9_4_2_h2 : checkHead 9 4 2 [false, true, true, false] = true := by
   unfold checkHead
   have hfilt : (checkPool 9 4).filter (fun y => decide (bCode [false, true, true, false] ≤ bCode y)) = [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, true], [true, true, false, true], [true, true, true, false]] := by decide
@@ -1624,16 +1600,7 @@ private lemma checkTriple_9_4_2_h2 : checkHead 9 4 2 [false, true, true, false] 
   apply all_flatMap_eq_true
   intro y hy
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hy
-  rcases hy with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact checkTriple_9_4_2_p2_0
-  · exact checkTriple_9_4_2_p2_1
-  · exact checkTriple_9_4_2_p2_2
-  · exact checkTriple_9_4_2_p2_3
-  · exact checkTriple_9_4_2_p2_4
-  · exact checkTriple_9_4_2_p2_6
-  · exact checkTriple_9_4_2_p2_8
-  · exact checkTriple_9_4_2_p2_9
-private lemma checkTriple_9_4_2_p3_3 : (List.map (fun x => [false, true, true, true] :: x) (List.map (fun x => [false, true, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, true, true, true] ≤ bCode y)) [[false, true, true, true]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
+  rcases hy with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 private lemma checkTriple_9_4_2_h3 : checkHead 9 4 2 [false, true, true, true] = true := by
   unfold checkHead
   have hfilt : (checkPool 9 4).filter (fun y => decide (bCode [false, true, true, true] ≤ bCode y)) = [[false, true, true, true]] := by decide
@@ -1642,14 +1609,7 @@ private lemma checkTriple_9_4_2_h3 : checkHead 9 4 2 [false, true, true, true] =
   apply all_flatMap_eq_true
   intro y hy
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hy
-  rcases hy with rfl
-  · exact checkTriple_9_4_2_p3_3
-private lemma checkTriple_9_4_2_p4_0 : (List.map (fun x => [true, false, false, true] :: x) (List.map (fun x => [false, false, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, false, true, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, true], [true, false, false, true], [true, false, true, true], [true, true, false, true]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_2_p4_1 : (List.map (fun x => [true, false, false, true] :: x) (List.map (fun x => [false, true, false, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, true, false, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, true], [true, false, false, true], [true, false, true, true], [true, true, false, true]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_2_p4_3 : (List.map (fun x => [true, false, false, true] :: x) (List.map (fun x => [false, true, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, true, true, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, true], [true, false, false, true], [true, false, true, true], [true, true, false, true]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_2_p4_4 : (List.map (fun x => [true, false, false, true] :: x) (List.map (fun x => [true, false, false, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, false, false, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, true], [true, false, false, true], [true, false, true, true], [true, true, false, true]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_2_p4_6 : (List.map (fun x => [true, false, false, true] :: x) (List.map (fun x => [true, false, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, false, true, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, true], [true, false, false, true], [true, false, true, true], [true, true, false, true]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_2_p4_8 : (List.map (fun x => [true, false, false, true] :: x) (List.map (fun x => [true, true, false, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, true, false, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, true], [true, false, false, true], [true, false, true, true], [true, true, false, true]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
+  rcases hy with rfl <;> decide
 private lemma checkTriple_9_4_2_h4 : checkHead 9 4 2 [true, false, false, true] = true := by
   unfold checkHead
   have hfilt : (checkPool 9 4).filter (fun y => decide (bCode [true, false, false, true] ≤ bCode y)) = [[false, false, true, true], [false, true, false, true], [false, true, true, true], [true, false, false, true], [true, false, true, true], [true, true, false, true]] := by decide
@@ -1658,22 +1618,7 @@ private lemma checkTriple_9_4_2_h4 : checkHead 9 4 2 [true, false, false, true] 
   apply all_flatMap_eq_true
   intro y hy
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hy
-  rcases hy with rfl | rfl | rfl | rfl | rfl | rfl
-  · exact checkTriple_9_4_2_p4_0
-  · exact checkTriple_9_4_2_p4_1
-  · exact checkTriple_9_4_2_p4_3
-  · exact checkTriple_9_4_2_p4_4
-  · exact checkTriple_9_4_2_p4_6
-  · exact checkTriple_9_4_2_p4_8
-private lemma checkTriple_9_4_2_p5_0 : (List.map (fun x => [true, false, true, false] :: x) (List.map (fun x => [false, false, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, false, true, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, false], [true, false, true, true], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_2_p5_1 : (List.map (fun x => [true, false, true, false] :: x) (List.map (fun x => [false, true, false, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, true, false, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, false], [true, false, true, true], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_2_p5_2 : (List.map (fun x => [true, false, true, false] :: x) (List.map (fun x => [false, true, true, false] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, true, true, false] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, false], [true, false, true, true], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_2_p5_3 : (List.map (fun x => [true, false, true, false] :: x) (List.map (fun x => [false, true, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, true, true, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, false], [true, false, true, true], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_2_p5_4 : (List.map (fun x => [true, false, true, false] :: x) (List.map (fun x => [true, false, false, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, false, false, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, false], [true, false, true, true], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_2_p5_5 : (List.map (fun x => [true, false, true, false] :: x) (List.map (fun x => [true, false, true, false] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, false, true, false] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, false], [true, false, true, true], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_2_p5_6 : (List.map (fun x => [true, false, true, false] :: x) (List.map (fun x => [true, false, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, false, true, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, false], [true, false, true, true], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_2_p5_8 : (List.map (fun x => [true, false, true, false] :: x) (List.map (fun x => [true, true, false, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, true, false, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, false], [true, false, true, true], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_2_p5_9 : (List.map (fun x => [true, false, true, false] :: x) (List.map (fun x => [true, true, true, false] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, true, true, false] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, false], [true, false, true, true], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
+  rcases hy with rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 private lemma checkTriple_9_4_2_h5 : checkHead 9 4 2 [true, false, true, false] = true := by
   unfold checkHead
   have hfilt : (checkPool 9 4).filter (fun y => decide (bCode [true, false, true, false] ≤ bCode y)) = [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, false], [true, false, true, true], [true, true, false, true], [true, true, true, false]] := by decide
@@ -1682,18 +1627,7 @@ private lemma checkTriple_9_4_2_h5 : checkHead 9 4 2 [true, false, true, false] 
   apply all_flatMap_eq_true
   intro y hy
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hy
-  rcases hy with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact checkTriple_9_4_2_p5_0
-  · exact checkTriple_9_4_2_p5_1
-  · exact checkTriple_9_4_2_p5_2
-  · exact checkTriple_9_4_2_p5_3
-  · exact checkTriple_9_4_2_p5_4
-  · exact checkTriple_9_4_2_p5_5
-  · exact checkTriple_9_4_2_p5_6
-  · exact checkTriple_9_4_2_p5_8
-  · exact checkTriple_9_4_2_p5_9
-private lemma checkTriple_9_4_2_p6_3 : (List.map (fun x => [true, false, true, true] :: x) (List.map (fun x => [false, true, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, true, true, true] ≤ bCode y)) [[false, true, true, true], [true, false, true, true]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_2_p6_6 : (List.map (fun x => [true, false, true, true] :: x) (List.map (fun x => [true, false, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, false, true, true] ≤ bCode y)) [[false, true, true, true], [true, false, true, true]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
+  rcases hy with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 private lemma checkTriple_9_4_2_h6 : checkHead 9 4 2 [true, false, true, true] = true := by
   unfold checkHead
   have hfilt : (checkPool 9 4).filter (fun y => decide (bCode [true, false, true, true] ≤ bCode y)) = [[false, true, true, true], [true, false, true, true]] := by decide
@@ -1702,19 +1636,7 @@ private lemma checkTriple_9_4_2_h6 : checkHead 9 4 2 [true, false, true, true] =
   apply all_flatMap_eq_true
   intro y hy
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hy
-  rcases hy with rfl | rfl
-  · exact checkTriple_9_4_2_p6_3
-  · exact checkTriple_9_4_2_p6_6
-private lemma checkTriple_9_4_2_p7_0 : (List.map (fun x => [true, true, false, false] :: x) (List.map (fun x => [false, false, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, false, true, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, false], [true, false, true, true], [true, true, false, false], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_2_p7_1 : (List.map (fun x => [true, true, false, false] :: x) (List.map (fun x => [false, true, false, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, true, false, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, false], [true, false, true, true], [true, true, false, false], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_2_p7_2 : (List.map (fun x => [true, true, false, false] :: x) (List.map (fun x => [false, true, true, false] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, true, true, false] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, false], [true, false, true, true], [true, true, false, false], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_2_p7_3 : (List.map (fun x => [true, true, false, false] :: x) (List.map (fun x => [false, true, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, true, true, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, false], [true, false, true, true], [true, true, false, false], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_2_p7_4 : (List.map (fun x => [true, true, false, false] :: x) (List.map (fun x => [true, false, false, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, false, false, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, false], [true, false, true, true], [true, true, false, false], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_2_p7_5 : (List.map (fun x => [true, true, false, false] :: x) (List.map (fun x => [true, false, true, false] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, false, true, false] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, false], [true, false, true, true], [true, true, false, false], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_2_p7_6 : (List.map (fun x => [true, true, false, false] :: x) (List.map (fun x => [true, false, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, false, true, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, false], [true, false, true, true], [true, true, false, false], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_2_p7_7 : (List.map (fun x => [true, true, false, false] :: x) (List.map (fun x => [true, true, false, false] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, true, false, false] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, false], [true, false, true, true], [true, true, false, false], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_2_p7_8 : (List.map (fun x => [true, true, false, false] :: x) (List.map (fun x => [true, true, false, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, true, false, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, false], [true, false, true, true], [true, true, false, false], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_2_p7_9 : (List.map (fun x => [true, true, false, false] :: x) (List.map (fun x => [true, true, true, false] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, true, true, false] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, false], [true, false, true, true], [true, true, false, false], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
+  rcases hy with rfl | rfl <;> decide
 private lemma checkTriple_9_4_2_h7 : checkHead 9 4 2 [true, true, false, false] = true := by
   unfold checkHead
   have hfilt : (checkPool 9 4).filter (fun y => decide (bCode [true, true, false, false] ≤ bCode y)) = [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, false], [true, false, true, true], [true, true, false, false], [true, true, false, true], [true, true, true, false]] := by decide
@@ -1723,21 +1645,7 @@ private lemma checkTriple_9_4_2_h7 : checkHead 9 4 2 [true, true, false, false] 
   apply all_flatMap_eq_true
   intro y hy
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hy
-  rcases hy with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact checkTriple_9_4_2_p7_0
-  · exact checkTriple_9_4_2_p7_1
-  · exact checkTriple_9_4_2_p7_2
-  · exact checkTriple_9_4_2_p7_3
-  · exact checkTriple_9_4_2_p7_4
-  · exact checkTriple_9_4_2_p7_5
-  · exact checkTriple_9_4_2_p7_6
-  · exact checkTriple_9_4_2_p7_7
-  · exact checkTriple_9_4_2_p7_8
-  · exact checkTriple_9_4_2_p7_9
-private lemma checkTriple_9_4_2_p8_0 : (List.map (fun x => [true, true, false, true] :: x) (List.map (fun x => [false, false, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, false, true, true] ≤ bCode y)) [[false, false, true, true], [false, true, true, true], [true, false, true, true], [true, true, false, true]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_2_p8_3 : (List.map (fun x => [true, true, false, true] :: x) (List.map (fun x => [false, true, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, true, true, true] ≤ bCode y)) [[false, false, true, true], [false, true, true, true], [true, false, true, true], [true, true, false, true]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_2_p8_6 : (List.map (fun x => [true, true, false, true] :: x) (List.map (fun x => [true, false, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, false, true, true] ≤ bCode y)) [[false, false, true, true], [false, true, true, true], [true, false, true, true], [true, true, false, true]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_2_p8_8 : (List.map (fun x => [true, true, false, true] :: x) (List.map (fun x => [true, true, false, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, true, false, true] ≤ bCode y)) [[false, false, true, true], [false, true, true, true], [true, false, true, true], [true, true, false, true]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
+  rcases hy with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 private lemma checkTriple_9_4_2_h8 : checkHead 9 4 2 [true, true, false, true] = true := by
   unfold checkHead
   have hfilt : (checkPool 9 4).filter (fun y => decide (bCode [true, true, false, true] ≤ bCode y)) = [[false, false, true, true], [false, true, true, true], [true, false, true, true], [true, true, false, true]] := by decide
@@ -1746,18 +1654,7 @@ private lemma checkTriple_9_4_2_h8 : checkHead 9 4 2 [true, true, false, true] =
   apply all_flatMap_eq_true
   intro y hy
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hy
-  rcases hy with rfl | rfl | rfl | rfl
-  · exact checkTriple_9_4_2_p8_0
-  · exact checkTriple_9_4_2_p8_3
-  · exact checkTriple_9_4_2_p8_6
-  · exact checkTriple_9_4_2_p8_8
-private lemma checkTriple_9_4_2_p9_0 : (List.map (fun x => [true, true, true, false] :: x) (List.map (fun x => [false, false, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, false, true, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, true], [true, false, false, true], [true, false, true, true], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_2_p9_1 : (List.map (fun x => [true, true, true, false] :: x) (List.map (fun x => [false, true, false, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, true, false, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, true], [true, false, false, true], [true, false, true, true], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_2_p9_3 : (List.map (fun x => [true, true, true, false] :: x) (List.map (fun x => [false, true, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, true, true, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, true], [true, false, false, true], [true, false, true, true], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_2_p9_4 : (List.map (fun x => [true, true, true, false] :: x) (List.map (fun x => [true, false, false, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, false, false, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, true], [true, false, false, true], [true, false, true, true], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_2_p9_6 : (List.map (fun x => [true, true, true, false] :: x) (List.map (fun x => [true, false, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, false, true, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, true], [true, false, false, true], [true, false, true, true], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_2_p9_8 : (List.map (fun x => [true, true, true, false] :: x) (List.map (fun x => [true, true, false, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, true, false, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, true], [true, false, false, true], [true, false, true, true], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_2_p9_9 : (List.map (fun x => [true, true, true, false] :: x) (List.map (fun x => [true, true, true, false] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, true, true, false] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, true], [true, false, false, true], [true, false, true, true], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true := by decide
+  rcases hy with rfl | rfl | rfl | rfl <;> decide
 private lemma checkTriple_9_4_2_h9 : checkHead 9 4 2 [true, true, true, false] = true := by
   unfold checkHead
   have hfilt : (checkPool 9 4).filter (fun y => decide (bCode [true, true, true, false] ≤ bCode y)) = [[false, false, true, true], [false, true, false, true], [false, true, true, true], [true, false, false, true], [true, false, true, true], [true, true, false, true], [true, true, true, false]] := by decide
@@ -1766,14 +1663,7 @@ private lemma checkTriple_9_4_2_h9 : checkHead 9 4 2 [true, true, true, false] =
   apply all_flatMap_eq_true
   intro y hy
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hy
-  rcases hy with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact checkTriple_9_4_2_p9_0
-  · exact checkTriple_9_4_2_p9_1
-  · exact checkTriple_9_4_2_p9_3
-  · exact checkTriple_9_4_2_p9_4
-  · exact checkTriple_9_4_2_p9_6
-  · exact checkTriple_9_4_2_p9_8
-  · exact checkTriple_9_4_2_p9_9
+  rcases hy with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 private lemma checkTriple_9_4_2 : checkAllConfigs 9 4 2 = true := by
   unfold checkAllConfigs
   change (genSortedTuples (checkPool 9 4) 3).all (checkOneRest 9 4 2 (List.map (fun a => decide (a < 2)) (List.range (9 - 1 - 4)))) = true
@@ -1793,9 +1683,6 @@ private lemma checkTriple_9_4_2 : checkAllConfigs 9 4 2 = true := by
   · exact checkTriple_9_4_2_h7
   · exact checkTriple_9_4_2_h8
   · exact checkTriple_9_4_2_h9
-private lemma checkTriple_9_4_3_p0_0 : (List.map (fun x => [false, false, true, true] :: x) (List.map (fun x => [false, false, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, false, true, true] ≤ bCode y)) [[false, false, true, true], [false, true, true, true], [true, false, true, true]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_3_p0_3 : (List.map (fun x => [false, false, true, true] :: x) (List.map (fun x => [false, true, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, true, true, true] ≤ bCode y)) [[false, false, true, true], [false, true, true, true], [true, false, true, true]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_3_p0_6 : (List.map (fun x => [false, false, true, true] :: x) (List.map (fun x => [true, false, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, false, true, true] ≤ bCode y)) [[false, false, true, true], [false, true, true, true], [true, false, true, true]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
 private lemma checkTriple_9_4_3_h0 : checkHead 9 4 3 [false, false, true, true] = true := by
   unfold checkHead
   have hfilt : (checkPool 9 4).filter (fun y => decide (bCode [false, false, true, true] ≤ bCode y)) = [[false, false, true, true], [false, true, true, true], [true, false, true, true]] := by decide
@@ -1804,15 +1691,7 @@ private lemma checkTriple_9_4_3_h0 : checkHead 9 4 3 [false, false, true, true] 
   apply all_flatMap_eq_true
   intro y hy
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hy
-  rcases hy with rfl | rfl | rfl
-  · exact checkTriple_9_4_3_p0_0
-  · exact checkTriple_9_4_3_p0_3
-  · exact checkTriple_9_4_3_p0_6
-private lemma checkTriple_9_4_3_p1_0 : (List.map (fun x => [false, true, false, true] :: x) (List.map (fun x => [false, false, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, false, true, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, true], [true, false, true, true], [true, true, false, true]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_3_p1_1 : (List.map (fun x => [false, true, false, true] :: x) (List.map (fun x => [false, true, false, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, true, false, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, true], [true, false, true, true], [true, true, false, true]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_3_p1_3 : (List.map (fun x => [false, true, false, true] :: x) (List.map (fun x => [false, true, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, true, true, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, true], [true, false, true, true], [true, true, false, true]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_3_p1_6 : (List.map (fun x => [false, true, false, true] :: x) (List.map (fun x => [true, false, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, false, true, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, true], [true, false, true, true], [true, true, false, true]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_3_p1_8 : (List.map (fun x => [false, true, false, true] :: x) (List.map (fun x => [true, true, false, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, true, false, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, true], [true, false, true, true], [true, true, false, true]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
+  rcases hy with rfl | rfl | rfl <;> decide
 private lemma checkTriple_9_4_3_h1 : checkHead 9 4 3 [false, true, false, true] = true := by
   unfold checkHead
   have hfilt : (checkPool 9 4).filter (fun y => decide (bCode [false, true, false, true] ≤ bCode y)) = [[false, false, true, true], [false, true, false, true], [false, true, true, true], [true, false, true, true], [true, true, false, true]] := by decide
@@ -1821,20 +1700,7 @@ private lemma checkTriple_9_4_3_h1 : checkHead 9 4 3 [false, true, false, true] 
   apply all_flatMap_eq_true
   intro y hy
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hy
-  rcases hy with rfl | rfl | rfl | rfl | rfl
-  · exact checkTriple_9_4_3_p1_0
-  · exact checkTriple_9_4_3_p1_1
-  · exact checkTriple_9_4_3_p1_3
-  · exact checkTriple_9_4_3_p1_6
-  · exact checkTriple_9_4_3_p1_8
-private lemma checkTriple_9_4_3_p2_0 : (List.map (fun x => [false, true, true, false] :: x) (List.map (fun x => [false, false, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, false, true, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, true], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_3_p2_1 : (List.map (fun x => [false, true, true, false] :: x) (List.map (fun x => [false, true, false, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, true, false, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, true], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_3_p2_2 : (List.map (fun x => [false, true, true, false] :: x) (List.map (fun x => [false, true, true, false] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, true, true, false] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, true], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_3_p2_3 : (List.map (fun x => [false, true, true, false] :: x) (List.map (fun x => [false, true, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, true, true, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, true], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_3_p2_4 : (List.map (fun x => [false, true, true, false] :: x) (List.map (fun x => [true, false, false, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, false, false, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, true], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_3_p2_6 : (List.map (fun x => [false, true, true, false] :: x) (List.map (fun x => [true, false, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, false, true, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, true], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_3_p2_8 : (List.map (fun x => [false, true, true, false] :: x) (List.map (fun x => [true, true, false, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, true, false, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, true], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_3_p2_9 : (List.map (fun x => [false, true, true, false] :: x) (List.map (fun x => [true, true, true, false] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, true, true, false] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, true], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
+  rcases hy with rfl | rfl | rfl | rfl | rfl <;> decide
 private lemma checkTriple_9_4_3_h2 : checkHead 9 4 3 [false, true, true, false] = true := by
   unfold checkHead
   have hfilt : (checkPool 9 4).filter (fun y => decide (bCode [false, true, true, false] ≤ bCode y)) = [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, true], [true, true, false, true], [true, true, true, false]] := by decide
@@ -1843,16 +1709,7 @@ private lemma checkTriple_9_4_3_h2 : checkHead 9 4 3 [false, true, true, false] 
   apply all_flatMap_eq_true
   intro y hy
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hy
-  rcases hy with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact checkTriple_9_4_3_p2_0
-  · exact checkTriple_9_4_3_p2_1
-  · exact checkTriple_9_4_3_p2_2
-  · exact checkTriple_9_4_3_p2_3
-  · exact checkTriple_9_4_3_p2_4
-  · exact checkTriple_9_4_3_p2_6
-  · exact checkTriple_9_4_3_p2_8
-  · exact checkTriple_9_4_3_p2_9
-private lemma checkTriple_9_4_3_p3_3 : (List.map (fun x => [false, true, true, true] :: x) (List.map (fun x => [false, true, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, true, true, true] ≤ bCode y)) [[false, true, true, true]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
+  rcases hy with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 private lemma checkTriple_9_4_3_h3 : checkHead 9 4 3 [false, true, true, true] = true := by
   unfold checkHead
   have hfilt : (checkPool 9 4).filter (fun y => decide (bCode [false, true, true, true] ≤ bCode y)) = [[false, true, true, true]] := by decide
@@ -1861,14 +1718,7 @@ private lemma checkTriple_9_4_3_h3 : checkHead 9 4 3 [false, true, true, true] =
   apply all_flatMap_eq_true
   intro y hy
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hy
-  rcases hy with rfl
-  · exact checkTriple_9_4_3_p3_3
-private lemma checkTriple_9_4_3_p4_0 : (List.map (fun x => [true, false, false, true] :: x) (List.map (fun x => [false, false, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, false, true, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, true], [true, false, false, true], [true, false, true, true], [true, true, false, true]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_3_p4_1 : (List.map (fun x => [true, false, false, true] :: x) (List.map (fun x => [false, true, false, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, true, false, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, true], [true, false, false, true], [true, false, true, true], [true, true, false, true]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_3_p4_3 : (List.map (fun x => [true, false, false, true] :: x) (List.map (fun x => [false, true, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, true, true, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, true], [true, false, false, true], [true, false, true, true], [true, true, false, true]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_3_p4_4 : (List.map (fun x => [true, false, false, true] :: x) (List.map (fun x => [true, false, false, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, false, false, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, true], [true, false, false, true], [true, false, true, true], [true, true, false, true]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_3_p4_6 : (List.map (fun x => [true, false, false, true] :: x) (List.map (fun x => [true, false, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, false, true, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, true], [true, false, false, true], [true, false, true, true], [true, true, false, true]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_3_p4_8 : (List.map (fun x => [true, false, false, true] :: x) (List.map (fun x => [true, true, false, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, true, false, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, true], [true, false, false, true], [true, false, true, true], [true, true, false, true]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
+  rcases hy with rfl <;> decide
 private lemma checkTriple_9_4_3_h4 : checkHead 9 4 3 [true, false, false, true] = true := by
   unfold checkHead
   have hfilt : (checkPool 9 4).filter (fun y => decide (bCode [true, false, false, true] ≤ bCode y)) = [[false, false, true, true], [false, true, false, true], [false, true, true, true], [true, false, false, true], [true, false, true, true], [true, true, false, true]] := by decide
@@ -1877,22 +1727,7 @@ private lemma checkTriple_9_4_3_h4 : checkHead 9 4 3 [true, false, false, true] 
   apply all_flatMap_eq_true
   intro y hy
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hy
-  rcases hy with rfl | rfl | rfl | rfl | rfl | rfl
-  · exact checkTriple_9_4_3_p4_0
-  · exact checkTriple_9_4_3_p4_1
-  · exact checkTriple_9_4_3_p4_3
-  · exact checkTriple_9_4_3_p4_4
-  · exact checkTriple_9_4_3_p4_6
-  · exact checkTriple_9_4_3_p4_8
-private lemma checkTriple_9_4_3_p5_0 : (List.map (fun x => [true, false, true, false] :: x) (List.map (fun x => [false, false, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, false, true, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, false], [true, false, true, true], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_3_p5_1 : (List.map (fun x => [true, false, true, false] :: x) (List.map (fun x => [false, true, false, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, true, false, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, false], [true, false, true, true], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_3_p5_2 : (List.map (fun x => [true, false, true, false] :: x) (List.map (fun x => [false, true, true, false] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, true, true, false] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, false], [true, false, true, true], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_3_p5_3 : (List.map (fun x => [true, false, true, false] :: x) (List.map (fun x => [false, true, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, true, true, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, false], [true, false, true, true], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_3_p5_4 : (List.map (fun x => [true, false, true, false] :: x) (List.map (fun x => [true, false, false, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, false, false, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, false], [true, false, true, true], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_3_p5_5 : (List.map (fun x => [true, false, true, false] :: x) (List.map (fun x => [true, false, true, false] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, false, true, false] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, false], [true, false, true, true], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_3_p5_6 : (List.map (fun x => [true, false, true, false] :: x) (List.map (fun x => [true, false, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, false, true, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, false], [true, false, true, true], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_3_p5_8 : (List.map (fun x => [true, false, true, false] :: x) (List.map (fun x => [true, true, false, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, true, false, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, false], [true, false, true, true], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_3_p5_9 : (List.map (fun x => [true, false, true, false] :: x) (List.map (fun x => [true, true, true, false] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, true, true, false] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, false], [true, false, true, true], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
+  rcases hy with rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 private lemma checkTriple_9_4_3_h5 : checkHead 9 4 3 [true, false, true, false] = true := by
   unfold checkHead
   have hfilt : (checkPool 9 4).filter (fun y => decide (bCode [true, false, true, false] ≤ bCode y)) = [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, false], [true, false, true, true], [true, true, false, true], [true, true, true, false]] := by decide
@@ -1901,18 +1736,7 @@ private lemma checkTriple_9_4_3_h5 : checkHead 9 4 3 [true, false, true, false] 
   apply all_flatMap_eq_true
   intro y hy
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hy
-  rcases hy with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact checkTriple_9_4_3_p5_0
-  · exact checkTriple_9_4_3_p5_1
-  · exact checkTriple_9_4_3_p5_2
-  · exact checkTriple_9_4_3_p5_3
-  · exact checkTriple_9_4_3_p5_4
-  · exact checkTriple_9_4_3_p5_5
-  · exact checkTriple_9_4_3_p5_6
-  · exact checkTriple_9_4_3_p5_8
-  · exact checkTriple_9_4_3_p5_9
-private lemma checkTriple_9_4_3_p6_3 : (List.map (fun x => [true, false, true, true] :: x) (List.map (fun x => [false, true, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, true, true, true] ≤ bCode y)) [[false, true, true, true], [true, false, true, true]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_3_p6_6 : (List.map (fun x => [true, false, true, true] :: x) (List.map (fun x => [true, false, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, false, true, true] ≤ bCode y)) [[false, true, true, true], [true, false, true, true]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
+  rcases hy with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 private lemma checkTriple_9_4_3_h6 : checkHead 9 4 3 [true, false, true, true] = true := by
   unfold checkHead
   have hfilt : (checkPool 9 4).filter (fun y => decide (bCode [true, false, true, true] ≤ bCode y)) = [[false, true, true, true], [true, false, true, true]] := by decide
@@ -1921,19 +1745,7 @@ private lemma checkTriple_9_4_3_h6 : checkHead 9 4 3 [true, false, true, true] =
   apply all_flatMap_eq_true
   intro y hy
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hy
-  rcases hy with rfl | rfl
-  · exact checkTriple_9_4_3_p6_3
-  · exact checkTriple_9_4_3_p6_6
-private lemma checkTriple_9_4_3_p7_0 : (List.map (fun x => [true, true, false, false] :: x) (List.map (fun x => [false, false, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, false, true, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, false], [true, false, true, true], [true, true, false, false], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_3_p7_1 : (List.map (fun x => [true, true, false, false] :: x) (List.map (fun x => [false, true, false, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, true, false, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, false], [true, false, true, true], [true, true, false, false], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_3_p7_2 : (List.map (fun x => [true, true, false, false] :: x) (List.map (fun x => [false, true, true, false] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, true, true, false] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, false], [true, false, true, true], [true, true, false, false], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_3_p7_3 : (List.map (fun x => [true, true, false, false] :: x) (List.map (fun x => [false, true, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, true, true, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, false], [true, false, true, true], [true, true, false, false], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_3_p7_4 : (List.map (fun x => [true, true, false, false] :: x) (List.map (fun x => [true, false, false, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, false, false, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, false], [true, false, true, true], [true, true, false, false], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_3_p7_5 : (List.map (fun x => [true, true, false, false] :: x) (List.map (fun x => [true, false, true, false] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, false, true, false] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, false], [true, false, true, true], [true, true, false, false], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_3_p7_6 : (List.map (fun x => [true, true, false, false] :: x) (List.map (fun x => [true, false, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, false, true, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, false], [true, false, true, true], [true, true, false, false], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_3_p7_7 : (List.map (fun x => [true, true, false, false] :: x) (List.map (fun x => [true, true, false, false] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, true, false, false] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, false], [true, false, true, true], [true, true, false, false], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_3_p7_8 : (List.map (fun x => [true, true, false, false] :: x) (List.map (fun x => [true, true, false, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, true, false, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, false], [true, false, true, true], [true, true, false, false], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_3_p7_9 : (List.map (fun x => [true, true, false, false] :: x) (List.map (fun x => [true, true, true, false] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, true, true, false] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, false], [true, false, true, true], [true, true, false, false], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
+  rcases hy with rfl | rfl <;> decide
 private lemma checkTriple_9_4_3_h7 : checkHead 9 4 3 [true, true, false, false] = true := by
   unfold checkHead
   have hfilt : (checkPool 9 4).filter (fun y => decide (bCode [true, true, false, false] ≤ bCode y)) = [[false, false, true, true], [false, true, false, true], [false, true, true, false], [false, true, true, true], [true, false, false, true], [true, false, true, false], [true, false, true, true], [true, true, false, false], [true, true, false, true], [true, true, true, false]] := by decide
@@ -1942,21 +1754,7 @@ private lemma checkTriple_9_4_3_h7 : checkHead 9 4 3 [true, true, false, false] 
   apply all_flatMap_eq_true
   intro y hy
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hy
-  rcases hy with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact checkTriple_9_4_3_p7_0
-  · exact checkTriple_9_4_3_p7_1
-  · exact checkTriple_9_4_3_p7_2
-  · exact checkTriple_9_4_3_p7_3
-  · exact checkTriple_9_4_3_p7_4
-  · exact checkTriple_9_4_3_p7_5
-  · exact checkTriple_9_4_3_p7_6
-  · exact checkTriple_9_4_3_p7_7
-  · exact checkTriple_9_4_3_p7_8
-  · exact checkTriple_9_4_3_p7_9
-private lemma checkTriple_9_4_3_p8_0 : (List.map (fun x => [true, true, false, true] :: x) (List.map (fun x => [false, false, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, false, true, true] ≤ bCode y)) [[false, false, true, true], [false, true, true, true], [true, false, true, true], [true, true, false, true]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_3_p8_3 : (List.map (fun x => [true, true, false, true] :: x) (List.map (fun x => [false, true, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, true, true, true] ≤ bCode y)) [[false, false, true, true], [false, true, true, true], [true, false, true, true], [true, true, false, true]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_3_p8_6 : (List.map (fun x => [true, true, false, true] :: x) (List.map (fun x => [true, false, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, false, true, true] ≤ bCode y)) [[false, false, true, true], [false, true, true, true], [true, false, true, true], [true, true, false, true]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_3_p8_8 : (List.map (fun x => [true, true, false, true] :: x) (List.map (fun x => [true, true, false, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, true, false, true] ≤ bCode y)) [[false, false, true, true], [false, true, true, true], [true, false, true, true], [true, true, false, true]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
+  rcases hy with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 private lemma checkTriple_9_4_3_h8 : checkHead 9 4 3 [true, true, false, true] = true := by
   unfold checkHead
   have hfilt : (checkPool 9 4).filter (fun y => decide (bCode [true, true, false, true] ≤ bCode y)) = [[false, false, true, true], [false, true, true, true], [true, false, true, true], [true, true, false, true]] := by decide
@@ -1965,18 +1763,7 @@ private lemma checkTriple_9_4_3_h8 : checkHead 9 4 3 [true, true, false, true] =
   apply all_flatMap_eq_true
   intro y hy
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hy
-  rcases hy with rfl | rfl | rfl | rfl
-  · exact checkTriple_9_4_3_p8_0
-  · exact checkTriple_9_4_3_p8_3
-  · exact checkTriple_9_4_3_p8_6
-  · exact checkTriple_9_4_3_p8_8
-private lemma checkTriple_9_4_3_p9_0 : (List.map (fun x => [true, true, true, false] :: x) (List.map (fun x => [false, false, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, false, true, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, true], [true, false, false, true], [true, false, true, true], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_3_p9_1 : (List.map (fun x => [true, true, true, false] :: x) (List.map (fun x => [false, true, false, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, true, false, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, true], [true, false, false, true], [true, false, true, true], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_3_p9_3 : (List.map (fun x => [true, true, true, false] :: x) (List.map (fun x => [false, true, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [false, true, true, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, true], [true, false, false, true], [true, false, true, true], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_3_p9_4 : (List.map (fun x => [true, true, true, false] :: x) (List.map (fun x => [true, false, false, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, false, false, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, true], [true, false, false, true], [true, false, true, true], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_3_p9_6 : (List.map (fun x => [true, true, true, false] :: x) (List.map (fun x => [true, false, true, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, false, true, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, true], [true, false, false, true], [true, false, true, true], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_3_p9_8 : (List.map (fun x => [true, true, true, false] :: x) (List.map (fun x => [true, true, false, true] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, true, false, true] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, true], [true, false, false, true], [true, false, true, true], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
-private lemma checkTriple_9_4_3_p9_9 : (List.map (fun x => [true, true, true, false] :: x) (List.map (fun x => [true, true, true, false] :: x) (genSortedTuples (List.filter (fun y => decide (bCode [true, true, true, false] ≤ bCode y)) [[false, false, true, true], [false, true, false, true], [false, true, true, true], [true, false, false, true], [true, false, true, true], [true, true, false, true], [true, true, true, false]]) 1))).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true := by decide
+  rcases hy with rfl | rfl | rfl | rfl <;> decide
 private lemma checkTriple_9_4_3_h9 : checkHead 9 4 3 [true, true, true, false] = true := by
   unfold checkHead
   have hfilt : (checkPool 9 4).filter (fun y => decide (bCode [true, true, true, false] ≤ bCode y)) = [[false, false, true, true], [false, true, false, true], [false, true, true, true], [true, false, false, true], [true, false, true, true], [true, true, false, true], [true, true, true, false]] := by decide
@@ -1985,14 +1772,7 @@ private lemma checkTriple_9_4_3_h9 : checkHead 9 4 3 [true, true, true, false] =
   apply all_flatMap_eq_true
   intro y hy
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hy
-  rcases hy with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact checkTriple_9_4_3_p9_0
-  · exact checkTriple_9_4_3_p9_1
-  · exact checkTriple_9_4_3_p9_3
-  · exact checkTriple_9_4_3_p9_4
-  · exact checkTriple_9_4_3_p9_6
-  · exact checkTriple_9_4_3_p9_8
-  · exact checkTriple_9_4_3_p9_9
+  rcases hy with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 private lemma checkTriple_9_4_3 : checkAllConfigs 9 4 3 = true := by
   unfold checkAllConfigs
   change (genSortedTuples (checkPool 9 4) 3).all (checkOneRest 9 4 3 (List.map (fun a => decide (a < 3)) (List.range (9 - 1 - 4)))) = true

@@ -1,6 +1,9 @@
 import OMAReductions.R_arxiv_2402_01471_R3_H4_R1_H4_R1_H3_R1
 import Mathlib
-
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 50000 in
+section
 
 namespace FreimanLevFastRup
 
@@ -304,7 +307,6 @@ theorem no_model {n : ℕ} (rows : ℕ → Row n) (limit : ℕ) (x : Row n)
   · obtain ⟨row,hr,rfl⟩ := List.mem_map.mp hh
     exact certifiedClause rows limit x hx external row (hdata row hr)
 
-
 def checkRow {n : ℕ} (rows : ℕ → Row n) (limit : ℕ) (row : Clause × Conflict) : Bool :=
   let (core,w) := row
   let comb := linComb rows w.terms
@@ -331,70 +333,6 @@ theorem checkRow_sound {n : ℕ} (rows : ℕ → Row n) (limit : ℕ) (row : Cla
     simpa [List.all_eq_true, List.any_eq_true] using hb
   · rw [if_neg ht] at hb ⊢
     simpa [List.all_eq_true, and_assoc] using hb
-
-end FreimanLevCertified
-
-namespace FreimanLevFastRup
-
-def afterBatch (db : Trie) (i : ℕ) : List Step → Trie
-  | [] => db
-  | (c,_) :: rest => afterBatch (db.put 20 i c) (i+1) rest
-
-def replayBatch (db : Trie) (i : ℕ) : List Step → Bool
-  | [] => true
-  | (c,hints) :: rest =>
-    rupGo (blockedOf c) (hints.map db.get) && replayBatch (db.put 20 i c) (i+1) rest
-
-theorem rup_sound (v : ℕ → Bool) (db : Trie) (c : Clause) (hints : List ℕ)
-    (hd : db.Sound v) (h : rupGo (blockedOf c) (hints.map db.get) = true) :
-    SatClause v c := by
-  classical
-  by_contra hn
-  apply rupGo_sound v (hints.map db.get) (blockedOf c)
-  · apply foldl_block_sound
-    · intro l hl
-      simp at hl
-    · intro l hl ht
-      exact hn ⟨l,hl,ht⟩
-  · intro e he
-    obtain ⟨j,_,rfl⟩ := List.mem_map.mp he
-    exact db.get_sound v hd j
-  · exact h
-
-theorem replayBatch_sound (v : ℕ → Bool) (db : Trie) (i : ℕ) (steps : List Step)
-    (hd : db.Sound v) (h : replayBatch db i steps = true) :
-    (afterBatch db i steps).Sound v ∧ ∀ s ∈ steps, SatClause v s.1 := by
-  induction steps generalizing db i with
-  | nil => exact ⟨hd,by simp⟩
-  | cons step steps ih =>
-    obtain ⟨c,hints⟩ := step
-    simp only [replayBatch, Bool.and_eq_true] at h
-    have hc := rup_sound v db c hints hd h.1
-    obtain ⟨hd',hrest⟩ := ih (db.put 20 i c) (i+1) (db.put_sound v _ hd _ _ hc) h.2
-    refine ⟨hd',?_⟩
-    intro s hs
-    rcases List.mem_cons.mp hs with rfl | hh
-    · exact hc
-    · exact hrest s hh
-
-end FreimanLevFastRup
-
-namespace FreimanLevCertified
-
-open FreimanLevFastRup FreimanLevLinear
-
-theorem model_initial_sound {n : ℕ} (rows : ℕ → Row n) (limit : ℕ) (x : Row n)
-    (hx : ∀ j, 0 < x j) (b : ℕ → Bool) (base : List Clause)
-    (data : List (Clause × Conflict))
-    (hbase : ∀ c ∈ base, SatClause (assignment rows limit x b) c)
-    (hdata : ∀ row ∈ data, certifyRow rows limit row) :
-    (initial .empty 1 (clauses base data)).Sound (assignment rows limit x b) := by
-  apply initial_sound _ .empty 1 _ trivial
-  intro c hc
-  rcases List.mem_append.mp hc with hh | hh
-  · exact hbase c hh
-  · obtain ⟨row,hr,rfl⟩ := List.mem_map.mp hh
-    exact certifiedClause rows limit x hx b row (hdata row hr)
 
 end FreimanLevCertified
 
@@ -530,95 +468,9 @@ theorem endpointSums_sorted : (endpointSums a k).Pairwise (· < ·) := by
 theorem endpointSums_nodup : (endpointSums a k).Nodup :=
   (endpointSums_sorted ha).imp ne_of_lt
 
-/-- Every endpoint pair is an index pair `i < j < k`. -/
-lemma endpointPairs_sub (hk : 2 ≤ k) : ∀ p ∈ endpointPairs k, p ∈ idxPairs k := by
-  intro p hp
-  simp only [endpointPairs, List.mem_append, List.mem_map, List.mem_range'] at hp
-  simp only [idxPairs, mem_filter, Finset.mem_product, mem_range]
-  rcases hp with ⟨j, ⟨h1, h2⟩, rfl⟩ | ⟨i, ⟨h1, h2⟩, rfl⟩ <;> simp <;> omega
-
-/-- Consequence: the restricted sumset has at least `2k-3` elements. -/
-theorem card_ge_two_mul_sub_three (hk : 2 ≤ k) :
-    2 * k - 3 ≤ (restrictedSumset ((range k).image a)).card := by
-  rw [pairs_cover ha]
-  have hsub : (endpointSums a k).toFinset ⊆ pairSums a k := by
-    intro s hs
-    rw [List.mem_toFinset] at hs
-    simp only [endpointSums, List.mem_map] at hs
-    obtain ⟨p, hp, rfl⟩ := hs
-    exact mem_image_of_mem _ (endpointPairs_sub ha hk p hp)
-  calc 2 * k - 3 = (endpointSums a k).toFinset.card := by
-        rw [List.toFinset_card_of_nodup (endpointSums_nodup ha), endpointSums_length a k hk]
-    _ ≤ _ := card_le_card hsub
-
 end
 
 /-! ## Transport from the site's finset -/
-
-/-- The sorted enumeration of a finset, as a function `ℕ → ℕ` (junk value 0 off range). -/
-noncomputable def sortedFn (A : Finset ℕ) : ℕ → ℕ := fun i =>
-  if h : i < A.card then A.orderEmbOfFin rfl ⟨i, h⟩ else 0
-
-lemma sortedFn_strictMonoOn (A : Finset ℕ) : StrictMonoOn (sortedFn A) (Set.Iio A.card) := by
-  intro i hi j hj hij
-  simp only [Set.mem_Iio] at hi hj
-  simp only [sortedFn, hi, hj, dif_pos]
-  exact (A.orderEmbOfFin rfl).strictMono (Fin.mk_lt_mk.mpr hij)
-
-lemma image_sortedFn (A : Finset ℕ) : (range A.card).image (sortedFn A) = A := by
-  ext x
-  simp only [mem_image, mem_range]
-  constructor
-  · rintro ⟨i, hi, rfl⟩
-    simp only [sortedFn, hi, dif_pos]
-    exact A.orderEmbOfFin_mem rfl _
-  · intro hx
-    have : x ∈ Set.range (A.orderEmbOfFin rfl) := by
-      rw [Finset.range_orderEmbOfFin]; exact hx
-    obtain ⟨⟨i, hi⟩, rfl⟩ := this
-    exact ⟨i, hi, by simp [sortedFn, hi]⟩
-
-/-- Normalization: `0 ∈ A` makes the first entry `0`. -/
-lemma sortedFn_zero (A : Finset ℕ) (h0 : 0 ∈ A) (hk : 0 < A.card) : sortedFn A 0 = 0 := by
-  simp only [sortedFn, hk, dif_pos]
-  have := A.orderEmbOfFin_zero rfl hk
-  rw [show (⟨0, hk⟩ : Fin A.card) = ⟨0, hk⟩ from rfl] at *
-  rw [this]
-  exact Nat.eq_zero_of_le_zero (Finset.min'_le A 0 h0)
-
-/-- Normalization: `l ∈ A` with `A ⊆ [0,l]` makes the last entry `l`. -/
-lemma sortedFn_last (A : Finset ℕ) (l : ℕ) (hl : l ∈ A) (hle : ∀ x ∈ A, x ≤ l)
-    (hk : 0 < A.card) : sortedFn A (A.card - 1) = l := by
-  have hlt : A.card - 1 < A.card := by omega
-  simp only [sortedFn, hlt, dif_pos]
-  have := A.orderEmbOfFin_last rfl hk
-  rw [this]
-  exact le_antisymm (hle _ (Finset.max'_mem _ _)) (Finset.le_max' A l hl)
-
-/-- The bridge: the site's restricted sumset of `A` is the pair-sum set of its sorted
-enumeration, and its size is at least `2|A| - 3`. -/
-theorem site_bridge (A : Finset ℕ) :
-    restrictedSumset A = pairSums (sortedFn A) A.card := by
-  conv_lhs => rw [← image_sortedFn A]
-  exact pairs_cover (sortedFn_strictMonoOn A)
-
-theorem site_card_ge (A : Finset ℕ) (hk : 2 ≤ A.card) :
-    2 * A.card - 3 ≤ (restrictedSumset A).card := by
-  have := card_ge_two_mul_sub_three (sortedFn_strictMonoOn A) hk
-  rwa [image_sortedFn] at this
-
-/-- gcd transport: the gcd of the sorted entries is the gcd of `A`. -/
-lemma sortedFn_gcd (A : Finset ℕ) : ((range A.card).image (sortedFn A)).gcd id = A.gcd id := by
-  rw [image_sortedFn]
-
-/-- Every sorted entry lies in `A`, hence in `[0, l]` when `A ⊆ [0, l]`. -/
-lemma sortedFn_mem (A : Finset ℕ) {i : ℕ} (hi : i < A.card) : sortedFn A i ∈ A := by
-  simp only [sortedFn, hi, dif_pos]
-  exact A.orderEmbOfFin_mem rfl _
-
-lemma sortedFn_le (A : Finset ℕ) (l : ℕ) (hle : ∀ x ∈ A, x ≤ l) {i : ℕ} (hi : i < A.card) :
-    sortedFn A i ≤ l :=
-  hle _ (sortedFn_mem A hi)
 
 /-! ## Ordered slots, fresh flags, novelty budget, nested witnesses -/
 
@@ -658,17 +510,6 @@ theorem mem_orderedSlots {k : ℕ} (hk : 2 ≤ k) {p : ℕ × ℕ} :
     mem_filter, Finset.mem_product, mem_range]
   omega
 
-lemma endpointPairs_nodup (k : ℕ) : (endpointPairs k).Nodup := by
-  rw [endpointPairs, List.nodup_append]
-  refine ⟨?_, ?_, ?_⟩
-  · exact (List.nodup_range' (step := 1)).map (fun a b h => by simpa using h)
-  · exact (List.nodup_range' (step := 1)).map (fun a b h => by simpa using h)
-  · intro p hp q hq
-    simp only [List.mem_map, List.mem_range'_1] at hp hq
-    obtain ⟨j, hj, rfl⟩ := hp
-    obtain ⟨i, hi, rfl⟩ := hq
-    intro h; simp only [Prod.mk.injEq] at h; omega
-
 lemma interiorPairsOrdered_nodup (k : ℕ) : (interiorPairsOrdered k).Nodup := by
   rw [interiorPairsOrdered, List.nodup_flatMap]
   refine ⟨fun i _ => (List.nodup_range' (step := 1)).map (fun a b h => by simpa using h), ?_⟩
@@ -681,16 +522,6 @@ lemma interiorPairsOrdered_nodup (k : ℕ) : (interiorPairsOrdered k).Nodup := b
   obtain ⟨_, _, rfl⟩ := hp
   obtain ⟨_, _, h⟩ := hp'
   simp only [Prod.mk.injEq] at h
-  omega
-
-/-- The slots are pairwise distinct (so they are an exact enumeration of `idxPairs k`). -/
-theorem orderedSlots_nodup (k : ℕ) : (orderedSlots k).Nodup := by
-  rw [orderedSlots, List.nodup_append]
-  refine ⟨endpointPairs_nodup k, interiorPairsOrdered_nodup k, ?_⟩
-  intro p hp q hq hpq
-  subst hpq
-  rw [mem_endpointPairs] at hp
-  rw [mem_interiorPairsOrdered] at hq
   omega
 
 /-- Fresh flags: one per element of `rest`, true iff it is not among the earlier values. -/
@@ -835,13 +666,6 @@ theorem false_flag_witness (t : ℕ) (ht : t < (interiorPairsOrdered k).length)
 
 end
 
-/-- Base case `k ≤ 4`: the elementary bound already gives `3k-7`. -/
-theorem base_le_four (A : Finset ℕ) (hk : A.card ≤ 4) :
-    3 * A.card - 7 ≤ (restrictedSumset A).card := by
-  rcases Nat.lt_or_ge A.card 2 with h | h
-  · omega
-  · have := site_card_ge A h; omega
-
 /-! ## Pigeonhole on flags, and gap coordinates -/
 
 /-- The number of `true` entries equals the number of in-range positions holding `true`. -/
@@ -903,20 +727,6 @@ lemma gap_pos {a : ℕ → ℕ} {k : ℕ} (ha : StrictMonoOn a (Set.Iio k)) {j :
     0 < gap a j := by
   have := ha (Set.mem_Iio.mpr (by omega : j < k)) (Set.mem_Iio.mpr hj) (Nat.lt_succ_self j)
   unfold gap; omega
-
-/-- A collision `a i + a j = a x + a y` (all indices below `k`) is a vanishing gap row:
-the tail sums of the coefficient vector `e_i + e_j - e_x - e_y` pair to zero with the gaps. -/
-theorem collision_gap_row (a : ℕ → ℕ) (h0 : a 0 = 0) {k i j x y : ℕ}
-    (hi : i < k) (hj : j < k) (hx : x < k) (hy : y < k) (hsum : a i + a j = a x + a y) :
-    ∑ m ∈ range k, (∑ n ∈ Ico (m + 1) k,
-      ((if n = i then 1 else 0) + (if n = j then 1 else 0) -
-        (if n = x then 1 else 0) - (if n = y then 1 else 0) : ℤ)) * gap a m = 0 := by
-  rw [← linear_form_gaps a h0]
-  simp only [sub_mul, add_mul, ite_mul, one_mul, zero_mul, sum_sub_distrib, sum_add_distrib,
-    sum_ite_eq', mem_range, hi, hj, hx, hy, if_true]
-  have : ((a i + a j : ℕ) : ℤ) = ((a x + a y : ℕ) : ℤ) := by rw [hsum]
-  push_cast at this
-  linarith
 
 end OMA.FLBridge
 
@@ -1072,7 +882,6 @@ theorem capacityClause_sat {k : ℕ} (hk : 5 ≤ k) (a : ℕ → ℕ)
   exact ⟨(limit+1+t,false), List.mem_map.mpr ⟨t,List.mem_toFinset.mp hm,rfl⟩,
     (assignedFlag a rows limit t hlt).trans hff⟩
 
-
 def PatternOK {k : ℕ} (rows : ℕ → Row (k-1)) (limit : ℕ) (pattern : List Raw)
     (ms : List AtomMatch) : Prop :=
   ∀ raw ∈ pattern, (∀ z ∈ raw, z.1 < k) ∧ ∃ m ∈ ms, MatchOK rows limit raw m
@@ -1162,7 +971,6 @@ theorem no_seven_pattern (a : ℕ → ℕ) (h : ¬ SevenShape a) :
   apply h
   unfold SevenShape
   omega
-
 
 inductive Source where
   | fresh (t : ℕ) (ms : List AtomMatch)
@@ -2789,8 +2597,6 @@ noncomputable def conflictTableC48 : List (Clause × Conflict) := [
   (scl [81,50,45,2,16], ⟨0, 0, [(2,-2),(16,1),(45,1),(50,1),(81,1)]⟩)
 ]
 noncomputable def conflictTable : List (Clause × Conflict) := [conflictTableC0,conflictTableC1,conflictTableC2,conflictTableC3,conflictTableC4,conflictTableC5,conflictTableC6,conflictTableC7,conflictTableC8,conflictTableC9,conflictTableC10,conflictTableC11,conflictTableC12,conflictTableC13,conflictTableC14,conflictTableC15,conflictTableC16,conflictTableC17,conflictTableC18,conflictTableC19,conflictTableC20,conflictTableC21,conflictTableC22,conflictTableC23,conflictTableC24,conflictTableC25,conflictTableC26,conflictTableC27,conflictTableC28,conflictTableC29,conflictTableC30,conflictTableC31,conflictTableC32,conflictTableC33,conflictTableC34,conflictTableC35,conflictTableC36,conflictTableC37,conflictTableC38,conflictTableC39,conflictTableC40,conflictTableC41,conflictTableC42,conflictTableC43,conflictTableC44,conflictTableC45,conflictTableC46,conflictTableC47,conflictTableC48].flatten
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 noncomputable def traceTableC0 : List Step := [
   (scl [-17],[418,423]),
   (scl [-46],[418,425]),
@@ -2821,8 +2627,6 @@ noncomputable def traceTableC0 : List Step := [
   (scl [-49,-44,16],[418,616]),
   (scl [44,-41],[418,617])
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 noncomputable def traceTableC1 : List Step := [
   (scl [-40,-27,-21],[418,618]),
   (scl [-44,-25],[418,619]),
@@ -2853,8 +2657,6 @@ noncomputable def traceTableC1 : List Step := [
   (scl [-78,-55,-49,-40,-37,-21],[418,653]),
   (scl [-75,-55,-49,-40,-37],[418,654])
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 noncomputable def traceTableC2 : List Step := [
   (scl [-51,-33,-21,-16],[417,660]),
   (scl [-49,-33,-16],[417,418,667]),
@@ -2885,8 +2687,6 @@ noncomputable def traceTableC2 : List Step := [
   (scl [-69,-34],[418,794]),
   (scl [-60,-127,-81,-42,-34],[418,804])
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 noncomputable def traceTableC3 : List Step := [
   (scl [-60,-80,-42,-34],[418,805]),
   (scl [-60,-79,-42,-34],[418,806]),
@@ -2917,8 +2717,6 @@ noncomputable def traceTableC3 : List Step := [
   (scl [-60,-51,-96,-34],[418,920]),
   (scl [-60,-100,-34],[418,923])
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 noncomputable def traceTableC4 : List Step := [
   (scl [-70,-78,-34],[418,924]),
   (scl [-80,-66],[418,927]),
@@ -2949,8 +2747,6 @@ noncomputable def traceTableC4 : List Step := [
   (scl [-59,-34],[418,962]),
   (scl [-101,-41,-16],[419,964])
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 noncomputable def traceTableC5 : List Step := [
   (scl [-71,-16],[415,965]),
   (scl [-72,-127,-16,139],[418,966]),
@@ -2981,8 +2777,6 @@ noncomputable def traceTableC5 : List Step := [
   (scl [-45,-29,-9],[418,1026]),
   (scl [-43,-37,-21,-8],[418,1027])
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 noncomputable def traceTableC6 : List Step := [
   (scl [74,-125,-2,-24],[418,1028]),
   (scl [-163,-45],[418,1030]),
@@ -3013,8 +2807,6 @@ noncomputable def traceTableC6 : List Step := [
   (scl [-62,-41,-2,-33,-29],[418,1081]),
   (scl [-77,-41,-2,-37,-24,145],[418,1085])
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 noncomputable def traceTableC7 : List Step := [
   (scl [-77,-47,-41,-2,-37,-24,155],[418,1086]),
   (scl [-77,-68,-141,-47,-41],[418,1088]),
@@ -3045,8 +2837,6 @@ noncomputable def traceTableC7 : List Step := [
   (scl [-72,-77,-62,-44,-37],[418,1128]),
   (scl [-77,-56,-47,-44,-37],[418,1130])
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 noncomputable def traceTableC8 : List Step := [
   (scl [-54,-155,-145,-47,-44,-37],[418,419,1132]),
   (scl [-11],[418,1133]),
@@ -3077,8 +2867,6 @@ noncomputable def traceTableC8 : List Step := [
   (scl [-33,229,29,22,23,26],[419,426,428,586,587,589,9]),
   (scl [-38,229,29,-8,26],[419,439,435,1197,450,456,540,542,9])
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 noncomputable def traceTableC9 : List Step := [
   (scl [-39,229,29,-8,26],[419,439,435,441,1199,452,506,579,9]),
   (scl [-8,76,-47,-51,127,-228,240,230,223,-225,-226],[1380,1349,415,1311,419,1158,1421,1406,1371,435,439,539,565,566,719,4,1268,1276,567,583,584,846,1374,537,19,738,695,16,274,1440,1441,1442,10,1195,444,1201,454,507,9]),
@@ -3109,8 +2897,6 @@ noncomputable def traceTableC9 : List Step := [
   (scl [-49,223,-16,-228,-225,-243],[415,1349,1380,416,1322,1415,458,1467,5,970,1465,1466,4,1462,992,1455,1250,349,720,13,1209,492,776,17]),
   (scl [-50,45,44,49,40,-228,-225,-243],[880,881,1439,1445,355])
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 noncomputable def traceTableC10 : List Step := [
   (scl [45,223,-16,-228,-225,-243],[415,1349,1380,1468,1323,1250,1215,970,1465,1466,4,1462,424,1469,13,358,364,1431,1450,1445,494,1458]),
   (scl [-76,237],[494,760,790,17]),
@@ -3141,8 +2927,6 @@ noncomputable def traceTableC10 : List Step := [
   (scl [40,71,-81,-49,-51,-21,231],[597,753,1265,1445,1435,1215,496,1250]),
   (scl [71,-81,-49,-51,2,-21,76,235,234,231,236,224,229],[1415,1322,416,419,1494,1265,753,1371,597,640,1493,1406,1046,1492,1491,1490,1489,1496,545,1221,622,858,1350,1495,5,15,435,439,528,1269,1319,1337,1007,1345,1016,9,513,514,719,1332,1339,1343,14])
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 noncomputable def traceTableC11 : List Step := [
   (scl [-230,-223,-226,-225],[1311,419,416,1322,1415,82,87,67,77,24,86,81,83,84,85,1471,8,464,896,1426,13,470,487,1371,1406,1436,17,640,1046,1497,501,505,1330,1353,1184,1435,545,1221,622,858,1350,5,435,439,528,9,513,514,719,829,1338,1344,1017,1351,14,16,562]),
   (scl [-22,102,-21,240,-51],[658,664,665,19]),
@@ -3173,8 +2957,6 @@ noncomputable def traceTableC11 : List Step := [
   (scl [-51,-21,236,235,234,237,231,229,-49,224,230],[1426,896,1471,487,17,1497,1330,1216,844,1437]),
   (scl [-40,127,27,26,229,224],[1415,1322,416,419,545,1221,622,858,1350,5,435,439,719,9])
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 noncomputable def traceTableC12 : List Step := [
   (scl [231,-49,224,-223,-226,-225],[1170,1523,1498,1522,98,70,95,96,97,8,1047,1046,1524,963,1525,1435,992,1250]),
   (scl [-16,-81,-51,-49],[1330,992,496,1250]),
@@ -3205,8 +2987,6 @@ noncomputable def traceTableC12 : List Step := [
   (scl [-233,-21,-8,224,-223,-226,-225],[1498,1451,1528,439,1545,1323,719,464,1546,1551,539,80,94,1436,1034,758,1321,1547,1548,1550,10,1066,1440]),
   (scl [-51,29,22,23,-223,-226,-225],[470,1520,1523])
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 noncomputable def traceTableC13 : List Step := [
   (scl [-233,-8,224,-223,-226,-225],[70,1552,8]),
   (scl [-50,49,-223,-226,-225],[464,1439,8,69]),
@@ -3237,8 +3017,6 @@ noncomputable def traceTableC13 : List Step := [
   (scl [39,26,230,38,32,33,29,24,23,22,35,229,36],[1579,507,746,10]),
   (scl [-48,-224,230,-21,-226,-225],[1380,1349,415,1575,464,1565,470,598,1034,1052,13,192,191,187,180,1471,1426,1449,1551,1352,4,595,596,817,1360,1077,1152,1178,863,1166,1215,1578,1580])
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 noncomputable def traceTableC14 : List Step := [
   (scl [-32,48,-21,-226,-225],[548,1570]),
   (scl [-233,16,48,-224,-21,-226,-225],[1575,188,187,1436,1435]),
@@ -3269,8 +3047,6 @@ noncomputable def traceTableC14 : List Step := [
   (scl [-224,49,-51,-13,-21],[1190,1203,1380,1349,415,419,1158,1316,1323,707,1421,688,438,709,533,10,470,1436,1607,1585,1317,1315,891,752,948,1406,422,7,700,1259,263,257,1426,4,702,819,9]),
   (scl [49,-51,-13,-21],[1190,1203,1415,1322,416,1380,1349,415,419,1607,1585,1317,1316,1315,891,688,752,1158,1421,1406,470,422,7,709,700,1259,438,434,1323,533,1436,707,10,1608,1528,5,565,719,4,9,1426,409])
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 noncomputable def traceTableC15 : List Step := [
   (scl [71,-127,235,67,-201,-176,68,72,-8,-34,64],[1264,1272,784,763,761,767,860,15]),
   (scl [-8,-51,-13,-21],[1190,1203,1380,1349,415,1311,459,422,1609,1435,699,640,1607,1371,7,701,700,565,4,1276,1418,1336,1426,1370,1374,1306,567,16,1264,991,899,414,718,717,721,1610,704,706,2]),
@@ -3301,8 +3077,6 @@ noncomputable def traceTableC15 : List Step := [
   (scl [-3,39,-48,76,-226,-21],[417,1193,1202,1415,1322,416,464,470,13,997,1629,6,1587,565,1352,819,1449,191,308,317,5,552,830,1591,1592]),
   (scl [-48,2,231,-226,-21],[417,1193,1202,1380,1349,415,1635,1471,1629,6,1575,1565,464,470,598,13,1623,1636,4,1483,183,1581])
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 noncomputable def traceTableC16 : List Step := [
   (scl [-4,48,231,-226,-21],[417,1193,1202,1633,1436,1629,6,1575,464,817,970,1077,1483,1583,182,179,13,753,1406,995,1623,1591]),
   (scl [-224,2,231,-226,-21],[415,417,1193,1202,1349,1380,1629,6,1565,1637,1638,4,702,1633,1436,1635,1585,1575,464,188,182,179,13,753,1406,948,1623,819,1584,1440,1507]),
@@ -3333,8 +3107,6 @@ noncomputable def traceTableC16 : List Step := [
   (scl [24,22,30,31,27,229,26,25,29,23],[419,9]),
   (scl [232,48,47,49],[1191,12])
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 noncomputable def traceTableC17 : List Step := [
   (scl [236,75,77,78,74,76],[1311,16]),
   (scl [-224,-237,-44,31,30,25,27,26,142,-232,2,-16],[422,1662,970,47,222,1585,1660,702,819,1029,1664]),
@@ -3365,8 +3137,6 @@ noncomputable def traceTableC17 : List Step := [
   (scl [232,233,223,22,229,35,36,39,230,49,-16,-224,-225],[1683,1323,1250,1215,1685,970,424,1439,1431,13,470,486,487,1265,1406,1665,17,1686,1445,206,1687,1660,1689,1507,1691,1690,815,851,974,1586]),
   (scl [-51,231,223,35,36,39,230,41,237,-16,-225],[1215,424,486,487,1265,753,17,11,1686])
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 noncomputable def traceTableC18 : List Step := [
   (scl [233,223,22,229,35,36,39,230,49,-16,-224,-225],[1683,1323,1250,1215,1685,1471,1330,1208,424,1692,210,204,1693,13,1209,492,880,881,17,11,473,1083,564,1666]),
   (scl [223,22,229,35,36,39,230,49,-16,-224,-225],[1683,1323,1250,1215,1685,1471,1330,1208,970,424,1694,213,205,209,1449,1431,1665,605,614,11,1083,1653,1666,1660,884]),
@@ -3397,8 +3167,6 @@ noncomputable def traceTableC18 : List Step := [
   (scl [-50,-45,-2,237,-16],[1209,492,1189,17]),
   (scl [-45,-2,237,76,236,233,223,-230,-16],[1720,13,486,1371,1716])
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 noncomputable def traceTableC19 : List Step := [
   (scl [-43,233],[753,880,13]),
   (scl [-42,233],[1265,881,13]),
@@ -3429,8 +3197,6 @@ noncomputable def traceTableC19 : List Step := [
   (scl [-229,-8,44,-16],[1683,1217,992,1745,1431,565,1730,1330,1208,422,1662,970,424,1747,100,329,336,335,1660,1456,1471,1449,1707,1712,1445,1699]),
   (scl [76,236,-233,229,-16],[1730,1330,1208,1449,1714])
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 noncomputable def traceTableC20 : List Step := [
   (scl [-48,229,-16],[474,1706]),
   (scl [-8,44,-16],[1683,1217,992,976,1730,422,1662,424,823,719,1745,1431,1748,1750,1665,605,606,1144,1740,1406,509,11,1741,111,1711]),
@@ -3461,8 +3227,6 @@ noncomputable def traceTableC20 : List Step := [
   (scl [-75,48,-2,236,22,-13,-224,229],[1761,1683,1259,562,1422,1374,884,1173,13,249,246,253,254,240,1665,1434,699,1306,1264,718,717,721,716,715,1586]),
   (scl [-74,48,-2,40,-224],[1683,1761,1760,614,1371,1058,1423,13,249,246,1665,597,599,1216,1445])
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 noncomputable def traceTableC21 : List Step := [
   (scl [230,25,38,34,35,39,163,223,32,24,33,36,229],[10,1447,585,1772]),
   (scl [-44,57,-104,-51,-47,235,234,-77,55,-2,22,-13,229],[1143,462,765,1173,498,853,525,1268,1263,691,1418,779,1260,701,1259,538,549,591,1223,983,694,749,14,514,1664,1307,932,750,15]),
@@ -3493,8 +3257,6 @@ noncomputable def traceTableC21 : List Step := [
   (scl [-67,77,78,76,236],[488,490,1666]),
   (scl [-79,-127,-49,78,76,236],[640,1188,1065,1666])
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 noncomputable def traceTableC22 : List Step := [
   (scl [-80,67,-159,-127,-176,69,65,68,-61,72,-8,-13,240,235],[1303,1803,1802]),
   (scl [-49,-2,78,22,-13,240,235,236,237,229],[1800,434,1661,1277,567,1418,1259,1471,1528,640,699,466,507,784,1272,1577,1306,719,1264,720,1804,1805,1806,17,882,925,1666,1802,1304,797,1,1312]),
@@ -3525,8 +3287,6 @@ noncomputable def traceTableC22 : List Step := [
   (scl [-78,72,71,56,66,61,234,235,-13,-50,-29,-34,-8],[1260,701,513,1328,1287,855,1272,784,511,527,785,1302,489,15,517,519,14]),
   (scl [72,71,56,66,74,61,76,236,234,235,-13,-50,-29,-34,-8],[1260,701,719,1310,513,1328,1287,855,1272,784,511,1832,1666,1804,1149,789,15,1531,1183,795,14])
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 noncomputable def traceTableC23 : List Step := [
   (scl [-72,56,61,234,62,-50,-29,59,58,53,54],[513,502,774,499,516,14]),
   (scl [-223,-13,-50,-231,-29,-34,-8,79],[1761,1683,1260,1209,719,1323,513,1328,1287,855,511,142,139,141,143,144,1471,1425,17,528,882,925,862,1834,1833,501,1184,1270,1271,14]),
@@ -3557,8 +3317,6 @@ noncomputable def traceTableC23 : List Step := [
   (scl [-240,77,75,74,78,-225],[1761,1683,300,301,1666,1471]),
   (scl [-8,-51,-225,229],[1760,1683,1761,1856,1216,1859,470,1665,1371,1800,1483,1565,1775,1215,857,1309,539,565,1210,1119,1660,428,1268,847,567,1374,583,584,846,738,1860,19,695,1558,282,281,1471,1666])
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 noncomputable def traceTableC24 : List Step := [
   (scl [233,-225,229],[1760,1683,1761,1565,1585,1856,1216,1859,1439,1215,857,983,1309,1219,591,1800,1528,1483,1739,13,470,487,1406,1665,1861,1661,548,552,830,547,1664,430,513,514,1558,282,280,17,1113,678,1419,1660,572,854,575,1136,819,818,551,501,829,1402,1404,1405,14]),
   (scl [-9,-225,229],[1683,1761,1760,1856,1216,1859,1800,1483,1565,1775,1862,296,297,1471,1449,1665,1181,605,279,1309,1808,1585,1823,1215,857,1214,578,553,421,1528,552,1446,1735]),
@@ -3589,8 +3347,6 @@ noncomputable def traceTableC24 : List Step := [
   (scl [-43],[1881,1722]),
   (scl [-79],[1881,1739])
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 noncomputable def traceTableC25 : List Step := [
   (scl [-49],[1882,1879,1881,1880,1522]),
   (scl [-76],[1883,1471]),
@@ -3608,155 +3364,55 @@ noncomputable def traceTableC25 : List Step := [
   ([],[1900,1901,1890,1902,1888,1882,1896,1879,1878,1761,1683,1877,1476])
 ]
 noncomputable def traceTable : List Step := [traceTableC0,traceTableC1,traceTableC2,traceTableC3,traceTableC4,traceTableC5,traceTableC6,traceTableC7,traceTableC8,traceTableC9,traceTableC10,traceTableC11,traceTableC12,traceTableC13,traceTableC14,traceTableC15,traceTableC16,traceTableC17,traceTableC18,traceTableC19,traceTableC20,traceTableC21,traceTableC22,traceTableC23,traceTableC24,traceTableC25].flatten
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem okconflictTableC0 : conflictTableC0.all (checkRow rows 222) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem okconflictTableC1 : conflictTableC1.all (checkRow rows 222) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem okconflictTableC2 : conflictTableC2.all (checkRow rows 222) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem okconflictTableC3 : conflictTableC3.all (checkRow rows 222) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem okconflictTableC4 : conflictTableC4.all (checkRow rows 222) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem okconflictTableC5 : conflictTableC5.all (checkRow rows 222) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem okconflictTableC6 : conflictTableC6.all (checkRow rows 222) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem okconflictTableC7 : conflictTableC7.all (checkRow rows 222) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem okconflictTableC8 : conflictTableC8.all (checkRow rows 222) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem okconflictTableC9 : conflictTableC9.all (checkRow rows 222) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem okconflictTableC10 : conflictTableC10.all (checkRow rows 222) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem okconflictTableC11 : conflictTableC11.all (checkRow rows 222) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem okconflictTableC12 : conflictTableC12.all (checkRow rows 222) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem okconflictTableC13 : conflictTableC13.all (checkRow rows 222) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem okconflictTableC14 : conflictTableC14.all (checkRow rows 222) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem okconflictTableC15 : conflictTableC15.all (checkRow rows 222) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem okconflictTableC16 : conflictTableC16.all (checkRow rows 222) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem okconflictTableC17 : conflictTableC17.all (checkRow rows 222) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem okconflictTableC18 : conflictTableC18.all (checkRow rows 222) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem okconflictTableC19 : conflictTableC19.all (checkRow rows 222) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem okconflictTableC20 : conflictTableC20.all (checkRow rows 222) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem okconflictTableC21 : conflictTableC21.all (checkRow rows 222) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem okconflictTableC22 : conflictTableC22.all (checkRow rows 222) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem okconflictTableC23 : conflictTableC23.all (checkRow rows 222) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem okconflictTableC24 : conflictTableC24.all (checkRow rows 222) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem okconflictTableC25 : conflictTableC25.all (checkRow rows 222) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem okconflictTableC26 : conflictTableC26.all (checkRow rows 222) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem okconflictTableC27 : conflictTableC27.all (checkRow rows 222) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem okconflictTableC28 : conflictTableC28.all (checkRow rows 222) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem okconflictTableC29 : conflictTableC29.all (checkRow rows 222) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem okconflictTableC30 : conflictTableC30.all (checkRow rows 222) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem okconflictTableC31 : conflictTableC31.all (checkRow rows 222) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem okconflictTableC32 : conflictTableC32.all (checkRow rows 222) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem okconflictTableC33 : conflictTableC33.all (checkRow rows 222) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem okconflictTableC34 : conflictTableC34.all (checkRow rows 222) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem okconflictTableC35 : conflictTableC35.all (checkRow rows 222) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem okconflictTableC36 : conflictTableC36.all (checkRow rows 222) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem okconflictTableC37 : conflictTableC37.all (checkRow rows 222) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem okconflictTableC38 : conflictTableC38.all (checkRow rows 222) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem okconflictTableC39 : conflictTableC39.all (checkRow rows 222) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem okconflictTableC40 : conflictTableC40.all (checkRow rows 222) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem okconflictTableC41 : conflictTableC41.all (checkRow rows 222) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem okconflictTableC42 : conflictTableC42.all (checkRow rows 222) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem okconflictTableC43 : conflictTableC43.all (checkRow rows 222) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem okconflictTableC44 : conflictTableC44.all (checkRow rows 222) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem okconflictTableC45 : conflictTableC45.all (checkRow rows 222) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem okconflictTableC46 : conflictTableC46.all (checkRow rows 222) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem okconflictTableC47 : conflictTableC47.all (checkRow rows 222) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem okconflictTableC48 : conflictTableC48.all (checkRow rows 222) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem allConflicts : ∀ row ∈ conflictTable, certifyRow rows 222 row := by
   intro row hr
   obtain ⟨l,hl,hrow⟩ := List.mem_flatten.mp hr
@@ -3811,11 +3467,7 @@ theorem allConflicts : ∀ row ∈ conflictTable, certifyRow rows 222 row := by
   · exact checkRow_sound rows 222 row (List.all_eq_true.mp okconflictTableC46 row hrow)
   · exact checkRow_sound rows 222 row (List.all_eq_true.mp okconflictTableC47 row hrow)
   · exact checkRow_sound rows 222 row (List.all_eq_true.mp okconflictTableC48 row hrow)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem replayOK : replay (initial .empty 1 (clauses baseTable conflictTable)) ((clauses baseTable conflictTable).length+1) traceTable = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
 theorem noModel (x : Row 8) (hx : ∀ j, 0 < x j) (b : ℕ → Bool)
     (h : ∀ c ∈ baseTable, SatClause (assignment rows 222 x b) c) : False :=
   no_model rows 222 x hx b baseTable conflictTable traceTable h allConflicts replayOK
@@ -3843,7 +3495,6 @@ noncomputable def source0 : List Source := [
   .fresh 12 [⟨64,1⟩,⟨65,1⟩,⟨66,1⟩,⟨67,-1⟩,⟨68,-1⟩,⟨69,-1⟩,⟨70,-1⟩,⟨71,-1⟩,⟨72,-1⟩],
   .fresh 13 [⟨73,1⟩,⟨74,1⟩,⟨75,-1⟩,⟨76,-1⟩,⟨77,-1⟩,⟨78,-1⟩]
 ]
-set_option maxHeartbeats 0 in
 theorem oksource0 : source0.all checkSource = true := by decide +kernel
 noncomputable def source1 : List Source := [
   .fresh 14 [⟨79,1⟩,⟨80,-1⟩,⟨81,-1⟩],
@@ -3863,7 +3514,6 @@ noncomputable def source1 : List Source := [
   .capacity [0,1,2,3,14],
   .capacity [0,1,2,3,17]
 ]
-set_option maxHeartbeats 0 in
 theorem oksource1 : source1.all checkSource = true := by decide +kernel
 noncomputable def source2 : List Source := [
   .capacity [0,1,2,3,20],
@@ -3883,7 +3533,6 @@ noncomputable def source2 : List Source := [
   .capacity [0,1,2,9,14],
   .capacity [0,1,2,10,14]
 ]
-set_option maxHeartbeats 0 in
 theorem oksource2 : source2.all checkSource = true := by decide +kernel
 noncomputable def source3 : List Source := [
   .capacity [0,1,2,14,17],
@@ -3903,7 +3552,6 @@ noncomputable def source3 : List Source := [
   .capacity [0,1,3,8,13],
   .capacity [0,1,3,8,14]
 ]
-set_option maxHeartbeats 0 in
 theorem oksource3 : source3.all checkSource = true := by decide +kernel
 noncomputable def source4 : List Source := [
   .capacity [0,1,3,9,10],
@@ -3923,7 +3571,6 @@ noncomputable def source4 : List Source := [
   .capacity [0,2,3,6,9],
   .capacity [0,2,3,6,10]
 ]
-set_option maxHeartbeats 0 in
 theorem oksource4 : source4.all checkSource = true := by decide +kernel
 noncomputable def source5 : List Source := [
   .capacity [0,2,3,7,8],
@@ -3943,7 +3590,6 @@ noncomputable def source5 : List Source := [
   .capacity [0,2,3,10,11],
   .capacity [0,2,3,10,12]
 ]
-set_option maxHeartbeats 0 in
 theorem oksource5 : source5.all checkSource = true := by decide +kernel
 noncomputable def source6 : List Source := [
   .capacity [0,2,3,10,13],
@@ -3963,7 +3609,6 @@ noncomputable def source6 : List Source := [
   .capacity [0,2,5,8,10],
   .capacity [0,2,5,8,20]
 ]
-set_option maxHeartbeats 0 in
 theorem oksource6 : source6.all checkSource = true := by decide +kernel
 noncomputable def source7 : List Source := [
   .capacity [0,2,5,9,10],
@@ -3983,7 +3628,6 @@ noncomputable def source7 : List Source := [
   .capacity [0,2,7,13,14],
   .capacity [0,2,8,9,10]
 ]
-set_option maxHeartbeats 0 in
 theorem oksource7 : source7.all checkSource = true := by decide +kernel
 noncomputable def source8 : List Source := [
   .capacity [0,2,9,10,13],
@@ -4003,7 +3647,6 @@ noncomputable def source8 : List Source := [
   .capacity [0,3,5,8,13],
   .capacity [0,3,5,8,14]
 ]
-set_option maxHeartbeats 0 in
 theorem oksource8 : source8.all checkSource = true := by decide +kernel
 noncomputable def source9 : List Source := [
   .capacity [0,3,5,9,10],
@@ -4023,7 +3666,6 @@ noncomputable def source9 : List Source := [
   .capacity [0,3,8,11,14],
   .capacity [0,3,8,12,13]
 ]
-set_option maxHeartbeats 0 in
 theorem oksource9 : source9.all checkSource = true := by decide +kernel
 noncomputable def source10 : List Source := [
   .capacity [0,3,8,12,14],
@@ -4043,7 +3685,6 @@ noncomputable def source10 : List Source := [
   .capacity [1,2,3,5,17],
   .capacity [1,2,3,5,20]
 ]
-set_option maxHeartbeats 0 in
 theorem oksource10 : source10.all checkSource = true := by decide +kernel
 noncomputable def source11 : List Source := [
   .capacity [1,2,3,6,7],
@@ -4063,7 +3704,6 @@ noncomputable def source11 : List Source := [
   .capacity [1,2,3,10,13],
   .capacity [1,2,3,10,14]
 ]
-set_option maxHeartbeats 0 in
 theorem oksource11 : source11.all checkSource = true := by decide +kernel
 noncomputable def source12 : List Source := [
   .capacity [1,2,3,13,14],
@@ -4083,7 +3723,6 @@ noncomputable def source12 : List Source := [
   .capacity [1,2,5,8,14],
   .capacity [1,2,5,8,20]
 ]
-set_option maxHeartbeats 0 in
 theorem oksource12 : source12.all checkSource = true := by decide +kernel
 noncomputable def source13 : List Source := [
   .capacity [1,2,5,9,10],
@@ -4103,7 +3742,6 @@ noncomputable def source13 : List Source := [
   .capacity [1,2,6,10,14],
   .capacity [1,2,7,8,9]
 ]
-set_option maxHeartbeats 0 in
 theorem oksource13 : source13.all checkSource = true := by decide +kernel
 noncomputable def source14 : List Source := [
   .capacity [1,2,7,9,10],
@@ -4123,7 +3761,6 @@ noncomputable def source14 : List Source := [
   .capacity [1,3,5,7,9],
   .capacity [1,3,5,7,10]
 ]
-set_option maxHeartbeats 0 in
 theorem oksource14 : source14.all checkSource = true := by decide +kernel
 noncomputable def source15 : List Source := [
   .capacity [1,3,5,7,11],
@@ -4143,7 +3780,6 @@ noncomputable def source15 : List Source := [
   .capacity [1,3,5,13,17],
   .capacity [1,3,5,14,17]
 ]
-set_option maxHeartbeats 0 in
 theorem oksource15 : source15.all checkSource = true := by decide +kernel
 noncomputable def source16 : List Source := [
   .capacity [1,3,6,7,9],
@@ -4163,7 +3799,6 @@ noncomputable def source16 : List Source := [
   .capacity [2,3,5,6,8],
   .capacity [2,3,5,6,9]
 ]
-set_option maxHeartbeats 0 in
 theorem oksource16 : source16.all checkSource = true := by decide +kernel
 noncomputable def source17 : List Source := [
   .capacity [2,3,5,6,10],
@@ -4183,7 +3818,6 @@ noncomputable def source17 : List Source := [
   .capacity [2,3,5,8,12],
   .capacity [2,3,5,8,13]
 ]
-set_option maxHeartbeats 0 in
 theorem oksource17 : source17.all checkSource = true := by decide +kernel
 noncomputable def source18 : List Source := [
   .capacity [2,3,5,8,14],
@@ -4203,7 +3837,6 @@ noncomputable def source18 : List Source := [
   .capacity [2,3,6,7,10],
   .capacity [2,3,6,8,9]
 ]
-set_option maxHeartbeats 0 in
 theorem oksource18 : source18.all checkSource = true := by decide +kernel
 noncomputable def source19 : List Source := [
   .capacity [2,3,6,8,10],
@@ -4223,7 +3856,6 @@ noncomputable def source19 : List Source := [
   .capacity [2,3,7,13,14],
   .capacity [2,3,8,9,10]
 ]
-set_option maxHeartbeats 0 in
 theorem oksource19 : source19.all checkSource = true := by decide +kernel
 noncomputable def source20 : List Source := [
   .capacity [2,3,8,9,14],
@@ -4243,7 +3875,6 @@ noncomputable def source20 : List Source := [
   .capacity [2,5,6,10,13],
   .capacity [2,5,6,10,14]
 ]
-set_option maxHeartbeats 0 in
 theorem oksource20 : source20.all checkSource = true := by decide +kernel
 noncomputable def source21 : List Source := [
   .capacity [2,5,6,14,20],
@@ -4263,7 +3894,6 @@ noncomputable def source21 : List Source := [
   .capacity [2,5,7,12,14],
   .capacity [2,5,7,13,14]
 ]
-set_option maxHeartbeats 0 in
 theorem oksource21 : source21.all checkSource = true := by decide +kernel
 noncomputable def source22 : List Source := [
   .capacity [2,5,7,14,20],
@@ -4283,7 +3913,6 @@ noncomputable def source22 : List Source := [
   .capacity [2,5,10,14,20],
   .capacity [2,6,8,9,14]
 ]
-set_option maxHeartbeats 0 in
 theorem oksource22 : source22.all checkSource = true := by decide +kernel
 noncomputable def source23 : List Source := [
   .capacity [2,6,9,10,14],
@@ -4303,7 +3932,6 @@ noncomputable def source23 : List Source := [
   .capacity [3,5,6,9,10],
   .capacity [3,5,6,9,14]
 ]
-set_option maxHeartbeats 0 in
 theorem oksource23 : source23.all checkSource = true := by decide +kernel
 noncomputable def source24 : List Source := [
   .capacity [3,5,6,10,13],
@@ -4323,7 +3951,6 @@ noncomputable def source24 : List Source := [
   .capacity [3,5,8,10,13],
   .capacity [3,5,8,10,14]
 ]
-set_option maxHeartbeats 0 in
 theorem oksource24 : source24.all checkSource = true := by decide +kernel
 noncomputable def source25 : List Source := [
   .capacity [3,5,8,10,17],
@@ -4341,7 +3968,6 @@ noncomputable def source25 : List Source := [
   .capacity [3,8,10,13,14],
   .capacity [3,8,12,13,14]
 ]
-set_option maxHeartbeats 0 in
 theorem oksource25 : source25.all checkSource = true := by decide +kernel
 noncomputable def sources : List Source := [source0,source1,source2,source3,source4,source5,source6,source7,source8,source9,source10,source11,source12,source13,source14,source15,source16,source17,source18,source19,source20,source21,source22,source23,source24,source25].flatten
 theorem allSources : ∀ s ∈ sources, Source.good (k := 9) rows 222 s := by
@@ -4376,12 +4002,8 @@ theorem allSources : ∀ s ∈ sources, Source.good (k := 9) rows 222 s := by
   · exact of_decide_eq_true (List.all_eq_true.mp oksource24 s hm)
   · exact of_decide_eq_true (List.all_eq_true.mp oksource25 s hm)
 noncomputable def units : List Lit := scl [-1,-7,-12,19,-28]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 theorem base_eq : baseTable = sources.map (Source.clause 222) ++ units.map (fun l => [l]) := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 theorem orderedBase (a : ℕ → ℕ) (ha : StrictMonoOn a (Set.Iio 9))
     (h0 : a 0 = 0) (hg : (range 9).gcd a = 1) (hl : 16 ≤ a 8)
     (hseven : 9 = 7 → ¬ SevenShape a)
