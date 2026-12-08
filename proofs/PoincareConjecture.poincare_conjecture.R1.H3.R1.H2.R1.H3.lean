@@ -1,6 +1,8 @@
 import OMAReductions.R_PoincareConjecture_poincare_conjecture_R1_H3_R1_H2_R1
 import Mathlib
 
+abbrev E3 : Type := EuclideanSpace ℝ (Fin 3)
+
 /-!
 # Step H3 of the reduction PoincareConjecture.poincare_conjecture.R1.H3.R1.H2.R1
 
@@ -18,22 +20,22 @@ open scoped Manifold ContDiff
 namespace OMA.Helpers
 
 theorem transition_smooth {m : ℕ} {M : Type} [TopologicalSpace M]
-    (c : M → OpenPartialHomeomorph M (EuclideanSpace ℝ (Fin 3)))
+    (c : M → OpenPartialHomeomorph M (E3))
     (v : M → EuclideanSpace ℝ (Fin m)) (P : M → Submodule ℝ (EuclideanSpace ℝ (Fin m)))
-    (b : M → EuclideanSpace ℝ (Fin 3) →ᴬ[ℝ] EuclideanSpace ℝ (Fin m))
-    (Q : M → EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin m) →L[ℝ] EuclideanSpace ℝ (Fin 3))
+    (b : M → E3 →ᴬ[ℝ] EuclideanSpace ℝ (Fin m))
+    (Q : M → EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin m) →L[ℝ] E3)
     (hsm : ∀ i z, z ∈ (c i).target → ContDiffAt ℝ ∞ (Q i) (b i z))
     (hlin : ∀ i y, y ∈ (c i).source → Function.RightInverse (b i).contLinear (Q i (v y)) ∧
       (Q i (v y)).ker = P y ∧ Q i (b i (c i y)) = Q i (v y) ∧ b i (c i y) - v y ∈ P y)
     (i j : M) :
     ContDiffOn ℝ ∞ ((c i).symm ≫ₕ c j) ((c i).symm ≫ₕ c j).source := by
-  let T : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 3) :=
+  let T : E3 → E3 →L[ℝ] E3 :=
     fun z => (Q i (b i z)).comp (b j).contLinear
-  let Φ : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) :=
+  let Φ : E3 → E3 :=
     fun z => (T z).inverse (Q i (b i z) (b i z - b j 0))
   have key : ∀ z ∈ ((c i).symm ≫ₕ c j).source,
-      ∃ e : EuclideanSpace ℝ (Fin 3) ≃L[ℝ] EuclideanSpace ℝ (Fin 3),
-        (e : EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 3)) = T z ∧
+      ∃ e : E3 ≃L[ℝ] E3,
+        (e : E3 →L[ℝ] E3) = T z ∧
         Φ z = ((c i).symm ≫ₕ c j) z := by
     intro z hz
     rw [OpenPartialHomeomorph.trans_source] at hz
@@ -60,8 +62,8 @@ theorem transition_smooth {m : ℕ} {M : Type} [TopologicalSpace M]
       exact h1
     have hsurj : (T z).range = ⊤ := by
       rw [LinearMap.range_eq_top]
-      have hi : Function.Injective ((T z : EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 3)) :
-          EuclideanSpace ℝ (Fin 3) →ₗ[ℝ] EuclideanSpace ℝ (Fin 3)) :=
+      have hi : Function.Injective ((T z : E3 →L[ℝ] E3) :
+          E3 →ₗ[ℝ] E3) :=
         LinearMap.ker_eq_bot.mp hinj
       exact LinearMap.injective_iff_surjective.mp hi
     let e := ContinuousLinearEquiv.ofBijective (T z) hinj hsurj
@@ -109,7 +111,7 @@ theorem OMA.solution : OMA.R_PoincareConjecture_poincare_conjecture_R1_H3_R1_H2_
   dsimp only
   intro c v P b Q hyp
   obtain ⟨hcov, hsm, hlin⟩ := hyp
-  let atlas : ChartedSpace (EuclideanSpace ℝ (Fin 3)) M :=
+  let atlas : ChartedSpace (E3) M :=
     { atlas := range c
       chartAt := fun y => c (hcov y).choose
       mem_chart_source := fun y => (hcov y).choose_spec
