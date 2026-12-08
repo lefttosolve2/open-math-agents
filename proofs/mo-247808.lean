@@ -1,51 +1,39 @@
 import OMAStatements.S_mo_247808
-import Mathlib
 
-open CategoryTheory in
-theorem c1_247808 {C D : Type*} [Category C] [Category D] {Fa Fx : C} (R : C ⥤ D) {B : D}
-    (ia : R.obj Fa ≅ B) (ix : R.obj Fx ≅ B) (γ : Fa ≅ Fx)
-    (hγ : R.mapIso γ = ia ≪≫ ix.symm) (u : Fa ≅ Fa) :
-    ix.symm ≪≫ R.mapIso (γ.symm ≪≫ u ≪≫ γ) ≪≫ ix = ia.symm ≪≫ R.mapIso u ≪≫ ia := by
-  have hγ' : R.map γ.hom = ia.hom ≫ ix.inv := congrArg Iso.hom hγ
-  have hγi : R.map γ.inv = ix.hom ≫ ia.inv := congrArg Iso.inv hγ
-  ext; simp [hγ', hγi]
+open CategoryTheory
 
-open CategoryTheory in
-theorem c2_247808 {C : Type*} [Category C] {Fa Fx : C} (γ δ : Fa ≅ Fx) (u : Fa ≅ Fa) :
-    δ.symm ≪≫ u ≪≫ δ = (γ.symm ≪≫ δ).symm ≪≫ (γ.symm ≪≫ u ≪≫ γ) ≪≫ (γ.symm ≪≫ δ) := by
+lemma conj_aux1 {X Y : Type*} [Category X] [Category Y] {Fa Fx : X} (R : X ⥤ Y) {B : Y}
+    (ia : R.obj Fa ≅ B) (ix : R.obj Fx ≅ B) (a : Fa ≅ Fa) (g : B ≅ B) (γ : Fa ≅ Fx)
+    (hs : ia.symm ≪≫ R.mapIso a ≪≫ ia = g) (hγ : R.mapIso γ = ia ≪≫ ix.symm) :
+    ix.symm ≪≫ R.mapIso (γ.symm ≪≫ a ≪≫ γ) ≪≫ ix = g := by
+  rw [← hs]
+  simp only [Functor.mapIso_trans, Functor.mapIso_symm, hγ]
   ext; simp
 
-open CategoryTheory in
-theorem c3_247808 {C : Type*} [Category C] {Fa Fx : C} (γ : Fa ≅ Fx) (k : Fx ≅ Fx) (u : Fa ≅ Fa) :
-    k.symm ≪≫ (γ.symm ≪≫ u ≪≫ γ) ≪≫ k = (γ ≪≫ k).symm ≪≫ u ≪≫ (γ ≪≫ k) := by
+lemma conj_aux2 {X : Type*} [Category X] {Fa Fx : X} (a : Fa ≅ Fa) (γ δ : Fa ≅ Fx) :
+    δ.symm ≪≫ a ≪≫ δ =
+      (γ.symm ≪≫ δ).symm ≪≫ (γ.symm ≪≫ a ≪≫ γ) ≪≫ (γ.symm ≪≫ δ) := by
   ext; simp
 
-open CategoryTheory in
-theorem c4_247808 {C D : Type*} [Category C] [Category D] {Fa Fx : C} (R : C ⥤ D) {B : D}
-    (ia : R.obj Fa ≅ B) (ix : R.obj Fx ≅ B) (γ δ : Fa ≅ Fx)
-    (hγ : R.mapIso γ = ia ≪≫ ix.symm) (hδ : R.mapIso δ = ia ≪≫ ix.symm) :
-    R.mapIso (γ.symm ≪≫ δ) = Iso.refl _ := by
-  have hγi : R.map γ.inv = ix.hom ≫ ia.inv := congrArg Iso.inv hγ
-  have hδ' : R.map δ.hom = ia.hom ≫ ix.inv := congrArg Iso.hom hδ
-  ext; simp [hγi, hδ']
+lemma conj_aux3 {X : Type*} [Category X] {Fa Fx : X} (a : Fa ≅ Fa) (γ : Fa ≅ Fx) (k : Fx ≅ Fx) :
+    k.symm ≪≫ (γ.symm ≪≫ a ≪≫ γ) ≪≫ k = (γ ≪≫ k).symm ≪≫ a ≪≫ (γ ≪≫ k) := by
+  ext; simp
 
-open CategoryTheory in
-theorem c5_247808 {C D : Type*} [Category C] [Category D] {Fa Fx : C} (R : C ⥤ D) {B : D}
+lemma conj_aux4 {X Y : Type*} [Category X] [Category Y] {Fa Fx : X} (R : X ⥤ Y) {B : Y}
     (ia : R.obj Fa ≅ B) (ix : R.obj Fx ≅ B) (γ : Fa ≅ Fx) (k : Fx ≅ Fx)
-    (hγ : R.mapIso γ = ia ≪≫ ix.symm) (hk : R.mapIso k = Iso.refl _) :
+    (hγ : R.mapIso γ = ia ≪≫ ix.symm) (hk : R.mapIso k = Iso.refl (R.obj Fx)) :
     R.mapIso (γ ≪≫ k) = ia ≪≫ ix.symm := by
-  have hγ' : R.map γ.hom = ia.hom ≫ ix.inv := congrArg Iso.hom hγ
-  have hk' : R.map k.hom = 𝟙 _ := congrArg Iso.hom hk
-  ext; simp [hγ', hk']
+  rw [Functor.mapIso_trans, hγ, hk]; ext; simp
 
-open CategoryTheory in
 theorem OMA.solution : type_of% @OMA.S_mo_247808.main := by
-  intro C D _ _ Fa Fx R B ia ix s hs γ hγ
-  refine ⟨fun g => ?_, fun t => ⟨?_, ?_⟩⟩
-  · rw [c1_247808 R ia ix γ hγ (s g)]; exact hs g
+  intro C D _ _ Fₐ Fₓ R B iₐ iₓ s hs γ hγ
+  refine ⟨fun g => conj_aux1 R iₐ iₓ (s g) g γ (hs g) hγ, fun t => ?_⟩
+  constructor
   · rintro ⟨δ, hδ, ht⟩
-    refine ⟨γ.symm ≪≫ δ, c4_247808 R ia ix γ δ hγ hδ, fun g => ?_⟩
-    rw [ht g]; exact c2_247808 γ δ (s g)
+    refine ⟨γ.symm ≪≫ δ, ?_, fun g => ?_⟩
+    · rw [Functor.mapIso_trans, Functor.mapIso_symm, hγ, hδ]; ext; simp
+    · rw [ht g]; exact conj_aux2 (s g) γ δ
   · rintro ⟨k, hk, ht⟩
-    refine ⟨γ ≪≫ k, c5_247808 R ia ix γ k hγ hk, fun g => ?_⟩
-    rw [ht g]; exact c3_247808 γ k (s g)
+    refine ⟨γ ≪≫ k, ?_, fun g => ?_⟩
+    · exact conj_aux4 R iₐ iₓ γ k hγ hk
+    · rw [ht g]; exact conj_aux3 (s g) γ k
