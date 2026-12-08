@@ -5,7 +5,6 @@ open Real
 
 /-! Credit: @marcusbuffett. Bounding each discriminant factor and then the number of factors gives a polynomial in the triple logarithm for the logarithm of the modulus. -/
 
-namespace CubeScope69
 open Finset Filter
 open scoped Topology
 
@@ -124,20 +123,7 @@ private lemma finite_bounds (l : ℝ) (hl : 100 ≤ l) (K H : ℕ)
     apply mul_le_mul_of_nonneg_right _ (exp_pos _).le
     linarith [sq_nonneg l]
 
-
-theorem envelope : ∀ η : ℝ, 0 < η → ∀ᶠ x : ℕ in atTop,
-    let l := log (log (log x))
-    let B := exp (sqrt (log (log x)))
-    let K := ⌊2 * log l / log 2⌋₊
-    let H := ⌊l^2⌋₊
-    let C := (range K).powerset
-    ∀ (p : Finset ℕ → ℕ) (s : Finset ℕ → ℤ),
-      (∀ E ∈ C, (p E:ℝ) ≤ exp (l^3) ∧ |s E| ≤ 8*(K:ℤ)^2*p E) →
-      let W := (∏ a ∈ ((range K).powerset ×ˢ Ico (K+1) (K+H+1)).offDiag, (((p a.1.1:ℤ)*(a.1.2:ℤ)-s a.1.1)-((p a.2.1:ℤ)*(a.2.2:ℤ)-s a.2.1)).natAbs)
-      W ≠ 0 → 1/2^K ≤ η ∧
-      (((∏ E ∈ C, p E) * (∏ ℓ ∈ W.primeFactors \ C.image p, ℓ ^ W.factorization ℓ) : ℕ):ℝ) ≤ B ∧
-      (∀ E ∈ C, |(s E:ℝ)| ≤ B) ∧
-      ∀ a ∈ ((range K).powerset ×ˢ Ico (K+1) (K+H+1)), |(((p a.1:ℤ)*(a.2:ℤ)-s a.1:ℤ):ℝ)| ≤ B := by
+theorem OMA.solution : OMA.R_Erdos69_erdos_69_R1_H1_R1_H1_R1.H2 := by
   classical
   intro η hη
   let L (x : ℕ) := log (log (log x))
@@ -193,7 +179,3 @@ theorem envelope : ∀ η : ℝ, 0 < η → ∀ᶠ x : ℕ in atTop,
   exact ⟨hηK,bound.trans (Real.exp_le_exp.mpr hge),
     fun E he => (sb E he).trans (Real.exp_le_exp.mpr hge),
     fun a ha => (rb a ha).trans (Real.exp_le_exp.mpr hge)⟩
-
-end CubeScope69
-
-theorem OMA.solution : OMA.R_Erdos69_erdos_69_R1_H1_R1_H1_R1.H2 := CubeScope69.envelope
