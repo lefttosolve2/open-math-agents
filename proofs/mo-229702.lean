@@ -1,10 +1,4 @@
 import OMAStatements.S_mo_229702
-import Mathlib.Analysis.PSeries
-import Mathlib.NumberTheory.EulerProduct.DirichletLSeries
-import Mathlib.RingTheory.Radical.NatInt
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
 
 open UniqueFactorizationMonoid
 
@@ -18,7 +12,7 @@ theorem F_one : F 1 = 1 := by simp [F]
 
 theorem F_mul {m n : ℕ} (h : Nat.Coprime m n) : F (m * n) = F m * F n := by
   simp only [F]
-  rw [radical_mul (Nat.coprime_iff_isRelPrime.mp h), div_mul_div_comm, one_mul]
+  rw [radical_mul (Nat.coprime_iff_isRelPrime.1 h), div_mul_div_comm, one_mul]
   push_cast
   ring_nf
 
@@ -41,7 +35,7 @@ theorem F_summable : Summable (fun n => ‖F n‖) := by
       _ = n := hab n
   let g : ℕ × ℕ → ℝ := fun x => (1 / (x.1 : ℝ) ^ 2) * (1 / (x.2 : ℝ) ^ 2)
   have hg : Summable g := by
-    have h2 : Summable (fun k : ℕ => 1 / (k : ℝ) ^ 2) := Real.summable_one_div_nat_pow.mpr one_lt_two
+    have h2 : Summable (fun k : ℕ => 1 / (k : ℝ) ^ 2) := Real.summable_one_div_nat_pow.2 one_lt_two
     have h0 : (0 : ℕ → ℝ) ≤ fun k : ℕ => 1 / (k : ℝ) ^ 2 := fun k => by
       show (0 : ℝ) ≤ 1 / (k : ℝ) ^ 2
       positivity
@@ -60,11 +54,11 @@ theorem F_summable : Summable (fun n => ‖F n‖) := by
     simp only [F]
     rw [norm_div, norm_one, norm_mul, Complex.norm_natCast, Complex.norm_natCast]
   rw [hnorm, div_mul_div_comm, one_mul]
-  have hapos : (0 : ℝ) < a n := by exact_mod_cast Nat.pos_of_ne_zero ha0
-  have hbpos : (0 : ℝ) < b n := by exact_mod_cast Nat.pos_of_ne_zero hb0
+  have hapos : (0 : ℝ) < a n := mod_cast Nat.pos_of_ne_zero ha0
+  have hbpos : (0 : ℝ) < b n := mod_cast Nat.pos_of_ne_zero hb0
   apply one_div_le_one_div_of_le (by positivity)
-  have hn' : (n : ℝ) = (b n : ℝ) ^ 2 * a n := by exact_mod_cast (hab n).symm
-  have hr : (a n : ℝ) ≤ ((radical n : ℕ) : ℝ) := by exact_mod_cast hrad
+  have hn' : (n : ℝ) = (b n : ℝ) ^ 2 * a n := mod_cast (hab n).symm
+  have hr : (a n : ℝ) ≤ ((radical n : ℕ) : ℝ) := mod_cast hrad
   rw [hn']
   have : (b n : ℝ) ^ 2 * a n * a n ≤ (b n : ℝ) ^ 2 * a n * ((radical n : ℕ) : ℝ) :=
     mul_le_mul_of_nonneg_left hr (by positivity)
@@ -99,7 +93,7 @@ theorem factor_identity (z : ℂ) (hz : ‖z‖ < 1) :
   have hn (k : ℕ) (hk : k ≠ 0) : 1 - z ^ k ≠ 0 := by
     intro h
     have hn := pow_lt_one₀ (norm_nonneg _) hz hk
-    rw [← norm_pow, ← sub_eq_zero.mp h, norm_one] at hn
+    rw [← norm_pow, ← sub_eq_zero.1 h, norm_one] at hn
     exact (lt_irrefl _ hn)
   have h1 : 1 - z ≠ 0 := by simpa using hn 1 one_ne_zero
   field_simp [h1, hn 2 (by decide), hn 3 (by decide), hn 6 (by decide)]

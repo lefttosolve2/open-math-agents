@@ -1,8 +1,4 @@
 import OMAReductions.R_Hilbert5_hilbert_fifth_problem_R1_H1_R1_H2_R1_H2_R1
-import Mathlib.MeasureTheory.Function.Jacobian
-import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
-import Mathlib.Geometry.Manifold.ContMDiff.Defs
-import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 
 /-!
 # A surjective `C¹` homomorphism of Lie groups of the same dimension is locally injective
@@ -53,9 +49,9 @@ theorem OMA.solution : OMA.R_Hilbert5_hilbert_fifth_problem_R1_H1_R1_H2_R1_H2_R1
     obtain ⟨m, hm⟩ := hsurj (ψ.symm w)
     have hmU : m ∈ ⋃ x ∈ s, (chartAt (EuclideanSpace ℝ (Fin d)) x).source := by
       rw [hsU]; trivial
-    obtain ⟨x, hxs, hmx⟩ := mem_iUnion₂.mp hmU
+    obtain ⟨x, hxs, hmx⟩ := mem_iUnion₂.1 hmU
     have hmx' : m ∈ (extChartAt (𝓡 d) x).source := by rwa [extChartAt_source]
-    refine mem_iUnion₂.mpr ⟨x, hxs, extChartAt (𝓡 d) x m, ⟨?_, ?_⟩, ?_⟩
+    refine mem_iUnion₂.2 ⟨x, hxs, extChartAt (𝓡 d) x m, ⟨?_, ?_⟩, ?_⟩
     · exact (extChartAt (𝓡 d) x).map_source hmx'
     · change f ((extChartAt (𝓡 d) x).symm (extChartAt (𝓡 d) x m)) ∈ ψ.source
       rw [(extChartAt (𝓡 d) x).left_inv hmx', hm]
@@ -72,9 +68,9 @@ theorem OMA.solution : OMA.R_Hilbert5_hilbert_fifth_problem_R1_H1_R1_H2_R1_H2_R1
         (chartAt (EuclideanSpace ℝ (Fin d)) (1 : L₂)).source := by
       rw [← extChartAt_source (𝓡 d)]
       exact hz.2
-    have h := ((contMDiffAt_iff_of_mem_source hx' hy').mp (hf _)).2
+    have h := ((contMDiffAt_iff_of_mem_source hx' hy').1 (hf _)).2
     rw [(extChartAt (𝓡 d) x).right_inv hz.1, ModelWithCorners.range_eq_univ] at h
-    exact contDiffWithinAt_univ.mp h
+    exact contDiffWithinAt_univ.1 h
   -- Sard: some coordinate expression has invertible derivative somewhere
   have hreg : ∃ x ∈ s, ∃ z ∈ S x, (fderiv ℝ (g x) z).det ≠ 0 := by
     by_contra hcon
@@ -84,7 +80,7 @@ theorem OMA.solution : OMA.R_Hilbert5_hilbert_fifth_problem_R1_H1_R1_H2_R1_H2_R1
         (fun z hz => ((hC1 x z hz).differentiableAt (by norm_num)).hasFDerivAt.hasFDerivWithinAt)
         (fun z hz => hcon x hx z hz)
     have h0 : volume ψ.target = 0 :=
-      measure_mono_null hcov ((measure_biUnion_null_iff hsc).mpr hnull)
+      measure_mono_null hcov ((measure_biUnion_null_iff hsc).2 hnull)
     have hpos : 0 < volume ψ.target :=
       (isOpen_extChartAt_target (1 : L₂)).measure_pos volume
         ⟨ψ (1 : L₂), ψ.map_source (mem_extChartAt_source (1 : L₂))⟩

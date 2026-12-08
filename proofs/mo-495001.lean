@@ -1,9 +1,4 @@
 import OMAStatements.S_mo_495001
-import Mathlib.Algebra.TrivSqZeroExt.Basic
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.LinearAlgebra.Matrix.Notation
-import Mathlib.RingTheory.LocalRing.Basic
-import Mathlib.Tactic
 
 /-! A negative answer to MathOverflow 495001, as stated for matrices with all
 entries units (not the stronger and classical hypothesis of invertible A).
@@ -27,12 +22,12 @@ private theorem local_R : IsLocalRing R :=
   IsLocalRing.of_isUnit_or_isUnit_one_sub_self fun x => by
     by_cases h : x.fst = 0
     · right
-      apply TrivSqZeroExt.isUnit_iff_isUnit_fst.mpr
+      apply TrivSqZeroExt.isUnit_iff_isUnit_fst.2
       simp [h]
-    · exact Or.inl (TrivSqZeroExt.isUnit_iff_isUnit_fst.mpr (isUnit_iff_ne_zero.mpr h))
+    · exact Or.inl (TrivSqZeroExt.isUnit_iff_isUnit_fst.2 (isUnit_iff_ne_zero.2 h))
 
 private theorem unit_A (i j : Fin 3) : IsUnit (A i j) := by
-  apply TrivSqZeroExt.isUnit_iff_isUnit_fst.mpr
+  apply TrivSqZeroExt.isUnit_iff_isUnit_fst.2
   have h : (A i j).fst = 1 := by
     fin_cases i <;> fin_cases j <;> first | rfl | exact add_zero (1 : ℚ)
   rw [h]
@@ -81,7 +76,7 @@ private theorem congruence_obstruction (P : M) (hP : IsUnit P)
     ring
   have hdet : C.det ≠ 0 := by
     rw [heq]
-    exact (RingHom.isUnit_map π ((isUnit_iff_isUnit_det P).mp hP)).ne_zero
+    exact (RingHom.isUnit_map π ((isUnit_iff_isUnit_det P).1 hP)).ne_zero
   have hscalar (i j : Fin 3) (hij : i ≠ j) : a i * a j = 0 := by
     have h₁ := congrArg π (h i j hij)
     rw [congruence_entry] at h₁
@@ -101,7 +96,7 @@ private theorem congruence_obstruction (P : M) (hP : IsUnit P)
     change 0 + (b i*c j + c i*b j) = 0 at h₃
     rw [add_zero] at h₂
     rw [zero_add] at h₃
-    rcases mul_eq_zero.mp h₂ with hb | hb
+    rcases mul_eq_zero.1 h₂ with hb | hb
     · simpa [hb] using h₃
     · simpa [hb] using h₃
   apply hdet
@@ -113,12 +108,12 @@ private theorem congruence_obstruction (P : M) (hP : IsUnit P)
     · have hm := hminor 0 1 (by decide) h0 h1
       rw [h0, h1]
       linear_combination a 2 * hm
-    · have h2 := (mul_eq_zero.mp (hscalar 1 2 (by decide))).resolve_left h1
+    · have h2 := (mul_eq_zero.1 (hscalar 1 2 (by decide))).resolve_left h1
       have hm := hminor 0 2 (by decide) h0 h2
       rw [h0, h2]
       linear_combination -a 1 * hm
-  · have h1 := (mul_eq_zero.mp (hscalar 0 1 (by decide))).resolve_left h0
-    have h2 := (mul_eq_zero.mp (hscalar 0 2 (by decide))).resolve_left h0
+  · have h1 := (mul_eq_zero.1 (hscalar 0 1 (by decide))).resolve_left h0
+    have h2 := (mul_eq_zero.1 (hscalar 0 2 (by decide))).resolve_left h0
     have hm := hminor 1 2 (by decide) h1 h2
     rw [h1, h2]
     linear_combination a 0 * hm
@@ -134,7 +129,7 @@ theorem main :
         ¬ ∃ P : Matrix (Fin 3) (Fin 3) S, IsUnit P ∧
           ∀ i j : Fin 3, i ≠ j → (P * A * Pᵀ) i j = 0 := by
   refine ⟨R, inferInstance, local_R, ?_, A, symm_A, unit_A, ?_⟩
-  · apply TrivSqZeroExt.isUnit_iff_isUnit_fst.mpr
+  · apply TrivSqZeroExt.isUnit_iff_isUnit_fst.2
     change IsUnit (2 : ℚ)
     norm_num
   · rintro ⟨P, hP, h⟩

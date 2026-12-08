@@ -1,8 +1,4 @@
 import OMAReductions.R_Erdos1002_erdos_1002_variants_kesten_R1
-import Mathlib.Analysis.Fourier.Inversion
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
-import Mathlib.Probability.Distributions.Cauchy
 
 /-! The centered Cauchy characteristic function by Fourier inversion. -/
 
@@ -40,7 +36,7 @@ private theorem integral_exp_abs (a b : ℝ) (ha : 0 < a) :
     (integrableOn_exp_mul_complex_Ioi hR 0).congr_fun
       (fun x hx => (hright x hx).symm) measurableSet_Ioi
   have hdis : Disjoint (Iic (0 : ℝ)) (Ioi 0) :=
-    Set.disjoint_left.mpr (fun x hx hy =>
+    Set.disjoint_left.2 (fun x hx hy =>
       not_lt_of_ge (show x ≤ (0 : ℝ) from hx) (show (0 : ℝ) < x from hy))
   change Integrable f ∧ _
   refine ⟨?_,?_⟩
@@ -137,7 +133,7 @@ open scoped NNReal
 
 theorem OMA.solution : OMA.R_Erdos1002_erdos_1002_variants_kesten_R1.H2 := by
   intro γ hγ t
-  have hγreal : 0 < (γ : ℝ) := by exact_mod_cast hγ
+  have hγreal : 0 < (γ : ℝ) := mod_cast hγ
   rw [Complex.ofReal_exp]
   have he : (⟨(γ : ℝ), hγreal.le⟩ : ℝ≥0) = γ := Subtype.ext rfl
   have hc := OMA.Erdos1002Cauchy.cauchy_charFun (γ : ℝ) hγreal t

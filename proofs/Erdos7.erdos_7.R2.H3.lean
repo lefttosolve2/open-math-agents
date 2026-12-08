@@ -1,12 +1,4 @@
 import OMAReductions.R_Erdos7_erdos_7_R2
-import Mathlib.Data.Fintype.EquivFin
-import Mathlib.Data.Fintype.Option
-import Mathlib.Data.Fintype.Prod
-import Mathlib.Data.Fintype.Sum
-import Mathlib.Data.Nat.Factorization.Basic
-import Mathlib.NumberTheory.Divisors
-import Mathlib.RingTheory.Coprime.Lemmas
-import Mathlib.Tactic.Ring
 
 -- Original digit-cascade construction by @ivillar
 -- Use a zero continuation branch and identify depths by prime valuation
@@ -70,7 +62,7 @@ theorem OMA.solution : OMA.R_Erdos7_erdos_7_R2.H3 := by
   let label : Option Columns → ℕ
     | none => 1
     | some c => (pick c).val
-  have mem (c : Columns) := Finset.mem_erase.mp (pick c).property
+  have mem (c : Columns) := Finset.mem_erase.1 (pick c).property
   have label_dvd (c : Option Columns) : label c ∣ M := by
     cases c with
     | none => exact one_dvd _
@@ -85,8 +77,8 @@ theorem OMA.solution : OMA.R_Erdos7_erdos_7_R2.H3 := by
   have label_pos (c : Option Columns) : 0 < label c :=
     Nat.pos_of_dvd_of_pos (label_dvd c) hM.pos
   have label_odd (c : Option Columns) : Odd (label c) := by
-    refine Nat.not_even_iff_odd.mp (fun he => (Nat.not_even_iff_odd.mpr hM) ?_)
-    exact even_iff_two_dvd.mpr (he.two_dvd.trans (label_dvd c))
+    refine Nat.not_even_iff_odd.1 (fun he => (Nat.not_even_iff_odd.2 hM) ?_)
+    exact even_iff_two_dvd.2 (he.two_dvd.trans (label_dvd c))
   have label_cop (c : Option Columns) : q.Coprime (label c) := hcop.coprime_dvd_right (label_dvd c)
   let Slot := Fin h × Option Columns
   let scale (t : Slot) := q ^ (t.1.val + 1)
@@ -95,7 +87,7 @@ theorem OMA.solution : OMA.R_Erdos7_erdos_7_R2.H3 := by
     rw [show modulus t = q ^ (t.1.val + 1) * label t.2 from rfl,
       Nat.factorization_mul (pow_ne_zero _ hprime.ne_zero) (label_pos _).ne',
       Finsupp.add_apply, Nat.factorization_pow_self hprime,
-      Nat.factorization_eq_zero_of_not_dvd (hprime.coprime_iff_not_dvd.mp (label_cop _)), add_zero]
+      Nat.factorization_eq_zero_of_not_dvd (hprime.coprime_iff_not_dvd.1 (label_cop _)), add_zero]
   have mod_inj : Function.Injective modulus := by
     intro s t heq
     have same := congrArg (fun m : ℕ => m.factorization q) heq
@@ -122,7 +114,7 @@ theorem OMA.solution : OMA.R_Erdos7_erdos_7_R2.H3 := by
   let a (m : ℕ) := ((Function.partialInv modulus m).map residue).getD 0
   refine ⟨S, a, ?_, ?_⟩
   · intro m hm
-    obtain ⟨t, _, rfl⟩ := Finset.mem_image.mp hm
+    obtain ⟨t, _, rfl⟩ := Finset.mem_image.1 hm
     have hd : q ∣ modulus t := dvd_mul_of_dvd_left (dvd_pow_self _ (by omega)) _
     have hpos : 0 < modulus t := Nat.mul_pos (pow_pos hprime.pos _) (label_pos _)
     have ho := hprime.odd_of_ne_two (by omega)

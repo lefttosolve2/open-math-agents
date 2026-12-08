@@ -1,8 +1,4 @@
 import OMAReductions.R_oeis_a033810_R1
-import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Data.Nat.Factorial.BigOperators
-import Mathlib.Tactic
 
 namespace BirthdayFinite
 open Finset
@@ -36,7 +32,7 @@ private theorem analytic {n : ℕ} (hn : 1 ≤ n) (hc : Check n) : ⌈formula n�
   let l : ℝ := L
   let u : ℝ := U
   let x := Real.sqrt (2*(n:ℝ)*Real.log 2)
-  have hn0 : (0:ℝ)<n := by exact_mod_cast hn
+  have hn0 : (0:ℝ)<n := mod_cast hn
   have hlogL : l ≤ Real.log 2 := by
     have h := Real.log_two_gt_d9.le
     norm_num [l,L] at *; assumption
@@ -52,7 +48,7 @@ private theorem analytic {n : ℕ} (hn : 1 ≤ n) (hc : Check n) : ⌈formula n�
   have hsqu : 2*(n:ℝ)*u ≤ hi^2 := by dsimp only [lo,hi,l,u]; exact_mod_cast hs₂
   have hxl : lo ≤ x := Real.le_sqrt_of_sq_le
     (hsql.trans (mul_le_mul_of_nonneg_left hlogL (by positivity)))
-  have hxu : x ≤ hi := (Real.sqrt_le_iff).mpr
+  have hxu : x ≤ hi := (Real.sqrt_le_iff).2
     ⟨hhi', (mul_le_mul_of_nonneg_left hlogU (by positivity)).trans hsqu⟩
   have hx : 0 < x := hlo'.trans_le hxl
   have hlsq : l^2 ≤ (Real.log 2)^2 := by gcongr
@@ -74,7 +70,7 @@ private theorem analytic {n : ℕ} (hn : 1 ≤ n) (hc : Check n) : ⌈formula n�
     dsimp only [lo,hi,l,u]
     unfold upper at h₂
     exact_mod_cast h₂
-  apply Int.ceil_eq_iff.mpr
+  apply Int.ceil_eq_iff.2
   change (K n : ℝ)-1 < x + (3-2*Real.log 2)/6 + (9-4*(Real.log 2)^2)/(72*x) - 2*(Real.log 2)^2/(135*n) ∧ _ ≤ (K n : ℝ)
   change _ ∧ x + (3-2*Real.log 2)/6 + (9-4*(Real.log 2)^2)/(72*x) - 2*(Real.log 2)^2/(135*n) ≤ (K n : ℝ)
   constructor <;> linarith only [hlow,hhigh,hxl,hxu,hlogL,hlogU,hld,hud,hlastl,hlastu]
@@ -86,15 +82,13 @@ private theorem prob (n k : ℕ) : pDistinct n k = (n.descFactorial k : ℝ)/(n:
   congr 1
   by_cases h : k ≤ n
   · rw [Nat.descFactorial_eq_prod_range, Nat.cast_prod]
-    exact Finset.prod_congr rfl fun i hi => (Nat.cast_sub ((Finset.mem_range.mp hi).le.trans h)).symm
+    exact Finset.prod_congr rfl fun i hi => (Nat.cast_sub ((Finset.mem_range.1 hi).le.trans h)).symm
   · have hlt : n < k := by omega
     rw [Nat.descFactorial_of_lt hlt, Nat.cast_zero]
-    exact Finset.prod_eq_zero (Finset.mem_range.mpr hlt) (by simp)
+    exact Finset.prod_eq_zero (Finset.mem_range.2 hlt) (by simp)
 
 
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem allCheck : ∀ i : Fin 1000, Check (i.val + 1) := by decide +kernel
 
 private theorem checked {n : ℕ} (hl : 1 ≤ n) (hu : n < 1000) : Check n := by
@@ -106,13 +100,13 @@ theorem finite_threshold (n : ℕ) (hn : 1 ≤ n) (hu : n < 1000) :
   have hc := checked hn hu
   rw [analytic hn hc, Int.toNat_natCast, prob, prob]
   obtain ⟨-, -, -, -, -, -, ha, hb⟩ := hc
-  have ha' : (2:ℝ)*(n.descFactorial (K n):ℝ) ≤ (n:ℝ)^(K n) := by exact_mod_cast ha
-  have hb' : (n:ℝ)^(K n-1) < (2:ℝ)*(n.descFactorial (K n-1):ℝ) := by exact_mod_cast hb
-  have hn' : (0:ℝ) < n := by exact_mod_cast hn
+  have ha' : (2:ℝ)*(n.descFactorial (K n):ℝ) ≤ (n:ℝ)^(K n) := mod_cast ha
+  have hb' : (n:ℝ)^(K n-1) < (2:ℝ)*(n.descFactorial (K n-1):ℝ) := mod_cast hb
+  have hn' : (0:ℝ) < n := mod_cast hn
   have h₁ : (n.descFactorial (K n) : ℝ) / (n:ℝ)^(K n) ≤ 1/2 :=
-    (div_le_iff₀ (by positivity)).mpr (by linarith only [ha'])
+    (div_le_iff₀ (by positivity)).2 (by linarith only [ha'])
   have h₂ : (1:ℝ)/2 < (n.descFactorial (K n-1) : ℝ) / (n:ℝ)^(K n-1) :=
-    (lt_div_iff₀ (by positivity)).mpr (by linarith only [hb'])
+    (lt_div_iff₀ (by positivity)).2 (by linarith only [hb'])
   constructor <;> linarith only [h₁,h₂]
 
 end BirthdayFinite

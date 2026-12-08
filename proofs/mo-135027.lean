@@ -1,9 +1,4 @@
 import OMAStatements.S_mo_135027
-import Mathlib.MeasureTheory.Function.LpSpace.Indicator
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-import Mathlib.Topology.ContinuousMap.Bounded.Normed
-import Mathlib.Tactic
 
 -- Laren-Hagen (Codex, GPT-6)
 -- Outcomes are countable sets of times. A cone above a countable set has probability one.
@@ -21,13 +16,13 @@ private lemma large_meet {U V : Set Outcomes} (hu : Large U) (hv : Large V) : (U
   let w : Outcomes := ⟨s.val ∪ t.val, s.property.union t.property⟩
   exact ⟨w, hs w subset_union_left, ht w subset_union_right⟩
 private lemma large_not {U V : Set Outcomes} (hd : Disjoint U V) (hu : Large U) : ¬ Large V :=
-  fun hv => Set.disjoint_iff_inter_eq_empty.mp hd ▸ (large_meet hu hv) |>.ne_empty rfl
+  fun hv => Set.disjoint_iff_inter_eq_empty.1 hd ▸ (large_meet hu hv) |>.ne_empty rfl
 /-- Countably many prescribed sets of observations can be satisfied simultaneously. -/
 private lemma large_inter (s : ℕ → Set Outcomes) (h : ∀ i, Large (s i)) : Large (⋂ i, s i) := by
   choose t ht using h
   refine ⟨⟨⋃ i, (t i).val, countable_iUnion fun i => (t i).property⟩, ?_⟩
   intro w hw
-  exact mem_iInter.mpr fun i => ht i w ((subset_iUnion (fun j => (t j).val) i).trans hw)
+  exact mem_iInter.2 fun i => ht i w ((subset_iUnion (fun j => (t j).val) i).trans hw)
 private lemma large_alt {s : ℕ → Set Outcomes} (h : ∀ i, Large (s i) ∨ Large (s i)ᶜ)
     (hn : ¬ ∃ i, Large (s i)) : Large (⋃ i, s i)ᶜ := by
   rw [compl_iUnion]
@@ -66,7 +61,7 @@ private instance prob_one : IsProbabilityMeasure prob :=
 private lemma contains_large (t : ℝ) : Large {w : Outcomes | t ∈ w.val} :=
   ⟨⟨{t}, countable_singleton t⟩, fun w hw => hw (by simp)⟩
 private lemma mem_ae (t : ℝ) : ∀ᵐ w ∂prob, t ∈ w.val := by
-  apply ae_iff.mpr
+  apply ae_iff.2
   let s : Set Outcomes := {w | t ∈ w.val}
   have hs : MeasurableSet s := Or.inl (contains_large t)
   change prob sᶜ = 0
@@ -100,7 +95,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_135027.main := by
       (g : BoundedContinuousFunction (Fin k → ℝ) ℝ) :
       (∫ w, g (fun i => path w (t i)) ∂prob) = ∫ _w, g (fun _ => 0) ∂prob := by
     apply integral_congr_ae
-    filter_upwards [ae_all_iff.mpr (fun i : Fin k => mem_ae (t i))] with w hw
+    filter_upwards [ae_all_iff.2 (fun i : Fin k => mem_ae (t i))] with w hw
     congr 1
     funext i
     simp [path, hw i]
@@ -115,4 +110,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_135027.main := by
   have he := tendsto_nhds_unique lim (tendsto_const_nhds (x := test oneF))
   change min ‖(0 : Lp ℝ 2 μ)‖ 1 = min ‖oneF‖ 1 at he
   simp only [norm_zero, min_eq_left zero_le_one] at he
-  exact (lt_min (norm_pos_iff.mpr hne) zero_lt_one).ne he
+  exact (lt_min (norm_pos_iff.2 hne) zero_lt_one).ne he

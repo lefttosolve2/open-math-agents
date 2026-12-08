@@ -1,7 +1,4 @@
 import OMAReductions.R_Erdos60_erdos_60_variants_two_copies_R1_H1_R1_H1_R1
-import Mathlib.Combinatorics.SimpleGraph.CycleGraph
-import Mathlib.Combinatorics.SimpleGraph.Extremal.Basic
-import Mathlib.Tactic
 
 open SimpleGraph Filter Set
 open scoped SimpleGraph
@@ -34,14 +31,14 @@ theorem c4Saturation {n : ℕ} (F : SimpleGraph (Fin n)) [DecidableRel F.Adj]
     by_contra! h
     exact hfree ⟨⟨⟨f, fun he => h _ _ he⟩, f.injective⟩⟩
   obtain ⟨a,b,hab,hnot⟩ := hex
-  have hnew := ((sup_adj _ _ _ _).mp (f.toHom.map_adj hab)).resolve_left hnot
-  have hent := ((edge_adj _ _ _ _).mp hnew).1
+  have hnew := ((sup_adj _ _ _ _).1 (f.toHom.map_adj hab)).resolve_left hnot
+  have hent := ((edge_adj _ _ _ _).1 hnew).1
   obtain ⟨c,d,hac,hcd,hdb,hac',had',_,hcd',hcb',hdb'⟩ := alternatePath a b hab
   have old' (x y : Fin 4) (hx : (cycleGraph 4).Adj x y)
       (no : ¬ (x = a ∧ y = b ∨ x = b ∧ y = a)) : F.Adj (f x) (f y) := by
-    rcases (sup_adj _ _ _ _).mp (f.toHom.map_adj hx) with he | he
+    rcases (sup_adj _ _ _ _).1 (f.toHom.map_adj hx) with he | he
     · exact he
-    have eqs := ((edge_adj _ _ _ _).mp he).1
+    have eqs := ((edge_adj _ _ _ _).1 he).1
     exfalso
     apply no
     rcases hent with ⟨ha,hb⟩ | ⟨ha,hb⟩ <;>
@@ -53,7 +50,7 @@ theorem c4Saturation {n : ℕ} (F : SimpleGraph (Fin n)) [DecidableRel F.Adj]
   have eac := old' a c hac (by grind)
   have ecd := old' c d hcd (by grind)
   have edb := old' d b hdb (by grind)
-  apply (Set.ncard_pos (s := _)).mpr
+  apply (Set.ncard_pos (s := _)).2
   rcases hent with ⟨ha,hb⟩ | ⟨ha,hb⟩
   · refine ⟨(f c,f d), ?_, ecd, ?_⟩
     · exact Eq.subst (motive := fun z => F.Adj z (f c)) ha eac
