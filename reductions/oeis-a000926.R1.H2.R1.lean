@@ -6,7 +6,9 @@ through 1000000. For each listed cofactor k, two small moduli rule out every
 large idoneal k*q² with q prime. Descent along a prime square thus makes the
 least unlisted idoneal squarefree. Factoring its successor leaves a prime
 or twice a prime, using the classical restriction recorded by T. D. Noe
-in OEIS A000926.
+in OEIS A000926. For square descent and the factorization criterion see
+E. Kani, "Idoneal Numbers and Some Generalizations", Theorem 3(4)
+and Proposition 17(a).
 -/
 
 namespace OMA.R_oeis_a000926_R1_H2_R1
