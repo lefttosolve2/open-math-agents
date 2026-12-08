@@ -4,7 +4,6 @@ open scoped BigOperators
 open OMA.S_mo_73004
 
 theorem OMA.solution : type_of% @OMA.S_mo_73004.main := by
-  classical
   constructor
   · intro n hn perms
     let z : Fin n → Bool := fun _ => false
@@ -12,13 +11,11 @@ theorem OMA.solution : type_of% @OMA.S_mo_73004.main := by
     let f : (Fin n → Bool) → ℝ := fun _ => 0
     let g : (Fin n → Bool) → ℝ := fun s => ∑ i, if s i then 1 else 0
     refine ⟨f, g, ?_, ?_, ?_⟩
+    · tauto
     · intro p hp s
-      rfl
-    · intro p hp s
-      dsimp [g]
       apply Finset.sum_equiv p
-      · intro i; simp
-      · intro i; simp
+      · simp
+      · simp
     · refine ⟨z, o, rfl, ?_⟩
       simp [g, z, o]
       positivity
@@ -27,7 +24,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_73004.main := by
     let f : (Fin n → Bool) → ℝ := fun s => (e s : ℝ)
     refine ⟨f, ?_, ?_⟩
     · intro p hp s
-      have hp' : p = 1 := by simpa using hp
       subst p
       simp
     · intro reps hcov
@@ -37,10 +33,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_73004.main := by
         dsimp [f] at hst
         have he : e t = e s := by ext; simp_all
         have hts : t = s := e.injective he
-        simpa [hts] using ht
-      have heq : reps = Finset.univ := by
-        ext s
-        simp only [Finset.mem_univ, iff_true]
-        exact hall s
+        grind
+      have heq : reps = Finset.univ := by grind
       rw [heq, Finset.card_univ]
       simp

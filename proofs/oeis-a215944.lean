@@ -10,10 +10,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a215944.main) := fun h => by
   · simp at h
   · simp at h
   let f (i : ℕ) := 1 + (i + 1) * (p + 1)
-  have e (i : ℕ) : (i + 1) * (p + 2) - i = f i := by
-    dsimp [f]
-    rw [Nat.mul_succ]
-    omega
+  have e (i : ℕ) : (i + 1) * (p + 2) - i = f i := by grind
   rw [e, e] at h
   have d : p + 2 ∣ 7455709 := ⟨_, by rw [h, mul_assoc]⟩
   have hd : p + 1 ∣ 7455708 := ⟨(f m + m + 1) * f n + n + 1, by
@@ -21,7 +18,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a215944.main) := fun h => by
     nlinarith⟩
   have c : (p + 2) ^ 3 ≤ 7455709 := by
     rw [h, pow_succ, pow_two]
-    gcongr <;> dsimp [f] <;> nlinarith
+    grind
   have : p < 194 := by
     have := lt_of_pow_lt_pow_left' 3 (c.trans_lt (by decide : 7455709 < 196 ^ 3))
     omega

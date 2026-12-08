@@ -7,11 +7,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_330234.main := by
   let m := fun x y : Bool => if x = y then (1 / 6 : ℝ) else 1 / 3
   let p : Law := fun x y z => if x = y ∧ y = z then 0 else 1 / 6
   refine ⟨m, ?_, ⟨p, ⟨?_, ?_⟩, ?_⟩, ?_⟩
-  · intro x y
-    cases x <;> cases y <;> norm_num [m]
-  · intro x y z
-    dsimp [p]
-    split <;> norm_num
+  · aesop
+  · aesop
   · norm_num [p, Fintype.sum_bool]
   · intro x y
     cases x <;> cases y <;> norm_num [m, p, Fintype.sum_bool]
