@@ -9,10 +9,10 @@ private theorem respects {V W : Type u} {G : SimpleGraph V} {H : SimpleGraph W} 
   refine ⟨p, ?_, ?_⟩
   · intro n
     obtain ⟨m, w, hw⟩ := h₁ n
-    exact ⟨m, w.map e.toHom, le_trans (SimpleGraph.Walk.length_map e.toHom w).le hw⟩
+    exact ⟨m, w.map e.toHom, (w.length_map e.toHom).le.trans hw⟩
   · intro n
     obtain ⟨m, w, hw⟩ := h₂ n
-    exact ⟨m, w.map e.toHom, le_trans (SimpleGraph.Walk.length_map e.toHom w).le hw⟩
+    exact ⟨m, w.map e.toHom, (w.length_map e.toHom).le.trans hw⟩
 
 private def push {V W : Type u} {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) : DFiber G → DFiber H := Quot.map (rayMap e) (fun {_ _} h => respects e h)
 
@@ -34,8 +34,7 @@ private theorem undo {V W : Type u} {G : SimpleGraph V} {H : SimpleGraph W} (e :
   | _ r =>
     change project G (rayMap e.symm (rayMap e r)) = project G r
     congr 1
-    apply Subtype.ext
-    funext n
+    ext n
     exact e.symm_apply_apply _
 
 theorem OMA.solution : type_of% @OMA.S_mo_508328.main := by
@@ -45,21 +44,18 @@ theorem OMA.solution : type_of% @OMA.S_mo_508328.main := by
     · constructor
       · intro r
         refine ⟨0, ?_, ?_⟩ <;> intro n <;> exact ⟨n, .nil, by simp⟩
-      · intro r s h
-        obtain ⟨p, h₁, h₂⟩ := h
+      · rintro r s ⟨p, h₁, h₂⟩
         exact ⟨p, h₂, h₁⟩
-      · intro r s t hrs hst
-        obtain ⟨p, hp, hp'⟩ := hrs
-        obtain ⟨q, hq, hq'⟩ := hst
+      · rintro r s t ⟨p, hp, hp'⟩ ⟨q, hq, hq'⟩
         refine ⟨p + q, ?_, ?_⟩
         · intro n
           obtain ⟨m,w,hw⟩ := hp n
           obtain ⟨k,v,hv⟩ := hq m
-          exact ⟨k,w.append v,by simpa using Nat.add_le_add hw hv⟩
+          exact ⟨k,w.append v,(by simp; omega)⟩
         · intro n
           obtain ⟨m,w,hw⟩ := hq' n
           obtain ⟨k,v,hv⟩ := hp' m
-          exact ⟨k,w.append v,by simpa [Nat.add_comm] using Nat.add_le_add hw hv⟩
+          exact ⟨k,w.append v,(by simp; omega)⟩
     · intro Y tY f
       exact continuous_coinduced_dom
   · intro V W G H e
