@@ -1,5 +1,10 @@
 import OMAStatements.S_oeis_a178527
 import Mathlib
+set_option maxRecDepth 10000 in
+section
+set_option maxHeartbeats 1000000 in
+section
+
 
 /-!
 At `x = 607` the four counting functions in OEIS A178527, Conjecture (2),
@@ -96,116 +101,78 @@ private theorem countPair_eq_test : count ordinaryPair 603 = count testPair 603 
   have h := Finset.mem_range.mp hp
   exact and_congr (prime_iff_test p (by omega)) (prime_iff_test (p+4) (by omega))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 private theorem blockPrime0 :
     ((Finset.Ico 0 32).filter testPrime).card = 11 := by
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 private theorem blockPrime32 :
     ((Finset.Ico 32 64).filter testPrime).card = 7 := by
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 private theorem blockPrime64 :
     ((Finset.Ico 64 96).filter testPrime).card = 6 := by
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 private theorem blockPrime96 :
     ((Finset.Ico 96 128).filter testPrime).card = 7 := by
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 private theorem blockPrime128 :
     ((Finset.Ico 128 160).filter testPrime).card = 6 := by
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 private theorem blockPrime160 :
     ((Finset.Ico 160 192).filter testPrime).card = 6 := by
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 private theorem blockPrime192 :
     ((Finset.Ico 192 224).filter testPrime).card = 5 := by
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 private theorem blockPrime224 :
     ((Finset.Ico 224 256).filter testPrime).card = 6 := by
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 private theorem blockPrime256 :
     ((Finset.Ico 256 288).filter testPrime).card = 7 := by
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 private theorem blockPrime288 :
     ((Finset.Ico 288 320).filter testPrime).card = 5 := by
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 private theorem blockPrime320 :
     ((Finset.Ico 320 352).filter testPrime).card = 4 := by
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 private theorem blockPrime352 :
     ((Finset.Ico 352 384).filter testPrime).card = 6 := by
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 private theorem blockPrime384 :
     ((Finset.Ico 384 416).filter testPrime).card = 4 := by
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 private theorem blockPrime416 :
     ((Finset.Ico 416 448).filter testPrime).card = 6 := by
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 private theorem blockPrime448 :
     ((Finset.Ico 448 480).filter testPrime).card = 6 := by
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 private theorem blockPrime480 :
     ((Finset.Ico 480 512).filter testPrime).card = 5 := by
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 private theorem blockPrime512 :
     ((Finset.Ico 512 544).filter testPrime).card = 3 := by
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 private theorem blockPrime544 :
     ((Finset.Ico 544 576).filter testPrime).card = 5 := by
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 private theorem blockPrime576 :
     ((Finset.Ico 576 608).filter testPrime).card = 6 := by
   decide +kernel
@@ -234,116 +201,78 @@ private theorem countPrime : count Nat.Prime 607 = 111 := by
   rw [filter_range_split testPrime 0 32 (by decide), blockPrime0]
   norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 private theorem blockPair0 :
     ((Finset.Ico 0 32).filter testPair).card = 4 := by
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 private theorem blockPair32 :
     ((Finset.Ico 32 64).filter testPair).card = 2 := by
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 private theorem blockPair64 :
     ((Finset.Ico 64 96).filter testPair).card = 2 := by
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 private theorem blockPair96 :
     ((Finset.Ico 96 128).filter testPair).card = 4 := by
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 private theorem blockPair128 :
     ((Finset.Ico 128 160).filter testPair).card = 0 := by
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 private theorem blockPair160 :
     ((Finset.Ico 160 192).filter testPair).card = 1 := by
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 private theorem blockPair192 :
     ((Finset.Ico 192 224).filter testPair).card = 2 := by
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 private theorem blockPair224 :
     ((Finset.Ico 224 256).filter testPair).card = 1 := by
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 private theorem blockPair256 :
     ((Finset.Ico 256 288).filter testPair).card = 1 := by
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 private theorem blockPair288 :
     ((Finset.Ico 288 320).filter testPair).card = 2 := by
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 private theorem blockPair320 :
     ((Finset.Ico 320 352).filter testPair).card = 1 := by
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 private theorem blockPair352 :
     ((Finset.Ico 352 384).filter testPair).card = 1 := by
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 private theorem blockPair384 :
     ((Finset.Ico 384 416).filter testPair).card = 1 := by
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 private theorem blockPair416 :
     ((Finset.Ico 416 448).filter testPair).card = 1 := by
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 private theorem blockPair448 :
     ((Finset.Ico 448 480).filter testPair).card = 2 := by
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 private theorem blockPair480 :
     ((Finset.Ico 480 512).filter testPair).card = 2 := by
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 private theorem blockPair512 :
     ((Finset.Ico 512 544).filter testPair).card = 0 := by
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 private theorem blockPair544 :
     ((Finset.Ico 544 576).filter testPair).card = 0 := by
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 private theorem blockPair576 :
     ((Finset.Ico 576 604).filter testPair).card = 0 := by
   decide +kernel
@@ -889,7 +818,6 @@ private theorem countBoth_upper : count sequencePair 603 ≤ 7 := by
   rw [countPair] at hcard
   omega
 
-set_option maxRecDepth 10000 in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a178527.main) := by
   intro h
   have hx := h 607 (by decide)
@@ -897,3 +825,5 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a178527.main) := by
   rw [countPair,countPrime] at hx
   linarith only [hx,countIn_lower,countBoth_upper]
 
+end
+end
