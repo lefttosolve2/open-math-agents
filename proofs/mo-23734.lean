@@ -2,43 +2,22 @@ import OMAStatements.S_mo_23734
 import Mathlib
 
 theorem OMA.memE_23734 {X : Type} [TopologicalSpace X] (h : X ≃ₜ X) (E : Set (X × X)) (a b : X) :
-    (h a, h b) ∈ (h.prodCongr h) '' E ↔ (a, b) ∈ E := by
-  constructor
-  · rintro ⟨⟨p, q⟩, hpq, he⟩
-    change (h p, h q) = (h a, h b) at he
-    rw [Prod.mk.injEq] at he
-    rw [h.injective he.1, h.injective he.2] at hpq
-    exact hpq
-  · intro hab
-    exact ⟨(a, b), hab, rfl⟩
-
-theorem OMA.iter_23734 {X : Type} [TopologicalSpace X] (h A A' : X ≃ₜ X)
-    (hs : ∀ x, h (A x) = A' (h x)) (n : ℕ) (x : X) :
-    (A' : X → X)^[n] (h x) = h ((A : X → X)^[n] x) := by
-  induction n generalizing x with
-  | zero => rfl
-  | succ n ih =>
-    rw [Function.iterate_succ_apply, Function.iterate_succ_apply, ← hs, ih]
+    (h a, h b) ∈ (h.prodCongr h) '' E ↔ (a, b) ∈ E :=
+  (h.prodCongr h).injective.mem_set_image (a := (a, b))
 
 theorem OMA.plaque_23734 {X : Type} [TopologicalSpace X] (h A A' : X ≃ₜ X)
-    (hs : ∀ x, h (A x) = A' (h x)) (E : Set (X × X)) (R : Set X) (x : X) :
+    (hs : Function.Semiconj h A A') (E : Set (X × X)) (R : Set X) (x : X) :
     OMA.S_mo_23734.plaque A' ((h.prodCongr h) '' E) (h '' R) (h x) =
       h '' OMA.S_mo_23734.plaque A E R x := by
   ext z
   obtain ⟨y, rfl⟩ := h.surjective z
   simp only [OMA.S_mo_23734.plaque, Set.mem_setOf_eq, h.injective.mem_set_image,
-    OMA.iter_23734 h A A' hs, OMA.memE_23734]
-
-theorem OMA.symm_23734 {X : Type} [TopologicalSpace X] (h T T' : X ≃ₜ X)
-    (hs : ∀ x, h (T x) = T' (h x)) : ∀ x, h (T.symm x) = T'.symm (h x) := by
-  intro x
-  apply T'.injective
-  rw [← hs, Homeomorph.apply_symm_apply, Homeomorph.apply_symm_apply]
+    fun n x => (hs.iterate_right n x).symm, OMA.memE_23734]
 
 theorem OMA.solution : type_of% @OMA.S_mo_23734.main := by
   intro X _ T T' h hsc k E R hL hM
   have hs : ∀ x, h (T x) = T' (h x) := fun x => hsc x
-  have hs' := OMA.symm_23734 h T T' hs
+  have hs' : ∀ x, h (T.symm x) = T'.symm (h x) := hsc.inverses_right T.right_inv T'.left_inv
   have hu : h '' (Set.univ : Set X) = Set.univ := Set.image_univ_of_surjective h.surjective
   obtain ⟨hL1, hL2, hL3, hL4⟩ := hL
   obtain ⟨hM1, hM2, hM3, hM4, hM5⟩ := hM
