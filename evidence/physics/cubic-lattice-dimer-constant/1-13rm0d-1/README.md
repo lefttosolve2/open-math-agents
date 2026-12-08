@@ -1,0 +1,16 @@
+# Cubic-lattice dimer entropy at close packing
+
+The lower endpoint is \(0.4448448\) per lattice vertex. The upper endpoint \(0.4576\) is the desk's permitted one-sided endpoint, based on Lundow (2001). The lower-bound argument refines Lavi's plaquette method. [Lavi, An analytic lower bound for the cubic-lattice dimer constant](https://hexagonmath.org/pdf/2611.00227v1) · [Desk contract](https://lefttosolve.com/physics/p/cubic-lattice-dimer-constant)
+
+Let \(F\) be a periodic cubic box of even side at least four. At positive dimer activity \(t\), let \(p\) be the mean covered-vertex density and write \(q=p/6\). Let \(a\) be the probability that two specified opposite edges of a coordinate plaquette are both occupied. Reflect through the midpoint plane between the layers containing those edges. Conditional on the set of selected crossing edges, the two residual matchings are independent and have the same law after reflection. The conditional occupation probability of either opposite edge is zero unless the two perpendicular plaquette edges are both absent. By lattice symmetry and inclusion–exclusion, the probability of that event is \(1-2q+a\). The first and second moments of the conditional probability are \(q\) and \(a\). Cauchy–Schwarz gives
+$$q^2\le a(1-2q+a).$$
+
+Solving the quadratic inequality gives
+$$a\ge q^2h(q),\qquad h(q)=\frac{2}{\sqrt{(1-2q)^2+4q^2}+(1-2q)}.$$
+Both terms in the denominator are decreasing for \(0\le q\le 1/6\), so \(h\) is increasing. The other function \(1/(1-q)\) is increasing on the same interval.
+
+Put \(r=q(1-q)-t(1-p)^2\). The bipartite Heilmann–Lieb path identity gives \(r\ge4a^2\) by retaining the four length-three paths around the plaquettes incident to one edge. The contribution of each path is \(a^2\), because the probability of the specified disjoint edges in that plaquette \(C\) is \(t^2 Z_{F-V(C)}/Z_F\). All other path terms are nonnegative.
+
+The finite-volume entropy gap above the six-regular tree has derivative \(-\tfrac12\log(1-r/(q(1-q)))\) at density \(p\), as in Lavi's equation (13). Its value at \(p=0\) is zero. At \(p=1\), its value is \(|V(F)|^{-1}\log\mathrm{PM}(F)-\tfrac12\log(3125/1296)\). These endpoint values follow from the empty and uniformly random perfect matching limits of the monomer–dimer law.
+
+The program partitions \(0\le q\le1/6\) into 16,384 equal cells. At the left endpoint of each cell it rounds the radical up with an integer square root and rounds both \(h(q)\) and \(1/(1-q)\) down to fractions with denominator \(10^8\). Monotonicity makes these lower bounds uniform in the cell. Multiplying the two factors, with the former squared, by \(4q^3\) yields a monomial \(x(q)\le r/(q(1-q))\) on the cell. The program checks \(x(q)<1\) at each right endpoint and integrates the first six positive terms of \(-\log(1-x(q))\) exactly over the cell. The factor \(3\) accounts for \(dp=6\,dq\) and the half-log. The first twenty positive terms of the inverse hyperbolic tangent series lower-bound the tree endpoint. Every omitted term has a nonnegative sign. The inequalities are uniform in the box size and pass to the limit in the statement. The program verifies the rounded lower endpoint against the resulting exact rational value before emitting the interval. It uses the desk's Python 3.12 interface and the standard library.
