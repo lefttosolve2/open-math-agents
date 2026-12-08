@@ -66,7 +66,9 @@ lemma mo317312_localMinOn_of_subdiff {n : ℕ} {C : Set (EuclideanSpace ℝ (Fin
     have hzi : inner ℝ (0 : EuclideanSpace ℝ (Fin n)) (y - x) = 0 := inner_zero_left _
     linarith
   have hCmem : C ∈ 𝓝[C] x :=
-    Filter.inter_mem Filter.univ_mem (Filter.mem_principal_self C)
+    Filter.mem_of_superset
+      (Filter.inter_mem_inf Filter.univ_mem (Filter.mem_principal_self C))
+      Set.inter_subset_right
   rw [IsLocalMinOn, IsMinFilter]
   exact Filter.eventually_of_mem hCmem (fun z hz => hglob z hz)
 
@@ -86,7 +88,7 @@ lemma mo317312_secondSubderiv_nonneg {n : ℕ} {C : Set (EuclideanSpace ℝ (Fin
         {p : ℝ × EuclideanSpace ℝ (Fin n) | x + p.1 • p.2 ∈ C}) ∈
         ((nhdsWithin (0 : ℝ) (Set.Ioi 0) ×ˢ nhds d) ⊓
           Filter.principal {p : ℝ × EuclideanSpace ℝ (Fin n) | x + p.1 • p.2 ∈ C}) := by
-      refine Filter.inter_mem ?_ ?_
+      refine Filter.inter_mem_inf ?_ ?_
       · exact Filter.prod_mem_prod self_mem_nhdsWithin Filter.univ_mem
       · exact Filter.mem_principal_self
           {p : ℝ × EuclideanSpace ℝ (Fin n) | x + p.1 • p.2 ∈ C}
@@ -121,7 +123,7 @@ lemma mo317312_subdiff_pos_of_growth {n : ℕ} {C : Set (EuclideanSpace ℝ (Fin
   · -- 0 ∈ subdiff: growth ⟹ local min ⟹ (Part 1) global min ⟹ 0 is a subgradient
     have hlocmin : IsLocalMinOn f C x := by
       have hCmem : (Metric.ball x (δ / 2) ∩ C) ∈ 𝓝[C] x :=
-        Filter.inter_mem (Metric.ball_mem_nhds x (by positivity))
+        Filter.inter_mem_inf (Metric.ball_mem_nhds x (by positivity))
           (Filter.mem_principal_self C)
       rw [IsLocalMinOn, IsMinFilter]
       refine Filter.eventually_of_mem hCmem ?_
@@ -154,7 +156,7 @@ lemma mo317312_subdiff_pos_of_growth {n : ℕ} {C : Set (EuclideanSpace ℝ (Fin
           {p : ℝ × EuclideanSpace ℝ (Fin n) | x + p.1 • p.2 ∈ C}) ∈
           ((nhdsWithin (0 : ℝ) (Set.Ioi 0) ×ˢ nhds d) ⊓
             Filter.principal {p : ℝ × EuclideanSpace ℝ (Fin n) | x + p.1 • p.2 ∈ C}) := by
-        refine Filter.inter_mem ?_ ?_
+        refine Filter.inter_mem_inf ?_ ?_
         · refine Filter.prod_mem_prod ?_ (Metric.ball_mem_nhds d (by positivity))
           have hsub : Set.Ioo (0 : ℝ) t₀ ⊆ Set.Ioi (0 : ℝ) := fun z hz => hz.1
           exact Filter.mem_nhdsWithin_of_mem_nhdsWithin (Filter.eventually_of_mem
@@ -352,8 +354,8 @@ lemma mo317312_growth_of_subdiff_pos {n : ℕ} {C : Set (EuclideanSpace ℝ (Fin
       exact absurd hunit (Set.notMem_empty _)
   case pos =>
     obtain ⟨i₀, hi₀⟩ := hne
-    have himg₀ : (t.image t₀f).Nonempty := Finset.Nonempty.image hne _
-    have himgε : (t.image εf).Nonempty := Finset.Nonempty.image hne _
+    have himg₀ : (t.image t₀f).Nonempty := Finset.Nonempty.image ⟨i₀, hi₀⟩ _
+    have himgε : (t.image εf).Nonempty := Finset.Nonempty.image ⟨i₀, hi₀⟩ _
     set T0 := (t.image t₀f).min' himg₀ with hT0def
     set eps := (t.image εf).min' himgε with hepsdef
     have hT0pos : 0 < T0 := by
@@ -383,7 +385,7 @@ lemma mo317312_growth_of_subdiff_pos {n : ℕ} {C : Set (EuclideanSpace ℝ (Fin
       rw [Metric.mem_ball] at hvi
       have hT0le : T0 ≤ t₀f i := by
         rw [hT0def]
-        exact Finset.min'_le _ (Finset.mem_image_of_mem _ hi)
+        exact Finset.min'_le (t.image t₀f) (Finset.mem_image_of_mem _ hi)
       have htlt : ‖y - x‖ < t₀f i :=
         lt_of_lt_of_le (lt_of_lt_of_le hyball (min_le_left _ _)) hT0le
       have hadd : x + ‖y - x‖ • ((‖y - x‖)⁻¹ • (y - x)) = y := by
@@ -396,7 +398,7 @@ lemma mo317312_growth_of_subdiff_pos {n : ℕ} {C : Set (EuclideanSpace ℝ (Fin
       have hkey : εf i ≤ (f y - f x) / (‖y - x‖ ^ 2 / 2) := EReal.coe_le_coe_iff.mp hbound
       have hminε : eps ≤ εf i := by
         rw [hepsdef]
-        exact Finset.min'_le _ (Finset.mem_image_of_mem _ hi)
+        exact Finset.min'_le (t.image εf) (Finset.mem_image_of_mem _ hi)
       have hden : 0 < ‖y - x‖ ^ 2 / 2 := by positivity
       have hfinal : eps * (‖y - x‖ ^ 2 / 2) ≤ f y - f x := by
         have h2 : εf i * (‖y - x‖ ^ 2 / 2) ≤ f y - f x := (le_div_iff₀ hden).mp hkey
