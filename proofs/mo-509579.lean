@@ -3,24 +3,15 @@ open OMA.S_mo_509579
 open Filter MeasureTheory ProbabilityTheory
 open scoped ENNReal Topology
 
-open scoped MeasureTheory
-
 lemma mo509579_interval (a b : ℝ) (ha : 0 ≤ a) (hb : b ≤ 1) :
     ENNReal.ofReal (Real.exp (-1) * (b - a)) ≤ expMeasure 1 (Set.Icc a b) := by
   unfold expMeasure gammaMeasure
-  rw [withDensity_apply _ measurableSet_Icc, ENNReal.ofReal_mul (Real.exp_pos _).le]
-  rw [← Real.volume_Icc, ← setLIntegral_const]
-  apply setLIntegral_mono
-  · unfold gammaPDF gammaPDFReal
-    simp only [Real.one_rpow, Real.Gamma_one, div_one, sub_self, Real.rpow_zero, one_mul]
-    exact ENNReal.measurable_ofReal.comp
-      (Measurable.ite measurableSet_Ici (by fun_prop) measurable_const)
-  · intro x hx
-    unfold gammaPDF gammaPDFReal
-    rw [if_pos (ha.trans hx.1)]
-    simp only [Real.one_rpow, Real.Gamma_one, div_one, sub_self, Real.rpow_zero,
-      one_mul, Real.exp_le_exp, ENNReal.ofReal_le_ofReal_iff (Real.exp_pos _).le]
-    linarith [hx.2]
+  rw [withDensity_apply _ measurableSet_Icc, ENNReal.ofReal_mul (Real.exp_pos _).le,
+    ← Real.volume_Icc, ← setLIntegral_const]
+  refine setLIntegral_mono' measurableSet_Icc fun x hx => ?_
+  simp [gammaPDF, gammaPDFReal, ha.trans hx.1]
+  gcongr
+  linarith [hx.2]
 
 lemma mo509579_prefix (d ε a q : ℝ) (k n : ℕ) (hd : 0 ≤ d)
     (he : 2 * d < ε) (hd1 : 2 * d ≤ 1) (hn : k + 1 ≤ n)
@@ -28,60 +19,39 @@ lemma mo509579_prefix (d ε a q : ℝ) (k n : ℕ) (hd : 0 ≤ d)
     ENNReal.ofReal (q * q) ^ (k + 1) ≤ tailProbability n ε a := by
   classical
   let : IsProbabilityMeasure (expMeasure 1) := isProbabilityMeasure_expMeasure one_pos
-  let s := Finset.range (k + 1)
   let A : Set (ℝ × ℝ) := Set.Icc d (2 * d) ×ˢ Set.Icc 0 d
-  let C : Set (ℕ → ℝ × ℝ) := (↑s : Set ℕ).pi (fun _ => A)
-  have hsub : C ⊆ {x | ∃ l : ℕ, a < (prefixCount x n ε l : ℝ)} := by
+  have hsub : (Finset.range (k + 1) : Set ℕ).pi (fun _ => A) ⊆
+      {x | ∃ l : ℕ, a < (prefixCount x n ε l : ℝ)} := by
     intro x hx
     have hx' (i : ℕ) (hi : i < k + 1) :
-        (x i).1 ∈ Set.Icc d (2 * d) ∧ (x i).2 ∈ Set.Icc 0 d :=
-      hx i (by simpa [s] using hi)
-    refine ⟨k + 1, ha.trans_le ?_⟩
-    have hcard : k ≤ prefixCount x n ε (k + 1) := by
-      unfold prefixCount
-      have hsubset : s.erase 0 ⊆ s.filter (fun i => birthTime x i ≤ n ∧
-          ∃ j : ℕ, j < i ∧ birthTime x i - ε < birthTime x j + (x j).2 ∧
-            birthTime x j + (x j).2 ≤ birthTime x i) := by
-        intro i hi
-        obtain ⟨hi0, his⟩ := Finset.mem_erase.mp hi
-        have hik : i < k + 1 := Finset.mem_range.mp his
-        refine Finset.mem_filter.mpr ⟨his, ?_, ?_⟩
-        · calc
-            birthTime x i ≤ ∑ j ∈ Finset.range (i + 1), (1 : ℝ) := by
-              apply Finset.sum_le_sum
-              intro j hj
-              exact (hx' j (by have := Finset.mem_range.mp hj; omega)).1.2.trans hd1
-            _ = (i : ℝ) + 1 := by simp
-            _ ≤ (n : ℝ) := by exact_mod_cast (show i + 1 ≤ n by omega)
-        · obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hi0
-          have hg := (hx' (j + 1) hik).1
-          have hl := (hx' j (by omega)).2
-          have hb : birthTime x (j + 1) = birthTime x j + (x (j + 1)).1 :=
-            Finset.sum_range_succ _ _
-          exact ⟨j, by omega, by rw [hb]; linarith [hg.2, hl.1],
-            by rw [hb]; linarith [hg.1, hl.2]⟩
-      have hc := Finset.card_le_card hsubset
-      rw [Finset.card_erase_of_mem (by simp [s] : 0 ∈ s)] at hc
-      simpa [s] using hc
-    exact_mod_cast hcard
+        (x i).1 ∈ Set.Icc d (2 * d) ∧ (x i).2 ∈ Set.Icc 0 d := hx i (by simpa using hi)
+    refine ⟨k + 1, ha.trans_le (Nat.cast_le.2 ?_)⟩
+    unfold prefixCount
+    refine le_trans (by simp) (Finset.card_le_card (s := Finset.Ico 1 (k + 1)) fun i hi => ?_)
+    obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by simp at hi; omega : i ≠ 0)
+    simp only [Finset.mem_Ico] at hi
+    have hb : birthTime x (j + 1) = birthTime x j + (x (j + 1)).1 := Finset.sum_range_succ _ _
+    have hg := (hx' (j + 1) (by omega)).1
+    have hl := (hx' j (by omega)).2
+    refine Finset.mem_filter.2 ⟨by simp; omega, ?_, j, by omega, by rw [hb]; linarith [hg.2, hl.1],
+      by rw [hb]; linarith [hg.1, hl.2]⟩
+    calc birthTime x (j + 1) ≤ ∑ _ ∈ Finset.range (j + 2), (1 : ℝ) :=
+          Finset.sum_le_sum fun i hi => (hx' i (by simp at hi; omega)).1.2.trans hd1
+      _ = j + 2 := by simp
+      _ ≤ n := by exact_mod_cast (by omega : j + 2 ≤ n)
   refine le_trans ?_ (measure_mono hsub)
-  have hC : streamLaw C = ((expMeasure 1).prod (expMeasure 1) A) ^ (k + 1) := by
+  have hC : streamLaw ((Finset.range (k + 1) : Set ℕ).pi fun _ => A) =
+      ((expMeasure 1).prod (expMeasure 1) A) ^ (k + 1) := by
     unfold streamLaw
     change (Measure.infinitePi (fun _ : ℕ => (expMeasure 1).prod (expMeasure 1)))
-      ((↑s : Set ℕ).pi (fun _ => A)) = _
+      ((Finset.range (k + 1) : Set ℕ).pi fun _ => A) = _
     rw [Measure.infinitePi_pi _ (fun _ _ => measurableSet_Icc.prod measurableSet_Icc)]
-    simp only [Finset.prod_const, s, Finset.card_range, A]
+    simp only [Finset.prod_const, Finset.card_range, A]
   rw [hC, ENNReal.ofReal_mul hq]
-  apply pow_le_pow_left'
-  change _ ≤ ((expMeasure 1).prod (expMeasure 1)) (Set.Icc d (2 * d) ×ˢ Set.Icc 0 d)
+  refine pow_le_pow_left' ?_ _
   rw [Measure.prod_prod]
-  have hgap := mo509579_interval d (2 * d) hd hd1
-  have hlen : 2 * d - d = d := by ring
-  rw [hlen] at hgap
-  have hlife := mo509579_interval 0 d le_rfl (by linarith)
-  rw [sub_zero] at hlife
-  exact mul_le_mul' ((ENNReal.ofReal_le_ofReal hqd).trans hgap)
-    ((ENNReal.ofReal_le_ofReal hqd).trans hlife)
+  exact mul_le_mul' ((ENNReal.ofReal_le_ofReal hqd).trans (by simpa [two_mul] using mo509579_interval d (2 * d) hd hd1))
+    ((ENNReal.ofReal_le_ofReal hqd).trans (by simpa using mo509579_interval 0 d le_rfl (by linarith)))
 
 lemma mo509579_bound (m : ℕ) (hm : 2 ≤ m) :
     ((-16 : ℝ) : EReal) ≤ limsup (fun n : ℕ =>
@@ -148,21 +118,13 @@ lemma mo509579_bound (m : ℕ) (hm : 2 ≤ m) :
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_509579.main) := by
   intro h
-  let e (m : ℕ) := Real.exp (-2 * (m : ℝ))
-  have he : Tendsto e atTop (𝓝[>] (0 : ℝ)) := by
-    rw [tendsto_nhdsWithin_iff]
-    constructor
-    · apply Real.tendsto_exp_atBot.comp
-      exact (tendsto_natCast_atTop_atTop (R := ℝ)).const_mul_atTop_of_neg (by norm_num)
-    · exact Eventually.of_forall (fun m => Real.exp_pos _)
-  have hf : ∃ᶠ m : ℕ in atTop, 2 ≤ m := (eventually_ge_atTop 2).frequently
-  let f (ε : ℝ) := limsup (fun n : ℕ =>
-    ENNReal.log (tailProbability n ε ((n : ℝ) / Real.log (1 / ε))) / (n : EReal)) atTop
-  have hh : ∃ᶠ m : ℕ in atTop, ((-16 : ℝ) : EReal) ≤ f (e m) :=
-    hf.mono (fun m hm => mo509579_bound m hm)
-  have hbound : ((-16 : ℝ) : EReal) ≤ limsup f (𝓝[>] (0 : ℝ)) :=
-    le_limsup_of_frequently_le (he.frequently hh)
-      ⟨⊤, Eventually.of_forall (fun _ => le_top)⟩
-  change limsup f (𝓝[>] (0 : ℝ)) = ⊥ at h
-  rw [h] at hbound
-  exact (not_le_of_gt (EReal.bot_lt_coe _)) hbound
+  have he : Tendsto (fun m : ℕ => Real.exp (-2 * (m : ℝ))) atTop (𝓝[>] (0 : ℝ)) :=
+    tendsto_nhdsWithin_iff.2 ⟨Real.tendsto_exp_atBot.comp
+      ((tendsto_natCast_atTop_atTop (R := ℝ)).const_mul_atTop_of_neg (by norm_num)),
+      Eventually.of_forall fun m => Real.exp_pos _⟩
+  have := le_limsup_of_frequently_le (u := fun ε : ℝ => limsup (fun n : ℕ =>
+    ENNReal.log (tailProbability n ε ((n : ℝ) / Real.log (1 / ε))) / (n : EReal)) atTop)
+    (he.frequently ((eventually_ge_atTop 2).frequently.mono mo509579_bound))
+    ⟨⊤, Eventually.of_forall fun _ => le_top⟩
+  rw [h] at this
+  exact (EReal.bot_lt_coe _).not_ge this
