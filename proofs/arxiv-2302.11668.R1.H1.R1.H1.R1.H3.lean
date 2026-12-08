@@ -1,4 +1,8 @@
 import OMAReductions.R_arxiv_2302_11668_R1_H1_R1_H1_R1
+set_option maxHeartbeats 12000000 in
+section
+set_option maxRecDepth 4096 in
+section
 
 -- ===== Layer0.lean =====
 /-!
@@ -86,112 +90,6 @@ def IsFDomColOn (G : SimpleGraph V) (C : Finset V) (f : V → ℝ) (r : ℝ) (w 
 def HasFDomColOn (G : SimpleGraph V) (C : Finset V) (f : V → ℝ) (r : ℝ) : Prop :=
   ∃ w, IsFDomColOn G C f r w
 
-/-- **Bridge.** A dominating r-colouring of the whole graph (demand 1 everywhere) gives
-`1 / r ≤ fdn G`. With `r = 2/5` this is `5/2 ≤ fdn G`. -/
-theorem le_fdn_of_col [Nonempty V] (G : SimpleGraph V) (r : ℝ) (hr : 0 < r)
-    (h : HasFDomColOn G Finset.univ (fun _ => 1) r) : 1 / r ≤ fdn G := by
-  obtain ⟨w, hw0, -, htot, hload, hdom⟩ := h
-  -- all weight sits on dominating sets
-  have hzero : ∀ S, ¬ IsDominating G S → w S = 0 := by
-    intro S hS
-    simp only [IsDominating, not_forall] at hS
-    obtain ⟨v, hv⟩ := hS
-    have h1 := hdom v (Finset.mem_univ v)
-    have hsplit : ∑ S : Finset V, w S = domProb G w v +
-        ∑ S : Finset V, (if Dominates G S v then 0 else w S) := by
-      unfold domProb; rw [← Finset.sum_add_distrib]
-      apply Finset.sum_congr rfl; intro S _; split_ifs <;> simp
-    have hrest : ∑ S : Finset V, (if Dominates G S v then 0 else w S) = 0 := by
-      have hnn : 0 ≤ ∑ S : Finset V, (if Dominates G S v then 0 else w S) :=
-        Finset.sum_nonneg fun S _ => by split_ifs <;> simp [hw0 S]
-      linarith
-    have := (Finset.sum_eq_zero_iff_of_nonneg (fun S _ => by
-      split_ifs <;> simp [hw0 S])).1 hrest S (Finset.mem_univ S)
-    rwa [if_neg (show ¬ Dominates G S v from hv)] at this
-  have hbdd : BddAbove {t : ℝ | ∃ w : Finset V → ℝ, (∀ S, 0 ≤ w S) ∧
-      (∀ S, ¬ IsDominating G S → w S = 0) ∧
-      (∀ v, ∑ S : Finset V, (if v ∈ S then w S else 0) ≤ 1) ∧ t = ∑ S : Finset V, w S} := by
-    refine ⟨Fintype.card V, ?_⟩
-    rintro t ⟨p, hp0, hpd, hpc, rfl⟩
-    obtain ⟨v₀⟩ := ‹Nonempty V›
-    have key : ∀ S : Finset V, p S ≤ ∑ x : V, (if x ∈ S then p S else 0) := by
-      intro S
-      by_cases hS : IsDominating G S
-      · obtain ⟨x, hx⟩ : S.Nonempty := by
-          rcases hS v₀ with h | ⟨u, hu, -⟩
-          · exact ⟨v₀, h⟩
-          · exact ⟨u, hu⟩
-        calc p S = (if x ∈ S then p S else 0) := by simp [hx]
-          _ ≤ ∑ y : V, (if y ∈ S then p S else 0) :=
-            Finset.single_le_sum (f := fun y => if y ∈ S then p S else 0)
-              (fun y _ => by split_ifs <;> simp [hp0 S]) (Finset.mem_univ x)
-      · rw [hpd S hS]; exact Finset.sum_nonneg fun y _ => by split_ifs <;> simp
-    calc ∑ S, p S ≤ ∑ S : Finset V, ∑ x : V, (if x ∈ S then p S else 0) :=
-          Finset.sum_le_sum fun S _ => key S
-      _ = ∑ x : V, ∑ S : Finset V, (if x ∈ S then p S else 0) := Finset.sum_comm
-      _ ≤ ∑ x : V, (1 : ℝ) := Finset.sum_le_sum fun x _ => hpc x
-      _ = Fintype.card V := by simp
-  apply le_csSup hbdd
-  refine ⟨fun S => w S / r, fun S => div_nonneg (hw0 S) hr.le,
-    fun S hS => by show w S / r = 0; rw [hzero S hS, zero_div], fun v => ?_, ?_⟩
-  · have := hload v (Finset.mem_univ v)
-    unfold load at this
-    have e : ∑ S : Finset V, (if v ∈ S then w S / r else 0) =
-        (∑ S : Finset V, if v ∈ S then w S else 0) / r := by
-      rw [Finset.sum_div]; apply Finset.sum_congr rfl; intro S _; split_ifs <;> simp
-    rw [e, this, div_self hr.ne']
-  · rw [← Finset.sum_div, htot]
-
-/-- **Mixture** of two colourings of the same `G[C]`. -/
-theorem IsFDomColOn.mix {G : SimpleGraph V} {C : Finset V} {f g : V → ℝ} {r s : ℝ}
-    {w₁ w₂ : Finset V → ℝ} (h₁ : IsFDomColOn G C f r w₁) (h₂ : IsFDomColOn G C g s w₂)
-    (α : ℝ) (h0 : 0 ≤ α) (h1 : α ≤ 1) :
-    IsFDomColOn G C (fun v => α * f v + (1 - α) * g v) (α * r + (1 - α) * s)
-      (fun S => α * w₁ S + (1 - α) * w₂ S) := by
-  obtain ⟨a0, a1, a2, a3, a4⟩ := h₁
-  obtain ⟨b0, b1, b2, b3, b4⟩ := h₂
-  have lin : ∀ (P : Finset V → Prop) [DecidablePred P], ∑ S : Finset V,
-      (if P S then α * w₁ S + (1 - α) * w₂ S else 0) =
-      α * (∑ S : Finset V, if P S then w₁ S else 0) +
-        (1 - α) * (∑ S : Finset V, if P S then w₂ S else 0) := by
-    intro P _
-    rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl; intro S _; split_ifs <;> simp
-  refine ⟨fun S => add_nonneg (mul_nonneg h0 (a0 S)) (mul_nonneg (by linarith) (b0 S)),
-    fun S hS => ?_, ?_, fun v hv => ?_, fun v hv => ?_⟩
-  · by_cases h : w₁ S = 0
-    · have : w₂ S ≠ 0 := fun h' => hS (by simp [h, h'])
-      exact b1 S this
-    · exact a1 S h
-  · have := lin (fun _ => True); simp only [if_true] at this
-    rw [this, a2, b2]; ring
-  · unfold load; rw [lin (fun S => v ∈ S)]
-    have e1 := a3 v hv; have e2 := b3 v hv; unfold load at e1 e2; rw [e1, e2]
-  · unfold domProb; rw [lin (fun S => Dominates G S v)]
-    have e1 := a4 v hv; have e2 := b4 v hv; unfold domProb at e1 e2
-    have : 0 ≤ 1 - α := by linarith
-    nlinarith [mul_le_mul_of_nonneg_left e1 h0, mul_le_mul_of_nonneg_left e2 this]
-
-/-- **Weaker demand.** -/
-theorem IsFDomColOn.mono_demand {G : SimpleGraph V} {C : Finset V} {f g : V → ℝ} {r : ℝ}
-    {w : Finset V → ℝ} (h : IsFDomColOn G C g r w) (hfg : ∀ v ∈ C, f v ≤ g v) :
-    IsFDomColOn G C f r w := by
-  obtain ⟨a0, a1, a2, a3, a4⟩ := h
-  exact ⟨a0, a1, a2, a3, fun v hv => (hfg v hv).trans (a4 v hv)⟩
-
-/-- **More edges.** A colouring of `G[C]` is one of `G'[C]` when `G ≤ G'`. -/
-theorem IsFDomColOn.mono_graph {G G' : SimpleGraph V} (hGG : G ≤ G') {C : Finset V}
-    {f : V → ℝ} {r : ℝ} {w : Finset V → ℝ} (h : IsFDomColOn G C f r w) :
-    IsFDomColOn G' C f r w := by
-  obtain ⟨a0, a1, a2, a3, a4⟩ := h
-  refine ⟨a0, a1, a2, a3, fun v hv => (a4 v hv).trans ?_⟩
-  unfold domProb
-  apply sum_ite_mono w a0
-  intro S _ h
-  rcases h with h | ⟨u, hu, huv⟩
-  · exact Or.inl h
-  · exact Or.inr ⟨u, hu, hGG huv⟩
-
 /-- **Relabelling** along an embedding `e : W ↪ V` that maps edges of `H` to edges of `G`: a
 colouring of `H` (on all of `W`) pushes forward to one of `G[e(W)]`, with any demand `f'`
 bounded by `f ∘ e` on the image. -/
@@ -225,46 +123,6 @@ theorem HasFDomColOn.map {W : Type} [Fintype W] [DecidableEq W] {H : SimpleGraph
     rcases h with h | ⟨u, hu, hua⟩
     · exact Or.inl (Finset.mem_map_of_mem e h)
     · exact Or.inr ⟨e u, Finset.mem_map_of_mem e hu, he u a hua⟩
-
-/-- **Restriction (marginal)** to `U ⊆ C`: `wU T = ∑ {w S | S ∩ U = T}`. Loads on `U` are kept;
-the demand is kept at every `v ∈ U` whose neighbours in `C` all lie in `U`, and dropped
-(set to `0`) elsewhere. -/
-noncomputable def marginal (U : Finset V) (w : Finset V → ℝ) (T : Finset V) : ℝ :=
-  ∑ S : Finset V, if S ∩ U = T then w S else 0
-
-theorem IsFDomColOn.restrict {G : SimpleGraph V} {C U : Finset V} (hU : U ⊆ C) {f : V → ℝ}
-    {r : ℝ} {w : Finset V → ℝ} (h : IsFDomColOn G C f r w) :
-    IsFDomColOn G U (fun v => if ∀ u ∈ C, G.Adj u v → u ∈ U then f v else 0) r
-      (marginal U w) := by
-  obtain ⟨a0, a1, a2, a3, a4⟩ := h
-  have hm : marginal U w = push (fun S => S ∩ U) w := rfl
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · intro T; rw [hm]; exact push_nonneg _ w a0 T
-  · intro T hT; rw [hm] at hT
-    obtain ⟨S, rfl, -⟩ := push_ne_zero _ w T hT
-    exact Finset.inter_subset_right
-  · have := sum_push (fun S => S ∩ U) w (fun _ => True)
-    simp only [if_true] at this; rw [hm, this, a2]
-  · intro v hv
-    unfold load; rw [hm, sum_push (fun S => S ∩ U) w (fun T => v ∈ T)]
-    have := a3 v (hU hv); unfold load at this; rw [← this]
-    apply Finset.sum_congr rfl; intro S _
-    simp [Finset.mem_inter, hv]
-  · intro v hv
-    show (if ∀ u ∈ C, G.Adj u v → u ∈ U then f v else 0) ≤ domProb G (marginal U w) v
-    split_ifs with hN
-    · refine (a4 v (hU hv)).trans ?_
-      unfold domProb; rw [hm, sum_push (fun S => S ∩ U) w (fun T => Dominates G T v)]
-      apply sum_ite_mono w a0
-      intro S hS h
-      rcases h with h | ⟨u, hu, huv⟩
-      · exact Or.inl (Finset.mem_inter.2 ⟨h, hv⟩)
-      · exact Or.inr ⟨u, Finset.mem_inter.2 ⟨hu, hN u (a1 S hS hu) huv⟩, huv⟩
-    · unfold domProb
-      exact Finset.sum_nonneg fun T _ => by
-        by_cases h : Dominates G T v
-        · rw [if_pos h, hm]; exact push_nonneg _ w a0 T
-        · rw [if_neg h]
 
 end OMA.FDN1
 
@@ -929,24 +787,6 @@ theorem good_of_cert (n m : Nat) (L : List (Nat × Nat))
   rw [hEq] at h
   exact h
 
-def quasiNums (n d : Nat) (v : Fin n) : List Nat :=
-  List.ofFn fun a : Fin n => if a = v then d else 5
-
-theorem quasi_of_cert (n m d : Nat) (v : Fin n) (L : List (Nat × Nat))
-    (h : certCol n m 2 5 (quasiNums n d v) 5 5 L = true) :
-    HasFDomColOn (maskGraph n m) Finset.univ (fun a => if a = v then (d : ℝ)/5 else 1) (2/5) := by
-  have hc := hasCol_of_cert n m 2 5 (quasiNums n d v) 5 5 L h
-  have hEq : (fun a : Fin n => ((quasiNums n d v).getD a.val 0 : ℝ) / 5) =
-      (fun a : Fin n => if a = v then (d : ℝ)/5 else 1) := by
-    funext a
-    have ha : a.val < (quasiNums n d v).length := by simpa [quasiNums] using a.isLt
-    rw [List.getD_eq_getElem (quasiNums n d v) 0 ha]
-    by_cases hv : a = v <;> norm_num [quasiNums, hv]
-  change HasFDomColOn (maskGraph n m) Finset.univ
-    (fun a => ((quasiNums n d v).getD a.val 0 : ℝ) / 5) (2/5) at hc
-  rw [hEq] at hc
-  exact hc
-
 def tableOk (n : Nat) (L : List (Nat × List (Nat × Nat))) : Bool :=
   L.all fun (m,w) => certCol n m 2 5 (leafNums n m) 5 5 w
 
@@ -962,7 +802,6 @@ end OMA.FDN1.Small
 
 -- ===== Classify7High.lean =====
 namespace OMA.FDN1.Small
-
 
 def bad7High : List Nat := [1312877, 1345633, 1345645, 1353825, 1362529, 1370721]
 
@@ -1020,13 +859,9 @@ def certs7High : List (Nat × List (Nat × Nat)) :=
    (1723425, [(31, 1), (42, 1), (53, 1), (64, 2)]),
    (1754224, [(11, 1), (52, 2), (67, 1), (72, 1)])]
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3000000 in
 theorem certs7High_ok : tableOk 7 certs7High = true := by
   decide +kernel
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3000000 in
 theorem slots7High : UniqueSlots 7 := by
   unfold UniqueSlots
   decide +kernel
@@ -1035,8 +870,6 @@ theorem roots7High : RootSlots 6 := by
   unfold RootSlots
   decide +kernel
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3000000 in
 def tree7d4 : Tree 7 :=
   .split 5 6
     (.split 1 5
@@ -2894,14 +2727,10 @@ def tree7d4 : Tree 7 :=
                               (.outOfOrder 1 4)
                               (.cut 95))))))))))))))
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 12000000 in
 theorem tree7d4_ok :
     check (certs7High.map Prod.fst) bad7High 4 tree7d4 (starYes 4) (starNo 6 4) = true := by
   decide +kernel
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3000000 in
 def tree7d5 : Tree 7 :=
   .split 1 6
     (.split 2 6
@@ -3857,14 +3686,10 @@ def tree7d5 : Tree 7 :=
                                 (.outOfOrder 1 5)
                                 (.cut 63)))))))))))))))
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 12000000 in
 theorem tree7d5_ok :
     check (certs7High.map Prod.fst) bad7High 5 tree7d5 (starYes 5) (starNo 6 5) = true := by
   decide +kernel
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3000000 in
 def tree7d6 : Tree 7 :=
   .split 1 2
     (.split 3 4
@@ -4418,8 +4243,6 @@ def tree7d6 : Tree 7 :=
                                 (.outOfOrder 1 5)
                                 (.take 1721376 8864795184)))))))))))))))
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 12000000 in
 theorem tree7d6_ok :
     check (certs7High.map Prod.fst) bad7High 6 tree7d6 (starYes 6) (starNo 6 6) = true := by
   decide +kernel
@@ -4437,7 +4260,6 @@ theorem classify7High (G : SimpleGraph (Fin 7)) [DecidableRel G.Adj]
   · exact ⟨tree7d6, tree7d6_ok⟩
 
 end OMA.FDN1.Small
-
 
 namespace OMA.FDN1.Small
 
