@@ -75,10 +75,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_407359.main := by
     rw [this]
     push_cast
     rfl
-  have h2 := OMA.card_covering n k d
-  have h3 : ((OMA.S_mo_407359.covering n k d).card : ℚ)
-      = ∑ r ∈ range (n + 1), (-1 : ℚ) ^ r * (n.choose r : ℚ) * ((n - r).choose d : ℚ) ^ k := by
-    have := congrArg (Int.cast : ℤ → ℚ) h2
-    push_cast at this
-    exact this
-  rw [h1, h3]
+  rw [h1]
+  congr 1
+  exact_mod_cast OMA.card_covering n k d
