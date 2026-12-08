@@ -1,4 +1,8 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R2_H1_R1
+set_option maxHeartbeats 4000000 in
+section
+set_option maxRecDepth 12000 in
+section
 
 /-!
 An odd dyadic exponent above 2500 is prime under the exponent-eleven
@@ -12,8 +16,6 @@ namespace BinarySourceComponent
 open Finset
 
 /- Group the simple primes descending from one divisor C of the binary source. -/
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem component_set {P : Finset ℕ} {C S D : ℕ} (hCS : C ∣ S)
     (unique : ∀ q ∈ P, ∀ r ∈ P, ∀ s ∈ P, q ∣ r+1 → q ∣ s+1 → r=s)
     (separate : ∀ q ∈ P, q ∣ S → ∀ r ∈ P, ¬q ∣ r+1)
@@ -60,8 +62,6 @@ theorem component_set {P : Finset ℕ} {C S D : ℕ} (hCS : C ∣ S)
     · exact reserved q hq hD r (hTP hr) hqr
 
 /- After grouping, only two and three can occur outside the simple component. -/
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem component_primes {P T : Finset ℕ} {C S : ℕ} (hCS : C ∣ S)
     (hTP : T ⊆ P)
     (rootMem : ∀ q, q.Prime → q ≠ 2 → q ≠ 3 → q ∣ S → q ∈ P)
@@ -84,8 +84,6 @@ theorem component_primes {P T : Finset ℕ} {C S : ℕ} (hCS : C ∣ S)
     · exact (hrd.trans (Finset.dvd_prod_of_mem (fun r : ℕ => r+1) hr)).mul_left _
 
 /- Factor a component product into its powers of two and three and its simple primes. -/
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem component_factorization {X : ℕ} {T : Finset ℕ} (hX : X ≠ 0)
     (two : 2 ∣ X) (three : 3 ∣ X)
     (entries : ∀ p ∈ T, p.Prime ∧ p ≠ 2 ∧ p ≠ 3)
@@ -132,8 +130,6 @@ namespace ForestMersenneTail
 open scoped BigOperators
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (geom_bound)
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem progression {q b : ℕ} (hq : q.Prime) (hb : Odd b) (hb3 : 3 ≤ b)
     (hsize : 2^b < q) (hm : ∃ e, q+1 = 2^e) :
     ∃ j : ℕ, q+1 = (4*2^b)*4^j := by
@@ -166,8 +162,6 @@ private theorem progression {q b : ℕ} (hq : q.Prime) (hb : Odd b) (hb3 : 3 ≤
 
 /- The Graham bound on a set of Mersenne leaves strictly above a binary threshold.
 The exponents are odd, so the admissible powers form a progression of ratio four. -/
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem leaf_bound {b : ℕ} (hb : Odd b) (hb3 : 3 ≤ b) (L : Finset ℕ)
     (leaves : ∀ q ∈ L, q.Prime ∧ 2^b < q ∧ ∃ e, q+1=2^e) :
     (∏ q ∈ L, (((q:ℚ)+1)/(q-1:ℚ))) ≤
@@ -197,8 +191,6 @@ theorem leaf_bound {b : ℕ} (hb : Odd b) (hb3 : 3 ≤ b) (L : Finset ℕ)
           simpa using (show 4 ≤ 4*2^b by omega)) (fun _ _ => Nat.zero_le _)
       simpa [f, show (2:ℚ)+1=3 by norm_num] using h
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem required_exceeds (B : ℚ) (hB : 8 ≤ B) (u : ℕ) (hu : 2 ≤ u) :
     4*B/(4*B-3) < (1+1/B)/(1+1/B^u) := by
   have hBpos : 0 < B := by linarith
@@ -218,8 +210,6 @@ private theorem required_exceeds (B : ℚ) (hB : 8 ≤ B) (u : ℕ) (hu : 2 ≤ 
 
 /- A zero-valuation component supported by an odd geometric block cannot
 attain its required abundance using only Mersenne terminal primes. -/
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem no_zero_component {b u : ℕ} (hb : Odd b) (hb3 : 3 ≤ b) (hu : 2 ≤ u)
     (L : Finset ℕ) (A : ℚ)
     (value : A=(1+1/(2:ℚ)^b)/(1+1/((2:ℚ)^b)^u))
@@ -255,8 +245,6 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1
 
 /- A component closed under all odd successor factors has no available
 geometric block with zero factors of three. -/
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem no_zero_forest {b u : ℕ} (hb : Odd b) (hb3 : 3 ≤ b) (hu : 2 ≤ u)
     (Q : Finset ℕ) (hQ : ∀ q ∈ Q, q.Prime ∧ q ≠ 2)
     (closed : ∀ p ∈ Q, ∀ q, q.Prime → q ≠ 2 → q ∣ p+1 → q ∈ Q)
@@ -305,8 +293,6 @@ namespace FourGeometricBlocks
 
 /- A block of zero charge would have the reciprocal of its correction as its
 abundance. The Mersenne-tail bound excludes precisely that value. -/
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem positive_charge {v t d : ℕ} {A F : ℚ} (hA : 1 ≤ A) (hAs : A < 2)
     (hF : 1/2 < F) (hFs : F ≤ 1)
     (value : A*F*(2:ℚ)^d=3^v*2^t) (obstruction : A ≠ 1/F) : 1 ≤ v := by
@@ -361,16 +347,12 @@ private def weight (q : ℕ) : ℚ :=
 private def small : Finset ℕ := {3,7,5,19,37,73,23,47,31,61,127,53,71}
 private def active : Finset ℕ := {5,19,37,73,23,47,31,61,127,53,71}
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private lemma cap_mono {q r : ℕ} (hq : 2 ≤ q) (hqr : q ≤ r) : cap r ≤ cap q := by
   have a : (2:ℚ) ≤ q := by exact_mod_cast hq
   have b : (q:ℚ) ≤ r := by exact_mod_cast hqr
   apply (div_le_div_iff₀ (by linarith : (0:ℚ)<r-1) (by linarith : (0:ℚ)<q-1)).2
   nlinarith
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private lemma raw_le_cap {q : ℕ} (hq : 2 ≤ q) : 1+1/(q:ℚ) ≤ cap q := by
   have a : (2:ℚ) ≤ q := by exact_mod_cast hq
   have e : (1+1/(q:ℚ)) = ((q:ℚ)+1)/q := by field_simp
@@ -378,14 +360,10 @@ private lemma raw_le_cap {q : ℕ} (hq : 2 ≤ q) : 1+1/(q:ℚ) ≤ cap q := by
   rw [e, div_le_div_iff₀ (by linarith) (by linarith)]
   nlinarith
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private lemma weight_eq_of_not_small {p : ℕ} (hp : p ∉ small) : weight p=cap p := by
   simp only [small, Finset.mem_insert, Finset.mem_singleton, not_or] at hp
   simp_all [weight]
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem weight_bounds {p : ℕ} (hprime : p.Prime) (h3 : p≠3) (h7 : p≠7) :
     1+1/(p:ℚ) ≤ weight p ∧ weight p ≤ cap p := by
   by_cases hs : p ∈ small
@@ -394,16 +372,12 @@ private theorem weight_bounds {p : ℕ} (hprime : p.Prime) (h3 : p≠3) (h7 : p�
   · rw [weight_eq_of_not_small hs]
     exact ⟨raw_le_cap hprime.two_le,le_rfl⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem active_closed {c : ℕ} (h : c∈active) :
     (∀ k : Fin 8, (c*k.val-1).Prime → (1+1/(c:ℚ))*weight (c*k.val-1) ≤ weight c) ∧
     2 ≤ 8*c-1 ∧ (1+1/(c:ℚ))*cap (8*c-1) ≤ weight c := by
   simp only [active,Finset.mem_insert,Finset.mem_singleton] at h
   rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem weight_step {p c : ℕ} (hp : p.Prime)
     (hp3 : p ≠ 3) (hp7 : p ≠ 7) (hc3 : c≠3) (hc7 : c≠7)
     (hd : c ∣ p+1) (hw : weight c ≠ cap c) :
@@ -429,8 +403,6 @@ private theorem weight_step {p c : ℕ} (hp : p.Prime)
 
 private def regularRate : ℚ := 95/94
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem regular_bound {q : ℕ} (hq : q.Prime) (h2 : q≠2) (h5 : q≠5)
     (h7 : q≠7) (h11:q≠11) (h17:q≠17) (h23:q≠23) (h47:q≠47)
     (h3 : 3 ∣ q+1) (hs : ∀ r ∈ (q+1).primeFactors, r=2 ∨ r=3) :
@@ -450,8 +422,6 @@ private theorem regular_bound {q : ℕ} (hq : q.Prime) (h2 : q≠2) (h5 : q≠5)
           weight p.val ≤ regularRate^((p.val+1).factorization 3) := by decide +kernel
     exact check ⟨q,by omega⟩ hq h2 h5 h7 h11 h17 h23 h47 h3 hs
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem mixed_bound (S : Finset ℕ)
     (roots : ∀ q ∈ S, q.Prime ∧ q≠2 ∧ q≠7 ∧ q≠11 ∧ q≠17 ∧ 3 ∣ q+1 ∧
         ∀ r ∈ (q+1).primeFactors, r=2 ∨ r=3)
@@ -504,8 +474,6 @@ private theorem mixed_bound (S : Finset ℕ)
       gcongr <;> norm_num [regularRate,correction,weight]
     _ = _ := by norm_num [regularRate,correction,weight]
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem three_budget {a : ℕ} {Q : Finset ℕ}
     (hQ : ∀ q∈Q, q.Prime ∧ q≠3) (odd : a%2=1)
     (E : (2^a+1)*8192*∏ p∈Q,(p+1)=2^(a+1)*6561*∏ p∈Q,p) :
@@ -539,8 +507,6 @@ private theorem three_budget {a : ℕ} {Q : Finset ℕ}
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1
 
 /- An odd exponent in the residual exponent-eleven balance forces eleven. -/
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem eleven_after_strip {a : ℕ} {Q : Finset ℕ} (ha : 10≤a) (odd : a%2=1)
     (hQ : ∀ q∈Q, q.Prime ∧ q≠2 ∧ q≠3 ∧ q≠7 ∧ q≠17)
     (E : (2^a+1)*8192*∏ p∈Q,(p+1) = 2^(a+1)*6561*∏ p∈Q,p) :
@@ -600,8 +566,6 @@ theorem eleven_after_strip {a : ℕ} {Q : Finset ℕ} (ha : 10≤a) (odd : a%2=1
 
 /- The simple odd prime factors in the original exponent-eleven balance contain eleven
 whenever the two-adic exponent is odd. -/
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem eleven_in_simple_primes {a : ℕ} {P : Finset ℕ}
     (hP : ∀ p∈P, p.Prime ∧ p≠2) (h3 : 3∉P) (odd : a%2=1)
     (E : (2^a+1)*(1+3^11)*∏ p∈P,(p+1) = 2^(a+1)*3^11*∏ p∈P,p) : 11∈P := by
@@ -626,27 +590,19 @@ namespace E11ThreeTowerData
 
 def bump (n : ℕ) : ℚ := 1 + 1 / (2 : ℚ)^n
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem bump_pos (n : ℕ) : 0 < bump n := by
   unfold bump
   positivity
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem bump_one (n : ℕ) : 1 ≤ bump n := by
   unfold bump
   have h : 0 ≤ 1 / (2 : ℚ)^n := by positivity
   linarith
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem bump_spec (n : ℕ) : bump n * (2 : ℚ)^n = (2 : ℚ)^n + 1 := by
   unfold bump
   field_simp
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem bump_anti {a b : ℕ} (h : a ≤ b) : bump b ≤ bump a := by
   unfold bump
   have hh := one_div_le_one_div_of_le (by positivity : (0:ℚ) < 2^a)
@@ -655,13 +611,9 @@ theorem bump_anti {a b : ℕ} (h : a ≤ b) : bump b ≤ bump a := by
 
 def corr (b u : ℕ) : ℚ := bump (b * u) / bump b
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem le_mul (b : ℕ) {u : ℕ} (hu : 2 ≤ u) : b ≤ b * u := by
   simpa only [Nat.mul_one] using Nat.mul_le_mul_left b (show 1 ≤ u by omega)
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem corr_bounds {b u : ℕ} (hb : 5 ≤ b) (hu : 2 ≤ u) :
     32 / 33 ≤ corr b u ∧ corr b u ≤ 1 := by
   have hbound : bump b ≤ 33/32 := (bump_anti hb).trans (by norm_num [bump])
@@ -670,21 +622,15 @@ theorem corr_bounds {b u : ℕ} (hb : 5 ≤ b) (hu : 2 ≤ u) :
     linarith [bump_one (b*u)]
   · exact (div_le_one (bump_pos b)).2 (bump_anti (le_mul b hu))
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem reciprocal (b u : ℕ) :
     1 / corr b u = (1 + 1/(2:ℚ)^b) / (1 + 1/((2:ℚ)^b)^u) := by
   simp [corr, bump, pow_mul]
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem stage_data {b u : ℕ} (hb : 5 ≤ b) (hu : 2 ≤ u) (ob : Odd b) :
     corr b u ≤ 1 ∧ ∃ b' u' : ℕ, Odd b' ∧ 3 ≤ b' ∧ 2 ≤ u' ∧
       1 / corr b u = (1+1/(2:ℚ)^b')/(1+1/((2:ℚ)^b')^u') :=
   ⟨(corr_bounds hb hu).2, b, u, ob, by omega, hu, reciprocal b u⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem step_scalar {b u c : ℕ} (hu : 2 ≤ u)
     (hc : 2^(b*u)+1 = (2^b+1)*c) :
     (c:ℚ) = corr b u * (2:ℚ)^(b*u-b) := by
@@ -704,8 +650,6 @@ theorem step_scalar {b u c : ℕ} (hu : 2 ≤ u)
           (eq_div_iff (bump_pos b).ne').2 vv
     _ = _ := by unfold corr; ring
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem extract_step (b : ℕ) {u : ℕ} (ou : Odd u) :
     ∃ c : ℕ, 2^(b*u)+1 = (2^b+1)*c := by
   have hd : (2^b+1 : ℕ) ∣ 2^(b*u)+1 := by
@@ -736,8 +680,6 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (tail_bound)
 def smallMersenne : Finset ℕ := {3,7,31,127,8191,131071,524287}
 def roots (K : Finset ℕ) : Finset ℕ := K.filter (fun q => ∀ p∈K,¬q∣p+1)
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem small_mersenne {p e : ℕ} (h : p.Prime) (eq : p+1=2^e)
     (small : p<2^29-1) : p∈smallMersenne := by
   have bound : e≤28 := by
@@ -748,23 +690,17 @@ private theorem small_mersenne {p e : ℕ} (h : p.Prime) (eq : p+1=2^e)
   rw [pform] at h ⊢
   interval_cases e <;> first | decide +kernel | norm_num at h
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem cap_anti {p q : ℕ} (hp : 2≤p) (h : p≤q) : cap q≤cap p := by
   have a : (2:ℚ)≤p := by exact_mod_cast hp
   have b : (p:ℚ)≤q := by exact_mod_cast h
   apply (div_le_div_iff₀ (by linarith : 0<(q:ℚ)-1) (by linarith : 0<(p:ℚ)-1)).2
   nlinarith
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem one_cap {p : ℕ} (h : 2≤p) : 1≤cap p := by
   have a : (2:ℚ)≤p := by exact_mod_cast h
   apply (one_le_div (by linarith : 0<(p:ℚ)-1)).2
   linarith
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem base_product {Q K : Finset ℕ} (sub : K⊆Q) (valid : ∀p∈Q,0<p)
     {p : ℕ} (mem : p∈Q) (outside : p∉K) :
     abundance K*(((p:ℚ)+1)/p) ≤ abundance Q := by
@@ -784,8 +720,6 @@ end E5RemainderLeaves
 namespace E11TwoScalar
 open Finset
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem two_blocks (v t d : Fin 2→ℕ) (A F : Fin 2→ℚ)
     (pos : ∀i,1≤v i) (sumv : ∑i,v i=8) (degrees : (∑i,t i)+12=∑i,d i)
     (one : ∀i,1≤A i) (lower : ∀i,32/33≤F i)
@@ -844,8 +778,6 @@ theorem two_blocks (v t d : Fin 2→ℕ) (A F : Fin 2→ℚ)
   · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨h,by rw [h] at cancel; norm_num [k] at cancel; linarith⟩)))
   · exact Or.inr (Or.inl ⟨h,by rw [h] at cancel; norm_num [k] at cancel; linarith⟩)
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem window {A F R : ℚ} (a : 0≤A) (b : A≤2) (_r : R≤2) (v : A*F=R)
     (f1 : F≤1+1/(2:ℚ)^51) (f2 : 1≤(1+1/(2:ℚ)^51)*F) :
     R-1/(2:ℚ)^50≤A ∧ A≤R+1/(2:ℚ)^50 := by
@@ -858,8 +790,6 @@ end E11TwoScalar
 
 namespace E11TwoTower
 open Finset E11ThreeTowerData
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem two_stages {b r : ℕ} (ob : Odd b) (orr : Odd r)
     (hb : 51≤b) (hr : 2≤r) :
     ∃ (C d : Fin 2 → ℕ) (F : Fin 2 → ℚ),
@@ -918,8 +848,6 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1
   (facts S_sq prime_dvd_prime_pow prod_primeFactors_pow_self two_mul_le)
 open BinarySourceComponent (component_set component_primes component_factorization)
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem away_six {q : ℕ} (hq : q.Prime) (h2 : q≠2) (h3 : q≠3) : ¬q∣6 := by
   intro h
   change q ∣ 2*3 at h
@@ -927,8 +855,6 @@ private theorem away_six {q : ℕ} (hq : q.Prime) (h2 : q≠2) (h3 : q≠3) : ¬
   · exact h2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp h)
   · exact h3 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_three).mp h)
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem component_factor_all {X : ℕ} {T : Finset ℕ} (hX : X≠0)
     (entries : ∀ q∈T, q.Prime ∧ q≠2 ∧ q≠3)
     (support : ∀ q, q.Prime → q≠2 → q≠3 → (q∣X ↔ q∈T))
@@ -950,8 +876,6 @@ private theorem component_factor_all {X : ℕ} {T : Finset ℕ} (hX : X≠0)
   rw [hv 2 (by decide +kernel), hv 3 (by decide +kernel), pow_succ, pow_succ] at h
   nlinarith only [h]
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem unique_root {I : Type*} [Fintype I] [DecidableEq I] {S q : ℕ}
     (C : I → ℕ) (hprod : 3*∏ i,C i =S) (hq : q.Prime) (hne : q≠3)
     (hS : q∣S) (hsq : ¬q*q∣S) : ∃! i, q∣C i := by
@@ -969,8 +893,6 @@ private theorem unique_root {I : Type*} [Fintype I] [DecidableEq I] {S q : ℕ}
   rw [←hprod]
   exact ((mul_dvd_mul hj hi).trans hd).mul_left 3
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem membership_partition {I : Type*} {Q : Finset ℕ} {S : ℕ} (T : I → Finset ℕ)
     (up : ∀ q∈Q, q∣S ∨ ∃ r∈Q, q∣r+1 ∧ q<r)
     (root : ∀ q∈Q, q∣S → ∃! i, q∈T i)
@@ -994,8 +916,6 @@ private theorem membership_partition {I : Type*} {Q : Finset ℕ} {S : ℕ} (T :
   exact hm ⟨i,(edge i m hmQ r hr hd).mpr hi,
     fun j hj => uniq j ((edge j m hmQ r hr hd).mp hj)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem grouped {a : ℕ} {Q : Finset ℕ}
     (hQ : ∀ q∈Q, q.Prime ∧ q≠2 ∧ q≠3)
     (E : (2^a+1)*8192*(∏ q∈Q,(q+1))=2^(a+1)*6561*(∏ q∈Q,q))
@@ -1065,8 +985,6 @@ namespace E11TwoForest
 
 open Finset
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem split_product {Q : Finset ℕ} {T : Fin 2 → Finset ℕ}
     (sub : ∀ i,T i ⊆ Q) (part : ∀ q∈Q, ∃! i,q∈T i) (f : ℕ → ℕ) :
     (∏ i, ∏ q∈T i,f q) = ∏ q∈Q,f q := by
@@ -1085,8 +1003,6 @@ private theorem split_product {Q : Finset ℕ} {T : Fin 2 → Finset ℕ}
   simp_rw [fiber]
   exact Finset.prod_fiberwise_of_maps_to (g:=color) (t:=univ) (fun q _ => mem_univ _) f
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem abundance {T : Finset ℕ} (hT : ∀ q∈T, q.Prime) :
     (∏ q∈T,(1+1/(q:ℚ))) =
       ((∏ q∈T,(q+1) : ℕ):ℚ)/((∏ q∈T,q : ℕ):ℚ) := by
@@ -1097,14 +1013,10 @@ private theorem abundance {T : Finset ℕ} (hT : ∀ q∈T, q.Prime) :
   have h : (0:ℚ)<q := by exact_mod_cast (hT q hq).pos
   field_simp
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem val_mul {x y : ℕ} (h : 0<x) (k : 0<y) (p : ℕ) :
     (x*y).factorization p=x.factorization p+y.factorization p := by
   rw [Nat.factorization_mul h.ne' k.ne',Finsupp.add_apply]
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem budgets {a : ℕ} {Q : Finset ℕ} (hQ : ∀q∈Q,q.Prime ∧ q≠2 ∧ q≠3)
     (X : Fin 2 → ℕ) (hX : ∀i,0<X i)
     (E : 3*(∏i,X i)*8192=2^(a+1)*6561*(∏q∈Q,q)) :
@@ -1136,8 +1048,6 @@ private theorem budgets {a : ℕ} {Q : Finset ℕ} (hQ : ∀q∈Q,q.Prime ∧ q�
     show (2:ℕ).factorization 3=0 by decide +kernel, show (6561:ℕ).factorization 3=8 by decide +kernel] at hthree
   omega
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem abundance_lt_two {a : ℕ} {Q : Finset ℕ} (hQ : ∀ q∈Q,q.Prime)
     (E : (2^a+1)*8192*(∏ q∈Q,(q+1))=2^(a+1)*6561*(∏ q∈Q,q)) :
     (∏ q∈Q,(1+1/(q:ℚ)))<2 := by
@@ -1154,8 +1064,6 @@ private theorem abundance_lt_two {a : ℕ} {Q : Finset ℕ} (hQ : ∀ q∈Q,q.Pr
 
 
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (S_sq prime_dvd_prime_pow)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem data {a : ℕ} {Q : Finset ℕ} (hQ : ∀ q∈Q,q.Prime ∧ q≠2 ∧ q≠3)
 
     (E : (2^a+1)*8192*(∏ q∈Q,(q+1))=2^(a+1)*6561*(∏ q∈Q,q))
@@ -1276,8 +1184,6 @@ namespace E11Multiplicity
 open Finset
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (facts kernel_balance_one prime_dvd_prime_pow)
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem stripped_separated (n : ℕ) (perfect : Erdos1052.IsUnitaryPerfect n)
     (repeated : ∀p : ℕ, p.Prime ∧ p≠2 ∧ p^2∣n ↔ p=3) (eleven : n.factorization 3=11)
     (five : 5∣n) (odd : padicValNat 2 n%2=1) :
@@ -1326,8 +1232,6 @@ namespace E5RemainderLeaves
 open Finset
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1
   (one_add_le_B B_step two_mul_le path_bound exists_child two_pow_of_no_odd_prime tail_bound)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem multi_remainder {Q K : Finset ℕ} (sub : K⊆Q)
     (valid : ∀ p∈Q,p.Prime ∧ p≠2 ∧ p≠3)
     (closed : ∀ p∈Q,∀ q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q)
@@ -1396,8 +1300,6 @@ theorem multi_remainder {Q K : Finset ℕ} (sub : K⊆Q)
     exact mul_le_mul_of_nonneg_left path (prod_nonneg fun p hp => by positivity)
 
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem multi_powers {p : ℕ} (pr : p.Prime) (ne : p≠2)
     (simplicity : ∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) :
     let W := ((p+1).primeFactors.erase 2).erase 3
@@ -1435,8 +1337,6 @@ private theorem multi_powers {p : ℕ} (pr : p.Prime) (ne : p≠2)
   change p+1=f 2*f 3*(∏q∈W,q)
   simpa [mul_assoc] using two.symm
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem multi_upper {Q K D J : Finset ℕ} {hi : ℚ} {t g : ℕ} (f : ℕ→ℕ)
     (sub : K⊆Q) (ban : Disjoint Q D)
     (valid : ∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3)
@@ -1616,8 +1516,6 @@ structure ComponentInputs (target : ℚ) (Q : Finset ℕ) (v : ℕ) : Prop where
 
 abbrev Inputs (Q : Finset ℕ) (v : ℕ) := ComponentInputs (81/64) Q v
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem low_node_full {target : ℚ} {Q K D : Finset ℕ} {v : ℕ} (h : ComponentInputs target Q v)
     (sub : K⊆Q) (ban : Disjoint Q D)
     (J R factors : Finset ℕ) (t g z : ℕ) (f : ℕ→ℕ)
@@ -1710,8 +1608,6 @@ instance (row : BoundRow) (target : ℚ) : Decidable (row.validAt target) := by
 
 abbrev BoundRow.valid (row : BoundRow) : Prop := row.validAt (81/64)
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem exclude_at (row : BoundRow) {Q : Finset ℕ} {target : ℚ}
     (h : ComponentInputs target Q row.budget) (inc : row.known⊆Q)
     (ban : Disjoint Q row.absent) (ok : row.validAt target) : False := by
@@ -1847,8 +1743,6 @@ private def collection100 : Finset ℕ := insert 16381 collection98
 private def row90 : BoundRow :=
   ⟨(∅ : Finset ℕ), collection71, collection30, (∅ : Finset ℕ), collection2, 2, 2, 40, 7, 6, (fun _ : ℕ => 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row90_valid : row90.validAt (9/8) := by decide +kernel
 
 private theorem n90 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : (∅ : Finset ℕ)⊆Q)
@@ -1858,8 +1752,6 @@ private theorem n90 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : (∅
 private def row89 : BoundRow :=
   ⟨({31} : Finset ℕ), collection92, collection30, ({31} : Finset ℕ), collection2, 2, 2, 108, 11, 7, (fun q : ℕ => if q=31 then 61 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row89_valid : row89.validAt (9/8) := by decide +kernel
 
 private theorem n89 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : ({31} : Finset ℕ)⊆Q)
@@ -1869,8 +1761,6 @@ private theorem n89 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : ({31
 private def row88 : BoundRow :=
   ⟨collection8, collection72, collection30, collection8, ({2} : Finset ℕ), 2, 0, 2, 13, 7, (fun q : ℕ => if q=31 then 61 else if q=71 then 87 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row88_valid : row88.validAt (9/8) := by decide +kernel
 
 private theorem n88 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : collection8⊆Q)
@@ -1890,8 +1780,6 @@ private theorem n87 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : ({31
 private def row86 : BoundRow :=
   ⟨collection7, collection73, collection30, collection7, collection10, 2, 1, 123, 14, 7, (fun q : ℕ => if q=31 then 123 else if q=47 then 123 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row86_valid : row86.validAt (9/8) := by decide +kernel
 
 private theorem n86 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : collection7⊆Q)
@@ -1901,8 +1789,6 @@ private theorem n86 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : coll
 private def row85 : BoundRow :=
   ⟨collection20, collection54, collection30, ({47,61} : Finset ℕ), collection23, 2, 1, 184, 20, 8, (fun q : ℕ => if q=47 then 184 else if q=61 then 184 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row85_valid : row85.validAt (9/8) := by decide +kernel
 
 private theorem n85 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : collection20⊆Q)
@@ -1942,8 +1828,6 @@ private theorem n82 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : (∅
 private def row81 : BoundRow :=
   ⟨({23} : Finset ℕ), collection55, collection30, ({23} : Finset ℕ), collection11, 2, 1, 47, 12, 7, (fun q : ℕ => if q=23 then 121 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row81_valid : row81.validAt (9/8) := by decide +kernel
 
 private theorem n81 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : ({23} : Finset ℕ)⊆Q)
@@ -1953,8 +1837,6 @@ private theorem n81 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : ({23
 private def row80 : BoundRow :=
   ⟨collection6, collection93, collection21, collection6, collection22, 2, 1, 140, 22, 8, (fun q : ℕ => if q=23 then 137 else if q=31 then 140 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row80_valid : row80.validAt (9/8) := by decide +kernel
 
 private theorem n80 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : collection6⊆Q)
@@ -1964,8 +1846,6 @@ private theorem n80 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : coll
 private def row79 : BoundRow :=
   ⟨collection19, collection74, collection21, collection19, ({2,3,5,7,11,13} : Finset ℕ), 2, 1, 191, 27, 9, (fun q : ℕ => if q=23 then 137 else if q=31 then 389 else if q=127 then 389 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row79_valid : row79.validAt (9/8) := by decide +kernel
 
 private theorem n79 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : collection19⊆Q)
@@ -1985,8 +1865,6 @@ private theorem n78 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : coll
 private def row77 : BoundRow :=
   ⟨collection18, collection94, collection21, ({23,61} : Finset ℕ), collection31, 2, 1, 191, 36, 8, (fun q : ℕ => if q=23 then 243 else if q=61 then 243 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row77_valid : row77.validAt (9/8) := by decide +kernel
 
 private theorem n77 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : collection18⊆Q)
@@ -1996,8 +1874,6 @@ private theorem n77 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : coll
 private def row76 : BoundRow :=
   ⟨collection29, collection75, collection21, ({61,137} : Finset ℕ), ({2,11} : Finset ℕ), 2, 0, 2, 49, 8, (fun q : ℕ => if q=61 then 204 else if q=137 then 204 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row76_valid : row76.validAt (9/8) := by decide +kernel
 
 private theorem n76 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : collection29⊆Q)
@@ -2017,8 +1893,6 @@ private theorem n75 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : coll
 private def row74 : BoundRow :=
   ⟨collection28, collection95, collection21, ({23,61,127} : Finset ℕ), collection31, 2, 1, 383, 51, 9, (fun q : ℕ => if q=23 then 367 else if q=61 then 475 else if q=127 then 475 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row74_valid : row74.validAt (9/8) := by decide +kernel
 
 private theorem n74 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : collection28⊆Q)
@@ -2028,8 +1902,6 @@ private theorem n74 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : coll
 private def row73 : BoundRow :=
   ⟨collection37, collection76, collection21, ({23,61,127,191} : Finset ℕ), ({2,3,7,11} : Finset ℕ), 2, 0, 2, 70, 10, (fun q : ℕ => if q=23 then 367 else if q=61 then 487 else if q=127 then 924 else if q=191 then 924 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row73_valid : row73.validAt (9/8) := by decide +kernel
 
 private theorem n73 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : collection37⊆Q)
@@ -2049,8 +1921,6 @@ private theorem n72 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : coll
 private def row71 : BoundRow :=
   ⟨collection36, collection56, collection21, ({61,127,137} : Finset ℕ), collection12, 2, 0, 2, 82, 10, (fun q : ℕ => if q=61 then 487 else if q=127 then 518 else if q=137 then 518 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row71_valid : row71.validAt (9/8) := by decide +kernel
 
 private theorem n71 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : collection36⊆Q)
@@ -2090,8 +1960,6 @@ private theorem n68 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : coll
 private def row67 : BoundRow :=
   ⟨collection17, collection77, collection21, collection17, collection32, 2, 0, 2, 44, 9, (fun q : ℕ => if q=23 then 271 else if q=31 then 271 else if q=47 then 271 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row67_valid : row67.validAt (9/8) := by decide +kernel
 
 private theorem n67 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : collection17⊆Q)
@@ -2101,8 +1969,6 @@ private theorem n67 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : coll
 private def row66 : BoundRow :=
   ⟨collection27, collection57, collection21, collection27, collection32, 2, 0, 2, 68, 10, (fun q : ℕ => if q=23 then 367 else if q=31 then 677 else if q=47 then 677 else if q=127 then 677 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row66_valid : row66.validAt (9/8) := by decide +kernel
 
 private theorem n66 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : collection27⊆Q)
@@ -2122,8 +1988,6 @@ private theorem n65 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : coll
 private def row64 : BoundRow :=
   ⟨collection26, collection78, collection21, ({23,47,61} : Finset ℕ), collection12, 2, 0, 2, 161, 11, (fun q : ℕ => if q=23 then 1237 else if q=47 then 751 else if q=61 then 1237 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row64_valid : row64.validAt (9/8) := by decide +kernel
 
 private theorem n64 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : collection26⊆Q)
@@ -2133,8 +1997,6 @@ private theorem n64 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : coll
 private def row63 : BoundRow :=
   ⟨collection35, collection79, collection21, ({23,47,487} : Finset ℕ), collection11, 2, 0, 2, 242, 11, (fun q : ℕ => if q=23 then 1471 else if q=47 then 1609 else if q=487 then 1609 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row63_valid : row63.validAt (9/8) := by decide +kernel
 
 private theorem n63 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : collection35⊆Q)
@@ -2144,8 +2006,6 @@ private theorem n63 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : coll
 private def row62 : BoundRow :=
   ⟨collection41, collection58, collection21, ({23,487,751} : Finset ℕ), ({2,3,7,19} : Finset ℕ), 2, 0, 2, 359, 12, (fun q : ℕ => if q=23 then 1471 else if q=487 then 3461 else if q=751 then 3461 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row62_valid : row62.validAt (9/8) := by decide +kernel
 
 private theorem n62 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : collection41⊆Q)
@@ -2175,8 +2035,6 @@ private theorem n60 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : coll
 private def row59 : BoundRow :=
   ⟨collection34, collection96, collection21, ({47,61,367} : Finset ℕ), collection1, 2, 0, 2, 290, 11, (fun q : ℕ => if q=47 then 1889 else if q=61 then 1889 else if q=367 then 1889 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row59_valid : row59.validAt (9/8) := by decide +kernel
 
 private theorem n59 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : collection34⊆Q)
@@ -2186,8 +2044,6 @@ private theorem n59 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : coll
 private def row58 : BoundRow :=
   ⟨collection40, collection80, collection21, ({61,367,751} : Finset ℕ), ({2,3,5,19} : Finset ℕ), 2, 0, 2, 473, 13, (fun q : ℕ => if q=61 then 1951 else if q=367 then 4875 else if q=751 then 4875 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row58_valid : row58.validAt (9/8) := by decide +kernel
 
 private theorem n58 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : collection40⊆Q)
@@ -2207,8 +2063,6 @@ private theorem n57 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : coll
 private def row56 : BoundRow :=
   ⟨collection39, collection81, collection21, ({47,61,733} : Finset ℕ), ({2,3,5,31} : Finset ℕ), 2, 0, 2, 481, 13, (fun q : ℕ => if q=47 then 5077 else if q=61 then 1951 else if q=733 then 5077 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row56_valid : row56.validAt (9/8) := by decide +kernel
 
 private theorem n56 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : collection39⊆Q)
@@ -2218,8 +2072,6 @@ private theorem n56 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : coll
 private def row55 : BoundRow :=
   ⟨collection44, collection82, collection21, ({61,733,751} : Finset ℕ), ({3,5,11,19,37} : Finset ℕ), 2, 0, 2, 1340, 15, (fun q : ℕ => if q=61 then 26755 else if q=733 then 26755 else if q=751 then 6007 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row55_valid : row55.validAt (9/8) := by decide +kernel
 
 private theorem n55 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : collection44⊆Q)
@@ -2229,8 +2081,6 @@ private theorem n55 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : coll
 private def row54 : BoundRow :=
   ⟨collection47, collection97, collection9, ({733,751,1951} : Finset ℕ), ({3,5,7,11} : Finset ℕ), 2, 0, 2, 4286, 16, (fun q : ℕ => if q=733 then 46486 else if q=751 then 46486 else if q=1951 then 15607 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row54_valid : row54.validAt (9/8) := by decide +kernel
 
 private theorem n54 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : collection47⊆Q)
@@ -2240,8 +2090,6 @@ private theorem n54 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : coll
 private def row53 : BoundRow :=
   ⟨collection53, collection100, collection9, ({733,751,1951,8191} : Finset ℕ), ({3,5,7,149} : Finset ℕ), 2, 0, 2, 8992, 17, (fun q : ℕ => if q=733 then 86845 else if q=751 then 86845 else if q=1951 then 86845 else if q=8191 then 86845 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row53_valid : row53.validAt (9/8) := by decide +kernel
 
 private theorem n53 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : collection53⊆Q)
@@ -2251,8 +2099,6 @@ private theorem n53 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : coll
 private def row52 : BoundRow :=
   ⟨collection70, collection98, collection9, ({733,751,1951,16381} : Finset ℕ), ({3,5,7,17,97,149,181} : Finset ℕ), 2, 0, 2, 19937, 18, (fun q : ℕ => if q=733 then 260130 else if q=751 then 260130 else if q=1951 then 249727 else if q=16381 then 260130 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row52_valid : row52.validAt (9/8) := by decide +kernel
 
 private theorem n52 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : collection70⊆Q)
@@ -2272,8 +2118,6 @@ private theorem n51 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : coll
 private def row50 : BoundRow :=
   ⟨collection69, collection83, collection9, ({733,751,8191,15607} : Finset ℕ), ({3,5,7,17,97} : Finset ℕ), 2, 0, 2, 21218, 19, (fun q : ℕ => if q=733 then 293880 else if q=751 then 293880 else if q=8191 then 262111 else if q=15607 then 293880 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row50_valid : row50.validAt (9/8) := by decide +kernel
 
 private theorem n50 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : collection69⊆Q)
@@ -2303,8 +2147,6 @@ private theorem n48 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : coll
 private def row47 : BoundRow :=
   ⟨collection52, collection84, collection9, ({733,1951,6007} : Finset ℕ), ({3,5,17,149} : Finset ℕ), 2, 0, 2, 14965, 17, (fun q : ℕ => if q=733 then 125687 else if q=1951 then 125687 else if q=6007 then 125687 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row47_valid : row47.validAt (9/8) := by decide +kernel
 
 private theorem n47 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : collection52⊆Q)
@@ -2314,8 +2156,6 @@ private theorem n47 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : coll
 private def row46 : BoundRow :=
   ⟨collection68, collection99, (∅ : Finset ℕ), ({733,6007,15607} : Finset ℕ), ({3,5,1103} : Finset ℕ), 2, 0, 2, 364016, 22, (fun q : ℕ => if q=733 then 2190045 else if q=6007 then 2190045 else if q=15607 then 2190045 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row46_valid : row46.validAt (9/8) := by decide +kernel
 
 private theorem n46 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : collection68⊆Q)
@@ -2325,8 +2165,6 @@ private theorem n46 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : coll
 private def row45 : BoundRow :=
   ⟨collection91, collection85, (∅ : Finset ℕ), ({733,6007,15607,524287} : Finset ℕ), ({2,3,5,7,59,1103} : Finset ℕ), 2, 0, 2, 1190800, 24, (fun q : ℕ => if q=733 then 8806261 else if q=6007 then 9913928 else if q=15607 then 9913928 else if q=524287 then 9913928 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row45_valid : row45.validAt (9/8) := by decide +kernel
 
 private theorem n45 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : collection91⊆Q)
@@ -2346,8 +2184,6 @@ private theorem n44 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : coll
 private def row43 : BoundRow :=
   ⟨collection90, collection59, (∅ : Finset ℕ), ({733,6007,499423} : Finset ℕ), ({2,3,5,7,1103} : Finset ℕ), 2, 0, 2, 1342618, 23, (fun q : ℕ => if q=733 then 8137115 else if q=6007 then 8137115 else if q=499423 then 8137115 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row43_valid : row43.validAt (9/8) := by decide +kernel
 
 private theorem n43 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : collection90⊆Q)
@@ -2417,8 +2253,6 @@ private theorem n37 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : coll
 private def row36 : BoundRow :=
   ⟨collection38, collection86, collection21, ({47,367,487} : Finset ℕ), ({3,5,7,31} : Finset ℕ), 2, 0, 2, 719, 13, (fun q : ℕ => if q=47 then 5333 else if q=367 then 5333 else if q=487 then 5333 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row36_valid : row36.validAt (9/8) := by decide +kernel
 
 private theorem n36 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : collection38⊆Q)
@@ -2428,8 +2262,6 @@ private theorem n36 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : coll
 private def row35 : BoundRow :=
   ⟨collection43, collection60, collection9, ({367,487,751} : Finset ℕ), ({3,5,7,97} : Finset ℕ), 2, 0, 2, 17316, 18, (fun q : ℕ => if q=367 then 155173 else if q=487 then 155173 else if q=751 then 155173 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row35_valid : row35.validAt (9/8) := by decide +kernel
 
 private theorem n35 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : collection43⊆Q)
@@ -2449,8 +2281,6 @@ private theorem n34 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : coll
 private def row33 : BoundRow :=
   ⟨collection42, collection61, ({524287} : Finset ℕ), ({47,487,733} : Finset ℕ), ({2,3,5,17,23} : Finset ℕ), 2, 0, 2, 39850, 20, (fun q : ℕ => if q=47 then 137803 else if q=487 then 591925 else if q=733 then 591925 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row33_valid : row33.validAt (9/8) := by decide +kernel
 
 private theorem n33 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : collection42⊆Q)
@@ -2460,8 +2290,6 @@ private theorem n33 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : coll
 private def row32 : BoundRow :=
   ⟨collection46, collection62, ({524287} : Finset ℕ), ({47,487,733,131071} : Finset ℕ), ({2,3,5,11,17,23} : Finset ℕ), 2, 0, 2, 57260, 20, (fun q : ℕ => if q=47 then 586439 else if q=487 then 586439 else if q=733 then 586439 else if q=131071 then 586439 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row32_valid : row32.validAt (9/8) := by decide +kernel
 
 private theorem n32 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : collection46⊆Q)
@@ -2471,8 +2299,6 @@ private theorem n32 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : coll
 private def row31 : BoundRow :=
   ⟨collection51, collection48, ({524287} : Finset ℕ), ({487,131071,137803} : Finset ℕ), ({2,3,5,11,23} : Finset ℕ), 2, 0, 2, 97970, 20, (fun q : ℕ => if q=487 then 939710 else if q=131071 then 939710 else if q=137803 then 939710 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row31_valid : row31.validAt (9/8) := by decide +kernel
 
 private theorem n31 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : collection51⊆Q)
@@ -2572,8 +2398,6 @@ private theorem n22 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : (∅
 private def row21 : BoundRow :=
   ⟨({11} : Finset ℕ), collection87, collection21, ({11} : Finset ℕ), collection10, 2, 1, 132, 31, 8, (fun q : ℕ => if q=11 then 131 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row21_valid : row21.validAt (9/8) := by decide +kernel
 
 private theorem n21 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : ({11} : Finset ℕ)⊆Q)
@@ -2583,8 +2407,6 @@ private theorem n21 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : ({11
 private def row20 : BoundRow :=
   ⟨collection5, collection88, collection21, collection5, collection23, 2, 1, 191, 43, 9, (fun q : ℕ => if q=11 then 263 else if q=127 then 436 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row20_valid : row20.validAt (9/8) := by decide +kernel
 
 private theorem n20 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : collection5⊆Q)
@@ -2594,8 +2416,6 @@ private theorem n20 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : coll
 private def row19 : BoundRow :=
   ⟨collection16, collection63, collection21, ({127,131} : Finset ℕ), collection12, 2, 0, 2, 64, 9, (fun q : ℕ => if q=127 then 266 else if q=131 then 266 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row19_valid : row19.validAt (9/8) := by decide +kernel
 
 private theorem n19 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : collection16⊆Q)
@@ -2625,8 +2445,6 @@ private theorem n17 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : ({11
 private def row16 : BoundRow :=
   ⟨collection4, collection64, collection21, collection4, ({3,5,11} : Finset ℕ), 2, 0, 2, 102, 9, (fun q : ℕ => if q=11 then 424 else if q=47 then 424 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row16_valid : row16.validAt (9/8) := by decide +kernel
 
 private theorem n16 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : collection4⊆Q)
@@ -2636,8 +2454,6 @@ private theorem n16 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : coll
 private def row15 : BoundRow :=
   ⟨collection15, collection89, collection21, collection15, ({2,3,5,19,31} : Finset ℕ), 2, 0, 2, 532, 12, (fun q : ℕ => if q=11 then 3723 else if q=47 then 3723 else if q=127 then 3723 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row15_valid : row15.validAt (9/8) := by decide +kernel
 
 private theorem n15 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : collection15⊆Q)
@@ -2647,8 +2463,6 @@ private theorem n15 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : coll
 private def row14 : BoundRow :=
   ⟨collection25, collection65, collection21, ({127,1033} : Finset ℕ), ({3,5,17} : Finset ℕ), 2, 0, 2, 1101, 13, (fun q : ℕ => if q=127 then 6209 else if q=1033 then 6209 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row14_valid : row14.validAt (9/8) := by decide +kernel
 
 private theorem n14 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : collection25⊆Q)
@@ -2668,8 +2482,6 @@ private theorem n13 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : coll
 private def row12 : BoundRow :=
   ⟨collection24, collection66, collection21, ({11,127,751} : Finset ℕ), ({2,3,5,7,17,37} : Finset ℕ), 2, 0, 2, 1836, 15, (fun q : ℕ => if q=11 then 21342 else if q=127 then 21342 else if q=751 then 21342 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row12_valid : row12.validAt (9/8) := by decide +kernel
 
 private theorem n12 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : collection24⊆Q)
@@ -2679,8 +2491,6 @@ private theorem n12 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : coll
 private def row11 : BoundRow :=
   ⟨collection33, collection49, collection21, ({11,127,6007} : Finset ℕ), ({2,3,5,7,17,37,41} : Finset ℕ), 2, 0, 2, 2645, 16, (fun q : ℕ => if q=11 then 52316 else if q=127 then 52316 else if q=6007 then 52316 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row11_valid : row11.validAt (9/8) := by decide +kernel
 
 private theorem n11 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : collection33⊆Q)
@@ -2730,8 +2540,6 @@ private theorem n7 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : ({11}
 private def row6 : BoundRow :=
   ⟨collection3, collection67, collection21, ({43} : Finset ℕ), collection22, 2, 1, 383, 127, 10, (fun q : ℕ => if q=43 then 871 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row6_valid : row6.validAt (9/8) := by decide +kernel
 
 private theorem n6 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : collection3⊆Q)
@@ -2741,8 +2549,6 @@ private theorem n6 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : colle
 private def row5 : BoundRow :=
   ⟨collection14, collection50, collection21, ({257} : Finset ℕ), collection1, 2, 0, 2, 255, 10, (fun q : ℕ => if q=257 then 551 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row5_valid : row5.validAt (9/8) := by decide +kernel
 
 private theorem n5 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : collection14⊆Q)
@@ -2762,8 +2568,6 @@ private theorem n4 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : colle
 private def row3 : BoundRow :=
   ⟨collection13, collection45, collection21, ({43,191} : Finset ℕ), ({3,5,7} : Finset ℕ), 2, 0, 2, 390, 11, (fun q : ℕ => if q=43 then 1742 else if q=191 then 1742 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row3_valid : row3.validAt (9/8) := by decide +kernel
 
 private theorem n3 {Q : Finset ℕ} (h : ComponentInputs (9/8) Q 2) (inc : collection13⊆Q)
@@ -2894,8 +2698,6 @@ private def collection81 : Finset ℕ := insert 61 collection76
 private def row72 : BoundRow :=
   ⟨({11} : Finset ℕ), collection64, collection21, ({11} : Finset ℕ), collection5, 4, 3, 70, 6, 7, (fun q : ℕ => if q=11 then 43 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row72_valid : row72.valid := by decide +kernel
 
 private theorem n72 {Q : Finset ℕ} (h : Inputs Q 4) (inc : ({11} : Finset ℕ)⊆Q)
@@ -2905,8 +2707,6 @@ private theorem n72 {Q : Finset ℕ} (h : Inputs Q 4) (inc : ({11} : Finset ℕ)
 private def row71 : BoundRow :=
   ⟨collection4, collection54, collection21, collection4, collection1, 4, 0, 2, 7, 6, (fun q : ℕ => if q=11 then 36 else if q=53 then 36 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row71_valid : row71.valid := by decide +kernel
 
 private theorem n71 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection4⊆Q)
@@ -2926,8 +2726,6 @@ private theorem n70 {Q : Finset ℕ} (h : Inputs Q 4) (inc : ({11} : Finset ℕ)
 private def row69 : BoundRow :=
   ⟨collection3, collection81, collection21, collection3, collection5, 4, 3, 100, 8, 7, (fun q : ℕ => if q=11 then 100 else if q=31 then 100 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row69_valid : row69.valid := by decide +kernel
 
 private theorem n69 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection3⊆Q)
@@ -2937,8 +2735,6 @@ private theorem n69 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection3⊆Q)
 private def row68 : BoundRow :=
   ⟨collection10, collection76, collection21, ({11,61} : Finset ℕ), collection14, 4, 3, 107, 9, 8, (fun q : ℕ => if q=11 then 131 else if q=61 then 152 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row68_valid : row68.valid := by decide +kernel
 
 private theorem n68 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection10⊆Q)
@@ -2958,8 +2754,6 @@ private theorem n67 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection3⊆Q)
 private def row66 : BoundRow :=
   ⟨collection11, collection65, collection21, collection11, collection5, 4, 1, 112, 9, 7, (fun q : ℕ => if q=11 then 112 else if q=31 then 61 else if q=71 then 112 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row66_valid : row66.valid := by decide +kernel
 
 private theorem n66 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection11⊆Q)
@@ -2979,8 +2773,6 @@ private theorem n65 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection3⊆Q)
 private def row64 : BoundRow :=
   ⟨collection9, collection55, collection21, collection9, collection1, 4, 0, 2, 9, 7, (fun q : ℕ => if q=11 then 82 else if q=31 then 61 else if q=53 then 82 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row64_valid : row64.valid := by decide +kernel
 
 private theorem n64 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection9⊆Q)
@@ -3000,8 +2792,6 @@ private theorem n63 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection3⊆Q)
 private def row62 : BoundRow :=
   ⟨collection8, collection77, collection21, ({31,43} : Finset ℕ), collection5, 4, 3, 107, 10, 8, (fun q : ℕ => if q=31 then 185 else if q=43 then 185 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row62_valid : row62.valid := by decide +kernel
 
 private theorem n62 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection8⊆Q)
@@ -3011,8 +2801,6 @@ private theorem n62 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection8⊆Q)
 private def row61 : BoundRow :=
   ⟨collection19, collection78, collection21, ({43,61} : Finset ℕ), ({2,5,11} : Finset ℕ), 4, 3, 163, 12, 8, (fun q : ℕ => if q=43 then 163 else if q=61 then 163 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row61_valid : row61.valid := by decide +kernel
 
 private theorem n61 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection19⊆Q)
@@ -3022,8 +2810,6 @@ private theorem n61 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection19⊆Q)
 private def row60 : BoundRow :=
   ⟨collection28, collection66, collection21, ({43,61,107} : Finset ℕ), ({2,5} : Finset ℕ), 4, 0, 2, 14, 7, (fun q : ℕ => if q=43 then 115 else if q=61 then 115 else if q=107 then 115 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row60_valid : row60.valid := by decide +kernel
 
 private theorem n60 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection28⊆Q)
@@ -3053,8 +2839,6 @@ private theorem n58 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection8⊆Q)
 private def row57 : BoundRow :=
   ⟨collection20, collection56, collection21, ({31,43,71} : Finset ℕ), collection5, 4, 1, 191, 12, 8, (fun q : ℕ => if q=31 then 61 else if q=43 then 195 else if q=71 then 195 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row57_valid : row57.valid := by decide +kernel
 
 private theorem n57 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection20⊆Q)
@@ -3074,8 +2858,6 @@ private theorem n56 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection8⊆Q)
 private def row55 : BoundRow :=
   ⟨collection18, collection46, collection21, ({31,43,53} : Finset ℕ), collection5, 4, 0, 2, 12, 8, (fun q : ℕ => if q=31 then 61 else if q=43 then 152 else if q=53 then 152 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row55_valid : row55.valid := by decide +kernel
 
 private theorem n55 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection18⊆Q)
@@ -3115,8 +2897,6 @@ private theorem n52 {Q : Finset ℕ} (h : Inputs Q 4) (inc : ({11} : Finset ℕ)
 private def row51 : BoundRow :=
   ⟨collection2, collection57, collection21, collection2, collection13, 4, 2, 139, 8, 8, (fun q : ℕ => if q=11 then 43 else if q=23 then 137 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row51_valid : row51.valid := by decide +kernel
 
 private theorem n51 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection2⊆Q)
@@ -3126,8 +2906,6 @@ private theorem n51 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection2⊆Q)
 private def row50 : BoundRow :=
   ⟨collection7, collection47, collection21, collection7, ({2,3,7} : Finset ℕ), 4, 0, 2, 10, 8, (fun q : ℕ => if q=11 then 43 else if q=23 then 136 else if q=71 then 136 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row50_valid : row50.valid := by decide +kernel
 
 private theorem n50 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection7⊆Q)
@@ -3147,8 +2925,6 @@ private theorem n49 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection2⊆Q)
 private def row48 : BoundRow :=
   ⟨collection6, collection67, collection21, collection6, collection29, 4, 2, 191, 12, 9, (fun q : ℕ => if q=11 then 131 else if q=23 then 137 else if q=31 then 270 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row48_valid : row48.valid := by decide +kernel
 
 private theorem n48 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection6⊆Q)
@@ -3158,8 +2934,6 @@ private theorem n48 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection6⊆Q)
 private def row47 : BoundRow :=
   ⟨collection17, collection58, collection21, collection17, collection13, 4, 0, 2, 16, 8, (fun q : ℕ => if q=11 then 181 else if q=23 then 181 else if q=31 then 181 else if q=71 then 181 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row47_valid : row47.valid := by decide +kernel
 
 private theorem n47 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection17⊆Q)
@@ -3179,8 +2953,6 @@ private theorem n46 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection6⊆Q)
 private def row45 : BoundRow :=
   ⟨collection16, collection68, collection12, ({11,23,61} : Finset ℕ), collection22, 4, 2, 191, 16, 9, (fun q : ℕ => if q=11 then 131 else if q=23 then 137 else if q=61 then 290 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row45_valid : row45.valid := by decide +kernel
 
 private theorem n45 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection16⊆Q)
@@ -3190,8 +2962,6 @@ private theorem n45 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection16⊆Q)
 private def row44 : BoundRow :=
   ⟨collection27, collection69, collection12, ({11,23,61,127} : Finset ℕ), collection22, 4, 2, 191, 19, 9, (fun q : ℕ => if q=11 then 131 else if q=23 then 367 else if q=61 then 487 else if q=127 then 487 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row44_valid : row44.valid := by decide +kernel
 
 private theorem n44 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection27⊆Q)
@@ -3201,8 +2971,6 @@ private theorem n44 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection27⊆Q)
 private def row43 : BoundRow :=
   ⟨collection35, collection59, collection12, ({11,61,127,137} : Finset ℕ), collection14, 4, 1, 191, 22, 9, (fun q : ℕ => if q=11 then 131 else if q=61 then 356 else if q=127 then 356 else if q=137 then 356 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row43_valid : row43.valid := by decide +kernel
 
 private theorem n43 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection35⊆Q)
@@ -3232,8 +3000,6 @@ private theorem n41 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection16⊆Q)
 private def row40 : BoundRow :=
   ⟨collection26, collection48, collection21, ({11,23,61,71} : Finset ℕ), collection22, 4, 0, 2, 22, 9, (fun q : ℕ => if q=11 then 287 else if q=23 then 287 else if q=61 then 287 else if q=71 then 283 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row40_valid : row40.valid := by decide +kernel
 
 private theorem n40 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection26⊆Q)
@@ -3263,8 +3029,6 @@ private theorem n38 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection6⊆Q)
 private def row37 : BoundRow :=
   ⟨collection15, collection70, collection12, ({23,31,43} : Finset ℕ), collection29, 4, 2, 191, 19, 9, (fun q : ℕ => if q=23 then 137 else if q=31 then 261 else if q=43 then 257 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row37_valid : row37.valid := by decide +kernel
 
 private theorem n37 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection15⊆Q)
@@ -3274,8 +3038,6 @@ private theorem n37 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection15⊆Q)
 private def row36 : BoundRow :=
   ⟨collection25, collection71, collection12, ({23,31,43,127} : Finset ℕ), collection29, 4, 2, 191, 22, 9, (fun q : ℕ => if q=23 then 367 else if q=31 then 446 else if q=43 then 257 else if q=127 then 446 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row36_valid : row36.valid := by decide +kernel
 
 private theorem n36 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection25⊆Q)
@@ -3285,8 +3047,6 @@ private theorem n36 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection25⊆Q)
 private def row35 : BoundRow :=
   ⟨collection34, collection60, collection12, ({31,43,127,137} : Finset ℕ), ({2,3,5,11,13} : Finset ℕ), 4, 1, 191, 27, 9, (fun q : ℕ => if q=31 then 341 else if q=43 then 257 else if q=127 then 341 else if q=137 then 341 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row35_valid : row35.valid := by decide +kernel
 
 private theorem n35 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection34⊆Q)
@@ -3316,8 +3076,6 @@ private theorem n33 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection15⊆Q)
 private def row32 : BoundRow :=
   ⟨collection24, collection49, collection21, ({23,31,43,71} : Finset ℕ), ({2,3,5,7,13} : Finset ℕ), 4, 0, 2, 26, 9, (fun q : ℕ => if q=23 then 367 else if q=31 then 458 else if q=43 then 458 else if q=71 then 283 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row32_valid : row32.valid := by decide +kernel
 
 private theorem n32 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection24⊆Q)
@@ -3337,8 +3095,6 @@ private theorem n31 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection15⊆Q)
 private def row30 : BoundRow :=
   ⟨collection23, collection79, collection12, ({23,43,61} : Finset ℕ), collection22, 4, 2, 297, 28, 9, (fun q : ℕ => if q=23 then 297 else if q=43 then 257 else if q=61 then 297 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row30_valid : row30.valid := by decide +kernel
 
 private theorem n30 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection23⊆Q)
@@ -3348,8 +3104,6 @@ private theorem n30 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection23⊆Q)
 private def row29 : BoundRow :=
   ⟨collection33, collection72, collection12, ({23,43,61,191} : Finset ℕ), collection22, 4, 1, 369, 33, 9, (fun q : ℕ => if q=23 then 367 else if q=43 then 257 else if q=61 then 369 else if q=191 then 369 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row29_valid : row29.valid := by decide +kernel
 
 private theorem n29 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection33⊆Q)
@@ -3369,8 +3123,6 @@ private theorem n28 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection23⊆Q)
 private def row27 : BoundRow :=
   ⟨collection32, collection61, collection12, ({43,61,137} : Finset ℕ), collection14, 4, 1, 191, 35, 9, (fun q : ℕ => if q=43 then 257 else if q=61 then 435 else if q=137 then 435 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row27_valid : row27.valid := by decide +kernel
 
 private theorem n27 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection32⊆Q)
@@ -3390,8 +3142,6 @@ private theorem n26 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection23⊆Q)
 private def row25 : BoundRow :=
   ⟨collection31, collection80, collection12, ({23,43,61,127} : Finset ℕ), collection22, 4, 2, 383, 36, 10, (fun q : ℕ => if q=23 then 367 else if q=43 then 581 else if q=61 then 487 else if q=127 then 581 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row25_valid : row25.valid := by decide +kernel
 
 private theorem n25 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection31⊆Q)
@@ -3401,8 +3151,6 @@ private theorem n25 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection31⊆Q)
 private def row24 : BoundRow :=
   ⟨collection39, collection73, collection12, ({23,61,127,257} : Finset ℕ), collection22, 4, 1, 383, 42, 9, (fun q : ℕ => if q=23 then 367 else if q=61 then 487 else if q=127 then 487 else if q=257 then 487 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row24_valid : row24.valid := by decide +kernel
 
 private theorem n24 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection39⊆Q)
@@ -3422,8 +3170,6 @@ private theorem n23 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection31⊆Q)
 private def row22 : BoundRow :=
   ⟨collection38, collection74, collection12, ({23,43,61,127,191} : Finset ℕ), collection22, 4, 1, 383, 45, 10, (fun q : ℕ => if q=23 then 367 else if q=43 then 939 else if q=61 then 487 else if q=127 then 761 else if q=191 then 939 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row22_valid : row22.valid := by decide +kernel
 
 private theorem n22 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection38⊆Q)
@@ -3433,8 +3179,6 @@ private theorem n22 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection38⊆Q)
 private def row21 : BoundRow :=
   ⟨collection43, collection62, collection12, ({23,61,127,191,257} : Finset ℕ), ({2,3,7,11} : Finset ℕ), 4, 0, 2, 54, 10, (fun q : ℕ => if q=23 then 367 else if q=61 then 487 else if q=127 then 730 else if q=191 then 730 else if q=257 then 730 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row21_valid : row21.valid := by decide +kernel
 
 private theorem n21 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection43⊆Q)
@@ -3464,8 +3208,6 @@ private theorem n19 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection31⊆Q)
 private def row18 : BoundRow :=
   ⟨collection37, collection75, collection12, ({43,61,127,137} : Finset ℕ), collection22, 4, 1, 383, 49, 10, (fun q : ℕ => if q=43 then 604 else if q=61 then 487 else if q=127 then 604 else if q=137 then 547 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row18_valid : row18.valid := by decide +kernel
 
 private theorem n18 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection37⊆Q)
@@ -3475,8 +3217,6 @@ private theorem n18 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection37⊆Q)
 private def row17 : BoundRow :=
   ⟨collection42, collection63, collection12, ({61,127,137,257} : Finset ℕ), ({2,3,11} : Finset ℕ), 4, 0, 2, 62, 10, (fun q : ℕ => if q=61 then 487 else if q=127 then 517 else if q=137 then 517 else if q=257 then 517 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row17_valid : row17.valid := by decide +kernel
 
 private theorem n17 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection42⊆Q)
@@ -3496,8 +3236,6 @@ private theorem n16 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection37⊆Q)
 private def row15 : BoundRow :=
   ⟨collection41, collection50, collection12, ({43,61,127,137,191} : Finset ℕ), collection22, 4, 0, 2, 67, 10, (fun q : ℕ => if q=43 then 905 else if q=61 then 487 else if q=127 then 905 else if q=137 then 547 else if q=191 then 905 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row15_valid : row15.valid := by decide +kernel
 
 private theorem n15 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection41⊆Q)
@@ -3537,8 +3275,6 @@ private theorem n12 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection23⊆Q)
 private def row11 : BoundRow :=
   ⟨collection30, collection51, collection12, ({23,43,61,71} : Finset ℕ), collection22, 4, 0, 2, 47, 9, (fun q : ℕ => if q=23 then 367 else if q=43 then 487 else if q=61 then 487 else if q=71 then 283 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row11_valid : row11.valid := by decide +kernel
 
 private theorem n11 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection30⊆Q)
@@ -3548,8 +3284,6 @@ private theorem n11 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection30⊆Q)
 private def row10 : BoundRow :=
   ⟨collection36, collection52, collection12, ({23,43,61,71,127} : Finset ℕ), collection22, 4, 0, 2, 75, 11, (fun q : ℕ => if q=23 then 367 else if q=43 then 1793 else if q=61 then 487 else if q=71 then 1793 else if q=127 then 1793 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row10_valid : row10.valid := by decide +kernel
 
 private theorem n10 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection36⊆Q)
@@ -3559,8 +3293,6 @@ private theorem n10 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection36⊆Q)
 private def row9 : BoundRow :=
   ⟨collection40, collection53, collection12, ({23,43,61,127,283} : Finset ℕ), collection22, 4, 0, 2, 103, 12, (fun q : ℕ => if q=23 then 367 else if q=43 then 2068 else if q=61 then 1951 else if q=127 then 2068 else if q=283 then 2068 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row9_valid : row9.valid := by decide +kernel
 
 private theorem n9 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection40⊆Q)
@@ -3570,8 +3302,6 @@ private theorem n9 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection40⊆Q)
 private def row8 : BoundRow :=
   ⟨collection45, collection44, collection12, ({23,43,127,283,487} : Finset ℕ), ({2,3,5,7,11,17,31} : Finset ℕ), 4, 0, 2, 131, 13, (fun q : ℕ => if q=23 then 367 else if q=43 then 4266 else if q=127 then 4266 else if q=283 then 4266 else if q=487 then 4266 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row8_valid : row8.valid := by decide +kernel
 
 private theorem n8 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection45⊆Q)
@@ -3687,8 +3417,6 @@ private def collection16 : Finset ℕ := insert 71 collection13
 private def row12 : BoundRow :=
   ⟨collection1, collection11, collection6, collection1, collection3, 4, 2, 71, 7, 8, (fun q : ℕ => if q=11 then 43 else if q=47 then 232 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row12_valid : row12.valid := by decide +kernel
 
 private theorem n12 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection1⊆Q)
@@ -3698,8 +3426,6 @@ private theorem n12 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection1⊆Q)
 private def row11 : BoundRow :=
   ⟨collection2, collection15, collection6, collection2, collection3, 4, 2, 190, 9, 8, (fun q : ℕ => if q=11 then 131 else if q=31 then 61 else if q=47 then 190 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row11_valid : row11.valid := by decide +kernel
 
 private theorem n11 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection2⊆Q)
@@ -3709,8 +3435,6 @@ private theorem n11 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection2⊆Q)
 private def row10 : BoundRow :=
   ⟨collection5, collection12, collection6, collection5, ({2,3,5} : Finset ℕ), 4, 0, 2, 11, 8, (fun q : ℕ => if q=11 then 183 else if q=31 then 61 else if q=47 then 183 else if q=71 then 183 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row10_valid : row10.valid := by decide +kernel
 
 private theorem n10 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection5⊆Q)
@@ -3730,8 +3454,6 @@ private theorem n9 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection2⊆Q)
 private def row8 : BoundRow :=
   ⟨collection4, collection16, collection6, ({31,43,47} : Finset ℕ), collection3, 4, 2, 177, 13, 8, (fun q : ℕ => if q=31 then 177 else if q=43 then 177 else if q=47 then 177 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row8_valid : row8.valid := by decide +kernel
 
 private theorem n8 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection4⊆Q)
@@ -3741,8 +3463,6 @@ private theorem n8 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection4⊆Q)
 private def row7 : BoundRow :=
   ⟨collection8, collection13, collection6, ({31,43,47,71} : Finset ℕ), collection3, 4, 0, 2, 16, 8, (fun q : ℕ => if q=31 then 188 else if q=43 then 188 else if q=47 then 188 else if q=71 then 188 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row7_valid : row7.valid := by decide +kernel
 
 private theorem n7 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection8⊆Q)
@@ -3762,8 +3482,6 @@ private theorem n6 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection4⊆Q)
 private def row5 : BoundRow :=
   ⟨collection7, collection14, collection6, ({43,47,61} : Finset ℕ), collection3, 4, 2, 191, 17, 9, (fun q : ℕ => if q=43 then 257 else if q=47 then 281 else if q=61 then 431 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row5_valid : row5.valid := by decide +kernel
 
 private theorem n5 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection7⊆Q)
@@ -3773,8 +3491,6 @@ private theorem n5 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection7⊆Q)
 private def row4 : BoundRow :=
   ⟨collection9, collection10, collection6, ({43,47,61,71} : Finset ℕ), collection3, 4, 0, 2, 23, 9, (fun q : ℕ => if q=43 then 309 else if q=47 then 309 else if q=61 then 309 else if q=71 then 283 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row4_valid : row4.valid := by decide +kernel
 
 private theorem n4 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection9⊆Q)
@@ -3839,8 +3555,6 @@ private def collection5 : Finset ℕ := insert 43 collection4
 private def row2 : BoundRow :=
   ⟨collection1, collection5, collection3, collection1, ({2,3,5,7} : Finset ℕ), 4, 1, 117, 11, 7, (fun q : ℕ => if q=11 then 117 else if q=23 then 117 else if q=47 then 117 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row2_valid : row2.valid := by decide +kernel
 
 private theorem n2 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection1⊆Q)
@@ -3850,8 +3564,6 @@ private theorem n2 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection1⊆Q)
 private def row1 : BoundRow :=
   ⟨collection2, collection4, collection3, ({23,43,47} : Finset ℕ), ({2,3,5,7,11} : Finset ℕ), 4, 1, 191, 15, 8, (fun q : ℕ => if q=23 then 137 else if q=43 then 192 else if q=47 then 192 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row1_valid : row1.valid := by decide +kernel
 
 private theorem n1 {Q : Finset ℕ} (h : Inputs Q 4) (inc : collection2⊆Q)
@@ -3954,8 +3666,6 @@ private def collection73 : Finset ℕ := insert 1048573 collection69
 private def row66 : BoundRow :=
   ⟨collection3, collection23, collection4, collection3, collection5, 3, 0, 2, 18, 8, (fun q : ℕ => if q=11 then 216 else if q=23 then 216 else if q=31 then 216 else if q=47 then 216 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row66_valid : row66.valid := by decide +kernel
 
 private theorem n66 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection3⊆Q)
@@ -3965,8 +3675,6 @@ private theorem n66 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection3⊆Q)
 private def row65 : BoundRow :=
   ⟨collection7, collection14, collection4, ({11,23,47,61} : Finset ℕ), collection5, 3, 0, 2, 26, 9, (fun q : ℕ => if q=11 then 388 else if q=23 then 367 else if q=47 then 388 else if q=61 then 388 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row65_valid : row65.valid := by decide +kernel
 
 private theorem n65 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection7⊆Q)
@@ -3986,8 +3694,6 @@ private theorem n64 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection3⊆Q)
 private def row63 : BoundRow :=
   ⟨collection6, collection15, collection4, ({23,31,43,47} : Finset ℕ), ({2,3,5,7,11,13} : Finset ℕ), 3, 0, 2, 32, 10, (fun q : ℕ => if q=23 then 367 else if q=31 then 687 else if q=43 then 687 else if q=47 then 687 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row63_valid : row63.valid := by decide +kernel
 
 private theorem n63 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection6⊆Q)
@@ -3997,8 +3703,6 @@ private theorem n63 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection6⊆Q)
 private def row62 : BoundRow :=
   ⟨collection8, collection16, collection1, ({23,43,47,61} : Finset ℕ), collection2, 3, 0, 2, 71, 11, (fun q : ℕ => if q=23 then 367 else if q=43 then 1370 else if q=47 then 751 else if q=61 then 487 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row62_valid : row62.valid := by decide +kernel
 
 private theorem n62 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection8⊆Q)
@@ -4008,8 +3712,6 @@ private theorem n62 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection8⊆Q)
 private def row61 : BoundRow :=
   ⟨collection10, collection24, collection1, ({23,43,47,61,127} : Finset ℕ), ({2,3,5,7,11,17} : Finset ℕ), 3, 0, 2, 163, 13, (fun q : ℕ => if q=23 then 1471 else if q=43 then 5072 else if q=47 then 751 else if q=61 then 1951 else if q=127 then 5072 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row61_valid : row61.valid := by decide +kernel
 
 private theorem n61 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection10⊆Q)
@@ -4019,8 +3721,6 @@ private theorem n61 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection10⊆Q)
 private def row60 : BoundRow :=
   ⟨collection13, collection25, collection1, ({23,43,47,127,487} : Finset ℕ), ({2,3,5,7,11,31} : Finset ℕ), 3, 0, 2, 246, 12, (fun q : ℕ => if q=23 then 1471 else if q=43 then 3299 else if q=47 then 3299 else if q=127 then 3299 else if q=487 then 3299 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row60_valid : row60.valid := by decide +kernel
 
 private theorem n60 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection13⊆Q)
@@ -4030,8 +3730,6 @@ private theorem n60 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection13⊆Q)
 private def row59 : BoundRow :=
   ⟨collection22, collection17, collection1, ({23,43,127,487,751} : Finset ℕ), ({2,3,5,7,17,19} : Finset ℕ), 3, 0, 2, 367, 14, (fun q : ℕ => if q=23 then 1471 else if q=43 then 5503 else if q=127 then 10037 else if q=487 then 10037 else if q=751 then 6007 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row59_valid : row59.valid := by decide +kernel
 
 private theorem n59 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection22⊆Q)
@@ -4061,8 +3759,6 @@ private theorem n57 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection10⊆Q)
 private def row56 : BoundRow :=
   ⟨collection12, collection35, collection1, ({43,47,61,127,367} : Finset ℕ), ({2,3,5,7,31} : Finset ℕ), 3, 0, 2, 295, 12, (fun q : ℕ => if q=43 then 3828 else if q=47 then 3828 else if q=61 then 1951 else if q=127 then 3828 else if q=367 then 3828 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row56_valid : row56.valid := by decide +kernel
 
 private theorem n56 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection12⊆Q)
@@ -4072,8 +3768,6 @@ private theorem n56 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection12⊆Q)
 private def row55 : BoundRow :=
   ⟨collection21, collection36, collection1, ({43,61,127,367,751} : Finset ℕ), ({2,3,5,17,19} : Finset ℕ), 3, 0, 2, 487, 13, (fun q : ℕ => if q=43 then 5503 else if q=61 then 5629 else if q=127 then 5629 else if q=367 then 5629 else if q=751 then 5629 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row55_valid : row55.valid := by decide +kernel
 
 private theorem n55 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection21⊆Q)
@@ -4083,8 +3777,6 @@ private theorem n55 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection21⊆Q)
 private def row54 : BoundRow :=
   ⟨collection34, collection26, collection1, ({43,127,367,751,1951} : Finset ℕ), ({2,3,5,17,19,47} : Finset ℕ), 3, 0, 2, 650, 14, (fun q : ℕ => if q=43 then 5503 else if q=127 then 10418 else if q=367 then 10418 else if q=751 then 6007 else if q=1951 then 10418 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row54_valid : row54.valid := by decide +kernel
 
 private theorem n54 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection34⊆Q)
@@ -4114,8 +3806,6 @@ private theorem n52 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection12⊆Q)
 private def row51 : BoundRow :=
   ⟨collection20, collection27, collection1, ({43,47,61,127,733} : Finset ℕ), ({2,3,5,11,17,31} : Finset ℕ), 3, 0, 2, 495, 15, (fun q : ℕ => if q=43 then 5503 else if q=47 then 11467 else if q=61 then 1951 else if q=127 then 21151 else if q=733 then 21151 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row51_valid : row51.valid := by decide +kernel
 
 private theorem n51 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection20⊆Q)
@@ -4125,8 +3815,6 @@ private theorem n51 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection20⊆Q)
 private def row50 : BoundRow :=
   ⟨collection33, collection47, collection1, ({43,61,127,733,751} : Finset ℕ), ({2,3,5,7,11,17,19,37,67} : Finset ℕ), 3, 0, 2, 1460, 15, (fun q : ℕ => if q=43 then 20983 else if q=61 then 15493 else if q=127 then 30456 else if q=733 then 30456 else if q=751 then 30456 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row50_valid : row50.valid := by decide +kernel
 
 private theorem n50 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection33⊆Q)
@@ -4136,8 +3824,6 @@ private theorem n50 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection33⊆Q)
 private def row49 : BoundRow :=
   ⟨collection46, collection37, collection1, ({43,61,127,733,6007} : Finset ℕ), ({2,3,5,7,11,17,19,37,41,67} : Finset ℕ), 3, 0, 2, 1929, 18, (fun q : ℕ => if q=43 then 20983 else if q=61 then 15493 else if q=127 then 196394 else if q=733 then 196394 else if q=6007 then 196394 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row49_valid : row49.valid := by decide +kernel
 
 private theorem n49 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection46⊆Q)
@@ -4157,8 +3843,6 @@ private theorem n48 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection33⊆Q)
 private def row47 : BoundRow :=
   ⟨collection45, collection38, collection1, ({61,127,733,751,5503} : Finset ℕ), ({2,3,5,7,11,17,37} : Finset ℕ), 3, 0, 2, 1987, 17, (fun q : ℕ => if q=61 then 15493 else if q=127 then 72319 else if q=733 then 72319 else if q=751 then 72319 else if q=5503 then 72319 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row47_valid : row47.valid := by decide +kernel
 
 private theorem n47 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection45⊆Q)
@@ -4168,8 +3852,6 @@ private theorem n47 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection45⊆Q)
 private def row46 : BoundRow :=
   ⟨collection54, collection39, collection1, ({61,127,733,5503,6007} : Finset ℕ), ({2,3,5,7,11,17,19,37,41,43} : Finset ℕ), 3, 0, 2, 2971, 20, (fun q : ℕ => if q=61 then 31231 else if q=127 then 744727 else if q=733 then 918881 else if q=5503 then 918881 else if q=6007 then 918881 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row46_valid : row46.valid := by decide +kernel
 
 private theorem n46 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection54⊆Q)
@@ -4179,8 +3861,6 @@ private theorem n46 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection54⊆Q)
 private def row45 : BoundRow :=
   ⟨collection63, collection28, collection1, ({733,5503,6007,15493} : Finset ℕ), ({2,3,5,7,11,17,19,41,43} : Finset ℕ), 3, 0, 2, 3676, 20, (fun q : ℕ => if q=733 then 918383 else if q=5503 then 918383 else if q=6007 then 918383 else if q=15493 then 918383 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row45_valid : row45.valid := by decide +kernel
 
 private theorem n45 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection63⊆Q)
@@ -4220,8 +3900,6 @@ private theorem n42 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection33⊆Q)
 private def row41 : BoundRow :=
   ⟨collection44, collection40, ({131071,524287} : Finset ℕ), ({43,127,733,751,1951} : Finset ℕ), ({2,3,5,7,11,13,17,19,29,37,67,83,97} : Finset ℕ), 3, 0, 2, 5805, 20, (fun q : ℕ => if q=43 then 252151 else if q=127 then 190753 else if q=733 then 606497 else if q=751 then 606497 else if q=1951 then 15607 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row41_valid : row41.valid := by decide +kernel
 
 private theorem n41 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection44⊆Q)
@@ -4231,8 +3909,6 @@ private theorem n41 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection44⊆Q)
 private def row40 : BoundRow :=
   ⟨collection53, collection41, ({524287} : Finset ℕ), ({43,127,733,751,1951,8191} : Finset ℕ), ({2,3,5,7,13,17,19,37,83,97,149} : Finset ℕ), 3, 0, 2, 19934, 19, (fun q : ℕ => if q=43 then 252151 else if q=127 then 190753 else if q=733 then 325603 else if q=751 then 325603 else if q=1951 then 249727 else if q=8191 then 262111 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row40_valid : row40.valid := by decide +kernel
 
 private theorem n40 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection53⊆Q)
@@ -4242,8 +3918,6 @@ private theorem n40 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection53⊆Q)
 private def row39 : BoundRow :=
   ⟨collection62, collection29, ({524287} : Finset ℕ), ({43,127,733,751,1951,8191,131071} : Finset ℕ), ({2,3,5,7,11,13,17,19,29,37,83,97,149} : Finset ℕ), 3, 0, 2, 23510, 21, (fun q : ℕ => if q=43 then 252151 else if q=127 then 190753 else if q=733 then 1288800 else if q=751 then 1288800 else if q=1951 then 249727 else if q=8191 then 262111 else if q=131071 then 1288800 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row39_valid : row39.valid := by decide +kernel
 
 private theorem n39 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection62⊆Q)
@@ -4273,8 +3947,6 @@ private theorem n37 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection44⊆Q)
 private def row36 : BoundRow :=
   ⟨collection52, collection55, (∅ : Finset ℕ), ({43,127,733,1951,6007} : Finset ℕ), ({2,3,5,7,11,19,37,277,359,967,1103} : Finset ℕ), 3, 0, 2, 172954, 23, (fun q : ℕ => if q=43 then 1008607 else if q=127 then 744727 else if q=733 then 6607347 else if q=1951 then 3995647 else if q=6007 then 6607347 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row36_valid : row36.valid := by decide +kernel
 
 private theorem n36 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection52⊆Q)
@@ -4284,8 +3956,6 @@ private theorem n36 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection52⊆Q)
 private def row35 : BoundRow :=
   ⟨collection61, collection48, (∅ : Finset ℕ), ({733,1951,6007,699007} : Finset ℕ), ({2,3,5,173,967,1103} : Finset ℕ), 3, 0, 2, 229817, 21, (fun q : ℕ => if q=733 then 1841701 else if q=1951 then 1841701 else if q=6007 then 1841701 else if q=699007 then 1841701 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row35_valid : row35.valid := by decide +kernel
 
 private theorem n35 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection61⊆Q)
@@ -4305,8 +3975,6 @@ private theorem n34 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection52⊆Q)
 private def row33 : BoundRow :=
   ⟨collection60, collection64, (∅ : Finset ℕ), ({43,127,733,1951,6007,524287} : Finset ℕ), ({2,3,5,7,11,13,17,277,359,367,967,1103} : Finset ℕ), 3, 0, 2, 258096, 23, (fun q : ℕ => if q=43 then 5482596 else if q=127 then 5482596 else if q=733 then 5482596 else if q=1951 then 3995647 else if q=6007 then 5482596 else if q=524287 then 1048573 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row33_valid : row33.valid := by decide +kernel
 
 private theorem n33 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection60⊆Q)
@@ -4316,8 +3984,6 @@ private theorem n33 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection60⊆Q)
 private def row32 : BoundRow :=
   ⟨collection70, collection56, (∅ : Finset ℕ), ({127,1951,6007,524287,1008607} : Finset ℕ), ({2,3,5,7,11,17,277,967} : Finset ℕ), 3, 0, 2, 346854, 25, (fun q : ℕ => if q=127 then 7928863 else if q=1951 then 3995647 else if q=6007 then 18565450 else if q=524287 then 1048573 else if q=1008607 then 18565450 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row32_valid : row32.valid := by decide +kernel
 
 private theorem n32 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection70⊆Q)
@@ -4337,8 +4003,6 @@ private theorem n31 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection60⊆Q)
 private def row30 : BoundRow :=
   ⟨collection69, collection57, (∅ : Finset ℕ), ({43,1951,6007,524287,744727} : Finset ℕ), ({2,3,5,7,11,359,967} : Finset ℕ), 3, 0, 2, 394984, 22, (fun q : ℕ => if q=43 then 3961513 else if q=1951 then 3961513 else if q=6007 then 3961513 else if q=524287 then 3961513 else if q=744727 then 3961513 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row30_valid : row30.valid := by decide +kernel
 
 private theorem n30 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection69⊆Q)
@@ -4348,8 +4012,6 @@ private theorem n30 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection69⊆Q)
 private def row29 : BoundRow :=
   ⟨collection73, collection49, (∅ : Finset ℕ), ({43,1951,6007,744727,1048573} : Finset ℕ), ({2,3,5,7,11,967} : Finset ℕ), 3, 0, 2, 633687, 23, (fun q : ℕ => if q=43 then 7476165 else if q=1951 then 3995647 else if q=6007 then 7476165 else if q=744727 then 7476165 else if q=1048573 then 7476165 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row29_valid : row29.valid := by decide +kernel
 
 private theorem n29 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection73⊆Q)
@@ -4379,8 +4041,6 @@ private theorem n27 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection60⊆Q)
 private def row26 : BoundRow :=
   ⟨collection68, collection50, (∅ : Finset ℕ), ({733,1951,6007,524287,699007} : Finset ℕ), collection9, 3, 0, 2, 409179, 22, (fun q : ℕ => if q=733 then 4132409 else if q=1951 then 3995647 else if q=6007 then 4132409 else if q=524287 then 4132409 else if q=699007 then 4132409 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row26_valid : row26.valid := by decide +kernel
 
 private theorem n26 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection68⊆Q)
@@ -4390,8 +4050,6 @@ private theorem n26 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection68⊆Q)
 private def row25 : BoundRow :=
   ⟨collection72, collection42, (∅ : Finset ℕ), ({733,1951,6007,699007,1048573} : Finset ℕ), collection9, 3, 0, 2, 671034, 23, (fun q : ℕ => if q=733 then 8144644 else if q=1951 then 3995647 else if q=6007 then 8144644 else if q=699007 then 8144644 else if q=1048573 then 8144644 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row25_valid : row25.valid := by decide +kernel
 
 private theorem n25 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection72⊆Q)
@@ -4431,8 +4089,6 @@ private theorem n22 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection52⊆Q)
 private def row21 : BoundRow :=
   ⟨collection59, collection30, (∅ : Finset ℕ), ({127,1951,6007,252151} : Finset ℕ), ({2,3,5,7,11,17,797,967} : Finset ℕ), 3, 0, 2, 550662, 23, (fun q : ℕ => if q=127 then 4587164 else if q=1951 then 3995647 else if q=6007 then 4587164 else if q=252151 then 4587164 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row21_valid : row21.valid := by decide +kernel
 
 private theorem n21 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection59⊆Q)
@@ -4452,8 +4108,6 @@ private theorem n20 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection52⊆Q)
 private def row19 : BoundRow :=
   ⟨collection58, collection51, (∅ : Finset ℕ), ({43,127,733,6007,249727} : Finset ℕ), ({2,3,5,7,11,13,17,367,1103} : Finset ℕ), 3, 0, 2, 562588, 23, (fun q : ℕ => if q=43 then 5649567 else if q=127 then 5649567 else if q=733 then 5649567 else if q=6007 then 5649567 else if q=249727 then 5649567 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row19_valid : row19.valid := by decide +kernel
 
 private theorem n19 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection58⊆Q)
@@ -4463,8 +4117,6 @@ private theorem n19 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection58⊆Q)
 private def row18 : BoundRow :=
   ⟨collection67, collection43, (∅ : Finset ℕ), ({127,6007,249727,1008607} : Finset ℕ), collection2, 3, 0, 2, 1272212, 24, (fun q : ℕ => if q=127 then 10275097 else if q=6007 then 10275097 else if q=249727 then 10275097 else if q=1008607 then 10275097 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row18_valid : row18.valid := by decide +kernel
 
 private theorem n18 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection67⊆Q)
@@ -4484,8 +4136,6 @@ private theorem n17 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection58⊆Q)
 private def row16 : BoundRow :=
   ⟨collection66, collection31, (∅ : Finset ℕ), ({43,6007,249727,744727} : Finset ℕ), collection5, 3, 0, 2, 2300304, 25, (fun q : ℕ => if q=43 then 18723332 else if q=6007 then 18723332 else if q=249727 then 18723332 else if q=744727 then 18723332 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row16_valid : row16.valid := by decide +kernel
 
 private theorem n16 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection66⊆Q)
@@ -4505,8 +4155,6 @@ private theorem n15 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection58⊆Q)
 private def row14 : BoundRow :=
   ⟨collection65, collection32, (∅ : Finset ℕ), ({733,6007,249727,699007} : Finset ℕ), ({2,3,5,7} : Finset ℕ), 3, 0, 2, 2882689, 25, (fun q : ℕ => if q=733 then 23996636 else if q=6007 then 23996636 else if q=249727 then 23996636 else if q=699007 then 22368223 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row14_valid : row14.valid := by decide +kernel
 
 private theorem n14 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection65⊆Q)
@@ -4516,8 +4164,6 @@ private theorem n14 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection65⊆Q)
 private def row13 : BoundRow :=
   ⟨collection71, collection18, (∅ : Finset ℕ), ({249727,699007,8806261} : Finset ℕ), ({2,3,5,7,107} : Finset ℕ), 3, 0, 2, 4285543, 25, (fun q : ℕ => if q=249727 then 29308435 else if q=699007 then 22368223 else if q=8806261 then 29308435 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row13_valid : row13.valid := by decide +kernel
 
 private theorem n13 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection71⊆Q)
@@ -4597,8 +4243,6 @@ private theorem n6 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection12⊆Q)
 private def row5 : BoundRow :=
   ⟨collection19, collection11, collection1, ({43,47,127,367,487} : Finset ℕ), ({2,3,5,7,17,31} : Finset ℕ), 3, 0, 2, 752, 14, (fun q : ℕ => if q=43 then 5503 else if q=47 then 11418 else if q=127 then 11418 else if q=367 then 11418 else if q=487 then 11418 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row5_valid : row5.valid := by decide +kernel
 
 private theorem n5 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection19⊆Q)
@@ -4813,8 +4457,6 @@ private def collection145 : Finset ℕ := insert 786431 collection138
 private def row134 : BoundRow :=
   ⟨({5} : Finset ℕ), collection143, collection29, ({5} : Finset ℕ), collection30, 3, 2, 336, 18, 9, (fun q : ℕ => if q=5 then 79 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row134_valid : row134.valid := by decide +kernel
 
 private theorem n134 {Q : Finset ℕ} (h : Inputs Q 3) (inc : ({5} : Finset ℕ)⊆Q)
@@ -4824,8 +4466,6 @@ private theorem n134 {Q : Finset ℕ} (h : Inputs Q 3) (inc : ({5} : Finset ℕ)
 private def row133 : BoundRow :=
   ⟨collection6, collection120, collection29, collection6, ({2,3,5,7} : Finset ℕ), 3, 1, 383, 20, 11, (fun q : ℕ => if q=5 then 79 else if q=191 then 1360 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row133_valid : row133.valid := by decide +kernel
 
 private theorem n133 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection6⊆Q)
@@ -4845,8 +4485,6 @@ private theorem n132 {Q : Finset ℕ} (h : Inputs Q 3) (inc : ({5} : Finset ℕ)
 private def row131 : BoundRow :=
   ⟨collection5, collection121, collection29, collection5, collection1, 3, 0, 2, 24, 8, (fun q : ℕ => if q=5 then 173 else if q=71 then 173 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row131_valid : row131.valid := by decide +kernel
 
 private theorem n131 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection5⊆Q)
@@ -4856,8 +4494,6 @@ private theorem n131 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection5⊆Q)
 private def row130 : BoundRow :=
   ⟨collection17, collection122, collection18, ({71,79} : Finset ℕ), collection1, 3, 0, 2, 36, 8, (fun q : ℕ => if q=71 then 152 else if q=79 then 152 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row130_valid : row130.valid := by decide +kernel
 
 private theorem n130 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection17⊆Q)
@@ -4867,8 +4503,6 @@ private theorem n130 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection17⊆Q)
 private def row129 : BoundRow :=
   ⟨collection28, collection123, collection18, ({71,79,127} : Finset ℕ), collection9, 3, 0, 2, 52, 10, (fun q : ℕ => if q=71 then 686 else if q=79 then 157 else if q=127 then 686 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row129_valid : row129.valid := by decide +kernel
 
 private theorem n129 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection28⊆Q)
@@ -4878,8 +4512,6 @@ private theorem n129 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection28⊆Q)
 private def row128 : BoundRow :=
   ⟨collection38, collection99, collection18, ({79,127,283} : Finset ℕ), collection19, 3, 0, 2, 64, 11, (fun q : ℕ => if q=79 then 157 else if q=127 then 1735 else if q=283 then 1735 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row128_valid : row128.valid := by decide +kernel
 
 private theorem n128 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection38⊆Q)
@@ -4929,8 +4561,6 @@ private theorem n124 {Q : Finset ℕ} (h : Inputs Q 3) (inc : ({5} : Finset ℕ)
 private def row123 : BoundRow :=
   ⟨collection4, collection83, collection29, ({59} : Finset ℕ), collection8, 3, 1, 191, 26, 8, (fun q : ℕ => if q=59 then 201 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row123_valid : row123.valid := by decide +kernel
 
 private theorem n123 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection4⊆Q)
@@ -4950,8 +4580,6 @@ private theorem n122 {Q : Finset ℕ} (h : Inputs Q 3) (inc : ({5} : Finset ℕ)
 private def row121 : BoundRow :=
   ⟨collection3, collection100, collection18, ({29} : Finset ℕ), collection8, 3, 1, 191, 51, 8, (fun q : ℕ => if q=29 then 233 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row121_valid : row121.valid := by decide +kernel
 
 private theorem n121 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection3⊆Q)
@@ -4961,8 +4589,6 @@ private theorem n121 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection3⊆Q)
 private def row120 : BoundRow :=
   ⟨collection16, collection84, collection18, ({173} : Finset ℕ), (∅ : Finset ℕ), 3, 0, 2, 73, 8, (fun q : ℕ => if q=173 then 151 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row120_valid : row120.valid := by decide +kernel
 
 private theorem n120 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection16⊆Q)
@@ -4982,8 +4608,6 @@ private theorem n119 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection3⊆Q)
 private def row118 : BoundRow :=
   ⟨collection15, collection124, collection18, ({29,127} : Finset ℕ), collection19, 3, 1, 731, 86, 10, (fun q : ℕ => if q=29 then 347 else if q=127 then 731 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row118_valid : row118.valid := by decide +kernel
 
 private theorem n118 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection15⊆Q)
@@ -4993,8 +4617,6 @@ private theorem n118 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection15⊆Q)
 private def row117 : BoundRow :=
   ⟨collection27, collection101, collection18, ({29,127,383} : Finset ℕ), collection19, 3, 0, 2, 111, 10, (fun q : ℕ => if q=29 then 463 else if q=127 then 929 else if q=383 then 929 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row117_valid : row117.valid := by decide +kernel
 
 private theorem n117 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection27⊆Q)
@@ -5014,8 +4636,6 @@ private theorem n116 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection15⊆Q)
 private def row115 : BoundRow :=
   ⟨collection26, collection85, collection18, ({29,127,191} : Finset ℕ), collection30, 3, 0, 2, 158, 12, (fun q : ℕ => if q=29 then 463 else if q=127 then 2360 else if q=191 then 2360 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row115_valid : row115.valid := by decide +kernel
 
 private theorem n115 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection26⊆Q)
@@ -5035,8 +4655,6 @@ private theorem n114 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection15⊆Q)
 private def row113 : BoundRow :=
   ⟨collection25, collection77, collection18, ({127,173} : Finset ℕ), ({3,11} : Finset ℕ), 3, 0, 2, 173, 10, (fun q : ℕ => if q=127 then 776 else if q=173 then 691 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row113_valid : row113.valid := by decide +kernel
 
 private theorem n113 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection25⊆Q)
@@ -5076,8 +4694,6 @@ private theorem n110 {Q : Finset ℕ} (h : Inputs Q 3) (inc : ({5} : Finset ℕ)
 private def row109 : BoundRow :=
   ⟨collection2, collection144, collection18, ({19} : Finset ℕ), ({3,5,7,11,13,17,37} : Finset ℕ), 3, 2, 17785, 511, 15, (fun q : ℕ => if q=19 then 1367 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row109_valid : row109.valid := by decide +kernel
 
 private theorem n109 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection2⊆Q)
@@ -5087,8 +4703,6 @@ private theorem n109 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection2⊆Q)
 private def row108 : BoundRow :=
   ⟨collection14, collection125, collection18, ({19,6143} : Finset ℕ), ({2,3,5,13,37} : Finset ℕ), 3, 1, 9344, 558, 14, (fun q : ℕ => if q=19 then 1823 else if q=6143 then 9344 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row108_valid : row108.valid := by decide +kernel
 
 private theorem n108 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection14⊆Q)
@@ -5108,8 +4722,6 @@ private theorem n107 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection2⊆Q)
 private def row106 : BoundRow :=
   ⟨collection13, collection102, collection18, ({19,1151} : Finset ℕ), collection9, 3, 0, 2, 923, 13, (fun q : ℕ => if q=19 then 5195 else if q=1151 then 4603 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row106_valid : row106.valid := by decide +kernel
 
 private theorem n106 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection13⊆Q)
@@ -5129,8 +4741,6 @@ private theorem n105 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection2⊆Q)
 private def row104 : BoundRow :=
   ⟨collection12, collection103, collection18, ({911} : Finset ℕ), ({2,3,5,37} : Finset ℕ), 3, 1, 6143, 1170, 13, (fun q : ℕ => if q=911 then 7539 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row104_valid : row104.valid := by decide +kernel
 
 private theorem n104 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection12⊆Q)
@@ -5140,8 +4750,6 @@ private theorem n104 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection12⊆Q)
 private def row103 : BoundRow :=
   ⟨collection24, collection104, collection18, ({3643} : Finset ℕ), ({2,5,11,37} : Finset ℕ), 3, 1, 12642, 1724, 14, (fun q : ℕ => if q=3643 then 12642 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row103_valid : row103.valid := by decide +kernel
 
 private theorem n103 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection24⊆Q)
@@ -5151,8 +4759,6 @@ private theorem n103 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection24⊆Q)
 private def row102 : BoundRow :=
   ⟨collection37, collection86, collection18, ({3643,6143} : Finset ℕ), collection8, 3, 0, 2, 2398, 15, (fun q : ℕ => if q=3643 then 27684 else if q=6143 then 24571 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row102_valid : row102.valid := by decide +kernel
 
 private theorem n102 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection37⊆Q)
@@ -5192,8 +4798,6 @@ private theorem n99 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection2⊆Q)
 private def row98 : BoundRow :=
   ⟨collection11, collection87, collection18, ({683} : Finset ℕ), ({3} : Finset ℕ), 3, 0, 2, 2047, 14, (fun q : ℕ => if q=683 then 8893 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row98_valid : row98.valid := by decide +kernel
 
 private theorem n98 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection11⊆Q)
@@ -5203,8 +4807,6 @@ private theorem n98 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection11⊆Q)
 private def row97 : BoundRow :=
   ⟨collection23, collection78, collection7, ({2731} : Finset ℕ), ({3} : Finset ℕ), 3, 0, 2, 8191, 15, (fun q : ℕ => if q=2731 then 19421 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row97_valid : row97.valid := by decide +kernel
 
 private theorem n97 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection23⊆Q)
@@ -5234,8 +4836,6 @@ private theorem n95 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection2⊆Q)
 private def row94 : BoundRow :=
   ⟨collection10, collection105, collection7, ({607} : Finset ℕ), ({2,3,5,7,11,17} : Finset ℕ), 3, 2, 21849, 3276, 15, (fun q : ℕ => if q=607 then 19423 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row94_valid : row94.valid := by decide +kernel
 
 private theorem n94 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection10⊆Q)
@@ -5245,8 +4845,6 @@ private theorem n94 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection10⊆Q)
 private def row93 : BoundRow :=
   ⟨collection22, collection126, collection7, ({607,8191} : Finset ℕ), ({2,3,5,7,11,23,191,227} : Finset ℕ), 3, 2, 73727, 5462, 17, (fun q : ℕ => if q=607 then 21851 else if q=8191 then 109968 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row93_valid : row93.valid := by decide +kernel
 
 private theorem n93 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection22⊆Q)
@@ -5256,8 +4854,6 @@ private theorem n93 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection22⊆Q)
 private def row92 : BoundRow :=
   ⟨collection36, collection106, collection7, ({8191,19423} : Finset ℕ), ({2,3,5,7,11,23,191} : Finset ℕ), 3, 2, 71120, 7600, 17, (fun q : ℕ => if q=8191 then 71120 else if q=19423 then 71120 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row92_valid : row92.valid := by decide +kernel
 
 private theorem n92 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection36⊆Q)
@@ -5277,8 +4873,6 @@ private theorem n91 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection22⊆Q)
 private def row90 : BoundRow :=
   ⟨collection35, collection127, collection7, ({607,16381} : Finset ℕ), ({2,3,5,7,11,23,181,191} : Finset ℕ), 3, 2, 73727, 8195, 18, (fun q : ℕ => if q=607 then 58271 else if q=16381 then 139380 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row90_valid : row90.valid := by decide +kernel
 
 private theorem n90 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection35⊆Q)
@@ -5288,8 +4882,6 @@ private theorem n90 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection35⊆Q)
 private def row89 : BoundRow :=
   ⟨collection47, collection107, collection7, ({16381,21851} : Finset ℕ), ({2,3,181} : Finset ℕ), 3, 0, 2, 13115, 17, (fun q : ℕ => if q=16381 then 69976 else if q=21851 then 69976 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row89_valid : row89.valid := by decide +kernel
 
 private theorem n89 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection47⊆Q)
@@ -5309,8 +4901,6 @@ private theorem n88 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection35⊆Q)
 private def row87 : BoundRow :=
   ⟨collection46, collection108, collection7, ({16381,19423} : Finset ℕ), ({2,3,5,7,23,181,191,197} : Finset ℕ), 3, 2, 175030, 14179, 18, (fun q : ℕ => if q=16381 then 175030 else if q=19423 then 116537 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row87_valid : row87.valid := by decide +kernel
 
 private theorem n87 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection46⊆Q)
@@ -5320,8 +4910,6 @@ private theorem n87 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection46⊆Q)
 private def row86 : BoundRow :=
   ⟨collection55, collection88, collection7, ({16381,19423,73727} : Finset ℕ), ({2,3,5,7,181} : Finset ℕ), 3, 0, 2, 17555, 18, (fun q : ℕ => if q=16381 then 159956 else if q=19423 then 155383 else if q=73727 then 159956 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row86_valid : row86.valid := by decide +kernel
 
 private theorem n86 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection55⊆Q)
@@ -5371,8 +4959,6 @@ private theorem n82 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection10⊆Q)
 private def row81 : BoundRow :=
   ⟨collection21, collection89, collection7, ({7283} : Finset ℕ), collection19, 3, 1, 26891, 5957, 15, (fun q : ℕ => if q=7283 then 26891 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row81_valid : row81.valid := by decide +kernel
 
 private theorem n81 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection21⊆Q)
@@ -5382,8 +4968,6 @@ private theorem n81 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection21⊆Q)
 private def row80 : BoundRow :=
   ⟨collection34, collection90, collection7, ({7283,8191} : Finset ℕ), ({2,3,5,7,19,23,37,103,197,227,421} : Finset ℕ), 3, 1, 242425, 21855, 18, (fun q : ℕ => if q=7283 then 242425 else if q=8191 then 196583 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row80_valid : row80.valid := by decide +kernel
 
 private theorem n80 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection34⊆Q)
@@ -5393,8 +4977,6 @@ private theorem n80 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection34⊆Q)
 private def row79 : BoundRow :=
   ⟨collection45, collection128, ({524287} : Finset ℕ), ({8191,29131} : Finset ℕ), ({3,5,17,19,197,227,241,421} : Finset ℕ), 3, 1, 786431, 87505, 20, (fun q : ℕ => if q=8191 then 790134 else if q=29131 then 790134 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row79_valid : row79.valid := by decide +kernel
 
 private theorem n79 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection45⊆Q)
@@ -5404,8 +4986,6 @@ private theorem n79 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection45⊆Q)
 private def row78 : BoundRow :=
   ⟨collection54, collection129, ({524287} : Finset ℕ), ({29131,262111} : Finset ℕ), ({2,3,5,7,11,13,17,19,241,421} : Finset ℕ), 3, 1, 786431, 131361, 22, (fun q : ℕ => if q=29131 then 3207009 else if q=262111 then 3207009 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row78_valid : row78.valid := by decide +kernel
 
 private theorem n78 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection54⊆Q)
@@ -5415,8 +4995,6 @@ private theorem n78 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection54⊆Q)
 private def row77 : BoundRow :=
   ⟨collection63, collection130, ({524287} : Finset ℕ), ({29131,524221} : Finset ℕ), ({2,3,5,11,13,17,19,71,241,421} : Finset ℕ), 3, 1, 3186723, 175285, 22, (fun q : ℕ => if q=29131 then 3186723 else if q=524221 then 3186723 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row77_valid : row77.valid := by decide +kernel
 
 private theorem n77 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection63⊆Q)
@@ -5426,8 +5004,6 @@ private theorem n77 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection63⊆Q)
 private def row76 : BoundRow :=
   ⟨collection68, collection109, ({524287} : Finset ℕ), ({29131,524221,786431} : Finset ℕ), ({2,3,7,13,17,41,241} : Finset ℕ), 3, 0, 2, 225559, 24, (fun q : ℕ => if q=29131 then 9816019 else if q=524221 then 9816019 else if q=786431 then 9816019 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row76_valid : row76.valid := by decide +kernel
 
 private theorem n76 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection68⊆Q)
@@ -5467,8 +5043,6 @@ private theorem n73 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection45⊆Q)
 private def row72 : BoundRow :=
   ⟨collection53, collection91, ({524287} : Finset ℕ), ({29131,196583} : Finset ℕ), ({2,3,7,13,241} : Finset ℕ), 3, 0, 2, 157707, 21, (fun q : ℕ => if q=29131 then 1588136 else if q=196583 then 1588136 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row72_valid : row72.valid := by decide +kernel
 
 private theorem n72 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection53⊆Q)
@@ -5488,8 +5062,6 @@ private theorem n71 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection45⊆Q)
 private def row70 : BoundRow :=
   ⟨collection52, collection110, (∅ : Finset ℕ), ({8191,29131,131071} : Finset ℕ), ({2,3,5,7,11,13,17,19,71} : Finset ℕ), 3, 1, 3185947, 263274, 22, (fun q : ℕ => if q=8191 then 1048447 else if q=29131 then 3185947 else if q=131071 then 3185947 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row70_valid : row70.valid := by decide +kernel
 
 private theorem n70 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection52⊆Q)
@@ -5499,8 +5071,6 @@ private theorem n70 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection52⊆Q)
 private def row69 : BoundRow :=
   ⟨collection62, collection92, (∅ : Finset ℕ), ({8191,29131,131071,786431} : Finset ℕ), ({2,3,5,7,13,67} : Finset ℕ), 3, 0, 2, 395766, 25, (fun q : ℕ => if q=8191 then 1048447 else if q=29131 then 29659651 else if q=131071 then 4194271 else if q=786431 then 29659651 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row69_valid : row69.valid := by decide +kernel
 
 private theorem n69 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection62⊆Q)
@@ -5520,8 +5090,6 @@ private theorem n68 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection52⊆Q)
 private def row67 : BoundRow :=
   ⟨collection61, collection131, (∅ : Finset ℕ), ({8191,29131,131071,524287} : Finset ℕ), ({2,3,5,7,11,13,19,23,61,71} : Finset ℕ), 3, 1, 7783328, 528833, 23, (fun q : ℕ => if q=8191 then 7783328 else if q=29131 then 7783328 else if q=131071 then 4194271 else if q=524287 then 3145721 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row67_valid : row67.valid := by decide +kernel
 
 private theorem n67 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection61⊆Q)
@@ -5531,8 +5099,6 @@ private theorem n67 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection61⊆Q)
 private def row66 : BoundRow :=
   ⟨collection67, collection111, (∅ : Finset ℕ), ({8191,29131,131071,1048573} : Finset ℕ), ({2,3,5,7,11,13,19,23,31,61,67,71,787,1531} : Finset ℕ), 3, 1, 44413590, 1066919, 26, (fun q : ℕ => if q=8191 then 44413590 else if q=29131 then 44413590 else if q=131071 then 4194271 else if q=1048573 then 6291437 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row66_valid : row66.valid := by decide +kernel
 
 private theorem n66 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection67⊆Q)
@@ -5552,8 +5118,6 @@ private theorem n65 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection61⊆Q)
 private def row64 : BoundRow :=
   ⟨collection66, collection132, (∅ : Finset ℕ), ({29131,131071,524287,1048447} : Finset ℕ), ({2,3,5,7,11,13,17,19,23,31,47,61,67,71,1223,1889,6563} : Finset ℕ), 3, 1, 438878437, 1067049, 29, (fun q : ℕ => if q=29131 then 178980863 else if q=131071 then 4194271 else if q=524287 then 16777183 else if q=1048447 then 6290681 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row64_valid : row64.valid := by decide +kernel
 
 private theorem n64 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection66⊆Q)
@@ -5563,8 +5127,6 @@ private theorem n64 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection66⊆Q)
 private def row63 : BoundRow :=
   ⟨collection71, collection112, (∅ : Finset ℕ), ({29131,131071,1048447,3145721} : Finset ℕ), ({2,3,5,7,19,29,67} : Finset ℕ), 3, 0, 2, 1614801, 26, (fun q : ℕ => if q=29131 then 44451201 else if q=131071 then 4194271 else if q=1048447 then 44451201 else if q=3145721 then 44451201 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row63_valid : row63.valid := by decide +kernel
 
 private theorem n63 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection71⊆Q)
@@ -5584,8 +5146,6 @@ private theorem n62 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection66⊆Q)
 private def row61 : BoundRow :=
   ⟨collection70, collection133, (∅ : Finset ℕ), ({29131,131071,524287,2096893} : Finset ℕ), ({2,3,5,7,11,13,19,23,31,47,61,67,71,233,1873} : Finset ℕ), 3, 1, 34356065, 2172650, 26, (fun q : ℕ => if q=29131 then 34356065 else if q=131071 then 34356065 else if q=524287 then 16777183 else if q=2096893 then 12581357 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row61_valid : row61.valid := by decide +kernel
 
 private theorem n61 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection70⊆Q)
@@ -5595,8 +5155,6 @@ private theorem n61 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection70⊆Q)
 private def row60 : BoundRow :=
   ⟨collection76, collection134, (∅ : Finset ℕ), ({29131,524287,2096893,4194271} : Finset ℕ), ({2,3,5,7,11,13,17,19,23,31,47,61,67,1889,6563} : Finset ℕ), 3, 1, 168627058, 4507616, 28, (fun q : ℕ => if q=29131 then 168627058 else if q=524287 then 16777183 else if q=2096893 then 168627058 else if q=4194271 then 33554167 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row60_valid : row60.valid := by decide +kernel
 
 private theorem n60 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection76⊆Q)
@@ -5606,8 +5164,6 @@ private theorem n60 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection76⊆Q)
 private def row59 : BoundRow :=
   ⟨collection82, collection135, (∅ : Finset ℕ), ({29131,524287,4194271,12581357} : Finset ℕ), ({2,3,5,7,61,67,1889} : Finset ℕ), 3, 0, 2, 7024246, 27, (fun q : ℕ => if q=29131 then 79672469 else if q=524287 then 79672469 else if q=4194271 then 33554167 else if q=12581357 then 79672469 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row59_valid : row59.valid := by decide +kernel
 
 private theorem n59 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection82⊆Q)
@@ -5617,8 +5173,6 @@ private theorem n59 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection82⊆Q)
 private def row58 : BoundRow :=
   ⟨collection98, collection113, (∅ : Finset ℕ), ({29131,4194271,12581357,16777183} : Finset ℕ), ({2,3,5,7,13,19,61,67,1889} : Finset ℕ), 3, 0, 2, 12083239, 29, (fun q : ℕ => if q=29131 then 382078894 else if q=4194271 then 33554167 else if q=12581357 then 382078894 else if q=16777183 then 382078894 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row58_valid : row58.valid := by decide +kernel
 
 private theorem n58 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection98⊆Q)
@@ -5658,8 +5212,6 @@ private theorem n55 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection70⊆Q)
 private def row54 : BoundRow :=
   ⟨collection75, collection93, (∅ : Finset ℕ), ({29131,131071,2096893,3145721} : Finset ℕ), ({3,5,7,19,67,71} : Finset ℕ), 3, 0, 2, 7023702, 26, (fun q : ℕ => if q=29131 then 59292442 else if q=131071 then 59292442 else if q=2096893 then 59292442 else if q=3145721 then 59292442 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row54_valid : row54.valid := by decide +kernel
 
 private theorem n54 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection75⊆Q)
@@ -5699,8 +5251,6 @@ private theorem n51 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection61⊆Q)
 private def row50 : BoundRow :=
   ⟨collection65, collection79, (∅ : Finset ℕ), ({8191,29131,131071,524287,786431} : Finset ℕ), ({2,3,5,7,11,67,1289,1531,1889} : Finset ℕ), 3, 0, 2, 1614497, 29, (fun q : ℕ => if q=8191 then 377674665 else if q=29131 then 377674665 else if q=131071 then 4194271 else if q=524287 then 16777183 else if q=786431 then 377674665 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row50_valid : row50.valid := by decide +kernel
 
 private theorem n50 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection65⊆Q)
@@ -5770,8 +5320,6 @@ private theorem n44 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection10⊆Q)
 private def row43 : BoundRow :=
   ⟨collection20, collection114, collection7, ({607,6143} : Finset ℕ), ({2,3,5,7,11,23,197,421} : Finset ℕ), 3, 1, 264714, 7024, 19, (fun q : ℕ => if q=607 then 58271 else if q=6143 then 24571 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row43_valid : row43.valid := by decide +kernel
 
 private theorem n43 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection20⊆Q)
@@ -5781,8 +5329,6 @@ private theorem n43 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection20⊆Q)
 private def row42 : BoundRow :=
   ⟨collection33, collection136, collection7, ({6143,19423} : Finset ℕ), ({2,3,5,11,23} : Finset ℕ), 3, 1, 83577, 11004, 17, (fun q : ℕ => if q=6143 then 83577 else if q=19423 then 83577 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row42_valid : row42.valid := by decide +kernel
 
 private theorem n42 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection33⊆Q)
@@ -5792,8 +5338,6 @@ private theorem n42 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection33⊆Q)
 private def row41 : BoundRow :=
   ⟨collection44, collection115, collection7, ({19423,36857} : Finset ℕ), collection8, 3, 0, 2, 15688, 17, (fun q : ℕ => if q=19423 then 89568 else if q=36857 then 89568 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row41_valid : row41.valid := by decide +kernel
 
 private theorem n41 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection44⊆Q)
@@ -5813,8 +5357,6 @@ private theorem n40 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection33⊆Q)
 private def row39 : BoundRow :=
   ⟨collection43, collection94, collection7, ({19423,24571} : Finset ℕ), ({2,3,5,7,23,157,197,421} : Finset ℕ), 3, 1, 287130, 19930, 19, (fun q : ℕ => if q=19423 then 116537 else if q=24571 then 287130 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row39_valid : row39.valid := by decide +kernel
 
 private theorem n39 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection43⊆Q)
@@ -5844,8 +5386,6 @@ private theorem n37 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection20⊆Q)
 private def row36 : BoundRow :=
   ⟨collection32, collection116, ({524287} : Finset ℕ), ({607,6143,8191} : Finset ℕ), ({3,5,7,11,17,71,197,227,241,379,421} : Finset ℕ), 3, 1, 786431, 49314, 21, (fun q : ℕ => if q=607 then 1069895 else if q=6143 then 1069895 else if q=8191 then 196583 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row36_valid : row36.valid := by decide +kernel
 
 private theorem n36 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection32⊆Q)
@@ -5855,8 +5395,6 @@ private theorem n36 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection32⊆Q)
 private def row35 : BoundRow :=
   ⟨collection42, collection137, ({524287} : Finset ℕ), ({607,6143,8191,131071} : Finset ℕ), ({2,3,5,7,11,13,17,19,71,197,227,241,379,421} : Finset ℕ), 3, 1, 786431, 79061, 21, (fun q : ℕ => if q=607 then 1371272 else if q=6143 then 1371272 else if q=8191 then 1048447 else if q=131071 then 1371272 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row35_valid : row35.valid := by decide +kernel
 
 private theorem n35 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection42⊆Q)
@@ -5866,8 +5404,6 @@ private theorem n35 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection42⊆Q)
 private def row34 : BoundRow :=
   ⟨collection51, collection145, ({524287} : Finset ℕ), ({607,6143,131071,262111} : Finset ℕ), collection72, 3, 1, 2249957, 113208, 22, (fun q : ℕ => if q=607 then 1864703 else if q=6143 then 1572607 else if q=131071 then 2249957 else if q=262111 then 2249957 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row34_valid : row34.valid := by decide +kernel
 
 private theorem n34 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection51⊆Q)
@@ -5877,8 +5413,6 @@ private theorem n34 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection51⊆Q)
 private def row33 : BoundRow :=
   ⟨collection60, collection138, ({524287} : Finset ℕ), ({607,6143,131071,262111,786431} : Finset ℕ), collection39, 3, 0, 2, 132245, 22, (fun q : ℕ => if q=607 then 3241875 else if q=6143 then 1572607 else if q=131071 then 3241875 else if q=262111 then 3241875 else if q=786431 then 3241875 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row33_valid : row33.valid := by decide +kernel
 
 private theorem n33 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection60⊆Q)
@@ -5898,8 +5432,6 @@ private theorem n32 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection51⊆Q)
 private def row31 : BoundRow :=
   ⟨collection59, collection139, (∅ : Finset ℕ), ({607,6143,131071,524221} : Finset ℕ), collection72, 3, 1, 786431, 144391, 21, (fun q : ℕ => if q=607 then 1864703 else if q=6143 then 1572607 else if q=131071 then 1969767 else if q=524221 then 1969767 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row31_valid : row31.valid := by decide +kernel
 
 private theorem n31 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection59⊆Q)
@@ -5909,8 +5441,6 @@ private theorem n31 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection59⊆Q)
 private def row30 : BoundRow :=
   ⟨collection64, collection140, (∅ : Finset ℕ), ({607,6143,131071,524221,524287} : Finset ℕ), ({2,3,5,7,11,13,17,29,41,71,241} : Finset ℕ), 3, 1, 14170007, 199271, 24, (fun q : ℕ => if q=607 then 1864703 else if q=6143 then 1572607 else if q=131071 then 4194271 else if q=524221 then 14170007 else if q=524287 then 1048573 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row30_valid : row30.valid := by decide +kernel
 
 private theorem n30 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection64⊆Q)
@@ -5920,8 +5450,6 @@ private theorem n30 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection64⊆Q)
 private def row29 : BoundRow :=
   ⟨collection69, collection141, (∅ : Finset ℕ), ({607,6143,131071,524221,524287,786431} : Finset ℕ), ({2,3,5,7,11,13,17} : Finset ℕ), 3, 0, 2, 266901, 22, (fun q : ℕ => if q=607 then 4052732 else if q=6143 then 1572607 else if q=131071 then 4052732 else if q=524221 then 4052732 else if q=524287 then 4052732 else if q=786431 then 4052732 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row29_valid : row29.valid := by decide +kernel
 
 private theorem n29 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection69⊆Q)
@@ -5931,8 +5459,6 @@ private theorem n29 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection69⊆Q)
 private def row28 : BoundRow :=
   ⟨collection74, collection117, (∅ : Finset ℕ), ({607,6143,131071,524221,786431,1048573} : Finset ℕ), ({2,3,5,7,11,13,17,29,41} : Finset ℕ), 3, 0, 2, 358034, 23, (fun q : ℕ => if q=607 then 7714903 else if q=6143 then 1572607 else if q=131071 then 4194271 else if q=524221 then 7714903 else if q=786431 then 7714903 else if q=1048573 then 7714903 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row28_valid : row28.valid := by decide +kernel
 
 private theorem n28 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection74⊆Q)
@@ -5992,8 +5518,6 @@ private theorem n23 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection42⊆Q)
 private def row22 : BoundRow :=
   ⟨collection50, collection95, ({524287} : Finset ℕ), ({607,6143,131071,196583} : Finset ℕ), collection39, 3, 0, 2, 132248, 22, (fun q : ℕ => if q=607 then 2431564 else if q=6143 then 1572607 else if q=131071 then 2431564 else if q=196583 then 2431564 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row22_valid : row22.valid := by decide +kernel
 
 private theorem n22 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection50⊆Q)
@@ -6023,8 +5547,6 @@ private theorem n20 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection32⊆Q)
 private def row19 : BoundRow :=
   ⟨collection41, collection118, (∅ : Finset ℕ), ({6143,8191,58271} : Finset ℕ), ({3,5,11} : Finset ℕ), 3, 0, 2, 320846, 22, (fun q : ℕ => if q=6143 then 3328575 else if q=8191 then 1048447 else if q=58271 then 3328575 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row19_valid : row19.valid := by decide +kernel
 
 private theorem n19 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection41⊆Q)
@@ -6034,8 +5556,6 @@ private theorem n19 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection41⊆Q)
 private def row18 : BoundRow :=
   ⟨collection49, collection96, (∅ : Finset ℕ), ({8191,58271,1572607} : Finset ℕ), ({2,3,5,389,761} : Finset ℕ), 3, 0, 2, 403085, 23, (fun q : ℕ => if q=8191 then 1048447 else if q=58271 then 7069274 else if q=1572607 then 7069274 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row18_valid : row18.valid := by decide +kernel
 
 private theorem n18 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection49⊆Q)
@@ -6055,8 +5575,6 @@ private theorem n17 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection41⊆Q)
 private def row16 : BoundRow :=
   ⟨collection48, collection142, (∅ : Finset ℕ), ({6143,8191,58271,524287} : Finset ℕ), ({3,5,7,389} : Finset ℕ), 3, 0, 2, 826856, 23, (fun q : ℕ => if q=6143 then 6655860 else if q=8191 then 6655860 else if q=58271 then 6655860 else if q=524287 then 6655860 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row16_valid : row16.valid := by decide +kernel
 
 private theorem n16 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection48⊆Q)
@@ -6066,8 +5584,6 @@ private theorem n16 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection48⊆Q)
 private def row15 : BoundRow :=
   ⟨collection58, collection119, (∅ : Finset ℕ), ({8191,58271,524287,1572607} : Finset ℕ), ({3,5,7,389,761} : Finset ℕ), 3, 0, 2, 1743640, 24, (fun q : ℕ => if q=8191 then 14132731 else if q=58271 then 14132731 else if q=524287 then 14132731 else if q=1572607 then 14132731 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row15_valid : row15.valid := by decide +kernel
 
 private theorem n15 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection58⊆Q)
@@ -6087,8 +5603,6 @@ private theorem n14 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection48⊆Q)
 private def row13 : BoundRow :=
   ⟨collection57, collection97, (∅ : Finset ℕ), ({6143,8191,58271,1048573} : Finset ℕ), ({3,5,7,1531} : Finset ℕ), 3, 0, 2, 3910489, 26, (fun q : ℕ => if q=6143 then 25161727 else if q=8191 then 35547962 else if q=58271 then 35547962 else if q=1048573 then 35547962 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row13_valid : row13.valid := by decide +kernel
 
 private theorem n13 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection57⊆Q)
@@ -6108,8 +5622,6 @@ private theorem n12 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection48⊆Q)
 private def row11 : BoundRow :=
   ⟨collection56, collection80, (∅ : Finset ℕ), ({6143,58271,524287,1048447} : Finset ℕ), ({3,5,7,29,139} : Finset ℕ), 3, 0, 2, 3912242, 27, (fun q : ℕ => if q=6143 then 25161727 else if q=58271 then 80870305 else if q=524287 then 16777183 else if q=1048447 then 80870305 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row11_valid : row11.valid := by decide +kernel
 
 private theorem n11 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection56⊆Q)
@@ -6159,8 +5671,6 @@ private theorem n7 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection20⊆Q)
 private def row6 : BoundRow :=
   ⟨collection31, collection81, ({524287} : Finset ℕ), ({6143,7283} : Finset ℕ), ({3,11,13,383} : Finset ℕ), 3, 0, 2, 197669, 22, (fun q : ℕ => if q=6143 then 3234215 else if q=7283 then 3234215 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row6_valid : row6.valid := by decide +kernel
 
 private theorem n6 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection31⊆Q)
@@ -6170,8 +5680,6 @@ private theorem n6 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection31⊆Q)
 private def row5 : BoundRow :=
   ⟨collection40, collection73, ({524287} : Finset ℕ), ({7283,1572607} : Finset ℕ), ({2,3,13,383,761} : Finset ℕ), 3, 0, 2, 226088, 23, (fun q : ℕ => if q=7283 then 6656796 else if q=1572607 then 6656796 else 2)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem row5_valid : row5.valid := by decide +kernel
 
 private theorem n5 {Q : Finset ℕ} (h : Inputs Q 3) (inc : collection40⊆Q)
@@ -6238,8 +5746,6 @@ end E11LimitedFive
 namespace E11PairFinal
 open Finset E5RemainderLeaves
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem impossible {a : ℕ} {Q : Finset ℕ} (hQ : ∀q∈Q,q.Prime ∧ q≠2 ∧ q≠3)
     (five : 5∈Q) (eleven : 11∈Q) (fixed : Disjoint Q ({3,7,17,67,83,331,661}:Finset ℕ))
     (E : (2^a+1)*8192*(∏q∈Q,(q+1))=2^(a+1)*6561*(∏q∈Q,q))
@@ -6393,8 +5899,6 @@ theorem impossible {a : ℕ} {Q : Finset ℕ} (hQ : ∀q∈Q,q.Prime ∧ q≠2 �
     ⟨separate (by decide : (1:Fin 2)≠0) h31,disjoint_insert_right.mpr
     ⟨separate (by decide : (1:Fin 2)≠0) h23,disjoint_insert_right.mpr ⟨bz,bans 0⟩⟩⟩⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem no_two_factors (n : ℕ) (perfect : Erdos1052.IsUnitaryPerfect n)
     (repeated : ∀p : ℕ,p.Prime ∧ p≠2 ∧ p^2∣n ↔ p=3) (eleven : n.factorization 3=11)
     (five : 5∣n) (odd : padicValNat 2 n%2=1) {b r : ℕ} (ob : Odd b) (orr : Odd r)
@@ -6408,8 +5912,6 @@ end E11PairFinal
 
 namespace E11PairFinal
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem two_large_factors {a : ℕ} (oa : Odd a) (large : 50^2<a) (composite : ¬a.Prime) :
     ∃ b r : ℕ, Odd b ∧ Odd r ∧ 51≤b ∧ 2≤r ∧ a=b*r := by
   have nz : a≠0 := by omega
@@ -6438,8 +5940,6 @@ private theorem two_large_factors {a : ℕ} (oa : Odd a) (large : 50^2<a) (compo
       omega
     exact ⟨u,p,ou,op,hu,p2,eq.trans (Nat.mul_comm _ _)⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem prime_when_large (n : ℕ) (perfect : Erdos1052.IsUnitaryPerfect n)
     (repeated : ∀p : ℕ,p.Prime ∧ p≠2 ∧ p^2∣n ↔ p=3) (eleven : n.factorization 3=11)
     (five : 5∣n) (odd : padicValNat 2 n%2=1) (large : 50^2<padicValNat 2 n) :

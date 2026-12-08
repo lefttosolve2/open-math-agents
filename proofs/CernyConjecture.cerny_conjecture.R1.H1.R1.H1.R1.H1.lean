@@ -1,4 +1,8 @@
 import OMAReductions.R_CernyConjecture_cerny_conjecture_R1_H1_R1_H1_R1
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 100000 in
+section
 
 /-!
 # The five-state Černý bound
@@ -163,241 +167,6 @@ theorem pin_image_compression (M : DFA α Q) (hsync : M.IsSynchronizing) (u : Li
     simp only [List.length_append]
     change v.length ≤ Fintype.card Q - (outputs M u).card + 1 at hv
     omega
-
-private theorem sync_of_one (M : DFA α Q) {w : List α}
-    (h : (outputs M w).card ≤ 1) : M.IsSynchronizingWord w := by
-  refine ⟨M.evalFrom M.start w, fun q => ?_⟩
-  apply Finset.card_le_one.mp h
-  · exact Finset.mem_image.mpr ⟨q, Finset.mem_univ _, rfl⟩
-  · exact Finset.mem_image.mpr ⟨M.start, Finset.mem_univ _, rfl⟩
-
-/-- Starting with a letter of rank at most four, the image reaches at most two
-states within 3n - 4 letters. -/
-theorem rank_two_from_four (M : DFA α Q) (hsync : M.IsSynchronizing)
-    (hn : 4 ≤ Fintype.card Q) (a : α) (ha : (outputs M [a]).card ≤ 4) :
-    ∃ v : List α, (outputs M v).card ≤ 2 ∧ v.length ≤ 3 * Fintype.card Q - 4 := by
-  have three : ∃ u : List α, (outputs M u).card ≤ 3 ∧ u.length ≤ Fintype.card Q - 1 := by
-    by_cases h : (outputs M [a]).card ≤ 3
-    · exact ⟨[a], h, by simp; omega⟩
-    obtain ⟨u, hr, hu⟩ := pin_image_compression M hsync [a] (by omega)
-    simp only [List.length_singleton] at hu
-    exact ⟨u, by omega, by omega⟩
-  obtain ⟨u, hu, hul⟩ := three
-  by_cases h : (outputs M u).card ≤ 2
-  · exact ⟨u, h, by omega⟩
-  obtain ⟨v, hr, hv⟩ := pin_image_compression M hsync u (by omega)
-  exact ⟨v, by omega, by omega⟩
-
-/-- An n-state synchronizing automaton with a letter of rank at most four has a
-reset word of length at most 7n - 9 when n is at least four. -/
-theorem rank_four_reset (M : DFA α Q) (hsync : M.IsSynchronizing)
-    (hn : 4 ≤ Fintype.card Q) (a : α) (ha : (outputs M [a]).card ≤ 4) :
-    ∃ w : List α, M.IsSynchronizingWord w ∧ w.length ≤ 7 * Fintype.card Q - 9 := by
-  obtain ⟨v, hv, hvl⟩ := rank_two_from_four M hsync hn a ha
-  by_cases h : (outputs M v).card ≤ 1
-  · exact ⟨v, sync_of_one M h, by omega⟩
-  obtain ⟨w, hr, hw⟩ := pin_image_compression M hsync v (by omega)
-  exact ⟨w, sync_of_one M (by omega), by omega⟩
-
-private theorem cerny_rank_four_of_eight (M : DFA α Q) (hsync : M.IsSynchronizing)
-    (hn : 8 ≤ Fintype.card Q) (a : α) (ha : (outputs M [a]).card ≤ 4) :
-    ∃ w : List α, M.IsSynchronizingWord w ∧ w.length ≤ (Fintype.card Q - 1)^2 := by
-  obtain ⟨w, hs, hl⟩ := rank_four_reset M hsync (by omega) a ha
-  obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le hn
-  refine ⟨w, hs, hl.trans ?_⟩
-  rw [hk]
-  have h1 : 8 + k - 1 = k + 7 := by omega
-  have h2 : 7 * (8 + k) - 9 = 7*k+47 := by omega
-  rw [h1, h2]
-  nlinarith [Nat.zero_le (k*k)]
-
-end CernyProgress
-
-namespace CernyProgress
-
-variable {α Q : Type*}
-
-/-- Any reachable exit from a finite set is reachable in at most its cardinality
-steps, since a shortest exit path visits each interior state at most once. -/
-private theorem short_exit {S : Type*} (A : DFA α S) (x : S) (D : Finset S)
-    (hex : ∃ w : List α, A.evalFrom x w ∉ D) :
-    ∃ w : List α, A.evalFrom x w ∉ D ∧ w.length ≤ D.card := by
-  classical
-  let P (k : ℕ) := ∃ w : List α, w.length = k ∧ A.evalFrom x w ∉ D
-  have ex : ∃ k, P k := by
-    obtain ⟨w, h⟩ := hex
-    exact ⟨_, w, rfl, h⟩
-  obtain ⟨w, hl, hout⟩ := Nat.find_spec ex
-  have shortest (u : List α) (hu : A.evalFrom x u ∉ D) : w.length ≤ u.length :=
-    hl ▸ Nat.find_min' ex ⟨u, rfl, hu⟩
-  let s (i : ℕ) := A.evalFrom x (w.take i)
-  have inside (i : ℕ) (hi : i < w.length) : s i ∈ D := by
-    by_contra h
-    have h' := shortest (w.take i) h
-    simp [List.length_take, min_eq_left hi.le] at h'
-    omega
-  have different {i j : ℕ} (hij : i < j) (hj : j < w.length) : s i ≠ s j := by
-    intro eq
-    have hu : A.evalFrom x (w.take i ++ w.drop j) ∉ D := by
-      rw [DFA.evalFrom_of_append, show A.evalFrom x (w.take i) = A.evalFrom x (w.take j) from eq,
-        ← DFA.evalFrom_of_append, List.take_append_drop]
-      exact hout
-    have h' := shortest _ hu
-    simp only [List.length_append, List.length_take, min_eq_left (hij.trans hj).le,
-      List.length_drop] at h'
-    omega
-  have inj : Set.InjOn s ↑(Finset.range w.length) := by
-    intro i hi j hj eq
-    rcases lt_trichotomy i j with h|h|h
-    · exact (different h (Finset.mem_range.mp hj) eq).elim
-    · exact h
-    · exact (different h (Finset.mem_range.mp hi) eq.symm).elim
-  have count := Finset.card_le_card_of_injOn s
-    (fun i hi => inside i (Finset.mem_range.mp hi)) inj
-  exact ⟨w, hout, by simpa using count⟩
-
-variable [Fintype Q] [DecidableEq Q]
-
-/-- At least n - rank(a) unordered pairs merge in one step under the given letter. -/
-private theorem pair_reserve (M : DFA α Q) (a : α) :
-    ∃ P : Finset (Finset Q), P.card = Fintype.card Q - (outputs M [a]).card ∧
-      P ⊆ Finset.univ.powersetCard 2 ∧
-      ∀ p ∈ P, (p.image (fun q => M.step q a)).card ≤ 1 := by
-  classical
-  let R := outputs M [a]
-  let f (q : Q) : R := ⟨M.step q a, Finset.mem_image.mpr ⟨q, Finset.mem_univ _, rfl⟩⟩
-  have surj : Function.Surjective f := by
-    rintro ⟨t, ht⟩
-    obtain ⟨q, _, hq⟩ := Finset.mem_image.mp ht
-    exact ⟨q, Subtype.ext hq⟩
-  let g := Function.surjInv surj
-  have right : Function.RightInverse g f := Function.rightInverse_surjInv surj
-  let reps := Finset.univ.image g
-  let rest := Finset.univ \ reps
-  let pair (q : Q) : Finset Q := {q, g (f q)}
-  have rep_mem (q : Q) : g (f q) ∈ reps := Finset.mem_image.mpr ⟨_, Finset.mem_univ _, rfl⟩
-  have different (q : Q) (hq : q ∈ rest) : q ≠ g (f q) := by
-    intro eq
-    exact (Finset.mem_sdiff.mp hq).2 (eq ▸ rep_mem q)
-  have inj : Set.InjOn pair rest := by
-    intro p hp q _ eq
-    have mem : p ∈ pair q := eq ▸ Finset.mem_insert_self p _
-    rcases Finset.mem_insert.mp mem with h | h
-    · exact h
-    · exact ((Finset.mem_sdiff.mp hp).2 (Finset.mem_singleton.mp h ▸ rep_mem q)).elim
-  refine ⟨rest.image pair, ?_, ?_, ?_⟩
-  · rw [Finset.card_image_of_injOn inj, Finset.card_sdiff_of_subset (Finset.subset_univ reps)]
-    simp [reps, Finset.card_image_of_injective _ right.injective, R]
-  · intro p hp
-    obtain ⟨q, hq, rfl⟩ := Finset.mem_image.mp hp
-    exact Finset.mem_powersetCard.mpr ⟨Finset.subset_univ _, Finset.card_pair (different q hq)⟩
-  · intro p hp
-    obtain ⟨q, _, rfl⟩ := Finset.mem_image.mp hp
-    have same : M.step (g (f q)) a = M.step q a := congrArg Subtype.val (right (f q))
-    simp [pair, same]
-
-/-- From any image containing at most two states, the pair automaton omits at
-least n - rank(a) single-letter collisions before its last transition. -/
-theorem pair_merge_with_reserve (M : DFA α Q) (hsync : M.IsSynchronizing)
-    (a : α) (S : Finset Q) (hS : S.card ≤ 2) :
-    ∃ w : List α, (S.image fun q => M.evalFrom q w).card ≤ 1 ∧
-      w.length ≤ (Fintype.card Q).choose 2 - (Fintype.card Q - (outputs M [a]).card) + 1 := by
-  classical
-  obtain ⟨P, hP, hsub, hmerge⟩ := pair_reserve M a
-  let D := Finset.univ.powersetCard 2 \ P
-  let A : DFA α (Finset Q) := {
-    step := fun X c => X.image (fun q => M.step q c)
-    start := S
-    accept := ∅ }
-  have eval (X : Finset Q) (w : List α) : A.evalFrom X w = X.image fun q => M.evalFrom q w := by
-    induction w generalizing X with
-    | nil => simp
-    | cons c w ih =>
-      rw [DFA.evalFrom_cons, ih]
-      simp [A, Finset.image_image, Function.comp_def]
-  obtain ⟨r, z, hr⟩ := hsync
-  have exit : A.evalFrom S r ∉ D := by
-    intro h
-    have hc := (Finset.mem_powersetCard.mp (Finset.mem_sdiff.mp h).1).2
-    rw [eval] at hc
-    have hle : (S.image fun q => M.evalFrom q r).card ≤ 1 := by
-      apply Finset.card_le_one.mpr
-      rintro x hx y hy
-      obtain ⟨x', _, rfl⟩ := Finset.mem_image.mp hx
-      obtain ⟨y', _, rfl⟩ := Finset.mem_image.mp hy
-      exact (hr x').trans (hr y').symm
-    omega
-  obtain ⟨w, hw, hl⟩ := short_exit A S D ⟨r, exit⟩
-  let X := A.evalFrom S w
-  have small : X.card ≤ 2 := by
-    rw [show X = _ from eval S w]
-    exact Finset.card_image_le.trans hS
-  have after : (X.image (fun q => M.step q a)).card ≤ 1 := by
-    by_cases h : X.card ≤ 1
-    · exact Finset.card_image_le.trans h
-    have htwo : X ∈ Finset.univ.powersetCard 2 := Finset.mem_powersetCard.mpr
-      ⟨Finset.subset_univ _, by omega⟩
-    by_contra bad
-    exact hw (Finset.mem_sdiff.mpr ⟨htwo, fun hx => bad (hmerge X hx)⟩)
-  refine ⟨w ++ [a], ?_, ?_⟩
-  · rw [← eval, DFA.evalFrom_of_append]
-    exact after
-  · simp only [D, Finset.card_sdiff_of_subset hsub, Finset.card_powersetCard, Finset.card_univ, hP] at hl
-    simp only [List.length_append, List.length_singleton]
-    omega
-
-
-/-- Černý's quadratic bound for every DFA with at least seven states and a
-letter of rank at most four. -/
-theorem cerny_of_rank_four (M : DFA α Q) (hsync : M.IsSynchronizing)
-    (hn : 7 ≤ Fintype.card Q) (a : α) (ha : (outputs M [a]).card ≤ 4) :
-    ∃ w : List α, M.IsSynchronizingWord w ∧ w.length ≤ (Fintype.card Q - 1)^2 := by
-  by_cases h8 : 8 ≤ Fintype.card Q
-  · exact cerny_rank_four_of_eight M hsync h8 a ha
-  have h7 : Fintype.card Q = 7 := by omega
-  obtain ⟨u, hu, hul⟩ := rank_two_from_four M hsync (by omega) a ha
-  obtain ⟨w, hw, hwl⟩ := pair_merge_with_reserve M hsync a (outputs M u) hu
-  have hcomp : outputs M (u ++ w) = (outputs M u).image fun q => M.evalFrom q w := by
-    simp [outputs, Finset.image_image, DFA.evalFrom_of_append, Function.comp_def]
-  refine ⟨u ++ w, sync_of_one M (hcomp ▸ hw), ?_⟩
-  rw [h7] at hul hwl ⊢
-  norm_num [Nat.choose] at hul hwl ⊢
-  omega
-
-end CernyProgress
-
-namespace CernyProgress
-
-/-- Iterating Pin's compression estimate from an arbitrary word. The rank
-parameter k may be any upper bound on the number of states reached by u. -/
-theorem reset_length_of_rank {α Q : Type*} [Fintype Q] [DecidableEq Q]
-    (M : DFA α Q) (hsync : M.IsSynchronizing) (k : ℕ) (hk : 1 ≤ k)
-    (hkn : k ≤ Fintype.card Q) (u : List α) (hu : (outputs M u).card ≤ k) :
-    ∃ w : List α, M.IsSynchronizingWord w ∧
-      w.length + Fintype.card Q + 1 ≤ 2^(k-1) * (u.length + (Fintype.card Q-k) + 2) := by
-  induction k generalizing u with
-  | zero => omega
-  | succ k ih =>
-    by_cases hzero : k = 0
-    · subst k
-      refine ⟨u, sync_of_one M hu, ?_⟩
-      simp
-      omega
-    have step : ∃ v : List α, (outputs M v).card ≤ k ∧
-        v.length ≤ 2*u.length + (Fintype.card Q-(k+1)) + 1 := by
-      by_cases small : (outputs M u).card ≤ k
-      · exact ⟨u, small, by omega⟩
-      obtain ⟨v, hv, hl⟩ := pin_image_compression M hsync u (by omega)
-      exact ⟨v, by omega, by omega⟩
-    obtain ⟨v, hv, hl⟩ := step
-    obtain ⟨w, hw, hlength⟩ := ih (by omega) (by omega) v hv
-    refine ⟨w, hw, hlength.trans ?_⟩
-    have capacity : v.length + (Fintype.card Q-k) + 2 ≤
-        2 * (u.length + (Fintype.card Q-(k+1)) + 2) := by omega
-    have exp : 2^k = 2^(k-1)*2 := by
-      conv_lhs => rw [show k = (k-1)+1 by omega, pow_succ]
-    simp only [Nat.succ_sub_one, exp, Nat.mul_assoc]
-    exact Nat.mul_le_mul_left _ capacity
 
 end CernyProgress
 
@@ -595,10 +364,6 @@ theorem wins_relabel (d : Profile) (p : Equiv.Perm Q) (t : ℕ) (S : Finset Q)
       simpa [relabel, g] using heq
     simpa [Finset.image_image, Function.comp_def, g] using ih _ (next g hcompat hlower)
 
-/-- What the finite certificate must establish for canonical, feasible profiles. -/
-def HardGameBound : Prop :=
-  ∀ d : Profile, Feasible d → Canonical d → (∃ x y, 6 ≤ d x y) → Wins d 16 Finset.univ
-
 /-- A verified game bound on canonical profiles implies the five-state hard-pair
 case for arbitrary state and alphabet types. -/
 theorem reset_of_large_profile (cut : ℕ)
@@ -642,18 +407,6 @@ theorem reset_of_large_profile (cut : ℕ)
   refine ⟨w, ⟨M.evalFrom M.start w, fun x => e.injective ?_⟩, by simpa [hn] using hl⟩
   rw [← transport, ← transport]
   apply Finset.card_le_one.mp hs <;> exact Finset.mem_image_of_mem _ (Finset.mem_univ _)
-
-
-theorem reset_of_hard_game (check : HardGameBound) {A σ : Type*} [Fintype σ]
-    (M : DFA A σ) (hn : Fintype.card σ = 5) (sync : M.IsSynchronizing)
-    (hard : ¬ ∀ x y, ∃ w : List A, M.evalFrom x w = M.evalFrom y w ∧ w.length ≤ Fintype.card σ) :
-    ∃ w : List A, M.IsSynchronizingWord w ∧ w.length ≤ (Fintype.card σ - 1)^2 := by
-  apply reset_of_large_profile 6 check M hn sync
-  intro short
-  apply hard
-  intro x y
-  obtain ⟨w, h, hl⟩ := short x y
-  exact ⟨w, h, by omega⟩
 
 end FiveState
 
@@ -1457,8 +1210,6 @@ theorem FiveState.verified_step_of_check (h : FiveState.Replay.fiveChecked = tru
   intro α σ inst M hn sync _ _ _
   exact FiveState.cerny_five_of_game (FiveState.Replay.profiles_of_visit h) M hn sync
 
-
-
 /-
 A second evaluator holds the surviving letter codes as a single 3125-bit
 natural number. Bit p of the descent mask for a fixed letter is transposed
@@ -1518,7 +1269,6 @@ def visitBits (tab : Array (Array Nat)) (terminal : Nat → Array Nat → Bool)
 def checked := visitBits columns finish 7 10 0 1024 (2^3125-1) (Array.replicate 10 0) renamings
 
 end FiveState.Replay.BitParallel
-
 
 /- Correctness of the bitset implementation of letter filtering. -/
 
@@ -1733,7 +1483,6 @@ theorem check_of_visitBits (terminal : Nat → Array Nat → Bool)
       exact ih _ _ _ _ _ next
     · simp [Bool.eq_false_iff.mpr sup]
 
-set_option maxRecDepth 6000 in
 theorem initial_bits : toLetters (2^3125-1) (Array.replicate 10 0) = initialLetters := by
   unfold initialLetters toLetters
   rw [show (List.range 3125).map (fun c => Letter.mk c 0) =
@@ -1752,14 +1501,7 @@ theorem initial_bits : toLetters (2^3125-1) (Array.replicate 10 0) = initialLett
     simp
   simp [lt, z]
 
-set_option maxRecDepth 8000 in
-theorem original_of_checked (h : checked = true) : fiveChecked = true := by
-  have check := check_of_visitBits finish (fun _ _ => id) 7 10 0 1024 (2^3125-1)
-    (Array.replicate 10 0) renamings h
-  rwa [initial_bits] at check
-
 end FiveState.Replay.BitParallel
-
 
 /- Kernel-checked 3,125-bit columns for the five-state distance verifier. -/
 
@@ -1901,44 +1643,24 @@ def fastColumns : Array (Array Nat) := #[colRow0, colRow1, colRow2, colRow3, col
 private def buildRow (p : Nat) : Array Nat :=
   ((List.range 11).map fun j => bits 3125 (fun m => pairImage m p == j)).toArray
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 10000000 in
 private theorem colRow0_ok : colRow0 = buildRow 0 := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 10000000 in
 private theorem colRow1_ok : colRow1 = buildRow 1 := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 10000000 in
 private theorem colRow2_ok : colRow2 = buildRow 2 := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 10000000 in
 private theorem colRow3_ok : colRow3 = buildRow 3 := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 10000000 in
 private theorem colRow4_ok : colRow4 = buildRow 4 := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 10000000 in
 private theorem colRow5_ok : colRow5 = buildRow 5 := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 10000000 in
 private theorem colRow6_ok : colRow6 = buildRow 6 := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 10000000 in
 private theorem colRow7_ok : colRow7 = buildRow 7 := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 10000000 in
 private theorem colRow8_ok : colRow8 = buildRow 8 := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 10000000 in
 private theorem colRow9_ok : colRow9 = buildRow 9 := by decide +kernel
 
 theorem fastColumns_eq : fastColumns = columns := by
@@ -1947,7 +1669,6 @@ theorem fastColumns_eq : fastColumns = columns := by
   rfl
 
 end FiveState.Replay.BitParallel
-
 
 /- A byte for each state subset specifies a winning game strategy. -/
 namespace FiveState.Replay.Strategy
@@ -2009,7 +1730,6 @@ theorem verifies_wins {ls : List Letter} {packed : ℕ} (ok : verifies ls packed
     omega
 
 end FiveState.Replay.Strategy
-
 
 /- Winning strategies generated by strategy_table.py. Each lookup is checked against its actual letters. -/
 namespace FiveState.Replay.Strategy
@@ -3056,7 +2776,6 @@ theorem certified_wins (ls : List Letter) (h : certified ls = true) :
 
 end FiveState.Replay.Strategy
 
-
 /- Extract the surviving letter codes by skipping empty intervals of the bitset. -/
 
 namespace FiveState.Replay.BitParallel
@@ -3095,7 +2814,6 @@ theorem readBits_spec {α : Type*} (emit : Nat → Option α) (k offset code : N
 def sparseLetters (codes : Nat) (w : Array Nat) : List Letter :=
   readBits (fun m => if m < 3125 then some ⟨m, letterFlags w m⟩ else none) 12 0 codes
 
-set_option maxRecDepth 8000 in
 theorem sparseLetters_eq (codes : Nat) (w : Array Nat) : sparseLetters codes w = toLetters codes w := by
   rw [sparseLetters, readBits_spec, show (2:Nat)^12 = 3125 + 971 by decide, List.range_add,
       List.filterMap_append, List.filterMap_map]
@@ -3115,7 +2833,6 @@ theorem sparseCheck_sound (codes : Nat) (w : Array Nat) :
   exact Strategy.certified_wins _
 
 end FiveState.Replay.BitParallel
-
 
 namespace FiveState.Replay.BitParallel.Shard
 
@@ -3222,7 +2939,6 @@ theorem assemble {t term minimum path children}
 
 end FiveState.Replay.BitParallel.Shard
 
-
 /- Kernel replay of the five-state pair-profile game, partitioned by initial distance layers. -/
 
 namespace FiveState.Replay.BitParallel.Certificate
@@ -3246,683 +2962,379 @@ theorem finishNode (p children : List Nat) (x : branches p children = true)
   Shard.assemble (t := fastColumns) (term := sparseCheck) (minimum := 7)
     (path := p) (children := children) x y
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_1_2_16_128_0 : group [128,16,2,1] [32,36,64,72,96,100,104,108,288,292,320,328,352,356,360,544,548,576] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_1_2_16_128_1 : group [128,16,2,1] [584,608,612,616,800,804,832,840,864] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branches_1_2_16_128 : branches [128,16,2,1] [32,36,64,72,96,100,104,108,288,292,320,328,352,356,360,544,548,576,584,608,612,616,800,804,832,840,864] = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
 theorem proof_1_2_16_128 : node [128,16,2,1] = true :=
   finishNode [128,16,2,1] [32,36,64,72,96,100,104,108,288,292,320,328,352,356,360,544,548,576,584,608,612,616,800,804,832,840,864] branches_1_2_16_128 (mergeGroups [128,16,2,1] [32,36,64,72,96,100,104,108,288,292,320,328,352,356,360,544,548,576] [584,608,612,616,800,804,832,840,864] g_1_2_16_128_0 g_1_2_16_128_1)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_1_2_16_0 : group [16,2,1] [36,108] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_1_2_16_2 : group [16,2,1] [164,200,384,420,512,548,640,676,712,896] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branches_1_2_16 : branches [16,2,1] [36,108,128,164,200,384,420,512,548,640,676,712,896] = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
 theorem proof_1_2_16 : node [16,2,1] = true :=
   finishNode [16,2,1] [36,108,128,164,200,384,420,512,548,640,676,712,896] branches_1_2_16 (mergeGroups [16,2,1] [36,108] [128,164,200,384,420,512,548,640,676,712,896] g_1_2_16_0 (mergeGroups [16,2,1] [128] [164,200,384,420,512,548,640,676,712,896] (singleGroup [16,2,1] 128 proof_1_2_16_128) g_1_2_16_2))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_1_2_32_0 : group [32,2,1] [128,132,136,140,144,148,152,156,192,196,200,204,208,212,216,256,260,264,268,272,276,280,284,320] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_1_2_32_1 : group [32,2,1] [324,328,332,336,340,344,384,388,392,396,400,404,408,448,452,456,464,640,644,648,652,656,660,664,704,708,712,720,768,772,776,780,784,788,792,832,836,840,848,896,900,904,912,960] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branches_1_2_32 : branches [32,2,1] [128,132,136,140,144,148,152,156,192,196,200,204,208,212,216,256,260,264,268,272,276,280,284,320,324,328,332,336,340,344,384,388,392,396,400,404,408,448,452,456,464,640,644,648,652,656,660,664,704,708,712,720,768,772,776,780,784,788,792,832,836,840,848,896,900,904,912,960] = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
 theorem proof_1_2_32 : node [32,2,1] = true :=
   finishNode [32,2,1] [128,132,136,140,144,148,152,156,192,196,200,204,208,212,216,256,260,264,268,272,276,280,284,320,324,328,332,336,340,344,384,388,392,396,400,404,408,448,452,456,464,640,644,648,652,656,660,664,704,708,712,720,768,772,776,780,784,788,792,832,836,840,848,896,900,904,912,960] branches_1_2_32 (mergeGroups [32,2,1] [128,132,136,140,144,148,152,156,192,196,200,204,208,212,216,256,260,264,268,272,276,280,284,320] [324,328,332,336,340,344,384,388,392,396,400,404,408,448,452,456,464,640,644,648,652,656,660,664,704,708,712,720,768,772,776,780,784,788,792,832,836,840,848,896,900,904,912,960] g_1_2_32_0 g_1_2_32_1)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_1_2_128_0 : group [128,2,1] [32,36,48,52] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_1_2_128_1 : group [128,2,1] [80,88,96,100,104,108,112,116,120,288,292,304,308,320,328,336,344,352,356] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_1_2_128_2 : group [128,2,1] [360,368,512,528,544,548,560,564,576] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_1_2_128_3 : group [128,2,1] [584,592,600,608,612,616,624,768,784,800,804,816,832,840,848,864] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branches_1_2_128 : branches [128,2,1] [32,36,48,52,80,88,96,100,104,108,112,116,120,288,292,304,308,320,328,336,344,352,356,360,368,512,528,544,548,560,564,576,584,592,600,608,612,616,624,768,784,800,804,816,832,840,848,864] = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
 theorem proof_1_2_128 : node [128,2,1] = true :=
   finishNode [128,2,1] [32,36,48,52,80,88,96,100,104,108,112,116,120,288,292,304,308,320,328,336,344,352,356,360,368,512,528,544,548,560,564,576,584,592,600,608,612,616,624,768,784,800,804,816,832,840,848,864] branches_1_2_128 (mergeGroups [128,2,1] [32,36,48,52] [80,88,96,100,104,108,112,116,120,288,292,304,308,320,328,336,344,352,356,360,368,512,528,544,548,560,564,576,584,592,600,608,612,616,624,768,784,800,804,816,832,840,848,864] g_1_2_128_0 (mergeGroups [128,2,1] [80,88,96,100,104,108,112,116,120,288,292,304,308,320,328,336,344,352,356] [360,368,512,528,544,548,560,564,576,584,592,600,608,612,616,624,768,784,800,804,816,832,840,848,864] g_1_2_128_1 (mergeGroups [128,2,1] [360,368,512,528,544,548,560,564,576] [584,592,600,608,612,616,624,768,784,800,804,816,832,840,848,864] g_1_2_128_2 g_1_2_128_3)))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_1_2_0 : group [2,1] [4,12] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_1_2_2 : group [2,1] [20,28] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_1_2_4 : group [2,1] [36,40,44] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_1_2_5 : group [2,1] [48,52,56,60,96,100,108,112,116] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_1_2_7 : group [2,1] [132,136,140] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_1_2_8 : group [2,1] [144] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_1_2_9 : group [2,1] [148,152,156,160,164,168,172,176,180,184] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_1_2_10 : group [2,1] [192,196,200,204,208,212,216,224,228,232,240,384,388,396,400,404,416,420,424,432,480] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_1_2_11 : group [2,1] [512,516,524,528,532,540,544,548,552,556,560,564,568,608,612,624] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_1_2_12 : group [2,1] [640,644,648,652,656,660,664,672,676,680,688,704,708,712,720,736,896,900,912,928] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branches_1_2 : branches [2,1] [4,12,16,20,28,32,36,40,44,48,52,56,60,96,100,108,112,116,128,132,136,140,144,148,152,156,160,164,168,172,176,180,184,192,196,200,204,208,212,216,224,228,232,240,384,388,396,400,404,416,420,424,432,480,512,516,524,528,532,540,544,548,552,556,560,564,568,608,612,624,640,644,648,652,656,660,664,672,676,680,688,704,708,712,720,736,896,900,912,928] = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
 theorem proof_1_2 : node [2,1] = true :=
   finishNode [2,1] [4,12,16,20,28,32,36,40,44,48,52,56,60,96,100,108,112,116,128,132,136,140,144,148,152,156,160,164,168,172,176,180,184,192,196,200,204,208,212,216,224,228,232,240,384,388,396,400,404,416,420,424,432,480,512,516,524,528,532,540,544,548,552,556,560,564,568,608,612,624,640,644,648,652,656,660,664,672,676,680,688,704,708,712,720,736,896,900,912,928] branches_1_2 (mergeGroups [2,1] [4,12] [16,20,28,32,36,40,44,48,52,56,60,96,100,108,112,116,128,132,136,140,144,148,152,156,160,164,168,172,176,180,184,192,196,200,204,208,212,216,224,228,232,240,384,388,396,400,404,416,420,424,432,480,512,516,524,528,532,540,544,548,552,556,560,564,568,608,612,624,640,644,648,652,656,660,664,672,676,680,688,704,708,712,720,736,896,900,912,928] g_1_2_0 (mergeGroups [2,1] [16] [20,28,32,36,40,44,48,52,56,60,96,100,108,112,116,128,132,136,140,144,148,152,156,160,164,168,172,176,180,184,192,196,200,204,208,212,216,224,228,232,240,384,388,396,400,404,416,420,424,432,480,512,516,524,528,532,540,544,548,552,556,560,564,568,608,612,624,640,644,648,652,656,660,664,672,676,680,688,704,708,712,720,736,896,900,912,928] (singleGroup [2,1] 16 proof_1_2_16) (mergeGroups [2,1] [20,28] [32,36,40,44,48,52,56,60,96,100,108,112,116,128,132,136,140,144,148,152,156,160,164,168,172,176,180,184,192,196,200,204,208,212,216,224,228,232,240,384,388,396,400,404,416,420,424,432,480,512,516,524,528,532,540,544,548,552,556,560,564,568,608,612,624,640,644,648,652,656,660,664,672,676,680,688,704,708,712,720,736,896,900,912,928] g_1_2_2 (mergeGroups [2,1] [32] [36,40,44,48,52,56,60,96,100,108,112,116,128,132,136,140,144,148,152,156,160,164,168,172,176,180,184,192,196,200,204,208,212,216,224,228,232,240,384,388,396,400,404,416,420,424,432,480,512,516,524,528,532,540,544,548,552,556,560,564,568,608,612,624,640,644,648,652,656,660,664,672,676,680,688,704,708,712,720,736,896,900,912,928] (singleGroup [2,1] 32 proof_1_2_32) (mergeGroups [2,1] [36,40,44] [48,52,56,60,96,100,108,112,116,128,132,136,140,144,148,152,156,160,164,168,172,176,180,184,192,196,200,204,208,212,216,224,228,232,240,384,388,396,400,404,416,420,424,432,480,512,516,524,528,532,540,544,548,552,556,560,564,568,608,612,624,640,644,648,652,656,660,664,672,676,680,688,704,708,712,720,736,896,900,912,928] g_1_2_4 (mergeGroups [2,1] [48,52,56,60,96,100,108,112,116] [128,132,136,140,144,148,152,156,160,164,168,172,176,180,184,192,196,200,204,208,212,216,224,228,232,240,384,388,396,400,404,416,420,424,432,480,512,516,524,528,532,540,544,548,552,556,560,564,568,608,612,624,640,644,648,652,656,660,664,672,676,680,688,704,708,712,720,736,896,900,912,928] g_1_2_5 (mergeGroups [2,1] [128] [132,136,140,144,148,152,156,160,164,168,172,176,180,184,192,196,200,204,208,212,216,224,228,232,240,384,388,396,400,404,416,420,424,432,480,512,516,524,528,532,540,544,548,552,556,560,564,568,608,612,624,640,644,648,652,656,660,664,672,676,680,688,704,708,712,720,736,896,900,912,928] (singleGroup [2,1] 128 proof_1_2_128) (mergeGroups [2,1] [132,136,140] [144,148,152,156,160,164,168,172,176,180,184,192,196,200,204,208,212,216,224,228,232,240,384,388,396,400,404,416,420,424,432,480,512,516,524,528,532,540,544,548,552,556,560,564,568,608,612,624,640,644,648,652,656,660,664,672,676,680,688,704,708,712,720,736,896,900,912,928] g_1_2_7 (mergeGroups [2,1] [144] [148,152,156,160,164,168,172,176,180,184,192,196,200,204,208,212,216,224,228,232,240,384,388,396,400,404,416,420,424,432,480,512,516,524,528,532,540,544,548,552,556,560,564,568,608,612,624,640,644,648,652,656,660,664,672,676,680,688,704,708,712,720,736,896,900,912,928] g_1_2_8 (mergeGroups [2,1] [148,152,156,160,164,168,172,176,180,184] [192,196,200,204,208,212,216,224,228,232,240,384,388,396,400,404,416,420,424,432,480,512,516,524,528,532,540,544,548,552,556,560,564,568,608,612,624,640,644,648,652,656,660,664,672,676,680,688,704,708,712,720,736,896,900,912,928] g_1_2_9 (mergeGroups [2,1] [192,196,200,204,208,212,216,224,228,232,240,384,388,396,400,404,416,420,424,432,480] [512,516,524,528,532,540,544,548,552,556,560,564,568,608,612,624,640,644,648,652,656,660,664,672,676,680,688,704,708,712,720,736,896,900,912,928] g_1_2_10 (mergeGroups [2,1] [512,516,524,528,532,540,544,548,552,556,560,564,568,608,612,624] [640,644,648,652,656,660,664,672,676,680,688,704,708,712,720,736,896,900,912,928] g_1_2_11 g_1_2_12))))))))))))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_1_18_128_0 : group [128,18,1] [4,8,12,36,40,44,72,76,256,260] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_1_18_128_1 : group [128,18,1] [264,268,292,296,328,512,516,520,524,548,552,584,768,772,776] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branches_1_18_128 : branches [128,18,1] [4,8,12,36,40,44,72,76,256,260,264,268,292,296,328,512,516,520,524,548,552,584,768,772,776] = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
 theorem proof_1_18_128 : node [128,18,1] = true :=
   finishNode [128,18,1] [4,8,12,36,40,44,72,76,256,260,264,268,292,296,328,512,516,520,524,548,552,584,768,772,776] branches_1_18_128 (mergeGroups [128,18,1] [4,8,12,36,40,44,72,76,256,260] [264,268,292,296,328,512,516,520,524,548,552,584,768,772,776] g_1_18_128_0 g_1_18_128_1)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_1_18_0 : group [18,1] [36] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_1_18_2 : group [18,1] [132,164,200,384,388,512,548,640,644,896] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branches_1_18 : branches [18,1] [36,128,132,164,200,384,388,512,548,640,644,896] = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
 theorem proof_1_18 : node [18,1] = true :=
   finishNode [18,1] [36,128,132,164,200,384,388,512,548,640,644,896] branches_1_18 (mergeGroups [18,1] [36] [128,132,164,200,384,388,512,548,640,644,896] g_1_18_0 (mergeGroups [18,1] [128] [132,164,200,384,388,512,548,640,644,896] (singleGroup [18,1] 128 proof_1_18_128) g_1_18_2))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_1_20_0 : group [20,1] [34,42,128,130,136,138,162,168,200,290,296,384,386,392,416,448] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_1_20_1 : group [20,1] [768,770,776,896] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branches_1_20 : branches [20,1] [34,42,128,130,136,138,162,168,200,290,296,384,386,392,416,448,768,770,776,896] = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
 theorem proof_1_20 : node [20,1] = true :=
   finishNode [20,1] [34,42,128,130,136,138,162,168,200,290,296,384,386,392,416,448,768,770,776,896] branches_1_20 (mergeGroups [20,1] [34,42,128,130,136,138,162,168,200,290,296,384,386,392,416,448] [768,770,776,896] g_1_20_0 g_1_20_1)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_1_128_8_0 : group [8,128,1] [16,18,48,50,54] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_1_128_8_1 : group [8,128,1] [80,82,112,114,272,274,288,292,304,306,308,336,338,352,356,368] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_1_128_8_2 : group [8,128,1] [784,786,816,848] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branches_1_128_8 : branches [8,128,1] [16,18,48,50,54,80,82,112,114,272,274,288,292,304,306,308,336,338,352,356,368,784,786,816,848] = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
 theorem proof_1_128_8 : node [8,128,1] = true :=
   finishNode [8,128,1] [16,18,48,50,54,80,82,112,114,272,274,288,292,304,306,308,336,338,352,356,368,784,786,816,848] branches_1_128_8 (mergeGroups [8,128,1] [16,18,48,50,54] [80,82,112,114,272,274,288,292,304,306,308,336,338,352,356,368,784,786,816,848] g_1_128_8_0 (mergeGroups [8,128,1] [80,82,112,114,272,274,288,292,304,306,308,336,338,352,356,368] [784,786,816,848] g_1_128_8_1 g_1_128_8_2))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_1_128_256_8_0 : group [8,256,128,1] [4,18,22,32,36,50,54,64,68,82,86,96,100,114,512,516,530,534,544,548,562,576] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_1_128_256_8_1 : group [8,256,128,1] [580,594,608,612] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branches_1_128_256_8 : branches [8,256,128,1] [4,18,22,32,36,50,54,64,68,82,86,96,100,114,512,516,530,534,544,548,562,576,580,594,608,612] = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
 theorem proof_1_128_256_8 : node [8,256,128,1] = true :=
   finishNode [8,256,128,1] [4,18,22,32,36,50,54,64,68,82,86,96,100,114,512,516,530,534,544,548,562,576,580,594,608,612] branches_1_128_256_8 (mergeGroups [8,256,128,1] [4,18,22,32,36,50,54,64,68,82,86,96,100,114,512,516,530,534,544,548,562,576] [580,594,608,612] g_1_128_256_8_0 g_1_128_256_8_1)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_1_128_256_1 : group [256,128,1] [18,26,36,44,54,72,90,108,512,520,530,538,548,556,584] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branches_1_128_256 : branches [256,128,1] [8,18,26,36,44,54,72,90,108,512,520,530,538,548,556,584] = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
 theorem proof_1_128_256 : node [256,128,1] = true :=
   finishNode [256,128,1] [8,18,26,36,44,54,72,90,108,512,520,530,538,548,556,584] branches_1_128_256 (mergeGroups [256,128,1] [8] [18,26,36,44,54,72,90,108,512,520,530,538,548,556,584] (singleGroup [256,128,1] 8 proof_1_128_256_8) g_1_128_256_1)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_1_128_1 : group [128,1] [18,26,54,72,90] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_1_128_3 : group [128,1] [264,274,282,292,300,328,768,776,786,840] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branches_1_128 : branches [128,1] [8,18,26,54,72,90,256,264,274,282,292,300,328,768,776,786,840] = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
 theorem proof_1_128 : node [128,1] = true :=
   finishNode [128,1] [8,18,26,54,72,90,256,264,274,282,292,300,328,768,776,786,840] branches_1_128 (mergeGroups [128,1] [8] [18,26,54,72,90,256,264,274,282,292,300,328,768,776,786,840] (singleGroup [128,1] 8 proof_1_128_8) (mergeGroups [128,1] [18,26,54,72,90] [256,264,274,282,292,300,328,768,776,786,840] g_1_128_1 (mergeGroups [128,1] [256] [264,274,282,292,300,328,768,776,786,840] (singleGroup [128,1] 256 proof_1_128_256) g_1_128_3)))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_1_130_0 : group [130,1] [32,36,40,44,48,52,56] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_1_130_1 : group [130,1] [64,68,72,76,80,84,88,96,100,104,112,288,292,296,304] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_1_130_2 : group [130,1] [320,324,328,336,352,512,516,520,524,528,532,536] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_1_130_3 : group [130,1] [544,548,552,560,576,580,584,592,608,768,772,776,784,800,832] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branches_1_130 : branches [130,1] [32,36,40,44,48,52,56,64,68,72,76,80,84,88,96,100,104,112,288,292,296,304,320,324,328,336,352,512,516,520,524,528,532,536,544,548,552,560,576,580,584,592,608,768,772,776,784,800,832] = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
 theorem proof_1_130 : node [130,1] = true :=
   finishNode [130,1] [32,36,40,44,48,52,56,64,68,72,76,80,84,88,96,100,104,112,288,292,296,304,320,324,328,336,352,512,516,520,524,528,532,536,544,548,552,560,576,580,584,592,608,768,772,776,784,800,832] branches_1_130 (mergeGroups [130,1] [32,36,40,44,48,52,56] [64,68,72,76,80,84,88,96,100,104,112,288,292,296,304,320,324,328,336,352,512,516,520,524,528,532,536,544,548,552,560,576,580,584,592,608,768,772,776,784,800,832] g_1_130_0 (mergeGroups [130,1] [64,68,72,76,80,84,88,96,100,104,112,288,292,296,304] [320,324,328,336,352,512,516,520,524,528,532,536,544,548,552,560,576,580,584,592,608,768,772,776,784,800,832] g_1_130_1 (mergeGroups [130,1] [320,324,328,336,352,512,516,520,524,528,532,536] [544,548,552,560,576,580,584,592,608,768,772,776,784,800,832] g_1_130_2 g_1_130_3)))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_1_136_0 : group [136,1] [16,18,20,22,48,50,64,66,70,80,82,84,112] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_1_136_1 : group [136,1] [256,260,272,274,276,288] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_1_136_2 : group [136,1] [290,292,304,320,322,324,336,352,768,770,784,832] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branches_1_136 : branches [136,1] [16,18,20,22,48,50,64,66,70,80,82,84,112,256,260,272,274,276,288,290,292,304,320,322,324,336,352,768,770,784,832] = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
 theorem proof_1_136 : node [136,1] = true :=
   finishNode [136,1] [16,18,20,22,48,50,64,66,70,80,82,84,112,256,260,272,274,276,288,290,292,304,320,322,324,336,352,768,770,784,832] branches_1_136 (mergeGroups [136,1] [16,18,20,22,48,50,64,66,70,80,82,84,112] [256,260,272,274,276,288,290,292,304,320,322,324,336,352,768,770,784,832] g_1_136_0 (mergeGroups [136,1] [256,260,272,274,276,288] [290,292,304,320,322,324,336,352,768,770,784,832] g_1_136_1 g_1_136_2))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_1_384_0 : group [384,1] [4,12,18,22,36,40] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_1_384_1 : group [384,1] [44,512,516,524,530,548,552] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branches_1_384 : branches [384,1] [4,12,18,22,36,40,44,512,516,524,530,548,552] = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
 theorem proof_1_384 : node [384,1] = true :=
   finishNode [384,1] [4,12,18,22,36,40,44,512,516,524,530,548,552] branches_1_384 (mergeGroups [384,1] [4,12,18,22,36,40] [44,512,516,524,530,548,552] g_1_384_0 g_1_384_1)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_1_1 : group [1] [6,14] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_1_4 : group [1] [22,28,30,54,58] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_1_7 : group [1] [134] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_1_9 : group [1] [138,142,146] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_1_10 : group [1] [148,150,152,154,156,184,200,202] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_1_12 : group [1] [386,388,390,396,402,404,420,424,896,898] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branches_1 : branches [1] [2,6,14,18,20,22,28,30,54,58,128,130,134,136,138,142,146,148,150,152,154,156,184,200,202,384,386,388,390,396,402,404,420,424,896,898] = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
 theorem proof_1 : node [1] = true :=
   finishNode [1] [2,6,14,18,20,22,28,30,54,58,128,130,134,136,138,142,146,148,150,152,154,156,184,200,202,384,386,388,390,396,402,404,420,424,896,898] branches_1 (mergeGroups [1] [2] [6,14,18,20,22,28,30,54,58,128,130,134,136,138,142,146,148,150,152,154,156,184,200,202,384,386,388,390,396,402,404,420,424,896,898] (singleGroup [1] 2 proof_1_2) (mergeGroups [1] [6,14] [18,20,22,28,30,54,58,128,130,134,136,138,142,146,148,150,152,154,156,184,200,202,384,386,388,390,396,402,404,420,424,896,898] g_1_1 (mergeGroups [1] [18] [20,22,28,30,54,58,128,130,134,136,138,142,146,148,150,152,154,156,184,200,202,384,386,388,390,396,402,404,420,424,896,898] (singleGroup [1] 18 proof_1_18) (mergeGroups [1] [20] [22,28,30,54,58,128,130,134,136,138,142,146,148,150,152,154,156,184,200,202,384,386,388,390,396,402,404,420,424,896,898] (singleGroup [1] 20 proof_1_20) (mergeGroups [1] [22,28,30,54,58] [128,130,134,136,138,142,146,148,150,152,154,156,184,200,202,384,386,388,390,396,402,404,420,424,896,898] g_1_4 (mergeGroups [1] [128] [130,134,136,138,142,146,148,150,152,154,156,184,200,202,384,386,388,390,396,402,404,420,424,896,898] (singleGroup [1] 128 proof_1_128) (mergeGroups [1] [130] [134,136,138,142,146,148,150,152,154,156,184,200,202,384,386,388,390,396,402,404,420,424,896,898] (singleGroup [1] 130 proof_1_130) (mergeGroups [1] [134] [136,138,142,146,148,150,152,154,156,184,200,202,384,386,388,390,396,402,404,420,424,896,898] g_1_7 (mergeGroups [1] [136] [138,142,146,148,150,152,154,156,184,200,202,384,386,388,390,396,402,404,420,424,896,898] (singleGroup [1] 136 proof_1_136) (mergeGroups [1] [138,142,146] [148,150,152,154,156,184,200,202,384,386,388,390,396,402,404,420,424,896,898] g_1_9 (mergeGroups [1] [148,150,152,154,156,184,200,202] [384,386,388,390,396,402,404,420,424,896,898] g_1_10 (mergeGroups [1] [384] [386,388,390,396,402,404,420,424,896,898] (singleGroup [1] 384 proof_1_384) g_1_12))))))))))))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_3_16_32_0 : group [32,16,3] [4,8,12,64,68,72,76] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_3_16_32_1 : group [32,16,3] [128,132,136,140,192,196,200,256,260] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_3_16_32_2 : group [32,16,3] [264,268,320,324,328,384,388,392,448,512,516,520,524,576,580,584,640,644,648,704,768,772,776,832,896] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branches_3_16_32 : branches [32,16,3] [4,8,12,64,68,72,76,128,132,136,140,192,196,200,256,260,264,268,320,324,328,384,388,392,448,512,516,520,524,576,580,584,640,644,648,704,768,772,776,832,896] = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
 theorem proof_3_16_32 : node [32,16,3] = true :=
   finishNode [32,16,3] [4,8,12,64,68,72,76,128,132,136,140,192,196,200,256,260,264,268,320,324,328,384,388,392,448,512,516,520,524,576,580,584,640,644,648,704,768,772,776,832,896] branches_3_16_32 (mergeGroups [32,16,3] [4,8,12,64,68,72,76] [128,132,136,140,192,196,200,256,260,264,268,320,324,328,384,388,392,448,512,516,520,524,576,580,584,640,644,648,704,768,772,776,832,896] g_3_16_32_0 (mergeGroups [32,16,3] [128,132,136,140,192,196,200,256,260] [264,268,320,324,328,384,388,392,448,512,516,520,524,576,580,584,640,644,648,704,768,772,776,832,896] g_3_16_32_1 g_3_16_32_2))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_3_16_1 : group [16,3] [36,96,100,160,164,192,196,224,512,544,548,608,672,704] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branches_3_16 : branches [16,3] [32,36,96,100,160,164,192,196,224,512,544,548,608,672,704] = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
 theorem proof_3_16 : node [16,3] = true :=
   finishNode [16,3] [32,36,96,100,160,164,192,196,224,512,544,548,608,672,704] branches_3_16 (mergeGroups [16,3] [32] [36,96,100,160,164,192,196,224,512,544,548,608,672,704] (singleGroup [16,3] 32 proof_3_16_32) g_3_16_1)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_3_32_4_0 : group [4,32,3] [16,64,80,128,144,192,208,512,528,576] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_3_32_4_1 : group [4,32,3] [592,640,656,704] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branches_3_32_4 : branches [4,32,3] [16,64,80,128,144,192,208,512,528,576,592,640,656,704] = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
 theorem proof_3_32_4 : node [4,32,3] = true :=
   finishNode [4,32,3] [16,64,80,128,144,192,208,512,528,576,592,640,656,704] branches_3_32_4 (mergeGroups [4,32,3] [16,64,80,128,144,192,208,512,528,576] [592,640,656,704] g_3_32_4_0 g_3_32_4_1)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_3_32_16_0 : group [16,32,3] [4,68,72,76,128,132,192,196,200,256,260,264,268,320,324,328,384,388,392,448] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_3_32_16_1 : group [16,32,3] [516,580,584,640,644,704,768,772,776,832,896] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branches_3_32_16 : branches [16,32,3] [4,68,72,76,128,132,192,196,200,256,260,264,268,320,324,328,384,388,392,448,516,580,584,640,644,704,768,772,776,832,896] = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
 theorem proof_3_32_16 : node [16,32,3] = true :=
   finishNode [16,32,3] [4,68,72,76,128,132,192,196,200,256,260,264,268,320,324,328,384,388,392,448,516,580,584,640,644,704,768,772,776,832,896] branches_3_32_16 (mergeGroups [16,32,3] [4,68,72,76,128,132,192,196,200,256,260,264,268,320,324,328,384,388,392,448] [516,580,584,640,644,704,768,772,776,832,896] g_3_32_16_0 g_3_32_16_1)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_3_32_1 : group [32,3] [12] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_3_32_3 : group [32,3] [20,24,28,68,72,76,80,84,88] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_3_32_4 : group [32,3] [128,132,136,140,144,148,152,192,196,200,208] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_3_32_5 : group [32,3] [256,260,264,268,272,276] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_3_32_6 : group [32,3] [280,320,324,328,336,384,388,392,400,448,512,516,520,524] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_3_32_7 : group [32,3] [528,532,536,576,580,584,592,640,644,648,656,704,768,772,776,784,832,896] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branches_3_32 : branches [32,3] [4,12,16,20,24,28,68,72,76,80,84,88,128,132,136,140,144,148,152,192,196,200,208,256,260,264,268,272,276,280,320,324,328,336,384,388,392,400,448,512,516,520,524,528,532,536,576,580,584,592,640,644,648,656,704,768,772,776,784,832,896] = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
 theorem proof_3_32 : node [32,3] = true :=
   finishNode [32,3] [4,12,16,20,24,28,68,72,76,80,84,88,128,132,136,140,144,148,152,192,196,200,208,256,260,264,268,272,276,280,320,324,328,336,384,388,392,400,448,512,516,520,524,528,532,536,576,580,584,592,640,644,648,656,704,768,772,776,784,832,896] branches_3_32 (mergeGroups [32,3] [4] [12,16,20,24,28,68,72,76,80,84,88,128,132,136,140,144,148,152,192,196,200,208,256,260,264,268,272,276,280,320,324,328,336,384,388,392,400,448,512,516,520,524,528,532,536,576,580,584,592,640,644,648,656,704,768,772,776,784,832,896] (singleGroup [32,3] 4 proof_3_32_4) (mergeGroups [32,3] [12] [16,20,24,28,68,72,76,80,84,88,128,132,136,140,144,148,152,192,196,200,208,256,260,264,268,272,276,280,320,324,328,336,384,388,392,400,448,512,516,520,524,528,532,536,576,580,584,592,640,644,648,656,704,768,772,776,784,832,896] g_3_32_1 (mergeGroups [32,3] [16] [20,24,28,68,72,76,80,84,88,128,132,136,140,144,148,152,192,196,200,208,256,260,264,268,272,276,280,320,324,328,336,384,388,392,400,448,512,516,520,524,528,532,536,576,580,584,592,640,644,648,656,704,768,772,776,784,832,896] (singleGroup [32,3] 16 proof_3_32_16) (mergeGroups [32,3] [20,24,28,68,72,76,80,84,88] [128,132,136,140,144,148,152,192,196,200,208,256,260,264,268,272,276,280,320,324,328,336,384,388,392,400,448,512,516,520,524,528,532,536,576,580,584,592,640,644,648,656,704,768,772,776,784,832,896] g_3_32_3 (mergeGroups [32,3] [128,132,136,140,144,148,152,192,196,200,208] [256,260,264,268,272,276,280,320,324,328,336,384,388,392,400,448,512,516,520,524,528,532,536,576,580,584,592,640,644,648,656,704,768,772,776,784,832,896] g_3_32_4 (mergeGroups [32,3] [256,260,264,268,272,276] [280,320,324,328,336,384,388,392,400,448,512,516,520,524,528,532,536,576,580,584,592,640,644,648,656,704,768,772,776,784,832,896] g_3_32_5 (mergeGroups [32,3] [280,320,324,328,336,384,388,392,400,448,512,516,520,524] [528,532,536,576,580,584,592,640,644,648,656,704,768,772,776,784,832,896] g_3_32_6 g_3_32_7)))))))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_3_36_0 : group [36,3] [16,64,72,80,128,144,192,272,320,384,512,520,528] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_3_36_1 : group [36,3] [576,640,768] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branches_3_36 : branches [36,3] [16,64,72,80,128,144,192,272,320,384,512,520,528,576,640,768] = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
 theorem proof_3_36 : node [36,3] = true :=
   finishNode [36,3] [16,64,72,80,128,144,192,272,320,384,512,520,528,576,640,768] branches_3_36 (mergeGroups [36,3] [16,64,72,80,128,144,192,272,320,384,512,520,528] [576,640,768] g_3_36_0 g_3_36_1)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_3_48_0 : group [48,3] [4,8,12,64,68,72,128,132,136,192] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_3_48_1 : group [48,3] [256,260,264,320,384,512,516,520,576,640] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_3_48_2 : group [48,3] [768] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branches_3_48 : branches [48,3] [4,8,12,64,68,72,128,132,136,192,256,260,264,320,384,512,516,520,576,640,768] = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
 theorem proof_3_48 : node [48,3] = true :=
   finishNode [48,3] [4,8,12,64,68,72,128,132,136,192,256,260,264,320,384,512,516,520,576,640,768] branches_3_48 (mergeGroups [48,3] [4,8,12,64,68,72,128,132,136,192] [256,260,264,320,384,512,516,520,576,640,768] g_3_48_0 (mergeGroups [48,3] [256,260,264,320,384,512,516,520,576,640] [768] g_3_48_1 g_3_48_2))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_3_0 : group [3] [4,12] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_3_2 : group [3] [20,28] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_3_5 : group [3] [40,44] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_3_7 : group [3] [52,56,96,100,112,160,164,168] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_3_8 : group [3] [176,192,196,208,224,512,516,524,528,532] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_3_9 : group [3] [544] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_3_10 : group [3] [548,552,560,608,672,704] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branches_3 : branches [3] [4,12,16,20,28,32,36,40,44,48,52,56,96,100,112,160,164,168,176,192,196,208,224,512,516,524,528,532,544,548,552,560,608,672,704] = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
 theorem proof_3 : node [3] = true :=
   finishNode [3] [4,12,16,20,28,32,36,40,44,48,52,56,96,100,112,160,164,168,176,192,196,208,224,512,516,524,528,532,544,548,552,560,608,672,704] branches_3 (mergeGroups [3] [4,12] [16,20,28,32,36,40,44,48,52,56,96,100,112,160,164,168,176,192,196,208,224,512,516,524,528,532,544,548,552,560,608,672,704] g_3_0 (mergeGroups [3] [16] [20,28,32,36,40,44,48,52,56,96,100,112,160,164,168,176,192,196,208,224,512,516,524,528,532,544,548,552,560,608,672,704] (singleGroup [3] 16 proof_3_16) (mergeGroups [3] [20,28] [32,36,40,44,48,52,56,96,100,112,160,164,168,176,192,196,208,224,512,516,524,528,532,544,548,552,560,608,672,704] g_3_2 (mergeGroups [3] [32] [36,40,44,48,52,56,96,100,112,160,164,168,176,192,196,208,224,512,516,524,528,532,544,548,552,560,608,672,704] (singleGroup [3] 32 proof_3_32) (mergeGroups [3] [36] [40,44,48,52,56,96,100,112,160,164,168,176,192,196,208,224,512,516,524,528,532,544,548,552,560,608,672,704] (singleGroup [3] 36 proof_3_36) (mergeGroups [3] [40,44] [48,52,56,96,100,112,160,164,168,176,192,196,208,224,512,516,524,528,532,544,548,552,560,608,672,704] g_3_5 (mergeGroups [3] [48] [52,56,96,100,112,160,164,168,176,192,196,208,224,512,516,524,528,532,544,548,552,560,608,672,704] (singleGroup [3] 48 proof_3_48) (mergeGroups [3] [52,56,96,100,112,160,164,168] [176,192,196,208,224,512,516,524,528,532,544,548,552,560,608,672,704] g_3_7 (mergeGroups [3] [176,192,196,208,224,512,516,524,528,532] [544,548,552,560,608,672,704] g_3_8 (mergeGroups [3] [544] [548,552,560,608,672,704] g_3_9 g_3_10))))))))))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_19_4_0 : group [4,19] [8,32,40,64,72,96,160] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_19_4_1 : group [4,19] [192,320,512,520,544,576] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branches_19_4 : branches [4,19] [8,32,40,64,72,96,160,192,320,512,520,544,576] = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
 theorem proof_19_4 : node [4,19] = true :=
   finishNode [4,19] [8,32,40,64,72,96,160,192,320,512,520,544,576] branches_19_4 (mergeGroups [4,19] [8,32,40,64,72,96,160] [192,320,512,520,544,576] g_19_4_0 g_19_4_1)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_19_1 : group [19] [12,36,40,512,516] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branches_19 : branches [19] [4,12,36,40,512,516] = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
 theorem proof_19 : node [19] = true :=
   finishNode [19] [4,12,36,40,512,516] branches_19 (mergeGroups [19] [4] [12,36,40,512,516] (singleGroup [19] 4 proof_19_4) g_19_1)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_20_8_32_0 : group [32,8,20] [2,3,66,67,130,131,194,256,257,258,259,320,321,322,384,385,386,448,514] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_20_8_32_1 : group [32,8,20] [515,578,642,768,769,770,832,896] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branches_20_8_32 : branches [32,8,20] [2,3,66,67,130,131,194,256,257,258,259,320,321,322,384,385,386,448,514,515,578,642,768,769,770,832,896] = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
 theorem proof_20_8_32 : node [32,8,20] = true :=
   finishNode [32,8,20] [2,3,66,67,130,131,194,256,257,258,259,320,321,322,384,385,386,448,514,515,578,642,768,769,770,832,896] branches_20_8_32 (mergeGroups [32,8,20] [2,3,66,67,130,131,194,256,257,258,259,320,321,322,384,385,386,448,514] [515,578,642,768,769,770,832,896] g_20_8_32_0 g_20_8_32_1)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_20_8_64_0 : group [64,8,20] [3,32,33,35,128,130,131,160,161,162,256,259,288,289,384,386,416,512,515,544,545,640] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_20_8_64_1 : group [64,8,20] [642,672,768,800,896] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branches_20_8_64 : branches [64,8,20] [3,32,33,35,128,130,131,160,161,162,256,259,288,289,384,386,416,512,515,544,545,640,642,672,768,800,896] = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
 theorem proof_20_8_64 : node [64,8,20] = true :=
   finishNode [64,8,20] [3,32,33,35,128,130,131,160,161,162,256,259,288,289,384,386,416,512,515,544,545,640,642,672,768,800,896] branches_20_8_64 (mergeGroups [64,8,20] [3,32,33,35,128,130,131,160,161,162,256,259,288,289,384,386,416,512,515,544,545,640] [642,672,768,800,896] g_20_8_64_0 g_20_8_64_1)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_20_8_0 : group [8,20] [3] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_20_8_2 : group [8,20] [33,35] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_20_8_4 : group [8,20] [67,96,97,160,161,192,194,224,320,352,512,515,544,545,576,608,672,704,832] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branches_20_8 : branches [8,20] [3,32,33,35,64,67,96,97,160,161,192,194,224,320,352,512,515,544,545,576,608,672,704,832] = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
 theorem proof_20_8 : node [8,20] = true :=
   finishNode [8,20] [3,32,33,35,64,67,96,97,160,161,192,194,224,320,352,512,515,544,545,576,608,672,704,832] branches_20_8 (mergeGroups [8,20] [3] [32,33,35,64,67,96,97,160,161,192,194,224,320,352,512,515,544,545,576,608,672,704,832] g_20_8_0 (mergeGroups [8,20] [32] [33,35,64,67,96,97,160,161,192,194,224,320,352,512,515,544,545,576,608,672,704,832] (singleGroup [8,20] 32 proof_20_8_32) (mergeGroups [8,20] [33,35] [64,67,96,97,160,161,192,194,224,320,352,512,515,544,545,576,608,672,704,832] g_20_8_2 (mergeGroups [8,20] [64] [67,96,97,160,161,192,194,224,320,352,512,515,544,545,576,608,672,704,832] (singleGroup [8,20] 64 proof_20_8_64) g_20_8_4))))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_20_0 : group [20] [3] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_20_2 : group [20] [11,34,35] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_20_3 : group [20] [40] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_20_4 : group [20] [41,42,72,74,168,200] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_20_5 : group [20] [320,321,328] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branches_20 : branches [20] [3,8,11,34,35,40,41,42,72,74,168,200,320,321,328] = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
 theorem proof_20 : node [20] = true :=
   finishNode [20] [3,8,11,34,35,40,41,42,72,74,168,200,320,321,328] branches_20 (mergeGroups [20] [3] [8,11,34,35,40,41,42,72,74,168,200,320,321,328] g_20_0 (mergeGroups [20] [8] [11,34,35,40,41,42,72,74,168,200,320,321,328] (singleGroup [20] 8 proof_20_8) (mergeGroups [20] [11,34,35] [40,41,42,72,74,168,200,320,321,328] g_20_2 (mergeGroups [20] [40] [41,42,72,74,168,200,320,321,328] g_20_3 (mergeGroups [20] [41,42,72,74,168,200] [320,321,328] g_20_4 g_20_5)))))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_21_2_0 : group [2,21] [8,32,40,64,72,96,128,136,160,192] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_21_2_1 : group [2,21] [256,264,288,320,384,512,520,544,576,640,768] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branches_21_2 : branches [2,21] [8,32,40,64,72,96,128,136,160,192,256,264,288,320,384,512,520,544,576,640,768] = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
 theorem proof_21_2 : node [2,21] = true :=
   finishNode [2,21] [8,32,40,64,72,96,128,136,160,192,256,264,288,320,384,512,520,544,576,640,768] branches_21_2 (mergeGroups [2,21] [8,32,40,64,72,96,128,136,160,192] [256,264,288,320,384,512,520,544,576,640,768] g_21_2_0 g_21_2_1)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_21_1 : group [21] [10,34,40,72,128] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_21_2 : group [21] [130,136,256] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_21_3 : group [21] [258,264,288,320,384,768] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branches_21 : branches [21] [2,10,34,40,72,128,130,136,256,258,264,288,320,384,768] = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
 theorem proof_21 : node [21] = true :=
   finishNode [21] [2,10,34,40,72,128,130,136,256,258,264,288,320,384,768] branches_21 (mergeGroups [21] [2] [10,34,40,72,128,130,136,256,258,264,288,320,384,768] (singleGroup [21] 2 proof_21_2) (mergeGroups [21] [10,34,40,72,128] [130,136,256,258,264,288,320,384,768] g_21_1 (mergeGroups [21] [130,136,256] [258,264,288,320,384,768] g_21_2 g_21_3)))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_28_0 : group [28] [3,32] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_28_1 : group [28] [33,34,96,160,192,512,513,544] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branches_28 : branches [28] [3,32,33,34,96,160,192,512,513,544] = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
 theorem proof_28 : node [28] = true :=
   finishNode [28] [3,32,33,34,96,160,192,512,513,544] branches_28 (mergeGroups [28] [3,32] [33,34,96,160,192,512,513,544] g_28_0 g_28_1)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_root_2 : group [] [7,15] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_root_6 : group [] [23] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem g_root_8 : group [] [29,54,58,184] = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branches_root : branches [] [1,3,7,15,19,20,21,23,28,29,54,58,184] = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
 theorem proof_root : node [] = true :=
   finishNode [] [1,3,7,15,19,20,21,23,28,29,54,58,184] branches_root (mergeGroups [] [1] [3,7,15,19,20,21,23,28,29,54,58,184] (singleGroup [] 1 proof_1) (mergeGroups [] [3] [7,15,19,20,21,23,28,29,54,58,184] (singleGroup [] 3 proof_3) (mergeGroups [] [7,15] [19,20,21,23,28,29,54,58,184] g_root_2 (mergeGroups [] [19] [20,21,23,28,29,54,58,184] (singleGroup [] 19 proof_19) (mergeGroups [] [20] [21,23,28,29,54,58,184] (singleGroup [] 20 proof_20) (mergeGroups [] [21] [23,28,29,54,58,184] (singleGroup [] 21 proof_21) (mergeGroups [] [23] [28,29,54,58,184] g_root_6 (mergeGroups [] [28] [29,54,58,184] (singleGroup [] 28 proof_28) g_root_8))))))))
 
 end FiveState.Replay.BitParallel.Certificate
 
 open FiveState.Replay FiveState.Replay.BitParallel
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 1000000 in
 theorem FiveState.linkFromCertificate (cert : Shard.job fastColumns sparseCheck 7 [] = true) :
     fiveChecked = true := by
   have run (t : Array (Array Nat)) (term : Nat → Array Nat → Bool) (b : Nat)
@@ -3934,8 +3346,6 @@ theorem FiveState.linkFromCertificate (cert : Shard.job fastColumns sparseCheck 
   have checked := check_of_visitBits sparseCheck sparseCheck_sound 7 10 0 1024 (2^3125-1)
     (Array.replicate 10 0) renamings executed
   rwa [initial_bits] at checked
-
-
 
 theorem OMA.solution : OMA.R_CernyConjecture_cerny_conjecture_R1_H1_R1_H1_R1.H1 :=
   FiveState.verified_step_of_check (FiveState.linkFromCertificate Certificate.proof_root)

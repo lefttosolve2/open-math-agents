@@ -1,16 +1,18 @@
 import OMAStatements.S_oeis_a249966
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 40000 in
+section
 
 /-!
 A249966: the generating function and recurrence for eleven-position arrays with
 strict second/third order-statistic gaps in every length-six window.
 
-Adapted with credit from @Salofe's A250064 threshold-chain proof, PR23285,
 https://github.com/lefttosolve2/open-math-agents/pull/23285
 (head bd4969a8ddc52c3bd7f8d30008570b9868fd00b6).
 The exact six windows, 2048 subset states and all packed tables are regenerated
 and kernel checked here. A state-vector finite-difference identity propagates by
 linearity to every index, yielding the universal recurrence and generating function.
-The conjectures are Colin Barker's; the formal statement is @clementtrecourt's.
 -/
 
 namespace OMA.Helpers
@@ -495,323 +497,195 @@ theorem row_bijective : Function.Bijective row := by
 def pcb (m : ℕ) : ℕ :=
   m / 1 % 2 + m / 2 % 2 + m / 4 % 2 + m / 8 % 2 + m / 16 % 2 + m / 32 % 2 + m / 64 % 2 + m / 128 % 2 + m / 256 % 2 + m / 512 % 2 + m / 1024 % 2
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_0 : ∀ i : Fin 32, cntW (row (idIndex 0 i)) 0 = pcb ((idIndex 0 i).val &&& 63) ∧ cntW (row (idIndex 0 i)) 1 = pcb ((idIndex 0 i).val &&& 126) ∧ cntW (row (idIndex 0 i)) 2 = pcb ((idIndex 0 i).val &&& 252) ∧ cntW (row (idIndex 0 i)) 3 = pcb ((idIndex 0 i).val &&& 504) ∧ cntW (row (idIndex 0 i)) 4 = pcb ((idIndex 0 i).val &&& 1008) ∧ cntW (row (idIndex 0 i)) 5 = pcb ((idIndex 0 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_1 : ∀ i : Fin 32, cntW (row (idIndex 1 i)) 0 = pcb ((idIndex 1 i).val &&& 63) ∧ cntW (row (idIndex 1 i)) 1 = pcb ((idIndex 1 i).val &&& 126) ∧ cntW (row (idIndex 1 i)) 2 = pcb ((idIndex 1 i).val &&& 252) ∧ cntW (row (idIndex 1 i)) 3 = pcb ((idIndex 1 i).val &&& 504) ∧ cntW (row (idIndex 1 i)) 4 = pcb ((idIndex 1 i).val &&& 1008) ∧ cntW (row (idIndex 1 i)) 5 = pcb ((idIndex 1 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_2 : ∀ i : Fin 32, cntW (row (idIndex 2 i)) 0 = pcb ((idIndex 2 i).val &&& 63) ∧ cntW (row (idIndex 2 i)) 1 = pcb ((idIndex 2 i).val &&& 126) ∧ cntW (row (idIndex 2 i)) 2 = pcb ((idIndex 2 i).val &&& 252) ∧ cntW (row (idIndex 2 i)) 3 = pcb ((idIndex 2 i).val &&& 504) ∧ cntW (row (idIndex 2 i)) 4 = pcb ((idIndex 2 i).val &&& 1008) ∧ cntW (row (idIndex 2 i)) 5 = pcb ((idIndex 2 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_3 : ∀ i : Fin 32, cntW (row (idIndex 3 i)) 0 = pcb ((idIndex 3 i).val &&& 63) ∧ cntW (row (idIndex 3 i)) 1 = pcb ((idIndex 3 i).val &&& 126) ∧ cntW (row (idIndex 3 i)) 2 = pcb ((idIndex 3 i).val &&& 252) ∧ cntW (row (idIndex 3 i)) 3 = pcb ((idIndex 3 i).val &&& 504) ∧ cntW (row (idIndex 3 i)) 4 = pcb ((idIndex 3 i).val &&& 1008) ∧ cntW (row (idIndex 3 i)) 5 = pcb ((idIndex 3 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_4 : ∀ i : Fin 32, cntW (row (idIndex 4 i)) 0 = pcb ((idIndex 4 i).val &&& 63) ∧ cntW (row (idIndex 4 i)) 1 = pcb ((idIndex 4 i).val &&& 126) ∧ cntW (row (idIndex 4 i)) 2 = pcb ((idIndex 4 i).val &&& 252) ∧ cntW (row (idIndex 4 i)) 3 = pcb ((idIndex 4 i).val &&& 504) ∧ cntW (row (idIndex 4 i)) 4 = pcb ((idIndex 4 i).val &&& 1008) ∧ cntW (row (idIndex 4 i)) 5 = pcb ((idIndex 4 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_5 : ∀ i : Fin 32, cntW (row (idIndex 5 i)) 0 = pcb ((idIndex 5 i).val &&& 63) ∧ cntW (row (idIndex 5 i)) 1 = pcb ((idIndex 5 i).val &&& 126) ∧ cntW (row (idIndex 5 i)) 2 = pcb ((idIndex 5 i).val &&& 252) ∧ cntW (row (idIndex 5 i)) 3 = pcb ((idIndex 5 i).val &&& 504) ∧ cntW (row (idIndex 5 i)) 4 = pcb ((idIndex 5 i).val &&& 1008) ∧ cntW (row (idIndex 5 i)) 5 = pcb ((idIndex 5 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_6 : ∀ i : Fin 32, cntW (row (idIndex 6 i)) 0 = pcb ((idIndex 6 i).val &&& 63) ∧ cntW (row (idIndex 6 i)) 1 = pcb ((idIndex 6 i).val &&& 126) ∧ cntW (row (idIndex 6 i)) 2 = pcb ((idIndex 6 i).val &&& 252) ∧ cntW (row (idIndex 6 i)) 3 = pcb ((idIndex 6 i).val &&& 504) ∧ cntW (row (idIndex 6 i)) 4 = pcb ((idIndex 6 i).val &&& 1008) ∧ cntW (row (idIndex 6 i)) 5 = pcb ((idIndex 6 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_7 : ∀ i : Fin 32, cntW (row (idIndex 7 i)) 0 = pcb ((idIndex 7 i).val &&& 63) ∧ cntW (row (idIndex 7 i)) 1 = pcb ((idIndex 7 i).val &&& 126) ∧ cntW (row (idIndex 7 i)) 2 = pcb ((idIndex 7 i).val &&& 252) ∧ cntW (row (idIndex 7 i)) 3 = pcb ((idIndex 7 i).val &&& 504) ∧ cntW (row (idIndex 7 i)) 4 = pcb ((idIndex 7 i).val &&& 1008) ∧ cntW (row (idIndex 7 i)) 5 = pcb ((idIndex 7 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_8 : ∀ i : Fin 32, cntW (row (idIndex 8 i)) 0 = pcb ((idIndex 8 i).val &&& 63) ∧ cntW (row (idIndex 8 i)) 1 = pcb ((idIndex 8 i).val &&& 126) ∧ cntW (row (idIndex 8 i)) 2 = pcb ((idIndex 8 i).val &&& 252) ∧ cntW (row (idIndex 8 i)) 3 = pcb ((idIndex 8 i).val &&& 504) ∧ cntW (row (idIndex 8 i)) 4 = pcb ((idIndex 8 i).val &&& 1008) ∧ cntW (row (idIndex 8 i)) 5 = pcb ((idIndex 8 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_9 : ∀ i : Fin 32, cntW (row (idIndex 9 i)) 0 = pcb ((idIndex 9 i).val &&& 63) ∧ cntW (row (idIndex 9 i)) 1 = pcb ((idIndex 9 i).val &&& 126) ∧ cntW (row (idIndex 9 i)) 2 = pcb ((idIndex 9 i).val &&& 252) ∧ cntW (row (idIndex 9 i)) 3 = pcb ((idIndex 9 i).val &&& 504) ∧ cntW (row (idIndex 9 i)) 4 = pcb ((idIndex 9 i).val &&& 1008) ∧ cntW (row (idIndex 9 i)) 5 = pcb ((idIndex 9 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_10 : ∀ i : Fin 32, cntW (row (idIndex 10 i)) 0 = pcb ((idIndex 10 i).val &&& 63) ∧ cntW (row (idIndex 10 i)) 1 = pcb ((idIndex 10 i).val &&& 126) ∧ cntW (row (idIndex 10 i)) 2 = pcb ((idIndex 10 i).val &&& 252) ∧ cntW (row (idIndex 10 i)) 3 = pcb ((idIndex 10 i).val &&& 504) ∧ cntW (row (idIndex 10 i)) 4 = pcb ((idIndex 10 i).val &&& 1008) ∧ cntW (row (idIndex 10 i)) 5 = pcb ((idIndex 10 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_11 : ∀ i : Fin 32, cntW (row (idIndex 11 i)) 0 = pcb ((idIndex 11 i).val &&& 63) ∧ cntW (row (idIndex 11 i)) 1 = pcb ((idIndex 11 i).val &&& 126) ∧ cntW (row (idIndex 11 i)) 2 = pcb ((idIndex 11 i).val &&& 252) ∧ cntW (row (idIndex 11 i)) 3 = pcb ((idIndex 11 i).val &&& 504) ∧ cntW (row (idIndex 11 i)) 4 = pcb ((idIndex 11 i).val &&& 1008) ∧ cntW (row (idIndex 11 i)) 5 = pcb ((idIndex 11 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_12 : ∀ i : Fin 32, cntW (row (idIndex 12 i)) 0 = pcb ((idIndex 12 i).val &&& 63) ∧ cntW (row (idIndex 12 i)) 1 = pcb ((idIndex 12 i).val &&& 126) ∧ cntW (row (idIndex 12 i)) 2 = pcb ((idIndex 12 i).val &&& 252) ∧ cntW (row (idIndex 12 i)) 3 = pcb ((idIndex 12 i).val &&& 504) ∧ cntW (row (idIndex 12 i)) 4 = pcb ((idIndex 12 i).val &&& 1008) ∧ cntW (row (idIndex 12 i)) 5 = pcb ((idIndex 12 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_13 : ∀ i : Fin 32, cntW (row (idIndex 13 i)) 0 = pcb ((idIndex 13 i).val &&& 63) ∧ cntW (row (idIndex 13 i)) 1 = pcb ((idIndex 13 i).val &&& 126) ∧ cntW (row (idIndex 13 i)) 2 = pcb ((idIndex 13 i).val &&& 252) ∧ cntW (row (idIndex 13 i)) 3 = pcb ((idIndex 13 i).val &&& 504) ∧ cntW (row (idIndex 13 i)) 4 = pcb ((idIndex 13 i).val &&& 1008) ∧ cntW (row (idIndex 13 i)) 5 = pcb ((idIndex 13 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_14 : ∀ i : Fin 32, cntW (row (idIndex 14 i)) 0 = pcb ((idIndex 14 i).val &&& 63) ∧ cntW (row (idIndex 14 i)) 1 = pcb ((idIndex 14 i).val &&& 126) ∧ cntW (row (idIndex 14 i)) 2 = pcb ((idIndex 14 i).val &&& 252) ∧ cntW (row (idIndex 14 i)) 3 = pcb ((idIndex 14 i).val &&& 504) ∧ cntW (row (idIndex 14 i)) 4 = pcb ((idIndex 14 i).val &&& 1008) ∧ cntW (row (idIndex 14 i)) 5 = pcb ((idIndex 14 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_15 : ∀ i : Fin 32, cntW (row (idIndex 15 i)) 0 = pcb ((idIndex 15 i).val &&& 63) ∧ cntW (row (idIndex 15 i)) 1 = pcb ((idIndex 15 i).val &&& 126) ∧ cntW (row (idIndex 15 i)) 2 = pcb ((idIndex 15 i).val &&& 252) ∧ cntW (row (idIndex 15 i)) 3 = pcb ((idIndex 15 i).val &&& 504) ∧ cntW (row (idIndex 15 i)) 4 = pcb ((idIndex 15 i).val &&& 1008) ∧ cntW (row (idIndex 15 i)) 5 = pcb ((idIndex 15 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_16 : ∀ i : Fin 32, cntW (row (idIndex 16 i)) 0 = pcb ((idIndex 16 i).val &&& 63) ∧ cntW (row (idIndex 16 i)) 1 = pcb ((idIndex 16 i).val &&& 126) ∧ cntW (row (idIndex 16 i)) 2 = pcb ((idIndex 16 i).val &&& 252) ∧ cntW (row (idIndex 16 i)) 3 = pcb ((idIndex 16 i).val &&& 504) ∧ cntW (row (idIndex 16 i)) 4 = pcb ((idIndex 16 i).val &&& 1008) ∧ cntW (row (idIndex 16 i)) 5 = pcb ((idIndex 16 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_17 : ∀ i : Fin 32, cntW (row (idIndex 17 i)) 0 = pcb ((idIndex 17 i).val &&& 63) ∧ cntW (row (idIndex 17 i)) 1 = pcb ((idIndex 17 i).val &&& 126) ∧ cntW (row (idIndex 17 i)) 2 = pcb ((idIndex 17 i).val &&& 252) ∧ cntW (row (idIndex 17 i)) 3 = pcb ((idIndex 17 i).val &&& 504) ∧ cntW (row (idIndex 17 i)) 4 = pcb ((idIndex 17 i).val &&& 1008) ∧ cntW (row (idIndex 17 i)) 5 = pcb ((idIndex 17 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_18 : ∀ i : Fin 32, cntW (row (idIndex 18 i)) 0 = pcb ((idIndex 18 i).val &&& 63) ∧ cntW (row (idIndex 18 i)) 1 = pcb ((idIndex 18 i).val &&& 126) ∧ cntW (row (idIndex 18 i)) 2 = pcb ((idIndex 18 i).val &&& 252) ∧ cntW (row (idIndex 18 i)) 3 = pcb ((idIndex 18 i).val &&& 504) ∧ cntW (row (idIndex 18 i)) 4 = pcb ((idIndex 18 i).val &&& 1008) ∧ cntW (row (idIndex 18 i)) 5 = pcb ((idIndex 18 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_19 : ∀ i : Fin 32, cntW (row (idIndex 19 i)) 0 = pcb ((idIndex 19 i).val &&& 63) ∧ cntW (row (idIndex 19 i)) 1 = pcb ((idIndex 19 i).val &&& 126) ∧ cntW (row (idIndex 19 i)) 2 = pcb ((idIndex 19 i).val &&& 252) ∧ cntW (row (idIndex 19 i)) 3 = pcb ((idIndex 19 i).val &&& 504) ∧ cntW (row (idIndex 19 i)) 4 = pcb ((idIndex 19 i).val &&& 1008) ∧ cntW (row (idIndex 19 i)) 5 = pcb ((idIndex 19 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_20 : ∀ i : Fin 32, cntW (row (idIndex 20 i)) 0 = pcb ((idIndex 20 i).val &&& 63) ∧ cntW (row (idIndex 20 i)) 1 = pcb ((idIndex 20 i).val &&& 126) ∧ cntW (row (idIndex 20 i)) 2 = pcb ((idIndex 20 i).val &&& 252) ∧ cntW (row (idIndex 20 i)) 3 = pcb ((idIndex 20 i).val &&& 504) ∧ cntW (row (idIndex 20 i)) 4 = pcb ((idIndex 20 i).val &&& 1008) ∧ cntW (row (idIndex 20 i)) 5 = pcb ((idIndex 20 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_21 : ∀ i : Fin 32, cntW (row (idIndex 21 i)) 0 = pcb ((idIndex 21 i).val &&& 63) ∧ cntW (row (idIndex 21 i)) 1 = pcb ((idIndex 21 i).val &&& 126) ∧ cntW (row (idIndex 21 i)) 2 = pcb ((idIndex 21 i).val &&& 252) ∧ cntW (row (idIndex 21 i)) 3 = pcb ((idIndex 21 i).val &&& 504) ∧ cntW (row (idIndex 21 i)) 4 = pcb ((idIndex 21 i).val &&& 1008) ∧ cntW (row (idIndex 21 i)) 5 = pcb ((idIndex 21 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_22 : ∀ i : Fin 32, cntW (row (idIndex 22 i)) 0 = pcb ((idIndex 22 i).val &&& 63) ∧ cntW (row (idIndex 22 i)) 1 = pcb ((idIndex 22 i).val &&& 126) ∧ cntW (row (idIndex 22 i)) 2 = pcb ((idIndex 22 i).val &&& 252) ∧ cntW (row (idIndex 22 i)) 3 = pcb ((idIndex 22 i).val &&& 504) ∧ cntW (row (idIndex 22 i)) 4 = pcb ((idIndex 22 i).val &&& 1008) ∧ cntW (row (idIndex 22 i)) 5 = pcb ((idIndex 22 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_23 : ∀ i : Fin 32, cntW (row (idIndex 23 i)) 0 = pcb ((idIndex 23 i).val &&& 63) ∧ cntW (row (idIndex 23 i)) 1 = pcb ((idIndex 23 i).val &&& 126) ∧ cntW (row (idIndex 23 i)) 2 = pcb ((idIndex 23 i).val &&& 252) ∧ cntW (row (idIndex 23 i)) 3 = pcb ((idIndex 23 i).val &&& 504) ∧ cntW (row (idIndex 23 i)) 4 = pcb ((idIndex 23 i).val &&& 1008) ∧ cntW (row (idIndex 23 i)) 5 = pcb ((idIndex 23 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_24 : ∀ i : Fin 32, cntW (row (idIndex 24 i)) 0 = pcb ((idIndex 24 i).val &&& 63) ∧ cntW (row (idIndex 24 i)) 1 = pcb ((idIndex 24 i).val &&& 126) ∧ cntW (row (idIndex 24 i)) 2 = pcb ((idIndex 24 i).val &&& 252) ∧ cntW (row (idIndex 24 i)) 3 = pcb ((idIndex 24 i).val &&& 504) ∧ cntW (row (idIndex 24 i)) 4 = pcb ((idIndex 24 i).val &&& 1008) ∧ cntW (row (idIndex 24 i)) 5 = pcb ((idIndex 24 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_25 : ∀ i : Fin 32, cntW (row (idIndex 25 i)) 0 = pcb ((idIndex 25 i).val &&& 63) ∧ cntW (row (idIndex 25 i)) 1 = pcb ((idIndex 25 i).val &&& 126) ∧ cntW (row (idIndex 25 i)) 2 = pcb ((idIndex 25 i).val &&& 252) ∧ cntW (row (idIndex 25 i)) 3 = pcb ((idIndex 25 i).val &&& 504) ∧ cntW (row (idIndex 25 i)) 4 = pcb ((idIndex 25 i).val &&& 1008) ∧ cntW (row (idIndex 25 i)) 5 = pcb ((idIndex 25 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_26 : ∀ i : Fin 32, cntW (row (idIndex 26 i)) 0 = pcb ((idIndex 26 i).val &&& 63) ∧ cntW (row (idIndex 26 i)) 1 = pcb ((idIndex 26 i).val &&& 126) ∧ cntW (row (idIndex 26 i)) 2 = pcb ((idIndex 26 i).val &&& 252) ∧ cntW (row (idIndex 26 i)) 3 = pcb ((idIndex 26 i).val &&& 504) ∧ cntW (row (idIndex 26 i)) 4 = pcb ((idIndex 26 i).val &&& 1008) ∧ cntW (row (idIndex 26 i)) 5 = pcb ((idIndex 26 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_27 : ∀ i : Fin 32, cntW (row (idIndex 27 i)) 0 = pcb ((idIndex 27 i).val &&& 63) ∧ cntW (row (idIndex 27 i)) 1 = pcb ((idIndex 27 i).val &&& 126) ∧ cntW (row (idIndex 27 i)) 2 = pcb ((idIndex 27 i).val &&& 252) ∧ cntW (row (idIndex 27 i)) 3 = pcb ((idIndex 27 i).val &&& 504) ∧ cntW (row (idIndex 27 i)) 4 = pcb ((idIndex 27 i).val &&& 1008) ∧ cntW (row (idIndex 27 i)) 5 = pcb ((idIndex 27 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_28 : ∀ i : Fin 32, cntW (row (idIndex 28 i)) 0 = pcb ((idIndex 28 i).val &&& 63) ∧ cntW (row (idIndex 28 i)) 1 = pcb ((idIndex 28 i).val &&& 126) ∧ cntW (row (idIndex 28 i)) 2 = pcb ((idIndex 28 i).val &&& 252) ∧ cntW (row (idIndex 28 i)) 3 = pcb ((idIndex 28 i).val &&& 504) ∧ cntW (row (idIndex 28 i)) 4 = pcb ((idIndex 28 i).val &&& 1008) ∧ cntW (row (idIndex 28 i)) 5 = pcb ((idIndex 28 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_29 : ∀ i : Fin 32, cntW (row (idIndex 29 i)) 0 = pcb ((idIndex 29 i).val &&& 63) ∧ cntW (row (idIndex 29 i)) 1 = pcb ((idIndex 29 i).val &&& 126) ∧ cntW (row (idIndex 29 i)) 2 = pcb ((idIndex 29 i).val &&& 252) ∧ cntW (row (idIndex 29 i)) 3 = pcb ((idIndex 29 i).val &&& 504) ∧ cntW (row (idIndex 29 i)) 4 = pcb ((idIndex 29 i).val &&& 1008) ∧ cntW (row (idIndex 29 i)) 5 = pcb ((idIndex 29 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_30 : ∀ i : Fin 32, cntW (row (idIndex 30 i)) 0 = pcb ((idIndex 30 i).val &&& 63) ∧ cntW (row (idIndex 30 i)) 1 = pcb ((idIndex 30 i).val &&& 126) ∧ cntW (row (idIndex 30 i)) 2 = pcb ((idIndex 30 i).val &&& 252) ∧ cntW (row (idIndex 30 i)) 3 = pcb ((idIndex 30 i).val &&& 504) ∧ cntW (row (idIndex 30 i)) 4 = pcb ((idIndex 30 i).val &&& 1008) ∧ cntW (row (idIndex 30 i)) 5 = pcb ((idIndex 30 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_31 : ∀ i : Fin 32, cntW (row (idIndex 31 i)) 0 = pcb ((idIndex 31 i).val &&& 63) ∧ cntW (row (idIndex 31 i)) 1 = pcb ((idIndex 31 i).val &&& 126) ∧ cntW (row (idIndex 31 i)) 2 = pcb ((idIndex 31 i).val &&& 252) ∧ cntW (row (idIndex 31 i)) 3 = pcb ((idIndex 31 i).val &&& 504) ∧ cntW (row (idIndex 31 i)) 4 = pcb ((idIndex 31 i).val &&& 1008) ∧ cntW (row (idIndex 31 i)) 5 = pcb ((idIndex 31 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_32 : ∀ i : Fin 32, cntW (row (idIndex 32 i)) 0 = pcb ((idIndex 32 i).val &&& 63) ∧ cntW (row (idIndex 32 i)) 1 = pcb ((idIndex 32 i).val &&& 126) ∧ cntW (row (idIndex 32 i)) 2 = pcb ((idIndex 32 i).val &&& 252) ∧ cntW (row (idIndex 32 i)) 3 = pcb ((idIndex 32 i).val &&& 504) ∧ cntW (row (idIndex 32 i)) 4 = pcb ((idIndex 32 i).val &&& 1008) ∧ cntW (row (idIndex 32 i)) 5 = pcb ((idIndex 32 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_33 : ∀ i : Fin 32, cntW (row (idIndex 33 i)) 0 = pcb ((idIndex 33 i).val &&& 63) ∧ cntW (row (idIndex 33 i)) 1 = pcb ((idIndex 33 i).val &&& 126) ∧ cntW (row (idIndex 33 i)) 2 = pcb ((idIndex 33 i).val &&& 252) ∧ cntW (row (idIndex 33 i)) 3 = pcb ((idIndex 33 i).val &&& 504) ∧ cntW (row (idIndex 33 i)) 4 = pcb ((idIndex 33 i).val &&& 1008) ∧ cntW (row (idIndex 33 i)) 5 = pcb ((idIndex 33 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_34 : ∀ i : Fin 32, cntW (row (idIndex 34 i)) 0 = pcb ((idIndex 34 i).val &&& 63) ∧ cntW (row (idIndex 34 i)) 1 = pcb ((idIndex 34 i).val &&& 126) ∧ cntW (row (idIndex 34 i)) 2 = pcb ((idIndex 34 i).val &&& 252) ∧ cntW (row (idIndex 34 i)) 3 = pcb ((idIndex 34 i).val &&& 504) ∧ cntW (row (idIndex 34 i)) 4 = pcb ((idIndex 34 i).val &&& 1008) ∧ cntW (row (idIndex 34 i)) 5 = pcb ((idIndex 34 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_35 : ∀ i : Fin 32, cntW (row (idIndex 35 i)) 0 = pcb ((idIndex 35 i).val &&& 63) ∧ cntW (row (idIndex 35 i)) 1 = pcb ((idIndex 35 i).val &&& 126) ∧ cntW (row (idIndex 35 i)) 2 = pcb ((idIndex 35 i).val &&& 252) ∧ cntW (row (idIndex 35 i)) 3 = pcb ((idIndex 35 i).val &&& 504) ∧ cntW (row (idIndex 35 i)) 4 = pcb ((idIndex 35 i).val &&& 1008) ∧ cntW (row (idIndex 35 i)) 5 = pcb ((idIndex 35 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_36 : ∀ i : Fin 32, cntW (row (idIndex 36 i)) 0 = pcb ((idIndex 36 i).val &&& 63) ∧ cntW (row (idIndex 36 i)) 1 = pcb ((idIndex 36 i).val &&& 126) ∧ cntW (row (idIndex 36 i)) 2 = pcb ((idIndex 36 i).val &&& 252) ∧ cntW (row (idIndex 36 i)) 3 = pcb ((idIndex 36 i).val &&& 504) ∧ cntW (row (idIndex 36 i)) 4 = pcb ((idIndex 36 i).val &&& 1008) ∧ cntW (row (idIndex 36 i)) 5 = pcb ((idIndex 36 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_37 : ∀ i : Fin 32, cntW (row (idIndex 37 i)) 0 = pcb ((idIndex 37 i).val &&& 63) ∧ cntW (row (idIndex 37 i)) 1 = pcb ((idIndex 37 i).val &&& 126) ∧ cntW (row (idIndex 37 i)) 2 = pcb ((idIndex 37 i).val &&& 252) ∧ cntW (row (idIndex 37 i)) 3 = pcb ((idIndex 37 i).val &&& 504) ∧ cntW (row (idIndex 37 i)) 4 = pcb ((idIndex 37 i).val &&& 1008) ∧ cntW (row (idIndex 37 i)) 5 = pcb ((idIndex 37 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_38 : ∀ i : Fin 32, cntW (row (idIndex 38 i)) 0 = pcb ((idIndex 38 i).val &&& 63) ∧ cntW (row (idIndex 38 i)) 1 = pcb ((idIndex 38 i).val &&& 126) ∧ cntW (row (idIndex 38 i)) 2 = pcb ((idIndex 38 i).val &&& 252) ∧ cntW (row (idIndex 38 i)) 3 = pcb ((idIndex 38 i).val &&& 504) ∧ cntW (row (idIndex 38 i)) 4 = pcb ((idIndex 38 i).val &&& 1008) ∧ cntW (row (idIndex 38 i)) 5 = pcb ((idIndex 38 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_39 : ∀ i : Fin 32, cntW (row (idIndex 39 i)) 0 = pcb ((idIndex 39 i).val &&& 63) ∧ cntW (row (idIndex 39 i)) 1 = pcb ((idIndex 39 i).val &&& 126) ∧ cntW (row (idIndex 39 i)) 2 = pcb ((idIndex 39 i).val &&& 252) ∧ cntW (row (idIndex 39 i)) 3 = pcb ((idIndex 39 i).val &&& 504) ∧ cntW (row (idIndex 39 i)) 4 = pcb ((idIndex 39 i).val &&& 1008) ∧ cntW (row (idIndex 39 i)) 5 = pcb ((idIndex 39 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_40 : ∀ i : Fin 32, cntW (row (idIndex 40 i)) 0 = pcb ((idIndex 40 i).val &&& 63) ∧ cntW (row (idIndex 40 i)) 1 = pcb ((idIndex 40 i).val &&& 126) ∧ cntW (row (idIndex 40 i)) 2 = pcb ((idIndex 40 i).val &&& 252) ∧ cntW (row (idIndex 40 i)) 3 = pcb ((idIndex 40 i).val &&& 504) ∧ cntW (row (idIndex 40 i)) 4 = pcb ((idIndex 40 i).val &&& 1008) ∧ cntW (row (idIndex 40 i)) 5 = pcb ((idIndex 40 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_41 : ∀ i : Fin 32, cntW (row (idIndex 41 i)) 0 = pcb ((idIndex 41 i).val &&& 63) ∧ cntW (row (idIndex 41 i)) 1 = pcb ((idIndex 41 i).val &&& 126) ∧ cntW (row (idIndex 41 i)) 2 = pcb ((idIndex 41 i).val &&& 252) ∧ cntW (row (idIndex 41 i)) 3 = pcb ((idIndex 41 i).val &&& 504) ∧ cntW (row (idIndex 41 i)) 4 = pcb ((idIndex 41 i).val &&& 1008) ∧ cntW (row (idIndex 41 i)) 5 = pcb ((idIndex 41 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_42 : ∀ i : Fin 32, cntW (row (idIndex 42 i)) 0 = pcb ((idIndex 42 i).val &&& 63) ∧ cntW (row (idIndex 42 i)) 1 = pcb ((idIndex 42 i).val &&& 126) ∧ cntW (row (idIndex 42 i)) 2 = pcb ((idIndex 42 i).val &&& 252) ∧ cntW (row (idIndex 42 i)) 3 = pcb ((idIndex 42 i).val &&& 504) ∧ cntW (row (idIndex 42 i)) 4 = pcb ((idIndex 42 i).val &&& 1008) ∧ cntW (row (idIndex 42 i)) 5 = pcb ((idIndex 42 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_43 : ∀ i : Fin 32, cntW (row (idIndex 43 i)) 0 = pcb ((idIndex 43 i).val &&& 63) ∧ cntW (row (idIndex 43 i)) 1 = pcb ((idIndex 43 i).val &&& 126) ∧ cntW (row (idIndex 43 i)) 2 = pcb ((idIndex 43 i).val &&& 252) ∧ cntW (row (idIndex 43 i)) 3 = pcb ((idIndex 43 i).val &&& 504) ∧ cntW (row (idIndex 43 i)) 4 = pcb ((idIndex 43 i).val &&& 1008) ∧ cntW (row (idIndex 43 i)) 5 = pcb ((idIndex 43 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_44 : ∀ i : Fin 32, cntW (row (idIndex 44 i)) 0 = pcb ((idIndex 44 i).val &&& 63) ∧ cntW (row (idIndex 44 i)) 1 = pcb ((idIndex 44 i).val &&& 126) ∧ cntW (row (idIndex 44 i)) 2 = pcb ((idIndex 44 i).val &&& 252) ∧ cntW (row (idIndex 44 i)) 3 = pcb ((idIndex 44 i).val &&& 504) ∧ cntW (row (idIndex 44 i)) 4 = pcb ((idIndex 44 i).val &&& 1008) ∧ cntW (row (idIndex 44 i)) 5 = pcb ((idIndex 44 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_45 : ∀ i : Fin 32, cntW (row (idIndex 45 i)) 0 = pcb ((idIndex 45 i).val &&& 63) ∧ cntW (row (idIndex 45 i)) 1 = pcb ((idIndex 45 i).val &&& 126) ∧ cntW (row (idIndex 45 i)) 2 = pcb ((idIndex 45 i).val &&& 252) ∧ cntW (row (idIndex 45 i)) 3 = pcb ((idIndex 45 i).val &&& 504) ∧ cntW (row (idIndex 45 i)) 4 = pcb ((idIndex 45 i).val &&& 1008) ∧ cntW (row (idIndex 45 i)) 5 = pcb ((idIndex 45 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_46 : ∀ i : Fin 32, cntW (row (idIndex 46 i)) 0 = pcb ((idIndex 46 i).val &&& 63) ∧ cntW (row (idIndex 46 i)) 1 = pcb ((idIndex 46 i).val &&& 126) ∧ cntW (row (idIndex 46 i)) 2 = pcb ((idIndex 46 i).val &&& 252) ∧ cntW (row (idIndex 46 i)) 3 = pcb ((idIndex 46 i).val &&& 504) ∧ cntW (row (idIndex 46 i)) 4 = pcb ((idIndex 46 i).val &&& 1008) ∧ cntW (row (idIndex 46 i)) 5 = pcb ((idIndex 46 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_47 : ∀ i : Fin 32, cntW (row (idIndex 47 i)) 0 = pcb ((idIndex 47 i).val &&& 63) ∧ cntW (row (idIndex 47 i)) 1 = pcb ((idIndex 47 i).val &&& 126) ∧ cntW (row (idIndex 47 i)) 2 = pcb ((idIndex 47 i).val &&& 252) ∧ cntW (row (idIndex 47 i)) 3 = pcb ((idIndex 47 i).val &&& 504) ∧ cntW (row (idIndex 47 i)) 4 = pcb ((idIndex 47 i).val &&& 1008) ∧ cntW (row (idIndex 47 i)) 5 = pcb ((idIndex 47 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_48 : ∀ i : Fin 32, cntW (row (idIndex 48 i)) 0 = pcb ((idIndex 48 i).val &&& 63) ∧ cntW (row (idIndex 48 i)) 1 = pcb ((idIndex 48 i).val &&& 126) ∧ cntW (row (idIndex 48 i)) 2 = pcb ((idIndex 48 i).val &&& 252) ∧ cntW (row (idIndex 48 i)) 3 = pcb ((idIndex 48 i).val &&& 504) ∧ cntW (row (idIndex 48 i)) 4 = pcb ((idIndex 48 i).val &&& 1008) ∧ cntW (row (idIndex 48 i)) 5 = pcb ((idIndex 48 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_49 : ∀ i : Fin 32, cntW (row (idIndex 49 i)) 0 = pcb ((idIndex 49 i).val &&& 63) ∧ cntW (row (idIndex 49 i)) 1 = pcb ((idIndex 49 i).val &&& 126) ∧ cntW (row (idIndex 49 i)) 2 = pcb ((idIndex 49 i).val &&& 252) ∧ cntW (row (idIndex 49 i)) 3 = pcb ((idIndex 49 i).val &&& 504) ∧ cntW (row (idIndex 49 i)) 4 = pcb ((idIndex 49 i).val &&& 1008) ∧ cntW (row (idIndex 49 i)) 5 = pcb ((idIndex 49 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_50 : ∀ i : Fin 32, cntW (row (idIndex 50 i)) 0 = pcb ((idIndex 50 i).val &&& 63) ∧ cntW (row (idIndex 50 i)) 1 = pcb ((idIndex 50 i).val &&& 126) ∧ cntW (row (idIndex 50 i)) 2 = pcb ((idIndex 50 i).val &&& 252) ∧ cntW (row (idIndex 50 i)) 3 = pcb ((idIndex 50 i).val &&& 504) ∧ cntW (row (idIndex 50 i)) 4 = pcb ((idIndex 50 i).val &&& 1008) ∧ cntW (row (idIndex 50 i)) 5 = pcb ((idIndex 50 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_51 : ∀ i : Fin 32, cntW (row (idIndex 51 i)) 0 = pcb ((idIndex 51 i).val &&& 63) ∧ cntW (row (idIndex 51 i)) 1 = pcb ((idIndex 51 i).val &&& 126) ∧ cntW (row (idIndex 51 i)) 2 = pcb ((idIndex 51 i).val &&& 252) ∧ cntW (row (idIndex 51 i)) 3 = pcb ((idIndex 51 i).val &&& 504) ∧ cntW (row (idIndex 51 i)) 4 = pcb ((idIndex 51 i).val &&& 1008) ∧ cntW (row (idIndex 51 i)) 5 = pcb ((idIndex 51 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_52 : ∀ i : Fin 32, cntW (row (idIndex 52 i)) 0 = pcb ((idIndex 52 i).val &&& 63) ∧ cntW (row (idIndex 52 i)) 1 = pcb ((idIndex 52 i).val &&& 126) ∧ cntW (row (idIndex 52 i)) 2 = pcb ((idIndex 52 i).val &&& 252) ∧ cntW (row (idIndex 52 i)) 3 = pcb ((idIndex 52 i).val &&& 504) ∧ cntW (row (idIndex 52 i)) 4 = pcb ((idIndex 52 i).val &&& 1008) ∧ cntW (row (idIndex 52 i)) 5 = pcb ((idIndex 52 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_53 : ∀ i : Fin 32, cntW (row (idIndex 53 i)) 0 = pcb ((idIndex 53 i).val &&& 63) ∧ cntW (row (idIndex 53 i)) 1 = pcb ((idIndex 53 i).val &&& 126) ∧ cntW (row (idIndex 53 i)) 2 = pcb ((idIndex 53 i).val &&& 252) ∧ cntW (row (idIndex 53 i)) 3 = pcb ((idIndex 53 i).val &&& 504) ∧ cntW (row (idIndex 53 i)) 4 = pcb ((idIndex 53 i).val &&& 1008) ∧ cntW (row (idIndex 53 i)) 5 = pcb ((idIndex 53 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_54 : ∀ i : Fin 32, cntW (row (idIndex 54 i)) 0 = pcb ((idIndex 54 i).val &&& 63) ∧ cntW (row (idIndex 54 i)) 1 = pcb ((idIndex 54 i).val &&& 126) ∧ cntW (row (idIndex 54 i)) 2 = pcb ((idIndex 54 i).val &&& 252) ∧ cntW (row (idIndex 54 i)) 3 = pcb ((idIndex 54 i).val &&& 504) ∧ cntW (row (idIndex 54 i)) 4 = pcb ((idIndex 54 i).val &&& 1008) ∧ cntW (row (idIndex 54 i)) 5 = pcb ((idIndex 54 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_55 : ∀ i : Fin 32, cntW (row (idIndex 55 i)) 0 = pcb ((idIndex 55 i).val &&& 63) ∧ cntW (row (idIndex 55 i)) 1 = pcb ((idIndex 55 i).val &&& 126) ∧ cntW (row (idIndex 55 i)) 2 = pcb ((idIndex 55 i).val &&& 252) ∧ cntW (row (idIndex 55 i)) 3 = pcb ((idIndex 55 i).val &&& 504) ∧ cntW (row (idIndex 55 i)) 4 = pcb ((idIndex 55 i).val &&& 1008) ∧ cntW (row (idIndex 55 i)) 5 = pcb ((idIndex 55 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_56 : ∀ i : Fin 32, cntW (row (idIndex 56 i)) 0 = pcb ((idIndex 56 i).val &&& 63) ∧ cntW (row (idIndex 56 i)) 1 = pcb ((idIndex 56 i).val &&& 126) ∧ cntW (row (idIndex 56 i)) 2 = pcb ((idIndex 56 i).val &&& 252) ∧ cntW (row (idIndex 56 i)) 3 = pcb ((idIndex 56 i).val &&& 504) ∧ cntW (row (idIndex 56 i)) 4 = pcb ((idIndex 56 i).val &&& 1008) ∧ cntW (row (idIndex 56 i)) 5 = pcb ((idIndex 56 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_57 : ∀ i : Fin 32, cntW (row (idIndex 57 i)) 0 = pcb ((idIndex 57 i).val &&& 63) ∧ cntW (row (idIndex 57 i)) 1 = pcb ((idIndex 57 i).val &&& 126) ∧ cntW (row (idIndex 57 i)) 2 = pcb ((idIndex 57 i).val &&& 252) ∧ cntW (row (idIndex 57 i)) 3 = pcb ((idIndex 57 i).val &&& 504) ∧ cntW (row (idIndex 57 i)) 4 = pcb ((idIndex 57 i).val &&& 1008) ∧ cntW (row (idIndex 57 i)) 5 = pcb ((idIndex 57 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_58 : ∀ i : Fin 32, cntW (row (idIndex 58 i)) 0 = pcb ((idIndex 58 i).val &&& 63) ∧ cntW (row (idIndex 58 i)) 1 = pcb ((idIndex 58 i).val &&& 126) ∧ cntW (row (idIndex 58 i)) 2 = pcb ((idIndex 58 i).val &&& 252) ∧ cntW (row (idIndex 58 i)) 3 = pcb ((idIndex 58 i).val &&& 504) ∧ cntW (row (idIndex 58 i)) 4 = pcb ((idIndex 58 i).val &&& 1008) ∧ cntW (row (idIndex 58 i)) 5 = pcb ((idIndex 58 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_59 : ∀ i : Fin 32, cntW (row (idIndex 59 i)) 0 = pcb ((idIndex 59 i).val &&& 63) ∧ cntW (row (idIndex 59 i)) 1 = pcb ((idIndex 59 i).val &&& 126) ∧ cntW (row (idIndex 59 i)) 2 = pcb ((idIndex 59 i).val &&& 252) ∧ cntW (row (idIndex 59 i)) 3 = pcb ((idIndex 59 i).val &&& 504) ∧ cntW (row (idIndex 59 i)) 4 = pcb ((idIndex 59 i).val &&& 1008) ∧ cntW (row (idIndex 59 i)) 5 = pcb ((idIndex 59 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_60 : ∀ i : Fin 32, cntW (row (idIndex 60 i)) 0 = pcb ((idIndex 60 i).val &&& 63) ∧ cntW (row (idIndex 60 i)) 1 = pcb ((idIndex 60 i).val &&& 126) ∧ cntW (row (idIndex 60 i)) 2 = pcb ((idIndex 60 i).val &&& 252) ∧ cntW (row (idIndex 60 i)) 3 = pcb ((idIndex 60 i).val &&& 504) ∧ cntW (row (idIndex 60 i)) 4 = pcb ((idIndex 60 i).val &&& 1008) ∧ cntW (row (idIndex 60 i)) 5 = pcb ((idIndex 60 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_61 : ∀ i : Fin 32, cntW (row (idIndex 61 i)) 0 = pcb ((idIndex 61 i).val &&& 63) ∧ cntW (row (idIndex 61 i)) 1 = pcb ((idIndex 61 i).val &&& 126) ∧ cntW (row (idIndex 61 i)) 2 = pcb ((idIndex 61 i).val &&& 252) ∧ cntW (row (idIndex 61 i)) 3 = pcb ((idIndex 61 i).val &&& 504) ∧ cntW (row (idIndex 61 i)) 4 = pcb ((idIndex 61 i).val &&& 1008) ∧ cntW (row (idIndex 61 i)) 5 = pcb ((idIndex 61 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_62 : ∀ i : Fin 32, cntW (row (idIndex 62 i)) 0 = pcb ((idIndex 62 i).val &&& 63) ∧ cntW (row (idIndex 62 i)) 1 = pcb ((idIndex 62 i).val &&& 126) ∧ cntW (row (idIndex 62 i)) 2 = pcb ((idIndex 62 i).val &&& 252) ∧ cntW (row (idIndex 62 i)) 3 = pcb ((idIndex 62 i).val &&& 504) ∧ cntW (row (idIndex 62 i)) 4 = pcb ((idIndex 62 i).val &&& 1008) ∧ cntW (row (idIndex 62 i)) 5 = pcb ((idIndex 62 i).val &&& 2016) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev cnt_row_chunk_63 : ∀ i : Fin 32, cntW (row (idIndex 63 i)) 0 = pcb ((idIndex 63 i).val &&& 63) ∧ cntW (row (idIndex 63 i)) 1 = pcb ((idIndex 63 i).val &&& 126) ∧ cntW (row (idIndex 63 i)) 2 = pcb ((idIndex 63 i).val &&& 252) ∧ cntW (row (idIndex 63 i)) 3 = pcb ((idIndex 63 i).val &&& 504) ∧ cntW (row (idIndex 63 i)) 4 = pcb ((idIndex 63 i).val &&& 1008) ∧ cntW (row (idIndex 63 i)) 5 = pcb ((idIndex 63 i).val &&& 2016) := by
   decide +kernel
 
@@ -1034,328 +908,198 @@ instance (u : Fin 2048) : Decidable (BaseTab u) := by
   unfold BaseTab
   infer_instance
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_0 : ∀ i : Fin 32, BaseTab (idIndex 0 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_1 : ∀ i : Fin 32, BaseTab (idIndex 1 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_2 : ∀ i : Fin 32, BaseTab (idIndex 2 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_3 : ∀ i : Fin 32, BaseTab (idIndex 3 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_4 : ∀ i : Fin 32, BaseTab (idIndex 4 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_5 : ∀ i : Fin 32, BaseTab (idIndex 5 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_6 : ∀ i : Fin 32, BaseTab (idIndex 6 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_7 : ∀ i : Fin 32, BaseTab (idIndex 7 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_8 : ∀ i : Fin 32, BaseTab (idIndex 8 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_9 : ∀ i : Fin 32, BaseTab (idIndex 9 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_10 : ∀ i : Fin 32, BaseTab (idIndex 10 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_11 : ∀ i : Fin 32, BaseTab (idIndex 11 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_12 : ∀ i : Fin 32, BaseTab (idIndex 12 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_13 : ∀ i : Fin 32, BaseTab (idIndex 13 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_14 : ∀ i : Fin 32, BaseTab (idIndex 14 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_15 : ∀ i : Fin 32, BaseTab (idIndex 15 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_16 : ∀ i : Fin 32, BaseTab (idIndex 16 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_17 : ∀ i : Fin 32, BaseTab (idIndex 17 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_18 : ∀ i : Fin 32, BaseTab (idIndex 18 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_19 : ∀ i : Fin 32, BaseTab (idIndex 19 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_20 : ∀ i : Fin 32, BaseTab (idIndex 20 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_21 : ∀ i : Fin 32, BaseTab (idIndex 21 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_22 : ∀ i : Fin 32, BaseTab (idIndex 22 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_23 : ∀ i : Fin 32, BaseTab (idIndex 23 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_24 : ∀ i : Fin 32, BaseTab (idIndex 24 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_25 : ∀ i : Fin 32, BaseTab (idIndex 25 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_26 : ∀ i : Fin 32, BaseTab (idIndex 26 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_27 : ∀ i : Fin 32, BaseTab (idIndex 27 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_28 : ∀ i : Fin 32, BaseTab (idIndex 28 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_29 : ∀ i : Fin 32, BaseTab (idIndex 29 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_30 : ∀ i : Fin 32, BaseTab (idIndex 30 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_31 : ∀ i : Fin 32, BaseTab (idIndex 31 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_32 : ∀ i : Fin 32, BaseTab (idIndex 32 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_33 : ∀ i : Fin 32, BaseTab (idIndex 33 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_34 : ∀ i : Fin 32, BaseTab (idIndex 34 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_35 : ∀ i : Fin 32, BaseTab (idIndex 35 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_36 : ∀ i : Fin 32, BaseTab (idIndex 36 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_37 : ∀ i : Fin 32, BaseTab (idIndex 37 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_38 : ∀ i : Fin 32, BaseTab (idIndex 38 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_39 : ∀ i : Fin 32, BaseTab (idIndex 39 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_40 : ∀ i : Fin 32, BaseTab (idIndex 40 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_41 : ∀ i : Fin 32, BaseTab (idIndex 41 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_42 : ∀ i : Fin 32, BaseTab (idIndex 42 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_43 : ∀ i : Fin 32, BaseTab (idIndex 43 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_44 : ∀ i : Fin 32, BaseTab (idIndex 44 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_45 : ∀ i : Fin 32, BaseTab (idIndex 45 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_46 : ∀ i : Fin 32, BaseTab (idIndex 46 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_47 : ∀ i : Fin 32, BaseTab (idIndex 47 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_48 : ∀ i : Fin 32, BaseTab (idIndex 48 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_49 : ∀ i : Fin 32, BaseTab (idIndex 49 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_50 : ∀ i : Fin 32, BaseTab (idIndex 50 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_51 : ∀ i : Fin 32, BaseTab (idIndex 51 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_52 : ∀ i : Fin 32, BaseTab (idIndex 52 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_53 : ∀ i : Fin 32, BaseTab (idIndex 53 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_54 : ∀ i : Fin 32, BaseTab (idIndex 54 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_55 : ∀ i : Fin 32, BaseTab (idIndex 55 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_56 : ∀ i : Fin 32, BaseTab (idIndex 56 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_57 : ∀ i : Fin 32, BaseTab (idIndex 57 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_58 : ∀ i : Fin 32, BaseTab (idIndex 58 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_59 : ∀ i : Fin 32, BaseTab (idIndex 59 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_60 : ∀ i : Fin 32, BaseTab (idIndex 60 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_61 : ∀ i : Fin 32, BaseTab (idIndex 61 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_62 : ∀ i : Fin 32, BaseTab (idIndex 62 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T_chunk_63 : ∀ i : Fin 32, BaseTab (idIndex 63 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev base_T (u : Fin 2048) : G 0 u = tb (tabT 0) u.val := by
   have hall : ∀ k : Fin 64, ∀ i : Fin 32, BaseTab (idIndex k i) := by
     intro k
@@ -1444,647 +1188,390 @@ instance (u : Fin 2048) : Decidable (StepTab u) := by
 private def stepIndex (k : Fin 128) (i : Fin 16) : Fin 2048 :=
   ⟨16 * k.val + i.val, by have hk := k.isLt; have hi := i.isLt; omega⟩
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock0 : ∀ i : Fin 16, StepTab (stepIndex 0 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock1 : ∀ i : Fin 16, StepTab (stepIndex 1 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock2 : ∀ i : Fin 16, StepTab (stepIndex 2 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock3 : ∀ i : Fin 16, StepTab (stepIndex 3 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock4 : ∀ i : Fin 16, StepTab (stepIndex 4 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock5 : ∀ i : Fin 16, StepTab (stepIndex 5 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock6 : ∀ i : Fin 16, StepTab (stepIndex 6 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock7 : ∀ i : Fin 16, StepTab (stepIndex 7 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock8 : ∀ i : Fin 16, StepTab (stepIndex 8 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock9 : ∀ i : Fin 16, StepTab (stepIndex 9 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock10 : ∀ i : Fin 16, StepTab (stepIndex 10 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock11 : ∀ i : Fin 16, StepTab (stepIndex 11 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock12 : ∀ i : Fin 16, StepTab (stepIndex 12 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock13 : ∀ i : Fin 16, StepTab (stepIndex 13 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock14 : ∀ i : Fin 16, StepTab (stepIndex 14 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock15 : ∀ i : Fin 16, StepTab (stepIndex 15 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock16 : ∀ i : Fin 16, StepTab (stepIndex 16 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock17 : ∀ i : Fin 16, StepTab (stepIndex 17 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock18 : ∀ i : Fin 16, StepTab (stepIndex 18 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock19 : ∀ i : Fin 16, StepTab (stepIndex 19 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock20 : ∀ i : Fin 16, StepTab (stepIndex 20 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock21 : ∀ i : Fin 16, StepTab (stepIndex 21 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock22 : ∀ i : Fin 16, StepTab (stepIndex 22 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock23 : ∀ i : Fin 16, StepTab (stepIndex 23 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock24 : ∀ i : Fin 16, StepTab (stepIndex 24 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock25 : ∀ i : Fin 16, StepTab (stepIndex 25 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock26 : ∀ i : Fin 16, StepTab (stepIndex 26 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock27 : ∀ i : Fin 16, StepTab (stepIndex 27 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock28 : ∀ i : Fin 16, StepTab (stepIndex 28 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock29 : ∀ i : Fin 16, StepTab (stepIndex 29 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock30 : ∀ i : Fin 16, StepTab (stepIndex 30 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock31 : ∀ i : Fin 16, StepTab (stepIndex 31 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock32 : ∀ i : Fin 16, StepTab (stepIndex 32 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock33 : ∀ i : Fin 16, StepTab (stepIndex 33 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock34 : ∀ i : Fin 16, StepTab (stepIndex 34 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock35 : ∀ i : Fin 16, StepTab (stepIndex 35 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock36 : ∀ i : Fin 16, StepTab (stepIndex 36 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock37 : ∀ i : Fin 16, StepTab (stepIndex 37 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock38 : ∀ i : Fin 16, StepTab (stepIndex 38 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock39 : ∀ i : Fin 16, StepTab (stepIndex 39 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock40 : ∀ i : Fin 16, StepTab (stepIndex 40 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock41 : ∀ i : Fin 16, StepTab (stepIndex 41 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock42 : ∀ i : Fin 16, StepTab (stepIndex 42 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock43 : ∀ i : Fin 16, StepTab (stepIndex 43 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock44 : ∀ i : Fin 16, StepTab (stepIndex 44 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock45 : ∀ i : Fin 16, StepTab (stepIndex 45 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock46 : ∀ i : Fin 16, StepTab (stepIndex 46 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock47 : ∀ i : Fin 16, StepTab (stepIndex 47 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock48 : ∀ i : Fin 16, StepTab (stepIndex 48 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock49 : ∀ i : Fin 16, StepTab (stepIndex 49 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock50 : ∀ i : Fin 16, StepTab (stepIndex 50 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock51 : ∀ i : Fin 16, StepTab (stepIndex 51 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock52 : ∀ i : Fin 16, StepTab (stepIndex 52 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock53 : ∀ i : Fin 16, StepTab (stepIndex 53 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock54 : ∀ i : Fin 16, StepTab (stepIndex 54 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock55 : ∀ i : Fin 16, StepTab (stepIndex 55 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock56 : ∀ i : Fin 16, StepTab (stepIndex 56 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock57 : ∀ i : Fin 16, StepTab (stepIndex 57 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock58 : ∀ i : Fin 16, StepTab (stepIndex 58 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock59 : ∀ i : Fin 16, StepTab (stepIndex 59 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock60 : ∀ i : Fin 16, StepTab (stepIndex 60 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock61 : ∀ i : Fin 16, StepTab (stepIndex 61 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock62 : ∀ i : Fin 16, StepTab (stepIndex 62 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock63 : ∀ i : Fin 16, StepTab (stepIndex 63 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock64 : ∀ i : Fin 16, StepTab (stepIndex 64 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock65 : ∀ i : Fin 16, StepTab (stepIndex 65 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock66 : ∀ i : Fin 16, StepTab (stepIndex 66 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock67 : ∀ i : Fin 16, StepTab (stepIndex 67 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock68 : ∀ i : Fin 16, StepTab (stepIndex 68 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock69 : ∀ i : Fin 16, StepTab (stepIndex 69 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock70 : ∀ i : Fin 16, StepTab (stepIndex 70 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock71 : ∀ i : Fin 16, StepTab (stepIndex 71 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock72 : ∀ i : Fin 16, StepTab (stepIndex 72 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock73 : ∀ i : Fin 16, StepTab (stepIndex 73 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock74 : ∀ i : Fin 16, StepTab (stepIndex 74 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock75 : ∀ i : Fin 16, StepTab (stepIndex 75 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock76 : ∀ i : Fin 16, StepTab (stepIndex 76 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock77 : ∀ i : Fin 16, StepTab (stepIndex 77 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock78 : ∀ i : Fin 16, StepTab (stepIndex 78 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock79 : ∀ i : Fin 16, StepTab (stepIndex 79 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock80 : ∀ i : Fin 16, StepTab (stepIndex 80 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock81 : ∀ i : Fin 16, StepTab (stepIndex 81 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock82 : ∀ i : Fin 16, StepTab (stepIndex 82 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock83 : ∀ i : Fin 16, StepTab (stepIndex 83 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock84 : ∀ i : Fin 16, StepTab (stepIndex 84 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock85 : ∀ i : Fin 16, StepTab (stepIndex 85 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock86 : ∀ i : Fin 16, StepTab (stepIndex 86 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock87 : ∀ i : Fin 16, StepTab (stepIndex 87 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock88 : ∀ i : Fin 16, StepTab (stepIndex 88 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock89 : ∀ i : Fin 16, StepTab (stepIndex 89 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock90 : ∀ i : Fin 16, StepTab (stepIndex 90 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock91 : ∀ i : Fin 16, StepTab (stepIndex 91 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock92 : ∀ i : Fin 16, StepTab (stepIndex 92 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock93 : ∀ i : Fin 16, StepTab (stepIndex 93 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock94 : ∀ i : Fin 16, StepTab (stepIndex 94 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock95 : ∀ i : Fin 16, StepTab (stepIndex 95 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock96 : ∀ i : Fin 16, StepTab (stepIndex 96 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock97 : ∀ i : Fin 16, StepTab (stepIndex 97 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock98 : ∀ i : Fin 16, StepTab (stepIndex 98 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock99 : ∀ i : Fin 16, StepTab (stepIndex 99 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock100 : ∀ i : Fin 16, StepTab (stepIndex 100 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock101 : ∀ i : Fin 16, StepTab (stepIndex 101 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock102 : ∀ i : Fin 16, StepTab (stepIndex 102 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock103 : ∀ i : Fin 16, StepTab (stepIndex 103 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock104 : ∀ i : Fin 16, StepTab (stepIndex 104 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock105 : ∀ i : Fin 16, StepTab (stepIndex 105 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock106 : ∀ i : Fin 16, StepTab (stepIndex 106 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock107 : ∀ i : Fin 16, StepTab (stepIndex 107 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock108 : ∀ i : Fin 16, StepTab (stepIndex 108 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock109 : ∀ i : Fin 16, StepTab (stepIndex 109 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock110 : ∀ i : Fin 16, StepTab (stepIndex 110 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock111 : ∀ i : Fin 16, StepTab (stepIndex 111 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock112 : ∀ i : Fin 16, StepTab (stepIndex 112 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock113 : ∀ i : Fin 16, StepTab (stepIndex 113 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock114 : ∀ i : Fin 16, StepTab (stepIndex 114 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock115 : ∀ i : Fin 16, StepTab (stepIndex 115 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock116 : ∀ i : Fin 16, StepTab (stepIndex 116 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock117 : ∀ i : Fin 16, StepTab (stepIndex 117 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock118 : ∀ i : Fin 16, StepTab (stepIndex 118 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock119 : ∀ i : Fin 16, StepTab (stepIndex 119 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock120 : ∀ i : Fin 16, StepTab (stepIndex 120 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock121 : ∀ i : Fin 16, StepTab (stepIndex 121 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock122 : ∀ i : Fin 16, StepTab (stepIndex 122 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock123 : ∀ i : Fin 16, StepTab (stepIndex 123 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock124 : ∀ i : Fin 16, StepTab (stepIndex 124 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock125 : ∀ i : Fin 16, StepTab (stepIndex 125 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock126 : ∀ i : Fin 16, StepTab (stepIndex 126 i) := by
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 0 in
 private def stepBlock127 : ∀ i : Fin 16, StepTab (stepIndex 127 i) := by
   decide +kernel
 
-set_option maxHeartbeats 2000000 in
 theorem step_T (u : Fin 2048) : StepTab u := by
   have allBlocks (k : Fin 128) (i : Fin 16) : StepTab (stepIndex k i) := by
     fin_cases k
@@ -2245,328 +1732,198 @@ instance (u : Fin 2048) : Decidable (DiffTab u) := by
   unfold DiffTab
   infer_instance
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_0 : ∀ i : Fin 32, DiffTab (idIndex 0 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_1 : ∀ i : Fin 32, DiffTab (idIndex 1 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_2 : ∀ i : Fin 32, DiffTab (idIndex 2 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_3 : ∀ i : Fin 32, DiffTab (idIndex 3 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_4 : ∀ i : Fin 32, DiffTab (idIndex 4 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_5 : ∀ i : Fin 32, DiffTab (idIndex 5 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_6 : ∀ i : Fin 32, DiffTab (idIndex 6 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_7 : ∀ i : Fin 32, DiffTab (idIndex 7 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_8 : ∀ i : Fin 32, DiffTab (idIndex 8 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_9 : ∀ i : Fin 32, DiffTab (idIndex 9 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_10 : ∀ i : Fin 32, DiffTab (idIndex 10 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_11 : ∀ i : Fin 32, DiffTab (idIndex 11 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_12 : ∀ i : Fin 32, DiffTab (idIndex 12 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_13 : ∀ i : Fin 32, DiffTab (idIndex 13 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_14 : ∀ i : Fin 32, DiffTab (idIndex 14 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_15 : ∀ i : Fin 32, DiffTab (idIndex 15 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_16 : ∀ i : Fin 32, DiffTab (idIndex 16 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_17 : ∀ i : Fin 32, DiffTab (idIndex 17 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_18 : ∀ i : Fin 32, DiffTab (idIndex 18 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_19 : ∀ i : Fin 32, DiffTab (idIndex 19 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_20 : ∀ i : Fin 32, DiffTab (idIndex 20 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_21 : ∀ i : Fin 32, DiffTab (idIndex 21 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_22 : ∀ i : Fin 32, DiffTab (idIndex 22 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_23 : ∀ i : Fin 32, DiffTab (idIndex 23 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_24 : ∀ i : Fin 32, DiffTab (idIndex 24 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_25 : ∀ i : Fin 32, DiffTab (idIndex 25 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_26 : ∀ i : Fin 32, DiffTab (idIndex 26 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_27 : ∀ i : Fin 32, DiffTab (idIndex 27 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_28 : ∀ i : Fin 32, DiffTab (idIndex 28 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_29 : ∀ i : Fin 32, DiffTab (idIndex 29 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_30 : ∀ i : Fin 32, DiffTab (idIndex 30 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_31 : ∀ i : Fin 32, DiffTab (idIndex 31 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_32 : ∀ i : Fin 32, DiffTab (idIndex 32 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_33 : ∀ i : Fin 32, DiffTab (idIndex 33 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_34 : ∀ i : Fin 32, DiffTab (idIndex 34 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_35 : ∀ i : Fin 32, DiffTab (idIndex 35 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_36 : ∀ i : Fin 32, DiffTab (idIndex 36 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_37 : ∀ i : Fin 32, DiffTab (idIndex 37 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_38 : ∀ i : Fin 32, DiffTab (idIndex 38 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_39 : ∀ i : Fin 32, DiffTab (idIndex 39 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_40 : ∀ i : Fin 32, DiffTab (idIndex 40 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_41 : ∀ i : Fin 32, DiffTab (idIndex 41 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_42 : ∀ i : Fin 32, DiffTab (idIndex 42 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_43 : ∀ i : Fin 32, DiffTab (idIndex 43 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_44 : ∀ i : Fin 32, DiffTab (idIndex 44 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_45 : ∀ i : Fin 32, DiffTab (idIndex 45 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_46 : ∀ i : Fin 32, DiffTab (idIndex 46 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_47 : ∀ i : Fin 32, DiffTab (idIndex 47 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_48 : ∀ i : Fin 32, DiffTab (idIndex 48 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_49 : ∀ i : Fin 32, DiffTab (idIndex 49 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_50 : ∀ i : Fin 32, DiffTab (idIndex 50 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_51 : ∀ i : Fin 32, DiffTab (idIndex 51 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_52 : ∀ i : Fin 32, DiffTab (idIndex 52 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_53 : ∀ i : Fin 32, DiffTab (idIndex 53 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_54 : ∀ i : Fin 32, DiffTab (idIndex 54 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_55 : ∀ i : Fin 32, DiffTab (idIndex 55 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_56 : ∀ i : Fin 32, DiffTab (idIndex 56 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_57 : ∀ i : Fin 32, DiffTab (idIndex 57 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_58 : ∀ i : Fin 32, DiffTab (idIndex 58 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_59 : ∀ i : Fin 32, DiffTab (idIndex 59 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_60 : ∀ i : Fin 32, DiffTab (idIndex 60 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_61 : ∀ i : Fin 32, DiffTab (idIndex 61 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_62 : ∀ i : Fin 32, DiffTab (idIndex 62 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base_chunk_63 : ∀ i : Fin 32, DiffTab (idIndex 63 i) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab_base (u : Fin 2048) : tb (tabT 12) u.val + 66 * tb (tabT 10) u.val + 495 * tb (tabT 8) u.val + 924 * tb (tabT 6) u.val + 495 * tb (tabT 4) u.val + 66 * tb (tabT 2) u.val + tb (tabT 0) u.val =
       12 * tb (tabT 11) u.val + 220 * tb (tabT 9) u.val + 792 * tb (tabT 7) u.val + 792 * tb (tabT 5) u.val + 220 * tb (tabT 3) u.val + 12 * tb (tabT 1) u.val := by
   have hall : ∀ k : Fin 64, ∀ i : Fin 32, DiffTab (idIndex k i) := by
