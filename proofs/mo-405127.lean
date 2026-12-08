@@ -17,19 +17,19 @@ lemma ψ_inj : Function.Injective (ψ ρ) := fun _ _ h =>
 
 lemma ψ_iSup {ι : Sort*} (N : ι → Submodule (MonoidAlgebra k G) ρ.asModule) :
     ψ ρ (⨆ i, N i) = ⨆ i, ψ ρ (N i) := by
-  simp only [ψ, Submodule.restrictScalars_iSup, OrderIso.map_iSup]
+  simp [ψ]
 
 lemma ψ_inf (a b : Submodule (MonoidAlgebra k G) ρ.asModule) : ψ ρ (a ⊓ b) = ψ ρ a ⊓ ψ ρ b := by
-  simp only [ψ, Submodule.restrictScalars_inf, OrderIso.map_inf]
+  simp [ψ]
 
 lemma ψ_sup (a b : Submodule (MonoidAlgebra k G) ρ.asModule) : ψ ρ (a ⊔ b) = ψ ρ a ⊔ ψ ρ b := by
-  simp only [ψ, Submodule.restrictScalars_sup, OrderIso.map_sup]
+  simp [ψ]
 
 lemma ψ_bot : ψ ρ ⊥ = ⊥ := by
-  simp only [ψ, Submodule.restrictScalars_bot, OrderIso.map_bot]
+  simp [ψ]
 
 lemma ψ_top : ψ ρ ⊤ = ⊤ := by
-  simp only [ψ, Submodule.restrictScalars_top, OrderIso.map_top]
+  simp [ψ]
 
 lemma ψ_eq (N : Submodule (MonoidAlgebra k G) ρ.asModule) :
     ψ ρ N = ((ρ.mapSubmodule.symm N : ρ.invtSubmodule) : Submodule k V) := by
@@ -38,19 +38,10 @@ lemma ψ_eq (N : Submodule (MonoidAlgebra k G) ρ.asModule) :
 
 lemma ψ_subrep (N : Submodule (MonoidAlgebra k G) ρ.asModule) : IsSubrep ρ (ψ ρ N) := by
   rw [ψ_eq]
-  intro g v hv
-  have h := (ρ.mem_invtSubmodule.1 (ρ.mapSubmodule.symm N).2 g)
-  rw [Module.End.mem_invtSubmodule] at h
-  exact h hv
+  exact fun g v hv => (ρ.mem_invtSubmodule.1 (ρ.mapSubmodule.symm N).2 g) hv
 
 lemma ψ_surj (W : Submodule k V) (hW : IsSubrep ρ W) : ∃ N, ψ ρ N = W := by
-  have hm : W ∈ ρ.invtSubmodule := by
-    rw [Representation.mem_invtSubmodule]
-    intro g
-    rw [Module.End.mem_invtSubmodule]
-    intro v hv
-    exact hW g v hv
-  refine ⟨ρ.mapSubmodule ⟨W, hm⟩, ?_⟩
+  refine ⟨ρ.mapSubmodule ⟨W, ρ.mem_invtSubmodule.2 fun g v hv => hW g v hv⟩, ?_⟩
   rw [ψ_eq, OrderIso.symm_apply_apply]
 
 lemma ψ_isCompl {a b : Submodule (MonoidAlgebra k G) ρ.asModule} :

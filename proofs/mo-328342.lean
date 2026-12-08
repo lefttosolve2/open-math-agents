@@ -9,103 +9,54 @@ theorem bounds_iff (cs : List (ℚ × ℚ)) (t : ℝ) :
   constructor
   · intro H
     refine ⟨?_, ?_, ?_⟩
-    · unfold feasible
-      rw [List.all_eq_true]
+    · simp only [feasible, List.all_eq_true, decide_eq_true_eq]
       intro c hc
-      simp only [decide_eq_true_eq]
       by_cases h0 : c.1 = 0
-      · right
-        have := H c hc
-        rw [h0, Rat.cast_zero, zero_mul] at this
-        exact_mod_cast this
+      · have := H c hc
+        rw [h0] at this
+        exact Or.inr (by simpa using this)
       · exact Or.inl h0
     · intro l hl
-      unfold lower at hl
-      rw [List.mem_filterMap] at hl
-      obtain ⟨⟨s, r⟩, hc, hcl⟩ := hl
-      simp only at hcl
-      split_ifs at hcl with hs
-      cases hcl
-      have h1 := H (s, r) hc
-      simp only at h1
+      simp [lower] at hl
+      obtain ⟨s, r, hc, hs, rfl⟩ := hl
+      have h1 : (s : ℝ) * t ≤ r := H (s, r) hc
       have hs' : (s : ℝ) < 0 := by exact_mod_cast hs
       push_cast
       rw [div_le_iff_of_neg hs']
       linarith
     · intro h hh
-      unfold upper at hh
-      rw [List.mem_filterMap] at hh
-      obtain ⟨⟨s, r⟩, hc, hch⟩ := hh
-      simp only at hch
-      split_ifs at hch with hs
-      cases hch
-      have h1 := H (s, r) hc
-      simp only at h1
+      simp [upper] at hh
+      obtain ⟨s, r, hc, hs, rfl⟩ := hh
+      have h1 : (s : ℝ) * t ≤ r := H (s, r) hc
       have hs' : (0 : ℝ) < s := by exact_mod_cast hs
       push_cast
       rw [le_div_iff₀ hs']
       linarith
   · rintro ⟨hf, hl, hu⟩ ⟨s, r⟩ hc
     simp only
-    rcases lt_trichotomy s 0 with hs | hs | hs
-    · have := hl (r / s) (by
-        unfold lower
-        rw [List.mem_filterMap]
-        exact ⟨(s, r), hc, by simp [hs]⟩)
+    rcases lt_trichotomy s 0 with hs | rfl | hs
+    · have := hl (r / s) (List.mem_filterMap.2 ⟨(s, r), hc, by simp [hs]⟩)
       have hs' : (s : ℝ) < 0 := by exact_mod_cast hs
       push_cast at this
       rw [div_le_iff_of_neg hs'] at this
       linarith
-    · unfold feasible at hf
-      rw [List.all_eq_true] at hf
-      have := hf (s, r) hc
-      simp only [decide_eq_true_eq] at this
-      rcases this with h | h
-      · exact absurd hs h
-      · rw [hs, Rat.cast_zero, zero_mul]
-        exact_mod_cast h
-    · have := hu (r / s) (by
-        unfold upper
-        rw [List.mem_filterMap]
-        exact ⟨(s, r), hc, by simp [hs]⟩)
+    · simpa [feasible] using List.all_eq_true.1 hf _ hc
+    · have := hu (r / s) (List.mem_filterMap.2 ⟨(s, r), hc, by simp [hs]⟩)
       have hs' : (0 : ℝ) < s := by exact_mod_cast hs
       push_cast at this
       rw [le_div_iff₀ hs'] at this
       linarith
 
 theorem key {n : ℕ} (m : Fin n → Term) (i j : Fin n)
-    (hb : ((m i).u : ℚ) - (m j).u = 0 → ((m i).v : ℚ) - (m j).v ≠ 0) (t : ℝ) (k : Fin n) :
-    ∃ c ∈ constraints m i j,
-      value (m k) (chart ((m i).u - (m j).u) ((m i).v - (m j).v) ((m j).c - (m i).c) t) -
-        value (m i) (chart ((m i).u - (m j).u) ((m i).v - (m j).v) ((m j).c - (m i).c) t) =
-        (c.1 : ℝ) * t - c.2 := by
-  refine ⟨_, List.mem_map.mpr ⟨k, List.mem_finRange k, rfl⟩, ?_⟩
-  simp only [value, chart]
-  split_ifs with ha
-  · have hb' := hb ha
-    have hb'' : ((m i).v : ℝ) - (m j).v ≠ 0 := by exact_mod_cast hb'
-    push_cast
-    field_simp
-    ring
-  · have ha' : ((m i).u : ℝ) - (m j).u ≠ 0 := by exact_mod_cast ha
-    push_cast
-    field_simp
-    ring
-
-theorem key' {n : ℕ} (m : Fin n → Term) (i j : Fin n)
     (hb : ((m i).u : ℚ) - (m j).u = 0 → ((m i).v : ℚ) - (m j).v ≠ 0) (t : ℝ) :
-    ∀ c ∈ constraints m i j, ∃ k : Fin n,
+    ∃ f : Fin n → ℚ × ℚ, constraints m i j = (List.finRange n).map f ∧ ∀ k,
       value (m k) (chart ((m i).u - (m j).u) ((m i).v - (m j).v) ((m j).c - (m i).c) t) -
         value (m i) (chart ((m i).u - (m j).u) ((m i).v - (m j).v) ((m j).c - (m i).c) t) =
-        (c.1 : ℝ) * t - c.2 := by
-  intro c hc
-  unfold constraints at hc
-  obtain ⟨k, -, rfl⟩ := List.mem_map.mp hc
-  refine ⟨k, ?_⟩
+        ((f k).1 : ℝ) * t - (f k).2 := by
+  refine ⟨_, rfl, fun k => ?_⟩
   simp only [value, chart]
   split_ifs with ha
-  · have hb' := hb ha
-    have hb'' : ((m i).v : ℝ) - (m j).v ≠ 0 := by exact_mod_cast hb'
+  · have hb'' : ((m i).v : ℝ) - (m j).v ≠ 0 := by exact_mod_cast hb ha
     push_cast
     field_simp
     ring
@@ -120,8 +71,7 @@ theorem on_line {n : ℕ} (m : Fin n → Term) (i j : Fin n)
       value (m j) (chart ((m i).u - (m j).u) ((m i).v - (m j).v) ((m j).c - (m i).c) t) := by
   simp only [value, chart]
   split_ifs with ha
-  · have hb' := hb ha
-    have hb'' : ((m i).v : ℝ) - (m j).v ≠ 0 := by exact_mod_cast hb'
+  · have hb'' : ((m i).v : ℝ) - (m j).v ≠ 0 := by exact_mod_cast hb ha
     have ha' : ((m i).u : ℝ) - (m j).u = 0 := by exact_mod_cast ha
     push_cast
     field_simp
@@ -149,13 +99,12 @@ theorem OMA.solution : type_of% @OMA.S_mo_328342.main := by
     refine ⟨i, j, hij, ?_⟩
     simp only
     have hbij := hb i j hij
-    -- the parameter
-    set A : ℚ := (m i).u - (m j).u with hA
-    set Bq : ℚ := (m i).v - (m j).v with hB
-    set D : ℚ := (m j).c - (m i).c with hD
+    set A : ℚ := (m i).u - (m j).u
+    set Bq : ℚ := (m i).v - (m j).v
+    set D : ℚ := (m j).c - (m i).c
     have hline : (A : ℝ) * p.1 + (Bq : ℝ) * p.2 = D := by
       simp only [value] at heq
-      rw [hA, hB, hD]
+      simp only [A, Bq, D]
       push_cast
       linarith
     have hp : ∃ t : ℝ, p = chart A Bq D t := by
@@ -179,17 +128,21 @@ theorem OMA.solution : type_of% @OMA.S_mo_328342.main := by
           linarith
         · rfl
     obtain ⟨t, rfl⟩ := hp
+    obtain ⟨f, hfc, hk⟩ := key m i j hbij t
     refine (bounds_iff _ t).mp ?_ |>.elim (fun hf hr => ⟨hf, t, hr.1, hr.2, rfl⟩)
-    intro c hc
-    obtain ⟨k, hk⟩ := key' m i j hbij t c hc
+    rw [hfc]
+    simp only [List.forall_mem_map]
+    intro k _
     have := hmax k
+    have := hk k
     linarith
   · rintro ⟨i, j, hij, hcs⟩
     simp only at hcs
     obtain ⟨hf, t, hl, hu, rfl⟩ := hcs
     have hbij := hb i j hij
+    obtain ⟨f, hfc, hk⟩ := key m i j hbij t
     have hall := (bounds_iff (constraints m i j) t).mpr ⟨hf, hl, hu⟩
     refine ⟨i, j, hij, on_line m i j hbij t, fun k => ?_⟩
-    obtain ⟨c, hc, hk⟩ := key m i j hbij t k
-    have := hall c hc
+    have := hall (f k) (hfc ▸ List.mem_map_of_mem (List.mem_finRange k))
+    have := hk k
     linarith
