@@ -1,0 +1,18 @@
+{
+  "id": "mo-518349-product-power-bipartite",
+  "title": "Bipartiteness of loopless product-power graphs",
+  "statement": "For positive integers N, D, D2 and A, join u and v in Z/NZ when there is a residue w with (uv)^D = w and w^D2 + A = 0. If the relation has no loops, must the graph be bipartite for every N?",
+  "why_open": "The source asks for a loopless non-bipartite example in the squarefree or general case. This proposal addresses the two original equations over arbitrary positive moduli.",
+  "references": [
+    "https://mathoverflow.net/questions/518349/non-bipartite-graphs-with-edges-u-v-such-that-uvd-w-0-and-wd-2a-0"
+  ],
+  "fields": [
+    "Graph Theory",
+    "Number Theory"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "joro"
+  ],
+  "year": 2026
+}
