@@ -4,7 +4,6 @@ import Mathlib
 /-!
 # Covering N + [1, N] by few translates of a subset of [1, N]
 
-Step H2 of reduction R51.H1.R2 of Erdős 142 (reduction by @bennybuoy): for N ≥ 3 and every
 nonempty A ⊆ [1, N] there are q > 0 shifts t with q |A| ≤ 4 N log N such that every x in
 [1, N] satisfies x + N = b + t_j for some j and some b in A. The standard greedy covering
 lemma.
@@ -28,23 +27,23 @@ theorem avg (N : ℕ) (A U : Finset ℕ) (hU : U ⊆ Finset.Icc 1 N) (hA : A ⊆
   push Not at h
   rcases Nat.eq_zero_or_pos N with hN | hN
   · have hU0 : U.card = 0 := by
-      rw [Finset.card_eq_zero]
-      apply Finset.subset_empty.mp
+      rw [card_eq_zero]
+      apply subset_empty.mp
       rw [hN] at hU
       simpa using hU
     have h0 := h 0
     rw [hU0] at h0
     simp at h0
-  · have hsum : ∑ t ∈ Finset.range (2 * N),
+  · have hsum : ∑ t ∈ range (2 * N),
         (U.filter (fun x => ∃ a ∈ A, x + t = a + N)).card = U.card * A.card := by
-      simp_rw [Finset.card_filter]
-      rw [Finset.sum_comm]
-      have hx : ∀ x ∈ U, ∑ t ∈ Finset.range (2 * N),
+      simp_rw [card_filter]
+      rw [sum_comm]
+      have hx : ∀ x ∈ U, ∑ t ∈ range (2 * N),
           (if ∃ a ∈ A, x + t = a + N then 1 else 0) = A.card := by
         intro x hxU
-        have hxb := Finset.mem_Icc.mp (hU hxU)
-        rw [← Finset.card_filter]
-        apply Finset.card_bij (fun t _ => x + t - N)
+        have hxb := mem_Icc.mp (hU hxU)
+        rw [← card_filter]
+        apply card_bij (fun t _ => x + t - N)
         · intro t ht
           obtain ⟨a, ha, e⟩ := (Finset.mem_filter.mp ht).2
           rw [show x + t - N = a by omega]
@@ -55,19 +54,19 @@ theorem avg (N : ℕ) (A U : Finset ℕ) (hU : U ⊆ Finset.Icc 1 N) (hA : A ⊆
           have hab' : x + t - N = x + t' - N := hab
           omega
         · intro a ha
-          have hab := Finset.mem_Icc.mp (hA ha)
+          have hab := mem_Icc.mp (hA ha)
           refine ⟨a + N - x, ?_, ?_⟩
-          · rw [Finset.mem_filter, Finset.mem_range]
+          · rw [Finset.mem_filter, mem_range]
             exact ⟨by omega, a, ha, by omega⟩
           · show x + (a + N - x) - N = a
             omega
-      rw [Finset.sum_congr rfl hx]
+      rw [sum_congr rfl hx]
       simp
-    have hlt : ∑ t ∈ Finset.range (2 * N),
+    have hlt : ∑ t ∈ range (2 * N),
         (U.filter (fun x => ∃ a ∈ A, x + t = a + N)).card * (2 * N)
-        < ∑ _t ∈ Finset.range (2 * N), U.card * A.card :=
-      Finset.sum_lt_sum_of_nonempty (Finset.nonempty_range_iff.mpr (by omega)) (fun t _ => h t)
-    rw [← Finset.sum_mul, hsum, Finset.sum_const, Finset.card_range, smul_eq_mul, mul_comm]
+        < ∑ _t ∈ range (2 * N), U.card * A.card :=
+      sum_lt_sum_of_nonempty (nonempty_range_iff.mpr (by omega)) (fun t _ => h t)
+    rw [← sum_mul, hsum, sum_const, card_range, smul_eq_mul, mul_comm]
       at hlt
     exact lt_irrefl _ hlt
 
@@ -97,20 +96,20 @@ theorem greedy (N : ℕ) (hN : 0 < N) (A : Finset ℕ) (hA : A ⊆ Finset.Icc 1 
       simp only [Finset.mem_filter, hU, Fin.forall_fin_succ, Fin.cons_zero, Fin.cons_succ]
       tauto
     rw [hset]
-    have hsplit := Finset.card_filter_add_card_filter_not (s := U)
+    have hsplit := card_filter_add_card_filter_not (s := U)
       (fun x => ∃ a ∈ A, x + t0 = a + N)
-    have hNR : (0 : ℝ) < (N : ℝ) := by exact_mod_cast hN
+    have hNR : (0 : ℝ) < (N : ℝ) := mod_cast hN
     have hpR : (0 : ℝ) < 2 * (N : ℝ) := by linarith
     have h1 : (U.card : ℝ) * A.card
-        ≤ ((U.filter (fun x => ∃ a ∈ A, x + t0 = a + N)).card : ℝ) * (2 * (N : ℝ)) := by
-      exact_mod_cast ht0
+        ≤ ((U.filter (fun x => ∃ a ∈ A, x + t0 = a + N)).card : ℝ) * (2 * (N : ℝ)) :=
+      mod_cast ht0
     have h2 : ((U.filter (fun x => ∃ a ∈ A, x + t0 = a + N)).card : ℝ)
-        + ((U.filter (fun x => ¬ ∃ a ∈ A, x + t0 = a + N)).card : ℝ) = U.card := by
-      exact_mod_cast hsplit
+        + ((U.filter (fun x => ¬ ∃ a ∈ A, x + t0 = a + N)).card : ℝ) = U.card :=
+      mod_cast hsplit
     have hle : (A.card : ℝ) ≤ 2 * (N : ℝ) := by
-      have h := Finset.card_le_card hA
+      have h := card_le_card hA
       rw [Nat.card_Icc, Nat.add_sub_cancel] at h
-      have h' : (A.card : ℝ) ≤ N := by exact_mod_cast h
+      have h' : (A.card : ℝ) ≤ N := mod_cast h
       linarith
     have hr0 : 0 ≤ 1 - (A.card : ℝ) / (2 * (N : ℝ)) := by
       rw [sub_nonneg, div_le_one hpR]
@@ -138,32 +137,32 @@ theorem cover2 (N : ℕ) (hN3 : 3 ≤ N) (A : Finset ℕ) (hA : A ⊆ Finset.Icc
       ∀ x ∈ Finset.Icc 1 N, ∃ t ∈ T, ∃ y ∈ A, x + N = t + y := by
   classical
   have hNpos : 0 < N := by omega
-  have hNR : (0 : ℝ) < (N : ℝ) := by exact_mod_cast hNpos
-  have hAb : ∀ y ∈ A, 1 ≤ y ∧ y ≤ N := fun y hy => Finset.mem_Icc.mp (hA hy)
+  have hNR : (0 : ℝ) < (N : ℝ) := mod_cast hNpos
+  have hAb : ∀ y ∈ A, 1 ≤ y ∧ y ≤ N := fun y hy => mem_Icc.mp (hA hy)
   obtain ⟨A', hA'⟩ : ∃ A' : Finset ℕ, A' = A.image (fun y => N + 1 - y) := ⟨_, rfl⟩
   have hA'sub : A' ⊆ Finset.Icc 1 N := by
     intro z hz
-    rw [hA', Finset.mem_image] at hz
+    rw [hA', mem_image] at hz
     obtain ⟨y, hy, rfl⟩ := hz
     have h := hAb y hy
-    rw [Finset.mem_Icc]
+    rw [mem_Icc]
     omega
   have hA'card : A'.card = A.card := by
     rw [hA']
-    apply Finset.card_image_of_injOn
+    apply card_image_of_injOn
     intro y hy y' hy' h
-    have h1 := hAb y (Finset.mem_coe.mp hy)
-    have h2 := hAb y' (Finset.mem_coe.mp hy')
+    have h1 := hAb y (mem_coe.mp hy)
+    have h2 := hAb y' (mem_coe.mp hy')
     have h' : N + 1 - y = N + 1 - y' := h
     omega
-  have hcpos : (0 : ℝ) < (A.card : ℝ) := by exact_mod_cast hne.card_pos
+  have hcpos : (0 : ℝ) < (A.card : ℝ) := mod_cast hne.card_pos
   have hcle : (A.card : ℝ) ≤ (N : ℝ) := by
-    have h := Finset.card_le_card hA
+    have h := card_le_card hA
     rw [Nat.card_Icc, Nat.add_sub_cancel] at h
     exact_mod_cast h
   have hlog1 : 1 ≤ Real.log (N : ℝ) := by
     rw [Real.le_log_iff_exp_le hNR]
-    have h3 : (3 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN3
+    have h3 : (3 : ℝ) ≤ (N : ℝ) := mod_cast hN3
     have he : Real.exp 1 < 3 := lt_trans Real.exp_one_lt_d9 (by norm_num)
     linarith
   have hX0 : 0 ≤ 2 * (N : ℝ) * Real.log (N : ℝ) / (A.card : ℝ) :=
@@ -180,12 +179,12 @@ theorem cover2 (N : ℕ) (hN3 : 3 ≤ N) (A : Finset ℕ) (hA : A ⊆ Finset.Icc
     linarith [Nat.floor_le hX0]
   obtain ⟨t, ht⟩ := greedy N hNpos A' hA'sub n
   rw [hA'card] at ht
-  refine ⟨Finset.univ.image t, ?_, ?_⟩
-  · have hT : ((Finset.univ.image t).card : ℝ) ≤ (n : ℝ) := by
-      have h := Finset.card_image_le (s := (Finset.univ : Finset (Fin n))) (f := t)
-      rw [Finset.card_univ, Fintype.card_fin] at h
+  refine ⟨univ.image t, ?_, ?_⟩
+  · have hT : ((univ.image t).card : ℝ) ≤ (n : ℝ) := by
+      have h := card_image_le (s := (univ : Finset (Fin n))) (f := t)
+      rw [card_univ, Fintype.card_fin] at h
       exact_mod_cast h
-    have h1 : ((Finset.univ.image t).card : ℝ) * (A.card : ℝ) ≤ (n : ℝ) * (A.card : ℝ) :=
+    have h1 : ((univ.image t).card : ℝ) * (A.card : ℝ) ≤ (n : ℝ) * (A.card : ℝ) :=
       mul_le_mul_of_nonneg_right hT hcpos.le
     have h2 : (n : ℝ) * (A.card : ℝ) ≤ 2 * (N : ℝ) * Real.log (N : ℝ) + (A.card : ℝ) := by
       have h := mul_le_mul_of_nonneg_right hn_le hcpos.le
@@ -219,13 +218,13 @@ theorem cover2 (N : ℕ) (hN3 : 3 ≤ N) (A : Finset ℕ) (hA : A ⊆ Finset.Icc
     have hzero : ((Finset.Icc 1 N).filter
         (fun x => ∀ i, ¬ ∃ a ∈ A', x + t i = a + N)).card = 0 := by
       have h : ((Finset.Icc 1 N).filter
-          (fun x => ∀ i, ¬ ∃ a ∈ A', x + t i = a + N)).card < 1 := by
-        exact_mod_cast hsmall
+          (fun x => ∀ i, ¬ ∃ a ∈ A', x + t i = a + N)).card < 1 :=
+        mod_cast hsmall
       omega
     intro x hx
-    have hxb := Finset.mem_Icc.mp hx
+    have hxb := mem_Icc.mp hx
     have hx' : N + 1 - x ∈ Finset.Icc 1 N := by
-      rw [Finset.mem_Icc]
+      rw [mem_Icc]
       omega
     by_contra hno
     have hmem : N + 1 - x ∈ (Finset.Icc 1 N).filter
@@ -233,13 +232,13 @@ theorem cover2 (N : ℕ) (hN3 : 3 ≤ N) (A : Finset ℕ) (hA : A ⊆ Finset.Icc
       rw [Finset.mem_filter]
       refine ⟨hx', fun i hi => hno ?_⟩
       obtain ⟨a, ha, e⟩ := hi
-      rw [hA', Finset.mem_image] at ha
+      rw [hA', mem_image] at ha
       obtain ⟨y, hy, rfl⟩ := ha
       have hyb := hAb y hy
-      exact ⟨t i, Finset.mem_image.mpr ⟨i, Finset.mem_univ _, rfl⟩, y, hy, by omega⟩
-    rw [Finset.card_eq_zero] at hzero
+      exact ⟨t i, mem_image.mpr ⟨i, mem_univ _, rfl⟩, y, hy, by omega⟩
+    rw [card_eq_zero] at hzero
     rw [hzero] at hmem
-    exact absurd hmem (Finset.notMem_empty _)
+    exact absurd hmem (notMem_empty _)
 
 /-- The same covering with the shifts listed by an index set Fin q, q > 0. -/
 theorem cover2b (N : ℕ) (hN3 : 3 ≤ N) (A : Finset ℕ) (hA : A ⊆ Finset.Icc 1 N)
@@ -248,8 +247,8 @@ theorem cover2b (N : ℕ) (hN3 : 3 ≤ N) (A : Finset ℕ) (hA : A ⊆ Finset.Ic
       ∃ t : Fin q → ℕ, ∀ x ∈ Finset.Icc 1 N, ∃ j : Fin q, ∃ b ∈ A, x + N = b + t j := by
   obtain ⟨T, hsize, hcov⟩ := cover2 N hN3 A hA hne
   have hTne : 0 < T.card := by
-    obtain ⟨t, ht, _⟩ := hcov 1 (Finset.mem_Icc.mpr ⟨le_refl 1, by omega⟩)
-    exact Finset.card_pos.mpr ⟨t, ht⟩
+    obtain ⟨t, ht, _⟩ := hcov 1 (mem_Icc.mpr ⟨le_refl 1, by omega⟩)
+    exact card_pos.mpr ⟨t, ht⟩
   refine ⟨T.card, hTne, hsize, fun j => ((T.equivFin.symm j : T) : ℕ), fun x hx => ?_⟩
   obtain ⟨t, ht, y, hy, e⟩ := hcov x hx
   refine ⟨T.equivFin ⟨t, ht⟩, y, hy, ?_⟩

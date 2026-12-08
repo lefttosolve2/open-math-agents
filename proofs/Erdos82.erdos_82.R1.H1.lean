@@ -1,6 +1,6 @@
 import OMAReductions.R_Erdos82_erdos_82_R1
+open Real
 
--- Credit: @Oceanswave
 /-! Dyadic-scale monotonicity and regular induced vertex-subset bridge (`Erdos82.erdos_82.R1.H1`). -/
 
 open Filter SimpleGraph
@@ -8,10 +8,10 @@ open scoped Classical
 
 theorem OMA.solution : OMA.R_Erdos82_erdos_82_R1.H1 := by
   intro h2
-  rw [Filter.tendsto_atTop_atTop]
+  rw [tendsto_atTop_atTop]
   intro A
-  have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
-  let M : ℕ := ⌈max A 0 * (2 * Real.log 2)⌉₊ + 1
+  have hlog2 : 0 < log 2 := log_pos (by norm_num)
+  let M : ℕ := ⌈max A 0 * (2 * log 2)⌉₊ + 1
   obtain ⟨K0, hK0⟩ := eventually_atTop.mp (h2 M)
   let K : ℕ := max K0 1
   refine ⟨2 ^ K, fun n hn => ?_⟩
@@ -64,46 +64,46 @@ theorem OMA.solution : OMA.R_Erdos82_erdos_82_R1.H1 := by
       · intro u hu v hv hadj
         exact ⟨hu, hv, hadj⟩
       · intro u
-        rw [← hTreg u.1 u.2, SimpleGraph.degree]
+        rw [← hTreg u.1 u.2, degree]
         refine Finset.card_bij (fun (v : S.verts) _ => v.1) ?_ ?_ ?_
         · intro v hv
-          rw [SimpleGraph.mem_neighborFinset] at hv
+          rw [mem_neighborFinset] at hv
           exact Finset.mem_filter.mpr ⟨v.2, hv.2.2⟩
         · intro v1 _ v2 _ hEq
           exact Subtype.ext hEq
         · intro w hw
           obtain ⟨hwT, hadj⟩ := Finset.mem_filter.mp hw
           refine ⟨⟨w, hwT⟩, ?_, rfl⟩
-          rw [SimpleGraph.mem_neighborFinset]
+          rw [mem_neighborFinset]
           exact ⟨u.2, hwT, hadj⟩
     · have hverts : S.verts = (T : Set (Fin n)) := rfl
       rw [hverts, Set.ncard_coe_finset, hTcard]
       exact hT0card
-  have hlogn_pos : 0 < Real.log (n : ℝ) := by
+  have hlogn_pos : 0 < log (n : ℝ) := by
     have hn2 : (2 : ℝ) ≤ (n : ℝ) := by
       have : 2 ^ 1 ≤ n := le_trans (Nat.pow_le_pow_right (by decide) hk1) h2k_le
       exact_mod_cast this
-    exact Real.log_pos (by linarith)
-  have hlogn_le : Real.log (n : ℝ) ≤ 2 * (k : ℝ) * Real.log 2 := by
-    have hnR : (n : ℝ) ≤ ((2 ^ (k + 1) : ℕ) : ℝ) := by exact_mod_cast hn_lt.le
-    have h1 : Real.log (n : ℝ) ≤ Real.log ((2 ^ (k + 1) : ℕ) : ℝ) :=
-      Real.log_le_log (Nat.cast_pos.mpr hn_pos) hnR
-    have h2 : Real.log ((2 ^ (k + 1) : ℕ) : ℝ) = ((k : ℝ) + 1) * Real.log 2 := by
+    exact log_pos (by linarith)
+  have hlogn_le : log (n : ℝ) ≤ 2 * (k : ℝ) * log 2 := by
+    have hnR : (n : ℝ) ≤ ((2 ^ (k + 1) : ℕ) : ℝ) := mod_cast hn_lt.le
+    have h1 : log (n : ℝ) ≤ log ((2 ^ (k + 1) : ℕ) : ℝ) :=
+      log_le_log (Nat.cast_pos.mpr hn_pos) hnR
+    have h2 : log ((2 ^ (k + 1) : ℕ) : ℝ) = ((k : ℝ) + 1) * log 2 := by
       push_cast
-      rw [Real.log_pow]
+      rw [log_pow]
       push_cast
       ring
-    have hkR : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk1
+    have hkR : (1 : ℝ) ≤ (k : ℝ) := mod_cast hk1
     nlinarith
-  have hM_ge : max A 0 * (2 * Real.log 2) ≤ (M : ℝ) := by
-    have h1 : max A 0 * (2 * Real.log 2) ≤ (⌈max A 0 * (2 * Real.log 2)⌉₊ : ℝ) :=
+  have hM_ge : max A 0 * (2 * log 2) ≤ (M : ℝ) := by
+    have h1 : max A 0 * (2 * log 2) ≤ (⌈max A 0 * (2 * log 2)⌉₊ : ℝ) :=
       Nat.le_ceil _
-    have h2 : (⌈max A 0 * (2 * Real.log 2)⌉₊ : ℝ) ≤ (M : ℝ) := by
-      exact_mod_cast (show ⌈max A 0 * (2 * Real.log 2)⌉₊ ≤ M by omega)
+    have h2 : (⌈max A 0 * (2 * log 2)⌉₊ : ℝ) ≤ (M : ℝ) :=
+      mod_cast (show ⌈max A 0 * (2 * log 2)⌉₊ ≤ M by omega)
     linarith
   rw [le_div_iff₀ hlogn_pos]
-  have hFnR : (M : ℝ) * (k : ℝ) ≤ (Erdos82.F n : ℝ) := by exact_mod_cast hMk_le
-  have hkposR : (0 : ℝ) < (k : ℝ) := by exact_mod_cast (show 0 < k by omega)
+  have hFnR : (M : ℝ) * (k : ℝ) ≤ (Erdos82.F n : ℝ) := mod_cast hMk_le
+  have hkposR : (0 : ℝ) < (k : ℝ) := mod_cast (show 0 < k by omega)
   have hA_le : A ≤ max A 0 := le_max_left A 0
   have hmax_nonneg : 0 ≤ max A 0 := le_max_right A 0
   nlinarith
