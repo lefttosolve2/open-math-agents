@@ -2,8 +2,6 @@ import OMAReductions.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R2_H2_R1
 
 -- Step Erdos1052.erdos_1052.R2.H1.R1.H1.R2.H2.R1.H3: gcd(c, N) is the product over primes p of c of p^min(v_p c, v_p N); with N = (2^a+1)/F, F = x+1, x = 2^(2^v2(a)), 2^a+1 = x^m+1 for the odd part m of a: lifting the exponent gives v_p(N) = v_p(m) for p dividing F, and v_p(N) = v_p(2^a+1) otherwise.
 
-namespace OMA.P_Erdos1052_gcdformula
-
 theorem gcd_eq_prod (c N : ℕ) (hc : c ≠ 0) (hN : N ≠ 0) :
     Nat.gcd c N = ∏ p ∈ c.primeFactors, p ^ min (c.factorization p) (N.factorization p) := by
   have hg : Nat.gcd c N ≠ 0 := Nat.gcd_ne_zero_left hc
@@ -22,13 +20,7 @@ theorem gcd_eq_prod (c N : ℕ) (hc : c ≠ 0) (hN : N ≠ 0) :
   intro p _
   rw [Finsupp.inf_apply]
 
-theorem step : ∀ a c : ℕ, 0 < a → 0 < c →
-  let F := 2^(2^a.factorization 2)+1
-  Nat.gcd c ((2^a+1) / F) =
-    (∏ p ∈ c.primeFactors.filter (fun p => p ∣ F),
-        p ^ min (c.factorization p) ((ordCompl[2] a).factorization p)) *
-    (∏ p ∈ c.primeFactors.filter (fun p => ¬ p ∣ F),
-        p ^ min (c.factorization p) ((2^a+1).factorization p)) := by
+theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R2_H2_R1.H3 := by
   intro a c ha hc F
   have hFdef : F = 2^(2^a.factorization 2)+1 := rfl
   clear_value F
@@ -91,8 +83,3 @@ theorem step : ∀ a c : ℕ, 0 < a → 0 < c →
     intro p hp
     obtain ⟨hpc, hpF⟩ := Finset.mem_filter.mp hp
     rw [val2 p hpF]
-
-end OMA.P_Erdos1052_gcdformula
-
-theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R2_H2_R1.H3 :=
-  OMA.P_Erdos1052_gcdformula.step
