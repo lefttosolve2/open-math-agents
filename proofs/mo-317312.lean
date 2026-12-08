@@ -6,11 +6,11 @@ open scoped Topology
 
 abbrev Sp (n : ℕ) := EuclideanSpace ℝ (Fin n)
 
-abbrev ap {n : ℕ} (C : Set (Sp n)) (x d : Sp n) :=
+private abbrev approach {n : ℕ} (C : Set (Sp n)) (x d : Sp n) :=
   (𝓝[>] (0 : ℝ) ×ˢ 𝓝 d) ⊓ 𝓟 {p : ℝ × Sp n | x + p.1 • p.2 ∈ C}
 
 lemma evf {n : ℕ} {C : Set (Sp n)} {x d : Sp n} :
-    ∀ᶠ p in ap C x d, x + p.1 • p.2 ∈ C :=
+    ∀ᶠ p in approach C x d, x + p.1 • p.2 ∈ C :=
   (eventually_mem_principal _).filter_mono inf_le_right
 
 theorem OMA.solution : type_of% @OMA.S_mo_317312.main := by
@@ -38,7 +38,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_317312.main := by
       rw [Metric.mem_ball, dist_eq_norm] at hy
       exact le_trans (le_add_of_nonneg_right (by positivity)) (hq y hyC hy)
     · intro d hd
-      let F := ap C x d
+      let F := approach C x d
       have ht : Tendsto Prod.fst F (𝓝[>] (0 : ℝ)) := tendsto_fst.mono_left inf_le_left
       have hv : Tendsto Prod.snd F (𝓝 d) := tendsto_snd.mono_left inf_le_left
       have hsmall : ∀ᶠ p in F, ‖p.1 • p.2‖ < δ := by
@@ -60,9 +60,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_317312.main := by
       apply le_sSup
       filter_upwards [ht.eventually self_mem_nhdsWithin, hsmall, hlower,
         evf (C := C) (x := x) (d := d)] with p hp hs hl hC
-      have hp0 : 0 < p.1 := hp
       have hg := hq _ hC (by simpa only [add_sub_cancel_left] using hs)
-      rw [add_sub_cancel_left, norm_smul, Real.norm_of_nonneg hp0.le] at hg
+      rw [add_sub_cancel_left, norm_smul, Real.norm_of_nonneg hp.le] at hg
       rw [inner_zero_left, mul_zero, sub_zero, EReal.coe_le_coe_iff,
         le_div_iff₀ (by positivity)]
       have hmul := mul_le_mul_of_nonneg_right hl.le (by positivity)
@@ -100,7 +99,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_317312.main := by
           Eventually.of_forall fun j => ht (φ j)⟩
     have hpoint j : x + (p j).1 • (p j).2 = y (φ j) := by
       simp [p, u, smul_smul, (ht (φ j)).ne']
-    have hp : Tendsto p atTop (ap C x d) :=
+    have hp : Tendsto p atTop (approach C x d) :=
       tendsto_inf.mpr ⟨htp.prodMk hφu,
         tendsto_principal.mpr (Eventually.of_forall fun j => by
           change x + (p j).1 • (p j).2 ∈ C
@@ -111,8 +110,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_317312.main := by
     have hbig := hp.eventually (eventually_lt_of_lt_liminf hdlim)
     obtain ⟨j, hj, heps⟩ := (hbig.and (he.eventually (Iio_mem_nhds (EReal.coe_pos.mp hb)))).exists
     have htj : 0 < (p j).1 := ht (φ j)
-    have hden : 0 < (p j).1 ^ 2 / 2 := by positivity
-    rw [hpoint, inner_zero_left, mul_zero, sub_zero, EReal.coe_lt_coe_iff, lt_div_iff₀ hden] at hj
+    rw [hpoint, inner_zero_left, mul_zero, sub_zero, EReal.coe_lt_coe_iff, lt_div_iff₀ (by positivity : 0 < (p j).1 ^ 2 / 2)] at hj
     have hmul := mul_lt_mul_of_pos_right heps hden
     have hbad := hybad (φ j)
     change f (y (φ j)) < f x + ε (φ j) / 2 * (p j).1 ^ 2 at hbad
