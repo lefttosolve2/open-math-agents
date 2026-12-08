@@ -158,9 +158,7 @@ lemma mo317312_subdiff_pos_of_growth {n : ℕ} {C : Set (EuclideanSpace ℝ (Fin
             Filter.principal {p : ℝ × EuclideanSpace ℝ (Fin n) | x + p.1 • p.2 ∈ C}) := by
         refine Filter.inter_mem_inf ?_ ?_
         · refine Filter.prod_mem_prod ?_ (Metric.ball_mem_nhds d (by positivity))
-          have hsub : Set.Ioo (0 : ℝ) t₀ ⊆ Set.Ioi (0 : ℝ) := fun z hz => hz.1
-          exact Filter.mem_nhdsWithin_of_mem_nhdsWithin (Filter.eventually_of_mem
-            (Metric.ball_mem_nhds (0 : ℝ) t₀ (by positivity)) (fun z hz => ⟨hz, hsub hz⟩))
+          exact self_mem_nhdsWithin
         · exact Filter.mem_principal_self
             {p : ℝ × EuclideanSpace ℝ (Fin n) | x + p.1 • p.2 ∈ C}
       refine Filter.eventually_of_mem hQmem ?_
@@ -289,7 +287,7 @@ lemma mo317312_extract_bound {n : ℕ} {C : Set (EuclideanSpace ℝ (Fin n))}
   have hmem : (t', v) ∈ U ×ˢ V := ⟨hmemU, hV2 hv⟩
   have hmem2 : (t', v) ∈ s := hUV hmem
   have hmem3 : (t', v) ∈ t := htS hC
-  have h1 := hall ⟨hmem2, hmem3⟩
+  have h1 := hall (t', v) ⟨hmem2, hmem3⟩
   exact le_trans hεle h1
 
 set_option maxHeartbeats 1600000 in
@@ -385,12 +383,13 @@ lemma mo317312_growth_of_subdiff_pos {n : ℕ} {C : Set (EuclideanSpace ℝ (Fin
       rw [Metric.mem_ball] at hvi
       have hT0le : T0 ≤ t₀f i := by
         rw [hT0def]
-        exact Finset.min'_le (t.image t₀f) (Finset.mem_image_of_mem _ hi)
+        exact Finset.min'_le (t₀f i) (Finset.mem_image_of_mem _ hi)
       have htlt : ‖y - x‖ < t₀f i :=
         lt_of_lt_of_le (lt_of_lt_of_le hyball (min_le_left _ _)) hT0le
       have hadd : x + ‖y - x‖ • ((‖y - x‖)⁻¹ • (y - x)) = y := by
         rw [smul_smul, mul_inv_cancel₀ hynz, one_smul, add_sub_cancel]
-      have hbound := hb i ‖y - x‖ htpos htlt ((‖y - x‖)⁻¹ • (y - x)) hvi (by rw [hadd]; exact hy)
+      have hbound := (hb i).2.2.2 ‖y - x‖ htpos htlt ((‖y - x‖)⁻¹ • (y - x)) hvi
+        (by rw [hadd]; exact hy)
       rw [hadd] at hbound
       have hzi : inner ℝ (0 : EuclideanSpace ℝ (Fin n)) ((‖y - x‖)⁻¹ • (y - x)) = 0 :=
         inner_zero_left _
@@ -398,7 +397,7 @@ lemma mo317312_growth_of_subdiff_pos {n : ℕ} {C : Set (EuclideanSpace ℝ (Fin
       have hkey : εf i ≤ (f y - f x) / (‖y - x‖ ^ 2 / 2) := EReal.coe_le_coe_iff.mp hbound
       have hminε : eps ≤ εf i := by
         rw [hepsdef]
-        exact Finset.min'_le (t.image εf) (Finset.mem_image_of_mem _ hi)
+        exact Finset.min'_le (εf i) (Finset.mem_image_of_mem _ hi)
       have hden : 0 < ‖y - x‖ ^ 2 / 2 := by positivity
       have hfinal : eps * (‖y - x‖ ^ 2 / 2) ≤ f y - f x := by
         have h2 : εf i * (‖y - x‖ ^ 2 / 2) ≤ f y - f x := (le_div_iff₀ hden).mp hkey
