@@ -1,8 +1,12 @@
 import OMAReductions.R_OeisA247824_conjecture_2_R1_H1_R1
 import Mathlib.Data.Nat.Prime.Factorial
 import Mathlib.Tactic
+set_option maxHeartbeats 2200000 in
+section
+set_option maxRecDepth 10000 in
+section
 
-/- Credit: @connoranderson. Certifies H1 of physbuzz's Legendre and Meissel
+/-. Certifies H1 of physbuzz's Legendre and Meissel
 reduction by evaluating the Legendre recurrence against a checked list of primes. -/
 
 /- Split certificates for the primes below the sieve cutoff. -/
@@ -31,23 +35,15 @@ theorem quick_spec {n : ℕ} (h : n ≤ 4568) : quick n = true ↔ n.Prime := by
     · intro hp
       exact hp.coprime_factorial_of_lt (by omega)
 def Lb0_142 : List ℕ := [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127, 131, 137, 139]
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 theorem b0_142 : ((List.range' 0 142).filter quick) = Lb0_142 := by rfl
 def Lb142_143 : List ℕ := [149, 151, 157, 163, 167, 173, 179, 181, 191, 193, 197, 199, 211, 223, 227, 229, 233, 239, 241, 251, 257, 263, 269, 271, 277, 281, 283]
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 theorem b142_143 : ((List.range' 142 143).filter quick) = Lb142_143 := by rfl
 def Lb0_285 := Lb0_142 ++ Lb142_143
 theorem b0_285 : ((List.range' 0 285).filter quick) = Lb0_285 := by
   rw [show List.range' 0 285 = List.range' 0 142 ++ List.range' 142 143 from (List.range'_append_1 (s := 0) (m := 142) (n := 143)).symm, List.filter_append, b0_142, b142_143] <;> rfl
 def Lb285_143 : List ℕ := [293, 307, 311, 313, 317, 331, 337, 347, 349, 353, 359, 367, 373, 379, 383, 389, 397, 401, 409, 419, 421]
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 theorem b285_143 : ((List.range' 285 143).filter quick) = Lb285_143 := by rfl
 def Lb428_143 : List ℕ := [431, 433, 439, 443, 449, 457, 461, 463, 467, 479, 487, 491, 499, 503, 509, 521, 523, 541, 547, 557, 563, 569]
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 theorem b428_143 : ((List.range' 428 143).filter quick) = Lb428_143 := by rfl
 def Lb285_286 := Lb285_143 ++ Lb428_143
 theorem b285_286 : ((List.range' 285 286).filter quick) = Lb285_286 := by
@@ -56,23 +52,15 @@ def Lb0_571 := Lb0_285 ++ Lb285_286
 theorem b0_571 : ((List.range' 0 571).filter quick) = Lb0_571 := by
   rw [show List.range' 0 571 = List.range' 0 285 ++ List.range' 285 286 from (List.range'_append_1 (s := 0) (m := 285) (n := 286)).symm, List.filter_append, b0_285, b285_286] <;> rfl
 def Lb571_142 : List ℕ := [571, 577, 587, 593, 599, 601, 607, 613, 617, 619, 631, 641, 643, 647, 653, 659, 661, 673, 677, 683, 691, 701, 709]
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 theorem b571_142 : ((List.range' 571 142).filter quick) = Lb571_142 := by rfl
 def Lb713_143 : List ℕ := [719, 727, 733, 739, 743, 751, 757, 761, 769, 773, 787, 797, 809, 811, 821, 823, 827, 829, 839, 853]
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 theorem b713_143 : ((List.range' 713 143).filter quick) = Lb713_143 := by rfl
 def Lb571_285 := Lb571_142 ++ Lb713_143
 theorem b571_285 : ((List.range' 571 285).filter quick) = Lb571_285 := by
   rw [show List.range' 571 285 = List.range' 571 142 ++ List.range' 713 143 from (List.range'_append_1 (s := 571) (m := 142) (n := 143)).symm, List.filter_append, b571_142, b713_143] <;> rfl
 def Lb856_143 : List ℕ := [857, 859, 863, 877, 881, 883, 887, 907, 911, 919, 929, 937, 941, 947, 953, 967, 971, 977, 983, 991, 997]
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 theorem b856_143 : ((List.range' 856 143).filter quick) = Lb856_143 := by rfl
 def Lb999_143 : List ℕ := [1009, 1013, 1019, 1021, 1031, 1033, 1039, 1049, 1051, 1061, 1063, 1069, 1087, 1091, 1093, 1097, 1103, 1109, 1117, 1123, 1129]
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 theorem b999_143 : ((List.range' 999 143).filter quick) = Lb999_143 := by rfl
 def Lb856_286 := Lb856_143 ++ Lb999_143
 theorem b856_286 : ((List.range' 856 286).filter quick) = Lb856_286 := by
@@ -84,23 +72,15 @@ def Lb0_1142 := Lb0_571 ++ Lb571_571
 theorem b0_1142 : ((List.range' 0 1142).filter quick) = Lb0_1142 := by
   rw [show List.range' 0 1142 = List.range' 0 571 ++ List.range' 571 571 from (List.range'_append_1 (s := 0) (m := 571) (n := 571)).symm, List.filter_append, b0_571, b571_571] <;> rfl
 def Lb1142_142 : List ℕ := [1151, 1153, 1163, 1171, 1181, 1187, 1193, 1201, 1213, 1217, 1223, 1229, 1231, 1237, 1249, 1259, 1277, 1279, 1283]
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 theorem b1142_142 : ((List.range' 1142 142).filter quick) = Lb1142_142 := by rfl
 def Lb1284_143 : List ℕ := [1289, 1291, 1297, 1301, 1303, 1307, 1319, 1321, 1327, 1361, 1367, 1373, 1381, 1399, 1409, 1423]
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 theorem b1284_143 : ((List.range' 1284 143).filter quick) = Lb1284_143 := by rfl
 def Lb1142_285 := Lb1142_142 ++ Lb1284_143
 theorem b1142_285 : ((List.range' 1142 285).filter quick) = Lb1142_285 := by
   rw [show List.range' 1142 285 = List.range' 1142 142 ++ List.range' 1284 143 from (List.range'_append_1 (s := 1142) (m := 142) (n := 143)).symm, List.filter_append, b1142_142, b1284_143] <;> rfl
 def Lb1427_143 : List ℕ := [1427, 1429, 1433, 1439, 1447, 1451, 1453, 1459, 1471, 1481, 1483, 1487, 1489, 1493, 1499, 1511, 1523, 1531, 1543, 1549, 1553, 1559, 1567]
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 theorem b1427_143 : ((List.range' 1427 143).filter quick) = Lb1427_143 := by rfl
 def Lb1570_143 : List ℕ := [1571, 1579, 1583, 1597, 1601, 1607, 1609, 1613, 1619, 1621, 1627, 1637, 1657, 1663, 1667, 1669, 1693, 1697, 1699, 1709]
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 theorem b1570_143 : ((List.range' 1570 143).filter quick) = Lb1570_143 := by rfl
 def Lb1427_286 := Lb1427_143 ++ Lb1570_143
 theorem b1427_286 : ((List.range' 1427 286).filter quick) = Lb1427_286 := by
@@ -109,23 +89,15 @@ def Lb1142_571 := Lb1142_285 ++ Lb1427_286
 theorem b1142_571 : ((List.range' 1142 571).filter quick) = Lb1142_571 := by
   rw [show List.range' 1142 571 = List.range' 1142 285 ++ List.range' 1427 286 from (List.range'_append_1 (s := 1142) (m := 285) (n := 286)).symm, List.filter_append, b1142_285, b1427_286] <;> rfl
 def Lb1713_142 : List ℕ := [1721, 1723, 1733, 1741, 1747, 1753, 1759, 1777, 1783, 1787, 1789, 1801, 1811, 1823, 1831, 1847]
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 theorem b1713_142 : ((List.range' 1713 142).filter quick) = Lb1713_142 := by rfl
 def Lb1855_143 : List ℕ := [1861, 1867, 1871, 1873, 1877, 1879, 1889, 1901, 1907, 1913, 1931, 1933, 1949, 1951, 1973, 1979, 1987, 1993, 1997]
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 theorem b1855_143 : ((List.range' 1855 143).filter quick) = Lb1855_143 := by rfl
 def Lb1713_285 := Lb1713_142 ++ Lb1855_143
 theorem b1713_285 : ((List.range' 1713 285).filter quick) = Lb1713_285 := by
   rw [show List.range' 1713 285 = List.range' 1713 142 ++ List.range' 1855 143 from (List.range'_append_1 (s := 1713) (m := 142) (n := 143)).symm, List.filter_append, b1713_142, b1855_143] <;> rfl
 def Lb1998_143 : List ℕ := [1999, 2003, 2011, 2017, 2027, 2029, 2039, 2053, 2063, 2069, 2081, 2083, 2087, 2089, 2099, 2111, 2113, 2129, 2131, 2137]
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 theorem b1998_143 : ((List.range' 1998 143).filter quick) = Lb1998_143 := by rfl
 def Lb2141_143 : List ℕ := [2141, 2143, 2153, 2161, 2179, 2203, 2207, 2213, 2221, 2237, 2239, 2243, 2251, 2267, 2269, 2273, 2281]
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 theorem b2141_143 : ((List.range' 2141 143).filter quick) = Lb2141_143 := by rfl
 def Lb1998_286 := Lb1998_143 ++ Lb2141_143
 theorem b1998_286 : ((List.range' 1998 286).filter quick) = Lb1998_286 := by
@@ -140,23 +112,15 @@ def Lb0_2284 := Lb0_1142 ++ Lb1142_1142
 theorem b0_2284 : ((List.range' 0 2284).filter quick) = Lb0_2284 := by
   rw [show List.range' 0 2284 = List.range' 0 1142 ++ List.range' 1142 1142 from (List.range'_append_1 (s := 0) (m := 1142) (n := 1142)).symm, List.filter_append, b0_1142, b1142_1142] <;> rfl
 def Lb2284_142 : List ℕ := [2287, 2293, 2297, 2309, 2311, 2333, 2339, 2341, 2347, 2351, 2357, 2371, 2377, 2381, 2383, 2389, 2393, 2399, 2411, 2417, 2423]
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 theorem b2284_142 : ((List.range' 2284 142).filter quick) = Lb2284_142 := by rfl
 def Lb2426_143 : List ℕ := [2437, 2441, 2447, 2459, 2467, 2473, 2477, 2503, 2521, 2531, 2539, 2543, 2549, 2551, 2557]
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 theorem b2426_143 : ((List.range' 2426 143).filter quick) = Lb2426_143 := by rfl
 def Lb2284_285 := Lb2284_142 ++ Lb2426_143
 theorem b2284_285 : ((List.range' 2284 285).filter quick) = Lb2284_285 := by
   rw [show List.range' 2284 285 = List.range' 2284 142 ++ List.range' 2426 143 from (List.range'_append_1 (s := 2284) (m := 142) (n := 143)).symm, List.filter_append, b2284_142, b2426_143] <;> rfl
 def Lb2569_143 : List ℕ := [2579, 2591, 2593, 2609, 2617, 2621, 2633, 2647, 2657, 2659, 2663, 2671, 2677, 2683, 2687, 2689, 2693, 2699, 2707, 2711]
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 theorem b2569_143 : ((List.range' 2569 143).filter quick) = Lb2569_143 := by rfl
 def Lb2712_143 : List ℕ := [2713, 2719, 2729, 2731, 2741, 2749, 2753, 2767, 2777, 2789, 2791, 2797, 2801, 2803, 2819, 2833, 2837, 2843, 2851]
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 theorem b2712_143 : ((List.range' 2712 143).filter quick) = Lb2712_143 := by rfl
 def Lb2569_286 := Lb2569_143 ++ Lb2712_143
 theorem b2569_286 : ((List.range' 2569 286).filter quick) = Lb2569_286 := by
@@ -165,23 +129,15 @@ def Lb2284_571 := Lb2284_285 ++ Lb2569_286
 theorem b2284_571 : ((List.range' 2284 571).filter quick) = Lb2284_571 := by
   rw [show List.range' 2284 571 = List.range' 2284 285 ++ List.range' 2569 286 from (List.range'_append_1 (s := 2284) (m := 285) (n := 286)).symm, List.filter_append, b2284_285, b2569_286] <;> rfl
 def Lb2855_142 : List ℕ := [2857, 2861, 2879, 2887, 2897, 2903, 2909, 2917, 2927, 2939, 2953, 2957, 2963, 2969, 2971]
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 theorem b2855_142 : ((List.range' 2855 142).filter quick) = Lb2855_142 := by rfl
 def Lb2997_143 : List ℕ := [2999, 3001, 3011, 3019, 3023, 3037, 3041, 3049, 3061, 3067, 3079, 3083, 3089, 3109, 3119, 3121, 3137]
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 theorem b2997_143 : ((List.range' 2997 143).filter quick) = Lb2997_143 := by rfl
 def Lb2855_285 := Lb2855_142 ++ Lb2997_143
 theorem b2855_285 : ((List.range' 2855 285).filter quick) = Lb2855_285 := by
   rw [show List.range' 2855 285 = List.range' 2855 142 ++ List.range' 2997 143 from (List.range'_append_1 (s := 2855) (m := 142) (n := 143)).symm, List.filter_append, b2855_142, b2997_143] <;> rfl
 def Lb3140_143 : List ℕ := [3163, 3167, 3169, 3181, 3187, 3191, 3203, 3209, 3217, 3221, 3229, 3251, 3253, 3257, 3259, 3271]
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 theorem b3140_143 : ((List.range' 3140 143).filter quick) = Lb3140_143 := by rfl
 def Lb3283_143 : List ℕ := [3299, 3301, 3307, 3313, 3319, 3323, 3329, 3331, 3343, 3347, 3359, 3361, 3371, 3373, 3389, 3391, 3407, 3413]
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 theorem b3283_143 : ((List.range' 3283 143).filter quick) = Lb3283_143 := by rfl
 def Lb3140_286 := Lb3140_143 ++ Lb3283_143
 theorem b3140_286 : ((List.range' 3140 286).filter quick) = Lb3140_286 := by
@@ -193,23 +149,15 @@ def Lb2284_1142 := Lb2284_571 ++ Lb2855_571
 theorem b2284_1142 : ((List.range' 2284 1142).filter quick) = Lb2284_1142 := by
   rw [show List.range' 2284 1142 = List.range' 2284 571 ++ List.range' 2855 571 from (List.range'_append_1 (s := 2284) (m := 571) (n := 571)).symm, List.filter_append, b2284_571, b2855_571] <;> rfl
 def Lb3426_142 : List ℕ := [3433, 3449, 3457, 3461, 3463, 3467, 3469, 3491, 3499, 3511, 3517, 3527, 3529, 3533, 3539, 3541, 3547, 3557, 3559]
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 theorem b3426_142 : ((List.range' 3426 142).filter quick) = Lb3426_142 := by rfl
 def Lb3568_143 : List ℕ := [3571, 3581, 3583, 3593, 3607, 3613, 3617, 3623, 3631, 3637, 3643, 3659, 3671, 3673, 3677, 3691, 3697, 3701, 3709]
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 theorem b3568_143 : ((List.range' 3568 143).filter quick) = Lb3568_143 := by rfl
 def Lb3426_285 := Lb3426_142 ++ Lb3568_143
 theorem b3426_285 : ((List.range' 3426 285).filter quick) = Lb3426_285 := by
   rw [show List.range' 3426 285 = List.range' 3426 142 ++ List.range' 3568 143 from (List.range'_append_1 (s := 3426) (m := 142) (n := 143)).symm, List.filter_append, b3426_142, b3568_143] <;> rfl
 def Lb3711_143 : List ℕ := [3719, 3727, 3733, 3739, 3761, 3767, 3769, 3779, 3793, 3797, 3803, 3821, 3823, 3833, 3847, 3851, 3853]
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 theorem b3711_143 : ((List.range' 3711 143).filter quick) = Lb3711_143 := by rfl
 def Lb3854_143 : List ℕ := [3863, 3877, 3881, 3889, 3907, 3911, 3917, 3919, 3923, 3929, 3931, 3943, 3947, 3967, 3989]
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 theorem b3854_143 : ((List.range' 3854 143).filter quick) = Lb3854_143 := by rfl
 def Lb3711_286 := Lb3711_143 ++ Lb3854_143
 theorem b3711_286 : ((List.range' 3711 286).filter quick) = Lb3711_286 := by
@@ -218,23 +166,15 @@ def Lb3426_571 := Lb3426_285 ++ Lb3711_286
 theorem b3426_571 : ((List.range' 3426 571).filter quick) = Lb3426_571 := by
   rw [show List.range' 3426 571 = List.range' 3426 285 ++ List.range' 3711 286 from (List.range'_append_1 (s := 3426) (m := 285) (n := 286)).symm, List.filter_append, b3426_285, b3711_286] <;> rfl
 def Lb3997_143 : List ℕ := [4001, 4003, 4007, 4013, 4019, 4021, 4027, 4049, 4051, 4057, 4073, 4079, 4091, 4093, 4099, 4111, 4127, 4129, 4133, 4139]
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 theorem b3997_143 : ((List.range' 3997 143).filter quick) = Lb3997_143 := by rfl
 def Lb4140_143 : List ℕ := [4153, 4157, 4159, 4177, 4201, 4211, 4217, 4219, 4229, 4231, 4241, 4243, 4253, 4259, 4261, 4271, 4273]
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 theorem b4140_143 : ((List.range' 4140 143).filter quick) = Lb4140_143 := by rfl
 def Lb3997_286 := Lb3997_143 ++ Lb4140_143
 theorem b3997_286 : ((List.range' 3997 286).filter quick) = Lb3997_286 := by
   rw [show List.range' 3997 286 = List.range' 3997 143 ++ List.range' 4140 143 from (List.range'_append_1 (s := 3997) (m := 143) (n := 143)).symm, List.filter_append, b3997_143, b4140_143] <;> rfl
 def Lb4283_143 : List ℕ := [4283, 4289, 4297, 4327, 4337, 4339, 4349, 4357, 4363, 4373, 4391, 4397, 4409, 4421, 4423]
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 theorem b4283_143 : ((List.range' 4283 143).filter quick) = Lb4283_143 := by rfl
 def Lb4426_143 : List ℕ := [4441, 4447, 4451, 4457, 4463, 4481, 4483, 4493, 4507, 4513, 4517, 4519, 4523, 4547, 4549, 4561, 4567]
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 theorem b4426_143 : ((List.range' 4426 143).filter quick) = Lb4426_143 := by rfl
 def Lb4283_286 := Lb4283_143 ++ Lb4426_143
 theorem b4283_286 : ((List.range' 4283 286).filter quick) = Lb4283_286 := by
@@ -1519,3138 +1459,1928 @@ theorem u619 (x q l r v : Nat) (h : ¬x<4567) (d : x/4567=q) (a : s618 x=l) (b :
 end A247824Checked
 
 namespace A247824Checked
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c15_20868472 : s15 20868472 = 2894471 := by
   rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c15_393744 : s15 393744 = 54692 := by
   rfl
 theorem c16_20868472 : s16 20868472 = 2839779 := u16 20868472 393744 2894471 54692 2839779 (by decide) rfl c15_20868472 c15_393744 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c16_353702 : s16 353702 = 48236 := by
   rfl
 theorem c17_20868472 : s17 20868472 = 2791543 := u17 20868472 353702 2839779 48236 2791543 (by decide) rfl c16_20868472 c16_353702 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c17_342106 : s17 342106 = 45880 := by
   rfl
 theorem c18_20868472 : s18 20868472 = 2745663 := u18 20868472 342106 2791543 45880 2745663 (by decide) rfl c17_20868472 c17_342106 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c18_311469 : s18 311469 = 41097 := by
   rfl
 theorem c19_20868472 : s19 20868472 = 2704566 := u19 20868472 311469 2745663 41097 2704566 (by decide) rfl c18_20868472 c18_311469 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c19_293922 : s19 293922 = 38204 := by
   rfl
 theorem c20_20868472 : s20 20868472 = 2666362 := u20 20868472 293922 2704566 38204 2666362 (by decide) rfl c19_20868472 c19_293922 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c20_285869 : s20 285869 = 36623 := by
   rfl
 theorem c21_20868472 : s21 20868472 = 2629739 := u21 20868472 285869 2666362 36623 2629739 (by decide) rfl c20_20868472 c20_285869 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c21_264157 : s21 264157 = 33342 := by
   rfl
 theorem c22_20868472 : s22 20868472 = 2596397 := u22 20868472 264157 2629739 33342 2596397 (by decide) rfl c21_20868472 c21_264157 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c22_251427 : s22 251427 = 31297 := by
   rfl
 theorem c23_20868472 : s23 20868472 = 2565100 := u23 20868472 251427 2596397 31297 2565100 (by decide) rfl c22_20868472 c22_251427 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c23_234477 : s23 234477 = 28783 := by
   rfl
 theorem c24_20868472 : s24 20868472 = 2536317 := u24 20868472 234477 2565100 28783 2536317 (by decide) rfl c23_20868472 c23_234477 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c24_215138 : s24 215138 = 26049 := by
   rfl
 theorem c25_20868472 : s25 20868472 = 2510268 := u25 20868472 215138 2536317 26049 2510268 (by decide) rfl c24_20868472 c24_215138 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c25_206618 : s25 206618 = 24710 := by
   rfl
 theorem c26_20868472 : s26 20868472 = 2485558 := u26 20868472 206618 2510268 24710 2485558 (by decide) rfl c25_20868472 c25_206618 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c26_202606 : s26 202606 = 23941 := by
   rfl
 theorem c27_20868472 : s27 20868472 = 2461617 := u27 20868472 202606 2485558 23941 2461617 (by decide) rfl c26_20868472 c26_202606 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c27_195032 : s27 195032 = 22775 := by
   rfl
 theorem c28_20868472 : s28 20868472 = 2438842 := u28 20868472 195032 2461617 22775 2438842 (by decide) rfl c27_20868472 c27_195032 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c28_191453 : s28 191453 = 22096 := by
   rfl
 theorem c29_20868472 : s29 20868472 = 2416746 := u29 20868472 191453 2438842 22096 2416746 (by decide) rfl c28_20868472 c28_191453 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c29_184676 : s29 184676 = 21068 := by
   rfl
 theorem c30_20868472 : s30 20868472 = 2395678 := u30 20868472 184676 2416746 21068 2395678 (by decide) rfl c29_20868472 c29_184676 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c30_164318 : s30 164318 = 18507 := by
   rfl
 end A247824Checked
 
 namespace A247824Checked
 theorem c31_20868472 : s31 20868472 = 2377171 := u31 20868472 164318 2395678 18507 2377171 (by decide) rfl c30_20868472 c30_164318 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c31_159301 : s31 159301 = 17755 := by
   rfl
 theorem c32_20868472 : s32 20868472 = 2359416 := u32 20868472 159301 2377171 17755 2359416 (by decide) rfl c31_20868472 c31_159301 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c32_152324 : s32 152324 = 16808 := by
   rfl
 theorem c33_20868472 : s33 20868472 = 2342608 := u33 20868472 152324 2359416 16808 2342608 (by decide) rfl c32_20868472 c32_152324 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c33_150132 : s33 150132 = 16408 := by
   rfl
 theorem c34_20868472 : s34 20868472 = 2326200 := u34 20868472 150132 2342608 16408 2326200 (by decide) rfl c33_20868472 c33_150132 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c34_140056 : s34 140056 = 15146 := by
   rfl
 theorem c35_20868472 : s35 20868472 = 2311054 := u35 20868472 140056 2326200 15146 2311054 (by decide) rfl c34_20868472 c34_140056 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c35_138201 : s35 138201 = 14827 := by
   rfl
 theorem c36_20868472 : s36 20868472 = 2296227 := u36 20868472 138201 2311054 14827 2296227 (by decide) rfl c35_20868472 c35_138201 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c36_132920 : s36 132920 = 14120 := by
   rfl
 theorem c37_20868472 : s37 20868472 = 2282107 := u37 20868472 132920 2296227 14120 2282107 (by decide) rfl c36_20868472 c36_132920 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c37_128027 : s37 128027 = 13484 := by
   rfl
 theorem c38_20868472 : s38 20868472 = 2268623 := u38 20868472 128027 2282107 13484 2268623 (by decide) rfl c37_20868472 c37_128027 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c38_124960 : s38 124960 = 13060 := by
   rfl
 theorem c39_20868472 : s39 20868472 = 2255563 := u39 20868472 124960 2268623 13060 2255563 (by decide) rfl c38_20868472 c38_124960 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c39_120627 : s39 120627 = 12503 := by
   rfl
 theorem c40_20868472 : s40 20868472 = 2243060 := u40 20868472 120627 2255563 12503 2243060 (by decide) rfl c39_20868472 c39_120627 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c40_116583 : s40 116583 = 11997 := by
   rfl
 theorem c41_20868472 : s41 20868472 = 2231063 := u41 20868472 116583 2243060 11997 2231063 (by decide) rfl c40_20868472 c40_116583 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c41_115295 : s41 115295 = 11775 := by
   rfl
 theorem c42_20868472 : s42 20868472 = 2219288 := u42 20868472 115295 2231063 11775 2219288 (by decide) rfl c41_20868472 c41_115295 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c42_109259 : s42 109259 = 11096 := by
   rfl
 theorem c43_20868472 : s43 20868472 = 2208192 := u43 20868472 109259 2219288 11096 2208192 (by decide) rfl c42_20868472 c42_109259 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c43_108126 : s43 108126 = 10914 := by
   rfl
 theorem c44_20868472 : s44 20868472 = 2197278 := u44 20868472 108126 2208192 10914 2197278 (by decide) rfl c43_20868472 c43_108126 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c44_105931 : s44 105931 = 10639 := by
   rfl
 theorem c45_20868472 : s45 20868472 = 2186639 := u45 20868472 105931 2197278 10639 2186639 (by decide) rfl c44_20868472 c44_105931 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c45_104866 : s45 104866 = 10480 := by
   rfl
 theorem c46_20868472 : s46 20868472 = 2176159 := u46 20868472 104866 2186639 10480 2176159 (by decide) rfl c45_20868472 c45_104866 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c46_98902 : s46 98902 = 9838 := by
   rfl
 end A247824Checked
 
 namespace A247824Checked
 theorem c47_20868472 : s47 20868472 = 2166321 := u47 20868472 98902 2176159 9838 2166321 (by decide) rfl c46_20868472 c46_98902 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c47_93580 : s47 93580 = 9273 := by
   rfl
 theorem c48_20868472 : s48 20868472 = 2157048 := u48 20868472 93580 2166321 9273 2157048 (by decide) rfl c47_20868472 c47_93580 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c48_91931 : s48 91931 = 9068 := by
   rfl
 theorem c49_20868472 : s49 20868472 = 2147980 := u49 20868472 91931 2157048 9068 2147980 (by decide) rfl c48_20868472 c48_91931 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c49_91128 : s49 91128 = 8960 := by
   rfl
 theorem c50_20868472 : s50 20868472 = 2139020 := u50 20868472 91128 2147980 8960 2139020 (by decide) rfl c49_20868472 c49_91128 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c50_89564 : s50 89564 = 8781 := by
   rfl
 theorem c51_20868472 : s51 20868472 = 2130239 := u51 20868472 89564 2139020 8781 2130239 (by decide) rfl c50_20868472 c50_89564 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c51_87315 : s51 87315 = 8545 := by
   rfl
 theorem c52_20868472 : s52 20868472 = 2121694 := u52 20868472 87315 2130239 8545 2121694 (by decide) rfl c51_20868472 c51_87315 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c52_86591 : s52 86591 = 8460 := by
   rfl
 theorem c53_20868472 : s53 20868472 = 2113234 := u53 20868472 86591 2121694 8460 2113234 (by decide) rfl c52_20868472 c52_86591 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c53_83141 : s53 83141 = 8124 := by
   rfl
 theorem c54_20868472 : s54 20868472 = 2105110 := u54 20868472 83141 2113234 8124 2105110 (by decide) rfl c53_20868472 c53_83141 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c54_81200 : s54 81200 = 7932 := by
   rfl
 theorem c55_20868472 : s55 20868472 = 2097178 := u55 20868472 81200 2105110 7932 2097178 (by decide) rfl c54_20868472 c54_81200 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c55_79347 : s55 79347 = 7742 := by
   rfl
 theorem c56_20868472 : s56 20868472 = 2089436 := u56 20868472 79347 2097178 7742 2089436 (by decide) rfl c55_20868472 c55_79347 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c56_77577 : s56 77577 = 7579 := by
   rfl
 theorem c57_20868472 : s57 20868472 = 2081857 := u57 20868472 77577 2089436 7579 2081857 (by decide) rfl c56_20868472 c56_77577 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c57_77005 : s57 77005 = 7517 := by
   rfl
 theorem c58_20868472 : s58 20868472 = 2074340 := u58 20868472 77005 2081857 7517 2074340 (by decide) rfl c57_20868472 c57_77005 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c58_75337 : s58 75337 = 7366 := by
   rfl
 theorem c59_20868472 : s59 20868472 = 2066974 := u59 20868472 75337 2074340 7366 2066974 (by decide) rfl c58_20868472 c58_75337 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c59_74265 : s59 74265 = 7268 := by
   rfl
 theorem c60_20868472 : s60 20868472 = 2059706 := u60 20868472 74265 2066974 7268 2059706 (by decide) rfl c59_20868472 c59_74265 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c60_73740 : s60 73740 = 7222 := by
   rfl
 theorem c61_20868472 : s61 20868472 = 2052484 := u61 20868472 73740 2059706 7222 2052484 (by decide) rfl c60_20868472 c60_73740 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c61_71223 : s61 71223 = 6990 := by
   rfl
 theorem c62_20868472 : s62 20868472 = 2045494 := u62 20868472 71223 2052484 6990 2045494 (by decide) rfl c61_20868472 c61_71223 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c62_67975 : s62 67975 = 6710 := by
   rfl
 end A247824Checked
 
 namespace A247824Checked
 theorem c63_20868472 : s63 20868472 = 2038784 := u63 20868472 67975 2045494 6710 2038784 (by decide) rfl c62_20868472 c62_67975 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c63_67101 : s63 67101 = 6622 := by
   rfl
 theorem c64_20868472 : s64 20868472 = 2032162 := u64 20868472 67101 2038784 6622 2032162 (by decide) rfl c63_20868472 c63_67101 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c64_66672 : s64 66672 = 6582 := by
   rfl
 theorem c65_20868472 : s65 20868472 = 2025580 := u65 20868472 66672 2032162 6582 2025580 (by decide) rfl c64_20868472 c64_66672 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c65_65831 : s65 65831 = 6511 := by
   rfl
 theorem c66_20868472 : s66 20868472 = 2019069 := u66 20868472 65831 2025580 6511 2019069 (by decide) rfl c65_20868472 c65_65831 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c66_63046 : s66 63046 = 6257 := by
   rfl
 theorem c67_20868472 : s67 20868472 = 2012812 := u67 20868472 63046 2019069 6257 2012812 (by decide) rfl c66_20868472 c66_63046 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c67_61924 : s67 61924 = 6157 := by
   rfl
 theorem c68_20868472 : s68 20868472 = 2006655 := u68 20868472 61924 2012812 6157 2006655 (by decide) rfl c67_20868472 c67_61924 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c68_60139 : s68 60139 = 6005 := by
   rfl
 theorem c69_20868472 : s69 20868472 = 2000650 := u69 20868472 60139 2006655 6005 2000650 (by decide) rfl c68_20868472 c68_60139 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c69_59795 : s69 59795 = 5976 := by
   rfl
 theorem c70_20868472 : s70 20868472 = 1994674 := u70 20868472 59795 2000650 5976 1994674 (by decide) rfl c69_20868472 c69_59795 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c70_59117 : s70 59117 = 5908 := by
   rfl
 theorem c71_20868472 : s71 20868472 = 1988766 := u71 20868472 59117 1994674 5908 1988766 (by decide) rfl c70_20868472 c70_59117 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c71_58129 : s71 58129 = 5816 := by
   rfl
 theorem c72_20868472 : s72 20868472 = 1982950 := u72 20868472 58129 1988766 5816 1982950 (by decide) rfl c71_20868472 c71_58129 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c72_56862 : s72 56862 = 5694 := by
   rfl
 theorem c73_20868472 : s73 20868472 = 1977256 := u73 20868472 56862 1982950 5694 1977256 (by decide) rfl c72_20868472 c72_56862 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c73_55947 : s73 55947 = 5607 := by
   rfl
 theorem c74_20868472 : s74 20868472 = 1971649 := u74 20868472 55947 1977256 5607 1971649 (by decide) rfl c73_20868472 c73_55947 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c74_55061 : s74 55061 = 5524 := by
   rfl
 theorem c75_20868472 : s75 20868472 = 1966125 := u75 20868472 55061 1971649 5524 1966125 (by decide) rfl c74_20868472 c74_55061 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c75_54486 : s75 54486 = 5468 := by
   rfl
 theorem c76_20868472 : s76 20868472 = 1960657 := u76 20868472 54486 1966125 5468 1960657 (by decide) rfl c75_20868472 c75_54486 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c76_53646 : s76 53646 = 5393 := by
   rfl
 theorem c77_20868472 : s77 20868472 = 1955264 := u77 20868472 53646 1960657 5393 1955264 (by decide) rfl c76_20868472 c76_53646 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c77_52565 : s77 52565 = 5291 := by
   rfl
 theorem c78_20868472 : s78 20868472 = 1949973 := u78 20868472 52565 1955264 5291 1949973 (by decide) rfl c77_20868472 c77_52565 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c78_52041 : s78 52041 = 5245 := by
   rfl
 end A247824Checked
 
 namespace A247824Checked
 theorem c79_20868472 : s79 20868472 = 1944728 := u79 20868472 52041 1949973 5245 1944728 (by decide) rfl c78_20868472 c78_52041 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c79_51023 : s79 51023 = 5145 := by
   rfl
 theorem c80_20868472 : s80 20868472 = 1939583 := u80 20868472 51023 1944728 5145 1939583 (by decide) rfl c79_20868472 c79_51023 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c80_49805 : s80 49805 = 5035 := by
   rfl
 theorem c81_20868472 : s81 20868472 = 1934548 := u81 20868472 49805 1939583 5035 1934548 (by decide) rfl c80_20868472 c80_49805 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c81_49568 : s81 49568 = 5013 := by
   rfl
 theorem c82_20868472 : s82 20868472 = 1929535 := u82 20868472 49568 1934548 5013 1929535 (by decide) rfl c81_20868472 c81_49568 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c82_48418 : s82 48418 = 4900 := by
   rfl
 theorem c83_20868472 : s83 20868472 = 1924635 := u83 20868472 48418 1929535 4900 1924635 (by decide) rfl c82_20868472 c82_48418 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c83_48195 : s83 48195 = 4880 := by
   rfl
 theorem c84_20868472 : s84 20868472 = 1919755 := u84 20868472 48195 1924635 4880 1919755 (by decide) rfl c83_20868472 c83_48195 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c84_47536 : s84 47536 = 4818 := by
   rfl
 theorem c85_20868472 : s85 20868472 = 1914937 := u85 20868472 47536 1919755 4818 1914937 (by decide) rfl c84_20868472 c84_47536 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c85_47107 : s85 47107 = 4774 := by
   rfl
 theorem c86_20868472 : s86 20868472 = 1910163 := u86 20868472 47107 1914937 4774 1910163 (by decide) rfl c85_20868472 c85_47107 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c86_46477 : s86 46477 = 4719 := by
   rfl
 theorem c87_20868472 : s87 20868472 = 1905444 := u87 20868472 46477 1910163 4719 1905444 (by decide) rfl c86_20868472 c86_46477 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c87_45664 : s87 45664 = 4645 := by
   rfl
 theorem c88_20868472 : s88 20868472 = 1900799 := u88 20868472 45664 1905444 4645 1900799 (by decide) rfl c87_20868472 c87_45664 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c88_45267 : s88 45267 = 4609 := by
   rfl
 theorem c89_20868472 : s89 20868472 = 1896190 := u89 20868472 45267 1900799 4609 1896190 (by decide) rfl c88_20868472 c88_45267 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c89_45072 : s89 45072 = 4591 := by
   rfl
 theorem c90_20868472 : s90 20868472 = 1891599 := u90 20868472 45072 1896190 4591 1891599 (by decide) rfl c89_20868472 c89_45072 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c90_44686 : s90 44686 = 4555 := by
   rfl
 theorem c91_20868472 : s91 20868472 = 1887044 := u91 20868472 44686 1891599 4555 1887044 (by decide) rfl c90_20868472 c90_44686 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c91_43566 : s91 43566 = 4447 := by
   rfl
 theorem c92_20868472 : s92 20868472 = 1882597 := u92 20868472 43566 1887044 4447 1882597 (by decide) rfl c91_20868472 c91_43566 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c92_42851 : s92 42851 = 4389 := by
   rfl
 theorem c93_20868472 : s93 20868472 = 1878208 := u93 20868472 42851 1882597 4389 1878208 (by decide) rfl c92_20868472 c92_42851 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c93_42501 : s93 42501 = 4355 := by
   rfl
 theorem c94_20868472 : s94 20868472 = 1873853 := u94 20868472 42501 1878208 4355 1873853 (by decide) rfl c93_20868472 c93_42501 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c94_41820 : s94 41820 = 4279 := by
   rfl
 end A247824Checked
 
 namespace A247824Checked
 theorem c95_20868472 : s95 20868472 = 1869574 := u95 20868472 41820 1873853 4279 1869574 (by decide) rfl c94_20868472 c94_41820 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c95_41488 : s95 41488 = 4244 := by
   rfl
 theorem c96_20868472 : s96 20868472 = 1865330 := u96 20868472 41488 1869574 4244 1865330 (by decide) rfl c95_20868472 c95_41488 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c96_40998 : s96 40998 = 4196 := by
   rfl
 theorem c97_20868472 : s97 20868472 = 1861134 := u97 20868472 40998 1865330 4196 1861134 (by decide) rfl c96_20868472 c96_40998 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c97_40054 : s97 40054 = 4112 := by
   rfl
 theorem c98_20868472 : s98 20868472 = 1857022 := u98 20868472 40054 1861134 4112 1857022 (by decide) rfl c97_20868472 c97_40054 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c98_39901 : s98 39901 = 4099 := by
   rfl
 theorem c99_20868472 : s99 20868472 = 1852923 := u99 20868472 39901 1857022 4099 1852923 (by decide) rfl c98_20868472 c98_39901 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c99_38573 : s99 38573 = 3966 := by
   rfl
 theorem c100_20868472 : s100 20868472 = 1848957 := u100 20868472 38573 1852923 3966 1848957 (by decide) rfl c99_20868472 c99_38573 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c100_38150 : s100 38150 = 3927 := by
   rfl
 theorem c101_20868472 : s101 20868472 = 1845030 := u101 20868472 38150 1848957 3927 1845030 (by decide) rfl c100_20868472 c100_38150 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c101_37465 : s101 37465 = 3865 := by
   rfl
 theorem c102_20868472 : s102 20868472 = 1841165 := u102 20868472 37465 1845030 3865 1841165 (by decide) rfl c101_20868472 c101_37465 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c102_37066 : s102 37066 = 3830 := by
   rfl
 theorem c103_20868472 : s103 20868472 = 1837335 := u103 20868472 37066 1841165 3830 1837335 (by decide) rfl c102_20868472 c102_37066 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c103_36675 : s103 36675 = 3785 := by
   rfl
 theorem c104_20868472 : s104 20868472 = 1833550 := u104 20868472 36675 1837335 3785 1833550 (by decide) rfl c103_20868472 c103_36675 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c104_36547 : s104 36547 = 3771 := by
   rfl
 theorem c105_20868472 : s105 20868472 = 1829779 := u105 20868472 36547 1833550 3771 1829779 (by decide) rfl c104_20868472 c104_36547 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c105_36167 : s105 36167 = 3736 := by
   rfl
 theorem c106_20868472 : s106 20868472 = 1826043 := u106 20868472 36167 1829779 3736 1826043 (by decide) rfl c105_20868472 c105_36167 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c106_35551 : s106 35551 = 3681 := by
   rfl
 theorem c107_20868472 : s107 20868472 = 1822362 := u107 20868472 35551 1826043 3681 1822362 (by decide) rfl c106_20868472 c106_35551 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c107_35191 : s107 35191 = 3645 := by
   rfl
 theorem c108_20868472 : s108 20868472 = 1818717 := u108 20868472 35191 1822362 3645 1818717 (by decide) rfl c107_20868472 c107_35191 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c108_34838 : s108 34838 = 3610 := by
   rfl
 theorem c109_20868472 : s109 20868472 = 1815107 := u109 20868472 34838 1818717 3610 1815107 (by decide) rfl c108_20868472 c108_34838 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c109_34722 : s109 34722 = 3600 := by
   rfl
 theorem c110_20868472 : s110 20868472 = 1811507 := u110 20868472 34722 1815107 3600 1811507 (by decide) rfl c109_20868472 c109_34722 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c110_34379 : s110 34379 = 3565 := by
   rfl
 end A247824Checked
 
 namespace A247824Checked
 theorem c111_20868472 : s111 20868472 = 1807942 := u111 20868472 34379 1811507 3565 1807942 (by decide) rfl c110_20868472 c110_34379 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c111_34043 : s111 34043 = 3532 := by
   rfl
 theorem c112_20868472 : s112 20868472 = 1804410 := u112 20868472 34043 1807942 3532 1804410 (by decide) rfl c111_20868472 c111_34043 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c112_33822 : s112 33822 = 3511 := by
   rfl
 theorem c113_20868472 : s113 20868472 = 1800899 := u113 20868472 33822 1804410 3511 1800899 (by decide) rfl c112_20868472 c112_33822 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c113_33713 : s113 33713 = 3498 := by
   rfl
 theorem c114_20868472 : s114 20868472 = 1797401 := u114 20868472 33713 1800899 3498 1797401 (by decide) rfl c113_20868472 c113_33713 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c114_33072 : s114 33072 = 3432 := by
   rfl
 theorem c115_20868472 : s115 20868472 = 1793969 := u115 20868472 33072 1797401 3432 1793969 (by decide) rfl c114_20868472 c114_33072 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c115_32556 : s115 32556 = 3378 := by
   rfl
 theorem c116_20868472 : s116 20868472 = 1790591 := u116 20868472 32556 1793969 3378 1790591 (by decide) rfl c115_20868472 c115_32556 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c116_32454 : s116 32454 = 3368 := by
   rfl
 theorem c117_20868472 : s117 20868472 = 1787223 := u117 20868472 32454 1790591 3368 1787223 (by decide) rfl c116_20868472 c116_32454 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c117_32254 : s117 32254 = 3343 := by
   rfl
 theorem c118_20868472 : s118 20868472 = 1783880 := u118 20868472 32254 1787223 3343 1783880 (by decide) rfl c117_20868472 c117_32254 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c118_31957 : s118 31957 = 3311 := by
   rfl
 theorem c119_20868472 : s119 20868472 = 1780569 := u119 20868472 31957 1783880 3311 1780569 (by decide) rfl c118_20868472 c118_31957 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c119_31666 : s119 31666 = 3288 := by
   rfl
 theorem c120_20868472 : s120 20868472 = 1777281 := u120 20868472 31666 1780569 3288 1777281 (by decide) rfl c119_20868472 c119_31666 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c120_31571 : s120 31571 = 3278 := by
   rfl
 theorem c121_20868472 : s121 20868472 = 1774003 := u121 20868472 31571 1777281 3278 1774003 (by decide) rfl c120_20868472 c120_31571 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c121_31008 : s121 31008 = 3220 := by
   rfl
 theorem c122_20868472 : s122 20868472 = 1770783 := u122 20868472 31008 1774003 3220 1770783 (by decide) rfl c121_20868472 c121_31008 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c122_30824 : s122 30824 = 3201 := by
   rfl
 theorem c123_20868472 : s123 20868472 = 1767582 := u123 20868472 30824 1770783 3201 1767582 (by decide) rfl c122_20868472 c122_30824 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c123_30554 : s123 30554 = 3176 := by
   rfl
 theorem c124_20868472 : s124 20868472 = 1764406 := u124 20868472 30554 1767582 3176 1764406 (by decide) rfl c123_20868472 c123_30554 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c124_30200 : s124 30200 = 3143 := by
   rfl
 theorem c125_20868472 : s125 20868472 = 1761263 := u125 20868472 30200 1764406 3143 1761263 (by decide) rfl c124_20868472 c124_30200 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c125_29769 : s125 29769 = 3103 := by
   rfl
 theorem c126_20868472 : s126 20868472 = 1758160 := u126 20868472 29769 1761263 3103 1758160 (by decide) rfl c125_20868472 c125_29769 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c126_29433 : s126 29433 = 3073 := by
   rfl
 end A247824Checked
 
 namespace A247824Checked
 theorem c127_20868472 : s127 20868472 = 1755087 := u127 20868472 29433 1758160 3073 1755087 (by decide) rfl c126_20868472 c126_29433 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c127_29024 : s127 29024 = 3031 := by
   rfl
 theorem c128_20868472 : s128 20868472 = 1752056 := u128 20868472 29024 1755087 3031 1752056 (by decide) rfl c127_20868472 c127_29024 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c128_28704 : s128 28704 = 3000 := by
   rfl
 theorem c129_20868472 : s129 20868472 = 1749056 := u129 20868472 28704 1752056 3000 1749056 (by decide) rfl c128_20868472 c128_28704 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c129_28469 : s129 28469 = 2969 := by
   rfl
 theorem c130_20868472 : s130 20868472 = 1746087 := u130 20868472 28469 1749056 2969 1746087 (by decide) rfl c129_20868472 c129_28469 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c130_28238 : s130 28238 = 2948 := by
   rfl
 theorem c131_20868472 : s131 20868472 = 1743139 := u131 20868472 28238 1746087 2948 1743139 (by decide) rfl c130_20868472 c130_28238 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c131_28086 : s131 28086 = 2933 := by
   rfl
 theorem c132_20868472 : s132 20868472 = 1740206 := u132 20868472 28086 1743139 2933 1740206 (by decide) rfl c131_20868472 c131_28086 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c132_27787 : s132 27787 = 2901 := by
   rfl
 theorem c133_20868472 : s133 20868472 = 1737305 := u133 20868472 27787 1740206 2901 1737305 (by decide) rfl c132_20868472 c132_27787 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c133_27567 : s133 27567 = 2878 := by
   rfl
 theorem c134_20868472 : s134 20868472 = 1734427 := u134 20868472 27567 1737305 2878 1734427 (by decide) rfl c133_20868472 c133_27567 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c134_27422 : s134 27422 = 2863 := by
   rfl
 theorem c135_20868472 : s135 20868472 = 1731564 := u135 20868472 27422 1734427 2863 1731564 (by decide) rfl c134_20868472 c134_27422 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c135_27137 : s135 27137 = 2841 := by
   rfl
 theorem c136_20868472 : s136 20868472 = 1728723 := u136 20868472 27137 1731564 2841 1728723 (by decide) rfl c135_20868472 c135_27137 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c136_26996 : s136 26996 = 2826 := by
   rfl
 theorem c137_20868472 : s137 20868472 = 1725897 := u137 20868472 26996 1728723 2826 1725897 (by decide) rfl c136_20868472 c136_26996 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c137_26516 : s137 26516 = 2776 := by
   rfl
 theorem c138_20868472 : s138 20868472 = 1723121 := u138 20868472 26516 1725897 2776 1723121 (by decide) rfl c137_20868472 c137_26516 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c138_26183 : s138 26183 = 2741 := by
   rfl
 theorem c139_20868472 : s139 20868472 = 1720380 := u139 20868472 26183 1723121 2741 1720380 (by decide) rfl c138_20868472 c138_26183 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c139_25795 : s139 25795 = 2701 := by
   rfl
 theorem c140_20868472 : s140 20868472 = 1717679 := u140 20868472 25795 1720380 2701 1717679 (by decide) rfl c139_20868472 c139_25795 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c140_25731 : s140 25731 = 2693 := by
   rfl
 theorem c141_20868472 : s141 20868472 = 1714986 := u141 20868472 25731 1717679 2693 1714986 (by decide) rfl c140_20868472 c140_25731 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c141_25418 : s141 25418 = 2662 := by
   rfl
 theorem c142_20868472 : s142 20868472 = 1712324 := u142 20868472 25418 1714986 2662 1712324 (by decide) rfl c141_20868472 c141_25418 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c142_25356 : s142 25356 = 2655 := by
   rfl
 end A247824Checked
 
 namespace A247824Checked
 theorem c143_20868472 : s143 20868472 = 1709669 := u143 20868472 25356 1712324 2655 1709669 (by decide) rfl c142_20868472 c142_25356 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c143_25233 : s143 25233 = 2641 := by
   rfl
 theorem c144_20868472 : s144 20868472 = 1707028 := u144 20868472 25233 1709669 2641 1707028 (by decide) rfl c143_20868472 c143_25233 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c144_25173 : s144 25173 = 2636 := by
   rfl
 theorem c145_20868472 : s145 20868472 = 1704392 := u145 20868472 25173 1707028 2636 1704392 (by decide) rfl c144_20868472 c144_25173 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c145_24873 : s145 24873 = 2605 := by
   rfl
 theorem c146_20868472 : s146 20868472 = 1701787 := u146 20868472 24873 1704392 2605 1701787 (by decide) rfl c145_20868472 c145_24873 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c146_24464 : s146 24464 = 2569 := by
   rfl
 theorem c147_20868472 : s147 20868472 = 1699218 := u147 20868472 24464 1701787 2569 1699218 (by decide) rfl c146_20868472 c146_24464 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c147_24350 : s147 24350 = 2557 := by
   rfl
 theorem c148_20868472 : s148 20868472 = 1696661 := u148 20868472 24350 1699218 2557 1696661 (by decide) rfl c147_20868472 c147_24350 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c148_24293 : s148 24293 = 2553 := by
   rfl
 theorem c149_20868472 : s149 20868472 = 1694108 := u149 20868472 24293 1696661 2553 1694108 (by decide) rfl c148_20868472 c148_24293 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c149_24181 : s149 24181 = 2544 := by
   rfl
 theorem c150_20868472 : s150 20868472 = 1691564 := u150 20868472 24181 1694108 2544 1691564 (by decide) rfl c149_20868472 c149_24181 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c150_23795 : s150 23795 = 2497 := by
   rfl
 theorem c151_20868472 : s151 20868472 = 1689067 := u151 20868472 23795 1691564 2497 1689067 (by decide) rfl c150_20868472 c150_23795 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c151_23687 : s151 23687 = 2486 := by
   rfl
 theorem c152_20868472 : s152 20868472 = 1686581 := u152 20868472 23687 1689067 2486 1686581 (by decide) rfl c151_20868472 c151_23687 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c152_23633 : s152 23633 = 2480 := by
   rfl
 theorem c153_20868472 : s153 20868472 = 1684101 := u153 20868472 23633 1686581 2480 1684101 (by decide) rfl c152_20868472 c152_23633 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c153_23527 : s153 23527 = 2462 := by
   rfl
 theorem c154_20868472 : s154 20868472 = 1681639 := u154 20868472 23527 1684101 2462 1681639 (by decide) rfl c153_20868472 c153_23527 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c154_23008 : s154 23008 = 2412 := by
   rfl
 theorem c155_20868472 : s155 20868472 = 1679227 := u155 20868472 23008 1681639 2412 1679227 (by decide) rfl c154_20868472 c154_23008 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c155_22907 : s155 22907 = 2403 := by
   rfl
 theorem c156_20868472 : s156 20868472 = 1676824 := u156 20868472 22907 1679227 2403 1676824 (by decide) rfl c155_20868472 c155_22907 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c156_22707 : s156 22707 = 2381 := by
   rfl
 theorem c157_20868472 : s157 20868472 = 1674443 := u157 20868472 22707 1676824 2381 1674443 (by decide) rfl c156_20868472 c156_22707 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c157_22463 : s157 22463 = 2356 := by
   rfl
 theorem c158_20868472 : s158 20868472 = 1672087 := u158 20868472 22463 1674443 2356 1672087 (by decide) rfl c157_20868472 c157_22463 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c158_22271 : s158 22271 = 2336 := by
   rfl
 end A247824Checked
 
 namespace A247824Checked
 theorem c159_20868472 : s159 20868472 = 1669751 := u159 20868472 22271 1672087 2336 1669751 (by decide) rfl c158_20868472 c158_22271 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c159_22176 : s159 22176 = 2329 := by
   rfl
 theorem c160_20868472 : s160 20868472 = 1667422 := u160 20868472 22176 1669751 2329 1667422 (by decide) rfl c159_20868472 c159_22176 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c160_22036 : s160 22036 = 2309 := by
   rfl
 theorem c161_20868472 : s161 20868472 = 1665113 := u161 20868472 22036 1667422 2309 1665113 (by decide) rfl c160_20868472 c160_22036 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c161_21897 : s161 21897 = 2296 := by
   rfl
 theorem c162_20868472 : s162 20868472 = 1662817 := u162 20868472 21897 1665113 2296 1662817 (by decide) rfl c161_20868472 c161_21897 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c162_21580 : s162 21580 = 2261 := by
   rfl
 theorem c163_20868472 : s163 20868472 = 1660556 := u163 20868472 21580 1662817 2261 1660556 (by decide) rfl c162_20868472 c162_21580 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c163_21491 : s163 21491 = 2248 := by
   rfl
 theorem c164_20868472 : s164 20868472 = 1658308 := u164 20868472 21491 1660556 2248 1658308 (by decide) rfl c163_20868472 c163_21491 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c164_21359 : s164 21359 = 2234 := by
   rfl
 theorem c165_20868472 : s165 20868472 = 1656074 := u165 20868472 21359 1658308 2234 1656074 (by decide) rfl c164_20868472 c164_21359 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c165_21229 : s165 21229 = 2223 := by
   rfl
 theorem c166_20868472 : s166 20868472 = 1653851 := u166 20868472 21229 1656074 2223 1653851 (by decide) rfl c165_20868472 c165_21229 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c166_21057 : s166 21057 = 2202 := by
   rfl
 theorem c167_20868472 : s167 20868472 = 1651649 := u167 20868472 21057 1653851 2202 1651649 (by decide) rfl c166_20868472 c166_21057 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c167_20931 : s167 20931 = 2188 := by
   rfl
 theorem c168_20868472 : s168 20868472 = 1649461 := u168 20868472 20931 1651649 2188 1649461 (by decide) rfl c167_20868472 c167_20931 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c168_20682 : s168 20682 = 2162 := by
   rfl
 theorem c169_20868472 : s169 20868472 = 1647299 := u169 20868472 20682 1649461 2162 1647299 (by decide) rfl c168_20868472 c168_20682 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c169_20600 : s169 20600 = 2155 := by
   rfl
 theorem c170_20868472 : s170 20868472 = 1645144 := u170 20868472 20600 1647299 2155 1645144 (by decide) rfl c169_20868472 c169_20600 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c170_20479 : s170 20479 = 2143 := by
   rfl
 theorem c171_20868472 : s171 20868472 = 1643001 := u171 20868472 20479 1645144 2143 1643001 (by decide) rfl c170_20868472 c170_20479 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c171_20439 : s171 20439 = 2138 := by
   rfl
 theorem c172_20868472 : s172 20868472 = 1640863 := u172 20868472 20439 1643001 2138 1640863 (by decide) rfl c171_20868472 c171_20439 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c172_20241 : s172 20241 = 2117 := by
   rfl
 theorem c173_20868472 : s173 20868472 = 1638746 := u173 20868472 20241 1640863 2117 1638746 (by decide) rfl c172_20868472 c172_20241 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c173_20201 : s173 20201 = 2113 := by
   rfl
 theorem c174_20868472 : s174 20868472 = 1636633 := u174 20868472 20201 1638746 2113 1636633 (by decide) rfl c173_20868472 c173_20201 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c174_20085 : s174 20085 = 2097 := by
   rfl
 end A247824Checked
 
 namespace A247824Checked
 theorem c175_20868472 : s175 20868472 = 1634536 := u175 20868472 20085 1636633 2097 1634536 (by decide) rfl c174_20868472 c174_20085 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c175_19893 : s175 19893 = 2076 := by
   rfl
 theorem c176_20868472 : s176 20868472 = 1632460 := u176 20868472 19893 1634536 2076 1632460 (by decide) rfl c175_20868472 c175_19893 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c176_19855 : s176 19855 = 2071 := by
   rfl
 theorem c177_20868472 : s177 20868472 = 1630389 := u177 20868472 19855 1632460 2071 1630389 (by decide) rfl c176_20868472 c176_19855 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c177_19668 : s177 19668 = 2050 := by
   rfl
 theorem c178_20868472 : s178 20868472 = 1628339 := u178 20868472 19668 1630389 2050 1628339 (by decide) rfl c177_20868472 c177_19668 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c178_19631 : s178 19631 = 2048 := by
   rfl
 theorem c179_20868472 : s179 20868472 = 1626291 := u179 20868472 19631 1628339 2048 1626291 (by decide) rfl c178_20868472 c178_19631 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c179_19521 : s179 19521 = 2036 := by
   rfl
 theorem c180_20868472 : s180 20868472 = 1624255 := u180 20868472 19521 1626291 2036 1624255 (by decide) rfl c179_20868472 c179_19521 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c180_19198 : s180 19198 = 1997 := by
   rfl
 theorem c181_20868472 : s181 20868472 = 1622258 := u181 20868472 19198 1624255 1997 1622258 (by decide) rfl c180_20868472 c180_19198 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c181_19127 : s181 19127 = 1990 := by
   rfl
 theorem c182_20868472 : s182 20868472 = 1620268 := u182 20868472 19127 1622258 1990 1620268 (by decide) rfl c181_20868472 c181_19127 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c182_19092 : s182 19092 = 1988 := by
   rfl
 theorem c183_20868472 : s183 20868472 = 1618280 := u183 20868472 19092 1620268 1988 1618280 (by decide) rfl c182_20868472 c182_19092 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c183_19023 : s183 19023 = 1979 := by
   rfl
 theorem c184_20868472 : s184 20868472 = 1616301 := u184 20868472 19023 1618280 1979 1616301 (by decide) rfl c183_20868472 c183_19023 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c184_18919 : s184 18919 = 1971 := by
   rfl
 theorem c185_20868472 : s185 20868472 = 1614330 := u185 20868472 18919 1616301 1971 1614330 (by decide) rfl c184_20868472 c184_18919 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c185_18817 : s185 18817 = 1962 := by
   rfl
 theorem c186_20868472 : s186 20868472 = 1612368 := u186 20868472 18817 1614330 1962 1612368 (by decide) rfl c185_20868472 c185_18817 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c186_18682 : s186 18682 = 1948 := by
   rfl
 theorem c187_20868472 : s187 20868472 = 1610420 := u187 20868472 18682 1612368 1948 1610420 (by decide) rfl c186_20868472 c186_18682 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c187_18582 : s187 18582 = 1939 := by
   rfl
 theorem c188_20868472 : s188 20868472 = 1608481 := u188 20868472 18582 1610420 1939 1608481 (by decide) rfl c187_20868472 c187_18582 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c188_18484 : s188 18484 = 1930 := by
   rfl
 theorem c189_20868472 : s189 20868472 = 1606551 := u189 20868472 18484 1608481 1930 1606551 (by decide) rfl c188_20868472 c188_18484 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c189_18130 : s189 18130 = 1889 := by
   rfl
 theorem c190_20868472 : s190 20868472 = 1604662 := u190 20868472 18130 1606551 1889 1604662 (by decide) rfl c189_20868472 c189_18130 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c190_18099 : s190 18099 = 1885 := by
   rfl
 end A247824Checked
 
 namespace A247824Checked
 theorem c191_20868472 : s191 20868472 = 1602777 := u191 20868472 18099 1604662 1885 1602777 (by decide) rfl c190_20868472 c190_18099 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c191_17943 : s191 17943 = 1867 := by
   rfl
 theorem c192_20868472 : s192 20868472 = 1600910 := u192 20868472 17943 1602777 1867 1600910 (by decide) rfl c191_20868472 c191_17943 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c192_17821 : s192 17821 = 1852 := by
   rfl
 theorem c193_20868472 : s193 20868472 = 1599058 := u193 20868472 17821 1600910 1852 1599058 (by decide) rfl c192_20868472 c192_17821 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c193_17670 : s193 17670 = 1838 := by
   rfl
 theorem c194_20868472 : s194 20868472 = 1597220 := u194 20868472 17670 1599058 1838 1597220 (by decide) rfl c193_20868472 c193_17670 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c194_17580 : s194 17580 = 1828 := by
   rfl
 theorem c195_20868472 : s195 20868472 = 1595392 := u195 20868472 17580 1597220 1828 1595392 (by decide) rfl c194_20868472 c194_17580 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c195_17492 : s195 17492 = 1819 := by
   rfl
 theorem c196_20868472 : s196 20868472 = 1593573 := u196 20868472 17492 1595392 1819 1593573 (by decide) rfl c195_20868472 c195_17492 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c196_17375 : s196 17375 = 1801 := by
   rfl
 theorem c197_20868472 : s197 20868472 = 1591772 := u197 20868472 17375 1593573 1801 1591772 (by decide) rfl c196_20868472 c196_17375 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c197_17204 : s197 17204 = 1785 := by
   rfl
 theorem c198_20868472 : s198 20868472 = 1589987 := u198 20868472 17204 1591772 1785 1589987 (by decide) rfl c197_20868472 c197_17204 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c198_17147 : s198 17147 = 1778 := by
   rfl
 theorem c199_20868472 : s199 20868472 = 1588209 := u199 20868472 17147 1589987 1778 1588209 (by decide) rfl c198_20868472 c198_17147 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c199_17063 : s199 17063 = 1770 := by
   rfl
 theorem c200_20868472 : s200 20868472 = 1586439 := u200 20868472 17063 1588209 1770 1586439 (by decide) rfl c199_20868472 c199_17063 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c200_16980 : s200 16980 = 1758 := by
   rfl
 theorem c201_20868472 : s201 20868472 = 1584681 := u201 20868472 16980 1586439 1758 1584681 (by decide) rfl c200_20868472 c200_16980 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c201_16952 : s201 16952 = 1755 := by
   rfl
 theorem c202_20868472 : s202 20868472 = 1582926 := u202 20868472 16952 1584681 1755 1582926 (by decide) rfl c201_20868472 c201_16952 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c202_16870 : s202 16870 = 1743 := by
   rfl
 theorem c203_20868472 : s203 20868472 = 1581183 := u203 20868472 16870 1582926 1743 1581183 (by decide) rfl c202_20868472 c202_16870 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c203_16708 : s203 16708 = 1731 := by
   rfl
 theorem c204_20868472 : s204 20868472 = 1579452 := u204 20868472 16708 1581183 1731 1579452 (by decide) rfl c203_20868472 c203_16708 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c204_16575 : s204 16575 = 1716 := by
   rfl
 theorem c205_20868472 : s205 20868472 = 1577736 := u205 20868472 16575 1579452 1716 1577736 (by decide) rfl c204_20868472 c204_16575 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c205_16341 : s205 16341 = 1691 := by
   rfl
 theorem c206_20868472 : s206 20868472 = 1576045 := u206 20868472 16341 1577736 1691 1576045 (by decide) rfl c205_20868472 c205_16341 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c206_16316 : s206 16316 = 1687 := by
   rfl
 end A247824Checked
 
 namespace A247824Checked
 theorem c207_20868472 : s207 20868472 = 1574358 := u207 20868472 16316 1576045 1687 1574358 (by decide) rfl c206_20868472 c206_16316 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c207_16265 : s207 16265 = 1683 := by
   rfl
 theorem c208_20868472 : s208 20868472 = 1572675 := u208 20868472 16265 1574358 1683 1572675 (by decide) rfl c207_20868472 c207_16265 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c208_16189 : s208 16189 = 1675 := by
   rfl
 theorem c209_20868472 : s209 20868472 = 1571000 := u209 20868472 16189 1572675 1675 1571000 (by decide) rfl c208_20868472 c208_16189 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c209_16164 : s209 16164 = 1671 := by
   rfl
 theorem c210_20868472 : s210 20868472 = 1569329 := u210 20868472 16164 1571000 1671 1569329 (by decide) rfl c209_20868472 c209_16164 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c210_16089 : s210 16089 = 1663 := by
   rfl
 theorem c211_20868472 : s211 20868472 = 1567666 := u211 20868472 16089 1569329 1663 1567666 (by decide) rfl c210_20868472 c210_16089 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c211_16040 : s211 16040 = 1655 := by
   rfl
 theorem c212_20868472 : s212 20868472 = 1566011 := u212 20868472 16040 1567666 1655 1566011 (by decide) rfl c211_20868472 c211_16040 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c212_16015 : s212 16015 = 1653 := by
   rfl
 theorem c213_20868472 : s213 20868472 = 1564358 := u213 20868472 16015 1566011 1653 1564358 (by decide) rfl c212_20868472 c212_16015 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c213_15966 : s213 15966 = 1647 := by
   rfl
 theorem c214_20868472 : s214 20868472 = 1562711 := u214 20868472 15966 1564358 1647 1562711 (by decide) rfl c213_20868472 c213_15966 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c214_15821 : s214 15821 = 1633 := by
   rfl
 theorem c215_20868472 : s215 20868472 = 1561078 := u215 20868472 15821 1562711 1633 1561078 (by decide) rfl c214_20868472 c214_15821 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c215_15797 : s215 15797 = 1629 := by
   rfl
 theorem c216_20868472 : s216 20868472 = 1559449 := u216 20868472 15797 1561078 1629 1559449 (by decide) rfl c215_20868472 c215_15797 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c216_15726 : s216 15726 = 1616 := by
   rfl
 theorem c217_20868472 : s217 20868472 = 1557833 := u217 20868472 15726 1559449 1616 1557833 (by decide) rfl c216_20868472 c216_15726 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c217_15333 : s217 15333 = 1576 := by
   rfl
 theorem c218_20868472 : s218 20868472 = 1556257 := u218 20868472 15333 1557833 1576 1556257 (by decide) rfl c217_20868472 c217_15333 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c218_15265 : s218 15265 = 1564 := by
   rfl
 theorem c219_20868472 : s219 20868472 = 1554693 := u219 20868472 15265 1556257 1564 1554693 (by decide) rfl c218_20868472 c218_15265 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c219_15199 : s219 15199 = 1557 := by
   rfl
 theorem c220_20868472 : s220 20868472 = 1553136 := u220 20868472 15199 1554693 1557 1553136 (by decide) rfl c219_20868472 c219_15199 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c220_15111 : s220 15111 = 1546 := by
   rfl
 theorem c221_20868472 : s221 20868472 = 1551590 := u221 20868472 15111 1553136 1546 1551590 (by decide) rfl c220_20868472 c220_15111 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c221_14916 : s221 14916 = 1526 := by
   rfl
 theorem c222_20868472 : s222 20868472 = 1550064 := u222 20868472 14916 1551590 1526 1550064 (by decide) rfl c221_20868472 c221_14916 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c222_14810 : s222 14810 = 1513 := by
   rfl
 end A247824Checked
 
 namespace A247824Checked
 theorem c223_20868472 : s223 20868472 = 1548551 := u223 20868472 14810 1550064 1513 1548551 (by decide) rfl c222_20868472 c222_14810 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c223_14665 : s223 14665 = 1495 := by
   rfl
 theorem c224_20868472 : s224 20868472 = 1547056 := u224 20868472 14665 1548551 1495 1547056 (by decide) rfl c223_20868472 c223_14665 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c224_14624 : s224 14624 = 1488 := by
   rfl
 theorem c225_20868472 : s225 20868472 = 1545568 := u225 20868472 14624 1547056 1488 1545568 (by decide) rfl c224_20868472 c224_14624 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c225_14603 : s225 14603 = 1486 := by
   rfl
 theorem c226_20868472 : s226 20868472 = 1544082 := u226 20868472 14603 1545568 1486 1544082 (by decide) rfl c225_20868472 c225_14603 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c226_14562 : s226 14562 = 1482 := by
   rfl
 theorem c227_20868472 : s227 20868472 = 1542600 := u227 20868472 14562 1544082 1482 1542600 (by decide) rfl c226_20868472 c226_14562 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c227_14502 : s227 14502 = 1472 := by
   rfl
 theorem c228_20868472 : s228 20868472 = 1541128 := u228 20868472 14502 1542600 1472 1541128 (by decide) rfl c227_20868472 c227_14502 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c228_14421 : s228 14421 = 1463 := by
   rfl
 theorem c229_20868472 : s229 20868472 = 1539665 := u229 20868472 14421 1541128 1463 1539665 (by decide) rfl c228_20868472 c228_14421 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c229_14382 : s229 14382 = 1456 := by
   rfl
 theorem c230_20868472 : s230 20868472 = 1538209 := u230 20868472 14382 1539665 1456 1538209 (by decide) rfl c229_20868472 c229_14382 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c230_14362 : s230 14362 = 1454 := by
   rfl
 theorem c231_20868472 : s231 20868472 = 1536755 := u231 20868472 14362 1538209 1454 1536755 (by decide) rfl c230_20868472 c230_14362 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c231_14303 : s231 14303 = 1448 := by
   rfl
 theorem c232_20868472 : s232 20868472 = 1535307 := u232 20868472 14303 1536755 1448 1535307 (by decide) rfl c231_20868472 c231_14303 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c232_14186 : s232 14186 = 1438 := by
   rfl
 theorem c233_20868472 : s233 20868472 = 1533869 := u233 20868472 14186 1535307 1438 1533869 (by decide) rfl c232_20868472 c232_14186 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c233_14090 : s233 14090 = 1430 := by
   rfl
 theorem c234_20868472 : s234 20868472 = 1532439 := u234 20868472 14090 1533869 1430 1532439 (by decide) rfl c233_20868472 c233_14090 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c234_14071 : s234 14071 = 1426 := by
   rfl
 theorem c235_20868472 : s235 20868472 = 1531013 := u235 20868472 14071 1532439 1426 1531013 (by decide) rfl c234_20868472 c234_14071 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c235_14033 : s235 14033 = 1422 := by
   rfl
 theorem c236_20868472 : s236 20868472 = 1529591 := u236 20868472 14033 1531013 1422 1529591 (by decide) rfl c235_20868472 c235_14033 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c236_14015 : s236 14015 = 1419 := by
   rfl
 theorem c237_20868472 : s237 20868472 = 1528172 := u237 20868472 14015 1529591 1419 1528172 (by decide) rfl c236_20868472 c236_14015 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c237_13977 : s237 13977 = 1414 := by
   rfl
 theorem c238_20868472 : s238 20868472 = 1526758 := u238 20868472 13977 1528172 1414 1526758 (by decide) rfl c237_20868472 c237_13977 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c238_13921 : s238 13921 = 1409 := by
   rfl
 end A247824Checked
 
 namespace A247824Checked
 theorem c239_20868472 : s239 20868472 = 1525349 := u239 20868472 13921 1526758 1409 1525349 (by decide) rfl c238_20868472 c238_13921 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c239_13811 : s239 13811 = 1395 := by
   rfl
 theorem c240_20868472 : s240 20868472 = 1523954 := u240 20868472 13811 1525349 1395 1523954 (by decide) rfl c239_20868472 c239_13811 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c240_13702 : s240 13702 = 1381 := by
   rfl
 theorem c241_20868472 : s241 20868472 = 1522573 := u241 20868472 13702 1523954 1381 1522573 (by decide) rfl c240_20868472 c240_13702 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c241_13630 : s241 13630 = 1371 := by
   rfl
 theorem c242_20868472 : s242 20868472 = 1521202 := u242 20868472 13630 1522573 1371 1521202 (by decide) rfl c241_20868472 c241_13630 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c242_13524 : s242 13524 = 1361 := by
   rfl
 theorem c243_20868472 : s243 20868472 = 1519841 := u243 20868472 13524 1521202 1361 1519841 (by decide) rfl c242_20868472 c242_13524 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c243_13472 : s243 13472 = 1355 := by
   rfl
 theorem c244_20868472 : s244 20868472 = 1518486 := u244 20868472 13472 1519841 1355 1518486 (by decide) rfl c243_20868472 c243_13472 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c244_13437 : s244 13437 = 1349 := by
   rfl
 theorem c245_20868472 : s245 20868472 = 1517137 := u245 20868472 13437 1518486 1349 1517137 (by decide) rfl c244_20868472 c244_13437 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c245_13385 : s245 13385 = 1343 := by
   rfl
 theorem c246_20868472 : s246 20868472 = 1515794 := u246 20868472 13385 1517137 1343 1515794 (by decide) rfl c245_20868472 c245_13385 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c246_13317 : s246 13317 = 1336 := by
   rfl
 theorem c247_20868472 : s247 20868472 = 1514458 := u247 20868472 13317 1515794 1336 1514458 (by decide) rfl c246_20868472 c246_13317 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c247_13283 : s247 13283 = 1331 := by
   rfl
 theorem c248_20868472 : s248 20868472 = 1513127 := u248 20868472 13283 1514458 1331 1513127 (by decide) rfl c247_20868472 c247_13283 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c248_13216 : s248 13216 = 1323 := by
   rfl
 theorem c249_20868472 : s249 20868472 = 1511804 := u249 20868472 13216 1513127 1323 1511804 (by decide) rfl c248_20868472 c248_13216 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c249_13182 : s249 13182 = 1320 := by
   rfl
 theorem c250_20868472 : s250 20868472 = 1510484 := u250 20868472 13182 1511804 1320 1510484 (by decide) rfl c249_20868472 c249_13182 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c250_13067 : s250 13067 = 1307 := by
   rfl
 theorem c251_20868472 : s251 20868472 = 1509177 := u251 20868472 13067 1510484 1307 1509177 (by decide) rfl c250_20868472 c250_13067 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c251_13034 : s251 13034 = 1302 := by
   rfl
 theorem c252_20868472 : s252 20868472 = 1507875 := u252 20868472 13034 1509177 1302 1507875 (by decide) rfl c251_20868472 c251_13034 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c252_12985 : s252 12985 = 1296 := by
   rfl
 theorem c253_20868472 : s253 20868472 = 1506579 := u253 20868472 12985 1507875 1296 1506579 (by decide) rfl c252_20868472 c252_12985 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c253_12969 : s253 12969 = 1292 := by
   rfl
 theorem c254_20868472 : s254 20868472 = 1505287 := u254 20868472 12969 1506579 1292 1505287 (by decide) rfl c253_20868472 c253_12969 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c254_12937 : s254 12937 = 1287 := by
   rfl
 end A247824Checked
 
 namespace A247824Checked
 theorem c255_20868472 : s255 20868472 = 1504000 := u255 20868472 12937 1505287 1287 1504000 (by decide) rfl c254_20868472 c254_12937 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c255_12889 : s255 12889 = 1279 := by
   rfl
 theorem c256_20868472 : s256 20868472 = 1502721 := u256 20868472 12889 1504000 1279 1502721 (by decide) rfl c255_20868472 c255_12889 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c256_12873 : s256 12873 = 1277 := by
   rfl
 theorem c257_20868472 : s257 20868472 = 1501444 := u257 20868472 12873 1502721 1277 1501444 (by decide) rfl c256_20868472 c256_12873 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c257_12826 : s257 12826 = 1273 := by
   rfl
 theorem c258_20868472 : s258 20868472 = 1500171 := u258 20868472 12826 1501444 1273 1500171 (by decide) rfl c257_20868472 c257_12826 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c258_12747 : s258 12747 = 1264 := by
   rfl
 theorem c259_20868472 : s259 20868472 = 1498907 := u259 20868472 12747 1500171 1264 1498907 (by decide) rfl c258_20868472 c258_12747 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c259_12594 : s259 12594 = 1246 := by
   rfl
 theorem c260_20868472 : s260 20868472 = 1497661 := u260 20868472 12594 1498907 1246 1497661 (by decide) rfl c259_20868472 c259_12594 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c260_12548 : s260 12548 = 1240 := by
   rfl
 theorem c261_20868472 : s261 20868472 = 1496421 := u261 20868472 12548 1497661 1240 1496421 (by decide) rfl c260_20868472 c260_12548 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c261_12518 : s261 12518 = 1235 := by
   rfl
 theorem c262_20868472 : s262 20868472 = 1495186 := u262 20868472 12518 1496421 1235 1495186 (by decide) rfl c261_20868472 c261_12518 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c262_12503 : s262 12503 = 1232 := by
   rfl
 theorem c263_20868472 : s263 20868472 = 1493954 := u263 20868472 12503 1495186 1232 1493954 (by decide) rfl c262_20868472 c262_12503 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c263_12326 : s263 12326 = 1210 := by
   rfl
 theorem c264_20868472 : s264 20868472 = 1492744 := u264 20868472 12326 1493954 1210 1492744 (by decide) rfl c263_20868472 c263_12326 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c264_12297 : s264 12297 = 1207 := by
   rfl
 theorem c265_20868472 : s265 20868472 = 1491537 := u265 20868472 12297 1492744 1207 1491537 (by decide) rfl c264_20868472 c264_12297 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c265_12282 : s265 12282 = 1205 := by
   rfl
 theorem c266_20868472 : s266 20868472 = 1490332 := u266 20868472 12282 1491537 1205 1490332 (by decide) rfl c265_20868472 c265_12282 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c266_12210 : s266 12210 = 1194 := by
   rfl
 theorem c267_20868472 : s267 20868472 = 1489138 := u267 20868472 12210 1490332 1194 1489138 (by decide) rfl c266_20868472 c266_12210 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c267_12125 : s267 12125 = 1186 := by
   rfl
 theorem c268_20868472 : s268 20868472 = 1487952 := u268 20868472 12125 1489138 1186 1487952 (by decide) rfl c267_20868472 c267_12125 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c268_12111 : s268 12111 = 1183 := by
   rfl
 theorem c269_20868472 : s269 20868472 = 1486769 := u269 20868472 12111 1487952 1183 1486769 (by decide) rfl c268_20868472 c268_12111 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c269_12041 : s269 12041 = 1174 := by
   rfl
 theorem c270_20868472 : s270 20868472 = 1485595 := u270 20868472 12041 1486769 1174 1485595 (by decide) rfl c269_20868472 c269_12041 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c270_11986 : s270 11986 = 1168 := by
   rfl
 end A247824Checked
 
 namespace A247824Checked
 theorem c271_20868472 : s271 20868472 = 1484427 := u271 20868472 11986 1485595 1168 1484427 (by decide) rfl c270_20868472 c270_11986 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c271_11945 : s271 11945 = 1162 := by
   rfl
 theorem c272_20868472 : s272 20868472 = 1483265 := u272 20868472 11945 1484427 1162 1483265 (by decide) rfl c271_20868472 c271_11945 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c272_11904 : s272 11904 = 1155 := by
   rfl
 theorem c273_20868472 : s273 20868472 = 1482110 := u273 20868472 11904 1483265 1155 1482110 (by decide) rfl c272_20868472 c272_11904 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c273_11863 : s273 11863 = 1150 := by
   rfl
 theorem c274_20868472 : s274 20868472 = 1480960 := u274 20868472 11863 1482110 1150 1480960 (by decide) rfl c273_20868472 c273_11863 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c274_11743 : s274 11743 = 1136 := by
   rfl
 theorem c275_20868472 : s275 20868472 = 1479824 := u275 20868472 11743 1480960 1136 1479824 (by decide) rfl c274_20868472 c274_11743 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c275_11704 : s275 11704 = 1131 := by
   rfl
 theorem c276_20868472 : s276 20868472 = 1478693 := u276 20868472 11704 1479824 1131 1478693 (by decide) rfl c275_20868472 c275_11704 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c276_11677 : s276 11677 = 1126 := by
   rfl
 theorem c277_20868472 : s277 20868472 = 1477567 := u277 20868472 11677 1478693 1126 1477567 (by decide) rfl c276_20868472 c276_11677 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c277_11664 : s277 11664 = 1124 := by
   rfl
 theorem c278_20868472 : s278 20868472 = 1476443 := u278 20868472 11664 1477567 1124 1476443 (by decide) rfl c277_20868472 c277_11664 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c278_11587 : s278 11587 = 1117 := by
   rfl
 theorem c279_20868472 : s279 20868472 = 1475326 := u279 20868472 11587 1476443 1117 1475326 (by decide) rfl c278_20868472 c278_11587 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c279_11523 : s279 11523 = 1111 := by
   rfl
 theorem c280_20868472 : s280 20868472 = 1474215 := u280 20868472 11523 1475326 1111 1474215 (by decide) rfl c279_20868472 c279_11523 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c280_11447 : s280 11447 = 1102 := by
   rfl
 theorem c281_20868472 : s281 20868472 = 1473113 := u281 20868472 11447 1474215 1102 1473113 (by decide) rfl c280_20868472 c280_11447 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c281_11397 : s281 11397 = 1095 := by
   rfl
 theorem c282_20868472 : s282 20868472 = 1472018 := u282 20868472 11397 1473113 1095 1472018 (by decide) rfl c281_20868472 c281_11397 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c282_11298 : s282 11298 = 1084 := by
   rfl
 theorem c283_20868472 : s283 20868472 = 1470934 := u283 20868472 11298 1472018 1084 1470934 (by decide) rfl c282_20868472 c282_11298 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c283_11213 : s283 11213 = 1075 := by
   rfl
 theorem c284_20868472 : s284 20868472 = 1469859 := u284 20868472 11213 1470934 1075 1469859 (by decide) rfl c283_20868472 c283_11213 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c284_11177 : s284 11177 = 1072 := by
   rfl
 theorem c285_20868472 : s285 20868472 = 1468787 := u285 20868472 11177 1469859 1072 1468787 (by decide) rfl c284_20868472 c284_11177 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c285_11153 : s285 11153 = 1066 := by
   rfl
 theorem c286_20868472 : s286 20868472 = 1467721 := u286 20868472 11153 1468787 1066 1467721 (by decide) rfl c285_20868472 c285_11153 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c286_11141 : s286 11141 = 1064 := by
   rfl
 end A247824Checked
 
 namespace A247824Checked
 theorem c287_20868472 : s287 20868472 = 1466657 := u287 20868472 11141 1467721 1064 1466657 (by decide) rfl c286_20868472 c286_11141 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c287_11117 : s287 11117 = 1061 := by
   rfl
 theorem c288_20868472 : s288 20868472 = 1465596 := u288 20868472 11117 1466657 1061 1465596 (by decide) rfl c287_20868472 c287_11117 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c288_11106 : s288 11106 = 1058 := by
   rfl
 theorem c289_20868472 : s289 20868472 = 1464538 := u289 20868472 11106 1465596 1058 1464538 (by decide) rfl c288_20868472 c288_11106 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c289_11047 : s289 11047 = 1050 := by
   rfl
 theorem c290_20868472 : s290 20868472 = 1463488 := u290 20868472 11047 1464538 1050 1463488 (by decide) rfl c289_20868472 c289_11047 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c290_10977 : s290 10977 = 1043 := by
   rfl
 theorem c291_20868472 : s291 20868472 = 1462445 := u291 20868472 10977 1463488 1043 1462445 (by decide) rfl c290_20868472 c290_10977 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c291_10943 : s291 10943 = 1039 := by
   rfl
 theorem c292_20868472 : s292 20868472 = 1461406 := u292 20868472 10943 1462445 1039 1461406 (by decide) rfl c291_20868472 c291_10943 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c292_10908 : s292 10908 = 1035 := by
   rfl
 theorem c293_20868472 : s293 20868472 = 1460371 := u293 20868472 10908 1461406 1035 1460371 (by decide) rfl c292_20868472 c292_10908 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c293_10807 : s293 10807 = 1023 := by
   rfl
 theorem c294_20868472 : s294 20868472 = 1459348 := u294 20868472 10807 1460371 1023 1459348 (by decide) rfl c293_20868472 c293_10807 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c294_10795 : s294 10795 = 1021 := by
   rfl
 theorem c295_20868472 : s295 20868472 = 1458327 := u295 20868472 10795 1459348 1021 1458327 (by decide) rfl c294_20868472 c294_10795 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c295_10707 : s295 10707 = 1010 := by
   rfl
 theorem c296_20868472 : s296 20868472 = 1457317 := u296 20868472 10707 1458327 1010 1457317 (by decide) rfl c295_20868472 c295_10707 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c296_10696 : s296 10696 = 1009 := by
   rfl
 theorem c297_20868472 : s297 20868472 = 1456308 := u297 20868472 10696 1457317 1009 1456308 (by decide) rfl c296_20868472 c296_10696 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c297_10577 : s297 10577 = 994 := by
   rfl
 theorem c298_20868472 : s298 20868472 = 1455314 := u298 20868472 10577 1456308 994 1455314 (by decide) rfl c297_20868472 c297_10577 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c298_10544 : s298 10544 = 991 := by
   rfl
 theorem c299_20868472 : s299 20868472 = 1454323 := u299 20868472 10544 1455314 991 1454323 (by decide) rfl c298_20868472 c298_10544 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c299_10502 : s299 10502 = 987 := by
   rfl
 theorem c300_20868472 : s300 20868472 = 1453336 := u300 20868472 10502 1454323 987 1453336 (by decide) rfl c299_20868472 c299_10502 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c300_10470 : s300 10470 = 982 := by
   rfl
 theorem c301_20868472 : s301 20868472 = 1452354 := u301 20868472 10470 1453336 982 1452354 (by decide) rfl c300_20868472 c300_10470 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c301_10449 : s301 10449 = 977 := by
   rfl
 theorem c302_20868472 : s302 20868472 = 1451377 := u302 20868472 10449 1452354 977 1451377 (by decide) rfl c301_20868472 c301_10449 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c302_10439 : s302 10439 = 976 := by
   rfl
 end A247824Checked
 
 namespace A247824Checked
 theorem c303_20868472 : s303 20868472 = 1450401 := u303 20868472 10439 1451377 976 1450401 (by decide) rfl c302_20868472 c302_10439 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c303_10418 : s303 10418 = 972 := by
   rfl
 theorem c304_20868472 : s304 20868472 = 1449429 := u304 20868472 10418 1450401 972 1449429 (by decide) rfl c303_20868472 c303_10418 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c304_10377 : s304 10377 = 969 := by
   rfl
 theorem c305_20868472 : s305 20868472 = 1448460 := u305 20868472 10377 1449429 969 1448460 (by decide) rfl c304_20868472 c304_10377 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c305_10346 : s305 10346 = 966 := by
   rfl
 theorem c306_20868472 : s306 20868472 = 1447494 := u306 20868472 10346 1448460 966 1447494 (by decide) rfl c305_20868472 c305_10346 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c306_10295 : s306 10295 = 957 := by
   rfl
 theorem c307_20868472 : s307 20868472 = 1446537 := u307 20868472 10295 1447494 957 1446537 (by decide) rfl c306_20868472 c306_10295 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c307_10285 : s307 10285 = 955 := by
   rfl
 theorem c308_20868472 : s308 20868472 = 1445582 := u308 20868472 10285 1446537 955 1445582 (by decide) rfl c307_20868472 c307_10285 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c308_10234 : s308 10234 = 947 := by
   rfl
 theorem c309_20868472 : s309 20868472 = 1444635 := u309 20868472 10234 1445582 947 1444635 (by decide) rfl c308_20868472 c308_10234 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c309_10164 : s309 10164 = 940 := by
   rfl
 theorem c310_20868472 : s310 20868472 = 1443695 := u310 20868472 10164 1444635 940 1443695 (by decide) rfl c309_20868472 c309_10164 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c310_10115 : s310 10115 = 933 := by
   rfl
 theorem c311_20868472 : s311 20868472 = 1442762 := u311 20868472 10115 1443695 933 1442762 (by decide) rfl c310_20868472 c310_10115 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c311_10086 : s311 10086 = 927 := by
   rfl
 theorem c312_20868472 : s312 20868472 = 1441835 := u312 20868472 10086 1442762 927 1441835 (by decide) rfl c311_20868472 c311_10086 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c312_10028 : s312 10028 = 920 := by
   rfl
 theorem c313_20868472 : s313 20868472 = 1440915 := u313 20868472 10028 1441835 920 1440915 (by decide) rfl c312_20868472 c312_10028 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c313_10018 : s313 10018 = 919 := by
   rfl
 theorem c314_20868472 : s314 20868472 = 1439996 := u314 20868472 10018 1440915 919 1439996 (by decide) rfl c313_20868472 c313_10018 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c314_9999 : s314 9999 = 916 := by
   rfl
 theorem c315_20868472 : s315 20868472 = 1439080 := u315 20868472 9999 1439996 916 1439080 (by decide) rfl c314_20868472 c314_9999 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c315_9989 : s315 9989 = 915 := by
   rfl
 theorem c316_20868472 : s316 20868472 = 1438165 := u316 20868472 9989 1439080 915 1438165 (by decide) rfl c315_20868472 c315_9989 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c316_9942 : s316 9942 = 911 := by
   rfl
 theorem c317_20868472 : s317 20868472 = 1437254 := u317 20868472 9942 1438165 911 1437254 (by decide) rfl c316_20868472 c316_9942 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c317_9885 : s317 9885 = 903 := by
   rfl
 theorem c318_20868472 : s318 20868472 = 1436351 := u318 20868472 9885 1437254 903 1436351 (by decide) rfl c317_20868472 c317_9885 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c318_9876 : s318 9876 = 901 := by
   rfl
 end A247824Checked
 
 namespace A247824Checked
 theorem c319_20868472 : s319 20868472 = 1435450 := u319 20868472 9876 1436351 901 1435450 (by decide) rfl c318_20868472 c318_9876 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c319_9802 : s319 9802 = 890 := by
   rfl
 theorem c320_20868472 : s320 20868472 = 1434560 := u320 20868472 9802 1435450 890 1434560 (by decide) rfl c319_20868472 c319_9802 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c320_9792 : s320 9792 = 889 := by
   rfl
 theorem c321_20868472 : s321 20868472 = 1433671 := u321 20868472 9792 1434560 889 1433671 (by decide) rfl c320_20868472 c320_9792 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c321_9765 : s321 9765 = 883 := by
   rfl
 theorem c322_20868472 : s322 20868472 = 1432788 := u322 20868472 9765 1433671 883 1432788 (by decide) rfl c321_20868472 c321_9765 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c322_9747 : s322 9747 = 881 := by
   rfl
 theorem c323_20868472 : s323 20868472 = 1431907 := u323 20868472 9747 1432788 881 1431907 (by decide) rfl c322_20868472 c322_9747 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c323_9737 : s323 9737 = 878 := by
   rfl
 theorem c324_20868472 : s324 20868472 = 1431029 := u324 20868472 9737 1431907 878 1431029 (by decide) rfl c323_20868472 c323_9737 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c324_9692 : s324 9692 = 873 := by
   rfl
 theorem c325_20868472 : s325 20868472 = 1430156 := u325 20868472 9692 1431029 873 1430156 (by decide) rfl c324_20868472 c324_9692 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c325_9656 : s325 9656 = 868 := by
   rfl
 theorem c326_20868472 : s326 20868472 = 1429288 := u326 20868472 9656 1430156 868 1429288 (by decide) rfl c325_20868472 c325_9656 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c326_9577 : s326 9577 = 858 := by
   rfl
 theorem c327_20868472 : s327 20868472 = 1428430 := u327 20868472 9577 1429288 858 1428430 (by decide) rfl c326_20868472 c326_9577 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c327_9472 : s327 9472 = 847 := by
   rfl
 theorem c328_20868472 : s328 20868472 = 1427583 := u328 20868472 9472 1428430 847 1427583 (by decide) rfl c327_20868472 c327_9472 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c328_9455 : s328 9455 = 843 := by
   rfl
 theorem c329_20868472 : s329 20868472 = 1426740 := u329 20868472 9455 1427583 843 1426740 (by decide) rfl c328_20868472 c328_9455 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c329_9429 : s329 9429 = 838 := by
   rfl
 theorem c330_20868472 : s330 20868472 = 1425902 := u330 20868472 9429 1426740 838 1425902 (by decide) rfl c329_20868472 c329_9429 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c330_9395 : s330 9395 = 832 := by
   rfl
 theorem c331_20868472 : s331 20868472 = 1425070 := u331 20868472 9395 1425902 832 1425070 (by decide) rfl c330_20868472 c330_9395 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c331_9328 : s331 9328 = 824 := by
   rfl
 theorem c332_20868472 : s332 20868472 = 1424246 := u332 20868472 9328 1425070 824 1424246 (by decide) rfl c331_20868472 c331_9328 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c332_9320 : s332 9320 = 822 := by
   rfl
 theorem c333_20868472 : s333 20868472 = 1423424 := u333 20868472 9320 1424246 822 1423424 (by decide) rfl c332_20868472 c332_9320 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c333_9303 : s333 9303 = 819 := by
   rfl
 theorem c334_20868472 : s334 20868472 = 1422605 := u334 20868472 9303 1423424 819 1422605 (by decide) rfl c333_20868472 c333_9303 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c334_9270 : s334 9270 = 814 := by
   rfl
 end A247824Checked
 
 namespace A247824Checked
 theorem c335_20868472 : s335 20868472 = 1421791 := u335 20868472 9270 1422605 814 1421791 (by decide) rfl c334_20868472 c334_9270 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c335_9205 : s335 9205 = 807 := by
   rfl
 theorem c336_20868472 : s336 20868472 = 1420984 := u336 20868472 9205 1421791 807 1420984 (by decide) rfl c335_20868472 c335_9205 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c336_9197 : s336 9197 = 804 := by
   rfl
 theorem c337_20868472 : s337 20868472 = 1420180 := u337 20868472 9197 1420984 804 1420180 (by decide) rfl c336_20868472 c336_9197 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c337_9181 : s337 9181 = 802 := by
   rfl
 theorem c338_20868472 : s338 20868472 = 1419378 := u338 20868472 9181 1420180 802 1419378 (by decide) rfl c337_20868472 c337_9181 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c338_9148 : s338 9148 = 796 := by
   rfl
 theorem c339_20868472 : s339 20868472 = 1418582 := u339 20868472 9148 1419378 796 1418582 (by decide) rfl c338_20868472 c338_9148 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c339_9124 : s339 9124 = 792 := by
   rfl
 theorem c340_20868472 : s340 20868472 = 1417790 := u340 20868472 9124 1418582 792 1417790 (by decide) rfl c339_20868472 c339_9124 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c340_9100 : s340 9100 = 789 := by
   rfl
 theorem c341_20868472 : s341 20868472 = 1417001 := u341 20868472 9100 1417790 789 1417001 (by decide) rfl c340_20868472 c340_9100 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c341_9085 : s341 9085 = 787 := by
   rfl
 theorem c342_20868472 : s342 20868472 = 1416214 := u342 20868472 9085 1417001 787 1416214 (by decide) rfl c341_20868472 c341_9085 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c342_9037 : s342 9037 = 781 := by
   rfl
 theorem c343_20868472 : s343 20868472 = 1415433 := u343 20868472 9037 1416214 781 1415433 (by decide) rfl c342_20868472 c342_9037 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c343_9030 : s343 9030 = 780 := by
   rfl
 theorem c344_20868472 : s344 20868472 = 1414653 := u344 20868472 9030 1415433 780 1414653 (by decide) rfl c343_20868472 c343_9030 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c344_8944 : s344 8944 = 769 := by
   rfl
 theorem c345_20868472 : s345 20868472 = 1413884 := u345 20868472 8944 1414653 769 1413884 (by decide) rfl c344_20868472 c344_8944 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c345_8921 : s345 8921 = 764 := by
   rfl
 theorem c346_20868472 : s346 20868472 = 1413120 := u346 20868472 8921 1413884 764 1413120 (by decide) rfl c345_20868472 c345_8921 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c346_8914 : s346 8914 = 763 := by
   rfl
 theorem c347_20868472 : s347 20868472 = 1412357 := u347 20868472 8914 1413120 763 1412357 (by decide) rfl c346_20868472 c346_8914 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c347_8891 : s347 8891 = 761 := by
   rfl
 theorem c348_20868472 : s348 20868472 = 1411596 := u348 20868472 8891 1412357 761 1411596 (by decide) rfl c347_20868472 c347_8891 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c348_8876 : s348 8876 = 759 := by
   rfl
 theorem c349_20868472 : s349 20868472 = 1410837 := u349 20868472 8876 1411596 759 1410837 (by decide) rfl c348_20868472 c348_8876 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c349_8853 : s349 8853 = 755 := by
   rfl
 theorem c350_20868472 : s350 20868472 = 1410082 := u350 20868472 8853 1410837 755 1410082 (by decide) rfl c349_20868472 c349_8853 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c350_8801 : s350 8801 = 746 := by
   rfl
 end A247824Checked
 
 namespace A247824Checked
 theorem c351_20868472 : s351 20868472 = 1409336 := u351 20868472 8801 1410082 746 1409336 (by decide) rfl c350_20868472 c350_8801 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c351_8779 : s351 8779 = 744 := by
   rfl
 theorem c352_20868472 : s352 20868472 = 1408592 := u352 20868472 8779 1409336 744 1408592 (by decide) rfl c351_20868472 c351_8779 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c352_8764 : s352 8764 = 742 := by
   rfl
 theorem c353_20868472 : s353 20868472 = 1407850 := u353 20868472 8764 1408592 742 1407850 (by decide) rfl c352_20868472 c352_8764 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c353_8757 : s353 8757 = 740 := by
   rfl
 theorem c354_20868472 : s354 20868472 = 1407110 := u354 20868472 8757 1407850 740 1407110 (by decide) rfl c353_20868472 c353_8757 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c354_8735 : s354 8735 = 735 := by
   rfl
 theorem c355_20868472 : s355 20868472 = 1406375 := u355 20868472 8735 1407110 735 1406375 (by decide) rfl c354_20868472 c354_8735 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c355_8720 : s355 8720 = 733 := by
   rfl
 theorem c356_20868472 : s356 20868472 = 1405642 := u356 20868472 8720 1406375 733 1405642 (by decide) rfl c355_20868472 c355_8720 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c356_8698 : s356 8698 = 728 := by
   rfl
 theorem c357_20868472 : s357 20868472 = 1404914 := u357 20868472 8698 1405642 728 1404914 (by decide) rfl c356_20868472 c356_8698 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c357_8655 : s357 8655 = 721 := by
   rfl
 theorem c358_20868472 : s358 20868472 = 1404193 := u358 20868472 8655 1404914 721 1404193 (by decide) rfl c357_20868472 c357_8655 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c358_8634 : s358 8634 = 718 := by
   rfl
 theorem c359_20868472 : s359 20868472 = 1403475 := u359 20868472 8634 1404193 718 1403475 (by decide) rfl c358_20868472 c358_8634 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c359_8612 : s359 8612 = 714 := by
   rfl
 theorem c360_20868472 : s360 20868472 = 1402761 := u360 20868472 8612 1403475 714 1402761 (by decide) rfl c359_20868472 c359_8612 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c360_8563 : s360 8563 = 708 := by
   rfl
 theorem c361_20868472 : s361 20868472 = 1402053 := u361 20868472 8563 1402761 708 1402053 (by decide) rfl c360_20868472 c360_8563 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c361_8549 : s361 8549 = 706 := by
   rfl
 theorem c362_20868472 : s362 20868472 = 1401347 := u362 20868472 8549 1402053 706 1401347 (by decide) rfl c361_20868472 c361_8549 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c362_8528 : s362 8528 = 702 := by
   rfl
 theorem c363_20868472 : s363 20868472 = 1400645 := u363 20868472 8528 1401347 702 1400645 (by decide) rfl c362_20868472 c362_8528 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c363_8486 : s363 8486 = 697 := by
   rfl
 theorem c364_20868472 : s364 20868472 = 1399948 := u364 20868472 8486 1400645 697 1399948 (by decide) rfl c363_20868472 c363_8486 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c364_8459 : s364 8459 = 694 := by
   rfl
 theorem c365_20868472 : s365 20868472 = 1399254 := u365 20868472 8459 1399948 694 1399254 (by decide) rfl c364_20868472 c364_8459 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c365_8438 : s365 8438 = 691 := by
   rfl
 theorem c366_20868472 : s366 20868472 = 1398563 := u366 20868472 8438 1399254 691 1398563 (by decide) rfl c365_20868472 c365_8438 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c366_8424 : s366 8424 = 688 := by
   rfl
 end A247824Checked
 
 namespace A247824Checked
 theorem c367_20868472 : s367 20868472 = 1397875 := u367 20868472 8424 1398563 688 1397875 (by decide) rfl c366_20868472 c366_8424 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c367_8337 : s367 8337 = 679 := by
   rfl
 theorem c368_20868472 : s368 20868472 = 1397196 := u368 20868472 8337 1397875 679 1397196 (by decide) rfl c367_20868472 c367_8337 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c368_8277 : s368 8277 = 671 := by
   rfl
 theorem c369_20868472 : s369 20868472 = 1396525 := u369 20868472 8277 1397196 671 1396525 (by decide) rfl c368_20868472 c368_8277 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c369_8245 : s369 8245 = 667 := by
   rfl
 theorem c370_20868472 : s370 20868472 = 1395858 := u370 20868472 8245 1396525 667 1395858 (by decide) rfl c369_20868472 c369_8245 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c370_8219 : s370 8219 = 661 := by
   rfl
 theorem c371_20868472 : s371 20868472 = 1395197 := u371 20868472 8219 1395858 661 1395197 (by decide) rfl c370_20868472 c370_8219 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c371_8206 : s371 8206 = 658 := by
   rfl
 theorem c372_20868472 : s372 20868472 = 1394539 := u372 20868472 8206 1395197 658 1394539 (by decide) rfl c371_20868472 c371_8206 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c372_8186 : s372 8186 = 656 := by
   rfl
 theorem c373_20868472 : s373 20868472 = 1393883 := u373 20868472 8186 1394539 656 1393883 (by decide) rfl c372_20868472 c372_8186 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c373_8180 : s373 8180 = 655 := by
   rfl
 theorem c374_20868472 : s374 20868472 = 1393228 := u374 20868472 8180 1393883 655 1393228 (by decide) rfl c373_20868472 c373_8180 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c374_8161 : s374 8161 = 651 := by
   rfl
 theorem c375_20868472 : s375 20868472 = 1392577 := u375 20868472 8161 1393228 651 1392577 (by decide) rfl c374_20868472 c374_8161 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c375_8091 : s375 8091 = 643 := by
   rfl
 theorem c376_20868472 : s376 20868472 = 1391934 := u376 20868472 8091 1392577 643 1391934 (by decide) rfl c375_20868472 c375_8091 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c376_8054 : s376 8054 = 637 := by
   rfl
 theorem c377_20868472 : s377 20868472 = 1391297 := u377 20868472 8054 1391934 637 1391297 (by decide) rfl c376_20868472 c376_8054 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c377_8048 : s377 8048 = 635 := by
   rfl
 theorem c378_20868472 : s378 20868472 = 1390662 := u378 20868472 8048 1391297 635 1390662 (by decide) rfl c377_20868472 c377_8048 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c378_7998 : s378 7998 = 630 := by
   rfl
 theorem c379_20868472 : s379 20868472 = 1390032 := u379 20868472 7998 1390662 630 1390032 (by decide) rfl c378_20868472 c378_7998 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c379_7974 : s379 7974 = 628 := by
   rfl
 theorem c380_20868472 : s380 20868472 = 1389404 := u380 20868472 7974 1390032 628 1389404 (by decide) rfl c379_20868472 c379_7974 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c380_7962 : s380 7962 = 626 := by
   rfl
 theorem c381_20868472 : s381 20868472 = 1388778 := u381 20868472 7962 1389404 626 1388778 (by decide) rfl c380_20868472 c380_7962 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c381_7925 : s381 7925 = 620 := by
   rfl
 theorem c382_20868472 : s382 20868472 = 1388158 := u382 20868472 7925 1388778 620 1388158 (by decide) rfl c381_20868472 c381_7925 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c382_7883 : s382 7883 = 616 := by
   rfl
 end A247824Checked
 
 namespace A247824Checked
 theorem c383_20868472 : s383 20868472 = 1387542 := u383 20868472 7883 1388158 616 1387542 (by decide) rfl c382_20868472 c382_7883 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c383_7854 : s383 7854 = 610 := by
   rfl
 theorem c384_20868472 : s384 20868472 = 1386932 := u384 20868472 7854 1387542 610 1386932 (by decide) rfl c383_20868472 c383_7854 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c384_7848 : s384 7848 = 608 := by
   rfl
 theorem c385_20868472 : s385 20868472 = 1386324 := u385 20868472 7848 1386932 608 1386324 (by decide) rfl c384_20868472 c384_7848 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c385_7836 : s385 7836 = 606 := by
   rfl
 theorem c386_20868472 : s386 20868472 = 1385718 := u386 20868472 7836 1386324 606 1385718 (by decide) rfl c385_20868472 c385_7836 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c386_7812 : s386 7812 = 602 := by
   rfl
 theorem c387_20868472 : s387 20868472 = 1385116 := u387 20868472 7812 1385718 602 1385116 (by decide) rfl c386_20868472 c386_7812 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c387_7795 : s387 7795 = 601 := by
   rfl
 theorem c388_20868472 : s388 20868472 = 1384515 := u388 20868472 7795 1385116 601 1384515 (by decide) rfl c387_20868472 c387_7795 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c388_7778 : s388 7778 = 598 := by
   rfl
 theorem c389_20868472 : s389 20868472 = 1383917 := u389 20868472 7778 1384515 598 1383917 (by decide) rfl c388_20868472 c388_7778 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c389_7766 : s389 7766 = 597 := by
   rfl
 theorem c390_20868472 : s390 20868472 = 1383320 := u390 20868472 7766 1383917 597 1383320 (by decide) rfl c389_20868472 c389_7766 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c390_7760 : s390 7760 = 596 := by
   rfl
 theorem c391_20868472 : s391 20868472 = 1382724 := u391 20868472 7760 1383320 596 1382724 (by decide) rfl c390_20868472 c390_7760 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c391_7749 : s391 7749 = 592 := by
   rfl
 theorem c392_20868472 : s392 20868472 = 1382132 := u392 20868472 7749 1382724 592 1382132 (by decide) rfl c391_20868472 c391_7749 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c392_7731 : s392 7731 = 590 := by
   rfl
 theorem c393_20868472 : s393 20868472 = 1381542 := u393 20868472 7731 1382132 590 1381542 (by decide) rfl c392_20868472 c392_7731 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c393_7709 : s393 7709 = 586 := by
   rfl
 theorem c394_20868472 : s394 20868472 = 1380956 := u394 20868472 7709 1381542 586 1380956 (by decide) rfl c393_20868472 c393_7709 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c394_7697 : s394 7697 = 583 := by
   rfl
 theorem c395_20868472 : s395 20868472 = 1380373 := u395 20868472 7697 1380956 583 1380373 (by decide) rfl c394_20868472 c394_7697 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c395_7692 : s395 7692 = 582 := by
   rfl
 theorem c396_20868472 : s396 20868472 = 1379791 := u396 20868472 7692 1380373 582 1379791 (by decide) rfl c395_20868472 c395_7692 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c396_7675 : s396 7675 = 578 := by
   rfl
 theorem c397_20868472 : s397 20868472 = 1379213 := u397 20868472 7675 1379791 578 1379213 (by decide) rfl c396_20868472 c396_7675 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c397_7646 : s397 7646 = 574 := by
   rfl
 theorem c398_20868472 : s398 20868472 = 1378639 := u398 20868472 7646 1379213 574 1378639 (by decide) rfl c397_20868472 c397_7646 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c398_7641 : s398 7641 = 572 := by
   rfl
 end A247824Checked
 
 namespace A247824Checked
 theorem c399_20868472 : s399 20868472 = 1378067 := u399 20868472 7641 1378639 572 1378067 (by decide) rfl c398_20868472 c398_7641 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c399_7613 : s399 7613 = 569 := by
   rfl
 theorem c400_20868472 : s400 20868472 = 1377498 := u400 20868472 7613 1378067 569 1377498 (by decide) rfl c399_20868472 c399_7613 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c400_7591 : s400 7591 = 566 := by
   rfl
 theorem c401_20868472 : s401 20868472 = 1376932 := u401 20868472 7591 1377498 566 1376932 (by decide) rfl c400_20868472 c400_7591 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c401_7580 : s401 7580 = 562 := by
   rfl
 theorem c402_20868472 : s402 20868472 = 1376370 := u402 20868472 7580 1376932 562 1376370 (by decide) rfl c401_20868472 c401_7580 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c402_7541 : s402 7541 = 555 := by
   rfl
 theorem c403_20868472 : s403 20868472 = 1375815 := u403 20868472 7541 1376370 555 1375815 (by decide) rfl c402_20868472 c402_7541 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c403_7514 : s403 7514 = 549 := by
   rfl
 theorem c404_20868472 : s404 20868472 = 1375266 := u404 20868472 7514 1375815 549 1375266 (by decide) rfl c403_20868472 c403_7514 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c404_7482 : s404 7482 = 544 := by
   rfl
 theorem c405_20868472 : s405 20868472 = 1374722 := u405 20868472 7482 1375266 544 1374722 (by decide) rfl c404_20868472 c404_7482 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c405_7477 : s405 7477 = 542 := by
   rfl
 theorem c406_20868472 : s406 20868472 = 1374180 := u406 20868472 7477 1374722 542 1374180 (by decide) rfl c405_20868472 c405_7477 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c406_7461 : s406 7461 = 540 := by
   rfl
 theorem c407_20868472 : s407 20868472 = 1373640 := u407 20868472 7461 1374180 540 1373640 (by decide) rfl c406_20868472 c406_7461 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c407_7450 : s407 7450 = 536 := by
   rfl
 theorem c408_20868472 : s408 20868472 = 1373104 := u408 20868472 7450 1373640 536 1373104 (by decide) rfl c407_20868472 c407_7450 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c408_7445 : s408 7445 = 535 := by
   rfl
 theorem c409_20868472 : s409 20868472 = 1372569 := u409 20868472 7445 1373104 535 1372569 (by decide) rfl c408_20868472 c408_7445 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c409_7402 : s409 7402 = 531 := by
   rfl
 theorem c410_20868472 : s410 20868472 = 1372038 := u410 20868472 7402 1372569 531 1372038 (by decide) rfl c409_20868472 c409_7402 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c410_7366 : s410 7366 = 528 := by
   rfl
 theorem c411_20868472 : s411 20868472 = 1371510 := u411 20868472 7366 1372038 528 1371510 (by decide) rfl c410_20868472 c410_7366 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c411_7355 : s411 7355 = 527 := by
   rfl
 theorem c412_20868472 : s412 20868472 = 1370983 := u412 20868472 7355 1371510 527 1370983 (by decide) rfl c411_20868472 c411_7355 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c412_7340 : s412 7340 = 524 := by
   rfl
 theorem c413_20868472 : s413 20868472 = 1370459 := u413 20868472 7340 1370983 524 1370459 (by decide) rfl c412_20868472 c412_7340 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c413_7319 : s413 7319 = 520 := by
   rfl
 theorem c414_20868472 : s414 20868472 = 1369939 := u414 20868472 7319 1370459 520 1369939 (by decide) rfl c413_20868472 c413_7319 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c414_7304 : s414 7304 = 517 := by
   rfl
 end A247824Checked
 
 namespace A247824Checked
 theorem c415_20868472 : s415 20868472 = 1369422 := u415 20868472 7304 1369939 517 1369422 (by decide) rfl c414_20868472 c414_7304 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c415_7294 : s415 7294 = 515 := by
   rfl
 theorem c416_20868472 : s416 20868472 = 1368907 := u416 20868472 7294 1369422 515 1368907 (by decide) rfl c415_20868472 c415_7294 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c416_7248 : s416 7248 = 512 := by
   rfl
 theorem c417_20868472 : s417 20868472 = 1368395 := u417 20868472 7248 1368907 512 1368395 (by decide) rfl c416_20868472 c416_7248 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c417_7228 : s417 7228 = 507 := by
   rfl
 theorem c418_20868472 : s418 20868472 = 1367888 := u418 20868472 7228 1368395 507 1367888 (by decide) rfl c417_20868472 c417_7228 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c418_7203 : s418 7203 = 502 := by
   rfl
 theorem c419_20868472 : s419 20868472 = 1367386 := u419 20868472 7203 1367888 502 1367386 (by decide) rfl c418_20868472 c418_7203 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c419_7188 : s419 7188 = 500 := by
   rfl
 theorem c420_20868472 : s420 20868472 = 1366886 := u420 20868472 7188 1367386 500 1366886 (by decide) rfl c419_20868472 c419_7188 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c420_7173 : s420 7173 = 497 := by
   rfl
 theorem c421_20868472 : s421 20868472 = 1366389 := u421 20868472 7173 1366886 497 1366389 (by decide) rfl c420_20868472 c420_7173 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c421_7154 : s421 7154 = 495 := by
   rfl
 theorem c422_20868472 : s422 20868472 = 1365894 := u422 20868472 7154 1366389 495 1365894 (by decide) rfl c421_20868472 c421_7154 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c422_7129 : s422 7129 = 493 := by
   rfl
 theorem c423_20868472 : s423 20868472 = 1365401 := u423 20868472 7129 1365894 493 1365401 (by decide) rfl c422_20868472 c422_7129 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c423_7100 : s423 7100 = 487 := by
   rfl
 theorem c424_20868472 : s424 20868472 = 1364914 := u424 20868472 7100 1365401 487 1364914 (by decide) rfl c423_20868472 c423_7100 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c424_7066 : s424 7066 = 484 := by
   rfl
 theorem c425_20868472 : s425 20868472 = 1364430 := u425 20868472 7066 1364914 484 1364430 (by decide) rfl c424_20868472 c424_7066 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c425_7057 : s425 7057 = 483 := by
   rfl
 theorem c426_20868472 : s426 20868472 = 1363947 := u426 20868472 7057 1364430 483 1363947 (by decide) rfl c425_20868472 c425_7057 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c426_7043 : s426 7043 = 481 := by
   rfl
 theorem c427_20868472 : s427 20868472 = 1363466 := u427 20868472 7043 1363947 481 1363466 (by decide) rfl c426_20868472 c426_7043 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c427_7028 : s427 7028 = 478 := by
   rfl
 theorem c428_20868472 : s428 20868472 = 1362988 := u428 20868472 7028 1363466 478 1362988 (by decide) rfl c427_20868472 c427_7028 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c428_7024 : s428 7024 = 476 := by
   rfl
 theorem c429_20868472 : s429 20868472 = 1362512 := u429 20868472 7024 1362988 476 1362512 (by decide) rfl c428_20868472 c428_7024 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c429_6958 : s429 6958 = 464 := by
   rfl
 theorem c430_20868472 : s430 20868472 = 1362048 := u430 20868472 6958 1362512 464 1362048 (by decide) rfl c429_20868472 c429_6958 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c430_6953 : s430 6953 = 463 := by
   rfl
 end A247824Checked
 
 namespace A247824Checked
 theorem c431_20868472 : s431 20868472 = 1361585 := u431 20868472 6953 1362048 463 1361585 (by decide) rfl c430_20868472 c430_6953 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c431_6930 : s431 6930 = 460 := by
   rfl
 theorem c432_20868472 : s432 20868472 = 1361125 := u432 20868472 6930 1361585 460 1361125 (by decide) rfl c431_20868472 c431_6930 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c432_6912 : s432 6912 = 458 := by
   rfl
 theorem c433_20868472 : s433 20868472 = 1360667 := u433 20868472 6912 1361125 458 1360667 (by decide) rfl c432_20868472 c432_6912 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c433_6903 : s433 6903 = 455 := by
   rfl
 theorem c434_20868472 : s434 20868472 = 1360212 := u434 20868472 6903 1360667 455 1360212 (by decide) rfl c433_20868472 c433_6903 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c434_6871 : s434 6871 = 452 := by
   rfl
 theorem c435_20868472 : s435 20868472 = 1359760 := u435 20868472 6871 1360212 452 1359760 (by decide) rfl c434_20868472 c434_6871 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c435_6862 : s435 6862 = 448 := by
   rfl
 theorem c436_20868472 : s436 20868472 = 1359312 := u436 20868472 6862 1359760 448 1359312 (by decide) rfl c435_20868472 c435_6862 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c436_6844 : s436 6844 = 446 := by
   rfl
 theorem c437_20868472 : s437 20868472 = 1358866 := u437 20868472 6844 1359312 446 1358866 (by decide) rfl c436_20868472 c436_6844 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c437_6817 : s437 6817 = 440 := by
   rfl
 theorem c438_20868472 : s438 20868472 = 1358426 := u438 20868472 6817 1358866 440 1358426 (by decide) rfl c437_20868472 c437_6817 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c438_6804 : s438 6804 = 439 := by
   rfl
 theorem c439_20868472 : s439 20868472 = 1357987 := u439 20868472 6804 1358426 439 1357987 (by decide) rfl c438_20868472 c438_6804 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c439_6777 : s439 6777 = 433 := by
   rfl
 theorem c440_20868472 : s440 20868472 = 1357554 := u440 20868472 6777 1357987 433 1357554 (by decide) rfl c439_20868472 c439_6777 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c440_6768 : s440 6768 = 432 := by
   rfl
 theorem c441_20868472 : s441 20868472 = 1357122 := u441 20868472 6768 1357554 432 1357122 (by decide) rfl c440_20868472 c440_6768 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c441_6755 : s441 6755 = 429 := by
   rfl
 theorem c442_20868472 : s442 20868472 = 1356693 := u442 20868472 6755 1357122 429 1356693 (by decide) rfl c441_20868472 c441_6755 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c442_6712 : s442 6712 = 425 := by
   rfl
 theorem c443_20868472 : s443 20868472 = 1356268 := u443 20868472 6712 1356693 425 1356268 (by decide) rfl c442_20868472 c442_6712 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c443_6690 : s443 6690 = 420 := by
   rfl
 theorem c444_20868472 : s444 20868472 = 1355848 := u444 20868472 6690 1356268 420 1355848 (by decide) rfl c443_20868472 c443_6690 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c444_6686 : s444 6686 = 418 := by
   rfl
 theorem c445_20868472 : s445 20868472 = 1355430 := u445 20868472 6686 1355848 418 1355430 (by decide) rfl c444_20868472 c444_6686 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c445_6652 : s445 6652 = 412 := by
   rfl
 theorem c446_20868472 : s446 20868472 = 1355018 := u446 20868472 6652 1355430 412 1355018 (by decide) rfl c445_20868472 c445_6652 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c446_6597 : s446 6597 = 407 := by
   rfl
 end A247824Checked
 
 namespace A247824Checked
 theorem c447_20868472 : s447 20868472 = 1354611 := u447 20868472 6597 1355018 407 1354611 (by decide) rfl c446_20868472 c446_6597 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c447_6589 : s447 6589 = 406 := by
   rfl
 theorem c448_20868472 : s448 20868472 = 1354205 := u448 20868472 6589 1354611 406 1354205 (by decide) rfl c447_20868472 c447_6589 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c448_6585 : s448 6585 = 405 := by
   rfl
 theorem c449_20868472 : s449 20868472 = 1353800 := u449 20868472 6585 1354205 405 1353800 (by decide) rfl c448_20868472 c448_6585 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c449_6560 : s449 6560 = 399 := by
   rfl
 theorem c450_20868472 : s450 20868472 = 1353401 := u450 20868472 6560 1353800 399 1353401 (by decide) rfl c449_20868472 c449_6560 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c450_6547 : s450 6547 = 396 := by
   rfl
 theorem c451_20868472 : s451 20868472 = 1353005 := u451 20868472 6547 1353401 396 1353005 (by decide) rfl c450_20868472 c450_6547 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c451_6539 : s451 6539 = 394 := by
   rfl
 theorem c452_20868472 : s452 20868472 = 1352611 := u452 20868472 6539 1353005 394 1352611 (by decide) rfl c451_20868472 c451_6539 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c452_6515 : s452 6515 = 391 := by
   rfl
 theorem c453_20868472 : s453 20868472 = 1352220 := u453 20868472 6515 1352611 391 1352220 (by decide) rfl c452_20868472 c452_6515 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c453_6503 : s453 6503 = 390 := by
   rfl
 theorem c454_20868472 : s454 20868472 = 1351830 := u454 20868472 6503 1352220 390 1351830 (by decide) rfl c453_20868472 c453_6503 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c454_6486 : s454 6486 = 388 := by
   rfl
 theorem c455_20868472 : s455 20868472 = 1351442 := u455 20868472 6486 1351830 388 1351442 (by decide) rfl c454_20868472 c454_6486 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c455_6478 : s455 6478 = 386 := by
   rfl
 theorem c456_20868472 : s456 20868472 = 1351056 := u456 20868472 6478 1351442 386 1351056 (by decide) rfl c455_20868472 c455_6478 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c456_6462 : s456 6462 = 383 := by
   rfl
 theorem c457_20868472 : s457 20868472 = 1350673 := u457 20868472 6462 1351056 383 1350673 (by decide) rfl c456_20868472 c456_6462 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c457_6419 : s457 6419 = 378 := by
   rfl
 theorem c458_20868472 : s458 20868472 = 1350295 := u458 20868472 6419 1350673 378 1350295 (by decide) rfl c457_20868472 c457_6419 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c458_6415 : s458 6415 = 377 := by
   rfl
 theorem c459_20868472 : s459 20868472 = 1349918 := u459 20868472 6415 1350295 377 1349918 (by decide) rfl c458_20868472 c458_6415 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c459_6407 : s459 6407 = 376 := by
   rfl
 theorem c460_20868472 : s460 20868472 = 1349542 := u460 20868472 6407 1349918 376 1349542 (by decide) rfl c459_20868472 c459_6407 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c460_6403 : s460 6403 = 375 := by
   rfl
 theorem c461_20868472 : s461 20868472 = 1349167 := u461 20868472 6403 1349542 375 1349167 (by decide) rfl c460_20868472 c460_6403 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c461_6379 : s461 6379 = 372 := by
   rfl
 theorem c462_20868472 : s462 20868472 = 1348795 := u462 20868472 6379 1349167 372 1348795 (by decide) rfl c461_20868472 c461_6379 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c462_6325 : s462 6325 = 362 := by
   rfl
 end A247824Checked
 
 namespace A247824Checked
 theorem c463_20868472 : s463 20868472 = 1348433 := u463 20868472 6325 1348795 362 1348433 (by decide) rfl c462_20868472 c462_6325 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c463_6321 : s463 6321 = 360 := by
   rfl
 theorem c464_20868472 : s464 20868472 = 1348073 := u464 20868472 6321 1348433 360 1348073 (by decide) rfl c463_20868472 c463_6321 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c464_6310 : s464 6310 = 357 := by
   rfl
 theorem c465_20868472 : s465 20868472 = 1347716 := u465 20868472 6310 1348073 357 1347716 (by decide) rfl c464_20868472 c464_6310 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c465_6298 : s465 6298 = 354 := by
   rfl
 theorem c466_20868472 : s466 20868472 = 1347362 := u466 20868472 6298 1347716 354 1347362 (by decide) rfl c465_20868472 c465_6298 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c466_6287 : s466 6287 = 353 := by
   rfl
 theorem c467_20868472 : s467 20868472 = 1347009 := u467 20868472 6287 1347362 353 1347009 (by decide) rfl c466_20868472 c466_6287 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c467_6280 : s467 6280 = 351 := by
   rfl
 theorem c468_20868472 : s468 20868472 = 1346658 := u468 20868472 6280 1347009 351 1346658 (by decide) rfl c467_20868472 c467_6280 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c468_6268 : s468 6268 = 347 := by
   rfl
 theorem c469_20868472 : s469 20868472 = 1346311 := u469 20868472 6268 1346658 347 1346311 (by decide) rfl c468_20868472 c468_6268 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c469_6264 : s469 6264 = 346 := by
   rfl
 theorem c470_20868472 : s470 20868472 = 1345965 := u470 20868472 6264 1346311 346 1345965 (by decide) rfl c469_20868472 c469_6264 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c470_6242 : s470 6242 = 342 := by
   rfl
 theorem c471_20868472 : s471 20868472 = 1345623 := u471 20868472 6242 1345965 342 1345623 (by decide) rfl c470_20868472 c470_6242 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c471_6234 : s471 6234 = 341 := by
   rfl
 theorem c472_20868472 : s472 20868472 = 1345282 := u472 20868472 6234 1345623 341 1345282 (by decide) rfl c471_20868472 c471_6234 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c472_6212 : s472 6212 = 337 := by
   rfl
 theorem c473_20868472 : s473 20868472 = 1344945 := u473 20868472 6212 1345282 337 1344945 (by decide) rfl c472_20868472 c472_6212 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c473_6209 : s473 6209 = 335 := by
   rfl
 theorem c474_20868472 : s474 20868472 = 1344610 := u474 20868472 6209 1344945 335 1344610 (by decide) rfl c473_20868472 c473_6209 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c474_6190 : s474 6190 = 331 := by
   rfl
 theorem c475_20868472 : s475 20868472 = 1344279 := u475 20868472 6190 1344610 331 1344279 (by decide) rfl c474_20868472 c474_6190 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c475_6186 : s475 6186 = 330 := by
   rfl
 theorem c476_20868472 : s476 20868472 = 1343949 := u476 20868472 6186 1344279 330 1343949 (by decide) rfl c475_20868472 c475_6186 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c476_6157 : s476 6157 = 327 := by
   rfl
 theorem c477_20868472 : s477 20868472 = 1343622 := u477 20868472 6157 1343949 327 1343622 (by decide) rfl c476_20868472 c476_6157 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c477_6154 : s477 6154 = 326 := by
   rfl
 theorem c478_20868472 : s478 20868472 = 1343296 := u478 20868472 6154 1343622 326 1343296 (by decide) rfl c477_20868472 c477_6154 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c478_6125 : s478 6125 = 321 := by
   rfl
 end A247824Checked
 
 namespace A247824Checked
 theorem c479_20868472 : s479 20868472 = 1342975 := u479 20868472 6125 1343296 321 1342975 (by decide) rfl c478_20868472 c478_6125 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c479_6114 : s479 6114 = 319 := by
   rfl
 theorem c480_20868472 : s480 20868472 = 1342656 := u480 20868472 6114 1342975 319 1342656 (by decide) rfl c479_20868472 c479_6114 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c480_6078 : s480 6078 = 313 := by
   rfl
 theorem c481_20868472 : s481 20868472 = 1342343 := u481 20868472 6078 1342656 313 1342343 (by decide) rfl c480_20868472 c480_6078 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c481_6050 : s481 6050 = 309 := by
   rfl
 theorem c482_20868472 : s482 20868472 = 1342034 := u482 20868472 6050 1342343 309 1342034 (by decide) rfl c481_20868472 c481_6050 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c482_6036 : s482 6036 = 305 := by
   rfl
 theorem c483_20868472 : s483 20868472 = 1341729 := u483 20868472 6036 1342034 305 1341729 (by decide) rfl c482_20868472 c482_6036 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c483_6029 : s483 6029 = 304 := by
   rfl
 theorem c484_20868472 : s484 20868472 = 1341425 := u484 20868472 6029 1341729 304 1341425 (by decide) rfl c483_20868472 c483_6029 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c484_6026 : s484 6026 = 302 := by
   rfl
 theorem c485_20868472 : s485 20868472 = 1341123 := u485 20868472 6026 1341425 302 1341123 (by decide) rfl c484_20868472 c484_6026 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c485_6019 : s485 6019 = 301 := by
   rfl
 theorem c486_20868472 : s486 20868472 = 1340822 := u486 20868472 6019 1341123 301 1340822 (by decide) rfl c485_20868472 c485_6019 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c486_6015 : s486 6015 = 300 := by
   rfl
 theorem c487_20868472 : s487 20868472 = 1340522 := u487 20868472 6015 1340822 300 1340522 (by decide) rfl c486_20868472 c486_6015 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c487_5977 : s487 5977 = 295 := by
   rfl
 theorem c488_20868472 : s488 20868472 = 1340227 := u488 20868472 5977 1340522 295 1340227 (by decide) rfl c487_20868472 c487_5977 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c488_5964 : s488 5964 = 294 := by
   rfl
 theorem c489_20868472 : s489 20868472 = 1339933 := u489 20868472 5964 1340227 294 1339933 (by decide) rfl c488_20868472 c488_5964 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c489_5943 : s489 5943 = 292 := by
   rfl
 theorem c490_20868472 : s490 20868472 = 1339641 := u490 20868472 5943 1339933 292 1339641 (by decide) rfl c489_20868472 c489_5943 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c490_5933 : s490 5933 = 290 := by
   rfl
 theorem c491_20868472 : s491 20868472 = 1339351 := u491 20868472 5933 1339641 290 1339351 (by decide) rfl c490_20868472 c490_5933 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c491_5916 : s491 5916 = 287 := by
   rfl
 theorem c492_20868472 : s492 20868472 = 1339064 := u492 20868472 5916 1339351 287 1339064 (by decide) rfl c491_20868472 c491_5916 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c492_5913 : s492 5913 = 286 := by
   rfl
 theorem c493_20868472 : s493 20868472 = 1338778 := u493 20868472 5913 1339064 286 1338778 (by decide) rfl c492_20868472 c492_5913 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c493_5906 : s493 5906 = 285 := by
   rfl
 theorem c494_20868472 : s494 20868472 = 1338493 := u494 20868472 5906 1338778 285 1338493 (by decide) rfl c493_20868472 c493_5906 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c494_5896 : s494 5896 = 282 := by
   rfl
 end A247824Checked
 
 namespace A247824Checked
 theorem c495_20868472 : s495 20868472 = 1338211 := u495 20868472 5896 1338493 282 1338211 (by decide) rfl c494_20868472 c494_5896 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c495_5893 : s495 5893 = 281 := by
   rfl
 theorem c496_20868472 : s496 20868472 = 1337930 := u496 20868472 5893 1338211 281 1337930 (by decide) rfl c495_20868472 c495_5893 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c496_5883 : s496 5883 = 280 := by
   rfl
 theorem c497_20868472 : s497 20868472 = 1337650 := u497 20868472 5883 1337930 280 1337650 (by decide) rfl c496_20868472 c496_5883 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c497_5866 : s497 5866 = 275 := by
   rfl
 theorem c498_20868472 : s498 20868472 = 1337375 := u498 20868472 5866 1337650 275 1337375 (by decide) rfl c497_20868472 c497_5866 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c498_5863 : s498 5863 = 274 := by
   rfl
 theorem c499_20868472 : s499 20868472 = 1337101 := u499 20868472 5863 1337375 274 1337101 (by decide) rfl c498_20868472 c498_5863 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c499_5843 : s499 5843 = 269 := by
   rfl
 theorem c500_20868472 : s500 20868472 = 1336832 := u500 20868472 5843 1337101 269 1336832 (by decide) rfl c499_20868472 c499_5843 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c500_5827 : s500 5827 = 266 := by
   rfl
 theorem c501_20868472 : s501 20868472 = 1336566 := u501 20868472 5827 1336832 266 1336566 (by decide) rfl c500_20868472 c500_5827 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c501_5824 : s501 5824 = 264 := by
   rfl
 theorem c502_20868472 : s502 20868472 = 1336302 := u502 20868472 5824 1336566 264 1336302 (by decide) rfl c501_20868472 c501_5824 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c502_5808 : s502 5808 = 261 := by
   rfl
 theorem c503_20868472 : s503 20868472 = 1336041 := u503 20868472 5808 1336302 261 1336041 (by decide) rfl c502_20868472 c502_5808 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c503_5785 : s503 5785 = 257 := by
   rfl
 theorem c504_20868472 : s504 20868472 = 1335784 := u504 20868472 5785 1336041 257 1335784 (by decide) rfl c503_20868472 c503_5785 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c504_5775 : s504 5775 = 254 := by
   rfl
 theorem c505_20868472 : s505 20868472 = 1335530 := u505 20868472 5775 1335784 254 1335530 (by decide) rfl c504_20868472 c504_5775 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c505_5769 : s505 5769 = 253 := by
   rfl
 theorem c506_20868472 : s506 20868472 = 1335277 := u506 20868472 5769 1335530 253 1335277 (by decide) rfl c505_20868472 c505_5769 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c506_5759 : s506 5759 = 252 := by
   rfl
 theorem c507_20868472 : s507 20868472 = 1335025 := u507 20868472 5759 1335277 252 1335025 (by decide) rfl c506_20868472 c506_5759 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c507_5747 : s507 5747 = 250 := by
   rfl
 theorem c508_20868472 : s508 20868472 = 1334775 := u508 20868472 5747 1335025 250 1334775 (by decide) rfl c507_20868472 c507_5747 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c508_5737 : s508 5737 = 247 := by
   rfl
 theorem c509_20868472 : s509 20868472 = 1334528 := u509 20868472 5737 1334775 247 1334528 (by decide) rfl c508_20868472 c508_5737 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c509_5728 : s509 5728 = 245 := by
   rfl
 theorem c510_20868472 : s510 20868472 = 1334283 := u510 20868472 5728 1334528 245 1334283 (by decide) rfl c509_20868472 c509_5728 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c510_5703 : s510 5703 = 242 := by
   rfl
 end A247824Checked
 
 namespace A247824Checked
 theorem c511_20868472 : s511 20868472 = 1334041 := u511 20868472 5703 1334283 242 1334041 (by decide) rfl c510_20868472 c510_5703 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c511_5684 : s511 5684 = 238 := by
   rfl
 theorem c512_20868472 : s512 20868472 = 1333803 := u512 20868472 5684 1334041 238 1333803 (by decide) rfl c511_20868472 c511_5684 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c512_5681 : s512 5681 = 236 := by
   rfl
 theorem c513_20868472 : s513 20868472 = 1333567 := u513 20868472 5681 1333803 236 1333567 (by decide) rfl c512_20868472 c512_5681 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c513_5675 : s513 5675 = 235 := by
   rfl
 theorem c514_20868472 : s514 20868472 = 1333332 := u514 20868472 5675 1333567 235 1333332 (by decide) rfl c513_20868472 c513_5675 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c514_5653 : s514 5653 = 231 := by
   rfl
 theorem c515_20868472 : s515 20868472 = 1333101 := u515 20868472 5653 1333332 231 1333101 (by decide) rfl c514_20868472 c514_5653 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c515_5644 : s515 5644 = 227 := by
   rfl
 theorem c516_20868472 : s516 20868472 = 1332874 := u516 20868472 5644 1333101 227 1332874 (by decide) rfl c515_20868472 c515_5644 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c516_5638 : s516 5638 = 224 := by
   rfl
 theorem c517_20868472 : s517 20868472 = 1332650 := u517 20868472 5638 1332874 224 1332650 (by decide) rfl c516_20868472 c516_5638 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c517_5626 : s517 5626 = 223 := by
   rfl
 theorem c518_20868472 : s518 20868472 = 1332427 := u518 20868472 5626 1332650 223 1332427 (by decide) rfl c517_20868472 c517_5626 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c518_5611 : s518 5611 = 221 := by
   rfl
 theorem c519_20868472 : s519 20868472 = 1332206 := u519 20868472 5611 1332427 221 1332206 (by decide) rfl c518_20868472 c518_5611 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c519_5599 : s519 5599 = 220 := by
   rfl
 theorem c520_20868472 : s520 20868472 = 1331986 := u520 20868472 5599 1332206 220 1331986 (by decide) rfl c519_20868472 c519_5599 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c520_5590 : s520 5590 = 218 := by
   rfl
 theorem c521_20868472 : s521 20868472 = 1331768 := u521 20868472 5590 1331986 218 1331768 (by decide) rfl c520_20868472 c520_5590 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c521_5581 : s521 5581 = 217 := by
   rfl
 theorem c522_20868472 : s522 20868472 = 1331551 := u522 20868472 5581 1331768 217 1331551 (by decide) rfl c521_20868472 c521_5581 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c522_5548 : s522 5548 = 211 := by
   rfl
 theorem c523_20868472 : s523 20868472 = 1331340 := u523 20868472 5548 1331551 211 1331340 (by decide) rfl c522_20868472 c522_5548 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c523_5539 : s523 5539 = 210 := by
   rfl
 theorem c524_20868472 : s524 20868472 = 1331130 := u524 20868472 5539 1331340 210 1331130 (by decide) rfl c523_20868472 c523_5539 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c524_5536 : s524 5536 = 209 := by
   rfl
 theorem c525_20868472 : s525 20868472 = 1330921 := u525 20868472 5536 1331130 209 1330921 (by decide) rfl c524_20868472 c524_5536 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c525_5522 : s525 5522 = 206 := by
   rfl
 theorem c526_20868472 : s526 20868472 = 1330715 := u526 20868472 5522 1330921 206 1330715 (by decide) rfl c525_20868472 c525_5522 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c526_5501 : s526 5501 = 201 := by
   rfl
 end A247824Checked
 
 namespace A247824Checked
 theorem c527_20868472 : s527 20868472 = 1330514 := u527 20868472 5501 1330715 201 1330514 (by decide) rfl c526_20868472 c526_5501 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c527_5496 : s527 5496 = 199 := by
   rfl
 theorem c528_20868472 : s528 20868472 = 1330315 := u528 20868472 5496 1330514 199 1330315 (by decide) rfl c527_20868472 c527_5496 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c528_5487 : s528 5487 = 198 := by
   rfl
 theorem c529_20868472 : s529 20868472 = 1330117 := u529 20868472 5487 1330315 198 1330117 (by decide) rfl c528_20868472 c528_5487 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c529_5461 : s529 5461 = 193 := by
   rfl
 theorem c530_20868472 : s530 20868472 = 1329924 := u530 20868472 5461 1330117 193 1329924 (by decide) rfl c529_20868472 c529_5461 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c530_5458 : s530 5458 = 192 := by
   rfl
 theorem c531_20868472 : s531 20868472 = 1329732 := u531 20868472 5458 1329924 192 1329732 (by decide) rfl c530_20868472 c530_5458 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c531_5444 : s531 5444 = 190 := by
   rfl
 theorem c532_20868472 : s532 20868472 = 1329542 := u532 20868472 5444 1329732 190 1329542 (by decide) rfl c531_20868472 c531_5444 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c532_5424 : s532 5424 = 185 := by
   rfl
 theorem c533_20868472 : s533 20868472 = 1329357 := u533 20868472 5424 1329542 185 1329357 (by decide) rfl c532_20868472 c532_5424 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c533_5418 : s533 5418 = 183 := by
   rfl
 theorem c534_20868472 : s534 20868472 = 1329174 := u534 20868472 5418 1329357 183 1329174 (by decide) rfl c533_20868472 c533_5418 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c534_5416 : s534 5416 = 181 := by
   rfl
 theorem c535_20868472 : s535 20868472 = 1328993 := u535 20868472 5416 1329174 181 1328993 (by decide) rfl c534_20868472 c534_5416 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c535_5402 : s535 5402 = 178 := by
   rfl
 theorem c536_20868472 : s536 20868472 = 1328815 := u536 20868472 5402 1328993 178 1328815 (by decide) rfl c535_20868472 c535_5402 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c536_5382 : s536 5382 = 174 := by
   rfl
 theorem c537_20868472 : s537 20868472 = 1328641 := u537 20868472 5382 1328815 174 1328641 (by decide) rfl c536_20868472 c536_5382 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c537_5377 : s537 5377 = 172 := by
   rfl
 theorem c538_20868472 : s538 20868472 = 1328469 := u538 20868472 5377 1328641 172 1328469 (by decide) rfl c537_20868472 c537_5377 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c538_5366 : s538 5366 = 171 := by
   rfl
 theorem c539_20868472 : s539 20868472 = 1328298 := u539 20868472 5366 1328469 171 1328298 (by decide) rfl c538_20868472 c538_5366 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c539_5341 : s539 5341 = 168 := by
   rfl
 theorem c540_20868472 : s540 20868472 = 1328130 := u540 20868472 5341 1328298 168 1328130 (by decide) rfl c539_20868472 c539_5341 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c540_5335 : s540 5335 = 167 := by
   rfl
 theorem c541_20868472 : s541 20868472 = 1327963 := u541 20868472 5335 1328130 167 1327963 (by decide) rfl c540_20868472 c540_5335 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c541_5327 : s541 5327 = 165 := by
   rfl
 theorem c542_20868472 : s542 20868472 = 1327798 := u542 20868472 5327 1327963 165 1327798 (by decide) rfl c541_20868472 c541_5327 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c542_5324 : s542 5324 = 164 := by
   rfl
 end A247824Checked
 
 namespace A247824Checked
 theorem c543_20868472 : s543 20868472 = 1327634 := u543 20868472 5324 1327798 164 1327634 (by decide) rfl c542_20868472 c542_5324 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c543_5319 : s543 5319 = 162 := by
   rfl
 theorem c544_20868472 : s544 20868472 = 1327472 := u544 20868472 5319 1327634 162 1327472 (by decide) rfl c543_20868472 c543_5319 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c544_5311 : s544 5311 = 161 := by
   rfl
 theorem c545_20868472 : s545 20868472 = 1327311 := u545 20868472 5311 1327472 161 1327311 (by decide) rfl c544_20868472 c544_5311 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c545_5308 : s545 5308 = 159 := by
   rfl
 theorem c546_20868472 : s546 20868472 = 1327152 := u546 20868472 5308 1327311 159 1327152 (by decide) rfl c545_20868472 c545_5308 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c546_5292 : s546 5292 = 156 := by
   rfl
 theorem c547_20868472 : s547 20868472 = 1326996 := u547 20868472 5292 1327152 156 1326996 (by decide) rfl c546_20868472 c546_5292 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c547_5287 : s547 5287 = 155 := by
   rfl
 theorem c548_20868472 : s548 20868472 = 1326841 := u548 20868472 5287 1326996 155 1326841 (by decide) rfl c547_20868472 c547_5287 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c548_5260 : s548 5260 = 150 := by
   rfl
 theorem c549_20868472 : s549 20868472 = 1326691 := u549 20868472 5260 1326841 150 1326691 (by decide) rfl c548_20868472 c548_5260 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c549_5231 : s549 5231 = 147 := by
   rfl
 theorem c550_20868472 : s550 20868472 = 1326544 := u550 20868472 5231 1326691 147 1326544 (by decide) rfl c549_20868472 c549_5231 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c550_5215 : s550 5215 = 144 := by
   rfl
 theorem c551_20868472 : s551 20868472 = 1326400 := u551 20868472 5215 1326544 144 1326400 (by decide) rfl c550_20868472 c550_5215 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c551_5213 : s551 5213 = 143 := by
   rfl
 theorem c552_20868472 : s552 20868472 = 1326257 := u552 20868472 5213 1326400 143 1326257 (by decide) rfl c551_20868472 c551_5213 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c552_5208 : s552 5208 = 141 := by
   rfl
 theorem c553_20868472 : s553 20868472 = 1326116 := u553 20868472 5208 1326257 141 1326116 (by decide) rfl c552_20868472 c552_5208 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c553_5200 : s553 5200 = 140 := by
   rfl
 theorem c554_20868472 : s554 20868472 = 1325976 := u554 20868472 5200 1326116 140 1325976 (by decide) rfl c553_20868472 c553_5200 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c554_5192 : s554 5192 = 138 := by
   rfl
 theorem c555_20868472 : s555 20868472 = 1325838 := u555 20868472 5192 1325976 138 1325838 (by decide) rfl c554_20868472 c554_5192 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c555_5189 : s555 5189 = 137 := by
   rfl
 theorem c556_20868472 : s556 20868472 = 1325701 := u556 20868472 5189 1325838 137 1325701 (by decide) rfl c555_20868472 c555_5189 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c556_5182 : s556 5182 = 135 := by
   rfl
 theorem c557_20868472 : s557 20868472 = 1325566 := u557 20868472 5182 1325701 135 1325566 (by decide) rfl c556_20868472 c556_5182 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c557_5153 : s557 5153 = 131 := by
   rfl
 theorem c558_20868472 : s558 20868472 = 1325435 := u558 20868472 5153 1325566 131 1325435 (by decide) rfl c557_20868472 c557_5153 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c558_5151 : s558 5151 = 129 := by
   rfl
 end A247824Checked
 
 namespace A247824Checked
 theorem c559_20868472 : s559 20868472 = 1325306 := u559 20868472 5151 1325435 129 1325306 (by decide) rfl c558_20868472 c558_5151 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c559_5143 : s559 5143 = 127 := by
   rfl
 theorem c560_20868472 : s560 20868472 = 1325179 := u560 20868472 5143 1325306 127 1325179 (by decide) rfl c559_20868472 c559_5143 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c560_5123 : s560 5123 = 126 := by
   rfl
 theorem c561_20868472 : s561 20868472 = 1325053 := u561 20868472 5123 1325179 126 1325053 (by decide) rfl c560_20868472 c560_5123 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c561_5116 : s561 5116 = 124 := by
   rfl
 theorem c562_20868472 : s562 20868472 = 1324929 := u562 20868472 5116 1325053 124 1324929 (by decide) rfl c561_20868472 c561_5116 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c562_5101 : s562 5101 = 121 := by
   rfl
 theorem c563_20868472 : s563 20868472 = 1324808 := u563 20868472 5101 1324929 121 1324808 (by decide) rfl c562_20868472 c562_5101 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c563_5098 : s563 5098 = 118 := by
   rfl
 theorem c564_20868472 : s564 20868472 = 1324690 := u564 20868472 5098 1324808 118 1324690 (by decide) rfl c563_20868472 c563_5098 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c564_5091 : s564 5091 = 117 := by
   rfl
 theorem c565_20868472 : s565 20868472 = 1324573 := u565 20868472 5091 1324690 117 1324573 (by decide) rfl c564_20868472 c564_5091 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c565_5076 : s565 5076 = 113 := by
   rfl
 theorem c566_20868472 : s566 20868472 = 1324460 := u566 20868472 5076 1324573 113 1324460 (by decide) rfl c565_20868472 c565_5076 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c566_5056 : s566 5056 = 111 := by
   rfl
 theorem c567_20868472 : s567 20868472 = 1324349 := u567 20868472 5056 1324460 111 1324349 (by decide) rfl c566_20868472 c566_5056 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c567_5054 : s567 5054 = 110 := by
   rfl
 theorem c568_20868472 : s568 20868472 = 1324239 := u568 20868472 5054 1324349 110 1324239 (by decide) rfl c567_20868472 c567_5054 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c568_5049 : s568 5049 = 108 := by
   rfl
 theorem c569_20868472 : s569 20868472 = 1324131 := u569 20868472 5049 1324239 108 1324131 (by decide) rfl c568_20868472 c568_5049 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c569_5041 : s569 5041 = 107 := by
   rfl
 theorem c570_20868472 : s570 20868472 = 1324024 := u570 20868472 5041 1324131 107 1324024 (by decide) rfl c569_20868472 c569_5041 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c570_5024 : s570 5024 = 105 := by
   rfl
 theorem c571_20868472 : s571 20868472 = 1323919 := u571 20868472 5024 1324024 105 1323919 (by decide) rfl c570_20868472 c570_5024 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c571_5020 : s571 5020 = 102 := by
   rfl
 theorem c572_20868472 : s572 20868472 = 1323817 := u572 20868472 5020 1323919 102 1323817 (by decide) rfl c571_20868472 c571_5020 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c572_5017 : s572 5017 = 101 := by
   rfl
 theorem c573_20868472 : s573 20868472 = 1323716 := u573 20868472 5017 1323817 101 1323716 (by decide) rfl c572_20868472 c572_5017 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c573_4996 : s573 4996 = 96 := by
   rfl
 theorem c574_20868472 : s574 20868472 = 1323620 := u574 20868472 4996 1323716 96 1323620 (by decide) rfl c573_20868472 c573_4996 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c574_4967 : s574 4967 = 91 := by
   rfl
 end A247824Checked
 
 namespace A247824Checked
 theorem c575_20868472 : s575 20868472 = 1323529 := u575 20868472 4967 1323620 91 1323529 (by decide) rfl c574_20868472 c574_4967 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c575_4955 : s575 4955 = 88 := by
   rfl
 theorem c576_20868472 : s576 20868472 = 1323441 := u576 20868472 4955 1323529 88 1323441 (by decide) rfl c575_20868472 c575_4955 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c576_4948 : s576 4948 = 86 := by
   rfl
 theorem c577_20868472 : s577 20868472 = 1323355 := u577 20868472 4948 1323441 86 1323355 (by decide) rfl c576_20868472 c576_4948 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c577_4946 : s577 4946 = 85 := by
   rfl
 theorem c578_20868472 : s578 20868472 = 1323270 := u578 20868472 4946 1323355 85 1323270 (by decide) rfl c577_20868472 c577_4946 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c578_4934 : s578 4934 = 82 := by
   rfl
 theorem c579_20868472 : s579 20868472 = 1323188 := u579 20868472 4934 1323270 82 1323188 (by decide) rfl c578_20868472 c578_4934 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c579_4932 : s579 4932 = 80 := by
   rfl
 theorem c580_20868472 : s580 20868472 = 1323108 := u580 20868472 4932 1323188 80 1323108 (by decide) rfl c579_20868472 c579_4932 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c580_4920 : s580 4920 = 78 := by
   rfl
 theorem c581_20868472 : s581 20868472 = 1323030 := u581 20868472 4920 1323108 78 1323030 (by decide) rfl c580_20868472 c580_4920 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c581_4918 : s581 4918 = 76 := by
   rfl
 theorem c582_20868472 : s582 20868472 = 1322954 := u582 20868472 4918 1323030 76 1322954 (by decide) rfl c581_20868472 c581_4918 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c582_4906 : s582 4906 = 74 := by
   rfl
 theorem c583_20868472 : s583 20868472 = 1322880 := u583 20868472 4906 1322954 74 1322880 (by decide) rfl c582_20868472 c582_4906 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c583_4899 : s583 4899 = 72 := by
   rfl
 theorem c584_20868472 : s584 20868472 = 1322808 := u584 20868472 4899 1322880 72 1322808 (by decide) rfl c583_20868472 c583_4899 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c584_4897 : s584 4897 = 71 := by
   rfl
 theorem c585_20868472 : s585 20868472 = 1322737 := u585 20868472 4897 1322808 71 1322737 (by decide) rfl c584_20868472 c584_4897 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c585_4886 : s585 4886 = 69 := by
   rfl
 theorem c586_20868472 : s586 20868472 = 1322668 := u586 20868472 4886 1322737 69 1322668 (by decide) rfl c585_20868472 c585_4886 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c586_4883 : s586 4883 = 68 := by
   rfl
 theorem c587_20868472 : s587 20868472 = 1322600 := u587 20868472 4883 1322668 68 1322600 (by decide) rfl c586_20868472 c586_4883 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c587_4872 : s587 4872 = 66 := by
   rfl
 theorem c588_20868472 : s588 20868472 = 1322534 := u588 20868472 4872 1322600 66 1322534 (by decide) rfl c587_20868472 c587_4872 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c588_4865 : s588 4865 = 64 := by
   rfl
 theorem c589_20868472 : s589 20868472 = 1322470 := u589 20868472 4865 1322534 64 1322470 (by decide) rfl c588_20868472 c588_4865 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c589_4856 : s589 4856 = 62 := by
   rfl
 theorem c590_20868472 : s590 20868472 = 1322408 := u590 20868472 4856 1322470 62 1322408 (by decide) rfl c589_20868472 c589_4856 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c590_4822 : s590 4822 = 60 := by
   rfl
 end A247824Checked
 
 namespace A247824Checked
 theorem c591_20868472 : s591 20868472 = 1322348 := u591 20868472 4822 1322408 60 1322348 (by decide) rfl c590_20868472 c590_4822 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c591_4811 : s591 4811 = 57 := by
   rfl
 theorem c592_20868472 : s592 20868472 = 1322291 := u592 20868472 4811 1322348 57 1322291 (by decide) rfl c591_20868472 c591_4811 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c592_4809 : s592 4809 = 56 := by
   rfl
 theorem c593_20868472 : s593 20868472 = 1322235 := u593 20868472 4809 1322291 56 1322235 (by decide) rfl c592_20868472 c592_4809 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c593_4798 : s593 4798 = 53 := by
   rfl
 theorem c594_20868472 : s594 20868472 = 1322182 := u594 20868472 4798 1322235 53 1322182 (by decide) rfl c593_20868472 c593_4798 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c594_4789 : s594 4789 = 51 := by
   rfl
 theorem c595_20868472 : s595 20868472 = 1322131 := u595 20868472 4789 1322182 51 1322131 (by decide) rfl c594_20868472 c594_4789 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c595_4783 : s595 4783 = 48 := by
   rfl
 theorem c596_20868472 : s596 20868472 = 1322083 := u596 20868472 4783 1322131 48 1322083 (by decide) rfl c595_20868472 c595_4783 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c596_4772 : s596 4772 = 46 := by
   rfl
 theorem c597_20868472 : s597 20868472 = 1322037 := u597 20868472 4772 1322083 46 1322037 (by decide) rfl c596_20868472 c596_4772 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c597_4752 : s597 4752 = 44 := by
   rfl
 theorem c598_20868472 : s598 20868472 = 1321993 := u598 20868472 4752 1322037 44 1321993 (by decide) rfl c597_20868472 c597_4752 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c598_4746 : s598 4746 = 42 := by
   rfl
 theorem c599_20868472 : s599 20868472 = 1321951 := u599 20868472 4746 1321993 42 1321951 (by decide) rfl c598_20868472 c598_4746 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c599_4733 : s599 4733 = 41 := by
   rfl
 theorem c600_20868472 : s600 20868472 = 1321910 := u600 20868472 4733 1321951 41 1321910 (by decide) rfl c599_20868472 c599_4733 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c600_4720 : s600 4720 = 36 := by
   rfl
 theorem c601_20868472 : s601 20868472 = 1321874 := u601 20868472 4720 1321910 36 1321874 (by decide) rfl c600_20868472 c600_4720 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c601_4718 : s601 4718 = 35 := by
   rfl
 theorem c602_20868472 : s602 20868472 = 1321839 := u602 20868472 4718 1321874 35 1321839 (by decide) rfl c601_20868472 c601_4718 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c602_4699 : s602 4699 = 33 := by
   rfl
 theorem c603_20868472 : s603 20868472 = 1321806 := u603 20868472 4699 1321839 33 1321806 (by decide) rfl c602_20868472 c602_4699 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c603_4692 : s603 4692 = 32 := by
   rfl
 theorem c604_20868472 : s604 20868472 = 1321774 := u604 20868472 4692 1321806 32 1321774 (by decide) rfl c603_20868472 c603_4692 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c604_4688 : s604 4688 = 30 := by
   rfl
 theorem c605_20868472 : s605 20868472 = 1321744 := u605 20868472 4688 1321774 30 1321744 (by decide) rfl c604_20868472 c604_4688 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c605_4682 : s605 4682 = 29 := by
   rfl
 theorem c606_20868472 : s606 20868472 = 1321715 := u606 20868472 4682 1321744 29 1321715 (by decide) rfl c605_20868472 c605_4682 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c606_4675 : s606 4675 = 27 := by
   rfl
 end A247824Checked
 
 namespace A247824Checked
 theorem c607_20868472 : s607 20868472 = 1321688 := u607 20868472 4675 1321715 27 1321688 (by decide) rfl c606_20868472 c606_4675 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c607_4657 : s607 4657 = 24 := by
   rfl
 theorem c608_20868472 : s608 20868472 = 1321664 := u608 20868472 4657 1321688 24 1321664 (by decide) rfl c607_20868472 c607_4657 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c608_4655 : s608 4655 = 22 := by
   rfl
 theorem c609_20868472 : s609 20868472 = 1321642 := u609 20868472 4655 1321664 22 1321642 (by decide) rfl c608_20868472 c608_4655 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c609_4644 : s609 4644 = 19 := by
   rfl
 theorem c610_20868472 : s610 20868472 = 1321623 := u610 20868472 4644 1321642 19 1321623 (by decide) rfl c609_20868472 c609_4644 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c610_4630 : s610 4630 = 15 := by
   rfl
 theorem c611_20868472 : s611 20868472 = 1321608 := u611 20868472 4630 1321623 15 1321608 (by decide) rfl c610_20868472 c610_4630 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c611_4624 : s611 4624 = 14 := by
   rfl
 theorem c612_20868472 : s612 20868472 = 1321594 := u612 20868472 4624 1321608 14 1321594 (by decide) rfl c611_20868472 c611_4624 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c612_4619 : s612 4619 = 12 := by
   rfl
 theorem c613_20868472 : s613 20868472 = 1321582 := u613 20868472 4619 1321594 12 1321582 (by decide) rfl c612_20868472 c612_4619 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c613_4617 : s613 4617 = 11 := by
   rfl
 theorem c614_20868472 : s614 20868472 = 1321571 := u614 20868472 4617 1321582 11 1321571 (by decide) rfl c613_20868472 c613_4617 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c614_4613 : s614 4613 = 10 := by
   rfl
 theorem c615_20868472 : s615 20868472 = 1321561 := u615 20868472 4613 1321571 10 1321561 (by decide) rfl c614_20868472 c614_4613 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c615_4589 : s615 4589 = 6 := by
   rfl
 theorem c616_20868472 : s616 20868472 = 1321555 := u616 20868472 4589 1321561 6 1321555 (by decide) rfl c615_20868472 c615_4589 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c616_4587 : s616 4587 = 5 := by
   rfl
 theorem c617_20868472 : s617 20868472 = 1321550 := u617 20868472 4587 1321555 5 1321550 (by decide) rfl c616_20868472 c616_4587 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c617_4575 : s617 4575 = 3 := by
   rfl
 theorem c618_20868472 : s618 20868472 = 1321547 := u618 20868472 4575 1321550 3 1321547 (by decide) rfl c617_20868472 c617_4575 rfl
-set_option maxHeartbeats 2200000 in
-set_option maxRecDepth 4096 in
 theorem c618_4569 : s618 4569 = 2 := by
   rfl
 theorem c619_20868472 : s619 20868472 = 1321545 := u619 20868472 4569 1321547 2 1321545 (by decide) rfl c618_20868472 c618_4569 rfl
@@ -5909,12 +4639,10 @@ private theorem finish_list (ps : List ℕ) (hf : ps.foldr advance id 20868472 =
       if t < p then (if t = 0 then 0 else 1) else f t - f (t / p)) id 20868472 +
       (Nat.primesLE 4568).card = 1322164 :=
   finish_numbers (v:=ps.foldr advance id 20868472) (c:=(Nat.primesLE 4568).card) hf small_card
-set_option maxRecDepth 5000 in
 private theorem child_list : primes = ps619 := by rfl
 private theorem transfer (ps : List ℕ) (f : ℕ → ℕ) (eq : ps.foldr advance id = f)
     (value : f 20868472 = 1321545) : ps.foldr advance id 20868472 = 1321545 :=
   (congrFun eq 20868472).trans value
-set_option maxRecDepth 10000 in
 theorem child_value : OMA.R_OeisA247824_conjecture_2_R1_H1_R1.H1 := by
   unfold OMA.R_OeisA247824_conjecture_2_R1_H1_R1.H1
   apply finish_list

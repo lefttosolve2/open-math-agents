@@ -1,4 +1,8 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1_H3_R3_H2_R1_H4_R1_H4_R1_H1_R1_H3_R1
+set_option maxHeartbeats 200000000 in
+section
+set_option maxRecDepth 100000 in
+section
 
 /-! Exclude the exceptional ordinary-prime triple in the ones charge profile. -/
 
@@ -18,10 +22,7 @@ Two closed kernel computations finish the single-part jobs. The theorem
 `OMA.ElevenVerifiedCensus.normalized_from_remaining` identifies the six present
 jobs and four absent jobs still required for this route to the full bound.
 
-The nine-prime normalization follows PR #41536 and @studer's six-prime balance
 in PR #35627. The finite candidate and Mersenne arguments build on MatriX-'s
-PR #42675 and @studer's prime-path inequalities. The upstream prime-source
-lemmas are due to @adammcarter and @Dugongue. @npnelson and @huurou supplied
 earlier numerical evidence for the exponent-eleven support restrictions.
 The structural reduction identifying 19 and the two branches is PR #43647.
 
@@ -921,7 +922,6 @@ theorem from_integer_balance (H V N D : ℕ) (T : Finset ℕ) (le : H≤V) (hd :
 end ElevenCensusState
 
 /- Candidate-specific path inequality for the exponent-eleven census. The underlying
-finite path argument is adapted from MatriX- (PR #42675), using @studer's path_bound.
 The open set need not be a prefix of the complete ordered support. -/
 namespace ElevenForest
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 hiding H1 H2 H3 main
@@ -1493,7 +1493,6 @@ end OMA.ElevenCensusReplay
 /- The exact C++ finite search interval for any genuine remaining set.
 
 The horizon and its analytic proof are the census team's geometric forest
-bound, based on the path method of @studer and MatriX- in PR #42675.
 The final theorem specializes it to the integer state invariant and proves
 the lower endpoint from the same state equation.
 -/
@@ -2517,17 +2516,17 @@ theorem present_start {a : ℕ} {T : Finset ℕ} (h : InitialPrime T)
 end OMA.ElevenReplaySound
 
 
-/- The q = 47 starting profiles and their least residual primes. The census and forest lemmas are by @kaleidoKurt. -/
+/- The q = 47 starting profiles and their least residual primes. The census and forest lemmas are. -/
 
 
 /- Restore the H4 balance after the first two residual primes 31 and 47.
-The forest and the census of @kaleidoKurt supply the verified transition. -/
+The forest and the census of  supply the verified transition. -/
 
-/- The q = 47 starting profiles and their least residual primes. The census and forest lemmas are by @kaleidoKurt. -/
+/- The q = 47 starting profiles and their least residual primes. The census and forest lemmas are. -/
 
 
 /- Restore the H4 balance after the first two residual primes 31 and 47.
-The forest and the census of @kaleidoKurt supply the verified transition. -/
+The forest and the census of  supply the verified transition. -/
 namespace OMA.FortySeven
 open Finset OMA.ElevenPartitionBridge OMA.ElevenReplaySound OMA.ElevenCensusReplay
 
@@ -4088,979 +4087,351 @@ open ElevenCensusReplay ElevenReplaySound FortySevenCompact FortySevenSinglePass
 open FortySevenOnes (book root_node)
 private def info := FortySevenOnesHints.hint
 private def cert := test book factor info
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q0 : interval cert 0 3=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q1 : interval cert 3 4=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q2 : interval cert 4 9=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q3 : interval cert 9 11=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q4 : interval cert 11 14=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q5 : interval cert 14 15=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q6 : interval cert 15 20=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q7 : interval cert 20 23=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q8 : interval cert 23 26=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q9 : interval cert 26 27=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q10 : interval cert 27 29=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q11 : interval cert 29 33=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q12 : PLift (interval cert 33 34=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q13 : interval cert 34 36=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q14 : interval cert 36 37=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q15 : interval cert 37 39=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q16 : PLift (interval cert 39 40=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q17 : interval cert 40 43=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q18 : interval cert 43 44=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q19 : interval cert 44 46=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q20 : interval cert 46 47=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q21 : interval cert 47 48=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q22 : interval cert 48 53=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q23 : interval cert 53 58=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q24 : interval cert 58 62=true := by decide +kernel
 private def t62 : SplitTree := (.fork .leaf (.fork (.fork (.fork .leaf (.fork .leaf (.fork .leaf (.fork (.fork (.fork (.fork (.fork .leaf .leaf) .leaf) .leaf) .leaf) .leaf)))) (.fork (.fork (.fork .leaf (.fork (.fork .leaf .leaf) .leaf)) .leaf) (.fork .leaf .leaf))) .leaf))
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def h62 : PLift (header book factor 62=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def v62 : PLift (t62.Evidence (piece book factor info 62) []) := ⟨⟨(at_leaf (by decide +kernel)),⟨⟨⟨(at_leaf (by decide +kernel)),⟨(at_leaf (by decide +kernel)),⟨(at_leaf (by decide +kernel)),⟨⟨⟨⟨⟨(at_leaf (by decide +kernel)),(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩⟩⟩,⟨⟨⟨(at_leaf (by decide +kernel)),⟨⟨(at_leaf (by decide +kernel)),(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩,(at_leaf (by decide +kernel))⟩,⟨(at_leaf (by decide +kernel)),(at_leaf (by decide +kernel))⟩⟩⟩,(at_leaf (by decide +kernel))⟩⟩⟩
 private theorem s62 : cert 62=true := window_checked h62.down (t62.proven [] v62.down)
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q26 : interval cert 63 70=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q27 : interval cert 70 72=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q28 : PLift (interval cert 72 73=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q29 : interval cert 73 74=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q30 : interval cert 74 75=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q31 : interval cert 75 76=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q32 : interval cert 76 77=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q33 : interval cert 77 78=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q34 : interval cert 78 80=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q35 : interval cert 80 81=true := by decide +kernel
 private def t81 : SplitTree := (.fork (.fork (.fork (.fork (.fork (.fork .leaf (.fork (.fork (.fork .leaf (.fork (.fork (.fork (.fork (.fork (.fork .leaf .leaf) .leaf) .leaf) .leaf) .leaf) .leaf)) .leaf) .leaf)) (.fork (.fork (.fork (.fork .leaf .leaf) .leaf) .leaf) .leaf)) .leaf) (.fork (.fork (.fork (.fork (.fork (.fork (.fork (.fork (.fork (.fork (.fork (.fork .leaf .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf)) .leaf) .leaf)
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def h81 : PLift (header book factor 81=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def v81 : PLift (t81.Evidence (piece book factor info 81) []) := ⟨⟨⟨⟨⟨⟨⟨(at_leaf (by decide +kernel)),⟨⟨⟨(at_leaf (by decide +kernel)),⟨⟨⟨⟨⟨⟨(at_leaf (by decide +kernel)),(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩,⟨⟨⟨⟨(at_leaf (by decide +kernel)),(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩,(at_leaf (by decide +kernel))⟩,⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨(at_leaf (by decide +kernel)),(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩
 private theorem s81 : cert 81=true := window_checked h81.down (t81.proven [] v81.down)
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q37 : interval cert 82 88=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q38 : interval cert 88 94=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q39 : interval cert 94 100=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q40 : interval cert 100 101=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q41 : interval cert 101 102=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q42 : interval cert 102 105=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q43 : interval cert 105 108=true := by decide +kernel
 private def t108 : SplitTree := (.fork (.fork (.fork (.fork (.fork (.fork .leaf .leaf) .leaf) .leaf) .leaf) (.fork (.fork (.fork (.fork (.fork (.fork (.fork (.fork (.fork (.fork (.fork (.fork .leaf .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf)) .leaf)
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def h108 : PLift (header book factor 108=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def v108 : PLift (t108.Evidence (piece book factor info 108) []) := ⟨⟨⟨⟨⟨⟨⟨(at_leaf (by decide +kernel)),(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨(at_leaf (by decide +kernel)),(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩,(at_leaf (by decide +kernel))⟩⟩
 private theorem s108 : cert 108=true := window_checked h108.down (t108.proven [] v108.down)
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q45 : interval cert 109 116=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q46 : interval cert 116 119=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q47 : interval cert 119 121=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q48 : interval cert 121 123=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q49 : interval cert 123 125=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q50 : interval cert 125 126=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q51 : interval cert 126 127=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q52 : interval cert 127 129=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q53 : PLift (interval cert 129 130=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q54 : interval cert 130 135=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q55 : interval cert 135 136=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q56 : interval cert 136 138=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q57 : interval cert 138 139=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q58 : interval cert 139 142=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q59 : PLift (interval cert 142 143=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q60 : interval cert 143 145=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q61 : interval cert 145 146=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q62 : interval cert 146 152=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q63 : interval cert 152 153=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q64 : interval cert 153 154=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q65 : interval cert 154 155=true := by decide +kernel
 private def t155 : SplitTree := (.fork (.fork (.fork .leaf (.fork (.fork (.fork .leaf (.fork (.fork (.fork .leaf .leaf) .leaf) .leaf)) .leaf) .leaf)) (.fork (.fork (.fork .leaf .leaf) .leaf) .leaf)) .leaf)
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def h155 : PLift (header book factor 155=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def v155 : PLift (t155.Evidence (piece book factor info 155) []) := ⟨⟨⟨⟨(at_leaf (by decide +kernel)),⟨⟨⟨(at_leaf (by decide +kernel)),⟨⟨⟨(at_leaf (by decide +kernel)),(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩,⟨⟨⟨(at_leaf (by decide +kernel)),(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩,(at_leaf (by decide +kernel))⟩⟩
 private theorem s155 : cert 155=true := window_checked h155.down (t155.proven [] v155.down)
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q67 : interval cert 156 166=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q68 : interval cert 166 172=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q69 : interval cert 172 174=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q70 : PLift (interval cert 174 175=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q71 : interval cert 175 179=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q72 : interval cert 179 180=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q73 : interval cert 180 183=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q74 : interval cert 183 184=true := by decide +kernel
 private def t184 : SplitTree := (.fork .leaf (.fork .leaf (.fork (.fork .leaf .leaf) (.fork .leaf (.fork .leaf .leaf)))))
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def h184 : PLift (header book factor 184=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def v184 : PLift (t184.Evidence (piece book factor info 184) []) := ⟨⟨(at_leaf (by decide +kernel)),⟨(at_leaf (by decide +kernel)),⟨⟨(at_leaf (by decide +kernel)),(at_leaf (by decide +kernel))⟩,⟨(at_leaf (by decide +kernel)),⟨(at_leaf (by decide +kernel)),(at_leaf (by decide +kernel))⟩⟩⟩⟩⟩⟩
 private theorem s184 : cert 184=true := window_checked h184.down (t184.proven [] v184.down)
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q76 : interval cert 185 188=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q77 : interval cert 188 189=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q78 : PLift (interval cert 189 190=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q79 : interval cert 190 191=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q80 : PLift (interval cert 191 192=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q81 : PLift (interval cert 192 193=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q82 : interval cert 193 196=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q83 : interval cert 196 198=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q84 : PLift (interval cert 198 199=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q85 : interval cert 199 201=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q86 : PLift (interval cert 201 202=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q87 : interval cert 202 204=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q88 : interval cert 204 205=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q89 : PLift (interval cert 205 206=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q90 : interval cert 206 209=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q91 : interval cert 209 210=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q92 : interval cert 210 211=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q93 : PLift (interval cert 211 212=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q94 : PLift (interval cert 212 213=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q95 : PLift (interval cert 213 214=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q96 : interval cert 214 216=true := by decide +kernel
 private def t216 : SplitTree := (.fork (.fork .leaf (.fork .leaf .leaf)) (.fork (.fork .leaf .leaf) (.fork (.fork (.fork (.fork (.fork (.fork (.fork (.fork (.fork (.fork (.fork (.fork (.fork (.fork (.fork (.fork (.fork (.fork .leaf .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf)))
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def h216 : PLift (header book factor 216=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def v216 : PLift (t216.Evidence (piece book factor info 216) []) := ⟨⟨⟨(at_leaf (by decide +kernel)),⟨(at_leaf (by decide +kernel)),(at_leaf (by decide +kernel))⟩⟩,⟨⟨(at_leaf (by decide +kernel)),(at_leaf (by decide +kernel))⟩,⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨(at_leaf (by decide +kernel)),(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩⟩⟩
 private theorem s216 : cert 216=true := window_checked h216.down (t216.proven [] v216.down)
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q98 : interval cert 217 223=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q99 : PLift (interval cert 223 224=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q100 : interval cert 224 227=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q101 : interval cert 227 230=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q102 : interval cert 230 232=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q103 : PLift (interval cert 232 233=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q104 : interval cert 233 234=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q105 : interval cert 234 235=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q106 : interval cert 235 236=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q107 : PLift (interval cert 236 237=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q108 : interval cert 237 239=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q109 : interval cert 239 241=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q110 : interval cert 241 244=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q111 : PLift (interval cert 244 245=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q112 : interval cert 245 250=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q113 : interval cert 250 251=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q114 : interval cert 251 253=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q115 : interval cert 253 255=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q116 : PLift (interval cert 255 256=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q117 : interval cert 256 257=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q118 : interval cert 257 259=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q119 : interval cert 259 261=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q120 : interval cert 261 262=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q121 : interval cert 262 263=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q122 : interval cert 263 264=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q123 : interval cert 264 268=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q124 : interval cert 268 270=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q125 : interval cert 270 271=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q126 : interval cert 271 272=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q127 : interval cert 272 273=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q128 : interval cert 273 275=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q129 : PLift (interval cert 275 276=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q130 : interval cert 276 279=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q131 : PLift (interval cert 279 280=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q132 : interval cert 280 281=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q133 : PLift (interval cert 281 282=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q134 : PLift (interval cert 282 283=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q135 : interval cert 283 284=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q136 : PLift (interval cert 284 285=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q137 : interval cert 285 286=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q138 : PLift (interval cert 286 287=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q139 : interval cert 287 288=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q140 : interval cert 288 289=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q141 : interval cert 289 291=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q142 : PLift (interval cert 291 292=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q143 : interval cert 292 294=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q144 : interval cert 294 297=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q145 : interval cert 297 300=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q146 : PLift (interval cert 300 301=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q147 : interval cert 301 302=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q148 : interval cert 302 303=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q149 : interval cert 303 304=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q150 : interval cert 304 307=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q151 : interval cert 307 310=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q152 : interval cert 310 311=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q153 : PLift (interval cert 311 312=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q154 : interval cert 312 314=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q155 : interval cert 314 316=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q156 : interval cert 316 320=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q157 : interval cert 320 321=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q158 : PLift (interval cert 321 322=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q159 : interval cert 322 325=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q160 : interval cert 325 326=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q161 : interval cert 326 330=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q162 : interval cert 330 332=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q163 : interval cert 332 333=true := by decide +kernel
 private def t333 : SplitTree := (.fork .leaf (.fork (.fork (.fork .leaf (.fork .leaf (.fork (.fork .leaf (.fork (.fork (.fork (.fork .leaf (.fork (.fork (.fork (.fork (.fork (.fork .leaf (.fork (.fork (.fork .leaf .leaf) .leaf) .leaf)) .leaf) .leaf) .leaf) .leaf) .leaf)) .leaf) .leaf) .leaf)) .leaf))) (.fork (.fork .leaf (.fork (.fork (.fork (.fork .leaf (.fork (.fork (.fork (.fork (.fork (.fork (.fork (.fork (.fork (.fork (.fork .leaf .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf)) .leaf) .leaf) .leaf)) .leaf)) .leaf))
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def h333 : PLift (header book factor 333=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def v333 : PLift (t333.Evidence (piece book factor info 333) []) := ⟨⟨(at_leaf (by decide +kernel)),⟨⟨⟨(at_leaf (by decide +kernel)),⟨(at_leaf (by decide +kernel)),⟨⟨(at_leaf (by decide +kernel)),⟨⟨⟨⟨(at_leaf (by decide +kernel)),⟨⟨⟨⟨⟨⟨(at_leaf (by decide +kernel)),⟨⟨⟨(at_leaf (by decide +kernel)),(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩,(at_leaf (by decide +kernel))⟩⟩⟩,⟨⟨(at_leaf (by decide +kernel)),⟨⟨⟨⟨(at_leaf (by decide +kernel)),⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨(at_leaf (by decide +kernel)),(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩,(at_leaf (by decide +kernel))⟩⟩,(at_leaf (by decide +kernel))⟩⟩⟩
 private theorem s333 : cert 333=true := window_checked h333.down (t333.proven [] v333.down)
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q165 : interval cert 334 337=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q166 : PLift (interval cert 337 338=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q167 : PLift (interval cert 338 339=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q168 : interval cert 339 343=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q169 : interval cert 343 344=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q170 : interval cert 344 345=true := by decide +kernel
 private def t345 : SplitTree := (.fork (.fork (.fork (.fork .leaf (.fork (.fork .leaf (.fork .leaf .leaf)) .leaf)) (.fork .leaf (.fork (.fork (.fork (.fork (.fork .leaf (.fork (.fork .leaf (.fork (.fork (.fork .leaf .leaf) .leaf) .leaf)) .leaf)) (.fork (.fork (.fork .leaf (.fork (.fork (.fork (.fork .leaf .leaf) .leaf) .leaf) .leaf)) .leaf) .leaf)) .leaf) .leaf) .leaf))) (.fork (.fork (.fork .leaf .leaf) .leaf) .leaf)) .leaf)
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def h345 : PLift (header book factor 345=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def v345 : PLift (t345.Evidence (piece book factor info 345) []) := ⟨⟨⟨⟨⟨(at_leaf (by decide +kernel)),⟨⟨(at_leaf (by decide +kernel)),⟨(at_leaf (by decide +kernel)),(at_leaf (by decide +kernel))⟩⟩,(at_leaf (by decide +kernel))⟩⟩,⟨(at_leaf (by decide +kernel)),⟨⟨⟨⟨⟨(at_leaf (by decide +kernel)),⟨⟨(at_leaf (by decide +kernel)),⟨⟨⟨(at_leaf (by decide +kernel)),(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩,(at_leaf (by decide +kernel))⟩⟩,⟨⟨⟨(at_leaf (by decide +kernel)),⟨⟨⟨⟨(at_leaf (by decide +kernel)),(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩⟩,⟨⟨⟨(at_leaf (by decide +kernel)),(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩,(at_leaf (by decide +kernel))⟩⟩
 private theorem s345 : cert 345=true := window_checked h345.down (t345.proven [] v345.down)
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q172 : interval cert 346 353=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q173 : interval cert 353 354=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q174 : interval cert 354 355=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q175 : interval cert 355 357=true := by decide +kernel
 private def t357 : SplitTree := (.fork (.fork .leaf (.fork .leaf (.fork (.fork (.fork .leaf (.fork (.fork (.fork .leaf (.fork (.fork (.fork (.fork (.fork (.fork .leaf (.fork (.fork (.fork .leaf .leaf) .leaf) .leaf)) .leaf) .leaf) .leaf) .leaf) .leaf)) (.fork (.fork (.fork (.fork (.fork (.fork (.fork (.fork (.fork (.fork .leaf (.fork (.fork .leaf .leaf) .leaf)) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf)) .leaf)) .leaf) .leaf))) .leaf)
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def h357 : PLift (header book factor 357=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def v357 : PLift (t357.Evidence (piece book factor info 357) []) := ⟨⟨⟨(at_leaf (by decide +kernel)),⟨(at_leaf (by decide +kernel)),⟨⟨⟨(at_leaf (by decide +kernel)),⟨⟨⟨(at_leaf (by decide +kernel)),⟨⟨⟨⟨⟨⟨(at_leaf (by decide +kernel)),⟨⟨⟨(at_leaf (by decide +kernel)),(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩,⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨(at_leaf (by decide +kernel)),⟨⟨(at_leaf (by decide +kernel)),(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩,(at_leaf (by decide +kernel))⟩⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩⟩,(at_leaf (by decide +kernel))⟩⟩
 private theorem s357 : cert 357=true := window_checked h357.down (t357.proven [] v357.down)
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q177 : interval cert 358 363=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q178 : interval cert 363 365=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q179 : interval cert 365 372=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q180 : interval cert 372 373=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q181 : interval cert 373 376=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q182 : interval cert 376 377=true := by decide +kernel
 private def t377 : SplitTree := (.fork (.fork .leaf (.fork .leaf (.fork .leaf .leaf))) (.fork (.fork .leaf (.fork (.fork .leaf .leaf) .leaf)) .leaf))
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def h377 : PLift (header book factor 377=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def v377 : PLift (t377.Evidence (piece book factor info 377) []) := ⟨⟨⟨(at_leaf (by decide +kernel)),⟨(at_leaf (by decide +kernel)),⟨(at_leaf (by decide +kernel)),(at_leaf (by decide +kernel))⟩⟩⟩,⟨⟨(at_leaf (by decide +kernel)),⟨⟨(at_leaf (by decide +kernel)),(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩,(at_leaf (by decide +kernel))⟩⟩⟩
 private theorem s377 : cert 377=true := window_checked h377.down (t377.proven [] v377.down)
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q184 : interval cert 378 387=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q185 : interval cert 387 388=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q186 : PLift (interval cert 388 389=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q187 : interval cert 389 392=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q188 : interval cert 392 393=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q189 : interval cert 393 397=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q190 : interval cert 397 398=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q191 : interval cert 398 399=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q192 : interval cert 399 401=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q193 : interval cert 401 404=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q194 : interval cert 404 405=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q195 : interval cert 405 406=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q196 : PLift (interval cert 406 407=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q197 : interval cert 407 410=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q198 : interval cert 410 412=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q199 : PLift (interval cert 412 413=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q200 : interval cert 413 414=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q201 : PLift (interval cert 414 415=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q202 : interval cert 415 417=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q203 : interval cert 417 419=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q204 : interval cert 419 421=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q205 : PLift (interval cert 421 422=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q206 : interval cert 422 427=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q207 : interval cert 427 431=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q208 : PLift (interval cert 431 432=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q209 : interval cert 432 435=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q210 : PLift (interval cert 435 436=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q211 : interval cert 436 439=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q212 : PLift (interval cert 439 440=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q213 : interval cert 440 442=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q214 : interval cert 442 443=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q215 : PLift (interval cert 443 444=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q216 : interval cert 444 452=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q217 : interval cert 452 455=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q218 : PLift (interval cert 455 456=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q219 : interval cert 456 458=true := by decide +kernel
 private def t458 : SplitTree := (.fork (.fork (.fork .leaf .leaf) (.fork (.fork .leaf (.fork (.fork (.fork (.fork (.fork (.fork .leaf (.fork .leaf (.fork .leaf .leaf))) .leaf) .leaf) .leaf) (.fork (.fork (.fork (.fork .leaf .leaf) .leaf) .leaf) .leaf)) .leaf)) .leaf)) .leaf)
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def h458 : PLift (header book factor 458=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def v458 : PLift (t458.Evidence (piece book factor info 458) []) := ⟨⟨⟨⟨(at_leaf (by decide +kernel)),(at_leaf (by decide +kernel))⟩,⟨⟨(at_leaf (by decide +kernel)),⟨⟨⟨⟨⟨⟨(at_leaf (by decide +kernel)),⟨(at_leaf (by decide +kernel)),⟨(at_leaf (by decide +kernel)),(at_leaf (by decide +kernel))⟩⟩⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,⟨⟨⟨⟨(at_leaf (by decide +kernel)),(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩,(at_leaf (by decide +kernel))⟩⟩,(at_leaf (by decide +kernel))⟩⟩,(at_leaf (by decide +kernel))⟩⟩
 private theorem s458 : cert 458=true := window_checked h458.down (t458.proven [] v458.down)
 private def t459 : SplitTree := (.fork (.fork (.fork (.fork (.fork (.fork (.fork (.fork .leaf (.fork .leaf (.fork (.fork .leaf (.fork (.fork (.fork (.fork .leaf .leaf) .leaf) .leaf) .leaf)) .leaf))) .leaf) (.fork (.fork .leaf (.fork (.fork (.fork (.fork .leaf .leaf) .leaf) .leaf) (.fork (.fork (.fork (.fork (.fork .leaf .leaf) .leaf) .leaf) .leaf) .leaf))) .leaf)) .leaf) (.fork (.fork (.fork (.fork .leaf (.fork (.fork (.fork (.fork (.fork (.fork (.fork (.fork (.fork (.fork (.fork .leaf (.fork .leaf .leaf)) .leaf) .leaf) .leaf) .leaf) (.fork (.fork (.fork (.fork (.fork .leaf (.fork .leaf .leaf)) .leaf) .leaf) .leaf) .leaf)) .leaf) .leaf) .leaf) .leaf) .leaf)) .leaf) .leaf) .leaf)) .leaf) (.fork (.fork (.fork (.fork (.fork (.fork (.fork (.fork (.fork (.fork (.fork (.fork (.fork (.fork (.fork (.fork (.fork .leaf .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf)) .leaf)
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def h459 : PLift (header book factor 459=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def v459 : PLift (t459.Evidence (piece book factor info 459) []) := ⟨⟨⟨⟨⟨⟨⟨⟨⟨(at_leaf (by decide +kernel)),⟨(at_leaf (by decide +kernel)),⟨⟨(at_leaf (by decide +kernel)),⟨⟨⟨⟨(at_leaf (by decide +kernel)),(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩,(at_leaf (by decide +kernel))⟩⟩⟩,(at_leaf (by decide +kernel))⟩,⟨⟨(at_leaf (by decide +kernel)),⟨⟨⟨⟨(at_leaf (by decide +kernel)),(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,⟨⟨⟨⟨⟨(at_leaf (by decide +kernel)),(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩⟩,(at_leaf (by decide +kernel))⟩⟩,(at_leaf (by decide +kernel))⟩,⟨⟨⟨⟨(at_leaf (by decide +kernel)),⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨(at_leaf (by decide +kernel)),⟨(at_leaf (by decide +kernel)),(at_leaf (by decide +kernel))⟩⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,⟨⟨⟨⟨⟨(at_leaf (by decide +kernel)),⟨(at_leaf (by decide +kernel)),(at_leaf (by decide +kernel))⟩⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩,(at_leaf (by decide +kernel))⟩,⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨(at_leaf (by decide +kernel)),(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩,(at_leaf (by decide +kernel))⟩⟩
 private theorem s459 : cert 459=true := window_checked h459.down (t459.proven [] v459.down)
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q222 : interval cert 460 469=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q223 : interval cert 469 474=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q224 : interval cert 474 475=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q225 : PLift (interval cert 475 476=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q226 : interval cert 476 485=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q227 : interval cert 485 493=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q228 : interval cert 493 500=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q229 : interval cert 500 505=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q230 : interval cert 505 506=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q231 : PLift (interval cert 506 507=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q232 : interval cert 507 511=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q233 : interval cert 511 512=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q234 : interval cert 512 518=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q235 : interval cert 518 520=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q236 : PLift (interval cert 520 521=true) := ⟨by decide +kernel⟩
 private def t521 : SplitTree := (.fork (.fork (.fork .leaf (.fork .leaf (.fork (.fork .leaf (.fork .leaf (.fork (.fork (.fork (.fork (.fork (.fork (.fork .leaf .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf))) .leaf))) .leaf) (.fork (.fork (.fork .leaf (.fork (.fork (.fork .leaf (.fork (.fork (.fork .leaf .leaf) .leaf) .leaf)) (.fork .leaf (.fork (.fork (.fork (.fork (.fork .leaf .leaf) .leaf) .leaf) .leaf) .leaf))) (.fork .leaf (.fork .leaf .leaf)))) (.fork (.fork (.fork (.fork .leaf (.fork (.fork (.fork (.fork (.fork (.fork .leaf (.fork .leaf .leaf)) .leaf) .leaf) .leaf) .leaf) .leaf)) .leaf) .leaf) (.fork (.fork (.fork .leaf .leaf) .leaf) .leaf))) (.fork (.fork (.fork .leaf .leaf) .leaf) .leaf)))
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def h521 : PLift (header book factor 521=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def v521 : PLift (t521.Evidence (piece book factor info 521) []) := ⟨⟨⟨⟨(at_leaf (by decide +kernel)),⟨(at_leaf (by decide +kernel)),⟨⟨(at_leaf (by decide +kernel)),⟨(at_leaf (by decide +kernel)),⟨⟨⟨⟨⟨⟨⟨(at_leaf (by decide +kernel)),(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩⟩,(at_leaf (by decide +kernel))⟩⟩⟩,(at_leaf (by decide +kernel))⟩,⟨⟨⟨(at_leaf (by decide +kernel)),⟨⟨⟨(at_leaf (by decide +kernel)),⟨⟨⟨(at_leaf (by decide +kernel)),(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩,⟨(at_leaf (by decide +kernel)),⟨⟨⟨⟨⟨(at_leaf (by decide +kernel)),(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩⟩,⟨(at_leaf (by decide +kernel)),⟨(at_leaf (by decide +kernel)),(at_leaf (by decide +kernel))⟩⟩⟩⟩,⟨⟨⟨⟨(at_leaf (by decide +kernel)),⟨⟨⟨⟨⟨⟨(at_leaf (by decide +kernel)),⟨(at_leaf (by decide +kernel)),(at_leaf (by decide +kernel))⟩⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,⟨⟨⟨(at_leaf (by decide +kernel)),(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩⟩,⟨⟨⟨(at_leaf (by decide +kernel)),(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩⟩⟩
 private theorem s521 : cert 521=true := window_checked h521.down (t521.proven [] v521.down)
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q238 : interval cert 522 526=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q239 : PLift (interval cert 526 527=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q240 : interval cert 527 539=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q241 : PLift (interval cert 539 540=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q242 : PLift (interval cert 540 541=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q243 : interval cert 541 546=true := by decide +kernel
 private def t546 : SplitTree := (.fork (.fork .leaf (.fork (.fork (.fork (.fork (.fork (.fork (.fork .leaf .leaf) (.fork (.fork (.fork (.fork .leaf (.fork (.fork (.fork (.fork (.fork (.fork (.fork (.fork .leaf .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf)) (.fork (.fork (.fork (.fork (.fork (.fork (.fork (.fork .leaf .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf)) .leaf) .leaf)) .leaf) .leaf) .leaf) .leaf) .leaf)) .leaf)
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def h546 : PLift (header book factor 546=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def v546 : PLift (t546.Evidence (piece book factor info 546) []) := ⟨⟨⟨(at_leaf (by decide +kernel)),⟨⟨⟨⟨⟨⟨⟨(at_leaf (by decide +kernel)),(at_leaf (by decide +kernel))⟩,⟨⟨⟨⟨(at_leaf (by decide +kernel)),⟨⟨⟨⟨⟨⟨⟨⟨(at_leaf (by decide +kernel)),(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩,⟨⟨⟨⟨⟨⟨⟨⟨(at_leaf (by decide +kernel)),(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩,(at_leaf (by decide +kernel))⟩⟩
 private theorem s546 : cert 546=true := window_checked h546.down (t546.proven [] v546.down)
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q245 : interval cert 547 552=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q246 : interval cert 552 560=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q247 : interval cert 560 564=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q248 : PLift (interval cert 564 565=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q249 : interval cert 565 566=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q250 : PLift (interval cert 566 567=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q251 : interval cert 567 569=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q252 : interval cert 569 572=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q253 : interval cert 572 577=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q254 : interval cert 577 580=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q255 : PLift (interval cert 580 581=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q256 : interval cert 581 582=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q257 : PLift (interval cert 582 583=true) := ⟨by decide +kernel⟩
 private def t583 : SplitTree := (.fork .leaf (.fork (.fork (.fork (.fork .leaf (.fork (.fork (.fork (.fork .leaf .leaf) .leaf) .leaf) .leaf)) .leaf) .leaf) .leaf))
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def h583 : PLift (header book factor 583=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def v583 : PLift (t583.Evidence (piece book factor info 583) []) := ⟨⟨(at_leaf (by decide +kernel)),⟨⟨⟨⟨(at_leaf (by decide +kernel)),⟨⟨⟨⟨(at_leaf (by decide +kernel)),(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩⟩
 private theorem s583 : cert 583=true := window_checked h583.down (t583.proven [] v583.down)
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q259 : interval cert 584 585=true := by decide +kernel
 private def t585 : SplitTree := (.fork (.fork .leaf (.fork (.fork (.fork .leaf .leaf) .leaf) .leaf)) (.fork (.fork (.fork (.fork (.fork .leaf (.fork (.fork (.fork (.fork (.fork (.fork (.fork (.fork .leaf .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) .leaf)) .leaf) .leaf) .leaf) .leaf))
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def h585 : PLift (header book factor 585=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def v585 : PLift (t585.Evidence (piece book factor info 585) []) := ⟨⟨⟨(at_leaf (by decide +kernel)),⟨⟨⟨(at_leaf (by decide +kernel)),(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩,⟨⟨⟨⟨⟨(at_leaf (by decide +kernel)),⟨⟨⟨⟨⟨⟨⟨⟨(at_leaf (by decide +kernel)),(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩,(at_leaf (by decide +kernel))⟩⟩⟩
 private theorem s585 : cert 585=true := window_checked h585.down (t585.proven [] v585.down)
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q261 : interval cert 586 591=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q262 : interval cert 591 595=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q263 : interval cert 595 600=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q264 : PLift (interval cert 600 601=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q265 : interval cert 601 605=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q266 : interval cert 605 606=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q267 : interval cert 606 607=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q268 : interval cert 607 608=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q269 : interval cert 608 609=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q270 : PLift (interval cert 609 610=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q271 : interval cert 610 611=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q272 : interval cert 611 612=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q273 : interval cert 612 613=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q274 : interval cert 613 614=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q275 : PLift (interval cert 614 615=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q276 : interval cert 615 620=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q277 : interval cert 620 624=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q278 : interval cert 624 625=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q279 : interval cert 625 626=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q280 : interval cert 626 630=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q281 : interval cert 630 631=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q282 : interval cert 631 633=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q283 : PLift (interval cert 633 634=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q284 : interval cert 634 638=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q285 : interval cert 638 639=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q286 : PLift (interval cert 639 640=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q287 : interval cert 640 642=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q288 : PLift (interval cert 642 643=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q289 : interval cert 643 649=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q290 : interval cert 649 654=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private def q291 : PLift (interval cert 654 655=true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q292 : interval cert 655 662=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q293 : interval cert 662 671=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q294 : interval cert 671 672=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q295 : interval cert 672 679=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q296 : interval cert 679 683=true := by decide +kernel
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 100000 in
 private theorem q297 : interval cert 683 685=true := by decide +kernel
 private theorem all_checked : Covers cert 0 685 := (join_intervals (join_intervals (join_intervals (join_intervals (join_intervals (join_intervals (join_intervals (join_intervals (certify_interval q0) (certify_interval q1)) (join_intervals (certify_interval q2) (certify_interval q3))) (join_intervals (join_intervals (certify_interval q4) (certify_interval q5)) (join_intervals (certify_interval q6) (join_intervals (certify_interval q7) (certify_interval q8))))) (join_intervals (join_intervals (join_intervals (certify_interval q9) (certify_interval q10)) (join_intervals (certify_interval q11) (certify_interval q12.down))) (join_intervals (join_intervals (certify_interval q13) (certify_interval q14)) (join_intervals (certify_interval q15) (join_intervals (certify_interval q16.down) (certify_interval q17)))))) (join_intervals (join_intervals (join_intervals (join_intervals (certify_interval q18) (certify_interval q19)) (join_intervals (certify_interval q20) (certify_interval q21))) (join_intervals (join_intervals (certify_interval q22) (certify_interval q23)) (join_intervals (certify_interval q24) (join_intervals (point s62) (certify_interval q26))))) (join_intervals (join_intervals (join_intervals (certify_interval q27) (certify_interval q28.down)) (join_intervals (certify_interval q29) (join_intervals (certify_interval q30) (certify_interval q31)))) (join_intervals (join_intervals (certify_interval q32) (certify_interval q33)) (join_intervals (certify_interval q34) (join_intervals (certify_interval q35) (point s81))))))) (join_intervals (join_intervals (join_intervals (join_intervals (join_intervals (certify_interval q37) (certify_interval q38)) (join_intervals (certify_interval q39) (certify_interval q40))) (join_intervals (join_intervals (certify_interval q41) (certify_interval q42)) (join_intervals (certify_interval q43) (join_intervals (point s108) (certify_interval q45))))) (join_intervals (join_intervals (join_intervals (certify_interval q46) (certify_interval q47)) (join_intervals (certify_interval q48) (certify_interval q49))) (join_intervals (join_intervals (certify_interval q50) (certify_interval q51)) (join_intervals (certify_interval q52) (join_intervals (certify_interval q53.down) (certify_interval q54)))))) (join_intervals (join_intervals (join_intervals (join_intervals (certify_interval q55) (certify_interval q56)) (join_intervals (certify_interval q57) (certify_interval q58))) (join_intervals (join_intervals (certify_interval q59.down) (certify_interval q60)) (join_intervals (certify_interval q61) (join_intervals (certify_interval q62) (certify_interval q63))))) (join_intervals (join_intervals (join_intervals (certify_interval q64) (certify_interval q65)) (join_intervals (point s155) (join_intervals (certify_interval q67) (certify_interval q68)))) (join_intervals (join_intervals (certify_interval q69) (certify_interval q70.down)) (join_intervals (certify_interval q71) (join_intervals (certify_interval q72) (certify_interval q73)))))))) (join_intervals (join_intervals (join_intervals (join_intervals (join_intervals (join_intervals (certify_interval q74) (point s184)) (join_intervals (certify_interval q76) (certify_interval q77))) (join_intervals (join_intervals (certify_interval q78.down) (certify_interval q79)) (join_intervals (certify_interval q80.down) (join_intervals (certify_interval q81.down) (certify_interval q82))))) (join_intervals (join_intervals (join_intervals (certify_interval q83) (certify_interval q84.down)) (join_intervals (certify_interval q85) (certify_interval q86.down))) (join_intervals (join_intervals (certify_interval q87) (certify_interval q88)) (join_intervals (certify_interval q89.down) (join_intervals (certify_interval q90) (certify_interval q91)))))) (join_intervals (join_intervals (join_intervals (join_intervals (certify_interval q92) (certify_interval q93.down)) (join_intervals (certify_interval q94.down) (certify_interval q95.down))) (join_intervals (join_intervals (certify_interval q96) (point s216)) (join_intervals (certify_interval q98) (join_intervals (certify_interval q99.down) (certify_interval q100))))) (join_intervals (join_intervals (join_intervals (certify_interval q101) (certify_interval q102)) (join_intervals (certify_interval q103.down) (join_intervals (certify_interval q104) (certify_interval q105)))) (join_intervals (join_intervals (certify_interval q106) (certify_interval q107.down)) (join_intervals (certify_interval q108) (join_intervals (certify_interval q109) (certify_interval q110))))))) (join_intervals (join_intervals (join_intervals (join_intervals (join_intervals (certify_interval q111.down) (certify_interval q112)) (join_intervals (certify_interval q113) (certify_interval q114))) (join_intervals (join_intervals (certify_interval q115) (certify_interval q116.down)) (join_intervals (certify_interval q117) (join_intervals (certify_interval q118) (certify_interval q119))))) (join_intervals (join_intervals (join_intervals (certify_interval q120) (certify_interval q121)) (join_intervals (certify_interval q122) (join_intervals (certify_interval q123) (certify_interval q124)))) (join_intervals (join_intervals (certify_interval q125) (certify_interval q126)) (join_intervals (certify_interval q127) (join_intervals (certify_interval q128) (certify_interval q129.down)))))) (join_intervals (join_intervals (join_intervals (join_intervals (certify_interval q130) (certify_interval q131.down)) (join_intervals (certify_interval q132) (certify_interval q133.down))) (join_intervals (join_intervals (certify_interval q134.down) (certify_interval q135)) (join_intervals (certify_interval q136.down) (join_intervals (certify_interval q137) (certify_interval q138.down))))) (join_intervals (join_intervals (join_intervals (certify_interval q139) (certify_interval q140)) (join_intervals (certify_interval q141) (join_intervals (certify_interval q142.down) (certify_interval q143)))) (join_intervals (join_intervals (certify_interval q144) (certify_interval q145)) (join_intervals (certify_interval q146.down) (join_intervals (certify_interval q147) (certify_interval q148))))))))) (join_intervals (join_intervals (join_intervals (join_intervals (join_intervals (join_intervals (join_intervals (certify_interval q149) (certify_interval q150)) (join_intervals (certify_interval q151) (certify_interval q152))) (join_intervals (join_intervals (certify_interval q153.down) (certify_interval q154)) (join_intervals (certify_interval q155) (join_intervals (certify_interval q156) (certify_interval q157))))) (join_intervals (join_intervals (join_intervals (certify_interval q158.down) (certify_interval q159)) (join_intervals (certify_interval q160) (certify_interval q161))) (join_intervals (join_intervals (certify_interval q162) (certify_interval q163)) (join_intervals (point s333) (join_intervals (certify_interval q165) (certify_interval q166.down)))))) (join_intervals (join_intervals (join_intervals (join_intervals (certify_interval q167.down) (certify_interval q168)) (join_intervals (certify_interval q169) (certify_interval q170))) (join_intervals (join_intervals (point s345) (certify_interval q172)) (join_intervals (certify_interval q173) (join_intervals (certify_interval q174) (certify_interval q175))))) (join_intervals (join_intervals (join_intervals (point s357) (certify_interval q177)) (join_intervals (certify_interval q178) (join_intervals (certify_interval q179) (certify_interval q180)))) (join_intervals (join_intervals (certify_interval q181) (certify_interval q182)) (join_intervals (point s377) (join_intervals (certify_interval q184) (certify_interval q185))))))) (join_intervals (join_intervals (join_intervals (join_intervals (join_intervals (certify_interval q186.down) (certify_interval q187)) (join_intervals (certify_interval q188) (certify_interval q189))) (join_intervals (join_intervals (certify_interval q190) (certify_interval q191)) (join_intervals (certify_interval q192) (join_intervals (certify_interval q193) (certify_interval q194))))) (join_intervals (join_intervals (join_intervals (certify_interval q195) (certify_interval q196.down)) (join_intervals (certify_interval q197) (certify_interval q198))) (join_intervals (join_intervals (certify_interval q199.down) (certify_interval q200)) (join_intervals (certify_interval q201.down) (join_intervals (certify_interval q202) (certify_interval q203)))))) (join_intervals (join_intervals (join_intervals (join_intervals (certify_interval q204) (certify_interval q205.down)) (join_intervals (certify_interval q206) (certify_interval q207))) (join_intervals (join_intervals (certify_interval q208.down) (certify_interval q209)) (join_intervals (certify_interval q210.down) (join_intervals (certify_interval q211) (certify_interval q212.down))))) (join_intervals (join_intervals (join_intervals (certify_interval q213) (certify_interval q214)) (join_intervals (certify_interval q215.down) (join_intervals (certify_interval q216) (certify_interval q217)))) (join_intervals (join_intervals (certify_interval q218.down) (certify_interval q219)) (join_intervals (point s458) (join_intervals (point s459) (certify_interval q222)))))))) (join_intervals (join_intervals (join_intervals (join_intervals (join_intervals (join_intervals (certify_interval q223) (certify_interval q224)) (join_intervals (certify_interval q225.down) (certify_interval q226))) (join_intervals (join_intervals (certify_interval q227) (certify_interval q228)) (join_intervals (certify_interval q229) (join_intervals (certify_interval q230) (certify_interval q231.down))))) (join_intervals (join_intervals (join_intervals (certify_interval q232) (certify_interval q233)) (join_intervals (certify_interval q234) (certify_interval q235))) (join_intervals (join_intervals (certify_interval q236.down) (point s521)) (join_intervals (certify_interval q238) (join_intervals (certify_interval q239.down) (certify_interval q240)))))) (join_intervals (join_intervals (join_intervals (join_intervals (certify_interval q241.down) (certify_interval q242.down)) (join_intervals (certify_interval q243) (point s546))) (join_intervals (join_intervals (certify_interval q245) (certify_interval q246)) (join_intervals (certify_interval q247) (join_intervals (certify_interval q248.down) (certify_interval q249))))) (join_intervals (join_intervals (join_intervals (certify_interval q250.down) (certify_interval q251)) (join_intervals (certify_interval q252) (join_intervals (certify_interval q253) (certify_interval q254)))) (join_intervals (join_intervals (certify_interval q255.down) (certify_interval q256)) (join_intervals (certify_interval q257.down) (join_intervals (point s583) (certify_interval q259))))))) (join_intervals (join_intervals (join_intervals (join_intervals (join_intervals (point s585) (certify_interval q261)) (join_intervals (certify_interval q262) (certify_interval q263))) (join_intervals (join_intervals (certify_interval q264.down) (certify_interval q265)) (join_intervals (certify_interval q266) (join_intervals (certify_interval q267) (certify_interval q268))))) (join_intervals (join_intervals (join_intervals (certify_interval q269) (certify_interval q270.down)) (join_intervals (certify_interval q271) (join_intervals (certify_interval q272) (certify_interval q273)))) (join_intervals (join_intervals (certify_interval q274) (certify_interval q275.down)) (join_intervals (certify_interval q276) (join_intervals (certify_interval q277) (certify_interval q278)))))) (join_intervals (join_intervals (join_intervals (join_intervals (certify_interval q279) (certify_interval q280)) (join_intervals (certify_interval q281) (certify_interval q282))) (join_intervals (join_intervals (certify_interval q283.down) (certify_interval q284)) (join_intervals (certify_interval q285) (join_intervals (certify_interval q286.down) (certify_interval q287))))) (join_intervals (join_intervals (join_intervals (certify_interval q288.down) (certify_interval q289)) (join_intervals (certify_interval q290) (join_intervals (certify_interval q291.down) (certify_interval q292)))) (join_intervals (join_intervals (certify_interval q293) (certify_interval q294)) (join_intervals (certify_interval q295) (join_intervals (certify_interval q296) (certify_interval q297))))))))))
 theorem eliminated {a : ℕ} (ha : 262≤a) (V : Finset ℕ) (r : Realizes true a ⟨[47,61,73,191],[1,1,1],277383617559,39,192⟩ V) : False := by

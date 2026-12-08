@@ -1,10 +1,12 @@
 import OMAStatements.S_oeis_a356677
+set_option maxHeartbeats 4000000 in
+section
+set_option maxRecDepth 64000 in
+section
 -- OEIS A356677 (Sudharsan Rajendiran); formalization after Berera et al., arXiv:2210.00508.
 namespace OMA.S_oeis_a356677
 
 namespace UnitedLeft
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem ends_mono (k : ℕ) (w : List ℕ) (h : EndsSq w) : EndsSq (k::w) := by
   obtain ⟨l,hl,hw,he⟩ := h
   refine ⟨l, hl, by simp; omega, ?_⟩
@@ -12,8 +14,6 @@ theorem ends_mono (k : ℕ) (w : List ℕ) (h : EndsSq w) : EndsSq (k::w) := by
   rw [show w.length + 1 - l = (w.length - l)+1 by omega,
     show w.length + 1 - 2*l = (w.length - 2*l)+1 by omega]
   simpa using he
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem ends_new (k : ℕ) (w : List ℕ) (h : EndsSq (k::w)) (hw : ¬ EndsSq w) :
     ∃ l, 0 < l ∧ 2*l = w.length+1 ∧ w.drop (l-1) = (k::w).take l := by
   obtain ⟨l,hl,hn,he⟩ := h
@@ -27,8 +27,6 @@ theorem ends_new (k : ℕ) (w : List ℕ) (h : EndsSq (k::w)) (hw : ¬ EndsSq w)
     rw [show w.length+1-l = (l-1)+1 by omega, show w.length+1-2*l=0 by omega] at he
     simpa using he
 def Good (k : ℕ) (w : List ℕ) : Prop := ∀ j, w[j]? = some k → w[j+1]? ≠ some 1
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem safe_prepend {k : ℕ} {w : List ℕ} (hk : 2 < k) (h1 : w[0]? = some 1) (hg : Good k w) (hs : ¬ EndsSq w) : ¬ EndsSq (k::w) := by
   intro h
   obtain ⟨l,hl,_,he⟩ := ends_new k w h hs
@@ -41,8 +39,6 @@ theorem safe_prepend {k : ℕ} {w : List ℕ} (hk : 2 < k) (h1 : w[0]? = some 1)
   have hb := congrArg (fun z : List ℕ => z[1]?) he
   simp only [List.getElem?_drop, List.getElem?_take_of_lt hl2, List.getElem?_cons_succ] at hb
   exact hg _ ha (hb.trans h1)
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem next_ok (w : List ℕ) : ¬ EndsSq (w ++ [next w]) := by
   apply Nat.sInf_mem (s := {m : ℕ | ¬ EndsSq (w ++ [m])})
   refine ⟨w.sum + 1, ?_⟩
@@ -56,23 +52,15 @@ theorem next_ok (w : List ℕ) : ¬ EndsSq (w ++ [next w]) := by
   have hh := List.mem_of_getElem? e.symm
   have := List.le_sum_of_mem hh
   omega
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem next_cons_eq {w : List ℕ} {k : ℕ} (hs : ¬ EndsSq (k::(w ++ [next w]))) : next (k::w) = next w := by
   apply le_antisymm
   · exact Nat.sInf_le (s := {m : ℕ | ¬ EndsSq ((k::w) ++ [m])}) hs
   · apply Nat.sInf_le (s := {m : ℕ | ¬ EndsSq (w ++ [m])})
     intro he; exact next_ok (k::w) (ends_mono k _ he)
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem len_one (n : ℕ) : (word [1] n).length = n+1 := by
   induction n with | zero => rfl | succ n ih => simp [word, ih]
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem first_one (n : ℕ) : (word [1] n)[0]? = some 1 := by
   induction n with | zero => rfl | succ n ih => rw [word, List.getElem?_append_left (show 0 < (word [1] n).length by rw [len_one]; omega)]; exact ih
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem of_good (HG : ∀ k, 2 < k → ∀ n, Good k (word [1] n)) : ∀ k : ℕ, 2 < k → ∀ i, s [k,1] (i+1) = s [1] i := by
   intro k hk
   have he : ∀ n, word [k,1] n = k :: word [1] n := by
@@ -88,14 +76,10 @@ theorem of_good (HG : ∀ k, 2 < k → ∀ n, Good k (word [1] n)) : ∀ k : ℕ
 def scan : ℕ → List ℕ → Bool
   | _, [] => true
   | p, x::w => (!(decide (2 < p) && decide (x = 1))) && scan x w
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem scan_cat {u v : List ℕ} {p : ℕ} (hu : scan p u) (hv : ∀ q, scan q v) : scan p (u++v) := by
   induction u generalizing p with
   | nil => exact hv p
   | cons a u ih => simp only [List.cons_append, scan, Bool.and_eq_true] at hu ⊢; exact ⟨hu.1, ih hu.2⟩
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem scan_good {u : List ℕ} {p k : ℕ} (hs : scan p u) (hk : 2 < k) : Good k u := by
   induction u generalizing p with
   | nil => simp [Good]
@@ -109,8 +93,6 @@ theorem scan_good {u : List ℕ} {p k : ℕ} (hs : scan p u) (hk : 2 < k) : Good
 def pairs : List ℕ → List ℕ
   | [] => []
   | x::xs => 0::(x+1)::pairs xs
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem scan_pairs (p) (xs) : scan p (pairs xs) := by
   induction xs generalizing p with
   | nil => rfl
@@ -125,8 +107,6 @@ def positiveCode (b : List ℕ) : ℕ → List ℕ
 def morph (z b : List ℕ) : ℕ → List ℕ
   | 0 => z
   | n+1 => pairs (positiveCode b n)
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem scan_morphic (p) (z b u : List ℕ) (hz : ∀ q, scan q z) : scan p (u.flatMap (morph z b)) := by
   induction u generalizing p with
   | nil => rfl
@@ -135,8 +115,6 @@ theorem scan_morphic (p) (z b u : List ℕ) (hz : ∀ q, scan q z) : scan p (u.f
     cases a with
     | zero => exact hz p
     | succ n => exact scan_pairs p _
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem scan_of_prefix {a b : List ℕ} {p} (h : a <+: b) (hs : scan p b) : scan p a := by
   obtain ⟨t,rfl⟩ := h
   induction a generalizing p with
@@ -144,45 +122,29 @@ theorem scan_of_prefix {a b : List ℕ} {p} (h : a <+: b) (hs : scan p b) : scan
   | cons x a ih => simp only [List.cons_append, scan, Bool.and_eq_true] at hs ⊢; exact ⟨hs.1, ih hs.2⟩
 
 def Peak (w : List ℕ) (m : ℕ) := ∃ u, w = u ++ [m] ∧ ∀ x ∈ u, x ≤ m
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem pk_mem {w m} (h : Peak w m) : ∀ x ∈ w, x ≤ m := by
   obtain ⟨u,rfl,hu⟩ := h
   intro x hx; simp at hx; rcases hx with hx | rfl; exact hu _ hx; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem pk_app {u v : List ℕ} {m} (hu : ∀ x ∈ u, x ≤ m) (hv : Peak v m) : Peak (u++v) m := by
   obtain ⟨t,rfl,ht⟩ := hv
   exact ⟨u++t, by simp, by intro x hx; exact (List.mem_append.mp hx).elim (hu x) (ht x)⟩
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem pairs_app (u v : List ℕ) : pairs (u++v) = pairs u ++ pairs v := by
   induction u with | nil => rfl | cons x xs ih => simp [pairs,ih]
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem pairs_le {u : List ℕ} {m} (hu : ∀ x ∈ u, x ≤ m) : ∀ x ∈ pairs u, x ≤ m+1 := by
   induction u with
   | nil => simp [pairs]
   | cons x xs ih => simp only [List.mem_cons, forall_eq_or_imp] at hu; simpa [pairs] using And.intro hu.1 (ih hu.2)
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem pk_pairs {u m} (h : Peak u m) : Peak (pairs u) (m+1) := by
   obtain ⟨v,rfl,hv⟩ := h
   refine ⟨pairs v ++ [0], ?_, ?_⟩
   · simp [pairs_app,pairs]
   · intro x hx; simp at hx; rcases hx with hx | rfl; exact pairs_le hv _ hx; omega
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem pk_ruler (n) : Peak (ruler n) n := by
   induction n with | zero => exact ⟨[], rfl, by simp⟩ | succ n ih => exact pk_pairs ih
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem pk_lift {u m} (h : Peak u m) : Peak (liftLast u) (m+1) := by
   obtain ⟨v,rfl,hv⟩ := h
   refine ⟨v, ?_, fun x hx => Nat.le_succ_of_le (hv x hx)⟩
   exact List.modifyLast_concat _ _ _
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem pk_code {b : List ℕ} (hb : ∀ x ∈ b, x ≤ 3) (n) : Peak (positiveCode b n) (n+3) := by
   induction n with
   | zero =>
@@ -199,22 +161,14 @@ theorem pk_code {b : List ℕ} (hb : ∀ x ∈ b, x ≤ 3) (n) : Peak (positiveC
     rcases hx with hx | hx
     · exact pk_mem hh x (List.mem_append.mpr hx)
     · rcases hx with rfl | rfl | rfl | rfl | rfl <;> omega
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem pk_morph {b : List ℕ} (hb : ∀ x ∈ b, x ≤ 3) (z n) : Peak (morph z b (n+1)) (n+4) := pk_pairs (pk_code hb n)
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem lift_cat (u v : List ℕ) (h : v ≠ []) : liftLast (u ++ v) = u ++ liftLast v := List.modifyLast_append_of_right_ne_nil _ _ _ h
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem lift_pairs (w : List ℕ) : liftLast (pairs w) = pairs (liftLast w) := by
   induction w using List.reverseRecOn with
   | nil => rfl
   | append_singleton u x ih =>
     rw [pairs_app, lift_cat _ _ (by simp [pairs]), show liftLast (u ++ [x]) = u ++ [x+1] from List.modifyLast_concat _ _ _, pairs_app]; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem ruler_double (n : ℕ) : ruler (n+1) = ruler n ++ liftLast (ruler n) := by
   induction n with
   | zero => rfl
@@ -222,20 +176,14 @@ theorem ruler_double (n : ℕ) : ruler (n+1) = ruler n ++ liftLast (ruler n) := 
     change pairs (ruler (n+1)) = _
     conv_lhs => rw [ih, pairs_app, ← lift_pairs]
     rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem ruler_ne (n : ℕ) : ruler n ≠ [] := by
   obtain ⟨t,h,_⟩ := pk_ruler n; simp [h]
 def big (b : List ℕ) (n : ℕ) := pairs (positiveCode b n)
 def center : List ℕ := [0,1,0,2,0,3,0,1,0,2]
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem big_step (b n) : big b (n+1) = (liftLast (big b n) ++ ruler (n+5)) ++ center ++ (liftLast (big b n) ++ ruler (n+5)) := by
   simp only [big, positiveCode,pairs_app, lift_pairs]; rfl
 def rot : List ℕ := [0,1,0,2,0,1]
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem border_all {b : List ℕ} (h : ∃ u v, ruler 5 = rot ++ v ∧ liftLast (big b 0) = u ++ v) (n : ℕ) :
     ∃ u v, ruler (n+5) = rot ++ v ∧ liftLast (big b n) = u ++ v := by
   induction n with
@@ -250,8 +198,6 @@ theorem border_all {b : List ℕ} (h : ∃ u v, ruler 5 = rot ++ v ∧ liftLast 
       conv_lhs => rhs; lhs; rw [hb]
       simp [t]
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem border_base (d : List ℕ) : ∃ u v, ruler 5 = rot ++ v ∧ liftLast (big (d ++ [2,0,1,0,3]) 0) = u ++ v := by
   let b := d ++ [2,0,1,0,3]
   let h := pairs b ++ ruler 4
@@ -260,21 +206,15 @@ theorem border_base (d : List ℕ) : ∃ u v, ruler 5 = rot ++ v ∧ liftLast (b
   change liftLast (big b 0) = _
   rw [e,lift_cat _ _ (by simp [h,ruler_ne]),show liftLast h = pairs b ++ liftLast (ruler 4) from lift_cat _ _ (ruler_ne _)]
   simp [b,pairs_app,List.append_assoc]
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem ends_twice (p t : List ℕ) (h : t ≠ []) : EndsSq (p ++ t ++ t) := by
   refine ⟨t.length, by have := List.length_pos_iff.mpr h; omega, by simp; omega, ?_⟩
   simp only [List.length_append]
   rw [show p.length+t.length+t.length-t.length = (p++t).length by simp, List.drop_left,
     show p.length+t.length+t.length-2*t.length = p.length by omega, List.append_assoc,List.drop_left,List.take_left]
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem blocked_rot (d : List ℕ) (n : ℕ) : EndsSq ((liftLast (big (d++[2,0,1,0,3]) n) ++ ruler (n+5)) ++ rot) := by
   obtain ⟨u,v,hr,hb⟩ := border_all (border_base d) n
   rw [hr,hb]; simpa only [List.append_assoc] using ends_twice u (v++rot) (by simp [rot])
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem border_sharp {b : List ℕ} (h : ∃ u v, ruler 5 = rot ++ v ∧ liftLast (big b 0) = u ++ (2::v)) (n : ℕ) :
     ∃ u v, ruler (n+5) = rot ++ v ∧ liftLast (big b n) = u ++ (2::v) := by
   induction n with
@@ -289,8 +229,6 @@ theorem border_sharp {b : List ℕ} (h : ∃ u v, ruler 5 = rot ++ v ∧ liftLas
       conv_lhs => rhs; lhs; rw [hb]
       simp [t]
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem base_sharp (d : List ℕ) : ∃ u v, ruler 5 = rot ++ v ∧ liftLast (big (d ++ [1,2,0,1,0,3]) 0) = u ++ (2::v) := by
   let b := d ++ [1,2,0,1,0,3]
   let h := pairs b ++ ruler 4
@@ -299,8 +237,6 @@ theorem base_sharp (d : List ℕ) : ∃ u v, ruler 5 = rot ++ v ∧ liftLast (bi
   change liftLast (big b 0) = _
   rw [e,lift_cat _ _ (by simp [h,ruler_ne]),show liftLast h = pairs b ++ liftLast (ruler 4) from lift_cat _ _ (ruler_ne _)]
   simp [b,pairs_app,List.append_assoc,pairs]
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem not_suffix (d : List ℕ) (n : ℕ) : ¬ ruler (n+5) <:+ liftLast (big (d++[1,2,0,1,0,3]) n) := by
   obtain ⟨u,v,hr,hb⟩ := border_sharp (base_sharp d) n
   rintro ⟨p,he⟩
@@ -311,8 +247,6 @@ theorem not_suffix (d : List ℕ) (n : ℕ) : ¬ ruler (n+5) <:+ liftLast (big (
 
 def NoSq (w : List ℕ) := ∀ a p : ℕ, 0 < p → a+2*p ≤ w.length →
   (∀ i, a ≤ i → i < a+p → w[i]? = w[i+p]?) → False
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem cross37 {u v : List ℕ} (hu : NoSq u) (hv : NoSq v) {a p : ℕ}
     (hp : 0 < p) (hb : a+2*p ≤ (u++v).length)
     (h : ∀ i, a ≤ i → i < a+p → (u++v)[i]? = (u++v)[i+p]?) : a < u.length ∧ u.length < a+2*p := by
@@ -328,8 +262,6 @@ theorem cross37 {u v : List ℕ} (hu : NoSq u) (hv : NoSq v) {a p : ℕ}
     apply hu a p hp ha
     intro i hi hj
     simpa only [List.getElem?_append_left (show i < u.length by omega),List.getElem?_append_left (show i+p < u.length by omega)] using h i hi hj
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem paired37 {w : List ℕ} {a p j : ℕ} (hp : 0 < p) (hj : a ≤ j) (hk : j < a+2*p)
     (h : ∀ i, a ≤ i → i < a+p → w[i]? = w[i+p]?) :
     ∃ i, a ≤ i ∧ i < a+2*p ∧ (i+p=j ∨ j+p=i) ∧ w[i]? = w[j]? := by
@@ -337,8 +269,6 @@ theorem paired37 {w : List ℕ} {a p j : ℕ} (hp : 0 < p) (hj : a ≤ j) (hk : 
   · exact ⟨j+p,by omega,by omega,Or.inr rfl,(h j hj e).symm⟩
   · refine ⟨j-p,by omega,by omega,Or.inl (by omega),?_⟩
     simpa only [Nat.sub_add_cancel (show p ≤ j by omega)] using h (j-p) (by omega) (by omega)
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem marker_join {u v : List ℕ} {m : ℕ} (hu : NoSq u) (hv : NoSq v)
     (eu : u.length ≠ 0) (ev : v.length ≠ 0)
     (endU : (u++v)[u.length-1]? = some m)
@@ -362,12 +292,8 @@ theorem marker_join {u v : List ℕ} {m : ℕ} (hu : NoSq u) (hv : NoSq v)
   exact aux ▸ List.drop_suffix a u
 
 def TopEnd (w : List ℕ) (m : ℕ) := ∃ t, w=t++[m] ∧ ∀ x ∈ t, x < m
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem top_at {w m} (h : TopEnd w m) : w[w.length-1]? = some m := by
   obtain ⟨t,rfl,_⟩ := h; simp
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem top_only {w m} (h : TopEnd w m) {i : ℕ} (e : w[i]? = some m) : i+1=w.length := by
   obtain ⟨t,rfl,ht⟩ := h
   by_cases hi : i<t.length
@@ -376,8 +302,6 @@ theorem top_only {w m} (h : TopEnd w m) {i : ℕ} (e : w[i]? = some m) : i+1=w.l
   · by_contra hn
     simp only [List.length_append,List.length_singleton] at hn
     rw [List.getElem?_eq_none (by simp; omega)] at e; contradiction
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem top_ruler (n : ℕ) : TopEnd (ruler n) n := by
   induction n with
   | zero => exact ⟨[],rfl,by simp⟩
@@ -387,8 +311,6 @@ theorem top_ruler (n : ℕ) : TopEnd (ruler n) n := by
     refine ⟨(t++[n])++t,by simp,?_⟩
     intro x hx; simp only [List.mem_append,List.mem_singleton] at hx
     rcases hx with (h|rfl)|h <;> first | omega | exact Nat.lt_succ_of_lt (hh _ h)
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem single_join {u v : List ℕ} {m} (hu : NoSq u) (hv : NoSq v) (top : TopEnd u m) (absent : m ∉ v) : NoSq (u++v) := by
   intro a p hp hb h
   obtain ⟨hl,hr⟩ := cross37 hu hv hp hb h
@@ -397,8 +319,6 @@ theorem single_join {u v : List ℕ} {m} (hu : NoSq u) (hv : NoSq v) (top : TopE
   by_cases hi : i<u.length
   · rw [List.getElem?_append_left hi] at eq; have := top_only top eq; omega
   · rw [List.getElem?_append_right (by omega)] at eq; exact absent (List.mem_of_getElem? eq)
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem raise_safe {t : List ℕ} {m : ℕ} (h : NoSq (t++[m])) (hn : m+1 ∉ t) : NoSq (t++[m+1]) := by
   intro a p hp hb eq
   simp only [List.length_append,List.length_singleton] at hb
@@ -409,8 +329,6 @@ theorem raise_safe {t : List ℕ} {m : ℕ} (h : NoSq (t++[m])) (hn : m+1 ∉ t)
   · have hh := eq (t.length-p) (by omega) (by omega)
     rw [show t.length-p+p=t.length by omega,List.getElem?_append_left (by omega),List.getElem?_append_right (by omega)] at hh
     simp at hh; exact hn (List.mem_of_getElem? hh)
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem ruler_safe (n : ℕ) : NoSq (ruler n) := by
   induction n with
   | zero => intro a p hp hb; change a+2*p ≤ 1 at hb; omega
@@ -421,8 +339,6 @@ theorem ruler_safe (n : ℕ) : NoSq (ruler n) := by
     · rw [ht] at ih; apply raise_safe ih; intro hm; have := hh _ hm; omega
     · simp; intro hm; exact (Nat.lt_irrefl _) (hh _ hm)
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem join_tops {u v : List ℕ} {m : ℕ} (hu : NoSq u) (hv : NoSq v)
     (ht : TopEnd u m) (hs : TopEnd v m) (hn : ¬ v <:+ u) : NoSq (u++v) := by
   have eu : u.length ≠ 0 := by obtain ⟨t,rfl,_⟩ := ht; simp
@@ -432,8 +348,6 @@ theorem join_tops {u v : List ℕ} {m : ℕ} (hu : NoSq u) (hv : NoSq v)
   · intro i hi; by_cases e : i < u.length
     · rw [List.getElem?_append_left e] at hi; exact Or.inl (top_only ht hi)
     · rw [List.getElem?_append_right (by omega)] at hi; have := top_only hs hi; right; omega
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem stepOne37 (d : List ℕ) (n : ℕ) (hB : ∀ x ∈ d++[1,2,0,1,0,3], x ≤ 3)
     (ih : NoSq (center ++ liftLast (big (d++[1,2,0,1,0,3]) n))) :
     NoSq ((center ++ liftLast (big (d++[1,2,0,1,0,3]) n)) ++ ruler (n+5)) := by
@@ -450,8 +364,6 @@ theorem stepOne37 (d : List ℕ) (n : ℕ) (hB : ∀ x ∈ d++[1,2,0,1,0,3], x �
     have e : (p ++ rot) ++ v = ((center ++ u) ++ [2]) ++ v := by simpa [List.append_assoc] using he
     have hh := congrArg List.getLast? (List.append_cancel_right e); simp [rot] at hh
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem two_defects {w : List ℕ} {a p j t : ℕ}
     (h : ∀ i, a ≤ i → i < a+p → w[i]? = w[i+p]?)
     (m1 : a ≤ j) (m2 : j < a+p) (before : t ≤ j) (after : j ≤ t+p)
@@ -459,8 +371,6 @@ theorem two_defects {w : List ℕ} {a p j t : ℕ}
   by_cases e : a ≤ t
   · exact d1 (h t e (by omega))
   · exact d2 (h (t+p) (by omega) (by omega))
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem extend37 {u v c : List ℕ} {m t : ℕ} (hs : NoSq (u++v)) (hc : NoSq c)
     (ht : TopEnd u m) (hv : TopEnd v m) (hn : m ∉ c)
     (before : t < u.length) (after : u.length ≤ t+v.length+1)
@@ -485,8 +395,6 @@ theorem extend37 {u v c : List ℕ} {m t : ℕ} (hs : NoSq (u++v)) (hc : NoSq c)
     apply two_defects (j:=i) h ha (by omega) (by omega) (by omega) d1 d2
   · rw [List.getElem?_append_right (by omega)] at em; have hm := top_only hv em; omega
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem center_safe : NoSq center := by
   intro a p hp hb h
   change a+2*p ≤ 10 at hb
@@ -494,8 +402,6 @@ theorem center_safe : NoSq center := by
   have hp' : p ≤ 5 := by omega
   interval_cases a <;> interval_cases p <;> first | omega | exact absurd (h 0 (by decide) (by decide)) (by decide) | exact absurd (h 1 (by decide) (by decide)) (by decide) | exact absurd (h 2 (by decide) (by decide)) (by decide) | exact absurd (h 3 (by decide) (by decide)) (by decide) | exact absurd (h 4 (by decide) (by decide)) (by decide) | exact absurd (h 5 (by decide) (by decide)) (by decide) | exact absurd (h 6 (by decide) (by decide)) (by decide) | exact absurd (h 7 (by decide) (by decide)) (by decide) | exact absurd (h 8 (by decide) (by decide)) (by decide) | exact absurd (h 9 (by decide) (by decide)) (by decide) 
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem stepTwo37 (d : List ℕ) (n : ℕ) (hB : ∀ x ∈ d++[1,2,0,1,0,3], x ≤ 3)
     (ih : NoSq (center ++ liftLast (big (d++[1,2,0,1,0,3]) n))) :
     NoSq (((center ++ liftLast (big (d++[1,2,0,1,0,3]) n)) ++ ruler (n+5)) ++ center) := by
@@ -526,16 +432,12 @@ theorem stepTwo37 (d : List ℕ) (n : ℕ) (hB : ∀ x ∈ d++[1,2,0,1,0,3], x �
 
 def BadPair (w : List ℕ) (j p : ℕ) := ∃ t z,
   t ≤ j ∧ j ≤ z ∧ z ≤ t+p ∧ w[t]? ≠ w[t+p]? ∧ w[z]? ≠ w[z+p]?
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem no_bad_half {w a p j} (h : ∀ i : ℕ, a ≤ i → i < a+p → (w : List ℕ)[i]? = w[i+p]?)
     (e : a ≤ j) (f : j < a+p) (q : BadPair w j p) : False := by
   obtain ⟨t,z,ht,hz,hp,d1,d2⟩ := q
   by_cases k : a ≤ t
   · exact d1 (h t k (by omega))
   · exact d2 (h z (by omega) (by omega))
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem three_markers {w : List ℕ} {j k l m : ℕ} (jk : j < k) (kl : k < l)
     (short : w.length < 2*(l-j))
     (marks : ∀ i, w[i]? = some m ↔ i=j ∨ i=k ∨ i=l)
@@ -553,11 +455,7 @@ theorem three_markers {w : List ℕ} {j k l m : ℕ} (jk : j < k) (kl : k < l)
 
 def Marked (w : List ℕ) (m : ℕ) := ∀ a p, 0 < p → a+2*p ≤ w.length →
   (∀ i, a ≤ i → i < a+p → w[i]? = w[i+p]?) → ∃ i, a ≤ i ∧ i < a+2*p ∧ w[i]? = some m
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem marked_sf {w m} (hs : NoSq w) : Marked w m := fun _ _ hp hb h => (hs _ _ hp hb h).elim
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem marked_cat {u v m} (hu : Marked u m) (hv : Marked v m)
     (endM : u[u.length-1]? = some m) : Marked (u++v) m := by
   intro a p hp hb h
@@ -572,23 +470,15 @@ theorem marked_cat {u v m} (hu : Marked u m) (hv : Marked v m)
       simpa [Nat.add_assoc] using eq)
     exact ⟨u.length+i,by omega,by omega,by simpa [List.getElem?_append_right] using hm⟩
   · exact ⟨u.length-1,by omega,by omega,by rw [List.getElem?_append_left (by omega),endM]⟩
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem noSq_prefix {u v : List ℕ} (h : NoSq (u++v)) : NoSq u := by
   intro a p hp hb he; apply h a p hp (by simp; omega)
   intro i hi hj; rw [List.getElem?_append_left (show i<u.length by omega),List.getElem?_append_left (show i+p<u.length by omega)]; exact he i hi hj
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem top_loc {w : List ℕ} {m i} (t : TopEnd w m) : w[i]? = some m ↔ i+1=w.length := by
   refine ⟨top_only t,fun e => ?_⟩; rw [show i=w.length-1 by omega];exact top_at t
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem last_cat_at {u v : List ℕ} {m} (hv : TopEnd v m) : (u++v)[(u++v).length-1]?=some m := by
   have e : 0<v.length := by obtain ⟨q,rfl,_⟩ := hv;simp
   rw [List.getElem?_append_right (by simp;omega), show (u++v).length-1-u.length=v.length-1 by simp;omega];exact top_at hv
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem triple_join {A B C : List ℕ} {m : ℕ} (a : NoSq A) (b : NoSq B) (c : NoSq C)
     (ta : TopEnd A m) (tb : TopEnd B m) (nc : m ∉ C) (len : C.length < B.length)
     (d1 : BadPair (((A++B)++A)++C) (A.length-1) B.length)
@@ -614,8 +504,6 @@ theorem triple_join {A B C : List ℕ} {m : ℕ} (a : NoSq A) (b : NoSq B) (c : 
       · omega
   · exact marked_cat (marked_cat (marked_cat (marked_sf a) (marked_sf b) (top_at ta)) (marked_sf a) (last_cat_at tb)) (marked_sf c) (last_cat_at ta)
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem pair_defects {A B C u v : List ℕ}
     (ha : A=(center++u)++2::v) (hb : B=rot++v) (hc : C[5]?=some 1) :
     BadPair (((A++B)++A)++C) (A.length-1) B.length ∧
@@ -651,8 +539,6 @@ theorem pair_defects {A B C u v : List ℕ}
     · rw [w2,show a+5+a=a+b+t by omega,w4];decide
     · rw [w3,show a+b+5+a=a+b+a+5 by omega,w5];decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem append_fresh37 {w : List ℕ} {x} (h : NoSq w) (hn : x ∉ w) : NoSq (w++[x]) := by
   intro a p hp hb he
   simp only [List.length_append,List.length_singleton] at hb
@@ -662,14 +548,10 @@ theorem append_fresh37 {w : List ℕ} {x} (h : NoSq w) (hn : x ∉ w) : NoSq (w+
   · have eq := he (w.length-p) (by omega) (by omega)
     rw [show w.length-p+p=w.length by omega,List.getElem?_append_left (by omega),List.getElem?_append_right (by omega)] at eq
     simp at eq;exact hn (List.mem_of_getElem? eq)
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem ruler_len37 (n : ℕ) : 32 ≤ (ruler (n+5)).length := by
   induction n with
   | zero => decide
   | succ n ih => rw [show n+1+5=(n+5)+1 by omega,ruler_double,List.length_append];omega
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem induction37 (d : List ℕ) (n : ℕ) (hB : ∀ x ∈ d++[1,2,0,1,0,3], x ≤ 3)
     (ih : NoSq (center ++ liftLast (big (d++[1,2,0,1,0,3]) n))) :
     NoSq (center ++ liftLast (big (d++[1,2,0,1,0,3]) (n+1))) := by
@@ -706,8 +588,6 @@ theorem induction37 (d : List ℕ) (n : ℕ) (hB : ∀ x ∈ d++[1,2,0,1,0,3], x
   have el : liftLast B=preB++[n+6] := by rw [hc];exact List.modifyLast_concat _ _ _
   rw [el];simpa only [A,List.append_assoc] using res
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem end_guard38 {u v : List ℕ} {m p₀ : ℕ}
  (hpre : ∀ a p : ℕ, 0 < p → a+2*p < (u++v).length → (∀ i, a ≤ i → i < a+p → (u++v)[i]? = (u++v)[i+p]?) → False)
  (hv : NoSq v) (cut : ℕ) (huv : u.length < v.length + 2*cut) (absent : ∀ i, i < u.length → u.length ≤ i+cut → u[i]? ≠ some m) (ht : v[v.length-1]? = some m)
@@ -737,15 +617,11 @@ theorem end_guard38 {u v : List ℕ} {m p₀ : ℕ}
      simpa [Nat.add_assoc] using e
  · exact hpre a p hp (by omega) hs
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem suffix38 {u v : List ℕ} (h : NoSq (u++v)) : NoSq v := by
  intro a p hp hb hs
  apply h (u.length+a) p hp (by simp;omega)
  intro i hi hj
  rw [List.getElem?_append_right (by omega),List.getElem?_append_right (by omega),show i+p-u.length=i-u.length+p by omega];apply hs <;> omega
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem unraise38 {q : List ℕ} {m : ℕ} (h : NoSq (q++[m+1])) :
  ∀ a p : ℕ, 0 < p → a+2*p < (q++[m]).length → (∀ i, a ≤ i → i < a+p → (q++[m])[i]? = (q++[m])[i+p]?) → False := by
  intro a p hp hb hs
@@ -753,8 +629,6 @@ theorem unraise38 {q : List ℕ} {m : ℕ} (h : NoSq (q++[m+1])) :
  apply noSq_prefix h a p hp (by omega)
  intro i hi hj
  simpa only [List.getElem?_append_left (show i<q.length by omega),List.getElem?_append_left (show i+p<q.length by omega)] using hs i hi hj
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem double38 {A B : List ℕ} {m : ℕ} (ta : TopEnd A m) (tb : TopEnd B m)
  (len : B.length ≤ A.length) (hm : m ∉ center) (hh : NoSq (A++B))
  (hr : NoSq (liftLast (((A++B)++center)++(A++B)))) : NoSq (((A++B)++center)++(A++B)) := by
@@ -776,21 +650,15 @@ theorem double38 {A B : List ℕ} {m : ℕ} (ta : TopEnd A m) (tb : TopEnd B m)
    · rw [List.getElem?_append_left e1] at e;right;have := top_only ta e;omega
    · rw [List.getElem?_append_right (by omega)] at e;left;have := top_only tb e;omega
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem lift_len38 (w : List ℕ) : (liftLast w).length = w.length := by
  induction w using List.reverseRecOn with
  | nil => rfl
  | append_singleton u x => rw [show liftLast (u++[x]) = u++[x+1] from List.modifyLast_concat _ _ _];simp
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem ruler_le38 (b : List ℕ) (base : 32 ≤ (big b 0).length) (n : ℕ) :
  (ruler (n+5)).length ≤ (liftLast (big b n)).length := by
  induction n with
  | zero => rw [lift_len38];exact base
  | succ n ih => rw [show n+1+5=(n+5)+1 by omega,ruler_double,lift_len38,big_step];simp only [List.length_append,lift_len38];omega
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem unraisedSucc38 (d : List ℕ) (n : ℕ) (hB : ∀ x ∈ d++[1,2,0,1,0,3], x ≤ 3)
  (base : 32 ≤ (big (d++[1,2,0,1,0,3]) 0).length)
  (ih : NoSq (center ++ liftLast (big (d++[1,2,0,1,0,3]) n))) :
@@ -806,8 +674,6 @@ theorem unraisedSucc38 (d : List ℕ) (n : ℕ) (hB : ∀ x ∈ d++[1,2,0,1,0,3]
  · apply suffix38 (u:=center)
    simpa only [List.append_assoc] using stepOne37 d n hB ih
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem odd_guard39 {u : List ℕ} {m : ℕ} (hv : NoSq (u++[m])) (odd : u.length % 2 = 1)
  (hpre : NoSq ((2::u)++[m+1])) : NoSq (2::(u++[m])) := by
  intro a p hp hb hs
@@ -820,8 +686,6 @@ theorem odd_guard39 {u : List ℕ} {m : ℕ} (hv : NoSq (u++[m])) (odd : u.lengt
    intro i hi hj
    have hh:=hs (i+1) (by omega) (by omega)
    simpa only [List.getElem?_cons_succ,show i+1+p=i+p+1 by omega] using hh
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem twoBig39 {b : List ℕ} (n : ℕ) (hb : ∀ x ∈ b, x ≤ 3)
  (hs : NoSq (big b n)) (raised : NoSq (center++liftLast (big b n))) : NoSq (2::big b n) := by
  obtain ⟨t,e,_⟩ := pk_pairs (pk_code hb n)
@@ -835,8 +699,6 @@ theorem twoBig39 {b : List ℕ} (n : ℕ) (hb : ∀ x ∈ b, x ≤ 3)
  apply odd_guard39 hs (by omega)
  rw [show liftLast (t++[n+3+1]) = t++[n+3+1+1] from List.modifyLast_concat _ _ _] at raised
  exact suffix38 (u:=[0,1,0,2,0,3,0,1,0]) (by simpa [center] using raised)
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem grounded39 (w : List ℕ) (j : ℕ) : (pairs w)[j]? = some 1 → (pairs w)[j+1]? ≠ some 2 := by
  induction w generalizing j with
  | nil => simp [pairs]
@@ -846,8 +708,6 @@ theorem grounded39 (w : List ℕ) (j : ℕ) : (pairs w)[j]? = some 1 → (pairs 
                               | zero => cases w <;> simp [pairs]
                               | succ j => exact ih j
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem stable39 {b : List ℕ} (hb : ∀ x ∈ b, x ≤ 3) {k i : ℕ} (base : k < (big b i).length) (n : ℕ) :
  (big b (i+n)).take k = (big b i).take k ∧ k < (big b (i+n)).length := by
  induction n with
@@ -863,8 +723,6 @@ theorem stable39 {b : List ℕ} (hb : ∀ x ∈ b, x ≤ 3) {k i : ℕ} (base : 
    · rw [← ih.1];simp only [List.append_assoc];rw [List.take_append_of_le_length (by omega),List.take_append_of_le_length (by omega)]
    · omega
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem left39 {q v : List ℕ} (hv : NoSq (2::v))
  (ground : ∀ j, v[j]? = some 1 → v[j+1]? ≠ some 2)
  (small : NoSq ((q++[1,2])++v.take (2*(q.length+2)))) : NoSq ((q++[1,2])++v) := by
@@ -900,8 +758,6 @@ theorem left39 {q v : List ℕ} (hv : NoSq (2::v))
    apply ground (q.length+p-z.length) (e1.symm.trans q1)
    rw [show q.length+p-z.length+1=q.length+1+p-z.length by omega];exact e2.symm.trans q2
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem large39 (d q : List ℕ) (hB : ∀ x ∈ d++[1,2,0,1,0,3], x ≤ 3)
  (base : 32 ≤ (big (d++[1,2,0,1,0,3]) 0).length)
  (raised : ∀ n, NoSq (center++liftLast (big (d++[1,2,0,1,0,3]) n)))
@@ -914,8 +770,6 @@ theorem large39 (d q : List ℕ) (hB : ∀ x ∈ d++[1,2,0,1,0,3], x ≤ 3)
  · apply grounded39
  · rw [(stable39 hB len n).1];exact finite
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem prefix_two39 (b : List ℕ) :
     (big b 2).take ((big b 1).length+6) = liftLast (big b 1) ++ rot := by
   let u := liftLast (big b 1)
@@ -928,13 +782,9 @@ theorem prefix_two39 (b : List ℕ) :
   have e : (ruler 6 ++ (center ++ (u ++ ruler 6))).take 6 = rot := by rfl
   rw [e]
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem lift_succ39 (b : List ℕ) (n : ℕ) :
     liftLast (big b (n+1)) = ((liftLast (big b n) ++ ruler (n+5)) ++ center) ++ (liftLast (big b n) ++ liftLast (ruler (n+5))) := by
   rw [big_step, lift_cat _ _ (by simp [ruler_ne]), lift_cat _ _ (ruler_ne _)]
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem lift_zero39 (b : List ℕ) :
     liftLast (big b 0) = ((pairs b ++ ruler 4) ++ center) ++ (pairs b ++ liftLast (ruler 4)) := by
   have h : big b 0 = ((pairs b ++ ruler 4) ++ center) ++ (pairs b ++ ruler 4) := by
@@ -944,8 +794,6 @@ theorem lift_zero39 (b : List ℕ) :
 def spread37 (x : ℕ) : ℕ → ℕ → ℕ
   | 0, n => if n=0 then 0 else x
   | d+1, n => let z := spread37 x d (n/2); (z ||| (z >>> (n/2))) ||| (if n%2=1 then x >>> (n-1) else 0)
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem spread_sound {x : ℕ} (d n i : ℕ) (h : ∀ t, t<n → x.testBit (i+t) = false) :
     (spread37 x d n).testBit i = false := by
   induction d generalizing n i with
@@ -963,8 +811,6 @@ theorem spread_sound {x : ℕ} (d n i : ℕ) (h : ∀ t, t<n → x.testBit (i+t)
 def plane (k : ℕ) : List ℕ → ℕ
  | [] => 0
  | x::xs => 2*plane k xs + (if x.testBit k then 1 else 0)
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem plane_bit (k : ℕ) (w : List ℕ) (i : ℕ) :
  (plane k w).testBit i = (w[i]?.getD 0).testBit k := by
  induction w generalizing i with
@@ -978,8 +824,6 @@ def mask37 (x y z p : ℕ) := diff37 x p ||| diff37 y p ||| diff37 z p
 def check37 (x y z len p : ℕ) : Bool :=
  let m := ((1 : ℕ) <<< (len-2*p+1))-1
  decide ((spread37 (mask37 x y z p) 12 p &&& m) = m)
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem finite_sound (w : List ℕ) (hc : ∀ p, 0 < p → 2*p ≤ w.length → check37 (plane 0 w) (plane 1 w) (plane 2 w) w.length p) :
  ∀ a p : ℕ, 0 < p → a+2*p ≤ w.length → (∀ i, a ≤ i → i < a+p → w[i]?=w[i+p]?) → False := by
  intro a p hp hb he
@@ -993,8 +837,6 @@ theorem finite_sound (w : List ℕ) (hc : ∀ p, 0 < p → 2*p ≤ w.length → 
    simp [mask37,hd])
  simp [h] at eq
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem plane_cat (k : ℕ) (u v : List ℕ) : plane k (u++v) = plane k u + 2^u.length*plane k v := by
  induction u with
  | nil => simp [plane]
@@ -1014,14 +856,10 @@ def Code.word : Code → List ℕ
 def Code.size : Code → ℕ
  | .leaf w => w.length
  | .cat a b => a.size+b.size
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem sized (c : Code) : c.word.length=c.size := by induction c with | leaf => rfl | cat a b ha hb => simp only [Code.word,List.length_append,ha,hb,Code.size]
 def Code.bits (k : ℕ) : Code → ℕ
  | .leaf w => plane k w
  | .cat a b => a.bits k + (b.bits k <<< a.size)
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem bitEq (k) (c : Code) : plane k c.word=c.bits k := by induction c with | leaf => rfl | cat a b ha hb => simp only [Code.word,plane_cat,ha,hb,sized,Code.bits,Nat.shiftLeft_eq,Nat.mul_comm]
 def W0 : Code := .leaf [0,1,0,2,0,3,0,1,2,0,1,0,2,0,1,2,0,2,1,0,1,2,0,1,0,2]
 def W1 : Code := .leaf [0,1,2,0,2,3,0,1,0,2,0,1,0,3,0,1,0,2,0,1,2,0,2,1,0]
@@ -2462,22 +2300,12 @@ def g18 := g17 ++ t340x
 def target := g2 ++ g18
 def rep := W351
 def M0 := 0x2222a222a2a2a22288a8a888a888a88a8a888a888a88a2a288a8a888a88a8a8a22a2a222a208a8a8a22a2a222a20a8a22a2a288a2a2a2a288a8a888a8822a2a288a8a888a88a8a8a22a2a222a222a22a2a222a222a228a8a22a2a222a22a2a288a8a888a8822a2a288a8a888a882a288a8a8a228a8a8a8a22a2a222a208a8a8a22a2a222a22a22a2a288a8a888a888a88a8a888a888a88a2a288a8a888a88a8a8a22a2a222a208a8a8a22a2a222a20a8a22a2a288a2a2a2a288a8a888a8822a2a288a8a888a88a8a8a22a2a2888a888a22a2a222a222a22a2a222a222a228a8a22a2a222a22a2a288a8a888a8822a2a288a8a888a882a288a8a8a228a8a8a8a22a2a222a208a8a8a22a2a222a22a2a288a8a888a888a88a8a888a888a88a2a288a8a888a88a8a8a22a2a222a208a8a8a22a2a222a20a8a22a2a288a2a2a2a288a8a888a8822a2a288a8a888a88a88a8a8a22a2a222a222a22a2a222a222a228a8a22a2a222a22a2a288a8a888a8822a2a288a8a888a882a288a8a8a228a8a8a8a22a2a222a208a8a8a22a2a222a22a2a288a8a8a2a2a222a2a2a22288a8a888a888a88a8a888a888a88a2a288a8a888a88a8a8a22a2a222a208a8a8a22a2a222a20a8a22a2a288a2a2a2a288a8a888a8822a2a288a8a888a88a8a8a22a2a222a222a22a2a222a222a228a8a22a2a222a22a2a288a8a888a8822a2a288a8a888a882a288a8a8a228a8a8a8a22a2a222a208a8a8a22a2a222a22a22a2a288a8a888a888a88a8a888a888a88a2a288a8a888a88a8a8a22a2a222a208a8a8a22a2a222a20a8a22a2a288a2a2a2a288a8a888a8822a2a288a8a888a88a8a8a22a2a2888a888a22a2a222a222a22a2a222a222a228a8a22a2a222a22a2a288a8a888a8822a2a288a8a888a882a288a8a8a228a8a8a8a22a2a222a208a8a8a22a2a222a22a2a288a8a888a888a88a8a888a888a88a2a288a8a888a88a8a8a22a2a222a208a8a8a22a2a222a20a8a22a2a288a2a2a2a288a8a888a8822a2a288a8a888a88a88a8a8a22a2a222a222a22a2a222a222a228a8a22a2a222a22a2a288a8a888a8822a2a288a8a888a882a288a8a8a228a8a8a8a22a2a222a208a8a8a22a2a222a22a2a288a8a944545451151514894454511288a8b444a22a2c4a22522225115168894454511288a8a8a22a2a291288a8a225115168894454589444a4444a22a2d11288a8a288944545451151514894454511288a8b444a22a2c4a225222251151688944545112889515288a8a8a22a2a291288a8a225115168894454589444a4444a22a2d11288a8a22511515144545452251151444a22a2d11288a8b128894888944545a22511514511288a8a8a22a2a291288a8a225115168894454589444a4444a22a2d11288a8a22511288a8a8a22a2a511515144545452251151444a22a2d11288a8b128894888944545a2251151444a22a2a288a8a8a44a22a288944545a22511516251129111288a8b444a22a28a22511515144545452251151444a22a2d11288a8b128894888944545a2251151444a225454a22a2a288a8a8a44a22a288944545a22511516251129111288a8b444a22a288944545451151514894454511288a8b444a22a2c4a2252222511516889445451444a22a2a288a8a8a44a22a288944545a22511516251129111288a8b444a22a2889444a2
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem b0 : rep.bits 0=M0 := by decide
 def M1 := 0x888880888088808a28a2020220222022202022022202888a28a22022208a2228a28880888228a2228a2888088822228a2888a2888a2888a28a22022208a2888a28a22022208a2228a28808088088808880808808880a2228a2888088822888a28a22022208a2888a28a2202220888a28a2228a2228a2228a28880888228a2228a28880888228a2888a28a2020220222022202022022202888a28a22022208a2228a28880888228a2228a2888088822228a2888a2888a2888a28a22022208a2888a28a22022208a2228a2888a02220228a28808088088808880808808880a2228a2888088822888a28a22022208a2888a28a2202220888a28a2228a2228a2228a28880888228a2228a2888088822888a28a2020220222022202022022202888a28a22022208a2228a28880888228a2228a2888088822228a2888a2888a2888a28a22022208a2888a28a22022208a28a2228a28808088088808880808808880a2228a2888088822888a28a22022208a2888a28a2202220888a28a2228a2228a2228a28880888228a2228a2888088822888a28a222808880888088808a28a2020220222022202022022202888a28a22022208a2228a28880888228a2228a2888088822228a2888a2888a2888a28a22022208a2888a28a22022208a2228a28808088088808880808808880a2228a2888088822888a28a22022208a2888a28a2202220888a28a2228a2228a2228a28880888228a2228a28880888228a2888a28a2020220222022202022022202888a28a22022208a2228a28880888228a2228a2888088822228a2888a2888a2888a28a22022208a2888a28a22022208a2228a2888a02220228a28808088088808880808808880a2228a2888088822888a28a22022208a2888a28a2202220888a28a2228a2228a2228a28880888228a2228a2888088822888a28a2020220222022202022022202888a28a22022208a2228a28880888228a2228a2888088822228a2888a2888a2888a28a22022208a2888a28a22022208a28a2228a28808088088808880808808880a2228a2888088822888a28a22022208a2888a28a2202220888a28a2228a2228a2228a28880888228a2228a2888088822888a28a22294511145144452229111a44522222911488891148889488a444452229111a44528a2228a2888a4452223488a4444522291112229111291148888a44522234522294511145144452229111a44522222911488891148889488a444452229111a445224444528a2228a2888a4452223488a4444522291112229111291148888a4452223488a514445145111488a444691148888a44522224452222522291111488a44468a44528a2228a2888a4452223488a4444522291112229111291148888a4452223488a44a28a2228a2888a514445145111488a444691148888a44522224452222522291111488a44469114a2888a28a2229114888d22291111488a444488a4444a445222229114888d1488a514445145111488a444691148888a44522224452222522291111488a444691148911114a2888a28a2229114888d22291111488a444488a4444a445222229114888d22294511145144452229111a44522222911488891148889488a444452229111a29114a2888a28a2229114888d22291111488a444488a4444a445222229114888d2229128
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem b1 : rep.bits 1=M1 := by decide
 def M2 := 0x800080008000800000020200200020002020020002000000000020002000000000008000800000000000080008000000000000000000000000020002000000000000200020000000000808008000800080800800080000000000800080000000000200020000000000002000200000000000000000000000000800080000000000008000800000000000020200200020002020020002000000000020002000000000008000800000000000080008000000000000000000000000020002000000000000200020000000000002000200000008080080008000808008000800000000008000800000000002000200000000000020002000000000000000000000000008000800000000000080008000000000202002000200020200200020000000000200020000000000080008000000000000800080000000000000000000000000200020000000000002000200000000000008080080008000808008000800000000008000800000000002000200000000000020002000000000000000000000000008000800000000000080008000000000000800080008000800000020200200020002020020002000000000020002000000000008000800000000000080008000000000000000000000000020002000000000000200020000000000808008000800080800800080000000000800080000000000200020000000000002000200000000000000000000000000800080000000000008000800000000000020200200020002020020002000000000020002000000000008000800000000000080008000000000000000000000000020002000000000000200020000000000002000200000008080080008000808008000800000000008000800000000002000200000000000020002000000000000000000000000008000800000000000080008000000000202002000200020200200020000000000200020000000000080008000000000000800080000000000000000000000000200020000000000002000200000000000008080080008000808008000800000000008000800000000002000200000000000020002000000000000000000000000008000800000000000080008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem b2 : rep.bits 2=M2 := by decide
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem sizeEq : rep.size = 9678 := by decide
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 def tst := period M0 M1 M2 9678
 theorem p0 : ∀ j, 0≤j → j<96 → tst j := chunkPass tst 0 96 (by decide)
 theorem p96 : ∀ j, 96≤j → j<192 → tst j := chunkPass tst 96 96 (by decide)
@@ -2531,8 +2359,6 @@ theorem p4608 : ∀ j, 4608≤j → j<4704 → tst j := chunkPass tst 4608 96 (b
 theorem p4704 : ∀ j, 4704≤j → j<4800 → tst j := chunkPass tst 4704 96 (by decide)
 theorem p4800 : ∀ j, 4800≤j → j<4839 → tst j := chunkPass tst 4800 39 (by decide)
 theorem allOK : ∀ j, 0≤j → j<4839 → tst j := (chunkJoin (chunkJoin (chunkJoin (chunkJoin (chunkJoin (chunkJoin p0 p96) (chunkJoin p192 p288)) (chunkJoin (chunkJoin p384 p480) (chunkJoin p576 p672))) (chunkJoin (chunkJoin (chunkJoin p768 p864) (chunkJoin p960 p1056)) (chunkJoin (chunkJoin p1152 p1248) (chunkJoin p1344 p1440)))) (chunkJoin (chunkJoin (chunkJoin (chunkJoin p1536 p1632) (chunkJoin p1728 p1824)) (chunkJoin (chunkJoin p1920 p2016) (chunkJoin p2112 p2208))) (chunkJoin (chunkJoin (chunkJoin p2304 p2400) (chunkJoin p2496 p2592)) (chunkJoin (chunkJoin p2688 p2784) (chunkJoin p2880 p2976))))) (chunkJoin (chunkJoin (chunkJoin (chunkJoin (chunkJoin p3072 p3168) (chunkJoin p3264 p3360)) (chunkJoin (chunkJoin p3456 p3552) (chunkJoin p3648 p3744))) (chunkJoin (chunkJoin (chunkJoin p3840 p3936) (chunkJoin p4032 p4128)) (chunkJoin (chunkJoin p4224 p4320) (chunkJoin p4416 p4512)))) (chunkJoin (chunkJoin p4608 p4704) p4800)))
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem cert : NoSq target := by
  change NoSq rep.word
  apply finite_sound;intro p hp hb
@@ -2542,16 +2368,12 @@ def Q := t227x
 def Z := Q++[1,2]
 def D : List ℕ := [0, 2, 0, 1, 2, 0, 2, 1, 0, 1, 2, 0, 1, 0, 2, 0, 1, 2, 0, 2, 3, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 2, 0, 2, 1, 0, 1, 2, 0, 1, 0, 2, 0, 1, 2, 0, 2, 1, 0, 1, 3, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 2, 0, 2, 1, 0, 1, 2, 0, 1, 0, 2, 0, 1, 2, 0, 2, 1, 0, 2, 0, 1, 0, 2, 1, 0, 1, 2, 0, 1, 0, 2, 0, 1, 2, 0, 2, 1, 0, 1, 2, 0, 1, 0, 2, 0, 1, 3, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 2, 0, 2, 1, 0, 1, 2, 0, 1, 0, 2, 0, 1, 2, 0, 2, 1, 0, 1, 3, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 2, 0, 2, 1, 0, 1, 2, 0, 1, 0, 2, 0, 1, 2, 0, 2, 3, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 2, 0, 2, 1, 0, 1, 2, 0, 1, 0, 2, 0, 1, 2, 0, 3, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 3, 0, 1, 0, 3, 0, 2, 0, 1, 0, 2, 0, 3, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 3, 0, 1, 0, 3, 0, 2, 0, 1, 2, 0, 2, 1, 0, 1, 2, 0, 1, 0, 2, 0, 1, 2, 0, 2, 1, 0, 1, 2, 0, 2, 3, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 2, 0, 2, 1, 0, 1, 2, 0, 1, 0, 2, 0, 1, 2, 0, 2, 1, 0, 1, 3, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 2, 0, 2, 1, 0, 1, 2, 0, 1, 0, 2, 0, 1, 2, 0, 2, 1, 0, 2, 0, 1, 0, 2, 1, 0, 1, 2, 0, 1, 0, 2, 0, 1, 2, 0, 2, 1, 0, 1, 2, 0, 1, 0, 2, 0, 1, 3, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 2, 0, 2, 1, 0, 1, 2, 0, 1, 0, 2, 0, 1, 2, 0, 2, 1, 0, 1, 3, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 2, 0, 2, 1, 0, 1, 2, 0, 1, 0, 2, 0, 1, 2, 0, 2, 3, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 2, 0, 2, 1, 0, 1, 2, 0, 1, 0, 2, 0, 1, 2, 0, 3, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 3, 0, 1, 0, 3, 0, 2, 0, 1, 0, 2, 0, 3, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 3, 0, 1, 0, 3, 0, 2, 0, 1, 2, 0, 2, 1, 0, 1, 2, 0, 1, 0, 2, 0, 1, 2, 0, 2, 3, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 2, 0, 2, 1, 0, 1, 2, 0, 1, 0, 2, 0, 1, 2, 0, 2, 1, 0, 1, 3, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 2, 0, 2, 1, 0, 1, 2, 0, 1, 0, 2, 0, 1, 2, 0, 2, 1, 0, 2, 0, 1, 0, 2, 1, 0, 1, 2, 0, 1, 0, 2, 0, 1, 2, 0, 2, 1, 0, 1, 2, 0, 1, 0, 2, 0, 1, 3, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 2, 0, 2, 1, 0, 1, 2, 0, 1, 0, 2, 0, 1, 2, 0, 2, 1, 0, 1, 3, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 2, 0, 2, 1, 0, 1, 2, 0, 1, 0, 2, 0, 1, 2, 0, 2, 3, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 2, 0, 2, 1, 0, 1, 2, 0, 1, 0, 2, 0, 1, 2, 0, 3, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 3, 0, 1, 0, 3, 0, 2, 0, 1, 0, 2, 0, 3, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 3, 0, 1, 0, 3, 0, 2, 0, 1, 2, 0, 2, 1, 0]
 def B := D++[1,2,0,1,0,3]
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem shape39 : Z ++ (big B 2).take ((big B 1).length+6) = target := by
  rw [prefix_two39,lift_succ39,lift_zero39]
  have ep : pairs B = t334x := by rfl
  rw [ep]
  rfl
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem concreteLeft39 (raised : ∀ n, NoSq (center ++ liftLast (big B n))) (n : ℕ) : NoSq (Z ++ big B (2+n)) := by
  have bnd : ∀ x ∈ B, x ≤ 3 := by
    have e : B.all (· ≤ 3) := by decide
@@ -2628,234 +2450,120 @@ def bits1 : ℕ := 4117613250220617082882252514194675340180183458440552329997146
 
 def bits2 : ℕ := 61779270130673477546428949763907905848011863175122291364405787967934651175546232999467303849876350467544925536249042469752782747880047776020008452940240387929071956814836497832261470820779883184295411997326641858320284174196274388594805808178459047794787198238340440123585628420084103248551908868202007800952572225638459119641444145150028775917963690000567088328560342697425177441952484798467769016432471128911872736246128828460052229906026702944635616545483933479166728519929312089474818029228779404720179754552951171573598287227534537485834689428103668611081839111954285082151515167692686269210360096648680954924954466005710509403876740766783564122863834136895603593516748163019452656886662304519139867579208790739259986437739949788733216993333682535349285580690024244605616276257665498307668379883024892556515854384708564743414193732306572613982255891703224125033424915204794397995920241952514079468079846422210661613440812742870922828954921070021888473825280
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem shape37 : baseWord = center ++ (((pairs baseD ++ pairs (ruler 3)) ++ pairs [0,1,2,0,1]) ++ (pairs baseD ++ pairs (liftLast (ruler 3)))) := by
   unfold baseWord big positiveCode;rw [lift_pairs,lift_cat _ _ (by simp [show ruler 3 ≠ [] by decide]),lift_cat _ _ (by decide)];simp only [pairs_app]
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 def baseTree : Code := (.cat (.leaf (pairs c0)) (.cat (.leaf (pairs c1)) (.cat (.leaf (pairs c2)) (.cat (.leaf (pairs c3)) (.cat (.leaf (pairs c4)) (.cat (.leaf (pairs c5)) (.cat (.leaf (pairs c6)) (.cat (.leaf (pairs c7)) (.cat (.leaf (pairs c8)) (.cat (.leaf (pairs c9)) (.cat (.leaf (pairs c10)) (.cat (.leaf (pairs c11)) (.cat (.leaf (pairs c12)) (.cat (.leaf (pairs c13)) (.cat (.leaf (pairs c14)) (.cat (.leaf (pairs c15)) (.cat (.leaf (pairs c16)) (.cat (.leaf (pairs c17)) (.cat (.leaf (pairs c18)) (.cat (.leaf (pairs c19)) (.cat (.leaf (pairs c20)) (.cat (.leaf (pairs c21)) (.cat (.leaf (pairs c22)) (.cat (.leaf (pairs c23)) (.cat (.leaf (pairs c24)) (.leaf (pairs c25)))))))))))))))))))))))))))
 theorem tree_generic (c0 c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 c11 c12 c13 c14 c15 c16 c17 c18 c19 c20 c21 c22 c23 c24 c25 : List ℕ) : ((.cat (.leaf (pairs c0)) (.cat (.leaf (pairs c1)) (.cat (.leaf (pairs c2)) (.cat (.leaf (pairs c3)) (.cat (.leaf (pairs c4)) (.cat (.leaf (pairs c5)) (.cat (.leaf (pairs c6)) (.cat (.leaf (pairs c7)) (.cat (.leaf (pairs c8)) (.cat (.leaf (pairs c9)) (.cat (.leaf (pairs c10)) (.cat (.leaf (pairs c11)) (.cat (.leaf (pairs c12)) (.cat (.leaf (pairs c13)) (.cat (.leaf (pairs c14)) (.cat (.leaf (pairs c15)) (.cat (.leaf (pairs c16)) (.cat (.leaf (pairs c17)) (.cat (.leaf (pairs c18)) (.cat (.leaf (pairs c19)) (.cat (.leaf (pairs c20)) (.cat (.leaf (pairs c21)) (.cat (.leaf (pairs c22)) (.cat (.leaf (pairs c23)) (.cat (.leaf (pairs c24)) (.leaf (pairs c25))))))))))))))))))))))))))) : Code).word = pairs (c0 ++ c1 ++ c2 ++ c3 ++ c4 ++ c5 ++ c6 ++ c7 ++ c8 ++ c9 ++ c10 ++ c11 ++ c12 ++ c13 ++ c14 ++ c15 ++ c16 ++ c17 ++ c18 ++ c19 ++ c20 ++ c21 ++ c22 ++ c23 ++ c24 ++ c25) := by simp only [Code.word,pairs_app,List.append_assoc]
 theorem baseTree_word : baseTree.word = pairs baseD := tree_generic c0 c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 c11 c12 c13 c14 c15 c16 c17 c18 c19 c20 c21 c22 c23 c24 c25
 def wholeTree : Code := .cat (.leaf center) (.cat (.cat (.cat baseTree (.leaf (pairs (ruler 3)))) (.leaf (pairs [0,1,2,0,1]))) (.cat baseTree (.leaf (pairs (liftLast (ruler 3))))))
 theorem wholeTree_word : wholeTree.word=baseWord := by rw [shape37]; simp only [wholeTree,Code.word,baseTree_word]
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem datum0 : baseWord.length = 3196 := by rw [←wholeTree_word,sized]; exact (of_decide_eq_true rfl : wholeTree.size=3196)
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem datum1 : plane 0 baseWord = bits0 := by rw [←wholeTree_word,bitEq]; exact (of_decide_eq_true rfl : wholeTree.bits 0=bits0)
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem datum2 : plane 1 baseWord = bits1 := by rw [←wholeTree_word,bitEq]; exact (of_decide_eq_true rfl : wholeTree.bits 1=bits1)
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem datum3 : plane 2 baseWord = bits2 := by rw [←wholeTree_word,bitEq]; exact (of_decide_eq_true rfl : wholeTree.bits 2=bits2)
 def okPer (p : ℕ) := check37 bits0 bits1 bits2 3196 p
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per0 : ((List.range 32).all (fun t => okPer (1+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per32 : ((List.range 32).all (fun t => okPer (33+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per64 : ((List.range 32).all (fun t => okPer (65+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per96 : ((List.range 32).all (fun t => okPer (97+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per128 : ((List.range 32).all (fun t => okPer (129+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per160 : ((List.range 32).all (fun t => okPer (161+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per192 : ((List.range 32).all (fun t => okPer (193+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per224 : ((List.range 32).all (fun t => okPer (225+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per256 : ((List.range 32).all (fun t => okPer (257+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per288 : ((List.range 32).all (fun t => okPer (289+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per320 : ((List.range 32).all (fun t => okPer (321+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per352 : ((List.range 32).all (fun t => okPer (353+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per384 : ((List.range 32).all (fun t => okPer (385+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per416 : ((List.range 32).all (fun t => okPer (417+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per448 : ((List.range 32).all (fun t => okPer (449+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per480 : ((List.range 32).all (fun t => okPer (481+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per512 : ((List.range 32).all (fun t => okPer (513+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per544 : ((List.range 32).all (fun t => okPer (545+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per576 : ((List.range 32).all (fun t => okPer (577+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per608 : ((List.range 32).all (fun t => okPer (609+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per640 : ((List.range 32).all (fun t => okPer (641+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per672 : ((List.range 32).all (fun t => okPer (673+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per704 : ((List.range 32).all (fun t => okPer (705+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per736 : ((List.range 32).all (fun t => okPer (737+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per768 : ((List.range 32).all (fun t => okPer (769+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per800 : ((List.range 32).all (fun t => okPer (801+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per832 : ((List.range 32).all (fun t => okPer (833+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per864 : ((List.range 32).all (fun t => okPer (865+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per896 : ((List.range 32).all (fun t => okPer (897+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per928 : ((List.range 32).all (fun t => okPer (929+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per960 : ((List.range 32).all (fun t => okPer (961+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per992 : ((List.range 32).all (fun t => okPer (993+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per1024 : ((List.range 32).all (fun t => okPer (1025+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per1056 : ((List.range 32).all (fun t => okPer (1057+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per1088 : ((List.range 32).all (fun t => okPer (1089+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per1120 : ((List.range 32).all (fun t => okPer (1121+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per1152 : ((List.range 32).all (fun t => okPer (1153+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per1184 : ((List.range 32).all (fun t => okPer (1185+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per1216 : ((List.range 32).all (fun t => okPer (1217+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per1248 : ((List.range 32).all (fun t => okPer (1249+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per1280 : ((List.range 32).all (fun t => okPer (1281+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per1312 : ((List.range 32).all (fun t => okPer (1313+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per1344 : ((List.range 32).all (fun t => okPer (1345+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per1376 : ((List.range 32).all (fun t => okPer (1377+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per1408 : ((List.range 32).all (fun t => okPer (1409+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per1440 : ((List.range 32).all (fun t => okPer (1441+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per1472 : ((List.range 32).all (fun t => okPer (1473+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per1504 : ((List.range 32).all (fun t => okPer (1505+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per1536 : ((List.range 32).all (fun t => okPer (1537+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem per1568 : ((List.range 30).all (fun t => okPer (1569+t))) = true := by decide
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem allPer (p : ℕ) (hp : 0<p) (hl : p≤1598) : okPer p := by
   by_cases e0 : p ≤ 32
   · simpa only [show 1+(p-1)=p by omega] using List.all_eq_true.mp per0 (p-1) (List.mem_range.mpr (by omega))
@@ -2959,8 +2667,6 @@ theorem allPer (p : ℕ) (hp : 0<p) (hl : p≤1598) : okPer p := by
   · simpa only [show 1569+(p-1569)=p by omega] using List.all_eq_true.mp per1568 (p-1569) (List.mem_range.mpr (by omega))
   omega
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem actualBase37 : NoSq baseWord := by
   apply finite_sound;intro p hp hb;rw [datum1,datum2,datum3,datum0];rw [datum0] at hb;apply allPer p hp;omega
 
@@ -2968,8 +2674,6 @@ def Forced (p : List ℕ) : List ℕ → Prop
   | [] => True
   | c::cs => (∀ b < c, EndsSq (p ++ [b])) ∧ Forced (p ++ [c]) cs
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem noSq_ends {w : List ℕ} (h : NoSq w) : ¬ EndsSq w := by
  intro ⟨p,hp,hb,he⟩;apply h (w.length-2*p) p hp (by omega);intro i ha hi
  let t:=i-(w.length-2*p)
@@ -2979,14 +2683,10 @@ theorem noSq_ends {w : List ℕ} (h : NoSq w) : ¬ EndsSq w := by
  rw [show w.length-p+t=i+p by dsimp [t];omega,show w.length-2*p+t=i by dsimp [t];omega] at e
  exact e.symm
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem noSq_pre {u v : List ℕ} (h : NoSq (u++v)) : NoSq u := by
  intro a p hp hb he;apply h a p hp (by simp; omega);intro i ha hi
  simpa only [List.getElem?_append_left (show i<u.length by omega), List.getElem?_append_left (show i+p<u.length by omega)] using he i ha hi
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem greedy_steps {init : List ℕ} (m : ℕ) (v : List ℕ) (hf : Forced (word init m) v) (hs : NoSq (word init m ++ v)) : word init (m+v.length) = word init m ++ v := by
  induction v generalizing m with
  | nil => simp
@@ -2997,13 +2697,9 @@ theorem greedy_steps {init : List ℕ} (m : ℕ) (v : List ℕ) (hf : Forced (wo
    have out:=ih (m+1) (ee ▸ hf.2) (ee ▸ hc)
    rw [ee] at out;simpa [Nat.add_assoc,Nat.add_comm 1] using out
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem ends_pad (p w : List ℕ) (h : EndsSq w) : EndsSq (p++w) := by
   induction p with | nil => exact h | cons k t ih => exact ends_mono k _ ih
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem force_center (p : List ℕ) (hb : EndsSq (p ++ rot)) : Forced p center := by
   simp only [center, Forced, Nat.not_lt_zero, false_implies, implies_true, forall_const, true_and,List.append_assoc,List.cons_append,List.nil_append] 
   repeat' apply And.intro
@@ -3011,14 +2707,10 @@ theorem force_center (p : List ℕ) (hb : EndsSq (p ++ rot)) : Forced p center :
   all_goals intro m hm; interval_cases m
   all_goals first | exact hb | apply ends_pad p _; first | exact ⟨1,by decide,by decide,by decide⟩ | exact ⟨2,by decide,by decide,by decide⟩ | exact ⟨4,by decide,by decide,by decide⟩
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem lemma42 (d : List ℕ) (n : ℕ) : Forced (liftLast (big (d++[2,0,1,0,3]) n) ++ ruler (n+5)) center := force_center _ (blocked_rot d n)
 
 def gHead : List ℕ := [0,1,0,2,0,3,0,1]
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem gBlocked (d : List ℕ) (n : ℕ) (p : List ℕ) :
     Forced ((p ++ [2]) ++ big (d++[2,0,1,0,3]) (n+1)) (gHead ++ [2]) := by
   let h := liftLast (big (d++[2,0,1,0,3]) n) ++ ruler (n+5)
@@ -3040,8 +2732,6 @@ theorem gBlocked (d : List ℕ) (n : ℕ) (p : List ℕ) :
   all_goals intro m hm; interval_cases m
   all_goals first | exact hb | exact hz | apply ends_pad ctx _; first | exact ⟨1,by decide,by decide,by decide⟩ | exact ⟨2,by decide,by decide,by decide⟩
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem ends_decompose {w : List ℕ} (h : EndsSq w) : ∃ p t, t ≠ [] ∧ w = p ++ t ++ t := by
   obtain ⟨l,hl,hn,he⟩ := h
   let p := w.take (w.length-2*l)
@@ -3054,14 +2744,10 @@ theorem ends_decompose {w : List ℕ} (h : EndsSq w) : ∃ p t, t ≠ [] ∧ w =
   refine ⟨p,t,?_,by simpa only [List.append_assoc] using split.trans (congrArg (p++·) et)⟩
   intro ht; have hh := congrArg List.length ht; simp [t] at hh; omega
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem ends_pairs {w : List ℕ} (h : EndsSq w) : EndsSq (pairs w) := by
   obtain ⟨p,t,ht,rfl⟩ := ends_decompose h
   rw [pairs_app,pairs_app]; apply ends_twice; cases t with | nil => contradiction | cons _ _ => simp [pairs]
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem force_pairs {p v} (h : Forced p v) : Forced (pairs p) (pairs v) := by
   induction v generalizing p with
   | nil => trivial
@@ -3074,29 +2760,21 @@ theorem force_pairs {p v} (h : Forced p v) : Forced (pairs p) (pairs v) := by
       | succ b => simpa [pairs_app,pairs,List.append_assoc] using ends_pairs (hx b (by omega))
     · simpa [pairs_app,pairs,List.append_assoc] using ih ht
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem force_ruler (n : ℕ) : Forced [] (ruler n) := by
   induction n with
   | zero => exact ⟨by omega, trivial⟩
   | succ n ih => exact force_pairs ih
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem force_pad {p v} (h : Forced p v) (u) : Forced (u++p) v := by
   induction v generalizing p with
   | nil => trivial
   | cons x xs ih => exact ⟨fun b hb => by simpa only [List.append_assoc] using ends_pad u _ (h.1 b hb), by simpa only [List.append_assoc] using ih h.2⟩
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem force_cat {p u v} : Forced p (u++v) ↔ Forced p u ∧ Forced (p++u) v := by
   induction u generalizing p with
   | nil => simp [Forced]
   | cons x xs ih => simp only [List.cons_append, Forced, ih,List.append_assoc,List.cons_append,List.nil_append,and_assoc]
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem force_raise {p u : List ℕ} {m} (hf : Forced p (u++[m])) (he : EndsSq (p++u++[m])) : Forced p (u++[m+1]) := by
   obtain ⟨hu, hm⟩ := force_cat.mp hf
   refine force_cat.mpr ⟨hu, fun b hb => ?_, trivial⟩
@@ -3104,8 +2782,6 @@ theorem force_raise {p u : List ℕ} {m} (hf : Forced p (u++[m])) (he : EndsSq (
   · simpa [e] using he
   · exact hm.1 b (by omega)
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem raised_double {p v : List ℕ} (h : Forced p v) (hp : EndsSq (p++v)) : Forced p (liftLast v) := by
   induction v using List.reverseRecOn with
   | nil => trivial
@@ -3113,8 +2789,6 @@ theorem raised_double {p v : List ℕ} (h : Forced p v) (hp : EndsSq (p++v)) : F
     rw [show liftLast (u++[x]) = u++[x+1] from List.modifyLast_concat _ _ _]
     exact force_raise h (by simpa only [List.append_assoc] using hp)
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem lemma43_ind (d : List ℕ) (base : Forced center (liftLast (big (d++[2,0,1,0,3]) 0))) (n : ℕ) : Forced center (liftLast (big (d++[2,0,1,0,3]) n)) := by
   induction n with
   | zero => exact base
@@ -3136,8 +2810,6 @@ def certBlock (w : List ℕ) : List (List ℕ) → Bool
   | [] => true
   | ks::rs => certRow w 0 ks && certBlock (ks.length :: w) rs
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem sq_rev {p : List ℕ} {k} (hk : 0 < k ∧ 2*k ≤ p.length) (he : p.take k = (p.drop k).take k) : EndsSq p.reverse := by
   let t := p.take k
   have e : p = t ++ t ++ p.drop (k+k) := by
@@ -3148,8 +2820,6 @@ theorem sq_rev {p : List ℕ} {k} (hk : 0 < k ∧ 2*k ≤ p.length) (he : p.take
   simp only [List.reverse_append] at eqr
   rw [eqr, ← List.append_assoc]; exact ends_twice _ _ hn
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem row_sound {w a ks} (h : certRow w a ks) : ∀ b, a ≤ b → b < a+ks.length → EndsSq ((b::w).reverse) := by
   induction ks generalizing a with
   | nil => intro b hab hlt; simp at hlt; omega
@@ -3162,8 +2832,6 @@ theorem row_sound {w a ks} (h : certRow w a ks) : ∀ b, a ≤ b → b < a+ks.le
       exact ⟨h.1.1.1, by omega⟩
     · apply ih h.2 b <;> simp_all <;> omega
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem block_sound {w rs} (h : certBlock w rs) : Forced w.reverse (rs.map List.length) := by
   induction rs generalizing w with
   | nil => trivial
@@ -3183,8 +2851,6 @@ def ks0 : List (List ℕ) := [[], [1, 2], [], [1], [4, 1], [], [1, 3], [2], [], 
 
 def w1 := w0 ++ u0
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem fv0 : Forced w0 u0 := by
   have h : certBlock (w0.reverse) ks0 := by decide
   have e : ks0.map List.length = u0 := by decide
@@ -3196,8 +2862,6 @@ def ks1 : List (List ℕ) := [[1], [2, 1], [], [1], [], [1, 2], [], [1], [4, 1],
 
 def w2 := w1 ++ u1
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem fv1 : Forced w1 u1 := by
   have h : certBlock (w1.reverse) ks1 := by decide
   have e : ks1.map List.length = u1 := by decide
@@ -3209,8 +2873,6 @@ def ks2 : List (List ℕ) := [[], [1], [4, 1], [], [1, 3], [2], [], [1, 34], [],
 
 def w3 := w2 ++ u2
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem fv2 : Forced w2 u2 := by
   have h : certBlock (w2.reverse) ks2 := by decide
   have e : ks2.map List.length = u2 := by decide
@@ -3222,8 +2884,6 @@ def ks3 : List (List ℕ) := [[], [1], [], [1, 2, 4], [], [1], [], [1, 2], [], [
 
 def w4 := w3 ++ u3
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem fv3 : Forced w3 u3 := by
   have h : certBlock (w3.reverse) ks3 := by decide
   have e : ks3.map List.length = u3 := by decide
@@ -3235,8 +2895,6 @@ def ks4 : List (List ℕ) := [[], [1, 2], [], [1], [8, 1], [], [1, 3], [2], [], 
 
 def w5 := w4 ++ u4
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem fv4 : Forced w4 u4 := by
   have h : certBlock (w4.reverse) ks4 := by decide
   have e : ks4.map List.length = u4 := by decide
@@ -3248,8 +2906,6 @@ def ks5 : List (List ℕ) := [[1], [2, 1], [], [1], [], [1, 2], [], [1], [4, 1],
 
 def w6 := w5 ++ u5
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem fv5 : Forced w5 u5 := by
   have h : certBlock (w5.reverse) ks5 := by decide
   have e : ks5.map List.length = u5 := by decide
@@ -3261,8 +2917,6 @@ def ks6 : List (List ℕ) := [[1, 2], [], [1], [], [1, 2, 4], [], [1], [], [1, 2
 
 def w7 := w6 ++ u6
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem fv6 : Forced w6 u6 := by
   have h : certBlock (w6.reverse) ks6 := by decide
   have e : ks6.map List.length = u6 := by decide
@@ -3274,8 +2928,6 @@ def ks7 : List (List ℕ) := [[1, 13], [2, 6, 1], [], [1], [], [1, 2], [], [1], 
 
 def w8 := w7 ++ u7
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem fv7 : Forced w7 u7 := by
   have h : certBlock (w7.reverse) ks7 := by decide
   have e : ks7.map List.length = u7 := by decide
@@ -3287,8 +2939,6 @@ def ks8 : List (List ℕ) := [[], [1], [], [1, 2, 4], [], [1], [], [1, 2], [], [
 
 def w9 := w8 ++ u8
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem fv8 : Forced w8 u8 := by
   have h : certBlock (w8.reverse) ks8 := by decide
   have e : ks8.map List.length = u8 := by decide
@@ -3300,8 +2950,6 @@ def ks9 : List (List ℕ) := [[1, 2], [], [1], [4, 1], [], [1, 3], [2], [], [1],
 
 def w10 := w9 ++ u9
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem fv9 : Forced w9 u9 := by
   have h : certBlock (w9.reverse) ks9 := by decide
   have e : ks9.map List.length = u9 := by decide
@@ -3313,8 +2961,6 @@ def ks10 : List (List ℕ) := [[], [1, 2], [], [1], [4, 1], [], [1, 3], [2], [],
 
 def w11 := w10 ++ u10
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem fv10 : Forced w10 u10 := by
   have h : certBlock (w10.reverse) ks10 := by decide
   have e : ks10.map List.length = u10 := by decide
@@ -3326,8 +2972,6 @@ def ks11 : List (List ℕ) := [[1, 3], [2, 34, 1], [], [1], [], [1, 2], [], [1],
 
 def w12 := w11 ++ u11
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem fv11 : Forced w11 u11 := by
   have h : certBlock (w11.reverse) ks11 := by decide
   have e : ks11.map List.length = u11 := by decide
@@ -3339,8 +2983,6 @@ def ks12 : List (List ℕ) := [[], [1], [], [1, 2], [], [1, 8, 2], [], [1], [], 
 
 def w13 := w12 ++ u12
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem fv12 : Forced w12 u12 := by
   have h : certBlock (w12.reverse) ks12 := by decide
   have e : ks12.map List.length = u12 := by decide
@@ -3352,8 +2994,6 @@ def ks13 : List (List ℕ) := [[26, 1], [], [1, 3], [2], [], [1], [2, 1], [], [1
 
 def w14 := w13 ++ u13
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem fv13 : Forced w13 u13 := by
   have h : certBlock (w13.reverse) ks13 := by decide
   have e : ks13.map List.length = u13 := by decide
@@ -3365,8 +3005,6 @@ def ks14 : List (List ℕ) := [[], [1, 2], [], [1], [4, 1], [], [1, 3], [2], [],
 
 def w15 := w14 ++ u14
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem fv14 : Forced w14 u14 := by
   have h : certBlock (w14.reverse) ks14 := by decide
   have e : ks14.map List.length = u14 := by decide
@@ -3378,8 +3016,6 @@ def ks15 : List (List ℕ) := [[1, 3], [2], [], [1, 34], [], [1], [], [1, 2], [4
 
 def w16 := w15 ++ u15
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem fv15 : Forced w15 u15 := by
   have h : certBlock (w15.reverse) ks15 := by decide
   have e : ks15.map List.length = u15 := by decide
@@ -3391,8 +3027,6 @@ def ks16 : List (List ℕ) := [[], [1], [], [1, 2], [], [1], [8, 1], [], [1, 3],
 
 def w17 := w16 ++ u16
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem fv16 : Forced w16 u16 := by
   have h : certBlock (w16.reverse) ks16 := by decide
   have e : ks16.map List.length = u16 := by decide
@@ -3404,8 +3038,6 @@ def ks17 : List (List ℕ) := [[8, 1], [], [1, 3], [2], [], [1], [2, 1], [], [1]
 
 def w18 := w17 ++ u17
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem fv17 : Forced w17 u17 := by
   have h : certBlock (w17.reverse) ks17 := by decide
   have e : ks17.map List.length = u17 := by decide
@@ -3417,8 +3049,6 @@ def ks18 : List (List ℕ) := [[], [1, 2], [], [1], [4, 1], [], [1, 3, 31], [], 
 
 def w19 := w18 ++ u18
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem fv18 : Forced w18 u18 := by
   have h : certBlock (w18.reverse) ks18 := by decide
   have e : ks18.map List.length = u18 := by decide
@@ -3430,8 +3060,6 @@ def ks19 : List (List ℕ) := [[1, 2, 4], [], [1], [], [1, 2], [], [1, 8, 2], []
 
 def w20 := w19 ++ u19
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem fv19 : Forced w19 u19 := by
   have h : certBlock (w19.reverse) ks19 := by decide
   have e : ks19.map List.length = u19 := by decide
@@ -3443,8 +3071,6 @@ def ks20 : List (List ℕ) := [[2, 1], [], [1], [], [1, 2, 255]]
 
 def w21 := w20 ++ u20
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem fv20 : Forced w20 u20 := by
   have h : certBlock (w20.reverse) ks20 := by decide
   have e : ks20.map List.length = u20 := by decide
@@ -3456,8 +3082,6 @@ def ks21 : List (List ℕ) := [[], [1], [], [1, 2], [], [1], [], [1, 2, 4]]
 
 def w22 := w21 ++ u21
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem fv21 : Forced w21 u21 := by
   have h : certBlock (w21.reverse) ks21 := by decide
   have e : ks21.map List.length = u21 := by decide
@@ -3469,8 +3093,6 @@ def ks22 : List (List ℕ) := [[], [1], [8, 1], [], [1]]
 
 def w23 := w22 ++ u22
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem fv22 : Forced w22 u22 := by
   have h : certBlock (w22.reverse) ks22 := by decide
   have e : ks22.map List.length = u22 := by decide
@@ -3480,8 +3102,6 @@ def ks23 : List (List ℕ) := [[], [1, 2], [], [1], [4, 1], [], [1, 3], [2], [],
 
 def w24 := w23 ++ u0
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem fv23 : Forced w23 u0 := by
   have h : certBlock (w23.reverse) ks23 := by decide
   have e : ks23.map List.length = u0 := by decide
@@ -3491,8 +3111,6 @@ def ks24 : List (List ℕ) := [[1], [2, 1], [], [1], [], [1, 2], [], [1], [4, 1]
 
 def w25 := w24 ++ u1
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem fv24 : Forced w24 u1 := by
   have h : certBlock (w24.reverse) ks24 := by decide
   have e : ks24.map List.length = u1 := by decide
@@ -3502,8 +3120,6 @@ def ks25 : List (List ℕ) := [[], [1], [4, 1], [], [1, 3], [2], [], [1, 34], []
 
 def w26 := w25 ++ u2
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem fv25 : Forced w25 u2 := by
   have h : certBlock (w25.reverse) ks25 := by decide
   have e : ks25.map List.length = u2 := by decide
@@ -3513,8 +3129,6 @@ def ks26 : List (List ℕ) := [[], [1], [], [1, 2, 4], [], [1], [], [1, 2], [], 
 
 def w27 := w26 ++ u3
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem fv26 : Forced w26 u3 := by
   have h : certBlock (w26.reverse) ks26 := by decide
   have e : ks26.map List.length = u3 := by decide
@@ -3524,8 +3138,6 @@ def ks27 : List (List ℕ) := [[], [1, 2], [], [1], [8, 1], [], [1, 3], [2], [],
 
 def w28 := w27 ++ u4
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem fv27 : Forced w27 u4 := by
   have h : certBlock (w27.reverse) ks27 := by decide
   have e : ks27.map List.length = u4 := by decide
@@ -3535,8 +3147,6 @@ def ks28 : List (List ℕ) := [[1], [2, 1], [], [1], [], [1, 2], [], [1], [4, 1]
 
 def w29 := w28 ++ u5
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem fv28 : Forced w28 u5 := by
   have h : certBlock (w28.reverse) ks28 := by decide
   have e : ks28.map List.length = u5 := by decide
@@ -3546,8 +3156,6 @@ def ks29 : List (List ℕ) := [[1, 2], [], [1], [], [1, 2, 4], [], [1], [], [1, 
 
 def w30 := w29 ++ u6
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem fv29 : Forced w29 u6 := by
   have h : certBlock (w29.reverse) ks29 := by decide
   have e : ks29.map List.length = u6 := by decide
@@ -3557,8 +3165,6 @@ def ks30 : List (List ℕ) := [[1, 13], [2, 6, 1], [], [1], [], [1, 2], [], [1],
 
 def w31 := w30 ++ u7
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem fv30 : Forced w30 u7 := by
   have h : certBlock (w30.reverse) ks30 := by decide
   have e : ks30.map List.length = u7 := by decide
@@ -3568,8 +3174,6 @@ def ks31 : List (List ℕ) := [[], [1], [], [1, 2, 4], [], [1], [], [1, 2], [], 
 
 def w32 := w31 ++ u8
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem fv31 : Forced w31 u8 := by
   have h : certBlock (w31.reverse) ks31 := by decide
   have e : ks31.map List.length = u8 := by decide
@@ -3579,8 +3183,6 @@ def ks32 : List (List ℕ) := [[1, 2], [], [1], [4, 1], [], [1, 3], [2], [], [1]
 
 def w33 := w32 ++ u9
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem fv32 : Forced w32 u9 := by
   have h : certBlock (w32.reverse) ks32 := by decide
   have e : ks32.map List.length = u9 := by decide
@@ -3590,8 +3192,6 @@ def ks33 : List (List ℕ) := [[], [1, 2], [], [1], [4, 1], [], [1, 3], [2], [],
 
 def w34 := w33 ++ u10
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem fv33 : Forced w33 u10 := by
   have h : certBlock (w33.reverse) ks33 := by decide
   have e : ks33.map List.length = u10 := by decide
@@ -3601,8 +3201,6 @@ def ks34 : List (List ℕ) := [[1, 3], [2, 34, 1], [], [1], [], [1, 2], [], [1],
 
 def w35 := w34 ++ u11
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem fv34 : Forced w34 u11 := by
   have h : certBlock (w34.reverse) ks34 := by decide
   have e : ks34.map List.length = u11 := by decide
@@ -3612,8 +3210,6 @@ def ks35 : List (List ℕ) := [[], [1], [], [1, 2], [], [1, 8, 2], [], [1], [], 
 
 def w36 := w35 ++ u12
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem fv35 : Forced w35 u12 := by
   have h : certBlock (w35.reverse) ks35 := by decide
   have e : ks35.map List.length = u12 := by decide
@@ -3623,8 +3219,6 @@ def ks36 : List (List ℕ) := [[26, 1], [], [1, 3], [2], [], [1], [2, 1], [], [1
 
 def w37 := w36 ++ u13
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem fv36 : Forced w36 u13 := by
   have h : certBlock (w36.reverse) ks36 := by decide
   have e : ks36.map List.length = u13 := by decide
@@ -3634,8 +3228,6 @@ def ks37 : List (List ℕ) := [[], [1, 2], [], [1], [4, 1], [], [1, 3], [2], [],
 
 def w38 := w37 ++ u14
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem fv37 : Forced w37 u14 := by
   have h : certBlock (w37.reverse) ks37 := by decide
   have e : ks37.map List.length = u14 := by decide
@@ -3645,8 +3237,6 @@ def ks38 : List (List ℕ) := [[1, 3], [2], [], [1, 34], [], [1], [], [1, 2], [4
 
 def w39 := w38 ++ u15
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem fv38 : Forced w38 u15 := by
   have h : certBlock (w38.reverse) ks38 := by decide
   have e : ks38.map List.length = u15 := by decide
@@ -3656,8 +3246,6 @@ def ks39 : List (List ℕ) := [[], [1], [], [1, 2], [], [1], [8, 1], [], [1, 3],
 
 def w40 := w39 ++ u16
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem fv39 : Forced w39 u16 := by
   have h : certBlock (w39.reverse) ks39 := by decide
   have e : ks39.map List.length = u16 := by decide
@@ -3667,8 +3255,6 @@ def ks40 : List (List ℕ) := [[8, 1], [], [1, 3], [2], [], [1], [2, 1], [], [1]
 
 def w41 := w40 ++ u17
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem fv40 : Forced w40 u17 := by
   have h : certBlock (w40.reverse) ks40 := by decide
   have e : ks40.map List.length = u17 := by decide
@@ -3678,8 +3264,6 @@ def ks41 : List (List ℕ) := [[], [1, 2], [], [1], [4, 1], [], [1, 3, 31], [], 
 
 def w42 := w41 ++ u18
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem fv41 : Forced w41 u18 := by
   have h : certBlock (w41.reverse) ks41 := by decide
   have e : ks41.map List.length = u18 := by decide
@@ -3689,8 +3273,6 @@ def ks42 : List (List ℕ) := [[1, 2, 4], [], [1], [], [1, 2], [], [1, 8, 2], []
 
 def w43 := w42 ++ u19
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem fv42 : Forced w42 u19 := by
   have h : certBlock (w42.reverse) ks42 := by decide
   have e : ks42.map List.length = u19 := by decide
@@ -3700,8 +3282,6 @@ def ks43 : List (List ℕ) := [[2, 1], [], [1], [], [1, 2, 255]]
 
 def w44 := w43 ++ u20
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem fv43 : Forced w43 u20 := by
   have h : certBlock (w43.reverse) ks43 := by decide
   have e : ks43.map List.length = u20 := by decide
@@ -3713,285 +3293,191 @@ def ks44 : List (List ℕ) := [[], [1], [], [1, 2], [], [1], [], [1, 2, 4, 799]]
 
 def w45 := w44 ++ u44
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem fv44 : Forced w44 u44 := by
   have h : certBlock (w44.reverse) ks44 := by decide
   have e : ks44.map List.length = u44 := by decide
   simpa only [e,List.reverse_reverse] using block_sound h
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem last44 : Forced w44 u44 := fv44
 
 def end43 := u20 ++ u44
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem last43 : Forced w43 end43 := force_cat.mpr ⟨fv43,last44⟩
 
 def end42 := u19 ++ end43
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem last42 : Forced w42 end42 := force_cat.mpr ⟨fv42,last43⟩
 
 def end41 := u18 ++ end42
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem last41 : Forced w41 end41 := force_cat.mpr ⟨fv41,last42⟩
 
 def end40 := u17 ++ end41
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem last40 : Forced w40 end40 := force_cat.mpr ⟨fv40,last41⟩
 
 def end39 := u16 ++ end40
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem last39 : Forced w39 end39 := force_cat.mpr ⟨fv39,last40⟩
 
 def end38 := u15 ++ end39
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem last38 : Forced w38 end38 := force_cat.mpr ⟨fv38,last39⟩
 
 def end37 := u14 ++ end38
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem last37 : Forced w37 end37 := force_cat.mpr ⟨fv37,last38⟩
 
 def end36 := u13 ++ end37
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem last36 : Forced w36 end36 := force_cat.mpr ⟨fv36,last37⟩
 
 def end35 := u12 ++ end36
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem last35 : Forced w35 end35 := force_cat.mpr ⟨fv35,last36⟩
 
 def end34 := u11 ++ end35
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem last34 : Forced w34 end34 := force_cat.mpr ⟨fv34,last35⟩
 
 def end33 := u10 ++ end34
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem last33 : Forced w33 end33 := force_cat.mpr ⟨fv33,last34⟩
 
 def end32 := u9 ++ end33
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem last32 : Forced w32 end32 := force_cat.mpr ⟨fv32,last33⟩
 
 def end31 := u8 ++ end32
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem last31 : Forced w31 end31 := force_cat.mpr ⟨fv31,last32⟩
 
 def end30 := u7 ++ end31
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem last30 : Forced w30 end30 := force_cat.mpr ⟨fv30,last31⟩
 
 def end29 := u6 ++ end30
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem last29 : Forced w29 end29 := force_cat.mpr ⟨fv29,last30⟩
 
 def end28 := u5 ++ end29
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem last28 : Forced w28 end28 := force_cat.mpr ⟨fv28,last29⟩
 
 def end27 := u4 ++ end28
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem last27 : Forced w27 end27 := force_cat.mpr ⟨fv27,last28⟩
 
 def end26 := u3 ++ end27
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem last26 : Forced w26 end26 := force_cat.mpr ⟨fv26,last27⟩
 
 def end25 := u2 ++ end26
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem last25 : Forced w25 end25 := force_cat.mpr ⟨fv25,last26⟩
 
 def end24 := u1 ++ end25
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem last24 : Forced w24 end24 := force_cat.mpr ⟨fv24,last25⟩
 
 def end23 := u0 ++ end24
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem last23 : Forced w23 end23 := force_cat.mpr ⟨fv23,last24⟩
 
 def end22 := u22 ++ end23
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem last22 : Forced w22 end22 := force_cat.mpr ⟨fv22,last23⟩
 
 def end21 := u21 ++ end22
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem last21 : Forced w21 end21 := force_cat.mpr ⟨fv21,last22⟩
 
 def end20 := u20 ++ end21
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem last20 : Forced w20 end20 := force_cat.mpr ⟨fv20,last21⟩
 
 def end19 := u19 ++ end20
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem last19 : Forced w19 end19 := force_cat.mpr ⟨fv19,last20⟩
 
 def end18 := u18 ++ end19
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem last18 : Forced w18 end18 := force_cat.mpr ⟨fv18,last19⟩
 
 def end17 := u17 ++ end18
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem last17 : Forced w17 end17 := force_cat.mpr ⟨fv17,last18⟩
 
 def end16 := u16 ++ end17
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem last16 : Forced w16 end16 := force_cat.mpr ⟨fv16,last17⟩
 
 def end15 := u15 ++ end16
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem last15 : Forced w15 end15 := force_cat.mpr ⟨fv15,last16⟩
 
 def end14 := u14 ++ end15
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem last14 : Forced w14 end14 := force_cat.mpr ⟨fv14,last15⟩
 
 def end13 := u13 ++ end14
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem last13 : Forced w13 end13 := force_cat.mpr ⟨fv13,last14⟩
 
 def end12 := u12 ++ end13
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem last12 : Forced w12 end12 := force_cat.mpr ⟨fv12,last13⟩
 
 def end11 := u11 ++ end12
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem last11 : Forced w11 end11 := force_cat.mpr ⟨fv11,last12⟩
 
 def end10 := u10 ++ end11
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem last10 : Forced w10 end10 := force_cat.mpr ⟨fv10,last11⟩
 
 def end9 := u9 ++ end10
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem last9 : Forced w9 end9 := force_cat.mpr ⟨fv9,last10⟩
 
 def end8 := u8 ++ end9
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem last8 : Forced w8 end8 := force_cat.mpr ⟨fv8,last9⟩
 
 def end7 := u7 ++ end8
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem last7 : Forced w7 end7 := force_cat.mpr ⟨fv7,last8⟩
 
 def end6 := u6 ++ end7
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem last6 : Forced w6 end6 := force_cat.mpr ⟨fv6,last7⟩
 
 def end5 := u5 ++ end6
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem last5 : Forced w5 end5 := force_cat.mpr ⟨fv5,last6⟩
 
 def end4 := u4 ++ end5
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem last4 : Forced w4 end4 := force_cat.mpr ⟨fv4,last5⟩
 
 def end3 := u3 ++ end4
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem last3 : Forced w3 end3 := force_cat.mpr ⟨fv3,last4⟩
 
 def end2 := u2 ++ end3
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem last2 : Forced w2 end2 := force_cat.mpr ⟨fv2,last3⟩
 
 def end1 := u1 ++ end2
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem last1 : Forced w1 end1 := force_cat.mpr ⟨fv1,last2⟩
 
 def end0 := u0 ++ end1
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem last0 : Forced w0 end0 := force_cat.mpr ⟨fv0,last1⟩
 
 def actualD := (u0 ++ u1 ++ u2 ++ u3 ++ u4 ++ u5 ++ u6 ++ u7 ++ u8 ++ u9 ++ u10 ++ u11 ++ u12 ++ u13 ++ u14 ++ u15 ++ u16 ++ u17 ++ u18 ++ u19)
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem tailCat (u0 u1 u2 u3 u4 u5 u6 u7 u8 u9 u10 u11 u12 u13 u14 u15 u16 u17 u18 u19 tail : List ℕ) : u0 ++ (u1 ++ (u2 ++ (u3 ++ (u4 ++ (u5 ++ (u6 ++ (u7 ++ (u8 ++ (u9 ++ (u10 ++ (u11 ++ (u12 ++ (u13 ++ (u14 ++ (u15 ++ (u16 ++ (u17 ++ (u18 ++ (u19 ++ tail))))))))))))))))))) = u0 ++ u1 ++ u2 ++ u3 ++ u4 ++ u5 ++ u6 ++ u7 ++ u8 ++ u9 ++ u10 ++ u11 ++ u12 ++ u13 ++ u14 ++ u15 ++ u16 ++ u17 ++ u18 ++ u19 ++ tail := by simp only [List.append_assoc]
 theorem fit43 : liftLast (positiveCode (actualD ++ [2,0,1,0,3]) 0) = end0 := by
  have f0 : end0 = actualD ++ end20 := tailCat u0 u1 u2 u3 u4 u5 u6 u7 u8 u9 u10 u11 u12 u13 u14 u15 u16 u17 u18 u19 end20
@@ -4001,13 +3487,9 @@ theorem fit43 : liftLast (positiveCode (actualD ++ [2,0,1,0,3]) 0) = end0 := by
  unfold positiveCode
  rw [lift_cat _ _ (by simp [show ruler 3 ≠ [] by decide]),lift_cat _ _ (by decide : ruler 3 ≠ [])]
  simp only [List.append_assoc]; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem real43 (n : ℕ) : Forced center (liftLast (big (actualD++[2,0,1,0,3]) n)) := by
   apply lemma43_ind; unfold big; rw [lift_pairs,fit43]; exact force_pairs (p := w0) last0
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem forced45 (n : ℕ) : let b := actualD++[2,0,1,0,3]; let p := liftLast (big b n); Forced p (ruler (n+5) ++ center ++ (p ++ ruler (n+5))) := by
   dsimp only
   let b := actualD ++ [2,0,1,0,3]
@@ -4021,12 +3503,8 @@ theorem forced45 (n : ℕ) : let b := actualD++[2,0,1,0,3]; let p := liftLast (b
 
 def frontD := c0 ++ c1 ++ c2 ++ c3 ++ c4 ++ c5 ++ c6 ++ c7 ++ c8 ++ c9 ++ c10 ++ c11 ++ c12 ++ c13 ++ c14 ++ c15 ++ c16 ++ c17 ++ c18 ++ c19 ++ c20 ++ c21 ++ c22 ++ c23 ++ c24
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem bd37 : baseD = frontD ++ [1,2,0,1,0,3] := by change baseD = frontD ++ c25;unfold baseD frontD;simp only [List.append_assoc]
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem allRaised37 (n : ℕ) : NoSq (center ++ liftLast (big baseD n)) := by
   induction n with
   | zero => exact actualBase37
@@ -4034,8 +3512,6 @@ theorem allRaised37 (n : ℕ) : NoSq (center ++ liftLast (big baseD n)) := by
     rw [bd37] at ih ⊢;apply induction37 _ _ _ ih; intro x hx;have h : (frontD ++ [1,2,0,1,0,3]).all (· ≤ 3) := by decide
     exact of_decide_eq_true (List.all_eq_true.mp h x hx)
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem everyLeft (n : ℕ) : NoSq (Z ++ big B (2+n)) := by
  apply concreteLeft39 _ n
  have e : B = baseD := by rfl
@@ -4048,8 +3524,6 @@ def tag : List ℕ := [0,1,0,2,0,3,0,1,2]
 def checkTag (j : ℕ) : List ℕ → Bool
  | [] => true
  | a::l => (!tag.isPrefixOf (a::l) || (j == 0 || j == 1634)) && checkTag (j+1) l
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem checkTag_sound (j i : ℕ) (l : List ℕ) (h : checkTag j l)
  (e : tag.isPrefixOf (l.drop i)) : j+i=0 ∨ j+i=1634 := by
  induction l generalizing j i with
@@ -4060,8 +3534,6 @@ theorem checkTag_sound (j i : ℕ) (l : List ℕ) (h : checkTag j l)
    | zero => simp only [List.drop_zero] at e;simpa [e] using h.1
    | succ i => simpa [Nat.add_assoc,Nat.add_comm,Nat.add_left_comm] using ih (j+1) i h.2 (by simpa using e)
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem tagPositions (i : ℕ) (e : tag.isPrefixOf (Z.drop i)) : i=0 ∨ i=1634 := by
  simpa using checkTag_sound 0 i Z (by decide) e
 end TagPositions
@@ -4070,13 +3542,9 @@ namespace SeamTag
 open TagPositions (tag)
 open UnitedLeft (Z)
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem seamTagTable : ∀ i : Fin 8,
     Z.drop (3226-(i.val+1)) ≠ tag.take (i.val+1) ∧
     Z.take (9-(i.val+1)) ≠ tag.drop (i.val+1) := by decide
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem noStraddlingTag (k : ℕ) (hk : 0<k) (hk' : k<9) :
     Z.drop (Z.length-k) ≠ tag.take k ∧ Z.take (9-k) ≠ tag.drop k := by
  have len : Z.length=3226 := by decide
@@ -4090,8 +3558,6 @@ open UnitedLeft (Z B big positiveCode grounded39)
 open SeamTag (noStraddlingTag)
 
 def AtTag (w : List ℕ) (i : ℕ) := ∀ j<9, w[i+j]?=tag[j]?
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem tagZloc (i : ℕ) (h : AtTag Z i) : i=0 ∨ i=1634 := by
  apply tagPositions i
  apply List.isPrefixOf_iff_prefix.mpr
@@ -4102,13 +3568,9 @@ theorem tagZloc (i : ℕ) (h : AtTag Z i) : i=0 ∨ i=1634 := by
  split
  next hj => exact (h _ hj).symm
  next hj => apply List.getElem?_eq_none;change 9 ≤ j;omega
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem notPositive (n i : ℕ) (h : AtTag (big B n) i) : False := by
  have e := h 7 (by decide);have f:=h 8 (by decide)
  exact grounded39 (positiveCode B n) (i+7) e f
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem rightStraddle (w : List ℕ) (i : ℕ) (hi : i<Z.length) (endp : Z.length < i+9) (h : AtTag (Z++w) i) : False := by
  let k:=Z.length-i
  apply (noStraddlingTag k (by dsimp [k];omega) (by dsimp [k];omega)).1
@@ -4116,8 +3578,6 @@ theorem rightStraddle (w : List ℕ) (i : ℕ) (hi : i<Z.length) (endp : Z.lengt
  rw [List.getElem?_take,List.getElem?_drop];split
  next hj => have e:=h j (by dsimp [k] at hj;omega);rwa [List.getElem?_append_left (by dsimp [k] at hj;omega)] at e
  next hj => apply List.getElem?_eq_none;dsimp [k] at hj;omega
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem leftStraddle (v w : List ℕ) (i : ℕ) (hi : i<v.length) (endp : v.length < i+9) (h : AtTag (v++(Z++w)) i) : False := by
  let k:=v.length-i
  have hk : k<9 := by dsimp [k];omega
@@ -4134,8 +3594,6 @@ end TagLocal
 namespace PeriodAlias
 open UnitedLeft (Z B big)
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem periodAlias (w : List ℕ) (a u : ℕ) (ha : a ≤ u) (he : u+3226 ≤ a+3268)
  (left : a < u → w[u-1]? ≠ w[u+1633]?) (right : w[u+1633]? ≠ w[u+3267]?) :
  ¬ (∀ i, a ≤ i → i < a+1634 → w[i]? = w[i+1634]?) := by
@@ -4143,8 +3601,6 @@ theorem periodAlias (w : List ℕ) (a u : ℕ) (ha : a ≤ u) (he : u+3226 ≤ a
  by_cases e : a=u
  · subst a; apply right; simpa only [show u+1633+1634=u+3267 by omega] using h (u+1633) (by omega) (by omega)
  · apply left (by omega); simpa only [show u-1+1634=u+1633 by omega] using h (u-1) (by omega) (by omega)
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem actualAlias (l r : List ℕ) (a : ℕ) (ha : a ≤ l.length) (he : l.length+3226 ≤ a+3268)
  (left : a < l.length → l[l.length-1]? ≠ some 2) (right : r[41]? ≠ some 2) :
  ¬ (∀ i, a ≤ i → i < a+1634 → (l++(Z++r))[i]? = (l++(Z++r))[i+1634]?) := by
@@ -4160,8 +3616,6 @@ namespace PositiveAlias
 open UnitedLeft (Z B big big_step stable39 ruler top_ruler last_cat_at)
 open PeriodAlias (actualAlias)
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem after41 (n : ℕ) : (big B n)[41]? = some 4 := by
  have h:= (stable39 (b:=B) (by
    intro x hx
@@ -4171,15 +3625,11 @@ theorem after41 (n : ℕ) : (big B n)[41]? = some 4 := by
  have e := congrArg (fun t : List ℕ => t[41]?) h
  simp only [List.getElem?_take_of_lt (by decide : 41<42)] at e
  exact e.trans (by decide)
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem beforeLast (n : ℕ) : (big B n)[(big B n).length-1]? = some (n+4) := by
  cases n with
  | zero => decide
  | succ n =>
    rw [big_step,← List.append_assoc];exact last_cat_at (top_ruler (n+5))
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem positiveAlias (m n a : ℕ) (ha : a ≤ (big B m).length) (he : (big B m).length+3226 ≤ a+3268) :
  ¬ (∀ i, a ≤ i → i < a+1634 → (big B m++(Z++big B n))[i]? = (big B m++(Z++big B n))[i+1634]?) := by
  apply actualAlias _ _ _ ha he
@@ -4190,8 +3640,6 @@ end PositiveAlias
 namespace TwinWindow
 def sameAt (w : List ℕ) (x y k : ℕ) := ∀ j < k, w[x+j]?  = w[y+j]? 
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem twinWindow (w : List ℕ) (a p x y k : ℕ) (hp : 0<p) (ax : a ≤ x)
  (xy : x+k ≤ y) (ye : y+k ≤ a+2*p)
  (sq : ∀ i, a ≤ i → i < a+p → w[i]? =w[i+p]? ) :
@@ -4216,8 +3664,6 @@ open TagPositions (tag)
 open TwinWindow (twinWindow sameAt)
 open PositiveAlias (positiveAlias)
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem locPZP (m n i : ℕ) (h : AtTag (big B m ++ (Z ++ big B n)) i) :
  i=(big B m).length ∨ i=(big B m).length+1634 := by
  let l:=big B m;let r:=big B n
@@ -4236,12 +3682,8 @@ theorem locPZP (m n i : ℕ) (h : AtTag (big B m ++ (Z ++ big B n)) i) :
      · exact (rightStraddle r d hz (by omega) ih).elim
    · exfalso;apply notPositive n (d-Z.length);intro j hj; have v:=ih j hj
      rwa [List.getElem?_append_right (by omega),show d+j-Z.length=d-Z.length+j by omega] at v
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem tagAtBoth (i : ℕ) (hi : i=0 ∨ i=1634) : AtTag Z i := by
  rcases hi with rfl|rfl <;> intro j hj <;> interval_cases j <;> decide
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem middlePZP (m n a p : ℕ) (hp : 0<p) (ha : a ≤ (big B m).length) (he : (big B m).length+3226 ≤ a+2*p) :
  ¬ (∀ i, a ≤ i → i<a+p → (big B m++(Z++big B n))[i]?=(big B m++(Z++big B n))[i+p]?) := by
  let l:=big B m;let r:=big B n;let w:=l++(Z++r)
@@ -4263,8 +3705,6 @@ theorem middlePZP (m n a p : ℕ) (hp : 0<p) (ha : a ≤ (big B m).length) (he :
 end MiddlePZP
 
 namespace AlignChunk
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem alignChunk (w : List ℕ) (start : ℕ → Prop) (a p x : ℕ)
  (ax : a ≤ x) (xe : x+3226 ≤ a+2*p) (origin : start x)
  (sq : ∀ i, a ≤ i → i < a+p → w[i]? = w[i+p]?)
@@ -4290,8 +3730,6 @@ end AlignChunk
 namespace AlignMarked
 open AlignChunk (alignChunk)
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem alignMarked (w : List ℕ) (start T : ℕ → Prop) (a p x : ℕ)
  (ax : a ≤ x) (xe : x+3226 ≤ a+2*p) (origin : start x)
  (tags : ∀ y, start y → T y ∧ T (y+1634))
@@ -4327,11 +3765,7 @@ def chain : List ℕ → List ℕ
 def starts : List ℕ → ℕ → Prop
  | [],y => y=0
  | n::ns,y => y=0 ∨ ∃ t, starts ns t ∧ y=Z.length+(big B n).length+t
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem tailFrom (ns) : ∃ v, chain ns=Z++v := by cases ns <;> simp [chain]
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem locChain (ns : List ℕ) (i) (h : AtTag (chain ns) i) :
  ∃ y, starts ns y ∧ (i=y ∨ i=y+1634) := by
  induction ns generalizing i with
@@ -4364,8 +3798,6 @@ open PositiveAlias (beforeLast after41)
 open MiddlePZP (tagAtBoth)
 open AlignMarked (alignMarked)
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem marksChain (ns : List ℕ) (y : ℕ) (hy : starts ns y) :
  (∀ j < 3226, (chain ns)[y+j]?=Z[j]?) ∧ (chain ns)[y+3267]? ≠ some 2 ∧ (∀ u, y=u+1 → (chain ns)[u]? ≠ some 2) := by
  have zl : Z.length=3226 := by decide
@@ -4400,8 +3832,6 @@ theorem marksChain (ns : List ℕ) (y : ℕ) (hy : starts ns y) :
        | succ v =>
          change (Z++(p++chain ns))[u]? ≠ some 2
          rw [List.getElem?_append_right (by omega),List.getElem?_append_right (by omega),show u-Z.length-p.length=v by omega];exact hl v rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem chainAlignment (ns : List ℕ) (a p x) (ax : a ≤ x) (xe : x+3226 ≤ a+2*p) (hx : starts ns x)
  (sq : ∀ i, a ≤ i → i < a+p → (chain ns)[i]?=(chain ns)[i+p]?) :
  ∃ y, starts ns y ∧ (y+p=x ∨ x+p=y) := by
@@ -4423,8 +3853,6 @@ open ChainAlignment (marksChain)
 open TagLocal (AtTag)
 open PositiveAlias (beforeLast)
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem beforeThree (ns : List ℕ) (x) (hx : starts ns (x+1)) : (chain ns)[x]? ≠ some 3 := by
  induction ns generalizing x with
  | nil => change x+1=0 at hx;omega
@@ -4441,8 +3869,6 @@ theorem beforeThree (ns : List ℕ) (x) (hx : starts ns (x+1)) : (chain ns)[x]? 
        rw [List.getElem?_append_right (by omega),List.getElem?_append_left (by omega),show x-Z.length=u.length-1 by omega,h];simp
      | succ t =>
        rw [List.getElem?_append_right (by omega),List.getElem?_append_right (by omega),show x-Z.length-u.length=t by omega];exact ih t ht
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem noThreeTag (ns : List ℕ) (i) (ht : AtTag (chain ns) (i+1)) : (chain ns)[i]? ≠ some 3 := by
  obtain ⟨y,hy,h|h⟩:=locChain ns (i+1) ht
  · exact beforeThree _ _ (h.symm ▸ hy)
@@ -4459,8 +3885,6 @@ open NoThreeTag (noThreeTag)
 open ChainAlignment (marksChain)
 open MiddlePZP (tagAtBoth)
 open ChainLoc (starts)
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem seedBound (y : List ℕ) (last : y[y.length-1]?=some 3) (ns : List ℕ)
  (a p : ℕ) (cross : a<y.length) (sq : ∀ i, a ≤ i → i < a+p → (y++chain ns)[i]?=(y++chain ns)[i+p]?) : a+2*p ≤ 2*y.length+16 := by
  by_contra! bad
@@ -4485,22 +3909,12 @@ def t571x := W1251.word
 def target := t226x ++ t460x ++ t571x
 def rep := W1253
 def M0 := 0x111515144545444544115151445454445441514454545114545454511515111510454545115151115115151445454511151114454544454445445454445444544515144545444544545451151511151045454511515111510545115151445151515144545444544115151445454445445454511515111511151151511151115114545115151115115151445454445441151514454544454415144545451145454545115151115104545451151511151151151514454544454445445454445444544515144545444544545451151511151045454511515111510545115151445151515144545444544115151445454445445454511515288a8a8a22a2a291288a8a225115168894454589444a4444a22a2d11288a8a22511515144545452251151444a22a2d11288a8b128894888944545a22511514511288a8a8a22a2a291288a8a225115168894454589444a4444a22a2d11288a8a225112a2a511515144545452251151444a22a2d11288a8b128894888944545a2251151444a22a2a288a8a8a44a22a288944545a22511516251129111288a8b444a22a28a22511515144545452251151444a22a2d11288a8b128894888944545a2251151444a225115151445454a22a2a288a8a8a44a22a288944545a22511516251129111288a8b444a22a288944545451151514894454511288a8b444a22a2c4a2252222511516889445451444a22a2a288a8a8a44a22a288944545a22511516251129111288a8b444a22a2889444a8a944545451151514894454511288a8b444a22a2c4a22522225115168894454511288a8a8a22a2a291288a8a225115168894454589444a4444a22a2d11288a8a288944545451151514894454511288a8b444a22a2c4a2252222511516889445451128894545115151446a2a511515144545452251151444a22a2d11288a8b128894888944545a2251151444a22a2a288a8a8a44a22a288944545a22511516251129111288a8b444a22a28a22511515144545452251151444a22a2d11288a8b128894888944545a2251151444a225454a22a2a288a8a8a44a22a288944545a22511516251129111288a8b444a22a288944545451151514894454511288a8b444a22a2c4a2252222511516889445451444a22a2a288a8a8a44a22a288944545a22511516251129111288a8b444a2222a222d11288a8b444a2222a2228a22511515144545452251151444a22a2d11288a8b128894888944545a22511514511288a8a8a22a2a291288a8a225115168894454589444a4444a22a2d1128888a888b444a22a2d1128888a888a225112a2a511515144545452251151444a22a2d11288a8b128894888944545a2251151444a22a2a288a8a8a44a22a288944545a22511516251129111288a8b444a22a28a22511515144545452251151444a22a2d11288a8b128894888944545a2251151444a225454a22a2a288a8a8a44a22a288944545a22511516251129111288a8b444a22a288944545451151514894454511288a8b444a22a2c4a2252222511516889445451444a22a2a288a8a8a44a22a288944545a22511516251129111288a8b444a2222a222d11288a8b444a2222a2228a22511515144545452251151444a22a2d11288a8b128894888944545a22511514511288a8a8a22a2a291288a8a225115168894454589444a4444a22a2d1128888a888b444a22a2d1128888a888a225115168894454589444a4444a22a2d11288a8a288944545451151514894454511288a8b444a22a2c4a2252222511516889445451444a22a2a288a8a8a44a225
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem b0 : rep.bits 0=M0 := by decide
 def M1 := 0x411444514511011104514445145110111044451451114511145111451444044411451114514440444114445145111404440451451010110111011101011011101444514511011104511145144404441145111451444044411114514445144451444514511011104514445145110111045111451440404404440444040440444051114514440444114445145110111045144451451101110444514511145111451114514440444114511145144404441145144451451010110111011101011011101444514511011104511145144404441145111451444044411114514445144451444514511011104514445145110111045111451444528a2228a2888a4452223488a4444522291112229111291148888a4452223488a514445145111488a444691148888a44522224452222522291111488a44468a44528a2228a2888a4452223488a4444522291112229111291148888a4452223488a448888a514445145111488a444691148888a44522224452222522291111488a44469114a2888a28a2229114888d22291111488a444488a4444a445222229114888d1488a514445145111488a444691148888a44522224452222522291111488a444691148945144451451114a2888a28a2229114888d22291111488a444488a4444a445222229114888d22294511145144452229111a44522222911488891148889488a444452229111a29114a2888a28a2229114888d22291111488a444488a4444a445222229114888d222912222294511145144452229111a44522222911488891148889488a444452229111a44528a2228a2888a4452223488a4444522291112229111291148888a44522234522294511145144452229111a44522222911488891148889488a444452229111a4452251114514445148888a514445145111488a444691148888a44522224452222522291111488a44469114a2888a28a2229114888d22291111488a444488a4444a445222229114888d1488a514445145111488a444691148888a44522224452222522291111488a444691148911114a2888a28a2229114888d22291111488a444488a4444a445222229114888d22294511145144452229111a44522222911488891148889488a444452229111a29114a2888a28a2229114888d22291111488a444488a4444a44522222911480888088a4452222291148088808d1488a514445145111488a444691148888a44522224452222522291111488a44468a44528a2228a2888a4452223488a4444522291112229111291148888a44520222022291148888a44520222023488a448888a514445145111488a444691148888a44522224452222522291111488a44469114a2888a28a2229114888d22291111488a444488a4444a445222229114888d1488a514445145111488a444691148888a44522224452222522291111488a444691148911114a2888a28a2229114888d22291111488a444488a4444a445222229114888d22294511145144452229111a44522222911488891148889488a444452229111a29114a2888a28a2229114888d22291111488a444488a4444a44522222911480888088a4452222291148088808d1488a514445145111488a444691148888a44522224452222522291111488a44468a44528a2228a2888a4452223488a4444522291112229111291148888a44520222022291148888a44520222023488a4444522291112229111291148888a44522234522294511145144452229111a44522222911488891148889488a444452229111a29114a2888a28a222911488
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem b1 : rep.bits 1=M1 := by decide
 def M2 := 0x40000000000100010000000000001000100000000000000000000000000400040000000000004000400000000000040004000000101001000100010100100010000000000100010000000000040004000000000000400040000000000000000000000000100010000000000001000100000000004040040004000404004000400000000004000400000000001000100000000000010001000000000000000000000000004000400000000000040004000000000000101001000100010100100010000000000100010000000000040004000000000000400040000000000000000000000000100010000000000001000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000800000000000000008000800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020002000000000000000020002000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000800080000000000000000800080000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002000200000000000000002000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem b2 : rep.bits 2=M2 := by decide
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem sizeEq : rep.size = 10370 := by decide
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 def tst := period M0 M1 M2 10370
 theorem p0 : ∀ j, 0≤j → j<96 → tst j := chunkPass tst 0 96 (by decide)
 theorem p96 : ∀ j, 96≤j → j<192 → tst j := chunkPass tst 96 96 (by decide)
@@ -4558,21 +3972,13 @@ theorem p4992 : ∀ j, 4992≤j → j<5088 → tst j := chunkPass tst 4992 96 (b
 theorem p5088 : ∀ j, 5088≤j → j<5184 → tst j := chunkPass tst 5088 96 (by decide)
 theorem p5184 : ∀ j, 5184≤j → j<5185 → tst j := chunkPass tst 5184 1 (by decide)
 theorem allOK : ∀ j, 0≤j → j<5185 → tst j := (chunkJoin (chunkJoin (chunkJoin (chunkJoin (chunkJoin (chunkJoin p0 p96) (chunkJoin p192 p288)) (chunkJoin (chunkJoin p384 p480) (chunkJoin p576 p672))) (chunkJoin (chunkJoin (chunkJoin p768 p864) (chunkJoin p960 p1056)) (chunkJoin (chunkJoin p1152 p1248) (chunkJoin p1344 p1440)))) (chunkJoin (chunkJoin (chunkJoin (chunkJoin p1536 p1632) (chunkJoin p1728 p1824)) (chunkJoin (chunkJoin p1920 p2016) (chunkJoin p2112 p2208))) (chunkJoin (chunkJoin (chunkJoin p2304 p2400) (chunkJoin p2496 p2592)) (chunkJoin (chunkJoin p2688 p2784) (chunkJoin p2880 p2976))))) (chunkJoin (chunkJoin (chunkJoin (chunkJoin (chunkJoin p3072 p3168) (chunkJoin p3264 p3360)) (chunkJoin (chunkJoin p3456 p3552) (chunkJoin p3648 p3744))) (chunkJoin (chunkJoin (chunkJoin p3840 p3936) (chunkJoin p4032 p4128)) (chunkJoin (chunkJoin p4224 p4320) (chunkJoin p4416 p4512)))) (chunkJoin (chunkJoin (chunkJoin p4608 p4704) (chunkJoin p4800 p4896)) (chunkJoin (chunkJoin p4992 p5088) p5184))))
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem cert : NoSq target := by
  change NoSq rep.word
  apply finite_sound;intro p hp hb
  simp only [bitEq,sized,sizeEq,b0,b1,b2] at *
  exact periodRepair hp (allOK (p-1) (by omega) (by omega))
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem t226xl : t226x.length = 5177 := by decide
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem t460xl : t460x.length = 3226 := by decide
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem t571xl : t571x.length = 1967 := by decide
 end SeedShortCore
 
@@ -4649,22 +4055,12 @@ def t626x := t441x ++ t625x
 def target := t233x ++ t626x ++ t233x
 def rep := W913
 def M0 := 0x144545451151514894454511288a8b444a22a2c4a22522225115168894454511288a8a8a22a2a291288a8a225115168894454589444a4444a22a2d11288a8a288944545451151514894454511288a8b444a22a2c4a225222251151688944545112889515288a8a8a22a2a291288a8a225115168894454589444a4444a22a2d11288a8a22511515144545452251151444a22a2d11288a8b128894888944545a22511514511288a8a8a22a2a291288a8a225115168894454589444a4444a22a2d11288a8a22511288a8a8a22a2a511515144545452251151444a22a2d11288a8b128894888944545a2251151444a22a2a288a8a8a44a22a288944545a22511516251129111288a8b444a22a28a22511515144545452251151444a22a2d11288a8b128894888944545a2251151444a225454a22a2a288a8a8a44a22a288944545a22511516251129111288a8b444a22a288944545451151514894454511288a8b444a22a2c4a2252222511516889445451444a22a2a288a8a8a44a22a288944545a22511516251129111288a8b444a22a2889444a2a2a222a2a2a22288a8a888a888a88a8a888a888a88a2a288a8a888a88a8a8a22a2a222a208a8a8a22a2a222a20a8a22a2a288a2a2a2a288a8a888a8822a2a288a8a888a88a8a8a22a2a222a222a22a2a222a222a228a8a22a2a222a22a2a288a8a888a8822a2a288a8a888a882a288a8a8a228a8a8a8a22a2a222a208a8a8a22a2a222a22a22a2a288a8a888a888a88a8a888a888a88a2a288a8a888a88a8a8a22a2a222a208a8a8a22a2a222a20a8a22a2a288a2a2a2a288a8a888a8822a2a288a8a888a88a8a8a22a2a2888a888a22a2a222a222a22a2a222a222a228a8a22a2a222a22a2a288a8a888a8822a2a288a8a888a882a288a8a8a228a8a8a8a22a2a222a208a8a8a22a2a222a22a2a288a8a888a888a88a8a888a888a88a2a288a8a888a88a8a8a22a2a222a208a8a8a22a2a222a20a8a22a2a288a2a2a2a288a8a888a8822a2a288a8a888a88a88a8a8a22a2a222a222a22a2a222a222a228a8a22a2a222a22a2a288a8a888a8822a2a288a8a888a882a288a8a8a228a8a8a8a22a2a222a208a8a8a22a2a222a22a2a288a8a8a2a2a222a2a2a22288a8a888a888a88a8a888a888a88a2a288a8a888a88a8a8a22a2a222a208a8a8a22a2a222a20a8a22a2a288a2a2a2a288a8a888a8822a2a288a8a888a88a8a8a22a2a222a222a22a2a222a222a228a8a22a2a222a22a2a288a8a888a8822a2a288a8a888a882a288a8a8a228a8a8a8a22a2a222a208a8a8a22a2a222a22a22a2a288a8a888a888a88a8a888a888a88a2a288a8a888a88a8a8a22a2a222a208a8a8a22a2a222a20a8a22a2a288a2a2a2a288a8a888a8822a2a288a8a888a88a8a8a22a2a2888a888a22a2a222a222a22a2a222a222a228a8a22a2a222a22a2a288a8a888a8822a2a288a8a888a882a288a8a8a228a8a8a8a22a2a222a208a8a8a22a2a222a22a2a288a8a888a888a88a8a888a888a88a2a288a8a888a88a8a8a22a2a222a208a8a8a22a2a222a20a8a22a2a288a2a2a2a288a8a888a8822a2a288a8a888a88a88a8a8a22a2a222a222a22a2a222a222a228a8a22a2a222a22a2a288a8a888a8822a2a288a8a888a882a288a8a8a228a8a8a8a22a2a222a208a8a8a22a2a222a22a2a288a8a944545451151514894454511288a8b444a22a2c4a22522225115168894454511288a8a8a22a2a291288a8a225115168894454589444a4444a22a2d11288a8a288944545451151514894454511288a8b444a22a2c4a225222251151688944545112889515288a8a8a22a2a291288a8a225115168894454589444a4444a22a2d11288a8a22511515144545452251151444a22a2d11288a8b128894888944545a22511514511288a8a8a22a2a291288a8a225115168894454589444a4444a22a2d11288a8a22511288a8a8a22a2a511515144545452251151444a22a2d11288a8b128894888944545a2251151444a22a2a288a8a8a44a22a288944545a22511516251129111288a8b444a22a28a22511515144545452251151444a22a2d11288a8b128894888944545a2251151444a225454a22a2a288a8a8a44a22a288944545a22511516251129111288a8b444a22a288944545451151514894454511288a8b444a22a2c4a2252222511516889445451444a22a2a288a8a8a44a22a288944545a22511516251129111288a8b444a22a2889444a2
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem b0 : rep.bits 0=M0 := by decide
 def M1 := 0x2294511145144452229111a44522222911488891148889488a444452229111a44528a2228a2888a4452223488a4444522291112229111291148888a44522234522294511145144452229111a44522222911488891148889488a444452229111a445224444528a2228a2888a4452223488a4444522291112229111291148888a4452223488a514445145111488a444691148888a44522224452222522291111488a44468a44528a2228a2888a4452223488a4444522291112229111291148888a4452223488a44a28a2228a2888a514445145111488a444691148888a44522224452222522291111488a44469114a2888a28a2229114888d22291111488a444488a4444a445222229114888d1488a514445145111488a444691148888a44522224452222522291111488a444691148911114a2888a28a2229114888d22291111488a444488a4444a445222229114888d22294511145144452229111a44522222911488891148889488a444452229111a29114a2888a28a2229114888d22291111488a444488a4444a445222229114888d222912808880888088808a28a2020220222022202022022202888a28a22022208a2228a28880888228a2228a2888088822228a2888a2888a2888a28a22022208a2888a28a22022208a2228a28808088088808880808808880a2228a2888088822888a28a22022208a2888a28a2202220888a28a2228a2228a2228a28880888228a2228a28880888228a2888a28a2020220222022202022022202888a28a22022208a2228a28880888228a2228a2888088822228a2888a2888a2888a28a22022208a2888a28a22022208a2228a2888a02220228a28808088088808880808808880a2228a2888088822888a28a22022208a2888a28a2202220888a28a2228a2228a2228a28880888228a2228a2888088822888a28a2020220222022202022022202888a28a22022208a2228a28880888228a2228a2888088822228a2888a2888a2888a28a22022208a2888a28a22022208a28a2228a28808088088808880808808880a2228a2888088822888a28a22022208a2888a28a2202220888a28a2228a2228a2228a28880888228a2228a2888088822888a28a222808880888088808a28a2020220222022202022022202888a28a22022208a2228a28880888228a2228a2888088822228a2888a2888a2888a28a22022208a2888a28a22022208a2228a28808088088808880808808880a2228a2888088822888a28a22022208a2888a28a2202220888a28a2228a2228a2228a28880888228a2228a28880888228a2888a28a2020220222022202022022202888a28a22022208a2228a28880888228a2228a2888088822228a2888a2888a2888a28a22022208a2888a28a22022208a2228a2888a02220228a28808088088808880808808880a2228a2888088822888a28a22022208a2888a28a2202220888a28a2228a2228a2228a28880888228a2228a2888088822888a28a2020220222022202022022202888a28a22022208a2228a28880888228a2228a2888088822228a2888a2888a2888a28a22022208a2888a28a22022208a28a2228a28808088088808880808808880a2228a2888088822888a28a22022208a2888a28a2202220888a28a2228a2228a2228a28880888228a2228a2888088822888a28a22294511145144452229111a44522222911488891148889488a444452229111a44528a2228a2888a4452223488a4444522291112229111291148888a44522234522294511145144452229111a44522222911488891148889488a444452229111a445224444528a2228a2888a4452223488a4444522291112229111291148888a4452223488a514445145111488a444691148888a44522224452222522291111488a44468a44528a2228a2888a4452223488a4444522291112229111291148888a4452223488a44a28a2228a2888a514445145111488a444691148888a44522224452222522291111488a44469114a2888a28a2229114888d22291111488a444488a4444a445222229114888d1488a514445145111488a444691148888a44522224452222522291111488a444691148911114a2888a28a2229114888d22291111488a444488a4444a445222229114888d22294511145144452229111a44522222911488891148889488a444452229111a29114a2888a28a2229114888d22291111488a444488a4444a445222229114888d2229128
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem b1 : rep.bits 1=M1 := by decide
 def M2 := 0x800080008000800000020200200020002020020002000000000020002000000000008000800000000000080008000000000000000000000000020002000000000000200020000000000808008000800080800800080000000000800080000000000200020000000000002000200000000000000000000000000800080000000000008000800000000000020200200020002020020002000000000020002000000000008000800000000000080008000000000000000000000000020002000000000000200020000000000002000200000008080080008000808008000800000000008000800000000002000200000000000020002000000000000000000000000008000800000000000080008000000000202002000200020200200020000000000200020000000000080008000000000000800080000000000000000000000000200020000000000002000200000000000008080080008000808008000800000000008000800000000002000200000000000020002000000000000000000000000008000800000000000080008000000000000800080008000800000020200200020002020020002000000000020002000000000008000800000000000080008000000000000000000000000020002000000000000200020000000000808008000800080800800080000000000800080000000000200020000000000002000200000000000000000000000000800080000000000008000800000000000020200200020002020020002000000000020002000000000008000800000000000080008000000000000000000000000020002000000000000200020000000000002000200000008080080008000808008000800000000008000800000000002000200000000000020002000000000000000000000000008000800000000000080008000000000202002000200020200200020000000000200020000000000080008000000000000800080000000000000000000000000200020000000000002000200000000000008080080008000808008000800000000008000800000000002000200000000000020002000000000000000000000000008000800000000000080008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem b2 : rep.bits 2=M2 := by decide
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem sizeEq : rep.size = 12898 := by decide
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 def tst := period M0 M1 M2 12898
 theorem p0 : ∀ j, 0≤j → j<96 → tst j := chunkPass tst 0 96 (by decide)
 theorem p96 : ∀ j, 96≤j → j<192 → tst j := chunkPass tst 96 96 (by decide)
@@ -4735,8 +4131,6 @@ theorem p6240 : ∀ j, 6240≤j → j<6336 → tst j := chunkPass tst 6240 96 (b
 theorem p6336 : ∀ j, 6336≤j → j<6432 → tst j := chunkPass tst 6336 96 (by decide)
 theorem p6432 : ∀ j, 6432≤j → j<6449 → tst j := chunkPass tst 6432 17 (by decide)
 theorem allOK : ∀ j, 0≤j → j<6449 → tst j := (chunkJoin (chunkJoin (chunkJoin (chunkJoin (chunkJoin (chunkJoin (chunkJoin p0 p96) (chunkJoin p192 p288)) (chunkJoin (chunkJoin p384 p480) (chunkJoin p576 p672))) (chunkJoin (chunkJoin (chunkJoin p768 p864) (chunkJoin p960 p1056)) (chunkJoin (chunkJoin p1152 p1248) (chunkJoin p1344 p1440)))) (chunkJoin (chunkJoin (chunkJoin (chunkJoin p1536 p1632) (chunkJoin p1728 p1824)) (chunkJoin (chunkJoin p1920 p2016) (chunkJoin p2112 p2208))) (chunkJoin (chunkJoin (chunkJoin p2304 p2400) (chunkJoin p2496 p2592)) (chunkJoin (chunkJoin p2688 p2784) (chunkJoin p2880 p2976))))) (chunkJoin (chunkJoin (chunkJoin (chunkJoin (chunkJoin p3072 p3168) (chunkJoin p3264 p3360)) (chunkJoin (chunkJoin p3456 p3552) (chunkJoin p3648 p3744))) (chunkJoin (chunkJoin (chunkJoin p3840 p3936) (chunkJoin p4032 p4128)) (chunkJoin (chunkJoin p4224 p4320) (chunkJoin p4416 p4512)))) (chunkJoin (chunkJoin (chunkJoin (chunkJoin p4608 p4704) (chunkJoin p4800 p4896)) (chunkJoin (chunkJoin p4992 p5088) (chunkJoin p5184 p5280))) (chunkJoin (chunkJoin (chunkJoin p5376 p5472) (chunkJoin p5568 p5664)) (chunkJoin (chunkJoin p5760 p5856) (chunkJoin p5952 p6048)))))) (chunkJoin (chunkJoin p6144 p6240) (chunkJoin p6336 p6432)))
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem cert : NoSq target := by
  change NoSq rep.word
  apply finite_sound;intro p hp hb
@@ -4751,112 +4145,62 @@ open UnitedLeft (Z B big pairs ruler center liftLast NoSq big_step lift_zero39)
 
 def slice1562 : List ℕ := [0, 3, 0, 1, 0, 2, 0, 1, 0, 4]
 def slice1572 : List ℕ := [0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0]
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem split1562 : t334x = slice1562 ++ slice1572 := rfl
 def slice1587 : List ℕ := [4]
 def slice1588 : List ℕ := [0, 1, 0, 2, 0, 3, 0, 1, 0, 2]
 def slice1598 : List ℕ := [0, 1, 0, 3, 0, 1, 0, 2, 0, 3, 0, 1, 0, 3]
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem split1587 : t335x = slice1587 ++ slice1588 ++ slice1598 := rfl
 def slice3148 : List ℕ := [0, 3, 0, 1, 0, 3, 0, 2, 0, 1, 0, 2, 0, 3, 0, 1, 0, 2, 0, 1, 0, 4]
 def slice3170 : List ℕ := [0, 1, 0]
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem split3148 : t431x = slice3148 ++ slice3170 := rfl
 def slice3173 : List ℕ := [2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0, 5]
 def slice3186 : List ℕ := [0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2]
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem split3173 : t433x = slice3173 ++ slice3186 := rfl
 def slice3198 : List ℕ := [0, 1, 0, 4, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0, 5]
 def slice3218 : List ℕ := [0, 1, 0, 2, 0]
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem split3198 : t434x = slice3198 ++ slice3218 := rfl
 def slice3223 : List ℕ := [3, 0, 1, 0, 2]
 def slice3228 : List ℕ := [0, 1, 0, 3, 0, 1, 0, 2, 0, 3, 0, 1, 0, 3, 0, 2, 0, 1, 0, 2, 0]
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem split3223 : t122x = slice3223 ++ slice3228 := rfl
 def slice4785 : List ℕ := [2, 0, 1, 0, 2, 0, 3, 0, 1, 0, 2, 0, 1, 0, 4]
 def slice4800 : List ℕ := [0, 1, 0, 2, 0, 1, 0, 3, 0, 1]
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem split4785 : t527x = slice4785 ++ slice4800 := rfl
 def slice4810 : List ℕ := [0, 2, 0, 1, 0, 4]
 def slice4816 : List ℕ := [0, 1, 0, 2, 0, 3, 0, 1, 0, 2]
 def slice4826 : List ℕ := [0, 1, 0, 3, 0, 1, 0, 2, 0]
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem split4810 : t528x = slice4810 ++ slice4816 ++ slice4826 := rfl
 def slice6396 : List ℕ := [0, 4]
 def slice6398 : List ℕ := [0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0, 5]
 def slice6414 : List ℕ := [0, 1, 0, 2, 0, 1, 0]
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem split6396 : t617x = slice6396 ++ slice6398 ++ slice6414 := rfl
 def range0 := t287x ++ t312x ++ t324x ++ t330x ++ t333x ++ slice1562
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem meaning0 : pairs B = range0 := rfl
 def range1 := slice1572 ++ slice1587
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem meaning1 : ruler 4 = range1 := rfl
 def range2 := slice1588
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem meaning2 : center = range2 := rfl
 def range3 := slice1598 ++ t391x ++ t417x ++ t425x ++ t430x ++ t370x ++ slice3148
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem meaning3 : pairs B = range3 := rfl
 def range4 := slice3170 ++ slice3173
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem meaning4 : liftLast (ruler 4) = range4 := rfl
 def range5 := slice3186 ++ slice3198
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem meaning5 : ruler 5 = range5 := rfl
 def range6 := slice3218 ++ slice3223
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem meaning6 : center = range6 := rfl
 def range7 := slice3228 ++ t442x ++ t444x ++ t451x ++ t461x ++ t488x ++ t512x ++ t519x ++ t524x ++ t526x ++ slice4785
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem meaning7 : pairs B = range7 := rfl
 def range8 := slice4800 ++ slice4810
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem meaning8 : ruler 4 = range8 := rfl
 def range9 := slice4816
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem meaning9 : center = range9 := rfl
 def range10 := slice4826 ++ t580x ++ t603x ++ t610x ++ t615x ++ t616x ++ slice6396
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem meaning10 : pairs B = range10 := rfl
 def range11 := slice6398
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem meaning11 : liftLast (ruler 4) = range11 := rfl
 def range12 := slice6414 ++ t618x
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem meaning12 : ruler 5 = range12 := rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem zword : Z = t233x := rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem assembled : t626x = range0 ++ range1 ++ range2 ++ range3 ++ range4 ++ range5 ++ range6 ++ range7 ++ range8 ++ range9 ++ range10 ++ range11 ++ range12 := by simp only [t626x, t441x, t341x, t340x, t339x, t338x, t337x, t336x, split1562, split1587, t440x, t439x, t438x, t437x, t436x, t432x, split3148, t435x, split3173, split3198, t625x, t534x, t489x, t462x, t452x, t445x, t443x, split3223, t533x, t532x, t531x, t530x, t529x, split4785, split4810, t624x, t623x, t622x, t621x, t620x, t619x, split6396, range0, range1, range2, range3, range4, range5, range6, range7, range8, range9, range10, range11, range12, List.append_assoc]
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem smallLocal1 : NoSq ((Z++big B 1)++Z) := by
   have e : ((Z++big B 1)++Z) = target := by
     rw [big_step,lift_zero39]
@@ -4871,22 +4215,12 @@ def t445x := W1414.word
 def target := t233x ++ t445x ++ t233x
 def rep := W1416
 def M0 := 0x144545451151514894454511288a8b444a22a2c4a22522225115168894454511288a8a8a22a2a291288a8a225115168894454589444a4444a22a2d11288a8a288944545451151514894454511288a8b444a22a2c4a225222251151688944545112889515288a8a8a22a2a291288a8a225115168894454589444a4444a22a2d11288a8a22511515144545452251151444a22a2d11288a8b128894888944545a22511514511288a8a8a22a2a291288a8a225115168894454589444a4444a22a2d11288a8a22511288a8a8a22a2a511515144545452251151444a22a2d11288a8b128894888944545a2251151444a22a2a288a8a8a44a22a288944545a22511516251129111288a8b444a22a28a22511515144545452251151444a22a2d11288a8b128894888944545a2251151444a225454a22a2a288a8a8a44a22a288944545a22511516251129111288a8b444a22a288944545451151514894454511288a8b444a22a2c4a2252222511516889445451444a22a2a288a8a8a44a22a288944545a22511516251129111288a8b444a22a2889444a222a22288a8a888a888a88a8a888a888a88a2a288a8a888a88a8a8a22a2a222a208a8a8a22a2a222a20a8a22a2a288a2a2a2a288a8a888a8822a2a288a8a888a88a8a8a22a2a222a222a22a2a222a222a228a8a22a2a222a22a2a288a8a888a8822a2a288a8a888a882a288a8a8a228a8a8a8a22a2a222a208a8a8a22a2a222a22a22a2a288a8a888a888a88a8a888a888a88a2a288a8a888a88a8a8a22a2a222a208a8a8a22a2a222a20a8a22a2a288a2a2a2a288a8a888a8822a2a288a8a888a88a8a8a22a2a2888a888a22a2a222a222a22a2a222a222a228a8a22a2a222a22a2a288a8a888a8822a2a288a8a888a882a288a8a8a228a8a8a8a22a2a222a208a8a8a22a2a222a22a2a288a8a888a888a88a8a888a888a88a2a288a8a888a88a8a8a22a2a222a208a8a8a22a2a222a20a8a22a2a288a2a2a2a288a8a888a8822a2a288a8a888a88a88a8a8a22a2a222a222a22a2a222a222a228a8a22a2a222a22a2a288a8a888a8822a2a288a8a888a882a288a8a8a228a8a8a8a22a2a222a208a8a8a22a2a222a22a2a288a8a944545451151514894454511288a8b444a22a2c4a22522225115168894454511288a8a8a22a2a291288a8a225115168894454589444a4444a22a2d11288a8a288944545451151514894454511288a8b444a22a2c4a225222251151688944545112889515288a8a8a22a2a291288a8a225115168894454589444a4444a22a2d11288a8a22511515144545452251151444a22a2d11288a8b128894888944545a22511514511288a8a8a22a2a291288a8a225115168894454589444a4444a22a2d11288a8a22511288a8a8a22a2a511515144545452251151444a22a2d11288a8b128894888944545a2251151444a22a2a288a8a8a44a22a288944545a22511516251129111288a8b444a22a28a22511515144545452251151444a22a2d11288a8b128894888944545a2251151444a225454a22a2a288a8a8a44a22a288944545a22511516251129111288a8b444a22a288944545451151514894454511288a8b444a22a2c4a2252222511516889445451444a22a2a288a8a8a44a22a288944545a22511516251129111288a8b444a22a2889444a2
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem b0 : rep.bits 0=M0 := by decide
 def M1 := 0x2294511145144452229111a44522222911488891148889488a444452229111a44528a2228a2888a4452223488a4444522291112229111291148888a44522234522294511145144452229111a44522222911488891148889488a444452229111a445224444528a2228a2888a4452223488a4444522291112229111291148888a4452223488a514445145111488a444691148888a44522224452222522291111488a44468a44528a2228a2888a4452223488a4444522291112229111291148888a4452223488a44a28a2228a2888a514445145111488a444691148888a44522224452222522291111488a44469114a2888a28a2229114888d22291111488a444488a4444a445222229114888d1488a514445145111488a444691148888a44522224452222522291111488a444691148911114a2888a28a2229114888d22291111488a444488a4444a445222229114888d22294511145144452229111a44522222911488891148889488a444452229111a29114a2888a28a2229114888d22291111488a444488a4444a445222229114888d2229128088808a28a2020220222022202022022202888a28a22022208a2228a28880888228a2228a2888088822228a2888a2888a2888a28a22022208a2888a28a22022208a2228a28808088088808880808808880a2228a2888088822888a28a22022208a2888a28a2202220888a28a2228a2228a2228a28880888228a2228a28880888228a2888a28a2020220222022202022022202888a28a22022208a2228a28880888228a2228a2888088822228a2888a2888a2888a28a22022208a2888a28a22022208a2228a2888a02220228a28808088088808880808808880a2228a2888088822888a28a22022208a2888a28a2202220888a28a2228a2228a2228a28880888228a2228a2888088822888a28a2020220222022202022022202888a28a22022208a2228a28880888228a2228a2888088822228a2888a2888a2888a28a22022208a2888a28a22022208a28a2228a28808088088808880808808880a2228a2888088822888a28a22022208a2888a28a2202220888a28a2228a2228a2228a28880888228a2228a2888088822888a28a22294511145144452229111a44522222911488891148889488a444452229111a44528a2228a2888a4452223488a4444522291112229111291148888a44522234522294511145144452229111a44522222911488891148889488a444452229111a445224444528a2228a2888a4452223488a4444522291112229111291148888a4452223488a514445145111488a444691148888a44522224452222522291111488a44468a44528a2228a2888a4452223488a4444522291112229111291148888a4452223488a44a28a2228a2888a514445145111488a444691148888a44522224452222522291111488a44469114a2888a28a2229114888d22291111488a444488a4444a445222229114888d1488a514445145111488a444691148888a44522224452222522291111488a444691148911114a2888a28a2229114888d22291111488a444488a4444a445222229114888d22294511145144452229111a44522222911488891148889488a444452229111a29114a2888a28a2229114888d22291111488a444488a4444a445222229114888d2229128
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem b1 : rep.bits 1=M1 := by decide
 def M2 := 0x8000800000020200200020002020020002000000000020002000000000008000800000000000080008000000000000000000000000020002000000000000200020000000000808008000800080800800080000000000800080000000000200020000000000002000200000000000000000000000000800080000000000008000800000000000020200200020002020020002000000000020002000000000008000800000000000080008000000000000000000000000020002000000000000200020000000000002000200000008080080008000808008000800000000008000800000000002000200000000000020002000000000000000000000000008000800000000000080008000000000202002000200020200200020000000000200020000000000080008000000000000800080000000000000000000000000200020000000000002000200000000000008080080008000808008000800000000008000800000000002000200000000000020002000000000000000000000000008000800000000000080008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem b2 : rep.bits 2=M2 := by decide
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem sizeEq : rep.size = 9638 := by decide
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 def tst := period M0 M1 M2 9638
 theorem p0 : ∀ j, 0≤j → j<96 → tst j := chunkPass tst 0 96 (by decide)
 theorem p96 : ∀ j, 96≤j → j<192 → tst j := chunkPass tst 96 96 (by decide)
@@ -4940,8 +4274,6 @@ theorem p4608 : ∀ j, 4608≤j → j<4704 → tst j := chunkPass tst 4608 96 (b
 theorem p4704 : ∀ j, 4704≤j → j<4800 → tst j := chunkPass tst 4704 96 (by decide)
 theorem p4800 : ∀ j, 4800≤j → j<4819 → tst j := chunkPass tst 4800 19 (by decide)
 theorem allOK : ∀ j, 0≤j → j<4819 → tst j := (chunkJoin (chunkJoin (chunkJoin (chunkJoin (chunkJoin (chunkJoin p0 p96) (chunkJoin p192 p288)) (chunkJoin (chunkJoin p384 p480) (chunkJoin p576 p672))) (chunkJoin (chunkJoin (chunkJoin p768 p864) (chunkJoin p960 p1056)) (chunkJoin (chunkJoin p1152 p1248) (chunkJoin p1344 p1440)))) (chunkJoin (chunkJoin (chunkJoin (chunkJoin p1536 p1632) (chunkJoin p1728 p1824)) (chunkJoin (chunkJoin p1920 p2016) (chunkJoin p2112 p2208))) (chunkJoin (chunkJoin (chunkJoin p2304 p2400) (chunkJoin p2496 p2592)) (chunkJoin (chunkJoin p2688 p2784) (chunkJoin p2880 p2976))))) (chunkJoin (chunkJoin (chunkJoin (chunkJoin (chunkJoin p3072 p3168) (chunkJoin p3264 p3360)) (chunkJoin (chunkJoin p3456 p3552) (chunkJoin p3648 p3744))) (chunkJoin (chunkJoin (chunkJoin p3840 p3936) (chunkJoin p4032 p4128)) (chunkJoin (chunkJoin p4224 p4320) (chunkJoin p4416 p4512)))) (chunkJoin (chunkJoin p4608 p4704) p4800)))
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem cert : NoSq target := by
  change NoSq rep.word
  apply finite_sound;intro p hp hb
@@ -4950,8 +4282,6 @@ theorem cert : NoSq target := by
 
 open UnitedLeft (NoSq Z B big)
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem smallLocal0 : NoSq ((Z++big B 0)++Z) := by
  have e : ((Z++big B 0)++Z) = target := by rfl
  rw [e];exact cert
@@ -4960,13 +4290,9 @@ end SmallLocal0
 namespace PrefixMismatch
 open UnitedLeft (Z B big big_step stable39 pk_pairs pk_code liftLast center ruler)
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem Bbound (x) (hx : x ∈ B) : x ≤ 3 := by
  have hb : B.all (· ≤ 3) := by decide
  exact of_decide_eq_true (List.all_eq_true.mp hb x hx)
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem largerMismatch (n k : ℕ) : ∃ j, j<(big B n).length ∧ j<(big B (n+1+k)).length ∧
  (big B n)[j]? ≠ (big B (n+1+k))[j]? := by
  obtain ⟨t,ht,_⟩ := pk_pairs (pk_code Bbound n)
@@ -4986,35 +4312,25 @@ open UnitedLeft (Z B big)
 open PositiveAlias (beforeLast)
 open PrefixMismatch (largerMismatch)
 def D (n : ℕ) := Z ++ big B n
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem posBig (n : ℕ) : 0 < (big B n).length := by
  have h:=beforeLast n
  by_contra! bad
  rw [List.getElem?_eq_none (by omega)] at h; contradiction
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem endD (n : ℕ) : (D n)[(D n).length-1]?=some (n+4) := by
  have h:=posBig n
  simp only [D,List.length_append]
  rw [List.getElem?_append_right (by omega),show Z.length+(big B n).length-1-Z.length=(big B n).length-1 by omega,beforeLast]
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem symMis (m n : ℕ) (ne : m ≠ n) : ∃ j, j<(big B m).length ∧ j<(big B n).length ∧ (big B m)[j]? ≠ (big B n)[j]? := by
  rcases lt_or_gt_of_ne ne with h|h
  · obtain ⟨k,hk⟩ : ∃ k, n=m+1+k := ⟨n-(m+1),by omega⟩;subst n;exact largerMismatch _ _
  · obtain ⟨k,hk⟩ : ∃ k, m=n+1+k := ⟨m-(n+1),by omega⟩;subst m
    obtain ⟨j,h₁,h₂,h₃⟩:=largerMismatch n k;exact ⟨j,h₂,h₁,Ne.symm h₃⟩
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem prefixD (m n : ℕ) (v w : List ℕ) (eq : D m ++ v = D n ++ w) : m=n := by
  by_contra ne
  obtain ⟨j,hj,hk,bad⟩:=symMis _ _ ne
  simp [D,List.append_assoc] at eq
  have e:=congrArg (fun t : List ℕ => t[j]?) eq
  exact bad (by simpa only [List.getElem?_append_left hj,List.getElem?_append_left hk] using e)
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem suffixD (m n : ℕ) (v w : List ℕ) (eq : v ++ D m = w ++ D n) : m=n := by
  have len:=congrArg List.length eq
  simp only [List.length_append] at len
@@ -5030,17 +4346,11 @@ namespace DecodeRev
 open EndpointD (D posBig endD prefixD)
 open UnitedLeft (Z)
 def enc (u : List ℕ) := u.flatMap D
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem dpos (n) : 0<(D n).length := by simp [D];have := posBig n;omega
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem revHead (n) : (D n).reverse[0]?=some (n+4) := by
  rw [List.getElem?_reverse (by have := dpos n;omega)];simpa using endD n
 def revEnc (u : List ℕ) := u.flatMap (fun n => (D n).reverse)
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem peelRev (u l : List ℕ) (k : ℕ) (h : (revEnc u).take k = (revEnc l).take k)
  (cover : ∀ a n b, u=a++n::b → (revEnc a).length<k) : u <+: l := by
  induction u generalizing l k with
@@ -5068,14 +4378,8 @@ namespace DecodeCut
 open EndpointD (D symMis posBig)
 open DecodeRev (enc revEnc peelRev dpos)
 open UnitedLeft (Z B big)
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem revId (u : List ℕ) : revEnc u.reverse=(enc u).reverse := by simp [revEnc,enc,List.reverse_flatMap,Function.comp_def]
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem enc_app (u v : List ℕ) : enc (u++v)=enc u++enc v := by simp [enc]
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem decodeCut (u l r : List ℕ) (d k : ℕ) (len : d+k=(enc u).length)
  (right : (enc u).take d=(enc r++Z).take d)
  (left : (revEnc u.reverse).take k=(revEnc l.reverse).take k) :
@@ -5135,8 +4439,6 @@ namespace SourceSquare
 open DecodeCut (decodeCut)
 open DecodeRev (enc revEnc)
 open UnitedLeft (Z)
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem sourceSquare (u l r : List ℕ) (hu : u ≠ []) (d k : ℕ) (len : d+k=(enc u).length)
  (right : (enc u).take d=(enc r++Z).take d)
  (left : (revEnc u.reverse).take k=(revEnc l.reverse).take k) :
@@ -5158,8 +4460,6 @@ open MiddlePZP (tagAtBoth)
 open AlignMarked (alignMarked)
 open ChainAlignment (marksChain)
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem alignBounds (w : List ℕ) (start : ℕ → Prop) (a p x : ℕ)
  (ax : a ≤ x) (xe : x+3226 ≤ a+2*p) (origin : start x)
  (sq : ∀ i, a ≤ i → i < a+p → w[i]? = w[i+p]?)
@@ -5176,8 +4476,6 @@ theorem alignBounds (w : List ℕ) (start : ℕ → Prop) (a p x : ℕ)
    obtain ⟨v,hv,ev⟩:=second _ he'
    exact ⟨v,hv,by rwa [show v+p=x by omega],by omega,Or.inr (by omega),by omega⟩
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem markedBounds (w : List ℕ) (start T : ℕ → Prop) (a p x : ℕ)
  (ax : a ≤ x) (xe : x+3226 ≤ a+2*p) (origin : start x)
  (tags : ∀ y, start y → T y ∧ T (y+1634))
@@ -5202,8 +4500,6 @@ theorem markedBounds (w : List ℕ) (start T : ℕ → Prop) (a p x : ℕ)
    · exfalso;apply pre t (h.symm ▸ hy)
      have e:=eq 0 (by decide);simp only [Nat.add_zero,mid x origin] at e;exact e.symm
    · exact ⟨y,hy,by omega⟩
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem chainBounds (ns : List ℕ) (a p x) (ax : a ≤ x) (xe : x+3226 ≤ a+2*p) (hx : starts ns x)
  (sq : ∀ i, a ≤ i → i < a+p → (chain ns)[i]?=(chain ns)[i+p]?) :
  ∃ z, starts ns z ∧ starts ns (z+p) ∧ z ≤ a+p ∧ (a ≤ z ∨ a ≤ z+3226) ∧ a ≤ z+p := by
@@ -5222,8 +4518,6 @@ namespace NormalizedCuts
 open ChainLoc (starts chain)
 open ChainAlignment (marksChain)
 open ChainBounds (chainBounds)
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem normalizedCuts (ns : List ℕ) (a p x) (ax : a  ≤  x) (xe : x+3226  ≤  a+2*p) (hx : starts ns x)
  (sq : ∀ i, a  ≤  i → i < a+p → (chain ns)[i]?=(chain ns)[i+p]?) :
  ∃ (s z : ℕ), s ≤ a ∧ s ≤ z ∧ z ≤ s+p ∧ starts ns z ∧ starts ns (z+p) ∧
@@ -5247,14 +4541,10 @@ open EndpointD (D)
 open DecodeRev (enc)
 open DecodeCut (enc_app)
 open UnitedLeft (Z B big)
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem chainEnc (ns : List ℕ) : chain ns=enc ns++Z := by
  induction ns with
  | nil => rfl
  | cons n ns ih => simp [chain,enc,List.flatMap_cons,D,ih,List.append_assoc]
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem cutsSplit (ns : List ℕ) (x y : ℕ) (lt : x < y) (hx : starts ns x) (hy : starts ns y) :
  ∃ l u r, ns=l++u++r ∧ x=(enc l).length ∧ y=x+(enc u).length := by
  have one (v : List ℕ) (z : ℕ) (hz : starts v z) : ∃ pre post, v=pre++post ∧ z=(enc pre).length := by
@@ -5284,8 +4574,6 @@ open DecodeCut (revId enc_app)
 open SourceSquare (sourceSquare)
 open ChainLoc (starts chain)
 open UnitedLeft (Z)
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem fullZSource (ns : List ℕ) (a p x : ℕ) (hp : 0<p) (ax : a ≤ x) (xe : x+3226 ≤ a+2*p) (hx : starts ns x)
  (sq : ∀ i, a ≤ i → i < a+p → (chain ns)[i]?=(chain ns)[i+p]?) :
  ∃ pre v post, v ≠ [] ∧ ns=pre++v++v++post := by
@@ -5321,8 +4609,6 @@ end FullZSource
 namespace HalfEight40
 open UnitedLeft (NoSq liftLast big B ruler Z baseD bd37 allRaised37 frontD stepTwo37 center noSq_prefix suffix38)
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem halfEight40 (n : ℕ) : NoSq ((liftLast (big B n) ++ ruler (n+5)) ++ Z.take 8) := by
  have eb : B = baseD := rfl
  rw [eb,bd37]
@@ -5342,8 +4628,6 @@ namespace FullEight40
 open UnitedLeft (NoSq liftLast big B ruler Z baseD bd37 allRaised37 frontD center TopEnd top_only last_cat_at unraisedSucc38 pk_pairs pk_code top_ruler ruler_le38 big_step)
 open HalfEight40 (halfEight40)
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem short40 {A B t : List ℕ} {m : ℕ} (ta : TopEnd A m) (tb : TopEnd B m)
  (len : B.length ≤ A.length) (hm : m ∉ center) (ht : m ∉ t) (tl : t.length<10)
  (hw : NoSq (((A++B)++center)++(A++B))) (hs : NoSq ((A++B)++t)) : NoSq ((((A++B)++center)++(A++B))++t) := by
@@ -5384,8 +4668,6 @@ theorem short40 {A B t : List ℕ} {m : ℕ} (ta : TopEnd A m) (tb : TopEnd B m)
  by_cases x : j-U.length<A.length
  · rw [List.getElem?_append_left x] at e;have := top_only ta e;omega
  · rw [List.getElem?_append_right (by omega)] at e;have := top_only tb e;omega
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem fullEight40 (n : ℕ) : NoSq (big B (n+1) ++ Z.take 8) := by
  have eB : B = frontD ++ [1,2,0,1,0,3] := (show B=baseD from rfl).trans bd37
  have hB : ∀ x ∈ frontD ++ [1,2,0,1,0,3], x ≤ 3 := by
@@ -5411,8 +4693,6 @@ namespace EveryRight40
 open UnitedLeft (NoSq big B Z D everyLeft noSq_prefix big_step last_cat_at top_ruler grounded39)
 open FullEight40 (fullEight40)
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem right40 {w z : List ℕ} {m : ℕ} (tailm : w[w.length-1]?=some m) (absent : m ∉ z)
  (sfz : NoSq z) (small : NoSq (w++z.take 8)) (ground : ∀ j, w[j]?=some 1 → w[j+1]?≠some 2)
  (one : z[7]?=some 1) (two : z[8]?=some 2) : NoSq (w++z) := by
@@ -5439,8 +4719,6 @@ theorem right40 {w z : List ℕ} {m : ℕ} (tailm : w[w.length-1]?=some m) (abse
    rw [List.getElem?_append_left (by omega),List.getElem?_append_right (by omega),show w.length+j-p+p-w.length=j by omega] at e;exact e
  apply ground _ ((eq 7 (Or.inl rfl)).trans one)
  rw [show w.length+7-p+1=w.length+8-p by omega];exact (eq 8 (Or.inr rfl)).trans two
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem everyRight (n : ℕ) : NoSq (big B (n+1) ++ Z) := by
  apply right40 (m:=n+5) _ _ (noSq_prefix (everyLeft 0)) (fullEight40 n) (grounded39 _) (by decide) (by decide)
  · rw [big_step]; simp only [← List.append_assoc];exact last_cat_at (top_ruler _)
@@ -5451,8 +4729,6 @@ end EveryRight40
 
 namespace Span33
 open UnitedLeft (NoSq center)
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem span33 {Z H : List ℕ} (w : List ℕ) (ew : w = (H++center)++H)
  (long : 4*Z.length < w.length) (left : NoSq (Z++w)) (right : NoSq (w++Z))
  (ground : ∀ j, w[j]?=some 1 → w[j+1]?≠some 2)
@@ -5509,8 +4785,6 @@ open UnitedLeft (NoSq Z big B center ruler liftLast lift_len38 big_step everyLef
 open EveryRight40 (everyRight)
 open Span33 (span33)
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem doubleSeam33 (n : ℕ) : NoSq ((Z ++ big B (2+n)) ++ Z) := by
  have long : 4*Z.length < (big B (2+n)).length := by
    induction n with
@@ -5535,8 +4809,6 @@ open ChainLoc (starts chain tailFrom)
 open UnitedLeft (Z B big NoSq)
 
 open FullZSource (fullZSource)
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem localOrFull (ns : List ℕ) (localOK : ∀ n∈ns, NoSq ((Z++big B n)++Z)) (zok : NoSq Z)
  (a p : ℕ) (hp : 0<p) (hb : a+2*p ≤ (chain ns).length)
  (sq : ∀ i, a ≤ i → i < a+p → (chain ns)[i]?=(chain ns)[i+p]?) :
@@ -5559,8 +4831,6 @@ theorem localOrFull (ns : List ℕ) (localOK : ∀ n∈ns, NoSq ((Z++big B n)++Z
          rw [w,List.getElem?_append_right (by omega),List.getElem?_append_right (by omega),show u.length+i-u.length=i by omega,show u.length+i+p-u.length=i+p by omega] at h;exact h
        obtain ⟨x,hx,ax,xe⟩:=ih (fun m hm => localOK m (by simp [hm])) (a-u.length) b e
        exact ⟨u.length+x,Or.inr ⟨x,hx,by simp [u]⟩,by omega,by omega⟩
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem chainSafe (ns : List ℕ) (localOK : ∀ n∈ns, NoSq ((Z++big B n)++Z)) (zok : NoSq Z)
  (source : ∀ pre v post : List ℕ, v≠[] → ns≠pre++v++v++post) : NoSq (chain ns) := by
  intro a p hp hb sq
@@ -5575,8 +4845,6 @@ open UnitedLeft (NoSq ruler ruler_safe Z big B noSq_prefix)
 open DoubleSeam33 (doubleSeam33)
 open ChainSafe (chainSafe)
 open ChainLoc (chain)
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem noFactorSq {ns : List ℕ} (h : NoSq ns) (pre v post : List ℕ) (hne : v≠[]) : ns ≠ pre++v++v++post := by
  rintro rfl
  have pos : 0<v.length := List.length_pos_iff.mpr hne
@@ -5584,8 +4852,6 @@ theorem noFactorSq {ns : List ℕ} (h : NoSq ns) (pre v post : List ℕ) (hne : 
  intro i hi ie
  simp only [List.append_assoc,List.getElem?_append_right (show pre.length ≤ i by omega),List.getElem?_append_right (show pre.length ≤ i+v.length by omega)]
  rw [List.getElem?_append_left (by omega),List.getElem?_append_right (by omega),List.getElem?_append_left (by omega),show i+v.length-pre.length-v.length=i-pre.length by omega]
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem rulerChain (k : ℕ) (small₀ : NoSq ((Z++big B 0)++Z)) (small₁ : NoSq ((Z++big B 1)++Z)) : NoSq (chain (ruler k)) := by
  apply chainSafe
  · intro n _;cases n with
@@ -5607,14 +4873,10 @@ open RulerChain (rulerChain)
 open SeedShortCore (cert target t226x t226xl t460x t571x t460xl t571xl)
 
 def Y := t226x
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem initial (k : ℕ) : ∃ r, ruler k = 0::r := by
  induction k with
  | zero => exact ⟨[],rfl⟩
  | succ k ih => obtain ⟨r,h⟩:=ih;rw [ruler_double,h];exact ⟨_,rfl⟩
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem seedPre (k : ℕ) : target <+: Y++chain (ruler k) := by
  obtain ⟨r,h⟩:=initial k
  have hz : t460x=Z := rfl
@@ -5622,8 +4884,6 @@ theorem seedPre (k : ℕ) : target <+: Y++chain (ruler k) := by
  rw [target,hz,hp,h,chain];unfold Y
  refine ⟨(big B 0).drop 1967 ++ chain r,?_⟩
  simp only [List.append_assoc];rw [←List.append_assoc ((big B 0).take 1967),List.take_append_drop]
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem seeded (k : ℕ) : NoSq (Y++chain (ruler k)) := by
  have chainOK:=rulerChain k smallLocal0 smallLocal1
  intro a p hp hb he
@@ -5808,8 +5068,6 @@ def r160 : List (List ℕ) := [[1],[],[1,2,255],[],[1],[],[1,2],[],[1],[],[1,2,4
 def r161 : List (List ℕ) := [[],[1,2],[],[1,8,2],[],[1],[],[1,2,6],[],[1,4],[],[1],[],[1,2],[],[1,4,2],[],[1],[],[1,2],[],[1],[],[1,2,4],[],[1],[],[1,2],[],[1,8,2],[],[1]]
 def r162 : List (List ℕ) := [[26,1]]
 def rs := r0 ++ (r1 ++ (r2 ++ (r3 ++ (r4 ++ (r5 ++ (r6 ++ (r7 ++ (r8 ++ (r9 ++ (r10 ++ (r11 ++ (r12 ++ (r13 ++ (r14 ++ (r15 ++ (r16 ++ (r17 ++ (r18 ++ (r19 ++ (r20 ++ (r21 ++ (r22 ++ (r23 ++ (r24 ++ (r25 ++ (r26 ++ (r27 ++ (r28 ++ (r29 ++ (r30 ++ (r31 ++ (r32 ++ (r33 ++ (r34 ++ (r35 ++ (r36 ++ (r37 ++ (r38 ++ (r39 ++ (r40 ++ (r41 ++ (r42 ++ (r43 ++ (r44 ++ (r45 ++ (r46 ++ (r47 ++ (r48 ++ (r49 ++ (r50 ++ (r51 ++ (r52 ++ (r53 ++ (r54 ++ (r55 ++ (r56 ++ (r57 ++ (r58 ++ (r59 ++ (r60 ++ (r61 ++ (r62 ++ (r63 ++ (r64 ++ (r65 ++ (r66 ++ (r67 ++ (r68 ++ (r69 ++ (r70 ++ (r71 ++ (r72 ++ (r73 ++ (r74 ++ (r75 ++ (r76 ++ (r77 ++ (r78 ++ (r79 ++ (r80 ++ (r81 ++ (r82 ++ (r83 ++ (r84 ++ (r85 ++ (r86 ++ (r87 ++ (r88 ++ (r89 ++ (r90 ++ (r91 ++ (r92 ++ (r93 ++ (r94 ++ (r95 ++ (r96 ++ (r97 ++ (r98 ++ (r99 ++ (r100 ++ (r101 ++ (r102 ++ (r103 ++ (r104 ++ (r105 ++ (r106 ++ (r107 ++ (r108 ++ (r109 ++ (r110 ++ (r111 ++ (r112 ++ (r113 ++ (r114 ++ (r115 ++ (r116 ++ (r117 ++ (r118 ++ (r119 ++ (r120 ++ (r121 ++ (r122 ++ (r123 ++ (r124 ++ (r125 ++ (r126 ++ (r127 ++ (r128 ++ (r129 ++ (r130 ++ (r131 ++ (r132 ++ (r133 ++ (r134 ++ (r135 ++ (r136 ++ (r137 ++ (r138 ++ (r139 ++ (r140 ++ (r141 ++ (r142 ++ (r143 ++ (r144 ++ (r145 ++ (r146 ++ (r147 ++ (r148 ++ (r149 ++ (r150 ++ (r151 ++ (r152 ++ (r153 ++ (r154 ++ (r155 ++ (r156 ++ (r157 ++ (r158 ++ (r159 ++ (r160 ++ (r161 ++ (r162))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem seedStart : Forced ([1]) (Y.drop 1 ++ (gHead++[2])) := by
  have h : certBlock ([1] : List ℕ).reverse rs := by decide
  have e:=block_sound h
@@ -5823,16 +5081,12 @@ open EndpointD (D)
 open DecodeRev (dpos)
 open DecodeCut (enc_app)
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem endsEnc (l : List ℕ) (h : EndsSq l) : EndsSq (enc l) := by
  obtain ⟨p,t,ne,ht⟩:=ends_decompose h;rw [ht,enc_app,enc_app];apply ends_twice
  cases t with
  | nil => contradiction
  | cons m ms =>
    intro he;have e:=congrArg List.length he;change (D m++enc ms).length=0 at e;rw [List.length_append] at e;have := dpos m;omega
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem forceLevel (l : List ℕ) (n : ℕ) (ok : ∀ b<n, EndsSq (l++[b])) (base : Forced Z (big B 0)) : Forced (enc l++Z) (big B n) := by
  induction n with
  | zero => exact force_pad base _
@@ -5853,8 +5107,6 @@ open DecodeRev (enc)
 open DecodeCut (enc_app)
 open EndpointD (D)
 def extra (r : List ℕ) := r.flatMap (fun n => big B n++Z)
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem forceSequence (l r : List ℕ) (source : Forced l r)
  (base : Forced Z (big B 0)) (zero : ∀ n, Forced (Z++big B n) Z) : Forced (enc l++Z) (extra r) := by
  induction r generalizing l with
@@ -5865,8 +5117,6 @@ theorem forceSequence (l r : List ℕ) (source : Forced l r)
    · apply force_cat.mpr;exact ⟨forceLevel l n source.1 base,by simpa only [List.append_assoc] using force_pad (zero n) (enc l)⟩
    · have h:=ih (l++[n]) source.2
      simpa [enc_app,enc,D,List.append_assoc] using h
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem forceRulerChain (k : ℕ) (base : Forced Z (big B 0)) (zero : ∀ n, Forced (Z++big B n) Z) : Forced Z (extra (ruler k)) := forceSequence [] _ (force_ruler k) base zero
 end ForceSequence
 
@@ -5975,8 +5225,6 @@ def r98 : List (List ℕ) := [[],[1],[],[1,2,4],[],[1],[],[1,2],[],[1],[8,1],[],
 def r99 : List (List ℕ) := [[],[1,2,4],[],[1],[],[1,2],[],[1,8,2],[],[1],[],[1,2,6],[],[1,4],[],[1],[],[1,2],[],[1,4,2],[],[1],[],[1,2],[],[1],[],[1,2,4],[],[1],[],[1,2]]
 def r100 : List (List ℕ) := [[],[1,8,2],[],[1],[],[1,2,6],[],[1,4],[],[1],[26,1],[],[1,3],[2],[],[1],[2,1]]
 def rs := r0 ++ (r1 ++ (r2 ++ (r3 ++ (r4 ++ (r5 ++ (r6 ++ (r7 ++ (r8 ++ (r9 ++ (r10 ++ (r11 ++ (r12 ++ (r13 ++ (r14 ++ (r15 ++ (r16 ++ (r17 ++ (r18 ++ (r19 ++ (r20 ++ (r21 ++ (r22 ++ (r23 ++ (r24 ++ (r25 ++ (r26 ++ (r27 ++ (r28 ++ (r29 ++ (r30 ++ (r31 ++ (r32 ++ (r33 ++ (r34 ++ (r35 ++ (r36 ++ (r37 ++ (r38 ++ (r39 ++ (r40 ++ (r41 ++ (r42 ++ (r43 ++ (r44 ++ (r45 ++ (r46 ++ (r47 ++ (r48 ++ (r49 ++ (r50 ++ (r51 ++ (r52 ++ (r53 ++ (r54 ++ (r55 ++ (r56 ++ (r57 ++ (r58 ++ (r59 ++ (r60 ++ (r61 ++ (r62 ++ (r63 ++ (r64 ++ (r65 ++ (r66 ++ (r67 ++ (r68 ++ (r69 ++ (r70 ++ (r71 ++ (r72 ++ (r73 ++ (r74 ++ (r75 ++ (r76 ++ (r77 ++ (r78 ++ (r79 ++ (r80 ++ (r81 ++ (r82 ++ (r83 ++ (r84 ++ (r85 ++ (r86 ++ (r87 ++ (r88 ++ (r89 ++ (r90 ++ (r91 ++ (r92 ++ (r93 ++ (r94 ++ (r95 ++ (r96 ++ (r97 ++ (r98 ++ (r99 ++ (r100))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem ForceTail : Forced (gHead++[2]) (Z.drop 9) := by
  have h : certBlock (gHead++[2] : List ℕ).reverse rs := by decide
  have e:=block_sound h
@@ -6087,8 +5335,6 @@ def r97 : List (List ℕ) := [[],[1],[],[1,2],[],[1],[],[1,2,4],[],[1],[],[1,2],
 def r98 : List (List ℕ) := [[],[1],[],[1,2,4,12],[],[1],[],[1,2,8],[],[1],[],[1,2],[],[1,52,2],[],[1],[],[1,2,6],[],[1,4],[],[1],[],[1,2],[],[1,4,2],[],[1],[],[1,2],[],[1]]
 def r99 : List (List ℕ) := [[],[1,2,4,510],[],[1],[],[1,2],[],[1],[],[1,2,4],[],[1],[],[1,2],[],[1],[],[1,2,4,8]]
 def rs := r0 ++ (r1 ++ (r2 ++ (r3 ++ (r4 ++ (r5 ++ (r6 ++ (r7 ++ (r8 ++ (r9 ++ (r10 ++ (r11 ++ (r12 ++ (r13 ++ (r14 ++ (r15 ++ (r16 ++ (r17 ++ (r18 ++ (r19 ++ (r20 ++ (r21 ++ (r22 ++ (r23 ++ (r24 ++ (r25 ++ (r26 ++ (r27 ++ (r28 ++ (r29 ++ (r30 ++ (r31 ++ (r32 ++ (r33 ++ (r34 ++ (r35 ++ (r36 ++ (r37 ++ (r38 ++ (r39 ++ (r40 ++ (r41 ++ (r42 ++ (r43 ++ (r44 ++ (r45 ++ (r46 ++ (r47 ++ (r48 ++ (r49 ++ (r50 ++ (r51 ++ (r52 ++ (r53 ++ (r54 ++ (r55 ++ (r56 ++ (r57 ++ (r58 ++ (r59 ++ (r60 ++ (r61 ++ (r62 ++ (r63 ++ (r64 ++ (r65 ++ (r66 ++ (r67 ++ (r68 ++ (r69 ++ (r70 ++ (r71 ++ (r72 ++ (r73 ++ (r74 ++ (r75 ++ (r76 ++ (r77 ++ (r78 ++ (r79 ++ (r80 ++ (r81 ++ (r82 ++ (r83 ++ (r84 ++ (r85 ++ (r86 ++ (r87 ++ (r88 ++ (r89 ++ (r90 ++ (r91 ++ (r92 ++ (r93 ++ (r94 ++ (r95 ++ (r96 ++ (r97 ++ (r98 ++ (r99)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem ForceBase : Forced (Z) (big B 0) := by
  have h : certBlock (Z : List ℕ).reverse rs := by decide
  have e:=block_sound h
@@ -6100,8 +5346,6 @@ open UnitedLeft (gHead Z B big Forced certBlock block_sound)
 
 def r0 : List (List ℕ) := [[],[1],[],[1,2],[],[1,16,2],[],[1],[1598,1]]
 def rs := r0
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem ForceNine : Forced (Z++big B 0) (gHead++[2]) := by
  have h : certBlock (Z++big B 0 : List ℕ).reverse rs := by decide
  have e:=block_sound h
@@ -6110,14 +5354,10 @@ end ForceNine
 
 namespace CofinalCoverage
 open UnitedLeft (NoSq Forced greedy_steps scan scan_good scan_of_prefix of_good)
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem prefix_time (init : List ℕ) (a d : ℕ) : word init a <+: word init (a+d) := by
  induction d with
  | zero => exact ⟨[],by simp⟩
  | succ d ih => exact ih.trans (List.prefix_append ..)
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem cofinal_coverage (m : ℕ)
  (blocks : ∀ t, ∃ v : List ℕ, t ≤ m+v.length ∧ Forced (word [1] m) v ∧
     NoSq (word [1] m ++ v) ∧ scan 0 (word [1] m ++ v)) :
@@ -6140,12 +5380,8 @@ open ForceBase (ForceBase)
 open ForceTail (ForceTail)
 open CofinalCoverage (cofinal_coverage)
 
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem zcut : (gHead++[2])++Z.drop 9 = Z := by
  change Z.take 9 ++ Z.drop 9 = Z;exact List.take_append_drop ..
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem zeroAppend (n : ℕ) : Forced (Z++big B n) Z := by
  have h : Forced (Z++big B n) (gHead++[2]) := by
   cases n with
@@ -6154,37 +5390,25 @@ theorem zeroAppend (n : ℕ) : Forced (Z++big B n) Z := by
               rw [e];exact gBlocked actualD m (Q++[1])
  conv_rhs => rw [←zcut]
  exact force_cat.mpr ⟨h,force_pad ForceTail _⟩
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem chainExtra (ns : List ℕ) : chain ns=Z++extra ns := by
  induction ns with
  | nil => simp [chain,extra]
  | cons n ns ih => simp [chain,extra,ih,List.append_assoc]
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem scanZ (q : ℕ) : scan q Z := by change (!(decide (2<q) && false)) && scan 0 (Z.drop 1) = true;simp;decide
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem chainScan (q) (ns : List ℕ) : scan q (chain ns) := by
  induction ns generalizing q with
  | nil => exact scanZ q
  | cons n ns ih => exact scan_cat (scanZ q) (fun p => scan_cat (scan_pairs p _) ih)
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem rulerLen (k : ℕ) : k+1 ≤ (ruler k).length := by
  induction k with
  | zero => decide
  | succ k ih => rw [ruler_double,List.length_append,lift_len38];omega
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem extraLen (ns : List ℕ) : ns.length ≤ (extra ns).length := by
  induction ns with
  | nil => decide
  | cons n ns ih => change ns.length+1 ≤ ((big B n ++ Z) ++ extra ns).length
                    simp only [List.length_append];have hz : Z.length=3226 := by decide
                    omega
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem completeRoot : ∀ k : ℕ, 2 < k → ∀ i, s [k,1] (i+1) = s [1] i := by
  apply cofinal_coverage 0;intro t
  let a:=Y.drop 1
@@ -6208,6 +5432,4 @@ theorem completeRoot : ∀ k : ℕ, 2 < k → ∀ i, s [k,1] (i+1) = s [1] i := 
  · rw [show word [1] 0=[1] by rfl,shape];exact scan_cat (by decide : scan 0 Y) (fun p => chainScan p _)
 end CompleteRoot
 end OMA.S_oeis_a356677
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 4000000 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a356677.main := OMA.S_oeis_a356677.CompleteRoot.completeRoot

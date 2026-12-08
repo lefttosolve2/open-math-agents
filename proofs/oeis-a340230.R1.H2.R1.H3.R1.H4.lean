@@ -1,4 +1,8 @@
 import OMAReductions.R_oeis_a340230_R1_H2_R1_H3_R1
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 100000 in
+section
 
 /-! Finite searches in this proof are evaluated by the Lean kernel. A factor
 tree prefix is reused only after its entire row has been certified. -/
@@ -96,62 +100,6 @@ inductive Chain : ℕ → ℕ → ℕ → Prop
   | step {lo p k v u : ℕ} (hp : p.Prime) (hlo : lo ≤ p) (hv : 0 < v)
       (tail : Chain (p+1) k u) :
       Chain lo (v+k) (p ^ (2^v-1) * u)
-
-private theorem eq_one_of_card_one {n : ℕ} (hn : n ≠ 0) (h : n.divisors.card = 1) : n = 1 := by
-  by_contra hh
-  have hs : ({1,n} : Finset ℕ) ⊆ n.divisors := by
-    intro x hx
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-    rcases hx with rfl | rfl <;> simp [Nat.mem_divisors, hn]
-  have bound := Finset.card_le_card hs
-  simp [Ne.symm hh, h] at bound
-
-/-- Every integer in the specified divisor-count class is represented. -/
-theorem chain_of_tau (k n lo : ℕ) (hn : n ≠ 0) (ht : n.divisors.card = 2^k)
-    (rough : ∀ p : ℕ, p.Prime → p ∣ n → lo ≤ p) : Chain lo k n := by
-  induction k using Nat.strong_induction_on generalizing n lo with
-  | h k ih =>
-    by_cases hk : k = 0
-    · subst k
-      have h1 := eq_one_of_card_one hn (by simpa using ht)
-      subst n
-      exact .one lo
-    have hn1 : n ≠ 1 := by
-      rintro rfl
-      simp at ht
-      exact hk (Nat.pow_right_injective (by decide : 2 ≤ 2) (by simpa using ht.symm : 2^k = 2^0))
-    let p := n.minFac
-    let e := n.factorization p
-    let u := n / p^e
-    have hp : p.Prime := Nat.minFac_prime hn1
-    have hpn : p ∣ n := Nat.minFac_dvd n
-    have he : 0 < e := hp.factorization_pos_of_dvd hn hpn
-    have hu : 0 < u := Nat.ordCompl_pos p hn
-    have hnot : ¬ p ∣ u := Nat.not_dvd_ordCompl hp hn
-    have hm : p ^ e * u = n := Nat.ordProj_mul_ordCompl_eq_self n p
-    have htau : n.divisors.card = (e+1)*u.divisors.card := by
-      conv_lhs => rw [← hm]
-      rw [((Nat.coprime_ordCompl hp hn).pow_left e).card_divisors_mul, Nat.divisors_prime_pow hp]
-      simp [u,e]
-    have hd : e+1 ∣ 2^k := ⟨u.divisors.card, ht.symm.trans htau⟩
-    obtain ⟨v,hvk,hv⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hd
-    have hvpos : 0 < v := by
-      by_contra! h
-      have : v = 0 := by omega
-      simp [this] at hv
-      omega
-    have hchild : u.divisors.card = 2^(k-v) := by
-      rw [← Nat.pow_div hvk (by decide : 0 < 2), ← ht, htau, hv,
-        Nat.mul_div_cancel_left _ (by positivity)]
-    have hrough (q : ℕ) (hq : q.Prime) (hqu : q ∣ u) : p+1 ≤ q := by
-      have hl : p ≤ q := Nat.minFac_le_of_dvd hq.two_le (hqu.trans (Nat.ordCompl_dvd n p))
-      have hne : q ≠ p := by rintro rfl; exact hnot hqu
-      omega
-    have tail := ih (k-v) (by omega) u (p+1) hu.ne' hchild hrough
-    have chain := Chain.step hp (rough p hp hpn) hvpos tail
-    have hk' : v + (k-v) = k := by omega
-    have he' : 2^v-1 = e := by omega
-    rwa [hk', he', hm] at chain
 
 /-- The exponent sum gives a cheap safe stop in every prime loop. -/
 theorem Chain.pow_le {lo k n : ℕ} (c : Chain lo k n) : lo^k ≤ n := by
@@ -302,31 +250,6 @@ theorem verify_sound (bound : ℕ) (primeOK reject : ℕ → Bool)
         have hnext :=  ih k (p+1) (base*p^e) u (by omega) (by omega) (Nat.mul_pos hb (pow_pos hp.pos _)) tail
           (by simpa only [Nat.mul_assoc] using hbound) (by simpa only [Nat.mul_assoc] using hmod) hh
         simpa only [Nat.mul_assoc] using hnext
-
-/-- Reduce the prime-start branch to one reflected enumeration and a rejection rule. -/
-theorem prime_start_bound (primeOK reject : ℕ → Bool)
-    (prime_ok : ∀ p : ℕ, p.Prime → primeOK p = true)
-    (checked : verify 213536830506 primeOK reject 7 7 7 1 = true)
-    (reject_sound : ∀ m : ℕ, m < 213536830501 → m.Prime → m % 24 = 13 → ((m+1)/2).Prime →
-      (m+6).Coprime 30 → (∀ i : ℕ, i < 7 →
-        (m+i).divisors.card = 2^i*m.divisors.card) → reject (m+6) = false)
-    (m : ℕ) (hp : m.Prime) (hres : m%24 = 13) (hh : ((m+1)/2).Prime)
-    (hc : (m+6).Coprime 30)
-    (hrun : ∀ i : ℕ, i < 7 → (m+i).divisors.card = 2^i*m.divisors.card) :
-    213536830501 ≤ m := by
-  by_contra! small
-  have ht : m.divisors.card = 2 := by simp [hp.divisors, ne_of_lt hp.one_lt]
-  have htq : (m+6).divisors.card = 2^7 := by
-    simpa [ht] using hrun 6 (by decide)
-  have rough (p : ℕ) (hprime : p.Prime) (hd : p ∣ m+6) : 7 ≤ p := by
-    by_contra! h
-    have hh30 : p ∣ 30 := by
-      interval_cases p <;> first | decide | norm_num at hprime
-    exact (Nat.Prime.not_coprime_iff_dvd.mpr ⟨p,hprime,hd,hh30⟩) hc
-  have rep := chain_of_tau 7 (m+6) 7 (by omega) htq rough
-  have yes := verify_sound 213536830506 primeOK reject prime_ok 7 7 7 1 (m+6)
-    (by decide) (by decide) (by decide) rep (by omega) (by omega) checked
-  simp [reject_sound m small hp hres hh hc hrun] at yes
 
 end A340230.PrimePower
 end
@@ -490,20 +413,6 @@ def Covers (b mask : ℕ) : Prop :=
 instance (b mask : ℕ) : Decidable (Covers b mask) := inferInstanceAs
   (Decidable (∀ p : Fin b, p.val.Prime → p.val ∣ mask))
 
-theorem rough_tau {q b mask h : ℕ} (hq : q ≠ 0) (hb : 0 < b) (hc : Covers b mask)
-    (hg : q.Coprime mask) (hu : q < b ^ (h + 1)) : q.divisors.card ≤ 2 ^ h := by
-  have hmin (p : ℕ) (hp : p ∈ q.primeFactorsList) : b ≤ p := by
-    by_contra! hh
-    have hd := hc ⟨p, hh⟩ (Nat.prime_of_mem_primeFactorsList hp)
-    exact (Nat.Prime.not_coprime_iff_dvd.mpr
-      ⟨p, Nat.prime_of_mem_primeFactorsList hp, Nat.dvd_of_mem_primeFactorsList hp, hd⟩) hg
-  have hprod := q.primeFactorsList.pow_card_le_prod b hmin
-  rw [Nat.prod_primeFactorsList hq] at hprod
-  have hlength : q.primeFactorsList.length ≤ h := by
-    by_contra! hh
-    exact (not_lt_of_ge ((Nat.pow_le_pow_right hb hh).trans hprod)) hu
-  exact (tau_le_two_pow_length hq).trans (Nat.pow_le_pow_right (by decide) hlength)
-
 /-- Counts divisors from the list of prime factors. Used only for small smooth parts. -/
 def smallTau (d : ℕ) : ℕ :=
   ∏ p ∈ d.primeFactorsList.toFinset, (d.primeFactorsList.count p + 1)
@@ -522,53 +431,10 @@ structure Rule where
   excludes : ∀ q : ℕ, q ≠ 0 → q.Coprime mask → q < cap →
     (smooth * q).divisors.card < 3 * 2 ^ offset
 
-def mkRule (i d b mask h td : ℕ)
-    (hi : i < 7) (hd : d ≠ 0) (hb : 0 < b) (hc : Covers b mask)
-    (ht : smallTau d = td) (hu : td * 2 ^ h < 3 * 2 ^ i) : Rule where
-  offset := i
-  smooth := d
-  cap := b ^ (h + 1)
-  mask := d * mask
-  offset_lt := hi
-  excludes := by
-    intro q hq hg hcap
-    obtain ⟨hqd, hqm⟩ := Nat.coprime_mul_iff_right.mp hg
-    rw [hqd.symm.card_divisors_mul, ← smallTau_eq hd, ht]
-    exact (Nat.mul_le_mul_left td (rough_tau hq hb hc hqm hcap)).trans_lt hu
-
-theorem square_three_divisors {r : ℕ} (hr : 2 ≤ r) : 3 ≤ (r*r).divisors.card := by
-  have h1 : 1 < r := by omega
-  have hr2 : r < r*r := by nlinarith
-  have hn : r*r ≠ 0 := by positivity
-  have hs : ({1,r,r*r} : Finset ℕ) ⊆ (r*r).divisors := by
-    intro d hd
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hd
-    rcases hd with h | h | h <;> subst d <;> simp [Nat.mem_divisors, hn]
-  have hz := Finset.card_le_card hs
-  simpa [ne_of_lt h1, ne_of_lt hr2, ne_of_lt (h1.trans hr2)] using hz
-
 def Rule.accepts (w : Rule) (r : ℕ) : Bool :=
   let n := r*r + w.offset
   let q := n / w.smooth
   w.smooth * q == n && q < w.cap && q.gcd w.mask == 1
-
-theorem Rule.sound (w : Rule) {r : ℕ} (hr : 2 ≤ r) (hw : w.accepts r = true) :
-    ¬Run (r*r) := by
-  let q := (r*r + w.offset) / w.smooth
-  change (w.smooth*q == r*r+w.offset && q < w.cap && q.gcd w.mask == 1) = true at hw
-  simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at hw
-  obtain ⟨⟨heq,hcap⟩,hg⟩ := hw
-  have hq : q ≠ 0 := by
-    intro h
-    rw [h, Nat.mul_zero] at heq
-    have : 0 < r*r := by positivity
-    omega
-  have ht := w.excludes q hq hg hcap
-  rw [heq] at ht
-  intro hrun
-  rw [hrun w.offset w.offset_lt] at ht
-  have hs := Nat.mul_le_mul_left (2 ^ w.offset) (square_three_divisors hr)
-  omega
 
 /-- The interval is half-open so adjacent checked blocks compose directly. -/
 def NoSquares (start stop : ℕ) : Prop :=
@@ -596,48 +462,6 @@ structure Family where
   smooth_ne : smooth ≠ 0
   count_eq : smallTau smooth = count
   limit : count * 2 ^ height < 3 * 2 ^ offset
-
-def Family.rule (f : Family) (c : Cutoff) : Rule :=
-  mkRule f.offset f.smooth c.base c.mask f.height f.count
-    f.offset_lt f.smooth_ne c.pos c.cover f.count_eq f.limit
-
-/-- Read a unary index from the low bits. The fuel bounds work even on invalid data. -/
-def popChoice : ℕ → ℕ → ℕ × ℕ
-  | 0, bits => (0, bits)
-  | fuel+1, bits =>
-    if bits % 2 = 0 then (0, bits / 2)
-    else
-      match popChoice fuel (bits/2) with
-      | (n, rest) => (n+1, rest)
-
-def pickRule (families : ℕ → ℕ → Family) (cut : ℕ → ℕ → Cutoff)
-    (r bits : ℕ) : Rule × ℕ :=
-  match popChoice 64 bits with
-  | (n, rest) =>
-    let f := families (r % 210) n
-    let q := (r*r + f.offset) / f.smooth
-    (f.rule (cut f.height q), rest)
-
-def checkEncoded (choose : ℕ → ℕ → Rule × ℕ) : ℕ → ℕ → ℕ → Bool
-  | 0, _, _ => true
-  | len+1, r, bits =>
-    match choose r bits with
-    | (w, rest) => w.accepts r && checkEncoded choose len (r+1) rest
-
-theorem checkEncoded_sound (choose : ℕ → ℕ → Rule × ℕ) (len start bits : ℕ)
-    (hstart : 2 ≤ start) (hc : checkEncoded choose len start bits = true) :
-    NoSquares start (start + len) := by
-  induction len generalizing start bits with
-  | zero => intro r h₁ h₂; omega
-  | succ len ih =>
-    obtain ⟨w,z,hchoose⟩ : ∃ w z, choose start bits = (w,z) := ⟨_,_,rfl⟩
-    simp only [checkEncoded, hchoose, Bool.and_eq_true] at hc
-    obtain ⟨hw,hrest⟩ := hc
-    intro r hlo hhi
-    by_cases heq : r = start
-    · subst r
-      exact w.sound hstart hw
-    · exact ih (start+1) z (by omega) hrest r (by omega) (by omega)
 
 end A340230
 end
@@ -818,7 +642,6 @@ end A340230.SmallSquarefreeMasks
 marks all proper multiples of each eligible divisor. The word is proved correct for
 the entire search interval. Numerical checks multiply disjoint slices of this word
 in a balanced tree and identify each of the six constants with its primorial. -/
-
 
 namespace A340230.SmallSquarefreeMasks.PeriodicBits
 
@@ -1065,9 +888,7 @@ theorem primorial_piece (bits depth start len : ℕ)
 
 end A340230.SmallSquarefreeMasks
 
-
 namespace A340230.SmallSquarefreeMasks
-
 
 private def window (a len : ℕ) := piece (flags 255) 9 a len
 
@@ -1097,7 +918,6 @@ private theorem tier4 : primorial 16381 = value 4 :=
 
 private theorem tier5 : primorial 65521 = value 5 :=
   advance 16381 49140 (value 4) (value 5) (by decide) tier4 (by decide +kernel)
-
 
 theorem value_eq_primorial (i : Fin 6) : value i = primorial (cut i) := by
   fin_cases i
@@ -1184,8 +1004,6 @@ private def valid (w : ℕ × ℕ × ℕ × ℕ) : Bool :=
   decide (j < 7 ∧ d ≠ 0 ∧ d*u = n ∧ d.gcd u = 1 ∧
     ((u = 1 ∧ t ≠ target) ∨ (1 < u ∧ (target%t ≠ 0 ∨ target < 2*t))))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checked : witnesses.all valid = true := by decide +kernel
 
 private theorem two_le_tau {u : ℕ} (h : 1 < u) : 2 ≤ u.divisors.card := by
@@ -1378,36 +1196,6 @@ private theorem inspect_mono (bound : ℕ) (primeOK reject : ℕ → Bool)
     simp only [Bool.or_eq_true] at hp ⊢
     exact hp.imp_right (hfg _ _ _)
 
-def checkedTree (bound : ℕ) (primeOK reject : ℕ → Bool) (known : ℕ → ℕ → ℕ → ℕ → Bool) :
-    ℕ → ℕ → ℕ → ℕ → Bool
-  | 0, k, lo, base => known 0 k lo base || reject base
-  | depth+1, k, lo, base =>
-    known (depth+1) k lo base ||
-      (if k = 0 then reject base else (List.range k).all fun j =>
-        inspect bound primeOK reject (checkedTree bound primeOK reject known depth) k lo base (j+1))
-
-theorem checkedTree_sound (bound : ℕ) (primeOK reject : ℕ → Bool) (known : ℕ → ℕ → ℕ → ℕ → Bool)
-    (hk : ∀ d k l b, known d k l b = true → verify bound primeOK reject d k l b = true)
-    (depth k lo base : ℕ) (h : checkedTree bound primeOK reject known depth k lo base = true) :
-    verify bound primeOK reject depth k lo base = true := by
-  induction depth generalizing k lo base with
-  | zero =>
-    simp only [checkedTree,Bool.or_eq_true] at h
-    exact h.elim (hk _ _ _ _) id
-  | succ depth ih =>
-    simp only [checkedTree,Bool.or_eq_true] at h
-    rcases h with h | h
-    · exact hk _ _ _ _ h
-    by_cases hz : k = 0
-    · simpa only [verify,if_pos hz] using (show reject base = true by simpa [hz] using h)
-    · simp only [verify,if_neg hz,List.all_eq_true] at h ⊢
-      intro j hj
-      exact inspect_mono _ _ _ _ _ ih _ _ _ _ (h j hj)
-
-/-- One packed row represents a depth, remaining weight, prime lower bound and product. -/
-def rowCheck (bound : ℕ) (primeOK reject : ℕ → Bool) (row : ℕ) : Bool :=
-  verify bound primeOK reject (row%8) (row/8%8) (row/64%32768) (row/2097152)
-
 def RowSpan (ok : ℕ → Bool) (start stop : ℕ) : Prop :=
   ∀ i, start ≤ i → i < stop → ok i = true
 
@@ -1437,84 +1225,12 @@ theorem rowBlock_sound (ok : ℕ → Bool) (len start : ℕ) (hh : rowBlock ok l
     · simpa [hi] using hh.1
     · exact ih _ hh.2 i (by omega) (by omega)
 
-def recognizedBy (rowAt indexOf : ℕ → ℕ) (size depth k lo base : ℕ) : Bool :=
-  let i := indexOf base
-  let row := rowAt i
-  decide (i < size) && row%8 == depth && row/8%8 == k &&
-    row/64%32768 == lo && row/2097152 == base
-
-theorem recognizedBy_sound (bound : ℕ) (primeOK reject : ℕ → Bool) (rowAt indexOf : ℕ → ℕ)
-    (size : ℕ) (hRows : RowSpan (fun i => rowCheck bound primeOK reject (rowAt i)) 0 size)
-    (d k l b : ℕ) (hit : recognizedBy rowAt indexOf size d k l b = true) :
-    verify bound primeOK reject d k l b = true := by
-  simp only [recognizedBy,Bool.and_eq_true,decide_eq_true_eq,beq_iff_eq] at hit
-  obtain ⟨⟨⟨⟨hi,hd⟩,hk⟩,hl⟩,hb⟩ := hit
-  have h := hRows (indexOf b) (by omega) hi
-  simpa only [rowCheck,hd,hk,hl,hb] using h
-
 end A340230.PrimePower
 end
 
 /- PrimeFilter -/
 section
 namespace A340230.PrimeFilter
-
-/-- Modular binary exponentiation. The fuel counts exponent bits. -/
-def powLoop (modulus : ℕ) : ℕ → ℕ → ℕ → ℕ → ℕ
-  | 0, acc, _, _ => acc % modulus
-  | fuel+1, acc, a, e =>
-    if e = 0 then acc % modulus else
-      powLoop modulus fuel (if e%2 = 1 then (acc*a)%modulus else acc)
-        ((a*a)%modulus) (e/2)
-
-theorem powLoop_eq (n fuel acc a e : ℕ) (limit : e < 2^fuel) :
-    powLoop n fuel acc a e = (acc*a^e)%n := by
-  induction fuel generalizing acc a e with
-  | zero =>
-    have he : e = 0 := by simpa using limit
-    simp [powLoop,he]
-  | succ fuel ih =>
-    by_cases hz : e = 0
-    · simp [powLoop,hz]
-    rw [powLoop,if_neg hz]
-    have hl : e/2 < 2^fuel := by rw [pow_succ] at limit; omega
-    rw [ih _ _ _ hl]
-    have hsq : ((a*a)%n)^(e/2) ≡ (a*a)^(e/2) [MOD n] := (Nat.mod_modEq _ _).pow _
-    by_cases he : e%2 = 1
-    · rw [if_pos he]
-      have hmod := (Nat.mod_modEq (acc*a) n).mul hsq
-      have eq : (acc*a)*(a*a)^(e/2) = acc*a^e := by
-        calc
-          _ = acc*(a^(2*(e/2))*a) := by rw [pow_mul,pow_two]; ring
-          _ = _ := by rw [←pow_succ, show 2*(e/2)+1 = e by omega]
-      rw [eq] at hmod
-      exact hmod
-    · rw [if_neg he]
-      have hmod := (Nat.ModEq.refl acc).mul hsq
-      have eq : acc*(a*a)^(e/2) = acc*a^e := by
-        rw [←pow_two, ←pow_mul, show 2*(e/2) = e by omega]
-      rw [eq] at hmod
-      exact hmod
-
-/-- A one-sided Fermat test. Its rejection proves compositeness. -/
-def fermatTwo (n : ℕ) : Bool := powLoop n 38 1 2 (n-1) == 1
-
-theorem fermatTwo_prime {p : ℕ} (hp : p.Prime) (h₂ : 2 < p) (hhi : p ≤ 2^38) :
-    fermatTwo p = true := by
-  have hf : ¬p ∣ 2 := fun h => (not_le_of_gt h₂) (Nat.le_of_dvd (by decide) h)
-  have h := Nat.ModEq.pow_totient (hp.coprime_iff_not_dvd.mpr hf).symm
-  rw [Nat.totient_prime hp] at h
-  change (2^(p-1))%p = 1%p at h
-  rw [Nat.mod_eq_of_lt hp.one_lt] at h
-  simp [fermatTwo, powLoop_eq p 38 1 2 (p-1) (by omega),h]
-
-
-/-- Product of the primes through 997. The sole mathematical fact used about
-the stored integer is its verified divisibility into 997 factorial. -/
-def smallMask : ℕ := 0xbe0f0c31d0243c3e18b15e7eb8fd4a97f3ae4a5a61753efe596658ed204dbc89152cce4f6d45ff31e75e47af0d9ee0769cc2359ed51b3d07670fa3841bfb1ab25c81a32286bc76a00d1099cda6579441ac501c02fc26f0af5f8cc3be08a0bf94463ca1907448cce8674a9e295c0ae0e69e87c82733ac3152cbb92ef1bcbd031323b19855bf71377f659746fb77fab5061f6f26bf8cac3eb81bfac313af73f48414820594f2bbfa1772ed42696
-
-set_option maxRecDepth 4096 in
-private theorem smallMask_dvd : smallMask ∣ (997 : ℕ).factorial := by decide +kernel
 
 /-- The trial mask covers the small divisors needed for the factor enumeration.
 For a large input, the test may pass composites. This is safe for enumeration. -/
@@ -1533,29 +1249,6 @@ theorem possiblePrime_prime (p : ℕ) (hp : p.Prime) : possiblePrime p = true :=
   · exact possiblePrime_small ⟨p,by omega⟩ hp
   · have hno : ¬p ∣ trialMask := fun d => h (hp.dvd_factorial.mp (d.trans trialMask_dvd))
     simp [possiblePrime,h,hp.coprime_iff_not_dvd.mpr hno]
-
-def viable (m : ℕ) : Bool :=
-  let half := (m+1)/2
-  (m%48 == 37 || m%768 == 637) &&
-  (m%9 == 1 || m%9 == 4 || m%81 == 25 || m%81 == 52) &&
-  (decide (m ≤ 1994) || (m*half).gcd smallMask == 1) &&
-  fermatTwo m && fermatTwo half
-
-theorem viable_of {m : ℕ} (hm : m.Prime) (hh : ((m+1)/2).Prime) (hu : m ≤ 2^38)
-    (h₂ : m%48 = 37 ∨ m%768 = 637)
-    (h₃ : m%9 = 1 ∨ m%9 = 4 ∨ m%81 = 25 ∨ m%81 = 52) : viable m = true := by
-  have bound : (m+1)/2 ≤ 2^38 := by omega
-  have hc : m ≤ 1994 ∨ (m*((m+1)/2)).gcd smallMask = 1 := by
-    by_cases h : m ≤ 1994
-    · exact Or.inl h
-    · have cop (p : ℕ) (hp : p.Prime) (big : 997 < p) : p.Coprime smallMask :=
-        hp.coprime_iff_not_dvd.mpr fun d =>
-          (not_le_of_gt big) (hp.dvd_factorial.mp (d.trans smallMask_dvd))
-      exact Or.inr (Nat.coprime_mul_iff_left.mpr
-        ⟨cop m hm (by omega), cop _ hh (by omega)⟩)
-  simp only [viable,Bool.and_eq_true,Bool.or_eq_true,beq_iff_eq,decide_eq_true_eq]
-  exact ⟨⟨⟨⟨h₂,by tauto⟩,hc⟩,fermatTwo_prime hm (by omega) hu⟩,
-    fermatTwo_prime hh (by omega) bound⟩
 
 end A340230.PrimeFilter
 end
@@ -1626,627 +1319,471 @@ def gap (n : ℕ) : ℕ := if n < 19968 then (word (n/32) >>> (6*(n%32)))%64 els
 
 private def linked (n : ℕ) : Bool := gap n == 0 || (!PrimeFilter.possiblePrime n && gap n == gap (n+1)+1)
 
-set_option maxRecDepth 4096 in
 private def cert0 : RowCertificate linked 0 128 :=
   ⟨rowBlock_sound linked 128 0 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert128 : RowCertificate linked 128 256 :=
   ⟨rowBlock_sound linked 128 128 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert256 : RowCertificate linked 256 384 :=
   ⟨rowBlock_sound linked 128 256 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert384 : RowCertificate linked 384 512 :=
   ⟨rowBlock_sound linked 128 384 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert512 : RowCertificate linked 512 640 :=
   ⟨rowBlock_sound linked 128 512 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert640 : RowCertificate linked 640 768 :=
   ⟨rowBlock_sound linked 128 640 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert768 : RowCertificate linked 768 896 :=
   ⟨rowBlock_sound linked 128 768 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert896 : RowCertificate linked 896 1024 :=
   ⟨rowBlock_sound linked 128 896 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert1024 : RowCertificate linked 1024 1152 :=
   ⟨rowBlock_sound linked 128 1024 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert1152 : RowCertificate linked 1152 1280 :=
   ⟨rowBlock_sound linked 128 1152 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert1280 : RowCertificate linked 1280 1408 :=
   ⟨rowBlock_sound linked 128 1280 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert1408 : RowCertificate linked 1408 1536 :=
   ⟨rowBlock_sound linked 128 1408 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert1536 : RowCertificate linked 1536 1664 :=
   ⟨rowBlock_sound linked 128 1536 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert1664 : RowCertificate linked 1664 1792 :=
   ⟨rowBlock_sound linked 128 1664 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert1792 : RowCertificate linked 1792 1920 :=
   ⟨rowBlock_sound linked 128 1792 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert1920 : RowCertificate linked 1920 2048 :=
   ⟨rowBlock_sound linked 128 1920 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert2048 : RowCertificate linked 2048 2176 :=
   ⟨rowBlock_sound linked 128 2048 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert2176 : RowCertificate linked 2176 2304 :=
   ⟨rowBlock_sound linked 128 2176 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert2304 : RowCertificate linked 2304 2432 :=
   ⟨rowBlock_sound linked 128 2304 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert2432 : RowCertificate linked 2432 2560 :=
   ⟨rowBlock_sound linked 128 2432 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert2560 : RowCertificate linked 2560 2688 :=
   ⟨rowBlock_sound linked 128 2560 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert2688 : RowCertificate linked 2688 2816 :=
   ⟨rowBlock_sound linked 128 2688 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert2816 : RowCertificate linked 2816 2944 :=
   ⟨rowBlock_sound linked 128 2816 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert2944 : RowCertificate linked 2944 3072 :=
   ⟨rowBlock_sound linked 128 2944 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert3072 : RowCertificate linked 3072 3200 :=
   ⟨rowBlock_sound linked 128 3072 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert3200 : RowCertificate linked 3200 3328 :=
   ⟨rowBlock_sound linked 128 3200 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert3328 : RowCertificate linked 3328 3456 :=
   ⟨rowBlock_sound linked 128 3328 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert3456 : RowCertificate linked 3456 3584 :=
   ⟨rowBlock_sound linked 128 3456 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert3584 : RowCertificate linked 3584 3712 :=
   ⟨rowBlock_sound linked 128 3584 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert3712 : RowCertificate linked 3712 3840 :=
   ⟨rowBlock_sound linked 128 3712 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert3840 : RowCertificate linked 3840 3968 :=
   ⟨rowBlock_sound linked 128 3840 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert3968 : RowCertificate linked 3968 4096 :=
   ⟨rowBlock_sound linked 128 3968 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert4096 : RowCertificate linked 4096 4224 :=
   ⟨rowBlock_sound linked 128 4096 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert4224 : RowCertificate linked 4224 4352 :=
   ⟨rowBlock_sound linked 128 4224 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert4352 : RowCertificate linked 4352 4480 :=
   ⟨rowBlock_sound linked 128 4352 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert4480 : RowCertificate linked 4480 4608 :=
   ⟨rowBlock_sound linked 128 4480 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert4608 : RowCertificate linked 4608 4736 :=
   ⟨rowBlock_sound linked 128 4608 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert4736 : RowCertificate linked 4736 4864 :=
   ⟨rowBlock_sound linked 128 4736 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert4864 : RowCertificate linked 4864 4992 :=
   ⟨rowBlock_sound linked 128 4864 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert4992 : RowCertificate linked 4992 5120 :=
   ⟨rowBlock_sound linked 128 4992 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert5120 : RowCertificate linked 5120 5248 :=
   ⟨rowBlock_sound linked 128 5120 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert5248 : RowCertificate linked 5248 5376 :=
   ⟨rowBlock_sound linked 128 5248 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert5376 : RowCertificate linked 5376 5504 :=
   ⟨rowBlock_sound linked 128 5376 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert5504 : RowCertificate linked 5504 5632 :=
   ⟨rowBlock_sound linked 128 5504 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert5632 : RowCertificate linked 5632 5760 :=
   ⟨rowBlock_sound linked 128 5632 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert5760 : RowCertificate linked 5760 5888 :=
   ⟨rowBlock_sound linked 128 5760 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert5888 : RowCertificate linked 5888 6016 :=
   ⟨rowBlock_sound linked 128 5888 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert6016 : RowCertificate linked 6016 6144 :=
   ⟨rowBlock_sound linked 128 6016 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert6144 : RowCertificate linked 6144 6272 :=
   ⟨rowBlock_sound linked 128 6144 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert6272 : RowCertificate linked 6272 6400 :=
   ⟨rowBlock_sound linked 128 6272 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert6400 : RowCertificate linked 6400 6528 :=
   ⟨rowBlock_sound linked 128 6400 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert6528 : RowCertificate linked 6528 6656 :=
   ⟨rowBlock_sound linked 128 6528 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert6656 : RowCertificate linked 6656 6784 :=
   ⟨rowBlock_sound linked 128 6656 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert6784 : RowCertificate linked 6784 6912 :=
   ⟨rowBlock_sound linked 128 6784 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert6912 : RowCertificate linked 6912 7040 :=
   ⟨rowBlock_sound linked 128 6912 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert7040 : RowCertificate linked 7040 7168 :=
   ⟨rowBlock_sound linked 128 7040 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert7168 : RowCertificate linked 7168 7296 :=
   ⟨rowBlock_sound linked 128 7168 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert7296 : RowCertificate linked 7296 7424 :=
   ⟨rowBlock_sound linked 128 7296 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert7424 : RowCertificate linked 7424 7552 :=
   ⟨rowBlock_sound linked 128 7424 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert7552 : RowCertificate linked 7552 7680 :=
   ⟨rowBlock_sound linked 128 7552 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert7680 : RowCertificate linked 7680 7808 :=
   ⟨rowBlock_sound linked 128 7680 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert7808 : RowCertificate linked 7808 7936 :=
   ⟨rowBlock_sound linked 128 7808 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert7936 : RowCertificate linked 7936 8064 :=
   ⟨rowBlock_sound linked 128 7936 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert8064 : RowCertificate linked 8064 8192 :=
   ⟨rowBlock_sound linked 128 8064 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert8192 : RowCertificate linked 8192 8320 :=
   ⟨rowBlock_sound linked 128 8192 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert8320 : RowCertificate linked 8320 8448 :=
   ⟨rowBlock_sound linked 128 8320 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert8448 : RowCertificate linked 8448 8576 :=
   ⟨rowBlock_sound linked 128 8448 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert8576 : RowCertificate linked 8576 8704 :=
   ⟨rowBlock_sound linked 128 8576 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert8704 : RowCertificate linked 8704 8832 :=
   ⟨rowBlock_sound linked 128 8704 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert8832 : RowCertificate linked 8832 8960 :=
   ⟨rowBlock_sound linked 128 8832 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert8960 : RowCertificate linked 8960 9088 :=
   ⟨rowBlock_sound linked 128 8960 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert9088 : RowCertificate linked 9088 9216 :=
   ⟨rowBlock_sound linked 128 9088 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert9216 : RowCertificate linked 9216 9344 :=
   ⟨rowBlock_sound linked 128 9216 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert9344 : RowCertificate linked 9344 9472 :=
   ⟨rowBlock_sound linked 128 9344 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert9472 : RowCertificate linked 9472 9600 :=
   ⟨rowBlock_sound linked 128 9472 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert9600 : RowCertificate linked 9600 9728 :=
   ⟨rowBlock_sound linked 128 9600 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert9728 : RowCertificate linked 9728 9856 :=
   ⟨rowBlock_sound linked 128 9728 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert9856 : RowCertificate linked 9856 9984 :=
   ⟨rowBlock_sound linked 128 9856 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert9984 : RowCertificate linked 9984 10112 :=
   ⟨rowBlock_sound linked 128 9984 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert10112 : RowCertificate linked 10112 10240 :=
   ⟨rowBlock_sound linked 128 10112 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert10240 : RowCertificate linked 10240 10368 :=
   ⟨rowBlock_sound linked 128 10240 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert10368 : RowCertificate linked 10368 10496 :=
   ⟨rowBlock_sound linked 128 10368 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert10496 : RowCertificate linked 10496 10624 :=
   ⟨rowBlock_sound linked 128 10496 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert10624 : RowCertificate linked 10624 10752 :=
   ⟨rowBlock_sound linked 128 10624 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert10752 : RowCertificate linked 10752 10880 :=
   ⟨rowBlock_sound linked 128 10752 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert10880 : RowCertificate linked 10880 11008 :=
   ⟨rowBlock_sound linked 128 10880 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert11008 : RowCertificate linked 11008 11136 :=
   ⟨rowBlock_sound linked 128 11008 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert11136 : RowCertificate linked 11136 11264 :=
   ⟨rowBlock_sound linked 128 11136 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert11264 : RowCertificate linked 11264 11392 :=
   ⟨rowBlock_sound linked 128 11264 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert11392 : RowCertificate linked 11392 11520 :=
   ⟨rowBlock_sound linked 128 11392 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert11520 : RowCertificate linked 11520 11648 :=
   ⟨rowBlock_sound linked 128 11520 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert11648 : RowCertificate linked 11648 11776 :=
   ⟨rowBlock_sound linked 128 11648 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert11776 : RowCertificate linked 11776 11904 :=
   ⟨rowBlock_sound linked 128 11776 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert11904 : RowCertificate linked 11904 12032 :=
   ⟨rowBlock_sound linked 128 11904 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert12032 : RowCertificate linked 12032 12160 :=
   ⟨rowBlock_sound linked 128 12032 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert12160 : RowCertificate linked 12160 12288 :=
   ⟨rowBlock_sound linked 128 12160 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert12288 : RowCertificate linked 12288 12416 :=
   ⟨rowBlock_sound linked 128 12288 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert12416 : RowCertificate linked 12416 12544 :=
   ⟨rowBlock_sound linked 128 12416 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert12544 : RowCertificate linked 12544 12672 :=
   ⟨rowBlock_sound linked 128 12544 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert12672 : RowCertificate linked 12672 12800 :=
   ⟨rowBlock_sound linked 128 12672 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert12800 : RowCertificate linked 12800 12928 :=
   ⟨rowBlock_sound linked 128 12800 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert12928 : RowCertificate linked 12928 13056 :=
   ⟨rowBlock_sound linked 128 12928 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert13056 : RowCertificate linked 13056 13184 :=
   ⟨rowBlock_sound linked 128 13056 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert13184 : RowCertificate linked 13184 13312 :=
   ⟨rowBlock_sound linked 128 13184 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert13312 : RowCertificate linked 13312 13440 :=
   ⟨rowBlock_sound linked 128 13312 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert13440 : RowCertificate linked 13440 13568 :=
   ⟨rowBlock_sound linked 128 13440 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert13568 : RowCertificate linked 13568 13696 :=
   ⟨rowBlock_sound linked 128 13568 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert13696 : RowCertificate linked 13696 13824 :=
   ⟨rowBlock_sound linked 128 13696 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert13824 : RowCertificate linked 13824 13952 :=
   ⟨rowBlock_sound linked 128 13824 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert13952 : RowCertificate linked 13952 14080 :=
   ⟨rowBlock_sound linked 128 13952 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert14080 : RowCertificate linked 14080 14208 :=
   ⟨rowBlock_sound linked 128 14080 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert14208 : RowCertificate linked 14208 14336 :=
   ⟨rowBlock_sound linked 128 14208 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert14336 : RowCertificate linked 14336 14464 :=
   ⟨rowBlock_sound linked 128 14336 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert14464 : RowCertificate linked 14464 14592 :=
   ⟨rowBlock_sound linked 128 14464 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert14592 : RowCertificate linked 14592 14720 :=
   ⟨rowBlock_sound linked 128 14592 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert14720 : RowCertificate linked 14720 14848 :=
   ⟨rowBlock_sound linked 128 14720 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert14848 : RowCertificate linked 14848 14976 :=
   ⟨rowBlock_sound linked 128 14848 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert14976 : RowCertificate linked 14976 15104 :=
   ⟨rowBlock_sound linked 128 14976 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert15104 : RowCertificate linked 15104 15232 :=
   ⟨rowBlock_sound linked 128 15104 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert15232 : RowCertificate linked 15232 15360 :=
   ⟨rowBlock_sound linked 128 15232 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert15360 : RowCertificate linked 15360 15488 :=
   ⟨rowBlock_sound linked 128 15360 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert15488 : RowCertificate linked 15488 15616 :=
   ⟨rowBlock_sound linked 128 15488 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert15616 : RowCertificate linked 15616 15744 :=
   ⟨rowBlock_sound linked 128 15616 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert15744 : RowCertificate linked 15744 15872 :=
   ⟨rowBlock_sound linked 128 15744 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert15872 : RowCertificate linked 15872 16000 :=
   ⟨rowBlock_sound linked 128 15872 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert16000 : RowCertificate linked 16000 16128 :=
   ⟨rowBlock_sound linked 128 16000 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert16128 : RowCertificate linked 16128 16256 :=
   ⟨rowBlock_sound linked 128 16128 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert16256 : RowCertificate linked 16256 16384 :=
   ⟨rowBlock_sound linked 128 16256 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert16384 : RowCertificate linked 16384 16512 :=
   ⟨rowBlock_sound linked 128 16384 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert16512 : RowCertificate linked 16512 16640 :=
   ⟨rowBlock_sound linked 128 16512 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert16640 : RowCertificate linked 16640 16768 :=
   ⟨rowBlock_sound linked 128 16640 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert16768 : RowCertificate linked 16768 16896 :=
   ⟨rowBlock_sound linked 128 16768 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert16896 : RowCertificate linked 16896 17024 :=
   ⟨rowBlock_sound linked 128 16896 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert17024 : RowCertificate linked 17024 17152 :=
   ⟨rowBlock_sound linked 128 17024 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert17152 : RowCertificate linked 17152 17280 :=
   ⟨rowBlock_sound linked 128 17152 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert17280 : RowCertificate linked 17280 17408 :=
   ⟨rowBlock_sound linked 128 17280 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert17408 : RowCertificate linked 17408 17536 :=
   ⟨rowBlock_sound linked 128 17408 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert17536 : RowCertificate linked 17536 17664 :=
   ⟨rowBlock_sound linked 128 17536 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert17664 : RowCertificate linked 17664 17792 :=
   ⟨rowBlock_sound linked 128 17664 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert17792 : RowCertificate linked 17792 17920 :=
   ⟨rowBlock_sound linked 128 17792 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert17920 : RowCertificate linked 17920 18048 :=
   ⟨rowBlock_sound linked 128 17920 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert18048 : RowCertificate linked 18048 18176 :=
   ⟨rowBlock_sound linked 128 18048 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert18176 : RowCertificate linked 18176 18304 :=
   ⟨rowBlock_sound linked 128 18176 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert18304 : RowCertificate linked 18304 18432 :=
   ⟨rowBlock_sound linked 128 18304 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert18432 : RowCertificate linked 18432 18560 :=
   ⟨rowBlock_sound linked 128 18432 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert18560 : RowCertificate linked 18560 18688 :=
   ⟨rowBlock_sound linked 128 18560 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert18688 : RowCertificate linked 18688 18816 :=
   ⟨rowBlock_sound linked 128 18688 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert18816 : RowCertificate linked 18816 18944 :=
   ⟨rowBlock_sound linked 128 18816 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert18944 : RowCertificate linked 18944 19072 :=
   ⟨rowBlock_sound linked 128 18944 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert19072 : RowCertificate linked 19072 19200 :=
   ⟨rowBlock_sound linked 128 19072 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert19200 : RowCertificate linked 19200 19328 :=
   ⟨rowBlock_sound linked 128 19200 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert19328 : RowCertificate linked 19328 19456 :=
   ⟨rowBlock_sound linked 128 19328 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert19456 : RowCertificate linked 19456 19584 :=
   ⟨rowBlock_sound linked 128 19456 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert19584 : RowCertificate linked 19584 19712 :=
   ⟨rowBlock_sound linked 128 19584 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert19712 : RowCertificate linked 19712 19840 :=
   ⟨rowBlock_sound linked 128 19712 (by decide +kernel)⟩
 
-set_option maxRecDepth 4096 in
 private def cert19840 : RowCertificate linked 19840 19968 :=
   ⟨rowBlock_sound linked 128 19840 (by decide +kernel)⟩
 
@@ -2545,158 +2082,6 @@ theorem prime_of_two {n : ℕ} (h : n.divisors.card = 2) : n.Prime := by
   simp only [Finset.mem_insert, Finset.mem_singleton] at mem
   omega
 
-private theorem one_of_one {n : ℕ} (h : n.divisors.card = 1) : n = 1 := by
-  have hn : n ≠ 0 := by intro f; simp_all
-  by_contra f
-  have subset : ({1,n} : Finset ℕ) ⊆ n.divisors := by
-    intro d hd
-    rcases Finset.mem_insert.mp hd with rfl | hd
-    · simp [hn]
-    · obtain rfl := Finset.mem_singleton.mp hd
-      simp [hn]
-  have := Finset.card_le_card subset
-  simp [h, Ne.symm f] at this
-
-private theorem tau_pow_mul {p e u : ℕ} (hp : Nat.Prime p) (hu : ¬p ∣ u) :
-    (p^e*u).divisors.card = (e+1)*u.divisors.card := by
-  rw [((hp.coprime_iff_not_dvd.mpr hu).pow_left e).card_divisors_mul,
-      Nat.divisors_prime_pow hp]
-  simp
-
-private theorem three_dvd_tau_four {n : ℕ} (h : n % 8 = 4) :
-    3 ∣ n.divisors.card := by
-  have eq : n = 2^2*(n/4) := by omega
-  have odd : ¬2 ∣ n / 4 := by omega
-  calc
-    3 ∣ (2^2*(n/4)).divisors.card := by rw [tau_pow_mul Nat.prime_two odd]; simp
-    _ = n.divisors.card := by rw [←eq]
-
-/-- A factor with exact 2-adic valuation two would contribute three to its divisor count. -/
-theorem mod_eight {m : ℕ} (hr : Run m) (h : m.divisors.card = 2) : m % 8 = 5 := by
-  have ex (i : ℕ) (hi : i < 7) : (m+i)%8 ≠ 4 := by
-    intro hv
-    have ht := three_dvd_tau_four hv
-    rw [hr i hi, h] at ht
-    interval_cases i <;> norm_num at ht
-  have h0 := ex 0 (by decide)
-  have h1 := ex 1 (by decide)
-  have h2 := ex 2 (by decide)
-  have h3 := ex 3 (by decide)
-  have h4 := ex 4 (by decide)
-  have h5 := ex 5 (by decide)
-  have h6 := ex 6 (by decide)
-  omega
-
-/-- The first two required divisor counts give two simultaneous primes. -/
-theorem two_primes {m : ℕ} (hr : Run m) (h : m.divisors.card = 2) :
-    m.Prime ∧ ((m+1)/2).Prime := by
-  refine ⟨prime_of_two h, prime_of_two ?_⟩
-  have hm := mod_eight hr h
-  have odd : ¬2 ∣ (m+1)/2 := by omega
-  have h₁ : (m+1).divisors.card = 4 := by simpa [h] using hr 1 (by decide)
-  have eq : 2 ^ 1 * ((m+1)/2) = m+1 := by omega
-  have hτ := tau_pow_mul (e:=1) Nat.prime_two odd
-  rw [eq, h₁] at hτ
-  omega
-
-private theorem not_five (hr : Run 5) : False := by
-  have t := hr 2 (by decide)
-  exact (by decide : ¬((5+2).divisors.card = 2^2*(5:ℕ).divisors.card)) t
-
-/-- The two primes omit two residue classes modulo three. -/
-theorem mod_twenty_four {m : ℕ} (hr : Run m) (h : m.divisors.card = 2) :
-    m % 24 = 13 := by
-  have hm := mod_eight hr h
-  obtain ⟨p,q⟩ := two_primes hr h
-  have p3 : ¬ 3 ∣ m := by
-    intro hh
-    have := (Nat.dvd_prime_two_le p (by decide : 2 ≤ 3)).mp hh
-    omega
-  have q3 : ¬ 3 ∣ (m+1)/2 := by
-    intro hh
-    have eq := (Nat.dvd_prime_two_le q (by decide : 2 ≤ 3)).mp hh
-    have f : m = 5 := by omega
-    exact not_five (f ▸ hr)
-  omega
-
-/-- The surviving 2-adic exponents of the fourth entry are three and seven. -/
-theorem branch_mod_two {m : ℕ} (hr : Run m) (h : m.divisors.card = 2) :
-    m % 48 = 37 ∨ m % 768 = 637 := by
-  have hm := mod_twenty_four hr h
-  obtain ⟨e,u,hu,he⟩ := Nat.exists_eq_pow_mul_and_not_dvd (n:=m+3) (by omega) 2 (by decide)
-  have H := tau_pow_mul (e:=e) Nat.prime_two hu
-  have ht : (m+3).divisors.card = 16 := by simpa [h] using hr 3 (by decide)
-  rw [←he, ht] at H
-  have divides : e+1 ∣ 16 := ⟨u.divisors.card,H⟩
-  have bound := Nat.le_of_dvd (by decide : 0 < 16) divides
-  have p := (two_primes hr h).1
-  have he' : e = 0 ∨ e = 1 ∨ e = 3 ∨ e = 7 ∨ e = 15 := by
-    have : e ≤ 15 := by omega
-    interval_cases e <;> first | decide | norm_num at divides
-  rcases he' with h0 | h1 | h3 | h7 | h15
-  · subst e; norm_num at he; omega
-  · subst e; norm_num at he; omega
-  · subst e; norm_num at he; omega
-  · subst e; norm_num at he; omega
-  · subst e
-    have uu : u.divisors.card = 1 := by omega
-    rw [one_of_one uu] at he
-    have mm : m = 32765 := by norm_num at he; omega
-    exact False.elim ((by norm_num : ¬Nat.Prime 32765) (mm ▸ p))
-
-/-- The surviving 3-adic exponents of the third entry are one and three. -/
-theorem branch_mod_three {m : ℕ} (hr : Run m) (h : m.divisors.card = 2) :
-    m % 9 = 1 ∨ m % 9 = 4 ∨ m % 81 = 25 ∨ m % 81 = 52 := by
-  have hm := mod_twenty_four hr h
-  obtain ⟨e,u,hu,he⟩ := Nat.exists_eq_pow_mul_and_not_dvd (n:=m+2) (by omega) 3 (by decide)
-  have H := tau_pow_mul (e:=e) Nat.prime_three hu
-  have ht : (m+2).divisors.card = 8 := by simpa [h] using hr 2 (by decide)
-  rw [←he, ht] at H
-  have divides : e+1 ∣ 8 := ⟨u.divisors.card,H⟩
-  have bound := Nat.le_of_dvd (by decide : 0 < 8) divides
-  have he' : e = 0 ∨ e = 1 ∨ e = 3 ∨ e = 7 := by
-    have : e ≤ 7 := by omega
-    interval_cases e <;> first | decide | norm_num at divides
-  rcases he' with h0 | h1 | h3 | h7
-  · subst e; norm_num at he; omega
-  · subst e; norm_num at he; omega
-  · subst e; norm_num at he; omega
-  · subst e
-    have uu : u.divisors.card = 1 := by omega
-    rw [one_of_one uu] at he
-    have mm : m = 2185 := by norm_num at he; omega
-    exact False.elim ((by norm_num : ¬Nat.Prime 2185) (mm ▸ (two_primes hr h).1))
-
-/-- A prime square dividing one of the seven entries must divide it to at least the third power. -/
-theorem square_implies_cube {m p i : ℕ} (hr : Run m) (h : m.divisors.card = 2)
-    (hp : p.Prime) (hi : i < 7) (hs : p^2 ∣ m+i) : p^3 ∣ m+i := by
-  obtain ⟨u, he⟩ := hs
-  by_contra hcube
-  have hu : ¬p ∣ u := by
-    rintro ⟨a, rfl⟩
-    exact hcube ⟨a, by rw [he]; ring⟩
-  have ht := tau_pow_mul (e:=2) hp hu
-  rw [←he, hr i hi, h] at ht
-  have bad : 3 ∣ 2^i*2 := ⟨_,ht⟩
-  interval_cases i <;> norm_num at bad
-
-/-- The largest odd entry has neither 3 nor 5 as a prime factor. -/
-theorem last_coprime_thirty {m : ℕ} (hr : Run m) (h : m.divisors.card = 2) :
-    (m+6).Coprime 30 := by
-  have hm := mod_twenty_four hr h
-  have hq := (two_primes hr h).2
-  have n5 : ¬5 ∣ m+6 := by
-    intro h5
-    have hh : 5 ∣ (m+1)/2 := by omega
-    have := (Nat.dvd_prime_two_le hq (by decide : 2 ≤ 5)).mp hh
-    omega
-  have n3 : ¬3 ∣ m+6 := by omega
-  have n2 : ¬2 ∣ m+6 := by omega
-  have h2 := Nat.prime_two.coprime_iff_not_dvd.mpr n2
-  have h3 := Nat.prime_three.coprime_iff_not_dvd.mpr n3
-  have h5 := (by decide : Nat.Prime 5).coprime_iff_not_dvd.mpr n5
-  exact (h2.mul_left (h3.mul_left h5)).symm
-
 end A340230.PrimeStart
 end
 
@@ -2817,38 +2202,6 @@ theorem even_paired {m K : ℕ} (hm : 0 < m) (small : m < 213536830501) (even : 
   rw [ReducedCheck.paired_right_false h'] at a
   exact Bool.noConfusion a
 
-theorem four_prime {p : ℕ} (hp : p.Prime) (odd : Odd p) (small : 4*p < 213536830501)
-    (h : Counts (4*p) 6) (checked : search .half 6 = true) : False := by
-  let q := 2*p+3
-  have qodd : ¬2 ∣ q := by dsimp [q]; omega
-  have eq : 2*q = 4*p+6 := by dsimp [q]; omega
-  have hc := (Nat.prime_two.coprime_iff_not_dvd.mpr qodd).card_divisors_mul
-  have h6 := h 6 (by decide)
-  rw [eq,h6,show (2:ℕ).divisors.card = 2 by decide] at hc
-  have ht : q.divisors.card = 192 := by omega
-  have p3 : p ≠ 3 := by
-    rintro rfl
-    have bad := h 1 (by decide)
-    exact (by decide +kernel : (4*3+1:ℕ).divisors.card ≠ 2^1*6) bad
-  have nr : ¬3 ∣ q := by
-    intro hq
-    have hd : 3 ∣ 2*p := (Nat.dvd_add_left (dvd_refl 3)).mp hq
-    have hdp := (Nat.prime_three.dvd_mul.mp hd).resolve_left (by decide)
-    rcases (Nat.dvd_prime hp).mp hdp with h1 | h1 <;> omega
-  have lower (r : ℕ) (hr : r.Prime) (hd : r ∣ q) : 5 ≤ r := by
-    by_contra! smallr
-    have rh := hr.two_le
-    interval_cases r <;> first | exact qodd hd | exact nr hd | norm_num at hr
-  have hr : SquarefulTrees.allowed .half q = true := by
-    obtain ⟨v,hv⟩ := odd
-    change ((2*p+3)%4 == 1) = true
-    simp only [beq_iff_eq]; omega
-  have a := search_sound (f:=.half) (K:=6) (q:=q) (by dsimp [q]; omega)
-    (by change 2*p+3 ≤ 106768415253; omega) ht lower hr checked
-  change ReducedCheck.alone (2*q-6) 6 6 = true at a
-  rw [eq,Nat.add_sub_cancel,ReducedCheck.alone_false (by have := hp.pos; omega) h] at a
-  exact Bool.noConfusion a
-
 def squareTest (a : ℕ) : Bool :=
   let p := 2*a+1
   !PrimeFilter.possiblePrime p || ReducedCheck.alone (2*p^2) 6 7
@@ -2873,12 +2226,8 @@ end
 section
 namespace A340230.CompositeRuns
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 theorem odd_eighteen_checked : ReducedRuns.search .left 18 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 theorem odd_twenty_four_checked : ReducedRuns.search .left 24 = true := by decide +kernel
 
 end A340230.CompositeRuns
@@ -2967,8 +2316,6 @@ def oddCandidate (tau : ℕ) : Bool := decide (
     (192 ∣ tau → tau/64 % 2 = 1 → tau/64 ∈ [3,9,15,21]) ∧
     (96 ∣ tau → tau/32 % 2 = 1 → tau/32 ∈ [3,9,15,21,27,45]))
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 5000000 in
 theorem odd_anchor {n : ℕ} (hn : n ≠ 0) (hodd : ¬ 2 ∣ n) (hB : n ≤ B) :
     oddCandidate n.divisors.card = true := by
   have hR : Rough 3 n := by
@@ -2995,22 +2342,6 @@ theorem even_tau_even_start {q K : ℕ} (hq : q ≠ 0) (ho : ¬2 ∣ q) (hB : q 
   have h := odd_anchor hq ho hB
   simp only [oddCandidate, decide_eq_true_eq, hτ] at h
   simpa using h.2.1 (by omega)
-
-/-- Cases for odd divisor counts divisible by 3 at an odd start. -/
-theorem odd_tau_odd_start {q K : ℕ} (hq : q ≠ 0) (ho : ¬2 ∣ q) (hB : q ≤ B)
-    (hτ : q.divisors.card = 64*K) (hk : 3 ∣ K) (hk' : K%2 = 1) :
-    K ∈ [3,9,15,21] := by
-  have h := odd_anchor hq ho hB
-  simp only [oddCandidate, decide_eq_true_eq, hτ] at h
-  simpa using h.2.2.1 (by omega) (by simpa using hk')
-
-/-- Cases for odd divisor counts divisible by 3 at an even start. -/
-theorem odd_tau_even_start {q K : ℕ} (hq : q ≠ 0) (ho : ¬2 ∣ q) (hB : q ≤ B)
-    (hτ : q.divisors.card = 32*K) (hk : 3 ∣ K) (hk' : K%2 = 1) :
-    K ∈ [3,9,15,21,27,45] := by
-  have h := odd_anchor hq ho hB
-  simp only [oddCandidate, decide_eq_true_eq, hτ] at h
-  simpa using h.2.2.2 (by omega) (by simpa using hk')
 
 end A340230.AnchorClasses
 
@@ -3057,43 +2388,6 @@ theorem square_of_odd_tau {n : ℕ} (hn : n ≠ 0) (hodd : n.divisors.card % 2 =
   apply Finset.prod_congr rfl
   intro p hp
   rw [← pow_add, he p hp]
-
-theorem square_ne_five_mod_eight (r : ℕ) : (r*r)%8 ≠ 5 := by
-  rw [Nat.mul_mod]
-  have h : r%8 < 8 := Nat.mod_lt _ (by decide)
-  interval_cases (r % 8) <;> decide
-
-/-- The divisor count at the start of a seven-term run belongs to this
-specific finite list. -/
-theorem classes_of_run {m K : ℕ} (hm : 0 < m) (hB : m+6 ≤ B)
-    (h : ∀ i < 7, (m+i).divisors.card = 2^i * K) :
-    K ∈ [2,3,4,6,8,9,10,12,14,15,16,18,20,21,24,27,30,36,42,45,48] := by
-  have hK (hk : K%2 = 1) : m%8 ≠ 5 := by
-    have ht : m.divisors.card = K := by simpa using h 0 (by decide)
-    obtain ⟨r, hr⟩ := square_of_odd_tau (by omega : m ≠ 0) (ht ▸ hk)
-    rw [hr]
-    exact square_ne_five_mod_eight r
-  by_cases hodd : m%2 = 1
-  · have ho : ¬2 ∣ m+6 := by omega
-    have ht : (m+6).divisors.card = 64*K := by simpa using h 6 (by decide)
-    by_cases hk : 2 ∣ K
-    · have := even_tau_odd_start (by omega) ho hB ht hk
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at this ⊢
-      omega
-    · have hk' : K%2 = 1 := by omega
-      have := odd_tau_odd_start (by omega) ho hB ht (three_dvd_tau_start (hK hk') h) hk'
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at this ⊢
-      omega
-  · have ho : ¬2 ∣ m+5 := by omega
-    have ht : (m+5).divisors.card = 32*K := by simpa using h 5 (by decide)
-    have hd := three_dvd_tau_start (by omega : m%8 ≠ 5) h
-    by_cases hk : 2 ∣ K
-    · have := even_tau_even_start (by omega) ho (by omega) ht (by omega)
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at this ⊢
-      omega
-    · have := odd_tau_even_start (by omega) ho (by omega) ht hd (by omega)
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at this ⊢
-      omega
 
 end A340230.AnchorClasses
 end
@@ -3298,27 +2592,13 @@ namespace A340230.CompositeRuns
 
 section
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem odd14 : HighClasses.highExcluded 14 6 = true := by decide +kernel
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem odd16 : HighClasses.highExcluded 16 6 = true := by decide +kernel
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem odd20 : HighClasses.highExcluded 20 6 = true := by decide +kernel
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem even30 : ReducedRuns.search .right 30 = true := by decide +kernel
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem even36 : ReducedRuns.search .right 36 = true := by decide +kernel
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem even42 : ReducedRuns.search .right 42 = true := by decide +kernel
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem even48 : ReducedRuns.search .right 48 = true := by decide +kernel
 
 end
@@ -3779,346 +3059,176 @@ theorem known_sound (h : RowSpan ok 0 492) (d t lo b : ℕ)
   simp only [known,Bool.and_eq_true,decide_eq_true_eq,beq_iff_eq] at hit
   obtain ⟨⟨⟨⟨hi,hd⟩,ht⟩,hl⟩,hb⟩ := hit
   simpa only [ok,hd,ht,hl,hb] using h (index b) (by omega) hi
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert0 : RowCertificate ok 0 9 :=
   ⟨rowBlock_sound ok 9 0 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert1 : RowCertificate ok 9 18 :=
   ⟨rowBlock_sound ok 9 9 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert2 : RowCertificate ok 18 20 :=
   ⟨rowBlock_sound ok 2 18 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert3 : RowCertificate ok 20 21 :=
   ⟨rowBlock_sound ok 1 20 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert4 : RowCertificate ok 21 23 :=
   ⟨rowBlock_sound ok 2 21 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert5 : RowCertificate ok 23 29 :=
   ⟨rowBlock_sound ok 6 23 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert6 : RowCertificate ok 29 32 :=
   ⟨rowBlock_sound ok 3 29 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert7 : RowCertificate ok 32 35 :=
   ⟨rowBlock_sound ok 3 32 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert8 : RowCertificate ok 35 38 :=
   ⟨rowBlock_sound ok 3 35 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert9 : RowCertificate ok 38 40 :=
   ⟨rowBlock_sound ok 2 38 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert10 : RowCertificate ok 40 47 :=
   ⟨rowBlock_sound ok 7 40 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert11 : RowCertificate ok 47 49 :=
   ⟨rowBlock_sound ok 2 47 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert12 : RowCertificate ok 49 53 :=
   ⟨rowBlock_sound ok 4 49 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert13 : RowCertificate ok 53 61 :=
   ⟨rowBlock_sound ok 8 53 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert14 : RowCertificate ok 61 63 :=
   ⟨rowBlock_sound ok 2 61 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert15 : RowCertificate ok 63 65 :=
   ⟨rowBlock_sound ok 2 63 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert16 : RowCertificate ok 65 66 :=
   ⟨rowBlock_sound ok 1 65 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert17 : RowCertificate ok 66 67 :=
   ⟨rowBlock_sound ok 1 66 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert18 : RowCertificate ok 67 72 :=
   ⟨rowBlock_sound ok 5 67 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert19 : RowCertificate ok 72 74 :=
   ⟨rowBlock_sound ok 2 72 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert20 : RowCertificate ok 74 76 :=
   ⟨rowBlock_sound ok 2 74 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert21 : RowCertificate ok 76 77 :=
   ⟨rowBlock_sound ok 1 76 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert22 : RowCertificate ok 77 82 :=
   ⟨rowBlock_sound ok 5 77 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert23 : RowCertificate ok 82 87 :=
   ⟨rowBlock_sound ok 5 82 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert24 : RowCertificate ok 87 88 :=
   ⟨rowBlock_sound ok 1 87 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert25 : RowCertificate ok 88 91 :=
   ⟨rowBlock_sound ok 3 88 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert26 : RowCertificate ok 91 97 :=
   ⟨rowBlock_sound ok 6 91 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert27 : RowCertificate ok 97 100 :=
   ⟨rowBlock_sound ok 3 97 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert28 : RowCertificate ok 100 101 :=
   ⟨rowBlock_sound ok 1 100 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert29 : RowCertificate ok 101 108 :=
   ⟨rowBlock_sound ok 7 101 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert30 : RowCertificate ok 108 115 :=
   ⟨rowBlock_sound ok 7 108 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert31 : RowCertificate ok 115 116 :=
   ⟨rowBlock_sound ok 1 115 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert32 : RowCertificate ok 116 122 :=
   ⟨rowBlock_sound ok 6 116 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert33 : RowCertificate ok 122 127 :=
   ⟨rowBlock_sound ok 5 122 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert34 : RowCertificate ok 127 128 :=
   ⟨rowBlock_sound ok 1 127 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert35 : RowCertificate ok 128 129 :=
   ⟨rowBlock_sound ok 1 128 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert36 : RowCertificate ok 129 131 :=
   ⟨rowBlock_sound ok 2 129 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert37 : RowCertificate ok 131 134 :=
   ⟨rowBlock_sound ok 3 131 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert38 : RowCertificate ok 134 135 :=
   ⟨rowBlock_sound ok 1 134 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert39 : RowCertificate ok 135 136 :=
   ⟨rowBlock_sound ok 1 135 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert40 : RowCertificate ok 136 137 :=
   ⟨rowBlock_sound ok 1 136 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert41 : RowCertificate ok 137 138 :=
   ⟨rowBlock_sound ok 1 137 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert42 : RowCertificate ok 138 139 :=
   ⟨rowBlock_sound ok 1 138 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert43 : RowCertificate ok 139 140 :=
   ⟨rowBlock_sound ok 1 139 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert44 : RowCertificate ok 140 142 :=
   ⟨rowBlock_sound ok 2 140 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert45 : RowCertificate ok 142 143 :=
   ⟨rowBlock_sound ok 1 142 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert46 : RowCertificate ok 143 146 :=
   ⟨rowBlock_sound ok 3 143 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert47 : RowCertificate ok 146 147 :=
   ⟨rowBlock_sound ok 1 146 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert48 : RowCertificate ok 147 149 :=
   ⟨rowBlock_sound ok 2 147 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert49 : RowCertificate ok 149 151 :=
   ⟨rowBlock_sound ok 2 149 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert50 : RowCertificate ok 151 154 :=
   ⟨rowBlock_sound ok 3 151 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert51 : RowCertificate ok 154 155 :=
   ⟨rowBlock_sound ok 1 154 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert52 : RowCertificate ok 155 157 :=
   ⟨rowBlock_sound ok 2 155 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert53 : RowCertificate ok 157 160 :=
   ⟨rowBlock_sound ok 3 157 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert54 : RowCertificate ok 160 163 :=
   ⟨rowBlock_sound ok 3 160 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert55 : RowCertificate ok 163 167 :=
   ⟨rowBlock_sound ok 4 163 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert56 : RowCertificate ok 167 170 :=
   ⟨rowBlock_sound ok 3 167 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert57 : RowCertificate ok 170 173 :=
   ⟨rowBlock_sound ok 3 170 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert58 : RowCertificate ok 173 176 :=
   ⟨rowBlock_sound ok 3 173 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert59 : RowCertificate ok 176 181 :=
   ⟨rowBlock_sound ok 5 176 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert60 : RowCertificate ok 181 183 :=
   ⟨rowBlock_sound ok 2 181 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert61 : RowCertificate ok 183 186 :=
   ⟨rowBlock_sound ok 3 183 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert62 : RowCertificate ok 186 190 :=
   ⟨rowBlock_sound ok 4 186 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert63 : RowCertificate ok 190 195 :=
   ⟨rowBlock_sound ok 5 190 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert64 : RowCertificate ok 195 201 :=
   ⟨rowBlock_sound ok 6 195 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert65 : RowCertificate ok 201 207 :=
   ⟨rowBlock_sound ok 6 201 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert66 : RowCertificate ok 207 216 :=
   ⟨rowBlock_sound ok 9 207 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert67 : RowCertificate ok 216 222 :=
   ⟨rowBlock_sound ok 6 216 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert68 : RowCertificate ok 222 233 :=
   ⟨rowBlock_sound ok 11 222 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert69 : RowCertificate ok 233 242 :=
   ⟨rowBlock_sound ok 9 233 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert70 : RowCertificate ok 242 256 :=
   ⟨rowBlock_sound ok 14 242 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert71 : RowCertificate ok 256 274 :=
   ⟨rowBlock_sound ok 18 256 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert72 : RowCertificate ok 274 293 :=
   ⟨rowBlock_sound ok 19 274 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert73 : RowCertificate ok 293 299 :=
   ⟨rowBlock_sound ok 6 293 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert74 : RowCertificate ok 299 307 :=
   ⟨rowBlock_sound ok 8 299 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert75 : RowCertificate ok 307 316 :=
   ⟨rowBlock_sound ok 9 307 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert76 : RowCertificate ok 316 326 :=
   ⟨rowBlock_sound ok 10 316 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert77 : RowCertificate ok 326 336 :=
   ⟨rowBlock_sound ok 10 326 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert78 : RowCertificate ok 336 348 :=
   ⟨rowBlock_sound ok 12 336 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert79 : RowCertificate ok 348 362 :=
   ⟨rowBlock_sound ok 14 348 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert80 : RowCertificate ok 362 379 :=
   ⟨rowBlock_sound ok 17 362 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert81 : RowCertificate ok 379 402 :=
   ⟨rowBlock_sound ok 23 379 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert82 : RowCertificate ok 402 438 :=
   ⟨rowBlock_sound ok 36 402 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert83 : RowCertificate ok 438 492 :=
   ⟨rowBlock_sound ok 54 438 (by decide +kernel)⟩
 private theorem allRows : RowSpan ok 0 492 :=
   (RowSpan.join (RowSpan.join (RowSpan.join (RowSpan.join (RowSpan.join (RowSpan.join cert0.checked cert1.checked) (RowSpan.join cert2.checked (RowSpan.join cert3.checked cert4.checked))) (RowSpan.join (RowSpan.join cert5.checked cert6.checked) (RowSpan.join cert7.checked (RowSpan.join cert8.checked cert9.checked)))) (RowSpan.join (RowSpan.join (RowSpan.join cert10.checked cert11.checked) (RowSpan.join cert12.checked (RowSpan.join cert13.checked cert14.checked))) (RowSpan.join (RowSpan.join cert15.checked (RowSpan.join cert16.checked cert17.checked)) (RowSpan.join cert18.checked (RowSpan.join cert19.checked cert20.checked))))) (RowSpan.join (RowSpan.join (RowSpan.join (RowSpan.join cert21.checked cert22.checked) (RowSpan.join cert23.checked (RowSpan.join cert24.checked cert25.checked))) (RowSpan.join (RowSpan.join cert26.checked cert27.checked) (RowSpan.join cert28.checked (RowSpan.join cert29.checked cert30.checked)))) (RowSpan.join (RowSpan.join (RowSpan.join cert31.checked cert32.checked) (RowSpan.join cert33.checked (RowSpan.join cert34.checked cert35.checked))) (RowSpan.join (RowSpan.join cert36.checked (RowSpan.join cert37.checked cert38.checked)) (RowSpan.join cert39.checked (RowSpan.join cert40.checked cert41.checked)))))) (RowSpan.join (RowSpan.join (RowSpan.join (RowSpan.join (RowSpan.join cert42.checked cert43.checked) (RowSpan.join cert44.checked (RowSpan.join cert45.checked cert46.checked))) (RowSpan.join (RowSpan.join cert47.checked cert48.checked) (RowSpan.join cert49.checked (RowSpan.join cert50.checked cert51.checked)))) (RowSpan.join (RowSpan.join (RowSpan.join cert52.checked cert53.checked) (RowSpan.join cert54.checked (RowSpan.join cert55.checked cert56.checked))) (RowSpan.join (RowSpan.join cert57.checked (RowSpan.join cert58.checked cert59.checked)) (RowSpan.join cert60.checked (RowSpan.join cert61.checked cert62.checked))))) (RowSpan.join (RowSpan.join (RowSpan.join (RowSpan.join cert63.checked cert64.checked) (RowSpan.join cert65.checked (RowSpan.join cert66.checked cert67.checked))) (RowSpan.join (RowSpan.join cert68.checked cert69.checked) (RowSpan.join cert70.checked (RowSpan.join cert71.checked cert72.checked)))) (RowSpan.join (RowSpan.join (RowSpan.join cert73.checked cert74.checked) (RowSpan.join cert75.checked (RowSpan.join cert76.checked cert77.checked))) (RowSpan.join (RowSpan.join cert78.checked (RowSpan.join cert79.checked cert80.checked)) (RowSpan.join cert81.checked (RowSpan.join cert82.checked cert83.checked)))))))
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem rootChecked : verifyWith 213536830506 8 PrimeFilter.possiblePrime reject divisorChoices residues known 10 640 3 1 = true := by decide +kernel
 theorem search_checked : search = true :=
   verifyWith_sound _ _ _ _ _ _ known (known_sound allRows) _ _ _ _ rootChecked
@@ -4834,8 +3944,6 @@ def tier2Combined (d t l b : ℕ) : Bool := tier2Known d t l b || tier1Combined 
 theorem tier2Combined_sound (d t l b : ℕ) (h : tier2Combined d t l b = true) : subtree .right 18 PrimeScan.empty d t l b = true := by
   simp only [tier2Combined,Bool.or_eq_true] at h
   exact h.elim (tier2Known_sound d t l b) (tier1Combined_sound d t l b)
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem rootCheck : subtree .right 18 tier2Combined 12 (SquarefulTrees.divisorCount .right 18) (SquarefulTrees.lower .right) 1 = true := by decide +kernel
 theorem checked : search .right 18 = true := PrimeScan.expand _ _ _ tier2Combined tier2Combined_sound _ _ _ _ rootCheck
 end A340230.R18Right
@@ -4988,8 +4096,6 @@ def b103 := checkedBlock rowOK 253 5
 def b104 := checkedBlock rowOK 258 15
 def b105 := checkedBlock rowOK 273 37
 private theorem allRows : RowSpan rowOK 0 310 := (PrimePower.RowSpan.join (PrimePower.RowSpan.join (PrimePower.RowSpan.join (PrimePower.RowSpan.join (PrimePower.RowSpan.join (PrimePower.RowSpan.join b0.checked (PrimePower.RowSpan.join b1.checked b2.checked)) (PrimePower.RowSpan.join b3.checked (PrimePower.RowSpan.join b4.checked b5.checked))) (PrimePower.RowSpan.join (PrimePower.RowSpan.join b6.checked (PrimePower.RowSpan.join b7.checked b8.checked)) (PrimePower.RowSpan.join (PrimePower.RowSpan.join b9.checked b10.checked) (PrimePower.RowSpan.join b11.checked b12.checked)))) (PrimePower.RowSpan.join (PrimePower.RowSpan.join (PrimePower.RowSpan.join b13.checked (PrimePower.RowSpan.join b14.checked b15.checked)) (PrimePower.RowSpan.join b16.checked (PrimePower.RowSpan.join b17.checked b18.checked))) (PrimePower.RowSpan.join (PrimePower.RowSpan.join b19.checked (PrimePower.RowSpan.join b20.checked b21.checked)) (PrimePower.RowSpan.join (PrimePower.RowSpan.join b22.checked b23.checked) (PrimePower.RowSpan.join b24.checked b25.checked))))) (PrimePower.RowSpan.join (PrimePower.RowSpan.join (PrimePower.RowSpan.join (PrimePower.RowSpan.join b26.checked (PrimePower.RowSpan.join b27.checked b28.checked)) (PrimePower.RowSpan.join b29.checked (PrimePower.RowSpan.join b30.checked b31.checked))) (PrimePower.RowSpan.join (PrimePower.RowSpan.join b32.checked (PrimePower.RowSpan.join b33.checked b34.checked)) (PrimePower.RowSpan.join (PrimePower.RowSpan.join b35.checked b36.checked) (PrimePower.RowSpan.join b37.checked b38.checked)))) (PrimePower.RowSpan.join (PrimePower.RowSpan.join (PrimePower.RowSpan.join b39.checked (PrimePower.RowSpan.join b40.checked b41.checked)) (PrimePower.RowSpan.join (PrimePower.RowSpan.join b42.checked b43.checked) (PrimePower.RowSpan.join b44.checked b45.checked))) (PrimePower.RowSpan.join (PrimePower.RowSpan.join b46.checked (PrimePower.RowSpan.join b47.checked b48.checked)) (PrimePower.RowSpan.join (PrimePower.RowSpan.join b49.checked b50.checked) (PrimePower.RowSpan.join b51.checked b52.checked)))))) (PrimePower.RowSpan.join (PrimePower.RowSpan.join (PrimePower.RowSpan.join (PrimePower.RowSpan.join (PrimePower.RowSpan.join b53.checked (PrimePower.RowSpan.join b54.checked b55.checked)) (PrimePower.RowSpan.join b56.checked (PrimePower.RowSpan.join b57.checked b58.checked))) (PrimePower.RowSpan.join (PrimePower.RowSpan.join b59.checked (PrimePower.RowSpan.join b60.checked b61.checked)) (PrimePower.RowSpan.join (PrimePower.RowSpan.join b62.checked b63.checked) (PrimePower.RowSpan.join b64.checked b65.checked)))) (PrimePower.RowSpan.join (PrimePower.RowSpan.join (PrimePower.RowSpan.join b66.checked (PrimePower.RowSpan.join b67.checked b68.checked)) (PrimePower.RowSpan.join b69.checked (PrimePower.RowSpan.join b70.checked b71.checked))) (PrimePower.RowSpan.join (PrimePower.RowSpan.join b72.checked (PrimePower.RowSpan.join b73.checked b74.checked)) (PrimePower.RowSpan.join (PrimePower.RowSpan.join b75.checked b76.checked) (PrimePower.RowSpan.join b77.checked b78.checked))))) (PrimePower.RowSpan.join (PrimePower.RowSpan.join (PrimePower.RowSpan.join (PrimePower.RowSpan.join b79.checked (PrimePower.RowSpan.join b80.checked b81.checked)) (PrimePower.RowSpan.join b82.checked (PrimePower.RowSpan.join b83.checked b84.checked))) (PrimePower.RowSpan.join (PrimePower.RowSpan.join b85.checked (PrimePower.RowSpan.join b86.checked b87.checked)) (PrimePower.RowSpan.join (PrimePower.RowSpan.join b88.checked b89.checked) (PrimePower.RowSpan.join b90.checked b91.checked)))) (PrimePower.RowSpan.join (PrimePower.RowSpan.join (PrimePower.RowSpan.join b92.checked (PrimePower.RowSpan.join b93.checked b94.checked)) (PrimePower.RowSpan.join (PrimePower.RowSpan.join b95.checked b96.checked) (PrimePower.RowSpan.join b97.checked b98.checked))) (PrimePower.RowSpan.join (PrimePower.RowSpan.join b99.checked (PrimePower.RowSpan.join b100.checked b101.checked)) (PrimePower.RowSpan.join (PrimePower.RowSpan.join b102.checked b103.checked) (PrimePower.RowSpan.join b104.checked b105.checked)))))))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem rootChecked : subtree .paired 12 known 12 (SquarefulTrees.divisorCount .paired 12) (SquarefulTrees.lower .paired) 1 = true := by decide +kernel
 theorem checked : search .paired 12 = true := PrimeScan.expand _ _ _ known (hit_sound _ _ atRow index 310 allRows) _ _ _ _ rootChecked
 end A340230.R12Paired
@@ -5109,7 +4215,6 @@ theorem reject_sound {m : ℕ} (hm : 0 < m) (counts : ∀ i < 7, (m+i).divisors.
     by simpa using h 3 (by decide)⟩,by simpa using h 1 (by decide)⟩,
     by simpa using h 0 (by decide)⟩,by simpa using h 2 (by decide)⟩
 
-
 def residues (base e : ℕ) : List ℕ :=
   (List.range 8).filter fun r => (base%8*(r^e%8))%8 == 3
 
@@ -5174,314 +4279,160 @@ theorem known_sound (h : RowSpan ok 0 216) (d t lo b : ℕ)
   simp only [known,Bool.and_eq_true,decide_eq_true_eq,beq_iff_eq] at hit
   obtain ⟨⟨⟨⟨hi,hd⟩,ht⟩,hl⟩,hb⟩ := hit
   simpa only [ok,hd,ht,hl,hb] using h (index b) (by omega) hi
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert0 : RowCertificate ok 0 3 :=
   ⟨rowBlock_sound ok 3 0 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert1 : RowCertificate ok 3 7 :=
   ⟨rowBlock_sound ok 4 3 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert2 : RowCertificate ok 7 8 :=
   ⟨rowBlock_sound ok 1 7 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert3 : RowCertificate ok 8 9 :=
   ⟨rowBlock_sound ok 1 8 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert4 : RowCertificate ok 9 18 :=
   ⟨rowBlock_sound ok 9 9 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert5 : RowCertificate ok 18 19 :=
   ⟨rowBlock_sound ok 1 18 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert6 : RowCertificate ok 19 20 :=
   ⟨rowBlock_sound ok 1 19 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert7 : RowCertificate ok 20 22 :=
   ⟨rowBlock_sound ok 2 20 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert8 : RowCertificate ok 22 23 :=
   ⟨rowBlock_sound ok 1 22 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert9 : RowCertificate ok 23 24 :=
   ⟨rowBlock_sound ok 1 23 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert10 : RowCertificate ok 24 26 :=
   ⟨rowBlock_sound ok 2 24 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert11 : RowCertificate ok 26 30 :=
   ⟨rowBlock_sound ok 4 26 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert12 : RowCertificate ok 30 34 :=
   ⟨rowBlock_sound ok 4 30 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert13 : RowCertificate ok 34 35 :=
   ⟨rowBlock_sound ok 1 34 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert14 : RowCertificate ok 35 37 :=
   ⟨rowBlock_sound ok 2 35 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert15 : RowCertificate ok 37 38 :=
   ⟨rowBlock_sound ok 1 37 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert16 : RowCertificate ok 38 41 :=
   ⟨rowBlock_sound ok 3 38 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert17 : RowCertificate ok 41 42 :=
   ⟨rowBlock_sound ok 1 41 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert18 : RowCertificate ok 42 43 :=
   ⟨rowBlock_sound ok 1 42 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert19 : RowCertificate ok 43 44 :=
   ⟨rowBlock_sound ok 1 43 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert20 : RowCertificate ok 44 45 :=
   ⟨rowBlock_sound ok 1 44 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert21 : RowCertificate ok 45 47 :=
   ⟨rowBlock_sound ok 2 45 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert22 : RowCertificate ok 47 48 :=
   ⟨rowBlock_sound ok 1 47 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert23 : RowCertificate ok 48 49 :=
   ⟨rowBlock_sound ok 1 48 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert24 : RowCertificate ok 49 52 :=
   ⟨rowBlock_sound ok 3 49 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert25 : RowCertificate ok 52 53 :=
   ⟨rowBlock_sound ok 1 52 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert26 : RowCertificate ok 53 56 :=
   ⟨rowBlock_sound ok 3 53 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert27 : RowCertificate ok 56 57 :=
   ⟨rowBlock_sound ok 1 56 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert28 : RowCertificate ok 57 61 :=
   ⟨rowBlock_sound ok 4 57 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert29 : RowCertificate ok 61 62 :=
   ⟨rowBlock_sound ok 1 61 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert30 : RowCertificate ok 62 65 :=
   ⟨rowBlock_sound ok 3 62 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert31 : RowCertificate ok 65 66 :=
   ⟨rowBlock_sound ok 1 65 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert32 : RowCertificate ok 66 68 :=
   ⟨rowBlock_sound ok 2 66 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert33 : RowCertificate ok 68 69 :=
   ⟨rowBlock_sound ok 1 68 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert34 : RowCertificate ok 69 80 :=
   ⟨rowBlock_sound ok 11 69 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert35 : RowCertificate ok 80 81 :=
   ⟨rowBlock_sound ok 1 80 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert36 : RowCertificate ok 81 82 :=
   ⟨rowBlock_sound ok 1 81 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert37 : RowCertificate ok 82 83 :=
   ⟨rowBlock_sound ok 1 82 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert38 : RowCertificate ok 83 84 :=
   ⟨rowBlock_sound ok 1 83 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert39 : RowCertificate ok 84 85 :=
   ⟨rowBlock_sound ok 1 84 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert40 : RowCertificate ok 85 86 :=
   ⟨rowBlock_sound ok 1 85 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert41 : RowCertificate ok 86 87 :=
   ⟨rowBlock_sound ok 1 86 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert42 : RowCertificate ok 87 88 :=
   ⟨rowBlock_sound ok 1 87 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert43 : RowCertificate ok 88 89 :=
   ⟨rowBlock_sound ok 1 88 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert44 : RowCertificate ok 89 90 :=
   ⟨rowBlock_sound ok 1 89 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert45 : RowCertificate ok 90 91 :=
   ⟨rowBlock_sound ok 1 90 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert46 : RowCertificate ok 91 92 :=
   ⟨rowBlock_sound ok 1 91 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert47 : RowCertificate ok 92 93 :=
   ⟨rowBlock_sound ok 1 92 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert48 : RowCertificate ok 93 94 :=
   ⟨rowBlock_sound ok 1 93 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert49 : RowCertificate ok 94 96 :=
   ⟨rowBlock_sound ok 2 94 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert50 : RowCertificate ok 96 97 :=
   ⟨rowBlock_sound ok 1 96 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert51 : RowCertificate ok 97 98 :=
   ⟨rowBlock_sound ok 1 97 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert52 : RowCertificate ok 98 99 :=
   ⟨rowBlock_sound ok 1 98 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert53 : RowCertificate ok 99 101 :=
   ⟨rowBlock_sound ok 2 99 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert54 : RowCertificate ok 101 102 :=
   ⟨rowBlock_sound ok 1 101 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert55 : RowCertificate ok 102 103 :=
   ⟨rowBlock_sound ok 1 102 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert56 : RowCertificate ok 103 107 :=
   ⟨rowBlock_sound ok 4 103 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert57 : RowCertificate ok 107 109 :=
   ⟨rowBlock_sound ok 2 107 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert58 : RowCertificate ok 109 118 :=
   ⟨rowBlock_sound ok 9 109 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert59 : RowCertificate ok 118 135 :=
   ⟨rowBlock_sound ok 17 118 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert60 : RowCertificate ok 135 136 :=
   ⟨rowBlock_sound ok 1 135 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert61 : RowCertificate ok 136 139 :=
   ⟨rowBlock_sound ok 3 136 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert62 : RowCertificate ok 139 140 :=
   ⟨rowBlock_sound ok 1 139 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert63 : RowCertificate ok 140 141 :=
   ⟨rowBlock_sound ok 1 140 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert64 : RowCertificate ok 141 142 :=
   ⟨rowBlock_sound ok 1 141 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert65 : RowCertificate ok 142 144 :=
   ⟨rowBlock_sound ok 2 142 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert66 : RowCertificate ok 144 145 :=
   ⟨rowBlock_sound ok 1 144 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert67 : RowCertificate ok 145 147 :=
   ⟨rowBlock_sound ok 2 145 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert68 : RowCertificate ok 147 148 :=
   ⟨rowBlock_sound ok 1 147 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert69 : RowCertificate ok 148 151 :=
   ⟨rowBlock_sound ok 3 148 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert70 : RowCertificate ok 151 153 :=
   ⟨rowBlock_sound ok 2 151 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert71 : RowCertificate ok 153 157 :=
   ⟨rowBlock_sound ok 4 153 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert72 : RowCertificate ok 157 163 :=
   ⟨rowBlock_sound ok 6 157 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert73 : RowCertificate ok 163 170 :=
   ⟨rowBlock_sound ok 7 163 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert74 : RowCertificate ok 170 195 :=
   ⟨rowBlock_sound ok 25 170 (by decide +kernel)⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 def cert75 : RowCertificate ok 195 216 :=
   ⟨rowBlock_sound ok 21 195 (by decide +kernel)⟩
 private theorem allRows : RowSpan ok 0 216 :=
   (RowSpan.join (RowSpan.join (RowSpan.join (RowSpan.join (RowSpan.join (RowSpan.join cert0.checked cert1.checked) (RowSpan.join cert2.checked cert3.checked)) (RowSpan.join (RowSpan.join cert4.checked cert5.checked) (RowSpan.join cert6.checked (RowSpan.join cert7.checked cert8.checked)))) (RowSpan.join (RowSpan.join (RowSpan.join cert9.checked cert10.checked) (RowSpan.join cert11.checked (RowSpan.join cert12.checked cert13.checked))) (RowSpan.join (RowSpan.join cert14.checked cert15.checked) (RowSpan.join cert16.checked (RowSpan.join cert17.checked cert18.checked))))) (RowSpan.join (RowSpan.join (RowSpan.join (RowSpan.join cert19.checked cert20.checked) (RowSpan.join cert21.checked cert22.checked)) (RowSpan.join (RowSpan.join cert23.checked cert24.checked) (RowSpan.join cert25.checked (RowSpan.join cert26.checked cert27.checked)))) (RowSpan.join (RowSpan.join (RowSpan.join cert28.checked cert29.checked) (RowSpan.join cert30.checked (RowSpan.join cert31.checked cert32.checked))) (RowSpan.join (RowSpan.join cert33.checked cert34.checked) (RowSpan.join cert35.checked (RowSpan.join cert36.checked cert37.checked)))))) (RowSpan.join (RowSpan.join (RowSpan.join (RowSpan.join (RowSpan.join cert38.checked cert39.checked) (RowSpan.join cert40.checked cert41.checked)) (RowSpan.join (RowSpan.join cert42.checked cert43.checked) (RowSpan.join cert44.checked (RowSpan.join cert45.checked cert46.checked)))) (RowSpan.join (RowSpan.join (RowSpan.join cert47.checked cert48.checked) (RowSpan.join cert49.checked (RowSpan.join cert50.checked cert51.checked))) (RowSpan.join (RowSpan.join cert52.checked cert53.checked) (RowSpan.join cert54.checked (RowSpan.join cert55.checked cert56.checked))))) (RowSpan.join (RowSpan.join (RowSpan.join (RowSpan.join cert57.checked cert58.checked) (RowSpan.join cert59.checked cert60.checked)) (RowSpan.join (RowSpan.join cert61.checked cert62.checked) (RowSpan.join cert63.checked (RowSpan.join cert64.checked cert65.checked)))) (RowSpan.join (RowSpan.join (RowSpan.join cert66.checked cert67.checked) (RowSpan.join cert68.checked (RowSpan.join cert69.checked cert70.checked))) (RowSpan.join (RowSpan.join cert71.checked cert72.checked) (RowSpan.join cert73.checked (RowSpan.join cert74.checked cert75.checked)))))))
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem rootChecked : verifyWith 213536830506 8 PrimeFilter.possiblePrime reject divisorChoices residues known 10 512 3 1 = true := by decide +kernel
 theorem search_checked : search = true :=
   verifyWith_sound _ _ _ _ _ _ known (known_sound allRows) _ _ _ _ rootChecked

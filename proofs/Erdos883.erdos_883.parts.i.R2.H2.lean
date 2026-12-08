@@ -1,4 +1,8 @@
 import OMAReductions.R_Erdos883_erdos_883_parts_i_R2
+set_option maxHeartbeats 8000000 in
+section
+set_option maxRecDepth 32768 in
+section
 
 namespace OMA_V1_E883
 
@@ -1258,8 +1262,6 @@ noncomputable def factorTableCheck : ℕ → ℕ → ℕ → Bool
     decide ((∏ p ∈ ps, p) = b%8192 ∧ (∏ p ∈ ps,(p-1)) = (b/8192)%8192 ∧
       ps.card = (b/67108864)%8) && factorTableCheck t (i+1) (b/536870912)
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem factorTableValid (j : ℕ) (h : j < 63) :
     factorTableCheck 64 (64*j) (factorTable j) = true := by
   interval_cases j <;> decide +kernel
@@ -1325,8 +1327,6 @@ theorem sumCached (x : ℕ) (cuts cs : List ℕ) (r rest : ℕ)
       simpa only [Nat.mul_comm] using (factorTableValid cs.length hs)
     exact (cachedCode_correct x cuts 64 r (factorTable cs.length) (cs.length*64) hr chk).trans last
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 8000000 in
 theorem cells357 : ∀ n, 357 ≤ n → n ≤ 401 → cycleClaim n := by
   let ec : List ℕ := [5,13,42,67,77,96,111,128,143]
   let ac : List ℕ := [201,205,209,213,214,215,224,241,265]
@@ -1342,8 +1342,6 @@ theorem cells357 : ∀ n, 357 ≤ n → n ≤ 401 → cycleClaim n := by
   · dsimp only [ec]; decide +kernel
   · dsimp only [ac]; decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 8000000 in
 theorem cells1663 : ∀ n, 1663 ≤ n → n ≤ 1870 → cycleClaim n := by
   let ec : List ℕ := [15,169,340,397,513,619,667]
   let ac : List ℕ := [934,947,1001,1047,1177,1244]
@@ -1361,8 +1359,6 @@ theorem cells1663 : ∀ n, 1663 ≤ n → n ≤ 1870 → cycleClaim n := by
   · dsimp only [ec]; decide +kernel
   · dsimp only [ac]; decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 8000000 in
 theorem cells402 : ∀ n, 402 ≤ n → n ≤ 452 → cycleClaim n := by
   let ec : List ℕ := [10,26,65,79,98,117,134,151,161]
   let ac : List ℕ := [227,232,238,242,243,253,273,300]
@@ -1378,8 +1374,6 @@ theorem cells402 : ∀ n, 402 ≤ n → n ≤ 452 → cycleClaim n := by
   · dsimp only [ec]; decide +kernel
   · dsimp only [ac]; decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 8000000 in
 theorem cells453 : ∀ n, 453 ≤ n → n ≤ 509 → cycleClaim n := by
   let ec : List ℕ := [15,38,80,91,111,132,152,172,182]
   let ac : List ℕ := [257,267,274,287,313,337]
@@ -1395,8 +1389,6 @@ theorem cells453 : ∀ n, 453 ≤ n → n ≤ 509 → cycleClaim n := by
   · dsimp only [ec]; decide +kernel
   · dsimp only [ac]; decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 8000000 in
 theorem cells510 : ∀ n, 510 ≤ n → n ≤ 573 → cycleClaim n := by
   let ec : List ℕ := [21,64,101,126,151,174,198,204]
   let ac : List ℕ := [290,301,310,323,352,380]
@@ -1412,8 +1404,6 @@ theorem cells510 : ∀ n, 510 ≤ n → n ≤ 573 → cycleClaim n := by
   · dsimp only [ec]; decide +kernel
   · dsimp only [ac]; decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 8000000 in
 theorem cells574 : ∀ n, 574 ≤ n → n ≤ 645 → cycleClaim n := by
   let ec : List ℕ := [27,73,115,143,171,197,226,230]
   let ac : List ℕ := [328,341,351,365,400,428]
@@ -1429,8 +1419,6 @@ theorem cells574 : ∀ n, 574 ≤ n → n ≤ 645 → cycleClaim n := by
   · dsimp only [ec]; decide +kernel
   · dsimp only [ac]; decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 8000000 in
 theorem cells646 : ∀ n, 646 ≤ n → n ≤ 726 → cycleClaim n := by
   let ec : List ℕ := [35,83,131,162,194,224,258]
   let ac : List ℕ := [363,370,384,396,411,451,483]
@@ -1446,8 +1434,6 @@ theorem cells646 : ∀ n, 646 ≤ n → n ≤ 726 → cycleClaim n := by
   · dsimp only [ec]; decide +kernel
   · dsimp only [ac]; decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 8000000 in
 theorem cells727 : ∀ n, 727 ≤ n → n ≤ 817 → cycleClaim n := by
   let ec : List ℕ := [43,110,150,197,236,280,289]
   let ac : List ℕ := [409,417,433,448,463,510,544]
@@ -1463,8 +1449,6 @@ theorem cells727 : ∀ n, 727 ≤ n → n ≤ 817 → cycleClaim n := by
   · dsimp only [ec]; decide +kernel
   · dsimp only [ac]; decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 8000000 in
 theorem cells818 : ∀ n, 818 ≤ n → n ≤ 920 → cycleClaim n := by
   let ec : List ℕ := [53,125,171,226,278,324]
   let ac : List ℕ := [461,470,488,505,521,575,612]
@@ -1480,8 +1464,6 @@ theorem cells818 : ∀ n, 818 ≤ n → n ≤ 920 → cycleClaim n := by
   · dsimp only [ec]; decide +kernel
   · dsimp only [ac]; decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 8000000 in
 theorem cells921 : ∀ n, 921 ≤ n → n ≤ 1036 → cycleClaim n := by
   let ec : List ℕ := [64,142,193,252,301,361,366]
   let ac : List ℕ := [521,541,568,587,650,688]
@@ -1497,8 +1479,6 @@ theorem cells921 : ∀ n, 921 ≤ n → n ≤ 1036 → cycleClaim n := by
   · dsimp only [ec]; decide +kernel
   · dsimp only [ac]; decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 8000000 in
 theorem cells1871 : ∀ n, 1871 ≤ n → n ≤ 2104 → cycleClaim n := by
   let ec : List ℕ := [33,219,395,501,596,745,751]
   let ac : List ℕ := [1052,1066,1131,1181,1335,1400]
@@ -1516,8 +1496,6 @@ theorem cells1871 : ∀ n, 1871 ≤ n → n ≤ 2104 → cycleClaim n := by
   · dsimp only [ec]; decide +kernel
   · dsimp only [ac]; decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 8000000 in
 theorem cells2105 : ∀ n, 2105 ≤ n → n ≤ 2368 → cycleClaim n := by
   let ec : List ℕ := [53,258,449,565,671,840,846]
   let ac : List ℕ := [1185,1197,1270,1331,1508,1576]
@@ -1535,8 +1513,6 @@ theorem cells2105 : ∀ n, 2105 ≤ n → n ≤ 2368 → cycleClaim n := by
   · dsimp only [ec]; decide +kernel
   · dsimp only [ac]; decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 8000000 in
 theorem cells2369 : ∀ n, 2369 ≤ n → n ≤ 2665 → cycleClaim n := by
   let ec : List ℕ := [76,299,509,659,825,953]
   let ac : List ℕ := [1335,1350,1430,1499,1700,1776]
@@ -1554,8 +1530,6 @@ theorem cells2369 : ∀ n, 2369 ≤ n → n ≤ 2665 → cycleClaim n := by
   · dsimp only [ec]; decide +kernel
   · dsimp only [ac]; decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 8000000 in
 theorem cells2666 : ∀ n, 2666 ≤ n → n ≤ 2999 → cycleClaim n := by
   let ec : List ℕ := [102,358,577,747,938,1071]
   let ac : List ℕ := [1500,1503,1523,1610,1689,1919,1997]
@@ -1573,8 +1547,6 @@ theorem cells2666 : ∀ n, 2666 ≤ n → n ≤ 2999 → cycleClaim n := by
   · dsimp only [ec]; decide +kernel
   · dsimp only [ac]; decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 8000000 in
 theorem cells3000 : ∀ n, 3000 ≤ n → n ≤ 3375 → cycleClaim n := by
   let ec : List ℕ := [131,418,653,847,1064,1206]
   let ac : List ℕ := [1692,1705,1754,1876,2103,2248]
@@ -1592,8 +1564,6 @@ theorem cells3000 : ∀ n, 3000 ≤ n → n ≤ 3375 → cycleClaim n := by
   · dsimp only [ec]; decide +kernel
   · dsimp only [ac]; decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 8000000 in
 theorem cells3376 : ∀ n, 3376 ≤ n → n ≤ 3798 → cycleClaim n := by
   let ec : List ℕ := [163,498,737,961,1209,1357]
   let ac : List ℕ := [1901,1905,1923,2006,2135,2426,2531]
@@ -1611,8 +1581,6 @@ theorem cells3376 : ∀ n, 3376 ≤ n → n ≤ 3798 → cycleClaim n := by
   · dsimp only [ec]; decide +kernel
   · dsimp only [ac]; decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 8000000 in
 theorem cells3799 : ∀ n, 3799 ≤ n → n ≤ 4273 → cycleClaim n := by
   let ec : List ℕ := [199,577,831,1082,1362,1529]
   let ac : List ℕ := [2143,2168,2269,2409,2748,2848]
@@ -1630,8 +1598,6 @@ theorem cells3799 : ∀ n, 3799 ≤ n → n ≤ 4273 → cycleClaim n := by
   · dsimp only [ec]; decide +kernel
   · dsimp only [ac]; decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 8000000 in
 theorem cells4274 : ∀ n, 4274 ≤ n → n ≤ 4808 → cycleClaim n := by
   let ec : List ℕ := [241,659,938,1221,1539,1722]
   let ac : List ℕ := [2415,2453,2601,2719,3104,3204]
@@ -1649,8 +1615,6 @@ theorem cells4274 : ∀ n, 4274 ≤ n → n ≤ 4808 → cycleClaim n := by
   · dsimp only [ec]; decide +kernel
   · dsimp only [ac]; decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 8000000 in
 theorem cells4809 : ∀ n, 4809 ≤ n → n ≤ 5410 → cycleClaim n := by
   let ec : List ℕ := [287,776,1057,1384,1738,1939]
   let ac : List ℕ := [2718,2778,2986,3173,3604]
@@ -1668,8 +1632,6 @@ theorem cells4809 : ∀ n, 4809 ≤ n → n ≤ 5410 → cycleClaim n := by
   · dsimp only [ec]; decide +kernel
   · dsimp only [ac]; decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 8000000 in
 theorem cells5411 : ∀ n, 5411 ≤ n → n ≤ 6087 → cycleClaim n := by
   let ec : List ℕ := [339,894,1191,1565,1961,2183]
   let ac : List ℕ := [3044,3059,3140,3384,3784,4056]
@@ -1687,8 +1649,6 @@ theorem cells5411 : ∀ n, 5411 ≤ n → n ≤ 6087 → cycleClaim n := by
   · dsimp only [ec]; decide +kernel
   · dsimp only [ac]; decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 8000000 in
 theorem cells6088 : ∀ n, 6088 ≤ n → n ≤ 6849 → cycleClaim n := by
   let ec : List ℕ := [397,1043,1342,1765,2209,2456]
   let ac : List ℕ := [3425,3433,3454,3563,3841,4378,4564]
@@ -1706,8 +1666,6 @@ theorem cells6088 : ∀ n, 6088 ≤ n → n ≤ 6849 → cycleClaim n := by
   · dsimp only [ec]; decide +kernel
   · dsimp only [ac]; decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 8000000 in
 theorem cells6850 : ∀ n, 6850 ≤ n → n ≤ 7706 → cycleClaim n := by
   let ec : List ℕ := [463,1195,1512,1991,2489,2763]
   let ac : List ℕ := [3854,3860,3875,3936,4191,4368,4989,5136]
@@ -1725,8 +1683,6 @@ theorem cells6850 : ∀ n, 6850 ≤ n → n ≤ 7706 → cycleClaim n := by
   · dsimp only [ec]; decide +kernel
   · dsimp only [ac]; decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 8000000 in
 theorem cells7707 : ∀ n, 7707 ≤ n → n ≤ 7999 → cycleClaim n := by
   let ec : List ℕ := [537,1390,1755,2443,2793]
   let ac : List ℕ := [4013,4068,4312,4902,5332]
@@ -2143,8 +2099,6 @@ theorem tableNil {lo hi W i : ℕ} {ls : List ℕ} (h : ls = []) :
 
 noncomputable def order6 : List ℕ := [3,5,7,1]
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 16384 in
 theorem block6 : ∀ n, 6 ≤ n → n ≤ 7 → cycleClaim n := by
   apply checkedRows 6 7 2 (by decide)
     order6
@@ -2154,8 +2108,6 @@ theorem block6 : ∀ n, 6 ≤ n → n ≤ 7 → cycleClaim n := by
 
 noncomputable def order8 : List ℕ := [9,3,5,7,1]
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 16384 in
 theorem block8 : ∀ n, 8 ≤ n → n ≤ 9 → cycleClaim n := by
   apply checkedRows 8 9 2 (by decide)
     order8
@@ -2165,8 +2117,6 @@ theorem block8 : ∀ n, 8 ≤ n → n ≤ 9 → cycleClaim n := by
 
 noncomputable def order10 : List ℕ := [9,3,5,7,11,1]
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 16384 in
 theorem block10 : ∀ n, 10 ≤ n → n ≤ 11 → cycleClaim n := by
   apply checkedRows 10 11 2 (by decide)
     order10
@@ -2176,8 +2126,6 @@ theorem block10 : ∀ n, 10 ≤ n → n ≤ 11 → cycleClaim n := by
 
 noncomputable def order12 : List ℕ := [9,3,5,7,11,13,1]
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 16384 in
 theorem block12 : ∀ n, 12 ≤ n → n ≤ 13 → cycleClaim n := by
   apply checkedRows 12 13 2 (by decide)
     order12
@@ -2187,8 +2135,6 @@ theorem block12 : ∀ n, 12 ≤ n → n ≤ 13 → cycleClaim n := by
 
 noncomputable def order14 : List ℕ := [15,9,3,5,7,11,13,1]
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 16384 in
 theorem block14 : ∀ n, 14 ≤ n → n ≤ 15 → cycleClaim n := by
   apply checkedRows 14 15 2 (by decide)
     order14
@@ -2198,8 +2144,6 @@ theorem block14 : ∀ n, 14 ≤ n → n ≤ 15 → cycleClaim n := by
 
 noncomputable def order16 : List ℕ := [15,9,3,5,7,11,13,17,1]
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 16384 in
 theorem block16 : ∀ n, 16 ≤ n → n ≤ 18 → cycleClaim n := by
   apply checkedRows 16 18 2 (by decide)
     order16
@@ -2209,8 +2153,6 @@ theorem block16 : ∀ n, 16 ≤ n → n ≤ 18 → cycleClaim n := by
 
 noncomputable def order19 : List ℕ := [15,21,9,3,5,7,11,13,17,19,1]
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 16384 in
 theorem block19 : ∀ n, 19 ≤ n → n ≤ 21 → cycleClaim n := by
   apply checkedRows 19 21 2 (by decide)
     order19
@@ -2220,8 +2162,6 @@ theorem block19 : ∀ n, 19 ≤ n → n ≤ 21 → cycleClaim n := by
 
 noncomputable def order22 : List ℕ := [15,21,9,3,5,7,11,13,17,19,23,1]
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 16384 in
 theorem block22 : ∀ n, 22 ≤ n → n ≤ 24 → cycleClaim n := by
   apply checkedRows 22 24 2 (by decide)
     order22
@@ -2231,8 +2171,6 @@ theorem block22 : ∀ n, 22 ≤ n → n ≤ 24 → cycleClaim n := by
 
 noncomputable def order25 : List ℕ := [15,21,27,9,3,25,5,7,11,13,17,19,23,1]
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 16384 in
 theorem block25 : ∀ n, 25 ≤ n → n ≤ 28 → cycleClaim n := by
   apply checkedRows 25 28 2 (by decide)
     order25
@@ -2242,8 +2180,6 @@ theorem block25 : ∀ n, 25 ≤ n → n ≤ 28 → cycleClaim n := by
 
 noncomputable def order29 : List ℕ := [15,21,27,9,3,25,5,7,11,13,17,19,23,29,31,1]
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 16384 in
 theorem block29 : ∀ n, 29 ≤ n → n ≤ 32 → cycleClaim n := by
   apply checkedRows 29 32 2 (by decide)
     order29
@@ -2253,8 +2189,6 @@ theorem block29 : ∀ n, 29 ≤ n → n ≤ 32 → cycleClaim n := by
 
 noncomputable def order33 : List ℕ := [15,21,33,27,9,3,35,25,5,7,11,13,17,19,23,29,31,37,1]
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 16384 in
 theorem block33 : ∀ n, 33 ≤ n → n ≤ 37 → cycleClaim n := by
   apply checkedRows 33 37 2 (by decide)
     order33
@@ -2264,8 +2198,6 @@ theorem block33 : ∀ n, 33 ≤ n → n ≤ 37 → cycleClaim n := by
 
 noncomputable def order38 : List ℕ := [15,21,33,39,27,9,3,35,25,5,7,11,13,17,19,23,29,31,37,41,1]
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 16384 in
 theorem block38 : ∀ n, 38 ≤ n → n ≤ 42 → cycleClaim n := by
   apply checkedRows 38 42 2 (by decide)
     order38
@@ -2275,8 +2207,6 @@ theorem block38 : ∀ n, 38 ≤ n → n ≤ 42 → cycleClaim n := by
 
 noncomputable def order43 : List ℕ := [45,15,21,33,39,27,9,3,35,25,5,7,11,13,17,19,23,29,31,37,41,43,47,1]
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 16384 in
 theorem block43 : ∀ n, 43 ≤ n → n ≤ 48 → cycleClaim n := by
   apply checkedRows 43 48 2 (by decide)
     order43
@@ -2286,8 +2216,6 @@ theorem block43 : ∀ n, 43 ≤ n → n ≤ 48 → cycleClaim n := by
 
 noncomputable def order49 : List ℕ := [45,15,21,33,39,51,27,9,3,35,55,25,5,49,7,11,13,17,19,23,29,31,37,41,43,47,53,1]
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 16384 in
 theorem block49 : ∀ n, 49 ≤ n → n ≤ 55 → cycleClaim n := by
   apply checkedRows 49 55 2 (by decide)
     order49
@@ -2298,8 +2226,6 @@ theorem block49 : ∀ n, 49 ≤ n → n ≤ 55 → cycleClaim n := by
 
 noncomputable def order56 : List ℕ := [45,15,63,21,33,39,51,57,27,9,3,35,55,25,5,49,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,1]
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 16384 in
 theorem block56 : ∀ n, 56 ≤ n → n ≤ 63 → cycleClaim n := by
   apply checkedRows 56 63 2 (by decide)
     order56
@@ -2310,8 +2236,6 @@ theorem block56 : ∀ n, 56 ≤ n → n ≤ 63 → cycleClaim n := by
 
 noncomputable def order64 : List ℕ := [45,15,63,21,33,39,51,57,69,27,9,3,35,55,65,25,5,49,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,1]
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 16384 in
 theorem block64 : ∀ n, 64 ≤ n → n ≤ 72 → cycleClaim n := by
   apply checkedRows 64 72 2 (by decide)
     order64
@@ -2322,8 +2246,6 @@ theorem block64 : ∀ n, 64 ≤ n → n ≤ 72 → cycleClaim n := by
 
 noncomputable def order73 : List ℕ := [75,45,15,63,21,33,39,51,57,69,81,27,9,3,35,55,65,77,25,5,49,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,1]
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 16384 in
 theorem block73 : ∀ n, 73 ≤ n → n ≤ 82 → cycleClaim n := by
   apply checkedRows 73 82 2 (by decide)
     order73
@@ -2334,8 +2256,6 @@ theorem block73 : ∀ n, 73 ≤ n → n ≤ 82 → cycleClaim n := by
 
 noncomputable def order83 : List ℕ := [75,45,15,63,21,33,39,51,57,69,87,93,81,27,9,3,35,55,65,85,77,91,25,5,49,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,1]
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 16384 in
 theorem block83 : ∀ n, 83 ≤ n → n ≤ 93 → cycleClaim n := by
   apply checkedRows 83 93 2 (by decide)
     order83
@@ -2346,8 +2266,6 @@ theorem block83 : ∀ n, 83 ≤ n → n ≤ 93 → cycleClaim n := by
 
 noncomputable def order94 : List ℕ := [105,75,45,15,63,21,99,33,39,51,57,69,87,93,81,27,9,3,35,55,65,85,95,77,91,25,5,49,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,1]
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 16384 in
 theorem block94 : ∀ n, 94 ≤ n → n ≤ 105 → cycleClaim n := by
   apply checkedRows 94 105 3 (by decide)
     order94
@@ -2358,8 +2276,6 @@ theorem block94 : ∀ n, 94 ≤ n → n ≤ 105 → cycleClaim n := by
 
 noncomputable def order106 : List ℕ := [105,75,45,15,63,21,99,33,117,39,51,57,69,87,93,111,81,27,9,3,35,55,65,85,95,115,77,91,25,5,119,49,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,1]
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 16384 in
 theorem block106 : ∀ n, 106 ≤ n → n ≤ 119 → cycleClaim n := by
   apply checkedRows 106 119 3 (by decide)
     order106
@@ -2371,8 +2287,6 @@ theorem block106 : ∀ n, 106 ≤ n → n ≤ 119 → cycleClaim n := by
 
 noncomputable def order120 : List ℕ := [105,135,75,45,15,63,21,99,33,117,39,51,57,69,87,93,111,123,129,81,27,9,3,35,55,65,85,95,115,77,91,125,25,5,119,133,49,7,121,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127,131,1]
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 16384 in
 theorem rows120 : ∀ n, 120 ≤ n → n ≤ 135 → cycleClaim n := by
   apply checkedRows 120 135 3 (by decide)
     order120
@@ -2383,8 +2297,6 @@ theorem rows120 : ∀ n, 120 ≤ n → n ≤ 135 → cycleClaim n := by
 
 noncomputable def order136 : List ℕ := [105,135,75,45,15,147,63,21,99,33,117,39,153,51,57,69,87,93,111,123,129,141,81,27,9,3,35,55,65,85,95,115,145,77,91,125,25,5,119,133,143,49,7,121,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127,131,137,139,149,151,1]
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 16384 in
 theorem rows136 : ∀ n, 136 ≤ n → n ≤ 153 → cycleClaim n := by
   apply checkedRows 136 153 3 (by decide)
     order136
@@ -2395,8 +2307,6 @@ theorem rows136 : ∀ n, 136 ≤ n → n ≤ 153 → cycleClaim n := by
 
 noncomputable def order154 : List ℕ := [105,165,135,75,45,15,147,63,21,99,33,117,39,153,51,171,57,69,87,93,111,123,129,141,159,81,27,9,3,35,55,65,85,95,115,145,155,77,91,125,25,5,119,133,161,143,49,7,121,11,169,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127,131,137,139,149,151,157,163,167,173,1]
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 16384 in
 theorem rows154 : ∀ n, 154 ≤ n → n ≤ 173 → cycleClaim n := by
   apply checkedRows 154 173 3 (by decide)
     order154
@@ -2407,8 +2317,6 @@ theorem rows154 : ∀ n, 154 ≤ n → n ≤ 173 → cycleClaim n := by
 
 noncomputable def order174 : List ℕ := [105,165,195,135,75,45,15,189,147,63,21,99,33,117,39,153,51,171,57,69,87,93,111,123,129,141,159,177,183,81,27,9,3,175,35,55,65,85,95,115,145,155,185,77,91,125,25,5,119,133,161,143,187,49,7,121,11,169,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127,131,137,139,149,151,157,163,167,173,179,181,191,193,1]
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 16384 in
 theorem rows174 : ∀ n, 174 ≤ n → n ≤ 195 → cycleClaim n := by
   apply checkedRows 174 195 3 (by decide)
     order174
@@ -2419,8 +2327,6 @@ theorem rows174 : ∀ n, 174 ≤ n → n ≤ 195 → cycleClaim n := by
 
 noncomputable def order196 : List ℕ := [105,165,195,135,75,45,15,189,147,63,21,99,33,117,39,153,51,171,57,207,69,87,93,111,123,129,141,159,177,183,201,213,219,81,27,9,3,175,35,55,65,85,95,115,145,155,185,77,205,215,91,125,25,5,119,133,161,203,217,143,187,49,7,209,121,11,169,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127,131,137,139,149,151,157,163,167,173,179,181,191,193,197,199,211,1]
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 16384 in
 theorem rows196 : ∀ n, 196 ≤ n → n ≤ 220 → cycleClaim n := by
   apply checkedRows 196 220 3 (by decide)
     order196
@@ -2431,20 +2337,12 @@ theorem rows196 : ∀ n, 196 ≤ n → n ≤ 220 → cycleClaim n := by
 
 noncomputable def order1478 : List ℕ := [1155,1365,1575,945,735,525,315,105,1485,825,495,165,975,585,195,1275,765,255,1425,855,285,1035,345,1305,435,1395,465,555,1617,693,231,615,645,705,795,885,915,1005,1065,1095,1185,1245,1335,819,273,1455,1515,1545,1605,1635,1215,1125,675,405,375,225,135,75,45,15,1071,357,1197,399,1449,483,609,651,777,861,903,987,1287,429,1113,1239,1281,1407,1491,1533,1659,561,1323,1029,567,441,189,147,63,21,627,663,759,741,957,1023,897,1221,1353,1419,1551,1131,969,1209,1443,1173,1599,1311,1479,1089,891,363,297,99,33,1581,1653,1521,1053,507,351,117,39,385,1377,867,459,153,51,1539,1083,513,171,57,455,1587,621,207,69,783,261,87,837,279,93,595,999,333,111,665,1107,369,123,1161,387,129,1269,423,141,1431,477,159,1593,531,177,1647,549,183,805,603,201,639,213,657,219,711,237,747,249,801,267,873,291,909,303,927,309,963,321,981,327,1017,339,1143,381,1179,393,1233,411,1251,417,1015,1341,447,1359,453,1413,471,1467,489,1503,501,1557,519,1611,537,1629,543,573,579,591,597,633,1085,669,681,687,699,717,723,753,771,789,807,813,831,843,849,879,921,933,939,951,993,1011,1041,1047,1059,1077,1101,1119,1137,1149,1167,1191,1203,1227,1257,1263,1293,1299,1317,1329,1347,1371,1383,1389,1401,1437,1461,1473,1497,1509,1527,1563,1569,1623,1641,729,243,81,27,9,3,1295,1435,1505,1645,715,935,1225,875,245,175,35,1045,1105,1265,1235,1595,1495,1615,1001,1375,605,275,55,1309,1463,1625,845,325,65,1547,1445,425,85,475,95,575,115,725,145,775,155,925,185,847,539,77,1025,205,1075,215,1175,235,1325,265,1475,295,1525,305,335,355,365,395,415,445,1183,637,91,485,505,515,535,545,565,635,655,685,695,745,755,785,815,835,865,895,905,955,965,985,995,1055,1115,1135,1145,1165,1195,1205,1255,1285,1315,1345,1355,1385,1405,1415,1465,1535,1555,1565,1585,1655,625,125,25,5,833,119,931,133,1127,161,1421,203,1519,217,259,287,301,329,1573,143,371,413,427,469,497,511,553,581,623,679,707,721,749,763,791,889,917,959,973,1043,1057,1099,1141,1169,1211,1253,1267,1337,1351,1379,1393,1477,1561,1589,1603,1631,187,343,49,7,209,221,253,247,319,341,299,407,451,473,517,377,323,583,403,649,671,737,781,803,869,481,913,979,1067,1111,391,1133,533,1177,1199,1243,559,1397,1441,1507,1529,1639,1661,611,689,437,767,793,493,1331,121,11,871,923,949,527,1027,1079,1157,1261,1313,1339,1391,1417,551,1469,629,1651,589,697,731,799,703,169,13,901,667,779,1003,817,713,1037,1139,893,1207,1241,1343,1007,1411,1513,851,1121,1649,1159,943,1273,1349,989,899,1387,1501,1577,1081,1219,1073,1357,1403,289,17,1147,1189,1541,1633,1247,1271,1363,1333,1457,1537,361,19,1517,1643,1591,529,23,841,29,961,31,1369,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127,131,137,139,149,151,157,163,167,173,179,181,191,193,197,199,211,223,227,229,233,239,241,251,257,263,269,271,277,281,283,293,307,311,313,317,331,337,347,349,353,359,367,373,379,383,389,397,401,409,419,421,431,433,439,443,449,457,461,463,467,479,487,491,499,503,509,521,523,541,547,557,563,569,571,577,587,593,599,601,607,613,617,619,631,641,643,647,653,659,661,673,677,683,691,701,709,719,727,733,739,743,751,757,761,769,773,787,797,809,811,821,823,827,829,839,853,857,859,863,877,881,883,887,907,911,919,929,937,941,947,953,967,971,977,983,991,997,1009,1013,1019,1021,1031,1033,1039,1049,1051,1061,1063,1069,1087,1091,1093,1097,1103,1109,1117,1123,1129,1151,1153,1163,1171,1181,1187,1193,1201,1213,1217,1223,1229,1231,1237,1249,1259,1277,1279,1283,1289,1291,1297,1301,1303,1307,1319,1321,1327,1361,1367,1373,1381,1399,1409,1423,1427,1429,1433,1439,1447,1451,1453,1459,1471,1481,1483,1487,1489,1493,1499,1511,1523,1531,1543,1549,1553,1559,1567,1571,1579,1583,1597,1601,1607,1609,1613,1619,1621,1627,1637,1657,1]
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 4000000 in
 theorem covers1478 : bits order1478 = bits (oddList 1662) := by decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 4000000 in
 theorem bounds1478 : rowData 1662 4 order1478 = true := by decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 4000000 in
 theorem orders1478 : sortedRatios order1478 = true := by decide +kernel
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 32768 in
 theorem rows1478 : ∀ n, 1478 ≤ n → n ≤ 1662 → cycleClaim n := by
   apply checkedRows 1478 1662 4 (by decide) order1478 covers1478 bounds1478 orders1478
   apply absoluteRows order1478 12 70 (by decide +kernel)
@@ -2453,20 +2351,12 @@ theorem rows1478 : ∀ n, 1478 ≤ n → n ≤ 1662 → cycleClaim n := by
 
 noncomputable def order221 : List ℕ := [105,165,195,231,225,135,75,45,15,189,147,63,21,99,33,117,39,153,51,171,57,207,69,87,93,111,123,129,141,159,177,183,201,213,219,237,243,81,27,9,3,245,175,35,55,65,85,95,115,145,155,185,77,205,215,235,91,125,25,5,119,133,161,203,217,143,187,49,7,209,221,247,121,11,169,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127,131,137,139,149,151,157,163,167,173,179,181,191,193,197,199,211,223,227,229,233,239,241,1]
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 4000000 in
 theorem covers221 : bits order221 = bits (oddList 248) := by decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 4000000 in
 theorem bounds221 : rowData 248 3 order221 = true := by decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 4000000 in
 theorem orders221 : sortedRatios order221 = true := by decide +kernel
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 32768 in
 theorem rows221 : ∀ n, 221 ≤ n → n ≤ 248 → cycleClaim n := by
   apply checkedRows 221 248 3 (by decide) order221 covers221 bounds221 orders221
   apply absoluteRows order221 12 11 (by decide +kernel)
@@ -2475,20 +2365,12 @@ theorem rows221 : ∀ n, 221 ≤ n → n ≤ 248 → cycleClaim n := by
 
 noncomputable def order249 : List ℕ := [105,165,195,255,231,273,225,135,75,45,15,189,147,63,21,99,33,117,39,153,51,171,57,207,69,261,87,279,93,111,123,129,141,159,177,183,201,213,219,237,249,267,243,81,27,9,3,245,175,35,275,55,65,85,95,115,145,155,185,77,205,215,235,265,91,125,25,5,119,133,161,203,217,259,143,187,49,7,209,221,253,247,121,11,169,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127,131,137,139,149,151,157,163,167,173,179,181,191,193,197,199,211,223,227,229,233,239,241,251,257,263,269,271,277,1]
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 4000000 in
 theorem covers249 : bits order249 = bits (oddList 280) := by decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 4000000 in
 theorem bounds249 : rowData 280 3 order249 = true := by decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 4000000 in
 theorem orders249 : sortedRatios order249 = true := by decide +kernel
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 32768 in
 theorem rows249 : ∀ n, 249 ≤ n → n ≤ 280 → cycleClaim n := by
   apply checkedRows 249 280 3 (by decide) order249 covers249 bounds249 orders249
   apply absoluteRows order249 12 12 (by decide +kernel)
@@ -2497,20 +2379,12 @@ theorem rows249 : ∀ n, 249 ≤ n → n ≤ 280 → cycleClaim n := by
 
 noncomputable def order281 : List ℕ := [315,105,165,195,255,285,231,273,225,135,75,45,15,189,147,63,21,297,99,33,117,39,153,51,171,57,207,69,261,87,279,93,111,123,129,141,159,177,183,201,213,219,237,249,267,291,303,309,243,81,27,9,3,245,175,35,275,55,65,85,95,115,145,155,185,77,205,215,235,265,295,305,91,125,25,5,119,133,161,203,217,259,287,301,143,187,49,7,209,221,253,247,299,121,11,169,13,289,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127,131,137,139,149,151,157,163,167,173,179,181,191,193,197,199,211,223,227,229,233,239,241,251,257,263,269,271,277,281,283,293,307,311,313,1]
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 4000000 in
 theorem covers281 : bits order281 = bits (oddList 316) := by decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 4000000 in
 theorem bounds281 : rowData 316 3 order281 = true := by decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 4000000 in
 theorem orders281 : sortedRatios order281 = true := by decide +kernel
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 32768 in
 theorem rows281 : ∀ n, 281 ≤ n → n ≤ 316 → cycleClaim n := by
   apply checkedRows 281 316 3 (by decide) order281 covers281 bounds281 orders281
   apply absoluteRows order281 12 14 (by decide +kernel)
@@ -2519,20 +2393,12 @@ theorem rows281 : ∀ n, 281 ≤ n → n ≤ 316 → cycleClaim n := by
 
 noncomputable def order317 : List ℕ := [315,105,165,195,255,285,345,231,273,225,135,75,45,15,189,147,63,21,297,99,33,351,117,39,153,51,171,57,207,69,261,87,279,93,333,111,123,129,141,159,177,183,201,213,219,237,249,267,291,303,309,321,327,339,243,81,27,9,3,245,175,35,275,55,325,65,85,95,115,145,155,185,77,205,215,235,265,295,305,335,355,91,125,25,5,119,133,161,203,217,259,287,301,329,143,187,343,49,7,209,221,253,247,319,341,299,323,121,11,169,13,289,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127,131,137,139,149,151,157,163,167,173,179,181,191,193,197,199,211,223,227,229,233,239,241,251,257,263,269,271,277,281,283,293,307,311,313,317,331,337,347,349,353,1]
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 4000000 in
 theorem covers317 : bits order317 = bits (oddList 356) := by decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 4000000 in
 theorem bounds317 : rowData 356 3 order317 = true := by decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 4000000 in
 theorem orders317 : sortedRatios order317 = true := by decide +kernel
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 32768 in
 theorem rows317 : ∀ n, 317 ≤ n → n ≤ 356 → cycleClaim n := by
   apply checkedRows 317 356 3 (by decide) order317 covers317 bounds317 orders317
   apply absoluteRows order317 12 15 (by decide +kernel)
@@ -2541,20 +2407,12 @@ theorem rows317 : ∀ n, 317 ≤ n → n ≤ 356 → cycleClaim n := by
 
 noncomputable def order1037 : List ℕ := [1155,945,735,525,315,105,825,495,165,975,585,195,765,255,855,285,1035,345,435,465,555,693,231,615,645,705,795,885,915,1005,1065,1095,819,273,1125,675,405,375,225,135,75,45,15,1071,357,399,483,609,651,777,861,903,987,429,1113,561,1029,567,441,189,147,63,21,627,663,759,741,957,1023,897,1131,969,1089,891,363,297,99,33,1053,507,351,117,39,385,867,459,153,51,1083,513,171,57,455,621,207,69,783,261,87,837,279,93,595,999,333,111,665,1107,369,123,1161,387,129,423,141,477,159,531,177,549,183,805,603,201,639,213,657,219,711,237,747,249,801,267,873,291,909,303,927,309,963,321,981,327,1017,339,1143,381,393,411,417,1015,447,453,471,489,501,519,537,543,573,579,591,597,633,1085,669,681,687,699,717,723,753,771,789,807,813,831,843,849,879,921,933,939,951,993,1011,1041,1047,1059,1077,1101,1119,1137,1149,729,243,81,27,9,3,715,935,875,245,175,35,1045,1105,1001,605,275,55,845,325,65,425,85,475,95,575,115,725,145,775,155,925,185,847,539,77,1025,205,1075,215,235,265,295,305,335,355,365,395,415,445,637,91,485,505,515,535,545,565,635,655,685,695,745,755,785,815,835,865,895,905,955,965,985,995,1055,1115,1135,1145,1165,625,125,25,5,833,119,931,133,1127,161,203,217,259,287,301,329,143,371,413,427,469,497,511,553,581,623,679,707,721,749,763,791,889,917,959,973,1043,1057,1099,1141,187,343,49,7,209,221,253,247,319,341,299,407,451,473,517,377,323,583,403,649,671,737,781,803,869,481,913,979,1067,1111,391,1133,533,559,611,689,437,767,793,493,121,11,871,923,949,527,1027,1079,1157,551,629,589,697,731,799,703,169,13,901,667,779,1003,817,713,1037,1139,893,1007,851,1121,1159,943,989,899,1081,1073,289,17,1147,361,19,529,23,841,29,961,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127,131,137,139,149,151,157,163,167,173,179,181,191,193,197,199,211,223,227,229,233,239,241,251,257,263,269,271,277,281,283,293,307,311,313,317,331,337,347,349,353,359,367,373,379,383,389,397,401,409,419,421,431,433,439,443,449,457,461,463,467,479,487,491,499,503,509,521,523,541,547,557,563,569,571,577,587,593,599,601,607,613,617,619,631,641,643,647,653,659,661,673,677,683,691,701,709,719,727,733,739,743,751,757,761,769,773,787,797,809,811,821,823,827,829,839,853,857,859,863,877,881,883,887,907,911,919,929,937,941,947,953,967,971,977,983,991,997,1009,1013,1019,1021,1031,1033,1039,1049,1051,1061,1063,1069,1087,1091,1093,1097,1103,1109,1117,1123,1129,1151,1153,1163,1]
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 4000000 in
 theorem covers1037 : bits order1037 = bits (oddList 1166) := by decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 4000000 in
 theorem bounds1037 : rowData 1166 4 order1037 = true := by decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 4000000 in
 theorem orders1037 : sortedRatios order1037 = true := by decide +kernel
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 32768 in
 theorem rows1037 : ∀ n, 1037 ≤ n → n ≤ 1166 → cycleClaim n := by
   apply checkedRows 1037 1166 4 (by decide) order1037 covers1037 bounds1037 orders1037
   apply absoluteRows order1037 12 49 (by decide +kernel)
@@ -2563,20 +2421,12 @@ theorem rows1037 : ∀ n, 1037 ≤ n → n ≤ 1166 → cycleClaim n := by
 
 noncomputable def order1167 : List ℕ := [1155,945,735,525,315,105,825,495,165,975,585,195,1275,765,255,855,285,1035,345,1305,435,465,555,693,231,615,645,705,795,885,915,1005,1065,1095,1185,1245,819,273,1215,1125,675,405,375,225,135,75,45,15,1071,357,1197,399,483,609,651,777,861,903,987,1287,429,1113,1239,1281,561,1029,567,441,189,147,63,21,627,663,759,741,957,1023,897,1221,1131,969,1209,1173,1311,1089,891,363,297,99,33,1053,507,351,117,39,385,867,459,153,51,1083,513,171,57,455,621,207,69,783,261,87,837,279,93,595,999,333,111,665,1107,369,123,1161,387,129,1269,423,141,477,159,531,177,549,183,805,603,201,639,213,657,219,711,237,747,249,801,267,873,291,909,303,927,309,963,321,981,327,1017,339,1143,381,1179,393,1233,411,1251,417,1015,447,453,471,489,501,519,537,543,573,579,591,597,633,1085,669,681,687,699,717,723,753,771,789,807,813,831,843,849,879,921,933,939,951,993,1011,1041,1047,1059,1077,1101,1119,1137,1149,1167,1191,1203,1227,1257,1263,1293,1299,729,243,81,27,9,3,1295,715,935,1225,875,245,175,35,1045,1105,1265,1235,1001,605,275,55,1309,845,325,65,425,85,475,95,575,115,725,145,775,155,925,185,847,539,77,1025,205,1075,215,1175,235,265,295,305,335,355,365,395,415,445,1183,637,91,485,505,515,535,545,565,635,655,685,695,745,755,785,815,835,865,895,905,955,965,985,995,1055,1115,1135,1145,1165,1195,1205,1255,1285,625,125,25,5,833,119,931,133,1127,161,203,217,259,287,301,329,143,371,413,427,469,497,511,553,581,623,679,707,721,749,763,791,889,917,959,973,1043,1057,1099,1141,1169,1211,1253,1267,187,343,49,7,209,221,253,247,319,341,299,407,451,473,517,377,323,583,403,649,671,737,781,803,869,481,913,979,1067,1111,391,1133,533,1177,1199,1243,559,611,689,437,767,793,493,121,11,871,923,949,527,1027,1079,1157,1261,551,629,589,697,731,799,703,169,13,901,667,779,1003,817,713,1037,1139,893,1207,1241,1007,851,1121,1159,943,1273,989,899,1081,1219,1073,289,17,1147,1189,1247,1271,361,19,529,23,841,29,961,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127,131,137,139,149,151,157,163,167,173,179,181,191,193,197,199,211,223,227,229,233,239,241,251,257,263,269,271,277,281,283,293,307,311,313,317,331,337,347,349,353,359,367,373,379,383,389,397,401,409,419,421,431,433,439,443,449,457,461,463,467,479,487,491,499,503,509,521,523,541,547,557,563,569,571,577,587,593,599,601,607,613,617,619,631,641,643,647,653,659,661,673,677,683,691,701,709,719,727,733,739,743,751,757,761,769,773,787,797,809,811,821,823,827,829,839,853,857,859,863,877,881,883,887,907,911,919,929,937,941,947,953,967,971,977,983,991,997,1009,1013,1019,1021,1031,1033,1039,1049,1051,1061,1063,1069,1087,1091,1093,1097,1103,1109,1117,1123,1129,1151,1153,1163,1171,1181,1187,1193,1201,1213,1217,1223,1229,1231,1237,1249,1259,1277,1279,1283,1289,1291,1297,1301,1303,1307,1]
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 4000000 in
 theorem covers1167 : bits order1167 = bits (oddList 1312) := by decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 4000000 in
 theorem bounds1167 : rowData 1312 4 order1167 = true := by decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 4000000 in
 theorem orders1167 : sortedRatios order1167 = true := by decide +kernel
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 32768 in
 theorem rows1167 : ∀ n, 1167 ≤ n → n ≤ 1312 → cycleClaim n := by
   apply checkedRows 1167 1312 4 (by decide) order1167 covers1167 bounds1167 orders1167
   apply absoluteRows order1167 12 55 (by decide +kernel)
@@ -2585,20 +2435,12 @@ theorem rows1167 : ∀ n, 1167 ≤ n → n ≤ 1312 → cycleClaim n := by
 
 noncomputable def order1313 : List ℕ := [1155,1365,945,735,525,315,105,825,495,165,975,585,195,1275,765,255,1425,855,285,1035,345,1305,435,1395,465,555,693,231,615,645,705,795,885,915,1005,1065,1095,1185,1245,1335,819,273,1455,1215,1125,675,405,375,225,135,75,45,15,1071,357,1197,399,1449,483,609,651,777,861,903,987,1287,429,1113,1239,1281,1407,561,1323,1029,567,441,189,147,63,21,627,663,759,741,957,1023,897,1221,1353,1419,1131,969,1209,1443,1173,1311,1089,891,363,297,99,33,1053,507,351,117,39,385,1377,867,459,153,51,1083,513,171,57,455,621,207,69,783,261,87,837,279,93,595,999,333,111,665,1107,369,123,1161,387,129,1269,423,141,1431,477,159,531,177,549,183,805,603,201,639,213,657,219,711,237,747,249,801,267,873,291,909,303,927,309,963,321,981,327,1017,339,1143,381,1179,393,1233,411,1251,417,1015,1341,447,1359,453,1413,471,1467,489,501,519,537,543,573,579,591,597,633,1085,669,681,687,699,717,723,753,771,789,807,813,831,843,849,879,921,933,939,951,993,1011,1041,1047,1059,1077,1101,1119,1137,1149,1167,1191,1203,1227,1257,1263,1293,1299,1317,1329,1347,1371,1383,1389,1401,1437,1461,1473,729,243,81,27,9,3,1295,1435,715,935,1225,875,245,175,35,1045,1105,1265,1235,1001,1375,605,275,55,1309,1463,845,325,65,1445,425,85,475,95,575,115,725,145,775,155,925,185,847,539,77,1025,205,1075,215,1175,235,1325,265,1475,295,305,335,355,365,395,415,445,1183,637,91,485,505,515,535,545,565,635,655,685,695,745,755,785,815,835,865,895,905,955,965,985,995,1055,1115,1135,1145,1165,1195,1205,1255,1285,1315,1345,1355,1385,1405,1415,1465,625,125,25,5,833,119,931,133,1127,161,1421,203,217,259,287,301,329,143,371,413,427,469,497,511,553,581,623,679,707,721,749,763,791,889,917,959,973,1043,1057,1099,1141,1169,1211,1253,1267,1337,1351,1379,1393,1477,187,343,49,7,209,221,253,247,319,341,299,407,451,473,517,377,323,583,403,649,671,737,781,803,869,481,913,979,1067,1111,391,1133,533,1177,1199,1243,559,1397,1441,611,689,437,767,793,493,1331,121,11,871,923,949,527,1027,1079,1157,1261,1313,1339,1391,1417,551,1469,629,589,697,731,799,703,169,13,901,667,779,1003,817,713,1037,1139,893,1207,1241,1343,1007,1411,851,1121,1159,943,1273,1349,989,899,1387,1081,1219,1073,1357,1403,289,17,1147,1189,1247,1271,1363,1333,1457,361,19,529,23,841,29,961,31,1369,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127,131,137,139,149,151,157,163,167,173,179,181,191,193,197,199,211,223,227,229,233,239,241,251,257,263,269,271,277,281,283,293,307,311,313,317,331,337,347,349,353,359,367,373,379,383,389,397,401,409,419,421,431,433,439,443,449,457,461,463,467,479,487,491,499,503,509,521,523,541,547,557,563,569,571,577,587,593,599,601,607,613,617,619,631,641,643,647,653,659,661,673,677,683,691,701,709,719,727,733,739,743,751,757,761,769,773,787,797,809,811,821,823,827,829,839,853,857,859,863,877,881,883,887,907,911,919,929,937,941,947,953,967,971,977,983,991,997,1009,1013,1019,1021,1031,1033,1039,1049,1051,1061,1063,1069,1087,1091,1093,1097,1103,1109,1117,1123,1129,1151,1153,1163,1171,1181,1187,1193,1201,1213,1217,1223,1229,1231,1237,1249,1259,1277,1279,1283,1289,1291,1297,1301,1303,1307,1319,1321,1327,1361,1367,1373,1381,1399,1409,1423,1427,1429,1433,1439,1447,1451,1453,1459,1471,1]
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 4000000 in
 theorem covers1313 : bits order1313 = bits (oddList 1477) := by decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 4000000 in
 theorem bounds1313 : rowData 1477 4 order1313 = true := by decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 4000000 in
 theorem orders1313 : sortedRatios order1313 = true := by decide +kernel
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 32768 in
 theorem rows1313 : ∀ n, 1313 ≤ n → n ≤ 1477 → cycleClaim n := by
   apply checkedRows 1313 1477 4 (by decide) order1313 covers1313 bounds1313 orders1313
   apply absoluteRows order1313 12 62 (by decide +kernel)
@@ -2913,8 +2755,6 @@ theorem scanNext {k t p a b c : ℕ} (h : blockScan k p a = b)
     (rest : blockScan t (p+k) b = c) : blockScan (k+t) p a = c := by
   rw [blockScan_add,h,rest]
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 theorem firstThousandMoment :
     ((Icc 3 1000).filter Nat.Prime).prod rationalIncrement ≤ 3922/1000 := by
   rw [← Ico_add_one_right_eq_Icc,prod_filter]
@@ -3214,8 +3054,6 @@ noncomputable def fullCell (i : ℕ) : Bool :=
     3000*(8000 * upperGrid t + 3*scale) < (1430+6*i)*7999*scale)
 
 /- All upper corners of the even-connector grid pass the integer dual test. -/
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 4000000 in
 theorem evenGridVerified {i : ℕ} (ha : 191 ≤ i) (hb : i < 900) : evenCell i = true := by
   apply cellsAll evenCell 191 709 _ ha (by omega)
   refine cellsAppend (a := 16) (b := 693) (by decide +kernel) ?_
@@ -3264,8 +3102,6 @@ theorem evenGridVerified {i : ℕ} (ha : 191 ≤ i) (hb : i < 900) : evenCell i 
   refine cellsAppend (a := 16) (b := 5) (by decide +kernel) ?_
   decide +kernel
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 4000000 in
 theorem fullGridVerified {i : ℕ} (hb : i < 167) : fullCell i = true := by
   apply cellsAll fullCell 0 167 _ (Nat.zero_le i) hb
   refine cellsAppend (a := 16) (b := 151) (by decide +kernel) ?_
@@ -3645,7 +3481,6 @@ theorem periodTail (b k : ℕ) (hk : 1 < k) :
     linarith
 
 /- For primes above 1000, each block modulo 30 contributes at most eight terms. -/
-set_option maxHeartbeats 1000000 in
 theorem reciprocalSquareTail (T : Finset ℕ)
     (ht : ∀ p ∈ T, 1000 < p ∧ p.Prime) :
     ∑ p ∈ T, 1/(p:ℝ)^2 ≤ 8/(900*32) := by
@@ -4095,8 +3930,6 @@ theorem joinSum {a b k c left right : ℕ} (lo : a ≤ b) (hi : b ≤ 1001)
     (Ico a 1001).sum (reciprocalNat k)=c := by
   rw [← sum_Ico_consecutive (reciprocalNat k) lo hi,h,ht,add]
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 theorem reciprocalTotal1 : (Ico 18 1001).sum (reciprocalNat 1)=79523471 := by
   refine joinSum (b := 50) (left := 25880038) (right := 53643433) (by decide) (by decide) (by decide +kernel) (by decide) ?_
   refine joinSum (b := 82) (left := 10757730) (right := 42885703) (by decide) (by decide) (by decide +kernel) (by decide) ?_
@@ -4131,8 +3964,6 @@ theorem reciprocalTotal1 : (Ico 18 1001).sum (reciprocalNat 1)=79523471 := by
   refine joinSum (b := 1001) (left := 302940) (right := 0) (by decide) (by decide) (by decide +kernel) (by decide) ?_
   simp
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 theorem reciprocalTotal2 : (Ico 18 1001).sum (reciprocalNat 2)=1296012 := by
   refine joinSum (b := 50) (left := 920901) (right := 375111) (by decide) (by decide) (by decide +kernel) (by decide) ?_
   refine joinSum (b := 82) (left := 168108) (right := 207003) (by decide) (by decide) (by decide +kernel) (by decide) ?_
@@ -4363,8 +4194,6 @@ theorem replayPeriod (ps : List ℕ) (r tot e : ℕ) (hd : ps.Nodup)
   intro z hz
   exact cellsAll _ _ _ h (Nat.zero_le _) (by simpa using hz)
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel2part0 : (List.range' 0 1).all (periodBlock [2] 2 1 1)=true := by
   all_goals decide +kernel
 
@@ -4373,8 +4202,6 @@ theorem wheel2 : Nat.totient 2=1 ∧ ∀ a < 2, (unitsUpTo 2 a).card*2 ≤ a*1+1
   apply replayPeriod [2] 2 1 1 (by decide) (by decide) (by decide) (by decide +kernel)
   exact wheel2part0
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel6part0 : (List.range' 0 1).all (periodBlock [2,3] 6 2 4)=true := by
   all_goals decide +kernel
 
@@ -4383,8 +4210,6 @@ theorem wheel6 : Nat.totient 6=2 ∧ ∀ a < 6, (unitsUpTo 6 a).card*6 ≤ a*2+4
   apply replayPeriod [2,3] 6 2 4 (by decide) (by decide) (by decide) (by decide +kernel)
   exact wheel6part0
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel10part0 : (List.range' 0 1).all (periodBlock [2,5] 10 4 8)=true := by
   all_goals decide +kernel
 
@@ -4393,8 +4218,6 @@ theorem wheel10 : Nat.totient 10=4 ∧ ∀ a < 10, (unitsUpTo 10 a).card*10 ≤ 
   apply replayPeriod [2,5] 10 4 8 (by decide) (by decide) (by decide) (by decide +kernel)
   exact wheel10part0
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel14part0 : (List.range' 0 1).all (periodBlock [2,7] 14 6 12)=true := by
   all_goals decide +kernel
 
@@ -4403,8 +4226,6 @@ theorem wheel14 : Nat.totient 14=6 ∧ ∀ a < 14, (unitsUpTo 14 a).card*14 ≤ 
   apply replayPeriod [2,7] 14 6 12 (by decide) (by decide) (by decide) (by decide +kernel)
   exact wheel14part0
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel22part0 : (List.range' 0 1).all (periodBlock [2,11] 22 10 20)=true := by
   all_goals decide +kernel
 
@@ -4413,8 +4234,6 @@ theorem wheel22 : Nat.totient 22=10 ∧ ∀ a < 22, (unitsUpTo 22 a).card*22 ≤
   apply replayPeriod [2,11] 22 10 20 (by decide) (by decide) (by decide) (by decide +kernel)
   exact wheel22part0
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel26part0 : (List.range' 0 1).all (periodBlock [2,13] 26 12 24)=true := by
   all_goals decide +kernel
 
@@ -4423,8 +4242,6 @@ theorem wheel26 : Nat.totient 26=12 ∧ ∀ a < 26, (unitsUpTo 26 a).card*26 ≤
   apply replayPeriod [2,13] 26 12 24 (by decide) (by decide) (by decide) (by decide +kernel)
   exact wheel26part0
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel30part0 : (List.range' 0 1).all (periodBlock [2,5,3] 30 8 28)=true := by
   all_goals decide +kernel
 
@@ -4433,8 +4250,6 @@ theorem wheel30 : Nat.totient 30=8 ∧ ∀ a < 30, (unitsUpTo 30 a).card*30 ≤ 
   apply replayPeriod [2,5,3] 30 8 28 (by decide) (by decide) (by decide) (by decide +kernel)
   exact wheel30part0
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel34part0 : (List.range' 0 1).all (periodBlock [2,17] 34 16 32)=true := by
   all_goals decide +kernel
 
@@ -4443,8 +4258,6 @@ theorem wheel34 : Nat.totient 34=16 ∧ ∀ a < 34, (unitsUpTo 34 a).card*34 ≤
   apply replayPeriod [2,17] 34 16 32 (by decide) (by decide) (by decide) (by decide +kernel)
   exact wheel34part0
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel42part0 : (List.range' 0 1).all (periodBlock [2,7,3] 42 12 48)=true := by
   all_goals decide +kernel
 
@@ -4453,8 +4266,6 @@ theorem wheel42 : Nat.totient 42=12 ∧ ∀ a < 42, (unitsUpTo 42 a).card*42 ≤
   apply replayPeriod [2,7,3] 42 12 48 (by decide) (by decide) (by decide) (by decide +kernel)
   exact wheel42part0
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel66part0 : (List.range' 0 2).all (periodBlock [2,11,3] 66 20 76)=true := by
   all_goals decide +kernel
 
@@ -4463,8 +4274,6 @@ theorem wheel66 : Nat.totient 66=20 ∧ ∀ a < 66, (unitsUpTo 66 a).card*66 ≤
   apply replayPeriod [2,11,3] 66 20 76 (by decide) (by decide) (by decide) (by decide +kernel)
   exact wheel66part0
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel70part0 : (List.range' 0 2).all (periodBlock [2,7,5] 70 24 88)=true := by
   all_goals decide +kernel
 
@@ -4473,8 +4282,6 @@ theorem wheel70 : Nat.totient 70=24 ∧ ∀ a < 70, (unitsUpTo 70 a).card*70 ≤
   apply replayPeriod [2,7,5] 70 24 88 (by decide) (by decide) (by decide) (by decide +kernel)
   exact wheel70part0
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel78part0 : (List.range' 0 2).all (periodBlock [2,13,3] 78 24 96)=true := by
   all_goals decide +kernel
 
@@ -4483,8 +4290,6 @@ theorem wheel78 : Nat.totient 78=24 ∧ ∀ a < 78, (unitsUpTo 78 a).card*78 ≤
   apply replayPeriod [2,13,3] 78 24 96 (by decide) (by decide) (by decide) (by decide +kernel)
   exact wheel78part0
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel102part0 : (List.range' 0 2).all (periodBlock [2,17,3] 102 32 124)=true := by
   all_goals decide +kernel
 
@@ -4493,8 +4298,6 @@ theorem wheel102 : Nat.totient 102=32 ∧ ∀ a < 102, (unitsUpTo 102 a).card*10
   apply replayPeriod [2,17,3] 102 32 124 (by decide) (by decide) (by decide) (by decide +kernel)
   exact wheel102part0
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel110part0 : (List.range' 0 2).all (periodBlock [2,11,5] 110 40 160)=true := by
   all_goals decide +kernel
 
@@ -4503,8 +4306,6 @@ theorem wheel110 : Nat.totient 110=40 ∧ ∀ a < 110, (unitsUpTo 110 a).card*11
   apply replayPeriod [2,11,5] 110 40 160 (by decide) (by decide) (by decide) (by decide +kernel)
   exact wheel110part0
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel130part0 : (List.range' 0 3).all (periodBlock [2,13,5] 130 48 176)=true := by
   all_goals decide +kernel
 
@@ -4513,8 +4314,6 @@ theorem wheel130 : Nat.totient 130=48 ∧ ∀ a < 130, (unitsUpTo 130 a).card*13
   apply replayPeriod [2,13,5] 130 48 176 (by decide) (by decide) (by decide) (by decide +kernel)
   exact wheel130part0
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel154part0 : (List.range' 0 3).all (periodBlock [2,11,7] 154 60 218)=true := by
   all_goals decide +kernel
 
@@ -4523,8 +4322,6 @@ theorem wheel154 : Nat.totient 154=60 ∧ ∀ a < 154, (unitsUpTo 154 a).card*15
   apply replayPeriod [2,11,7] 154 60 218 (by decide) (by decide) (by decide) (by decide +kernel)
   exact wheel154part0
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel170part0 : (List.range' 0 3).all (periodBlock [2,17,5] 170 64 248)=true := by
   all_goals decide +kernel
 
@@ -4533,8 +4330,6 @@ theorem wheel170 : Nat.totient 170=64 ∧ ∀ a < 170, (unitsUpTo 170 a).card*17
   apply replayPeriod [2,17,5] 170 64 248 (by decide) (by decide) (by decide) (by decide +kernel)
   exact wheel170part0
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel182part0 : (List.range' 0 3).all (periodBlock [2,13,7] 182 72 274)=true := by
   all_goals decide +kernel
 
@@ -4543,8 +4338,6 @@ theorem wheel182 : Nat.totient 182=72 ∧ ∀ a < 182, (unitsUpTo 182 a).card*18
   apply replayPeriod [2,13,7] 182 72 274 (by decide) (by decide) (by decide) (by decide +kernel)
   exact wheel182part0
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel210part0 : (List.range' 0 4).all (periodBlock [2,7,5,3] 210 48 318)=true := by
   all_goals decide +kernel
 
@@ -4553,8 +4346,6 @@ theorem wheel210 : Nat.totient 210=48 ∧ ∀ a < 210, (unitsUpTo 210 a).card*21
   apply replayPeriod [2,7,5,3] 210 48 318 (by decide) (by decide) (by decide) (by decide +kernel)
   exact wheel210part0
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel238part0 : (List.range' 0 4).all (periodBlock [2,17,7] 238 96 360)=true := by
   all_goals decide +kernel
 
@@ -4563,8 +4354,6 @@ theorem wheel238 : Nat.totient 238=96 ∧ ∀ a < 238, (unitsUpTo 238 a).card*23
   apply replayPeriod [2,17,7] 238 96 360 (by decide) (by decide) (by decide) (by decide +kernel)
   exact wheel238part0
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel286part0 : (List.range' 0 5).all (periodBlock [2,13,11] 286 120 460)=true := by
   iterate 1 (all_goals apply halfBlocks)
   all_goals decide +kernel
@@ -4574,8 +4363,6 @@ theorem wheel286 : Nat.totient 286=120 ∧ ∀ a < 286, (unitsUpTo 286 a).card*2
   apply replayPeriod [2,13,11] 286 120 460 (by decide) (by decide) (by decide) (by decide +kernel)
   exact wheel286part0
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel330part0 : (List.range' 0 6).all (periodBlock [2,11,5,3] 330 80 530)=true := by
   iterate 1 (all_goals apply halfBlocks)
   all_goals decide +kernel
@@ -4585,8 +4372,6 @@ theorem wheel330 : Nat.totient 330=80 ∧ ∀ a < 330, (unitsUpTo 330 a).card*33
   apply replayPeriod [2,11,5,3] 330 80 530 (by decide) (by decide) (by decide) (by decide +kernel)
   exact wheel330part0
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel374part0 : (List.range' 0 6).all (periodBlock [2,17,11] 374 160 606)=true := by
   iterate 1 (all_goals apply halfBlocks)
   all_goals decide +kernel
@@ -4596,8 +4381,6 @@ theorem wheel374 : Nat.totient 374=160 ∧ ∀ a < 374, (unitsUpTo 374 a).card*3
   apply replayPeriod [2,17,11] 374 160 606 (by decide) (by decide) (by decide) (by decide +kernel)
   exact wheel374part0
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel390part0 : (List.range' 0 7).all (periodBlock [2,13,5,3] 390 96 696)=true := by
   iterate 1 (all_goals apply halfBlocks)
   all_goals decide +kernel
@@ -4607,8 +4390,6 @@ theorem wheel390 : Nat.totient 390=96 ∧ ∀ a < 390, (unitsUpTo 390 a).card*39
   apply replayPeriod [2,13,5,3] 390 96 696 (by decide) (by decide) (by decide) (by decide +kernel)
   exact wheel390part0
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel442part0 : (List.range' 0 7).all (periodBlock [2,17,13] 442 192 696)=true := by
   iterate 1 (all_goals apply halfBlocks)
   all_goals decide +kernel
@@ -4618,8 +4399,6 @@ theorem wheel442 : Nat.totient 442=192 ∧ ∀ a < 442, (unitsUpTo 442 a).card*4
   apply replayPeriod [2,17,13] 442 192 696 (by decide) (by decide) (by decide) (by decide +kernel)
   exact wheel442part0
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel462part0 : (List.range' 0 8).all (periodBlock [2,11,7,3] 462 120 984)=true := by
   iterate 1 (all_goals apply halfBlocks)
   all_goals decide +kernel
@@ -4629,8 +4408,6 @@ theorem wheel462 : Nat.totient 462=120 ∧ ∀ a < 462, (unitsUpTo 462 a).card*4
   apply replayPeriod [2,11,7,3] 462 120 984 (by decide) (by decide) (by decide) (by decide +kernel)
   exact wheel462part0
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510part0 : (List.range' 0 8).all (periodBlock [2,17,5,3] 510 128 838)=true := by
   iterate 1 (all_goals apply halfBlocks)
   all_goals decide +kernel
@@ -4640,8 +4417,6 @@ theorem wheel510 : Nat.totient 510=128 ∧ ∀ a < 510, (unitsUpTo 510 a).card*5
   apply replayPeriod [2,17,5,3] 510 128 838 (by decide) (by decide) (by decide) (by decide +kernel)
   exact wheel510part0
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel546part0 : (List.range' 0 9).all (periodBlock [2,13,7,3] 546 144 912)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
@@ -4651,8 +4426,6 @@ theorem wheel546 : Nat.totient 546=144 ∧ ∀ a < 546, (unitsUpTo 546 a).card*5
   apply replayPeriod [2,13,7,3] 546 144 912 (by decide) (by decide) (by decide) (by decide +kernel)
   exact wheel546part0
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel714part0 : (List.range' 0 12).all (periodBlock [2,17,7,3] 714 192 1356)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
@@ -4662,8 +4435,6 @@ theorem wheel714 : Nat.totient 714=192 ∧ ∀ a < 714, (unitsUpTo 714 a).card*7
   apply replayPeriod [2,17,7,3] 714 192 1356 (by decide) (by decide) (by decide) (by decide +kernel)
   exact wheel714part0
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel770part0 : (List.range' 0 13).all (periodBlock [2,11,7,5] 770 240 1510)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
@@ -4673,8 +4444,6 @@ theorem wheel770 : Nat.totient 770=240 ∧ ∀ a < 770, (unitsUpTo 770 a).card*7
   apply replayPeriod [2,11,7,5] 770 240 1510 (by decide) (by decide) (by decide) (by decide +kernel)
   exact wheel770part0
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel858part0 : (List.range' 0 14).all (periodBlock [2,13,11,3] 858 240 1506)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
@@ -4684,8 +4453,6 @@ theorem wheel858 : Nat.totient 858=240 ∧ ∀ a < 858, (unitsUpTo 858 a).card*8
   apply replayPeriod [2,13,11,3] 858 240 1506 (by decide) (by decide) (by decide) (by decide +kernel)
   exact wheel858part0
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel910part0 : (List.range' 0 15).all (periodBlock [2,13,7,5] 910 288 2036)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
@@ -4695,8 +4462,6 @@ theorem wheel910 : Nat.totient 910=288 ∧ ∀ a < 910, (unitsUpTo 910 a).card*9
   apply replayPeriod [2,13,7,5] 910 288 2036 (by decide) (by decide) (by decide) (by decide +kernel)
   exact wheel910part0
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel1122part0 : (List.range' 0 18).all (periodBlock [2,17,11,3] 1122 320 2140)=true := by
   iterate 1 (all_goals apply halfBlocks)
   all_goals decide +kernel
@@ -4706,8 +4471,6 @@ theorem wheel1122 : Nat.totient 1122=320 ∧ ∀ a < 1122, (unitsUpTo 1122 a).ca
   apply replayPeriod [2,17,11,3] 1122 320 2140 (by decide) (by decide) (by decide) (by decide +kernel)
   exact wheel1122part0
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel1190part0 : (List.range' 0 19).all (periodBlock [2,17,7,5] 1190 384 2318)=true := by
   iterate 1 (all_goals apply halfBlocks)
   all_goals decide +kernel
@@ -4717,8 +4480,6 @@ theorem wheel1190 : Nat.totient 1190=384 ∧ ∀ a < 1190, (unitsUpTo 1190 a).ca
   apply replayPeriod [2,17,7,5] 1190 384 2318 (by decide) (by decide) (by decide) (by decide +kernel)
   exact wheel1190part0
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel1326part0 : (List.range' 0 21).all (periodBlock [2,17,13,3] 1326 384 2712)=true := by
   iterate 1 (all_goals apply halfBlocks)
   all_goals decide +kernel
@@ -4728,8 +4489,6 @@ theorem wheel1326 : Nat.totient 1326=384 ∧ ∀ a < 1326, (unitsUpTo 1326 a).ca
   apply replayPeriod [2,17,13,3] 1326 384 2712 (by decide) (by decide) (by decide) (by decide +kernel)
   exact wheel1326part0
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel1430part0 : (List.range' 0 23).all (periodBlock [2,13,11,5] 1430 480 3090)=true := by
   iterate 1 (all_goals apply halfBlocks)
   all_goals decide +kernel
@@ -4739,8 +4498,6 @@ theorem wheel1430 : Nat.totient 1430=480 ∧ ∀ a < 1430, (unitsUpTo 1430 a).ca
   apply replayPeriod [2,13,11,5] 1430 480 3090 (by decide) (by decide) (by decide) (by decide +kernel)
   exact wheel1430part0
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel1870part0 : (List.range' 0 30).all (periodBlock [2,17,11,5] 1870 640 5200)=true := by
   iterate 1 (all_goals apply halfBlocks)
   all_goals decide +kernel
@@ -4750,8 +4507,6 @@ theorem wheel1870 : Nat.totient 1870=640 ∧ ∀ a < 1870, (unitsUpTo 1870 a).ca
   apply replayPeriod [2,17,11,5] 1870 640 5200 (by decide) (by decide) (by decide) (by decide +kernel)
   exact wheel1870part0
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel2002part0 : (List.range' 0 32).all (periodBlock [2,13,11,7] 2002 720 4772)=true := by
   iterate 1 (all_goals apply halfBlocks)
   all_goals decide +kernel
@@ -4761,8 +4516,6 @@ theorem wheel2002 : Nat.totient 2002=720 ∧ ∀ a < 2002, (unitsUpTo 2002 a).ca
   apply replayPeriod [2,13,11,7] 2002 720 4772 (by decide) (by decide) (by decide) (by decide +kernel)
   exact wheel2002part0
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel2210part0 : (List.range' 0 35).all (periodBlock [2,17,13,5] 2210 768 4682)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
@@ -4772,8 +4525,6 @@ theorem wheel2210 : Nat.totient 2210=768 ∧ ∀ a < 2210, (unitsUpTo 2210 a).ca
   apply replayPeriod [2,17,13,5] 2210 768 4682 (by decide) (by decide) (by decide) (by decide +kernel)
   exact wheel2210part0
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel2310part0 : (List.range' 0 37).all (periodBlock [2,11,7,5,3] 2310 480 5820)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
@@ -4783,8 +4534,6 @@ theorem wheel2310 : Nat.totient 2310=480 ∧ ∀ a < 2310, (unitsUpTo 2310 a).ca
   apply replayPeriod [2,11,7,5,3] 2310 480 5820 (by decide) (by decide) (by decide) (by decide +kernel)
   exact wheel2310part0
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel2618part0 : (List.range' 0 41).all (periodBlock [2,17,11,7] 2618 960 5980)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
@@ -4794,8 +4543,6 @@ theorem wheel2618 : Nat.totient 2618=960 ∧ ∀ a < 2618, (unitsUpTo 2618 a).ca
   apply replayPeriod [2,17,11,7] 2618 960 5980 (by decide) (by decide) (by decide) (by decide +kernel)
   exact wheel2618part0
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel2730part0 : (List.range' 0 43).all (periodBlock [2,13,7,5,3] 2730 576 6756)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
@@ -4805,8 +4552,6 @@ theorem wheel2730 : Nat.totient 2730=576 ∧ ∀ a < 2730, (unitsUpTo 2730 a).ca
   apply replayPeriod [2,13,7,5,3] 2730 576 6756 (by decide) (by decide) (by decide) (by decide +kernel)
   exact wheel2730part0
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel3094part0 : (List.range' 0 49).all (periodBlock [2,17,13,7] 3094 1152 7234)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
@@ -4816,8 +4561,6 @@ theorem wheel3094 : Nat.totient 3094=1152 ∧ ∀ a < 3094, (unitsUpTo 3094 a).c
   apply replayPeriod [2,17,13,7] 3094 1152 7234 (by decide) (by decide) (by decide) (by decide +kernel)
   exact wheel3094part0
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel3570part0 : (List.range' 0 56).all (periodBlock [2,17,7,5,3] 3570 768 8658)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
@@ -4827,15 +4570,11 @@ theorem wheel3570 : Nat.totient 3570=768 ∧ ∀ a < 3570, (unitsUpTo 3570 a).ca
   apply replayPeriod [2,17,7,5,3] 3570 768 8658 (by decide) (by decide) (by decide) (by decide +kernel)
   exact wheel3570part0
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel4290part0 : (List.range' 0 64).all (periodBlock [2,13,11,5,3] 4290 960 10860)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel4290part64 : (List.range' 64 4).all (periodBlock [2,13,11,5,3] 4290 960 10860)=true := by
   all_goals decide +kernel
 
@@ -4845,15 +4584,11 @@ theorem wheel4290 : Nat.totient 4290=960 ∧ ∀ a < 4290, (unitsUpTo 4290 a).ca
   let test := periodBlock [2,13,11,5,3] 4290 960 10860
   exact (@cellsAppend test 0 64 4 wheel4290part0 wheel4290part64)
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel4862part0 : (List.range' 0 64).all (periodBlock [2,17,13,11] 4862 1920 12508)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel4862part64 : (List.range' 64 12).all (periodBlock [2,17,13,11] 4862 1920 12508)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
@@ -4864,15 +4599,11 @@ theorem wheel4862 : Nat.totient 4862=1920 ∧ ∀ a < 4862, (unitsUpTo 4862 a).c
   let test := periodBlock [2,17,13,11] 4862 1920 12508
   exact (@cellsAppend test 0 64 12 wheel4862part0 wheel4862part64)
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel5610part0 : (List.range' 0 64).all (periodBlock [2,17,11,5,3] 5610 1280 16730)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel5610part64 : (List.range' 64 24).all (periodBlock [2,17,11,5,3] 5610 1280 16730)=true := by
   iterate 1 (all_goals apply halfBlocks)
   all_goals decide +kernel
@@ -4883,15 +4614,11 @@ theorem wheel5610 : Nat.totient 5610=1280 ∧ ∀ a < 5610, (unitsUpTo 5610 a).c
   let test := periodBlock [2,17,11,5,3] 5610 1280 16730
   exact (@cellsAppend test 0 64 24 wheel5610part0 wheel5610part64)
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel6006part0 : (List.range' 0 64).all (periodBlock [2,13,11,7,3] 6006 1440 16890)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel6006part64 : (List.range' 64 30).all (periodBlock [2,13,11,7,3] 6006 1440 16890)=true := by
   iterate 1 (all_goals apply halfBlocks)
   all_goals decide +kernel
@@ -4902,15 +4629,11 @@ theorem wheel6006 : Nat.totient 6006=1440 ∧ ∀ a < 6006, (unitsUpTo 6006 a).c
   let test := periodBlock [2,13,11,7,3] 6006 1440 16890
   exact (@cellsAppend test 0 64 30 wheel6006part0 wheel6006part64)
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel6630part0 : (List.range' 0 64).all (periodBlock [2,17,13,5,3] 6630 1536 21276)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel6630part64 : (List.range' 64 40).all (periodBlock [2,17,13,5,3] 6630 1536 21276)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
@@ -4921,15 +4644,11 @@ theorem wheel6630 : Nat.totient 6630=1536 ∧ ∀ a < 6630, (unitsUpTo 6630 a).c
   let test := periodBlock [2,17,13,5,3] 6630 1536 21276
   exact (@cellsAppend test 0 64 40 wheel6630part0 wheel6630part64)
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel7854part0 : (List.range' 0 64).all (periodBlock [2,17,11,7,3] 7854 1920 23112)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel7854part64 : (List.range' 64 59).all (periodBlock [2,17,11,7,3] 7854 1920 23112)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
@@ -4940,22 +4659,16 @@ theorem wheel7854 : Nat.totient 7854=1920 ∧ ∀ a < 7854, (unitsUpTo 7854 a).c
   let test := periodBlock [2,17,11,7,3] 7854 1920 23112
   exact (@cellsAppend test 0 64 59 wheel7854part0 wheel7854part64)
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel9282part0 : (List.range' 0 64).all (periodBlock [2,17,13,7,3] 9282 2304 25554)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel9282part64 : (List.range' 64 64).all (periodBlock [2,17,13,7,3] 9282 2304 25554)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel9282part128 : (List.range' 128 18).all (periodBlock [2,17,13,7,3] 9282 2304 25554)=true := by
   iterate 1 (all_goals apply halfBlocks)
   all_goals decide +kernel
@@ -4966,22 +4679,16 @@ theorem wheel9282 : Nat.totient 9282=2304 ∧ ∀ a < 9282, (unitsUpTo 9282 a).c
   let test := periodBlock [2,17,13,7,3] 9282 2304 25554
   exact (@cellsAppend test 0 64 82 wheel9282part0 (@cellsAppend test 64 64 18 wheel9282part64 wheel9282part128))
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel10010part0 : (List.range' 0 64).all (periodBlock [2,13,11,7,5] 10010 2880 30440)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel10010part64 : (List.range' 64 64).all (periodBlock [2,13,11,7,5] 10010 2880 30440)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel10010part128 : (List.range' 128 29).all (periodBlock [2,13,11,7,5] 10010 2880 30440)=true := by
   iterate 1 (all_goals apply halfBlocks)
   all_goals decide +kernel
@@ -4992,29 +4699,21 @@ theorem wheel10010 : Nat.totient 10010=2880 ∧ ∀ a < 10010, (unitsUpTo 10010 
   let test := periodBlock [2,13,11,7,5] 10010 2880 30440
   exact (@cellsAppend test 0 64 93 wheel10010part0 (@cellsAppend test 64 64 29 wheel10010part64 wheel10010part128))
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel13090part0 : (List.range' 0 64).all (periodBlock [2,17,11,7,5] 13090 3840 44290)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel13090part64 : (List.range' 64 64).all (periodBlock [2,17,11,7,5] 13090 3840 44290)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel13090part128 : (List.range' 128 64).all (periodBlock [2,17,11,7,5] 13090 3840 44290)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel13090part192 : (List.range' 192 13).all (periodBlock [2,17,11,7,5] 13090 3840 44290)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
@@ -5025,29 +4724,21 @@ theorem wheel13090 : Nat.totient 13090=3840 ∧ ∀ a < 13090, (unitsUpTo 13090 
   let test := periodBlock [2,17,11,7,5] 13090 3840 44290
   exact (@cellsAppend test 0 128 77 (@cellsAppend test 0 64 64 wheel13090part0 wheel13090part64) (@cellsAppend test 128 64 13 wheel13090part128 wheel13090part192))
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel14586part0 : (List.range' 0 64).all (periodBlock [2,17,13,11,3] 14586 3840 40866)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel14586part64 : (List.range' 64 64).all (periodBlock [2,17,13,11,3] 14586 3840 40866)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel14586part128 : (List.range' 128 64).all (periodBlock [2,17,13,11,3] 14586 3840 40866)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel14586part192 : (List.range' 192 36).all (periodBlock [2,17,13,11,3] 14586 3840 40866)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
@@ -5058,29 +4749,21 @@ theorem wheel14586 : Nat.totient 14586=3840 ∧ ∀ a < 14586, (unitsUpTo 14586 
   let test := periodBlock [2,17,13,11,3] 14586 3840 40866
   exact (@cellsAppend test 0 128 100 (@cellsAppend test 0 64 64 wheel14586part0 wheel14586part64) (@cellsAppend test 128 64 36 wheel14586part128 wheel14586part192))
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel15470part0 : (List.range' 0 64).all (periodBlock [2,17,13,7,5] 15470 4608 45876)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel15470part64 : (List.range' 64 64).all (periodBlock [2,17,13,7,5] 15470 4608 45876)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel15470part128 : (List.range' 128 64).all (periodBlock [2,17,13,7,5] 15470 4608 45876)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel15470part192 : (List.range' 192 50).all (periodBlock [2,17,13,7,5] 15470 4608 45876)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
@@ -5091,43 +4774,31 @@ theorem wheel15470 : Nat.totient 15470=4608 ∧ ∀ a < 15470, (unitsUpTo 15470 
   let test := periodBlock [2,17,13,7,5] 15470 4608 45876
   exact (@cellsAppend test 0 128 114 (@cellsAppend test 0 64 64 wheel15470part0 wheel15470part64) (@cellsAppend test 128 64 50 wheel15470part128 wheel15470part192))
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel24310part0 : (List.range' 0 64).all (periodBlock [2,17,13,11,5] 24310 7680 84840)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel24310part64 : (List.range' 64 64).all (periodBlock [2,17,13,11,5] 24310 7680 84840)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel24310part128 : (List.range' 128 64).all (periodBlock [2,17,13,11,5] 24310 7680 84840)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel24310part192 : (List.range' 192 64).all (periodBlock [2,17,13,11,5] 24310 7680 84840)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel24310part256 : (List.range' 256 64).all (periodBlock [2,17,13,11,5] 24310 7680 84840)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel24310part320 : (List.range' 320 60).all (periodBlock [2,17,13,11,5] 24310 7680 84840)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
@@ -5138,57 +4809,41 @@ theorem wheel24310 : Nat.totient 24310=7680 ∧ ∀ a < 24310, (unitsUpTo 24310 
   let test := periodBlock [2,17,13,11,5] 24310 7680 84840
   exact (@cellsAppend test 0 192 188 (@cellsAppend test 0 64 128 wheel24310part0 (@cellsAppend test 64 64 64 wheel24310part64 wheel24310part128)) (@cellsAppend test 192 64 124 wheel24310part192 (@cellsAppend test 256 64 60 wheel24310part256 wheel24310part320)))
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel30030part0 : (List.range' 0 64).all (periodBlock [2,13,11,7,5,3] 30030 5760 106530)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel30030part64 : (List.range' 64 64).all (periodBlock [2,13,11,7,5,3] 30030 5760 106530)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel30030part128 : (List.range' 128 64).all (periodBlock [2,13,11,7,5,3] 30030 5760 106530)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel30030part192 : (List.range' 192 64).all (periodBlock [2,13,11,7,5,3] 30030 5760 106530)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel30030part256 : (List.range' 256 64).all (periodBlock [2,13,11,7,5,3] 30030 5760 106530)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel30030part320 : (List.range' 320 64).all (periodBlock [2,13,11,7,5,3] 30030 5760 106530)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel30030part384 : (List.range' 384 64).all (periodBlock [2,13,11,7,5,3] 30030 5760 106530)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel30030part448 : (List.range' 448 22).all (periodBlock [2,13,11,7,5,3] 30030 5760 106530)=true := by
   iterate 1 (all_goals apply halfBlocks)
   all_goals decide +kernel
@@ -5199,64 +4854,46 @@ theorem wheel30030 : Nat.totient 30030=5760 ∧ ∀ a < 30030, (unitsUpTo 30030 
   let test := periodBlock [2,13,11,7,5,3] 30030 5760 106530
   exact (@cellsAppend test 0 256 214 (@cellsAppend test 0 128 128 (@cellsAppend test 0 64 64 wheel30030part0 wheel30030part64) (@cellsAppend test 128 64 64 wheel30030part128 wheel30030part192)) (@cellsAppend test 256 128 86 (@cellsAppend test 256 64 64 wheel30030part256 wheel30030part320) (@cellsAppend test 384 64 22 wheel30030part384 wheel30030part448)))
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel34034part0 : (List.range' 0 64).all (periodBlock [2,17,13,11,7] 34034 11520 116266)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel34034part64 : (List.range' 64 64).all (periodBlock [2,17,13,11,7] 34034 11520 116266)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel34034part128 : (List.range' 128 64).all (periodBlock [2,17,13,11,7] 34034 11520 116266)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel34034part192 : (List.range' 192 64).all (periodBlock [2,17,13,11,7] 34034 11520 116266)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel34034part256 : (List.range' 256 64).all (periodBlock [2,17,13,11,7] 34034 11520 116266)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel34034part320 : (List.range' 320 64).all (periodBlock [2,17,13,11,7] 34034 11520 116266)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel34034part384 : (List.range' 384 64).all (periodBlock [2,17,13,11,7] 34034 11520 116266)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel34034part448 : (List.range' 448 64).all (periodBlock [2,17,13,11,7] 34034 11520 116266)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel34034part512 : (List.range' 512 20).all (periodBlock [2,17,13,11,7] 34034 11520 116266)=true := by
   iterate 1 (all_goals apply halfBlocks)
   all_goals decide +kernel
@@ -5267,71 +4904,51 @@ theorem wheel34034 : Nat.totient 34034=11520 ∧ ∀ a < 34034, (unitsUpTo 34034
   let test := periodBlock [2,17,13,11,7] 34034 11520 116266
   exact (@cellsAppend test 0 256 276 (@cellsAppend test 0 128 128 (@cellsAppend test 0 64 64 wheel34034part0 wheel34034part64) (@cellsAppend test 128 64 64 wheel34034part128 wheel34034part192)) (@cellsAppend test 256 128 148 (@cellsAppend test 256 64 64 wheel34034part256 wheel34034part320) (@cellsAppend test 384 64 84 wheel34034part384 (@cellsAppend test 448 64 20 wheel34034part448 wheel34034part512))))
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel39270part0 : (List.range' 0 64).all (periodBlock [2,17,11,7,5,3] 39270 7680 150870)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel39270part64 : (List.range' 64 64).all (periodBlock [2,17,11,7,5,3] 39270 7680 150870)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel39270part128 : (List.range' 128 64).all (periodBlock [2,17,11,7,5,3] 39270 7680 150870)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel39270part192 : (List.range' 192 64).all (periodBlock [2,17,11,7,5,3] 39270 7680 150870)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel39270part256 : (List.range' 256 64).all (periodBlock [2,17,11,7,5,3] 39270 7680 150870)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel39270part320 : (List.range' 320 64).all (periodBlock [2,17,11,7,5,3] 39270 7680 150870)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel39270part384 : (List.range' 384 64).all (periodBlock [2,17,11,7,5,3] 39270 7680 150870)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel39270part448 : (List.range' 448 64).all (periodBlock [2,17,11,7,5,3] 39270 7680 150870)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel39270part512 : (List.range' 512 64).all (periodBlock [2,17,11,7,5,3] 39270 7680 150870)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel39270part576 : (List.range' 576 38).all (periodBlock [2,17,11,7,5,3] 39270 7680 150870)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
@@ -5342,85 +4959,61 @@ theorem wheel39270 : Nat.totient 39270=7680 ∧ ∀ a < 39270, (unitsUpTo 39270 
   let test := periodBlock [2,17,11,7,5,3] 39270 7680 150870
   exact (@cellsAppend test 0 320 294 (@cellsAppend test 0 128 192 (@cellsAppend test 0 64 64 wheel39270part0 wheel39270part64) (@cellsAppend test 128 64 128 wheel39270part128 (@cellsAppend test 192 64 64 wheel39270part192 wheel39270part256))) (@cellsAppend test 320 128 166 (@cellsAppend test 320 64 64 wheel39270part320 wheel39270part384) (@cellsAppend test 448 64 102 wheel39270part448 (@cellsAppend test 512 64 38 wheel39270part512 wheel39270part576))))
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel46410part0 : (List.range' 0 64).all (periodBlock [2,17,13,7,5,3] 46410 9216 178902)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel46410part64 : (List.range' 64 64).all (periodBlock [2,17,13,7,5,3] 46410 9216 178902)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel46410part128 : (List.range' 128 64).all (periodBlock [2,17,13,7,5,3] 46410 9216 178902)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel46410part192 : (List.range' 192 64).all (periodBlock [2,17,13,7,5,3] 46410 9216 178902)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel46410part256 : (List.range' 256 64).all (periodBlock [2,17,13,7,5,3] 46410 9216 178902)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel46410part320 : (List.range' 320 64).all (periodBlock [2,17,13,7,5,3] 46410 9216 178902)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel46410part384 : (List.range' 384 64).all (periodBlock [2,17,13,7,5,3] 46410 9216 178902)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel46410part448 : (List.range' 448 64).all (periodBlock [2,17,13,7,5,3] 46410 9216 178902)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel46410part512 : (List.range' 512 64).all (periodBlock [2,17,13,7,5,3] 46410 9216 178902)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel46410part576 : (List.range' 576 64).all (periodBlock [2,17,13,7,5,3] 46410 9216 178902)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel46410part640 : (List.range' 640 64).all (periodBlock [2,17,13,7,5,3] 46410 9216 178902)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel46410part704 : (List.range' 704 22).all (periodBlock [2,17,13,7,5,3] 46410 9216 178902)=true := by
   iterate 1 (all_goals apply halfBlocks)
   all_goals decide +kernel
@@ -5431,127 +5024,91 @@ theorem wheel46410 : Nat.totient 46410=9216 ∧ ∀ a < 46410, (unitsUpTo 46410 
   let test := periodBlock [2,17,13,7,5,3] 46410 9216 178902
   exact (@cellsAppend test 0 384 342 (@cellsAppend test 0 192 192 (@cellsAppend test 0 64 128 wheel46410part0 (@cellsAppend test 64 64 64 wheel46410part64 wheel46410part128)) (@cellsAppend test 192 64 128 wheel46410part192 (@cellsAppend test 256 64 64 wheel46410part256 wheel46410part320))) (@cellsAppend test 384 192 150 (@cellsAppend test 384 64 128 wheel46410part384 (@cellsAppend test 448 64 64 wheel46410part448 wheel46410part512)) (@cellsAppend test 576 64 86 wheel46410part576 (@cellsAppend test 640 64 22 wheel46410part640 wheel46410part704))))
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel72930part0 : (List.range' 0 64).all (periodBlock [2,17,13,11,5,3] 72930 15360 324180)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel72930part64 : (List.range' 64 64).all (periodBlock [2,17,13,11,5,3] 72930 15360 324180)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel72930part128 : (List.range' 128 64).all (periodBlock [2,17,13,11,5,3] 72930 15360 324180)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel72930part192 : (List.range' 192 64).all (periodBlock [2,17,13,11,5,3] 72930 15360 324180)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel72930part256 : (List.range' 256 64).all (periodBlock [2,17,13,11,5,3] 72930 15360 324180)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel72930part320 : (List.range' 320 64).all (periodBlock [2,17,13,11,5,3] 72930 15360 324180)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel72930part384 : (List.range' 384 64).all (periodBlock [2,17,13,11,5,3] 72930 15360 324180)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel72930part448 : (List.range' 448 64).all (periodBlock [2,17,13,11,5,3] 72930 15360 324180)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel72930part512 : (List.range' 512 64).all (periodBlock [2,17,13,11,5,3] 72930 15360 324180)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel72930part576 : (List.range' 576 64).all (periodBlock [2,17,13,11,5,3] 72930 15360 324180)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel72930part640 : (List.range' 640 64).all (periodBlock [2,17,13,11,5,3] 72930 15360 324180)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel72930part704 : (List.range' 704 64).all (periodBlock [2,17,13,11,5,3] 72930 15360 324180)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel72930part768 : (List.range' 768 64).all (periodBlock [2,17,13,11,5,3] 72930 15360 324180)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel72930part832 : (List.range' 832 64).all (periodBlock [2,17,13,11,5,3] 72930 15360 324180)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel72930part896 : (List.range' 896 64).all (periodBlock [2,17,13,11,5,3] 72930 15360 324180)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel72930part960 : (List.range' 960 64).all (periodBlock [2,17,13,11,5,3] 72930 15360 324180)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel72930part1024 : (List.range' 1024 64).all (periodBlock [2,17,13,11,5,3] 72930 15360 324180)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel72930part1088 : (List.range' 1088 52).all (periodBlock [2,17,13,11,5,3] 72930 15360 324180)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
@@ -5562,176 +5119,126 @@ theorem wheel72930 : Nat.totient 72930=15360 ∧ ∀ a < 72930, (unitsUpTo 72930
   let test := periodBlock [2,17,13,11,5,3] 72930 15360 324180
   exact (@cellsAppend test 0 576 564 (@cellsAppend test 0 256 320 (@cellsAppend test 0 128 128 (@cellsAppend test 0 64 64 wheel72930part0 wheel72930part64) (@cellsAppend test 128 64 64 wheel72930part128 wheel72930part192)) (@cellsAppend test 256 128 192 (@cellsAppend test 256 64 64 wheel72930part256 wheel72930part320) (@cellsAppend test 384 64 128 wheel72930part384 (@cellsAppend test 448 64 64 wheel72930part448 wheel72930part512)))) (@cellsAppend test 576 256 308 (@cellsAppend test 576 128 128 (@cellsAppend test 576 64 64 wheel72930part576 wheel72930part640) (@cellsAppend test 704 64 64 wheel72930part704 wheel72930part768)) (@cellsAppend test 832 128 180 (@cellsAppend test 832 64 64 wheel72930part832 wheel72930part896) (@cellsAppend test 960 64 116 wheel72930part960 (@cellsAppend test 1024 64 52 wheel72930part1024 wheel72930part1088)))))
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel102102part0 : (List.range' 0 64).all (periodBlock [2,17,13,11,7,3] 102102 23040 448782)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel102102part64 : (List.range' 64 64).all (periodBlock [2,17,13,11,7,3] 102102 23040 448782)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel102102part128 : (List.range' 128 64).all (periodBlock [2,17,13,11,7,3] 102102 23040 448782)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel102102part192 : (List.range' 192 64).all (periodBlock [2,17,13,11,7,3] 102102 23040 448782)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel102102part256 : (List.range' 256 64).all (periodBlock [2,17,13,11,7,3] 102102 23040 448782)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel102102part320 : (List.range' 320 64).all (periodBlock [2,17,13,11,7,3] 102102 23040 448782)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel102102part384 : (List.range' 384 64).all (periodBlock [2,17,13,11,7,3] 102102 23040 448782)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel102102part448 : (List.range' 448 64).all (periodBlock [2,17,13,11,7,3] 102102 23040 448782)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel102102part512 : (List.range' 512 64).all (periodBlock [2,17,13,11,7,3] 102102 23040 448782)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel102102part576 : (List.range' 576 64).all (periodBlock [2,17,13,11,7,3] 102102 23040 448782)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel102102part640 : (List.range' 640 64).all (periodBlock [2,17,13,11,7,3] 102102 23040 448782)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel102102part704 : (List.range' 704 64).all (periodBlock [2,17,13,11,7,3] 102102 23040 448782)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel102102part768 : (List.range' 768 64).all (periodBlock [2,17,13,11,7,3] 102102 23040 448782)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel102102part832 : (List.range' 832 64).all (periodBlock [2,17,13,11,7,3] 102102 23040 448782)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel102102part896 : (List.range' 896 64).all (periodBlock [2,17,13,11,7,3] 102102 23040 448782)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel102102part960 : (List.range' 960 64).all (periodBlock [2,17,13,11,7,3] 102102 23040 448782)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel102102part1024 : (List.range' 1024 64).all (periodBlock [2,17,13,11,7,3] 102102 23040 448782)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel102102part1088 : (List.range' 1088 64).all (periodBlock [2,17,13,11,7,3] 102102 23040 448782)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel102102part1152 : (List.range' 1152 64).all (periodBlock [2,17,13,11,7,3] 102102 23040 448782)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel102102part1216 : (List.range' 1216 64).all (periodBlock [2,17,13,11,7,3] 102102 23040 448782)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel102102part1280 : (List.range' 1280 64).all (periodBlock [2,17,13,11,7,3] 102102 23040 448782)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel102102part1344 : (List.range' 1344 64).all (periodBlock [2,17,13,11,7,3] 102102 23040 448782)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel102102part1408 : (List.range' 1408 64).all (periodBlock [2,17,13,11,7,3] 102102 23040 448782)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel102102part1472 : (List.range' 1472 64).all (periodBlock [2,17,13,11,7,3] 102102 23040 448782)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel102102part1536 : (List.range' 1536 60).all (periodBlock [2,17,13,11,7,3] 102102 23040 448782)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
@@ -5742,295 +5249,211 @@ theorem wheel102102 : Nat.totient 102102=23040 ∧ ∀ a < 102102, (unitsUpTo 10
   let test := periodBlock [2,17,13,11,7,3] 102102 23040 448782
   exact (@cellsAppend test 0 768 828 (@cellsAppend test 0 384 384 (@cellsAppend test 0 192 192 (@cellsAppend test 0 64 128 wheel102102part0 (@cellsAppend test 64 64 64 wheel102102part64 wheel102102part128)) (@cellsAppend test 192 64 128 wheel102102part192 (@cellsAppend test 256 64 64 wheel102102part256 wheel102102part320))) (@cellsAppend test 384 192 192 (@cellsAppend test 384 64 128 wheel102102part384 (@cellsAppend test 448 64 64 wheel102102part448 wheel102102part512)) (@cellsAppend test 576 64 128 wheel102102part576 (@cellsAppend test 640 64 64 wheel102102part640 wheel102102part704)))) (@cellsAppend test 768 384 444 (@cellsAppend test 768 192 192 (@cellsAppend test 768 64 128 wheel102102part768 (@cellsAppend test 832 64 64 wheel102102part832 wheel102102part896)) (@cellsAppend test 960 64 128 wheel102102part960 (@cellsAppend test 1024 64 64 wheel102102part1024 wheel102102part1088))) (@cellsAppend test 1152 192 252 (@cellsAppend test 1152 64 128 wheel102102part1152 (@cellsAppend test 1216 64 64 wheel102102part1216 wheel102102part1280)) (@cellsAppend test 1344 128 124 (@cellsAppend test 1344 64 64 wheel102102part1344 wheel102102part1408) (@cellsAppend test 1472 64 60 wheel102102part1472 wheel102102part1536)))))
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel170170part0 : (List.range' 0 64).all (periodBlock [2,17,13,11,7,5] 170170 46080 755880)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel170170part64 : (List.range' 64 64).all (periodBlock [2,17,13,11,7,5] 170170 46080 755880)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel170170part128 : (List.range' 128 64).all (periodBlock [2,17,13,11,7,5] 170170 46080 755880)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel170170part192 : (List.range' 192 64).all (periodBlock [2,17,13,11,7,5] 170170 46080 755880)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel170170part256 : (List.range' 256 64).all (periodBlock [2,17,13,11,7,5] 170170 46080 755880)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel170170part320 : (List.range' 320 64).all (periodBlock [2,17,13,11,7,5] 170170 46080 755880)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel170170part384 : (List.range' 384 64).all (periodBlock [2,17,13,11,7,5] 170170 46080 755880)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel170170part448 : (List.range' 448 64).all (periodBlock [2,17,13,11,7,5] 170170 46080 755880)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel170170part512 : (List.range' 512 64).all (periodBlock [2,17,13,11,7,5] 170170 46080 755880)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel170170part576 : (List.range' 576 64).all (periodBlock [2,17,13,11,7,5] 170170 46080 755880)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel170170part640 : (List.range' 640 64).all (periodBlock [2,17,13,11,7,5] 170170 46080 755880)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel170170part704 : (List.range' 704 64).all (periodBlock [2,17,13,11,7,5] 170170 46080 755880)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel170170part768 : (List.range' 768 64).all (periodBlock [2,17,13,11,7,5] 170170 46080 755880)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel170170part832 : (List.range' 832 64).all (periodBlock [2,17,13,11,7,5] 170170 46080 755880)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel170170part896 : (List.range' 896 64).all (periodBlock [2,17,13,11,7,5] 170170 46080 755880)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel170170part960 : (List.range' 960 64).all (periodBlock [2,17,13,11,7,5] 170170 46080 755880)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel170170part1024 : (List.range' 1024 64).all (periodBlock [2,17,13,11,7,5] 170170 46080 755880)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel170170part1088 : (List.range' 1088 64).all (periodBlock [2,17,13,11,7,5] 170170 46080 755880)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel170170part1152 : (List.range' 1152 64).all (periodBlock [2,17,13,11,7,5] 170170 46080 755880)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel170170part1216 : (List.range' 1216 64).all (periodBlock [2,17,13,11,7,5] 170170 46080 755880)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel170170part1280 : (List.range' 1280 64).all (periodBlock [2,17,13,11,7,5] 170170 46080 755880)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel170170part1344 : (List.range' 1344 64).all (periodBlock [2,17,13,11,7,5] 170170 46080 755880)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel170170part1408 : (List.range' 1408 64).all (periodBlock [2,17,13,11,7,5] 170170 46080 755880)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel170170part1472 : (List.range' 1472 64).all (periodBlock [2,17,13,11,7,5] 170170 46080 755880)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel170170part1536 : (List.range' 1536 64).all (periodBlock [2,17,13,11,7,5] 170170 46080 755880)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel170170part1600 : (List.range' 1600 64).all (periodBlock [2,17,13,11,7,5] 170170 46080 755880)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel170170part1664 : (List.range' 1664 64).all (periodBlock [2,17,13,11,7,5] 170170 46080 755880)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel170170part1728 : (List.range' 1728 64).all (periodBlock [2,17,13,11,7,5] 170170 46080 755880)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel170170part1792 : (List.range' 1792 64).all (periodBlock [2,17,13,11,7,5] 170170 46080 755880)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel170170part1856 : (List.range' 1856 64).all (periodBlock [2,17,13,11,7,5] 170170 46080 755880)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel170170part1920 : (List.range' 1920 64).all (periodBlock [2,17,13,11,7,5] 170170 46080 755880)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel170170part1984 : (List.range' 1984 64).all (periodBlock [2,17,13,11,7,5] 170170 46080 755880)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel170170part2048 : (List.range' 2048 64).all (periodBlock [2,17,13,11,7,5] 170170 46080 755880)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel170170part2112 : (List.range' 2112 64).all (periodBlock [2,17,13,11,7,5] 170170 46080 755880)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel170170part2176 : (List.range' 2176 64).all (periodBlock [2,17,13,11,7,5] 170170 46080 755880)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel170170part2240 : (List.range' 2240 64).all (periodBlock [2,17,13,11,7,5] 170170 46080 755880)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel170170part2304 : (List.range' 2304 64).all (periodBlock [2,17,13,11,7,5] 170170 46080 755880)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel170170part2368 : (List.range' 2368 64).all (periodBlock [2,17,13,11,7,5] 170170 46080 755880)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel170170part2432 : (List.range' 2432 64).all (periodBlock [2,17,13,11,7,5] 170170 46080 755880)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel170170part2496 : (List.range' 2496 64).all (periodBlock [2,17,13,11,7,5] 170170 46080 755880)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel170170part2560 : (List.range' 2560 64).all (periodBlock [2,17,13,11,7,5] 170170 46080 755880)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel170170part2624 : (List.range' 2624 35).all (periodBlock [2,17,13,11,7,5] 170170 46080 755880)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
@@ -6041,876 +5464,626 @@ theorem wheel170170 : Nat.totient 170170=46080 ∧ ∀ a < 170170, (unitsUpTo 17
   let test := periodBlock [2,17,13,11,7,5] 170170 46080 755880
   exact (@cellsAppend test 0 1344 1315 (@cellsAppend test 0 640 704 (@cellsAppend test 0 320 320 (@cellsAppend test 0 128 192 (@cellsAppend test 0 64 64 wheel170170part0 wheel170170part64) (@cellsAppend test 128 64 128 wheel170170part128 (@cellsAppend test 192 64 64 wheel170170part192 wheel170170part256))) (@cellsAppend test 320 128 192 (@cellsAppend test 320 64 64 wheel170170part320 wheel170170part384) (@cellsAppend test 448 64 128 wheel170170part448 (@cellsAppend test 512 64 64 wheel170170part512 wheel170170part576)))) (@cellsAppend test 640 320 384 (@cellsAppend test 640 128 192 (@cellsAppend test 640 64 64 wheel170170part640 wheel170170part704) (@cellsAppend test 768 64 128 wheel170170part768 (@cellsAppend test 832 64 64 wheel170170part832 wheel170170part896))) (@cellsAppend test 960 192 192 (@cellsAppend test 960 64 128 wheel170170part960 (@cellsAppend test 1024 64 64 wheel170170part1024 wheel170170part1088)) (@cellsAppend test 1152 64 128 wheel170170part1152 (@cellsAppend test 1216 64 64 wheel170170part1216 wheel170170part1280))))) (@cellsAppend test 1344 640 675 (@cellsAppend test 1344 320 320 (@cellsAppend test 1344 128 192 (@cellsAppend test 1344 64 64 wheel170170part1344 wheel170170part1408) (@cellsAppend test 1472 64 128 wheel170170part1472 (@cellsAppend test 1536 64 64 wheel170170part1536 wheel170170part1600))) (@cellsAppend test 1664 128 192 (@cellsAppend test 1664 64 64 wheel170170part1664 wheel170170part1728) (@cellsAppend test 1792 64 128 wheel170170part1792 (@cellsAppend test 1856 64 64 wheel170170part1856 wheel170170part1920)))) (@cellsAppend test 1984 320 355 (@cellsAppend test 1984 128 192 (@cellsAppend test 1984 64 64 wheel170170part1984 wheel170170part2048) (@cellsAppend test 2112 64 128 wheel170170part2112 (@cellsAppend test 2176 64 64 wheel170170part2176 wheel170170part2240))) (@cellsAppend test 2304 192 163 (@cellsAppend test 2304 64 128 wheel170170part2304 (@cellsAppend test 2368 64 64 wheel170170part2368 wheel170170part2432)) (@cellsAppend test 2496 64 99 wheel170170part2496 (@cellsAppend test 2560 64 35 wheel170170part2560 wheel170170part2624))))))
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part0 : (List.range' 0 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part64 : (List.range' 64 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part128 : (List.range' 128 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part192 : (List.range' 192 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part256 : (List.range' 256 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part320 : (List.range' 320 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part384 : (List.range' 384 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part448 : (List.range' 448 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part512 : (List.range' 512 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part576 : (List.range' 576 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part640 : (List.range' 640 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part704 : (List.range' 704 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part768 : (List.range' 768 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part832 : (List.range' 832 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part896 : (List.range' 896 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part960 : (List.range' 960 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part1024 : (List.range' 1024 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part1088 : (List.range' 1088 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part1152 : (List.range' 1152 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part1216 : (List.range' 1216 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part1280 : (List.range' 1280 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part1344 : (List.range' 1344 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part1408 : (List.range' 1408 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part1472 : (List.range' 1472 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part1536 : (List.range' 1536 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part1600 : (List.range' 1600 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part1664 : (List.range' 1664 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part1728 : (List.range' 1728 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part1792 : (List.range' 1792 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part1856 : (List.range' 1856 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part1920 : (List.range' 1920 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part1984 : (List.range' 1984 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part2048 : (List.range' 2048 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part2112 : (List.range' 2112 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part2176 : (List.range' 2176 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part2240 : (List.range' 2240 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part2304 : (List.range' 2304 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part2368 : (List.range' 2368 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part2432 : (List.range' 2432 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part2496 : (List.range' 2496 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part2560 : (List.range' 2560 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part2624 : (List.range' 2624 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part2688 : (List.range' 2688 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part2752 : (List.range' 2752 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part2816 : (List.range' 2816 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part2880 : (List.range' 2880 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part2944 : (List.range' 2944 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part3008 : (List.range' 3008 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part3072 : (List.range' 3072 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part3136 : (List.range' 3136 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part3200 : (List.range' 3200 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part3264 : (List.range' 3264 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part3328 : (List.range' 3328 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part3392 : (List.range' 3392 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part3456 : (List.range' 3456 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part3520 : (List.range' 3520 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part3584 : (List.range' 3584 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part3648 : (List.range' 3648 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part3712 : (List.range' 3712 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part3776 : (List.range' 3776 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part3840 : (List.range' 3840 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part3904 : (List.range' 3904 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part3968 : (List.range' 3968 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part4032 : (List.range' 4032 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part4096 : (List.range' 4096 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part4160 : (List.range' 4160 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part4224 : (List.range' 4224 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part4288 : (List.range' 4288 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part4352 : (List.range' 4352 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part4416 : (List.range' 4416 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part4480 : (List.range' 4480 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part4544 : (List.range' 4544 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part4608 : (List.range' 4608 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part4672 : (List.range' 4672 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part4736 : (List.range' 4736 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part4800 : (List.range' 4800 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part4864 : (List.range' 4864 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part4928 : (List.range' 4928 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part4992 : (List.range' 4992 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part5056 : (List.range' 5056 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part5120 : (List.range' 5120 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part5184 : (List.range' 5184 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part5248 : (List.range' 5248 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part5312 : (List.range' 5312 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part5376 : (List.range' 5376 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part5440 : (List.range' 5440 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part5504 : (List.range' 5504 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part5568 : (List.range' 5568 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part5632 : (List.range' 5632 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part5696 : (List.range' 5696 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part5760 : (List.range' 5760 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part5824 : (List.range' 5824 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part5888 : (List.range' 5888 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part5952 : (List.range' 5952 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part6016 : (List.range' 6016 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part6080 : (List.range' 6080 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part6144 : (List.range' 6144 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part6208 : (List.range' 6208 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part6272 : (List.range' 6272 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part6336 : (List.range' 6336 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part6400 : (List.range' 6400 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part6464 : (List.range' 6464 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part6528 : (List.range' 6528 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part6592 : (List.range' 6592 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part6656 : (List.range' 6656 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part6720 : (List.range' 6720 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part6784 : (List.range' 6784 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part6848 : (List.range' 6848 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part6912 : (List.range' 6912 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part6976 : (List.range' 6976 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part7040 : (List.range' 7040 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part7104 : (List.range' 7104 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part7168 : (List.range' 7168 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part7232 : (List.range' 7232 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part7296 : (List.range' 7296 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part7360 : (List.range' 7360 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part7424 : (List.range' 7424 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part7488 : (List.range' 7488 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part7552 : (List.range' 7552 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part7616 : (List.range' 7616 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part7680 : (List.range' 7680 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part7744 : (List.range' 7744 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part7808 : (List.range' 7808 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part7872 : (List.range' 7872 64).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8192 in
 theorem wheel510510part7936 : (List.range' 7936 41).all (periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560)=true := by
   iterate 2 (all_goals apply halfBlocks)
   all_goals decide +kernel
@@ -6921,1202 +6094,722 @@ theorem wheel510510 : Nat.totient 510510=92160 ∧ ∀ a < 510510, (unitsUpTo 51
   let test := periodBlock [2,17,13,11,7,5,3] 510510 92160 2776560
   exact (@cellsAppend test 0 3968 4009 (@cellsAppend test 0 1984 1984 (@cellsAppend test 0 960 1024 (@cellsAppend test 0 448 512 (@cellsAppend test 0 192 256 (@cellsAppend test 0 64 128 wheel510510part0 (@cellsAppend test 64 64 64 wheel510510part64 wheel510510part128)) (@cellsAppend test 192 128 128 (@cellsAppend test 192 64 64 wheel510510part192 wheel510510part256) (@cellsAppend test 320 64 64 wheel510510part320 wheel510510part384))) (@cellsAppend test 448 256 256 (@cellsAppend test 448 128 128 (@cellsAppend test 448 64 64 wheel510510part448 wheel510510part512) (@cellsAppend test 576 64 64 wheel510510part576 wheel510510part640)) (@cellsAppend test 704 128 128 (@cellsAppend test 704 64 64 wheel510510part704 wheel510510part768) (@cellsAppend test 832 64 64 wheel510510part832 wheel510510part896)))) (@cellsAppend test 960 512 512 (@cellsAppend test 960 256 256 (@cellsAppend test 960 128 128 (@cellsAppend test 960 64 64 wheel510510part960 wheel510510part1024) (@cellsAppend test 1088 64 64 wheel510510part1088 wheel510510part1152)) (@cellsAppend test 1216 128 128 (@cellsAppend test 1216 64 64 wheel510510part1216 wheel510510part1280) (@cellsAppend test 1344 64 64 wheel510510part1344 wheel510510part1408))) (@cellsAppend test 1472 256 256 (@cellsAppend test 1472 128 128 (@cellsAppend test 1472 64 64 wheel510510part1472 wheel510510part1536) (@cellsAppend test 1600 64 64 wheel510510part1600 wheel510510part1664)) (@cellsAppend test 1728 128 128 (@cellsAppend test 1728 64 64 wheel510510part1728 wheel510510part1792) (@cellsAppend test 1856 64 64 wheel510510part1856 wheel510510part1920))))) (@cellsAppend test 1984 960 1024 (@cellsAppend test 1984 448 512 (@cellsAppend test 1984 192 256 (@cellsAppend test 1984 64 128 wheel510510part1984 (@cellsAppend test 2048 64 64 wheel510510part2048 wheel510510part2112)) (@cellsAppend test 2176 128 128 (@cellsAppend test 2176 64 64 wheel510510part2176 wheel510510part2240) (@cellsAppend test 2304 64 64 wheel510510part2304 wheel510510part2368))) (@cellsAppend test 2432 256 256 (@cellsAppend test 2432 128 128 (@cellsAppend test 2432 64 64 wheel510510part2432 wheel510510part2496) (@cellsAppend test 2560 64 64 wheel510510part2560 wheel510510part2624)) (@cellsAppend test 2688 128 128 (@cellsAppend test 2688 64 64 wheel510510part2688 wheel510510part2752) (@cellsAppend test 2816 64 64 wheel510510part2816 wheel510510part2880)))) (@cellsAppend test 2944 512 512 (@cellsAppend test 2944 256 256 (@cellsAppend test 2944 128 128 (@cellsAppend test 2944 64 64 wheel510510part2944 wheel510510part3008) (@cellsAppend test 3072 64 64 wheel510510part3072 wheel510510part3136)) (@cellsAppend test 3200 128 128 (@cellsAppend test 3200 64 64 wheel510510part3200 wheel510510part3264) (@cellsAppend test 3328 64 64 wheel510510part3328 wheel510510part3392))) (@cellsAppend test 3456 256 256 (@cellsAppend test 3456 128 128 (@cellsAppend test 3456 64 64 wheel510510part3456 wheel510510part3520) (@cellsAppend test 3584 64 64 wheel510510part3584 wheel510510part3648)) (@cellsAppend test 3712 128 128 (@cellsAppend test 3712 64 64 wheel510510part3712 wheel510510part3776) (@cellsAppend test 3840 64 64 wheel510510part3840 wheel510510part3904)))))) (@cellsAppend test 3968 1984 2025 (@cellsAppend test 3968 960 1024 (@cellsAppend test 3968 448 512 (@cellsAppend test 3968 192 256 (@cellsAppend test 3968 64 128 wheel510510part3968 (@cellsAppend test 4032 64 64 wheel510510part4032 wheel510510part4096)) (@cellsAppend test 4160 128 128 (@cellsAppend test 4160 64 64 wheel510510part4160 wheel510510part4224) (@cellsAppend test 4288 64 64 wheel510510part4288 wheel510510part4352))) (@cellsAppend test 4416 256 256 (@cellsAppend test 4416 128 128 (@cellsAppend test 4416 64 64 wheel510510part4416 wheel510510part4480) (@cellsAppend test 4544 64 64 wheel510510part4544 wheel510510part4608)) (@cellsAppend test 4672 128 128 (@cellsAppend test 4672 64 64 wheel510510part4672 wheel510510part4736) (@cellsAppend test 4800 64 64 wheel510510part4800 wheel510510part4864)))) (@cellsAppend test 4928 512 512 (@cellsAppend test 4928 256 256 (@cellsAppend test 4928 128 128 (@cellsAppend test 4928 64 64 wheel510510part4928 wheel510510part4992) (@cellsAppend test 5056 64 64 wheel510510part5056 wheel510510part5120)) (@cellsAppend test 5184 128 128 (@cellsAppend test 5184 64 64 wheel510510part5184 wheel510510part5248) (@cellsAppend test 5312 64 64 wheel510510part5312 wheel510510part5376))) (@cellsAppend test 5440 256 256 (@cellsAppend test 5440 128 128 (@cellsAppend test 5440 64 64 wheel510510part5440 wheel510510part5504) (@cellsAppend test 5568 64 64 wheel510510part5568 wheel510510part5632)) (@cellsAppend test 5696 128 128 (@cellsAppend test 5696 64 64 wheel510510part5696 wheel510510part5760) (@cellsAppend test 5824 64 64 wheel510510part5824 wheel510510part5888))))) (@cellsAppend test 5952 1024 1001 (@cellsAppend test 5952 512 512 (@cellsAppend test 5952 256 256 (@cellsAppend test 5952 128 128 (@cellsAppend test 5952 64 64 wheel510510part5952 wheel510510part6016) (@cellsAppend test 6080 64 64 wheel510510part6080 wheel510510part6144)) (@cellsAppend test 6208 128 128 (@cellsAppend test 6208 64 64 wheel510510part6208 wheel510510part6272) (@cellsAppend test 6336 64 64 wheel510510part6336 wheel510510part6400))) (@cellsAppend test 6464 256 256 (@cellsAppend test 6464 128 128 (@cellsAppend test 6464 64 64 wheel510510part6464 wheel510510part6528) (@cellsAppend test 6592 64 64 wheel510510part6592 wheel510510part6656)) (@cellsAppend test 6720 128 128 (@cellsAppend test 6720 64 64 wheel510510part6720 wheel510510part6784) (@cellsAppend test 6848 64 64 wheel510510part6848 wheel510510part6912)))) (@cellsAppend test 6976 512 489 (@cellsAppend test 6976 256 256 (@cellsAppend test 6976 128 128 (@cellsAppend test 6976 64 64 wheel510510part6976 wheel510510part7040) (@cellsAppend test 7104 64 64 wheel510510part7104 wheel510510part7168)) (@cellsAppend test 7232 128 128 (@cellsAppend test 7232 64 64 wheel510510part7232 wheel510510part7296) (@cellsAppend test 7360 64 64 wheel510510part7360 wheel510510part7424))) (@cellsAppend test 7488 256 233 (@cellsAppend test 7488 128 128 (@cellsAppend test 7488 64 64 wheel510510part7488 wheel510510part7552) (@cellsAppend test 7616 64 64 wheel510510part7616 wheel510510part7680)) (@cellsAppend test 7744 128 105 (@cellsAppend test 7744 64 64 wheel510510part7744 wheel510510part7808) (@cellsAppend test 7872 64 41 wheel510510part7872 wheel510510part7936)))))))
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature3x1 : validRow [] [7,5,3] 7 17 19 99356 48 318 102189042 3060196 ⟨24839,25000,45752143,1493189⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature3x3 : validRow [3] [7,5] 7 17 19 94051 24 88 102189042 3060196 ⟨94051,150000,22888572,750109⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature3x5 : validRow [5] [7,3] 7 13 17 97326 12 48 102189042 3060196 ⟨48663,62500,11457143,390045⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature3x7 : validRow [7] [5,3] 7 13 17 98344 8 28 102189042 3060196 ⟨36879,43750,7642381,264939⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature3x15 : validRow [5,3] [7] 7 13 17 91663 6 12 102189042 3060196 ⟨91663,187500,5735715,200470⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature3x21 : validRow [7,3] [5] 7 13 17 92780 4 8 102189042 3060196 ⟨4639,8750,3829524,139663⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature3x35 : validRow [7,5] [3] 7 13 17 95044 2 4 102189042 3060196 ⟨71283,109375,1921429,76909⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature3x105 : validRow [7,5,3] [] 7 11 13 73249 1 1 102189042 3060196 ⟨73249,218750,964881,42448⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature4x1 : validRow [] [11,7,5,3] 11 19 23 99407 480 5820 93098132 2233749 ⟨99407,100000,41621429,1042507⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature4x3 : validRow [3] [11,7,5] 11 17 19 96565 240 1510 93098132 2233749 ⟨19313,30000,20828247,528317⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature4x5 : validRow [5] [11,7,3] 11 17 19 98583 120 984 93098132 2233749 ⟨98583,125000,10442858,292761⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature4x7 : validRow [7] [11,5,3] 11 17 19 99121 80 530 93098132 2233749 ⟨297363,350000,6966559,200036⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature4x11 : validRow [11] [7,5,3] 11 17 19 99356 48 318 93098132 2233749 ⟨24839,27500,4193702,133126⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature4x15 : validRow [5,3] [11,7] 11 17 19 92245 60 218 93098132 2233749 ⟨18449,37500,5230195,152690⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature4x21 : validRow [7,3] [11,5] 11 17 19 93281 40 160 93098132 2233749 ⟨93281,175000,3499568,113859⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature4x33 : validRow [11,3] [7,5] 11 17 19 94051 24 88 93098132 2233749 ⟨94051,165000,2109351,77359⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature4x35 : validRow [7,5] [11,3] 11 17 19 95384 20 76 93098132 2233749 ⟨71538,109375,1760390,67068⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature4x55 : validRow [11,5] [7,3] 11 13 17 97326 12 48 93098132 2233749 ⟨48663,68750,1067533,50818⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature4x77 : validRow [11,7] [5,3] 11 13 17 98344 8 28 93098132 2233749 ⟨36879,48125,715975,37917⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature4x105 : validRow [7,5,3] [11] 11 13 17 84865 10 20 93098132 2233749 ⟨16973,43750,888529,41028⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature4x165 : validRow [11,5,3] [7] 11 13 17 91663 6 12 93098132 2233749 ⟨8333,18750,540910,31891⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature4x231 : validRow [11,7,3] [5] 11 13 17 92780 4 8 93098132 2233749 ⟨4639,9625,366321,26597⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature4x385 : validRow [11,7,5] [3] 11 13 17 95044 2 4 93098132 2233749 ⟨142566,240625,189827,19529⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature4x1155 : validRow [11,7,5,3] [] 11 11 13 73249 1 1 93098132 2233749 ⟨6659,21875,99081,13620⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature5x1 : validRow [] [13,11,7,5,3] 13 23 29 99448 5760 106530 85405824 1642033 ⟨12431,12500,38450325,761210⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature5x3 : validRow [3] [13,11,7,5] 13 19 23 98207 2880 30440 85405824 1642033 ⟨98207,150000,19256844,398403⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature5x5 : validRow [5] [13,11,7,3] 13 19 23 99210 1440 16890 85405824 1642033 ⟨9921,12500,9660715,228634⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature5x7 : validRow [7] [13,11,5,3] 13 19 23 99312 960 10860 85405824 1642033 ⟨18621,21875,6456894,166973⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature5x11 : validRow [11] [13,7,5,3] 13 19 23 99389 576 6756 85405824 1642033 ⟨99389,110000,3898032,120881⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature5x13 : validRow [13] [11,7,5,3] 13 19 23 99407 480 5820 85405824 1642033 ⟨298221,325000,3259791,110561⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature5x15 : validRow [5,3] [13,11,7] 13 19 23 92654 720 4772 85405824 1642033 ⟨46327,93750,4854796,133337⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature5x21 : validRow [7,3] [13,11,5] 13 19 23 93633 480 3090 85405824 1642033 ⟨93633,175000,3250825,101276⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature5x33 : validRow [11,3] [13,7,5] 13 17 19 95799 288 2036 85405824 1642033 ⟨2903,5000,1974016,80950⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature5x39 : validRow [13,3] [11,7,5] 13 17 19 96565 240 1510 85405824 1642033 ⟨19313,32500,1647428,69542⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature5x35 : validRow [7,5] [13,11,3] 13 17 19 96923 240 1506 85405824 1642033 ⟨290769,437500,1642283,65311⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature5x55 : validRow [11,5] [13,7,3] 13 17 19 98271 144 912 85405824 1642033 ⟨98271,137500,1000800,52422⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature5x65 : validRow [13,5] [11,7,3] 13 17 19 98583 120 984 85405824 1642033 ⟨295749,406250,852448,59454⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature5x77 : validRow [11,7] [13,5,3] 13 17 19 98928 96 696 85405824 1642033 ⟨37098,48125,683977,49325⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature5x91 : validRow [13,7] [11,5,3] 13 17 19 99121 80 530 85405824 1642033 ⟨892089,1137500,572953,43651⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature5x143 : validRow [13,11] [7,5,3] 13 17 19 99356 48 318 85405824 1642033 ⟨74517,89375,357538,37970⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature5x105 : validRow [7,5,3] [13,11] 13 17 19 90458 120 460 85405824 1642033 ⟨45229,109375,839411,47994⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature5x165 : validRow [11,5,3] [13,7] 13 17 19 91995 72 274 85405824 1642033 ⟨6133,13750,517158,40356⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature5x195 : validRow [13,5,3] [11,7] 13 17 19 92245 60 218 85405824 1642033 ⟨18449,40625,434991,37072⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature5x231 : validRow [11,7,3] [13,5] 13 17 19 93065 48 176 85405824 1642033 ⟨2659,5500,353527,34397⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature5x273 : validRow [13,7,3] [11,5] 13 17 19 93281 40 160 85405824 1642033 ⟨279843,568750,302764,35635⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature5x429 : validRow [13,11,3] [7,5] 13 17 19 94051 24 88 85405824 1642033 ⟨94051,178750,191269,29596⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature5x385 : validRow [11,7,5] [13,3] 13 17 19 95237 24 96 85405824 1642033 ⟨285711,481250,190610,29048⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature5x455 : validRow [13,7,5] [11,3] 13 17 19 95384 20 76 85405824 1642033 ⟨858456,1421875,161989,26896⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature5x715 : validRow [13,11,5] [7,3] 13 13 17 97326 12 48 85405824 1642033 ⟨291978,446875,108492,25792⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature5x1001 : validRow [13,11,7] [5,3] 13 13 17 98344 8 28 85405824 1642033 ⟨442548,625625,76614,20859⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature5x1155 : validRow [11,7,5,3] [13] 13 13 17 81184 12 24 85405824 1642033 ⟨81184,240625,102998,21070⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature5x1365 : validRow [13,7,5,3] [11] 13 13 17 84865 10 20 85405824 1642033 ⟨101838,284375,89328,20545⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature5x2145 : validRow [13,11,5,3] [7] 13 13 17 91663 6 12 85405824 1642033 ⟨1282,3125,61389,18984⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature5x3003 : validRow [13,11,7,3] [5] 13 13 17 92780 4 8 85405824 1642033 ⟨55668,125125,46641,17538⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature5x5005 : validRow [13,11,7,5] [3] 13 13 17 95044 2 4 85405824 1642033 ⟨1710792,3128125,29987,14465⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature5x15015 : validRow [13,11,7,5,3] [] 13 12 13 73249 1 1 85405824 1642033 ⟨79908,284375,19161,10789⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x1 : validRow [] [17,13,11,7,5,3] 17 23 29 99669 92160 2776560 79523471 1296012 ⟨99669,100000,36241042,631610⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x3 : validRow [3] [17,13,11,7,5] 17 23 29 98897 46080 755880 79523471 1296012 ⟨98897,150000,18163584,340791⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x5 : validRow [5] [17,13,11,7,3] 17 23 29 99235 23040 448782 79523471 1296012 ⟨19847,25000,9136154,215478⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x7 : validRow [7] [17,13,11,5,3] 17 23 29 99334 15360 324180 79523471 1296012 ⟨149001,175000,6128640,174297⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x11 : validRow [11] [17,13,7,5,3] 17 23 29 99408 9216 178902 79523471 1296012 ⟨6213,6875,3706878,128481⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x13 : validRow [13] [17,11,7,5,3] 17 23 29 99426 7680 150870 79523471 1296012 ⟨149139,162500,3104803,119647⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x17 : validRow [17] [13,11,7,5,3] 17 23 29 99448 5760 106530 79523471 1296012 ⟨49724,53125,2345254,103040⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x15 : validRow [5,3] [17,13,11,7] 17 23 29 92896 11520 116266 79523471 1296012 ⟨23224,46875,4598539,130111⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x21 : validRow [7,3] [17,13,11,5] 17 19 23 94654 7680 84840 79523471 1296012 ⟨6761,12500,3096004,111023⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x33 : validRow [11,3] [17,13,7,5] 17 19 23 97012 4608 45876 79523471 1296012 ⟨24253,41250,1879391,84037⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x39 : validRow [13,3] [17,11,7,5] 17 19 23 97554 3840 44290 79523471 1296012 ⟨48777,81250,1588966,88189⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x51 : validRow [17,3] [13,11,7,5] 17 19 23 98207 2880 30440 79523471 1296012 ⟨98207,159375,1204308,76169⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x35 : validRow [7,5] [17,13,11,3] 17 19 23 97808 3840 40866 79523471 1296012 ⟨73356,109375,1574422,76785⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x55 : validRow [11,5] [17,13,7,3] 17 19 23 98766 2304 25554 79523471 1296012 ⟨49383,68750,971454,67442⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x65 : validRow [13,5] [17,11,7,3] 17 19 23 98988 1920 23112 79523471 1296012 ⟨148482,203125,825757,69107⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x85 : validRow [17,5] [13,11,7,3] 17 19 23 99210 1440 16890 79523471 1296012 ⟨39684,53125,634447,63874⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x77 : validRow [11,7] [17,13,5,3] 17 19 23 99234 1536 21276 79523471 1296012 ⟨148851,192500,681978,72319⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x91 : validRow [13,7] [17,11,5,3] 17 19 23 99285 1280 16730 79523471 1296012 ⟨178713,227500,576014,66398⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x119 : validRow [17,7] [13,11,5,3] 17 19 23 99312 960 10860 79523471 1296012 ⟨297936,371875,439382,55669⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x143 : validRow [13,11] [17,7,5,3] 17 19 23 99365 768 8658 79523471 1296012 ⟨59619,71500,361506,52504⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x187 : validRow [17,11] [13,7,5,3] 17 19 23 99389 576 6756 79523471 1296012 ⟨99389,116875,287525,52422⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x221 : validRow [17,13] [11,7,5,3] 17 19 23 99407 480 5820 79523471 1296012 ⟨596442,690625,251035,52778⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x105 : validRow [7,5,3] [17,13,11] 17 19 23 91069 1920 12508 79523471 1296012 ⟨91069,218750,816505,61424⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x165 : validRow [11,5,3] [17,13,7] 17 19 23 92103 1152 7234 79523471 1296012 ⟨2791,6250,509766,52669⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x195 : validRow [13,5,3] [17,11,7] 17 19 23 92351 960 5980 79523471 1296012 ⟨92351,203125,433200,50571⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x255 : validRow [17,5,3] [13,11,7] 17 19 23 92654 720 4772 79523471 1296012 ⟨370616,796875,341662,51262⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x231 : validRow [11,7,3] [17,13,5] 17 19 23 93159 768 4682 79523471 1296012 ⟨8469,17500,353840,46259⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x273 : validRow [13,7,3] [17,11,5] 17 19 23 93372 640 5200 79523471 1296012 ⟨140058,284375,320249,58737⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x357 : validRow [17,7,3] [13,11,5] 17 19 23 93633 480 3090 79523471 1296012 ⟨187266,371875,242069,45553⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x429 : validRow [13,11,3] [17,7,5] 17 17 19 94243 384 2318 79523471 1296012 ⟨94243,178750,199136,40806⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x561 : validRow [17,11,3] [13,7,5] 17 17 19 95799 288 2036 79523471 1296012 ⟨5806,10625,168763,46043⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x663 : validRow [17,13,3] [11,7,5] 17 17 19 96565 240 1510 79523471 1296012 ⟨77252,138125,143050,40290⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x385 : validRow [11,7,5] [17,13,3] 17 19 23 95301 384 2712 79523471 1296012 ⟨285903,481250,201570,42756⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x455 : validRow [13,7,5] [17,11,3] 17 17 19 95793 320 2140 79523471 1296012 ⟨862137,1421875,173048,39666⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x595 : validRow [17,7,5] [13,11,3] 17 17 19 96923 240 1506 79523471 1296012 ⟨1163076,1859375,137905,36208⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x715 : validRow [13,11,5] [17,7,3] 17 17 19 97642 192 1356 79523471 1296012 ⟨292926,446875,122698,38810⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x935 : validRow [17,11,5] [13,7,3] 17 17 19 98271 144 912 79523471 1296012 ⟨393084,584375,98173,33999⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x1105 : validRow [17,13,5] [11,7,3] 17 17 19 98583 120 984 79523471 1296012 ⟨139176,203125,100259,43004⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x1001 : validRow [13,11,7] [17,5,3] 17 17 19 98539 128 838 79523471 1296012 ⟨126693,178750,91225,33373⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x1309 : validRow [17,11,7] [13,5,3] 17 17 19 98928 96 696 79523471 1296012 ⟨593568,818125,82225,36010⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x1547 : validRow [17,13,7] [11,5,3] 17 17 19 99121 80 530 79523471 1296012 ⟨3568356,4834375,71493,32372⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x2431 : validRow [17,13,11] [7,5,3] 17 17 19 99356 48 318 79523471 1296012 ⟨1192272,1519375,56662,30372⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x1155 : validRow [11,7,5,3] [17,13] 17 17 19 83603 192 696 79523471 1296012 ⟨83603,240625,114586,32329⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x1365 : validRow [13,7,5,3] [17,11] 17 17 19 86771 160 606 79523471 1296012 ⟨520626,1421875,103191,33067⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x1785 : validRow [17,7,5,3] [13,11] 17 17 19 90458 120 460 79523471 1296012 ⟨723664,1859375,87222,32617⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x2145 : validRow [13,11,5,3] [17,7] 17 17 19 91663 96 360 79523471 1296012 ⟨1282,3125,75425,30586⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x2805 : validRow [17,11,5,3] [13,7] 17 17 19 91995 72 274 79523471 1296012 ⟨49064,116875,65845,30316⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x3315 : validRow [17,13,5,3] [11,7] 17 17 19 92245 60 218 79523471 1296012 ⟨295184,690625,58896,28465⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x3003 : validRow [13,11,7,3] [17,5] 17 17 19 92780 64 248 79523471 1296012 ⟨55668,125125,61544,29347⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x3927 : validRow [17,11,7,3] [13,5] 17 17 19 93065 48 176 79523471 1296012 ⟨10636,23375,52651,27174⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x4641 : validRow [17,13,7,3] [11,5] 17 17 19 93281 40 160 79523471 1296012 ⟨2238744,4834375,52035,29133⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x7293 : validRow [17,13,11,3] [7,5] 17 17 19 94051 24 88 79523471 1296012 ⟨752408,1519375,40831,25123⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x5005 : validRow [13,11,7,5] [17,3] 17 17 19 95044 32 124 79523471 1296012 ⟨1710792,3128125,42929,24343⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x6545 : validRow [17,11,7,5] [13,3] 17 17 19 95237 24 96 79523471 1296012 ⟨2285688,4090625,40172,24600⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x7735 : validRow [17,13,7,5] [11,3] 17 17 19 95384 20 76 79523471 1296012 ⟨13735296,24171875,36624,23002⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x12155 : validRow [17,13,11,5] [7,3] 17 16 17 97326 12 48 79523471 1296012 ⟨4671648,7596875,33273,22787⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x17017 : validRow [17,13,11,7] [5,3] 17 16 17 98344 8 28 79523471 1296012 ⟨7080768,10635625,26468,18600⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x15015 : validRow [13,11,7,5,3] [17] 17 12 17 73249 16 32 79523471 1296012 ⟨79908,284375,29798,18797⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x19635 : validRow [17,11,7,5,3] [13] 17 16 17 81184 12 24 79523471 1296012 ⟨1298944,4090625,27779,18416⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x23205 : validRow [17,13,7,5,3] [11] 17 16 17 84865 10 20 79523471 1296012 ⟨1629408,4834375,26645,18127⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x36465 : validRow [17,13,11,5,3] [7] 17 16 17 91745 6 12 79523471 1296012 ⟨587168,1519375,23780,17073⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x51051 : validRow [17,13,11,7,3] [5] 17 16 17 94948 4 8 79523471 1296012 ⟨651072,1519375,21568,15927⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x85085 : validRow [17,13,11,7,5] [3] 17 16 17 97926 2 4 79523471 1296012 ⟨28202688,53178125,17451,13265⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem numericsignature6x255255 : validRow [17,13,11,7,5,3] [] 17 16 17 93643 1 1 79523471 1296012 ⟨1634496,4834375,12892,9946⟩ = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature3x1 : boundsSignature [] [7,5,3] ⟨24839,25000,45752143,1493189⟩ :=
   checkedSignature [] [7,5,3] 7 17 19 99356 48 318 _ _ ⟨24839,25000,45752143,1493189⟩ wheel210
     sums7.1 sums7.2 numericsignature3x1
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature3x3 : boundsSignature [3] [7,5] ⟨94051,150000,22888572,750109⟩ :=
   checkedSignature [3] [7,5] 7 17 19 94051 24 88 _ _ ⟨94051,150000,22888572,750109⟩ wheel70
     sums7.1 sums7.2 numericsignature3x3
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature3x5 : boundsSignature [5] [7,3] ⟨48663,62500,11457143,390045⟩ :=
   checkedSignature [5] [7,3] 7 13 17 97326 12 48 _ _ ⟨48663,62500,11457143,390045⟩ wheel42
     sums7.1 sums7.2 numericsignature3x5
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature3x7 : boundsSignature [7] [5,3] ⟨36879,43750,7642381,264939⟩ :=
   checkedSignature [7] [5,3] 7 13 17 98344 8 28 _ _ ⟨36879,43750,7642381,264939⟩ wheel30
     sums7.1 sums7.2 numericsignature3x7
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature3x15 : boundsSignature [5,3] [7] ⟨91663,187500,5735715,200470⟩ :=
   checkedSignature [5,3] [7] 7 13 17 91663 6 12 _ _ ⟨91663,187500,5735715,200470⟩ wheel14
     sums7.1 sums7.2 numericsignature3x15
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature3x21 : boundsSignature [7,3] [5] ⟨4639,8750,3829524,139663⟩ :=
   checkedSignature [7,3] [5] 7 13 17 92780 4 8 _ _ ⟨4639,8750,3829524,139663⟩ wheel10
     sums7.1 sums7.2 numericsignature3x21
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature3x35 : boundsSignature [7,5] [3] ⟨71283,109375,1921429,76909⟩ :=
   checkedSignature [7,5] [3] 7 13 17 95044 2 4 _ _ ⟨71283,109375,1921429,76909⟩ wheel6
     sums7.1 sums7.2 numericsignature3x35
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature3x105 : boundsSignature [7,5,3] [] ⟨73249,218750,964881,42448⟩ :=
   checkedSignature [7,5,3] [] 7 11 13 73249 1 1 _ _ ⟨73249,218750,964881,42448⟩ wheel2
     sums7.1 sums7.2 numericsignature3x105
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature4x1 : boundsSignature [] [11,7,5,3] ⟨99407,100000,41621429,1042507⟩ :=
   checkedSignature [] [11,7,5,3] 11 19 23 99407 480 5820 _ _ ⟨99407,100000,41621429,1042507⟩ wheel2310
     sums11.1 sums11.2 numericsignature4x1
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature4x3 : boundsSignature [3] [11,7,5] ⟨19313,30000,20828247,528317⟩ :=
   checkedSignature [3] [11,7,5] 11 17 19 96565 240 1510 _ _ ⟨19313,30000,20828247,528317⟩ wheel770
     sums11.1 sums11.2 numericsignature4x3
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature4x5 : boundsSignature [5] [11,7,3] ⟨98583,125000,10442858,292761⟩ :=
   checkedSignature [5] [11,7,3] 11 17 19 98583 120 984 _ _ ⟨98583,125000,10442858,292761⟩ wheel462
     sums11.1 sums11.2 numericsignature4x5
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature4x7 : boundsSignature [7] [11,5,3] ⟨297363,350000,6966559,200036⟩ :=
   checkedSignature [7] [11,5,3] 11 17 19 99121 80 530 _ _ ⟨297363,350000,6966559,200036⟩ wheel330
     sums11.1 sums11.2 numericsignature4x7
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature4x11 : boundsSignature [11] [7,5,3] ⟨24839,27500,4193702,133126⟩ :=
   checkedSignature [11] [7,5,3] 11 17 19 99356 48 318 _ _ ⟨24839,27500,4193702,133126⟩ wheel210
     sums11.1 sums11.2 numericsignature4x11
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature4x15 : boundsSignature [5,3] [11,7] ⟨18449,37500,5230195,152690⟩ :=
   checkedSignature [5,3] [11,7] 11 17 19 92245 60 218 _ _ ⟨18449,37500,5230195,152690⟩ wheel154
     sums11.1 sums11.2 numericsignature4x15
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature4x21 : boundsSignature [7,3] [11,5] ⟨93281,175000,3499568,113859⟩ :=
   checkedSignature [7,3] [11,5] 11 17 19 93281 40 160 _ _ ⟨93281,175000,3499568,113859⟩ wheel110
     sums11.1 sums11.2 numericsignature4x21
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature4x33 : boundsSignature [11,3] [7,5] ⟨94051,165000,2109351,77359⟩ :=
   checkedSignature [11,3] [7,5] 11 17 19 94051 24 88 _ _ ⟨94051,165000,2109351,77359⟩ wheel70
     sums11.1 sums11.2 numericsignature4x33
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature4x35 : boundsSignature [7,5] [11,3] ⟨71538,109375,1760390,67068⟩ :=
   checkedSignature [7,5] [11,3] 11 17 19 95384 20 76 _ _ ⟨71538,109375,1760390,67068⟩ wheel66
     sums11.1 sums11.2 numericsignature4x35
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature4x55 : boundsSignature [11,5] [7,3] ⟨48663,68750,1067533,50818⟩ :=
   checkedSignature [11,5] [7,3] 11 13 17 97326 12 48 _ _ ⟨48663,68750,1067533,50818⟩ wheel42
     sums11.1 sums11.2 numericsignature4x55
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature4x77 : boundsSignature [11,7] [5,3] ⟨36879,48125,715975,37917⟩ :=
   checkedSignature [11,7] [5,3] 11 13 17 98344 8 28 _ _ ⟨36879,48125,715975,37917⟩ wheel30
     sums11.1 sums11.2 numericsignature4x77
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature4x105 : boundsSignature [7,5,3] [11] ⟨16973,43750,888529,41028⟩ :=
   checkedSignature [7,5,3] [11] 11 13 17 84865 10 20 _ _ ⟨16973,43750,888529,41028⟩ wheel22
     sums11.1 sums11.2 numericsignature4x105
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature4x165 : boundsSignature [11,5,3] [7] ⟨8333,18750,540910,31891⟩ :=
   checkedSignature [11,5,3] [7] 11 13 17 91663 6 12 _ _ ⟨8333,18750,540910,31891⟩ wheel14
     sums11.1 sums11.2 numericsignature4x165
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature4x231 : boundsSignature [11,7,3] [5] ⟨4639,9625,366321,26597⟩ :=
   checkedSignature [11,7,3] [5] 11 13 17 92780 4 8 _ _ ⟨4639,9625,366321,26597⟩ wheel10
     sums11.1 sums11.2 numericsignature4x231
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature4x385 : boundsSignature [11,7,5] [3] ⟨142566,240625,189827,19529⟩ :=
   checkedSignature [11,7,5] [3] 11 13 17 95044 2 4 _ _ ⟨142566,240625,189827,19529⟩ wheel6
     sums11.1 sums11.2 numericsignature4x385
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature4x1155 : boundsSignature [11,7,5,3] [] ⟨6659,21875,99081,13620⟩ :=
   checkedSignature [11,7,5,3] [] 11 11 13 73249 1 1 _ _ ⟨6659,21875,99081,13620⟩ wheel2
     sums11.1 sums11.2 numericsignature4x1155
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature5x1 : boundsSignature [] [13,11,7,5,3] ⟨12431,12500,38450325,761210⟩ :=
   checkedSignature [] [13,11,7,5,3] 13 23 29 99448 5760 106530 _ _ ⟨12431,12500,38450325,761210⟩ wheel30030
     sums13.1 sums13.2 numericsignature5x1
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature5x3 : boundsSignature [3] [13,11,7,5] ⟨98207,150000,19256844,398403⟩ :=
   checkedSignature [3] [13,11,7,5] 13 19 23 98207 2880 30440 _ _ ⟨98207,150000,19256844,398403⟩ wheel10010
     sums13.1 sums13.2 numericsignature5x3
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature5x5 : boundsSignature [5] [13,11,7,3] ⟨9921,12500,9660715,228634⟩ :=
   checkedSignature [5] [13,11,7,3] 13 19 23 99210 1440 16890 _ _ ⟨9921,12500,9660715,228634⟩ wheel6006
     sums13.1 sums13.2 numericsignature5x5
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature5x7 : boundsSignature [7] [13,11,5,3] ⟨18621,21875,6456894,166973⟩ :=
   checkedSignature [7] [13,11,5,3] 13 19 23 99312 960 10860 _ _ ⟨18621,21875,6456894,166973⟩ wheel4290
     sums13.1 sums13.2 numericsignature5x7
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature5x11 : boundsSignature [11] [13,7,5,3] ⟨99389,110000,3898032,120881⟩ :=
   checkedSignature [11] [13,7,5,3] 13 19 23 99389 576 6756 _ _ ⟨99389,110000,3898032,120881⟩ wheel2730
     sums13.1 sums13.2 numericsignature5x11
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature5x13 : boundsSignature [13] [11,7,5,3] ⟨298221,325000,3259791,110561⟩ :=
   checkedSignature [13] [11,7,5,3] 13 19 23 99407 480 5820 _ _ ⟨298221,325000,3259791,110561⟩ wheel2310
     sums13.1 sums13.2 numericsignature5x13
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature5x15 : boundsSignature [5,3] [13,11,7] ⟨46327,93750,4854796,133337⟩ :=
   checkedSignature [5,3] [13,11,7] 13 19 23 92654 720 4772 _ _ ⟨46327,93750,4854796,133337⟩ wheel2002
     sums13.1 sums13.2 numericsignature5x15
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature5x21 : boundsSignature [7,3] [13,11,5] ⟨93633,175000,3250825,101276⟩ :=
   checkedSignature [7,3] [13,11,5] 13 19 23 93633 480 3090 _ _ ⟨93633,175000,3250825,101276⟩ wheel1430
     sums13.1 sums13.2 numericsignature5x21
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature5x33 : boundsSignature [11,3] [13,7,5] ⟨2903,5000,1974016,80950⟩ :=
   checkedSignature [11,3] [13,7,5] 13 17 19 95799 288 2036 _ _ ⟨2903,5000,1974016,80950⟩ wheel910
     sums13.1 sums13.2 numericsignature5x33
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature5x39 : boundsSignature [13,3] [11,7,5] ⟨19313,32500,1647428,69542⟩ :=
   checkedSignature [13,3] [11,7,5] 13 17 19 96565 240 1510 _ _ ⟨19313,32500,1647428,69542⟩ wheel770
     sums13.1 sums13.2 numericsignature5x39
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature5x35 : boundsSignature [7,5] [13,11,3] ⟨290769,437500,1642283,65311⟩ :=
   checkedSignature [7,5] [13,11,3] 13 17 19 96923 240 1506 _ _ ⟨290769,437500,1642283,65311⟩ wheel858
     sums13.1 sums13.2 numericsignature5x35
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature5x55 : boundsSignature [11,5] [13,7,3] ⟨98271,137500,1000800,52422⟩ :=
   checkedSignature [11,5] [13,7,3] 13 17 19 98271 144 912 _ _ ⟨98271,137500,1000800,52422⟩ wheel546
     sums13.1 sums13.2 numericsignature5x55
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature5x65 : boundsSignature [13,5] [11,7,3] ⟨295749,406250,852448,59454⟩ :=
   checkedSignature [13,5] [11,7,3] 13 17 19 98583 120 984 _ _ ⟨295749,406250,852448,59454⟩ wheel462
     sums13.1 sums13.2 numericsignature5x65
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature5x77 : boundsSignature [11,7] [13,5,3] ⟨37098,48125,683977,49325⟩ :=
   checkedSignature [11,7] [13,5,3] 13 17 19 98928 96 696 _ _ ⟨37098,48125,683977,49325⟩ wheel390
     sums13.1 sums13.2 numericsignature5x77
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature5x91 : boundsSignature [13,7] [11,5,3] ⟨892089,1137500,572953,43651⟩ :=
   checkedSignature [13,7] [11,5,3] 13 17 19 99121 80 530 _ _ ⟨892089,1137500,572953,43651⟩ wheel330
     sums13.1 sums13.2 numericsignature5x91
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature5x143 : boundsSignature [13,11] [7,5,3] ⟨74517,89375,357538,37970⟩ :=
   checkedSignature [13,11] [7,5,3] 13 17 19 99356 48 318 _ _ ⟨74517,89375,357538,37970⟩ wheel210
     sums13.1 sums13.2 numericsignature5x143
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature5x105 : boundsSignature [7,5,3] [13,11] ⟨45229,109375,839411,47994⟩ :=
   checkedSignature [7,5,3] [13,11] 13 17 19 90458 120 460 _ _ ⟨45229,109375,839411,47994⟩ wheel286
     sums13.1 sums13.2 numericsignature5x105
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature5x165 : boundsSignature [11,5,3] [13,7] ⟨6133,13750,517158,40356⟩ :=
   checkedSignature [11,5,3] [13,7] 13 17 19 91995 72 274 _ _ ⟨6133,13750,517158,40356⟩ wheel182
     sums13.1 sums13.2 numericsignature5x165
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature5x195 : boundsSignature [13,5,3] [11,7] ⟨18449,40625,434991,37072⟩ :=
   checkedSignature [13,5,3] [11,7] 13 17 19 92245 60 218 _ _ ⟨18449,40625,434991,37072⟩ wheel154
     sums13.1 sums13.2 numericsignature5x195
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature5x231 : boundsSignature [11,7,3] [13,5] ⟨2659,5500,353527,34397⟩ :=
   checkedSignature [11,7,3] [13,5] 13 17 19 93065 48 176 _ _ ⟨2659,5500,353527,34397⟩ wheel130
     sums13.1 sums13.2 numericsignature5x231
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature5x273 : boundsSignature [13,7,3] [11,5] ⟨279843,568750,302764,35635⟩ :=
   checkedSignature [13,7,3] [11,5] 13 17 19 93281 40 160 _ _ ⟨279843,568750,302764,35635⟩ wheel110
     sums13.1 sums13.2 numericsignature5x273
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature5x429 : boundsSignature [13,11,3] [7,5] ⟨94051,178750,191269,29596⟩ :=
   checkedSignature [13,11,3] [7,5] 13 17 19 94051 24 88 _ _ ⟨94051,178750,191269,29596⟩ wheel70
     sums13.1 sums13.2 numericsignature5x429
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature5x385 : boundsSignature [11,7,5] [13,3] ⟨285711,481250,190610,29048⟩ :=
   checkedSignature [11,7,5] [13,3] 13 17 19 95237 24 96 _ _ ⟨285711,481250,190610,29048⟩ wheel78
     sums13.1 sums13.2 numericsignature5x385
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature5x455 : boundsSignature [13,7,5] [11,3] ⟨858456,1421875,161989,26896⟩ :=
   checkedSignature [13,7,5] [11,3] 13 17 19 95384 20 76 _ _ ⟨858456,1421875,161989,26896⟩ wheel66
     sums13.1 sums13.2 numericsignature5x455
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature5x715 : boundsSignature [13,11,5] [7,3] ⟨291978,446875,108492,25792⟩ :=
   checkedSignature [13,11,5] [7,3] 13 13 17 97326 12 48 _ _ ⟨291978,446875,108492,25792⟩ wheel42
     sums13.1 sums13.2 numericsignature5x715
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature5x1001 : boundsSignature [13,11,7] [5,3] ⟨442548,625625,76614,20859⟩ :=
   checkedSignature [13,11,7] [5,3] 13 13 17 98344 8 28 _ _ ⟨442548,625625,76614,20859⟩ wheel30
     sums13.1 sums13.2 numericsignature5x1001
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature5x1155 : boundsSignature [11,7,5,3] [13] ⟨81184,240625,102998,21070⟩ :=
   checkedSignature [11,7,5,3] [13] 13 13 17 81184 12 24 _ _ ⟨81184,240625,102998,21070⟩ wheel26
     sums13.1 sums13.2 numericsignature5x1155
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature5x1365 : boundsSignature [13,7,5,3] [11] ⟨101838,284375,89328,20545⟩ :=
   checkedSignature [13,7,5,3] [11] 13 13 17 84865 10 20 _ _ ⟨101838,284375,89328,20545⟩ wheel22
     sums13.1 sums13.2 numericsignature5x1365
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature5x2145 : boundsSignature [13,11,5,3] [7] ⟨1282,3125,61389,18984⟩ :=
   checkedSignature [13,11,5,3] [7] 13 13 17 91663 6 12 _ _ ⟨1282,3125,61389,18984⟩ wheel14
     sums13.1 sums13.2 numericsignature5x2145
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature5x3003 : boundsSignature [13,11,7,3] [5] ⟨55668,125125,46641,17538⟩ :=
   checkedSignature [13,11,7,3] [5] 13 13 17 92780 4 8 _ _ ⟨55668,125125,46641,17538⟩ wheel10
     sums13.1 sums13.2 numericsignature5x3003
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature5x5005 : boundsSignature [13,11,7,5] [3] ⟨1710792,3128125,29987,14465⟩ :=
   checkedSignature [13,11,7,5] [3] 13 13 17 95044 2 4 _ _ ⟨1710792,3128125,29987,14465⟩ wheel6
     sums13.1 sums13.2 numericsignature5x5005
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature5x15015 : boundsSignature [13,11,7,5,3] [] ⟨79908,284375,19161,10789⟩ :=
   checkedSignature [13,11,7,5,3] [] 13 12 13 73249 1 1 _ _ ⟨79908,284375,19161,10789⟩ wheel2
     sums13.1 sums13.2 numericsignature5x15015
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x1 : boundsSignature [] [17,13,11,7,5,3] ⟨99669,100000,36241042,631610⟩ :=
   checkedSignature [] [17,13,11,7,5,3] 17 23 29 99669 92160 2776560 _ _ ⟨99669,100000,36241042,631610⟩ wheel510510
     sums17.1 sums17.2 numericsignature6x1
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x3 : boundsSignature [3] [17,13,11,7,5] ⟨98897,150000,18163584,340791⟩ :=
   checkedSignature [3] [17,13,11,7,5] 17 23 29 98897 46080 755880 _ _ ⟨98897,150000,18163584,340791⟩ wheel170170
     sums17.1 sums17.2 numericsignature6x3
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x5 : boundsSignature [5] [17,13,11,7,3] ⟨19847,25000,9136154,215478⟩ :=
   checkedSignature [5] [17,13,11,7,3] 17 23 29 99235 23040 448782 _ _ ⟨19847,25000,9136154,215478⟩ wheel102102
     sums17.1 sums17.2 numericsignature6x5
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x7 : boundsSignature [7] [17,13,11,5,3] ⟨149001,175000,6128640,174297⟩ :=
   checkedSignature [7] [17,13,11,5,3] 17 23 29 99334 15360 324180 _ _ ⟨149001,175000,6128640,174297⟩ wheel72930
     sums17.1 sums17.2 numericsignature6x7
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x11 : boundsSignature [11] [17,13,7,5,3] ⟨6213,6875,3706878,128481⟩ :=
   checkedSignature [11] [17,13,7,5,3] 17 23 29 99408 9216 178902 _ _ ⟨6213,6875,3706878,128481⟩ wheel46410
     sums17.1 sums17.2 numericsignature6x11
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x13 : boundsSignature [13] [17,11,7,5,3] ⟨149139,162500,3104803,119647⟩ :=
   checkedSignature [13] [17,11,7,5,3] 17 23 29 99426 7680 150870 _ _ ⟨149139,162500,3104803,119647⟩ wheel39270
     sums17.1 sums17.2 numericsignature6x13
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x17 : boundsSignature [17] [13,11,7,5,3] ⟨49724,53125,2345254,103040⟩ :=
   checkedSignature [17] [13,11,7,5,3] 17 23 29 99448 5760 106530 _ _ ⟨49724,53125,2345254,103040⟩ wheel30030
     sums17.1 sums17.2 numericsignature6x17
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x15 : boundsSignature [5,3] [17,13,11,7] ⟨23224,46875,4598539,130111⟩ :=
   checkedSignature [5,3] [17,13,11,7] 17 23 29 92896 11520 116266 _ _ ⟨23224,46875,4598539,130111⟩ wheel34034
     sums17.1 sums17.2 numericsignature6x15
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x21 : boundsSignature [7,3] [17,13,11,5] ⟨6761,12500,3096004,111023⟩ :=
   checkedSignature [7,3] [17,13,11,5] 17 19 23 94654 7680 84840 _ _ ⟨6761,12500,3096004,111023⟩ wheel24310
     sums17.1 sums17.2 numericsignature6x21
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x33 : boundsSignature [11,3] [17,13,7,5] ⟨24253,41250,1879391,84037⟩ :=
   checkedSignature [11,3] [17,13,7,5] 17 19 23 97012 4608 45876 _ _ ⟨24253,41250,1879391,84037⟩ wheel15470
     sums17.1 sums17.2 numericsignature6x33
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x39 : boundsSignature [13,3] [17,11,7,5] ⟨48777,81250,1588966,88189⟩ :=
   checkedSignature [13,3] [17,11,7,5] 17 19 23 97554 3840 44290 _ _ ⟨48777,81250,1588966,88189⟩ wheel13090
     sums17.1 sums17.2 numericsignature6x39
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x51 : boundsSignature [17,3] [13,11,7,5] ⟨98207,159375,1204308,76169⟩ :=
   checkedSignature [17,3] [13,11,7,5] 17 19 23 98207 2880 30440 _ _ ⟨98207,159375,1204308,76169⟩ wheel10010
     sums17.1 sums17.2 numericsignature6x51
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x35 : boundsSignature [7,5] [17,13,11,3] ⟨73356,109375,1574422,76785⟩ :=
   checkedSignature [7,5] [17,13,11,3] 17 19 23 97808 3840 40866 _ _ ⟨73356,109375,1574422,76785⟩ wheel14586
     sums17.1 sums17.2 numericsignature6x35
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x55 : boundsSignature [11,5] [17,13,7,3] ⟨49383,68750,971454,67442⟩ :=
   checkedSignature [11,5] [17,13,7,3] 17 19 23 98766 2304 25554 _ _ ⟨49383,68750,971454,67442⟩ wheel9282
     sums17.1 sums17.2 numericsignature6x55
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x65 : boundsSignature [13,5] [17,11,7,3] ⟨148482,203125,825757,69107⟩ :=
   checkedSignature [13,5] [17,11,7,3] 17 19 23 98988 1920 23112 _ _ ⟨148482,203125,825757,69107⟩ wheel7854
     sums17.1 sums17.2 numericsignature6x65
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x85 : boundsSignature [17,5] [13,11,7,3] ⟨39684,53125,634447,63874⟩ :=
   checkedSignature [17,5] [13,11,7,3] 17 19 23 99210 1440 16890 _ _ ⟨39684,53125,634447,63874⟩ wheel6006
     sums17.1 sums17.2 numericsignature6x85
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x77 : boundsSignature [11,7] [17,13,5,3] ⟨148851,192500,681978,72319⟩ :=
   checkedSignature [11,7] [17,13,5,3] 17 19 23 99234 1536 21276 _ _ ⟨148851,192500,681978,72319⟩ wheel6630
     sums17.1 sums17.2 numericsignature6x77
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x91 : boundsSignature [13,7] [17,11,5,3] ⟨178713,227500,576014,66398⟩ :=
   checkedSignature [13,7] [17,11,5,3] 17 19 23 99285 1280 16730 _ _ ⟨178713,227500,576014,66398⟩ wheel5610
     sums17.1 sums17.2 numericsignature6x91
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x119 : boundsSignature [17,7] [13,11,5,3] ⟨297936,371875,439382,55669⟩ :=
   checkedSignature [17,7] [13,11,5,3] 17 19 23 99312 960 10860 _ _ ⟨297936,371875,439382,55669⟩ wheel4290
     sums17.1 sums17.2 numericsignature6x119
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x143 : boundsSignature [13,11] [17,7,5,3] ⟨59619,71500,361506,52504⟩ :=
   checkedSignature [13,11] [17,7,5,3] 17 19 23 99365 768 8658 _ _ ⟨59619,71500,361506,52504⟩ wheel3570
     sums17.1 sums17.2 numericsignature6x143
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x187 : boundsSignature [17,11] [13,7,5,3] ⟨99389,116875,287525,52422⟩ :=
   checkedSignature [17,11] [13,7,5,3] 17 19 23 99389 576 6756 _ _ ⟨99389,116875,287525,52422⟩ wheel2730
     sums17.1 sums17.2 numericsignature6x187
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x221 : boundsSignature [17,13] [11,7,5,3] ⟨596442,690625,251035,52778⟩ :=
   checkedSignature [17,13] [11,7,5,3] 17 19 23 99407 480 5820 _ _ ⟨596442,690625,251035,52778⟩ wheel2310
     sums17.1 sums17.2 numericsignature6x221
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x105 : boundsSignature [7,5,3] [17,13,11] ⟨91069,218750,816505,61424⟩ :=
   checkedSignature [7,5,3] [17,13,11] 17 19 23 91069 1920 12508 _ _ ⟨91069,218750,816505,61424⟩ wheel4862
     sums17.1 sums17.2 numericsignature6x105
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x165 : boundsSignature [11,5,3] [17,13,7] ⟨2791,6250,509766,52669⟩ :=
   checkedSignature [11,5,3] [17,13,7] 17 19 23 92103 1152 7234 _ _ ⟨2791,6250,509766,52669⟩ wheel3094
     sums17.1 sums17.2 numericsignature6x165
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x195 : boundsSignature [13,5,3] [17,11,7] ⟨92351,203125,433200,50571⟩ :=
   checkedSignature [13,5,3] [17,11,7] 17 19 23 92351 960 5980 _ _ ⟨92351,203125,433200,50571⟩ wheel2618
     sums17.1 sums17.2 numericsignature6x195
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x255 : boundsSignature [17,5,3] [13,11,7] ⟨370616,796875,341662,51262⟩ :=
   checkedSignature [17,5,3] [13,11,7] 17 19 23 92654 720 4772 _ _ ⟨370616,796875,341662,51262⟩ wheel2002
     sums17.1 sums17.2 numericsignature6x255
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x231 : boundsSignature [11,7,3] [17,13,5] ⟨8469,17500,353840,46259⟩ :=
   checkedSignature [11,7,3] [17,13,5] 17 19 23 93159 768 4682 _ _ ⟨8469,17500,353840,46259⟩ wheel2210
     sums17.1 sums17.2 numericsignature6x231
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x273 : boundsSignature [13,7,3] [17,11,5] ⟨140058,284375,320249,58737⟩ :=
   checkedSignature [13,7,3] [17,11,5] 17 19 23 93372 640 5200 _ _ ⟨140058,284375,320249,58737⟩ wheel1870
     sums17.1 sums17.2 numericsignature6x273
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x357 : boundsSignature [17,7,3] [13,11,5] ⟨187266,371875,242069,45553⟩ :=
   checkedSignature [17,7,3] [13,11,5] 17 19 23 93633 480 3090 _ _ ⟨187266,371875,242069,45553⟩ wheel1430
     sums17.1 sums17.2 numericsignature6x357
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x429 : boundsSignature [13,11,3] [17,7,5] ⟨94243,178750,199136,40806⟩ :=
   checkedSignature [13,11,3] [17,7,5] 17 17 19 94243 384 2318 _ _ ⟨94243,178750,199136,40806⟩ wheel1190
     sums17.1 sums17.2 numericsignature6x429
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x561 : boundsSignature [17,11,3] [13,7,5] ⟨5806,10625,168763,46043⟩ :=
   checkedSignature [17,11,3] [13,7,5] 17 17 19 95799 288 2036 _ _ ⟨5806,10625,168763,46043⟩ wheel910
     sums17.1 sums17.2 numericsignature6x561
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x663 : boundsSignature [17,13,3] [11,7,5] ⟨77252,138125,143050,40290⟩ :=
   checkedSignature [17,13,3] [11,7,5] 17 17 19 96565 240 1510 _ _ ⟨77252,138125,143050,40290⟩ wheel770
     sums17.1 sums17.2 numericsignature6x663
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x385 : boundsSignature [11,7,5] [17,13,3] ⟨285903,481250,201570,42756⟩ :=
   checkedSignature [11,7,5] [17,13,3] 17 19 23 95301 384 2712 _ _ ⟨285903,481250,201570,42756⟩ wheel1326
     sums17.1 sums17.2 numericsignature6x385
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x455 : boundsSignature [13,7,5] [17,11,3] ⟨862137,1421875,173048,39666⟩ :=
   checkedSignature [13,7,5] [17,11,3] 17 17 19 95793 320 2140 _ _ ⟨862137,1421875,173048,39666⟩ wheel1122
     sums17.1 sums17.2 numericsignature6x455
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x595 : boundsSignature [17,7,5] [13,11,3] ⟨1163076,1859375,137905,36208⟩ :=
   checkedSignature [17,7,5] [13,11,3] 17 17 19 96923 240 1506 _ _ ⟨1163076,1859375,137905,36208⟩ wheel858
     sums17.1 sums17.2 numericsignature6x595
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x715 : boundsSignature [13,11,5] [17,7,3] ⟨292926,446875,122698,38810⟩ :=
   checkedSignature [13,11,5] [17,7,3] 17 17 19 97642 192 1356 _ _ ⟨292926,446875,122698,38810⟩ wheel714
     sums17.1 sums17.2 numericsignature6x715
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x935 : boundsSignature [17,11,5] [13,7,3] ⟨393084,584375,98173,33999⟩ :=
   checkedSignature [17,11,5] [13,7,3] 17 17 19 98271 144 912 _ _ ⟨393084,584375,98173,33999⟩ wheel546
     sums17.1 sums17.2 numericsignature6x935
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x1105 : boundsSignature [17,13,5] [11,7,3] ⟨139176,203125,100259,43004⟩ :=
   checkedSignature [17,13,5] [11,7,3] 17 17 19 98583 120 984 _ _ ⟨139176,203125,100259,43004⟩ wheel462
     sums17.1 sums17.2 numericsignature6x1105
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x1001 : boundsSignature [13,11,7] [17,5,3] ⟨126693,178750,91225,33373⟩ :=
   checkedSignature [13,11,7] [17,5,3] 17 17 19 98539 128 838 _ _ ⟨126693,178750,91225,33373⟩ wheel510
     sums17.1 sums17.2 numericsignature6x1001
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x1309 : boundsSignature [17,11,7] [13,5,3] ⟨593568,818125,82225,36010⟩ :=
   checkedSignature [17,11,7] [13,5,3] 17 17 19 98928 96 696 _ _ ⟨593568,818125,82225,36010⟩ wheel390
     sums17.1 sums17.2 numericsignature6x1309
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x1547 : boundsSignature [17,13,7] [11,5,3] ⟨3568356,4834375,71493,32372⟩ :=
   checkedSignature [17,13,7] [11,5,3] 17 17 19 99121 80 530 _ _ ⟨3568356,4834375,71493,32372⟩ wheel330
     sums17.1 sums17.2 numericsignature6x1547
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x2431 : boundsSignature [17,13,11] [7,5,3] ⟨1192272,1519375,56662,30372⟩ :=
   checkedSignature [17,13,11] [7,5,3] 17 17 19 99356 48 318 _ _ ⟨1192272,1519375,56662,30372⟩ wheel210
     sums17.1 sums17.2 numericsignature6x2431
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x1155 : boundsSignature [11,7,5,3] [17,13] ⟨83603,240625,114586,32329⟩ :=
   checkedSignature [11,7,5,3] [17,13] 17 17 19 83603 192 696 _ _ ⟨83603,240625,114586,32329⟩ wheel442
     sums17.1 sums17.2 numericsignature6x1155
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x1365 : boundsSignature [13,7,5,3] [17,11] ⟨520626,1421875,103191,33067⟩ :=
   checkedSignature [13,7,5,3] [17,11] 17 17 19 86771 160 606 _ _ ⟨520626,1421875,103191,33067⟩ wheel374
     sums17.1 sums17.2 numericsignature6x1365
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x1785 : boundsSignature [17,7,5,3] [13,11] ⟨723664,1859375,87222,32617⟩ :=
   checkedSignature [17,7,5,3] [13,11] 17 17 19 90458 120 460 _ _ ⟨723664,1859375,87222,32617⟩ wheel286
     sums17.1 sums17.2 numericsignature6x1785
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x2145 : boundsSignature [13,11,5,3] [17,7] ⟨1282,3125,75425,30586⟩ :=
   checkedSignature [13,11,5,3] [17,7] 17 17 19 91663 96 360 _ _ ⟨1282,3125,75425,30586⟩ wheel238
     sums17.1 sums17.2 numericsignature6x2145
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x2805 : boundsSignature [17,11,5,3] [13,7] ⟨49064,116875,65845,30316⟩ :=
   checkedSignature [17,11,5,3] [13,7] 17 17 19 91995 72 274 _ _ ⟨49064,116875,65845,30316⟩ wheel182
     sums17.1 sums17.2 numericsignature6x2805
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x3315 : boundsSignature [17,13,5,3] [11,7] ⟨295184,690625,58896,28465⟩ :=
   checkedSignature [17,13,5,3] [11,7] 17 17 19 92245 60 218 _ _ ⟨295184,690625,58896,28465⟩ wheel154
     sums17.1 sums17.2 numericsignature6x3315
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x3003 : boundsSignature [13,11,7,3] [17,5] ⟨55668,125125,61544,29347⟩ :=
   checkedSignature [13,11,7,3] [17,5] 17 17 19 92780 64 248 _ _ ⟨55668,125125,61544,29347⟩ wheel170
     sums17.1 sums17.2 numericsignature6x3003
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x3927 : boundsSignature [17,11,7,3] [13,5] ⟨10636,23375,52651,27174⟩ :=
   checkedSignature [17,11,7,3] [13,5] 17 17 19 93065 48 176 _ _ ⟨10636,23375,52651,27174⟩ wheel130
     sums17.1 sums17.2 numericsignature6x3927
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x4641 : boundsSignature [17,13,7,3] [11,5] ⟨2238744,4834375,52035,29133⟩ :=
   checkedSignature [17,13,7,3] [11,5] 17 17 19 93281 40 160 _ _ ⟨2238744,4834375,52035,29133⟩ wheel110
     sums17.1 sums17.2 numericsignature6x4641
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x7293 : boundsSignature [17,13,11,3] [7,5] ⟨752408,1519375,40831,25123⟩ :=
   checkedSignature [17,13,11,3] [7,5] 17 17 19 94051 24 88 _ _ ⟨752408,1519375,40831,25123⟩ wheel70
     sums17.1 sums17.2 numericsignature6x7293
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x5005 : boundsSignature [13,11,7,5] [17,3] ⟨1710792,3128125,42929,24343⟩ :=
   checkedSignature [13,11,7,5] [17,3] 17 17 19 95044 32 124 _ _ ⟨1710792,3128125,42929,24343⟩ wheel102
     sums17.1 sums17.2 numericsignature6x5005
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x6545 : boundsSignature [17,11,7,5] [13,3] ⟨2285688,4090625,40172,24600⟩ :=
   checkedSignature [17,11,7,5] [13,3] 17 17 19 95237 24 96 _ _ ⟨2285688,4090625,40172,24600⟩ wheel78
     sums17.1 sums17.2 numericsignature6x6545
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x7735 : boundsSignature [17,13,7,5] [11,3] ⟨13735296,24171875,36624,23002⟩ :=
   checkedSignature [17,13,7,5] [11,3] 17 17 19 95384 20 76 _ _ ⟨13735296,24171875,36624,23002⟩ wheel66
     sums17.1 sums17.2 numericsignature6x7735
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x12155 : boundsSignature [17,13,11,5] [7,3] ⟨4671648,7596875,33273,22787⟩ :=
   checkedSignature [17,13,11,5] [7,3] 17 16 17 97326 12 48 _ _ ⟨4671648,7596875,33273,22787⟩ wheel42
     sums17.1 sums17.2 numericsignature6x12155
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x17017 : boundsSignature [17,13,11,7] [5,3] ⟨7080768,10635625,26468,18600⟩ :=
   checkedSignature [17,13,11,7] [5,3] 17 16 17 98344 8 28 _ _ ⟨7080768,10635625,26468,18600⟩ wheel30
     sums17.1 sums17.2 numericsignature6x17017
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x15015 : boundsSignature [13,11,7,5,3] [17] ⟨79908,284375,29798,18797⟩ :=
   checkedSignature [13,11,7,5,3] [17] 17 12 17 73249 16 32 _ _ ⟨79908,284375,29798,18797⟩ wheel34
     sums17.1 sums17.2 numericsignature6x15015
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x19635 : boundsSignature [17,11,7,5,3] [13] ⟨1298944,4090625,27779,18416⟩ :=
   checkedSignature [17,11,7,5,3] [13] 17 16 17 81184 12 24 _ _ ⟨1298944,4090625,27779,18416⟩ wheel26
     sums17.1 sums17.2 numericsignature6x19635
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x23205 : boundsSignature [17,13,7,5,3] [11] ⟨1629408,4834375,26645,18127⟩ :=
   checkedSignature [17,13,7,5,3] [11] 17 16 17 84865 10 20 _ _ ⟨1629408,4834375,26645,18127⟩ wheel22
     sums17.1 sums17.2 numericsignature6x23205
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x36465 : boundsSignature [17,13,11,5,3] [7] ⟨587168,1519375,23780,17073⟩ :=
   checkedSignature [17,13,11,5,3] [7] 17 16 17 91745 6 12 _ _ ⟨587168,1519375,23780,17073⟩ wheel14
     sums17.1 sums17.2 numericsignature6x36465
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x51051 : boundsSignature [17,13,11,7,3] [5] ⟨651072,1519375,21568,15927⟩ :=
   checkedSignature [17,13,11,7,3] [5] 17 16 17 94948 4 8 _ _ ⟨651072,1519375,21568,15927⟩ wheel10
     sums17.1 sums17.2 numericsignature6x51051
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x85085 : boundsSignature [17,13,11,7,5] [3] ⟨28202688,53178125,17451,13265⟩ :=
   checkedSignature [17,13,11,7,5] [3] 17 16 17 97926 2 4 _ _ ⟨28202688,53178125,17451,13265⟩ wheel6
     sums17.1 sums17.2 numericsignature6x85085
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem signature6x255255 : boundsSignature [17,13,11,7,5,3] [] ⟨1634496,4834375,12892,9946⟩ :=
   checkedSignature [17,13,11,7,5,3] [] 17 16 17 93643 1 1 _ _ ⟨1634496,4834375,12892,9946⟩ wheel2
     sums17.1 sums17.2 numericsignature6x255255
@@ -8136,8 +6829,6 @@ theorem rootSumControl {t0 t1 t2 t3 t4 t5 t6 t7 : MassTree}
   simpa only [List.map_cons,List.map_nil,List.sum_cons,List.sum_nil,Nat.add_zero,
     Nat.zero_add,Nat.add_assoc,Nat.add_comm,Nat.add_left_comm] using h
 
-set_option maxHeartbeats 3000000 in
-set_option maxRecDepth 8192 in
 theorem signatureEnvelope {n x : ℕ} (hn : 8000 ≤ n) (hx : n/2 ≤ x) : massBound n x := by
   intro y u cut
   have emptySig (U : Finset ℕ) : signature U [] [] = U := by
@@ -8167,7 +6858,6 @@ end OMA_V1_E883
 
 
 -- Step Erdos883.erdos_883.parts.i.R2.H2: hypothesis H2 of reduction Erdos883.erdos_883.parts.i.R2
--- Credit: @ryoiwata
 -- H2 := ∀ (n : ℕ) (A : Finset ℕ), 12 ≤ n → A ⊆ Icc 1 n →     n / 2 + n / 3 - n / 6 < A.card → (∃ u ∈ A, u.Coprime 6) →     ∀ l : ℕ, Odd l → 5 ≤ l → l ≤ n / 3 + 1 →       l ∈ (Erdos883.coprimeGraph.induce (A : Set ℕ)).oddCycleLengths
 
 theorem OMA.solution : OMA.R_Erdos883_erdos_883_parts_i_R2.H2 := by

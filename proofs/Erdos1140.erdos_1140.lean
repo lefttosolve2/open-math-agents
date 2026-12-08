@@ -1,5 +1,7 @@
 import FormalConjectures.ErdosProblems.«1140»
 import Mathlib
+namespace Real
+end Real
 
 /-! Erdős problem 1140. For every sufficiently large prime p, a
 quadratic character modulo 8p detects a prime divisor of a positive
@@ -179,7 +181,6 @@ theorem window_gap :
   norm_num at hfinal ⊢
   simpa [X] using hfinal
 
-
 end OMA.E1140
 
 /- Square-support estimates for the discriminant 8p, adapted and generalized from
@@ -200,7 +201,6 @@ lemma zetaMul_prime_pow_eq_geom
     _ = _ := by
       simp only [Nat.sum_divisors_prime_pow hr, toArithmeticFunction, coe_mk,
         pow_eq_zero_iff', hr.ne_zero, ne_eq, false_and, ↓reduceIte, Nat.cast_pow, map_pow]
-
 
 theorem local_coefficient {q X : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (zero : χ 2 = 0)
     (neg : ∀ r : ℕ, r.Prime → r ≠ 2 → r ≤ X → χ r = -1)
@@ -362,7 +362,6 @@ theorem sparse_smoothed {q X : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (
       exact_mod_cast Finset.card_le_card Finset.inter_subset_right
     _ ≤ ((2 * (X.sqrt + 1) : ℕ) : ℝ) := by exact_mod_cast hcandidates
     _ = 2 * (X.sqrt + 1 : ℕ) := by norm_num
-
 
 end OMA.E1140
 
@@ -620,265 +619,6 @@ end OMA.E1140
 /- Elementary classification adapted from plby/lean-proofs/ErdosProblems/Erdos1140/Erdos1140Base,
 commit 8822f7ddef30fadbd92e1c6ab4ed897af356af5e. Copyright (c) 2026 Boris Alexeev.
 Released under the Apache 2.0 license. Authors: GPT-5.4 Pro. -/
-namespace OMA.E1140
-/-- Taking `x = 0` shows that every good number is itself prime. -/
-lemma prime_of_good {n : ℕ} (hn : Erdos1140.Erdos1140Prop n) : Nat.Prime n := by
-  simpa using hn.2 0 (by simpa using hn.1)
-
-/-- Write `n` just beyond the last value `2*m^2`.  The remainder of a
-good number cannot lie in the first half of the resulting interval: reflecting
-`m` modulo that remainder would make another required prime value factor. -/
-lemma twice_lt_last_remainder {n m r : ℕ} (hn : Erdos1140.Erdos1140Prop n)
-    (hdecomp : n = 2 * m ^ 2 + r) (hrpos : 0 < r) :
-    2 * m < r := by
-  have hmlt : 2 * m ^ 2 < n := by
-    rw [hdecomp]
-    omega
-  have hrprime : Nat.Prime r := by
-    have hp := hn.2 m hmlt
-    have hvalue : n - 2 * m ^ 2 = r := by
-      rw [hdecomp, Nat.add_sub_cancel_left]
-    simpa [hvalue] using hp
-  by_contra hnot
-  have hrhalf : r ≤ 2 * m := by omega
-  obtain ⟨x, hxm, hxsq⟩ :
-      ∃ x : ℕ, x ≤ m ∧
-        (x : ℤ) ^ 2 = ((m : ℤ) - (r : ℤ)) ^ 2 := by
-    by_cases hrm : r ≤ m
-    · refine ⟨m - r, by omega, ?_⟩
-      rw [Nat.cast_sub hrm]
-    · refine ⟨r - m, by omega, ?_⟩
-      rw [Nat.cast_sub (by omega : m ≤ r)]
-      ring
-  have hfactor :
-      n - 2 * x ^ 2 = r * (4 * m - 2 * r + 1) := by
-    have hsub : 2 * x ^ 2 ≤ n := by
-      rw [hdecomp]
-      by_contra h
-      have hcast : (n : ℤ) < (2 * x ^ 2 : ℕ) := by exact_mod_cast (by omega)
-      push_cast at hcast
-      rw [hxsq] at hcast
-      nlinarith
-    apply Nat.cast_injective (R := ℤ)
-    rw [Nat.cast_sub hsub, hdecomp]
-    push_cast
-    rw [hxsq, Nat.cast_sub (by omega : 2 * r ≤ 4 * m)]
-    push_cast
-    ring
-  have hsecondpos : 0 < 4 * m - 2 * r + 1 := by omega
-  have hxlt : 2 * x ^ 2 < n := by
-    rw [← Nat.sub_pos_iff_lt, hfactor]
-    positivity
-  have hp := hn.2 x hxlt
-  rw [hfactor, Nat.prime_mul_iff] at hp
-  rcases hp with ⟨_, hsecondOne⟩ | ⟨_, hrone⟩
-  · have hremainder : r = 2 * m := by omega
-    have hnprime := prime_of_good hn
-    have hneven : Even n := by
-      refine ⟨m ^ 2 + m, ?_⟩
-      rw [hdecomp, hremainder]
-      ring
-    have hnTwo : n = 2 := (hnprime.even_iff.mp hneven)
-    rw [hnTwo, hremainder] at hdecomp
-    have hmpos : 0 < m := by omega
-    nlinarith
-  · exact hrprime.ne_one hrone
-
-/-- If `n = 2*m^2 + 2*m + s` lies in the interval determined by the last
-admissible square, then primality at the index reflected across `m` forces
-`s` to be one of the two endpoints.  This is the elementary reduction to
-the two quadratic families occurring in the classical class-number proof. -/
-lemma offset_eq_one_or_top {n m s : ℕ} (hn : Erdos1140.Erdos1140Prop n)
-    (hdecomp : n = 2 * m ^ 2 + 2 * m + s)
-    (hspos : 0 < s) (hstop : s ≤ 2 * m + 1) :
-    s = 1 ∨ s = 2 * m + 1 := by
-  by_cases hsone : s = 1
-  · exact Or.inl hsone
-  right
-  have hsTwo : 2 ≤ s := by omega
-  by_contra hstopEq
-  have hsTop : s ≤ 2 * m := by omega
-  by_cases hsMid : s ≤ m + 1
-  · let x := m + 1 - s
-    have hxs : x + s = m + 1 := by
-      dsimp [x]
-      omega
-    have hx : x ≤ m := by
-      dsimp [x]
-      omega
-    have hfactor :
-        n - 2 * x ^ 2 = (2 * s - 1) * (2 * m - s + 2) := by
-      have hsub : 2 * x ^ 2 ≤ n := by
-        rw [hdecomp]
-        nlinarith [sq_nonneg (m - x)]
-      apply Nat.cast_injective (R := ℤ)
-      rw [Nat.cast_sub hsub, hdecomp]
-      push_cast
-      have hxZ : (x : ℤ) = (m : ℤ) + 1 - (s : ℤ) := by
-        omega
-      have hleftZ : ((2 * s - 1 : ℕ) : ℤ) = 2 * (s : ℤ) - 1 := by
-        omega
-      rw [hxZ, hleftZ, Nat.cast_sub hsTop]
-      push_cast
-      ring
-    have hxlt : 2 * x ^ 2 < n := by
-      rw [hdecomp]
-      dsimp [x]
-      nlinarith
-    have hp := hn.2 x hxlt
-    rw [hfactor] at hp
-    have hleft : 1 < 2 * s - 1 := by omega
-    have hright : 1 < 2 * m - s + 2 := by omega
-    rw [Nat.prime_mul_iff] at hp
-    rcases hp with ⟨_, hrightOne⟩ | ⟨_, hleftOne⟩ <;> omega
-  · let x := s - (m + 1)
-    have hxs : x + (m + 1) = s := by
-      dsimp [x]
-      omega
-    have hx : x ≤ m := by
-      dsimp [x]
-      omega
-    have hfactor :
-        n - 2 * x ^ 2 = (2 * s - 1) * (2 * m - s + 2) := by
-      have hsub : 2 * x ^ 2 ≤ n := by
-        rw [hdecomp]
-        nlinarith [sq_nonneg (m - x)]
-      apply Nat.cast_injective (R := ℤ)
-      rw [Nat.cast_sub hsub, hdecomp]
-      push_cast
-      have hxZ : (x : ℤ) = (s : ℤ) - ((m : ℤ) + 1) := by
-        omega
-      have hleftZ : ((2 * s - 1 : ℕ) : ℤ) = 2 * (s : ℤ) - 1 := by
-        omega
-      rw [hxZ, hleftZ, Nat.cast_sub hsTop]
-      push_cast
-      ring
-    have hxlt : 2 * x ^ 2 < n := by
-      rw [hdecomp]
-      dsimp [x]
-      nlinarith
-    have hp := hn.2 x hxlt
-    rw [hfactor] at hp
-    have hleft : 1 < 2 * s - 1 := by omega
-    have hright : 1 < 2 * m - s + 2 := by omega
-    rw [Nat.prime_mul_iff] at hp
-    rcases hp with ⟨_, hrightOne⟩ | ⟨_, hleftOne⟩ <;> omega
-
-/-- Combining the reflected-remainder argument with `offset_eq_one_or_top`
-puts a good number in one of the two quadratic families, provided `m` is
-the last admissible square index. -/
-lemma normal_form_of_last_remainder {n m r : ℕ} (hn : Erdos1140.Erdos1140Prop n)
-    (hdecomp : n = 2 * m ^ 2 + r) (hrpos : 0 < r)
-    (hrtop : r ≤ 4 * m + 1) :
-    n = 2 * m ^ 2 + 2 * m + 1 ∨
-      n = 2 * (m + 1) ^ 2 - 1 := by
-  have hrbottom : 2 * m < r :=
-    twice_lt_last_remainder hn hdecomp hrpos
-  let s := r - 2 * m
-  have hrs : r = 2 * m + s := by
-    dsimp [s]
-    omega
-  have hspos : 0 < s := by
-    dsimp [s]
-    omega
-  have hstop : s ≤ 2 * m + 1 := by
-    dsimp [s]
-    omega
-  have hdecomp' : n = 2 * m ^ 2 + 2 * m + s := by
-    rw [hdecomp, hrs]
-    omega
-  rcases offset_eq_one_or_top hn hdecomp' hspos hstop with hs | hs
-  · left
-    simpa [hs] using hdecomp'
-  · right
-    rw [hdecomp', hs]
-    have hid : 2 * (m + 1) ^ 2 = 2 * m ^ 2 + 4 * m + 2 := by ring
-    rw [hid]
-    omega
-
-/-- Every good number other than `2` belongs to one of the two classical
-quadratic families. -/
-theorem good_eq_two_or_quadratic_family {n : ℕ} (hn : Erdos1140.Erdos1140Prop n) :
-    n = 2 ∨ ∃ m : ℕ,
-      n = 2 * m ^ 2 + 2 * m + 1 ∨
-        n = 2 * (m + 1) ^ 2 - 1 := by
-  by_cases hnTwo : n = 2
-  · exact Or.inl hnTwo
-  right
-  have hnprime := prime_of_good hn
-  obtain ⟨k, hk⟩ := hnprime.odd_of_ne_two hnTwo
-  let m := Nat.sqrt k
-  let r := n - 2 * m ^ 2
-  have hmSq : m * m ≤ k := by
-    simpa [m] using Nat.sqrt_le k
-  have hkTop : k < (m + 1) * (m + 1) := by
-    simpa [m] using Nat.lt_succ_sqrt k
-  have hmBelow : 2 * m ^ 2 < n := by
-    rw [hk]
-    nlinarith
-  have hrpos : 0 < r := by
-    dsimp [r]
-    omega
-  have hdecomp : n = 2 * m ^ 2 + r := by
-    dsimp [r]
-    omega
-  have hrtop : r ≤ 4 * m + 1 := by
-    have hnTop : n ≤ 2 * m ^ 2 + (4 * m + 1) := by
-      rw [hk]
-      nlinarith
-    omega
-  exact ⟨m, normal_form_of_last_remainder hn hdecomp hrpos hrtop⟩
-
-
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
-/-- The only positive integers through one million for which every positive
-value of n−2x² is prime are the eight known examples. -/
-theorem one_million {n : ℕ} (h : n ≤ 1000000) :
-    Erdos1140.Erdos1140Prop n ↔ n ∈ ([2,5,7,13,31,61,181,199] : List ℕ) := by
-  let knownList := ([2,5,7,13,31,61,181,199] : List ℕ)
-  let smallDivisors := ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ)
-  let tableRow (n : ℕ) : Bool :=
-    decide (1000000 < n ∨ n ∈ knownList) ||
-    (List.range 17).any (fun x =>
-      decide (n = 2*x^2+1) ||
-      smallDivisors.any (fun d => decide (1 < d ∧ 2*x^2+d < n ∧ (n-2*x^2)%d = 0)))
-  have row_sound {n : ℕ} (hn : n ≤ 1000000) (row : tableRow n = true)
-      (hg : Erdos1140.Erdos1140Prop n) : n ∈ knownList := by
-    simp only [tableRow, Bool.or_eq_true, decide_eq_true_eq, List.any_eq_true] at row
-    rcases row with h | ⟨x, _, h | ⟨d, _, hd, hx, hr⟩⟩
-    · exact h.resolve_left (by omega)
-    · have hh := hg.2 x (by omega)
-      have : n-2*x^2 = 1 := by omega
-      simp [this] at hh
-    · have hh := hg.2 x (by omega)
-      rcases (Nat.dvd_prime hh).mp (Nat.dvd_of_mod_eq_zero hr) with he | he <;> omega
-  let rowPair (m : ℕ) : Bool := tableRow (2*m^2+2*m+1) && tableRow (2*(m+1)^2-1)
-  have rows_checked : ((List.range 708).all rowPair) = true := by
-    dsimp only [rowPair, tableRow, knownList, smallDivisors]
-    decide +kernel
-  refine ⟨fun hg => ?_, Erdos1140.known_examples n⟩
-  obtain he | ⟨m, ha | hb⟩ := good_eq_two_or_quadratic_family hg
-  · simp [he]
-  · have hm : m < 708 := by
-      by_contra! hh
-      have := Nat.pow_le_pow_left hh 2
-      omega
-    have pair := List.all_eq_true.mp rows_checked m (List.mem_range.mpr hm)
-    dsimp only [rowPair] at pair
-    rw [Bool.and_eq_true] at pair
-    exact row_sound h (by simpa only [ha] using pair.1) hg
-  · have hm : m < 708 := by
-      by_contra! hh
-      have hp : 709 ≤ m+1 := by omega
-      have := Nat.pow_le_pow_left hp 2
-      omega
-    have pair := List.all_eq_true.mp rows_checked m (List.mem_range.mpr hm)
-    dsimp only [rowPair] at pair
-    rw [Bool.and_eq_true] at pair
-    exact row_sound h (by simpa only [hb] using pair.2) hg
-
-end OMA.E1140
 
 namespace OMA.R_Erdos1140_erdos_1140_R2
 
@@ -1127,49 +867,7 @@ namespace Rectangle
 lemma symm : Rectangle z w = Rectangle w z := by
   simp [Rectangle, uIcc_comm]
 
-
 end Rectangle
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 end
 
@@ -1189,27 +887,9 @@ noncomputable def HIntegral (f : ℂ → E) (x₁ x₂ y : ℝ) : E :=
 noncomputable def VIntegral (f : ℂ → E) (x y₁ y₂ : ℝ) : E :=
     I • ∫ y in y₁..y₂, f (x + y * I)
 
-
-
-
-
 noncomputable def RectangleIntegral (f : ℂ → E) (z w : ℂ) : E :=
     HIntegral f z.re w.re z.im - HIntegral f z.re w.re w.im +
     VIntegral f w.re z.im w.im - VIntegral f z.re z.im w.im
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 def RectangleBorderIntegrable (f : ℂ → E) (z w : ℂ) : Prop :=
     IntervalIntegrable (fun x => f (x + z.im * I)) volume z.re w.re ∧
@@ -1228,40 +908,6 @@ theorem RectangleBorderIntegrable.add {f g : ℂ → E}
   rw [h₁, h₂, h₃, h₄]
   module
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 def HasSimplePolesOn (f : ℂ → ℂ) (s : Set ℂ) : Prop :=
   ∀ z ∈ s, (-1 : ℤ) ≤ meromorphicOrderAt f z
 
@@ -1273,48 +919,17 @@ lemma HasSimplePolesOn.mono {f : ℂ → ℂ} {s t : Set ℂ}
 noncomputable def residue (f : ℂ → ℂ) (z₀ : ℂ) : ℂ :=
   Filter.limUnder (nhdsWithin z₀ {z₀}ᶜ) (fun z ↦ (z - z₀) * f z)
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 end
 
 section
 
 open Filter Set Complex Real
 
-
-
 end
 
 section
 
 noncomputable section
-
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-end BombieriVinogradov.SiegelWalfisz
 
 end
 end
@@ -1323,13 +938,12 @@ section
 
 noncomputable section
 
-namespace BombieriVinogradov.SiegelWalfisz
+end
+end
 
+section
 
-
-
-
-end BombieriVinogradov.SiegelWalfisz
+noncomputable section
 
 end
 end
@@ -1338,12 +952,12 @@ section
 
 noncomputable section
 
-namespace BombieriVinogradov.SiegelWalfisz
+end
+end
 
+section
 
-
-
-end BombieriVinogradov.SiegelWalfisz
+noncomputable section
 
 end
 end
@@ -1352,13 +966,6 @@ section
 
 noncomputable section
 
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-
-
-end BombieriVinogradov.SiegelWalfisz
-
 end
 end
 
@@ -1366,50 +973,12 @@ section
 
 noncomputable section
 
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-end BombieriVinogradov.SiegelWalfisz
-
 end
 end
 
 section
 
 noncomputable section
-
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-
-end BombieriVinogradov.SiegelWalfisz
-
-end
-end
-
-section
-
-noncomputable section
-
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-
-end BombieriVinogradov.SiegelWalfisz
-
-end
-end
-
-section
-
-noncomputable section
-
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-
-
-end BombieriVinogradov.SiegelWalfisz
 
 end
 end
@@ -1420,12 +989,12 @@ noncomputable section
 
 open Set
 
-namespace BombieriVinogradov.SiegelWalfisz
+end
+end
 
+section
 
-
-
-end BombieriVinogradov.SiegelWalfisz
+noncomputable section
 
 end
 end
@@ -1434,34 +1003,12 @@ section
 
 noncomputable section
 
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-end BombieriVinogradov.SiegelWalfisz
-
 end
 end
 
 section
 
 noncomputable section
-
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-end BombieriVinogradov.SiegelWalfisz
-
-end
-end
-
-section
-
-noncomputable section
-
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-end BombieriVinogradov.SiegelWalfisz
 
 end
 end
@@ -1473,11 +1020,12 @@ noncomputable section
 open Finset
 open scoped BigOperators
 
-namespace BombieriVinogradov.SiegelWalfisz
+end
+end
 
+section
 
-
-end BombieriVinogradov.SiegelWalfisz
+noncomputable section
 
 end
 end
@@ -1486,11 +1034,12 @@ section
 
 noncomputable section
 
-namespace BombieriVinogradov.SiegelWalfisz
+end
+end
 
+section
 
-
-end BombieriVinogradov.SiegelWalfisz
+noncomputable section
 
 end
 end
@@ -1499,10 +1048,12 @@ section
 
 noncomputable section
 
-namespace BombieriVinogradov.SiegelWalfisz
+end
+end
 
+section
 
-end BombieriVinogradov.SiegelWalfisz
+noncomputable section
 
 end
 end
@@ -1511,11 +1062,12 @@ section
 
 noncomputable section
 
-namespace BombieriVinogradov.SiegelWalfisz
+end
+end
 
+section
 
-
-end BombieriVinogradov.SiegelWalfisz
+noncomputable section
 
 end
 end
@@ -1524,11 +1076,6 @@ section
 
 noncomputable section
 
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-end BombieriVinogradov.SiegelWalfisz
-
 end
 end
 
@@ -1536,84 +1083,12 @@ section
 
 noncomputable section
 
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-
-
-end BombieriVinogradov.SiegelWalfisz
-
 end
 end
 
 section
 
 noncomputable section
-
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-end BombieriVinogradov.SiegelWalfisz
-
-end
-end
-
-section
-
-noncomputable section
-
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-
-
-
-
-end BombieriVinogradov.SiegelWalfisz
-
-end
-end
-
-section
-
-noncomputable section
-
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-
-
-end BombieriVinogradov.SiegelWalfisz
-
-end
-end
-
-section
-
-noncomputable section
-
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-
-end BombieriVinogradov.SiegelWalfisz
-
-end
-end
-
-section
-
-noncomputable section
-
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-
-
-
-
-
-end BombieriVinogradov.SiegelWalfisz
 
 end
 end
@@ -1624,12 +1099,6 @@ noncomputable section
 
 open Finset
 open scoped BigOperators
-
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-
-end BombieriVinogradov.SiegelWalfisz
 
 end
 end
@@ -1640,12 +1109,6 @@ noncomputable section
 
 open MeasureTheory Set
 
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-
-end BombieriVinogradov.SiegelWalfisz
-
 end
 end
 
@@ -1654,15 +1117,6 @@ section
 noncomputable section
 
 open Filter MeasureTheory Set Topology
-
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-
-
-
-
-end BombieriVinogradov.SiegelWalfisz
 
 end
 end
@@ -1673,11 +1127,6 @@ noncomputable section
 
 open Filter MeasureTheory Set
 
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-end BombieriVinogradov.SiegelWalfisz
-
 end
 end
 
@@ -1685,25 +1134,12 @@ section
 
 noncomputable section
 
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-
-
-
-end BombieriVinogradov.SiegelWalfisz
-
 end
 end
 
 section
 
 noncomputable section
-
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-end BombieriVinogradov.SiegelWalfisz
 
 end
 end
@@ -1714,13 +1150,6 @@ noncomputable section
 
 open Filter Topology
 
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-
-
-end BombieriVinogradov.SiegelWalfisz
-
 end
 end
 
@@ -1730,10 +1159,12 @@ noncomputable section
 
 open Filter Topology
 
-namespace BombieriVinogradov.SiegelWalfisz
+end
+end
 
+section
 
-end BombieriVinogradov.SiegelWalfisz
+noncomputable section
 
 end
 end
@@ -1742,10 +1173,12 @@ section
 
 noncomputable section
 
-namespace BombieriVinogradov.SiegelWalfisz
+end
+end
 
+section
 
-end BombieriVinogradov.SiegelWalfisz
+noncomputable section
 
 end
 end
@@ -1754,10 +1187,12 @@ section
 
 noncomputable section
 
-namespace BombieriVinogradov.SiegelWalfisz
+end
+end
 
+section
 
-end BombieriVinogradov.SiegelWalfisz
+noncomputable section
 
 end
 end
@@ -1766,16 +1201,12 @@ section
 
 noncomputable section
 
-namespace BombieriVinogradov.SiegelWalfisz
+end
+end
 
+section
 
-
-
-
-
-
-
-end BombieriVinogradov.SiegelWalfisz
+noncomputable section
 
 end
 end
@@ -1784,13 +1215,6 @@ section
 
 noncomputable section
 
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-
-
-end BombieriVinogradov.SiegelWalfisz
-
 end
 end
 
@@ -1798,82 +1222,12 @@ section
 
 noncomputable section
 
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-
-
-
-end BombieriVinogradov.SiegelWalfisz
-
 end
 end
 
 section
 
 noncomputable section
-
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-
-
-
-end BombieriVinogradov.SiegelWalfisz
-
-end
-end
-
-section
-
-noncomputable section
-
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-
-
-
-end BombieriVinogradov.SiegelWalfisz
-
-end
-end
-
-section
-
-noncomputable section
-
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-
-
-end BombieriVinogradov.SiegelWalfisz
-
-end
-end
-
-section
-
-noncomputable section
-
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-end BombieriVinogradov.SiegelWalfisz
-
-end
-end
-
-section
-
-noncomputable section
-
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-
-end BombieriVinogradov.SiegelWalfisz
 
 end
 end
@@ -1884,12 +1238,6 @@ noncomputable section
 
 open MeasureTheory Set
 
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-
-end BombieriVinogradov.SiegelWalfisz
-
 end
 end
 
@@ -1899,28 +1247,12 @@ noncomputable section
 
 open Filter MeasureTheory Set Topology
 
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-
-
-
-
-
-end BombieriVinogradov.SiegelWalfisz
-
 end
 end
 
 section
 
 noncomputable section
-
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-
-end BombieriVinogradov.SiegelWalfisz
 
 end
 end
@@ -1931,14 +1263,6 @@ noncomputable section
 
 open Filter Topology
 
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-
-
-
-end BombieriVinogradov.SiegelWalfisz
-
 end
 end
 
@@ -1948,10 +1272,12 @@ noncomputable section
 
 open Filter Topology
 
-namespace BombieriVinogradov.SiegelWalfisz
+end
+end
 
+section
 
-end BombieriVinogradov.SiegelWalfisz
+noncomputable section
 
 end
 end
@@ -1960,11 +1286,23 @@ section
 
 noncomputable section
 
-namespace BombieriVinogradov.SiegelWalfisz
+end
+end
 
+section
 
+noncomputable section
 
-end BombieriVinogradov.SiegelWalfisz
+end
+end
+
+section
+
+end
+
+section
+
+noncomputable section
 
 end
 end
@@ -1973,10 +1311,12 @@ section
 
 noncomputable section
 
-namespace BombieriVinogradov.SiegelWalfisz
+end
+end
 
+section
 
-end BombieriVinogradov.SiegelWalfisz
+noncomputable section
 
 end
 end
@@ -1985,35 +1325,12 @@ section
 
 noncomputable section
 
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-
-end BombieriVinogradov.SiegelWalfisz
-
 end
-end
-
-section
-
-namespace Real
-
-
-end Real
-
 end
 
 section
 
 noncomputable section
-
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-
-
-
-end BombieriVinogradov.SiegelWalfisz
 
 end
 end
@@ -2022,72 +1339,12 @@ section
 
 noncomputable section
 
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-end BombieriVinogradov.SiegelWalfisz
-
 end
 end
 
 section
 
 noncomputable section
-
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-end BombieriVinogradov.SiegelWalfisz
-
-end
-end
-
-section
-
-noncomputable section
-
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-end BombieriVinogradov.SiegelWalfisz
-
-end
-end
-
-section
-
-noncomputable section
-
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-
-
-end BombieriVinogradov.SiegelWalfisz
-
-end
-end
-
-section
-
-noncomputable section
-
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-end BombieriVinogradov.SiegelWalfisz
-
-end
-end
-
-section
-
-noncomputable section
-
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-end BombieriVinogradov.SiegelWalfisz
 
 end
 end
@@ -2098,10 +1355,12 @@ noncomputable section
 
 open Set
 
-namespace BombieriVinogradov.SiegelWalfisz
+end
+end
 
+section
 
-end BombieriVinogradov.SiegelWalfisz
+noncomputable section
 
 end
 end
@@ -2110,12 +1369,6 @@ section
 
 noncomputable section
 
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-
-end BombieriVinogradov.SiegelWalfisz
-
 end
 end
 
@@ -2123,39 +1376,12 @@ section
 
 noncomputable section
 
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-end BombieriVinogradov.SiegelWalfisz
-
 end
 end
 
 section
 
 noncomputable section
-
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-
-
-
-
-end BombieriVinogradov.SiegelWalfisz
-
-end
-end
-
-section
-
-noncomputable section
-
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-
-end BombieriVinogradov.SiegelWalfisz
 
 end
 end
@@ -2167,12 +1393,6 @@ noncomputable section
 open Finset
 open scoped BigOperators
 
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-
-end BombieriVinogradov.SiegelWalfisz
-
 end
 end
 
@@ -2180,23 +1400,12 @@ section
 
 noncomputable section
 
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-
-end BombieriVinogradov.SiegelWalfisz
-
 end
 end
 
 section
 
 noncomputable section
-
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-end BombieriVinogradov.SiegelWalfisz
 
 end
 end
@@ -2206,16 +1415,6 @@ section
 noncomputable section
 
 open Finset
-
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-
-
-
-
-
-end BombieriVinogradov.SiegelWalfisz
 
 end
 end
@@ -2227,11 +1426,12 @@ noncomputable section
 open Finset
 open scoped BigOperators
 
-namespace BombieriVinogradov.SiegelWalfisz
+end
+end
 
+section
 
-
-end BombieriVinogradov.SiegelWalfisz
+noncomputable section
 
 end
 end
@@ -2240,10 +1440,12 @@ section
 
 noncomputable section
 
-namespace BombieriVinogradov.SiegelWalfisz
+end
+end
 
+section
 
-end BombieriVinogradov.SiegelWalfisz
+noncomputable section
 
 end
 end
@@ -2252,10 +1454,12 @@ section
 
 noncomputable section
 
-namespace BombieriVinogradov.SiegelWalfisz
+end
+end
 
+section
 
-end BombieriVinogradov.SiegelWalfisz
+noncomputable section
 
 end
 end
@@ -2264,14 +1468,12 @@ section
 
 noncomputable section
 
-namespace BombieriVinogradov.SiegelWalfisz
+end
+end
 
+section
 
-
-
-
-
-end BombieriVinogradov.SiegelWalfisz
+noncomputable section
 
 end
 end
@@ -2280,11 +1482,12 @@ section
 
 noncomputable section
 
-namespace BombieriVinogradov.SiegelWalfisz
+end
+end
 
+section
 
-
-end BombieriVinogradov.SiegelWalfisz
+noncomputable section
 
 end
 end
@@ -2293,11 +1496,6 @@ section
 
 noncomputable section
 
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-end BombieriVinogradov.SiegelWalfisz
-
 end
 end
 
@@ -2305,82 +1503,12 @@ section
 
 noncomputable section
 
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-end BombieriVinogradov.SiegelWalfisz
-
 end
 end
 
 section
 
 noncomputable section
-
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-end BombieriVinogradov.SiegelWalfisz
-
-end
-end
-
-section
-
-noncomputable section
-
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-end BombieriVinogradov.SiegelWalfisz
-
-end
-end
-
-section
-
-noncomputable section
-
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-end BombieriVinogradov.SiegelWalfisz
-
-end
-end
-
-section
-
-noncomputable section
-
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-end BombieriVinogradov.SiegelWalfisz
-
-end
-end
-
-section
-
-noncomputable section
-
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-end BombieriVinogradov.SiegelWalfisz
-
-end
-end
-
-section
-
-noncomputable section
-
-namespace BombieriVinogradov.SiegelWalfisz
-
-
-end BombieriVinogradov.SiegelWalfisz
 
 end
 end
@@ -2420,7 +1548,6 @@ theorem three_le_level_of_ne_one {N : ℕ} [NeZero N]
     have hx : x = 1 := Subsingleton.elim _ _
     subst x
     simp
-
 
 theorem primitiveCharacter_ne_one {N : ℕ} [NeZero N]
     (chi : DirichletCharacter ℂ N) (hchi : chi ≠ 1) :
@@ -2806,7 +1933,6 @@ namespace BombieriVinogradov.SiegelWalfisz
 
 def siegelCauchyCircle : Set ℂ := sphere 2 (3 / 2 : ℝ)
 
-
 theorem siegelCauchyCircle_norm_sub_one_lower {s : ℂ}
     (hs : s ∈ siegelCauchyCircle) : (1 / 2 : ℝ) ≤ ‖s - 1‖ := by
   have hdist : dist s (2 : ℂ) = (3 / 2 : ℝ) := by
@@ -2826,7 +1952,6 @@ theorem siegelCauchyCircle_ne_one {s : ℂ} (hs : s ∈ siegelCauchyCircle) : s 
   subst s
   have hbound := siegelCauchyCircle_norm_sub_one_lower hs
   norm_num at hbound
-
 
 end BombieriVinogradov.SiegelWalfisz
 
@@ -3496,7 +2621,6 @@ theorem norm_LFunction_le_square_on_analyticDomain {N : ℕ} [NeZero N]
         linarith
       · positivity
 
-
 theorem norm_LFunction_one_le_square {N : ℕ} [NeZero N]
     (χ : DirichletCharacter ℂ N) (hχ : χ ≠ 1) :
     ‖χ.LFunction 1‖ ≤ characterLBoundConstant * (N : ℝ) ^ 2 := by
@@ -3583,7 +2707,6 @@ theorem siegelProductCoefficients_grouped_swap {N M : ℕ}
         (toArithmeticFunction (χ ·) * characterPairArithmetic χ ψ) := by
   rw [siegelProductCoefficients]
   ring
-
 
 end BombieriVinogradov.SiegelWalfisz
 
@@ -7170,9 +6293,6 @@ open scoped BigOperators
 
 def primeModulus (s : Finset ℕ) : ℕ := ∏ p ∈ s, p
 
-theorem primeModulus_pos (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) :
-    0 < primeModulus s := Finset.prod_pos (fun p hp => (hs p hp).pos)
-
 theorem primeSet_pairwise (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) :
     Pairwise (fun p r : s => Nat.Coprime (p : ℕ) (r : ℕ)) := by
   intro p r hpr
@@ -8650,7 +7770,6 @@ end BoundedGaps.Maynard
 
 end
 
-
 /- ## Abel continuation for nonprincipal Dirichlet L-functions
 
 Source module `BoundedGaps.BombieriVinogradov.Analytic.DirichletLFunctionAbelContinuation`. -/
@@ -8838,7 +7957,6 @@ end BoundedGaps.Maynard
 
 end
 
-
 /- ## Standard additive characters on translated integer intervals
 
 Source module `BoundedGaps.BombieriVinogradov.Analytic.StandardAddCharInterval`. -/
@@ -8966,7 +8084,6 @@ theorem norm_sum_stdAddChar_Ioc_le_inv_sin
 end BoundedGaps.Maynard
 
 end
-
 
 /- ## Primitive character sums on translated integer intervals
 
@@ -9158,7 +8275,6 @@ theorem norm_sum_dirichletCharacter_Ioc_le_reciprocalSineSum
 end BoundedGaps.Maynard
 
 end
-
 
 /- ## The sharp reciprocal-sine aggregate
 
@@ -9414,7 +8530,6 @@ end BoundedGaps.Maynard
 
 end
 
-
 /- ## Primitive Polya--Vinogradov interval bound
 
 Source module `BoundedGaps.BombieriVinogradov.Analytic.PrimitivePolyaVinogradov`. -/
@@ -9455,7 +8570,6 @@ end BoundedGaps.Maynard
 
 end
 
-
 /- ## Vaughan's second-term finite reduction
 
 Source module `BoundedGaps.BombieriVinogradov.Analytic.VaughanSecondTermReduction`. -/
@@ -9473,7 +8587,6 @@ noncomputable def dirichletCharacterIntervalSum
 end BoundedGaps.Maynard
 
 end
-
 
 /- ## Polya--Vinogradov bound for Vaughan's second term
 
@@ -9538,7 +8651,6 @@ theorem norm_dirichletCharacterIntervalSum_lt_sqrt_mul_log
 end BoundedGaps.Maynard
 
 end
-
 
 /- ## Polya--Vinogradov for imprimitive prefixes
 
@@ -9892,7 +9004,6 @@ end BoundedGaps.Maynard
 
 end
 
-
 /- ## Partial summation for nonprincipal character prefixes
 
 Source module `BoundedGaps.BombieriVinogradov.Analytic.CharacterPartialSummation`. -/
@@ -9987,13 +9098,6 @@ private lemma CharacterPartialSummation_integral_Ioc_inv_sq
     exact deriv_inv] at hfund
   rw [integral_neg] at hfund
   linarith
-
-private lemma CharacterPartialSummation_integral_const_Ioc (C a b : ℝ) (hab : a ≤ b) :
-    (∫ _t : ℝ in Ioc a b, C) = C * (b - a) := by
-  rw [setIntegral_const, Measure.real_def, Real.volume_Ioc,
-    ENNReal.toReal_ofReal (sub_nonneg.mpr hab)]
-  simp only [smul_eq_mul]
-  ring
 
 theorem norm_dirichletCharacterReciprocalIntervalSum_le
     {q : ℕ} [NeZero q] (hq : 1 < q)
@@ -10128,119 +9232,9 @@ theorem norm_dirichletCharacterReciprocalIntervalSum_le
       nlinarith [CharacterPartialSummation_characterScale_nonneg hq]
     exact div_nonneg hNumerator (by positivity)
 
-theorem norm_dirichletCharacterWeightedPrefixSum_le
-    {q : ℕ} [NeZero q] (hq : 1 < q)
-    (chi : DirichletCharacter ℂ q) (hchi : chi ≠ 1)
-    (y : ℕ) :
-    ‖∑ n ∈ Finset.Icc 1 y,
-      (n : ℂ) * chi (n : ZMod q)‖ ≤
-      4 * (y : ℝ) * Real.sqrt (q : ℝ) * Real.log (q : ℝ) := by
-  by_cases hy : y = 0
-  · subst y
-    simp
-  · have hyPos : 0 < y := Nat.pos_of_ne_zero hy
-    have hyOne : 1 ≤ y := hyPos
-    have hyReal : (1 : ℝ) ≤ (y : ℝ) := by exact_mod_cast hyOne
-    let C : ℝ := 2 * Real.sqrt (q : ℝ) * Real.log (q : ℝ)
-    have hcastDeriv (t : ℝ) :
-        HasDerivAt (fun u : ℝ ↦ (u : ℂ)) 1 t := by
-      simpa using (hasDerivAt_id (𝕜 := ℂ) (x := (t : ℂ))).comp_ofReal
-    have hfDiff : ∀ t ∈ Icc (1 : ℝ) y,
-        DifferentiableAt ℝ (fun u : ℝ ↦ (u : ℂ)) t := by
-      intro t _
-      exact (hcastDeriv t).differentiableAt
-    have hfInt : IntegrableOn
-        (deriv (fun u : ℝ ↦ (u : ℂ))) (Icc (1 : ℝ) y) := by
-      apply (continuousOn_const : ContinuousOn
-        (fun _t : ℝ ↦ (1 : ℂ)) (Icc (1 : ℝ) y)).integrableOn_Icc.congr_fun
-        _ measurableSet_Icc
-      intro t _
-      exact (hcastDeriv t).deriv.symm
-    have habel := sum_mul_eq_sub_integral_mul₀'
-      (f := fun t : ℝ ↦ (t : ℂ))
-      (c := fun n : ℕ ↦ chi (n : ZMod q))
-      (by simpa only [Nat.cast_zero] using
-        chi.map_zero' (Nat.ne_of_gt hq)) y hfDiff hfInt
-    have hleft :
-        (∑ n ∈ Finset.Icc 0 y,
-          (n : ℂ) * chi (n : ZMod q)) =
-          ∑ n ∈ Finset.Icc 1 y,
-            (n : ℂ) * chi (n : ZMod q) := by
-      rw [Finset.Icc_eq_cons_Ioc (Nat.zero_le y), Finset.sum_cons]
-      simp only [Nat.cast_zero, zero_mul, zero_add]
-      rw [← Finset.Icc_add_one_left_eq_Ioc 0 y]
-      norm_num
-    have hrepresentation :
-        (∑ n ∈ Finset.Icc 1 y,
-          (n : ℂ) * chi (n : ZMod q)) =
-          (y : ℂ) * CharacterPartialSummation_characterCumulative chi (y : ℝ) -
-            ∫ t in Ioc (1 : ℝ) y,
-              deriv (fun u : ℝ ↦ (u : ℂ)) t *
-                CharacterPartialSummation_characterCumulative chi t := by
-      rw [← hleft]
-      simpa [CharacterPartialSummation_characterCumulative] using habel
-    have hActual : IntegrableOn
-        (fun t : ℝ ↦ deriv (fun u : ℝ ↦ (u : ℂ)) t *
-          CharacterPartialSummation_characterCumulative chi t) (Ioc (1 : ℝ) y) := by
-      apply (integrableOn_mul_sum_Icc
-        (fun n : ℕ ↦ chi (n : ZMod q)) zero_le_one hfInt).mono_set
-      exact Ioc_subset_Icc_self
-    have hMajorant : IntegrableOn
-        (fun _t : ℝ ↦ C) (Ioc (1 : ℝ) y) :=
-      integrableOn_const measure_Ioc_lt_top.ne
-    have hPoint : ∀ t ∈ Ioc (1 : ℝ) y,
-        ‖deriv (fun u : ℝ ↦ (u : ℂ)) t *
-            CharacterPartialSummation_characterCumulative chi t‖ ≤ C := by
-      intro t _
-      rw [(hcastDeriv t).deriv, one_mul]
-      simpa [C] using CharacterPartialSummation_norm_characterCumulative_le hq chi hchi t
-    have hIntegral :
-        ‖∫ t in Ioc (1 : ℝ) y,
-            deriv (fun u : ℝ ↦ (u : ℂ)) t *
-              CharacterPartialSummation_characterCumulative chi t‖ ≤
-          C * ((y : ℝ) - 1) := by
-      calc
-        ‖∫ t in Ioc (1 : ℝ) y,
-            deriv (fun u : ℝ ↦ (u : ℂ)) t *
-              CharacterPartialSummation_characterCumulative chi t‖ ≤
-            ∫ t in Ioc (1 : ℝ) y,
-              ‖deriv (fun u : ℝ ↦ (u : ℂ)) t *
-                CharacterPartialSummation_characterCumulative chi t‖ :=
-          norm_integral_le_integral_norm _
-        _ ≤ ∫ _t in Ioc (1 : ℝ) y, C := by
-          apply setIntegral_mono_ae_restrict hActual.norm hMajorant
-          filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht
-          exact hPoint t ht
-        _ = C * ((y : ℝ) - 1) := CharacterPartialSummation_integral_const_Ioc C 1 y hyReal
-    have hEndpoint :
-        ‖(y : ℂ) * CharacterPartialSummation_characterCumulative chi (y : ℝ)‖ ≤
-          (y : ℝ) * C := by
-      rw [norm_mul, Complex.norm_natCast]
-      exact mul_le_mul_of_nonneg_left
-        (by simpa [C] using
-          CharacterPartialSummation_norm_characterCumulative_le hq chi hchi (y : ℝ))
-        (by positivity)
-    rw [hrepresentation]
-    calc
-      ‖(y : ℂ) * CharacterPartialSummation_characterCumulative chi (y : ℝ) -
-          ∫ t in Ioc (1 : ℝ) y,
-            deriv (fun u : ℝ ↦ (u : ℂ)) t *
-              CharacterPartialSummation_characterCumulative chi t‖ ≤
-          ‖(y : ℂ) * CharacterPartialSummation_characterCumulative chi (y : ℝ)‖ +
-            ‖∫ t in Ioc (1 : ℝ) y,
-              deriv (fun u : ℝ ↦ (u : ℂ)) t *
-                CharacterPartialSummation_characterCumulative chi t‖ := norm_sub_le _ _
-      _ ≤ (y : ℝ) * C + C * ((y : ℝ) - 1) :=
-        add_le_add hEndpoint hIntegral
-      _ ≤ 4 * (y : ℝ) * Real.sqrt (q : ℝ) * Real.log (q : ℝ) := by
-        dsimp [C]
-        have hscale := CharacterPartialSummation_characterScale_nonneg hq
-        nlinarith
-
 end BoundedGaps.Maynard
 
 end
-
 
 /- ## Abel continuation and the ordered value at one
 
@@ -10724,7 +9718,6 @@ theorem zetaMul_cutoff_eq_nested_quadratic
   rw [hz]
   simp_rw [Finset.sum_mul]
   rw [sum_divisors_cutoff_eq_nested_quadratic]
-
 
 end
 end OMA.E1140
