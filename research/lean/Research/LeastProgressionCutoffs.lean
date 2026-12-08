@@ -85,9 +85,12 @@ theorem least_cutoffs_through_five (i : Fin 5) :
     by_contra! hlt
     exact hbad n hn hr k hpos (hk.trans_lt hlt) hp
 
-private theorem least_of_mask_escape {r K a₀ d₀ : ℕ} (hK : K ≤ 64)
+/-- A finite escape certificate and one progression attaining its last index
+determine the least uniform cutoff. -/
+theorem least_of_prefix_escape {r K a₀ d₀ : ℕ} {offsets : List ℕ}
+    (table : ∀ i : Fin K, partialSum (i.val+1) = offsets.getD i.val 0)
     (escape : ∀ n : ℕ, ∀ P : Finset ℕ, (∀ p ∈ P, p.Prime) → P.card ≤ r →
-      ∃ i < K, ∀ p ∈ P, ¬p ∣ n + first64Offsets.getD i 0)
+      ∃ i < K, ∀ p ∈ P, ¬p ∣ n + offsets.getD i 0)
     (hd₀ : 0 < d₀) (hcount : d₀.primeFactors.card = r)
     (exampleClass : FirstPrimeOnProgression a₀ d₀ K) :
     IsLeast {L : ℕ | ProgressionCutoff r L} K := by
@@ -95,7 +98,7 @@ private theorem least_of_mask_escape {r K a₀ d₀ : ℕ} (hK : K ≤ 64)
   · apply progressionCutoff_of_escape
     intro d a hd hr
     obtain ⟨i,hi,free⟩ := escape a d.primeFactors (fun _ h => (Nat.mem_primeFactors.mp h).1) hr
-    have shift := partialSum_first64 (⟨i,by omega⟩ : Fin 64)
+    have shift := table ⟨i,hi⟩
     refine ⟨i+1,by omega,by omega,?_⟩
     by_contra hn
     obtain ⟨p,hp,hps,hpd⟩ := Nat.Prime.not_coprime_iff_dvd.mp hn
@@ -110,13 +113,14 @@ private theorem least_of_mask_escape {r K a₀ d₀ : ℕ} (hK : K ≤ 64)
 /-- Among progressions with at most six prime factors, 47 is the least possible
 uniform bound on the first available Sophie Germain index. -/
 theorem least_cutoff_six : IsLeast {K : ℕ | ProgressionCutoff 6 K} 47 :=
-  least_of_mask_escape (by decide) SophieCoveringMasks.escapes_six (by decide)
+  least_of_prefix_escape (fun i => partialSum_first64 ⟨i.val, by have := i.isLt; omega⟩)
+    SophieCoveringMasks.escapes_six (by decide)
     six_factor_first_prime.1 six_factor_first_prime.2
 
 /-- Among progressions with at most seven prime factors, 64 is the least possible
 uniform bound on the first available Sophie Germain index. -/
 theorem least_cutoff_seven : IsLeast {K : ℕ | ProgressionCutoff 7 K} 64 :=
-  least_of_mask_escape (by decide) SophieCoveringMasks.escapes_seven (by decide)
+  least_of_prefix_escape partialSum_first64 SophieCoveringMasks.escapes_seven (by decide)
     seven_factor_first_prime.1 seven_factor_first_prime.2
 
 end A066818
