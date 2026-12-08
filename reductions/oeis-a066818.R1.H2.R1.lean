@@ -474,6 +474,108 @@ theorem first_witness_in_progression {d : ℕ} (hd : 0 < d) (a k : ℕ) :
     have f := hf _ (Finset.mem_image.mpr ⟨j,Finset.mem_Icc.mpr ⟨hj,hj'⟩,rfl⟩)
     exact ⟨composite_of_two_factors ((le_max_left _ _).trans f),(le_max_right _ _).trans f⟩
 
+
+/-- A translated prime progression supplies a divergent reciprocal sum of starts. -/
+private theorem reciprocal_starts_of_progression (U : Set ℕ) (t c D : ℕ)
+    (hD : 0 < D) (hc : (c+t).Coprime D)
+    (hits : ∀ n > 0, n ≡ c [MOD D] → (n+t).Prime → n ∈ U) :
+    ¬ Summable (U.indicator fun n : ℕ => (1:ℝ)/n) := by
+  classical
+  let _ : NeZero D := ⟨hD.ne'⟩
+  let g := fun p : ℕ => if p.Prime ∧ (p : ZMod D) = ((c+t : ℕ) : ZMod D) then (1:ℝ)/p else 0
+  intro hs
+  apply prime_reciprocals_in_progression ((c+t : ℕ) : ZMod D)
+    ((ZMod.isUnit_iff_coprime _ _).mpr hc)
+  apply (summable_nat_add_iff (f := g) t).mp
+  apply hs.of_norm_bounded_eventually_nat
+  filter_upwards [Filter.eventually_gt_atTop 0] with n hn
+  dsimp only [g]
+  split_ifs with h
+  · have hr := ((ZMod.natCast_eq_natCast_iff _ _ D).mp h.2).add_right_cancel' t
+    rw [Set.indicator_of_mem (hits n hn hr h.1), Real.norm_of_nonneg (by positivity)]
+    exact one_div_le_one_div_of_le (by exact_mod_cast hn) (by exact_mod_cast Nat.le_add_right n t)
+  · rw [norm_zero]
+    exact Set.indicator_nonneg (fun _ _ => by positivity) _
+
+/-- Exact classification by harmonic mass. Every compatible first-witness index
+has a divergent sum of reciprocal starts, even with all the factor constraints.
+In every other class there are only finitely many starts. -/
+theorem witness_reciprocals_iff {d : ℕ} (hd : 0 < d) (a k R B : ℕ) :
+    let S := fun j : ℕ => ∑ i ∈ Finset.range j, sg i
+    let U : Set ℕ := {n | n ≡ a [MOD d] ∧ (n+S (k+1)).Prime ∧
+      ∀ j, 0 < j → j ≤ k → ¬ (n+S j).Prime ∧
+        R ≤ ((n+S j).primeFactors.filter (B < ·)).card}
+    (¬ Summable (U.indicator fun n : ℕ => (1:ℝ)/n)) ↔
+      (k = 0 ∨ sg k ≠ 0) ∧ (a+S (k+1)).Coprime d := by
+  classical
+  intro S U
+  have step : S (k+1) = S k + sg k := Finset.sum_range_succ _ _
+  constructor
+  · intro h
+    have exists_gt : ∃ n > d, n ∈ U := by
+      by_contra! he
+      apply h
+      apply summable_of_hasFiniteSupport
+      apply (Finset.range (d+1)).finite_toSet.subset
+      intro n hn
+      by_contra! hlarge
+      have hnd : d < n := by simpa using hlarge
+      exact hn (Set.indicator_of_notMem (he n hnd) _)
+    obtain ⟨n,hn,hr,hp,hprev⟩ := exists_gt
+    change (n + S (k+1)).Prime at hp
+    have cop := hp.coprime_iff_not_dvd.mpr (Nat.not_dvd_of_pos_of_lt hd (by omega))
+    refine ⟨?_,(hr.add_right (S (k+1))).gcd_eq.symm.trans cop⟩
+    by_cases hk : k = 0
+    · exact Or.inl hk
+    · refine Or.inr (fun hz => (hprev k (by omega) le_rfl).1 ?_)
+      simpa only [step,hz,Nat.add_zero] using hp
+  · rintro ⟨hk,hc⟩
+    let earlier := (Finset.Icc 1 k).image S
+    have fresh : S (k+1) ∉ earlier := by
+      rintro h
+      obtain ⟨j,hj,he⟩ := Finset.mem_image.mp h
+      obtain ⟨hj1,hjk⟩ := Finset.mem_Icc.mp hj
+      have hle : S j ≤ S k := prefix_monotone hjk
+      rcases hk with hk | hk <;> omega
+    obtain ⟨D,c,hD,hunit,forced⟩ := force_shift_factors earlier (S (k+1)) (max 2 R) B fresh hd hc
+    apply reciprocal_starts_of_progression _ (S (k+1)) c D hD hunit
+    intro n hn hr hp
+    obtain ⟨ha,hf⟩ := forced n hn hr
+    refine ⟨ha,hp,?_⟩
+    intro j hj hj'
+    have h := hf _ (Finset.mem_image.mpr ⟨j,Finset.mem_Icc.mpr ⟨hj,hj'⟩,rfl⟩)
+    exact ⟨composite_of_two_factors ((le_max_left _ _).trans h),(le_max_right _ _).trans h⟩
+
+/-- Two distinct starts force divergence. In a nonreduced target class, every
+prime shift must equal the same prime divisor of the modulus. -/
+theorem witness_reciprocals_of_two {d a k R B n m : ℕ} (hd : 0 < d) (hne : n ≠ m) :
+    let S := fun j : ℕ => ∑ i ∈ Finset.range j, sg i
+    let U : Set ℕ := {n | n ≡ a [MOD d] ∧ (n+S (k+1)).Prime ∧
+      ∀ j, 0 < j → j ≤ k → ¬ (n+S j).Prime ∧
+        R ≤ ((n+S j).primeFactors.filter (B < ·)).card}
+    n ∈ U → m ∈ U → ¬ Summable (U.indicator fun i : ℕ => (1:ℝ)/i) := by
+  intro S U hn hm
+  obtain ⟨rn,pn,prev⟩ := hn
+  obtain ⟨rm,pm,_⟩ := hm
+  change (n+S (k+1)).Prime at pn
+  change (m+S (k+1)).Prime at pm
+  apply (witness_reciprocals_iff hd a k R B).mpr
+  constructor
+  · by_cases hk : k = 0
+    · exact Or.inl hk
+    · apply Or.inr
+      intro z
+      apply (prev k (by omega) le_rfl).1
+      have hstep : S (k+1) = S k + sg k := Finset.sum_range_succ _ _
+      simpa only [hstep,z,Nat.add_zero] using pn
+  · by_contra h
+    obtain ⟨q,hq,hval,hmod⟩ := Nat.Prime.not_coprime_iff_dvd.mp h
+    have dn := ((rn.add_right (S (k+1))).dvd_iff hmod).mpr hval
+    have dm := ((rm.add_right (S (k+1))).dvd_iff hmod).mpr hval
+    have en := (Nat.prime_dvd_prime_iff_eq hq pn).mp dn
+    have em := (Nat.prime_dvd_prime_iff_eq hq pm).mp dm
+    exact hne (Nat.add_right_cancel (en.symm.trans em))
+
 /-- A genuine first-witness index recurs in exactly φ(d) starting classes
 modulo d. The classes are counted by their representatives from 0 through d−1. -/
 theorem count_first_witness_classes {d : ℕ} (hd : 0 < d) (k : ℕ) (hk : k = 0 ∨ sg k ≠ 0) :
