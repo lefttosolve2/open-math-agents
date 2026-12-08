@@ -452,7 +452,9 @@ private theorem halve (lo n : ℕ) (h : valid lo (n/2))
 private def covered (lo hi : ℕ) : Prop :=
   ∀ j, lo≤j → j<hi → step j=true
 
-private theorem checked {lo hi : ℕ} (h : valid lo (hi-lo)) : covered lo hi := by
+private theorem checked {lo hi : ℕ} (h : valid lo (hi-lo) := by
+    apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel) :
+    covered lo hi := by
   intro j lower upper
   exact List.all_eq_true.mp h j (List.mem_range'_1.mpr ⟨lower,by omega⟩)
 
@@ -464,517 +466,517 @@ private theorem joinCoverage {lo mid hi : ℕ} (l : covered lo mid) (r : covered
   · exact r j (by omega) upper
 
 
-private theorem b0 : covered 0 70 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b0 : covered 0 70 := checked
 
-private theorem b70 : covered 70 141 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b70 : covered 70 141 := checked
 
-private theorem b141 : covered 141 211 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b141 : covered 141 211 := checked
 
-private theorem b211 : covered 211 282 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b211 : covered 211 282 := checked
 
-private theorem b282 : covered 282 352 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b282 : covered 282 352 := checked
 
-private theorem b352 : covered 352 423 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b352 : covered 352 423 := checked
 
-private theorem b423 : covered 423 494 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b423 : covered 423 494 := checked
 
-private theorem b494 : covered 494 565 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b494 : covered 494 565 := checked
 
-private theorem b565 : covered 565 635 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b565 : covered 565 635 := checked
 
-private theorem b635 : covered 635 706 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b635 : covered 635 706 := checked
 
-private theorem b706 : covered 706 777 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b706 : covered 706 777 := checked
 
-private theorem b777 : covered 777 848 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b777 : covered 777 848 := checked
 
-private theorem b848 : covered 848 918 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b848 : covered 848 918 := checked
 
-private theorem b918 : covered 918 989 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b918 : covered 918 989 := checked
 
-private theorem b989 : covered 989 1060 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b989 : covered 989 1060 := checked
 
-private theorem b1060 : covered 1060 1131 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b1060 : covered 1060 1131 := checked
 
-private theorem b1131 : covered 1131 1201 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b1131 : covered 1131 1201 := checked
 
-private theorem b1201 : covered 1201 1272 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b1201 : covered 1201 1272 := checked
 
-private theorem b1272 : covered 1272 1342 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b1272 : covered 1272 1342 := checked
 
-private theorem b1342 : covered 1342 1413 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b1342 : covered 1342 1413 := checked
 
-private theorem b1413 : covered 1413 1483 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b1413 : covered 1413 1483 := checked
 
-private theorem b1483 : covered 1483 1554 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b1483 : covered 1483 1554 := checked
 
-private theorem b1554 : covered 1554 1625 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b1554 : covered 1554 1625 := checked
 
-private theorem b1625 : covered 1625 1696 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b1625 : covered 1625 1696 := checked
 
-private theorem b1696 : covered 1696 1766 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b1696 : covered 1696 1766 := checked
 
-private theorem b1766 : covered 1766 1837 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b1766 : covered 1766 1837 := checked
 
-private theorem b1837 : covered 1837 1908 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b1837 : covered 1837 1908 := checked
 
-private theorem b1908 : covered 1908 1979 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b1908 : covered 1908 1979 := checked
 
-private theorem b1979 : covered 1979 2049 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b1979 : covered 1979 2049 := checked
 
-private theorem b2049 : covered 2049 2120 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b2049 : covered 2049 2120 := checked
 
-private theorem b2120 : covered 2120 2191 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b2120 : covered 2120 2191 := checked
 
-private theorem b2191 : covered 2191 2262 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b2191 : covered 2191 2262 := checked
 
-private theorem b2262 : covered 2262 2332 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b2262 : covered 2262 2332 := checked
 
-private theorem b2332 : covered 2332 2403 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b2332 : covered 2332 2403 := checked
 
-private theorem b2403 : covered 2403 2473 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b2403 : covered 2403 2473 := checked
 
-private theorem b2473 : covered 2473 2544 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b2473 : covered 2473 2544 := checked
 
-private theorem b2544 : covered 2544 2614 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b2544 : covered 2544 2614 := checked
 
-private theorem b2614 : covered 2614 2685 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b2614 : covered 2614 2685 := checked
 
-private theorem b2685 : covered 2685 2756 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b2685 : covered 2685 2756 := checked
 
-private theorem b2756 : covered 2756 2827 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b2756 : covered 2756 2827 := checked
 
-private theorem b2827 : covered 2827 2897 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b2827 : covered 2827 2897 := checked
 
-private theorem b2897 : covered 2897 2968 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b2897 : covered 2897 2968 := checked
 
-private theorem b2968 : covered 2968 3039 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b2968 : covered 2968 3039 := checked
 
-private theorem b3039 : covered 3039 3110 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b3039 : covered 3039 3110 := checked
 
-private theorem b3110 : covered 3110 3180 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b3110 : covered 3110 3180 := checked
 
-private theorem b3180 : covered 3180 3251 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b3180 : covered 3180 3251 := checked
 
-private theorem b3251 : covered 3251 3322 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b3251 : covered 3251 3322 := checked
 
-private theorem b3322 : covered 3322 3393 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b3322 : covered 3322 3393 := checked
 
-private theorem b3393 : covered 3393 3463 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b3393 : covered 3393 3463 := checked
 
-private theorem b3463 : covered 3463 3534 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b3463 : covered 3463 3534 := checked
 
-private theorem b3534 : covered 3534 3605 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b3534 : covered 3534 3605 := checked
 
-private theorem b3605 : covered 3605 3676 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b3605 : covered 3605 3676 := checked
 
-private theorem b3676 : covered 3676 3746 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b3676 : covered 3676 3746 := checked
 
-private theorem b3746 : covered 3746 3817 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b3746 : covered 3746 3817 := checked
 
-private theorem b3817 : covered 3817 3888 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b3817 : covered 3817 3888 := checked
 
-private theorem b3888 : covered 3888 3959 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b3888 : covered 3888 3959 := checked
 
-private theorem b3959 : covered 3959 4029 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b3959 : covered 3959 4029 := checked
 
-private theorem b4029 : covered 4029 4100 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b4029 : covered 4029 4100 := checked
 
-private theorem b4100 : covered 4100 4171 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b4100 : covered 4100 4171 := checked
 
-private theorem b4171 : covered 4171 4242 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b4171 : covered 4171 4242 := checked
 
-private theorem b4242 : covered 4242 4312 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b4242 : covered 4242 4312 := checked
 
-private theorem b4312 : covered 4312 4383 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b4312 : covered 4312 4383 := checked
 
-private theorem b4383 : covered 4383 4454 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b4383 : covered 4383 4454 := checked
 
-private theorem b4454 : covered 4454 4525 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b4454 : covered 4454 4525 := checked
 
-private theorem b4525 : covered 4525 4595 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b4525 : covered 4525 4595 := checked
 
-private theorem b4595 : covered 4595 4666 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b4595 : covered 4595 4666 := checked
 
-private theorem b4666 : covered 4666 4736 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b4666 : covered 4666 4736 := checked
 
-private theorem b4736 : covered 4736 4807 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b4736 : covered 4736 4807 := checked
 
-private theorem b4807 : covered 4807 4877 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b4807 : covered 4807 4877 := checked
 
-private theorem b4877 : covered 4877 4948 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b4877 : covered 4877 4948 := checked
 
-private theorem b4948 : covered 4948 5019 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b4948 : covered 4948 5019 := checked
 
-private theorem b5019 : covered 5019 5090 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b5019 : covered 5019 5090 := checked
 
-private theorem b5090 : covered 5090 5160 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b5090 : covered 5090 5160 := checked
 
-private theorem b5160 : covered 5160 5231 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b5160 : covered 5160 5231 := checked
 
-private theorem b5231 : covered 5231 5302 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b5231 : covered 5231 5302 := checked
 
-private theorem b5302 : covered 5302 5373 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b5302 : covered 5302 5373 := checked
 
-private theorem b5373 : covered 5373 5443 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b5373 : covered 5373 5443 := checked
 
-private theorem b5443 : covered 5443 5514 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b5443 : covered 5443 5514 := checked
 
-private theorem b5514 : covered 5514 5585 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b5514 : covered 5514 5585 := checked
 
-private theorem b5585 : covered 5585 5656 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b5585 : covered 5585 5656 := checked
 
-private theorem b5656 : covered 5656 5726 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b5656 : covered 5656 5726 := checked
 
-private theorem b5726 : covered 5726 5797 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b5726 : covered 5726 5797 := checked
 
-private theorem b5797 : covered 5797 5867 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b5797 : covered 5797 5867 := checked
 
-private theorem b5867 : covered 5867 5938 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b5867 : covered 5867 5938 := checked
 
-private theorem b5938 : covered 5938 6008 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b5938 : covered 5938 6008 := checked
 
-private theorem b6008 : covered 6008 6079 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b6008 : covered 6008 6079 := checked
 
-private theorem b6079 : covered 6079 6150 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b6079 : covered 6079 6150 := checked
 
-private theorem b6150 : covered 6150 6221 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b6150 : covered 6150 6221 := checked
 
-private theorem b6221 : covered 6221 6291 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b6221 : covered 6221 6291 := checked
 
-private theorem b6291 : covered 6291 6362 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b6291 : covered 6291 6362 := checked
 
-private theorem b6362 : covered 6362 6433 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b6362 : covered 6362 6433 := checked
 
-private theorem b6433 : covered 6433 6504 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b6433 : covered 6433 6504 := checked
 
-private theorem b6504 : covered 6504 6574 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b6504 : covered 6504 6574 := checked
 
-private theorem b6574 : covered 6574 6645 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b6574 : covered 6574 6645 := checked
 
-private theorem b6645 : covered 6645 6716 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b6645 : covered 6645 6716 := checked
 
-private theorem b6716 : covered 6716 6787 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b6716 : covered 6716 6787 := checked
 
-private theorem b6787 : covered 6787 6857 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b6787 : covered 6787 6857 := checked
 
-private theorem b6857 : covered 6857 6928 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b6857 : covered 6857 6928 := checked
 
-private theorem b6928 : covered 6928 6998 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b6928 : covered 6928 6998 := checked
 
-private theorem b6998 : covered 6998 7069 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b6998 : covered 6998 7069 := checked
 
-private theorem b7069 : covered 7069 7139 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b7069 : covered 7069 7139 := checked
 
-private theorem b7139 : covered 7139 7210 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b7139 : covered 7139 7210 := checked
 
-private theorem b7210 : covered 7210 7281 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b7210 : covered 7210 7281 := checked
 
-private theorem b7281 : covered 7281 7352 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b7281 : covered 7281 7352 := checked
 
-private theorem b7352 : covered 7352 7422 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b7352 : covered 7352 7422 := checked
 
-private theorem b7422 : covered 7422 7493 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b7422 : covered 7422 7493 := checked
 
-private theorem b7493 : covered 7493 7564 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b7493 : covered 7493 7564 := checked
 
-private theorem b7564 : covered 7564 7635 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b7564 : covered 7564 7635 := checked
 
-private theorem b7635 : covered 7635 7705 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b7635 : covered 7635 7705 := checked
 
-private theorem b7705 : covered 7705 7776 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b7705 : covered 7705 7776 := checked
 
-private theorem b7776 : covered 7776 7847 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b7776 : covered 7776 7847 := checked
 
-private theorem b7847 : covered 7847 7918 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b7847 : covered 7847 7918 := checked
 
-private theorem b7918 : covered 7918 7988 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b7918 : covered 7918 7988 := checked
 
-private theorem b7988 : covered 7988 8059 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b7988 : covered 7988 8059 := checked
 
-private theorem b8059 : covered 8059 8130 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b8059 : covered 8059 8130 := checked
 
-private theorem b8130 : covered 8130 8201 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b8130 : covered 8130 8201 := checked
 
-private theorem b8201 : covered 8201 8271 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b8201 : covered 8201 8271 := checked
 
-private theorem b8271 : covered 8271 8342 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b8271 : covered 8271 8342 := checked
 
-private theorem b8342 : covered 8342 8413 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b8342 : covered 8342 8413 := checked
 
-private theorem b8413 : covered 8413 8484 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b8413 : covered 8413 8484 := checked
 
-private theorem b8484 : covered 8484 8554 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b8484 : covered 8484 8554 := checked
 
-private theorem b8554 : covered 8554 8625 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b8554 : covered 8554 8625 := checked
 
-private theorem b8625 : covered 8625 8696 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b8625 : covered 8625 8696 := checked
 
-private theorem b8696 : covered 8696 8767 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b8696 : covered 8696 8767 := checked
 
-private theorem b8767 : covered 8767 8837 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b8767 : covered 8767 8837 := checked
 
-private theorem b8837 : covered 8837 8908 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b8837 : covered 8837 8908 := checked
 
-private theorem b8908 : covered 8908 8979 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b8908 : covered 8908 8979 := checked
 
-private theorem b8979 : covered 8979 9050 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b8979 : covered 8979 9050 := checked
 
-private theorem b9050 : covered 9050 9120 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b9050 : covered 9050 9120 := checked
 
-private theorem b9120 : covered 9120 9191 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b9120 : covered 9120 9191 := checked
 
-private theorem b9191 : covered 9191 9261 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b9191 : covered 9191 9261 := checked
 
-private theorem b9261 : covered 9261 9332 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b9261 : covered 9261 9332 := checked
 
-private theorem b9332 : covered 9332 9402 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b9332 : covered 9332 9402 := checked
 
-private theorem b9402 : covered 9402 9473 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b9402 : covered 9402 9473 := checked
 
-private theorem b9473 : covered 9473 9544 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b9473 : covered 9473 9544 := checked
 
-private theorem b9544 : covered 9544 9615 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b9544 : covered 9544 9615 := checked
 
-private theorem b9615 : covered 9615 9685 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b9615 : covered 9615 9685 := checked
 
-private theorem b9685 : covered 9685 9756 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b9685 : covered 9685 9756 := checked
 
-private theorem b9756 : covered 9756 9827 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b9756 : covered 9756 9827 := checked
 
-private theorem b9827 : covered 9827 9898 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b9827 : covered 9827 9898 := checked
 
-private theorem b9898 : covered 9898 9968 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b9898 : covered 9898 9968 := checked
 
-private theorem b9968 : covered 9968 10039 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b9968 : covered 9968 10039 := checked
 
-private theorem b10039 : covered 10039 10110 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b10039 : covered 10039 10110 := checked
 
-private theorem b10110 : covered 10110 10181 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b10110 : covered 10110 10181 := checked
 
-private theorem b10181 : covered 10181 10251 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b10181 : covered 10181 10251 := checked
 
-private theorem b10251 : covered 10251 10322 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b10251 : covered 10251 10322 := checked
 
-private theorem b10322 : covered 10322 10392 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b10322 : covered 10322 10392 := checked
 
-private theorem b10392 : covered 10392 10463 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b10392 : covered 10392 10463 := checked
 
-private theorem b10463 : covered 10463 10533 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b10463 : covered 10463 10533 := checked
 
-private theorem b10533 : covered 10533 10604 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b10533 : covered 10533 10604 := checked
 
-private theorem b10604 : covered 10604 10675 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b10604 : covered 10604 10675 := checked
 
-private theorem b10675 : covered 10675 10746 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b10675 : covered 10675 10746 := checked
 
-private theorem b10746 : covered 10746 10816 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b10746 : covered 10746 10816 := checked
 
-private theorem b10816 : covered 10816 10887 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b10816 : covered 10816 10887 := checked
 
-private theorem b10887 : covered 10887 10958 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b10887 : covered 10887 10958 := checked
 
-private theorem b10958 : covered 10958 11029 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b10958 : covered 10958 11029 := checked
 
-private theorem b11029 : covered 11029 11099 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b11029 : covered 11029 11099 := checked
 
-private theorem b11099 : covered 11099 11170 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b11099 : covered 11099 11170 := checked
 
-private theorem b11170 : covered 11170 11241 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b11170 : covered 11170 11241 := checked
 
-private theorem b11241 : covered 11241 11312 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b11241 : covered 11241 11312 := checked
 
-private theorem b11312 : covered 11312 11382 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b11312 : covered 11312 11382 := checked
 
-private theorem b11382 : covered 11382 11453 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b11382 : covered 11382 11453 := checked
 
-private theorem b11453 : covered 11453 11523 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b11453 : covered 11453 11523 := checked
 
-private theorem b11523 : covered 11523 11594 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b11523 : covered 11523 11594 := checked
 
-private theorem b11594 : covered 11594 11664 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b11594 : covered 11594 11664 := checked
 
-private theorem b11664 : covered 11664 11735 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b11664 : covered 11664 11735 := checked
 
-private theorem b11735 : covered 11735 11806 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b11735 : covered 11735 11806 := checked
 
-private theorem b11806 : covered 11806 11877 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b11806 : covered 11806 11877 := checked
 
-private theorem b11877 : covered 11877 11947 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b11877 : covered 11877 11947 := checked
 
-private theorem b11947 : covered 11947 12018 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b11947 : covered 11947 12018 := checked
 
-private theorem b12018 : covered 12018 12089 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b12018 : covered 12018 12089 := checked
 
-private theorem b12089 : covered 12089 12160 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b12089 : covered 12089 12160 := checked
 
-private theorem b12160 : covered 12160 12230 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b12160 : covered 12160 12230 := checked
 
-private theorem b12230 : covered 12230 12301 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b12230 : covered 12230 12301 := checked
 
-private theorem b12301 : covered 12301 12372 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b12301 : covered 12301 12372 := checked
 
-private theorem b12372 : covered 12372 12443 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b12372 : covered 12372 12443 := checked
 
-private theorem b12443 : covered 12443 12513 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b12443 : covered 12443 12513 := checked
 
-private theorem b12513 : covered 12513 12584 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b12513 : covered 12513 12584 := checked
 
-private theorem b12584 : covered 12584 12655 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b12584 : covered 12584 12655 := checked
 
-private theorem b12655 : covered 12655 12726 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b12655 : covered 12655 12726 := checked
 
-private theorem b12726 : covered 12726 12796 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b12726 : covered 12726 12796 := checked
 
-private theorem b12796 : covered 12796 12867 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b12796 : covered 12796 12867 := checked
 
-private theorem b12867 : covered 12867 12938 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b12867 : covered 12867 12938 := checked
 
-private theorem b12938 : covered 12938 13009 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b12938 : covered 12938 13009 := checked
 
-private theorem b13009 : covered 13009 13079 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b13009 : covered 13009 13079 := checked
 
-private theorem b13079 : covered 13079 13150 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b13079 : covered 13079 13150 := checked
 
-private theorem b13150 : covered 13150 13221 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b13150 : covered 13150 13221 := checked
 
-private theorem b13221 : covered 13221 13292 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b13221 : covered 13221 13292 := checked
 
-private theorem b13292 : covered 13292 13362 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b13292 : covered 13292 13362 := checked
 
-private theorem b13362 : covered 13362 13433 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b13362 : covered 13362 13433 := checked
 
-private theorem b13433 : covered 13433 13504 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b13433 : covered 13433 13504 := checked
 
-private theorem b13504 : covered 13504 13575 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b13504 : covered 13504 13575 := checked
 
-private theorem b13575 : covered 13575 13645 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b13575 : covered 13575 13645 := checked
 
-private theorem b13645 : covered 13645 13716 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b13645 : covered 13645 13716 := checked
 
-private theorem b13716 : covered 13716 13786 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b13716 : covered 13716 13786 := checked
 
-private theorem b13786 : covered 13786 13857 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b13786 : covered 13786 13857 := checked
 
-private theorem b13857 : covered 13857 13927 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b13857 : covered 13857 13927 := checked
 
-private theorem b13927 : covered 13927 13998 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b13927 : covered 13927 13998 := checked
 
-private theorem b13998 : covered 13998 14069 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b13998 : covered 13998 14069 := checked
 
-private theorem b14069 : covered 14069 14140 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b14069 : covered 14069 14140 := checked
 
-private theorem b14140 : covered 14140 14210 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b14140 : covered 14140 14210 := checked
 
-private theorem b14210 : covered 14210 14281 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b14210 : covered 14210 14281 := checked
 
-private theorem b14281 : covered 14281 14352 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b14281 : covered 14281 14352 := checked
 
-private theorem b14352 : covered 14352 14423 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b14352 : covered 14352 14423 := checked
 
-private theorem b14423 : covered 14423 14493 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b14423 : covered 14423 14493 := checked
 
-private theorem b14493 : covered 14493 14564 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b14493 : covered 14493 14564 := checked
 
-private theorem b14564 : covered 14564 14635 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b14564 : covered 14564 14635 := checked
 
-private theorem b14635 : covered 14635 14706 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b14635 : covered 14635 14706 := checked
 
-private theorem b14706 : covered 14706 14776 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b14706 : covered 14706 14776 := checked
 
-private theorem b14776 : covered 14776 14847 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b14776 : covered 14776 14847 := checked
 
-private theorem b14847 : covered 14847 14917 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b14847 : covered 14847 14917 := checked
 
-private theorem b14917 : covered 14917 14988 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b14917 : covered 14917 14988 := checked
 
-private theorem b14988 : covered 14988 15058 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b14988 : covered 14988 15058 := checked
 
-private theorem b15058 : covered 15058 15129 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b15058 : covered 15058 15129 := checked
 
-private theorem b15129 : covered 15129 15200 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b15129 : covered 15129 15200 := checked
 
-private theorem b15200 : covered 15200 15271 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b15200 : covered 15200 15271 := checked
 
-private theorem b15271 : covered 15271 15341 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b15271 : covered 15271 15341 := checked
 
-private theorem b15341 : covered 15341 15412 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b15341 : covered 15341 15412 := checked
 
-private theorem b15412 : covered 15412 15483 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b15412 : covered 15412 15483 := checked
 
-private theorem b15483 : covered 15483 15554 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b15483 : covered 15483 15554 := checked
 
-private theorem b15554 : covered 15554 15624 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b15554 : covered 15554 15624 := checked
 
-private theorem b15624 : covered 15624 15695 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b15624 : covered 15624 15695 := checked
 
-private theorem b15695 : covered 15695 15766 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b15695 : covered 15695 15766 := checked
 
-private theorem b15766 : covered 15766 15837 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b15766 : covered 15766 15837 := checked
 
-private theorem b15837 : covered 15837 15907 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b15837 : covered 15837 15907 := checked
 
-private theorem b15907 : covered 15907 15978 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b15907 : covered 15907 15978 := checked
 
-private theorem b15978 : covered 15978 16048 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b15978 : covered 15978 16048 := checked
 
-private theorem b16048 : covered 16048 16119 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b16048 : covered 16048 16119 := checked
 
-private theorem b16119 : covered 16119 16189 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b16119 : covered 16119 16189 := checked
 
-private theorem b16189 : covered 16189 16260 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b16189 : covered 16189 16260 := checked
 
-private theorem b16260 : covered 16260 16331 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b16260 : covered 16260 16331 := checked
 
-private theorem b16331 : covered 16331 16402 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b16331 : covered 16331 16402 := checked
 
-private theorem b16402 : covered 16402 16472 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b16402 : covered 16402 16472 := checked
 
-private theorem b16472 : covered 16472 16543 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b16472 : covered 16472 16543 := checked
 
-private theorem b16543 : covered 16543 16614 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b16543 : covered 16543 16614 := checked
 
-private theorem b16614 : covered 16614 16685 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b16614 : covered 16614 16685 := checked
 
-private theorem b16685 : covered 16685 16755 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b16685 : covered 16685 16755 := checked
 
-private theorem b16755 : covered 16755 16826 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b16755 : covered 16755 16826 := checked
 
-private theorem b16826 : covered 16826 16897 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b16826 : covered 16826 16897 := checked
 
-private theorem b16897 : covered 16897 16968 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b16897 : covered 16897 16968 := checked
 
-private theorem b16968 : covered 16968 17038 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b16968 : covered 16968 17038 := checked
 
-private theorem b17038 : covered 17038 17109 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b17038 : covered 17038 17109 := checked
 
-private theorem b17109 : covered 17109 17180 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b17109 : covered 17109 17180 := checked
 
-private theorem b17180 : covered 17180 17251 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b17180 : covered 17180 17251 := checked
 
-private theorem b17251 : covered 17251 17321 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b17251 : covered 17251 17321 := checked
 
-private theorem b17321 : covered 17321 17392 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b17321 : covered 17321 17392 := checked
 
-private theorem b17392 : covered 17392 17463 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b17392 : covered 17392 17463 := checked
 
-private theorem b17463 : covered 17463 17534 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b17463 : covered 17463 17534 := checked
 
-private theorem b17534 : covered 17534 17604 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b17534 : covered 17534 17604 := checked
 
-private theorem b17604 : covered 17604 17675 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b17604 : covered 17604 17675 := checked
 
-private theorem b17675 : covered 17675 17746 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b17675 : covered 17675 17746 := checked
 
-private theorem b17746 : covered 17746 17817 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b17746 : covered 17746 17817 := checked
 
-private theorem b17817 : covered 17817 17887 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b17817 : covered 17817 17887 := checked
 
-private theorem b17887 : covered 17887 17958 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b17887 : covered 17887 17958 := checked
 
-private theorem b17958 : covered 17958 18029 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b17958 : covered 17958 18029 := checked
 
-private theorem b18029 : covered 18029 18100 := checked (by apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> apply halve <;> unfold valid <;> decide +kernel)
+private theorem b18029 : covered 18029 18100 := checked
 
 set_option maxRecDepth 16000 in
 private theorem allrows : covered 0 18100 := (joinCoverage (joinCoverage (joinCoverage (joinCoverage (joinCoverage (joinCoverage (joinCoverage (joinCoverage b0 b70) (joinCoverage b141 b211)) (joinCoverage (joinCoverage b282 b352) (joinCoverage b423 b494))) (joinCoverage (joinCoverage (joinCoverage b565 b635) (joinCoverage b706 b777)) (joinCoverage (joinCoverage b848 b918) (joinCoverage b989 b1060)))) (joinCoverage (joinCoverage (joinCoverage (joinCoverage b1131 b1201) (joinCoverage b1272 b1342)) (joinCoverage (joinCoverage b1413 b1483) (joinCoverage b1554 b1625))) (joinCoverage (joinCoverage (joinCoverage b1696 b1766) (joinCoverage b1837 b1908)) (joinCoverage (joinCoverage b1979 b2049) (joinCoverage b2120 b2191))))) (joinCoverage (joinCoverage (joinCoverage (joinCoverage (joinCoverage b2262 b2332) (joinCoverage b2403 b2473)) (joinCoverage (joinCoverage b2544 b2614) (joinCoverage b2685 b2756))) (joinCoverage (joinCoverage (joinCoverage b2827 b2897) (joinCoverage b2968 b3039)) (joinCoverage (joinCoverage b3110 b3180) (joinCoverage b3251 b3322)))) (joinCoverage (joinCoverage (joinCoverage (joinCoverage b3393 b3463) (joinCoverage b3534 b3605)) (joinCoverage (joinCoverage b3676 b3746) (joinCoverage b3817 b3888))) (joinCoverage (joinCoverage (joinCoverage b3959 b4029) (joinCoverage b4100 b4171)) (joinCoverage (joinCoverage b4242 b4312) (joinCoverage b4383 b4454)))))) (joinCoverage (joinCoverage (joinCoverage (joinCoverage (joinCoverage (joinCoverage b4525 b4595) (joinCoverage b4666 b4736)) (joinCoverage (joinCoverage b4807 b4877) (joinCoverage b4948 b5019))) (joinCoverage (joinCoverage (joinCoverage b5090 b5160) (joinCoverage b5231 b5302)) (joinCoverage (joinCoverage b5373 b5443) (joinCoverage b5514 b5585)))) (joinCoverage (joinCoverage (joinCoverage (joinCoverage b5656 b5726) (joinCoverage b5797 b5867)) (joinCoverage (joinCoverage b5938 b6008) (joinCoverage b6079 b6150))) (joinCoverage (joinCoverage (joinCoverage b6221 b6291) (joinCoverage b6362 b6433)) (joinCoverage (joinCoverage b6504 b6574) (joinCoverage b6645 b6716))))) (joinCoverage (joinCoverage (joinCoverage (joinCoverage (joinCoverage b6787 b6857) (joinCoverage b6928 b6998)) (joinCoverage (joinCoverage b7069 b7139) (joinCoverage b7210 b7281))) (joinCoverage (joinCoverage (joinCoverage b7352 b7422) (joinCoverage b7493 b7564)) (joinCoverage (joinCoverage b7635 b7705) (joinCoverage b7776 b7847)))) (joinCoverage (joinCoverage (joinCoverage (joinCoverage b7918 b7988) (joinCoverage b8059 b8130)) (joinCoverage (joinCoverage b8201 b8271) (joinCoverage b8342 b8413))) (joinCoverage (joinCoverage (joinCoverage b8484 b8554) (joinCoverage b8625 b8696)) (joinCoverage (joinCoverage b8767 b8837) (joinCoverage b8908 b8979))))))) (joinCoverage (joinCoverage (joinCoverage (joinCoverage (joinCoverage (joinCoverage (joinCoverage b9050 b9120) (joinCoverage b9191 b9261)) (joinCoverage (joinCoverage b9332 b9402) (joinCoverage b9473 b9544))) (joinCoverage (joinCoverage (joinCoverage b9615 b9685) (joinCoverage b9756 b9827)) (joinCoverage (joinCoverage b9898 b9968) (joinCoverage b10039 b10110)))) (joinCoverage (joinCoverage (joinCoverage (joinCoverage b10181 b10251) (joinCoverage b10322 b10392)) (joinCoverage (joinCoverage b10463 b10533) (joinCoverage b10604 b10675))) (joinCoverage (joinCoverage (joinCoverage b10746 b10816) (joinCoverage b10887 b10958)) (joinCoverage (joinCoverage b11029 b11099) (joinCoverage b11170 b11241))))) (joinCoverage (joinCoverage (joinCoverage (joinCoverage (joinCoverage b11312 b11382) (joinCoverage b11453 b11523)) (joinCoverage (joinCoverage b11594 b11664) (joinCoverage b11735 b11806))) (joinCoverage (joinCoverage (joinCoverage b11877 b11947) (joinCoverage b12018 b12089)) (joinCoverage (joinCoverage b12160 b12230) (joinCoverage b12301 b12372)))) (joinCoverage (joinCoverage (joinCoverage (joinCoverage b12443 b12513) (joinCoverage b12584 b12655)) (joinCoverage (joinCoverage b12726 b12796) (joinCoverage b12867 b12938))) (joinCoverage (joinCoverage (joinCoverage b13009 b13079) (joinCoverage b13150 b13221)) (joinCoverage (joinCoverage b13292 b13362) (joinCoverage b13433 b13504)))))) (joinCoverage (joinCoverage (joinCoverage (joinCoverage (joinCoverage (joinCoverage b13575 b13645) (joinCoverage b13716 b13786)) (joinCoverage (joinCoverage b13857 b13927) (joinCoverage b13998 b14069))) (joinCoverage (joinCoverage (joinCoverage b14140 b14210) (joinCoverage b14281 b14352)) (joinCoverage (joinCoverage b14423 b14493) (joinCoverage b14564 b14635)))) (joinCoverage (joinCoverage (joinCoverage (joinCoverage b14706 b14776) (joinCoverage b14847 b14917)) (joinCoverage (joinCoverage b14988 b15058) (joinCoverage b15129 b15200))) (joinCoverage (joinCoverage (joinCoverage b15271 b15341) (joinCoverage b15412 b15483)) (joinCoverage (joinCoverage b15554 b15624) (joinCoverage b15695 b15766))))) (joinCoverage (joinCoverage (joinCoverage (joinCoverage (joinCoverage b15837 b15907) (joinCoverage b15978 b16048)) (joinCoverage (joinCoverage b16119 b16189) (joinCoverage b16260 b16331))) (joinCoverage (joinCoverage (joinCoverage b16402 b16472) (joinCoverage b16543 b16614)) (joinCoverage (joinCoverage b16685 b16755) (joinCoverage b16826 b16897)))) (joinCoverage (joinCoverage (joinCoverage (joinCoverage b16968 b17038) (joinCoverage b17109 b17180)) (joinCoverage (joinCoverage b17251 b17321) (joinCoverage b17392 b17463))) (joinCoverage (joinCoverage (joinCoverage b17534 b17604) (joinCoverage b17675 b17746)) (joinCoverage (joinCoverage b17817 b17887) (joinCoverage b17958 b18029))))))))

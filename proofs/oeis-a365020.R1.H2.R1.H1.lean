@@ -1,4 +1,8 @@
 import OMAReductions.R_oeis_a365020_R1_H2_R1
+set_option maxHeartbeats 30000000 in
+section
+set_option maxRecDepth 20000 in
+section
 
 namespace FifthPowerExclusion
 
@@ -3090,8 +3094,6 @@ private def pairEnd (s : ℕ) : Bool :=
                     else
                       s == 5079831032 || s == 5242309533 || s == 5413568314
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem pairEnd_sound : ∀ a b : Fin 77,
     pairEnd ((a.val + 1)^5 + (b.val + 1)^5) = true := by
   decide +kernel
@@ -3234,163 +3236,99 @@ private theorem passes_of_heads (k : ℕ) (hk : k < 78)
   have hlt : x < k := by omega
   exact h ⟨x, hlt.trans hk⟩ ⟨hx, hlt, hlo, hhi⟩
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check0 : ∀ i : Fin 6, passes (0 + i.val) := by
   exact fun i => by fin_cases i <;> unfold passes <;> decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check6 : ∀ i : Fin 6, passes (6 + i.val) := by
   exact fun i => by fin_cases i <;> unfold passes <;> decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check12 : ∀ i : Fin 6, passes (12 + i.val) := by
   exact fun i => by fin_cases i <;> unfold passes <;> decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check18 : ∀ i : Fin 6, passes (18 + i.val) := by
   exact fun i => by fin_cases i <;> unfold passes <;> decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check24 : ∀ i : Fin 6, passes (24 + i.val) := by
   exact fun i => by fin_cases i <;> unfold passes <;> decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check30 : ∀ i : Fin 6, passes (30 + i.val) := by
   exact fun i => by fin_cases i <;> unfold passes <;> decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check36 : ∀ i : Fin 6, passes (36 + i.val) := by
   exact fun i => by fin_cases i <;> unfold passes <;> decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check42 : ∀ i : Fin 6, passes (42 + i.val) := by
   exact fun i => by fin_cases i <;> unfold passes <;> decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check48 : ∀ i : Fin 6, passes (48 + i.val) := by
   exact fun i => by fin_cases i <;> unfold passes <;> decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check54 : ∀ i : Fin 6, passes (54 + i.val) := by
   exact fun i => by fin_cases i <;> unfold passes <;> decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check60 : ∀ i : Fin 5, passes (60 + i.val) := by
   exact fun i => by fin_cases i <;> unfold passes <;> decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check65_45 : reachable 6 45 (65^5-45^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check65_46 : reachable 6 46 (65^5-46^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check65_47 : reachable 6 47 (65^5-47^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check65_48 : reachable 6 48 (65^5-48^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check65_49 : reachable 6 49 (65^5-49^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check65_50 : reachable 6 50 (65^5-50^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check65_51 : reachable 6 51 (65^5-51^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check65_52 : reachable 6 52 (65^5-52^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check65_53 : reachable 6 53 (65^5-53^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check65_54 : reachable 6 54 (65^5-54^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check65_55 : reachable 6 55 (65^5-55^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check65_56 : reachable 6 56 (65^5-56^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check65_57 : reachable 6 57 (65^5-57^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check65_58 : reachable 6 58 (65^5-58^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check65_59 : reachable 6 59 (65^5-59^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check65_60 : reachable 6 60 (65^5-60^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check65_61 : reachable 6 61 (65^5-61^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check65_62 : reachable 6 62 (65^5-62^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check65_63 : reachable 6 63 (65^5-63^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check65_64 : reachable 6 64 (65^5-64^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check65 : passes 65 := by
   apply passes_of_heads 65 (by decide)
   intro x hx
@@ -3422,113 +3360,69 @@ private theorem check65 : passes 65 := by
     · simpa only [he] using check65_63
     · simpa only [he] using check65_64
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check66_45 : reachable 6 45 (66^5-45^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check66_46 : reachable 6 46 (66^5-46^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check66_47 : reachable 6 47 (66^5-47^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check66_48 : reachable 6 48 (66^5-48^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check66_49 : reachable 6 49 (66^5-49^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check66_50 : reachable 6 50 (66^5-50^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check66_51 : reachable 6 51 (66^5-51^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check66_52 : reachable 6 52 (66^5-52^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check66_53 : reachable 6 53 (66^5-53^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check66_54 : reachable 6 54 (66^5-54^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check66_55 : reachable 6 55 (66^5-55^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check66_56 : reachable 6 56 (66^5-56^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check66_57 : reachable 6 57 (66^5-57^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check66_58 : reachable 6 58 (66^5-58^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check66_59 : reachable 6 59 (66^5-59^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check66_60 : reachable 6 60 (66^5-60^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check66_61 : reachable 6 61 (66^5-61^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check66_62 : reachable 6 62 (66^5-62^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check66_63 : reachable 6 63 (66^5-63^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check66_64 : reachable 6 64 (66^5-64^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check66_65 : reachable 6 65 (66^5-65^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check66 : passes 66 := by
   apply passes_of_heads 66 (by decide)
   intro x hx
@@ -3561,128 +3455,78 @@ private theorem check66 : passes 66 := by
     · simpa only [he] using check66_64
     · simpa only [he] using check66_65
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check77_53 : reachable 6 53 (77^5-53^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check77_54 : reachable 6 54 (77^5-54^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check77_55 : reachable 6 55 (77^5-55^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check77_56 : reachable 6 56 (77^5-56^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check77_57 : reachable 6 57 (77^5-57^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check77_58 : reachable 6 58 (77^5-58^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check77_59 : reachable 6 59 (77^5-59^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check77_60 : reachable 6 60 (77^5-60^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check77_61 : reachable 6 61 (77^5-61^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check77_62 : reachable 6 62 (77^5-62^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check77_63 : reachable 6 63 (77^5-63^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check77_64 : reachable 6 64 (77^5-64^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check77_65 : reachable 6 65 (77^5-65^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check77_66 : reachable 6 66 (77^5-66^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check77_67 : reachable 6 67 (77^5-67^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check77_68 : reachable 6 68 (77^5-68^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check77_69 : reachable 6 69 (77^5-69^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check77_70 : reachable 6 70 (77^5-70^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check77_71 : reachable 6 71 (77^5-71^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check77_72 : reachable 6 72 (77^5-72^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check77_73 : reachable 6 73 (77^5-73^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check77_74 : reachable 6 74 (77^5-74^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check77_75 : reachable 6 75 (77^5-75^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check77_76 : reachable 6 76 (77^5-76^5) = false := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 30000000 in
 private theorem check77 : passes 77 := by
   apply passes_of_heads 77 (by decide)
   intro x hx

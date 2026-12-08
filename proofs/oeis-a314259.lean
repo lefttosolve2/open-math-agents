@@ -58,22 +58,8 @@ def pot (v : V) (i : Fin 12) : ℤ := Ac i * v.1 + Bc i * v.2.1 + Cc v.2.2 i
 /-- The largest facet potential at v. -/
 def F (v : V) : ℤ := max (max (max (max (max (max (max (max (max (max (max (pot v 0) (pot v 1)) (pot v 2)) (pot v 3)) (pot v 4)) (pot v 5)) (pot v 6)) (pot v 7)) (pot v 8)) (pot v 9)) (pot v 10)) (pot v 11)
 
-theorem le_F0 (v : V) : pot v 0 ≤ F v := le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_refl _)))))))))))
-theorem le_F1 (v : V) : pot v 1 ≤ F v := le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_right _ _))))))))))
-theorem le_F2 (v : V) : pot v 2 ≤ F v := le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_right _ _)))))))))
-theorem le_F3 (v : V) : pot v 3 ≤ F v := le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_right _ _))))))))
-theorem le_F4 (v : V) : pot v 4 ≤ F v := le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_right _ _)))))))
-theorem le_F5 (v : V) : pot v 5 ≤ F v := le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_right _ _))))))
-theorem le_F6 (v : V) : pot v 6 ≤ F v := le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_right _ _)))))
-theorem le_F7 (v : V) : pot v 7 ≤ F v := le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_right _ _))))
-theorem le_F8 (v : V) : pot v 8 ≤ F v := le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_right _ _)))
-theorem le_F9 (v : V) : pot v 9 ≤ F v := le_max_of_le_left (le_max_of_le_left (le_max_right _ _))
-theorem le_F10 (v : V) : pot v 10 ≤ F v := le_max_of_le_left (le_max_right _ _)
-theorem le_F11 (v : V) : pot v 11 ≤ F v := le_max_right _ _
-
 theorem le_F (v : V) (i : Fin 12) : pot v i ≤ F v := by
-  fin_cases i
-  exacts [le_F0 v, le_F1 v, le_F2 v, le_F3 v, le_F4 v, le_F5 v, le_F6 v, le_F7 v, le_F8 v, le_F9 v, le_F10 v, le_F11 v]
+  fin_cases i <;> simp only [F, le_max_iff, le_refl, or_true, true_or, Fin.reduceFinMk]
 
 theorem F_le (v : V) (t : ℤ) (h0 : pot v 0 ≤ t) (h1 : pot v 1 ≤ t) (h2 : pot v 2 ≤ t) (h3 : pot v 3 ≤ t) (h4 : pot v 4 ≤ t) (h5 : pot v 5 ≤ t) (h6 : pot v 6 ≤ t) (h7 : pot v 7 ≤ t) (h8 : pot v 8 ≤ t) (h9 : pot v 9 ≤ t) (h10 : pot v 10 ≤ t) (h11 : pot v 11 ≤ t) : F v ≤ t :=
   max_le (max_le (max_le (max_le (max_le (max_le (max_le (max_le (max_le (max_le (max_le ((h0)) h1) h2) h3) h4) h5) h6) h7) h8) h9) h10) h11
@@ -663,7 +649,6 @@ theorem dist_eq (v : V) : OMA.S_oeis_a314259.G.dist OMA.S_oeis_a314259.v0 v = (F
     show (F w).toNat + 1 = (F v).toNat
     omega
 
-
 namespace Count
 
 /-- Field k of the B-bit fields packed in T. -/
@@ -781,20 +766,14 @@ def beN (k : ℕ) : ℤ := (beV k : ℤ) - 2
 
 def be (i : Fin 12) : ℤ := beN i.val
 
-def primK : PLift (∀ i : Fin 12, Ac i = gc i * Ap i ∧ Bc i = gc i * Bp i ∧ 0 < gc i ∧ al i * Ap i + be i * Bp i = 1) :=
-  ⟨by decide +kernel⟩
-
-theorem prim : ∀ i : Fin 12, Ac i = gc i * Ap i ∧ Bc i = gc i * Bp i ∧ 0 < gc i ∧ al i * Ap i + be i * Bp i = 1 := primK.down
+theorem prim : ∀ i : Fin 12, Ac i = gc i * Ap i ∧ Bc i = gc i * Bp i ∧ 0 < gc i ∧ al i * Ap i + be i * Bp i = 1 := by decide +kernel
 
 /-- Potential j changes by Dm i j along the line of facet i, per lattice step. -/
 def Dm (i j : Fin 12) : ℤ := Ac j * Bp i - Bc j * Ap i
 
 def ka (i j : Fin 12) : ℤ := Ac j * al i + Bc j * be i
 
-def orientK : PLift (∀ i : Fin 12, 0 < Dm i (i - 1) ∧ Dm i (i + 1) < 0) :=
-  ⟨by decide +kernel⟩
-
-theorem orient : ∀ i : Fin 12, 0 < Dm i (i - 1) ∧ Dm i (i + 1) < 0 := orientK.down
+theorem orient : ∀ i : Fin 12, 0 < Dm i (i - 1) ∧ Dm i (i + 1) < 0 := by decide +kernel
 
 /-- The point with parameter u on the line Ap i x + Bp i y = c, in class s. -/
 def par (s : Fin 18) (i : Fin 12) (c u : ℤ) : V :=
@@ -893,15 +872,9 @@ def ehV (k : ℕ) : ℕ := ctabN 4094 1 k
 
 def ekV (k : ℕ) : ℕ := ctabN 2048 1 k
 
-def fin_prevK : PLift (∀ i : Fin 12, (i - 1).val = prevF i.val ∧ (if i - 1 < i then (1 : ℤ) else 0) = (ehV i.val : ℤ)) :=
-  ⟨by decide +kernel⟩
+theorem fin_prev : ∀ i : Fin 12, (i - 1).val = prevF i.val ∧ (if i - 1 < i then (1 : ℤ) else 0) = (ehV i.val : ℤ) := by decide +kernel
 
-theorem fin_prev : ∀ i : Fin 12, (i - 1).val = prevF i.val ∧ (if i - 1 < i then (1 : ℤ) else 0) = (ehV i.val : ℤ) := fin_prevK.down
-
-def fin_nextK : PLift (∀ i : Fin 12, (i + 1).val = nextF i.val ∧ (if i + 1 < i then (1 : ℤ) else 0) = (ekV i.val : ℤ)) :=
-  ⟨by decide +kernel⟩
-
-theorem fin_next : ∀ i : Fin 12, (i + 1).val = nextF i.val ∧ (if i + 1 < i then (1 : ℤ) else 0) = (ekV i.val : ℤ) := fin_nextK.down
+theorem fin_next : ∀ i : Fin 12, (i + 1).val = nextF i.val ∧ (if i + 1 < i then (1 : ℤ) else 0) = (ekV i.val : ℤ) := by decide +kernel
 
 /-! The Farkas multipliers (cf1, cf2, cf3, cf0) of the facet pair (i, j): cf1 times
 (pot_(i-1) ≤ pot_i - [i-1 < i]) plus cf2 times (pot_(i+1) ≤ pot_i - [i+1 < i]) plus cf3 times
@@ -1122,16 +1095,10 @@ noncomputable def Bx (n : ℤ) : Finset V :=
 
 /-! Weighted pairs of facets whose gradients add up to a multiple of an axis direction. -/
 
-def box_pairsK : PLift (0 * Ac 0 + 1 * Ac 0 = 4 ∧ 0 * Bc 0 + 1 * Bc 0 = 0 ∧
-    0 * Ac 0 + 1 * Ac 6 = (-4) ∧ 0 * Bc 0 + 1 * Bc 6 = 0 ∧
-    0 * Ac 0 + 1 * Ac 4 = 0 ∧ 0 * Bc 0 + 1 * Bc 4 = 4 ∧
-    0 * Ac 0 + 1 * Ac 10 = 0 ∧ 0 * Bc 0 + 1 * Bc 10 = (-4)) :=
-  ⟨by decide +kernel⟩
-
 theorem box_pairs : 0 * Ac 0 + 1 * Ac 0 = 4 ∧ 0 * Bc 0 + 1 * Bc 0 = 0 ∧
     0 * Ac 0 + 1 * Ac 6 = (-4) ∧ 0 * Bc 0 + 1 * Bc 6 = 0 ∧
     0 * Ac 0 + 1 * Ac 4 = 0 ∧ 0 * Bc 0 + 1 * Bc 4 = 4 ∧
-    0 * Ac 0 + 1 * Ac 10 = 0 ∧ 0 * Bc 0 + 1 * Bc 10 = (-4) := box_pairsK.down
+    0 * Ac 0 + 1 * Ac 10 = 0 ∧ 0 * Bc 0 + 1 * Bc 10 = (-4) := by decide +kernel
 
 theorem coord_le (x y : ℤ) (s : Fin 18) :
     4 * x ≤ 1 * F (x, y, s) + 7 ∧
@@ -1269,10 +1236,7 @@ def mkN (k : ℕ) : ℤ := (mkV k : ℤ) - 3
 
 def mk (i : Fin 12) : ℤ := mkN i.val
 
-def shift_okK : PLift (∀ i : Fin 12, (24 : ℤ) = gc i * Lq i ∧ 24 - ka i (i - 1) * Lq i = Dm i (i - 1) * mh i ∧ 24 - ka i (i + 1) * Lq i = (-Dm i (i + 1)) * mk i) :=
-  ⟨by decide +kernel⟩
-
-theorem shift_ok : ∀ i : Fin 12, (24 : ℤ) = gc i * Lq i ∧ 24 - ka i (i - 1) * Lq i = Dm i (i - 1) * mh i ∧ 24 - ka i (i + 1) * Lq i = (-Dm i (i + 1)) * mk i := shift_okK.down
+theorem shift_ok : ∀ i : Fin 12, (24 : ℤ) = gc i * Lq i ∧ 24 - ka i (i - 1) * Lq i = Dm i (i - 1) * mh i ∧ 24 - ka i (i + 1) * Lq i = (-Dm i (i + 1)) * mk i := by decide +kernel
 
 theorem inner_shift (s : Fin 18) (i : Fin 12) (n : ℤ) :
     inner s i (n + 24) = inner s i n + (if (n - Cc s i) % gc i = 0 then mh i + mk i else 0) := by
@@ -1338,10 +1302,7 @@ def dh (i : Fin 12) : ℤ := dhV i.val
 
 def dk (i : Fin 12) : ℤ := dkV i.val
 
-def tab_facetK : PLift (∀ i : Fin 12, uh i = gc i - ka i (i - 1) ∧ dh i = Dm i (i - 1) ∧ uk i = gc i - ka i (i + 1) ∧ dk i = -Dm i (i + 1) ∧ (mhkV i.val : ℤ) = mh i + mk i) :=
-  ⟨by decide +kernel⟩
-
-theorem tab_facet : ∀ i : Fin 12, uh i = gc i - ka i (i - 1) ∧ dh i = Dm i (i - 1) ∧ uk i = gc i - ka i (i + 1) ∧ dk i = -Dm i (i + 1) ∧ (mhkV i.val : ℤ) = mh i + mk i := tab_facetK.down
+theorem tab_facet : ∀ i : Fin 12, uh i = gc i - ka i (i - 1) ∧ dh i = Dm i (i - 1) ∧ uk i = gc i - ka i (i + 1) ∧ dk i = -Dm i (i + 1) ∧ (mhkV i.val : ℤ) = mh i + mk i := by decide +kernel
 
 def PP (s i : ℕ) : ℕ := ctabN 129979513060681540208144639730454321118534109578595024059907894678326815605947254008792468290128636475645387240382115296690971170 2 (Nat.add i (Nat.mul 12 s))
 
@@ -1365,10 +1326,7 @@ noncomputable def pieceOK : Bool :=
     Nat.beq (Nat.add (Nat.add (Nat.add (Nat.add (AK s i) (Nat.mul (ukMV i) (QQ s i))) (CW s (nextF i))) (ekV i)) (Nat.mul (ukMV i) (LqV i)))
       (Nat.add (Nat.add (Nat.mul (ukPV i) (QQ s i)) (CW s i)) (Nat.mul (dkV i) (WK s i)))
 
-def pieceOK_eqK : PLift (pieceOK = true) :=
-  ⟨by decide +kernel⟩
-
-theorem pieceOK_eq : pieceOK = true := pieceOK_eqK.down
+theorem pieceOK_eq : pieceOK = true := by decide +kernel
 
 theorem piece_facts (s : Fin 18) (i : Fin 12) :
     PP s.val i.val < gcV i.val ∧
@@ -1756,10 +1714,7 @@ theorem a_eq_b (n : ℕ) : OMA.S_oeis_a314259.a n = b n := by
     rw [S_eq_b n h] at h1
     exact_mod_cast h1
 
-def drec_baseK : PLift (∀ t : ℕ, t < 24 → dv (t + 14) + 2 * dv (t + 12) + 2 * dv (t + 10) + 3 * dv (t + 8) + 3 * dv (t + 6) + 2 * dv (t + 4) + 2 * dv (t + 2) + dv (t + 0) = 2 * dv (t + 13) + 2 * dv (t + 11) + 2 * dv (t + 9) + 4 * dv (t + 7) + 2 * dv (t + 5) + 2 * dv (t + 3) + 2 * dv (t + 1)) :=
-  ⟨by decide +kernel⟩
-
-theorem drec_base : ∀ t : ℕ, t < 24 → dv (t + 14) + 2 * dv (t + 12) + 2 * dv (t + 10) + 3 * dv (t + 8) + 3 * dv (t + 6) + 2 * dv (t + 4) + 2 * dv (t + 2) + dv (t + 0) = 2 * dv (t + 13) + 2 * dv (t + 11) + 2 * dv (t + 9) + 4 * dv (t + 7) + 2 * dv (t + 5) + 2 * dv (t + 3) + 2 * dv (t + 1) := drec_baseK.down
+theorem drec_base : ∀ t : ℕ, t < 24 → dv (t + 14) + 2 * dv (t + 12) + 2 * dv (t + 10) + 3 * dv (t + 8) + 3 * dv (t + 6) + 2 * dv (t + 4) + 2 * dv (t + 2) + dv (t + 0) = 2 * dv (t + 13) + 2 * dv (t + 11) + 2 * dv (t + 9) + 4 * dv (t + 7) + 2 * dv (t + 5) + 2 * dv (t + 3) + 2 * dv (t + 1) := by decide +kernel
 
 theorem drec (t : ℕ) : (dv (t + 14) : ℤ) = 2 * (dv (t + 13) : ℤ) - 2 * (dv (t + 12) : ℤ) + 2 * (dv (t + 11) : ℤ) - 2 * (dv (t + 10) : ℤ) + 2 * (dv (t + 9) : ℤ) - 3 * (dv (t + 8) : ℤ) + 4 * (dv (t + 7) : ℤ) - 3 * (dv (t + 6) : ℤ) + 2 * (dv (t + 5) : ℤ) - 2 * (dv (t + 4) : ℤ) + 2 * (dv (t + 3) : ℤ) - 2 * (dv (t + 2) : ℤ) + 2 * (dv (t + 1) : ℤ) - (dv (t + 0) : ℤ) := by
   have e : ∀ o : ℕ, dv (t + o) = dv (t % 24 + o) := fun o => by
@@ -1769,90 +1724,24 @@ theorem drec (t : ℕ) : (dv (t + 14) : ℤ) = 2 * (dv (t + 13) : ℤ) - 2 * (dv
   push_cast at h
   linarith
 
-def recur_baseK : PLift (∀ q : ℕ, q < 24 → b (q + 15) + 2 * b (q + 13) + 2 * b (q + 11) + 3 * b (q + 9) + 3 * b (q + 7) + 2 * b (q + 5) + 2 * b (q + 3) + b (q + 1) = 2 * b (q + 14) + 2 * b (q + 12) + 2 * b (q + 10) + 4 * b (q + 8) + 2 * b (q + 6) + 2 * b (q + 4) + 2 * b (q + 2)) :=
-  ⟨by decide +kernel⟩
-
-theorem recur_base : ∀ q : ℕ, q < 24 → b (q + 15) + 2 * b (q + 13) + 2 * b (q + 11) + 3 * b (q + 9) + 3 * b (q + 7) + 2 * b (q + 5) + 2 * b (q + 3) + b (q + 1) = 2 * b (q + 14) + 2 * b (q + 12) + 2 * b (q + 10) + 4 * b (q + 8) + 2 * b (q + 6) + 2 * b (q + 4) + 2 * b (q + 2) := recur_baseK.down
+theorem recur_base : ∀ q : ℕ, q < 24 → b (q + 15) + 2 * b (q + 13) + 2 * b (q + 11) + 3 * b (q + 9) + 3 * b (q + 7) + 2 * b (q + 5) + 2 * b (q + 3) + b (q + 1) = 2 * b (q + 14) + 2 * b (q + 12) + 2 * b (q + 10) + 4 * b (q + 8) + 2 * b (q + 6) + 2 * b (q + 4) + 2 * b (q + 2) := by decide +kernel
 
 theorem b_recur (q : ℕ) : (b (q + 15) : ℤ) = 2 * b (q + 14) - 2 * b (q + 13) + 2 * b (q + 12) - 2 * b (q + 11) + 2 * b (q + 10) - 3 * b (q + 9) + 4 * b (q + 8) - 3 * b (q + 7) + 2 * b (q + 6) - 2 * b (q + 5) + 2 * b (q + 4) - 2 * b (q + 3) + 2 * b (q + 2) - b (q + 1) := by
   induction q using Nat.strong_induction_on with
   | _ q ih =>
     rcases (show q < 24 ∨ 24 ≤ q by omega) with hq | hq
-    · have h := congrArg (Nat.cast : ℕ → ℤ) (recur_base q hq)
-      push_cast at h
-      linarith
+    · have := recur_base q hq; omega
     · obtain ⟨v, rfl⟩ : ∃ v, q = v + 24 := ⟨q - 24, by omega⟩
       have h0 : (b (v + 15) : ℤ) = 2 * b (v + 14) - 2 * b (v + 13) + 2 * b (v + 12) - 2 * b (v + 11) + 2 * b (v + 10) - 3 * b (v + 9) + 4 * b (v + 8) - 3 * b (v + 7) + 2 * b (v + 6) - 2 * b (v + 5) + 2 * b (v + 4) - 2 * b (v + 3) + 2 * b (v + 2) - b (v + 1) := ih (v + 0) (by omega)
       have hd := drec v
-      have s1 : (b (v + 25) : ℤ) = b (v + 1) + dv (v + 0) := by
-        have h := b_step (v + 1) (by omega)
-        rw [show v + 1 + 24 = v + 25 by omega, show v + 1 - 1 = v + 0 by omega] at h
-        exact_mod_cast h
-      have s2 : (b (v + 26) : ℤ) = b (v + 2) + dv (v + 1) := by
-        have h := b_step (v + 2) (by omega)
-        rw [show v + 2 + 24 = v + 26 by omega, show v + 2 - 1 = v + 1 by omega] at h
-        exact_mod_cast h
-      have s3 : (b (v + 27) : ℤ) = b (v + 3) + dv (v + 2) := by
-        have h := b_step (v + 3) (by omega)
-        rw [show v + 3 + 24 = v + 27 by omega, show v + 3 - 1 = v + 2 by omega] at h
-        exact_mod_cast h
-      have s4 : (b (v + 28) : ℤ) = b (v + 4) + dv (v + 3) := by
-        have h := b_step (v + 4) (by omega)
-        rw [show v + 4 + 24 = v + 28 by omega, show v + 4 - 1 = v + 3 by omega] at h
-        exact_mod_cast h
-      have s5 : (b (v + 29) : ℤ) = b (v + 5) + dv (v + 4) := by
-        have h := b_step (v + 5) (by omega)
-        rw [show v + 5 + 24 = v + 29 by omega, show v + 5 - 1 = v + 4 by omega] at h
-        exact_mod_cast h
-      have s6 : (b (v + 30) : ℤ) = b (v + 6) + dv (v + 5) := by
-        have h := b_step (v + 6) (by omega)
-        rw [show v + 6 + 24 = v + 30 by omega, show v + 6 - 1 = v + 5 by omega] at h
-        exact_mod_cast h
-      have s7 : (b (v + 31) : ℤ) = b (v + 7) + dv (v + 6) := by
-        have h := b_step (v + 7) (by omega)
-        rw [show v + 7 + 24 = v + 31 by omega, show v + 7 - 1 = v + 6 by omega] at h
-        exact_mod_cast h
-      have s8 : (b (v + 32) : ℤ) = b (v + 8) + dv (v + 7) := by
-        have h := b_step (v + 8) (by omega)
-        rw [show v + 8 + 24 = v + 32 by omega, show v + 8 - 1 = v + 7 by omega] at h
-        exact_mod_cast h
-      have s9 : (b (v + 33) : ℤ) = b (v + 9) + dv (v + 8) := by
-        have h := b_step (v + 9) (by omega)
-        rw [show v + 9 + 24 = v + 33 by omega, show v + 9 - 1 = v + 8 by omega] at h
-        exact_mod_cast h
-      have s10 : (b (v + 34) : ℤ) = b (v + 10) + dv (v + 9) := by
-        have h := b_step (v + 10) (by omega)
-        rw [show v + 10 + 24 = v + 34 by omega, show v + 10 - 1 = v + 9 by omega] at h
-        exact_mod_cast h
-      have s11 : (b (v + 35) : ℤ) = b (v + 11) + dv (v + 10) := by
-        have h := b_step (v + 11) (by omega)
-        rw [show v + 11 + 24 = v + 35 by omega, show v + 11 - 1 = v + 10 by omega] at h
-        exact_mod_cast h
-      have s12 : (b (v + 36) : ℤ) = b (v + 12) + dv (v + 11) := by
-        have h := b_step (v + 12) (by omega)
-        rw [show v + 12 + 24 = v + 36 by omega, show v + 12 - 1 = v + 11 by omega] at h
-        exact_mod_cast h
-      have s13 : (b (v + 37) : ℤ) = b (v + 13) + dv (v + 12) := by
-        have h := b_step (v + 13) (by omega)
-        rw [show v + 13 + 24 = v + 37 by omega, show v + 13 - 1 = v + 12 by omega] at h
-        exact_mod_cast h
-      have s14 : (b (v + 38) : ℤ) = b (v + 14) + dv (v + 13) := by
-        have h := b_step (v + 14) (by omega)
-        rw [show v + 14 + 24 = v + 38 by omega, show v + 14 - 1 = v + 13 by omega] at h
-        exact_mod_cast h
-      have s15 : (b (v + 39) : ℤ) = b (v + 15) + dv (v + 14) := by
-        have h := b_step (v + 15) (by omega)
-        rw [show v + 15 + 24 = v + 39 by omega, show v + 15 - 1 = v + 14 by omega] at h
-        exact_mod_cast h
-      show (b (v + 39) : ℤ) = 2 * b (v + 38) - 2 * b (v + 37) + 2 * b (v + 36) - 2 * b (v + 35) + 2 * b (v + 34) - 3 * b (v + 33) + 4 * b (v + 32) - 3 * b (v + 31) + 2 * b (v + 30) - 2 * b (v + 29) + 2 * b (v + 28) - 2 * b (v + 27) + 2 * b (v + 26) - b (v + 25)
-      linear_combination s15 - (2) * s14 - (-2) * s13 - (2) * s12 - (-2) * s11 - (2) * s10 - (-3) * s9 - (4) * s8 - (-3) * s7 - (2) * s6 - (-2) * s5 - (2) * s4 - (-2) * s3 - (2) * s2 - (-1) * s1 + h0 + hd
+      have s : ∀ k, (b (v + k + 1 + 24) : ℤ) = b (v + k + 1) + dv (v + k) := fun k => by
+        rw [b_step (v + k + 1) (by omega)]; simp
+      linear_combination (norm := ring_nf) s 14 - 2 * s 13 + 2 * s 12 - 2 * s 11 + 2 * s 10 - 2 * s 9 + 3 * s 8 - 4 * s 7 + 3 * s 6 - 2 * s 5 + 2 * s 4 - 2 * s 3 + 2 * s 2 - 2 * s 1 + s 0 + h0 + hd
 
 theorem recur : ∀ n : ℕ, 14 < n → (OMA.S_oeis_a314259.a n : ℤ) = 2 * OMA.S_oeis_a314259.a (n - 1) - 2 * OMA.S_oeis_a314259.a (n - 2) + 2 * OMA.S_oeis_a314259.a (n - 3) - 2 * OMA.S_oeis_a314259.a (n - 4) + 2 * OMA.S_oeis_a314259.a (n - 5) - 3 * OMA.S_oeis_a314259.a (n - 6) + 4 * OMA.S_oeis_a314259.a (n - 7) - 3 * OMA.S_oeis_a314259.a (n - 8) + 2 * OMA.S_oeis_a314259.a (n - 9) - 2 * OMA.S_oeis_a314259.a (n - 10) + 2 * OMA.S_oeis_a314259.a (n - 11) - 2 * OMA.S_oeis_a314259.a (n - 12) + 2 * OMA.S_oeis_a314259.a (n - 13) - OMA.S_oeis_a314259.a (n - 14) := by
   intro n hn
   obtain ⟨q, rfl⟩ : ∃ q, n = q + 15 := ⟨n - 15, by omega⟩
-  rw [show q + 15 - 1 = q + 14 by omega, show q + 15 - 2 = q + 13 by omega, show q + 15 - 3 = q + 12 by omega, show q + 15 - 4 = q + 11 by omega, show q + 15 - 5 = q + 10 by omega, show q + 15 - 6 = q + 9 by omega, show q + 15 - 7 = q + 8 by omega, show q + 15 - 8 = q + 7 by omega, show q + 15 - 9 = q + 6 by omega, show q + 15 - 10 = q + 5 by omega, show q + 15 - 11 = q + 4 by omega, show q + 15 - 12 = q + 3 by omega, show q + 15 - 13 = q + 2 by omega, show q + 15 - 14 = q + 1 by omega]
-  simp only [a_eq_b]
-  exact b_recur q
+  simpa only [a_eq_b, Nat.reduceSubDiff] using b_recur q
 
 def bk (n k : ℕ) : ℕ := cond (Nat.ble k n) (b (Nat.sub n k)) 0
 
@@ -1927,7 +1816,6 @@ theorem gf : PowerSeries.mk (fun n => (OMA.S_oeis_a314259.a n : ℚ)) * ((X - 1)
     linarith [gf_high q]
 
 end Count
-
 
 end OMA.P_oeis_a314259
 

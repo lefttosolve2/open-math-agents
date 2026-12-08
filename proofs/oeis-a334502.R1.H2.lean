@@ -1,8 +1,11 @@
 import OMAReductions.R_oeis_a334502_R1
+set_option maxHeartbeats 10000000 in
+section
+set_option maxRecDepth 10000 in
+section
 
 /-!
 # A334502, step H2: widths congruent to 1 modulo four
-Credit: @ddanila
 
 The proof uses a finite collection of affine cell predicates, selected by the
 width, time and position residues. These describe a candidate orbit, not an
@@ -1954,8 +1957,6 @@ def reduced (r s v : ℕ) (N T X : ℤ) : Prop :=
 def cell (n t x : ℤ) : Prop :=
   reduced (n%24).toNat (t%12).toNat (x%12).toNat (n/24) (t/12) (x/12)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma inner_1 (N T X : ℤ) (s v : ℕ) (_hn : 14 ≤ 24*N+1)
     (_ht : 0 ≤ 12*T+s) (_hs : s < 12) (_hv : v < 12)
     (_hx : 0 < 12*X+v) (_hxn : 12*X+v < 24*N+1-1) :
@@ -1965,8 +1966,6 @@ lemma inner_1 (N T X : ℤ) (s v : ℕ) (_hn : 14 ≤ 24*N+1)
     (reduced 1 s ((v+11)%12) N T (X-if v=0 then 1 else 0) ∧ ¬reduced 1 s v N T X) := by
   interval_cases s <;> interval_cases v <;> (simp [reduced, b1] <;> ((try split_ifs) <;> omega))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma inner_5 (N T X : ℤ) (s v : ℕ) (_hn : 14 ≤ 24*N+5)
     (_ht : 0 ≤ 12*T+s) (_hs : s < 12) (_hv : v < 12)
     (_hx : 0 < 12*X+v) (_hxn : 12*X+v < 24*N+5-1) :
@@ -1976,8 +1975,6 @@ lemma inner_5 (N T X : ℤ) (s v : ℕ) (_hn : 14 ≤ 24*N+5)
     (reduced 5 s ((v+11)%12) N T (X-if v=0 then 1 else 0) ∧ ¬reduced 5 s v N T X) := by
   interval_cases s <;> interval_cases v <;> (simp [reduced, b5] <;> ((try split_ifs) <;> omega))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma inner_9 (N T X : ℤ) (s v : ℕ) (_hn : 14 ≤ 24*N+9)
     (_ht : 0 ≤ 12*T+s) (_hs : s < 12) (_hv : v < 12)
     (_hx : 0 < 12*X+v) (_hxn : 12*X+v < 24*N+9-1) :
@@ -1987,8 +1984,6 @@ lemma inner_9 (N T X : ℤ) (s v : ℕ) (_hn : 14 ≤ 24*N+9)
     (reduced 9 s ((v+11)%12) N T (X-if v=0 then 1 else 0) ∧ ¬reduced 9 s v N T X) := by
   interval_cases s <;> interval_cases v <;> (simp [reduced, b9] <;> ((try split_ifs) <;> omega))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma inner_13 (N T X : ℤ) (s v : ℕ) (_hn : 14 ≤ 24*N+13)
     (_ht : 0 ≤ 12*T+s) (_hs : s < 12) (_hv : v < 12)
     (_hx : 0 < 12*X+v) (_hxn : 12*X+v < 24*N+13-1) :
@@ -1998,8 +1993,6 @@ lemma inner_13 (N T X : ℤ) (s v : ℕ) (_hn : 14 ≤ 24*N+13)
     (reduced 13 s ((v+11)%12) N T (X-if v=0 then 1 else 0) ∧ ¬reduced 13 s v N T X) := by
   interval_cases s <;> interval_cases v <;> (simp [reduced, b13] <;> ((try split_ifs) <;> omega))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma inner_17 (N T X : ℤ) (s v : ℕ) (_hn : 14 ≤ 24*N+17)
     (_ht : 0 ≤ 12*T+s) (_hs : s < 12) (_hv : v < 12)
     (_hx : 0 < 12*X+v) (_hxn : 12*X+v < 24*N+17-1) :
@@ -2009,8 +2002,6 @@ lemma inner_17 (N T X : ℤ) (s v : ℕ) (_hn : 14 ≤ 24*N+17)
     (reduced 17 s ((v+11)%12) N T (X-if v=0 then 1 else 0) ∧ ¬reduced 17 s v N T X) := by
   interval_cases s <;> interval_cases v <;> (simp [reduced, b17] <;> ((try split_ifs) <;> omega))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma inner_21 (N T X : ℤ) (s v : ℕ) (_hn : 14 ≤ 24*N+21)
     (_ht : 0 ≤ 12*T+s) (_hs : s < 12) (_hv : v < 12)
     (_hx : 0 < 12*X+v) (_hxn : 12*X+v < 24*N+21-1) :
@@ -2020,8 +2011,6 @@ lemma inner_21 (N T X : ℤ) (s v : ℕ) (_hn : 14 ≤ 24*N+21)
     (reduced 21 s ((v+11)%12) N T (X-if v=0 then 1 else 0) ∧ ¬reduced 21 s v N T X) := by
   interval_cases s <;> interval_cases v <;> (simp [reduced, b21] <;> ((try split_ifs) <;> omega))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma left_1 (N T : ℤ) (s : ℕ) (_hn : 14 ≤ 24*N+1)
     (_ht : 0 ≤ 12*T+s) (_hs : s < 12) :
     reduced 1 ((s+1)%12) 0 N (T+if s=11 then 1 else 0) 0 ↔
@@ -2029,8 +2018,6 @@ lemma left_1 (N T : ℤ) (s : ℕ) (_hn : 14 ≤ 24*N+1)
     (reduced 1 s 0 N T (2*N+(0)) ∧ ¬reduced 1 s 0 N T 0) := by
   interval_cases s <;> (simp [reduced, b1] <;> ((try split_ifs) <;> omega))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma right_1 (N T : ℤ) (s : ℕ) (_hn : 14 ≤ 24*N+1)
     (_ht : 0 ≤ 12*T+s) (_hs : s < 12) :
     reduced 1 ((s+1)%12) 0 N (T+if s=11 then 1 else 0) (2*N+(0)) ↔
@@ -2038,28 +2025,20 @@ lemma right_1 (N T : ℤ) (s : ℕ) (_hn : 14 ≤ 24*N+1)
     (reduced 1 s 11 N T (2*N+(-1)) ∧ ¬reduced 1 s 0 N T (2*N+(0))) := by
   interval_cases s <;> (simp [reduced, b1] <;> ((try split_ifs) <;> omega))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma base_1 (N X : ℤ) (v : ℕ) (_hn : 14 ≤ 24*N+1) (_hv : v<12)
     (_hx : 0 ≤ 12*X+v) (_hxn : 12*X+v < 24*N+1) :
     reduced 1 0 v N 0 X ↔ 12*X+v=0 := by
   interval_cases v <;> (simp [reduced, b1] <;> ((try split_ifs) <;> omega))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma periodic_1 (N X : ℤ) (v : ℕ) (_hn : 14 ≤ 24*N+1) (_hv : v<12)
     (_hx : 0 ≤ 12*X+v) (_hxn : 12*X+v < 24*N+1) :
     reduced 1 3 v N (24*N+1) X ↔ reduced 1 0 v N (24*N+1) X := by
   interval_cases v <;> (simp [reduced, b1] <;> ((try split_ifs) <;> omega))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma different_1 (N : ℤ) (_hn : 14 ≤ 24*N+1) :
     ¬(reduced 1 1 2 N (24*N+1) 0 ↔ reduced 1 0 2 N (24*N+1) 0) := by
   simp [reduced, b1] <;> ((try split_ifs) <;> omega)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma left_5 (N T : ℤ) (s : ℕ) (_hn : 14 ≤ 24*N+5)
     (_ht : 0 ≤ 12*T+s) (_hs : s < 12) :
     reduced 5 ((s+1)%12) 0 N (T+if s=11 then 1 else 0) 0 ↔
@@ -2067,8 +2046,6 @@ lemma left_5 (N T : ℤ) (s : ℕ) (_hn : 14 ≤ 24*N+5)
     (reduced 5 s 4 N T (2*N+(0)) ∧ ¬reduced 5 s 0 N T 0) := by
   interval_cases s <;> (simp [reduced, b5] <;> ((try split_ifs) <;> omega))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma right_5 (N T : ℤ) (s : ℕ) (_hn : 14 ≤ 24*N+5)
     (_ht : 0 ≤ 12*T+s) (_hs : s < 12) :
     reduced 5 ((s+1)%12) 4 N (T+if s=11 then 1 else 0) (2*N+(0)) ↔
@@ -2076,28 +2053,20 @@ lemma right_5 (N T : ℤ) (s : ℕ) (_hn : 14 ≤ 24*N+5)
     (reduced 5 s 3 N T (2*N+(0)) ∧ ¬reduced 5 s 4 N T (2*N+(0))) := by
   interval_cases s <;> (simp [reduced, b5] <;> ((try split_ifs) <;> omega))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma base_5 (N X : ℤ) (v : ℕ) (_hn : 14 ≤ 24*N+5) (_hv : v<12)
     (_hx : 0 ≤ 12*X+v) (_hxn : 12*X+v < 24*N+5) :
     reduced 5 0 v N 0 X ↔ 12*X+v=0 := by
   interval_cases v <;> (simp [reduced, b5] <;> ((try split_ifs) <;> omega))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma periodic_5 (N X : ℤ) (v : ℕ) (_hn : 14 ≤ 24*N+5) (_hv : v<12)
     (_hx : 0 ≤ 12*X+v) (_hxn : 12*X+v < 24*N+5) :
     reduced 5 3 v N (24*N+5) X ↔ reduced 5 0 v N (24*N+5) X := by
   interval_cases v <;> (simp [reduced, b5] <;> ((try split_ifs) <;> omega))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma different_5 (N : ℤ) (_hn : 14 ≤ 24*N+5) :
     ¬(reduced 5 1 2 N (24*N+5) 0 ↔ reduced 5 0 2 N (24*N+5) 0) := by
   simp [reduced, b5] <;> ((try split_ifs) <;> omega)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma left_9 (N T : ℤ) (s : ℕ) (_hn : 14 ≤ 24*N+9)
     (_ht : 0 ≤ 12*T+s) (_hs : s < 12) :
     reduced 9 ((s+1)%12) 0 N (T+if s=11 then 1 else 0) 0 ↔
@@ -2105,8 +2074,6 @@ lemma left_9 (N T : ℤ) (s : ℕ) (_hn : 14 ≤ 24*N+9)
     (reduced 9 s 8 N T (2*N+(0)) ∧ ¬reduced 9 s 0 N T 0) := by
   interval_cases s <;> (simp [reduced, b9] <;> ((try split_ifs) <;> omega))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma right_9 (N T : ℤ) (s : ℕ) (_hn : 14 ≤ 24*N+9)
     (_ht : 0 ≤ 12*T+s) (_hs : s < 12) :
     reduced 9 ((s+1)%12) 8 N (T+if s=11 then 1 else 0) (2*N+(0)) ↔
@@ -2114,28 +2081,20 @@ lemma right_9 (N T : ℤ) (s : ℕ) (_hn : 14 ≤ 24*N+9)
     (reduced 9 s 7 N T (2*N+(0)) ∧ ¬reduced 9 s 8 N T (2*N+(0))) := by
   interval_cases s <;> (simp [reduced, b9] <;> ((try split_ifs) <;> omega))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma base_9 (N X : ℤ) (v : ℕ) (_hn : 14 ≤ 24*N+9) (_hv : v<12)
     (_hx : 0 ≤ 12*X+v) (_hxn : 12*X+v < 24*N+9) :
     reduced 9 0 v N 0 X ↔ 12*X+v=0 := by
   interval_cases v <;> (simp [reduced, b9] <;> ((try split_ifs) <;> omega))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma periodic_9 (N X : ℤ) (v : ℕ) (_hn : 14 ≤ 24*N+9) (_hv : v<12)
     (_hx : 0 ≤ 12*X+v) (_hxn : 12*X+v < 24*N+9) :
     reduced 9 3 v N (24*N+9) X ↔ reduced 9 0 v N (24*N+9) X := by
   interval_cases v <;> (simp [reduced, b9] <;> ((try split_ifs) <;> omega))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma different_9 (N : ℤ) (_hn : 14 ≤ 24*N+9) :
     ¬(reduced 9 1 2 N (24*N+9) 0 ↔ reduced 9 0 2 N (24*N+9) 0) := by
   simp [reduced, b9] <;> ((try split_ifs) <;> omega)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma left_13 (N T : ℤ) (s : ℕ) (_hn : 14 ≤ 24*N+13)
     (_ht : 0 ≤ 12*T+s) (_hs : s < 12) :
     reduced 13 ((s+1)%12) 0 N (T+if s=11 then 1 else 0) 0 ↔
@@ -2143,8 +2102,6 @@ lemma left_13 (N T : ℤ) (s : ℕ) (_hn : 14 ≤ 24*N+13)
     (reduced 13 s 0 N T (2*N+(1)) ∧ ¬reduced 13 s 0 N T 0) := by
   interval_cases s <;> (simp [reduced, b13] <;> ((try split_ifs) <;> omega))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma right_13 (N T : ℤ) (s : ℕ) (_hn : 14 ≤ 24*N+13)
     (_ht : 0 ≤ 12*T+s) (_hs : s < 12) :
     reduced 13 ((s+1)%12) 0 N (T+if s=11 then 1 else 0) (2*N+(1)) ↔
@@ -2152,28 +2109,20 @@ lemma right_13 (N T : ℤ) (s : ℕ) (_hn : 14 ≤ 24*N+13)
     (reduced 13 s 11 N T (2*N+(0)) ∧ ¬reduced 13 s 0 N T (2*N+(1))) := by
   interval_cases s <;> (simp [reduced, b13] <;> ((try split_ifs) <;> omega))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma base_13 (N X : ℤ) (v : ℕ) (_hn : 14 ≤ 24*N+13) (_hv : v<12)
     (_hx : 0 ≤ 12*X+v) (_hxn : 12*X+v < 24*N+13) :
     reduced 13 0 v N 0 X ↔ 12*X+v=0 := by
   interval_cases v <;> (simp [reduced, b13] <;> ((try split_ifs) <;> omega))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma periodic_13 (N X : ℤ) (v : ℕ) (_hn : 14 ≤ 24*N+13) (_hv : v<12)
     (_hx : 0 ≤ 12*X+v) (_hxn : 12*X+v < 24*N+13) :
     reduced 13 3 v N (24*N+13) X ↔ reduced 13 0 v N (24*N+13) X := by
   interval_cases v <;> (simp [reduced, b13] <;> ((try split_ifs) <;> omega))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma different_13 (N : ℤ) (_hn : 14 ≤ 24*N+13) :
     ¬(reduced 13 1 2 N (24*N+13) 0 ↔ reduced 13 0 2 N (24*N+13) 0) := by
   simp [reduced, b13] <;> ((try split_ifs) <;> omega)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma left_17 (N T : ℤ) (s : ℕ) (_hn : 14 ≤ 24*N+17)
     (_ht : 0 ≤ 12*T+s) (_hs : s < 12) :
     reduced 17 ((s+1)%12) 0 N (T+if s=11 then 1 else 0) 0 ↔
@@ -2181,8 +2130,6 @@ lemma left_17 (N T : ℤ) (s : ℕ) (_hn : 14 ≤ 24*N+17)
     (reduced 17 s 4 N T (2*N+(1)) ∧ ¬reduced 17 s 0 N T 0) := by
   interval_cases s <;> (simp [reduced, b17] <;> ((try split_ifs) <;> omega))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma right_17 (N T : ℤ) (s : ℕ) (_hn : 14 ≤ 24*N+17)
     (_ht : 0 ≤ 12*T+s) (_hs : s < 12) :
     reduced 17 ((s+1)%12) 4 N (T+if s=11 then 1 else 0) (2*N+(1)) ↔
@@ -2190,28 +2137,20 @@ lemma right_17 (N T : ℤ) (s : ℕ) (_hn : 14 ≤ 24*N+17)
     (reduced 17 s 3 N T (2*N+(1)) ∧ ¬reduced 17 s 4 N T (2*N+(1))) := by
   interval_cases s <;> (simp [reduced, b17] <;> ((try split_ifs) <;> omega))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma base_17 (N X : ℤ) (v : ℕ) (_hn : 14 ≤ 24*N+17) (_hv : v<12)
     (_hx : 0 ≤ 12*X+v) (_hxn : 12*X+v < 24*N+17) :
     reduced 17 0 v N 0 X ↔ 12*X+v=0 := by
   interval_cases v <;> (simp [reduced, b17] <;> ((try split_ifs) <;> omega))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma periodic_17 (N X : ℤ) (v : ℕ) (_hn : 14 ≤ 24*N+17) (_hv : v<12)
     (_hx : 0 ≤ 12*X+v) (_hxn : 12*X+v < 24*N+17) :
     reduced 17 3 v N (24*N+17) X ↔ reduced 17 0 v N (24*N+17) X := by
   interval_cases v <;> (simp [reduced, b17] <;> ((try split_ifs) <;> omega))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma different_17 (N : ℤ) (_hn : 14 ≤ 24*N+17) :
     ¬(reduced 17 1 2 N (24*N+17) 0 ↔ reduced 17 0 2 N (24*N+17) 0) := by
   simp [reduced, b17] <;> ((try split_ifs) <;> omega)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma left_21 (N T : ℤ) (s : ℕ) (_hn : 14 ≤ 24*N+21)
     (_ht : 0 ≤ 12*T+s) (_hs : s < 12) :
     reduced 21 ((s+1)%12) 0 N (T+if s=11 then 1 else 0) 0 ↔
@@ -2219,8 +2158,6 @@ lemma left_21 (N T : ℤ) (s : ℕ) (_hn : 14 ≤ 24*N+21)
     (reduced 21 s 8 N T (2*N+(1)) ∧ ¬reduced 21 s 0 N T 0) := by
   interval_cases s <;> (simp [reduced, b21] <;> ((try split_ifs) <;> omega))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma right_21 (N T : ℤ) (s : ℕ) (_hn : 14 ≤ 24*N+21)
     (_ht : 0 ≤ 12*T+s) (_hs : s < 12) :
     reduced 21 ((s+1)%12) 8 N (T+if s=11 then 1 else 0) (2*N+(1)) ↔
@@ -2228,83 +2165,46 @@ lemma right_21 (N T : ℤ) (s : ℕ) (_hn : 14 ≤ 24*N+21)
     (reduced 21 s 7 N T (2*N+(1)) ∧ ¬reduced 21 s 8 N T (2*N+(1))) := by
   interval_cases s <;> (simp [reduced, b21] <;> ((try split_ifs) <;> omega))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma base_21 (N X : ℤ) (v : ℕ) (_hn : 14 ≤ 24*N+21) (_hv : v<12)
     (_hx : 0 ≤ 12*X+v) (_hxn : 12*X+v < 24*N+21) :
     reduced 21 0 v N 0 X ↔ 12*X+v=0 := by
   interval_cases v <;> (simp [reduced, b21] <;> ((try split_ifs) <;> omega))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma periodic_21 (N X : ℤ) (v : ℕ) (_hn : 14 ≤ 24*N+21) (_hv : v<12)
     (_hx : 0 ≤ 12*X+v) (_hxn : 12*X+v < 24*N+21) :
     reduced 21 3 v N (24*N+21) X ↔ reduced 21 0 v N (24*N+21) X := by
   interval_cases v <;> (simp [reduced, b21] <;> ((try split_ifs) <;> omega))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma different_21 (N : ℤ) (_hn : 14 ≤ 24*N+21) :
     ¬(reduced 21 1 2 N (24*N+21) 0 ↔ reduced 21 0 2 N (24*N+21) 0) := by
   simp [reduced, b21] <;> ((try split_ifs) <;> omega)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma residue_nat (x : ℤ) (k : ℕ) (hk : 0<k) : (x%(k:ℤ)).toNat < k := by
   have h1 := Int.emod_nonneg x (show (k:ℤ)≠0 by omega)
   have h2 := Int.emod_lt_of_pos x (show (0:ℤ)<k by omega)
   omega
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma reconstruct (x : ℤ) (k : ℕ) (hk : 0<k) :
     x=(k:ℤ)*(x/k)+(x%k).toNat := by
   have := Int.emod_nonneg x (show (k:ℤ)≠0 by omega)
   have := Int.emod_add_mul_ediv x k
   omega
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma plus_div (x : ℤ) :
     (x+1)/12=x/12+(if (x%12).toNat=11 then 1 else 0) := by
   split_ifs <;> omega
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma plus_mod (x : ℤ) :
     ((x+1)%12).toNat=((x%12).toNat+1)%12 := by omega
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma minus_div (x : ℤ) :
     (x-1)/12=x/12-(if (x%12).toNat=0 then 1 else 0) := by
   split_ifs <;> omega
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma minus_mod (x : ℤ) :
     ((x-1)%12).toNat=((x%12).toNat+11)%12 := by omega
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma last_div (n : ℤ) (j : ℤ) :
     (n-j)/12=2*(n/24)+(((n%24).toNat:ℤ)-j)/12 := by omega
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma last_mod (n : ℤ) :
     ((n-1)%12).toNat=((n%24).toNat+11)%12 := by omega
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma penultimate_mod (n : ℤ) :
     ((n-2)%12).toNat=((n%24).toNat+10)%12 := by omega
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
-lemma cell_reduce (N T X : ℤ) (r s v : ℕ) (_hr : r<24) (_hs : s<12) (_hv : v<12) :
-    cell (24*N+r) (12*T+s) (12*X+v) ↔ reduced r s v N T X := by
-  have h1 : (24*N+r)%24=(r:ℤ) := by omega
-  have h2 : (12*T+s)%12=(s:ℤ) := by omega
-  have h3 : (12*X+v)%12=(v:ℤ) := by omega
-  have h4 : (24*N+r)/24=N := by omega
-  have h5 : (12*T+s)/12=T := by omega
-  have h6 : (12*X+v)/12=X := by omega
-  simp only [cell, h1, h2, h3, h4, h5, h6, Int.toNat_natCast]
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma inner_all (N T X : ℤ) (r s v : ℕ) (_hr : r<24) (_hg : r%4=1) (_hn : 14 ≤ 24*N+r)
     (_ht : 0 ≤ 12*T+s) (_hs : s < 12) (_hv : v < 12)
     (_hx : 0 < 12*X+v) (_hxn : 12*X+v < 24*N+r-1) :
@@ -2338,8 +2238,6 @@ lemma inner_all (N T X : ℤ) (r s v : ℕ) (_hr : r<24) (_hg : r%4=1) (_hn : 14
   · omega
   · omega
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma left_all (N T : ℤ) (r s : ℕ) (_hr : r<24) (_hg : r%4=1) (_hn : 14 ≤ 24*N+r)
     (_ht : 0 ≤ 12*T+s) (_hs : s < 12) :
     reduced r ((s+1)%12) 0 N (T+if s=11 then 1 else 0) 0 ↔
@@ -2372,8 +2270,6 @@ lemma left_all (N T : ℤ) (r s : ℕ) (_hr : r<24) (_hg : r%4=1) (_hn : 14 ≤ 
   · omega
   · omega
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma right_all (N T : ℤ) (r s : ℕ) (_hr : r<24) (_hg : r%4=1) (_hn : 14 ≤ 24*N+r)
     (_ht : 0 ≤ 12*T+s) (_hs : s < 12) :
     reduced r ((s+1)%12) ((r+11)%12) N (T+if s=11 then 1 else 0) (2*N+((r:ℤ)-1)/12) ↔
@@ -2407,8 +2303,6 @@ lemma right_all (N T : ℤ) (r s : ℕ) (_hr : r<24) (_hg : r%4=1) (_hn : 14 ≤
   · omega
   · omega
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma base_all (N X : ℤ) (r v : ℕ) (_hr : r<24) (_hg : r%4=1) (_hn : 14 ≤ 24*N+r) (_hv : v<12)
     (_hx : 0 ≤ 12*X+v) (_hxn : 12*X+v < 24*N+r) :
     reduced r 0 v N 0 X ↔ 12*X+v=0 := by
@@ -2438,8 +2332,6 @@ lemma base_all (N X : ℤ) (r v : ℕ) (_hr : r<24) (_hg : r%4=1) (_hn : 14 ≤ 
   · omega
   · omega
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma periodic_all (N X : ℤ) (r v : ℕ) (_hr : r<24) (_hg : r%4=1) (_hn : 14 ≤ 24*N+r) (_hv : v<12)
     (_hx : 0 ≤ 12*X+v) (_hxn : 12*X+v < 24*N+r) :
     reduced r 3 v N (24*N+r) X ↔ reduced r 0 v N (24*N+r) X := by
@@ -2469,8 +2361,6 @@ lemma periodic_all (N X : ℤ) (r v : ℕ) (_hr : r<24) (_hg : r%4=1) (_hn : 14 
   · omega
   · omega
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma different_all (N : ℤ) (r : ℕ) (_hr : r<24) (_hg : r%4=1) (_hn : 14 ≤ 24*N+r) :
     ¬(reduced r 1 2 N (24*N+r) 0 ↔ reduced r 0 2 N (24*N+r) 0) := by
   interval_cases r
@@ -2499,8 +2389,6 @@ lemma different_all (N : ℤ) (r : ℕ) (_hr : r<24) (_hg : r%4=1) (_hn : 14 ≤
   · omega
   · omega
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma inner_step (n t x : ℤ) (_hg : (n%24).toNat%4=1) (_hn : 14≤n) (_ht : 0≤t) (_hx : 0<x) (_hxn : x<n-1) :
     cell n (t+1) x ↔ (¬cell n t (x-1) ∧ (cell n t x ∨ cell n t (x+1))) ∨
       (cell n t (x-1) ∧ ¬cell n t x) := by
@@ -2512,8 +2400,6 @@ lemma inner_step (n t x : ℤ) (_hg : (n%24).toNat%4=1) (_hn : 14≤n) (_ht : 0�
     (residue_nat t 12 (by decide)) (residue_nat x 12 (by decide)) (by omega) (by omega)
   simpa [cell, plus_mod, minus_mod, plus_div, minus_div] using h
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma left_step (n t : ℤ) (_hg : (n%24).toNat%4=1) (_hn : 14≤n) (_ht : 0≤t) :
     cell n (t+1) 0 ↔ (¬cell n t (n-1) ∧ (cell n t 0 ∨ cell n t 1)) ∨
       (cell n t (n-1) ∧ ¬cell n t 0) := by
@@ -2524,8 +2410,6 @@ lemma left_step (n t : ℤ) (_hg : (n%24).toNat%4=1) (_hn : 14≤n) (_ht : 0≤t
   have ld := last_div n 1
   simpa [cell, plus_mod, plus_div, last_mod, ld] using h
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma right_step (n t : ℤ) (_hg : (n%24).toNat%4=1) (_hn : 14≤n) (_ht : 0≤t) :
     cell n (t+1) (n-1) ↔ (¬cell n t (n-2) ∧ (cell n t (n-1) ∨ cell n t 0)) ∨
       (cell n t (n-2) ∧ ¬cell n t (n-1)) := by
@@ -2537,8 +2421,6 @@ lemma right_step (n t : ℤ) (_hg : (n%24).toNat%4=1) (_hn : 14≤n) (_ht : 0≤
   have ld2 := last_div n 2
   simpa [cell, plus_mod, plus_div, last_mod, ld, ld2, penultimate_mod] using h
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma initial (n x : ℤ) (_hg : (n%24).toNat%4=1) (_hn : 14≤n) (_hx : 0≤x) (_hxn : x<n) :
     cell n 0 x ↔ x=0 := by
   have nr := reconstruct n 24 (by decide)
@@ -2550,8 +2432,6 @@ lemma initial (n x : ℤ) (_hg : (n%24).toNat%4=1) (_hn : 14≤n) (_hx : 0≤x) 
   rw [←xr] at h
   simpa [cell] using h
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma period (n x : ℤ) (_hg : (n%24).toNat%4=1) (_hn : 14≤n) (_hx : 0≤x) (_hxn : x<n) :
     cell n (12*n+3) x ↔ cell n (12*n) x := by
   have nr := reconstruct n 24 (by decide)
@@ -2567,8 +2447,6 @@ lemma period (n x : ℤ) (_hg : (n%24).toNat%4=1) (_hn : 14≤n) (_hx : 0≤x) (
   have h4 : (12*n)/12=n := by omega
   simpa [cell, h1, h2, h3, h4] using h
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma nonfixed (n : ℤ) (_hg : (n%24).toNat%4=1) (_hn : 14≤n) :
     ¬(cell n (12*n+1) 2 ↔ cell n (12*n) 2) := by
   have nr := reconstruct n 24 (by decide)
@@ -2583,7 +2461,6 @@ lemma nonfixed (n : ℤ) (_hg : (n%24).toNat%4=1) (_hn : 14≤n) :
 
 end Compact
 
-
 namespace A334502Local
 open OMA.S_oeis_a334502
 
@@ -2593,8 +2470,6 @@ def localRule (l c r : Bool) : Bool := (!l && (c || r)) || (l && !c)
 def prev (n i : ℕ) : ℕ := if i = 0 then n-1 else i-1
 def next (n i : ℕ) : ℕ := if i+1 = n then 0 else i+1
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 /-- Rotations implement the two neighbours on the labelled ring. -/
 lemma step_bit {n : ℕ} (_hn : 1 < n) (w : BitVec n) (i : ℕ) (hi : i < n) :
     (step w).getLsbD i =
@@ -2612,18 +2487,12 @@ lemma step_bit {n : ℕ} (_hn : 1 < n) (w : BitVec n) (i : ℕ) (hi : i < n) :
     · simp [prev, next, h0, he, show ¬i < 1 by omega,
         show i < n-1 by omega, Nat.add_comm]
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma row_succ (n t : ℕ) : row n (t+1) = step (row n t) := by
   exact Function.iterate_succ_apply' _ _ _
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma prev_lt {n i : ℕ} (_hn : 0 < n) (hi : i < n) : prev n i < n := by
   unfold prev; split <;> omega
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma next_lt {n i : ℕ} (_hn : 0 < n) (hi : i < n) : next n i < n := by
   unfold next; split <;> omega
 
@@ -2632,14 +2501,10 @@ end A334502Local
 namespace A334502Local
 open OMA.S_oeis_a334502
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma localRule_true (l c r : Bool) :
     localRule l c r = true ↔ (¬l=true ∧ (c=true ∨ r=true)) ∨ (l=true ∧ ¬c=true) := by
   cases l <;> cases c <;> cases r <;> decide
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 /-- A cellwise recurrence and the seed characterize every row on the ring. -/
 lemma row_model (n : ℕ) (_hn : 1 < n) (C : ℕ → ℕ → Prop)
     (initial : ∀ i, i<n → (C 0 i ↔ i=0))
@@ -2662,8 +2527,6 @@ lemma row_model (n : ℕ) (_hn : 1 < n) (C : ℕ → ℕ → Prop)
       ih (next n i) (next_lt (by omega) hi)]
     exact (update t i hi).symm
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma pair_of_model (n T : ℕ) (_hn : 2<n) (C : ℕ → ℕ → Prop)
     (bridge : ∀ t i, i<n → ((row n t).getLsbD i=true ↔ C t i))
     (cycle : ∀ i, i<n → (C (T+3) i ↔ C T i))
@@ -2682,8 +2545,6 @@ end A334502Local
 namespace A334502Local
 open OMA.S_oeis_a334502
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 lemma cell_step_nat (n t i : ℕ) (_hn : 14≤n) (_hg : n%4=1) (hi : i<n) :
     Compact.cell n (t+1:ℕ) i ↔
     (¬Compact.cell n t (prev n i) ∧
@@ -2706,8 +2567,6 @@ lemma cell_step_nat (n t i : ℕ) (_hn : 14≤n) (_hg : n%4=1) (hi : i<n) :
       simpa only [Nat.cast_add, Nat.cast_one, hp, hq] using
         Compact.inner_step n t i (by omega) (by omega) (by omega) (by omega) (by omega)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 /-- The pruned residue model supplies a uniform certificate at time 12*n. -/
 theorem result : OMA.R_oeis_a334502_R1.H2 := by
   intro n _hn _hg
@@ -2725,6 +2584,4 @@ theorem result : OMA.R_oeis_a334502_R1.H2 := by
       Compact.nonfixed n (by omega) (by omega)
 end A334502Local
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 theorem OMA.solution : OMA.R_oeis_a334502_R1.H2 := A334502Local.result

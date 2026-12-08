@@ -7,7 +7,6 @@ Original: https://github.com/ChironTheCentaur/rh-lab-ca-maximizers/blob/eabb6173
 Original author: Sky (GitHub: ChironTheCentaur)   Licence: Apache-2.0 (LICENSE)
 The six exponentials theorem it uses is vendored in that repo from carlok/six-exponentials-lean (commit
 b42d65be65fc4e4a7cea3ba965aabea8f1df8028), Copyright (c) 2026 Carlo Perassi, Apache-2.0 (LICENSE.six-exponentials).
-Submitted to lefttosolve.com by @senamakel; ported to Lean v4.33.1 / formal-conjectures 9097e2f.
 Changes: flattened SixExponentials/Basic/*.lean (eleven files, in dependency order), CARatiosFC/SixExpPrimes.lean, CARatiosFC/Local.lean, CARatiosFC/Defs.lean and CARatiosFC/Ratio.lean into one file under namespace OMAPort_CA; removed the module-system lines
 (module, public import, public section); replaced attribute [local instance] Matrix.seminormedAddCommGroup by a let
 inside the proof of siegel_entrywise; renamed lemmas to their names at the older Mathlib (ite_eq_left/right to
@@ -55,8 +54,6 @@ Mirrored from Prove2Me's `SX` definition node. The Diaz node
 stated in these terms, so they are carried here verbatim.
 -/
 
-
-
 /-
 # Definitions bundle for the six exponentials theorem
 
@@ -74,7 +71,7 @@ variable {d l : ℕ}
 
 /-- The box of multi-indices `λ : Fin d → ℕ` with every coordinate `< L`.
 This is the index set of the coefficients of the auxiliary exponential polynomial. -/
-def box (d L : ℕ) : Finset (Fin d → ℕ) := Fintype.piFinset fun _ => Finset.range L
+def box (d L : ℕ) : Finset (Fin d → ℕ) := Fintype.piFinset fun _ => range L
 
 @[simp] theorem mem_box {L : ℕ} {lam : Fin d → ℕ} :
     lam ∈ box d L ↔ ∀ i, lam i < L := by
@@ -93,17 +90,6 @@ of partial degree `< L`. -/
 noncomputable def expSum (x : Fin d → ℂ) (L : ℕ) (p : (Fin d → ℕ) → ℤ) : ℂ → ℂ :=
   fun z => ∑ lam ∈ box d L, (p lam : ℂ) * Complex.exp (expExponent x lam * z)
 
-/-- `f` has order of growth at most `ρ`. Mathlib has no order-of-growth theory at this
-revision; the auxiliary function of Schneider's method has order `1`, and this predicate is
-what an abstract form of the criterion would quantify over. -/
-def OrderAtMost (f : ℂ → ℂ) (ρ : ℝ) : Prop :=
-  ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ z : ℂ, ‖f z‖ ≤ C * Real.exp (c * ‖z‖ ^ ρ)
-
-theorem differentiable_expSum (x : Fin d → ℂ) (L : ℕ) (p : (Fin d → ℕ) → ℤ) :
-    Differentiable ℂ (expSum x L p) := by
-  unfold expSum
-  fun_prop
-
 @[simp] theorem expSum_zero (x : Fin d → ℂ) (L : ℕ) (z : ℂ) :
     expSum x L (fun _ => 0) z = 0 := by simp [expSum]
 
@@ -119,16 +105,16 @@ theorem exp_expExponent_mul_latticeSum (x : Fin d → ℂ) (y : Fin l → ℂ)
       = ∏ i, ∏ j, Complex.exp (x i * y j) ^ (lam i * m j) := by
   have hsum : expExponent x lam * latticeSum y m
       = ∑ i, ∑ j, ((lam i * m j : ℕ) : ℂ) * (x i * y j) := by
-    rw [expExponent, latticeSum, Finset.sum_mul]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [expExponent, latticeSum, sum_mul]
+    refine sum_congr rfl fun i _ => ?_
+    rw [mul_sum]
+    refine sum_congr rfl fun j _ => ?_
     push_cast
     ring
   rw [hsum, Complex.exp_sum]
-  refine Finset.prod_congr rfl fun i _ => ?_
+  refine prod_congr rfl fun i _ => ?_
   rw [Complex.exp_sum]
-  exact Finset.prod_congr rfl fun j _ => Complex.exp_nat_mul _ _
+  exact prod_congr rfl fun j _ => Complex.exp_nat_mul _ _
 
 end SixExponentials.SX
 
@@ -153,8 +139,6 @@ pinned here were updated to match, and proof steps that became no-ops there were
 dropped; the mathematics is unchanged.
 -/
 
-
-
 namespace SixExponentials
 
 open Finset Metric
@@ -173,7 +157,7 @@ lemma peel_one (F : ℂ → ℂ) (hF : Differentiable ℂ F) (a : ℂ) (ha : F a
     Differentiable ℂ (dslope F a) ∧ ∀ z, F z = (z - a) * dslope F a z := by
   refine ⟨?_, fun z => ?_⟩
   · exact differentiableOn_univ.mp
-      ((Complex.differentiableOn_dslope (s := Set.univ) (f := F) (c := a) Filter.univ_mem).2
+      ((differentiableOn_dslope (s := Set.univ) (f := F) (c := a) Filter.univ_mem).2
         hF.differentiableOn)
   · have h := sub_smul_dslope F a z
     simp only [smul_eq_mul, ha, sub_zero] at h
@@ -262,7 +246,7 @@ theorem cauchy_estimate_with_zeros
   -- Maximum principle for `G` on the disc of radius `R`.
   have hGball : ∀ w : ℂ, ‖w - c‖ ≤ R → ‖G w‖ ≤ M / (R - ρ) ^ N := by
     intro w hw
-    exact Complex.norm_le_of_forall_mem_frontier_norm_le isBounded_ball hG.diffContOnCl
+    exact norm_le_of_forall_mem_frontier_norm_le isBounded_ball hG.diffContOnCl
       (fun y hy => hGsphere y (by
         rw [frontier_ball _ hR0.ne'] at hy
         simpa [mem_sphere_iff_norm] using hy))
@@ -286,7 +270,7 @@ theorem cauchy_estimate_with_zeros
           mul_le_mul hP hGz (norm_nonneg _) (pow_nonneg (by linarith) _)
       _ = ((ρ + 1) / (R - ρ)) ^ N * M := by rw [div_pow]; ring
   -- Cauchy's estimate on the unit circle; the factor `R / (R - 1) ≥ 1` is slack.
-  have hC := Complex.norm_iteratedDeriv_le_of_forall_mem_sphere_norm_le s one_pos
+  have hC := norm_iteratedDeriv_le_of_forall_mem_sphere_norm_le s one_pos
     hF.diffContOnCl hFsmall
   simp only [one_pow, div_one] at hC
   have hRR : 1 ≤ R / (R - 1) := by rw [le_div_iff₀ (by linarith)]; linarith
@@ -318,8 +302,6 @@ Ported mechanically from the accepted submission archived as
 `archive/prove2me/Transcendence.expPoly_grid_estimate__a1309f19.lean`. Statement and proof are the platform's; only
 imports, namespaces and the theorem's name were rewritten.
 -/
-
-
 
 namespace SixExponentials.Transcendence
 
@@ -353,10 +335,10 @@ theorem expPoly_grid_estimate {ι κ : Type*} [Fintype ι] (y : ι → ℂ)
   set ρ : ℝ := ∑ j, (A j : ℝ) * ‖y j‖ with hρ
   have hρ0 : 0 ≤ ρ := by positivity
   -- the lattice points `∑ m' j * y j`, `m' j < t j`, are pairwise distinct
-  set P : Finset ℂ := (Fintype.piFinset fun j => Finset.range (t j)).image
+  set P : Finset ℂ := (Fintype.piFinset fun j => range (t j)).image
     (fun m' : ι → ℕ => ∑ j, (m' j : ℂ) * y j) with hP
   have hcard : P.card = ∏ j, t j := by
-    rw [hP, Finset.card_image_of_injective, Fintype.card_piFinset]
+    rw [hP, card_image_of_injective, Fintype.card_piFinset]
     · simp
     intro a b hab
     have := hy.fintypeLinearCombination_injective (a₁ := fun j => (a j : ℚ))
@@ -366,10 +348,10 @@ theorem expPoly_grid_estimate {ι κ : Type*} [Fintype ι] (y : ι → ℂ)
   have hdist : ∀ m' : ι → ℕ, (∀ j, m' j < A j) →
       ‖∑ j, (m' j : ℂ) * y j - ∑ j, (m j : ℂ) * y j‖ ≤ ρ := by
     intro m' hm'
-    rw [← Finset.sum_sub_distrib]
-    refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ => ?_)
+    rw [← sum_sub_distrib]
+    refine (norm_sum_le _ _).trans (sum_le_sum fun j _ => ?_)
     rw [← sub_mul, norm_mul, show (m' j : ℂ) - (m j : ℂ) = (((m' j : ℝ) - (m j : ℝ) : ℝ) : ℂ) by
-      push_cast; ring, Complex.norm_real, Real.norm_eq_abs]
+      push_cast; ring, norm_real, Real.norm_eq_abs]
     have a1 : (m' j : ℝ) < A j := by exact_mod_cast hm' j
     have a2 : (m j : ℝ) < A j := by exact_mod_cast hm j
     exact mul_le_mul_of_nonneg_right (abs_sub_le_iff.2 ⟨by linarith [(m j).cast_nonneg (α := ℝ)],
@@ -384,18 +366,18 @@ theorem expPoly_grid_estimate {ι κ : Type*} [Fintype ι] (y : ι → ℂ)
     have hzZ : ‖z‖ ≤ Z := by
       have := norm_le_insert' z (∑ j, (m j : ℂ) * y j)
       nlinarith
-    rw [hF, Finset.sum_mul, Finset.sum_mul]
-    refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun k hk => ?_)
-    rw [norm_mul, norm_mul, norm_pow, Complex.norm_exp]
+    rw [hF, sum_mul, sum_mul]
+    refine (norm_sum_le _ _).trans (sum_le_sum fun k hk => ?_)
+    rw [norm_mul, norm_mul, norm_pow, norm_exp]
     gcongr
     · exact (pow_le_pow_left₀ (norm_nonneg _) hzZ _).trans (pow_le_pow_right₀ hZ1 (he k hk))
-    · exact (Complex.re_le_norm _).trans (by
+    · exact (re_le_norm _).trans (by
         rw [norm_mul]; exact mul_le_mul (hω k hk) hzZ (norm_nonneg _) ((norm_nonneg _).trans (hω k hk)))
   -- the target and the grid; every grid point is a zero of order at least `n`
   set w : ℂ := ∑ j, (m j : ℂ) * y j with hwdef
   set R : ℝ := (ρ + 1) * u with hR
   have hPw : ∀ z ∈ P, ‖z - w‖ ≤ ρ := fun z hz => by
-    obtain ⟨m', hm', rfl⟩ := Finset.mem_image.1 hz
+    obtain ⟨m', hm', rfl⟩ := mem_image.1 hz
     exact hdist m' fun j => ((by simpa using Fintype.mem_piFinset.1 hm' j) : m' j < t j).trans_le (htA j)
   have hM0 : 0 ≤ (∑ k ∈ s, ‖c k‖) * Z ^ E * Real.exp (W * Z) := by
     have : 0 ≤ Z ^ E := pow_nonneg (by linarith) _
@@ -406,8 +388,8 @@ theorem expPoly_grid_estimate {ι κ : Type*} [Fintype ι] (y : ι → ℂ)
     positivity
   have hle : P.card * n ≤ ∑ z ∈ P, analyticOrderNatAt F z := by
     rw [← smul_eq_mul]
-    refine Finset.card_nsmul_le_sum _ _ _ fun z hz => ?_
-    obtain ⟨m', hm', rfl⟩ := Finset.mem_image.1 hz
+    refine card_nsmul_le_sum _ _ _ fun z hz => ?_
+    obtain ⟨m', hm', rfl⟩ := mem_image.1 hz
     have h1 := (natCast_le_analyticOrderAt_iff_iteratedDeriv_eq_zero (hFd.analyticAt _)).2
       (hvan m' fun j => by simpa using Fintype.mem_piFinset.1 hm' j)
     rw [← Nat.cast_analyticOrderNatAt fun h => hF0
@@ -448,8 +430,6 @@ Ported mechanically from the accepted submission archived as
 imports, namespaces and the theorem's name were rewritten.
 -/
 
-
-
 namespace SixExponentials.Transcendence
 
 /-
@@ -478,24 +458,24 @@ theorem exists_denom_house_monomial_le {K ι : Type*} [Field K] [NumberField K] 
   classical
   -- a non-zero integer clearing the denominators of all the `θ i`
   have : Algebra.IsAlgebraic ℤ K := (IsFractionRing.comap_isAlgebraic_iff (K := ℚ)).2 inferInstance
-  obtain ⟨y, hy0, hy⟩ := Algebra.IsAlgebraic.exists_integral_multiples ℤ (Finset.univ.image θ)
+  obtain ⟨y, hy0, hy⟩ := Algebra.IsAlgebraic.exists_integral_multiples ℤ (univ.image θ)
   obtain ⟨b, hb0, hb, hbθ⟩ : ∃ b : K, b ≠ 0 ∧ IsIntegral ℤ b ∧ ∀ i, IsIntegral ℤ (b * θ i) :=
     ⟨y, Int.cast_ne_zero.mpr hy0, isIntegral_intCast y, fun i => by
-      simpa only [zsmul_eq_mul] using hy (θ i) (Finset.mem_image_of_mem θ (Finset.mem_univ i))⟩
+      simpa only [zsmul_eq_mul] using hy (θ i) (mem_image_of_mem θ (mem_univ i))⟩
   -- one constant bounding `1`, `house b` and every `house (b * θ i)`
   set H : ℝ := 1 + house b + ∑ i, house (b * θ i) with hH
-  have hs : 0 ≤ ∑ i, house (b * θ i) := Finset.sum_nonneg fun i _ => house_nonneg _
+  have hs : 0 ≤ ∑ i, house (b * θ i) := sum_nonneg fun i _ => house_nonneg _
   have hH1 : 1 ≤ H := by linarith [house_nonneg b]
   have hHb : house b ≤ H := by linarith
   have hHθ (i : ι) : house (b * θ i) ≤ H := by
     linarith [house_nonneg b,
-      Finset.single_le_sum (fun j _ => house_nonneg (b * θ j)) (Finset.mem_univ i)]
+      single_le_sum (fun j _ => house_nonneg (b * θ j)) (mem_univ i)]
   have hpow (x : K) (h : house x ≤ H) (n : ℕ) : house (x ^ n) ≤ H ^ n := by
     simpa only [house, map_pow] using (norm_pow_le _ n).trans (pow_le_pow_left₀ (norm_nonneg _) h n)
   refine ⟨b, hb0, hb, H, hH1, fun e E hE => ?_⟩
   -- distribute the denominator over the monomial
   have key : b ^ E * ∏ i, θ i ^ e i = b ^ (E - ∑ i, e i) * ∏ i, (b * θ i) ^ e i := by
-    simp only [mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum]
+    simp only [mul_pow, prod_mul_distrib, prod_pow_eq_pow_sum]
     rw [← mul_assoc, ← pow_add, Nat.sub_add_cancel hE]
   rw [key]
   refine ⟨(hb.pow _).mul (IsIntegral.prod _ fun i _ => (hbθ i).pow _), ?_⟩
@@ -507,7 +487,7 @@ theorem exists_denom_house_monomial_le {K ι : Type*} [Field K] [NumberField K] 
         simp only [house]
         gcongr with i
         exacts [hpow b hHb _, hpow _ (hHθ i) _]
-    _ = H ^ E := by rw [Finset.prod_pow_eq_pow_sum, ← pow_add, Nat.sub_add_cancel hE]
+    _ = H ^ E := by rw [prod_pow_eq_pow_sum, ← pow_add, Nat.sub_add_cancel hE]
 
 end SixExponentials.Transcendence
 
@@ -528,8 +508,6 @@ Ported mechanically from the accepted submission archived as
 `archive/prove2me/Transcendence.liouville_house__74580a12.lean`. Statement and proof are the platform's; only
 imports, namespaces and the theorem's name were rewritten.
 -/
-
-
 
 namespace SixExponentials.Transcendence
 
@@ -557,7 +535,7 @@ theorem liouville_house {K : Type*} [Field K] [NumberField K] {α : K} (hα : α
     simpa using house_mul_le (c : K) α
   calc ‖σ ((c : K) * α)‖ * house ((c : K) * α) ^ (d - 1)
       ≤ (|(c : ℝ)| * ‖σ α‖) * (|(c : ℝ)| * house α) ^ (d - 1) :=
-        mul_le_mul (le_of_eq (by rw [map_mul, norm_mul, map_intCast, Complex.norm_intCast]))
+        mul_le_mul (le_of_eq (by rw [map_mul, norm_mul, map_intCast, norm_intCast]))
           (pow_le_pow_left₀ (house_nonneg _) hh _) (pow_nonneg (house_nonneg _) _) (by positivity)
   _ = |(c : ℝ)| ^ d * ‖σ α‖ * house α ^ (d - 1) := by
         rw [mul_pow]; nth_rw 3 [show d = (d - 1) + 1 by omega]; ring
@@ -582,8 +560,6 @@ Ported mechanically from the accepted submission archived as
 imports, namespaces and the theorem's name were rewritten.
 -/
 
-
-
 namespace SixExponentials.Transcendence
 
 /-
@@ -603,7 +579,7 @@ theorem siegel_entrywise {α β : Type*} [Fintype α] [Fintype β] (A : Matrix �
       ∀ b, |(t b : ℝ)| ≤ Fintype.card β * B := by
   letI : SeminormedAddCommGroup (Matrix α β ℤ) := Matrix.seminormedAddCommGroup
   classical
-  have hn1 : (1 : ℝ) ≤ Fintype.card β := by exact_mod_cast hβ
+  have hn1 : (1 : ℝ) ≤ Fintype.card β := mod_cast hβ
   rcases Nat.eq_zero_or_pos (Fintype.card α) with h0 | hpos
   · -- no equations: a unit vector will do
     obtain ⟨b0⟩ : Nonempty β := Fintype.card_pos_iff.1 hβ
@@ -619,8 +595,8 @@ theorem siegel_entrywise {α β : Type*} [Fintype α] [Fintype β] (A : Matrix �
       fun b => ?_⟩
     have hmax : max 1 ‖A‖ ≤ B := max_le hB <| (Matrix.norm_le_iff (by linarith)).2
       fun i j => by rw [Int.norm_eq_abs]; exact hA i j
-    have h2 : (2 : ℝ) * Fintype.card α ≤ Fintype.card β := by exact_mod_cast hcard
-    have hm : (0 : ℝ) < Fintype.card α := by exact_mod_cast hpos
+    have h2 : (2 : ℝ) * Fintype.card α ≤ Fintype.card β := mod_cast hcard
+    have hm : (0 : ℝ) < Fintype.card α := mod_cast hpos
     -- with at least twice as many unknowns as equations the Siegel exponent is at most one
     have he1 : ((Fintype.card α : ℕ) : ℝ) / ((Fintype.card β : ℕ) - (Fintype.card α : ℕ)) ≤ 1 := by
       rw [div_le_one (by linarith)]; linarith
@@ -655,8 +631,6 @@ Ported mechanically from the accepted submission archived as
 `archive/prove2me/SX.descent_step__bec25c95.lean`. Statement and proof are the platform's; only
 imports, namespaces and the theorem's name were rewritten.
 -/
-
-
 
 namespace SixExponentials.SX
 
@@ -716,11 +690,11 @@ theorem descent_step
   refine ⟨⌈C ^ d * c / Real.log 2 ^ d⌉₊ + 1, fun M hM L hL hLc p hp N hMN hvan m hm => ?_⟩
   by_contra hne
   have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast (Nat.succ_pos _).trans_le (hM.trans hMN)
-  have hL1 : (1 : ℝ) ≤ L := by exact_mod_cast hL
+  have hL1 : (1 : ℝ) ≤ L := mod_cast hL
   set B : ℝ := (L : ℝ) ^ d * Real.exp (c * L * M) with hB
   have hB1 : 1 ≤ B := one_le_mul_of_one_le_of_one_le (one_le_pow₀ hL1) (Real.one_le_exp (by positivity))
   have hpB : ∑ lam ∈ SX.box d L, |(p lam : ℝ)| ≤ B := by
-    refine (Finset.sum_le_card_nsmul _ _ _ fun lam _ => hp lam).trans_eq ?_
+    refine (sum_le_card_nsmul _ _ _ fun lam _ => hp lam).trans_eq ?_
     simp [SX.box, Fintype.card_piFinset, hB]
   -- the analytic upper bound: the grid estimate with `u = 3`
   have hup : ‖SX.expSum x L p (SX.latticeSum y m)‖
@@ -730,41 +704,41 @@ theorem descent_step
       (fun lam hlam => ?_) (fun _ _ => le_rfl) (fun _ => N) (fun _ => N + 1) (fun _ => N.le_succ) 1
       (fun m' hm' i hi => ?_) 3 (4 * N * (2 * Y + 1)) (by norm_num) ?_ m hm 0
     · simp only [iteratedDeriv_zero, Nat.factorial_zero, Nat.cast_one, one_mul, pow_zero, mul_one,
-        Finset.prod_const, Finset.card_univ, Fintype.card_fin, Complex.norm_intCast] at h
+        prod_const, card_univ, Fintype.card_fin, norm_intCast] at h
       norm_num at h
       refine h.trans ?_
       gcongr
     · rw [SX.mem_box] at hlam
-      refine (norm_sum_le _ _).trans ((Finset.sum_le_sum fun i _ => ?_).trans_eq (Finset.mul_sum _ _ _).symm)
+      refine (norm_sum_le _ _).trans ((sum_le_sum fun i _ => ?_).trans_eq (mul_sum _ _ _).symm)
       rw [norm_mul, Complex.norm_natCast]
       exact mul_le_mul_of_nonneg_right (by exact_mod_cast (hlam i).le) (norm_nonneg _)
     · rw [Nat.lt_one_iff.1 hi, iteratedDeriv_zero]; exact hvan m' hm'
-    · rw [← Finset.mul_sum]; push_cast; nlinarith
+    · rw [← mul_sum]; push_cast; nlinarith
   -- the arithmetic lower bound: the value lies in `K` and Liouville's inequality applies
   set E : ℕ := d * l * L * N with hE
   set β : K := ∑ lam ∈ SX.box d L, (p lam : K) * ∏ ij, θ ij ^ (lam ij.1 * m ij.2) with hβ
   have heE : ∀ lam ∈ SX.box d L, ∑ ij : Fin d × Fin l, lam ij.1 * m ij.2 ≤ E := fun lam hlam =>
-    (Finset.sum_le_card_nsmul _ _ (L * N) fun ij _ => Nat.mul_le_mul ((SX.mem_box.1 hlam) ij.1).le
+    (sum_le_card_nsmul _ _ (L * N) fun ij _ => Nat.mul_le_mul ((SX.mem_box.1 hlam) ij.1).le
       (Nat.lt_succ_iff.1 (hm ij.2))).trans_eq (by simp [hE]; ring)
   have hσβ : σ β = SX.expSum x L p (SX.latticeSum y m) := by
     rw [hβ, SX.expSum, map_sum]
-    refine Finset.sum_congr rfl fun lam _ => ?_
+    refine sum_congr rfl fun lam _ => ?_
     rw [map_mul, map_intCast, map_prod, SX.exp_expExponent_mul_latticeSum, Fintype.prod_prod_type]
     rfl
   have hβ0 : β ≠ 0 := fun h => hne (by rw [← hσβ, h, map_zero])
   have hδ : b ^ E * β = ∑ lam ∈ SX.box d L, (p lam : K) * (b ^ E * ∏ ij, θ ij ^ (lam ij.1 * m ij.2)) := by
-    rw [hβ, Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ => by ring
+    rw [hβ, mul_sum]; exact sum_congr rfl fun _ _ => by ring
   have hint : IsIntegral ℤ (((1 : ℤ) : K) * (b ^ E * β)) := by
     rw [Int.cast_one, one_mul, hδ]
     exact IsIntegral.sum _ fun lam hlam =>
       (isIntegral_algebraMap (x := p lam)).mul (hbH _ E (heE lam hlam)).1
   have hhouse : house (b ^ E * β) ≤ B * G ^ E := by
     rw [hδ]
-    refine (house_sum_le_sum_house _ _).trans ((Finset.sum_le_sum (g := fun lam => |(p lam : ℝ)| * G ^ E)
+    refine (house_sum_le_sum_house _ _).trans ((sum_le_sum (g := fun lam => |(p lam : ℝ)| * G ^ E)
       fun lam hlam => (house_mul_le _ _).trans ?_).trans ?_)
     · rw [house_intCast, Int.cast_abs]
       exact mul_le_mul_of_nonneg_left ((hbH _ E (heE lam hlam)).2.trans (by gcongr)) (abs_nonneg _)
-    · rw [← Finset.sum_mul]; exact mul_le_mul_of_nonneg_right hpB (by positivity)
+    · rw [← sum_mul]; exact mul_le_mul_of_nonneg_right hpB (by positivity)
   have hliou := Transcendence.liouville_house (mul_ne_zero (pow_ne_zero E hb0) hβ0) one_ne_zero hint σ
   rw [Int.cast_one, abs_one, one_pow, one_mul, map_mul, map_pow, norm_mul, norm_pow, hσβ] at hliou
   -- combining the two bounds: `2 ^ (N ^ l) ≤ exp (C L N)`
@@ -846,8 +820,6 @@ pinned here were updated to match, and proof steps that became no-ops there were
 dropped; the mathematics is unchanged.
 -/
 
-
-
 namespace SixExponentials.SX
 
 open Complex
@@ -867,8 +839,8 @@ noncomputable def chi (x : Fin d → ℂ) (y : Fin l → ℂ) (lam : Fin d → �
   map_mul' a b := by
     have hadd : SX.latticeSum y (Multiplicative.toAdd a + Multiplicative.toAdd b)
         = SX.latticeSum y (Multiplicative.toAdd a) + SX.latticeSum y (Multiplicative.toAdd b) := by
-      simp only [SX.latticeSum, ← Finset.sum_add_distrib]
-      refine Finset.sum_congr rfl fun j _ => ?_
+      simp only [SX.latticeSum, ← sum_add_distrib]
+      refine sum_congr rfl fun j _ => ?_
       simp only [Pi.add_apply]
       push_cast; ring
     show Complex.exp _ = Complex.exp _ * Complex.exp _
@@ -898,10 +870,10 @@ theorem eq_zero_of_expSum_vanishes
       have hls : SX.latticeSum y
           (Multiplicative.toAdd (Multiplicative.ofAdd (Pi.single j (1 : ℕ)))) = y j := by
         show SX.latticeSum y (Pi.single j (1 : ℕ)) = y j
-        rw [SX.latticeSum, Finset.sum_eq_single j]
+        rw [SX.latticeSum, sum_eq_single j]
         · simp
         · intro b _ hb; simp [hb]
-        · intro hb; exact absurd (Finset.mem_univ j) hb
+        · intro hb; exact absurd (mem_univ j) hb
       have hpt := DFunLike.congr_fun hEq (Multiplicative.ofAdd (Pi.single j (1 : ℕ)))
       simp only [chi, MonoidHom.coe_mk, OneHom.coe_mk, hls] at hpt
       have h1 : Complex.exp ((SX.expExponent x lam - SX.expExponent x mu) * y j) = 1 := by
@@ -915,7 +887,7 @@ theorem eq_zero_of_expSum_vanishes
         have e : ∀ i : Fin d, (((lam i : ℚ) - (mu i : ℚ))) • x i
             = (lam i : ℂ) * x i - (mu i : ℂ) * x i := by
           intro i; rw [Rat.smul_def]; push_cast; ring
-        simp only [e, Finset.sum_sub_distrib, hAB0, sub_self]
+        simp only [e, sum_sub_distrib, hAB0, sub_self]
       have hz := (Fintype.linearIndependent_iff.mp hx) (fun i => (lam i : ℚ) - (mu i : ℚ)) key
       funext i
       have : (lam i : ℚ) = (mu i : ℚ) := sub_eq_zero.mp (hz i)
@@ -942,14 +914,14 @@ theorem eq_zero_of_expSum_vanishes
       set g : Fin l → ℚ :=
         fun j => if j = i0 then (n1 : ℚ) else if j = i1 then -(n0 : ℚ) else 0 with hgdef
       have hsum : ∑ j, g j • y j = (0 : ℂ) := by
-        rw [← Finset.sum_subset (Finset.subset_univ ({i0, i1} : Finset (Fin l)))]
-        · rw [Finset.sum_pair hne]
+        rw [← sum_subset (subset_univ ({i0, i1} : Finset (Fin l)))]
+        · rw [sum_pair hne]
           simp only [hgdef, if_pos rfl, if_neg hne, if_neg (Ne.symm hne)]
           rw [Rat.smul_def, Rat.smul_def]
           push_cast
           linear_combination hcomb
         · intro j _ hj
-          simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hj
+          simp only [mem_insert, mem_singleton, not_or] at hj
           simp [hgdef, hj.1, hj.2]
       have hg := (Fintype.linearIndependent_iff.mp hy) g hsum
       have hn0z : n0 = 0 := by
@@ -997,8 +969,6 @@ Names and spellings that changed between the platform's Mathlib revision and the
 pinned here were updated to match, and proof steps that became no-ops there were
 dropped; the mathematics is unchanged.
 -/
-
-
 
 namespace SixExponentials.SX
 
@@ -1049,7 +1019,7 @@ theorem exists_int_kernel {K : Type*} [Field K] [NumberField K] [DecidableEq (K 
     intro x r
     have h := house.basis_repr_norm_le_const_mul_house K x r
     simp only [Module.Basis.repr_reindex_apply, integralBasis_repr_apply,
-      eq_intCast, Rat.cast_intCast, Complex.norm_intCast] at h
+      eq_intCast, Rat.cast_intCast, norm_intCast] at h
     simp only [hbas, Module.Basis.repr_reindex_apply]
     exact_mod_cast h
   have hc0 : 0 ≤ c := by positivity
@@ -1067,10 +1037,10 @@ theorem exists_int_kernel {K : Type*} [Field K] [NumberField K] [DecidableEq (K 
     simp only [map_sum, map_zsmul, Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.smul_apply,
       smul_eq_mul, Finsupp.coe_zero, Pi.zero_apply]
     rw [← hker (k, r)]
-    exact Finset.sum_congr rfl fun l _ => mul_comm _ _
+    exact sum_congr rfl fun l _ => mul_comm _ _
   have h1 := congrArg (algebraMap (𝓞 K) K) (bas.repr.map_eq_zero_iff.mp h0)
   rw [map_sum, map_zero] at h1
-  refine Eq.trans (Finset.sum_congr rfl fun l _ => ?_) h1
+  refine Eq.trans (sum_congr rfl fun l _ => ?_) h1
   rw [map_zsmul, zsmul_eq_mul]; rfl
 
 end AuxSiegel
@@ -1105,7 +1075,7 @@ theorem exists_aux_expSum
   have hlog : 0 ≤ Real.log (W * H) := Real.log_nonneg hWH
   set c : ℝ := 2 ^ d * (2 * n) + d + d * l * Real.log (W * H) with hc
   refine ⟨c, by positivity, 1, fun M hM => ?_⟩
-  have hM1 : (1 : ℝ) ≤ M := by exact_mod_cast hM
+  have hM1 : (1 : ℝ) ≤ M := mod_cast hM
   -- `L` is least with `2 n M ^ l ≤ L ^ d`
   have hex : ∃ L : ℕ, 2 * n * M ^ l ≤ L ^ d := ⟨2 * n * M ^ l, Nat.le_self_pow hd.ne' _⟩
   set L := Nat.find hex
@@ -1122,7 +1092,7 @@ theorem exists_aux_expSum
         _ = 2 ^ d * (L - 1) ^ d := mul_pow _ _ _
         _ ≤ 2 ^ d * (2 * n * M ^ l) := Nat.mul_le_mul_left _ (by omega)
   have hLc : (L : ℝ) ^ d ≤ c * (M : ℝ) ^ l := by
-    have h1 : ((L ^ d : ℕ) : ℝ) ≤ ((2 ^ d * (2 * n * M ^ l) : ℕ) : ℝ) := by exact_mod_cast hLub
+    have h1 : ((L ^ d : ℕ) : ℝ) ≤ ((2 ^ d * (2 * n * M ^ l) : ℕ) : ℝ) := mod_cast hLub
     push_cast at h1
     calc (L : ℝ) ^ d ≤ 2 ^ d * (2 * n) * (M : ℝ) ^ l := by linarith
       _ ≤ c * (M : ℝ) ^ l := by
@@ -1131,7 +1101,7 @@ theorem exists_aux_expSum
   set T := d * l * L * M with hT
   have hE : ∀ (m : Fin l → Fin M) (lam : ↥(SX.box d L)),
       ∑ ij : Fin d × Fin l, lam.1 ij.1 * (m ij.2 : ℕ) ≤ T := fun m lam => by
-    calc _ ≤ ∑ _ij : Fin d × Fin l, L * M := Finset.sum_le_sum fun ij _ =>
+    calc _ ≤ ∑ _ij : Fin d × Fin l, L * M := sum_le_sum fun ij _ =>
           Nat.mul_le_mul (SX.mem_box.1 lam.2 ij.1).le (m ij.2).2.le
       _ = T := by simp [hT, Fintype.card_prod]; ring
   have hcardρ : Fintype.card (Fin l → Fin M) = M ^ l := by simp
@@ -1183,12 +1153,12 @@ theorem exists_aux_expSum
     have h2 : ∑ lam : ↥(SX.box d L), (t lam : K) * ∏ ij : Fin d × Fin l,
         θ ij ^ (lam.1 ij.1 * m ij.2) = 0 := by
       have h1 := hker (fun j => ⟨m j, hm j⟩)
-      simp_rw [mul_left_comm _ (b ^ T), ← Finset.mul_sum] at h1
+      simp_rw [mul_left_comm _ (b ^ T), ← mul_sum] at h1
       exact (mul_eq_zero.1 h1).resolve_left (pow_ne_zero _ hb0)
     have h3 := congrArg V h2
     simp only [map_sum, map_mul, map_intCast, map_prod, map_pow, map_zero] at h3
-    rw [SX.expSum, ← Finset.sum_coe_sort (SX.box d L)]
-    refine Eq.trans (Finset.sum_congr rfl fun lam _ => ?_) h3
+    rw [SX.expSum, ← sum_coe_sort (SX.box d L)]
+    refine Eq.trans (sum_congr rfl fun lam _ => ?_) h3
     rw [hpt, SX.exp_expExponent_mul_latticeSum, Fintype.prod_prod_type]
     rfl
 
@@ -1211,8 +1181,6 @@ Ported mechanically from the accepted submission archived as
 `archive/prove2me/SX.six_exponentials_of_numberField__e54a15db.lean`. Statement and proof are the platform's; only
 imports, namespaces and the theorem's name were rewritten.
 -/
-
-
 
 namespace SixExponentials.SX
 
@@ -1246,8 +1214,8 @@ theorem six_exponentials_of_numberField
     | succ N hN ih => exact hdesc M (by omega) L hL0 hLc p hph N hN ih
   have hall : ∀ m : Fin l → ℕ, SX.expSum x L p (SX.latticeSum y m) = 0 := by
     intro m
-    refine key (max M (Finset.univ.sup m + 1)) (le_max_left _ _) m fun j => ?_
-    exact lt_of_lt_of_le (Nat.lt_succ_of_le (Finset.le_sup (Finset.mem_univ j)))
+    refine key (max M (univ.sup m + 1)) (le_max_left _ _) m fun j => ?_
+    exact lt_of_lt_of_le (Nat.lt_succ_of_le (le_sup (mem_univ j)))
       (le_max_right _ _)
   exact hlam0 (SX.eq_zero_of_expSum_vanishes hl2 x y hx hy L p hall lam0 hlam0mem)
 
@@ -1273,8 +1241,6 @@ Names and spellings that changed between the platform's Mathlib revision and the
 pinned here were updated to match, and proof steps that became no-ops there were
 dropped; the mathematics is unchanged.
 -/
-
-
 
 namespace SixExponentials
 
@@ -1351,12 +1317,12 @@ lemma int_log_rel_first {p q r : ℕ} (hp : p.Prime) (hq : q.Prime) (hr : r.Prim
   have hr0 : (0 : ℝ) < r := by exact_mod_cast hr.pos
   have hz : ∀ (a : ℕ) (n : ℤ), (0 : ℝ) < a → ((a : ℝ) ^ n) = Real.exp (n * Real.log a) := by
     intro a n ha
-    rw [← Real.rpow_intCast, Real.rpow_def_of_pos ha, mul_comm]
+    rw [← rpow_intCast, rpow_def_of_pos ha, mul_comm]
   have hQ1 : (Q : ℝ) = 1 := by
     rw [hQ]
     push_cast
     rw [hz p n₀ hp0, hz q n₁ hq0, hz r n₂ hr0, ← Real.exp_add, ← Real.exp_add, h, Real.exp_zero]
-  have hQ1' : Q = 1 := by exact_mod_cast hQ1
+  have hQ1' : Q = 1 := mod_cast hQ1
   have hpne : (p : ℚ) ≠ 0 := by exact_mod_cast hp.ne_zero
   have hqne : (q : ℚ) ≠ 0 := by exact_mod_cast hq.ne_zero
   have hrne : (r : ℚ) ≠ 0 := by exact_mod_cast hr.ne_zero
@@ -1378,9 +1344,9 @@ lemma linearIndependent_log_three_primes {p q r : ℕ} (hp : p.Prime) (hq : q.Pr
   simp only [Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
     Matrix.tail_cons, Matrix.head_cons, Rat.smul_def] at hg
   have hreal : ((g 0 : ℝ) * Real.log p + (g 1 : ℝ) * Real.log q + (g 2 : ℝ) * Real.log r) = 0 := by
-    have h' := congrArg Complex.re hg
-    simp only [Complex.add_re, Complex.mul_re, Complex.ratCast_re, Complex.ratCast_im, Complex.ofReal_re,
-      Complex.ofReal_im, mul_zero, sub_zero, Complex.zero_re] at h'
+    have h' := congrArg re hg
+    simp only [add_re, mul_re, ratCast_re, ratCast_im, ofReal_re,
+      ofReal_im, mul_zero, sub_zero, zero_re] at h'
     exact h'
   -- clear denominators
   set d : ℕ := (g 0).den * (g 1).den * (g 2).den with hd
@@ -1419,12 +1385,12 @@ lemma int_of_rat_rpow_rat {p : ℕ} (hp : p.Prime) {s : ℚ} {a : ℚ} (ha : (p 
     ∃ k : ℤ, (s : ℝ) = k := by
   have := Fact.mk hp
   have hp0 : (0 : ℝ) < p := by exact_mod_cast hp.pos
-  have hapos : (0 : ℝ) < a := ha ▸ Real.rpow_pos_of_pos hp0 _
+  have hapos : (0 : ℝ) < a := ha ▸ rpow_pos_of_pos hp0 _
   have hane : a ≠ 0 := by
     intro h; rw [h] at hapos; simp at hapos
   -- a ^ den = p ^ num
   have key : (a : ℝ) ^ s.den = (p : ℝ) ^ s.num := by
-    rw [← ha, ← Real.rpow_natCast, ← Real.rpow_mul hp0.le, ← Real.rpow_intCast]
+    rw [← ha, ← rpow_natCast, ← rpow_mul hp0.le, ← rpow_intCast]
     congr 1
     have := Rat.mul_den_eq_num s
     exact_mod_cast this
@@ -1464,13 +1430,13 @@ theorem int_of_three_primes_rpow_rat {p q r : ℕ} (hp : p.Prime) (hq : q.Prime)
     rw [LinearIndependent.pair_iff]
     intro s t hst
     simp only [Rat.smul_def, mul_one] at hst
-    have hre := congrArg Complex.re hst
+    have hre := congrArg re hst
     simp at hre
     by_cases ht : t = 0
     · subst ht; simpa using hre
     · exfalso
       apply hrat (-s / t)
-      have htR : (t : ℝ) ≠ 0 := by exact_mod_cast ht
+      have htR : (t : ℝ) ≠ 0 := mod_cast ht
       push_cast
       field_simp
       linarith
@@ -1479,12 +1445,12 @@ theorem int_of_three_primes_rpow_rat {p q r : ℕ} (hp : p.Prime) (hq : q.Prime)
   apply hT
   have e1 : ∀ m : ℕ, 0 < m → Complex.exp (1 * ((Real.log m : ℝ) : ℂ)) = ((m : ℚ) : ℂ) := by
     intro m hm
-    rw [one_mul, ← Complex.ofReal_exp, Real.exp_log (by exact_mod_cast hm)]
+    rw [one_mul, ← ofReal_exp, Real.exp_log (by exact_mod_cast hm)]
     push_cast; rfl
   have ex : ∀ (m : ℕ) (e : ℚ), 0 < m → (m : ℝ) ^ x = e →
       Complex.exp ((x : ℂ) * ((Real.log m : ℝ) : ℂ)) = (e : ℂ) := by
     intro m e hm he
-    rw [← Complex.ofReal_mul, ← Complex.ofReal_exp, mul_comm, ← Real.rpow_def_of_pos (by exact_mod_cast hm), he]
+    rw [← ofReal_mul, ← ofReal_exp, mul_comm, ← rpow_def_of_pos (by exact_mod_cast hm), he]
     push_cast; rfl
   fin_cases i <;> fin_cases j <;> simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
     Matrix.tail_cons, Matrix.head_cons, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk]
@@ -1534,7 +1500,7 @@ lemma gEps_mul_of_coprime (ε : ℝ) {m n : ℕ} (h : m.Coprime n) :
   unfold gEps
   rw [ArithmeticFunction.isMultiplicative_sigma.map_mul_of_coprime h]
   push_cast
-  rw [Real.mul_rpow (Nat.cast_nonneg _) (Nat.cast_nonneg _), mul_div_mul_comm]
+  rw [mul_rpow (Nat.cast_nonneg _) (Nat.cast_nonneg _), mul_div_mul_comm]
 
 lemma gEps_nonneg (ε : ℝ) (n : ℕ) : 0 ≤ gEps ε n := by
   unfold gEps; positivity
@@ -1542,9 +1508,9 @@ lemma gEps_nonneg (ε : ℝ) (n : ℕ) : 0 ≤ gEps ε n := by
 lemma gEps_pos (ε : ℝ) {n : ℕ} (hn : n ≠ 0) : 0 < gEps ε n := by
   unfold gEps
   have h1 : 0 < σ 1 n := ArithmeticFunction.sigma_pos 1 n hn
-  have h1' : (0 : ℝ) < σ 1 n := by exact_mod_cast h1
+  have h1' : (0 : ℝ) < σ 1 n := mod_cast h1
   have hn' : (0 : ℝ) < n := by exact_mod_cast Nat.pos_of_ne_zero hn
-  have := Real.rpow_pos_of_pos hn' (1 + ε)
+  have := rpow_pos_of_pos hn' (1 + ε)
   positivity
 
 /-- Euler product of `g ε` over any finite set of primes containing the prime factors. -/
@@ -1562,7 +1528,7 @@ noncomputable def sig (p a : ℕ) : ℝ := (σ 1 (p ^ a) : ℝ)
 lemma sigma_prime_pow_succ {p : ℕ} (hp : p.Prime) (a : ℕ) :
     σ 1 (p ^ (a + 1)) = p * σ 1 (p ^ a) + 1 := by
   rw [ArithmeticFunction.sigma_one_apply_prime_pow hp, ArithmeticFunction.sigma_one_apply_prime_pow hp,
-    Finset.sum_range_succ', Finset.mul_sum]
+    sum_range_succ', mul_sum]
   simp [pow_succ, mul_comm]
 
 lemma sig_zero (p : ℕ) : sig p 0 = 1 := by simp [sig]
@@ -1591,7 +1557,7 @@ lemma sig_strictMono {p : ℕ} (hp : p.Prime) : StrictMono (sig p) := by
 lemma gEps_prime_pow (ε : ℝ) (p a : ℕ) : gEps ε (p ^ a) = sig p a / ((p : ℝ) ^ (1 + ε)) ^ a := by
   unfold gEps sig
   push_cast
-  rw [Real.rpow_pow_comm (Nat.cast_nonneg p)]
+  rw [rpow_pow_comm (Nat.cast_nonneg p)]
 
 /-- `c = p^(1+ε)` and `δ = c - p`. -/
 noncomputable def delta (ε : ℝ) (p : ℕ) : ℝ := (p : ℝ) ^ (1 + ε) - p
@@ -1599,15 +1565,15 @@ noncomputable def delta (ε : ℝ) (p : ℕ) : ℝ := (p : ℝ) ^ (1 + ε) - p
 lemma delta_pos {ε : ℝ} (hε : 0 < ε) {p : ℕ} (hp : p.Prime) : 0 < delta ε p := by
   unfold delta
   have hp1 : (1 : ℝ) < p := by exact_mod_cast hp.one_lt
-  have := Real.rpow_lt_rpow_of_exponent_lt hp1 (show (1 : ℝ) < 1 + ε by linarith)
-  rw [Real.rpow_one] at this
+  have := rpow_lt_rpow_of_exponent_lt hp1 (show (1 : ℝ) < 1 + ε by linarith)
+  rw [rpow_one] at this
   linarith
 
 lemma gEps_succ_sub (ε : ℝ) {p : ℕ} (hp : p.Prime) (a : ℕ) :
     gEps ε (p ^ (a + 1)) - gEps ε (p ^ a) =
       (1 - delta ε p * sig p a) / ((p : ℝ) ^ (1 + ε)) ^ (a + 1) := by
   rw [gEps_prime_pow, gEps_prime_pow, sig_succ hp]
-  have hc : 0 < (p : ℝ) ^ (1 + ε) := Real.rpow_pos_of_pos (by exact_mod_cast hp.pos) _
+  have hc : 0 < (p : ℝ) ^ (1 + ε) := rpow_pos_of_pos (by exact_mod_cast hp.pos) _
   unfold delta
   field_simp
   ring
@@ -1644,7 +1610,7 @@ theorem isMaxExp_iff {ε : ℝ} (hε : 0 < ε) {p : ℕ} (hp : p.Prime) (a : ℕ
   set A := topExp ε p with hAdef
   set f : ℕ → ℝ := fun b => gEps ε (p ^ b) with hf
   have hδ := delta_pos hε hp
-  have hc : 0 < (p : ℝ) ^ (1 + ε) := Real.rpow_pos_of_pos (by exact_mod_cast hp.pos) _
+  have hc : 0 < (p : ℝ) ^ (1 + ε) := rpow_pos_of_pos (by exact_mod_cast hp.pos) _
   have hden : ∀ k : ℕ, 0 < ((p : ℝ) ^ (1 + ε)) ^ (k + 1) := fun k => pow_pos hc _
   have hdiff : ∀ k, f (k + 1) - f k = (1 - delta ε p * sig p k) / ((p : ℝ) ^ (1 + ε)) ^ (k + 1) :=
     fun k => gEps_succ_sub ε hp k
@@ -1731,18 +1697,6 @@ theorem isMaxExp_iff {ε : ℝ} (hε : 0 < ε) {p : ℕ} (hp : p.Prime) (a : ℕ
       show f b ≤ f a
       rw [h, step_eq.mpr ht]; exact hAmax b
 
-/-- Large primes (`p^(1+ε) > p + 1`): the only maximizing exponent is `0`. -/
-theorem isMaxExp_iff_of_large {ε : ℝ} (hε : 0 < ε) {p : ℕ} (hp : p.Prime)
-    (hlarge : (p : ℝ) + 1 < (p : ℝ) ^ (1 + ε)) (a : ℕ) : IsMaxExp ε p a ↔ a = 0 := by
-  have hδ : 1 < delta ε p := by unfold delta; linarith
-  have h0 : topExp ε p = 0 := by
-    apply Nat.eq_zero_of_le_zero
-    exact Nat.sInf_le (show 1 ≤ delta ε p * sig p 0 by rw [sig_zero, mul_one]; exact hδ.le)
-  have hnt : ¬ Tie ε p := by
-    unfold Tie; rw [h0, sig_zero, mul_one]; exact hδ.ne'
-  rw [isMaxExp_iff hε hp, h0]
-  simp [hnt]
-
 lemma tie_delta {ε : ℝ} {p : ℕ} (ht : Tie ε p) : (p : ℝ) ^ (1 + ε) = p + 1 / sig p (topExp ε p) := by
   have h : delta ε p * sig p (topExp ε p) = 1 := ht
   unfold delta at h
@@ -1755,7 +1709,7 @@ lemma tie_delta {ε : ℝ} {p : ℕ} (ht : Tie ε p) : (p : ℝ) ^ (1 + ε) = p 
 theorem tie_rpow_rat {ε : ℝ} {p : ℕ} (hp : p.Prime) (ht : Tie ε p) : ∃ x : ℚ, (p : ℝ) ^ ε = x := by
   have h := tie_delta ht
   have hp0 : (0 : ℝ) < p := by exact_mod_cast hp.pos
-  rw [Real.rpow_add hp0, Real.rpow_one] at h
+  rw [rpow_add hp0, rpow_one] at h
   refine ⟨((p : ℚ) + 1 / (σ 1 (p ^ topExp ε p) : ℚ)) / p, ?_⟩
   push_cast
   unfold sig at h
@@ -1770,8 +1724,8 @@ theorem tie_lt_one {ε : ℝ} {p : ℕ} (hp : p.Prime) (ht : Tie ε p) : ε < 1 
   have hp2 : (2 : ℝ) ≤ p := by exact_mod_cast hp.two_le
   have hp1 : (1 : ℝ) < p := by linarith
   have hlt : (p : ℝ) ^ (1 + ε) < (p : ℝ) ^ (2 : ℝ) := by
-    rw [h, Real.rpow_two]; nlinarith
-  have := (Real.rpow_lt_rpow_left_iff hp1).mp hlt
+    rw [h, rpow_two]; nlinarith
+  have := (rpow_lt_rpow_left_iff hp1).mp hlt
   linarith
 
 /-- Six exponentials: no three distinct primes tie for the same `ε > 0`. -/
@@ -1781,8 +1735,8 @@ theorem not_three_ties {ε : ℝ} (hε : 0 < ε) {p q r : ℕ} (hp : p.Prime) (h
     (tie_rpow_rat hp tp) (tie_rpow_rat hq tq) (tie_rpow_rat hr tr)
   have h1 := tie_lt_one hp tp
   rw [hk] at hε h1
-  have a : (0 : ℤ) < k := by exact_mod_cast hε
-  have b : k < (1 : ℤ) := by exact_mod_cast h1
+  have a : (0 : ℤ) < k := mod_cast hε
+  have b : k < (1 : ℤ) := mod_cast h1
   omega
 
 /-- All tied primes lie in a set `{q, r}`. -/
@@ -1828,47 +1782,12 @@ theorem isMaxG_iff (ε : ℝ) {n : ℕ} (hn : 1 ≤ n) :
   · intro h
     refine ⟨hn, fun m hm => ?_⟩
     have hm0 : m ≠ 0 := by omega
-    rw [gEps_eq_prod ε hm0 (Finset.subset_union_left (s₂ := n.primeFactors)),
-      gEps_eq_prod ε hn0 (Finset.subset_union_right (s₁ := m.primeFactors))]
-    refine Finset.prod_le_prod (fun _ _ => gEps_nonneg _ _) fun p hp => ?_
+    rw [gEps_eq_prod ε hm0 (subset_union_left (s₂ := n.primeFactors)),
+      gEps_eq_prod ε hn0 (subset_union_right (s₁ := m.primeFactors))]
+    refine prod_le_prod (fun _ _ => gEps_nonneg _ _) fun p hp => ?_
     have hpp : p.Prime := by
-      rcases Finset.mem_union.mp hp with h' | h' <;> exact Nat.prime_of_mem_primeFactors h'
+      rcases mem_union.mp hp with h' | h' <;> exact Nat.prime_of_mem_primeFactors h'
     exact h p hpp _
-
-/-- At most four `n ≥ 1` maximize `σ(n)/n^(1+ε)`, for every `ε > 0`. -/
-theorem encard_maximizers_le_four {ε : ℝ} (hε : 0 < ε) : {n : ℕ | IsMaxG ε n}.encard ≤ 4 := by
-  obtain ⟨q, r, hqr⟩ := ties_subset_pair hε
-  set f : ℕ → Bool × Bool :=
-    fun n => (decide (n.factorization q = topExp ε q), decide (n.factorization r = topExp ε r)) with hf
-  have hinj : Set.InjOn f {n : ℕ | IsMaxG ε n} := by
-    intro n hn n' hn' hfn
-    have hn0 : n ≠ 0 := by have := hn.1; omega
-    have hn0' : n' ≠ 0 := by have := hn'.1; omega
-    have key : ∀ p, p.Prime → n.factorization p = n'.factorization p := by
-      intro p hp
-      have h1 := (isMaxExp_iff hε hp _).mp ((isMaxG_iff ε hn.1).mp hn p hp)
-      have h2 := (isMaxExp_iff hε hp _).mp ((isMaxG_iff ε hn'.1).mp hn' p hp)
-      by_cases ht : Tie ε p
-      · have hsame : (n.factorization p = topExp ε p ↔ n'.factorization p = topExp ε p) := by
-          rcases hqr p hp ht with rfl | rfl
-          · have := congrArg Prod.fst hfn
-            simpa [hf] using this
-          · have := congrArg Prod.snd hfn
-            simpa [hf] using this
-        rcases h1 with h1 | ⟨-, h1⟩ <;> rcases h2 with h2 | ⟨-, h2⟩
-        · omega
-        · exact absurd (hsame.mp h1) (by omega)
-        · exact absurd (hsame.mpr h2) (by omega)
-        · omega
-      · simp only [ht, false_and, or_false] at h1 h2
-        omega
-    exact Nat.eq_of_factorization_eq hn0 hn0' fun p => by
-      by_cases hp : p.Prime
-      · exact key p hp
-      · simp [Nat.factorization_eq_zero_of_not_prime _ hp]
-  calc {n : ℕ | IsMaxG ε n}.encard = (f '' {n : ℕ | IsMaxG ε n}).encard := hinj.encard_image.symm
-    _ ≤ (Set.univ : Set (Bool × Bool)).encard := Set.encard_le_encard (Set.subset_univ _)
-    _ = 4 := by simp [Set.encard_univ]
 
 end CARatiosFC
 
@@ -1886,17 +1805,6 @@ Authors). formal-conjectures is on another Lean toolchain and cannot be imported
 open scoped ArithmeticFunction.sigma
 
 namespace CARatiosFC
-
-/-- formal-conjectures' `ColossallyAbundantNumber.IsColossallyAbundant`, copied verbatim. -/
-def IsColossallyAbundant (n : ℕ) : Prop :=
-  1 < n ∧ ∃ ε : ℝ, 0 < ε ∧
-    ∀ k : ℕ, 1 < k →
-      (σ 1 k : ℝ) / (k : ℝ) ^ (1 + ε) ≤ (σ 1 n : ℝ) / (n : ℝ) ^ (1 + ε)
-
-/-- formal-conjectures' `ColossallyAbundantNumber.AreConsecutiveColossallyAbundant`, copied verbatim. -/
-def AreConsecutiveColossallyAbundant (m n : ℕ) : Prop :=
-  m < n ∧ IsColossallyAbundant m ∧ IsColossallyAbundant n ∧
-    ∀ k : ℕ, m < k → k < n → ¬ IsColossallyAbundant k
 
 /-- formal-conjectures' `ColossallyAbundantNumber.IsAlaogluErdosColossallyAbundant`, copied verbatim. -/
 def IsAlaogluErdosColossallyAbundant (n : ℕ) : Prop :=
@@ -1940,7 +1848,7 @@ open scoped ArithmeticFunction.sigma
 namespace CARatiosFC
 
 /-- The `ε` at which `δ(ε, p) σ(p^a) = 1`. -/
-noncomputable def crit (p a : ℕ) : ℝ := Real.logb p (p + 1 / sig p a) - 1
+noncomputable def crit (p a : ℕ) : ℝ := logb p (p + 1 / sig p a) - 1
 
 lemma lt_crit_iff {ε : ℝ} {p : ℕ} (hp : p.Prime) (a : ℕ) :
     ε < crit p a ↔ delta ε p * sig p a < 1 := by
@@ -1948,8 +1856,8 @@ lemma lt_crit_iff {ε : ℝ} {p : ℕ} (hp : p.Prime) (a : ℕ) :
   have hs := sig_pos hp a
   have hy : 0 < (p : ℝ) + 1 / sig p a := add_pos (by linarith) (one_div_pos.mpr hs)
   unfold crit delta
-  rw [show ε < Real.logb p (p + 1 / sig p a) - 1 ↔ 1 + ε < Real.logb p (p + 1 / sig p a) by
-    constructor <;> intro h <;> linarith, Real.lt_logb_iff_rpow_lt hp1 hy, ← lt_div_iff₀ hs]
+  rw [show ε < logb p (p + 1 / sig p a) - 1 ↔ 1 + ε < logb p (p + 1 / sig p a) by
+    constructor <;> intro h <;> linarith, lt_logb_iff_rpow_lt hp1 hy, ← lt_div_iff₀ hs]
   constructor <;> intro h <;> linarith
 
 lemma crit_strictAnti {p : ℕ} (hp : p.Prime) : StrictAnti (crit p) := by
@@ -1958,7 +1866,7 @@ lemma crit_strictAnti {p : ℕ} (hp : p.Prime) : StrictAnti (crit p) := by
   have ha := sig_pos hp a
   have hlt := sig_strictMono hp hab
   have h1 : 1 / sig p b < 1 / sig p a := one_div_lt_one_div_of_lt ha hlt
-  have h2 := Real.logb_lt_logb hp1 (add_pos (by linarith) (one_div_pos.mpr (sig_pos hp b)) : (0 : ℝ) < p + 1 / sig p b)
+  have h2 := logb_lt_logb hp1 (add_pos (by linarith) (one_div_pos.mpr (sig_pos hp b)) : (0 : ℝ) < p + 1 / sig p b)
     (by linarith : (p : ℝ) + 1 / sig p b < p + 1 / sig p a)
   unfold crit
   linarith
@@ -1967,8 +1875,8 @@ lemma delta_crit_mul {p : ℕ} (hp : p.Prime) (a : ℕ) : delta (crit p a) p * s
   have hp1 : (1 : ℝ) < p := by exact_mod_cast hp.one_lt
   have hs := sig_pos hp a
   unfold delta crit
-  rw [show 1 + (Real.logb p (p + 1 / sig p a) - 1) = Real.logb p (p + 1 / sig p a) by ring,
-    Real.rpow_logb (by linarith) hp1.ne' (add_pos (by linarith) (one_div_pos.mpr hs)), add_sub_cancel_left]
+  rw [show 1 + (logb p (p + 1 / sig p a) - 1) = logb p (p + 1 / sig p a) by ring,
+    rpow_logb (by linarith) hp1.ne' (add_pos (by linarith) (one_div_pos.mpr hs)), add_sub_cancel_left]
   exact one_div_mul_cancel hs.ne'
 
 /-- `a < A_p(ε) ↔ ε < crit p a`. -/
@@ -2085,7 +1993,7 @@ lemma exists_isLeastMax {ε : ℝ} {n : ℕ} (hn : n ≠ 0)
     by_contra hpp
     simp [f, hpp] at hp
   refine ⟨f.prod (· ^ ·), ?_, fun p hp => ?_⟩
-  · exact Nat.one_le_iff_ne_zero.mpr (Finset.prod_ne_zero_iff.mpr fun p hp =>
+  · exact Nat.one_le_iff_ne_zero.mpr (prod_ne_zero_iff.mpr fun p hp =>
       pow_ne_zero _ (hfp p hp).ne_zero)
   · rw [Nat.prod_pow_factorization_eq_self hfp]
     simp [f, hp]
@@ -2120,28 +2028,28 @@ theorem alaoglu_erdos_prime_or_semiprime_ratio (m n : ℕ)
     have := Nat.le_of_dvd (by omega) (factorization_le_of hn0 hm0 hno)
     omega
   -- the finite set of exponent drops below `ε_m`, and the least critical `ε₀` among them
-  obtain ⟨T, hT⟩ : ∃ T : Finset (ℕ × ℕ), T = (n.primeFactors ×ˢ Finset.range n).filter
+  obtain ⟨T, hT⟩ : ∃ T : Finset (ℕ × ℕ), T = (n.primeFactors ×ˢ range n).filter
       (fun x => x.2 < n.factorization x.1 ∧ crit x.1 x.2 ≤ εm) := ⟨_, rfl⟩
   have memT : ∀ p a, p.Prime → a < n.factorization p → crit p a ≤ εm → (p, a) ∈ T := by
     intro p a hp ha hc
     rw [hT]
-    refine Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨?_, ?_⟩, ha, hc⟩
+    refine mem_filter.mpr ⟨mem_product.mpr ⟨?_, ?_⟩, ha, hc⟩
     · exact Nat.mem_primeFactors.mpr ⟨hp, Nat.dvd_of_factorization_pos (Nat.zero_le _ |>.trans_lt ha).ne', hn0⟩
-    · exact Finset.mem_range.mpr (lt_of_lt_of_le ha (Nat.factorization_lt p hn0).le)
+    · exact mem_range.mpr (lt_of_lt_of_le ha (Nat.factorization_lt p hn0).le)
   have hTne : T.Nonempty := by
     refine ⟨_, memT p₁ (m.factorization p₁) hp₁ hlt₁ ?_⟩
     rw [hLm.2 p₁ hp₁]
     exact not_lt_crit_topExp hεm hp₁
   obtain ⟨ε₀, hε₀⟩ : ∃ ε₀ : ℝ, ε₀ = T.inf' hTne (fun x => crit x.1 x.2) := ⟨_, rfl⟩
   have hε₀le : ∀ x ∈ T, ε₀ ≤ crit x.1 x.2 := fun x hx => by
-    rw [hε₀]; exact Finset.inf'_le _ hx
-  obtain ⟨x₀, hx₀T, hx₀⟩ := Finset.exists_mem_eq_inf' hTne (fun x => crit x.1 x.2)
+    rw [hε₀]; exact inf'_le _ hx
+  obtain ⟨x₀, hx₀T, hx₀⟩ := exists_mem_eq_inf' hTne (fun x => crit x.1 x.2)
   rw [← hε₀] at hx₀
   replace hx₀ := hx₀.symm
   rw [hT] at hx₀T
-  have hx₀' := (Finset.mem_filter.mp hx₀T).2
+  have hx₀' := (mem_filter.mp hx₀T).2
   have hx₀p : x₀.1.Prime :=
-    Nat.prime_of_mem_primeFactors (Finset.mem_product.mp (Finset.mem_filter.mp hx₀T).1).1
+    Nat.prime_of_mem_primeFactors (mem_product.mp (mem_filter.mp hx₀T).1).1
   have hε₀m : ε₀ ≤ εm := hx₀ ▸ hx₀'.2
   have hε₀n : εn < ε₀ := by
     rw [← hx₀]
@@ -2216,20 +2124,20 @@ theorem alaoglu_erdos_prime_or_semiprime_ratio (m n : ℕ)
     have hpos := Nat.Prime.factorization_pos_of_dvd hpp hd0 (Nat.dvd_of_mem_primeFactors hp)
     rcases hqr p hpp (hd1 p hpp hpos.ne').2 with rfl | rfl <;> simp
   have hprod := Nat.prod_primeFactors_of_squarefree hsq
-  have hcard : d.primeFactors.card ≤ 2 := (Finset.card_le_card hsub).trans Finset.card_le_two
+  have hcard : d.primeFactors.card ≤ 2 := (card_le_card hsub).trans card_le_two
   have hd1' : d ≠ 1 := by rintro rfl; simp at hmn
   have hcard1 : d.primeFactors.Nonempty := Nat.nonempty_primeFactors.mpr (by omega)
   rcases Nat.lt_or_ge d.primeFactors.card 2 with hc | hc
-  · obtain ⟨p, hp⟩ := Finset.card_eq_one.mp (show d.primeFactors.card = 1 by have := hcard1.card_pos; omega)
+  · obtain ⟨p, hp⟩ := card_eq_one.mp (show d.primeFactors.card = 1 by have := hcard1.card_pos; omega)
     left
-    refine ⟨p, Nat.prime_of_mem_primeFactors (hp ▸ Finset.mem_singleton_self p), ?_⟩
-    rw [← hprod, hp, Finset.prod_singleton, mul_comm]
-  · obtain ⟨p, p', hpp', hp⟩ := Finset.card_eq_two.mp (show d.primeFactors.card = 2 by omega)
+    refine ⟨p, Nat.prime_of_mem_primeFactors (hp ▸ mem_singleton_self p), ?_⟩
+    rw [← hprod, hp, prod_singleton, mul_comm]
+  · obtain ⟨p, p', hpp', hp⟩ := card_eq_two.mp (show d.primeFactors.card = 2 by omega)
     right
-    have hm1 : p ∈ d.primeFactors := hp ▸ Finset.mem_insert_self p {p'}
-    have hm2 : p' ∈ d.primeFactors := hp ▸ Finset.mem_insert_of_mem (Finset.mem_singleton_self p')
+    have hm1 : p ∈ d.primeFactors := hp ▸ mem_insert_self p {p'}
+    have hm2 : p' ∈ d.primeFactors := hp ▸ mem_insert_of_mem (mem_singleton_self p')
     refine ⟨p, p', Nat.prime_of_mem_primeFactors hm1, Nat.prime_of_mem_primeFactors hm2, hpp', ?_⟩
-    rw [← hprod, hp, Finset.prod_pair hpp', mul_comm]
+    rw [← hprod, hp, prod_pair hpp', mul_comm]
 
 end CARatiosFC
 
