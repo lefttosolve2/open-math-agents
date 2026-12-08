@@ -17,6 +17,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_251442.main := by
         by_cases hp : p.Prime
         · simpa only [carries, ← Nat.factorization_choose hp hn (Nat.lt_succ_self _),
             ← Nat.factorization_choose hp hm (Nat.lt_succ_self _)] using h p hp
-        · simp [Nat.factorization_eq_zero_of_not_prime _ hp]
+        · simp_all
     · simp [Nat.choose_eq_zero_of_lt (Nat.lt_of_not_ge hn), hn, Nat.not_lt.mpr hm, hm0]
   · simp [Nat.choose_eq_zero_of_lt (Nat.lt_of_not_ge hm), Nat.lt_of_not_ge hm]

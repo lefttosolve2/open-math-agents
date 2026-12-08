@@ -9,8 +9,8 @@ private theorem beyond {n p : ℕ} (hp : n+1 < p) : primeTerm n p = 0 := by
     have hd : (0:ℝ) < p-1 := by linarith
     have hs : (n:ℝ)/(p-1) + n/(p-1)^2 < 1 := by
       field_simp [hd.ne'] 
-      nlinarith [mul_nonneg (show (0:ℝ) ≤ p by positivity) (show (0:ℝ) ≤ p - n - 2 by linarith)]
-    simp [Nat.floor_eq_zero.mpr hs]
+      nlinarith
+    simp_all
   · rfl
 
 private theorem tailFormula (n : ℕ) : tail n = primeTerm n (n+1) / n := by
@@ -20,7 +20,7 @@ private theorem tailFormula (n : ℕ) : tail n = primeTerm n (n+1) / n := by
   · intro p hp
     by_cases h : n < p
     · simp [h, beyond (show n+1 < p by omega)]
-    · simp [h]
+    · grind
 
 private theorem succFormula {n : ℕ} (hn : 2 ≤ n) :
     primeTerm n (n+1) = if (n+1).Prime then Real.log (n+1 : ℕ) else 0 := by
@@ -30,9 +30,8 @@ private theorem succFormula {n : ℕ} (hn : 2 ≤ n) :
   have hf : ⌊1 + 1/(n:ℝ)⌋₊ = 1 := by
     apply (Nat.floor_eq_iff (by positivity)).2
     constructor
-    · norm_num
+    · simp
     · have := (div_lt_one hpos).2 (show (1:ℝ) < n by linarith)
-      norm_num [one_div] at this ⊢
       linarith
   simp only [one_div] at hf
   simp [primeTerm, Nat.cast_add, hs, hf]
@@ -46,11 +45,11 @@ theorem OMA.solution : type_of% @OMA.S_mo_226307.main := by
     apply squeeze_zero' _ _ ht
     · filter_upwards [eventually_ge_atTop 2] with n hn
       rw [tailFormula, succFormula hn]
-      split_ifs <;> positivity
+      positivity
     · filter_upwards [eventually_ge_atTop 2] with n hn
       rw [tailFormula, succFormula hn]
       split_ifs
-      · exact le_rfl
+      · simp
       · simp only [zero_div]
         positivity
   · intro n _
