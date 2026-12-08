@@ -76,20 +76,9 @@ theorem part1_62582 : Tendsto (fun k => value k * (radius k - 1) * Real.sqrt (ra
     simp only [hG]
     rw [← ha, ← hb, hs, ← ha2, ← hb2]
     field_simp
-  have hv0 : v 1 ≠ 0 := by rw [hv1]; norm_num
-  have hq : ContinuousAt (fun k => Real.sqrt 2 + u k / v k) 1 :=
-    continuousAt_const.add (hcu.continuousAt.div hcv.continuousAt hv0)
-  have hr : ContinuousAt (fun k => Real.sqrt 2 + (u k) ^ 3 / (v k) ^ 3) 1 :=
-    continuousAt_const.add ((hcu.continuousAt.pow 3).div (hcv.continuousAt.pow 3) (pow_ne_zero 3 hv0))
-  have hr0 : Real.sqrt 2 + (u 1) ^ 3 / (v 1) ^ 3 ≠ 0 := by simp [hu1, hv1]
-  have hWc : ContinuousAt W 1 :=
-    continuousAt_const.add (((continuousAt_id.add continuousAt_const).div continuousAt_id
-      one_ne_zero).mul (hq.div hr hr0))
-  have hGc : ContinuousAt G 1 :=
-    (((continuousAt_id.mul hr).mul hWc).mul (Real.continuous_sqrt.continuousAt.comp hWc)).div
-      ((continuousAt_id.add continuousAt_const).mul
-        (Real.continuous_sqrt.continuousAt.comp (continuousAt_id.add continuousAt_const)))
-      (by norm_num)
+  have hGc : ContinuousAt G 1 := by
+    simp only [hG, hW]
+    fun_prop (disch := simp [hu1, hv1])
   have := hGc.tendsto.mono_left (nhdsWithin_le_nhds (s := Set.Ioi 1))
   rw [hG1] at this
   refine this.congr' ?_
@@ -115,17 +104,9 @@ theorem part2_62582 : Tendsto (fun k => value k * (radius k) ^ 2) atTop (𝓝 (1
     norm_num
   have hcA : Continuous A := by simp only [hA]; fun_prop
   have hcB : Continuous B := by simp only [hB]; fun_prop
-  have hA0' : A 0 ≠ 0 := by rw [hA0]; norm_num
-  have hB0' : B 0 ≠ 0 := by rw [hB0]; exact h2.ne'
-  have hD : ContinuousAt (fun s => Real.sqrt 2 / (A s) ^ 3 + 1 / (B s) ^ 3) 0 :=
-    (continuousAt_const.div (hcA.continuousAt.pow 3) (pow_ne_zero 3 hA0')).add
-      (continuousAt_const.div (hcB.continuousAt.pow 3) (pow_ne_zero 3 hB0'))
-  have hN : ContinuousAt (fun s => Real.sqrt 2 / A s + 1 / B s) 0 :=
-    (continuousAt_const.div hcA.continuousAt hA0').add (continuousAt_const.div hcB.continuousAt hB0')
-  have hD0 : Real.sqrt 2 / (A 0) ^ 3 + 1 / (B 0) ^ 3 ≠ 0 := by
-    rw [hA0, hB0]; positivity
-  have hHc : ContinuousAt H 0 :=
-    hD.mul ((continuousAt_const.add (hN.div hD hD0)).pow 2)
+  have hHc : ContinuousAt H 0 := by
+    simp only [hH]
+    fun_prop (disch := (simp only [hA0, hB0]; positivity))
   have hlim := hHc.tendsto.comp tendsto_inv_atTop_zero
   rw [hH0] at hlim
   refine hlim.congr' ?_
@@ -139,14 +120,10 @@ theorem part2_62582 : Tendsto (fun k => value k * (radius k) ^ 2) atTop (𝓝 (1
     simp only [v, hB]
     rw [← Real.sqrt_sq hk0.le, ← Real.sqrt_mul (by positivity), Real.sqrt_sq hk0.le]
     congr 1; field_simp
-  have hAp : 0 < A k⁻¹ := Real.sqrt_pos.mpr (by
-    have : k⁻¹ < 1 := inv_lt_one_of_one_lt₀ hk
-    have : 0 < k⁻¹ := by positivity
-    nlinarith)
-  have hBp : 0 < B k⁻¹ := Real.sqrt_pos.mpr (by
-    have : k⁻¹ < 1 := inv_lt_one_of_one_lt₀ hk
-    have : 0 < k⁻¹ := by positivity
-    nlinarith)
+  have h1 : k⁻¹ < 1 := inv_lt_one_of_one_lt₀ hk
+  have h3 : 0 < k⁻¹ := by positivity
+  have hAp : 0 < A k⁻¹ := Real.sqrt_pos.mpr (by nlinarith)
+  have hBp : 0 < B k⁻¹ := Real.sqrt_pos.mpr (by nlinarith)
   simp only [Function.comp, hH]
   rw [value_eq_62582 k hk]
   simp only [radius]

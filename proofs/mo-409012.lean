@@ -11,8 +11,7 @@ private theorem contTerm (hA : Continuous A) (n : ℕ) : Continuous (term A c z 
   induction n with
   | zero => exact continuous_const
   | succ n ih =>
-    have h : Continuous (fun t ↦ A t (term A c z n t)) := hA.clm_apply ih
-    exact continuous_iff_continuousAt.mpr fun t ↦ (h.integral_hasStrictDerivAt c t).hasDerivAt.continuousAt
+    exact intervalIntegral.continuous_primitive (fun _ _ ↦ (hA.clm_apply ih).intervalIntegrable _ _) c
 
 private theorem nextDeriv (hA : Continuous A) (n : ℕ) (t : ℝ) :
     HasDerivAt (term A c z (n+1)) (A t (term A c z n t)) t :=
@@ -47,22 +46,15 @@ private theorem summableTerm {K : ℝ} (hK : 0 ≤ K) (hbound : ∀ t, ‖A t‖
   .of_norm_bounded ((Real.summable_pow_div_factorial _).mul_right ‖z‖)
     (fun n ↦ majorant hK hbound n t)
 
-private theorem seriesAt : (∑' n, term A c z n c) = z := by
-  rw [tsum_eq_single 0]
-  · rfl
-  · intro n hn
-    cases n with
-    | zero => contradiction
-    | succ n => simp [term]
+private theorem seriesAt : (∑' n, term A c z n c) = z :=
+  tsum_eq_single 0 fun n hn ↦ by cases n <;> simp_all [term]
 
 private theorem seriesDeriv (hA : Continuous A) {K : ℝ} (hK : 0 ≤ K)
     (hbound : ∀ t, ‖A t‖ ≤ K) (t : ℝ) :
     HasDerivAt (fun x ↦ ∑' n, term A c z n x) (A t (∑' n, term A c z n t)) t := by
   let R := |t-c|+1
   let J := Ioo (c-R) (c+R)
-  have ht : t ∈ J := by
-    change c - (|t-c|+1) < t ∧ t < c + (|t-c|+1)
-    constructor <;> linarith [le_abs_self (t-c),neg_abs_le (t-c)]
+  have ht : t ∈ J := ⟨by linarith [neg_abs_le (t-c)], by linarith [le_abs_self (t-c)]⟩
   have hs (x : ℝ) := summableTerm (c := c) (z := z) hK hbound x
   have hd : HasDerivAt (fun x ↦ ∑' n, term A c z (n+1) x)
       (∑' n, A t (term A c z n t)) t := by
@@ -75,9 +67,7 @@ private theorem seriesDeriv (hA : Continuous A) {K : ℝ} (hK : 0 ≤ K)
     · exact isPreconnected_Ioo
     · exact fun n y _ ↦ nextDeriv hA n y
     · intro n y hy
-      have hyR : |y-c| ≤ R := by
-        obtain ⟨hl,hu⟩ := hy
-        exact abs_le.mpr ⟨by linarith, by linarith⟩
+      have hyR : |y-c| ≤ R := abs_le.2 ⟨by linarith [hy.1], by linarith [hy.2]⟩
       calc
         ‖A y (term A c z n y)‖ ≤ ‖A y‖ * ‖term A c z n y‖ := (A y).le_opNorm _
         _ ≤ K * ((K * |y-c|)^n / (n.factorial : ℝ) * ‖z‖) :=
@@ -122,9 +112,9 @@ theorem OMA.solution : type_of% @OMA.S_mo_409012.main := by
     apply ContinuousOn.add _ (by fun_prop)
     apply ContinuousOn.add
     · exact ContinuousOn.div (by fun_prop) (by fun_prop)
-        (fun t ht ↦ mul_ne_zero (by norm_num) (mul_ne_zero_iff.mp (factors t ht)).1)
+        (fun t ht ↦ mul_ne_zero (by norm_num) (left_ne_zero_of_mul (factors t ht)))
     · exact ContinuousOn.div (by fun_prop) (by fun_prop)
-        (fun t ht ↦ mul_ne_zero (by norm_num) (mul_ne_zero_iff.mp (factors t ht)).2)
+        (fun t ht ↦ mul_ne_zero (by norm_num) (right_ne_zero_of_mul (factors t ht)))
   have hcraw : ContinuousOn raw (Icc a b) := by
     dsimp [raw,system]
     fun_prop
@@ -134,13 +124,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_409012.main := by
   have hpos : 0 ≤ K := (norm_nonneg _).trans (hB c)
   have hinit : S c = z := ModeSeries.seriesAt
   have ds (t : ℝ) : HasDerivAt S (A t (S t)) t := ModeSeries.seriesDeriv hA hpos hB t
-  have pair (t : ℝ) : A t (S t) =
-      ((S t).2, -(potential h ω kx ky m (clip t) : ℂ) * (S t).1 -
-        (damping h ω (clip t) : ℂ) * (S t).2) := applySystem _ _ _
   have dφ (t : ℝ) : HasDerivAt φ (S t).2 t := by
     have d := (ContinuousLinearMap.fst ℝ ℂ ℂ).hasFDerivAt.comp_hasDerivAt t (ds t)
     change HasDerivAt φ (A t (S t)).1 t at d
-    simpa only [pair] using d
+    simpa only [A, raw, applySystem] using d
   have φ' : deriv φ = fun t ↦ (S t).2 := funext fun t ↦ (dφ t).deriv
   refine ⟨fun t _ ↦ ModeSeries.summableTerm hpos hB t,hinit,?_,?_⟩
   · intro t ht
@@ -148,7 +135,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_409012.main := by
     change deriv (deriv φ) t + _ * deriv φ t + _ * φ t = 0
     have d := (ContinuousLinearMap.snd ℝ ℂ ℂ).hasFDerivAt.comp_hasDerivAt t (ds t)
     change HasDerivAt (fun s ↦ (S s).2) (A t (S t)).2 t at d
-    rw [φ',d.deriv,pair,clipEq ht]
+    rw [φ',d.deriv]
+    simp only [A, raw, applySystem, clipEq ht]
     dsimp only [φ]
     ring
   · intro ψ hv hd hψ
@@ -164,9 +152,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_409012.main := by
       · rfl
       dsimp only [V]
       linear_combination eq
-    have lip (t : ℝ) : LipschitzOnWith K.toNNReal (fun x ↦ A t x) univ :=
-      ((A t).lipschitz.weaken (by exact_mod_cast (show ‖A t‖ ≤ K.toNNReal by simpa [Real.coe_toNNReal _ hpos] using hB t))).lipschitzOnWith
     have same := ODE_solution_unique_of_mem_Ioo (v := fun t x ↦ A t x) (s := fun _ ↦ univ)
-      (fun t _ ↦ lip t) hc (fun t ht ↦ ⟨dV t ht,mem_univ _⟩) (fun t _ ↦ ⟨ds t,mem_univ _⟩)
+      (fun t _ ↦ ((A t).lipschitz.weaken ((Real.le_toNNReal_iff_coe_le hpos).2 (hB t))).lipschitzOnWith) hc (fun t ht ↦ ⟨dV t ht,mem_univ _⟩) (fun t _ ↦ ⟨ds t,mem_univ _⟩)
       (show V c = S c by rw [hinit]; exact Prod.ext hv hd)
     exact fun t ht ↦ congrArg Prod.fst (same ht)
