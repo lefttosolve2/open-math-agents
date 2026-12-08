@@ -34,21 +34,13 @@ def OMA.APSet (X : Finset ℕ) : Prop :=
 theorem OMA.apSet_of_isAP (X : Finset ℕ) (l : ℕ∞) (hl : 0 < l)
     (h : (SetLike.coe X).IsAPOfLength l) : OMA.APSet X := by
   obtain ⟨a, d, -, hX⟩ := h
-  refine ⟨a, d, fun n => (n : ℕ∞) < l, ?_, ?_, ?_⟩
+  refine ⟨a, d, fun n => (n : ℕ∞) < l, ?_, by simpa using hl, ?_⟩
   · intro n m hn hmn
-    have hn' : (n : ℕ∞) < l := hn
-    show (m : ℕ∞) < l
-    exact lt_of_le_of_lt (by exact_mod_cast hmn) hn'
-  · show ((0 : ℕ) : ℕ∞) < l
-    exact_mod_cast hl
+    exact lt_of_le_of_lt (by exact_mod_cast hmn) hn
   · intro x
-    have hx : x ∈ X ↔ x ∈ (SetLike.coe X : Set ℕ) := Iff.rfl
-    rw [hx, hX]
-    constructor
-    · rintro ⟨n, hn, rfl⟩
-      exact ⟨n, hn, by rw [smul_eq_mul]⟩
-    · rintro ⟨n, hn, rfl⟩
-      exact ⟨n, hn, by rw [smul_eq_mul]⟩
+    change x ∈ (X : Set ℕ) ↔ _
+    rw [hX]
+    simp [smul_eq_mul, eq_comm]
 
 /-- If `z ≠ u` lie in a progression and no progression point is strictly between them, then
 the common difference is `|u - z|`. -/
@@ -124,13 +116,7 @@ def OMA.runPart (S : Finset ℕ) (z d : ℕ) : Finset ℕ :=
 theorem OMA.mem_runPart (S : Finset ℕ) (z d x : ℕ) :
     x ∈ OMA.runPart S z d ↔ x ∈ S ∧ x % d = z % d ∧
       ∀ y, min z x ≤ y → y ≤ max z x → y % d = z % d → y ∈ S := by
-  unfold OMA.runPart
-  rw [Finset.mem_filter]
-  constructor
-  · rintro ⟨h1, h2, h3⟩
-    exact ⟨h1, h2, fun y hy1 hy2 hy3 => h3 y (Finset.mem_Icc.mpr ⟨hy1, hy2⟩) hy3⟩
-  · rintro ⟨h1, h2, h3⟩
-    exact ⟨h1, h2, fun y hy hy3 => h3 y (Finset.mem_Icc.mp hy).1 (Finset.mem_Icc.mp hy).2 hy3⟩
+  simp only [OMA.runPart, Finset.mem_filter, Finset.mem_Icc, and_imp]
 
 /-- Uniqueness of the triple `(z, u, v)`. -/
 theorem OMA.triple_unique (S T : Finset ℕ) (hAP : OMA.APSet (S ∩ T)) (z u v : ℕ)
@@ -405,23 +391,15 @@ theorem OMA.card_caseII (N q : ℕ) (K : Finset ℕ) (F : Finset (Finset ℕ))
 /-- Members with at most one element. -/
 theorem OMA.card_small (N : ℕ) (F : Finset (Finset ℕ)) (hsub : ∀ S ∈ F, S ⊆ Finset.Icc 1 N)
     (hsmall : ∀ S ∈ F, S.card ≤ 1) : F.card ≤ N + 1 := by
-  have hsubset : F ⊆ insert ∅ ((Finset.Icc 1 N).image (fun x => ({x} : Finset ℕ))) := by
-    intro S hS
-    rcases Nat.eq_zero_or_pos S.card with h0 | hpos
-    · rw [Finset.card_eq_zero.mp h0]
-      exact Finset.mem_insert_self _ _
-    · have h1 : S.card = 1 := by
-        have := hsmall S hS
-        omega
-      obtain ⟨x, hx⟩ := Finset.card_eq_one.mp h1
-      refine Finset.mem_insert_of_mem (Finset.mem_image.mpr ⟨x, ?_, hx.symm⟩)
-      exact hsub S hS (by rw [hx]; exact Finset.mem_singleton_self x)
-  calc F.card ≤ (insert ∅ ((Finset.Icc 1 N).image (fun x => ({x} : Finset ℕ)))).card :=
-        Finset.card_le_card hsubset
-    _ ≤ ((Finset.Icc 1 N).image (fun x => ({x} : Finset ℕ))).card + 1 :=
-        Finset.card_insert_le _ _
-    _ ≤ (Finset.Icc 1 N).card + 1 := Nat.add_le_add_right Finset.card_image_le 1
-    _ = N + 1 := by rw [Nat.card_Icc]; simp
+  calc F.card ≤ ((Finset.Icc 1 N).powersetCard 0 ∪ (Finset.Icc 1 N).powersetCard 1).card := by
+          apply Finset.card_le_card
+          intro S hS
+          simp only [Finset.mem_union, Finset.mem_powersetCard, hsub S hS, true_and]
+          have := hsmall S hS
+          omega
+    _ ≤ ((Finset.Icc 1 N).powersetCard 0).card +
+        ((Finset.Icc 1 N).powersetCard 1).card := Finset.card_union_le _ _
+    _ = N + 1 := by simp [Nat.card_Icc, add_comm]
 
 /-- Simonovits–Sós: an admissible family in `[1, N]` has at most `20 N²` members. -/
 theorem OMA.family_bound (N : ℕ) (hN : 1 ≤ N) (A : Finset (Finset ℕ))
@@ -505,19 +483,8 @@ theorem OMA.family_bound (N : ℕ) (hN : 1 ≤ N) (A : Finset (Finset ℕ))
       fun S => Finset.mem_filter⟩
   have hcover : A ⊆ insert K (A0 ∪ (A1 ∪ (AI ∪ AII))) := by
     intro S hS
-    by_cases h1 : S = K
-    · exact Finset.mem_insert.mpr (Or.inl h1)
-    refine Finset.mem_insert_of_mem ?_
-    by_cases h2 : S.card ≤ 1
-    · exact Finset.mem_union_left _ ((m0 S).mpr ⟨hS, h2⟩)
-    refine Finset.mem_union_right _ ?_
-    have h2' : 2 ≤ S.card := by omega
-    by_cases h3 : R S = ∅
-    · exact Finset.mem_union_left _ ((m1 S).mpr ⟨hS, h1, h2', h3⟩)
-    refine Finset.mem_union_right _ ?_
-    by_cases h4 : S.card ≤ 4 * (R S).card
-    · exact Finset.mem_union_left _ ((mI S).mpr ⟨hS, h1, h2', h3, h4⟩)
-    · exact Finset.mem_union_right _ ((mII S).mpr ⟨hS, h1, h2', h3, by omega⟩)
+    simp only [Finset.mem_insert, Finset.mem_union, m0, m1, mI, mII, hS, true_and]
+    by_cases h1 : S = K <;> by_cases h3 : R S = ∅ <;> simp [h1, h3] <;> omega
   -- members with at most one element
   have c0 : A0.card ≤ N + 1 :=
     OMA.card_small N A0 (fun S hS => hsubA S ((m0 S).mp hS).1) (fun S hS => ((m0 S).mp hS).2)
@@ -641,18 +608,7 @@ theorem OMA.family_bound (N : ℕ) (hN : 1 ≤ N) (A : Finset (Finset ℕ))
 
 theorem OMA.solution : type_of% @Erdos272.erdos_272.variants.isBigO_sq := by
   refine Asymptotics.IsBigO.of_bound 20 (Filter.eventually_atTop.mpr ⟨1, fun N hN => ?_⟩)
-  have hle : Erdos272.maxArithInterCard N ≤ 20 * N ^ 2 := by
-    unfold Erdos272.maxArithInterCard
-    refine csSup_le ⟨0, ∅, ?_, Finset.card_empty⟩ ?_
-    · refine ⟨Finset.empty_subset _, ?_⟩
-      intro S hS
-      exact absurd (Finset.mem_coe.mp hS) (Finset.notMem_empty S)
-    · rintro b ⟨A, hA, rfl⟩
-      exact OMA.family_bound N hN A hA
-  have hreal : (Erdos272.maxArithInterCard N : ℝ) ≤ 20 * (N : ℝ) ^ 2 := by exact_mod_cast hle
-  have e1 : ‖(Erdos272.maxArithInterCard N : ℝ)‖ = (Erdos272.maxArithInterCard N : ℝ) :=
-    Real.norm_of_nonneg (Nat.cast_nonneg _)
-  have e2 : ‖(N : ℝ) ^ 2‖ = (N : ℝ) ^ 2 := Real.norm_of_nonneg (by positivity)
-  show ‖(Erdos272.maxArithInterCard N : ℝ)‖ ≤ 20 * ‖(N : ℝ) ^ 2‖
-  rw [e1, e2]
-  exact hreal
+  have hle : Erdos272.maxArithInterCard N ≤ 20 * N ^ 2 :=
+    csSup_le' (by rintro x ⟨A, hA, rfl⟩; exact OMA.family_bound N hN A hA)
+  simp only [norm_pow, Real.norm_natCast]
+  exact_mod_cast hle
