@@ -115,71 +115,40 @@ private theorem certificates_iff_rigid (row : J → V →ₗ[ℝ] ℝ)
     apply hsep
     intro x
     have hsign (s : ℝ) (hsign : s = 1 ∨ s = -1) : 0 ≤ -(s * ev x w) := by
-      let f : Record 1 →L[ℝ] ℝ :=
-        { toFun := fun p => p.2 - s * p.1 0
-          map_add' := by
-            intro p q
-            change p.2 + q.2 - s * (p.1 0 + q.1 0) = _
-            change _ = (p.2 - s * p.1 0) + (q.2 - s * q.1 0)
-            ring
-          map_smul' := by
-            intro c p
-            change c * p.2 - s * (c * p.1 0) = c * (p.2 - s * p.1 0)
-            ring
-          cont := continuous_snd.sub (continuous_const.mul ((continuous_apply 0).comp continuous_fst)) }
+      let f : Record 1 →L[ℝ] ℝ := ContinuousLinearMap.snd ℝ (Fin 1 → ℝ) ℝ -
+        s • (ContinuousLinearMap.proj 0 : (Fin 1 → ℝ) →L[ℝ] ℝ) ∘L ContinuousLinearMap.fst ℝ (Fin 1 → ℝ) ℝ
       have hp : ∀ p ∈ records row slack (fun _ : Fin 1 => w), 0 ≤ f p := by
         intro p hp
-        rcases Set.mem_insert_iff.mp hp with rfl | ⟨j, heq | heq⟩
-        · change 0 ≤ 1 - s * 0
-          simp
-        · subst p
-          change 0 ≤ slack j - s * row j w
-          rcases hsign with rfl | rfl <;>
-            linarith [(abs_le.mp (hw j)).1, (abs_le.mp (hw j)).2]
-        · subst p
-          change 0 ≤ slack j - s * (-row j w)
-          rcases hsign with rfl | rfl <;>
-            linarith [(abs_le.mp (hw j)).1, (abs_le.mp (hw j)).2]
-      simpa only [f, ContinuousLinearMap.coe_mk', LinearMap.coe_mk, AddHom.coe_mk,
-        zero_sub] using closure_nonneg f hp _ (hc x 1 (fun _ => w))
+        rcases Set.mem_insert_iff.mp hp with rfl | ⟨j, rfl | rfl⟩ <;> simp [f] <;>
+          rcases hsign with rfl | rfl <;> linarith [(abs_le.mp (hw j)).1, (abs_le.mp (hw j)).2]
+      simpa [f] using closure_nonneg f hp _ (hc x 1 (fun _ => w))
     linarith [hsign 1 (Or.inl rfl), hsign (-1) (Or.inr rfl)]
   · intro hrigid x n tests
     by_contra hfail
     obtain ⟨f, hf, hn⟩ := separating_nonneg hfail
-    let cost : ℝ := f (0, 1)
     let w : V := ∑ i, f (Pi.single i 1, 0) • tests i
-    have hcost : 0 ≤ cost := hn _ (Set.mem_insert _ _)
+    have hcost : 0 ≤ f (0, 1) := hn _ (Set.mem_insert _ _)
     have hrow (j : J) : row j w = ∑ i, f (Pi.single i 1, 0) * row j (tests i) := by
       simp [w, map_sum, map_smul, smul_eq_mul]
     have hev : f ((fun i => ev x (tests i)), 0) = ev x w := by
       rw [record_linear]
       simp [w, map_sum, map_smul, smul_eq_mul]
-    have hbound (j : J) : |row j w| ≤ cost * slack j := by
+    have hbound (j : J) : |row j w| ≤ f (0, 1) * slack j := by
       have hpos := hn ((fun i => row j (tests i)), slack j)
         (Set.mem_insert_of_mem _ ⟨j, Or.inl rfl⟩)
       have hneg := hn ((fun i => -row j (tests i)), slack j)
         (Set.mem_insert_of_mem _ ⟨j, Or.inr rfl⟩)
       rw [record_linear] at hpos hneg
-      change 0 ≤ (∑ i, f (Pi.single i 1, 0) * row j (tests i)) + slack j * cost at hpos
-      change 0 ≤ (∑ i, f (Pi.single i 1, 0) * -row j (tests i)) + slack j * cost at hneg
       simp only [mul_neg, Finset.sum_neg_distrib, ← hrow j] at hpos hneg
       rw [abs_le]
-      constructor <;> linarith [mul_comm (slack j) cost]
-    have hcostAdd : 0 < cost + 1 := by linarith
-    let c : ℝ := (cost + 1)⁻¹
-    have hc : 0 < c := inv_pos.mpr hcostAdd
-    have hzero : c • w = 0 := by
+      constructor <;> linarith [mul_comm (slack j) (f (0, 1))]
+    have hc : 0 < f (0, 1) + 1 := by linarith
+    have hzero : (f (0, 1) + 1)⁻¹ • w = 0 := by
       apply hrigid
       intro j
-      rw [map_smul, smul_eq_mul, abs_mul, abs_of_pos hc]
-      calc
-        c * |row j w| ≤ c * (cost * slack j) := mul_le_mul_of_nonneg_left (hbound j) hc.le
-        _ ≤ c * ((cost + 1) * slack j) := by
-          exact mul_le_mul_of_nonneg_left
-            (mul_le_mul_of_nonneg_right (by linarith) (hs j)) hc.le
-        _ = slack j := by
-          rw [← mul_assoc, show c * (cost + 1) = 1 from inv_mul_cancel₀ hcostAdd.ne', one_mul]
-    have hw : w = 0 := (smul_eq_zero.mp hzero).resolve_left hc.ne'
+      rw [map_smul, smul_eq_mul, abs_mul, abs_of_pos (inv_pos.2 hc), inv_mul_le_iff₀ hc]
+      linarith [hbound j, hs j]
+    have hw : w = 0 := (smul_eq_zero.mp hzero).resolve_left (inv_ne_zero hc.ne')
     rw [hev, hw, map_zero] at hf
     exact (lt_irrefl _ hf)
 
