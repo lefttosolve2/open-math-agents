@@ -20,7 +20,6 @@ open Matrix
 open Matrix
 open scoped BigOperators
 
-set_option maxHeartbeats 2000000
 
 /-! ### The Hoffman-Singleton graph on `Fin 50`
 
@@ -83,10 +82,12 @@ def hsAdjB (u v : Fin 50) : Bool :=
   | _ => false
 
 /-- The table is symmetric (kernel decide over the quantified goal). -/
+set_option maxHeartbeats 2000000 in
 theorem hsAdjB_symm : ∀ u v : Fin 50, hsAdjB u v = hsAdjB v u := by
   decide
 
 /-- No self-loops in the table. -/
+set_option maxHeartbeats 2000000 in
 theorem hsAdjB_irrefl (u : Fin 50) : hsAdjB u u = false := by
   fin_cases u <;> decide
 
@@ -97,6 +98,7 @@ def hsGraph : SimpleGraph (Fin 50) where
   loopless := ⟨fun _ h => h.1 rfl⟩
 
 /-- The adjacency predicate, unfolded to the Bool form. -/
+set_option maxHeartbeats 2000000 in
 theorem hsAdj_iff (u v : Fin 50) :
     hsGraph.Adj u v ↔ (u ≠ v ∧ hsAdjB u v = true) := Iff.rfl
 
@@ -104,251 +106,301 @@ theorem hsAdj_iff (u v : Fin 50) :
 
 /-- Adjacent vertices share NO common neighbor (SRG parameter lambda = 0),
 so no three distinct vertices are pairwise adjacent. -/
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row0 : ∀ v : Fin 50, v.val ≠ 0 →
     (Finset.univ.filter (fun w => hsAdjB 0 w ∧ hsAdjB w v)).card
       = if hsAdjB 0 v then 0 else 1 := by
   intro v
   fin_cases v <;> decide
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row1 : ∀ v : Fin 50, v.val ≠ 1 →
     (Finset.univ.filter (fun w => hsAdjB 1 w ∧ hsAdjB w v)).card
       = if hsAdjB 1 v then 0 else 1 := by
   intro v
   fin_cases v <;> decide
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row2 : ∀ v : Fin 50, v.val ≠ 2 →
     (Finset.univ.filter (fun w => hsAdjB 2 w ∧ hsAdjB w v)).card
       = if hsAdjB 2 v then 0 else 1 := by
   intro v
   fin_cases v <;> decide
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row3 : ∀ v : Fin 50, v.val ≠ 3 →
     (Finset.univ.filter (fun w => hsAdjB 3 w ∧ hsAdjB w v)).card
       = if hsAdjB 3 v then 0 else 1 := by
   intro v
   fin_cases v <;> decide
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row4 : ∀ v : Fin 50, v.val ≠ 4 →
     (Finset.univ.filter (fun w => hsAdjB 4 w ∧ hsAdjB w v)).card
       = if hsAdjB 4 v then 0 else 1 := by
   intro v
   fin_cases v <;> decide
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row5 : ∀ v : Fin 50, v.val ≠ 5 →
     (Finset.univ.filter (fun w => hsAdjB 5 w ∧ hsAdjB w v)).card
       = if hsAdjB 5 v then 0 else 1 := by
   intro v
   fin_cases v <;> decide
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row6 : ∀ v : Fin 50, v.val ≠ 6 →
     (Finset.univ.filter (fun w => hsAdjB 6 w ∧ hsAdjB w v)).card
       = if hsAdjB 6 v then 0 else 1 := by
   intro v
   fin_cases v <;> decide
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row7 : ∀ v : Fin 50, v.val ≠ 7 →
     (Finset.univ.filter (fun w => hsAdjB 7 w ∧ hsAdjB w v)).card
       = if hsAdjB 7 v then 0 else 1 := by
   intro v
   fin_cases v <;> decide
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row8 : ∀ v : Fin 50, v.val ≠ 8 →
     (Finset.univ.filter (fun w => hsAdjB 8 w ∧ hsAdjB w v)).card
       = if hsAdjB 8 v then 0 else 1 := by
   intro v
   fin_cases v <;> decide
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row9 : ∀ v : Fin 50, v.val ≠ 9 →
     (Finset.univ.filter (fun w => hsAdjB 9 w ∧ hsAdjB w v)).card
       = if hsAdjB 9 v then 0 else 1 := by
   intro v
   fin_cases v <;> decide
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row10 : ∀ v : Fin 50, v.val ≠ 10 →
     (Finset.univ.filter (fun w => hsAdjB 10 w ∧ hsAdjB w v)).card
       = if hsAdjB 10 v then 0 else 1 := by
   intro v
   fin_cases v <;> decide
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row11 : ∀ v : Fin 50, v.val ≠ 11 →
     (Finset.univ.filter (fun w => hsAdjB 11 w ∧ hsAdjB w v)).card
       = if hsAdjB 11 v then 0 else 1 := by
   intro v
   fin_cases v <;> decide
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row12 : ∀ v : Fin 50, v.val ≠ 12 →
     (Finset.univ.filter (fun w => hsAdjB 12 w ∧ hsAdjB w v)).card
       = if hsAdjB 12 v then 0 else 1 := by
   intro v
   fin_cases v <;> decide
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row13 : ∀ v : Fin 50, v.val ≠ 13 →
     (Finset.univ.filter (fun w => hsAdjB 13 w ∧ hsAdjB w v)).card
       = if hsAdjB 13 v then 0 else 1 := by
   intro v
   fin_cases v <;> decide
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row14 : ∀ v : Fin 50, v.val ≠ 14 →
     (Finset.univ.filter (fun w => hsAdjB 14 w ∧ hsAdjB w v)).card
       = if hsAdjB 14 v then 0 else 1 := by
   intro v
   fin_cases v <;> decide
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row15 : ∀ v : Fin 50, v.val ≠ 15 →
     (Finset.univ.filter (fun w => hsAdjB 15 w ∧ hsAdjB w v)).card
       = if hsAdjB 15 v then 0 else 1 := by
   intro v
   fin_cases v <;> decide
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row16 : ∀ v : Fin 50, v.val ≠ 16 →
     (Finset.univ.filter (fun w => hsAdjB 16 w ∧ hsAdjB w v)).card
       = if hsAdjB 16 v then 0 else 1 := by
   intro v
   fin_cases v <;> decide
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row17 : ∀ v : Fin 50, v.val ≠ 17 →
     (Finset.univ.filter (fun w => hsAdjB 17 w ∧ hsAdjB w v)).card
       = if hsAdjB 17 v then 0 else 1 := by
   intro v
   fin_cases v <;> decide
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row18 : ∀ v : Fin 50, v.val ≠ 18 →
     (Finset.univ.filter (fun w => hsAdjB 18 w ∧ hsAdjB w v)).card
       = if hsAdjB 18 v then 0 else 1 := by
   intro v
   fin_cases v <;> decide
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row19 : ∀ v : Fin 50, v.val ≠ 19 →
     (Finset.univ.filter (fun w => hsAdjB 19 w ∧ hsAdjB w v)).card
       = if hsAdjB 19 v then 0 else 1 := by
   intro v
   fin_cases v <;> decide
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row20 : ∀ v : Fin 50, v.val ≠ 20 →
     (Finset.univ.filter (fun w => hsAdjB 20 w ∧ hsAdjB w v)).card
       = if hsAdjB 20 v then 0 else 1 := by
   intro v
   fin_cases v <;> decide
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row21 : ∀ v : Fin 50, v.val ≠ 21 →
     (Finset.univ.filter (fun w => hsAdjB 21 w ∧ hsAdjB w v)).card
       = if hsAdjB 21 v then 0 else 1 := by
   intro v
   fin_cases v <;> decide
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row22 : ∀ v : Fin 50, v.val ≠ 22 →
     (Finset.univ.filter (fun w => hsAdjB 22 w ∧ hsAdjB w v)).card
       = if hsAdjB 22 v then 0 else 1 := by
   intro v
   fin_cases v <;> decide
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row23 : ∀ v : Fin 50, v.val ≠ 23 →
     (Finset.univ.filter (fun w => hsAdjB 23 w ∧ hsAdjB w v)).card
       = if hsAdjB 23 v then 0 else 1 := by
   intro v
   fin_cases v <;> decide
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row24 : ∀ v : Fin 50, v.val ≠ 24 →
     (Finset.univ.filter (fun w => hsAdjB 24 w ∧ hsAdjB w v)).card
       = if hsAdjB 24 v then 0 else 1 := by
   intro v
   fin_cases v <;> decide
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row25 : ∀ v : Fin 50, v.val ≠ 25 →
     (Finset.univ.filter (fun w => hsAdjB 25 w ∧ hsAdjB w v)).card
       = if hsAdjB 25 v then 0 else 1 := by
   intro v
   fin_cases v <;> decide
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row26 : ∀ v : Fin 50, v.val ≠ 26 →
     (Finset.univ.filter (fun w => hsAdjB 26 w ∧ hsAdjB w v)).card
       = if hsAdjB 26 v then 0 else 1 := by
   intro v
   fin_cases v <;> decide
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row27 : ∀ v : Fin 50, v.val ≠ 27 →
     (Finset.univ.filter (fun w => hsAdjB 27 w ∧ hsAdjB w v)).card
       = if hsAdjB 27 v then 0 else 1 := by
   intro v
   fin_cases v <;> decide
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row28 : ∀ v : Fin 50, v.val ≠ 28 →
     (Finset.univ.filter (fun w => hsAdjB 28 w ∧ hsAdjB w v)).card
       = if hsAdjB 28 v then 0 else 1 := by
   intro v
   fin_cases v <;> decide
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row29 : ∀ v : Fin 50, v.val ≠ 29 →
     (Finset.univ.filter (fun w => hsAdjB 29 w ∧ hsAdjB w v)).card
       = if hsAdjB 29 v then 0 else 1 := by
   intro v
   fin_cases v <;> decide
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row30 : ∀ v : Fin 50, v.val ≠ 30 →
     (Finset.univ.filter (fun w => hsAdjB 30 w ∧ hsAdjB w v)).card
       = if hsAdjB 30 v then 0 else 1 := by
   intro v
   fin_cases v <;> decide
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row31 : ∀ v : Fin 50, v.val ≠ 31 →
     (Finset.univ.filter (fun w => hsAdjB 31 w ∧ hsAdjB w v)).card
       = if hsAdjB 31 v then 0 else 1 := by
   intro v
   fin_cases v <;> decide
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row32 : ∀ v : Fin 50, v.val ≠ 32 →
     (Finset.univ.filter (fun w => hsAdjB 32 w ∧ hsAdjB w v)).card
       = if hsAdjB 32 v then 0 else 1 := by
   intro v
   fin_cases v <;> decide
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row33 : ∀ v : Fin 50, v.val ≠ 33 →
     (Finset.univ.filter (fun w => hsAdjB 33 w ∧ hsAdjB w v)).card
       = if hsAdjB 33 v then 0 else 1 := by
   intro v
   fin_cases v <;> decide
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row34 : ∀ v : Fin 50, v.val ≠ 34 →
     (Finset.univ.filter (fun w => hsAdjB 34 w ∧ hsAdjB w v)).card
       = if hsAdjB 34 v then 0 else 1 := by
   intro v
   fin_cases v <;> decide
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row35 : ∀ v : Fin 50, v.val ≠ 35 →
     (Finset.univ.filter (fun w => hsAdjB 35 w ∧ hsAdjB w v)).card
       = if hsAdjB 35 v then 0 else 1 := by
   intro v
   fin_cases v <;> decide
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row36 : ∀ v : Fin 50, v.val ≠ 36 →
     (Finset.univ.filter (fun w => hsAdjB 36 w ∧ hsAdjB w v)).card
       = if hsAdjB 36 v then 0 else 1 := by
   intro v
   fin_cases v <;> decide
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row37 : ∀ v : Fin 50, v.val ≠ 37 →
     (Finset.univ.filter (fun w => hsAdjB 37 w ∧ hsAdjB w v)).card
       = if hsAdjB 37 v then 0 else 1 := by
   intro v
   fin_cases v <;> decide
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row38 : ∀ v : Fin 50, v.val ≠ 38 →
     (Finset.univ.filter (fun w => hsAdjB 38 w ∧ hsAdjB w v)).card
       = if hsAdjB 38 v then 0 else 1 := by
   intro v
   fin_cases v <;> decide
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row39 : ∀ v : Fin 50, v.val ≠ 39 →
     (Finset.univ.filter (fun w => hsAdjB 39 w ∧ hsAdjB w v)).card
       = if hsAdjB 39 v then 0 else 1 := by
   intro v
   fin_cases v <;> decide
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row40 : ∀ v : Fin 50, v.val ≠ 40 →
     (Finset.univ.filter (fun w => hsAdjB 40 w ∧ hsAdjB w v)).card
       = if hsAdjB 40 v then 0 else 1 := by
   intro v
   fin_cases v <;> decide
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row41 : ∀ v : Fin 50, v.val ≠ 41 →
     (Finset.univ.filter (fun w => hsAdjB 41 w ∧ hsAdjB w v)).card
       = if hsAdjB 41 v then 0 else 1 := by
   intro v
   fin_cases v <;> decide
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row42 : ∀ v : Fin 50, v.val ≠ 42 →
     (Finset.univ.filter (fun w => hsAdjB 42 w ∧ hsAdjB w v)).card
       = if hsAdjB 42 v then 0 else 1 := by
   intro v
   fin_cases v <;> decide
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row43 : ∀ v : Fin 50, v.val ≠ 43 →
     (Finset.univ.filter (fun w => hsAdjB 43 w ∧ hsAdjB w v)).card
       = if hsAdjB 43 v then 0 else 1 := by
   intro v
   fin_cases v <;> decide
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row44 : ∀ v : Fin 50, v.val ≠ 44 →
     (Finset.univ.filter (fun w => hsAdjB 44 w ∧ hsAdjB w v)).card
       = if hsAdjB 44 v then 0 else 1 := by
   intro v
   fin_cases v <;> decide
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row45 : ∀ v : Fin 50, v.val ≠ 45 →
     (Finset.univ.filter (fun w => hsAdjB 45 w ∧ hsAdjB w v)).card
       = if hsAdjB 45 v then 0 else 1 := by
   intro v
   fin_cases v <;> decide
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row46 : ∀ v : Fin 50, v.val ≠ 46 →
     (Finset.univ.filter (fun w => hsAdjB 46 w ∧ hsAdjB w v)).card
       = if hsAdjB 46 v then 0 else 1 := by
   intro v
   fin_cases v <;> decide
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row47 : ∀ v : Fin 50, v.val ≠ 47 →
     (Finset.univ.filter (fun w => hsAdjB 47 w ∧ hsAdjB w v)).card
       = if hsAdjB 47 v then 0 else 1 := by
   intro v
   fin_cases v <;> decide
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row48 : ∀ v : Fin 50, v.val ≠ 48 →
     (Finset.univ.filter (fun w => hsAdjB 48 w ∧ hsAdjB w v)).card
       = if hsAdjB 48 v then 0 else 1 := by
   intro v
   fin_cases v <;> decide
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count_row49 : ∀ v : Fin 50, v.val ≠ 49 →
     (Finset.univ.filter (fun w => hsAdjB 49 w ∧ hsAdjB w v)).card
       = if hsAdjB 49 v then 0 else 1 := by
@@ -357,6 +409,7 @@ theorem hs_common_count_row49 : ∀ v : Fin 50, v.val ≠ 49 →
 
 /-- The common-neighbor counts: 7 on the diagonal, 0 for adjacent, 1 for
 non-adjacent distinct pairs (SRG parameters (50, 7, 0, 1)). -/
+set_option maxHeartbeats 2000000 in
 theorem hs_common_count (u v : Fin 50) :
     (Finset.univ.filter (fun w => hsAdjB u w ∧ hsAdjB w v)).card
       = if u = v then 7 else if hsAdjB u v then 0 else 1 := by
@@ -434,6 +487,7 @@ theorem hs_common_count (u v : Fin 50) :
     · simp [hadj]
 
 /-- Row sums are 7 (bridged through the Nat count). -/
+set_option maxHeartbeats 2000000 in
 theorem hs_row_sum : (fun u => ∑ v, hsA u v) = fun _ => 7 := by
   funext u
   have h1 : ∑ v, hsA u v = ∑ v, (if hsAdjB u v = true then (1 : ℝ) else 0) := by
@@ -446,6 +500,7 @@ theorem hs_row_sum : (fun u => ∑ v, hsA u v) = fun _ => 7 := by
   norm_num
 
 /-- The strongly-regular identity `A² = 6I - A + J` (bridged through the counts). -/
+set_option maxHeartbeats 2000000 in
 theorem hs_strongly_regular :
     hsA * hsA = 6 • (1 : Matrix (Fin 50) (Fin 50) ℝ) - hsA
       + (fun _ _ => (1 : ℝ)) := by
@@ -479,20 +534,24 @@ theorem hs_strongly_regular :
       norm_num
 
 /-- The adjacency matrix is symmetric (the graph is undirected). -/
+set_option maxHeartbeats 2000000 in
 theorem hsA_symm (u v : Fin 50) : hsA u v = hsA v u := by
   rw [hsA_apply, hsA_apply, hsAdjB_symm]
 
 /-- The row sum of `hsA`, as a matrix identity: `A * 1 = 7 * 1`. -/
+set_option maxHeartbeats 2000000 in
 theorem hsA_mulVec_one : hsA *ᵥ (fun _ => (1 : ℝ)) = fun _ => (7 : ℝ) := by
   funext u
   simpa using congrFun hs_row_sum u
 
 /-- The column sums are 7 too (the graph is undirected, so A is symmetric). -/
+set_option maxHeartbeats 2000000 in
 theorem hsA_col_sum (i : Fin 50) : ∑ v, hsA v i = 7 := by
   have := hsA_mulVec_one i
   simpa [Matrix.mulVec, dotProduct] using this
 
 /-- The centered part of a vector has zero sum. -/
+set_option maxHeartbeats 2000000 in
 theorem sum_sub_mean {v : Fin 50 → ℝ} (m : ℝ) :
     ∑ i, (v i - (∑ i, v i) / 50) = 0 := by
   have h1 : ∑ i, (v i - (∑ i, v i) / 50)
@@ -502,6 +561,7 @@ theorem sum_sub_mean {v : Fin 50 → ℝ} (m : ℝ) :
   field_simp
 
 /-- The quadratic form bound: `⟨v, A v⟩ ≥ -3‖v‖²`. -/
+set_option maxHeartbeats 2000000 in
 theorem hs_quad_bound (v : Fin 50 → ℝ) : ∑ i, v i * (∑ j, hsA i j * v j) ≥ -3 * ∑ i, v i ^ 2 := by
   -- Work in dotProduct form: the LHS is exactly v ⬝ᵥ (hsA *ᵥ v).
   have hform : ∑ i, v i * (∑ j, hsA i j * v j) = v ⬝ᵥ (hsA *ᵥ v) := by
@@ -601,6 +661,7 @@ theorem hs_quad_bound (v : Fin 50 → ℝ) : ∑ i, v i * (∑ j, hsA i j * v j)
   have := hnorm
   nlinarith [hcenter, hnorm]
 
+set_option maxHeartbeats 2000000 in
 theorem hs_triangle_free : hsGraph.CliqueFree 3 := by
   intro t ht
   obtain ⟨hcard, hclique⟩ := ht
@@ -699,10 +760,12 @@ table directly, so the `if` is decidable). -/
 noncomputable def hsA : Matrix (Fin 50) (Fin 50) ℝ :=
   Matrix.of fun u v => if hsAdjB u v = true then (1 : ℝ) else 0
 
+set_option maxHeartbeats 2000000 in
 theorem hsA_apply (u v : Fin 50) :
     hsA u v = if hsAdjB u v = true then (1 : ℝ) else 0 := rfl
 
 /-- The row count: each vertex has exactly 7 neighbors (finite check). -/
+set_option maxHeartbeats 2000000 in
 theorem hs_row_count (u : Fin 50) :
     (Finset.univ.filter (fun v => hsAdjB u v)).card = 7 := by
   fin_cases u <;> simp [hsAdjB] <;> decide
@@ -714,6 +777,7 @@ theorem hs_row_count (u : Fin 50) :
 noncomputable def hsX : Matrix (Fin 50) (Fin 50) ℝ :=
   (1 : ℝ) / 50 • ((1 : Matrix (Fin 50) (Fin 50) ℝ) + (1 : ℝ) / 3 • hsA)
 
+set_option maxHeartbeats 2000000 in
 theorem hsX_posSemidef : hsX.PosSemidef := by
   rw [Matrix.PosSemidef, hsX]
   intro v
@@ -722,17 +786,20 @@ theorem hsX_posSemidef : hsX.PosSemidef := by
   have h1 := hs_quad_bound v
   nlinarith
 
+set_option maxHeartbeats 2000000 in
 theorem hsX_trace : hsX.trace = 1 := by
   simp only [hsX, Matrix.trace, diag, smul_apply, Pi.add_apply, Matrix.one_apply,
     smul_eq_mul, hsA, Matrix.of_apply]
   -- 50 diagonal entries of (1/50)(1 + 0) = 1/50
   decide
 
+set_option maxHeartbeats 2000000 in
 theorem hsX_zero_on_complement_adj (i j : Fin 50)
     (h : ¬ hsGraph.Adj i j) (hij : i ≠ j) : hsX i j = 0 := by
   simp only [hsX, smul_apply, Pi.add_apply, Matrix.one_apply, smul_eq_mul, hsA, Matrix.of_apply]
   simp [h, hij]
 
+set_option maxHeartbeats 2000000 in
 theorem hsX_objective : ∑ i, ∑ j, hsX i j = 10 / 3 := by
   -- ∑∑ X = (1/50)(∑∑ I + (1/3) ∑∑ A) = (1/50)(50 + 350/3) = 1 + 7/3 = 10/3
   have hsumI : ∑ i, ∑ j : Fin 50, ((1 : Matrix (Fin 50) (Fin 50) ℝ) i j) = 50 := by
@@ -763,6 +830,7 @@ theorem hsX_objective : ∑ i, ∑ j, hsX i j = 10 / 3 := by
 /-! ### The feasible set is bounded above -/
 
 /-- `feasibleValues G` is bounded above (by the vertex count). -/
+set_option maxHeartbeats 2000000 in
 theorem feasibleValues_bddAbove {V : Type} [Fintype V] (G : SimpleGraph V) :
     BddAbove (feasibleValues G) := by
   refine ⟨(Fintype.card V : ℝ), ?_⟩
@@ -896,6 +964,7 @@ theorem feasibleValues_bddAbove {V : Type} [Fintype V] (G : SimpleGraph V) :
 
 
 
+set_option maxHeartbeats 2000000 in
 theorem solution' : ∃ (V : Type) (_ : Fintype V) (G : SimpleGraph V),
     Fintype.card V < 10 ^ 6 ∧ G.CliqueFree 3 ∧ 3 < lovaszTheta Gᶜ := by
   refine ⟨Fin 50, inferInstance, hsGraph, by decide, hs_triangle_free, ?_⟩
@@ -911,5 +980,6 @@ theorem solution' : ∃ (V : Type) (_ : Fintype V) (G : SimpleGraph V),
 
 end OMA.S_mo_240116
 
+set_option maxHeartbeats 2000000 in
 theorem OMA.solution : type_of% @OMA.S_mo_240116.main :=
   OMA.S_mo_240116.solution'
