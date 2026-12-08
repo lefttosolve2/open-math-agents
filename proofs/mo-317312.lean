@@ -275,30 +275,24 @@ lemma mo317312_extract_bound {n : ℕ} {C : Set (EuclideanSpace ℝ (Fin n))}
   rw [Filter.mem_prod_iff] at hs
   obtain ⟨U, hU, V, hV, hUV⟩ := hs
   rw [Metric.mem_nhdsWithin_iff] at hU
-  obtain ⟨U', hU', hU2⟩ := hU
+  obtain ⟨t₀, ht₀, hU2⟩ := hU
   rw [Metric.mem_nhds_iff] at hV
   obtain ⟨r, hr, hV2⟩ := hV
-  -- extract t₀ from U' ∈ nhds 0
-  obtain ⟨t₀, ht₀, hU3⟩ : ∃ t₀ > 0, Metric.ball 0 t₀ ⊆ U' := by
-    rw [Metric.mem_nhds_iff] at hU'
-    obtain ⟨t₀, ht₀, h⟩ := hU'
-    exact ⟨t₀, ht₀, h⟩
   refine ⟨t₀, r, ε, ht₀, hr, hεpos, ?_⟩
   intro t' ht1 ht2 v hv hC
-  -- t' ∈ ball 0 t₀ (since 0 < t' < t₀) and v ∈ ball d r
   have htin : t' ∈ Metric.ball (0 : ℝ) t₀ := by
     rw [Metric.mem_ball, dist_zero_right, Real.norm_eq_abs, abs_of_pos ht1]
     exact ht2
-  have hvin : v ∈ Metric.ball d r := hv
-  have hmem : (t', v) ∈ U ×ˢ Metric.ball d r := ⟨hU3 htin, hV2 hvin⟩
+  have hmemU : (t', v) ∈ U := hU2 ⟨htin, ht1⟩
+  have hmem : (t', v) ∈ U ×ˢ V := ⟨hmemU, hV2 hv⟩
   have hmem2 : (t', v) ∈ s := hUV hmem
   have hmem3 : (t', v) ∈ t := htS hC
   have h1 := hall ⟨hmem2, hmem3⟩
   exact le_trans hεle h1
 
+set_option maxHeartbeats 1600000 in
 /-- The uniform quadratic growth from pointwise positivity: per-direction bounds + a finite
 subcover of the unit sphere. -/
-set_option maxHeartbeats 800000 in
 lemma mo317312_growth_of_subdiff_pos {n : ℕ} {C : Set (EuclideanSpace ℝ (Fin n))}
     {f : EuclideanSpace ℝ (Fin n) → ℝ} {x : EuclideanSpace ℝ (Fin n)}
     (hsub : (0 : EuclideanSpace ℝ (Fin n)) ∈ constrainedSubdiff f C x)
@@ -306,40 +300,41 @@ lemma mo317312_growth_of_subdiff_pos {n : ℕ} {C : Set (EuclideanSpace ℝ (Fin
     HasQuadraticGrowthOn f C x := by
   have hsphere : IsCompact (Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1) :=
     isCompact_sphere 0 1
-  have hbounds : ∀ d : EuclideanSpace ℝ (Fin n), d ≠ 0 →
+  have hbounds : ∀ i : {d : EuclideanSpace ℝ (Fin n) //
+      d ∈ Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1},
       ∃ (t₀ r ε : ℝ), 0 < t₀ ∧ 0 < r ∧ 0 < ε ∧
-        ∀ t : ℝ, 0 < t → t < t₀ → ∀ v : EuclideanSpace ℝ (Fin n), dist v d < r →
+        ∀ t : ℝ, 0 < t → t < t₀ → ∀ v : EuclideanSpace ℝ (Fin n), dist v i.val < r →
           x + t • v ∈ C → (ε : EReal) ≤
             (((f (x + t • v) - f x - t * inner ℝ (0 : EuclideanSpace ℝ (Fin n)) v) /
-              (t ^ 2 / 2) : ℝ) : EReal) := fun d hd =>
-    mo317312_extract_bound hd (hpos d hd)
-  choose t₀f rf εf hb using hbounds
-  have hnz : ∀ i : {d : EuclideanSpace ℝ (Fin n) // d ∈ Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1},
-      i.val ≠ 0 := by
+              (t ^ 2 / 2) : ℝ) : EReal) := by
     intro i
     have hmem : i.val ∈ Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1 := i.property
     rw [Metric.mem_sphere] at hmem
-    intro h0
-    rw [h0, dist_self] at hmem
-    exact zero_ne_one hmem
+    have hne : i.val ≠ 0 := by
+      intro h0
+      rw [h0, dist_self] at hmem
+      exact zero_ne_one hmem
+    exact mo317312_extract_bound hne (hpos i.val hne)
+  choose t₀f rf εf hb using hbounds
   have hcover : (Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1) ⊆
-      ⋃ i : {d : EuclideanSpace ℝ (Fin n) // d ∈ Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1},
-        Metric.ball i.val (rf i.val (hnz i) / 2) := by
+      ⋃ i : {d : EuclideanSpace ℝ (Fin n) //
+        d ∈ Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1}, Metric.ball i.val (rf i / 2) := by
     intro z hz
-    exact Set.mem_iUnion.2 ⟨⟨z, hz⟩, Metric.mem_ball_self (half_pos (hb z (hnz ⟨z, hz⟩)).2.1)⟩
+    exact Set.mem_iUnion.2 ⟨⟨z, hz⟩, Metric.mem_ball_self (half_pos (hb ⟨z, hz⟩).2.1)⟩
   obtain ⟨t, htcov⟩ := hsphere.elim_finite_subcover
-    (fun i : {d : EuclideanSpace ℝ (Fin n) // d ∈ Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1} =>
-      Metric.ball i.val (rf i.val (hnz i) / 2)) (fun i => Metric.isOpen_ball) hcover
-  have htnz : ∀ i ∈ t, i.val ≠ 0 := fun i _ => hnz i
+    (fun i : {d : EuclideanSpace ℝ (Fin n) //
+      d ∈ Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1} => Metric.ball i.val (rf i / 2))
+    (fun i => Metric.isOpen_ball) hcover
   by_cases hne : t.Nonempty
   case neg =>
     have htEmpty : t = ∅ := Finset.not_nonempty_iff_eq_empty.mp hne
     have hsphereEmpty : (Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1) = ∅ := by
       apply Set.eq_empty_of_subset_empty
       intro z hz
-      have h1 : z ∈ ⋃ i ∈ t, Metric.ball i.val (rf i.val (hnz i) / 2) := htcov hz
-      rw [htEmpty, Set.mem_iUnion₂] at h1
-      obtain ⟨i, hi, -⟩ := h1
+      have hmem := htcov _ hz
+      rw [Set.mem_iUnion₂] at hmem
+      obtain ⟨i, hi, -⟩ := hmem
+      rw [htEmpty] at hi
       exact absurd hi (Finset.notMem_empty i)
     refine ⟨1, zero_lt_one, 1, zero_lt_one, ?_⟩
     intro y hy _
@@ -350,25 +345,27 @@ lemma mo317312_growth_of_subdiff_pos {n : ℕ} {C : Set (EuclideanSpace ℝ (Fin
         intro h0; exact hxy (sub_eq_zero.mp (norm_eq_zero.mp h0))
       have hunit : ((‖y - x‖)⁻¹ • (y - x)) ∈ Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1 := by
         rw [Metric.mem_sphere, dist_eq_norm, sub_zero]
-        have hnorm : ‖(‖y - x‖)⁻¹ • (y - x)‖ = 1 := by
-          rw [norm_smul, Real.norm_eq_abs,
-            abs_of_pos (inv_pos.mpr (lt_of_le_of_ne (norm_nonneg _) (Ne.symm hynz)))]
-          exact inv_mul_cancel₀ hynz
-        rw [hnorm]
+        rw [norm_smul, Real.norm_eq_abs,
+          abs_of_pos (inv_pos.mpr (lt_of_le_of_ne (norm_nonneg _) (Ne.symm hynz)))]
+        exact inv_mul_cancel₀ hynz
       rw [hsphereEmpty] at hunit
       exact absurd hunit (Set.notMem_empty _)
   case pos =>
     obtain ⟨i₀, hi₀⟩ := hne
-    have ht₀pos : ∀ i ∈ t, 0 < t₀f i.val (hnz i) := fun i hi => (hb i.val (htnz i hi)).1
-    have hεpos : ∀ i ∈ t, 0 < εf i.val (hnz i) := fun i hi => (hb i.val (htnz i hi)).2.2.1
-    have himg₀ : (t.image (fun i : {d : EuclideanSpace ℝ (Fin n) // d ∈ Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1} => t₀f i.val (hnz i))).Nonempty := hne.image _
-    have himgε : (t.image (fun i : {d : EuclideanSpace ℝ (Fin n) // d ∈ Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1} => εf i.val (hnz i))).Nonempty := hne.image _
-    set T0 := (t.image (fun i : {d : EuclideanSpace ℝ (Fin n) // d ∈ Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1} => t₀f i.val (hnz i))).min' himg₀ with hT0def
-    set eps := (t.image (fun i : {d : EuclideanSpace ℝ (Fin n) // d ∈ Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1} => εf i.val (hnz i))).min' himgε with hepsdef
-    have hT0pos : 0 < T0 := (Finset.lt_min'_iff _ himg₀).mpr (fun z hz => by
-      obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hz; exact ht₀pos i hi)
-    have hepspos : 0 < eps := (Finset.lt_min'_iff _ himgε).mpr (fun z hz => by
-      obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hz; exact hεpos i hi)
+    have himg₀ : (t.image t₀f).Nonempty := hne.image _
+    have himgε : (t.image εf).Nonempty := hne.image _
+    set T0 := (t.image t₀f).min' himg₀ with hT0def
+    set eps := (t.image εf).min' himgε with hepsdef
+    have hT0pos : 0 < T0 := by
+      rw [hT0def]
+      exact Finset.lt_min'_iff.mpr (fun z hz => by
+        obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hz
+        exact (hb i).1)
+    have hepspos : 0 < eps := by
+      rw [hepsdef]
+      exact Finset.lt_min'_iff.mpr (fun z hz => by
+        obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hz
+        exact (hb i).2.2.1)
     refine ⟨eps, hepspos, min T0 1, lt_min hT0pos zero_lt_one, ?_⟩
     intro y hy hyball
     by_cases hxy : y = x
@@ -376,30 +373,33 @@ lemma mo317312_growth_of_subdiff_pos {n : ℕ} {C : Set (EuclideanSpace ℝ (Fin
     · have hynz : ‖y - x‖ ≠ 0 := by
         intro h0; exact hxy (sub_eq_zero.mp (norm_eq_zero.mp h0))
       have htpos : 0 < ‖y - x‖ := lt_of_le_of_ne (norm_nonneg _) (Ne.symm hynz)
-      have hvnorm : ‖(‖y - x‖)⁻¹ • (y - x)‖ = 1 := by
+      have hv : ((‖y - x‖)⁻¹ • (y - x)) ∈ Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1 := by
+        rw [Metric.mem_sphere, dist_eq_norm, sub_zero]
         rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr htpos)]
         exact inv_mul_cancel₀ hynz
-      have hv : ((‖y - x‖)⁻¹ • (y - x)) ∈ Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1 := by
-        rw [Metric.mem_sphere, dist_eq_norm, sub_zero]; exact hvnorm
-      obtain ⟨i, hi, hvi⟩ := (htcov hv : ((‖y - x‖)⁻¹ • (y - x)) ∈ ⋃ i ∈ t, Metric.ball i.val (rf i.val (hnz i) / 2))
-      have hdist : dist ((‖y - x‖)⁻¹ • (y - x)) i.val < rf i.val (hnz i) := by
-        rw [Metric.mem_ball] at hvi
-        exact lt_of_lt_of_le hvi (le_of_lt (half_lt_self_iff.mpr (hb i.val (htnz i hi)).2.1))
-      have htlt : ‖y - x‖ < t₀f i.val (hnz i) := by
-        have h1 : ‖y - x‖ < min T0 1 := hyball
-        exact lt_of_lt_of_le (lt_of_lt_of_le h1 (min_le_left _ _))
-          (Finset.min'_le _ himg₀ _ (Finset.mem_image_of_mem _ hi))
+      have hmem := htcov _ hv
+      rw [Set.mem_iUnion₂] at hmem
+      obtain ⟨i, hi, hvi⟩ := hmem
+      rw [Metric.mem_ball] at hvi
+      have hT0le : T0 ≤ t₀f i := by
+        rw [hT0def]
+        exact Finset.min'_le _ (Finset.mem_image_of_mem _ hi)
+      have htlt : ‖y - x‖ < t₀f i :=
+        lt_of_lt_of_le (lt_of_lt_of_le hyball (min_le_left _ _)) hT0le
       have hadd : x + ‖y - x‖ • ((‖y - x‖)⁻¹ • (y - x)) = y := by
         rw [smul_smul, mul_inv_cancel₀ hynz, one_smul, add_sub_cancel]
-      have hbound := hb i.val (htnz i hi) ‖y - x‖ htpos htlt ((‖y - x‖)⁻¹ • (y - x)) hdist (by rw [hadd]; exact hy)
+      have hbound := hb i ‖y - x‖ htpos htlt ((‖y - x‖)⁻¹ • (y - x)) hvi (by rw [hadd]; exact hy)
       rw [hadd] at hbound
-      have hzi : inner ℝ (0 : EuclideanSpace ℝ (Fin n)) ((‖y - x‖)⁻¹ • (y - x)) = 0 := inner_zero_left _
+      have hzi : inner ℝ (0 : EuclideanSpace ℝ (Fin n)) ((‖y - x‖)⁻¹ • (y - x)) = 0 :=
+        inner_zero_left _
       rw [hzi, mul_zero, sub_zero] at hbound
-      have hkey : εf i.val (hnz i) ≤ (f y - f x) / (‖y - x‖ ^ 2 / 2) := EReal.coe_le_coe_iff.mp hbound
-      have hminε : eps ≤ εf i.val (hnz i) := Finset.min'_le _ himgε _ (Finset.mem_image_of_mem _ hi)
+      have hkey : εf i ≤ (f y - f x) / (‖y - x‖ ^ 2 / 2) := EReal.coe_le_coe_iff.mp hbound
+      have hminε : eps ≤ εf i := by
+        rw [hepsdef]
+        exact Finset.min'_le _ (Finset.mem_image_of_mem _ hi)
       have hden : 0 < ‖y - x‖ ^ 2 / 2 := by positivity
       have hfinal : eps * (‖y - x‖ ^ 2 / 2) ≤ f y - f x := by
-        have h2 : εf i.val (hnz i) * (‖y - x‖ ^ 2 / 2) ≤ f y - f x := (le_div_iff₀ hden).mp hkey
+        have h2 : εf i * (‖y - x‖ ^ 2 / 2) ≤ f y - f x := (le_div_iff₀ hden).mp hkey
         exact le_trans (mul_le_mul_of_nonneg_right hminε (le_of_lt hden)) h2
       have hmul : (eps / 2) * ‖y - x‖ ^ 2 = eps * (‖y - x‖ ^ 2 / 2) := by ring
       linarith
