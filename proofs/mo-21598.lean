@@ -28,14 +28,9 @@ private lemma norm_one_add_re_mul (u v : UnitCircle) :
 private def mapFun (p : UnitCircle × UnitCircle) : Horn :=
   ⟨(((1 + p.1.1.re : ℝ) : ℂ) * p.2.1, p.1.1.im), by
     rw [norm_one_add_re_mul p.1 p.2]
-    ring_nf
-    have hnsq : p.1.1.re ^ 2 + p.1.1.im ^ 2 = 1 := by
-      have h1 : Complex.normSq p.1.1 = p.1.1.re * p.1.1.re + p.1.1.im * p.1.1.im :=
-        Complex.normSq_apply p.1.1
-      have h2 : Complex.normSq p.1.1 = ‖p.1.1‖ ^ 2 := Complex.normSq_eq_norm_sq p.1.1
-      rw [p.1.2, one_pow] at h2
-      linarith [h1, h2]
-    linarith⟩
+    have h2 := Complex.normSq_eq_norm_sq p.1.1
+    rw [p.1.2, Complex.normSq_apply] at h2
+    nlinarith⟩
 
 private lemma mapFun_continuous : Continuous mapFun := by
   refine Continuous.subtype_mk ?_ _
@@ -124,19 +119,11 @@ private lemma qMap_surjective : Function.Surjective qMap := by
     rw [hu1]
     exact mul_div_cancel₀ w (Complex.ofReal_ne_zero.mpr hnw)
 
-private lemma compactSpace_unitCircle : CompactSpace UnitCircle := by
-  have hset : ({z : ℂ | ‖z‖ = 1} : Set ℂ) = Metric.sphere (0 : ℂ) 1 := by
-    ext z
-    simp
-  have hc : IsCompact ({z : ℂ | ‖z‖ = 1} : Set ℂ) := by
-    rw [hset]
-    exact isCompact_sphere (0 : ℂ) 1
-  exact isCompact_iff_compactSpace.mp hc
-
 private noncomputable def hornHomeo : Quotient collapse ≃ₜ Horn := by
-  letI : CompactSpace UnitCircle := compactSpace_unitCircle
-  let e : Quotient collapse ≃ Horn := Equiv.ofBijective qMap ⟨qMap_injective, qMap_surjective⟩
-  exact Continuous.homeoOfEquivCompactToT2 (f := e) qMap_continuous
+  haveI : CompactSpace UnitCircle := isCompact_iff_compactSpace.mp (show IsCompact {z : ℂ | ‖z‖ = 1} by
+      rw [show {z : ℂ | ‖z‖ = 1} = Metric.sphere (0 : ℂ) 1 from Set.ext fun z => by simp]; exact isCompact_sphere _ _)
+  exact Continuous.homeoOfEquivCompactToT2 (f := Equiv.ofBijective qMap ⟨qMap_injective, qMap_surjective⟩)
+    qMap_continuous
 
 end OMA.S_mo_21598_proof
 
