@@ -1,5 +1,9 @@
 import OMAReductions.R_Erdos402_erdos_402_R2
 import Mathlib
+set_option maxHeartbeats 100000000 in
+section
+set_option maxRecDepth 100000 in
+section
 
 /-!
 Finite Graham bound through 7000. Elementary and configuration lemmas
@@ -33,29 +37,19 @@ private instance (priority := 2000) quickPrimeDecidable (n : ℕ) : Decidable n.
   if h : quickPrime n = true then isTrue ((quickPrime_spec n).mp h)
   else isFalse (fun hp => h ((quickPrime_spec n).mpr hp))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 def GrahamBound (A : Finset ℕ) : Prop :=
   ∃ a ∈ A, ∃ b ∈ A, A.card * a.gcd b ≤ a
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private def hasGrahamBound (A : Finset ℕ) : Bool :=
   decide (∃ a ∈ A, ∃ b ∈ A, A.card * a.gcd b ≤ a)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma hasGrahamBound_eq_true (A : Finset ℕ) :
     hasGrahamBound A = true ↔ GrahamBound A := by
   simp [hasGrahamBound, GrahamBound]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private def badSubsets (D : Finset ℕ) (n : ℕ) : Finset (Finset ℕ) :=
   (D.powersetCard n).filter fun A ↦ hasGrahamBound A = false
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma grahamBound_of_badSubsets_eq_empty {D A : Finset ℕ} {n : ℕ}
     (hcert : badSubsets D n = ∅) (hsub : A ⊆ D) (hcard : A.card = n) :
     GrahamBound A := by
@@ -69,8 +63,6 @@ private lemma grahamBound_of_badSubsets_eq_empty {D A : Finset ℕ} {n : ℕ}
   rw [hcert] at hmem
   exact Finset.notMem_empty A hmem
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma residue_inj_of_div_gcd_lt {p a b : ℕ} (hp : p.Prime)
     (ha0 : a ≠ 0) (hb0 : b ≠ 0) (hpa : ¬p ∣ a)
     (ha : a / a.gcd b < p) (hb : b / a.gcd b < p)
@@ -101,13 +93,9 @@ private lemma residue_inj_of_div_gcd_lt {p a b : ℕ} (hp : p.Prime)
     simpa [ZMod.val_natCast, Nat.mod_eq_of_lt hxlt, Nat.mod_eq_of_lt hylt] using hv
   rw [← hga, ← hgb, hxy]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private def foldedResidue (p a : ℕ) : ℕ :=
   min (a % p) (p - a % p)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma foldedResidue_pos {p a : ℕ} (hp : 0 < p) (hpa : ¬p ∣ a) :
     0 < foldedResidue p a := by
   have hrlt : a % p < p := Nat.mod_lt a hp
@@ -117,16 +105,12 @@ private lemma foldedResidue_pos {p a : ℕ} (hp : 0 < p) (hpa : ¬p ∣ a) :
   unfold foldedResidue
   omega
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma foldedResidue_le_div_two {p a : ℕ} (hp : 0 < p) :
     foldedResidue p a ≤ p / 2 := by
   have hrlt : a % p < p := Nat.mod_lt a hp
   unfold foldedResidue
   omega
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma foldedResidue_eq_iff {p a b : ℕ} (hp : 0 < p)
     (hpa : ¬p ∣ a) (hpb : ¬p ∣ b)
     (h : foldedResidue p a = foldedResidue p b) :
@@ -139,8 +123,6 @@ private lemma foldedResidue_eq_iff {p a b : ℕ} (hp : 0 < p)
   simp only [min_def] at h
   split at h <;> split at h <;> omega
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private noncomputable def foldedMin (A : Finset ℕ) (p a : ℕ) : ℕ := by
   classical
   exact if ha : a ∈ A then
@@ -148,8 +130,6 @@ private noncomputable def foldedMin (A : Finset ℕ) (p a : ℕ) : ℕ := by
       ⟨a, Finset.mem_filter.mpr ⟨ha, rfl⟩⟩
   else 0
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma foldedMin_mem {A : Finset ℕ} {p a : ℕ} (ha : a ∈ A) :
     foldedMin A p a ∈ A := by
   classical
@@ -157,8 +137,6 @@ private lemma foldedMin_mem {A : Finset ℕ} {p a : ℕ} (ha : a ∈ A) :
   rw [dif_pos ha]
   exact (Finset.mem_filter.mp (Finset.min'_mem _ _)).1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma foldedMin_color {A : Finset ℕ} {p a : ℕ} (ha : a ∈ A) :
     foldedResidue p (foldedMin A p a) = foldedResidue p a := by
   classical
@@ -168,8 +146,6 @@ private lemma foldedMin_color {A : Finset ℕ} {p a : ℕ} (ha : a ∈ A) :
   have hS : S.Nonempty := ⟨a, Finset.mem_filter.mpr ⟨ha, rfl⟩⟩
   exact (Finset.mem_filter.mp (S.min'_mem hS)).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma foldedMin_le {A : Finset ℕ} {p a b : ℕ} (ha : a ∈ A) (hb : b ∈ A)
     (hcolor : foldedResidue p b = foldedResidue p a) : foldedMin A p a ≤ b := by
   classical
@@ -178,8 +154,6 @@ private lemma foldedMin_le {A : Finset ℕ} {p a b : ℕ} (ha : a ∈ A) (hb : b
   apply Finset.min'_le
   exact Finset.mem_filter.mpr ⟨hb, hcolor⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma foldedMin_eq_of_color {A : Finset ℕ} {p a b : ℕ}
     (ha : a ∈ A) (hb : b ∈ A)
     (hcolor : foldedResidue p a = foldedResidue p b) :
@@ -190,13 +164,9 @@ private lemma foldedMin_eq_of_color {A : Finset ℕ} {p a b : ℕ}
   · apply foldedMin_le hb (foldedMin_mem ha)
     exact (foldedMin_color ha).trans hcolor
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private def representedMultipliers (A : Finset ℕ) (α β : ℕ) : Finset ℕ :=
   (A.image fun a ↦ a / α).filter fun d ↦ 0 < d ∧ α * d ∈ A ∧ β * d ∈ A
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma mem_representedMultipliers {A : Finset ℕ} {α β d : ℕ} (hα : 0 < α) :
     d ∈ representedMultipliers A α β ↔ 0 < d ∧ α * d ∈ A ∧ β * d ∈ A := by
   classical
@@ -207,27 +177,19 @@ private lemma mem_representedMultipliers {A : Finset ℕ} {α β d : ℕ} (hα :
     refine ⟨Finset.mem_image.mpr ⟨α * d, h.2.1, ?_⟩, h⟩
     exact Nat.mul_div_cancel_left d hα
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma representedMultipliers_nonzero {A : Finset ℕ} {α β : ℕ} (hα : 0 < α) :
     0 ∉ representedMultipliers A α β := by
   rw [mem_representedMultipliers hα]
   simp
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private def representationCount (A : Finset ℕ) (p α : ℕ) : ℕ :=
   (representedMultipliers A α (p - α)).card
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private def representationPairs (A : Finset ℕ) (p : ℕ) :
     Finset ((α : ℕ) × ℕ) :=
   (Finset.Icc ((p + 1) / 2) A.card).sigma fun α ↦
     representedMultipliers A α (p - α)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma zero_card_le_excess {ι : Type*} [DecidableEq ι]
     (S : Finset ι) (f : ι → ℕ) (h : S.card ≤ S.sum f) :
     (S.filter fun x ↦ f x = 0).card ≤
@@ -249,13 +211,9 @@ private lemma zero_card_le_excess {ι : Type*} [DecidableEq ι]
   change Z.card ≤ M.sum fun x ↦ f x - 1
   omega
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private def normalize (A : Finset ℕ) : Finset ℕ :=
   A.image fun a ↦ a / A.gcd id
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma gcd_pos (A : Finset ℕ) (h₀ : 0 ∉ A) (hA : A.Nonempty) :
     0 < A.gcd id := by
   apply Nat.pos_of_ne_zero
@@ -264,8 +222,6 @@ private lemma gcd_pos (A : Finset ℕ) (h₀ : 0 ∉ A) (hA : A.Nonempty) :
   have := Finset.gcd_eq_zero_iff.mp hg a ha
   exact h₀ (this ▸ ha)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma normalize_card (A : Finset ℕ) : (normalize A).card = A.card := by
   classical
   rw [normalize, Finset.card_image_of_injOn]
@@ -278,15 +234,11 @@ private lemma normalize_card (A : Finset ℕ) : (normalize A).card = A.card := b
     exact ⟨c, hc⟩
   exact (Nat.div_left_inj hda hdb).mp hab
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma normalize_mem (A : Finset ℕ) {a : ℕ} (ha : a ∈ A) :
     a / A.gcd id ∈ normalize A := by
   classical
   exact Finset.mem_image.mpr ⟨a, ha, rfl⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma normalize_nonzero (A : Finset ℕ) (h₀ : 0 ∉ A) : 0 ∉ normalize A := by
   classical
   intro h
@@ -299,8 +251,6 @@ private lemma normalize_nonzero (A : Finset ℕ) (h₀ : 0 ∉ A) : 0 ∉ normal
       (gcd_pos A h₀ ⟨a, ha⟩)
   exact hdiv0 hadiv
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma normalize_gcd (A : Finset ℕ) (h₀ : 0 ∉ A) (hA : A.Nonempty) :
     (normalize A).gcd id = 1 := by
   classical
@@ -309,8 +259,6 @@ private lemma normalize_gcd (A : Finset ℕ) (h₀ : 0 ∉ A) (hA : A.Nonempty) 
   obtain ⟨a, ha⟩ := hA
   exact Finset.gcd_div_id_eq_one ha (fun h ↦ h₀ (h ▸ ha))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma div_gcd_lt_card_of_not_grahamBound (A : Finset ℕ)
     (hbad : ¬ GrahamBound A) {a b : ℕ} (ha : a ∈ A) (hb : b ∈ A)
     (ha0 : a ≠ 0) : a / a.gcd b < A.card := by
@@ -318,8 +266,6 @@ private lemma div_gcd_lt_card_of_not_grahamBound (A : Finset ℕ)
   rw [Nat.div_lt_iff_lt_mul hgpos]
   exact Nat.lt_of_not_ge fun h ↦ hbad ⟨a, ha, b, hb, by simpa [mul_comm] using h⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma prime_not_dvd_of_card_le (A : Finset ℕ) (h₀ : 0 ∉ A)
     (hgcd : A.gcd id = 1) (hbad : ¬ GrahamBound A) {p : ℕ} (hp : p.Prime)
     (hcard : A.card ≤ p) {a : ℕ} (ha : a ∈ A) : ¬p ∣ a := by
@@ -347,8 +293,6 @@ private lemma prime_not_dvd_of_card_le (A : Finset ℕ) (h₀ : 0 ∉ A)
   have hlt := div_gcd_lt_card_of_not_grahamBound A hbad ha hb ha0
   omega
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma prime_not_dvd_of_card_le_two_mul (A : Finset ℕ) (h₀ : 0 ∉ A)
     (hgcd : A.gcd id = 1) (hbad : ¬ GrahamBound A) {q : ℕ} (hq : q.Prime)
     (hlarge : A.card ≤ 2 * q) {a : ℕ} (ha : a ∈ A) : ¬q ∣ a := by
@@ -568,8 +512,6 @@ private lemma prime_not_dvd_of_card_le_two_mul (A : Finset ℕ) (h₀ : 0 ∉ A)
     (Finset.card_le_card hRsub).trans_eq hTcard
   omega
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma gcd_mul_cross_of_coprime {a b c d : ℕ} (ha : a ≠ 0) (hb : b ≠ 0)
     (hc : c ≠ 0) (hd : d ≠ 0) (hab : a.Coprime b) (hcd : c.Coprime d) :
     (a * c).gcd (b * d) = a.gcd d * b.gcd c := by
@@ -598,21 +540,15 @@ private lemma gcd_mul_cross_of_coprime {a b c d : ℕ} (ha : a ≠ 0) (hb : b �
       min (b.factorization q) (c.factorization q)
   omega
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma div_gcd_mul_right (x y c : ℕ) (hc : 0 < c) :
     (x * c) / (x * c).gcd (y * c) = x / x.gcd y := by
   rw [Nat.gcd_mul_right, Nat.mul_div_mul_right _ _ hc]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma coprime_prime_sub {p α : ℕ} (hp : p.Prime) (hα : 0 < α)
     (hαp : α < p) : α.Coprime (p - α) := by
   rw [Nat.coprime_sub_self_right hαp.le]
   exact (hp.coprime_iff_not_dvd.mpr (Nat.not_dvd_of_pos_of_lt hα hαp)).symm
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma factor_closeness {N α β d₁ d₂ : ℕ}
     (hα : 0 < α) (hβ : 0 < β) (hd₁ : 0 < d₁) (hd₂ : 0 < d₂)
     (hαβ : α.Coprime β) (hd : d₁.Coprime d₂)
@@ -712,8 +648,6 @@ private lemma factor_closeness {N α β d₁ d₂ : ℕ}
   · simpa only [Y₁, Y₂] using hiβ₁₂
   · simpa only [Y₁, Y₂] using hiβ₂₁
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma factor_closeness_of_counterexample (A : Finset ℕ)
     (hbad : ¬ GrahamBound A) {α β d₁ d₂ c : ℕ}
     (hα : 0 < α) (hβ : 0 < β) (hd₁ : 0 < d₁) (hd₂ : 0 < d₂) (hc : 0 < c)
@@ -741,8 +675,6 @@ private lemma factor_closeness_of_counterexample (A : Finset ℕ)
       (Nat.mul_ne_zero (Nat.mul_ne_zero hβ.ne' hd₂.ne') hc.ne')
     simpa only [div_gcd_mul_right (β * d₂) (α * d₁) c hc] using h
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma gcd_quotients_sum_prime_of_folded_eq (A : Finset ℕ)
     (h₀ : 0 ∉ A) (hgcd : A.gcd id = 1) (hbad : ¬ GrahamBound A)
     {p a b : ℕ} (hp : p.Prime) (hlower : A.card < p)
@@ -803,8 +735,6 @@ private lemma gcd_quotients_sum_prime_of_folded_eq (A : Finset ℕ)
       Nat.eq_of_dvd_of_lt_two_mul (by omega) hpxy (by omega)
     simpa only [g, x, y] using hxy
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma card_J_le_representationPairs (A : Finset ℕ) (h₀ : 0 ∉ A)
     (hgcd : A.gcd id = 1) (hbad : ¬ GrahamBound A) {p : ℕ} (hp : p.Prime)
     (hlower : A.card < p) (hupper : p < 2 * A.card) :
@@ -906,8 +836,6 @@ private lemma card_J_le_representationPairs (A : Finset ℕ) (h₀ : 0 ∉ A)
       _ = b := Nat.div_mul_cancel (Nat.gcd_dvd_right (foldedMin A p b) b)
   exact hJleE.trans (Finset.card_le_card_of_injOn collisionMap hmaps hinj)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma zero_card_le_representation_excess (A : Finset ℕ) (h₀ : 0 ∉ A)
     (hgcd : A.gcd id = 1) (hbad : ¬ GrahamBound A) {p : ℕ} (hp : p.Prime)
     (hlower : A.card < p) (hupper : p < 2 * A.card) :
@@ -925,8 +853,6 @@ private lemma zero_card_le_representation_excess (A : Finset ℕ) (h₀ : 0 ∉ 
       rw [representationPairs, Finset.card_sigma]
       rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma grahamBound_of_normalize (A : Finset ℕ)
     (h : GrahamBound (normalize A)) : GrahamBound A := by
   classical
@@ -942,8 +868,6 @@ private lemma grahamBound_of_normalize (A : Finset ℕ)
   have hmul := Nat.mul_le_mul_right (A.gcd id) hab
   simpa only [mul_assoc, Nat.div_mul_cancel hggcd, Nat.div_mul_cancel hga] using hmul
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma lcm_div_gcd_eq (a : ℕ) (ha : a ≠ 0) (S : Finset ℕ) :
     S.lcm (fun b ↦ a / a.gcd b) = a / a.gcd (S.gcd id) := by
   classical
@@ -961,8 +885,6 @@ private lemma lcm_div_gcd_eq (a : ℕ) (ha : a ≠ 0) (S : Finset ℕ) :
           Nat.gcd_self]
       rw [hden]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma normalize_represented_dvd_product (A : Finset ℕ)
     (hbad : ¬ GrahamBound A) {α β : ℕ}
     (hα : 0 < α) (hβ : 0 < β) (hαβ : α.Coprime β)
@@ -1025,8 +947,6 @@ private lemma normalize_represented_dvd_product (A : Finset ℕ)
   rw [lcm_div_gcd_eq d hdpos.ne' B, hBgcd, Nat.gcd_one_right, Nat.div_one] at hlcm
   exact hlcm
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma gcd_div_gcd_eq_component {α β d e : ℕ}
     (hαβ : α.Coprime β) (hd : 0 < d) (he : 0 < e)
     (hdfac : d = d.gcd α * d.gcd β)
@@ -1066,8 +986,6 @@ private lemma gcd_div_gcd_eq_component {α β d e : ℕ}
   rw [hdiv, mul_comm]
   exact Nat.gcd_mul_of_coprime_of_dvd hcop huv
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma component_eq_of_gap_square_lt {N α x y : ℕ}
     (hα : 0 < α) (hαN : α ≤ N)
     (hx : 0 < x) (hy : 0 < y) (hxα : x ∣ α) (hyα : y ∣ α)
@@ -1122,8 +1040,6 @@ private lemma component_eq_of_gap_square_lt {N α x y : ℕ}
       simpa only [mul_assoc, mul_comm, mul_left_comm] using hm
     exact (Nat.not_lt_of_ge (Nat.mul_self_lt_mul_self hAY).le) hm'
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma scaled_component_closeness (A : Finset ℕ)
     (hbad : ¬ GrahamBound A) {α β d e c : ℕ}
     (hα : 0 < α) (hβ : 0 < β) (hd : 0 < d) (he : 0 < e) (hc : 0 < c)
@@ -1186,8 +1102,6 @@ private lemma scaled_component_closeness (A : Finset ℕ)
   rw [hdβ, heβ] at hβ₁ hβ₂
   exact ⟨hα₁, hα₂, hβ₁, hβ₂⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma triple_product_dvd_mul_pairwise_gcds {n x y z : ℕ}
     (hn : 0 < n) (hx : 0 < x) (hy : 0 < y) (hz : 0 < z)
     (hxn : x ∣ n) (hyn : y ∣ n) (hzn : z ∣ n)
@@ -1227,8 +1141,6 @@ private lemma triple_product_dvd_mul_pairwise_gcds {n x y z : ℕ}
   simp only [Finsupp.add_apply, Finsupp.inf_apply]
   omega
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma reduced_divisors_diff_eq_one {N β y z : ℕ}
     (hβ : 0 < β) (hβN : β ≤ N)
     (hy : 0 < y) (hz : 0 < z) (hyz : y < z)
@@ -1282,8 +1194,6 @@ private lemma reduced_divisors_diff_eq_one {N β y z : ℕ}
     omega
   simpa only [u, v, k, hkone] using hvsplit.symm
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma spacing_polynomial_contradiction {N δ a b c : ℕ}
     (hN : 10 ≤ N) (hδ : 0 < δ) (ha : 0 < a) (hc : 0 < c)
     (hb : a + c = b) (hgap : δ * δ ≤ 4 * N)
@@ -1337,8 +1247,6 @@ private lemma spacing_polynomial_contradiction {N δ a b c : ℕ}
     simpa only [mul_assoc, mul_comm, mul_left_comm] using hfinal
   omega
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma no_three_close_divisors {N β y₁ y₂ y₃ : ℕ}
     (hN : 10 ≤ N) (hβ : 0 < β) (hβN : β < N)
     (hy₁ : 0 < y₁) (hy₂ : 0 < y₂) (hy₃ : 0 < y₃)
@@ -1444,8 +1352,6 @@ private lemma no_three_close_divisors {N β y₁ y₂ y₃ : ℕ}
         ring
   exact spacing_polynomial_contradiction hN hδ ha hc habc hgap hmain
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma exists_increasing_permutation {x y z : ℕ}
     (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z) :
     ∃ a b c, a < b ∧ b < c ∧ ({a, b, c} : Finset ℕ) = {x, y, z} := by
@@ -1476,8 +1382,6 @@ private lemma exists_increasing_permutation {x y z : ℕ}
         simp only [Finset.mem_insert, Finset.mem_singleton]
         tauto
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma representationCount_le_two_of_gaps (A : Finset ℕ)
     (hbad : ¬ GrahamBound A) {p α : ℕ} (hp : p.Prime)
     (hN : 10 ≤ A.card) (hα : 0 < α) (hαN : α ≤ A.card)
@@ -1610,8 +1514,6 @@ private lemma representationCount_le_two_of_gaps (A : Finset ℕ)
   · simpa only [hY₁, hY₃] using hclose₁₃.2.2.2
   · simpa only [hY₂, hY₃] using hclose₂₃.2.2.2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma representationCount_le_two_of_window (A : Finset ℕ)
     (hbad : ¬ GrahamBound A) {p α : ℕ} (hp : p.Prime)
     (hN : 10 ≤ A.card) (hpupper : p ≤ 2 * A.card)
@@ -1645,12 +1547,8 @@ private lemma representationCount_le_two_of_window (A : Finset ℕ)
   · simpa only [N] using hgapα
   · simpa only [N] using hgapβ
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private def primeFold (p q : ℕ) : ℕ := max q (p - q)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma primeFold_injective_on_odd_primes {p q r : ℕ}
     (hp : p.Prime) (hq : q.Prime) (hr : r.Prime)
     (hp2 : 2 < p) (hq2 : 2 < q) (hr2 : 2 < r)
@@ -1682,8 +1580,6 @@ private lemma primeFold_injective_on_odd_primes {p q r : ℕ}
     obtain ⟨kr, hkr⟩ := hr.odd_of_ne_two (by omega)
     omega
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma primeFold_mem_J {N p q : ℕ} (hpN : N < p) (hpupper : p ≤ 2 * N)
     (hq : q ∈ Finset.Icc (p - N) N) :
     primeFold p q ∈ Finset.Icc ((p + 1) / 2) N := by
@@ -1696,8 +1592,6 @@ private lemma primeFold_mem_J {N p q : ℕ} (hpN : N < p) (hpupper : p ≤ 2 * N
     omega
   · exact max_le hqupper hsubupper
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma representationCount_primeFold_eq_zero (A : Finset ℕ)
     (h₀ : 0 ∉ A) (hgcd : A.gcd id = 1) (hbad : ¬ GrahamBound A)
     {p q : ℕ} (hq : q.Prime) (hqp : q ≤ p)
@@ -1721,8 +1615,6 @@ private lemma representationCount_primeFold_eq_zero (A : Finset ℕ)
     exact (prime_not_dvd_of_card_le_two_mul A h₀ hgcd hbad hq hlarge hmem)
       (dvd_mul_right q d)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma primeInterval_card_le_zeroFibers (A : Finset ℕ)
     (h₀ : 0 ∉ A) (hgcd : A.gcd id = 1) (hbad : ¬ GrahamBound A)
     {p : ℕ} (hp : p.Prime) (hpN : A.card < p) (hpupper : p < 2 * A.card)
@@ -1754,8 +1646,6 @@ private lemma primeInterval_card_le_zeroFibers (A : Finset ℕ)
       ((Finset.mem_Icc.mp hqI).2.trans hpN.le)
       ((Finset.mem_Icc.mp hrI).2.trans hpN.le) hfold
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma grahamBound_of_collision_support_lt_primeInterval (A : Finset ℕ)
     (h₀ : 0 ∉ A) (hgcd : A.gcd id = 1) {p : ℕ} (hp : p.Prime)
     (hN : 10 ≤ A.card) (hpN : A.card < p) (hpupper : p < 2 * A.card)
@@ -1792,16 +1682,12 @@ private lemma grahamBound_of_collision_support_lt_primeInterval (A : Finset ℕ)
   change M.sum (fun α ↦ representationCount A p α - 1) ≤ M.card at hexcess
   exact (not_lt_of_ge (hprimeZero.trans (hzeroExcess.trans hexcess))) hsupport
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma square_lt_twice_of_gap {N α : ℕ} (hN : 10 ≤ N)
     (hα : 0 < α) (hαN : α ≤ N) (hgap : (N - α) * (N - α) < α) :
     N * N < 2 * (α * α) := by
   have hδadd : N - α + α = N := Nat.sub_add_cancel hαN
   nlinarith [sq_nonneg ((N : ℤ) - 3 * (N - α))]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma collision_fiber_shape (A : Finset ℕ)
     (hbad : ¬ GrahamBound A) {p α j : ℕ} (hp : p.Prime)
     (hN : 10 ≤ A.card) (hj : j ≤ 3) (hpupper : p ≤ 2 * A.card)
@@ -1944,15 +1830,11 @@ private lemma collision_fiber_shape (A : Finset ℕ)
   refine ⟨ell, d₁, hell, hd₁, hellj, ?_⟩
   simpa only [β, hdiff] using hβeq
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private def collisionShapes (N p j : ℕ) : Finset ℕ :=
   Finset.Icc ((p + 1) / 2) N ∩
     (Finset.Icc 1 j).biUnion fun ell ↦
       (Finset.Icc 1 p.sqrt).image fun Y ↦ p - ell * Y * (Y + 1)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma collision_support_subset_shapes (A : Finset ℕ)
     (hbad : ¬ GrahamBound A) {p j : ℕ} (hp : p.Prime)
     (hN : 10 ≤ A.card) (hj : j ≤ 3) (hpupper : p ≤ 2 * A.card)
@@ -1979,8 +1861,6 @@ private lemma collision_support_subset_shapes (A : Finset ℕ)
   · have hprod : 0 < ell * Y * (Y + 1) := Nat.mul_pos (Nat.mul_pos hell hY) (by omega)
     omega
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma grahamBound_of_shape_certificate (A : Finset ℕ)
     (h₀ : 0 ∉ A) (hgcd : A.gcd id = 1) {p j : ℕ} (hp : p.Prime)
     (hN : 10 ≤ A.card) (hpN : A.card < p) (hpupper : p < 2 * A.card)
@@ -2003,8 +1883,6 @@ private lemma grahamBound_of_shape_certificate (A : Finset ℕ)
   · exact (Finset.card_le_card
       (collision_support_subset_shapes A hbad hp hN hj hpupper.le hpwindow)).trans_lt hcert
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma grahamBound_of_short_prime_pair (A : Finset ℕ)
     (h₀ : 0 ∉ A) (hgcd : A.gcd id = 1) (hN : 10 ≤ A.card)
     {p q : ℕ} (hp : p.Prime) (hpN : A.card < p)
@@ -2036,8 +1914,6 @@ private lemma grahamBound_of_short_prime_pair (A : Finset ℕ)
       simp [collisionShapes]
     omega
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private def componentClose (N α β d e : ℕ) : Prop :=
   α * (d.gcd α / (d.gcd α).gcd (e.gcd α)) <
       N * (e.gcd α / (d.gcd α).gcd (e.gcd α)) ∧
@@ -2048,15 +1924,11 @@ private def componentClose (N α β d e : ℕ) : Prop :=
   β * (e.gcd β / (d.gcd β).gcd (e.gcd β)) <
       N * (d.gcd β / (d.gcd β).gcd (e.gcd β))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private def pairConfiguration (N α β d e : ℕ) : Prop :=
   0 < d ∧ d < e ∧
   d = d.gcd α * d.gcd β ∧ e = e.gcd α * e.gcd β ∧
   componentClose N α β d e
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private def tripleConfiguration (N α β d₁ d₂ d₃ : ℕ) : Prop :=
   0 < d₁ ∧ d₁ < d₂ ∧ d₂ < d₃ ∧
   d₁ = d₁.gcd α * d₁.gcd β ∧
@@ -2076,47 +1948,33 @@ private instance instDecidableTripleConfiguration (N α β d₁ d₂ d₃ : ℕ)
   unfold tripleConfiguration componentClose
   infer_instance
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private def possiblePair (N α β : ℕ) : Bool :=
   decide (∃ d ∈ Nat.divisors (α*β), ∃ e ∈ Nat.divisors (α*β),
     pairConfiguration N α β d e)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private def possibleTriple (N α β : ℕ) : Bool :=
   decide (∃ d₁ ∈ Nat.divisors (α*β), ∃ d₂ ∈ Nat.divisors (α*β),
     ∃ d₃ ∈ Nat.divisors (α*β), tripleConfiguration N α β d₁ d₂ d₃)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma possiblePair_eq_true {N α β : ℕ} :
     possiblePair N α β = true ↔
       ∃ d ∈ Nat.divisors (α*β), ∃ e ∈ Nat.divisors (α*β),
         pairConfiguration N α β d e := by simp [possiblePair]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma possibleTriple_eq_true {N α β : ℕ} :
     possibleTriple N α β = true ↔
       ∃ d₁ ∈ Nat.divisors (α*β), ∃ d₂ ∈ Nat.divisors (α*β),
         ∃ d₃ ∈ Nat.divisors (α*β), tripleConfiguration N α β d₁ d₂ d₃ := by
   simp [possibleTriple]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private def possiblePairAlphas (N p : ℕ) : Finset ℕ :=
   (Finset.Icc ((p + 1) / 2) N).filter fun α ↦
     possiblePair N α (p - α) = true
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private def possibleTripleAlphas (N p : ℕ) : Finset ℕ :=
   (Finset.Icc ((p + 1) / 2) N).filter fun α ↦
     possibleTriple N α (p - α) = true
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma normalized_multiplier_data (A : Finset ℕ)
     (hbad : ¬ GrahamBound A) {p α d : ℕ} (hp : p.Prime)
     (hα : 0 < α) (hαp : α < p)
@@ -2152,8 +2010,6 @@ private lemma normalized_multiplier_data (A : Finset ℕ)
     rw [mul_assoc, heq]
     exact hedata.2.2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma possiblePair_of_collision (A : Finset ℕ)
     (hbad : ¬ GrahamBound A) {p α : ℕ} (hp : p.Prime)
     (hα : 0 < α) (hαp : α < p)
@@ -2198,8 +2054,6 @@ private lemma possiblePair_of_collision (A : Finset ℕ)
     e, Nat.mem_divisors.mpr ⟨hedata.2.1, Nat.mul_ne_zero hα.ne' hβ.ne'⟩, ?_⟩
   exact ⟨hddata.1, hde, hddata.2.2.1, hedata.2.2.1, hclose⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma possibleTriple_of_three_representations (A : Finset ℕ)
     (hbad : ¬ GrahamBound A) {p α : ℕ} (hp : p.Prime)
     (hα : 0 < α) (hαp : α < p)
@@ -2254,8 +2108,6 @@ private lemma possibleTriple_of_three_representations (A : Finset ℕ)
     hd₁data.2.2.1, hd₂data.2.2.1, hd₃data.2.2.1,
     hclose₁₂, hclose₁₃, hclose₂₃⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma grahamBound_of_configuration_certificate (A : Finset ℕ)
     (h₀ : 0 ∉ A) (hgcd : A.gcd id = 1) {p : ℕ} (hp : p.Prime)
     (hpN : A.card < p) (hpupper : p < 2 * A.card)
@@ -2323,8 +2175,6 @@ private lemma grahamBound_of_configuration_certificate (A : Finset ℕ)
   change M.sum (fun α ↦ representationCount A p α - 1) ≤ M.card at hexcess
   exact (not_lt_of_ge (hprimeZero.trans (hzeroExcess.trans hexcess))) hsupport
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma grahamBound_of_card_27 (A : Finset ℕ) (h₀ : 0 ∉ A)
     (hA : A.Nonempty) (hcard : A.card = 27) : GrahamBound A := by
   apply grahamBound_of_normalize A
@@ -2345,8 +2195,6 @@ private lemma grahamBound_of_card_27 (A : Finset ℕ) (h₀ : 0 ∉ A)
   · simpa only [hBcard] using (show
       possibleTripleAlphas 27 43 = ∅ by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma grahamBound_of_card_65 (A : Finset ℕ) (h₀ : 0 ∉ A)
     (hA : A.Nonempty) (hcard : A.card = 65) : GrahamBound A := by
   apply grahamBound_of_normalize A
@@ -2367,8 +2215,6 @@ private lemma grahamBound_of_card_65 (A : Finset ℕ) (h₀ : 0 ∉ A)
   · simpa only [hBcard] using (show
       possibleTripleAlphas 65 113 = ∅ by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma dvd_lcm_Ico_of_not_grahamBound (A : Finset ℕ) (h₀ : 0 ∉ A)
     (hgcd : A.gcd id = 1) (hbad : ¬ GrahamBound A) {a : ℕ} (ha : a ∈ A) :
     a ∣ (Finset.Ico 1 A.card).lcm id := by
@@ -2388,8 +2234,6 @@ private lemma dvd_lcm_Ico_of_not_grahamBound (A : Finset ℕ) (h₀ : 0 ∉ A)
   rw [lcm_div_gcd_eq a ha0 A, hgcd, Nat.gcd_one_right, Nat.div_one] at hlcm
   exact hlcm
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma grahamBound_of_card_le_four (A : Finset ℕ) (h₀ : 0 ∉ A)
     (hA : A.Nonempty) (hcard : A.card ≤ 4) : GrahamBound A := by
   apply grahamBound_of_normalize A
@@ -2449,8 +2293,6 @@ private lemma grahamBound_of_card_le_four (A : Finset ℕ) (h₀ : 0 ∉ A)
     apply hbad
     exact ⟨6, h6, 1, h1, by norm_num [h₄]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma grahamBound_of_lcm_certificate (A : Finset ℕ) (h₀ : 0 ∉ A)
     (hA : A.Nonempty) {n L : ℕ} (hcard : A.card = n) (hL₀ : L ≠ 0)
     (hlcm : (Finset.Ico 1 n).lcm id = L)
@@ -2471,8 +2313,6 @@ private lemma grahamBound_of_lcm_certificate (A : Finset ℕ) (h₀ : 0 ∉ A)
     simpa [hBcard, hlcm] using hdvd
   exact hbad (grahamBound_of_badSubsets_eq_empty hcert hsub hBcard)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma grahamBound_of_card_le_seven (A : Finset ℕ) (h₀ : 0 ∉ A)
     (hA : A.Nonempty) (hcard : A.card ≤ 7) : GrahamBound A := by
   by_cases hsmall : A.card ≤ 4
@@ -2489,8 +2329,6 @@ private lemma grahamBound_of_card_le_seven (A : Finset ℕ) (h₀ : 0 ∉ A)
       (by decide +kernel)
     decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma grahamBound_of_card_le_eight (A : Finset ℕ) (h₀ : 0 ∉ A)
     (hA : A.Nonempty) (hcard : A.card ≤ 8) : GrahamBound A := by
   by_cases hsmall : A.card ≤ 7
@@ -2520,8 +2358,6 @@ private lemma grahamBound_of_card_le_eight (A : Finset ℕ) (h₀ : 0 ∉ A)
   rw [hBcard, hTcard] at hle
   omega
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma grahamBound_of_card_le_nine (A : Finset ℕ) (h₀ : 0 ∉ A)
     (hA : A.Nonempty) (hcard : A.card ≤ 9) : GrahamBound A := by
   by_cases hsmall : A.card ≤ 8
@@ -2551,8 +2387,6 @@ private lemma grahamBound_of_card_le_nine (A : Finset ℕ) (h₀ : 0 ∉ A)
   rw [hBcard, hTcard] at hle
   omega
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma grahamBound_of_card_le_ten (A : Finset ℕ) (h₀ : 0 ∉ A)
     (hA : A.Nonempty) (hcard : A.card ≤ 10) : GrahamBound A := by
   by_cases hsmall : A.card ≤ 9
@@ -2580,8 +2414,6 @@ private lemma grahamBound_of_card_le_ten (A : Finset ℕ) (h₀ : 0 ∉ A)
   have hcert : badSubsets T 10 = ∅ := by decide +kernel
   exact hbad (grahamBound_of_badSubsets_eq_empty hcert hsub hBcard)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma pair_block (lo hi p q : ℕ)
     (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : lo ≤ A.card) (hhi : A.card ≤ hi)
@@ -2595,8 +2427,6 @@ private lemma pair_block (lo hi p q : ℕ)
   · omega
   · omega
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_2 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 14 ≤ A.card) (hhi : A.card ≤ 14) : GrahamBound A := by
   have hn : A.card = 14 := by omega
@@ -2611,8 +2441,6 @@ private lemma block_2 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_3 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 15 ≤ A.card) (hhi : A.card ≤ 15) : GrahamBound A := by
   have hn : A.card = 15 := by omega
@@ -2627,8 +2455,6 @@ private lemma block_3 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_6 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 18 ≤ A.card) (hhi : A.card ≤ 18) : GrahamBound A := by
   have hn : A.card = 18 := by omega
@@ -2643,8 +2469,6 @@ private lemma block_6 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_8 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 21 ≤ A.card) (hhi : A.card ≤ 21) : GrahamBound A := by
   have hn : A.card = 21 := by omega
@@ -2659,14 +2483,10 @@ private lemma block_8 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_13 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 27 ≤ A.card) (hhi : A.card ≤ 27) : GrahamBound A := by
   exact grahamBound_of_card_27 A h0 (Finset.card_pos.mp (by omega)) (by omega)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_14 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 28 ≤ A.card) (hhi : A.card ≤ 28) : GrahamBound A := by
   have hn : A.card = 28 := by omega
@@ -2681,8 +2501,6 @@ private lemma block_14 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_18 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 34 ≤ A.card) (hhi : A.card ≤ 34) : GrahamBound A := by
   have hn : A.card = 34 := by omega
@@ -2697,8 +2515,6 @@ private lemma block_18 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_19 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 35 ≤ A.card) (hhi : A.card ≤ 35) : GrahamBound A := by
   have hn : A.card = 35 := by omega
@@ -2713,8 +2529,6 @@ private lemma block_19 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_22 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 40 ≤ A.card) (hhi : A.card ≤ 40) : GrahamBound A := by
   have hn : A.card = 40 := by omega
@@ -2729,8 +2543,6 @@ private lemma block_22 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_25 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 45 ≤ A.card) (hhi : A.card ≤ 45) : GrahamBound A := by
   have hn : A.card = 45 := by omega
@@ -2745,8 +2557,6 @@ private lemma block_25 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_27 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 48 ≤ A.card) (hhi : A.card ≤ 48) : GrahamBound A := by
   have hn : A.card = 48 := by omega
@@ -2761,8 +2571,6 @@ private lemma block_27 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_28 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 49 ≤ A.card) (hhi : A.card ≤ 49) : GrahamBound A := by
   have hn : A.card = 49 := by omega
@@ -2777,8 +2585,6 @@ private lemma block_28 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_33 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 61 ≤ A.card) (hhi : A.card ≤ 61) : GrahamBound A := by
   have hn : A.card = 61 := by omega
@@ -2793,8 +2599,6 @@ private lemma block_33 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_34 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 62 ≤ A.card) (hhi : A.card ≤ 62) : GrahamBound A := by
   have hn : A.card = 62 := by omega
@@ -2809,8 +2613,6 @@ private lemma block_34 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_35 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 63 ≤ A.card) (hhi : A.card ≤ 63) : GrahamBound A := by
   have hn : A.card = 63 := by omega
@@ -2825,8 +2627,6 @@ private lemma block_35 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_36 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 64 ≤ A.card) (hhi : A.card ≤ 64) : GrahamBound A := by
   have hn : A.card = 64 := by omega
@@ -2841,14 +2641,10 @@ private lemma block_36 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_37 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 65 ≤ A.card) (hhi : A.card ≤ 65) : GrahamBound A := by
   exact grahamBound_of_card_65 A h0 (Finset.card_pos.mp (by omega)) (by omega)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_42 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 74 ≤ A.card) (hhi : A.card ≤ 74) : GrahamBound A := by
   have hn : A.card = 74 := by omega
@@ -2863,8 +2659,6 @@ private lemma block_42 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_43 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 75 ≤ A.card) (hhi : A.card ≤ 75) : GrahamBound A := by
   have hn : A.card = 75 := by omega
@@ -2879,8 +2673,6 @@ private lemma block_43 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_50 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 96 ≤ A.card) (hhi : A.card ≤ 96) : GrahamBound A := by
   have hn : A.card = 96 := by omega
@@ -2895,8 +2687,6 @@ private lemma block_50 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_53 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 105 ≤ A.card) (hhi : A.card ≤ 105) : GrahamBound A := by
   have hn : A.card = 105 := by omega
@@ -2911,8 +2701,6 @@ private lemma block_53 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_54 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 106 ≤ A.card) (hhi : A.card ≤ 106) : GrahamBound A := by
   have hn : A.card = 106 := by omega
@@ -2927,8 +2715,6 @@ private lemma block_54 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_56 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 111 ≤ A.card) (hhi : A.card ≤ 111) : GrahamBound A := by
   have hn : A.card = 111 := by omega
@@ -2943,8 +2729,6 @@ private lemma block_56 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_57 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 112 ≤ A.card) (hhi : A.card ≤ 112) : GrahamBound A := by
   have hn : A.card = 112 := by omega
@@ -2959,8 +2743,6 @@ private lemma block_57 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_62 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 123 ≤ A.card) (hhi : A.card ≤ 123) : GrahamBound A := by
   have hn : A.card = 123 := by omega
@@ -2975,8 +2757,6 @@ private lemma block_62 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_63 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 124 ≤ A.card) (hhi : A.card ≤ 124) : GrahamBound A := by
   have hn : A.card = 124 := by omega
@@ -2991,8 +2771,6 @@ private lemma block_63 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_64 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 125 ≤ A.card) (hhi : A.card ≤ 125) : GrahamBound A := by
   have hn : A.card = 125 := by omega
@@ -3007,8 +2785,6 @@ private lemma block_64 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_65 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 126 ≤ A.card) (hhi : A.card ≤ 126) : GrahamBound A := by
   have hn : A.card = 126 := by omega
@@ -3023,8 +2799,6 @@ private lemma block_65 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_71 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 148 ≤ A.card) (hhi : A.card ≤ 148) : GrahamBound A := by
   have hn : A.card = 148 := by omega
@@ -3039,8 +2813,6 @@ private lemma block_71 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_73 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 153 ≤ A.card) (hhi : A.card ≤ 153) : GrahamBound A := by
   have hn : A.card = 153 := by omega
@@ -3055,8 +2827,6 @@ private lemma block_73 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_74 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 154 ≤ A.card) (hhi : A.card ≤ 154) : GrahamBound A := by
   have hn : A.card = 154 := by omega
@@ -3071,8 +2841,6 @@ private lemma block_74 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_75 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 155 ≤ A.card) (hhi : A.card ≤ 155) : GrahamBound A := by
   have hn : A.card = 155 := by omega
@@ -3087,8 +2855,6 @@ private lemma block_75 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_78 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 165 ≤ A.card) (hhi : A.card ≤ 165) : GrahamBound A := by
   have hn : A.card = 165 := by omega
@@ -3103,8 +2869,6 @@ private lemma block_78 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_79 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 166 ≤ A.card) (hhi : A.card ≤ 166) : GrahamBound A := by
   have hn : A.card = 166 := by omega
@@ -3119,8 +2883,6 @@ private lemma block_79 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_88 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 208 ≤ A.card) (hhi : A.card ≤ 208) : GrahamBound A := by
   have hn : A.card = 208 := by omega
@@ -3135,8 +2897,6 @@ private lemma block_88 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_89 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 209 ≤ A.card) (hhi : A.card ≤ 209) : GrahamBound A := by
   have hn : A.card = 209 := by omega
@@ -3151,8 +2911,6 @@ private lemma block_89 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_92 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 218 ≤ A.card) (hhi : A.card ≤ 218) : GrahamBound A := by
   have hn : A.card = 218 := by omega
@@ -3167,8 +2925,6 @@ private lemma block_92 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_93 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 219 ≤ A.card) (hhi : A.card ≤ 219) : GrahamBound A := by
   have hn : A.card = 219 := by omega
@@ -3183,8 +2939,6 @@ private lemma block_93 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_103 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 270 ≤ A.card) (hhi : A.card ≤ 270) : GrahamBound A := by
   have hn : A.card = 270 := by omega
@@ -3199,8 +2953,6 @@ private lemma block_103 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_130 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 430 ≤ A.card) (hhi : A.card ≤ 430) : GrahamBound A := by
   have hn : A.card = 430 := by omega
@@ -3215,8 +2967,6 @@ private lemma block_130 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_134 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 455 ≤ A.card) (hhi : A.card ≤ 455) : GrahamBound A := by
   have hn : A.card = 455 := by omega
@@ -3231,8 +2981,6 @@ private lemma block_134 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_135 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 456 ≤ A.card) (hhi : A.card ≤ 456) : GrahamBound A := by
   have hn : A.card = 456 := by omega
@@ -3247,8 +2995,6 @@ private lemma block_135 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_161 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 677 ≤ A.card) (hhi : A.card ≤ 677) : GrahamBound A := by
   have hn : A.card = 677 := by omega
@@ -3263,8 +3009,6 @@ private lemma block_161 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_162 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 678 ≤ A.card) (hhi : A.card ≤ 678) : GrahamBound A := by
   have hn : A.card = 678 := by omega
@@ -3279,8 +3023,6 @@ private lemma block_162 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_163 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 679 ≤ A.card) (hhi : A.card ≤ 679) : GrahamBound A := by
   have hn : A.card = 679 := by omega
@@ -3295,8 +3037,6 @@ private lemma block_163 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_164 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 680 ≤ A.card) (hhi : A.card ≤ 680) : GrahamBound A := by
   have hn : A.card = 680 := by omega
@@ -3311,8 +3051,6 @@ private lemma block_164 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_165 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 681 ≤ A.card) (hhi : A.card ≤ 681) : GrahamBound A := by
   have hn : A.card = 681 := by omega
@@ -3327,8 +3065,6 @@ private lemma block_165 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_166 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 682 ≤ A.card) (hhi : A.card ≤ 682) : GrahamBound A := by
   have hn : A.card = 682 := by omega
@@ -3343,8 +3079,6 @@ private lemma block_166 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_184 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 850 ≤ A.card) (hhi : A.card ≤ 850) : GrahamBound A := by
   have hn : A.card = 850 := by omega
@@ -3359,8 +3093,6 @@ private lemma block_184 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_185 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 851 ≤ A.card) (hhi : A.card ≤ 851) : GrahamBound A := by
   have hn : A.card = 851 := by omega
@@ -3375,8 +3107,6 @@ private lemma block_185 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_186 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 852 ≤ A.card) (hhi : A.card ≤ 852) : GrahamBound A := by
   have hn : A.card = 852 := by omega
@@ -3391,8 +3121,6 @@ private lemma block_186 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma block_253 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
     (hlo : 1656 ≤ A.card) (hhi : A.card ≤ 1656) : GrahamBound A := by
   have hn : A.card = 1656 := by omega
@@ -3407,8 +3135,6 @@ private lemma block_253 (A : Finset ℕ) (h0 : 0 ∉ A) (hg : A.gcd id=1)
   · rw [hn]; norm_num
   · rw [hn]; decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 private lemma finite_normalized_core (A : Finset ℕ) (h0 : 0 ∉ A)
     (hg : A.gcd id=1) (hl : 11 ≤ A.card) (hu : A.card ≤ 7000) : GrahamBound A := by
   by_cases h235 : A.card ≤ 1402
@@ -4351,8 +4077,6 @@ private lemma finite_normalized_core (A : Finset ℕ) (h0 : 0 ∉ A)
                   · exact pair_block 6958 6995 13907 6949 A h0 hg (by omega) (by omega)
                   · exact pair_block 6996 7000 13967 6971 A h0 hg (by omega) (by omega)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem finite_bound (A : Finset ℕ) (h0 : 0 ∉ A) (hne : A.Nonempty)
     (hc : A.card ≤ 7000) : GrahamBound A := by
   by_cases hs : A.card ≤ 10

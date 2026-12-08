@@ -1,5 +1,9 @@
 import OMAReductions.R_mo_191889_R1_H1_R1
 import Mathlib
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 150000 in
+section
 
 /-!
 # The 55 prime Gaussian norms in the powerful fourth-power sum census
@@ -10,8 +14,6 @@ https://antsmath.org/ANTSXV/papers/ANTS-XV_elkies-goel.pdf . Their Strategy 1
 uses elliptic-curve heights for small parameters. Strategy 2 in section 4
 parametrizes a conic and tests the second coordinate as a binary quartic.
 The eight-composite-norm sibling is PR #136629. This file proves the
-55-prime-norm step in @wtho704's merged reduction #21121.
-Author: @masmt555. Agent: Codex. Model: gpt-6.2-astra.
 
 For each prime p the two square coordinates of B³W² give a primitive
 Gaussian pair (s,t) on a conic F(s,t)=x² while the companion form G(s,t)
@@ -1242,727 +1244,505 @@ end PrimeQuartic191889
 namespace PrimeQuartic191889
 def chart17 : Chart := ⟨17,-47,52,23,-28,281,-9,11,1,-110,-2,221,158340380,8009,5809⟩
 def ex17 : List (ℕ×ℕ) := [(1,8006),(1,8023),(3,8017),(7,8022),(11,7755),(17,7958),(17,8247),(19,7986),(23,8076),(39,7977),(39,8062),(51,8145),(119,8230),(127,7628),(127,9787),(131,7616),(131,9843),(137,7598),(137,9927),(139,7592),(139,9955),(149,7562),(149,10095),(151,7556),(151,7811),(151,10123),(157,7538),(157,10207),(163,7520),(163,10291),(167,7508),(167,10347),(173,7490),(173,10431),(179,7472),(179,10515),(181,7466),(181,10543),(187,3691),(191,7436),(191,10683),(193,7430),(193,10711),(197,7010),(197,7418),(197,10767),(199,7412),(199,7905),(199,10795),(211,7376),(211,10963),(223,7340),(223,11131),(227,7328),(227,11187),(229,7322),(229,9311),(229,11215),(233,7310),(233,11271),(239,7292),(239,11355),(241,7286),(241,11383),(251,7256),(251,11523),(257,7238),(257,11607),(263,7220),(263,11691),(269,7202),(269,11775),(271,7196),(271,11803),(277,7178),(277,11887),(281,7166),(281,11943),(283,7160),(283,11971),(289,7142),(289,12055),(293,7130),(293,12111),(307,7088),(307,12307),(311,7076),(311,12363),(313,7070),(313,12391),(317,7058),(317,12447),(323,7618),(331,7016),(331,12643),(337,6998),(337,12727),(347,6968),(347,12867),(349,6962),(349,12895),(353,6950),(353,12951),(359,6932),(359,13035),(367,6908),(367,13147),(371,8137),(373,6890),(373,13231),(379,6872),(379,13315),(381,9025),(383,6860),(383,13371),(389,6842),(389,13455),(391,9148),(393,9057),(397,6818),(397,13567),(401,6806),(401,13623),(409,6782),(409,13735),(411,9105),(417,9121),(419,6752),(419,13875),(421,6746),(421,13903),(431,6716),(431,14043),(433,6710),(433,14071),(439,6692),(439,14155),(443,6680),(443,14211),(447,9201),(449,6662),(449,14295),(453,9217),(457,6638),(457,14407),(461,6626),(461,14463),(463,6620),(463,14491),(467,6608),(467,14547),(471,9265),(479,6572),(479,14715),(487,6548),(487,14827),(489,9313),(491,6536),(491,14883),(499,6512),(499,7243),(499,14995),(501,9345),(503,6500),(503,15051),(509,6482),(509,15135),(519,9393),(521,6446),(521,15303),(523,6440),(523,15331),(537,9441),(541,6386),(541,15583),(543,9457),(547,6368),(547,15667),(557,6338),(557,15807),(563,6320),(563,15891),(569,6302),(569,15975),(571,6296),(571,16003),(573,9537),(577,6278),(579,9553),(587,6248),(591,9585),(593,6230),(597,9601),(599,6212),(601,6206),(607,6188),(613,6170),(617,6158),(619,6152),(631,6116),(633,9697),(641,6086),(643,6080),(647,6068),(653,6050),(659,6032),(661,6026),(663,7465),(663,8910),(669,9793),(673,5990),(677,5978),(681,9825),(683,5960),(687,9841),(691,5936),(699,9873),(701,5906),(709,5882),(717,9921),(719,5852),(723,9937),(727,5828),(733,5810),(739,5792),(743,5780),(751,5756),(753,10017),(757,5738),(761,5726),(769,5702),(771,10065),(773,5690),(787,5648),(789,10113),(797,5618),(807,10161),(809,5582),(811,5576),(813,10177),(821,5546),(823,5540),(827,5528),(829,5522),(831,10225),(839,5492),(843,10257),(849,10273),(853,5450),(857,5438),(859,5432),(863,5420),(867,10321),(877,5378),(879,10353),(881,5366),(883,5360),(887,5348),(889,9660),(907,5288),(911,5276),(917,9712),(919,5252),(921,10465),(929,5222),(933,10497),(937,5198),(939,10513),(941,5186),(947,5168),(951,10545),(953,5150),(959,9790),(967,5108),(971,5096),(973,9816),(977,5078),(983,5060),(991,5036),(993,10657),(997,5018),(1009,4982),(1011,10705),(1013,4970),(1019,4952),(1021,4946),(1031,4916),(1033,4910),(1039,4892),(1041,10785),(1043,9946),(1047,10801),(1049,4862),(1051,4856),(1057,9972),(1059,10833),(1061,4826),(1063,4820),(1069,4802),(1077,10881),(1087,4748),(1091,4736),(1093,4730),(1097,4718),(1099,10050),(1101,10945),(1103,4700),(1109,4682),(1117,4658),(1119,10993),(1123,4640),(1129,4622),(1137,11041),(1141,10128),(1149,11073),(1151,4556),(1153,4550),(1163,4520),(1167,11121),(1169,10180),(1171,4496),(1181,4466),(1187,4448),(1187,12200),(1191,11185),(1193,4430),(1201,4406),(1203,11217),(1211,10258),(1213,4370),(1217,4358),(1223,4340),(1227,11281),(1229,4322),(1231,4316),(1237,4298),(1249,4262),(1253,10336),(1257,11361),(1259,4232),(1263,11377),(1267,10362),(1277,4178),(1279,4172),(1283,4160),(1289,4142),(1291,4136),(1293,11457),(1297,4118),(1299,11473),(1301,4106),(1303,4100),(1307,4088),(1317,11521),(1319,4052),(1321,4046),(1327,4028),(1329,11553),(1337,10492),(1347,11601),(1351,10518),(1361,3926),(1367,3908),(1371,11665),(1373,3890),(1379,10570),(1381,3866),(1383,11697),(1389,11713),(1393,10596),(1399,3812),(1401,11745),(1409,3782),(1423,3740),(1427,3728),(1429,3722),(1433,3710),(1437,11841),(1439,3692),(1447,3668),(1451,3656),(1453,3650),(1459,3632),(1461,11905),(1471,3596),(1473,11937),(1477,10752),(1481,3566),(1483,3560),(1487,3548),(1489,3542),(1493,3530),(1497,12001),(1499,3512),(1509,12033),(1511,3476),(1523,3440),(1527,12081),(1531,3416),(1539,8458),(1543,3380),(1549,3362),(1553,3350),(1559,3332),(1561,10908),(1563,12177),(1567,3308),(1569,12193),(1571,3296),(1579,3272),(1583,3260),(1589,10960),(1597,3218),(1601,3206),(1603,10986),(1607,3188),(1609,3182),(1613,3170),(1619,3152),(1621,3146),(1623,12337),(1627,3128),(1631,11038),(1637,3098),(1641,12385),(1657,3038),(1657,4437),(1663,3020),(1667,3008),(1669,3002),(1671,12465),(1673,11116),(1687,11142),(1689,12513),(1693,2930),(1693,12863),(1697,2918),(1699,2912),(1707,12561),(1709,2882),(1713,12577),(1721,2846),(1723,2840),(1731,12625),(1733,2810),(1741,2786),(1747,2768),(1753,2750),(1757,11272),(1759,2732),(1761,12705),(1777,2678),(1779,12753),(1783,2660),(1787,2648),(1789,2642),(1797,12801),(1799,11350),(1801,2606),(1803,12817),(1811,2576),(1821,12865),(1823,2540),(1831,2516),(1839,12913),(1841,11428),(1847,2468),(1851,12945),(1857,12961),(1861,2426),(1867,2408),(1871,2396),(1873,2390),(1877,2378),(1879,2372),(1883,11506),(1889,2342),(1893,13057),(1897,11532),(1901,2306),(1907,2288),(1913,2270),(1923,13137),(1929,13153),(1931,2216),(1933,2210),(1939,11610),(1941,13185),(1949,2162),(1951,2156),(1959,13233),(1967,11662),(1973,2090),(1977,13281),(1979,2072),(1981,11688),(1983,13297),(1987,2048),(1993,2030),(1997,2018),(1999,2012),(2003,2000),(2011,1976),(2017,1958),(2019,13393),(2023,11766),(2027,1928),(2029,1922),(2031,13425),(2039,1892),(2049,13473),(2051,11818),(2053,1850),(2063,1820),(2069,1802),(2073,13537),(2081,1766),(2083,1760),(2087,1748),(2089,1742),(2099,1712),(2101,3610),(2103,13617),(2111,1676),(2113,1670),(2127,13681),(2129,1622),(2131,1616),(2137,1598),(2141,1586),(2143,1580),(2149,12000),(2153,1550),(2157,13761),(2159,1532),(2161,1526),(2177,12052),(2179,1472),(2181,13825),(2191,12078),(2199,13873),(2203,1400),(2207,1388),(2213,1370),(2217,13921),(2219,12130),(2221,1346),(2227,1328),(2229,13953),(2237,1298),(2239,1292),(2243,1280),(2251,1256),(2253,14017),(2267,1208),(2269,1202),(2271,14065),(2273,1190),(2281,1166),(2283,14097),(2287,1148),(2293,1130),(2297,1118),(2307,14161),(2309,1082),(2311,1076),(2317,12312),(2319,14193),(2329,1022),(2333,1010),(2339,992),(2341,986),(2347,968),(2351,956),(2357,938),(2359,12390),(2361,14305),(2363,920),(2371,896),(2377,878),(2381,866),(2383,860),(2389,842),(2391,14385),(2393,830),(2399,812),(2411,776),(2413,5088),(2417,758),(2423,740),(2427,14481),(2429,12520),(2433,14497),(2437,698),(2441,686),(2443,12546),(2447,668),(2459,632),(2463,14577),(2467,608),(2469,14593),(2471,12598),(2473,590),(2477,578),(2481,14625),(2487,14641),(2489,4996),(2503,500),(2513,12676),(2517,14721),(2521,446),(2531,416),(2533,410),(2539,392),(2543,380),(2549,362),(2551,356),(2557,338),(2559,14833),(2567,308),(2567,4643),(2569,12780),(2571,14865),(2577,14881),(2579,272),(2589,14913),(2591,236),(2593,230),(2603,4858),(2609,182),(2611,12858),(2617,158),(2621,146),(2631,15025),(2633,110),(2641,4812),(2643,15057),(2647,68),(2649,15073),(2653,12936),(2657,38),(2659,32),(2661,15105),(2663,20),(2669,2),(2681,12988),(2721,15265),(2723,13066),(2733,15297),(2757,15361),(2779,13170),(2787,15441),(2807,13222),(2811,15505),(2823,15537),(2831,4582),(2841,15585),(2859,15633),(2863,13326),(2869,4536),(2901,15745),(2913,15777),(2931,15825),(2933,13456),(2947,13482),(2949,15873),(2973,15937),(2983,4398),(2991,15985),(3017,13612),(3031,13638),(3073,13716),(3097,4260),(3101,13768),(3143,13846),(3173,4168),(3199,13950),(3227,14002),(3241,14028),(3269,14080),(3287,4030),(3353,14236),(3383,6241),(3401,3892),(3409,14340),(3437,14392),(3439,3846),(3493,14496),(3521,14548),(3563,14626),(3629,3616),(3647,14782),(3661,14808),(3667,3570),(3743,3478),(3781,3432),(3787,15042),(3829,15120),(3899,15250),(3941,15328),(3983,15406),(3997,15432),(4009,3156),(4039,15510),(4109,15640),(4151,15718),(4193,15796),(4207,15822),(4237,2880),(4249,15900),(4291,15978),(4313,2788),(4351,2742),(4427,2650),(4541,2512),(4579,2466),(4769,2236),(4883,2098),(4953,3945),(4953,14740),(4997,1960),(5109,3817),(5109,14952),(5111,1822),(5149,1776),(5263,1638),(5339,1546),(5343,3625),(5343,15270),(5377,1500),(5421,3561),(5421,15376),(5491,1362),(5567,1270)]
-set_option maxRecDepth 100000 in
 theorem valid17 : chart17.Valid := by
   constructor
   · change Nat.Prime 17; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds17 : chart17.Bounds := by decide +kernel
 theorem box17 : chart17.asBox=⟨-2792,3760,804,14460,29732,8009,5809⟩ := by rfl
 def chart97 : Chart := ⟨97,-908,297,1,-6,188,0,1,0,1,1,-31,42889360,4023,788⟩
 def ex97 : List (ℕ×ℕ) := [(3,4030),(3,6358),(11,4178),(57,3865),(71,2087),(291,4702),(355,1327),(381,4912),(393,4940),(411,4982),(417,4996),(447,5066),(453,5080),(471,5122),(489,5164),(501,5192),(519,5234),(537,5276),(543,5290),(573,5360),(579,5374),(591,5402),(597,5416),(633,5500),(669,5584),(681,5612),(687,5626),(699,5654),(717,5696),(723,5710),(753,5780),(771,5822)]
-set_option maxRecDepth 100000 in
 theorem valid97 : chart97.Valid := by
   constructor
   · change Nat.Prime 97; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds97 : chart97.Bounds := by decide +kernel
 theorem box97 : chart97.asBox=⟨501,-719372,1029822,-19042028,8602081,4023,788⟩ := by rfl
 def chart113 : Chart := ⟨113,-1001,664,55,-71,2684,-24,31,1,-1172,0,1,38248952,2474,1121⟩
 def ex113 : List (ℕ×ℕ) := [(3,2499),(13,2507),(121,2503),(175,2727),(767,2839)]
-set_option maxRecDepth 100000 in
 theorem valid113 : chart113.Valid := by
   constructor
   · change Nat.Prime 113; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds113 : chart113.Bounds := by decide +kernel
 theorem box113 : chart113.asBox=⟨553006,-4855152,11686272,-19189168,6479186,2474,1121⟩ := by rfl
 def chart193 : Chart := ⟨193,-2681,36,23,45,1984,1,2,0,1,1,89,25601204,1548,1141⟩
 def ex193 : List (ℕ×ℕ) := [(27,1532),(59,1656),(133,1026),(639,1298)]
-set_option maxRecDepth 100000 in
 theorem valid193 : chart193.Valid := by
   constructor
   · change Nat.Prime 193; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds193 : chart193.Bounds := by decide +kernel
 theorem box193 : chart193.asBox=⟨-5603526,-39559768,-74431332,-82996696,-27203184,1548,1141⟩ := by rfl
 def chart257 : Chart := ⟨257,-767,4048,91,-68,6877,-4,3,1,-303,0,1,20652780,1234,741⟩
 def ex257 : List (ℕ×ℕ) := [(5,1240),(63,1361),(635,1996),(655,2020),(685,2056),(695,2068)]
-set_option maxRecDepth 100000 in
 theorem valid257 : chart257.Valid := by
   constructor
   · change Nat.Prime 257; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds257 : chart257.Bounds := by decide +kernel
 theorem box257 : chart257.asBox=⟨5168504,-50851760,68757828,-131526676,24295928,1234,741⟩ := by rfl
 def chart337 : Chart := ⟨337,-6183,208,1,16,1253,0,1,0,1,1,79,16854114,1525,308⟩
 def ex337 : List (ℕ×ℕ) := [(1,1542),(64,1602)]
-set_option maxRecDepth 100000 in
 theorem valid337 : chart337.Valid := by
   constructor
   · change Nat.Prime 337; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds337 : chart337.Bounds := by decide +kernel
 theorem box337 : chart337.asBox=⟨-250896,-31614004,-56838564,-785380912,-314177208,1525,308⟩ := by rfl
 def chart433 : Chart := ⟨433,-2431,8676,23,-4,591,6,-1,0,1,1,139,13965691,4293,281⟩
 def ex433 : List (ℕ×ℕ) := [(17,4468),(27,4520),(223,8538)]
-set_option maxRecDepth 100000 in
 theorem valid433 : chart433.Valid := by
   constructor
   · change Nat.Prime 433; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds433 : chart433.Bounds := by decide +kernel
 theorem box433 : chart433.asBox=⟨4898092,-295112972,6633040236,-66617705744,249513382824,4293,281⟩ := by rfl
 def chart577 : Chart := ⟨577,-1727,13752,103,-111,17816,13,-14,1,2248,0,1,11260210,588,481⟩
 def ex577 : List (ℕ×ℕ) := [(25,785)]
-set_option maxRecDepth 100000 in
 theorem valid577 : chart577.Valid := by
   constructor
   · change Nat.Prime 577; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds577 : chart577.Bounds := by decide +kernel
 theorem box577 : chart577.asBox=⟨-159347534,-760860512,-692419584,-972701024,15946158,588,481⟩ := by rfl
 def chart593 : Chart := ⟨593,-12184,7751,9,-20,2584,-4,9,0,1,1,-1162,11031570,1088,194⟩
 def ex593 : List (ℕ×ℕ) := [(2,1185)]
-set_option maxRecDepth 100000 in
 theorem valid593 : chart593.Valid := by
   constructor
   · change Nat.Prime 593; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds593 : chart593.Bounds := by decide +kernel
 theorem box593 : chart593.asBox=⟨1913671,-155861528,394891752,-4907648032,2245920916,1088,194⟩ := by rfl
 def chart641 : Chart := ⟨641,-7436,14425,5,-72,6982,-2,29,0,1,1,-2810,10406024,831,356⟩
 def ex641 : List (ℕ×ℕ) := [(7,835),(59,1231)]
-set_option maxRecDepth 100000 in
 theorem valid641 : chart641.Valid := by
   constructor
   · change Nat.Prime 641; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds641 : chart641.Bounds := by decide +kernel
 theorem box641 : chart641.asBox=⟨-69064655,-841883288,-2732994816,-5251461616,-2973678500,831,356⟩ := by rfl
 def chart673 : Chart := ⟨673,-2231,17316,55,-37,8172,3,-2,0,1,1,443,10032682,697,319⟩
 def ex673 : List (ℕ×ℕ) := [(3,747)]
-set_option maxRecDepth 100000 in
 theorem valid673 : chart673.Valid := by
   constructor
   · change Nat.Prime 673; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds673 : chart673.Bounds := by decide +kernel
 theorem box673 : chart673.asBox=⟨37755466,-722477464,1949425548,-4307100904,2372996976,697,319⟩ := by rfl
 def chart881 : Chart := ⟨881,-3575,25904,41,-167,21176,14,-57,0,1,1,7229,8197783,463,374⟩
 def ex881 : List (ℕ×ℕ) := [(17,453)]
-set_option maxRecDepth 100000 in
 theorem valid881 : chart881.Valid := by
   constructor
   · change Nat.Prime 881; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds881 : chart881.Bounds := by decide +kernel
 theorem box881 : chart881.asBox=⟨-629935982,-4025134392,-6724264404,-6843112088,-1980861376,463,374⟩ := by rfl
 def chart929 : Chart := ⟨929,-15433,23740,228,-149,33961,101,-66,1,15043,0,1,7878011,389,328⟩
 def ex929 : List (ℕ×ℕ) := []
-set_option maxRecDepth 100000 in
 theorem valid929 : chart929.Valid := by
   constructor
   · change Nat.Prime 929; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds929 : chart929.Bounds := by decide +kernel
 theorem box929 : chart929.asBox=⟨1629598232,-7168687120,10260910788,-7926770900,1755628172,389,328⟩ := by rfl
 def chart1153 : Chart := ⟨1153,-29601,25624,328,-461,104189,37,-52,1,11752,1,11753,6699716,332,246⟩
 def ex1153 : List (ℕ×ℕ) := [(26,249)]
-set_option maxRecDepth 100000 in
 theorem valid1153 : chart1153.Valid := by
   constructor
   · change Nat.Prime 1153; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds1153 : chart1153.Bounds := by decide +kernel
 theorem box1153 : chart1153.asBox=⟨3101745832,-3961928052,1896984468,-325045200,-3022793224,332,246⟩ := by rfl
 def chart1217 : Chart := ⟨1217,-42032,5983,16,279,56636,-7,-122,1,-24765,-1,24766,6433694,300,270⟩
 def ex1217 : List (ℕ×ℕ) := []
-set_option maxRecDepth 100000 in
 theorem valid1217 : chart1217.Valid := by
   constructor
   · change Nat.Prime 1217; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds1217 : chart1217.Bounds := by decide +kernel
 theorem box1217 : chart1217.asBox=⟨-3800189923,1903352568,1031714688,-3906615920,3932285836,300,270⟩ := by rfl
 def chart1297 : Chart := ⟨1297,-46548,3887,1,-4,854,0,1,0,1,1,-223,6133712,1928,35⟩
 def ex1297 : List (ℕ×ℕ) := [(2,1941)]
-set_option maxRecDepth 100000 in
 theorem valid1297 : chart1297.Valid := by
   constructor
   · change Nat.Prime 1297; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds1297 : chart1297.Bounds := by decide +kernel
 theorem box1297 : chart1297.asBox=⟨314079,-174262468,5859475794,-524613736516,3032858419707,1928,35⟩ := by rfl
 def chart1409 : Chart := ⟨1409,-30548,43175,34,-57,15208,3,-5,0,1,1,1336,5764280,482,138⟩
 def ex1409 : List (ℕ×ℕ) := []
-set_option maxRecDepth 100000 in
 theorem valid1409 : chart1409.Valid := by
   constructor
   · change Nat.Prime 1409; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds1409 : chart1409.Bounds := by decide +kernel
 theorem box1409 : chart1409.asBox=⟨28038773,-3204558464,-1098825600,-38895834688,-8498905972,482,138⟩ := by rfl
 def chart1777 : Chart := ⟨1777,-68912,29367,41,-104,29664,-13,33,0,1,1,-9413,4843539,312,121⟩
 def ex1777 : List (ℕ×ℕ) := [(20,481)]
-set_option maxRecDepth 100000 in
 theorem valid1777 : chart1777.Valid := by
   constructor
   · change Nat.Prime 1777; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds1777 : chart1777.Bounds := by decide +kernel
 theorem box1777 : chart1777.asBox=⟨319413991,-10041953420,25638559962,-77604984236,44150782107,312,121⟩ := by rfl
 def chart1873 : Chart := ⟨1873,-41679,69524,7,-45,11232,-2,13,0,1,1,-3239,4656129,619,85⟩
 def ex1873 : List (ℕ×ℕ) := [(31,569)]
-set_option maxRecDepth 100000 in
 theorem valid1873 : chart1873.Valid := by
   constructor
   · change Nat.Prime 1873; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds1873 : chart1873.Bounds := by decide +kernel
 theorem box1873 : chart1873.asBox=⟨-111121654,-4936465816,-37477572612,-266299375768,-350060754576,619,85⟩ := by rfl
 def chart1889 : Chart := ⟨1889,-29320,76687,394,-149,71438,119,-45,0,1,1,21575,4626519,255,218⟩
 def ex1889 : List (ℕ×ℕ) := []
-set_option maxRecDepth 100000 in
 theorem valid1889 : chart1889.Valid := by
   constructor
   · change Nat.Prime 1889; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds1889 : chart1889.Bounds := by decide +kernel
 theorem box1889 : chart1889.asBox=⟨13644574885,-79144323484,157024743798,-147302215836,49694637257,255,218⟩ := by rfl
 def chart2129 : Chart := ⟨2129,-520,98233,110,-97,45770,-17,15,0,1,1,-7076,4229574,289,133⟩
 def ex2129 : List (ℕ×ℕ) := [(1,342)]
-set_option maxRecDepth 100000 in
 theorem valid2129 : chart2129.Valid := by
   constructor
   · change Nat.Prime 2129; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds2129 : chart2129.Bounds := by decide +kernel
 theorem box2129 : chart2129.asBox=⟨275441803,-18468193112,23992733568,-92971841872,31930912660,289,133⟩ := by rfl
 def chart2417 : Chart := ⟨2417,-28748,115297,149,-136,67574,-23,21,0,1,1,-10433,3845660,233,133⟩
 def ex2417 : List (ℕ×ℕ) := [(15,252)]
-set_option maxRecDepth 100000 in
 theorem valid2417 : chart2417.Valid := by
   constructor
   · change Nat.Prime 2417; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds2417 : chart2417.Bounds := by decide +kernel
 theorem box2417 : chart2417.asBox=⟨1592274329,-34139684220,31540529118,-106376555036,17292819613,233,133⟩ := by rfl
 def chart2657 : Chart := ⟨2657,-111152,80017,58,-353,129434,-23,140,0,1,1,-51333,3582075,168,158⟩
 def ex2657 : List (ℕ×ℕ) := [(15,172)]
-set_option maxRecDepth 100000 in
 theorem valid2657 : chart2657.Valid := by
   constructor
   · change Nat.Prime 2657; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds2657 : chart2657.Bounds := by decide +kernel
 theorem box2657 : chart2657.asBox=⟨-5150209069,-76668020716,-61892897142,-94679389356,-17109878849,168,158⟩ := by rfl
 def chart2753 : Chart := ⟨2753,-132964,56441,6,-385,141296,1,-64,0,1,1,23489,3487977,173,155⟩
 def ex2753 : List (ℕ×ℕ) := [(59,88)]
-set_option maxRecDepth 100000 in
 theorem valid2753 : chart2753.Valid := by
   constructor
   · change Nat.Prime 2753; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds2753 : chart2753.Bounds := by decide +kernel
 theorem box2753 : chart2753.asBox=⟨-7749641669,-101491819412,-175925088798,-190926043668,-67593656209,173,155⟩ := by rfl
 def chart2801 : Chart := ⟨2801,-136060,58849,441,-478,171572,-143,155,1,-55636,0,1,3443051,196,182⟩
 def ex2801 : List (ℕ×ℕ) := []
-set_option maxRecDepth 100000 in
 theorem valid2801 : chart2801.Valid := by
   constructor
   · change Nat.Prime 2801; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds2801 : chart2801.Bounds := by decide +kernel
 theorem box2801 : chart2801.asBox=⟨123528636844,-413636932896,506876430624,-291857034176,55361309213,196,182⟩ := by rfl
 def chart2833 : Chart := ⟨2833,-34416,146809,94,-243,91842,-41,106,0,1,1,-40061,3413842,213,128⟩
 def ex2833 : List (ℕ×ℕ) := []
-set_option maxRecDepth 100000 in
 theorem valid2833 : chart2833.Valid := by
   constructor
   · change Nat.Prime 2833; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds2833 : chart2833.Bounds := by decide +kernel
 theorem box2833 : chart2833.asBox=⟨-5799459773,-74460490460,-160084945254,-260045853500,-109879052097,213,128⟩ := by rfl
 def chart2897 : Chart := ⟨2897,-41668,150257,57,-178,65068,-8,25,0,1,1,-9137,3357121,255,105⟩
 def ex2897 : List (ℕ×ℕ) := [(59,376)]
-set_option maxRecDepth 100000 in
 theorem valid2897 : chart2897.Valid := by
   constructor
   · change Nat.Prime 2897; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds2897 : chart2897.Bounds := by decide +kernel
 theorem box2897 : chart2897.asBox=⟨-3427030739,-47550007700,-67183979442,-237093650548,-22686472583,255,105⟩ := by rfl
 def chart3121 : Chart := ⟨3121,-127881,118520,421,-259,108440,-13,8,0,1,1,-3350,3174739,244,148⟩
 def ex3121 : List (ℕ×ℕ) := [(29,395)]
-set_option maxRecDepth 100000 in
 theorem valid3121 : chart3121.Valid := by
   constructor
   · change Nat.Prime 3121; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds3121 : chart3121.Bounds := by decide +kernel
 theorem box3121 : chart3121.asBox=⟨40944195918,-221239044400,395907046800,-379034697760,102717398962,244,148⟩ := by rfl
 def chart3137 : Chart := ⟨3137,-175448,9407,181,-316,113348,59,-103,0,1,1,36945,3162587,206,132⟩
 def ex3137 : List (ℕ×ℕ) := []
-set_option maxRecDepth 100000 in
 theorem valid3137 : chart3137.Valid := by
   constructor
   · change Nat.Prime 3137; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds3137 : chart3137.Bounds := by decide +kernel
 theorem box3137 : chart3137.asBox=⟨19438684951,-137106964276,240225515994,-297862088052,81732257099,206,132⟩ := by rfl
 def chart3329 : Chart := ⟨3329,-187175,43108,25,468,199675,-7,-131,0,1,1,-55892,3024774,137,135⟩
 def ex3329 : List (ℕ×ℕ) := []
-set_option maxRecDepth 100000 in
 theorem valid3329 : chart3329.Valid := by
   constructor
   · change Nat.Prime 3329; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds3329 : chart3329.Bounds := by decide +kernel
 theorem box3329 : chart3329.asBox=⟨-13794639092,-144002454044,76062101772,-151047792016,35420719720,137,135⟩ := by rfl
 def chart3457 : Chart := ⟨3457,-115588,167193,82,-107,58992,23,-30,0,1,1,16541,2940382,241,70⟩
 def ex3457 : List (ℕ×ℕ) := []
-set_option maxRecDepth 100000 in
 theorem valid3457 : chart3457.Valid := by
   constructor
   · change Nat.Prime 3457; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds3457 : chart3457.Bounds := by decide +kernel
 theorem box3457 : chart3457.asBox=⟨1238351299,-51630188452,110612104098,-633324097348,264593484039,241,70⟩ := by rfl
 def chart3697 : Chart := ⟨3697,-212652,72863,4,-49,23146,1,-12,0,1,1,5671,2796026,374,38⟩
 def ex3697 : List (ℕ×ℕ) := [(2,311)]
-set_option maxRecDepth 100000 in
 theorem valid3697 : chart3697.Valid := by
   constructor
   · change Nat.Prime 3697; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds3697 : chart3697.Bounds := by decide +kernel
 theorem box3697 : chart3697.asBox=⟨-90418671,-21176264132,-63463944306,-2012919530084,-1192347505643,374,38⟩ := by rfl
 def chart4001 : Chart := ⟨4001,-117551,224120,313,-255,178616,-27,22,0,1,1,-15410,2635129,147,99⟩
 def ex4001 : List (ℕ×ℕ) := []
-set_option maxRecDepth 100000 in
 theorem valid4001 : chart4001.Valid := by
   constructor
   · change Nat.Prime 4001; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds4001 : chart4001.Bounds := by decide +kernel
 theorem box4001 : chart4001.asBox=⟨26148075410,-279712038576,653178369648,-890019765664,392962796782,147,99⟩ := by rfl
 def chart4129 : Chart := ⟨4129,-236233,120780,68,149,41289,-21,-46,0,1,1,-12741,2573621,430,66⟩
 def ex4129 : List (ℕ×ℕ) := []
-set_option maxRecDepth 100000 in
 theorem valid4129 : chart4129.Valid := by
   constructor
   · change Nat.Prime 4129; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds4129 : chart4129.Bounds := by decide +kernel
 theorem box4129 : chart4129.asBox=⟨-6909975572,-194081610708,-1939998198780,-9025484075664,-15118172210152,430,66⟩ := by rfl
 def chart4177 : Chart := ⟨4177,-109863,246592,1,64,20453,0,1,0,1,1,332,2551408,526,39⟩
 def ex4177 : List (ℕ×ℕ) := [(1,578)]
-set_option maxRecDepth 100000 in
 theorem valid4177 : chart4177.Valid := by
   constructor
   · change Nat.Prime 4177; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds4177 : chart4177.Bounds := by decide +kernel
 theorem box4177 : chart4177.asBox=⟨-1023856704,-59545770100,-1119998595792,-10789165102612,-34023021739568,526,39⟩ := by rfl
 def chart4289 : Chart := ⟨4289,-100888,262145,129,-148,102668,34,-39,0,1,1,27056,2501274,188,68⟩
 def ex4289 : List (ℕ×ℕ) := []
-set_option maxRecDepth 100000 in
 theorem valid4289 : chart4289.Valid := by
   constructor
   · change Nat.Prime 4289; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds4289 : chart4289.Bounds := by decide +kernel
 theorem box4289 : chart4289.asBox=⟨2472638257,-119495412960,147538155552,-913296124000,230479294652,188,68⟩ := by rfl
 def chart4481 : Chart := ⟨4481,-198704,224705,49,-346,175870,-16,113,0,1,1,-57436,2420455,153,89⟩
 def ex4481 : List (ℕ×ℕ) := []
-set_option maxRecDepth 100000 in
 theorem valid4481 : chart4481.Valid := by
   constructor
   · change Nat.Prime 4481; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds4481 : chart4481.Bounds := by decide +kernel
 theorem box4481 : chart4481.asBox=⟨-19623611843,-265166305248,-492754595448,-889102875568,-322247532100,153,89⟩ := by rfl
 def chart4561 : Chart := ⟨4561,-43020,305009,346,-37,52136,159,-17,0,1,1,23953,2388544,442,74⟩
 def ex4561 : List (ℕ×ℕ) := []
-set_option maxRecDepth 100000 in
 theorem valid4561 : chart4561.Valid := by
   constructor
   · change Nat.Prime 4561; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds4561 : chart4561.Bounds := by decide +kernel
 theorem box4561 : chart4561.asBox=⟨37198384203,-808884214324,6554389847970,-23781404787508,32073671773343,442,74⟩ := by rfl
 def chart4817 : Chart := ⟨4817,-316807,106792,13,139,75376,-3,-32,0,1,1,-17351,2292692,223,50⟩
 def ex4817 : List (ℕ×ℕ) := []
-set_option maxRecDepth 100000 in
 theorem valid4817 : chart4817.Valid := by
   constructor
   · change Nat.Prime 4817; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds4817 : chart4817.Bounds := by decide +kernel
 theorem box4817 : chart4817.asBox=⟨-3190220882,-114815828808,-355243912428,-2229085467400,-1095799879456,223,50⟩ := by rfl
 def chart4993 : Chart := ⟨4993,-348256,56511,24,-455,270428,-1,19,0,1,1,-11292,2231809,110,79⟩
 def ex4993 : List (ℕ×ℕ) := []
-set_option maxRecDepth 100000 in
 theorem valid4993 : chart4993.Valid := by
   constructor
   · change Nat.Prime 4993; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds4993 : chart4993.Bounds := by decide +kernel
 theorem box4993 : chart4993.asBox=⟨-4060728399,-389647110848,-570314055264,-929250082016,-354179039812,110,79⟩ := by rfl
 def chart5281 : Chart := ⟨5281,-86580,373879,360,-359,310770,-1,1,0,1,1,-865,2139889,111,88⟩
 def ex5281 : List (ℕ×ℕ) := []
-set_option maxRecDepth 100000 in
 theorem valid5281 : chart5281.Valid := by
   constructor
   · change Nat.Prime 5281; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds5281 : chart5281.Bounds := by decide +kernel
 theorem box5281 : chart5281.asBox=⟨22648017401,-514380758540,612652615950,-967003881260,278433325101,111,88⟩ := by rfl
 def chart6353 : Chart := ⟨6353,-478816,164761,41,-178,129502,3,-13,0,1,1,9458,1862920,151,38⟩
 def ex6353 : List (ℕ×ℕ) := []
-set_option maxRecDepth 100000 in
 theorem valid6353 : chart6353.Valid := by
   constructor
   · change Nat.Prime 6353; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds6353 : chart6353.Bounds := by decide +kernel
 theorem box6353 : chart6353.asBox=⟨2045474053,-267781147472,532286081832,-4350705110640,2279274384284,151,38⟩ := by rfl
 def chart6449 : Chart := ⟨6449,-500240,134057,128,-413,302164,53,-171,0,1,1,125109,1842082,96,56⟩
 def ex6449 : List (ℕ×ℕ) := []
-set_option maxRecDepth 100000 in
 theorem valid6449 : chart6449.Valid := by
   constructor
   · change Nat.Prime 6449; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds6449 : chart6449.Bounds := by decide +kernel
 theorem box6449 : chart6449.asBox=⟨32219796175,-663260750692,559808856282,-1945348528772,270130518067,96,56⟩ := by rfl
 def chart6481 : Chart := ⟨6481,-492560,172071,8,39,24704,1,5,0,1,1,3178,1835256,413,19⟩
 def ex6481 : List (ℕ×ℕ) := []
-set_option maxRecDepth 100000 in
 theorem valid6481 : chart6481.Valid := by
   constructor
   · change Nat.Prime 6481; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds6481 : chart6481.Bounds := by decide +kernel
 theorem box6481 : chart6481.asBox=⟨-558064887,-69339131672,-1444562078184,-30473338695008,-103803209857236,413,19⟩ := by rfl
 def chart6673 : Chart := ⟨6673,-261009,478556,1,5,1216,0,1,0,1,1,680,1795508,2907,6⟩
 def ex6673 : List (ℕ×ℕ) := []
-set_option maxRecDepth 100000 in
 theorem valid6673 : chart6673.Valid := by
   constructor
   · change Nat.Prime 6673; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds6673 : chart6673.Bounds := by decide +kernel
 theorem box6673 : chart6673.asBox=⟨-14095434,-25431550784,-17019709714176,-5117860987158272,-570851746532652262,2907,6⟩ := by rfl
 def chart7057 : Chart := ⟨7057,-592452,21167,299,342,109548,146,167,0,1,1,53498,1721723,331,61⟩
 def ex7057 : List (ℕ×ℕ) := []
-set_option maxRecDepth 100000 in
 theorem valid7057 : chart7057.Valid := by
   constructor
   · change Nat.Prime 7057; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds7057 : chart7057.Bounds := by decide +kernel
 theorem box7057 : chart7057.asBox=⟨-121749339253,-2814642682376,-24193348634328,-93123631706240,-133527346015644,331,61⟩ := by rfl
 def chart7489 : Chart := ⟨7489,-250640,597663,158,-157,171966,-1,1,0,1,1,-1093,1646684,145,38⟩
 def ex7489 : List (ℕ×ℕ) := []
-set_option maxRecDepth 100000 in
 theorem valid7489 : chart7489.Valid := by
   constructor
   · change Nat.Prime 7489; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds7489 : chart7489.Bounds := by decide +kernel
 theorem box7489 : chart7489.asBox=⟨12623015525,-468749631068,623568315702,-6348040041308,462258126537,145,38⟩ := by rfl
 def chart7537 : Chart := ⟨7537,-627372,185887,4,79,61546,1,20,0,1,1,15585,1638813,239,22⟩
 def ex7537 : List (ℕ×ℕ) := []
-set_option maxRecDepth 100000 in
 theorem valid7537 : chart7537.Valid := by
   constructor
   · change Nat.Prime 7537; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds7537 : chart7537.Bounds := by decide +kernel
 theorem box7537 : chart7537.asBox=⟨-1553645679,-175338217820,-1157313879378,-20116872169244,-23783530824363,239,22⟩ := by rfl
 def chart8017 : Chart := ⟨8017,-626417,350532,17,37,15348,-6,-13,0,1,1,-5351,1564658,736,15⟩
 def ex8017 : List (ℕ×ℕ) := []
-set_option maxRecDepth 100000 in
 theorem valid8017 : chart8017.Valid := by
   constructor
   · change Nat.Prime 8017; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds8017 : chart8017.Bounds := by decide +kernel
 theorem box8017 : chart8017.asBox=⟨-1166607146,-222415454744,-15277183284684,-485478787555208,-5557242657230544,736,15⟩ := by rfl
 def chart8081 : Chart := ⟨8081,-108560,718279,109,-368,266524,8,-27,0,1,1,19557,1555355,128,46⟩
 def ex8081 : List (ℕ×ℕ) := []
-set_option maxRecDepth 100000 in
 theorem valid8081 : chart8081.Valid := by
   constructor
   · change Nat.Prime 8081; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds8081 : chart8081.Bounds := by decide +kernel
 theorem box8081 : chart8081.asBox=⟨-80029225057,-1062811521940,-2482502012022,-6710107770260,-1941985389517,128,46⟩ := by rfl
 def chart8737 : Chart := ⟨8737,-169092,798967,277,-284,355486,-79,81,0,1,1,-101387,1466920,102,44⟩
 def ex8737 : List (ℕ×ℕ) := []
-set_option maxRecDepth 100000 in
 theorem valid8737 : chart8737.Valid := by
   constructor
   · change Nat.Prime 8737; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds8737 : chart8737.Bounds := by decide +kernel
 theorem box8737 : chart8737.asBox=⟨23466715503,-1197146717948,1352826104562,-6591466419740,1746674850219,102,44⟩ := by rfl
 def chart8753 : Chart := ⟨8753,-698924,426751,158,-465,443152,35,-103,0,1,1,98161,1464909,84,45⟩
 def ex8753 : List (ℕ×ℕ) := []
-set_option maxRecDepth 100000 in
 theorem valid8753 : chart8753.Valid := by
   constructor
   · change Nat.Prime 8753; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds8753 : chart8753.Bounds := by decide +kernel
 theorem box8753 : chart8753.asBox=⟨21079069549,-1458055760332,333974579214,-4968279161676,134479786841,84,45⟩ := by rfl
 def chart9281 : Chart := ⟨9281,-429104,784415,449,-486,597650,-182,197,0,1,1,-242257,1401949,78,51⟩
 def ex9281 : List (ℕ×ℕ) := []
-set_option maxRecDepth 100000 in
 theorem valid9281 : chart9281.Valid := by
   constructor
   · change Nat.Prime 9281; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds9281 : chart9281.Bounds := by decide +kernel
 theorem box9281 : chart9281.asBox=⟨160136163587,-2563211687436,4686549661578,-7586019333964,2962679393935,78,51⟩ := by rfl
 def chart9649 : Chart := ⟨9649,-267760,909207,264,-359,433808,-25,34,0,1,1,-41083,1361653,93,42⟩
 def ex9649 : List (ℕ×ℕ) := []
-set_option maxRecDepth 100000 in
 theorem valid9649 : chart9649.Valid := by
   constructor
   · change Nat.Prime 9649; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds9649 : chart9649.Bounds := by decide +kernel
 theorem box9649 : chart9649.asBox=⟨-3056972775,-1647808694924,-1264267907802,-8174161750316,-1967635197723,93,42⟩ := by rfl
 def chart9857 : Chart := ⟨9857,-188057,960388,73,-173,169952,-27,64,0,1,1,-62867,1340046,153,26⟩
 def ex9857 : List (ℕ×ℕ) := []
-set_option maxRecDepth 100000 in
 theorem valid9857 : chart9857.Valid := by
   constructor
   · change Nat.Prime 9857; norm_num1
   · decide +kernel
-set_option maxRecDepth 100000 in
 theorem bounds9857 : chart9857.Bounds := by decide +kernel
 theorem box9857 : chart9857.asBox=⟨-18875601094,-812270123704,-4314844832196,-28224738137592,-27082551181712,153,26⟩ := by rfl
 end PrimeQuartic191889
 
 namespace PrimeQuartic191889
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses17 : badCells chart17 ex17=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses97 : badCells chart97 ex97=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses113 : badCells chart113 ex113=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses193 : badCells chart193 ex193=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses257 : badCells chart257 ex257=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses337 : badCells chart337 ex337=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses433 : badCells chart433 ex433=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses577 : badCells chart577 ex577=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses593 : badCells chart593 ex593=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses641 : badCells chart641 ex641=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses673 : badCells chart673 ex673=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses881 : badCells chart881 ex881=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses929 : badCells chart929 ex929=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses1153 : badCells chart1153 ex1153=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses1217 : badCells chart1217 ex1217=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses1297 : badCells chart1297 ex1297=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses1409 : badCells chart1409 ex1409=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses1777 : badCells chart1777 ex1777=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses1873 : badCells chart1873 ex1873=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses1889 : badCells chart1889 ex1889=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses2129 : badCells chart2129 ex2129=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses2417 : badCells chart2417 ex2417=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses2657 : badCells chart2657 ex2657=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses2753 : badCells chart2753 ex2753=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses2801 : badCells chart2801 ex2801=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses2833 : badCells chart2833 ex2833=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses2897 : badCells chart2897 ex2897=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses3121 : badCells chart3121 ex3121=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses3137 : badCells chart3137 ex3137=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses3329 : badCells chart3329 ex3329=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses3457 : badCells chart3457 ex3457=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses3697 : badCells chart3697 ex3697=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses4001 : badCells chart4001 ex4001=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses4129 : badCells chart4129 ex4129=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses4177 : badCells chart4177 ex4177=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses4289 : badCells chart4289 ex4289=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses4481 : badCells chart4481 ex4481=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses4561 : badCells chart4561 ex4561=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses4817 : badCells chart4817 ex4817=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses4993 : badCells chart4993 ex4993=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses5281 : badCells chart5281 ex5281=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses6353 : badCells chart6353 ex6353=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses6449 : badCells chart6449 ex6449=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses6481 : badCells chart6481 ex6481=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses6673 : badCells chart6673 ex6673=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses7057 : badCells chart7057 ex7057=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses7489 : badCells chart7489 ex7489=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses7537 : badCells chart7537 ex7537=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses8017 : badCells chart8017 ex8017=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses8081 : badCells chart8081 ex8081=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses8737 : badCells chart8737 ex8737=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses8753 : badCells chart8753 ex8753=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses9281 : badCells chart9281 ex9281=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses9649 : badCells chart9649 ex9649=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 100000000 in
 theorem misses9857 : badCells chart9857 ex9857=true := by decide +kernel
 end PrimeQuartic191889
 
 namespace PrimeQuartic191889
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 theorem assemble
     (h17 : Hits chart17 ex17)
     (h97 : Hits chart97 ex97)
@@ -2089,25 +1869,12 @@ def quarticBox17 : QuarticBox := ⟨-2792,3760,804,14460,29732,8009,5809⟩
 private def qrMod17 : List ℕ := [3, 7, 11, 2, 23, 31, 19, 37, 5, 43, 47, 59, 41, 29, 13, 61, 53]
 private def qrTree17 : ExceptRows := (.node 1567 [3308] (.node 839 [5492] (.node 463 [6620, 14491] (.node 281 [7166, 11943] (.node 179 [7472, 10515] (.node 127 [7628, 9787] (.node 19 [7986] (.node 7 [8022] (.node 3 [8017] (.node 1 [8006, 8023] .empty .empty) .empty) (.node 17 [7958, 8247] (.node 11 [7755] .empty .empty) .empty)) (.node 51 [8145] (.node 39 [7977, 8062] (.node 23 [8076] .empty .empty) .empty) (.node 119 [8230] .empty .empty))) (.node 151 [7556, 7811, 10123] (.node 139 [7592, 9955] (.node 137 [7598, 9927] (.node 131 [7616, 9843] .empty .empty) .empty) (.node 149 [7562, 10095] .empty .empty)) (.node 167 [7508, 10347] (.node 163 [7520, 10291] (.node 157 [7538, 10207] .empty .empty) .empty) (.node 173 [7490, 10431] .empty .empty)))) (.node 229 [7322, 9311, 11215] (.node 197 [7010, 7418, 10767] (.node 191 [7436, 10683] (.node 187 [3691] (.node 181 [7466, 10543] .empty .empty) .empty) (.node 193 [7430, 10711] .empty .empty)) (.node 223 [7340, 11131] (.node 211 [7376, 10963] (.node 199 [7412, 7905, 10795] .empty .empty) .empty) (.node 227 [7328, 11187] .empty .empty))) (.node 257 [7238, 11607] (.node 241 [7286, 11383] (.node 239 [7292, 11355] (.node 233 [7310, 11271] .empty .empty) .empty) (.node 251 [7256, 11523] .empty .empty)) (.node 271 [7196, 11803] (.node 269 [7202, 11775] (.node 263 [7220, 11691] .empty .empty) .empty) (.node 277 [7178, 11887] .empty .empty))))) (.node 383 [6860, 13371] (.node 337 [6998, 12727] (.node 311 [7076, 12363] (.node 293 [7130, 12111] (.node 289 [7142, 12055] (.node 283 [7160, 11971] .empty .empty) .empty) (.node 307 [7088, 12307] .empty .empty)) (.node 323 [7618] (.node 317 [7058, 12447] (.node 313 [7070, 12391] .empty .empty) .empty) (.node 331 [7016, 12643] .empty .empty))) (.node 367 [6908, 13147] (.node 353 [6950, 12951] (.node 349 [6962, 12895] (.node 347 [6968, 12867] .empty .empty) .empty) (.node 359 [6932, 13035] .empty .empty)) (.node 379 [6872, 13315] (.node 373 [6890, 13231] (.node 371 [8137] .empty .empty) .empty) (.node 381 [9025] .empty .empty)))) (.node 421 [6746, 13903] (.node 401 [6806, 13623] (.node 393 [9057] (.node 391 [9148] (.node 389 [6842, 13455] .empty .empty) .empty) (.node 397 [6818, 13567] .empty .empty)) (.node 417 [9121] (.node 411 [9105] (.node 409 [6782, 13735] .empty .empty) .empty) (.node 419 [6752, 13875] .empty .empty))) (.node 447 [9201] (.node 439 [6692, 14155] (.node 433 [6710, 14071] (.node 431 [6716, 14043] .empty .empty) .empty) (.node 443 [6680, 14211] .empty .empty)) (.node 457 [6638, 14407] (.node 453 [9217] (.node 449 [6662, 14295] .empty .empty) .empty) (.node 461 [6626, 14463] .empty .empty)))))) (.node 653 [6050] (.node 569 [6302, 15975] (.node 509 [6482, 15135] (.node 489 [9313] (.node 479 [6572, 14715] (.node 471 [9265] (.node 467 [6608, 14547] .empty .empty) .empty) (.node 487 [6548, 14827] .empty .empty)) (.node 501 [9345] (.node 499 [6512, 7243, 14995] (.node 491 [6536, 14883] .empty .empty) .empty) (.node 503 [6500, 15051] .empty .empty))) (.node 541 [6386, 15583] (.node 523 [6440, 15331] (.node 521 [6446, 15303] (.node 519 [9393] .empty .empty) .empty) (.node 537 [9441] .empty .empty)) (.node 557 [6338, 15807] (.node 547 [6368, 15667] (.node 543 [9457] .empty .empty) .empty) (.node 563 [6320, 15891] .empty .empty)))) (.node 601 [6206] (.node 587 [6248] (.node 577 [6278] (.node 573 [9537] (.node 571 [6296, 16003] .empty .empty) .empty) (.node 579 [9553] .empty .empty)) (.node 597 [9601] (.node 593 [6230] (.node 591 [9585] .empty .empty) .empty) (.node 599 [6212] .empty .empty))) (.node 631 [6116] (.node 617 [6158] (.node 613 [6170] (.node 607 [6188] .empty .empty) .empty) (.node 619 [6152] .empty .empty)) (.node 643 [6080] (.node 641 [6086] (.node 633 [9697] .empty .empty) .empty) (.node 647 [6068] .empty .empty))))) (.node 743 [5780] (.node 691 [5936] (.node 673 [5990] (.node 663 [7465, 8910] (.node 661 [6026] (.node 659 [6032] .empty .empty) .empty) (.node 669 [9793] .empty .empty)) (.node 683 [5960] (.node 681 [9825] (.node 677 [5978] .empty .empty) .empty) (.node 687 [9841] .empty .empty))) (.node 719 [5852] (.node 709 [5882] (.node 701 [5906] (.node 699 [9873] .empty .empty) .empty) (.node 717 [9921] .empty .empty)) (.node 733 [5810] (.node 727 [5828] (.node 723 [9937] .empty .empty) .empty) (.node 739 [5792] .empty .empty)))) (.node 797 [5618] (.node 769 [5702] (.node 757 [5738] (.node 753 [10017] (.node 751 [5756] .empty .empty) .empty) (.node 761 [5726] .empty .empty)) (.node 787 [5648] (.node 773 [5690] (.node 771 [10065] .empty .empty) .empty) (.node 789 [10113] .empty .empty))) (.node 821 [5546] (.node 811 [5576] (.node 809 [5582] (.node 807 [10161] .empty .empty) .empty) (.node 813 [10177] .empty .empty)) (.node 829 [5522] (.node 827 [5528] (.node 823 [5540] .empty .empty) .empty) (.node 831 [10225] .empty .empty))))))) (.node 1201 [4406] (.node 1021 [4946] (.node 933 [10497] (.node 881 [5366] (.node 859 [5432] (.node 853 [5450] (.node 849 [10273] (.node 843 [10257] .empty .empty) .empty) (.node 857 [5438] .empty .empty)) (.node 877 [5378] (.node 867 [10321] (.node 863 [5420] .empty .empty) .empty) (.node 879 [10353] .empty .empty))) (.node 911 [5276] (.node 889 [9660] (.node 887 [5348] (.node 883 [5360] .empty .empty) .empty) (.node 907 [5288] .empty .empty)) (.node 921 [10465] (.node 919 [5252] (.node 917 [9712] .empty .empty) .empty) (.node 929 [5222] .empty .empty)))) (.node 973 [9816] (.node 951 [10545] (.node 941 [5186] (.node 939 [10513] (.node 937 [5198] .empty .empty) .empty) (.node 947 [5168] .empty .empty)) (.node 967 [5108] (.node 959 [9790] (.node 953 [5150] .empty .empty) .empty) (.node 971 [5096] .empty .empty))) (.node 997 [5018] (.node 991 [5036] (.node 983 [5060] (.node 977 [5078] .empty .empty) .empty) (.node 993 [10657] .empty .empty)) (.node 1013 [4970] (.node 1011 [10705] (.node 1009 [4982] .empty .empty) .empty) (.node 1019 [4952] .empty .empty))))) (.node 1101 [10945] (.node 1059 [10833] (.node 1043 [9946] (.node 1039 [4892] (.node 1033 [4910] (.node 1031 [4916] .empty .empty) .empty) (.node 1041 [10785] .empty .empty)) (.node 1051 [4856] (.node 1049 [4862] (.node 1047 [10801] .empty .empty) .empty) (.node 1057 [9972] .empty .empty))) (.node 1087 [4748] (.node 1069 [4802] (.node 1063 [4820] (.node 1061 [4826] .empty .empty) .empty) (.node 1077 [10881] .empty .empty)) (.node 1097 [4718] (.node 1093 [4730] (.node 1091 [4736] .empty .empty) .empty) (.node 1099 [10050] .empty .empty)))) (.node 1151 [4556] (.node 1123 [4640] (.node 1117 [4658] (.node 1109 [4682] (.node 1103 [4700] .empty .empty) .empty) (.node 1119 [10993] .empty .empty)) (.node 1141 [10128] (.node 1137 [11041] (.node 1129 [4622] .empty .empty) .empty) (.node 1149 [11073] .empty .empty))) (.node 1171 [4496] (.node 1167 [11121] (.node 1163 [4520] (.node 1153 [4550] .empty .empty) .empty) (.node 1169 [10180] .empty .empty)) (.node 1191 [11185] (.node 1187 [4448, 12200] (.node 1181 [4466] .empty .empty) .empty) (.node 1193 [4430] .empty .empty)))))) (.node 1381 [3866] (.node 1291 [4136] (.node 1249 [4262] (.node 1223 [4340] (.node 1213 [4370] (.node 1211 [10258] (.node 1203 [11217] .empty .empty) .empty) (.node 1217 [4358] .empty .empty)) (.node 1231 [4316] (.node 1229 [4322] (.node 1227 [11281] .empty .empty) .empty) (.node 1237 [4298] .empty .empty))) (.node 1267 [10362] (.node 1259 [4232] (.node 1257 [11361] (.node 1253 [10336] .empty .empty) .empty) (.node 1263 [11377] .empty .empty)) (.node 1283 [4160] (.node 1279 [4172] (.node 1277 [4178] .empty .empty) .empty) (.node 1289 [4142] .empty .empty)))) (.node 1327 [4028] (.node 1303 [4100] (.node 1299 [11473] (.node 1297 [4118] (.node 1293 [11457] .empty .empty) .empty) (.node 1301 [4106] .empty .empty)) (.node 1319 [4052] (.node 1317 [11521] (.node 1307 [4088] .empty .empty) .empty) (.node 1321 [4046] .empty .empty))) (.node 1361 [3926] (.node 1347 [11601] (.node 1337 [10492] (.node 1329 [11553] .empty .empty) .empty) (.node 1351 [10518] .empty .empty)) (.node 1373 [3890] (.node 1371 [11665] (.node 1367 [3908] .empty .empty) .empty) (.node 1379 [10570] .empty .empty))))) (.node 1477 [10752] (.node 1433 [3710] (.node 1401 [11745] (.node 1393 [10596] (.node 1389 [11713] (.node 1383 [11697] .empty .empty) .empty) (.node 1399 [3812] .empty .empty)) (.node 1427 [3728] (.node 1423 [3740] (.node 1409 [3782] .empty .empty) .empty) (.node 1429 [3722] .empty .empty))) (.node 1453 [3650] (.node 1447 [3668] (.node 1439 [3692] (.node 1437 [11841] .empty .empty) .empty) (.node 1451 [3656] .empty .empty)) (.node 1471 [3596] (.node 1461 [11905] (.node 1459 [3632] .empty .empty) .empty) (.node 1473 [11937] .empty .empty)))) (.node 1523 [3440] (.node 1493 [3530] (.node 1487 [3548] (.node 1483 [3560] (.node 1481 [3566] .empty .empty) .empty) (.node 1489 [3542] .empty .empty)) (.node 1509 [12033] (.node 1499 [3512] (.node 1497 [12001] .empty .empty) .empty) (.node 1511 [3476] .empty .empty))) (.node 1549 [3362] (.node 1539 [8458] (.node 1531 [3416] (.node 1527 [12081] .empty .empty) .empty) (.node 1543 [3380] .empty .empty)) (.node 1561 [10908] (.node 1559 [3332] (.node 1553 [3350] .empty .empty) .empty) (.node 1563 [12177] .empty .empty)))))))) (.node 2333 [1010] (.node 1951 [2156] (.node 1759 [2732] (.node 1667 [3008] (.node 1613 [3170] (.node 1597 [3218] (.node 1579 [3272] (.node 1571 [3296] (.node 1569 [12193] .empty .empty) .empty) (.node 1589 [10960] (.node 1583 [3260] .empty .empty) .empty)) (.node 1607 [3188] (.node 1603 [10986] (.node 1601 [3206] .empty .empty) .empty) (.node 1609 [3182] .empty .empty))) (.node 1631 [11038] (.node 1623 [12337] (.node 1621 [3146] (.node 1619 [3152] .empty .empty) .empty) (.node 1627 [3128] .empty .empty)) (.node 1657 [3038, 4437] (.node 1641 [12385] (.node 1637 [3098] .empty .empty) .empty) (.node 1663 [3020] .empty .empty)))) (.node 1709 [2882] (.node 1689 [12513] (.node 1673 [11116] (.node 1671 [12465] (.node 1669 [3002] .empty .empty) .empty) (.node 1687 [11142] .empty .empty)) (.node 1699 [2912] (.node 1697 [2918] (.node 1693 [2930, 12863] .empty .empty) .empty) (.node 1707 [12561] .empty .empty))) (.node 1733 [2810] (.node 1723 [2840] (.node 1721 [2846] (.node 1713 [12577] .empty .empty) .empty) (.node 1731 [12625] .empty .empty)) (.node 1753 [2750] (.node 1747 [2768] (.node 1741 [2786] .empty .empty) .empty) (.node 1757 [11272] .empty .empty))))) (.node 1861 [2426] (.node 1803 [12817] (.node 1787 [2648] (.node 1779 [12753] (.node 1777 [2678] (.node 1761 [12705] .empty .empty) .empty) (.node 1783 [2660] .empty .empty)) (.node 1799 [11350] (.node 1797 [12801] (.node 1789 [2642] .empty .empty) .empty) (.node 1801 [2606] .empty .empty))) (.node 1839 [12913] (.node 1823 [2540] (.node 1821 [12865] (.node 1811 [2576] .empty .empty) .empty) (.node 1831 [2516] .empty .empty)) (.node 1851 [12945] (.node 1847 [2468] (.node 1841 [11428] .empty .empty) .empty) (.node 1857 [12961] .empty .empty)))) (.node 1901 [2306] (.node 1879 [2372] (.node 1873 [2390] (.node 1871 [2396] (.node 1867 [2408] .empty .empty) .empty) (.node 1877 [2378] .empty .empty)) (.node 1893 [13057] (.node 1889 [2342] (.node 1883 [11506] .empty .empty) .empty) (.node 1897 [11532] .empty .empty))) (.node 1931 [2216] (.node 1923 [13137] (.node 1913 [2270] (.node 1907 [2288] .empty .empty) .empty) (.node 1929 [13153] .empty .empty)) (.node 1941 [13185] (.node 1939 [11610] (.node 1933 [2210] .empty .empty) .empty) (.node 1949 [2162] .empty .empty)))))) (.node 2141 [1586] (.node 2039 [1892] (.node 1997 [2018] (.node 1979 [2072] (.node 1973 [2090] (.node 1967 [11662] (.node 1959 [13233] .empty .empty) .empty) (.node 1977 [13281] .empty .empty)) (.node 1987 [2048] (.node 1983 [13297] (.node 1981 [11688] .empty .empty) .empty) (.node 1993 [2030] .empty .empty))) (.node 2019 [13393] (.node 2011 [1976] (.node 2003 [2000] (.node 1999 [2012] .empty .empty) .empty) (.node 2017 [1958] .empty .empty)) (.node 2029 [1922] (.node 2027 [1928] (.node 2023 [11766] .empty .empty) .empty) (.node 2031 [13425] .empty .empty)))) (.node 2089 [1742] (.node 2069 [1802] (.node 2053 [1850] (.node 2051 [11818] (.node 2049 [13473] .empty .empty) .empty) (.node 2063 [1820] .empty .empty)) (.node 2083 [1760] (.node 2081 [1766] (.node 2073 [13537] .empty .empty) .empty) (.node 2087 [1748] .empty .empty))) (.node 2113 [1670] (.node 2103 [13617] (.node 2101 [3610] (.node 2099 [1712] .empty .empty) .empty) (.node 2111 [1676] .empty .empty)) (.node 2131 [1616] (.node 2129 [1622] (.node 2127 [13681] .empty .empty) .empty) (.node 2137 [1598] .empty .empty))))) (.node 2237 [1298] (.node 2191 [12078] (.node 2159 [1532] (.node 2153 [1550] (.node 2149 [12000] (.node 2143 [1580] .empty .empty) .empty) (.node 2157 [13761] .empty .empty)) (.node 2179 [1472] (.node 2177 [12052] (.node 2161 [1526] .empty .empty) .empty) (.node 2181 [13825] .empty .empty))) (.node 2217 [13921] (.node 2207 [1388] (.node 2203 [1400] (.node 2199 [13873] .empty .empty) .empty) (.node 2213 [1370] .empty .empty)) (.node 2227 [1328] (.node 2221 [1346] (.node 2219 [12130] .empty .empty) .empty) (.node 2229 [13953] .empty .empty)))) (.node 2283 [14097] (.node 2267 [1208] (.node 2251 [1256] (.node 2243 [1280] (.node 2239 [1292] .empty .empty) .empty) (.node 2253 [14017] .empty .empty)) (.node 2273 [1190] (.node 2271 [14065] (.node 2269 [1202] .empty .empty) .empty) (.node 2281 [1166] .empty .empty))) (.node 2309 [1082] (.node 2297 [1118] (.node 2293 [1130] (.node 2287 [1148] .empty .empty) .empty) (.node 2307 [14161] .empty .empty)) (.node 2319 [14193] (.node 2317 [12312] (.node 2311 [1076] .empty .empty) .empty) (.node 2329 [1022] .empty .empty))))))) (.node 2779 [13170] (.node 2517 [14721] (.node 2423 [740] (.node 2377 [878] (.node 2357 [938] (.node 2347 [968] (.node 2341 [986] (.node 2339 [992] .empty .empty) .empty) (.node 2351 [956] .empty .empty)) (.node 2363 [920] (.node 2361 [14305] (.node 2359 [12390] .empty .empty) .empty) (.node 2371 [896] .empty .empty))) (.node 2393 [830] (.node 2389 [842] (.node 2383 [860] (.node 2381 [866] .empty .empty) .empty) (.node 2391 [14385] .empty .empty)) (.node 2413 [5088] (.node 2411 [776] (.node 2399 [812] .empty .empty) .empty) (.node 2417 [758] .empty .empty)))) (.node 2467 [608] (.node 2441 [686] (.node 2433 [14497] (.node 2429 [12520] (.node 2427 [14481] .empty .empty) .empty) (.node 2437 [698] .empty .empty)) (.node 2459 [632] (.node 2447 [668] (.node 2443 [12546] .empty .empty) .empty) (.node 2463 [14577] .empty .empty))) (.node 2481 [14625] (.node 2473 [590] (.node 2471 [12598] (.node 2469 [14593] .empty .empty) .empty) (.node 2477 [578] .empty .empty)) (.node 2503 [500] (.node 2489 [4996] (.node 2487 [14641] .empty .empty) .empty) (.node 2513 [12676] .empty .empty))))) (.node 2611 [12858] (.node 2567 [308, 4643] (.node 2543 [380] (.node 2533 [410] (.node 2531 [416] (.node 2521 [446] .empty .empty) .empty) (.node 2539 [392] .empty .empty)) (.node 2557 [338] (.node 2551 [356] (.node 2549 [362] .empty .empty) .empty) (.node 2559 [14833] .empty .empty))) (.node 2589 [14913] (.node 2577 [14881] (.node 2571 [14865] (.node 2569 [12780] .empty .empty) .empty) (.node 2579 [272] .empty .empty)) (.node 2603 [4858] (.node 2593 [230] (.node 2591 [236] .empty .empty) .empty) (.node 2609 [182] .empty .empty)))) (.node 2657 [38] (.node 2641 [4812] (.node 2631 [15025] (.node 2621 [146] (.node 2617 [158] .empty .empty) .empty) (.node 2633 [110] .empty .empty)) (.node 2649 [15073] (.node 2647 [68] (.node 2643 [15057] .empty .empty) .empty) (.node 2653 [12936] .empty .empty))) (.node 2681 [12988] (.node 2663 [20] (.node 2661 [15105] (.node 2659 [32] .empty .empty) .empty) (.node 2669 [2] .empty .empty)) (.node 2733 [15297] (.node 2723 [13066] (.node 2721 [15265] .empty .empty) .empty) (.node 2757 [15361] .empty .empty)))))) (.node 3629 [3616] (.node 3031 [13638] (.node 2901 [15745] (.node 2831 [4582] (.node 2811 [15505] (.node 2807 [13222] (.node 2787 [15441] .empty .empty) .empty) (.node 2823 [15537] .empty .empty)) (.node 2863 [13326] (.node 2859 [15633] (.node 2841 [15585] .empty .empty) .empty) (.node 2869 [4536] .empty .empty))) (.node 2949 [15873] (.node 2933 [13456] (.node 2931 [15825] (.node 2913 [15777] .empty .empty) .empty) (.node 2947 [13482] .empty .empty)) (.node 2991 [15985] (.node 2983 [4398] (.node 2973 [15937] .empty .empty) .empty) (.node 3017 [13612] .empty .empty)))) (.node 3287 [4030] (.node 3173 [4168] (.node 3101 [13768] (.node 3097 [4260] (.node 3073 [13716] .empty .empty) .empty) (.node 3143 [13846] .empty .empty)) (.node 3241 [14028] (.node 3227 [14002] (.node 3199 [13950] .empty .empty) .empty) (.node 3269 [14080] .empty .empty))) (.node 3437 [14392] (.node 3401 [3892] (.node 3383 [6241] (.node 3353 [14236] .empty .empty) .empty) (.node 3409 [14340] .empty .empty)) (.node 3521 [14548] (.node 3493 [14496] (.node 3439 [3846] .empty .empty) .empty) (.node 3563 [14626] .empty .empty))))) (.node 4291 [15978] (.node 3983 [15406] (.node 3781 [3432] (.node 3667 [3570] (.node 3661 [14808] (.node 3647 [14782] .empty .empty) .empty) (.node 3743 [3478] .empty .empty)) (.node 3899 [15250] (.node 3829 [15120] (.node 3787 [15042] .empty .empty) .empty) (.node 3941 [15328] .empty .empty))) (.node 4151 [15718] (.node 4039 [15510] (.node 4009 [3156] (.node 3997 [15432] .empty .empty) .empty) (.node 4109 [15640] .empty .empty)) (.node 4237 [2880] (.node 4207 [15822] (.node 4193 [15796] .empty .empty) .empty) (.node 4249 [15900] .empty .empty)))) (.node 5109 [3817, 14952] (.node 4579 [2466] (.node 4427 [2650] (.node 4351 [2742] (.node 4313 [2788] .empty .empty) .empty) (.node 4541 [2512] .empty .empty)) (.node 4953 [3945, 14740] (.node 4883 [2098] (.node 4769 [2236] .empty .empty) .empty) (.node 4997 [1960] .empty .empty))) (.node 5343 [3625, 15270] (.node 5263 [1638] (.node 5149 [1776] (.node 5111 [1822] .empty .empty) .empty) (.node 5339 [1546] .empty .empty)) (.node 5491 [1362] (.node 5421 [3561, 15376] (.node 5377 [1500] .empty .empty) .empty) (.node 5567 [1270] .empty .empty)))))))))
 def quarticExceptions17 : List (ℕ×ℕ) := [(1,8006),(1,8023),(3,8017),(7,8022),(11,7755),(17,7958),(17,8247),(19,7986),(23,8076),(39,7977),(39,8062),(51,8145),(119,8230),(127,7628),(127,9787),(131,7616),(131,9843),(137,7598),(137,9927),(139,7592),(139,9955),(149,7562),(149,10095),(151,7556),(151,7811),(151,10123),(157,7538),(157,10207),(163,7520),(163,10291),(167,7508),(167,10347),(173,7490),(173,10431),(179,7472),(179,10515),(181,7466),(181,10543),(187,3691),(191,7436),(191,10683),(193,7430),(193,10711),(197,7010),(197,7418),(197,10767),(199,7412),(199,7905),(199,10795),(211,7376),(211,10963),(223,7340),(223,11131),(227,7328),(227,11187),(229,7322),(229,9311),(229,11215),(233,7310),(233,11271),(239,7292),(239,11355),(241,7286),(241,11383),(251,7256),(251,11523),(257,7238),(257,11607),(263,7220),(263,11691),(269,7202),(269,11775),(271,7196),(271,11803),(277,7178),(277,11887),(281,7166),(281,11943),(283,7160),(283,11971),(289,7142),(289,12055),(293,7130),(293,12111),(307,7088),(307,12307),(311,7076),(311,12363),(313,7070),(313,12391),(317,7058),(317,12447),(323,7618),(331,7016),(331,12643),(337,6998),(337,12727),(347,6968),(347,12867),(349,6962),(349,12895),(353,6950),(353,12951),(359,6932),(359,13035),(367,6908),(367,13147),(371,8137),(373,6890),(373,13231),(379,6872),(379,13315),(381,9025),(383,6860),(383,13371),(389,6842),(389,13455),(391,9148),(393,9057),(397,6818),(397,13567),(401,6806),(401,13623),(409,6782),(409,13735),(411,9105),(417,9121),(419,6752),(419,13875),(421,6746),(421,13903),(431,6716),(431,14043),(433,6710),(433,14071),(439,6692),(439,14155),(443,6680),(443,14211),(447,9201),(449,6662),(449,14295),(453,9217),(457,6638),(457,14407),(461,6626),(461,14463),(463,6620),(463,14491),(467,6608),(467,14547),(471,9265),(479,6572),(479,14715),(487,6548),(487,14827),(489,9313),(491,6536),(491,14883),(499,6512),(499,7243),(499,14995),(501,9345),(503,6500),(503,15051),(509,6482),(509,15135),(519,9393),(521,6446),(521,15303),(523,6440),(523,15331),(537,9441),(541,6386),(541,15583),(543,9457),(547,6368),(547,15667),(557,6338),(557,15807),(563,6320),(563,15891),(569,6302),(569,15975),(571,6296),(571,16003),(573,9537),(577,6278),(579,9553),(587,6248),(591,9585),(593,6230),(597,9601),(599,6212),(601,6206),(607,6188),(613,6170),(617,6158),(619,6152),(631,6116),(633,9697),(641,6086),(643,6080),(647,6068),(653,6050),(659,6032),(661,6026),(663,7465),(663,8910),(669,9793),(673,5990),(677,5978),(681,9825),(683,5960),(687,9841),(691,5936),(699,9873),(701,5906),(709,5882),(717,9921),(719,5852),(723,9937),(727,5828),(733,5810),(739,5792),(743,5780),(751,5756),(753,10017),(757,5738),(761,5726),(769,5702),(771,10065),(773,5690),(787,5648),(789,10113),(797,5618),(807,10161),(809,5582),(811,5576),(813,10177),(821,5546),(823,5540),(827,5528),(829,5522),(831,10225),(839,5492),(843,10257),(849,10273),(853,5450),(857,5438),(859,5432),(863,5420),(867,10321),(877,5378),(879,10353),(881,5366),(883,5360),(887,5348),(889,9660),(907,5288),(911,5276),(917,9712),(919,5252),(921,10465),(929,5222),(933,10497),(937,5198),(939,10513),(941,5186),(947,5168),(951,10545),(953,5150),(959,9790),(967,5108),(971,5096),(973,9816),(977,5078),(983,5060),(991,5036),(993,10657),(997,5018),(1009,4982),(1011,10705),(1013,4970),(1019,4952),(1021,4946),(1031,4916),(1033,4910),(1039,4892),(1041,10785),(1043,9946),(1047,10801),(1049,4862),(1051,4856),(1057,9972),(1059,10833),(1061,4826),(1063,4820),(1069,4802),(1077,10881),(1087,4748),(1091,4736),(1093,4730),(1097,4718),(1099,10050),(1101,10945),(1103,4700),(1109,4682),(1117,4658),(1119,10993),(1123,4640),(1129,4622),(1137,11041),(1141,10128),(1149,11073),(1151,4556),(1153,4550),(1163,4520),(1167,11121),(1169,10180),(1171,4496),(1181,4466),(1187,4448),(1187,12200),(1191,11185),(1193,4430),(1201,4406),(1203,11217),(1211,10258),(1213,4370),(1217,4358),(1223,4340),(1227,11281),(1229,4322),(1231,4316),(1237,4298),(1249,4262),(1253,10336),(1257,11361),(1259,4232),(1263,11377),(1267,10362),(1277,4178),(1279,4172),(1283,4160),(1289,4142),(1291,4136),(1293,11457),(1297,4118),(1299,11473),(1301,4106),(1303,4100),(1307,4088),(1317,11521),(1319,4052),(1321,4046),(1327,4028),(1329,11553),(1337,10492),(1347,11601),(1351,10518),(1361,3926),(1367,3908),(1371,11665),(1373,3890),(1379,10570),(1381,3866),(1383,11697),(1389,11713),(1393,10596),(1399,3812),(1401,11745),(1409,3782),(1423,3740),(1427,3728),(1429,3722),(1433,3710),(1437,11841),(1439,3692),(1447,3668),(1451,3656),(1453,3650),(1459,3632),(1461,11905),(1471,3596),(1473,11937),(1477,10752),(1481,3566),(1483,3560),(1487,3548),(1489,3542),(1493,3530),(1497,12001),(1499,3512),(1509,12033),(1511,3476),(1523,3440),(1527,12081),(1531,3416),(1539,8458),(1543,3380),(1549,3362),(1553,3350),(1559,3332),(1561,10908),(1563,12177),(1567,3308),(1569,12193),(1571,3296),(1579,3272),(1583,3260),(1589,10960),(1597,3218),(1601,3206),(1603,10986),(1607,3188),(1609,3182),(1613,3170),(1619,3152),(1621,3146),(1623,12337),(1627,3128),(1631,11038),(1637,3098),(1641,12385),(1657,3038),(1657,4437),(1663,3020),(1667,3008),(1669,3002),(1671,12465),(1673,11116),(1687,11142),(1689,12513),(1693,2930),(1693,12863),(1697,2918),(1699,2912),(1707,12561),(1709,2882),(1713,12577),(1721,2846),(1723,2840),(1731,12625),(1733,2810),(1741,2786),(1747,2768),(1753,2750),(1757,11272),(1759,2732),(1761,12705),(1777,2678),(1779,12753),(1783,2660),(1787,2648),(1789,2642),(1797,12801),(1799,11350),(1801,2606),(1803,12817),(1811,2576),(1821,12865),(1823,2540),(1831,2516),(1839,12913),(1841,11428),(1847,2468),(1851,12945),(1857,12961),(1861,2426),(1867,2408),(1871,2396),(1873,2390),(1877,2378),(1879,2372),(1883,11506),(1889,2342),(1893,13057),(1897,11532),(1901,2306),(1907,2288),(1913,2270),(1923,13137),(1929,13153),(1931,2216),(1933,2210),(1939,11610),(1941,13185),(1949,2162),(1951,2156),(1959,13233),(1967,11662),(1973,2090),(1977,13281),(1979,2072),(1981,11688),(1983,13297),(1987,2048),(1993,2030),(1997,2018),(1999,2012),(2003,2000),(2011,1976),(2017,1958),(2019,13393),(2023,11766),(2027,1928),(2029,1922),(2031,13425),(2039,1892),(2049,13473),(2051,11818),(2053,1850),(2063,1820),(2069,1802),(2073,13537),(2081,1766),(2083,1760),(2087,1748),(2089,1742),(2099,1712),(2101,3610),(2103,13617),(2111,1676),(2113,1670),(2127,13681),(2129,1622),(2131,1616),(2137,1598),(2141,1586),(2143,1580),(2149,12000),(2153,1550),(2157,13761),(2159,1532),(2161,1526),(2177,12052),(2179,1472),(2181,13825),(2191,12078),(2199,13873),(2203,1400),(2207,1388),(2213,1370),(2217,13921),(2219,12130),(2221,1346),(2227,1328),(2229,13953),(2237,1298),(2239,1292),(2243,1280),(2251,1256),(2253,14017),(2267,1208),(2269,1202),(2271,14065),(2273,1190),(2281,1166),(2283,14097),(2287,1148),(2293,1130),(2297,1118),(2307,14161),(2309,1082),(2311,1076),(2317,12312),(2319,14193),(2329,1022),(2333,1010),(2339,992),(2341,986),(2347,968),(2351,956),(2357,938),(2359,12390),(2361,14305),(2363,920),(2371,896),(2377,878),(2381,866),(2383,860),(2389,842),(2391,14385),(2393,830),(2399,812),(2411,776),(2413,5088),(2417,758),(2423,740),(2427,14481),(2429,12520),(2433,14497),(2437,698),(2441,686),(2443,12546),(2447,668),(2459,632),(2463,14577),(2467,608),(2469,14593),(2471,12598),(2473,590),(2477,578),(2481,14625),(2487,14641),(2489,4996),(2503,500),(2513,12676),(2517,14721),(2521,446),(2531,416),(2533,410),(2539,392),(2543,380),(2549,362),(2551,356),(2557,338),(2559,14833),(2567,308),(2567,4643),(2569,12780),(2571,14865),(2577,14881),(2579,272),(2589,14913),(2591,236),(2593,230),(2603,4858),(2609,182),(2611,12858),(2617,158),(2621,146),(2631,15025),(2633,110),(2641,4812),(2643,15057),(2647,68),(2649,15073),(2653,12936),(2657,38),(2659,32),(2661,15105),(2663,20),(2669,2),(2681,12988),(2721,15265),(2723,13066),(2733,15297),(2757,15361),(2779,13170),(2787,15441),(2807,13222),(2811,15505),(2823,15537),(2831,4582),(2841,15585),(2859,15633),(2863,13326),(2869,4536),(2901,15745),(2913,15777),(2931,15825),(2933,13456),(2947,13482),(2949,15873),(2973,15937),(2983,4398),(2991,15985),(3017,13612),(3031,13638),(3073,13716),(3097,4260),(3101,13768),(3143,13846),(3173,4168),(3199,13950),(3227,14002),(3241,14028),(3269,14080),(3287,4030),(3353,14236),(3383,6241),(3401,3892),(3409,14340),(3437,14392),(3439,3846),(3493,14496),(3521,14548),(3563,14626),(3629,3616),(3647,14782),(3661,14808),(3667,3570),(3743,3478),(3781,3432),(3787,15042),(3829,15120),(3899,15250),(3941,15328),(3983,15406),(3997,15432),(4009,3156),(4039,15510),(4109,15640),(4151,15718),(4193,15796),(4207,15822),(4237,2880),(4249,15900),(4291,15978),(4313,2788),(4351,2742),(4427,2650),(4541,2512),(4579,2466),(4769,2236),(4883,2098),(4953,3945),(4953,14740),(4997,1960),(5109,3817),(5109,14952),(5111,1822),(5149,1776),(5263,1638),(5339,1546),(5343,3625),(5343,15270),(5377,1500),(5421,3561),(5421,15376),(5491,1362),(5567,1270)]
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof17_0 : PLift (sparseRange quarticBox17 qrMod17 qrTree17 0 1024=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof17_1 : PLift (sparseRange quarticBox17 qrMod17 qrTree17 1024 1024=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof17_2 : PLift (sparseRange quarticBox17 qrMod17 qrTree17 2048 1024=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof17_3 : PLift (sparseRange quarticBox17 qrMod17 qrTree17 3072 1024=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof17_4 : PLift (sparseRange quarticBox17 qrMod17 qrTree17 4096 1024=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof17_5 : PLift (sparseRange quarticBox17 qrMod17 qrTree17 5120 690=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_17 {m n : ℤ} (hm : |m|≤(8009:ℤ)) (hn : 0≤n)
     (hv : n≤(5809:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox17.eval m n=z^2 ∨ quarticBox17.eval m n= -(z^2)) :
@@ -2131,10 +1898,7 @@ def quarticBox97 : QuarticBox := ⟨501,-719372,1029822,-19042028,8602081,4023,7
 private def qrMod97 : List ℕ := [13, 7, 2, 19, 23, 11, 17, 31, 37, 5, 61, 43, 47, 59, 67, 73, 3, 41, 53, 89, 79, 29, 71, 83, 101, 103, 107, 109, 113]
 private def qrTree97 : ExceptRows := (.node 519 [5234] (.node 393 [4940] (.node 71 [2087] (.node 11 [4178] (.node 3 [4030, 6358] .empty .empty) (.node 57 [3865] .empty .empty)) (.node 355 [1327] (.node 291 [4702] .empty .empty) (.node 381 [4912] .empty .empty))) (.node 453 [5080] (.node 417 [4996] (.node 411 [4982] .empty .empty) (.node 447 [5066] .empty .empty)) (.node 489 [5164] (.node 471 [5122] .empty .empty) (.node 501 [5192] .empty .empty)))) (.node 669 [5584] (.node 579 [5374] (.node 543 [5290] (.node 537 [5276] .empty .empty) (.node 573 [5360] .empty .empty)) (.node 597 [5416] (.node 591 [5402] .empty .empty) (.node 633 [5500] .empty .empty))) (.node 717 [5696] (.node 687 [5626] (.node 681 [5612] .empty .empty) (.node 699 [5654] .empty .empty)) (.node 753 [5780] (.node 723 [5710] .empty .empty) (.node 771 [5822] .empty .empty)))))
 def quarticExceptions97 : List (ℕ×ℕ) := [(3,4030),(3,6358),(11,4178),(57,3865),(71,2087),(291,4702),(355,1327),(381,4912),(393,4940),(411,4982),(417,4996),(447,5066),(453,5080),(471,5122),(489,5164),(501,5192),(519,5234),(537,5276),(543,5290),(573,5360),(579,5374),(591,5402),(597,5416),(633,5500),(669,5584),(681,5612),(687,5626),(699,5654),(717,5696),(723,5710),(753,5780),(771,5822)]
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof97_0 : PLift (sieveRange quarticBox97 qrMod97 qrTree97 0 789=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_97 {m n : ℤ} (hm : |m|≤(4023:ℤ)) (hn : 0≤n)
     (hv : n≤(788:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox97.eval m n=z^2 ∨ quarticBox97.eval m n= -(z^2)) :
@@ -2148,10 +1912,7 @@ def quarticBox113 : QuarticBox := ⟨553006,-4855152,11686272,-19189168,6479186,
 private def qrMod113 : List ℕ := [3, 16, 2, 19, 23, 17, 49, 41, 11, 31, 43, 37, 5, 47, 61, 13, 59, 73, 53, 71, 29, 7, 97, 67, 83, 79, 89]
 private def qrTree113 : ExceptRows := (.node 121 [2503] (.node 13 [2507] (.node 3 [2499] .empty .empty) .empty) (.node 767 [2839] (.node 175 [2727] .empty .empty) .empty))
 def quarticExceptions113 : List (ℕ×ℕ) := [(3,2499),(13,2507),(121,2503),(175,2727),(767,2839)]
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof113_0 : PLift (sieveRange quarticBox113 qrMod113 qrTree113 0 1122=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_113 {m n : ℤ} (hm : |m|≤(2474:ℤ)) (hn : 0≤n)
     (hv : n≤(1121:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox113.eval m n=z^2 ∨ quarticBox113.eval m n= -(z^2)) :
@@ -2165,10 +1926,7 @@ def quarticBox193 : QuarticBox := ⟨-5603526,-39559768,-74431332,-82996696,-272
 private def qrMod193 : List ℕ := [13, 9, 11, 16, 2, 19, 17, 23, 49, 31, 53, 37, 47, 5, 43, 59, 41, 73, 3, 97, 7, 29]
 private def qrTree193 : ExceptRows := (.node 133 [1026] (.node 59 [1656] (.node 27 [1532] .empty .empty) .empty) (.node 639 [1298] .empty .empty))
 def quarticExceptions193 : List (ℕ×ℕ) := [(27,1532),(59,1656),(133,1026),(639,1298)]
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof193_0 : PLift (sieveRange quarticBox193 qrMod193 qrTree193 0 1142=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_193 {m n : ℤ} (hm : |m|≤(1548:ℤ)) (hn : 0≤n)
     (hv : n≤(1141:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox193.eval m n=z^2 ∨ quarticBox193.eval m n= -(z^2)) :
@@ -2182,10 +1940,7 @@ def quarticBox257 : QuarticBox := ⟨5168504,-50851760,68757828,-131526676,24295
 private def qrMod257 : List ℕ := [3, 17, 7, 29, 2, 19, 11, 23, 31, 53, 47, 43, 37, 5, 67, 61, 41, 71, 13, 59, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113]
 private def qrTree257 : ExceptRows := (.node 655 [2020] (.node 63 [1361] (.node 5 [1240] .empty .empty) (.node 635 [1996] .empty .empty)) (.node 695 [2068] (.node 685 [2056] .empty .empty) .empty))
 def quarticExceptions257 : List (ℕ×ℕ) := [(5,1240),(63,1361),(635,1996),(655,2020),(685,2056),(695,2068)]
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof257_0 : PLift (sieveRange quarticBox257 qrMod257 qrTree257 0 742=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_257 {m n : ℤ} (hm : |m|≤(1234:ℤ)) (hn : 0≤n)
     (hv : n≤(741:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox257.eval m n=z^2 ∨ quarticBox257.eval m n= -(z^2)) :
@@ -2199,10 +1954,7 @@ def quarticBox337 : QuarticBox := ⟨-250896,-31614004,-56838564,-785380912,-314
 private def qrMod337 : List ℕ := [11, 2, 19, 23, 37, 41, 31, 17, 53, 5, 7, 47, 43, 29, 59, 13, 67, 3, 71, 73, 89, 61, 79, 83]
 private def qrTree337 : ExceptRows := (.node 64 [1602] (.node 1 [1542] .empty .empty) .empty)
 def quarticExceptions337 : List (ℕ×ℕ) := [(1,1542),(64,1602)]
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof337_0 : PLift (sieveRange quarticBox337 qrMod337 qrTree337 0 309=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_337 {m n : ℤ} (hm : |m|≤(1525:ℤ)) (hn : 0≤n)
     (hv : n≤(308:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox337.eval m n=z^2 ∨ quarticBox337.eval m n= -(z^2)) :
@@ -2216,10 +1968,7 @@ def quarticBox433 : QuarticBox := ⟨4898092,-295112972,6633040236,-66617705744,
 private def qrMod433 : List ℕ := [9, 17, 7, 16, 2, 19, 23, 41, 37, 11, 31, 43, 47, 5, 29, 61, 79, 59, 73, 13, 3, 97, 53]
 private def qrTree433 : ExceptRows := (.node 27 [4520] (.node 17 [4468] .empty .empty) (.node 223 [8538] .empty .empty))
 def quarticExceptions433 : List (ℕ×ℕ) := [(17,4468),(27,4520),(223,8538)]
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof433_0 : PLift (sieveRange quarticBox433 qrMod433 qrTree433 0 282=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_433 {m n : ℤ} (hm : |m|≤(4293:ℤ)) (hn : 0≤n)
     (hv : n≤(281:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox433.eval m n=z^2 ∨ quarticBox433.eval m n= -(z^2)) :
@@ -2233,10 +1982,7 @@ def quarticBox577 : QuarticBox := ⟨-159347534,-760860512,-692419584,-972701024
 private def qrMod577 : List ℕ := [13, 9, 17, 7, 16, 2, 19, 11, 23, 31, 43, 47, 37, 67, 29, 71, 61, 5]
 private def qrTree577 : ExceptRows := (.node 25 [785] .empty .empty)
 def quarticExceptions577 : List (ℕ×ℕ) := [(25,785)]
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof577_0 : PLift (sieveRange quarticBox577 qrMod577 qrTree577 0 482=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_577 {m n : ℤ} (hm : |m|≤(588:ℤ)) (hn : 0≤n)
     (hv : n≤(481:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox577.eval m n=z^2 ∨ quarticBox577.eval m n= -(z^2)) :
@@ -2250,10 +1996,7 @@ def quarticBox593 : QuarticBox := ⟨1913671,-155861528,394891752,-4907648032,22
 private def qrMod593 : List ℕ := [13, 3, 7, 11, 29, 16, 2, 37, 23, 19, 43, 47, 5, 31, 53, 73, 71, 41]
 private def qrTree593 : ExceptRows := (.node 2 [1185] .empty .empty)
 def quarticExceptions593 : List (ℕ×ℕ) := [(2,1185)]
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof593_0 : PLift (sieveRange quarticBox593 qrMod593 qrTree593 0 195=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_593 {m n : ℤ} (hm : |m|≤(1088:ℤ)) (hn : 0≤n)
     (hv : n≤(194:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox593.eval m n=z^2 ∨ quarticBox593.eval m n= -(z^2)) :
@@ -2267,10 +2010,7 @@ def quarticBox641 : QuarticBox := ⟨-69064655,-841883288,-2732994816,-525146161
 private def qrMod641 : List ℕ := [25, 3, 16, 2, 19, 23, 37, 31, 43, 53, 47, 29, 17, 41, 5, 71, 7, 11, 13, 79]
 private def qrTree641 : ExceptRows := (.node 59 [1231] (.node 7 [835] .empty .empty) .empty)
 def quarticExceptions641 : List (ℕ×ℕ) := [(7,835),(59,1231)]
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof641_0 : PLift (sieveRange quarticBox641 qrMod641 qrTree641 0 357=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_641 {m n : ℤ} (hm : |m|≤(831:ℤ)) (hn : 0≤n)
     (hv : n≤(356:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox641.eval m n=z^2 ∨ quarticBox641.eval m n= -(z^2)) :
@@ -2284,10 +2024,7 @@ def quarticBox673 : QuarticBox := ⟨37755466,-722477464,1949425548,-4307100904,
 private def qrMod673 : List ℕ := [9, 11, 16, 2, 29, 19, 17, 49, 23, 31, 5, 37, 43, 47, 59, 67, 71, 3, 7, 97, 13]
 private def qrTree673 : ExceptRows := (.node 3 [747] .empty .empty)
 def quarticExceptions673 : List (ℕ×ℕ) := [(3,747)]
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof673_0 : PLift (sieveRange quarticBox673 qrMod673 qrTree673 0 320=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_673 {m n : ℤ} (hm : |m|≤(697:ℤ)) (hn : 0≤n)
     (hv : n≤(319:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox673.eval m n=z^2 ∨ quarticBox673.eval m n= -(z^2)) :
@@ -2301,10 +2038,7 @@ def quarticBox881 : QuarticBox := ⟨-629935982,-4025134392,-6724264404,-6843112
 private def qrMod881 : List ℕ := [5, 3, 7, 16, 2, 23, 17, 41, 11, 19, 53, 37, 61, 31, 59, 29, 67, 13]
 private def qrTree881 : ExceptRows := (.node 17 [453] .empty .empty)
 def quarticExceptions881 : List (ℕ×ℕ) := [(17,453)]
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof881_0 : PLift (sieveRange quarticBox881 qrMod881 qrTree881 0 375=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_881 {m n : ℤ} (hm : |m|≤(463:ℤ)) (hn : 0≤n)
     (hv : n≤(374:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox881.eval m n=z^2 ∨ quarticBox881.eval m n= -(z^2)) :
@@ -2318,10 +2052,7 @@ def quarticBox929 : QuarticBox := ⟨1629598232,-7168687120,10260910788,-7926770
 private def qrMod929 : List ℕ := [13, 5, 3, 7, 29, 16, 2, 11, 17, 23, 19, 31, 61, 37, 71, 43]
 private def qrTree929 : ExceptRows := .empty
 def quarticExceptions929 : List (ℕ×ℕ) := []
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof929_0 : PLift (sieveRange quarticBox929 qrMod929 qrTree929 0 329=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_929 {m n : ℤ} (hm : |m|≤(389:ℤ)) (hn : 0≤n)
     (hv : n≤(328:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox929.eval m n=z^2 ∨ quarticBox929.eval m n= -(z^2)) :
@@ -2335,10 +2066,7 @@ def quarticBox1153 : QuarticBox := ⟨3101745832,-3961928052,1896984468,-3250452
 private def qrMod1153 : List ℕ := [9, 7, 16, 2, 29, 19, 11, 41, 17, 31, 37, 5, 13, 23, 47, 73, 79, 3]
 private def qrTree1153 : ExceptRows := (.node 26 [249] .empty .empty)
 def quarticExceptions1153 : List (ℕ×ℕ) := [(26,249)]
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof1153_0 : PLift (sieveRange quarticBox1153 qrMod1153 qrTree1153 0 247=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_1153 {m n : ℤ} (hm : |m|≤(332:ℤ)) (hn : 0≤n)
     (hv : n≤(246:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox1153.eval m n=z^2 ∨ quarticBox1153.eval m n= -(z^2)) :
@@ -2352,10 +2080,7 @@ def quarticBox1217 : QuarticBox := ⟨-3800189923,1903352568,1031714688,-3906615
 private def qrMod1217 : List ℕ := [13, 3, 7, 11, 29, 16, 2, 23, 17, 19, 53, 59, 5, 31, 41]
 private def qrTree1217 : ExceptRows := .empty
 def quarticExceptions1217 : List (ℕ×ℕ) := []
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof1217_0 : PLift (sieveRange quarticBox1217 qrMod1217 qrTree1217 0 271=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_1217 {m n : ℤ} (hm : |m|≤(300:ℤ)) (hn : 0≤n)
     (hv : n≤(270:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox1217.eval m n=z^2 ∨ quarticBox1217.eval m n= -(z^2)) :
@@ -2369,10 +2094,7 @@ def quarticBox1297 : QuarticBox := ⟨314079,-174262468,5859475794,-524613736516
 private def qrMod1297 : List ℕ := [9, 11, 16, 2, 49, 19, 23, 31, 17, 43, 5, 47, 13, 59, 61, 53, 67, 3, 7]
 private def qrTree1297 : ExceptRows := (.node 2 [1941] .empty .empty)
 def quarticExceptions1297 : List (ℕ×ℕ) := [(2,1941)]
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof1297_0 : PLift (sieveRange quarticBox1297 qrMod1297 qrTree1297 0 36=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_1297 {m n : ℤ} (hm : |m|≤(1928:ℤ)) (hn : 0≤n)
     (hv : n≤(35:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox1297.eval m n=z^2 ∨ quarticBox1297.eval m n= -(z^2)) :
@@ -2386,10 +2108,7 @@ def quarticBox1409 : QuarticBox := ⟨28038773,-3204558464,-1098825600,-38895834
 private def qrMod1409 : List ℕ := [13, 5, 3, 16, 2, 19, 23, 49, 11, 31, 47, 53, 17, 41, 59]
 private def qrTree1409 : ExceptRows := .empty
 def quarticExceptions1409 : List (ℕ×ℕ) := []
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof1409_0 : PLift (sieveRange quarticBox1409 qrMod1409 qrTree1409 0 139=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_1409 {m n : ℤ} (hm : |m|≤(482:ℤ)) (hn : 0≤n)
     (hv : n≤(138:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox1409.eval m n=z^2 ∨ quarticBox1409.eval m n= -(z^2)) :
@@ -2403,10 +2122,7 @@ def quarticBox1777 : QuarticBox := ⟨319413991,-10041953420,25638559962,-776049
 private def qrMod1777 : List ℕ := [9, 7, 11, 16, 2, 19, 17, 31, 23, 37, 43, 5, 53, 3, 67, 71]
 private def qrTree1777 : ExceptRows := (.node 20 [481] .empty .empty)
 def quarticExceptions1777 : List (ℕ×ℕ) := [(20,481)]
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof1777_0 : PLift (sieveRange quarticBox1777 qrMod1777 qrTree1777 0 122=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_1777 {m n : ℤ} (hm : |m|≤(312:ℤ)) (hn : 0≤n)
     (hv : n≤(121:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox1777.eval m n=z^2 ∨ quarticBox1777.eval m n= -(z^2)) :
@@ -2420,10 +2136,7 @@ def quarticBox1873 : QuarticBox := ⟨-111121654,-4936465816,-37477572612,-26629
 private def qrMod1873 : List ℕ := [9, 16, 2, 23, 19, 17, 31, 11, 47, 53, 43, 37, 29, 59, 41, 5]
 private def qrTree1873 : ExceptRows := (.node 31 [569] .empty .empty)
 def quarticExceptions1873 : List (ℕ×ℕ) := [(31,569)]
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof1873_0 : PLift (sieveRange quarticBox1873 qrMod1873 qrTree1873 0 86=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_1873 {m n : ℤ} (hm : |m|≤(619:ℤ)) (hn : 0≤n)
     (hv : n≤(85:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox1873.eval m n=z^2 ∨ quarticBox1873.eval m n= -(z^2)) :
@@ -2437,10 +2150,7 @@ def quarticBox1889 : QuarticBox := ⟨13644574885,-79144323484,157024743798,-147
 private def qrMod1889 : List ℕ := [25, 3, 7, 29, 11, 31, 16, 19, 37, 2, 53, 5, 61, 23]
 private def qrTree1889 : ExceptRows := .empty
 def quarticExceptions1889 : List (ℕ×ℕ) := []
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof1889_0 : PLift (sieveRange quarticBox1889 qrMod1889 qrTree1889 0 219=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_1889 {m n : ℤ} (hm : |m|≤(255:ℤ)) (hn : 0≤n)
     (hv : n≤(218:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox1889.eval m n=z^2 ∨ quarticBox1889.eval m n= -(z^2)) :
@@ -2454,10 +2164,7 @@ def quarticBox2129 : QuarticBox := ⟨275441803,-18468193112,23992733568,-929718
 private def qrMod2129 : List ℕ := [25, 3, 11, 16, 2, 23, 19, 31, 43, 49, 37, 29, 53, 71, 5]
 private def qrTree2129 : ExceptRows := (.node 1 [342] .empty .empty)
 def quarticExceptions2129 : List (ℕ×ℕ) := [(1,342)]
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof2129_0 : PLift (sieveRange quarticBox2129 qrMod2129 qrTree2129 0 134=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_2129 {m n : ℤ} (hm : |m|≤(289:ℤ)) (hn : 0≤n)
     (hv : n≤(133:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox2129.eval m n=z^2 ∨ quarticBox2129.eval m n= -(z^2)) :
@@ -2471,10 +2178,7 @@ def quarticBox2417 : QuarticBox := ⟨1592274329,-34139684220,31540529118,-10637
 private def qrMod2417 : List ℕ := [3, 11, 16, 2, 19, 17, 37, 41, 31, 53, 5, 47, 23, 7, 29, 73]
 private def qrTree2417 : ExceptRows := (.node 15 [252] .empty .empty)
 def quarticExceptions2417 : List (ℕ×ℕ) := [(15,252)]
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof2417_0 : PLift (sieveRange quarticBox2417 qrMod2417 qrTree2417 0 134=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_2417 {m n : ℤ} (hm : |m|≤(233:ℤ)) (hn : 0≤n)
     (hv : n≤(133:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox2417.eval m n=z^2 ∨ quarticBox2417.eval m n= -(z^2)) :
@@ -2488,10 +2192,7 @@ def quarticBox2657 : QuarticBox := ⟨-5150209069,-76668020716,-61892897142,-946
 private def qrMod2657 : List ℕ := [13, 3, 11, 16, 2, 49, 41, 17, 37, 23, 31, 5, 29, 7, 43]
 private def qrTree2657 : ExceptRows := (.node 15 [172] .empty .empty)
 def quarticExceptions2657 : List (ℕ×ℕ) := [(15,172)]
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof2657_0 : PLift (sieveRange quarticBox2657 qrMod2657 qrTree2657 0 159=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_2657 {m n : ℤ} (hm : |m|≤(168:ℤ)) (hn : 0≤n)
     (hv : n≤(158:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox2657.eval m n=z^2 ∨ quarticBox2657.eval m n= -(z^2)) :
@@ -2505,10 +2206,7 @@ def quarticBox2753 : QuarticBox := ⟨-7749641669,-101491819412,-175925088798,-1
 private def qrMod2753 : List ℕ := [3, 17, 16, 2, 19, 49, 23, 31, 5, 53, 59, 37, 47, 61]
 private def qrTree2753 : ExceptRows := (.node 59 [88] .empty .empty)
 def quarticExceptions2753 : List (ℕ×ℕ) := [(59,88)]
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof2753_0 : PLift (sieveRange quarticBox2753 qrMod2753 qrTree2753 0 156=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_2753 {m n : ℤ} (hm : |m|≤(173:ℤ)) (hn : 0≤n)
     (hv : n≤(155:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox2753.eval m n=z^2 ∨ quarticBox2753.eval m n= -(z^2)) :
@@ -2522,10 +2220,7 @@ def quarticBox2801 : QuarticBox := ⟨123528636844,-413636932896,506876430624,-2
 private def qrMod2801 : List ℕ := [13, 5, 3, 17, 11, 19, 16, 2, 23, 7, 53, 43, 37, 41]
 private def qrTree2801 : ExceptRows := .empty
 def quarticExceptions2801 : List (ℕ×ℕ) := []
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof2801_0 : PLift (sieveRange quarticBox2801 qrMod2801 qrTree2801 0 183=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_2801 {m n : ℤ} (hm : |m|≤(196:ℤ)) (hn : 0≤n)
     (hv : n≤(182:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox2801.eval m n=z^2 ∨ quarticBox2801.eval m n= -(z^2)) :
@@ -2539,10 +2234,7 @@ def quarticBox2833 : QuarticBox := ⟨-5799459773,-74460490460,-160084945254,-26
 private def qrMod2833 : List ℕ := [9, 7, 11, 16, 29, 2, 19, 41, 23, 43, 17, 37, 61, 5]
 private def qrTree2833 : ExceptRows := .empty
 def quarticExceptions2833 : List (ℕ×ℕ) := []
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof2833_0 : PLift (sieveRange quarticBox2833 qrMod2833 qrTree2833 0 129=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_2833 {m n : ℤ} (hm : |m|≤(213:ℤ)) (hn : 0≤n)
     (hv : n≤(128:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox2833.eval m n=z^2 ∨ quarticBox2833.eval m n= -(z^2)) :
@@ -2556,10 +2248,7 @@ def quarticBox2897 : QuarticBox := ⟨-3427030739,-47550007700,-67183979442,-237
 private def qrMod2897 : List ℕ := [13, 3, 7, 16, 2, 37, 11, 17, 47, 53, 19, 59, 67, 41]
 private def qrTree2897 : ExceptRows := (.node 59 [376] .empty .empty)
 def quarticExceptions2897 : List (ℕ×ℕ) := [(59,376)]
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof2897_0 : PLift (sieveRange quarticBox2897 qrMod2897 qrTree2897 0 106=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_2897 {m n : ℤ} (hm : |m|≤(255:ℤ)) (hn : 0≤n)
     (hv : n≤(105:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox2897.eval m n=z^2 ∨ quarticBox2897.eval m n= -(z^2)) :
@@ -2573,10 +2262,7 @@ def quarticBox3121 : QuarticBox := ⟨40944195918,-221239044400,395907046800,-37
 private def qrMod3121 : List ℕ := [25, 9, 7, 11, 16, 2, 17, 41, 31, 23, 47, 61, 59]
 private def qrTree3121 : ExceptRows := (.node 29 [395] .empty .empty)
 def quarticExceptions3121 : List (ℕ×ℕ) := [(29,395)]
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof3121_0 : PLift (sieveRange quarticBox3121 qrMod3121 qrTree3121 0 149=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_3121 {m n : ℤ} (hm : |m|≤(244:ℤ)) (hn : 0≤n)
     (hv : n≤(148:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox3121.eval m n=z^2 ∨ quarticBox3121.eval m n= -(z^2)) :
@@ -2590,10 +2276,7 @@ def quarticBox3137 : QuarticBox := ⟨19438684951,-137106964276,240225515994,-29
 private def qrMod3137 : List ℕ := [3, 11, 16, 2, 29, 19, 17, 41, 37, 7, 31, 43, 23, 53]
 private def qrTree3137 : ExceptRows := .empty
 def quarticExceptions3137 : List (ℕ×ℕ) := []
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof3137_0 : PLift (sieveRange quarticBox3137 qrMod3137 qrTree3137 0 133=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_3137 {m n : ℤ} (hm : |m|≤(206:ℤ)) (hn : 0≤n)
     (hv : n≤(132:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox3137.eval m n=z^2 ∨ quarticBox3137.eval m n= -(z^2)) :
@@ -2607,10 +2290,7 @@ def quarticBox3329 : QuarticBox := ⟨-13794639092,-144002454044,76062101772,-15
 private def qrMod3329 : List ℕ := [25, 3, 11, 16, 29, 2, 23, 41, 19, 43, 17, 31]
 private def qrTree3329 : ExceptRows := .empty
 def quarticExceptions3329 : List (ℕ×ℕ) := []
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof3329_0 : PLift (sieveRange quarticBox3329 qrMod3329 qrTree3329 0 136=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_3329 {m n : ℤ} (hm : |m|≤(137:ℤ)) (hn : 0≤n)
     (hv : n≤(135:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox3329.eval m n=z^2 ∨ quarticBox3329.eval m n= -(z^2)) :
@@ -2624,10 +2304,7 @@ def quarticBox3457 : QuarticBox := ⟨1238351299,-51630188452,110612104098,-6333
 private def qrMod3457 : List ℕ := [9, 7, 16, 2, 29, 19, 23, 17, 37, 11, 53, 41, 31]
 private def qrTree3457 : ExceptRows := .empty
 def quarticExceptions3457 : List (ℕ×ℕ) := []
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof3457_0 : PLift (sieveRange quarticBox3457 qrMod3457 qrTree3457 0 71=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_3457 {m n : ℤ} (hm : |m|≤(241:ℤ)) (hn : 0≤n)
     (hv : n≤(70:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox3457.eval m n=z^2 ∨ quarticBox3457.eval m n= -(z^2)) :
@@ -2641,10 +2318,7 @@ def quarticBox3697 : QuarticBox := ⟨-90418671,-21176264132,-63463944306,-20129
 private def qrMod3697 : List ℕ := [13, 9, 17, 16, 2, 23, 49, 5, 47, 59, 3, 31, 43]
 private def qrTree3697 : ExceptRows := (.node 2 [311] .empty .empty)
 def quarticExceptions3697 : List (ℕ×ℕ) := [(2,311)]
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof3697_0 : PLift (sieveRange quarticBox3697 qrMod3697 qrTree3697 0 39=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_3697 {m n : ℤ} (hm : |m|≤(374:ℤ)) (hn : 0≤n)
     (hv : n≤(38:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox3697.eval m n=z^2 ∨ quarticBox3697.eval m n= -(z^2)) :
@@ -2658,10 +2332,7 @@ def quarticBox4001 : QuarticBox := ⟨26148075410,-279712038576,653178369648,-89
 private def qrMod4001 : List ℕ := [25, 3, 11, 2, 29, 19, 49, 43, 17, 13, 31, 64]
 private def qrTree4001 : ExceptRows := .empty
 def quarticExceptions4001 : List (ℕ×ℕ) := []
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof4001_0 : PLift (sieveRange quarticBox4001 qrMod4001 qrTree4001 0 100=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_4001 {m n : ℤ} (hm : |m|≤(147:ℤ)) (hn : 0≤n)
     (hv : n≤(99:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox4001.eval m n=z^2 ∨ quarticBox4001.eval m n= -(z^2)) :
@@ -2675,10 +2346,7 @@ def quarticBox4129 : QuarticBox := ⟨-6909975572,-194081610708,-1939998198780,-
 private def qrMod4129 : List ℕ := [13, 9, 7, 16, 2, 31, 11, 17, 23, 53, 19, 61, 59]
 private def qrTree4129 : ExceptRows := .empty
 def quarticExceptions4129 : List (ℕ×ℕ) := []
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof4129_0 : PLift (sieveRange quarticBox4129 qrMod4129 qrTree4129 0 67=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_4129 {m n : ℤ} (hm : |m|≤(430:ℤ)) (hn : 0≤n)
     (hv : n≤(66:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox4129.eval m n=z^2 ∨ quarticBox4129.eval m n= -(z^2)) :
@@ -2692,10 +2360,7 @@ def quarticBox4177 : QuarticBox := ⟨-1023856704,-59545770100,-1119998595792,-1
 private def qrMod4177 : List ℕ := [9, 7, 11, 16, 29, 2, 17, 5, 37, 43, 31, 19, 47, 71, 3]
 private def qrTree4177 : ExceptRows := (.node 1 [578] .empty .empty)
 def quarticExceptions4177 : List (ℕ×ℕ) := [(1,578)]
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof4177_0 : PLift (sieveRange quarticBox4177 qrMod4177 qrTree4177 0 40=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_4177 {m n : ℤ} (hm : |m|≤(526:ℤ)) (hn : 0≤n)
     (hv : n≤(39:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox4177.eval m n=z^2 ∨ quarticBox4177.eval m n= -(z^2)) :
@@ -2709,10 +2374,7 @@ def quarticBox4289 : QuarticBox := ⟨2472638257,-119495412960,147538155552,-913
 private def qrMod4289 : List ℕ := [5, 3, 7, 11, 16, 2, 19, 41, 23, 17, 43, 37, 47]
 private def qrTree4289 : ExceptRows := .empty
 def quarticExceptions4289 : List (ℕ×ℕ) := []
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof4289_0 : PLift (sieveRange quarticBox4289 qrMod4289 qrTree4289 0 69=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_4289 {m n : ℤ} (hm : |m|≤(188:ℤ)) (hn : 0≤n)
     (hv : n≤(68:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox4289.eval m n=z^2 ∨ quarticBox4289.eval m n= -(z^2)) :
@@ -2726,10 +2388,7 @@ def quarticBox4481 : QuarticBox := ⟨-19623611843,-265166305248,-492754595448,-
 private def qrMod4481 : List ℕ := [25, 3, 16, 2, 23, 49, 19, 31, 37, 17, 11, 29, 43]
 private def qrTree4481 : ExceptRows := .empty
 def quarticExceptions4481 : List (ℕ×ℕ) := []
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof4481_0 : PLift (sieveRange quarticBox4481 qrMod4481 qrTree4481 0 90=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_4481 {m n : ℤ} (hm : |m|≤(153:ℤ)) (hn : 0≤n)
     (hv : n≤(89:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox4481.eval m n=z^2 ∨ quarticBox4481.eval m n= -(z^2)) :
@@ -2743,10 +2402,7 @@ def quarticBox4561 : QuarticBox := ⟨37198384203,-808884214324,6554389847970,-2
 private def qrMod4561 : List ℕ := [13, 5, 9, 11, 16, 2, 23, 41, 37, 7, 53, 17, 43, 47]
 private def qrTree4561 : ExceptRows := .empty
 def quarticExceptions4561 : List (ℕ×ℕ) := []
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof4561_0 : PLift (sieveRange quarticBox4561 qrMod4561 qrTree4561 0 75=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_4561 {m n : ℤ} (hm : |m|≤(442:ℤ)) (hn : 0≤n)
     (hv : n≤(74:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox4561.eval m n=z^2 ∨ quarticBox4561.eval m n= -(z^2)) :
@@ -2760,10 +2416,7 @@ def quarticBox4817 : QuarticBox := ⟨-3190220882,-114815828808,-355243912428,-2
 private def qrMod4817 : List ℕ := [13, 3, 16, 2, 11, 19, 23, 41, 37, 17, 53, 59]
 private def qrTree4817 : ExceptRows := .empty
 def quarticExceptions4817 : List (ℕ×ℕ) := []
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof4817_0 : PLift (sieveRange quarticBox4817 qrMod4817 qrTree4817 0 51=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_4817 {m n : ℤ} (hm : |m|≤(223:ℤ)) (hn : 0≤n)
     (hv : n≤(50:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox4817.eval m n=z^2 ∨ quarticBox4817.eval m n= -(z^2)) :
@@ -2777,10 +2430,7 @@ def quarticBox4993 : QuarticBox := ⟨-4060728399,-389647110848,-570314055264,-9
 private def qrMod4993 : List ℕ := [9, 11, 16, 2, 29, 19, 17, 23, 43, 49, 31, 59, 37, 53]
 private def qrTree4993 : ExceptRows := .empty
 def quarticExceptions4993 : List (ℕ×ℕ) := []
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof4993_0 : PLift (sieveRange quarticBox4993 qrMod4993 qrTree4993 0 80=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_4993 {m n : ℤ} (hm : |m|≤(110:ℤ)) (hn : 0≤n)
     (hv : n≤(79:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox4993.eval m n=z^2 ∨ quarticBox4993.eval m n= -(z^2)) :
@@ -2794,10 +2444,7 @@ def quarticBox5281 : QuarticBox := ⟨22648017401,-514380758540,612652615950,-96
 private def qrMod5281 : List ℕ := [5, 9, 7, 16, 19, 23, 41, 31, 43, 53, 3]
 private def qrTree5281 : ExceptRows := .empty
 def quarticExceptions5281 : List (ℕ×ℕ) := []
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof5281_0 : PLift (sieveRange quarticBox5281 qrMod5281 qrTree5281 0 89=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_5281 {m n : ℤ} (hm : |m|≤(111:ℤ)) (hn : 0≤n)
     (hv : n≤(88:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox5281.eval m n=z^2 ∨ quarticBox5281.eval m n= -(z^2)) :
@@ -2811,10 +2458,7 @@ def quarticBox6353 : QuarticBox := ⟨2045474053,-267781147472,532286081832,-435
 private def qrMod6353 : List ℕ := [3, 11, 16, 2, 23, 49, 37, 41, 13, 17, 43, 47]
 private def qrTree6353 : ExceptRows := .empty
 def quarticExceptions6353 : List (ℕ×ℕ) := []
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof6353_0 : PLift (sieveRange quarticBox6353 qrMod6353 qrTree6353 0 39=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_6353 {m n : ℤ} (hm : |m|≤(151:ℤ)) (hn : 0≤n)
     (hv : n≤(38:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox6353.eval m n=z^2 ∨ quarticBox6353.eval m n= -(z^2)) :
@@ -2828,10 +2472,7 @@ def quarticBox6449 : QuarticBox := ⟨32219796175,-663260750692,559808856282,-19
 private def qrMod6449 : List ℕ := [25, 3, 16, 2, 19, 7, 17, 11, 37, 23, 53, 31]
 private def qrTree6449 : ExceptRows := .empty
 def quarticExceptions6449 : List (ℕ×ℕ) := []
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof6449_0 : PLift (sieveRange quarticBox6449 qrMod6449 qrTree6449 0 57=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_6449 {m n : ℤ} (hm : |m|≤(96:ℤ)) (hn : 0≤n)
     (hv : n≤(56:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox6449.eval m n=z^2 ∨ quarticBox6449.eval m n= -(z^2)) :
@@ -2845,10 +2486,7 @@ def quarticBox6481 : QuarticBox := ⟨-558064887,-69339131672,-1444562078184,-30
 private def qrMod6481 : List ℕ := [5, 13, 9, 17, 7, 11, 19, 16, 2, 47, 31, 41]
 private def qrTree6481 : ExceptRows := .empty
 def quarticExceptions6481 : List (ℕ×ℕ) := []
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof6481_0 : PLift (sieveRange quarticBox6481 qrMod6481 qrTree6481 0 20=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_6481 {m n : ℤ} (hm : |m|≤(413:ℤ)) (hn : 0≤n)
     (hv : n≤(19:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox6481.eval m n=z^2 ∨ quarticBox6481.eval m n= -(z^2)) :
@@ -2862,10 +2500,7 @@ def quarticBox6673 : QuarticBox := ⟨-14095434,-25431550784,-17019709714176,-51
 private def qrMod6673 : List ℕ := [9, 11, 16, 2, 49, 23, 19, 41, 17, 37, 31, 53, 43, 3]
 private def qrTree6673 : ExceptRows := .empty
 def quarticExceptions6673 : List (ℕ×ℕ) := []
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof6673_0 : PLift (sieveRange quarticBox6673 qrMod6673 qrTree6673 0 7=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_6673 {m n : ℤ} (hm : |m|≤(2907:ℤ)) (hn : 0≤n)
     (hv : n≤(6:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox6673.eval m n=z^2 ∨ quarticBox6673.eval m n= -(z^2)) :
@@ -2879,10 +2514,7 @@ def quarticBox7057 : QuarticBox := ⟨-121749339253,-2814642682376,-241933486343
 private def qrMod7057 : List ℕ := [13, 9, 11, 16, 2, 19, 41, 49, 31, 5, 53, 61]
 private def qrTree7057 : ExceptRows := .empty
 def quarticExceptions7057 : List (ℕ×ℕ) := []
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof7057_0 : PLift (sieveRange quarticBox7057 qrMod7057 qrTree7057 0 62=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_7057 {m n : ℤ} (hm : |m|≤(331:ℤ)) (hn : 0≤n)
     (hv : n≤(61:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox7057.eval m n=z^2 ∨ quarticBox7057.eval m n= -(z^2)) :
@@ -2896,10 +2528,7 @@ def quarticBox7489 : QuarticBox := ⟨12623015525,-468749631068,623568315702,-63
 private def qrMod7489 : List ℕ := [25, 9, 7, 19, 29, 11, 16, 17, 2, 43, 23]
 private def qrTree7489 : ExceptRows := .empty
 def quarticExceptions7489 : List (ℕ×ℕ) := []
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof7489_0 : PLift (sieveRange quarticBox7489 qrMod7489 qrTree7489 0 39=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_7489 {m n : ℤ} (hm : |m|≤(145:ℤ)) (hn : 0≤n)
     (hv : n≤(38:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox7489.eval m n=z^2 ∨ quarticBox7489.eval m n= -(z^2)) :
@@ -2913,10 +2542,7 @@ def quarticBox7537 : QuarticBox := ⟨-1553645679,-175338217820,-1157313879378,-
 private def qrMod7537 : List ℕ := [9, 7, 11, 16, 2, 19, 37, 17, 23, 47, 5, 43, 61]
 private def qrTree7537 : ExceptRows := .empty
 def quarticExceptions7537 : List (ℕ×ℕ) := []
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof7537_0 : PLift (sieveRange quarticBox7537 qrMod7537 qrTree7537 0 23=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_7537 {m n : ℤ} (hm : |m|≤(239:ℤ)) (hn : 0≤n)
     (hv : n≤(22:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox7537.eval m n=z^2 ∨ quarticBox7537.eval m n= -(z^2)) :
@@ -2930,10 +2556,7 @@ def quarticBox8017 : QuarticBox := ⟨-1166607146,-222415454744,-15277183284684,
 private def qrMod8017 : List ℕ := [9, 16, 19, 29, 17, 49, 31, 23, 37, 59, 43, 3, 71, 11]
 private def qrTree8017 : ExceptRows := .empty
 def quarticExceptions8017 : List (ℕ×ℕ) := []
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof8017_0 : PLift (sieveRange quarticBox8017 qrMod8017 qrTree8017 0 16=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_8017 {m n : ℤ} (hm : |m|≤(736:ℤ)) (hn : 0≤n)
     (hv : n≤(15:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox8017.eval m n=z^2 ∨ quarticBox8017.eval m n= -(z^2)) :
@@ -2947,10 +2570,7 @@ def quarticBox8081 : QuarticBox := ⟨-80029225057,-1062811521940,-2482502012022
 private def qrMod8081 : List ℕ := [13, 5, 3, 11, 7, 16, 31, 19, 47, 23, 29]
 private def qrTree8081 : ExceptRows := .empty
 def quarticExceptions8081 : List (ℕ×ℕ) := []
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof8081_0 : PLift (sieveRange quarticBox8081 qrMod8081 qrTree8081 0 47=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_8081 {m n : ℤ} (hm : |m|≤(128:ℤ)) (hn : 0≤n)
     (hv : n≤(46:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox8081.eval m n=z^2 ∨ quarticBox8081.eval m n= -(z^2)) :
@@ -2964,10 +2584,7 @@ def quarticBox8737 : QuarticBox := ⟨23466715503,-1197146717948,1352826104562,-
 private def qrMod8737 : List ℕ := [9, 17, 16, 11, 31, 41, 5, 37, 7, 53, 61]
 private def qrTree8737 : ExceptRows := .empty
 def quarticExceptions8737 : List (ℕ×ℕ) := []
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof8737_0 : PLift (sieveRange quarticBox8737 qrMod8737 qrTree8737 0 45=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_8737 {m n : ℤ} (hm : |m|≤(102:ℤ)) (hn : 0≤n)
     (hv : n≤(44:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox8737.eval m n=z^2 ∨ quarticBox8737.eval m n= -(z^2)) :
@@ -2981,10 +2598,7 @@ def quarticBox8753 : QuarticBox := ⟨21079069549,-1458055760332,333974579214,-4
 private def qrMod8753 : List ℕ := [3, 7, 11, 29, 19, 23, 16, 41, 2, 53]
 private def qrTree8753 : ExceptRows := .empty
 def quarticExceptions8753 : List (ℕ×ℕ) := []
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof8753_0 : PLift (sieveRange quarticBox8753 qrMod8753 qrTree8753 0 46=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_8753 {m n : ℤ} (hm : |m|≤(84:ℤ)) (hn : 0≤n)
     (hv : n≤(45:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox8753.eval m n=z^2 ∨ quarticBox8753.eval m n= -(z^2)) :
@@ -2998,10 +2612,7 @@ def quarticBox9281 : QuarticBox := ⟨160136163587,-2563211687436,4686549661578,
 private def qrMod9281 : List ℕ := [25, 3, 7, 17, 23, 11, 31, 16, 2, 5, 43]
 private def qrTree9281 : ExceptRows := .empty
 def quarticExceptions9281 : List (ℕ×ℕ) := []
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof9281_0 : PLift (sieveRange quarticBox9281 qrMod9281 qrTree9281 0 52=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_9281 {m n : ℤ} (hm : |m|≤(78:ℤ)) (hn : 0≤n)
     (hv : n≤(51:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox9281.eval m n=z^2 ∨ quarticBox9281.eval m n= -(z^2)) :
@@ -3015,10 +2626,7 @@ def quarticBox9649 : QuarticBox := ⟨-3056972775,-1647808694924,-1264267907802,
 private def qrMod9649 : List ℕ := [25, 9, 7, 16, 2, 23, 37, 17, 19, 31, 53, 13]
 private def qrTree9649 : ExceptRows := .empty
 def quarticExceptions9649 : List (ℕ×ℕ) := []
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof9649_0 : PLift (sieveRange quarticBox9649 qrMod9649 qrTree9649 0 43=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_9649 {m n : ℤ} (hm : |m|≤(93:ℤ)) (hn : 0≤n)
     (hv : n≤(42:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox9649.eval m n=z^2 ∨ quarticBox9649.eval m n= -(z^2)) :
@@ -3032,10 +2640,7 @@ def quarticBox9857 : QuarticBox := ⟨-18875601094,-812270123704,-4314844832196,
 private def qrMod9857 : List ℕ := [16, 2, 19, 23, 37, 31, 49, 43, 29, 47, 59]
 private def qrTree9857 : ExceptRows := .empty
 def quarticExceptions9857 : List (ℕ×ℕ) := []
-set_option maxRecDepth 150000 in
-set_option maxHeartbeats 0 in
 private def qrProof9857_0 : PLift (sieveRange quarticBox9857 qrMod9857 qrTree9857 0 27=true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
 theorem quartic_hits_9857 {m n : ℤ} (hm : |m|≤(153:ℤ)) (hn : 0≤n)
     (hv : n≤(26:ℤ)) (hc : IsCoprime m n)
     (hs : ∃ z:ℤ, quarticBox9857.eval m n=z^2 ∨ quarticBox9857.eval m n= -(z^2)) :

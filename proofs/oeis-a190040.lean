@@ -2,7 +2,6 @@ import OMAStatements.S_oeis_a190040
 import Mathlib
 
 /-!
-Credit: @ivillar
 Proof: a transfer-matrix argument on the last three terms. Appending a term y to a valid
 nondecreasing word with last three terms (t, a, b) keeps it valid exactly when b <= y and y is one
 of t, a, b or a sum of two of them, so the numbers N(m, s) of valid words of length m + 3 with last
@@ -173,7 +172,8 @@ theorem st_mono {m : ℕ} (w : Fin (m + 3) → Fin 9) (hw : Monotone w) :
     hw (show (⟨m + 1, by omega⟩ : Fin (m + 3)) ≤ ⟨m + 2, by omega⟩ from by
       rw [Fin.le_iff_val_le_val]; simp)⟩
 
-theorem N_nonmono (m : ℕ) (s : ℕ × ℕ × ℕ) (h : ¬ (s.1 ≤ s.2.1 ∧ s.2.1 ≤ s.2.2)) : N m s = 0 := by
+theorem N_nonmono (m : ℕ) (s : ℕ × ℕ × ℕ) (h : ¬ (s.1 ≤ s.2.1 ∧ s.2.1 ≤ s.2.2) := by norm_num) :
+    N m s = 0 := by
   classical
   unfold N
   rw [card_eq_zero, filter_eq_empty_iff]
@@ -347,822 +347,822 @@ theorem a_eq (m : ℕ) : a (m + 1) = ∑ t ∈ range 9 ×ˢ range 9, N m (t.1, t
 
 theorem tr_s000 (m : ℕ) : N (m + 1) (0, 0, 0) = N m (0, 0, 0) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 0) (by norm_num), N_nonmono m (2, 0, 0) (by norm_num), N_nonmono m (3, 0, 0) (by norm_num), N_nonmono m (4, 0, 0) (by norm_num), N_nonmono m (5, 0, 0) (by norm_num), N_nonmono m (6, 0, 0) (by norm_num), N_nonmono m (7, 0, 0) (by norm_num), N_nonmono m (8, 0, 0) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 0), N_nonmono m (2, 0, 0), N_nonmono m (3, 0, 0), N_nonmono m (4, 0, 0), N_nonmono m (5, 0, 0), N_nonmono m (6, 0, 0), N_nonmono m (7, 0, 0), N_nonmono m (8, 0, 0)]
   norm_num [okw]
 
 theorem tr_s001 (m : ℕ) : N (m + 1) (0, 0, 1) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 0) (by norm_num), N_nonmono m (2, 0, 0) (by norm_num), N_nonmono m (3, 0, 0) (by norm_num), N_nonmono m (4, 0, 0) (by norm_num), N_nonmono m (5, 0, 0) (by norm_num), N_nonmono m (6, 0, 0) (by norm_num), N_nonmono m (7, 0, 0) (by norm_num), N_nonmono m (8, 0, 0) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 0), N_nonmono m (2, 0, 0), N_nonmono m (3, 0, 0), N_nonmono m (4, 0, 0), N_nonmono m (5, 0, 0), N_nonmono m (6, 0, 0), N_nonmono m (7, 0, 0), N_nonmono m (8, 0, 0)]
   norm_num [okw]
 
 theorem tr_s002 (m : ℕ) : N (m + 1) (0, 0, 2) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 0) (by norm_num), N_nonmono m (2, 0, 0) (by norm_num), N_nonmono m (3, 0, 0) (by norm_num), N_nonmono m (4, 0, 0) (by norm_num), N_nonmono m (5, 0, 0) (by norm_num), N_nonmono m (6, 0, 0) (by norm_num), N_nonmono m (7, 0, 0) (by norm_num), N_nonmono m (8, 0, 0) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 0), N_nonmono m (2, 0, 0), N_nonmono m (3, 0, 0), N_nonmono m (4, 0, 0), N_nonmono m (5, 0, 0), N_nonmono m (6, 0, 0), N_nonmono m (7, 0, 0), N_nonmono m (8, 0, 0)]
   norm_num [okw]
 
 theorem tr_s003 (m : ℕ) : N (m + 1) (0, 0, 3) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 0) (by norm_num), N_nonmono m (2, 0, 0) (by norm_num), N_nonmono m (3, 0, 0) (by norm_num), N_nonmono m (4, 0, 0) (by norm_num), N_nonmono m (5, 0, 0) (by norm_num), N_nonmono m (6, 0, 0) (by norm_num), N_nonmono m (7, 0, 0) (by norm_num), N_nonmono m (8, 0, 0) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 0), N_nonmono m (2, 0, 0), N_nonmono m (3, 0, 0), N_nonmono m (4, 0, 0), N_nonmono m (5, 0, 0), N_nonmono m (6, 0, 0), N_nonmono m (7, 0, 0), N_nonmono m (8, 0, 0)]
   norm_num [okw]
 
 theorem tr_s004 (m : ℕ) : N (m + 1) (0, 0, 4) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 0) (by norm_num), N_nonmono m (2, 0, 0) (by norm_num), N_nonmono m (3, 0, 0) (by norm_num), N_nonmono m (4, 0, 0) (by norm_num), N_nonmono m (5, 0, 0) (by norm_num), N_nonmono m (6, 0, 0) (by norm_num), N_nonmono m (7, 0, 0) (by norm_num), N_nonmono m (8, 0, 0) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 0), N_nonmono m (2, 0, 0), N_nonmono m (3, 0, 0), N_nonmono m (4, 0, 0), N_nonmono m (5, 0, 0), N_nonmono m (6, 0, 0), N_nonmono m (7, 0, 0), N_nonmono m (8, 0, 0)]
   norm_num [okw]
 
 theorem tr_s005 (m : ℕ) : N (m + 1) (0, 0, 5) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 0) (by norm_num), N_nonmono m (2, 0, 0) (by norm_num), N_nonmono m (3, 0, 0) (by norm_num), N_nonmono m (4, 0, 0) (by norm_num), N_nonmono m (5, 0, 0) (by norm_num), N_nonmono m (6, 0, 0) (by norm_num), N_nonmono m (7, 0, 0) (by norm_num), N_nonmono m (8, 0, 0) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 0), N_nonmono m (2, 0, 0), N_nonmono m (3, 0, 0), N_nonmono m (4, 0, 0), N_nonmono m (5, 0, 0), N_nonmono m (6, 0, 0), N_nonmono m (7, 0, 0), N_nonmono m (8, 0, 0)]
   norm_num [okw]
 
 theorem tr_s006 (m : ℕ) : N (m + 1) (0, 0, 6) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 0) (by norm_num), N_nonmono m (2, 0, 0) (by norm_num), N_nonmono m (3, 0, 0) (by norm_num), N_nonmono m (4, 0, 0) (by norm_num), N_nonmono m (5, 0, 0) (by norm_num), N_nonmono m (6, 0, 0) (by norm_num), N_nonmono m (7, 0, 0) (by norm_num), N_nonmono m (8, 0, 0) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 0), N_nonmono m (2, 0, 0), N_nonmono m (3, 0, 0), N_nonmono m (4, 0, 0), N_nonmono m (5, 0, 0), N_nonmono m (6, 0, 0), N_nonmono m (7, 0, 0), N_nonmono m (8, 0, 0)]
   norm_num [okw]
 
 theorem tr_s007 (m : ℕ) : N (m + 1) (0, 0, 7) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 0) (by norm_num), N_nonmono m (2, 0, 0) (by norm_num), N_nonmono m (3, 0, 0) (by norm_num), N_nonmono m (4, 0, 0) (by norm_num), N_nonmono m (5, 0, 0) (by norm_num), N_nonmono m (6, 0, 0) (by norm_num), N_nonmono m (7, 0, 0) (by norm_num), N_nonmono m (8, 0, 0) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 0), N_nonmono m (2, 0, 0), N_nonmono m (3, 0, 0), N_nonmono m (4, 0, 0), N_nonmono m (5, 0, 0), N_nonmono m (6, 0, 0), N_nonmono m (7, 0, 0), N_nonmono m (8, 0, 0)]
   norm_num [okw]
 
 theorem tr_s008 (m : ℕ) : N (m + 1) (0, 0, 8) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 0) (by norm_num), N_nonmono m (2, 0, 0) (by norm_num), N_nonmono m (3, 0, 0) (by norm_num), N_nonmono m (4, 0, 0) (by norm_num), N_nonmono m (5, 0, 0) (by norm_num), N_nonmono m (6, 0, 0) (by norm_num), N_nonmono m (7, 0, 0) (by norm_num), N_nonmono m (8, 0, 0) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 0), N_nonmono m (2, 0, 0), N_nonmono m (3, 0, 0), N_nonmono m (4, 0, 0), N_nonmono m (5, 0, 0), N_nonmono m (6, 0, 0), N_nonmono m (7, 0, 0), N_nonmono m (8, 0, 0)]
   norm_num [okw]
 
 theorem tr_s011 (m : ℕ) : N (m + 1) (0, 1, 1) = N m (0, 0, 1) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 1) (by norm_num), N_nonmono m (2, 0, 1) (by norm_num), N_nonmono m (3, 0, 1) (by norm_num), N_nonmono m (4, 0, 1) (by norm_num), N_nonmono m (5, 0, 1) (by norm_num), N_nonmono m (6, 0, 1) (by norm_num), N_nonmono m (7, 0, 1) (by norm_num), N_nonmono m (8, 0, 1) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 1), N_nonmono m (2, 0, 1), N_nonmono m (3, 0, 1), N_nonmono m (4, 0, 1), N_nonmono m (5, 0, 1), N_nonmono m (6, 0, 1), N_nonmono m (7, 0, 1), N_nonmono m (8, 0, 1)]
   norm_num [okw]
 
 theorem tr_s012 (m : ℕ) : N (m + 1) (0, 1, 2) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 1) (by norm_num), N_nonmono m (2, 0, 1) (by norm_num), N_nonmono m (3, 0, 1) (by norm_num), N_nonmono m (4, 0, 1) (by norm_num), N_nonmono m (5, 0, 1) (by norm_num), N_nonmono m (6, 0, 1) (by norm_num), N_nonmono m (7, 0, 1) (by norm_num), N_nonmono m (8, 0, 1) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 1), N_nonmono m (2, 0, 1), N_nonmono m (3, 0, 1), N_nonmono m (4, 0, 1), N_nonmono m (5, 0, 1), N_nonmono m (6, 0, 1), N_nonmono m (7, 0, 1), N_nonmono m (8, 0, 1)]
   norm_num [okw]
 
 theorem tr_s013 (m : ℕ) : N (m + 1) (0, 1, 3) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 1) (by norm_num), N_nonmono m (2, 0, 1) (by norm_num), N_nonmono m (3, 0, 1) (by norm_num), N_nonmono m (4, 0, 1) (by norm_num), N_nonmono m (5, 0, 1) (by norm_num), N_nonmono m (6, 0, 1) (by norm_num), N_nonmono m (7, 0, 1) (by norm_num), N_nonmono m (8, 0, 1) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 1), N_nonmono m (2, 0, 1), N_nonmono m (3, 0, 1), N_nonmono m (4, 0, 1), N_nonmono m (5, 0, 1), N_nonmono m (6, 0, 1), N_nonmono m (7, 0, 1), N_nonmono m (8, 0, 1)]
   norm_num [okw]
 
 theorem tr_s014 (m : ℕ) : N (m + 1) (0, 1, 4) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 1) (by norm_num), N_nonmono m (2, 0, 1) (by norm_num), N_nonmono m (3, 0, 1) (by norm_num), N_nonmono m (4, 0, 1) (by norm_num), N_nonmono m (5, 0, 1) (by norm_num), N_nonmono m (6, 0, 1) (by norm_num), N_nonmono m (7, 0, 1) (by norm_num), N_nonmono m (8, 0, 1) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 1), N_nonmono m (2, 0, 1), N_nonmono m (3, 0, 1), N_nonmono m (4, 0, 1), N_nonmono m (5, 0, 1), N_nonmono m (6, 0, 1), N_nonmono m (7, 0, 1), N_nonmono m (8, 0, 1)]
   norm_num [okw]
 
 theorem tr_s015 (m : ℕ) : N (m + 1) (0, 1, 5) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 1) (by norm_num), N_nonmono m (2, 0, 1) (by norm_num), N_nonmono m (3, 0, 1) (by norm_num), N_nonmono m (4, 0, 1) (by norm_num), N_nonmono m (5, 0, 1) (by norm_num), N_nonmono m (6, 0, 1) (by norm_num), N_nonmono m (7, 0, 1) (by norm_num), N_nonmono m (8, 0, 1) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 1), N_nonmono m (2, 0, 1), N_nonmono m (3, 0, 1), N_nonmono m (4, 0, 1), N_nonmono m (5, 0, 1), N_nonmono m (6, 0, 1), N_nonmono m (7, 0, 1), N_nonmono m (8, 0, 1)]
   norm_num [okw]
 
 theorem tr_s016 (m : ℕ) : N (m + 1) (0, 1, 6) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 1) (by norm_num), N_nonmono m (2, 0, 1) (by norm_num), N_nonmono m (3, 0, 1) (by norm_num), N_nonmono m (4, 0, 1) (by norm_num), N_nonmono m (5, 0, 1) (by norm_num), N_nonmono m (6, 0, 1) (by norm_num), N_nonmono m (7, 0, 1) (by norm_num), N_nonmono m (8, 0, 1) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 1), N_nonmono m (2, 0, 1), N_nonmono m (3, 0, 1), N_nonmono m (4, 0, 1), N_nonmono m (5, 0, 1), N_nonmono m (6, 0, 1), N_nonmono m (7, 0, 1), N_nonmono m (8, 0, 1)]
   norm_num [okw]
 
 theorem tr_s017 (m : ℕ) : N (m + 1) (0, 1, 7) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 1) (by norm_num), N_nonmono m (2, 0, 1) (by norm_num), N_nonmono m (3, 0, 1) (by norm_num), N_nonmono m (4, 0, 1) (by norm_num), N_nonmono m (5, 0, 1) (by norm_num), N_nonmono m (6, 0, 1) (by norm_num), N_nonmono m (7, 0, 1) (by norm_num), N_nonmono m (8, 0, 1) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 1), N_nonmono m (2, 0, 1), N_nonmono m (3, 0, 1), N_nonmono m (4, 0, 1), N_nonmono m (5, 0, 1), N_nonmono m (6, 0, 1), N_nonmono m (7, 0, 1), N_nonmono m (8, 0, 1)]
   norm_num [okw]
 
 theorem tr_s018 (m : ℕ) : N (m + 1) (0, 1, 8) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 1) (by norm_num), N_nonmono m (2, 0, 1) (by norm_num), N_nonmono m (3, 0, 1) (by norm_num), N_nonmono m (4, 0, 1) (by norm_num), N_nonmono m (5, 0, 1) (by norm_num), N_nonmono m (6, 0, 1) (by norm_num), N_nonmono m (7, 0, 1) (by norm_num), N_nonmono m (8, 0, 1) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 1), N_nonmono m (2, 0, 1), N_nonmono m (3, 0, 1), N_nonmono m (4, 0, 1), N_nonmono m (5, 0, 1), N_nonmono m (6, 0, 1), N_nonmono m (7, 0, 1), N_nonmono m (8, 0, 1)]
   norm_num [okw]
 
 theorem tr_s022 (m : ℕ) : N (m + 1) (0, 2, 2) = N m (0, 0, 2) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 2) (by norm_num), N_nonmono m (2, 0, 2) (by norm_num), N_nonmono m (3, 0, 2) (by norm_num), N_nonmono m (4, 0, 2) (by norm_num), N_nonmono m (5, 0, 2) (by norm_num), N_nonmono m (6, 0, 2) (by norm_num), N_nonmono m (7, 0, 2) (by norm_num), N_nonmono m (8, 0, 2) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 2), N_nonmono m (2, 0, 2), N_nonmono m (3, 0, 2), N_nonmono m (4, 0, 2), N_nonmono m (5, 0, 2), N_nonmono m (6, 0, 2), N_nonmono m (7, 0, 2), N_nonmono m (8, 0, 2)]
   norm_num [okw]
 
 theorem tr_s023 (m : ℕ) : N (m + 1) (0, 2, 3) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 2) (by norm_num), N_nonmono m (2, 0, 2) (by norm_num), N_nonmono m (3, 0, 2) (by norm_num), N_nonmono m (4, 0, 2) (by norm_num), N_nonmono m (5, 0, 2) (by norm_num), N_nonmono m (6, 0, 2) (by norm_num), N_nonmono m (7, 0, 2) (by norm_num), N_nonmono m (8, 0, 2) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 2), N_nonmono m (2, 0, 2), N_nonmono m (3, 0, 2), N_nonmono m (4, 0, 2), N_nonmono m (5, 0, 2), N_nonmono m (6, 0, 2), N_nonmono m (7, 0, 2), N_nonmono m (8, 0, 2)]
   norm_num [okw]
 
 theorem tr_s024 (m : ℕ) : N (m + 1) (0, 2, 4) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 2) (by norm_num), N_nonmono m (2, 0, 2) (by norm_num), N_nonmono m (3, 0, 2) (by norm_num), N_nonmono m (4, 0, 2) (by norm_num), N_nonmono m (5, 0, 2) (by norm_num), N_nonmono m (6, 0, 2) (by norm_num), N_nonmono m (7, 0, 2) (by norm_num), N_nonmono m (8, 0, 2) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 2), N_nonmono m (2, 0, 2), N_nonmono m (3, 0, 2), N_nonmono m (4, 0, 2), N_nonmono m (5, 0, 2), N_nonmono m (6, 0, 2), N_nonmono m (7, 0, 2), N_nonmono m (8, 0, 2)]
   norm_num [okw]
 
 theorem tr_s025 (m : ℕ) : N (m + 1) (0, 2, 5) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 2) (by norm_num), N_nonmono m (2, 0, 2) (by norm_num), N_nonmono m (3, 0, 2) (by norm_num), N_nonmono m (4, 0, 2) (by norm_num), N_nonmono m (5, 0, 2) (by norm_num), N_nonmono m (6, 0, 2) (by norm_num), N_nonmono m (7, 0, 2) (by norm_num), N_nonmono m (8, 0, 2) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 2), N_nonmono m (2, 0, 2), N_nonmono m (3, 0, 2), N_nonmono m (4, 0, 2), N_nonmono m (5, 0, 2), N_nonmono m (6, 0, 2), N_nonmono m (7, 0, 2), N_nonmono m (8, 0, 2)]
   norm_num [okw]
 
 theorem tr_s026 (m : ℕ) : N (m + 1) (0, 2, 6) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 2) (by norm_num), N_nonmono m (2, 0, 2) (by norm_num), N_nonmono m (3, 0, 2) (by norm_num), N_nonmono m (4, 0, 2) (by norm_num), N_nonmono m (5, 0, 2) (by norm_num), N_nonmono m (6, 0, 2) (by norm_num), N_nonmono m (7, 0, 2) (by norm_num), N_nonmono m (8, 0, 2) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 2), N_nonmono m (2, 0, 2), N_nonmono m (3, 0, 2), N_nonmono m (4, 0, 2), N_nonmono m (5, 0, 2), N_nonmono m (6, 0, 2), N_nonmono m (7, 0, 2), N_nonmono m (8, 0, 2)]
   norm_num [okw]
 
 theorem tr_s027 (m : ℕ) : N (m + 1) (0, 2, 7) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 2) (by norm_num), N_nonmono m (2, 0, 2) (by norm_num), N_nonmono m (3, 0, 2) (by norm_num), N_nonmono m (4, 0, 2) (by norm_num), N_nonmono m (5, 0, 2) (by norm_num), N_nonmono m (6, 0, 2) (by norm_num), N_nonmono m (7, 0, 2) (by norm_num), N_nonmono m (8, 0, 2) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 2), N_nonmono m (2, 0, 2), N_nonmono m (3, 0, 2), N_nonmono m (4, 0, 2), N_nonmono m (5, 0, 2), N_nonmono m (6, 0, 2), N_nonmono m (7, 0, 2), N_nonmono m (8, 0, 2)]
   norm_num [okw]
 
 theorem tr_s028 (m : ℕ) : N (m + 1) (0, 2, 8) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 2) (by norm_num), N_nonmono m (2, 0, 2) (by norm_num), N_nonmono m (3, 0, 2) (by norm_num), N_nonmono m (4, 0, 2) (by norm_num), N_nonmono m (5, 0, 2) (by norm_num), N_nonmono m (6, 0, 2) (by norm_num), N_nonmono m (7, 0, 2) (by norm_num), N_nonmono m (8, 0, 2) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 2), N_nonmono m (2, 0, 2), N_nonmono m (3, 0, 2), N_nonmono m (4, 0, 2), N_nonmono m (5, 0, 2), N_nonmono m (6, 0, 2), N_nonmono m (7, 0, 2), N_nonmono m (8, 0, 2)]
   norm_num [okw]
 
 theorem tr_s033 (m : ℕ) : N (m + 1) (0, 3, 3) = N m (0, 0, 3) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 3) (by norm_num), N_nonmono m (2, 0, 3) (by norm_num), N_nonmono m (3, 0, 3) (by norm_num), N_nonmono m (4, 0, 3) (by norm_num), N_nonmono m (5, 0, 3) (by norm_num), N_nonmono m (6, 0, 3) (by norm_num), N_nonmono m (7, 0, 3) (by norm_num), N_nonmono m (8, 0, 3) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 3), N_nonmono m (2, 0, 3), N_nonmono m (3, 0, 3), N_nonmono m (4, 0, 3), N_nonmono m (5, 0, 3), N_nonmono m (6, 0, 3), N_nonmono m (7, 0, 3), N_nonmono m (8, 0, 3)]
   norm_num [okw]
 
 theorem tr_s034 (m : ℕ) : N (m + 1) (0, 3, 4) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 3) (by norm_num), N_nonmono m (2, 0, 3) (by norm_num), N_nonmono m (3, 0, 3) (by norm_num), N_nonmono m (4, 0, 3) (by norm_num), N_nonmono m (5, 0, 3) (by norm_num), N_nonmono m (6, 0, 3) (by norm_num), N_nonmono m (7, 0, 3) (by norm_num), N_nonmono m (8, 0, 3) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 3), N_nonmono m (2, 0, 3), N_nonmono m (3, 0, 3), N_nonmono m (4, 0, 3), N_nonmono m (5, 0, 3), N_nonmono m (6, 0, 3), N_nonmono m (7, 0, 3), N_nonmono m (8, 0, 3)]
   norm_num [okw]
 
 theorem tr_s035 (m : ℕ) : N (m + 1) (0, 3, 5) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 3) (by norm_num), N_nonmono m (2, 0, 3) (by norm_num), N_nonmono m (3, 0, 3) (by norm_num), N_nonmono m (4, 0, 3) (by norm_num), N_nonmono m (5, 0, 3) (by norm_num), N_nonmono m (6, 0, 3) (by norm_num), N_nonmono m (7, 0, 3) (by norm_num), N_nonmono m (8, 0, 3) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 3), N_nonmono m (2, 0, 3), N_nonmono m (3, 0, 3), N_nonmono m (4, 0, 3), N_nonmono m (5, 0, 3), N_nonmono m (6, 0, 3), N_nonmono m (7, 0, 3), N_nonmono m (8, 0, 3)]
   norm_num [okw]
 
 theorem tr_s036 (m : ℕ) : N (m + 1) (0, 3, 6) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 3) (by norm_num), N_nonmono m (2, 0, 3) (by norm_num), N_nonmono m (3, 0, 3) (by norm_num), N_nonmono m (4, 0, 3) (by norm_num), N_nonmono m (5, 0, 3) (by norm_num), N_nonmono m (6, 0, 3) (by norm_num), N_nonmono m (7, 0, 3) (by norm_num), N_nonmono m (8, 0, 3) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 3), N_nonmono m (2, 0, 3), N_nonmono m (3, 0, 3), N_nonmono m (4, 0, 3), N_nonmono m (5, 0, 3), N_nonmono m (6, 0, 3), N_nonmono m (7, 0, 3), N_nonmono m (8, 0, 3)]
   norm_num [okw]
 
 theorem tr_s037 (m : ℕ) : N (m + 1) (0, 3, 7) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 3) (by norm_num), N_nonmono m (2, 0, 3) (by norm_num), N_nonmono m (3, 0, 3) (by norm_num), N_nonmono m (4, 0, 3) (by norm_num), N_nonmono m (5, 0, 3) (by norm_num), N_nonmono m (6, 0, 3) (by norm_num), N_nonmono m (7, 0, 3) (by norm_num), N_nonmono m (8, 0, 3) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 3), N_nonmono m (2, 0, 3), N_nonmono m (3, 0, 3), N_nonmono m (4, 0, 3), N_nonmono m (5, 0, 3), N_nonmono m (6, 0, 3), N_nonmono m (7, 0, 3), N_nonmono m (8, 0, 3)]
   norm_num [okw]
 
 theorem tr_s038 (m : ℕ) : N (m + 1) (0, 3, 8) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 3) (by norm_num), N_nonmono m (2, 0, 3) (by norm_num), N_nonmono m (3, 0, 3) (by norm_num), N_nonmono m (4, 0, 3) (by norm_num), N_nonmono m (5, 0, 3) (by norm_num), N_nonmono m (6, 0, 3) (by norm_num), N_nonmono m (7, 0, 3) (by norm_num), N_nonmono m (8, 0, 3) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 3), N_nonmono m (2, 0, 3), N_nonmono m (3, 0, 3), N_nonmono m (4, 0, 3), N_nonmono m (5, 0, 3), N_nonmono m (6, 0, 3), N_nonmono m (7, 0, 3), N_nonmono m (8, 0, 3)]
   norm_num [okw]
 
 theorem tr_s044 (m : ℕ) : N (m + 1) (0, 4, 4) = N m (0, 0, 4) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 4) (by norm_num), N_nonmono m (2, 0, 4) (by norm_num), N_nonmono m (3, 0, 4) (by norm_num), N_nonmono m (4, 0, 4) (by norm_num), N_nonmono m (5, 0, 4) (by norm_num), N_nonmono m (6, 0, 4) (by norm_num), N_nonmono m (7, 0, 4) (by norm_num), N_nonmono m (8, 0, 4) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 4), N_nonmono m (2, 0, 4), N_nonmono m (3, 0, 4), N_nonmono m (4, 0, 4), N_nonmono m (5, 0, 4), N_nonmono m (6, 0, 4), N_nonmono m (7, 0, 4), N_nonmono m (8, 0, 4)]
   norm_num [okw]
 
 theorem tr_s045 (m : ℕ) : N (m + 1) (0, 4, 5) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 4) (by norm_num), N_nonmono m (2, 0, 4) (by norm_num), N_nonmono m (3, 0, 4) (by norm_num), N_nonmono m (4, 0, 4) (by norm_num), N_nonmono m (5, 0, 4) (by norm_num), N_nonmono m (6, 0, 4) (by norm_num), N_nonmono m (7, 0, 4) (by norm_num), N_nonmono m (8, 0, 4) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 4), N_nonmono m (2, 0, 4), N_nonmono m (3, 0, 4), N_nonmono m (4, 0, 4), N_nonmono m (5, 0, 4), N_nonmono m (6, 0, 4), N_nonmono m (7, 0, 4), N_nonmono m (8, 0, 4)]
   norm_num [okw]
 
 theorem tr_s046 (m : ℕ) : N (m + 1) (0, 4, 6) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 4) (by norm_num), N_nonmono m (2, 0, 4) (by norm_num), N_nonmono m (3, 0, 4) (by norm_num), N_nonmono m (4, 0, 4) (by norm_num), N_nonmono m (5, 0, 4) (by norm_num), N_nonmono m (6, 0, 4) (by norm_num), N_nonmono m (7, 0, 4) (by norm_num), N_nonmono m (8, 0, 4) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 4), N_nonmono m (2, 0, 4), N_nonmono m (3, 0, 4), N_nonmono m (4, 0, 4), N_nonmono m (5, 0, 4), N_nonmono m (6, 0, 4), N_nonmono m (7, 0, 4), N_nonmono m (8, 0, 4)]
   norm_num [okw]
 
 theorem tr_s047 (m : ℕ) : N (m + 1) (0, 4, 7) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 4) (by norm_num), N_nonmono m (2, 0, 4) (by norm_num), N_nonmono m (3, 0, 4) (by norm_num), N_nonmono m (4, 0, 4) (by norm_num), N_nonmono m (5, 0, 4) (by norm_num), N_nonmono m (6, 0, 4) (by norm_num), N_nonmono m (7, 0, 4) (by norm_num), N_nonmono m (8, 0, 4) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 4), N_nonmono m (2, 0, 4), N_nonmono m (3, 0, 4), N_nonmono m (4, 0, 4), N_nonmono m (5, 0, 4), N_nonmono m (6, 0, 4), N_nonmono m (7, 0, 4), N_nonmono m (8, 0, 4)]
   norm_num [okw]
 
 theorem tr_s048 (m : ℕ) : N (m + 1) (0, 4, 8) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 4) (by norm_num), N_nonmono m (2, 0, 4) (by norm_num), N_nonmono m (3, 0, 4) (by norm_num), N_nonmono m (4, 0, 4) (by norm_num), N_nonmono m (5, 0, 4) (by norm_num), N_nonmono m (6, 0, 4) (by norm_num), N_nonmono m (7, 0, 4) (by norm_num), N_nonmono m (8, 0, 4) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 4), N_nonmono m (2, 0, 4), N_nonmono m (3, 0, 4), N_nonmono m (4, 0, 4), N_nonmono m (5, 0, 4), N_nonmono m (6, 0, 4), N_nonmono m (7, 0, 4), N_nonmono m (8, 0, 4)]
   norm_num [okw]
 
 theorem tr_s055 (m : ℕ) : N (m + 1) (0, 5, 5) = N m (0, 0, 5) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 5) (by norm_num), N_nonmono m (2, 0, 5) (by norm_num), N_nonmono m (3, 0, 5) (by norm_num), N_nonmono m (4, 0, 5) (by norm_num), N_nonmono m (5, 0, 5) (by norm_num), N_nonmono m (6, 0, 5) (by norm_num), N_nonmono m (7, 0, 5) (by norm_num), N_nonmono m (8, 0, 5) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 5), N_nonmono m (2, 0, 5), N_nonmono m (3, 0, 5), N_nonmono m (4, 0, 5), N_nonmono m (5, 0, 5), N_nonmono m (6, 0, 5), N_nonmono m (7, 0, 5), N_nonmono m (8, 0, 5)]
   norm_num [okw]
 
 theorem tr_s056 (m : ℕ) : N (m + 1) (0, 5, 6) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 5) (by norm_num), N_nonmono m (2, 0, 5) (by norm_num), N_nonmono m (3, 0, 5) (by norm_num), N_nonmono m (4, 0, 5) (by norm_num), N_nonmono m (5, 0, 5) (by norm_num), N_nonmono m (6, 0, 5) (by norm_num), N_nonmono m (7, 0, 5) (by norm_num), N_nonmono m (8, 0, 5) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 5), N_nonmono m (2, 0, 5), N_nonmono m (3, 0, 5), N_nonmono m (4, 0, 5), N_nonmono m (5, 0, 5), N_nonmono m (6, 0, 5), N_nonmono m (7, 0, 5), N_nonmono m (8, 0, 5)]
   norm_num [okw]
 
 theorem tr_s057 (m : ℕ) : N (m + 1) (0, 5, 7) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 5) (by norm_num), N_nonmono m (2, 0, 5) (by norm_num), N_nonmono m (3, 0, 5) (by norm_num), N_nonmono m (4, 0, 5) (by norm_num), N_nonmono m (5, 0, 5) (by norm_num), N_nonmono m (6, 0, 5) (by norm_num), N_nonmono m (7, 0, 5) (by norm_num), N_nonmono m (8, 0, 5) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 5), N_nonmono m (2, 0, 5), N_nonmono m (3, 0, 5), N_nonmono m (4, 0, 5), N_nonmono m (5, 0, 5), N_nonmono m (6, 0, 5), N_nonmono m (7, 0, 5), N_nonmono m (8, 0, 5)]
   norm_num [okw]
 
 theorem tr_s058 (m : ℕ) : N (m + 1) (0, 5, 8) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 5) (by norm_num), N_nonmono m (2, 0, 5) (by norm_num), N_nonmono m (3, 0, 5) (by norm_num), N_nonmono m (4, 0, 5) (by norm_num), N_nonmono m (5, 0, 5) (by norm_num), N_nonmono m (6, 0, 5) (by norm_num), N_nonmono m (7, 0, 5) (by norm_num), N_nonmono m (8, 0, 5) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 5), N_nonmono m (2, 0, 5), N_nonmono m (3, 0, 5), N_nonmono m (4, 0, 5), N_nonmono m (5, 0, 5), N_nonmono m (6, 0, 5), N_nonmono m (7, 0, 5), N_nonmono m (8, 0, 5)]
   norm_num [okw]
 
 theorem tr_s066 (m : ℕ) : N (m + 1) (0, 6, 6) = N m (0, 0, 6) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 6) (by norm_num), N_nonmono m (2, 0, 6) (by norm_num), N_nonmono m (3, 0, 6) (by norm_num), N_nonmono m (4, 0, 6) (by norm_num), N_nonmono m (5, 0, 6) (by norm_num), N_nonmono m (6, 0, 6) (by norm_num), N_nonmono m (7, 0, 6) (by norm_num), N_nonmono m (8, 0, 6) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 6), N_nonmono m (2, 0, 6), N_nonmono m (3, 0, 6), N_nonmono m (4, 0, 6), N_nonmono m (5, 0, 6), N_nonmono m (6, 0, 6), N_nonmono m (7, 0, 6), N_nonmono m (8, 0, 6)]
   norm_num [okw]
 
 theorem tr_s067 (m : ℕ) : N (m + 1) (0, 6, 7) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 6) (by norm_num), N_nonmono m (2, 0, 6) (by norm_num), N_nonmono m (3, 0, 6) (by norm_num), N_nonmono m (4, 0, 6) (by norm_num), N_nonmono m (5, 0, 6) (by norm_num), N_nonmono m (6, 0, 6) (by norm_num), N_nonmono m (7, 0, 6) (by norm_num), N_nonmono m (8, 0, 6) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 6), N_nonmono m (2, 0, 6), N_nonmono m (3, 0, 6), N_nonmono m (4, 0, 6), N_nonmono m (5, 0, 6), N_nonmono m (6, 0, 6), N_nonmono m (7, 0, 6), N_nonmono m (8, 0, 6)]
   norm_num [okw]
 
 theorem tr_s068 (m : ℕ) : N (m + 1) (0, 6, 8) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 6) (by norm_num), N_nonmono m (2, 0, 6) (by norm_num), N_nonmono m (3, 0, 6) (by norm_num), N_nonmono m (4, 0, 6) (by norm_num), N_nonmono m (5, 0, 6) (by norm_num), N_nonmono m (6, 0, 6) (by norm_num), N_nonmono m (7, 0, 6) (by norm_num), N_nonmono m (8, 0, 6) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 6), N_nonmono m (2, 0, 6), N_nonmono m (3, 0, 6), N_nonmono m (4, 0, 6), N_nonmono m (5, 0, 6), N_nonmono m (6, 0, 6), N_nonmono m (7, 0, 6), N_nonmono m (8, 0, 6)]
   norm_num [okw]
 
 theorem tr_s077 (m : ℕ) : N (m + 1) (0, 7, 7) = N m (0, 0, 7) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 7) (by norm_num), N_nonmono m (2, 0, 7) (by norm_num), N_nonmono m (3, 0, 7) (by norm_num), N_nonmono m (4, 0, 7) (by norm_num), N_nonmono m (5, 0, 7) (by norm_num), N_nonmono m (6, 0, 7) (by norm_num), N_nonmono m (7, 0, 7) (by norm_num), N_nonmono m (8, 0, 7) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 7), N_nonmono m (2, 0, 7), N_nonmono m (3, 0, 7), N_nonmono m (4, 0, 7), N_nonmono m (5, 0, 7), N_nonmono m (6, 0, 7), N_nonmono m (7, 0, 7), N_nonmono m (8, 0, 7)]
   norm_num [okw]
 
 theorem tr_s078 (m : ℕ) : N (m + 1) (0, 7, 8) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 7) (by norm_num), N_nonmono m (2, 0, 7) (by norm_num), N_nonmono m (3, 0, 7) (by norm_num), N_nonmono m (4, 0, 7) (by norm_num), N_nonmono m (5, 0, 7) (by norm_num), N_nonmono m (6, 0, 7) (by norm_num), N_nonmono m (7, 0, 7) (by norm_num), N_nonmono m (8, 0, 7) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 7), N_nonmono m (2, 0, 7), N_nonmono m (3, 0, 7), N_nonmono m (4, 0, 7), N_nonmono m (5, 0, 7), N_nonmono m (6, 0, 7), N_nonmono m (7, 0, 7), N_nonmono m (8, 0, 7)]
   norm_num [okw]
 
 theorem tr_s088 (m : ℕ) : N (m + 1) (0, 8, 8) = N m (0, 0, 8) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 8) (by norm_num), N_nonmono m (2, 0, 8) (by norm_num), N_nonmono m (3, 0, 8) (by norm_num), N_nonmono m (4, 0, 8) (by norm_num), N_nonmono m (5, 0, 8) (by norm_num), N_nonmono m (6, 0, 8) (by norm_num), N_nonmono m (7, 0, 8) (by norm_num), N_nonmono m (8, 0, 8) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 8), N_nonmono m (2, 0, 8), N_nonmono m (3, 0, 8), N_nonmono m (4, 0, 8), N_nonmono m (5, 0, 8), N_nonmono m (6, 0, 8), N_nonmono m (7, 0, 8), N_nonmono m (8, 0, 8)]
   norm_num [okw]
 
 theorem tr_s111 (m : ℕ) : N (m + 1) (1, 1, 1) = N m (0, 1, 1) + N m (1, 1, 1) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 1) (by norm_num), N_nonmono m (3, 1, 1) (by norm_num), N_nonmono m (4, 1, 1) (by norm_num), N_nonmono m (5, 1, 1) (by norm_num), N_nonmono m (6, 1, 1) (by norm_num), N_nonmono m (7, 1, 1) (by norm_num), N_nonmono m (8, 1, 1) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 1), N_nonmono m (3, 1, 1), N_nonmono m (4, 1, 1), N_nonmono m (5, 1, 1), N_nonmono m (6, 1, 1), N_nonmono m (7, 1, 1), N_nonmono m (8, 1, 1)]
   norm_num [okw]
 
 theorem tr_s112 (m : ℕ) : N (m + 1) (1, 1, 2) = N m (0, 1, 1) + N m (1, 1, 1) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 1) (by norm_num), N_nonmono m (3, 1, 1) (by norm_num), N_nonmono m (4, 1, 1) (by norm_num), N_nonmono m (5, 1, 1) (by norm_num), N_nonmono m (6, 1, 1) (by norm_num), N_nonmono m (7, 1, 1) (by norm_num), N_nonmono m (8, 1, 1) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 1), N_nonmono m (3, 1, 1), N_nonmono m (4, 1, 1), N_nonmono m (5, 1, 1), N_nonmono m (6, 1, 1), N_nonmono m (7, 1, 1), N_nonmono m (8, 1, 1)]
   norm_num [okw]
 
 theorem tr_s113 (m : ℕ) : N (m + 1) (1, 1, 3) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 1) (by norm_num), N_nonmono m (3, 1, 1) (by norm_num), N_nonmono m (4, 1, 1) (by norm_num), N_nonmono m (5, 1, 1) (by norm_num), N_nonmono m (6, 1, 1) (by norm_num), N_nonmono m (7, 1, 1) (by norm_num), N_nonmono m (8, 1, 1) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 1), N_nonmono m (3, 1, 1), N_nonmono m (4, 1, 1), N_nonmono m (5, 1, 1), N_nonmono m (6, 1, 1), N_nonmono m (7, 1, 1), N_nonmono m (8, 1, 1)]
   norm_num [okw]
 
 theorem tr_s114 (m : ℕ) : N (m + 1) (1, 1, 4) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 1) (by norm_num), N_nonmono m (3, 1, 1) (by norm_num), N_nonmono m (4, 1, 1) (by norm_num), N_nonmono m (5, 1, 1) (by norm_num), N_nonmono m (6, 1, 1) (by norm_num), N_nonmono m (7, 1, 1) (by norm_num), N_nonmono m (8, 1, 1) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 1), N_nonmono m (3, 1, 1), N_nonmono m (4, 1, 1), N_nonmono m (5, 1, 1), N_nonmono m (6, 1, 1), N_nonmono m (7, 1, 1), N_nonmono m (8, 1, 1)]
   norm_num [okw]
 
 theorem tr_s115 (m : ℕ) : N (m + 1) (1, 1, 5) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 1) (by norm_num), N_nonmono m (3, 1, 1) (by norm_num), N_nonmono m (4, 1, 1) (by norm_num), N_nonmono m (5, 1, 1) (by norm_num), N_nonmono m (6, 1, 1) (by norm_num), N_nonmono m (7, 1, 1) (by norm_num), N_nonmono m (8, 1, 1) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 1), N_nonmono m (3, 1, 1), N_nonmono m (4, 1, 1), N_nonmono m (5, 1, 1), N_nonmono m (6, 1, 1), N_nonmono m (7, 1, 1), N_nonmono m (8, 1, 1)]
   norm_num [okw]
 
 theorem tr_s116 (m : ℕ) : N (m + 1) (1, 1, 6) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 1) (by norm_num), N_nonmono m (3, 1, 1) (by norm_num), N_nonmono m (4, 1, 1) (by norm_num), N_nonmono m (5, 1, 1) (by norm_num), N_nonmono m (6, 1, 1) (by norm_num), N_nonmono m (7, 1, 1) (by norm_num), N_nonmono m (8, 1, 1) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 1), N_nonmono m (3, 1, 1), N_nonmono m (4, 1, 1), N_nonmono m (5, 1, 1), N_nonmono m (6, 1, 1), N_nonmono m (7, 1, 1), N_nonmono m (8, 1, 1)]
   norm_num [okw]
 
 theorem tr_s117 (m : ℕ) : N (m + 1) (1, 1, 7) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 1) (by norm_num), N_nonmono m (3, 1, 1) (by norm_num), N_nonmono m (4, 1, 1) (by norm_num), N_nonmono m (5, 1, 1) (by norm_num), N_nonmono m (6, 1, 1) (by norm_num), N_nonmono m (7, 1, 1) (by norm_num), N_nonmono m (8, 1, 1) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 1), N_nonmono m (3, 1, 1), N_nonmono m (4, 1, 1), N_nonmono m (5, 1, 1), N_nonmono m (6, 1, 1), N_nonmono m (7, 1, 1), N_nonmono m (8, 1, 1)]
   norm_num [okw]
 
 theorem tr_s118 (m : ℕ) : N (m + 1) (1, 1, 8) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 1) (by norm_num), N_nonmono m (3, 1, 1) (by norm_num), N_nonmono m (4, 1, 1) (by norm_num), N_nonmono m (5, 1, 1) (by norm_num), N_nonmono m (6, 1, 1) (by norm_num), N_nonmono m (7, 1, 1) (by norm_num), N_nonmono m (8, 1, 1) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 1), N_nonmono m (3, 1, 1), N_nonmono m (4, 1, 1), N_nonmono m (5, 1, 1), N_nonmono m (6, 1, 1), N_nonmono m (7, 1, 1), N_nonmono m (8, 1, 1)]
   norm_num [okw]
 
 theorem tr_s122 (m : ℕ) : N (m + 1) (1, 2, 2) = N m (0, 1, 2) + N m (1, 1, 2) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 2) (by norm_num), N_nonmono m (3, 1, 2) (by norm_num), N_nonmono m (4, 1, 2) (by norm_num), N_nonmono m (5, 1, 2) (by norm_num), N_nonmono m (6, 1, 2) (by norm_num), N_nonmono m (7, 1, 2) (by norm_num), N_nonmono m (8, 1, 2) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 2), N_nonmono m (3, 1, 2), N_nonmono m (4, 1, 2), N_nonmono m (5, 1, 2), N_nonmono m (6, 1, 2), N_nonmono m (7, 1, 2), N_nonmono m (8, 1, 2)]
   norm_num [okw]
 
 theorem tr_s123 (m : ℕ) : N (m + 1) (1, 2, 3) = N m (0, 1, 2) + N m (1, 1, 2) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 2) (by norm_num), N_nonmono m (3, 1, 2) (by norm_num), N_nonmono m (4, 1, 2) (by norm_num), N_nonmono m (5, 1, 2) (by norm_num), N_nonmono m (6, 1, 2) (by norm_num), N_nonmono m (7, 1, 2) (by norm_num), N_nonmono m (8, 1, 2) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 2), N_nonmono m (3, 1, 2), N_nonmono m (4, 1, 2), N_nonmono m (5, 1, 2), N_nonmono m (6, 1, 2), N_nonmono m (7, 1, 2), N_nonmono m (8, 1, 2)]
   norm_num [okw]
 
 theorem tr_s124 (m : ℕ) : N (m + 1) (1, 2, 4) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 2) (by norm_num), N_nonmono m (3, 1, 2) (by norm_num), N_nonmono m (4, 1, 2) (by norm_num), N_nonmono m (5, 1, 2) (by norm_num), N_nonmono m (6, 1, 2) (by norm_num), N_nonmono m (7, 1, 2) (by norm_num), N_nonmono m (8, 1, 2) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 2), N_nonmono m (3, 1, 2), N_nonmono m (4, 1, 2), N_nonmono m (5, 1, 2), N_nonmono m (6, 1, 2), N_nonmono m (7, 1, 2), N_nonmono m (8, 1, 2)]
   norm_num [okw]
 
 theorem tr_s125 (m : ℕ) : N (m + 1) (1, 2, 5) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 2) (by norm_num), N_nonmono m (3, 1, 2) (by norm_num), N_nonmono m (4, 1, 2) (by norm_num), N_nonmono m (5, 1, 2) (by norm_num), N_nonmono m (6, 1, 2) (by norm_num), N_nonmono m (7, 1, 2) (by norm_num), N_nonmono m (8, 1, 2) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 2), N_nonmono m (3, 1, 2), N_nonmono m (4, 1, 2), N_nonmono m (5, 1, 2), N_nonmono m (6, 1, 2), N_nonmono m (7, 1, 2), N_nonmono m (8, 1, 2)]
   norm_num [okw]
 
 theorem tr_s126 (m : ℕ) : N (m + 1) (1, 2, 6) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 2) (by norm_num), N_nonmono m (3, 1, 2) (by norm_num), N_nonmono m (4, 1, 2) (by norm_num), N_nonmono m (5, 1, 2) (by norm_num), N_nonmono m (6, 1, 2) (by norm_num), N_nonmono m (7, 1, 2) (by norm_num), N_nonmono m (8, 1, 2) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 2), N_nonmono m (3, 1, 2), N_nonmono m (4, 1, 2), N_nonmono m (5, 1, 2), N_nonmono m (6, 1, 2), N_nonmono m (7, 1, 2), N_nonmono m (8, 1, 2)]
   norm_num [okw]
 
 theorem tr_s127 (m : ℕ) : N (m + 1) (1, 2, 7) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 2) (by norm_num), N_nonmono m (3, 1, 2) (by norm_num), N_nonmono m (4, 1, 2) (by norm_num), N_nonmono m (5, 1, 2) (by norm_num), N_nonmono m (6, 1, 2) (by norm_num), N_nonmono m (7, 1, 2) (by norm_num), N_nonmono m (8, 1, 2) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 2), N_nonmono m (3, 1, 2), N_nonmono m (4, 1, 2), N_nonmono m (5, 1, 2), N_nonmono m (6, 1, 2), N_nonmono m (7, 1, 2), N_nonmono m (8, 1, 2)]
   norm_num [okw]
 
 theorem tr_s128 (m : ℕ) : N (m + 1) (1, 2, 8) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 2) (by norm_num), N_nonmono m (3, 1, 2) (by norm_num), N_nonmono m (4, 1, 2) (by norm_num), N_nonmono m (5, 1, 2) (by norm_num), N_nonmono m (6, 1, 2) (by norm_num), N_nonmono m (7, 1, 2) (by norm_num), N_nonmono m (8, 1, 2) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 2), N_nonmono m (3, 1, 2), N_nonmono m (4, 1, 2), N_nonmono m (5, 1, 2), N_nonmono m (6, 1, 2), N_nonmono m (7, 1, 2), N_nonmono m (8, 1, 2)]
   norm_num [okw]
 
 theorem tr_s133 (m : ℕ) : N (m + 1) (1, 3, 3) = N m (0, 1, 3) + N m (1, 1, 3) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 3) (by norm_num), N_nonmono m (3, 1, 3) (by norm_num), N_nonmono m (4, 1, 3) (by norm_num), N_nonmono m (5, 1, 3) (by norm_num), N_nonmono m (6, 1, 3) (by norm_num), N_nonmono m (7, 1, 3) (by norm_num), N_nonmono m (8, 1, 3) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 3), N_nonmono m (3, 1, 3), N_nonmono m (4, 1, 3), N_nonmono m (5, 1, 3), N_nonmono m (6, 1, 3), N_nonmono m (7, 1, 3), N_nonmono m (8, 1, 3)]
   norm_num [okw]
 
 theorem tr_s134 (m : ℕ) : N (m + 1) (1, 3, 4) = N m (0, 1, 3) + N m (1, 1, 3) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 3) (by norm_num), N_nonmono m (3, 1, 3) (by norm_num), N_nonmono m (4, 1, 3) (by norm_num), N_nonmono m (5, 1, 3) (by norm_num), N_nonmono m (6, 1, 3) (by norm_num), N_nonmono m (7, 1, 3) (by norm_num), N_nonmono m (8, 1, 3) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 3), N_nonmono m (3, 1, 3), N_nonmono m (4, 1, 3), N_nonmono m (5, 1, 3), N_nonmono m (6, 1, 3), N_nonmono m (7, 1, 3), N_nonmono m (8, 1, 3)]
   norm_num [okw]
 
 theorem tr_s135 (m : ℕ) : N (m + 1) (1, 3, 5) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 3) (by norm_num), N_nonmono m (3, 1, 3) (by norm_num), N_nonmono m (4, 1, 3) (by norm_num), N_nonmono m (5, 1, 3) (by norm_num), N_nonmono m (6, 1, 3) (by norm_num), N_nonmono m (7, 1, 3) (by norm_num), N_nonmono m (8, 1, 3) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 3), N_nonmono m (3, 1, 3), N_nonmono m (4, 1, 3), N_nonmono m (5, 1, 3), N_nonmono m (6, 1, 3), N_nonmono m (7, 1, 3), N_nonmono m (8, 1, 3)]
   norm_num [okw]
 
 theorem tr_s136 (m : ℕ) : N (m + 1) (1, 3, 6) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 3) (by norm_num), N_nonmono m (3, 1, 3) (by norm_num), N_nonmono m (4, 1, 3) (by norm_num), N_nonmono m (5, 1, 3) (by norm_num), N_nonmono m (6, 1, 3) (by norm_num), N_nonmono m (7, 1, 3) (by norm_num), N_nonmono m (8, 1, 3) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 3), N_nonmono m (3, 1, 3), N_nonmono m (4, 1, 3), N_nonmono m (5, 1, 3), N_nonmono m (6, 1, 3), N_nonmono m (7, 1, 3), N_nonmono m (8, 1, 3)]
   norm_num [okw]
 
 theorem tr_s137 (m : ℕ) : N (m + 1) (1, 3, 7) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 3) (by norm_num), N_nonmono m (3, 1, 3) (by norm_num), N_nonmono m (4, 1, 3) (by norm_num), N_nonmono m (5, 1, 3) (by norm_num), N_nonmono m (6, 1, 3) (by norm_num), N_nonmono m (7, 1, 3) (by norm_num), N_nonmono m (8, 1, 3) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 3), N_nonmono m (3, 1, 3), N_nonmono m (4, 1, 3), N_nonmono m (5, 1, 3), N_nonmono m (6, 1, 3), N_nonmono m (7, 1, 3), N_nonmono m (8, 1, 3)]
   norm_num [okw]
 
 theorem tr_s138 (m : ℕ) : N (m + 1) (1, 3, 8) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 3) (by norm_num), N_nonmono m (3, 1, 3) (by norm_num), N_nonmono m (4, 1, 3) (by norm_num), N_nonmono m (5, 1, 3) (by norm_num), N_nonmono m (6, 1, 3) (by norm_num), N_nonmono m (7, 1, 3) (by norm_num), N_nonmono m (8, 1, 3) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 3), N_nonmono m (3, 1, 3), N_nonmono m (4, 1, 3), N_nonmono m (5, 1, 3), N_nonmono m (6, 1, 3), N_nonmono m (7, 1, 3), N_nonmono m (8, 1, 3)]
   norm_num [okw]
 
 theorem tr_s144 (m : ℕ) : N (m + 1) (1, 4, 4) = N m (0, 1, 4) + N m (1, 1, 4) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 4) (by norm_num), N_nonmono m (3, 1, 4) (by norm_num), N_nonmono m (4, 1, 4) (by norm_num), N_nonmono m (5, 1, 4) (by norm_num), N_nonmono m (6, 1, 4) (by norm_num), N_nonmono m (7, 1, 4) (by norm_num), N_nonmono m (8, 1, 4) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 4), N_nonmono m (3, 1, 4), N_nonmono m (4, 1, 4), N_nonmono m (5, 1, 4), N_nonmono m (6, 1, 4), N_nonmono m (7, 1, 4), N_nonmono m (8, 1, 4)]
   norm_num [okw]
 
 theorem tr_s145 (m : ℕ) : N (m + 1) (1, 4, 5) = N m (0, 1, 4) + N m (1, 1, 4) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 4) (by norm_num), N_nonmono m (3, 1, 4) (by norm_num), N_nonmono m (4, 1, 4) (by norm_num), N_nonmono m (5, 1, 4) (by norm_num), N_nonmono m (6, 1, 4) (by norm_num), N_nonmono m (7, 1, 4) (by norm_num), N_nonmono m (8, 1, 4) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 4), N_nonmono m (3, 1, 4), N_nonmono m (4, 1, 4), N_nonmono m (5, 1, 4), N_nonmono m (6, 1, 4), N_nonmono m (7, 1, 4), N_nonmono m (8, 1, 4)]
   norm_num [okw]
 
 theorem tr_s146 (m : ℕ) : N (m + 1) (1, 4, 6) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 4) (by norm_num), N_nonmono m (3, 1, 4) (by norm_num), N_nonmono m (4, 1, 4) (by norm_num), N_nonmono m (5, 1, 4) (by norm_num), N_nonmono m (6, 1, 4) (by norm_num), N_nonmono m (7, 1, 4) (by norm_num), N_nonmono m (8, 1, 4) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 4), N_nonmono m (3, 1, 4), N_nonmono m (4, 1, 4), N_nonmono m (5, 1, 4), N_nonmono m (6, 1, 4), N_nonmono m (7, 1, 4), N_nonmono m (8, 1, 4)]
   norm_num [okw]
 
 theorem tr_s147 (m : ℕ) : N (m + 1) (1, 4, 7) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 4) (by norm_num), N_nonmono m (3, 1, 4) (by norm_num), N_nonmono m (4, 1, 4) (by norm_num), N_nonmono m (5, 1, 4) (by norm_num), N_nonmono m (6, 1, 4) (by norm_num), N_nonmono m (7, 1, 4) (by norm_num), N_nonmono m (8, 1, 4) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 4), N_nonmono m (3, 1, 4), N_nonmono m (4, 1, 4), N_nonmono m (5, 1, 4), N_nonmono m (6, 1, 4), N_nonmono m (7, 1, 4), N_nonmono m (8, 1, 4)]
   norm_num [okw]
 
 theorem tr_s148 (m : ℕ) : N (m + 1) (1, 4, 8) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 4) (by norm_num), N_nonmono m (3, 1, 4) (by norm_num), N_nonmono m (4, 1, 4) (by norm_num), N_nonmono m (5, 1, 4) (by norm_num), N_nonmono m (6, 1, 4) (by norm_num), N_nonmono m (7, 1, 4) (by norm_num), N_nonmono m (8, 1, 4) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 4), N_nonmono m (3, 1, 4), N_nonmono m (4, 1, 4), N_nonmono m (5, 1, 4), N_nonmono m (6, 1, 4), N_nonmono m (7, 1, 4), N_nonmono m (8, 1, 4)]
   norm_num [okw]
 
 theorem tr_s155 (m : ℕ) : N (m + 1) (1, 5, 5) = N m (0, 1, 5) + N m (1, 1, 5) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 5) (by norm_num), N_nonmono m (3, 1, 5) (by norm_num), N_nonmono m (4, 1, 5) (by norm_num), N_nonmono m (5, 1, 5) (by norm_num), N_nonmono m (6, 1, 5) (by norm_num), N_nonmono m (7, 1, 5) (by norm_num), N_nonmono m (8, 1, 5) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 5), N_nonmono m (3, 1, 5), N_nonmono m (4, 1, 5), N_nonmono m (5, 1, 5), N_nonmono m (6, 1, 5), N_nonmono m (7, 1, 5), N_nonmono m (8, 1, 5)]
   norm_num [okw]
 
 theorem tr_s156 (m : ℕ) : N (m + 1) (1, 5, 6) = N m (0, 1, 5) + N m (1, 1, 5) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 5) (by norm_num), N_nonmono m (3, 1, 5) (by norm_num), N_nonmono m (4, 1, 5) (by norm_num), N_nonmono m (5, 1, 5) (by norm_num), N_nonmono m (6, 1, 5) (by norm_num), N_nonmono m (7, 1, 5) (by norm_num), N_nonmono m (8, 1, 5) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 5), N_nonmono m (3, 1, 5), N_nonmono m (4, 1, 5), N_nonmono m (5, 1, 5), N_nonmono m (6, 1, 5), N_nonmono m (7, 1, 5), N_nonmono m (8, 1, 5)]
   norm_num [okw]
 
 theorem tr_s157 (m : ℕ) : N (m + 1) (1, 5, 7) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 5) (by norm_num), N_nonmono m (3, 1, 5) (by norm_num), N_nonmono m (4, 1, 5) (by norm_num), N_nonmono m (5, 1, 5) (by norm_num), N_nonmono m (6, 1, 5) (by norm_num), N_nonmono m (7, 1, 5) (by norm_num), N_nonmono m (8, 1, 5) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 5), N_nonmono m (3, 1, 5), N_nonmono m (4, 1, 5), N_nonmono m (5, 1, 5), N_nonmono m (6, 1, 5), N_nonmono m (7, 1, 5), N_nonmono m (8, 1, 5)]
   norm_num [okw]
 
 theorem tr_s158 (m : ℕ) : N (m + 1) (1, 5, 8) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 5) (by norm_num), N_nonmono m (3, 1, 5) (by norm_num), N_nonmono m (4, 1, 5) (by norm_num), N_nonmono m (5, 1, 5) (by norm_num), N_nonmono m (6, 1, 5) (by norm_num), N_nonmono m (7, 1, 5) (by norm_num), N_nonmono m (8, 1, 5) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 5), N_nonmono m (3, 1, 5), N_nonmono m (4, 1, 5), N_nonmono m (5, 1, 5), N_nonmono m (6, 1, 5), N_nonmono m (7, 1, 5), N_nonmono m (8, 1, 5)]
   norm_num [okw]
 
 theorem tr_s166 (m : ℕ) : N (m + 1) (1, 6, 6) = N m (0, 1, 6) + N m (1, 1, 6) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 6) (by norm_num), N_nonmono m (3, 1, 6) (by norm_num), N_nonmono m (4, 1, 6) (by norm_num), N_nonmono m (5, 1, 6) (by norm_num), N_nonmono m (6, 1, 6) (by norm_num), N_nonmono m (7, 1, 6) (by norm_num), N_nonmono m (8, 1, 6) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 6), N_nonmono m (3, 1, 6), N_nonmono m (4, 1, 6), N_nonmono m (5, 1, 6), N_nonmono m (6, 1, 6), N_nonmono m (7, 1, 6), N_nonmono m (8, 1, 6)]
   norm_num [okw]
 
 theorem tr_s167 (m : ℕ) : N (m + 1) (1, 6, 7) = N m (0, 1, 6) + N m (1, 1, 6) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 6) (by norm_num), N_nonmono m (3, 1, 6) (by norm_num), N_nonmono m (4, 1, 6) (by norm_num), N_nonmono m (5, 1, 6) (by norm_num), N_nonmono m (6, 1, 6) (by norm_num), N_nonmono m (7, 1, 6) (by norm_num), N_nonmono m (8, 1, 6) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 6), N_nonmono m (3, 1, 6), N_nonmono m (4, 1, 6), N_nonmono m (5, 1, 6), N_nonmono m (6, 1, 6), N_nonmono m (7, 1, 6), N_nonmono m (8, 1, 6)]
   norm_num [okw]
 
 theorem tr_s168 (m : ℕ) : N (m + 1) (1, 6, 8) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 6) (by norm_num), N_nonmono m (3, 1, 6) (by norm_num), N_nonmono m (4, 1, 6) (by norm_num), N_nonmono m (5, 1, 6) (by norm_num), N_nonmono m (6, 1, 6) (by norm_num), N_nonmono m (7, 1, 6) (by norm_num), N_nonmono m (8, 1, 6) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 6), N_nonmono m (3, 1, 6), N_nonmono m (4, 1, 6), N_nonmono m (5, 1, 6), N_nonmono m (6, 1, 6), N_nonmono m (7, 1, 6), N_nonmono m (8, 1, 6)]
   norm_num [okw]
 
 theorem tr_s177 (m : ℕ) : N (m + 1) (1, 7, 7) = N m (0, 1, 7) + N m (1, 1, 7) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 7) (by norm_num), N_nonmono m (3, 1, 7) (by norm_num), N_nonmono m (4, 1, 7) (by norm_num), N_nonmono m (5, 1, 7) (by norm_num), N_nonmono m (6, 1, 7) (by norm_num), N_nonmono m (7, 1, 7) (by norm_num), N_nonmono m (8, 1, 7) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 7), N_nonmono m (3, 1, 7), N_nonmono m (4, 1, 7), N_nonmono m (5, 1, 7), N_nonmono m (6, 1, 7), N_nonmono m (7, 1, 7), N_nonmono m (8, 1, 7)]
   norm_num [okw]
 
 theorem tr_s178 (m : ℕ) : N (m + 1) (1, 7, 8) = N m (0, 1, 7) + N m (1, 1, 7) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 7) (by norm_num), N_nonmono m (3, 1, 7) (by norm_num), N_nonmono m (4, 1, 7) (by norm_num), N_nonmono m (5, 1, 7) (by norm_num), N_nonmono m (6, 1, 7) (by norm_num), N_nonmono m (7, 1, 7) (by norm_num), N_nonmono m (8, 1, 7) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 7), N_nonmono m (3, 1, 7), N_nonmono m (4, 1, 7), N_nonmono m (5, 1, 7), N_nonmono m (6, 1, 7), N_nonmono m (7, 1, 7), N_nonmono m (8, 1, 7)]
   norm_num [okw]
 
 theorem tr_s188 (m : ℕ) : N (m + 1) (1, 8, 8) = N m (0, 1, 8) + N m (1, 1, 8) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 8) (by norm_num), N_nonmono m (3, 1, 8) (by norm_num), N_nonmono m (4, 1, 8) (by norm_num), N_nonmono m (5, 1, 8) (by norm_num), N_nonmono m (6, 1, 8) (by norm_num), N_nonmono m (7, 1, 8) (by norm_num), N_nonmono m (8, 1, 8) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (2, 1, 8), N_nonmono m (3, 1, 8), N_nonmono m (4, 1, 8), N_nonmono m (5, 1, 8), N_nonmono m (6, 1, 8), N_nonmono m (7, 1, 8), N_nonmono m (8, 1, 8)]
   norm_num [okw]
 
 theorem tr_s222 (m : ℕ) : N (m + 1) (2, 2, 2) = N m (0, 2, 2) + N m (1, 2, 2) + N m (2, 2, 2) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 2) (by norm_num), N_nonmono m (4, 2, 2) (by norm_num), N_nonmono m (5, 2, 2) (by norm_num), N_nonmono m (6, 2, 2) (by norm_num), N_nonmono m (7, 2, 2) (by norm_num), N_nonmono m (8, 2, 2) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 2), N_nonmono m (4, 2, 2), N_nonmono m (5, 2, 2), N_nonmono m (6, 2, 2), N_nonmono m (7, 2, 2), N_nonmono m (8, 2, 2)]
   norm_num [okw]
 
 theorem tr_s223 (m : ℕ) : N (m + 1) (2, 2, 3) = N m (1, 2, 2) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 2) (by norm_num), N_nonmono m (4, 2, 2) (by norm_num), N_nonmono m (5, 2, 2) (by norm_num), N_nonmono m (6, 2, 2) (by norm_num), N_nonmono m (7, 2, 2) (by norm_num), N_nonmono m (8, 2, 2) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 2), N_nonmono m (4, 2, 2), N_nonmono m (5, 2, 2), N_nonmono m (6, 2, 2), N_nonmono m (7, 2, 2), N_nonmono m (8, 2, 2)]
   norm_num [okw]
 
 theorem tr_s224 (m : ℕ) : N (m + 1) (2, 2, 4) = N m (0, 2, 2) + N m (1, 2, 2) + N m (2, 2, 2) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 2) (by norm_num), N_nonmono m (4, 2, 2) (by norm_num), N_nonmono m (5, 2, 2) (by norm_num), N_nonmono m (6, 2, 2) (by norm_num), N_nonmono m (7, 2, 2) (by norm_num), N_nonmono m (8, 2, 2) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 2), N_nonmono m (4, 2, 2), N_nonmono m (5, 2, 2), N_nonmono m (6, 2, 2), N_nonmono m (7, 2, 2), N_nonmono m (8, 2, 2)]
   norm_num [okw]
 
 theorem tr_s225 (m : ℕ) : N (m + 1) (2, 2, 5) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 2) (by norm_num), N_nonmono m (4, 2, 2) (by norm_num), N_nonmono m (5, 2, 2) (by norm_num), N_nonmono m (6, 2, 2) (by norm_num), N_nonmono m (7, 2, 2) (by norm_num), N_nonmono m (8, 2, 2) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 2), N_nonmono m (4, 2, 2), N_nonmono m (5, 2, 2), N_nonmono m (6, 2, 2), N_nonmono m (7, 2, 2), N_nonmono m (8, 2, 2)]
   norm_num [okw]
 
 theorem tr_s226 (m : ℕ) : N (m + 1) (2, 2, 6) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 2) (by norm_num), N_nonmono m (4, 2, 2) (by norm_num), N_nonmono m (5, 2, 2) (by norm_num), N_nonmono m (6, 2, 2) (by norm_num), N_nonmono m (7, 2, 2) (by norm_num), N_nonmono m (8, 2, 2) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 2), N_nonmono m (4, 2, 2), N_nonmono m (5, 2, 2), N_nonmono m (6, 2, 2), N_nonmono m (7, 2, 2), N_nonmono m (8, 2, 2)]
   norm_num [okw]
 
 theorem tr_s227 (m : ℕ) : N (m + 1) (2, 2, 7) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 2) (by norm_num), N_nonmono m (4, 2, 2) (by norm_num), N_nonmono m (5, 2, 2) (by norm_num), N_nonmono m (6, 2, 2) (by norm_num), N_nonmono m (7, 2, 2) (by norm_num), N_nonmono m (8, 2, 2) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 2), N_nonmono m (4, 2, 2), N_nonmono m (5, 2, 2), N_nonmono m (6, 2, 2), N_nonmono m (7, 2, 2), N_nonmono m (8, 2, 2)]
   norm_num [okw]
 
 theorem tr_s228 (m : ℕ) : N (m + 1) (2, 2, 8) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 2) (by norm_num), N_nonmono m (4, 2, 2) (by norm_num), N_nonmono m (5, 2, 2) (by norm_num), N_nonmono m (6, 2, 2) (by norm_num), N_nonmono m (7, 2, 2) (by norm_num), N_nonmono m (8, 2, 2) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 2), N_nonmono m (4, 2, 2), N_nonmono m (5, 2, 2), N_nonmono m (6, 2, 2), N_nonmono m (7, 2, 2), N_nonmono m (8, 2, 2)]
   norm_num [okw]
 
 theorem tr_s233 (m : ℕ) : N (m + 1) (2, 3, 3) = N m (0, 2, 3) + N m (1, 2, 3) + N m (2, 2, 3) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 3) (by norm_num), N_nonmono m (4, 2, 3) (by norm_num), N_nonmono m (5, 2, 3) (by norm_num), N_nonmono m (6, 2, 3) (by norm_num), N_nonmono m (7, 2, 3) (by norm_num), N_nonmono m (8, 2, 3) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 3), N_nonmono m (4, 2, 3), N_nonmono m (5, 2, 3), N_nonmono m (6, 2, 3), N_nonmono m (7, 2, 3), N_nonmono m (8, 2, 3)]
   norm_num [okw]
 
 theorem tr_s234 (m : ℕ) : N (m + 1) (2, 3, 4) = N m (1, 2, 3) + N m (2, 2, 3) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 3) (by norm_num), N_nonmono m (4, 2, 3) (by norm_num), N_nonmono m (5, 2, 3) (by norm_num), N_nonmono m (6, 2, 3) (by norm_num), N_nonmono m (7, 2, 3) (by norm_num), N_nonmono m (8, 2, 3) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 3), N_nonmono m (4, 2, 3), N_nonmono m (5, 2, 3), N_nonmono m (6, 2, 3), N_nonmono m (7, 2, 3), N_nonmono m (8, 2, 3)]
   norm_num [okw]
 
 theorem tr_s235 (m : ℕ) : N (m + 1) (2, 3, 5) = N m (0, 2, 3) + N m (1, 2, 3) + N m (2, 2, 3) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 3) (by norm_num), N_nonmono m (4, 2, 3) (by norm_num), N_nonmono m (5, 2, 3) (by norm_num), N_nonmono m (6, 2, 3) (by norm_num), N_nonmono m (7, 2, 3) (by norm_num), N_nonmono m (8, 2, 3) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 3), N_nonmono m (4, 2, 3), N_nonmono m (5, 2, 3), N_nonmono m (6, 2, 3), N_nonmono m (7, 2, 3), N_nonmono m (8, 2, 3)]
   norm_num [okw]
 
 theorem tr_s236 (m : ℕ) : N (m + 1) (2, 3, 6) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 3) (by norm_num), N_nonmono m (4, 2, 3) (by norm_num), N_nonmono m (5, 2, 3) (by norm_num), N_nonmono m (6, 2, 3) (by norm_num), N_nonmono m (7, 2, 3) (by norm_num), N_nonmono m (8, 2, 3) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 3), N_nonmono m (4, 2, 3), N_nonmono m (5, 2, 3), N_nonmono m (6, 2, 3), N_nonmono m (7, 2, 3), N_nonmono m (8, 2, 3)]
   norm_num [okw]
 
 theorem tr_s237 (m : ℕ) : N (m + 1) (2, 3, 7) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 3) (by norm_num), N_nonmono m (4, 2, 3) (by norm_num), N_nonmono m (5, 2, 3) (by norm_num), N_nonmono m (6, 2, 3) (by norm_num), N_nonmono m (7, 2, 3) (by norm_num), N_nonmono m (8, 2, 3) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 3), N_nonmono m (4, 2, 3), N_nonmono m (5, 2, 3), N_nonmono m (6, 2, 3), N_nonmono m (7, 2, 3), N_nonmono m (8, 2, 3)]
   norm_num [okw]
 
 theorem tr_s238 (m : ℕ) : N (m + 1) (2, 3, 8) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 3) (by norm_num), N_nonmono m (4, 2, 3) (by norm_num), N_nonmono m (5, 2, 3) (by norm_num), N_nonmono m (6, 2, 3) (by norm_num), N_nonmono m (7, 2, 3) (by norm_num), N_nonmono m (8, 2, 3) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 3), N_nonmono m (4, 2, 3), N_nonmono m (5, 2, 3), N_nonmono m (6, 2, 3), N_nonmono m (7, 2, 3), N_nonmono m (8, 2, 3)]
   norm_num [okw]
 
 theorem tr_s244 (m : ℕ) : N (m + 1) (2, 4, 4) = N m (0, 2, 4) + N m (1, 2, 4) + N m (2, 2, 4) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 4) (by norm_num), N_nonmono m (4, 2, 4) (by norm_num), N_nonmono m (5, 2, 4) (by norm_num), N_nonmono m (6, 2, 4) (by norm_num), N_nonmono m (7, 2, 4) (by norm_num), N_nonmono m (8, 2, 4) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 4), N_nonmono m (4, 2, 4), N_nonmono m (5, 2, 4), N_nonmono m (6, 2, 4), N_nonmono m (7, 2, 4), N_nonmono m (8, 2, 4)]
   norm_num [okw]
 
 theorem tr_s245 (m : ℕ) : N (m + 1) (2, 4, 5) = N m (1, 2, 4) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 4) (by norm_num), N_nonmono m (4, 2, 4) (by norm_num), N_nonmono m (5, 2, 4) (by norm_num), N_nonmono m (6, 2, 4) (by norm_num), N_nonmono m (7, 2, 4) (by norm_num), N_nonmono m (8, 2, 4) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 4), N_nonmono m (4, 2, 4), N_nonmono m (5, 2, 4), N_nonmono m (6, 2, 4), N_nonmono m (7, 2, 4), N_nonmono m (8, 2, 4)]
   norm_num [okw]
 
 theorem tr_s246 (m : ℕ) : N (m + 1) (2, 4, 6) = N m (0, 2, 4) + N m (1, 2, 4) + N m (2, 2, 4) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 4) (by norm_num), N_nonmono m (4, 2, 4) (by norm_num), N_nonmono m (5, 2, 4) (by norm_num), N_nonmono m (6, 2, 4) (by norm_num), N_nonmono m (7, 2, 4) (by norm_num), N_nonmono m (8, 2, 4) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 4), N_nonmono m (4, 2, 4), N_nonmono m (5, 2, 4), N_nonmono m (6, 2, 4), N_nonmono m (7, 2, 4), N_nonmono m (8, 2, 4)]
   norm_num [okw]
 
 theorem tr_s247 (m : ℕ) : N (m + 1) (2, 4, 7) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 4) (by norm_num), N_nonmono m (4, 2, 4) (by norm_num), N_nonmono m (5, 2, 4) (by norm_num), N_nonmono m (6, 2, 4) (by norm_num), N_nonmono m (7, 2, 4) (by norm_num), N_nonmono m (8, 2, 4) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 4), N_nonmono m (4, 2, 4), N_nonmono m (5, 2, 4), N_nonmono m (6, 2, 4), N_nonmono m (7, 2, 4), N_nonmono m (8, 2, 4)]
   norm_num [okw]
 
 theorem tr_s248 (m : ℕ) : N (m + 1) (2, 4, 8) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 4) (by norm_num), N_nonmono m (4, 2, 4) (by norm_num), N_nonmono m (5, 2, 4) (by norm_num), N_nonmono m (6, 2, 4) (by norm_num), N_nonmono m (7, 2, 4) (by norm_num), N_nonmono m (8, 2, 4) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 4), N_nonmono m (4, 2, 4), N_nonmono m (5, 2, 4), N_nonmono m (6, 2, 4), N_nonmono m (7, 2, 4), N_nonmono m (8, 2, 4)]
   norm_num [okw]
 
 theorem tr_s255 (m : ℕ) : N (m + 1) (2, 5, 5) = N m (0, 2, 5) + N m (1, 2, 5) + N m (2, 2, 5) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 5) (by norm_num), N_nonmono m (4, 2, 5) (by norm_num), N_nonmono m (5, 2, 5) (by norm_num), N_nonmono m (6, 2, 5) (by norm_num), N_nonmono m (7, 2, 5) (by norm_num), N_nonmono m (8, 2, 5) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 5), N_nonmono m (4, 2, 5), N_nonmono m (5, 2, 5), N_nonmono m (6, 2, 5), N_nonmono m (7, 2, 5), N_nonmono m (8, 2, 5)]
   norm_num [okw]
 
 theorem tr_s256 (m : ℕ) : N (m + 1) (2, 5, 6) = N m (1, 2, 5) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 5) (by norm_num), N_nonmono m (4, 2, 5) (by norm_num), N_nonmono m (5, 2, 5) (by norm_num), N_nonmono m (6, 2, 5) (by norm_num), N_nonmono m (7, 2, 5) (by norm_num), N_nonmono m (8, 2, 5) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 5), N_nonmono m (4, 2, 5), N_nonmono m (5, 2, 5), N_nonmono m (6, 2, 5), N_nonmono m (7, 2, 5), N_nonmono m (8, 2, 5)]
   norm_num [okw]
 
 theorem tr_s257 (m : ℕ) : N (m + 1) (2, 5, 7) = N m (0, 2, 5) + N m (1, 2, 5) + N m (2, 2, 5) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 5) (by norm_num), N_nonmono m (4, 2, 5) (by norm_num), N_nonmono m (5, 2, 5) (by norm_num), N_nonmono m (6, 2, 5) (by norm_num), N_nonmono m (7, 2, 5) (by norm_num), N_nonmono m (8, 2, 5) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 5), N_nonmono m (4, 2, 5), N_nonmono m (5, 2, 5), N_nonmono m (6, 2, 5), N_nonmono m (7, 2, 5), N_nonmono m (8, 2, 5)]
   norm_num [okw]
 
 theorem tr_s258 (m : ℕ) : N (m + 1) (2, 5, 8) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 5) (by norm_num), N_nonmono m (4, 2, 5) (by norm_num), N_nonmono m (5, 2, 5) (by norm_num), N_nonmono m (6, 2, 5) (by norm_num), N_nonmono m (7, 2, 5) (by norm_num), N_nonmono m (8, 2, 5) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 5), N_nonmono m (4, 2, 5), N_nonmono m (5, 2, 5), N_nonmono m (6, 2, 5), N_nonmono m (7, 2, 5), N_nonmono m (8, 2, 5)]
   norm_num [okw]
 
 theorem tr_s266 (m : ℕ) : N (m + 1) (2, 6, 6) = N m (0, 2, 6) + N m (1, 2, 6) + N m (2, 2, 6) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 6) (by norm_num), N_nonmono m (4, 2, 6) (by norm_num), N_nonmono m (5, 2, 6) (by norm_num), N_nonmono m (6, 2, 6) (by norm_num), N_nonmono m (7, 2, 6) (by norm_num), N_nonmono m (8, 2, 6) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 6), N_nonmono m (4, 2, 6), N_nonmono m (5, 2, 6), N_nonmono m (6, 2, 6), N_nonmono m (7, 2, 6), N_nonmono m (8, 2, 6)]
   norm_num [okw]
 
 theorem tr_s267 (m : ℕ) : N (m + 1) (2, 6, 7) = N m (1, 2, 6) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 6) (by norm_num), N_nonmono m (4, 2, 6) (by norm_num), N_nonmono m (5, 2, 6) (by norm_num), N_nonmono m (6, 2, 6) (by norm_num), N_nonmono m (7, 2, 6) (by norm_num), N_nonmono m (8, 2, 6) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 6), N_nonmono m (4, 2, 6), N_nonmono m (5, 2, 6), N_nonmono m (6, 2, 6), N_nonmono m (7, 2, 6), N_nonmono m (8, 2, 6)]
   norm_num [okw]
 
 theorem tr_s268 (m : ℕ) : N (m + 1) (2, 6, 8) = N m (0, 2, 6) + N m (1, 2, 6) + N m (2, 2, 6) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 6) (by norm_num), N_nonmono m (4, 2, 6) (by norm_num), N_nonmono m (5, 2, 6) (by norm_num), N_nonmono m (6, 2, 6) (by norm_num), N_nonmono m (7, 2, 6) (by norm_num), N_nonmono m (8, 2, 6) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 6), N_nonmono m (4, 2, 6), N_nonmono m (5, 2, 6), N_nonmono m (6, 2, 6), N_nonmono m (7, 2, 6), N_nonmono m (8, 2, 6)]
   norm_num [okw]
 
 theorem tr_s277 (m : ℕ) : N (m + 1) (2, 7, 7) = N m (0, 2, 7) + N m (1, 2, 7) + N m (2, 2, 7) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 7) (by norm_num), N_nonmono m (4, 2, 7) (by norm_num), N_nonmono m (5, 2, 7) (by norm_num), N_nonmono m (6, 2, 7) (by norm_num), N_nonmono m (7, 2, 7) (by norm_num), N_nonmono m (8, 2, 7) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 7), N_nonmono m (4, 2, 7), N_nonmono m (5, 2, 7), N_nonmono m (6, 2, 7), N_nonmono m (7, 2, 7), N_nonmono m (8, 2, 7)]
   norm_num [okw]
 
 theorem tr_s278 (m : ℕ) : N (m + 1) (2, 7, 8) = N m (1, 2, 7) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 7) (by norm_num), N_nonmono m (4, 2, 7) (by norm_num), N_nonmono m (5, 2, 7) (by norm_num), N_nonmono m (6, 2, 7) (by norm_num), N_nonmono m (7, 2, 7) (by norm_num), N_nonmono m (8, 2, 7) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 7), N_nonmono m (4, 2, 7), N_nonmono m (5, 2, 7), N_nonmono m (6, 2, 7), N_nonmono m (7, 2, 7), N_nonmono m (8, 2, 7)]
   norm_num [okw]
 
 theorem tr_s288 (m : ℕ) : N (m + 1) (2, 8, 8) = N m (0, 2, 8) + N m (1, 2, 8) + N m (2, 2, 8) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 8) (by norm_num), N_nonmono m (4, 2, 8) (by norm_num), N_nonmono m (5, 2, 8) (by norm_num), N_nonmono m (6, 2, 8) (by norm_num), N_nonmono m (7, 2, 8) (by norm_num), N_nonmono m (8, 2, 8) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (3, 2, 8), N_nonmono m (4, 2, 8), N_nonmono m (5, 2, 8), N_nonmono m (6, 2, 8), N_nonmono m (7, 2, 8), N_nonmono m (8, 2, 8)]
   norm_num [okw]
 
 theorem tr_s333 (m : ℕ) : N (m + 1) (3, 3, 3) = N m (0, 3, 3) + N m (1, 3, 3) + N m (2, 3, 3) + N m (3, 3, 3) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (4, 3, 3) (by norm_num), N_nonmono m (5, 3, 3) (by norm_num), N_nonmono m (6, 3, 3) (by norm_num), N_nonmono m (7, 3, 3) (by norm_num), N_nonmono m (8, 3, 3) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (4, 3, 3), N_nonmono m (5, 3, 3), N_nonmono m (6, 3, 3), N_nonmono m (7, 3, 3), N_nonmono m (8, 3, 3)]
   norm_num [okw]
 
 theorem tr_s334 (m : ℕ) : N (m + 1) (3, 3, 4) = N m (1, 3, 3) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (4, 3, 3) (by norm_num), N_nonmono m (5, 3, 3) (by norm_num), N_nonmono m (6, 3, 3) (by norm_num), N_nonmono m (7, 3, 3) (by norm_num), N_nonmono m (8, 3, 3) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (4, 3, 3), N_nonmono m (5, 3, 3), N_nonmono m (6, 3, 3), N_nonmono m (7, 3, 3), N_nonmono m (8, 3, 3)]
   norm_num [okw]
 
 theorem tr_s335 (m : ℕ) : N (m + 1) (3, 3, 5) = N m (2, 3, 3) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (4, 3, 3) (by norm_num), N_nonmono m (5, 3, 3) (by norm_num), N_nonmono m (6, 3, 3) (by norm_num), N_nonmono m (7, 3, 3) (by norm_num), N_nonmono m (8, 3, 3) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (4, 3, 3), N_nonmono m (5, 3, 3), N_nonmono m (6, 3, 3), N_nonmono m (7, 3, 3), N_nonmono m (8, 3, 3)]
   norm_num [okw]
 
 theorem tr_s336 (m : ℕ) : N (m + 1) (3, 3, 6) = N m (0, 3, 3) + N m (1, 3, 3) + N m (2, 3, 3) + N m (3, 3, 3) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (4, 3, 3) (by norm_num), N_nonmono m (5, 3, 3) (by norm_num), N_nonmono m (6, 3, 3) (by norm_num), N_nonmono m (7, 3, 3) (by norm_num), N_nonmono m (8, 3, 3) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (4, 3, 3), N_nonmono m (5, 3, 3), N_nonmono m (6, 3, 3), N_nonmono m (7, 3, 3), N_nonmono m (8, 3, 3)]
   norm_num [okw]
 
 theorem tr_s337 (m : ℕ) : N (m + 1) (3, 3, 7) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (4, 3, 3) (by norm_num), N_nonmono m (5, 3, 3) (by norm_num), N_nonmono m (6, 3, 3) (by norm_num), N_nonmono m (7, 3, 3) (by norm_num), N_nonmono m (8, 3, 3) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (4, 3, 3), N_nonmono m (5, 3, 3), N_nonmono m (6, 3, 3), N_nonmono m (7, 3, 3), N_nonmono m (8, 3, 3)]
   norm_num [okw]
 
 theorem tr_s338 (m : ℕ) : N (m + 1) (3, 3, 8) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (4, 3, 3) (by norm_num), N_nonmono m (5, 3, 3) (by norm_num), N_nonmono m (6, 3, 3) (by norm_num), N_nonmono m (7, 3, 3) (by norm_num), N_nonmono m (8, 3, 3) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (4, 3, 3), N_nonmono m (5, 3, 3), N_nonmono m (6, 3, 3), N_nonmono m (7, 3, 3), N_nonmono m (8, 3, 3)]
   norm_num [okw]
 
 theorem tr_s344 (m : ℕ) : N (m + 1) (3, 4, 4) = N m (0, 3, 4) + N m (1, 3, 4) + N m (2, 3, 4) + N m (3, 3, 4) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (4, 3, 4) (by norm_num), N_nonmono m (5, 3, 4) (by norm_num), N_nonmono m (6, 3, 4) (by norm_num), N_nonmono m (7, 3, 4) (by norm_num), N_nonmono m (8, 3, 4) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (4, 3, 4), N_nonmono m (5, 3, 4), N_nonmono m (6, 3, 4), N_nonmono m (7, 3, 4), N_nonmono m (8, 3, 4)]
   norm_num [okw]
 
 theorem tr_s345 (m : ℕ) : N (m + 1) (3, 4, 5) = N m (1, 3, 4) + N m (2, 3, 4) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (4, 3, 4) (by norm_num), N_nonmono m (5, 3, 4) (by norm_num), N_nonmono m (6, 3, 4) (by norm_num), N_nonmono m (7, 3, 4) (by norm_num), N_nonmono m (8, 3, 4) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (4, 3, 4), N_nonmono m (5, 3, 4), N_nonmono m (6, 3, 4), N_nonmono m (7, 3, 4), N_nonmono m (8, 3, 4)]
   norm_num [okw]
 
 theorem tr_s346 (m : ℕ) : N (m + 1) (3, 4, 6) = N m (2, 3, 4) + N m (3, 3, 4) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (4, 3, 4) (by norm_num), N_nonmono m (5, 3, 4) (by norm_num), N_nonmono m (6, 3, 4) (by norm_num), N_nonmono m (7, 3, 4) (by norm_num), N_nonmono m (8, 3, 4) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (4, 3, 4), N_nonmono m (5, 3, 4), N_nonmono m (6, 3, 4), N_nonmono m (7, 3, 4), N_nonmono m (8, 3, 4)]
   norm_num [okw]
 
 theorem tr_s347 (m : ℕ) : N (m + 1) (3, 4, 7) = N m (0, 3, 4) + N m (1, 3, 4) + N m (2, 3, 4) + N m (3, 3, 4) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (4, 3, 4) (by norm_num), N_nonmono m (5, 3, 4) (by norm_num), N_nonmono m (6, 3, 4) (by norm_num), N_nonmono m (7, 3, 4) (by norm_num), N_nonmono m (8, 3, 4) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (4, 3, 4), N_nonmono m (5, 3, 4), N_nonmono m (6, 3, 4), N_nonmono m (7, 3, 4), N_nonmono m (8, 3, 4)]
   norm_num [okw]
 
 theorem tr_s348 (m : ℕ) : N (m + 1) (3, 4, 8) = 0 := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (4, 3, 4) (by norm_num), N_nonmono m (5, 3, 4) (by norm_num), N_nonmono m (6, 3, 4) (by norm_num), N_nonmono m (7, 3, 4) (by norm_num), N_nonmono m (8, 3, 4) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (4, 3, 4), N_nonmono m (5, 3, 4), N_nonmono m (6, 3, 4), N_nonmono m (7, 3, 4), N_nonmono m (8, 3, 4)]
   norm_num [okw]
 
 theorem tr_s355 (m : ℕ) : N (m + 1) (3, 5, 5) = N m (0, 3, 5) + N m (1, 3, 5) + N m (2, 3, 5) + N m (3, 3, 5) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (4, 3, 5) (by norm_num), N_nonmono m (5, 3, 5) (by norm_num), N_nonmono m (6, 3, 5) (by norm_num), N_nonmono m (7, 3, 5) (by norm_num), N_nonmono m (8, 3, 5) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (4, 3, 5), N_nonmono m (5, 3, 5), N_nonmono m (6, 3, 5), N_nonmono m (7, 3, 5), N_nonmono m (8, 3, 5)]
   norm_num [okw]
 
 theorem tr_s356 (m : ℕ) : N (m + 1) (3, 5, 6) = N m (1, 3, 5) + N m (3, 3, 5) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (4, 3, 5) (by norm_num), N_nonmono m (5, 3, 5) (by norm_num), N_nonmono m (6, 3, 5) (by norm_num), N_nonmono m (7, 3, 5) (by norm_num), N_nonmono m (8, 3, 5) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (4, 3, 5), N_nonmono m (5, 3, 5), N_nonmono m (6, 3, 5), N_nonmono m (7, 3, 5), N_nonmono m (8, 3, 5)]
   norm_num [okw]
 
 theorem tr_s357 (m : ℕ) : N (m + 1) (3, 5, 7) = N m (2, 3, 5) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (4, 3, 5) (by norm_num), N_nonmono m (5, 3, 5) (by norm_num), N_nonmono m (6, 3, 5) (by norm_num), N_nonmono m (7, 3, 5) (by norm_num), N_nonmono m (8, 3, 5) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (4, 3, 5), N_nonmono m (5, 3, 5), N_nonmono m (6, 3, 5), N_nonmono m (7, 3, 5), N_nonmono m (8, 3, 5)]
   norm_num [okw]
 
 theorem tr_s358 (m : ℕ) : N (m + 1) (3, 5, 8) = N m (0, 3, 5) + N m (1, 3, 5) + N m (2, 3, 5) + N m (3, 3, 5) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (4, 3, 5) (by norm_num), N_nonmono m (5, 3, 5) (by norm_num), N_nonmono m (6, 3, 5) (by norm_num), N_nonmono m (7, 3, 5) (by norm_num), N_nonmono m (8, 3, 5) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (4, 3, 5), N_nonmono m (5, 3, 5), N_nonmono m (6, 3, 5), N_nonmono m (7, 3, 5), N_nonmono m (8, 3, 5)]
   norm_num [okw]
 
 theorem tr_s366 (m : ℕ) : N (m + 1) (3, 6, 6) = N m (0, 3, 6) + N m (1, 3, 6) + N m (2, 3, 6) + N m (3, 3, 6) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (4, 3, 6) (by norm_num), N_nonmono m (5, 3, 6) (by norm_num), N_nonmono m (6, 3, 6) (by norm_num), N_nonmono m (7, 3, 6) (by norm_num), N_nonmono m (8, 3, 6) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (4, 3, 6), N_nonmono m (5, 3, 6), N_nonmono m (6, 3, 6), N_nonmono m (7, 3, 6), N_nonmono m (8, 3, 6)]
   norm_num [okw]
 
 theorem tr_s367 (m : ℕ) : N (m + 1) (3, 6, 7) = N m (1, 3, 6) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (4, 3, 6) (by norm_num), N_nonmono m (5, 3, 6) (by norm_num), N_nonmono m (6, 3, 6) (by norm_num), N_nonmono m (7, 3, 6) (by norm_num), N_nonmono m (8, 3, 6) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (4, 3, 6), N_nonmono m (5, 3, 6), N_nonmono m (6, 3, 6), N_nonmono m (7, 3, 6), N_nonmono m (8, 3, 6)]
   norm_num [okw]
 
 theorem tr_s368 (m : ℕ) : N (m + 1) (3, 6, 8) = N m (2, 3, 6) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (4, 3, 6) (by norm_num), N_nonmono m (5, 3, 6) (by norm_num), N_nonmono m (6, 3, 6) (by norm_num), N_nonmono m (7, 3, 6) (by norm_num), N_nonmono m (8, 3, 6) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (4, 3, 6), N_nonmono m (5, 3, 6), N_nonmono m (6, 3, 6), N_nonmono m (7, 3, 6), N_nonmono m (8, 3, 6)]
   norm_num [okw]
 
 theorem tr_s377 (m : ℕ) : N (m + 1) (3, 7, 7) = N m (0, 3, 7) + N m (1, 3, 7) + N m (2, 3, 7) + N m (3, 3, 7) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (4, 3, 7) (by norm_num), N_nonmono m (5, 3, 7) (by norm_num), N_nonmono m (6, 3, 7) (by norm_num), N_nonmono m (7, 3, 7) (by norm_num), N_nonmono m (8, 3, 7) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (4, 3, 7), N_nonmono m (5, 3, 7), N_nonmono m (6, 3, 7), N_nonmono m (7, 3, 7), N_nonmono m (8, 3, 7)]
   norm_num [okw]
 
 theorem tr_s378 (m : ℕ) : N (m + 1) (3, 7, 8) = N m (1, 3, 7) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (4, 3, 7) (by norm_num), N_nonmono m (5, 3, 7) (by norm_num), N_nonmono m (6, 3, 7) (by norm_num), N_nonmono m (7, 3, 7) (by norm_num), N_nonmono m (8, 3, 7) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (4, 3, 7), N_nonmono m (5, 3, 7), N_nonmono m (6, 3, 7), N_nonmono m (7, 3, 7), N_nonmono m (8, 3, 7)]
   norm_num [okw]
 
 theorem tr_s388 (m : ℕ) : N (m + 1) (3, 8, 8) = N m (0, 3, 8) + N m (1, 3, 8) + N m (2, 3, 8) + N m (3, 3, 8) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (4, 3, 8) (by norm_num), N_nonmono m (5, 3, 8) (by norm_num), N_nonmono m (6, 3, 8) (by norm_num), N_nonmono m (7, 3, 8) (by norm_num), N_nonmono m (8, 3, 8) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (4, 3, 8), N_nonmono m (5, 3, 8), N_nonmono m (6, 3, 8), N_nonmono m (7, 3, 8), N_nonmono m (8, 3, 8)]
   norm_num [okw]
 
 theorem tr_s444 (m : ℕ) : N (m + 1) (4, 4, 4) = N m (0, 4, 4) + N m (1, 4, 4) + N m (2, 4, 4) + N m (3, 4, 4) + N m (4, 4, 4) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (5, 4, 4) (by norm_num), N_nonmono m (6, 4, 4) (by norm_num), N_nonmono m (7, 4, 4) (by norm_num), N_nonmono m (8, 4, 4) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (5, 4, 4), N_nonmono m (6, 4, 4), N_nonmono m (7, 4, 4), N_nonmono m (8, 4, 4)]
   norm_num [okw]
 
 theorem tr_s445 (m : ℕ) : N (m + 1) (4, 4, 5) = N m (1, 4, 4) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (5, 4, 4) (by norm_num), N_nonmono m (6, 4, 4) (by norm_num), N_nonmono m (7, 4, 4) (by norm_num), N_nonmono m (8, 4, 4) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (5, 4, 4), N_nonmono m (6, 4, 4), N_nonmono m (7, 4, 4), N_nonmono m (8, 4, 4)]
   norm_num [okw]
 
 theorem tr_s446 (m : ℕ) : N (m + 1) (4, 4, 6) = N m (2, 4, 4) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (5, 4, 4) (by norm_num), N_nonmono m (6, 4, 4) (by norm_num), N_nonmono m (7, 4, 4) (by norm_num), N_nonmono m (8, 4, 4) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (5, 4, 4), N_nonmono m (6, 4, 4), N_nonmono m (7, 4, 4), N_nonmono m (8, 4, 4)]
   norm_num [okw]
 
 theorem tr_s447 (m : ℕ) : N (m + 1) (4, 4, 7) = N m (3, 4, 4) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (5, 4, 4) (by norm_num), N_nonmono m (6, 4, 4) (by norm_num), N_nonmono m (7, 4, 4) (by norm_num), N_nonmono m (8, 4, 4) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (5, 4, 4), N_nonmono m (6, 4, 4), N_nonmono m (7, 4, 4), N_nonmono m (8, 4, 4)]
   norm_num [okw]
 
 theorem tr_s448 (m : ℕ) : N (m + 1) (4, 4, 8) = N m (0, 4, 4) + N m (1, 4, 4) + N m (2, 4, 4) + N m (3, 4, 4) + N m (4, 4, 4) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (5, 4, 4) (by norm_num), N_nonmono m (6, 4, 4) (by norm_num), N_nonmono m (7, 4, 4) (by norm_num), N_nonmono m (8, 4, 4) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (5, 4, 4), N_nonmono m (6, 4, 4), N_nonmono m (7, 4, 4), N_nonmono m (8, 4, 4)]
   norm_num [okw]
 
 theorem tr_s455 (m : ℕ) : N (m + 1) (4, 5, 5) = N m (0, 4, 5) + N m (1, 4, 5) + N m (2, 4, 5) + N m (3, 4, 5) + N m (4, 4, 5) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (5, 4, 5) (by norm_num), N_nonmono m (6, 4, 5) (by norm_num), N_nonmono m (7, 4, 5) (by norm_num), N_nonmono m (8, 4, 5) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (5, 4, 5), N_nonmono m (6, 4, 5), N_nonmono m (7, 4, 5), N_nonmono m (8, 4, 5)]
   norm_num [okw]
 
 theorem tr_s456 (m : ℕ) : N (m + 1) (4, 5, 6) = N m (1, 4, 5) + N m (2, 4, 5) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (5, 4, 5) (by norm_num), N_nonmono m (6, 4, 5) (by norm_num), N_nonmono m (7, 4, 5) (by norm_num), N_nonmono m (8, 4, 5) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (5, 4, 5), N_nonmono m (6, 4, 5), N_nonmono m (7, 4, 5), N_nonmono m (8, 4, 5)]
   norm_num [okw]
 
 theorem tr_s457 (m : ℕ) : N (m + 1) (4, 5, 7) = N m (2, 4, 5) + N m (3, 4, 5) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (5, 4, 5) (by norm_num), N_nonmono m (6, 4, 5) (by norm_num), N_nonmono m (7, 4, 5) (by norm_num), N_nonmono m (8, 4, 5) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (5, 4, 5), N_nonmono m (6, 4, 5), N_nonmono m (7, 4, 5), N_nonmono m (8, 4, 5)]
   norm_num [okw]
 
 theorem tr_s458 (m : ℕ) : N (m + 1) (4, 5, 8) = N m (3, 4, 5) + N m (4, 4, 5) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (5, 4, 5) (by norm_num), N_nonmono m (6, 4, 5) (by norm_num), N_nonmono m (7, 4, 5) (by norm_num), N_nonmono m (8, 4, 5) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (5, 4, 5), N_nonmono m (6, 4, 5), N_nonmono m (7, 4, 5), N_nonmono m (8, 4, 5)]
   norm_num [okw]
 
 theorem tr_s466 (m : ℕ) : N (m + 1) (4, 6, 6) = N m (0, 4, 6) + N m (1, 4, 6) + N m (2, 4, 6) + N m (3, 4, 6) + N m (4, 4, 6) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (5, 4, 6) (by norm_num), N_nonmono m (6, 4, 6) (by norm_num), N_nonmono m (7, 4, 6) (by norm_num), N_nonmono m (8, 4, 6) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (5, 4, 6), N_nonmono m (6, 4, 6), N_nonmono m (7, 4, 6), N_nonmono m (8, 4, 6)]
   norm_num [okw]
 
 theorem tr_s467 (m : ℕ) : N (m + 1) (4, 6, 7) = N m (1, 4, 6) + N m (3, 4, 6) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (5, 4, 6) (by norm_num), N_nonmono m (6, 4, 6) (by norm_num), N_nonmono m (7, 4, 6) (by norm_num), N_nonmono m (8, 4, 6) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (5, 4, 6), N_nonmono m (6, 4, 6), N_nonmono m (7, 4, 6), N_nonmono m (8, 4, 6)]
   norm_num [okw]
 
 theorem tr_s468 (m : ℕ) : N (m + 1) (4, 6, 8) = N m (2, 4, 6) + N m (4, 4, 6) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (5, 4, 6) (by norm_num), N_nonmono m (6, 4, 6) (by norm_num), N_nonmono m (7, 4, 6) (by norm_num), N_nonmono m (8, 4, 6) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (5, 4, 6), N_nonmono m (6, 4, 6), N_nonmono m (7, 4, 6), N_nonmono m (8, 4, 6)]
   norm_num [okw]
 
 theorem tr_s477 (m : ℕ) : N (m + 1) (4, 7, 7) = N m (0, 4, 7) + N m (1, 4, 7) + N m (2, 4, 7) + N m (3, 4, 7) + N m (4, 4, 7) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (5, 4, 7) (by norm_num), N_nonmono m (6, 4, 7) (by norm_num), N_nonmono m (7, 4, 7) (by norm_num), N_nonmono m (8, 4, 7) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (5, 4, 7), N_nonmono m (6, 4, 7), N_nonmono m (7, 4, 7), N_nonmono m (8, 4, 7)]
   norm_num [okw]
 
 theorem tr_s478 (m : ℕ) : N (m + 1) (4, 7, 8) = N m (1, 4, 7) + N m (4, 4, 7) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (5, 4, 7) (by norm_num), N_nonmono m (6, 4, 7) (by norm_num), N_nonmono m (7, 4, 7) (by norm_num), N_nonmono m (8, 4, 7) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (5, 4, 7), N_nonmono m (6, 4, 7), N_nonmono m (7, 4, 7), N_nonmono m (8, 4, 7)]
   norm_num [okw]
 
 theorem tr_s488 (m : ℕ) : N (m + 1) (4, 8, 8) = N m (0, 4, 8) + N m (1, 4, 8) + N m (2, 4, 8) + N m (3, 4, 8) + N m (4, 4, 8) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (5, 4, 8) (by norm_num), N_nonmono m (6, 4, 8) (by norm_num), N_nonmono m (7, 4, 8) (by norm_num), N_nonmono m (8, 4, 8) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (5, 4, 8), N_nonmono m (6, 4, 8), N_nonmono m (7, 4, 8), N_nonmono m (8, 4, 8)]
   norm_num [okw]
 
 theorem tr_s555 (m : ℕ) : N (m + 1) (5, 5, 5) = N m (0, 5, 5) + N m (1, 5, 5) + N m (2, 5, 5) + N m (3, 5, 5) + N m (4, 5, 5) + N m (5, 5, 5) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (6, 5, 5) (by norm_num), N_nonmono m (7, 5, 5) (by norm_num), N_nonmono m (8, 5, 5) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (6, 5, 5), N_nonmono m (7, 5, 5), N_nonmono m (8, 5, 5)]
   norm_num [okw]
 
 theorem tr_s556 (m : ℕ) : N (m + 1) (5, 5, 6) = N m (1, 5, 5) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (6, 5, 5) (by norm_num), N_nonmono m (7, 5, 5) (by norm_num), N_nonmono m (8, 5, 5) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (6, 5, 5), N_nonmono m (7, 5, 5), N_nonmono m (8, 5, 5)]
   norm_num [okw]
 
 theorem tr_s557 (m : ℕ) : N (m + 1) (5, 5, 7) = N m (2, 5, 5) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (6, 5, 5) (by norm_num), N_nonmono m (7, 5, 5) (by norm_num), N_nonmono m (8, 5, 5) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (6, 5, 5), N_nonmono m (7, 5, 5), N_nonmono m (8, 5, 5)]
   norm_num [okw]
 
 theorem tr_s558 (m : ℕ) : N (m + 1) (5, 5, 8) = N m (3, 5, 5) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (6, 5, 5) (by norm_num), N_nonmono m (7, 5, 5) (by norm_num), N_nonmono m (8, 5, 5) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (6, 5, 5), N_nonmono m (7, 5, 5), N_nonmono m (8, 5, 5)]
   norm_num [okw]
 
 theorem tr_s566 (m : ℕ) : N (m + 1) (5, 6, 6) = N m (0, 5, 6) + N m (1, 5, 6) + N m (2, 5, 6) + N m (3, 5, 6) + N m (4, 5, 6) + N m (5, 5, 6) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (6, 5, 6) (by norm_num), N_nonmono m (7, 5, 6) (by norm_num), N_nonmono m (8, 5, 6) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (6, 5, 6), N_nonmono m (7, 5, 6), N_nonmono m (8, 5, 6)]
   norm_num [okw]
 
 theorem tr_s567 (m : ℕ) : N (m + 1) (5, 6, 7) = N m (1, 5, 6) + N m (2, 5, 6) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (6, 5, 6) (by norm_num), N_nonmono m (7, 5, 6) (by norm_num), N_nonmono m (8, 5, 6) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (6, 5, 6), N_nonmono m (7, 5, 6), N_nonmono m (8, 5, 6)]
   norm_num [okw]
 
 theorem tr_s568 (m : ℕ) : N (m + 1) (5, 6, 8) = N m (2, 5, 6) + N m (3, 5, 6) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (6, 5, 6) (by norm_num), N_nonmono m (7, 5, 6) (by norm_num), N_nonmono m (8, 5, 6) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (6, 5, 6), N_nonmono m (7, 5, 6), N_nonmono m (8, 5, 6)]
   norm_num [okw]
 
 theorem tr_s577 (m : ℕ) : N (m + 1) (5, 7, 7) = N m (0, 5, 7) + N m (1, 5, 7) + N m (2, 5, 7) + N m (3, 5, 7) + N m (4, 5, 7) + N m (5, 5, 7) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (6, 5, 7) (by norm_num), N_nonmono m (7, 5, 7) (by norm_num), N_nonmono m (8, 5, 7) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (6, 5, 7), N_nonmono m (7, 5, 7), N_nonmono m (8, 5, 7)]
   norm_num [okw]
 
 theorem tr_s578 (m : ℕ) : N (m + 1) (5, 7, 8) = N m (1, 5, 7) + N m (3, 5, 7) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (6, 5, 7) (by norm_num), N_nonmono m (7, 5, 7) (by norm_num), N_nonmono m (8, 5, 7) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (6, 5, 7), N_nonmono m (7, 5, 7), N_nonmono m (8, 5, 7)]
   norm_num [okw]
 
 theorem tr_s588 (m : ℕ) : N (m + 1) (5, 8, 8) = N m (0, 5, 8) + N m (1, 5, 8) + N m (2, 5, 8) + N m (3, 5, 8) + N m (4, 5, 8) + N m (5, 5, 8) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (6, 5, 8) (by norm_num), N_nonmono m (7, 5, 8) (by norm_num), N_nonmono m (8, 5, 8) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (6, 5, 8), N_nonmono m (7, 5, 8), N_nonmono m (8, 5, 8)]
   norm_num [okw]
 
 theorem tr_s666 (m : ℕ) : N (m + 1) (6, 6, 6) = N m (0, 6, 6) + N m (1, 6, 6) + N m (2, 6, 6) + N m (3, 6, 6) + N m (4, 6, 6) + N m (5, 6, 6) + N m (6, 6, 6) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (7, 6, 6) (by norm_num), N_nonmono m (8, 6, 6) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (7, 6, 6), N_nonmono m (8, 6, 6)]
   norm_num [okw]
 
 theorem tr_s667 (m : ℕ) : N (m + 1) (6, 6, 7) = N m (1, 6, 6) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (7, 6, 6) (by norm_num), N_nonmono m (8, 6, 6) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (7, 6, 6), N_nonmono m (8, 6, 6)]
   norm_num [okw]
 
 theorem tr_s668 (m : ℕ) : N (m + 1) (6, 6, 8) = N m (2, 6, 6) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (7, 6, 6) (by norm_num), N_nonmono m (8, 6, 6) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (7, 6, 6), N_nonmono m (8, 6, 6)]
   norm_num [okw]
 
 theorem tr_s677 (m : ℕ) : N (m + 1) (6, 7, 7) = N m (0, 6, 7) + N m (1, 6, 7) + N m (2, 6, 7) + N m (3, 6, 7) + N m (4, 6, 7) + N m (5, 6, 7) + N m (6, 6, 7) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (7, 6, 7) (by norm_num), N_nonmono m (8, 6, 7) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (7, 6, 7), N_nonmono m (8, 6, 7)]
   norm_num [okw]
 
 theorem tr_s678 (m : ℕ) : N (m + 1) (6, 7, 8) = N m (1, 6, 7) + N m (2, 6, 7) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (7, 6, 7) (by norm_num), N_nonmono m (8, 6, 7) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (7, 6, 7), N_nonmono m (8, 6, 7)]
   norm_num [okw]
 
 theorem tr_s688 (m : ℕ) : N (m + 1) (6, 8, 8) = N m (0, 6, 8) + N m (1, 6, 8) + N m (2, 6, 8) + N m (3, 6, 8) + N m (4, 6, 8) + N m (5, 6, 8) + N m (6, 6, 8) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (7, 6, 8) (by norm_num), N_nonmono m (8, 6, 8) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (7, 6, 8), N_nonmono m (8, 6, 8)]
   norm_num [okw]
 
 theorem tr_s777 (m : ℕ) : N (m + 1) (7, 7, 7) = N m (0, 7, 7) + N m (1, 7, 7) + N m (2, 7, 7) + N m (3, 7, 7) + N m (4, 7, 7) + N m (5, 7, 7) + N m (6, 7, 7) + N m (7, 7, 7) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (8, 7, 7) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (8, 7, 7)]
   norm_num [okw]
 
 theorem tr_s778 (m : ℕ) : N (m + 1) (7, 7, 8) = N m (1, 7, 7) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (8, 7, 7) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (8, 7, 7)]
   norm_num [okw]
 
 theorem tr_s788 (m : ℕ) : N (m + 1) (7, 8, 8) = N m (0, 7, 8) + N m (1, 7, 8) + N m (2, 7, 8) + N m (3, 7, 8) + N m (4, 7, 8) + N m (5, 7, 8) + N m (6, 7, 8) + N m (7, 7, 8) := by
   rw [trans]
-  simp only [sum_range_succ, sum_range_zero, N_nonmono m (8, 7, 8) (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, N_nonmono m (8, 7, 8)]
   norm_num [okw]
 
 theorem tr_s888 (m : ℕ) : N (m + 1) (8, 8, 8) = N m (0, 8, 8) + N m (1, 8, 8) + N m (2, 8, 8) + N m (3, 8, 8) + N m (4, 8, 8) + N m (5, 8, 8) + N m (6, 8, 8) + N m (7, 8, 8) + N m (8, 8, 8) := by
@@ -6103,7 +6103,7 @@ theorem closed_all (m : ℕ) (hm : 8 ≤ m) :
 
 theorem a_explicit (m : ℕ) : a (m + 1) = N m (0, 0, 8) + N m (0, 1, 8) + N m (0, 2, 8) + N m (0, 3, 8) + N m (0, 4, 8) + N m (0, 5, 8) + N m (0, 6, 8) + N m (0, 7, 8) + N m (0, 8, 8) + N m (1, 1, 8) + N m (1, 2, 8) + N m (1, 3, 8) + N m (1, 4, 8) + N m (1, 5, 8) + N m (1, 6, 8) + N m (1, 7, 8) + N m (1, 8, 8) + N m (2, 2, 8) + N m (2, 3, 8) + N m (2, 4, 8) + N m (2, 5, 8) + N m (2, 6, 8) + N m (2, 7, 8) + N m (2, 8, 8) + N m (3, 3, 8) + N m (3, 4, 8) + N m (3, 5, 8) + N m (3, 6, 8) + N m (3, 7, 8) + N m (3, 8, 8) + N m (4, 4, 8) + N m (4, 5, 8) + N m (4, 6, 8) + N m (4, 7, 8) + N m (4, 8, 8) + N m (5, 5, 8) + N m (5, 6, 8) + N m (5, 7, 8) + N m (5, 8, 8) + N m (6, 6, 8) + N m (6, 7, 8) + N m (6, 8, 8) + N m (7, 7, 8) + N m (7, 8, 8) + N m (8, 8, 8) := by
   rw [a_eq]
-  simp only [sum_product, sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 8) (by norm_num), N_nonmono m (2, 0, 8) (by norm_num), N_nonmono m (2, 1, 8) (by norm_num), N_nonmono m (3, 0, 8) (by norm_num), N_nonmono m (3, 1, 8) (by norm_num), N_nonmono m (3, 2, 8) (by norm_num), N_nonmono m (4, 0, 8) (by norm_num), N_nonmono m (4, 1, 8) (by norm_num), N_nonmono m (4, 2, 8) (by norm_num), N_nonmono m (4, 3, 8) (by norm_num), N_nonmono m (5, 0, 8) (by norm_num), N_nonmono m (5, 1, 8) (by norm_num), N_nonmono m (5, 2, 8) (by norm_num), N_nonmono m (5, 3, 8) (by norm_num), N_nonmono m (5, 4, 8) (by norm_num), N_nonmono m (6, 0, 8) (by norm_num), N_nonmono m (6, 1, 8) (by norm_num), N_nonmono m (6, 2, 8) (by norm_num), N_nonmono m (6, 3, 8) (by norm_num), N_nonmono m (6, 4, 8) (by norm_num), N_nonmono m (6, 5, 8) (by norm_num), N_nonmono m (7, 0, 8) (by norm_num), N_nonmono m (7, 1, 8) (by norm_num), N_nonmono m (7, 2, 8) (by norm_num), N_nonmono m (7, 3, 8) (by norm_num), N_nonmono m (7, 4, 8) (by norm_num), N_nonmono m (7, 5, 8) (by norm_num), N_nonmono m (7, 6, 8) (by norm_num), N_nonmono m (8, 0, 8) (by norm_num), N_nonmono m (8, 1, 8) (by norm_num), N_nonmono m (8, 2, 8) (by norm_num), N_nonmono m (8, 3, 8) (by norm_num), N_nonmono m (8, 4, 8) (by norm_num), N_nonmono m (8, 5, 8) (by norm_num), N_nonmono m (8, 6, 8) (by norm_num), N_nonmono m (8, 7, 8) (by norm_num)]
+  simp only [sum_product, sum_range_succ, sum_range_zero, N_nonmono m (1, 0, 8), N_nonmono m (2, 0, 8), N_nonmono m (2, 1, 8), N_nonmono m (3, 0, 8), N_nonmono m (3, 1, 8), N_nonmono m (3, 2, 8), N_nonmono m (4, 0, 8), N_nonmono m (4, 1, 8), N_nonmono m (4, 2, 8), N_nonmono m (4, 3, 8), N_nonmono m (5, 0, 8), N_nonmono m (5, 1, 8), N_nonmono m (5, 2, 8), N_nonmono m (5, 3, 8), N_nonmono m (5, 4, 8), N_nonmono m (6, 0, 8), N_nonmono m (6, 1, 8), N_nonmono m (6, 2, 8), N_nonmono m (6, 3, 8), N_nonmono m (6, 4, 8), N_nonmono m (6, 5, 8), N_nonmono m (7, 0, 8), N_nonmono m (7, 1, 8), N_nonmono m (7, 2, 8), N_nonmono m (7, 3, 8), N_nonmono m (7, 4, 8), N_nonmono m (7, 5, 8), N_nonmono m (7, 6, 8), N_nonmono m (8, 0, 8), N_nonmono m (8, 1, 8), N_nonmono m (8, 2, 8), N_nonmono m (8, 3, 8), N_nonmono m (8, 4, 8), N_nonmono m (8, 5, 8), N_nonmono m (8, 6, 8), N_nonmono m (8, 7, 8)]
   ring
 
 theorem a_poly (m : ℕ) (hm : 8 ≤ m) : (a (m + 1) : ℚ) = (-64 : ℚ) * 1 + ((65 : ℚ) / 3) * (m : ℚ) + (3 : ℚ) * (m : ℚ) ^ 2 + ((1 : ℚ) / 3) * (m : ℚ) ^ 3 := by

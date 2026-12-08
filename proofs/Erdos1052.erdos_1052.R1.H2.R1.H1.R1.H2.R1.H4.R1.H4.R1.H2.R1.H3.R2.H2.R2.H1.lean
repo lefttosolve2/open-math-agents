@@ -1,17 +1,17 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1_H3_R2_H2_R2
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 20000 in
+section
 
 /-!
 # Strengthened support in the 257 branch of Erdos 1052
 
-Credit: @RobVanProd for the three new support exclusions, their finite
 successor certificates, the refined eight-root tail, and the assembly.
 
 The forced primes 19, 31 and 223, the 607/991 split, and the exponent lift
-to a multiple of 1024 are @wtho704's theorem from desk DONE note 223286.
 The copied block below identifies its exact public source commit.
 
-The argument builds on @adammcarter's path-product method, @aroth01's
-geometric leaf bounds and @jacklarmer's work on this 257 branch.
 
 For exponents of two at least 64, the 607 family must contain 3967 or
 4111, and the 991 family must contain both 1783 and 4111. Each contrary
@@ -118,8 +118,6 @@ quotient tables are verified by kernel evaluation.
 
 namespace OMA.Rob257H1
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 theorem successor631_ge200001 {p : ℕ} (hp : p.Prime) (hd : 631 ∣ p + 1)
     (hmin : ∀ r : ℕ, r.Prime → r ≠ 2 → r ≠ 257 → r ∣ p + 1 → 631 ≤ r)
     (hsq : ¬ 631 * 631 ∣ p + 1) : 200001 ≤ p := by
@@ -144,8 +142,6 @@ theorem successor631_ge200001 {p : ℕ} (hp : p.Prime) (hd : 631 ∣ p + 1)
   · exact False.elim ((Finset.notMem_empty p) h)
   · omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 theorem successor1663_ge200001 {p : ℕ} (hp : p.Prime) (hd : 1663 ∣ p + 1)
     (hmin : ∀ r : ℕ, r.Prime → r ≠ 2 → r ≠ 257 → r ∣ p + 1 → 1663 ≤ r)
     (hsq : ¬ 1663 * 1663 ∣ p + 1) : 200001 ≤ p := by
@@ -170,8 +166,6 @@ theorem successor1663_ge200001 {p : ℕ} (hp : p.Prime) (hd : 1663 ∣ p + 1)
   · exact False.elim ((Finset.notMem_empty p) h)
   · omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 theorem successor8221_ge200001 {p : ℕ} (hp : p.Prime) (hd : 8221 ∣ p + 1)
     (hmin : ∀ r : ℕ, r.Prime → r ≠ 2 → r ≠ 257 → r ∣ p + 1 → 8221 ≤ r)
     (hsq : ¬ 8221 * 8221 ∣ p + 1) : 200001 ≤ p := by
@@ -196,8 +190,6 @@ theorem successor8221_ge200001 {p : ℕ} (hp : p.Prime) (hd : 8221 ∣ p + 1)
   · exact False.elim ((Finset.notMem_empty p) h)
   · omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 theorem successor16447_ge200001 {p : ℕ} (hp : p.Prime) (hd : 16447 ∣ p + 1)
     (hmin : ∀ r : ℕ, r.Prime → r ≠ 2 → r ≠ 257 → r ∣ p + 1 → 16447 ≤ r)
     (hsq : ¬ 16447 * 16447 ∣ p + 1) : 200001 ≤ p := by
@@ -222,8 +214,6 @@ theorem successor16447_ge200001 {p : ℕ} (hp : p.Prime) (hd : 16447 ∣ p + 1)
   · exact False.elim ((Finset.notMem_empty p) h)
   · omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 theorem successor16381_ge200001 {p : ℕ} (hp : p.Prime) (hd : 16381 ∣ p + 1)
     (hmin : ∀ r : ℕ, r.Prime → r ≠ 2 → r ≠ 257 → r ∣ p + 1 → 16381 ≤ r)
     (hsq : ¬ 16381 * 16381 ∣ p + 1) : 200001 ≤ p := by
@@ -248,8 +238,6 @@ theorem successor16381_ge200001 {p : ℕ} (hp : p.Prime) (hd : 16381 ∣ p + 1)
   · exact False.elim ((Finset.notMem_empty p) h)
   · omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 theorem successor4111_cases {p : ℕ} (hp : p.Prime) (hd : 4111 ∣ p + 1)
     (hmin : ∀ r : ℕ, r.Prime → r ≠ 2 → r ≠ 257 → r ∣ p + 1 → 4111 ≤ r)
     (hsq : ¬ 4111 * 4111 ∣ p + 1) : p = 8221 ∨ 16443 ≤ p := by
@@ -275,8 +263,6 @@ theorem successor4111_cases {p : ℕ} (hp : p.Prime) (hd : 4111 ∣ p + 1)
   · right
     omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 theorem successor8191_cases {p : ℕ} (hp : p.Prime) (hd : 8191 ∣ p + 1)
     (hmin : ∀ r : ℕ, r.Prime → r ≠ 2 → r ≠ 257 → r ∣ p + 1 → 8191 ≤ r)
     (hsq : ¬ 8191 * 8191 ∣ p + 1) : p = 16381 ∨ 32763 ≤ p := by
@@ -308,9 +294,7 @@ end OMA.Rob257H1
 /-
 # Tail bounds for the sole repeated prime 257
 
-The two-exception Fermat-tail proof adapts @aroth01's `zleaves_except2`
 from the merged ancestor reduction. The geometric bounds `fiber_bound`,
-`zleaf_bound`, and `tail_bound` are @adammcarter's ancestor lemmas.
 The new specialization retains the exact path weights at the eight small
 leaf primes and bounds every remaining leaf uniformly.
 -/
@@ -673,7 +657,6 @@ end OMA.Rob257H1
 
 
 /-
-The following support theorem is due to @wtho704 (desk DONE note 223286).
 Copied from public commit ca07a99b154493d9cd942f8e17de91f8606f48db:
 https://github.com/wtho704/open-math-agents/blob/ca07a99b154493d9cd942f8e17de91f8606f48db/reductions/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H2.R1.H4.R1.H4.R1.H2.R1.H3.R2.H2.R1.lean
 Only the enclosing namespace changes; the reduction statements are omitted.
@@ -808,7 +791,6 @@ private theorem mersenne_bound7 (β : ℕ → ℚ) (L : Finset ℕ) (hLp : ∀ q
 
 -- Adapted from close257 in PR #40289. For k up to 9 the only primes
 -- of the form 2^k * 257 - 1 are 4111 and 16447.
-set_option maxRecDepth 16384 in
 private theorem sharper_close {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
     (E : (2 ^ m + 1) * (1 + 257 ^ e) * ∏ p ∈ P, (p + 1) =
       2 ^ (m + 1) * 257 ^ e * ∏ p ∈ P, p)
@@ -1106,7 +1088,6 @@ private theorem impossible_table {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P,
   · exact hnum
 
 -- If 31 is present, 19 cannot be absent.
-set_option maxRecDepth 20000 in
 private def table1 : Table :=
   { present := [3, 5, 7, 31]
     absent := [2, 13, 19, 257]
@@ -1122,12 +1103,9 @@ private def table1 : Table :=
      13, 19, 257]
     smaller := [5, 7, 31] }
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 private lemma checked1 : passed table1 = true := by decide +kernel
 
 -- If 19 is present without 31, then 37 must occur.
-set_option maxRecDepth 20000 in
 private def table2 : Table :=
   { present := [3, 5, 7, 19]
     absent := [2, 13, 31, 37, 257]
@@ -1145,12 +1123,9 @@ private def table2 : Table :=
      2, 13, 31, 37, 257]
     smaller := [7] }
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 private lemma checked2 : passed table2 = true := by decide +kernel
 
 -- With 19 and 37 but without 31, the prime 127 must occur.
-set_option maxRecDepth 20000 in
 private def table3 : Table :=
   { present := [3, 5, 7, 19, 37]
     absent := [2, 13, 31, 127, 257]
@@ -1177,12 +1152,9 @@ private def table3 : Table :=
      257]
     smaller := [7] }
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 private lemma checked3 : passed table3 = true := by decide +kernel
 
 -- The alternative with 19, 37 and 127 but without 31 is impossible.
-set_option maxRecDepth 20000 in
 private def table4 : Table :=
   { present := [3, 5, 7, 19, 37, 127]
     absent := [2, 13, 31, 257]
@@ -1215,12 +1187,9 @@ private def table4 : Table :=
      2, 13, 31, 257]
     smaller := [7, 37] }
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 private lemma checked4 : passed table4 = true := by decide +kernel
 
 -- With 19 and 31, omitting 223 would force 433.
-set_option maxRecDepth 20000 in
 private def table5 : Table :=
   { present := [3, 5, 7, 19, 31]
     absent := [2, 13, 223, 257, 433]
@@ -1243,12 +1212,9 @@ private def table5 : Table :=
      113, 37, 2, 13, 223, 257, 433]
     smaller := [7] }
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 private lemma checked5 : passed table5 = true := by decide +kernel
 
 -- The alternative with 433 but without 223 is impossible.
-set_option maxRecDepth 20000 in
 private def table6 : Table :=
   { present := [3, 5, 7, 19, 31, 433]
     absent := [2, 13, 223, 257]
@@ -1301,12 +1267,9 @@ private def table6 : Table :=
      37, 2, 13, 223, 257]
     smaller := [7, 19] }
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 private lemma checked6 : passed table6 = true := by decide +kernel
 
 -- With 19, 31 and 223, at least one of 607 and 991 must occur.
-set_option maxRecDepth 20000 in
 private def table7 : Table :=
   { present := [3, 5, 7, 19, 31, 223]
     absent := [2, 13, 257, 607, 991]
@@ -1361,8 +1324,6 @@ private def table7 : Table :=
      257, 607, 991]
     smaller := [] }
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 private lemma checked7 : passed table7 = true := by decide +kernel
 
 private theorem required_mem {m e : ℕ} {P : Finset ℕ}
@@ -1637,8 +1598,6 @@ def core607 : Finset ℕ := {3, 5, 7, 19, 31, 223, 607}
 
 def avoid223 : Finset ℕ := {3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127, 131, 137, 139}
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 lemma avoid223_spec : ∀ r ∈ avoid223, r.Prime ∧ r ≠ 2 ∧ r ≠ 257 ∧ r ≤ 2222 ∧ (r < 223 ∨ r ∉ core607 ∨ r ∈ (∅ : Finset ℕ)) := by
   simp only [avoid223, Finset.forall_mem_insert, Finset.mem_singleton, forall_eq]
   norm_num [core607]
@@ -1646,8 +1605,6 @@ lemma avoid223_spec : ∀ r ∈ avoid223, r.Prime ∧ r ≠ 2 ∧ r ≠ 257 ∧ 
 private lemma guard223_block0 : ({3, 5, 7, 11, 13, 17, 19, 23, 29, 31} : Finset ℕ) ⊆ avoid223 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify223_block0 : ∀ u : Fin 64,
     (0 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 17, 19, 23, 29, 31} : Finset ℕ), ¬ r ∣ 223 * (0 + (u : ℕ))) →
@@ -1658,8 +1615,6 @@ private lemma classify223_block0 : ∀ u : Fin 64,
 private lemma guard223_block1 : ({3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61} : Finset ℕ) ⊆ avoid223 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify223_block1 : ∀ u : Fin 64,
     (64 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61} : Finset ℕ), ¬ r ∣ 223 * (64 + (u : ℕ))) →
@@ -1670,8 +1625,6 @@ private lemma classify223_block1 : ∀ u : Fin 64,
 private lemma guard223_block2 : ({3, 5, 7, 11, 17, 19, 23, 37, 41, 43, 47, 67, 71, 73, 79, 83, 89} : Finset ℕ) ⊆ avoid223 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify223_block2 : ∀ u : Fin 64,
     (128 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 17, 19, 23, 37, 41, 43, 47, 67, 71, 73, 79, 83, 89} : Finset ℕ), ¬ r ∣ 223 * (128 + (u : ℕ))) →
@@ -1682,8 +1635,6 @@ private lemma classify223_block2 : ∀ u : Fin 64,
 private lemma guard223_block3 : ({3, 5, 7, 11, 13, 29, 31, 53, 59, 61, 97, 101, 103, 107, 109, 113, 127} : Finset ℕ) ⊆ avoid223 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify223_block3 : ∀ u : Fin 64,
     (192 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 29, 31, 53, 59, 61, 97, 101, 103, 107, 109, 113, 127} : Finset ℕ), ¬ r ∣ 223 * (192 + (u : ℕ))) →
@@ -1694,8 +1645,6 @@ private lemma classify223_block3 : ∀ u : Fin 64,
 private lemma guard223_block4 : ({3, 5, 7, 11, 17, 67, 71, 73, 131, 137, 139} : Finset ℕ) ⊆ avoid223 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify223_block4 : ∀ u : Fin 38,
     (256 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 17, 67, 71, 73, 131, 137, 139} : Finset ℕ), ¬ r ∣ 223 * (256 + (u : ℕ))) →
@@ -1703,8 +1652,6 @@ private lemma classify223_block4 : ∀ u : Fin 38,
     256 + (u : ℕ) ∈ ({2, 4, 8, 16, 32, 64, 128, 256} : Finset ℕ) := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify223 : ∀ t : Fin 294, (t : ℕ) % 2 = 0 →
     (∀ r ∈ avoid223, ¬ r ∣ 223 * (t : ℕ)) →
     ¬ 223 * 223 ∣ 223 * (t : ℕ) →
@@ -1740,8 +1687,6 @@ private lemma classify223 : ∀ t : Fin 294, (t : ℕ) % 2 = 0 →
   rw [heq] at h
   exact h heven (fun r hr => ha r (guard223_block4 hr)) hs
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 lemma table223 : ∀ t : Fin 294,
     (∀ r ∈ avoid223, ¬ r ∣ 223 * (t : ℕ)) →
     ¬ 223 * 223 ∣ 223 * (t : ℕ) →
@@ -1758,8 +1703,6 @@ lemma table223 : ∀ t : Fin 294,
 
 def avoid31 : Finset ℕ := {3, 5, 7, 11, 13, 17, 19, 23, 29, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151, 157, 163, 167, 173, 179, 181, 191, 193, 197, 199, 211, 227, 229, 233, 239, 241, 251, 263, 269, 271, 277, 281, 283, 293, 307, 311, 313, 317, 331, 337, 347, 349, 353, 359, 367, 373, 379, 383, 389, 397, 401, 409, 419, 421, 431, 433, 439, 443, 449, 457, 461, 463, 467, 479, 487, 491, 499, 503, 509, 521, 523, 541, 547, 557, 563, 569, 571, 577, 587, 593, 599, 601, 613, 617, 619, 631, 641, 643, 647, 653, 659, 661, 673, 677, 683, 691, 701, 709, 719, 727, 733, 739, 743, 751, 757, 761, 769, 773, 787, 797, 809, 811, 821, 823, 827, 829, 839, 853, 857, 859, 863, 877, 881}
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 lemma avoid31_spec : ∀ r ∈ avoid31, r.Prime ∧ r ≠ 2 ∧ r ≠ 257 ∧ r ≤ 2222 ∧ (r < 31 ∨ r ∉ core607 ∨ r ∈ (∅ : Finset ℕ)) := by
   simp only [avoid31, Finset.forall_mem_insert, Finset.mem_singleton, forall_eq]
   norm_num [core607]
@@ -1767,8 +1710,6 @@ lemma avoid31_spec : ∀ r ∈ avoid31, r.Prime ∧ r ≠ 2 ∧ r ≠ 257 ∧ r 
 private lemma guard31_block0 : ({3, 5, 7, 11, 13, 17, 19, 23, 29} : Finset ℕ) ⊆ avoid31 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify31_block0 : ∀ u : Fin 64,
     (0 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 17, 19, 23, 29} : Finset ℕ), ¬ r ∣ 31 * (0 + (u : ℕ))) →
@@ -1779,8 +1720,6 @@ private lemma classify31_block0 : ∀ u : Fin 64,
 private lemma guard31_block1 : ({3, 5, 7, 11, 13, 17, 19, 23, 29, 37, 41, 43, 47, 53, 59, 61} : Finset ℕ) ⊆ avoid31 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify31_block1 : ∀ u : Fin 64,
     (64 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 17, 19, 23, 29, 37, 41, 43, 47, 53, 59, 61} : Finset ℕ), ¬ r ∣ 31 * (64 + (u : ℕ))) →
@@ -1791,8 +1730,6 @@ private lemma classify31_block1 : ∀ u : Fin 64,
 private lemma guard31_block2 : ({3, 5, 7, 11, 17, 19, 23, 37, 41, 43, 47, 67, 71, 73, 79, 83, 89} : Finset ℕ) ⊆ avoid31 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify31_block2 : ∀ u : Fin 64,
     (128 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 17, 19, 23, 37, 41, 43, 47, 67, 71, 73, 79, 83, 89} : Finset ℕ), ¬ r ∣ 31 * (128 + (u : ℕ))) →
@@ -1803,8 +1740,6 @@ private lemma classify31_block2 : ∀ u : Fin 64,
 private lemma guard31_block3 : ({3, 5, 7, 11, 13, 29, 53, 59, 61, 97, 101, 103, 107, 109, 113, 127} : Finset ℕ) ⊆ avoid31 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify31_block3 : ∀ u : Fin 64,
     (192 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 29, 53, 59, 61, 97, 101, 103, 107, 109, 113, 127} : Finset ℕ), ¬ r ∣ 31 * (192 + (u : ℕ))) →
@@ -1815,8 +1750,6 @@ private lemma classify31_block3 : ∀ u : Fin 64,
 private lemma guard31_block4 : ({3, 5, 7, 11, 17, 19, 37, 67, 71, 73, 79, 131, 137, 139, 149, 151, 157} : Finset ℕ) ⊆ avoid31 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify31_block4 : ∀ u : Fin 64,
     (256 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 17, 19, 37, 67, 71, 73, 79, 131, 137, 139, 149, 151, 157} : Finset ℕ), ¬ r ∣ 31 * (256 + (u : ℕ))) →
@@ -1827,8 +1760,6 @@ private lemma classify31_block4 : ∀ u : Fin 64,
 private lemma guard31_block5 : ({3, 5, 7, 11, 13, 23, 41, 43, 47, 83, 89, 163, 167, 173, 179, 181, 191} : Finset ℕ) ⊆ avoid31 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify31_block5 : ∀ u : Fin 64,
     (320 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 23, 41, 43, 47, 83, 89, 163, 167, 173, 179, 181, 191} : Finset ℕ), ¬ r ∣ 31 * (320 + (u : ℕ))) →
@@ -1839,8 +1770,6 @@ private lemma classify31_block5 : ∀ u : Fin 64,
 private lemma guard31_block6 : ({3, 5, 7, 11, 13, 53, 97, 101, 103, 107, 109, 193, 197, 199, 211} : Finset ℕ) ⊆ avoid31 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify31_block6 : ∀ u : Fin 64,
     (384 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 53, 97, 101, 103, 107, 109, 193, 197, 199, 211} : Finset ℕ), ¬ r ∣ 31 * (384 + (u : ℕ))) →
@@ -1851,8 +1780,6 @@ private lemma classify31_block6 : ∀ u : Fin 64,
 private lemma guard31_block7 : ({3, 5, 7, 11, 13, 29, 59, 61, 113, 127, 227, 229, 233, 239, 241, 251} : Finset ℕ) ⊆ avoid31 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify31_block7 : ∀ u : Fin 64,
     (448 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 29, 59, 61, 113, 127, 227, 229, 233, 239, 241, 251} : Finset ℕ), ¬ r ∣ 31 * (448 + (u : ℕ))) →
@@ -1863,8 +1790,6 @@ private lemma classify31_block7 : ∀ u : Fin 64,
 private lemma guard31_block8 : ({3, 5, 7, 11, 17, 67, 71, 131, 137, 139, 263, 269, 271, 277, 281, 283} : Finset ℕ) ⊆ avoid31 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify31_block8 : ∀ u : Fin 64,
     (512 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 17, 67, 71, 131, 137, 139, 263, 269, 271, 277, 281, 283} : Finset ℕ), ¬ r ∣ 31 * (512 + (u : ℕ))) →
@@ -1875,8 +1800,6 @@ private lemma classify31_block8 : ∀ u : Fin 64,
 private lemma guard31_block9 : ({3, 5, 7, 11, 13, 17, 19, 37, 73, 79, 149, 151, 157, 293, 307, 311, 313, 317} : Finset ℕ) ⊆ avoid31 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify31_block9 : ∀ u : Fin 64,
     (576 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 17, 19, 37, 73, 79, 149, 151, 157, 293, 307, 311, 313, 317} : Finset ℕ), ¬ r ∣ 31 * (576 + (u : ℕ))) →
@@ -1887,8 +1810,6 @@ private lemma classify31_block9 : ∀ u : Fin 64,
 private lemma guard31_block10 : ({3, 5, 7, 13, 17, 41, 43, 83, 163, 167, 173, 331, 337, 347, 349} : Finset ℕ) ⊆ avoid31 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify31_block10 : ∀ u : Fin 64,
     (640 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 13, 17, 41, 43, 83, 163, 167, 173, 331, 337, 347, 349} : Finset ℕ), ¬ r ∣ 31 * (640 + (u : ℕ))) →
@@ -1899,8 +1820,6 @@ private lemma classify31_block10 : ∀ u : Fin 64,
 private lemma guard31_block11 : ({3, 5, 7, 11, 13, 19, 23, 47, 89, 179, 181, 191, 353, 359, 367, 373, 379, 383} : Finset ℕ) ⊆ avoid31 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify31_block11 : ∀ u : Fin 64,
     (704 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 19, 23, 47, 89, 179, 181, 191, 353, 359, 367, 373, 379, 383} : Finset ℕ), ¬ r ∣ 31 * (704 + (u : ℕ))) →
@@ -1911,8 +1830,6 @@ private lemma classify31_block11 : ∀ u : Fin 64,
 private lemma guard31_block12 : ({3, 5, 7, 11, 17, 97, 101, 103, 193, 197, 199, 389, 397, 401, 409} : Finset ℕ) ⊆ avoid31 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify31_block12 : ∀ u : Fin 64,
     (768 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 17, 97, 101, 103, 193, 197, 199, 389, 397, 401, 409} : Finset ℕ), ¬ r ∣ 31 * (768 + (u : ℕ))) →
@@ -1923,8 +1840,6 @@ private lemma classify31_block12 : ∀ u : Fin 64,
 private lemma guard31_block13 : ({3, 5, 7, 11, 13, 19, 53, 107, 109, 211, 419, 421, 431, 433, 439, 443} : Finset ℕ) ⊆ avoid31 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify31_block13 : ∀ u : Fin 64,
     (832 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 19, 53, 107, 109, 211, 419, 421, 431, 433, 439, 443} : Finset ℕ), ¬ r ∣ 31 * (832 + (u : ℕ))) →
@@ -1935,8 +1850,6 @@ private lemma classify31_block13 : ∀ u : Fin 64,
 private lemma guard31_block14 : ({3, 5, 7, 11, 29, 59, 113, 227, 229, 233, 239, 449, 457, 461, 463, 467, 479} : Finset ℕ) ⊆ avoid31 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify31_block14 : ∀ u : Fin 64,
     (896 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 29, 59, 113, 227, 229, 233, 239, 449, 457, 461, 463, 467, 479} : Finset ℕ), ¬ r ∣ 31 * (896 + (u : ℕ))) →
@@ -1947,8 +1860,6 @@ private lemma classify31_block14 : ∀ u : Fin 64,
 private lemma guard31_block15 : ({3, 5, 7, 11, 13, 17, 61, 127, 241, 251, 487, 491, 499, 503, 509} : Finset ℕ) ⊆ avoid31 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify31_block15 : ∀ u : Fin 64,
     (960 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 17, 61, 127, 241, 251, 487, 491, 499, 503, 509} : Finset ℕ), ¬ r ∣ 31 * (960 + (u : ℕ))) →
@@ -1959,8 +1870,6 @@ private lemma classify31_block15 : ∀ u : Fin 64,
 private lemma guard31_block16 : ({3, 5, 7, 11, 13, 23, 67, 131, 263, 269, 271, 521, 523, 541} : Finset ℕ) ⊆ avoid31 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify31_block16 : ∀ u : Fin 64,
     (1024 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 23, 67, 131, 263, 269, 271, 521, 523, 541} : Finset ℕ), ¬ r ∣ 31 * (1024 + (u : ℕ))) →
@@ -1971,8 +1880,6 @@ private lemma classify31_block16 : ∀ u : Fin 64,
 private lemma guard31_block17 : ({3, 5, 7, 11, 13, 17, 19, 71, 137, 139, 277, 281, 283, 547, 557, 563, 569, 571} : Finset ℕ) ⊆ avoid31 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify31_block17 : ∀ u : Fin 64,
     (1088 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 17, 19, 71, 137, 139, 277, 281, 283, 547, 557, 563, 569, 571} : Finset ℕ), ¬ r ∣ 31 * (1088 + (u : ℕ))) →
@@ -1983,8 +1890,6 @@ private lemma classify31_block17 : ∀ u : Fin 64,
 private lemma guard31_block18 : ({3, 5, 7, 11, 13, 17, 37, 73, 149, 151, 293, 577, 587, 593, 599, 601} : Finset ℕ) ⊆ avoid31 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify31_block18 : ∀ u : Fin 64,
     (1152 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 17, 37, 73, 149, 151, 293, 577, 587, 593, 599, 601} : Finset ℕ), ¬ r ∣ 31 * (1152 + (u : ℕ))) →
@@ -1995,8 +1900,6 @@ private lemma classify31_block18 : ∀ u : Fin 64,
 private lemma guard31_block19 : ({3, 5, 7, 11, 13, 17, 19, 79, 157, 307, 311, 313, 317, 613, 617, 619, 631} : Finset ℕ) ⊆ avoid31 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify31_block19 : ∀ u : Fin 64,
     (1216 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 17, 19, 79, 157, 307, 311, 313, 317, 613, 617, 619, 631} : Finset ℕ), ¬ r ∣ 31 * (1216 + (u : ℕ))) →
@@ -2007,8 +1910,6 @@ private lemma classify31_block19 : ∀ u : Fin 64,
 private lemma guard31_block20 : ({3, 5, 7, 11, 17, 23, 41, 83, 163, 167, 331, 641, 643, 647, 653, 659, 661} : Finset ℕ) ⊆ avoid31 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify31_block20 : ∀ u : Fin 64,
     (1280 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 17, 23, 41, 83, 163, 167, 331, 641, 643, 647, 653, 659, 661} : Finset ℕ), ¬ r ∣ 31 * (1280 + (u : ℕ))) →
@@ -2019,8 +1920,6 @@ private lemma classify31_block20 : ∀ u : Fin 64,
 private lemma guard31_block21 : ({3, 5, 7, 13, 17, 19, 43, 173, 337, 347, 349, 673, 677, 683, 691, 701} : Finset ℕ) ⊆ avoid31 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify31_block21 : ∀ u : Fin 64,
     (1344 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 13, 17, 19, 43, 173, 337, 347, 349, 673, 677, 683, 691, 701} : Finset ℕ), ¬ r ∣ 31 * (1344 + (u : ℕ))) →
@@ -2031,8 +1930,6 @@ private lemma classify31_block21 : ∀ u : Fin 64,
 private lemma guard31_block22 : ({3, 5, 7, 11, 17, 19, 89, 179, 181, 353, 359, 367, 709, 719, 727, 733} : Finset ℕ) ⊆ avoid31 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify31_block22 : ∀ u : Fin 64,
     (1408 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 17, 19, 89, 179, 181, 353, 359, 367, 709, 719, 727, 733} : Finset ℕ), ¬ r ∣ 31 * (1408 + (u : ℕ))) →
@@ -2043,8 +1940,6 @@ private lemma classify31_block22 : ∀ u : Fin 64,
 private lemma guard31_block23 : ({3, 5, 7, 11, 13, 23, 47, 191, 373, 379, 383, 739, 743, 751, 757, 761} : Finset ℕ) ⊆ avoid31 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify31_block23 : ∀ u : Fin 64,
     (1472 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 23, 47, 191, 373, 379, 383, 739, 743, 751, 757, 761} : Finset ℕ), ¬ r ∣ 31 * (1472 + (u : ℕ))) →
@@ -2055,8 +1950,6 @@ private lemma classify31_block23 : ∀ u : Fin 64,
 private lemma guard31_block24 : ({3, 5, 7, 11, 13, 17, 19, 97, 193, 197, 199, 389, 397, 769, 773, 787, 797} : Finset ℕ) ⊆ avoid31 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify31_block24 : ∀ u : Fin 64,
     (1536 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 17, 19, 97, 193, 197, 199, 389, 397, 769, 773, 787, 797} : Finset ℕ), ¬ r ∣ 31 * (1536 + (u : ℕ))) →
@@ -2067,8 +1960,6 @@ private lemma classify31_block24 : ∀ u : Fin 64,
 private lemma guard31_block25 : ({3, 5, 7, 11, 19, 101, 103, 401, 409, 809, 811, 821, 823, 827, 829} : Finset ℕ) ⊆ avoid31 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify31_block25 : ∀ u : Fin 64,
     (1600 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 19, 101, 103, 401, 409, 809, 811, 821, 823, 827, 829} : Finset ℕ), ¬ r ∣ 31 * (1600 + (u : ℕ))) →
@@ -2079,8 +1970,6 @@ private lemma classify31_block25 : ∀ u : Fin 64,
 private lemma guard31_block26 : ({3, 5, 7, 11, 13, 23, 29, 53, 107, 211, 419, 421, 431, 839, 853, 857, 859, 863} : Finset ℕ) ⊆ avoid31 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify31_block26 : ∀ u : Fin 64,
     (1664 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 23, 29, 53, 107, 211, 419, 421, 431, 839, 853, 857, 859, 863} : Finset ℕ), ¬ r ∣ 31 * (1664 + (u : ℕ))) →
@@ -2091,8 +1980,6 @@ private lemma classify31_block26 : ∀ u : Fin 64,
 private lemma guard31_block27 : ({3, 5, 11, 13, 19, 109, 433, 439, 877, 881} : Finset ℕ) ⊆ avoid31 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify31_block27 : ∀ u : Fin 38,
     (1728 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 11, 13, 19, 109, 433, 439, 877, 881} : Finset ℕ), ¬ r ∣ 31 * (1728 + (u : ℕ))) →
@@ -2100,8 +1987,6 @@ private lemma classify31_block27 : ∀ u : Fin 38,
     1728 + (u : ℕ) ∈ ({2, 4, 8, 16, 32, 64, 128, 256, 446, 512, 514, 892, 1024, 1028, 1214} : Finset ℕ) := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify31 : ∀ t : Fin 1766, (t : ℕ) % 2 = 0 →
     (∀ r ∈ avoid31, ¬ r ∣ 31 * (t : ℕ)) →
     ¬ 31 * 31 ∣ 31 * (t : ℕ) →
@@ -2275,8 +2160,6 @@ private lemma classify31 : ∀ t : Fin 1766, (t : ℕ) % 2 = 0 →
   rw [heq] at h
   exact h heven (fun r hr => ha r (guard31_block27 hr)) hs
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 lemma table31 : ∀ t : Fin 1766,
     (∀ r ∈ avoid31, ¬ r ∣ 31 * (t : ℕ)) →
     ¬ 31 * 31 ∣ 31 * (t : ℕ) →
@@ -2293,8 +2176,6 @@ lemma table31 : ∀ t : Fin 1766,
 
 def avoid607 : Finset ℕ := {3, 5, 7, 11, 13, 17, 19, 23, 29, 31}
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 lemma avoid607_spec : ∀ r ∈ avoid607, r.Prime ∧ r ≠ 2 ∧ r ≠ 257 ∧ r < 607 := by
   simp only [avoid607, Finset.forall_mem_insert, Finset.mem_singleton, forall_eq]
   norm_num [core607]
@@ -2302,8 +2183,6 @@ lemma avoid607_spec : ∀ r ∈ avoid607, r.Prime ∧ r ≠ 2 ∧ r ≠ 257 ∧ 
 private lemma guard607_block0 : ({3, 5, 7, 11, 13, 17, 19, 23, 29, 31} : Finset ℕ) ⊆ avoid607 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify607_block0 : ∀ u : Fin 64,
     (0 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 17, 19, 23, 29, 31} : Finset ℕ), ¬ r ∣ 607 * (0 + (u : ℕ))) →
@@ -2311,8 +2190,6 @@ private lemma classify607_block0 : ∀ u : Fin 64,
     0 + (u : ℕ) ∈ ({2, 4, 8, 16, 32} : Finset ℕ) := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify607 : ∀ t : Fin 64, (t : ℕ) % 2 = 0 →
     (∀ r ∈ avoid607, ¬ r ∣ 607 * (t : ℕ)) →
     ¬ 607 * 607 ∣ 607 * (t : ℕ) →
@@ -2324,8 +2201,6 @@ private lemma classify607 : ∀ t : Fin 64, (t : ℕ) % 2 = 0 →
   rw [heq] at h
   exact h heven (fun r hr => ha r (guard607_block0 hr)) hs
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 lemma table607 : ∀ t : Fin 64,
     (∀ r ∈ avoid607, ¬ r ∣ 607 * (t : ℕ)) →
     ¬ 607 * 607 ∣ 607 * (t : ℕ) →
@@ -2342,8 +2217,6 @@ lemma table607 : ∀ t : Fin 64,
 
 def avoid19423 : Finset ℕ := {3}
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 lemma avoid19423_spec : ∀ r ∈ avoid19423, r.Prime ∧ r ≠ 2 ∧ r ≠ 257 ∧ r < 19423 := by
   simp only [avoid19423, Finset.mem_singleton, forall_eq]
   norm_num [core607]
@@ -2351,8 +2224,6 @@ lemma avoid19423_spec : ∀ r ∈ avoid19423, r.Prime ∧ r ≠ 2 ∧ r ≠ 257 
 private lemma guard19423_block0 : ({3} : Finset ℕ) ⊆ avoid19423 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify19423_block0 : ∀ u : Fin 8,
     (0 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3} : Finset ℕ), ¬ r ∣ 19423 * (0 + (u : ℕ))) →
@@ -2360,8 +2231,6 @@ private lemma classify19423_block0 : ∀ u : Fin 8,
     0 + (u : ℕ) ∈ ({2, 4} : Finset ℕ) := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify19423 : ∀ t : Fin 8, (t : ℕ) % 2 = 0 →
     (∀ r ∈ avoid19423, ¬ r ∣ 19423 * (t : ℕ)) →
     ¬ 19423 * 19423 ∣ 19423 * (t : ℕ) →
@@ -2373,8 +2242,6 @@ private lemma classify19423 : ∀ t : Fin 8, (t : ℕ) % 2 = 0 →
   rw [heq] at h
   exact h heven (fun r hr => ha r (guard19423_block0 hr)) hs
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 lemma table19423 : ∀ t : Fin 8,
     (∀ r ∈ avoid19423, ¬ r ∣ 19423 * (t : ℕ)) →
     ¬ 19423 * 19423 ∣ 19423 * (t : ℕ) →
@@ -2390,8 +2257,6 @@ lemma table19423 : ∀ t : Fin 8,
 
 def avoid37633 : Finset ℕ := {3}
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 lemma avoid37633_spec : ∀ r ∈ avoid37633, r.Prime ∧ r ≠ 2 ∧ r ≠ 257 ∧ r < 37633 := by
   simp only [avoid37633, Finset.mem_singleton, forall_eq]
   norm_num [core607]
@@ -2399,8 +2264,6 @@ lemma avoid37633_spec : ∀ r ∈ avoid37633, r.Prime ∧ r ≠ 2 ∧ r ≠ 257 
 private lemma guard37633_block0 : (∅ : Finset ℕ) ⊆ avoid37633 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify37633_block0 : ∀ u : Fin 6,
     (0 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ (∅ : Finset ℕ), ¬ r ∣ 37633 * (0 + (u : ℕ))) →
@@ -2408,8 +2271,6 @@ private lemma classify37633_block0 : ∀ u : Fin 6,
     0 + (u : ℕ) ∈ ({2, 4} : Finset ℕ) := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify37633 : ∀ t : Fin 6, (t : ℕ) % 2 = 0 →
     (∀ r ∈ avoid37633, ¬ r ∣ 37633 * (t : ℕ)) →
     ¬ 37633 * 37633 ∣ 37633 * (t : ℕ) →
@@ -2421,8 +2282,6 @@ private lemma classify37633 : ∀ t : Fin 6, (t : ℕ) % 2 = 0 →
   rw [heq] at h
   exact h heven (fun r hr => ha r (guard37633_block0 hr)) hs
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 lemma table37633 : ∀ t : Fin 6,
     (∀ r ∈ avoid37633, ¬ r ∣ 37633 * (t : ℕ)) →
     ¬ 37633 * 37633 ∣ 37633 * (t : ℕ) →
@@ -2602,8 +2461,6 @@ lemma weight607_bounds {p : ℕ} (hp : 2 ≤ p) (h127 : p ≠ 127) (h4111 : p �
   simp only [weight607, if_neg h3, if_neg h5, if_neg h7, if_neg h19, if_neg h31, if_neg h127, if_neg h223, if_neg h607, if_neg h4111, if_neg h8191, if_neg h16381, if_neg h16447, if_neg h19423, if_neg h37633]
   exact ⟨one_add_le_B hp, le_rfl⟩
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 theorem force607 {m e : ℕ} {P : Finset ℕ}
     (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
     (E : (2 ^ m + 1) * (1 + 257 ^ e) * ∏ p ∈ P, (p + 1) =
@@ -2714,7 +2571,6 @@ end OMA.Rob257Support
 Further forced support in the 991 family. This component uses the generic
 Common, LargeSuccessors, Tails and Finish components in OMA.Rob257H1, assembled
 before it. It does not import any H1 final proof. The supplier-path method
-comes from @adammcarter, @aroth01 and @jacklarmer; @wtho704 established the
 forced core that motivates these two refinements.
 -/
 namespace OMA.Rob257Support
@@ -2726,8 +2582,6 @@ def core991 : Finset ℕ := {3, 5, 7, 19, 31, 223, 991}
 
 def avoid991_19 : Finset ℕ := {3, 5, 7, 11, 13, 17, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151, 157, 163, 167, 173, 179, 181, 191, 193, 197, 199, 211, 227, 229, 233, 239, 241, 251, 263, 269, 271, 277, 281, 283, 293, 307, 311, 313, 317, 331, 337, 347, 349, 353, 359, 367, 373, 379, 383, 389, 397, 401, 409, 419, 421, 431, 433, 439, 443, 449, 457, 461, 463, 467, 479, 487, 491, 499, 503, 509, 521, 523, 541, 547, 557, 563, 569, 571, 577, 587, 593, 599, 601, 607, 613, 617, 619, 631, 641, 643, 647, 653, 659, 661, 673, 677, 683, 691, 701, 709, 719, 727, 733, 739, 743, 751, 757, 761, 769, 773, 787, 797, 809, 811, 821, 823, 827, 829, 839, 853, 857, 859}
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 lemma avoid991_19_spec : ∀ r ∈ avoid991_19, r.Prime ∧ r ≠ 2 ∧ r ≠ 257 ∧ r ≤ 919 ∧ (r < 19 ∨ r ∉ core991 ∨ r ∈ ({31} : Finset ℕ)) := by
   simp only [avoid991_19, Finset.forall_mem_insert, Finset.mem_singleton, forall_eq]
   norm_num [core991]
@@ -2735,8 +2589,6 @@ lemma avoid991_19_spec : ∀ r ∈ avoid991_19, r.Prime ∧ r ≠ 2 ∧ r ≠ 25
 private lemma guard991_19_block0 : ({3, 5, 7, 11, 13, 17, 23, 29, 31} : Finset ℕ) ⊆ avoid991_19 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_19_block0 : ∀ u : Fin 64,
     (0 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 17, 23, 29, 31} : Finset ℕ), ¬ r ∣ 19 * (0 + (u : ℕ))) →
@@ -2747,8 +2599,6 @@ private lemma classify991_19_block0 : ∀ u : Fin 64,
 private lemma guard991_19_block1 : ({3, 5, 7, 11, 13, 17, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61} : Finset ℕ) ⊆ avoid991_19 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_19_block1 : ∀ u : Fin 64,
     (64 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 17, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61} : Finset ℕ), ¬ r ∣ 19 * (64 + (u : ℕ))) →
@@ -2759,8 +2609,6 @@ private lemma classify991_19_block1 : ∀ u : Fin 64,
 private lemma guard991_19_block2 : ({3, 5, 7, 11, 17, 23, 37, 41, 43, 47, 67, 71, 73, 79, 83, 89} : Finset ℕ) ⊆ avoid991_19 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_19_block2 : ∀ u : Fin 64,
     (128 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 17, 23, 37, 41, 43, 47, 67, 71, 73, 79, 83, 89} : Finset ℕ), ¬ r ∣ 19 * (128 + (u : ℕ))) →
@@ -2771,8 +2619,6 @@ private lemma classify991_19_block2 : ∀ u : Fin 64,
 private lemma guard991_19_block3 : ({3, 5, 7, 11, 13, 29, 31, 53, 59, 61, 97, 101, 103, 107, 109, 113, 127} : Finset ℕ) ⊆ avoid991_19 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_19_block3 : ∀ u : Fin 64,
     (192 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 29, 31, 53, 59, 61, 97, 101, 103, 107, 109, 113, 127} : Finset ℕ), ¬ r ∣ 19 * (192 + (u : ℕ))) →
@@ -2783,8 +2629,6 @@ private lemma classify991_19_block3 : ∀ u : Fin 64,
 private lemma guard991_19_block4 : ({3, 5, 7, 11, 17, 37, 67, 71, 73, 79, 131, 137, 139, 149, 151, 157} : Finset ℕ) ⊆ avoid991_19 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_19_block4 : ∀ u : Fin 64,
     (256 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 17, 37, 67, 71, 73, 79, 131, 137, 139, 149, 151, 157} : Finset ℕ), ¬ r ∣ 19 * (256 + (u : ℕ))) →
@@ -2795,8 +2639,6 @@ private lemma classify991_19_block4 : ∀ u : Fin 64,
 private lemma guard991_19_block5 : ({3, 5, 7, 11, 13, 23, 41, 43, 47, 83, 89, 163, 167, 173, 179, 181, 191} : Finset ℕ) ⊆ avoid991_19 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_19_block5 : ∀ u : Fin 64,
     (320 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 23, 41, 43, 47, 83, 89, 163, 167, 173, 179, 181, 191} : Finset ℕ), ¬ r ∣ 19 * (320 + (u : ℕ))) →
@@ -2807,8 +2649,6 @@ private lemma classify991_19_block5 : ∀ u : Fin 64,
 private lemma guard991_19_block6 : ({3, 5, 7, 13, 53, 97, 101, 103, 107, 109, 193, 197, 199, 211} : Finset ℕ) ⊆ avoid991_19 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_19_block6 : ∀ u : Fin 64,
     (384 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 13, 53, 97, 101, 103, 107, 109, 193, 197, 199, 211} : Finset ℕ), ¬ r ∣ 19 * (384 + (u : ℕ))) →
@@ -2819,8 +2659,6 @@ private lemma classify991_19_block6 : ∀ u : Fin 64,
 private lemma guard991_19_block7 : ({3, 5, 7, 11, 29, 31, 59, 61, 113, 127, 227, 229, 233, 239, 241, 251} : Finset ℕ) ⊆ avoid991_19 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_19_block7 : ∀ u : Fin 64,
     (448 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 29, 31, 59, 61, 113, 127, 227, 229, 233, 239, 241, 251} : Finset ℕ), ¬ r ∣ 19 * (448 + (u : ℕ))) →
@@ -2831,8 +2669,6 @@ private lemma classify991_19_block7 : ∀ u : Fin 64,
 private lemma guard991_19_block8 : ({3, 5, 7, 11, 17, 67, 71, 131, 137, 139, 263, 269, 271, 277, 281, 283} : Finset ℕ) ⊆ avoid991_19 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_19_block8 : ∀ u : Fin 64,
     (512 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 17, 67, 71, 131, 137, 139, 263, 269, 271, 277, 281, 283} : Finset ℕ), ¬ r ∣ 19 * (512 + (u : ℕ))) →
@@ -2843,8 +2679,6 @@ private lemma classify991_19_block8 : ∀ u : Fin 64,
 private lemma guard991_19_block9 : ({3, 5, 7, 11, 13, 17, 37, 73, 79, 149, 151, 157, 293, 307, 311, 313, 317} : Finset ℕ) ⊆ avoid991_19 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_19_block9 : ∀ u : Fin 64,
     (576 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 17, 37, 73, 79, 149, 151, 157, 293, 307, 311, 313, 317} : Finset ℕ), ¬ r ∣ 19 * (576 + (u : ℕ))) →
@@ -2855,8 +2689,6 @@ private lemma classify991_19_block9 : ∀ u : Fin 64,
 private lemma guard991_19_block10 : ({3, 5, 7, 11, 13, 41, 43, 83, 163, 167, 173, 331, 337, 347, 349} : Finset ℕ) ⊆ avoid991_19 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_19_block10 : ∀ u : Fin 64,
     (640 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 41, 43, 83, 163, 167, 173, 331, 337, 347, 349} : Finset ℕ), ¬ r ∣ 19 * (640 + (u : ℕ))) →
@@ -2867,8 +2699,6 @@ private lemma classify991_19_block10 : ∀ u : Fin 64,
 private lemma guard991_19_block11 : ({3, 5, 7, 11, 13, 23, 47, 89, 179, 181, 191, 353, 359, 367, 373, 379, 383} : Finset ℕ) ⊆ avoid991_19 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_19_block11 : ∀ u : Fin 64,
     (704 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 23, 47, 89, 179, 181, 191, 353, 359, 367, 373, 379, 383} : Finset ℕ), ¬ r ∣ 19 * (704 + (u : ℕ))) →
@@ -2879,8 +2709,6 @@ private lemma classify991_19_block11 : ∀ u : Fin 64,
 private lemma guard991_19_block12 : ({3, 5, 7, 11, 13, 17, 97, 101, 103, 193, 197, 199, 389, 397, 401, 409} : Finset ℕ) ⊆ avoid991_19 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_19_block12 : ∀ u : Fin 64,
     (768 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 17, 97, 101, 103, 193, 197, 199, 389, 397, 401, 409} : Finset ℕ), ¬ r ∣ 19 * (768 + (u : ℕ))) →
@@ -2891,8 +2719,6 @@ private lemma classify991_19_block12 : ∀ u : Fin 64,
 private lemma guard991_19_block13 : ({3, 5, 7, 13, 53, 107, 109, 211, 419, 421, 431, 433, 439, 443} : Finset ℕ) ⊆ avoid991_19 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_19_block13 : ∀ u : Fin 64,
     (832 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 13, 53, 107, 109, 211, 419, 421, 431, 433, 439, 443} : Finset ℕ), ¬ r ∣ 19 * (832 + (u : ℕ))) →
@@ -2903,8 +2729,6 @@ private lemma classify991_19_block13 : ∀ u : Fin 64,
 private lemma guard991_19_block14 : ({3, 5, 7, 11, 29, 59, 113, 227, 229, 233, 239, 449, 457, 461, 463, 467, 479} : Finset ℕ) ⊆ avoid991_19 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_19_block14 : ∀ u : Fin 64,
     (896 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 29, 59, 113, 227, 229, 233, 239, 449, 457, 461, 463, 467, 479} : Finset ℕ), ¬ r ∣ 19 * (896 + (u : ℕ))) →
@@ -2915,8 +2739,6 @@ private lemma classify991_19_block14 : ∀ u : Fin 64,
 private lemma guard991_19_block15 : ({3, 5, 7, 11, 13, 17, 31, 61, 127, 241, 251, 487, 491, 499, 503, 509} : Finset ℕ) ⊆ avoid991_19 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_19_block15 : ∀ u : Fin 64,
     (960 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 17, 31, 61, 127, 241, 251, 487, 491, 499, 503, 509} : Finset ℕ), ¬ r ∣ 19 * (960 + (u : ℕ))) →
@@ -2927,8 +2749,6 @@ private lemma classify991_19_block15 : ∀ u : Fin 64,
 private lemma guard991_19_block16 : ({3, 5, 7, 11, 13, 17, 23, 67, 131, 263, 269, 271, 521, 523, 541} : Finset ℕ) ⊆ avoid991_19 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_19_block16 : ∀ u : Fin 64,
     (1024 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 17, 23, 67, 131, 263, 269, 271, 521, 523, 541} : Finset ℕ), ¬ r ∣ 19 * (1024 + (u : ℕ))) →
@@ -2939,8 +2759,6 @@ private lemma classify991_19_block16 : ∀ u : Fin 64,
 private lemma guard991_19_block17 : ({3, 5, 7, 11, 13, 17, 71, 137, 139, 277, 281, 283, 547, 557, 563, 569, 571} : Finset ℕ) ⊆ avoid991_19 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_19_block17 : ∀ u : Fin 64,
     (1088 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 17, 71, 137, 139, 277, 281, 283, 547, 557, 563, 569, 571} : Finset ℕ), ¬ r ∣ 19 * (1088 + (u : ℕ))) →
@@ -2951,8 +2769,6 @@ private lemma classify991_19_block17 : ∀ u : Fin 64,
 private lemma guard991_19_block18 : ({3, 5, 7, 11, 13, 17, 37, 73, 149, 151, 293, 577, 587, 593, 599, 601, 607} : Finset ℕ) ⊆ avoid991_19 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_19_block18 : ∀ u : Fin 64,
     (1152 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 17, 37, 73, 149, 151, 293, 577, 587, 593, 599, 601, 607} : Finset ℕ), ¬ r ∣ 19 * (1152 + (u : ℕ))) →
@@ -2963,8 +2779,6 @@ private lemma classify991_19_block18 : ∀ u : Fin 64,
 private lemma guard991_19_block19 : ({3, 5, 7, 11, 13, 17, 79, 157, 307, 311, 313, 317, 613, 617, 619, 631} : Finset ℕ) ⊆ avoid991_19 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_19_block19 : ∀ u : Fin 64,
     (1216 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 17, 79, 157, 307, 311, 313, 317, 613, 617, 619, 631} : Finset ℕ), ¬ r ∣ 19 * (1216 + (u : ℕ))) →
@@ -2975,8 +2789,6 @@ private lemma classify991_19_block19 : ∀ u : Fin 64,
 private lemma guard991_19_block20 : ({3, 5, 7, 11, 23, 41, 83, 163, 167, 331, 641, 643, 647, 653, 659, 661} : Finset ℕ) ⊆ avoid991_19 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_19_block20 : ∀ u : Fin 64,
     (1280 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 23, 41, 83, 163, 167, 331, 641, 643, 647, 653, 659, 661} : Finset ℕ), ¬ r ∣ 19 * (1280 + (u : ℕ))) →
@@ -2987,8 +2799,6 @@ private lemma classify991_19_block20 : ∀ u : Fin 64,
 private lemma guard991_19_block21 : ({3, 5, 7, 11, 13, 17, 43, 173, 337, 347, 349, 673, 677, 683, 691, 701} : Finset ℕ) ⊆ avoid991_19 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_19_block21 : ∀ u : Fin 64,
     (1344 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 17, 43, 173, 337, 347, 349, 673, 677, 683, 691, 701} : Finset ℕ), ¬ r ∣ 19 * (1344 + (u : ℕ))) →
@@ -2999,8 +2809,6 @@ private lemma classify991_19_block21 : ∀ u : Fin 64,
 private lemma guard991_19_block22 : ({3, 5, 7, 11, 17, 23, 89, 179, 181, 353, 359, 367, 709, 719, 727, 733} : Finset ℕ) ⊆ avoid991_19 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_19_block22 : ∀ u : Fin 64,
     (1408 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 17, 23, 89, 179, 181, 353, 359, 367, 709, 719, 727, 733} : Finset ℕ), ¬ r ∣ 19 * (1408 + (u : ℕ))) →
@@ -3011,8 +2819,6 @@ private lemma classify991_19_block22 : ∀ u : Fin 64,
 private lemma guard991_19_block23 : ({3, 5, 7, 11, 13, 23, 47, 191, 373, 379, 383, 739, 743, 751, 757, 761} : Finset ℕ) ⊆ avoid991_19 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_19_block23 : ∀ u : Fin 64,
     (1472 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 23, 47, 191, 373, 379, 383, 739, 743, 751, 757, 761} : Finset ℕ), ¬ r ∣ 19 * (1472 + (u : ℕ))) →
@@ -3023,8 +2829,6 @@ private lemma classify991_19_block23 : ∀ u : Fin 64,
 private lemma guard991_19_block24 : ({3, 5, 7, 11, 13, 17, 97, 193, 197, 199, 389, 397, 769, 773, 787, 797} : Finset ℕ) ⊆ avoid991_19 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_19_block24 : ∀ u : Fin 64,
     (1536 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 17, 97, 193, 197, 199, 389, 397, 769, 773, 787, 797} : Finset ℕ), ¬ r ∣ 19 * (1536 + (u : ℕ))) →
@@ -3035,8 +2839,6 @@ private lemma classify991_19_block24 : ∀ u : Fin 64,
 private lemma guard991_19_block25 : ({3, 5, 7, 11, 13, 101, 103, 401, 409, 809, 811, 821, 823, 827, 829} : Finset ℕ) ⊆ avoid991_19 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_19_block25 : ∀ u : Fin 64,
     (1600 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 101, 103, 401, 409, 809, 811, 821, 823, 827, 829} : Finset ℕ), ¬ r ∣ 19 * (1600 + (u : ℕ))) →
@@ -3047,8 +2849,6 @@ private lemma classify991_19_block25 : ∀ u : Fin 64,
 private lemma guard991_19_block26 : ({3, 5, 7, 13, 23, 29, 53, 107, 211, 419, 421, 431, 839, 853, 857, 859} : Finset ℕ) ⊆ avoid991_19 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_19_block26 : ∀ u : Fin 61,
     (1664 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 13, 23, 29, 53, 107, 211, 419, 421, 431, 839, 853, 857, 859} : Finset ℕ), ¬ r ∣ 19 * (1664 + (u : ℕ))) →
@@ -3056,8 +2856,6 @@ private lemma classify991_19_block26 : ∀ u : Fin 61,
     1664 + (u : ℕ) ∈ ({2, 4, 8, 16, 32, 64, 128, 256, 446, 512, 514, 892, 1024, 1028} : Finset ℕ) := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_19 : ∀ t : Fin 1725, (t : ℕ) % 2 = 0 →
     (∀ r ∈ avoid991_19, ¬ r ∣ 19 * (t : ℕ)) →
     ¬ 19 * 19 ∣ 19 * (t : ℕ) →
@@ -3225,8 +3023,6 @@ private lemma classify991_19 : ∀ t : Fin 1725, (t : ℕ) % 2 = 0 →
   rw [heq] at h
   exact h heven (fun r hr => ha r (guard991_19_block26 hr)) hs
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 lemma table991_19 : ∀ t : Fin 1725,
     (∀ r ∈ avoid991_19, ¬ r ∣ 19 * (t : ℕ)) →
     ¬ 19 * 19 ∣ 19 * (t : ℕ) →
@@ -3243,8 +3039,6 @@ lemma table991_19 : ∀ t : Fin 1725,
 
 def avoid991_223 : Finset ℕ := {3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151, 157, 163, 167, 173, 179, 181, 191, 193, 197, 199, 211, 227, 229, 233, 239, 241, 251, 263, 269, 271, 277, 281, 283, 293, 307, 311, 313, 317, 331, 337, 347, 349, 353, 359, 367, 373, 379, 383, 389, 397, 401, 409, 419, 421, 431, 433, 439, 443}
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 lemma avoid991_223_spec : ∀ r ∈ avoid991_223, r.Prime ∧ r ≠ 2 ∧ r ≠ 257 ∧ r ≤ 919 ∧ (r < 223 ∨ r ∉ core991 ∨ r ∈ (∅ : Finset ℕ)) := by
   simp only [avoid991_223, Finset.forall_mem_insert, Finset.mem_singleton, forall_eq]
   norm_num [core991]
@@ -3252,8 +3046,6 @@ lemma avoid991_223_spec : ∀ r ∈ avoid991_223, r.Prime ∧ r ≠ 2 ∧ r ≠ 
 private lemma guard991_223_block0 : ({3, 5, 7, 11, 13, 17, 19, 23, 29, 31} : Finset ℕ) ⊆ avoid991_223 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_223_block0 : ∀ u : Fin 64,
     (0 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 17, 19, 23, 29, 31} : Finset ℕ), ¬ r ∣ 223 * (0 + (u : ℕ))) →
@@ -3264,8 +3056,6 @@ private lemma classify991_223_block0 : ∀ u : Fin 64,
 private lemma guard991_223_block1 : ({3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61} : Finset ℕ) ⊆ avoid991_223 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_223_block1 : ∀ u : Fin 64,
     (64 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61} : Finset ℕ), ¬ r ∣ 223 * (64 + (u : ℕ))) →
@@ -3276,8 +3066,6 @@ private lemma classify991_223_block1 : ∀ u : Fin 64,
 private lemma guard991_223_block2 : ({3, 5, 7, 11, 17, 19, 23, 37, 41, 43, 47, 67, 71, 73, 79, 83, 89} : Finset ℕ) ⊆ avoid991_223 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_223_block2 : ∀ u : Fin 64,
     (128 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 17, 19, 23, 37, 41, 43, 47, 67, 71, 73, 79, 83, 89} : Finset ℕ), ¬ r ∣ 223 * (128 + (u : ℕ))) →
@@ -3288,8 +3076,6 @@ private lemma classify991_223_block2 : ∀ u : Fin 64,
 private lemma guard991_223_block3 : ({3, 5, 7, 11, 13, 29, 31, 53, 59, 61, 97, 101, 103, 107, 109, 113, 127} : Finset ℕ) ⊆ avoid991_223 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_223_block3 : ∀ u : Fin 64,
     (192 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 29, 31, 53, 59, 61, 97, 101, 103, 107, 109, 113, 127} : Finset ℕ), ¬ r ∣ 223 * (192 + (u : ℕ))) →
@@ -3300,8 +3086,6 @@ private lemma classify991_223_block3 : ∀ u : Fin 64,
 private lemma guard991_223_block4 : ({3, 5, 7, 11, 17, 19, 37, 67, 71, 73, 79, 131, 137, 139, 149, 151, 157} : Finset ℕ) ⊆ avoid991_223 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_223_block4 : ∀ u : Fin 64,
     (256 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 17, 19, 37, 67, 71, 73, 79, 131, 137, 139, 149, 151, 157} : Finset ℕ), ¬ r ∣ 223 * (256 + (u : ℕ))) →
@@ -3312,8 +3096,6 @@ private lemma classify991_223_block4 : ∀ u : Fin 64,
 private lemma guard991_223_block5 : ({3, 5, 7, 11, 13, 23, 41, 43, 47, 83, 89, 163, 167, 173, 179, 181, 191} : Finset ℕ) ⊆ avoid991_223 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_223_block5 : ∀ u : Fin 64,
     (320 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 23, 41, 43, 47, 83, 89, 163, 167, 173, 179, 181, 191} : Finset ℕ), ¬ r ∣ 223 * (320 + (u : ℕ))) →
@@ -3324,8 +3106,6 @@ private lemma classify991_223_block5 : ∀ u : Fin 64,
 private lemma guard991_223_block6 : ({3, 5, 7, 11, 13, 53, 97, 101, 103, 107, 109, 193, 197, 199, 211} : Finset ℕ) ⊆ avoid991_223 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_223_block6 : ∀ u : Fin 64,
     (384 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 53, 97, 101, 103, 107, 109, 193, 197, 199, 211} : Finset ℕ), ¬ r ∣ 223 * (384 + (u : ℕ))) →
@@ -3336,8 +3116,6 @@ private lemma classify991_223_block6 : ∀ u : Fin 64,
 private lemma guard991_223_block7 : ({3, 5, 7, 11, 13, 29, 31, 59, 61, 113, 127, 227, 229, 233, 239, 241, 251} : Finset ℕ) ⊆ avoid991_223 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_223_block7 : ∀ u : Fin 64,
     (448 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 29, 31, 59, 61, 113, 127, 227, 229, 233, 239, 241, 251} : Finset ℕ), ¬ r ∣ 223 * (448 + (u : ℕ))) →
@@ -3348,8 +3126,6 @@ private lemma classify991_223_block7 : ∀ u : Fin 64,
 private lemma guard991_223_block8 : ({3, 5, 7, 11, 17, 67, 71, 131, 137, 139, 263, 269, 271, 277, 281, 283} : Finset ℕ) ⊆ avoid991_223 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_223_block8 : ∀ u : Fin 64,
     (512 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 17, 67, 71, 131, 137, 139, 263, 269, 271, 277, 281, 283} : Finset ℕ), ¬ r ∣ 223 * (512 + (u : ℕ))) →
@@ -3360,8 +3136,6 @@ private lemma classify991_223_block8 : ∀ u : Fin 64,
 private lemma guard991_223_block9 : ({3, 5, 7, 11, 13, 17, 19, 37, 73, 79, 149, 151, 157, 293, 307, 311, 313, 317} : Finset ℕ) ⊆ avoid991_223 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_223_block9 : ∀ u : Fin 64,
     (576 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 17, 19, 37, 73, 79, 149, 151, 157, 293, 307, 311, 313, 317} : Finset ℕ), ¬ r ∣ 223 * (576 + (u : ℕ))) →
@@ -3372,8 +3146,6 @@ private lemma classify991_223_block9 : ∀ u : Fin 64,
 private lemma guard991_223_block10 : ({3, 5, 7, 11, 13, 17, 41, 43, 83, 163, 167, 173, 331, 337, 347, 349} : Finset ℕ) ⊆ avoid991_223 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_223_block10 : ∀ u : Fin 64,
     (640 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 17, 41, 43, 83, 163, 167, 173, 331, 337, 347, 349} : Finset ℕ), ¬ r ∣ 223 * (640 + (u : ℕ))) →
@@ -3384,8 +3156,6 @@ private lemma classify991_223_block10 : ∀ u : Fin 64,
 private lemma guard991_223_block11 : ({3, 5, 7, 11, 13, 19, 23, 47, 89, 179, 181, 191, 353, 359, 367, 373, 379, 383} : Finset ℕ) ⊆ avoid991_223 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_223_block11 : ∀ u : Fin 64,
     (704 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 19, 23, 47, 89, 179, 181, 191, 353, 359, 367, 373, 379, 383} : Finset ℕ), ¬ r ∣ 223 * (704 + (u : ℕ))) →
@@ -3396,8 +3166,6 @@ private lemma classify991_223_block11 : ∀ u : Fin 64,
 private lemma guard991_223_block12 : ({3, 5, 7, 11, 13, 17, 97, 101, 103, 193, 197, 199, 389, 397, 401, 409} : Finset ℕ) ⊆ avoid991_223 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_223_block12 : ∀ u : Fin 64,
     (768 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 17, 97, 101, 103, 193, 197, 199, 389, 397, 401, 409} : Finset ℕ), ¬ r ∣ 223 * (768 + (u : ℕ))) →
@@ -3408,8 +3176,6 @@ private lemma classify991_223_block12 : ∀ u : Fin 64,
 private lemma guard991_223_block13 : ({3, 5, 7, 11, 13, 19, 53, 107, 109, 211, 419, 421, 431, 433, 439, 443} : Finset ℕ) ⊆ avoid991_223 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_223_block13 : ∀ u : Fin 64,
     (832 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 19, 53, 107, 109, 211, 419, 421, 431, 433, 439, 443} : Finset ℕ), ¬ r ∣ 223 * (832 + (u : ℕ))) →
@@ -3420,8 +3186,6 @@ private lemma classify991_223_block13 : ∀ u : Fin 64,
 private lemma guard991_223_block14 : ({7} : Finset ℕ) ⊆ avoid991_223 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_223_block14 : ∀ u : Fin 1,
     (896 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({7} : Finset ℕ), ¬ r ∣ 223 * (896 + (u : ℕ))) →
@@ -3429,8 +3193,6 @@ private lemma classify991_223_block14 : ∀ u : Fin 1,
     896 + (u : ℕ) ∈ ({2, 4, 8, 16, 32, 64, 128, 256, 512, 514} : Finset ℕ) := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_223 : ∀ t : Fin 897, (t : ℕ) % 2 = 0 →
     (∀ r ∈ avoid991_223, ¬ r ∣ 223 * (t : ℕ)) →
     ¬ 223 * 223 ∣ 223 * (t : ℕ) →
@@ -3526,8 +3288,6 @@ private lemma classify991_223 : ∀ t : Fin 897, (t : ℕ) % 2 = 0 →
   rw [heq] at h
   exact h heven (fun r hr => ha r (guard991_223_block14 hr)) hs
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 lemma table991_223 : ∀ t : Fin 897,
     (∀ r ∈ avoid991_223, ¬ r ∣ 223 * (t : ℕ)) →
     ¬ 223 * 223 ∣ 223 * (t : ℕ) →
@@ -3544,8 +3304,6 @@ lemma table991_223 : ∀ t : Fin 897,
 
 def avoid991_991 : Finset ℕ := {3, 5, 7}
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 lemma avoid991_991_spec : ∀ r ∈ avoid991_991, r.Prime ∧ r ≠ 2 ∧ r ≠ 257 ∧ r < 991 := by
   simp only [avoid991_991, Finset.forall_mem_insert, Finset.mem_singleton, forall_eq]
   norm_num [core991]
@@ -3553,8 +3311,6 @@ lemma avoid991_991_spec : ∀ r ∈ avoid991_991, r.Prime ∧ r ≠ 2 ∧ r ≠ 
 private lemma guard991_991_block0 : ({3, 5, 7} : Finset ℕ) ⊆ avoid991_991 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_991_block0 : ∀ u : Fin 16,
     (0 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7} : Finset ℕ), ¬ r ∣ 991 * (0 + (u : ℕ))) →
@@ -3562,8 +3318,6 @@ private lemma classify991_991_block0 : ∀ u : Fin 16,
     0 + (u : ℕ) ∈ ({2, 4, 8} : Finset ℕ) := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_991 : ∀ t : Fin 16, (t : ℕ) % 2 = 0 →
     (∀ r ∈ avoid991_991, ¬ r ∣ 991 * (t : ℕ)) →
     ¬ 991 * 991 ∣ 991 * (t : ℕ) →
@@ -3575,8 +3329,6 @@ private lemma classify991_991 : ∀ t : Fin 16, (t : ℕ) % 2 = 0 →
   rw [heq] at h
   exact h heven (fun r hr => ha r (guard991_991_block0 hr)) hs
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 lemma table991_991 : ∀ t : Fin 16,
     (∀ r ∈ avoid991_991, ¬ r ∣ 991 * (t : ℕ)) →
     ¬ 991 * 991 ∣ 991 * (t : ℕ) →
@@ -3593,8 +3345,6 @@ lemma table991_991 : ∀ t : Fin 16,
 
 def avoid991_19531 : Finset ℕ := {3, 5}
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 lemma avoid991_19531_spec : ∀ r ∈ avoid991_19531, r.Prime ∧ r ≠ 2 ∧ r ≠ 257 ∧ r < 19531 := by
   simp only [avoid991_19531, Finset.forall_mem_insert, Finset.mem_singleton, forall_eq]
   norm_num [core991]
@@ -3602,8 +3352,6 @@ lemma avoid991_19531_spec : ∀ r ∈ avoid991_19531, r.Prime ∧ r ≠ 2 ∧ r 
 private lemma guard991_19531_block0 : ({3, 5} : Finset ℕ) ⊆ avoid991_19531 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_19531_block0 : ∀ u : Fin 11,
     (0 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5} : Finset ℕ), ¬ r ∣ 19531 * (0 + (u : ℕ))) →
@@ -3611,8 +3359,6 @@ private lemma classify991_19531_block0 : ∀ u : Fin 11,
     0 + (u : ℕ) ∈ ({2, 4, 8} : Finset ℕ) := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_19531 : ∀ t : Fin 11, (t : ℕ) % 2 = 0 →
     (∀ r ∈ avoid991_19531, ¬ r ∣ 19531 * (t : ℕ)) →
     ¬ 19531 * 19531 ∣ 19531 * (t : ℕ) →
@@ -3624,8 +3370,6 @@ private lemma classify991_19531 : ∀ t : Fin 11, (t : ℕ) % 2 = 0 →
   rw [heq] at h
   exact h heven (fun r hr => ha r (guard991_19531_block0 hr)) hs
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 lemma table991_19531 : ∀ t : Fin 11,
     (∀ r ∈ avoid991_19531, ¬ r ∣ 19531 * (t : ℕ)) →
     ¬ 19531 * 19531 ∣ 19531 * (t : ℕ) →
@@ -3641,8 +3385,6 @@ lemma table991_19531 : ∀ t : Fin 11,
 
 def avoid991_7927 : Finset ℕ := {3, 5, 7, 11}
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 lemma avoid991_7927_spec : ∀ r ∈ avoid991_7927, r.Prime ∧ r ≠ 2 ∧ r ≠ 257 ∧ r < 7927 := by
   simp only [avoid991_7927, Finset.forall_mem_insert, Finset.mem_singleton, forall_eq]
   norm_num [core991]
@@ -3650,8 +3392,6 @@ lemma avoid991_7927_spec : ∀ r ∈ avoid991_7927, r.Prime ∧ r ≠ 2 ∧ r �
 private lemma guard991_7927_block0 : ({3, 5, 7, 11} : Finset ℕ) ⊆ avoid991_7927 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_7927_block0 : ∀ u : Fin 26,
     (0 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11} : Finset ℕ), ¬ r ∣ 7927 * (0 + (u : ℕ))) →
@@ -3659,8 +3399,6 @@ private lemma classify991_7927_block0 : ∀ u : Fin 26,
     0 + (u : ℕ) ∈ ({2, 4, 8, 16} : Finset ℕ) := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_7927 : ∀ t : Fin 26, (t : ℕ) % 2 = 0 →
     (∀ r ∈ avoid991_7927, ¬ r ∣ 7927 * (t : ℕ)) →
     ¬ 7927 * 7927 ∣ 7927 * (t : ℕ) →
@@ -3672,8 +3410,6 @@ private lemma classify991_7927 : ∀ t : Fin 26, (t : ℕ) % 2 = 0 →
   rw [heq] at h
   exact h heven (fun r hr => ha r (guard991_7927_block0 hr)) hs
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 lemma table991_7927 : ∀ t : Fin 26,
     (∀ r ∈ avoid991_7927, ¬ r ∣ 7927 * (t : ℕ)) →
     ¬ 7927 * 7927 ∣ 7927 * (t : ℕ) →
@@ -3689,8 +3425,6 @@ lemma table991_7927 : ∀ t : Fin 26,
 
 def avoid991_1783 : Finset ℕ := {3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53}
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 lemma avoid991_1783_spec : ∀ r ∈ avoid991_1783, r.Prime ∧ r ≠ 2 ∧ r ≠ 257 ∧ r < 1783 := by
   simp only [avoid991_1783, Finset.forall_mem_insert, Finset.mem_singleton, forall_eq]
   norm_num [core991]
@@ -3698,8 +3432,6 @@ lemma avoid991_1783_spec : ∀ r ∈ avoid991_1783, r.Prime ∧ r ≠ 2 ∧ r �
 private lemma guard991_1783_block0 : ({3, 5, 7, 11, 13, 17, 19, 23, 29, 31} : Finset ℕ) ⊆ avoid991_1783 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_1783_block0 : ∀ u : Fin 64,
     (0 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 17, 19, 23, 29, 31} : Finset ℕ), ¬ r ∣ 1783 * (0 + (u : ℕ))) →
@@ -3710,8 +3442,6 @@ private lemma classify991_1783_block0 : ∀ u : Fin 64,
 private lemma guard991_1783_block1 : ({3, 5, 7, 11, 13, 17, 19, 23, 37, 41, 43, 47, 53} : Finset ℕ) ⊆ avoid991_1783 := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_1783_block1 : ∀ u : Fin 49,
     (64 + (u : ℕ)) % 2 = 0 →
     (∀ r ∈ ({3, 5, 7, 11, 13, 17, 19, 23, 37, 41, 43, 47, 53} : Finset ℕ), ¬ r ∣ 1783 * (64 + (u : ℕ))) →
@@ -3719,8 +3449,6 @@ private lemma classify991_1783_block1 : ∀ u : Fin 49,
     64 + (u : ℕ) ∈ ({2, 4, 8, 16, 32, 64} : Finset ℕ) := by
   decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 private lemma classify991_1783 : ∀ t : Fin 113, (t : ℕ) % 2 = 0 →
     (∀ r ∈ avoid991_1783, ¬ r ∣ 1783 * (t : ℕ)) →
     ¬ 1783 * 1783 ∣ 1783 * (t : ℕ) →
@@ -3738,8 +3466,6 @@ private lemma classify991_1783 : ∀ t : Fin 113, (t : ℕ) % 2 = 0 →
   rw [heq] at h
   exact h heven (fun r hr => ha r (guard991_1783_block1 hr)) hs
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
 lemma table991_1783 : ∀ t : Fin 113,
     (∀ r ∈ avoid991_1783, ¬ r ∣ 1783 * (t : ℕ)) →
     ¬ 1783 * 1783 ∣ 1783 * (t : ℕ) →
@@ -3897,8 +3623,6 @@ lemma weights991_bounds (b : Bool) {p : ℕ} (hp : 2 ≤ p)
   simp only [weights991, if_neg h3, if_neg h5, if_neg h7, if_neg h19, if_neg h31, if_neg h127, if_neg h223, if_neg h991, if_neg h1783, if_neg h19531, if_neg h7927, if_neg h4111, if_neg h8221, if_neg h8191, if_neg h16381, if_neg h16447]
   exact ⟨one_add_le_B hp, le_rfl⟩
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 5000000 in
 theorem force991_close {m e : ℕ} {P : Finset ℕ}
     (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
     (E : (2 ^ m + 1) * (1 + 257 ^ e) * ∏ p ∈ P, (p + 1) =
@@ -4096,7 +3820,6 @@ end OMA.Rob257Support
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1
 
-set_option maxHeartbeats 3000000 in
 theorem OMA.solution :
     OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1_H3_R2_H2_R2.H1 := by
   classical
