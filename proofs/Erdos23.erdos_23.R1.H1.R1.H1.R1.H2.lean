@@ -33,11 +33,8 @@ theorem OMA.solution : OMA.R_Erdos23_erdos_23_R1_H1_R1_H1_R1.H2 := by
       sum_add_distrib, hshift, htotal] at hstrict
     omega
   have hproduct : size j * size (j + 1) ≤ n ^ 2 := by
-    have hsq := Nat.pow_le_pow_left hj 2
-    have hfour : 4 * (size j * size (j + 1)) ≤ (size j + size (j + 1)) ^ 2 := by
-      zify
-      nlinarith [sq_nonneg ((size j : ℤ) - (size (j + 1) : ℤ))]
-    nlinarith only [hfour, hsq]
+    zify at hj ⊢
+    nlinarith [sq_nonneg ((size j : ℤ) - (size (j + 1) : ℤ))]
   let S : Finset V := univ.filter (fun x => f x = j + 2 ∨ f x = j + 4)
   let pairs := fiber j ×ˢ fiber (j + 1)
   let edgeOf (xy : V × V) := s(xy.1, xy.2)

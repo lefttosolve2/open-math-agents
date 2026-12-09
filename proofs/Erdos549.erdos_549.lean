@@ -58,17 +58,15 @@ private lemma exclude (G : SimpleGraph (Fin 15)) [DecidableRel G.Adj]
   have left (i : Fin 4) : f (.inl i) ∈ G.neighborFinset b :=
     (G.mem_neighborFinset b _).mpr (f.toHom.map_adj (star_second i)).symm
   have deg : 8 ≤ G.degree a := by
-    let e : Fin 8 ↪ G.neighborFinset a :=
-      ⟨fun j => ⟨_, right j⟩, fun i j h => Sum.inr.inj (f.injective (congrArg Subtype.val h))⟩
-    simpa only [Fintype.card_fin, Fintype.card_coe, card_neighborFinset_eq_degree] using Fintype.card_le_of_embedding e
+    convert f.degree_le (.inl 0) using 1
+    decide +kernel
   let U := G.neighborFinset a ∪ G.neighborFinset b
   have cover (v : Fin 4 ⊕ Fin 8) : f v ∈ U := by
     cases v with
     | inl i => exact mem_union_right _ (left i)
     | inr j => exact mem_union_left _ (right j)
-  let e : (Fin 4 ⊕ Fin 8) ↪ U :=
-    ⟨fun v => ⟨_, cover v⟩, fun _ _ h => f.injective (congrArg Subtype.val h)⟩
-  have large : 12 ≤ U.card := by simpa using Fintype.card_le_of_embedding e
+  have large : 12 ≤ U.card := by
+    simpa using card_le_card_of_injOn (s := univ) f (fun v _ => cover v) f.injective.injOn
   exact (Nat.not_lt_of_ge large) (bound a b (f.toHom.map_adj (star_first 0)) deg)
 
 theorem OMA.solution : type_of% @Erdos549.erdos_549 := by
@@ -78,9 +76,5 @@ theorem OMA.solution : type_of% @Erdos549.erdos_549 := by
       (fun _ _ => by simp [fromRel_adj, sf]) (fun _ _ => by simp [fromRel_adj, sf])
   let S : Set ℕ := {n | ∀ C : SimpleGraph (Fin n), doubleStar.IsContained C ∨ doubleStar.IsContained Cᶜ}
   change sInf S = 15 at hramsey
-  have hnonempty : S.Nonempty := by
-    by_contra hS
-    rw [Set.not_nonempty_iff_eq_empty.mp hS, Nat.sInf_empty] at hramsey
-    omega
-  have hmem : 15 ∈ S := hramsey ▸ Nat.sInf_mem hnonempty
+  have hmem : 15 ∈ S := hramsey ▸ Nat.sInf_mem (Nat.nonempty_of_sInf_eq_succ hramsey)
   exact (hmem red).elim (exclude red (by decide +kernel)) (exclude redᶜ (by decide +kernel))

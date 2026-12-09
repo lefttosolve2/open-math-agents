@@ -76,20 +76,17 @@ theorem OMA.solution : type_of% @Erdos1047.erdos_1047.variants.goodman := by
   have hZ {z w : ℂ} (hz : z ∈ S) (hw : w ∈ connectedComponentIn S z) : Z z = Z w := by
     have hU := (isConnected_connectedComponentIn_iff.mpr hz).isPreconnected
     have hsub := connectedComponentIn_subset S z
-    have hre := Complex.continuous_re.continuousOn (s := connectedComponentIn S z)
-    have hne : ∀ v ∈ connectedComponentIn S z, v.re ≠ 1 / 2 := fun v hv => (hbar (hsub hv)).1
-    have hl : z.re < 1 / 2 ↔ w.re < 1 / 2 :=
-      ⟨fun h => hU.gt_of_ne hre hne ⟨z, mem_connectedComponentIn hz, h⟩ hw,
-        fun h => hU.gt_of_ne hre hne ⟨w, hw, h⟩ (mem_connectedComponentIn hz)⟩
-    by_cases hleft : z.re < 1 / 2
-    · have him := Complex.continuous_im.continuousOn (s := connectedComponentIn S z)
-      have hneIm : ∀ v ∈ connectedComponentIn S z, v.im ≠ 0 := fun v hv =>
-        (hbar (hsub hv)).2 (hU.gt_of_ne hre hne ⟨z, mem_connectedComponentIn hz, hleft⟩ hv)
-      have hi : z.im < 0 ↔ w.im < 0 :=
-        ⟨fun h => hU.gt_of_ne him hneIm ⟨z, mem_connectedComponentIn hz, h⟩ hw,
-          fun h => hU.gt_of_ne him hneIm ⟨w, hw, h⟩ (mem_connectedComponentIn hz)⟩
-      simp only [Z, if_pos hleft, if_pos (hl.mp hleft), hi]
-    · simp only [Z, if_neg hleft, if_neg (mt hl.mpr hleft)]
+    have hzU := mem_connectedComponentIn hz
+    rcases hU.mapsTo_Ioi_or_Iio Complex.continuous_re.continuousOn
+      (fun v hv => (hbar (hsub hv)).1) with h | h <;>
+      simp only [MapsTo, mem_Ioi, mem_Iio] at h
+    · simp only [Z, if_neg (not_lt_of_gt (h hzU)), if_neg (not_lt_of_gt (h hw))]
+    · simp only [Z, if_pos (h hzU), if_pos (h hw)]
+      rcases hU.mapsTo_Ioi_or_Iio Complex.continuous_im.continuousOn
+        (fun v hv => (hbar (hsub hv)).2 (h hv)) with hi | hi <;>
+        simp only [MapsTo, mem_Ioi, mem_Iio] at hi
+      · simp [not_lt_of_gt (hi hzU), not_lt_of_gt (hi hw)]
+      · simp [hi hzU, hi hw]
   let R : Fin 3 → ℂ := ![-Complex.I, Complex.I, 2]
   have hRm (i : Fin 3) : R i ∈ S := by
     change ‖p.eval (R i)‖ < c

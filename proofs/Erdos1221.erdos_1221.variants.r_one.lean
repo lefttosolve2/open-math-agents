@@ -152,41 +152,49 @@ theorem span_transfer {u v : ℕ → ℝ} (hu : StrictMono u) (hv : StrictMono v
 def Inside (a : ℕ → ℝ) (n r i t : ℕ) : Prop :=
   ∃ m : ℤ, unrolled a n i < Int.fract (a t) + m ∧ Int.fract (a t) + m < unrolled a n (i + r)
 
-theorem card_inside_le (a : ℕ → ℝ) (ha : Function.Injective fun k ↦ Int.fract (a k))
-    {n : ℕ} (hn : 0 < n) (r t : ℕ) (S : Finset ℕ) (hS : S ⊆ Finset.range n)
-    (hin : ∀ i ∈ S, Inside a n r i t) : S.card ≤ r := by
-  set z := Int.fract (a t)
+theorem card_ho_le (a : ℕ → ℝ) (ha : Function.Injective fun k ↦ Int.fract (a k))
+    {n : ℕ} (hn : 0 < n) (R : ℕ) (z : ℝ) (S : Finset ℕ) (hS : S ⊆ Finset.range n)
+    (hin : ∀ i ∈ S, ∃ m : ℤ, unrolled a n i ≤ z + m ∧ z + m < unrolled a n (i + R)) :
+    S.card ≤ R := by
   set f : ℕ → ℤ := fun j => ⌈unrolled a n j - z⌉ with hf
   have hper : ∀ j, f (j + n) = f j + 1 := by
     intro j
     simp only [hf]
     rw [unrolled_add a hn, show unrolled a n j + 1 - z = (unrolled a n j - z) + 1 by ring,
       Int.ceil_add_one]
-  have htel := sum_shift_telescope f 1 n hper r
+  have htel := sum_shift_telescope f 1 n hper R
   have hmono : StrictMono (unrolled a n) := unrolled_strictMono a ha hn
-  have hnn : ∀ i, 0 ≤ f (i + r) - f i := by
+  have hnn : ∀ i, 0 ≤ f (i + R) - f i := by
     intro i
-    have : f i ≤ f (i + r) := by
+    have : f i ≤ f (i + R) := by
       simp only [hf]
       apply Int.ceil_mono
-      have := hmono.monotone (show i ≤ i + r by omega)
+      have := hmono.monotone (show i ≤ i + R by omega)
       linarith
     omega
-  have h1 : ∀ i ∈ S, (1 : ℤ) ≤ f (i + r) - f i := by
+  have h1 : ∀ i ∈ S, (1 : ℤ) ≤ f (i + R) - f i := by
     intro i hi
     obtain ⟨m, hm1, hm2⟩ := hin i hi
     have e1 : f i ≤ m := by
       simp only [hf]; rw [Int.ceil_le]; linarith
-    have e2 : m < f (i + r) := by
+    have e2 : m < f (i + R) := by
       simp only [hf]; rw [Int.lt_ceil]; linarith
     omega
-  have : (S.card : ℤ) ≤ r := by
+  have : (S.card : ℤ) ≤ R := by
     calc (S.card : ℤ) = ∑ i ∈ S, (1 : ℤ) := by simp
-      _ ≤ ∑ i ∈ S, (f (i + r) - f i) := Finset.sum_le_sum h1
-      _ ≤ ∑ i ∈ Finset.range n, (f (i + r) - f i) :=
+      _ ≤ ∑ i ∈ S, (f (i + R) - f i) := Finset.sum_le_sum h1
+      _ ≤ ∑ i ∈ Finset.range n, (f (i + R) - f i) :=
           Finset.sum_le_sum_of_subset_of_nonneg hS (fun i _ _ => hnn i)
-      _ = r := by rw [htel]; simp
+      _ = R := by rw [htel]; simp
   exact_mod_cast this
+
+theorem card_inside_le (a : ℕ → ℝ) (ha : Function.Injective fun k ↦ Int.fract (a k))
+    {n : ℕ} (hn : 0 < n) (r t : ℕ) (S : Finset ℕ) (hS : S ⊆ Finset.range n)
+    (hin : ∀ i ∈ S, Inside a n r i t) : S.card ≤ r := by
+  apply card_ho_le a ha hn r (Int.fract (a t)) S hS
+  intro i hi
+  obtain ⟨m, hm1, hm2⟩ := hin i hi
+  exact ⟨m, hm1.le, hm2⟩
 
 theorem unrolled_add_mul (a : ℕ → ℝ) {n : ℕ} (hn : 0 < n) (j m : ℕ) :
     unrolled a n (j + m * n) = unrolled a n j + m := by
@@ -196,16 +204,18 @@ theorem unrolled_add_mul (a : ℕ → ℝ) {n : ℕ} (hn : 0 < n) (j m : ℕ) :
     rw [show j + (k + 1) * n = (j + k * n) + n by ring, unrolled_add a hn, ih]
     push_cast; ring
 
+theorem rSpan_mod (a : ℕ → ℝ) {N : ℕ} (hN : 0 < N) (r i : ℕ) :
+    rSpan a N r i = rSpan a N r (i % N) := by
+  unfold rSpan
+  have hi : i = i % N + (i / N) * N := by
+    have := Nat.mod_add_div i N; rw [mul_comm] at this; omega
+  conv_lhs => rw [hi, show i % N + i / N * N + r = (i % N + r) + i / N * N by ring]
+  rw [unrolled_add_mul a hN, unrolled_add_mul a hN]
+  ring
+
 theorem rSpan_le_maxSpan (a : ℕ → ℝ) {N : ℕ} (hN : 0 < N) (r i : ℕ) :
     rSpan a N r i ≤ maxSpan a N r := by
-  have e : rSpan a N r i = rSpan a N r (i % N) := by
-    unfold rSpan
-    have hi : i = i % N + (i / N) * N := by
-      have := Nat.mod_add_div i N; rw [mul_comm] at this; omega
-    conv_lhs => rw [hi, show i % N + i / N * N + r = (i % N + r) + i / N * N by ring]
-    rw [unrolled_add_mul a hN, unrolled_add_mul a hN]
-    ring
-  rw [e]
+  rw [rSpan_mod a hN]
   unfold maxSpan
   exact le_ciSup (Set.finite_range (fun j : Fin N => rSpan a N r j)).bddAbove (⟨i % N, Nat.mod_lt _ hN⟩ : Fin N)
 
@@ -453,74 +463,6 @@ open Filter Erdos1221 GapBig
 
 namespace GapSmall
 
-theorem rearrange (h : ℕ → ℝ) (hh : Antitone h) (r : ℕ) (s : ℕ → ℕ) :
-    ∀ (S : Finset ℕ), (∀ k, (S.filter (fun i => s i < k)).card ≤ r * k) →
-      ∑ i ∈ S, h (s i) ≤ ∑ j ∈ Finset.range S.card, h (j / r) := by
-  intro S
-  induction S using Finset.strongInduction with
-  | H S ih =>
-    intro hS
-    rcases S.eq_empty_or_nonempty with rfl | hne
-    · simp
-    obtain ⟨i0, hi0, hmax⟩ := S.exists_max_image s hne
-    have h4 : 0 < S.card := Finset.card_pos.mpr hne
-    have hq : (S.card - 1) / r ≤ s i0 := by
-      by_contra hlt
-      push Not at hlt
-      have h1 := hS ((S.card - 1) / r)
-      have h2 : S.filter (fun i => s i < (S.card - 1) / r) = S := by
-        apply Finset.filter_true_of_mem
-        intro i hi; exact lt_of_le_of_lt (hmax i hi) hlt
-      rw [h2] at h1
-      have h3 : r * ((S.card - 1) / r) ≤ S.card - 1 := Nat.mul_div_le _ _
-      omega
-    have hsub : S.erase i0 ⊂ S := Finset.erase_ssubset hi0
-    have ih' := ih _ hsub (fun k => le_trans (Finset.card_le_card
-      (Finset.filter_subset_filter _ (Finset.erase_subset _ _))) (hS k))
-    rw [Finset.card_erase_of_mem hi0] at ih'
-    rw [← Finset.add_sum_erase S _ hi0]
-    have hc : S.card = (S.card - 1) + 1 := by omega
-    rw [hc, Finset.sum_range_succ]
-    have := hh hq
-    linarith
-
-
-theorem card_ho_le (a : ℕ → ℝ) (ha : Function.Injective fun k ↦ Int.fract (a k))
-    {n : ℕ} (hn : 0 < n) (R : ℕ) (z : ℝ) (S : Finset ℕ) (hS : S ⊆ Finset.range n)
-    (hin : ∀ i ∈ S, ∃ m : ℤ, unrolled a n i ≤ z + m ∧ z + m < unrolled a n (i + R)) :
-    S.card ≤ R := by
-  set f : ℕ → ℤ := fun j => ⌈unrolled a n j - z⌉ with hf
-  have hper : ∀ j, f (j + n) = f j + 1 := by
-    intro j
-    simp only [hf]
-    rw [unrolled_add a hn, show unrolled a n j + 1 - z = (unrolled a n j - z) + 1 by ring,
-      Int.ceil_add_one]
-  have htel := sum_shift_telescope f 1 n hper R
-  have hmono : StrictMono (unrolled a n) := unrolled_strictMono a ha hn
-  have hnn : ∀ i, 0 ≤ f (i + R) - f i := by
-    intro i
-    have : f i ≤ f (i + R) := by
-      simp only [hf]
-      apply Int.ceil_mono
-      have := hmono.monotone (show i ≤ i + R by omega)
-      linarith
-    omega
-  have h1 : ∀ i ∈ S, (1 : ℤ) ≤ f (i + R) - f i := by
-    intro i hi
-    obtain ⟨m, hm1, hm2⟩ := hin i hi
-    have e1 : f i ≤ m := by
-      simp only [hf]; rw [Int.ceil_le]; linarith
-    have e2 : m < f (i + R) := by
-      simp only [hf]; rw [Int.lt_ceil]; linarith
-    omega
-  have : (S.card : ℤ) ≤ R := by
-    calc (S.card : ℤ) = ∑ i ∈ S, (1 : ℤ) := by simp
-      _ ≤ ∑ i ∈ S, (f (i + R) - f i) := Finset.sum_le_sum h1
-      _ ≤ ∑ i ∈ Finset.range n, (f (i + R) - f i) :=
-          Finset.sum_le_sum_of_subset_of_nonneg hS (fun i _ _ => hnn i)
-      _ = R := by rw [htel]; simp
-  exact_mod_cast this
-
 theorem lift {u v : ℕ → ℝ} (hu : StrictMono u) (hv : StrictMono v)
     (hsub : ∀ j, ∃ k, v k = u j) {A j0 : ℕ} (h0 : v A = u j0) (w : ℕ)
     (hw : ∀ k, A < k → k ≤ A + w → ∃ j, u j = v k) : v (A + w) = u (j0 + w) := by
@@ -538,15 +480,6 @@ theorem lift {u v : ℕ → ℝ} (hu : StrictMono u) (hv : StrictMono v)
       rw [← hu.le_iff_le, hj, ← hk']; exact hv.monotone (by omega)
     have : j = j0 + (w + 1) := by omega
     rw [← hj, this]
-
-theorem rSpan_mod (a : ℕ → ℝ) {N : ℕ} (hN : 0 < N) (r i : ℕ) :
-    rSpan a N r i = rSpan a N r (i % N) := by
-  unfold rSpan
-  have hi : i = i % N + (i / N) * N := by
-    have := Nat.mod_add_div i N; rw [mul_comm] at this; omega
-  conv_lhs => rw [hi, show i % N + i / N * N + r = (i % N + r) + i / N * N by ring]
-  rw [unrolled_add_mul a hN, unrolled_add_mul a hN]
-  ring
 
 theorem minSpan_le_rSpan (a : ℕ → ℝ) {N : ℕ} (hN : 0 < N) (r i : ℕ) :
     minSpan a N r ≤ rSpan a N r i := by
@@ -725,7 +658,7 @@ theorem main (a : ℕ → ℝ) (ha : Function.Injective fun k ↦ Int.fract (a k
               Int.fract (a (N - k + d)) + m < unrolled a N (i + (r + 1)))).card :=
             Finset.card_biUnion_le
         _ ≤ ∑ d ∈ Finset.range k, (r + 1) := Finset.sum_le_sum (fun d _ =>
-            card_ho_le a ha hN0 (r + 1) _ _ (Finset.filter_subset _ _)
+            GapBig.card_ho_le a ha hN0 (r + 1) _ _ (Finset.filter_subset _ _)
               (fun i hi => (Finset.mem_filter.mp hi).2))
         _ = (r + 1) * k := by simp [mul_comm]
   -- rearrangement
@@ -739,7 +672,7 @@ theorem main (a : ℕ → ℝ) (ha : Function.Injective fun k ↦ Int.fract (a k
       have : min y (N - 1) + 1 ≤ N := by omega
       exact_mod_cast this
     apply div_le_div_of_nonneg_left hL.le (by linarith) (by linarith)
-  have hre := rearrange _ hh (r + 1) s (Finset.range N) hcount
+  have hre := GapBig.rearrange _ hh (r + 1) s (Finset.range N) hcount
   rw [Finset.card_range] at hre
   have es : ∀ i, ((N : ℝ) - ((min (s i) (N - 1) : ℕ) : ℝ)) = (b i : ℝ) := by
     intro i
@@ -831,24 +764,6 @@ open Filter Erdos1221 GapBig
 
 namespace GapMu
 
-theorem lift {u v : ℕ → ℝ} (hu : StrictMono u) (hv : StrictMono v)
-    (hsub : ∀ j, ∃ k, v k = u j) {A j0 : ℕ} (h0 : v A = u j0) (w : ℕ)
-    (hw : ∀ k, A < k → k ≤ A + w → ∃ j, u j = v k) : v (A + w) = u (j0 + w) := by
-  induction w with
-  | zero => simpa using h0
-  | succ w ih =>
-    have ih' := ih (fun k h1 h2 => hw k h1 (by omega))
-    obtain ⟨j, hj⟩ := hw (A + (w + 1)) (by omega) le_rfl
-    obtain ⟨k', hk'⟩ := hsub (j0 + (w + 1))
-    have h1 : j0 + w < j := by
-      rw [← hu.lt_iff_lt, hj, ← ih']; exact hv (by omega)
-    have h2 : A + w < k' := by
-      rw [← hv.lt_iff_lt, hk', ih']; exact hu (by omega)
-    have h3 : j ≤ j0 + (w + 1) := by
-      rw [← hu.le_iff_le, hj, ← hk']; exact hv.monotone (by omega)
-    have : j = j0 + (w + 1) := by omega
-    rw [← hj, this]
-
 theorem skip {u v : ℕ → ℝ} (hu : StrictMono u) (hv : StrictMono v)
     (hsub : ∀ j, ∃ k, v k = u j) {k j : ℕ} (h0 : v k = u j)
     (hnew : ∀ j', u j' ≠ v (k + 1)) (h2 : ∃ j', u j' = v (k + 2)) :
@@ -865,29 +780,6 @@ theorem skip {u v : ℕ → ℝ} (hu : StrictMono u) (hv : StrictMono v)
     rw [← hu.le_iff_le, hj', ← hk']; exact hv.monotone (by omega)
   have : j' = j + 1 := by omega
   rw [← hj', this]
-
-theorem rSpan_mod (a : ℕ → ℝ) {N : ℕ} (hN : 0 < N) (r i : ℕ) :
-    rSpan a N r i = rSpan a N r (i % N) := by
-  unfold rSpan
-  have hi : i = i % N + (i / N) * N := by
-    have := Nat.mod_add_div i N; rw [mul_comm] at this; omega
-  conv_lhs => rw [hi, show i % N + i / N * N + r = (i % N + r) + i / N * N by ring]
-  rw [unrolled_add_mul a hN, unrolled_add_mul a hN]
-  ring
-
-theorem minSpan_le_rSpan (a : ℕ → ℝ) {N : ℕ} (hN : 0 < N) (r i : ℕ) :
-    minSpan a N r ≤ rSpan a N r i := by
-  rw [rSpan_mod a hN]
-  unfold minSpan
-  exact ciInf_le (Set.finite_range (fun j : Fin N => rSpan a N r j)).bddBelow
-    (⟨i % N, Nat.mod_lt _ hN⟩ : Fin N)
-
-theorem rSpan_le_maxSpan (a : ℕ → ℝ) {N : ℕ} (hN : 0 < N) (r i : ℕ) :
-    rSpan a N r i ≤ maxSpan a N r := by
-  rw [rSpan_mod a hN]
-  unfold maxSpan
-  exact le_ciSup (Set.finite_range (fun j : Fin N => rSpan a N r j)).bddAbove
-    (⟨i % N, Nat.mod_lt _ hN⟩ : Fin N)
 
 theorem minSpan_pos (a : ℕ → ℝ) (ha : Function.Injective fun k ↦ Int.fract (a k))
     {N r : ℕ} (hN : 0 < N) (hr : 1 ≤ r) : 0 < minSpan a N r := by
@@ -975,7 +867,7 @@ theorem step (a : ℕ → ℝ) (ha : Function.Injective fun k ↦ Int.fract (a k
         omega
   obtain ⟨j0, hj0⟩ := hold A le_rfl (by omega) (by omega)
   have h1 : ∀ w, w ≤ r - 1 → unrolled a (n + 1) (A + w) = unrolled a n (j0 + w) := fun w hw =>
-    lift hu hv hsub hj0.symm w (fun k hk1 hk2 => hold k (by omega) (by omega) (by omega))
+    GapSmall.lift hu hv hsub hj0.symm w (fun k hk1 hk2 => hold k (by omega) (by omega) (by omega))
   have h2 : unrolled a (n + 1) (A + r + 1) = unrolled a n (j0 + r) := by
     have e1 := h1 (r - 1) le_rfl
     rw [show A + (r - 1) = A + r - 1 by omega] at e1
@@ -985,7 +877,7 @@ theorem step (a : ℕ → ℝ) (ha : Function.Injective fun k ↦ Int.fract (a k
     exact e
   have h3 : ∀ w, w ≤ r - 1 →
       unrolled a (n + 1) (A + r + 1 + w) = unrolled a n (j0 + r + w) := fun w hw =>
-    lift hu hv hsub h2 w (fun k hk1 hk2 => hold k (by omega) (by omega) (by omega))
+    GapSmall.lift hu hv hsub h2 w (fun k hk1 hk2 => hold k (by omega) (by omega) (by omega))
   -- the sum of the r + 1 new spans
   have hS : ∑ w ∈ Finset.range (r + 1), rSpan a (n + 1) r (A + w) =
       ∑ w ∈ Finset.range r, rSpan a n r (j0 + w) := by
@@ -1015,7 +907,7 @@ theorem step (a : ℕ → ℝ) (ha : Function.Injective fun k ↦ Int.fract (a k
       ∑ w ∈ Finset.range (r + 1), rSpan a (n + 1) r (A + w) := by
     calc ((r : ℝ) + 1) * minSpan a (n + 1) r =
         ∑ w ∈ Finset.range (r + 1), minSpan a (n + 1) r := by simp
-      _ ≤ _ := Finset.sum_le_sum (fun w _ => minSpan_le_rSpan a hn1 r (A + w))
+      _ ≤ _ := Finset.sum_le_sum (fun w _ => GapSmall.minSpan_le_rSpan a hn1 r (A + w))
   have hup : ∑ w ∈ Finset.range r, rSpan a n r (j0 + w) ≤ r * maxSpan a n r := by
     calc ∑ w ∈ Finset.range r, rSpan a n r (j0 + w) ≤
         ∑ w ∈ Finset.range r, maxSpan a n r :=
@@ -1798,29 +1690,32 @@ lemma repr_succ_sub (n : ℕ) (hn : 0 < n) (i : Fin n) (h : i.val + 1 < n) :
         _ = firstReal (n + (tau n hn i).val) := lift_succ_sub n hn _ hlt
         _ = firstReal (n + (i.val - (n - cut n hn))) := by simp [hta]
 
+lemma repr_wrap_close (n : ℕ) (hn : 0 < n) (hcut : cut n hn = n) :
+    repr n hn ⟨0, hn⟩ + 1 - repr n hn ⟨n - 1, by omega⟩ = closeReal n := by
+  have hm : n - cut n hn = 0 := by omega
+  simp only [repr, hm, Nat.not_lt_zero, if_false, sub_zero]
+  have h0 : (tau n hn ⟨0, hn⟩).val = 0 := by simp [tau, tauVal, hm]
+  have h1 : (tau n hn ⟨n - 1, by omega⟩).val = n - 1 := by simp [tau, tauVal, hm]
+  calc
+    g n hn (tau n hn ⟨0, hn⟩) + 1 - g n hn (tau n hn ⟨n - 1, by omega⟩) =
+        g n hn ⟨0, hn⟩ + 1 - g n hn ⟨n - 1, by omega⟩ := by
+      rw [show tau n hn ⟨0, hn⟩ = ⟨0, hn⟩ from Fin.ext h0]
+      rw [show tau n hn ⟨n - 1, by omega⟩ = ⟨n - 1, by omega⟩ from Fin.ext h1]
+    _ = 1 - (g n hn ⟨n - 1, by omega⟩ - g n hn ⟨0, hn⟩) := by ring
+    _ = 1 - (lift n ⟨n - 1, by omega⟩ - lift n ⟨0, hn⟩) := by rw [g_sub]
+    _ = closeReal n := close_eq n hn
+
 lemma repr_wrap (n : ℕ) (hn : 0 < n) :
     ∃ m, n ≤ m ∧ m < 2 * n ∧
       repr n hn ⟨0, hn⟩ + 1 - repr n hn ⟨n - 1, by omega⟩ = firstReal m := by
   by_cases hcut : cut n hn = n
   · refine ⟨2 * n - 1, by omega, by omega, ?_⟩
-    have hm : n - cut n hn = 0 := by omega
-    simp only [repr, hm, Nat.not_lt_zero, if_false, sub_zero]
-    have h0 : (tau n hn ⟨0, hn⟩).val = 0 := by simp [tau, tauVal, hm]
-    have h1 : (tau n hn ⟨n - 1, by omega⟩).val = n - 1 := by simp [tau, tauVal, hm]
-    calc
-      g n hn (tau n hn ⟨0, hn⟩) + 1 - g n hn (tau n hn ⟨n - 1, by omega⟩) =
-          g n hn ⟨0, hn⟩ + 1 - g n hn ⟨n - 1, by omega⟩ := by
-        rw [show tau n hn ⟨0, hn⟩ = ⟨0, hn⟩ from Fin.ext h0]
-        rw [show tau n hn ⟨n - 1, by omega⟩ = ⟨n - 1, by omega⟩ from Fin.ext h1]
-      _ = 1 - (g n hn ⟨n - 1, by omega⟩ - g n hn ⟨0, hn⟩) := by ring
-      _ = 1 - (lift n ⟨n - 1, by omega⟩ - lift n ⟨0, hn⟩) := by rw [g_sub]
-      _ = closeReal n := close_eq n hn
-      _ = firstReal (2 * n - 1) := by
-        unfold closeReal firstReal
-        have hnum : ((2 * n : ℕ) : ℝ) = (((2 * n - 1) + 1 : ℕ) : ℝ) := by
-          norm_cast
-          omega
-        rw [hnum]
+    rw [repr_wrap_close n hn hcut]
+    unfold closeReal firstReal
+    have hnum : ((2 * n : ℕ) : ℝ) = (((2 * n - 1) + 1 : ℕ) : ℝ) := by
+      norm_cast
+      omega
+    rw [hnum]
   · have hpos : 1 ≤ cut n hn := cut_pos n hn
     have hmpos : 0 < n - cut n hn := by have := cut_le n hn; omega
     refine ⟨n + cut n hn - 1, by omega, by omega, ?_⟩
@@ -1954,18 +1849,7 @@ lemma exists_close (n : ℕ) (hn : 0 < n) : ∃ i : Fin n, rSpan ex n 1 i = clos
   by_cases hcut : cut n hn = n
   · refine ⟨⟨n - 1, by omega⟩, ?_⟩
     rw [rSpan_of_last n hn, sorted_repr n hn]
-    have hm : n - cut n hn = 0 := by omega
-    simp only [repr, hm, Nat.not_lt_zero, if_false, sub_zero]
-    have h0 : (tau n hn ⟨0, hn⟩).val = 0 := by simp [tau, tauVal, hm]
-    have h1 : (tau n hn ⟨n - 1, by omega⟩).val = n - 1 := by simp [tau, tauVal, hm]
-    calc
-      g n hn (tau n hn ⟨0, hn⟩) + 1 - g n hn (tau n hn ⟨n - 1, by omega⟩) =
-          g n hn ⟨0, hn⟩ + 1 - g n hn ⟨n - 1, by omega⟩ := by
-        rw [show tau n hn ⟨0, hn⟩ = ⟨0, hn⟩ from Fin.ext h0]
-        rw [show tau n hn ⟨n - 1, by omega⟩ = ⟨n - 1, by omega⟩ from Fin.ext h1]
-      _ = 1 - (g n hn ⟨n - 1, by omega⟩ - g n hn ⟨0, hn⟩) := by ring
-      _ = 1 - (lift n ⟨n - 1, by omega⟩ - lift n ⟨0, hn⟩) := by rw [g_sub]
-      _ = closeReal n := close_eq n hn
+    exact repr_wrap_close n hn hcut
   · have hc : cut n hn < n := lt_of_le_of_ne (cut_le n hn) hcut
     have hpos : 0 < n - cut n hn := Nat.sub_pos_of_lt hc
     have hj : n - cut n hn - 1 < n := by omega

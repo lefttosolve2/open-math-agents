@@ -38,13 +38,10 @@ theorem OMA.solution : OMA.R_Erdos950_erdos_950_parts_ii_R1.H1 := by
     intro N
     obtain ⟨n, hnN, hq⟩ := h2 M N
     refine ⟨n, hnN, ?_⟩
-    have hr : (M : ℝ) ≤
-        ∑ d ∈ (Finset.Icc 1 n).filter (fun d => Nat.Prime (n - d)), (1 : ℝ) / (d : ℝ) := by
-      have hcast : (((M : ℚ) : ℝ)) ≤
-          ((∑ d ∈ (Finset.Icc 1 n).filter (fun d => Nat.Prime (n - d)), (1 : ℚ) / (d : ℚ) : ℚ) : ℝ) := by
-        exact_mod_cast hq
-      simpa only [Rat.cast_natCast, Rat.cast_sum, Rat.cast_div, Rat.cast_one] using hcast
-    rw [← f_eq_shift_sum n] at hr
+    have hr : (M : ℝ) ≤ Erdos950.f n := by
+      rw [f_eq_shift_sum]
+      simpa only [Rat.cast_natCast, Rat.cast_sum, Rat.cast_div, Rat.cast_one] using
+        (Rat.cast_le (K := ℝ)).2 hq
     exact_mod_cast hr
   have hle : ((M : ℝ) : EReal) ≤ atTop.limsup (fun n : ℕ ↦ (Erdos950.f n : EReal)) :=
     Filter.le_limsup_of_frequently_le hfreq (by isBoundedDefault)

@@ -13,16 +13,8 @@ theorem OMA.solution : OMA.R_Erdos10_erdos_10_R1.H1 := by
       obtain ⟨r, hr⟩ := he
       exact ⟨r - 1, by omega⟩
     obtain ⟨p, hp, S, hS, heq⟩ := hN (n - 1) (by omega) ho'
-    refine ⟨p, S.val + {0}, hp, ?_, ?_⟩
-    · rw [Multiset.card_add, Finset.card_val, Multiset.card_singleton]
-      omega
-    · rw [Multiset.map_add, Multiset.sum_add, Multiset.map_singleton, Multiset.sum_singleton,
-        ← Finset.sum_eq_multiset_sum]
-      simp only [pow_zero]
-      omega
+    refine ⟨p, S.val + {0}, hp, ?_, ?_⟩ <;>
+      (simp_all; all_goals omega)
   · obtain ⟨p, hp, S, hS, heq⟩ := hN n (by omega) ho
-    refine ⟨p, S.val, hp, ?_, ?_⟩
-    · rw [Finset.card_val]
-      omega
-    · rw [← Finset.sum_eq_multiset_sum]
-      omega
+    refine ⟨p, S.val, hp, ?_, ?_⟩ <;>
+      (simp_all; all_goals omega)

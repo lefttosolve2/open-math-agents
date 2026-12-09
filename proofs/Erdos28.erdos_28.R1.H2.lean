@@ -20,14 +20,11 @@ lemma key (A : Set ℕ) (a n : ℕ)
     intro p hp
     rw [mem_filter, HasAntidiagonal.mem_antidiagonal, Set.mem_insert_iff,
       Set.mem_insert_iff] at hp
-    obtain ⟨hsum, h1, h2⟩ := hp
     rw [mem_union, mem_filter, HasAntidiagonal.mem_antidiagonal,
       mem_insert, mem_singleton]
-    by_cases ha1 : p.1 = a
-    · grind
-    · grind
+    grind
   have h2 : ({(a, n - a), (n - a, a)} : Finset (ℕ × ℕ)).card ≤ 2 :=
-    (card_insert_le _ _).trans (by rw [card_singleton])
+    (card_insert_le _ _).trans (by simp)
   calc _ ≤ _ := card_le_card hsub
     _ ≤ _ := card_union_le _ _
     _ ≤ _ := Nat.add_le_add_left h2 _
