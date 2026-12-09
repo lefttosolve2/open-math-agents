@@ -71,29 +71,12 @@ theorem negative_prime_in_layer {d l : ℕ} (odd : d%2=1) (neg : l%8=3 ∨ l%8=5
 theorem negative_primitive {l : ℕ} (lp : l.Prime) (big : 5 < l) (neg : l%8=3 ∨ l%8=5)
     (k : ℕ) : ∃ b, b.Prime ∧ 2 < b ∧ b%3=2 ∧ PrimitiveAt b (l^(k+1)) := by
   have odd := lp.odd_of_ne_two (by omega)
-  have c := FibonacciPrimePowerLayers.prime_power_layer_coprime lp odd (by omega) k
   obtain ⟨b,bp,bn,bd⟩ := negative_prime_in_layer (Nat.odd_iff.mp (odd.pow (n:=k))) neg
   rw [←pow_succ] at bd
   have pos := pow_pos lp.pos k
-  have divides : b ∣ (l^(k+1)).fib :=
-    bd.trans (Nat.div_dvd_of_dvd (Nat.fib_dvd _ _ (pow_dvd_pow l (by omega : k≤k+1))))
-  have old : ¬ b ∣ (l^k).fib := fun h => bp.ne_one (Nat.eq_one_of_dvd_coprimes c h bd)
   have size : 3 < l^(k+1) := by rw [pow_succ]; nlinarith
-  have pr : PrimitiveAt b (l^(k+1)) := by
-    refine ⟨by omega,divides,?_⟩
-    intro d dp dl prev
-    let g := d.gcd (l^(k+1))
-    obtain ⟨r,rl,eq⟩ := (Nat.dvd_prime_pow lp).mp (Nat.gcd_dvd_right d (l^(k+1)))
-    have lt : r ≤ k := by
-      have t := Nat.le_of_dvd dp (Nat.gcd_dvd_left d (l^(k+1)))
-      by_contra hn
-      have eqr : r=k+1 := by omega
-      rw [eqr] at eq
-      omega
-    have bg : b ∣ g.fib := by
-      dsimp [g]; rw [Nat.fib_gcd]; exact Nat.dvd_gcd prev divides
-    apply old
-    exact bg.trans (Nat.fib_dvd _ _ (by dsimp [g]; rw [eq]; exact pow_dvd_pow _ lt))
+  have pr : PrimitiveAt b (l^(k+1)) :=
+    FibonacciPrimePowerLayers.prime_power_layer_primitive lp odd (by omega) k bp bd
   have nb : b ≠ 2 := by
     rintro rfl
     exact pr.2.2 3 (by decide) size (by decide)
