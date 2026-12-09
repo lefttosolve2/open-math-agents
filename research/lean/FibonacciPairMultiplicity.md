@@ -66,6 +66,22 @@ If $\ell>63{,}472$ is active and $t=v_\ell(M)\ge4$, then $\ell=z$, $v_2(\ell-1)\
 
 The binary row contributes in addition to the distinct simple rows at levels $2,\ldots,t$, giving $e\ge t(t+1)/2$. In class $449$, the complete reduced Fibonacci rows divide $2n$ by the reciprocal cofactor identities. Each level then has two distinct recipients, and evenness of $e$ sharpens the bound to $e\ge t(t+1)$. In particular, $\ell^{20}\mid n$ in this class. The existence of an exceptional prime and the uniform upper bound on $v_2(n)$ remain open. [Full-row divisibility](Research/FibonacciDoublePayments.lean) · [Binary payments in the candidate](Research/FibonacciBinaryException.lean)
 
+## A fourth-power index prime forces a multiple of 8192
+
+Suppose the candidate has 27 reciprocal-square pairs. Let $M$ be the lcm of their reduced indices, and suppose an active prime $\ell>63{,}472$ has $\ell^4\mid M$. Here active means $\ell\not\equiv1,-1\pmod{40}$. Keep the binary-row witness and the reciprocal-product bound $\prod_{z\in S}(1+5/z)\le5001/5000$ from H1. Then, writing $a=v_2(n)$ and $s=v_2(a)$, one has **$s\ge13$, $8192\mid a$, and $32768\mid\ell-1$**. These restrictions hold whether or not a negative-class index prime occurs. [Combined theorem](Research/FermatLayerExclusion.lean) · [Original hypotheses](https://github.com/lefttosolve2/open-math-agents/blob/ed58dd7dc6865f8c4a094d2b9929d4f5897c4cf8/reductions/Erdos1052.erdos_1052.R1.H2.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.R1.H2.R2.H3.R1.H2.R1.lean#L96-L114)
+
+The exceptional prime divides the Fermat number $2^{2^s}+1$, has $\operatorname{ord}_{\ell}(2)=2^{s+1}$, and does not divide $a$. Its valuation in the entire binary row $2^a+1$ is already attained in that Fermat number. Testing the layers $4\le s\le12$ against the residue restrictions and the reciprocal budget leaves just the three possibilities below. Here $F_j$ denotes the ordinary Fibonacci number. [Fermat factors, order and valuation](Research/FermatBinaryRestrictions.lean)
+
+| $s$ | $\ell$ | Contradiction in the candidate |
+|---|---:|---|
+| 7 | 59649589127497217 | A second simple row with base 59 supplies 3, whose only required copy is already supplied by the row with base 5. |
+| 8 | 1238926361552897 | A second simple row with base 6813678835133 also supplies 3. |
+| 10 | 45592577 | The simple row with base 6487031809 supplies 5, whose only required copy is already supplied by the row with base 19. |
+
+For each line, divisibility of the Fermat number forces a companion prime into the candidate. The prime lies outside the donor interval, strictly between consecutive Fibonacci numbers, and differs from $\ell$. Thus if it were repeated it would occupy a second unreserved place. Its exponent must be one, so the next row is its successor. Iterating gives the indicated collision at 3 or 5. [Checked simple-row chains and prime certificates](Research/FermatBinarySimpleChains.lean)
+
+There is also a check using only the least negative-class index prime when such a prime exists. All three candidate values of $\ell$ are 257 modulo 960. The preceding rank theorem gives $6q\mid\ell+1$ and $\ell\mid F_q$ for the least such prime $q$. That forces $\ell\mid F_{(\ell+1)/3}$, whereas modular fast doubling gives a nonzero residue in each case. These proofs leave open the occurrence of exceptional primes at higher layers and a uniform upper bound on $a$. [Modular Fibonacci computation](Research/FermatFibonacciRank.lean) · [Rank argument for a nonempty support](Research/FermatLayerExclusion.lean)
+
 ## Why each pair removes two possible recipients
 
 The two rows in a pair give $(p^2+1)/t=F_{i-2}$ and $(t^2+1)/p=F_{i+4}$. Each prime dividing a Fibonacci number at either reduced index also divides the corresponding square row and hence $n$. Every odd such prime is 1 modulo 4, because $-1$ is a square modulo that prime. [Square-row identities](ReciprocalFibonacciPacking.md#weights-available-to-the-two-square-rows)
