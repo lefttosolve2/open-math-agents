@@ -24,9 +24,8 @@ def H2 : Prop :=
     (∀ p : ℕ, Nat.Prime p → a (p ^ 2) = (a p) ^ 2 →
       ∀ k : ℕ, a (p ^ (k + 2)) = a p * a (p ^ (k + 1)))
 
-theorem main (h1 : H1) (h2 : H2) :
-    OMA.R_WeierstrassCurve_Affine_Rat_weakBSD_R3_H4_R3_H2_R1.H2 := by
-  intro E _
+theorem main : H1 → H2 → OMA.R_WeierstrassCurve_Affine_Rat_weakBSD_R3_H4_R3_H2_R1.H2 := by
+  intro h1 h2 E _
   by_cases hj0 : E.j = 0
   · exact h1 E (Or.inl hj0)
   · by_cases hj1728 : E.j = 1728
