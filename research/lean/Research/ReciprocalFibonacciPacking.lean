@@ -489,6 +489,84 @@ theorem even_unitary_row_of_congruence {p b e N k : ℕ} (cp : p.Coprime 2) (roo
   exact simple (((cp.pow_left 2).dvd_mul_left).mp
     (((pow_dvd_pow p room).trans minus).trans (step.trans row)))
 
+private theorem allocation_bounds {v w d e t : ℕ}
+    (hv : 0 < v) (hw : 0 < w) (hd : 0 < d) (he : 0 < e)
+    (cap : (v+1)*d + (w+1)*e ≤ t) :
+    2*(d+e) ≤ t ∧ v+w+2*(d+e) ≤ t+2 := by
+  have extra (x y : ℕ) (hx : 0 < x) (hy : 0 < y) : x+y ≤ x*y+1 := by
+    obtain ⟨x,rfl⟩ := Nat.exists_eq_succ_of_ne_zero hx.ne'
+    obtain ⟨y,rfl⟩ := Nat.exists_eq_succ_of_ne_zero hy.ne'
+    simp only [Nat.succ_mul,Nat.mul_succ]
+    omega
+  have a := extra v d hv hd
+  have b := extra w e hw he
+  simp only [Nat.add_mul,one_mul] at cap
+  omega
+
+/-- Three choices of cutoff, according to the number of large repeated primes available.
+The cutoff conditions are finite integer inequalities. -/
+theorem adaptive_packing_le_53 {v w h k Y Z t : ℕ}
+    (hv : 0 < v) (hw : 0 < w) (hh : 0 < h) (hk : 0 < k) (hZ : 0 < Z)
+    (fh : ¬3 ∣ h) (fk : ¬3 ∣ k) (vZ : 3^v*Z ≤ Y) (wZ : 3^w*Z ≤ Y)
+    (cap : smallDivisorCount (3^v*h) Y + smallDivisorCount (3^w*k) Y ≤ t) (ht : t ≤ 53)
+    (small : t ≤ 17 → (3^v*h)^t ≤ Y^53 ∧ (3^w*k)^t ≤ Y^53)
+    (middle : 18 ≤ t → t ≤ 27 → h ≤ Z^3 ∧ k ≤ Z^3)
+    (large : 28 ≤ t → h ≤ Z^2 ∧ k ≤ Z^2) :
+    (3^v*h).primeFactorsList.length+(3^w*k).primeFactorsList.length ≤ 53 := by
+  let d := smallDivisorCount h Z
+  let e := smallDivisorCount k Z
+  have hd : 0 < d := smallDivisorCount_pos hh hZ
+  have he : 0 < e := smallDivisorCount_pos hk hZ
+  have pack : (v+1)*d+(w+1)*e ≤ t :=
+    (Nat.add_le_add (three_part_divisor_count hh fh vZ) (three_part_divisor_count hk fk wZ)).trans cap
+  obtain ⟨alloc,extra⟩ := allocation_bounds hv hw hd he pack
+  by_cases low : t ≤ 17
+  · have tpos : 0 < t := by omega
+    have y : 0 < Y := (Nat.mul_pos (by positivity : 0 < 3^v) hZ).trans_le vZ
+    obtain ⟨a,b⟩ := small low
+    have left := primeFactorMultiplicity_fraction (by positivity : 0 < 3^v*h) y tpos ht a
+    have right := primeFactorMultiplicity_fraction (by positivity : 0 < 3^w*k) y tpos ht b
+    have sum := Nat.add_lt_add left right
+    rw [←Nat.mul_add,←Nat.mul_add] at sum
+    have strict := sum.trans_le (Nat.mul_le_mul_left 53 cap)
+    rw [Nat.mul_comm 53 t] at strict
+    exact (Nat.lt_of_mul_lt_mul_left strict).le
+  rw [three_mul_length (v:=v) hh,three_mul_length (v:=w) hk]
+  by_cases mid : t ≤ 27
+  · obtain ⟨a,b⟩ := middle (by omega) mid
+    have left : h.primeFactorsList.length < 3*d := primeFactorMultiplicity_lt hh (by decide) a
+    have right : k.primeFactorsList.length < 3*e := primeFactorMultiplicity_lt hk (by decide) b
+    omega
+  · obtain ⟨a,b⟩ := large (by omega)
+    have left : h.primeFactorsList.length < 2*d := primeFactorMultiplicity_lt hh (by decide) a
+    have right : k.primeFactorsList.length < 2*e := primeFactorMultiplicity_lt hk (by decide) b
+    omega
+
+/-- At the cutoff tailored to the 3-free parts, they have at most 28 prime factors together. -/
+theorem three_free_packing_le_28 {v w h k Y Z t : ℕ}
+    (hv : 0 < v) (hw : 0 < w) (hh : 0 < h) (hk : 0 < k) (hZ : 0 < Z)
+    (fh : ¬3 ∣ h) (fk : ¬3 ∣ k) (vZ : 3^v*Z ≤ Y) (wZ : 3^w*Z ≤ Y)
+    (cap : smallDivisorCount (3^v*h) Y + smallDivisorCount (3^w*k) Y ≤ t) (ht : t ≤ 53)
+    (bounds : h^(t/2) ≤ Z^29 ∧ k^(t/2) ≤ Z^29) :
+    h.primeFactorsList.length+k.primeFactorsList.length ≤ 28 := by
+  let d := smallDivisorCount h Z
+  let e := smallDivisorCount k Z
+  have hd : 0 < d := smallDivisorCount_pos hh hZ
+  have he : 0 < e := smallDivisorCount_pos hk hZ
+  have pack : (v+1)*d+(w+1)*e ≤ t :=
+    (Nat.add_le_add (three_part_divisor_count hh fh vZ) (three_part_divisor_count hk fk wZ)).trans cap
+  have ⟨alloc,_⟩ := allocation_bounds hv hw hd he pack
+  have tpos : 0 < t/2 := by omega
+  have lim : t/2 ≤ 29 := by omega
+  have left : (t/2)*h.primeFactorsList.length < 29*d := primeFactorMultiplicity_fraction hh hZ tpos lim bounds.1
+  have right : (t/2)*k.primeFactorsList.length < 29*e := primeFactorMultiplicity_fraction hk hZ tpos lim bounds.2
+  have sum := Nat.add_lt_add left right
+  rw [←Nat.mul_add,←Nat.mul_add] at sum
+  have strict := sum.trans_le (Nat.mul_le_mul_left 29 (by omega : d+e ≤ t/2))
+  rw [Nat.mul_comm 29 (t/2)] at strict
+  have less := Nat.lt_of_mul_lt_mul_left strict
+  omega
+
 end FibonacciRecipientPacking
 #print axioms FibonacciRecipientPacking.fibonacci_cofactors_gcd
 #print axioms FibonacciRecipientPacking.square_row_mod_four
@@ -500,3 +578,5 @@ end FibonacciRecipientPacking
 #print axioms FibonacciRecipientPacking.extremal_cofactor_is_prime_power
 #print axioms FibonacciRecipientPacking.two_multiplicities_le_769_and_equality
 #print axioms FibonacciRecipientPacking.even_unitary_row_of_congruence
+#print axioms FibonacciRecipientPacking.adaptive_packing_le_53
+#print axioms FibonacciRecipientPacking.three_free_packing_le_28
