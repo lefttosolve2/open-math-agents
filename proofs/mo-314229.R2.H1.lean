@@ -33,16 +33,16 @@ theorem tiles_of_packing {s : ℕ} (hs : 0 < s) (A : Finset ℕ) (x y : ℕ → 
     (area : ∑ k ∈ A, k * (k+1) = s * s) : Tiles A := by
   have disj : (A : Set ℕ).PairwiseDisjoint (cells x y r) := by
     intro k hk l hl hne
-    apply Finset.disjoint_left.mpr
+    apply Finset.disjoint_left.2
     rintro ⟨i,j⟩ h1 h2
-    have := (mem_cells.mp h1)
-    have := (mem_cells.mp h2)
+    have := (mem_cells.1 h1)
+    have := (mem_cells.1 h2)
     rcases sep k hk l hl hne with h | h | h | h <;> omega
   let board := Finset.range s ×ˢ Finset.range s
   have inside : A.biUnion (cells x y r) ⊆ board := by
     rintro ⟨i,j⟩ h
-    obtain ⟨k,hk,hmem⟩ := Finset.mem_biUnion.mp h
-    have := mem_cells.mp hmem
+    obtain ⟨k,hk,hmem⟩ := Finset.mem_biUnion.1 h
+    have := mem_cells.1 hmem
     have := bounds k hk
     simpa [board] using (show i<s ∧ j<s by omega)
   have covers : A.biUnion (cells x y r) = board := by
@@ -52,11 +52,11 @@ theorem tiles_of_packing {s : ℕ} (hs : 0 < s) (A : Finset ℕ) (x y : ℕ → 
   refine ⟨s,hs,x,y,r,bounds,?_⟩
   intro i hi j hj
   have m : (i,j) ∈ A.biUnion (cells x y r) := by simpa [covers,board] using And.intro hi hj
-  obtain ⟨k,hk,hcell⟩ := Finset.mem_biUnion.mp m
-  refine ⟨k,⟨hk,mem_cells.mp hcell⟩,?_⟩
+  obtain ⟨k,hk,hcell⟩ := Finset.mem_biUnion.1 m
+  refine ⟨k,⟨hk,mem_cells.1 hcell⟩,?_⟩
   rintro l ⟨hl,hm⟩
   by_contra hne
-  exact Finset.disjoint_left.mp (disj hl hk hne) (mem_cells.mpr hm) hcell
+  exact Finset.disjoint_left.1 (disj hl hk hne) (mem_cells.2 hm) hcell
 
 end Oblongs314229
 
@@ -96,7 +96,7 @@ private theorem tiles_of_data (A : Finset ℕ) (row : ℕ → Entry 0)
     (subset : A ⊆ Finset.range 49) (single : ∀ k : Fin 49, (row k).group = 0)
     (hb : Bounds 48 A (fun _ => 69) row)
     (hs : Separated 48 A row) (ha : (∑ k ∈ A, k * (k+1)) = 140 * 140) : Tiles A := by
-  have small {k : ℕ} (hk : k ∈ A) : k < 49 := Finset.mem_range.mp (subset hk)
+  have small {k : ℕ} (hk : k ∈ A) : k < 49 := Finset.mem_range.1 (subset hk)
   apply Oblongs314229.tiles_of_packing (s := 140) (by decide) A
     (fun k => (row k).x) (fun k => (row k).y) (fun k => (row k).upright)
   · intro k hk
@@ -134,8 +134,6 @@ private def row : ℕ → Entry 0
   | 48 => ⟨0, 0, 0, true⟩
   | _ => ⟨0, 0, 0, true⟩
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 8000000 in
 theorem tiles : Tiles labels := by
   apply tiles_of_data labels row
   · decide
@@ -175,8 +173,6 @@ private def row : ℕ → Entry 0
   | 48 => ⟨0, 0, 0, true⟩
   | _ => ⟨0, 0, 0, true⟩
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 8000000 in
 theorem tiles : Tiles labels := by
   apply tiles_of_data labels row
   · decide
@@ -216,8 +212,6 @@ private def row : ℕ → Entry 0
   | 48 => ⟨0, 0, 47, true⟩
   | _ => ⟨0, 0, 0, true⟩
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 8000000 in
 theorem tiles : Tiles labels := by
   apply tiles_of_data labels row
   · decide
@@ -258,8 +252,6 @@ private def row : ℕ → Entry 0
   | 48 => ⟨0, 0, 0, true⟩
   | _ => ⟨0, 0, 0, true⟩
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 8000000 in
 theorem tiles : Tiles labels := by
   apply tiles_of_data labels row
   · decide
@@ -300,8 +292,6 @@ private def row : ℕ → Entry 0
   | 48 => ⟨0, 0, 0, true⟩
   | _ => ⟨0, 0, 0, true⟩
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 8000000 in
 theorem tiles : Tiles labels := by
   apply tiles_of_data labels row
   · decide
@@ -342,8 +332,6 @@ private def row : ℕ → Entry 0
   | 48 => ⟨0, 0, 47, true⟩
   | _ => ⟨0, 0, 0, true⟩
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 8000000 in
 theorem tiles : Tiles labels := by
   apply tiles_of_data labels row
   · decide
@@ -382,8 +370,6 @@ private def row : ℕ → Entry 0
   | 48 => ⟨0, 0, 47, true⟩
   | _ => ⟨0, 0, 0, true⟩
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 8000000 in
 theorem tiles : Tiles labels := by
   apply tiles_of_data labels row
   · decide

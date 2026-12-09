@@ -33,7 +33,6 @@ private def witnesses : ℕ → List ℕ
   | 29 => [249, 298, 9172, 54, 162, 284, 39, 736, 141, 112, 442, 288, 2250, 96, 339, 14, 18, 152, 391, 190, 177, 972, 355, 124, 152, 29, 127, 27, 253, 61]
   | _ => []
 
-open scoped BigOperators
 
 private def fastSigma (n : ℕ) : ℕ :=
   ∑ d ∈ Finset.Icc 1 n.sqrt, if d ∣ n then d + (if d < n / d then n / d else 0) else 0
@@ -46,26 +45,26 @@ private theorem fastSigma_eq (n : ℕ) : fastSigma n = ArithmeticFunction.sigma 
   let w (d : ℕ) := (if d ≤ n / d then d else 0) + (if d < n / d then n / d else 0)
   have hsmall {d : ℕ} (hd : 0 < d) : d ≤ n.sqrt ↔ d ≤ n / d := by
     rw [Nat.le_sqrt, Nat.le_div_iff_mul_le hd]
-  have hdiv {d : ℕ} (hd : d ∈ n.divisors) : n / (n / d) = d := by
-    exact Nat.div_div_self (Nat.mem_divisors.mp hd).1 hn
+  have hdiv {d : ℕ} (hd : d ∈ n.divisors) : n / (n / d) = d :=
+    Nat.div_div_self (Nat.mem_divisors.1 hd).1 hn
   calc
     fastSigma n = ∑ d ∈ (Finset.Icc 1 n.sqrt).filter (· ∣ n), w d := by
       rw [fastSigma, Finset.sum_filter]
       apply Finset.sum_congr rfl
       intro d hd
-      have hh := Finset.mem_Icc.mp hd
-      simp [w, (hsmall hh.1).mp hh.2]
+      have hh := Finset.mem_Icc.1 hd
+      simp [w, (hsmall hh.1).1 hh.2]
     _ = ∑ d ∈ n.divisors, w d := by
       apply Finset.sum_subset
       · intro d hd
-        obtain ⟨hl, hmod⟩ := Finset.mem_filter.mp hd
-        exact Nat.mem_divisors.mpr ⟨hmod, hn⟩
+        obtain ⟨hl, hmod⟩ := Finset.mem_filter.1 hd
+        exact Nat.mem_divisors.2 ⟨hmod, hn⟩
       · intro d hd hmiss
         have hpos := Nat.pos_of_mem_divisors hd
         have hnotsmall : ¬ d ≤ n / d := by
           intro h
-          exact hmiss (Finset.mem_filter.mpr
-            ⟨Finset.mem_Icc.mpr ⟨hpos, (hsmall hpos).mpr h⟩, (Nat.mem_divisors.mp hd).1⟩)
+          exact hmiss (Finset.mem_filter.2
+            ⟨Finset.mem_Icc.2 ⟨hpos, (hsmall hpos).2 h⟩, (Nat.mem_divisors.1 hd).1⟩)
         simp only [w, if_neg hnotsmall, if_neg (show ¬ d < n / d by omega), Nat.add_zero]
     _ = ArithmeticFunction.sigma 1 n := by
       unfold w
@@ -81,7 +80,7 @@ private theorem fastSigma_eq (n : ℕ) : fastSigma n = ArithmeticFunction.sigma 
       apply Finset.sum_congr rfl
       intro d _
       by_cases hh : d ≤ n / d
-      · simp [hh, Nat.not_lt.mpr hh]
+      · simp [hh, Nat.not_lt.2 hh]
       · simp [hh, Nat.lt_of_not_ge hh]
 
 private def valid (n m : ℕ) : Bool :=
@@ -90,124 +89,64 @@ private def valid (n m : ℕ) : Bool :=
 private def checkedBlock (k : ℕ) : Bool :=
   (List.range 30).all fun i => valid (30 * k + 1 + i) ((witnesses k).getD i 0)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem chunk_0 : checkedBlock 0 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem chunk_1 : checkedBlock 1 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem chunk_2 : checkedBlock 2 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem chunk_3 : checkedBlock 3 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem chunk_4 : checkedBlock 4 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem chunk_5 : checkedBlock 5 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem chunk_6 : checkedBlock 6 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem chunk_7 : checkedBlock 7 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem chunk_8 : checkedBlock 8 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem chunk_9 : checkedBlock 9 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem chunk_10 : checkedBlock 10 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem chunk_11 : checkedBlock 11 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem chunk_12 : checkedBlock 12 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem chunk_13 : checkedBlock 13 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem chunk_14 : checkedBlock 14 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem chunk_15 : checkedBlock 15 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem chunk_16 : checkedBlock 16 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem chunk_17 : checkedBlock 17 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem chunk_18 : checkedBlock 18 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem chunk_19 : checkedBlock 19 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem chunk_20 : checkedBlock 20 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem chunk_21 : checkedBlock 21 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem chunk_22 : checkedBlock 22 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem chunk_23 : checkedBlock 23 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem chunk_24 : checkedBlock 24 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem chunk_25 : checkedBlock 25 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem chunk_26 : checkedBlock 26 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem chunk_27 : checkedBlock 27 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem chunk_28 : checkedBlock 28 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem chunk_29 : checkedBlock 29 = true := by decide +kernel
 
 private theorem blocks (k : ℕ) (hk : k < 30) : checkedBlock k = true := by
@@ -248,9 +187,9 @@ theorem OMA.solution : OMA.R_oeis_a248036_R1.H1 := by
   let k := (n - 1) / 30
   let i := (n - 1) % 30
   have hk : k < 30 := by dsimp [k]; omega
-  have hi : i ∈ List.range 30 := List.mem_range.mpr (Nat.mod_lt _ (by decide))
+  have hi : i ∈ List.range 30 := List.mem_range.2 (Nat.mod_lt _ (by decide))
   have he : 30 * k + 1 + i = n := by dsimp [k, i]; omega
-  have hv := List.all_eq_true.mp (blocks k hk) i hi
+  have hv := List.all_eq_true.1 (blocks k hk) i hi
   change valid (30 * k + 1 + i) ((witnesses k).getD i 0) = true at hv
   rw [he] at hv
   let m := (witnesses k).getD i 0
