@@ -156,135 +156,41 @@ theorem OMA.solution :
       exact one_ne_zero hh
     exact Finset.exists_mem_ne (by omega) p
 
-  obtain ⟨p, hp⟩ :=
-    Finset.card_pos.mp
-      (show 0 < (T l₀).card by omega)
-
-  obtain ⟨r, hr, hrp⟩ :=
-    Finset.exists_mem_ne
-      (show 1 < (T l₀).card by omega) p
-
-  have hTerase :
-      ((T l₀).erase p).card = (T l₀).card - 1 :=
-    Finset.card_erase_of_mem hp
-
-  obtain ⟨q, hq, hqr⟩ :=
-    Finset.exists_mem_ne
-      (show 1 < ((T l₀).erase p).card by omega) r
-
-  have hqp : q ≠ p :=
-    (Finset.mem_erase.mp hq).1
-
-  have hqT : q ∈ T l₀ :=
-    (Finset.mem_erase.mp hq).2
-
+  obtain ⟨p, hp⟩ := card_pos.mp (show 0 < (T l₀).card by omega)
   have hp' := (hmemT l₀ p).mp hp
-  have hr' := (hmemT l₀ r).mp hr
-  have hq' := (hmemT l₀ q).mp hqT
+  let U := S.erase p
+  let L := univ.filter (fun l => I l p = true)
+  let through (x : Fin 111) := if h : p ≠ x then (hpp p x h).exists.choose else l₀
 
-  have hpS : p ∈ S :=
-    (hmemS p).mpr hp'.2
+  -- Each other support point determines its unique line through p.
+  have through_eq {x l} (hne : x ≠ p) (hlp : I l p = true) (hlx : I l x = true) :
+      through x = l := by
+    dsimp only [through]
+    rw [dif_pos hne.symm]
+    exact (hpp p x hne.symm).unique (hpp p x hne.symm).exists.choose_spec ⟨hlp, hlx⟩
 
-  have hrS : r ∈ S :=
-    (hmemS r).mpr hr'.2
-
-  have hqS : q ∈ S :=
-    (hmemS q).mpr hq'.2
-
-  have hrSp : r ∈ S.erase p :=
-    Finset.mem_erase.mpr ⟨hrp, hrS⟩
-
-  let L : Finset (Fin 111) :=
-    univ.filter fun l => I l p = true
-
-  let U : Finset (Fin 111) :=
-    (S.erase p).erase r
-
-  have hmemL (l : Fin 111) :
-      l ∈ L ↔ I l p = true := by
-    simp only [L, Finset.mem_filter, Finset.mem_univ, true_and]
-
-  have hL : L.card = 11 :=
-    hcol p
-
-  have hU : U.card = 10 := by
-    change ((S.erase p).erase r).card = 10
-    rw [Finset.card_erase_of_mem hrSp,
-      Finset.card_erase_of_mem hpS, hS] <;> decide
-
-  have hlineUnique (x : Fin 111) (hxp : x ≠ p)
-      (l m : Fin 111)
-      (hlp : I l p = true) (hlx : I l x = true)
-      (hmp : I m p = true) (hmx : I m x = true) :
-      l = m := by
-    obtain ⟨j, _, hu⟩ := hpp p x (Ne.symm hxp)
-    exact (hu l ⟨hlp, hlx⟩).trans
-      (hu m ⟨hmp, hmx⟩).symm
-
-  have hchoose (l : Fin 111) (hl : l ∈ L) :
-      ∃ x, x ∈ U ∧ I l x = true := by
-    have hlp : I l p = true :=
-      (hmemL l).mp hl
-    by_cases he : l = l₀
-    · subst l
-      refine ⟨q, ?_, hq'.1⟩
-      change q ∈ (S.erase p).erase r
-      exact Finset.mem_erase.mpr
-        ⟨hqr, Finset.mem_erase.mpr ⟨hqp, hqS⟩⟩
-    · have hpT : p ∈ T l :=
-        (hmemT l p).mpr ⟨hlp, hp'.2⟩
-      obtain ⟨x, hx, hxp⟩ := hOther l p hpT
-      have hx' := (hmemT l x).mp hx
-      have hxr : x ≠ r := by
-        intro hex
-        subst x
-        exact he
-          (hlineUnique r hxp l l₀
-            hlp hx'.1 hp'.1 hr'.1)
-      have hxS : x ∈ S :=
-        (hmemS x).mpr hx'.2
-      refine ⟨x, ?_, hx'.1⟩
-      change x ∈ (S.erase p).erase r
-      exact Finset.mem_erase.mpr
-        ⟨hxr, Finset.mem_erase.mpr ⟨hxp, hxS⟩⟩
-
-  let f : Fin 111 → Fin 111 :=
-    fun l => if hl : l ∈ L
-      then Classical.choose (hchoose l hl)
-      else p
-
-  have hf (l : Fin 111) (hl : l ∈ L) :
-      f l ∈ U ∧ I l (f l) = true := by
-    simpa only [f, dif_pos hl] using
-      Classical.choose_spec (hchoose l hl)
-
-  have hmap : Set.MapsTo f (↑L) (↑U) := by
+  -- Parity gives a second support point on each of the eleven lines through p.
+  have covers : L ⊆ U.image through := by
     intro l hl
-    change l ∈ L at hl
-    change f l ∈ U
-    exact (hf l hl).1
+    have hlp : I l p = true := (mem_filter.mp hl).2
+    obtain ⟨x, hx, hne⟩ := hOther l p ((hmemT l p).mpr ⟨hlp, hp'.2⟩)
+    obtain ⟨hlx, hwx⟩ := (hmemT l x).mp hx
+    exact mem_image.mpr ⟨x, mem_erase.mpr ⟨hne, (hmemS x).mpr hwx⟩, through_eq hne hlp hlx⟩
 
-  have hinj : Set.InjOn f (↑L) := by
-    intro l hl m hm he
-    change l ∈ L at hl
-    change m ∈ L at hm
-    have hfl : f l ∈ U :=
-      (hf l hl).1
-    change f l ∈ (S.erase p).erase r at hfl
-    have hfp : f l ≠ p :=
-      (Finset.mem_erase.mp
-        (Finset.mem_erase.mp hfl).2).1
-    have hlp : I l p = true :=
-      (hmemL l).mp hl
-    have hmp : I m p = true :=
-      (hmemL m).mp hm
-    have hmfl : I m (f l) = true := by
-      rw [he]
-      exact (hf m hm).2
-    exact hlineUnique (f l) hfp l m
-      hlp (hf l hl).2 hmp hmfl
+  have hU : U.card = 11 := by
+    dsimp only [U]
+    rw [card_erase_of_mem ((hmemS p).mpr hp'.2), hS]
+  have hL : L.card = 11 := hcol p
+  have hinj : Set.InjOn through ↑U := card_image_iff.mp (le_antisymm card_image_le (by
+    have bound := card_le_card covers
+    omega))
 
-  have hle : L.card ≤ U.card :=
-    Finset.card_le_card_of_injOn f hmap hinj
-
-  omega
+  -- A heavy line provides two distinct preimages of the same line.
+  have hremaining := card_erase_of_mem hp
+  obtain ⟨x, hx, y, hy, hxy⟩ := one_lt_card.mp (show 1 < ((T l₀).erase p).card by omega)
+  have heavy_image {q} (hq : q ∈ (T l₀).erase p) : q ∈ U ∧ through q = l₀ := by
+    obtain ⟨hne, hq⟩ := mem_erase.mp hq
+    obtain ⟨hlq, hwq⟩ := (hmemT l₀ q).mp hq
+    exact ⟨mem_erase.mpr ⟨hne, (hmemS q).mpr hwq⟩, through_eq hne hp'.1 hlq⟩
+  exact hxy (hinj (heavy_image hx).1 (heavy_image hy).1
+    ((heavy_image hx).2.trans (heavy_image hy).2.symm))
