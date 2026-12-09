@@ -1,0 +1,3 @@
+import OMAStatements.S_mo_70548
+theorem OMA.solution : type_of% @OMA.S_mo_70548.main := by
+  decide +kernel
