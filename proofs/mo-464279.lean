@@ -49,64 +49,35 @@ lemma thick_iff (S : Finset ℕ) (n : ℕ) (hn : 1 ≤ n) :
       rw [← hj]
       exact le_sup (f := fun j => rr S j) hmem
 
-lemma rr_le_card (S : Finset ℕ) (j : ℕ) : rr S j ≤ S.card := by
+lemma rr_filter (S : Finset ℕ) (j : ℕ) :
+    rr S j = (S.filter fun a => a ≤ j ∧ j - a ∈ S).card := by
   unfold rr
-  apply card_le_card_of_injOn Prod.fst
-  · intro p hp
-    simp only [coe_filter, mem_filter] at hp
-    exact hp.2.1
-  · intro p hp q hq hpq
-    have hp' := (mem_filter.mp (mem_coe.mp hp)).1
-    have hq' := (mem_filter.mp (mem_coe.mp hq)).1
-    rw [Finset.HasAntidiagonal.mem_antidiagonal] at hp' hq'
-    have hpq' : p.1 = q.1 := hpq
-    ext
-    · exact hpq'
-    · omega
+  symm
+  apply card_bij (fun a _ => (a, j - a))
+  · intro a ha
+    simp only [mem_filter, Finset.HasAntidiagonal.mem_antidiagonal] at ha ⊢
+    exact ⟨by omega, ha.1, ha.2.2⟩
+  · intro _ _ _ _ h
+    exact congrArg Prod.fst h
+  · rintro ⟨a, b⟩ h
+    simp only [mem_filter, Finset.HasAntidiagonal.mem_antidiagonal] at h
+    have e : j - a = b := by omega
+    exact ⟨a, mem_filter.mpr ⟨h.2.1, by omega, e ▸ h.2.2⟩, by simp [e]⟩
+
+lemma rr_le_card (S : Finset ℕ) (j : ℕ) : rr S j ≤ S.card := by
+  rw [rr_filter]
+  exact card_filter_le _ _
 
 lemma rr_eq_card_iff (S : Finset ℕ) (j : ℕ) :
     rr S j = S.card ↔ ∀ a ∈ S, a ≤ j ∧ j - a ∈ S := by
-  set F := (Finset.HasAntidiagonal.antidiagonal j).filter fun p => p.1 ∈ S ∧ p.2 ∈ S with hF
-  have hinj : Set.InjOn Prod.fst (F : Set (ℕ × ℕ)) := by
-    intro p hp q hq hpq
-    have hp' := (mem_filter.mp (mem_coe.mp hp)).1
-    have hq' := (mem_filter.mp (mem_coe.mp hq)).1
-    rw [Finset.HasAntidiagonal.mem_antidiagonal] at hp' hq'
-    have hpq' : p.1 = q.1 := hpq
-    ext
-    · exact hpq'
-    · omega
-  have himg : F.image Prod.fst ⊆ S := by grind
-  have hcard : (F.image Prod.fst).card = rr S j := card_image_of_injOn hinj
-  constructor
-  · intro h a ha
-    have heq : F.image Prod.fst = S :=
-      eq_of_subset_of_card_le himg (by rw [hcard, h])
-    rw [← heq, mem_image] at ha
-    obtain ⟨p, hp, rfl⟩ := ha
-    rw [hF, mem_filter, Finset.HasAntidiagonal.mem_antidiagonal] at hp
-    refine ⟨by omega, ?_⟩
-    rw [show j - p.1 = p.2 by omega]
-    exact hp.2.2
-  · intro h
-    have heq : F.image Prod.fst = S := by
-      apply Finset.Subset.antisymm himg
-      intro a ha
-      obtain ⟨h1, h2⟩ := h a ha
-      rw [mem_image]
-      refine ⟨(a, j - a), ?_, rfl⟩
-      rw [hF, mem_filter, Finset.HasAntidiagonal.mem_antidiagonal]
-      exact ⟨by simp only; omega, ha, h2⟩
-    rw [← hcard, heq]
+  rw [rr_filter, card_filter_eq_iff]
 
 /-- The admissible missing exponents. -/
 def Z (n : ℕ) : Finset ℕ := if Even n then {0, n, n / 2} else {0, n}
 
 lemma memZ (n z : ℕ) : z ∈ Z n ↔ z = 0 ∨ z = n ∨ (Even n ∧ z = n / 2) := by
   unfold Z
-  split_ifs with h
-  · simp [h]
-  · simp [h]
+  split_ifs with h <;> simp [h]
 
 lemma char (n : ℕ) (hn : 1 ≤ n) (S : Finset ℕ) (hS : S ⊆ range (n + 1)) :
     thickness (poly S) = n ↔ ∃ z ∈ Z n, S = (range (n + 1)).erase z := by
@@ -167,20 +138,14 @@ lemma char (n : ℕ) (hn : 1 ≤ n) (S : Finset ℕ) (hS : S ⊆ range (n + 1)) 
       rcases hz with h | h | ⟨_, h⟩ <;> omega
     have hcard : ((range (n + 1)).erase z).card = n := by grind
     refine ⟨fun j => by have := rr_le_card ((range (n + 1)).erase z) j; omega, ?_⟩
+    have hit (j : ℕ) (h : ∀ a ∈ (range (n + 1)).erase z, a ≤ j ∧ j - a ∈ (range (n + 1)).erase z) :
+        rr ((range (n + 1)).erase z) j = n :=
+      ((rr_eq_card_iff _ _).mpr h).trans hcard
     rw [memZ] at hz
     rcases hz with h | h | ⟨⟨k, hk⟩, h⟩
-    · refine ⟨n + 1, ?_⟩
-      have key := (rr_eq_card_iff ((range (n + 1)).erase z) (n + 1)).mpr ?_
-      · rw [key, hcard]
-      · grind
-    · refine ⟨n - 1, ?_⟩
-      have key := (rr_eq_card_iff ((range (n + 1)).erase z) (n - 1)).mpr ?_
-      · rw [key, hcard]
-      · grind
-    · refine ⟨n, ?_⟩
-      have key := (rr_eq_card_iff ((range (n + 1)).erase z) (n)).mpr ?_
-      · rw [key, hcard]
-      · grind
+    · exact ⟨n + 1, hit _ (by grind)⟩
+    · exact ⟨n - 1, hit _ (by grind)⟩
+    · exact ⟨n, hit _ (by grind)⟩
 
 theorem OMA.solution : type_of% @OMA.S_mo_464279.main := by
   intro n hn
@@ -197,9 +162,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_464279.main := by
   have hinj : Set.InjOn (fun z => (range (n + 1)).erase z) (Z n : Set ℕ) := by
     intro a ha b hb hab
     simp only at hab
-    have ha' : a < n + 1 := by
-      have := (memZ n a).mp ha
-      rcases this with h | h | ⟨_, h⟩ <;> omega
     have hb' : b < n + 1 := by
       have := (memZ n b).mp hb
       rcases this with h | h | ⟨_, h⟩ <;> omega
