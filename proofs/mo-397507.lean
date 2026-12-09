@@ -20,8 +20,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_397507.main := by
     constructor
     · change 1 + u * 6 ≠ 0
       intro h
-      have he : u*6 = (-1 : ℂ) := by linear_combination h
-      have hh := congrArg norm he
+      have hh := congrArg norm (eq_neg_of_add_eq_zero_left h)
       norm_num [norm_mul,hu] at hh
     · intro z hz
       by_contra! hp
@@ -31,10 +30,9 @@ theorem OMA.solution : type_of% @OMA.S_mo_397507.main := by
       have h₁ : ‖z‖ ≤ ‖z+1‖ := by nlinarith [norm_nonneg (z+1),norm_nonneg z]
       have h₂ : 1 ≤ ‖z+1‖ := by nlinarith [norm_nonneg (z+1),sq_nonneg ‖z‖]
       have p₁ := pow_le_pow_left₀ (norm_nonneg z) h₁ 4
-      have p₂ := pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 1) h₂ 4
+      have p₂ : 1 ≤ ‖z+1‖^4 := one_le_pow₀ h₂
       rw [av,bv] at hz
-      have eq : z^4+4 = -(u*(6*(z+1)^4)) := by linear_combination hz
-      have eqn := congrArg norm eq
+      have eqn := congrArg norm (eq_neg_of_add_eq_zero_left hz)
       have tr := norm_add_le (z^4) (4:ℂ)
-      norm_num [norm_mul,norm_pow,hu] at eqn tr p₂
+      norm_num [norm_mul,norm_pow,hu] at eqn tr
       linarith

@@ -11,16 +11,14 @@ lemma mo427999_bool : ∀ b0 b1 b2 b3 b4 b5 b6 b7 b8 b9 : Bool,
     (b3 = b6 ∧ b6 = b6) ∨ (b3 = b7 ∧ b7 = b8) ∨ (b4 = b6 ∧ b6 = b8) ∨ (b4 = b9 ∧ b9 = b9) ∨
     (b5 = b6 ∧ b6 = b7) ∨ (b5 = b8 ∧ b8 = b9) := by
   intro b0 b1 b2 b3 b4 b5 b6 b7 b8 b9
-  cases b0 <;> cases b1 <;> cases b2 <;> cases b3 <;> cases b4 <;> cases b5 <;> cases b6 <;>
-    cases b7 <;> cases b8 <;> cases b9 <;> decide
+  fin_cases b0, b1, b2, b3, b4, b5, b6, b7, b8, b9 <;> decide
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_427999.main) := by
   intro h
   have hneg : ∀ a ∈ Finset.univ.image mo427999_v, -a ∉ Finset.univ.image mo427999_v := by
     decide
   obtain ⟨A', _, hA'⟩ := h 2 (Finset.univ.image mo427999_v) hneg
-  have mem : ∀ i, mo427999_v i ∈ Finset.univ.image mo427999_v :=
-    fun i => Finset.mem_image_of_mem _ (Finset.mem_univ i)
+  have mem : ∀ i, mo427999_v i ∈ Finset.univ.image mo427999_v := by simp
   let c : Fin 10 → Bool := fun i => decide (mo427999_v i ∈ A')
   have key : ∀ i j l : Fin 10, mo427999_v i + mo427999_v j + mo427999_v l = 0 →
       ¬ (c i = c j ∧ c j = c l) := by
