@@ -142,7 +142,7 @@ theorem positive_square_shifts {a D y : ℕ} (cover : Covers a D) (three : y % 4
     rw [Nat.odd_iff] at zo
     omega
 
-private theorem modulus_odd (a : ℕ) (ae : Even a) : (modulus a) % 2 = 1 := by
+theorem modulus_odd (a : ℕ) (ae : Even a) : (modulus a) % 2 = 1 := by
   classical
   have unit : (2 : ℕ).Coprime (modulus a) := by
     apply Nat.coprime_prod_right_iff.mpr

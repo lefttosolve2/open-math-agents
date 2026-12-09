@@ -10,6 +10,6 @@ import PrescribedTernaryMinimum
 import PrimeCoordinate165
 import PrimeCoordinateGaps
 import PrimeCovers
+import PrimeSquareShifts
 import QuadraticObstruction
 import ResidualPrimeCount
-import SparseCoordinateCover

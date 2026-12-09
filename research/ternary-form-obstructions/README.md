@@ -2,7 +2,7 @@
 
 For squarefree integers in the range $119<n\le211055$ with $n\equiv7\pmod8$, exactly 147 fail to be represented by this form. The largest is 211055. The proposed cutoff for all larger squarefree integers remains open. Moroz established representation for every sufficiently large integer in this residue class. His Theorem 2 and Remark 2 give no numerical cutoff. [Moroz, *Astérisque* 209 (1992), p. 276](https://www.numdam.org/item/AST_1992__209__275_0.pdf#page=3)
 
-The least third coordinate $Z(p)$ can be larger than any fixed multiple of $\log p$ along primes $p\equiv7\pmod8$. A sparse set of inert primes excludes all $z<N$. The large sieve bounds the logarithm of its modulus by $O(N\sqrt{\log\log N/\log N})$. With the sign reversed, the same modulus gives positive shifts $y+z^2$ missing all sums of two squares for a superlogarithmic range of $z$. [Proof, quantitative bounds and formal scope](SparseCoordinateGaps.md)
+The least third coordinate $Z(p)$ can be larger than any fixed multiple of $\log p$ along primes $p\equiv7\pmod8$. A sparse set of inert primes excludes all $z<N$. The large sieve bounds the logarithm of its modulus by $O(N\sqrt{\log\log N/\log N})$. With the sign reversed, the same modulus gives positive shifts $y+z^2$ missing all sums of two squares for a superlogarithmic range of $z$. [Proof, quantitative bounds and formal scope](SparseCoordinateGaps.md) · [Prime starting points and monic quadratics](PrimeSquareShifts.md)
 
 ## Counting the primes a counterexample requires
 

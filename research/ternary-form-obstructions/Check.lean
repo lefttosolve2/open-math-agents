@@ -61,6 +61,13 @@ import TernaryFormObstructions
 #print axioms TernaryObstructions.dyadic_prime_window
 #print axioms TernaryObstructions.dyadic_prime_window_three_halves
 #print axioms TernaryObstructions.dyadic_prime_window_eight_fifths
+#print axioms TernaryObstructions.PrimeSquareShifts.square_at_half
+#print axioms TernaryObstructions.PrimeSquareShifts.square_shift_unique
+#print axioms TernaryObstructions.PrimeSquareShifts.pronic_exclusion
+#print axioms TernaryObstructions.PrimeSquareShifts.monic_quadratic_exclusion
+#print axioms TernaryObstructions.PrimeSquareShifts.reduced_shift_class
+#print axioms TernaryObstructions.PrimeSquareShifts.arbitrarily_large_prime_shifts
+#print axioms TernaryObstructions.PrimeSquareShifts.superlog_prime_shifts_of_small_covers
 #print axioms TernaryObstructions.BoundedCoordinate.forbidden_unit_classes
 #print axioms TernaryObstructions.BoundedCoordinate.finite_prime_unit_sieve
 #print axioms TernaryObstructions.actual_prime_count_quadratic
@@ -91,6 +98,7 @@ import TernaryFormObstructions
 #print axioms TernaryObstructions.SparseCoordinateCover.selected_covers
 #print axioms TernaryObstructions.SparseCoordinateCover.ternary_exclusion
 #print axioms TernaryObstructions.SparseCoordinateCover.positive_square_shifts
+#print axioms TernaryObstructions.SparseCoordinateCover.modulus_odd
 #print axioms TernaryObstructions.SparseCoordinateCover.shift_witness
 #print axioms TernaryObstructions.SparseCoordinateCover.represented_witness
 #print axioms TernaryObstructions.large_prime_one_row
