@@ -1,4 +1,6 @@
 import OMAStatements.S_oeis_a221544
+-- oeis-a221544: shorter proof (unused auxiliary lemmas removed)
+-- Credit: @yongukpark
 
 /-!
 # oeis-a221544
