@@ -34,28 +34,15 @@ lemma mulE (A B : P) (i j : Idx 1) : ((A : M3) * (B : M3)) i j =
     (A : M3) i iS * (B : M3) iS j + (A : M3) i iT * (B : M3) iT j + (A : M3) i iA * (B : M3) iA j := by
   simp [Matrix.mul_apply, Fintype.sum_sum_type]
 
-lemma bst_lie (A B : P) : bst ⁅A, B⁆ = 0 := by
+lemma lie_coords (A B : P) :
+    bst ⁅A, B⁆ = 0 ∧
+    tu ⁅A, B⁆ = bst A * tu B - bst B * tu A ∧
+    tv ⁅A, B⁆ = -(bst A * tv B - bst B * tv A) := by
   obtain ⟨a1, a2, a3, a4⟩ := facts A A.2
   obtain ⟨b1, b2, b3, b4⟩ := facts B B.2
-  simp only [bst, LieSubalgebra.coe_bracket]
-  change ((A : M3) * B - B * A) iS iT = 0
-  rw [Matrix.sub_apply, mulE, mulE]; simp [a1, a2, a3, b1, b2, b3]
-
-lemma tu_lie (A B : P) : tu ⁅A, B⁆ = bst A * tu B - bst B * tu A := by
-  obtain ⟨a1, a2, a3, a4⟩ := facts A A.2
-  obtain ⟨b1, b2, b3, b4⟩ := facts B B.2
-  simp only [tu, bst, LieSubalgebra.coe_bracket]
-  change (((A : M3) * B - B * A) iS iA + ((A : M3) * B - B * A) iT iA) / 2 = _
-  rw [Matrix.sub_apply, Matrix.sub_apply, mulE, mulE, mulE, mulE]
-  simp [a1, a2, a3, a4, b1, b2, b3, b4]; ring
-
-lemma tv_lie (A B : P) : tv ⁅A, B⁆ = -(bst A * tv B - bst B * tv A) := by
-  obtain ⟨a1, a2, a3, a4⟩ := facts A A.2
-  obtain ⟨b1, b2, b3, b4⟩ := facts B B.2
-  simp only [tv, bst, LieSubalgebra.coe_bracket]
-  change (((A : M3) * B - B * A) iS iA - ((A : M3) * B - B * A) iT iA) / 2 = _
-  rw [Matrix.sub_apply, Matrix.sub_apply, mulE, mulE, mulE, mulE]
-  simp [a1, a2, a3, a4, b1, b2, b3, b4]; ring
+  simp only [bst, tu, tv, LieSubalgebra.coe_bracket, LieRing.of_associative_ring_bracket,
+    Matrix.sub_apply, mulE, a1, a2, a3, a4, b1, b2, b3, b4]
+  exact ⟨by ring, by ring, by ring⟩
 
 def S3 : Type := Fin 3 → ℝ
 instance : AddCommGroup S3 := Pi.addCommGroup
@@ -94,8 +81,9 @@ instance modI : LieRingModule P S3 where
     show act _ _ = act _ _ + act _ _
     apply S3ext <;> simp only [S3add, act0, act1, act2] <;> ring
   leibniz_lie A B s := by
+    obtain ⟨hb, hu, hv⟩ := lie_coords A B
     show act A (act B s) = act ⁅A, B⁆ s + act B (act A s)
-    apply S3ext <;> simp only [S3add, act0, act1, act2, bst_lie, tu_lie, tv_lie] <;> ring
+    apply S3ext <;> simp only [S3add, act0, act1, act2, hb, hu, hv] <;> ring
 
 instance modL : LieModule ℝ P S3 where
   smul_lie c A s := by
@@ -142,14 +130,10 @@ lemma lie_tr (A : P) (x t : ℝ) : ⁅A, tr x t⁆ = tr (bst A * t) (bst A * x) 
 
 def gam (s u : S3) : P := tr (s 0 * u 0 + (s 0 * u 1 + s 1 * u 0)) (s 0 * u 0 - (s 0 * u 1 + s 1 * u 0))
 
-def Γ : S3 →ₗ[ℝ] S3 →ₗ[ℝ] P :=
-  LinearMap.mk₂ ℝ gam
-    (fun a b c => by simp only [gam, tr_add]; apply tr_congr <;> simp only [S3add] <;> ring)
-    (fun r a b => by
-      simp only [gam, tr_smul]; apply tr_congr <;> simp only [S3smul] <;> ring)
-    (fun a b c => by simp only [gam, tr_add]; apply tr_congr <;> simp only [S3add] <;> ring)
-    (fun r a b => by
-      simp only [gam, tr_smul]; apply tr_congr <;> simp only [S3smul] <;> ring)
+def Γ : S3 →ₗ[ℝ] S3 →ₗ[ℝ] P := by
+  refine LinearMap.mk₂ ℝ gam ?_ ?_ ?_ ?_ <;> intro a b c <;>
+    simp only [gam, tr_add, tr_smul] <;> apply tr_congr <;>
+    simp only [S3add, S3smul] <;> ring
 
 lemma sym (a b : S3) : Γ a b = Γ b a := by
   show gam a b = gam b a

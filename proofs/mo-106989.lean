@@ -29,21 +29,15 @@ lemma sorted (p q r : ℕ) (hp : 0 < p) (hpq : p ≤ q) (hqr : q ≤ r)
 lemma key (p q r : ℕ) (hp : 0 < p) (hq : 0 < q) (hr : 0 < r)
     (h : q * r + p * r + p * q < p * q * r) : 42 * (q * r + p * r + p * q) ≤ 41 * (p * q * r) := by
   wlog hpq : p ≤ q generalizing p q
-  · have e1 : q * p * r = p * q * r := by ring
-    have e2 : p * r + q * r + q * p = q * r + p * r + p * q := by ring
-    have := this q p hq hp (by linarith) (by omega)
-    linarith
+  · have := this q p hq hp (by nlinarith) (by omega)
+    nlinarith
   rcases le_total q r with hqr | hrq
   · exact sorted p q r hp hpq hqr h
   rcases le_total p r with hpr | hrp
-  · have e1 : p * r * q = p * q * r := by ring
-    have e2 : r * q + p * q + p * r = q * r + p * r + p * q := by ring
-    have := sorted p r q hp hpr hrq (by linarith)
-    linarith
-  · have e1 : r * p * q = p * q * r := by ring
-    have e2 : p * q + r * q + r * p = q * r + p * r + p * q := by ring
-    have := sorted r p q hr hrp hpq (by linarith)
-    linarith
+  · have := sorted p r q hp hpr hrq (by nlinarith)
+    nlinarith
+  · have := sorted r p q hr hrp hpq (by nlinarith)
+    nlinarith
 
 lemma rad_pow_le (x p : ℕ) (hx : 0 < x) (hp : 0 < p) : rad (x ^ p) ≤ x := by
   unfold rad
@@ -52,10 +46,9 @@ lemma rad_pow_le (x p : ℕ) (hx : 0 < x) (hp : 0 < p) : rad (x ^ p) ≤ x := by
 
 lemma root_le (x p : ℕ) (Z : ℝ) (hp : 0 < p) (h : ((x ^ p : ℕ) : ℝ) ≤ Z) :
     (x : ℝ) ≤ Z ^ (1 / (p : ℝ)) := by
-  have hx : (x : ℝ) = (((x : ℝ) ^ p) ^ (1 / (p : ℝ))) := by
-    rw [one_div, Real.pow_rpow_inv_natCast (Nat.cast_nonneg _) hp.ne']
-  rw [hx]
-  apply Real.rpow_le_rpow (by positivity) (by exact_mod_cast h) (by positivity)
+  have h' : (x : ℝ) ^ p ≤ Z := by exact_mod_cast h
+  simpa [one_div, Real.pow_rpow_inv_natCast (Nat.cast_nonneg _) hp.ne'] using
+    Real.rpow_le_rpow (by positivity) h' (show 0 ≤ (1 / (p : ℝ)) by positivity)
 
 end OMA.P106989
 
@@ -78,14 +71,14 @@ theorem OMA.solution : type_of% @OMA.S_mo_106989.main := by
     have hpos : (0 : ℝ) < ((p * q * r : ℕ) : ℝ) := by positivity
     rw [div_lt_one hpos] at hs
     have hn : q * r + p * r + p * q < p * q * r := by exact_mod_cast hs
-    have := key p q r hp hq hr hn
     rw [div_le_iff₀ hpos]
-    have : (42 : ℝ) * ((q * r + p * r + p * q : ℕ) : ℝ) ≤ 41 * ((p * q * r : ℕ) : ℝ) := by
-      exact_mod_cast this
+    have hk : (42 : ℝ) * ((q * r + p * r + p * q : ℕ) : ℝ) ≤ 41 * ((p * q * r : ℕ) : ℝ) := by
+      exact_mod_cast key p q r hp hq hr hn
     linarith
   set Z : ℝ := ((z ^ r : ℕ) : ℝ) with hZ
   have hZ1 : 1 ≤ Z := by
-    rw [hZ]; exact_mod_cast Nat.one_le_pow _ _ (by omega)
+    rw [hZ]
+    exact_mod_cast Nat.one_le_pow r z (by omega)
   have hZ0 : 0 < Z := by linarith
   have habc' := hKb (x ^ p) (y ^ q) (z ^ r) (by positivity) (by positivity) hcop heq
   have hrad : rad (x ^ p) * rad (y ^ q) * rad (z ^ r) ≤ x * y * z :=
@@ -124,13 +117,12 @@ theorem OMA.solution : type_of% @OMA.S_mo_106989.main := by
     have := hZK.trans (Nat.le_ceil _)
     rw [hZ] at this
     exact_mod_cast this
-  have hzr : z ≤ z ^ r := Nat.le_self_pow hr.ne' z
-  have hr2 : r < z ^ r :=
-    (Nat.lt_two_pow_self).trans_le (Nat.pow_le_pow_left (by omega) r)
-  have hxp : x ≤ x ^ p := Nat.le_self_pow hp.ne' x
-  have hp2 : p < x ^ p :=
-    (Nat.lt_two_pow_self).trans_le (Nat.pow_le_pow_left (by omega) p)
-  have hyq : y ≤ y ^ q := Nat.le_self_pow hq.ne' y
-  have hq2 : q < y ^ q :=
-    (Nat.lt_two_pow_self).trans_le (Nat.pow_le_pow_left (by omega) q)
-  refine ⟨by omega, by omega, by omega, by omega, by omega, by omega⟩
+  have hpow (a d : ℕ) (ha : 2 ≤ a) : d < a ^ d :=
+    Nat.lt_two_pow_self.trans_le (Nat.pow_le_pow_left ha d)
+  have hr2 := hpow z r (by omega)
+  have hp2 := hpow x p (by omega)
+  have hq2 := hpow y q (by omega)
+  have hzr := Nat.le_self_pow hr.ne' z
+  have hxp := Nat.le_self_pow hp.ne' x
+  have hyq := Nat.le_self_pow hq.ne' y
+  exact ⟨by omega, by omega, by omega, by omega, by omega, by omega⟩
