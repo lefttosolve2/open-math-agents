@@ -19,5 +19,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_466305.main := by
     · linear_combination (h1 + h2) / 2 - h0
     · linear_combination (h2 - h1) / 2
     · linear_combination h0
-  · rintro ⟨e1, e2, e3⟩ t
-    linear_combination t ^ 2 * e1 - t * e2 + e3
+  · grind

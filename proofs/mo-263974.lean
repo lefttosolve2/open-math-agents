@@ -6,5 +6,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_263974.main := by
   · ext i j
     fin_cases i <;> fin_cases j <;> simp [u, Matrix.mul_apply, Fin.sum_univ_two, add_comm]
   · simp [u, Matrix.det_fin_two]
-  · have h01 := congrFun (congrFun h 0) 1
-    simpa [u] using h01
+  · aesop

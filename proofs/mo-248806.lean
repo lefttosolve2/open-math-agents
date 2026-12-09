@@ -8,9 +8,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_248806.main := by
     rcases Nat.eq_or_lt_of_le hk with h | h
     · subst h
       simp at h1
-    · apply h2 1 h
-      have hk1 : k ≠ 1 := by omega
-      simp [List.count_cons, hk1]
+    · grind
   · rintro ⟨h1, -⟩
     simp at h1
   · refine ⟨by simp, fun b hb => ?_⟩

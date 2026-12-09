@@ -11,9 +11,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_482014.main := by
     refine ⟨d.symm.trans e, ?_, ?_⟩
     · ext
       simp
-    · intro g hg
-      have h := congrArg (fun x : T ≅ A => d.inv ≫ x.hom) hg
-      ext
-      simpa using h
+    · grind
   · intro g d
     rfl

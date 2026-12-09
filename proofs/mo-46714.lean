@@ -15,5 +15,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_46714.main := by
     have hd : N.index ∣ p ^ k := hk ▸ Subgroup.index_dvd_of_le hPN
     obtain ⟨j, _, hj⟩ := (Nat.dvd_prime_pow hp).1 hd
     exact ⟨j, hj⟩
-  · intro h N hN hfin
-    exact ⟨N, hN, h N hN hfin, le_rfl⟩
+  · grind

@@ -10,5 +10,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_448968.main := by
     intro a
     apply i.injective
     exact (hy (a.trans i)).trans (hy i).symm
-  · rintro ⟨k, rfl⟩
-    exact ⟨algebraMap K L k, fun e => e.commutes k⟩
+  · aesop

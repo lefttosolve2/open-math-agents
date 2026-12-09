@@ -8,8 +8,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_343020.main := by
   have hne : 1 + r ≠ 0 := by positivity
   refine ⟨fun x => r * x + b / (1 + r), ?_, ?_⟩
   · fun_prop
-  · intro x
-    dsimp
-    field_simp
-    rw [← hr]
-    ring
+  · grind

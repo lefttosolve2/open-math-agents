@@ -11,5 +11,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_503572.main := by
   refine ⟨F, ⟨?_, hF⟩, ?_⟩
   · intro m n h
     exact nsmul_le_nsmul_left hX h
-  · intro G hG
-    exact AddMonoidHom.ext_nat (hG.2.trans hF.symm)
+  · aesop

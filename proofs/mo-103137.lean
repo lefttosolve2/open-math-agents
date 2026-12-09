@@ -10,8 +10,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_103137.main := by
   · intro i
     have e : (i + 2*(n : ℤ)) % 2 = i % 2 := by omega
     simp [h,e]
-  · intro i
-    simp [h, Int.add_emod]
+  · grind
   · intro t i
     have e (k : ℤ) : h (i-k) = h (i+k) := by
       have eq : (i-k)%2 = (i+k)%2 := by omega

@@ -12,7 +12,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_185646.main := by
     · simp [this]
     · intro b _ hb; simp [hb]
     · simp
-  · rintro ⟨u, h, hu⟩
-    refine ⟨?_, h⟩
-    rintro rfl
-    simp at hu
+  · aesop

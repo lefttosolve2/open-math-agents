@@ -6,6 +6,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_405068.main := by
   refine ⟨g * ↑u⁻¹, ?_, ?_⟩
   · dsimp only
     rw [mul_assoc, Units.inv_mul, mul_one]
-  · intro q hq
-    calc q = q * ↑u * ↑u⁻¹ := by rw [mul_assoc, Units.mul_inv, mul_one]
-      _ = g * ↑u⁻¹ := by rw [hq]
+  · aesop

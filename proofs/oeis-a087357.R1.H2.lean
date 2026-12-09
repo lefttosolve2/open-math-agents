@@ -16,5 +16,4 @@ theorem OMA.solution : OMA.R_oeis_a087357_R1.H2 := by
     simp only [state, Finset.mem_insert] at hm
     rcases hm with h | h
     · exact ⟨n, Nat.lt_succ_self n, by rw [h]; rfl⟩
-    · obtain ⟨k, hk, hak⟩ := ih m h
-      exact ⟨k, Nat.lt_succ_of_lt hk, hak⟩
+    · grind

@@ -11,5 +11,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a284928.main := by
       have hq2 := hq.two_le
       omega
     exact ⟨hempty, fun p q h => (hempty ⟨p, q, h⟩).elim⟩
-  · intro hg k hk
-    exact hg (2*k) hk ⟨k, by omega⟩
+  · aesop

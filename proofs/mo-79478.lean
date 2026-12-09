@@ -9,6 +9,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_79478.main := by
     ring
   · intro t ω i
     field_simp
-  · intro hn he
-    apply hn
-    exact mul_right_cancel₀ (ne_of_gt hq) (he.trans (one_mul q).symm)
+  · grind

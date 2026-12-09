@@ -14,8 +14,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_415252.main := by
     constructor
     · rintro ⟨_, htu, htu1⟩
       exact ⟨htu, by linarith⟩
-    · rintro ⟨htu, hut⟩
-      exact ⟨⟨by linarith, by linarith⟩, htu, by linarith⟩
+    · grind
   rw [hset, Real.volume_Icc]
   congr 1
   ring
