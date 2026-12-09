@@ -1,9 +1,8 @@
 import OMAReductions.R_Erdos1_erdos_1_variants_least_N_9_R2_H2_R1_H1_R1_H3_R1_H2_R1
-set_option maxRecDepth 10000 in
-section
 set_option maxHeartbeats 0 in
 section
-
+set_option maxRecDepth 10000 in
+section
 
 -- Derived from the merged proof of Erdos1.erdos_1.variants.least_N_9.R2.H2.R1.H1.R1.H3.R1.H2:
 -- the step is its slice with second-largest element 151, so only that slice (s151 and the
@@ -198,7 +197,6 @@ theorem growth (A : Finset ℕ) (w : ℕ) (hw : ∀ x ∈ A, x ≤ w)
     rw [he] at hb1
     exact hh.trans (Nat.add_le_add hb0 (max_le hs hb1))
 
-
 def minFrom (f : ℕ → ℕ) (lo : ℕ) : ℕ → ℕ
   | 0 => 512
   | n+1 => min (f (lo+n)) (minFrom f lo n)
@@ -290,7 +288,6 @@ theorem envelope_sound (P B : Finset ℕ) (hd : Disjoint P B)
     change envelope r P.card j (b-d) + j ≤ rank U (t+w-a) at e1
     omega
 
-
 def bell (n m b : ℕ) (f : ℕ → ℕ → ℕ) : ℕ :=
   minFrom (fun j =>
     let i := m-j
@@ -360,7 +357,6 @@ theorem lookup_le {s : ℕ × ℕ × ℕ × ℕ} {f : ℕ → ℕ → ℕ}
       rwa [show lo+(b-lo)=b by omega] at cell
   · omega
 
-
 def certified (st : ℕ → ℕ → ℕ × ℕ × ℕ × ℕ) (r : ℕ) : ℕ → ℕ → ℕ → ℕ
   | 0,m,_ => expand r m-m
   | k+1,m,b => lookup (st r (k+1)) m b
@@ -412,7 +408,6 @@ theorem bound_on_subset {st : ℕ → ℕ → ℕ × ℕ × ℕ × ℕ} {cut bou
   have hb := (hcert r hr hr8).trans (certified_le st _ _ _ _ (by omega) (hv r hr hr8))
   change bound r ≤ w
   omega
-
 
 /- Fast search engine: free masks, raw kernel-accelerated Nat operations, and
 continuation-passing descent written with Nat.rec. -/
@@ -944,7 +939,6 @@ theorem slice_core {st : ℕ → ℕ → ℕ × ℕ × ℕ × ℕ} {cut cb sb : 
   · intro x hx
     exact lt_of_le_of_ne (le_max' C x (mem_of_mem_erase hx)) (mem_erase.mp hx).1
 
-
 namespace St0
 
 def stages : ℕ → ℕ → ℕ × ℕ × ℕ × ℕ
@@ -1443,6 +1437,12 @@ theorem R4 {A : Finset ℕ} (c : Ctx A 154 cb) {lo hi a F : ℕ}
     (hst : St A 4 a (fcommon F (Nat.pow 2 a))) : False :=
   Bool.false_ne_true (hch.symm.trans (range_true (comp4 c) (k4_mono _ _ _ _) h1 h2 hf hst false))
 
+theorem r4 {A : Finset ℕ} (c : Ctx A 154 cb) (lo hi : ℕ) {a F : ℕ} (hf : F.testBit (1450+a) = true)
+    (hst : St A 4 a (fcommon F (Nat.pow 2 a)))
+    (hch : levelK K4 (Nat.pow 2 lo) (Nat.pow 2 hi) F false = false := by decide +kernel)
+    (h1 : lo ≤ a := by omega) (h2 : a < hi := by omega) : False :=
+  R4 c hch h1 h2 hf hst
+
 noncomputable def K5 : ℕ → ℕ → Bool → Bool := k5 (Nat.pow 2 3) (Nat.pow 2 27) (Nat.pow 2 47) (Nat.pow 2 78) (Nat.pow 2 102)
 
 theorem comp5 {A : Finset ℕ} (c : Ctx A 154 cb) : Complete A 5 K5 := by
@@ -1500,27 +1500,27 @@ theorem b151_137 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 6 137 (fcommon (f
   intro h
   obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
   have h1 : 123 ≤ a := h1
-  rcases Nat.lt_or_ge a 130 with g | g
+  by_cases a < 130
   ·
-    rcases Nat.lt_or_ge a 126 with g | g
+    by_cases a < 126
     ·
       exact R5 c b151_137_c0.out (by omega) (by omega) hf hst
     ·
-      rcases Nat.lt_or_ge a 128 with g | g
+      by_cases a < 128
       ·
         exact R5 c b151_137_c1.out (by omega) (by omega) hf hst
       ·
         exact R5 c b151_137_c2.out (by omega) (by omega) hf hst
   ·
-    rcases Nat.lt_or_ge a 135 with g | g
+    by_cases a < 135
     ·
-      rcases Nat.lt_or_ge a 132 with g | g
+      by_cases a < 132
       ·
         exact R5 c b151_137_c3.out (by omega) (by omega) hf hst
       ·
         exact R5 c b151_137_c4.out (by omega) (by omega) hf hst
     ·
-      rcases Nat.lt_or_ge a 136 with g | g
+      by_cases a < 136
       ·
         exact R5 c b151_137_c5.out (by omega) (by omega) hf hst
       ·
@@ -1548,35 +1548,35 @@ theorem b151_138 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 6 138 (fcommon (f
   intro h
   obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
   have h1 : 123 ≤ a := h1
-  rcases Nat.lt_or_ge a 132 with g | g
+  by_cases a < 132
   ·
-    rcases Nat.lt_or_ge a 128 with g | g
+    by_cases a < 128
     ·
-      rcases Nat.lt_or_ge a 126 with g | g
+      by_cases a < 126
       ·
         exact R5 c b151_138_c0.out (by omega) (by omega) hf hst
       ·
         exact R5 c b151_138_c1.out (by omega) (by omega) hf hst
     ·
-      rcases Nat.lt_or_ge a 130 with g | g
+      by_cases a < 130
       ·
         exact R5 c b151_138_c2.out (by omega) (by omega) hf hst
       ·
         exact R5 c b151_138_c3.out (by omega) (by omega) hf hst
   ·
-    rcases Nat.lt_or_ge a 134 with g | g
+    by_cases a < 134
     ·
-      rcases Nat.lt_or_ge a 133 with g | g
+      by_cases a < 133
       ·
         exact R5 c b151_138_c4.out (by omega) (by omega) hf hst
       ·
         exact R5 c b151_138_c5.out (by omega) (by omega) hf hst
     ·
-      rcases Nat.lt_or_ge a 136 with g | g
+      by_cases a < 136
       ·
         exact R5 c b151_138_c6.out (by omega) (by omega) hf hst
       ·
-        rcases Nat.lt_or_ge a 137 with g | g
+        by_cases a < 137
         ·
           exact R5 c b151_138_c7.out (by omega) (by omega) hf hst
         ·
@@ -1608,43 +1608,43 @@ theorem b151_139 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 6 139 (fcommon (f
   intro h
   obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
   have h1 : 123 ≤ a := h1
-  rcases Nat.lt_or_ge a 131 with g | g
+  by_cases a < 131
   ·
-    rcases Nat.lt_or_ge a 127 with g | g
+    by_cases a < 127
     ·
-      rcases Nat.lt_or_ge a 125 with g | g
+      by_cases a < 125
       ·
         exact R5 c b151_139_c0.out (by omega) (by omega) hf hst
       ·
         exact R5 c b151_139_c1.out (by omega) (by omega) hf hst
     ·
-      rcases Nat.lt_or_ge a 128 with g | g
+      by_cases a < 128
       ·
         exact R5 c b151_139_c2.out (by omega) (by omega) hf hst
       ·
-        rcases Nat.lt_or_ge a 130 with g | g
+        by_cases a < 130
         ·
           exact R5 c b151_139_c3.out (by omega) (by omega) hf hst
         ·
           exact R5 c b151_139_c4.out (by omega) (by omega) hf hst
   ·
-    rcases Nat.lt_or_ge a 135 with g | g
+    by_cases a < 135
     ·
-      rcases Nat.lt_or_ge a 133 with g | g
+      by_cases a < 133
       ·
         exact R5 c b151_139_c5.out (by omega) (by omega) hf hst
       ·
-        rcases Nat.lt_or_ge a 134 with g | g
+        by_cases a < 134
         ·
           exact R5 c b151_139_c6.out (by omega) (by omega) hf hst
         ·
           exact R5 c b151_139_c7.out (by omega) (by omega) hf hst
     ·
-      rcases Nat.lt_or_ge a 137 with g | g
+      by_cases a < 137
       ·
         exact R5 c b151_139_c8.out (by omega) (by omega) hf hst
       ·
-        rcases Nat.lt_or_ge a 138 with g | g
+        by_cases a < 138
         ·
           exact R5 c b151_139_c9.out (by omega) (by omega) hf hst
         ·
@@ -1678,47 +1678,47 @@ theorem b151_140 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 6 140 (fcommon (f
   intro h
   obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
   have h1 : 123 ≤ a := h1
-  rcases Nat.lt_or_ge a 133 with g | g
+  by_cases a < 133
   ·
-    rcases Nat.lt_or_ge a 129 with g | g
+    by_cases a < 129
     ·
-      rcases Nat.lt_or_ge a 126 with g | g
+      by_cases a < 126
       ·
         exact R5 c b151_140_c0.out (by omega) (by omega) hf hst
       ·
-        rcases Nat.lt_or_ge a 128 with g | g
+        by_cases a < 128
         ·
           exact R5 c b151_140_c1.out (by omega) (by omega) hf hst
         ·
           exact R5 c b151_140_c2.out (by omega) (by omega) hf hst
     ·
-      rcases Nat.lt_or_ge a 130 with g | g
+      by_cases a < 130
       ·
         exact R5 c b151_140_c3.out (by omega) (by omega) hf hst
       ·
-        rcases Nat.lt_or_ge a 132 with g | g
+        by_cases a < 132
         ·
           exact R5 c b151_140_c4.out (by omega) (by omega) hf hst
         ·
           exact R5 c b151_140_c5.out (by omega) (by omega) hf hst
   ·
-    rcases Nat.lt_or_ge a 136 with g | g
+    by_cases a < 136
     ·
-      rcases Nat.lt_or_ge a 134 with g | g
+      by_cases a < 134
       ·
         exact R5 c b151_140_c6.out (by omega) (by omega) hf hst
       ·
-        rcases Nat.lt_or_ge a 135 with g | g
+        by_cases a < 135
         ·
           exact R5 c b151_140_c7.out (by omega) (by omega) hf hst
         ·
           exact R5 c b151_140_c8.out (by omega) (by omega) hf hst
     ·
-      rcases Nat.lt_or_ge a 138 with g | g
+      by_cases a < 138
       ·
         exact R5 c b151_140_c9.out (by omega) (by omega) hf hst
       ·
-        rcases Nat.lt_or_ge a 139 with g | g
+        by_cases a < 139
         ·
           exact R5 c b151_140_c10.out (by omega) (by omega) hf hst
         ·
@@ -1752,47 +1752,47 @@ theorem b151_141 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 6 141 (fcommon (f
   intro h
   obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
   have h1 : 123 ≤ a := h1
-  rcases Nat.lt_or_ge a 134 with g | g
+  by_cases a < 134
   ·
-    rcases Nat.lt_or_ge a 129 with g | g
+    by_cases a < 129
     ·
-      rcases Nat.lt_or_ge a 126 with g | g
+      by_cases a < 126
       ·
         exact R5 c b151_141_c0.out (by omega) (by omega) hf hst
       ·
-        rcases Nat.lt_or_ge a 128 with g | g
+        by_cases a < 128
         ·
           exact R5 c b151_141_c1.out (by omega) (by omega) hf hst
         ·
           exact R5 c b151_141_c2.out (by omega) (by omega) hf hst
     ·
-      rcases Nat.lt_or_ge a 131 with g | g
+      by_cases a < 131
       ·
         exact R5 c b151_141_c3.out (by omega) (by omega) hf hst
       ·
-        rcases Nat.lt_or_ge a 132 with g | g
+        by_cases a < 132
         ·
           exact R5 c b151_141_c4.out (by omega) (by omega) hf hst
         ·
           exact R5 c b151_141_c5.out (by omega) (by omega) hf hst
   ·
-    rcases Nat.lt_or_ge a 137 with g | g
+    by_cases a < 137
     ·
-      rcases Nat.lt_or_ge a 135 with g | g
+      by_cases a < 135
       ·
         exact R5 c b151_141_c6.out (by omega) (by omega) hf hst
       ·
-        rcases Nat.lt_or_ge a 136 with g | g
+        by_cases a < 136
         ·
           exact R5 c b151_141_c7.out (by omega) (by omega) hf hst
         ·
           exact R5 c b151_141_c8.out (by omega) (by omega) hf hst
     ·
-      rcases Nat.lt_or_ge a 139 with g | g
+      by_cases a < 139
       ·
         exact R5 c b151_141_c9.out (by omega) (by omega) hf hst
       ·
-        rcases Nat.lt_or_ge a 140 with g | g
+        by_cases a < 140
         ·
           exact R5 c b151_141_c10.out (by omega) (by omega) hf hst
         ·
@@ -1808,19 +1808,15 @@ def b151_142_c3 : Holds (levelK K5 (Nat.pow 2 130) (Nat.pow 2 131) (fcommon (fco
 
 def b151_142_c4 : Holds (levelK K5 (Nat.pow 2 131) (Nat.pow 2 133) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 142)) false = false) := ⟨by decide +kernel⟩
 
-def b151_142_133_c0 : Holds (levelK K4 (Nat.pow 2 102) (Nat.pow 2 132) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 142)) (Nat.pow 2 133)) false = false) := ⟨by decide +kernel⟩
-
-def b151_142_133_c1 : Holds (levelK K4 (Nat.pow 2 132) (Nat.pow 2 133) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 142)) (Nat.pow 2 133)) false = false) := ⟨by decide +kernel⟩
-
 theorem b151_142_133 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 5 133 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 142)) (Nat.pow 2 133)) := by
   intro h
   obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
   have h1 : 102 ≤ a := h1
-  rcases Nat.lt_or_ge a 132 with g | g
+  by_cases a < 132
   ·
-    exact R4 c b151_142_133_c0.out (by omega) (by omega) hf hst
+    exact r4 c 102 132 hf hst
   ·
-    exact R4 c b151_142_133_c1.out (by omega) (by omega) hf hst
+    exact r4 c 132 133 hf hst
 
 def b151_142_c6 : Holds (levelK K5 (Nat.pow 2 134) (Nat.pow 2 135) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 142)) false = false) := ⟨by decide +kernel⟩
 
@@ -1840,52 +1836,52 @@ theorem b151_142 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 6 142 (fcommon (f
   intro h
   obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
   have h1 : 123 ≤ a := h1
-  rcases Nat.lt_or_ge a 134 with g | g
+  by_cases a < 134
   ·
-    rcases Nat.lt_or_ge a 130 with g | g
+    by_cases a < 130
     ·
-      rcases Nat.lt_or_ge a 126 with g | g
+      by_cases a < 126
       ·
         exact R5 c b151_142_c0.out (by omega) (by omega) hf hst
       ·
-        rcases Nat.lt_or_ge a 128 with g | g
+        by_cases a < 128
         ·
           exact R5 c b151_142_c1.out (by omega) (by omega) hf hst
         ·
           exact R5 c b151_142_c2.out (by omega) (by omega) hf hst
     ·
-      rcases Nat.lt_or_ge a 131 with g | g
+      by_cases a < 131
       ·
         exact R5 c b151_142_c3.out (by omega) (by omega) hf hst
       ·
-        rcases Nat.lt_or_ge a 133 with g | g
+        by_cases a < 133
         ·
           exact R5 c b151_142_c4.out (by omega) (by omega) hf hst
         ·
           obtain rfl : a = 133 := by omega
           exact b151_142_133 c hst
   ·
-    rcases Nat.lt_or_ge a 137 with g | g
+    by_cases a < 137
     ·
-      rcases Nat.lt_or_ge a 135 with g | g
+      by_cases a < 135
       ·
         exact R5 c b151_142_c6.out (by omega) (by omega) hf hst
       ·
-        rcases Nat.lt_or_ge a 136 with g | g
+        by_cases a < 136
         ·
           exact R5 c b151_142_c7.out (by omega) (by omega) hf hst
         ·
           exact R5 c b151_142_c8.out (by omega) (by omega) hf hst
     ·
-      rcases Nat.lt_or_ge a 140 with g | g
+      by_cases a < 140
       ·
-        rcases Nat.lt_or_ge a 138 with g | g
+        by_cases a < 138
         ·
           exact R5 c b151_142_c9.out (by omega) (by omega) hf hst
         ·
           exact R5 c b151_142_c10.out (by omega) (by omega) hf hst
       ·
-        rcases Nat.lt_or_ge a 141 with g | g
+        by_cases a < 141
         ·
           exact R5 c b151_142_c11.out (by omega) (by omega) hf hst
         ·
@@ -1923,55 +1919,55 @@ theorem b151_143 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 6 143 (fcommon (f
   intro h
   obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
   have h1 : 123 ≤ a := h1
-  rcases Nat.lt_or_ge a 135 with g | g
+  by_cases a < 135
   ·
-    rcases Nat.lt_or_ge a 131 with g | g
+    by_cases a < 131
     ·
-      rcases Nat.lt_or_ge a 126 with g | g
+      by_cases a < 126
       ·
         exact R5 c b151_143_c0.out (by omega) (by omega) hf hst
       ·
-        rcases Nat.lt_or_ge a 129 with g | g
+        by_cases a < 129
         ·
           exact R5 c b151_143_c1.out (by omega) (by omega) hf hst
         ·
           exact R5 c b151_143_c2.out (by omega) (by omega) hf hst
     ·
-      rcases Nat.lt_or_ge a 133 with g | g
+      by_cases a < 133
       ·
-        rcases Nat.lt_or_ge a 132 with g | g
+        by_cases a < 132
         ·
           exact R5 c b151_143_c3.out (by omega) (by omega) hf hst
         ·
           exact R5 c b151_143_c4.out (by omega) (by omega) hf hst
       ·
-        rcases Nat.lt_or_ge a 134 with g | g
+        by_cases a < 134
         ·
           exact R5 c b151_143_c5.out (by omega) (by omega) hf hst
         ·
           exact R5 c b151_143_c6.out (by omega) (by omega) hf hst
   ·
-    rcases Nat.lt_or_ge a 138 with g | g
+    by_cases a < 138
     ·
-      rcases Nat.lt_or_ge a 136 with g | g
+      by_cases a < 136
       ·
         exact R5 c b151_143_c7.out (by omega) (by omega) hf hst
       ·
-        rcases Nat.lt_or_ge a 137 with g | g
+        by_cases a < 137
         ·
           exact R5 c b151_143_c8.out (by omega) (by omega) hf hst
         ·
           exact R5 c b151_143_c9.out (by omega) (by omega) hf hst
     ·
-      rcases Nat.lt_or_ge a 141 with g | g
+      by_cases a < 141
       ·
-        rcases Nat.lt_or_ge a 139 with g | g
+        by_cases a < 139
         ·
           exact R5 c b151_143_c10.out (by omega) (by omega) hf hst
         ·
           exact R5 c b151_143_c11.out (by omega) (by omega) hf hst
       ·
-        rcases Nat.lt_or_ge a 142 with g | g
+        by_cases a < 142
         ·
           exact R5 c b151_143_c12.out (by omega) (by omega) hf hst
         ·
@@ -1987,37 +1983,29 @@ def b151_144_c3 : Holds (levelK K5 (Nat.pow 2 131) (Nat.pow 2 132) (fcommon (fco
 
 def b151_144_c4 : Holds (levelK K5 (Nat.pow 2 132) (Nat.pow 2 134) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
 
-def b151_144_134_c0 : Holds (levelK K4 (Nat.pow 2 102) (Nat.pow 2 133) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 144)) (Nat.pow 2 134)) false = false) := ⟨by decide +kernel⟩
-
-def b151_144_134_c1 : Holds (levelK K4 (Nat.pow 2 133) (Nat.pow 2 134) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 144)) (Nat.pow 2 134)) false = false) := ⟨by decide +kernel⟩
-
 theorem b151_144_134 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 5 134 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 144)) (Nat.pow 2 134)) := by
   intro h
   obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
   have h1 : 102 ≤ a := h1
-  rcases Nat.lt_or_ge a 133 with g | g
+  by_cases a < 133
   ·
-    exact R4 c b151_144_134_c0.out (by omega) (by omega) hf hst
+    exact r4 c 102 133 hf hst
   ·
-    exact R4 c b151_144_134_c1.out (by omega) (by omega) hf hst
+    exact r4 c 133 134 hf hst
 
 def b151_144_c6 : Holds (levelK K5 (Nat.pow 2 135) (Nat.pow 2 136) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
 
 def b151_144_c7 : Holds (levelK K5 (Nat.pow 2 136) (Nat.pow 2 137) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
 
-def b151_144_137_c0 : Holds (levelK K4 (Nat.pow 2 102) (Nat.pow 2 133) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 144)) (Nat.pow 2 137)) false = false) := ⟨by decide +kernel⟩
-
-def b151_144_137_c1 : Holds (levelK K4 (Nat.pow 2 133) (Nat.pow 2 137) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 144)) (Nat.pow 2 137)) false = false) := ⟨by decide +kernel⟩
-
 theorem b151_144_137 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 5 137 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 144)) (Nat.pow 2 137)) := by
   intro h
   obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
   have h1 : 102 ≤ a := h1
-  rcases Nat.lt_or_ge a 133 with g | g
+  by_cases a < 133
   ·
-    exact R4 c b151_144_137_c0.out (by omega) (by omega) hf hst
+    exact r4 c 102 133 hf hst
   ·
-    exact R4 c b151_144_137_c1.out (by omega) (by omega) hf hst
+    exact r4 c 133 137 hf hst
 
 def b151_144_c9 : Holds (levelK K5 (Nat.pow 2 138) (Nat.pow 2 139) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
 
@@ -2033,57 +2021,57 @@ theorem b151_144 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 6 144 (fcommon (f
   intro h
   obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
   have h1 : 123 ≤ a := h1
-  rcases Nat.lt_or_ge a 136 with g | g
+  by_cases a < 136
   ·
-    rcases Nat.lt_or_ge a 131 with g | g
+    by_cases a < 131
     ·
-      rcases Nat.lt_or_ge a 126 with g | g
+      by_cases a < 126
       ·
         exact R5 c b151_144_c0.out (by omega) (by omega) hf hst
       ·
-        rcases Nat.lt_or_ge a 129 with g | g
+        by_cases a < 129
         ·
           exact R5 c b151_144_c1.out (by omega) (by omega) hf hst
         ·
           exact R5 c b151_144_c2.out (by omega) (by omega) hf hst
     ·
-      rcases Nat.lt_or_ge a 134 with g | g
+      by_cases a < 134
       ·
-        rcases Nat.lt_or_ge a 132 with g | g
+        by_cases a < 132
         ·
           exact R5 c b151_144_c3.out (by omega) (by omega) hf hst
         ·
           exact R5 c b151_144_c4.out (by omega) (by omega) hf hst
       ·
-        rcases Nat.lt_or_ge a 135 with g | g
+        by_cases a < 135
         ·
           obtain rfl : a = 134 := by omega
           exact b151_144_134 c hst
         ·
           exact R5 c b151_144_c6.out (by omega) (by omega) hf hst
   ·
-    rcases Nat.lt_or_ge a 139 with g | g
+    by_cases a < 139
     ·
-      rcases Nat.lt_or_ge a 137 with g | g
+      by_cases a < 137
       ·
         exact R5 c b151_144_c7.out (by omega) (by omega) hf hst
       ·
-        rcases Nat.lt_or_ge a 138 with g | g
+        by_cases a < 138
         ·
           obtain rfl : a = 137 := by omega
           exact b151_144_137 c hst
         ·
           exact R5 c b151_144_c9.out (by omega) (by omega) hf hst
     ·
-      rcases Nat.lt_or_ge a 142 with g | g
+      by_cases a < 142
       ·
-        rcases Nat.lt_or_ge a 140 with g | g
+        by_cases a < 140
         ·
           exact R5 c b151_144_c10.out (by omega) (by omega) hf hst
         ·
           exact R5 c b151_144_c11.out (by omega) (by omega) hf hst
       ·
-        rcases Nat.lt_or_ge a 143 with g | g
+        by_cases a < 143
         ·
           exact R5 c b151_144_c12.out (by omega) (by omega) hf hst
         ·
@@ -2105,19 +2093,15 @@ def b151_145_c6 : Holds (levelK K5 (Nat.pow 2 137) (Nat.pow 2 138) (fcommon (fco
 
 def b151_145_c7 : Holds (levelK K5 (Nat.pow 2 138) (Nat.pow 2 139) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 145)) false = false) := ⟨by decide +kernel⟩
 
-def b151_145_139_c0 : Holds (levelK K4 (Nat.pow 2 102) (Nat.pow 2 127) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 145)) (Nat.pow 2 139)) false = false) := ⟨by decide +kernel⟩
-
-def b151_145_139_c1 : Holds (levelK K4 (Nat.pow 2 127) (Nat.pow 2 139) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 145)) (Nat.pow 2 139)) false = false) := ⟨by decide +kernel⟩
-
 theorem b151_145_139 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 5 139 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 145)) (Nat.pow 2 139)) := by
   intro h
   obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
   have h1 : 102 ≤ a := h1
-  rcases Nat.lt_or_ge a 127 with g | g
+  by_cases a < 127
   ·
-    exact R4 c b151_145_139_c0.out (by omega) (by omega) hf hst
+    exact r4 c 102 127 hf hst
   ·
-    exact R4 c b151_145_139_c1.out (by omega) (by omega) hf hst
+    exact r4 c 127 139 hf hst
 
 def b151_145_c9 : Holds (levelK K5 (Nat.pow 2 140) (Nat.pow 2 141) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 145)) false = false) := ⟨by decide +kernel⟩
 
@@ -2131,52 +2115,52 @@ theorem b151_145 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 6 145 (fcommon (f
   intro h
   obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
   have h1 : 123 ≤ a := h1
-  rcases Nat.lt_or_ge a 137 with g | g
+  by_cases a < 137
   ·
-    rcases Nat.lt_or_ge a 132 with g | g
+    by_cases a < 132
     ·
-      rcases Nat.lt_or_ge a 127 with g | g
+      by_cases a < 127
       ·
         exact R5 c b151_145_c0.out (by omega) (by omega) hf hst
       ·
-        rcases Nat.lt_or_ge a 130 with g | g
+        by_cases a < 130
         ·
           exact R5 c b151_145_c1.out (by omega) (by omega) hf hst
         ·
           exact R5 c b151_145_c2.out (by omega) (by omega) hf hst
     ·
-      rcases Nat.lt_or_ge a 134 with g | g
+      by_cases a < 134
       ·
         exact R5 c b151_145_c3.out (by omega) (by omega) hf hst
       ·
-        rcases Nat.lt_or_ge a 136 with g | g
+        by_cases a < 136
         ·
           exact R5 c b151_145_c4.out (by omega) (by omega) hf hst
         ·
           exact R5 c b151_145_c5.out (by omega) (by omega) hf hst
   ·
-    rcases Nat.lt_or_ge a 140 with g | g
+    by_cases a < 140
     ·
-      rcases Nat.lt_or_ge a 138 with g | g
+      by_cases a < 138
       ·
         exact R5 c b151_145_c6.out (by omega) (by omega) hf hst
       ·
-        rcases Nat.lt_or_ge a 139 with g | g
+        by_cases a < 139
         ·
           exact R5 c b151_145_c7.out (by omega) (by omega) hf hst
         ·
           obtain rfl : a = 139 := by omega
           exact b151_145_139 c hst
     ·
-      rcases Nat.lt_or_ge a 143 with g | g
+      by_cases a < 143
       ·
-        rcases Nat.lt_or_ge a 141 with g | g
+        by_cases a < 141
         ·
           exact R5 c b151_145_c9.out (by omega) (by omega) hf hst
         ·
           exact R5 c b151_145_c10.out (by omega) (by omega) hf hst
       ·
-        rcases Nat.lt_or_ge a 144 with g | g
+        by_cases a < 144
         ·
           exact R5 c b151_145_c11.out (by omega) (by omega) hf hst
         ·
@@ -2200,53 +2184,41 @@ def b151_146_c7 : Holds (levelK K5 (Nat.pow 2 136) (Nat.pow 2 137) (fcommon (fco
 
 def b151_146_c8 : Holds (levelK K5 (Nat.pow 2 137) (Nat.pow 2 138) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 146)) false = false) := ⟨by decide +kernel⟩
 
-def b151_146_138_c0 : Holds (levelK K4 (Nat.pow 2 102) (Nat.pow 2 131) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 146)) (Nat.pow 2 138)) false = false) := ⟨by decide +kernel⟩
-
-def b151_146_138_c1 : Holds (levelK K4 (Nat.pow 2 131) (Nat.pow 2 138) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 146)) (Nat.pow 2 138)) false = false) := ⟨by decide +kernel⟩
-
 theorem b151_146_138 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 5 138 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 146)) (Nat.pow 2 138)) := by
   intro h
   obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
   have h1 : 102 ≤ a := h1
-  rcases Nat.lt_or_ge a 131 with g | g
+  by_cases a < 131
   ·
-    exact R4 c b151_146_138_c0.out (by omega) (by omega) hf hst
+    exact r4 c 102 131 hf hst
   ·
-    exact R4 c b151_146_138_c1.out (by omega) (by omega) hf hst
+    exact r4 c 131 138 hf hst
 
 def b151_146_c10 : Holds (levelK K5 (Nat.pow 2 139) (Nat.pow 2 140) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 146)) false = false) := ⟨by decide +kernel⟩
 
 def b151_146_c11 : Holds (levelK K5 (Nat.pow 2 140) (Nat.pow 2 141) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 146)) false = false) := ⟨by decide +kernel⟩
 
-def b151_146_141_c0 : Holds (levelK K4 (Nat.pow 2 102) (Nat.pow 2 131) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 146)) (Nat.pow 2 141)) false = false) := ⟨by decide +kernel⟩
-
-def b151_146_141_c1 : Holds (levelK K4 (Nat.pow 2 131) (Nat.pow 2 141) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 146)) (Nat.pow 2 141)) false = false) := ⟨by decide +kernel⟩
-
 theorem b151_146_141 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 5 141 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 146)) (Nat.pow 2 141)) := by
   intro h
   obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
   have h1 : 102 ≤ a := h1
-  rcases Nat.lt_or_ge a 131 with g | g
+  by_cases a < 131
   ·
-    exact R4 c b151_146_141_c0.out (by omega) (by omega) hf hst
+    exact r4 c 102 131 hf hst
   ·
-    exact R4 c b151_146_141_c1.out (by omega) (by omega) hf hst
+    exact r4 c 131 141 hf hst
 
 def b151_146_c13 : Holds (levelK K5 (Nat.pow 2 142) (Nat.pow 2 144) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 146)) false = false) := ⟨by decide +kernel⟩
-
-def b151_146_144_c0 : Holds (levelK K4 (Nat.pow 2 102) (Nat.pow 2 142) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 146)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
-
-def b151_146_144_c1 : Holds (levelK K4 (Nat.pow 2 142) (Nat.pow 2 144) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 146)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_146_144 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 5 144 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 146)) (Nat.pow 2 144)) := by
   intro h
   obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
   have h1 : 102 ≤ a := h1
-  rcases Nat.lt_or_ge a 142 with g | g
+  by_cases a < 142
   ·
-    exact R4 c b151_146_144_c0.out (by omega) (by omega) hf hst
+    exact r4 c 102 142 hf hst
   ·
-    exact R4 c b151_146_144_c1.out (by omega) (by omega) hf hst
+    exact r4 c 142 144 hf hst
 
 def b151_146_c15 : Holds (levelK K5 (Nat.pow 2 145) (Nat.pow 2 146) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 146)) false = false) := ⟨by decide +kernel⟩
 
@@ -2254,65 +2226,65 @@ theorem b151_146 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 6 146 (fcommon (f
   intro h
   obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
   have h1 : 123 ≤ a := h1
-  rcases Nat.lt_or_ge a 137 with g | g
+  by_cases a < 137
   ·
-    rcases Nat.lt_or_ge a 132 with g | g
+    by_cases a < 132
     ·
-      rcases Nat.lt_or_ge a 128 with g | g
+      by_cases a < 128
       ·
-        rcases Nat.lt_or_ge a 126 with g | g
+        by_cases a < 126
         ·
           exact R5 c b151_146_c0.out (by omega) (by omega) hf hst
         ·
           exact R5 c b151_146_c1.out (by omega) (by omega) hf hst
       ·
-        rcases Nat.lt_or_ge a 130 with g | g
+        by_cases a < 130
         ·
           exact R5 c b151_146_c2.out (by omega) (by omega) hf hst
         ·
           exact R5 c b151_146_c3.out (by omega) (by omega) hf hst
     ·
-      rcases Nat.lt_or_ge a 135 with g | g
+      by_cases a < 135
       ·
-        rcases Nat.lt_or_ge a 134 with g | g
+        by_cases a < 134
         ·
           exact R5 c b151_146_c4.out (by omega) (by omega) hf hst
         ·
           exact R5 c b151_146_c5.out (by omega) (by omega) hf hst
       ·
-        rcases Nat.lt_or_ge a 136 with g | g
+        by_cases a < 136
         ·
           exact R5 c b151_146_c6.out (by omega) (by omega) hf hst
         ·
           exact R5 c b151_146_c7.out (by omega) (by omega) hf hst
   ·
-    rcases Nat.lt_or_ge a 141 with g | g
+    by_cases a < 141
     ·
-      rcases Nat.lt_or_ge a 139 with g | g
+      by_cases a < 139
       ·
-        rcases Nat.lt_or_ge a 138 with g | g
+        by_cases a < 138
         ·
           exact R5 c b151_146_c8.out (by omega) (by omega) hf hst
         ·
           obtain rfl : a = 138 := by omega
           exact b151_146_138 c hst
       ·
-        rcases Nat.lt_or_ge a 140 with g | g
+        by_cases a < 140
         ·
           exact R5 c b151_146_c10.out (by omega) (by omega) hf hst
         ·
           exact R5 c b151_146_c11.out (by omega) (by omega) hf hst
     ·
-      rcases Nat.lt_or_ge a 144 with g | g
+      by_cases a < 144
       ·
-        rcases Nat.lt_or_ge a 142 with g | g
+        by_cases a < 142
         ·
           obtain rfl : a = 141 := by omega
           exact b151_146_141 c hst
         ·
           exact R5 c b151_146_c13.out (by omega) (by omega) hf hst
       ·
-        rcases Nat.lt_or_ge a 145 with g | g
+        by_cases a < 145
         ·
           obtain rfl : a = 144 := by omega
           exact b151_146_144 c hst
@@ -2341,121 +2313,109 @@ def b151_147_c9 : Holds (levelK K5 (Nat.pow 2 138) (Nat.pow 2 139) (fcommon (fco
 
 def b151_147_c10 : Holds (levelK K5 (Nat.pow 2 139) (Nat.pow 2 140) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 147)) false = false) := ⟨by decide +kernel⟩
 
-def b151_147_140_c0 : Holds (levelK K4 (Nat.pow 2 102) (Nat.pow 2 131) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 147)) (Nat.pow 2 140)) false = false) := ⟨by decide +kernel⟩
-
-def b151_147_140_c1 : Holds (levelK K4 (Nat.pow 2 131) (Nat.pow 2 140) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 147)) (Nat.pow 2 140)) false = false) := ⟨by decide +kernel⟩
-
 theorem b151_147_140 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 5 140 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 147)) (Nat.pow 2 140)) := by
   intro h
   obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
   have h1 : 102 ≤ a := h1
-  rcases Nat.lt_or_ge a 131 with g | g
+  by_cases a < 131
   ·
-    exact R4 c b151_147_140_c0.out (by omega) (by omega) hf hst
+    exact r4 c 102 131 hf hst
   ·
-    exact R4 c b151_147_140_c1.out (by omega) (by omega) hf hst
+    exact r4 c 131 140 hf hst
 
 def b151_147_c12 : Holds (levelK K5 (Nat.pow 2 141) (Nat.pow 2 142) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 147)) false = false) := ⟨by decide +kernel⟩
 
 def b151_147_c13 : Holds (levelK K5 (Nat.pow 2 142) (Nat.pow 2 143) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 147)) false = false) := ⟨by decide +kernel⟩
 
-def b151_147_143_c0 : Holds (levelK K4 (Nat.pow 2 102) (Nat.pow 2 133) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 147)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
-
-def b151_147_143_c1 : Holds (levelK K4 (Nat.pow 2 133) (Nat.pow 2 143) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 147)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
-
 theorem b151_147_143 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 5 143 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 147)) (Nat.pow 2 143)) := by
   intro h
   obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
   have h1 : 102 ≤ a := h1
-  rcases Nat.lt_or_ge a 133 with g | g
+  by_cases a < 133
   ·
-    exact R4 c b151_147_143_c0.out (by omega) (by omega) hf hst
+    exact r4 c 102 133 hf hst
   ·
-    exact R4 c b151_147_143_c1.out (by omega) (by omega) hf hst
+    exact r4 c 133 143 hf hst
 
 def b151_147_c15 : Holds (levelK K5 (Nat.pow 2 144) (Nat.pow 2 146) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 147)) false = false) := ⟨by decide +kernel⟩
-
-def b151_147_146_c0 : Holds (levelK K4 (Nat.pow 2 102) (Nat.pow 2 145) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 147)) (Nat.pow 2 146)) false = false) := ⟨by decide +kernel⟩
-
-def b151_147_146_c1 : Holds (levelK K4 (Nat.pow 2 145) (Nat.pow 2 146) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 147)) (Nat.pow 2 146)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_147_146 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 5 146 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 147)) (Nat.pow 2 146)) := by
   intro h
   obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
   have h1 : 102 ≤ a := h1
-  rcases Nat.lt_or_ge a 145 with g | g
+  by_cases a < 145
   ·
-    exact R4 c b151_147_146_c0.out (by omega) (by omega) hf hst
+    exact r4 c 102 145 hf hst
   ·
-    exact R4 c b151_147_146_c1.out (by omega) (by omega) hf hst
+    exact r4 c 145 146 hf hst
 
 theorem b151_147 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 6 147 (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 147)) := by
   intro h
   obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
   have h1 : 123 ≤ a := h1
-  rcases Nat.lt_or_ge a 137 with g | g
+  by_cases a < 137
   ·
-    rcases Nat.lt_or_ge a 132 with g | g
+    by_cases a < 132
     ·
-      rcases Nat.lt_or_ge a 128 with g | g
+      by_cases a < 128
       ·
-        rcases Nat.lt_or_ge a 126 with g | g
+        by_cases a < 126
         ·
           exact R5 c b151_147_c0.out (by omega) (by omega) hf hst
         ·
           exact R5 c b151_147_c1.out (by omega) (by omega) hf hst
       ·
-        rcases Nat.lt_or_ge a 130 with g | g
+        by_cases a < 130
         ·
           exact R5 c b151_147_c2.out (by omega) (by omega) hf hst
         ·
           exact R5 c b151_147_c3.out (by omega) (by omega) hf hst
     ·
-      rcases Nat.lt_or_ge a 135 with g | g
+      by_cases a < 135
       ·
-        rcases Nat.lt_or_ge a 134 with g | g
+        by_cases a < 134
         ·
           exact R5 c b151_147_c4.out (by omega) (by omega) hf hst
         ·
           exact R5 c b151_147_c5.out (by omega) (by omega) hf hst
       ·
-        rcases Nat.lt_or_ge a 136 with g | g
+        by_cases a < 136
         ·
           exact R5 c b151_147_c6.out (by omega) (by omega) hf hst
         ·
           exact R5 c b151_147_c7.out (by omega) (by omega) hf hst
   ·
-    rcases Nat.lt_or_ge a 141 with g | g
+    by_cases a < 141
     ·
-      rcases Nat.lt_or_ge a 139 with g | g
+      by_cases a < 139
       ·
-        rcases Nat.lt_or_ge a 138 with g | g
+        by_cases a < 138
         ·
           exact R5 c b151_147_c8.out (by omega) (by omega) hf hst
         ·
           exact R5 c b151_147_c9.out (by omega) (by omega) hf hst
       ·
-        rcases Nat.lt_or_ge a 140 with g | g
+        by_cases a < 140
         ·
           exact R5 c b151_147_c10.out (by omega) (by omega) hf hst
         ·
           obtain rfl : a = 140 := by omega
           exact b151_147_140 c hst
     ·
-      rcases Nat.lt_or_ge a 143 with g | g
+      by_cases a < 143
       ·
-        rcases Nat.lt_or_ge a 142 with g | g
+        by_cases a < 142
         ·
           exact R5 c b151_147_c12.out (by omega) (by omega) hf hst
         ·
           exact R5 c b151_147_c13.out (by omega) (by omega) hf hst
       ·
-        rcases Nat.lt_or_ge a 144 with g | g
+        by_cases a < 144
         ·
           obtain rfl : a = 143 := by omega
           exact b151_147_143 c hst
         ·
-          rcases Nat.lt_or_ge a 146 with g | g
+          by_cases a < 146
           ·
             exact R5 c b151_147_c15.out (by omega) (by omega) hf hst
           ·
@@ -2482,287 +2442,219 @@ def b151_148_c8 : Holds (levelK K5 (Nat.pow 2 131) (Nat.pow 2 132) (fcommon (fco
 
 def b151_148_c9 : Holds (levelK K5 (Nat.pow 2 132) (Nat.pow 2 133) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) false = false) := ⟨by decide +kernel⟩
 
-def b151_148_133_c0 : Holds (levelK K4 (Nat.pow 2 102) (Nat.pow 2 131) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 133)) false = false) := ⟨by decide +kernel⟩
-
-def b151_148_133_c1 : Holds (levelK K4 (Nat.pow 2 131) (Nat.pow 2 133) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 133)) false = false) := ⟨by decide +kernel⟩
-
 theorem b151_148_133 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 5 133 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 133)) := by
   intro h
   obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
   have h1 : 102 ≤ a := h1
-  rcases Nat.lt_or_ge a 131 with g | g
+  by_cases a < 131
   ·
-    exact R4 c b151_148_133_c0.out (by omega) (by omega) hf hst
+    exact r4 c 102 131 hf hst
   ·
-    exact R4 c b151_148_133_c1.out (by omega) (by omega) hf hst
-
-def b151_148_134_c0 : Holds (levelK K4 (Nat.pow 2 102) (Nat.pow 2 133) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 134)) false = false) := ⟨by decide +kernel⟩
-
-def b151_148_134_c1 : Holds (levelK K4 (Nat.pow 2 133) (Nat.pow 2 134) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 134)) false = false) := ⟨by decide +kernel⟩
+    exact r4 c 131 133 hf hst
 
 theorem b151_148_134 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 5 134 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 134)) := by
   intro h
   obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
   have h1 : 102 ≤ a := h1
-  rcases Nat.lt_or_ge a 133 with g | g
+  by_cases a < 133
   ·
-    exact R4 c b151_148_134_c0.out (by omega) (by omega) hf hst
+    exact r4 c 102 133 hf hst
   ·
-    exact R4 c b151_148_134_c1.out (by omega) (by omega) hf hst
-
-def b151_148_135_c0 : Holds (levelK K4 (Nat.pow 2 102) (Nat.pow 2 131) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 135)) false = false) := ⟨by decide +kernel⟩
-
-def b151_148_135_c1 : Holds (levelK K4 (Nat.pow 2 131) (Nat.pow 2 135) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 135)) false = false) := ⟨by decide +kernel⟩
+    exact r4 c 133 134 hf hst
 
 theorem b151_148_135 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 5 135 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 135)) := by
   intro h
   obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
   have h1 : 102 ≤ a := h1
-  rcases Nat.lt_or_ge a 131 with g | g
+  by_cases a < 131
   ·
-    exact R4 c b151_148_135_c0.out (by omega) (by omega) hf hst
+    exact r4 c 102 131 hf hst
   ·
-    exact R4 c b151_148_135_c1.out (by omega) (by omega) hf hst
-
-def b151_148_136_c0 : Holds (levelK K4 (Nat.pow 2 102) (Nat.pow 2 134) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 136)) false = false) := ⟨by decide +kernel⟩
-
-def b151_148_136_c1 : Holds (levelK K4 (Nat.pow 2 134) (Nat.pow 2 136) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 136)) false = false) := ⟨by decide +kernel⟩
+    exact r4 c 131 135 hf hst
 
 theorem b151_148_136 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 5 136 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 136)) := by
   intro h
   obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
   have h1 : 102 ≤ a := h1
-  rcases Nat.lt_or_ge a 134 with g | g
+  by_cases a < 134
   ·
-    exact R4 c b151_148_136_c0.out (by omega) (by omega) hf hst
+    exact r4 c 102 134 hf hst
   ·
-    exact R4 c b151_148_136_c1.out (by omega) (by omega) hf hst
-
-def b151_148_137_c0 : Holds (levelK K4 (Nat.pow 2 102) (Nat.pow 2 130) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 137)) false = false) := ⟨by decide +kernel⟩
-
-def b151_148_137_c1 : Holds (levelK K4 (Nat.pow 2 130) (Nat.pow 2 137) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 137)) false = false) := ⟨by decide +kernel⟩
+    exact r4 c 134 136 hf hst
 
 theorem b151_148_137 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 5 137 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 137)) := by
   intro h
   obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
   have h1 : 102 ≤ a := h1
-  rcases Nat.lt_or_ge a 130 with g | g
+  by_cases a < 130
   ·
-    exact R4 c b151_148_137_c0.out (by omega) (by omega) hf hst
+    exact r4 c 102 130 hf hst
   ·
-    exact R4 c b151_148_137_c1.out (by omega) (by omega) hf hst
-
-def b151_148_138_c0 : Holds (levelK K4 (Nat.pow 2 102) (Nat.pow 2 130) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 138)) false = false) := ⟨by decide +kernel⟩
-
-def b151_148_138_c1 : Holds (levelK K4 (Nat.pow 2 130) (Nat.pow 2 138) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 138)) false = false) := ⟨by decide +kernel⟩
+    exact r4 c 130 137 hf hst
 
 theorem b151_148_138 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 5 138 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 138)) := by
   intro h
   obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
   have h1 : 102 ≤ a := h1
-  rcases Nat.lt_or_ge a 130 with g | g
+  by_cases a < 130
   ·
-    exact R4 c b151_148_138_c0.out (by omega) (by omega) hf hst
+    exact r4 c 102 130 hf hst
   ·
-    exact R4 c b151_148_138_c1.out (by omega) (by omega) hf hst
-
-def b151_148_139_c0 : Holds (levelK K4 (Nat.pow 2 102) (Nat.pow 2 128) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 139)) false = false) := ⟨by decide +kernel⟩
-
-def b151_148_139_c1 : Holds (levelK K4 (Nat.pow 2 128) (Nat.pow 2 139) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 139)) false = false) := ⟨by decide +kernel⟩
+    exact r4 c 130 138 hf hst
 
 theorem b151_148_139 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 5 139 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 139)) := by
   intro h
   obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
   have h1 : 102 ≤ a := h1
-  rcases Nat.lt_or_ge a 128 with g | g
+  by_cases a < 128
   ·
-    exact R4 c b151_148_139_c0.out (by omega) (by omega) hf hst
+    exact r4 c 102 128 hf hst
   ·
-    exact R4 c b151_148_139_c1.out (by omega) (by omega) hf hst
-
-def b151_148_140_c0 : Holds (levelK K4 (Nat.pow 2 102) (Nat.pow 2 131) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 140)) false = false) := ⟨by decide +kernel⟩
-
-def b151_148_140_c1 : Holds (levelK K4 (Nat.pow 2 131) (Nat.pow 2 140) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 140)) false = false) := ⟨by decide +kernel⟩
+    exact r4 c 128 139 hf hst
 
 theorem b151_148_140 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 5 140 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 140)) := by
   intro h
   obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
   have h1 : 102 ≤ a := h1
-  rcases Nat.lt_or_ge a 131 with g | g
+  by_cases a < 131
   ·
-    exact R4 c b151_148_140_c0.out (by omega) (by omega) hf hst
+    exact r4 c 102 131 hf hst
   ·
-    exact R4 c b151_148_140_c1.out (by omega) (by omega) hf hst
-
-def b151_148_141_c0 : Holds (levelK K4 (Nat.pow 2 102) (Nat.pow 2 132) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 141)) false = false) := ⟨by decide +kernel⟩
-
-def b151_148_141_c1 : Holds (levelK K4 (Nat.pow 2 132) (Nat.pow 2 141) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 141)) false = false) := ⟨by decide +kernel⟩
+    exact r4 c 131 140 hf hst
 
 theorem b151_148_141 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 5 141 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 141)) := by
   intro h
   obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
   have h1 : 102 ≤ a := h1
-  rcases Nat.lt_or_ge a 132 with g | g
+  by_cases a < 132
   ·
-    exact R4 c b151_148_141_c0.out (by omega) (by omega) hf hst
+    exact r4 c 102 132 hf hst
   ·
-    exact R4 c b151_148_141_c1.out (by omega) (by omega) hf hst
-
-def b151_148_142_c0 : Holds (levelK K4 (Nat.pow 2 102) (Nat.pow 2 120) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 142)) false = false) := ⟨by decide +kernel⟩
-
-def b151_148_142_c1 : Holds (levelK K4 (Nat.pow 2 120) (Nat.pow 2 128) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 142)) false = false) := ⟨by decide +kernel⟩
-
-def b151_148_142_c2 : Holds (levelK K4 (Nat.pow 2 128) (Nat.pow 2 133) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 142)) false = false) := ⟨by decide +kernel⟩
-
-def b151_148_142_c3 : Holds (levelK K4 (Nat.pow 2 133) (Nat.pow 2 138) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 142)) false = false) := ⟨by decide +kernel⟩
-
-def b151_148_142_c4 : Holds (levelK K4 (Nat.pow 2 138) (Nat.pow 2 142) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 142)) false = false) := ⟨by decide +kernel⟩
+    exact r4 c 132 141 hf hst
 
 theorem b151_148_142 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 5 142 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 142)) := by
   intro h
   obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
   have h1 : 102 ≤ a := h1
-  rcases Nat.lt_or_ge a 128 with g | g
+  by_cases a < 128
   ·
-    rcases Nat.lt_or_ge a 120 with g | g
+    by_cases a < 120
     ·
-      exact R4 c b151_148_142_c0.out (by omega) (by omega) hf hst
+      exact r4 c 102 120 hf hst
     ·
-      exact R4 c b151_148_142_c1.out (by omega) (by omega) hf hst
+      exact r4 c 120 128 hf hst
   ·
-    rcases Nat.lt_or_ge a 133 with g | g
+    by_cases a < 133
     ·
-      exact R4 c b151_148_142_c2.out (by omega) (by omega) hf hst
+      exact r4 c 128 133 hf hst
     ·
-      rcases Nat.lt_or_ge a 138 with g | g
+      by_cases a < 138
       ·
-        exact R4 c b151_148_142_c3.out (by omega) (by omega) hf hst
+        exact r4 c 133 138 hf hst
       ·
-        exact R4 c b151_148_142_c4.out (by omega) (by omega) hf hst
-
-def b151_148_143_c0 : Holds (levelK K4 (Nat.pow 2 102) (Nat.pow 2 133) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
-
-def b151_148_143_c1 : Holds (levelK K4 (Nat.pow 2 133) (Nat.pow 2 143) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
+        exact r4 c 138 142 hf hst
 
 theorem b151_148_143 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 5 143 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 143)) := by
   intro h
   obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
   have h1 : 102 ≤ a := h1
-  rcases Nat.lt_or_ge a 133 with g | g
+  by_cases a < 133
   ·
-    exact R4 c b151_148_143_c0.out (by omega) (by omega) hf hst
+    exact r4 c 102 133 hf hst
   ·
-    exact R4 c b151_148_143_c1.out (by omega) (by omega) hf hst
-
-def b151_148_144_c0 : Holds (levelK K4 (Nat.pow 2 102) (Nat.pow 2 133) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
-
-def b151_148_144_c1 : Holds (levelK K4 (Nat.pow 2 133) (Nat.pow 2 143) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
-
-def b151_148_144_c2 : Holds (levelK K4 (Nat.pow 2 143) (Nat.pow 2 144) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
+    exact r4 c 133 143 hf hst
 
 theorem b151_148_144 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 5 144 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 144)) := by
   intro h
   obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
   have h1 : 102 ≤ a := h1
-  rcases Nat.lt_or_ge a 133 with g | g
+  by_cases a < 133
   ·
-    exact R4 c b151_148_144_c0.out (by omega) (by omega) hf hst
+    exact r4 c 102 133 hf hst
   ·
-    rcases Nat.lt_or_ge a 143 with g | g
+    by_cases a < 143
     ·
-      exact R4 c b151_148_144_c1.out (by omega) (by omega) hf hst
+      exact r4 c 133 143 hf hst
     ·
-      exact R4 c b151_148_144_c2.out (by omega) (by omega) hf hst
+      exact r4 c 143 144 hf hst
 
 def b151_148_c22 : Holds (levelK K5 (Nat.pow 2 145) (Nat.pow 2 146) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) false = false) := ⟨by decide +kernel⟩
-
-def b151_148_146_c0 : Holds (levelK K4 (Nat.pow 2 102) (Nat.pow 2 134) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 146)) false = false) := ⟨by decide +kernel⟩
-
-def b151_148_146_c1 : Holds (levelK K4 (Nat.pow 2 134) (Nat.pow 2 144) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 146)) false = false) := ⟨by decide +kernel⟩
-
-def b151_148_146_c2 : Holds (levelK K4 (Nat.pow 2 144) (Nat.pow 2 146) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 146)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_148_146 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 5 146 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 146)) := by
   intro h
   obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
   have h1 : 102 ≤ a := h1
-  rcases Nat.lt_or_ge a 134 with g | g
+  by_cases a < 134
   ·
-    exact R4 c b151_148_146_c0.out (by omega) (by omega) hf hst
+    exact r4 c 102 134 hf hst
   ·
-    rcases Nat.lt_or_ge a 144 with g | g
+    by_cases a < 144
     ·
-      exact R4 c b151_148_146_c1.out (by omega) (by omega) hf hst
+      exact r4 c 134 144 hf hst
     ·
-      exact R4 c b151_148_146_c2.out (by omega) (by omega) hf hst
-
-def b151_148_147_c0 : Holds (levelK K4 (Nat.pow 2 102) (Nat.pow 2 134) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 147)) false = false) := ⟨by decide +kernel⟩
-
-def b151_148_147_c1 : Holds (levelK K4 (Nat.pow 2 134) (Nat.pow 2 146) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 147)) false = false) := ⟨by decide +kernel⟩
-
-def b151_148_147_c2 : Holds (levelK K4 (Nat.pow 2 146) (Nat.pow 2 147) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 147)) false = false) := ⟨by decide +kernel⟩
+      exact r4 c 144 146 hf hst
 
 theorem b151_148_147 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 5 147 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 147)) := by
   intro h
   obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
   have h1 : 102 ≤ a := h1
-  rcases Nat.lt_or_ge a 134 with g | g
+  by_cases a < 134
   ·
-    exact R4 c b151_148_147_c0.out (by omega) (by omega) hf hst
+    exact r4 c 102 134 hf hst
   ·
-    rcases Nat.lt_or_ge a 146 with g | g
+    by_cases a < 146
     ·
-      exact R4 c b151_148_147_c1.out (by omega) (by omega) hf hst
+      exact r4 c 134 146 hf hst
     ·
-      exact R4 c b151_148_147_c2.out (by omega) (by omega) hf hst
+      exact r4 c 146 147 hf hst
 
 theorem b151_148 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 6 148 (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 148)) := by
   intro h
   obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
   have h1 : 123 ≤ a := h1
-  rcases Nat.lt_or_ge a 135 with g | g
+  by_cases a < 135
   ·
-    rcases Nat.lt_or_ge a 129 with g | g
+    by_cases a < 129
     ·
-      rcases Nat.lt_or_ge a 126 with g | g
+      by_cases a < 126
       ·
-        rcases Nat.lt_or_ge a 124 with g | g
+        by_cases a < 124
         ·
           exact R5 c b151_148_c0.out (by omega) (by omega) hf hst
         ·
-          rcases Nat.lt_or_ge a 125 with g | g
+          by_cases a < 125
           ·
             exact R5 c b151_148_c1.out (by omega) (by omega) hf hst
           ·
             exact R5 c b151_148_c2.out (by omega) (by omega) hf hst
       ·
-        rcases Nat.lt_or_ge a 127 with g | g
+        by_cases a < 127
         ·
           exact R5 c b151_148_c3.out (by omega) (by omega) hf hst
         ·
-          rcases Nat.lt_or_ge a 128 with g | g
+          by_cases a < 128
           ·
             exact R5 c b151_148_c4.out (by omega) (by omega) hf hst
           ·
             exact R5 c b151_148_c5.out (by omega) (by omega) hf hst
     ·
-      rcases Nat.lt_or_ge a 132 with g | g
+      by_cases a < 132
       ·
-        rcases Nat.lt_or_ge a 130 with g | g
+        by_cases a < 130
         ·
           exact R5 c b151_148_c6.out (by omega) (by omega) hf hst
         ·
-          rcases Nat.lt_or_ge a 131 with g | g
+          by_cases a < 131
           ·
             exact R5 c b151_148_c7.out (by omega) (by omega) hf hst
           ·
             exact R5 c b151_148_c8.out (by omega) (by omega) hf hst
       ·
-        rcases Nat.lt_or_ge a 133 with g | g
+        by_cases a < 133
         ·
           exact R5 c b151_148_c9.out (by omega) (by omega) hf hst
         ·
-          rcases Nat.lt_or_ge a 134 with g | g
+          by_cases a < 134
           ·
             obtain rfl : a = 133 := by omega
             exact b151_148_133 c hst
@@ -2770,16 +2662,16 @@ theorem b151_148 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 6 148 (fcommon (f
             obtain rfl : a = 134 := by omega
             exact b151_148_134 c hst
   ·
-    rcases Nat.lt_or_ge a 141 with g | g
+    by_cases a < 141
     ·
-      rcases Nat.lt_or_ge a 138 with g | g
+      by_cases a < 138
       ·
-        rcases Nat.lt_or_ge a 136 with g | g
+        by_cases a < 136
         ·
           obtain rfl : a = 135 := by omega
           exact b151_148_135 c hst
         ·
-          rcases Nat.lt_or_ge a 137 with g | g
+          by_cases a < 137
           ·
             obtain rfl : a = 136 := by omega
             exact b151_148_136 c hst
@@ -2787,12 +2679,12 @@ theorem b151_148 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 6 148 (fcommon (f
             obtain rfl : a = 137 := by omega
             exact b151_148_137 c hst
       ·
-        rcases Nat.lt_or_ge a 139 with g | g
+        by_cases a < 139
         ·
           obtain rfl : a = 138 := by omega
           exact b151_148_138 c hst
         ·
-          rcases Nat.lt_or_ge a 140 with g | g
+          by_cases a < 140
           ·
             obtain rfl : a = 139 := by omega
             exact b151_148_139 c hst
@@ -2800,14 +2692,14 @@ theorem b151_148 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 6 148 (fcommon (f
             obtain rfl : a = 140 := by omega
             exact b151_148_140 c hst
     ·
-      rcases Nat.lt_or_ge a 144 with g | g
+      by_cases a < 144
       ·
-        rcases Nat.lt_or_ge a 142 with g | g
+        by_cases a < 142
         ·
           obtain rfl : a = 141 := by omega
           exact b151_148_141 c hst
         ·
-          rcases Nat.lt_or_ge a 143 with g | g
+          by_cases a < 143
           ·
             obtain rfl : a = 142 := by omega
             exact b151_148_142 c hst
@@ -2815,16 +2707,16 @@ theorem b151_148 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 6 148 (fcommon (f
             obtain rfl : a = 143 := by omega
             exact b151_148_143 c hst
       ·
-        rcases Nat.lt_or_ge a 146 with g | g
+        by_cases a < 146
         ·
-          rcases Nat.lt_or_ge a 145 with g | g
+          by_cases a < 145
           ·
             obtain rfl : a = 144 := by omega
             exact b151_148_144 c hst
           ·
             exact R5 c b151_148_c22.out (by omega) (by omega) hf hst
         ·
-          rcases Nat.lt_or_ge a 147 with g | g
+          by_cases a < 147
           ·
             obtain rfl : a = 146 := by omega
             exact b151_148_146 c hst
@@ -2860,133 +2752,115 @@ def b151_149_c12 : Holds (levelK K5 (Nat.pow 2 141) (Nat.pow 2 142) (fcommon (fc
 
 def b151_149_c13 : Holds (levelK K5 (Nat.pow 2 142) (Nat.pow 2 143) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 149)) false = false) := ⟨by decide +kernel⟩
 
-def b151_149_143_c0 : Holds (levelK K4 (Nat.pow 2 102) (Nat.pow 2 142) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 149)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
-
-def b151_149_143_c1 : Holds (levelK K4 (Nat.pow 2 142) (Nat.pow 2 143) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 149)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
-
 theorem b151_149_143 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 5 143 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 149)) (Nat.pow 2 143)) := by
   intro h
   obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
   have h1 : 102 ≤ a := h1
-  rcases Nat.lt_or_ge a 142 with g | g
+  by_cases a < 142
   ·
-    exact R4 c b151_149_143_c0.out (by omega) (by omega) hf hst
+    exact r4 c 102 142 hf hst
   ·
-    exact R4 c b151_149_143_c1.out (by omega) (by omega) hf hst
-
-def b151_149_144_c0 : Holds (levelK K4 (Nat.pow 2 102) (Nat.pow 2 134) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 149)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
-
-def b151_149_144_c1 : Holds (levelK K4 (Nat.pow 2 134) (Nat.pow 2 144) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 149)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
+    exact r4 c 142 143 hf hst
 
 theorem b151_149_144 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 5 144 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 149)) (Nat.pow 2 144)) := by
   intro h
   obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
   have h1 : 102 ≤ a := h1
-  rcases Nat.lt_or_ge a 134 with g | g
+  by_cases a < 134
   ·
-    exact R4 c b151_149_144_c0.out (by omega) (by omega) hf hst
+    exact r4 c 102 134 hf hst
   ·
-    exact R4 c b151_149_144_c1.out (by omega) (by omega) hf hst
+    exact r4 c 134 144 hf hst
 
 def b151_149_c16 : Holds (levelK K5 (Nat.pow 2 145) (Nat.pow 2 147) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 149)) false = false) := ⟨by decide +kernel⟩
-
-def b151_149_147_c0 : Holds (levelK K4 (Nat.pow 2 102) (Nat.pow 2 136) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 149)) (Nat.pow 2 147)) false = false) := ⟨by decide +kernel⟩
-
-def b151_149_147_c1 : Holds (levelK K4 (Nat.pow 2 136) (Nat.pow 2 147) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 149)) (Nat.pow 2 147)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_149_147 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 5 147 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 149)) (Nat.pow 2 147)) := by
   intro h
   obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
   have h1 : 102 ≤ a := h1
-  rcases Nat.lt_or_ge a 136 with g | g
+  by_cases a < 136
   ·
-    exact R4 c b151_149_147_c0.out (by omega) (by omega) hf hst
+    exact r4 c 102 136 hf hst
   ·
-    exact R4 c b151_149_147_c1.out (by omega) (by omega) hf hst
-
-def b151_149_148_c0 : Holds (levelK K4 (Nat.pow 2 102) (Nat.pow 2 137) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 149)) (Nat.pow 2 148)) false = false) := ⟨by decide +kernel⟩
-
-def b151_149_148_c1 : Holds (levelK K4 (Nat.pow 2 137) (Nat.pow 2 147) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 149)) (Nat.pow 2 148)) false = false) := ⟨by decide +kernel⟩
-
-def b151_149_148_c2 : Holds (levelK K4 (Nat.pow 2 147) (Nat.pow 2 148) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 149)) (Nat.pow 2 148)) false = false) := ⟨by decide +kernel⟩
+    exact r4 c 136 147 hf hst
 
 theorem b151_149_148 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 5 148 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 149)) (Nat.pow 2 148)) := by
   intro h
   obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
   have h1 : 102 ≤ a := h1
-  rcases Nat.lt_or_ge a 137 with g | g
+  by_cases a < 137
   ·
-    exact R4 c b151_149_148_c0.out (by omega) (by omega) hf hst
+    exact r4 c 102 137 hf hst
   ·
-    rcases Nat.lt_or_ge a 147 with g | g
+    by_cases a < 147
     ·
-      exact R4 c b151_149_148_c1.out (by omega) (by omega) hf hst
+      exact r4 c 137 147 hf hst
     ·
-      exact R4 c b151_149_148_c2.out (by omega) (by omega) hf hst
+      exact r4 c 147 148 hf hst
 
 theorem b151_149 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 6 149 (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 149)) := by
   intro h
   obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
   have h1 : 123 ≤ a := h1
-  rcases Nat.lt_or_ge a 138 with g | g
+  by_cases a < 138
   ·
-    rcases Nat.lt_or_ge a 132 with g | g
+    by_cases a < 132
     ·
-      rcases Nat.lt_or_ge a 128 with g | g
+      by_cases a < 128
       ·
-        rcases Nat.lt_or_ge a 126 with g | g
+        by_cases a < 126
         ·
           exact R5 c b151_149_c0.out (by omega) (by omega) hf hst
         ·
           exact R5 c b151_149_c1.out (by omega) (by omega) hf hst
       ·
-        rcases Nat.lt_or_ge a 130 with g | g
+        by_cases a < 130
         ·
           exact R5 c b151_149_c2.out (by omega) (by omega) hf hst
         ·
           exact R5 c b151_149_c3.out (by omega) (by omega) hf hst
     ·
-      rcases Nat.lt_or_ge a 135 with g | g
+      by_cases a < 135
       ·
-        rcases Nat.lt_or_ge a 134 with g | g
+        by_cases a < 134
         ·
           exact R5 c b151_149_c4.out (by omega) (by omega) hf hst
         ·
           exact R5 c b151_149_c5.out (by omega) (by omega) hf hst
       ·
-        rcases Nat.lt_or_ge a 136 with g | g
+        by_cases a < 136
         ·
           exact R5 c b151_149_c6.out (by omega) (by omega) hf hst
         ·
-          rcases Nat.lt_or_ge a 137 with g | g
+          by_cases a < 137
           ·
             exact R5 c b151_149_c7.out (by omega) (by omega) hf hst
           ·
             exact R5 c b151_149_c8.out (by omega) (by omega) hf hst
   ·
-    rcases Nat.lt_or_ge a 143 with g | g
+    by_cases a < 143
     ·
-      rcases Nat.lt_or_ge a 140 with g | g
+      by_cases a < 140
       ·
-        rcases Nat.lt_or_ge a 139 with g | g
+        by_cases a < 139
         ·
           exact R5 c b151_149_c9.out (by omega) (by omega) hf hst
         ·
           exact R5 c b151_149_c10.out (by omega) (by omega) hf hst
       ·
-        rcases Nat.lt_or_ge a 141 with g | g
+        by_cases a < 141
         ·
           exact R5 c b151_149_c11.out (by omega) (by omega) hf hst
         ·
-          rcases Nat.lt_or_ge a 142 with g | g
+          by_cases a < 142
           ·
             exact R5 c b151_149_c12.out (by omega) (by omega) hf hst
           ·
             exact R5 c b151_149_c13.out (by omega) (by omega) hf hst
     ·
-      rcases Nat.lt_or_ge a 145 with g | g
+      by_cases a < 145
       ·
-        rcases Nat.lt_or_ge a 144 with g | g
+        by_cases a < 144
         ·
           obtain rfl : a = 143 := by omega
           exact b151_149_143 c hst
@@ -2994,11 +2868,11 @@ theorem b151_149 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 6 149 (fcommon (f
           obtain rfl : a = 144 := by omega
           exact b151_149_144 c hst
       ·
-        rcases Nat.lt_or_ge a 147 with g | g
+        by_cases a < 147
         ·
           exact R5 c b151_149_c16.out (by omega) (by omega) hf hst
         ·
-          rcases Nat.lt_or_ge a 148 with g | g
+          by_cases a < 148
           ·
             obtain rfl : a = 147 := by omega
             exact b151_149_147 c hst
@@ -3036,180 +2910,156 @@ def b151_150_c13 : Holds (levelK K5 (Nat.pow 2 141) (Nat.pow 2 142) (fcommon (fc
 
 def b151_150_c14 : Holds (levelK K5 (Nat.pow 2 142) (Nat.pow 2 143) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 150)) false = false) := ⟨by decide +kernel⟩
 
-def b151_150_143_c0 : Holds (levelK K4 (Nat.pow 2 102) (Nat.pow 2 141) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
-
-def b151_150_143_c1 : Holds (levelK K4 (Nat.pow 2 141) (Nat.pow 2 143) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
-
 theorem b151_150_143 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 5 143 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 143)) := by
   intro h
   obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
   have h1 : 102 ≤ a := h1
-  rcases Nat.lt_or_ge a 141 with g | g
+  by_cases a < 141
   ·
-    exact R4 c b151_150_143_c0.out (by omega) (by omega) hf hst
+    exact r4 c 102 141 hf hst
   ·
-    exact R4 c b151_150_143_c1.out (by omega) (by omega) hf hst
-
-def b151_150_144_c0 : Holds (levelK K4 (Nat.pow 2 102) (Nat.pow 2 138) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
-
-def b151_150_144_c1 : Holds (levelK K4 (Nat.pow 2 138) (Nat.pow 2 144) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
+    exact r4 c 141 143 hf hst
 
 theorem b151_150_144 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 5 144 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 144)) := by
   intro h
   obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
   have h1 : 102 ≤ a := h1
-  rcases Nat.lt_or_ge a 138 with g | g
+  by_cases a < 138
   ·
-    exact R4 c b151_150_144_c0.out (by omega) (by omega) hf hst
+    exact r4 c 102 138 hf hst
   ·
-    exact R4 c b151_150_144_c1.out (by omega) (by omega) hf hst
+    exact r4 c 138 144 hf hst
 
 def b151_150_c17 : Holds (levelK K5 (Nat.pow 2 145) (Nat.pow 2 146) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 150)) false = false) := ⟨by decide +kernel⟩
-
-def b151_150_146_c0 : Holds (levelK K4 (Nat.pow 2 102) (Nat.pow 2 132) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 146)) false = false) := ⟨by decide +kernel⟩
-
-def b151_150_146_c1 : Holds (levelK K4 (Nat.pow 2 132) (Nat.pow 2 141) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 146)) false = false) := ⟨by decide +kernel⟩
-
-def b151_150_146_c2 : Holds (levelK K4 (Nat.pow 2 141) (Nat.pow 2 146) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 146)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_150_146 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 5 146 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 146)) := by
   intro h
   obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
   have h1 : 102 ≤ a := h1
-  rcases Nat.lt_or_ge a 132 with g | g
+  by_cases a < 132
   ·
-    exact R4 c b151_150_146_c0.out (by omega) (by omega) hf hst
+    exact r4 c 102 132 hf hst
   ·
-    rcases Nat.lt_or_ge a 141 with g | g
+    by_cases a < 141
     ·
-      exact R4 c b151_150_146_c1.out (by omega) (by omega) hf hst
+      exact r4 c 132 141 hf hst
     ·
-      exact R4 c b151_150_146_c2.out (by omega) (by omega) hf hst
+      exact r4 c 141 146 hf hst
 
 def b151_150_c19 : Holds (levelK K5 (Nat.pow 2 147) (Nat.pow 2 148) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 150)) false = false) := ⟨by decide +kernel⟩
-
-def b151_150_148_c0 : Holds (levelK K4 (Nat.pow 2 102) (Nat.pow 2 139) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 148)) false = false) := ⟨by decide +kernel⟩
-
-def b151_150_148_c1 : Holds (levelK K4 (Nat.pow 2 139) (Nat.pow 2 148) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 148)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_150_148 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 5 148 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 148)) := by
   intro h
   obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
   have h1 : 102 ≤ a := h1
-  rcases Nat.lt_or_ge a 139 with g | g
+  by_cases a < 139
   ·
-    exact R4 c b151_150_148_c0.out (by omega) (by omega) hf hst
+    exact r4 c 102 139 hf hst
   ·
-    exact R4 c b151_150_148_c1.out (by omega) (by omega) hf hst
-
-def b151_150_149_c0 : Holds (levelK K4 (Nat.pow 2 102) (Nat.pow 2 132) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 149)) false = false) := ⟨by decide +kernel⟩
-
-def b151_150_149_c1 : Holds (levelK K4 (Nat.pow 2 132) (Nat.pow 2 143) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 149)) false = false) := ⟨by decide +kernel⟩
-
-def b151_150_149_c2 : Holds (levelK K4 (Nat.pow 2 143) (Nat.pow 2 149) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 149)) false = false) := ⟨by decide +kernel⟩
+    exact r4 c 139 148 hf hst
 
 theorem b151_150_149 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 5 149 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 149)) := by
   intro h
   obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
   have h1 : 102 ≤ a := h1
-  rcases Nat.lt_or_ge a 132 with g | g
+  by_cases a < 132
   ·
-    exact R4 c b151_150_149_c0.out (by omega) (by omega) hf hst
+    exact r4 c 102 132 hf hst
   ·
-    rcases Nat.lt_or_ge a 143 with g | g
+    by_cases a < 143
     ·
-      exact R4 c b151_150_149_c1.out (by omega) (by omega) hf hst
+      exact r4 c 132 143 hf hst
     ·
-      exact R4 c b151_150_149_c2.out (by omega) (by omega) hf hst
+      exact r4 c 143 149 hf hst
 
 theorem b151_150 {A : Finset ℕ} (c : Ctx A 154 cb) : ¬ St A 6 150 (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 151)) (Nat.pow 2 150)) := by
   intro h
   obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
   have h1 : 123 ≤ a := h1
-  rcases Nat.lt_or_ge a 139 with g | g
+  by_cases a < 139
   ·
-    rcases Nat.lt_or_ge a 133 with g | g
+    by_cases a < 133
     ·
-      rcases Nat.lt_or_ge a 128 with g | g
+      by_cases a < 128
       ·
-        rcases Nat.lt_or_ge a 126 with g | g
+        by_cases a < 126
         ·
           exact R5 c b151_150_c0.out (by omega) (by omega) hf hst
         ·
           exact R5 c b151_150_c1.out (by omega) (by omega) hf hst
       ·
-        rcases Nat.lt_or_ge a 130 with g | g
+        by_cases a < 130
         ·
           exact R5 c b151_150_c2.out (by omega) (by omega) hf hst
         ·
-          rcases Nat.lt_or_ge a 132 with g | g
+          by_cases a < 132
           ·
             exact R5 c b151_150_c3.out (by omega) (by omega) hf hst
           ·
             exact R5 c b151_150_c4.out (by omega) (by omega) hf hst
     ·
-      rcases Nat.lt_or_ge a 136 with g | g
+      by_cases a < 136
       ·
-        rcases Nat.lt_or_ge a 134 with g | g
+        by_cases a < 134
         ·
           exact R5 c b151_150_c5.out (by omega) (by omega) hf hst
         ·
-          rcases Nat.lt_or_ge a 135 with g | g
+          by_cases a < 135
           ·
             exact R5 c b151_150_c6.out (by omega) (by omega) hf hst
           ·
             exact R5 c b151_150_c7.out (by omega) (by omega) hf hst
       ·
-        rcases Nat.lt_or_ge a 137 with g | g
+        by_cases a < 137
         ·
           exact R5 c b151_150_c8.out (by omega) (by omega) hf hst
         ·
-          rcases Nat.lt_or_ge a 138 with g | g
+          by_cases a < 138
           ·
             exact R5 c b151_150_c9.out (by omega) (by omega) hf hst
           ·
             exact R5 c b151_150_c10.out (by omega) (by omega) hf hst
   ·
-    rcases Nat.lt_or_ge a 144 with g | g
+    by_cases a < 144
     ·
-      rcases Nat.lt_or_ge a 141 with g | g
+      by_cases a < 141
       ·
-        rcases Nat.lt_or_ge a 140 with g | g
+        by_cases a < 140
         ·
           exact R5 c b151_150_c11.out (by omega) (by omega) hf hst
         ·
           exact R5 c b151_150_c12.out (by omega) (by omega) hf hst
       ·
-        rcases Nat.lt_or_ge a 142 with g | g
+        by_cases a < 142
         ·
           exact R5 c b151_150_c13.out (by omega) (by omega) hf hst
         ·
-          rcases Nat.lt_or_ge a 143 with g | g
+          by_cases a < 143
           ·
             exact R5 c b151_150_c14.out (by omega) (by omega) hf hst
           ·
             obtain rfl : a = 143 := by omega
             exact b151_150_143 c hst
     ·
-      rcases Nat.lt_or_ge a 147 with g | g
+      by_cases a < 147
       ·
-        rcases Nat.lt_or_ge a 145 with g | g
+        by_cases a < 145
         ·
           obtain rfl : a = 144 := by omega
           exact b151_150_144 c hst
         ·
-          rcases Nat.lt_or_ge a 146 with g | g
+          by_cases a < 146
           ·
             exact R5 c b151_150_c17.out (by omega) (by omega) hf hst
           ·
             obtain rfl : a = 146 := by omega
             exact b151_150_146 c hst
       ·
-        rcases Nat.lt_or_ge a 148 with g | g
+        by_cases a < 148
         ·
           exact R5 c b151_150_c19.out (by omega) (by omega) hf hst
         ·
-          rcases Nat.lt_or_ge a 149 with g | g
+          by_cases a < 149
           ·
             obtain rfl : a = 148 := by omega
             exact b151_150_148 c hst
@@ -3228,16 +3078,16 @@ theorem s151 (C : Finset ℕ) (hC : C.card = 7) (hsub : C ⊆ Finset.Ico 1 151)
   have h2 := hmax x0 hx0
   have h3 := hhi a haC
   have h4 := (Finset.mem_Ico.mp (hsub haC)).2
-  rcases Nat.lt_or_ge a 144 with g | g
+  by_cases a < 144
   ·
-    rcases Nat.lt_or_ge a 140 with g | g
+    by_cases a < 140
     ·
-      rcases Nat.lt_or_ge a 138 with g | g
+      by_cases a < 138
       ·
         obtain rfl : a = 137 := by omega
         exact b151_137 c hst
       ·
-        rcases Nat.lt_or_ge a 139 with g | g
+        by_cases a < 139
         ·
           obtain rfl : a = 138 := by omega
           exact b151_138 c hst
@@ -3245,9 +3095,9 @@ theorem s151 (C : Finset ℕ) (hC : C.card = 7) (hsub : C ⊆ Finset.Ico 1 151)
           obtain rfl : a = 139 := by omega
           exact b151_139 c hst
     ·
-      rcases Nat.lt_or_ge a 142 with g | g
+      by_cases a < 142
       ·
-        rcases Nat.lt_or_ge a 141 with g | g
+        by_cases a < 141
         ·
           obtain rfl : a = 140 := by omega
           exact b151_140 c hst
@@ -3255,7 +3105,7 @@ theorem s151 (C : Finset ℕ) (hC : C.card = 7) (hsub : C ⊆ Finset.Ico 1 151)
           obtain rfl : a = 141 := by omega
           exact b151_141 c hst
       ·
-        rcases Nat.lt_or_ge a 143 with g | g
+        by_cases a < 143
         ·
           obtain rfl : a = 142 := by omega
           exact b151_142 c hst
@@ -3263,14 +3113,14 @@ theorem s151 (C : Finset ℕ) (hC : C.card = 7) (hsub : C ⊆ Finset.Ico 1 151)
           obtain rfl : a = 143 := by omega
           exact b151_143 c hst
   ·
-    rcases Nat.lt_or_ge a 147 with g | g
+    by_cases a < 147
     ·
-      rcases Nat.lt_or_ge a 145 with g | g
+      by_cases a < 145
       ·
         obtain rfl : a = 144 := by omega
         exact b151_144 c hst
       ·
-        rcases Nat.lt_or_ge a 146 with g | g
+        by_cases a < 146
         ·
           obtain rfl : a = 145 := by omega
           exact b151_145 c hst
@@ -3278,9 +3128,9 @@ theorem s151 (C : Finset ℕ) (hC : C.card = 7) (hsub : C ⊆ Finset.Ico 1 151)
           obtain rfl : a = 146 := by omega
           exact b151_146 c hst
     ·
-      rcases Nat.lt_or_ge a 149 with g | g
+      by_cases a < 149
       ·
-        rcases Nat.lt_or_ge a 148 with g | g
+        by_cases a < 148
         ·
           obtain rfl : a = 147 := by omega
           exact b151_147 c hst
@@ -3288,7 +3138,7 @@ theorem s151 (C : Finset ℕ) (hC : C.card = 7) (hsub : C ⊆ Finset.Ico 1 151)
           obtain rfl : a = 148 := by omega
           exact b151_148 c hst
       ·
-        rcases Nat.lt_or_ge a 150 with g | g
+        by_cases a < 150
         ·
           obtain rfl : a = 149 := by omega
           exact b151_149 c hst
@@ -3352,6 +3202,3 @@ theorem OMA.solution : OMA.R_Erdos1_erdos_1_variants_least_N_9_R2_H2_R1_H1_R1_H3
     exact hz154 (hsec z hzA (by omega))
   exact OMA.SumDistinct9.N154.fin_slice 151 (by decide) OMA.SumDistinct9.N154.s151
     A hA h154 h151 hle hcard
-
-end
-end
