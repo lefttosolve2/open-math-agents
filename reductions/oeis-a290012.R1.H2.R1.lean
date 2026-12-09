@@ -213,6 +213,110 @@ theorem finite_twin_jumps : H1 := by
   rw [output_table n (by omega)]
   exact other_checks.2.2 ⟨n,by omega⟩ hn jump
 
+/-- If every earlier prime must leave a cube-root-sized gap, only quadratically
+many such endpoints can occur below a cubic cutoff. Count distinct prime values. -/
+theorem cubic_gap_packing (P : ℕ → Prop) [DecidablePred P]
+    (gap : ∀ x y, P x → P y → x<y → y+2 < 8*(y+2-x)^3+(y+2-x)) (k : ℕ) :
+    ((Finset.range (9*(k+2)^3)).filter P).card ≤ 180*(k+2)^2 := by
+  classical
+  let f (j : ℕ) := 9*(j+2)^3
+  have slab (j : ℕ) : (((Finset.Ico (f j) (f (j+1))).filter P).card) ≤ 180*(j+1) := by
+    let bucket (p : ℕ) := (p-f j)/(j+1)
+    apply Finset.card_le_card_of_injOn bucket (t:=Finset.range (180*(j+1))) _ _
+      |>.trans_eq (Finset.card_range _)
+    · intro p hp
+      obtain ⟨interval,_⟩ := Finset.mem_filter.mp hp
+      obtain ⟨low,high⟩ := Finset.mem_Ico.mp interval
+      apply Finset.mem_range.mpr
+      apply (Nat.div_lt_iff_lt_mul (by omega : 0<j+1)).mpr
+      dsimp only [f] at low high ⊢
+      have sub := Nat.sub_add_cancel low
+      nlinarith only [high,sub,Nat.zero_le j,Nat.zero_le (j^2)]
+    · intro a ha b hb same
+      obtain ⟨ia,pa⟩ := Finset.mem_filter.mp ha
+      obtain ⟨ib,pb⟩ := Finset.mem_filter.mp hb
+      have la := (Finset.mem_Ico.mp ia).1
+      have lb := (Finset.mem_Ico.mp ib).1
+      have excludes (x y : ℕ) (lx : f j ≤ x) (ly : f j ≤ y) (px : P x) (py : P y)
+          (lt : x<y) (equal : bucket x=bucket y) : False := by
+        have xx := Nat.mod_add_div (x-f j) (j+1)
+        have yy := Nat.mod_add_div (y-f j) (j+1)
+        change (x-f j)/(j+1)=(y-f j)/(j+1) at equal
+        rw [equal] at xx
+        have remn := Nat.mod_lt (y-f j) (by omega : 0<j+1)
+        have dist : y+2-x≤j+2 := by omega
+        have powb := Nat.pow_le_pow_left dist 3
+        have bad := gap x y px py lt
+        dsimp only [f] at ly
+        nlinarith only [ly,dist,powb,bad,Nat.zero_le j,Nat.zero_le (j^2),Nat.zero_le (j^3)]
+      rcases lt_trichotomy a b with lt|eq|gt
+      · exact False.elim (excludes a b la lb pa pb lt same)
+      · exact eq
+      · exact False.elim (excludes b a lb la pb pa gt same.symm)
+  change ((Finset.range (f k)).filter P).card ≤ 180*(k+2)^2
+  induction k with
+  | zero => exact (Finset.card_filter_le ..).trans (by decide)
+  | succ j ih =>
+    have sub : (Finset.range (f (j+1))).filter P ⊆
+        (Finset.range (f j)).filter P ∪ (Finset.Ico (f j) (f (j+1))).filter P := by
+      intro p h
+      obtain ⟨hi,hp⟩ := Finset.mem_filter.mp h
+      by_cases lo : p<f j
+      · exact Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr lo,hp⟩)
+      · exact Finset.mem_union_right _ (Finset.mem_filter.mpr
+          ⟨Finset.mem_Ico.mpr ⟨by omega,Finset.mem_range.mp hi⟩,hp⟩)
+    have bound := (Finset.card_le_card sub).trans (Finset.card_union_le ..)
+    nlinarith only [bound,ih,slab j,Nat.zero_le j]
+
+open scoped Classical in
+/-- In every interval of width 9(k+2)^3, at most 180(k+2)^2 different primes
+can begin an output twin jump. The bound is uniform in the starting point A. -/
+theorem twin_jump_packing (A k : ℕ) :
+    let P := fun p : ℕ => ∃ n : ℕ, a n=p ∧ a (n+1)=p+2
+    ((Finset.range (9*(k+2)^3)).filter fun t => P (A+t)).card ≤ 180*(k+2)^2 := by
+  classical
+  intro P
+  apply cubic_gap_packing
+  rintro x y ⟨i,prev,_⟩ ⟨n,cur,jump⟩ lt
+  have pr : (A+x).Prime := prev ▸ (output_spec i).1
+  have left : A+x<a n := by omega
+  have h := cubic_gap pr left
+  dsimp only at h
+  rw [jump,show A+y+2-(A+x)=y+2-x by omega] at h
+  omega
+
+open scoped Classical in
+/-- In every translated interval of any width N, the number of distinct lower
+endpoints of output twin jumps is at most 180 times the square of the integer
+cube root of N. -/
+theorem twin_jump_interval (A N : ℕ) :
+    ((Finset.range N).filter fun t => ∃ n : ℕ, a n=A+t ∧ a (n+1)=A+t+2).card ≤
+      180*(Nat.nthRoot 3 N)^2 := by
+  classical
+  let P := fun t => ∃ n : ℕ, a n=A+t ∧ a (n+1)=A+t+2
+  let k := Nat.nthRoot 3 N
+  change ((Finset.range N).filter P).card ≤ 180*k^2
+  have high : N<(k+1)^3 := Nat.lt_pow_nthRoot_add_one (by decide : 3≠0) N
+  by_cases large : 2≤k
+  · have twice := Nat.pow_le_pow_left (show k+1≤2*k by omega) 3
+    rw [mul_pow] at twice
+    have wide : N≤9*k^3 := by omega
+    have sub : (Finset.range N).filter P ⊆ (Finset.range (9*k^3)).filter P :=
+      Finset.filter_subset_filter _ (Finset.range_mono wide)
+    have packed := twin_jump_packing A (k-2)
+    change ((Finset.range (9*(k-2+2)^3)).filter P).card≤180*(k-2+2)^2 at packed
+    rw [Nat.sub_add_cancel large] at packed
+    exact (Finset.card_le_card sub).trans packed
+  · have bound := Finset.card_filter_le (Finset.range N) P
+    rw [Finset.card_range] at bound
+    rcases (show k=0 ∨ k=1 by omega) with zero|one
+    · rw [zero] at high ⊢
+      norm_num at high ⊢
+      omega
+    · rw [one] at high ⊢
+      norm_num at high ⊢
+      omega
+
 theorem main : H1 → H2 → OMA.R_oeis_a290012_R1.H2 := by
   intro finite wide n hn jump
   by_cases small : n ≤ 64
