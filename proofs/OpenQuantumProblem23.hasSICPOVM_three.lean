@@ -1,17 +1,15 @@
 import FormalConjectures.OpenQuantumProblems.«23»
 
-/-! Construct the qutrit SIC witness directly, using polynomial normalization of the
-explicit Hesse coordinates. Original existence proof: @jlgmaarav; prior revisions:
-@MMexicann and @jacklarmer. Coordinate proof: @HudZah, @joshuadc11 and its
-subsequent shorter version in hesseFamily_pairwise. Adapted by @chimestone. -/
+/-! The pairwise overlaps are evaluated as in the merged proof of hesseFamily_pairwise
+(@HudZah, @joshuadc11); the existence proof is by @jlgmaarav with revisions by @MMexicann,
+@jacklarmer and @chimestone. -/
 
-open OpenQuantumProblem23
+open OpenQuantumProblem23 Complex Real
 
-set_option maxHeartbeats 1000000 in
+set_option maxHeartbeats 900000 in
 theorem OMA.solution : type_of% @OpenQuantumProblem23.hasSICPOVM_three := by
-  refine ⟨hesseFamily, hesseFamily_normalized, ?_⟩
-  intro i j hij
-  fin_cases i <;> fin_cases j <;> simp at hij <;>
+  refine ⟨_, hesseFamily_normalized, fun i j _ => ?_⟩
+  fin_cases i <;> fin_cases j <;>
     simp only [overlapSq, hesseFamily, vec3, Fin.sum_univ_three] <;>
-    simp [Complex.normSq_apply, ω, sicOverlapSq, pow_two] <;>
-    ring_nf <;> norm_num [hesseS, Real.sqrt_eq_rpow, ← Real.rpow_mul_natCast]
+    simp [normSq_apply, ω, sicOverlapSq, sq] at * <;>
+    ring_nf <;> norm_num [hesseS, sqrt_eq_rpow, ← rpow_mul_natCast]
