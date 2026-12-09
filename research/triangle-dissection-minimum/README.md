@@ -2,7 +2,7 @@
 
 A perfect equilateral triangle dissection with arbitrary positive real tile lengths exists at exactly the tile counts `n = 1` and `n ≥ 15`. The same classification holds with positive integer tile lengths. Here the tiles are closed equilateral triangles in the Euclidean plane, their union is the outer triangle, their interiors are pairwise disjoint, and distinct tiles cannot be translates. Equal side lengths are allowed in opposite orientations.
 
-For any tile count `n`, one positive integer `D` works for every perfect dissection of that size. If the outer side is `L` and a tile has side `s`, then `D s / L` is a natural number. Scaling the entire figure by `D / L` preserves the cover, disjoint interiors and the condition on translates. The resulting integer-sided tiling has the same tile count.
+For any tile count `n`, one positive integer `D` works for every perfect dissection of that size. If the outer side is `L` and a tile has side `s`, then `D s / L` is a natural number. Scaling the entire figure by `D / L` preserves the cover, disjoint interiors and the condition on translates. The resulting integer-sided tiling has the same tile count. For every `n ≥ 15`, the least positive such denominator over all real dissections with `n` tiles is at least `47 × 2^floor((n−15)/4) − 8`.
 
 At each tile count, a finite catalog contains every labeled layout in normalized barycentric coordinates. Writing `B = 1 + floor(sqrt(3^n))`, it uses at most `B × 2^n × B^(3n)` codes. Equal codes for different outer triangles give a similarity carrying each tile to its counterpart. Every tile vertex also belongs to the grid with denominator `lcm(1,…,floor(sqrt(3^n)))`.
 
@@ -11,6 +11,8 @@ For a perfect dissection with 15 tiles of positive integer side lengths, the out
 Two explicit dissections have 16 tiles in an outer triangle of side 48. The side lengths of the tiles at the three outer corners form different sets, `{12,20,28}` and `{9,20,28}`. Refining a smallest tile preserves perfection. The first 17-tile dissection in Figure 10 has outer side 67. With the 15-, 16-, and 17-tile constructions, refinement produces `1 + 14a + 15b + 16c` tiles for all natural numbers `a, b, c`, covering every tile count from 99 onward. Two further templates add 10 or 11 tiles to any nontrivial perfect dissection. Together with the geometric tables for 18–20 tiles, these give a perfect dissection with every tile count from 25 onward.
 
 A separate construction covers the full range from 15 onward. It extends either of two specially shaped tilings by two tiles while preserving the corner conditions needed for the next step. The 15-tile example starts the odd orders and the 16-tile example starts the even orders. The outer sides in these families start at 39, 66, 113, 187 and 48, 84, 148, 248, respectively. Adding 8 to each odd-family term or 16 to each even-family term gives a Fibonacci recurrence. Both families retain tiles of sides 2 and 5 at every step. Their outer side is the least positive integer that clears all normalized tile side lengths.
+
+Two geometric examples exhibit nonseparation as defined in §1 of Drápal and Hämäläinen. With 31 tiles in an outer triangle of side 234, the tile edges on the line `U = 60` occupy exactly the intervals [42, 54] and [74, 81]. With 36 tiles in an outer triangle of side 1209, six distinct tiles have the same extreme point. The paper raises the existence question in §3.2. [Drápal and Hämäläinen](https://arxiv.org/abs/0910.5199)
 
 ## Reproduce the check
 
@@ -38,6 +40,8 @@ The Python runner checks the entire local dependency graph with one Lean process
 - `TriangleDissectionSpectrum.lean` classifies all natural tile counts for integer and real side lengths. `TriangleSpectrumScales.lean` gives outer sides for the explicit odd and even families.
 - `PrimitiveBoardSeeds.lean` and `TriangleSpectrumPrimitive.lean` track the two persistent tile lengths and certify the least common denominator of each constructed layout.
 - `ScaleWidthTables.lean`, `ScaleMomentCases.lean`, and `ScaleAxisTests.lean` check the possible widths and axis profiles at 23 and 24. `GeometricWidthTwentyFive.lean` gives the geometric lower bound of 25.
+- `PhysicalLatticeTable.lean` realizes certified lattice data as a Euclidean dissection on the same labeled tiles. `TriangleUniversalDenominatorGrowth.lean` and `TriangleRealDenominatorGrowth.lean` use the explicit families to bound the least denominator uniformly clearing every real dissection of a fixed size.
+- `NonseparatedTables.lean` checks the 31- and 36-tile layouts. `LatticeDissectionEdges.lean` and `NonseparatedPerfectDissections.lean` verify the two disjoint edge intervals and the shared Euclidean extreme point.
 - `CheckRealDissections.lean` audits the public results after importing the compiled modules.
 - `OMAStatements/S_oeis_a290653.lean` defines the Euclidean plane, equilateral triangles, and perfect dissections. Its definitions are copied verbatim from the statement credited to @Robertboy18. [Open Math Agents statement](https://github.com/lefttosolve2/open-math-agents/blob/ea6f6cb4815b5b61c8ccc8711af04b7a71e4fe8b/statements/oeis-a290653.lean)
 - `DissectionMinimum.lean` combines the lower bound and a construction attaining 15.
