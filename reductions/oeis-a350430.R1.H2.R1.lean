@@ -110,7 +110,7 @@ private theorem unscale {p : ℕ} (xs : List ℕ) (all : ∀ x∈xs, p∣x) :
     exact Nat.mul_div_cancel' (all x hx)),List.map_id]
 
 private theorem unit_count {p m n k : ℕ} (h : ((p,m)=(2,8) ∨ (p,m)=(3,9) ∨ (p,m)=(7,7))) {xs : List ℕ}
-    (size : xs.length ≤ 6) (eq : (xs.map (·^6)).sum ≡ n [MOD p^(k+6)]) :
+    (size : xs.length < m) (eq : (xs.map (·^6)).sum ≡ n [MOD p^(k+6)]) :
     n%m = (xs.filter (fun t => !(p∣t))).length := by
   obtain ⟨_,mb,div,res⟩ := parameters h
   have cnt (ys : List ℕ) : (ys.map (·^6)).sum ≡ (ys.filter (fun t => !(p∣t))).length [MOD m] := by
@@ -128,7 +128,7 @@ private theorem unit_count {p m n k : ℕ} (h : ((p,m)=(2,8) ∨ (p,m)=(3,9) ∨
 
 /-- At a precision of at least six digits, either the unit count is 1,...,r or
 every summand has a factor p and division removes one block of six digits. -/
-theorem block_test {p m r k n : ℕ} (h : ((p,m)=(2,8) ∨ (p,m)=(3,9) ∨ (p,m)=(7,7))) (hr : r≤6) :
+theorem block_test_of_lt {p m r k n : ℕ} (h : ((p,m)=(2,8) ∨ (p,m)=(3,9) ∨ (p,m)=(7,7))) (hr : r < m) :
     let soluble (p r k n : ℕ) : Prop :=
       ∃ xs : List ℕ, xs.length = r ∧ (xs.map (·^6)).sum ≡ n [MOD p^k]
     soluble p r (k+6) n ↔ (0<n%m ∧ n%m≤r) ∨
@@ -172,7 +172,7 @@ theorem block_test {p m r k n : ℕ} (h : ((p,m)=(2,8) ∨ (p,m)=(3,9) ∨ (p,m)
 
 /-- Complete test at all p-power precisions. The residual unit count is read modulo
 8, 9 or 7 after removing whole sixth powers of the corresponding prime. -/
-theorem soluble_all_iff {p m r n : ℕ} (h : ((p,m)=(2,8) ∨ (p,m)=(3,9) ∨ (p,m)=(7,7))) (hr : r ≤ 6) :
+theorem soluble_all_iff_of_lt {p m r n : ℕ} (h : ((p,m)=(2,8) ∨ (p,m)=(3,9) ∨ (p,m)=(7,7))) (hr : r < m) :
     let soluble (p r k n : ℕ) : Prop :=
       ∃ xs : List ℕ, xs.length = r ∧ (xs.map (·^6)).sum ≡ n [MOD p^k]
     (∀ k, soluble p r k n) ↔ n=0 ∨ ∃ j u : ℕ, n=p^(6*j)*u ∧ 0<u%m ∧ u%m≤r := by
@@ -187,7 +187,7 @@ theorem soluble_all_iff {p m r n : ℕ} (h : ((p,m)=(2,8) ∨ (p,m)=(3,9) ∨ (p
       · exact Or.inl zero
       by_cases good : 0<n%m ∧ n%m≤r
       · exact Or.inr ⟨0,n,by simp,good⟩
-      have down (k : ℕ) := ((block_test h hr).mp (all (k+6))).resolve_left good
+      have down (k : ℕ) := ((block_test_of_lt h hr).mp (all (k+6))).resolve_left good
       have dd := (down 0).1
       have lt : n/p^6 < n := Nat.div_lt_self (by omega) B
       rcases ih (n/p^6) lt (fun k => (down k).2) with vz|⟨j,u,e,d,c⟩
@@ -198,11 +198,24 @@ theorem soluble_all_iff {p m r n : ℕ} (h : ((p,m)=(2,8) ∨ (p,m)=(3,9) ∨ (p
           _ = _ := by rw [e,show 6*(j+1)=6+6*j by omega,pow_add]; ring
   · rintro (rfl|⟨j,u,rfl,d,c⟩) k
     · exact ⟨List.replicate r 0,by simp,by simp [Nat.ModEq]⟩
-    · have high := (block_test (k:=k) h hr).mpr (Or.inl ⟨d,c⟩)
+    · have high := (block_test_of_lt (k:=k) h hr).mpr (Or.inl ⟨d,c⟩)
       obtain ⟨xs,len,eq⟩ := high
       refine ⟨xs.map (p^j*·),by simpa using len,?_⟩
       rw [scale,←pow_mul,mul_comm j]
       exact (eq.of_dvd (pow_dvd_pow p (by omega : k≤k+6))).mul_left _
+
+theorem block_test {p m r k n : ℕ} (h : ((p,m)=(2,8) ∨ (p,m)=(3,9) ∨ (p,m)=(7,7))) (hr : r≤6) :
+    let soluble (p r k n : ℕ) : Prop :=
+      ∃ xs : List ℕ, xs.length = r ∧ (xs.map (·^6)).sum ≡ n [MOD p^k]
+    soluble p r (k+6) n ↔ (0<n%m ∧ n%m≤r) ∨
+      (p^6∣n ∧ soluble p r k (n/p^6)) :=
+  block_test_of_lt h (lt_of_le_of_lt hr (parameters h).2.1)
+
+theorem soluble_all_iff {p m r n : ℕ} (h : ((p,m)=(2,8) ∨ (p,m)=(3,9) ∨ (p,m)=(7,7))) (hr : r ≤ 6) :
+    let soluble (p r k n : ℕ) : Prop :=
+      ∃ xs : List ℕ, xs.length = r ∧ (xs.map (·^6)).sum ≡ n [MOD p^k]
+    (∀ k, soluble p r k n) ↔ n=0 ∨ ∃ j u : ℕ, n=p^(6*j)*u ∧ 0<u%m ∧ u%m≤r :=
+  soluble_all_iff_of_lt h (lt_of_le_of_lt hr (parameters h).2.1)
 
 /-- The leading residue of the residual after the unique p-unit is removed. -/
 theorem residual_digit {p m n x : ℕ} (rule : ((p,m)=(2,8) ∨ (p,m)=(3,9) ∨ (p,m)=(7,7))) {s : Finset ℕ} (card : s.card=6)
@@ -2161,7 +2174,7 @@ theorem all_moduli_finite_test {r n : ℕ} (lo : 3≤r) (hi : r≤6) :
     · exact ⟨0,n,by simp,large_primitive hp (by omega) lo⟩
 
 private theorem enough_at_small {p m r n : ℕ}
-    (rule : (p,m)=(2,8) ∨ (p,m)=(3,9) ∨ (p,m)=(7,7)) (hr : 9≤r) (k : ℕ) :
+    (rule : (p,m)=(2,8) ∨ (p,m)=(3,9) ∨ (p,m)=(7,7)) (hr : m≤r) (k : ℕ) :
     ∃ xs : List ℕ, xs.length=r ∧ (xs.map (·^6)).sum ≡ n [MOD p^k] := by
   have hpp : 0<p := by rcases rule with eq|eq|eq <;> cases eq <;> decide
   have hm : 1 < m ∧ m≤9 := by rcases rule with eq|eq|eq <;> cases eq <;> decide
@@ -2183,18 +2196,9 @@ private theorem enough_at_small {p m r n : ℕ}
   rw [Nat.sub_add_cancel htW]
   simp [W,Nat.ModEq]
 
-/-- At every positive modulus nine or more summands suffice for every target.
-Each representative may be chosen positive and distinct from the others. -/
-theorem all_targets_of_nine_le {r : ℕ} (hr : 9≤r) (n : ℕ) :
-    ∀ M : ℕ, 0 < M → ∃ xs : List ℕ, xs.length=r ∧ xs.Nodup ∧ (∀x∈xs,0<x) ∧
-      (xs.map (·^6)).sum ≡ n [MOD M] := by
-  apply all_moduli_iff_prime_powers.mpr
-  intro p hp k
-  by_cases sm : p=2 ∨ p=3 ∨ p=7
-  · rcases sm with rfl|rfl|rfl
-    · exact enough_at_small (m:=8) (Or.inl rfl) hr k
-    · exact enough_at_small (m:=9) (Or.inr (Or.inl rfl)) hr k
-    · exact enough_at_small (m:=7) (Or.inr (Or.inr rfl)) hr k
+private theorem enough_at_ordinary {p r n : ℕ} (hp : p.Prime) (hr : 6≤r)
+    (sm : ¬(p=2 ∨ p=3 ∨ p=7)) (k : ℕ) :
+    ∃ xs : List ℕ, xs.length=r ∧ (xs.map (·^6)).sum ≡ n [MOD p^k] := by
   have cop : p.Coprime 6 := hp.coprime_iff_not_dvd.mpr (fun dv => by
     rcases hp.dvd_mul.mp (show p∣2*3 from dv) with d|d
     · exact sm (Or.inl ((Nat.prime_two.eq_one_or_self_of_dvd p d).resolve_left hp.ne_one))
@@ -2213,6 +2217,20 @@ theorem all_targets_of_nine_le {r : ℕ} (hr : 9≤r) (n : ℕ) :
     · exact large_primitive hp (by omega) (by decide : 3≤6)
   obtain ⟨xs,len,eq⟩ := primitive_lifts hp cop prim k
   exact ⟨xs++List.replicate (r-6) 0,by simp [len]; omega,by simpa [List.map_replicate] using eq⟩
+
+/-- At every positive modulus nine or more summands suffice for every target.
+Each representative may be chosen positive and distinct from the others. -/
+theorem all_targets_of_nine_le {r : ℕ} (hr : 9≤r) (n : ℕ) :
+    ∀ M : ℕ, 0 < M → ∃ xs : List ℕ, xs.length=r ∧ xs.Nodup ∧ (∀x∈xs,0<x) ∧
+      (xs.map (·^6)).sum ≡ n [MOD M] := by
+  apply all_moduli_iff_prime_powers.mpr
+  intro p hp k
+  by_cases sm : p=2 ∨ p=3 ∨ p=7
+  · rcases sm with rfl|rfl|rfl
+    · exact enough_at_small (m:=8) (Or.inl rfl) (by omega) k
+    · exact enough_at_small (m:=9) (Or.inr (Or.inl rfl)) (by omega) k
+    · exact enough_at_small (m:=7) (Or.inr (Or.inr rfl)) (by omega) k
+  exact enough_at_ordinary hp (by omega) sm k
 
 /-- The residue 9 modulo 27 cannot be represented by fewer than nine sixth powers. -/
 theorem nine_mod_twenty_seven {xs : List ℕ} (eq : (xs.map (·^6)).sum ≡ 9 [MOD 27]) :
@@ -2266,6 +2284,863 @@ theorem universal_sixth_power_count_iff (r : ℕ) :
     obtain ⟨xs,len,uniq,pos,eq⟩ := all_targets_of_nine_le hr (z : ZMod M).val M hM
     refine ⟨xs,len,uniq,pos,(ZMod.intCast_eq_intCast_iff ..).mp ?_⟩
     simpa only [Int.cast_natCast,ZMod.natCast_zmod_val] using (ZMod.natCast_eq_natCast_iff ..).mpr eq
+
+/-- From seven summands onward, the only restrictions occur at the small
+primes whose unit-count modulus exceeds the number of summands. -/
+theorem all_moduli_seven_le {r n : ℕ} (hr : 7≤r) :
+    (∀ M : ℕ, 0 < M → ∃ xs : List ℕ, xs.length=r ∧ xs.Nodup ∧
+      (∀ x∈xs, 0<x) ∧ (xs.map (·^6)).sum ≡ n [MOD M]) ↔
+    (∀ p m : ℕ, (p,m)=(2,8) ∨ (p,m)=(3,9) ∨ (p,m)=(7,7) → r < m →
+      n=0 ∨ ∃ j u : ℕ, n=p^(6*j)*u ∧ 0<u%m ∧ u%m≤r) := by
+  rw [all_moduli_iff_prime_powers]
+  have small {p m : ℕ} (rule : (p,m)=(2,8) ∨ (p,m)=(3,9) ∨ (p,m)=(7,7)) :
+      p.Prime := by rcases rule with eq|eq|eq <;> cases eq <;> decide
+  constructor
+  · intro h p m rule bound
+    exact (OMA.R_oeis_a350430_R1_H2_R1.Local.soluble_all_iff_of_lt rule bound).mp (h p (small rule))
+  · intro h p hp k
+    have get {q m : ℕ} (rule : (q,m)=(2,8) ∨ (q,m)=(3,9) ∨ (q,m)=(7,7)) :
+        ∃ xs : List ℕ, xs.length=r ∧ (xs.map (·^6)).sum ≡ n [MOD q^k] := by
+      by_cases stop : r < m
+      · exact (OMA.R_oeis_a350430_R1_H2_R1.Local.soluble_all_iff_of_lt rule stop).mpr
+          (h q m rule stop) k
+      · exact enough_at_small rule (by omega) k
+    by_cases sm : p=2 ∨ p=3 ∨ p=7
+    · rcases sm with rfl|rfl|rfl
+      · exact get (m:=8) (Or.inl rfl)
+      · exact get (m:=9) (Or.inr (Or.inl rfl))
+      · exact get (m:=7) (Or.inr (Or.inr rfl))
+    · exact enough_at_ordinary hp (by omega) sm k
+
+/-- A single congruence modulo the square of the target detects exact natural
+powers. At each prime divisor it determines the exponent in the target. -/
+theorem power_mod_target_square_iff {n k : ℕ} :
+    (∃ x : ℕ, x^k ≡ n [MOD n^2]) ↔ ∃ x : ℕ, x^k=n := by
+  constructor
+  · rintro ⟨x,eq⟩
+    by_cases z : n=0
+    · subst n; exact ⟨x,by simpa [Nat.ModEq] using eq⟩
+    have factor (p : ℕ) (mem : p∈n.primeFactors) : k ∣ n.factorization p := by
+      have hp := Nat.prime_of_mem_primeFactors mem
+      let e := n.factorization p
+      have ep : 1≤e := (hp.pow_dvd_iff_le_factorization z).mp (by simpa using Nat.dvd_of_mem_primeFactors mem)
+      have pos : n^2≠0 := pow_ne_zero _ z
+      have big : p^(e+1) ∣ n^2 := by
+        apply (hp.pow_dvd_iff_le_factorization pos).mpr
+        simp only [Nat.factorization_pow,Finsupp.smul_apply,nsmul_eq_mul]
+        change e+1≤2*e; omega
+      have last : ¬p^(e+1) ∣ n := by rw [hp.pow_dvd_iff_le_factorization z]; omega
+      have next : ¬p^(e+1) ∣ x^k := fun h => last ((eq.dvd_iff big).mp h)
+      have xn : x^k≠0 := fun h => next (h ▸ dvd_zero _)
+      have good : p^e ∣ x^k := (eq.dvd_iff ((pow_dvd_pow p (by omega : e≤e+1)).trans big)).mpr
+        ((hp.pow_dvd_iff_le_factorization z).mpr le_rfl)
+      rw [hp.pow_dvd_iff_le_factorization xn] at next good
+      have same : (x^k).factorization p=e := by omega
+      rw [Nat.factorization_pow,Finsupp.smul_apply,nsmul_eq_mul] at same
+      exact ⟨_,same.symm⟩
+    refine ⟨∏ p∈n.primeFactors, p^(n.factorization p/k),?_⟩
+    rw [←Finset.prod_pow]
+    calc
+      _ = ∏ p∈n.primeFactors,p^(n.factorization p) := by
+        apply Finset.prod_congr rfl
+        intro p hp
+        rw [←pow_mul,Nat.div_mul_cancel (factor p hp)]
+      _ = n := (Nat.prod_primeFactors_pow_factorization z).symm
+  · rintro ⟨x,rfl⟩; exact ⟨x,Nat.ModEq.refl _⟩
+
+/-- Solubility with one positive sixth-power base modulo every positive
+modulus is equivalent to being an actual sixth power (including zero). -/
+theorem one_sixth_power_iff {n : ℕ} :
+    (∀ M : ℕ, 0 < M → ∃ xs : List ℕ, xs.length=1 ∧ xs.Nodup ∧
+      (∀x∈xs,0<x) ∧ (xs.map (·^6)).sum ≡ n [MOD M]) ↔ ∃ x : ℕ,x^6=n := by
+  constructor
+  · intro all
+    by_cases z : n=0
+    · exact ⟨0,by simp [z]⟩
+    obtain ⟨xs,sz,_,_,eq⟩ := all (n^2) (pow_pos (Nat.pos_of_ne_zero z) _)
+    obtain ⟨x,rfl⟩ := List.length_eq_one_iff.mp sz
+    exact power_mod_target_square_iff.mp ⟨x,by simpa using eq⟩
+  · rintro ⟨x,rfl⟩
+    apply all_moduli_iff_prime_powers.mpr
+    exact fun _ _ _ => ⟨[x],rfl,by simp [Nat.ModEq]⟩
+
+/-- A binary target soluble at every modulus has exponent divisible by six
+at every prime congruent to three modulo four. -/
+theorem two_sixths_inert_exponent {n p : ℕ} (hp : p.Prime) (inert : p%4=3)
+    (all : ∀ M : ℕ, 0 < M → ∃ xs : List ℕ, xs.length=2 ∧ xs.Nodup ∧
+      (∀x∈xs,0<x) ∧ (xs.map (·^6)).sum ≡ n [MOD M]) : 6 ∣ n.factorization p := by
+  by_cases zero : n=0
+  · simp [zero]
+  have powers := all_moduli_iff_prime_powers.mp all p hp
+  have shape : ∃ j u : ℕ, n=p^(6*j)*u ∧ ¬p∣u := by
+    by_cases three : p=3
+    · subst p
+      obtain ⟨j,u,eq,lo,hi⟩ := ((OMA.R_oeis_a350430_R1_H2_R1.Local.soluble_all_iff
+        (m:=9) (Or.inr (Or.inl rfl)) (by decide : 2≤6)).mp powers).resolve_left zero
+      exact ⟨j,u,eq,by omega⟩
+    have two : p≠2 := by omega
+    have cop : p.Coprime 6 := hp.coprime_iff_not_dvd.mpr (fun h => by
+      rcases hp.dvd_mul.mp (show p∣2*3 from h) with d|d
+      · exact two ((Nat.prime_two.eq_one_or_self_of_dvd p d).resolve_left hp.ne_one)
+      · exact three ((Nat.prime_three.eq_one_or_self_of_dvd p d).resolve_left hp.ne_one))
+    obtain ⟨j,u,eq,x,hx,ys,len,primitive⟩ := ((all_powers_iff_primitive hp cop).mp powers).resolve_left zero
+    obtain ⟨y,rfl⟩ := List.length_eq_one_iff.mp (show ys.length=1 by omega)
+    refine ⟨j,u,eq,?_⟩
+    intro dv
+    have hit : p∣x^6+y^6 := (show x^6+y^6 ≡ u [MOD p] by simpa using primitive).dvd_iff (dvd_refl _) |>.mpr dv
+    have inst : Fact p.Prime := ⟨hp⟩
+    have xx : (x:ZMod p)≠0 := fun z => hx ((ZMod.natCast_eq_zero_iff ..).mp z)
+    have sum : (x:ZMod p)^6+(y:ZMod p)^6=0 := by
+      simpa only [Nat.cast_add,Nat.cast_pow] using (ZMod.natCast_eq_zero_iff ..).mpr hit
+    have square : IsSquare (-1:ZMod p) := by
+      refine ⟨((y:ZMod p)/(x:ZMod p))^3,?_⟩
+      field_simp [xx]
+      linear_combination -sum
+    exact (show ¬IsSquare (-1:ZMod p) by simp only [FiniteField.isSquare_neg_one_iff,ZMod.card,inert,ne_self_iff_false,not_false_eq_true]) square
+  obtain ⟨j,u,eq,unit⟩ := shape
+  have un : u≠0 := by rintro rfl; simp at unit
+  rw [eq,Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) un,Finsupp.add_apply,
+    Nat.factorization_eq_zero_of_not_dvd unit,add_zero,Nat.factorization_pow_self hp]
+  exact dvd_mul_right _ _
+
+open Filter Finset Topology
+open scoped Function Classical
+
+/-- A finite family of periodic tests with pairwise coprime periods has density
+equal to the product of the individual finite residue fractions. -/
+theorem coprime_periodic_density {ι : Type*} [Fintype ι] (q : ι → ℕ)
+    (pos : ∀ i, 0<q i) (cop : Pairwise (Nat.Coprime on q)) (A : ι → Finset ℕ)
+    (inside : ∀ i a, a∈A i → a<q i) :
+    Tendsto (fun N : ℕ => (((range N).filter (fun n => ∀i,n%(q i)∈A i)).card:ℝ)/N)
+      atTop (𝓝 (∏ i, ((A i).card:ℝ)/(q i))) := by
+  classical
+  let M := ∏ i, q i
+  have mp : 0<M := prod_pos (fun i _ => pos i)
+  let B := (range M).filter fun n => ∀i,n%(q i)∈A i
+  have period (n : ℕ) : n%M∈B ↔ ∀i,n%(q i)∈A i := by
+    have eq (i : ι) : n%M%(q i)=n%(q i) := Nat.mod_mod_of_dvd n (dvd_prod_of_mem q (mem_univ i))
+    simp only [B,mem_filter,mem_range,Nat.mod_lt _ mp,true_and,eq]
+  have size : B.card=∏i,(A i).card := by
+    rw [←Fintype.card_piFinset]
+    apply card_bij (fun n _ i => n%(q i))
+    · intro n hn
+      exact Fintype.mem_piFinset.mpr (mem_filter.mp hn).2
+    · intro a ha b hb eq
+      let crt := ZMod.prodEquivPi q cop
+      have congr : (a : ZMod M)=(b : ZMod M) := by
+        apply crt.injective
+        funext i
+        simpa only [crt,ZMod.prodEquivPi_apply,map_natCast] using
+          (ZMod.natCast_eq_natCast_iff a b (q i)).mpr (congrFun eq i)
+      exact ((ZMod.natCast_eq_natCast_iff a b M).mp congr).eq_of_lt_of_lt
+        (mem_range.mp (mem_filter.mp ha).1) (mem_range.mp (mem_filter.mp hb).1)
+    · intro v hv
+      have nn (i : ι) (_ : i∈(univ : Finset ι)) := (pos i).ne'
+      have pw : Set.Pairwise (↑(univ : Finset ι)) (Nat.Coprime on q) :=
+        fun _ _ _ _ ne => cop ne
+      let x := Nat.chineseRemainderOfFinset v q univ nn pw
+      have eq : ∀i, x.val%(q i)=v i := fun i =>
+        Eq.trans (x.property i (mem_univ i)) (Nat.mod_eq_of_lt (inside _ _ (Fintype.mem_piFinset.mp hv i)))
+      exact ⟨x.val,mem_filter.mpr ⟨mem_range.mpr (Nat.chineseRemainderOfFinset_lt_prod ..),
+        fun i => eq i ▸ Fintype.mem_piFinset.mp hv i⟩,funext eq⟩
+  have h := OMA.R_oeis_a350430_R1_H2_R1.Local.classes_frequency mp B
+    (fun a ha => mem_range.mp (mem_filter.mp ha).1)
+  change Tendsto (fun N : ℕ => (((range N).filter (fun n => n%M∈B)).card:ℝ)/N) _ _ at h
+  simpa only [period,size,M,Nat.cast_prod,prod_div_distrib] using h
+
+/-- Passing to any fixed finite intersection preserves the product formula for
+local tests approximable at increasing coprime periods. At each period only the
+zero class may disagree with the limiting predicate. -/
+theorem coprime_limit_density {ι : Type*} [Fintype ι] (P : ι → ℕ → Prop)
+    (q : ι → ℕ → ℕ) (A : ι → ℕ → Finset ℕ) (δ : ι → ℝ)
+    (pos : ∀ i j, 0<q i j) (cop : ∀ j, Pairwise (fun i k => (q i j).Coprime (q k j)))
+    (inside : ∀ i j a, a∈A i j → a<q i j)
+    (away : ∀ i j n, ¬q i j ∣ n → (n%(q i j) ∈ A i j ↔ P i n))
+    (mass : ∀ i, Tendsto (fun j => ((A i j).card:ℝ)/(q i j)) atTop (𝓝 (δ i)))
+    (thin : ∀ i, Tendsto (fun j => (1:ℝ)/(q i j)) atTop (𝓝 0)) :
+    Tendsto (fun N : ℕ => (((range N).filter (fun n => ∀i,P i n)).card:ℝ)/N)
+      atTop (𝓝 (∏ i, δ i)) := by
+  classical
+  let L (i : ι) (j : ℕ) := (A i j).erase 0
+  let U (i : ι) (j : ℕ) := insert 0 (A i j)
+  have loMass (i : ι) : Tendsto (fun j => ((L i j).card:ℝ)/(q i j)) atTop (𝓝 (δ i)) := by
+    apply tendsto_of_tendsto_of_tendsto_of_le_of_le'
+      (by simpa only [sub_zero] using (mass i).sub (thin i)) (mass i)
+    · apply Eventually.of_forall; intro j
+      rw [←sub_div]
+      apply div_le_div_of_nonneg_right _ (by positivity)
+      by_cases x : 0∈A i j
+      · have e := card_erase_add_one x
+        have e' : ((L i j).card:ℝ)+1=(A i j).card := by exact_mod_cast e
+        linarith
+      · simp [L,erase_eq_of_notMem x]
+    · exact Eventually.of_forall (fun j => div_le_div_of_nonneg_right
+        (Nat.cast_le.mpr (card_le_card (erase_subset ..))) (by positivity))
+  have upMass (i : ι) : Tendsto (fun j => ((U i j).card:ℝ)/(q i j)) atTop (𝓝 (δ i)) := by
+    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' (mass i)
+      (by simpa only [add_zero] using (mass i).add (thin i))
+    · exact Eventually.of_forall (fun j => div_le_div_of_nonneg_right
+        (Nat.cast_le.mpr (card_le_card (subset_insert ..))) (by positivity))
+    · apply Eventually.of_forall; intro j
+      rw [←add_div]
+      apply div_le_div_of_nonneg_right _ (by positivity)
+      exact_mod_cast card_insert_le 0 (A i j)
+  have loLimit := tendsto_finsetProd (univ : Finset ι) (fun i _ => loMass i)
+  have upLimit := tendsto_finsetProd (univ : Finset ι) (fun i _ => upMass i)
+  apply Metric.tendsto_nhds.mpr
+  intro ε posε
+  have gap := half_pos posε
+  obtain ⟨j,lo,up⟩ :=
+    ((Metric.tendsto_nhds.mp loLimit _ gap).and (Metric.tendsto_nhds.mp upLimit _ gap)).exists
+  have lower := coprime_periodic_density (fun i => q i j) (fun i => pos i j) (cop j)
+    (fun i => L i j) (fun i a h => inside i j a (mem_erase.mp h).2)
+  have upper := coprime_periodic_density (fun i => q i j) (fun i => pos i j) (cop j)
+    (fun i => U i j) (fun i a h => by rcases mem_insert.mp h with rfl|h; exact pos i j; exact inside i j a h)
+  filter_upwards [Metric.tendsto_nhds.mp lower _ gap,Metric.tendsto_nhds.mp upper _ gap] with N hL hU
+  have lowerCount : (((range N).filter (fun n => ∀i,n%(q i j)∈L i j)).card:ℝ)/N ≤
+      (((range N).filter (fun n => ∀i,P i n)).card:ℝ)/N := by
+    apply div_le_div_of_nonneg_right (Nat.cast_le.mpr (card_le_card ?_)) (by positivity)
+    intro n hn
+    obtain ⟨hN,all⟩ := mem_filter.mp hn
+    refine mem_filter.mpr ⟨hN,fun i => ?_⟩
+    obtain ⟨nz,mem⟩ := mem_erase.mp (all i)
+    exact (away i j n (fun d => nz (Nat.mod_eq_zero_of_dvd d))).mp mem
+  have upperCount : (((range N).filter (fun n => ∀i,P i n)).card:ℝ)/N ≤
+      (((range N).filter (fun n => ∀i,n%(q i j)∈U i j)).card:ℝ)/N := by
+    apply div_le_div_of_nonneg_right (Nat.cast_le.mpr (card_le_card ?_)) (by positivity)
+    intro n hn
+    obtain ⟨hN,all⟩ := mem_filter.mp hn
+    refine mem_filter.mpr ⟨hN,fun i => ?_⟩
+    by_cases d : q i j ∣ n
+    · exact mem_insert.mpr (Or.inl (Nat.mod_eq_zero_of_dvd d))
+    · exact mem_insert.mpr (Or.inr ((away i j n d).mpr (all i)))
+  simp only [Real.dist_eq,abs_lt] at lo up hL hU ⊢
+  constructor <;> linarith only [lo.1,up.2,hL.1,hU.2,lowerCount,upperCount]
+
+/-- Independent local prime-power tests have the product of their local
+densities when their only undetermined class at precision 6j is zero. -/
+theorem finite_prime_density_product (S : Finset ℕ) (P : ℕ → ℕ → Prop)
+    (A : ℕ → ℕ → Finset ℕ) (δ : ℕ → ℝ) (prime : ∀p∈S,p.Prime)
+    (inside : ∀p∈S, ∀j a, a∈A p j → a<p^(6*j))
+    (away : ∀p∈S, ∀j n, ¬p^(6*j)∣n → (n%(p^(6*j))∈A p j ↔ P p n))
+    (mass : ∀p∈S, Tendsto (fun j : ℕ => ((A p j).card:ℝ)/(p^(6*j):ℕ)) atTop (𝓝 (δ p))) :
+    Tendsto (fun N : ℕ => (((range N).filter (fun n => ∀p∈S,P p n)).card:ℝ)/N)
+      atTop (𝓝 (∏p∈S,δ p)) := by
+  classical
+  have h := coprime_limit_density (ι:=S) (fun i n => P i.val n) (fun i j => i.val^(6*j))
+    (fun i j => A i.val j) (fun i => δ i.val) (fun i j => pow_pos (prime _ i.property).pos _)
+    (fun j i k ne => Nat.coprime_pow_primes _ _ (prime _ i.property) (prime _ k.property)
+      (fun eq => ne (Subtype.ext eq)))
+    (fun i => inside _ i.property) (fun i => away _ i.property) (fun i => mass _ i.property) ?_
+  · simpa only [Subtype.forall,prod_coe_sort] using h
+  · intro i
+    have hp : (1:ℝ) < i.val := by exact_mod_cast (prime _ i.property).one_lt
+    have b : (1:ℝ)<(i.val:ℝ)^6 := one_lt_pow₀ hp (by decide)
+    have z := tendsto_pow_atTop_nhds_zero_of_lt_one (by positivity : (0:ℝ)≤1/(i.val:ℝ)^6)
+      (show 1/(i.val:ℝ)^6<1 by rw [div_lt_iff₀ (by positivity : (0:ℝ)<(i.val:ℝ)^6)]; simpa)
+    simpa only [Nat.cast_pow,div_pow,one_pow,←pow_mul] using z
+
+private theorem digit_density_approx {B m : ℕ} (hB : 1 < B) (hm : 0 < m) (div : m∣B)
+    (D : Finset ℕ) (inside : ∀ a∈D, a < m) :
+    ∃ A : ℕ → Finset ℕ, (∀ J, ∀ a ∈ A J, a < B^J) ∧
+    (∀ J n, ¬ B^J ∣ n → (n % (B^J) ∈ A J ↔ (n=0 ∨ ∃ j u : ℕ, n=B^j*u ∧ u%m∈D))) ∧
+    Tendsto (fun J => ((A J).card:ℝ)/(B:ℝ)^J) atTop
+      (𝓝 (if 0∈D then ((D.card:ℝ)*(B/m:ℕ))/(B:ℝ) else ((D.card:ℝ)*(B/m:ℕ))/((B:ℝ)-1))) := by
+  classical
+  let U (b : ℕ) := (Finset.range (B^(b+1))).filter (fun x => x%m∈D)
+  let A : ℕ → Finset ℕ := Nat.rec ∅ fun b prev =>
+    U b ∪ (if 0∈D then ∅ else prev.image (B*·))
+  have recA (b : ℕ) : A (b+1) = U b ∪ (if 0∈D then ∅ else (A b).image (B*·)) := rfl
+  have bp : 0 < B := by omega
+  have block (b : ℕ) : m ∣ B^(b+1) := div.trans (dvd_pow_self B (by omega))
+  have bounds (b : ℕ) : ∀ a∈A b, a < B^b := by
+    induction b with
+    | zero => simp [A]
+    | succ b ih =>
+      intro a ha
+      rw [recA,Finset.mem_union] at ha
+      rcases ha with ha|ha
+      · exact Finset.mem_range.mp (Finset.mem_filter.mp ha).1
+      · split at ha
+        · simp at ha
+        · obtain ⟨x,hx,rfl⟩ := Finset.mem_image.mp ha
+          rw [pow_succ']
+          exact Nat.mul_lt_mul_of_pos_left (ih _ hx) bp
+  have base (b n : ℕ) : n%(B^(b+1))∈U b ↔ n%m∈D := by
+    simp [U,Nat.mod_lt _ (pow_pos bp _),Nat.mod_mod_of_dvd _ (block b)]
+  refine ⟨A,bounds,?_,?_⟩
+  · intro J
+    induction J with
+    | zero => simp
+    | succ b ih =>
+      intro n away
+      have nz : n≠0 := fun eq => away (eq ▸ dvd_zero _)
+      rw [recA,Finset.mem_union,base,or_iff_right nz]
+      constructor
+      · rintro (good|mem)
+        · exact ⟨0,n,by simp,good⟩
+        · split at mem
+          · simp at mem
+          · obtain ⟨x,hx,ex⟩ := Finset.mem_image.mp mem
+            have dvd : B∣n := by
+              have modEq := (Nat.mod_modEq n (B^(b+1))).of_dvd (dvd_pow_self B (by omega))
+              rw [←ex] at modEq
+              exact (modEq.dvd_iff (dvd_refl B)).mp (dvd_mul_right _ _)
+            obtain ⟨v,rfl⟩ := dvd
+            rw [pow_succ',Nat.mul_mod_mul_left] at ex
+            have eq := Nat.eq_of_mul_eq_mul_left bp ex
+            have safe : ¬B^b∣v := fun h => away (pow_succ' B b ▸ Nat.mul_dvd_mul_left B h)
+            have hn := (ih v safe).mp (eq ▸ hx)
+            rcases hn with z|⟨j,u,eq',hu⟩
+            · simp [z] at nz
+            · exact ⟨j+1,u,by rw [eq',pow_succ',mul_assoc],hu⟩
+      · rintro ⟨j,u,eq,hu⟩
+        cases j with
+        | zero => simp only [pow_zero,one_mul] at eq; exact Or.inl (eq ▸ hu)
+        | succ j =>
+          have d : B∣n := ⟨B^j*u,by rw [eq,pow_succ',mul_assoc]⟩
+          by_cases z : 0∈D
+          · left; rwa [Nat.mod_eq_zero_of_dvd (div.trans d)]
+          · right
+            rw [if_neg z,eq,pow_succ' B b,pow_succ' B j,mul_assoc,Nat.mul_mod_mul_left]
+            apply Finset.mem_image.mpr
+            refine ⟨_,(ih (B^j*u) ?_).mpr (Or.inr ⟨j,u,rfl,hu⟩),rfl⟩
+            intro dv
+            apply away
+            rw [eq,pow_succ' B b,pow_succ' B j,mul_assoc]
+            exact Nat.mul_dvd_mul_left B dv
+  · have cnt (b : ℕ) : (U b).card = D.card*(B/m)*B^b := by
+      let N := B^(b+1)
+      have hN : N=m*((B/m)*B^b) := by
+        dsimp [N]; rw [pow_succ',←mul_assoc,Nat.mul_div_cancel' div]
+      have one (a : ℕ) (ha : a∈D) : ((Finset.range N).filter (fun x => x%m=a)).card = (B/m)*B^b := by
+        have eq : ((Finset.range N).filter (fun x => x%m=a)).card=N.count (· ≡ a [MOD m]) := by
+          rw [Nat.count_eq_card_filter_range]
+          simp only [Nat.ModEq,Nat.mod_eq_of_lt (inside a ha)]
+        rw [eq,Nat.count_modEq_card N hm a,hN]
+        simp [Nat.mul_div_cancel_left _ hm]
+      change ((Finset.range N).filter (fun x => x%m ∈ D)).card = _
+      rw [←Finset.sum_card_fiberwise_eq_card_filter (Finset.range N) D (·%m)]
+      calc
+        _ = ∑ _a∈D, (B/m)*B^b := Finset.sum_congr rfl one
+        _ = _ := by simp [mul_assoc]
+    have breal : (1:ℝ)<(B:ℝ) := by exact_mod_cast hB
+    have b0 : (B:ℝ)≠0 := by linarith
+    let k : ℝ := (D.card:ℝ)*(B/m:ℕ)
+    by_cases z : 0∈D
+    · rw [if_pos z]
+      apply Filter.Tendsto.congr' _ tendsto_const_nhds
+      filter_upwards [eventually_ge_atTop 1] with b hb
+      obtain ⟨j,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : b≠0)
+      rw [recA,if_pos z,Finset.union_empty,cnt,pow_succ]
+      push_cast
+      field_simp
+    · rw [if_neg z]
+      have disj (b : ℕ) : Disjoint (U b) ((A b).image (B*·)) := by
+        apply Finset.disjoint_left.mpr
+        rintro n hn ht
+        obtain ⟨t,_,rfl⟩ := Finset.mem_image.mp ht
+        have mem := (Finset.mem_filter.mp hn).2
+        rw [Nat.mod_eq_zero_of_dvd (div.trans (dvd_mul_right B t))] at mem
+        exact z mem
+      have count (b : ℕ) : ((A (b+1)).card : ℝ)= k*(B:ℝ)^b+(A b).card := by
+        rw [recA,if_neg z,Finset.card_union_of_disjoint (disj b),cnt,
+          Finset.card_image_of_injective _ (fun _ _ eq => Nat.eq_of_mul_eq_mul_left bp eq)]
+        push_cast; rfl
+      have closed (b : ℕ) : ((B:ℝ)-1)*(A b).card = k*((B:ℝ)^b-1) := by
+        induction b with
+        | zero => simp [A]
+        | succ b ih =>
+          rw [count,pow_succ]
+          linear_combination ih
+      have diff : (B:ℝ)-1 ≠ 0 := by linarith
+      have eq (b : ℕ) : ((A b).card:ℝ)/(B:ℝ)^b = k/((B:ℝ)-1)*(1-(1/(B:ℝ))^b) := by
+        rw [div_pow,one_pow]
+        field_simp [b0,diff]
+        linear_combination closed b
+      simp_rw [eq]
+      have lim := tendsto_pow_atTop_nhds_zero_of_lt_one (by positivity : (0:ℝ)≤1/(B:ℝ))
+        (show 1/(B:ℝ)<1 by rw [div_lt_iff₀ (by positivity : (0:ℝ)<B)]; simpa)
+      simpa [k] using ((tendsto_const_nhds (x:=k/((B:ℝ)-1))).mul ((tendsto_const_nhds (x:=(1:ℝ))).sub lim))
+
+/-- For a finite set of primes, test a target after removing whole sixth
+powers of each prime. The digit modulus may depend on the prime. -/
+theorem digit_density_product (S : Finset ℕ) (m : ℕ → ℕ) (D : ℕ → Finset ℕ)
+    (prime : ∀p∈S,p.Prime) (mpos : ∀p∈S,0 < m p) (divides : ∀p∈S,m p∣p^6)
+    (insideD : ∀p∈S,∀a∈D p,a < m p) :
+    Tendsto (fun N : ℕ => (((range N).filter (fun n => ∀p∈S, n=0 ∨
+      ∃ j u : ℕ, n=p^(6*j)*u ∧ u%(m p)∈D p)).card:ℝ)/N) atTop
+      (𝓝 (∏p∈S, (((D p).card*(p^6/m p):ℕ):ℝ)/
+        ((if 0∈D p then p^6 else p^6-1):ℕ))) := by
+  classical
+  let pred (p n : ℕ) := n=0 ∨ ∃ j u : ℕ, n=p^(6*j)*u ∧ u%(m p)∈D p
+  let num (p : ℕ) := (D p).card*(p^6/m p)
+  let den (p : ℕ) := if 0∈D p then p^6 else p^6-1
+  let δ (p : ℕ) : ℝ := num p / den p
+  have approximants (p : ℕ) (hp : p∈S) : ∃ A : ℕ → Finset ℕ,
+      (∀j a, a∈A j → a<p^(6*j)) ∧
+      (∀j n, ¬p^(6*j)∣n → (n%(p^(6*j)) ∈ A j ↔ pred p n)) ∧
+      Tendsto (fun j : ℕ => ((A j).card:ℝ)/(p^(6*j):ℕ)) atTop (𝓝 (δ p)) := by
+    have B : 1<p^6 := one_lt_pow₀ (prime p hp).one_lt (by decide)
+    have inD := insideD p hp
+    obtain ⟨A,bd,away,mass⟩ := digit_density_approx B (mpos p hp) (divides p hp) (D p) inD
+    refine ⟨A,by simpa only [pow_mul] using bd,by simpa only [pred,pow_mul] using away,?_⟩
+    have factor : (if 0∈D p then ((D p).card:ℝ)*(p^6/m p:ℕ)/(p^6:ℕ) else
+        ((D p).card:ℝ)*(p^6/m p:ℕ)/((p^6:ℕ)-1:ℝ)) = δ p := by
+      by_cases hz : 0∈D p <;> simp [δ,num,den,hz,Nat.cast_sub (show 1≤p^6 by omega)]
+    rw [←factor]
+    simpa only [Nat.cast_pow,pow_mul] using mass
+  choose A inside away mass using approximants
+  let sets (p j : ℕ) := if hp : p∈S then A p hp j else ∅
+  have joint := finite_prime_density_product S pred sets δ prime
+    (fun p hp => by simpa only [sets,dif_pos hp] using inside p hp)
+    (fun p hp => by simpa only [sets,dif_pos hp] using away p hp)
+    (fun p hp => by simpa only [sets,dif_pos hp] using mass p hp)
+  simpa only [δ,num,den,pred] using joint
+
+open Filter Finset Topology
+open scoped Classical
+
+/-- Exact natural densities of targets expressible as a sum of three, four, five
+or six distinct positive sixth powers modulo every positive modulus. The summands
+may depend on the modulus. -/
+theorem all_moduli_natural_density {r : ℕ} (lo : 3≤r) (hi : r≤6) :
+    Tendsto (fun N : ℕ => (((range N).filter (fun n => ∀ M : ℕ, 0<M →
+      ∃ xs : List ℕ, xs.length=r ∧ xs.Nodup ∧ (∀ x∈xs,0<x) ∧
+      (xs.map (·^6)).sum ≡ n [MOD M])).card:ℝ)/N) atTop (𝓝 (
+      match r with
+      | 3 => 3541545844149502791556339973113365665423073391/184872344444717896717280061747490905411637739520
+      | 4 => 601212171/6946728776
+      | 5 => 471625/2209168
+      | _ => 9261/21242)) := by
+  classical
+  let small : Finset ℕ := {2,3,7}
+  let other : List ℕ := [13,19,31,67,79,139,223]
+  let S := small ∪ other.toFinset
+  let exceptions (r p : ℕ) : List ℕ :=
+    match r,p with
+    | 3,13 => [4,5,6,7,8,9]
+    | 3,19 => [5,16,17]
+    | 3,31 => [0,15,23,27,29,30]
+    | 3,67 | 3,79 | 3,139 | 3,223 => [0]
+    | 4,13 => [5,6,7,8]
+    | 4,31 => [0]
+    | 5,13 => [6,7]
+    | _,_ => []
+  let m (p : ℕ) := if p=2 then 8 else if p=3 then 9 else p
+  let D (p : ℕ) := if p∈small then Icc 1 r else range p \ (exceptions r p).toFinset
+  let pred (p n : ℕ) := n=0 ∨ ∃ j u : ℕ, n=p^(6*j)*u ∧ u%(m p)∈D p
+  let num (p : ℕ) := (D p).card*(p^6/m p)
+  let den (p : ℕ) := if 0∈D p then p^6 else p^6-1
+  let δ (p : ℕ) : ℝ := num p / den p
+  have prime : ∀p∈S,p.Prime := by decide +kernel
+  have mpos : ∀p∈S,0 < m p := by decide +kernel
+  have divides : ∀p∈S,m p∣p^6 := by decide +kernel
+  have largeMod : ∀p∈small,6 < m p := by decide +kernel
+  have disj : Disjoint small other.toFinset := by decide +kernel
+  have smallSpec {p t : ℕ} : ((p,t)=(2,8) ∨ (p,t)=(3,9) ∨ (p,t)=(7,7)) ↔ p∈small ∧ t=m p := by
+    constructor
+    · rintro (e|e|e) <;> cases e <;> decide
+    · rintro ⟨hs,rfl⟩
+      simp only [small,mem_insert,mem_singleton] at hs
+      rcases hs with rfl|rfl|rfl <;> decide
+  have outside {p : ℕ} (h : p∉small) : m p=p := by
+    simp only [small,mem_insert,mem_singleton] at h
+    simp [m,show p≠2 by omega,show p≠3 by omega]
+  have nonsmall {p : ℕ} (hp : p∈other) : p∉small := fun hs =>
+    Finset.disjoint_left.mp disj hs (List.mem_toFinset.mpr hp)
+  have equiv (n : ℕ) :
+      (∀ M : ℕ, 0<M → ∃ xs : List ℕ, xs.length=r ∧ xs.Nodup ∧ (∀ x∈xs,0<x) ∧
+       (xs.map (·^6)).sum ≡ n [MOD M]) ↔ ∀p∈S,pred p n := by
+    refine (all_moduli_finite_test (n:=n) lo hi).trans ?_
+    change (n=0 ∨ ((∀p t, (p,t)=(2,8) ∨ (p,t)=(3,9) ∨ (p,t)=(7,7) →
+        ∃ j u : ℕ, n=p^(6*j)*u ∧ 0<u%t ∧ u%t≤r) ∧
+        ∀ p∈other, ∃ j u : ℕ, n=p^(6*j)*u ∧ u%p∉exceptions r p)) ↔ _
+    constructor
+    · rintro (zero|⟨ss,os⟩) p hp
+      · exact Or.inl zero
+      right
+      rcases mem_union.mp hp with sm|o
+      · obtain ⟨j,u,eq,min,max⟩ := ss p (m p) (smallSpec.mpr ⟨sm,rfl⟩)
+        exact ⟨j,u,eq,by simp [D,sm]; omega⟩
+      · have oo := List.mem_toFinset.mp o
+        have sm := nonsmall oo
+        obtain ⟨j,u,eq,mem⟩ := os p oo
+        refine ⟨j,u,eq,?_⟩
+        simp [D,sm,outside sm,Nat.mod_lt _ (prime p hp).pos,mem]
+    · intro all
+      by_cases zero : n=0
+      · exact Or.inl zero
+      right
+      constructor
+      · intro p t h
+        obtain ⟨sm,rfl⟩ := smallSpec.mp h
+        obtain ⟨j,u,eq,mem⟩ := (all p (mem_union_left _ sm)).resolve_left zero
+        have bounds : 1 ≤ u % m p ∧ u % m p ≤ r := by simpa [D,sm] using mem
+        exact ⟨j,u,eq,by omega,bounds.2⟩
+      · intro p oo
+        have sm := nonsmall oo
+        obtain ⟨j,u,eq,mem⟩ := (all p (mem_union_right _ (List.mem_toFinset.mpr oo))).resolve_left zero
+        exact ⟨j,u,eq,by simpa [D,sm,outside sm,Nat.mod_lt _ (prime p (mem_union_right _ (List.mem_toFinset.mpr oo))).pos] using mem⟩
+  have inD (p : ℕ) (_hp : p∈S) : ∀ a∈D p, a < m p := by
+    intro a ha
+    by_cases sm : p∈small
+    · have h : a≤r := (mem_Icc.mp (show a∈Icc 1 r by simpa [D,sm] using ha)).2
+      have := largeMod p sm
+      omega
+    · rw [outside sm]
+      have h : a∈range p \ (exceptions r p).toFinset := by simpa [D,sm] using ha
+      exact mem_range.mp (mem_sdiff.mp h).1
+  have joint := digit_density_product S m D prime mpos divides inD
+  change Tendsto (fun N : ℕ => (((range N).filter (fun n => ∀p∈S,pred p n)).card:ℝ)/N) atTop (𝓝 (∏p∈S,δ p)) at joint
+  simp_rw [equiv]
+  let top (r : ℕ) : ℕ := match r with
+    | 3 => 3541545844149502791556339973113365665423073391
+    | 4 => 601212171
+    | 5 => 471625
+    | _ => 9261
+  let bot (r : ℕ) : ℕ := match r with
+    | 3 => 184872344444717896717280061747490905411637739520
+    | 4 => 6946728776
+    | 5 => 2209168
+    | _ => 21242
+  have cases : r=3 ∨ r=4 ∨ r=5 ∨ r=6 := by omega
+  have cross : (∏p∈S,num p)*bot r = (top r)*(∏p∈S,den p) := by
+    rcases cases with e|e|e|e <;> subst r <;> decide +kernel
+  have nz : 0 < ∏p∈S,den p := by
+    apply prod_pos
+    intro p hp
+    have b : 1<p^6 := one_lt_pow₀ (prime p hp).one_lt (by decide)
+    dsimp [den]
+    split <;> omega
+  have nb : 0 < bot r := by rcases cases with e|e|e|e <;> rw [e] <;> decide
+  have eval : (∏p∈S,δ p) = (top r:ℝ)/(bot r) := by
+    simp only [δ,prod_div_distrib,←Nat.cast_prod]
+    apply (div_eq_div_iff (by exact_mod_cast nz.ne') (by exact_mod_cast nb.ne')).mpr
+    exact_mod_cast cross
+  rw [eval] at joint
+  convert joint using 2
+  rcases cases with e|e|e|e <;> subst r <;> norm_num [top,bot]
+
+/-- Exact natural densities of targets soluble at every modulus with seven
+or eight distinct positive sixth-power bases. -/
+theorem seven_eight_natural_density {r : ℕ} (cases : r=7 ∨ r=8) :
+    Tendsto (fun N : ℕ => (((Finset.range N).filter fun n => ∀ M : ℕ, 0 < M →
+      ∃ xs : List ℕ, xs.length=r ∧ xs.Nodup ∧ (∀x∈xs,0<x) ∧
+        (xs.map (·^6)).sum ≡ n [MOD M]).card:ℝ)/N)
+      atTop (𝓝 (if r=7 then (9:ℝ)/13 else 81/91)) := by
+  classical
+  let S : Finset ℕ := if r=7 then {2,3} else {3}
+  let m (p : ℕ) := if p=2 then 8 else 9
+  let D (_p : ℕ) := Finset.Icc 1 r
+  have prime : ∀ p∈S, p.Prime := by
+    rcases cases with rfl|rfl <;> norm_num [S]
+  have positive : ∀ p∈S, 0 < m p := by intro p _; dsimp [m]; split <;> decide
+  have divides : ∀ p∈S, m p ∣ p^6 := by
+    rcases cases with rfl|rfl <;> simp [S,m]
+  have inside : ∀ p∈S, ∀ a∈D p, a < m p := by
+    intro p hp a ha
+    have top := (Finset.mem_Icc.mp ha).2
+    rcases cases with rfl|rfl <;> simp [S] at hp <;> simp [m] <;> split <;> omega
+  have limit := digit_density_product S m D prime positive divides inside
+  have tests (n : ℕ) :
+      (∀ M : ℕ, 0 < M → ∃ xs : List ℕ, xs.length=r ∧ xs.Nodup ∧ (∀x∈xs,0<x) ∧
+        (xs.map (·^6)).sum ≡ n [MOD M]) ↔
+      ∀p∈S,n=0 ∨ ∃ j u : ℕ, n=p^(6*j)*u ∧ u%(m p)∈D p := by
+    rw [all_moduli_seven_le (by omega)]
+    have conv {p d : ℕ} (eq : m p=d) :
+        (n=0 ∨ ∃ j u : ℕ, n=p^(6*j)*u ∧ 0<u%d ∧ u%d≤r) ↔
+        (n=0 ∨ ∃ j u : ℕ, n=p^(6*j)*u ∧ u%(m p)∈D p) := by
+      simp [eq,D,Nat.succ_le_iff]
+    constructor
+    · intro all p hp
+      have choices : p=2 ∨ p=3 := by rcases cases with rfl|rfl <;> simp [S] at hp <;> omega
+      rcases choices with rfl|rfl
+      · apply (conv (d:=8) rfl).mp
+        exact all 2 8 (Or.inl rfl) (by rcases cases with rfl|rfl <;> simp [S] at hp ⊢)
+      · exact (conv (d:=9) rfl).mp (all 3 9 (Or.inr (Or.inl rfl)) (by omega))
+    · intro all p d rule lt
+      rcases rule with e|e|e <;> cases e
+      · exact (conv (d:=8) rfl).mpr (all 2 (by rcases cases with rfl|rfl <;> simp [S] at lt ⊢))
+      · exact (conv (d:=9) rfl).mpr (all 3 (by rcases cases with rfl|rfl <;> simp [S]))
+      · omega
+  simp_rw [tests]
+  convert limit using 2
+  rcases cases with rfl|rfl <;> norm_num [S,D,m,Finset.prod_insert]
+
+open Filter Topology ArithmeticFunction ArithmeticFunction.vonMangoldt Finset
+open scoped Classical
+
+-- The Dirichlet-series argument is the earlier FixedBaseSolutionDensity proof
+-- in upstream research PR #227450, also used in InertPrimeReciprocals.lean
+-- at original commit fe29222547cbba6a7f714fd05d2dfc334c625b77.
+/-- The reciprocals of primes in any reduced arithmetic progression have divergent sum. -/
+private theorem two_sixths_prime_reciprocals {q : ℕ} [NeZero q] (a : ZMod q) (ha : IsUnit a) :
+    ¬ Summable (fun n : ℕ => if n.Prime ∧ (n : ZMod q) = a then (1:ℝ)/n else 0) := by
+  classical
+  intro hs
+  let g (n : ℕ) : ℝ := if n.Prime ∧ (n : ZMod q) = a then 1/n else 0
+  let h (n : ℕ) : ℝ := (if n.Prime then 0 else residueClass a n) / n
+  let f (t : ℝ) (n : ℕ) : ℝ := t * (residueClass a n / (n:ℝ)^(t+1))
+  have hg : Summable g := hs
+  have hh : Summable h := summable_residueClass_non_primes_div a
+  have small : Tendsto (fun t : ℝ => ∑' n, f t n) (𝓝[>] 0) (𝓝 0) := by
+    have pointwise (n : ℕ) : Tendsto (fun t => f t n) (𝓝[>] (0:ℝ)) (𝓝 0) := by
+      rcases n.eq_zero_or_pos with rfl | hn
+      · simp [f]
+      have hnpos : 0 < (n:ℝ) := by exact_mod_cast hn
+      have nonzero (x : ℝ) : (n:ℝ)^(x+1) ≠ 0 := (Real.rpow_pos_of_pos hnpos _).ne'
+      have hc : Continuous (fun t : ℝ => f t n) := by dsimp [f]; fun_prop (disch := first | assumption | positivity)
+      simpa [f] using hc.continuousAt.continuousWithinAt.tendsto (s := Set.Ioi 0) (x := (0:ℝ))
+    have bound : ∀ᶠ t in 𝓝[>] (0:ℝ), ∀ n, ‖f t n‖ ≤ g n + h n := by
+      filter_upwards [self_mem_nhdsWithin, (eventually_lt_nhds zero_lt_one).filter_mono nhdsWithin_le_nhds] with t ht ht1 n
+      change 0 < t at ht
+      have hr := residueClass_nonneg a n
+      rw [Real.norm_eq_abs, abs_of_nonneg (show 0 ≤ f t n by dsimp [f]; positivity)]
+      rcases n.eq_zero_or_pos with rfl | hn
+      · simp [f,g,h]
+      have hp : 0 < (n:ℝ) := by exact_mod_cast hn
+      have one : 1 ≤ (n:ℝ) := by exact_mod_cast hn
+      by_cases prime : n.Prime
+      · by_cases mem : (n:ZMod q) = a
+        · have le := Real.log_le_rpow_div (Nat.cast_nonneg n) ht
+          have val : residueClass a n = Real.log n := by
+            simp [residueClass, mem, vonMangoldt_apply_prime prime]
+          simp only [f,g,h,prime,mem,and_self,if_true,zero_div,add_zero,val]
+          rw [Real.rpow_add_one hp.ne', mul_div_assoc', div_le_div_iff₀ (mul_pos (Real.rpow_pos_of_pos hp _) hp) hp]
+          nlinarith [((le_div_iff₀ ht).mp le)]
+        · simp [f,g,h,prime,mem,residueClass]
+      · simp only [g,h,prime,false_and,if_false,zero_add]
+        dsimp [f]
+        calc
+          _ ≤ residueClass a n / (n:ℝ)^(t+1) :=
+            mul_le_of_le_one_left (by positivity) ht1.le
+          _ ≤ _ := div_le_div_of_nonneg_left hr hp
+            (Real.self_le_rpow_of_one_le one (by linarith))
+    simpa using tendsto_tsum_of_dominated_convergence (hg.add hh) pointwise bound
+  obtain ⟨C,hC⟩ := LSeries_residueClass_lower_bound ha
+  have lower : ∀ᶠ t in 𝓝[>] (0:ℝ), (q.totient:ℝ)⁻¹ - t*C ≤ ∑' n, f t n := by
+    filter_upwards [self_mem_nhdsWithin, (eventually_lt_nhds zero_lt_one).filter_mono nhdsWithin_le_nhds] with t ht ht1
+    change 0 < t at ht
+    have hbound := hC (x := t+1) ⟨by linarith, by linarith⟩
+    have hscale := mul_le_mul_of_nonneg_left hbound ht.le
+    simp only [add_sub_cancel_right, mul_sub, mul_div_cancel₀ _ ht.ne'] at hscale
+    simpa [f,tsum_mul_left, mul_comm] using hscale
+  have lowlim : Tendsto (fun t : ℝ => (q.totient:ℝ)⁻¹ - t*C) (𝓝[>] 0) (𝓝 (q.totient:ℝ)⁻¹) := by
+    have hc : Continuous (fun t : ℝ => (q.totient:ℝ)⁻¹ - t*C) := by fun_prop
+    simpa using hc.continuousAt.continuousWithinAt.tendsto (s := Set.Ioi 0) (x := (0:ℝ))
+  have contradiction := le_of_tendsto_of_tendsto lowlim small lower
+  exact (inv_pos.mpr (show (0:ℝ) < q.totient by exact_mod_cast Nat.totient_pos.mpr (NeZero.pos q))).not_ge contradiction
+
+private theorem two_sixths_inert_mass (C : ℝ) : ∃ S : Finset ℕ,
+    (∀p∈S, p.Prime ∧ p%4=3) ∧ C < ∑p∈S,(1:ℝ)/p := by
+  classical
+  let f (i : ℕ) : ℝ := if i.Prime ∧ (i : ZMod 4)=3 then 1/i else 0
+  obtain ⟨N,large⟩ : ∃ N : ℕ, C < ∑i∈range N,f i := by
+    by_contra! bd
+    exact two_sixths_prime_reciprocals (3 : ZMod 4) (by decide)
+      (summable_of_sum_range_le (fun i => by split_ifs <;> positivity) bd)
+  refine ⟨(range N).filter (fun i : ℕ => i.Prime ∧ (i:ZMod 4)=3),?_,?_⟩
+  · intro p hp
+    obtain ⟨prime,cast⟩ := (mem_filter.mp hp).2
+    exact ⟨prime,(ZMod.natCast_eq_natCast_iff' p 3 4).mp (by simpa using cast)⟩
+  · simpa only [f,sum_filter] using large
+
+private theorem short_list_squares (xs : List ℕ) (len : xs.length≤2) :
+    ∃ a b : ℕ, (xs.map (·^6)).sum = a^2+b^2 := by
+  cases xs with
+  | nil => exact ⟨0,0,rfl⟩
+  | cons x xs =>
+    cases xs with
+    | nil => exact ⟨x^3,0,by simp [←pow_mul]⟩
+    | cons y ys =>
+      cases ys with
+      | nil => exact ⟨x^3,y^3,by simp [←pow_mul]⟩
+      | cons z zs => simp at len
+
+/-- Local representations by at most two sixth powers imply an actual
+representation by two integer squares. For each inert prime, precision one
+beyond its valuation in the target determines the parity of that valuation. -/
+theorem two_sixths_imply_two_squares {n r : ℕ} (hr : r≤2)
+    (all : ∀ M : ℕ, 0<M → ∃xs : List ℕ, xs.length=r ∧ (xs.map (·^6)).sum ≡ n [MOD M]) :
+    ∃ a b : ℕ, n=a^2+b^2 := by
+  apply Nat.eq_sq_add_sq_iff.mpr
+  intro p pf inert
+  obtain ⟨hp,dv,nz⟩ := Nat.mem_primeFactors.mp pf
+  let v := padicValNat p n
+  obtain ⟨xs,len,cong⟩ := all (p^(v+1)) (pow_pos hp.pos _)
+  let s := (xs.map (·^6)).sum
+  change s ≡ n [MOD p^(v+1)] at cong
+  have top : ¬p^(v+1)∣s := fun d => by
+    have high := (Nat.pow_dvd_iff_le_padicValNat hp.ne_one nz).mp ((cong.dvd_iff (dvd_refl _)).mp d)
+    change v+1≤v at high
+    omega
+  have ns : s≠0 := fun e => top (e ▸ dvd_zero _)
+  have low : p^v∣s := (cong.dvd_iff (pow_dvd_pow p (Nat.le_succ v))).mpr
+    ((Nat.pow_dvd_iff_le_padicValNat hp.ne_one nz).mpr (le_refl v))
+  have e : padicValNat p s=v := by
+    have below := (Nat.pow_dvd_iff_le_padicValNat hp.ne_one ns).mp low
+    have above := mt (Nat.pow_dvd_iff_le_padicValNat hp.ne_one ns).mpr top
+    omega
+  have ps := (cong.dvd_iff (dvd_pow_self p (Nat.succ_ne_zero v))).mpr dv
+  have ev := Nat.eq_sq_add_sq_iff.mp (short_list_squares xs (len ▸ hr)) p
+    (Nat.mem_primeFactors.mpr ⟨hp,ps,ns⟩) inert
+  change Even (padicValNat p s) at ev
+  rw [e] at ev
+  exact ev
+
+/-- The targets representable at every modulus by at most two distinct positive
+sixth powers have natural density zero. -/
+theorem sparse_two_sixths_density {r : ℕ} (hr : r≤2) :
+    Tendsto (fun N : ℕ => (((range N).filter (fun n => ∀M : ℕ, 0<M →
+      ∃ xs : List ℕ, xs.length=r ∧ xs.Nodup ∧ (∀x∈xs,0<x) ∧
+      (xs.map (·^6)).sum ≡ n [MOD M])).card:ℝ)/N) atTop (𝓝 0) := by
+  classical
+  apply Metric.tendsto_nhds.mpr
+  intro ε pos
+  obtain ⟨S,inert,mass⟩ := two_sixths_inert_mass (-2*Real.log (ε/2))
+  let F (p : ℕ) := ((range (p-1)).image fun i => p*(i+1))
+  let A (p : ℕ) := range (p^2) \ F p
+  have excluded (p : ℕ) (hp : p∈S) : F p ⊆ range (p^2) := by
+    intro a h
+    obtain ⟨i,hi,rfl⟩ := mem_image.mp h
+    have bound := mem_range.mp hi
+    apply mem_range.mpr
+    rw [pow_two]
+    exact Nat.mul_lt_mul_of_pos_left (by omega) (inert p hp).1.pos
+  have size (p : ℕ) (hp : p∈S) : (A p).card=p^2-(p-1) := by
+    have pp := (inert p hp).1.pos
+    dsimp only [A]
+    rw [card_sdiff_of_subset (excluded p hp),card_range]
+    dsimp only [F]
+    rw [card_image_of_injective _ (by
+      intro i j eq
+      exact Nat.add_right_cancel (Nat.mul_left_cancel pp eq)),card_range]
+  have valid (p : ℕ) (hp : p∈S) {n : ℕ} (squares : ∃a b : ℕ,n=a^2+b^2) : n%(p^2)∈A p := by
+    obtain ⟨pr,mod4⟩ := inert p hp
+    apply mem_sdiff.mpr ⟨mem_range.mpr (Nat.mod_lt _ (pow_pos pr.pos _)),?_⟩
+    rintro h
+    obtain ⟨i,_,eq⟩ := mem_image.mp h
+    have d : p∣n := ((Nat.mod_modEq n (p^2)).dvd_iff (dvd_pow_self p (by decide : 2≠0))).mp
+      (eq ▸ dvd_mul_right p (i+1))
+    have no : ¬p^2∣n := fun dv => by
+      rw [Nat.mod_eq_zero_of_dvd dv] at eq
+      exact (Nat.mul_pos pr.pos (Nat.succ_pos i)).ne' eq
+    have nz : n≠0 := fun e => no (e ▸ dvd_zero _)
+    have v := Nat.eq_sq_add_sq_iff.mp squares p (Nat.mem_primeFactors.mpr ⟨pr,d,nz⟩) mod4
+    obtain ⟨j,even⟩ := v
+    have first := (Nat.pow_dvd_iff_le_padicValNat pr.ne_one nz).mp (show p^1∣n by simpa using d)
+    have last := mt (Nat.pow_dvd_iff_le_padicValNat pr.ne_one nz).mpr no
+    omega
+  let localMass (p : ℕ) : ℝ := (A p).card/(p^2:ℕ)
+  have bound : ∏ p∈S,localMass p < ε/2 := calc
+    _ ≤ ∏p∈S,Real.exp (-(1/(p:ℝ))/2) := by
+      apply prod_le_prod (fun p _ => by dsimp [localMass]; positivity)
+      intro p hp
+      have h2 := (inert p hp).1.two_le
+      have h : (2:ℝ)≤p := by exact_mod_cast h2
+      have sub : p-1 ≤ p^2 := by nlinarith [Nat.sub_le p 1]
+      dsimp only [localMass]
+      rw [size p hp,Nat.cast_sub sub,Nat.cast_sub (by omega : 1≤p),Nat.cast_one,Nat.cast_pow]
+      apply le_trans _ (Real.add_one_le_exp _)
+      have pp : (0:ℝ)<p := by linarith
+      field_simp
+      nlinarith
+    _ = Real.exp (-(∑p∈S,(1:ℝ)/p)/2) := by rw [←Real.exp_sum,←sum_div,sum_neg_distrib]
+    _ < ε/2 := by rw [←Real.exp_log (half_pos pos)]; apply Real.exp_lt_exp.mpr; linarith only [mass]
+  have hz := coprime_periodic_density (ι:=S) (fun i => i.val^2)
+    (fun i => pow_pos (inert _ i.property).1.pos _)
+    (fun i j eq => Nat.coprime_pow_primes _ _ (inert _ i.property).1 (inert _ j.property).1
+      (fun e => eq (Subtype.ext e))) (fun i => A i.val)
+    (fun i a ha => mem_range.mp (mem_sdiff.mp ha).1)
+  have freq : Tendsto (fun N : ℕ => (((range N).filter (fun n => ∀p∈S,n%(p^2)∈A p)).card:ℝ)/N)
+      atTop (𝓝 (∏p∈S,localMass p)) := by
+    change Tendsto _ _ (𝓝 (∏p∈S, (fun i : ℕ => ((A i).card:ℝ)/(i^2:ℕ)) p))
+    rw [←prod_coe_sort]
+    simpa only [Subtype.forall] using hz
+  filter_upwards [freq.eventually (gt_mem_nhds (bound.trans (half_lt_self pos)))] with N hN
+  rw [Real.dist_eq,sub_zero,abs_of_nonneg (by positivity)]
+  apply lt_of_le_of_lt _ hN
+  apply div_le_div_of_nonneg_right (Nat.cast_le.mpr (card_le_card ?_)) (by positivity)
+  intro n hn
+  obtain ⟨inside,all⟩ := mem_filter.mp hn
+  refine mem_filter.mpr ⟨inside,fun p hp => valid p hp ?_⟩
+  apply two_sixths_imply_two_squares hr
+  intro M positive
+  obtain ⟨xs,len,_,_,eq⟩ := all M positive
+  exact ⟨xs,len,eq⟩
+
+/-- The distribution of the least number of distinct positive sixth-power
+bases needed modulo every positive modulus. Its cumulative distribution is
+zero through two summands and reaches one at nine. -/
+theorem local_waring_distribution (r : ℕ) :
+    let soluble (t n : ℕ) : Prop := ∀ M : ℕ, 0 < M → ∃ xs : List ℕ,
+      xs.length=t ∧ xs.Nodup ∧ (∀x∈xs,0<x) ∧ (xs.map (·^6)).sum ≡ n [MOD M]
+    let cumulative (t : ℕ) : ℝ := match t with
+      | 0 | 1 | 2 => 0
+      | 3 => 3541545844149502791556339973113365665423073391/184872344444717896717280061747490905411637739520
+      | 4 => 601212171/6946728776
+      | 5 => 471625/2209168
+      | 6 => 9261/21242
+      | 7 => 9/13
+      | 8 => 81/91
+      | _ => 1
+    Tendsto (fun N : ℕ => (((Finset.range N).filter (soluble r)).card:ℝ)/N)
+        atTop (𝓝 (cumulative r)) ∧
+      Tendsto (fun N : ℕ => (((Finset.range N).filter fun n =>
+          IsLeast {t : ℕ | soluble t n} (r+1)).card:ℝ)/N)
+        atTop (𝓝 (cumulative (r+1)-cumulative r)) := by
+  intro soluble cumulative
+  classical
+  have mono {a b n : ℕ} (le : a≤b) (h : soluble a n) : soluble b n := by
+    apply all_moduli_iff_prime_powers.mpr
+    intro p hp k
+    obtain ⟨xs,sz,eq⟩ := all_moduli_iff_prime_powers.mp h p hp k
+    exact ⟨xs++List.replicate (b-a) 0,by simp [sz]; omega,by simpa [List.map_replicate] using eq⟩
+  have cdf (t : ℕ) : Tendsto (fun N : ℕ => (((Finset.range N).filter (soluble t)).card:ℝ)/N)
+      atTop (𝓝 (cumulative t)) := by
+    by_cases low : t≤2
+    · have h := sparse_two_sixths_density (r:=t) low
+      interval_cases t <;> exact h
+    by_cases med : t≤6
+    · have h := all_moduli_natural_density (r:=t) (by omega) med
+      interval_cases t <;> exact h
+    by_cases high : t≤8
+    · have h := seven_eight_natural_density (r:=t) (by omega)
+      interval_cases t <;> exact h
+    have one : cumulative t=1 := by
+      dsimp only [cumulative]
+      split <;> first | rfl | omega
+    rw [one]
+    apply Filter.Tendsto.congr' _ tendsto_const_nhds
+    filter_upwards [eventually_ge_atTop 1] with N hN
+    have every (n : ℕ) : soluble t n := all_targets_of_nine_le (by omega) n
+    simp [every,(show N≠0 by omega)]
+  refine ⟨cdf r,?_⟩
+  have difference (N : ℕ) :
+      ((Finset.range N).filter fun n => IsLeast {t : ℕ | soluble t n} (r+1)) =
+        ((Finset.range N).filter (soluble (r+1))) \ ((Finset.range N).filter (soluble r)) := by
+    ext n
+    simp only [Finset.mem_filter,Finset.mem_range,Finset.mem_sdiff]
+    constructor
+    · rintro ⟨lt,h⟩
+      exact ⟨⟨lt,h.1⟩, fun a => Nat.not_succ_le_self _ (h.2 a.2)⟩
+    · rintro ⟨⟨lt,h⟩,no⟩
+      refine ⟨lt,h,?_⟩
+      intro t ht
+      by_contra! small
+      exact no ⟨lt,mono (by omega) ht⟩
+  have eq (N : ℕ) :
+      (((Finset.range N).filter fun n => IsLeast {t : ℕ | soluble t n} (r+1)).card:ℝ)/N =
+      (((Finset.range N).filter (soluble (r+1))).card:ℝ)/N -
+        (((Finset.range N).filter (soluble r)).card:ℝ)/N := by
+    have sub : ((Finset.range N).filter (soluble r)) ⊆ ((Finset.range N).filter (soluble (r+1))) := by
+      intro n hn
+      obtain ⟨lt,yes⟩ := Finset.mem_filter.mp hn
+      exact Finset.mem_filter.mpr ⟨lt,mono (Nat.le_succ _) yes⟩
+    rw [difference,Finset.card_sdiff_of_subset sub,Nat.cast_sub (Finset.card_le_card sub),sub_div]
+  simp_rw [eq]
+  exact (cdf (r+1)).sub (cdf r)
 
 end SixthResidues
 
