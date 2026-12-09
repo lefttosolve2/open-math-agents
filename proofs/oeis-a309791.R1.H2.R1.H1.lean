@@ -1487,16 +1487,17 @@ open OMA.S_oeis_a309791 OMA.TernaryChain
 /-- Ternary digits consumed by a complete map. -/
 def cost (i : ℕ) := (i+1)/2+1
 
-private def cut (L : ℕ) : ℕ → Finset (List ℕ)
+/-- Label words stopped when their cumulative cost first reaches the threshold. -/
+def cut (A : Finset ℕ) : ℕ → Finset (List ℕ)
   | 0 => {[]}
-  | k+1 => (Finset.range (L+1)).biUnion (fun i =>
-      (cut L (k+1-cost i)).image (List.cons i))
+  | k+1 => A.biUnion (fun i =>
+      (cut A (k+1-cost i)).image (List.cons i))
 termination_by k => k
 decreasing_by unfold cost; omega
 
 private def length₃ (w : List ℕ) := (w.map cost).sum
 
-private theorem cut_length (L k : ℕ) {w : List ℕ} (h : w∈cut L k) : k≤length₃ w := by
+private theorem cut_length (A : Finset ℕ) (k : ℕ) {w : List ℕ} (h : w∈cut A k) : k≤length₃ w := by
   induction k using Nat.strong_induction_on generalizing w with
   | h k ih =>
     cases k with
@@ -1509,9 +1510,9 @@ private theorem cut_length (L k : ℕ) {w : List ℕ} (h : w∈cut L k) : k≤le
       change k+1 ≤ cost i + length₃ v
       omega
 
-private theorem chain_cut (L k : ℕ) {c : ℕ → ℕ}
-    (h : ∀ n, ∃ i ≤ L, MapsTo i (c n) (c (n+1))) (n : ℕ) :
-    ∃ w ∈ cut L k, ∃ y, Follows w (c n) y := by
+private theorem chain_cut (A : Finset ℕ) (k : ℕ) {c : ℕ → ℕ}
+    (h : ∀ n, ∃ i ∈ A, MapsTo i (c n) (c (n+1))) (n : ℕ) :
+    ∃ w ∈ cut A k, ∃ y, Follows w (c n) y := by
   induction k using Nat.strong_induction_on generalizing n with
   | h k ih =>
     cases k with
@@ -1519,8 +1520,7 @@ private theorem chain_cut (L k : ℕ) {c : ℕ → ℕ}
     | succ k =>
       obtain ⟨i,hi,hm⟩ := h n
       obtain ⟨w,hw,y,hy⟩ := ih (k+1-cost i) (by unfold cost; omega) (n+1)
-      exact ⟨i::w,by rw [cut]; exact Finset.mem_biUnion.mpr ⟨i,Finset.mem_range.mpr
-        (by omega),Finset.mem_image.mpr ⟨w,hw,rfl⟩⟩,y,c (n+1),hm,hy⟩
+      exact ⟨i::w,by rw [cut]; exact Finset.mem_biUnion.mpr ⟨i,hi,Finset.mem_image.mpr ⟨w,hw,rfl⟩⟩,y,c (n+1),hm,hy⟩
 
 private theorem word_residue {w : List ℕ} {x x' y y' : ℕ} (hx : Follows w x y)
     (hx' : Follows w x' y') (p : 0<x) (p' : 0<x') : x ≡ x' [MOD 3^(length₃ w)] := by
@@ -1552,14 +1552,22 @@ noncomputable def count (L a n : ℕ) : ℕ := by
   classical
   exact ((Finset.Ioc a (a+n)).filter (HasChain L)).card
 
-private theorem count_cut (L a k : ℕ) : count L a (3^k) ≤ (cut L k).card := by
+/-- Starts with an infinite chain using labels from a prescribed finite set. -/
+def HasRestricted (A : Finset ℕ) (x : ℕ) := ∃ c : ℕ → ℕ, c 0=x ∧
+  ∀ n, ∃ i ∈ A, MapsTo i (c n) (c (n+1))
+
+noncomputable def countSet (A : Finset ℕ) (a n : ℕ) : ℕ := by
+  classical exact ((Finset.Ioc a (a+n)).filter (HasRestricted A)).card
+
+/-- Each infinite start in an interval of length three to the k gives a distinct stopped word. -/
+theorem count_cut (A : Finset ℕ) (a k : ℕ) : countSet A a (3^k) ≤ (cut A k).card := by
   classical
-  let A := ((Finset.Ioc a (a+3^k)).filter (HasChain L))
-  have chooseWord (x : ℕ) (hx : x∈A) : ∃ w∈cut L k, ∃ y, Follows w x y := by
+  let E := ((Finset.Ioc a (a+3^k)).filter (HasRestricted A))
+  have chooseWord (x : ℕ) (hx : x∈E) : ∃ w∈cut A k, ∃ y, Follows w x y := by
     obtain ⟨c,rfl,hc⟩ := (Finset.mem_filter.mp hx).2
-    exact chain_cut L k hc 0
-  let f (x : ℕ) := if h : x∈A then (chooseWord x h).choose else []
-  have hf (x : ℕ) (hx : x∈A) : f x∈cut L k ∧ ∃ y, Follows (f x) x y := by
+    exact chain_cut A k hc 0
+  let f (x : ℕ) := if h : x∈E then (chooseWord x h).choose else []
+  have hf (x : ℕ) (hx : x∈E) : f x∈cut A k ∧ ∃ y, Follows (f x) x y := by
     simpa only [f,dif_pos hx] using (chooseWord x hx).choose_spec
   apply Finset.card_le_card_of_injOn f (fun x hx => (hf x hx).1)
   intro x hx y hy e
@@ -1581,30 +1589,30 @@ private theorem count_cut (L a k : ℕ) : count L a (3^k) ≤ (cut L k).card := 
 /-- Kraft sum for the retained whole-map labels. -/
 noncomputable def mass (L : ℕ) (z : ℝ) : ℝ := ∑ i ∈ Finset.range (L+1), 1/z^(cost i)
 
-private theorem cut_bound (L k : ℕ) {z : ℝ} (hz : 1<z) (hm : mass L z ≤ 1) :
-    ((cut L k).card:ℝ) ≤ z^(k+cost L) := by
+private theorem cut_bound (A : Finset ℕ) (D k : ℕ) (cap : ∀ i ∈ A, cost i ≤ D) {z : ℝ} (hz : 1<z) (hm : ∑ i ∈ A, 1/z^(cost i) ≤ 1) :
+    ((cut A k).card:ℝ) ≤ z^(k+D) := by
   have pos := hz.trans' zero_lt_one
   induction k using Nat.strong_induction_on with
   | h k ih =>
     cases k with
-    | zero => simpa [cut] using one_le_pow₀ hz.le (n := cost L)
+    | zero => simpa [cut] using one_le_pow₀ hz.le (n := D)
     | succ k =>
-      have child (i : ℕ) (hi : i∈Finset.range (L+1)) :
-          ((cut L (k+1-cost i)).card:ℝ) ≤ z^(k+1+cost L)*(1/z^(cost i)) := by
-        have ci : cost i ≤ cost L := by have := Finset.mem_range.mp hi; unfold cost; omega
+      have child (i : ℕ) (hi : i∈A) :
+          ((cut A (k+1-cost i)).card:ℝ) ≤ z^(k+1+D)*(1/z^(cost i)) := by
+        have ci : cost i ≤ D := cap i hi
         have rp : 0<z^(cost i) := pow_pos pos _
         rw [one_div,← div_eq_mul_inv,le_div_iff₀ rp]
         by_cases small : cost i ≤ k+1
         · have bound := ih (k+1-cost i) (by unfold cost; omega)
           apply (mul_le_mul_of_nonneg_right bound rp.le).trans_eq
-          rw [← pow_add,show k+1-cost i+cost L+cost i=k+1+cost L by omega]
+          rw [← pow_add,show k+1-cost i+D+cost i=k+1+D by omega]
         · rw [show k+1-cost i=0 by omega,cut,Finset.card_singleton,Nat.cast_one,one_mul]
           exact pow_le_pow_right₀ hz.le (by omega)
-      have total : (cut L (k+1)).card ≤ ∑ i ∈ Finset.range (L+1), (cut L (k+1-cost i)).card := by
+      have total : (cut A (k+1)).card ≤ ∑ i ∈ A, (cut A (k+1-cost i)).card := by
         rw [cut]
         exact (Finset.card_biUnion_le ..).trans (Finset.sum_le_sum (fun _ _ => Finset.card_image_le))
       calc
-        _ ≤ ∑ i ∈ Finset.range (L+1), ((cut L (k+1-cost i)).card:ℝ) := by exact_mod_cast total
+        _ ≤ ∑ i ∈ A, ((cut A (k+1-cost i)).card:ℝ) := by exact_mod_cast total
         _ ≤ _ := (Finset.sum_le_sum child).trans (by
           rw [← Finset.mul_sum]
           exact mul_le_of_le_one_right (pow_pos pos _).le hm)
@@ -1677,8 +1685,8 @@ theorem labelBase_bounds (L : ℕ) :
     _ ≤ _ := (div_le_one (pow_pos tpos _)).mpr cover
 
 /-- Any base satisfying the finite Kraft inequality yields a uniform interval bound. -/
-theorem interval_of_mass (L a N : ℕ) {z : ℝ} (hz : 1<z) (hm : mass L z≤1) (hN : 1≤N) :
-    (count L a N:ℝ) ≤ z^(cost L+1) * (N:ℝ)^(Real.log z/Real.log 3) := by
+theorem interval_of_label_set (A : Finset ℕ) (D a N : ℕ) (cap : ∀ i ∈ A, cost i ≤ D) {z : ℝ} (hz : 1<z) (hm : (∑ i ∈ A, 1/z^(cost i))≤1) (hN : 1≤N) :
+    (countSet A a N:ℝ) ≤ z^(D+1) * (N:ℝ)^(Real.log z/Real.log 3) := by
   let α := Real.log z / Real.log 3
   have pos : 0<z := by linarith
   have ha : 0≤α := div_nonneg (Real.log_nonneg hz.le) (Real.log_nonneg (by norm_num))
@@ -1686,7 +1694,7 @@ theorem interval_of_mass (L a N : ℕ) {z : ℝ} (hz : 1<z) (hm : mass L z≤1) 
   obtain ⟨k,lo,hi⟩ := exists_nat_pow_near (by exact_mod_cast hN : (1:ℝ) ≤ N)
     (by norm_num : 1 < (3:ℝ))
   have hle : N≤3^(k+1) := by exact_mod_cast hi.le
-  have hsub : count L a N ≤ count L a (3^(k+1)) := by
+  have hsub : countSet A a N ≤ countSet A a (3^(k+1)) := by
     classical
     exact Finset.card_le_card (Finset.filter_subset_filter _ (Finset.Ioc_subset_Ioc
       (by rfl) (Nat.add_le_add_left hle _)))
@@ -1696,10 +1704,27 @@ theorem interval_of_mass (L a N : ℕ) {z : ℝ} (hz : 1<z) (hm : mass L z≤1) 
         Real.rpow_mul_natCast (by norm_num : (0:ℝ)≤3),root]
       _ ≤ _ := Real.rpow_le_rpow (by positivity) lo ha
   calc
-    _ ≤ ((cut L (k+1)).card:ℝ) := by exact_mod_cast hsub.trans (count_cut L a _)
-    _ ≤ _ := (cut_bound _ _ hz hm).trans (by
-      rw [show k+1+cost L=cost L+1+k by omega,pow_add]
+    _ ≤ ((cut A (k+1)).card:ℝ) := by exact_mod_cast hsub.trans (count_cut A a _)
+    _ ≤ _ := (cut_bound A D _ cap hz hm).trans (by
+      rw [show k+1+D=D+1+k by omega,pow_add]
       exact mul_le_mul_of_nonneg_left powle (pow_pos pos _).le)
+
+theorem interval_of_mass (L a N : ℕ) {z : ℝ} (hz : 1<z) (hm : mass L z≤1) (hN : 1≤N) :
+    (count L a N:ℝ) ≤ z^(cost L+1) * (N:ℝ)^(Real.log z/Real.log 3) := by
+  have cap (i : ℕ) (hi : i ∈ Finset.range (L+1)) : cost i ≤ cost L := by
+    have := Finset.mem_range.mp hi
+    dsimp [cost]; omega
+  have h := interval_of_label_set (Finset.range (L+1)) (cost L) a N cap hz hm hN
+  have eq : HasRestricted (Finset.range (L+1)) = HasChain L := by
+    funext x
+    simp only [HasRestricted, HasChain, Finset.mem_range, Nat.lt_succ_iff]
+  have same : countSet (Finset.range (L+1)) a N = count L a N := by
+    classical
+    apply congrArg Finset.card
+    ext y
+    simp only [Finset.mem_filter, eq]
+  rw [same] at h
+  exact h
 
 /-- Every finite label cap gives an explicit exponent strictly below the unrestricted Pell exponent. -/
 theorem bounded_label_interval (L a N : ℕ) (hN : 1≤N) :
@@ -1711,6 +1736,176 @@ theorem exponent_strict (L : ℕ) :
   apply div_lt_div_of_pos_right _ (Real.log_pos (by norm_num))
   exact Real.log_lt_log (zero_lt_one.trans (labelBase_bounds L).1) (labelBase_bounds L).2.1
 
+/-- Stopped prefixes beginning with different labels are disjoint. -/
+theorem pair_cut_card_succ {i : ℕ} (hi : 0 < i) (k : ℕ) :
+    (cut {0,i} (k+1)).card = (cut {0,i} k).card + (cut {0,i} (k+1-cost i)).card := by
+  rw [cut, Finset.biUnion_insert, Finset.singleton_biUnion]
+  simp only [show cost 0 = 1 from rfl, Nat.add_sub_cancel]
+  rw [Finset.card_union_of_disjoint]
+  · rw [Finset.card_image_of_injective _ List.cons_injective,
+      Finset.card_image_of_injective _ List.cons_injective]
+  · rw [Finset.disjoint_left]
+    intro w h0 h1
+    obtain ⟨v,_,rfl⟩ := Finset.mem_image.mp h0
+    obtain ⟨u,_,hu⟩ := Finset.mem_image.mp h1
+    have := (List.cons.inj hu).1
+    omega
+
+/-- Up to the cost of the longer label, the stopped words are the all-zero
+word and the words consisting of some zeros followed by the longer label. -/
+theorem pair_cut_card_short {i : ℕ} (hi : 0 < i) {k : ℕ} (hk : k ≤ cost i) :
+    (cut {0,i} k).card = k+1 := by
+  induction k with
+  | zero => simp [cut]
+  | succ k ih =>
+    rw [pair_cut_card_succ hi, Nat.sub_eq_zero_of_le hk, cut, Finset.card_singleton, ih (by omega)]
+
+/-- Every translated interval of length at most 3^k meets at most k+1 infinite
+starts on labels 0 and i when k does not exceed the cost of i. -/
+theorem sparse_pair_short_interval (i a N k : ℕ) (hi : 0 < i) (hlen : N ≤ 3^k)
+    (hk : k ≤ cost i) : countSet {0,i} a N ≤ k+1 := by
+  classical
+  have sub : countSet {0,i} a N ≤ countSet {0,i} a (3^k) :=
+    Finset.card_le_card (Finset.filter_subset_filter _ (Finset.Ioc_subset_Ioc
+      (by rfl) (Nat.add_le_add_left hlen a)))
+  exact (sub.trans (count_cut _ a k)).trans_eq (pair_cut_card_short hi hk)
+
+/-- A uniform ceiling-logarithm bound up to and including the first long-label scale. -/
+theorem sparse_pair_log_interval (i a N : ℕ) (hi : 0 < i) (hlen : N ≤ 3^(cost i)) :
+    countSet {0,i} a N ≤ Nat.clog 3 N + 1 :=
+  sparse_pair_short_interval i a N _ hi (Nat.le_pow_clog (by decide) N)
+    ((Nat.clog_le_iff_le_pow (by decide)).mpr hlen)
+
+private theorem large_pair_kraft {z : ℝ} (hz : 1<z) :
+    ∃ i₀ : ℕ, 0 < i₀ ∧ ∀ i ≥ i₀, 1/z + 1/z^(cost i) ≤ 1 := by
+  obtain ⟨m,hm⟩ := pow_unbounded_of_one_lt (1/(z-1)) hz
+  refine ⟨2*m+1, by omega, ?_⟩
+  intro i hi
+  have pos : 0<z := by linarith
+  have b := hm.le.trans (pow_le_pow_right₀ hz.le (by omega : m≤(i+1)/2))
+  have one := (div_le_iff₀ (by linarith : 0<z-1)).mp b
+  rw [cost,pow_succ]
+  field_simp [pos.ne', (pow_pos pos ((i+1)/2)).ne']
+  nlinarith
+
+private theorem linear_envelope {z : ℝ} (hz : 1<z) (k : ℕ) :
+    (k:ℝ)+1 ≤ z/(Real.exp 1 * Real.log z)*z^k := by
+  have zp : 0<z := zero_lt_one.trans hz
+  have lp := Real.log_pos hz
+  have expbound := Real.add_one_le_exp (((k:ℝ)+1)*Real.log z-1)
+  rw [Real.exp_sub,add_mul,Real.exp_add,Real.exp_nat_mul,Real.exp_log zp,one_mul,Real.exp_log zp] at expbound
+  have scaled := (le_div_iff₀ (Real.exp_pos 1)).mp expbound
+  rw [div_mul_eq_mul_div,le_div_iff₀ (mul_pos (Real.exp_pos 1) lp)]
+  linarith only [scaled]
+
+private theorem pair_cut {z : ℝ} (hz : 1<z) {i : ℕ} (hi : 0 < i)
+    (kraft : 1/z + 1/z^(cost i) ≤ 1) (k : ℕ) :
+    ((cut {0,i} k).card:ℝ) ≤ z/(Real.exp 1*Real.log z)*z^k := by
+  let D := cost i
+  let C := z/(Real.exp 1*Real.log z)
+  have zp : 0<z := zero_lt_one.trans hz
+  have cp : 0<C := div_pos zp (mul_pos (Real.exp_pos 1) (Real.log_pos hz))
+  let A : Finset ℕ := {0,i}
+  change ((cut A k).card:ℝ)≤C*z^k
+  induction k using Nat.strong_induction_on with
+  | h k ih =>
+    by_cases low : k≤D
+    · have le : ((cut A k).card:ℝ)≤(k:ℝ)+1 := by exact_mod_cast (pair_cut_card_short hi low).le
+      exact le.trans (linear_envelope hz k)
+    · obtain ⟨n,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k≠0)
+      have h1 := ih n (by omega)
+      have h2 := ih (n+1-D) (by dsimp [D,cost]; omega)
+      have step' : ((cut A (n+1)).card:ℝ)≤(cut A n).card+(cut A (n+1-D)).card := by exact_mod_cast (pair_cut_card_succ hi n).le
+      have f1 : C*z^n = C*z^(n+1)*(1/z) := by rw [pow_succ]; field_simp
+      have f2 : C*z^(n+1-D) = C*z^(n+1)*(1/z^D) := by
+        rw [show z^(n+1) = z^(n+1-D)*z^D by rw [←pow_add, Nat.sub_add_cancel (by omega)]]
+        field_simp
+      calc
+        _ ≤ _ := step'.trans (add_le_add h1 h2)
+        _ = C*z^(n+1)*(1/z+1/z^D) := by rw [mul_add,←f1,←f2]
+        _ ≤ _ := mul_le_of_le_one_right (mul_nonneg cp.le (pow_nonneg zp.le _)) kraft
+
+/-- An interval bound for two labels with a prefactor independent of the long
+label. Before its first complete long word, the prefix count grows only linearly. -/
+theorem sparse_pair_interval {z : ℝ} (hz : 1<z) {i : ℕ} (ipos : 0 < i)
+    (kraft : 1/z + 1/z^(cost i) ≤ 1) (a N : ℕ) (hN : 1≤N) :
+    (countSet {0,i} a N:ℝ) ≤ z^2/(Real.exp 1*Real.log z) * (N:ℝ)^(Real.log z/Real.log 3) := by
+  let α := Real.log z / Real.log 3
+  have zp := zero_lt_one.trans hz
+  have ap : 0≤α := div_nonneg (Real.log_nonneg hz.le) (Real.log_nonneg (by norm_num))
+  have root : (3:ℝ)^α=z := Real.rpow_logb (by norm_num) (by norm_num) zp
+  obtain ⟨k,lo,hi⟩ := exists_nat_pow_near (by exact_mod_cast hN : (1:ℝ)≤N) (by norm_num : (1:ℝ)<3)
+  have ns : N≤3^(k+1) := by exact_mod_cast hi.le
+  have sub : countSet {0,i} a N ≤ countSet {0,i} a (3^(k+1)) := by
+    classical
+    exact Finset.card_le_card (Finset.filter_subset_filter _ (Finset.Ioc_subset_Ioc
+      (by rfl) (Nat.add_le_add_left ns _)))
+  have bound : z^k≤(N:ℝ)^α := by
+    calc
+      _ = ((3:ℝ)^k)^α := by rw [←Real.rpow_natCast_mul (by norm_num : (0:ℝ)≤3),mul_comm,
+        Real.rpow_mul_natCast (by norm_num : (0:ℝ)≤3),root]
+      _ ≤ _ := Real.rpow_le_rpow (by positivity) lo ap
+  calc
+    _ ≤ ((cut {0,i} (k+1)).card:ℝ) := by exact_mod_cast sub.trans (count_cut {0,i} a (k+1))
+    _ ≤ _ := pair_cut hz ipos kraft _
+    _ = z^2/(Real.exp 1*Real.log z)*z^k := by rw [pow_succ]; ring
+    _ ≤ _ := mul_le_mul_of_nonneg_left bound (div_nonneg (sq_nonneg z) (mul_nonneg (Real.exp_pos 1).le (Real.log_nonneg hz.le)))
+
+/-- For every ε>0, one constant works for every sufficiently large second label and every
+shifted interval. The constant is (3^ε)^2/(e log(3^ε)). -/
+theorem sparse_pair_small_exponent {ε : ℝ} (positive : 0<ε) :
+    ∃ i₀ : ℕ, ∀ i ≥ i₀, ∀ a N : ℕ, 1≤N →
+      (countSet {0,i} a N : ℝ) ≤
+        ((3:ℝ)^ε)^2 / (Real.exp 1 * Real.log ((3:ℝ)^ε)) * (N:ℝ)^ε := by
+  let z : ℝ := 3^ε
+  have hz : 1<z := Real.one_lt_rpow (by norm_num) positive
+  obtain ⟨i₀,p,kraft⟩ := large_pair_kraft hz
+  refine ⟨i₀,?_⟩
+  intro i hi a N hN
+  have ex : Real.log z/Real.log 3=ε := by
+    rw [show z=(3:ℝ)^ε by rfl,Real.log_rpow (by norm_num),mul_div_cancel_right₀ _ (Real.log_pos (by norm_num)).ne']
+  simpa only [ex] using sparse_pair_interval hz (p.trans_le hi) (kraft i hi) a N hN
+
+/-- The same constant and exponent hold for every second label at least
+12499, including 12500. -/
+theorem sparse_pair_thousandth_uniform {i : ℕ} (large : 12499 ≤ i) (a N : ℕ) (hN : 1≤N) :
+    (countSet {0,i} a N:ℝ) ≤ 337*(N:ℝ)^((1:ℝ)/1000) := by
+  let z : ℝ := 913/912
+  have hz : 1<z := by norm_num [z]
+  have zp := zero_lt_one.trans hz
+  have initial : (913:ℝ)≤z^6251 := by
+    dsimp only [z]
+    rw [div_pow,le_div_iff₀ (pow_pos (by norm_num : (0:ℝ)<912) _)]
+    exact_mod_cast (by decide +kernel : 913*912^6251≤(913:ℕ)^6251)
+  have big := initial.trans (pow_le_pow_right₀ hz.le (show 6251 ≤ cost i by unfold cost; omega))
+  have kraft : 1/z+1/z^(cost i)≤1 := by
+    have inv := one_div_le_one_div_of_le (by norm_num : (0:ℝ)<913) big
+    calc
+      _ ≤ 1/z+1/913 := by linarith only [inv]
+      _ ≤ _ := by norm_num [z]
+  have power : z^1000≤3 := by
+    dsimp only [z]
+    rw [div_pow,div_le_iff₀ (pow_pos (by norm_num : (0:ℝ)<912) _)]
+    exact_mod_cast (by decide +kernel : (913:ℕ)^1000≤3*912^1000)
+  have logs := Real.log_le_log (pow_pos zp 1000) power
+  rw [Real.log_pow] at logs
+  have exponent : Real.log z/Real.log 3≤(1:ℝ)/1000 := by
+    apply (div_le_iff₀ (Real.log_pos (by norm_num : (1:ℝ)<3))).mpr
+    norm_num1 at logs
+    linarith
+  have lelog : (1/913:ℝ)≤Real.log z := by
+    calc
+      _ = 1-z⁻¹ := by norm_num [z]
+      _ ≤ _ := Real.one_sub_inv_le_log_of_pos zp
+  have ee : (2718/1000:ℝ)≤Real.exp 1 := by linarith only [Real.exp_one_gt_d9]
+  have denom := mul_le_mul ee lelog (by norm_num) (Real.exp_pos 1).le
+  have pref : z^2/(Real.exp 1*Real.log z)≤337 := by
+    apply (div_le_iff₀ (mul_pos (Real.exp_pos 1) (Real.log_pos hz))).mpr
+    exact (show z^2≤337*((2718/1000)*(1/913)) by norm_num [z]).trans (mul_le_mul_of_nonneg_left denom (by norm_num))
+  exact (sparse_pair_interval (i:=i) hz (by omega) kraft a N hN).trans
+    (mul_le_mul pref (Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast hN) exponent)
+      (by positivity) (by norm_num))
+
 end Bounded
 
 namespace Bounded
@@ -1718,36 +1913,31 @@ namespace Bounded
 open OMA.S_oeis_a309791
 
 open Classical in
-/-- The inverse s-powers of all possible infinite starts are summable for every s strictly
-above the logarithmic exponent of any admissible finite-alphabet base. -/
-theorem summable_of_mass (L : ℕ) {z s : ℝ} (hz : 1<z) (hm : mass L z≤1)
-    (hs : Real.log z/Real.log 3<s) :
-    Summable (fun x : ℕ => if HasChain L x then 1/(x:ℝ)^s else 0) := by
+/-- A uniform interval estimate with exponent α implies inverse-power summability above α. -/
+theorem summable_of_interval (P : ℕ → Prop) (hz0 : ¬ P 0) (B α : ℝ) (B0 : 0≤B) (a0 : 0≤α)
+    (bound : ∀ a N : ℕ, 1≤N → (((Finset.Ioc a (a+N)).filter P).card:ℝ) ≤ B*(N:ℝ)^α)
+    {s : ℝ} (hs : α<s) :
+    Summable (fun x : ℕ => if P x then 1/(x:ℝ)^s else 0) := by
   classical
-  let f (x : ℕ) : ℝ := if HasChain L x then 1/(x:ℝ)^s else 0
-  let B := z^(cost L+1)
+  let f (x : ℕ) : ℝ := if P x then 1/(x:ℝ)^s else 0
+  let z := (3:ℝ)^α
   let g := z/(3:ℝ)^s
-  let α := Real.log z/Real.log 3
-  have pos := zero_lt_one.trans hz
-  have a0 : 0≤α := div_nonneg (Real.log_nonneg hz.le) (Real.log_nonneg (by norm_num))
   have s0 : 0<s := a0.trans_lt hs
-  have r : (3:ℝ)^α=z := Real.rpow_logb (by norm_num) (by norm_num) pos
-  have g0 : 0≤g := by dsimp [g]; positivity
+  have r : (3:ℝ)^α=z := rfl
+  have g0 : 0≤g := by dsimp [g,z]; positivity
   have g1 : g<1 := by
     apply (div_lt_one (by positivity : 0<(3:ℝ)^s)).mpr
-    rw [← r]
     exact Real.rpow_lt_rpow_of_exponent_lt (by norm_num) hs
-  have B0 : 0≤B := (pow_pos pos _).le
   have swap (k : ℕ) (a : ℝ) : ((3:ℝ)^k)^a=((3:ℝ)^a)^k := by
     rw [← Real.rpow_natCast_mul (by norm_num : (0:ℝ)≤3),mul_comm,
       Real.rpow_mul_natCast (by norm_num : (0:ℝ)≤3)]
   have f0 (x : ℕ) : 0≤f x := by unfold f; split <;> positivity
   have shell (k a : ℕ) (ha : 3^k≤a) :
       ∑ x ∈ Finset.Ioc a (a+3^k), f x ≤ B*g^k := by
-    let A := (Finset.Ioc a (a+3^k)).filter (HasChain L)
-    have counts := interval_of_mass L a (3^k) hz hm (one_le_pow₀ (by decide : 1≤(3:ℕ)))
+    let A := (Finset.Ioc a (a+3^k)).filter P
+    have counts := bound a (3^k) (one_le_pow₀ (by decide : 1≤(3:ℕ)))
     push_cast at counts
-    change (count L a (3^k):ℝ) ≤ B*((3:ℝ)^k)^α at counts
+    change (A.card:ℝ) ≤ B*((3:ℝ)^k)^α at counts
     rw [swap,r] at counts
     calc
       _ = ∑ x ∈ A, 1/(x:ℝ)^s := (Finset.sum_filter ..).symm
@@ -1758,7 +1948,7 @@ theorem summable_of_mass (L : ℕ) {z s : ℝ} (hz : 1<z) (hm : mass L z≤1)
         rw [← swap]
         apply Real.rpow_le_rpow (by positivity) _ s0.le
         exact_mod_cast ha.trans (Finset.mem_Ioc.mp (Finset.mem_filter.mp hx).1).1.le
-      _ = (count L a (3^k):ℝ)/((3:ℝ)^s)^k := by simp [A,count,nsmul_eq_mul,div_eq_mul_inv]
+      _ = (A.card:ℝ)/((3:ℝ)^s)^k := by simp [nsmul_eq_mul,div_eq_mul_inv]
       _ ≤ (B*z^k)/((3:ℝ)^s)^k :=
         div_le_div_of_nonneg_right counts (by positivity)
       _ = _ := by dsimp [g]; rw [div_pow]; ring
@@ -1782,11 +1972,6 @@ theorem summable_of_mass (L : ℕ) {z s : ℝ} (hz : 1<z) (hm : mass L z≤1)
   obtain ⟨k,hk⟩ := pow_unbounded_of_one_lt n (by decide : 1<(3:ℕ))
   have sub : Finset.range n ⊆ Finset.Icc 0 (3^k) := fun x hx =>
     Finset.mem_Icc.mpr ⟨Nat.zero_le _,(Finset.mem_range.mp hx).le.trans hk.le⟩
-  have hz0 : ¬HasChain L 0 := by
-    rintro ⟨c,e,h⟩
-    obtain ⟨i,_,hm⟩ := h 0
-    rw [e] at hm
-    exact (Nat.lt_irrefl 0) hm.1
   calc
     _ ≤ ∑ x ∈ Finset.Icc 0 (3^k), f x := Finset.sum_le_sum_of_subset_of_nonneg sub (fun x _ _ => f0 x)
     _ = ∑ x ∈ Finset.Ioc 0 (3^k), f x := by
@@ -1795,6 +1980,38 @@ theorem summable_of_mass (L : ℕ) {z s : ℝ} (hz : 1<z) (hm : mass L z≤1)
     _ ≤ _ := (part k).trans (by
       gcongr
       exact series.sum_le_tsum _ (fun _ _ => by positivity))
+
+private theorem restricted_zero (labels : Finset ℕ) : ¬ HasRestricted labels 0 := by
+  rintro ⟨c,e,h⟩
+  obtain ⟨i,_,hm⟩ := h 0
+  rw [e] at hm
+  exact (Nat.lt_irrefl 0) hm.1
+
+open Classical in
+/-- For every second label at least 12499, the inverse s-powers of all infinite starts
+are summable for each s greater than 1/1000. -/
+theorem sparse_pair_thousandth_summable {i : ℕ} (hi : 12499 ≤ i) {s : ℝ} (hs : (1:ℝ)/1000<s) :
+    Summable (fun x : ℕ => if HasRestricted {0,i} x then 1/(x:ℝ)^s else 0) :=
+  summable_of_interval (HasRestricted {0,i}) (restricted_zero _) 337 _ (by norm_num) (by norm_num) (sparse_pair_thousandth_uniform hi) hs
+
+open Classical in
+/-- The inverse s-powers of all possible infinite starts are summable for every s strictly
+above the logarithmic exponent of any admissible finite-alphabet base. -/
+theorem summable_of_mass (L : ℕ) {z s : ℝ} (hz : 1<z) (hm : mass L z≤1)
+    (hs : Real.log z/Real.log 3<s) :
+    Summable (fun x : ℕ => if HasChain L x then 1/(x:ℝ)^s else 0) := by
+  classical
+  have eq : HasRestricted (Finset.range (L+1)) = HasChain L := by
+    funext x
+    simp only [HasRestricted, HasChain, Finset.mem_range, Nat.lt_succ_iff]
+  have cap (i : ℕ) (hi : i∈Finset.range (L+1)) : cost i≤cost L := by
+    have := Finset.mem_range.mp hi
+    dsimp [cost]; omega
+  have h := summable_of_interval (HasRestricted (Finset.range (L+1))) (restricted_zero _) (z^(cost L+1)) _
+    (pow_nonneg (zero_lt_one.trans hz).le _)
+    (div_nonneg (Real.log_nonneg hz.le) (Real.log_nonneg (by norm_num : (1:ℝ)≤3)))
+    (fun a N hN => interval_of_label_set _ _ a N cap hz hm hN) hs
+  simpa only [eq] using h
 
 /-- An injective hypothetical infinite chain with a fixed cap obeys the same
 inverse-power summability constraint for each s above its reduced threshold. -/
@@ -5929,6 +6146,521 @@ theorem word_count_tail_density (s : ℕ) (pos : 0<s) (t : ℕ) :
   exact at_least_switches_density s pos t
 
 end SwitchFrequency
+
+namespace Unbounded
+
+open OMA.S_oeis_a309791 OMA.TernaryChain OMA.TernaryChain.Bounded
+
+/-- An infinite path may use zero and may switch freely among all labels at least I. -/
+def S (I x : ℕ) : Prop := ∃ c : ℕ → ℕ, c 0 = x ∧
+  ∀ n, ∃ i, (i = 0 ∨ I ≤ i) ∧ MapsTo i (c n) (c (n+1))
+
+private theorem first_step {I x : ℕ} (h : S I x) :
+    ∃ i y, (i = 0 ∨ I ≤ i) ∧ MapsTo i x y ∧ S I y := by
+  obtain ⟨c, rfl, hc⟩ := h
+  obtain ⟨i, hi, hm⟩ := hc 0
+  exact ⟨i, c 1, hi, hm, fun n => c (n+1), rfl, fun n => hc (n+1)⟩
+
+noncomputable def residues (I k : ℕ) : Finset ℕ := by
+  classical exact (Finset.range (3^k)).filter (fun r => ∃ x, S I x ∧ x % 3^k = r)
+
+/-- Number of ternary residues that are actually attained by infinite starts. -/
+noncomputable def R (I k : ℕ) := (residues I k).card
+
+noncomputable def intervalCount (I a N : ℕ) : ℕ := by
+  classical exact ((Finset.Ioc a (a+N)).filter (S I)).card
+
+private theorem mem_residue {I k x : ℕ} (h : S I x) : x%3^k ∈ residues I k := by
+  classical
+  exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (Nat.mod_lt _ (by positivity)), x, h, rfl⟩
+
+theorem R_zero (I : ℕ) : R I 0 ≤ 1 := by
+  classical
+  have h := Finset.card_filter_le (Finset.range (3^0)) (fun r => ∃ x, S I x ∧ x % 3^0 = r)
+  simpa [R, residues] using h
+
+theorem interval_le_R (I a N k : ℕ) (hlen : N ≤ 3^k) : intervalCount I a N ≤ R I k := by
+  classical
+  apply Finset.card_le_card_of_injOn (fun x => x%3^k)
+  · intro x hx
+    exact mem_residue (Finset.mem_filter.mp hx).2
+  · intro x hx y hy eq
+    have h1 := Finset.mem_Ioc.mp (Finset.mem_filter.mp hx).1
+    have h2 := Finset.mem_Ioc.mp (Finset.mem_filter.mp hy).1
+    have h : x ≡ y [MOD 3^k] := eq
+    have shift := Nat.ModEq.sub_right (show a+1 ≤ x by omega) (show a+1 ≤ y by omega) h
+    have := shift.eq_of_lt_of_lt (by omega) (by omega)
+    omega
+
+private theorem row {i x y : ℕ} (h : MapsTo i x y) :
+    gain i*(8*x-3) = scale i*(8*y-3)+loss i := by
+  have w := word_identity (w := [i]) (x := x) (y := y) ⟨y,h,rfl⟩
+  simpa [totalGain,totalScale,totalLoss] using w
+
+private theorem gain_coprime (k i : ℕ) : (3^k).Coprime (gain i) :=
+  ((by decide : (3:ℕ).Coprime 2).pow_left _).pow_right _
+
+/-- With a fixed label, the surviving digits of the successor determine the
+starting residue, even when the interval is translated. -/
+private theorem row_mod {i k x y x' y' : ℕ} (hk : cost i ≤ k)
+    (h : MapsTo i x y) (h' : MapsTo i x' y')
+    (hy : y ≡ y' [MOD 3^(k-cost i)]) : x ≡ x' [MOD 3^k] := by
+  have yp := h.2.1
+  have yp' := h'.2.1
+  have y8 := Nat.ModEq.sub_right (show 3≤8*y by omega) (show 3≤8*y' by omega) (hy.mul_left 8)
+  have step := (y8.mul_left' (scale i)).add_right (loss i)
+  have eq : scale i * 3^(k-cost i) = 3^k := by
+    change 3^(cost i)*3^(k-cost i) = 3^k
+    rw [←pow_add, Nat.add_sub_of_le hk]
+  rw [eq, ←row h, ←row h'] at step
+  have sx := (Nat.ModEq.cancel_left_of_coprime (gain_coprime k i) step).add_right 3
+  have xp := h.1
+  have xp' := h'.1
+  rw [Nat.sub_add_cancel (by omega),Nat.sub_add_cancel (by omega)] at sx
+  exact Nat.ModEq.cancel_left_of_coprime ((by decide : (3:ℕ).Coprime 8).pow_left _) sx
+
+/-- All labels costing more digits than the depth force the same initial residue. -/
+private theorem long_row {i k x y : ℕ} (hk : k < cost i) (h : MapsTo i x y) :
+    8*x ≡ 3 [MOD 3^k] := by
+  have d1 : 3^k ∣ scale i := pow_dvd_pow _ (le_of_lt hk)
+  have d2 : 3^k ∣ loss i := pow_dvd_pow _ (show k ≤ (i+1)/2 by unfold cost at hk; omega)
+  have d : 3^k ∣ gain i*(8*x-3) := by rw [row h]; exact dvd_add (dvd_mul_of_dvd_left d1 _) d2
+  have e := (Nat.modEq_zero_iff_dvd.mpr ((gain_coprime k i).dvd_of_dvd_mul_left d)).add_right 3
+  have xp := h.1
+  simpa only [Nat.sub_add_cancel (show 3≤8*x by omega), Nat.zero_add] using e
+
+private noncomputable def rowSet (I k i : ℕ) : Finset ℕ := by
+  classical exact (Finset.range (3^k)).filter (fun r =>
+    ∃ y, S I y ∧ ∃ x, MapsTo i x y ∧ x%3^k = r)
+
+private theorem row_card (I k i : ℕ) (hi : cost i ≤ k) :
+    (rowSet I k i).card ≤ R I (k-cost i) := by
+  classical
+  let U := rowSet I k i
+  have witness (r : ℕ) (hr : r∈U) : ∃ y, S I y ∧ ∃ x, MapsTo i x y ∧ x%3^k = r :=
+    (Finset.mem_filter.mp hr).2
+  let f (r : ℕ) := if hr : r∈U then (witness r hr).choose % 3^(k-cost i) else 0
+  apply Finset.card_le_card_of_injOn f
+  · intro r hr
+    change r ∈ U at hr
+    change f r ∈ residues I (k-cost i)
+    simpa only [f,dif_pos hr] using mem_residue (k := k-cost i) (witness r hr).choose_spec.1
+  · intro r hr r' hr' eq
+    change r ∈ U at hr
+    change r' ∈ U at hr'
+    obtain ⟨x,hx,ex⟩ := (witness r hr).choose_spec.2
+    obtain ⟨x',hx',ex'⟩ := (witness r' hr').choose_spec.2
+    simp only [f, dif_pos hr, dif_pos hr'] at eq
+    rw [←ex, ←ex']
+    exact row_mod hi hx hx' eq
+
+private noncomputable def longSet (k : ℕ) : Finset ℕ := by
+  classical exact (Finset.range (3^k)).filter fun r => 8*r ≡ 3 [MOD 3^k]
+
+private theorem long_card (k : ℕ) : (longSet k).card ≤ 1 := by
+  apply Finset.card_le_one.mpr
+  intro r hr t ht
+  have a := Finset.mem_filter.mp hr
+  have b := Finset.mem_filter.mp ht
+  have e := Nat.ModEq.cancel_left_of_coprime ((by decide : (3:ℕ).Coprime 8).pow_left k)
+    (a.2.trans b.2.symm)
+  exact e.eq_of_lt_of_lt (Finset.mem_range.mp a.1) (Finset.mem_range.mp b.1)
+
+
+/-- At depth k+1 there is one possible overflow residue, the zero row,
+and at most two inverse rows for each remaining label cost. -/
+theorem R_step (I D k : ℕ) (cutoff : 2*D ≤ I+3) :
+    R I (k+1) ≤ 1 + R I k + ∑ d ∈ Finset.Icc D (k+1), 2 * R I (k+1-d) := by
+  classical
+  let piece (d : ℕ) := if d=0 then ∅ else
+    rowSet I (k+1) (2*d-3) ∪ rowSet I (k+1) (2*d-2)
+  have cap (d : ℕ) (hd : d ∈ Finset.Icc D (k+1)) :
+      (piece d).card ≤ 2 * R I (k+1-d) := by
+    by_cases hz : d=0
+    · simp [piece,hz]
+    · have de1 : cost (2*d-3)=d := by unfold cost; omega
+      have de2 : cost (2*d-2)=d := by unfold cost; omega
+      have dK := (Finset.mem_Icc.mp hd).2
+      have c1 := row_card I (k+1) (2*d-3) (by omega)
+      have c2 := row_card I (k+1) (2*d-2) (by omega)
+      rw [de1] at c1
+      rw [de2] at c2
+      simp only [piece, if_neg hz]
+      exact (Finset.card_union_le _ _).trans (by omega)
+  let B := (Finset.Icc D (k+1)).biUnion piece
+  have sub : residues I (k+1) ⊆ (longSet (k+1) ∪ rowSet I (k+1) 0) ∪ B := by
+    intro r hr
+    obtain ⟨hrange,x,hx,hex⟩ := Finset.mem_filter.mp hr
+    obtain ⟨i,y,hi,hm,ht⟩ := first_step hx
+    have rowin : r ∈ rowSet I (k+1) i := Finset.mem_filter.mpr ⟨hrange,y,ht,x,hm,hex⟩
+    by_cases hl : k+1 < cost i
+    · apply Finset.mem_union_left
+      apply Finset.mem_union_left
+      apply Finset.mem_filter.mpr
+      refine ⟨hrange,?_⟩
+      have e : r ≡ x [MOD 3^(k+1)] := hex ▸ Nat.mod_modEq x _
+      exact (e.mul_left 8).trans (long_row hl hm)
+    · rcases hi with rfl | high
+      · exact Finset.mem_union_left _ (Finset.mem_union_right _ rowin)
+      · have hd : cost i ∈ Finset.Icc D (k+1) :=
+          Finset.mem_Icc.mpr ⟨by unfold cost; omega, by omega⟩
+        have hp : 0 < cost i := by unfold cost; omega
+        have shapes : i=2*cost i-3 ∨ i=2*cost i-2 := by unfold cost; omega
+        apply Finset.mem_union_right
+        apply Finset.mem_biUnion.mpr
+        refine ⟨_,hd,?_⟩
+        simp only [piece,if_neg hp.ne',Finset.mem_union]
+        rcases shapes with a | b
+        · exact Or.inl (a ▸ rowin)
+        · exact Or.inr (b ▸ rowin)
+  have ctop := Finset.card_le_card sub
+  have c0 : (rowSet I (k+1) 0).card ≤ R I k := by
+    simpa only [show cost 0 = 1 from rfl, Nat.add_sub_cancel] using
+      row_card I (k+1) 0 (show cost 0 ≤ k+1 by change 1 ≤ k+1; omega)
+  have cb : B.card ≤ ∑ d ∈ Finset.Icc D (k+1), 2 * R I (k+1-d) :=
+    (Finset.card_biUnion_le ..).trans (Finset.sum_le_sum cap)
+  have cu := Finset.card_union_le (longSet (k+1) ∪ rowSet I (k+1) 0) B
+  have cu2 := Finset.card_union_le (longSet (k+1)) (rowSet I (k+1) 0)
+  have cl := long_card (k+1)
+  change (residues I (k+1)).card ≤ _
+  omega
+
+/-- Before a nonzero allowed label fits in the ternary depth, each new
+digit adds at most one starting residue. -/
+theorem R_short (I k : ℕ) (hk : 2*k ≤ I+1) : R I k ≤ k+1 := by
+  induction k with
+  | zero => exact R_zero I
+  | succ k ih =>
+    have step := R_step I (k+2) k (by omega)
+    rw [Finset.Icc_eq_empty_of_lt (show k+1 < k+2 by omega), Finset.sum_empty] at step
+    have prev := ih (by omega)
+    omega
+
+/-- The same bound holds in every translated interval of length at most 3^k. -/
+theorem interval_short (I a N k : ℕ) (hlen : N ≤ 3^k) (hk : 2*k ≤ I+1) :
+    intervalCount I a N ≤ k+1 :=
+  (interval_le_R I a N k hlen).trans (R_short I k hk)
+
+end Unbounded
+
+namespace Unbounded
+
+private theorem geometric_tail {q : ℝ} (q0 : 0≤q) (q1 : q<1) (D k : ℕ) :
+    ∑ d ∈ Finset.Icc D k, q^d ≤ q^D / (1-q) := by
+  rw [show Finset.Icc D k = Finset.Ico D (k+1) by ext; simp]
+  exact
+    (geom_sum_Ico_le_of_lt_one (m:=D) (n:=k+1) q0 q1)
+
+/-- The single unused residue at each depth can be absorbed in the slack of the geometric sum. -/
+theorem residue_envelope (R : ℕ → ℕ) (D : ℕ) (positive : 0<D) (initial : R 0≤1)
+    (step : ∀ k, R (k+1) ≤ 1 + R k + ∑ d ∈ Finset.Icc D (k+1), 2*R (k+1-d))
+    {z : ℝ} (hz : 1<z) (tail : 2*(z⁻¹)^D/(1-z⁻¹) ≤ (1-z⁻¹)/2) (k : ℕ) :
+    (R k:ℝ) ≤ (2/(1-z⁻¹))*z^k := by
+  let q := z⁻¹
+  let C := 2/(1-q)
+  have zp := zero_lt_one.trans hz
+  have qp : 0<q := inv_pos.mpr zp
+  have q1 : q<1 := inv_lt_one_of_one_lt₀ hz
+  have cp : 0<C := div_pos (by norm_num) (sub_pos.mpr q1)
+  have slack : C*((1-q)/2)=1 := by
+    dsimp [C]; field_simp [(sub_pos.mpr q1).ne']
+  change (R k:ℝ)≤C*z^k
+  induction k using Nat.strong_induction_on with
+  | h k ih =>
+    cases k with
+    | zero =>
+      rw [pow_zero,mul_one]
+      have t : (1:ℝ)≤C := (le_div_iff₀ (sub_pos.mpr q1)).mpr (by linarith)
+      exact (by exact_mod_cast initial : (R 0:ℝ)≤1).trans t
+    | succ n =>
+      let b := C*z^(n+1)
+      have bp : 0<b := mul_pos cp (pow_pos zp _)
+      have before : (R n:ℝ)≤b*q := by
+        have eq : C*z^n=b*q := by dsimp [b,q]; rw [pow_succ]; field_simp
+        exact (ih n (by omega)).trans_eq eq
+      have terms (d : ℕ) (hd : d∈Finset.Icc D (n+1)) :
+          (2:ℝ)*(R (n+1-d):ℝ) ≤ (2*b)*q^d := by
+        obtain ⟨lo,hi⟩ := Finset.mem_Icc.mp hd
+        have sub := ih (n+1-d) (by omega)
+        have e : z^(n+1-d)=z^(n+1)*q^d := by
+          rw [show z^(n+1)=z^(n+1-d)*z^d by rw [←pow_add,Nat.sub_add_cancel hi]]
+          dsimp [q]; rw [inv_pow]; field_simp
+        rw [e] at sub
+        dsimp only [b]
+        linarith only [sub]
+      have sums : (∑ d ∈ Finset.Icc D (n+1), (2:ℝ)*(R (n+1-d):ℝ)) ≤ (2*b)*(q^D/(1-q)) := (Finset.sum_le_sum terms).trans (by
+        rw [←Finset.mul_sum]
+        exact mul_le_mul_of_nonneg_left (geometric_tail qp.le q1 D (n+1)) (by positivity))
+      have sm : (2*b)*(q^D/(1-q)) ≤ b*((1-q)/2) := by
+        calc
+          _ = b*(2*q^D/(1-q)) := by ring
+          _ ≤ _ := mul_le_mul_of_nonneg_left tail bp.le
+      have one : 1≤b*((1-q)/2) := by
+        calc
+          _ = C*((1-q)/2) := slack.symm
+          _ ≤ _ := mul_le_mul_of_nonneg_right
+            (le_mul_of_one_le_right cp.le (one_le_pow₀ hz.le)) (by linarith)
+      have cast := (Nat.cast_le (α:=ℝ)).mpr (step n)
+      push_cast at cast
+      change (R (n+1):ℝ)≤b
+      nlinarith only [cast,before,sums.trans sm,one]
+
+/-- Every positive growth exponent has a finite cutoff with enough slack for unrestricted high labels. -/
+theorem exists_geometric_cutoff {z : ℝ} (hz : 1<z) :
+    ∃ D : ℕ, 0<D ∧ 2*(z⁻¹)^D/(1-z⁻¹) ≤ (1-z⁻¹)/2 := by
+  have zp := zero_lt_one.trans hz
+  have qp : 0<1-z⁻¹ := sub_pos.mpr (inv_lt_one_of_one_lt₀ hz)
+  obtain ⟨k,hk⟩ := pow_unbounded_of_one_lt (4/(1-z⁻¹)^2) hz
+  refine ⟨k+1,by omega,?_⟩
+  have le := hk.le.trans (pow_le_pow_right₀ hz.le (Nat.le_succ k))
+  rw [div_le_iff₀ (sq_pos_of_pos qp)] at le
+  rw [inv_pow,←div_eq_mul_inv,div_le_iff₀ qp,div_le_iff₀ (pow_pos zp _)]
+  change 4 ≤ z^(k+1)*(1-z⁻¹)^2 at le
+  linarith only [show 4 ≤ 2*((1-z⁻¹)/2*(1-z⁻¹)*z^(k+1)) from le.trans_eq (by ring)]
+
+end Unbounded
+
+namespace Unbounded
+
+/-- Parameters for the one-thousandth power bound with unrestricted switching
+between zero and every label at least 28000. -/
+theorem concrete_parameters :
+    let z : ℝ := 913/912
+    2*(z⁻¹)^14000/(1-z⁻¹) ≤ (1-z⁻¹)/2 ∧
+    z^1000 ≤ 3 ∧ (2/(1-z⁻¹))*z ≤ 1829 := by
+  let z : ℝ := 913/912
+  change 2*(z⁻¹)^14000/(1-z⁻¹) ≤ (1-z⁻¹)/2 ∧
+    z^1000 ≤ 3 ∧ (2/(1-z⁻¹))*z ≤ 1829
+  have h10 : 1.01101 ≤ z^10 ∧ z^10 ≤ 1.01102 := by norm_num [z]
+  have h100 : 1.1155 ≤ z^100 ∧ z^100 ≤ 1.1159 := by
+    rw [show (100 : ℕ) = 10*10 from rfl, pow_mul]
+    constructor
+    · calc (1.1155 : ℝ) ≤ 1.01101^10 := by norm_num
+           _ ≤ (z^10)^10 := by gcongr; exact h10.1
+    · calc (z^10)^10 ≤ (1.01102 : ℝ)^10 := by gcongr; exact h10.2
+           _ ≤ 1.1159 := by norm_num
+  have h1000 : 2.98 ≤ z^1000 ∧ z^1000 ≤ 3 := by
+    rw [show (1000 : ℕ) = 100*10 from rfl, pow_mul]
+    constructor
+    · calc (2.98 : ℝ) ≤ 1.1155^10 := by norm_num
+           _ ≤ (z^100)^10 := by gcongr; exact h100.1
+    · calc (z^100)^10 ≤ (1.1159 : ℝ)^10 := by gcongr; exact h100.2
+           _ ≤ 3 := by norm_num
+  have lower : 4*913^2 ≤ z^14000 := by
+    rw [show (14000 : ℕ) = 1000*14 from rfl, pow_mul]
+    calc (4*913^2 : ℝ) ≤ 2.98^14 := by norm_num
+         _ ≤ (z^1000)^14 := by gcongr; exact h1000.1
+  have tail : (z⁻¹)^14000 ≤ 1/(4*913^2) := by
+    rw [inv_pow, inv_eq_one_div]
+    exact one_div_le_one_div_of_le (by norm_num) lower
+  have gap : 1-z⁻¹ = 1/913 := by norm_num [z]
+  rw [gap]
+  refine ⟨?_,h1000.2,?_⟩
+  · calc 2*(z⁻¹)^14000/(1/913) ≤ 2*(1/(4*913^2))/(1/913) := by gcongr
+         _ ≤ (1/913)/2 := by norm_num
+  · norm_num [z]
+
+end Unbounded
+
+namespace Unbounded
+
+/-- A tail estimate for the allowed ternary costs controls infinite starts even when the
+chain switches between arbitrarily many different labels. -/
+theorem free_switch_interval (I D : ℕ) (cutoff : 2*D ≤ I+3) (positive : 0<D) {z : ℝ}
+    (hz : 1<z) (tail : 2*(z⁻¹)^D/(1-z⁻¹) ≤ (1-z⁻¹)/2) (a N : ℕ) (hN : 1≤N) :
+    (intervalCount I a N:ℝ) ≤ ((2/(1-z⁻¹))*z) * (N:ℝ)^(Real.log z/Real.log 3) := by
+  let α := Real.log z/Real.log 3
+  have zp := zero_lt_one.trans hz
+  have qp : 0<1-z⁻¹ := sub_pos.mpr (inv_lt_one_of_one_lt₀ hz)
+  have a0 : 0≤α := div_nonneg (Real.log_nonneg hz.le) (Real.log_nonneg (by norm_num))
+  have root : (3:ℝ)^α=z := Real.rpow_logb (by norm_num) (by norm_num) zp
+  obtain ⟨k,lo,hi⟩ := exists_nat_pow_near (by exact_mod_cast hN : (1:ℝ)≤N) (by norm_num : (1:ℝ)<3)
+  have cover : N≤3^(k+1) := by exact_mod_cast hi.le
+  have power : z^k≤(N:ℝ)^α := by
+    calc
+      _ = ((3:ℝ)^k)^α := by rw [←Real.rpow_natCast_mul (by norm_num : (0:ℝ)≤3),mul_comm,
+        Real.rpow_mul_natCast (by norm_num : (0:ℝ)≤3),root]
+      _ ≤ _ := Real.rpow_le_rpow (by positivity) lo a0
+  calc
+    _ ≤ (R I (k+1):ℝ) := by exact_mod_cast interval_le_R I a N (k+1) cover
+    _ ≤ _ := residue_envelope _ D positive (R_zero I) (fun t => R_step I D t cutoff) hz tail _
+    _ = ((2/(1-z⁻¹))*z)*z^k := by rw [pow_succ]; ring
+    _ ≤ _ := mul_le_mul_of_nonneg_left power (mul_nonneg (div_nonneg (by norm_num) qp.le) zp.le)
+
+/-- For every positive exponent there is one threshold and one constant for all intervals.
+Nonzero labels along a single path may be arbitrarily large and may change on every step. -/
+theorem free_switch_small_exponent {ε : ℝ} (ep : 0<ε) :
+    ∃ I : ℕ, ∃ C : ℝ, 0<C ∧ ∀ a N : ℕ, 1≤N → (intervalCount I a N:ℝ) ≤ C*(N:ℝ)^ε := by
+  let z := (3:ℝ)^ε
+  have hz : 1<z := Real.one_lt_rpow (by norm_num) ep
+  obtain ⟨D,pos,tail⟩ := exists_geometric_cutoff hz
+  have ex : Real.log z/Real.log 3=ε := by
+    rw [show z=(3:ℝ)^ε by rfl,Real.log_rpow (by norm_num),mul_div_cancel_right₀ _ (Real.log_pos (by norm_num)).ne']
+  refine ⟨2*D,(2/(1-z⁻¹))*z,mul_pos (div_pos (by norm_num) (sub_pos.mpr (inv_lt_one_of_one_lt₀ hz))) (zero_lt_one.trans hz),?_⟩
+  intro a N hN
+  simpa only [ex] using free_switch_interval (2*D) D (by omega) pos hz tail a N hN
+
+end Unbounded
+
+namespace Unbounded
+
+/-- In an arbitrary interval of N positive starts, at most 1829 times the thousandth root
+of N sustain a chain using zero and freely chosen labels at least 28000. -/
+theorem free_switch_thousandth (a N : ℕ) (hN : 1 ≤ N) :
+    (intervalCount 28000 a N:ℝ) ≤ 1829*(N:ℝ)^((1:ℝ)/1000) := by
+  let z : ℝ := 913/912
+  have hz : 1<z := by norm_num [z]
+  obtain ⟨tail,power,pref⟩ := concrete_parameters
+  have logs := Real.log_le_log (pow_pos (zero_lt_one.trans hz) 1000) power
+  rw [Real.log_pow] at logs
+  have exp : Real.log z/Real.log 3 ≤ (1:ℝ)/1000 := by
+    apply (div_le_iff₀ (Real.log_pos (by norm_num : (1:ℝ)<3))).mpr
+    norm_num1 at logs
+    linarith
+  exact (free_switch_interval 28000 14000 (by decide) (by decide) hz tail a N hN).trans
+    (mul_le_mul pref (Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast hN) exp)
+      (by positivity) (by norm_num))
+
+open Classical in
+/-- For the same infinite alphabet, the inverse s-powers of its infinite starts are summable for s>1/1000. -/
+theorem free_switch_thousandth_summable {s : ℝ} (hs : (1:ℝ)/1000 < s) :
+    Summable (fun x : ℕ => if S 28000 x then 1/(x:ℝ)^s else 0) := by
+  have none : ¬ S 28000 0 := by
+    rintro ⟨c,e,h⟩
+    obtain ⟨i,_,hm⟩ := h 0
+    rw [e] at hm
+    exact (Nat.lt_irrefl 0) hm.1
+  exact Bounded.summable_of_interval (S 28000) none 1829 _ (by norm_num) (by norm_num)
+    free_switch_thousandth hs
+
+/-- If an injective trajectory eventually avoids each bounded set of nonzero labels,
+the inverse s-powers of its states are summable for every s>0. -/
+theorem escaping_labels_summable {c labels : ℕ → ℕ} (inj : Function.Injective c)
+    (walk : ∀ n, OMA.S_oeis_a309791.MapsTo (labels n) (c n) (c (n+1)))
+    (escapes : ∀ I : ℕ, ∃ K : ℕ, ∀ n ≥ K, labels n=0 ∨ I≤labels n)
+    {s : ℝ} (pos : 0<s) : Summable (fun n : ℕ => 1/(c n:ℝ)^s) := by
+  classical
+  obtain ⟨I,C,cp,bound⟩ := free_switch_small_exponent (half_pos pos)
+  have none : ¬ S I 0 := by
+    rintro ⟨v,e,h⟩
+    obtain ⟨i,_,hm⟩ := h 0
+    rw [e] at hm
+    exact (Nat.lt_irrefl 0) hm.1
+  have series := Bounded.summable_of_interval (S I) none C (s/2) cp.le (half_pos pos).le
+    bound (half_lt_self pos)
+  obtain ⟨K,late⟩ := escapes I
+  have mem (n : ℕ) : S I (c (n+K)) := by
+    refine ⟨fun j => c (n+K+j),by simp,?_⟩
+    intro j
+    exact ⟨labels (n+K+j),late _ (by omega),by simpa only [Nat.add_assoc] using walk (n+K+j)⟩
+  have mono : Function.Injective (fun n : ℕ => c (n+K)) := by
+    intro n m e
+    exact Nat.add_right_cancel (inj e)
+  have tail := series.comp_injective mono
+  apply (summable_nat_add_iff K).mp
+  simpa only [Function.comp_def, if_pos (mem _)] using tail
+
+end Unbounded
+
+namespace Bounded
+
+open scoped Classical
+
+/-- Starts may choose different second labels, each fixed along its own path. -/
+noncomputable def shiftedPairUnion (I a N : ℕ) : ℕ :=
+  ((Finset.Ioc a (a+N)).filter (fun x => ∃ i ≥ I, HasRestricted {0,i} x)).card
+
+theorem shifted_pair_union_small_exponent {ε : ℝ} (ep : 0<ε) :
+    ∃ I : ℕ, ∃ C : ℝ, 0<C ∧ ∀ a N : ℕ, 1≤N → (shiftedPairUnion I a N:ℝ) ≤ C*(N:ℝ)^ε := by
+  obtain ⟨I,C,cp,bound⟩ := Unbounded.free_switch_small_exponent ep
+  refine ⟨I,C,cp,?_⟩
+  intro a N pos
+  apply le_trans _ (bound a N pos)
+  exact_mod_cast (show shiftedPairUnion I a N ≤ Unbounded.intervalCount I a N by
+    apply Finset.card_le_card
+    intro x hx
+    obtain ⟨mem,i,hi,c,eq,walk⟩ := Finset.mem_filter.mp hx
+    refine Finset.mem_filter.mpr ⟨mem,c,eq,?_⟩
+    intro j
+    obtain ⟨b,h,map⟩ := walk j
+    refine ⟨b,?_,map⟩
+    rcases Finset.mem_insert.mp h with z|t
+    · exact Or.inl z
+    · exact Or.inr ((Finset.mem_singleton.mp t).symm ▸ hi))
+
+private theorem lower_labels_and_tail (i₀ top a N : ℕ) :
+    shiftedPairUnion i₀ a N ≤ shiftedPairUnion top a N+
+      ∑ i∈Finset.Ico i₀ top, countSet {0,i} a N := by
+  classical
+  let A := Finset.Ico i₀ top
+  let starts := fun i : ℕ => (Finset.Ioc a (a+N)).filter (HasRestricted {0,i})
+  let tail := (Finset.Ioc a (a+N)).filter (fun x => ∃ i ≥ top, HasRestricted {0,i} x)
+  have sub : ((Finset.Ioc a (a+N)).filter (fun x => ∃ i ≥ i₀, HasRestricted {0,i} x)) ⊆
+      tail ∪ A.biUnion starts := by
+    intro x h
+    obtain ⟨mem,i,lo,run⟩ := Finset.mem_filter.mp h
+    by_cases hi : i<top
+    · exact Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨i,Finset.mem_Ico.mpr ⟨lo,hi⟩,Finset.mem_filter.mpr ⟨mem,run⟩⟩)
+    · exact Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨mem,i,by omega,run⟩)
+  exact (Finset.card_le_card sub).trans ((Finset.card_union_le ..).trans (Nat.add_le_add_left (Finset.card_biUnion_le) _))
+
+/-- An exponent bound uniform for every one of the retained labels is also
+an exponent bound for their translated union. -/
+theorem pair_union_of_label_bounds {i₀ : ℕ} {ε A : ℝ} (ep : 0<ε) (ap : 0<A)
+    (each : ∀ i ≥ i₀, ∀ a N : ℕ, 1≤N → (countSet {0,i} a N:ℝ)≤A*(N:ℝ)^ε) :
+    ∃ C : ℝ, 0<C ∧ ∀ a N : ℕ, 1≤N → (shiftedPairUnion i₀ a N:ℝ)≤C*(N:ℝ)^ε := by
+  obtain ⟨top,K,kp,bound⟩ := shifted_pair_union_small_exponent ep
+  let T := Finset.Ico i₀ top
+  refine ⟨K+T.card*A,by positivity,?_⟩
+  intro a N pos
+  let r := (N:ℝ)^ε
+  calc
+    _ ≤ (shiftedPairUnion top a N:ℝ)+∑ i∈T,(countSet {0,i} a N:ℝ) := by
+      exact_mod_cast lower_labels_and_tail i₀ top a N
+    _ ≤ K*r+∑ _i∈T,A*r := add_le_add (bound a N pos) (Finset.sum_le_sum
+      (fun i hi => each i (Finset.mem_Ico.mp hi).1 a N pos))
+    _ = _ := by simp; ring
+
+/-- The union over every second label at or above the prescribed threshold
+achieves the same Kraft exponent as the pair at that threshold. -/
+theorem pair_union_kraft {i₀ : ℕ} (positive : 0 < i₀) {z : ℝ} (hz : 1<z)
+    (kraft : 1/z + 1/z^(cost i₀) ≤ 1) :
+    ∃ C : ℝ, 0<C ∧ ∀ a N : ℕ, 1≤N →
+      (shiftedPairUnion i₀ a N:ℝ)≤C*(N:ℝ)^(Real.log z/Real.log 3) := by
+  have zp := zero_lt_one.trans hz
+  have ep := div_pos (Real.log_pos hz) (Real.log_pos (by norm_num : (1:ℝ)<3))
+  have cp := div_pos (sq_pos_of_pos zp) (mul_pos (Real.exp_pos 1) (Real.log_pos hz))
+  apply pair_union_of_label_bounds ep cp
+  intro i hi a N hn
+  have monot : cost i₀ ≤ cost i := by unfold cost; omega
+  have iv := one_div_le_one_div_of_le (pow_pos zp (cost i₀)) (pow_le_pow_right₀ hz.le monot)
+  exact sparse_pair_interval hz (positive.trans_le hi) (by linarith only [kraft,iv]) a N hn
+
+/-- One uniform thousandth-power bound for the whole union, with an explicit
+lower cutoff on its second label. -/
+theorem pair_union_thousandth :
+    ∃ C : ℝ, 0<C ∧ ∀ a N : ℕ, 1≤N →
+      (shiftedPairUnion 12499 a N:ℝ)≤C*(N:ℝ)^((1:ℝ)/1000) :=
+  pair_union_of_label_bounds (by norm_num) (by norm_num : (0:ℝ)<337)
+    (fun _ h => sparse_pair_thousandth_uniform h)
+
+/-- Across all positive possible second labels, the exponent for translated
+intervals is at most the logarithm base three of the golden ratio. -/
+theorem pair_union_golden_ratio :
+    ∃ C : ℝ, 0<C ∧ ∀ a N : ℕ, 1≤N →
+      (shiftedPairUnion 1 a N:ℝ)≤C*(N:ℝ)^(Real.log ((1+Real.sqrt 5)/2)/Real.log 3) := by
+  let z := (1+Real.sqrt 5)/2
+  have root := Real.sq_sqrt (by norm_num : (0:ℝ)≤5)
+  have pos := Real.sqrt_nonneg (5:ℝ)
+  have hz : 1<z := by dsimp [z]; nlinarith
+  have sq : z^2=z+1 := by dsimp [z]; nlinarith
+  apply pair_union_kraft (i₀:=1) (by decide) hz
+  change 1/z+1/z^2≤1
+  have zp := zero_lt_one.trans hz
+  field_simp [zp.ne']
+  nlinarith only [sq]
+
+end Bounded
 
 end OMA.TernaryChain
 open OMA.TernaryChain in
