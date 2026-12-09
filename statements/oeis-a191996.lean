@@ -18,15 +18,15 @@ Hardy-Littlewood constant for the polynomials x and x + 2 (twin primes), citing 
 namespace OMA.S_oeis_a191996
 
 /-- The `j`th prime, with the OEIS indexing `p(1) = 2`. -/
-noncomputable def prime (j : ℕ) : ℕ :=
+noncomputable def primeNth (j : ℕ) : ℕ :=
   Nat.nth Nat.Prime (j - 1)
 
 /-- The rational partial product `r(n) = 2 * product_{j=2..n} (1 - 1/(p(j)-1)^2)`, in exact arithmetic. -/
 noncomputable def partialProduct (n : ℕ) : ℚ :=
-  2 * ∏ j ∈ Finset.Icc 2 n, (1 - (1 / ((prime j : ℚ) - 1)) ^ 2)
+  2 * ∏ j ∈ Finset.Icc 2 n, (1 - (1 / ((primeNth j : ℚ) - 1)) ^ 2)
 
 /-- A191996(n): the numerator of the reduced rational `r(n)`. -/
-noncomputable def a (n : ℕ) : ℤ :=
+noncomputable def seqA (n : ℕ) : ℤ :=
   (partialProduct n).num
 
 /-- The limiting Hardy-Littlewood constant `2 * product_{p > 2} (1 - 1/(p-1)^2)`. -/
@@ -38,7 +38,7 @@ noncomputable def twinPrimeConstant : ℝ :=
 /-- The source's data (first 19 terms) and its assertion that `r(n)` tends to the constant. -/
 theorem main :
     (∀ n : ℕ, 1 ≤ n → n ≤ 19 →
-      a n = ([2, 3, 45, 175, 693, 11011, 2807805, 302307005, 402243205, 714186915,
+      seqA n = ([2, 3, 45, 175, 693, 11011, 2807805, 302307005, 402243205, 714186915,
         42803602439, 11086133031701, 5908908905896633, 1488200914442251997,
         3041106216468949733, 16213234917387714257, 21611220383343195817,
         77778782159652161745383, 67745319261057032880228593] : List ℤ).getD (n - 1) 0) ∧
