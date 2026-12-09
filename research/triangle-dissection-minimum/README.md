@@ -36,6 +36,8 @@ Counting edges shared in full gives `6k + 12 ≤ n` for arbitrary positive real 
 
 On an integral triangular-lattice board, the minimum order of a perfect dissection with exactly two tiles left out of full-edge pairs is **20**. A side-65 example uses upright tiles of sides 32 and 33 and nine pairs from Zbigniew Moroń’s 32-by-33 squared rectangle. The nine pairs have side lengths 1, 4, 7, 8, 9, 10, 14, 15 and 18. [Illustrated proof and construction](TwoUnmatchedMinimum.md) · [Minimum-order theorem](NineteenTileSixfold.lean) · [Certified construction](NinePairConstruction.lean) · [Moroń’s 1925 paper, Figure 2](https://sbc.org.pl/Content/24643/PDF/24643.pdf#page=49)
 
+On an integral triangular-lattice board with exactly two unpaired triangles, if either misses every outer corner, the minimum is **38 tiles**. Both remaining parallelograms then have positive area, and each requires at least nine pairs. A side-3169 board attains the bound with two scaled copies of Moroń’s nine-square rectangle, one rotated. Its unpaired triangles have sides 2113 and 1056. [Illustrated proof](TwoUnpairedCornerMinimum.md) · [Exact minimum](SharpUnpairedCornerMinimum.lean) · [38-tile construction](DoubleMoronConstruction.lean)
+
 ## Reproduce the check
 
 Install the Elan toolchain manager and run these commands from the directory containing `lakefile.toml`. The toolchain file selects Lean 4.33.1. Lake uses the dependency revisions recorded in `lake-manifest.json`. [Elan installation](https://lean-lang.org/install/)

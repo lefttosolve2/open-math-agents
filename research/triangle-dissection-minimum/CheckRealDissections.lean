@@ -1,3 +1,4 @@
+import SharpUnpairedCornerMinimum
 import NineteenTileSixfold
 import AlternatingShellSpectrum
 import AlternatingShellDensity
@@ -337,3 +338,18 @@ import TileCountProgressions
 #print axioms TriLower.least_two_unmatched_order
 #print axioms TriLower.nineteen_le_of_sixfold
 #print axioms TriLower.HasManySixfoldVertices.nineteen_le
+
+#print axioms TriLower.TwoUnmatched.FullPairing.left_profile_exact
+#print axioms TriLower.TwoUnmatched.FullPairing.eighteen_le_of_two_chambers
+#print axioms TriLower.TwoUnmatched.touchesOuterCorner_iff_vertex
+#print axioms TriLower.TwoUnmatched.FullPairing.outer_corners_of_lt_eighteen
+#print axioms TriLower.TwoUnmatched.FullPairing.eighteen_le_of_noncorner
+#print axioms TriLower.TwoUnmatched.FullPairing.touching
+#print axioms TriLower.TwoUnmatched.thirty_eight_le_of_noncorner
+#print axioms TriLower.TwoUnmatched.DoubleMoron.certified
+#print axioms TriLower.TwoUnmatched.DoubleMoron.pairing
+#print axioms TriLower.TwoUnmatched.DoubleMoron.touching_pair_count
+#print axioms TriLower.TwoUnmatched.DoubleMoron.positive_chambers
+#print axioms TriLower.TwoUnmatched.DoubleMoron.sharp_witness
+#print axioms TriLower.TwoUnmatched.DoubleMoron.unpaired_witness
+#print axioms TriLower.TwoUnmatched.least_noncorner_unpaired_order

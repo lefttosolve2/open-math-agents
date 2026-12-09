@@ -4,12 +4,18 @@ import RectangleRowCounting
 namespace TriLower.TwoUnmatched
 open Fig8 TriLower.LatticeTable TriLower.SquareProfile
 
+/-- The rhombi lying in the x-coordinate chamber of the normalized table. -/
+noncomputable def FullPairing.leftPairs {n : ℕ} {T : Fin n → Tile} {a b : Fin n}
+    {ι : Type*} [Fintype ι] (P : FullPairing T a b ι) : Finset ι := by
+  classical
+  exact Finset.univ.filter P.left
+
 /-- A positive residual chamber has an integer squared-rectangle profile. Every
 edge is one matched pair and its width differs from the unmatched height. -/
-theorem FullPairing.left_profile {D n : ℕ} {T : Fin n → Tile} {a b : Fin n}
+theorem FullPairing.left_profile_exact {D n : ℕ} {T : Fin n → Tile} {a b : Fin n}
     {ι : Type*} [Fintype ι] (P : FullPairing T a b ι) (C : CertifiedTable D T)
     (nf : Normalized D (T a) (T b)) (pa : 0<(T a).d) (pb : 0<(T b).d) (width_pos : 0<(T b).a) :
-    ∃ S : Finset Edge, Profile S (T b).d.toNat (T b).a.toNat ∧ S.card≤Fintype.card ι ∧
+    ∃ S : Finset Edge, Profile S (T b).d.toNat (T b).a.toNat ∧ S.card = P.leftPairs.card ∧
       ∀ e∈S, width e≠(T b).d.toNat := by
   classical
   let F := Finset.univ.filter P.left
@@ -74,12 +80,22 @@ theorem FullPairing.left_profile {D n : ℕ} {T : Fin n → Tile} {a b : Fin n}
       fun k hk => P.row_unique C nx ny nw ((identity k hk.1 c r).mpr hk.2) hit⟩
   have result := rectangle_profile F x y s (H:=(T b).d.toNat) (W:=(T b).a.toNat)
     (by omega) (by omega) fit unique cells
-  refine ⟨_,result.1,result.2.trans_le (Finset.card_le_univ _),?_⟩
+  refine ⟨_,result.1,result.2,?_⟩
   intro e he eq
   obtain ⟨j,jF,rfl⟩ := Finset.mem_image.mp he
   simp only [width,Nat.add_sub_cancel_left] at eq
   have ca := nonneg j
   apply C.unique _ _ (P.unmatched j).2
   omega
+
+/-- A positive residual chamber has an integer squared-rectangle profile. Every
+edge is one matched pair and its width differs from the unmatched height. -/
+theorem FullPairing.left_profile {D n : ℕ} {T : Fin n → Tile} {a b : Fin n}
+    {ι : Type*} [Fintype ι] (P : FullPairing T a b ι) (C : CertifiedTable D T)
+    (nf : Normalized D (T a) (T b)) (pa : 0<(T a).d) (pb : 0<(T b).d) (width_pos : 0<(T b).a) :
+    ∃ S : Finset Edge, Profile S (T b).d.toNat (T b).a.toNat ∧ S.card≤Fintype.card ι ∧
+      ∀ e∈S, width e≠(T b).d.toNat := by
+  obtain ⟨S,pr,eq,proper⟩ := P.left_profile_exact C nf pa pb width_pos
+  exact ⟨S,pr,eq.trans_le (Finset.card_le_univ _),proper⟩
 
 end TriLower.TwoUnmatched
