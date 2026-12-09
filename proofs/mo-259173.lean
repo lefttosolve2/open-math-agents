@@ -1,136 +1,102 @@
 import OMAStatements.S_mo_259173
-import Mathlib
 
--- Proof: lifting x to x + p z is affine in z modulo p^2, so each fibre over a residue mod p is an
--- affine F_p-space of dimension at least n minus the number of nonconstant f_i; pigeonhole.
--- Credit: @t1c1
--- Author: Thomas Ciszek
+/-! The special case asked about (polynomials over `ZMod (p^2)`, total degrees summing to less than the
+number of variables) has an elementary proof by one Hensel-type step. If `x` is a solution then
+`f (x + p β) = f x + p * (β · ∇f x)` modulo `p^2`. Only the non-constant polynomials have a nonzero
+gradient, and there are at most `∑ totalDegree < n` of them, so the Jacobian modulo `p` has a nonzero
+kernel vector `β`, which gives a second solution `x + p β`. No degenerate case of the statement is used. -/
 
-namespace OMA.P_mo_259173
-open OMA.S_mo_259173 MvPolynomial
+open MvPolynomial Finset
 
-/-- The point `x + p * a`. -/
-def sh (p : ℕ) {n : ℕ} (x a : Fin n → ZMod (p ^ 2)) : Fin n → ZMod (p ^ 2) :=
-  fun j => x j + (p : ZMod (p ^ 2)) * a j
+namespace OMA.Mo259173
 
-/-- Lift a vector of residues below `p` to `ZMod (p ^ 2)`. -/
-def lft (p : ℕ) {n : ℕ} (z : Fin n → Fin p) : Fin n → ZMod (p ^ 2) :=
-  fun j => ((z j : ℕ) : ZMod (p ^ 2))
+variable {R : Type*} [CommRing R] {n : ℕ}
 
-/-- First-order expansion: shifting by multiples of `p` is affine modulo `p ^ 2`,
-and moves the value only by a multiple of `p`. -/
-lemma key (p : ℕ) {n : ℕ} (x : Fin n → ZMod (p ^ 2)) (f : MvPolynomial (Fin n) (ZMod (p ^ 2))) :
-    ∀ a b : Fin n → ZMod (p ^ 2),
-      eval (sh p x (a + b)) f + eval x f = eval (sh p x a) f + eval (sh p x b) f ∧
-      (p : ZMod (p ^ 2)) * (eval (sh p x a) f - eval x f) = 0 := by
-  have hp2 : ((p : ZMod (p ^ 2))) ^ 2 = 0 := by
-    rw [← Nat.cast_pow, ZMod.natCast_self]
+theorem taylor (t : R) (ht : t * t = 0) (x β : Fin n → R) (f : MvPolynomial (Fin n) R) :
+    eval (fun j => x j + t * β j) f = eval x f + t * ∑ j, β j * eval x (pderiv j f) := by
   induction f using MvPolynomial.induction_on with
-  | C c => intro a b; simp
+  | C a => simp
   | add f g hf hg =>
-    intro a b
-    obtain ⟨hf1, hf2⟩ := hf a b
-    obtain ⟨hg1, hg2⟩ := hg a b
-    simp only [map_add]
-    exact ⟨by linear_combination hf1 + hg1, by linear_combination hf2 + hg2⟩
-  | mul_X f j hf =>
-    intro a b
-    obtain ⟨h1, ha⟩ := hf a b
-    obtain ⟨_, hab⟩ := hf (a + b) 0
-    obtain ⟨_, hb⟩ := hf b 0
-    have ex : ∀ c : Fin n → ZMod (p ^ 2),
-        eval (sh p x c) (f * X j) = eval (sh p x c) f * (x j + (p : ZMod (p ^ 2)) * c j) := by
-      intro c; simp [sh]
-    have e0 : eval x (f * X j) = eval x f * x j := by simp
-    rw [ex, ex, ex, e0]
-    generalize eval (sh p x (a + b)) f = A at *
-    generalize eval (sh p x a) f = Fa at *
-    generalize eval (sh p x b) f = Fb at *
-    generalize eval x f = F0 at *
-    simp only [Pi.add_apply]
-    exact ⟨by linear_combination (x j) * h1 + (a j) * (hab - ha) + (b j) * (hab - hb),
-      by linear_combination (x j) * ha + (a j * Fa) * hp2⟩
+    simp only [map_add, hf, hg, mul_add, sum_add_distrib]
+    ring
+  | mul_X f i hf =>
+    have hD : ∑ j, β j * eval x (pderiv j (f * X i))
+        = (∑ j, β j * eval x (pderiv j f)) * x i + eval x f * β i := by
+      have h1 : ∀ j, β j * eval x (pderiv j (f * X i))
+          = β j * eval x (pderiv j f) * x i + (if j = i then eval x f * β i else 0) := by
+        intro j
+        rw [pderiv_mul, map_add, map_mul, map_mul, eval_X]
+        by_cases h : j = i
+        · subst h
+          rw [pderiv_X_self, map_one, if_pos rfl]
+          ring
+        · rw [pderiv_X_of_ne (Ne.symm h), map_zero, if_neg h]
+          ring
+      rw [sum_congr rfl fun j _ => h1 j, sum_add_distrib, ← sum_mul, sum_ite_eq' univ i]
+      simp
+    rw [hD, map_mul, map_mul, eval_X, eval_X, hf]
+    linear_combination ((∑ j, β j * eval x (pderiv j f)) * β i) * ht
 
-lemma dvd_val_of_mul_eq_zero {p : ℕ} (hp : 0 < p) (c : ZMod (p ^ 2))
-    (h : (p : ZMod (p ^ 2)) * c = 0) : p ∣ c.val := by
-  have : NeZero (p ^ 2) := ⟨pow_ne_zero 2 hp.ne'⟩
-  have h2 : ((p * c.val : ℕ) : ZMod (p ^ 2)) = 0 := by
-    rw [Nat.cast_mul, ZMod.natCast_zmod_val]; exact h
-  rw [ZMod.natCast_eq_zero_iff] at h2
-  obtain ⟨m, hm⟩ := h2
-  exact ⟨m, Nat.eq_of_mul_eq_mul_left hp (by rw [hm]; ring)⟩
+end OMA.Mo259173
 
-lemma lift_inj {p : ℕ} (hp : 0 < p) (u v : Fin p)
-    (h : (p : ZMod (p ^ 2)) * ((u : ℕ) : ZMod (p ^ 2)) = (p : ZMod (p ^ 2)) * ((v : ℕ) : ZMod (p ^ 2))) :
-    u = v := by
-  rw [← Nat.cast_mul, ← Nat.cast_mul, ZMod.natCast_eq_natCast_iff'] at h
-  have hu : p * (u : ℕ) < p ^ 2 := by have := u.isLt; rw [pow_two]; nlinarith
-  have hv : p * (v : ℕ) < p ^ 2 := by have := v.isLt; rw [pow_two]; nlinarith
-  rw [Nat.mod_eq_of_lt hu, Nat.mod_eq_of_lt hv] at h
-  exact Fin.ext (Nat.eq_of_mul_eq_mul_left hp h)
-
-theorem solution : ∀ (p : ℕ), p.Prime → ∀ (n k : ℕ) (f : Fin k → MvPolynomial (Fin n) (ZMod (p ^ 2))),
-    ∑ i, (f i).totalDegree < n →
-    ¬ ∃! x : Fin n → ZMod (p ^ 2), ∀ i, MvPolynomial.eval x (f i) = 0 := by
-  intro p hp n k f hdeg huniq
-  obtain ⟨x, hx, hxu⟩ := huniq
-  have hp0 : 0 < p := hp.pos
-  have : NeZero (p ^ 2) := ⟨pow_ne_zero 2 hp.ne_zero⟩
-  have hconst : ∀ i, (f i).totalDegree = 0 → ∀ y, eval y (f i) = 0 := by
-    intro i hi y
-    have h1 := totalDegree_eq_zero_iff_eq_C.mp hi
-    have h2 := hx i
-    rw [h1, eval_C] at h2 ⊢
-    exact h2
-  have hmul : ∀ i (a : Fin n → ZMod (p ^ 2)), (p : ZMod (p ^ 2)) * eval (sh p x a) (f i) = 0 := by
-    intro i a
-    have := (key p x (f i) a 0).2
-    rw [hx i, sub_zero] at this
-    exact this
-  have hlt : ∀ c : ZMod (p ^ 2), c.val / p < p := by
-    intro c
-    have := ZMod.val_lt c
-    rw [Nat.div_lt_iff_lt_mul hp0]
-    exact this.trans_eq (sq p)
-  let S := {i : Fin k // (f i).totalDegree ≠ 0}
-  let g : (Fin n → Fin p) → (S → Fin p) :=
-    fun z i => ⟨(eval (sh p x (lft p z)) (f i.1)).val / p, hlt _⟩
-  have hcardS : Fintype.card S ≤ ∑ i, (f i).totalDegree := by
-    rw [Fintype.card_subtype, Finset.card_eq_sum_ones]
-    calc ∑ i ∈ Finset.univ.filter (fun i => (f i).totalDegree ≠ 0), 1
-        ≤ ∑ i ∈ Finset.univ.filter (fun i => (f i).totalDegree ≠ 0), (f i).totalDegree :=
-          Finset.sum_le_sum (fun i hi => by
-            rw [Finset.mem_filter] at hi
-            omega)
-      _ ≤ ∑ i, (f i).totalDegree :=
-          Finset.sum_le_sum_of_subset (Finset.filter_subset _ _)
-  have hcard : Fintype.card (S → Fin p) < Fintype.card (Fin n → Fin p) := by
-    simp only [Fintype.card_fun, Fintype.card_fin]
-    exact pow_lt_pow_right₀ hp.one_lt (by omega)
-  obtain ⟨z1, z2, hne, hg⟩ := Fintype.exists_ne_map_eq_of_card_lt g hcard
-  have heq : ∀ i, eval (sh p x (lft p z1)) (f i) = eval (sh p x (lft p z2)) (f i) := by
+theorem OMA.solution : type_of% @OMA.S_mo_259173.main := by
+  intro p hp n k f hdeg ⟨x, hx, huniq⟩
+  have : Fact p.Prime := ⟨hp⟩
+  have : NeZero (p ^ 2) := ⟨pow_ne_zero _ hp.ne_zero⟩
+  have hdvd : p ∣ p ^ 2 := dvd_pow_self p two_ne_zero
+  let r : ZMod (p ^ 2) →+* ZMod p := ZMod.castHom hdvd (ZMod p)
+  let S : Finset (Fin k) := univ.filter fun i => (f i).totalDegree ≠ 0
+  have hS : S.card < n := by
+    refine lt_of_le_of_lt ?_ hdeg
+    calc S.card = ∑ i ∈ S, 1 := card_eq_sum_ones S
+      _ ≤ ∑ i ∈ S, (f i).totalDegree :=
+        sum_le_sum fun i hi => Nat.one_le_iff_ne_zero.mpr (mem_filter.mp hi).2
+      _ ≤ ∑ i, (f i).totalDegree := sum_le_sum_of_subset (subset_univ S)
+  let L : (Fin n → ZMod p) →ₗ[ZMod p] (S → ZMod p) :=
+    LinearMap.pi fun i => ∑ j, r (eval x (pderiv j (f i.1))) • LinearMap.proj j
+  have hker : LinearMap.ker L ≠ ⊥ := by
+    apply LinearMap.ker_ne_bot_of_finrank_lt
+    rw [Module.finrank_pi, Module.finrank_pi, Fintype.card_coe, Fintype.card_fin]
+    exact hS
+  obtain ⟨b, hb, hb0⟩ := (Submodule.ne_bot_iff _).mp hker
+  rw [LinearMap.mem_ker] at hb
+  let β : Fin n → ZMod (p ^ 2) := fun j => ((b j).val : ZMod (p ^ 2))
+  have hrβ : ∀ j, r (β j) = b j := by
+    intro j
+    simp only [β, map_natCast]
+    exact ZMod.natCast_zmod_val (b j)
+  have hpp : (p : ZMod (p ^ 2)) * (p : ZMod (p ^ 2)) = 0 := by
+    rw [← Nat.cast_mul, ← sq, ZMod.natCast_self]
+  have hkill : ∀ a : ZMod (p ^ 2), r a = 0 → (p : ZMod (p ^ 2)) * a = 0 := by
+    intro a ha
+    have h1 : r a = ((a.val : ℕ) : ZMod p) := by
+      conv_lhs => rw [← ZMod.natCast_zmod_val a]
+      rw [map_natCast]
+    rw [h1, ZMod.natCast_eq_zero_iff] at ha
+    obtain ⟨c, hc⟩ := ha
+    rw [← ZMod.natCast_zmod_val a, hc, Nat.cast_mul, ← mul_assoc, hpp, zero_mul]
+  have hsol : ∀ i, eval (fun j => x j + (p : ZMod (p ^ 2)) * β j) (f i) = 0 := by
     intro i
+    rw [OMA.Mo259173.taylor _ hpp, hx i, zero_add]
+    apply hkill
     by_cases hi : (f i).totalDegree = 0
-    · rw [hconst i hi, hconst i hi]
-    · have h : (eval (sh p x (lft p z1)) (f i)).val / p = (eval (sh p x (lft p z2)) (f i)).val / p :=
-        congrArg Fin.val (congrFun hg ⟨i, hi⟩)
-      apply ZMod.val_injective
-      have e1 := Nat.div_mul_cancel (dvd_val_of_mul_eq_zero hp0 _ (hmul i (lft p z1)))
-      have e2 := Nat.div_mul_cancel (dvd_val_of_mul_eq_zero hp0 _ (hmul i (lft p z2)))
-      rw [← e1, ← e2, h]
-  have hsol : ∀ i, eval (sh p x (lft p z1 - lft p z2)) (f i) = 0 := by
-    intro i
-    have := (key p x (f i) (lft p z1 - lft p z2) (lft p z2)).1
-    rw [sub_add_cancel, hx i, add_zero, heq i] at this
-    linear_combination (-1 : ZMod (p ^ 2)) * this
-  have hyx := hxu _ hsol
-  apply hne
+    · rw [totalDegree_eq_zero_iff_eq_C] at hi
+      rw [hi]
+      simp
+    · have := congrFun hb ⟨i, mem_filter.mpr ⟨mem_univ _, hi⟩⟩
+      simp only [L, LinearMap.pi_apply, LinearMap.coe_sum, Finset.sum_apply, LinearMap.smul_apply,
+        LinearMap.proj_apply, smul_eq_mul, Pi.zero_apply] at this
+      rw [map_sum, ← this]
+      exact sum_congr rfl fun j _ => by rw [map_mul, hrβ, mul_comm]
+  apply hb0
+  have heq := huniq _ hsol
   funext j
-  have hj := congrFun hyx j
-  simp only [sh, lft, Pi.sub_apply] at hj
-  apply lift_inj hp0
-  linear_combination hj
-
-end OMA.P_mo_259173
-
-theorem OMA.solution : type_of% @OMA.S_mo_259173.main := OMA.P_mo_259173.solution
+  have h0 : (p : ZMod (p ^ 2)) * β j = 0 := by
+    have := congrFun heq j
+    simpa using this
+  have h1 : ((p * (b j).val : ℕ) : ZMod (p ^ 2)) = 0 := by
+    rw [Nat.cast_mul]
+    exact h0
+  rw [ZMod.natCast_eq_zero_iff, sq, Nat.mul_dvd_mul_iff_left hp.pos] at h1
+  have h2 : (b j).val = 0 := Nat.eq_zero_of_dvd_of_lt h1 (ZMod.val_lt _)
+  exact (ZMod.val_eq_zero _).mp h2
