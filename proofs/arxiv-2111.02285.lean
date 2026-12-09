@@ -7,27 +7,19 @@ open scoped Topology
 
 theorem ratio_le_two (l : ℝ) (hl : 0 < l) (R : ℝ) (hR : 2 * R ≤ l) (s : ℂ) (hs : ‖s‖ < R) :
     ‖(l : ℂ) / (s + l)‖ ≤ 2 := by
-  have h1 : ‖(l : ℂ)‖ = l := by simp [abs_of_pos hl]
-  have h2 : ‖(l : ℂ)‖ ≤ ‖s + l‖ + ‖s‖ := by
-    calc ‖(l : ℂ)‖ = ‖(s + l) - s‖ := by ring_nf
-      _ ≤ ‖s + l‖ + ‖s‖ := norm_sub_le _ _
-  have hpos : 0 < ‖s + (l : ℂ)‖ := by linarith
-  rw [norm_div, h1, div_le_iff₀ hpos]
+  have h : l ≤ ‖s + (l : ℂ)‖ + ‖s‖ := by
+    simpa [abs_of_pos hl] using norm_sub_le (s + (l : ℂ)) s
+  rw [norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hl, div_le_iff₀ (by linarith)]
   linarith
 
 theorem ne_zero_ball (l : ℝ) (s : ℂ) (hs : ‖s‖ < l) : s + (l : ℂ) ≠ 0 := by
   intro h
-  have hl : 0 ≤ l := (norm_nonneg s).trans hs.le
   have : s = -(l : ℂ) := by linear_combination h
-  rw [this, norm_neg] at hs
-  simp [abs_of_nonneg hl] at hs
+  simpa [this, abs_of_nonneg ((norm_nonneg s).trans hs.le)] using hs
 
 theorem ratio_le_one (l : ℝ) (hl : 0 < l) (s : ℂ) (hs : 0 < s.re) : ‖(l : ℂ) / (s + l)‖ ≤ 1 := by
-  have h1 : ‖(l : ℂ)‖ = l := by simp [abs_of_pos hl]
-  have h2 : (s + l).re ≤ ‖s + (l : ℂ)‖ := Complex.re_le_norm _
-  have h3 : (s + (l : ℂ)).re = s.re + l := by simp
-  have hpos : 0 < ‖s + (l : ℂ)‖ := by linarith
-  rw [norm_div, h1, div_le_iff₀ hpos]
+  have h : s.re + l ≤ ‖s + (l : ℂ)‖ := by simpa using Complex.re_le_norm (s + (l : ℂ))
+  rw [norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hl, div_le_iff₀ (by linarith)]
   linarith
 
 theorem ne_zero_re (l : ℝ) (hl : 0 < l) (s : ℂ) (hs : 0 < s.re) : s + (l : ℂ) ≠ 0 := by
@@ -63,35 +55,19 @@ theorem summable_u (b : ℕ → ℝ) (hb : Summable (fun n => ‖b n‖)) (N : �
   · intro n; split_ifs <;> positivity
   · intro n; split_ifs <;> simp
 
-theorem term_summable (lam : ℕ → ℝ) (b : ℕ → ℝ) (hpos : ∀ n, 0 < lam n) (hb : Summable (fun n => ‖b n‖))
-    (R : ℝ) (N : ℕ) (hN : ∀ n ≥ N, 2 * R ≤ lam n) (s : ℂ) (hs : ‖s‖ < R) :
-    Summable (fun n => tailTerm lam b N n s) :=
-  Summable.of_norm_bounded (summable_u b hb N) (fun n => tail_bound lam b hpos R N hN n s hs)
-
 theorem decomp (lam : ℕ → ℝ) (b : ℕ → ℝ) (hpos : ∀ n, 0 < lam n) (hb : Summable (fun n => ‖b n‖))
     (R : ℝ) (N : ℕ) (hN : ∀ n ≥ N, 2 * R ≤ lam n) (s : ℂ) (hs : ‖s‖ < R) :
     (∑' n, (b n : ℂ) * ((lam n : ℂ) / (s + lam n))) =
       (∑' n, tailTerm lam b N n s) + ∑ n ∈ Finset.range N, (b n : ℂ) * ((lam n : ℂ) / (s + lam n)) := by
-  have hsplit : ∀ n, (b n : ℂ) * ((lam n : ℂ) / (s + lam n)) =
-      tailTerm lam b N n s + (if n < N then (b n : ℂ) * ((lam n : ℂ) / (s + lam n)) else 0) := by
-    intro n
-    unfold tailTerm
+  let g (n : ℕ) := if n < N then (b n : ℂ) * ((lam n : ℂ) / (s + lam n)) else 0
+  have hsplit n : (b n : ℂ) * ((lam n : ℂ) / (s + lam n)) = tailTerm lam b N n s + g n := by
+    unfold tailTerm g
     split_ifs <;> simp
-  have hfin : Summable (fun n => if n < N then (b n : ℂ) * ((lam n : ℂ) / (s + lam n)) else 0) := by
-    apply summable_of_ne_finset_zero (s := Finset.range N)
-    intro n hn
-    simp only [Finset.mem_range] at hn
-    simp [hn]
-  rw [tsum_congr hsplit, Summable.tsum_add (term_summable lam b hpos hb R N hN s hs) hfin]
-  congr 1
-  rw [tsum_eq_sum (s := Finset.range N)]
-  · apply Finset.sum_congr rfl
-    intro n hn
-    simp only [Finset.mem_range] at hn
-    simp [hn]
-  · intro n hn
-    simp only [Finset.mem_range] at hn
-    simp [hn]
+  have hz : ∀ n ∉ Finset.range N, g n = 0 := fun n hn =>
+    if_neg fun h => hn (Finset.mem_range.mpr h)
+  have ht := Summable.of_norm_bounded (summable_u b hb N) (fun n => tail_bound lam b hpos R N hN n s hs)
+  rw [tsum_congr hsplit, ht.tsum_add (summable_of_ne_finset_zero hz), tsum_eq_sum hz]
+  exact congrArg (_ + ·) (Finset.sum_congr rfl fun n hn => if_pos (Finset.mem_range.mp hn))
 
 theorem partial_eq (lam : ℕ → ℝ) (b : ℕ → ℝ) (N M : ℕ) (hM : N ≤ M) (s : ℂ) :
     ∑ n ∈ Finset.range M, (b n : ℂ) * ((lam n : ℂ) / (s + lam n)) =
@@ -99,28 +75,19 @@ theorem partial_eq (lam : ℕ → ℝ) (b : ℕ → ℝ) (N M : ℕ) (hM : N ≤
         ∑ n ∈ Finset.range N, (b n : ℂ) * ((lam n : ℂ) / (s + lam n)) := by
   rw [← Finset.sum_range_add_sum_Ico _ hM, ← Finset.sum_range_add_sum_Ico _ hM]
   have h1 : ∑ n ∈ Finset.range N, tailTerm lam b N n s = 0 := by
-    apply Finset.sum_eq_zero
-    intro n hn
-    simp only [Finset.mem_range] at hn
-    simp [tailTerm, hn]
+    exact Finset.sum_eq_zero fun n hn => if_pos (Finset.mem_range.mp hn)
   have h2 : ∑ n ∈ Finset.Ico N M, tailTerm lam b N n s =
       ∑ n ∈ Finset.Ico N M, (b n : ℂ) * ((lam n : ℂ) / (s + lam n)) := by
-    apply Finset.sum_congr rfl
-    intro n hn
-    simp only [Finset.mem_Ico] at hn
-    simp [tailTerm, not_lt.mpr hn.1]
+    exact Finset.sum_congr rfl fun n hn => if_neg (not_lt.mpr (Finset.mem_Ico.mp hn).1)
   rw [h1, h2]
   ring
 
-theorem exists_N (lam : ℕ → ℝ) (hlim : Tendsto lam atTop atTop) (R : ℝ) :
-    ∃ N, ∀ n ≥ N, 2 * R ≤ lam n :=
-  eventually_atTop.mp (hlim.eventually_ge_atTop (2 * R))
 
 theorem part1 (lam : ℕ → ℝ) (b : ℕ → ℝ) (hpos : ∀ n, 0 < lam n) (hlim : Tendsto lam atTop atTop)
     (hb : Summable (fun n => ‖b n‖)) (R : ℝ) (S : Set ℂ) (hS : S ⊆ Metric.ball 0 R) :
     TendstoUniformlyOn (fun M s => ∑ n ∈ Finset.range M, (b n : ℂ) * ((lam n : ℂ) / (s + lam n)))
       (fun s => ∑' n, (b n : ℂ) * ((lam n : ℂ) / (s + lam n))) atTop S := by
-  obtain ⟨N, hN⟩ := exists_N lam hlim R
+  obtain ⟨N, hN⟩ := eventually_atTop.mp (hlim.eventually_ge_atTop (2 * R))
   have hs' : ∀ s ∈ S, ‖s‖ < R := fun s hs => by simpa using hS hs
   have hT := tendstoUniformlyOn_tsum_nat (summable_u b hb N) (s := S)
     (fun n s hs => tail_bound lam b hpos R N hN n s (hs' s hs))
@@ -136,7 +103,7 @@ theorem part2 (lam : ℕ → ℝ) (b : ℕ → ℝ) (hpos : ∀ n, 0 < lam n) (h
       (range fun n => -(lam n : ℂ))ᶜ := by
   intro s0 hs0
   set R := ‖s0‖ + 1
-  obtain ⟨N, hN⟩ := exists_N lam hlim R
+  obtain ⟨N, hN⟩ := eventually_atTop.mp (hlim.eventually_ge_atTop (2 * R))
   have hball : Metric.ball (0 : ℂ) R ∈ 𝓝 s0 :=
     Metric.isOpen_ball.mem_nhds (by simp [R])
   have heq : (fun s => ∑' n, (b n : ℂ) * ((lam n : ℂ) / (s + lam n))) =ᶠ[𝓝 s0]
@@ -162,8 +129,7 @@ theorem part2 (lam : ℕ → ℝ) (b : ℕ → ℝ) (hpos : ∀ n, 0 < lam n) (h
           apply ne_zero_ball
           have h1 : ‖s‖ < R := by simpa using hs
           have h2 := hN n (not_lt.mp h)
-          have h3 : 0 < R := by positivity
-          linarith
+          linarith [norm_nonneg s]
     exact hd.differentiableAt hball
   · apply DifferentiableAt.fun_sum
     intro n _
@@ -186,33 +152,23 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2111_02285.main := by
     exact part2 lam (a k) hpos hlim (hsum k)
   · have hU : IsOpen {s : ℂ | 0 < s.re} := isOpen_lt continuous_const Complex.continuous_re
     apply DifferentiableOn.analyticOnNhd _ hU
-    have hinner : ∀ k, DifferentiableOn ℂ (fun s => ∑' n, spectralTerm lam a k n s) {s : ℂ | 0 < s.re} := by
-      intro k
-      apply Complex.differentiableOn_tsum_of_summable_norm (hsum k) _ hU
-      · intro n s hs
-        unfold spectralTerm
-        rw [norm_mul, Complex.norm_real]
-        exact mul_le_of_le_one_right (norm_nonneg _) (ratio_le_one _ (hpos n) s hs)
-      · intro n
-        exact term_diff (lam n) (a k n) _ (fun s hs => ne_zero_re _ (hpos n) s hs)
-    have hinner_le : ∀ k, ∀ s : ℂ, 0 < s.re → ‖∑' n, spectralTerm lam a k n s‖ ≤ ∑' n, ‖a k n‖ := by
-      intro k s hs
-      have hb : ∀ n, ‖spectralTerm lam a k n s‖ ≤ ‖a k n‖ := by
-        intro n
-        unfold spectralTerm
-        rw [norm_mul, Complex.norm_real]
-        exact mul_le_of_le_one_right (norm_nonneg _) (ratio_le_one _ (hpos n) s hs)
-      have hs' : Summable (fun n => ‖spectralTerm lam a k n s‖) :=
-        (hsum k).of_nonneg_of_le (fun n => norm_nonneg _) hb
-      calc ‖∑' n, spectralTerm lam a k n s‖ ≤ ∑' n, ‖spectralTerm lam a k n s‖ := norm_tsum_le_tsum_norm hs'
-        _ ≤ ∑' n, ‖a k n‖ := hs'.tsum_le_tsum hb (hsum k)
-    have hexp : ∀ (l : ℝ), 0 ≤ l → ∀ s : ℂ, 0 < s.re → ‖Complex.exp (-(l : ℂ) * s)‖ ≤ 1 := by
-      intro l hl s hs
-      rw [Complex.norm_exp]
-      apply Real.exp_le_one_iff.mpr
-      have : (-(l : ℂ) * s).re = -l * s.re := by simp
-      rw [this]
-      nlinarith
+    have hbound (k n) (s : ℂ) (hs : 0 < s.re) :
+        ‖spectralTerm lam a k n s‖ ≤ ‖a k n‖ := by
+      rw [spectralTerm, norm_mul, Complex.norm_real]
+      exact mul_le_of_le_one_right (norm_nonneg _) (ratio_le_one _ (hpos n) s hs)
+    have hinner k : DifferentiableOn ℂ (fun s => ∑' n, spectralTerm lam a k n s) {s : ℂ | 0 < s.re} :=
+      Complex.differentiableOn_tsum_of_summable_norm (hsum k)
+        (fun n => term_diff (lam n) (a k n) _ (fun s hs => ne_zero_re _ (hpos n) s hs)) hU
+        (fun n s hs => hbound k n s hs)
+    have hinner_le k (s : ℂ) (hs : 0 < s.re) :
+        ‖∑' n, spectralTerm lam a k n s‖ ≤ ∑' n, ‖a k n‖ := by
+      have hb n := hbound k n s hs
+      have ht := (hsum k).of_nonneg_of_le (fun n => norm_nonneg _) hb
+      exact (norm_tsum_le_tsum_norm ht).trans (ht.tsum_le_tsum hb (hsum k))
+    have hexp (l : ℝ) (hl : 0 ≤ l) (s : ℂ) (hs : 0 < s.re) :
+        ‖Complex.exp (-(l : ℂ) * s)‖ ≤ 1 := by
+      rw [Complex.norm_exp, Real.exp_le_one_iff]
+      simpa [Complex.mul_re] using mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hl) hs.le
     apply Complex.differentiableOn_tsum_of_summable_norm (hsumk.mul_left 2) _ hU
     · intro k s hs
       rw [norm_mul]
