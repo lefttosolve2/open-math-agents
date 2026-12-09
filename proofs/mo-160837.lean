@@ -1,18 +1,10 @@
 import OMAStatements.S_mo_160837
 import Mathlib
 
-namespace OMA.P160837
-
 open OMA.S_mo_160837
 open MeasureTheory
 
-
-theorem main : ∀ (μ : Measure (ℝ × ℝ)) [IsFiniteMeasure μ] (n : ℕ) (a : Fin n → ℝ × ℝ)
-    (r : ℝ), (∀ᵐ x ∂μ, ∃ i, dist x (a i) < r) →
-    (∀ i, 0 ≤ weight μ a r i) ∧ (∑ i, weight μ a r i) = μ.real Set.univ ∧
-    ∀ (g : ℝ × ℝ → ℝ) (L : ℝ), 0 ≤ L → Integrable g μ →
-      (∀ᵐ x ∂μ, ∀ i, |g x - g (a i)| ≤ L * dist x (a i)) →
-      |(∫ x, g x ∂μ) - ∑ i, weight μ a r i * g (a i)| ≤ L * r * μ.real Set.univ := by
+theorem OMA.solution : type_of% @OMA.S_mo_160837.main := by
   intro μ _ n a r cover
   have pos (x i) : 0 ≤ tent r x (a i) := le_max_left _ _
   have leSum (x i) : tent r x (a i) ≤ ∑ j, tent r x (a j) :=
@@ -62,7 +54,3 @@ theorem main : ∀ (μ : Measure (ℝ × ℝ)) [IsFiniteMeasure μ] (n : ℕ) (a
       · exact mul_le_mul_of_nonneg_left ((hxg i).trans (mul_le_mul_of_nonneg_left h.le hL)) (hn _ _)
       · simp [shape, tent, max_eq_left (sub_nonpos.mpr (le_of_not_gt h))]
     _ = L*r := by rw [← Finset.sum_mul, hx, one_mul]
-
-end OMA.P160837
-
-theorem OMA.solution : type_of% @OMA.S_mo_160837.main := OMA.P160837.main
