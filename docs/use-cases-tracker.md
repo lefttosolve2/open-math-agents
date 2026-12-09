@@ -4,8 +4,8 @@ Status of the “Use cases if solved” block. Date of this table: 2026-12-08. P
 
 | Problem id | Title | Page | Status | Cards | Hero | Sources audited | Date | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| NavierStokes.navier_stokes_existence_and_smoothness_R3 | Navier–Stokes existence and smoothness | /p/NavierStokes.navier_stokes_existence_and_smoothness_R3 | done | 3 | ~50% | yes | 2026-12-08 | Audit: dropped the unsourced “map of where the model breaks down.” Blowup claim now matches Fefferman: the velocity becomes unbounded. |
-| ComplexityTheory.P_ne_NP | P ≠ NP | /p/ComplexityTheory.P_ne_NP | done | 3 | 200 digits | yes | 2026-12-08 | Hero is Cook’s 200-digit example, not the RSA modulus. |
+| NavierStokes.navier_stokes_existence_and_smoothness_R3 | Navier–Stokes existence and smoothness | /p/NavierStokes.navier_stokes_existence_and_smoothness_R3 | done | 3 | unbounded | yes | 2026-12-09 | Hero is Fefferman’s blow-up alternative. The 50% and 650-year figures are labeled as quantities a proof does not deliver. |
+| ComplexityTheory.P_ne_NP | P ≠ NP | /p/ComplexityTheory.P_ne_NP | done | 3 | outside P | yes | 2026-12-09 | Lead is P ≠ NP and the 300 NP-complete problems. The 200-digit scenario is marked as the other direction. |
 | ERH.extended_riemann_hypothesis | Extended Riemann hypothesis | /p/ERH.extended_riemann_hypothesis | done | 2 | 2 (log n)² | yes | 2026-12-08 | Miller test under Bach’s bound. No third card. |
 | wpc-yang-mills-existence-and-mass-gap | Yang–Mills existence and mass gap | /p/wpc-yang-mills-existence-and-mass-gap | done | 1 | the strong force | yes | 2026-12-08 | Proton, neutron, and lifetime cards removed: a proof would not change those measurements. |
 | WeierstrassCurve.Affine.Rat.strongBSD | Strong BSD over the rationals | /p/WeierstrassCurve.Affine.Rat.strongBSD | done | 1 | number theory | yes | 2026-12-08 | Only the congruent-number consequence. No ECC claim. |
@@ -24,10 +24,10 @@ Status of the “Use cases if solved” block. Date of this table: 2026-12-08. P
 | wpc-graph-isomorphism-in-p | Is graph isomorphism in P? | /p/wpc-graph-isomorphism-in-p | done | 1 | quasipolynomial | yes | 2026-12-08 | Babai: quasipolynomial, a proof of membership in P would improve that. No chemical-database quote in the paper. |
 | wp-sphere-packing | Densest sphere packings in other dimensions | /p/wp-sphere-packing | done | 1 | continuous channel | yes | 2026-12-08 | Audit: “lattice code” removed. Link moved to arXiv:1611.01685 because the Notices PDF returned 403. |
 | TwinPrimes.twin_primes | Twin prime conjecture | /p/TwinPrimes.twin_primes | done | 1 | gap of 2 | yes | 2026-12-08 | Polymath: H_1 ≤ 246; the conjecture is H_1 = 2. |
-| UnionClosed.union_closed | Union-closed sets conjecture | /p/UnionClosed.union_closed | done | 1 | one half | yes | 2026-12-08 | Gilmer proved 0.01. Frankl asks for 1/2. No industrial system named. |
+| UnionClosed.union_closed | Union-closed sets conjecture | /p/UnionClosed.union_closed | done | 1 | (3−√5)/2 | yes | 2026-12-09 | Sawin, Alweiss–Huang–Sellke, Chase–Lovett: (3−√5)/2 ≈ 0.382. Yu: ≥ 0.38234. Frankl still asks for 1/2. |
 | OpenQuantumProblem13.mutuallyUnbiasedBases_dim6 | Mutually unbiased bases in dimension 6 | /p/OpenQuantumProblem13.mutuallyUnbiasedBases_dim6 | done | 1 | d + 1 | yes | 2026-12-08 | Audit: headline no longer assumes seven bases exist. The paper leaves d=6 open. |
 
-| wp-unknotting-problem | Unknotting problem | /p/wp-unknotting-problem | done | 1 | exponential | yes | 2026-12-08 | Hass–Lagarias–Pippenger: in NP, deterministic time O(2^{cn}). A proof it is in P would replace that. No DNA figure in the paper. |
+| wp-unknotting-problem | Unknotting problem | /p/wp-unknotting-problem | done | 1 | n^{c log n} | yes | 2026-12-09 | Lackenby’s 2021 Oxford announcement. Polynomial time still open. O(2^{cn}) is the earlier bound. |
 | GoldbachConjecture.goldbach | Goldbach’s conjecture | /p/GoldbachConjecture.goldbach | done | 1 | 4×10^18 | yes | 2026-12-08 | Helfgott records Oliveira e Silva–Herzog–Pardi to 4×10^18. A proof removes the ceiling. Ternary is a different, proved statement. |
 | ABC.abc | abc conjecture | /p/ABC.abc | done | 1 | explicit bounds | yes | 2026-12-08 | Audit: Notices PDF returned 403. Same article now linked from dms.umontreal.ca/~andrew/PDF/abc.pdf. |
 | wp-kissing-number-problem-for-dimensions-other-than-1-2-3-4-8-and-24 | Kissing number | /p/wp-kissing-number-problem-for-dimensions-other-than-1-2-3-4-8-and-24 | done | 1 | κ(n) | yes | 2026-12-08 | Pfender–Ziegler: Delsarte’s binary-code method; κ(8)=240, κ(24)=196560. |
@@ -38,7 +38,7 @@ Status of the “Use cases if solved” block. Date of this table: 2026-12-08. P
 | bb84-one-way-error-threshold | BB84 one-way error threshold | /physics/p/bb84-one-way-error-threshold | done | 1 | 11% | yes | 2026-12-08 | Shor–Preskill. The block is now on the physics page. |
 | golay-logical-zero-five-cnot-layers | Golay logical zero, five CNOT layers | /physics/p/golay-logical-zero-five-cnot-layers | done | 1 | 640 CNOTs | yes | 2026-12-08 | Paetznick–Reichardt: 2400 down to 640, threshold above 1.32×10^{-3}. |
 | square-lattice-site-percolation-threshold | Square-lattice site percolation | /physics/p/square-lattice-site-percolation-threshold | done | 1 | no closed form | yes | 2026-12-08 | Jacobsen’s estimate. Ziff: an epidemic is percolation past p_c. |
-| itp-shannon-capacity-c7 | Shannon capacity of C7 | /p/itp-shannon-capacity-c7 | done | 1 | 3.3177 | yes | 2026-12-08 | Mathew–Östergård. Later lower bounds are not shown. |
+| itp-shannon-capacity-c7 | Shannon capacity of C7 | /p/itp-shannon-capacity-c7 | done | 1 | 3.2578 | yes | 2026-12-09 | Polak–Schrijver: 367^{1/5} > 3.2578. Upper bound they cite is still < 3.3177. |
 | wp-quantum-pcp-conjecture | Quantum PCP conjecture | /p/wp-quantum-pcp-conjecture | done | 1 | constant gap | yes | 2026-12-08 | Audit: card now says constant relative promise gap, matching their conjecture statement. |
 | LegendreConjecture.legendre_conjecture | Legendre’s conjecture | /p/LegendreConjecture.legendre_conjecture | done | 1 | x^0.525 | yes | 2026-12-08 | Landau’s list via Chamberland–Straub. Baker–Harman–Pintz does not reach the square gap. |
 | itp-gaussian-interference-channel | Gaussian interference channel | /p/itp-gaussian-interference-channel | done | 1 | 1 bit | yes | 2026-12-08 | Etkin–Tse–Wang: within 1 bit/s/Hz. Exact region still open. |

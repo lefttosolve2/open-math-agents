@@ -55,6 +55,18 @@ Date: 2026-12-08. Every hero, card, and details claim was checked against the ci
 | wp-do-siegel-zeros-exist | fixed | Same Notices link swap as abc. The sentence “no Siegel zeros for all χ (mod q) with q ≡ 3 (mod 4)” is in that PDF. |
 | OpenQuantumProblem13.mutuallyUnbiasedBases | OK | Quotes, numbers, and the problem id match the cited source. No wording change. |
 
-Counts: OK 38, fixed 12, removed 0. Entries remaining: 50.
+## Maintainer review on upstream PR 229803 (2026-12-09)
+
+Five entries were corrected against the papers named in the review. HTTP status of each new or changed URL is recorded after a GET.
+
+| Item | Change | URLs checked |
+| --- | --- | --- |
+| Union-closed | Proved constant is (3−√5)/2 ≈ 0.382 (Sawin; Alweiss–Huang–Sellke; Chase–Lovett), not Gilmer’s 0.01. Yu evaluates a stronger bound at 0.38234. Liu’s ≈ 0.38271 is conditional and is not shown as proved. | arXiv abs pages for 2211.11504, 2211.11731, 2211.11689, 2212.00658 |
+| Shannon capacity of C₇ | Lower bound is Polak–Schrijver: 367^{1/5} > 3.2578, replacing 350^{1/5} > 3.2271. Upper bound they cite remains < 3.3177. | https://arxiv.org/abs/1808.07438 |
+| Unknotting | Lackenby’s February 2021 announcement: n^{c log n}. Slides: n^{O(log n)}. Polynomial time still open. O(2^{cn}) kept as the earlier Hass–Lagarias–Pippenger bound. | https://www.maths.ox.ac.uk/node/38304 and https://people.maths.ox.ac.uk/lackenby/quasipolynomial-talk-oxford.pdf |
+| Navier–Stokes | Hero is Fefferman’s unbounded-velocity alternative, not “~50% of drag.” The 50% and 650-year figures stay, labeled as quantities a proof would not deliver. | Clay navierstokes PDF, NTRS 19880005564, Nature 14956, DLR PDF |
+| P ≠ NP | Hero and first card are the inequality: NP-complete problems lie outside P. The 200-digit, few-minutes story is a third card marked as the P = NP direction. | https://www.claymath.org/wp-content/uploads/2022/06/pvsnp.pdf |
+
+Counts: OK 38, fixed 12, removed 0. Entries remaining: 50. The five rows above are a later pass and are not in that count.
 
 Nothing was removed. The k-server conjecture stays off this list; arXiv:2609.15979 claims the work-function algorithm is k-competitive and was not added.
