@@ -1,4 +1,8 @@
 import OMAStatements.S_mo_390459
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 131072 in
+section
 
 namespace QuadraticPowerDisproof
 
@@ -297,59 +301,6 @@ theorem vertical_bound {form : Form} (positive : 0 < form.first) (order : form.f
   have opposite := mul_neg_of_pos_of_neg positive (sub_neg.mpr wrong)
   linarith only [identity,opposite,weighted,sq_nonneg (form.first*horizontal+form.cross*vertical)]
 
-theorem first_bound {form : Form} (valid : Universal form) (positive : 0 < form.first)
-    (order : form.first ≤ form.last) (lo : -form.first ≤ 2*form.cross) (hi : 2*form.cross ≤ form.first) :
-    form.first ≤ 84 := by
-  classical
-  by_contra! large
-  choose horizontal vertical exponent witness using fun index : Fin 85 => valid.covers (index.val+1) (by omega)
-  have range (index : Fin 85) : (index.val : ℤ) ≤ 84 := by exact_mod_cast (by omega : index.val ≤ 84)
-  have small (index : Fin 85) : form.eval (horizontal index) (vertical index) ≤ 2*84 := by
-    have rep := witness index
-    push_cast at rep
-    have unit : 1 ≤ (2 : ℤ)^(exponent index) := one_le_pow₀ (by decide)
-    linarith [range index]
-  have exp_bound (index : Fin 85) : exponent index < 7 := by
-    by_contra! not_small
-    have lower : (2 : ℤ)^7 ≤ (2 : ℤ)^(exponent index) := pow_le_pow_right₀ (by decide) not_small
-    norm_num at lower
-    have rep := witness index
-    push_cast at rep
-    linarith [range index,valid.nonnegative (horizontal index) (vertical index)]
-  let encode (index : Fin 85) : ZMod 3 × ZMod 4 × Fin 7 :=
-    (horizontal index,vertical index,⟨exponent index,exp_bound index⟩)
-  have injective : Function.Injective encode := by
-    intro left right equal
-    have xmod := (ZMod.intCast_eq_intCast_iff' _ _ 3).mp (congrArg Prod.fst equal)
-    have ymod := (ZMod.intCast_eq_intCast_iff' _ _ 4).mp (congrArg (fun code => code.2.1) equal)
-    have k_eq : exponent left = exponent right := congrArg (fun code => code.2.2.val) equal
-    have midpoint := midpoint_bounds valid positive order hi (small left) (small right)
-    have vertical_cap := vertical_bound positive order lo hi (horizontal left-horizontal right)
-      (vertical left-vertical right)
-    have shortY : (vertical left-vertical right)^2 < 16 := by
-      by_contra! wide
-      have scaled := mul_nonneg (show 0 ≤ form.last by omega) (sub_nonneg.mpr wide)
-      nlinarith only [scaled,vertical_cap,midpoint.1,large,order]
-    have dy0 : -4 < vertical left-vertical right := by nlinarith [sq_nonneg (vertical left-vertical right+4)]
-    have dy1 : vertical left-vertical right < 4 := by nlinarith [sq_nonneg (vertical left-vertical right-4)]
-    have sameY : vertical left = vertical right := by omega
-    have row := midpoint.2 sameY
-    have shortX : (horizontal left-horizontal right)^2 < 9 := by
-      by_contra! wide
-      have scaled := mul_nonneg positive.le (sub_nonneg.mpr wide)
-      nlinarith only [scaled,row,large]
-    have dx0 : -3 < horizontal left-horizontal right := by nlinarith [sq_nonneg (horizontal left-horizontal right+3)]
-    have dx1 : horizontal left-horizontal right < 3 := by nlinarith [sq_nonneg (horizontal left-horizontal right-3)]
-    have sameX : horizontal left = horizontal right := by omega
-    have left_w := witness left
-    have right_w := witness right
-    rw [sameX,sameY,k_eq] at left_w
-    push_cast at left_w right_w
-    apply Fin.ext
-    omega
-  have card := Fintype.card_le_of_injective encode injective
-  norm_num [Fintype.card_prod,ZMod.card] at card
-
 def Form.normValue (form : Form) (twiceValue : ℤ) := form.first *
   (4 * form.determinant * twiceValue + form.last * form.linear ^ 2 -
     2 * form.cross * form.linear * form.other + form.first * form.other ^ 2)
@@ -435,29 +386,6 @@ def PrimeObstruction (form : Form) (number exponent prime : ℕ) : Prop :=
   prime.Prime ∧ jacobiSym (-form.determinant) prime = -1 ∧
   (prime : ℤ) ∣ form.normValue (2 * (number : ℤ) - 2 * (2 : ℤ) ^ exponent) ∧
   ¬ (prime : ℤ) ^ 2 ∣ form.normValue (2 * (number : ℤ) - 2 * (2 : ℤ) ^ exponent)
-
-theorem reject_by_primes (form : Form) (number : ℕ) (primes : List ℕ)
-    (positive : 0 < number) (upper : number < 2 ^ primes.length)
-    (certified : ∀ exponent : Fin primes.length, PrimeObstruction form number exponent primes[exponent.val]) :
-    ¬ Universal form := by
-  intro valid
-  obtain ⟨horizontal, vertical, exponent, represented⟩ := valid.covers number positive
-  have size : (2 : ℤ) ^ exponent ≤ (number : ℤ) := by linarith [valid.nonnegative horizontal vertical]
-  have index : exponent < primes.length := by
-    by_contra! greater
-    have order : (2 : ℕ) ^ primes.length ≤ 2 ^ exponent := pow_le_pow_right₀ (by decide) greater
-    have small : (2 : ℕ)^exponent ≤ number := by exact_mod_cast size
-    omega
-  obtain ⟨primality, inert, once, twice⟩ := certified ⟨exponent,index⟩
-  exact inert_excludes primality inert once twice (by linarith only [represented] :
-    form.eval horizontal vertical = 2 * (number : ℤ) - 2 * (2 : ℤ) ^ exponent)
-
-theorem sun_candidate_fails : ¬ Universal ⟨3,0,7,1,1⟩ := by
-  apply reject_by_primes _ 8557169401
-    [73,79,13,127,487,12491,29,1997,47791,73,127,59,557,53,13,9973,227,127,73,349,181,5507,3947,26591,
-     127,4159,13,73,61,10627,149,127,1153] (by decide) (by decide)
-  intro exponent
-  fin_cases exponent <;> norm_num [PrimeObstruction, Form.normValue, Form.determinant, List.getElem_cons_succ]
 
 def modularPower (base : ℤ) (prime : ℕ) : ℕ → ℕ → ℤ
   | 0, _ => 1 % (prime : ℤ)
@@ -876,8 +804,6 @@ def smallHit (target offset : ℕ) : Prop :=
 
 instance (target offset : ℕ) : Decidable (smallHit target offset) := by unfold smallHit; infer_instance
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem four_offsets_miss : ∀ left middle right : Fin 13, ∃ index : Fin 13,
     ¬(smallHit (index.val+1) 0 ∨ smallHit (index.val+1) left ∨ smallHit (index.val+1) middle ∨ smallHit (index.val+1) right) := by
   decide +kernel
@@ -973,7 +899,6 @@ def squareResidues : ℕ := 0x40208201044029000008060048201061008200048100844200
 
 def residueHit (value : ℤ) := squareResidues.testBit (value%315).toNat
 
-set_option maxHeartbeats 0 in
 theorem residue_table : ∀ index : Fin 315, residueHit ((index.val : ℤ)^2) = true := by decide +kernel
 
 theorem square_survives (value : ℤ) : residueHit (value^2) = true := by
@@ -1112,38 +1037,11 @@ theorem recordsMask_present {rows : List CertRow} {last base : ℕ}
     · obtain ⟨row,member,equalities⟩ := induct later
       exact ⟨row,List.mem_cons_of_mem _ member,equalities⟩
 
-abbrev GroupData := ℤ × ℕ × List CertRow
-
-def selectGroup (groups : List GroupData) (cross : ℤ) : ℕ × List CertRow :=
-  ((groups.find? (fun entry => entry.1 == cross)).map Prod.snd).getD (0,[])
-
 def maskKnown (mask : ℕ) (last base : ℤ) := mask.testBit (Nat.pair last.toNat base.toNat)
-
-def sliceOK (first slope : ℕ) (groups : List GroupData) :=
-  (signedRange (first/2)).all (fun cross =>
-    let group := selectGroup groups cross
-    decide (group.1 = recordsMask group.2) && group.2.all (checkedRow first cross slope) &&
-      checkShape first cross slope (maskKnown group.1))
 
 def ImpossibleSlice (first slope : ℕ) := ∀ cross last base : ℤ,
   0 < (first : ℤ) → (first : ℤ) ≤ last → -(first : ℤ) ≤ 2*cross → 2*cross ≤ (first : ℤ) →
   0 ≤ base → 2*base ≤ last → ¬ Universal (canonical first cross last slope base)
-
-theorem sliceOK_sound {first slope : ℕ} (groups : List GroupData) (checked : sliceOK first slope groups = true) :
-    ImpossibleSlice first slope := by
-  intro cross last base positive order lo hi base_pos base_max valid
-  have cross_bounded : cross.natAbs ≤ first/2 := by omega
-  have all_tests := List.all_eq_true.mp checked cross (in_signed_range cross_bounded)
-  simp only [Bool.and_eq_true,decide_eq_true_eq] at all_tests
-  obtain ⟨⟨mask,records⟩,classification⟩ := all_tests
-  have found := checkShape_sound valid positive order lo hi base_pos base_max classification
-  dsimp only [maskKnown] at found
-  rw [mask] at found
-  obtain ⟨row,member,hLast,hBase⟩ := recordsMask_present found
-  have last_eq : (row.1 : ℤ) = last := by rw [hLast,Int.toNat_of_nonneg (by omega)]
-  have base_eq : (row.2.1 : ℤ) = base := by rw [hBase,Int.toNat_of_nonneg base_pos]
-  have evidence := List.all_eq_true.mp records row member
-  exact checkedRow_refutes positive (last_eq.symm ▸ order) lo hi evidence (last_eq.symm ▸ base_eq.symm ▸ valid)
 
 def MaskRefutes (first cross slope : ℤ) (mask : ℕ) := ∀ (last base : ℤ),
   0 < first → first ≤ last → -first ≤ 2*cross → 2*cross ≤ first → 0 ≤ base →
@@ -1225,8 +1123,6 @@ theorem disprove_with (resolved : ∀ first slope : ℕ, 0 < first → first ≤
   rw [Int.toNat_of_nonneg positive.le,Int.toNat_of_nonneg slope_pos] at answer
   exact answer cross last base positive order lo hi base_pos base_max valid
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts1_0 : List (SolvedCross 1 0) := [
 groupProof (0) 0x100000000000006000000000000600000000000380000000000380000000000a0000000000c8000000003a000000001a00000000e80000000e80000003e0000003e000000f800000f800001600003a00007800078001e000e003801c07020c4 [
 checkedPack [
@@ -1253,14 +1149,9 @@ checkedPack [
 (24,5,1930,[0,13,0,0,61,0,19,41,0,17,0]),(25,3,189,[0,0,0,0,0,0,0,0]),(25,4,249,[0,0,0,0,0,0,0,0]),(26,3,213,[0,0,0,0,0,0,0,0]),(26,4,28,[]),(27,4,62,[])] (by decide +kernel)] (by decide +kernel) (shapeFromParts (by decide +kernel) (splitAll 6 (by decide +kernel) (splitAll 6 (by decide +kernel) (splitAll 6 (by decide +kernel) (by decide +kernel)))))
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled1_0 : ImpossibleSlice 1 0 :=
   solveGrid facts1_0 (by decide +kernel)
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts2_0 : List (SolvedCross 2 0) := [
 groupProof (-1) 0x100000000010000000004000000004000000014000000360000009800000d800003600003e0000f800078001e000e003c01c07030c0 [
 checkedPack [
@@ -1303,14 +1194,9 @@ checkedPack [
 (16,1,29,[]),(16,3,33,[]),(17,3,48,[]),(18,3,33,[]),(19,3,37,[]),(20,3,37,[])] (by decide +kernel)] (by decide +kernel) (shapeFromParts (by decide +kernel) (splitAll 12 (by decide +kernel) (by decide +kernel)))
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled2_0 : ImpossibleSlice 2 0 :=
   solveGrid facts2_0 (by decide +kernel)
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts2_1 : List (SolvedCross 2 1) := [
 groupProof (-1) 0x200000000000002000000000000080000000000008000000000002000000000002000000000008000000000080000000040000000004200000001c80000001c80000003a0000007b0000012c00001ec00003100003b00002c0006c000f000f003c01c03030c0 [
 checkedPack [
@@ -1381,14 +1267,9 @@ checkedPack [
 (26,1,34,[]),(27,1,43,[]),(28,1,60,[])] (by decide +kernel)] (by decide +kernel) (shapeFromParts (by decide +kernel) (splitAll 6 (by decide +kernel) (splitAll 6 (by decide +kernel) (splitAll 6 (by decide +kernel) (by decide +kernel)))))
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled2_1 : ImpossibleSlice 2 1 :=
   solveGrid facts2_1 (by decide +kernel)
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts3_0 : List (SolvedCross 3 0) := [
 groupProof (-1) 0x4000000000004000000000010000000000100000000004000000000400000000100000000100000000c0000000c00000030000003000000e00000e00003800038000e000e00380180703000 [
 checkedPack [
@@ -1445,14 +1326,9 @@ checkedPack [
 (21,1,414,[0,0,0,0,0,0,0,0,0]),(22,1,108,[]),(23,1,176,[0,0,0,0,0,0,0,0]),(24,1,51,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled3_0 : ImpossibleSlice 3 0 :=
   solveGrid facts3_0 (by decide +kernel)
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts3_1 : List (SolvedCross 3 1) := [
 groupProof (-1) 0x8000000000000000020000000000000000208000000000000008200000000000000c20000000000000308000000000000348000000000000da000000000000da00000000000369000000000036d00000000005b4000000000db4000000003658000000016d800000003b600000003b60000000ad80000005d8000001f6000000f6000003f800001f800007f00003f0000fc0007c001f000f003c01c0703000 [
 checkedPack [
@@ -1683,14 +1559,9 @@ checkedPack [
 (64,8,68,[])] (by decide +kernel)] (by decide +kernel) (shapeFromParts (by decide +kernel) (splitAll 3 (by decide +kernel) (splitAll 3 (by decide +kernel) (splitAll 3 (by decide +kernel) (splitAll 3 (by decide +kernel) (splitAll 3 (by decide +kernel) (splitAll 3 (by decide +kernel) (splitAll 3 (by decide +kernel) (splitAll 3 (by decide +kernel) (splitAll 3 (by decide +kernel) (splitAll 3 (by decide +kernel) (by decide +kernel))))))))))))
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled3_1 : ImpossibleSlice 3 1 :=
   solveGrid facts3_1 (by decide +kernel)
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts4_0 : List (SolvedCross 4 0) := [
 groupProof (-2) 0x20000000080000000800000020000000000000800000800006000060001c000c00340140200000 [
 checkedPack [
@@ -1732,14 +1603,9 @@ checkedPack [
 (12,1,24,[]),(14,1,39,[]),(15,1,39,[]),(16,1,18,[]),(17,1,29,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled4_0 : ImpossibleSlice 4 0 :=
   solveGrid facts4_0 (by decide +kernel)
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts4_1 : List (SolvedCross 4 1) := [
 groupProof (-2) 0x2000000000000030000000000000c000000000001c0000000000070000000000050000000000190000000001d00000000034000000007400000001d00000001f00000007c0000007c000001f000000b000007400003c0000f000070001d000d003c01c0500000 [
 checkedPack [
@@ -1842,14 +1708,9 @@ checkedPack [
 (27,4,28,[]),(28,4,62,[])] (by decide +kernel)] (by decide +kernel) (shapeFromParts (by decide +kernel) (splitAll 6 (by decide +kernel) (splitAll 6 (by decide +kernel) (by decide +kernel))))
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled4_1 : ImpossibleSlice 4 1 :=
   solveGrid facts4_1 (by decide +kernel)
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts4_2 : List (SolvedCross 4 2) := [
 groupProof (-2) 0x800000020000000000000800000a00006800048000b000b003c01c0200000 [
 checkedPack [
@@ -1908,14 +1769,9 @@ checkedPack [
 (11,3,30,[]),(12,3,27,[]),(14,3,14,[]),(15,3,30,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled4_2 : ImpossibleSlice 4 2 :=
   solveGrid facts4_2 (by decide +kernel)
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts5_0 : List (SolvedCross 5 0) := [
 groupProof (-2) 0x400000050000005000001c00001c00007000070001c000800340140000000 [
 checkedPack [
@@ -1961,14 +1817,9 @@ checkedPack [
 (14,2,42502,[1987,59,0,467,0,1087,947,37,0,29,19,0,0,43,0,149]),(15,0,33,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled5_0 : ImpossibleSlice 5 0 :=
   solveGrid facts5_0 (by decide +kernel)
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts5_1 : List (SolvedCross 5 1) := [
 groupProof (-2) 0x800000000000000000000020000000000000000000002000000000000000000000800000000000000000000800000000000000000002000000000000000000020000000000000000000800000000000000000000000000000000000020000000000000000020000000000000000080000000000000000800000000000000020000000000000002000000000000000800000000000000a00000000000002800000000000028000000000000b0000000000003000000000002c00000000006c0000000001b0000000001b0000000006c00000000ec00000003b00000003b0000000ec000000ac000003b0000017000007c00003c0000d000074001d000f003c0140000000 [
 checkedPack [
@@ -2117,14 +1968,9 @@ checkedPack [
 (42,2,49,[])] (by decide +kernel)] (by decide +kernel) (shapeFromParts (by decide +kernel) (splitAll 3 (by decide +kernel) (splitAll 3 (by decide +kernel) (splitAll 3 (by decide +kernel) (splitAll 3 (by decide +kernel) (by decide +kernel))))))
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled5_1 : ImpossibleSlice 5 1 :=
   solveGrid facts5_1 (by decide +kernel)
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts5_2 : List (SolvedCross 5 2) := [
 groupProof (-2) 0x1800000000000060000000000006000000000001a00000000001a00000000006800000000008800000001a200000001a20000000008000000688000001aa0000000f000002bc00001bc00007d00002f0000dc0007c000f000e003c01c0000000 [
 checkedPack [
@@ -2294,14 +2140,9 @@ checkedPack [
 (33,5,72,[]),(34,5,84,[])] (by decide +kernel)] (by decide +kernel) (shapeFromParts (by decide +kernel) (splitAll 3 (by decide +kernel) (splitAll 3 (by decide +kernel) (splitAll 3 (by decide +kernel) (splitAll 3 (by decide +kernel) (splitAll 3 (by decide +kernel) (by decide +kernel)))))))
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled5_2 : ImpossibleSlice 5 2 :=
   solveGrid facts5_2 (by decide +kernel)
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts6_0 : List (SolvedCross 6 0) := [
 groupProof (-3) 0x400000040000000000010000040000000010000000080000000000 [
 checkedPack [
@@ -2349,14 +2190,9 @@ checkedPack [
 (13,1,18,[]),(14,1,13,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled6_0 : ImpossibleSlice 6 0 :=
   solveGrid facts6_0 (by decide +kernel)
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts6_1 : List (SolvedCross 6 1) := [
 groupProof (-3) 0x800000000000000000800000000000000002000000000000000020000000000000000800000000000000080000000000000040800000000000060800000000000102000000000001820000000000060800000000006080000000000400000000000c20000000003c0000000001c8000000007a400000003a40000000e90000000690000000ec000000ed000001f400001fc00006d00003f0000f80007c000f000f00380000000000 [
 checkedPack [
@@ -2567,14 +2403,9 @@ checkedPack [
 (31,9,59,[]),(32,9,28,[]),(33,9,46,[]),(34,9,30,[]),(35,9,79,[]),(36,9,38,[])] (by decide +kernel)] (by decide +kernel) (shapeFromParts (by decide +kernel) (splitAll 3 (by decide +kernel) (splitAll 3 (by decide +kernel) (splitAll 3 (by decide +kernel) (splitAll 3 (by decide +kernel) (splitAll 3 (by decide +kernel) (splitAll 3 (by decide +kernel) (splitAll 3 (by decide +kernel) (splitAll 3 (by decide +kernel) (by decide +kernel))))))))))
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled6_1 : ImpossibleSlice 6 1 :=
   solveGrid facts6_1 (by decide +kernel)
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts6_2 : List (SolvedCross 6 2) := [
 groupProof (-3) 0x4000000000000040000000000001000000000000100000000000440000000000e40000000003900000000039000000000f600000000f600000003c80000003d8000000f6000000fe000002e8000017800007e00003e0000fc0007c001f000f003c0000000000 [
 checkedPack [
@@ -2713,14 +2544,9 @@ checkedPack [
 (27,1,44,[]),(28,1,37,[])] (by decide +kernel)] (by decide +kernel) (shapeFromParts (by decide +kernel) (splitAll 6 (by decide +kernel) (splitAll 6 (by decide +kernel) (by decide +kernel))))
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled6_2 : ImpossibleSlice 6 2 :=
   solveGrid facts6_2 (by decide +kernel)
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts6_3 : List (SolvedCross 6 3) := [
 groupProof (-3) 0x400000004000000000000010000004000000000010000100000000400180000000000 [
 checkedPack [
@@ -2764,14 +2590,9 @@ checkedPack [
 (13,2,17,[]),(15,2,25,[]),(16,2,17,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled6_3 : ImpossibleSlice 6 3 :=
   solveGrid facts6_3 (by decide +kernel)
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts7_0 : List (SolvedCross 7 0) := [
 groupProof (-3) 0x40000010000000000040000400011000000000000000000 [
 checkedPack [
@@ -2797,14 +2618,9 @@ checkedPack [
 (9,1,999,[0,167,23,19,0,17,37,257,67,0]),(9,2,936,[13,0,41,17,67,0,43,23,0,263]),(9,4,936,[13,0,41,17,67,0,43,23,0,263]),(10,1,181,[0,0,0,0,0,0,0,0]),(12,1,26,[]),(13,1,27,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled7_0 : ImpossibleSlice 7 0 :=
   solveGrid facts7_0 (by decide +kernel)
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts7_1 : List (SolvedCross 7 1) := [
 groupProof (-3) 0x8000000000000000200000000000000000000000000000008000000000000008000000000000020000000000000200000000000008000000000002100000000000840000000000240000000002d0000000002d000000000e400000000f400000002d00000001d000000074000000f4000003d000001d00000340000340000d400054001f000d00000000000000 [
 checkedPack [
@@ -2931,14 +2747,9 @@ checkedPack [
 (34,4,52,[])] (by decide +kernel)] (by decide +kernel) (shapeFromParts (by decide +kernel) (splitAll 6 (by decide +kernel) (by decide +kernel)))
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled7_1 : ImpossibleSlice 7 1 :=
   solveGrid facts7_1 (by decide +kernel)
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts7_2 : List (SolvedCross 7 2) := [
 groupProof (-3) 0x8000000000000c8000000000032000000000032000000000048000000000980000000036000000003600000000d80000000c80000001e0000002e000000f8000007800003600003a0000f800078001f000f00000000000000 [
 checkedPack [
@@ -3049,14 +2860,9 @@ checkedPack [
 (27,4,46,[]),(28,4,65,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled7_2 : ImpossibleSlice 7 2 :=
   solveGrid facts7_2 (by decide +kernel)
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts7_3 : List (SolvedCross 7 3) := [
 groupProof (-3) 0x8000002000002000018000180006000600000000000000 [
 checkedPack [
@@ -3118,14 +2924,9 @@ checkedPack [
 (27,2,51,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled7_3 : ImpossibleSlice 7 3 :=
   solveGrid facts7_3 (by decide +kernel)
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts8_0 : List (SolvedCross 8 0) := [
 groupProof (-4) 0x20000000800000000000020000020000080000000002000000000000000000 [
 checkedPack [
@@ -3157,14 +2958,9 @@ checkedPack [
 (10,4,11,[]),(10,5,15,[]),(11,1,20,[]),(12,1,14,[]),(14,1,22,[]),(15,1,20,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled8_0 : ImpossibleSlice 8 0 :=
   solveGrid facts8_0 (by decide +kernel)
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts8_1 : List (SolvedCross 8 1) := [
 groupProof (-4) 0x40000000000004000000000000000000000001200000000004800000000040000000001200000000120000000048000000008000000130000000300000008000000c000003900003900006c0006c001c000000000000000000 [
 checkedPack [
@@ -3262,14 +3058,9 @@ checkedPack [
 (23,2,95,[]),(23,5,623,[0,5,11,0,0,0,0,0,0,0]),(25,5,34,[]),(26,5,41,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled8_1 : ImpossibleSlice 8 1 :=
   solveGrid facts8_1 (by decide +kernel)
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts8_2 : List (SolvedCross 8 2) := [
 groupProof (-4) 0x2000000020000001e000001e00000580000380000a000064001b000000000000000000 [
 checkedPack [
@@ -3341,14 +3132,9 @@ checkedPack [
 (14,4,19,[]),(15,3,15,[]),(16,3,182,[0,0,0,0,0,0,0,0])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled8_2 : ImpossibleSlice 8 2 :=
   solveGrid facts8_2 (by decide +kernel)
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts8_3 : List (SolvedCross 8 3) := [
 groupProof (-4) 0x400000030000003000000e00000e000038000380006000000000000000000 [
 checkedPack [
@@ -3402,14 +3188,9 @@ checkedPack [
 (15,1,38,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled8_3 : ImpossibleSlice 8 3 :=
   solveGrid facts8_3 (by decide +kernel)
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts8_4 : List (SolvedCross 8 4) := [
 groupProof (-4) 0x6000000000000000000 [
 checkedPack [
@@ -3442,14 +3223,9 @@ checkedPack [
 (8,1,67,[]),(8,2,19,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled8_4 : ImpossibleSlice 8 4 :=
   solveGrid facts8_4 (by decide +kernel)
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts9_0 : List (SolvedCross 9 0) := [
 groupProof (-4) 0x2000000020000000000000080000020000020000084000000000000000000000000000 [
 checkedPack [
@@ -3480,14 +3256,9 @@ checkedPack [
 (16,1,63,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled9_0 : ImpossibleSlice 9 0 :=
   solveGrid facts9_0 (by decide +kernel)
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts9_1 : List (SolvedCross 9 1) := [
 groupProof (-4) 0x40000000040000000000000000200000008000000000000210000210000cc000440000000000000000000000 [
 checkedPack [
@@ -3565,14 +3336,9 @@ checkedPack [
 (31,2,44,[]),(32,2,30,[])] (by decide +kernel)] (by decide +kernel) (shapeFromParts (by decide +kernel) (splitAll 6 (by decide +kernel) (by decide +kernel)))
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled9_1 : ImpossibleSlice 9 1 :=
   solveGrid facts9_1 (by decide +kernel)
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts9_2 : List (SolvedCross 9 2) := [
 groupProof (-4) 0x4000000000000001000000000000000000000000000004000000000000040000000000000800000000000180000000000040000000000020000000000180000000001000000000020000000006000000001000000000800000006000000048000000a000001800000480000280000c4000640000000000000000000000 [
 checkedPack [
@@ -3644,14 +3410,9 @@ checkedPack [
 (12,6,30,[]),(13,0,30,[]),(13,3,36,[]),(14,3,42,[]),(15,3,48,[]),(16,3,51,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled9_2 : ImpossibleSlice 9 2 :=
   solveGrid facts9_2 (by decide +kernel)
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts9_3 : List (SolvedCross 9 3) := [
 groupProof (-4) 0x1000000400000c000030000300000000000000000000000 [
 checkedPack [
@@ -3688,14 +3449,9 @@ checkedPack [
 (12,0,48,[]),(13,0,30,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled9_3 : ImpossibleSlice 9 3 :=
   solveGrid facts9_3 (by decide +kernel)
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts9_4 : List (SolvedCross 9 4) := [
 groupProof (-4) 0x4000006000018000180000000000000000000000 [
 checkedPack [
@@ -3744,14 +3500,9 @@ checkedPack [
 (23,2,24,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled9_4 : ImpossibleSlice 9 4 :=
   solveGrid facts9_4 (by decide +kernel)
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts10_0 : List (SolvedCross 10 0) := [
 groupProof (-5) 0x8000000000000000000000000000 [
 checkedPack [
@@ -3787,14 +3538,9 @@ checkedPack [
 (11,4,7,[]),(11,5,19,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled10_0 : ImpossibleSlice 10 0 :=
   solveGrid facts10_0 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts10_1 : List (SolvedCross 10 1) := [
 groupProof (-5) 0x80000000000008000000000000000000000002000000000008000000000080000000002400000000240000000004000000014000000060000000700000014000001c4000033000033000098000000000000000000000000000 [
 checkedPack [
@@ -3883,14 +3629,9 @@ checkedPack [
 (22,5,22,[]),(23,5,23,[]),(25,5,53,[]),(26,5,26,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled10_1 : ImpossibleSlice 10 1 :=
   solveGrid facts10_1 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts10_2 : List (SolvedCross 10 2) := [
 groupProof (-5) 0x1000000001000000000000000048000001200000020000048000009000048000000000000000000000000000 [
 checkedPack [
@@ -3952,14 +3693,9 @@ checkedPack [
 (17,3,17,[]),(18,3,33,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled10_2 : ImpossibleSlice 10 2 :=
   solveGrid facts10_2 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts10_3 : List (SolvedCross 10 3) := [
 groupProof (-5) 0x1000000014000000500000050000004000014000040000000000000000000000000000 [
 checkedPack [
@@ -4002,14 +3738,9 @@ checkedPack [
 (14,0,33,[]),(14,2,21,[]),(15,0,33,[]),(15,2,22,[]),(16,2,31,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled10_3 : ImpossibleSlice 10 3 :=
   solveGrid facts10_3 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts10_4 : List (SolvedCross 10 4) := [
 groupProof (-5) 0x8000000008000000000000000200000018000001800000600000e000030000000000000000000000000000 [
 checkedPack [
@@ -4057,14 +3788,9 @@ checkedPack [
 (17,0,31,[]),(18,0,39,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled10_4 : ImpossibleSlice 10 4 :=
   solveGrid facts10_4 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts10_5 : List (SolvedCross 10 5) := [
 groupProof (-5) 0x2000002000008000000000000000000000000000 [
 checkedPack [
@@ -4107,14 +3833,9 @@ checkedPack [
 (10,1,18,[]),(11,1,20,[]),(12,1,14,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled10_5 : ImpossibleSlice 10 5 :=
   solveGrid facts10_5 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts11_0 : List (SolvedCross 11 0) := [
 groupProof (-5) 0x1000000000000000000000000000000000000000 [
 checkedPack [
@@ -4136,14 +3857,9 @@ checkedPack [
 (11,1,20,[]),(11,2,7,[]),(11,4,7,[]),(11,5,20,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled11_0 : ImpossibleSlice 11 0 :=
   solveGrid facts11_0 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts11_1 : List (SolvedCross 11 1) := [
 groupProof (-5) 0x200000000000008000000000000000000000000240000000000060000000000880000000009000000000220000000024000000009800000001800000006000000060000001800000100000060000021000000000000000000000000000000000 [
 checkedPack [
@@ -4223,14 +3939,9 @@ checkedPack [
 (18,0,28,[]),(18,5,22,[]),(18,9,24,[]),(19,0,28,[]),(21,0,20,[]),(22,0,28,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled11_1 : ImpossibleSlice 11 1 :=
   solveGrid facts11_1 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts11_2 : List (SolvedCross 11 2) := [
 groupProof (-5) 0x800000008000001200000120000009000009000000000000000000000000000000000 [
 checkedPack [
@@ -4280,14 +3991,9 @@ checkedPack [
 (21,3,21,[]),(22,3,22,[]),(24,3,21,[]),(25,3,22,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled11_2 : ImpossibleSlice 11 2 :=
   solveGrid facts11_2 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts11_3 : List (SolvedCross 11 3) := [
 groupProof (-5) 0x400000001400000004000000500000050000014000014000000000000000000000000000000000 [
 checkedPack [
@@ -4333,14 +4039,9 @@ checkedPack [
 (18,2,41,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled11_3 : ImpossibleSlice 11 3 :=
   solveGrid facts11_3 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts11_4 : List (SolvedCross 11 4) := [
 groupProof (-5) 0x8000000000008000000000020000000000200000000008000000000800000000200000000200000000800000008000000200000020000008000000000000000000000000000000000000000 [
 checkedPack [
@@ -4377,14 +4078,9 @@ checkedPack [
 (11,1,97,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled11_4 : ImpossibleSlice 11 4 :=
   solveGrid facts11_4 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts11_5 : List (SolvedCross 11 5) := [
 groupProof (-5) 0x8000002000002000000000000000000000000000000000 [
 checkedPack [
@@ -4427,14 +4123,9 @@ checkedPack [
 (21,0,20,[]),(22,0,28,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled11_5 : ImpossibleSlice 11 5 :=
   solveGrid facts11_5 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts12_0 : List (SolvedCross 12 0) := [
 groupProof (-6) 0x2000000000000000000000000000000000000000 [
 checkedPack [
@@ -4450,14 +4141,9 @@ checkedPack [
 (12,1,10,[]),(12,2,7,[]),(12,4,7,[]),(12,5,10,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled12_0 : ImpossibleSlice 12 0 :=
   solveGrid facts12_0 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts12_1 : List (SolvedCross 12 1) := [
 groupProof (-6) 0x10000008c0000084000004000000000000000000000000000000000000000 [
 checkedPack [
@@ -4522,14 +4208,9 @@ checkedPack [
 (19,5,23,[]),(19,9,23,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled12_1 : ImpossibleSlice 12 1 :=
   solveGrid facts12_1 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts12_2 : List (SolvedCross 12 2) := [
 groupProof (-6) 0x8000000000000200000000000000000000000008000000000008000000000020000000000000000000008000000000a00000000280000000000000000a0000000a0000002800000084000022000000000000000000000000000000000000000 [
 checkedPack [
@@ -4588,14 +4269,9 @@ checkedPack [
 (27,3,38,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled12_2 : ImpossibleSlice 12 2 :=
   solveGrid facts12_2 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts12_3 : List (SolvedCross 12 3) := [
 groupProof (-6) 0xc00000000c00000000000000030000000c00000000000030000000000000000000000000000000000000000 [
 checkedPack [
@@ -4634,14 +4310,9 @@ checkedPack [
 (17,1,28,[]),(17,2,30,[]),(18,1,29,[]),(18,2,93,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled12_3 : ImpossibleSlice 12 3 :=
   solveGrid facts12_3 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts12_4 : List (SolvedCross 12 4) := [
 groupProof (-6) 0x800000008000000200000020000008000000000000000000000000000000000000000 [
 checkedPack [
@@ -4672,14 +4343,9 @@ checkedPack [
 (12,1,1274,[17,5,137,0,131,179,0,11,17,5,0]),(13,1,88,[]),(14,1,26,[]),(15,1,31,[]),(16,1,198,[0,0,0,0,0,0,0,0])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled12_4 : ImpossibleSlice 12 4 :=
   solveGrid facts12_4 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts12_5 : List (SolvedCross 12 5) := [
 groupProof (-6) 0x38000003800000c000000000000000000000000000000000000000 [
 checkedPack [
@@ -4715,14 +4381,9 @@ checkedPack [
 (14,1,95,[]),(14,2,25,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled12_5 : ImpossibleSlice 12 5 :=
   solveGrid facts12_5 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts12_6 : List (SolvedCross 12 6) := [
 groupProof (-5) 0x2000000000000000000000000000000000000000 [
 checkedPack [
@@ -4744,14 +4405,9 @@ checkedPack [
 (12,1,21,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled12_6 : ImpossibleSlice 12 6 :=
   solveGrid facts12_6 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts13_0 : List (SolvedCross 13 0) := [
 groupProof (-6) 0x40000000000000000000000000000000000000000000000000000 [
 checkedPack [
@@ -4764,14 +4420,9 @@ checkedPack [
 (13,1,57,[]),(14,1,27,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled13_0 : ImpossibleSlice 13 0 :=
   solveGrid facts13_0 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts13_1 : List (SolvedCross 13 1) := [
 groupProof (-6) 0x21000000800000004000000000000000000000000000000000000000000000 [
 checkedPack [
@@ -4822,14 +4473,9 @@ checkedPack [
 (19,5,24,[]),(19,9,22,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled13_1 : ImpossibleSlice 13 1 :=
   solveGrid facts13_1 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts13_2 : List (SolvedCross 13 2) := [
 groupProof (-6) 0x200000000000a000000000020000000000080000000008000000000200000000280000000280000000a0000000a0000002040000084000000000000000000000000000000000000000000000 [
 checkedPack [
@@ -4881,14 +4527,9 @@ checkedPack [
 (23,1,42,[]),(24,1,50,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled13_2 : ImpossibleSlice 13 2 :=
   solveGrid facts13_2 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts13_3 : List (SolvedCross 13 3) := [
 groupProof (-6) 0x20000000008000000000000000020000000200000008000000c0000000000000000000000000000000000000000000000 [
 checkedPack [
@@ -4920,14 +4561,9 @@ checkedPack [
 (13,1,22,[]),(13,2,86,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled13_3 : ImpossibleSlice 13 3 :=
   solveGrid facts13_3 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts13_4 : List (SolvedCross 13 4) := [
 groupProof (-6) 0x200000000800000008000000200000020000000000000000000000000000000000000000000000 [
 checkedPack [
@@ -4955,14 +4591,9 @@ checkedPack [
 (13,2,50,[]),(15,2,31,[]),(16,2,26,[]),(17,2,24,[]),(18,2,19,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled13_4 : ImpossibleSlice 13 4 :=
   solveGrid facts13_4 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts13_5 : List (SolvedCross 13 5) := [
 groupProof (-6) 0x80000000a000000280000030000000000000000000000000000000000000000000000 [
 checkedPack [
@@ -5000,14 +4631,9 @@ checkedPack [
 (13,1,18,[]),(13,2,22,[]),(14,1,63,[]),(15,1,53,[]),(16,1,29,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled13_5 : ImpossibleSlice 13 5 :=
   solveGrid facts13_5 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts13_6 : List (SolvedCross 13 6) := [
 groupProof (-5) 0x18000000000000000000000000000000000000000000000 [
 checkedPack [
@@ -5035,14 +4661,9 @@ checkedPack [
 (13,1,25,[]),(13,2,17,[]),(14,1,25,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled13_6 : ImpossibleSlice 13 6 :=
   solveGrid facts13_6 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts14_0 : List (SolvedCross 14 0) := [
 groupProof (-7) 0x80000000000000000000000000000000000000000000000000000 [
 checkedPack [
@@ -5055,14 +4676,9 @@ checkedPack [
 (14,1,52,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled14_0 : ImpossibleSlice 14 0 :=
   solveGrid facts14_0 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts14_1 : List (SolvedCross 14 1) := [
 groupProof (-7) 0x40000000300000000000000000000000000000000000000000000000000000000000000000000 [
 checkedPack [
@@ -5115,14 +4731,9 @@ checkedPack [
 (20,5,22,[]),(20,9,22,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled14_1 : ImpossibleSlice 14 1 :=
   solveGrid facts14_1 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts14_2 : List (SolvedCross 14 2) := [
 groupProof (-7) 0x400000000004000000000040000000014000000000000000005000000010000000041000001080000000000000000000000000000000000000000000000000000 [
 checkedPack [
@@ -5167,14 +4778,9 @@ checkedPack [
 (22,3,17,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled14_2 : ImpossibleSlice 14 2 :=
   solveGrid facts14_2 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts14_3 : List (SolvedCross 14 3) := [
 groupProof (-7) 0x1800000000000000000000000000000000000000000000000000000 [
 checkedPack [
@@ -5209,14 +4815,9 @@ checkedPack [
 (14,1,54,[]),(14,2,33,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled14_3 : ImpossibleSlice 14 3 :=
   solveGrid facts14_3 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts14_4 : List (SolvedCross 14 4) := [
 groupProof (-7) 0x20000000000080000000000000000000020000000002000000000800000000800000002000000020000000800000000000000000000000000000000000000000000000000000 [
 checkedPack [
@@ -5234,14 +4835,9 @@ checkedPack [
 (20,2,33,[]),(22,2,31,[]),(23,2,44,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled14_4 : ImpossibleSlice 14 4 :=
   solveGrid facts14_4 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts14_5 : List (SolvedCross 14 5) := [
 groupProof (-7) 0x400000001000000010000000600000000000000000000000000000000000000000000000000000 [
 checkedPack [
@@ -5284,14 +4880,9 @@ checkedPack [
 (14,1,54,[]),(14,2,27,[]),(15,2,129,[0,0,0,0,0,0,0,0]),(16,2,27,[]),(17,2,38,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled14_5 : ImpossibleSlice 14 5 :=
   solveGrid facts14_5 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts14_6 : List (SolvedCross 14 6) := [
 groupProof (-7) 0x8000000300000000000000000000000000000000000000000000000000000 [
 checkedPack [
@@ -5304,40 +4895,25 @@ checkedPack [
 (14,1,23,[]),(14,2,33,[]),(15,2,78,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled14_6 : ImpossibleSlice 14 6 :=
   solveGrid facts14_6 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts14_7 : List (SolvedCross 14 7) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled14_7 : ImpossibleSlice 14 7 :=
   solveGrid facts14_7 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts15_0 : List (SolvedCross 15 0) := [
 groupProof (-7) 0x100000000000000000000000000000000000000000000000000000000000000000000 [
 checkedPack [
 (16,0,0,[1,1])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled15_0 : ImpossibleSlice 15 0 :=
   solveGrid facts15_0 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts15_1 : List (SolvedCross 15 1) := [
 groupProof (-7) 0x40000000000000001000000000000000000000000000000000000000000000000000000000000 [
 checkedPack [
@@ -5382,14 +4958,9 @@ checkedPack [
 (19,5,11,[]),(19,8,11,[]),(20,5,12,[]),(20,9,14,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled15_1 : ImpossibleSlice 15 1 :=
   solveGrid facts15_1 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts15_2 : List (SolvedCross 15 2) := [
 groupProof (-7) 0x100000000010000000000000000004000000004100000041000000000000000000000000000000000000000000000000000000000000 [
 checkedPack [
@@ -5415,14 +4986,9 @@ checkedPack [
 (15,3,12,[]),(15,4,9,[]),(15,6,9,[]),(16,3,33,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled15_2 : ImpossibleSlice 15 2 :=
   solveGrid facts15_2 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts15_3 : List (SolvedCross 15 3) := [
 groupProof (-6) 0x2000000020000000000000000000000000000000000000000000000000000000000000 [
 checkedPack [
@@ -5438,28 +5004,18 @@ checkedPack [
 (16,2,17,[]),(17,2,57,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled15_3 : ImpossibleSlice 15 3 :=
   solveGrid facts15_3 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts15_4 : List (SolvedCross 15 4) := [
 groupProof (-7) 0x20000000000000000000000000000000000000000000000000000000000000 [
 checkedPack [
 (15,5,50,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled15_4 : ImpossibleSlice 15 4 :=
   solveGrid facts15_4 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts15_5 : List (SolvedCross 15 5) := [
 groupProof (-7) 0x400000000400000000000000010000000000000000000000000000000000000000000000000000000000000 [
 checkedPack [
@@ -5487,14 +5043,9 @@ checkedPack [
 (16,1,24,[]),(17,1,25,[]),(19,1,24,[]),(20,1,25,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled15_5 : ImpossibleSlice 15 5 :=
   solveGrid facts15_5 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts15_6 : List (SolvedCross 15 6) := [
 groupProof (-7) 0x4000000000000000000000000000000000000000000000000000000000000 [
 checkedPack [
@@ -5507,14 +5058,9 @@ checkedPack [
 (15,1,92,[]),(17,1,19,[]),(18,1,27,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled15_6 : ImpossibleSlice 15 6 :=
   solveGrid facts15_6 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts15_7 : List (SolvedCross 15 7) := [
 groupProof (-3) 0x80000000080000000000000002000000000000000000000000000000000000000000000000000000000000 [
 checkedPack [
@@ -5524,28 +5070,18 @@ checkedPack [
 (15,1,29,[]),(17,1,19,[]),(18,1,27,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled15_7 : ImpossibleSlice 15 7 :=
   solveGrid facts15_7 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts16_0 : List (SolvedCross 16 0) := [
 groupProof (-8) 0x200000000000000000000000000000000000000000000000000000000000000000000 [
 checkedPack [
 (16,1,0,[1,1])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled16_0 : ImpossibleSlice 16 0 :=
   solveGrid facts16_0 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts16_1 : List (SolvedCross 16 1) := [
 groupProof (-8) 0x1000000000c0000000000000000000000000000000000000000000000000000000000000000000000000000000000000 [
 checkedPack [
@@ -5590,14 +5126,9 @@ checkedPack [
 (20,5,11,[]),(20,8,11,[]),(21,5,12,[]),(21,9,12,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled16_1 : ImpossibleSlice 16 1 :=
   solveGrid facts16_1 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts16_2 : List (SolvedCross 16 2) := [
 groupProof (-8) 0x40000000200000000000000000000000000000000000000000000000000000000000000000000 [
 checkedPack [
@@ -5622,14 +5153,9 @@ checkedPack [
 (16,3,12,[]),(16,4,9,[]),(16,6,9,[]),(16,7,12,[]),(17,3,74,[]),(17,8,74,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled16_2 : ImpossibleSlice 16 2 :=
   solveGrid facts16_2 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts16_3 : List (SolvedCross 16 3) := [
 groupProof (-8) 0x2000000002000000000000000000000000000000000000000000000000000000000000000000000000000000 [
 checkedPack [
@@ -5649,26 +5175,16 @@ checkedPack [
 (17,2,13,[]),(18,2,22,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled16_3 : ImpossibleSlice 16 3 :=
   solveGrid facts16_3 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts16_4 : List (SolvedCross 16 4) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled16_4 : ImpossibleSlice 16 4 :=
   solveGrid facts16_4 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts16_5 : List (SolvedCross 16 5) := [
 groupProof (-6) 0x800000000000000000000000000000000000000000000000000000000000000000000 [
 checkedPack [
@@ -5681,14 +5197,9 @@ checkedPack [
 (16,1,176,[0,0,0,0,0,0,0,0]),(17,1,22,[]),(18,1,23,[]),(19,1,31,[]),(20,1,25,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled16_5 : ImpossibleSlice 16 5 :=
   solveGrid facts16_5 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts16_6 : List (SolvedCross 16 6) := [
 groupProof (-7) 0x400000000000000000000000000000000000000000000000000000000000000000000 [
 checkedPack [
@@ -5701,52 +5212,32 @@ checkedPack [
 (16,1,25,[]),(17,1,28,[]),(18,1,23,[]),(19,1,24,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled16_6 : ImpossibleSlice 16 6 :=
   solveGrid facts16_6 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts16_7 : List (SolvedCross 16 7) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled16_7 : ImpossibleSlice 16 7 :=
   solveGrid facts16_7 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts16_8 : List (SolvedCross 16 8) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled16_8 : ImpossibleSlice 16 8 :=
   solveGrid facts16_8 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts17_0 : List (SolvedCross 17 0) := [
 groupProof (-8) 0x40000000000000000000000000000000000000000000000000000000000000000000000000000000000000 [
 checkedPack [
 (18,0,0,[1,1])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled17_0 : ImpossibleSlice 17 0 :=
   solveGrid facts17_0 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts17_1 : List (SolvedCross 17 1) := [
 groupProof (-8) 0x100000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000 [
 checkedPack [
@@ -5781,14 +5272,9 @@ checkedPack [
 (21,5,12,[]),(21,9,12,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled17_1 : ImpossibleSlice 17 1 :=
   solveGrid facts17_1 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts17_2 : List (SolvedCross 17 2) := [
 groupProof (-8) 0x40000000040000000000000000000000000000000000000000000000000000000000000000000000000000 [
 checkedPack [
@@ -5804,14 +5290,9 @@ checkedPack [
 (17,3,13,[]),(17,8,14,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled17_2 : ImpossibleSlice 17 2 :=
   solveGrid facts17_2 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts17_3 : List (SolvedCross 17 3) := [
 groupProof (-8) 0x2000000002000000000000000000000000000000000000000000000000000000000000000000000000000000 [
 checkedPack [
@@ -5821,88 +5302,53 @@ checkedPack [
 (18,2,44,[]),(19,2,36,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled17_3 : ImpossibleSlice 17 3 :=
   solveGrid facts17_3 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts17_4 : List (SolvedCross 17 4) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled17_4 : ImpossibleSlice 17 4 :=
   solveGrid facts17_4 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts17_5 : List (SolvedCross 17 5) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled17_5 : ImpossibleSlice 17 5 :=
   solveGrid facts17_5 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts17_6 : List (SolvedCross 17 6) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled17_6 : ImpossibleSlice 17 6 :=
   solveGrid facts17_6 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts17_7 : List (SolvedCross 17 7) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled17_7 : ImpossibleSlice 17 7 :=
   solveGrid facts17_7 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts17_8 : List (SolvedCross 17 8) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled17_8 : ImpossibleSlice 17 8 :=
   solveGrid facts17_8 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts18_0 : List (SolvedCross 18 0) := [
 groupProof (-9) 0x80000000000000000000000000000000000000000000000000000000000000000000000000000000000000 [
 checkedPack [
 (18,1,0,[1,1])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled18_0 : ImpossibleSlice 18 0 :=
   solveGrid facts18_0 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts18_1 : List (SolvedCross 18 1) := [
 groupProof (-9) 0x40000000003000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 [
 checkedPack [
@@ -5937,14 +5383,9 @@ checkedPack [
 (22,5,12,[]),(22,9,12,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled18_1 : ImpossibleSlice 18 1 :=
   solveGrid facts18_1 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts18_2 : List (SolvedCross 18 2) := [
 groupProof (-9) 0x100000000080000000000000000000000000000000000000000000000000000000000000000000000000000000000000 [
 checkedPack [
@@ -5963,14 +5404,9 @@ checkedPack [
 (18,3,13,[]),(18,8,13,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled18_2 : ImpossibleSlice 18 2 :=
   solveGrid facts18_2 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts18_3 : List (SolvedCross 18 3) := [
 groupProof (-9) 0x100000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 [
 checkedPack [
@@ -5983,26 +5419,16 @@ checkedPack [
 (19,2,14,[]),(20,2,21,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled18_3 : ImpossibleSlice 18 3 :=
   solveGrid facts18_3 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts18_4 : List (SolvedCross 18 4) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled18_4 : ImpossibleSlice 18 4 :=
   solveGrid facts18_4 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts18_5 : List (SolvedCross 18 5) := [
 groupProof (3) 0x80000000000000000000000000000000000000000000000000000000000000000000000000000000000000 [
 checkedPack [
@@ -6012,76 +5438,46 @@ checkedPack [
 (18,1,20,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled18_5 : ImpossibleSlice 18 5 :=
   solveGrid facts18_5 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts18_6 : List (SolvedCross 18 6) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled18_6 : ImpossibleSlice 18 6 :=
   solveGrid facts18_6 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts18_7 : List (SolvedCross 18 7) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled18_7 : ImpossibleSlice 18 7 :=
   solveGrid facts18_7 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts18_8 : List (SolvedCross 18 8) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled18_8 : ImpossibleSlice 18 8 :=
   solveGrid facts18_8 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts18_9 : List (SolvedCross 18 9) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled18_9 : ImpossibleSlice 18 9 :=
   solveGrid facts18_9 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts19_0 : List (SolvedCross 19 0) := [
 groupProof (-9) 0x1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 [
 checkedPack [
 (20,0,0,[1,1])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled19_0 : ImpossibleSlice 19 0 :=
   solveGrid facts19_0 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts19_1 : List (SolvedCross 19 1) := [
 groupProof (-9) 0x40000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 [
 checkedPack [
@@ -6106,14 +5502,9 @@ checkedPack [
 (19,5,11,[]),(19,6,11,[]),(21,5,11,[]),(21,8,11,[]),(22,5,12,[]),(22,9,12,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled19_1 : ImpossibleSlice 19 1 :=
   solveGrid facts19_1 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts19_2 : List (SolvedCross 19 2) := [
 groupProof (-9) 0x1000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 [
 checkedPack [
@@ -6123,114 +5514,69 @@ checkedPack [
 (19,8,14,[]),(20,8,15,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled19_2 : ImpossibleSlice 19 2 :=
   solveGrid facts19_2 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts19_3 : List (SolvedCross 19 3) := [
 groupProof (-9) 0x100000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 [
 checkedPack [
 (19,8,14,[]),(20,8,15,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled19_3 : ImpossibleSlice 19 3 :=
   solveGrid facts19_3 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts19_4 : List (SolvedCross 19 4) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled19_4 : ImpossibleSlice 19 4 :=
   solveGrid facts19_4 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts19_5 : List (SolvedCross 19 5) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled19_5 : ImpossibleSlice 19 5 :=
   solveGrid facts19_5 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts19_6 : List (SolvedCross 19 6) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled19_6 : ImpossibleSlice 19 6 :=
   solveGrid facts19_6 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts19_7 : List (SolvedCross 19 7) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled19_7 : ImpossibleSlice 19 7 :=
   solveGrid facts19_7 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts19_8 : List (SolvedCross 19 8) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled19_8 : ImpossibleSlice 19 8 :=
   solveGrid facts19_8 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts19_9 : List (SolvedCross 19 9) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled19_9 : ImpossibleSlice 19 9 :=
   solveGrid facts19_9 (splitAll 10 (by decide +kernel) (by decide +kernel))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts20_0 : List (SolvedCross 20 0) := [
 groupProof (-10) 0x2000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 [
 checkedPack [
 (20,1,0,[1,1])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled20_0 : ImpossibleSlice 20 0 :=
   solveGrid facts20_0 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts20_1 : List (SolvedCross 20 1) := [
 groupProof (-10) 0x100000000000c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 [
 checkedPack [
@@ -6255,14 +5601,9 @@ checkedPack [
 (20,5,11,[]),(20,6,11,[]),(22,5,11,[]),(22,8,11,[]),(23,5,12,[]),(23,9,12,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled20_1 : ImpossibleSlice 20 1 :=
   solveGrid facts20_1 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts20_2 : List (SolvedCross 20 2) := [
 groupProof (-10) 0x40000000002000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 [
 checkedPack [
@@ -6275,126 +5616,76 @@ checkedPack [
 (20,8,15,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled20_2 : ImpossibleSlice 20 2 :=
   solveGrid facts20_2 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts20_3 : List (SolvedCross 20 3) := [
 groupProof (-9) 0x100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 [
 checkedPack [
 (20,8,15,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled20_3 : ImpossibleSlice 20 3 :=
   solveGrid facts20_3 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts20_4 : List (SolvedCross 20 4) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled20_4 : ImpossibleSlice 20 4 :=
   solveGrid facts20_4 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts20_5 : List (SolvedCross 20 5) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled20_5 : ImpossibleSlice 20 5 :=
   solveGrid facts20_5 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts20_6 : List (SolvedCross 20 6) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled20_6 : ImpossibleSlice 20 6 :=
   solveGrid facts20_6 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts20_7 : List (SolvedCross 20 7) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled20_7 : ImpossibleSlice 20 7 :=
   solveGrid facts20_7 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts20_8 : List (SolvedCross 20 8) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled20_8 : ImpossibleSlice 20 8 :=
   solveGrid facts20_8 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts20_9 : List (SolvedCross 20 9) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled20_9 : ImpossibleSlice 20 9 :=
   solveGrid facts20_9 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts20_10 : List (SolvedCross 20 10) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled20_10 : ImpossibleSlice 20 10 :=
   solveGrid facts20_10 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts21_0 : List (SolvedCross 21 0) := [
 groupProof (-10) 0x4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 [
 checkedPack [
 (22,0,0,[1,1])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled21_0 : ImpossibleSlice 21 0 :=
   solveGrid facts21_0 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts21_1 : List (SolvedCross 21 1) := [
 groupProof (-10) 0x1000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 [
 checkedPack [
@@ -6413,138 +5704,83 @@ checkedPack [
 (22,5,11,[]),(22,8,11,[]),(23,5,12,[]),(23,9,12,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled21_1 : ImpossibleSlice 21 1 :=
   solveGrid facts21_1 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts21_2 : List (SolvedCross 21 2) := [
 groupProof (-10) 0x4000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 [
 checkedPack [
 (21,0,0,[1,1]),(22,0,0,[1,1])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled21_2 : ImpossibleSlice 21 2 :=
   solveGrid facts21_2 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts21_3 : List (SolvedCross 21 3) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled21_3 : ImpossibleSlice 21 3 :=
   solveGrid facts21_3 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts21_4 : List (SolvedCross 21 4) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled21_4 : ImpossibleSlice 21 4 :=
   solveGrid facts21_4 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts21_5 : List (SolvedCross 21 5) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled21_5 : ImpossibleSlice 21 5 :=
   solveGrid facts21_5 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts21_6 : List (SolvedCross 21 6) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled21_6 : ImpossibleSlice 21 6 :=
   solveGrid facts21_6 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts21_7 : List (SolvedCross 21 7) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled21_7 : ImpossibleSlice 21 7 :=
   solveGrid facts21_7 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts21_8 : List (SolvedCross 21 8) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled21_8 : ImpossibleSlice 21 8 :=
   solveGrid facts21_8 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts21_9 : List (SolvedCross 21 9) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled21_9 : ImpossibleSlice 21 9 :=
   solveGrid facts21_9 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts21_10 : List (SolvedCross 21 10) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled21_10 : ImpossibleSlice 21 10 :=
   solveGrid facts21_10 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts22_0 : List (SolvedCross 22 0) := [
 groupProof (-11) 0x8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 [
 checkedPack [
 (22,1,0,[1,1])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled22_0 : ImpossibleSlice 22 0 :=
   solveGrid facts22_0 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts22_1 : List (SolvedCross 22 1) := [
 groupProof (-11) 0x4000000000003000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 [
 checkedPack [
@@ -6563,14 +5799,9 @@ checkedPack [
 (23,5,11,[]),(23,8,11,[]),(24,5,12,[]),(24,9,12,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled22_1 : ImpossibleSlice 22 1 :=
   solveGrid facts22_1 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts22_2 : List (SolvedCross 22 2) := [
 groupProof (-11) 0x1000000000008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 [
 checkedPack [
@@ -6580,136 +5811,81 @@ checkedPack [
 (22,0,0,[1,1])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled22_2 : ImpossibleSlice 22 2 :=
   solveGrid facts22_2 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts22_3 : List (SolvedCross 22 3) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled22_3 : ImpossibleSlice 22 3 :=
   solveGrid facts22_3 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts22_4 : List (SolvedCross 22 4) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled22_4 : ImpossibleSlice 22 4 :=
   solveGrid facts22_4 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts22_5 : List (SolvedCross 22 5) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled22_5 : ImpossibleSlice 22 5 :=
   solveGrid facts22_5 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts22_6 : List (SolvedCross 22 6) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled22_6 : ImpossibleSlice 22 6 :=
   solveGrid facts22_6 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts22_7 : List (SolvedCross 22 7) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled22_7 : ImpossibleSlice 22 7 :=
   solveGrid facts22_7 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts22_8 : List (SolvedCross 22 8) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled22_8 : ImpossibleSlice 22 8 :=
   solveGrid facts22_8 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts22_9 : List (SolvedCross 22 9) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled22_9 : ImpossibleSlice 22 9 :=
   solveGrid facts22_9 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts22_10 : List (SolvedCross 22 10) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled22_10 : ImpossibleSlice 22 10 :=
   solveGrid facts22_10 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts22_11 : List (SolvedCross 22 11) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled22_11 : ImpossibleSlice 22 11 :=
   solveGrid facts22_11 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts23_0 : List (SolvedCross 23 0) := [
 groupProof (-11) 0x1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 [
 checkedPack [
 (24,0,0,[1,1])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled23_0 : ImpossibleSlice 23 0 :=
   solveGrid facts23_0 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts23_1 : List (SolvedCross 23 1) := [
 groupProof (-11) 0x4000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 [
 checkedPack [
@@ -6725,150 +5901,90 @@ checkedPack [
 (23,5,11,[]),(23,8,11,[]),(24,5,12,[]),(24,9,12,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled23_1 : ImpossibleSlice 23 1 :=
   solveGrid facts23_1 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts23_2 : List (SolvedCross 23 2) := [
 groupProof (-11) 0x1000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 [
 checkedPack [
 (23,0,0,[1,1]),(24,0,0,[1,1])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled23_2 : ImpossibleSlice 23 2 :=
   solveGrid facts23_2 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts23_3 : List (SolvedCross 23 3) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled23_3 : ImpossibleSlice 23 3 :=
   solveGrid facts23_3 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts23_4 : List (SolvedCross 23 4) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled23_4 : ImpossibleSlice 23 4 :=
   solveGrid facts23_4 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts23_5 : List (SolvedCross 23 5) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled23_5 : ImpossibleSlice 23 5 :=
   solveGrid facts23_5 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts23_6 : List (SolvedCross 23 6) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled23_6 : ImpossibleSlice 23 6 :=
   solveGrid facts23_6 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts23_7 : List (SolvedCross 23 7) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled23_7 : ImpossibleSlice 23 7 :=
   solveGrid facts23_7 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts23_8 : List (SolvedCross 23 8) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled23_8 : ImpossibleSlice 23 8 :=
   solveGrid facts23_8 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts23_9 : List (SolvedCross 23 9) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled23_9 : ImpossibleSlice 23 9 :=
   solveGrid facts23_9 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts23_10 : List (SolvedCross 23 10) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled23_10 : ImpossibleSlice 23 10 :=
   solveGrid facts23_10 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts23_11 : List (SolvedCross 23 11) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled23_11 : ImpossibleSlice 23 11 :=
   solveGrid facts23_11 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts24_0 : List (SolvedCross 24 0) := [
 groupProof (-12) 0x2000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 [
 checkedPack [
 (24,1,0,[1,1])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled24_0 : ImpossibleSlice 24 0 :=
   solveGrid facts24_0 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts24_1 : List (SolvedCross 24 1) := [
 groupProof (-12) 0x10000000000000c0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 [
 checkedPack [
@@ -6884,14 +6000,9 @@ checkedPack [
 (24,5,11,[]),(24,8,11,[]),(25,5,12,[]),(25,9,12,[])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled24_1 : ImpossibleSlice 24 1 :=
   solveGrid facts24_1 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts24_2 : List (SolvedCross 24 2) := [
 groupProof (-12) 0x4000000000002000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 [
 checkedPack [
@@ -6901,131 +6012,78 @@ checkedPack [
 (24,0,0,[1,1])] (by decide +kernel)] (by decide +kernel) (by decide +kernel)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled24_2 : ImpossibleSlice 24 2 :=
   solveGrid facts24_2 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts24_3 : List (SolvedCross 24 3) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled24_3 : ImpossibleSlice 24 3 :=
   solveGrid facts24_3 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts24_4 : List (SolvedCross 24 4) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled24_4 : ImpossibleSlice 24 4 :=
   solveGrid facts24_4 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts24_5 : List (SolvedCross 24 5) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled24_5 : ImpossibleSlice 24 5 :=
   solveGrid facts24_5 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts24_6 : List (SolvedCross 24 6) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled24_6 : ImpossibleSlice 24 6 :=
   solveGrid facts24_6 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts24_7 : List (SolvedCross 24 7) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled24_7 : ImpossibleSlice 24 7 :=
   solveGrid facts24_7 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts24_8 : List (SolvedCross 24 8) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled24_8 : ImpossibleSlice 24 8 :=
   solveGrid facts24_8 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts24_9 : List (SolvedCross 24 9) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled24_9 : ImpossibleSlice 24 9 :=
   solveGrid facts24_9 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts24_10 : List (SolvedCross 24 10) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled24_10 : ImpossibleSlice 24 10 :=
   solveGrid facts24_10 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts24_11 : List (SolvedCross 24 11) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled24_11 : ImpossibleSlice 24 11 :=
   solveGrid facts24_11 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 def facts24_12 : List (SolvedCross 24 12) := [
 
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 131072 in
 theorem ruled24_12 : ImpossibleSlice 24 12 :=
   solveGrid facts24_12 (splitAll 10 (by decide +kernel) (splitAll 10 (by decide +kernel) (by decide +kernel)))
-
 
 theorem excluded1 (slope : ℕ) (bound : 2*slope ≤ 1) : ImpossibleSlice 1 slope := by
   have upper : slope ≤ 0 := by omega

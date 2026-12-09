@@ -38,14 +38,15 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 10000000 in
+section
 
 /-!
 # The multivariate coefficient inequality of Ewan Delanoy
 
-Formal solution by @tharunekam. The subset expansion and direct dimension-three
-proof adapt the reduction by @UlteriorAI at commit
 047ae02d967a8e36b5385842d2f449944b844507. The two exponent levels were also
-described in the desk contribution by @MMexicann. The arguments below establish
 the rectangular rounding inequality, the top-group comparisons, and each finite
 arithmetic certificate used by the final theorem.
 -/
@@ -2583,7 +2584,7 @@ end
 
 section
 
-/- Imported R1 proofs are from the existing @UlteriorAI reduction, commit
+/- Imported R1 proofs are from the existing  reduction, commit
 047ae02. The type below is copied from the registered MO 121687 statement. -/
 
 /-!
@@ -2601,7 +2602,6 @@ is 5/24, exceeding the left side 16/81. The proof therefore expands the original
 directly in that dimension.
 
 Ewan Delanoy posed the original question at https://mathoverflow.net/questions/121687.
-The desk note by @MMexicann describes the two possible exponent levels of a product term.
 H1 uses the exponent comparison from R. F. Muirhead's symmetric-mean inequality.
 See https://doi.org/10.1017/S001309150003460X.
 -/
@@ -2708,7 +2708,6 @@ private theorem with_coeff_order {σ : Type*} {target : Prop}
     mul_le_mul_of_nonneg_right := fun {c} h {a b} hab => by simpa only [mul_comm c] using hmul h hab }
   exact work (fun _ _ => Iff.rfl)
 
-set_option maxHeartbeats 4000000 in
 private theorem three_numerator {R : Type*} [CommRing R] [PartialOrder R] [IsOrderedRing R]
     (a b c : R) (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) :
     0 ≤ 8*(a^3 + (a+b)^3 + (a+b+c)^3)^4 -
@@ -2724,7 +2723,6 @@ private theorem three_numerator {R : Type*} [CommRing R] [PartialOrder R] [IsOrd
     | exact pow_nonneg hc _
     | exact Nat.ofNat_nonneg _
 
-set_option maxHeartbeats 4000000 in
 private theorem three_nonneg
     (m : Fin 3 →₀ ℕ) :
     let x : Fin 3 → MvPolynomial (Fin 3) ℚ :=
@@ -2881,8 +2879,6 @@ private def denseCheck (g d : ℕ) : Bool := decide (
   17*d*(d-1)*g^d + 2*g*g^d*(17+31*(g-1)) ≤
   2*(g*(g-1)^d+d*g^d)*(17+31*(g-1)))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private def denseTable :
     (List.range 38).all (fun i => (List.range (2*(i+2)-1)).all
       (fun j => denseCheck (i+2) (j+2))) = true := by decide
@@ -4233,8 +4229,6 @@ private def fourNumerator {R : Type*} [CommSemiring R] (a b c d : R) : R :=
   b*(704*c^5 + 1760*c^4*d + 2272*c^3*d^2 + 1648*c^2*d^3 + 540*c*d^4 + 54*d^5) +
   (64*c^6 + 192*c^5*d + 336*c^4*d^2 + 352*c^3*d^3 + 180*c^2*d^4 + 36*c*d^5 + 3*d^6)
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
 private theorem fourNumerator_eq {R : Type*} [CommRing R] (a b c d : R) :
     3*(a+(a+b)+(a+b+c)+(a+b+c+d))^6-128*rawFour a (a+b) (a+b+c) (a+b+c+d) =
       fourNumerator a b c d := by
@@ -5156,7 +5150,6 @@ private def anchors : Array ℕ := #[
 
 private def anchor (i : ℕ) : ℕ := anchors[i]?.getD 0
 
-set_option maxRecDepth 2048 in
 private def anchor_steps :
     decide (anchor 0=1) && (List.range 28).all (fun i =>
       decide (anchor (i+1) = anchor i * (8*i+1).ascFactorial 8)) = true := by
@@ -5255,116 +5248,42 @@ namespace MO121687.InfiniteGrid
 open MO121687.TopBox
 def ref12U : Array ℕ := #[85635882025846796875,1018694666185725375000,5554100484334346175000,18352679861278709100000,40934455516678164210000,64925605967322583929600,75087874727425249240320,63190834835547482477568,38071054771416557573760,16014015102262520249280,4464083855940437060640,740454100506866753280,55265777066816866368]
 def ref12V : Array ℕ := #[410301669174806505895464883390659,986849528080015647852181958201400,1087877601876674665763660345535000,722904641592267091812745170280000,313580537723198575149863953410000,93471893958976476689997859608000,19615904733511194168998277340000,2917628461222510016631970320000,304972581281329295045585874000,21826219267418999951744798000,1014113210586529415021860200,27434725868316187747872000,326402458552533531896000]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12U_edges : RefOK 229 229 114 12 (weight ref12U) := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12V_edges : RefOK 229 3893 650 12 (weight ref12V) := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d2 : certGap 12 2 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d3 : certGap 12 3 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d4 : certGap 12 4 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d5 : certGap 12 5 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d6 : certGap 12 6 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d7 : certGap 12 7 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d8 : certGap 12 8 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d9 : certGap 12 9 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d10 : certGap 12 10 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d11 : certGap 12 11 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d12 : certGap 12 12 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d13 : certGap 12 13 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d14 : certGap 12 14 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d15 : certGap 12 15 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d16 : certGap 12 16 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d17 : certGap 12 17 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d18 : certGap 12 18 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d19 : certGap 12 19 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d20 : certGap 12 20 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d21 : certGap 12 21 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d22 : certGap 12 22 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d23 : certGap 12 23 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d24 : certGap 12 24 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d25 : certGap 12 25 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d26 : certGap 12 26 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d27 : certGap 12 27 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d28 : certGap 12 28 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d29 : certGap 12 29 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d30 : certGap 12 30 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d31 : certGap 12 31 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d32 : certGap 12 32 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d33 : certGap 12 33 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d34 : certGap 12 34 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d35 : certGap 12 35 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d36 : certGap 12 36 0 0 13 13 ref12U ref12V = true := by decide +kernel
 end MO121687.InfiniteGrid
 
@@ -5377,125 +5296,45 @@ namespace MO121687.InfiniteGrid
 open MO121687.TopBox
 def ref13U : Array ℕ := #[1333473020116757265625,17184408833156819718750,102209875146776214675000,371510676620456154210000,920700372494173947390000,1642849708137430382647200,2171418744668603636194560,2151497471781735712926720,1569615201004402645112448,832728785317651052962560,312273294494119144860960,78382355496512609168640,11803190959270173602880,805301322973617195648]
 def ref13V : Array ℕ := #[14636691444472872484808918785194978507,38137540149798264722983460911161754050,45863831817518727233930156507410065000,33706074364812303394244076372492750000,16334901735050622761450001413530062500,5507706165960422402605414058839425000,1328149374207272154277447265575875000,231717878721930958466743426149500000,29221546928755226158765221489562500,2628149627538090331689470489175000,163683003118600362763116144501250,6677342828147667706702378200000,159723585938849460022897350000,1689715584542490551725900000]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13U_edges : RefOK 229 229 114 13 (weight ref13U) := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13V_edges : RefOK 229 3893 650 13 (weight ref13V) := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d2 : certGap 13 2 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d3 : certGap 13 3 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d4 : certGap 13 4 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d5 : certGap 13 5 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d6 : certGap 13 6 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d7 : certGap 13 7 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d8 : certGap 13 8 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d9 : certGap 13 9 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d10 : certGap 13 10 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d11 : certGap 13 11 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d12 : certGap 13 12 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d13 : certGap 13 13 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d14 : certGap 13 14 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d15 : certGap 13 15 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d16 : certGap 13 16 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d17 : certGap 13 17 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d18 : certGap 13 18 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d19 : certGap 13 19 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d20 : certGap 13 20 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d21 : certGap 13 21 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d22 : certGap 13 22 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d23 : certGap 13 23 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d24 : certGap 13 24 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d25 : certGap 13 25 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d26 : certGap 13 26 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d27 : certGap 13 27 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d28 : certGap 13 28 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d29 : certGap 13 29 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d30 : certGap 13 30 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d31 : certGap 13 31 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d32 : certGap 13 32 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d33 : certGap 13 33 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d34 : certGap 13 34 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d35 : certGap 13 35 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d36 : certGap 13 36 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d37 : certGap 13 37 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d38 : certGap 13 38 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d39 : certGap 13 39 0 0 14 14 ref13U ref13V = true := by decide +kernel
 end MO121687.InfiniteGrid
 
@@ -5508,134 +5347,48 @@ namespace MO121687.InfiniteGrid
 open MO121687.TopBox
 def ref14U : Array ℕ := #[153349397313427085546875,2128222940106344595937500,13713158248859142135562500,54375653578084946207100000,148232759971562005529790000,293887558900140324006888000,436998022364556481784155200,495083473784441629052359680,425249451679526124036946560,273190556836544055441917184,129211749855122188384690560,43629941509521777896129280,9942221184691909564825920,1368564859431275000826240,85854068821465077691584]
 def ref14V : Array ℕ := #[14992850936288379048605935808968056317337,42070596213451819100312678341538486736900,54809827012591407862726199812827661567500,43942507009786512625065716778708578500000,23554928301942998022010902038310350125000,8873118622479498284019640767829529950000,2420330876263718955811601400301102875000,485217238043723427029360734357053000000,71774612934118114385073776249807625000,7788083396271207682906464216255250000,609555503613667750929844522122655000,33331811544151346599034560334800000,1202292672557032835412355985900000,25572155656466052009819770600000,241629328589576148896803700000]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14U_edges : RefOK 229 229 114 14 (weight ref14U) := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14V_edges : RefOK 229 3893 650 14 (weight ref14V) := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d2 : certGap 14 2 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d3 : certGap 14 3 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d4 : certGap 14 4 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d5 : certGap 14 5 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d6 : certGap 14 6 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d7 : certGap 14 7 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d8 : certGap 14 8 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d9 : certGap 14 9 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d10 : certGap 14 10 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d11 : certGap 14 11 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d12 : certGap 14 12 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d13 : certGap 14 13 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d14 : certGap 14 14 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d15 : certGap 14 15 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d16 : certGap 14 16 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d17 : certGap 14 17 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d18 : certGap 14 18 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d19 : certGap 14 19 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d20 : certGap 14 20 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d21 : certGap 14 21 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d22 : certGap 14 22 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d23 : certGap 14 23 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d24 : certGap 14 24 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d25 : certGap 14 25 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d26 : certGap 14 26 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d27 : certGap 14 27 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d28 : certGap 14 28 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d29 : certGap 14 29 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d30 : certGap 14 30 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d31 : certGap 14 31 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d32 : certGap 14 32 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d33 : certGap 14 33 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d34 : certGap 14 34 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d35 : certGap 14 35 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d36 : certGap 14 36 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d37 : certGap 14 37 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d38 : certGap 14 38 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d39 : certGap 14 39 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d40 : certGap 14 40 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d41 : certGap 14 41 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d42 : certGap 14 42 0 0 15 15 ref14U ref14V = true := by decide +kernel
 end MO121687.InfiniteGrid
 
@@ -5648,107 +5401,39 @@ namespace MO121687.InfiniteGrid
 open MO121687.TopBox
 def c11_2_33U : Array ℕ := #[744659843703015625,8120029947857231250,40247104958944537500,119691390399643755000,237301191401032836000,329332783892216005440,326338849493195859936,226799200419981678720,108337118057759105460,33875323050508746840,6240191088251611260,513027567729776736]
 def c11_2_33V : Array ℕ := #[1327837117070571216490177616151,2927547143710941781654261472550,2933866240228356703785491762500,1745022469244288119921335300000,669185953314550949957029350000,173592077287709682911489180000,31057480578706767208673650000,3828908741761824168808360000,318475962073234435093552500,17003910304938454309555000,523927056512982752129500,7049729126404611920000]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33U_edges : RefOK 229 229 114 11 (weight c11_2_33U) := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33V_edges : RefOK 229 3893 650 11 (weight c11_2_33V) := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d2 : certGap 11 2 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d3 : certGap 11 3 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d4 : certGap 11 4 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d5 : certGap 11 5 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d6 : certGap 11 6 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d7 : certGap 11 7 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d8 : certGap 11 8 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d9 : certGap 11 9 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d10 : certGap 11 10 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d11 : certGap 11 11 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d12 : certGap 11 12 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d13 : certGap 11 13 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d14 : certGap 11 14 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d15 : certGap 11 15 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d16 : certGap 11 16 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d17 : certGap 11 17 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d18 : certGap 11 18 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d19 : certGap 11 19 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d20 : certGap 11 20 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d21 : certGap 11 21 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d22 : certGap 11 22 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d23 : certGap 11 23 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d24 : certGap 11 24 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d25 : certGap 11 25 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d26 : certGap 11 26 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d27 : certGap 11 27 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d28 : certGap 11 28 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d29 : certGap 11 29 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d30 : certGap 11 30 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d31 : certGap 11 31 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d32 : certGap 11 32 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d33 : certGap 11 33 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
 end MO121687.InfiniteGrid
 
@@ -5938,20 +5623,14 @@ namespace MO121687.TopBox
 
 def refU3 : Array ℕ := #[13225,39330,38985,12656]
 def refV3 : Array ℕ := #[5654666679,3400123350,667166175,42242200]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def checkRef_3 : checkRef 3 refU3 refV3 = true := by decide +kernel
 
 def refU4 : Array ℕ := #[1520875,6030600,8967240,5873280,1417248]
 def refV4 : Array ℕ := #[18145825372911,14547994440200,4304556161100,547965818400,25303077800]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def checkRef_4 : checkRef 4 refU4 refV4 = true := by decide +kernel
 
 def refU5 : Array ℕ := #[34371775,170364450,337766040,334776960,162983520,31179456]
 def refV5 : Array ℕ := #[4826789549194326,4837208151366500,1918516766801375,368278693783000,34190783877250,1227199273300]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def checkRef_5 : checkRef 5 refU5 refV5 = true := by decide +kernel
 
 end MO121687.TopBox
@@ -5966,26 +5645,18 @@ namespace MO121687.TopBox
 
 def refU6 : Array ℕ := #[3952754125,23510294100,58264641900,77010657120,56735727480,21898000080,3459249288]
 def refV6 : Array ℕ := #[43785876624834243,52656465876303900,26245309369842810,6753179019140840,945424018182930,68225267028204,1981050255470]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def checkRef_6 : checkRef 6 refU6 refV6 = true := by decide +kernel
 
 def refU7 : Array ℕ := #[55338557750,384001470300,1141986981240,1886761099440,1869915018195,1092162753990,348086959605,46699865388]
 def refV7 : Array ℕ := #[425992793683012350147,597677215928987416950,359380379605774117500,116209088628428796000,21807407295873699500,2373059092464660600,138538787687800500,3344313274874000]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def checkRef_7 : checkRef 7 refU7 refV7 = true := by decide +kernel
 
 def refU8 : Array ℕ := #[3181967070625,25234382334000,87552335228400,173582021148480,215090765336160,168999887049840,81508795081560,22062530999520,2565968279292]
 def refV8 : Array ℕ := #[224214207075158833627371,359517075791189002424400,252205164176674369570000,98390361705403047280000,23203081362809616268000,3384509612319598162400,297950752720562942000,14460810600555176000,295971724826349000]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def checkRef_8 : checkRef 8 refU8 refV8 = true := by decide +kernel
 
 def refU9 : Array ℕ := #[117732781613125,1050381164652750,4164989661579600,9633802173740640,14325044971388256,14195990512186560,9210493844216280,3772692800917920,885259056355740,90664212534984]
 def refV9 : Array ℕ := #[234752274807691298807857437,423466175647546746230640150,339504180290971797779730000,155358381132831411655120000,44201869996152318990540000,8102516011893118000785600,956123965480286480878000,69975862496086496664000,2879508910835549421000,50709822186914462000]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def checkRef_9 : checkRef 9 refU9 refV9 = true := by decide +kernel
 
 end MO121687.TopBox
@@ -6000,8 +5671,6 @@ namespace MO121687.TopBox
 
 def refU10 : Array ℕ := #[13539269885509375,134215371038962500,598717263852067500,1582696071400248000,2745633619516082400,3266110253476522368,2672717850067124160,1472722080649231680,522946668018145320,108055256939421840,9865914764034168]
 def refV10 : Array ℕ := #[16667411511346082215357878027,33406776078862021091528278500,30130996000823747052951037500,15843528413578683896387400000,5287481266963978158035050000,1169340378989120438749740000,173406119193924684486510000,17011556268934967257180000,1055601789358577549107500,37375443943673545515000,572790491520374718500]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def checkRef_10 : checkRef 10 refU10 refV10 = true := by decide +kernel
 
 end MO121687.TopBox
@@ -7260,8 +6929,6 @@ section
 
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_2 (j : ℕ) (hj : j<29) : activeChunk 2 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7275,8 +6942,6 @@ section
 
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_3 (j : ℕ) (hj : j<29) : activeChunk 3 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7290,8 +6955,6 @@ section
 
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_4 (j : ℕ) (hj : j<29) : activeChunk 4 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7305,8 +6968,6 @@ section
 
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_5 (j : ℕ) (hj : j<29) : activeChunk 5 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7320,8 +6981,6 @@ section
 
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_6 (j : ℕ) (hj : j<29) : activeChunk 6 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7335,8 +6994,6 @@ section
 
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_7 (j : ℕ) (hj : j<29) : activeChunk 7 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7350,8 +7007,6 @@ section
 
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_8 (j : ℕ) (hj : j<29) : activeChunk 8 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7365,8 +7020,6 @@ section
 
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_9 (j : ℕ) (hj : j<29) : activeChunk 9 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7380,8 +7033,6 @@ section
 
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_10 (j : ℕ) (hj : j<29) : activeChunk 10 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7395,8 +7046,6 @@ section
 
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_11 (j : ℕ) (hj : j<29) : activeChunk 11 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7410,8 +7059,6 @@ section
 
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_12 (j : ℕ) (hj : j<29) : activeChunk 12 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7425,8 +7072,6 @@ section
 
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_13 (j : ℕ) (hj : j<29) : activeChunk 13 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7440,8 +7085,6 @@ section
 
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_14 (j : ℕ) (hj : j<29) : activeChunk 14 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7455,8 +7098,6 @@ section
 
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_15 (j : ℕ) (hj : j<29) : activeChunk 15 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7470,8 +7111,6 @@ section
 
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_16 (j : ℕ) (hj : j<29) : activeChunk 16 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7485,8 +7124,6 @@ section
 
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_17 (j : ℕ) (hj : j<29) : activeChunk 17 j=true := by
   interval_cases j <;> decide +kernel
 
@@ -7499,8 +7136,6 @@ section
 
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_18 (j : ℕ) (hj : j<29) : activeChunk 18 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7514,8 +7149,6 @@ section
 
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_19 (j : ℕ) (hj : j<29) : activeChunk 19 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7529,8 +7162,6 @@ section
 
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_20 (j : ℕ) (hj : j<29) : activeChunk 20 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7544,8 +7175,6 @@ section
 
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_21 (j : ℕ) (hj : j<29) : activeChunk 21 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7559,8 +7188,6 @@ section
 
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_22 (j : ℕ) (hj : j<29) : activeChunk 22 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7574,8 +7201,6 @@ section
 
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_23 (j : ℕ) (hj : j<29) : activeChunk 23 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7589,8 +7214,6 @@ section
 
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_24 (j : ℕ) (hj : j<29) : activeChunk 24 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7604,8 +7227,6 @@ section
 
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_25 (j : ℕ) (hj : j<29) : activeChunk 25 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7619,8 +7240,6 @@ section
 
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_26 (j : ℕ) (hj : j<29) : activeChunk 26 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7634,8 +7253,6 @@ section
 
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_27 (j : ℕ) (hj : j<29) : activeChunk 27 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7649,8 +7266,6 @@ section
 
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_28 (j : ℕ) (hj : j<29) : activeChunk 28 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7664,8 +7279,6 @@ section
 
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_29 (j : ℕ) (hj : j<29) : activeChunk 29 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7679,8 +7292,6 @@ section
 
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_30 (j : ℕ) (hj : j<29) : activeChunk 30 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7694,8 +7305,6 @@ section
 
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_31 (j : ℕ) (hj : j<29) : activeChunk 31 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7709,8 +7318,6 @@ section
 
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_32 (j : ℕ) (hj : j<29) : activeChunk 32 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7724,8 +7331,6 @@ section
 
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_33 (j : ℕ) (hj : j<29) : activeChunk 33 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7739,8 +7344,6 @@ section
 
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_34 (j : ℕ) (hj : j<29) : activeChunk 34 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7754,8 +7357,6 @@ section
 
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_35 (j : ℕ) (hj : j<29) : activeChunk 35 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7769,8 +7370,6 @@ section
 
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_36 (j : ℕ) (hj : j<29) : activeChunk 36 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7784,8 +7383,6 @@ section
 
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_37 (j : ℕ) (hj : j<29) : activeChunk 37 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7799,8 +7396,6 @@ section
 
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_38 (j : ℕ) (hj : j<29) : activeChunk 38 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7814,8 +7409,6 @@ section
 
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_39 (j : ℕ) (hj : j<29) : activeChunk 39 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -8577,7 +8170,6 @@ private theorem scaled_sum (r k j : ℕ) (w : Array ℕ) (hr : 8≤ r) :
     _ = weight w i b*(r.descFactorial 8*((r-i-b).choose k*(r-i-b-k+b).choose j)) := by ac_rfl
     _ = _ := by rw [scaled_pair r i b k j hr (mem_range.mp hi) (mem_range.mp hb)]; ac_rfl
 
-set_option maxHeartbeats 800000 in
 private theorem coefficient_of_fast {n D k j : ℕ} {w : Array ℕ} (hn : 5≤ n)
     (hk : k≤ degree n) (hj : j≤ degree n-k) (h : fastRight n w k j≤ fastLeft n D k j) :
     rightCoeff n w k j≤ leftCoeff n D k j := by
@@ -8715,62 +8307,42 @@ section
 namespace MO121687.ThreeData
 open ThreeCertificate
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def row_5_0 :
     checkRow 5 (denominator 5) (weights 5) 0 = true := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def row_5_1 :
     checkRow 5 (denominator 5) (weights 5) 1 = true := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def row_5_2 :
     checkRow 5 (denominator 5) (weights 5) 2 = true := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def row_5_3 :
     checkRow 5 (denominator 5) (weights 5) 3 = true := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def row_5_4 :
     checkRow 5 (denominator 5) (weights 5) 4 = true := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def row_5_5 :
     checkRow 5 (denominator 5) (weights 5) 5 = true := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def row_5_6 :
     checkRow 5 (denominator 5) (weights 5) 6 = true := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def row_5_7 :
     checkRow 5 (denominator 5) (weights 5) 7 = true := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def row_5_8 :
     checkRow 5 (denominator 5) (weights 5) 8 = true := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem check_5 : check 5 (denominator 5) (weights 5) = true := by
   apply check_of_rows
   intro k hk
@@ -8796,8 +8368,6 @@ section
 
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_6 : ThreeFalling.check 6 (denominator 6) (weights 6) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -8814,8 +8384,6 @@ section
 
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_7 : ThreeFalling.check 7 (denominator 7) (weights 7) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -8832,8 +8400,6 @@ section
 
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_8 : ThreeFalling.check 8 (denominator 8) (weights 8) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -8850,8 +8416,6 @@ section
 
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_9 : ThreeFalling.check 9 (denominator 9) (weights 9) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -8868,8 +8432,6 @@ section
 
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_10 : ThreeFalling.check 10 (denominator 10) (weights 10) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -8886,8 +8448,6 @@ section
 
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_11 : ThreeFalling.check 11 (denominator 11) (weights 11) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -8904,8 +8464,6 @@ section
 
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_12 : ThreeFalling.check 12 (denominator 12) (weights 12) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -8922,8 +8480,6 @@ section
 
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_13 : ThreeFalling.check 13 (denominator 13) (weights 13) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -8940,8 +8496,6 @@ section
 
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_14 : ThreeFalling.check 14 (denominator 14) (weights 14) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -8958,8 +8512,6 @@ section
 
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_15 : ThreeFalling.check 15 (denominator 15) (weights 15) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -8976,8 +8528,6 @@ section
 
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_16 : ThreeFalling.check 16 (denominator 16) (weights 16) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -8994,8 +8544,6 @@ section
 
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_17 : ThreeFalling.check 17 (denominator 17) (weights 17) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -9012,8 +8560,6 @@ section
 
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_18 : ThreeFalling.check 18 (denominator 18) (weights 18) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -9030,8 +8576,6 @@ section
 
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_19 : ThreeFalling.check 19 (denominator 19) (weights 19) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -9048,8 +8592,6 @@ section
 
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_20 : ThreeFalling.check 20 (denominator 20) (weights 20) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -9066,8 +8608,6 @@ section
 
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_21 : ThreeFalling.check 21 (denominator 21) (weights 21) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -9084,8 +8624,6 @@ section
 
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_22 : ThreeFalling.check 22 (denominator 22) (weights 22) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -9102,8 +8640,6 @@ section
 
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_23 : ThreeFalling.check 23 (denominator 23) (weights 23) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -9120,8 +8656,6 @@ section
 
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_24 : ThreeFalling.check 24 (denominator 24) (weights 24) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -9138,8 +8672,6 @@ section
 
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_25 : ThreeFalling.check 25 (denominator 25) (weights 25) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -9156,8 +8688,6 @@ section
 
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_26 : ThreeFalling.check 26 (denominator 26) (weights 26) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -9174,8 +8704,6 @@ section
 
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_27 : ThreeFalling.check 27 (denominator 27) (weights 27) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -9192,8 +8720,6 @@ section
 
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_28 : ThreeFalling.check 28 (denominator 28) (weights 28) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -9210,8 +8736,6 @@ section
 
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_29 : ThreeFalling.check 29 (denominator 29) (weights 29) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -9228,8 +8752,6 @@ section
 
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_30 : ThreeFalling.check 30 (denominator 30) (weights 30) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -9246,8 +8768,6 @@ section
 
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_31 : ThreeFalling.check 31 (denominator 31) (weights 31) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -9264,8 +8784,6 @@ section
 
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_32 : ThreeFalling.check 32 (denominator 32) (weights 32) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -9282,8 +8800,6 @@ section
 
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_33 : ThreeFalling.check 33 (denominator 33) (weights 33) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -9300,8 +8816,6 @@ section
 
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_34 : ThreeFalling.check 34 (denominator 34) (weights 34) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -9318,8 +8832,6 @@ section
 
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_35 : ThreeFalling.check 35 (denominator 35) (weights 35) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -9336,8 +8848,6 @@ section
 
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_36 : ThreeFalling.check 36 (denominator 36) (weights 36) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -9354,8 +8864,6 @@ section
 
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_37 : ThreeFalling.check 37 (denominator 37) (weights 37) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -9372,8 +8880,6 @@ section
 
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_38 : ThreeFalling.check 38 (denominator 38) (weights 38) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -9390,8 +8896,6 @@ section
 
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_39 : ThreeFalling.check 39 (denominator 39) (weights 39) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -9409,165 +8913,111 @@ section
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def denominators_5 :
     ∀ s ∈ range 5, CertifiedChoose.choose 5 (Full.singletons 5 s) *
       (denominator 5 / CertifiedChoose.choose 5 (Full.singletons 5 s)) = denominator 5 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_0_0 :
     Full.weight (weights 5) 0 0 = Full.computedWeight 5 (denominator 5) 0 0 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_0_1 :
     Full.weight (weights 5) 0 1 = Full.computedWeight 5 (denominator 5) 0 1 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_0_2 :
     Full.weight (weights 5) 0 2 = Full.computedWeight 5 (denominator 5) 0 2 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_0_3 :
     Full.weight (weights 5) 0 3 = Full.computedWeight 5 (denominator 5) 0 3 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_0_4 :
     Full.weight (weights 5) 0 4 = Full.computedWeight 5 (denominator 5) 0 4 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_1_0 :
     Full.weight (weights 5) 1 0 = Full.computedWeight 5 (denominator 5) 1 0 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_1_1 :
     Full.weight (weights 5) 1 1 = Full.computedWeight 5 (denominator 5) 1 1 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_1_2 :
     Full.weight (weights 5) 1 2 = Full.computedWeight 5 (denominator 5) 1 2 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_1_3 :
     Full.weight (weights 5) 1 3 = Full.computedWeight 5 (denominator 5) 1 3 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_1_4 :
     Full.weight (weights 5) 1 4 = Full.computedWeight 5 (denominator 5) 1 4 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_2_0 :
     Full.weight (weights 5) 2 0 = Full.computedWeight 5 (denominator 5) 2 0 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_2_1 :
     Full.weight (weights 5) 2 1 = Full.computedWeight 5 (denominator 5) 2 1 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_2_2 :
     Full.weight (weights 5) 2 2 = Full.computedWeight 5 (denominator 5) 2 2 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_2_3 :
     Full.weight (weights 5) 2 3 = Full.computedWeight 5 (denominator 5) 2 3 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_2_4 :
     Full.weight (weights 5) 2 4 = Full.computedWeight 5 (denominator 5) 2 4 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_3_0 :
     Full.weight (weights 5) 3 0 = Full.computedWeight 5 (denominator 5) 3 0 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_3_1 :
     Full.weight (weights 5) 3 1 = Full.computedWeight 5 (denominator 5) 3 1 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_3_2 :
     Full.weight (weights 5) 3 2 = Full.computedWeight 5 (denominator 5) 3 2 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_3_3 :
     Full.weight (weights 5) 3 3 = Full.computedWeight 5 (denominator 5) 3 3 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_3_4 :
     Full.weight (weights 5) 3 4 = Full.computedWeight 5 (denominator 5) 3 4 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_4_0 :
     Full.weight (weights 5) 4 0 = Full.computedWeight 5 (denominator 5) 4 0 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_4_1 :
     Full.weight (weights 5) 4 1 = Full.computedWeight 5 (denominator 5) 4 1 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_4_2 :
     Full.weight (weights 5) 4 2 = Full.computedWeight 5 (denominator 5) 4 2 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_4_3 :
     Full.weight (weights 5) 4 3 = Full.computedWeight 5 (denominator 5) 4 3 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_4_4 :
     Full.weight (weights 5) 4 4 = Full.computedWeight 5 (denominator 5) 4 4 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_5 : Full.checkRepresentation 5 (denominator 5) (weights 5) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, denominators_5, ?_⟩
@@ -9612,8 +9062,6 @@ section
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_6 : Full.checkRepresentation 6 (denominator 6) (weights 6) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -9634,8 +9082,6 @@ section
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_7 : Full.checkRepresentation 7 (denominator 7) (weights 7) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -9656,8 +9102,6 @@ section
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_8 : Full.checkRepresentation 8 (denominator 8) (weights 8) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -9678,8 +9122,6 @@ section
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_9 : Full.checkRepresentation 9 (denominator 9) (weights 9) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -9700,8 +9142,6 @@ section
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_10 : Full.checkRepresentation 10 (denominator 10) (weights 10) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -9722,8 +9162,6 @@ section
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_11 : Full.checkRepresentation 11 (denominator 11) (weights 11) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -9744,8 +9182,6 @@ section
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_12 : Full.checkRepresentation 12 (denominator 12) (weights 12) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -9766,8 +9202,6 @@ section
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_13 : Full.checkRepresentation 13 (denominator 13) (weights 13) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -9788,8 +9222,6 @@ section
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_14 : Full.checkRepresentation 14 (denominator 14) (weights 14) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -9810,8 +9242,6 @@ section
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_15 : Full.checkRepresentation 15 (denominator 15) (weights 15) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -9832,8 +9262,6 @@ section
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_16 : Full.checkRepresentation 16 (denominator 16) (weights 16) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -9854,8 +9282,6 @@ section
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_17 : Full.checkRepresentation 17 (denominator 17) (weights 17) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -9876,8 +9302,6 @@ section
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_18 : Full.checkRepresentation 18 (denominator 18) (weights 18) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -9898,8 +9322,6 @@ section
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_19 : Full.checkRepresentation 19 (denominator 19) (weights 19) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -9920,8 +9342,6 @@ section
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_20 : Full.checkRepresentation 20 (denominator 20) (weights 20) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -9942,8 +9362,6 @@ section
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_21 : Full.checkRepresentation 21 (denominator 21) (weights 21) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -9964,8 +9382,6 @@ section
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_22 : Full.checkRepresentation 22 (denominator 22) (weights 22) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -9986,8 +9402,6 @@ section
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_23 : Full.checkRepresentation 23 (denominator 23) (weights 23) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -10008,8 +9422,6 @@ section
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_24 : Full.checkRepresentation 24 (denominator 24) (weights 24) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -10030,8 +9442,6 @@ section
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_25 : Full.checkRepresentation 25 (denominator 25) (weights 25) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -10052,8 +9462,6 @@ section
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_26 : Full.checkRepresentation 26 (denominator 26) (weights 26) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -10074,8 +9482,6 @@ section
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_27 : Full.checkRepresentation 27 (denominator 27) (weights 27) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -10096,8 +9502,6 @@ section
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_28 : Full.checkRepresentation 28 (denominator 28) (weights 28) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -10118,8 +9522,6 @@ section
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_29 : Full.checkRepresentation 29 (denominator 29) (weights 29) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -10140,8 +9542,6 @@ section
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_30 : Full.checkRepresentation 30 (denominator 30) (weights 30) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -10162,8 +9562,6 @@ section
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_31 : Full.checkRepresentation 31 (denominator 31) (weights 31) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -10184,8 +9582,6 @@ section
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_32 : Full.checkRepresentation 32 (denominator 32) (weights 32) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -10206,8 +9602,6 @@ section
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_33 : Full.checkRepresentation 33 (denominator 33) (weights 33) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -10228,8 +9622,6 @@ section
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_34 : Full.checkRepresentation 34 (denominator 34) (weights 34) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -10250,8 +9642,6 @@ section
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_35 : Full.checkRepresentation 35 (denominator 35) (weights 35) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -10272,8 +9662,6 @@ section
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_36 : Full.checkRepresentation 36 (denominator 36) (weights 36) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -10294,8 +9682,6 @@ section
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_37 : Full.checkRepresentation 37 (denominator 37) (weights 37) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -10316,8 +9702,6 @@ section
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_38 : Full.checkRepresentation 38 (denominator 38) (weights 38) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -10338,8 +9722,6 @@ section
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_39 : Full.checkRepresentation 39 (denominator 39) (weights 39) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -10973,7 +10355,6 @@ theorem clean_spec {g x : ℕ} (h : clean (param g) x=true) :
   rw [hdiv] at hm
   omega
 
-set_option maxHeartbeats 3000000 in
 theorem ge_spec {g x y : ℕ} (h : ge (param g) x y=true) :
     clean (param g) x=true ∧ clean (param g) y=true ∧
     ∀ d< slots g,digit (param g).base y d ≤ digit (param g).base x d := by
@@ -11234,7 +10615,6 @@ private theorem lane_add {g d x y : ℕ} (hx : clean (param g) x=true)
     lane g d (x+y)=lane g d x+lane g d y := by
   simp only [lane,digit_add_clean hx hy hd,Nat.cast_add]
 
-set_option maxHeartbeats 3000000 in
 private theorem sweep_aux (r : Record) (d i : ℕ) (hp : r.pointwise=false) (hi : i< r.h)
     (ha : r.a+r.h≤ r.g+1) (hc : r.c+r.w≤ r.g+1) (hd : d< slots r.g)
     (k : ℕ) (qs : List ℕ) (s t best : ℕ) (hk : k≤ r.w) (hq : qs.length=k)
@@ -11385,12 +10765,8 @@ section
 
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_2 : packedCap 2 1 1=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_2 (i : ℕ) (hi : i<9) :
     recordPass 2 1 1 (recordAt 2 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11404,12 +10780,8 @@ section
 
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_3 : packedCap 3 2 2=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_3 (i : ℕ) (hi : i<9) :
     recordPass 3 2 2 (recordAt 3 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11423,12 +10795,8 @@ section
 
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_4 : packedCap 4 3 3=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_4 (i : ℕ) (hi : i<6) :
     recordPass 4 3 3 (recordAt 4 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11442,12 +10810,8 @@ section
 
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_5 : packedCap 5 4 3=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_5 (i : ℕ) (hi : i<6) :
     recordPass 5 4 3 (recordAt 5 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11461,12 +10825,8 @@ section
 
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_6 : packedCap 6 5 4=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_6 (i : ℕ) (hi : i<6) :
     recordPass 6 5 4 (recordAt 6 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11480,12 +10840,8 @@ section
 
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_7 : packedCap 7 5 4=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_7 (i : ℕ) (hi : i<6) :
     recordPass 7 5 4 (recordAt 7 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11499,12 +10855,8 @@ section
 
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_8 : packedCap 8 6 5=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_8 (i : ℕ) (hi : i<6) :
     recordPass 8 6 5 (recordAt 8 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11518,12 +10870,8 @@ section
 
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_9 : packedCap 9 7 5=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_9 (i : ℕ) (hi : i<7) :
     recordPass 9 7 5 (recordAt 9 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11537,12 +10885,8 @@ section
 
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_10 : packedCap 10 8 6=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_10 (i : ℕ) (hi : i<7) :
     recordPass 10 8 6 (recordAt 10 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11556,12 +10900,8 @@ section
 
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_11 : packedCap 11 9 7=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_11 (i : ℕ) (hi : i<8) :
     recordPass 11 9 7 (recordAt 11 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11575,12 +10915,8 @@ section
 
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_12 : packedCap 12 9 7=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_12 (i : ℕ) (hi : i<7) :
     recordPass 12 9 7 (recordAt 12 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11594,12 +10930,8 @@ section
 
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_13 : packedCap 13 10 8=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_13 (i : ℕ) (hi : i<8) :
     recordPass 13 10 8 (recordAt 13 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11613,12 +10945,8 @@ section
 
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_14 : packedCap 14 11 8=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_14 (i : ℕ) (hi : i<8) :
     recordPass 14 11 8 (recordAt 14 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11632,12 +10960,8 @@ section
 
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_15 : packedCap 15 12 9=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_15 (i : ℕ) (hi : i<10) :
     recordPass 15 12 9 (recordAt 15 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11651,12 +10975,8 @@ section
 
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_16 : packedCap 16 13 10=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_16 (i : ℕ) (hi : i<10) :
     recordPass 16 13 10 (recordAt 16 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11670,12 +10990,8 @@ section
 
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_17 : packedCap 17 13 10=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_17 (i : ℕ) (hi : i<10) :
     recordPass 17 13 10 (recordAt 17 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11689,12 +11005,8 @@ section
 
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_18 : packedCap 18 14 11=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_18 (i : ℕ) (hi : i<11) :
     recordPass 18 14 11 (recordAt 18 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11708,12 +11020,8 @@ section
 
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_19 : packedCap 19 15 11=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_19 (i : ℕ) (hi : i<12) :
     recordPass 19 15 11 (recordAt 19 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11727,12 +11035,8 @@ section
 
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_20 : packedCap 20 16 12=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_20 (i : ℕ) (hi : i<12) :
     recordPass 20 16 12 (recordAt 20 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11746,12 +11050,8 @@ section
 
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_21 : packedCap 21 17 13=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_21 (i : ℕ) (hi : i<15) :
     recordPass 21 17 13 (recordAt 21 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11765,12 +11065,8 @@ section
 
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_22 : packedCap 22 17 13=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_22 (i : ℕ) (hi : i<12) :
     recordPass 22 17 13 (recordAt 22 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11784,12 +11080,8 @@ section
 
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_23 : packedCap 23 18 14=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_23 (i : ℕ) (hi : i<13) :
     recordPass 23 18 14 (recordAt 23 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11803,12 +11095,8 @@ section
 
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_24 : packedCap 24 19 14=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_24 (i : ℕ) (hi : i<13) :
     recordPass 24 19 14 (recordAt 24 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11822,12 +11110,8 @@ section
 
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_25 : packedCap 25 20 15=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_25 (i : ℕ) (hi : i<16) :
     recordPass 25 20 15 (recordAt 25 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11841,12 +11125,8 @@ section
 
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_26 : packedCap 26 20 15=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_26 (i : ℕ) (hi : i<14) :
     recordPass 26 20 15 (recordAt 26 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11860,12 +11140,8 @@ section
 
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_27 : packedCap 27 21 16=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_27 (i : ℕ) (hi : i<15) :
     recordPass 27 21 16 (recordAt 27 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11879,12 +11155,8 @@ section
 
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_28 : packedCap 28 22 17=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_28 (i : ℕ) (hi : i<17) :
     recordPass 28 22 17 (recordAt 28 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11898,12 +11170,8 @@ section
 
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_29 : packedCap 29 23 17=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_29 (i : ℕ) (hi : i<18) :
     recordPass 29 23 17 (recordAt 29 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11917,12 +11185,8 @@ section
 
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_30 : packedCap 30 24 18=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_30 (i : ℕ) (hi : i<18) :
     recordPass 30 24 18 (recordAt 30 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11936,12 +11200,8 @@ section
 
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_31 : packedCap 31 24 18=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_31 (i : ℕ) (hi : i<17) :
     recordPass 31 24 18 (recordAt 31 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11955,12 +11215,8 @@ section
 
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_32 : packedCap 32 25 19=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_32 (i : ℕ) (hi : i<19) :
     recordPass 32 25 19 (recordAt 32 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11974,12 +11230,8 @@ section
 
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_33 : packedCap 33 26 20=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_33 (i : ℕ) (hi : i<19) :
     recordPass 33 26 20 (recordAt 33 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11993,12 +11245,8 @@ section
 
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_34 : packedCap 34 27 20=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_34 (i : ℕ) (hi : i<19) :
     recordPass 34 27 20 (recordAt 34 i)=true := by
   interval_cases i <;> decide +kernel
@@ -12012,12 +11260,8 @@ section
 
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_35 : packedCap 35 28 21=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_35 (i : ℕ) (hi : i<21) :
     recordPass 35 28 21 (recordAt 35 i)=true := by
   interval_cases i <;> decide +kernel
@@ -12031,12 +11275,8 @@ section
 
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_36 : packedCap 36 28 21=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_36 (i : ℕ) (hi : i<18) :
     recordPass 36 28 21 (recordAt 36 i)=true := by
   interval_cases i <;> decide +kernel
@@ -12050,12 +11290,8 @@ section
 
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_37 : packedCap 37 29 22=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_37 (i : ℕ) (hi : i<17) :
     recordPass 37 29 22 (recordAt 37 i)=true := by
   interval_cases i <;> decide +kernel
