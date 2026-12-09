@@ -1,3 +1,6 @@
+import PairedSixfoldSpectrum
+import PrimedParitySeeds
+import PairedShellPadding
 import SeventeenTileDensity
 import DoubleSixfoldSpectrum
 import DoubleSeedExactPoints
@@ -263,3 +266,19 @@ import TileCountProgressions
 #print axioms TriLower.narrow_base_table
 #print axioms TriLower.seventeen_tile_lower
 #print axioms TriLower.seventeen_tile_density
+#print axioms TriLower.Shell32.shell_table
+#print axioms TriLower.Shell32.prime32
+#print axioms TriLower.Shell32.step32
+#print axioms TriLower.Shell32.step32_corners
+#print axioms TriLower.Shell32.prime32_corners
+#print axioms TriLower.Shell17.Primed.iteratePairs
+#print axioms TriLower.paired_sixfold_lower
+#print axioms TriLower.paired_sixfold_density
+#print axioms TriLower.paired_odd_progression
+#print axioms TriLower.MarkedTable.corner_board
+#print axioms TriLower.paired_shell_padding
+#print axioms TriLower.paired_shell_all_orders
+#print axioms TriLower.Shell17.primed_one_31
+#print axioms TriLower.Shell17.primed_one_31_corners
+#print axioms TriLower.paired_sixfold_by_parity
+#print axioms TriLower.padded_sixfold_density
