@@ -1,18 +1,9 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R2_H1_R3_H2_R3_H3_R3_H3_R1
 
--- Step Erdos1052.erdos_1052.R2.H1.R3.H2.R3.H3.R3.H3.R1.H1: hypothesis H1 of reduction Erdos1052.erdos_1052.R2.H1.R3.H2.R3.H3.R3.H3.R1
--- Credit: @ChristFollower873461
+-- Step Erdos1052.erdos_1052.R2.H1.R3.H2.R3.H3.R3.H3.R1.H1
+-- Credit: @bensilone
+-- Unitary divisor sum = product formula, via the lemmas of reduction Erdos1052.erdos_1052.R2.
 
-theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H1_R3_H2_R3_H3_R3_H3_R1.H1 := by
-  intro n
-  constructor
-  · rintro ⟨hs, hpos⟩
-    refine ⟨hpos, ?_⟩
-    rw [← OMA.R_Erdos1052_erdos_1052_R2.sum_udiv_eq_prod hpos.ne',
-      OMA.R_Erdos1052_erdos_1052_R2.sum_udiv_eq_sum_proper_add hpos.ne', hs]
-    omega
-  · rintro ⟨hpos, hprod⟩
-    refine ⟨?_, hpos⟩
-    have hsum := OMA.R_Erdos1052_erdos_1052_R2.sum_udiv_eq_sum_proper_add hpos.ne'
-    rw [OMA.R_Erdos1052_erdos_1052_R2.sum_udiv_eq_prod hpos.ne', hprod] at hsum
-    omega
+theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H1_R3_H2_R3_H3_R3_H3_R1.H1 :=
+  fun _ => ⟨fun h => ⟨h.2, (OMA.R_Erdos1052_erdos_1052_R2.sum_udiv_eq_prod h.2.ne').symm.trans (OMA.R_Erdos1052_erdos_1052_R2.sum_udiv_of_isUnitaryPerfect h).2⟩,
+  fun ⟨p, e⟩ => ⟨by have := OMA.R_Erdos1052_erdos_1052_R2.sum_udiv_eq_sum_proper_add p.ne'; rw [OMA.R_Erdos1052_erdos_1052_R2.sum_udiv_eq_prod p.ne', e] at this; omega, p⟩⟩
