@@ -8,22 +8,6 @@ namespace OMA.P_mo_278869
 variable {F K : Type*} [Field F] [Field K] [Algebra F K]
 variable {M₁ M₂ : IntermediateField F K}
 
-private theorem cylinder_closed (γ : M₁ ≃ₐ[F] M₂)
-    [∀ L : FiniteGaloisIntermediateField F K, TopologicalSpace (L ≃ₐ[F] L)]
-    [∀ L : FiniteGaloisIntermediateField F K, DiscreteTopology (L ≃ₐ[F] L)]
-    (N : FiniteGaloisIntermediateField F K) : IsClosed (Cylinder γ N) := by
-  letI : TopologicalSpace K := ⊥
-  haveI : DiscreteTopology K := ⟨rfl⟩
-  have eval_continuous (L : FiniteGaloisIntermediateField F K) (x : L) :
-      Continuous (fun σ : Family F K => (σ L x : K)) :=
-    (continuous_of_discreteTopology : Continuous (fun τ : L ≃ₐ[F] L => (τ x : K))).comp
-      (continuous_apply L)
-  simp only [Cylinder, CompatibleBelow, Set.ofPred_and, Set.ofPred_forall]
-  refine (isClosed_iInter fun x => isClosed_iInter fun _ => ?_).inter ?_
-  · exact isClosed_eq (eval_continuous N x) continuous_const
-  · exact isClosed_iInter fun L => isClosed_iInter fun _ => isClosed_iInter fun x =>
-      isClosed_eq (eval_continuous L x) (eval_continuous N _)
-
 -- Extend the restriction of γ inside a single finite Galois intermediate field.
 private theorem extend_on_intersection (γ : M₁ ≃ₐ[F] M₂) (N : FiniteGaloisIntermediateField F K) :
     ∃ τ : N ≃ₐ[F] N, ∀ (x : N) (hx : (x : K) ∈ M₁),
@@ -40,10 +24,8 @@ private theorem extend_on_intersection (γ : M₁ ≃ₐ[F] M₂) (N : FiniteGal
   letI : Algebra E N := incl.toRingHom.toAlgebra
   haveI : IsScalarTower F E N := IsScalarTower.of_algebraMap_eq fun r => (incl.commutes r).symm
   let τ : N ≃ₐ[F] N := AlgEquiv.ofBijective (fN.liftNormal N) (AlgHom.normal_bijective F N N _)
-  refine ⟨τ, ?_⟩
-  intro x hx
-  let z : E := ⟨(x : K), ⟨x.property, hx⟩⟩
-  exact congrArg (fun a : N => (a : K)) (fN.liftNormal_commutes N z)
+  exact ⟨τ, fun x hx => congrArg (fun a : N => (a : K))
+    (fN.liftNormal_commutes N ⟨(x : K), x.property, hx⟩)⟩
 
 private theorem finite_intersections (γ : M₁ ≃ₐ[F] M₂) (s : Finset (FiniteGaloisIntermediateField F K)) :
     (⋂ N ∈ s, Cylinder γ N).Nonempty := by
@@ -60,11 +42,12 @@ private theorem finite_intersections (γ : M₁ ≃ₐ[F] M₂) (s : Finset (Fin
     dsimp only [σ]
     rw [dif_pos h]
     exact AlgHom.restrictNormal_commutes (r L h) L x
-  refine ⟨σ, Set.mem_iInter.2 (fun U => Set.mem_iInter.2 (fun hU => ?_))⟩
+  refine ⟨σ, ?_⟩
+  simp only [Set.mem_iInter]
+  intro U hU
   have hUN : U ≤ N := Finset.le_sup (f := id) hU
   refine ⟨?_, ?_⟩
-  · intro x hx
-    exact (agrees U hUN x).trans (hτ _ hx)
+  · exact fun x hx => (agrees U hUN x).trans (hτ _ hx)
   · intro L hLU x
     let y : U := IntermediateField.inclusion
       (show L.toIntermediateField ≤ U.toIntermediateField from hLU) x
@@ -79,6 +62,18 @@ theorem OMA.solution : type_of% @OMA.S_mo_278869.main := by
   intro F K _ _ _ _ M₁ M₂ γ
   letI : ∀ L : FiniteGaloisIntermediateField F K, TopologicalSpace (L ≃ₐ[F] L) := fun _ => ⊥
   haveI : ∀ L : FiniteGaloisIntermediateField F K, DiscreteTopology (L ≃ₐ[F] L) := fun _ => ⟨rfl⟩
-  refine ⟨cylinder_closed γ, finite_intersections γ, ?_⟩
-  intro σ hσ N
-  exact (Set.mem_iInter.1 hσ N).2
+  have hclosed (N : FiniteGaloisIntermediateField F K) : IsClosed (Cylinder γ N) := by
+    letI : TopologicalSpace K := ⊥
+    haveI : DiscreteTopology K := ⟨rfl⟩
+    have eval_continuous (L : FiniteGaloisIntermediateField F K) (x : L) :
+        Continuous (fun σ : Family F K => (σ L x : K)) :=
+      (continuous_of_discreteTopology : Continuous (fun τ : L ≃ₐ[F] L => (τ x : K))).comp
+        (continuous_apply L)
+    simp only [Cylinder, CompatibleBelow, Set.ofPred_and, Set.ofPred_forall]
+    refine (isClosed_iInter fun x => isClosed_iInter fun _ => ?_).inter ?_
+    · exact isClosed_eq (eval_continuous N x) continuous_const
+    · exact isClosed_iInter fun L => isClosed_iInter fun _ => isClosed_iInter fun x =>
+        isClosed_eq (eval_continuous L x) (eval_continuous N _)
+
+  refine ⟨hclosed, finite_intersections γ, ?_⟩
+  exact fun σ hσ N => (Set.mem_iInter.1 hσ N).2

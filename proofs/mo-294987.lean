@@ -1,5 +1,4 @@
 import OMAStatements.S_mo_294987
-import Mathlib
 
 open CategoryTheory
 
@@ -19,11 +18,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_294987.main := by
       fun A => ⟨⊤, GrothendieckTopology.top_mem _ A, fun _ _ _ => trivial⟩, ?_⟩
     rintro hP
     obtain ⟨B, -, X, t, e, -, he⟩ := hP ⟨PUnit.unit⟩
-    have hne : (⊥ : Sieve B) ≠ ⊤ := by
-      intro h
-      have : (⊤ : Sieve B) (𝟙 B) := trivial
-      rw [← h] at this
-      exact this
     have hsieve : ∀ S : Sieve B, S = ⊥ ∨ S = ⊤ := by
       intro S
       by_cases h : S (𝟙 B)
@@ -36,35 +30,22 @@ theorem OMA.solution : type_of% @OMA.S_mo_294987.main := by
         subst this
         simp only [Sieve.bot_apply, iff_false]
         exact h
-    have hbot : ¬ (⊥ : Sieve B) ∈ (⊥ : GrothendieckTopology (Discrete PUnit)) B := by
-      rw [GrothendieckTopology.bot_covering]; exact hne
     rcases isEmpty_or_nonempty X with hX | ⟨⟨x⟩⟩
-    · apply hbot
-      rw [he]
-      intro y
-      exact isEmptyElim y
+    · have hb := (he ⊥).2 fun y => isEmptyElim y
+      rw [GrothendieckTopology.bot_covering] at hb
+      exact (show (⊥ : Sieve B) (𝟙 B) from hb.symm ▸ (show (⊤ : Sieve B) (𝟙 B) from trivial))
     · let s0 : @OpenSieve X t := ⟨∅, fun _ _ _ h => h⟩
       let s1 : @OpenSieve X t := ⟨{⊥}, fun U V hUV hV => by
         simp only [Set.mem_singleton_iff] at hV ⊢
         subst hV; exact le_bot_iff.mp hUV⟩
       let s2 : @OpenSieve X t := ⟨Set.univ, fun _ _ _ _ => trivial⟩
-      have h01 : s0 ≠ s1 := by
-        intro h
-        have : (⊥ : TopologicalSpace.Opens X) ∈ s1.val := rfl
-        rw [← h] at this
-        exact this
-      have h02 : s0 ≠ s2 := by
-        intro h
-        have : (⊥ : TopologicalSpace.Opens X) ∈ s2.val := trivial
-        rw [← h] at this
-        exact this
-      have h12 : s1 ≠ s2 := by
-        intro h
-        have : (⊤ : TopologicalSpace.Opens X) ∈ s2.val := trivial
-        rw [← h] at this
-        have hx : x ∈ (⊤ : TopologicalSpace.Opens X) := trivial
-        rw [show (⊤ : TopologicalSpace.Opens X) = ⊥ from this] at hx
-        exact hx
+      have test (a b : @OpenSieve X t) (U : TopologicalSpace.Opens X)
+          (ha : U ∉ a.val) (hb : U ∈ b.val) : a ≠ b := fun h => ha (h ▸ hb)
+      have h01 := test s0 s1 ⊥ (fun h => h) rfl
+      have h02 := test s0 s2 ⊥ (fun h => h) trivial
+      have h12 := test s1 s2 ⊤ (fun (h : (⊤ : TopologicalSpace.Opens X) = ⊥) =>
+        show False from (show x ∈ (⊥ : TopologicalSpace.Opens X) from
+          h ▸ (show x ∈ (⊤ : TopologicalSpace.Opens X) from trivial))) trivial
       have inj := e.symm.injective
       rcases hsieve (e.symm s0) with a | a <;> rcases hsieve (e.symm s1) with b | b <;>
         rcases hsieve (e.symm s2) with c | c
