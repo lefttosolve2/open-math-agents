@@ -194,3 +194,653 @@ theorem OMA.onnis_families_strictMono :
     StrictMono (fun m : ℕ => (5*(10^m+1))^2) ∧
       StrictMono (fun m : ℕ => (5*10^m+75)^2) := by
   constructor <;> intro i j hij <;> dsimp <;> gcongr <;> decide
+
+namespace OMA.DecimalTerminal
+
+private theorem padic_value {p n e : ℕ} [Fact p.Prime] (hn : n ≠ 0)
+    (lo : p^e ∣ n) (hi : ¬ p^(e+1) ∣ n) : padicValNat p n = e := by
+  rw [padicValNat_dvd_iff_le hn] at lo hi
+  omega
+
+private theorem even_of_nine_pow_mod_five {d : ℕ} (h : 9^d ≡ 1 [MOD 5]) : Even d := by
+  rcases Nat.even_or_odd d with he | ⟨t, rfl⟩
+  · exact he
+  · have hs : 9 ^ (2 * t + 1) ≡ 4 [MOD 5] := by
+      rw [pow_succ, pow_mul]
+      simpa using ((show (9 : ℕ)^2 ≡ 1 [MOD 5] by decide).pow t).mul
+        (show 9 ≡ 4 [MOD 5] by decide)
+    exact False.elim ((by decide : ¬ (4 ≡ 1 [MOD 5])) (hs.symm.trans h))
+
+/-- Repeating the last `k+4` decimal digits forces the exponents of nine to
+differ by a multiple of `250 * 10^k`, independently of the fixed factor. -/
+theorem decimal_period_dvd {k a b d : ℕ}
+    (h : 9^(a+d) * 49^b ≡ 9^a * 49^b [MOD 10^(k+4)]) : 250 * 10^k ∣ d := by
+  have : Fact (Nat.Prime 5) := ⟨by decide⟩
+  by_cases hd : d = 0
+  · simp [hd]
+  have cop : (10^(k+4)).Coprime (9^a * 49^b) :=
+    (((show Nat.Coprime 10 9 by decide).pow_right a).mul_right
+      ((show Nat.Coprime 10 49 by decide).pow_right b)).pow_left _
+  have h9 : 9^d ≡ 1 [MOD 10^(k+4)] := by
+    apply Nat.ModEq.cancel_right_of_coprime cop
+    simpa [pow_add, mul_left_comm, mul_assoc] using h
+  have five : 5^(k+4) ∣ 10^(k+4) := pow_dvd_pow_of_dvd (by decide) _
+  have two : 2^(k+4) ∣ 10^(k+4) := pow_dvd_pow_of_dvd (by decide) _
+  have heven := even_of_nine_pow_mod_five
+    (h9.of_dvd ((dvd_pow_self 5 (by omega : k+4 ≠ 0)).trans five))
+  have positive : 1 < (9 : ℕ)^d := one_lt_pow₀ (by decide) hd
+  have v2 := (padicValNat_dvd_iff_le (Nat.sub_ne_zero_of_lt positive)).mp
+    (h9.of_dvd two).symm.dvd'
+  have lte2 := padicValNat.pow_two_sub_one (x := 9) (by decide) (by decide) hd heven
+  have ord2plus : padicValNat 2 (9+1) = 1 := padic_value (by decide) (by decide) (by decide)
+  have ord2minus : padicValNat 2 (9-1) = 3 := padic_value (by decide) (by decide) (by decide)
+  have div2 : 2^(k+1) ∣ d := (padicValNat_dvd_iff_le hd).mpr (by omega)
+  have h81 : 81^d ≡ 1 [MOD 5^(k+4)] := by
+    have hs := (h9.of_dvd five).pow 2
+    rw [← pow_mul, Nat.mul_comm d 2, pow_mul] at hs
+    simpa using hs
+  have v5 := (padicValNat_dvd_iff_le (Nat.sub_ne_zero_of_lt
+    (one_lt_pow₀ (by decide : 1 < (81 : ℕ)) hd))).mp h81.symm.dvd'
+  have lte5 := padicValNat.pow_sub_pow (p := 5) (x := 81) (y := 1)
+    (by decide) (by decide) (by decide) (by decide) hd
+  simp only [one_pow] at lte5
+  have ord5 : padicValNat 5 (81-1) = 1 := padic_value (by decide) (by decide) (by decide)
+  have div5 : 5^(k+3) ∣ d := (padicValNat_dvd_iff_le hd).mpr (by omega)
+  have prod := (((show Nat.Coprime 2 5 by decide).pow_left (k+1)).pow_right
+    (k+3)).mul_dvd_of_dvd_of_dvd div2 div5
+  have factor : 250 * 10^k = 2^(k+1) * 5^(k+3) := by
+    rw [show (10 : ℕ) = 2 * 5 by decide, mul_pow, pow_add, pow_add]
+    ring
+  rwa [factor]
+
+/-- In any consecutive interval of one period, the final decimal blocks are distinct. -/
+theorem decimal_injOn {k : ℕ} (hk : 4 ≤ k) (start b : ℕ) :
+    Set.InjOn (fun a : ℕ => 9^a * 49^b % 10^k)
+      (Set.Ico start (start + 10^k / 40)) := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hk
+  rw [Nat.add_comm 4 k]
+  have width : 10^(k+4) / 40 = 250 * 10^k := by
+    rw [pow_add, show (10 : ℕ)^4 = 250 * 40 by decide, ← mul_assoc, Nat.mul_div_cancel _ (by decide)]
+    exact Nat.mul_comm _ _
+  rw [width]
+  intro x hx y hy eqv
+  change start ≤ x ∧ x < start + 250 * 10 ^ k at hx
+  change start ≤ y ∧ y < start + 250 * 10 ^ k at hy
+  have gap {x y : ℕ} (lt : x < y)
+      (eqv : 9^y * 49^b ≡ 9^x * 49^b [MOD 10^(k+4)]) : 250 * 10^k ≤ y-x := by
+    apply Nat.le_of_dvd (Nat.sub_pos_of_lt lt)
+    apply decimal_period_dvd (k := k) (a := x) (b := b) (d := y-x)
+    rwa [Nat.add_sub_of_le lt.le]
+  rcases lt_trichotomy x y with hlt | heq | hgt
+  · have := gap hlt eqv.symm
+    omega
+  · exact heq
+  · have := gap hgt eqv
+    omega
+
+
+end OMA.DecimalTerminal
+
+namespace OMA.DecimalTerminal
+
+open Filter
+open scoped Topology
+
+/-- Interpolate bounds on the decimal scales to arbitrary real window widths. -/
+theorem decimal_scale_rpow_real {M : ℝ} {C : ℕ} (hM : 1 ≤ M)
+    (h : ∀ k : ℕ, M ≤ 250 * (10 : ℝ)^k → C ≤ 2^k) :
+    (C : ℝ) ≤ M ^ (Real.log 2 / Real.log 10) := by
+  obtain ⟨k, hlow, hupp⟩ := exists_nat_pow_near hM (by norm_num : 1 < (10 : ℝ))
+  rw [pow_succ] at hupp
+  have pow_nonneg : 0 ≤ (10 : ℝ)^k := by positivity
+  have bound := h k (by linarith)
+  have base : (10 : ℝ) ^ (Real.log 2 / Real.log 10) = 2 :=
+    Real.rpow_logb (by norm_num) (by norm_num) (by norm_num)
+  calc
+    (C : ℝ) ≤ (2 : ℝ)^k := by exact_mod_cast bound
+    _ = ((10 : ℝ)^k) ^ (Real.log 2 / Real.log 10) := by
+      rw [← Real.rpow_natCast_mul (by norm_num : 0 ≤ (10 : ℝ)), mul_comm,
+        Real.rpow_mul_natCast (by norm_num : 0 ≤ (10 : ℝ)), base]
+    _ ≤ _ := Real.rpow_le_rpow pow_nonneg hlow
+      (div_nonneg (Real.log_nonneg (by norm_num)) (Real.log_nonneg (by norm_num)))
+
+theorem decimal_scale_rpow {M C : ℕ} (hM : 1 ≤ M)
+    (h : ∀ k : ℕ, M ≤ 250 * 10^k → C ≤ 2^k) :
+    (C : ℝ) ≤ (M : ℝ) ^ (Real.log 2 / Real.log 10) := by
+  apply decimal_scale_rpow_real (by exact_mod_cast hM)
+  intro k hk
+  exact h k (by exact_mod_cast hk)
+
+/-- The same cutoff works for every count satisfying the decimal-scale bound. -/
+theorem decimal_scale_density_uniform {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ M : ℕ in atTop, ∀ C : ℕ, (∀ k : ℕ, M ≤ 250 * 10^k → C ≤ 2^k) →
+      (C : ℝ) / M < ε := by
+  let α := Real.log 2 / Real.log 10
+  have hα : α < 1 := by
+    apply (div_lt_one (Real.log_pos (by norm_num))).mpr
+    exact Real.log_lt_log (by norm_num) (by norm_num)
+  have lim : Tendsto (fun M : ℕ => (M : ℝ) ^ (-(1 - α))) atTop (𝓝 0) :=
+    (tendsto_rpow_neg_atTop (sub_pos.mpr hα)).comp tendsto_natCast_atTop_atTop
+  filter_upwards [lim.eventually (gt_mem_nhds hε), eventually_ge_atTop 1] with M small hM C h
+  have pos : 0 < (M : ℝ) := by exact_mod_cast (show 0 < M by omega)
+  calc
+    (C : ℝ) / M ≤ (M : ℝ) ^ α / M := div_le_div_of_nonneg_right
+      (decimal_scale_rpow hM h) pos.le
+    _ = (M : ℝ)^(-(1-α)) := by rw [neg_sub, Real.rpow_sub_one pos.ne']
+    _ < ε := small
+
+
+end OMA.DecimalTerminal
+
+namespace OMA.DecimalTerminal
+
+open OMA.S_oeis_a351327
+
+private def suffixes : ℕ → Finset ℕ
+  | 0 => {0}
+  | k + 1 => ((suffixes k).image (10 * ·)) ∪ ((suffixes k).image (1 + 10 * ·))
+
+private theorem zero_mem (k : ℕ) : 0 ∈ suffixes k := by
+  induction k with
+  | zero => simp [suffixes]
+  | succ k ih => exact Finset.mem_union_left _ (Finset.mem_image.mpr ⟨0, ih, by simp⟩)
+
+private theorem suffix_count (k : ℕ) : (suffixes k).card ≤ 2 ^ k := by
+  induction k with
+  | zero => simp [suffixes]
+  | succ k ih =>
+    change (_ ∪ _ : Finset ℕ).card ≤ _
+    exact (Finset.card_union_le _ _).trans (by
+      have h₁ := Finset.card_image_le (s := suffixes k) (f := (10 * ·))
+      have h₂ := Finset.card_image_le (s := suffixes k) (f := (1 + 10 * ·))
+      rw [pow_succ]
+      omega)
+
+private theorem ofDigits_mem (k : ℕ) (ds : List ℕ) (hd : ∀ d ∈ ds, d ≤ 1)
+    (len : ds.length ≤ k) : Nat.ofDigits 10 ds ∈ suffixes k := by
+  induction k generalizing ds with
+  | zero =>
+    have : ds = [] := List.length_eq_zero_iff.mp (by omega)
+    simp [this, suffixes]
+  | succ k ih =>
+    cases ds with
+    | nil => exact zero_mem _
+    | cons d tail =>
+      have ht := ih tail (fun x hx => hd x (List.mem_cons_of_mem _ hx))
+        (by simpa only [List.length_cons, Nat.succ_le_succ_iff] using len)
+      have hd' := hd d List.mem_cons_self
+      rcases (show d = 0 ∨ d = 1 by omega) with rfl | rfl
+      · exact Finset.mem_union_left _ (Finset.mem_image.mpr ⟨_, ht, by simp [Nat.ofDigits_cons]⟩)
+      · exact Finset.mem_union_right _ (Finset.mem_image.mpr ⟨_, ht, by simp [Nat.ofDigits_cons]⟩)
+
+private theorem digits_le_one {n : ℕ} (hn : f n = 1) :
+    ∀ d ∈ Nat.digits 10 n, d ≤ 1 := by
+  let ds := (Nat.digits 10 n).filter (· ≠ 0)
+  have hp : ds.prod ^ 2 = 1 := hn
+  have hp' : ds.prod = 1 := (pow_eq_one_iff_left (by decide : 2 ≠ 0)).mp hp
+  intro d hd
+  by_cases hz : d = 0
+  · omega
+  · have hm : d ∈ ds := List.mem_filter.mpr ⟨hd, by simpa⟩
+    have hx : d ∣ ds.prod := List.dvd_prod hm
+    rw [hp'] at hx
+    exact (Nat.dvd_one.mp hx).le
+
+private theorem remainder_mem {n : ℕ} (hn : f n = 1) (k : ℕ) :
+    n % 10 ^ k ∈ suffixes k := by
+  rw [Nat.self_mod_pow_eq_ofDigits_take k n (by decide)]
+  exact ofDigits_mem _ _ (fun d hd => digits_le_one hn d (List.mem_of_mem_take hd))
+    (List.length_take_le ..)
+
+private theorem upper_suffix {n : ℕ} (hn : f n = 1) (k : ℕ) :
+    n / 10000 % 10 ^ k ∈ suffixes k := by
+  rw [show n / 10000 = Nat.ofDigits 10 ((Nat.digits 10 n).drop 4) from
+    Nat.self_div_pow_eq_ofDigits_drop (p := 10) 4 n (by decide)]
+  rw [Nat.ofDigits_mod_pow_eq_ofDigits_take _ (by decide) _
+    (fun d hd => Nat.digits_lt_base (by decide : 2 ≤ 10) (List.mem_of_mem_drop hd))]
+  exact ofDigits_mem _ _ (fun d hd => digits_le_one hn d (List.mem_of_mem_drop (List.mem_of_mem_take hd)))
+    (List.length_take_le ..)
+
+private theorem parity_mod (x e : ℕ) (hx : x^2 ≡ 1 [MOD 80]) :
+    x^e ≡ x^(e % 2) [MOD 80] := by
+  calc x^e = x^(e % 2) * (x^2)^(e / 2) := by rw [← pow_mul, ← pow_add, Nat.mod_add_div]
+       _ ≡ _ [MOD 80] := by simpa using (Nat.ModEq.refl (x^(e % 2))).mul (hx.pow (e/2))
+
+private theorem last_four {a b : ℕ} (hn : f (9^a * 49^b) = 1) :
+    (9^a * 49^b) % 10000 = if b % 2 = 0 then 1 else 1001 := by
+  let i : Fin 2 := ⟨a % 2, Nat.mod_lt _ (by decide)⟩
+  let j : Fin 2 := ⟨b % 2, Nat.mod_lt _ (by decide)⟩
+  have classify : ∀ r ∈ suffixes 4, ∀ e q : Fin 2,
+      r % 80 = (9^e.val * 49^q.val) % 80 → r = if q.val = 0 then 1 else 1001 := by
+    decide +kernel
+  apply classify _ (remainder_mem hn 4) i j
+  change (9^a * 49^b) % 10000 % 80 = _
+  rw [Nat.mod_mod_of_dvd _ (by decide : 80 ∣ 10000)]
+  exact (parity_mod 9 a (by decide)).mul (parity_mod 49 b (by decide))
+
+/-- In any interval of at most 250·10^k exponents a, at most 2^k of the
+squares 9^a·49^b reach 1 in one step. The bound is uniform in b and the interval start. -/
+theorem terminal_interval (b start m k : ℕ) (len : m ≤ 250 * 10^k) :
+    ((Finset.Ico start (start + m)).filter (fun a => f (9^a * 49^b) = 1)).card ≤ 2^k := by
+  apply le_trans _ (suffix_count k)
+  apply Finset.card_le_card_of_injOn (fun a => (9^a * 49^b) / 10000 % 10^k)
+  · intro a ha
+    exact upper_suffix (Finset.mem_filter.mp ha).2 k
+  · intro a ha c hc h
+    obtain ⟨ha, fa⟩ := Finset.mem_filter.mp ha
+    obtain ⟨hc, fc⟩ := Finset.mem_filter.mp hc
+    have len' : m ≤ 10^(k+4) / 40 := by
+      rw [pow_add]
+      change m ≤ 10^k * 10000 / 40
+      omega
+    have subset : ∀ i ∈ Finset.Ico start (start + m),
+        i ∈ Set.Ico start (start + 10^(k+4) / 40) := by
+      intro i hi
+      obtain ⟨lo, hi'⟩ := Finset.mem_Ico.mp hi
+      exact ⟨lo, by omega⟩
+    apply OMA.DecimalTerminal.decimal_injOn (k := k+4) (by omega) start b (subset _ ha) (subset _ hc)
+    change (9^a * 49^b) % 10^(k+4) = (9^c * 49^b) % 10^(k+4)
+    rw [Nat.add_comm k 4, pow_add]
+    change (9^a * 49^b) % (10000*10^k) = (9^c * 49^b) % (10000*10^k)
+    dsimp only at h
+    rw [Nat.mod_mul, Nat.mod_mul, last_four fa, last_four fc, h]
+
+/-- A terminal square uses a vanishing fraction of exponents in every long row. -/
+theorem terminal_interval_bound (b start m : ℕ) (hm : 1 ≤ m) :
+    (((Finset.Ico start (start + m)).filter (fun a => f (9^a * 49^b) = 1)).card : ℝ)
+      ≤ (m : ℝ) ^ (Real.log 2 / Real.log 10) :=
+  OMA.DecimalTerminal.decimal_scale_rpow hm (terminal_interval b start m)
+
+/-- Number of exponent pairs whose normalized square goes directly to one in an arbitrary
+square box of exponent pairs. -/
+theorem terminal_box_bound (u v m : ℕ) (hm : 1 ≤ m) :
+    (∑ b ∈ Finset.Ico v (v+m),
+      (((Finset.Ico u (u+m)).filter (fun a => f (9^a * 49^b) = 1)).card : ℝ))
+      ≤ (m : ℝ) ^ (1 + Real.log 2 / Real.log 10) := by
+  calc
+    _ ≤ ∑ _b ∈ Finset.Ico v (v+m), (m : ℝ) ^ (Real.log 2 / Real.log 10) :=
+      Finset.sum_le_sum (fun b _ => terminal_interval_bound b u m hm)
+    _ = _ := by
+      rw [Real.rpow_add (by exact_mod_cast (show 0 < m by omega)), Real.rpow_one]
+      simp [nsmul_eq_mul]
+
+open Filter in
+theorem terminal_density_uniform {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ m : ℕ in atTop, ∀ b start : ℕ,
+      (((Finset.Ico start (start + m)).filter (fun a => f (9^a * 49^b) = 1)).card : ℝ) / m < ε := by
+  filter_upwards [OMA.DecimalTerminal.decimal_scale_density_uniform hε] with m h b start
+  exact h _ (terminal_interval b start m)
+
+end OMA.DecimalTerminal
+
+namespace OMA.DecimalTerminal
+
+open OMA.S_oeis_a351327
+
+private theorem append_digit {d y : ℕ} (hd : 0 < d) (hle : d < 10)
+    (hy : y ∈ Set.range f) : d^2 * y ∈ Set.range f := by
+  obtain ⟨x, rfl⟩ := hy
+  refine ⟨d + 10*x, ?_⟩
+  unfold f
+  rw [Nat.digits_add 10 (by decide) d x hle (Or.inl hd.ne')]
+  simp [hd.ne', mul_pow]
+
+private theorem power_preserves {q y : ℕ} (e : ℕ)
+    (step : ∀ z ∈ Set.range f, q*z ∈ Set.range f)
+    (hy : y ∈ Set.range f) : q^e * y ∈ Set.range f := by
+  induction e with
+  | zero => simpa using hy
+  | succ k ih => simpa [pow_succ', mul_assoc] using step _ ih
+
+/-- Construct a preimage by appending copies of the digits 2, 5, 3 and 7. -/
+theorem normal_form_in_range (t a b : ℕ) : 100^t * 9^a * 49^b ∈ Set.range f := by
+  have init : 1 ∈ Set.range f := ⟨1, by decide⟩
+  have seven := power_preserves (q := 49) b (fun z hz => append_digit
+    (d := 7) (by decide) (by decide) hz) init
+  rw [mul_one] at seven
+  have three := power_preserves (q := 9) a (fun z hz => append_digit
+    (d := 3) (by decide) (by decide) hz) seven
+  rw [mul_assoc]
+  apply power_preserves t _ three
+  intro z hz
+  have h := append_digit (d := 5) (by decide) (by decide)
+    (append_digit (d := 2) (by decide) (by decide) hz)
+  simpa [← mul_assoc] using h
+
+end OMA.DecimalTerminal
+
+private theorem terminal_units {z : ℕ} (hit : f z = 1) : z%10 ≤ 1 := by
+  by_cases nz : z = 0
+  · simp [nz]
+  by_cases hd : z%10 = 0
+  · omega
+  have mem : z%10 ∈ Nat.digits 10 z := by
+    rw [Nat.digits_eq_cons_digits_div (by decide : 1 < 10) nz]
+    exact List.mem_cons_self
+  have filtered : z%10 ∈ (Nat.digits 10 z).filter (· ≠ 0) := List.mem_filter.mpr ⟨mem,by simpa⟩
+  have h := List.dvd_prod filtered
+  have hprod : ((Nat.digits 10 z).filter (· ≠ 0)).prod = 1 :=
+    (pow_eq_one_iff_left (by decide : 2 ≠ 0)).mp hit
+  rw [hprod] at h
+  exact (Nat.dvd_one.mp h).le
+
+/-- After removing factors of 100 from a terminal image square, the remaining
+square ends in 1 and has no prime factor other than 3 and 7. -/
+theorem OMA.terminal_image_normal_form {s : ℕ} (hs : 0 < s) (image : s ∈ Set.range f)
+    (hit : f s = 1) : ∃ t a b : ℕ,
+      s = 100^t * 9^a * 49^b ∧ f (9^a * 49^b) = 1 ∧ (9^a * 49^b)%10 = 1 := by
+  obtain ⟨x,hx⟩ := image
+  let d := ((Nat.digits 10 x).filter (· ≠ 0)).prod
+  have sq : d^2 = s := hx
+  have nd : d ≠ 0 := by intro h; rw [h] at sq; simp at sq; omega
+  obtain ⟨t,q,hq,root⟩ := Nat.exists_eq_pow_mul_and_not_dvd nd 10 (by decide)
+  have nq : q ≠ 0 := by intro h; simp [h] at root; contradiction
+  have shape : s = 10^(2*t)*q^2 := by rw [← sq,root,mul_pow,←pow_mul,Nat.mul_comm t 2]
+  have tail : f (q^2) = 1 := by
+    rw [shape] at hit
+    simpa [f, Nat.digits_base_pow_mul (by decide : 1 < 10) (pow_pos (Nat.pos_of_ne_zero nq) 2)] using hit
+  have mod_sq : q^2 % 10 = (q%10)^2 % 10 := Nat.pow_mod q 2 10
+  have last := terminal_units tail
+  have residue : q % 10 = 1 ∨ q % 10 = 9 := by
+    let w := q%10
+    change q^2 % 10 = w^2 % 10 at mod_sq
+    have hw : w ≤ 9 := by dsimp [w]; omega
+    have hnw : w ≠ 0 := fun e => hq (Nat.dvd_of_mod_eq_zero e)
+    rw [mod_sq] at last
+    change w = 1 ∨ w = 9
+    interval_cases w <;> first | decide | contradiction
+  have odd : ¬ 2 ∣ q := by omega
+  have five : ¬ 5 ∣ q := by omega
+  obtain ⟨a,k,h3,eqk⟩ := Nat.exists_eq_pow_mul_and_not_dvd nq 3 (by decide)
+  have nk : k ≠ 0 := by intro h; simp [h] at eqk; contradiction
+  have kdq : k ∣ q := ⟨3^a, by rw [eqk,Nat.mul_comm]⟩
+  have qdd : q ∣ d := ⟨10^t, by rw [root,Nat.mul_comm]⟩
+  have only7 {p : ℕ} (prime : p.Prime) (divides : p ∣ k) : p = 7 := by
+    have pq := dvd_trans divides kdq
+    have pd := dvd_trans pq qdd
+    have hsmall := OMA.prime_divisor_of_digit_image prime x (dvd_pow pd (by decide : 2 ≠ 0))
+    interval_cases p <;> first | rfl | contradiction
+  let b := k.primeFactorsList.length
+  have hk : k = 7^b := Nat.eq_prime_pow_of_unique_prime_dvd nk only7
+  have normalized : q^2 = 9^a * 49^b := by
+    rw [eqk,hk,mul_pow,pow_right_comm 3 a 2,pow_right_comm 7 b 2]
+    rfl
+  refine ⟨t,a,b,?_,normalized ▸ tail,?_⟩
+  · rw [shape,normalized,← Nat.mul_assoc,pow_mul]
+    rfl
+  · rw [← normalized,mod_sq]
+    rcases residue with h | h <;> rw [h] <;> decide
+
+/-- Terminal states that can occur after an iteration are exactly the decimal
+zero paddings of terminal squares supported on 3 and 7. -/
+theorem OMA.terminal_image_iff {s : ℕ} (hs : 0 < s) :
+    (s ∈ Set.range f ∧ f s = 1) ↔
+    ∃ t a b : ℕ, s = 100^t * 9^a * 49^b ∧ f (9^a * 49^b) = 1 := by
+  constructor
+  · rintro ⟨image, hit⟩
+    obtain ⟨t, a, b, shape, tail, _⟩ := OMA.terminal_image_normal_form hs image hit
+    exact ⟨t, a, b, shape, tail⟩
+  · rintro ⟨t, a, b, rfl, tail⟩
+    refine ⟨OMA.DecimalTerminal.normal_form_in_range t a b, ?_⟩
+    have h : (100 : ℕ)^t = 10^(2*t) := by rw [pow_mul]; rfl
+    rw [h, Nat.mul_assoc, decimal_zero_padding _ _ (by positivity), tail]
+
+open OMA.S_oeis_a351327
+
+/-- A start reaching 1 in two steps has matching 2- and 5-adic valuations
+in the product of its nonzero decimal digits. -/
+theorem OMA.two_step_digit_product_balance {n : ℕ} (hit : f (f n) = 1) :
+    padicValNat 2 ((Nat.digits 10 n).filter (· ≠ 0)).prod =
+      padicValNat 5 ((Nat.digits 10 n).filter (· ≠ 0)).prod := by
+  let d := ((Nat.digits 10 n).filter (· ≠ 0)).prod
+  have hd : 0 < d := List.prod_pos fun x hx =>
+    Nat.pos_of_ne_zero (of_decide_eq_true (List.mem_filter.mp hx).2)
+  obtain ⟨t,a,b,h,_,_⟩ := OMA.terminal_image_normal_form
+    (s := f n) (pow_pos hd 2) ⟨n,rfl⟩ hit
+  change d ^ 2 = _ at h
+  have v {p : ℕ} [Fact p.Prime] :
+      2 * padicValNat p d =
+        t * padicValNat p 100 + a * padicValNat p 9 + b * padicValNat p 49 := by
+    have hv := congrArg (padicValNat p) h
+    rw [padicValNat.mul (a := 100 ^ t * 9 ^ a) (b := 49 ^ b) (by positivity) (by positivity),
+      padicValNat.mul (a := 100 ^ t) (b := 9 ^ a) (by positivity) (by positivity)] at hv
+    simpa only [padicValNat.pow] using hv
+  let : Fact (Nat.Prime 5) := ⟨by decide⟩
+  have v₂ := v (p := 2)
+  have v₅ := v (p := 5)
+  change padicValNat 2 d = padicValNat 5 d
+  have hundred {p : ℕ} [Fact p.Prime] (h₂ : p^2 ∣ 100) (h₃ : ¬ p^3 ∣ 100) :
+      padicValNat p 100 = 2 := by
+    rw [padicValNat_dvd_iff_le (by decide : (100 : ℕ) ≠ 0)] at h₂ h₃
+    omega
+  have a₂ := hundred (p := 2) (by decide) (by decide)
+  have a₅ := hundred (p := 5) (by decide) (by decide)
+  have b₂ : padicValNat 2 9 = 0 := padicValNat.eq_zero_of_not_dvd (by decide)
+  have b₅ : padicValNat 5 9 = 0 := padicValNat.eq_zero_of_not_dvd (by decide)
+  have c₂ : padicValNat 2 49 = 0 := padicValNat.eq_zero_of_not_dvd (by decide)
+  have c₅ : padicValNat 5 49 = 0 := padicValNat.eq_zero_of_not_dvd (by decide)
+  rw [a₂,b₂,c₂] at v₂
+  rw [a₅,b₅,c₅] at v₅
+  omega
+
+namespace OMA.DecimalTerminal
+
+open Finset
+
+private def digitFactor (d : ℕ) : ℕ := if d = 0 then 1 else d
+
+private def digitWeight : ℕ → ℕ
+  | 2 | 6 => 4
+  | 4 => 2
+  | 8 => 1
+  | 5 => 16
+  | _ => 8
+
+/-- Product of the nonzero digits in the last `k` decimal places. -/
+def wordProduct : ℕ → ℕ → ℕ
+  | 0, _ => 1
+  | k + 1, n => digitFactor (n % 10) * wordProduct k (n / 10)
+
+private def wordWeight : ℕ → ℕ → ℕ
+  | 0, _ => 1
+  | k + 1, n => digitWeight (n % 10) * wordWeight k (n / 10)
+
+private def digitTwos : ℕ → ℕ
+  | 2 | 6 => 1
+  | 4 => 2
+  | 8 => 3
+  | _ => 0
+
+private theorem value_from_powers {p e n : ℕ} [Fact p.Prime] (hn : n ≠ 0)
+    (lo : p^e ∣ n) (hi : ¬ p^(e+1) ∣ n) : padicValNat p n = e := by
+  rw [padicValNat_dvd_iff_le hn] at lo hi
+  omega
+
+private theorem digit_weight_identity {d : ℕ} (hd : d < 10) :
+    digitWeight d * 2 ^ padicValNat 2 (digitFactor d) =
+      8 * 2 ^ padicValNat 5 (digitFactor d) := by
+  have : Fact (Nat.Prime 5) := ⟨by decide⟩
+  have v2 : padicValNat 2 (digitFactor d) = digitTwos d := by
+    apply value_from_powers <;> interval_cases d <;> decide
+  have v5 : padicValNat 5 (digitFactor d) = (if d = 5 then 1 else 0) := by
+    apply value_from_powers <;> interval_cases d <;> decide
+  rw [v2, v5]
+  interval_cases d <;> decide
+
+private theorem factor_ne_zero (d : ℕ) : digitFactor d ≠ 0 := by
+  by_cases hd : d = 0 <;> simp [digitFactor, hd]
+
+private theorem wordProduct_ne_zero (k n : ℕ) : wordProduct k n ≠ 0 := by
+  induction k generalizing n with
+  | zero => simp [wordProduct]
+  | succ k ih => exact mul_ne_zero (factor_ne_zero _) (ih _)
+
+theorem wordProduct_eq_digits {k n : ℕ} (hn : n < 10^k) :
+    wordProduct k n = ((Nat.digits 10 n).filter (· ≠ 0)).prod := by
+  induction k generalizing n with
+  | zero =>
+    have : n = 0 := by simpa using hn
+    simp [this, wordProduct]
+  | succ k ih =>
+    have ht : n/10 < 10^k := (Nat.div_lt_iff_lt_mul (by decide)).mpr (by simpa [pow_succ] using hn)
+    rw [wordProduct, ih ht]
+    by_cases hzero : n = 0
+    · simp [hzero, digitFactor]
+    · rw [Nat.digits_eq_cons_digits_div (by decide) hzero]
+      by_cases hd : n % 10 = 0 <;> simp [digitFactor, hd]
+
+private theorem word_weight_identity (k n : ℕ) :
+    wordWeight k n * 2 ^ padicValNat 2 (wordProduct k n) =
+      8^k * 2 ^ padicValNat 5 (wordProduct k n) := by
+  have : Fact (Nat.Prime 5) := ⟨by decide⟩
+  induction k generalizing n with
+  | zero => simp [wordWeight, wordProduct]
+  | succ k ih =>
+    rw [wordWeight, wordProduct, padicValNat.mul (factor_ne_zero _) (wordProduct_ne_zero _ _),
+      padicValNat.mul (factor_ne_zero _) (wordProduct_ne_zero _ _), pow_add, pow_add, pow_succ]
+    have hd := digit_weight_identity (Nat.mod_lt n (by decide : 0 < 10))
+    have ht := ih (n / 10)
+    calc
+      _ = (digitWeight (n%10) * 2 ^ padicValNat 2 (digitFactor (n%10))) *
+        (wordWeight k (n/10) * 2 ^ padicValNat 2 (wordProduct k (n/10))) := by ac_rfl
+      _ = _ := by rw [hd, ht, pow_add]; ac_rfl
+
+private theorem sum_digit_blocks (q : ℕ) (f : ℕ → ℕ) :
+    (∑ n ∈ range (q*10), f n) = ∑ t ∈ range q, ∑ d ∈ range 10, f (t*10+d) := by
+  induction q with
+  | zero => simp
+  | succ q ih =>
+    rw [Nat.succ_mul, sum_range_add, ih, sum_range_succ (fun t => ∑ d ∈ range 10, f (t*10+d))]
+
+private theorem word_weight_sum (k : ℕ) : (∑ n ∈ range (10^k), wordWeight k n) = 67^k := by
+  induction k with
+  | zero => simp [wordWeight]
+  | succ k ih =>
+    rw [pow_succ, sum_digit_blocks, pow_succ]
+    have total : (∑ d ∈ range 10, digitWeight d) = 67 := by decide
+    calc
+      _ = ∑ t ∈ range (10^k), (∑ d ∈ range 10, digitWeight d) * wordWeight k t := by
+        apply sum_congr rfl
+        intro t _
+        rw [sum_mul]
+        apply sum_congr rfl
+        intro d hd
+        have hlt := mem_range.mp hd
+        simp only [wordWeight]
+        congr 2 <;> omega
+      _ = _ := by rw [total, ← mul_sum, ih, mul_comm]
+
+theorem balanced_word_count (k : ℕ) :
+    8^k * ((range (10^k)).filter (fun n => padicValNat 2 (wordProduct k n) =
+      padicValNat 5 (wordProduct k n))).card ≤ 67^k := by
+  let S := (range (10^k)).filter (fun n => padicValNat 2 (wordProduct k n) =
+    padicValNat 5 (wordProduct k n))
+  calc
+    _ = ∑ _n ∈ S, 8^k := by simp [S, mul_comm]
+    _ = ∑ n ∈ S, wordWeight k n := by
+      apply sum_congr rfl
+      intro n hn
+      have eq := word_weight_identity k n
+      rw [(mem_filter.mp hn).2] at eq
+      exact (Nat.eq_of_mul_eq_mul_right (by positivity) eq).symm
+    _ ≤ ∑ n ∈ range (10^k), wordWeight k n := sum_le_sum_of_subset (filter_subset ..)
+    _ = _ := word_weight_sum k
+
+/-- The bound counts all inputs below `10^k`, including words with leading zeros. -/
+theorem balanced_decimal_count (k : ℕ) :
+    8^k * ((range (10^k)).filter (fun n => padicValNat 2 ((Nat.digits 10 n).filter (· ≠ 0)).prod =
+      padicValNat 5 ((Nat.digits 10 n).filter (· ≠ 0)).prod)).card ≤ 67^k := by
+  convert balanced_word_count k using 3
+  apply filter_congr
+  intro n hn
+  rw [wordProduct_eq_digits (mem_range.mp hn)]
+
+
+end OMA.DecimalTerminal
+
+namespace OMA.DecimalTerminal
+
+open OMA.S_oeis_a351327
+open Filter
+open scoped Topology
+
+def twoStepCount (N : ℕ) : ℕ :=
+  ((Finset.range N).filter (fun n => f (f n) = 1)).card
+
+private theorem twoStepCount_mono : Monotone twoStepCount := by
+  intro i j h
+  exact Finset.card_le_card (Finset.filter_subset_filter _ (Finset.range_mono h))
+
+private theorem count_interpolate (h : ∀ k, 8^k * twoStepCount (10^k) ≤ 67^k)
+    {N : ℕ} (hN : 1 ≤ N) :
+    (twoStepCount N : ℝ) ≤ (67 / 8 : ℝ) * (N : ℝ) ^ (Real.log (67/8) / Real.log 10) := by
+  obtain ⟨k, low, high⟩ := exists_nat_pow_near (by exact_mod_cast hN : (1 : ℝ) ≤ N)
+    (by norm_num : 1 < (10 : ℝ))
+  have stop : N ≤ 10^(k+1) := by exact_mod_cast high.le
+  have cap : (twoStepCount (10^(k+1)) : ℝ) ≤ (67 / 8 : ℝ)^(k+1) := by
+    rw [div_pow]
+    apply (le_div_iff₀ (by positivity)).2
+    rw [mul_comm]
+    exact_mod_cast h (k+1)
+  let β := Real.log (67/8) / Real.log 10
+  have beta_nonneg : 0 ≤ β := div_nonneg (Real.log_nonneg (by norm_num))
+    (Real.log_nonneg (by norm_num))
+  have base : (10 : ℝ)^β = 67/8 :=
+    Real.rpow_logb (by norm_num) (by norm_num) (by norm_num)
+  have powers : (67/8 : ℝ)^k = ((10:ℝ)^k)^β := by
+    rw [← Real.rpow_natCast_mul (by norm_num : 0 ≤ (10 : ℝ)), mul_comm,
+      Real.rpow_mul_natCast (by norm_num : 0 ≤ (10 : ℝ)), base]
+  calc
+    (twoStepCount N : ℝ) ≤ twoStepCount (10^(k+1)) := by exact_mod_cast twoStepCount_mono stop
+    _ ≤ _ := cap
+    _ = (67/8 : ℝ) * ((10 : ℝ)^k)^β := by rw [pow_succ', powers]
+    _ ≤ _ := mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (by positivity) low beta_nonneg) (by norm_num)
+
+private theorem twoStepDensity_of_bound
+    (h : ∀ k, 8^k * twoStepCount (10^k) ≤ 67^k) :
+    Tendsto (fun N : ℕ => (twoStepCount N : ℝ) / N) atTop (𝓝 0) := by
+  let β := Real.log (67/8) / Real.log 10
+  have hβ : β < 1 := by
+    apply (div_lt_one (Real.log_pos (by norm_num))).mpr
+    exact Real.log_lt_log (by norm_num) (by norm_num)
+  have lim : Tendsto (fun N : ℕ => (N : ℝ)^(-(1-β))) atTop (𝓝 0) :=
+    (tendsto_rpow_neg_atTop (sub_pos.mpr hβ)).comp tendsto_natCast_atTop_atTop
+  have lim' : Tendsto (fun N : ℕ => (67/8 : ℝ) * (N:ℝ)^(-(1-β))) atTop (𝓝 0) := by
+    simpa using lim.const_mul (67/8)
+  apply squeeze_zero' (Filter.Eventually.of_forall (fun _ => by positivity)) _ lim'
+  filter_upwards [eventually_ge_atTop 1] with N hN
+  have pos : 0 < (N : ℝ) := by exact_mod_cast (show 0 < N by omega)
+  calc
+    (twoStepCount N : ℝ) / N ≤ ((67/8 : ℝ) * (N:ℝ)^β) / N :=
+      div_le_div_of_nonneg_right (count_interpolate h hN) pos.le
+    _ = _ := by rw [neg_sub, Real.rpow_sub_one pos.ne', mul_div_assoc]
+
+end OMA.DecimalTerminal
+
+namespace OMA.DecimalTerminal
+
+open OMA.S_oeis_a351327
+open Filter
+open scoped Topology
+
+/-- Up to and including two iterations, the proportion among k-digit words
+is bounded by (67/80)^k. Words are padded on the left with zeros. -/
+theorem two_step_power_count (k : ℕ) : 8^k * twoStepCount (10^k) ≤ 67^k := by
+  apply le_trans _ (balanced_decimal_count k)
+  apply Nat.mul_le_mul_left
+  apply Finset.card_le_card
+  intro n hn
+  obtain ⟨hn, hit⟩ := Finset.mem_filter.mp hn
+  exact Finset.mem_filter.mpr ⟨hn, OMA.two_step_digit_product_balance hit⟩
+
+/-- A power saving for starts below any positive cutoff. -/
+theorem two_step_cutoff {N : ℕ} (hN : 1 ≤ N) :
+    (twoStepCount N : ℝ) ≤ (67 / 8 : ℝ) * (N : ℝ) ^ (Real.log (67/8) / Real.log 10) :=
+  count_interpolate two_step_power_count hN
+
+/-- The set of starts reaching 1 within two iterations has natural density zero. -/
+theorem two_step_density :
+    Tendsto (fun N : ℕ => (twoStepCount N : ℝ) / N) atTop (𝓝 0) :=
+  twoStepDensity_of_bound two_step_power_count
+
+end OMA.DecimalTerminal
