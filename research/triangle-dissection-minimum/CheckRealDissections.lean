@@ -1,3 +1,6 @@
+import RegularGridDensity
+import RegularGridSixfold
+import SixfoldBoundaryIncidence
 import ManySixfoldFromThirty
 import NonseparatedFromTwentyEight
 import SixfoldIncidenceBound
@@ -174,3 +177,17 @@ import TileCountProgressions
 #print axioms TriLower.MarkedTable.add_twenty_nine
 #print axioms TriLower.many_sixfold_vertices_from_thirty
 #print axioms TriLower.many_sixfold_vertices_at_order
+#print axioms TriLower.sixfold_sectors
+#print axioms TriLower.sixfold_positive_coords
+#print axioms TriLower.corner_tiles_boundary
+#print axioms TriLower.positive_sixfold_boundary_bound
+#print axioms TriLower.real_sixfold_boundary_bound
+#print axioms TriLower.HasManySixfoldVertices.boundary_bound
+#print axioms TriLower.gridPoint_count
+#print axioms TriLower.RegularGrid.physical
+#print axioms TriLower.RegularGrid.six
+#print axioms TriLower.RegularGrid.square_grid_sixfold
+#print axioms TriLower.RegularGrid.nine_tile_equality
+#print axioms TriLower.RegularGrid.four_tile_equality
+#print axioms TriLower.RegularGrid.sixfold_density_error
+#print axioms TriLower.RegularGrid.sixfold_density_tendsto
