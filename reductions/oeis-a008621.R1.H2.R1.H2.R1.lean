@@ -1,5 +1,7 @@
 import OMAReductions.R_oeis_a008621_R1_H2_R1
 import Mathlib.Tactic
+import Mathlib.NumberTheory.PrimeCounting
+import Mathlib.Data.Nat.Sqrt
 
 /-!
 # Primes on both sides of n² in adjacent pronic intervals
@@ -9,6 +11,8 @@ Credit: @sdloghub.
 
 The finite certificate covers 451 ≤ n ≤ 1476. Each explicit witness
 is checked against the original inequalities and certified prime by Lean.
+Beyond this range only long consecutive prime gaps near square and pronic
+boundaries need to be checked.
 -/
 
 namespace OMA.R_oeis_a008621_R1_H2_R1_H2_R1
@@ -1415,18 +1419,169 @@ private theorem covered_451_1476 (n : ℕ) (hLower : 451 ≤ n)
   · exact covered_1251_1450 n (by omega) hCut1450
   exact covered_1451_1476 n (by omega) hUpper
 
-/-- For the remaining inputs, find a prime below the square. -/
-def H1 : Prop := ∀ n : ℕ, 1476 < n →
-  ∃ p : ℕ, p.Prime ∧ n * (n - 1) < p ∧ p < n ^ 2
 
-/-- For the remaining inputs, find a prime above the square. -/
-def H2 : Prop := ∀ n : ℕ, 1476 < n →
-  ∃ p : ℕ, p.Prime ∧ n ^ 2 < p ∧ p < n * (n + 1)
+open Nat
+
+/-- Consecutive primes that bracket the left endpoint of an open interval. -/
+private theorem exists_prime_bracket {a : ℕ} (ha : 2 ≤ a) :
+    ∃ i : ℕ, nth Nat.Prime i ≤ a ∧ a < nth Nat.Prime (i + 1) := by
+  let k := primeCounting a
+  have hk : 0 < k := by
+    by_contra h
+    have hzero : primeCounting a = 0 := by omega
+    have := primeCounting_eq_zero_iff.mp hzero
+    omega
+  let i := k - 1
+  have hnext : i + 1 = k := by dsimp [i]; omega
+  refine ⟨i, ?_, ?_⟩
+  · have hi : i < count Nat.Prime (a + 1) := by
+      change i < k
+      dsimp [i]
+      omega
+    exact Nat.lt_succ_iff.mp ((lt_nth_iff_count_lt infinite_setOfPred_prime).mp hi)
+  · rw [hnext]
+    exact le_nth_count infinite_setOfPred_prime (a + 1)
+
+/-- An open interval above 2 has no prime exactly when it fits inside
+the closed span of two consecutive primes. -/
+private theorem prime_free_interval_iff {a b : ℕ} (ha : 2 ≤ a) :
+    (¬ ∃ q : ℕ, q.Prime ∧ a < q ∧ q < b) ↔
+      ∃ i : ℕ, nth Nat.Prime i ≤ a ∧ b ≤ nth Nat.Prime (i + 1) := by
+  constructor
+  · intro hEmpty
+    obtain ⟨i, hLeft, hRight⟩ := exists_prime_bracket ha
+    refine ⟨i, hLeft, Nat.le_of_not_gt ?_⟩
+    intro hInside
+    exact hEmpty ⟨_, prime_nth_prime _, hRight, hInside⟩
+  · rintro ⟨i, hLeft, hRight⟩ ⟨q, hPrime, hAbove, hBelow⟩
+    obtain ⟨j, _, hj⟩ := exists_lt_card_nth_eq hPrime
+    have hij : i < j := (nth_lt_nth infinite_setOfPred_prime).mp
+      (hj.symm ▸ hLeft.trans_lt hAbove)
+    have hji : j < i + 1 := (nth_lt_nth infinite_setOfPred_prime).mp
+      (hj.symm ▸ hBelow.trans_le hRight)
+    omega
+
+/-- For the gap starting at `p`, the boundary two steps ahead in the
+interleaved square and pronic sequence. -/
+private def secondBoundary (p : ℕ) : ℕ :=
+  let s := p.sqrt
+  if p ≤ s * (s + 1) then (s + 1) ^ 2 else (s + 1) * (s + 2)
+
+/-- A prime starting at or above 4 is at least `sqrt p + 2` below its
+second boundary. Smaller gaps pass the boundary criterion automatically. -/
+private theorem add_sqrt_le_secondBoundary {p : ℕ} (hp : p.Prime) (hp4 : 4 ≤ p) :
+    p + (p.sqrt + 2) ≤ secondBoundary p := by
+  let s := p.sqrt
+  have hs : 2 ≤ s := Nat.le_sqrt.mpr hp4
+  have hSquare : p < (s + 1) ^ 2 := Nat.sqrt_lt'.mp (Nat.lt_succ_self s)
+  change p + (s + 2) ≤
+    (if p ≤ s * (s + 1) then (s + 1) ^ 2 else (s + 1) * (s + 2))
+  split_ifs with hPhase
+  · have hNotPrime : ¬ (s * (s + 1)).Prime := by
+      rw [Nat.prime_mul_iff]
+      omega
+    have hStrict := hPhase.lt_of_ne fun eq => hNotPrime (eq ▸ hp)
+    have hDiff : (s + 1) ^ 2 = s * (s + 1) + (s + 1) := by
+      rw [pow_two, Nat.succ_mul]
+    omega
+  · have hDiff : (s + 1) * (s + 2) = (s + 1) ^ 2 + (s + 1) := by
+      rw [pow_two, Nat.mul_succ]
+    omega
+
+/-- Long gaps starting at or below the pronic boundary within their square window. -/
+def H1 : Prop := ∀ i : ℕ,
+  let p := nth Nat.Prime i
+  let q := nth Nat.Prime (i + 1)
+  1476 ^ 2 ≤ p → p.sqrt + 2 ≤ q - p →
+    p ≤ p.sqrt * (p.sqrt + 1) → q < (p.sqrt + 1) ^ 2
+
+/-- Long gaps starting above the pronic boundary within their square window. -/
+def H2 : Prop := ∀ i : ℕ,
+  let p := nth Nat.Prime i
+  let q := nth Nat.Prime (i + 1)
+  1476 ^ 2 ≤ p → p.sqrt + 2 ≤ q - p →
+    p.sqrt * (p.sqrt + 1) < p → q < (p.sqrt + 1) * (p.sqrt + 2)
+
+theorem tail_of_gap_bounds (first : H1) (second : H2) {n : ℕ} (hn : 1476 < n) :
+    (∃ p : ℕ, p.Prime ∧ n * (n - 1) < p ∧ p < n ^ 2) ∧
+      (∃ p : ℕ, p.Prime ∧ n ^ 2 < p ∧ p < n * (n + 1)) := by
+  obtain ⟨r, hrPrime, hrLo, hrHi⟩ := (covered_451_1476 1476 (by decide) (by decide)).2
+  obtain ⟨j, _, hj⟩ := exists_lt_card_nth_eq hrPrime
+  have hLower : 1476 * (1476 + 1) ≤ n * (n - 1) := by
+    rw [Nat.mul_comm n (n - 1)]
+    exact Nat.mul_le_mul (by omega) hn
+  have hOrdered : n * (n - 1) < n ^ 2 := by
+    rw [pow_two]
+    exact Nat.mul_lt_mul_of_pos_left (by omega) (by omega)
+  have gapBound (i : ℕ) {a : ℕ} (ha : r ≤ a) (hRight : a < nth Nat.Prime (i + 1)) :
+      nth Nat.Prime (i + 1) < secondBoundary (nth Nat.Prime i) := by
+    let p := nth Nat.Prime i
+    let q := nth Nat.Prime (i + 1)
+    have hIndex : j < i + 1 := (nth_lt_nth infinite_setOfPred_prime).mp
+      (hj.symm ▸ ha.trans_lt hRight)
+    have hStart : 1476 ^ 2 ≤ p := by
+      have hrp : r ≤ p := hj ▸ nth_monotone infinite_setOfPred_prime (by omega : j ≤ i)
+      exact hrLo.le.trans hrp
+    by_cases hLong : p.sqrt + 2 ≤ q - p
+    · have firstBound := first i hStart hLong
+      have secondBound := second i hStart hLong
+      change q < (if p ≤ p.sqrt * (p.sqrt + 1)
+        then (p.sqrt + 1) ^ 2 else (p.sqrt + 1) * (p.sqrt + 2))
+      split_ifs with hPhase
+      · exact firstBound hPhase
+      · exact secondBound (Nat.lt_of_not_ge hPhase)
+    · have hSafe := add_sqrt_le_secondBoundary (prime_nth_prime i) (by omega : 4 ≤ p)
+      change q < secondBoundary p
+      change p + (p.sqrt + 2) ≤ secondBoundary p at hSafe
+      omega
+  have hCoarse (p : ℕ) : secondBoundary p ≤ (p.sqrt + 1) * (p.sqrt + 2) := by
+    unfold secondBoundary
+    dsimp only
+    split
+    · rw [pow_two]
+      exact Nat.mul_le_mul_left _ (by omega)
+    · exact le_rfl
+  have hrLeft : r ≤ n * (n - 1) := hrHi.le.trans hLower
+  constructor
+  · by_contra hEmpty
+    obtain ⟨i, hLeft, hRight⟩ := (prime_free_interval_iff (by omega :
+      2 ≤ n * (n - 1))).mp hEmpty
+    let p := nth Nat.Prime i
+    let s := p.sqrt
+    have hGap := gapBound i hrLeft (hOrdered.trans_le hRight)
+    have hs : s < n := Nat.sqrt_lt'.mpr (hLeft.trans_lt hOrdered)
+    have hBound : secondBoundary p ≤ n ^ 2 := by
+      by_cases hIndex : s + 1 = n
+      · have hPhase : p ≤ s * (s + 1) := by
+          simpa only [← hIndex, Nat.add_sub_cancel, Nat.mul_comm (s + 1) s] using hLeft
+        change (if p ≤ s * (s + 1) then (s + 1) ^ 2 else (s + 1) * (s + 2)) ≤ n ^ 2
+        rw [if_pos hPhase, hIndex]
+      · have hProduct : (s + 1) * (s + 2) ≤ n * n :=
+          Nat.mul_le_mul (by omega) (by omega)
+        exact (hCoarse p).trans (by simpa only [pow_two] using hProduct)
+    exact (not_lt_of_ge (hBound.trans hRight)) hGap
+  · by_contra hEmpty
+    obtain ⟨i, hLeft, hRight⟩ := (prime_free_interval_iff (by omega :
+      2 ≤ n ^ 2)).mp hEmpty
+    let p := nth Nat.Prime i
+    have hSquarePronic : n ^ 2 < n * (n + 1) := by
+      rw [pow_two]
+      exact Nat.mul_lt_mul_of_pos_left (by omega) (by omega)
+    have hGap := gapBound i (hrLeft.trans hOrdered.le) (hSquarePronic.trans_le hRight)
+    have hSquareNotPrime : ¬ (n ^ 2).Prime := by
+      rw [pow_two, Nat.prime_mul_iff]
+      omega
+    have hpStrict : p < n ^ 2 := hLeft.lt_of_ne fun eq =>
+      hSquareNotPrime (eq ▸ prime_nth_prime i)
+    have hs : p.sqrt < n := Nat.sqrt_lt'.mpr hpStrict
+    have hBound : secondBoundary p ≤ n * (n + 1) :=
+      (hCoarse p).trans (Nat.mul_le_mul (by omega) (by omega))
+    exact (not_lt_of_ge (hBound.trans hRight)) hGap
 
 theorem main : H1 → H2 → OMA.R_oeis_a008621_R1_H2_R1.H2 := by
-  intro lower upper n hn _hPositive
+  intro first second n hn _hPositive
   by_cases hLarge : 1476 < n
-  · exact ⟨lower n hLarge, upper n hLarge⟩
+  · exact tail_of_gap_bounds first second hLarge
   · exact covered_451_1476 n (by omega) (by omega)
 
 end OMA.R_oeis_a008621_R1_H2_R1_H2_R1
