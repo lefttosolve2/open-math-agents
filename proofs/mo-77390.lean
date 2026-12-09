@@ -43,15 +43,10 @@ private theorem example_posDef : exampleMatrix.PosDef := by
       have hx1 : x 1 = 0 := by simpa [p, hx0, hx2] using hp
       apply hx
       funext i
-      fin_cases i
-      · exact hx0
-      · exact hx1
-      · exact hx2
+      fin_cases i <;> simp_all
     rw [hexpr]
-    rcases hnonzero with h0 | hq | hp
-    · nlinarith [sq_nonneg p, sq_nonneg q, sq_pos_of_ne_zero h0]
-    · nlinarith [sq_nonneg p, sq_nonneg (x 0), sq_pos_of_ne_zero hq]
-    · nlinarith [sq_nonneg q, sq_nonneg (x 0), sq_pos_of_ne_zero hp]
+    rcases hnonzero with h | h | h <;>
+      nlinarith [sq_nonneg p, sq_nonneg q, sq_nonneg (x 0), sq_pos_of_ne_zero h]
 
 private theorem example_solution : IsSolution exampleMatrix exampleOffset examplePrimal := by
   have hw : S_mo_77390.residual exampleMatrix exampleOffset examplePrimal = ![46 / 239, 0, 0] := by
@@ -73,8 +68,7 @@ private theorem example_no_empty_basis :
   have h0 := h.2.2 0 (by simp)
   have h1 := h.2.2 1 (by simp)
   have h2 := h.2.2 2 (by simp)
-  rw [residual_example] at h0 h1 h2
-  simp [Matrix.cons_val_two] at h0 h1 h2
+  simp [residual_example, Matrix.cons_val_two] at h0 h1 h2
   have hz : 572 * z 0 + 46 = 0 := by
     linear_combination 239 * h0 + 293 * h1 - 578 * h2
   linarith [h.1 0]
