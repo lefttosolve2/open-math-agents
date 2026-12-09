@@ -37,7 +37,7 @@ theorem uncountable_inter_of_convex_union {U V : Set Plane} (hU : IsClosed U) (h
   apply (mem_iInter.mp hx (⟨z,hu,hv⟩ : ↥(U ∩ V)))
   change x ∈ line[ℝ,y,z]
   rw [hw]
-  exact right_mem_affineSpan_pair .. 
+  exact right_mem_affineSpan_pair ..
 
 /-- Any property propagated by two distinct common points holds throughout a finite triangular tiling. -/
 theorem propagate_across_sides {n : ℕ} {T : Fin n → Set Plane} {s : Fin n → ℝ}

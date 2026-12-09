@@ -17,7 +17,7 @@ theorem five_boundary_profile {n : ℕ} {b : AffineBasis (Fin 3) ℝ Plane} {t :
       (∀ r, (W r).g < (W r).a G.k) ∧
       (∀ j (V : UpTriangle b (T j)), 0<V.a G.k → ∃ r, j=z r) := by
   let C (i) := (UpTriangle.corner b i (t i) (corn i).1).castSet (corn i).2.2.symm
-  have ca (i a) : (C i).a a=(1-t i)*(if a=i then 1 else 0) := UpTriangle.castSet_a .. 
+  have ca (i a) : (C i).a a=(1-t i)*(if a=i then 1 else 0) := UpTriangle.castSet_a ..
   have cg (i) : (C i).g=t i := UpTriangle.castSet_g ..
   let z : Fin 3 → Fin n := ![f G.k,G.p,G.q]
   let W : (r : Fin 3) → UpTriangle b (T (z r)) := Fin.cases (C G.k)
