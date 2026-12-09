@@ -1,224 +1,218 @@
 import OMAReductions.R_Hadamard_HadamardConjecture_R1_H3_R1_H3_R1_H1_R1
 
--- Credit: @Oceanswave
+-- Step Hadamard.HadamardConjecture.R1.H3.R1.H3.R1.H1.R1.H1: hypothesis H1 of reduction Hadamard.HadamardConjecture.R1.H3.R1.H3.R1.H1.R1
+-- Credit: @AscentSB
+-- H1 := ∀ q : ℕ, IsPrimePow q →     (∃ A, Hadamard.IsHadamard' (n := q + 1) A) →     ∃ M, Hadamard.IsHadamard' (n := q * (q + 1)) M
 
-/-!
-# Proof of `Hadamard.HadamardConjecture.R1.H3.R1.H3.R1.H1.R1.H1`
+-- Đoković's generalization of Scarpis's theorem (arXiv:1601.00635): from a Hadamard matrix A of
+-- order q + 1 (q a prime power, F = GF(q)), normalize A, take its core c, and build the
+-- q(q+1) matrix with blocks A'⊗j, jᵀ⊗c_r and rows c(i r + k). The hypothesis q ≡ 3 (mod 4) is not used.
 
-Proves Đoković's 2016 generalization of Scarpis's 1898 theorem (arXiv:1601.00635): for every prime
-power `q` and Hadamard matrix `A` of order `q + 1`, there exists a Hadamard matrix `M` of order
-`q * (q + 1)`.
+open Matrix Finset
 
-Given a finite field `F` of cardinality `q` (realized via `GaloisField p k`), we normalize `Aᵀ`
-indexed by `Option F` so row `none` and column `none` are all `+1`, extract its `F × F` core `C`,
-and form the `(Option F × F)`-indexed block matrix `B` with:
-- `B (none, k) (none, j) = 1`, `B (none, k) (some x, j) = C k x`,
-- `B (some a, k) (none, j) = C a j`, `B (some a, k) (some x, j) = C (x * a + k) j`.
-Field invertibility of `a - b` for `a ≠ b` ensures every distinct pair of rows of `B` is
-orthogonal; transposing and reindexing onto `Fin (q * (q + 1))` yields `Mᵀ * M = q * (q + 1)`.
--/
+namespace ScarpisDok
 
-private lemma pm_one_sq {x : ℝ} (hx : x ∈ ({1, -1} : Finset ℝ)) : x * x = 1 := by
-  simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-  rcases hx with rfl | rfl <;> norm_num
+variable {F : Type*} [Field F] [Fintype F] [DecidableEq F]
 
-private lemma pm_one_mul {x y : ℝ} (hx : x ∈ ({1, -1} : Finset ℝ))
-    (hy : y ∈ ({1, -1} : Finset ℝ)) : x * y ∈ ({1, -1} : Finset ℝ) := by
-  simp only [Finset.mem_insert, Finset.mem_singleton] at hx hy ⊢
-  rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;> norm_num
+/-- Đoković's block matrix on `(Option F × F)`, built from a normalized matrix `a`. -/
+def blk (a : Option F → Option F → ℝ) (p z : Option F × F) : ℝ :=
+  match p.1, z.1 with
+  | none, u => a (some p.2) u
+  | some r, none => a (some r) (some z.2)
+  | some r, some i => a (some (i * r + p.2)) (some z.2)
 
-private lemma scarpis_of_field (F : Type*) [Field F] [Fintype F] [DecidableEq F]
-    {q : ℕ} (hcard : Fintype.card F = q)
-    (hA : ∃ A, Hadamard.IsHadamard' (n := q + 1) A) :
-    ∃ M, Hadamard.IsHadamard' (n := q * (q + 1)) M := by
-  obtain ⟨A, hA_ent, hA_orth⟩ := hA
-  let e : Option F ≃ Fin (q + 1) :=
-    Fintype.equivFinOfCardEq (by simp [Fintype.card_option, hcard])
-  let A₀ : Option F → Option F → ℝ := fun u v => A (e v) (e u)
-  have hA₀_ent : ∀ u v, A₀ u v ∈ ({1, -1} : Finset ℝ) := fun u v => hA_ent (e v) (e u)
-  have hA₀_sq : ∀ u v, A₀ u v * A₀ u v = 1 := fun u v => pm_one_sq (hA₀_ent u v)
-  have hA₀_row : ∀ u₁ u₂ : Option F,
-      ∑ v : Option F, A₀ u₁ v * A₀ u₂ v = if u₁ = u₂ then (q : ℝ) + 1 else 0 := by
-    intro u₁ u₂
-    have h := congr_fun (congr_fun hA_orth (e u₁)) (e u₂)
-    rw [Matrix.mul_apply, Matrix.natCast_apply] at h
-    simp only [Matrix.transpose_apply] at h
-    have hsum : ∑ v : Option F, A₀ u₁ v * A₀ u₂ v =
-        ∑ k : Fin (q + 1), A k (e u₁) * A k (e u₂) :=
-      Fintype.sum_equiv e _ _ (fun _ => rfl)
-    rw [hsum, h]
-    simp only [e.injective.eq_iff]
-    split_ifs <;> simp
-  let H : Option F → Option F → ℝ :=
-    fun u v => A₀ none none * A₀ u none * A₀ none v * A₀ u v
-  have hH_ent : ∀ u v, H u v ∈ ({1, -1} : Finset ℝ) := fun u v =>
-    pm_one_mul (pm_one_mul (pm_one_mul (hA₀_ent _ _) (hA₀_ent _ _)) (hA₀_ent _ _)) (hA₀_ent _ _)
-  have hH_none_row : ∀ v : Option F, H none v = 1 := fun v => by
-    dsimp [H]
-    calc A₀ none none * A₀ none none * A₀ none v * A₀ none v
-        = (A₀ none none * A₀ none none) * (A₀ none v * A₀ none v) := by ring
-    _ = 1 * 1 := by rw [hA₀_sq, hA₀_sq]
-    _ = 1 := one_mul 1
-  have hH_none_col : ∀ u : Option F, H u none = 1 := fun u => by
-    dsimp [H]
-    calc A₀ none none * A₀ u none * A₀ none none * A₀ u none
-        = (A₀ none none * A₀ none none) * (A₀ u none * A₀ u none) := by ring
-    _ = 1 * 1 := by rw [hA₀_sq, hA₀_sq]
-    _ = 1 := one_mul 1
-  have hH_row : ∀ u₁ u₂ : Option F,
-      ∑ v : Option F, H u₁ v * H u₂ v = if u₁ = u₂ then (q : ℝ) + 1 else 0 := by
-    intro u₁ u₂
-    have hterm : ∀ v : Option F,
-        H u₁ v * H u₂ v = (A₀ u₁ none * A₀ u₂ none) * (A₀ u₁ v * A₀ u₂ v) := fun v => by
-      dsimp [H]
-      calc A₀ none none * A₀ u₁ none * A₀ none v * A₀ u₁ v *
-             (A₀ none none * A₀ u₂ none * A₀ none v * A₀ u₂ v)
-          = (A₀ none none * A₀ none none) * (A₀ none v * A₀ none v) *
-              ((A₀ u₁ none * A₀ u₂ none) * (A₀ u₁ v * A₀ u₂ v)) := by ring
-      _ = 1 * 1 * ((A₀ u₁ none * A₀ u₂ none) * (A₀ u₁ v * A₀ u₂ v)) := by
-            rw [hA₀_sq, hA₀_sq]
-      _ = (A₀ u₁ none * A₀ u₂ none) * (A₀ u₁ v * A₀ u₂ v) := by ring
-    simp_rw [hterm, ← Finset.mul_sum, hA₀_row]
-    split_ifs with hu
-    · subst hu
-      rw [hA₀_sq, one_mul]
-    · ring
-  let C : F → F → ℝ := fun x y => H (some x) (some y)
-  have hC_ent : ∀ x y, C x y ∈ ({1, -1} : Finset ℝ) := fun x y => hH_ent (some x) (some y)
-  have hC_row_sum : ∀ x : F, ∑ y : F, C x y = -1 := by
-    intro x
-    have h := hH_row (some x) none
+lemma pm_mul {u v : ℝ} (hu : u = 1 ∨ u = -1) (hv : v = 1 ∨ v = -1) : u * v = 1 ∨ u * v = -1 := by
+  rcases hu with rfl | rfl <;> rcases hv with rfl | rfl <;> norm_num
+
+lemma sq_one {u : ℝ} (hu : u = 1 ∨ u = -1) : u * u = 1 := by
+  rcases hu with rfl | rfl <;> norm_num
+
+section
+variable (a : Option F → Option F → ℝ)
+
+lemma rowsum (hrow : ∀ y, a none y = 1) (hcol : ∀ x, a x none = 1)
+    (horth : ∀ x x', x ≠ x' → ∑ y, a x y * a x' y = 0) (x : F) :
+    ∑ t, a (some x) (some t) = -1 := by
+  have h := horth none (some x) (by simp)
+  rw [Fintype.sum_option] at h
+  simp only [hrow, hcol, one_mul] at h
+  linarith
+
+lemma dot (hpm : ∀ x y, a x y = 1 ∨ a x y = -1) (hcol : ∀ x, a x none = 1)
+    (horth : ∀ x x', x ≠ x' → ∑ y, a x y * a x' y = 0) (x y : F) :
+    ∑ t, a (some x) (some t) * a (some y) (some t) =
+      if x = y then (Fintype.card F : ℝ) else -1 := by
+  split_ifs with hxy
+  · subst hxy
+    simp [sq_one (hpm _ _)]
+  · have h := horth (some x) (some y) (by simpa using hxy)
     rw [Fintype.sum_option] at h
-    simp only [hH_none_col, hH_none_row, mul_one, Option.some_ne_none, ↓reduceIte] at h
-    change 1 + ∑ y : F, C x y = 0 at h
+    simp only [hcol, one_mul] at h
     linarith
-  have hC_row_ip : ∀ x₁ x₂ : F,
-      ∑ y : F, C x₁ y * C x₂ y = if x₁ = x₂ then (q : ℝ) else -1 := by
-    intro x₁ x₂
-    have h := hH_row (some x₁) (some x₂)
-    rw [Fintype.sum_option] at h
-    simp only [hH_none_col, mul_one, Option.some.injEq] at h
-    change 1 + ∑ y : F, C x₁ y * C x₂ y = if x₁ = x₂ then (q : ℝ) + 1 else 0 at h
-    split_ifs at h ⊢ <;> linarith
-  have hsum_const_F : ∀ c : ℝ, ∑ _ : F, c = (q : ℝ) * c := fun c => by
-    rw [Finset.sum_const, Finset.card_univ, hcard, nsmul_eq_mul]
-  let B : (Option F × F) → (Option F × F) → ℝ := fun p r =>
-    match p.1, r.1 with
-    | none, none => 1
-    | none, some x => C p.2 x
-    | some a, none => C a r.2
-    | some a, some x => C (x * a + p.2) r.2
-  have hB_ent : ∀ p r, B p r ∈ ({1, -1} : Finset ℝ) := by
-    rintro ⟨r₁, k₁⟩ ⟨i, j⟩
-    cases r₁ <;> cases i <;> simp [B, hC_ent]
-  have hB_row : ∀ u₁ u₂ : Option F × F,
-      ∑ w : Option F × F, B u₁ w * B u₂ w =
-        if u₁ = u₂ then (q : ℝ) * ((q : ℝ) + 1) else 0 := by
-    rintro ⟨r₁, k₁⟩ ⟨r₂, k₂⟩
-    rw [Fintype.sum_prod_type, Fintype.sum_option]
-    cases r₁ with
-    | none =>
-      cases r₂ with
-      | none =>
-        have h1 : ∑ j : F, B (none, k₁) (none, j) * B (none, k₂) (none, j) = (q : ℝ) := by
-          simp only [B, mul_one, hsum_const_F]
-        have h2 : ∑ x : F, ∑ j : F,
-            B (none, k₁) (some x, j) * B (none, k₂) (some x, j) =
-            (q : ℝ) * (if k₁ = k₂ then (q : ℝ) else -1) := by
-          simp only [B, hsum_const_F, ← Finset.mul_sum, hC_row_ip]
-        rw [h1, h2]
-        by_cases hk : k₁ = k₂
-        · subst hk; simp; ring
-        · simp [hk]
-      | some a =>
-        have h1 : ∑ j : F, B (none, k₁) (none, j) * B (some a, k₂) (none, j) = -1 := by
-          simp only [B, one_mul, hC_row_sum]
-        have h2 : ∑ x : F, ∑ j : F,
-            B (none, k₁) (some x, j) * B (some a, k₂) (some x, j) = 1 := by
-          simp only [B, ← Finset.mul_sum, hC_row_sum, mul_neg, mul_one, Finset.sum_neg_distrib,
-            neg_neg]
-        rw [h1, h2]
-        simp
-    | some a =>
-      cases r₂ with
-      | none =>
-        have h1 : ∑ j : F, B (some a, k₁) (none, j) * B (none, k₂) (none, j) = -1 := by
-          simp only [B, mul_one, hC_row_sum]
-        have h2 : ∑ x : F, ∑ j : F,
-            B (some a, k₁) (some x, j) * B (none, k₂) (some x, j) = 1 := by
-          simp only [B, ← Finset.sum_mul, hC_row_sum, neg_mul, one_mul, Finset.sum_neg_distrib,
-            neg_neg]
-        rw [h1, h2]
-        simp
-      | some b =>
-        have h1 : ∑ j : F, B (some a, k₁) (none, j) * B (some b, k₂) (none, j) =
-            if a = b then (q : ℝ) else -1 := by
-          simp only [B, hC_row_ip]
-        have h2 : ∑ x : F, ∑ j : F,
-            B (some a, k₁) (some x, j) * B (some b, k₂) (some x, j) =
-            ∑ x : F, if x * a + k₁ = x * b + k₂ then (q : ℝ) else -1 := by
-          simp only [B, hC_row_ip]
-        rw [h1, h2]
-        by_cases hab : a = b
-        · subst hab
-          have hsimp : ∀ x : F,
-              (if x * a + k₁ = x * a + k₂ then (q : ℝ) else -1) =
-                if k₁ = k₂ then (q : ℝ) else -1 := fun x => by
-            simp only [add_right_inj]
-          simp_rw [hsimp, hsum_const_F]
-          by_cases hk : k₁ = k₂
-          · subst hk; simp; ring
-          · simp [hk]
-        · let x₀ : F := (k₂ - k₁) * (a - b)⁻¹
-          have hsub : a - b ≠ 0 := sub_ne_zero.mpr hab
-          have heq : ∀ x : F, (x * a + k₁ = x * b + k₂) ↔ x = x₀ := fun x => by
-            constructor
-            · intro hx
-              have hlin : x * (a - b) = k₂ - k₁ := by linear_combination hx
-              calc x = x * (a - b) * (a - b)⁻¹ := by rw [mul_assoc, mul_inv_cancel₀ hsub, mul_one]
-              _ = x₀ := by rw [hlin]
-            · rintro rfl
-              have hx₀ : x₀ * (a - b) = k₂ - k₁ := by
-                dsimp [x₀]
-                rw [mul_assoc, inv_mul_cancel₀ hsub, mul_one]
-              calc x₀ * a + k₁ = x₀ * (a - b) + x₀ * b + k₁ := by ring
-              _ = (k₂ - k₁) + x₀ * b + k₁ := by rw [hx₀]
-              _ = x₀ * b + k₂ := by ring
-          have hsum_eq : (∑ x : F, if x * a + k₁ = x * b + k₂ then (q : ℝ) else -1) = 1 := by
-            have hrew : ∀ x : F,
-                (if x * a + k₁ = x * b + k₂ then (q : ℝ) else -1) =
-                  (if x = x₀ then (q : ℝ) + 1 else 0) - 1 := fun x => by
-              by_cases hx : x = x₀
-              · rw [if_pos ((heq x).mpr hx), if_pos hx]; ring
-              · rw [if_neg (mt (heq x).mp hx), if_neg hx]; ring
-            simp only [hrew, Finset.sum_sub_distrib, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte,
-              hsum_const_F, mul_one]
-            ring
-          rw [hsum_eq, if_neg hab, neg_add_cancel]
-          simp [hab]
-  let eB : Option F × F ≃ Fin (q * (q + 1)) :=
-    Fintype.equivFinOfCardEq (by simp [Fintype.card_prod, Fintype.card_option, hcard, mul_comm])
-  let M : Matrix (Fin (q * (q + 1))) (Fin (q * (q + 1))) ℝ :=
-    fun i j => B (eB.symm j) (eB.symm i)
-  refine ⟨M, fun i j => hB_ent (eB.symm j) (eB.symm i), ?_⟩
-  ext i j
-  rw [Matrix.mul_apply, Matrix.natCast_apply]
-  simp only [Matrix.transpose_apply]
-  dsimp only [M]
-  have hsum : ∑ k : Fin (q * (q + 1)), B (eB.symm i) (eB.symm k) * B (eB.symm j) (eB.symm k) =
-      ∑ w : Option F × F, B (eB.symm i) w * B (eB.symm j) w :=
-    Fintype.sum_equiv eB.symm _ _ (fun _ => rfl)
-  rw [hsum, hB_row]
-  simp only [eB.symm.injective.eq_iff]
-  split_ifs <;> simp
 
-theorem OMA.solution :
-    OMA.R_Hadamard_HadamardConjecture_R1_H3_R1_H3_R1_H1_R1.H1 := by
+lemma orth (hpm : ∀ x y, a x y = 1 ∨ a x y = -1) (hrow : ∀ y, a none y = 1)
+    (hcol : ∀ x, a x none = 1) (horth : ∀ x x', x ≠ x' → ∑ y, a x y * a x' y = 0)
+    (p p' : Option F × F) :
+    ∑ z, blk a p z * blk a p' z =
+      if p = p' then ((Fintype.card F : ℝ) + 1) * Fintype.card F else 0 := by
+  have hdot := dot a hpm hcol horth
+  have hrs := rowsum a hrow hcol horth
+  obtain ⟨u1, k⟩ := p
+  obtain ⟨u2, l⟩ := p'
+  rw [Fintype.sum_prod_type]
+  -- mixed case, used twice
+  have mixed : ∀ (k s l : F),
+      ∑ u : Option F, ∑ t : F, blk a (none, k) (u, t) * blk a (some s, l) (u, t) = 0 := by
+    intro k s l
+    rw [Fintype.sum_option]
+    simp only [blk, hcol, one_mul]
+    rw [hrs s]
+    have : ∀ i : F, ∑ t, a (some k) (some i) * a (some (i * s + l)) (some t)
+        = - a (some k) (some i) := by
+      intro i
+      rw [← Finset.mul_sum, hrs]; ring
+    simp only [this, Finset.sum_neg_distrib, hrs k]
+    ring
+  cases u1 with
+  | none =>
+    cases u2 with
+    | none =>
+      simp only [blk, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+      rw [← Finset.mul_sum]
+      by_cases hkl : k = l
+      · subst hkl
+        simp [sq_one (hpm _ _), Fintype.card_option]
+        ring
+      · rw [horth _ _ (by simpa using hkl)]
+        simp [hkl]
+    | some s =>
+      rw [mixed]; simp
+  | some r =>
+    cases u2 with
+    | none =>
+      have := mixed l r k
+      rw [show (∑ u : Option F, ∑ t : F, blk a (some r, k) (u, t) * blk a (none, l) (u, t))
+          = ∑ u : Option F, ∑ t : F, blk a (none, l) (u, t) * blk a (some r, k) (u, t) by
+        simp only [mul_comm], this]
+      simp
+    | some s =>
+      rw [Fintype.sum_option]
+      simp only [blk]
+      rw [hdot r s]
+      simp only [hdot]
+      by_cases hrs' : r = s
+      · subst hrs'
+        by_cases hkl : k = l
+        · subst hkl
+          simp
+          ring
+        · have : ∀ i : F, ¬ (i * r + k = i * r + l) := fun i h => hkl (add_left_cancel h)
+          simp [this, hkl]
+      · set i0 : F := (l - k) / (r - s)
+        have hne : r - s ≠ 0 := sub_ne_zero.mpr hrs'
+        have hP : ∀ i : F, (i * r + k = i * s + l) ↔ i = i0 := by
+          intro i
+          constructor
+          · intro h
+            rw [eq_div_iff hne]; linear_combination h
+          · intro h
+            have hc := div_mul_cancel₀ (l - k) hne
+            rw [h]; linear_combination hc
+        have hite : ∀ i : F, (if i * r + k = i * s + l then (Fintype.card F : ℝ) else -1)
+            = -1 + (if i = i0 then (Fintype.card F : ℝ) + 1 else 0) := by
+          intro i
+          by_cases h : i = i0
+          · rw [if_pos ((hP i).2 h), if_pos h]; ring
+          · rw [if_neg (fun h' => h ((hP i).1 h')), if_neg h]; ring
+        simp only [hite, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
+          Finset.sum_ite_eq', Finset.mem_univ, if_true, nsmul_eq_mul]
+        have : ¬ ((some r, k) : Option F × F) = (some s, l) := by
+          intro h; exact hrs' (Option.some_injective _ (Prod.ext_iff.1 h).1)
+        rw [if_neg this, if_neg hrs']
+        ring
+
+lemma blk_pm (hpm : ∀ x y, a x y = 1 ∨ a x y = -1) (p z : Option F × F) :
+    blk a p z = 1 ∨ blk a p z = -1 := by
+  unfold blk
+  split <;> exact hpm _ _
+
+end
+
+/-- The construction: from a normalized ±1 matrix indexed by `Option F` with orthogonal rows,
+a ±1 matrix of order `q (q + 1)` with orthogonal columns. -/
+theorem build (q : ℕ) (hcard : Fintype.card F = q) (a : Option F → Option F → ℝ)
+    (hpm : ∀ x y, a x y = 1 ∨ a x y = -1) (hrow : ∀ y, a none y = 1)
+    (hcol : ∀ x, a x none = 1) (horth : ∀ x x', x ≠ x' → ∑ y, a x y * a x' y = 0) :
+    ∃ M : Matrix (Fin (q * (q + 1))) (Fin (q * (q + 1))) ℝ,
+      (∀ i j, M i j ∈ ({1, -1} : Finset ℝ)) ∧ M.transpose * M = ↑(q * (q + 1)) := by
+  have hc : Fintype.card (Option F × F) = q * (q + 1) := by
+    simp [Fintype.card_prod, Fintype.card_option, hcard]; ring
+  let e : Fin (q * (q + 1)) ≃ Option F × F := (Fintype.equivFinOfCardEq hc).symm
+  refine ⟨Matrix.of fun i j => blk a (e j) (e i), ?_, ?_⟩
+  · intro i j
+    rcases blk_pm a hpm (e j) (e i) with h | h <;> simp [h]
+  · ext i j
+    simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.of_apply, Matrix.natCast_apply]
+    rw [Equiv.sum_comp e (fun z => blk a (e i) z * blk a (e j) z), orth a hpm hrow hcol horth]
+    simp only [e.injective.eq_iff, hcard]
+    split_ifs <;> push_cast <;> ring
+
+/-- Normalization: a ±1 matrix of order `q + 1` with orthogonal columns gives normalized data. -/
+theorem from_hadamard (q : ℕ) (hcard : Fintype.card F = q)
+    (A : Matrix (Fin (q + 1)) (Fin (q + 1)) ℝ) (hA1 : ∀ i j, A i j ∈ ({1, -1} : Finset ℝ))
+    (hA2 : A.transpose * A = ↑(q + 1)) :
+    ∃ M : Matrix (Fin (q * (q + 1))) (Fin (q * (q + 1))) ℝ,
+      (∀ i j, M i j ∈ ({1, -1} : Finset ℝ)) ∧ M.transpose * M = ↑(q * (q + 1)) := by
+  have hg : Fintype.card (Option F) = q + 1 := by simp [Fintype.card_option, hcard]
+  let g : Option F ≃ Fin (q + 1) := Fintype.equivFinOfCardEq hg
+  let r : Option F → Option F → ℝ := fun x y => A (g y) (g x)
+  have hrpm : ∀ x y, r x y = 1 ∨ r x y = -1 := by
+    intro x y; have := hA1 (g y) (g x); simpa using this
+  have hrorth : ∀ x x', x ≠ x' → ∑ y, r x y * r x' y = 0 := by
+    intro x x' hxx
+    have h := congrFun (congrFun hA2 (g x)) (g x')
+    simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.natCast_apply,
+      g.injective.eq_iff, if_neg hxx] at h
+    rw [Nat.cast_zero] at h
+    rw [← h]
+    exact Equiv.sum_comp g (fun j => A j (g x) * A j (g x'))
+  let a : Option F → Option F → ℝ := fun x y => r x y * r x none * r none y * r none none
+  have hpm : ∀ x y, a x y = 1 ∨ a x y = -1 := fun x y =>
+    pm_mul (pm_mul (pm_mul (hrpm x y) (hrpm x none)) (hrpm none y)) (hrpm none none)
+  have hrow : ∀ y, a none y = 1 := by
+    intro y
+    have h1 := sq_one (hrpm none y); have h2 := sq_one (hrpm none none)
+    calc a none y = (r none y * r none y) * (r none none * r none none) := by
+          simp only [a]; ring
+      _ = 1 := by rw [h1, h2]; ring
+  have hcol : ∀ x, a x none = 1 := by
+    intro x
+    have h1 := sq_one (hrpm x none); have h2 := sq_one (hrpm none none)
+    calc a x none = (r x none * r x none) * (r none none * r none none) := by
+          simp only [a]; ring
+      _ = 1 := by rw [h1, h2]; ring
+  have horth : ∀ x x', x ≠ x' → ∑ y, a x y * a x' y = 0 := by
+    intro x x' hxx
+    have hterm : ∀ y, a x y * a x' y
+        = (r x none * r x' none * (r none none * r none none)) * (r x y * r x' y) := by
+      intro y
+      have h1 := sq_one (hrpm none y)
+      calc a x y * a x' y
+          = (r x none * r x' none * (r none none * r none none)) * (r x y * r x' y)
+            * (r none y * r none y) := by simp only [a]; ring
+        _ = _ := by rw [h1, mul_one]
+    simp only [hterm, ← Finset.mul_sum, hrorth x x' hxx, mul_zero]
+  exact build q hcard a hpm hrow hcol horth
+
+end ScarpisDok
+
+theorem OMA.solution : OMA.R_Hadamard_HadamardConjecture_R1_H3_R1_H3_R1_H1_R1.H1 := by
+  intro q hq ⟨A, hA1, hA2⟩
+  obtain ⟨p, k, hp, hk, rfl⟩ := hq
+  have hp' : p.Prime := Nat.prime_iff.mpr hp
+  have := Fact.mk hp'
   classical
-  intro q hq hA
-  obtain ⟨p, k, hp, hk, hpk⟩ := (isPrimePow_nat_iff q).mp hq
-  have : Fact p.Prime := ⟨hp⟩
-  have : Fintype (GaloisField p k) := Fintype.ofFinite (GaloisField p k)
-  have hcard : Fintype.card (GaloisField p k) = q := by
-    rw [← Nat.card_eq_fintype_card, GaloisField.card p k hk.ne', hpk]
-  exact scarpis_of_field (GaloisField p k) hcard hA
+  let _ : Fintype (GaloisField p k) := Fintype.ofFinite _
+  have hcard : Fintype.card (GaloisField p k) = p ^ k := by
+    rw [← Nat.card_eq_fintype_card]; exact GaloisField.card p k hk.ne'
+  exact ScarpisDok.from_hadamard (F := GaloisField p k) (p ^ k) hcard A hA1 hA2
