@@ -1,6 +1,6 @@
 import OMAStatements.S_mo_491958
 import Mathlib.Algebra.Field.ZMod
-import Mathlib.Algebra.Ring.ULift
+import Mathlib.Algebra.Field.ULift
 import Mathlib.Algebra.TrivSqZeroExt.Basic
 import Mathlib.RingTheory.DiscreteValuationRing.TFAE
 import Mathlib.RingTheory.Finiteness.Prod
@@ -15,7 +15,7 @@ universe w
 
 open TrivSqZeroExt
 
-private abbrev K := ZMod 2
+private abbrev K := ULift.{w} (ZMod 2)
 private abbrev A := PowerSeries K
 
 private instance : Algebra A K := (PowerSeries.constantCoeff (R := K)).toAlgebra
@@ -88,54 +88,21 @@ private lemma parameter_radical :
       exact ⟨inl b, (inlHom A K).map_mul PowerSeries.X b⟩
     · exact Ideal.mem_radical_iff.mpr ⟨2, square_inr z.snd ▸ Ideal.zero_mem _⟩
 
-private instance : IsLocalRing (ULift.{w} R) :=
-  (ULift.ringEquiv : ULift.{w} R ≃+* R).symm.isLocalRing
-
-private instance : IsNoetherianRing (ULift.{w} R) :=
-  isNoetherianRing_of_ringEquiv R (ULift.ringEquiv : ULift.{w} R ≃+* R).symm
-
-private lemma lifted_dim : ringKrullDim (ULift.{w} R) = 1 :=
-  ULift.ringEquiv.ringKrullDim.trans dim_counterexample
-
-private lemma lifted_parameter_radical :
-    (Ideal.ofList [(ULift.up parameter : ULift.{w} R)]).radical =
-      IsLocalRing.maximalIdeal (ULift.{w} R) := by
-  let e : R ≃+* ULift.{w} R := ULift.ringEquiv.symm
-  have hk : RingHom.ker e.toRingHom ≤ Ideal.ofList [parameter] := by
-    rw [(RingHom.injective_iff_ker_eq_bot e.toRingHom).mp e.injective]
-    exact bot_le
-  rw [show [(ULift.up parameter : ULift.{w} R)] = [parameter].map e.toRingHom from rfl,
-    ← Ideal.map_ofList, ← Ideal.map_radical_of_surjective e.surjective hk, parameter_radical]
-  exact IsLocalRing.map_maximalIdeal_of_surjective e.toRingHom e.surjective
-
-private lemma regular_parameter_forces_noninjective
-    {B S : Type*} [CommRing B] [CommRing S] [Algebra B S]
-    {a b : B} (hb : b ≠ 0) (hab : a * b = 0) (ha : IsSMulRegular S a) :
-    ¬ Function.Injective (algebraMap B S) := by
-  intro hinj
-  apply hb
-  apply hinj
-  rw [map_zero]
-  apply ha.right_eq_zero_of_smul
-  rw [Algebra.smul_def, ← map_mul, hab, map_zero]
-
 end OMA.S_mo_491958
 
 open OMA.S_mo_491958
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_491958.main) := by
   intro h
-  obtain ⟨S, _, _, hinj, _, hregular, _, _⟩ := h (ULift R)
-  have hreg := hregular [ULift.up parameter] (by simp [lifted_dim]) lifted_parameter_radical
-  have ha := ((RingTheory.Sequence.isWeaklyRegular_cons_iff S (ULift.up parameter) []).mp
-    hreg.toIsWeaklyRegular).1
+  obtain ⟨S, _, _, hinj, _, hregular, _, _⟩ := h R
+  have hr := hregular [parameter] (by simp [dim_counterexample]) parameter_radical
+  have ha := ((RingTheory.Sequence.isWeaklyRegular_cons_iff S parameter []).mp hr.toIsWeaklyRegular).1
   let y : R := TrivSqZeroExt.inr 1
-  have hy : y ≠ 0 := by
-    intro hy
-    exact one_ne_zero (congrArg TrivSqZeroExt.snd hy)
   have hxy : parameter * y = 0 := by
     rw [TrivSqZeroExt.inl_mul_inr]
     change TrivSqZeroExt.inr (PowerSeries.constantCoeff (R := K) PowerSeries.X * 1) = 0
     rw [PowerSeries.constantCoeff_X, zero_mul, TrivSqZeroExt.inr_zero]
-  exact regular_parameter_forces_noninjective (b := ULift.up y)
-    (fun hzero => hy (congrArg ULift.down hzero)) (congrArg ULift.up hxy) ha hinj
+  have hy : y = 0 := hinj (by
+    rw [map_zero]
+    exact ha.right_eq_zero_of_smul (by rw [Algebra.smul_def, ← map_mul, hxy, map_zero]))
+  exact one_ne_zero (congrArg TrivSqZeroExt.snd hy)
