@@ -1,5 +1,6 @@
 import OMAStatements.S_oeis_a208634
 import Mathlib
+open Real
 
 namespace OMA.S_oeis_a208634
 open Finset
@@ -59,7 +60,7 @@ theorem cardStart (n : ℕ) (s : S) :
           rfl }
     rw [Fintype.card_congr e, Fintype.card_sigma]
     simp only [V]
-    apply Finset.sum_congr rfl
+    apply sum_congr rfl
     intro t _
     by_cases h : R s t
     · simp only [h, if_true, and_true]
@@ -67,15 +68,9 @@ theorem cardStart (n : ℕ) (s : S) :
     · simp only [h, if_false, and_false]
       simp [Fintype.card_eq_zero_iff]
 
-theorem cardChain (n : ℕ) : Fintype.card (Chain R n) = ∑ s, V R n s := by
-  rw [← Fintype.card_congr (Equiv.sigmaFiberEquiv (fun y : Chain R n => y.1 0)), Fintype.card_sigma]
-  apply Finset.sum_congr rfl
-  intro s _
-  exact cardStart R n s
-
 theorem rec_gen (m : ℕ) (c : ℕ → ℤ)
-    (h0 : ∀ s, ∑ j ∈ Finset.range (m + 1), c j * (V R j s : ℤ) = 0) :
-    ∀ n s, ∑ j ∈ Finset.range (m + 1), c j * (V R (n + j) s : ℤ) = 0 := by
+    (h0 : ∀ s, ∑ j ∈ range (m + 1), c j * (V R j s : ℤ) = 0) :
+    ∀ n s, ∑ j ∈ range (m + 1), c j * (V R (n + j) s : ℤ) = 0 := by
   intro n
   induction n with
   | zero => simpa using h0
@@ -85,36 +80,30 @@ theorem rec_gen (m : ℕ) (c : ℕ → ℤ)
       intro j
       rw [show n + 1 + j = (n + j) + 1 by omega]
       simp [V]
-    simp only [this, Finset.mul_sum]
-    rw [Finset.sum_comm]
-    apply Finset.sum_eq_zero
+    simp only [this, mul_sum]
+    rw [sum_comm]
+    apply sum_eq_zero
     intro t _
     by_cases h : R s t
     · have := ih t
       simp only [h, if_true]
-      simpa [← Finset.mul_sum] using this
+      simpa [← mul_sum] using this
     · simp [h]
 
-theorem rec_total (m : ℕ) (c : ℕ → ℤ)
-    (h0 : ∀ s, ∑ j ∈ Finset.range (m + 1), c j * (V R j s : ℤ) = 0) (n : ℕ) :
-    ∑ j ∈ Finset.range (m + 1), c j * (∑ s, (V R (n + j) s : ℤ)) = 0 := by
-  have h := Finset.sum_eq_zero (s := (Finset.univ : Finset S)) (fun s _ => rec_gen R m c h0 n s)
-  rw [Finset.sum_comm] at h
-  simpa [Finset.mul_sum] using h
 end generic
 
 theorem rec_w {S : Type} [Fintype S] [DecidableEq S] (R : S → S → Prop) [DecidableRel R]
     (m : ℕ) (c : ℕ → ℤ) (w : S → ℤ)
-    (h0 : ∀ s, ∑ j ∈ Finset.range (m + 1), c j * (V R j s : ℤ) = 0) (n : ℕ) :
-    ∑ j ∈ Finset.range (m + 1), c j * (∑ s, w s * (V R (n + j) s : ℤ)) = 0 := by
-  have h : ∑ s, w s * ∑ j ∈ Finset.range (m + 1), c j * (V R (n + j) s : ℤ) = 0 :=
-    Finset.sum_eq_zero (fun s _ => by rw [rec_gen R m c h0 n s, mul_zero])
-  simp only [Finset.mul_sum] at h ⊢
-  rw [Finset.sum_comm] at h
+    (h0 : ∀ s, ∑ j ∈ range (m + 1), c j * (V R j s : ℤ) = 0) (n : ℕ) :
+    ∑ j ∈ range (m + 1), c j * (∑ s, w s * (V R (n + j) s : ℤ)) = 0 := by
+  have h : ∑ s, w s * ∑ j ∈ range (m + 1), c j * (V R (n + j) s : ℤ) = 0 :=
+    sum_eq_zero (fun s _ => by rw [rec_gen R m c h0 n s, mul_zero])
+  simp only [mul_sum] at h ⊢
+  rw [sum_comm] at h
   rw [← h]
-  apply Finset.sum_congr rfl
+  apply sum_congr rfl
   intro j _
-  apply Finset.sum_congr rfl
+  apply sum_congr rfl
   intro s _
   ring
 
@@ -200,30 +189,30 @@ def W (m : ℕ) : ℕ := ∑ s : Rw, if s 0 = 0 then V Rel m s else 0
 theorem a_eq (m : ℕ) : a (m + 1) = W m := by
   classical
   unfold a W
-  have e : (Finset.univ.filter (fun x : Fin (m + 1) → Rw => NbrCond x ∧ RowMajorNew x)).card =
-      (Finset.univ.filter (fun y : Chain Rel m => y.1 0 0 = 0)).card := by
-    refine Finset.card_bij (fun x hx => ⟨x, (nbr_iff x).1 (Finset.mem_filter.1 hx).2.1⟩) ?_ ?_ ?_
+  have e : (univ.filter (fun x : Fin (m + 1) → Rw => NbrCond x ∧ RowMajorNew x)).card =
+      (univ.filter (fun y : Chain Rel m => y.1 0 0 = 0)).card := by
+    refine card_bij (fun x hx => ⟨x, (nbr_iff x).1 (mem_filter.1 hx).2.1⟩) ?_ ?_ ?_
     · intro x hx
-      refine Finset.mem_filter.2 ⟨Finset.mem_univ _, ?_⟩
-      exact (rmn_iff x).1 (Finset.mem_filter.1 hx).2.2
+      refine mem_filter.2 ⟨mem_univ _, ?_⟩
+      exact (rmn_iff x).1 (mem_filter.1 hx).2.2
     · intro x _ y _ h
       exact congrArg Subtype.val h
     · intro y hy
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hy
+      simp only [mem_filter, mem_univ, true_and] at hy
       exact ⟨y.1, by
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+        simp only [mem_filter, mem_univ, true_and]
         exact ⟨(nbr_iff y.1).2 y.2, (rmn_iff y.1).2 hy⟩, rfl⟩
   rw [e]
-  rw [Finset.card_eq_sum_card_fiberwise (f := fun y : Chain Rel m => y.1 0)
-    (t := Finset.univ.filter (fun s : Rw => s 0 = 0))]
-  · rw [Finset.sum_filter]
-    refine Finset.sum_congr rfl (fun s _ => ?_)
+  rw [card_eq_sum_card_fiberwise (f := fun y : Chain Rel m => y.1 0)
+    (t := univ.filter (fun s : Rw => s 0 = 0))]
+  · rw [sum_filter]
+    refine sum_congr rfl (fun s _ => ?_)
     by_cases hs : s 0 = 0
     · simp only [hs, if_true]
       rw [← cardStart Rel m s, Fintype.card_subtype]
       congr 1
       ext y
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+      simp only [mem_filter, mem_univ, true_and]
       constructor
       · exact fun h => h.2
       · exact fun h => ⟨by rw [h]; exact hs, h⟩
@@ -238,7 +227,7 @@ def ww : Rw → ℤ := fun s => if s 0 = 0 then 1 else 0
 theorem W_eq (m : ℕ) : (W m : ℤ) = ∑ s, ww s * (V Rel m s : ℤ) := by
   unfold W ww
   push_cast
-  refine Finset.sum_congr rfl (fun s _ => ?_)
+  refine sum_congr rfl (fun s _ => ?_)
   split_ifs <;> simp
 
 theorem hrec (m : ℕ) : (W (m + 7) : ℤ) = 6 * W (m + 6) - 10 * W (m + 5) + 4 * W (m + 4) := by
@@ -251,7 +240,7 @@ theorem hrec (m : ℕ) : (W (m + 7) : ℤ) = 6 * W (m + 6) - 10 * W (m + 5) + 4 
   have e5 : cc 5 = 10 := rfl
   have e6 : cc 6 = -6 := rfl
   have e7 : cc 7 = 1 := rfl
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, e0, e1, e2, e3, e4, e5, e6, e7] at h
+  simp only [Finset.sum_range_succ, sum_range_zero, e0, e1, e2, e3, e4, e5, e6, e7] at h
   simp only [W_eq]
   linarith
 
@@ -285,23 +274,23 @@ theorem a2 : a 2 = 47 := by rw [a_eq 1, w1]
 theorem a3 : a 3 = 150 := by rw [a_eq 2, w2]
 
 noncomputable def cl (n : ℕ) : ℝ :=
-  (3 * 2 ^ (1 + n) + (11 - 2 * Real.sqrt 2) * (2 - Real.sqrt 2) ^ n +
-    (2 + Real.sqrt 2) ^ n * (11 + 2 * Real.sqrt 2)) / 4
+  (3 * 2 ^ (1 + n) + (11 - 2 * sqrt 2) * (2 - sqrt 2) ^ n +
+    (2 + sqrt 2) ^ n * (11 + 2 * sqrt 2)) / 4
 
 theorem cl_rec (n : ℕ) : cl (n + 3) = 6 * cl (n + 2) - 10 * cl (n + 1) + 4 * cl n := by
-  have hs : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
-  have hx : (2 - Real.sqrt 2) ^ 3 = 6 * (2 - Real.sqrt 2) ^ 2 - 10 * (2 - Real.sqrt 2) + 4 := by
-    linear_combination (-Real.sqrt 2) * hs
-  have hy : (2 + Real.sqrt 2) ^ 3 = 6 * (2 + Real.sqrt 2) ^ 2 - 10 * (2 + Real.sqrt 2) + 4 := by
-    linear_combination (Real.sqrt 2) * hs
+  have hs : sqrt 2 ^ 2 = 2 := sq_sqrt (by norm_num)
+  have hx : (2 - sqrt 2) ^ 3 = 6 * (2 - sqrt 2) ^ 2 - 10 * (2 - sqrt 2) + 4 := by
+    linear_combination (-sqrt 2) * hs
+  have hy : (2 + sqrt 2) ^ 3 = 6 * (2 + sqrt 2) ^ 2 - 10 * (2 + sqrt 2) + 4 := by
+    linear_combination (sqrt 2) * hs
   unfold cl
-  have hx' : (2 - Real.sqrt 2) ^ (n + 3) = 6 * (2 - Real.sqrt 2) ^ (n + 2)
-      - 10 * (2 - Real.sqrt 2) ^ (n + 1) + 4 * (2 - Real.sqrt 2) ^ n := by
-    calc (2 - Real.sqrt 2) ^ (n + 3) = (2 - Real.sqrt 2) ^ n * (2 - Real.sqrt 2) ^ 3 := by ring
+  have hx' : (2 - sqrt 2) ^ (n + 3) = 6 * (2 - sqrt 2) ^ (n + 2)
+      - 10 * (2 - sqrt 2) ^ (n + 1) + 4 * (2 - sqrt 2) ^ n := by
+    calc (2 - sqrt 2) ^ (n + 3) = (2 - sqrt 2) ^ n * (2 - sqrt 2) ^ 3 := by ring
       _ = _ := by rw [hx]; ring
-  have hy' : (2 + Real.sqrt 2) ^ (n + 3) = 6 * (2 + Real.sqrt 2) ^ (n + 2)
-      - 10 * (2 + Real.sqrt 2) ^ (n + 1) + 4 * (2 + Real.sqrt 2) ^ n := by
-    calc (2 + Real.sqrt 2) ^ (n + 3) = (2 + Real.sqrt 2) ^ n * (2 + Real.sqrt 2) ^ 3 := by ring
+  have hy' : (2 + sqrt 2) ^ (n + 3) = 6 * (2 + sqrt 2) ^ (n + 2)
+      - 10 * (2 + sqrt 2) ^ (n + 1) + 4 * (2 + sqrt 2) ^ n := by
+    calc (2 + sqrt 2) ^ (n + 3) = (2 + sqrt 2) ^ n * (2 + sqrt 2) ^ 3 := by ring
       _ = _ := by rw [hy]; ring
   have h2 : (2 : ℝ) ^ (1 + (n + 3)) = 6 * 2 ^ (1 + (n + 2)) - 10 * 2 ^ (1 + (n + 1)) + 4 * 2 ^ (1 + n) := by
     ring
@@ -309,14 +298,14 @@ theorem cl_rec (n : ℕ) : cl (n + 3) = 6 * cl (n + 2) - 10 * cl (n + 1) + 4 * c
   ring
 
 theorem cl1 : cl 1 = 16 := by
-  have hs : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have hs : sqrt 2 ^ 2 = 2 := sq_sqrt (by norm_num)
   unfold cl; linear_combination 1 * hs
 theorem cl2 : cl 2 = 47 := by
-  have hs : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have hs : sqrt 2 ^ 2 = 2 := sq_sqrt (by norm_num)
   unfold cl; linear_combination (19 / 2 : ℝ) * hs
 theorem cl3 : cl 3 = 150 := by
-  have hs : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
-  unfold cl; linear_combination (Real.sqrt 2 ^ 2 + 47) * hs
+  have hs : sqrt 2 ^ 2 = 2 := sq_sqrt (by norm_num)
+  unfold cl; linear_combination (sqrt 2 ^ 2 + 47) * hs
 
 theorem closedR : ∀ n : ℕ, 1 ≤ n → (a n : ℝ) = cl n := by
   intro n hn

@@ -1,4 +1,5 @@
 import OMAStatements.S_mo_446329
+open Real
 
 open MeasureTheory Set Filter Topology OMA.S_mo_446329
 
@@ -55,17 +56,17 @@ lemma sum_id_succ (n : ℕ) :
 
 /-- Every feasible pair has `C ≥ 1 + √2 / 2`. -/
 lemma lower_bound (b : ℝ) (hb : 0 < b) (f : ℝ → ℝ) (C : ℝ) (hF : Feasible b f C) :
-    1 + Real.sqrt 2 / 2 ≤ C := by
+    1 + sqrt 2 / 2 ≤ C := by
   obtain ⟨hf0, hint, h1, h2⟩ := hF
   have hfi : IntegrableOn f (Ioi 0) := by
     by_contra hn
     have h0 := integral_undef hn
     rw [h0] at hint
     norm_num at hint
-  have hs2sq : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
-  have hs2 : 1 < Real.sqrt 2 :=
-    lt_of_not_ge (fun h : 1 ≥ Real.sqrt 2 => by nlinarith [Real.sqrt_nonneg 2, hs2sq])
-  obtain ⟨L, hL⟩ : ∃ L : ℝ, L = Real.sqrt 2 * b := ⟨_, rfl⟩
+  have hs2sq : sqrt 2 ^ 2 = 2 := sq_sqrt (by norm_num)
+  have hs2 : 1 < sqrt 2 :=
+    lt_of_not_ge (fun h : 1 ≥ sqrt 2 => by nlinarith [sqrt_nonneg 2, hs2sq])
+  obtain ⟨L, hL⟩ : ∃ L : ℝ, L = sqrt 2 * b := ⟨_, rfl⟩
   have hLb : b < L := by rw [hL]; nlinarith [mul_pos (sub_pos.2 hs2) hb]
   have hLpos : 0 < L := hb.trans hLb
   have hL2 : L ^ 2 = 2 * b ^ 2 := by rw [hL, mul_pow, hs2sq]
@@ -144,7 +145,7 @@ lemma lower_bound (b : ℝ) (hb : 0 < b) (f : ℝ → ℝ) (C : ℝ) (hF : Feasi
     (((tendsto_const_nhds (x := (1:ℝ))).add
       tendsto_one_div_add_atTop_nhds_zero_nat).const_mul ((C - 1) * b)).const_add (b * C)
   have hfin := ge_of_tendsto' hseq key2
-  have hmul : 0 ≤ b * (C - (1 + Real.sqrt 2 / 2)) := by nlinarith [hfin, hL]
+  have hmul : 0 ≤ b * (C - (1 + sqrt 2 / 2)) := by nlinarith [hfin, hL]
   refine not_lt.mp (fun hlt => ?_)
   have := mul_pos hb (sub_pos.2 hlt)
   linarith
@@ -152,62 +153,62 @@ lemma lower_bound (b : ℝ) (hb : 0 < b) (f : ℝ → ℝ) (C : ℝ) (hF : Feasi
 /-- Integral of `φ * optDensity` over a set, as an integral over the support. -/
 lemma opt_set_integral (b : ℝ) (A : Set ℝ) (φ : ℝ → ℝ) :
     ∫ t in A, φ t * optDensity b t
-      = ∫ t in A ∩ Set.Icc 0 (Real.sqrt 2 * b), φ t * (1 / (Real.sqrt 2 * b)) := by
+      = ∫ t in A ∩ Set.Icc 0 (sqrt 2 * b), φ t * (1 / (sqrt 2 * b)) := by
   have h : (fun t => φ t * optDensity b t)
-      = Set.indicator (Set.Icc 0 (Real.sqrt 2 * b)) (fun t => φ t * (1 / (Real.sqrt 2 * b))) := by
+      = indicator (Set.Icc 0 (sqrt 2 * b)) (fun t => φ t * (1 / (sqrt 2 * b))) := by
     ext t
-    by_cases ht : t ∈ Set.Icc 0 (Real.sqrt 2 * b)
+    by_cases ht : t ∈ Set.Icc 0 (sqrt 2 * b)
     · simp [optDensity, ht]
     · simp [optDensity, ht]
   rw [h, setIntegral_indicator measurableSet_Icc]
 
 lemma opt_int1 (b : ℝ) (A : Set ℝ) :
     ∫ t in A, optDensity b t
-      = ∫ _ in A ∩ Set.Icc 0 (Real.sqrt 2 * b), (1 / (Real.sqrt 2 * b)) := by
+      = ∫ _ in A ∩ Set.Icc 0 (sqrt 2 * b), (1 / (sqrt 2 * b)) := by
   have := opt_set_integral b A (fun _ => 1)
   simpa using this
 
 lemma opt_total (b : ℝ) (hb : 0 < b) : ∫ t in Set.Ioi (0:ℝ), optDensity b t = 1 := by
-  have hL : 0 < Real.sqrt 2 * b := by positivity
+  have hL : 0 < sqrt 2 * b := by positivity
   rw [opt_int1]
-  have hset : Set.Ioi (0:ℝ) ∩ Set.Icc 0 (Real.sqrt 2 * b) = Set.Ioc 0 (Real.sqrt 2 * b) := by
+  have hset : Set.Ioi (0:ℝ) ∩ Set.Icc 0 (sqrt 2 * b) = Set.Ioc 0 (sqrt 2 * b) := by
     ext t
-    simp only [Set.mem_inter_iff, Set.mem_Ioi, Set.mem_Icc, Set.mem_Ioc]
+    simp only [mem_inter_iff, mem_Ioi, mem_Icc, mem_Ioc]
     constructor
     · rintro ⟨h1, _, h2⟩
       exact ⟨h1, h2⟩
     · rintro ⟨h1, h2⟩
       exact ⟨h1, h1.le, h2⟩
-  rw [hset, setIntegral_const, Real.volume_real_Ioc_of_le hL.le, smul_eq_mul, sub_zero,
+  rw [hset, setIntegral_const, volume_real_Ioc_of_le hL.le, smul_eq_mul, sub_zero,
     mul_one_div_cancel hL.ne']
 
 lemma opt_cdf (b : ℝ) (hb : 0 < b) {x : ℝ} (hx : 0 < x) :
     ∫ t in (0:ℝ)..x, optDensity b t
-      = min x (Real.sqrt 2 * b) * (1 / (Real.sqrt 2 * b)) := by
-  have hL : 0 < Real.sqrt 2 * b := by positivity
+      = min x (sqrt 2 * b) * (1 / (sqrt 2 * b)) := by
+  have hL : 0 < sqrt 2 * b := by positivity
   rw [intervalIntegral.integral_of_le hx.le, opt_int1]
-  have hset : Set.Ioc (0:ℝ) x ∩ Set.Icc 0 (Real.sqrt 2 * b)
-      = Set.Ioc 0 (min x (Real.sqrt 2 * b)) := by
+  have hset : Set.Ioc (0:ℝ) x ∩ Set.Icc 0 (sqrt 2 * b)
+      = Set.Ioc 0 (min x (sqrt 2 * b)) := by
     ext t
-    simp only [Set.mem_inter_iff, Set.mem_Ioc, Set.mem_Icc, le_min_iff]
+    simp only [mem_inter_iff, mem_Ioc, mem_Icc, le_min_iff]
     constructor
     · rintro ⟨⟨h1, h2⟩, _, h3⟩
       exact ⟨h1, h2, h3⟩
     · rintro ⟨h1, h2, h3⟩
       exact ⟨⟨h1, h2⟩, h1.le, h3⟩
-  rw [hset, setIntegral_const, Real.volume_real_Ioc_of_le (le_min hx.le hL.le), smul_eq_mul,
+  rw [hset, setIntegral_const, volume_real_Ioc_of_le (le_min hx.le hL.le), smul_eq_mul,
     sub_zero]
 
 lemma opt_lin (b : ℝ) (hb : 0 < b) {x : ℝ} (hx : 0 < x) :
     ∫ t in (0:ℝ)..x, (t + b) * optDensity b t
-      = (min x (Real.sqrt 2 * b) ^ 2 / 2 + b * min x (Real.sqrt 2 * b))
-        * (1 / (Real.sqrt 2 * b)) := by
-  have hL : 0 < Real.sqrt 2 * b := by positivity
+      = (min x (sqrt 2 * b) ^ 2 / 2 + b * min x (sqrt 2 * b))
+        * (1 / (sqrt 2 * b)) := by
+  have hL : 0 < sqrt 2 * b := by positivity
   rw [intervalIntegral.integral_of_le hx.le, opt_set_integral]
-  have hset : Set.Ioc (0:ℝ) x ∩ Set.Icc 0 (Real.sqrt 2 * b)
-      = Set.Ioc 0 (min x (Real.sqrt 2 * b)) := by
+  have hset : Set.Ioc (0:ℝ) x ∩ Set.Icc 0 (sqrt 2 * b)
+      = Set.Ioc 0 (min x (sqrt 2 * b)) := by
     ext t
-    simp only [Set.mem_inter_iff, Set.mem_Ioc, Set.mem_Icc, le_min_iff]
+    simp only [mem_inter_iff, mem_Ioc, mem_Icc, le_min_iff]
     constructor
     · rintro ⟨⟨h1, h2⟩, _, h3⟩
       exact ⟨h1, h2, h3⟩
@@ -225,32 +226,32 @@ lemma opt_lin (b : ℝ) (hb : 0 < b) {x : ℝ} (hx : 0 < x) :
 
 lemma opt_tail (b : ℝ) {x : ℝ} (hx : 0 < x) :
     ∫ t in Set.Ioi x, optDensity b t
-      = max (Real.sqrt 2 * b - x) 0 * (1 / (Real.sqrt 2 * b)) := by
+      = max (sqrt 2 * b - x) 0 * (1 / (sqrt 2 * b)) := by
   rw [opt_int1]
-  have hset : Set.Ioi x ∩ Set.Icc 0 (Real.sqrt 2 * b) = Set.Ioc x (Real.sqrt 2 * b) := by
+  have hset : Set.Ioi x ∩ Set.Icc 0 (sqrt 2 * b) = Set.Ioc x (sqrt 2 * b) := by
     ext t
-    simp only [Set.mem_inter_iff, Set.mem_Ioi, Set.mem_Icc, Set.mem_Ioc]
+    simp only [mem_inter_iff, mem_Ioi, mem_Icc, mem_Ioc]
     constructor
     · rintro ⟨h1, _, h2⟩
       exact ⟨h1, h2⟩
     · rintro ⟨h1, h2⟩
       exact ⟨h1, (hx.trans h1).le, h2⟩
-  rw [hset, setIntegral_const, Real.volume_real_Ioc, smul_eq_mul]
+  rw [hset, setIntegral_const, volume_real_Ioc, smul_eq_mul]
 
 /-- The uniform density on `[0, √2 b]` is feasible with `C = 1 + √2 / 2`. -/
-lemma witness (b : ℝ) (hb : 0 < b) : Feasible b (optDensity b) (1 + Real.sqrt 2 / 2) := by
-  have hs2sq : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
-  have hL : 0 < Real.sqrt 2 * b := by positivity
-  have hLb : (Real.sqrt 2 * b) ^ 2 = 2 * b ^ 2 := by rw [mul_pow, hs2sq]
-  have hT : Real.sqrt 2 / 2 = (Real.sqrt 2 * b) / (2 * b) := by field_simp
+lemma witness (b : ℝ) (hb : 0 < b) : Feasible b (optDensity b) (1 + sqrt 2 / 2) := by
+  have hs2sq : sqrt 2 ^ 2 = 2 := sq_sqrt (by norm_num)
+  have hL : 0 < sqrt 2 * b := by positivity
+  have hLb : (sqrt 2 * b) ^ 2 = 2 * b ^ 2 := by rw [mul_pow, hs2sq]
+  have hT : sqrt 2 / 2 = (sqrt 2 * b) / (2 * b) := by field_simp
   unfold Feasible
   refine ⟨?_, opt_total b hb, ?_, ?_⟩
   · intro t _
     unfold optDensity
-    exact Set.indicator_nonneg (fun _ _ => by positivity) t
+    exact indicator_nonneg (fun _ _ => by positivity) t
   · intro x hx
     rw [opt_cdf b hb hx, hT]
-    generalize Real.sqrt 2 * b = L at *
+    generalize sqrt 2 * b = L at *
     have hbL : b / L = L / (2 * b) := by
       rw [div_eq_div_iff hL.ne' (by positivity)]
       nlinarith [hLb]
@@ -267,7 +268,7 @@ lemma witness (b : ℝ) (hb : 0 < b) : Feasible b (optDensity b) (1 + Real.sqrt 
   · intro x hx
     have hx0 : 0 < x := hb.trans hx
     rw [opt_lin b hb hx0, opt_tail b hx0, hT]
-    generalize Real.sqrt 2 * b = L at *
+    generalize sqrt 2 * b = L at *
     have hc0 : 0 < 1 / L := by positivity
     have hc : (1 / L) * L = 1 := by field_simp
     have hfinal : 1 / b * (b + L / 2) = 1 + L / (2 * b) := by field_simp
@@ -287,20 +288,6 @@ lemma witness (b : ℝ) (hb : 0 < b) : Feasible b (optDensity b) (1 + Real.sqrt 
       have key : (L ^ 2 / 2 + b * L) * (1 / L) + x * (0 * (1 / L)) = b + L / 2 := by
         linear_combination (L / 2 + b) * hc
       rw [key, hfinal]
-
-/-- Control for the reading of the first constraint at `x = 0`: with Lean's convention
-`b / 0 = 0` it would read `1 ≤ C`, which already follows from the constraints at `x > 0`, so
-imposing it as well does not change the feasible set. -/
-lemma controls_x0 (b : ℝ) (hb : 0 < b) (f : ℝ → ℝ) (C : ℝ) (hF : Feasible b f C) :
-    1 + b / 0 * (∫ t in (0 : ℝ)..0, f t) ≤ C := by
-  obtain ⟨hf0, _, h1, _⟩ := hF
-  have h := h1 1 one_pos
-  rw [div_one] at h
-  have hnn : 0 ≤ ∫ t in (0 : ℝ)..1, f t :=
-    intervalIntegral.integral_nonneg zero_le_one (fun t ht => hf0 t ht.1)
-  have := mul_nonneg hb.le hnn
-  simp
-  linarith
 
 end OMA.P_mo_446329
 
