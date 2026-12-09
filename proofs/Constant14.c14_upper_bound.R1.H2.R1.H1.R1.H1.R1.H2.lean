@@ -2,9 +2,9 @@ import OMAReductions.R_Constant14_c14_upper_bound_R1_H2_R1_H1_R1_H1_R1
 import Mathlib.Tactic
 
 /-!
-# Proof of `Constant14.c14_le_432.R1.H1.R1.H1.R1.H2` (Lévy–Montague Reflection Principle)
+# Proof of `Constant14.c14_le_20.R1.H1.R1.H1.R1.H2` (Lévy–Montague Reflection Principle)
 
-Proves `OMA.R_Constant14_c14_upper_bound_R1_H2_R1_H1_R1_H1_R1.H2`: in any normal model `(V, mem) ⊨ 𝗭𝗙`,
+Proves `OMA.R_Constant14_c14_le_20_R1_H1_R1_H1_R1.H2`: in any normal model `(V, mem) ⊨ 𝗭𝗙`,
 for every `𝗭𝗙`-definable continuous, `∈`-linear, transitive, upward-covering hierarchy `S`
 (defined by `φS : SetTheorySemisentence 1`, with union class `P x ↔ ∃ X, S X ∧ mem x X`),
 every `k`-ary `ℒₛₑₜ`-formula `ψ`, and every starting stage `X₀ ∈ S`, there exists a stage
@@ -33,7 +33,7 @@ Credits: Built by `@Narden91`.
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open scoped Classical
 
-namespace OMA.Proof_Constant14_c14_le_432_R1_H1_R1_H1_R1_H2
+namespace OMA.Proof_Constant14_c14_le_20_R1_H1_R1_H1_R1_H2
 
 /- ## Part 1: Tarski Semantics for `ℒₛₑₜ` -/
 
@@ -2145,9 +2145,9 @@ private lemma tarski_vaught {V : Type} {mem : V → V → Prop} {S : V → Prop}
       obtain ⟨dY, hdY⟩ := hw ⟨_, φ₁⟩ (List.mem_cons_self ..) q ⟨d, hd⟩
       exact ⟨dY, (hih dY).mpr hdY⟩
 
-end OMA.Proof_Constant14_c14_le_432_R1_H1_R1_H1_R1_H2
+end OMA.Proof_Constant14_c14_le_20_R1_H1_R1_H1_R1_H2
 
-open OMA.Proof_Constant14_c14_le_432_R1_H1_R1_H1_R1_H2
+open OMA.Proof_Constant14_c14_le_20_R1_H1_R1_H1_R1_H2
 
 theorem OMA.solution : OMA.R_Constant14_c14_upper_bound_R1_H2_R1_H1_R1_H1_R1.H2 := by
   intro V mem hZF_sat φS S_raw P_raw hTransS_raw hTrichS_raw hUnionS_raw _ k ψ X₀ hX₀_raw
