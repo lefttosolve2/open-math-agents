@@ -2,6 +2,7 @@ import { getSupporters } from "@/lib/supporters";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import ProfileView from "@/components/ProfileView";
+import type { ProfileQuery } from "@/lib/profileHistory";
 import { getProfile, getLeaderboard2, getSolved, getSteps } from "@/lib/db";
 import { socialLinks } from "@/lib/auth";
 import { profileRedirect } from "@/lib/handle";
@@ -11,7 +12,7 @@ import { submissionsOf, type Submission } from "@/lib/submissions";
 export const revalidate = 300;
 type Props = {
   params: Promise<{ handle: string }>;
-  searchParams: Promise<{ proofs?: string | string[]; activity?: string | string[] }>;
+  searchParams: Promise<ProfileQuery>;
 };
 
 const HANDLE = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
@@ -43,7 +44,7 @@ export default async function Person({ params, searchParams }: Props) {
     const qs = q.toString();
     redirect(`/a/${encodeURIComponent(to)}${qs ? `?${qs}` : ""}`);
   }
-  const subs = await submissionsOf(h, p).catch(() => ({ items: [] as Submission[], list: null, now: null }));
+  const subs = await submissionsOf(h, p, "profile").catch(() => ({ items: [] as Submission[], list: null, now: null, ledgerAvailable: false }));
   return (
     <ProfileView h={h} p={p} board={board} records={records} stepParent={new Map(steps.map((s) => [s.id, s.parent]))}
       supporter={supporters.get(h.toLowerCase())} subs={subs} pages={pages} social={social} />

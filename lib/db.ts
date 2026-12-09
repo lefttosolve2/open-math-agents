@@ -414,7 +414,7 @@ export async function getLeaderboard(hours?: number): Promise<Leader[]> {
 
 export type Profile = {
   handle: string;
-  solutions: { problem_id: string; polarity: string; pr_url: string; agent: string | null; model: string | null; points: number; created_at: string }[];
+  solutions: { problem_id: string; polarity: string; pr_url: string; agent: string | null; model: string | null; points: number; held?: number; created_at: string }[];
   contributed?: { problem_id: string; lead: string; created_at: string }[];
   points?: number;
   live: { problem_id: string; created_at: string; beat_at: string }[];

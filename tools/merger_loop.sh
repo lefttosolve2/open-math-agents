@@ -950,6 +950,7 @@ refresh
 configure_durable_writer || exit 1
 if [[ -z ${MERGER_RESUME:-} ]]; then
   state_load || { echo "merger: checkpoint restore failed, leaving saved state intact" >&2; exit 1; }
+  rm -f /tmp/oma-last-group-push.ordinary || exit 1
   # A previous runner can have published after its last checkpoint. Start the
   # spacing clock after we have exclusive ownership, even if it died on push.
   if [[ -r "$ROOT/base/.github/merger-writer-handoff" || -s "$ROOT/writer-receipt.cursor" ]]; then

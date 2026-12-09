@@ -3,6 +3,9 @@
 # order of the checks (a proof with its own statement), what lands (one commit, head as second parent, accepted files
 # only), what is credited and reported, the dry run, and a prerequisite that changes on main while the batch is checked.
 set -euo pipefail
+# (each case changes the stubbed search: the list shared between jobs, tools/batch_lib.sh shared_open_batches, is
+# tested in tests/test_open_share.sh)
+export BATCH_LIST_SHARE=0
 unset CHECK_MEM_ALONE CHECK_MEM
 here=$(cd "$(dirname "$0")/.." && pwd)
 fx=$(mktemp -d)

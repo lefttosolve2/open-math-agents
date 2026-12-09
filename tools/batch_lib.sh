@@ -325,6 +325,341 @@ list_open_batches() {
   sort -s -k3,3 "$out" > "$out.t" && mv -f "$out.t" "$out"   # oldest first (a batch added at the end in its place)
 }
 
+# The open batches, listed once for every job (shared_open_batches): the loop's 6 shards, the site's lanes and their
+# claims each listed all of them with GitHub's search, ~80 requests for ~8,000 batches; from 7 Dec 08:30 GitHub refused
+# them (secondary rate limit), the claims died "cannot read the open batches (filing order)" and lane landings stopped.
+# Now one job lists, at most once per BATCH_LIST_SHARE_SECONDS (600), and publishes the list as a tag the others read
+# with git. Tags: the workflow's token may push them, and no workflow runs on them (as the credit markers); each points
+# at a commit of its own with no parent and no workflow file (GitHub refuses the token a ref to a commit that carries
+# workflow files):
+#   refs/tags/oma-open-batches/list/<at>    a complete list, begun at <at> (epoch seconds): files queue, paths (as
+#                                            list_open_batches writes $1 and $1.paths) and meta ("at <at> count <lines>")
+#   refs/tags/oma-open-batches/lock/<slot>  the job listing for slot <slot> (<at> / BATCH_LIST_SHARE_SECONDS): a new tag
+#                                            is refused when it exists, so one job per slot wins the right to list
+# $1: as list_open_batches (its queue file, and $1.paths); sets OPEN_LIST_AT, when the list began (OPEN_LIST_LOCAL=1: listed
+# by this call), what the claims take as
+# SITE_OPEN_QUEUE_AT (a receipt received after it waits for the next list, tools/site_batch.sh open_listed). Each turn:
+# - the newest list under BATCH_LIST_SHARE_SECONDS old: taken;
+# - else, unless a listing is under way (the newest lock has no list begun after it, and is younger than a listing's
+#   longest run, BATCH_LIST_SECONDS + 180: a lease), the job that takes this slot's lock lists (list_open_batches, as
+#   before), publishes and uses its list. Another lock still active once this one is taken (two jobs either side of a
+#   slot's edge): this one is freed and the job waits. A lister whose listing failed or could not be published deletes its
+#   lock, so the next job takes over at once. Only a job whose clock agrees with GitHub's (30 s) takes the lock;
+# - meanwhile the newest list under BATCH_LIST_SHARE_MAX (6600 s: under the claims' 2-hour limit) is taken, stale but safe;
+# - else (none that young) the job looks again every BATCH_LIST_SHARE_POLL (20 s), up to BATCH_LIST_SHARE_WAIT (the
+#   lease + 600 s; counted again from each new listing seen, up to 3 times). Then it lists by itself, unless a listing
+#   is still under way: 1 then (the caller's failure path), never two full listings at once.
+# - A job that cannot take a lock (its clock is off, or the lock is refused: not there after the push) and has no young
+#   list lists by itself at once, as before sharing.
+# A list taken from another job is brought up to date first (_sob_reconcile: the batches updated since, as
+# list_open_batches reads them at its end); that search failing, the list is not used (1, as a listing that failed).
+# Clocks: lists and locks dated over 60 s ahead of this clock are ignored, and a job publishes only when its clock is
+# within 30 s of GitHub's (the Date of an HTTPS answer), so a fast clock cannot date a list after batches it missed.
+# A list that fails its checks (meta, line count, line format) is skipped for the next older one. Tags that cannot be
+# read (BATCH_LIST_SHARE_LS_TRIES tries within the wait): 1 and a warning, never a listing here (Dec 8: a job listing
+# alone ran into GitHub's search limit for 15 minutes and slowed the one listing for all). BATCH_LIST_SHARE=0: no sharing. The lister deletes tags over
+# BATCH_LIST_SHARE_KEEP (3600 s) old, keeping the newest list (best effort: a refused delete is logged).
+_sob_n() {  # $1 value, $2 default, $3 min, $4 max: a whole number in range, else the default
+  [[ ${1:-} =~ ^[0-9]{1,7}$ ]] && (( 10#$1 >= $3 && 10#$1 <= $4 )) && echo $(( 10#$1 )) || echo "$2"
+}
+shared_open_batches() {
+  local out=$1 s max lease wmax poll now refs cands at t r L lk lt bad=" " until cap slot busy seenL="" clock="" nolock=0
+  OPEN_LIST_AT=""; OPEN_LIST_LOCAL=0
+  : > "$out" && : > "$out.paths" || return 1   # (every return of 1 leaves both empty, as list_open_batches)
+  s=$(_sob_n "${BATCH_LIST_SHARE_SECONDS:-}" 600 60 86400); max=$(_sob_n "${BATCH_LIST_SHARE_MAX:-}" 6600 0 7000)
+  lease=$(( $(_sob_n "${BATCH_LIST_SECONDS:-}" 900 1 86400) + 180 ))
+  wmax=$(_sob_n "${BATCH_LIST_SHARE_WAIT:-}" $(( lease + 600 )) 0 86400); poll=$(_sob_n "${BATCH_LIST_SHARE_POLL:-}" 20 1 600)
+  if [[ ${BATCH_LIST_SHARE:-1} == 0 ]]; then
+    _sob_list "$out"; return
+  fi
+  until=$(( $(date +%s) + wmax )); cap=$(( $(date +%s) + 3 * wmax ))
+  while :; do
+    if ! refs=$(_sob_ls 'refs/tags/oma-open-batches/*' "$(_sob_n "${BATCH_LIST_SHARE_LS_TRIES:-}" 3 1 10)" "$until"); then
+      # (not listed here: a job listing alone runs into GitHub's search limit while the others list or reconcile, and
+      # slows the one listing for all, Dec 8: shard 4 listed for 15 minutes and got nothing; the caller's failure path.
+      # BATCH_LIST_SHARE=0, the repository variable, turns sharing off if the tags stay unreadable)
+      _sob_unread; return 1
+    fi
+    now=$(date +%s)
+    # the lists, newest first: none dated ahead of this clock (over 60 s), none that failed its checks this call
+    cands=$(sed -nE 's#^[0-9a-f]{40}[[:space:]]+refs/tags/oma-open-batches/list/([1-9][0-9]{8,10})$#\1#p' <<< "$refs" |
+      awk -v lim=$(( now + 60 )) '$1 <= lim' | sort -rn)
+    at=""; for t in $cands; do [[ $bad == *" $t "* ]] || { at=$t; break; }; done
+    if [[ -n $at ]] && (( now - at < s )); then
+      _sob_take_list "$out" "$at"; r=$?
+      (( r == 0 )) && return 0
+      (( r == 3 )) && return 1   # (GitHub's search refused: listing here would not do better)
+      (( r == 2 )) && { bad+="$at "; continue; }   # (fails its checks: the next older one)
+    fi
+    # a listing under way: the newest lock (slot L; none dated ahead of this clock) with no list begun after it, younger
+    # than the lease
+    L=$(_sob_locks "$refs" "$s" "$now" | tail -1)
+    busy=0
+    if [[ -n $L ]] && ! awk -v b=$(( L * s )) '$1 >= b { f = 1 } END { exit !f }' <<< "$cands"; then
+      lt=$(_sob_lock_time "$L" "$s"); (( now - lt < lease )) && busy=1
+    fi
+    # a new listing (another lock) began since this job started waiting: the wait runs from its start (up to 3 waits)
+    if (( busy )) && [[ $L != "$seenL" ]]; then
+      seenL=$L; (( until < now + wmax )) && until=$(( now + wmax )); (( until <= cap )) || until=$cap
+    fi
+    slot=$(( now / s ))
+    if (( ! busy && ! nolock )) && ! grep -qE "[[:space:]]refs/tags/oma-open-batches/lock/$slot\$" <<< "$refs"; then
+      # only a clock that agrees with GitHub's takes the lock (a fast one would hold it, and could not publish)
+      [[ -n $clock ]] || { if _sob_clock_ok; then clock=1; else clock=0; fi; }
+      if (( ! clock )); then
+        nolock=1; echo "open batches: this clock is not within 30 s of GitHub's (or GitHub's is unknown): no lock taken" >&2
+      elif _sob_take "refs/tags/oma-open-batches/lock/$slot"; then
+        # one lister: another lock still active (taken across a slot's edge, either side of this one; GitHub orders the
+        # pushes, so the later of two sees the earlier) -> this one is freed and the job waits (both freed: both try again)
+        if ! _sob_other_lock "$slot" "$s" "$lease" "$cands"; then _sob_lead "$out" "refs/tags/oma-open-batches/lock/$slot"; return; fi
+        echo "open batches: another job's lock is active: lock/$slot freed, that job lists" >&2
+        _sob_push ":refs/tags/oma-open-batches/lock/$slot" || echo "open batches: lock/$slot could not be freed: $SOB_ERR" >&2
+        busy=1
+      elif ! lk=$(_sob_ls "refs/tags/oma-open-batches/lock/$slot"); then
+        _sob_unread; return 1   # (unknown whether another job took it: never a second listing)
+      elif [[ -n $lk ]]; then
+        busy=1   # (another job took it)
+      else
+        # not there after a push that failed: refused (a rule, a permission), not taken by another job
+        nolock=1; echo "open batches: the lock could not be written (${SOB_ERR:-?})" >&2
+      fi
+    fi
+    # another job lists (or this slot's lister is done): the newest list young enough, meanwhile
+    for at in $cands; do
+      [[ $bad == *" $at "* ]] && continue
+      (( now - at < max )) || break
+      _sob_take_list "$out" "$at" ", meanwhile"; r=$?
+      (( r == 0 )) && return 0
+      (( r == 3 )) && return 1
+      (( r == 2 )) && bad+="$at "
+    done
+    (( nolock )) && { echo "open batches: no young shared list and no lock: listed here" >&2; break; }
+    if (( $(date +%s) + poll >= until )); then
+      # never beside a listing still under way (its lease): the caller's failure path instead
+      (( busy )) && { echo "open batches: no shared list in the wait, a listing still under way: not listed here" >&2; return 1; }
+      echo "open batches: no shared list in the wait: listed here" >&2; break
+    fi
+    sleep $(( poll + RANDOM % 5 ))   # (jitter: two jobs that freed their locks together do not meet again)
+  done
+  _sob_list "$out" || return 1
+  if _sob_shrunk "$out"; then : > "$out"; : > "$out.paths"; OPEN_LIST_AT=""; OPEN_LIST_LOCAL=0; return 1; fi
+  _sob_publish "$out"; return 0   # (not published: this job still has its list)
+}
+_sob_ls() {  # $1 a pattern, $2 tries (1), $3 by (epoch: no try but the first starts after it or runs past it): git ls-remote of
+  # the tags (--tags: GitHub sends refs/tags/* only, not the pull requests' refs), each try up to
+  # BATCH_LIST_SHARE_LS_SECONDS (60), BATCH_LIST_SHARE_LS_BACKOFF (10 s, times the try) between; the output of the try
+  # that succeeded only. Retried only where no lock is held (the lease counts a lister's time from its lock)
+  local i tries=${2:-1} by=${3:-0} secs back t out
+  # (at most 60 s a try: the lease, after a lock is taken, and the claims' waits count on it)
+  secs=$(_sob_n "${BATCH_LIST_SHARE_LS_SECONDS:-}" 60 5 60); back=$(_sob_n "${BATCH_LIST_SHARE_LS_BACKOFF:-}" 10 0 600)
+  for (( i = 1; i <= tries; i++ )); do
+    t=$secs   # (the first try whole; a later one only within the time left before $3)
+    if (( by && i > 1 )); then t=$(( by - $(date +%s) )); (( t > secs )) && t=$secs; (( t >= 5 )) || return 1; fi
+    if out=$(timeout -k 5 "$t" git -C "$WS" ls-remote --refs --tags origin "$1" 2>/dev/null); then
+      [[ -n $out ]] && printf '%s\n' "$out"; return 0
+    fi
+    (( i < tries )) || break
+    if (( by )) && (( $(date +%s) + back * i + 5 > by )); then return 1; fi
+    sleep $(( back * i ))
+  done
+  return 1
+}
+_sob_unread() {
+  echo "open batches: the shared lists could not be read: not listed here" >&2
+  echo "::warning title=Open batches::the shared open-batch list tags could not be read (git ls-remote): no list this time; if it lasts, set the repository variable BATCH_LIST_SHARE=0"
+}
+_sob_locks() {  # $1 refs, $2 slot length, $3 now: the locks' slots, oldest first, none dated ahead of this clock
+  sed -nE 's#^[0-9a-f]{40}[[:space:]]+refs/tags/oma-open-batches/lock/([1-9][0-9]{0,8})$#\1#p' <<< "$1" |
+    awk -v lim=$(( ($3 + 60) / $2 )) '$1 <= lim' | sort -n
+}
+_sob_other_lock() {  # $1 the slot of this job's lock, $2 slot length, $3 lease, $4 the lists' times: 0 when another
+  # lock is active (no list begun at or after its slot's start, younger than the lease; none dated ahead)
+  local refs L now
+  refs=$(_sob_ls 'refs/tags/oma-open-batches/*' 2>/dev/null) || return 0   # (unknown: wait)
+  now=$(date +%s)
+  for L in $(_sob_locks "$refs" "$2" "$now"); do
+    (( L == $1 )) && continue
+    (( now - (L + 1) * $2 >= $3 )) && continue   # (taken by its slot's end: older than the lease, no fetch)
+    sed -nE 's#^[0-9a-f]{40}[[:space:]]+refs/tags/oma-open-batches/list/([1-9][0-9]{8,10})$#\1#p' <<< "$refs" |
+      awk -v b=$(( L * $2 )) '$1 >= b { f = 1 } END { exit !f }' && continue
+    (( now - $(_sob_lock_time "$L" "$2") < $3 )) && return 0
+  done
+  return 1
+}
+_sob_take_list() {  # $1 out, $2 a list's time, $3 log note: fetched (1: not), checked (2: fails its checks) and brought up
+  # to date (3: the search failed, the list older than BATCH_LIST_SHARE_SECONDS; younger, it is used as it is)
+  local r
+  _sob_fetch "$2" "$1"; r=$?; (( r == 0 )) || return "$r"
+  if ! _sob_reconcile "$1" "$2"; then   # (it changes the list only once all is read)
+    if (( $(date +%s) - $2 < $(_sob_n "${BATCH_LIST_SHARE_SECONDS:-}" 600 60 86400) )); then
+      echo "open batches: the batches updated since the shared list list/$2 could not be read: used as it is (under BATCH_LIST_SHARE_SECONDS old)" >&2
+    else
+      echo "open batches: the batches updated since the shared list list/$2 could not be read: not used" >&2; : > "$1"; : > "$1.paths"; return 3
+    fi
+  fi
+  OPEN_LIST_AT=$2
+  echo "open batches: the shared list from $(date -u -d "@$2" +%H:%M:%S) ($(wc -l < "$1") batches)${3:-}" >&2
+}
+_sob_lock_time() {  # $1 slot, $2 slot length: when its lock was taken (its commit's time; unreadable: the slot's end)
+  local r="refs/oma/open-lock-$$" t=""
+  if timeout -k 5 60 git -C "$WS" fetch -q --no-tags origin "+refs/tags/oma-open-batches/lock/$1:$r" 2>/dev/null; then
+    t=$(timeout -k 5 30 git -C "$WS" log -1 --format=%ct "$r" 2>/dev/null); git -C "$WS" update-ref -d "$r" 2>/dev/null
+  fi
+  [[ $t =~ ^[0-9]+$ ]] && (( t >= $1 * $2 && t < ($1 + 1) * $2 )) || t=$(( ($1 + 1) * $2 - 1 ))
+  echo "$t"
+}
+_sob_lead() {  # $1 out, $2 the lock this job holds: list, publish, prune; a listing that failed, shrank (_sob_shrunk: not
+  # used, a failed listing) or was not published frees the lock (the next job takes over at once, not after the lease)
+  local r=1
+  if _sob_list "$1"; then
+    if _sob_shrunk "$1"; then : > "$1"; : > "$1.paths"; OPEN_LIST_AT=""
+    else r=0; _sob_publish "$1" && { _sob_prune; return 0; }; fi
+  fi
+  _sob_push ":$2" || echo "open batches: the lock $2 could not be freed: $SOB_ERR" >&2
+  return "$r"
+}
+_sob_shrunk() {  # $1 a list just made: 0 (and a warning) when it is empty after the newest shared list had over 100
+  # batches, or under half of it: a search that answered too little, never shared nor used. Only against a list under
+  # BATCH_LIST_SHARE_SHRINK_SECONDS (1800) old: a real drop (a sweep closing many) is taken once that list is older,
+  # so the newest list is always replaced in time (meanwhile the jobs use it: it only holds more)
+  local refs at r="refs/oma/open-prev-$$" prev n
+  refs=$(_sob_ls 'refs/tags/oma-open-batches/list/*' 2>/dev/null) || return 1
+  at=$(sed -nE 's#^[0-9a-f]{40}[[:space:]]+refs/tags/oma-open-batches/list/([1-9][0-9]{8,10})$#\1#p' <<< "$refs" |
+    awk -v lim=$(( $(date +%s) + 60 )) '$1 <= lim' | sort -n | tail -1)
+  [[ -n $at ]] || return 1
+  (( $(date +%s) - at < $(_sob_n "${BATCH_LIST_SHARE_SHRINK_SECONDS:-}" 1800 0 6000) )) || return 1
+  timeout -k 5 60 git -C "$WS" fetch -q --no-tags origin "+refs/tags/oma-open-batches/list/$at:$r" 2>/dev/null || return 1
+  prev=$(git -C "$WS" log -1 --format=%s "$r" 2>/dev/null | sed -nE 's/^open batches listed at [0-9]+: ([0-9]+)$/\1/p')
+  git -C "$WS" update-ref -d "$r" 2>/dev/null
+  [[ $prev =~ ^[0-9]+$ ]] || return 1
+  n=$(wc -l < "$1") || return 1
+  if (( (n == 0 && prev > 100) || n * 2 < prev )); then
+    echo "::warning title=Open batches::list_open_batches gave $n batches, the shared list from $(date -u -d "@$at" +%H:%M) had $prev: not used nor shared"
+    echo "open batches: $n listed, under half of the $prev of list/$at: not used nor shared (a failed listing)" >&2; return 0
+  fi
+  return 1
+}
+_sob_push() {  # git push of the refspecs given, with the token, as batch_pr.sh's landings; SOB_ERR: the error's last lines
+  local a=() o
+  [[ -n ${GH_TOKEN:-} ]] && a=(-c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)")
+  o=$(timeout -k 5 120 git -C "$WS" "${a[@]}" push -q origin "$@" 2>&1) && return 0
+  SOB_ERR=$(printf '%s' "$o" | grep -v 'negotiation' | tail -2 | tr '\n' ' ' | cut -c1-200); return 1
+}
+_sob_take() {  # $1 the lock's ref: 0 when this job created it
+  local e c
+  e=$(git -C "$WS" hash-object -t tree -w /dev/null) &&
+    c=$(git -C "$WS" -c user.name=batch -c user.email=batch@localhost commit-tree "$e" \
+      -m "open batches: listing (${GITHUB_RUN_ID:-?}/${BATCH_SHARD:-${SHARD:-?}} $$ $RANDOM$RANDOM)") || return 1
+  _sob_push "$c:$1"
+}
+_sob_list() {  # $1: listed here (list_open_batches); OPEN_LIST_AT its start, OPEN_LIST_LOCAL=1
+  local at; at=$(date +%s)
+  list_open_batches "$1" || return 1
+  OPEN_LIST_AT=$at; OPEN_LIST_LOCAL=1
+}
+_sob_clock_ok() {  # this clock within 30 s of GitHub's (the Date of an HTTPS answer; unreadable: not shown, so no)
+  local d g
+  d=$(curl -sSI -m 15 https://github.com 2>/dev/null | tr -d '\r' | sed -nE 's/^[Dd]ate: (.*)$/\1/p' | head -1)
+  [[ -n $d ]] && g=$(date -u -d "$d" +%s 2>/dev/null) || return 1
+  (( $(date +%s) - g <= 30 && g - $(date +%s) <= 30 ))
+}
+_sob_publish() {  # $1 the list just made (OPEN_LIST_AT): published as refs/tags/oma-open-batches/list/<at> (1: not)
+  local q p m tr c n
+  n=$(wc -l < "$1") || return 1
+  if ! _sob_clock_ok; then echo "open batches: $n listed; not shared (this clock is not within 30 s of GitHub's, or GitHub's is unknown)" >&2; return 1; fi
+  q=$(git -C "$WS" hash-object -w "$1") && p=$(git -C "$WS" hash-object -w "$1.paths") &&
+    m=$(printf 'at %s count %s\n' "$OPEN_LIST_AT" "$n" | git -C "$WS" hash-object -w --stdin) &&
+    tr=$(printf '100644 blob %s\tmeta\n100644 blob %s\tpaths\n100644 blob %s\tqueue\n' "$m" "$p" "$q" | git -C "$WS" mktree) &&
+    c=$(git -C "$WS" -c user.name=batch -c user.email=batch@localhost commit-tree "$tr" -m "open batches listed at $OPEN_LIST_AT: $n") ||
+    { echo "open batches: the list could not be published (git)" >&2; return 1; }
+  if _sob_push "$c:refs/tags/oma-open-batches/list/$OPEN_LIST_AT"; then echo "open batches: $n listed and shared (list/$OPEN_LIST_AT)" >&2; return 0; fi
+  echo "open batches: $n listed; the list could not be shared: $SOB_ERR" >&2; return 1
+}
+_sob_fetch() {  # $1 a list's time, $2 out: the list fetched and checked into $2 and $2.paths (1: not fetched; 2: fails
+  # its checks). The checkout is a partial clone (--filter=blob:none): a blob not fetched with the commit is fetched
+  # when read, so every read is time-boxed too
+  local at=$1 out=$2 r="refs/oma/open-list-$$" meta n
+  timeout -k 5 120 git -C "$WS" fetch -q --no-tags origin "+refs/tags/oma-open-batches/list/$at:$r" 2>/dev/null || return 1
+  meta=$(timeout -k 5 60 git -C "$WS" cat-file blob "$r:meta" 2>/dev/null) &&
+    timeout -k 5 120 git -C "$WS" cat-file blob "$r:queue" > "$out.sob" 2>/dev/null &&
+    timeout -k 5 120 git -C "$WS" cat-file blob "$r:paths" > "$out.sob.paths" 2>/dev/null ||
+    { git -C "$WS" update-ref -d "$r" 2>/dev/null; rm -f "$out.sob" "$out.sob.paths"; return 1; }
+  git -C "$WS" update-ref -d "$r" 2>/dev/null
+  n=$(wc -l < "$out.sob")
+  if [[ $meta != "at $at count $n" ]] || (( n < $(_sob_n "${BATCH_LIST_SHARE_MIN:-}" 1 0 1000000) )) ||
+     grep -qvE '^[1-9][0-9]* [^ ]+ [^ ]+' "$out.sob" ||
+     grep -qvE $'^[1-9][0-9]*\t[^\t]+$' "$out.sob.paths"; then
+    echo "open batches: the shared list list/$at fails its checks (or is empty): not taken" >&2; rm -f "$out.sob" "$out.sob.paths"; return 2
+  fi
+  mv -f "$out.sob" "$out" && mv -f "$out.sob.paths" "$out.paths" || return 1
+}
+# $1 a list taken from another job, begun at $2: brought up to date with the open batches updated since (from $2 - 120 s),
+# as list_open_batches reads them at its end: one not on it (closed while the list was made and reopened since,
+# retitled or retargeted to main) is added; for each of them, on it or not, the files its description lists now
+# replace those listed then (a description edited since). Each search is tried 3 times (BATCH_LIST_SHARE_SYNC_RETRY,
+# 20 s, more each time), within BATCH_LIST_SHARE_SYNC_SECONDS (180). 1: not read (the list unchanged).
+_sob_reconcile() {
+  local out=$1 ulast got count last u n a c rest windows=0 deadline tries w
+  local -A seen=() upd=()
+  ulast=$(date -u -d "@$(( $2 - 120 ))" +%Y-%m-%dT%H:%M:%SZ) || return 1
+  deadline=$(( $(date +%s) + $(_sob_n "${BATCH_LIST_SHARE_SYNC_SECONDS:-}" 180 10 3600) ))
+  w=$(_sob_n "${BATCH_LIST_SHARE_SYNC_RETRY:-}" 20 0 600)
+  while read -r n _; do [[ -n $n ]] && seen[$n]=1; done < "$out"
+  : > "$out.add" || return 1
+  local -A tbl=()
+  while :; do
+    (( ++windows <= 50 )) || return 1
+    tries=0
+    until got=$(timeout 60 gh api -X GET search/issues -f q="repo:$REPO is:pr is:open base:main in:title \"[batch]\" updated:>=$ulast" \
+      -f sort=updated -f order=asc -f per_page=100 -f page=1 \
+      --jq 'if .incomplete_results then error("incomplete search")
+        else (.items[] | .number as $n | .updated_at as $u | if (.title | test("^\\s*\\[batch\\]"; "i"))
+          then ("\($u) \($n) \(.user.login) \(.created_at)",
+            ([(.body // "") | scan("\\| `((?:proofs|reductions|statements)/[A-Za-z0-9_.\\x27-]+\\.lean)` \\|") | .[0]] | unique[] | "\($u) P \($n) \(.)"))
+          else "\($u) - \(.created_at)" end) end'); do
+      (( ++tries < 3 )) && (( $(date +%s) + tries * w < deadline )) || return 1
+      sleep $(( tries * w ))
+    done
+    count=0; last=""
+    while read -r u n a c rest; do
+      [[ -n $u ]] || continue
+      # (a batch's line, then its files: each time a batch comes again, updated again, its files read then replace)
+      if [[ $n == P ]]; then [[ $a =~ ^[1-9][0-9]*$ && -n ${upd[$a]:-} ]] && tbl[$a]+=$a$'\t'$c$'\n'; continue; fi
+      count=$(( count + 1 )); last=$u
+      [[ $n =~ ^[1-9][0-9]*$ ]] || continue
+      upd[$n]=1; tbl[$n]=""
+      [[ -z ${seen[$n]:-} ]] || continue
+      seen[$n]=1; printf '%s %s %s\n' "$n" "$a" "$c" >> "$out.add" || return 1
+      echo "open batches: #$n updated since the shared list: added" >&2
+    done <<< "$got"
+    (( count >= 100 )) || break
+    [[ $last =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ && $last != "$ulast" ]] || return 1
+    (( $(date +%s) < deadline )) || return 1
+    ulast=$last; sleep "${BATCH_LIST_GAP:-2}"
+  done
+  # the updated batches' listed files: the ones read last, in place of the ones listed then
+  { awk -F'\t' -v u=" ${!upd[*]} " 'index(u, " " $1 " ") == 0' "$out.paths" && printf '%s' "${tbl[@]}"; } > "$out.paths.t" &&
+    cat "$out" "$out.add" | sort -s -k3,3 > "$out.t" && mv -f "$out.t" "$out" && mv -f "$out.paths.t" "$out.paths" || return 1
+  rm -f "$out.add"
+}
+_sob_prune() {  # the tags over BATCH_LIST_SHARE_KEEP old, but the newest list: deleted (best effort, one push)
+  local keep s now refs newest old=() ref t
+  keep=$(_sob_n "${BATCH_LIST_SHARE_KEEP:-}" 3600 600 604800); s=$(_sob_n "${BATCH_LIST_SHARE_SECONDS:-}" 600 60 86400)
+  refs=$(_sob_ls 'refs/tags/oma-open-batches/*' 2>/dev/null) || return 0
+  now=$(date +%s)
+  newest=$(sed -nE 's#^[0-9a-f]{40}[[:space:]]+refs/tags/oma-open-batches/list/([1-9][0-9]{8,10})$#\1#p' <<< "$refs" |
+    awk -v lim=$(( now + 60 )) '$1 <= lim' | sort -n | tail -1)
+  while read -r _ ref; do
+    if [[ $ref =~ ^refs/tags/oma-open-batches/list/([1-9][0-9]*)$ ]]; then t=${BASH_REMATCH[1]}; [[ $t == "$newest" ]] && continue
+    elif [[ $ref =~ ^refs/tags/oma-open-batches/lock/([0-9]{1,9})$ ]]; then t=$(( 10#${BASH_REMATCH[1]} * s ))
+    else continue; fi
+    (( now - t > keep )) && old+=(":$ref")   # (one dated ahead of this clock stays: never the newest above)
+  done <<< "$refs"
+  (( ${#old[@]} )) || return 0
+  _sob_push "${old[@]:0:200}" || echo "::warning title=Open batches::${#old[@]} old shared-list tags (refs/tags/oma-open-batches/) could not be deleted: $SOB_ERR"
+  return 0
+}
+
 gap_wait_for() {  # $1 main as fetched: seconds before a landing may push (BATCH_PUSH_GAP after the last batch landing,
                   # this job's or another's: the last batch commit on main)
   local last on w

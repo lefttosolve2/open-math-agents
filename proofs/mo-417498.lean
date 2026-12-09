@@ -28,11 +28,8 @@ theorem aux {𝕂 : Type} [RCLike 𝕂] (n : ℕ) (A U V D : Matrix (Fin (n + 1)
     rw [hA, Matrix.mul_assoc, hV, Matrix.mul_one]
   have hBV : fromRows A (firstRow A) * V = fromRows (U * D) (firstRow U * D) := by
     rw [Matrix.fromRows_mul, ← firstRow_mul, hAV, firstRow_mul]
-  have hB : fromRows A (firstRow A) = fromRows (U * D) (firstRow U * D) * Vᴴ :=
-    calc fromRows A (firstRow A) = fromRows A (firstRow A) * (V * Vᴴ) := by
-          rw [hV', Matrix.mul_one]
-      _ = fromRows A (firstRow A) * V * Vᴴ := (Matrix.mul_assoc _ _ _).symm
-      _ = fromRows (U * D) (firstRow U * D) * Vᴴ := by rw [hBV]
+  have hB : fromRows A (firstRow A) = fromRows (U * D) (firstRow U * D) * Vᴴ := by
+    rw [← hBV, Matrix.mul_assoc, hV', Matrix.mul_one]
   refine ⟨hBV, ?_, ?_⟩
   · rw [hB, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
   · rw [Matrix.conjTranspose_fromRows_eq_fromCols_conjTranspose, Matrix.fromCols_mul_fromRows,

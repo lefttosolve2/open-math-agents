@@ -864,6 +864,8 @@ export interface QueueStore {
   /** Extends this claim's lease, unless it ran out (a lapsed claim is not revived); returns the receipts it still holds
    * (a job lands only those). */
   renew(claim: string, leaseSeconds: number, now: Date): Promise<number[]>;
+  /** What a live claim holds, for its give-back (renew with detail): each receipt's path, git blob, stored needsLocal and the claims that held it. */
+  heldDetail(claim: string, now: Date): Promise<{ seq: number; path: string; gitBlob: string; needsLocal: boolean; claims: string[] }[]>;
   /** A maintainer's release of a quarantined receipt (its submission's quarantined receipts): the receipts released. */
   releaseQuarantine(seq: number, now: Date): Promise<number[]>;
   /** For each path, the earliest receipt not yet landed or rejected, from a handle other than `by`. */

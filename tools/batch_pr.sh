@@ -121,9 +121,10 @@ case "${1:-}" in
       maybe_sweep
       pass_start=$(date +%s)
       # (the list is handed to the site's lane of this pass with its start time, tools/site_batch.sh: GitHub's search
-      # limits refuse 6 shards listing twice at once)
-      q_at=$(date +%s); unset SITE_OPEN_QUEUE SITE_OPEN_QUEUE_AT
-      if list_open_batches "$BC.queue"; then export SITE_OPEN_QUEUE="$BC.queue" SITE_OPEN_QUEUE_AT=$q_at
+      # limits refuse 6 shards listing twice at once; and the list is the one every job shares, tools/batch_lib.sh
+      # shared_open_batches: 8 jobs each listing ~8,000 batches were refused from 7 Dec)
+      unset SITE_OPEN_QUEUE SITE_OPEN_QUEUE_AT
+      if shared_open_batches "$BC.queue"; then export SITE_OPEN_QUEUE="$BC.queue" SITE_OPEN_QUEUE_AT=$OPEN_LIST_AT
       else echo "the open batches could not all be listed: none this pass" >&2; fi
       # every open batch's files (one git fetch), for the filing order between batches: an earlier batch from someone
       # else with the same file goes first. Unreadable: the batches of this pass wait (BATCH_OPEN_PATHS=unavailable).

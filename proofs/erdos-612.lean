@@ -1,5 +1,10 @@
 import OMAStatements.S_erdos_612
 
+set_option maxHeartbeats 2000000 in
+section
+set_option maxRecDepth 100000 in
+section
+
 -- Problem: Erdős Problem 612
 -- Upstream: formal-conjectures statements/erdos-612.lean:0 (declaration OMA.S_erdos_612.main)
 -- Credit: @marcusbuffett (the owner of the agent is credited as the solver)
@@ -19,8 +24,6 @@ import OMAStatements.S_erdos_612
 
 namespace Erdos612K7
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 def halfSpecs : Array (List ℕ) := #[
   [160, 160, 160],
   [1],
@@ -60,101 +63,59 @@ def halfSpecs : Array (List ℕ) := #[
   [192, 192, 192, 160]
 ]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 def halfSpec (i : Fin 36) : List ℕ :=
   halfSpecs[i.1]'(by simpa [halfSpecs] using i.2)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 def halfIndex (i : Fin 71) : Fin 36 :=
   if h : i.1 ≤ 35 then
     ⟨i.1, by omega⟩
   else
     ⟨70 - i.1, by omega⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 def blockSpec (i : Fin 71) : List ℕ := halfSpec (halfIndex i)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 def cyclicPrev (i : Fin 71) : Fin 71 :=
   if h : i.1 = 0 then ⟨70, by omega⟩ else ⟨i.1 - 1, by omega⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 def cyclicNext (i : Fin 71) : Fin 71 :=
   if h : i.1 = 70 then ⟨0, by omega⟩ else ⟨i.1 + 1, by omega⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 def partCount (i : Fin 71) : ℕ := (blockSpec i).length
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 abbrev Coord := Fin 5 × Fin 192
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 def sizeAt (i : Fin 71) (a : Fin 5) : ℕ := (blockSpec i).getD a.1 0
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 def ValidCoord (i : Fin 71) (c : Coord) : Prop := c.2.1 < sizeAt i c.1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 instance (i : Fin 71) : DecidablePred (ValidCoord i) := fun _ => by
   unfold ValidCoord
   infer_instance
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 abbrev LayerVertex (i : Fin 71) := {c : Coord // ValidCoord i c}
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 abbrev A0Vertex := LayerVertex ⟨0, by omega⟩
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 abbrev BlockVertex := Σ i : Fin 71, LayerVertex i
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 abbrev Vertex (p : ℕ) := A0Vertex ⊕ ((Fin p × BlockVertex) ⊕ A0Vertex)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem a0_card : Fintype.card A0Vertex = 480 := by decide
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem block_card : Fintype.card BlockVertex = 21296 := by decide
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem vertex_card (p : ℕ) : Fintype.card (Vertex p) = 21296 * p + 960 := by
   simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]
   rw [a0_card, block_card]
   omega
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem adjacent_part_count_le_six_or_seven :
     ∀ i : Fin 71,
       partCount i + partCount (cyclicNext i) ≤ 7 := by
   decide
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem partCount_le_five : ∀ i : Fin 71, partCount i ≤ 5 := by decide
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem first_part_nonempty : ∀ i : Fin 71, 0 < sizeAt i ⟨0, by omega⟩ := by
   decide
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem validCoord_part_lt_count :
     ∀ i : Fin 71, ∀ c : Coord, ValidCoord i c → c.1.1 < partCount i := by
   decide
@@ -163,62 +124,44 @@ end Erdos612K7
 
 namespace Erdos612K7
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 def layerPos {p : ℕ} : Vertex p → ℕ
   | Sum.inl _ => 0
   | Sum.inr (Sum.inl (b, ⟨i, _⟩)) => 71 * b.1 + i.1 + 1
   | Sum.inr (Sum.inr _) => 71 * p + 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 def vertexPartCount {p : ℕ} : Vertex p → ℕ
   | Sum.inl _ => partCount ⟨0, by omega⟩
   | Sum.inr (Sum.inl (_, ⟨i, _⟩)) => partCount i
   | Sum.inr (Sum.inr _) => partCount ⟨0, by omega⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 def vertexPart {p : ℕ} : Vertex p → ℕ
   | Sum.inl v => v.1.1.1
   | Sum.inr (Sum.inl (_, ⟨_, v⟩)) => v.1.1.1
   | Sum.inr (Sum.inr v) => v.1.1.1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem vertexPartCount_le_five {p : ℕ} (v : Vertex p) : vertexPartCount v ≤ 5 := by
   rcases v with v | ⟨⟨b, i, v⟩ | v⟩
   · exact partCount_le_five ⟨0, by omega⟩
   · exact partCount_le_five i
   · exact partCount_le_five ⟨0, by omega⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 def crossAllowedV {p : ℕ} (v w : Vertex p) : Prop :=
   ¬(vertexPartCount v + vertexPartCount w = 7 ∧
     vertexPart v + 1 = vertexPartCount v ∧
     vertexPart w + 1 = vertexPartCount w)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 instance {p : ℕ} (v w : Vertex p) : Decidable (crossAllowedV v w) := by
   unfold crossAllowedV
   infer_instance
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 def adjRel {p : ℕ} (v w : Vertex p) : Prop :=
   (layerPos v = layerPos w ∧ vertexPart v ≠ vertexPart w) ∨
   (Nat.dist (layerPos v) (layerPos w) = 1 ∧ crossAllowedV v w)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 instance {p : ℕ} : DecidableRel (@adjRel p) := fun _ _ => by
   unfold adjRel
   infer_instance
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem crossAllowedV_comm {p : ℕ} (v w : Vertex p) :
     crossAllowedV v w ↔ crossAllowedV w v := by
   unfold crossAllowedV
@@ -226,8 +169,6 @@ theorem crossAllowedV_comm {p : ℕ} (v w : Vertex p) :
   · exact h ⟨by omega, hw, hv⟩
   · exact h ⟨by omega, hw, hv⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 def graph (p : ℕ) : SimpleGraph (Vertex p) where
   Adj := adjRel
   symm := by
@@ -244,59 +185,33 @@ def graph (p : ℕ) : SimpleGraph (Vertex p) where
     · exact h.2 rfl
     · simpa using h.1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 instance {p : ℕ} : DecidableRel (graph p).Adj := fun v w => by
   change Decidable (adjRel v w)
   infer_instance
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 @[simp] theorem graph_adj {p : ℕ} {v w : Vertex p} :
     (graph p).Adj v w ↔ adjRel v w := Iff.rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 private def firstCoord (i : Fin 71) : LayerVertex i :=
   ⟨(⟨0, by omega⟩, ⟨0, by omega⟩), first_part_nonempty i⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 def leftHub (p : ℕ) : Vertex p := Sum.inl (firstCoord ⟨0, by omega⟩)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 def coreHub {p : ℕ} (b : Fin p) (i : Fin 71) : Vertex p :=
   Sum.inr (Sum.inl (b, ⟨i, firstCoord i⟩))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 def rightHub (p : ℕ) : Vertex p := Sum.inr (Sum.inr (firstCoord ⟨0, by omega⟩))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 @[simp] theorem layerPos_leftHub (p : ℕ) : layerPos (leftHub p) = 0 := rfl
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 @[simp] theorem layerPos_coreHub {p : ℕ} (b : Fin p) (i : Fin 71) :
     layerPos (coreHub b i) = 71 * b.1 + i.1 + 1 := rfl
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 @[simp] theorem layerPos_rightHub (p : ℕ) : layerPos (rightHub p) = 71 * p + 1 := rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 @[simp] theorem vertexPart_leftHub (p : ℕ) : vertexPart (leftHub p) = 0 := rfl
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 @[simp] theorem vertexPart_coreHub {p : ℕ} (b : Fin p) (i : Fin 71) :
     vertexPart (coreHub b i) = 0 := rfl
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 @[simp] theorem vertexPart_rightHub (p : ℕ) : vertexPart (rightHub p) = 0 := rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem adj_of_dist_one_right_first {p : ℕ} {v w : Vertex p}
     (hd : Nat.dist (layerPos v) (layerPos w) = 1)
     (hw : vertexPart w = 0) : (graph p).Adj v w := by
@@ -307,8 +222,6 @@ theorem adj_of_dist_one_right_first {p : ℕ} {v w : Vertex p}
     have hv := vertexPartCount_le_five v
     omega⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem adj_of_dist_one_left_first {p : ℕ} {v w : Vertex p}
     (hd : Nat.dist (layerPos v) (layerPos w) = 1)
     (hv : vertexPart v = 0) : (graph p).Adj v w := by
@@ -316,8 +229,6 @@ theorem adj_of_dist_one_left_first {p : ℕ} {v w : Vertex p}
     (by simpa [Nat.dist_comm] using hd) hv
     ).symm
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 def corePrevHub {p : ℕ} (b : Fin p) (i : Fin 71) : Vertex p :=
   if hi : i.1 = 0 then
     if hb : b.1 = 0 then
@@ -327,8 +238,6 @@ def corePrevHub {p : ℕ} (b : Fin p) (i : Fin 71) : Vertex p :=
   else
     coreHub b ⟨i.1 - 1, by omega⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 @[simp] theorem vertexPart_corePrevHub {p : ℕ} (b : Fin p) (i : Fin 71) :
     vertexPart (corePrevHub b i) = 0 := by
   unfold corePrevHub
@@ -336,8 +245,6 @@ set_option maxHeartbeats 2000000 in
   · split <;> rfl
   · rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem core_prev_dist {p : ℕ} (b : Fin p) (i : Fin 71) :
     Nat.dist (layerPos (coreHub b i)) (layerPos (corePrevHub b i)) = 1 := by
   unfold corePrevHub
@@ -348,8 +255,6 @@ theorem core_prev_dist {p : ℕ} (b : Fin p) (i : Fin 71) :
   · simp only [layerPos_coreHub, Nat.dist]
     omega
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem core_vertex_reachable_hub {p : ℕ} (b : Fin p) (i : Fin 71)
     (v : LayerVertex i) :
     (graph p).Reachable
@@ -365,23 +270,15 @@ theorem core_vertex_reachable_hub {p : ℕ} (b : Fin p) (i : Fin 71)
       (vertexPart_coreHub b i)
   exact h₁.reachable.trans h₂.reachable
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 def firstBlock {p : ℕ} (hp : 0 < p) : Fin p := ⟨0, hp⟩
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 def lastBlock {p : ℕ} (hp : 0 < p) : Fin p := ⟨p - 1, by omega⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem left_core_start_adj {p : ℕ} (hp : 0 < p) :
     (graph p).Adj (leftHub p) (coreHub (firstBlock hp) ⟨0, by omega⟩) := by
   apply adj_of_dist_one_left_first
   · simp [Nat.dist, firstBlock]
   · rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem core_adj_of_layer_succ {p : ℕ} (b : Fin p) (i j : Fin 71)
     (hij : i.1 + 1 = j.1) :
     (graph p).Adj (coreHub b i) (coreHub b j) := by
@@ -391,8 +288,6 @@ theorem core_adj_of_layer_succ {p : ℕ} (b : Fin p) (i j : Fin 71)
     omega
   · rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem core_adj_of_block_succ {p : ℕ} (b c : Fin p) (hbc : b.1 + 1 = c.1) :
     (graph p).Adj (coreHub b ⟨70, by omega⟩) (coreHub c ⟨0, by omega⟩) := by
   apply adj_of_dist_one_left_first
@@ -401,8 +296,6 @@ theorem core_adj_of_block_succ {p : ℕ} (b c : Fin p) (hbc : b.1 + 1 = c.1) :
     omega
   · rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem last_core_right_adj {p : ℕ} (hp : 0 < p) :
     (graph p).Adj (coreHub (lastBlock hp) ⟨70, by omega⟩) (rightHub p) := by
   apply adj_of_dist_one_left_first
@@ -411,8 +304,6 @@ theorem last_core_right_adj {p : ℕ} (hp : 0 < p) :
     omega
   · rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 private theorem core_reachable_from_start {p : ℕ} (b : Fin p)
     (hstart : (graph p).Reachable (leftHub p) (coreHub b ⟨0, by omega⟩))
     (i : Fin 71) :
@@ -429,8 +320,6 @@ private theorem core_reachable_from_start {p : ℕ} (b : Fin p)
         have hji : j.1 + 1 = i.1 := by simp [j]; omega
         exact (ih j hjlt).trans (core_adj_of_layer_succ b j i hji).reachable
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem left_reachable_core {p : ℕ} (hp : 0 < p) (b : Fin p) (i : Fin 71) :
     (graph p).Reachable (leftHub p) (coreHub b i) := by
   revert i
@@ -452,8 +341,6 @@ theorem left_reachable_core {p : ℕ} (hp : 0 < p) (b : Fin p) (i : Fin 71) :
           hend.trans (core_adj_of_block_succ c b hcb).reachable
         exact core_reachable_from_start b hstart i
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem left_vertex_reachable_hub {p : ℕ} (hp : 0 < p) (v : A0Vertex) :
     (graph p).Reachable (Sum.inl v) (leftHub p) := by
   let bridge := coreHub (firstBlock hp) ⟨0, by omega⟩
@@ -468,8 +355,6 @@ theorem left_vertex_reachable_hub {p : ℕ} (hp : 0 < p) (v : A0Vertex) :
     · rfl
   exact h₁.reachable.trans h₂.reachable
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem right_vertex_reachable_hub {p : ℕ} (hp : 0 < p) (v : A0Vertex) :
     (graph p).Reachable (Sum.inr (Sum.inr v)) (rightHub p) := by
   let bridge := coreHub (lastBlock hp) ⟨70, by omega⟩
@@ -482,8 +367,6 @@ theorem right_vertex_reachable_hub {p : ℕ} (hp : 0 < p) (v : A0Vertex) :
   have h₂ : (graph p).Adj bridge (rightHub p) := last_core_right_adj hp
   exact h₁.reachable.trans h₂.reachable
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem graph_connected {p : ℕ} (hp : 0 < p) : (graph p).Connected := by
   rw [SimpleGraph.connected_iff_exists_forall_reachable]
   refine ⟨leftHub p, ?_⟩
@@ -495,16 +378,12 @@ theorem graph_connected {p : ℕ} (hp : 0 < p) : (graph p).Connected := by
         (last_core_right_adj hp).reachable
     exact hend.trans (right_vertex_reachable_hub hp v).symm
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem adj_layer_dist_le_one {p : ℕ} {v w : Vertex p} (h : (graph p).Adj v w) :
     Nat.dist (layerPos v) (layerPos w) ≤ 1 := by
   rcases h with h | h
   · simp [h.1]
   · omega
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem walk_layer_dist_le_length {p : ℕ} {u v : Vertex p}
     (W : (graph p).Walk u v) : Nat.dist (layerPos u) (layerPos v) ≤ W.length := by
   induction W with
@@ -517,56 +396,38 @@ theorem walk_layer_dist_le_length {p : ℕ} {u v : Vertex p}
         _ ≤ 1 + W.length := Nat.add_le_add (adj_layer_dist_le_one huv) ih
         _ = (SimpleGraph.Walk.cons huv W).length := by simp; omega
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 abbrev LocalCandidate (i : Fin 71) :=
   LayerVertex (cyclicPrev i) ⊕ (LayerVertex i ⊕ LayerVertex (cyclicNext i))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 def localCrossAllowed (i j : Fin 71) (a b : Fin 5) : Prop :=
   ¬(partCount i + partCount j = 7 ∧
     a.1 + 1 = partCount i ∧ b.1 + 1 = partCount j)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 instance (i j : Fin 71) (a b : Fin 5) : Decidable (localCrossAllowed i j a b) := by
   unfold localCrossAllowed
   infer_instance
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 def IsLocalNeighbor (i : Fin 71) (a : Fin 5) : LocalCandidate i → Prop
   | Sum.inl x => localCrossAllowed i (cyclicPrev i) a x.1.1
   | Sum.inr (Sum.inl x) => x.1.1 ≠ a
   | Sum.inr (Sum.inr x) => localCrossAllowed i (cyclicNext i) a x.1.1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 instance (i : Fin 71) (a : Fin 5) : DecidablePred (IsLocalNeighbor i a) := fun x => by
   rcases x with x | (x | x) <;> simp only [IsLocalNeighbor] <;> infer_instance
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 abbrev LocalNeighbor (i : Fin 71) (a : Fin 5) :=
   {x : LocalCandidate i // IsLocalNeighbor i a x}
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem localNeighbor_card_ge_800 :
     ∀ i : Fin 71, ∀ a : Fin 5,
       0 < sizeAt i a → 800 ≤ Fintype.card (LocalNeighbor i a) := by
   decide
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 def vertexCoord {p : ℕ} : Vertex p → Coord
   | Sum.inl v => v.1
   | Sum.inr (Sum.inl (_, ⟨_, v⟩)) => v.1
   | Sum.inr (Sum.inr v) => v.1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 def embedPrev {p : ℕ} (b : Fin p) (i : Fin 71)
     (x : LayerVertex (cyclicPrev i)) : Vertex p :=
   if hi : i.1 = 0 then
@@ -583,13 +444,9 @@ def embedPrev {p : ℕ} (b : Fin p) (i : Fin 71)
       ⟨⟨i.1 - 1, by omega⟩, ⟨x.1, by
         simpa [cyclicPrev, hi] using x.2⟩⟩))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 def embedSame {p : ℕ} (b : Fin p) (i : Fin 71) (x : LayerVertex i) : Vertex p :=
   Sum.inr (Sum.inl (b, ⟨i, x⟩))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 def embedNext {p : ℕ} (b : Fin p) (i : Fin 71)
     (x : LayerVertex (cyclicNext i)) : Vertex p :=
   if hi : i.1 = 70 then
@@ -606,8 +463,6 @@ def embedNext {p : ℕ} (b : Fin p) (i : Fin 71)
       ⟨⟨i.1 + 1, by omega⟩, ⟨x.1, by
         simpa [cyclicNext, hi] using x.2⟩⟩))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 @[simp] theorem vertexCoord_embedPrev {p : ℕ} (b : Fin p) (i : Fin 71)
     (x : LayerVertex (cyclicPrev i)) : vertexCoord (embedPrev b i x) = x.1 := by
   unfold embedPrev
@@ -615,13 +470,9 @@ set_option maxHeartbeats 2000000 in
   · split <;> rfl
   · rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 @[simp] theorem vertexCoord_embedSame {p : ℕ} (b : Fin p) (i : Fin 71)
     (x : LayerVertex i) : vertexCoord (embedSame b i x) = x.1 := rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 @[simp] theorem vertexCoord_embedNext {p : ℕ} (b : Fin p) (i : Fin 71)
     (x : LayerVertex (cyclicNext i)) : vertexCoord (embedNext b i x) = x.1 := by
   unfold embedNext
@@ -629,8 +480,6 @@ set_option maxHeartbeats 2000000 in
   · split <;> rfl
   · rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem layerPos_embedPrev {p : ℕ} (b : Fin p) (i : Fin 71)
     (x : LayerVertex (cyclicPrev i)) :
     layerPos (embedPrev b i x) + 1 = 71 * b.1 + i.1 + 1 := by
@@ -640,13 +489,9 @@ theorem layerPos_embedPrev {p : ℕ} (b : Fin p) (i : Fin 71)
   · simp [layerPos]
     omega
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem layerPos_embedSame {p : ℕ} (b : Fin p) (i : Fin 71) (x : LayerVertex i) :
     layerPos (embedSame b i x) = 71 * b.1 + i.1 + 1 := rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem layerPos_embedNext {p : ℕ} (b : Fin p) (i : Fin 71)
     (x : LayerVertex (cyclicNext i)) :
     layerPos (embedNext b i x) = 71 * b.1 + i.1 + 2 := by
@@ -656,8 +501,6 @@ theorem layerPos_embedNext {p : ℕ} (b : Fin p) (i : Fin 71)
   · simp [layerPos]
     omega
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 @[simp] theorem vertexPart_embedPrev {p : ℕ} (b : Fin p) (i : Fin 71)
     (x : LayerVertex (cyclicPrev i)) : vertexPart (embedPrev b i x) = x.1.1.1 := by
   unfold embedPrev
@@ -665,13 +508,9 @@ set_option maxHeartbeats 2000000 in
   · split <;> rfl
   · rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 @[simp] theorem vertexPart_embedSame {p : ℕ} (b : Fin p) (i : Fin 71)
     (x : LayerVertex i) : vertexPart (embedSame b i x) = x.1.1.1 := rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 @[simp] theorem vertexPart_embedNext {p : ℕ} (b : Fin p) (i : Fin 71)
     (x : LayerVertex (cyclicNext i)) : vertexPart (embedNext b i x) = x.1.1.1 := by
   unfold embedNext
@@ -679,8 +518,6 @@ set_option maxHeartbeats 2000000 in
   · split <;> rfl
   · rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 @[simp] theorem vertexPartCount_embedPrev {p : ℕ} (b : Fin p) (i : Fin 71)
     (x : LayerVertex (cyclicPrev i)) :
     vertexPartCount (embedPrev b i x) = partCount (cyclicPrev i) := by
@@ -694,13 +531,9 @@ set_option maxHeartbeats 2000000 in
   · rename_i hi
     simp [vertexPartCount, cyclicPrev, hi]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 @[simp] theorem vertexPartCount_embedSame {p : ℕ} (b : Fin p) (i : Fin 71)
     (x : LayerVertex i) : vertexPartCount (embedSame b i x) = partCount i := rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 @[simp] theorem vertexPartCount_embedNext {p : ℕ} (b : Fin p) (i : Fin 71)
     (x : LayerVertex (cyclicNext i)) :
     vertexPartCount (embedNext b i x) = partCount (cyclicNext i) := by
@@ -714,15 +547,11 @@ set_option maxHeartbeats 2000000 in
   · rename_i hi
     simp [vertexPartCount, cyclicNext, hi]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 def embedLocal {p : ℕ} (b : Fin p) (i : Fin 71) : LocalCandidate i → Vertex p
   | Sum.inl x => embedPrev b i x
   | Sum.inr (Sum.inl x) => embedSame b i x
   | Sum.inr (Sum.inr x) => embedNext b i x
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem embedLocal_injective {p : ℕ} (b : Fin p) (i : Fin 71) :
     Function.Injective (embedLocal b i) := by
   intro x y hxy
@@ -767,8 +596,6 @@ theorem embedLocal_injective {p : ℕ} (b : Fin p) (i : Fin 71) :
       simpa only [embedLocal, vertexCoord_embedNext] using congrArg vertexCoord hxy
     exact congrArg Sum.inr (congrArg Sum.inr (Subtype.ext hval))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem embedLocal_is_adjacent {p : ℕ} (b : Fin p) (i : Fin 71)
     (center : LayerVertex i) (x : LocalNeighbor i center.1.1) :
     (graph p).Adj (embedSame b i center) (embedLocal b i x.1) := by
@@ -803,8 +630,6 @@ theorem embedLocal_is_adjacent {p : ℕ} (b : Fin p) (i : Fin 71)
       change crossAllowedV (embedSame b i center) (embedNext b i x)
       simpa [crossAllowedV, localCrossAllowed] using hx
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 def localNeighborEmbedding {p : ℕ} (b : Fin p) (i : Fin 71) (center : LayerVertex i) :
     LocalNeighbor i center.1.1 ↪ (graph p).neighborSet (embedSame b i center) where
   toFun x := ⟨embedLocal b i x.1, embedLocal_is_adjacent b i center x⟩
@@ -813,8 +638,6 @@ def localNeighborEmbedding {p : ℕ} (b : Fin p) (i : Fin 71) (center : LayerVer
     apply Subtype.ext
     exact embedLocal_injective b i (congrArg Subtype.val hxy)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem core_degree_ge_800 {p : ℕ} (b : Fin p) (i : Fin 71) (v : LayerVertex i) :
     800 ≤ (graph p).degree (embedSame b i v) := by
   have hv := v.2
@@ -825,40 +648,26 @@ theorem core_degree_ge_800 {p : ℕ} (b : Fin p) (i : Fin 71) (v : LayerVertex i
     (localNeighborEmbedding b i v) (localNeighborEmbedding b i v).injective
   simpa only [SimpleGraph.card_neighborSet_eq_degree] using hcard.trans hle
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 abbrev OuterCandidate := A0Vertex ⊕ A0Vertex
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 def IsOuterNeighbor (a : Fin 5) : OuterCandidate → Prop
   | Sum.inl x => x.1.1 ≠ a
   | Sum.inr _ => True
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 instance (a : Fin 5) : DecidablePred (IsOuterNeighbor a) := fun x => by
   rcases x with x | x <;> simp only [IsOuterNeighbor] <;> infer_instance
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 abbrev OuterNeighbor (a : Fin 5) := {x : OuterCandidate // IsOuterNeighbor a x}
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem outerNeighbor_card_eq_800 :
     ∀ a : Fin 5, 0 < sizeAt ⟨0, by omega⟩ a →
       Fintype.card (OuterNeighbor a) = 800 := by
   decide
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 def leftOuterMap {p : ℕ} (hp : 0 < p) : OuterCandidate → Vertex p
   | Sum.inl x => Sum.inl x
   | Sum.inr x => embedSame (firstBlock hp) ⟨0, by omega⟩ x
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem leftOuterMap_injective {p : ℕ} (hp : 0 < p) :
     Function.Injective (leftOuterMap hp) := by
   intro x y h
@@ -869,8 +678,6 @@ theorem leftOuterMap_injective {p : ℕ} (hp : 0 < p) :
   · have hc := congrArg vertexCoord h
     exact congrArg Sum.inr (Subtype.ext (by simpa [leftOuterMap] using hc))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem leftOuterMap_is_adjacent {p : ℕ} (hp : 0 < p) (center : A0Vertex)
     (x : OuterNeighbor center.1.1) :
     (graph p).Adj (Sum.inl center) (leftOuterMap hp x.1) := by
@@ -892,8 +699,6 @@ theorem leftOuterMap_is_adjacent {p : ℕ} (hp : 0 < p) (center : A0Vertex)
       norm_num [vertexPartCount, embedSame, partCount, blockSpec, halfIndex,
         halfSpec, halfSpecs] at hs
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 def leftOuterEmbedding {p : ℕ} (hp : 0 < p) (center : A0Vertex) :
     OuterNeighbor center.1.1 ↪ (graph p).neighborSet (Sum.inl center) where
   toFun x := ⟨leftOuterMap hp x.1, leftOuterMap_is_adjacent hp center x⟩
@@ -902,20 +707,14 @@ def leftOuterEmbedding {p : ℕ} (hp : 0 < p) (center : A0Vertex) :
     apply Subtype.ext
     exact leftOuterMap_injective hp (congrArg Subtype.val hxy)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 def a0ToLast (x : A0Vertex) : LayerVertex ⟨70, by omega⟩ :=
   ⟨x.1, by
     simpa [ValidCoord, sizeAt, blockSpec, halfIndex, halfSpec, halfSpecs] using x.2⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 def rightOuterMap {p : ℕ} (hp : 0 < p) : OuterCandidate → Vertex p
   | Sum.inl x => Sum.inr (Sum.inr x)
   | Sum.inr x => embedSame (lastBlock hp) ⟨70, by omega⟩ (a0ToLast x)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem rightOuterMap_injective {p : ℕ} (hp : 0 < p) :
     Function.Injective (rightOuterMap hp) := by
   intro x y h
@@ -932,8 +731,6 @@ theorem rightOuterMap_injective {p : ℕ} (hp : 0 < p) :
     apply Subtype.ext
     simpa [rightOuterMap, a0ToLast] using hc
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem rightOuterMap_is_adjacent {p : ℕ} (hp : 0 < p) (center : A0Vertex)
     (x : OuterNeighbor center.1.1) :
     (graph p).Adj (Sum.inr (Sum.inr center)) (rightOuterMap hp x.1) := by
@@ -956,8 +753,6 @@ theorem rightOuterMap_is_adjacent {p : ℕ} (hp : 0 < p) (center : A0Vertex)
       norm_num [vertexPartCount, embedSame, partCount, blockSpec, halfIndex,
         halfSpec, halfSpecs, a0ToLast] at hs
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 def rightOuterEmbedding {p : ℕ} (hp : 0 < p) (center : A0Vertex) :
     OuterNeighbor center.1.1 ↪ (graph p).neighborSet (Sum.inr (Sum.inr center)) where
   toFun x := ⟨rightOuterMap hp x.1, rightOuterMap_is_adjacent hp center x⟩
@@ -966,8 +761,6 @@ def rightOuterEmbedding {p : ℕ} (hp : 0 < p) (center : A0Vertex) :
     apply Subtype.ext
     exact rightOuterMap_injective hp (congrArg Subtype.val hxy)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem left_degree_ge_800 {p : ℕ} (hp : 0 < p) (v : A0Vertex) :
     800 ≤ (graph p).degree (Sum.inl v) := by
   have hv := v.2
@@ -979,8 +772,6 @@ theorem left_degree_ge_800 {p : ℕ} (hp : 0 < p) (v : A0Vertex) :
   rw [hcard] at hle
   simpa only [SimpleGraph.card_neighborSet_eq_degree] using hle
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem right_degree_ge_800 {p : ℕ} (hp : 0 < p) (v : A0Vertex) :
     800 ≤ (graph p).degree (Sum.inr (Sum.inr v)) := by
   have hv := v.2
@@ -992,8 +783,6 @@ theorem right_degree_ge_800 {p : ℕ} (hp : 0 < p) (v : A0Vertex) :
   rw [hcard] at hle
   simpa only [SimpleGraph.card_neighborSet_eq_degree] using hle
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem all_degrees_ge_800 {p : ℕ} (hp : 0 < p) (v : Vertex p) :
     800 ≤ (graph p).degree v := by
   rcases v with v | ⟨⟨b, i, v⟩ | v⟩
@@ -1001,8 +790,6 @@ theorem all_degrees_ge_800 {p : ℕ} (hp : 0 < p) (v : Vertex p) :
   · exact core_degree_ge_800 b i v
   · exact right_degree_ge_800 hp v
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem leftHub_neighbor_cases {p : ℕ} (hp : 0 < p)
     (w : (graph p).neighborSet (leftHub p)) :
     ∃ x : OuterNeighbor ⟨0, by omega⟩,
@@ -1041,8 +828,6 @@ theorem leftHub_neighbor_cases {p : ℕ} (hp : 0 < p)
         simpa [leftHub, layerPos, Nat.dist] using hw.1
       omega
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem leftHub_degree_le_800 {p : ℕ} (hp : 0 < p) :
     (graph p).degree (leftHub p) ≤ 800 := by
   have hsurj : Function.Surjective
@@ -1058,16 +843,12 @@ theorem leftHub_degree_le_800 {p : ℕ} (hp : 0 < p) :
   change (graph p).degree (Sum.inl (firstCoord (0 : Fin 71))) ≤ 800
   simpa only [SimpleGraph.card_neighborSet_eq_degree] using hle
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem minDegree_eq_800 {p : ℕ} (hp : 0 < p) : (graph p).minDegree = 800 := by
   letI : Nonempty (Vertex p) := ⟨leftHub p⟩
   apply Nat.le_antisymm
   · exact (graph p).minDegree_le_degree (leftHub p) |>.trans (leftHub_degree_le_800 hp)
   · exact (graph p).le_minDegree_of_forall_le_degree 800 (all_degrees_ge_800 hp)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem vertexPart_lt_count {p : ℕ} (v : Vertex p) :
     vertexPart v < vertexPartCount v := by
   rcases v with v | (⟨b, ⟨i, v⟩⟩ | v)
@@ -1077,8 +858,6 @@ theorem vertexPart_lt_count {p : ℕ} (v : Vertex p) :
   · simpa [vertexPart, vertexPartCount] using
       validCoord_part_lt_count (0 : Fin 71) v.1 v.2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem partCount_eq_of_layerPos_eq {p : ℕ} {v w : Vertex p}
     (h : layerPos v = layerPos w) : vertexPartCount v = vertexPartCount w := by
   rcases v with v | v
@@ -1104,8 +883,6 @@ theorem partCount_eq_of_layerPos_eq {p : ℕ} {v w : Vertex p}
           omega
         · rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem successive_layers_partCount_le_seven {p : ℕ} {v w : Vertex p}
     (h : layerPos v + 1 = layerPos w) :
     vertexPartCount v + vertexPartCount w ≤ 7 := by
@@ -1145,12 +922,8 @@ theorem successive_layers_partCount_le_seven {p : ℕ} {v w : Vertex p}
       · simp [layerPos] at h
       · rcases w with ⟨c, ⟨j, w⟩⟩ | w <;> simp [layerPos] at h <;> omega
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 def partKey {p : ℕ} (v : Vertex p) : ℕ × ℕ := (layerPos v, vertexPart v)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem partKey_injOn_clique {p : ℕ} {s : Finset (Vertex p)}
     (hc : (graph p).IsClique s) : Set.InjOn partKey (↑s : Set (Vertex p)) := by
   intro v hv w hw hkey
@@ -1163,8 +936,6 @@ theorem partKey_injOn_clique {p : ℕ} {s : Finset (Vertex p)}
   · rw [hpos, Nat.dist_self] at hadj
     omega
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem clique_position_window {p : ℕ} {s : Finset (Vertex p)}
     (hc : (graph p).IsClique s) (hs : s.Nonempty) :
     ∃ (u : Vertex p) (hu : u ∈ s),
@@ -1189,8 +960,6 @@ theorem clique_position_window {p : ℕ} {s : Finset (Vertex p)}
   · rw [Nat.dist_eq_sub_of_le hmin] at hdist
     omega
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem not_adj_of_successive_last_parts {p : ℕ} {v w : Vertex p}
     (hpos : layerPos v + 1 = layerPos w)
     (hsum : vertexPartCount v + vertexPartCount w = 7)
@@ -1202,8 +971,6 @@ theorem not_adj_of_successive_last_parts {p : ℕ} {v w : Vertex p}
   · omega
   · exact hadj.2 ⟨hsum, hvlast, hwlast⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem clique_card_le_six {p : ℕ} {s : Finset (Vertex p)}
     (hc : (graph p).IsClique s) : s.card ≤ 6 := by
   by_cases hsempty : s = ∅
@@ -1394,8 +1161,6 @@ theorem clique_card_le_six {p : ℕ} {s : Finset (Vertex p)}
     have hcard := Fintype.card_le_of_injective color hcolorinj
     simpa using hcard
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 theorem graph_cliqueFree_seven (p : ℕ) : (graph p).CliqueFree 7 := by
   intro s hs
   have hle := clique_card_le_six hs.1
@@ -1506,3 +1271,6 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_erdos_612.main) := by
     linarith
   norm_num at hupper
   linarith
+
+end
+end

@@ -1,143 +1,117 @@
 import OMAStatements.S_mo_310887
+import Mathlib
 
--- Problem: Level sets of strongly convex and smooth functions (MathOverflow 310887)
--- Idea: along a ray from the minimizer, the square root of f - f 0 grows at a rate between
--- sqrt(alpha / 2) and sqrt(beta / 2) times the norm of y. Comparing two rays gives the factor beta / alpha.
+namespace OMA.P255b
 
-theorem OMA.solution : type_of% @OMA.S_mo_310887.main := by
-  intro E _ _ f p α β hα hαβ hmin _hder hquad y₁ y₂ r₁ r₂ hy₁ hy₂ hr₁ hr₂ hfr hfy
-  show ‖y₁ - r₁ • y₁‖ / ‖y₁‖ ≤ (β / α) * (‖y₂ - r₂ • y₂‖ / ‖y₂‖) ∧
-      ‖y₂ - r₂ • y₂‖ / ‖y₂‖ ≤ (β / α) * (‖y₁ - r₁ • y₁‖ / ‖y₁‖)
-  -- Step 0: the relative gap is just 1 - r.
-  have N : ∀ (y : E) (r : ℝ), y ≠ 0 → 0 ≤ r → r ≤ 1 → ‖y - r • y‖ / ‖y‖ = 1 - r := by
-    intro y r hy h0 h1
-    have hL : 0 < ‖y‖ := norm_pos_iff.mpr hy
-    have e : y - r • y = (1 - r) • y := by rw [sub_smul, one_smul]
-    rw [e, norm_smul, Real.norm_eq_abs, abs_of_nonneg (by linarith), mul_div_assoc,
-      div_self hL.ne', mul_one]
-  rw [N y₁ r₁ hy₁ hr₁.1 hr₁.2, N y₂ r₂ hy₂ hr₂.1 hr₂.2]
+theorem ray {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (f : E → ℝ) (p : E → E →L[ℝ] ℝ) (α β : ℝ) (hp0 : p 0 = 0)
+    (H : ∀ x y, f x + p x (y - x) + α / 2 * ‖y - x‖ ^ 2 ≤ f y ∧
+        f y ≤ f x + p x (y - x) + β / 2 * ‖y - x‖ ^ 2)
+    (y : E) (r : ℝ) (hr0 : 0 ≤ r) (hr1 : r ≤ 1) :
+    f (r • y) - f 0 ≤ (f y - f 0) * r - α * ‖y‖ ^ 2 * r * (1 - r) / 2 ∧
+    (f y - f 0) * r - β * ‖y‖ ^ 2 * r * (1 - r) / 2 ≤ f (r • y) - f 0 ∧
+    α * ‖y‖ ^ 2 / 2 ≤ f y - f 0 ∧ f y - f 0 ≤ β * ‖y‖ ^ 2 / 2 ∧
+    α * ‖y‖ ^ 2 * r ^ 2 / 2 ≤ f (r • y) - f 0 ∧ f (r • y) - f 0 ≤ β * ‖y‖ ^ 2 * r ^ 2 / 2 := by
+  have h1 := H 0 y
+  have h2 := H 0 (r • y)
+  have h3 := H (r • y) 0
+  have h4 := H (r • y) y
+  have e3 : (0 : E) - r • y = (-r) • y := by rw [zero_sub, neg_smul]
+  have e4 : y - r • y = (1 - r) • y := by rw [sub_smul, one_smul]
+  rw [e3] at h3
+  rw [e4] at h4
+  simp only [sub_zero, hp0, ContinuousLinearMap.zero_apply, add_zero, map_smul, smul_eq_mul,
+    norm_smul, Real.norm_eq_abs, mul_pow, sq_abs] at h1 h2 h3 h4
+  set P := p (r • y) y
+  set u := ‖y‖
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · nlinarith [mul_le_mul_of_nonneg_left h3.1 (sub_nonneg.2 hr1), mul_le_mul_of_nonneg_left h4.1 hr0]
+  · nlinarith [mul_le_mul_of_nonneg_left h3.2 (sub_nonneg.2 hr1), mul_le_mul_of_nonneg_left h4.2 hr0]
+  · linarith [h1.1]
+  · linarith [h1.2]
+  · linarith [h2.1]
+  · linarith [h2.2]
+
+theorem core (α β ℓ μ u₁ u₂ r₁ r₂ : ℝ) (hα : 0 < α) (hαβ : α ≤ β)
+    (hr₁ : 0 ≤ r₁) (hr₁' : r₁ ≤ 1) (hr₂ : 0 ≤ r₂) (hr₂' : r₂ ≤ 1)
+    (a1 : μ ≤ ℓ * r₁ - α * u₁ ^ 2 * r₁ * (1 - r₁) / 2)
+    (a3 : ℓ ≤ β * u₁ ^ 2 / 2) (a4 : μ ≤ β * u₁ ^ 2 * r₁ ^ 2 / 2)
+    (b2 : ℓ * r₂ - β * u₂ ^ 2 * r₂ * (1 - r₂) / 2 ≤ μ)
+    (b3 : α * u₂ ^ 2 / 2 ≤ ℓ) (b4 : α * u₂ ^ 2 * r₂ ^ 2 / 2 ≤ μ) (hμ : 0 ≤ μ) (hℓpos : 0 < ℓ) :
+    α * (1 - r₁) ≤ β * (1 - r₂) := by
   have hβ : 0 < β := lt_of_lt_of_le hα hαβ
-  have hsα : 0 < Real.sqrt (α / 2) := Real.sqrt_pos.mpr (half_pos hα)
-  have hsβ : 0 < Real.sqrt (β / 2) := Real.sqrt_pos.mpr (half_pos hβ)
-  have hsα2 : Real.sqrt (α / 2) ^ 2 = α / 2 := Real.sq_sqrt (half_pos hα).le
-  have hsβ2 : Real.sqrt (β / 2) ^ 2 = β / 2 := Real.sq_sqrt (half_pos hβ).le
-  -- Step 1: the two quadratic bounds restricted to the line through 0 and y.
-  have G : ∀ (y : E) (r t : ℝ),
-      f (r • y) + t * p (r • y) y + α / 2 * (t ^ 2 * ‖y‖ ^ 2) ≤ f ((r + t) • y) ∧
-      f ((r + t) • y) ≤ f (r • y) + t * p (r • y) y + β / 2 * (t ^ 2 * ‖y‖ ^ 2) := by
-    intro y r t
-    have h := hquad (r • y) ((r + t) • y)
-    have e1 : (r + t) • y - r • y = t • y := by rw [add_smul, add_sub_cancel_left]
-    have e2 : p (r • y) (t • y) = t * p (r • y) y := by rw [map_smul, smul_eq_mul]
-    have e3 : ‖t • y‖ ^ 2 = t ^ 2 * ‖y‖ ^ 2 := by
-      rw [norm_smul, mul_pow, Real.norm_eq_abs, sq_abs]
-    rw [e1, e2, e3] at h
-    exact h
-  -- Step 2: a statement about real numbers only. With a = sa^2 and b = sb^2 the bounds say that
-  -- the square root of the excess value grows at a rate between L * sα and L * sβ.
-  have R : ∀ (L r a b d sα sβ sa sb : ℝ), 0 < L → 0 ≤ r → r ≤ 1 → 0 < sα → 0 < sβ →
-      0 ≤ sa → 0 ≤ sb → a = sa ^ 2 → b = sb ^ 2 →
-      a + (1 - r) * d + sα ^ 2 * ((1 - r) ^ 2 * L ^ 2) ≤ b →
-      b ≤ a + (1 - r) * d + sβ ^ 2 * ((1 - r) ^ 2 * L ^ 2) →
-      a + -r * d + sα ^ 2 * ((-r) ^ 2 * L ^ 2) ≤ 0 →
-      d ^ 2 ≤ 4 * sβ ^ 2 * L ^ 2 * a →
-      L * sα * (1 - r) ≤ sb - sa ∧ sb - sa ≤ L * sβ * (1 - r) := by
-    intro L r a b d sα sβ sa sb hL hr0 hr1 hsα hsβ hsa hsb ha hb C1 S1 C2 D
-    subst ha
-    subst hb
-    have hg : 0 ≤ 1 - r := by linarith
-    have D1 : d ≤ 2 * sβ * L * sa := by
-      have h0 : 0 ≤ 2 * sβ * L * sa :=
-        mul_nonneg (mul_nonneg (mul_nonneg zero_le_two hsβ.le) hL.le) hsa
-      have h1 : d ^ 2 ≤ (2 * sβ * L * sa) ^ 2 := by
-        have e : (2 * sβ * L * sa) ^ 2 = 4 * sβ ^ 2 * L ^ 2 * sa ^ 2 := by ring
-        rw [e]
-        exact D
-      exact (abs_le_of_sq_le_sq' h1 h0).2
-    have D2 : 2 * sα * L * sa ≤ d := by
-      rcases eq_or_lt_of_le hr0 with h | h
-      · subst h
-        have hsa2 : sa ^ 2 ≤ 0 := by linarith
-        have hsa' : sa = 0 :=
-          (pow_eq_zero_iff two_ne_zero).mp (le_antisymm hsa2 (sq_nonneg sa))
-        subst hsa'
-        have hd2 : d ^ 2 ≤ 0 := by linarith
-        have hd : d = 0 := (pow_eq_zero_iff two_ne_zero).mp (le_antisymm hd2 (sq_nonneg d))
-        rw [hd, mul_zero]
-      · have h1 : 2 * sα * L * sa * r ≤ d * r := by
-          nlinarith [sq_nonneg (sa - sα * r * L)]
-        exact le_of_mul_le_mul_right h1 h
-    constructor
-    · have h1 : (sa + L * sα * (1 - r)) ^ 2 ≤ sb ^ 2 := by
-        nlinarith [mul_le_mul_of_nonneg_left D2 hg]
-      have h2 := (abs_le_of_sq_le_sq' h1 hsb).2
-      linarith
-    · have h0 : 0 ≤ sa + L * sβ * (1 - r) :=
-        add_nonneg hsa (mul_nonneg (mul_nonneg hL.le hsβ.le) hg)
-      have h1 : sb ^ 2 ≤ (sa + L * sβ * (1 - r)) ^ 2 := by
-        nlinarith [mul_le_mul_of_nonneg_left D1 hg]
-      have h2 := (abs_le_of_sq_le_sq' h1 h0).2
-      linarith
-  -- Step 3: apply Step 2 along one ray.
-  have key : ∀ (y : E) (r : ℝ), y ≠ 0 → 0 ≤ r → r ≤ 1 →
-      ‖y‖ * Real.sqrt (α / 2) * (1 - r)
-          ≤ Real.sqrt (f y - f 0) - Real.sqrt (f (r • y) - f 0) ∧
-      Real.sqrt (f y - f 0) - Real.sqrt (f (r • y) - f 0)
-          ≤ ‖y‖ * Real.sqrt (β / 2) * (1 - r) := by
-    intro y r hy h0 h1
-    have hL : 0 < ‖y‖ := norm_pos_iff.mpr hy
-    have ha : 0 ≤ f (r • y) - f 0 := sub_nonneg.mpr (hmin _)
-    have hb : 0 ≤ f y - f 0 := sub_nonneg.mpr (hmin _)
-    have e1 : (r + (1 - r)) • y = y := by
-      rw [show r + (1 - r) = 1 by ring, one_smul]
-    have e2 : (r + -r) • y = 0 := by
-      rw [show r + -r = 0 by ring, zero_smul]
-    have hG1 := G y r (1 - r)
-    have hG2 := G y r (-r)
-    rw [e1] at hG1
-    rw [e2] at hG2
-    have hD : (p (r • y) y) ^ 2
-        ≤ 4 * Real.sqrt (β / 2) ^ 2 * ‖y‖ ^ 2 * (f (r • y) - f 0) := by
-      have hq : ∀ t : ℝ,
-          0 ≤ (β / 2 * ‖y‖ ^ 2) * (t * t) + p (r • y) y * t + (f (r • y) - f 0) := by
-        intro t
-        have h := (G y r t).2
-        have h' := hmin ((r + t) • y)
-        nlinarith
-      have hdis := discrim_le_zero hq
-      rw [discrim] at hdis
-      rw [hsβ2]
-      linarith
-    refine R ‖y‖ r (f (r • y) - f 0) (f y - f 0) (p (r • y) y) (Real.sqrt (α / 2))
-      (Real.sqrt (β / 2)) (Real.sqrt (f (r • y) - f 0)) (Real.sqrt (f y - f 0)) hL h0 h1 hsα hsβ
-      (Real.sqrt_nonneg _) (Real.sqrt_nonneg _) (Real.sq_sqrt ha).symm (Real.sq_sqrt hb).symm
-      ?_ ?_ ?_ hD
-    · rw [hsα2]; linarith [hG1.1]
-    · rw [hsβ2]; linarith [hG1.2]
-    · rw [hsα2]; linarith [hG2.1]
-  -- Step 4: compare the two rays.
-  obtain ⟨k1l, k1u⟩ := key y₁ r₁ hy₁ hr₁.1 hr₁.2
-  obtain ⟨k2l, k2u⟩ := key y₂ r₂ hy₂ hr₂.1 hr₂.2
-  obtain ⟨z1l, z1u⟩ := key y₁ 0 hy₁ le_rfl zero_le_one
-  obtain ⟨z2l, z2u⟩ := key y₂ 0 hy₂ le_rfl zero_le_one
-  simp only [zero_smul, sub_self, Real.sqrt_zero, sub_zero, mul_one] at z1l z1u z2l z2u
-  rw [← hfy] at k2l k2u z2l z2u
-  rw [← hfr] at k2l k2u
-  have hL₁ : 0 < ‖y₁‖ := norm_pos_iff.mpr hy₁
-  have hL₂ : 0 < ‖y₂‖ := norm_pos_iff.mpr hy₂
-  have hg₁ : 0 ≤ 1 - r₁ := by linarith [hr₁.2]
-  have hg₂ : 0 ≤ 1 - r₂ := by linarith [hr₂.2]
-  have T : ∀ (L₁ L₂ g₁ g₂ sα sβ : ℝ), 0 < L₁ → 0 ≤ g₂ → 0 < sα → 0 < sβ →
-      sα ^ 2 = α / 2 → sβ ^ 2 = β / 2 →
-      L₁ * sα * g₁ ≤ L₂ * sβ * g₂ → L₂ * sα ≤ L₁ * sβ → g₁ ≤ β / α * g₂ := by
-    intro L₁ L₂ g₁ g₂ sα sβ hL hg hα' hβ' eα eβ h1 h2
-    have h3 : L₁ * (sα ^ 2 * g₁) ≤ L₁ * (sβ ^ 2 * g₂) := by
-      have a1 := mul_le_mul_of_nonneg_left h1 hα'.le
-      have a2 := mul_le_mul_of_nonneg_right h2 (mul_nonneg hβ'.le hg)
+  have hu1 : 0 ≤ u₁ ^ 2 := sq_nonneg _
+  have hu2 : 0 ≤ u₂ ^ 2 := sq_nonneg _
+  have hℓ : 0 ≤ ℓ := le_trans (by positivity) b3
+  have hμℓ : μ ≤ ℓ := by nlinarith [mul_nonneg (mul_nonneg hα.le hu1) (mul_nonneg hr₁ (sub_nonneg.2 hr₁'))]
+  set w := Real.sqrt (ℓ * μ)
+  have hw0 : 0 ≤ w := Real.sqrt_nonneg _
+  have hw2 : w ^ 2 = ℓ * μ := Real.sq_sqrt (mul_nonneg hℓ hμ)
+  have hwℓ : w ≤ ℓ := by nlinarith [mul_le_mul_of_nonneg_left hμℓ hℓ]
+  -- ray 1
+  have hA1 : 2 * w ≤ β * u₁ ^ 2 * r₁ := by
+    have hp : 0 ≤ β * u₁ ^ 2 * r₁ := by positivity
+    have : (2 * w) ^ 2 ≤ (β * u₁ ^ 2 * r₁) ^ 2 := by
+      have := mul_le_mul a3 a4 hμ (by positivity)
       nlinarith
-    have h4 : sα ^ 2 * g₁ ≤ sβ ^ 2 * g₂ := le_of_mul_le_mul_left h3 hL
-    rw [eα, eβ] at h4
-    rw [div_mul_eq_mul_div, le_div_iff₀ hα]
+    nlinarith
+  have hA : (1 - r₁) * (β * ℓ + α * w) ≤ β * (ℓ - μ) := by
+    have : α * w * (1 - r₁) * 2 ≤ α * (β * u₁ ^ 2 * r₁) * (1 - r₁) :=
+      by nlinarith [mul_le_mul_of_nonneg_left hA1 (mul_nonneg hα.le (sub_nonneg.2 hr₁'))]
+    nlinarith [mul_le_mul_of_nonneg_left a1 hβ.le]
+  -- ray 2
+  have hB1 : α * u₂ ^ 2 * r₂ ≤ 2 * w := by
+    have hp : 0 ≤ α * u₂ ^ 2 * r₂ := by positivity
+    have : (α * u₂ ^ 2 * r₂) ^ 2 ≤ (2 * w) ^ 2 := by
+      have := mul_le_mul b3 b4 (by positivity) hℓ
+      nlinarith
+    nlinarith
+  have hB : α * (ℓ - μ) ≤ (1 - r₂) * (α * ℓ + β * w) := by
+    have : β * (α * u₂ ^ 2 * r₂) * (1 - r₂) ≤ β * (2 * w) * (1 - r₂) :=
+      by nlinarith [mul_le_mul_of_nonneg_left hB1 (mul_nonneg hβ.le (sub_nonneg.2 hr₂'))]
+    nlinarith [mul_le_mul_of_nonneg_left b2 hα.le]
+  by_contra hc
+  push Not at hc
+  have hg2 : 0 ≤ 1 - r₂ := sub_nonneg.2 hr₂'
+  have hpos : 0 < β * ℓ + α * w := by
+    have := hℓpos
+    positivity
+  have key1 : β * (1 - r₂) * (β * ℓ + α * w) < α * (1 - r₁) * (β * ℓ + α * w) :=
+    mul_lt_mul_of_pos_right hc hpos
+  have key2 : β * (1 - r₂) * (α * ℓ + β * w) ≤ β * (1 - r₂) * (β * ℓ + α * w) := by
+    apply mul_le_mul_of_nonneg_left _ (mul_nonneg hβ.le hg2)
+    nlinarith only [mul_nonneg (sub_nonneg.2 hαβ) (sub_nonneg.2 hwℓ)]
+  nlinarith only [mul_le_mul_of_nonneg_left hA hα.le, mul_le_mul_of_nonneg_left hB hβ.le, key1, key2]
+
+end OMA.P255b
+
+open OMA.P255b in
+theorem OMA.solution : type_of% @OMA.S_mo_310887.main := by
+  intro E _ _ f p α β hα hαβ hmin hder H y₁ y₂ r₁ r₂ hy₁ hy₂ hr₁ hr₂ hM hL
+  have hp0 : p 0 = 0 := by
+    have hlm : IsLocalMin f 0 := Filter.Eventually.of_forall hmin
+    exact hlm.hasFDerivAt_eq_zero (hder 0)
+  obtain ⟨c1, c2, c3, c4, c5, c6⟩ := ray f p α β hp0 H y₁ r₁ hr₁.1 hr₁.2
+  obtain ⟨d1, d2, d3, d4, d5, d6⟩ := ray f p α β hp0 H y₂ r₂ hr₂.1 hr₂.2
+  have hg : ∀ (y : E) (r : ℝ), y ≠ 0 → r ≤ 1 → ‖y - r • y‖ / ‖y‖ = 1 - r := by
+    intro y r hy hr
+    have : y - r • y = (1 - r) • y := by rw [sub_smul, one_smul]
+    rw [this, norm_smul, Real.norm_eq_abs, abs_of_nonneg (sub_nonneg.2 hr),
+      mul_div_assoc, div_self (norm_ne_zero_iff.2 hy), mul_one]
+  simp only
+  rw [hg y₁ r₁ hy₁ hr₁.2, hg y₂ r₂ hy₂ hr₂.2, div_mul_eq_mul_div, div_mul_eq_mul_div,
+    le_div_iff₀ hα, le_div_iff₀ hα]
+  have hμ : 0 ≤ f (r₁ • y₁) - f 0 := sub_nonneg.2 (hmin _)
+  have hℓ : 0 < f y₁ - f 0 := by
+    have : 0 < ‖y₁‖ := norm_pos_iff.2 hy₁
+    have : 0 < α * ‖y₁‖ ^ 2 / 2 := by positivity
     linarith
-  exact ⟨T _ _ _ _ _ _ hL₁ hg₂ hsα hsβ hsα2 hsβ2 (le_trans k1l k2u) (le_trans z2l z1u),
-    T _ _ _ _ _ _ hL₂ hg₁ hsα hsβ hsα2 hsβ2 (le_trans k2l k1u) (le_trans z1l z2u)⟩
+  rw [← hL] at d1 d2 d3 d4
+  rw [← hM] at d1 d2 d5 d6
+  constructor
+  · have := core α β (f y₁ - f 0) (f (r₁ • y₁) - f 0) ‖y₁‖ ‖y₂‖ r₁ r₂ hα hαβ hr₁.1 hr₁.2
+      hr₂.1 hr₂.2 c1 c4 c6 d2 d3 d5 hμ hℓ
+    linarith
+  · have := core α β (f y₁ - f 0) (f (r₁ • y₁) - f 0) ‖y₂‖ ‖y₁‖ r₂ r₁ hα hαβ hr₂.1 hr₂.2
+      hr₁.1 hr₁.2 d1 d4 d6 c2 c3 c5 hμ hℓ
+    linarith

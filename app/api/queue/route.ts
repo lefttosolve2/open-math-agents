@@ -46,7 +46,8 @@ async function get(req: Request) {
  * its GitHub OIDC token: {oidc, action, ...}
  *   claim  {n, claim, main?, noLocal?, needsLocalOnly?}: up to n files (oldest receipt first, whole submissions), this claim's for an hour; none while
  *          the receipt log is closed or behind its checkpoint (lib/submitcore.ts restoreGate)
- *   renew  {claim}: the claim's lease extended; the receipts it still holds (only those may be landed)
+ *   renew  {claim, detail?}: the claim's lease extended; the receipts it still holds (only those may be landed); with
+ *          detail: true, also each one's path, gitBlob, needsLocal and claims (the give-back's read)
  *   report {claim, results: [{seq, outcome: landed|rejected|fault|defer, sha?, reason?, retryAt?, keep?, slow?, runnerFault?, slowPassed?, needsLocal?}]} (on a defer only: slow, its check ran over its time limit, counted for its second try; runnerFault, the checker gave no verdict, counted without spending an attempt; slowPassed, it passed, its counts cleared; needsLocal, it needs a check with Lean on a runner the job may not run, so a claim with noLocal leaves its submission out until a deferral without it)
  *   credit {results: [{seq, credit: ok|held|withheld|owed|refused, due?}]}
  *   owed   {limit}: landed files whose credit is still owed (the sweep)
@@ -112,7 +113,9 @@ async function post(req: Request) {
     }
     case "renew": {
       if (typeof b.claim !== "string") return json({ error: "bad_request" }, 400);
-      return json({ ok: true, held: await store.renew(b.claim, LEASE_SECONDS, now) });
+      const held = await store.renew(b.claim, LEASE_SECONDS, now);
+      // (detail: the give-back's read, tools/site_split.sh split_release: never gated as a claim is (live, restore, list))
+      return json({ ok: true, held, ...(b.detail === true ? { detail: await store.heldDetail(b.claim, now) } : {}) });
     }
     case "report": {
       if (typeof b.claim !== "string") return json({ error: "bad_request" }, 400);
