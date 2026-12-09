@@ -50,17 +50,12 @@ theorem OMA.solution : type_of% @OMA.S_mo_110446.main := by
       have k := key s hs'
       have : 0 ≤ h s := by simp only [hh]; positivity
       rw [Real.norm_of_nonneg this]
-      have h4 : ‖x s - y s‖ ≤ ‖Ψ s‖ := k.trans (Real.le_norm_self _)
-      have h3 := mul_le_mul_of_nonneg_left h4 (NNReal.coe_nonneg K)
-      show (K:ℝ) * ‖x s - y s‖ + M * ε ≤ (K:ℝ) * ‖Ψ s‖ + M * ε
-      linarith)
+      change (K:ℝ) * ‖x s - y s‖ + M * ε ≤ (K:ℝ) * ‖Ψ s‖ + M * ε
+      gcongr
+      exact k.trans (Real.le_norm_self _))
   have G2 := G t ht
   have k := key t ht
-  have hΨ0 : 0 ≤ Ψ t := by
-    apply intervalIntegral.integral_nonneg ht.1
-    intro s _; simp only [hh]; positivity
-  rw [Real.norm_eq_abs, abs_of_nonneg hΨ0] at G2
-  refine k.trans (G2.trans ?_)
+  refine k.trans ((Real.le_norm_self _).trans (G2.trans ?_))
   rw [sub_zero]
   unfold gronwallBound
   have hKt : (K:ℝ) ≥ 0 := NNReal.coe_nonneg K
