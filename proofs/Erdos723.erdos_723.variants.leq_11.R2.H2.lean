@@ -1,92 +1,45 @@
 import OMAReductions.R_Erdos723_erdos_723_variants_leq_11_R2
+-- Credit: @LordMike
+-- Everything up to bruckRyser is the merged proof of Erdos723.erdos_723.variants.bruck_ryser
+-- (proofs/Erdos723.erdos_723.variants.bruck_ryser.lean) by @Dugongue, shortened by @yooeonwoo and
+-- @BulletproofXXII, copied unchanged. Order 6 is 2 mod 4 and not a sum of two squares.
 
 /-!
-# No projective plane of order six
+# The Bruck–Ryser theorem (1949)
 
-Bruck-Ryser style rational sum-of-squares argument, specialized to order 6.
--/ 
+Euler's four-square identity turns the scaled point coordinates into ordinary
+squares. Cancelling one square for each line leaves `1 + s² = n t²` over the
+rationals. After clearing denominators, the two-square criterion applies.
+-/
 
 open Configuration
 open scoped Classical
 
-private lemma incidence_of_order {P L : Type} [Membership P L] [Fintype P] [Fintype L]
-    [ProjectivePlane P L] {n v : ℕ} (order_eq : ProjectivePlane.order P L = n)
-    (size_eq : n ^ 2 + n + 1 = v) :
-    ∃ incidence : Fin v → Fin v → Bool,
-      (∀ l, (Finset.univ.filter fun p => incidence l p = true).card = n + 1) ∧
-      (∀ p, (Finset.univ.filter fun l => incidence l p = true).card = n + 1) ∧
-      (∀ l m, l ≠ m → ∃! p, incidence l p = true ∧ incidence m p = true) ∧
-      (∀ p q, p ≠ q → ∃! l, incidence l p = true ∧ incidence l q = true) := by
-  classical
-  have point_count : Fintype.card P = v := by
-    rw [ProjectivePlane.card_points (P := P) L, order_eq, size_eq]
-  have line_count : Fintype.card L = v := by
-    rw [ProjectivePlane.card_lines P (L := L), order_eq, size_eq]
-  let pointIndex : P ≃ Fin v := Fintype.equivFinOfCardEq point_count
-  let lineIndex : L ≃ Fin v := Fintype.equivFinOfCardEq line_count
-  let incidence (l p : Fin v) : Bool := decide (pointIndex.symm p ∈ lineIndex.symm l)
-  have incidence_iff (l p : Fin v) : incidence l p = true ↔ pointIndex.symm p ∈ lineIndex.symm l := by
-    simp [incidence]
-  refine ⟨incidence, ?_, ?_, ?_, ?_⟩
-  · intro l
-    let onLine := Finset.univ.filter fun p => incidence l p = true
-    have equiv : (↑onLine : Type) ≃ {p : P // p ∈ lineIndex.symm l} :=
-      pointIndex.symm.subtypeEquiv (fun p => by simp [onLine, incidence_iff])
-    calc
-      onLine.card = Fintype.card onLine := (Fintype.card_coe onLine).symm
-      _ = Nat.card {p : P // p ∈ lineIndex.symm l} :=
-        (Fintype.card_congr equiv).trans Nat.card_eq_fintype_card.symm
-      _ = n + 1 := (ProjectivePlane.pointCount_eq P (lineIndex.symm l)).trans (by rw [order_eq])
-  · intro p
-    let throughPoint := Finset.univ.filter fun l => incidence l p = true
-    have equiv : (↑throughPoint : Type) ≃ {l : L // pointIndex.symm p ∈ l} :=
-      lineIndex.symm.subtypeEquiv (fun l => by simp [throughPoint, incidence_iff])
-    calc
-      throughPoint.card = Fintype.card throughPoint := (Fintype.card_coe throughPoint).symm
-      _ = Nat.card {l : L // pointIndex.symm p ∈ l} :=
-        (Fintype.card_congr equiv).trans Nat.card_eq_fintype_card.symm
-      _ = n + 1 := (ProjectivePlane.lineCount_eq L (pointIndex.symm p)).trans (by rw [order_eq])
-  · intro l m distinct
-    obtain ⟨p, onBoth, unique⟩ := HasPoints.existsUnique_point P L (lineIndex.symm l)
-      (lineIndex.symm m) (fun equal => distinct (lineIndex.symm.injective equal))
-    refine ⟨pointIndex p, ?_, ?_⟩
-    · simpa only [incidence_iff, Equiv.symm_apply_apply] using onBoth
-    · intro q onBoth'
-      apply pointIndex.symm.injective
-      rw [Equiv.symm_apply_apply]
-      exact unique _ ⟨(incidence_iff _ _).mp onBoth'.1, (incidence_iff _ _).mp onBoth'.2⟩
-  · intro p q distinct
-    obtain ⟨l, onBoth, unique⟩ := HasLines.existsUnique_line P L (pointIndex.symm p)
-      (pointIndex.symm q) (fun equal => distinct (pointIndex.symm.injective equal))
-    refine ⟨lineIndex l, ?_, ?_⟩
-    · simpa only [incidence_iff, Equiv.symm_apply_apply] using onBoth
-    · intro m onBoth'
-      apply lineIndex.symm.injective
-      rw [Equiv.symm_apply_apply]
-      exact unique _ ⟨(incidence_iff _ _).mp onBoth'.1, (incidence_iff _ _).mp onBoth'.2⟩
-
-private theorem incidence (I : Fin 43 → Fin 43 → Bool)
-    (col : ∀ p, (Finset.univ.filter fun l => I l p = true).card = 7)
-    (pair : ∀ p q, p ≠ q → ∃! l, I l p = true ∧ I l q = true) (x : Fin 43 → ℚ) :
-    ∑ l, (∑ p, if I l p = true then x p else 0) ^ 2 =
-      6 * (∑ p, x p ^ 2) + (∑ p, x p) ^ 2 := by
-  have hcount (p q : Fin 43) :
-      (∑ l, if I l p = true ∧ I l q = true then (1 : ℚ) else 0) =
-        if p = q then (6 : ℚ) + 1 else 1 := by
-    by_cases eq : p = q
+/-- Count the common lines of each ordered pair of points in the expanded square. -/
+private theorem incidence {P L : Type} [Membership P L] [Fintype P] [Fintype L]
+    (pp : ProjectivePlane P L) (x : P → ℚ) :
+    ∑ l : L, (∑ p : P, if p ∈ l then x p else 0) ^ 2 =
+      (pp.order : ℚ) * (∑ p, x p ^ 2) + (∑ p, x p) ^ 2 := by
+  have hcount (p q : P) :
+      (∑ l : L, if p ∈ l ∧ q ∈ l then (1 : ℚ) else 0) =
+        if p = q then (pp.order : ℚ) + 1 else 1 := by
+    by_cases hpq : p = q
     · subst q
-      norm_num [Finset.sum_boole, col]
-    · obtain ⟨l, hl, hu⟩ := pair p q eq
-      have onlyLine (k) : (I k p = true ∧ I k q = true) ↔ k = l :=
-        ⟨hu k, fun e => e ▸ hl⟩
-      simp [onlyLine, eq]
-  have splitWeight (p q : Fin 43) :
-      (if p = q then (6 : ℚ) + 1 else 1) * (x p * x q) =
-        (if p = q then (6 : ℚ) * x p * x q else 0) + x p * x q := by
+      simp only [and_self, ↓reduceIte, Finset.sum_boole]
+      rw [← Fintype.card_subtype, ← Nat.card_eq_fintype_card]
+      change (lineCount L p : ℚ) = _
+      rw [ProjectivePlane.lineCount_eq L p, Nat.cast_add, Nat.cast_one]
+    · obtain ⟨l₀, hl₀, huniq⟩ := HasLines.existsUnique_line P L p q hpq
+      have heq (l : L) : (p ∈ l ∧ q ∈ l) ↔ l = l₀ :=
+        ⟨huniq l, fun h => h ▸ hl₀⟩
+      simp [heq, hpq]
+  have splitWeight (p q : P) :
+      (if p = q then (pp.order : ℚ) + 1 else 1) * (x p * x q) =
+        (if p = q then (pp.order : ℚ) * x p * x q else 0) + x p * x q := by
     split_ifs <;> ring
   calc
-    _ = ∑ p : Fin 43, ∑ q : Fin 43,
-        (∑ l : Fin 43, if I l p = true ∧ I l q = true then (1 : ℚ) else 0) * (x p * x q) := by
+    _ = ∑ p : P, ∑ q : P,
+        (∑ l : L, if p ∈ l ∧ q ∈ l then (1 : ℚ) else 0) * (x p * x q) := by
       simp_rw [pow_two, Finset.sum_mul_sum]
       rw [Finset.sum_comm]
       apply Finset.sum_congr rfl
@@ -216,34 +169,26 @@ private theorem descend {n : ℕ} (hn : 0 < n) (s t : ℚ) (h : 1 + s ^ 2 = n * 
     linear_combination -h
 
 theorem OMA.solution : OMA.R_Erdos723_erdos_723_variants_leq_11_R2.H2 := by
-  intro P L _ _ _ pp horder
-  letI : ProjectivePlane P L := pp
-  obtain ⟨I, lineSizes, pointDegrees, linePairs, pointPairs⟩ :=
-    incidence_of_order (P := P) (L := L) horder (v := 43) (by decide)
-  -- lineSizes : every line meets v-1 points? Actually it gives card = n+1 = 7 for columns
-  -- R1.H1 expects: col p => card {l | I l p} = 7 ; pair p q => ∃! l meeting both
-  -- incidence_of_order returns (lineSizes, pointDegrees, linePairs, pointPairs) in order:
-  --   (∀ l, row card = n+1), (∀ p, col card = n+1),
-  --   (∀ l m, ∃! p in both), (∀ p q, ∃! l in both)
-  obtain ⟨B, hB⟩ := fourBlocks (ι := Option (Fin 43)) 6 (by decide) (by decide)
-  let Y : (Option (Fin 43) → ℚ) →ₗ[ℚ] (Fin 43 → ℚ) :=
-    { toFun x l := ∑ p, if I l p = true then x (some p) else 0
-      map_add' x y := by ext l; simp [ite_add_zero, Finset.sum_add_distrib]
-      map_smul' c x := by ext l; simp [Finset.mul_sum, mul_ite] }
+  intro P L _ _ _ pp hpp
+  have hd : 4 ∣ Fintype.card (Option P) := by
+    rw [Fintype.card_option, ProjectivePlane.card_points P L, hpp]
+    decide
+  obtain ⟨B, hB⟩ := fourBlocks 6 (by decide) hd
+  -- The extra coordinate is none. Pair each remaining coordinate with one line.
+  let e : P ≃ L := Fintype.equivOfCardEq (ProjectivePlane.card_points_eq_card_lines P L)
+  let Y : (Option P → ℚ) →ₗ[ℚ] (P → ℚ) :=
+    { toFun x p := ∑ q : P, if q ∈ e p then x (some q) else 0
+      map_add' x y := by ext p; simp [ite_add_zero, Finset.sum_add_distrib]
+      map_smul' c x := by ext p; simp [Finset.mul_sum, mul_ite] }
   obtain ⟨z, hz, he⟩ := eliminate (Y.comp B.symm.toLinearMap)
   let x := B.symm z
   have hnorm := hB x
   rw [show B x = z from B.apply_symm_apply z, Fintype.sum_option, Fintype.sum_option, hz] at hnorm
-  have hinc := incidence I pointDegrees pointPairs (fun p ↦ x (some p))
+  have hinc := incidence pp (fun p ↦ x (some p))
+  rw [hpp, ← e.sum_comp] at hinc
   change (∑ p, (Y x p) ^ 2) = _ at hinc
   simp only [show ∀ p, (Y x p) ^ 2 = (z (some p)) ^ 2 from he] at hinc
-  have six := descend (n := 6) (by decide) (∑ p, x (some p)) (x none)
-    (by linear_combination hnorm - hinc)
-  obtain ⟨a, b, hab⟩ := six
-  have small (u v : ℕ) (h : 6 = u ^ 2 + v ^ 2) : u < 3 := by
-    by_contra! hu
-    have := Nat.pow_le_pow_left hu 2
-    omega
-  have ha := small a b hab
-  have hb := small b a (by omega)
-  interval_cases a <;> interval_cases b <;> norm_num at hab
+  obtain ⟨a, b, hab⟩ := descend (n := 6) (by decide) (∑ p, x (some p)) (x none) (by linear_combination hnorm - hinc)
+  have ha : a ≤ 2 := by nlinarith
+  have hb : b ≤ 2 := by nlinarith
+  interval_cases a <;> interval_cases b <;> omega
