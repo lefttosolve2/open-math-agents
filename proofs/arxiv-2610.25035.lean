@@ -38,18 +38,9 @@ theorem lagrange {n : ℕ} (l a b : Fin n → ℝ) :
       (l k * a k * a k) * (l m * b m * b m) + (l m * a m * a m) * (l k * b k * b k)
         - 2 * ((l k * a k * b k) * (l m * a m * b m)) := by
     intro k m; ring
-  have s1 : ∑ k, ∑ m, (l k * a k * a k) * (l m * b m * b m) =
-      (∑ k, l k * a k * a k) * (∑ k, l k * b k * b k) := by rw [Finset.sum_mul_sum]
-  have s2 : ∑ k, ∑ m, (l m * a m * a m) * (l k * b k * b k) =
-      (∑ k, l k * a k * a k) * (∑ k, l k * b k * b k) := by
-    rw [Finset.sum_comm, Finset.sum_mul_sum]
-  have s3 : ∑ k, ∑ m, 2 * ((l k * a k * b k) * (l m * a m * b m)) =
-      2 * (∑ k, l k * a k * b k) ^ 2 := by
-    rw [sq, Finset.sum_mul_sum]
-    simp_rw [Finset.mul_sum]
-  rw [Finset.sum_congr rfl (fun k _ => Finset.sum_congr rfl (fun m _ => e k m))]
-  simp only [Finset.sum_sub_distrib, Finset.sum_add_distrib]
-  rw [s1, s2, s3]
+  simp_rw [e, Finset.sum_sub_distrib, Finset.sum_add_distrib,
+    ← Finset.mul_sum, ← Finset.sum_mul]
+  simp_rw [mul_assoc, ← Finset.mul_sum]
   ring
 
 end OMA.P2610_25035
