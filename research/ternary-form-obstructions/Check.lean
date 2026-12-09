@@ -50,6 +50,8 @@ import TernaryFormObstructions
 #print axioms TernaryObstructions.dyadic_prime_window
 #print axioms TernaryObstructions.dyadic_prime_window_three_halves
 #print axioms TernaryObstructions.dyadic_prime_window_eight_fifths
+#print axioms TernaryObstructions.BoundedCoordinate.forbidden_unit_classes
+#print axioms TernaryObstructions.BoundedCoordinate.finite_prime_unit_sieve
 #print axioms TernaryObstructions.actual_prime_count_quadratic
 #print axioms TernaryObstructions.residual_obstruction
 #print axioms TernaryObstructions.second_obstruction
@@ -67,6 +69,7 @@ import TernaryFormObstructions
 #print axioms TernaryObstructions.semiprime_cutoff
 #print axioms TernaryObstructions.CoordinateCount.odd_two_square_count
 #print axioms TernaryObstructions.CoordinateCount.small_coordinate_count
+#print axioms TernaryObstructions.CoordinateCount.prime_minimum_49
 #print axioms TernaryObstructions.smooth_square_lower
 #print axioms TernaryObstructions.large_prime_floor_sum_add_smooth
 #print axioms TernaryObstructions.smooth_floor_gap

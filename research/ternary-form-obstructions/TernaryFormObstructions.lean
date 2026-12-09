@@ -7,6 +7,7 @@ import PrefixSieve
 import PrescribedTernaryMinimum
 import PrimeCoordinateGaps
 import PrimeCovers
+import PrimeUnitObstructions
 import QuadraticObstruction
 import ResidualPrimeCount
 import SmallCoordinateCount

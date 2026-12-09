@@ -119,4 +119,27 @@ theorem small_coordinate_count (X B : ℕ) :
     _ ≤ pairs.card := card_image_le
     _ = _ := by simp [pairs]
 
+private def exampleWitnesses : List ℕ := [3,283,47,3,11,3,7,7,3,3,107,31,3,7,3,3,167,3,3,31,7,3,43,3]
+
+private theorem example_obstructions : ∀ i : Fin 24,
+    let p := exampleWitnesses[i.val]!
+    let r := 1125767 - 125*(2*i.val+1)^2
+    p ∈ r.primeFactors ∧ p % 4=3 ∧ Odd (padicValNat p r) := by decide +kernel
+
+/-- A prime whose first successful third coordinate is 49. -/
+theorem prime_minimum_49 :
+    Nat.Prime 1125767 ∧
+      1125767=429^2+801^2+125*49^2 ∧
+      ∀ x y z : ℕ, 1125767=x^2+y^2+125*z^2 → 49≤z := by
+  refine ⟨by norm_num1,by decide,?_⟩
+  intro x y z rep
+  by_contra! lt
+  have h := (all_odd (by decide : 1125767%8=7) rep).2.2
+  obtain ⟨i,rfl⟩ := h
+  have hi : i<24 := by omega
+  have info := example_obstructions ⟨i,hi⟩
+  have rr : 1125767-125*(2*i+1)^2 = x^2+y^2 := by omega
+  exact (Nat.not_even_iff_odd.mpr info.2.2)
+    (Nat.eq_sq_add_sq_iff.mp ⟨x,y,rr⟩ _ info.1 info.2.1)
+
 end TernaryObstructions.CoordinateCount

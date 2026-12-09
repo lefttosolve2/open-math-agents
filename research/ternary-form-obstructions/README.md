@@ -43,6 +43,8 @@ A separate application of the dimension-one linear sieve shows that covering the
 
 Six distinct primes suffice to put one congruence obstruction in each of the 21 rows, and five cannot do it. If each row requires two actual primes of odd valuation, 19 distinct primes suffice on an entire arithmetic progression. Its residue and modulus are coprime, so Dirichlet’s theorem supplies arbitrarily large **prime** inputs with this same pattern. Every representation of these primes has $z\ge43$.
 
+For a smaller prime example, $1125767=429^2+801^2+125\cdot49^2$ first admits a representation at $z=49$. [Prime example and certificate](SmallCoordinateCount.lean)
+
 The progression also contains arbitrarily large represented integers whose **least** possible third coordinate is exactly 43. An explicit sum of two squares at $z=43$ starts this family. Increasing its first square coordinate by a multiple of the period preserves the congruences. Thus checking only the first 21 odd coordinates can require all 19 selected primes, even for inputs that have a representation. Other primes may occur in the residuals. [Sharp examples](TernarySharpCovers.lean) · [Prime inputs](PrimeCovers.lean)
 
 ## Every odd minimum occurs
@@ -53,7 +55,7 @@ For prime inputs one can force every coordinate through any prescribed $B$ to fa
 
 ## Frequency of small coordinates
 
-For every fixed $B$, the fraction of inputs representable with $z\le B$ tends to zero, uniformly in the starting point of the counting interval. In the progression $n\equiv7\pmod8$, a growing search through $o(\sqrt{\log X})$ coordinates still covers a fraction tending to zero up to $X$. The first assertion is proved in Lean. The growing-bound estimate combines finite counting lemmas in Lean with Landau’s classical asymptotic for sums of two squares. [Uniform density proof](BoundedCoordinateDensity.lean) · [Growing search bounds](CoordinateFrequency.md)
+For every fixed $B$, the fraction of inputs representable with $z\le B$ tends to zero, uniformly in the starting point of the counting interval. In the progression $n\equiv7\pmod8$, a growing search through $o(\sqrt{\log X})$ coordinates still covers a fraction tending to zero up to $X$. The same growing cutoff succeeds on a fraction tending to zero even among primes congruent to 7 modulo 8. The fixed-cutoff statement is proved in Lean. The growing-bound estimates use Landau’s theorem for all inputs and a cited upper-bound sieve for prime inputs. [Uniform density proof](BoundedCoordinateDensity.lean) · [Growing search bounds](CoordinateFrequency.md)
 
 ## The 147 exceptions in the finite interval
 
