@@ -1,11 +1,8 @@
 import OMAStatements.S_mo_434969
-import Mathlib
 open MeasureTheory ProbabilityTheory Set
-open scoped ENNReal
 
 theorem OMA.solution : type_of% @OMA.S_mo_434969.main := by
   intro X Y _ _ _ _ _ _ _ _ μ ν π _ _ _ hμ hν c ψ φ hc hc0 hψ hψtop hφtop S hK hmass hrel
-  classical
   have : Nonempty X := nonempty_of_isProbabilityMeasure μ
   obtain ⟨K,hK,rfl⟩ := hK
   let S := ⋃ n, K n
@@ -13,7 +10,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_434969.main := by
   have ha : ∀ᵐ z ∂π, z ∈ S := by
     rw [ae_iff]; change π Sᶜ = 0; rw [measure_compl hs (by finiteness), measure_univ, show π S = 1 from hmass]; simp
   let ρ := π.map Prod.swap
-  have : IsProbabilityMeasure ρ := Measure.isProbabilityMeasure_map measurable_swap.aemeasurable
   have hfst : ρ.fst = ν := by
     change (π.map Prod.swap).map Prod.fst = ν
     rw [Measure.map_map measurable_fst measurable_swap]; exact hν
@@ -27,7 +23,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_434969.main := by
   have hg : Measurable (Function.uncurry g) := (Real.measurable_exp.comp (hc.add (hψ.ereal_toReal.comp measurable_fst))).ennreal_ofReal
   let m := fun y => ∫⁻ x, g x y ∂κ y
   have hm : Measurable m := hg.lintegral_kernel_prod_left
-  refine ⟨fun y => (Real.log (m y).toReal : ℝ), ?_, ?_⟩
+  refine ⟨fun y => Real.log (m y).toReal, ?_, ?_⟩
   · exact (Real.measurable_log.comp hm.ennreal_toReal).coe_real_ereal
   · filter_upwards [hsec] with y hy
     have hv : m y = ENNReal.ofReal (Real.exp (φ y).toReal) := by
