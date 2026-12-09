@@ -4,7 +4,7 @@ import Mathlib
 /-!
 # A colouring with 3^k colours whose monochromatic three-term progressions have step divisible by 12^k
 
-Step H2 of reduction R1.H2.R2.H1.R3.H2.R3.H1.R3 of Erdős 142 (reduction by @DPS0340): for every k
+Step H2 of reduction R1.H2.R1.H1.R1.H2.R2.H1.R3 of Erdős 142 (reduction by @DPS0340): for every k
 there is c : ℕ → Fin (3^k) such that c a = c (a + t) = c (a + 2t) forces 12^k ∣ t.
 
 Proof. The residues mod 12 have a colouring `gl` with three colours, 0 0 1 0 0 1 1 2 2 1 2 2,
