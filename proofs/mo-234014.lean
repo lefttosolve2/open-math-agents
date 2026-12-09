@@ -21,19 +21,17 @@ private theorem product_eq : evalWord u * evalWord w = evalWord v := by
       (x := FreeGroup.of 0 * FreeGroup.of 1 * FreeGroup.of 0)
       (y := FreeGroup.of 1 * FreeGroup.of 0 * FreeGroup.of 1)
     exact ⟨0, 1, Or.inr ⟨rfl, rfl⟩⟩
-  have conjugate : x * y * x⁻¹ = y⁻¹ * x * y := calc
-    x * y * x⁻¹ = y⁻¹ * (y * x * y) * x⁻¹ := by group
-    _ = y⁻¹ * (x * y * x) * x⁻¹ := by rw [braid]
-    _ = y⁻¹ * x * y := by group
-  have invConj : x * y⁻¹ * x⁻¹ = y⁻¹ * x⁻¹ * y := by
-    simpa [mul_assoc] using congrArg Inv.inv conjugate
-  change (x * (y⁻¹ * (x * 1))) * (y⁻¹ * (x⁻¹ * 1)) =
+  have hc : x * y * x⁻¹ = y⁻¹ * x * y := calc
+    _ = y⁻¹ * (y * x * y) * x⁻¹ := by group
+    _ = _ := by rw [← braid]; group
+  have h : x * y⁻¹ * x⁻¹ = y⁻¹ * x⁻¹ * y := by
+    simpa [mul_assoc] using congrArg Inv.inv hc
+  change x * (y⁻¹ * (x * 1)) * (y⁻¹ * (x⁻¹ * 1)) =
     y⁻¹ * (x⁻¹ * (x⁻¹ * (y * (y * 1))))
   calc
     _ = x * y⁻¹ * (x * y⁻¹ * x⁻¹) := by group
-    _ = x * y⁻¹ * (y⁻¹ * x⁻¹ * y) := by rw [invConj]
-    _ = (x * y⁻¹ * x⁻¹) * (x * y⁻¹ * x⁻¹) * y := by group
-    _ = _ := by rw [invConj]; group
+    _ = (x * y⁻¹ * x⁻¹) * (x * y⁻¹ * x⁻¹) * y := by nth_rw 1 [h]; group
+    _ = _ := by rw [h]; group
 
 -- The two shears satisfy the braid relation. Their action on a single vector
 -- distinguishes the short words needed to certify the three minimal lengths.
@@ -51,18 +49,14 @@ private def shear (i : Fin (3 - 1)) : Equiv.Perm (ℤ × ℤ) :=
 
 private theorem shear_braid :
     shear 0 * shear 1 * shear 0 = shear 1 * shear 0 * shear 1 := by
-  ext ⟨x, y⟩ <;> simp [Equiv.Perm.mul_apply, shear] <;> ring
+  ext ⟨x, y⟩ <;> simp [Equiv.Perm.mul_apply, shear]
 
 private def action : Braid 3 →* Equiv.Perm (ℤ × ℤ) :=
   PresentedGroup.toGroup (f := shear) (by
     rintro r ⟨i, j, h⟩
     rcases h with ⟨h, rfl⟩ | ⟨h, rfl⟩
     · omega
-    · have hi : i = 0 := Fin.ext (by change i.val = 0; omega)
-      have hj : j = 1 := Fin.ext (by change j.val = 1; omega)
-      subst i
-      subst j
-      simp [shear_braid])
+    · fin_cases i <;> fin_cases j <;> first | omega | simp_all [shear_braid])
 
 private def wordAction : Word 3 → Equiv.Perm (ℤ × ℤ)
   | [] => 1
@@ -77,33 +71,26 @@ private theorem action_eval (t : Word 3) : action (evalWord t) = wordAction t :=
 
 private def signature (t : Word 3) : ℤ × ℤ := wordAction t (1, 11)
 
-private theorem signature_eq {t s : Word 3} (h : evalWord t = evalWord s) :
-    signature t = signature s := by
-  simp only [signature, ← action_eval, h]
-
 private def words : ℕ → List (Word 3)
   | 0 => [[]]
   | k + 1 => [] :: [a, b, ai, bi].flatMap (fun x => (words k).map (x :: ·))
 
 private theorem mem_words (k : ℕ) (t : Word 3) (h : t.length ≤ k) : t ∈ words k := by
   induction k generalizing t with
-  | zero =>
-    have ht : t = [] := List.length_eq_zero_iff.mp (by omega)
-    simp [ht, words]
+  | zero => simp [List.length_eq_zero_iff.mp (by omega : t.length = 0), words]
   | succ k ih =>
     cases t with
     | nil => simp [words]
     | cons x t =>
-      apply List.mem_cons_of_mem
-      apply List.mem_flatMap.mpr
-      refine ⟨x, ?_, List.mem_map.mpr ⟨t, ih t (by simpa using h), rfl⟩⟩
-      obtain ⟨i, p⟩ := x
-      fin_cases i <;> cases p <;> decide
+      refine List.mem_cons_of_mem _ (List.mem_flatMap.mpr ?_)
+      exact ⟨x, by
+        obtain ⟨i,p⟩ := x
+        fin_cases i <;> cases p <;> decide, List.mem_map.mpr ⟨t, ih t (by simpa using h), rfl⟩⟩
 
 private theorem mem_matches {s t : Word 3} {k : ℕ}
     (he : evalWord t = evalWord s) (hl : t.length ≤ k) :
     t ∈ (words k).filter (fun z => signature z == signature s) :=
-  List.mem_filter.mpr ⟨mem_words k t hl, beq_iff_eq.mpr (signature_eq he)⟩
+  List.mem_filter.mpr ⟨mem_words k t hl, by simp [signature, ← action_eval, he]⟩
 
 private theorem upper_of_unique (s : Word 3)
     (h : (words s.length).filter (fun z => signature z == signature s) = [s]) :
@@ -120,9 +107,7 @@ private theorem run_le_length (t : Word 3) : longestRun t ≤ t.length := by
   | cons x t ih =>
     have h := (List.takeWhile_sublist (l := t) (· == x)).length_le
     simp only [longestRun, List.length_cons, max_le_iff]
-    constructor
-    · split <;> omega
-    · omega
+    split <;> omega
 
 private theorem product_lower : 2 ≤ RT (evalWord v) := by
   have emptyMatches : (words 4).filter (fun z => signature z == signature v) = [] := by
@@ -143,11 +128,8 @@ end BraidCounterexample
 open BraidCounterexample in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_234014.main) := by
   intro h
-  have hu := upper_of_unique u (by decide)
-  have hw := upper_of_unique w (by decide)
-  have hp := h 3 (evalWord u) (evalWord w)
-  rw [product_eq] at hp
-  have hv := product_lower
-  change RT (evalWord u) ≤ 1 at hu
-  change RT (evalWord w) ≤ 0 at hw
+  have hu : RT (evalWord u) ≤ 1 := upper_of_unique u (by decide)
+  have hw : RT (evalWord w) ≤ 0 := upper_of_unique w (by decide)
+  have hp := product_eq ▸ h 3 (evalWord u) (evalWord w)
+  have := product_lower
   omega
