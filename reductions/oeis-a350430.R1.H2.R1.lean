@@ -4934,6 +4934,290 @@ theorem binary_target_subquadratic_cutoff {n : ℕ} (hn : 0<n) :
     obtain ⟨s,u,split,odd⟩ := odd_part_of_binary_two hn twoA
     exact screened p mem (no_large_inert_divisor hn split odd screened prime inert dv) inert
 
+/-- Every fixed multiple of the target misses some binary local obstructions,
+even at arbitrarily large squares of primes. One sixth power already suffices
+at the proposed test modulus, while the cube of the prime detects failure. -/
+theorem binary_linear_modulus_fails {C : ℕ} (pos : 0<C) (L : ℕ) :
+    ∃ p>L, p.Prime ∧ p%4=3 ∧ p^2 ≡ 1 [MOD C] ∧ (p^2)^6 ≡ p^2 [MOD C*p^2] ∧
+      ¬ ∃ x y : ℕ, x^6+y^6 ≡ p^2 [MOD p^3] := by
+  let : NeZero (4*C) := ⟨by positivity⟩
+  obtain ⟨p,large,hp,neg⟩ := Nat.forall_exists_prime_gt_and_eq_mod
+    (q:=4*C) (a:=(-1:ZMod (4*C))) (isUnit_one.neg) L
+  have plus : p+1 ≡ 0 [MOD 4*C] := (ZMod.natCast_eq_natCast_iff ..).mp (by simp [neg])
+  have sm := plus.of_dvd (dvd_mul_right 4 C)
+  have inert : p%4=3 := by change (p+1)%4=0 at sm; omega
+  have squared : p^2 ≡ 1 [MOD 4*C] := (ZMod.natCast_eq_natCast_iff ..).mp (by simp [neg])
+  have unit := squared.of_dvd (dvd_mul_left C 4)
+  refine ⟨p,large,hp,inert,unit,?_,?_⟩
+  · rw [show (p^2)^6=(p^2)^5*p^2 by ring]
+    simpa only [one_pow,one_mul] using (unit.pow 5).mul_right' (p^2)
+  · rintro ⟨x,y,h⟩
+    have pd : p∣x^6+y^6 := (h.dvd_iff (dvd_pow_self p (by decide : 3≠0))).mpr
+      (dvd_pow_self p (by decide : 2≠0))
+    have dx := inert_coordinate_dvd hp inert pd
+    have dy := inert_coordinate_dvd hp inert (x:=y) (y:=x) (add_comm (x^6) (y^6) ▸ pd)
+    have high (z : ℕ) (div : p∣z) : p^3∣z^6 :=
+      (pow_dvd_pow p (by decide : 3≤6)).trans (pow_dvd_pow_of_dvd div 6)
+    have no := (h.dvd_iff (dvd_refl _)).mp (dvd_add (high x dx) (high y dy))
+    exact (not_le_of_gt (Nat.pow_lt_pow_right hp.one_lt (by decide : 2<3)))
+      (Nat.le_of_dvd (pow_pos hp.pos _) no)
+
+/-- For arbitrarily large primes, a binary representation of the prime's
+square exists modulo M exactly when its cube does not divide M. In particular
+the first obstructing modulus is the target raised to the power 3/2. -/
+theorem binary_prime_square_first_obstruction (L : ℕ) :
+    ∃ p>L, p.Prime ∧ ∀ M : ℕ, 0<M →
+      ((∃ xs : List ℕ, xs.length=2 ∧ xs.Nodup ∧ (∀ x∈xs,0<x) ∧
+        (xs.map (·^6)).sum ≡ p^2 [MOD M]) ↔ ¬p^3∣M) := by
+  let E : List ℕ := [7,13,19,31,37,43,61,67,73,79,109,139,223]
+  let C := 72*E.prod
+  have pos : 0<C := by decide
+  obtain ⟨p,large,hp,_,ground,_,miss⟩ := binary_linear_modulus_fails pos (max L C)
+  refine ⟨p,(le_max_left L C).trans_lt large,hp,?_⟩
+  intro M positive
+  constructor
+  · rintro ⟨xs,len,_,_,eq⟩ dv
+    match xs with
+    | [x,y] => exact miss ⟨x,y,by simpa using eq.of_dvd dv⟩
+    | [] | [_] | _::_::_::_ => simp_all
+  · intro good
+    apply (modulus_iff_its_prime_powers positive).mpr
+    intro q hq k dv
+    by_cases same : q=p
+    · subst q
+      have small : k≤2 := by
+        by_contra! big
+        exact good ((pow_dvd_pow p big).trans dv)
+      exact ⟨[0,0],rfl,by simpa using (Nat.modEq_zero_iff_dvd.mpr (pow_dvd_pow p small)).symm⟩
+    have small (m : ℕ) (rule : (q,m)=(2,8) ∨ (q,m)=(3,9) ∨ (q,m)=(7,7))
+        (div : m∣C) (sz : 1 < m) : ∃ xs : List ℕ, xs.length=2 ∧
+          (xs.map (·^6)).sum ≡ p^2 [MOD q^k] := by
+      apply (OMA.R_oeis_a350430_R1_H2_R1.Local.soluble_all_iff rule (by decide : 2≤6)).mpr _ k
+      have h : p^2%m=1 := by simpa [Nat.ModEq,Nat.mod_eq_of_lt sz] using ground.of_dvd div
+      exact Or.inr ⟨0,p^2,by simp,by omega,by omega⟩
+    by_cases two : q=2
+    · subst q; exact small 8 (Or.inl rfl) (by decide) (by decide)
+    by_cases three : q=3
+    · subst q; exact small 9 (Or.inr (Or.inl rfl)) (by decide) (by decide)
+    have big : 5≤q := by
+      have h4 : q≠4 := by rintro rfl; norm_num at hq
+      have := hq.two_le
+      omega
+    by_cases ex : q∈E
+    · have divides : q∣C := (List.dvd_prod ex).trans (dvd_mul_left E.prod 72)
+      apply primitive_lifts hq (binary_tame_coprime hq big) _ k
+      exact ⟨1,hq.not_dvd_one,[0],rfl,by simpa using (ground.of_dvd divides).symm⟩
+    · apply (binary_ordinary_target_iff hq big (pow_pos hp.pos _) ex).mpr _ k
+      intro _
+      have unit : ¬q∣p^2 := fun d => same ((Nat.prime_dvd_prime_iff_eq hq hp).mp (hq.dvd_of_dvd_pow d))
+      rw [Nat.factorization_eq_zero_of_not_dvd unit]
+      exact dvd_zero 6
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 0 in
+/-- Below 5042, passing every binary congruence already gives an exact sum
+of two nonnegative sixth powers. The finite sieve covers all smaller targets. -/
+theorem binary_prefix_local_global {n : ℕ} (lt : n<5042)
+    (all : ∀ M : ℕ, 0<M → ∃ xs : List ℕ, xs.length=2 ∧ xs.Nodup ∧
+      (∀x∈xs,0<x) ∧ (xs.map (·^6)).sum ≡ n [MOD M]) :
+    ∃ x y : ℕ, x^6+y^6=n := by
+  let binaryPrefixMasks : List (ℕ × List ℕ × ℕ) := [
+    (8,[0,1],7),
+    (9,[0,1],7),
+    (7,[0,1],7),
+    (13,[0,1,12],6151),
+    (19,[0,1,7,11],285071),
+    (31,[0,1,2,4,8,16],18290559),
+    (37,[0,1,10,11,26,27,36],103590108679),
+    (43,[0,1,4,11,16,21,35,41],7400404548415),
+    (61,[0,1,3,9,20,27,34,41,52,58,60],2233397837322674143),
+    (67,[0,1,9,14,15,22,24,25,40,59,62,64],73485186741158543063),
+    (73,[0,1,3,8,9,24,27,46,49,64,65,70,72],9442994553723271749631),
+    (64,[0,1,9,17,25,33,41,49,57],434041037028460039),
+    (512,[0,1,9,17,25,33,41,49,57,64,65,73,81,89,97,105,113,121,129,137,145,153,161,169,177,185,193,201,209,217,225,233,241,249,257,265,273,281,289,297,305,313,321,329,337,345,353,361,369,377,385,393,401,409,417,425,433,441,449,457,465,473,481,489,497,505],315477833645708167048800588193078732411279195778644550064083798675806212472318752395338218780397727710353690780858835596572894651685754055385238395553287),
+    (49,[0,1,8,15,22,29,36,43],26596060791559),
+    (121,[0,1,3,4,5,9,12,14,15,16,20,23,25,26,27,31,34,36,37,38,42,45,47,48,49,53,56,58,59,60,64,67,69,70,71,75,78,80,81,82,86,89,91,92,93,97,100,102,103,104,108,111,113,114,115,119],2657157283220261725413961158117816319)]
+  have cert : binaryPrefixMasks.all (fun row =>
+      decide (0<row.1) && (List.range row.1).all (fun x => decide (x^6%row.1 ∈ row.2.1)) &&
+      row.2.1.all (fun a => row.2.1.all (fun b => row.2.2.testBit ((a+b)%row.1)))) = true := by
+    decide +kernel
+  have checked : ∀ n : Fin 5042,
+      binaryPrefixMasks.all (fun row => row.2.2.testBit (n.val%row.1)) = true →
+      (List.range 5).any (fun x => (List.range 5).any (fun y => decide (x^6+y^6=n.val))) = true := by
+    decide +kernel
+  have passes : binaryPrefixMasks.all (fun row => row.2.2.testBit (n%row.1)) = true := by
+    apply List.all_eq_true.mpr
+    rintro ⟨q,values,mask⟩ mem
+    have props := List.all_eq_true.mp cert _ mem
+    simp only [Bool.and_eq_true,decide_eq_true_eq,List.all_eq_true,List.mem_range] at props
+    have own (x : ℕ) : x^6%q ∈ values := by
+      have tmp := props.1.2 (x%q) (Nat.mod_lt _ props.1.1)
+      simpa only [← Nat.pow_mod] using tmp
+    obtain ⟨xs,len,_,_,eq⟩ := all q props.1.1
+    match xs with
+    | [x,y] =>
+      have rep : (x^6+y^6)%q=n%q := by simpa only [List.map_cons,List.map_nil,
+        List.sum_cons,List.sum_nil,add_zero,Nat.ModEq] using eq
+      have ok := props.2 (x^6%q) (own x) (y^6%q) (own y)
+      change mask.testBit (n%q)=true
+      rwa [←Nat.add_mod,rep] at ok
+    | [] | [_] | _::_::_::_ => simp_all
+  have witness := checked ⟨n,lt⟩ passes
+  simp only [List.any_eq_true,List.mem_range,decide_eq_true_eq] at witness
+  obtain ⟨x,_,y,_,h⟩ := witness
+  exact ⟨x,y,h⟩
+
+/-- The first target that passes every two-summand congruence and fails as an
+integer sum, even with repeated or zero bases allowed. -/
+theorem least_binary_local_integer_failure :
+    IsLeast {n : ℕ | (∀ M : ℕ, 0<M → ∃ xs : List ℕ, xs.length=2 ∧ xs.Nodup ∧
+      (∀x∈xs,0<x) ∧ (xs.map (·^6)).sum ≡ n [MOD M]) ∧ ¬∃ x y : ℕ, x^6+y^6=n} 5042 := by
+  constructor
+  · simpa using binary_local_integer_gap_family 0
+  · rintro n ⟨localTests,miss⟩
+    exact le_of_not_gt (fun smaller => miss (binary_prefix_local_global smaller localTests))
+
+/-- Twice a prime is never an integer sum of two nonnegative sixth powers. -/
+theorem twice_prime_not_two_sixths {p : ℕ} (hp : p.Prime) :
+    ¬∃ x y : ℕ, x^6+y^6=2*p := by
+  have ordered (x y : ℕ) (le : x≤y) : x^6+y^6≠2*p := by
+    intro eq
+    have big : 2≤y := by
+      by_contra! small
+      interval_cases y <;> interval_cases x <;> norm_num at eq <;> have := hp.two_le <;> omega
+    let z := y^2-x^2
+    have sum : x^2+z=y^2 := Nat.add_sub_of_le (Nat.pow_le_pow_left le 2)
+    let a := x^2+y^2
+    let b := x^2*y^2+z^2
+    have factor : a*b=2*p := by
+      rw [←eq,show x^6+y^6=(x^2)^3+(y^2)^3 by ring]
+      dsimp only [a,b]
+      rw [←sum]
+      ring
+    have ysq := Nat.pow_le_pow_left big 2
+    have a3 : 3≤a := by dsimp only [a]; omega
+    have b3 : 3≤b := by
+      by_cases zero : x=0
+      · subst x; simpa [b,z] using (show 3≤(y^2)^2 by nlinarith [ysq])
+      · have xx : 1≤x^2 := Nat.one_le_pow _ _ (by omega)
+        have := Nat.mul_le_mul xx ysq
+        dsimp only [b]
+        omega
+    have hit : p∣a*b := factor ▸ dvd_mul_left p 2
+    rcases hp.dvd_mul.mp hit with div|div
+    · have bound := Nat.le_of_dvd (by omega : 0<a) div
+      have := Nat.mul_le_mul bound b3
+      nlinarith only [this,factor,hp.two_le]
+    · have bound := Nat.le_of_dvd (by omega : 0<b) div
+      have := Nat.mul_le_mul a3 bound
+      nlinarith only [this,factor,hp.two_le]
+  rintro ⟨x,y,eq⟩
+  rcases le_total x y with le|le
+  · exact ordered x y le eq
+  · exact ordered y x le ((Nat.add_comm _ _).trans eq)
+
+/-- Allowing signed bases does not change the obstruction for twice a prime. -/
+theorem twice_prime_not_two_integer_sixths {p : ℕ} (hp : p.Prime) :
+    ¬ ∃ x y : ℤ, x^6+y^6=2*(p:ℤ) := by
+  rintro ⟨x,y,e⟩
+  apply twice_prime_not_two_sixths hp
+  refine ⟨x.natAbs,y.natAbs,?_⟩
+  have evenSix (t : ℤ) : (t.natAbs : ℤ)^6=t^6 := by
+    calc
+      (t.natAbs : ℤ)^6 = ((t.natAbs : ℤ)^2)^3 := by ring
+      _ = (t^2)^3 := by rw [Int.natAbs_pow_two]
+      _ = t^6 := by ring
+  exact_mod_cast (show (x.natAbs:ℤ)^6+(y.natAbs:ℤ)^6=2*(p:ℤ) by
+    simpa only [evenSix] using e)
+
+/-- An entire progression of primes yields squarefree binary local-to-integer
+failures. At all exceptional primes the local witnesses are the pair of ones. -/
+theorem twice_prime_local_gap {p : ℕ} (hp : p.Prime) :
+    let E : List ℕ := [7,13,19,31,37,43,61,67,73,79,109,139,223]
+    p ≡ 1 [MOD 72*E.prod] →
+      (∀ M : ℕ, 0<M → ∃ xs : List ℕ, xs.length=2 ∧ xs.Nodup ∧
+        (∀x∈xs,0<x) ∧ (xs.map (·^6)).sum ≡ 2*p [MOD M]) ∧ ¬∃ x y : ℕ, x^6+y^6=2*p := by
+  rintro E cong
+  refine ⟨(binary_target_criterion (n:=2*p) (Nat.mul_pos (by decide) hp.pos)).mpr ?_,twice_prime_not_two_sixths hp⟩
+  have mod8 := cong.of_dvd (by decide : 8∣72*E.prod)
+  have one : p%8=1 := mod8
+  have n3 : ¬3∣2*p := by
+    have h := cong.of_dvd (by decide : 3∣72*E.prod)
+    change p%3=1 at h
+    omega
+  have v2 : (2*p).factorization 2=1 := by
+    rw [Nat.factorization_mul (by decide) hp.ne_zero,Finsupp.add_apply,Nat.prime_two.factorization_self,
+      Nat.factorization_eq_zero_of_not_dvd (by omega : ¬2∣p),add_zero]
+  have w (m : ℕ) (h : p ≡ 1 [MOD m]) : (1:ℕ)^6+1^6 ≡ 2*p [MOD 2*m] := by
+    simpa only [one_pow,one_add_one_eq_two,mul_one] using (h.mul_left' 2).symm
+  refine ⟨⟨[1,1],rfl,?_⟩,⟨[1,1],rfl,?_⟩,?_,?_⟩
+  · rw [v2]; simpa using w 8 mod8
+  · rw [Nat.factorization_eq_zero_of_not_dvd n3]
+    have h := (cong.of_dvd (by decide : 9∣72*E.prod)).mul_left 2
+    simpa using h.symm
+  · intro q mem
+    have bounds : q.Prime ∧ 5≤q := by
+      simp at mem
+      rcases mem with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> norm_num
+    obtain ⟨hq,large⟩ := bounds
+    have mq := cong.of_dvd ((List.dvd_prod mem).trans (dvd_mul_left E.prod 72))
+    have no : ¬q∣2*p := by
+      intro div
+      rcases hq.dvd_mul.mp div with d|d
+      · have := Nat.le_of_dvd (by decide : 0<2) d; omega
+      · exact hq.not_dvd_one ((mq.dvd_iff (dvd_refl _)).mp d)
+    refine ⟨[1,1],rfl,?_⟩
+    simpa [Nat.factorization_eq_zero_of_not_dvd no] using (mq.mul_left 2).symm
+  · intro q mem lo inert
+    obtain ⟨hq,dv,_⟩ := Nat.mem_primeFactors.mp mem
+    rcases hq.dvd_mul.mp dv with d|d
+    · have := Nat.le_of_dvd (by decide : 0<2) d; omega
+    · have eq := (Nat.prime_dvd_prime_iff_eq hq hp).mp d
+      omega
+
+open scoped Classical in
+/-- Even among numbers that are twice a prime, the locally soluble targets
+with no integral representation have a divergent reciprocal sum. -/
+theorem binary_local_integer_gap_reciprocals :
+    ¬ Summable (fun n : ℕ =>
+      if Squarefree n ∧ (∃ p : ℕ, p.Prime ∧ n=2*p) ∧
+        (∀ M : ℕ, 0<M → ∃ xs : List ℕ, xs.length=2 ∧ xs.Nodup ∧
+          (∀x∈xs,0<x) ∧ (xs.map (·^6)).sum ≡ n [MOD M]) ∧
+        ¬∃ x y : ℕ, x^6+y^6=n then (1:ℝ)/n else 0) := by
+  classical
+  let E : List ℕ := [7,13,19,31,37,43,61,67,73,79,109,139,223]
+  let C := 72*E.prod
+  let : NeZero C := ⟨by decide⟩
+  let P (n : ℕ) := Squarefree n ∧ (∃ p : ℕ, p.Prime ∧ n=2*p) ∧
+    (∀ M : ℕ, 0<M → ∃ xs : List ℕ, xs.length=2 ∧ xs.Nodup ∧
+      (∀x∈xs,0<x) ∧ (xs.map (·^6)).sum ≡ n [MOD M]) ∧ ¬∃ x y : ℕ, x^6+y^6=n
+  intro h
+  change Summable (fun n : ℕ => if P n then (1:ℝ)/n else 0) at h
+  have inj : Function.Injective (fun p : ℕ => 2*p) := by
+    intro x y eq
+    change 2*x=2*y at eq
+    omega
+  have doubled := (h.comp_injective inj).mul_left (2:ℝ)
+  apply two_sixths_prime_reciprocals (1:ZMod C) isUnit_one
+  refine Summable.of_nonneg_of_le (fun p => by split <;> positivity) (fun p => ?_) doubled
+  change (if p.Prime ∧ (p:ZMod C)=1 then (1:ℝ)/p else 0) ≤
+    2*(if P (2*p) then (1:ℝ)/(2*p:ℕ) else 0)
+  by_cases good : p.Prime ∧ (p:ZMod C)=1
+  · have congr : p ≡ 1 [MOD C] := (ZMod.natCast_eq_natCast_iff ..).mp (by simpa using good.2)
+    have prime_odd : ¬ 2∣p := by
+      have h := congr.of_dvd (by decide : 2∣C)
+      change p%2=1 at h
+      omega
+    have sq := (Nat.squarefree_mul (Nat.prime_two.coprime_iff_not_dvd.mpr prime_odd)).mpr
+      ⟨(Nat.squarefree_and_prime_pow_iff_prime.mpr Nat.prime_two).1,
+        (Nat.squarefree_and_prime_pow_iff_prime.mpr good.1).1⟩
+    have fits : P (2*p) := ⟨sq,⟨p,good.1,rfl⟩,twice_prime_local_gap good.1 congr⟩
+    simp only [if_pos good,if_pos fits,Nat.cast_mul,Nat.cast_ofNat]
+    field_simp
+    exact le_rfl
+  · rw [if_neg good]
+    split <;> positivity
+
 end SixthResidues
 
 private lemma local_residue (p : ℕ) (hp : p = 2 ∨ p = 3 ∨ p = 7) :
