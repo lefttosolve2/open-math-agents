@@ -1,7 +1,4 @@
 import OMAStatements.S_mo_466226
-import Mathlib.Topology.MetricSpace.Cauchy
-import Mathlib.Topology.Sequences
-
 open OMA.S_mo_466226
 open scoped ENNReal
 
@@ -25,8 +22,7 @@ private theorem embedding_single {n : ℕ} (s : ℝ) (hs : 0 ≤ s) (i : Hermite
   change inverseWeight s (chaosDegree j) * (lp.single 2 i 1 : WienerL2 n) j =
     (lp.single 2 i (inverseWeight s (chaosDegree i)) : WienerL2 n) j
   by_cases h : j = i
-  · subst j
-    rw [lp.single_apply_self, lp.single_apply_self, mul_one]
+  · subst j; simp
   · rw [lp.single_apply_ne _ _ _ h, lp.single_apply_ne _ _ _ h, mul_zero]
 
 private theorem projection_single_of_le {n : ℕ} (N : ℕ) (i : HermiteIndex n)
@@ -48,9 +44,7 @@ private theorem not_compact_sobolev_ball (n : ℕ) (hn : 0 < n) (s : ℝ) (hs : 
   have hi : Function.Injective i := by
     intro j k heq
     by_contra hne
-    have hval := congrArg (fun a : HermiteIndex n => a.2 j) heq
-    change Finsupp.single j 1 j = Finsupp.single k 1 j at hval
-    simp [Finsupp.single_eq_same, Finsupp.single_eq_of_ne hne] at hval
+    simpa [i, Finsupp.single_eq_of_ne hne] using congrArg (fun a : HermiteIndex n => a.2 j) heq
   have hx (j : ℕ) :
       x j ∈ sobolevEmbedding s hs '' Metric.closedBall (0 : WienerL2 n) 1 := by
     refine ⟨lp.single 2 (i j) (1 : ℝ), single_mem_closedBall (i j), ?_⟩
@@ -79,8 +73,7 @@ private theorem projection_error_le {n : ℕ} (s : ℝ) (hs : 0 ≤ s) (N : ℕ)
       change ‖(if chaosDegree i < N then inverseWeight s (chaosDegree i) * g i else 0) -
         inverseWeight s (chaosDegree i) * g i‖ ≤ ‖inverseWeight s N * g i‖
       by_cases hi : chaosDegree i < N
-      · rw [if_pos hi, sub_self, norm_zero]
-        exact norm_nonneg _
+      · rw [if_pos hi, sub_self, norm_zero]; exact norm_nonneg _
       · have hw : inverseWeight s (chaosDegree i) ≤ inverseWeight s N :=
           Real.rpow_le_rpow_of_nonpos (by positivity)
             (add_le_add (Nat.cast_le.mpr (Nat.le_of_not_gt hi)) le_rfl) (by linarith)
@@ -102,11 +95,11 @@ theorem OMA.solution : type_of% @OMA.S_mo_466226.main := by
     have hi : chaosDegree i = N := chaosDegree_single c 0 N
     let g : WienerL2 n := lp.single 2 i 1
     refine ⟨sobolevEmbedding s hs g, ⟨g, single_mem_closedBall i, rfl⟩, ?_⟩
-    change ‖chaosProjection N (sobolevEmbedding s hs (lp.single 2 i (1 : ℝ))) -
-      sobolevEmbedding s hs (lp.single 2 i (1 : ℝ))‖ = inverseWeight s N
+    change ‖chaosProjection N (sobolevEmbedding s hs g) - _‖ = _
+    dsimp only [g]
     rw [embedding_single, projection_single_of_le _ _ _ hi.ge, zero_sub, norm_neg,
       lp.norm_single (by norm_num), hi, Real.norm_of_nonneg (inverseWeight_pos s N).le]
   · rintro _ ⟨_, ⟨g, hg, rfl⟩, rfl⟩
-    have hg' : ‖g‖ ≤ 1 := by simpa [Metric.mem_closedBall] using hg
-    exact (projection_error_le s hs N g).trans
-      (mul_le_of_le_one_right (inverseWeight_pos s N).le hg')
+    apply (projection_error_le s hs N g).trans
+    apply mul_le_of_le_one_right (inverseWeight_pos s N).le
+    simpa [Metric.mem_closedBall] using hg
