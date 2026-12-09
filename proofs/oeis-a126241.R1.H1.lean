@@ -27,17 +27,13 @@ lemma terras (n : ℕ) : ∀ d, 3 ^ oddSteps n d * n ≤ 2 ^ d * T^[d] n := by
     rw [oddSteps_succ, Function.iterate_succ_apply']
     set m := T^[d] n
     unfold T
+    have e2 : ∀ x : ℕ, x = 2 * (x / 2) → 2 ^ (d + 1) * (x / 2) = 2 ^ d * x :=
+      fun x hx => by rw [pow_succ, mul_assoc, ← hx]
     rcases Nat.mod_two_eq_zero_or_one m with h | h
-    · have e : 2 ^ (d + 1) * (m / 2) = 2 ^ d * m := by
-        rw [pow_succ]; have : m = 2 * (m / 2) := by omega
-        conv_rhs => rw [this]
-        ring
+    · have e := e2 m (by omega)
       simp only [h, if_true, show ¬ (0 = 1) by norm_num, if_false, add_zero, e]
       exact ih
-    · have e : 2 ^ (d + 1) * ((3 * m + 1) / 2) = 2 ^ d * (3 * m + 1) := by
-        rw [pow_succ]; have : 3 * m + 1 = 2 * ((3 * m + 1) / 2) := by omega
-        conv_rhs => rw [this]
-        ring
+    · have e := e2 (3 * m + 1) (by omega)
       simp only [h, if_true, show ¬ (1 = 0) by norm_num, if_false]
       rw [e, pow_succ]
       nlinarith [Nat.zero_le (2 ^ d)]
