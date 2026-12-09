@@ -772,220 +772,34 @@ private abbrev S1 : Type := F8 ⋊[s1Action] S4
 private instance : Group.IsSolvable S4 := isSolvable_semidirect
 private instance : Group.IsSolvable S1 := isSolvable_semidirect
 
-private lemma s1_pow_right (x : S1) (n : ℕ) : (x ^ n).right = x.right ^ n :=
-  (SemidirectProduct.rightHom (φ := s1Action)).map_pow x n
-
-private lemma s1_pow_left (x : S1) (n : ℕ) :
-    (x ^ n).left = ∏ j ∈ Finset.range n, (s1Action x.right ^ j) x.left := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ']
-    change x.left * (s1Action x.right) (x ^ n).left = _
-    rw [ih, map_prod, Finset.prod_range_succ']
-    simp only [pow_zero, MulAut.one_apply, pow_succ', MulAut.mul_apply, mul_comm]
-
-private lemma f8_mul_self (v : F8) : v * v = 1 := by
-  obtain ⟨⟨a, b, c⟩, rfl⟩ := Multiplicative.ofAdd.surjective v
-  apply Multiplicative.toAdd.injective
-  rw [toAdd_mul]
-  fin_cases a <;> fin_cases b <;> fin_cases c <;> decide
-
-private lemma prod_range_mul_of_pow_eq_one {α : MulAut F8} {r q : ℕ} (hr : α ^ r = 1) (v : F8) :
-    ∏ j ∈ Finset.range (r * q), (α ^ j) v = (∏ j ∈ Finset.range r, (α ^ j) v) ^ q := by
-  induction q with
-  | zero => simp
-  | succ q ih =>
-    rw [Nat.mul_succ, Finset.prod_range_add, ih, pow_succ]
-    congr 1
-    apply Finset.prod_congr rfl
-    intro j _
-    rw [pow_add, pow_mul, hr, one_pow, one_mul]
-
+set_option maxRecDepth 100000 in
 private lemma exp_S1 (x : S1) : x ^ 42 = 1 := by
-  refine SemidirectProduct.ext ?_ ?_
-  · rw [s1_pow_left]
-    have h21 : s1Action x.right ^ 21 = 1 := by
-      rw [← map_pow, exp_S4, map_one]
-    rw [show (42 : ℕ) = 21 * 2 from rfl, prod_range_mul_of_pow_eq_one h21, sq, f8_mul_self]
-    exact SemidirectProduct.one_left.symm
-  · rw [s1_pow_right, show (42 : ℕ) = 21 * 2 from rfl, pow_mul, exp_S4, one_pow]
-    exact SemidirectProduct.one_right.symm
+  have h : ∀ x : S1, x ^ 42 = 1 := by decide
+  exact h x
 
-private def s1FiberCard (k : S4) (d : ℕ) : ℕ :=
-  if k ^ d = 1 then
-    Fintype.card {v : F8 // (∏ j ∈ Finset.range d, (s1Action k ^ j) v) = 1}
-  else 0
-
-private lemma L_S1_eq_sum (d : ℕ) :
-    L S1 d = ∑ k : S4, s1FiberCard k d := by
-  classical
-  unfold L
-  rw [Nat.card_eq_fintype_card]
-  have e : {x : S1 // x ^ d = 1} ≃
-      Σ k : S4, {v : F8 // k ^ d = 1 ∧ (∏ j ∈ Finset.range d, (s1Action k ^ j) v) = 1} :=
-    { toFun := fun ⟨⟨v, k⟩, hx⟩ =>
-        ⟨k, ⟨v, by rw [← s1_pow_right ⟨v, k⟩ d, hx]; rfl,
-          by rw [← s1_pow_left ⟨v, k⟩ d, hx]; rfl⟩⟩
-      invFun := fun ⟨k, ⟨v, hk, hv⟩⟩ =>
-        ⟨⟨v, k⟩, SemidirectProduct.ext (by rw [s1_pow_left]; exact hv) (by rw [s1_pow_right]; exact hk)⟩
-      left_inv := fun ⟨⟨_, _⟩, _⟩ => rfl
-      right_inv := fun ⟨_, ⟨_, _, _⟩⟩ => rfl }
-  rw [Fintype.card_congr e, Fintype.card_sigma]
-  apply Finset.sum_congr rfl
-  intro k _
-  unfold s1FiberCard
-  split_ifs with hk
-  · refine Fintype.card_congr (Equiv.subtypeEquivRight fun v => by simp [hk])
-  · rw [Fintype.card_eq_zero_iff]
-    exact ⟨fun ⟨_, h, _⟩ => hk h⟩
-
-private lemma s1FiberCard_val (k : S4) (d : ℕ) :
-    s1FiberCard k d =
-      if k = 1 then (if 2 ∣ d then 8 else 1)
-      else if Multiplicative.toAdd k.right = 0 then (if 7 ∣ d then 8 else 0)
-      else (if 6 ∣ d then 8 else if 3 ∣ d then 4 else 0) := by
-  have hcardF8 : Fintype.card F8 = 8 := by decide
-  by_cases hk1 : k = 1
-  · subst hk1
-    simp only [↓reduceIte, s1FiberCard, one_pow, map_one, one_pow, MulAut.one_apply,
-      Finset.prod_const, Finset.card_range]
-    by_cases h2 : 2 ∣ d
-    · obtain ⟨q, rfl⟩ := h2
-      simp only [dvd_mul_right, ↓reduceIte]
-      have hall : ∀ v : F8, v ^ (2 * q) = 1 := fun v => by
-        rw [pow_mul, sq, f8_mul_self, one_pow]
-      have : Fintype.card {v : F8 // v ^ (2 * q) = 1} = Fintype.card F8 :=
-        Fintype.card_of_subtype Finset.univ (fun v => ⟨fun _ => hall v, fun _ => Finset.mem_univ v⟩)
-      rw [← hcardF8]; exact this
-    · simp only [h2, ↓reduceIte]
-      have hodd : d % 2 = 1 := by omega
-      have hiff : ∀ v : F8, v ^ d = 1 ↔ v = 1 := fun v => by
-        conv_lhs => rw [← Nat.div_add_mod d 2, pow_add, pow_mul, sq, f8_mul_self, one_pow, one_mul,
-          hodd, pow_one]
-      have e : {v : F8 // v ^ d = 1} ≃ Unit :=
-        { toFun := fun _ => ()
-          invFun := fun _ => ⟨1, one_pow d⟩
-          left_inv := fun ⟨v, hv⟩ => Subtype.ext ((hiff v).mp hv).symm
-          right_inv := fun _ => rfl }
-      rw [Fintype.card_congr e, Fintype.card_unit]
-  · simp only [hk1, ↓reduceIte]
-    obtain ⟨kl, kr⟩ := k
-    obtain ⟨a, rfl⟩ := Multiplicative.ofAdd.surjective kl
-    obtain ⟨j, rfl⟩ := Multiplicative.ofAdd.surjective kr
-    by_cases hj : j = 0
-    · subst hj
-      simp only [toAdd_ofAdd, ↓reduceIte]
-      have ha0 : a ≠ 0 := fun h => hk1 (by subst h; rfl)
-      have hk7 : (⟨Multiplicative.ofAdd a, Multiplicative.ofAdd 0⟩ : S4) ^ 7 = 1 := by
-        fin_cases a <;> first | exact absurd rfl ha0 | decide
-      have hk_iff : (⟨Multiplicative.ofAdd a, Multiplicative.ofAdd 0⟩ : S4) ^ d = 1 ↔ 7 ∣ d := by
-        constructor
-        · intro hd
-          by_contra h7
-          have hmod : d % 7 ≠ 0 := fun h => h7 (Nat.dvd_of_mod_eq_zero h)
-          have hlt : d % 7 < 7 := Nat.mod_lt d (by decide)
-          have hpow : (⟨Multiplicative.ofAdd a, Multiplicative.ofAdd 0⟩ : S4) ^ (d % 7) = 1 := by
-            have := hd
-            conv_lhs at this => rw [← Nat.div_add_mod d 7, pow_add, pow_mul, hk7, one_pow, one_mul]
-            exact this
-          fin_cases a <;> first | exact absurd rfl ha0 |
-            (interval_cases (d % 7) <;> first | exact absurd rfl hmod | exact absurd hpow (by decide))
-        · rintro ⟨q, rfl⟩; rw [pow_mul, hk7, one_pow]
-      unfold s1FiberCard
-      by_cases h7 : 7 ∣ d
-      · simp only [hk_iff.mpr h7, ↓reduceIte, h7]
-        obtain ⟨q, rfl⟩ := h7
-        have hact7 : s1Action ⟨Multiplicative.ofAdd a, Multiplicative.ofAdd 0⟩ ^ 7 = 1 := by
-          rw [← map_pow, hk7, map_one]
-        have hblk : ∀ v : F8,
-            (∏ i ∈ Finset.range 7, (s1Action ⟨Multiplicative.ofAdd a, Multiplicative.ofAdd 0⟩ ^ i) v) = 1 := by
-          intro v
-          obtain ⟨⟨x, y, z⟩, rfl⟩ := Multiplicative.ofAdd.surjective v
-          fin_cases a <;> first | exact absurd rfl ha0 | (fin_cases x <;> fin_cases y <;> fin_cases z <;> decide)
-        have hall : ∀ v : F8,
-            (∏ i ∈ Finset.range (7 * q), (s1Action ⟨Multiplicative.ofAdd a, Multiplicative.ofAdd 0⟩ ^ i) v) = 1 :=
-          fun v => by rw [prod_range_mul_of_pow_eq_one hact7, hblk v, one_pow]
-        rw [← hcardF8]
-        exact Fintype.card_of_subtype Finset.univ (fun v => ⟨fun _ => hall v, fun _ => Finset.mem_univ v⟩)
-      · simp only [h7, ↓reduceIte]
-        rw [if_neg (mt hk_iff.mp h7)]
-    · simp only [toAdd_ofAdd, hj, ↓reduceIte]
-      have hk3 : (⟨Multiplicative.ofAdd a, Multiplicative.ofAdd j⟩ : S4) ^ 3 = 1 := by
-        fin_cases a <;> fin_cases j <;> first | exact absurd rfl hj | decide
-      have hk_iff : (⟨Multiplicative.ofAdd a, Multiplicative.ofAdd j⟩ : S4) ^ d = 1 ↔ 3 ∣ d := by
-        constructor
-        · intro hd
-          by_contra h3
-          have hmod : d % 3 ≠ 0 := fun h => h3 (Nat.dvd_of_mod_eq_zero h)
-          have hlt : d % 3 < 3 := Nat.mod_lt d (by decide)
-          have hpow : (⟨Multiplicative.ofAdd a, Multiplicative.ofAdd j⟩ : S4) ^ (d % 3) = 1 := by
-            have := hd
-            conv_lhs at this => rw [← Nat.div_add_mod d 3, pow_add, pow_mul, hk3, one_pow, one_mul]
-            exact this
-          fin_cases a <;> fin_cases j <;> first | exact absurd rfl hj |
-            (interval_cases (d % 3) <;> first | exact absurd rfl hmod | exact absurd hpow (by decide))
-        · rintro ⟨q, rfl⟩; rw [pow_mul, hk3, one_pow]
-      have hact3 : s1Action ⟨Multiplicative.ofAdd a, Multiplicative.ofAdd j⟩ ^ 3 = 1 := by
-        rw [← map_pow, hk3, map_one]
-      unfold s1FiberCard
-      by_cases h6 : 6 ∣ d
-      · have h3 : 3 ∣ d := dvd_trans (by decide) h6
-        simp only [hk_iff.mpr h3, ↓reduceIte, h6]
-        obtain ⟨q, rfl⟩ := h6
-        have h6q : 6 * q = 3 * (2 * q) := by ring
-        have hall : ∀ v : F8,
-            (∏ i ∈ Finset.range (6 * q), (s1Action ⟨Multiplicative.ofAdd a, Multiplicative.ofAdd j⟩ ^ i) v) = 1 := by
-          intro v
-          rw [h6q, prod_range_mul_of_pow_eq_one hact3, pow_mul, sq, f8_mul_self, one_pow]
-        rw [← hcardF8]
-        exact Fintype.card_of_subtype Finset.univ (fun v => ⟨fun _ => hall v, fun _ => Finset.mem_univ v⟩)
-      · simp only [h6, ↓reduceIte]
-        by_cases h3 : 3 ∣ d
-        · simp only [hk_iff.mpr h3, ↓reduceIte, h3]
-          obtain ⟨q, rfl⟩ := h3
-          have hqodd : q % 2 = 1 := by
-            have : ¬ (2 ∣ q) := fun ⟨r, hr⟩ => h6 ⟨r, by omega⟩
-            omega
-          have hprod : ∀ v : F8,
-              (∏ i ∈ Finset.range (3 * q), (s1Action ⟨Multiplicative.ofAdd a, Multiplicative.ofAdd j⟩ ^ i) v) =
-              (∏ i ∈ Finset.range 3, (s1Action ⟨Multiplicative.ofAdd a, Multiplicative.ofAdd j⟩ ^ i) v) := by
-            intro v
-            rw [prod_range_mul_of_pow_eq_one hact3]
-            conv_lhs => rw [← Nat.div_add_mod q 2, pow_add, pow_mul, sq, f8_mul_self, one_pow,
-              one_mul, hqodd, pow_one]
-          simp_rw [hprod]
-          fin_cases a <;> fin_cases j <;> first | exact absurd rfl hj | decide
-        · simp only [h3, ↓reduceIte]
-          rw [if_neg (mt hk_iff.mp h3)]
-
+set_option maxRecDepth 100000 in
 private lemma L_S1 (d : ℕ) :
     L S1 d = (if 2 ∣ d then 8 else 1) +
       6 * (if 7 ∣ d then 8 else 0) +
       14 * (if 6 ∣ d then 8 else if 3 ∣ d then 4 else 0) := by
-  rw [L_S1_eq_sum]
-  simp_rw [s1FiberCard_val]
-  have hcard1 : (Finset.univ.filter fun k : S4 => k = 1).card = 1 := by decide
-  have hcard2 : (Finset.univ.filter fun k : S4 => k ≠ 1 ∧ Multiplicative.toAdd k.right = 0).card = 6 := by
-    decide
-  have hcard3 : (Finset.univ.filter fun k : S4 => Multiplicative.toAdd k.right ≠ 0).card = 14 := by
-    decide
-  let c1 := if 2 ∣ d then 8 else 1
-  let c2 := if 7 ∣ d then 8 else 0
-  let c3 := if 6 ∣ d then 8 else if 3 ∣ d then 4 else 0
-  change ∑ k : S4, (if k = 1 then c1 else if Multiplicative.toAdd k.right = 0 then c2 else c3) =
-    c1 + 6 * c2 + 14 * c3
-  have hsplit1 : ∀ k : S4,
-      (if k = 1 then c1 else if Multiplicative.toAdd k.right = 0 then c2 else c3) =
-      (if k = 1 then c1 else 0) +
-      (if k ≠ 1 ∧ Multiplicative.toAdd k.right = 0 then c2 else 0) +
-      (if Multiplicative.toAdd k.right ≠ 0 then c3 else 0) := by
-    intro k
-    by_cases h1 : k = 1
-    · subst h1; simp
-    · by_cases h2 : Multiplicative.toAdd k.right = 0 <;> simp [h1, h2]
-  simp_rw [hsplit1, Finset.sum_add_distrib, Finset.sum_ite, Finset.sum_const_zero, add_zero,
-    Finset.sum_const, smul_eq_mul, hcard1, hcard2, hcard3, one_mul]
+  rw [L_eq_gcd S1 exp_S1]
+  have h2 : 2 ∣ d ↔ 2 ∣ Nat.gcd d 42 :=
+    ⟨fun h => Nat.dvd_gcd h (by decide), fun h => dvd_trans h (Nat.gcd_dvd_left d 42)⟩
+  have h3 : 3 ∣ d ↔ 3 ∣ Nat.gcd d 42 :=
+    ⟨fun h => Nat.dvd_gcd h (by decide), fun h => dvd_trans h (Nat.gcd_dvd_left d 42)⟩
+  have h6 : 6 ∣ d ↔ 6 ∣ Nat.gcd d 42 :=
+    ⟨fun h => Nat.dvd_gcd h (by decide), fun h => dvd_trans h (Nat.gcd_dvd_left d 42)⟩
+  have h7 : 7 ∣ d ↔ 7 ∣ Nat.gcd d 42 :=
+    ⟨fun h => Nat.dvd_gcd h (by decide), fun h => dvd_trans h (Nat.gcd_dvd_left d 42)⟩
+  simp only [h2, h3, h6, h7]
+  generalize hg : Nat.gcd d 42 = g at *
+  have h1 : 42 % g = 0 := Nat.mod_eq_zero_of_dvd (hg ▸ Nat.gcd_dvd_right d 42)
+  have hmem : g ∈ Nat.divisors 42 := Nat.mem_divisors.mpr ⟨Nat.dvd_of_mod_eq_zero h1, by decide⟩
+  have hlist : Nat.divisors 42 = {1, 2, 3, 6, 7, 14, 21, 42} := by decide
+  rw [hlist] at hmem
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hmem
+  rcases hmem with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+    (unfold L; rw [Nat.card_eq_fintype_card]; decide)
 
 /-! ### `S2 = C_7 ⋊ (C_3 × (C_3 ⋊ Q_16))` -/
 
