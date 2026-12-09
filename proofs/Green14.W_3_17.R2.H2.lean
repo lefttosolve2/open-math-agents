@@ -1,6 +1,10 @@
 import OMAReductions.R_Green14_W_3_17_R2
 import Mathlib.Data.Nat.Bitwise
 import Mathlib.Init
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 10000 in
+section
 
 /-
 The complete even palindromic spectrum for red3 and blue17 progressions.
@@ -608,1973 +612,665 @@ lemma certAction_sound (s : State) (i : Nat) (c : Nat → Bool)
     (pal : Palindromic c) (hs : Compatible s c) (hb : NoBlueRuns c) :
     (certAction s i).Sound c := actions_sound readPoint inspect certWord certLength s i c pal hs hb
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate0 : Gate := gateOfFoldedRun certAction certAction_sound #[] 234 392 0x882aa33bfbfffffffffffffffffffffffff 0x88080000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate1 : Gate := gateOfFoldedRun certAction certAction_sound #[] 494 643 0x881149d9cafef7efff33bffdffffeffffff 0x88004000020000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate2 : Gate := gateOfFoldedRun certAction certAction_sound #[gate1] 443 739 0x88115fddcefff7fffffffffffffffffffff 0x88004000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate3 : Gate := gateOfFoldedRun certAction certAction_sound #[] 1162 1335 0x8a331de775fdbff7fdceffffffff7ffffff 0x88000000040000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate4 : Gate := gateOfFoldedRun certAction certAction_sound #[] 1367 1541 0x8a33b8ef3bafe7ffffff73bffffffffefff 0x88000000002000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate5 : Gate := gateOfFoldedRun certAction certAction_sound #[gate3, gate4] 968 1541 0x8a33bdeffffffffffffffffffffffffffff 0x88000000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate6 : Gate := gateOfFoldedRun certAction certAction_sound #[gate5] 739 1541 0x8a33bffffffffffffffffffffffffffffff 0x88000000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate7 : Gate := gateOfFoldedRun certAction certAction_sound #[gate0, gate2, gate6] 2 1541 0x8b3bfffffffffffffffffffffffffffffff 0x88000000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate8 : Gate := gateOfFoldedRun certAction certAction_sound #[] 1606 1757 0x85546dc7df7ffffffffffffffffffffffff 0x81040000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate9 : Gate := gateOfFoldedRun certAction certAction_sound #[] 1862 2025 0x85586dfd7ff9fedcfcfffffdfffffffffff 0x81000001000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate10 : Gate := gateOfFoldedRun certAction certAction_sound #[] 2137 2314 0x855835befebffeffffbf3f7fffffffbffff 0x81000000008000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate11 : Gate := gateOfFoldedRun certAction certAction_sound #[] 2363 2526 0x85587d76df7f5fff7fffffefcfdffffffff 0x81000000000040000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate12 : Gate := gateOfFoldedRun certAction certAction_sound #[] 2570 2755 0x8558edbaff6fbfafffbffffffffbf3f7fff 0x81000000000000200000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate13 : Gate := gateOfFoldedRun certAction certAction_sound #[] 2821 3000 0x8558fdfebb7fb7dfd7ffdffffffffffefcf 0x81000000000000001000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate14 : Gate := gateOfFoldedRun certAction certAction_sound #[] 3000 3239 0x8578fdfeff7fbfdfeffffffffffffffffff 0x81000000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate15 : Gate := gateOfFoldedRun certAction certAction_sound #[gate11, gate12, gate13, gate14] 2314 3239 0x8578fdfeff7ffffffffffffffffffffffff 0x81000000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate16 : Gate := gateOfFoldedRun certAction certAction_sound #[gate9, gate10, gate15] 1757 3239 0x8578fdfffffffffffffffffffffffffffff 0x81000000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate17 : Gate := gateOfFoldedRun certAction certAction_sound #[] 3392 3563 0x80a531cedb7ffffffffffffffffffffffff 0x80240000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate18 : Gate := gateOfFoldedRun certAction certAction_sound #[gate17] 3241 3563 0xa0a573cedb7ffffffffffffffffffffffff 0x80240000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate19 : Gate := gateOfFoldedRun certAction certAction_sound #[] 3654 3842 0xa2aa22bedfe3feffeffffffffffffffffff 0x80200200000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate20 : Gate := gateOfFoldedRun certAction certAction_sound #[] 3899 4065 0xa2aae1befebffffbfdff3fefffffffbffff 0x80200000008000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate21 : Gate := gateOfFoldedRun certAction certAction_sound #[] 4090 4267 0xa2aa6176ff7f5ffffdffff7fcffbfffffff 0x80200000000040000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate22 : Gate := gateOfFoldedRun certAction certAction_sound #[] 4426 4600 0xa2abe1fadb7fb7afeffedfffffdff3fefff 0x80200000000000200000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate23 : Gate := gateOfFoldedRun certAction certAction_sound #[gate22] 4268 4600 0xa2abe1fadb7fbfaffffeffffffdff3fefff 0x80200000000000200000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate24 : Gate := gateOfFoldedRun certAction certAction_sound #[] 4729 4882 0xa2aaa1f6bf7dbfdfd7ffff7ffffffff7fcf 0x80200000000000001000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate25 : Gate := gateOfFoldedRun certAction certAction_sound #[] 5043 5268 0xa2abf1bef96fb6dfefebdfffbffffffffff 0x80200000000000000008000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate26 : Gate := gateOfFoldedRun certAction certAction_sound #[gate25] 4882 5268 0xa2abf1feff7fbfdfeffffffffffffffffff 0x80200000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate27 : Gate := gateOfFoldedRun certAction certAction_sound #[gate21, gate23, gate24, gate26] 4065 5268 0xa2abf1feff7ffffffffffffffffffffffff 0x80200000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate28 : Gate := gateOfFoldedRun certAction certAction_sound #[] 5478 5688 0xa0559f4afd7ffffffffffffffffffffffff 0xa0040000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate29 : Gate := gateOfFoldedRun certAction certAction_sound #[gate28] 5270 5688 0xa055df4bff7ffffffffffffffffffffffff 0xa0040000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate30 : Gate := gateOfFoldedRun certAction certAction_sound #[] 5975 6114 0x9414514fcf7777fffffffffffffffffffff 0x80044000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate31 : Gate := gateOfFoldedRun certAction certAction_sound #[gate30] 5689 6114 0x94145bcfcf7777fffffffffffffffffffff 0x80044000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate32 : Gate := gateOfFoldedRun certAction certAction_sound #[] 6318 6467 0x84c5aa4cfa73bddeaff3efdfefffeffffff 0x80040200020000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate33 : Gate := gateOfFoldedRun certAction certAction_sound #[gate32] 6252 6587 0x84c5baceff73bfdfeffffffffffffffffff 0x80040200000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate34 : Gate := gateOfFoldedRun certAction certAction_sound #[] 6788 6929 0x80852d4eaa77e7ee3ff1ffdfbefbeffffff 0x80040000820000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate35 : Gate := gateOfFoldedRun certAction certAction_sound #[gate34] 6757 7057 0x80953d4ebf7fefef3ffdffffbffffffffff 0x80040000800000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate36 : Gate := gateOfFoldedRun certAction certAction_sound #[gate35] 6588 7057 0x90953dcebf7fefef3ffdffffbffffffffff 0x80040000800000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate37 : Gate := gateOfFoldedRun certAction certAction_sound #[] 7232 7427 0x84d59d0e757bfffb7fcfff7fffff7ffffff 0x80040000040000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate38 : Gate := gateOfFoldedRun certAction certAction_sound #[gate37] 7058 7427 0x94d59d8f757ffffb7fcfff7fffff7ffffff 0x80040000040000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate39 : Gate := gateOfFoldedRun certAction certAction_sound #[] 7741 7943 0x94d4a9cf7b2bffdffafff3ff9ffffffefff 0x80040000002000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate40 : Gate := gateOfFoldedRun certAction certAction_sound #[gate39] 7444 7943 0x94d4a9cf7b2ffffffafff3ffdffffffefff 0x80040000002000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate41 : Gate := gateOfFoldedRun certAction certAction_sound #[gate33, gate36, gate38, gate40] 6114 7943 0x94d5bfcfff7ffffffffffffffffffffffff 0x80040000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate42 : Gate := gateOfFoldedRun certAction certAction_sound #[] 8145 8296 0xa20aaaad2fffbffffffffffffffffffffff 0xa0008000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate43 : Gate := gateOfFoldedRun certAction certAction_sound #[gate42] 7982 8296 0xa20aabfd2fffbffffffffffffffffffffff 0xa0008000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate44 : Gate := gateOfFoldedRun certAction certAction_sound #[] 8439 8591 0x8202aaf73ff3befbeffffffffffffffffff 0x80008200000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate45 : Gate := gateOfFoldedRun certAction certAction_sound #[] 8592 8766 0x9252bdd73dffbcf7feffdffffffffffffff 0x80008010000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate46 : Gate := gateOfFoldedRun certAction certAction_sound #[] 8767 8943 0x92529def35ffbfdffdcfffefffff7ffffff 0x80008000040000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate47 : Gate := gateOfFoldedRun certAction certAction_sound #[gate44, gate45, gate46] 8296 8983 0x925abfff3fffbffffffffffffffffffffff 0x80008000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate48 : Gate := gateOfFoldedRun certAction certAction_sound #[] 8985 9153 0xb48b52bffcf3ffdb6ffffffffffffffffff 0x80001200000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate49 : Gate := gateOfFoldedRun certAction certAction_sound #[] 9276 9432 0xa49b55fefcbfffdbfffe3ffff7ffffbffff 0x80001000008000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate50 : Gate := gateOfFoldedRun certAction certAction_sound #[] 9739 9952 0xb49b55b6f87fb7dfefebffffffffeffffbf 0x80001000000000000008000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate51 : Gate := gateOfFoldedRun certAction certAction_sound #[gate50] 9568 9952 0xb49b55fefc7fbfdffffffffffffffffffff 0x80001000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate52 : Gate := gateOfFoldedRun certAction certAction_sound #[gate49, gate51] 9248 9952 0xb49b55fefcffffdffffffffffffffffffff 0x80001000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate53 : Gate := gateOfFoldedRun certAction certAction_sound #[] 10277 10465 0x948a6afb7fb37fdfeefff7fffffffffffff 0x90000200000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate54 : Gate := gateOfFoldedRun certAction certAction_sound #[gate53] 10124 10465 0x948a6afb7fb37fdfeffffffffffffffffff 0x90000200000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate55 : Gate := gateOfFoldedRun certAction certAction_sound #[gate54] 9954 10465 0x948a6afbffb37fffeffffffffffffffffff 0x90000200000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate56 : Gate := gateOfFoldedRun certAction certAction_sound #[] 10566 10776 0x864342e7cff3f7bdeffffffffffffffffff 0x80004200000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate57 : Gate := gateOfFoldedRun certAction certAction_sound #[] 10777 10937 0xa6c3229ffff33fffeabffffffffffffffff 0x80000280000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate58 : Gate := gateOfFoldedRun certAction certAction_sound #[] 11167 11358 0xa4ca2a7d7f73ffdceef7fbfdfffffffffff 0x80000201000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate59 : Gate := gateOfFoldedRun certAction certAction_sound #[gate58] 10938 11358 0xa6ca2a7d7f73fffceff7fbfdfffffffffff 0x80000201000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate60 : Gate := gateOfFoldedRun certAction certAction_sound #[] 11483 11644 0xa4cb2a7c7af3fddfeef3efffefffeffffff 0x80000200020000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate61 : Gate := gateOfFoldedRun certAction certAction_sound #[] 11657 11808 0xa2cb2a5ef9f3ebffefffdfffbf3ffffefff 0x80000200000008000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate62 : Gate := gateOfFoldedRun certAction certAction_sound #[gate60, gate61] 11358 11939 0xa6cb2a7efff3ffffeffffffffffffffffff 0x80000200000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate63 : Gate := gateOfFoldedRun certAction certAction_sound #[] 12006 12176 0xb653655efebfcefffff73fefffdfffbffff 0x80000040008000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate64 : Gate := gateOfFoldedRun certAction certAction_sound #[] 12177 12347 0xb6536d5efb7f4fffffb7ffffc7fffff7fff 0x80000040000040000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate65 : Gate := gateOfFoldedRun certAction certAction_sound #[] 12369 12545 0xa6536d5aff7f8faffff7ffeffffbf3fffff 0x80000040000000200000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate66 : Gate := gateOfFoldedRun certAction certAction_sound #[] 12545 12734 0xb6536d5eff7f8fdffff7fffffffffffffff 0x80000040000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate67 : Gate := gateOfFoldedRun certAction certAction_sound #[gate55, gate56, gate57, gate59, gate62, gate63, gate64, gate65, gate66] 9952 12734 0xb6db6ffffffffffffffffffffffffffffff 0x80000000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate68 : Gate := gateOfFoldedRun certAction certAction_sound #[gate18, gate19, gate20, gate27, gate29, gate31, gate41, gate43, gate47, gate48, gate52, gate67] 3239 12734 0xb6fffffffffffffffffffffffffffffffff 0x80000000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate69 : Gate := gateOfFoldedRun certAction certAction_sound #[] 12815 12967 0x605f1f32fd7ffffffffffffffffffffffff 0x60040000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate70 : Gate := gateOfFoldedRun certAction certAction_sound #[] 13023 13184 0x528c7e87f87fbffffffffffffffffffffff 0x400c0000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate71 : Gate := gateOfFoldedRun certAction certAction_sound #[] 13185 13318 0x569473b7b77777fffffffffffffffffffff 0x40044000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate72 : Gate := gateOfFoldedRun certAction certAction_sound #[] 13572 13740 0x42963da3ef7fefeedffdffffbffffffffff 0x40040000800000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate73 : Gate := gateOfFoldedRun certAction certAction_sound #[] 13974 14176 0x46d72d275f6dbfdb7fb7ff7df7df7ffffff 0x40040001040000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate74 : Gate := gateOfFoldedRun certAction certAction_sound #[gate73] 13787 14232 0x46d72da75f7ffffb7fb7ff7fffff7ffffff 0x40040000040000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate75 : Gate := gateOfFoldedRun certAction certAction_sound #[] 14232 14411 0x56d73da77b7ffffffffffffffffffffffff 0x40040000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate76 : Gate := gateOfFoldedRun certAction certAction_sound #[gate72, gate74, gate75] 13455 14411 0x56d73db7ff7ffffffffffffffffffffffff 0x40040000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate77 : Gate := gateOfFoldedRun certAction certAction_sound #[gate70, gate71, gate76] 12967 14411 0x56df7fb7ff7ffffffffffffffffffffffff 0x40040000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate78 : Gate := gateOfFoldedRun certAction certAction_sound #[] 14467 14623 0x5002efbbffad7fffeffffffffffffffffff 0x50000200000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate79 : Gate := gateOfFoldedRun certAction certAction_sound #[] 14642 14785 0x4681e7afb7edf7bdeffffffffffffffffff 0x40004200000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate80 : Gate := gateOfFoldedRun certAction certAction_sound #[] 14838 14990 0x628ba28fffecdfffeabffffffffffffffff 0x40000280000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate81 : Gate := gateOfFoldedRun certAction certAction_sound #[] 15015 15218 0x665b2f37df6dfffb6ff7fbfdfffffffffff 0x40000201000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate82 : Gate := gateOfFoldedRun certAction certAction_sound #[] 15258 15449 0x64db8f346f297cfbefedeffdeeffedfffee 0x40000200020000200000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate83 : Gate := gateOfFoldedRun certAction certAction_sound #[] 15490 15683 0x64db8f3c6fa9fddfeeedefffefffeffffff 0x40000200020000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate84 : Gate := gateOfFoldedRun certAction certAction_sound #[] 15684 15836 0x66cbae3efdcd7fffe7ffff97ffffbfffff7 0x40000200000400000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate85 : Gate := gateOfFoldedRun certAction certAction_sound #[] 16003 16216 0x62dbaf36d969befb6df7db7dbedffdb6dff 0x40008200000008000040000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate86 : Gate := gateOfFoldedRun certAction certAction_sound #[] 16427 16651 0x66dbaf3ef9e9befbefbedfffbedffffefff 0x40000200000008000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate87 : Gate := gateOfFoldedRun certAction certAction_sound #[gate85, gate86] 15927 16651 0x66dbaf3ef9e9befbefffdfffbedffffefff 0x40000200000008000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate88 : Gate := gateOfFoldedRun certAction certAction_sound #[] 16702 16892 0x64d98f347d69f631effffffd7e7fe97fffe 0x40000200000000300000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate89 : Gate := gateOfFoldedRun certAction certAction_sound #[] 17013 17177 0x64d98f3c7de9f75deefff7ff7f7ffb7ffff 0x40000200000000100000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate90 : Gate := gateOfFoldedRun certAction certAction_sound #[gate88, gate89] 16651 17177 0x66dbaf3efde9f7ffeffffffffffffffffff 0x40000200000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate91 : Gate := gateOfFoldedRun certAction certAction_sound #[gate82, gate83, gate84, gate87, gate90] 15218 17177 0x66dbaf3effedffffeffffffffffffffffff 0x40000200000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate92 : Gate := gateOfFoldedRun certAction certAction_sound #[gate78, gate79, gate80, gate81, gate91] 14412 17177 0x76dbefbfffedffffeffffffffffffffffff 0x40000200000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate93 : Gate := gateOfFoldedRun certAction certAction_sound #[] 17293 17528 0x60d97dc7d5ffbff33ffffffdfffffffffff 0x60000001000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate94 : Gate := gateOfFoldedRun certAction certAction_sound #[] 17531 17833 0x57db2db7dbedbefb6dbedf7dbedf6fbffb7 0x41000001008008000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate95 : Gate := gateOfFoldedRun certAction certAction_sound #[] 17921 18131 0x57db6db7dbedb6fb7db6db6dbefb6db7ffe 0x41000001008000200000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate96 : Gate := gateOfFoldedRun certAction certAction_sound #[] 18131 18345 0x57db6db7dbedb6db7dbedf7dfeff7fbffff 0x41000001008000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate97 : Gate := gateOfFoldedRun certAction certAction_sound #[] 18630 18847 0x57db2db79b6dbefb6db6fbedbedb6fffff7 0x41000001000008000000000008000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate98 : Gate := gateOfFoldedRun certAction certAction_sound #[] 18848 19035 0x57db2db7d37dbedb6dbefbfdb6df6ff7ff7 0x41000001000008000000000000040000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate99 : Gate := gateOfFoldedRun certAction certAction_sound #[gate97, gate98] 18399 19035 0x57db2db7db7dbefb6dbefffdbedf6fffff7 0x41000001000008000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate100 : Gate := gateOfFoldedRun certAction certAction_sound #[] 19038 19245 0x57db6da7db6df6fb6dbefbedb7db6db7dbf 0x41000001000040200000200000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate101 : Gate := gateOfFoldedRun certAction certAction_sound #[] 19245 19465 0x57db6db7df6df6fb6dbfdbedb7db6db7dff 0x41000001000040200000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate102 : Gate := gateOfFoldedRun certAction certAction_sound #[] 19534 19745 0x57db6db7df6db6fb7dbefbfdfffbedb7fff 0x41000001000000200000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate103 : Gate := gateOfFoldedRun certAction certAction_sound #[] 19945 20141 0x57db6db79b6db6db7dbefb6dbeffefb7ffe 0x41000001000000000008000008000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate104 : Gate := gateOfFoldedRun certAction certAction_sound #[] 20141 20359 0x57db6db7db7db6db7dbefbedf7ffffbfffe 0x41000001000000000008000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate105 : Gate := gateOfFoldedRun certAction certAction_sound #[gate103, gate104] 19746 20359 0x57db6db7db7df6db7dbeffedffffffbfffe 0x41000001000000000008000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate106 : Gate := gateOfFoldedRun certAction certAction_sound #[] 20478 20696 0x57db6da79b6db6db6df6fbedbeffedfffbf 0x41000001000000000000200008000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate107 : Gate := gateOfFoldedRun certAction certAction_sound #[] 20785 20982 0x57db6da7db7db6db6df6fbfdb7fbfffffbf 0x41000001000000000000200000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate108 : Gate := gateOfFoldedRun certAction certAction_sound #[gate106, gate107] 20360 20982 0x57db6da7db7df6db6df6fbfdbffffffffbf 0x41000001000000000000200000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate109 : Gate := gateOfFoldedRun certAction certAction_sound #[] 20985 21161 0x57d36db3df6df6db6db7dbedb6df7ff6df6 0x41000001040040000000008000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate110 : Gate := gateOfFoldedRun certAction certAction_sound #[] 21368 21566 0x57db6db3db6db6db7db7dbedfefffffffff 0x41000001000000000000008000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate111 : Gate := gateOfFoldedRun certAction certAction_sound #[gate109, gate110] 20983 21566 0x57db6db3df6df6db7db7dbedfefffffffff 0x41000001000000000000008000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate112 : Gate := gateOfFoldedRun certAction certAction_sound #[] 21656 21855 0x57db6df79b6db6db7df7db7dbeffeffffff 0x41000001000000000000000008000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate113 : Gate := gateOfFoldedRun certAction certAction_sound #[gate99, gate100, gate101, gate102, gate105, gate108, gate111, gate112] 18345 21855 0x57db6df7df7dfefb7dfffffdfffffffffff 0x41000001000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate114 : Gate := gateOfFoldedRun certAction certAction_sound #[] 22391 22538 0x509a7cc7dbdfd73b6feedffdbdff7ff7dff 0x40080001000000000000000000000001000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate115 : Gate := gateOfFoldedRun certAction certAction_sound #[gate114] 22249 22538 0x509a7cd7dbffd77b6fefdffdbffffffffff 0x40080001000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate116 : Gate := gateOfFoldedRun certAction certAction_sound #[gate115] 22088 22538 0x509a7cd7dbffd77b6feffffdfffffffffff 0x40080001000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate117 : Gate := gateOfFoldedRun certAction certAction_sound #[gate116] 21856 22538 0x509a7cd7dbffdf7b7feffffdfffffffffff 0x40080001000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate118 : Gate := gateOfFoldedRun certAction certAction_sound #[] 22843 23005 0x56d23da18bdfbefa5f3ffffc3edfebffff3 0x40000001800008000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate119 : Gate := gateOfFoldedRun certAction certAction_sound #[] 23198 23459 0x56d23de18bfff7fa4fffdffc3ffffffffff 0x40000001800000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate120 : Gate := gateOfFoldedRun certAction certAction_sound #[gate119] 23005 23459 0x56d23de18bfff7fa5ffffffc3ffffffffff 0x40000001800000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate121 : Gate := gateOfFoldedRun certAction certAction_sound #[] 23462 23703 0x56d22ca75f6fbedb6fb7ffedf6db7fb7dbe 0x40000001040200000200000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate122 : Gate := gateOfFoldedRun certAction certAction_sound #[] 23830 23987 0x56d32ca75f6dbefb6fb6fb7df6db6ffefb6 0x40000001040008000200000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate123 : Gate := gateOfFoldedRun certAction certAction_sound #[] 24066 24279 0x56d32da7576dbefb6db6fbfdf6df6ffeff7 0x40000001040008000000000000040000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate124 : Gate := gateOfFoldedRun certAction certAction_sound #[gate122, gate123] 23767 24359 0x56d32da75f6dbefb6fb7fffdf6df6ffeff7 0x40000001040008000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate125 : Gate := gateOfFoldedRun certAction certAction_sound #[] 24473 24675 0x56d32da75f6df6fb6fb6dbfdb7df6db7db7 0x40000001040040200000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate126 : Gate := gateOfFoldedRun certAction certAction_sound #[] 24792 24960 0x56d32da75f6db6fb7db6fbfdf7df6dbffbf 0x40000001040000200000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate127 : Gate := gateOfFoldedRun certAction certAction_sound #[gate125, gate126] 24360 24960 0x56d32da75f6df6fb7fb6fbfdf7df6dbffbf 0x40000001040000200000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate128 : Gate := gateOfFoldedRun certAction certAction_sound #[] 24965 25147 0x54d32ca75f6df7db6fb7fffdf6db7ffffbe 0x40000001040000000200000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate129 : Gate := gateOfFoldedRun certAction certAction_sound #[] 25369 25609 0x56d32da75f6db6db7db6fbfdf7db7ffefbf 0x40000001040000000000200000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate130 : Gate := gateOfFoldedRun certAction certAction_sound #[gate129] 25148 25609 0x56d32da75f6df7db7db6fbfdf7df7ffefbf 0x40000001040000000000200000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate131 : Gate := gateOfFoldedRun certAction certAction_sound #[] 25717 25900 0x56d32da35f6db6db7db7dbedf7df7fffffe 0x40000001040000000000008000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate132 : Gate := gateOfFoldedRun certAction certAction_sound #[gate121, gate124, gate127, gate128, gate130, gate131] 23460 25900 0x56d32da75f6ffffb7fb7fffdf7df7ffffff 0x40000001040000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate133 : Gate := gateOfFoldedRun certAction certAction_sound #[] 26129 26417 0x52d335e75afbf3fb6fffedfdffbff7fefff 0x40000001002000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate134 : Gate := gateOfFoldedRun certAction certAction_sound #[gate133] 25900 26417 0x56d33de75bfffffb7ffffffdfffffffffff 0x40000001000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate135 : Gate := gateOfFoldedRun certAction certAction_sound #[gate118, gate120, gate132, gate134] 22661 26417 0x56d33df7dffffffb7ffffffdfffffffffff 0x40000001000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate136 : Gate := gateOfFoldedRun certAction certAction_sound #[gate94, gate95, gate96, gate113, gate117, gate135] 17528 26417 0x57db7df7dffffffb7ffffffdfffffffffff 0x40000001000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate137 : Gate := gateOfFoldedRun certAction certAction_sound #[] 26682 26885 0x47db2d36f9e9beff6fbedf7fbedf7fbffbf 0x41000000008008000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate138 : Gate := gateOfFoldedRun certAction certAction_sound #[gate137] 26574 26938 0x47db2dbefbeffeffffbedf7fffffffbffff 0x41000000008000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate139 : Gate := gateOfFoldedRun certAction certAction_sound #[gate138] 26419 26938 0x57db6dbefbeffeffffbedf7fffffffbffff 0x41000000008000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate140 : Gate := gateOfFoldedRun certAction certAction_sound #[] 27042 27236 0x54f1ad34fbedba7b7ffadffefec7ffbff3f 0x40000010008008000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate141 : Gate := gateOfFoldedRun certAction certAction_sound #[gate140] 26939 27332 0x76fbadb6fbedbeff7ffedffffedfffbffbf 0x40000000008008000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate142 : Gate := gateOfFoldedRun certAction certAction_sound #[] 27334 27533 0x60fbe9fe4bebf7fd7d7ccffdffffffbff33 0x60000000008000001000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate143 : Gate := gateOfFoldedRun certAction certAction_sound #[] 27651 27831 0x52a1e5fe13cff7fe7deedffdddfffbbffb7 0x40004000008000001000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate144 : Gate := gateOfFoldedRun certAction certAction_sound #[] 27831 28066 0x56f3adfedbeff7ff7dfedffdffffffbffb7 0x40000000008000001000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate145 : Gate := gateOfFoldedRun certAction certAction_sound #[] 28280 28513 0x56f36df67befb7ffeffedffdf7ffffbffff 0x40000000008000000000000040000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate146 : Gate := gateOfFoldedRun certAction certAction_sound #[gate145] 28067 28513 0x76fb6df67befb7ffeffedffdf7ffffbffff 0x40000000008000000000000040000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate147 : Gate := gateOfFoldedRun certAction certAction_sound #[] 28649 28796 0x60dbe9feebebf6bfeff4cfffbfebebbffff 0x60000000008000000000000000008000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate148 : Gate := gateOfFoldedRun certAction certAction_sound #[] 28879 29054 0x52ba6cdefbeff6fda7f6defbbffbefbfffb 0x40080000008000000000000000008000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate149 : Gate := gateOfFoldedRun certAction certAction_sound #[] 29085 29247 0x42a1e5feb3eef6feefe2dfff9ffbefbffff 0x40004000008000000000000000008000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate150 : Gate := gateOfFoldedRun certAction certAction_sound #[] 29257 29527 0x44f1ad7cfbcff23feff6dffebff3efbffff 0x40000010008000000000000000008000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate151 : Gate := gateOfFoldedRun certAction certAction_sound #[gate149, gate150] 29054 29650 0x56f3edfefbeff6ffeff6dfffbffbefbffff 0x40000000008000000000000000008000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate152 : Gate := gateOfFoldedRun certAction certAction_sound #[gate147, gate148, gate151] 28514 29650 0x76fbedfefbeff6ffeff6dfffbffbefbffff 0x40000000008000000000000000008000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate153 : Gate := gateOfFoldedRun certAction certAction_sound #[] 29690 29854 0x60dbe9feebc9f7fd6ffccfffbfff7f97d7f 0x60000000008000000000000000000001000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate154 : Gate := gateOfFoldedRun certAction certAction_sound #[] 29925 30079 0x52ba6cdefbcdf7bf27fedffbbdff7fb7dff 0x40080000008000000000000000000001000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate155 : Gate := gateOfFoldedRun certAction certAction_sound #[] 30108 30285 0x40a1e57cb3cdf37c6f6adff69ff77fb7dff 0x40004010008000000000000000000001000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate156 : Gate := gateOfFoldedRun certAction certAction_sound #[] 30369 30584 0x44f1ad7cfbcdf37f6f7adffebff77fb7dff 0x40000010008000000000000000000001000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate157 : Gate := gateOfFoldedRun certAction certAction_sound #[gate155, gate156] 30079 30628 0x56f3edfefbcdf7ff6ffedfffbfff7fb7dff 0x40000000008000000000000000000001000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate158 : Gate := gateOfFoldedRun certAction certAction_sound #[gate142, gate143, gate144, gate146, gate152, gate153, gate154, gate157] 27332 30628 0x76fbedfefbeff7fffffedfffffffffbffff 0x40000000008000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate159 : Gate := gateOfFoldedRun certAction certAction_sound #[] 30803 30977 0x470339a6de3cd75f7f9fffef97dfffeffff 0x41000080000040000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate160 : Gate := gateOfFoldedRun certAction certAction_sound #[gate159] 30716 31074 0x47db7db6df7df7ff7fffffefb7dffffffff 0x41000000000040000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate161 : Gate := gateOfFoldedRun certAction certAction_sound #[] 31077 31305 0x769369bedf6df6dbedb6fbedb6df7fb6df6 0x40000008040040008000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate162 : Gate := gateOfFoldedRun certAction certAction_sound #[] 31393 31594 0x76936dbedf6df6db7db7db7db6df7ff6ff7 0x40000008040040000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate163 : Gate := gateOfFoldedRun certAction certAction_sound #[] 31754 31940 0x76d34db6df6df7dbffb7ffffb7fb7ff7df7 0x40000000040041000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate164 : Gate := gateOfFoldedRun certAction certAction_sound #[] 32034 32214 0x76f36db6df6df6fb7fb7ffffb7ff7ff7ff7 0x40000000040040000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate165 : Gate := gateOfFoldedRun certAction certAction_sound #[gate163, gate164] 31594 32214 0x76f36db6df6df7fbffb7ffffb7ff7ff7ff7 0x40000000040040000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate166 : Gate := gateOfFoldedRun certAction certAction_sound #[] 32499 32724 0x56f33dbedb7df7df7dfffbffb7fffffffb7 0x40000000000040001000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate167 : Gate := gateOfFoldedRun certAction certAction_sound #[gate166] 32315 32724 0x56fb7dbedb7df7df7dfffbffb7fffffffb7 0x40000000000040001000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate168 : Gate := gateOfFoldedRun certAction certAction_sound #[] 32726 32902 0x60fb7caefb55f5ffeffafaff33ffeffffff 0x60000000000040000000200000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate169 : Gate := gateOfFoldedRun certAction certAction_sound #[] 33107 33272 0x56f33daefb7df7ffeffefbffb7ffeffffff 0x40000000000040000000200000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate170 : Gate := gateOfFoldedRun certAction certAction_sound #[gate169] 32902 33272 0x56fb7daefb7df7ffeffefbffb7ffeffffff 0x40000000000040000000200000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate171 : Gate := gateOfFoldedRun certAction certAction_sound #[] 33346 33513 0x60db7cbefb75f4bfefffdfff33ebebfffff 0x60000000000040000000000000008000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate172 : Gate := gateOfFoldedRun certAction certAction_sound #[] 33644 33860 0x54b175beb37cf6ffeffb97ffb7fbe7fffff 0x40004000000040000000000000008000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate173 : Gate := gateOfFoldedRun certAction certAction_sound #[] 33911 34092 0x56f33daefb7df6ffefffdfffb7fbeffffff 0x40000000000040000000000000008000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate174 : Gate := gateOfFoldedRun certAction certAction_sound #[gate172, gate173] 33513 34092 0x56fb7dbefb7df6ffefffdfffb7fbeffffff 0x40000000000040000000000000008000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate175 : Gate := gateOfFoldedRun certAction certAction_sound #[] 34093 34278 0x74db7db6db5df7df6fbedf7fb7ff7df7dff 0x40001000000040000000000000000001000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate176 : Gate := gateOfFoldedRun certAction certAction_sound #[] 34405 34595 0x76fb4db6fb4df7db6fffdf6fb7fb7ff7dff 0x40000000000041000000000000000001000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate177 : Gate := gateOfFoldedRun certAction certAction_sound #[] 34595 34777 0x76fb6db6fb4df6ff6fffdf7fb7ff7ff7dff 0x40000000000040000000000000000001000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate178 : Gate := gateOfFoldedRun certAction certAction_sound #[gate171, gate174, gate175, gate176, gate177] 33272 34777 0x76fb7dbefb7df7ffefffdfffb7fffffffff 0x40000000000040000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate179 : Gate := gateOfFoldedRun certAction certAction_sound #[gate161, gate162, gate165, gate167, gate168, gate170, gate178] 31074 34777 0x76fb7dbeff7df7ffffffffffb7fffffffff 0x40000000000040000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate180 : Gate := gateOfFoldedRun certAction certAction_sound #[] 34828 35034 0x60faccf4db7fb2fafffeffffffdfccfefff 0x60200000000000200000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate181 : Gate := gateOfFoldedRun certAction certAction_sound #[] 35180 35360 0x60dbad74fd7bbafaffffffffffffccfffff 0x60000000000000200000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate182 : Gate := gateOfFoldedRun certAction certAction_sound #[gate180, gate181] 34779 35360 0x60fbedf4ff7fbafaffffffffffffccfffff 0x60000000000000200000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate183 : Gate := gateOfFoldedRun certAction certAction_sound #[] 35620 35816 0x47db2d36fd6bbefbffbffffffffbedf7fff 0x41000000000000200000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate184 : Gate := gateOfFoldedRun certAction certAction_sound #[gate183] 35448 35816 0x47db6db6ff6fbefbffbffffffffbedf7fff 0x41000000000000200000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate185 : Gate := gateOfFoldedRun certAction certAction_sound #[] 36002 36149 0x52aaa8d6ab7fbefbffffefffff7fedffbff 0x40080000000000200000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate186 : Gate := gateOfFoldedRun certAction certAction_sound #[gate185] 35838 36149 0x52aaecd6ab7fbefbffffefffff7fedffbff 0x40080000000000200000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate187 : Gate := gateOfFoldedRun certAction certAction_sound #[] 36412 36600 0x56b1e4f6b37fb6fbefffdffbafffedfffdf 0x40004000000000200000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate188 : Gate := gateOfFoldedRun certAction certAction_sound #[gate187] 36191 36600 0x56b1e4f6b37fb6fbfffffffbefffedfffdf 0x40004000000000200000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate189 : Gate := gateOfFoldedRun certAction certAction_sound #[] 36769 36930 0x46d0ad74fd7fba7bffffdfbfffffadfffff 0x40000010000000200000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate190 : Gate := gateOfFoldedRun certAction certAction_sound #[gate189] 36601 36930 0x46f0ad74ff7fba7bffffdfbfffffadfffff 0x40000010000000200000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate191 : Gate := gateOfFoldedRun certAction certAction_sound #[] 36931 37091 0x54f2ade2ef7bbefadffff7ffbfffedeffff 0x40000000800000200000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate192 : Gate := gateOfFoldedRun certAction certAction_sound #[] 37358 37579 0x56f3a5c67a7b96fbefdfedffffffedfefff 0x40000000002000200000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate193 : Gate := gateOfFoldedRun certAction certAction_sound #[gate192] 37091 37579 0x56f3ade67f7fbefbffffffffffffedfffff 0x40000000000000200000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate194 : Gate := gateOfFoldedRun certAction certAction_sound #[] 37866 38092 0x60fbedfe5f7bbfdd7c7ff7fffffffffff33 0x60000000000000001000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate195 : Gate := gateOfFoldedRun certAction certAction_sound #[gate194] 37684 38092 0x60fbedfe5f7bbfdd7d7ffffffffffffff33 0x60000000000000001000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate196 : Gate := gateOfFoldedRun certAction certAction_sound #[] 38162 38375 0x55db7df6db6db7df7df7dfffffdfeffefb7 0x41001000000000001000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate197 : Gate := gateOfFoldedRun certAction certAction_sound #[] 38376 38546 0x575b6df6db6db7df7df7dffffffbfdfefb7 0x41000040000000001000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate198 : Gate := gateOfFoldedRun certAction certAction_sound #[] 38548 38788 0x579b6d9edb6fb6df7db7dbedffdffff6db7 0x41000008000000001001000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate199 : Gate := gateOfFoldedRun certAction certAction_sound #[] 38905 39091 0x579b6dbed36fb6df7dfedb7df7df7ff6fb7 0x41000008000000001000000000040000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate200 : Gate := gateOfFoldedRun certAction certAction_sound #[] 39273 39453 0x57da4db6db6fb7db7dfedb6df6fb7dfefb6 0x41000000000201001000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate201 : Gate := gateOfFoldedRun certAction certAction_sound #[] 39629 39814 0x57db6db6db6db7df7dffdffffffffffefb7 0x41000000000000001000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate202 : Gate := gateOfFoldedRun certAction certAction_sound #[gate200, gate201] 39139 39814 0x57db6db6db7fb7df7dffdffffffffffefb7 0x41000000000000001000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate203 : Gate := gateOfFoldedRun certAction certAction_sound #[gate196, gate197, gate198, gate199, gate202] 38093 39814 0x57db7dfedb7fb7df7dffdffffffffffefb7 0x41000000000000001000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate204 : Gate := gateOfFoldedRun certAction certAction_sound #[] 39984 40239 0x52ba7cced95fbfd77cfffff7ffffffdffb7 0x40080000000000001000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate205 : Gate := gateOfFoldedRun certAction certAction_sound #[gate204] 39815 40239 0x52bafccedb5fbfdf7dfffff7ffffffdffb7 0x40080000000000001000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate206 : Gate := gateOfFoldedRun certAction certAction_sound #[] 40370 40586 0x54b1e5fe175bb7df7cfffffffdfffbfffb7 0x40004000000000001000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate207 : Gate := gateOfFoldedRun certAction certAction_sound #[] 40726 40928 0x46d1bd7cdd7ebb5f7dffdfffffefffdffb7 0x40000010000000001000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate208 : Gate := gateOfFoldedRun certAction certAction_sound #[] 40973 41154 0x46f2bdeacf7fbfde5dffffffbdfffffff37 0x40000000800000001000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate209 : Gate := gateOfFoldedRun certAction certAction_sound #[] 41231 41478 0x54f3adee5f7bb7df7db7ffffbfff7ffffb7 0x40000000040000001000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate210 : Gate := gateOfFoldedRun certAction certAction_sound #[] 41674 41831 0x46d3b5ee5a7bbfdf7dffedf7fffffffefb7 0x40000000002000001000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate211 : Gate := gateOfFoldedRun certAction certAction_sound #[gate210] 41478 41831 0x56f3bdee5b7fbfdf7dfffffffffffffffb7 0x40000000000000001000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate212 : Gate := gateOfFoldedRun certAction certAction_sound #[gate207, gate208, gate209, gate211] 40586 41831 0x56f3bdfedf7fbfdf7dfffffffffffffffb7 0x40000000000000001000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate213 : Gate := gateOfFoldedRun certAction certAction_sound #[gate195, gate203, gate205, gate206, gate212] 37580 41831 0x77fbfdfedf7fbfdf7dfffffffffffffffb7 0x40000000000000001000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate214 : Gate := gateOfFoldedRun certAction certAction_sound #[] 42043 42235 0x55db7db6db6db7dbefbeffefffffeffffbf 0x41001000000000000008000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate215 : Gate := gateOfFoldedRun certAction certAction_sound #[gate214] 41833 42235 0x55db7db6db7dbfdbefbeffefffffeffffbf 0x41001000000000000008000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate216 : Gate := gateOfFoldedRun certAction certAction_sound #[] 42323 42496 0x579b6dbedb6fb6db6fbefbefbffffff7fbf 0x41000008000000000008000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate217 : Gate := gateOfFoldedRun certAction certAction_sound #[] 42629 42803 0x57d96db6db7dbedb6dbefb6dfffbffffdff 0x41000000001000000008000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate218 : Gate := gateOfFoldedRun certAction certAction_sound #[] 42964 43177 0x57da6db6db6fbedbefbefbedb7dfffffffe 0x41000000000200000008000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate219 : Gate := gateOfFoldedRun certAction certAction_sound #[] 43177 43401 0x57db6db6db6dbfdbefbeffeffffffffffff 0x41000000000000000008000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate220 : Gate := gateOfFoldedRun certAction certAction_sound #[gate217, gate218, gate219] 42496 43401 0x57db6db6db7fbfdbefbeffeffffffffffff 0x41000000000000000008000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate221 : Gate := gateOfFoldedRun certAction certAction_sound #[] 43437 43621 0x60fb3da6f87ebe9f6ebebffff4cffffffff 0x60000000000008000008000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate222 : Gate := gateOfFoldedRun certAction certAction_sound #[] 43769 43963 0x56f1a934fb6fba5b6fbadffff6cffffbe7f 0x40000010000008000008000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate223 : Gate := gateOfFoldedRun certAction certAction_sound #[] 43963 44176 0x56f3bda6fb7fbedf6fbefffff6dffffffff 0x40000000000008000008000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate224 : Gate := gateOfFoldedRun certAction certAction_sound #[gate221, gate222, gate223] 43402 44176 0x76fbbdb6fb7fbedf6fbefffff6dffffffff 0x40000000000008000008000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate225 : Gate := gateOfFoldedRun certAction certAction_sound #[] 44421 44741 0x56f3fdaefb7fb7dfedbefb7ffffffffffff 0x40000000000000000008200000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate226 : Gate := gateOfFoldedRun certAction certAction_sound #[gate225] 44177 44741 0x76fbfdaefb7fb7dfedbefb7ffffffffffff 0x40000000000000000008200000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate227 : Gate := gateOfFoldedRun certAction certAction_sound #[] 44899 45129 0x56d3fdbe7b7fb6dfefbedffdf7fffdfffff 0x40000000000000000008000040000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate228 : Gate := gateOfFoldedRun certAction certAction_sound #[gate227] 44742 45129 0x76dbfdbe7b7fb6dfefbedffdf7fffdfffff 0x40000000000000000008000040000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate229 : Gate := gateOfFoldedRun certAction certAction_sound #[] 45407 45577 0x56b1f5bab33eb6dfefbadffdbffaeffffef 0x40004000000000000008000000008000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate230 : Gate := gateOfFoldedRun certAction certAction_sound #[] 45577 45798 0x56f3bdbefb7fb6dfefbedffdbffbeffffff 0x40000000000000000008000000008000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate231 : Gate := gateOfFoldedRun certAction certAction_sound #[gate229, gate230] 45130 45798 0x76fbfdbefb7fb6dfefbedffdbffbeffffff 0x40000000000000000008000000008000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate232 : Gate := gateOfFoldedRun certAction certAction_sound #[] 45936 46081 0x52ba7c9efb57a79f6fbedfffb9ff7ff7dff 0x40080000000000000008000000000001000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate233 : Gate := gateOfFoldedRun certAction certAction_sound #[] 46153 46303 0x569165bab31fb7df6f3edff7bffe7ff7def 0x40004000000000000008000000000001000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate234 : Gate := gateOfFoldedRun certAction certAction_sound #[] 46303 46505 0x56f3bdbefb5fb7df6fbedfffbfff7ff7dff 0x40000000000000000008000000000001000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate235 : Gate := gateOfFoldedRun certAction certAction_sound #[gate232, gate233, gate234] 45798 46505 0x76fbfdbefb7fb7dfefbedfffbfff7ffffff 0x40000000000000000008000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate236 : Gate := gateOfFoldedRun certAction certAction_sound #[gate182, gate184, gate186, gate188, gate190, gate191, gate193, gate213, gate215, gate216, gate220, gate224, gate226, gate228, gate231, gate235] 34777 46505 0x77fbfdfeff7fbffffffffffffffffffffff 0x40000000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate237 : Gate := gateOfFoldedRun certAction certAction_sound #[gate93, gate136, gate139, gate141, gate158, gate160, gate179, gate236] 17177 46505 0x77fbfdfffffffffffffffffffffffffffff 0x40000000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate238 : Gate := gateOfFoldedRun certAction certAction_sound #[] 46718 46883 0x2c03eddc7adbf7ddfe77fffffdfffbffd7a 0x28004000000000001000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate239 : Gate := gateOfFoldedRun certAction certAction_sound #[] 46946 47108 0x2c03edcd7acaf7dfeebbfeeffffffbfffff 0x28004000000000000000200000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate240 : Gate := gateOfFoldedRun certAction certAction_sound #[] 47173 47343 0x28037ddd7afcf7bdefffdf77fddffffff7f 0x28004000000000000000000040000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate241 : Gate := gateOfFoldedRun certAction certAction_sound #[] 47466 47634 0x2c03eddd7afaf79feefbd7ffbeeffbbffff 0x28004000000000000000000000008000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate242 : Gate := gateOfFoldedRun certAction certAction_sound #[] 47905 48060 0x2c03fdcd7adef7b9ef7bdff7bfff7ddff77 0x28004000000000000000000000000001000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate243 : Gate := gateOfFoldedRun certAction certAction_sound #[gate242] 47752 48060 0x2c03fdcd7adff7f9ef7fdff7bfff7ddff77 0x28004000000000000000000000000001000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate244 : Gate := gateOfFoldedRun certAction certAction_sound #[gate241, gate243] 47343 48060 0x2c03fddd7afff7ffefffdfffbffffffffff 0x28004000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate245 : Gate := gateOfFoldedRun certAction certAction_sound #[gate238, gate239, gate240, gate244] 46638 48060 0x2c03fddd7afff7fffffffffffffffffffff 0x28004000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate246 : Gate := gateOfFoldedRun certAction certAction_sound #[] 48084 48249 0x2888affbbff5ebffffbffffffffffffffff 0x28000080000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate247 : Gate := gateOfFoldedRun certAction certAction_sound #[] 48462 48630 0x2c89ad0f734bf7d7aebbfeedfffffffffbf 0x28000001000000000000200000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate248 : Gate := gateOfFoldedRun certAction certAction_sound #[] 48631 48847 0x2c89bd5f537cf7d72fffdf75fddffffffff 0x28000001000000000000000040000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate249 : Gate := gateOfFoldedRun certAction certAction_sound #[] 48963 49177 0x2c89bd5ff37ff7d7afffdffdbfff7ffffff 0x28000001000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate250 : Gate := gateOfFoldedRun certAction certAction_sound #[gate247, gate248, gate249] 48410 49177 0x2c89bd5ff37ff7d7affffffdfffffffffff 0x28000001000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate251 : Gate := gateOfFoldedRun certAction certAction_sound #[] 49178 49333 0x2c8bb37abfeeffffff5ebfffffffeffffff 0x28000000020000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate252 : Gate := gateOfFoldedRun certAction certAction_sound #[] 49334 49497 0x2c8bb37ef57fddfffffffd7affffffffff7 0x28000000000400000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate253 : Gate := gateOfFoldedRun certAction certAction_sound #[] 49579 49730 0x288aaf66fdeaffbbfffffffff5ebfffffff 0x28000000000008000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate254 : Gate := gateOfFoldedRun certAction certAction_sound #[] 49871 50054 0x288abf66fdfbd5ff77ffffffffffd7affff 0x28000000000000100000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate255 : Gate := gateOfFoldedRun certAction certAction_sound #[gate253, gate254] 49497 50054 0x2c8bbf7efdfbfffffffffffffffffffffff 0x28000000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate256 : Gate := gateOfFoldedRun certAction certAction_sound #[gate246, gate250, gate251, gate252, gate255] 48060 50054 0x2c8bbffffffffffffffffffffffffffffff 0x28000000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate257 : Gate := gateOfFoldedRun certAction certAction_sound #[] 50106 50242 0x206e5e7adb7ffffffffffffffffffffffff 0x20240000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate258 : Gate := gateOfFoldedRun certAction certAction_sound #[] 50469 50620 0x20fa4cf6ff77fdfffdffff7f7bfbfffffff 0x20200000000040000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate259 : Gate := gateOfFoldedRun certAction certAction_sound #[] 50826 51008 0x20faccbc5b6eb3feeff6dff7fddfdcfeff7 0x20200000000000200000000040000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate260 : Gate := gateOfFoldedRun certAction certAction_sound #[gate259] 50809 51163 0x20faccfcdb7fb3feeffedfffffdfdefefff 0x20200000000000200000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate261 : Gate := gateOfFoldedRun certAction certAction_sound #[gate260] 50621 51163 0x20faccfcdb7fbbfefffeffffffdfdefefff 0x20200000000000200000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate262 : Gate := gateOfFoldedRun certAction certAction_sound #[] 51299 51452 0x20faccf67f79bfddfe7fff7ffffffff7f7b 0x20200000000000001000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate263 : Gate := gateOfFoldedRun certAction certAction_sound #[] 51452 51721 0x20fadcfeff7fbfdfeffffffffffffffffff 0x20200000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate264 : Gate := gateOfFoldedRun certAction certAction_sound #[gate258, gate261, gate262, gate263] 50341 51721 0x20fadcfefffffffffffffffffffffffffff 0x20200000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate265 : Gate := gateOfFoldedRun certAction certAction_sound #[gate257, gate264] 50055 51721 0x20fedefefffffffffffffffffffffffffff 0x20200000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate266 : Gate := gateOfFoldedRun certAction certAction_sound #[] 51773 51952 0x301dd679ff7ffffffffffffffffffffffff 0x30040000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate267 : Gate := gateOfFoldedRun certAction certAction_sound #[] 52100 52254 0x225d1d4bf77fbfd7bff7fffdfffffffffff 0x20040001000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate268 : Gate := gateOfFoldedRun certAction certAction_sound #[] 52255 52418 0x2247977abf6ffffebfdeffdfffffeffffff 0x20040000020000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate269 : Gate := gateOfFoldedRun certAction certAction_sound #[] 52721 52883 0x225f1b6afd7f9ff7fe7bff7bff7fffffff7 0x20040000000400000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate270 : Gate := gateOfFoldedRun certAction certAction_sound #[gate269] 52524 52883 0x225f1b6afd7f9fffff7bff7bff7fffffff7 0x20040000000400000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate271 : Gate := gateOfFoldedRun certAction certAction_sound #[] 53001 53140 0x225f0f2afd7abfb7fffeffeffdeffdfffff 0x20040000000008000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate272 : Gate := gateOfFoldedRun certAction certAction_sound #[gate271] 52883 53262 0x225f9f7afd7bfffffffffffffffffffffff 0x20040000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate273 : Gate := gateOfFoldedRun certAction certAction_sound #[gate267, gate268, gate270, gate272] 52031 53262 0x225f9f7bff7ffffffffffffffffffffffff 0x20040000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate274 : Gate := gateOfFoldedRun certAction certAction_sound #[] 53296 53463 0x2282abe5efdebefbeffffffffffffffffff 0x20008200000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate275 : Gate := gateOfFoldedRun certAction certAction_sound #[] 53741 53986 0x3288f19de7fdbff73ffefffdfffffffffff 0x20008001000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate276 : Gate := gateOfFoldedRun certAction certAction_sound #[gate275] 53526 53986 0x3288f9dde7fdbff73ffefffdfffffffffff 0x20008001000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate277 : Gate := gateOfFoldedRun certAction certAction_sound #[] 54020 54203 0x2282d9f46bfb87fe7fadefff9fffffbffff 0x2000c000008000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate278 : Gate := gateOfFoldedRun certAction certAction_sound #[] 54256 54438 0x228bb974edfbbfff7fbdefffbfffffbffff 0x20008000008000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate279 : Gate := gateOfFoldedRun certAction certAction_sound #[] 54545 54691 0x228aa9bceb7fbbfeffffffeff7ffdefffbf 0x20008000000000200000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate280 : Gate := gateOfFoldedRun certAction certAction_sound #[] 54747 54961 0x228af9bc4f7fbfddff7ffffff7fffdfff7b 0x20008000000000001000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate281 : Gate := gateOfFoldedRun certAction certAction_sound #[] 55247 55517 0x328bf9bcea6db7dfeeff9fffbffbffffff7 0x20008000000000000008000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate282 : Gate := gateOfFoldedRun certAction certAction_sound #[gate281] 55034 55517 0x328bf9bcea6db7dfeeffbffffffbffffff7 0x20008000000000000008000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate283 : Gate := gateOfFoldedRun certAction certAction_sound #[gate279, gate280, gate282] 54438 55517 0x328bf9fcef7fbffffffffffffffffffffff 0x20008000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate284 : Gate := gateOfFoldedRun certAction certAction_sound #[gate276, gate277, gate278, gate283] 53463 55517 0x328bf9fdefffbffffffffffffffffffffff 0x20008000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate285 : Gate := gateOfFoldedRun certAction certAction_sound #[] 55593 55767 0x24513f0ff70effd32df7dbfdfffffffffff 0x20001201000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate286 : Gate := gateOfFoldedRun certAction certAction_sound #[] 55821 55978 0x24513f2ef59effdb6ffffffffffffffffff 0x20001200000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate287 : Gate := gateOfFoldedRun certAction certAction_sound #[] 56215 56376 0x30597c0fd527fdd7adfedf7d7bff7dffdff 0x20001001000040000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate288 : Gate := gateOfFoldedRun certAction certAction_sound #[gate287] 56120 56512 0x30597d0ff7afffd7bdffdffdfffffffffff 0x20001001000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate289 : Gate := gateOfFoldedRun certAction certAction_sound #[] 56571 56750 0x2459797ee7bbffdbfffceffff7ffffbffff 0x20001000008000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate290 : Gate := gateOfFoldedRun certAction certAction_sound #[] 56861 57055 0x24593c7ed737fddffffeff7f7bfffdfffff 0x20001000000040000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate291 : Gate := gateOfFoldedRun certAction certAction_sound #[] 57138 57292 0x34515576772fbfddff7fffffffdfeffff7b 0x20001000000000001000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate292 : Gate := gateOfFoldedRun certAction certAction_sound #[] 57587 57778 0x34597d36f23fb7dfeeff9fffbfffeffffbf 0x20001000000000000008000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate293 : Gate := gateOfFoldedRun certAction certAction_sound #[gate292] 57413 57778 0x34597d36f23fb7dfeeffbfffffffeffffbf 0x20001000000000000008000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate294 : Gate := gateOfFoldedRun certAction certAction_sound #[gate291, gate293] 57055 57778 0x34597d7ef73fbfdffffffffffffffffffff 0x20001000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate295 : Gate := gateOfFoldedRun certAction certAction_sound #[gate289, gate290, gate294] 56512 57778 0x34597d7ef7bfffdffffffffffffffffffff 0x20001000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate296 : Gate := gateOfFoldedRun certAction certAction_sound #[gate285, gate286, gate288, gate295] 55518 57778 0x34597f7ff7bfffdffffffffffffffffffff 0x20001000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate297 : Gate := gateOfFoldedRun certAction certAction_sound #[] 57781 57934 0x36002febbe9e5fffeffffffffffffffffff 0x34000200000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate298 : Gate := gateOfFoldedRun certAction certAction_sound #[] 58008 58184 0x30122febff9e7fffeffffffffffffffffff 0x30000200000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate299 : Gate := gateOfFoldedRun certAction certAction_sound #[] 58313 58458 0x22d326cbfddcafffeabffffffffffffffff 0x20000280000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate300 : Gate := gateOfFoldedRun certAction certAction_sound #[] 58624 58765 0x22d12f4ff55ebff7aff7fbfdfffffffffff 0x20000201000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate301 : Gate := gateOfFoldedRun certAction certAction_sound #[gate300] 58459 58765 0x26d12f4ff75efff7aff7fbfdfffffffffff 0x20000201000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate302 : Gate := gateOfFoldedRun certAction certAction_sound #[] 59010 59262 0x26d32f6efddaffffeffffffffffffffffff 0x20000200000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate303 : Gate := gateOfFoldedRun certAction certAction_sound #[gate302] 58765 59262 0x26d32f6effdeffffeffffffffffffffffff 0x20000200000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate304 : Gate := gateOfFoldedRun certAction certAction_sound #[gate297, gate298, gate299, gate301, gate303] 57779 59262 0x36d32fefffdeffffeffffffffffffffffff 0x20000200000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate305 : Gate := gateOfFoldedRun certAction certAction_sound #[] 59312 59479 0x364965d5f3ff73f7bff7df7dfffffffffff 0x20000041000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate306 : Gate := gateOfFoldedRun certAction certAction_sound #[] 59480 59635 0x364b61fceffb7afffff5efefffdfffbffff 0x20000040008000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate307 : Gate := gateOfFoldedRun certAction certAction_sound #[] 59725 59906 0x364b64fcfb7771ffefb7ffff73fffff7fff 0x20000040000040000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate308 : Gate := gateOfFoldedRun certAction certAction_sound #[] 59907 60074 0x364b65fcff7f3bfefff7ffeffffbdefffff 0x20000040000000200000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate309 : Gate := gateOfFoldedRun certAction certAction_sound #[gate307, gate308] 59635 60212 0x364b65fcff7f7bfffff7fffffffffffffff 0x20000040000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate310 : Gate := gateOfFoldedRun certAction certAction_sound #[gate266, gate273, gate274, gate284, gate296, gate304, gate305, gate306, gate309] 51721 60212 0x36dffffffffffffffffffffffffffffffff 0x20000000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate311 : Gate := gateOfFoldedRun certAction certAction_sound #[] 60433 60676 0x1bc14deffdffbff7fefffffffffffffffff 0x19000000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate312 : Gate := gateOfFoldedRun certAction certAction_sound #[gate311] 60268 60676 0x1bc14deffdffbffffffffffffffffffffff 0x19000000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate313 : Gate := gateOfFoldedRun certAction certAction_sound #[] 60945 61105 0x18437d4cb0f7b7f57ffd7fffffdffffbffc 0x18004000000000000100000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate314 : Gate := gateOfFoldedRun certAction certAction_sound #[] 61106 61258 0x18437f4c7ceeb7f7feafffaffffffbfffff 0x18004000000000000000200000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate315 : Gate := gateOfFoldedRun certAction certAction_sound #[gate313, gate314] 60923 61387 0x18437f4cfcffb7f7fffffffffffffffffff 0x18004000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate316 : Gate := gateOfFoldedRun certAction certAction_sound #[gate315] 60752 61387 0x18437f4cfcfff7fffffffffffffffffffff 0x18004000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate317 : Gate := gateOfFoldedRun certAction certAction_sound #[] 61472 61625 0x1880bffaff3f3fffeffffffffffffffffff 0x18000200000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate318 : Gate := gateOfFoldedRun certAction certAction_sound #[] 61702 61899 0x1ac295ffd3ffc7cfffffdffffffffffffff 0x18000010000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate319 : Gate := gateOfFoldedRun certAction certAction_sound #[] 62099 62269 0x1ac335e57df5bffffcfcffffffff7ffffff 0x18000000040000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate320 : Gate := gateOfFoldedRun certAction certAction_sound #[] 62436 62666 0x1ac3acef2bffa7ffefff1f3ffffffffefff 0x18000000002000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate321 : Gate := gateOfFoldedRun certAction certAction_sound #[gate320] 62269 62666 0x1ac3bdef7bfffffffffffffffffffffffff 0x18000000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate322 : Gate := gateOfFoldedRun certAction certAction_sound #[gate319, gate321] 61899 62666 0x1ac3bdeffffffffffffffffffffffffffff 0x18000000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate323 : Gate := gateOfFoldedRun certAction certAction_sound #[gate317, gate318, gate322] 61387 62666 0x1ac3bffffffffffffffffffffffffffffff 0x18000000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate324 : Gate := gateOfFoldedRun certAction certAction_sound #[] 62917 63068 0x11895dbebffefeffffbbf77fffffffbffff 0x11000000008000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate325 : Gate := gateOfFoldedRun certAction certAction_sound #[] 63145 63275 0x11415dd6df5fff7f7fffffeefddffffffff 0x11000000000040000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate326 : Gate := gateOfFoldedRun certAction certAction_sound #[] 63424 63574 0x13c94daefd6faff7bfbffffffffbbf77fff 0x11000000000000200000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate327 : Gate := gateOfFoldedRun certAction certAction_sound #[] 63650 63848 0x13c95deee97fb7d7ffdfdffffffffffeefd 0x11000000000000001000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate328 : Gate := gateOfFoldedRun certAction certAction_sound #[] 63874 64031 0x11c9ddbed77fbfdbebffefeffffffffffff 0x11000000000000000008000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate329 : Gate := gateOfFoldedRun certAction certAction_sound #[gate326, gate327, gate328] 63275 64031 0x13c9ddfeff7fbffffffffffffffffffffff 0x11000000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate330 : Gate := gateOfFoldedRun certAction certAction_sound #[gate324, gate325, gate329] 62800 64031 0x13c9ddfffffffffffffffffffffffffffff 0x11000000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate331 : Gate := gateOfFoldedRun certAction certAction_sound #[] 64109 64258 0x100ce2f5f87ffffffffffffffffffffffff 0x100c0000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate332 : Gate := gateOfFoldedRun certAction certAction_sound #[] 64259 64401 0x1416f27cfd7777fffffffffffffffffffff 0x10044000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate333 : Gate := gateOfFoldedRun certAction certAction_sound #[] 64603 64769 0x1416a6f87f3b3fdfeefff7fffffffffffff 0x10040200000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate334 : Gate := gateOfFoldedRun certAction certAction_sound #[gate333] 64456 64769 0x1416a6f8ff3f3fdfeffffffffffffffffff 0x10040200000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate335 : Gate := gateOfFoldedRun certAction certAction_sound #[] 64888 65032 0x1454b4fddf3feddff7ffdffffffffffffff 0x10040010000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate336 : Gate := gateOfFoldedRun certAction certAction_sound #[] 65050 65232 0x101534adfe7fefebf7fdffffbffffffffff 0x10040000800000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate337 : Gate := gateOfFoldedRun certAction certAction_sound #[] 65289 65442 0x145534ad7f77fffb7efdff7fffff7ffffff 0x10040000040000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate338 : Gate := gateOfFoldedRun certAction certAction_sound #[] 65442 65572 0x1457b4ed7b7ffffffffffffffffffffffff 0x10040000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate339 : Gate := gateOfFoldedRun certAction certAction_sound #[gate335, gate336, gate337, gate338] 64769 65572 0x1457b4fdff7ffffffffffffffffffffffff 0x10040000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate340 : Gate := gateOfFoldedRun certAction certAction_sound #[] 65652 65811 0x1098aef3f7bf3efbeffffffffffffffffff 0x10008200000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate341 : Gate := gateOfFoldedRun certAction certAction_sound #[] 66216 66389 0x1093fcbaf76dbfdfebffeffffffbffffff7 0x10008000000000000008000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate342 : Gate := gateOfFoldedRun certAction certAction_sound #[gate341] 66020 66389 0x109bfcfaf77fbffffffffffffffffffffff 0x10008000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate343 : Gate := gateOfFoldedRun certAction certAction_sound #[gate342] 65811 66389 0x109bfcfbf7ffbffffffffffffffffffffff 0x10008000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate344 : Gate := gateOfFoldedRun certAction certAction_sound #[] 66460 66614 0x14c2595eeddff55ffffffffffffffffffff 0x10005000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate345 : Gate := gateOfFoldedRun certAction certAction_sound #[] 66736 66901 0x10803f9bef9f7fdb6ffffffffffffffffff 0x10001200000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate346 : Gate := gateOfFoldedRun certAction certAction_sound #[] 66956 67109 0x14c234decf5fefdfdfdfdffffffffffffff 0x10001010000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate347 : Gate := gateOfFoldedRun certAction certAction_sound #[] 67152 67366 0x14c13d8eee5bffdbf6fff7ffbffffffffff 0x10001000800000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate348 : Gate := gateOfFoldedRun certAction certAction_sound #[gate347] 67109 67483 0x14c33dcfefdfffdffffffffffffffffffff 0x10001000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate349 : Gate := gateOfFoldedRun certAction certAction_sound #[gate345, gate346, gate348] 66614 67483 0x14c33fdfefdfffdffffffffffffffffffff 0x10001000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate350 : Gate := gateOfFoldedRun certAction certAction_sound #[] 67690 67853 0x16002b799ea757ffe1fffffffffffffffff 0x14000300000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate351 : Gate := gateOfFoldedRun certAction certAction_sound #[] 68124 68284 0x16002aaabebf5fffeffffffffffffffffff 0x14000200000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate352 : Gate := gateOfFoldedRun certAction certAction_sound #[gate351] 67902 68284 0x16002abbbebf5fffeffffffffffffffffff 0x14000200000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate353 : Gate := gateOfFoldedRun certAction certAction_sound #[gate350, gate352] 67554 68284 0x16002ffbbebf5fffeffffffffffffffffff 0x14000200000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate354 : Gate := gateOfFoldedRun certAction certAction_sound #[] 68763 68999 0x10006fcbfd9f7f7feff7fffcfdffffbffff 0x10000200000040000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate355 : Gate := gateOfFoldedRun certAction certAction_sound #[gate354] 68572 68999 0x109a6fcbfd9f7f7feff7fffcfdffffbffff 0x10000200000040000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate356 : Gate := gateOfFoldedRun certAction certAction_sound #[] 69164 69313 0x109a2be3fdbf3bffefffffffdfbffbf7fff 0x10000200000000080000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate357 : Gate := gateOfFoldedRun certAction certAction_sound #[gate356] 69000 69313 0x129a6fe3fdbf3bffefffffffdfbffbf7fff 0x10000200000000080000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate358 : Gate := gateOfFoldedRun certAction certAction_sound #[] 69360 69515 0x12986f4bf9bf3ff76ffdfffffffff77fffe 0x10000200000000000100000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate359 : Gate := gateOfFoldedRun certAction certAction_sound #[] 69542 69692 0x12986febf8bf37f7eeefffbffffffffefff 0x10000200000000000000200000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate360 : Gate := gateOfFoldedRun certAction certAction_sound #[] 69877 70034 0x109a6feb6dbb3fd7eeffddfff7ffffffffd 0x10000200000000000000000400000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate361 : Gate := gateOfFoldedRun certAction certAction_sound #[gate360] 69692 70034 0x129a6febfdbf3ff7eeffdffffffffffffff 0x10000200000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate362 : Gate := gateOfFoldedRun certAction certAction_sound #[gate355, gate357, gate358, gate359, gate361] 68418 70034 0x129a6febffbf7fffeffffffffffffffffff 0x10000200000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate363 : Gate := gateOfFoldedRun certAction certAction_sound #[gate353, gate362] 67484 70034 0x169a6ffbffbf7fffeffffffffffffffffff 0x10000200000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate364 : Gate := gateOfFoldedRun certAction certAction_sound #[] 70087 70239 0x105949f679feddfefff7fffffffffffffff 0x10080040000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate365 : Gate := gateOfFoldedRun certAction certAction_sound #[] 70466 70635 0x16510dee6bfebdeffff7bf7bfffdfffefff 0x10000040002000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate366 : Gate := gateOfFoldedRun certAction certAction_sound #[gate365] 70239 70635 0x16514dff7ffefdfffff7fffffffffffffff 0x10000040000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate367 : Gate := gateOfFoldedRun certAction certAction_sound #[gate340, gate343, gate344, gate349, gate363, gate364, gate366] 65572 70635 0x16dbfffffffffffffffffffffffffffffff 0x10000000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate368 : Gate := gateOfFoldedRun certAction certAction_sound #[gate330, gate331, gate332, gate334, gate339, gate367] 62666 70635 0x17dffffffffffffffffffffffffffffffff 0x10000000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate369 : Gate := gateOfFoldedRun certAction certAction_sound #[] 70821 70986 0xd536dcd7edbf7dffefffffffffffffffff 0x9004000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate370 : Gate := gateOfFoldedRun certAction certAction_sound #[gate369] 70638 70986 0xd536dcd7edff7fffffffffffffffffffff 0x9004000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate371 : Gate := gateOfFoldedRun certAction certAction_sound #[] 71041 71183 0xb182dffbeb7fb7fffbffffffffffffffff 0x9000080000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate372 : Gate := gateOfFoldedRun certAction certAction_sound #[] 71435 71724 0xddb2d7f7f79fedfecfff7fdfffffffffff 0x9000001000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate373 : Gate := gateOfFoldedRun certAction certAction_sound #[gate372] 71255 71724 0xddb2d7f7f7dfedfedfffffdfffffffffff 0x9000001000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate374 : Gate := gateOfFoldedRun certAction certAction_sound #[] 72342 72531 0x9db2d6679ebef9beeffb7feb3fb7efbfff 0x9000000000008000000000000020000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate375 : Gate := gateOfFoldedRun certAction certAction_sound #[gate374] 72164 72531 0xddb2d7679ebffdbefffffffb7fb7ffffff 0x9000000000008000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate376 : Gate := gateOfFoldedRun certAction certAction_sound #[gate375] 71964 72531 0xfdb2d76f9ebfffbefffffffb7fb7ffffff 0x9000000000008000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate377 : Gate := gateOfFoldedRun certAction certAction_sound #[] 72673 72889 0xbdb2d6ebdf397fff7dffffffffedfedfff 0x9000000000000100000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate378 : Gate := gateOfFoldedRun certAction certAction_sound #[gate376, gate377] 71830 72889 0xfdb2d7efdfffffffffffffffffffffffff 0x9000000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate379 : Gate := gateOfFoldedRun certAction certAction_sound #[gate373, gate378] 71183 72889 0xfdb2d7ffffffffffffffffffffffffffff 0x9000000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate380 : Gate := gateOfFoldedRun certAction certAction_sound #[] 72937 73133 0xe5bb37a7b7ebfbfeffffffffffffffffff 0x8080200000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate381 : Gate := gateOfFoldedRun certAction certAction_sound #[] 73134 73302 0xe7bb1e37beffffbfffbfff7f7fbfbfffff 0x8080000000008000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate382 : Gate := gateOfFoldedRun certAction certAction_sound #[] 73319 73531 0xe5bf1eafbdff7dffff7fff7ffffffdfdfe 0x8080000000000001000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate383 : Gate := gateOfFoldedRun certAction certAction_sound #[] 73694 73849 0xe5bb16bfbeef7bfefbfffefffeffffffff 0x8080000000000000000200000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate384 : Gate := gateOfFoldedRun certAction certAction_sound #[gate383] 73532 73849 0xe7bf1ebfbeef7bfefbfffefffeffffffff 0x8080000000000000000200000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate385 : Gate := gateOfFoldedRun certAction certAction_sound #[] 74131 74287 0xe5bb17a7bddf7ffef7fdf7fffdfffdffff 0x8080000000000000000000040000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate386 : Gate := gateOfFoldedRun certAction certAction_sound #[gate385] 73919 74287 0xe5bf1fb7bddf7ffef7fdf7fffdfffdffff 0x8080000000000000000000040000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate387 : Gate := gateOfFoldedRun certAction certAction_sound #[] 74445 74613 0xc5bf1c97adef7ddeffbdeffbeffffbfffb 0x8084000000000000000000000008000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate388 : Gate := gateOfFoldedRun certAction certAction_sound #[] 74704 74915 0xe5bb17afbfff7ddefffdeffbeffffbfffb 0x8080000000000000000000000008000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate389 : Gate := gateOfFoldedRun certAction certAction_sound #[gate387, gate388] 74372 74915 0xe5bf1fbfbfff7ddefffdeffbeffffbfffb 0x8080000000000000000000000008000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate390 : Gate := gateOfFoldedRun certAction certAction_sound #[] 75059 75270 0xc5bf1c9fadef7bbef7fdff7bdff7dffff7 0x8084000000000000000000000000001000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate391 : Gate := gateOfFoldedRun certAction certAction_sound #[] 75384 75648 0xe5bb17afbdff7bbefffdfffbdff7dffff7 0x8080000000000000000000000000001000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate392 : Gate := gateOfFoldedRun certAction certAction_sound #[gate390, gate391] 74998 75648 0xe5bf1fbfbdff7bbefffdfffbdff7dffff7 0x8080000000000000000000000000001000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate393 : Gate := gateOfFoldedRun certAction certAction_sound #[gate389, gate392] 74287 75648 0xe7bf1fbfbfff7ffefffdfffbffffffffff 0x8080000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate394 : Gate := gateOfFoldedRun certAction certAction_sound #[] 75890 76078 0x8736fcc786ab7b5eebfffeffffffbfefff 0x8004200000000000000200000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate395 : Gate := gateOfFoldedRun certAction certAction_sound #[gate394] 75820 76172 0x8737fccfc7fb7b5effffffffffffffffff 0x8004200000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate396 : Gate := gateOfFoldedRun certAction certAction_sound #[gate395] 75650 76172 0xc73ffccfe7fb7bdeffffffffffffffffff 0x8004200000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate397 : Gate := gateOfFoldedRun certAction certAction_sound #[] 76354 76540 0x8737dc5fcfdb7b7fc7efff7ffff7ffffff 0x8004000040000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate398 : Gate := gateOfFoldedRun certAction certAction_sound #[gate397] 76202 76540 0x8737dc5fefdf7bffd7efff7ffff7ffffff 0x8004000040000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate399 : Gate := gateOfFoldedRun certAction certAction_sound #[] 76850 77025 0xc73eddc7ad9f79dfef7d77ffddffbfed7e 0x8004000000000001000000040000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate400 : Gate := gateOfFoldedRun certAction certAction_sound #[gate399] 76757 77101 0xc73eddc7adbf7dffef7fffffdfffbffdfe 0x8004000000000001000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate401 : Gate := gateOfFoldedRun certAction certAction_sound #[gate400] 76586 77101 0xc73eddc7adff7dffff7fffffdfffbffdfe 0x8004000000000001000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate402 : Gate := gateOfFoldedRun certAction certAction_sound #[] 77551 77699 0x873edcd7ae8f79deebff76fffdf7bfff7f 0x8004000000000000000200040000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate403 : Gate := gateOfFoldedRun certAction certAction_sound #[] 77699 77845 0xc73edcd7aeaf7dfeebff7efbffffbfffff 0x8004000000000000000200000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate404 : Gate := gateOfFoldedRun certAction certAction_sound #[gate402, gate403] 77362 77845 0xc73edcd7aeaf7dfefbfffeffffffbfffff 0x8004000000000000000200000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate405 : Gate := gateOfFoldedRun certAction certAction_sound #[gate404] 77143 77845 0xc73edcd7aeef7ffefbfffeffffffbfffff 0x8004000000000000000200000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate406 : Gate := gateOfFoldedRun certAction certAction_sound #[] 78212 78394 0x8737dcd78fdb7b5efffdf7fffdffffff7f 0x8004000000000000000000040000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate407 : Gate := gateOfFoldedRun certAction certAction_sound #[gate406] 78027 78394 0x8737dcd7afdf7bdefffdf7fffdffffff7f 0x8004000000000000000000040000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate408 : Gate := gateOfFoldedRun certAction certAction_sound #[gate407] 77846 78394 0xc73fddd7afdf7bdefffdf7fffdffffff7f 0x8004000000000000000000040000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate409 : Gate := gateOfFoldedRun certAction certAction_sound #[] 78453 78616 0x873ccddfabef7d7eb7bdfffbeffffbffff 0x8004000800000000000000000008000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate410 : Gate := gateOfFoldedRun certAction certAction_sound #[] 79016 79176 0x8736dcd7af8f79feeebd7ffbaf6debffff 0x8004000000000000000000000028000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate411 : Gate := gateOfFoldedRun certAction certAction_sound #[gate410] 78825 79176 0xc73eddd7afaf7dfeefbdfffbeffffbffff 0x8004000000000000000000000008000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate412 : Gate := gateOfFoldedRun certAction certAction_sound #[gate411] 78616 79176 0xc73eddd7afef7dfeffbdfffbeffffbffff 0x8004000000000000000000000008000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate413 : Gate := gateOfFoldedRun certAction certAction_sound #[] 79363 79531 0xc73ccddfa9ef7b1eb7bdef7bfff7dffff7 0x8004000800000000000000000000001000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate414 : Gate := gateOfFoldedRun certAction certAction_sound #[] 79841 80006 0xc73eddd7adbf7dbee7fdff7bfff7dffff7 0x8004000000000000000000000000001000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate415 : Gate := gateOfFoldedRun certAction certAction_sound #[gate414] 79647 80006 0xc73eddd7adbf7fbef7fdff7bfff7dffff7 0x8004000000000000000000000000001000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate416 : Gate := gateOfFoldedRun certAction certAction_sound #[gate413, gate415] 79227 80006 0xc73edddfadff7fbef7fdff7bfff7dffff7 0x8004000000000000000000000000001000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate417 : Gate := gateOfFoldedRun certAction certAction_sound #[gate405, gate408, gate409, gate412, gate416] 77101 80006 0xc73fdddfafff7ffeffffffffffffffffff 0x8004000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate418 : Gate := gateOfFoldedRun certAction certAction_sound #[] 80108 80286 0xaf32faedd6fbef7effffffffffffffffff 0x8200200000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate419 : Gate := gateOfFoldedRun certAction certAction_sound #[] 80287 80439 0xed0b6debf77bbffeabffffffffffffffff 0x8000280000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate420 : Gate := gateOfFoldedRun certAction certAction_sound #[] 80440 80593 0xcd3bb78ff7ebdffef7fafffefffeffffff 0x8000200020000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate421 : Gate := gateOfFoldedRun certAction certAction_sound #[] 80813 80973 0xac3376ef57fbdf7e7fffddeffffbfffff7 0x8000200000400000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate422 : Gate := gateOfFoldedRun certAction certAction_sound #[gate421] 80653 80973 0xac3377ef57fbdffe7fffddeffffbfffff7 0x8000200000400000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate423 : Gate := gateOfFoldedRun certAction certAction_sound #[] 80986 81316 0xad3af36d96bbefbefffdb7fb7fbffbefff 0x8008200000008000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate424 : Gate := gateOfFoldedRun certAction certAction_sound #[] 81377 81571 0xad33f66f96bbffbefffdfffb7fbfffefff 0x8000200000008000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate425 : Gate := gateOfFoldedRun certAction certAction_sound #[] 81676 81853 0xad11f6efd7b97f7e7ffffff7f7fdfeffff 0x8000200000000100000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate426 : Gate := gateOfFoldedRun certAction certAction_sound #[gate423, gate424, gate425] 80973 81853 0xed3bf7efd7bbfffeffffffffffffffffff 0x8000200000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate427 : Gate := gateOfFoldedRun certAction certAction_sound #[gate418, gate419, gate420, gate422, gate426] 80007 81853 0xef3bffeff7fbfffeffffffffffffffffff 0x8000200000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate428 : Gate := gateOfFoldedRun certAction certAction_sound #[] 82034 82241 0xc630dbef3f757efafffdfffbffffffffff 0x8200010000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate429 : Gate := gateOfFoldedRun certAction certAction_sound #[gate428] 81886 82241 0xc630dbef3f75fefbfffdffffffffffffff 0x8200010000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate430 : Gate := gateOfFoldedRun certAction certAction_sound #[] 82404 82581 0xec39c7be37fdfcfefffddddfffffffffff 0x8000011000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate431 : Gate := gateOfFoldedRun certAction certAction_sound #[] 82749 82902 0xe83957ef1ffd5eeffffddfef7fffdffff7 0x8000010000400000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate432 : Gate := gateOfFoldedRun certAction certAction_sound #[] 82930 83074 0xcc39d76f5ebdfebfffbdffff7ebfffff7f 0x8000010000008000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate433 : Gate := gateOfFoldedRun certAction certAction_sound #[gate431, gate432] 82581 83074 0xec39d7ef7ffdfefffffdffffffffffffff 0x8000010000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate434 : Gate := gateOfFoldedRun certAction certAction_sound #[gate430, gate433] 82241 83074 0xec39dfff7ffdfefffffdffffffffffffff 0x8000010000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate435 : Gate := gateOfFoldedRun certAction certAction_sound #[] 83103 83291 0xaf31ce7fd9dfff7f9feffffbdef7ffffff 0x8000000840000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate436 : Gate := gateOfFoldedRun certAction certAction_sound #[] 83550 83774 0xaf31ce7f98ebfb3ea3bffefb7fb7bfff7b 0x8000000800008000000200000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate437 : Gate := gateOfFoldedRun certAction certAction_sound #[gate436] 83417 83813 0xaf31ce7f98ffff3fb7fffffb7fbfbffffb 0x8000000800008000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate438 : Gate := gateOfFoldedRun certAction certAction_sound #[] 83861 84025 0xed39c6ef9bff7d7fbf7ffffbdffffffd7e 0x8000000800000001000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate439 : Gate := gateOfFoldedRun certAction certAction_sound #[] 84036 84221 0xed39ceffbaff7b7ebbfffefbffffffff7f 0x8000000800000000000200000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate440 : Gate := gateOfFoldedRun certAction certAction_sound #[] 84267 84425 0xed39c6ffbbef7d7eb7fdfffbeffffbffff 0x8000000800000000000000000008000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate441 : Gate := gateOfFoldedRun certAction certAction_sound #[] 84484 84684 0xed39c6ffb9ef7f1ebffdfffbfff7dffff7 0x8000000800000000000000000000001000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate442 : Gate := gateOfFoldedRun certAction certAction_sound #[gate438, gate439, gate440, gate441] 83813 84684 0xef39ceffbbff7f7fbffffffbffffffffff 0x8000000800000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate443 : Gate := gateOfFoldedRun certAction certAction_sound #[] 84918 85110 0xcf32da67fe9ffdb6cb6f37fffdf7dfffff 0x8200000040000000000000040000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate444 : Gate := gateOfFoldedRun certAction certAction_sound #[] 85212 85403 0x8f32da665e9bd937cb6f3af3aff7efeefd 0x8200000040000000000200000020000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate445 : Gate := gateOfFoldedRun certAction certAction_sound #[gate443, gate444] 84812 85413 0xcf32da67ff9ffdf7cfef3ffffff7ffffff 0x8200000040000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate446 : Gate := gateOfFoldedRun certAction certAction_sound #[] 85639 85839 0xad33d275d6dfedbedb6fffdf6db6ff6df7 0x8000001040048000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate447 : Gate := gateOfFoldedRun certAction certAction_sound #[] 85839 86016 0xad33d275d6dbfdbedbefffdf7db6ffeff7 0x8000001040008000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate448 : Gate := gateOfFoldedRun certAction certAction_sound #[] 86017 86259 0xed339275f6df6dfedbeffedb7df7ff6fbe 0x8000001040000008000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate449 : Gate := gateOfFoldedRun certAction certAction_sound #[] 86261 86455 0xed325275f6db7df6dfefbedf7df6db6ff6 0x8000001040000040008000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate450 : Gate := gateOfFoldedRun certAction certAction_sound #[] 86526 86771 0xed33d275f6df7df6df6fffdf7df7ffffff 0x8000001040000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate451 : Gate := gateOfFoldedRun certAction certAction_sound #[gate446, gate447, gate448, gate449, gate450] 85533 86771 0xed33d275f6dffdfedfefffdf7df7ffffff 0x8000001040000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate452 : Gate := gateOfFoldedRun certAction certAction_sound #[] 86772 86914 0xed3396276fcfffffd7ebfffffff0ffffff 0x8000000060000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate453 : Gate := gateOfFoldedRun certAction certAction_sound #[] 87075 87253 0x8d33d267d69fedbedfefffdf6fb7ff6ff7 0x8000000040048000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate454 : Gate := gateOfFoldedRun certAction certAction_sound #[] 87729 87924 0x8d32d667de9bfd3ecbef7efb7fb7ffefff 0x8000000040008000000200000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate455 : Gate := gateOfFoldedRun certAction certAction_sound #[gate454] 87499 87924 0x8d32d667de9bff3ecbeffeff7fb7ffefff 0x8000000040008000000200000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate456 : Gate := gateOfFoldedRun certAction certAction_sound #[gate455] 87348 87967 0xad33d667de9bff3ecfefffff7fb7ffefff 0x8000000040008000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate457 : Gate := gateOfFoldedRun certAction certAction_sound #[] 87980 88167 0xad23d667df957fff5febfffffff5feffdf 0x8000000040000100000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate458 : Gate := gateOfFoldedRun certAction certAction_sound #[gate453, gate456, gate457] 86914 88167 0xed33d667dfdfffffdfeffffffff7ffffff 0x8000000040000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate459 : Gate := gateOfFoldedRun certAction certAction_sound #[gate445, gate451, gate452, gate458] 84685 88167 0xef33de77ffdfffffdfeffffffff7ffffff 0x8000000040000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate460 : Gate := gateOfFoldedRun certAction certAction_sound #[] 88692 88855 0xcf3bce73beeefb9effb7ebf97fbf7feffb 0x8000000002008000000000000100000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate461 : Gate := gateOfFoldedRun certAction certAction_sound #[] 88855 89014 0xef3bce73beeefb9effb7ebfb7ebfffeffb 0x8000000002008000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate462 : Gate := gateOfFoldedRun certAction certAction_sound #[gate460, gate461] 88454 89014 0xef3bce73beeefb9effb7fbff7fbfffeffb 0x8000000002008000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate463 : Gate := gateOfFoldedRun certAction certAction_sound #[gate462] 88282 89014 0xef3bce73beeefb9ffff7fbff7fbfffeffb 0x8000000002008000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate464 : Gate := gateOfFoldedRun certAction certAction_sound #[] 89060 89228 0xed3bc6e3bffe7dffff77fb7fffffffedfe 0x8000000002000001000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate465 : Gate := gateOfFoldedRun certAction certAction_sound #[] 89250 89464 0xed3bcef3befe7fdefbf7fafffffffdefff 0x8000000002000000000200000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate466 : Gate := gateOfFoldedRun certAction certAction_sound #[] 89574 89851 0xed3bc6f3bfde7ffefff5f3fffdffffefff 0x8000000002000000000000040000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate467 : Gate := gateOfFoldedRun certAction certAction_sound #[] 90194 90373 0xed3bcef3bfee79feffb5ebf9cfff3befff 0x8000000002000000000000000108000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate468 : Gate := gateOfFoldedRun certAction certAction_sound #[] 90387 90578 0xed3bcef3bfee71feffb5ebfbee7ff9cfff 0x8000000002000000000000000008400000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate469 : Gate := gateOfFoldedRun certAction certAction_sound #[gate467, gate468] 90025 90578 0xef3bcef3bfee79feffb5fbfbeffffbefff 0x8000000002000000000000000008000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate470 : Gate := gateOfFoldedRun certAction certAction_sound #[gate469] 89851 90578 0xef3bcef3bffe7ffefff5fbfbffffffefff 0x8000000002000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate471 : Gate := gateOfFoldedRun certAction certAction_sound #[gate464, gate465, gate466, gate470] 89014 90578 0xef3bcef3bffe7ffffff7fbffffffffefff 0x8000000002000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate472 : Gate := gateOfFoldedRun certAction certAction_sound #[gate435, gate437, gate442, gate459, gate463, gate471] 83074 90578 0xef3bdeffffffffffffffffffffffffffff 0x8000000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate473 : Gate := gateOfFoldedRun certAction certAction_sound #[gate380, gate381, gate382, gate384, gate386, gate393, gate396, gate398, gate401, gate417, gate427, gate429, gate434, gate472] 72889 90578 0xefbfffffffffffffffffffffffffffffff 0x8000000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate474 : Gate := gateOfFoldedRun certAction certAction_sound #[] 90588 90734 0x58f443ffffffffffffffffffffffffffff 0x5800000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate475 : Gate := gateOfFoldedRun certAction certAction_sound #[] 90758 90933 0x53a5196ff7ffffffffffffffffffffffff 0x5200000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate476 : Gate := gateOfFoldedRun certAction certAction_sound #[] 90983 91160 0x51f046d7bfffffffffffffffffffffffff 0x5080000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate477 : Gate := gateOfFoldedRun certAction certAction_sound #[] 91202 91356 0x50750bbd7effffffffffffffffffffffff 0x5020000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate478 : Gate := gateOfFoldedRun certAction certAction_sound #[] 91620 91752 0x511459eee2ebd7ffbbffff7ffeaffd7fff 0x5000080000000200000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate479 : Gate := gateOfFoldedRun certAction certAction_sound #[] 91752 91906 0x51155feee2fbd5fffbffffffffffffffff 0x5000080000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate480 : Gate := gateOfFoldedRun certAction certAction_sound #[gate478, gate479] 91425 91906 0x51155feeeaffd7fffbffffffffffffffff 0x5000080000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate481 : Gate := gateOfFoldedRun certAction certAction_sound #[] 91906 92111 0x515557ffffffffffffffffffffffffffff 0x5000000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate482 : Gate := gateOfFoldedRun certAction certAction_sound #[gate476, gate477, gate480, gate481] 90933 92111 0x51f55fffffffffffffffffffffffffffff 0x5000000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate483 : Gate := gateOfFoldedRun certAction certAction_sound #[] 92523 92693 0x47239defd773ff7bfffdffffffffffffff 0x4200010000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate484 : Gate := gateOfFoldedRun certAction certAction_sound #[] 92694 92853 0x6e239ceffeff9effdefffffbffffffffff 0x4200000800000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate485 : Gate := gateOfFoldedRun certAction certAction_sound #[] 92854 93048 0x6f239ce7fff7fdf7bff7bffffff7ffffff 0x4200000040000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate486 : Gate := gateOfFoldedRun certAction certAction_sound #[] 93100 93326 0x6f619ce7bfff3feefdeffdefffffffefff 0x4200000002000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate487 : Gate := gateOfFoldedRun certAction certAction_sound #[gate483, gate484, gate485, gate486] 92406 93326 0x6f639defffffffffffffffffffffffffff 0x4200000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate488 : Gate := gateOfFoldedRun certAction certAction_sound #[gate487] 92237 93326 0x6f67bdefffffffffffffffffffffffffff 0x4200000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate489 : Gate := gateOfFoldedRun certAction certAction_sound #[] 93328 93517 0x68d6a7d787ffffffffffffffffffffffff 0x40c0000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate490 : Gate := gateOfFoldedRun certAction certAction_sound #[] 93734 93920 0x697317f7d3fbdf7f7ffdffffffffffffff 0x4040010000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate491 : Gate := gateOfFoldedRun certAction certAction_sound #[] 93920 94155 0x697396f7f7ffffffffffffffffffffffff 0x4040000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate492 : Gate := gateOfFoldedRun certAction certAction_sound #[gate490, gate491] 93517 94155 0x6977b7f7f7ffffffffffffffffffffffff 0x4040000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate493 : Gate := gateOfFoldedRun certAction certAction_sound #[] 94320 94458 0x4433f3cbef7dfdb6ffffffffffffffffff 0x4001200000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate494 : Gate := gateOfFoldedRun certAction certAction_sound #[] 94516 94713 0x4533dedbff7ffdffffffffffffffffffff 0x4001000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate495 : Gate := gateOfFoldedRun certAction certAction_sound #[gate493, gate494] 94156 94713 0x4537ffdbff7ffdffffffffffffffffffff 0x4001000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate496 : Gate := gateOfFoldedRun certAction certAction_sound #[] 95013 95241 0x642067fbe5fdfbfe7f7fbfdfffffffffff 0x4000201000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate497 : Gate := gateOfFoldedRun certAction certAction_sound #[] 95335 95489 0x64b2f3e9cffdf7fe7fffbdf7fffbfffff7 0x4000200000400000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate498 : Gate := gateOfFoldedRun certAction certAction_sound #[] 95569 95712 0x64b2f7ebcfbd7ffeffffffffffffffffff 0x4000200000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate499 : Gate := gateOfFoldedRun certAction certAction_sound #[gate497, gate498] 95241 95712 0x64b2f7ebeffdfffeffffffffffffffffff 0x4000200000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate500 : Gate := gateOfFoldedRun certAction certAction_sound #[gate496, gate499] 94776 95712 0x64b2fffbeffdfffeffffffffffffffffff 0x4000200000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate501 : Gate := gateOfFoldedRun certAction certAction_sound #[] 95957 96117 0x6586dfef77bbf7ffff7fffffffffffffff 0x4000040000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate502 : Gate := gateOfFoldedRun certAction certAction_sound #[gate501] 95712 96117 0x6db6dfffffffffffffffffffffffffffff 0x4000000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate503 : Gate := gateOfFoldedRun certAction certAction_sound #[gate488, gate489, gate492, gate495, gate500, gate502] 92111 96117 0x6ff7ffffffffffffffffffffffffffffff 0x4000000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate504 : Gate := gateOfFoldedRun certAction certAction_sound #[] 96120 96293 0x35fe1d79f7ffffffffffffffffffffffff 0x3040000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate505 : Gate := gateOfFoldedRun certAction certAction_sound #[] 96357 96538 0x30341fffff5fe7ff9fffffdfffffffffff 0x3000001000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate506 : Gate := gateOfFoldedRun certAction certAction_sound #[] 96765 96931 0x37b60aefdffbaf7ff9ffe7fffffffbffff 0x3000000008000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate507 : Gate := gateOfFoldedRun certAction certAction_sound #[gate506] 96539 96931 0x37b60aefffffaffff9ffe7fffffffbffff 0x3000000008000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate508 : Gate := gateOfFoldedRun certAction certAction_sound #[] 97014 97237 0x35b21f6d77ffffd7fffffe7ff9ffffffff 0x3000000000040000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate509 : Gate := gateOfFoldedRun certAction certAction_sound #[] 97372 97542 0x35ba1be7f6bbffffebffffffff9ffe7fff 0x3000000000000200000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate510 : Gate := gateOfFoldedRun certAction certAction_sound #[] 97685 97886 0x35be1fcfb7fb5dfffff5ffffffffffe7ff 0x3000000000000001000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate511 : Gate := gateOfFoldedRun certAction certAction_sound #[] 97886 98058 0x37be1feff7fbfdfeffffffffffffffffff 0x3000000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate512 : Gate := gateOfFoldedRun certAction certAction_sound #[gate509, gate510, gate511] 97237 98058 0x37be1feff7fbffffffffffffffffffffff 0x3000000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate513 : Gate := gateOfFoldedRun certAction certAction_sound #[] 98060 98220 0x22dceaeabfffffffffffffffffffffffff 0x2280000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate514 : Gate := gateOfFoldedRun certAction certAction_sound #[] 98221 98380 0x275ee64fdbbf7fffffffffffffffffffff 0x2204000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate515 : Gate := gateOfFoldedRun certAction certAction_sound #[] 98477 98627 0x265a8eefffbf9dffeefffffbffffffffff 0x2200000800000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate516 : Gate := gateOfFoldedRun certAction certAction_sound #[gate515] 98380 98732 0x275aeeefffffffffffffffffffffffffff 0x2200000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate517 : Gate := gateOfFoldedRun certAction certAction_sound #[] 99175 99340 0x297a5cfbf7befcffefdffffbffffffffff 0x2040000800000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate518 : Gate := gateOfFoldedRun certAction certAction_sound #[gate517] 99033 99455 0x2d7a5dfbf7ffffffffffffffffffffffff 0x2040000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate519 : Gate := gateOfFoldedRun certAction certAction_sound #[gate518] 98838 99455 0x2d7e7dfbf7ffffffffffffffffffffffff 0x2040000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate520 : Gate := gateOfFoldedRun certAction certAction_sound #[] 99596 99751 0x2c3cddbfef5bf7f7bfefffdfffffffffff 0x2008001000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate521 : Gate := gateOfFoldedRun certAction certAction_sound #[] 99953 100203 0x2cbeddafe7fbfdffffffffffffffffffff 0x2008000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate522 : Gate := gateOfFoldedRun certAction certAction_sound #[gate521] 99751 100203 0x2cbeddafeffbffffffffffffffffffffff 0x2008000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate523 : Gate := gateOfFoldedRun certAction certAction_sound #[] 100205 100367 0x2916fe5edbfe7bdeffffffffffffffffff 0x2004200000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate524 : Gate := gateOfFoldedRun certAction certAction_sound #[] 100451 100592 0x2910f7fed77ef7febf7fbfdfffffffffff 0x2000201000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate525 : Gate := gateOfFoldedRun certAction certAction_sound #[] 100593 100770 0x2892f7e6dffefdfe7fff7dfbfffbfffff7 0x2000200000400000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate526 : Gate := gateOfFoldedRun certAction certAction_sound #[] 100873 101030 0x2992f7eedfbe7ffeffffffffffffffffff 0x2000200000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate527 : Gate := gateOfFoldedRun certAction certAction_sound #[gate524, gate525, gate526] 100367 101030 0x2992fffedffefffeffffffffffffffffff 0x2000200000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate528 : Gate := gateOfFoldedRun certAction certAction_sound #[] 101225 101473 0x2132deffdf7ffbffff7fffffffffffffff 0x2000040000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate529 : Gate := gateOfFoldedRun certAction certAction_sound #[gate528] 101030 101473 0x2db6dfffffffffffffffffffffffffffff 0x2000000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate530 : Gate := gateOfFoldedRun certAction certAction_sound #[gate519, gate520, gate522, gate523, gate527, gate529] 98732 101473 0x2dfeffffffffffffffffffffffffffffff 0x2000000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate531 : Gate := gateOfFoldedRun certAction certAction_sound #[] 101913 102097 0x11fadf74e3bef5dfebff7fffffffffffff 0x1040080000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate532 : Gate := gateOfFoldedRun certAction certAction_sound #[gate531] 101733 102097 0x11fadf74e3bef7dffbffffffffffffffff 0x1040080000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate533 : Gate := gateOfFoldedRun certAction certAction_sound #[gate532] 101588 102097 0x11fadf7ce3fef7dffbffffffffffffffff 0x1040080000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate534 : Gate := gateOfFoldedRun certAction certAction_sound #[] 102333 102573 0x1df2d77df7db6df7df7fffdfffffffffff 0x1040001000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate535 : Gate := gateOfFoldedRun certAction certAction_sound #[gate534] 102098 102573 0x1df2d77df7dbedffdf7fffdfffffffffff 0x1040001000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate536 : Gate := gateOfFoldedRun certAction certAction_sound #[] 102704 103000 0x1dfad365969feff6fbefbefbefb7df7dff 0x1040000000008200000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate537 : Gate := gateOfFoldedRun certAction certAction_sound #[] 103093 103320 0x1dfad3659692edeeefaa36ebfff7dbbffb 0x1048000000008000000000000020000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate538 : Gate := gateOfFoldedRun certAction certAction_sound #[gate536, gate537] 102674 103384 0x1dfad36d97bffffeffeffefbfff7dfffff 0x1040000000008000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate539 : Gate := gateOfFoldedRun certAction certAction_sound #[] 103500 103674 0x1dfad761573f7dffedff5ffffbefffdf7f 0x1040000000000100000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate540 : Gate := gateOfFoldedRun certAction certAction_sound #[gate538, gate539] 102573 103674 0x1dfad76df7ffffffffffffffffffffffff 0x1040000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate541 : Gate := gateOfFoldedRun certAction certAction_sound #[] 103780 103951 0x11b2def79fdde7ffdeffffdfffffffffff 0x1080001000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate542 : Gate := gateOfFoldedRun certAction certAction_sound #[] 104078 104234 0x15369ebf5ed3ef7fdfbfffdfffffffffff 0x1020001000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate543 : Gate := gateOfFoldedRun certAction certAction_sound #[] 104523 104684 0x1516debbdf5bef7f5ffbffdfffffffffff 0x1002001000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate544 : Gate := gateOfFoldedRun certAction certAction_sound #[gate543] 104318 104684 0x1516debbdf5fefff5ffbffdfffffffffff 0x1002001000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate545 : Gate := gateOfFoldedRun certAction certAction_sound #[gate544] 104234 104780 0x1516dfffffdfefffdfffffdfffffffffff 0x1000001000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate546 : Gate := gateOfFoldedRun certAction certAction_sound #[gate541, gate542, gate545] 103755 104780 0x15b6dfffffdfefffdfffffdfffffffffff 0x1000001000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate547 : Gate := gateOfFoldedRun certAction certAction_sound #[] 104816 105037 0x1712db67fd27af9bdbfdf6efff7ffbffff 0x1200010008000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate548 : Gate := gateOfFoldedRun certAction certAction_sound #[] 105240 105438 0x1f96da6d9fdf6db6db6ff6dbfdbffb6df6 0x1200000009040000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate549 : Gate := gateOfFoldedRun certAction certAction_sound #[] 105550 105742 0x1fa6da6ddeff6db6db7db6ff6dbffbedbe 0x1200000008240000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate550 : Gate := gateOfFoldedRun certAction certAction_sound #[] 105832 106091 0x1fb6da6ddedfedb7db7ff6fffdbffbfdfe 0x1200000008040000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate551 : Gate := gateOfFoldedRun certAction certAction_sound #[gate549, gate550] 105438 106091 0x1fb6da6ddeffedb7dbfff6fffdbffbfdfe 0x1200000008040000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate552 : Gate := gateOfFoldedRun certAction certAction_sound #[] 106357 106567 0x1fb6da6f9edbef36cbeff6fb6dfffb7dff 0x1200000008000000000240000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate553 : Gate := gateOfFoldedRun certAction certAction_sound #[] 106702 106922 0x1f36d867dbb9ed3fc3ddf6ffff7dfbffff 0x1200000008000000000000400000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate554 : Gate := gateOfFoldedRun certAction certAction_sound #[gate552, gate553] 106279 106922 0x1fb6da6fdffbef3fcbfff6fffffffbffff 0x1200000008000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate555 : Gate := gateOfFoldedRun certAction certAction_sound #[gate554] 106091 106922 0x1fb6da6fdffbefbfdbfff6fffffffbffff 0x1200000008000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate556 : Gate := gateOfFoldedRun certAction certAction_sound #[gate548, gate551, gate555] 105037 106922 0x1fb6da6fffffefbfdbfff6fffffffbffff 0x1200000008000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate557 : Gate := gateOfFoldedRun certAction certAction_sound #[] 107025 107233 0x1417dae7fdff6feffafff7fdfffffbffff 0x1004000008000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate558 : Gate := gateOfFoldedRun certAction certAction_sound #[] 107234 107390 0x11b3dbe7ebffe7fffbfff3fffbfffbffff 0x1000080008000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate559 : Gate := gateOfFoldedRun certAction certAction_sound #[] 107391 107539 0x1da3c3ef6dffafffbbff77fffffeabffff 0x1000000028000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate560 : Gate := gateOfFoldedRun certAction certAction_sound #[] 107682 107851 0x15b3d36f9f9feff6fbfff7fbfff7fbffbf 0x1000000008008000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate561 : Gate := gateOfFoldedRun certAction certAction_sound #[gate560] 107539 107946 0x1db3d3efdfffeffffbfff7fffffffbffff 0x1000000008000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate562 : Gate := gateOfFoldedRun certAction certAction_sound #[] 108046 108349 0x1fb65b65b69feff6db6df6fffdb6ff6dbf 0x1200000000040240000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate563 : Gate := gateOfFoldedRun certAction certAction_sound #[] 108351 108624 0x1fb6da65b69fefb6dbeff6dbedbeff6fff 0x1200000000040200008200000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate564 : Gate := gateOfFoldedRun certAction certAction_sound #[] 108824 109014 0x1fb6db65b6bfefb6dbedb6db6dbfff6fff 0x1200000000040200008000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate565 : Gate := gateOfFoldedRun certAction certAction_sound #[gate564] 108624 109014 0x1fb6db65b6bfefb6dbedf6dbedbfff6fff 0x1200000000040200008000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate566 : Gate := gateOfFoldedRun certAction certAction_sound #[] 109207 109408 0x1fb6da65b69fffb6db6fb6dbedbeff6fff 0x1200000000040200000200000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate567 : Gate := gateOfFoldedRun certAction certAction_sound #[gate566] 109015 109408 0x1fb6da65b69fffb6db6ff6fbedbeff6fff 0x1200000000040200000200000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate568 : Gate := gateOfFoldedRun certAction certAction_sound #[] 109591 109759 0x1fb6db65b69fffb6db6df6db6db6fb6fff 0x1200000000040200000040000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate569 : Gate := gateOfFoldedRun certAction certAction_sound #[gate568] 109409 109759 0x1fb6db65b69fffb6db6df6ff7db7fb6fff 0x1200000000040200000040000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate570 : Gate := gateOfFoldedRun certAction certAction_sound #[] 109842 110015 0x1fb6db65b6bfffb6db6db6dffdbfff6fff 0x1200000000040200000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate571 : Gate := gateOfFoldedRun certAction certAction_sound #[] 110173 110390 0x1fb6da45e79d7577df7dd63ffdbfffff6f 0x1200000000040000100000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate572 : Gate := gateOfFoldedRun certAction certAction_sound #[] 110546 110768 0x1f925b65978fede60b6ff6daf9b66fffff 0x1200000000048000000080000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate573 : Gate := gateOfFoldedRun certAction certAction_sound #[] 110953 111204 0x1f92db65d78f7de78f7df6def9bfefffff 0x1200000000040000000080000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate574 : Gate := gateOfFoldedRun certAction certAction_sound #[gate573] 110768 111204 0x1f92db65d78f7de78ffff6fef9bfefffff 0x1200000000040000000080000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate575 : Gate := gateOfFoldedRun certAction certAction_sound #[] 111205 111382 0x1fb6db65f6bf7df7cb7d76fffdb7dfffff 0x1200000000040000000000040000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate576 : Gate := gateOfFoldedRun certAction certAction_sound #[] 111651 111830 0x1eb6db45f79e7d77cf7d72cbfdbfffbeff 0x1200000000040000000000000020000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate577 : Gate := gateOfFoldedRun certAction certAction_sound #[gate576] 111465 111830 0x1eb6db45f79e7d77cfff72ebfdbfffbeff 0x1200000000040000000000000020000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate578 : Gate := gateOfFoldedRun certAction certAction_sound #[gate572, gate574, gate575, gate577] 110390 111830 0x1fb6db65f7bffdf7cffff6fffdbfffffff 0x1200000000040000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate579 : Gate := gateOfFoldedRun certAction certAction_sound #[gate562, gate563, gate565, gate567, gate569, gate570, gate571, gate578] 108044 111830 0x1fb6db65f7bffff7dffff6fffdbfffffff 0x1200000000040000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate580 : Gate := gateOfFoldedRun certAction certAction_sound #[] 111850 112037 0x1517de61f5ff7ff7fffb7efffdff7fffff 0x1004000000040000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate581 : Gate := gateOfFoldedRun certAction certAction_sound #[] 112129 112302 0x1111df6de3fff7f7f9fffefdfdfffeffff 0x1000080000040000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate582 : Gate := gateOfFoldedRun certAction certAction_sound #[] 112320 112476 0x15a3c66df7ffbf77bfff7efffdfeffdffb 0x1000000020040000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate583 : Gate := gateOfFoldedRun certAction certAction_sound #[] 112590 112772 0x15b3d76d979feff6fffffefbfdf7ffffff 0x1000000000048000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate584 : Gate := gateOfFoldedRun certAction certAction_sound #[] 112772 112926 0x1db3d76dd7bf7ff7fffffefffdffffffff 0x1000000000040000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate585 : Gate := gateOfFoldedRun certAction certAction_sound #[gate581, gate582, gate583, gate584] 112037 112926 0x1db3df6df7fffff7fffffefffdffffffff 0x1000000000040000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate586 : Gate := gateOfFoldedRun certAction certAction_sound #[] 113147 113405 0x1fbcdb6db6fb7fb6db6ff6df6dbfdb6fbf 0x1208000000001200000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate587 : Gate := gateOfFoldedRun certAction certAction_sound #[gate586] 112930 113405 0x1fbcdb6db6fb7fbfdb6ff6df6dbfdb6fbf 0x1208000000001200000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate588 : Gate := gateOfFoldedRun certAction certAction_sound #[] 113498 113683 0x1fbe5b6db6dbeff7fb6dfedb6db6ff6dbe 0x1208000000000240000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate589 : Gate := gateOfFoldedRun certAction certAction_sound #[] 113937 114122 0x1fbedb6db6db6fb7db6df6db6db7df6fbf 0x1208000000000201000040000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate590 : Gate := gateOfFoldedRun certAction certAction_sound #[] 114180 114377 0x1fbedb6db6db6fbfdb6db6df7dbfdf6fbf 0x1208000000000201000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate591 : Gate := gateOfFoldedRun certAction certAction_sound #[gate589, gate590] 113684 114377 0x1fbedb6db6db6fbffb6df6ff7dbfdf6fbf 0x1208000000000201000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate592 : Gate := gateOfFoldedRun certAction certAction_sound #[] 114379 114576 0x1fbedb2db6db6fb6dbedfeff6db7db6fbf 0x1208000000000200000048000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate593 : Gate := gateOfFoldedRun certAction certAction_sound #[] 114737 114940 0x1fbedb6db6db6fb6dbeff6db6db7df6fbf 0x1208000000000200000040000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate594 : Gate := gateOfFoldedRun certAction certAction_sound #[gate592, gate593] 114377 115082 0x1fbedb6db6fbefbefbeffeff7dbfff6fbf 0x1208000000000200000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate595 : Gate := gateOfFoldedRun certAction certAction_sound #[] 115240 115440 0x1fb6da6d96fbff7ffbeffffffdbfff6fff 0x1200000000000200000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate596 : Gate := gateOfFoldedRun certAction certAction_sound #[gate595] 115082 115440 0x1fb6db6db6fbfffffbeffffffdbfff6fff 0x1200000000000200000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate597 : Gate := gateOfFoldedRun certAction certAction_sound #[] 115512 115694 0x1d364ae7f4fb7ffffbffffbeffbfff7fdf 0x1004000000000200000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate598 : Gate := gateOfFoldedRun certAction certAction_sound #[] 115754 115892 0x1198dbefe2fbf7fffbffff7ffebfff7fff 0x1000080000000200000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate599 : Gate := gateOfFoldedRun certAction certAction_sound #[] 116262 116478 0x1dbad3ef969befb6fbeffffbffb7ff7fff 0x1000000000008200000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate600 : Gate := gateOfFoldedRun certAction certAction_sound #[] 116478 116665 0x1dbad3efd6bb7ffffbffffffffbfff7fff 0x1000000000000200000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate601 : Gate := gateOfFoldedRun certAction certAction_sound #[gate599, gate600] 116012 116665 0x1dbad3efd6fbfffffbffffffffbfff7fff 0x1000000000000200000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate602 : Gate := gateOfFoldedRun certAction certAction_sound #[gate598, gate601] 115694 116665 0x1dbadbeff6fbfffffbffffffffbfff7fff 0x1000000000000200000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate603 : Gate := gateOfFoldedRun certAction certAction_sound #[gate587, gate588, gate591, gate594, gate596, gate597, gate602] 112927 116665 0x1fbedbeff6fbfffffbffffffffbfff7fff 0x1000000000000200000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate604 : Gate := gateOfFoldedRun certAction certAction_sound #[] 116669 116863 0x1fbf9b6db6db7dbfdfedb7fb7ff7db6ff6 0x1208000000000009000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate605 : Gate := gateOfFoldedRun certAction certAction_sound #[] 116864 117066 0x1fbfcb6db6db6df7fbfdb6ff6fffdf6dbf 0x1208000000000001200000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate606 : Gate := gateOfFoldedRun certAction certAction_sound #[] 117068 117288 0x1fbfdb6db6db6db7dffdb6fb7dbedf6fb7 0x1209000000000001008000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate607 : Gate := gateOfFoldedRun certAction certAction_sound #[] 117504 117693 0x1fbfdb6db6db7df7df7df7df7fffdf6fff 0x1208000000000001000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate608 : Gate := gateOfFoldedRun certAction certAction_sound #[gate606, gate607] 117066 117693 0x1fbfdb6db6db7df7dffdf7ff7fffdf6fff 0x1208000000000001000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate609 : Gate := gateOfFoldedRun certAction certAction_sound #[] 117860 118070 0x1eb6da6f97db6d3fff6df7ff6fffff6ff7 0x1200000200000001000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate610 : Gate := gateOfFoldedRun certAction certAction_sound #[] 118142 118369 0x1f96db6db7db6df7df6df6dbffffff6dff 0x1200000001000001000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate611 : Gate := gateOfFoldedRun certAction certAction_sound #[] 118370 118575 0x1fb4db6db6db7dbfdf6df7ff6fffdb6fff 0x1200000000001001000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate612 : Gate := gateOfFoldedRun certAction certAction_sound #[] 118637 118845 0x1fb65b6db6db6df7db7df7fffff6ff6dbf 0x1200000000000041000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate613 : Gate := gateOfFoldedRun certAction certAction_sound #[gate609, gate610, gate611, gate612] 117796 118845 0x1fb6db6fb7db7dfffffdf7ffffffff6fff 0x1200000000000001000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate614 : Gate := gateOfFoldedRun certAction certAction_sound #[] 118966 119147 0x1d37dee795fb7dfffffdffffdfffbfefff 0x1004000000000001000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate615 : Gate := gateOfFoldedRun certAction certAction_sound #[] 119312 119569 0x1dbbd7ef97fb7dfffffdffffffffffefff 0x1000000000000001000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate616 : Gate := gateOfFoldedRun certAction certAction_sound #[gate615] 119147 119569 0x1dbbdfefb7fb7dfffffdffffffffffefff 0x1000000000000001000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate617 : Gate := gateOfFoldedRun certAction certAction_sound #[gate604, gate605, gate608, gate613, gate614, gate616] 116666 119569 0x1fbfdfefb7fb7dfffffdffffffffffefff 0x1000000000000001000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate618 : Gate := gateOfFoldedRun certAction certAction_sound #[] 119659 119893 0x1fbedb6db6dbedbefffffefbffbffffff7 0x1208000000000000008000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate619 : Gate := gateOfFoldedRun certAction certAction_sound #[] 119894 120166 0x1fb7db6db6dbedbefffffefbfffeffffbf 0x1201000000000000008000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate620 : Gate := gateOfFoldedRun certAction certAction_sound #[] 120410 120605 0x1fb2db6db6dbedb6fbeffedb7ff6ffffff 0x1200000000008000008000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate621 : Gate := gateOfFoldedRun certAction certAction_sound #[gate620] 120166 120605 0x1fb6db6df6fbedbefffffefbffffffffff 0x1200000000000000008000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate622 : Gate := gateOfFoldedRun certAction certAction_sound #[] 120738 120919 0x1d37daa5d1fb7dbefffffeffffefffffef 0x1004000000000000008000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate623 : Gate := gateOfFoldedRun certAction certAction_sound #[] 121115 121262 0x1daac3e5f7fbb9bebfff7efffffcffffff 0x1000000020000000008000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate624 : Gate := gateOfFoldedRun certAction certAction_sound #[] 121519 121710 0x1dbad36597bbfdb6effffefb7ff7ffffff 0x1000000000008000008000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate625 : Gate := gateOfFoldedRun certAction certAction_sound #[gate624] 121319 121710 0x1dbbd36d97bbfdb6fffffefb7ff7ffffff 0x1000000000008000008000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate626 : Gate := gateOfFoldedRun certAction certAction_sound #[] 121710 121868 0x1dbbd3edd7bb7dbefffffeffffffffffff 0x1000000000000000008000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate627 : Gate := gateOfFoldedRun certAction certAction_sound #[gate623, gate625, gate626] 120919 121868 0x1dbbdbedf7fbfdbefffffeffffffffffff 0x1000000000000000008000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate628 : Gate := gateOfFoldedRun certAction certAction_sound #[gate618, gate619, gate621, gate622, gate627] 119569 121868 0x1fbfdfeff7fbfdfeffffffffffffffffff 0x1000000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate629 : Gate := gateOfFoldedRun certAction certAction_sound #[gate547, gate556, gate557, gate558, gate559, gate561, gate579, gate580, gate585, gate603, gate617, gate628] 104780 121868 0x1fbfdfefffffffffffffffffffffffffff 0x1000000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate630 : Gate := gateOfFoldedRun certAction certAction_sound #[gate533, gate535, gate540, gate546, gate629] 101474 121868 0x1fffdfffffffffffffffffffffffffffff 0x1000000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate631 : Gate := gateOfFoldedRun certAction certAction_sound #[] 122096 122270 0xb77f0addebb7f7fefffffffffffffffff 0xa04000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate632 : Gate := gateOfFoldedRun certAction certAction_sound #[gate631] 121930 122270 0xb77f0addebf7fffffffffffffffffffff 0xa04000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate633 : Gate := gateOfFoldedRun certAction certAction_sound #[] 122491 122668 0xb135aa7f7ffddf5fffebffffff7ffffff 0xa00000040000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate634 : Gate := gateOfFoldedRun certAction certAction_sound #[] 122668 122818 0xb7bdaa7bfffffffffffffffffffffffff 0xa00000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate635 : Gate := gateOfFoldedRun certAction certAction_sound #[gate633, gate634] 122270 122818 0xb7bfaafffffffffffffffffffffffffff 0xa00000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate636 : Gate := gateOfFoldedRun certAction certAction_sound #[] 122899 123071 0x96db9dcf6777fffffffffffffffffffff 0x844000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate637 : Gate := gateOfFoldedRun certAction certAction_sound #[] 123191 123356 0x9795bdef35fdfef7ffdffffffffffffff 0x840010000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate638 : Gate := gateOfFoldedRun certAction certAction_sound #[] 123433 123615 0xd79dad6f7ffffffffffffffffffffffff 0x840000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate639 : Gate := gateOfFoldedRun certAction certAction_sound #[gate637, gate638] 123071 123615 0xd79fbdef7ffffffffffffffffffffffff 0x840000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate640 : Gate := gateOfFoldedRun certAction certAction_sound #[] 123746 123916 0xd2dd1e9f2f87fffffffffffffffffffff 0x80c000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate641 : Gate := gateOfFoldedRun certAction certAction_sound #[] 123916 124116 0xd3bf3fbfbfbffffffffffffffffffffff 0x808000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate642 : Gate := gateOfFoldedRun certAction certAction_sound #[] 124203 124440 0xda3f3df6fefbdb6ffffffffffffffffff 0x801200000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate643 : Gate := gateOfFoldedRun certAction certAction_sound #[] 124441 124590 0xc97dbdf7ee7ddffcffdffdfffffffffff 0x801001000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate644 : Gate := gateOfFoldedRun certAction certAction_sound #[] 124591 124745 0xdb7c3cf7feff9bff7effbff7ffffbffff 0x801000008000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate645 : Gate := gateOfFoldedRun certAction certAction_sound #[] 124882 125125 0xdb7dbcf77ebfdffffffffffffffffffff 0x801000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate646 : Gate := gateOfFoldedRun certAction certAction_sound #[gate642, gate643, gate644, gate645] 124117 125125 0xdb7fbdf7feffdffffffffffffffffffff 0x801000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate647 : Gate := gateOfFoldedRun certAction certAction_sound #[] 125193 125402 0xda6f87e4bfb9ffeffffffffffffffffff 0xc00200000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate648 : Gate := gateOfFoldedRun certAction certAction_sound #[] 125466 125605 0x824f8fd6eff3bdeffffffffffffffffff 0x804200000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate649 : Gate := gateOfFoldedRun certAction certAction_sound #[] 125605 125809 0x8a2fbff6fffbffeffffffffffffffffff 0x800200000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate650 : Gate := gateOfFoldedRun certAction certAction_sound #[gate640, gate641, gate646, gate647, gate648, gate649] 123615 125809 0xdbffbffffffffffffffffffffffffffff 0x800000000000000000000000000000000 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate651 : Gate := gateOfFoldedRun certAction certAction_sound #[gate504, gate505, gate507, gate508, gate512, gate513, gate514, gate516, gate530, gate630, gate632, gate635, gate636, gate639, gate650] 96117 125809 0x3fffffffffffffffffffffffffffffffff 0x0 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate652 : Gate := gateOfFoldedRun certAction certAction_sound #[gate312, gate316, gate323, gate368, gate370, gate371, gate379, gate473, gate474, gate475, gate482, gate503, gate651] 60212 125809 0x1ffffffffffffffffffffffffffffffffff 0x0 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate653 : Gate := gateOfFoldedRun certAction certAction_sound #[gate69, gate77, gate92, gate237, gate245, gate256, gate265, gate310, gate652] 12734 125809 0x7ffffffffffffffffffffffffffffffffff 0x0 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-def gate654 : Gate := gateOfFoldedRun certAction certAction_sound #[gate7, gate8, gate16, gate68, gate653] 0 125809 0xfffffffffffffffffffffffffffffffffff 0x0 512 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
+def gq (gs : Array Gate) (start stop may red : Nat)
+    (h : verifyWith certAction gs (fromFoldedBoard may red) 512 start = some stop := by decide +kernel) : Gate :=
+  gateOfFoldedRun certAction certAction_sound gs start stop may red 512 h
+
+def gate0 := gq #[] 234 392 0x882aa33bfbfffffffffffffffffffffffff 0x88080000000000000000000000000000000
+def gate1 := gq #[] 494 643 0x881149d9cafef7efff33bffdffffeffffff 0x88004000020000000000000000000000000
+def gate2 := gq #[gate1] 443 739 0x88115fddcefff7fffffffffffffffffffff 0x88004000000000000000000000000000000
+def gate3 := gq #[] 1162 1335 0x8a331de775fdbff7fdceffffffff7ffffff 0x88000000040000000000000000000000000
+def gate4 := gq #[] 1367 1541 0x8a33b8ef3bafe7ffffff73bffffffffefff 0x88000000002000000000000000000000000
+def gate5 := gq #[gate3, gate4] 968 1541 0x8a33bdeffffffffffffffffffffffffffff 0x88000000000000000000000000000000000
+def gate6 := gq #[gate5] 739 1541 0x8a33bffffffffffffffffffffffffffffff 0x88000000000000000000000000000000000
+def gate7 := gq #[gate0, gate2, gate6] 2 1541 0x8b3bfffffffffffffffffffffffffffffff 0x88000000000000000000000000000000000
+def gate8 := gq #[] 1606 1757 0x85546dc7df7ffffffffffffffffffffffff 0x81040000000000000000000000000000000
+def gate9 := gq #[] 1862 2025 0x85586dfd7ff9fedcfcfffffdfffffffffff 0x81000001000000000000000000000000000
+def gate10 := gq #[] 2137 2314 0x855835befebffeffffbf3f7fffffffbffff 0x81000000008000000000000000000000000
+def gate11 := gq #[] 2363 2526 0x85587d76df7f5fff7fffffefcfdffffffff 0x81000000000040000000000000000000000
+def gate12 := gq #[] 2570 2755 0x8558edbaff6fbfafffbffffffffbf3f7fff 0x81000000000000200000000000000000000
+def gate13 := gq #[] 2821 3000 0x8558fdfebb7fb7dfd7ffdffffffffffefcf 0x81000000000000001000000000000000000
+def gate14 := gq #[] 3000 3239 0x8578fdfeff7fbfdfeffffffffffffffffff 0x81000000000000000000000000000000000
+def gate15 := gq #[gate11, gate12, gate13, gate14] 2314 3239 0x8578fdfeff7ffffffffffffffffffffffff 0x81000000000000000000000000000000000
+def gate16 := gq #[gate9, gate10, gate15] 1757 3239 0x8578fdfffffffffffffffffffffffffffff 0x81000000000000000000000000000000000
+def gate17 := gq #[] 3392 3563 0x80a531cedb7ffffffffffffffffffffffff 0x80240000000000000000000000000000000
+def gate18 := gq #[gate17] 3241 3563 0xa0a573cedb7ffffffffffffffffffffffff 0x80240000000000000000000000000000000
+def gate19 := gq #[] 3654 3842 0xa2aa22bedfe3feffeffffffffffffffffff 0x80200200000000000000000000000000000
+def gate20 := gq #[] 3899 4065 0xa2aae1befebffffbfdff3fefffffffbffff 0x80200000008000000000000000000000000
+def gate21 := gq #[] 4090 4267 0xa2aa6176ff7f5ffffdffff7fcffbfffffff 0x80200000000040000000000000000000000
+def gate22 := gq #[] 4426 4600 0xa2abe1fadb7fb7afeffedfffffdff3fefff 0x80200000000000200000000000000000000
+def gate23 := gq #[gate22] 4268 4600 0xa2abe1fadb7fbfaffffeffffffdff3fefff 0x80200000000000200000000000000000000
+def gate24 := gq #[] 4729 4882 0xa2aaa1f6bf7dbfdfd7ffff7ffffffff7fcf 0x80200000000000001000000000000000000
+def gate25 := gq #[] 5043 5268 0xa2abf1bef96fb6dfefebdfffbffffffffff 0x80200000000000000008000000000000000
+def gate26 := gq #[gate25] 4882 5268 0xa2abf1feff7fbfdfeffffffffffffffffff 0x80200000000000000000000000000000000
+def gate27 := gq #[gate21, gate23, gate24, gate26] 4065 5268 0xa2abf1feff7ffffffffffffffffffffffff 0x80200000000000000000000000000000000
+def gate28 := gq #[] 5478 5688 0xa0559f4afd7ffffffffffffffffffffffff 0xa0040000000000000000000000000000000
+def gate29 := gq #[gate28] 5270 5688 0xa055df4bff7ffffffffffffffffffffffff 0xa0040000000000000000000000000000000
+def gate30 := gq #[] 5975 6114 0x9414514fcf7777fffffffffffffffffffff 0x80044000000000000000000000000000000
+def gate31 := gq #[gate30] 5689 6114 0x94145bcfcf7777fffffffffffffffffffff 0x80044000000000000000000000000000000
+def gate32 := gq #[] 6318 6467 0x84c5aa4cfa73bddeaff3efdfefffeffffff 0x80040200020000000000000000000000000
+def gate33 := gq #[gate32] 6252 6587 0x84c5baceff73bfdfeffffffffffffffffff 0x80040200000000000000000000000000000
+def gate34 := gq #[] 6788 6929 0x80852d4eaa77e7ee3ff1ffdfbefbeffffff 0x80040000820000000000000000000000000
+def gate35 := gq #[gate34] 6757 7057 0x80953d4ebf7fefef3ffdffffbffffffffff 0x80040000800000000000000000000000000
+def gate36 := gq #[gate35] 6588 7057 0x90953dcebf7fefef3ffdffffbffffffffff 0x80040000800000000000000000000000000
+def gate37 := gq #[] 7232 7427 0x84d59d0e757bfffb7fcfff7fffff7ffffff 0x80040000040000000000000000000000000
+def gate38 := gq #[gate37] 7058 7427 0x94d59d8f757ffffb7fcfff7fffff7ffffff 0x80040000040000000000000000000000000
+def gate39 := gq #[] 7741 7943 0x94d4a9cf7b2bffdffafff3ff9ffffffefff 0x80040000002000000000000000000000000
+def gate40 := gq #[gate39] 7444 7943 0x94d4a9cf7b2ffffffafff3ffdffffffefff 0x80040000002000000000000000000000000
+def gate41 := gq #[gate33, gate36, gate38, gate40] 6114 7943 0x94d5bfcfff7ffffffffffffffffffffffff 0x80040000000000000000000000000000000
+def gate42 := gq #[] 8145 8296 0xa20aaaad2fffbffffffffffffffffffffff 0xa0008000000000000000000000000000000
+def gate43 := gq #[gate42] 7982 8296 0xa20aabfd2fffbffffffffffffffffffffff 0xa0008000000000000000000000000000000
+def gate44 := gq #[] 8439 8591 0x8202aaf73ff3befbeffffffffffffffffff 0x80008200000000000000000000000000000
+def gate45 := gq #[] 8592 8766 0x9252bdd73dffbcf7feffdffffffffffffff 0x80008010000000000000000000000000000
+def gate46 := gq #[] 8767 8943 0x92529def35ffbfdffdcfffefffff7ffffff 0x80008000040000000000000000000000000
+def gate47 := gq #[gate44, gate45, gate46] 8296 8983 0x925abfff3fffbffffffffffffffffffffff 0x80008000000000000000000000000000000
+def gate48 := gq #[] 8985 9153 0xb48b52bffcf3ffdb6ffffffffffffffffff 0x80001200000000000000000000000000000
+def gate49 := gq #[] 9276 9432 0xa49b55fefcbfffdbfffe3ffff7ffffbffff 0x80001000008000000000000000000000000
+def gate50 := gq #[] 9739 9952 0xb49b55b6f87fb7dfefebffffffffeffffbf 0x80001000000000000008000000000000000
+def gate51 := gq #[gate50] 9568 9952 0xb49b55fefc7fbfdffffffffffffffffffff 0x80001000000000000000000000000000000
+def gate52 := gq #[gate49, gate51] 9248 9952 0xb49b55fefcffffdffffffffffffffffffff 0x80001000000000000000000000000000000
+def gate53 := gq #[] 10277 10465 0x948a6afb7fb37fdfeefff7fffffffffffff 0x90000200000000000000000000000000000
+def gate54 := gq #[gate53] 10124 10465 0x948a6afb7fb37fdfeffffffffffffffffff 0x90000200000000000000000000000000000
+def gate55 := gq #[gate54] 9954 10465 0x948a6afbffb37fffeffffffffffffffffff 0x90000200000000000000000000000000000
+def gate56 := gq #[] 10566 10776 0x864342e7cff3f7bdeffffffffffffffffff 0x80004200000000000000000000000000000
+def gate57 := gq #[] 10777 10937 0xa6c3229ffff33fffeabffffffffffffffff 0x80000280000000000000000000000000000
+def gate58 := gq #[] 11167 11358 0xa4ca2a7d7f73ffdceef7fbfdfffffffffff 0x80000201000000000000000000000000000
+def gate59 := gq #[gate58] 10938 11358 0xa6ca2a7d7f73fffceff7fbfdfffffffffff 0x80000201000000000000000000000000000
+def gate60 := gq #[] 11483 11644 0xa4cb2a7c7af3fddfeef3efffefffeffffff 0x80000200020000000000000000000000000
+def gate61 := gq #[] 11657 11808 0xa2cb2a5ef9f3ebffefffdfffbf3ffffefff 0x80000200000008000000000000000000000
+def gate62 := gq #[gate60, gate61] 11358 11939 0xa6cb2a7efff3ffffeffffffffffffffffff 0x80000200000000000000000000000000000
+def gate63 := gq #[] 12006 12176 0xb653655efebfcefffff73fefffdfffbffff 0x80000040008000000000000000000000000
+def gate64 := gq #[] 12177 12347 0xb6536d5efb7f4fffffb7ffffc7fffff7fff 0x80000040000040000000000000000000000
+def gate65 := gq #[] 12369 12545 0xa6536d5aff7f8faffff7ffeffffbf3fffff 0x80000040000000200000000000000000000
+def gate66 := gq #[] 12545 12734 0xb6536d5eff7f8fdffff7fffffffffffffff 0x80000040000000000000000000000000000
+def gate67 := gq #[gate55, gate56, gate57, gate59, gate62, gate63, gate64, gate65, gate66] 9952 12734 0xb6db6ffffffffffffffffffffffffffffff 0x80000000000000000000000000000000000
+def gate68 := gq #[gate18, gate19, gate20, gate27, gate29, gate31, gate41, gate43, gate47, gate48, gate52, gate67] 3239 12734 0xb6fffffffffffffffffffffffffffffffff 0x80000000000000000000000000000000000
+def gate69 := gq #[] 12815 12967 0x605f1f32fd7ffffffffffffffffffffffff 0x60040000000000000000000000000000000
+def gate70 := gq #[] 13023 13184 0x528c7e87f87fbffffffffffffffffffffff 0x400c0000000000000000000000000000000
+def gate71 := gq #[] 13185 13318 0x569473b7b77777fffffffffffffffffffff 0x40044000000000000000000000000000000
+def gate72 := gq #[] 13572 13740 0x42963da3ef7fefeedffdffffbffffffffff 0x40040000800000000000000000000000000
+def gate73 := gq #[] 13974 14176 0x46d72d275f6dbfdb7fb7ff7df7df7ffffff 0x40040001040000000000000000000000000
+def gate74 := gq #[gate73] 13787 14232 0x46d72da75f7ffffb7fb7ff7fffff7ffffff 0x40040000040000000000000000000000000
+def gate75 := gq #[] 14232 14411 0x56d73da77b7ffffffffffffffffffffffff 0x40040000000000000000000000000000000
+def gate76 := gq #[gate72, gate74, gate75] 13455 14411 0x56d73db7ff7ffffffffffffffffffffffff 0x40040000000000000000000000000000000
+def gate77 := gq #[gate70, gate71, gate76] 12967 14411 0x56df7fb7ff7ffffffffffffffffffffffff 0x40040000000000000000000000000000000
+def gate78 := gq #[] 14467 14623 0x5002efbbffad7fffeffffffffffffffffff 0x50000200000000000000000000000000000
+def gate79 := gq #[] 14642 14785 0x4681e7afb7edf7bdeffffffffffffffffff 0x40004200000000000000000000000000000
+def gate80 := gq #[] 14838 14990 0x628ba28fffecdfffeabffffffffffffffff 0x40000280000000000000000000000000000
+def gate81 := gq #[] 15015 15218 0x665b2f37df6dfffb6ff7fbfdfffffffffff 0x40000201000000000000000000000000000
+def gate82 := gq #[] 15258 15449 0x64db8f346f297cfbefedeffdeeffedfffee 0x40000200020000200000000000000000000
+def gate83 := gq #[] 15490 15683 0x64db8f3c6fa9fddfeeedefffefffeffffff 0x40000200020000000000000000000000000
+def gate84 := gq #[] 15684 15836 0x66cbae3efdcd7fffe7ffff97ffffbfffff7 0x40000200000400000000000000000000000
+def gate85 := gq #[] 16003 16216 0x62dbaf36d969befb6df7db7dbedffdb6dff 0x40008200000008000040000000000000000
+def gate86 := gq #[] 16427 16651 0x66dbaf3ef9e9befbefbedfffbedffffefff 0x40000200000008000000000000000000000
+def gate87 := gq #[gate85, gate86] 15927 16651 0x66dbaf3ef9e9befbefffdfffbedffffefff 0x40000200000008000000000000000000000
+def gate88 := gq #[] 16702 16892 0x64d98f347d69f631effffffd7e7fe97fffe 0x40000200000000300000000000000000000
+def gate89 := gq #[] 17013 17177 0x64d98f3c7de9f75deefff7ff7f7ffb7ffff 0x40000200000000100000000000000000000
+def gate90 := gq #[gate88, gate89] 16651 17177 0x66dbaf3efde9f7ffeffffffffffffffffff 0x40000200000000000000000000000000000
+def gate91 := gq #[gate82, gate83, gate84, gate87, gate90] 15218 17177 0x66dbaf3effedffffeffffffffffffffffff 0x40000200000000000000000000000000000
+def gate92 := gq #[gate78, gate79, gate80, gate81, gate91] 14412 17177 0x76dbefbfffedffffeffffffffffffffffff 0x40000200000000000000000000000000000
+def gate93 := gq #[] 17293 17528 0x60d97dc7d5ffbff33ffffffdfffffffffff 0x60000001000000000000000000000000000
+def gate94 := gq #[] 17531 17833 0x57db2db7dbedbefb6dbedf7dbedf6fbffb7 0x41000001008008000000000000000000000
+def gate95 := gq #[] 17921 18131 0x57db6db7dbedb6fb7db6db6dbefb6db7ffe 0x41000001008000200000000000000000000
+def gate96 := gq #[] 18131 18345 0x57db6db7dbedb6db7dbedf7dfeff7fbffff 0x41000001008000000000000000000000000
+def gate97 := gq #[] 18630 18847 0x57db2db79b6dbefb6db6fbedbedb6fffff7 0x41000001000008000000000008000000000
+def gate98 := gq #[] 18848 19035 0x57db2db7d37dbedb6dbefbfdb6df6ff7ff7 0x41000001000008000000000000040000000
+def gate99 := gq #[gate97, gate98] 18399 19035 0x57db2db7db7dbefb6dbefffdbedf6fffff7 0x41000001000008000000000000000000000
+def gate100 := gq #[] 19038 19245 0x57db6da7db6df6fb6dbefbedb7db6db7dbf 0x41000001000040200000200000000000000
+def gate101 := gq #[] 19245 19465 0x57db6db7df6df6fb6dbfdbedb7db6db7dff 0x41000001000040200000000000000000000
+def gate102 := gq #[] 19534 19745 0x57db6db7df6db6fb7dbefbfdfffbedb7fff 0x41000001000000200000000000000000000
+def gate103 := gq #[] 19945 20141 0x57db6db79b6db6db7dbefb6dbeffefb7ffe 0x41000001000000000008000008000000000
+def gate104 := gq #[] 20141 20359 0x57db6db7db7db6db7dbefbedf7ffffbfffe 0x41000001000000000008000000000000000
+def gate105 := gq #[gate103, gate104] 19746 20359 0x57db6db7db7df6db7dbeffedffffffbfffe 0x41000001000000000008000000000000000
+def gate106 := gq #[] 20478 20696 0x57db6da79b6db6db6df6fbedbeffedfffbf 0x41000001000000000000200008000000000
+def gate107 := gq #[] 20785 20982 0x57db6da7db7db6db6df6fbfdb7fbfffffbf 0x41000001000000000000200000000000000
+def gate108 := gq #[gate106, gate107] 20360 20982 0x57db6da7db7df6db6df6fbfdbffffffffbf 0x41000001000000000000200000000000000
+def gate109 := gq #[] 20985 21161 0x57d36db3df6df6db6db7dbedb6df7ff6df6 0x41000001040040000000008000000000000
+def gate110 := gq #[] 21368 21566 0x57db6db3db6db6db7db7dbedfefffffffff 0x41000001000000000000008000000000000
+def gate111 := gq #[gate109, gate110] 20983 21566 0x57db6db3df6df6db7db7dbedfefffffffff 0x41000001000000000000008000000000000
+def gate112 := gq #[] 21656 21855 0x57db6df79b6db6db7df7db7dbeffeffffff 0x41000001000000000000000008000000000
+def gate113 := gq #[gate99, gate100, gate101, gate102, gate105, gate108, gate111, gate112] 18345 21855 0x57db6df7df7dfefb7dfffffdfffffffffff 0x41000001000000000000000000000000000
+def gate114 := gq #[] 22391 22538 0x509a7cc7dbdfd73b6feedffdbdff7ff7dff 0x40080001000000000000000000000001000
+def gate115 := gq #[gate114] 22249 22538 0x509a7cd7dbffd77b6fefdffdbffffffffff 0x40080001000000000000000000000000000
+def gate116 := gq #[gate115] 22088 22538 0x509a7cd7dbffd77b6feffffdfffffffffff 0x40080001000000000000000000000000000
+def gate117 := gq #[gate116] 21856 22538 0x509a7cd7dbffdf7b7feffffdfffffffffff 0x40080001000000000000000000000000000
+def gate118 := gq #[] 22843 23005 0x56d23da18bdfbefa5f3ffffc3edfebffff3 0x40000001800008000000000000000000000
+def gate119 := gq #[] 23198 23459 0x56d23de18bfff7fa4fffdffc3ffffffffff 0x40000001800000000000000000000000000
+def gate120 := gq #[gate119] 23005 23459 0x56d23de18bfff7fa5ffffffc3ffffffffff 0x40000001800000000000000000000000000
+def gate121 := gq #[] 23462 23703 0x56d22ca75f6fbedb6fb7ffedf6db7fb7dbe 0x40000001040200000200000000000000000
+def gate122 := gq #[] 23830 23987 0x56d32ca75f6dbefb6fb6fb7df6db6ffefb6 0x40000001040008000200000000000000000
+def gate123 := gq #[] 24066 24279 0x56d32da7576dbefb6db6fbfdf6df6ffeff7 0x40000001040008000000000000040000000
+def gate124 := gq #[gate122, gate123] 23767 24359 0x56d32da75f6dbefb6fb7fffdf6df6ffeff7 0x40000001040008000000000000000000000
+def gate125 := gq #[] 24473 24675 0x56d32da75f6df6fb6fb6dbfdb7df6db7db7 0x40000001040040200000000000000000000
+def gate126 := gq #[] 24792 24960 0x56d32da75f6db6fb7db6fbfdf7df6dbffbf 0x40000001040000200000000000000000000
+def gate127 := gq #[gate125, gate126] 24360 24960 0x56d32da75f6df6fb7fb6fbfdf7df6dbffbf 0x40000001040000200000000000000000000
+def gate128 := gq #[] 24965 25147 0x54d32ca75f6df7db6fb7fffdf6db7ffffbe 0x40000001040000000200000000000000000
+def gate129 := gq #[] 25369 25609 0x56d32da75f6db6db7db6fbfdf7db7ffefbf 0x40000001040000000000200000000000000
+def gate130 := gq #[gate129] 25148 25609 0x56d32da75f6df7db7db6fbfdf7df7ffefbf 0x40000001040000000000200000000000000
+def gate131 := gq #[] 25717 25900 0x56d32da35f6db6db7db7dbedf7df7fffffe 0x40000001040000000000008000000000000
+def gate132 := gq #[gate121, gate124, gate127, gate128, gate130, gate131] 23460 25900 0x56d32da75f6ffffb7fb7fffdf7df7ffffff 0x40000001040000000000000000000000000
+def gate133 := gq #[] 26129 26417 0x52d335e75afbf3fb6fffedfdffbff7fefff 0x40000001002000000000000000000000000
+def gate134 := gq #[gate133] 25900 26417 0x56d33de75bfffffb7ffffffdfffffffffff 0x40000001000000000000000000000000000
+def gate135 := gq #[gate118, gate120, gate132, gate134] 22661 26417 0x56d33df7dffffffb7ffffffdfffffffffff 0x40000001000000000000000000000000000
+def gate136 := gq #[gate94, gate95, gate96, gate113, gate117, gate135] 17528 26417 0x57db7df7dffffffb7ffffffdfffffffffff 0x40000001000000000000000000000000000
+def gate137 := gq #[] 26682 26885 0x47db2d36f9e9beff6fbedf7fbedf7fbffbf 0x41000000008008000000000000000000000
+def gate138 := gq #[gate137] 26574 26938 0x47db2dbefbeffeffffbedf7fffffffbffff 0x41000000008000000000000000000000000
+def gate139 := gq #[gate138] 26419 26938 0x57db6dbefbeffeffffbedf7fffffffbffff 0x41000000008000000000000000000000000
+def gate140 := gq #[] 27042 27236 0x54f1ad34fbedba7b7ffadffefec7ffbff3f 0x40000010008008000000000000000000000
+def gate141 := gq #[gate140] 26939 27332 0x76fbadb6fbedbeff7ffedffffedfffbffbf 0x40000000008008000000000000000000000
+def gate142 := gq #[] 27334 27533 0x60fbe9fe4bebf7fd7d7ccffdffffffbff33 0x60000000008000001000000000000000000
+def gate143 := gq #[] 27651 27831 0x52a1e5fe13cff7fe7deedffdddfffbbffb7 0x40004000008000001000000000000000000
+def gate144 := gq #[] 27831 28066 0x56f3adfedbeff7ff7dfedffdffffffbffb7 0x40000000008000001000000000000000000
+def gate145 := gq #[] 28280 28513 0x56f36df67befb7ffeffedffdf7ffffbffff 0x40000000008000000000000040000000000
+def gate146 := gq #[gate145] 28067 28513 0x76fb6df67befb7ffeffedffdf7ffffbffff 0x40000000008000000000000040000000000
+def gate147 := gq #[] 28649 28796 0x60dbe9feebebf6bfeff4cfffbfebebbffff 0x60000000008000000000000000008000000
+def gate148 := gq #[] 28879 29054 0x52ba6cdefbeff6fda7f6defbbffbefbfffb 0x40080000008000000000000000008000000
+def gate149 := gq #[] 29085 29247 0x42a1e5feb3eef6feefe2dfff9ffbefbffff 0x40004000008000000000000000008000000
+def gate150 := gq #[] 29257 29527 0x44f1ad7cfbcff23feff6dffebff3efbffff 0x40000010008000000000000000008000000
+def gate151 := gq #[gate149, gate150] 29054 29650 0x56f3edfefbeff6ffeff6dfffbffbefbffff 0x40000000008000000000000000008000000
+def gate152 := gq #[gate147, gate148, gate151] 28514 29650 0x76fbedfefbeff6ffeff6dfffbffbefbffff 0x40000000008000000000000000008000000
+def gate153 := gq #[] 29690 29854 0x60dbe9feebc9f7fd6ffccfffbfff7f97d7f 0x60000000008000000000000000000001000
+def gate154 := gq #[] 29925 30079 0x52ba6cdefbcdf7bf27fedffbbdff7fb7dff 0x40080000008000000000000000000001000
+def gate155 := gq #[] 30108 30285 0x40a1e57cb3cdf37c6f6adff69ff77fb7dff 0x40004010008000000000000000000001000
+def gate156 := gq #[] 30369 30584 0x44f1ad7cfbcdf37f6f7adffebff77fb7dff 0x40000010008000000000000000000001000
+def gate157 := gq #[gate155, gate156] 30079 30628 0x56f3edfefbcdf7ff6ffedfffbfff7fb7dff 0x40000000008000000000000000000001000
+def gate158 := gq #[gate142, gate143, gate144, gate146, gate152, gate153, gate154, gate157] 27332 30628 0x76fbedfefbeff7fffffedfffffffffbffff 0x40000000008000000000000000000000000
+def gate159 := gq #[] 30803 30977 0x470339a6de3cd75f7f9fffef97dfffeffff 0x41000080000040000000000000000000000
+def gate160 := gq #[gate159] 30716 31074 0x47db7db6df7df7ff7fffffefb7dffffffff 0x41000000000040000000000000000000000
+def gate161 := gq #[] 31077 31305 0x769369bedf6df6dbedb6fbedb6df7fb6df6 0x40000008040040008000000000000000000
+def gate162 := gq #[] 31393 31594 0x76936dbedf6df6db7db7db7db6df7ff6ff7 0x40000008040040000000000000000000000
+def gate163 := gq #[] 31754 31940 0x76d34db6df6df7dbffb7ffffb7fb7ff7df7 0x40000000040041000000000000000000000
+def gate164 := gq #[] 32034 32214 0x76f36db6df6df6fb7fb7ffffb7ff7ff7ff7 0x40000000040040000000000000000000000
+def gate165 := gq #[gate163, gate164] 31594 32214 0x76f36db6df6df7fbffb7ffffb7ff7ff7ff7 0x40000000040040000000000000000000000
+def gate166 := gq #[] 32499 32724 0x56f33dbedb7df7df7dfffbffb7fffffffb7 0x40000000000040001000000000000000000
+def gate167 := gq #[gate166] 32315 32724 0x56fb7dbedb7df7df7dfffbffb7fffffffb7 0x40000000000040001000000000000000000
+def gate168 := gq #[] 32726 32902 0x60fb7caefb55f5ffeffafaff33ffeffffff 0x60000000000040000000200000000000000
+def gate169 := gq #[] 33107 33272 0x56f33daefb7df7ffeffefbffb7ffeffffff 0x40000000000040000000200000000000000
+def gate170 := gq #[gate169] 32902 33272 0x56fb7daefb7df7ffeffefbffb7ffeffffff 0x40000000000040000000200000000000000
+def gate171 := gq #[] 33346 33513 0x60db7cbefb75f4bfefffdfff33ebebfffff 0x60000000000040000000000000008000000
+def gate172 := gq #[] 33644 33860 0x54b175beb37cf6ffeffb97ffb7fbe7fffff 0x40004000000040000000000000008000000
+def gate173 := gq #[] 33911 34092 0x56f33daefb7df6ffefffdfffb7fbeffffff 0x40000000000040000000000000008000000
+def gate174 := gq #[gate172, gate173] 33513 34092 0x56fb7dbefb7df6ffefffdfffb7fbeffffff 0x40000000000040000000000000008000000
+def gate175 := gq #[] 34093 34278 0x74db7db6db5df7df6fbedf7fb7ff7df7dff 0x40001000000040000000000000000001000
+def gate176 := gq #[] 34405 34595 0x76fb4db6fb4df7db6fffdf6fb7fb7ff7dff 0x40000000000041000000000000000001000
+def gate177 := gq #[] 34595 34777 0x76fb6db6fb4df6ff6fffdf7fb7ff7ff7dff 0x40000000000040000000000000000001000
+def gate178 := gq #[gate171, gate174, gate175, gate176, gate177] 33272 34777 0x76fb7dbefb7df7ffefffdfffb7fffffffff 0x40000000000040000000000000000000000
+def gate179 := gq #[gate161, gate162, gate165, gate167, gate168, gate170, gate178] 31074 34777 0x76fb7dbeff7df7ffffffffffb7fffffffff 0x40000000000040000000000000000000000
+def gate180 := gq #[] 34828 35034 0x60faccf4db7fb2fafffeffffffdfccfefff 0x60200000000000200000000000000000000
+def gate181 := gq #[] 35180 35360 0x60dbad74fd7bbafaffffffffffffccfffff 0x60000000000000200000000000000000000
+def gate182 := gq #[gate180, gate181] 34779 35360 0x60fbedf4ff7fbafaffffffffffffccfffff 0x60000000000000200000000000000000000
+def gate183 := gq #[] 35620 35816 0x47db2d36fd6bbefbffbffffffffbedf7fff 0x41000000000000200000000000000000000
+def gate184 := gq #[gate183] 35448 35816 0x47db6db6ff6fbefbffbffffffffbedf7fff 0x41000000000000200000000000000000000
+def gate185 := gq #[] 36002 36149 0x52aaa8d6ab7fbefbffffefffff7fedffbff 0x40080000000000200000000000000000000
+def gate186 := gq #[gate185] 35838 36149 0x52aaecd6ab7fbefbffffefffff7fedffbff 0x40080000000000200000000000000000000
+def gate187 := gq #[] 36412 36600 0x56b1e4f6b37fb6fbefffdffbafffedfffdf 0x40004000000000200000000000000000000
+def gate188 := gq #[gate187] 36191 36600 0x56b1e4f6b37fb6fbfffffffbefffedfffdf 0x40004000000000200000000000000000000
+def gate189 := gq #[] 36769 36930 0x46d0ad74fd7fba7bffffdfbfffffadfffff 0x40000010000000200000000000000000000
+def gate190 := gq #[gate189] 36601 36930 0x46f0ad74ff7fba7bffffdfbfffffadfffff 0x40000010000000200000000000000000000
+def gate191 := gq #[] 36931 37091 0x54f2ade2ef7bbefadffff7ffbfffedeffff 0x40000000800000200000000000000000000
+def gate192 := gq #[] 37358 37579 0x56f3a5c67a7b96fbefdfedffffffedfefff 0x40000000002000200000000000000000000
+def gate193 := gq #[gate192] 37091 37579 0x56f3ade67f7fbefbffffffffffffedfffff 0x40000000000000200000000000000000000
+def gate194 := gq #[] 37866 38092 0x60fbedfe5f7bbfdd7c7ff7fffffffffff33 0x60000000000000001000000000000000000
+def gate195 := gq #[gate194] 37684 38092 0x60fbedfe5f7bbfdd7d7ffffffffffffff33 0x60000000000000001000000000000000000
+def gate196 := gq #[] 38162 38375 0x55db7df6db6db7df7df7dfffffdfeffefb7 0x41001000000000001000000000000000000
+def gate197 := gq #[] 38376 38546 0x575b6df6db6db7df7df7dffffffbfdfefb7 0x41000040000000001000000000000000000
+def gate198 := gq #[] 38548 38788 0x579b6d9edb6fb6df7db7dbedffdffff6db7 0x41000008000000001001000000000000000
+def gate199 := gq #[] 38905 39091 0x579b6dbed36fb6df7dfedb7df7df7ff6fb7 0x41000008000000001000000000040000000
+def gate200 := gq #[] 39273 39453 0x57da4db6db6fb7db7dfedb6df6fb7dfefb6 0x41000000000201001000000000000000000
+def gate201 := gq #[] 39629 39814 0x57db6db6db6db7df7dffdffffffffffefb7 0x41000000000000001000000000000000000
+def gate202 := gq #[gate200, gate201] 39139 39814 0x57db6db6db7fb7df7dffdffffffffffefb7 0x41000000000000001000000000000000000
+def gate203 := gq #[gate196, gate197, gate198, gate199, gate202] 38093 39814 0x57db7dfedb7fb7df7dffdffffffffffefb7 0x41000000000000001000000000000000000
+def gate204 := gq #[] 39984 40239 0x52ba7cced95fbfd77cfffff7ffffffdffb7 0x40080000000000001000000000000000000
+def gate205 := gq #[gate204] 39815 40239 0x52bafccedb5fbfdf7dfffff7ffffffdffb7 0x40080000000000001000000000000000000
+def gate206 := gq #[] 40370 40586 0x54b1e5fe175bb7df7cfffffffdfffbfffb7 0x40004000000000001000000000000000000
+def gate207 := gq #[] 40726 40928 0x46d1bd7cdd7ebb5f7dffdfffffefffdffb7 0x40000010000000001000000000000000000
+def gate208 := gq #[] 40973 41154 0x46f2bdeacf7fbfde5dffffffbdfffffff37 0x40000000800000001000000000000000000
+def gate209 := gq #[] 41231 41478 0x54f3adee5f7bb7df7db7ffffbfff7ffffb7 0x40000000040000001000000000000000000
+def gate210 := gq #[] 41674 41831 0x46d3b5ee5a7bbfdf7dffedf7fffffffefb7 0x40000000002000001000000000000000000
+def gate211 := gq #[gate210] 41478 41831 0x56f3bdee5b7fbfdf7dfffffffffffffffb7 0x40000000000000001000000000000000000
+def gate212 := gq #[gate207, gate208, gate209, gate211] 40586 41831 0x56f3bdfedf7fbfdf7dfffffffffffffffb7 0x40000000000000001000000000000000000
+def gate213 := gq #[gate195, gate203, gate205, gate206, gate212] 37580 41831 0x77fbfdfedf7fbfdf7dfffffffffffffffb7 0x40000000000000001000000000000000000
+def gate214 := gq #[] 42043 42235 0x55db7db6db6db7dbefbeffefffffeffffbf 0x41001000000000000008000000000000000
+def gate215 := gq #[gate214] 41833 42235 0x55db7db6db7dbfdbefbeffefffffeffffbf 0x41001000000000000008000000000000000
+def gate216 := gq #[] 42323 42496 0x579b6dbedb6fb6db6fbefbefbffffff7fbf 0x41000008000000000008000000000000000
+def gate217 := gq #[] 42629 42803 0x57d96db6db7dbedb6dbefb6dfffbffffdff 0x41000000001000000008000000000000000
+def gate218 := gq #[] 42964 43177 0x57da6db6db6fbedbefbefbedb7dfffffffe 0x41000000000200000008000000000000000
+def gate219 := gq #[] 43177 43401 0x57db6db6db6dbfdbefbeffeffffffffffff 0x41000000000000000008000000000000000
+def gate220 := gq #[gate217, gate218, gate219] 42496 43401 0x57db6db6db7fbfdbefbeffeffffffffffff 0x41000000000000000008000000000000000
+def gate221 := gq #[] 43437 43621 0x60fb3da6f87ebe9f6ebebffff4cffffffff 0x60000000000008000008000000000000000
+def gate222 := gq #[] 43769 43963 0x56f1a934fb6fba5b6fbadffff6cffffbe7f 0x40000010000008000008000000000000000
+def gate223 := gq #[] 43963 44176 0x56f3bda6fb7fbedf6fbefffff6dffffffff 0x40000000000008000008000000000000000
+def gate224 := gq #[gate221, gate222, gate223] 43402 44176 0x76fbbdb6fb7fbedf6fbefffff6dffffffff 0x40000000000008000008000000000000000
+def gate225 := gq #[] 44421 44741 0x56f3fdaefb7fb7dfedbefb7ffffffffffff 0x40000000000000000008200000000000000
+def gate226 := gq #[gate225] 44177 44741 0x76fbfdaefb7fb7dfedbefb7ffffffffffff 0x40000000000000000008200000000000000
+def gate227 := gq #[] 44899 45129 0x56d3fdbe7b7fb6dfefbedffdf7fffdfffff 0x40000000000000000008000040000000000
+def gate228 := gq #[gate227] 44742 45129 0x76dbfdbe7b7fb6dfefbedffdf7fffdfffff 0x40000000000000000008000040000000000
+def gate229 := gq #[] 45407 45577 0x56b1f5bab33eb6dfefbadffdbffaeffffef 0x40004000000000000008000000008000000
+def gate230 := gq #[] 45577 45798 0x56f3bdbefb7fb6dfefbedffdbffbeffffff 0x40000000000000000008000000008000000
+def gate231 := gq #[gate229, gate230] 45130 45798 0x76fbfdbefb7fb6dfefbedffdbffbeffffff 0x40000000000000000008000000008000000
+def gate232 := gq #[] 45936 46081 0x52ba7c9efb57a79f6fbedfffb9ff7ff7dff 0x40080000000000000008000000000001000
+def gate233 := gq #[] 46153 46303 0x569165bab31fb7df6f3edff7bffe7ff7def 0x40004000000000000008000000000001000
+def gate234 := gq #[] 46303 46505 0x56f3bdbefb5fb7df6fbedfffbfff7ff7dff 0x40000000000000000008000000000001000
+def gate235 := gq #[gate232, gate233, gate234] 45798 46505 0x76fbfdbefb7fb7dfefbedfffbfff7ffffff 0x40000000000000000008000000000000000
+def gate236 := gq #[gate182, gate184, gate186, gate188, gate190, gate191, gate193, gate213, gate215, gate216, gate220, gate224, gate226, gate228, gate231, gate235] 34777 46505 0x77fbfdfeff7fbffffffffffffffffffffff 0x40000000000000000000000000000000000
+def gate237 := gq #[gate93, gate136, gate139, gate141, gate158, gate160, gate179, gate236] 17177 46505 0x77fbfdfffffffffffffffffffffffffffff 0x40000000000000000000000000000000000
+def gate238 := gq #[] 46718 46883 0x2c03eddc7adbf7ddfe77fffffdfffbffd7a 0x28004000000000001000000000000000000
+def gate239 := gq #[] 46946 47108 0x2c03edcd7acaf7dfeebbfeeffffffbfffff 0x28004000000000000000200000000000000
+def gate240 := gq #[] 47173 47343 0x28037ddd7afcf7bdefffdf77fddffffff7f 0x28004000000000000000000040000000000
+def gate241 := gq #[] 47466 47634 0x2c03eddd7afaf79feefbd7ffbeeffbbffff 0x28004000000000000000000000008000000
+def gate242 := gq #[] 47905 48060 0x2c03fdcd7adef7b9ef7bdff7bfff7ddff77 0x28004000000000000000000000000001000
+def gate243 := gq #[gate242] 47752 48060 0x2c03fdcd7adff7f9ef7fdff7bfff7ddff77 0x28004000000000000000000000000001000
+def gate244 := gq #[gate241, gate243] 47343 48060 0x2c03fddd7afff7ffefffdfffbffffffffff 0x28004000000000000000000000000000000
+def gate245 := gq #[gate238, gate239, gate240, gate244] 46638 48060 0x2c03fddd7afff7fffffffffffffffffffff 0x28004000000000000000000000000000000
+def gate246 := gq #[] 48084 48249 0x2888affbbff5ebffffbffffffffffffffff 0x28000080000000000000000000000000000
+def gate247 := gq #[] 48462 48630 0x2c89ad0f734bf7d7aebbfeedfffffffffbf 0x28000001000000000000200000000000000
+def gate248 := gq #[] 48631 48847 0x2c89bd5f537cf7d72fffdf75fddffffffff 0x28000001000000000000000040000000000
+def gate249 := gq #[] 48963 49177 0x2c89bd5ff37ff7d7afffdffdbfff7ffffff 0x28000001000000000000000000000000000
+def gate250 := gq #[gate247, gate248, gate249] 48410 49177 0x2c89bd5ff37ff7d7affffffdfffffffffff 0x28000001000000000000000000000000000
+def gate251 := gq #[] 49178 49333 0x2c8bb37abfeeffffff5ebfffffffeffffff 0x28000000020000000000000000000000000
+def gate252 := gq #[] 49334 49497 0x2c8bb37ef57fddfffffffd7affffffffff7 0x28000000000400000000000000000000000
+def gate253 := gq #[] 49579 49730 0x288aaf66fdeaffbbfffffffff5ebfffffff 0x28000000000008000000000000000000000
+def gate254 := gq #[] 49871 50054 0x288abf66fdfbd5ff77ffffffffffd7affff 0x28000000000000100000000000000000000
+def gate255 := gq #[gate253, gate254] 49497 50054 0x2c8bbf7efdfbfffffffffffffffffffffff 0x28000000000000000000000000000000000
+def gate256 := gq #[gate246, gate250, gate251, gate252, gate255] 48060 50054 0x2c8bbffffffffffffffffffffffffffffff 0x28000000000000000000000000000000000
+def gate257 := gq #[] 50106 50242 0x206e5e7adb7ffffffffffffffffffffffff 0x20240000000000000000000000000000000
+def gate258 := gq #[] 50469 50620 0x20fa4cf6ff77fdfffdffff7f7bfbfffffff 0x20200000000040000000000000000000000
+def gate259 := gq #[] 50826 51008 0x20faccbc5b6eb3feeff6dff7fddfdcfeff7 0x20200000000000200000000040000000000
+def gate260 := gq #[gate259] 50809 51163 0x20faccfcdb7fb3feeffedfffffdfdefefff 0x20200000000000200000000000000000000
+def gate261 := gq #[gate260] 50621 51163 0x20faccfcdb7fbbfefffeffffffdfdefefff 0x20200000000000200000000000000000000
+def gate262 := gq #[] 51299 51452 0x20faccf67f79bfddfe7fff7ffffffff7f7b 0x20200000000000001000000000000000000
+def gate263 := gq #[] 51452 51721 0x20fadcfeff7fbfdfeffffffffffffffffff 0x20200000000000000000000000000000000
+def gate264 := gq #[gate258, gate261, gate262, gate263] 50341 51721 0x20fadcfefffffffffffffffffffffffffff 0x20200000000000000000000000000000000
+def gate265 := gq #[gate257, gate264] 50055 51721 0x20fedefefffffffffffffffffffffffffff 0x20200000000000000000000000000000000
+def gate266 := gq #[] 51773 51952 0x301dd679ff7ffffffffffffffffffffffff 0x30040000000000000000000000000000000
+def gate267 := gq #[] 52100 52254 0x225d1d4bf77fbfd7bff7fffdfffffffffff 0x20040001000000000000000000000000000
+def gate268 := gq #[] 52255 52418 0x2247977abf6ffffebfdeffdfffffeffffff 0x20040000020000000000000000000000000
+def gate269 := gq #[] 52721 52883 0x225f1b6afd7f9ff7fe7bff7bff7fffffff7 0x20040000000400000000000000000000000
+def gate270 := gq #[gate269] 52524 52883 0x225f1b6afd7f9fffff7bff7bff7fffffff7 0x20040000000400000000000000000000000
+def gate271 := gq #[] 53001 53140 0x225f0f2afd7abfb7fffeffeffdeffdfffff 0x20040000000008000000000000000000000
+def gate272 := gq #[gate271] 52883 53262 0x225f9f7afd7bfffffffffffffffffffffff 0x20040000000000000000000000000000000
+def gate273 := gq #[gate267, gate268, gate270, gate272] 52031 53262 0x225f9f7bff7ffffffffffffffffffffffff 0x20040000000000000000000000000000000
+def gate274 := gq #[] 53296 53463 0x2282abe5efdebefbeffffffffffffffffff 0x20008200000000000000000000000000000
+def gate275 := gq #[] 53741 53986 0x3288f19de7fdbff73ffefffdfffffffffff 0x20008001000000000000000000000000000
+def gate276 := gq #[gate275] 53526 53986 0x3288f9dde7fdbff73ffefffdfffffffffff 0x20008001000000000000000000000000000
+def gate277 := gq #[] 54020 54203 0x2282d9f46bfb87fe7fadefff9fffffbffff 0x2000c000008000000000000000000000000
+def gate278 := gq #[] 54256 54438 0x228bb974edfbbfff7fbdefffbfffffbffff 0x20008000008000000000000000000000000
+def gate279 := gq #[] 54545 54691 0x228aa9bceb7fbbfeffffffeff7ffdefffbf 0x20008000000000200000000000000000000
+def gate280 := gq #[] 54747 54961 0x228af9bc4f7fbfddff7ffffff7fffdfff7b 0x20008000000000001000000000000000000
+def gate281 := gq #[] 55247 55517 0x328bf9bcea6db7dfeeff9fffbffbffffff7 0x20008000000000000008000000000000000
+def gate282 := gq #[gate281] 55034 55517 0x328bf9bcea6db7dfeeffbffffffbffffff7 0x20008000000000000008000000000000000
+def gate283 := gq #[gate279, gate280, gate282] 54438 55517 0x328bf9fcef7fbffffffffffffffffffffff 0x20008000000000000000000000000000000
+def gate284 := gq #[gate276, gate277, gate278, gate283] 53463 55517 0x328bf9fdefffbffffffffffffffffffffff 0x20008000000000000000000000000000000
+def gate285 := gq #[] 55593 55767 0x24513f0ff70effd32df7dbfdfffffffffff 0x20001201000000000000000000000000000
+def gate286 := gq #[] 55821 55978 0x24513f2ef59effdb6ffffffffffffffffff 0x20001200000000000000000000000000000
+def gate287 := gq #[] 56215 56376 0x30597c0fd527fdd7adfedf7d7bff7dffdff 0x20001001000040000000000000000000000
+def gate288 := gq #[gate287] 56120 56512 0x30597d0ff7afffd7bdffdffdfffffffffff 0x20001001000000000000000000000000000
+def gate289 := gq #[] 56571 56750 0x2459797ee7bbffdbfffceffff7ffffbffff 0x20001000008000000000000000000000000
+def gate290 := gq #[] 56861 57055 0x24593c7ed737fddffffeff7f7bfffdfffff 0x20001000000040000000000000000000000
+def gate291 := gq #[] 57138 57292 0x34515576772fbfddff7fffffffdfeffff7b 0x20001000000000001000000000000000000
+def gate292 := gq #[] 57587 57778 0x34597d36f23fb7dfeeff9fffbfffeffffbf 0x20001000000000000008000000000000000
+def gate293 := gq #[gate292] 57413 57778 0x34597d36f23fb7dfeeffbfffffffeffffbf 0x20001000000000000008000000000000000
+def gate294 := gq #[gate291, gate293] 57055 57778 0x34597d7ef73fbfdffffffffffffffffffff 0x20001000000000000000000000000000000
+def gate295 := gq #[gate289, gate290, gate294] 56512 57778 0x34597d7ef7bfffdffffffffffffffffffff 0x20001000000000000000000000000000000
+def gate296 := gq #[gate285, gate286, gate288, gate295] 55518 57778 0x34597f7ff7bfffdffffffffffffffffffff 0x20001000000000000000000000000000000
+def gate297 := gq #[] 57781 57934 0x36002febbe9e5fffeffffffffffffffffff 0x34000200000000000000000000000000000
+def gate298 := gq #[] 58008 58184 0x30122febff9e7fffeffffffffffffffffff 0x30000200000000000000000000000000000
+def gate299 := gq #[] 58313 58458 0x22d326cbfddcafffeabffffffffffffffff 0x20000280000000000000000000000000000
+def gate300 := gq #[] 58624 58765 0x22d12f4ff55ebff7aff7fbfdfffffffffff 0x20000201000000000000000000000000000
+def gate301 := gq #[gate300] 58459 58765 0x26d12f4ff75efff7aff7fbfdfffffffffff 0x20000201000000000000000000000000000
+def gate302 := gq #[] 59010 59262 0x26d32f6efddaffffeffffffffffffffffff 0x20000200000000000000000000000000000
+def gate303 := gq #[gate302] 58765 59262 0x26d32f6effdeffffeffffffffffffffffff 0x20000200000000000000000000000000000
+def gate304 := gq #[gate297, gate298, gate299, gate301, gate303] 57779 59262 0x36d32fefffdeffffeffffffffffffffffff 0x20000200000000000000000000000000000
+def gate305 := gq #[] 59312 59479 0x364965d5f3ff73f7bff7df7dfffffffffff 0x20000041000000000000000000000000000
+def gate306 := gq #[] 59480 59635 0x364b61fceffb7afffff5efefffdfffbffff 0x20000040008000000000000000000000000
+def gate307 := gq #[] 59725 59906 0x364b64fcfb7771ffefb7ffff73fffff7fff 0x20000040000040000000000000000000000
+def gate308 := gq #[] 59907 60074 0x364b65fcff7f3bfefff7ffeffffbdefffff 0x20000040000000200000000000000000000
+def gate309 := gq #[gate307, gate308] 59635 60212 0x364b65fcff7f7bfffff7fffffffffffffff 0x20000040000000000000000000000000000
+def gate310 := gq #[gate266, gate273, gate274, gate284, gate296, gate304, gate305, gate306, gate309] 51721 60212 0x36dffffffffffffffffffffffffffffffff 0x20000000000000000000000000000000000
+def gate311 := gq #[] 60433 60676 0x1bc14deffdffbff7fefffffffffffffffff 0x19000000000000000000000000000000000
+def gate312 := gq #[gate311] 60268 60676 0x1bc14deffdffbffffffffffffffffffffff 0x19000000000000000000000000000000000
+def gate313 := gq #[] 60945 61105 0x18437d4cb0f7b7f57ffd7fffffdffffbffc 0x18004000000000000100000000000000000
+def gate314 := gq #[] 61106 61258 0x18437f4c7ceeb7f7feafffaffffffbfffff 0x18004000000000000000200000000000000
+def gate315 := gq #[gate313, gate314] 60923 61387 0x18437f4cfcffb7f7fffffffffffffffffff 0x18004000000000000000000000000000000
+def gate316 := gq #[gate315] 60752 61387 0x18437f4cfcfff7fffffffffffffffffffff 0x18004000000000000000000000000000000
+def gate317 := gq #[] 61472 61625 0x1880bffaff3f3fffeffffffffffffffffff 0x18000200000000000000000000000000000
+def gate318 := gq #[] 61702 61899 0x1ac295ffd3ffc7cfffffdffffffffffffff 0x18000010000000000000000000000000000
+def gate319 := gq #[] 62099 62269 0x1ac335e57df5bffffcfcffffffff7ffffff 0x18000000040000000000000000000000000
+def gate320 := gq #[] 62436 62666 0x1ac3acef2bffa7ffefff1f3ffffffffefff 0x18000000002000000000000000000000000
+def gate321 := gq #[gate320] 62269 62666 0x1ac3bdef7bfffffffffffffffffffffffff 0x18000000000000000000000000000000000
+def gate322 := gq #[gate319, gate321] 61899 62666 0x1ac3bdeffffffffffffffffffffffffffff 0x18000000000000000000000000000000000
+def gate323 := gq #[gate317, gate318, gate322] 61387 62666 0x1ac3bffffffffffffffffffffffffffffff 0x18000000000000000000000000000000000
+def gate324 := gq #[] 62917 63068 0x11895dbebffefeffffbbf77fffffffbffff 0x11000000008000000000000000000000000
+def gate325 := gq #[] 63145 63275 0x11415dd6df5fff7f7fffffeefddffffffff 0x11000000000040000000000000000000000
+def gate326 := gq #[] 63424 63574 0x13c94daefd6faff7bfbffffffffbbf77fff 0x11000000000000200000000000000000000
+def gate327 := gq #[] 63650 63848 0x13c95deee97fb7d7ffdfdffffffffffeefd 0x11000000000000001000000000000000000
+def gate328 := gq #[] 63874 64031 0x11c9ddbed77fbfdbebffefeffffffffffff 0x11000000000000000008000000000000000
+def gate329 := gq #[gate326, gate327, gate328] 63275 64031 0x13c9ddfeff7fbffffffffffffffffffffff 0x11000000000000000000000000000000000
+def gate330 := gq #[gate324, gate325, gate329] 62800 64031 0x13c9ddfffffffffffffffffffffffffffff 0x11000000000000000000000000000000000
+def gate331 := gq #[] 64109 64258 0x100ce2f5f87ffffffffffffffffffffffff 0x100c0000000000000000000000000000000
+def gate332 := gq #[] 64259 64401 0x1416f27cfd7777fffffffffffffffffffff 0x10044000000000000000000000000000000
+def gate333 := gq #[] 64603 64769 0x1416a6f87f3b3fdfeefff7fffffffffffff 0x10040200000000000000000000000000000
+def gate334 := gq #[gate333] 64456 64769 0x1416a6f8ff3f3fdfeffffffffffffffffff 0x10040200000000000000000000000000000
+def gate335 := gq #[] 64888 65032 0x1454b4fddf3feddff7ffdffffffffffffff 0x10040010000000000000000000000000000
+def gate336 := gq #[] 65050 65232 0x101534adfe7fefebf7fdffffbffffffffff 0x10040000800000000000000000000000000
+def gate337 := gq #[] 65289 65442 0x145534ad7f77fffb7efdff7fffff7ffffff 0x10040000040000000000000000000000000
+def gate338 := gq #[] 65442 65572 0x1457b4ed7b7ffffffffffffffffffffffff 0x10040000000000000000000000000000000
+def gate339 := gq #[gate335, gate336, gate337, gate338] 64769 65572 0x1457b4fdff7ffffffffffffffffffffffff 0x10040000000000000000000000000000000
+def gate340 := gq #[] 65652 65811 0x1098aef3f7bf3efbeffffffffffffffffff 0x10008200000000000000000000000000000
+def gate341 := gq #[] 66216 66389 0x1093fcbaf76dbfdfebffeffffffbffffff7 0x10008000000000000008000000000000000
+def gate342 := gq #[gate341] 66020 66389 0x109bfcfaf77fbffffffffffffffffffffff 0x10008000000000000000000000000000000
+def gate343 := gq #[gate342] 65811 66389 0x109bfcfbf7ffbffffffffffffffffffffff 0x10008000000000000000000000000000000
+def gate344 := gq #[] 66460 66614 0x14c2595eeddff55ffffffffffffffffffff 0x10005000000000000000000000000000000
+def gate345 := gq #[] 66736 66901 0x10803f9bef9f7fdb6ffffffffffffffffff 0x10001200000000000000000000000000000
+def gate346 := gq #[] 66956 67109 0x14c234decf5fefdfdfdfdffffffffffffff 0x10001010000000000000000000000000000
+def gate347 := gq #[] 67152 67366 0x14c13d8eee5bffdbf6fff7ffbffffffffff 0x10001000800000000000000000000000000
+def gate348 := gq #[gate347] 67109 67483 0x14c33dcfefdfffdffffffffffffffffffff 0x10001000000000000000000000000000000
+def gate349 := gq #[gate345, gate346, gate348] 66614 67483 0x14c33fdfefdfffdffffffffffffffffffff 0x10001000000000000000000000000000000
+def gate350 := gq #[] 67690 67853 0x16002b799ea757ffe1fffffffffffffffff 0x14000300000000000000000000000000000
+def gate351 := gq #[] 68124 68284 0x16002aaabebf5fffeffffffffffffffffff 0x14000200000000000000000000000000000
+def gate352 := gq #[gate351] 67902 68284 0x16002abbbebf5fffeffffffffffffffffff 0x14000200000000000000000000000000000
+def gate353 := gq #[gate350, gate352] 67554 68284 0x16002ffbbebf5fffeffffffffffffffffff 0x14000200000000000000000000000000000
+def gate354 := gq #[] 68763 68999 0x10006fcbfd9f7f7feff7fffcfdffffbffff 0x10000200000040000000000000000000000
+def gate355 := gq #[gate354] 68572 68999 0x109a6fcbfd9f7f7feff7fffcfdffffbffff 0x10000200000040000000000000000000000
+def gate356 := gq #[] 69164 69313 0x109a2be3fdbf3bffefffffffdfbffbf7fff 0x10000200000000080000000000000000000
+def gate357 := gq #[gate356] 69000 69313 0x129a6fe3fdbf3bffefffffffdfbffbf7fff 0x10000200000000080000000000000000000
+def gate358 := gq #[] 69360 69515 0x12986f4bf9bf3ff76ffdfffffffff77fffe 0x10000200000000000100000000000000000
+def gate359 := gq #[] 69542 69692 0x12986febf8bf37f7eeefffbffffffffefff 0x10000200000000000000200000000000000
+def gate360 := gq #[] 69877 70034 0x109a6feb6dbb3fd7eeffddfff7ffffffffd 0x10000200000000000000000400000000000
+def gate361 := gq #[gate360] 69692 70034 0x129a6febfdbf3ff7eeffdffffffffffffff 0x10000200000000000000000000000000000
+def gate362 := gq #[gate355, gate357, gate358, gate359, gate361] 68418 70034 0x129a6febffbf7fffeffffffffffffffffff 0x10000200000000000000000000000000000
+def gate363 := gq #[gate353, gate362] 67484 70034 0x169a6ffbffbf7fffeffffffffffffffffff 0x10000200000000000000000000000000000
+def gate364 := gq #[] 70087 70239 0x105949f679feddfefff7fffffffffffffff 0x10080040000000000000000000000000000
+def gate365 := gq #[] 70466 70635 0x16510dee6bfebdeffff7bf7bfffdfffefff 0x10000040002000000000000000000000000
+def gate366 := gq #[gate365] 70239 70635 0x16514dff7ffefdfffff7fffffffffffffff 0x10000040000000000000000000000000000
+def gate367 := gq #[gate340, gate343, gate344, gate349, gate363, gate364, gate366] 65572 70635 0x16dbfffffffffffffffffffffffffffffff 0x10000000000000000000000000000000000
+def gate368 := gq #[gate330, gate331, gate332, gate334, gate339, gate367] 62666 70635 0x17dffffffffffffffffffffffffffffffff 0x10000000000000000000000000000000000
+def gate369 := gq #[] 70821 70986 0xd536dcd7edbf7dffefffffffffffffffff 0x9004000000000000000000000000000000
+def gate370 := gq #[gate369] 70638 70986 0xd536dcd7edff7fffffffffffffffffffff 0x9004000000000000000000000000000000
+def gate371 := gq #[] 71041 71183 0xb182dffbeb7fb7fffbffffffffffffffff 0x9000080000000000000000000000000000
+def gate372 := gq #[] 71435 71724 0xddb2d7f7f79fedfecfff7fdfffffffffff 0x9000001000000000000000000000000000
+def gate373 := gq #[gate372] 71255 71724 0xddb2d7f7f7dfedfedfffffdfffffffffff 0x9000001000000000000000000000000000
+def gate374 := gq #[] 72342 72531 0x9db2d6679ebef9beeffb7feb3fb7efbfff 0x9000000000008000000000000020000000
+def gate375 := gq #[gate374] 72164 72531 0xddb2d7679ebffdbefffffffb7fb7ffffff 0x9000000000008000000000000000000000
+def gate376 := gq #[gate375] 71964 72531 0xfdb2d76f9ebfffbefffffffb7fb7ffffff 0x9000000000008000000000000000000000
+def gate377 := gq #[] 72673 72889 0xbdb2d6ebdf397fff7dffffffffedfedfff 0x9000000000000100000000000000000000
+def gate378 := gq #[gate376, gate377] 71830 72889 0xfdb2d7efdfffffffffffffffffffffffff 0x9000000000000000000000000000000000
+def gate379 := gq #[gate373, gate378] 71183 72889 0xfdb2d7ffffffffffffffffffffffffffff 0x9000000000000000000000000000000000
+def gate380 := gq #[] 72937 73133 0xe5bb37a7b7ebfbfeffffffffffffffffff 0x8080200000000000000000000000000000
+def gate381 := gq #[] 73134 73302 0xe7bb1e37beffffbfffbfff7f7fbfbfffff 0x8080000000008000000000000000000000
+def gate382 := gq #[] 73319 73531 0xe5bf1eafbdff7dffff7fff7ffffffdfdfe 0x8080000000000001000000000000000000
+def gate383 := gq #[] 73694 73849 0xe5bb16bfbeef7bfefbfffefffeffffffff 0x8080000000000000000200000000000000
+def gate384 := gq #[gate383] 73532 73849 0xe7bf1ebfbeef7bfefbfffefffeffffffff 0x8080000000000000000200000000000000
+def gate385 := gq #[] 74131 74287 0xe5bb17a7bddf7ffef7fdf7fffdfffdffff 0x8080000000000000000000040000000000
+def gate386 := gq #[gate385] 73919 74287 0xe5bf1fb7bddf7ffef7fdf7fffdfffdffff 0x8080000000000000000000040000000000
+def gate387 := gq #[] 74445 74613 0xc5bf1c97adef7ddeffbdeffbeffffbfffb 0x8084000000000000000000000008000000
+def gate388 := gq #[] 74704 74915 0xe5bb17afbfff7ddefffdeffbeffffbfffb 0x8080000000000000000000000008000000
+def gate389 := gq #[gate387, gate388] 74372 74915 0xe5bf1fbfbfff7ddefffdeffbeffffbfffb 0x8080000000000000000000000008000000
+def gate390 := gq #[] 75059 75270 0xc5bf1c9fadef7bbef7fdff7bdff7dffff7 0x8084000000000000000000000000001000
+def gate391 := gq #[] 75384 75648 0xe5bb17afbdff7bbefffdfffbdff7dffff7 0x8080000000000000000000000000001000
+def gate392 := gq #[gate390, gate391] 74998 75648 0xe5bf1fbfbdff7bbefffdfffbdff7dffff7 0x8080000000000000000000000000001000
+def gate393 := gq #[gate389, gate392] 74287 75648 0xe7bf1fbfbfff7ffefffdfffbffffffffff 0x8080000000000000000000000000000000
+def gate394 := gq #[] 75890 76078 0x8736fcc786ab7b5eebfffeffffffbfefff 0x8004200000000000000200000000000000
+def gate395 := gq #[gate394] 75820 76172 0x8737fccfc7fb7b5effffffffffffffffff 0x8004200000000000000000000000000000
+def gate396 := gq #[gate395] 75650 76172 0xc73ffccfe7fb7bdeffffffffffffffffff 0x8004200000000000000000000000000000
+def gate397 := gq #[] 76354 76540 0x8737dc5fcfdb7b7fc7efff7ffff7ffffff 0x8004000040000000000000000000000000
+def gate398 := gq #[gate397] 76202 76540 0x8737dc5fefdf7bffd7efff7ffff7ffffff 0x8004000040000000000000000000000000
+def gate399 := gq #[] 76850 77025 0xc73eddc7ad9f79dfef7d77ffddffbfed7e 0x8004000000000001000000040000000000
+def gate400 := gq #[gate399] 76757 77101 0xc73eddc7adbf7dffef7fffffdfffbffdfe 0x8004000000000001000000000000000000
+def gate401 := gq #[gate400] 76586 77101 0xc73eddc7adff7dffff7fffffdfffbffdfe 0x8004000000000001000000000000000000
+def gate402 := gq #[] 77551 77699 0x873edcd7ae8f79deebff76fffdf7bfff7f 0x8004000000000000000200040000000000
+def gate403 := gq #[] 77699 77845 0xc73edcd7aeaf7dfeebff7efbffffbfffff 0x8004000000000000000200000000000000
+def gate404 := gq #[gate402, gate403] 77362 77845 0xc73edcd7aeaf7dfefbfffeffffffbfffff 0x8004000000000000000200000000000000
+def gate405 := gq #[gate404] 77143 77845 0xc73edcd7aeef7ffefbfffeffffffbfffff 0x8004000000000000000200000000000000
+def gate406 := gq #[] 78212 78394 0x8737dcd78fdb7b5efffdf7fffdffffff7f 0x8004000000000000000000040000000000
+def gate407 := gq #[gate406] 78027 78394 0x8737dcd7afdf7bdefffdf7fffdffffff7f 0x8004000000000000000000040000000000
+def gate408 := gq #[gate407] 77846 78394 0xc73fddd7afdf7bdefffdf7fffdffffff7f 0x8004000000000000000000040000000000
+def gate409 := gq #[] 78453 78616 0x873ccddfabef7d7eb7bdfffbeffffbffff 0x8004000800000000000000000008000000
+def gate410 := gq #[] 79016 79176 0x8736dcd7af8f79feeebd7ffbaf6debffff 0x8004000000000000000000000028000000
+def gate411 := gq #[gate410] 78825 79176 0xc73eddd7afaf7dfeefbdfffbeffffbffff 0x8004000000000000000000000008000000
+def gate412 := gq #[gate411] 78616 79176 0xc73eddd7afef7dfeffbdfffbeffffbffff 0x8004000000000000000000000008000000
+def gate413 := gq #[] 79363 79531 0xc73ccddfa9ef7b1eb7bdef7bfff7dffff7 0x8004000800000000000000000000001000
+def gate414 := gq #[] 79841 80006 0xc73eddd7adbf7dbee7fdff7bfff7dffff7 0x8004000000000000000000000000001000
+def gate415 := gq #[gate414] 79647 80006 0xc73eddd7adbf7fbef7fdff7bfff7dffff7 0x8004000000000000000000000000001000
+def gate416 := gq #[gate413, gate415] 79227 80006 0xc73edddfadff7fbef7fdff7bfff7dffff7 0x8004000000000000000000000000001000
+def gate417 := gq #[gate405, gate408, gate409, gate412, gate416] 77101 80006 0xc73fdddfafff7ffeffffffffffffffffff 0x8004000000000000000000000000000000
+def gate418 := gq #[] 80108 80286 0xaf32faedd6fbef7effffffffffffffffff 0x8200200000000000000000000000000000
+def gate419 := gq #[] 80287 80439 0xed0b6debf77bbffeabffffffffffffffff 0x8000280000000000000000000000000000
+def gate420 := gq #[] 80440 80593 0xcd3bb78ff7ebdffef7fafffefffeffffff 0x8000200020000000000000000000000000
+def gate421 := gq #[] 80813 80973 0xac3376ef57fbdf7e7fffddeffffbfffff7 0x8000200000400000000000000000000000
+def gate422 := gq #[gate421] 80653 80973 0xac3377ef57fbdffe7fffddeffffbfffff7 0x8000200000400000000000000000000000
+def gate423 := gq #[] 80986 81316 0xad3af36d96bbefbefffdb7fb7fbffbefff 0x8008200000008000000000000000000000
+def gate424 := gq #[] 81377 81571 0xad33f66f96bbffbefffdfffb7fbfffefff 0x8000200000008000000000000000000000
+def gate425 := gq #[] 81676 81853 0xad11f6efd7b97f7e7ffffff7f7fdfeffff 0x8000200000000100000000000000000000
+def gate426 := gq #[gate423, gate424, gate425] 80973 81853 0xed3bf7efd7bbfffeffffffffffffffffff 0x8000200000000000000000000000000000
+def gate427 := gq #[gate418, gate419, gate420, gate422, gate426] 80007 81853 0xef3bffeff7fbfffeffffffffffffffffff 0x8000200000000000000000000000000000
+def gate428 := gq #[] 82034 82241 0xc630dbef3f757efafffdfffbffffffffff 0x8200010000000000000000000000000000
+def gate429 := gq #[gate428] 81886 82241 0xc630dbef3f75fefbfffdffffffffffffff 0x8200010000000000000000000000000000
+def gate430 := gq #[] 82404 82581 0xec39c7be37fdfcfefffddddfffffffffff 0x8000011000000000000000000000000000
+def gate431 := gq #[] 82749 82902 0xe83957ef1ffd5eeffffddfef7fffdffff7 0x8000010000400000000000000000000000
+def gate432 := gq #[] 82930 83074 0xcc39d76f5ebdfebfffbdffff7ebfffff7f 0x8000010000008000000000000000000000
+def gate433 := gq #[gate431, gate432] 82581 83074 0xec39d7ef7ffdfefffffdffffffffffffff 0x8000010000000000000000000000000000
+def gate434 := gq #[gate430, gate433] 82241 83074 0xec39dfff7ffdfefffffdffffffffffffff 0x8000010000000000000000000000000000
+def gate435 := gq #[] 83103 83291 0xaf31ce7fd9dfff7f9feffffbdef7ffffff 0x8000000840000000000000000000000000
+def gate436 := gq #[] 83550 83774 0xaf31ce7f98ebfb3ea3bffefb7fb7bfff7b 0x8000000800008000000200000000000000
+def gate437 := gq #[gate436] 83417 83813 0xaf31ce7f98ffff3fb7fffffb7fbfbffffb 0x8000000800008000000000000000000000
+def gate438 := gq #[] 83861 84025 0xed39c6ef9bff7d7fbf7ffffbdffffffd7e 0x8000000800000001000000000000000000
+def gate439 := gq #[] 84036 84221 0xed39ceffbaff7b7ebbfffefbffffffff7f 0x8000000800000000000200000000000000
+def gate440 := gq #[] 84267 84425 0xed39c6ffbbef7d7eb7fdfffbeffffbffff 0x8000000800000000000000000008000000
+def gate441 := gq #[] 84484 84684 0xed39c6ffb9ef7f1ebffdfffbfff7dffff7 0x8000000800000000000000000000001000
+def gate442 := gq #[gate438, gate439, gate440, gate441] 83813 84684 0xef39ceffbbff7f7fbffffffbffffffffff 0x8000000800000000000000000000000000
+def gate443 := gq #[] 84918 85110 0xcf32da67fe9ffdb6cb6f37fffdf7dfffff 0x8200000040000000000000040000000000
+def gate444 := gq #[] 85212 85403 0x8f32da665e9bd937cb6f3af3aff7efeefd 0x8200000040000000000200000020000000
+def gate445 := gq #[gate443, gate444] 84812 85413 0xcf32da67ff9ffdf7cfef3ffffff7ffffff 0x8200000040000000000000000000000000
+def gate446 := gq #[] 85639 85839 0xad33d275d6dfedbedb6fffdf6db6ff6df7 0x8000001040048000000000000000000000
+def gate447 := gq #[] 85839 86016 0xad33d275d6dbfdbedbefffdf7db6ffeff7 0x8000001040008000000000000000000000
+def gate448 := gq #[] 86017 86259 0xed339275f6df6dfedbeffedb7df7ff6fbe 0x8000001040000008000000000000000000
+def gate449 := gq #[] 86261 86455 0xed325275f6db7df6dfefbedf7df6db6ff6 0x8000001040000040008000000000000000
+def gate450 := gq #[] 86526 86771 0xed33d275f6df7df6df6fffdf7df7ffffff 0x8000001040000000000000000000000000
+def gate451 := gq #[gate446, gate447, gate448, gate449, gate450] 85533 86771 0xed33d275f6dffdfedfefffdf7df7ffffff 0x8000001040000000000000000000000000
+def gate452 := gq #[] 86772 86914 0xed3396276fcfffffd7ebfffffff0ffffff 0x8000000060000000000000000000000000
+def gate453 := gq #[] 87075 87253 0x8d33d267d69fedbedfefffdf6fb7ff6ff7 0x8000000040048000000000000000000000
+def gate454 := gq #[] 87729 87924 0x8d32d667de9bfd3ecbef7efb7fb7ffefff 0x8000000040008000000200000000000000
+def gate455 := gq #[gate454] 87499 87924 0x8d32d667de9bff3ecbeffeff7fb7ffefff 0x8000000040008000000200000000000000
+def gate456 := gq #[gate455] 87348 87967 0xad33d667de9bff3ecfefffff7fb7ffefff 0x8000000040008000000000000000000000
+def gate457 := gq #[] 87980 88167 0xad23d667df957fff5febfffffff5feffdf 0x8000000040000100000000000000000000
+def gate458 := gq #[gate453, gate456, gate457] 86914 88167 0xed33d667dfdfffffdfeffffffff7ffffff 0x8000000040000000000000000000000000
+def gate459 := gq #[gate445, gate451, gate452, gate458] 84685 88167 0xef33de77ffdfffffdfeffffffff7ffffff 0x8000000040000000000000000000000000
+def gate460 := gq #[] 88692 88855 0xcf3bce73beeefb9effb7ebf97fbf7feffb 0x8000000002008000000000000100000000
+def gate461 := gq #[] 88855 89014 0xef3bce73beeefb9effb7ebfb7ebfffeffb 0x8000000002008000000000000000000000
+def gate462 := gq #[gate460, gate461] 88454 89014 0xef3bce73beeefb9effb7fbff7fbfffeffb 0x8000000002008000000000000000000000
+def gate463 := gq #[gate462] 88282 89014 0xef3bce73beeefb9ffff7fbff7fbfffeffb 0x8000000002008000000000000000000000
+def gate464 := gq #[] 89060 89228 0xed3bc6e3bffe7dffff77fb7fffffffedfe 0x8000000002000001000000000000000000
+def gate465 := gq #[] 89250 89464 0xed3bcef3befe7fdefbf7fafffffffdefff 0x8000000002000000000200000000000000
+def gate466 := gq #[] 89574 89851 0xed3bc6f3bfde7ffefff5f3fffdffffefff 0x8000000002000000000000040000000000
+def gate467 := gq #[] 90194 90373 0xed3bcef3bfee79feffb5ebf9cfff3befff 0x8000000002000000000000000108000000
+def gate468 := gq #[] 90387 90578 0xed3bcef3bfee71feffb5ebfbee7ff9cfff 0x8000000002000000000000000008400000
+def gate469 := gq #[gate467, gate468] 90025 90578 0xef3bcef3bfee79feffb5fbfbeffffbefff 0x8000000002000000000000000008000000
+def gate470 := gq #[gate469] 89851 90578 0xef3bcef3bffe7ffefff5fbfbffffffefff 0x8000000002000000000000000000000000
+def gate471 := gq #[gate464, gate465, gate466, gate470] 89014 90578 0xef3bcef3bffe7ffffff7fbffffffffefff 0x8000000002000000000000000000000000
+def gate472 := gq #[gate435, gate437, gate442, gate459, gate463, gate471] 83074 90578 0xef3bdeffffffffffffffffffffffffffff 0x8000000000000000000000000000000000
+def gate473 := gq #[gate380, gate381, gate382, gate384, gate386, gate393, gate396, gate398, gate401, gate417, gate427, gate429, gate434, gate472] 72889 90578 0xefbfffffffffffffffffffffffffffffff 0x8000000000000000000000000000000000
+def gate474 := gq #[] 90588 90734 0x58f443ffffffffffffffffffffffffffff 0x5800000000000000000000000000000000
+def gate475 := gq #[] 90758 90933 0x53a5196ff7ffffffffffffffffffffffff 0x5200000000000000000000000000000000
+def gate476 := gq #[] 90983 91160 0x51f046d7bfffffffffffffffffffffffff 0x5080000000000000000000000000000000
+def gate477 := gq #[] 91202 91356 0x50750bbd7effffffffffffffffffffffff 0x5020000000000000000000000000000000
+def gate478 := gq #[] 91620 91752 0x511459eee2ebd7ffbbffff7ffeaffd7fff 0x5000080000000200000000000000000000
+def gate479 := gq #[] 91752 91906 0x51155feee2fbd5fffbffffffffffffffff 0x5000080000000000000000000000000000
+def gate480 := gq #[gate478, gate479] 91425 91906 0x51155feeeaffd7fffbffffffffffffffff 0x5000080000000000000000000000000000
+def gate481 := gq #[] 91906 92111 0x515557ffffffffffffffffffffffffffff 0x5000000000000000000000000000000000
+def gate482 := gq #[gate476, gate477, gate480, gate481] 90933 92111 0x51f55fffffffffffffffffffffffffffff 0x5000000000000000000000000000000000
+def gate483 := gq #[] 92523 92693 0x47239defd773ff7bfffdffffffffffffff 0x4200010000000000000000000000000000
+def gate484 := gq #[] 92694 92853 0x6e239ceffeff9effdefffffbffffffffff 0x4200000800000000000000000000000000
+def gate485 := gq #[] 92854 93048 0x6f239ce7fff7fdf7bff7bffffff7ffffff 0x4200000040000000000000000000000000
+def gate486 := gq #[] 93100 93326 0x6f619ce7bfff3feefdeffdefffffffefff 0x4200000002000000000000000000000000
+def gate487 := gq #[gate483, gate484, gate485, gate486] 92406 93326 0x6f639defffffffffffffffffffffffffff 0x4200000000000000000000000000000000
+def gate488 := gq #[gate487] 92237 93326 0x6f67bdefffffffffffffffffffffffffff 0x4200000000000000000000000000000000
+def gate489 := gq #[] 93328 93517 0x68d6a7d787ffffffffffffffffffffffff 0x40c0000000000000000000000000000000
+def gate490 := gq #[] 93734 93920 0x697317f7d3fbdf7f7ffdffffffffffffff 0x4040010000000000000000000000000000
+def gate491 := gq #[] 93920 94155 0x697396f7f7ffffffffffffffffffffffff 0x4040000000000000000000000000000000
+def gate492 := gq #[gate490, gate491] 93517 94155 0x6977b7f7f7ffffffffffffffffffffffff 0x4040000000000000000000000000000000
+def gate493 := gq #[] 94320 94458 0x4433f3cbef7dfdb6ffffffffffffffffff 0x4001200000000000000000000000000000
+def gate494 := gq #[] 94516 94713 0x4533dedbff7ffdffffffffffffffffffff 0x4001000000000000000000000000000000
+def gate495 := gq #[gate493, gate494] 94156 94713 0x4537ffdbff7ffdffffffffffffffffffff 0x4001000000000000000000000000000000
+def gate496 := gq #[] 95013 95241 0x642067fbe5fdfbfe7f7fbfdfffffffffff 0x4000201000000000000000000000000000
+def gate497 := gq #[] 95335 95489 0x64b2f3e9cffdf7fe7fffbdf7fffbfffff7 0x4000200000400000000000000000000000
+def gate498 := gq #[] 95569 95712 0x64b2f7ebcfbd7ffeffffffffffffffffff 0x4000200000000000000000000000000000
+def gate499 := gq #[gate497, gate498] 95241 95712 0x64b2f7ebeffdfffeffffffffffffffffff 0x4000200000000000000000000000000000
+def gate500 := gq #[gate496, gate499] 94776 95712 0x64b2fffbeffdfffeffffffffffffffffff 0x4000200000000000000000000000000000
+def gate501 := gq #[] 95957 96117 0x6586dfef77bbf7ffff7fffffffffffffff 0x4000040000000000000000000000000000
+def gate502 := gq #[gate501] 95712 96117 0x6db6dfffffffffffffffffffffffffffff 0x4000000000000000000000000000000000
+def gate503 := gq #[gate488, gate489, gate492, gate495, gate500, gate502] 92111 96117 0x6ff7ffffffffffffffffffffffffffffff 0x4000000000000000000000000000000000
+def gate504 := gq #[] 96120 96293 0x35fe1d79f7ffffffffffffffffffffffff 0x3040000000000000000000000000000000
+def gate505 := gq #[] 96357 96538 0x30341fffff5fe7ff9fffffdfffffffffff 0x3000001000000000000000000000000000
+def gate506 := gq #[] 96765 96931 0x37b60aefdffbaf7ff9ffe7fffffffbffff 0x3000000008000000000000000000000000
+def gate507 := gq #[gate506] 96539 96931 0x37b60aefffffaffff9ffe7fffffffbffff 0x3000000008000000000000000000000000
+def gate508 := gq #[] 97014 97237 0x35b21f6d77ffffd7fffffe7ff9ffffffff 0x3000000000040000000000000000000000
+def gate509 := gq #[] 97372 97542 0x35ba1be7f6bbffffebffffffff9ffe7fff 0x3000000000000200000000000000000000
+def gate510 := gq #[] 97685 97886 0x35be1fcfb7fb5dfffff5ffffffffffe7ff 0x3000000000000001000000000000000000
+def gate511 := gq #[] 97886 98058 0x37be1feff7fbfdfeffffffffffffffffff 0x3000000000000000000000000000000000
+def gate512 := gq #[gate509, gate510, gate511] 97237 98058 0x37be1feff7fbffffffffffffffffffffff 0x3000000000000000000000000000000000
+def gate513 := gq #[] 98060 98220 0x22dceaeabfffffffffffffffffffffffff 0x2280000000000000000000000000000000
+def gate514 := gq #[] 98221 98380 0x275ee64fdbbf7fffffffffffffffffffff 0x2204000000000000000000000000000000
+def gate515 := gq #[] 98477 98627 0x265a8eefffbf9dffeefffffbffffffffff 0x2200000800000000000000000000000000
+def gate516 := gq #[gate515] 98380 98732 0x275aeeefffffffffffffffffffffffffff 0x2200000000000000000000000000000000
+def gate517 := gq #[] 99175 99340 0x297a5cfbf7befcffefdffffbffffffffff 0x2040000800000000000000000000000000
+def gate518 := gq #[gate517] 99033 99455 0x2d7a5dfbf7ffffffffffffffffffffffff 0x2040000000000000000000000000000000
+def gate519 := gq #[gate518] 98838 99455 0x2d7e7dfbf7ffffffffffffffffffffffff 0x2040000000000000000000000000000000
+def gate520 := gq #[] 99596 99751 0x2c3cddbfef5bf7f7bfefffdfffffffffff 0x2008001000000000000000000000000000
+def gate521 := gq #[] 99953 100203 0x2cbeddafe7fbfdffffffffffffffffffff 0x2008000000000000000000000000000000
+def gate522 := gq #[gate521] 99751 100203 0x2cbeddafeffbffffffffffffffffffffff 0x2008000000000000000000000000000000
+def gate523 := gq #[] 100205 100367 0x2916fe5edbfe7bdeffffffffffffffffff 0x2004200000000000000000000000000000
+def gate524 := gq #[] 100451 100592 0x2910f7fed77ef7febf7fbfdfffffffffff 0x2000201000000000000000000000000000
+def gate525 := gq #[] 100593 100770 0x2892f7e6dffefdfe7fff7dfbfffbfffff7 0x2000200000400000000000000000000000
+def gate526 := gq #[] 100873 101030 0x2992f7eedfbe7ffeffffffffffffffffff 0x2000200000000000000000000000000000
+def gate527 := gq #[gate524, gate525, gate526] 100367 101030 0x2992fffedffefffeffffffffffffffffff 0x2000200000000000000000000000000000
+def gate528 := gq #[] 101225 101473 0x2132deffdf7ffbffff7fffffffffffffff 0x2000040000000000000000000000000000
+def gate529 := gq #[gate528] 101030 101473 0x2db6dfffffffffffffffffffffffffffff 0x2000000000000000000000000000000000
+def gate530 := gq #[gate519, gate520, gate522, gate523, gate527, gate529] 98732 101473 0x2dfeffffffffffffffffffffffffffffff 0x2000000000000000000000000000000000
+def gate531 := gq #[] 101913 102097 0x11fadf74e3bef5dfebff7fffffffffffff 0x1040080000000000000000000000000000
+def gate532 := gq #[gate531] 101733 102097 0x11fadf74e3bef7dffbffffffffffffffff 0x1040080000000000000000000000000000
+def gate533 := gq #[gate532] 101588 102097 0x11fadf7ce3fef7dffbffffffffffffffff 0x1040080000000000000000000000000000
+def gate534 := gq #[] 102333 102573 0x1df2d77df7db6df7df7fffdfffffffffff 0x1040001000000000000000000000000000
+def gate535 := gq #[gate534] 102098 102573 0x1df2d77df7dbedffdf7fffdfffffffffff 0x1040001000000000000000000000000000
+def gate536 := gq #[] 102704 103000 0x1dfad365969feff6fbefbefbefb7df7dff 0x1040000000008200000000000000000000
+def gate537 := gq #[] 103093 103320 0x1dfad3659692edeeefaa36ebfff7dbbffb 0x1048000000008000000000000020000000
+def gate538 := gq #[gate536, gate537] 102674 103384 0x1dfad36d97bffffeffeffefbfff7dfffff 0x1040000000008000000000000000000000
+def gate539 := gq #[] 103500 103674 0x1dfad761573f7dffedff5ffffbefffdf7f 0x1040000000000100000000000000000000
+def gate540 := gq #[gate538, gate539] 102573 103674 0x1dfad76df7ffffffffffffffffffffffff 0x1040000000000000000000000000000000
+def gate541 := gq #[] 103780 103951 0x11b2def79fdde7ffdeffffdfffffffffff 0x1080001000000000000000000000000000
+def gate542 := gq #[] 104078 104234 0x15369ebf5ed3ef7fdfbfffdfffffffffff 0x1020001000000000000000000000000000
+def gate543 := gq #[] 104523 104684 0x1516debbdf5bef7f5ffbffdfffffffffff 0x1002001000000000000000000000000000
+def gate544 := gq #[gate543] 104318 104684 0x1516debbdf5fefff5ffbffdfffffffffff 0x1002001000000000000000000000000000
+def gate545 := gq #[gate544] 104234 104780 0x1516dfffffdfefffdfffffdfffffffffff 0x1000001000000000000000000000000000
+def gate546 := gq #[gate541, gate542, gate545] 103755 104780 0x15b6dfffffdfefffdfffffdfffffffffff 0x1000001000000000000000000000000000
+def gate547 := gq #[] 104816 105037 0x1712db67fd27af9bdbfdf6efff7ffbffff 0x1200010008000000000000000000000000
+def gate548 := gq #[] 105240 105438 0x1f96da6d9fdf6db6db6ff6dbfdbffb6df6 0x1200000009040000000000000000000000
+def gate549 := gq #[] 105550 105742 0x1fa6da6ddeff6db6db7db6ff6dbffbedbe 0x1200000008240000000000000000000000
+def gate550 := gq #[] 105832 106091 0x1fb6da6ddedfedb7db7ff6fffdbffbfdfe 0x1200000008040000000000000000000000
+def gate551 := gq #[gate549, gate550] 105438 106091 0x1fb6da6ddeffedb7dbfff6fffdbffbfdfe 0x1200000008040000000000000000000000
+def gate552 := gq #[] 106357 106567 0x1fb6da6f9edbef36cbeff6fb6dfffb7dff 0x1200000008000000000240000000000000
+def gate553 := gq #[] 106702 106922 0x1f36d867dbb9ed3fc3ddf6ffff7dfbffff 0x1200000008000000000000400000000000
+def gate554 := gq #[gate552, gate553] 106279 106922 0x1fb6da6fdffbef3fcbfff6fffffffbffff 0x1200000008000000000000000000000000
+def gate555 := gq #[gate554] 106091 106922 0x1fb6da6fdffbefbfdbfff6fffffffbffff 0x1200000008000000000000000000000000
+def gate556 := gq #[gate548, gate551, gate555] 105037 106922 0x1fb6da6fffffefbfdbfff6fffffffbffff 0x1200000008000000000000000000000000
+def gate557 := gq #[] 107025 107233 0x1417dae7fdff6feffafff7fdfffffbffff 0x1004000008000000000000000000000000
+def gate558 := gq #[] 107234 107390 0x11b3dbe7ebffe7fffbfff3fffbfffbffff 0x1000080008000000000000000000000000
+def gate559 := gq #[] 107391 107539 0x1da3c3ef6dffafffbbff77fffffeabffff 0x1000000028000000000000000000000000
+def gate560 := gq #[] 107682 107851 0x15b3d36f9f9feff6fbfff7fbfff7fbffbf 0x1000000008008000000000000000000000
+def gate561 := gq #[gate560] 107539 107946 0x1db3d3efdfffeffffbfff7fffffffbffff 0x1000000008000000000000000000000000
+def gate562 := gq #[] 108046 108349 0x1fb65b65b69feff6db6df6fffdb6ff6dbf 0x1200000000040240000000000000000000
+def gate563 := gq #[] 108351 108624 0x1fb6da65b69fefb6dbeff6dbedbeff6fff 0x1200000000040200008200000000000000
+def gate564 := gq #[] 108824 109014 0x1fb6db65b6bfefb6dbedb6db6dbfff6fff 0x1200000000040200008000000000000000
+def gate565 := gq #[gate564] 108624 109014 0x1fb6db65b6bfefb6dbedf6dbedbfff6fff 0x1200000000040200008000000000000000
+def gate566 := gq #[] 109207 109408 0x1fb6da65b69fffb6db6fb6dbedbeff6fff 0x1200000000040200000200000000000000
+def gate567 := gq #[gate566] 109015 109408 0x1fb6da65b69fffb6db6ff6fbedbeff6fff 0x1200000000040200000200000000000000
+def gate568 := gq #[] 109591 109759 0x1fb6db65b69fffb6db6df6db6db6fb6fff 0x1200000000040200000040000000000000
+def gate569 := gq #[gate568] 109409 109759 0x1fb6db65b69fffb6db6df6ff7db7fb6fff 0x1200000000040200000040000000000000
+def gate570 := gq #[] 109842 110015 0x1fb6db65b6bfffb6db6db6dffdbfff6fff 0x1200000000040200000000000000000000
+def gate571 := gq #[] 110173 110390 0x1fb6da45e79d7577df7dd63ffdbfffff6f 0x1200000000040000100000000000000000
+def gate572 := gq #[] 110546 110768 0x1f925b65978fede60b6ff6daf9b66fffff 0x1200000000048000000080000000000000
+def gate573 := gq #[] 110953 111204 0x1f92db65d78f7de78f7df6def9bfefffff 0x1200000000040000000080000000000000
+def gate574 := gq #[gate573] 110768 111204 0x1f92db65d78f7de78ffff6fef9bfefffff 0x1200000000040000000080000000000000
+def gate575 := gq #[] 111205 111382 0x1fb6db65f6bf7df7cb7d76fffdb7dfffff 0x1200000000040000000000040000000000
+def gate576 := gq #[] 111651 111830 0x1eb6db45f79e7d77cf7d72cbfdbfffbeff 0x1200000000040000000000000020000000
+def gate577 := gq #[gate576] 111465 111830 0x1eb6db45f79e7d77cfff72ebfdbfffbeff 0x1200000000040000000000000020000000
+def gate578 := gq #[gate572, gate574, gate575, gate577] 110390 111830 0x1fb6db65f7bffdf7cffff6fffdbfffffff 0x1200000000040000000000000000000000
+def gate579 := gq #[gate562, gate563, gate565, gate567, gate569, gate570, gate571, gate578] 108044 111830 0x1fb6db65f7bffff7dffff6fffdbfffffff 0x1200000000040000000000000000000000
+def gate580 := gq #[] 111850 112037 0x1517de61f5ff7ff7fffb7efffdff7fffff 0x1004000000040000000000000000000000
+def gate581 := gq #[] 112129 112302 0x1111df6de3fff7f7f9fffefdfdfffeffff 0x1000080000040000000000000000000000
+def gate582 := gq #[] 112320 112476 0x15a3c66df7ffbf77bfff7efffdfeffdffb 0x1000000020040000000000000000000000
+def gate583 := gq #[] 112590 112772 0x15b3d76d979feff6fffffefbfdf7ffffff 0x1000000000048000000000000000000000
+def gate584 := gq #[] 112772 112926 0x1db3d76dd7bf7ff7fffffefffdffffffff 0x1000000000040000000000000000000000
+def gate585 := gq #[gate581, gate582, gate583, gate584] 112037 112926 0x1db3df6df7fffff7fffffefffdffffffff 0x1000000000040000000000000000000000
+def gate586 := gq #[] 113147 113405 0x1fbcdb6db6fb7fb6db6ff6df6dbfdb6fbf 0x1208000000001200000000000000000000
+def gate587 := gq #[gate586] 112930 113405 0x1fbcdb6db6fb7fbfdb6ff6df6dbfdb6fbf 0x1208000000001200000000000000000000
+def gate588 := gq #[] 113498 113683 0x1fbe5b6db6dbeff7fb6dfedb6db6ff6dbe 0x1208000000000240000000000000000000
+def gate589 := gq #[] 113937 114122 0x1fbedb6db6db6fb7db6df6db6db7df6fbf 0x1208000000000201000040000000000000
+def gate590 := gq #[] 114180 114377 0x1fbedb6db6db6fbfdb6db6df7dbfdf6fbf 0x1208000000000201000000000000000000
+def gate591 := gq #[gate589, gate590] 113684 114377 0x1fbedb6db6db6fbffb6df6ff7dbfdf6fbf 0x1208000000000201000000000000000000
+def gate592 := gq #[] 114379 114576 0x1fbedb2db6db6fb6dbedfeff6db7db6fbf 0x1208000000000200000048000000000000
+def gate593 := gq #[] 114737 114940 0x1fbedb6db6db6fb6dbeff6db6db7df6fbf 0x1208000000000200000040000000000000
+def gate594 := gq #[gate592, gate593] 114377 115082 0x1fbedb6db6fbefbefbeffeff7dbfff6fbf 0x1208000000000200000000000000000000
+def gate595 := gq #[] 115240 115440 0x1fb6da6d96fbff7ffbeffffffdbfff6fff 0x1200000000000200000000000000000000
+def gate596 := gq #[gate595] 115082 115440 0x1fb6db6db6fbfffffbeffffffdbfff6fff 0x1200000000000200000000000000000000
+def gate597 := gq #[] 115512 115694 0x1d364ae7f4fb7ffffbffffbeffbfff7fdf 0x1004000000000200000000000000000000
+def gate598 := gq #[] 115754 115892 0x1198dbefe2fbf7fffbffff7ffebfff7fff 0x1000080000000200000000000000000000
+def gate599 := gq #[] 116262 116478 0x1dbad3ef969befb6fbeffffbffb7ff7fff 0x1000000000008200000000000000000000
+def gate600 := gq #[] 116478 116665 0x1dbad3efd6bb7ffffbffffffffbfff7fff 0x1000000000000200000000000000000000
+def gate601 := gq #[gate599, gate600] 116012 116665 0x1dbad3efd6fbfffffbffffffffbfff7fff 0x1000000000000200000000000000000000
+def gate602 := gq #[gate598, gate601] 115694 116665 0x1dbadbeff6fbfffffbffffffffbfff7fff 0x1000000000000200000000000000000000
+def gate603 := gq #[gate587, gate588, gate591, gate594, gate596, gate597, gate602] 112927 116665 0x1fbedbeff6fbfffffbffffffffbfff7fff 0x1000000000000200000000000000000000
+def gate604 := gq #[] 116669 116863 0x1fbf9b6db6db7dbfdfedb7fb7ff7db6ff6 0x1208000000000009000000000000000000
+def gate605 := gq #[] 116864 117066 0x1fbfcb6db6db6df7fbfdb6ff6fffdf6dbf 0x1208000000000001200000000000000000
+def gate606 := gq #[] 117068 117288 0x1fbfdb6db6db6db7dffdb6fb7dbedf6fb7 0x1209000000000001008000000000000000
+def gate607 := gq #[] 117504 117693 0x1fbfdb6db6db7df7df7df7df7fffdf6fff 0x1208000000000001000000000000000000
+def gate608 := gq #[gate606, gate607] 117066 117693 0x1fbfdb6db6db7df7dffdf7ff7fffdf6fff 0x1208000000000001000000000000000000
+def gate609 := gq #[] 117860 118070 0x1eb6da6f97db6d3fff6df7ff6fffff6ff7 0x1200000200000001000000000000000000
+def gate610 := gq #[] 118142 118369 0x1f96db6db7db6df7df6df6dbffffff6dff 0x1200000001000001000000000000000000
+def gate611 := gq #[] 118370 118575 0x1fb4db6db6db7dbfdf6df7ff6fffdb6fff 0x1200000000001001000000000000000000
+def gate612 := gq #[] 118637 118845 0x1fb65b6db6db6df7db7df7fffff6ff6dbf 0x1200000000000041000000000000000000
+def gate613 := gq #[gate609, gate610, gate611, gate612] 117796 118845 0x1fb6db6fb7db7dfffffdf7ffffffff6fff 0x1200000000000001000000000000000000
+def gate614 := gq #[] 118966 119147 0x1d37dee795fb7dfffffdffffdfffbfefff 0x1004000000000001000000000000000000
+def gate615 := gq #[] 119312 119569 0x1dbbd7ef97fb7dfffffdffffffffffefff 0x1000000000000001000000000000000000
+def gate616 := gq #[gate615] 119147 119569 0x1dbbdfefb7fb7dfffffdffffffffffefff 0x1000000000000001000000000000000000
+def gate617 := gq #[gate604, gate605, gate608, gate613, gate614, gate616] 116666 119569 0x1fbfdfefb7fb7dfffffdffffffffffefff 0x1000000000000001000000000000000000
+def gate618 := gq #[] 119659 119893 0x1fbedb6db6dbedbefffffefbffbffffff7 0x1208000000000000008000000000000000
+def gate619 := gq #[] 119894 120166 0x1fb7db6db6dbedbefffffefbfffeffffbf 0x1201000000000000008000000000000000
+def gate620 := gq #[] 120410 120605 0x1fb2db6db6dbedb6fbeffedb7ff6ffffff 0x1200000000008000008000000000000000
+def gate621 := gq #[gate620] 120166 120605 0x1fb6db6df6fbedbefffffefbffffffffff 0x1200000000000000008000000000000000
+def gate622 := gq #[] 120738 120919 0x1d37daa5d1fb7dbefffffeffffefffffef 0x1004000000000000008000000000000000
+def gate623 := gq #[] 121115 121262 0x1daac3e5f7fbb9bebfff7efffffcffffff 0x1000000020000000008000000000000000
+def gate624 := gq #[] 121519 121710 0x1dbad36597bbfdb6effffefb7ff7ffffff 0x1000000000008000008000000000000000
+def gate625 := gq #[gate624] 121319 121710 0x1dbbd36d97bbfdb6fffffefb7ff7ffffff 0x1000000000008000008000000000000000
+def gate626 := gq #[] 121710 121868 0x1dbbd3edd7bb7dbefffffeffffffffffff 0x1000000000000000008000000000000000
+def gate627 := gq #[gate623, gate625, gate626] 120919 121868 0x1dbbdbedf7fbfdbefffffeffffffffffff 0x1000000000000000008000000000000000
+def gate628 := gq #[gate618, gate619, gate621, gate622, gate627] 119569 121868 0x1fbfdfeff7fbfdfeffffffffffffffffff 0x1000000000000000000000000000000000
+def gate629 := gq #[gate547, gate556, gate557, gate558, gate559, gate561, gate579, gate580, gate585, gate603, gate617, gate628] 104780 121868 0x1fbfdfefffffffffffffffffffffffffff 0x1000000000000000000000000000000000
+def gate630 := gq #[gate533, gate535, gate540, gate546, gate629] 101474 121868 0x1fffdfffffffffffffffffffffffffffff 0x1000000000000000000000000000000000
+def gate631 := gq #[] 122096 122270 0xb77f0addebb7f7fefffffffffffffffff 0xa04000000000000000000000000000000
+def gate632 := gq #[gate631] 121930 122270 0xb77f0addebf7fffffffffffffffffffff 0xa04000000000000000000000000000000
+def gate633 := gq #[] 122491 122668 0xb135aa7f7ffddf5fffebffffff7ffffff 0xa00000040000000000000000000000000
+def gate634 := gq #[] 122668 122818 0xb7bdaa7bfffffffffffffffffffffffff 0xa00000000000000000000000000000000
+def gate635 := gq #[gate633, gate634] 122270 122818 0xb7bfaafffffffffffffffffffffffffff 0xa00000000000000000000000000000000
+def gate636 := gq #[] 122899 123071 0x96db9dcf6777fffffffffffffffffffff 0x844000000000000000000000000000000
+def gate637 := gq #[] 123191 123356 0x9795bdef35fdfef7ffdffffffffffffff 0x840010000000000000000000000000000
+def gate638 := gq #[] 123433 123615 0xd79dad6f7ffffffffffffffffffffffff 0x840000000000000000000000000000000
+def gate639 := gq #[gate637, gate638] 123071 123615 0xd79fbdef7ffffffffffffffffffffffff 0x840000000000000000000000000000000
+def gate640 := gq #[] 123746 123916 0xd2dd1e9f2f87fffffffffffffffffffff 0x80c000000000000000000000000000000
+def gate641 := gq #[] 123916 124116 0xd3bf3fbfbfbffffffffffffffffffffff 0x808000000000000000000000000000000
+def gate642 := gq #[] 124203 124440 0xda3f3df6fefbdb6ffffffffffffffffff 0x801200000000000000000000000000000
+def gate643 := gq #[] 124441 124590 0xc97dbdf7ee7ddffcffdffdfffffffffff 0x801001000000000000000000000000000
+def gate644 := gq #[] 124591 124745 0xdb7c3cf7feff9bff7effbff7ffffbffff 0x801000008000000000000000000000000
+def gate645 := gq #[] 124882 125125 0xdb7dbcf77ebfdffffffffffffffffffff 0x801000000000000000000000000000000
+def gate646 := gq #[gate642, gate643, gate644, gate645] 124117 125125 0xdb7fbdf7feffdffffffffffffffffffff 0x801000000000000000000000000000000
+def gate647 := gq #[] 125193 125402 0xda6f87e4bfb9ffeffffffffffffffffff 0xc00200000000000000000000000000000
+def gate648 := gq #[] 125466 125605 0x824f8fd6eff3bdeffffffffffffffffff 0x804200000000000000000000000000000
+def gate649 := gq #[] 125605 125809 0x8a2fbff6fffbffeffffffffffffffffff 0x800200000000000000000000000000000
+def gate650 := gq #[gate640, gate641, gate646, gate647, gate648, gate649] 123615 125809 0xdbffbffffffffffffffffffffffffffff 0x800000000000000000000000000000000
+def gate651 := gq #[gate504, gate505, gate507, gate508, gate512, gate513, gate514, gate516, gate530, gate630, gate632, gate635, gate636, gate639, gate650] 96117 125809 0x3fffffffffffffffffffffffffffffffff 0x0
+def gate652 := gq #[gate312, gate316, gate323, gate368, gate370, gate371, gate379, gate473, gate474, gate475, gate482, gate503, gate651] 60212 125809 0x1ffffffffffffffffffffffffffffffffff 0x0
+def gate653 := gq #[gate69, gate77, gate92, gate237, gate245, gate256, gate265, gate310, gate652] 12734 125809 0x7ffffffffffffffffffffffffffffffffff 0x0
+def gate654 := gq #[gate7, gate8, gate16, gate68, gate653] 0 125809 0xfffffffffffffffffffffffffffffffffff 0x0
 theorem certificate_closed : Closed blank := by
   have h : Closed (fromFoldedBoard 0xfffffffffffffffffffffffffffffffffff 0) := gate654.sound
   have he : fromFoldedBoard 0xfffffffffffffffffffffffffffffffffff 0 = blank := by decide +kernel
