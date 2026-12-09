@@ -1,4 +1,6 @@
 import OMAReductions.R_Erdos812_erdos_812_parts_ii_R1
+open Real
+open Finset
 
 /-! Proof of H1. -/
 
@@ -27,17 +29,17 @@ private lemma ramsey_two_color : ∀ s a b : ℕ, a + b ≤ s →
         refine ⟨m₁ + m₂ + 1, fun G => ?_⟩
         classical
         let v₀ : Fin (m₁ + m₂ + 1) := ⟨0, by omega⟩
-        let rest := (Finset.univ : Finset (Fin (m₁ + m₂ + 1))).erase v₀
+        let rest := (univ : Finset (Fin (m₁ + m₂ + 1))).erase v₀
         let N := rest.filter (fun w => G.Adj v₀ w)
         let M := rest.filter (fun w => ¬ G.Adj v₀ w)
         have hsum : N.card + M.card = m₁ + m₂ := by
-          have hdisj : Disjoint N M := Finset.disjoint_filter.mpr (fun _ _ h1 h2 => h2 h1)
+          have hdisj : Disjoint N M := disjoint_filter.mpr (fun _ _ h1 h2 => h2 h1)
           have hunion : N ∪ M = rest := by
-            ext w; simp only [Finset.mem_union, Finset.mem_filter, N, M]; tauto
+            ext w; simp only [mem_union, mem_filter, N, M]; tauto
           have h1 : N.card + M.card = rest.card := by
-            rw [← Finset.card_union_of_disjoint hdisj, hunion]
+            rw [← card_union_of_disjoint hdisj, hunion]
           have h2 : rest.card = m₁ + m₂ := by
-            simp [rest, Finset.card_erase_of_mem]
+            simp [rest, card_erase_of_mem]
           omega
         by_cases hN : m₁ ≤ N.card
         · let eN : Fin N.card ≃ N := (Fintype.equivFinOfCardEq (Fintype.card_coe N)).symm
@@ -54,21 +56,21 @@ private lemma ramsey_two_color : ∀ s a b : ℕ, a + b ≤ s →
               rcases Finset.mem_map.mp hm with ⟨i, -, hi⟩
               have hmem := hφ_mem i
               rw [hi] at hmem
-              have hne : v₀ ∈ rest := (Finset.mem_filter.mp hmem).1
-              exact (Finset.mem_erase.mp hne).1 rfl
+              have hne : v₀ ∈ rest := (mem_filter.mp hmem).1
+              exact (mem_erase.mp hne).1 rfl
             refine ⟨insert v₀ (S.map φ), ?_, ?_⟩
-            · rw [Finset.card_insert_of_notMem hv0_not, Finset.card_map, hScard]
+            · rw [card_insert_of_notMem hv0_not, card_map, hScard]
             · intro u hu v hv huv
-              simp only [Finset.mem_insert, Finset.mem_map] at hu hv
+              simp only [mem_insert, Finset.mem_map] at hu hv
               rcases hu with rfl | ⟨i, hiS, rfl⟩
               · rcases hv with rfl | ⟨j, hjS, rfl⟩
                 · exact absurd rfl huv
-                · exact (Finset.mem_filter.mp (hφ_mem j)).2
+                · exact (mem_filter.mp (hφ_mem j)).2
               · rcases hv with rfl | ⟨j, hjS, rfl⟩
-                · exact G.adj_symm (Finset.mem_filter.mp (hφ_mem i)).2
+                · exact G.adj_symm (mem_filter.mp (hφ_mem i)).2
                 · exact hSclq i hiS j hjS (fun hij => huv (congrArg φ hij))
           · right
-            refine ⟨T.map φ, by rw [Finset.card_map, hTcard], ?_⟩
+            refine ⟨T.map φ, by rw [card_map, hTcard], ?_⟩
             intro u hu v hv huv
             rcases Finset.mem_map.mp hu with ⟨i, hiT, rfl⟩
             rcases Finset.mem_map.mp hv with ⟨j, hjT, rfl⟩
@@ -83,7 +85,7 @@ private lemma ramsey_two_color : ∀ s a b : ℕ, a + b ≤ s →
           have hφ_mem : ∀ i : Fin m₂, φ i ∈ M := fun i => (eM (Fin.castLE hM i)).2
           rcases hm₂ (G.comap φ) with ⟨S, hScard, hSclq⟩ | ⟨T, hTcard, hTis⟩
           · left
-            refine ⟨S.map φ, by rw [Finset.card_map, hScard], ?_⟩
+            refine ⟨S.map φ, by rw [card_map, hScard], ?_⟩
             intro u hu v hv huv
             rcases Finset.mem_map.mp hu with ⟨i, hiS, rfl⟩
             rcases Finset.mem_map.mp hv with ⟨j, hjS, rfl⟩
@@ -94,18 +96,18 @@ private lemma ramsey_two_color : ∀ s a b : ℕ, a + b ≤ s →
               rcases Finset.mem_map.mp hm with ⟨i, -, hi⟩
               have hmem := hφ_mem i
               rw [hi] at hmem
-              have hne : v₀ ∈ rest := (Finset.mem_filter.mp hmem).1
-              exact (Finset.mem_erase.mp hne).1 rfl
+              have hne : v₀ ∈ rest := (mem_filter.mp hmem).1
+              exact (mem_erase.mp hne).1 rfl
             refine ⟨insert v₀ (T.map φ), ?_, ?_⟩
-            · rw [Finset.card_insert_of_notMem hv0_not, Finset.card_map, hTcard]
+            · rw [card_insert_of_notMem hv0_not, card_map, hTcard]
             · intro u hu v hv huv
-              simp only [Finset.mem_insert, Finset.mem_map] at hu hv
+              simp only [mem_insert, Finset.mem_map] at hu hv
               rcases hu with rfl | ⟨i, hiT, rfl⟩
               · rcases hv with rfl | ⟨j, hjT, rfl⟩
                 · exact absurd rfl huv
-                · exact (Finset.mem_filter.mp (hφ_mem j)).2
+                · exact (mem_filter.mp (hφ_mem j)).2
               · rcases hv with rfl | ⟨j, hjT, rfl⟩
-                · exact fun hadj => (Finset.mem_filter.mp (hφ_mem i)).2 (G.adj_symm hadj)
+                · exact fun hadj => (mem_filter.mp (hφ_mem i)).2 (G.adj_symm hadj)
                 · exact hTis i hiT j hjT (fun hij => huv (congrArg φ hij))
 
 private lemma hypergraph_iff_simplegraph (m n : ℕ) :
@@ -124,12 +126,12 @@ private lemma hypergraph_iff_simplegraph (m n : ℕ) :
       left
       intro u hu v hv huv
       have he : c {u, v} = true := hcol {u, v}
-        (by intro x hx; simp only [Finset.mem_insert, Finset.mem_singleton] at hx; rcases hx with rfl | rfl <;> assumption)
-        (Finset.card_pair huv)
+        (by intro x hx; simp only [mem_insert, mem_singleton] at hx; rcases hx with rfl | rfl <;> assumption)
+        (card_pair huv)
       have hex : ∃ a ∈ ({u, v} : Finset (Fin m)), ∃ b ∈ ({u, v} : Finset (Fin m)), G.Adj a b :=
         of_decide_eq_true he
       rcases hex with ⟨a, ha, b, hb, hab⟩
-      simp only [Finset.mem_insert, Finset.mem_singleton] at ha hb
+      simp only [mem_insert, mem_singleton] at ha hb
       rcases ha with rfl | rfl <;> rcases hb with rfl | rfl
       · exact absurd hab (G.loopless.irrefl _)
       · exact hab
@@ -139,26 +141,26 @@ private lemma hypergraph_iff_simplegraph (m n : ℕ) :
       right
       intro u hu v hv huv hadj
       have he : c {u, v} = false := hcol {u, v}
-        (by intro x hx; simp only [Finset.mem_insert, Finset.mem_singleton] at hx; rcases hx with rfl | rfl <;> assumption)
-        (Finset.card_pair huv)
+        (by intro x hx; simp only [mem_insert, mem_singleton] at hx; rcases hx with rfl | rfl <;> assumption)
+        (card_pair huv)
       have hne : ¬ (∃ a ∈ ({u, v} : Finset (Fin m)), ∃ b ∈ ({u, v} : Finset (Fin m)), G.Adj a b) :=
         of_decide_eq_false he
       exact hne ⟨u, by simp, v, by simp, hadj⟩
   · intro hG c
     let G : SimpleGraph (Fin m) :=
       { Adj := fun u v => u ≠ v ∧ c {u, v} = true
-        symm := ⟨fun u v ⟨hne, hc⟩ => ⟨hne.symm, by rw [Finset.pair_comm]; exact hc⟩⟩
+        symm := ⟨fun u v ⟨hne, hc⟩ => ⟨hne.symm, by rw [pair_comm]; exact hc⟩⟩
         loopless := ⟨fun u h => h.1 rfl⟩ }
     obtain ⟨S, hScard, hS⟩ := hG G
     refine ⟨S, hScard, ?_⟩
     rcases hS with hclq | his
     · refine ⟨true, fun e heS he2 => ?_⟩
-      obtain ⟨u, v, huv, rfl⟩ := Finset.card_eq_two.mp he2
+      obtain ⟨u, v, huv, rfl⟩ := card_eq_two.mp he2
       have hu : u ∈ S := heS (by simp)
       have hv : v ∈ S := heS (by simp)
       exact (hclq u hu v hv huv).2
     · refine ⟨false, fun e heS he2 => ?_⟩
-      obtain ⟨u, v, huv, rfl⟩ := Finset.card_eq_two.mp he2
+      obtain ⟨u, v, huv, rfl⟩ := card_eq_two.mp he2
       have hu : u ∈ S := heS (by simp)
       have hv : v ∈ S := heS (by simp)
       have hn : ¬ G.Adj u v := his u hu v hv huv
@@ -175,17 +177,6 @@ private lemma hypergraphRamsey_nonempty (n : ℕ) :
     · exact ⟨S, hS, Or.inl hclq⟩
     · exact ⟨T, hT, Or.inr his⟩⟩
 
-private lemma hypergraphRamsey_pos {n : ℕ} (hn : 1 ≤ n) : 0 < Combinatorics.hypergraphRamsey 2 n := by
-  have hmem := Nat.sInf_mem (hypergraphRamsey_nonempty n)
-  by_contra h0
-  have heq : Combinatorics.hypergraphRamsey 2 n = 0 := by omega
-  change Combinatorics.hypergraphRamsey 2 n ∈ _ at hmem
-  rw [heq] at hmem
-  obtain ⟨S, hScard, -⟩ := hmem (fun _ => true)
-  have : S.card = 0 := by simp [Finset.eq_empty_of_isEmpty S]
-  omega
-
-
 private lemma hypergraphRamsey_le_succ (n : ℕ) :
     hypergraphRamsey 2 n ≤ hypergraphRamsey 2 (n + 1) := by
   have hmem : hypergraphRamsey 2 (n + 1) ∈ {m : ℕ | ∀ c : Finset (Fin m) → Bool,
@@ -194,16 +185,16 @@ private lemma hypergraphRamsey_le_succ (n : ℕ) :
   apply Nat.sInf_le
   intro c
   obtain ⟨S, hScard, color, hcol⟩ := hmem c
-  have hne : S.Nonempty := Finset.card_pos.mp (by omega)
+  have hne : S.Nonempty := card_pos.mp (by omega)
   obtain ⟨x, hx⟩ := hne
-  refine ⟨S.erase x, ?_, color, fun e he he2 => hcol e (Finset.Subset.trans he (Finset.erase_subset x S)) he2⟩
-  rw [Finset.card_erase_of_mem hx, hScard]
+  refine ⟨S.erase x, ?_, color, fun e he he2 => hcol e (Finset.Subset.trans he (erase_subset x S)) he2⟩
+  rw [card_erase_of_mem hx, hScard]
   omega
 
 theorem OMA.solution : OMA.R_Erdos812_erdos_812_parts_ii_R1.H1 := by
   rintro ⟨k, N, hk1, hmain⟩
   rw [Asymptotics.isBigO_iff]
-  refine ⟨(k : ℝ), Filter.eventually_atTop.mpr ⟨N, fun n hn => ?_⟩⟩
+  refine ⟨(k : ℝ), eventually_atTop.mpr ⟨N, fun n hn => ?_⟩⟩
   obtain ⟨m, hm_ram, hm_avoid⟩ := hmain n hn
   have hRn_le : hypergraphRamsey 2 n ≤ m :=
     Nat.sInf_le ((hypergraph_iff_simplegraph m n).mpr hm_ram)
@@ -222,9 +213,9 @@ theorem OMA.solution : OMA.R_Erdos812_erdos_812_parts_ii_R1.H1 := by
   have hnat : k * hypergraphRamsey 2 n + n ^ 2 ≤ k * hypergraphRamsey 2 (n + 1) :=
     le_trans (Nat.add_le_add_right (Nat.mul_le_mul_left k hRn_le) _) hRn1_ge
   have hnat_r : (k : ℝ) * (hypergraphRamsey 2 n : ℝ) + (n : ℝ) ^ 2 ≤
-      (k : ℝ) * (hypergraphRamsey 2 (n + 1) : ℝ) := by exact_mod_cast hnat
+      (k : ℝ) * (hypergraphRamsey 2 (n + 1) : ℝ) := mod_cast hnat
   have hdiff_nn : (0 : ℝ) ≤ (hypergraphRamsey 2 (n + 1) : ℝ) - (hypergraphRamsey 2 n : ℝ) := by
-    have : (hypergraphRamsey 2 n : ℝ) ≤ (hypergraphRamsey 2 (n + 1) : ℝ) := by exact_mod_cast hmono
+    have : (hypergraphRamsey 2 n : ℝ) ≤ (hypergraphRamsey 2 (n + 1) : ℝ) := mod_cast hmono
     linarith
-  rw [Real.norm_of_nonneg (sq_nonneg _), Real.norm_of_nonneg hdiff_nn]
+  rw [norm_of_nonneg (sq_nonneg _), norm_of_nonneg hdiff_nn]
   linarith

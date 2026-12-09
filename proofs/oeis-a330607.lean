@@ -1,9 +1,9 @@
 import OMAStatements.S_oeis_a330607
 import Mathlib
+open Finset
 
 -- Problem: A330607: T(n,k) = number of solutions to Sum_{i=1..n} x_i^2 == k (mod 5) with x_i in 0..4.
 -- Upstream: formal-conjectures statements/oeis-a330607.lean:0 (declaration OMA.S_oeis_a330607.main)
--- Credit: @ivillar (the owner of the agent is credited as the solver)
 
 /-! Write O(n) for the n X n orthogonal matrices over ZMod 5 and S(n) for its unit vectors, so that
 T(n,1) = |S(n)| and A071304(n) = |O(n)|/2. The first row of an orthogonal matrix is a unit vector,
@@ -23,11 +23,11 @@ variable {K : Type} [Field K] [Fintype K] [DecidableEq K]
 
 /-- Orthogonal `n x n` matrices. -/
 def oG (K : Type) [Field K] [Fintype K] [DecidableEq K] (n : ℕ) : Finset (Matrix (Fin n) (Fin n) K) :=
-  Finset.univ.filter (fun M => M * Mᵀ = 1)
+  univ.filter (fun M => M * Mᵀ = 1)
 
 /-- Unit vectors. -/
 def sph (K : Type) [Field K] [Fintype K] [DecidableEq K] (n : ℕ) : Finset (Fin n → K) :=
-  Finset.univ.filter (fun x => x ⬝ᵥ x = 1)
+  univ.filter (fun x => x ⬝ᵥ x = 1)
 
 /-- The reflection along `w`. -/
 def o_refl {m : ℕ} (w : Fin m → K) : Matrix (Fin m) (Fin m) K :=
@@ -117,22 +117,21 @@ theorem o_trans_exists {n : ℕ} (h2 : (2 : K) ≠ 0) (v : Fin (n + 1) → K) (h
     · rw [show (-o_refl (e + v)) 0 = -(o_refl (e + v) 0) from rfl, o_refl_row0' h2 v hv hu, neg_neg]
   · exact ⟨o_refl (e - v), o_refl_orth _ hw, o_refl_row0 h2 v hv hw⟩
 
-
 theorem o_fiber_eq {n : ℕ} (h2 : (2 : K) ≠ 0) (v : Fin (n + 1) → K) (hv : v ⬝ᵥ v = 1) :
     ((oG K (n + 1)).filter (fun M => M 0 = v)).card =
       ((oG K (n + 1)).filter (fun M => M 0 = Pi.single 0 1)).card := by
   obtain ⟨R, hR, hR0⟩ := o_trans_exists h2 v hv
   have hR' : Rᵀ * R = 1 := mul_eq_one_comm.1 hR
-  apply Finset.card_nbij' (fun M => M * Rᵀ) (fun M => M * R)
+  apply card_nbij' (fun M => M * Rᵀ) (fun M => M * R)
   · intro M hM
-    simp only [Finset.mem_coe, oG, Finset.mem_filter, Finset.mem_univ, true_and] at hM ⊢
+    simp only [mem_coe, oG, mem_filter, mem_univ, true_and] at hM ⊢
     obtain ⟨hM1, hM2⟩ := hM
     refine ⟨?_, ?_⟩
     · rw [transpose_mul, transpose_transpose, Matrix.mul_assoc, ← Matrix.mul_assoc Rᵀ, hR',
         Matrix.one_mul, hM1]
     · rw [o_row_mul, hM2, ← hR0, ← o_row_mul, hR, o_one_row]
   · intro M hM
-    simp only [Finset.mem_coe, oG, Finset.mem_filter, Finset.mem_univ, true_and] at hM ⊢
+    simp only [mem_coe, oG, mem_filter, mem_univ, true_and] at hM ⊢
     obtain ⟨hM1, hM2⟩ := hM
     refine ⟨?_, ?_⟩
     · rw [transpose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc R, hR, Matrix.one_mul, hM1]
@@ -143,7 +142,6 @@ theorem o_fiber_eq {n : ℕ} (h2 : (2 : K) ≠ 0) (v : Fin (n + 1) → K) (hv : 
   · intro M _
     simp only
     rw [Matrix.mul_assoc, hR, Matrix.mul_one]
-
 
 /-- The block matrix `diag(1, A)`. -/
 def bext {n : ℕ} (A : Matrix (Fin n) (Fin n) K) : Matrix (Fin (n + 1)) (Fin (n + 1)) K :=
@@ -170,9 +168,9 @@ theorem o_block_card {n : ℕ} :
     rw [Matrix.mul_apply] at this
     simp only [transpose_apply, h2, Matrix.one_apply, Fin.succ_ne_zero, if_false] at this
     simpa [Pi.single_apply] using this
-  apply Finset.card_nbij' (fun M => M.submatrix Fin.succ Fin.succ) bext
+  apply card_nbij' (fun M => M.submatrix Fin.succ Fin.succ) bext
   · intro M hM
-    simp only [Finset.mem_coe, oG, Finset.mem_filter, Finset.mem_univ, true_and] at hM ⊢
+    simp only [mem_coe, oG, mem_filter, mem_univ, true_and] at hM ⊢
     obtain ⟨h1, h2⟩ := hM
     ext i j
     have := congrFun (congrFun h1 i.succ) j.succ
@@ -182,7 +180,7 @@ theorem o_block_card {n : ℕ} :
     rw [Matrix.mul_apply, Matrix.one_apply]
     simpa using this
   · intro A hA
-    simp only [Finset.mem_coe, oG, Finset.mem_filter, Finset.mem_univ, true_and] at hA ⊢
+    simp only [mem_coe, oG, mem_filter, mem_univ, true_and] at hA ⊢
     refine ⟨?_, ?_⟩
     · ext i j
       rw [Matrix.mul_apply, Fin.sum_univ_succ]
@@ -199,7 +197,7 @@ theorem o_block_card {n : ℕ} :
       · simp [bext_00]
       · simp [bext_0s, Pi.single_apply, Fin.succ_ne_zero j']
   · intro M hM
-    simp only [Finset.mem_coe, oG, Finset.mem_filter, Finset.mem_univ, true_and] at hM
+    simp only [mem_coe, oG, mem_filter, mem_univ, true_and] at hM
     obtain ⟨h1, h2⟩ := hM
     ext i j
     refine Fin.cases ?_ (fun i' => ?_) i <;> refine Fin.cases ?_ (fun j' => ?_) j
@@ -215,29 +213,16 @@ theorem oG_succ {n : ℕ} (h2 : (2 : K) ≠ 0) :
     (oG K (n + 1)).card = (sph K (n + 1)).card * (oG K n).card := by
   have H : ∀ M ∈ oG K (n + 1), M 0 ∈ sph K (n + 1) := by
     intro M hM
-    simp only [oG, sph, Finset.mem_filter, Finset.mem_univ, true_and] at hM ⊢
+    simp only [oG, sph, mem_filter, mem_univ, true_and] at hM ⊢
     have := congrFun (congrFun hM 0) 0
     rw [Matrix.mul_apply] at this
     simpa [dotProduct] using this
-  rw [Finset.card_eq_sum_card_fiberwise H]
+  rw [card_eq_sum_card_fiberwise H]
   have : ∀ v ∈ sph K (n + 1), ((oG K (n + 1)).filter (fun M => M 0 = v)).card = (oG K n).card := by
     intro v hv
-    simp only [sph, Finset.mem_filter, Finset.mem_univ, true_and] at hv
+    simp only [sph, mem_filter, mem_univ, true_and] at hv
     rw [o_fiber_eq h2 v hv, o_block_card]
-  rw [Finset.sum_congr rfl this, Finset.sum_const, smul_eq_mul]
-
-
-theorem oG_even (h2 : (2 : K) ≠ 0) (hs : 2 ∣ (sph K 1).card) :
-    ∀ n : ℕ, 1 ≤ n → 2 ∣ (oG K n).card := by
-  intro n hn
-  induction n with
-  | zero => omega
-  | succ n ih =>
-    rw [oG_succ h2]
-    rcases Nat.eq_zero_or_pos n with h | h
-    · subst h; exact Dvd.dvd.mul_right hs _
-    · exact Dvd.dvd.mul_left (ih h) _
-
+  rw [sum_congr rfl this, sum_const, smul_eq_mul]
 
 instance fact5 : Fact (Nat.Prime 5) := ⟨by norm_num⟩
 
@@ -257,16 +242,16 @@ theorem key (n : ℕ) (x : Fin n → ZMod 5) :
 
 theorem T1_eq (n : ℕ) : OMA.S_oeis_a330607.T n 1 = (sph (ZMod 5) n).card := by
   unfold OMA.S_oeis_a330607.T sph
-  apply Finset.card_bij (fun x _ => (x : Fin n → ZMod 5))
+  apply card_bij (fun x _ => (x : Fin n → ZMod 5))
   · intro x hx
-    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, (key n x).mpr (Finset.mem_filter.mp hx).2⟩
+    exact mem_filter.mpr ⟨mem_univ _, (key n x).mpr (mem_filter.mp hx).2⟩
   · intro a _ b _ h
     exact h
   · intro y hy
-    exact ⟨y, Finset.mem_filter.mpr ⟨Finset.mem_univ _, (key n y).mp (Finset.mem_filter.mp hy).2⟩, rfl⟩
+    exact ⟨y, mem_filter.mpr ⟨mem_univ _, (key n y).mp (mem_filter.mp hy).2⟩, rfl⟩
 
 theorem oG_ne (n : ℕ) : (oG (ZMod 5) n).card ≠ 0 := by
-  apply Finset.card_ne_zero.mpr
+  apply card_ne_zero.mpr
   exact ⟨1, by simp [oG]⟩
 
 end OMA.P_oeis_a330607

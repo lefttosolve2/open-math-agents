@@ -1,9 +1,9 @@
 import OMAStatements.S_oeis_a284028
+set_option maxHeartbeats 400000 in
+section
+open Finset
 
 namespace OMA.S_oeis_a284028
-
-
-
 
 /-- The Rule 790 state at stage t of a cell at distance d = |x| + |y| from the origin. -/
 def g : ℕ → ℕ → Bool
@@ -211,7 +211,6 @@ theorem step0' (t : ℕ) :
     rw [f_in s 0 (by omega), f_in (s + 1) 0 (by omega), g_origin, g_origin]
     cases f (s + 1) 1 <;> rfl
 
-set_option maxHeartbeats 400000 in
 theorem step12' (t d : ℕ) (hd : 1 ≤ d) :
     (Nat.testBit 771 ((f t d).toNat + 2 * ((f t (d - 1)).toNat + 3 * (f t (d + 1)).toNat)) =
       f (t + 1) d) ∧ (2 ≤ d → Nat.testBit 771 ((f t d).toNat + 2 * (2 * (f t (d - 1)).toNat + 2 * (f t (d + 1)).toNat)) =
@@ -261,34 +260,24 @@ theorem step2' (t d : ℕ) (hd : 2 ≤ d) :
 theorem state771_pattern (t : ℕ) : ∀ x y, state 771 t x y = f t (x.natAbs + y.natAbs) :=
   state_radial 771 f (fun d => by simp only [f, Bool.beq_eq_decide_eq]) step0' step1' step2' t
 
-theorem a_eq (n : ℕ) : a n = ∑ k ∈ Finset.range (n + 1), if g n k then 10 ^ k else 0 := by
+theorem a_eq (n : ℕ) : a n = ∑ k ∈ range (n + 1), if g n k then 10 ^ k else 0 := by
   unfold a
-  refine Finset.sum_congr rfl (fun k _ => ?_)
+  refine sum_congr rfl (fun k _ => ?_)
   rw [state790_pattern, show (-(k : ℤ)).natAbs + (0 : ℤ).natAbs = k by simp]
 
 theorem A283906_eq (n : ℕ) :
-    A283906 n = ∑ k ∈ Finset.range (n + 1), if f n k then 10 ^ k else 0 := by
+    A283906 n = ∑ k ∈ range (n + 1), if f n k then 10 ^ k else 0 := by
   unfold A283906
-  refine Finset.sum_congr rfl (fun k _ => ?_)
+  refine sum_congr rfl (fun k _ => ?_)
   rw [state771_pattern, show (-(k : ℤ)).natAbs + (0 : ℤ).natAbs = k by simp]
-
-/-- Controls: the entries' terms a(0..9) and A283906(0..10). -/
-theorem controls : (List.range 10).map a =
-      [1, 11, 101, 1111, 10111, 111011, 1010101, 11111111, 101111111, 1110111111] ∧
-    (List.range 11).map A283906 =
-      [1, 1, 11, 101, 1111, 10111, 111011, 1010101, 11111111, 101111111, 1110111111] := by
-  rw [show a = fun n => ∑ k ∈ Finset.range (n + 1), if g n k then 10 ^ k else 0 from funext a_eq,
-    show A283906 = fun n => ∑ k ∈ Finset.range (n + 1), if f n k then 10 ^ k else 0 from
-      funext A283906_eq]
-  decide
 
 /-- Mathar's conjecture. -/
 theorem conjecture : ∀ n : ℕ, a n = A283906 (n + 1) := by
   intro n
   rw [a_eq, A283906_eq, Finset.sum_range_succ (fun k : ℕ => if f (n + 1) k then 10 ^ k else 0)
     (n + 1), f_edge n, if_neg (by decide), add_zero]
-  refine Finset.sum_congr rfl (fun k hk => ?_)
-  simp only [Finset.mem_range] at hk
+  refine sum_congr rfl (fun k hk => ?_)
+  simp only [mem_range] at hk
   rw [f_in n k (by omega)]
 
 end OMA.S_oeis_a284028

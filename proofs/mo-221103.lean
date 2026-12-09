@@ -19,18 +19,6 @@ private theorem independentColumns_iff {k n : ℕ} (a : Columns k n) (s : Finset
     LinearMap.ker_eq_bot']
   rfl
 
-/-- On a set of exactly \(k\) indices, the finite test is equivalent to matrix invertibility. -/
-theorem independentColumns_iff_isUnit {k n : ℕ} (a : Columns k n) (s : Finset (Fin n))
-    (hs : s.card = k) :
-    independentColumns a s ↔
-      IsUnit (show Matrix (Fin k) (Fin k) (ZMod 2) from
-        fun i j => a (s.orderIsoOfFin hs j).val i) := by
-  let B : Matrix (Fin k) (Fin k) (ZMod 2) := fun i j => a (s.orderIsoOfFin hs j).val i
-  change independentColumns a s ↔ IsUnit B
-  rw [independentColumns_iff, ← Matrix.mulVec_injective_iff_isUnit,
-    Matrix.mulVec_injective_iff]
-  exact (linearIndependent_equiv' (s.orderIsoOfFin hs).toEquiv rfl).symm
-
 private theorem independent_update_iff {k n : ℕ} (a : Columns k n) (s : Finset (Fin n))
     (j : Fin n) (v : Column k) (hj : j ∉ s) :
     independentColumns (Function.update a j v) s ↔ independentColumns a s := by
@@ -53,7 +41,7 @@ private theorem independent_insert_iff {k n : ℕ} (a : Columns k n) (s : Finset
       rintro rfl
       exact hj hi
     exact Function.update_of_ne hij v a
-  rw [independentColumns_iff, Finset.coe_insert,
+  rw [independentColumns_iff, coe_insert,
     linearIndepOn_insert (show j ∉ (s : Set (Fin n)) from hj),
     Function.update_self, ← independentColumns_iff, independent_update_iff a s j v hj, himage]
 
@@ -76,18 +64,18 @@ private theorem card_goodExtensions {k n : ℕ} (a : Columns k n) (s : Finset (F
       · rintro ⟨i, hi, rfl⟩
         exact ⟨⟨i, hi⟩, rfl⟩
     rw [← hr, ← Fintype.range_linearCombination, LinearMap.mem_range]
-    simp [bad, f, Finset.mem_image]
+    simp [bad, f, mem_image]
   have hc : bad.card = 2 ^ s.card := by
     have hf : Function.Injective f :=
       (independentColumns_iff a s).mp h |>.linearIndependent.fintypeLinearCombination_injective
     change (univ.image f).card = _
-    rw [Finset.card_image_of_injective _ hf]
+    rw [card_image_of_injective _ hf]
     simp [ZMod.card]
   have hfilter : (univ : Finset (Column k)).filter
       (fun v => v ∈ Submodule.span (ZMod 2) (a '' (s : Set (Fin n)))) = bad := by
     ext v
     simp [hmem v]
-  have hadd := Finset.card_filter_add_card_filter_not
+  have hadd := card_filter_add_card_filter_not
     (s := (univ : Finset (Column k)))
     (fun v => v ∈ Submodule.span (ZMod 2) (a '' (s : Set (Fin n))))
   rw [hfilter, hc, add_comm] at hadd
@@ -170,7 +158,7 @@ private theorem subsetScore_average {k n : ℕ} (a : Columns k n) (j : Fin n)
             v ∉ Submodule.span (ZMod 2) (a '' (T : Set (Fin n))) := by
         rw [independent_insert_iff a T j v hjT, and_iff_right hi]
       simp_rw [hext, if_pos hi]
-      rw [← Finset.sum_filter, sum_const, nsmul_eq_mul, normalizedExtension k T.card hlt]
+      rw [← sum_filter, sum_const, nsmul_eq_mul, normalizedExtension k T.card hlt]
       congr 1
       have hc := card_goodExtensions a T hi
       have hcq := congrArg (fun x : ℕ => (x : ℚ)) hc
@@ -192,10 +180,10 @@ private theorem score_average {k n : ℕ} (a : Columns k n) (j : Fin n) :
     (∑ v : Column k, score (Function.update a j v) (j.val + 1)) =
       (2 : ℚ) ^ k * score a j.val := by
   unfold score
-  rw [Finset.sum_comm, Finset.mul_sum]
-  apply Finset.sum_congr rfl
+  rw [sum_comm, mul_sum]
+  apply sum_congr rfl
   intro s hs
-  exact subsetScore_average a j s (Finset.mem_powersetCard.mp hs).2
+  exact subsetScore_average a j s (mem_powersetCard.mp hs).2
 
 private theorem mem_allColumns (k : ℕ) (v : Column k) : v ∈ allColumns k := by
   induction k with
@@ -238,7 +226,7 @@ private theorem score_le_next {k n t : ℕ} (ht : t < n) :
   have hb : (∑ v : Column k, f v) ≤ (2 : ℚ) ^ k * f m := by
     calc
       _ ≤ ∑ _ : Column k, f m :=
-        Finset.sum_le_sum (fun v _ => le_argmax_allColumns f v)
+        sum_le_sum (fun v _ => le_argmax_allColumns f v)
       _ = _ := by
         rw [sum_const, card_univ, column_card, nsmul_eq_mul, Nat.cast_pow, Nat.cast_ofNat]
   rw [hc] at hb
@@ -251,19 +239,19 @@ private theorem score_zero {k n : ℕ} (a : Columns k n) :
     score a 0 = (n.choose k : ℚ) * completionWeight k := by
   have he (s : Finset (Fin n)) : assigned s 0 = ∅ := by simp [assigned]
   have hi : independentColumns a ∅ := by
-    rw [independentColumns_iff, Finset.coe_empty]
+    rw [independentColumns_iff, coe_empty]
     exact linearIndepOn_empty _ _
-  simp [score, subsetScore, he, hi, nsmul_eq_mul, Finset.card_powersetCard]
+  simp [score, subsetScore, he, hi, nsmul_eq_mul, card_powersetCard]
 
 private theorem score_final {k n : ℕ} (a : Columns k n) :
     score a n = (invertibleCount (fun i j => a j i) : ℚ) := by
   have he (s : Finset (Fin n)) : assigned s n = s := by
-    exact Finset.filter_true_of_mem (fun j _ => j.isLt)
+    exact filter_true_of_mem (fun j _ => j.isLt)
   unfold score invertibleCount
-  rw [Finset.card_eq_sum_ones, Nat.cast_sum, Finset.sum_filter]
-  apply Finset.sum_congr rfl
+  rw [card_eq_sum_ones, Nat.cast_sum, sum_filter]
+  apply sum_congr rfl
   intro s hs
-  have hcard : s.card = k := (Finset.mem_powersetCard.mp hs).2
+  have hcard : s.card = k := (mem_powersetCard.mp hs).2
   simp [subsetScore, he, hcard, completionWeight]
 
 private theorem completionWeight_lower_aux (k : ℕ) :
