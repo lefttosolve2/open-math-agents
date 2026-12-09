@@ -20,26 +20,16 @@ private def residue : ℕ → ℕ
   | _ => 0
 
 set_option maxRecDepth 8192 in
-private theorem admissible (p : ℕ) (hp : p ∈ coverPrimes) :
-    p.Prime ∧ 5 ≤ p ∧ periodOf p ∣ 360 := by
-  simp only [coverPrimes, List.mem_cons, List.not_mem_nil, or_false] at hp
-  rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-    decide +kernel
+private theorem admissible : ∀ p ∈ coverPrimes, p.Prime ∧ 5 ≤ p ∧ periodOf p ∣ 360 := by
+  decide +kernel
 
 set_option maxHeartbeats 3000000 in
 set_option maxRecDepth 8192 in
-private theorem coverPeriod : ∀ m : Fin 360,
-    coverPrimes.any (fun p => decide (m.val % periodOf p = residue p % periodOf p)) = true := by
+private theorem coverPeriod : ∀ m < 360, ∃ p ∈ coverPrimes, m % periodOf p = residue p % periodOf p := by
   decide +kernel
 
 theorem OMA.solution : OMA.R_Erdos273_erdos_273_R2.H1 := by
-  refine ⟨coverPrimes.toFinset, residue, ⟨5, by decide⟩, ?_, ?_⟩
-  · intro p hp
-    exact ⟨(admissible p (List.mem_toFinset.mp hp)).1, (admissible p (List.mem_toFinset.mp hp)).2.1⟩
-  · intro m _
-    have h := coverPeriod ⟨m % 360, Nat.mod_lt _ (by decide)⟩
-    rw [List.any_eq_true] at h
-    obtain ⟨p, hp, he⟩ := h
-    have he' : (m % 360) % periodOf p = residue p % periodOf p := of_decide_eq_true he
-    rw [Nat.mod_mod_of_dvd _ (admissible p hp).2.2] at he'
-    exact ⟨p, List.mem_toFinset.mpr hp, he'⟩
+  refine ⟨coverPrimes.toFinset, residue, ⟨5, by decide⟩,
+    fun p hp => (admissible p (List.mem_toFinset.1 hp)).imp_right And.left, fun m _ => ?_⟩
+  obtain ⟨p, hp, he⟩ := coverPeriod (m % 360) (Nat.mod_lt _ (by decide))
+  exact ⟨p, List.mem_toFinset.2 hp, by rwa [Nat.mod_mod_of_dvd _ (admissible p hp).2.2] at he⟩

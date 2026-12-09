@@ -25,12 +25,6 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R3_H2_R2_H2_R2_H3_R3.H1 := by
     have hdiv : (2 * n) / p ^ j = 2 * (n / p ^ j) := by
       rw [h2n, Nat.add_mul_div_left _ _ hP, Nat.div_eq_of_lt (by omega), zero_add]
     omega
-  have hne : n.centralBinom ≠ 0 := (Nat.centralBinom_pos n).ne'
-  have hcb : n.centralBinom = (n + n).choose n := by
-    rw [Nat.centralBinom_eq_two_mul_choose, two_mul]
-  rw [hp.dvd_iff_one_le_factorization hne, hcb,
-    Nat.factorization_choose' hp (by omega : Nat.log p (n + n) < j + 1 + Nat.log p (n + n))]
-  apply Finset.card_pos.mpr
-  refine ⟨j, ?_⟩
-  rw [Finset.mem_filter, Finset.mem_Ico]
-  exact ⟨⟨hj, by omega⟩, hcarry⟩
+  rw [hp.dvd_iff_one_le_factorization (Nat.centralBinom_pos n).ne', Nat.centralBinom_eq_two_mul_choose,
+    two_mul, Nat.factorization_choose' hp (by omega : Nat.log p (n + n) < j + 1 + Nat.log p (n + n))]
+  exact Finset.card_pos.mpr ⟨j, Finset.mem_filter.2 ⟨Finset.mem_Ico.2 ⟨hj, by omega⟩, hcarry⟩⟩
