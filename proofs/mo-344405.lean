@@ -1,5 +1,4 @@
 import OMAStatements.S_mo_344405
-import Mathlib
 
 open OMA.S_mo_344405
 variable {G : Type} [Fintype G] [AddCommGroup G]
@@ -36,19 +35,9 @@ private lemma gridDF (χ : G → ℂ) (K : G → G → ℂ) (u : G → ℂ) :
   rw [show x + a - a = x by abel]
   ring
 
-private lemma dfAdd (χ u v : G → ℂ) : dft χ (u+v) = dft χ u + dft χ v := by
-  simp [dft, mul_add, Finset.sum_add_distrib]
-private lemma dfSub (χ u v : G → ℂ) : dft χ (u-v) = dft χ u - dft χ v := by
-  simp [dft, mul_sub, Finset.sum_sub_distrib]
 
 theorem OMA.solution : type_of% @OMA.S_mo_344405.main := by
   intro G _ _ χ h0 H
-  refine ⟨fun c u => stenDF χ c u H, ?_, ?_, ?_⟩
-  · intro c d u
-    rw [stenDF χ c (stencil d u) H, stenDF χ d u H]
-    ring
-  · intro K u
-    exact gridDF χ K u
-  · intro A f u v
-    rw [dfSub, dfSub, dfAdd, dfAdd]
-    ring
+  refine ⟨fun c u => stenDF χ c u H, fun c d u => ?_, gridDF χ, fun A f u v => by rw [add_sub_add_right_eq_sub]⟩
+  rw [stenDF χ c (stencil d u) H, stenDF χ d u H]
+  ring

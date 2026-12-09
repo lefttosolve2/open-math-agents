@@ -1,5 +1,4 @@
 import OMAStatements.S_mo_446096
-import Mathlib
 theorem OMA.solution : type_of% @OMA.S_mo_446096.main := by
  intro p hp
  constructor
@@ -24,16 +23,11 @@ theorem OMA.solution : type_of% @OMA.S_mo_446096.main := by
      rw [H, map_add, map_mul, map_mul, hd, he]
      simp [hq, t]
  · intro δ h ha
-   have h1 := h 1
-   simp only [one_pow] at h1
-   have hpz : (0:ℤ) < p := by exact_mod_cast hp.pos
-   have hz : δ 1 = 0 := by rcases mul_eq_zero.mp (show (p:ℤ)*δ 1 = 0 by linarith) with a|a <;> omega
+   have hz : δ 1 = 0 := by simpa [hp.ne_zero] using h 1
    have h2 := ha 1 1
-   norm_num at h2
-   rw [hz] at h2
+   norm_num [hz] at h2
    have H := h 2
    have hpow : (2:ℤ)^1 < 2^p := pow_lt_pow_right₀ (by norm_num) hp.one_lt
    norm_num at hpow
-   rw [h2] at H
-   simp at H
+   simp [h2] at H
    omega
