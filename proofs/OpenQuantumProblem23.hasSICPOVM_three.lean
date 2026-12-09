@@ -1,8 +1,7 @@
 import FormalConjectures.OpenQuantumProblems.«23»
 
-/-! The pairwise overlaps are evaluated as in the merged proof of hesseFamily_pairwise
-(@HudZah, @joshuadc11); the existence proof is by @jlgmaarav with revisions by @MMexicann,
-@jacklarmer and @chimestone. -/
+/-! Shortened from the merged proof of OpenQuantumProblem23.hasSICPOVM_three on main. The pairwise
+overlaps are evaluated as in the merged proof of hesseFamily_pairwise. -/
 
 open OpenQuantumProblem23 Complex Real
 
