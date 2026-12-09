@@ -22,11 +22,11 @@ noncomputable def prime (j : ℕ) : ℕ :=
   Nat.nth Nat.Prime (j - 1)
 
 /-- The rational partial product `r(n) = 2 * product_{j=2..n} (1 - 1/(p(j)-1)^2)`, in exact arithmetic. -/
-def partialProduct (n : ℕ) : ℚ :=
+noncomputable def partialProduct (n : ℕ) : ℚ :=
   2 * ∏ j ∈ Finset.Icc 2 n, (1 - (1 / ((prime j : ℚ) - 1)) ^ 2)
 
 /-- A191996(n): the numerator of the reduced rational `r(n)`. -/
-def a (n : ℕ) : ℤ :=
+noncomputable def a (n : ℕ) : ℤ :=
   (partialProduct n).num
 
 /-- The limiting Hardy-Littlewood constant `2 * product_{p > 2} (1 - 1/(p-1)^2)`. -/
