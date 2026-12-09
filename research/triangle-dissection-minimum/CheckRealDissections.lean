@@ -1,3 +1,5 @@
+import DoubleSixfoldSpectrum
+import DoubleSeedExactPoints
 import PerfectSixfoldVertexCount
 import FullEdgeCounting
 import PerfectRealIncidenceBound
@@ -233,3 +235,20 @@ import TileCountProgressions
 #print axioms TriLower.sixfold_full_edge_bound
 #print axioms TriLower.perfect_real_sixfold_vertex_count
 #print axioms TriLower.HasManySixfoldVertices.full_edge_bound
+#print axioms TriLower.DoubleSeed.certificate45
+#print axioms TriLower.DoubleSeed.marked45
+#print axioms TriLower.DoubleSeed.slot45
+#print axioms TriLower.DoubleSeed.two_sixfold_vertices_45
+#print axioms TriLower.DoubleSeed.all_sixfold_points_45
+#print axioms TriLower.EvenDoubleSeed.certificate46
+#print axioms TriLower.EvenDoubleSeed.two_sixfold_vertices_46
+#print axioms TriLower.TwoTile.MarkedBoard.add_two
+#print axioms TriLower.TwoTile.MarkedBoard.toMarkedTable
+#print axioms TriLower.TwoTile.marked_board_two_of_ge_45
+#print axioms TriLower.TwoTile.two_sixfold_vertices_of_ge_45
+#print axioms TriLower.MarkedTable.nest
+#print axioms TriLower.MarkedTable.add_two_marks
+#print axioms TriLower.iterate_two_marks
+#print axioms TriLower.double_sixfold_at_every_order
+#print axioms TriLower.double_sixfold_by_parity
+#print axioms TriLower.double_sixfold_density
