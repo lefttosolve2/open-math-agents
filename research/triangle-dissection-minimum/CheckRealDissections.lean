@@ -1,3 +1,6 @@
+import ManySixfoldVertices
+import OneMarkedDissection
+import MarkedSixfoldSeed
 import ExactSixfoldDissectionSpectrum
 import NonseparatedDissectionSpectrum
 import SixfoldDissectionSpectrum
@@ -131,3 +134,22 @@ import TileCountProgressions
 #print axioms TriLower.DissectionEdges.extreme_iff_atVertex
 #print axioms TriLower.DissectionEdges.at_most_six_extreme_points
 #print axioms TriLower.TwoTile.exactly_sixfold_dissection_of_ge_thirty_three
+#print axioms TriLower.MarkedSeed.seedSix_vertex
+#print axioms TriLower.MarkedSeed.slot_coordinates
+#print axioms TriLower.MarkedSeed.all_widths_lt
+#print axioms TriLower.MarkedSeed.slot_minimal
+#print axioms TriLower.MarkedSeed.incident_ne_slot
+#print axioms TriLower.MarkedSeed.marked_corner
+#print axioms TriLower.MarkedSeed.mark_outside_slot
+#print axioms TriLower.MarkedSeed.mark_interior
+#print axioms TriLower.MarkedSeed.slot_interior
+#print axioms TriLower.MarkedTable.geometric
+#print axioms TriLower.empty_marked_table
+#print axioms TriLower.one_marked_table
+#print axioms TriLower.LatticeTable.atVertex_scale
+#print axioms TriLower.LatticeTable.atVertex_shift
+#print axioms TriLower.LatticeTable.unitPatch_width_lt
+#print axioms TriLower.LatticeTable.CertifiedTable.unitPatch
+#print axioms TriLower.MarkedTable.add_cross
+#print axioms TriLower.many_sixfold_vertices
+#print axioms TriLower.many_sixfold_vertices_at_every_order

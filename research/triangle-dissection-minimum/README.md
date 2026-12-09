@@ -20,6 +20,8 @@ For every tile count of at least 33, a perfect dissection can have a point that 
 
 A nonseparated perfect dissection exists for every tile count of at least 30. The examples at 30, 31 and 32 each have disconnected edge segments on one lattice line. The 30-tile dissection inserts a 16-tile catalogue drawing into the side-39 fifteen-tile layout. A two-tile enlargement gives the 32-tile example. For all larger orders, the sixfold vertex supplies the nonseparation witness. [16-tile source diagram](https://github.com/carlohamalainen/triangle_dissections/blob/66c6871d2f0a7b8380c39c26a597a23f42232beb/dissections-sage/output-dissections-perfect/dissection16_i129387_r1_c3.pdf)
 
+The number of distinct sixfold vertices in one perfect dissection is unbounded. For every order `n ≥ 15`, a single dissection has at least `floor((n−1)/32)` distinct points at which exactly six tiles have a vertex. At order `32k+1`, this gives `k` such points for every positive integer `k`. The construction inserts a marked layout into an upright unit tile of the 33-tile example. Each insertion adds 32 tiles, preserves the earlier marked points and introduces another sixfold vertex outside the inserted region.
+
 ## Reproduce the check
 
 Install the Elan toolchain manager and run these commands from the directory containing `lakefile.toml`. The toolchain file selects Lean 4.33.1. Lake uses the dependency revisions recorded in `lake-manifest.json`. [Elan installation](https://lean-lang.org/install/)
@@ -51,6 +53,8 @@ The Python runner checks the entire local dependency graph with one Lean process
 - `SixfoldParityTables.lean` and `SixfoldParityBases.lean` certify both seed layouts. `SixfoldExtension.lean` and `SixfoldDissectionSpectrum.lean` prove existence at every order from 33 onwards.
 - `SmallDisconnectedTables.lean` verifies the 30- and 32-tile cases. `NonseparatedDissectionSpectrum.lean` combines the finite examples with the sixfold-vertex construction.
 - `LatticeVertexValence.lean` bounds the number of tile regions sharing an extreme point in a certified table. `ExactSixfoldDissectionSpectrum.lean` attains the bound at every order from 33 onward.
+- `MarkedSixfoldSeed.lean` locates the upright unit tile and the six incident tile rows in the 33-tile layout. `UnitSlotGeometry.lean` and `UnitSlotRefinement.lean` certify substitution into that unit tile.
+- `MarkedDissection.lean` and `OneMarkedDissection.lean` connect marked lattice tables to the same Euclidean dissection. `ManySixfoldVertices.lean` makes the marked-point count grow linearly with the tile count.
 - `CheckRealDissections.lean` audits the public results after importing the compiled modules.
 - `OMAStatements/S_oeis_a290653.lean` defines the Euclidean plane, equilateral triangles, and perfect dissections. Its definitions are copied verbatim from the statement credited to @Robertboy18. [Open Math Agents statement](https://github.com/lefttosolve2/open-math-agents/blob/ea6f6cb4815b5b61c8ccc8711af04b7a71e4fe8b/statements/oeis-a290653.lean)
 - `DissectionMinimum.lean` combines the lower bound and a construction attaining 15.
