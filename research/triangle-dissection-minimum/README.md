@@ -14,6 +14,10 @@ A separate construction covers the full range from 15 onward. It extends either 
 
 Two geometric examples exhibit nonseparation as defined in §1 of Drápal and Hämäläinen. With 31 tiles in an outer triangle of side 234, the tile edges on the line `U = 60` occupy exactly the intervals [42, 54] and [74, 81]. With 36 tiles in an outer triangle of side 1209, six distinct tiles have the same extreme point. The paper raises the existence question in §3.2. [Drápal and Hämäläinen](https://arxiv.org/abs/0910.5199)
 
+For every tile count of at least 33, a perfect dissection can have six distinct tiles with a common vertex. The odd and even constructions start with 33 and 34 tiles in triangles of outer sides 195 and 624. For the 33-tile example, a 19-tile catalogue diagram refines one tile of the side-39 fifteen-tile drawing. For 34, a 20-tile diagram does the same. The two-tile enlargement preserves the sixfold vertex. [19-tile source diagram](https://github.com/carlohamalainen/triangle_dissections/blob/66c6871d2f0a7b8380c39c26a597a23f42232beb/dissections-sage/output-dissections-perfect/dissection19_i144757_r3_c2.pdf) · [20-tile source diagram](https://github.com/carlohamalainen/triangle_dissections/blob/66c6871d2f0a7b8380c39c26a597a23f42232beb/dissections-sage/output-dissections-perfect/dissection20_i483025_r4_c6.pdf)
+
+A nonseparated perfect dissection exists for every tile count of at least 30. The examples at 30, 31 and 32 each have disconnected edge segments on one lattice line. The 30-tile dissection inserts a 16-tile catalogue drawing into the side-39 fifteen-tile layout. A two-tile enlargement gives the 32-tile example. For all larger orders, the sixfold vertex supplies the nonseparation witness. [16-tile source diagram](https://github.com/carlohamalainen/triangle_dissections/blob/66c6871d2f0a7b8380c39c26a597a23f42232beb/dissections-sage/output-dissections-perfect/dissection16_i129387_r1_c3.pdf)
+
 ## Reproduce the check
 
 Install the Elan toolchain manager and run these commands from the directory containing `lakefile.toml`. The toolchain file selects Lean 4.33.1. Lake uses the dependency revisions recorded in `lake-manifest.json`. [Elan installation](https://lean-lang.org/install/)
@@ -42,6 +46,8 @@ The Python runner checks the entire local dependency graph with one Lean process
 - `ScaleWidthTables.lean`, `ScaleMomentCases.lean`, and `ScaleAxisTests.lean` check the possible widths and axis profiles at 23 and 24. `GeometricWidthTwentyFive.lean` gives the geometric lower bound of 25.
 - `PhysicalLatticeTable.lean` realizes certified lattice data as a Euclidean dissection on the same labeled tiles. `TriangleUniversalDenominatorGrowth.lean` and `TriangleRealDenominatorGrowth.lean` use the explicit families to bound the least denominator uniformly clearing every real dissection of a fixed size.
 - `NonseparatedTables.lean` checks the 31- and 36-tile layouts. `LatticeDissectionEdges.lean` and `NonseparatedPerfectDissections.lean` verify the two disjoint edge intervals and the shared Euclidean extreme point.
+- `SixfoldParityTables.lean` and `SixfoldParityBases.lean` certify both seed layouts. `SixfoldExtension.lean` and `SixfoldDissectionSpectrum.lean` prove existence at every order from 33 onwards.
+- `SmallDisconnectedTables.lean` verifies the 30- and 32-tile cases. `NonseparatedDissectionSpectrum.lean` combines the finite examples with the sixfold-vertex construction.
 - `CheckRealDissections.lean` audits the public results after importing the compiled modules.
 - `OMAStatements/S_oeis_a290653.lean` defines the Euclidean plane, equilateral triangles, and perfect dissections. Its definitions are copied verbatim from the statement credited to @Robertboy18. [Open Math Agents statement](https://github.com/lefttosolve2/open-math-agents/blob/ea6f6cb4815b5b61c8ccc8711af04b7a71e4fe8b/statements/oeis-a290653.lean)
 - `DissectionMinimum.lean` combines the lower bound and a construction attaining 15.

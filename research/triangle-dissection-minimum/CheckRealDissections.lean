@@ -1,3 +1,5 @@
+import NonseparatedDissectionSpectrum
+import SixfoldDissectionSpectrum
 import NonseparatedPerfectDissections
 import LatticeDissectionEdges
 import NonseparatedTables
@@ -108,3 +110,18 @@ import TileCountProgressions
 #print axioms NS.six_common_corners
 #print axioms NS.exists_perfect_disconnected_line
 #print axioms NS.exists_perfect_sixfold_vertex
+#print axioms TriLower.TwoTile.SixBoard.add_two
+#print axioms TriLower.TwoTile.SixBoard.add_even
+#print axioms TriLower.TwoTile.SixBoard.geometric
+#print axioms NS.certificate33
+#print axioms NS.certificate34
+#print axioms TriLower.TwoTile.sixfold_board_33
+#print axioms TriLower.TwoTile.sixfold_board_34
+#print axioms TriLower.TwoTile.sixfold_board_of_ge_thirty_three
+#print axioms TriLower.TwoTile.perfect_sixfold_dissection_of_ge_thirty_three
+#print axioms NS.certificate30
+#print axioms NS.certificate32
+#print axioms NS.disconnected_line30
+#print axioms NS.disconnected_line32
+#print axioms TriLower.HasNonseparatedPerfectDissection.perfect
+#print axioms TriLower.nonseparated_perfect_dissection_of_ge_thirty
