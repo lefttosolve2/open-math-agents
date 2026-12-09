@@ -14,15 +14,13 @@ theorem OMA.solution : OMA.R_oeis_a363381_R1.H1 := by
   · intro c hc
     simp only [Finset.mem_image, Finset.mem_range] at hc
     obtain ⟨i, hi, rfl⟩ := hc
-    simp only [board, Finset.product_eq_sprod, Finset.mem_image, Finset.mem_product,
-      Finset.mem_range]
-    exact ⟨(i, 0), ⟨hi, by omega⟩, rfl⟩
+    simp [board]
+    grind
   · intro j c hc
     simp only [copy, Motion.move, Finset.mem_image, Finset.mem_range] at hc
     obtain ⟨_, ⟨i, hi, rfl⟩, rfl⟩ := hc
-    simp only [board, Finset.product_eq_sprod, Finset.mem_image, Finset.mem_product,
-      Finset.mem_range]
-    exact ⟨(i, j.val), ⟨hi, j.isLt⟩, by simp⟩
+    simp [board]
+    grind
   · intro j j' hne
     rw [Finset.eq_empty_iff_forall_notMem]
     intro c hc
