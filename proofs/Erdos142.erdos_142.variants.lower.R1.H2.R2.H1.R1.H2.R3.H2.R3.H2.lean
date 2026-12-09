@@ -1,9 +1,7 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R1_H2_R2_H1_R1_H2_R3_H2_R3
 import Mathlib
-
 namespace OMA.S18
 open Finset
-
 theorem pars {p : ℕ} [Fact p.Prime] (G : ZMod p → ℝ) :
     ∑ r : ZMod p, ‖∑ x : ZMod p, (G x : ℂ) * ZMod.stdAddChar (x * r)‖ ^ 2
       = p * ∑ x : ZMod p, G x ^ 2 := by
@@ -43,7 +41,6 @@ theorem pars {p : ℕ} [Fact p.Prime] (G : ZMod p → ℝ) :
   simp only [← Complex.ofReal_pow, ← Complex.ofReal_sum, ← Complex.ofReal_natCast,
     ← Complex.ofReal_mul, Complex.ofReal_re] at this
   exact this
-
 theorem core {p : ℕ} [Fact p.Prime] (g : ZMod p → ℝ) (hg : ∀ x, |g x| ≤ 1) :
     ∃ r : ZMod p, ∑ a : ZMod p, ∑ x : ZMod p, ∑ b : ZMod p,
         g x * g (x + a) * (g (x + b) * g (x + b + a))
@@ -51,7 +48,6 @@ theorem core {p : ℕ} [Fact p.Prime] (g : ZMod p → ℝ) (hg : ∀ x, |g x| �
   set F : ZMod p → ℂ := fun r => ∑ x : ZMod p, (g x : ℂ) * ZMod.stdAddChar (x * r) with hF
   set A : ZMod p → ℝ := fun a => ∑ x : ZMod p, g x * g (x + a) with hA
   have hp : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
-  -- Fourier transform of A
   have hAF : ∀ r : ZMod p, ∑ a : ZMod p, (A a : ℂ) * ZMod.stdAddChar (a * r)
       = ((‖F r‖ ^ 2 : ℝ) : ℂ) := by
     intro r
@@ -99,11 +95,9 @@ theorem core {p : ℕ} [Fact p.Prime] (g : ZMod p → ℝ) (hg : ∀ x, |g x| �
     gcongr
   have h6 : (p : ℝ) * ∑ a : ZMod p, A a ^ 2 ≤ p * (p * ‖F r‖ ^ 2) := by nlinarith
   exact le_of_mul_le_mul_left h6 hp
-
 theorem expform {p : ℕ} [Fact p.Prime] (j : ZMod p) :
     Complex.exp (2 * Real.pi * Complex.I * ((j.val : ℕ) : ℂ) / (p : ℂ)) = ZMod.stdAddChar j := by
   rw [ZMod.stdAddChar_apply, ZMod.toCircle_apply]
-
 theorem core2 {p : ℕ} [Fact p.Prime] (g : ZMod p → ℝ) (hg : ∀ x, |g x| ≤ 1) :
     ∃ r : ZMod p, ∑ a : ZMod p, ∑ b : ZMod p, ∑ x : ZMod p,
         g x * g (x + a) * (g (x + b) * g (x + b + a))
@@ -114,12 +108,9 @@ theorem core2 {p : ℕ} [Fact p.Prime] (g : ZMod p → ℝ) (hg : ∀ x, |g x| �
   simp_rw [expform]
   refine le_trans (le_of_eq ?_) hr
   exact Finset.sum_congr rfl fun a _ => Finset.sum_comm
-
 theorem m1 {a b : ℝ} (ha : |a| ≤ 1) (hb : |b| ≤ 1) : |a * b| ≤ 1 := by
   rw [abs_mul]; exact mul_le_one₀ ha (abs_nonneg _) hb
-
 end OMA.S18
-
 theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R1_H2_R2_H1_R1_H2_R3_H2_R3.H2 := by
   intro p _ f hf g1 g2 g3 g4
   have hg : ∀ h₁ h₂ h₃ : ZMod p, ∀ x, |g3 h₁ h₂ h₃ x| ≤ 1 := by
