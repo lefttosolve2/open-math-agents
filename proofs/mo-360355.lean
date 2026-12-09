@@ -134,7 +134,7 @@ theorem cover (g : ({p} : Set (ProjectiveSpace 1)) → ({p} : Set (ProjectiveSpa
 
 end OMA.Aux360355
 
-theorem OMA.disproof : ¬ type_of% @OMA.S_mo_360355.main := by
+theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_360355.main) := by
   intro h
   have key := @h 1 2 le_rfl le_rfl OMA.Aux360355.f OMA.Aux360355.f_endo {OMA.Aux360355.p}
     OMA.Aux360355.irr_p OMA.Aux360355.inv_p ∅
