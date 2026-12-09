@@ -1,3 +1,4 @@
+import SixfoldIncidenceBound
 import ManySixfoldVertices
 import OneMarkedDissection
 import MarkedSixfoldSeed
@@ -153,3 +154,5 @@ import TileCountProgressions
 #print axioms TriLower.MarkedTable.add_cross
 #print axioms TriLower.many_sixfold_vertices
 #print axioms TriLower.many_sixfold_vertices_at_every_order
+#print axioms TriLower.sixfold_incidence_bound
+#print axioms TriLower.HasManySixfoldVertices.incidence_bound
