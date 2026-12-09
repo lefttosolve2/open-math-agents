@@ -1,89 +1,32 @@
 import OMAStatements.S_mo_495264
 import Mathlib
 
-namespace OMA.Aux495264
-
-open OMA.S_mo_495264
-
-lemma cyc_zero {A : Type} (mem : A → A → Prop) (a : A) : Cyc mem a 0 :=
-  ⟨fun _ => a, rfl, rfl, fun i hi => absurd hi (Nat.not_lt_zero i)⟩
-
-lemma cyc_add {A : Type} (mem : A → A → Prop) (a : A) (m n : ℕ)
-    (hm : Cyc mem a m) (hn : Cyc mem a n) : Cyc mem a (m + n) := by
-  obtain ⟨x, hx0, hxm, hx⟩ := hm
-  obtain ⟨y, hy0, hyn, hy⟩ := hn
-  refine ⟨fun i => if i < m then x i else y (i - m), ?_, ?_, ?_⟩
-  · by_cases h : 0 < m
-    · simp [h, hx0]
-    · simp [h, hy0]
-  · have h : ¬ (m + n < m) := by omega
-    simp [hyn]
-  · intro i hi
-    by_cases h1 : i + 1 < m
-    · have h2 : i < m := by omega
-      simp only [h1, h2, if_true]
-      exact hx i h2
-    · by_cases h2 : i < m
-      · have h3 : i + 1 = m := by omega
-        simp only [h1, h2, if_true, if_false]
-        have h4 : i + 1 - m = 0 := by omega
-        have h5 : y (i + 1 - m) = x (i + 1) := by rw [h4, hy0, h3, hxm]
-        rw [h5]
-        exact hx i h2
-      · simp only [h1, h2, if_false]
-        have h4 : i + 1 - m = (i - m) + 1 := by omega
-        rw [h4]
-        exact hy (i - m) (by omega)
-
-lemma cyc_mul {A : Type} (mem : A → A → Prop) (a : A) (p : ℕ) (hp : Cyc mem a p) :
-    ∀ k : ℕ, Cyc mem a (p * k) := by
-  intro k
-  induction k with
-  | zero => exact cyc_zero mem a
-  | succ k ih =>
-    rw [Nat.mul_succ]
-    exact cyc_add mem a _ _ ih hp
-
-end OMA.Aux495264
+open OMA.S_mo_495264 in
+lemma cy {A : Type} {m : A → A → Prop} {a : A} {p : ℕ} (h : Cyc m a p) (k : ℕ) :
+    Cyc m a (p * k) := by
+  obtain ⟨x, h0, hp, h⟩ := h
+  refine ⟨fun i => x (i % p), by simp [h0], by simp [h0], fun i hi => ?_⟩
+  have hp0 : p ≠ 0 := by rintro rfl; simp at hi
+  have := Nat.mod_lt i (Nat.pos_of_ne_zero hp0)
+  show m (x (i % p)) (x ((i + 1) % p))
+  rcases Nat.lt_or_ge (i % p + 1) p with h1 | h1
+  · rw [← Nat.mod_add_mod, Nat.mod_eq_of_lt h1]
+    exact h _ (by omega)
+  · obtain hh : i % p + 1 = p := by omega
+    have := h (i % p) (by omega)
+    rw [← Nat.mod_add_mod, hh, Nat.mod_self, h0]
+    rwa [hh, hp] at this
 
 theorem OMA.solution : type_of% @OMA.S_mo_495264.main := by
-  intro A mem
-  constructor
-  · intro h a b
-    exact h mem (fun c _ => OMA.Aux495264.cyc_zero mem c) a b (fun y => Iff.rfl) (fun y => Iff.rfl)
-  · intro _ h a b hp hq
-    obtain ⟨p, hp1, hp⟩ := hp
-    obtain ⟨q, hq1, hq⟩ := hq
-    have hn : 1 ≤ p * q := Nat.mul_pos hp1 hq1
-    refine h (p * q) hn
-      (fun y z => ((z = a ∨ z = b) ∧ mem y z) ∨ ((z ≠ a ∧ z ≠ b) ∧ ¬ mem y z)) ?_ a b ?_ ?_
-    · intro c hc
-      by_cases h1 : c = a
-      · rw [h1]
-        exact OMA.Aux495264.cyc_mul mem a p hp q
-      · by_cases h2 : c = b
-        · rw [h2, Nat.mul_comm]
-          exact OMA.Aux495264.cyc_mul mem b q hq p
-        · exfalso
-          have h3 := hc a
-          by_cases h4 : mem a c
-          · rcases h3.mp h4 with ⟨h5, _⟩ | ⟨_, h5⟩
-            · rcases h5 with h5 | h5
-              · exact h1 h5
-              · exact h2 h5
-            · exact h5 h4
-          · exact h4 (h3.mpr (Or.inr ⟨⟨h1, h2⟩, h4⟩))
-    · intro y
-      constructor
-      · intro hm
-        exact Or.inl ⟨Or.inl rfl, hm⟩
-      · rintro (⟨_, hm⟩ | ⟨⟨h1, _⟩, _⟩)
-        · exact hm
-        · exact absurd rfl h1
-    · intro y
-      constructor
-      · intro hm
-        exact Or.inl ⟨Or.inr rfl, hm⟩
-      · rintro (⟨_, hm⟩ | ⟨⟨_, h1⟩, _⟩)
-        · exact hm
-        · exact absurd rfl h1
+  intro A m
+  refine ⟨fun h a b => h m (fun c _ => ⟨fun _ => c, rfl, rfl, by simp⟩) a b (fun _ => Iff.rfl)
+    fun _ => Iff.rfl,
+    fun _ h a b ⟨p, hp, ha⟩ ⟨q, hq, hb⟩ => h (p * q) (Nat.mul_pos hp hq)
+      (fun y z => ((z = a ∨ z = b) ∧ m y z) ∨ ((z ≠ a ∧ z ≠ b) ∧ ¬ m y z)) (fun c hc => ?_) a b
+      (fun y => by simp) fun y => by simp⟩
+  obtain rfl | h1 := eq_or_ne c a
+  · exact cy ha q
+  obtain rfl | h2 := eq_or_ne c b
+  · rw [Nat.mul_comm]; exact cy hb p
+  have := hc a
+  simp [h1, h2] at this
