@@ -31,19 +31,19 @@ theorem negative_support_large_binary_layer
   exact FermatFibonacciRank.no_division_at_third vals (rank.2.1.trans (Nat.fib_dvd _ _ div3))
 
 /-- In the extremal 27-pair family a large fourth-power index forces both a
-multiple of 8192 in the binary exponent and a stronger congruence on the prime. -/
+multiple of 1048576 in the binary exponent and a stronger congruence on the prime. -/
 theorem actual_large_binary_layer
     (two : 2∈n.primeFactors) (sixteen : 16∣n.factorization 2)
     (binary : BinaryWitness S (n.factorization 2)) (active : l∈activeIndexPrimes (J.lcm id))
     (large : 63472<l) (four : 4≤(J.lcm id).factorization l)
     (budget : (∏ z∈S,(1+5/(z:ℚ)))≤5001/5000) :
-    13 ≤ (n.factorization 2).factorization 2 ∧ 8192 ∣ n.factorization 2 ∧ 32768 ∣ l-1 := by
-  have power := C.actual_binary_exponent_dvd_8192 two sixteen binary active large four budget
+    20 ≤ (n.factorization 2).factorization 2 ∧ 1048576 ∣ n.factorization 2 ∧ 4194304 ∣ l-1 := by
+  have power := C.actual_binary_exponent_dvd_1048576 two sixteen binary active large four budget
   have pos := Nat.prime_two.factorization_pos_of_dvd C.positive.ne' (Nat.dvd_of_mem_primeFactors two)
   have bottom := (Nat.prime_two.pow_dvd_iff_le_factorization pos.ne').mp
-    (show 2^13 ∣ n.factorization 2 from power)
+    (show 2^20 ∣ n.factorization 2 from power)
   have row := (C.actual_binary_exception sixteen binary active large four).1
   have lp := Nat.prime_of_mem_primeFactors (Finset.mem_filter.mp active).1
-  exact ⟨bottom,power,FermatRowRecipients.strengthened_two_power lp (by omega) (by decide : 2≤13) power row⟩
+  exact ⟨bottom,power,FermatRowRecipients.strengthened_two_power lp (by omega) (by decide : 2≤20) power row⟩
 
 end FibonacciPairReservations.MaxPairFamily

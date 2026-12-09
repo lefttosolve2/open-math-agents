@@ -5,14 +5,15 @@ import Research.FermatBinaryRestrictions
 
 When a prime outside all repeated slots divides the binary row it must be
 simple. Its successor divides the product of the unitary rows, forcing new
-prime divisors into the candidate. In each of the three small Fermat layers
-left by the reciprocal budget, this propagation reaches a second row that
-would pay for an already fully supplied prime. No hypothesis on negative
-Fibonacci index directions enters this argument.
+prime divisors into the candidate. A second payment to a prime of valuation
+one rules out each of the three surviving small Fermat layers. Further
+simple chains and incompatible inert divisors extend the exclusion through
+layer nineteen, for every set of Fibonacci index directions.
 
 The initial factors are from the classical Fermat number factorizations.
 See [Brent on the factors through the eighth layer](https://maths-people.anu.edu.au/~brent/pd/rpb066a.pdf)
-and [Brent on the tenth layer](https://maths-people.anu.edu.au/~brent/pd/rpb161tr.pdf).
+[Brent on the tenth layer](https://maths-people.anu.edu.au/~brent/pd/rpb161tr.pdf),
+and [the Fermat Search factor catalogue](https://www.fermatsearch.org/factors/composite.php).
 The primalities, successor divisibilities, and Fibonacci gaps below are checked in Lean.
 -/
 
@@ -237,5 +238,284 @@ theorem actual_binary_exponent_dvd_8192 (two : 2∈n.primeFactors) (sixteen : 16
       (by decide +kernel) (by decide +kernel)
     exact conflict m0 v0 (by decide : Nat.Prime 5) (by decide) C.five (by decide : Nat.Prime 19) C.nineteen
       (by decide +kernel) (by decide) (by decide)
+
+omit C in
+private theorem prime5227 : Nat.Prime 5227 := by norm_num1
+
+omit C in
+private theorem prime5613799 : Nat.Prime 5613799 :=
+  PocklingtonBlocks.pk 5613799 2 23 [(5227,1)]
+    ⟨prime5227,trivial⟩ (by decide +kernel)
+
+omit C in
+private theorem prime6269 : Nat.Prime 6269 := by norm_num1
+
+omit C in
+private theorem prime50153 : Nat.Prime 50153 :=
+  PocklingtonBlocks.pk 50153 2 16 [(6269,1)]
+    ⟨prime6269,trivial⟩ (by decide +kernel)
+
+omit C in
+private theorem prime643620696810643 : Nat.Prime 643620696810643 :=
+  PocklingtonBlocks.pk 643620696810643 2 50 [(5613799,1), (50153,1)]
+    ⟨prime5613799, prime50153,trivial⟩ (by decide +kernel)
+
+omit C in
+private theorem prime8717008205877092841673 : Nat.Prime 8717008205877092841673 :=
+  PocklingtonBlocks.pk 8717008205877092841673 2 73 [(643620696810643,1)]
+    ⟨prime643620696810643,trivial⟩ (by decide +kernel)
+
+omit C in
+private theorem prime1103 : Nat.Prime 1103 := by norm_num1
+
+omit C in
+private theorem prime518411 : Nat.Prime 518411 :=
+  PocklingtonBlocks.pk 518411 2 19 [(1103,1)]
+    ⟨prime1103,trivial⟩ (by decide +kernel)
+
+omit C in
+private theorem prime2937316727 : Nat.Prime 2937316727 :=
+  PocklingtonBlocks.pk 2937316727 2 32 [(518411,1)]
+    ⟨prime518411,trivial⟩ (by decide +kernel)
+
+omit C in
+private theorem prime761145015334071629 : Nat.Prime 761145015334071629 :=
+  PocklingtonBlocks.pk 761145015334071629 2 60 [(2937316727,1)]
+    ⟨prime2937316727,trivial⟩ (by decide +kernel)
+
+omit C in
+private theorem prime116928085873074369829035993834596371340386703423373313 : Nat.Prime 116928085873074369829035993834596371340386703423373313 :=
+  PocklingtonBlocks.pk 116928085873074369829035993834596371340386703423373313 3 177 [(8717008205877092841673,1), (761145015334071629,1)]
+    ⟨prime8717008205877092841673, prime761145015334071629,trivial⟩ (by decide +kernel)
+
+omit C in
+private theorem prime401 : Nat.Prime 401 := by norm_num1
+
+omit C in
+private theorem prime31 : Nat.Prime 31 := by norm_num1
+
+omit C in
+private theorem prime845309 : Nat.Prime 845309 :=
+  PocklingtonBlocks.pk 845309 2 20 [(401,1), (31,1)]
+    ⟨prime401, prime31,trivial⟩ (by decide +kernel)
+
+omit C in
+private theorem prime9661881871 : Nat.Prime 9661881871 :=
+  PocklingtonBlocks.pk 9661881871 2 34 [(845309,1)]
+    ⟨prime845309,trivial⟩ (by decide +kernel)
+
+omit C in
+private theorem prime1571 : Nat.Prime 1571 := by norm_num1
+
+omit C in
+private theorem prime1715533 : Nat.Prime 1715533 :=
+  PocklingtonBlocks.pk 1715533 2 21 [(1571,1)]
+    ⟨prime1571,trivial⟩ (by decide +kernel)
+
+omit C in
+private theorem prime603867617 : Nat.Prime 603867617 :=
+  PocklingtonBlocks.pk 603867617 2 30 [(1715533,1)]
+    ⟨prime1715533,trivial⟩ (by decide +kernel)
+
+omit C in
+private theorem prime1214251009 : Nat.Prime 1214251009 :=
+  PocklingtonBlocks.pk 1214251009 7 31 [(2,21)]
+    ⟨prime2,trivial⟩ (by decide +kernel)
+
+omit C in
+private theorem prime825753601 : Nat.Prime 825753601 :=
+  PocklingtonBlocks.pk 825753601 11 30 [(2,19)]
+    ⟨prime2,trivial⟩ (by decide +kernel)
+
+omit C in
+private theorem prime113 : Nat.Prime 113 := by norm_num1
+
+omit C in
+private theorem prime449 : Nat.Prime 449 := by norm_num1
+
+omit C in
+private theorem prime2821517 : Nat.Prime 2821517 :=
+  PocklingtonBlocks.pk 2821517 2 22 [(1571,1), (449,1)]
+    ⟨prime1571, prime449,trivial⟩ (by decide +kernel)
+
+omit C in
+private theorem prime31065037602817 : Nat.Prime 31065037602817 :=
+  PocklingtonBlocks.pk 31065037602817 5 45 [(2821517,1), (2,19)]
+    ⟨prime2821517, prime2,trivial⟩ (by decide +kernel)
+
+omit C in
+private theorem prime67 : Nat.Prime 67 := by norm_num1
+
+omit C in
+private theorem prime17 : Nat.Prime 17 := by norm_num1
+
+
+/-- An integer in a gap between successive Fibonacci numbers is forced simple
+when its size excludes both bounded donors and its residue excludes the exception. -/
+structure SimpleNode (p : ℕ) : Prop where
+  prime : p.Prime
+  large : 2 < p
+  location : p < 41249 ∨ 63472 < p
+  residue : p%960 ∉ ({257,449,833} : Finset ℕ)
+  gap : ∃ k : ℕ, Nat.fastFib k < p ∧ p < Nat.fastFib (k+1)
+
+/-- A chain ending in a second payment to 3 or 5. Each step forces the
+next prime to occur in the candidate's unitary product. -/
+inductive SimpleObstruction : ℕ → Prop where
+  | three {p : ℕ} (node : SimpleNode p) (different : p≠5) (divides : 3∣p+1) : SimpleObstruction p
+  | five {p : ℕ} (node : SimpleNode p) (different : p≠19) (divides : 5∣p+1) : SimpleObstruction p
+  | step {p q : ℕ} (node : SimpleNode p) (divides : q∣p+1)
+      (tail : SimpleObstruction q) : SimpleObstruction p
+
+omit C in
+private theorem obstruction_node {p : ℕ} (h : SimpleObstruction p) : SimpleNode p := by
+  cases h with
+  | three node _ _ => exact node
+  | five node _ _ => exact node
+  | step node _ _ => exact node
+
+/-- A finite obstruction chain rules its initial prime out of the entire candidate. -/
+theorem simple_obstruction_not_mem {p : ℕ} (h : SimpleObstruction p)
+    (active : l∈activeIndexPrimes (J.lcm id)) (large : 63472<l) (four : 4≤(J.lcm id).factorization l)
+    (res : l%960 ∈ ({257,449,833} : Finset ℕ)) : p∉n.primeFactors := by
+  have simple {b : ℕ} (node : SimpleNode b) (mem : b∈n.primeFactors) : n.factorization b=1 := by
+    obtain ⟨k,lower,upper⟩ := node.gap
+    exact C.forced_simple active large four mem node.large node.location
+      (fun e => node.residue (e ▸ res)) lower upper
+  have terminal {p b r : ℕ} (node : SimpleNode p) (inN : p∈n.primeFactors) (diff : p≠b)
+      (pp : r.Prime) (big : 2<r) (pay : n.factorization r=1)
+      (bp : b.Prime) (bs : n.factorization b=1) (left : r∣p+1) (right : r∣b+1) : False := by
+    have bm : b∈n.primeFactors := Nat.mem_primeFactors.mpr
+      ⟨bp,Nat.dvd_of_factorization_pos (by omega),C.positive.ne'⟩
+    exact diff (simple_row_unique C.positive pp big pay C.balance inN bm
+      (by simpa [simple node inN] using left) (by simpa [bs] using right))
+  induction h with
+  | three node diff d =>
+    intro mem
+    exact terminal node mem diff (by decide : Nat.Prime 3) (by decide) C.three
+      (by decide : Nat.Prime 5) C.five d (by decide)
+  | five node diff d =>
+    intro mem
+    exact terminal node mem diff (by decide : Nat.Prime 5) (by decide) C.five
+      (by decide : Nat.Prime 19) C.nineteen d (by decide)
+  | step node d tail ih =>
+    intro mem
+    exact ih (C.paid_mem mem (obstruction_node tail).prime (obstruction_node tail).large
+      (by simpa [simple node mem] using d))
+
+omit C in
+private theorem incompatible_divisors {m l a b : ℕ} (unique : FermatBinaryCore.UniqueNegative m l)
+    (da : a∣m) (db : b∣m) (ma : a%3=2) (mb : b%3=2) (cop : a.Coprime b) : False := by
+  obtain ⟨p,pp,pd,pm⟩ := FermatBinaryCore.exists_negative_factor ma
+  obtain ⟨q,qp,qd,qm⟩ := FermatBinaryCore.exists_negative_factor mb
+  have eq := (unique p pp (pd.trans da) pm).trans (unique q qp (qd.trans db) qm).symm
+  subst q
+  exact pp.not_dvd_one (cop ▸ Nat.dvd_gcd pd qd)
+
+omit C in
+private theorem node603867617 : SimpleNode 603867617 :=
+  ⟨prime603867617,by decide,by decide,by decide,⟨43,by decide +kernel,by decide +kernel⟩⟩
+
+omit C in
+private theorem node9661881871 : SimpleNode 9661881871 :=
+  ⟨prime9661881871,by decide,by decide,by decide,⟨49,by decide +kernel,by decide +kernel⟩⟩
+
+omit C in
+private theorem node116928085873074369829035993834596371340386703423373313 : SimpleNode 116928085873074369829035993834596371340386703423373313 :=
+  ⟨prime116928085873074369829035993834596371340386703423373313,by decide,by decide,by decide,⟨255,by decide +kernel,by decide +kernel⟩⟩
+
+omit C in
+private theorem block603867617 : SimpleObstruction 603867617 :=
+  .three node603867617 (by decide) (by decide)
+
+omit C in
+private theorem block9661881871 : SimpleObstruction 9661881871 :=
+  .step node9661881871 (by decide +kernel) block603867617
+
+omit C in
+private theorem block116928085873074369829035993834596371340386703423373313 : SimpleObstruction 116928085873074369829035993834596371340386703423373313 :=
+  .step node116928085873074369829035993834596371340386703423373313 (by decide +kernel) block9661881871
+
+omit C in
+private theorem node1214251009 : SimpleNode 1214251009 :=
+  ⟨prime1214251009,by decide,by decide,by decide,⟨45,by decide +kernel,by decide +kernel⟩⟩
+
+omit C in
+private theorem block1214251009 : SimpleObstruction 1214251009 :=
+  .five node1214251009 (by decide) (by decide)
+
+omit C in
+private theorem node113 : SimpleNode 113 :=
+  ⟨prime113,by decide,by decide,by decide,⟨11,by decide +kernel,by decide +kernel⟩⟩
+
+omit C in
+private theorem node825753601 : SimpleNode 825753601 :=
+  ⟨prime825753601,by decide,by decide,by decide,⟨44,by decide +kernel,by decide +kernel⟩⟩
+
+omit C in
+private theorem block113 : SimpleObstruction 113 :=
+  .three node113 (by decide) (by decide)
+
+omit C in
+private theorem block825753601 : SimpleObstruction 825753601 :=
+  .step node825753601 (by decide +kernel) block113
+
+omit C in
+private theorem node17 : SimpleNode 17 :=
+  ⟨prime17,by decide,by decide,by decide,⟨7,by decide +kernel,by decide +kernel⟩⟩
+
+omit C in
+private theorem node67 : SimpleNode 67 :=
+  ⟨prime67,by decide,by decide,by decide,⟨10,by decide +kernel,by decide +kernel⟩⟩
+
+omit C in
+private theorem node31065037602817 : SimpleNode 31065037602817 :=
+  ⟨prime31065037602817,by decide,by decide,by decide,⟨66,by decide +kernel,by decide +kernel⟩⟩
+
+omit C in
+private theorem block17 : SimpleObstruction 17 :=
+  .three node17 (by decide) (by decide)
+
+omit C in
+private theorem block67 : SimpleObstruction 67 :=
+  .step node67 (by decide +kernel) block17
+
+omit C in
+private theorem block31065037602817 : SimpleObstruction 31065037602817 :=
+  .step node31065037602817 (by decide +kernel) block67
+
+/-- All levels through nineteen are impossible even when every Fibonacci index
+direction is positive. -/
+theorem actual_binary_exponent_dvd_1048576 (two : 2∈n.primeFactors) (sixteen : 16∣n.factorization 2)
+    (binary : BinaryWitness S (n.factorization 2)) (active : l∈activeIndexPrimes (J.lcm id))
+    (large : 63472<l) (four : 4≤(J.lcm id).factorization l)
+    (budget : (∏ z∈S,(1+5/(z:ℚ)))≤5001/5000) : 1048576∣n.factorization 2 := by
+  let a := n.factorization 2
+  let s := a.factorization 2
+  have pos : 0<a := Nat.prime_two.factorization_pos_of_dvd C.positive.ne' (Nat.dvd_of_mem_primeFactors two)
+  have lo : 13 ≤ s := (Nat.prime_two.pow_dvd_iff_le_factorization pos.ne').mp
+    (C.actual_binary_exponent_dvd_8192 two sixteen binary active large four budget)
+  change 2^20 ∣ a
+  apply (Nat.prime_two.pow_dvd_iff_le_factorization pos.ne').mpr
+  change 20 ≤ s
+  by_contra! hi
+  have unique : FermatBinaryCore.UniqueNegative (Nat.fermatNumber s) l :=
+    (C.actual_fermat_core two sixteen active large four).2.2.2.2.2.2
+  have res := (C.actual_binary_exception sixteen binary active large four).2.2.2.2.2
+  have exclude {p : ℕ} (blocked : SimpleObstruction p) (div : p∣Nat.fermatNumber s) : False :=
+    C.simple_obstruction_not_mem blocked active large four res
+      (C.paid_mem two (obstruction_node blocked).prime (obstruction_node blocked).large
+        (div.trans (canonical_fermat_dvd pos)))
+  interval_cases s
+  · exact incompatible_divisors (a:=2710954639361) (b:=2663848877152141313) unique (by decide +kernel)
+      (by decide +kernel) (by decide) (by decide) (by decide +kernel)
+  · exact exclude block116928085873074369829035993834596371340386703423373313 (by decide +kernel)
+  · exact exclude block1214251009 (by decide +kernel)
+  · exact exclude block825753601 (by decide +kernel)
+  · exact exclude block31065037602817 (by decide +kernel)
+  · exact incompatible_divisors (a:=13631489) (b:=81274690703860512587777) unique (by decide +kernel)
+      (by decide +kernel) (by decide) (by decide) (by decide +kernel)
+  · exact incompatible_divisors (a:=70525124609) (b:=37590055514133754286524446080499713) unique (by decide +kernel)
+      (by decide +kernel) (by decide) (by decide) (by decide +kernel)
 
 end FibonacciPairReservations.MaxPairFamily
