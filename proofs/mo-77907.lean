@@ -3,34 +3,49 @@ import OMAStatements.S_mo_77907
 namespace OMA.S_mo_77907
 open Finset
 
-theorem le_cN {V C : Type*} [Fintype V] (f : V → V → C) (c : C) (S : Finset V)
+lemma le_cN {V C : Type*} [Fintype V] (f : V → V → C) (c : C) (S : Finset V)
     (h : Mono f c S) : S.card ≤ cliqueNumber f c := by
   classical
   unfold cliqueNumber
-  convert Finset.le_sup (f := Finset.card) (Finset.mem_filter.2 ⟨Finset.mem_univ S, h⟩)
+  convert le_sup (f := Finset.card) (mem_filter.2 ⟨mem_univ S, h⟩)
 
-theorem cN_le {V C : Type*} [Fintype V] (f : V → V → C) (c : C) (n : ℕ)
+lemma cN_le {V C : Type*} [Fintype V] (f : V → V → C) (c : C) (n : ℕ)
     (h : ∀ S, Mono f c S → S.card ≤ n) : cliqueNumber f c ≤ n := by
   classical
   unfold cliqueNumber
   apply Finset.sup_le
   intro S hS
-  exact h S (Finset.mem_filter.1 hS).2
+  exact h S (mem_filter.1 hS).2
 
-theorem cN_ex {V C : Type*} [Fintype V] (f : V → V → C) (c : C) :
+lemma cN_ex {V C : Type*} [Fintype V] (f : V → V → C) (c : C) :
     ∃ S, Mono f c S ∧ S.card = cliqueNumber f c := by
   classical
-  have hne : ((Finset.univ : Finset (Finset V)).filter (Mono f c)).Nonempty :=
-    ⟨∅, Finset.mem_filter.2 ⟨Finset.mem_univ _, fun x hx => by simp at hx⟩⟩
-  obtain ⟨S, hS, he⟩ := Finset.exists_mem_eq_sup _ hne Finset.card
-  refine ⟨S, (Finset.mem_filter.1 hS).2, ?_⟩
-  apply le_antisymm (le_cN f c S (Finset.mem_filter.1 hS).2)
+  have hne : ((univ : Finset (Finset V)).filter (Mono f c)).Nonempty :=
+    ⟨∅, mem_filter.2 ⟨mem_univ _, fun x hx => by simp at hx⟩⟩
+  obtain ⟨S, hS, he⟩ := exists_mem_eq_sup _ hne Finset.card
+  refine ⟨S, (mem_filter.1 hS).2, ?_⟩
+  apply le_antisymm (le_cN f c S (mem_filter.1 hS).2)
   apply cN_le
   intro T hT
   rw [← he]
-  exact Finset.le_sup (f := Finset.card) (Finset.mem_filter.2 ⟨Finset.mem_univ T, hT⟩)
+  exact le_sup (f := Finset.card) (mem_filter.2 ⟨mem_univ T, hT⟩)
 
-theorem two_bound {V : Type*} [DecidableEq V] (red : V → V → Prop) [DecidableRel red]
+lemma addv {V : Type*} [DecidableEq V] (P : V → V → Prop) [DecidableRel P]
+    (hs : ∀ x y, P x y → P y x) {T : Finset V} {v : V} (hv : v ∈ T) {a : ℕ}
+    (h : ∀ S ⊆ T, PairwiseOn P S → S.card ≤ a + 1) (S : Finset V)
+    (hS : S ⊆ T.filter (fun u => u ≠ v ∧ P v u)) (hp : PairwiseOn P S) : S.card ≤ a := by
+  have hvS : v ∉ S := fun h => by simpa using hS h
+  have := h (insert v S) (insert_subset hv (hS.trans (filter_subset _ _))) (by
+    intro x hx y hy hxy
+    rcases mem_insert.1 hx with rfl | hx' <;> rcases mem_insert.1 hy with rfl | hy'
+    · exact absurd rfl hxy
+    · exact (mem_filter.1 (hS hy')).2.2
+    · exact hs _ _ (mem_filter.1 (hS hx')).2.2
+    · exact hp _ hx' _ hy' hxy)
+  rw [card_insert_of_notMem hvS] at this
+  omega
+
+lemma two_bound {V : Type*} [DecidableEq V] (red : V → V → Prop) [DecidableRel red]
     (hs : ∀ x y, red x y → red y x) :
     ∀ a b (T : Finset V),
       (∀ S ⊆ T, PairwiseOn red S → S.card ≤ a) →
@@ -39,76 +54,30 @@ theorem two_bound {V : Type*} [DecidableEq V] (red : V → V → Prop) [Decidabl
   induction a, b using two.induct with
   | case1 b =>
     intro T ha _
-    rcases T.eq_empty_or_nonempty with h | ⟨v, hv⟩
-    · simp [h]
-    · have := ha {v} (by simpa using hv) (fun x hx y hy hxy => by simp_all)
-      simp at this
+    rcases T.eq_empty_or_nonempty with rfl | ⟨v, hv⟩
+    · simp
+    · simpa using ha {v} (by simpa using hv) (fun x hx y hy hxy => by simp_all)
   | case2 a =>
     intro T _ hb
-    rcases T.eq_empty_or_nonempty with h | ⟨v, hv⟩
-    · simp [h]
-    · have := hb {v} (by simpa using hv) (fun x hx y hy hxy => by simp_all)
-      simp at this
+    rcases T.eq_empty_or_nonempty with rfl | ⟨v, hv⟩
+    · simp
+    · simpa using hb {v} (by simpa using hv) (fun x hx y hy hxy => by simp_all)
   | case3 a b ih1 ih2 =>
     intro T ha hb
-    rcases T.eq_empty_or_nonempty with h | ⟨v, hv⟩
-    · simp [h]
-    set R := T.filter (fun u => u ≠ v ∧ red v u)
-    set B := T.filter (fun u => u ≠ v ∧ ¬ red v u)
-    have hcov : T ⊆ insert v (R ∪ B) := by
-      intro u hu
-      by_cases huv : u = v
-      · simp [huv]
-      · by_cases hr : red v u
-        · simp [R, hu, huv, hr]
-        · simp [B, hu, huv, hr]
-    have hR : R.card ≤ two a (b+1) := by
-      apply ih1
-      · intro S hS hp
-        have hvS : v ∉ S := fun h => by simpa [R] using hS h
-        have := ha (insert v S) (by
-          intro x hx
-          rcases Finset.mem_insert.1 hx with rfl | hx
-          · exact hv
-          · exact (Finset.mem_filter.1 (hS hx)).1) (by
-          intro x hx y hy hxy
-          rcases Finset.mem_insert.1 hx with hx | hx <;>
-          rcases Finset.mem_insert.1 hy with hy | hy
-          · exact absurd (hx.trans hy.symm) hxy
-          · rw [hx]; exact (Finset.mem_filter.1 (hS hy)).2.2
-          · rw [hy]; exact hs _ _ (Finset.mem_filter.1 (hS hx)).2.2
-          · exact hp x hx y hy hxy)
-        rw [Finset.card_insert_of_notMem hvS] at this
-        omega
-      · intro S hS hp
-        exact hb S (hS.trans (Finset.filter_subset _ _)) hp
-    have hB : B.card ≤ two (a+1) b := by
-      apply ih2
-      · intro S hS hp
-        exact ha S (hS.trans (Finset.filter_subset _ _)) hp
-      · intro S hS hp
-        have hvS : v ∉ S := fun h => by simpa [B] using hS h
-        have := hb (insert v S) (by
-          intro x hx
-          rcases Finset.mem_insert.1 hx with rfl | hx
-          · exact hv
-          · exact (Finset.mem_filter.1 (hS hx)).1) (by
-          intro x hx y hy hxy
-          rcases Finset.mem_insert.1 hx with hx | hx <;>
-          rcases Finset.mem_insert.1 hy with hy | hy
-          · exact absurd (hx.trans hy.symm) hxy
-          · rw [hx]; exact (Finset.mem_filter.1 (hS hy)).2.2
-          · rw [hy]; exact fun h => (Finset.mem_filter.1 (hS hx)).2.2 (hs _ _ h)
-          · exact hp x hx y hy hxy)
-        rw [Finset.card_insert_of_notMem hvS] at this
-        omega
-    have := Finset.card_le_card hcov
-    have h2 := Finset.card_insert_le v (R ∪ B)
-    have h3 := Finset.card_union_le R B
+    rcases T.eq_empty_or_nonempty with rfl | ⟨v, hv⟩
+    · simp
+    have hR := ih1 (T.filter (fun u => u ≠ v ∧ red v u)) (addv red hs hv ha)
+      fun S hS => hb S (hS.trans (filter_subset _ _))
+    have hB := ih2 (T.filter (fun u => u ≠ v ∧ ¬ red v u)) (fun S hS => ha S (hS.trans (filter_subset _ _)))
+      (addv (fun x y => ¬ red x y) (fun x y h h' => h (hs _ _ h')) hv hb)
+    have := (card_le_card (show T ⊆ insert v (T.filter (fun u => u ≠ v ∧ red v u) ∪
+        T.filter (fun u => u ≠ v ∧ ¬ red v u)) from fun u hu => by
+      by_cases huv : u = v <;> by_cases hr : red v u <;> simp [hu, huv, hr])).trans (card_insert_le _ _)
+    have := card_union_le (T.filter (fun u => u ≠ v ∧ red v u)) (T.filter (fun u => u ≠ v ∧ ¬ red v u))
     rw [two]
     omega
 
-theorem bucket_bound {V C : Type*} [DecidableEq V] [DecidableEq C] (f : V → V → C)
+lemma bucket_bound {V C : Type*} [DecidableEq V] [DecidableEq C] (f : V → V → C)
     (hf : ∀ x y, f x y = f y x) (s : ℕ) (hs : ∀ c T, Mono f c T → T.card ≤ s) :
     ∀ q (Q : Finset C) (T : Finset V), Q.card = q →
       PairwiseOn (fun x y => f x y ∈ Q) T → T.card ≤ bucketBound q s := by
@@ -116,65 +85,65 @@ theorem bucket_bound {V C : Type*} [DecidableEq V] [DecidableEq C] (f : V → V 
   induction q with
   | zero =>
     intro Q T hQ hT
-    rw [Finset.card_eq_zero] at hQ
+    rw [card_eq_zero] at hQ
     subst hQ
     show T.card ≤ 1
-    rw [Finset.card_le_one]
+    rw [card_le_one]
     intro x hx y hy
     by_contra h
     simpa using hT x hx y hy h
   | succ q ih =>
     intro Q T hQ hT
-    obtain ⟨c, hc⟩ : Q.Nonempty := by rw [← Finset.card_pos]; omega
+    obtain ⟨c, hc⟩ : Q.Nonempty := by rw [← card_pos]; omega
     show T.card ≤ two s (bucketBound q s)
     apply two_bound (fun x y => f x y = c) (fun x y h => by rw [hf]; exact h)
     · intro S _ hp
       exact hs c S hp
     · intro S hS hp
-      apply ih (Q.erase c) S (by rw [Finset.card_erase_of_mem hc]; omega)
+      apply ih (Q.erase c) S (by rw [card_erase_of_mem hc]; omega)
       intro x hx y hy hxy
-      exact Finset.mem_erase.2 ⟨hp x hx y hy hxy, hT x (hS hx) y (hS hy) hxy⟩
+      exact mem_erase.2 ⟨hp x hx y hy hxy, hT x (hS hx) y (hS hy) hxy⟩
 
-theorem base_tri : ∀ x y z : Fin 16, x ≠ y → x ≠ z → y ≠ z →
+lemma base_tri : ∀ x y z : Fin 16, x ≠ y → x ≠ z → y ≠ z →
     ¬ (base x y = base x z ∧ base x y = base y z) := by decide
 
-theorem base_mono : ∀ c T, Mono base c T → T.card ≤ 2 := by
+lemma base_mono : ∀ c T, Mono base c T → T.card ≤ 2 := by
   intro c T hT
   by_contra hlt
   rw [not_le] at hlt
-  obtain ⟨x, hx, y, hy, z, hz, hxy, hxz, hyz⟩ := Finset.two_lt_card.1 hlt
+  obtain ⟨x, hx, y, hy, z, hz, hxy, hxz, hyz⟩ := two_lt_card.1 hlt
   exact base_tri x y z hxy hxz hyz
     ⟨(hT x hx y hy hxy).trans (hT x hx z hz hxz).symm,
      (hT x hx y hy hxy).trans (hT y hy z hz hyz).symm⟩
 
-theorem base_symm : ∀ x y : Fin 16, base x y = base y x := by decide
+lemma base_symm : ∀ x y : Fin 16, base x y = base y x := by decide
 
-theorem cN_prod {V W C : Type*} [Fintype V] [Fintype W] [DecidableEq V]
+lemma cN_prod {V W C : Type*} [Fintype V] [Fintype W] [DecidableEq V]
     (f : V → V → C) (g : W → W → C) (c : C) :
     cliqueNumber (productColor f g) c = cliqueNumber f c * cliqueNumber g c := by
   classical
   apply le_antisymm
   · apply cN_le
     intro T hT
-    have h1 := Finset.card_le_mul_card_image T (cliqueNumber g c) (f := Prod.fst) (by
+    have h1 := card_le_mul_card_image T (cliqueNumber g c) (f := Prod.fst) (by
       intro a _
-      rw [← Finset.card_image_of_injOn (f := Prod.snd)]
+      rw [← card_image_of_injOn (f := Prod.snd)]
       · apply le_cN
         intro x hx y hy hxy
-        obtain ⟨p, hp, rfl⟩ := Finset.mem_image.1 hx
-        obtain ⟨q, hq, rfl⟩ := Finset.mem_image.1 hy
-        rw [Finset.mem_filter] at hp hq
+        obtain ⟨p, hp, rfl⟩ := mem_image.1 hx
+        obtain ⟨q, hq, rfl⟩ := mem_image.1 hy
+        rw [mem_filter] at hp hq
         have hpq : p ≠ q := fun h => hxy (by rw [h])
         have := hT p hp.1 q hq.1 hpq
         simpa [productColor, hp.2, hq.2] using this
       · intro p hp q hq h
-        rw [Finset.mem_coe, Finset.mem_filter] at hp hq
+        rw [mem_coe, mem_filter] at hp hq
         exact Prod.ext (hp.2.trans hq.2.symm) h)
     have h2 : (T.image Prod.fst).card ≤ cliqueNumber f c := by
       apply le_cN
       intro x hx y hy hxy
-      obtain ⟨p, hp, rfl⟩ := Finset.mem_image.1 hx
-      obtain ⟨q, hq, rfl⟩ := Finset.mem_image.1 hy
+      obtain ⟨p, hp, rfl⟩ := mem_image.1 hx
+      obtain ⟨q, hq, rfl⟩ := mem_image.1 hy
       have hpq : p ≠ q := fun h => hxy (by rw [h])
       have := hT p hp q hq hpq
       simpa [productColor, hxy] using this
@@ -183,10 +152,10 @@ theorem cN_prod {V W C : Type*} [Fintype V] [Fintype W] [DecidableEq V]
       _ = _ := Nat.mul_comm _ _
   · obtain ⟨A, hA, hA'⟩ := cN_ex f c
     obtain ⟨B, hB, hB'⟩ := cN_ex g c
-    rw [← hA', ← hB', ← Finset.card_product]
+    rw [← hA', ← hB', ← card_product]
     apply le_cN
     intro x hx y hy hxy
-    rw [Finset.mem_product] at hx hy
+    rw [mem_product] at hx hy
     unfold productColor
     by_cases h : x.1 = y.1
     · rw [if_pos h]
@@ -194,7 +163,7 @@ theorem cN_prod {V W C : Type*} [Fintype V] [Fintype W] [DecidableEq V]
     · rw [if_neg h]
       exact hA _ hx.1 _ hy.1 h
 
-theorem cN_pow {V C : Type*} [Fintype V] [DecidableEq V] (h : V → V → C) (d c : C) :
+lemma cN_pow {V C : Type*} [Fintype V] [DecidableEq V] (h : V → V → C) (d c : C) :
     ∀ t, cliqueNumber (powerColor h d t) c = cliqueNumber h c ^ t := by
   intro t
   induction t with
@@ -203,7 +172,7 @@ theorem cN_pow {V C : Type*} [Fintype V] [DecidableEq V] (h : V → V → C) (d 
     apply le_antisymm
     · apply cN_le
       intro S _
-      rw [Finset.card_le_one]
+      rw [card_le_one]
       intro x _ y _
       rfl
     · have := le_cN (powerColor h d 0) c ({(PUnit.unit : Words V 0)}) (by
@@ -214,7 +183,7 @@ theorem cN_pow {V C : Type*} [Fintype V] [DecidableEq V] (h : V → V → C) (d 
     show cliqueNumber (productColor h (powerColor h d t)) c = _
     rw [cN_prod, ih, pow_succ, mul_comm]
 
-theorem pow_symm {V C : Type*} [DecidableEq V] (h : V → V → C) (d : C)
+lemma pow_symm {V C : Type*} [DecidableEq V] (h : V → V → C) (d : C)
     (hs : ∀ x y, h x y = h y x) :
     ∀ t x y, powerColor h d t x y = powerColor h d t y x := by
   intro t
@@ -228,7 +197,7 @@ theorem pow_symm {V C : Type*} [DecidableEq V] (h : V → V → C) (d : C)
     · rw [if_pos hx, if_pos hx.symm, ih]
     · rw [if_neg hx, if_neg (Ne.symm hx), hs]
 
-theorem card_words (V : Type*) [Fintype V] :
+lemma card_words (V : Type*) [Fintype V] :
     ∀ t, Fintype.card (Words V t) = Fintype.card V ^ t := by
   intro t
   induction t with
