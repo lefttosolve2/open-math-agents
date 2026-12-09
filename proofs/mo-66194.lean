@@ -3,36 +3,36 @@ import Mathlib
 open OMA.S_mo_66194 NumberField
 variable {K : Type*} [Field K] [NumberField K]
 local instance (i : Idx K) : TopologicalSpace (Res K i) := ⊥
-private theorem lower (s : Finset (Idx K)) : ∃ j : Idx K, ∀ i ∈ s, j.val ≤ i.val := by
+lemma lower (s : Finset (Idx K)) : ∃ j : Idx K, ∀ i ∈ s, j.1 ≤ i.1 := by
   classical
   induction s using Finset.induction_on with
   | empty => exact ⟨⟨⊤, top_ne_bot⟩, by simp⟩
   | insert a s _ ih =>
     obtain ⟨b,hb⟩ := ih
-    refine ⟨⟨a.val * b.val, mul_ne_zero a.property b.property⟩, ?_⟩
+    refine ⟨⟨a.1 * b.1, mul_ne_zero a.2 b.2⟩, ?_⟩
     intro i hi
-    rcases Finset.mem_insert.mp hi with rfl | hi
+    rcases Finset.mem_insert.1 hi with rfl | hi
     · exact Ideal.mul_le_left
     · exact Ideal.mul_le_right.trans (hb i hi)
-private theorem criterion (x : Hat K) (A : Set (RingOfIntegers K)ˣ) : x ∈ closure (diag K '' A) ↔ ∀ i, ∃ u ∈ A, red K u i = x.val i := by
+lemma criterion (x : Hat K) (A : Set (RingOfIntegers K)ˣ) : x ∈ closure (diag K '' A) ↔ ∀ i, ∃ u ∈ A, red K u i = x.1 i := by
   classical
   rw [mem_closure_iff]
   constructor
   · intro h i
-    have hc : Continuous (fun y : Hat K => y.val i) := (continuous_apply i).comp continuous_subtype_val
-    have ho : IsOpen ({x.val i} : Set (Res K i)) := by trivial
+    have hc : Continuous (fun y : Hat K => y.1 i) := (continuous_apply i).comp continuous_subtype_val
+    have ho : IsOpen ({x.1 i} : Set (Res K i)) := by trivial
     obtain ⟨_,he,u,hu,rfl⟩ := h _ (ho.preimage hc) (by rfl)
     exact ⟨u,hu,he⟩
   · intro h o ho hx
-    obtain ⟨v,hv,rfl⟩ := isOpen_induced_iff.mp ho
-    obtain ⟨s,t,ht,hs⟩ := isOpen_pi_iff.mp hv x.val hx
+    obtain ⟨v,hv,rfl⟩ := isOpen_induced_iff.1 ho
+    obtain ⟨s,t,ht,hs⟩ := isOpen_pi_iff.1 hv x.1 hx
     obtain ⟨j,hj⟩ := lower s
     obtain ⟨u,hu,he⟩ := h j
     refine ⟨diag K u, hs ?_, u,hu,rfl⟩
     intro i hi
-    have e : red K u i = x.val i := by
+    have e : red K u i = x.1 i := by
       apply Units.ext
-      exact ((diag K u).property j i (hj i hi)).symm.trans ((congrArg (fun z : Res K j => Ideal.Quotient.factor (hj i hi) z.val) he).trans (x.property j i (hj i hi)))
+      exact ((diag K u).2 j i (hj i hi)).symm.trans ((congrArg (fun z : Res K j => Ideal.Quotient.factor (hj i hi) z.1) he).trans (x.2 j i (hj i hi)))
     change red K u i ∈ t i
     rw [e]
     exact (ht i hi).2
