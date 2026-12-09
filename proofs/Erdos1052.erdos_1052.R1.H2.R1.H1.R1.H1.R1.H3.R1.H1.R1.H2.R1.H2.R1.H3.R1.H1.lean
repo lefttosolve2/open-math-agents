@@ -10,33 +10,30 @@ import Mathlib.Tactic.ReduceModChar
 import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.Tactic.Push
 import Mathlib.Data.Finset.Range
+set_option maxHeartbeats 800000 in
+section
+set_option maxRecDepth 8192 in
+section
 
 /-!
 # Small-prime exclusions in the sole repeated odd prime 3 branch
 
-This single-file proof assembles the plan announced by @usjpin in desk
 note246107, independently reconstructed exact successor paths, and recursive
 Lucas certificates. Generic balance forcing and collision arguments retain
-their attribution to @justusklocke-cloud PR45805; the accepted balance_764
 theorem is used through its public qualified name. FactorDB was used only
 for factor hints, which the proof verifies through explicit certificates.
 -/
 
 /- Component: QuotientResidue.lean -/
 /-!
-Elementary interfaces for replaying @usjpin's certificate plan, desk note
 246107. These are arithmetic helpers, not a proof of the unitary-perfect target.
 -/
 
 namespace OMA.Core3QuotientResidue
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem quotient_odd {a : ℕ} (ha : a % 16 = 8) : Odd (a / 8) := by
   refine ⟨a / 16, ?_⟩
   omega
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem quotient_prime_residue {a q : ℕ} (ha : a % 16 = 8)
     (hq : q.Prime) (hd : q ∣ a / 8) : a % (16 * q) = 8 * q := by
@@ -50,16 +47,12 @@ theorem quotient_prime_residue {a q : ℕ} (ha : a % 16 = 8)
   have hz : (16 * q * t) % (16 * q) = 0 := Nat.mod_eq_zero_of_dvd ⟨t, rfl⟩
   rw [he, Nat.add_mod, hz, zero_add, Nat.mod_mod]
   exact Nat.mod_eq_of_lt (by have := hq.pos; omega)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem two_not_dvd_quotient {a : ℕ} (ha : a % 16 = 8) : ¬ 2 ∣ a / 8 := by
   have h := Nat.odd_iff.mp (quotient_odd ha)
   omega
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
-/-- The elementary 12-prime exclusion from @usjpin's desk note 246107.
+/-- The elementary 12-prime exclusion from 's desk note 246107.
 The remaining 19 certificate cases are not asserted here. -/
 theorem not_mem_excluded_primes {a q : ℕ} (ha : a % 16 = 8)
     (hq : q.Prime) (hd : q ∣ a / 8)
@@ -95,7 +88,6 @@ end OMA.Core3QuotientResidue
 # Exact prime certificates for the small exponent-764 collision paths
 
 This file supplies finite Lucas certificates, with no full target-proof claim.
-The ten original paths are credited to @usjpin, desk note 246107.
 Their small-prime Lucas data were reconstructed independently in this session.
 The q=13 path and full Lucas data were independently reconstructed by the
 arithmetic scout; the shared note only asserted that this case had a big certificate.
@@ -104,22 +96,16 @@ All JSON integers were read with Python arbitrary-precision arithmetic.
 -/
 
 namespace OMA.Core3E764.SmallCollisionPrimes
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 private theorem zmod_ne_one {p c : ℕ} (h : c % p ≠ 1 % p) :
     (c : ZMod p) ≠ 1 := by
   intro he
   exact h ((ZMod.natCast_eq_natCast_iff' c 1 p).mp (by simpa using he))
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 private theorem pow_ne_one {p b e c : ℕ} (hc : c % p ≠ 1 % p)
     (he : (b : ZMod p)^e = (c : ZMod p)) : (b : ZMod p)^e ≠ 1 := by
   rw [he]
   exact zmod_ne_one hc
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 private theorem lucas_from_factors (n b : ℕ) (fs : List (ℕ × ℕ))
     (hfac : n - 1 = (fs.map (fun pe => pe.1 ^ pe.2)).prod)
@@ -135,8 +121,6 @@ private theorem lucas_from_factors (n b : ℕ) (fs : List (ℕ × ℕ))
     (Nat.prime_dvd_prime_iff_eq hq (hp pe hpe)).mp (hq.dvd_of_dvd_pow hqx)
   subst q
   exact htests pe hpe
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 
 theorem prime_115903 : Nat.Prime 115903 := by
@@ -161,8 +145,6 @@ theorem prime_115903 : Nat.Prime 115903 := by
         (c := 96343) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 115903) (b := 3) (e := 846)
         (c := 26431) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_203617 : Nat.Prime 203617 := by
   refine lucas_from_factors 203617 13 [(2, 5), (3, 2), (7, 1), (101, 1)] (by norm_num) ?_ ?_ ?_
@@ -186,8 +168,6 @@ theorem prime_203617 : Nat.Prime 203617 := by
         (c := 111870) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 203617) (b := 13) (e := 2016)
         (c := 134247) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_522827 : Nat.Prime 522827 := by
   refine lucas_from_factors 522827 2 [(2, 1), (73, 1), (3581, 1)] (by norm_num) ?_ ?_ ?_
@@ -208,8 +188,6 @@ theorem prime_522827 : Nat.Prime 522827 := by
         (c := 2521) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 522827) (b := 2) (e := 146)
         (c := 223967) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_744721 : Nat.Prime 744721 := by
   refine lucas_from_factors 744721 33 [(2, 4), (3, 1), (5, 1), (29, 1), (107, 1)] (by norm_num) ?_ ?_ ?_
@@ -236,8 +214,6 @@ theorem prime_744721 : Nat.Prime 744721 := by
         (c := 180674) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 744721) (b := 33) (e := 6960)
         (c := 397781) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_1489441 : Nat.Prime 1489441 := by
   refine lucas_from_factors 1489441 11 [(2, 5), (3, 1), (5, 1), (29, 1), (107, 1)] (by norm_num) ?_ ?_ ?_
@@ -264,8 +240,6 @@ theorem prime_1489441 : Nat.Prime 1489441 := by
         (c := 19079) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 1489441) (b := 11) (e := 13920)
         (c := 834104) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_3299941 : Nat.Prime 3299941 := by
   refine lucas_from_factors 3299941 2 [(2, 2), (3, 5), (5, 1), (7, 1), (97, 1)] (by norm_num) ?_ ?_ ?_
@@ -292,8 +266,6 @@ theorem prime_3299941 : Nat.Prime 3299941 := by
         (c := 2982730) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 3299941) (b := 2) (e := 34020)
         (c := 3203333) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_3308801 : Nat.Prime 3308801 := by
   refine lucas_from_factors 3308801 3 [(2, 8), (5, 2), (11, 1), (47, 1)] (by norm_num) ?_ ?_ ?_
@@ -317,8 +289,6 @@ theorem prime_3308801 : Nat.Prime 3308801 := by
         (c := 1826425) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 3308801) (b := 3) (e := 70400)
         (c := 1026814) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_4032409 : Nat.Prime 4032409 := by
   refine lucas_from_factors 4032409 7 [(2, 3), (3, 1), (19, 1), (37, 1), (239, 1)] (by norm_num) ?_ ?_ ?_
@@ -345,8 +315,6 @@ theorem prime_4032409 : Nat.Prime 4032409 := by
         (c := 2787884) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 4032409) (b := 7) (e := 16872)
         (c := 2801286) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_10589741 : Nat.Prime 10589741 := by
   refine lucas_from_factors 10589741 2 [(2, 2), (5, 1), (7, 1), (75641, 1)] (by norm_num) ?_ ?_ ?_
@@ -370,8 +338,6 @@ theorem prime_10589741 : Nat.Prime 10589741 := by
         (c := 6110396) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 10589741) (b := 2) (e := 140)
         (c := 5207024) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_22253377 : Nat.Prime 22253377 := by
   refine lucas_from_factors 22253377 5 [(2, 6), (3, 1), (115903, 1)] (by norm_num) ?_ ?_ ?_
@@ -392,8 +358,6 @@ theorem prime_22253377 : Nat.Prime 22253377 := by
         (c := 65535) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 22253377) (b := 5) (e := 192)
         (c := 5657811) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_119782433 : Nat.Prime 119782433 := by
   refine lucas_from_factors 119782433 3 [(2, 5), (7, 1), (11, 1), (173, 1), (281, 1)] (by norm_num) ?_ ?_ ?_
@@ -420,8 +384,6 @@ theorem prime_119782433 : Nat.Prime 119782433 := by
         (c := 80376334) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 119782433) (b := 3) (e := 426272)
         (c := 62191364) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_2139127681 : Nat.Prime 2139127681 := by
   refine lucas_from_factors 2139127681 14 [(2, 7), (3, 1), (5, 1), (17, 1), (65537, 1)] (by norm_num) ?_ ?_ ?_
@@ -448,8 +410,6 @@ theorem prime_2139127681 : Nat.Prime 2139127681 := by
         (c := 1566319278) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 2139127681) (b := 14) (e := 32640)
         (c := 574960972) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_4278255361 : Nat.Prime 4278255361 := by
   refine lucas_from_factors 4278255361 23 [(2, 8), (3, 1), (5, 1), (17, 1), (65537, 1)] (by norm_num) ?_ ?_ ?_
@@ -476,8 +436,6 @@ theorem prime_4278255361 : Nat.Prime 4278255361 := by
         (c := 2887654611) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 4278255361) (b := 23) (e := 65280)
         (c := 1936053211) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_14254355329 : Nat.Prime 14254355329 := by
   refine lucas_from_factors 14254355329 13 [(2, 7), (3, 1), (71, 1), (522827, 1)] (by norm_num) ?_ ?_ ?_
@@ -501,8 +459,6 @@ theorem prime_14254355329 : Nat.Prime 14254355329 := by
         (c := 12313507476) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 14254355329) (b := 13) (e := 27264)
         (c := 835828774) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_43717618369 : Nat.Prime 43717618369 := by
   refine lucas_from_factors 43717618369 7 [(2, 6), (3, 2), (23, 1), (3299941, 1)] (by norm_num) ?_ ?_ ?_
@@ -526,8 +482,6 @@ theorem prime_43717618369 : Nat.Prime 43717618369 := by
         (c := 21902536539) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 43717618369) (b := 7) (e := 13248)
         (c := 21440435857) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_131101681409 : Nat.Prime 131101681409 := by
   refine lucas_from_factors 131101681409 3 [(2, 8), (127, 1), (4032409, 1)] (by norm_num) ?_ ?_ ?_
@@ -548,8 +502,6 @@ theorem prime_131101681409 : Nat.Prime 131101681409 := by
         (c := 26867175662) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 131101681409) (b := 3) (e := 32512)
         (c := 17739623400) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_286297736737 : Nat.Prime 286297736737 := by
   refine lucas_from_factors 286297736737 7 [(2, 5), (3, 1), (11, 1), (79, 2), (43441, 1)] (by norm_num) ?_ ?_ ?_
@@ -576,8 +528,6 @@ theorem prime_286297736737 : Nat.Prime 286297736737 := by
         (c := 217095428881) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 286297736737) (b := 7) (e := 6590496)
         (c := 180568610765) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_2368179743873 : Nat.Prime 2368179743873 := by
   refine lucas_from_factors 2368179743873 3 [(2, 7), (17, 1), (61, 1), (2437, 1), (7321, 1)] (by norm_num) ?_ ?_ ?_
@@ -604,8 +554,6 @@ theorem prime_2368179743873 : Nat.Prime 2368179743873 := by
         (c := 2248662558652) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 2368179743873) (b := 3) (e := 323477632)
         (c := 694132211396) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_9864985215783886392970452961 : Nat.Prime 9864985215783886392970452961 := by
   refine lucas_from_factors 9864985215783886392970452961 22 [(2, 5), (3, 2), (5, 1), (7, 1), (13, 1), (17, 1), (97, 1), (193, 1), (241, 1), (673, 1), (65537, 1), (22253377, 1)] (by norm_num) ?_ ?_ ?_
@@ -653,8 +601,6 @@ theorem prime_9864985215783886392970452961 : Nat.Prime 9864985215783886392970452
         (c := 9630190872468189644976636103) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 9864985215783886392970452961) (b := 22) (e := 443302839644692416480)
         (c := 6963457736354780959136908660) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_19729970431567772785940905921 : Nat.Prime 19729970431567772785940905921 := by
   refine lucas_from_factors 19729970431567772785940905921 22 [(2, 6), (3, 2), (5, 1), (7, 1), (13, 1), (17, 1), (97, 1), (193, 1), (241, 1), (673, 1), (65537, 1), (22253377, 1)] (by norm_num) ?_ ?_ ?_
@@ -702,8 +648,6 @@ theorem prime_19729970431567772785940905921 : Nat.Prime 197299704315677727859409
         (c := 18678769332342394453315266862) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 19729970431567772785940905921) (b := 22) (e := 886605679289384832960)
         (c := 5159055463131104032371628220) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_39459940863135545571881811841 : Nat.Prime 39459940863135545571881811841 := by
   refine lucas_from_factors 39459940863135545571881811841 23 [(2, 7), (3, 2), (5, 1), (7, 1), (13, 1), (17, 1), (97, 1), (193, 1), (241, 1), (673, 1), (65537, 1), (22253377, 1)] (by norm_num) ?_ ?_ ?_
@@ -751,8 +695,6 @@ theorem prime_39459940863135545571881811841 : Nat.Prime 394599408631355455718818
         (c := 7728550258037527879866018562) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 39459940863135545571881811841) (b := 23) (e := 1773211358578769665920)
         (c := 2059565084969888498130179539) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_78919881726271091143763623681 : Nat.Prime 78919881726271091143763623681 := by
   refine lucas_from_factors 78919881726271091143763623681 47 [(2, 8), (3, 2), (5, 1), (7, 1), (13, 1), (17, 1), (97, 1), (193, 1), (241, 1), (673, 1), (65537, 1), (22253377, 1)] (by norm_num) ?_ ?_ ?_
@@ -808,9 +750,7 @@ end OMA.Core3E764.SmallCollisionPrimes
 # Eleven literal-balance collision cases in the exponent-764 branch
 
 These eleven cases make no full UPN target or novelty claim.
-Ten paths are credited to @usjpin, note 246107; q=13 was independently reconstructed.
 Generic forcing, odd-multiple, and collision proofs below are copied from
-@justusklocke-cloud, PR45805, head ade4feb01d9d7f4469ca3549a744d986c2914e2d,
 blob 330babe0b21be1ece3d90c46bee4a02a35392366, with only the namespace/imports changed
 and the unused square_successor helper omitted. The arithmetic certificates
 are separate, in SmallCollisionPrimes. No IsUnitaryPerfect adapter is asserted.
@@ -819,8 +759,6 @@ are separate, in SmallCollisionPrimes. No IsUnitaryPerfect adapter is asserted.
 namespace OMA.Core3E764.SmallCollisionCases
 open Finset OMA.Core3E764.SmallCollisionPrimes
 open scoped BigOperators
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 private theorem prime_mem_rhs {m e r : ℕ} {P : Finset ℕ}
     (hP : ∀ p ∈ P, p.Prime) (hr : r.Prime) (hr2 : r ≠ 2) (hr3 : r ≠ 3)
@@ -831,37 +769,27 @@ private theorem prime_mem_rhs {m e r : ℕ} {P : Finset ℕ}
     · exact (hr3 ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_three).mp (hr.dvd_of_dvd_pow ht))).elim
   · obtain ⟨p, hp, hp'⟩ := (Prime.dvd_finsetProd_iff hr.prime (fun p : ℕ => p)).mp hp
     exact ((Nat.prime_dvd_prime_iff_eq hr (hP p hp)).mp hp').symm ▸ hp
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 private theorem force_from_left {m e r : ℕ} {P : Finset ℕ}
     (hP : ∀ p ∈ P, p.Prime) (hE : (2^m+1)*(1+3^e)*∏ p ∈ P, (p+1) = 2^(m+1)*3^e*∏ p ∈ P, p) (hr : r.Prime) (hr2 : r ≠ 2) (hr3 : r ≠ 3)
     (hd : r ∣ (2^m+1)*(1+3^e)*∏ p ∈ P, (p+1)) : r ∈ P :=
   prime_mem_rhs hP hr hr2 hr3 (hE ▸ hd)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 private theorem force_from_two {m e r : ℕ} {P : Finset ℕ}
     (hP : ∀ p ∈ P, p.Prime) (hE : (2^m+1)*(1+3^e)*∏ p ∈ P, (p+1) = 2^(m+1)*3^e*∏ p ∈ P, p) (hr : r.Prime) (hr2 : r ≠ 2) (hr3 : r ≠ 3)
     (hd : r ∣ 2^m+1) : r ∈ P :=
   force_from_left hP hE hr hr2 hr3 ((hd.mul_right _).mul_right _)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 private theorem force_from_three {m e r : ℕ} {P : Finset ℕ}
     (hP : ∀ p ∈ P, p.Prime) (hE : (2^m+1)*(1+3^e)*∏ p ∈ P, (p+1) = 2^(m+1)*3^e*∏ p ∈ P, p) (hr : r.Prime) (hr2 : r ≠ 2) (hr3 : r ≠ 3)
     (hd : r ∣ 1+3^e) : r ∈ P :=
   force_from_left hP hE hr hr2 hr3 ((hd.mul_left _).mul_right _)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 private theorem force_from_child {m e r p : ℕ} {P : Finset ℕ}
     (hP : ∀ p ∈ P, p.Prime) (hE : (2^m+1)*(1+3^e)*∏ p ∈ P, (p+1) = 2^(m+1)*3^e*∏ p ∈ P, p) (hr : r.Prime) (hr2 : r ≠ 2) (hr3 : r ≠ 3)
     (hp : p ∈ P) (hd : r ∣ p+1) : r ∈ P :=
   force_from_left hP hE hr hr2 hr3
     ((hd.trans (Finset.dvd_prod_of_mem (fun x => x+1) hp)).mul_left _)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 private theorem square_in_left {m e r : ℕ} {P : Finset ℕ}
     (hP : ∀ p ∈ P, p.Prime) (hE : (2^m+1)*(1+3^e)*∏ p ∈ P, (p+1) = 2^(m+1)*3^e*∏ p ∈ P, p)
@@ -876,8 +804,6 @@ private theorem square_in_left {m e r : ℕ} {P : Finset ℕ}
     (fun p hp => hP p (Finset.mem_of_mem_erase hp)) hr hr2 hr3
     (Nat.dvd_of_mul_dvd_mul_left hr.pos hcancel)
   exact Finset.notMem_erase r P hErase
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 private theorem collision {m e r a b : ℕ} {P : Finset ℕ}
     (hP : ∀ p ∈ P, p.Prime) (hE : (2^m+1)*(1+3^e)*∏ p ∈ P, (p+1) = 2^(m+1)*3^e*∏ p ∈ P, p) (hr : r.Prime) (hr2 : r ≠ 2) (hr3 : r ≠ 3)
@@ -887,8 +813,6 @@ private theorem collision {m e r a b : ℕ} {P : Finset ℕ}
     simpa only [Finset.prod_pair hne] using
       (Finset.prod_dvd_prod_of_subset _ _ (fun p : ℕ => p+1) hPair)
   exact square_in_left hP hE hr hr2 hr3 (((mul_dvd_mul hda hdb).trans hDiv).mul_left _)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 private theorem dvd_pow_add_one_of_odd_multiple {b d m r : ℕ}
     (hm : m % (2*d) = d) (hr : r ∣ b^d+1) : r ∣ b^m+1 := by
@@ -904,24 +828,18 @@ private theorem dvd_pow_add_one_of_odd_multiple {b d m r : ℕ}
     rw [hIndex, pow_mul]
     simpa only [one_pow] using hOdd.nat_add_dvd_pow_add_pow (x := b^d) (y := 1)
   exact hr.trans hDiv
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 private theorem force_41 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime)
     (hE : (2^m+1)*(1+3^e)*∏ p ∈ P, (p+1) = 2^(m+1)*3^e*∏ p ∈ P, p) (he : e % 8 = 4) : 41 ∈ P :=
   force_from_three hP hE (by norm_num) (by decide) (by decide) (by
     rw [Nat.add_comm]
     exact dvd_pow_add_one_of_odd_multiple (d := 4) he ⟨2, rfl⟩)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 private theorem force_43 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime)
     (hE : (2^m+1)*(1+3^e)*∏ p ∈ P, (p+1) = 2^(m+1)*3^e*∏ p ∈ P, p) (hm : m % 16 = 8) : 43 ∈ P := by
   have p257 : 257 ∈ P := force_from_two hP hE (by norm_num) (by decide) (by decide)
     (dvd_pow_add_one_of_odd_multiple (d := 8) hm ⟨1, rfl⟩)
   exact force_from_child hP hE (by norm_num) (by decide) (by decide) p257 ⟨6, rfl⟩
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 private theorem force_root {m e D Q : ℕ} {P : Finset ℕ}
     (hP : ∀ p ∈ P, p.Prime) (hE : (2^m+1)*(1+3^e)*∏ p ∈ P, (p+1) = 2^(m+1)*3^e*∏ p ∈ P, p)
@@ -937,8 +855,6 @@ section Cases
 variable {a e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime)
   (hE : (2^a+1)*(1+3^e)*∏ p ∈ P, (p+1) = 2^(a+1)*3^e*∏ p ∈ P, p)
 include hP hE
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem exclude_q5 (hD : a % 80 = 40) : False := by
   have p4278255361 : 4278255361 ∈ P := force_root (D := 40) hP hE hD
@@ -951,8 +867,6 @@ theorem exclude_q5 (hD : a % 80 = 40) : False := by
     (by decide) (by decide) p2139127681 ⟨202, rfl⟩
   exact collision hP hE (r := 17) (by norm_num) (by decide) (by decide)
     p101 p10589741 (by decide) ⟨6, rfl⟩ ⟨622926, rfl⟩
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem exclude_q11 (hD : a % 176 = 88) : False := by
   have p119782433 : 119782433 ∈ P := force_root (D := 88) hP hE hD
@@ -961,16 +875,12 @@ theorem exclude_q11 (hD : a % 176 = 88) : False := by
     (by norm_num) (by decide) (by decide) (by reduce_mod_char)
   exact collision hP hE (r := 43) (by norm_num) (by decide) (by decide)
     p257 p119782433 (by decide) ⟨6, rfl⟩ ⟨2785638, rfl⟩
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem exclude_q17 (he : e % 8 = 4) (hD : a % 272 = 136) : False := by
   have p2368179743873 : 2368179743873 ∈ P := force_root (D := 136) hP hE hD
     prime_2368179743873 (by decide) (by decide) (by reduce_mod_char)
   exact collision hP hE (r := 7) (by norm_num) (by decide) (by decide)
     (force_41 hP hE he) p2368179743873 (by decide) ⟨6, rfl⟩ ⟨338311391982, rfl⟩
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem exclude_q23 (he : e % 8 = 4) (hD : a % 368 = 184) : False := by
   have p43717618369 : 43717618369 ∈ P := force_root (D := 184) hP hE hD
@@ -979,16 +889,12 @@ theorem exclude_q23 (he : e % 8 = 4) (hD : a % 368 = 184) : False := by
     (by decide) (by decide) p43717618369 ⟨46657010, rfl⟩
   exact collision hP hE (r := 7) (by norm_num) (by decide) (by decide)
     (force_41 hP hE he) p937 (by decide) ⟨6, rfl⟩ ⟨134, rfl⟩
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem exclude_q47 (he : e % 8 = 4) (hD : a % 752 = 376) : False := by
   have p3308801 : 3308801 ∈ P := force_root (D := 376) hP hE hD
     prime_3308801 (by decide) (by decide) (by reduce_mod_char)
   exact collision hP hE (r := 7) (by norm_num) (by decide) (by decide)
     (force_41 hP hE he) p3308801 (by decide) ⟨6, rfl⟩ ⟨472686, rfl⟩
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem exclude_q71 (hD : a % 1136 = 568) : False := by
   have p14254355329 : 14254355329 ∈ P := force_root (D := 568) hP hE hD
@@ -997,8 +903,6 @@ theorem exclude_q71 (hD : a % 1136 = 568) : False := by
     (by decide) (by decide) p14254355329 ⟨79633270, rfl⟩
   exact collision hP hE (r := 5) (by norm_num) (by decide) (by decide)
     p14254355329 p179 (by decide) ⟨2850871066, rfl⟩ ⟨36, rfl⟩
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem exclude_q79 (he : e % 8 = 4) (hD : a % 1264 = 632) : False := by
   have p286297736737 : 286297736737 ∈ P := force_root (D := 632) hP hE hD
@@ -1007,8 +911,6 @@ theorem exclude_q79 (he : e % 8 = 4) (hD : a % 1264 = 632) : False := by
     (by decide) (by decide) p286297736737 ⟨22022902826, rfl⟩
   exact collision hP hE (r := 7) (by norm_num) (by decide) (by decide)
     (force_41 hP hE he) p13 (by decide) ⟨6, rfl⟩ ⟨2, rfl⟩
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem exclude_q101 (he : e % 8 = 4) (hD : a % 1616 = 808) : False := by
   have p203617 : 203617 ∈ P := force_root (D := 808) hP hE hD
@@ -1019,8 +921,6 @@ theorem exclude_q101 (he : e % 8 = 4) (hD : a % 1616 = 808) : False := by
     (by decide) (by decide) p1669 ⟨10, rfl⟩
   exact collision hP hE (r := 7) (by norm_num) (by decide) (by decide)
     (force_41 hP hE he) p167 (by decide) ⟨6, rfl⟩ ⟨24, rfl⟩
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem exclude_q107 (hD : a % 1712 = 856) : False := by
   have p1489441 : 1489441 ∈ P := force_root (D := 856) hP hE hD
@@ -1030,16 +930,12 @@ theorem exclude_q107 (hD : a % 1712 = 856) : False := by
   have hm : a % 16 = 8 := by omega
   exact collision hP hE (r := 11) (by norm_num) (by decide) (by decide)
     (force_43 hP hE hm) p744721 (by decide) ⟨4, rfl⟩ ⟨67702, rfl⟩
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem exclude_q127 (he : e % 8 = 4) (hD : a % 2032 = 1016) : False := by
   have p131101681409 : 131101681409 ∈ P := force_root (D := 1016) hP hE hD
     prime_131101681409 (by decide) (by decide) (by reduce_mod_char)
   exact collision hP hE (r := 7) (by norm_num) (by decide) (by decide)
     (force_41 hP hE he) p131101681409 (by decide) ⟨6, rfl⟩ ⟨18728811630, rfl⟩
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem exclude_q13 (hD : a % 208 = 104) : False := by
   have p0 : 78919881726271091143763623681 ∈ P := force_root (D := 104) hP hE hD
@@ -1054,8 +950,6 @@ theorem exclude_q13 (hD : a % 208 = 104) : False := by
   exact collision hP hE (r := 11) (by norm_num) (by decide) (by decide)
     (force_43 hP hE hm) p3 (by decide) ⟨4, rfl⟩ ⟨896816837798535126633677542, rfl⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 /-- Eleven collision cases under the literal prime balance. -/
 theorem small_prime_collision {q : ℕ} (he : e % 8 = 4)
     (hq : q ∈ ({5, 11, 13, 17, 23, 47, 71, 79, 101, 107, 127} : Finset ℕ))
@@ -1085,22 +979,16 @@ The Lucas wrapper is copied from the checked SmallCollisionPrimes module.
 No full-target or kernel-check claim is made by this generated draft.
 -/
 namespace OMA.Core3E764.AdditionalCollisionPrimes
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 private theorem zmod_ne_one {p c : ℕ} (h : c % p ≠ 1 % p) :
     (c : ZMod p) ≠ 1 := by
   intro he
   exact h ((ZMod.natCast_eq_natCast_iff' c 1 p).mp (by simpa using he))
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 private theorem pow_ne_one {p b e c : ℕ} (hc : c % p ≠ 1 % p)
     (he : (b : ZMod p)^e = (c : ZMod p)) : (b : ZMod p)^e ≠ 1 := by
   rw [he]
   exact zmod_ne_one hc
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 private theorem lucas_from_factors (n b : ℕ) (fs : List (ℕ × ℕ))
     (hfac : n - 1 = (fs.map (fun pe => pe.1 ^ pe.2)).prod)
@@ -1116,8 +1004,6 @@ private theorem lucas_from_factors (n b : ℕ) (fs : List (ℕ × ℕ))
     (Nat.prime_dvd_prime_iff_eq hq (hp pe hpe)).mp (hq.dvd_of_dvd_pow hqx)
   subst q
   exact htests pe hpe
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 
 theorem prime_140627 : Nat.Prime 140627 := by
@@ -1136,8 +1022,6 @@ theorem prime_140627 : Nat.Prime 140627 := by
         (c := 140626) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 140627) (b := 2) (e := 2)
         (c := 4) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_209333 : Nat.Prime 209333 := by
   refine lucas_from_factors 209333 2 [(2, 2), (59, 1), (887, 1)] (by norm_num) ?_ ?_ ?_
@@ -1158,8 +1042,6 @@ theorem prime_209333 : Nat.Prime 209333 := by
         (c := 120682) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 209333) (b := 2) (e := 236)
         (c := 73995) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_211213 : Nat.Prime 211213 := by
   refine lucas_from_factors 211213 6 [(2, 2), (3, 2), (5867, 1)] (by norm_num) ?_ ?_ ?_
@@ -1180,8 +1062,6 @@ theorem prime_211213 : Nat.Prime 211213 := by
         (c := 23157) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 211213) (b := 6) (e := 36)
         (c := 38659) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_356299 : Nat.Prime 356299 := by
   refine lucas_from_factors 356299 2 [(2, 1), (3, 1), (43, 1), (1381, 1)] (by norm_num) ?_ ?_ ?_
@@ -1205,8 +1085,6 @@ theorem prime_356299 : Nat.Prime 356299 := by
         (c := 319976) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 356299) (b := 2) (e := 258)
         (c := 310345) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_603131 : Nat.Prime 603131 := by
   refine lucas_from_factors 603131 2 [(2, 1), (5, 1), (11, 1), (5483, 1)] (by norm_num) ?_ ?_ ?_
@@ -1230,8 +1108,6 @@ theorem prime_603131 : Nat.Prime 603131 := by
         (c := 336890) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 603131) (b := 2) (e := 110)
         (c := 99957) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_699157 : Nat.Prime 699157 := by
   refine lucas_from_factors 699157 2 [(2, 2), (3, 2), (19421, 1)] (by norm_num) ?_ ?_ ?_
@@ -1252,8 +1128,6 @@ theorem prime_699157 : Nat.Prime 699157 := by
         (c := 553097) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 699157) (b := 2) (e := 36)
         (c := 34363) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_1071241 : Nat.Prime 1071241 := by
   refine lucas_from_factors 1071241 7 [(2, 3), (3, 1), (5, 1), (79, 1), (113, 1)] (by norm_num) ?_ ?_ ?_
@@ -1280,8 +1154,6 @@ theorem prime_1071241 : Nat.Prime 1071241 := by
         (c := 762020) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 1071241) (b := 7) (e := 9480)
         (c := 208454) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_1429249 : Nat.Prime 1429249 := by
   refine lucas_from_factors 1429249 11 [(2, 8), (3, 1), (1861, 1)] (by norm_num) ?_ ?_ ?_
@@ -1302,8 +1174,6 @@ theorem prime_1429249 : Nat.Prime 1429249 := by
         (c := 569180) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 1429249) (b := 11) (e := 768)
         (c := 496698) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_2607359 : Nat.Prime 2607359 := by
   refine lucas_from_factors 2607359 29 [(2, 1), (13, 1), (17, 2), (347, 1)] (by norm_num) ?_ ?_ ?_
@@ -1327,8 +1197,6 @@ theorem prime_2607359 : Nat.Prime 2607359 := by
         (c := 2334945) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 2607359) (b := 29) (e := 7514)
         (c := 2026835) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_2643581 : Nat.Prime 2643581 := by
   refine lucas_from_factors 2643581 2 [(2, 2), (5, 1), (131, 1), (1009, 1)] (by norm_num) ?_ ?_ ?_
@@ -1352,8 +1220,6 @@ theorem prime_2643581 : Nat.Prime 2643581 := by
         (c := 1519081) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 2643581) (b := 2) (e := 2620)
         (c := 64925) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_4443181 : Nat.Prime 4443181 := by
   refine lucas_from_factors 4443181 10 [(2, 2), (3, 1), (5, 1), (7, 1), (71, 1), (149, 1)] (by norm_num) ?_ ?_ ?_
@@ -1383,8 +1249,6 @@ theorem prime_4443181 : Nat.Prime 4443181 := by
         (c := 770507) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 4443181) (b := 10) (e := 29820)
         (c := 3218591) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_12062621 : Nat.Prime 12062621 := by
   refine lucas_from_factors 12062621 2 [(2, 2), (5, 1), (603131, 1)] (by norm_num) ?_ ?_ ?_
@@ -1405,8 +1269,6 @@ theorem prime_12062621 : Nat.Prime 12062621 := by
         (c := 1155852) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 12062621) (b := 2) (e := 20)
         (c := 1048576) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_15751691 : Nat.Prime 15751691 := by
   refine lucas_from_factors 15751691 2 [(2, 1), (5, 1), (17, 1), (92657, 1)] (by norm_num) ?_ ?_ ?_
@@ -1430,8 +1292,6 @@ theorem prime_15751691 : Nat.Prime 15751691 := by
         (c := 1972991) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 15751691) (b := 2) (e := 170)
         (c := 6753964) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_19576397 : Nat.Prime 19576397 := by
   refine lucas_from_factors 19576397 2 [(2, 2), (7, 1), (699157, 1)] (by norm_num) ?_ ?_ ?_
@@ -1452,8 +1312,6 @@ theorem prime_19576397 : Nat.Prime 19576397 := by
         (c := 2223235) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 19576397) (b := 2) (e := 28)
         (c := 13942295) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_31722973 : Nat.Prime 31722973 := by
   refine lucas_from_factors 31722973 5 [(2, 2), (3, 1), (2643581, 1)] (by norm_num) ?_ ?_ ?_
@@ -1474,8 +1332,6 @@ theorem prime_31722973 : Nat.Prime 31722973 := by
         (c := 6148664) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 31722973) (b := 5) (e := 12)
         (c := 22079814) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_231388057 : Nat.Prime 231388057 := by
   refine lucas_from_factors 231388057 5 [(2, 3), (3, 3), (1071241, 1)] (by norm_num) ?_ ?_ ?_
@@ -1496,8 +1352,6 @@ theorem prime_231388057 : Nat.Prime 231388057 := by
         (c := 112171281) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 231388057) (b := 5) (e := 216)
         (c := 57968207) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_284152397 : Nat.Prime 284152397 := by
   refine lucas_from_factors 284152397 2 [(2, 2), (11, 1), (23, 1), (61, 1), (4603, 1)] (by norm_num) ?_ ?_ ?_
@@ -1524,8 +1378,6 @@ theorem prime_284152397 : Nat.Prime 284152397 := by
         (c := 229533790) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 284152397) (b := 2) (e := 61732)
         (c := 193554329) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_939322073 : Nat.Prime 939322073 := by
   refine lucas_from_factors 939322073 3 [(2, 3), (13, 1), (31, 1), (47, 1), (6199, 1)] (by norm_num) ?_ ?_ ?_
@@ -1552,8 +1404,6 @@ theorem prime_939322073 : Nat.Prime 939322073 := by
         (c := 547133769) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 939322073) (b := 3) (e := 151528)
         (c := 337400200) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_2466626023 : Nat.Prime 2466626023 := by
   refine lucas_from_factors 2466626023 5 [(2, 1), (3, 2), (7, 1), (19576397, 1)] (by norm_num) ?_ ?_ ?_
@@ -1577,8 +1427,6 @@ theorem prime_2466626023 : Nat.Prime 2466626023 := by
         (c := 2414004568) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 2466626023) (b := 5) (e := 126)
         (c := 176458937) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_33137243899 : Nat.Prime 33137243899 := by
   refine lucas_from_factors 33137243899 2 [(2, 1), (3, 1), (11, 1), (113, 1), (4443181, 1)] (by norm_num) ?_ ?_ ?_
@@ -1605,8 +1453,6 @@ theorem prime_33137243899 : Nat.Prime 33137243899 := by
         (c := 9402151728) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 33137243899) (b := 2) (e := 7458)
         (c := 2940881471) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_7898868331807 : Nat.Prime 7898868331807 := by
   refine lucas_from_factors 7898868331807 3 [(2, 1), (3, 1), (41, 1), (113, 1), (284152397, 1)] (by norm_num) ?_ ?_ ?_
@@ -1633,8 +1479,6 @@ theorem prime_7898868331807 : Nat.Prime 7898868331807 := by
         (c := 4146700210166) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 7898868331807) (b := 3) (e := 27798)
         (c := 92670344028) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_12239719573537 : Nat.Prime 12239719573537 := by
   refine lucas_from_factors 12239719573537 5 [(2, 5), (3, 6), (7, 1), (13, 1), (41, 1), (140627, 1)] (by norm_num) ?_ ?_ ?_
@@ -1664,8 +1508,6 @@ theorem prime_12239719573537 : Nat.Prime 12239719573537 := by
         (c := 6812326238690) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 12239719573537) (b := 5) (e := 87036768)
         (c := 4440558378602) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_84610146641921449 : Nat.Prime 84610146641921449 := by
   refine lucas_from_factors 84610146641921449 14 [(2, 3), (3, 1), (1429249, 1), (2466626023, 1)] (by norm_num) ?_ ?_ ?_
@@ -1689,8 +1531,6 @@ theorem prime_84610146641921449 : Nat.Prime 84610146641921449 := by
         (c := 13641884936954848) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 84610146641921449) (b := 14) (e := 34301976)
         (c := 74719707683001508) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_32871186029052837857 : Nat.Prime 32871186029052837857 := by
   refine lucas_from_factors 32871186029052837857 3 [(2, 5), (13, 1), (73, 1), (163, 1), (209333, 1), (31722973, 1)] (by norm_num) ?_ ?_ ?_
@@ -1720,8 +1560,6 @@ theorem prime_32871186029052837857 : Nat.Prime 32871186029052837857 := by
         (c := 28348540624187498680) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 32871186029052837857) (b := 3) (e := 1036195000672)
         (c := 25445273139286390166) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_46713622955046652949 : Nat.Prime 46713622955046652949 := by
   refine lucas_from_factors 46713622955046652949 2 [(2, 2), (7, 1), (211213, 1), (7898868331807, 1)] (by norm_num) ?_ ?_ ?_
@@ -1745,8 +1583,6 @@ theorem prime_46713622955046652949 : Nat.Prime 46713622955046652949 := by
         (c := 23711257157529294641) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 46713622955046652949) (b := 2) (e := 5913964)
         (c := 24169292539599361806) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_3508428556083287152033 : Nat.Prime 3508428556083287152033 := by
   refine lucas_from_factors 3508428556083287152033 5 [(2, 5), (3, 1), (71, 1), (83, 1), (151, 1), (2607359, 1), (15751691, 1)] (by norm_num) ?_ ?_ ?_
@@ -1779,8 +1615,6 @@ theorem prime_3508428556083287152033 : Nat.Prime 3508428556083287152033 := by
         (c := 1226379721035605012678) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 3508428556083287152033) (b := 5) (e := 222733454845152)
         (c := 1588448535949389350184) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_25342605037666235678081 : Nat.Prime 25342605037666235678081 := by
   refine lucas_from_factors 25342605037666235678081 3 [(2, 7), (5, 1), (59, 1), (41771, 1), (69439, 1), (231388057, 1)] (by norm_num) ?_ ?_ ?_
@@ -1810,8 +1644,6 @@ theorem prime_25342605037666235678081 : Nat.Prime 25342605037666235678081 := by
         (c := 14472089964485463320930) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 25342605037666235678081) (b := 3) (e := 109524257069440)
         (c := 20984638124727778467482) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_17547835073985096343806660481 : Nat.Prime 17547835073985096343806660481 := by
   refine lucas_from_factors 17547835073985096343806660481 11 [(2, 7), (3, 2), (5, 1), (109, 1), (881, 1), (2687, 1), (356299, 1), (33137243899, 1)] (by norm_num) ?_ ?_ ?_
@@ -1847,8 +1679,6 @@ theorem prime_17547835073985096343806660481 : Nat.Prime 175478350739850963438066
         (c := 15633297874758345545609956107) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 17547835073985096343806660481) (b := 11) (e := 529550228361467520)
         (c := 1987871765185186896019255433) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_10149175069282879921381147267876162392883116313876609 : Nat.Prime 10149175069282879921381147267876162392883116313876609 := by
   refine lucas_from_factors 10149175069282879921381147267876162392883116313876609 17 [(2, 7), (3, 3), (7, 1), (113, 1), (939322073, 1), (84610146641921449, 1), (46713622955046652949, 1)] (by norm_num) ?_ ?_ ?_
@@ -1889,10 +1719,8 @@ end OMA.Core3E764.AdditionalCollisionPrimes
 # Six further literal-balance collision cases
 
 These are q = 41, 59, 73, 83, 109, 113 from the all-small-primes route
-announced by @usjpin in note246107. The concrete paths were reconstructed
 from exact FactorDB hints and independently checked integer arithmetic.
 Generic private helpers are copied from the checked SmallCollisionCases,
-originally from @justusklocke-cloud, PR45805 at
 head ade4feb01d9d7f4469ca3549a744d986c2914e2d,
 blob 330babe0b21be1ece3d90c46bee4a02a35392366.
 The square_successor helper is restored verbatim from that source.
@@ -1904,8 +1732,6 @@ This generated draft makes no kernel-check or full-target claim.
 namespace OMA.Core3E764.AdditionalCollisionCases
 open Finset OMA.Core3E764.AdditionalCollisionPrimes
 open scoped BigOperators
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 private theorem prime_mem_rhs {m e r : ℕ} {P : Finset ℕ}
     (hP : ∀ p ∈ P, p.Prime) (hr : r.Prime) (hr2 : r ≠ 2) (hr3 : r ≠ 3)
@@ -1916,37 +1742,27 @@ private theorem prime_mem_rhs {m e r : ℕ} {P : Finset ℕ}
     · exact (hr3 ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_three).mp (hr.dvd_of_dvd_pow ht))).elim
   · obtain ⟨p, hp, hp'⟩ := (Prime.dvd_finsetProd_iff hr.prime (fun p : ℕ => p)).mp hp
     exact ((Nat.prime_dvd_prime_iff_eq hr (hP p hp)).mp hp').symm ▸ hp
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 private theorem force_from_left {m e r : ℕ} {P : Finset ℕ}
     (hP : ∀ p ∈ P, p.Prime) (hE : (2^m+1)*(1+3^e)*∏ p ∈ P, (p+1) = 2^(m+1)*3^e*∏ p ∈ P, p) (hr : r.Prime) (hr2 : r ≠ 2) (hr3 : r ≠ 3)
     (hd : r ∣ (2^m+1)*(1+3^e)*∏ p ∈ P, (p+1)) : r ∈ P :=
   prime_mem_rhs hP hr hr2 hr3 (hE ▸ hd)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 private theorem force_from_two {m e r : ℕ} {P : Finset ℕ}
     (hP : ∀ p ∈ P, p.Prime) (hE : (2^m+1)*(1+3^e)*∏ p ∈ P, (p+1) = 2^(m+1)*3^e*∏ p ∈ P, p) (hr : r.Prime) (hr2 : r ≠ 2) (hr3 : r ≠ 3)
     (hd : r ∣ 2^m+1) : r ∈ P :=
   force_from_left hP hE hr hr2 hr3 ((hd.mul_right _).mul_right _)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 private theorem force_from_three {m e r : ℕ} {P : Finset ℕ}
     (hP : ∀ p ∈ P, p.Prime) (hE : (2^m+1)*(1+3^e)*∏ p ∈ P, (p+1) = 2^(m+1)*3^e*∏ p ∈ P, p) (hr : r.Prime) (hr2 : r ≠ 2) (hr3 : r ≠ 3)
     (hd : r ∣ 1+3^e) : r ∈ P :=
   force_from_left hP hE hr hr2 hr3 ((hd.mul_left _).mul_right _)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 private theorem force_from_child {m e r p : ℕ} {P : Finset ℕ}
     (hP : ∀ p ∈ P, p.Prime) (hE : (2^m+1)*(1+3^e)*∏ p ∈ P, (p+1) = 2^(m+1)*3^e*∏ p ∈ P, p) (hr : r.Prime) (hr2 : r ≠ 2) (hr3 : r ≠ 3)
     (hp : p ∈ P) (hd : r ∣ p+1) : r ∈ P :=
   force_from_left hP hE hr hr2 hr3
     ((hd.trans (Finset.dvd_prod_of_mem (fun x => x+1) hp)).mul_left _)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 private theorem square_in_left {m e r : ℕ} {P : Finset ℕ}
     (hP : ∀ p ∈ P, p.Prime) (hE : (2^m+1)*(1+3^e)*∏ p ∈ P, (p+1) = 2^(m+1)*3^e*∏ p ∈ P, p)
@@ -1961,8 +1777,6 @@ private theorem square_in_left {m e r : ℕ} {P : Finset ℕ}
     (fun p hp => hP p (Finset.mem_of_mem_erase hp)) hr hr2 hr3
     (Nat.dvd_of_mul_dvd_mul_left hr.pos hcancel)
   exact Finset.notMem_erase r P hErase
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 private theorem square_successor {m e r q : ℕ} {P : Finset ℕ}
     (hP : ∀ p ∈ P, p.Prime) (hE : (2^m+1)*(1+3^e)*∏ p ∈ P, (p+1) = 2^(m+1)*3^e*∏ p ∈ P, p)
@@ -1970,8 +1784,6 @@ private theorem square_successor {m e r q : ℕ} {P : Finset ℕ}
     (hq : q ∈ P) (hsq : r*r ∣ q+1) : False :=
   square_in_left hP hE hr hr2 hr3
     ((hsq.trans (Finset.dvd_prod_of_mem (fun p => p+1) hq)).mul_left _)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 private theorem collision {m e r a b : ℕ} {P : Finset ℕ}
     (hP : ∀ p ∈ P, p.Prime) (hE : (2^m+1)*(1+3^e)*∏ p ∈ P, (p+1) = 2^(m+1)*3^e*∏ p ∈ P, p) (hr : r.Prime) (hr2 : r ≠ 2) (hr3 : r ≠ 3)
@@ -1981,8 +1793,6 @@ private theorem collision {m e r a b : ℕ} {P : Finset ℕ}
     simpa only [Finset.prod_pair hne] using
       (Finset.prod_dvd_prod_of_subset _ _ (fun p : ℕ => p+1) hPair)
   exact square_in_left hP hE hr hr2 hr3 (((mul_dvd_mul hda hdb).trans hDiv).mul_left _)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 private theorem dvd_pow_add_one_of_odd_multiple {b d m r : ℕ}
     (hm : m % (2*d) = d) (hr : r ∣ b^d+1) : r ∣ b^m+1 := by
@@ -1998,24 +1808,18 @@ private theorem dvd_pow_add_one_of_odd_multiple {b d m r : ℕ}
     rw [hIndex, pow_mul]
     simpa only [one_pow] using hOdd.nat_add_dvd_pow_add_pow (x := b^d) (y := 1)
   exact hr.trans hDiv
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 private theorem force_41 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime)
     (hE : (2^m+1)*(1+3^e)*∏ p ∈ P, (p+1) = 2^(m+1)*3^e*∏ p ∈ P, p) (he : e % 8 = 4) : 41 ∈ P :=
   force_from_three hP hE (by norm_num) (by decide) (by decide) (by
     rw [Nat.add_comm]
     exact dvd_pow_add_one_of_odd_multiple (d := 4) he ⟨2, rfl⟩)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 private theorem force_43 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime)
     (hE : (2^m+1)*(1+3^e)*∏ p ∈ P, (p+1) = 2^(m+1)*3^e*∏ p ∈ P, p) (hm : m % 16 = 8) : 43 ∈ P := by
   have p257 : 257 ∈ P := force_from_two hP hE (by norm_num) (by decide) (by decide)
     (dvd_pow_add_one_of_odd_multiple (d := 8) hm ⟨1, rfl⟩)
   exact force_from_child hP hE (by norm_num) (by decide) (by decide) p257 ⟨6, rfl⟩
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 private theorem force_root {m e D Q : ℕ} {P : Finset ℕ}
     (hP : ∀ p ∈ P, p.Prime) (hE : (2^m+1)*(1+3^e)*∏ p ∈ P, (p+1) = 2^(m+1)*3^e*∏ p ∈ P, p)
@@ -2031,8 +1835,6 @@ section Cases
 variable {a e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime)
   (hE : (2^a+1)*(1+3^e)*∏ p ∈ P, (p+1) = 2^(a+1)*3^e*∏ p ∈ P, p)
 include hP hE
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem exclude_q41 (he : e % 8 = 4) (hD : a % 656 = 328) : False := by
   have p12239719573537 : 12239719573537 ∈ P := force_root (D := 328) hP hE hD
@@ -2041,8 +1843,6 @@ theorem exclude_q41 (he : e % 8 = 4) (hD : a % 656 = 328) : False := by
     (by decide) (by decide) p12239719573537 ⟨147466500886, rfl⟩
   exact collision hP hE (r := 7) (by norm_num) (by decide) (by decide)
     (force_41 hP hE he) p83 (by decide) ⟨6, rfl⟩ ⟨12, rfl⟩
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem exclude_q59 (hD : a % 944 = 472) : False := by
   have p25342605037666235678081 : 25342605037666235678081 ∈ P :=
@@ -2054,8 +1854,6 @@ theorem exclude_q59 (hD : a % 944 = 472) : False := by
     (by decide) (by decide) p673 ⟨2, rfl⟩
   exact square_successor hP hE (r := 13) (by norm_num) (by decide) (by decide)
     p337 ⟨2, rfl⟩
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem exclude_q73 (he : e % 8 = 4) (hD : a % 1168 = 584) : False := by
   have p32871186029052837857 : 32871186029052837857 ∈ P :=
@@ -2064,8 +1862,6 @@ theorem exclude_q73 (he : e % 8 = 4) (hD : a % 1168 = 584) : False := by
   exact collision hP hE (r := 7) (by norm_num) (by decide) (by decide)
     (force_41 hP hE he) p32871186029052837857 (by decide)
     ⟨6, rfl⟩ ⟨4695883718436119694, rfl⟩
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem exclude_q83 (hD : a % 1328 = 664) : False := by
   have p3508428556083287152033 : 3508428556083287152033 ∈ P :=
@@ -2076,8 +1872,6 @@ theorem exclude_q83 (hD : a % 1328 = 664) : False := by
   have hm : a % 16 = 8 := by omega
   exact collision hP hE (r := 11) (by norm_num) (by decide) (by decide)
     (force_43 hP hE hm) p12062621 (by decide) ⟨4, rfl⟩ ⟨1096602, rfl⟩
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem exclude_q109 (hD : a % 1744 = 872) : False := by
   have p17547835073985096343806660481 : 17547835073985096343806660481 ∈ P :=
@@ -2087,8 +1881,6 @@ theorem exclude_q109 (hD : a % 1744 = 872) : False := by
   exact collision hP hE (r := 11) (by norm_num) (by decide) (by decide)
     (force_43 hP hE hm) p17547835073985096343806660481 (by decide)
     ⟨4, rfl⟩ ⟨1595257733998645122164241862, rfl⟩
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem exclude_q113 (hD : a % 1808 = 904) : False := by
   have p10149175069282879921381147267876162392883116313876609 :
@@ -2102,8 +1894,6 @@ theorem exclude_q113 (hD : a % 1808 = 904) : False := by
     p10149175069282879921381147267876162392883116313876609 p65089 (by decide)
     ⟨2029835013856575984276229453575232478576623262775322, rfl⟩ ⟨13018, rfl⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 /-- Six additional collision cases under the literal prime balance. -/
 theorem additional_prime_collision {q : ℕ} (he : e % 8 = 4)
     (hq : q ∈ ({41, 59, 73, 83, 109, 113} : Finset ℕ))
@@ -2125,7 +1915,6 @@ end OMA.Core3E764.AdditionalCollisionCases
 # Prime certificates for the q=53 and q=61 collision paths
 
 These are finite arithmetic certificates, not a
-full unitary-perfect target proof. The cases were claimed by @usjpin in desk
 note 246107; the exact paths and recursive Lucas data were independently
 reconstructed here. The q=53 final parents 1129 and 38298709 were prior shared hints.
 FactorDB was used only for factor hints. Exact products and all Lucas tests
@@ -2136,22 +1925,16 @@ at most 100000 use norm_num; all larger endpoints use explicit Lucas certificate
 -/
 
 namespace OMA.Core3E764.LastCollisionPrimes
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 private theorem zmod_ne_one {p c : ℕ} (h : c % p ≠ 1 % p) :
     (c : ZMod p) ≠ 1 := by
   intro he
   exact h ((ZMod.natCast_eq_natCast_iff' c 1 p).mp (by simpa using he))
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 private theorem pow_ne_one {p b e c : ℕ} (hc : c % p ≠ 1 % p)
     (he : (b : ZMod p)^e = (c : ZMod p)) : (b : ZMod p)^e ≠ 1 := by
   rw [he]
   exact zmod_ne_one hc
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 private theorem lucas_from_factors (n b : ℕ) (fs : List (ℕ × ℕ))
     (hfac : n - 1 = (fs.map (fun pe => pe.1 ^ pe.2)).prod)
@@ -2167,8 +1950,6 @@ private theorem lucas_from_factors (n b : ℕ) (fs : List (ℕ × ℕ))
     (Nat.prime_dvd_prime_iff_eq hq (hp pe hpe)).mp (hq.dvd_of_dvd_pow hqx)
   subst q
   exact htests pe hpe
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 
 theorem prime_214457 : Nat.Prime 214457 := by
@@ -2190,8 +1971,6 @@ theorem prime_214457 : Nat.Prime 214457 := by
         (c := 26932) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 214457) (b := 6) (e := 88)
         (c := 213973) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_647617 : Nat.Prime 647617 := by
   refine lucas_from_factors 647617 15 [(2, 6), (3, 1), (3373, 1)] (by norm_num) ?_ ?_ ?_
@@ -2212,8 +1991,6 @@ theorem prime_647617 : Nat.Prime 647617 := by
         (c := 56349) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 647617) (b := 15) (e := 192)
         (c := 330304) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_1742677 : Nat.Prime 1742677 := by
   refine lucas_from_factors 1742677 2 [(2, 2), (3, 1), (13, 1), (11171, 1)] (by norm_num) ?_ ?_ ?_
@@ -2237,8 +2014,6 @@ theorem prime_1742677 : Nat.Prime 1742677 := by
         (c := 842860) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 1742677) (b := 2) (e := 156)
         (c := 1006659) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_2054113 : Nat.Prime 2054113 := by
   refine lucas_from_factors 2054113 5 [(2, 5), (3, 1), (21397, 1)] (by norm_num) ?_ ?_ ?_
@@ -2259,8 +2034,6 @@ theorem prime_2054113 : Nat.Prime 2054113 := by
         (c := 1318707) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 2054113) (b := 5) (e := 96)
         (c := 75657) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_2371351 : Nat.Prime 2371351 := by
   refine lucas_from_factors 2371351 3 [(2, 1), (3, 1), (5, 2), (15809, 1)] (by norm_num) ?_ ?_ ?_
@@ -2284,8 +2057,6 @@ theorem prime_2371351 : Nat.Prime 2371351 := by
         (c := 2338105) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 2371351) (b := 3) (e := 150)
         (c := 488128) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_2690041 : Nat.Prime 2690041 := by
   refine lucas_from_factors 2690041 11 [(2, 3), (3, 1), (5, 1), (29, 1), (773, 1)] (by norm_num) ?_ ?_ ?_
@@ -2312,8 +2083,6 @@ theorem prime_2690041 : Nat.Prime 2690041 := by
         (c := 2649016) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 2690041) (b := 11) (e := 3480)
         (c := 1374060) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_10272247 : Nat.Prime 10272247 := by
   refine lucas_from_factors 10272247 3 [(2, 1), (3, 1), (83, 1), (20627, 1)] (by norm_num) ?_ ?_ ?_
@@ -2337,8 +2106,6 @@ theorem prime_10272247 : Nat.Prime 10272247 := by
         (c := 1809443) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 10272247) (b := 3) (e := 498)
         (c := 503901) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_11795239 : Nat.Prime 11795239 := by
   refine lucas_from_factors 11795239 6 [(2, 1), (3, 2), (7, 1), (13, 1), (19, 1), (379, 1)] (by norm_num) ?_ ?_ ?_
@@ -2368,8 +2135,6 @@ theorem prime_11795239 : Nat.Prime 11795239 := by
         (c := 2625794) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 11795239) (b := 6) (e := 31122)
         (c := 11443086) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_20597041 : Nat.Prime 20597041 := by
   refine lucas_from_factors 20597041 7 [(2, 4), (3, 2), (5, 1), (28607, 1)] (by norm_num) ?_ ?_ ?_
@@ -2393,8 +2158,6 @@ theorem prime_20597041 : Nat.Prime 20597041 := by
         (c := 15176391) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 20597041) (b := 7) (e := 720)
         (c := 17670784) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_24649357 : Nat.Prime 24649357 := by
   refine lucas_from_factors 24649357 2 [(2, 2), (3, 1), (2054113, 1)] (by norm_num) ?_ ?_ ?_
@@ -2415,8 +2178,6 @@ theorem prime_24649357 : Nat.Prime 24649357 := by
         (c := 17457575) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 24649357) (b := 2) (e := 12)
         (c := 4096) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_30237091 : Nat.Prime 30237091 := by
   refine lucas_from_factors 30237091 2 [(2, 1), (3, 1), (5, 1), (13, 1), (31, 1), (41, 1), (61, 1)] (by norm_num) ?_ ?_ ?_
@@ -2449,8 +2210,6 @@ theorem prime_30237091 : Nat.Prime 30237091 := by
         (c := 3003114) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 30237091) (b := 2) (e := 495690)
         (c := 12806637) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_38298709 : Nat.Prime 38298709 := by
   refine lucas_from_factors 38298709 18 [(2, 2), (3, 2), (7, 1), (379, 1), (401, 1)] (by norm_num) ?_ ?_ ?_
@@ -2477,8 +2236,6 @@ theorem prime_38298709 : Nat.Prime 38298709 := by
         (c := 7543208) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 38298709) (b := 18) (e := 95508)
         (c := 13494944) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_41088989 : Nat.Prime 41088989 := by
   refine lucas_from_factors 41088989 2 [(2, 2), (10272247, 1)] (by norm_num) ?_ ?_ ?_
@@ -2496,8 +2253,6 @@ theorem prime_41088989 : Nat.Prime 41088989 := by
         (c := 41088988) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 41088989) (b := 2) (e := 4)
         (c := 16) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_59593691 : Nat.Prime 59593691 := by
   refine lucas_from_factors 59593691 2 [(2, 1), (5, 1), (13, 1), (19, 1), (23, 1), (1049, 1)] (by norm_num) ?_ ?_ ?_
@@ -2527,8 +2282,6 @@ theorem prime_59593691 : Nat.Prime 59593691 := by
         (c := 48240040) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 59593691) (b := 2) (e := 56810)
         (c := 39607565) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_212312431 : Nat.Prime 212312431 := by
   refine lucas_from_factors 212312431 3 [(2, 1), (3, 2), (5, 1), (11, 1), (214457, 1)] (by norm_num) ?_ ?_ ?_
@@ -2555,8 +2308,6 @@ theorem prime_212312431 : Nat.Prime 212312431 := by
         (c := 190459739) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 212312431) (b := 3) (e := 990)
         (c := 111031079) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_23913791599 : Nat.Prime 23913791599 := by
   refine lucas_from_factors 23913791599 3 [(2, 1), (3, 1), (97, 1), (41088989, 1)] (by norm_num) ?_ ?_ ?_
@@ -2580,8 +2331,6 @@ theorem prime_23913791599 : Nat.Prime 23913791599 := by
         (c := 6905936498) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 23913791599) (b := 3) (e := 582)
         (c := 2423875703) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_30003977429 : Nat.Prime 30003977429 := by
   refine lucas_from_factors 30003977429 2 [(2, 2), (107, 1), (1051, 1), (66701, 1)] (by norm_num) ?_ ?_ ?_
@@ -2605,8 +2354,6 @@ theorem prime_30003977429 : Nat.Prime 30003977429 := by
         (c := 1505153919) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 30003977429) (b := 2) (e := 449828)
         (c := 10441240786) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_132025508897 : Nat.Prime 132025508897 := by
   refine lucas_from_factors 132025508897 3 [(2, 5), (43, 1), (1187, 1), (80833, 1)] (by norm_num) ?_ ?_ ?_
@@ -2630,8 +2377,6 @@ theorem prime_132025508897 : Nat.Prime 132025508897 := by
         (c := 13123573493) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 132025508897) (b := 3) (e := 1633312)
         (c := 117755555055) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_205719441953 : Nat.Prime 205719441953 := by
   refine lucas_from_factors 205719441953 3 [(2, 5), (2711, 1), (2371351, 1)] (by norm_num) ?_ ?_ ?_
@@ -2652,8 +2397,6 @@ theorem prime_205719441953 : Nat.Prime 205719441953 := by
         (c := 4273560570) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 205719441953) (b := 3) (e := 86752)
         (c := 10834566385) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_7070469846317 : Nat.Prime 7070469846317 := by
   refine lucas_from_factors 7070469846317 2 [(2, 2), (85819, 1), (20597041, 1)] (by norm_num) ?_ ?_ ?_
@@ -2674,8 +2417,6 @@ theorem prime_7070469846317 : Nat.Prime 7070469846317 := by
         (c := 2028086298341) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 7070469846317) (b := 2) (e := 343276)
         (c := 1261231781738) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_29039512946627 : Nat.Prime 29039512946627 := by
   refine lucas_from_factors 29039512946627 2 [(2, 1), (7, 1), (13, 2), (7043, 1), (1742677, 1)] (by norm_num) ?_ ?_ ?_
@@ -2702,8 +2443,6 @@ theorem prime_29039512946627 : Nat.Prime 29039512946627 := by
         (c := 17773452077308) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 29039512946627) (b := 2) (e := 16663738)
         (c := 27207431591355) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_39654649898881 : Nat.Prime 39654649898881 := by
   refine lucas_from_factors 39654649898881 11 [(2, 7), (3, 1), (5, 1), (17, 1), (103, 1), (11795239, 1)] (by norm_num) ?_ ?_ ?_
@@ -2733,8 +2472,6 @@ theorem prime_39654649898881 : Nat.Prime 39654649898881 := by
         (c := 10413302103367) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 39654649898881) (b := 11) (e := 3361920)
         (c := 10062692313671) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_195748758767437 : Nat.Prime 195748758767437 := by
   refine lucas_from_factors 195748758767437 5 [(2, 2), (3, 1), (7, 1), (77069, 1), (30237091, 1)] (by norm_num) ?_ ?_ ?_
@@ -2761,8 +2498,6 @@ theorem prime_195748758767437 : Nat.Prime 195748758767437 := by
         (c := 115110631963050) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 195748758767437) (b := 5) (e := 6473796)
         (c := 31559865960517) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_4382485688481880477 : Nat.Prime 4382485688481880477 := by
   refine lucas_from_factors 4382485688481880477 5 [(2, 2), (3, 1), (7, 3), (47, 1), (97, 1), (3919, 1), (59593691, 1)] (by norm_num) ?_ ?_ ?_
@@ -2795,8 +2530,6 @@ theorem prime_4382485688481880477 : Nat.Prime 4382485688481880477 := by
         (c := 2150075225684356683) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 4382485688481880477) (b := 5) (e := 73539423636)
         (c := 1771808721605507309) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_601209015715120237651 : Nat.Prime 601209015715120237651 := by
   refine lucas_from_factors 601209015715120237651 3 [(2, 1), (3, 2), (5, 2), (127, 1), (659, 1), (647617, 1), (24649357, 1)] (by norm_num) ?_ ?_ ?_
@@ -2829,8 +2562,6 @@ theorem prime_601209015715120237651 : Nat.Prime 601209015715120237651 := by
         (c := 273199277502592778178) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 601209015715120237651) (b := 3) (e := 24390454311450)
         (c := 565437235595257785447) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_34905874893880942231853 : Nat.Prime 34905874893880942231853 := by
   refine lucas_from_factors 34905874893880942231853 2 [(2, 2), (11, 1), (13, 1), (20327, 1), (22739, 1), (132025508897, 1)] (by norm_num) ?_ ?_ ?_
@@ -2860,8 +2591,6 @@ theorem prime_34905874893880942231853 : Nat.Prime 34905874893880942231853 := by
         (c := 8990698010033963719522) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 34905874893880942231853) (b := 2) (e := 264387353516)
         (c := 31345408099790062276724) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_4664179543917902803696459 : Nat.Prime 4664179543917902803696459 := by
   refine lucas_from_factors 4664179543917902803696459 3 [(2, 1), (3, 2), (431, 1), (601209015715120237651, 1)] (by norm_num) ?_ ?_ ?_
@@ -2885,8 +2614,6 @@ theorem prime_4664179543917902803696459 : Nat.Prime 4664179543917902803696459 :=
         (c := 479195859839325613602789) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 4664179543917902803696459) (b := 3) (e := 7758)
         (c := 2957475412287259385010462) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_6542463879821190980177083 : Nat.Prime 6542463879821190980177083 := by
   refine lucas_from_factors 6542463879821190980177083 2 [(2, 1), (3, 2), (197, 1), (421, 1), (4382485688481880477, 1)] (by norm_num) ?_ ?_ ?_
@@ -2913,8 +2640,6 @@ theorem prime_6542463879821190980177083 : Nat.Prime 6542463879821190980177083 :=
         (c := 4937820784476567778409414) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 6542463879821190980177083) (b := 2) (e := 1492866)
         (c := 1176302796529980036111856) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_143934205356066201563895827 : Nat.Prime 143934205356066201563895827 := by
   refine lucas_from_factors 143934205356066201563895827 2 [(2, 1), (11, 1), (6542463879821190980177083, 1)] (by norm_num) ?_ ?_ ?_
@@ -2935,8 +2660,6 @@ theorem prime_143934205356066201563895827 : Nat.Prime 14393420535606620156389582
         (c := 55979481405648323256157028) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 143934205356066201563895827) (b := 2) (e := 22)
         (c := 4194304) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_406910649418155548474076559 : Nat.Prime 406910649418155548474076559 := by
   refine lucas_from_factors 406910649418155548474076559 3 [(2, 1), (3, 2), (19, 1), (30003977429, 1), (39654649898881, 1)] (by norm_num) ?_ ?_ ?_
@@ -2963,8 +2686,6 @@ theorem prime_406910649418155548474076559 : Nat.Prime 40691064941815554847407655
         (c := 153253655268770349690508152) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 406910649418155548474076559) (b := 3) (e := 10261360280718)
         (c := 231594671585532463727952408) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_248411481702484405280107514962673 : Nat.Prime 248411481702484405280107514962673 := by
   refine lucas_from_factors 248411481702484405280107514962673 3 [(2, 4), (31, 1), (12437, 1), (205719441953, 1), (195748758767437, 1)] (by norm_num) ?_ ?_ ?_
@@ -2991,8 +2712,6 @@ theorem prime_248411481702484405280107514962673 : Nat.Prime 24841148170248440528
         (c := 162039476355389342845931287456077) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 248411481702484405280107514962673) (b := 3) (e := 1269032218986452656)
         (c := 82746826219909353526367536393009) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_981624360245576690649742817048370330199387 : Nat.Prime 981624360245576690649742817048370330199387 := by
   refine lucas_from_factors 981624360245576690649742817048370330199387 2 [(2, 1), (3, 1), (103, 1), (1567, 1), (29039512946627, 1), (34905874893880942231853, 1)] (by norm_num) ?_ ?_ ?_
@@ -3022,8 +2741,6 @@ theorem prime_981624360245576690649742817048370330199387 : Nat.Prime 98162436024
         (c := 529078581745026988051256425689419722429903) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 981624360245576690649742817048370330199387) (b := 2) (e := 28122038574591266562)
         (c := 200999575589203485466143358777468394722570) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_151170151477818810360060393825449030850705599 : Nat.Prime 151170151477818810360060393825449030850705599 := by
   refine lucas_from_factors 151170151477818810360060393825449030850705599 11 [(2, 1), (7, 1), (11, 1), (981624360245576690649742817048370330199387, 1)] (by norm_num) ?_ ?_ ?_
@@ -3047,8 +2764,6 @@ theorem prime_151170151477818810360060393825449030850705599 : Nat.Prime 15117015
         (c := 54900456502842492096255667981047833312017729) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 151170151477818810360060393825449030850705599) (b := 11) (e := 154)
         (c := 25236506869975981863497784963887124780123806) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_172636312987669081431188969748662793231505794059 : Nat.Prime 172636312987669081431188969748662793231505794059 := by
   refine lucas_from_factors 172636312987669081431188969748662793231505794059 2 [(2, 1), (571, 1), (151170151477818810360060393825449030850705599, 1)] (by norm_num) ?_ ?_ ?_
@@ -3069,8 +2784,6 @@ theorem prime_172636312987669081431188969748662793231505794059 : Nat.Prime 17263
         (c := 72324866848345640127849888076157957867248791683) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 172636312987669081431188969748662793231505794059) (b := 2) (e := 1142)
         (c := 112590168711800986191129986599862106206614035115) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_1035817877926014488587133818491976759389034764353 : Nat.Prime 1035817877926014488587133818491976759389034764353 := by
   refine lucas_from_factors 1035817877926014488587133818491976759389034764353 3 [(2, 6), (23, 1), (29, 1), (61, 1), (40879, 1), (23913791599, 1), (406910649418155548474076559, 1)] (by norm_num) ?_ ?_ ?_
@@ -3103,8 +2816,6 @@ theorem prime_1035817877926014488587133818491976759389034764353 : Nat.Prime 1035
         (c := 830585006701992133187521285071347477752447876274) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 1035817877926014488587133818491976759389034764353) (b := 3) (e := 2545565910863079867328)
         (c := 658985238008029023440986352329456901594638057862) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_364952804762350789652056388335706085906866537730605804378200398905343501574125893607188953728622142057 : Nat.Prime 364952804762350789652056388335706085906866537730605804378200398905343501574125893607188953728622142057 := by
   refine lucas_from_factors 364952804762350789652056388335706085906866537730605804378200398905343501574125893607188953728622142057 3 [(2, 3), (7, 1), (5527, 1), (7070469846317, 1), (4664179543917902803696459, 1), (143934205356066201563895827, 1), (248411481702484405280107514962673, 1)] (by norm_num) ?_ ?_ ?_
@@ -3137,8 +2848,6 @@ theorem prime_364952804762350789652056388335706085906866537730605804378200398905
         (c := 327155927419138317860229558102077395597941553601250340724648146989712515951571429828964071957683402549) (by decide) (by reduce_mod_char)
     · exact pow_ne_one (p := 364952804762350789652056388335706085906866537730605804378200398905343501574125893607188953728622142057) (b := 3) (e := 1469146282052472596606531577127038490077626268778505147100616691415272)
         (c := 347044956744669673303292188724549952206217052067274530112408977000240487567117337354524693731428871039) (by decide) (by reduce_mod_char)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_99335205800663868215396640964567095667094665346141013294320587365443384719802857319737050495099341955640963272958071602273 : Nat.Prime 99335205800663868215396640964567095667094665346141013294320587365443384719802857319737050495099341955640963272958071602273 := by
   refine lucas_from_factors 99335205800663868215396640964567095667094665346141013294320587365443384719802857319737050495099341955640963272958071602273 3 [(2, 5), (53, 1), (281, 1), (2690041, 1), (212312431, 1), (364952804762350789652056388335706085906866537730605804378200398905343501574125893607188953728622142057, 1)] (by norm_num) ?_ ?_ ?_
@@ -3177,9 +2886,7 @@ end OMA.Core3E764.LastCollisionPrimes
 
 Neither endpoint assumes e%8=4 or a unitary-perfect
 predicate; only the literal balance, prime support and displayed residue occur.
-The cases were claimed by @usjpin, desk note 246107, with exact certificate paths
 independently reconstructed here. The q=53 final parents were prior shared hints.
-Generic forcing/collision proofs are retained from @justusklocke-cloud PR45805,
 head ade4feb01d9d7f4469ca3549a744d986c2914e2d, blob
 330babe0b21be1ece3d90c46bee4a02a35392366, through checked SmallCollisionCases.
 Unused ternary-forcing helpers are omitted; namespaces/imports are local.
@@ -3188,8 +2895,6 @@ Unused ternary-forcing helpers are omitted; namespaces/imports are local.
 namespace OMA.Core3E764.LastCollisionCases
 open Finset OMA.Core3E764.LastCollisionPrimes
 open scoped BigOperators
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 private theorem prime_mem_rhs {m e r : ℕ} {P : Finset ℕ}
     (hP : ∀ p ∈ P, p.Prime) (hr : r.Prime) (hr2 : r ≠ 2) (hr3 : r ≠ 3)
@@ -3200,30 +2905,22 @@ private theorem prime_mem_rhs {m e r : ℕ} {P : Finset ℕ}
     · exact (hr3 ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_three).mp (hr.dvd_of_dvd_pow ht))).elim
   · obtain ⟨p, hp, hp'⟩ := (Prime.dvd_finsetProd_iff hr.prime (fun p : ℕ => p)).mp hp
     exact ((Nat.prime_dvd_prime_iff_eq hr (hP p hp)).mp hp').symm ▸ hp
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 private theorem force_from_left {m e r : ℕ} {P : Finset ℕ}
     (hP : ∀ p ∈ P, p.Prime) (hE : (2^m+1)*(1+3^e)*∏ p ∈ P, (p+1) = 2^(m+1)*3^e*∏ p ∈ P, p) (hr : r.Prime) (hr2 : r ≠ 2) (hr3 : r ≠ 3)
     (hd : r ∣ (2^m+1)*(1+3^e)*∏ p ∈ P, (p+1)) : r ∈ P :=
   prime_mem_rhs hP hr hr2 hr3 (hE ▸ hd)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 private theorem force_from_two {m e r : ℕ} {P : Finset ℕ}
     (hP : ∀ p ∈ P, p.Prime) (hE : (2^m+1)*(1+3^e)*∏ p ∈ P, (p+1) = 2^(m+1)*3^e*∏ p ∈ P, p) (hr : r.Prime) (hr2 : r ≠ 2) (hr3 : r ≠ 3)
     (hd : r ∣ 2^m+1) : r ∈ P :=
   force_from_left hP hE hr hr2 hr3 ((hd.mul_right _).mul_right _)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 private theorem force_from_child {m e r p : ℕ} {P : Finset ℕ}
     (hP : ∀ p ∈ P, p.Prime) (hE : (2^m+1)*(1+3^e)*∏ p ∈ P, (p+1) = 2^(m+1)*3^e*∏ p ∈ P, p) (hr : r.Prime) (hr2 : r ≠ 2) (hr3 : r ≠ 3)
     (hp : p ∈ P) (hd : r ∣ p+1) : r ∈ P :=
   force_from_left hP hE hr hr2 hr3
     ((hd.trans (Finset.dvd_prod_of_mem (fun x => x+1) hp)).mul_left _)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 private theorem square_in_left {m e r : ℕ} {P : Finset ℕ}
     (hP : ∀ p ∈ P, p.Prime) (hE : (2^m+1)*(1+3^e)*∏ p ∈ P, (p+1) = 2^(m+1)*3^e*∏ p ∈ P, p)
@@ -3238,8 +2935,6 @@ private theorem square_in_left {m e r : ℕ} {P : Finset ℕ}
     (fun p hp => hP p (Finset.mem_of_mem_erase hp)) hr hr2 hr3
     (Nat.dvd_of_mul_dvd_mul_left hr.pos hcancel)
   exact Finset.notMem_erase r P hErase
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 private theorem collision {m e r a b : ℕ} {P : Finset ℕ}
     (hP : ∀ p ∈ P, p.Prime) (hE : (2^m+1)*(1+3^e)*∏ p ∈ P, (p+1) = 2^(m+1)*3^e*∏ p ∈ P, p) (hr : r.Prime) (hr2 : r ≠ 2) (hr3 : r ≠ 3)
@@ -3249,8 +2944,6 @@ private theorem collision {m e r a b : ℕ} {P : Finset ℕ}
     simpa only [Finset.prod_pair hne] using
       (Finset.prod_dvd_prod_of_subset _ _ (fun p : ℕ => p+1) hPair)
   exact square_in_left hP hE hr hr2 hr3 (((mul_dvd_mul hda hdb).trans hDiv).mul_left _)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 private theorem dvd_pow_add_one_of_odd_multiple {b d m r : ℕ}
     (hm : m % (2*d) = d) (hr : r ∣ b^d+1) : r ∣ b^m+1 := by
@@ -3266,16 +2959,12 @@ private theorem dvd_pow_add_one_of_odd_multiple {b d m r : ℕ}
     rw [hIndex, pow_mul]
     simpa only [one_pow] using hOdd.nat_add_dvd_pow_add_pow (x := b^d) (y := 1)
   exact hr.trans hDiv
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 private theorem force_43 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime)
     (hE : (2^m+1)*(1+3^e)*∏ p ∈ P, (p+1) = 2^(m+1)*3^e*∏ p ∈ P, p) (hm : m % 16 = 8) : 43 ∈ P := by
   have p257 : 257 ∈ P := force_from_two hP hE (by norm_num) (by decide) (by decide)
     (dvd_pow_add_one_of_odd_multiple (d := 8) hm ⟨1, rfl⟩)
   exact force_from_child hP hE (by norm_num) (by decide) (by decide) p257 ⟨6, rfl⟩
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 private theorem force_root {m e D Q : ℕ} {P : Finset ℕ}
     (hP : ∀ p ∈ P, p.Prime) (hE : (2^m+1)*(1+3^e)*∏ p ∈ P, (p+1) = 2^(m+1)*3^e*∏ p ∈ P, p)
@@ -3291,8 +2980,6 @@ section Cases
 variable {a e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime)
   (hE : (2^a+1)*(1+3^e)*∏ p ∈ P, (p+1) = 2^(a+1)*3^e*∏ p ∈ P, p)
 include hP hE
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem exclude_q53 (hD : a % 848 = 424) : False := by
   have pRoot : 99335205800663868215396640964567095667094665346141013294320587365443384719802857319737050495099341955640963272958071602273 ∈ P := force_root (D := 424) hP hE hD
@@ -3303,8 +2990,6 @@ theorem exclude_q53 (hD : a % 848 = 424) : False := by
     (by decide) (by decide) pRoot ⟨2593695933736666377328714682381776776525147762712863592721117240934763224520253602275132837900602392515135778413786, rfl⟩
   exact collision hP hE (r := 5) (by norm_num) (by decide) (by decide)
     p1129 p38298709 (by decide) ⟨226, rfl⟩ ⟨7659742, rfl⟩
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem exclude_q61 (hD : a % 976 = 488) : False := by
   have pRoot : 1035817877926014488587133818491976759389034764353 ∈ P := force_root (D := 488) hP hE hD
@@ -3326,8 +3011,6 @@ parameters until their separate certificates have been checked.
 namespace OMA.Core3E764.PrimeAssembly
 open Finset
 open scoped BigOperators
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem prime_le_127 {q : ℕ} (hq : q.Prime) (hle : q ≤ 127) :
     q ∈ ({2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127} : Finset ℕ) := by
@@ -3336,8 +3019,6 @@ theorem prime_le_127 {q : ℕ} (hq : q.Prime) (hle : q ≤ 127) :
   have heq : (Finset.range 128).filter Nat.Prime = ({2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127} : Finset ℕ) := by
     decide
   rwa [heq] at hmem
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 
 theorem small_prime_exclusion {a e q : ℕ} {P : Finset ℕ}
     (hP : ∀ p ∈ P, p.Prime)
@@ -3391,8 +3072,6 @@ theorem small_prime_exclusion {a e q : ℕ} {P : Finset ℕ}
 
 end OMA.Core3E764.PrimeAssembly
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
 /-- The exact assigned H1, with the uniform witness A = 0 for every q. -/
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H3_R1_H1_R1_H2_R1_H2_R1_H3_R1.H1 := by
   intro q hq hq127

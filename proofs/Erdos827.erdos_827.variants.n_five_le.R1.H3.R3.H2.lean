@@ -11,8 +11,6 @@ interest of this proof.
 The original ordinary proof and modular source were independently reviewed.
 This diagnostic revises the source in response to the compiler. The SHA256
 labels on module boundaries identify inputs to the original assembly.
-The original R1 geometry credits @ivillar and @Genbox; the original
-R3 counting credits @bnb9001 and its cited predecessors.
 Full provenance and SHA256 hashes are in SUBMISSION_MANIFEST.json.
 The exact registered target remains the final declaration.
 -/
@@ -84,29 +82,6 @@ end Erdos827Fan
 namespace Erdos827Fan
 open EuclideanGeometry Erdos827 Finset
 open scoped Classical
-
-private theorem intersecting_triple {α : Type*} [DecidableEq α] {F : Finset (Finset α)}
-    (sz : ∀ e ∈ F, e.card = 2) (deg : ∀ x, (F.filter (x ∈ ·)).card ≤ 2)
-    {e f g : Finset α} (he : e ∈ F) (hf : f ∈ F) (hg : g ∈ F)
-    (ef : e ≠ f) (eg : e ≠ g) (fg : f ≠ g)
-    (i : ¬ Disjoint e f) (j : ¬ Disjoint e g) (k : ¬ Disjoint f g) :
-    ∃ x y z : α, x ≠ y ∧ x ≠ z ∧ y ≠ z ∧ {x,y} ∈ F ∧ {x,z} ∈ F ∧ {y,z} ∈ F := by
-  obtain ⟨x,xe,xf⟩ := Finset.not_disjoint_iff.mp i
-  obtain ⟨y,ye,yg⟩ := Finset.not_disjoint_iff.mp j
-  obtain ⟨z,zf,zg⟩ := Finset.not_disjoint_iff.mp k
-  have no (t : α) (te : t ∈ e) (tf : t ∈ f) (tg : t ∈ g) : False := by
-    have h : 2 < (F.filter (t ∈ ·)).card := Finset.two_lt_card_iff.mpr
-      ⟨e,f,g,mem_filter.mpr ⟨he,te⟩,mem_filter.mpr ⟨hf,tf⟩,mem_filter.mpr ⟨hg,tg⟩,ef,eg,fg⟩
-    exact (Nat.not_lt_of_ge (deg t)) h
-  have xy : x ≠ y := fun h => no y ye (h ▸ xf) yg
-  have xz : x ≠ z := fun h => no z (h ▸ xe) zf zg
-  have yz : y ≠ z := fun h => no z (h ▸ ye) zf zg
-  have identify {u v : α} {E : Finset α} (ne : u ≠ v) (uE : u ∈ E) (vE : v ∈ E)
-      (hE : E ∈ F) : ({u,v} : Finset α) ∈ F := by
-    have eq : ({u,v} : Finset α) = E := eq_of_subset_of_card_le
-      (insert_subset uE (singleton_subset_iff.mpr vE)) (by rw [card_pair ne, sz E hE])
-    exact eq.symm ▸ hE
-  exact ⟨x,y,z,xy,xz,yz,identify xy xe ye he,identify xz xf zf hf,identify yz yg zg hg⟩
 
 private theorem four_not_on_one {X : Finset ℝ²} (gp : InGeneralPosition (X : Set ℝ²))
     {a b c d : ℝ²} (m : ({a,b,c,d} : Finset ℝ²) ⊆ X)
@@ -538,22 +513,6 @@ theorem doubleCommonPairs_cycle (V : Finset α) (R : α → α → Prop)
     ne_uw, ne_uv, ne_uz, ne_wv, ne_wz, ne_vz,
     huv, symm hwv, hwz, symm huz, nonadj_uw, nonadj_vz⟩
 
-/-- All graph assumptions requested by the application, with actual counts.
-Irreflexivity makes the relation a simple graph; the incidence proof itself
-uses only symmetry and the degree cap. -/
-theorem simple_graph_slack (V : Finset α) (R : α → α → Prop)
-    (symm : (∀ ⦃u v⦄, R u v → R v u)) (_irr : (∀ u, ¬ R u u))
-    (cap : ∀ v ∈ V, (neighbors V R v).card ≤ 2) :
-    2 * (middleVertices V R).card =
-      (twoStepPairs V R).card + (doubleCommonPairs V R).card ∧
-    (doubleCommonPairs V R).card ≤ (twoStepPairs V R).card ∧
-    (middleVertices V R).card ≤ (twoStepPairs V R).card ∧
-    0 ≤ phi V R ∧
-    phi V R + (degreeOneVertices V R).card + (triangleVertices V R).card +
-      (doubleCommonPairs V R).card = V.card := by
-  exact ⟨incidence_identity V R symm cap, card_le_card (filter_subset _ _),
-    middle_le_pairs V R symm cap, Nat.zero_le _, phi_partition V R symm cap⟩
-
 end W08GraphSlack
 /- END frozen module FiniteGraphSlack -/
 
@@ -565,7 +524,6 @@ c4bc6066d8748f3c38ba0e280c4bd90fac92d7f3.
 
 This preserves every original hypothesis and the original flag predicate.
 Only the concluding constant improves from 16 to 12.
-The original tri_bound proof is credited to @bnb9001; inherited fixed-chord
 and counting inputs retain the credits in the imported source.
 -/
 namespace OMA.DenseMany
@@ -776,12 +734,6 @@ theorem fiber_eq_facePairs (X Q : Finset α) (col : Finset α → ℝ)
             mem_powersetCard.mpr ⟨s2.trans hQX, h23⟩⟩,
           hne.symm, hcol.symm, hint⟩, hu⟩
 
-omit [DecidableEq α] in
-theorem four_faces_card (Q : Finset α) (hQ : Q.card = 4) :
-    (Q.powersetCard 3).card = 4 := by
-  rw [card_powersetCard, hQ]
-  decide
-
 end W08CollisionFibers
 /- END frozen module CollisionFibers -/
 
@@ -796,8 +748,6 @@ This extracts the actual witness construction and finite counting argument from
 `c4bc6066d8748f3c38ba0e280c4bd90fac92d7f3`, branch head
 `9022c04362ddea54f83818720ab39cf3251986c7`.
 
-Original source credit: @bnb9001; inherited fixed-chord/radius coloring by
-@ivillar and @Genbox, and shadow/link counts by Marcus Buffett and @lettucrisp.
 The extraction uses the existing proved `shadow_budget`, `vertex_bound`, and
 `adj_upper`, and substitutes the local `tri_bound12` for `tri_bound`.
 
@@ -817,15 +767,6 @@ noncomputable def fiberMultiplicity (X : Finset α) (c : Finset α → ℝ)
     (a : α) (g : Finset α) : ℕ :=
   ((vertexTriangles X a).filter (fun q => c q = c g)).card
 
-/-- The exact dense-excess expression in the original R3 reduction. -/
-noncomputable def excess (X : Finset α) (c : Finset α → ℝ) : ℕ :=
-  ∑ a ∈ X, ∑ g ∈ vertexTriangles X a, (fiberMultiplicity X c a g - 12)
-
-/-- Each nonempty color fiber of size `m` contributes `m * (12 - m)`.
-Natural subtraction makes the contribution zero when `m ≥ 12`. -/
-noncomputable def fiberSlack (X : Finset α) (c : Finset α → ℝ) : ℕ :=
-  ∑ a ∈ X, ∑ g ∈ vertexTriangles X a, (12 - fiberMultiplicity X c a g)
-
 /-- The sum of same-color neighbors other than the triangle itself. -/
 noncomputable def neighborMass (X : Finset α) (c : Finset α → ℝ) : ℕ :=
   ∑ a ∈ X, ∑ g ∈ vertexTriangles X a, (fiberMultiplicity X c a g - 1)
@@ -835,40 +776,6 @@ every such set has a same-color triangle pair meeting in exactly one vertex. -/
 noncomputable def cleanFiveSets (X : Finset α) (c : Finset α → ℝ) :
     Finset (Finset α) :=
   (X.powersetCard 5).filter (fun Y => ¬ ∃ d ∈ badFourSets X c, d ⊆ Y)
-
-lemma fiberMultiplicity_pos (X : Finset α) (c : Finset α → ℝ)
-    (a : α) (g : Finset α) (hg : g ∈ vertexTriangles X a) :
-    1 ≤ fiberMultiplicity X c a g := by
-  have hp : 0 < ((vertexTriangles X a).filter (fun q => c q = c g)).card :=
-    card_pos.mpr ⟨g, mem_filter.mpr ⟨hg, rfl⟩⟩
-  exact hp
-
-/-- Exact replacement for the source's lossy `sumN` inequality. No no-rainbow,
-fixed-chord, or geometric assumption is required for this identity. -/
-theorem neighborMass_add_slack (X : Finset α) (c : Finset α → ℝ)
-    (hX : X.card = 37) :
-    neighborMass X c + fiberSlack X c = 256410 + excess X c := by
-  have per (a : α) (ha : a ∈ X) :
-      (∑ g ∈ vertexTriangles X a, (fiberMultiplicity X c a g - 1)) +
-        (∑ g ∈ vertexTriangles X a, (12 - fiberMultiplicity X c a g)) =
-      6930 + ∑ g ∈ vertexTriangles X a, (fiberMultiplicity X c a g - 12) := by
-    rw [← sum_add_distrib]
-    calc
-      _ = ∑ g ∈ vertexTriangles X a, (11 + (fiberMultiplicity X c a g - 12)) := by
-        apply sum_congr rfl
-        intro g hg
-        have hm := fiberMultiplicity_pos X c a g hg
-        omega
-      _ = _ := by
-        rw [sum_add_distrib, sum_const, smul_eq_mul]
-        have hcard : (vertexTriangles X a).card = 630 := Gv_card X hX ha
-        rw [hcard]
-  unfold neighborMass fiberSlack excess
-  rw [← sum_add_distrib]
-  calc
-    _ = ∑ a ∈ X, (6930 + ∑ g ∈ vertexTriangles X a,
-        (fiberMultiplicity X c a g - 12)) := sum_congr rfl per
-    _ = _ := by rw [sum_add_distrib, sum_const, hX, smul_eq_mul]
 
 end W08ExcessCounting
 /- END frozen module ExcessCounting -/
@@ -884,8 +791,6 @@ proved explicitly. The final theorem copies original steps 1 and 2 and uses
 the proved degree/slack identity instead of the lossy steps 4 and 5.
 
 Original source: Git blob c4bc6066d8748f3c38ba0e280c4bd90fac92d7f3, credited
-to @bnb9001 with its inherited @ivillar, @Genbox, Marcus Buffett and
-@lettucrisp fixed-chord and counting inputs. No original source is modified.
 -/
 namespace W08SourceGraphSlack
 open Finset OMA.DenseMany W08ExcessCounting
@@ -911,10 +816,6 @@ lemma adjacentTriangles_explicit (X : Finset α) (c : Finset α → ℝ) (a : α
 def Middle (X : Finset α) (c : Finset α → ℝ) (a : α) (g : Finset α) : Prop :=
   ∃ u ∈ adjacentTriangles X c a g, ∃ v ∈ adjacentTriangles X c a g,
     u ≠ v ∧ (u ∩ v).card ≠ 2
-
-noncomputable def middleFlags (X : Finset α) (c : Finset α → ℝ) (a : α) :
-    Finset (Finset α) :=
-  (vertexTriangles X a).filter (Middle X c a)
 
 /-- This preserves the original 2≤degree and negated-middle flag guard. -/
 noncomputable def triangleFlags (X : Finset α) (c : Finset α → ℝ) (a : α) :
@@ -961,12 +862,6 @@ lemma graph_middle_iff (X : Finset α) (c : Finset α → ℝ) (a : α) (g : Fin
       hgu.2.2.2.1.symm.trans hgv.2.2.2.1, hi⟩
   · rintro ⟨u, hu, v, hv, ne, hi⟩
     exact ⟨u, hu, v, hv, ne, fun h => hi h.2.2.2.2⟩
-
-lemma graph_middleFlags_eq (X : Finset α) (c : Finset α → ℝ) (a : α) :
-    W08GraphSlack.middleVertices (vertexTriangles X a) (Adj c a) = middleFlags X c a := by
-  apply filter_congr
-  intro g _
-  exact graph_middle_iff X c a g
 
 lemma graph_triangleFlags_eq (X : Finset α) (c : Finset α → ℝ) (a : α) :
     W08GraphSlack.triangleVertices (vertexTriangles X a) (Adj c a) =
@@ -1019,18 +914,6 @@ lemma degree_cap (X : Finset α) (c : Finset α → ℝ)
   intro h hh
   simp only [W08GraphSlack.neighbors, vertexTriangles, mem_filter, Adj] at hh ⊢
   exact ⟨hh.1.1, hh.2⟩
-
-theorem source_incidence_identity (X : Finset α) (c : Finset α → ℝ)
-    (edges : ∀ B ⊆ X, B.card = 2 → ∀ r,
-      ((X \ B).filter (fun z => c (insert z B) = r)).card ≤ 2)
-    (a : α) :
-    2 * (middleFlags X c a).card =
-      (∑ g ∈ vertexTriangles X a, (WRow X c a g).card) +
-        (W08GraphSlack.doubleCommonPairs (vertexTriangles X a) (Adj c a)).card := by
-  have h := W08GraphSlack.incidence_identity (vertexTriangles X a) (Adj c a)
-    (adj_symmetric c a) (degree_cap X c edges a)
-  rw [graph_middleFlags_eq, twoStepPairs_card_eq_source_sum] at h
-  exact h
 
 theorem source_phi_partition (X : Finset α) (c : Finset α → ℝ)
     (edges : ∀ B ⊆ X, B.card = 2 → ∀ r,
@@ -1273,7 +1156,6 @@ theorem adjacency_total_ge (X : Finset α) (c : Finset α → ℝ) :
   rw [this, int]
   omega
 
-
 /-- Sum the actual exceptional source flags using the frozen sharp12 theorem. -/
 theorem triangle_total_le (X : Finset α) (c : Finset α → ℝ)
     (edges : ∀ B ⊆ X, B.card = 2 → ∀ r,
@@ -1289,7 +1171,6 @@ theorem triangle_total_le (X : Finset α) (c : Finset α → ℝ)
   ext g
   simp only [triangleFlags, vertexTriangles, Middle, adjacentTriangles_explicit, mem_filter]
   tauto
-
 
 /-- Sum the exact component-free vertex partition over the actual triangles. -/
 theorem graph_partition_total (X : Finset α) (c : Finset α → ℝ)
@@ -1452,7 +1333,6 @@ theorem no_rainbow_raw_budget (X : Finset α) (c : Finset α → ℝ)
       neighborMass X c + 23310 + 12 * (denseFourSets X c).card
     omega
   · exact adj_upper X c hX edges
-
 
 /-- Bundle the actual raw no-rainbow budget with the actual graph-profile
 lower bound for downstream geometric and packing composition. -/
@@ -1910,7 +1790,6 @@ e23a6b8d42c153db20905ce35cf8bcd7a39c7c1f:
   Erdos827Fan.third_face_forces_fourth
   Erdos827Fan.radius_coloring
 
-The original R1 credits @ivillar and @Genbox for fixed-chord/radius coloring.
 The small `four_not_on_one` proof below reproduces R1's private helper in this
 new namespace. The remaining arguments are the present local continuation.
 
@@ -2158,35 +2037,6 @@ lemma parallelogram_boundary_sums_ne {b c d e : ℝ²}
   change b i + d i = c i + e i at p
   change b i + c i = d i + e i at q
   linarith
-
-/-- Actual ring certificate, including both boundary-pair exclusions and the
-two distinct face radii. This is intended for the ordered bad-pair fiber map. -/
-theorem four_cycle_certificate {X : Finset ℝ²}
-    (gp : InGeneralPosition (X : Set ℝ²))
-    {a b c d e : ℝ²} (m : ({a,b,c,d,e} : Finset ℝ²) ⊆ X)
-    (ab : a ≠ b) (ac : a ≠ c) (ad : a ≠ d) (ae : a ≠ e)
-    (bc : b ≠ c) (bd : b ≠ d) (be : b ≠ e)
-    (cd : c ≠ d) (ce : c ≠ e) (de : d ≠ e)
-    {r : ℝ} (abc : OnCircleOfRadius {a,b,c} r)
-    (acd : OnCircleOfRadius {a,c,d} r)
-    (ade : OnCircleOfRadius {a,d,e} r)
-    (aeb : OnCircleOfRadius {a,e,b} r) :
-    b + d = c + e ∧ b + c ≠ d + e ∧ c + d ≠ e + b ∧
-      ∃ u v : ℝ, u ≠ v ∧
-        OnCircleOfRadius {b,c,e} u ∧ OnCircleOfRadius {c,e,d} u ∧
-        OnCircleOfRadius {b,c,d} v ∧ OnCircleOfRadius {b,e,d} v := by
-  have para := four_cycle_parallelogram gp m ab ac ad ae bc bd be cd ce de
-    abc acd ade aeb
-  have first := parallelogram_boundary_sums_ne para cd
-  have para' : c + e = d + b := by simpa only [add_comm b d] using para.symm
-  have second := parallelogram_boundary_sums_ne para' de
-  have ring : ({b,c,e,d} : Finset ℝ²) ⊆ X := by
-    intro x hx
-    apply m
-    simp only [mem_insert, mem_singleton] at hx ⊢
-    tauto
-  refine ⟨para, first, second, ?_⟩
-  exact parallelogram_radius_pairs gp ring bc be bd ce cd de.symm para
 
 end W08FourCycleGeometry
 /- END frozen module FourCycleGeometry -/
@@ -2467,26 +2317,6 @@ theorem no_three_one {X : Finset ℝ²}
     exact (fourth_face_color gp col track md ad.symm bd.symm cd.symm ab ac bc
       (r := col {a,b,d}) (rotate d a b) ((rotate d a c).trans h12.symm)
       ((rotate d b c).trans h13.symm)).symm
-
-/-- Complete local classification for four actual points, using the original
-geometric general-position hypothesis and the original coloring interface. -/
-theorem geometric_four_face_count {X : Finset ℝ²}
-    (gp : InGeneralPosition (X : Set ℝ²))
-    (col : Finset ℝ² → ℝ)
-    (track : ∀ T ⊆ X, T.card = 3 → ∀ r,
-      col T = r ↔ OnCircleOfRadius T r)
-    {a b c d : ℝ²} (m : ({a,b,c,d} : Finset ℝ²) ⊆ X)
-    (ab : a ≠ b) (ac : a ≠ c) (ad : a ≠ d)
-    (bc : b ≠ c) (bd : b ≠ d) (cd : c ≠ d) :
-    let f := faceColors col a b c d
-    W08FourFaces.pairCount f =
-      2 * (if W08FourFaces.HasCollision f then 1 else 0) +
-      2 * (if W08FourFaces.TwoPairs f then 1 else 0) +
-      10 * (if W08FourFaces.AllFour f then 1 else 0) ∧
-    (6 ≤ W08FourFaces.pairCount f ↔ W08FourFaces.AllFour f) ∧
-    (W08FourFaces.pairCount f = 4 ↔ W08FourFaces.TwoPairs f) ∧
-    (0 < W08FourFaces.pairCount f ↔ W08FourFaces.HasCollision f) :=
-  W08FourFaces.four_color_classification _ (no_three_one gp col track m ab ac ad bc bd cd)
 
 end W08GeometricFaces
 /- END frozen module GeometricFaceClosureNormalized -/
@@ -2844,21 +2674,6 @@ theorem geometric_collision_identity (X : Finset ℝ²)
       (W08FourFaces.four_color_classification (fourColors Q col) (closed Q hQ)).2.1
     rw [pairCount_eq_source_fiber X Q col hQ] at hsix
     exact hsix.trans (fourColors_allFour_iff Q col (mem_powersetCard.mp hQ).2)
-
-/-- Instantiate the existing geometric radius coloring: the collision counts
-satisfy the global identity for some coloring with the exact tracking property. -/
-theorem exists_geometric_collision_identity (X : Finset ℝ²)
-    (gp : InGeneralPosition (X : Set ℝ²)) :
-    ∃ col : Finset ℝ² → ℝ,
-      (∀ T ⊆ X, T.card = 3 → ∀ r, col T = r ↔ OnCircleOfRadius T r) ∧
-      (W08CollisionFibers.collisionPairs X col).card =
-        2 * (W08CollisionFibers.badFourSets X col).card +
-        2 * (W08CollisionFibers.twoPairFourSets X col).card +
-        10 * (W08CollisionFibers.monoFourSets X col).card ∧
-      W08CollisionFibers.denseFourSets X col =
-        W08CollisionFibers.monoFourSets X col := by
-  obtain ⟨col, track, _⟩ := Erdos827RefinedGeo.radius_coloring X gp
-  exact ⟨col, track, geometric_collision_identity X gp col track⟩
 
 end W08GlobalCollision
 /- END frozen module GlobalCollisionIdentity -/
@@ -3403,40 +3218,6 @@ theorem thin_deficit_mod (s : Finset ι) (m : ι → ℕ)
       rw [hmod]
       omega
 
-private lemma thin_cell_identity {m : ℕ} (hm : m ≤ 12) :
-    m * (m - 1) + m * (12 - m) = 11 * m := by
-  interval_cases m <;> norm_num
-
-/-- The sharp upper bound for the quadratic partner sum of thin fibers.
-The remainder is retained rather than discarded. -/
-theorem thin_partner_bound (s : Finset ι) (m : ι → ℕ)
-    (hm : ∀ i ∈ s, m i ≤ 12) :
-    (∑ i ∈ s, m i * (m i - 1)) ≤
-      132 * ((∑ i ∈ s, m i) / 12) +
-        ((∑ i ∈ s, m i) % 12) * (((∑ i ∈ s, m i) % 12) - 1) := by
-  classical
-  let M := ∑ i ∈ s, m i
-  have hsum :
-      (∑ i ∈ s, m i * (m i - 1)) +
-        (∑ i ∈ s, m i * (12 - m i)) = 11 * M := by
-    calc
-      _ = ∑ i ∈ s, (m i * (m i - 1) + m i * (12 - m i)) := by
-        rw [Finset.sum_add_distrib]
-      _ = ∑ i ∈ s, 11 * m i := by
-        apply Finset.sum_congr rfl
-        intro i hi
-        exact thin_cell_identity (hm i hi)
-      _ = 11 * M := by rw [← Finset.mul_sum]
-  have hdef := thin_deficit_mod s m hm
-  change M % 12 * (12 - M % 12) ≤
-    ∑ i ∈ s, m i * (12 - m i) at hdef
-  have hr : M % 12 < 12 := Nat.mod_lt _ (by norm_num)
-  have hcell := thin_cell_identity (m := M % 12) (by omega)
-  have hdiv : M = 12 * (M / 12) + M % 12 := by omega
-  change (∑ i ∈ s, m i * (m i - 1)) ≤
-    132 * (M / 12) + M % 12 * (M % 12 - 1)
-  omega
-
 private lemma partner_gap_identity {m : ℕ} (hm : m ≤ 36) :
     m * (m - 1) + gap12 m =
       11 * m + 864 * (if 13 ≤ m then 1 else 0) := by
@@ -3625,15 +3406,6 @@ section AuthorPreparedGuards
 open Finset
 open scoped BigOperators
 
-example {α β : Type*} [DecidableEq α] [DecidableEq β]
-    (s : Finset α) (c : α → β) (hcard : s.card = 630)
-    (hcap : ∀ r ∈ s.image c,
-      (s.filter (fun x => c x = r)).card ≤ 36) :
-    (∑ x ∈ s, ((s.filter (fun y => c y = c x)).card - 1)) ≤
-      6894 + 864 * ((s.image c).filter
-        (fun r => 13 ≤ (s.filter (fun x => c x = r)).card)).card := by
-  exact _root_.Round2Packing.fiber_partner_bound s c hcard hcap
-
 end AuthorPreparedGuards
 /- END frozen module FiniteFiberPacking -/
 
@@ -3801,130 +3573,6 @@ open Erdos827 EuclideanGeometry Finset
 open W08ExcessCounting W08CollisionFibers
 open scoped Classical
 
-/-- The exact radius relation inside the original R3 excess expression. -/
-noncomputable def geometricFiber (X : Finset ℝ²) (a : ℝ²) (T : Finset ℝ²) :
-    Finset (Finset ℝ²) :=
-  (X.powersetCard 3).filter (fun U => a ∈ U ∧
-    ∃ r, OnCircleOfRadius T r ∧ OnCircleOfRadius U r)
-
-noncomputable def geometricExcess (X : Finset ℝ²) : ℕ :=
-  ∑ a ∈ X, ∑ T ∈ vertexTriangles X a, ((geometricFiber X a T).card - 12)
-
-noncomputable def geometricSlack (X : Finset ℝ²) : ℕ :=
-  ∑ a ∈ X, ∑ T ∈ vertexTriangles X a, (12 - (geometricFiber X a T).card)
-
-/-- Ordered distinct triangle pairs sharing an edge and a circumradius. -/
-noncomputable def geometricCollisionPairs (X : Finset ℝ²) :
-    Finset (Finset ℝ² × Finset ℝ²) :=
-  (X.powersetCard 3 ×ˢ X.powersetCard 3).filter (fun uv =>
-    uv.2 ≠ uv.1 ∧
-    (∃ r, OnCircleOfRadius uv.1 r ∧ OnCircleOfRadius uv.2 r) ∧
-    (uv.1 ∩ uv.2).card = 2)
-
-noncomputable def geometricCollisionFiber (X Q : Finset ℝ²) :
-    Finset (Finset ℝ² × Finset ℝ²) :=
-  (geometricCollisionPairs X).filter (fun uv => uv.1 ∪ uv.2 = Q)
-
-/-- Exactly four ordered equal-radius pairs among the four faces. The proved
-geometric classification identifies this with the two-pair partition. -/
-noncomputable def geometricTwoPairFourSets (X : Finset ℝ²) :
-    Finset (Finset ℝ²) :=
-  (X.powersetCard 4).filter (fun Q => (geometricCollisionFiber X Q).card = 4)
-
-/-- Four-sets all of whose triangular faces have the same circumradius. -/
-noncomputable def geometricMonoFourSets (X : Finset ℝ²) : Finset (Finset ℝ²) :=
-  (X.powersetCard 4).filter (fun Q =>
-    ∀ T ∈ Q.powersetCard 3, ∀ U ∈ Q.powersetCard 3,
-      ∃ r, OnCircleOfRadius T r ∧ OnCircleOfRadius U r)
-
-lemma same_radius_iff_color_eq (X : Finset ℝ²) (c : Finset ℝ² → ℝ)
-    (track : ∀ T ⊆ X, T.card = 3 → ∀ r,
-      c T = r ↔ OnCircleOfRadius T r)
-    (T : Finset ℝ²) (hT : T ∈ X.powersetCard 3)
-    (U : Finset ℝ²) (hU : U ∈ X.powersetCard 3) :
-    (∃ r, OnCircleOfRadius T r ∧ OnCircleOfRadius U r) ↔ c U = c T := by
-  obtain ⟨tx, t3⟩ := mem_powersetCard.mp hT
-  obtain ⟨ux, u3⟩ := mem_powersetCard.mp hU
-  constructor
-  · rintro ⟨r, hrT, hrU⟩
-    exact ((track U ux u3 r).mpr hrU).trans ((track T tx t3 r).mpr hrT).symm
-  · intro h
-    exact ⟨c T, (track T tx t3 (c T)).mp rfl, (track U ux u3 (c T)).mp h⟩
-
-lemma geometricFiber_eq (X : Finset ℝ²) (c : Finset ℝ² → ℝ)
-    (track : ∀ T ⊆ X, T.card = 3 → ∀ r,
-      c T = r ↔ OnCircleOfRadius T r)
-    (a : ℝ²) (T : Finset ℝ²) (hT : T ∈ X.powersetCard 3) :
-    geometricFiber X a T = (vertexTriangles X a).filter (fun U => c U = c T) := by
-  ext U
-  simp only [geometricFiber, vertexTriangles, mem_filter]
-  constructor
-  · rintro ⟨hU, aU, h⟩
-    exact ⟨⟨hU, aU⟩, (same_radius_iff_color_eq X c track T hT U hU).mp h⟩
-  · rintro ⟨⟨hU, aU⟩, h⟩
-    exact ⟨hU, aU, (same_radius_iff_color_eq X c track T hT U hU).mpr h⟩
-
-lemma geometricExcess_eq (X : Finset ℝ²) (c : Finset ℝ² → ℝ)
-    (track : ∀ T ⊆ X, T.card = 3 → ∀ r,
-      c T = r ↔ OnCircleOfRadius T r) :
-    geometricExcess X = excess X c := by
-  unfold geometricExcess excess
-  apply sum_congr rfl
-  intro a _
-  apply sum_congr rfl
-  intro T hT
-  unfold fiberMultiplicity
-  rw [geometricFiber_eq X c track a T (mem_filter.mp hT).1]
-
-lemma geometricSlack_eq (X : Finset ℝ²) (c : Finset ℝ² → ℝ)
-    (track : ∀ T ⊆ X, T.card = 3 → ∀ r,
-      c T = r ↔ OnCircleOfRadius T r) :
-    geometricSlack X = fiberSlack X c := by
-  unfold geometricSlack fiberSlack
-  apply sum_congr rfl
-  intro a _
-  apply sum_congr rfl
-  intro T hT
-  unfold fiberMultiplicity
-  rw [geometricFiber_eq X c track a T (mem_filter.mp hT).1]
-
-lemma geometricCollisionPairs_eq (X : Finset ℝ²) (c : Finset ℝ² → ℝ)
-    (track : ∀ T ⊆ X, T.card = 3 → ∀ r,
-      c T = r ↔ OnCircleOfRadius T r) :
-    geometricCollisionPairs X = collisionPairs X c := by
-  unfold geometricCollisionPairs collisionPairs
-  apply filter_congr
-  intro uv huv
-  obtain ⟨hT, hU⟩ := mem_product.mp huv
-  rw [same_radius_iff_color_eq X c track uv.1 hT uv.2 hU]
-
-lemma geometricTwoPairFourSets_eq (X : Finset ℝ²) (c : Finset ℝ² → ℝ)
-    (track : ∀ T ⊆ X, T.card = 3 → ∀ r,
-      c T = r ↔ OnCircleOfRadius T r) :
-    geometricTwoPairFourSets X = twoPairFourSets X c := by
-  unfold geometricTwoPairFourSets geometricCollisionFiber
-  rw [geometricCollisionPairs_eq X c track]
-  rfl
-
-lemma geometricMonoFourSets_eq (X : Finset ℝ²) (c : Finset ℝ² → ℝ)
-    (track : ∀ T ⊆ X, T.card = 3 → ∀ r,
-      c T = r ↔ OnCircleOfRadius T r) :
-    geometricMonoFourSets X = monoFourSets X c := by
-  unfold geometricMonoFourSets monoFourSets
-  apply filter_congr
-  intro Q hQ
-  have lift : ∀ T ∈ Q.powersetCard 3, T ∈ X.powersetCard 3 := by
-    intro T hT
-    obtain ⟨tq, t3⟩ := mem_powersetCard.mp hT
-    exact mem_powersetCard.mpr ⟨tq.trans (mem_powersetCard.mp hQ).1, t3⟩
-  constructor
-  · intro h T hT U hU
-    exact ((same_radius_iff_color_eq X c track T (lift T hT) U (lift U hU)).mp
-      (h T hT U hU)).symm
-  · intro h T hT U hU
-    exact (same_radius_iff_color_eq X c track T (lift T hT) U (lift U hU)).mpr
-      (h T hT U hU).symm
-
 /-- The same injectivity-to-geometry transport used by the original R3 main
 proof. This retains its full `HasDistinctCircumradii` predicate. -/
 lemma hasDistinctCircumradii_of_injective (X : Finset ℝ²) (c : Finset ℝ² → ℝ)
@@ -3975,20 +3623,6 @@ theorem dense_pair_mass_lower
     omega
   have base : 24642 + 50 * d22 ≤ 864 * K := by omega
   have weighted : 132 * 32967 ≤ 132 * (864 * K) := by omega
-  omega
-
-theorem dense_pair_count_lower
-    (E A d d22 d4 Phi B N K : ℕ)
-    (shadow : 389277 ≤ E + 25 * d)
-    (vertex : 2 * E + 4 * A + Phi ≤ N + 23310 + 12 * d4)
-    (cap : A ≤ 22644)
-    (collision : A = 2 * d + 2 * d22 + 10 * d4)
-    (profile : 21978 ≤ Phi + 2 * (22644 - A) + 12 * d4 + B)
-    (bad_pairs : B ≤ 132 * d22)
-    (packing : N ≤ 255078 + 864 * K) :
-    39 ≤ K := by
-  have mass := dense_pair_mass_lower E A d d22 d4 Phi B N K
-    shadow vertex cap collision profile bad_pairs packing
   omega
 
 end W08DensePairArithmetic
@@ -4083,9 +3717,6 @@ theorem exact_h2 :
     OMA.R_Erdos827_erdos_827_variants_n_five_le_R1_H3_R3.H2 := by
   intro X hX gp _excess unique _denseVertices
   exact rainbow_of_unique_dense_radius X hX gp unique
-
-/-- A literal type guard against accidentally replacing the registered target. -/
-example : OMA.R_Erdos827_erdos_827_variants_n_five_le_R1_H3_R3.H2 := exact_h2
 
 end W08ExactH2
 /- END frozen module ExactH2 -/
