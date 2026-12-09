@@ -1,4 +1,5 @@
 import Research.CubefullExponentDensity
+import Research.UniformDensityUnions
 import Research.PolynomialSimplePrimeDensity
 
 /-! For every fixed positive d the values a^d+1 with only boundedly many
@@ -18,39 +19,6 @@ theorem power_successor_zero_density {d : ℕ} (hd : 0<d) (k : ℕ) :
     (PrimeProductDecay.exists_one_mod_mass (2*d) (by omega))
   exact fun p hp => PolynomialSieve.pow_add_one_forbidden_classes p.property hd hp
 
-private theorem zero_union {F G : Set ℕ} (hf : UniformBlockDensity.ZeroDensity F)
-    (hg : UniformBlockDensity.ZeroDensity G) : UniformBlockDensity.ZeroDensity (F ∪ G) := by
-  classical
-  intro ε ep
-  obtain ⟨a,ha⟩ := hf (ε/2) (half_pos ep)
-  obtain ⟨c,hc⟩ := hg (ε/2) (half_pos ep)
-  refine ⟨max a c,fun b N size => ?_⟩
-  have h : UniformBlockDensity.count (F ∪ G) b N ≤ UniformBlockDensity.count F b N + UniformBlockDensity.count G b N := by
-    unfold UniformBlockDensity.count
-    calc
-      _ ≤ ((range N).filter (fun i => b+i∈F) ∪ (range N).filter (fun i => b+i∈G)).card := by
-        apply card_le_card
-        intro i hi
-        simp only [mem_filter, Set.mem_union] at hi
-        obtain ⟨inside,hit⟩ := hi
-        exact hit.elim (fun f => mem_union_left _ (mem_filter.mpr ⟨inside,f⟩)) (fun g => mem_union_right _ (mem_filter.mpr ⟨inside,g⟩))
-      _ ≤ _ := card_union_le _ _
-  have v : (UniformBlockDensity.count (F ∪ G) b N:ℝ) ≤ (UniformBlockDensity.count F b N:ℝ)+UniformBlockDensity.count G b N := by exact_mod_cast h
-  linarith only [v,ha b N ((le_max_left _ _).trans size),hc b N ((le_max_right _ _).trans size)]
-
-private theorem zero_finite_union (D : Finset ℕ) (F : ℕ → Set ℕ)
-    (h : ∀ d ∈ D, UniformBlockDensity.ZeroDensity (F d)) :
-    UniformBlockDensity.ZeroDensity {a | ∃ d∈D, a∈F d} := by
-  classical
-  induction D using Finset.induction_on with
-  | empty =>
-    intro ε ep; refine ⟨0,fun b N _ => ?_⟩
-    simp [UniformBlockDensity.count]; positivity
-  | @insert d D fresh ih =>
-    have eq : {a | ∃ z∈insert d D, a∈F z} = F d ∪ {a | ∃ z∈D, a∈F z} := by ext; simp
-    rw [eq]
-    exact zero_union (h d (mem_insert_self _ _)) (ih (fun z hz => h z (mem_insert_of_mem hz)))
-
 /-- Bases of powers with a cubefull successor, for exponents whose 2-part is at
 most D and with at most k distinct primes that divide the exponent twice. -/
 def boundedTwoPartBases (D k : ℕ) : Set ℕ := {a | 2≤a ∧ ∃ m : ℕ, 0 < m ∧
@@ -59,7 +27,7 @@ def boundedTwoPartBases (D k : ℕ) : Set ℕ := {a | 2≤a ∧ ∃ m : ℕ, 0 <
 theorem bounded_two_part_zero_density (D k : ℕ) :
     UniformBlockDensity.ZeroDensity (boundedTwoPartBases D k) := by
   let S := Icc 1 D
-  have union := zero_finite_union S (fun d => powerSuccessorCandidates d k)
+  have union := UniformBlockDensity.zero_finite_union S (fun d => powerSuccessorCandidates d k)
     (fun d h => power_successor_zero_density (mem_Icc.mp h).1 k)
   have sub : boundedTwoPartBases D k ⊆ {a | ∃ d∈S, a∈powerSuccessorCandidates d k} := by
     rintro a ⟨lo,m,mp,size,count,full⟩
