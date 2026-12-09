@@ -7,26 +7,29 @@ The step asks that near-ties of consecutive prime gaps with both gaps at most
 `Y(b) = ⌈(log (b+2))^(4/3)⌉` have density zero. This file proves it from
 
 * `H1`: the uniform upper-bound sieve for prime triples `p, p + a, p + a + c`:
-  `#{p < x : p, p+a, p+a+c prime} ≤ C x / (log x)^3 · (N/φ(N))^3`, `N = 2ac(a+c)`,
-  for all `x ≥ 16` and all `a, c ≥ 1` (Brun–Selberg; e.g. Halberstam–Richert, *Sieve Methods*,
-  Theorem 5.7; the singular series is at most `(N/φ(N))^2`);
+  `#{p < x : p, p+a, p+a+c prime} ≤ C x (log log x)^3 / (log x)^3 · (N/φ(N))^3`,
+  `N = 2ac(a+c)`, for all `x ≥ 16` and all `a, c ≥ 1`. This follows from Brun's pure sieve with
+  sifting level `z = x^(1/(10 log log x))` (Selberg's sieve even removes the `(log log x)^3`;
+  e.g. Halberstam–Richert, *Sieve Methods*, Theorem 5.7; the singular series is at most
+  `(N/φ(N))^2`);
 * `H2`: `N/φ(N) ≤ C' log log N` for `N ≥ 16` (Landau's bound for the totient).
 
 `main` is the counting argument: each near-tie `n < b` gives the prime triple
 `(p_n, p_n + g_n, p_n + g_n + g_{n+1})` with `p_n < p_b ≤ 18 b log b` (the bound `nth_prime_le`
 of the parent reduction); there are at most `Y(b)·(2√(log b) + 1)` offset pairs; each pair has
-`N ≤ 4Y^3 + 16`. The total is `O(b (log b)^(-1/6) (log log b)^3) = o(b)`.
+`N ≤ 4Y^3 + 16`. The total is `O(b (log b)^(-1/6) (log log b)^6) = o(b)`.
 -/
 
 namespace OMA.R_Erdos218_erdos_218_variants_le_R1_H2_R1_H1_R1
 
 open Filter Finset
 
-/-- Uniform upper-bound sieve for prime triples `p, p + a, p + a + c` below `x`. -/
+/-- Uniform upper-bound sieve for prime triples `p, p + a, p + a + c` below `x`, with a
+`(log log x)^3` loss (Brun's pure sieve suffices). -/
 def H1 : Prop :=
   ∃ C : ℝ, 0 < C ∧ ∀ x a c : ℕ, 16 ≤ x → 1 ≤ a → 1 ≤ c →
     (((Finset.range x).filter (fun p => p.Prime ∧ (p + a).Prime ∧ (p + a + c).Prime)).card : ℝ) ≤
-      C * x / (Real.log x) ^ 3 *
+      C * x * (Real.log (Real.log x)) ^ 3 / (Real.log x) ^ 3 *
         (((2 * a * c * (a + c) : ℕ) : ℝ) / (Nat.totient (2 * a * c * (a + c)) : ℝ)) ^ 3
 
 /-- Landau's bound: `N / φ(N) = O(log log N)`. -/
@@ -165,11 +168,12 @@ lemma ratio_le (C' : ℝ) (hC' : 0 < C')
         ≤ ((2 * a * c * (a + c) : ℕ) : ℝ) := div_le_self (by positivity) hphi
     nlinarith
 
+set_option maxHeartbeats 800000 in
 open Classical in
 theorem main_proof (C : ℝ) (hC : 0 < C)
     (h1 : ∀ x a c : ℕ, 16 ≤ x → 1 ≤ a → 1 ≤ c →
       (((Finset.range x).filter (fun p => p.Prime ∧ (p + a).Prime ∧ (p + a + c).Prime)).card : ℝ) ≤
-        C * x / (Real.log x) ^ 3 *
+        C * x * (Real.log (Real.log x)) ^ 3 / (Real.log x) ^ 3 *
           (((2 * a * c * (a + c) : ℕ) : ℝ) / (Nat.totient (2 * a * c * (a + c)) : ℝ)) ^ 3)
     (C' : ℝ) (hC' : 0 < C')
     (h2 : ∀ N : ℕ, 16 ≤ N → (N : ℝ) / (Nat.totient N : ℝ) ≤ C' * Real.log (Real.log N)) :
@@ -177,12 +181,12 @@ theorem main_proof (C : ℝ) (hC : 0 < C)
   intro ε hε
   set D : ℝ := 16 + 25 * C' with hDdef
   have hD : 0 < D := by positivity
-  set δ : ℝ := ε / (270 * C * D ^ 3) with hδdef
+  set δ : ℝ := ε / (270 * 512 * C * D ^ 3) with hδdef
   have hδ : 0 < δ := by positivity
   have hu : Tendsto (fun b : ℕ => Real.log (b : ℝ) ^ ((1 : ℝ) / 6)) atTop atTop :=
     (tendsto_rpow_atTop (by norm_num)).comp (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop)
-  filter_upwards [eventually_ge_atTop 16, hu.eventually (eventually_ge_atTop 516),
-    hu.eventually ((Real.isLittleO_pow_log_id_atTop (n := 3)).bound hδ)] with b hb16 hu516 hlob
+  filter_upwards [eventually_ge_atTop 16, eventually_ge_atTop 18, hu.eventually (eventually_ge_atTop 516),
+    hu.eventually ((Real.isLittleO_pow_log_id_atTop (n := 6)).bound hδ)] with b hb16 hb18 hu516 hlob
   set L := Real.log (b : ℝ) with hLdef
   set u := L ^ ((1 : ℝ) / 6) with hudef
   have hb : (16 : ℝ) ≤ b := by exact_mod_cast hb16
@@ -191,7 +195,7 @@ theorem main_proof (C : ℝ) (hC : 0 < C)
   have hLu : L = u ^ 6 := by
     rw [hudef, ← Real.rpow_natCast, ← Real.rpow_mul hL.le]; norm_num
   have hlogu : 1 ≤ Real.log u := (Real.le_log_iff_exp_le hu0).2 (by linarith [Real.exp_one_lt_d9])
-  have hlo : Real.log u ^ 3 ≤ δ * u := by
+  have hlo : Real.log u ^ 6 ≤ δ * u := by
     have h := hlob
     simp only [Real.norm_eq_abs, id, abs_pow, abs_of_nonneg (by linarith : (0 : ℝ) ≤ Real.log u),
       abs_of_pos hu0] at h
@@ -232,6 +236,34 @@ theorem main_proof (C : ℝ) (hC : 0 < C)
   have hbX : b ≤ X := nth_sm.id_le b
   have hX16 : 16 ≤ X := le_trans hb16 hbX
   have hlogX : L ≤ Real.log X := Real.log_le_log (by linarith) (by exact_mod_cast hbX)
+  have hlogX3 : Real.log X ≤ 3 * L := by
+    have h18 : 18 * (b : ℝ) * L ≤ (b : ℝ) ^ 3 := by
+      have hLb : L ≤ b := by
+        have := Real.log_le_sub_one_of_pos (show (0 : ℝ) < b by linarith)
+        rw [← hLdef] at this; linarith
+      have hb18' : (18 : ℝ) ≤ b := by exact_mod_cast hb18
+      have h1 : 18 * (b : ℝ) * L ≤ 18 * b * b := by gcongr
+      have h2 : 18 * (b : ℝ) * b ≤ b * b * b := by gcongr
+      nlinarith
+    have : Real.log X ≤ Real.log ((b : ℝ) ^ 3) :=
+      Real.log_le_log (by have : (16 : ℝ) ≤ X := by exact_mod_cast hX16
+                          linarith) (hXup.trans h18)
+    rwa [Real.log_pow, Nat.cast_ofNat] at this
+  have hllX : Real.log (Real.log X) ≤ 8 * Real.log u := by
+    have hlX : 0 < Real.log X := lt_of_lt_of_le hL hlogX
+    calc Real.log (Real.log X) ≤ Real.log (3 * L) := Real.log_le_log hlX hlogX3
+      _ = Real.log 3 + 6 * Real.log u := by
+          rw [Real.log_mul (by norm_num) hL.ne', hLu, Real.log_pow]; norm_num
+      _ ≤ 8 * Real.log u := by
+          have : Real.log 3 ≤ 2 := by
+            rw [Real.log_le_iff_le_exp (by norm_num)]
+            have : Real.exp 2 = Real.exp 1 * Real.exp 1 := by rw [← Real.exp_add]; norm_num
+            nlinarith [Real.add_one_le_exp 1, Real.exp_pos 1]
+          linarith
+  have hllX0 : 0 ≤ Real.log (Real.log X) := by
+    have : (16 : ℝ) ≤ X := by exact_mod_cast hX16
+    have : 1 ≤ Real.log X := (Real.le_log_iff_exp_le (by linarith)).2 (by linarith [Real.exp_one_lt_d9])
+    exact Real.log_nonneg this
   have hXr : (X : ℝ) / Real.log X ^ 3 ≤ 18 * b / u ^ 12 := by
     have hLp : 0 < L ^ 3 := by positivity
     calc (X : ℝ) / Real.log X ^ 3 ≤ X / L ^ 3 :=
@@ -260,7 +292,7 @@ theorem main_proof (C : ℝ) (hC : 0 < C)
     have : 0 < Real.log (Real.log ((4 * Y ^ 3 + 16 : ℕ) : ℝ)) :=
       Real.log_pos ((Real.lt_log_iff_exp_lt (by linarith)).2 (by linarith [Real.exp_one_lt_d9]))
     rw [hKdef]; positivity
-  set B := C * X / Real.log X ^ 3 * K ^ 3 with hBdef
+  set B := C * X * Real.log (Real.log X) ^ 3 / Real.log X ^ 3 * K ^ 3 with hBdef
   have hB0 : 0 ≤ B := by
     have : 0 < Real.log X := lt_of_lt_of_le hL hlogX
     positivity
@@ -268,7 +300,7 @@ theorem main_proof (C : ℝ) (hC : 0 < C)
       (((Finset.range X).filter (fun p => p.Prime ∧ (p + a).Prime ∧ (p + a + c).Prime)).card : ℝ) ≤ B := by
     intro a c ha haY hc hcY
     refine (h1 X a c hX16 ha hc).trans ?_
-    have hX0 : 0 ≤ C * X / Real.log X ^ 3 := by
+    have hX0 : 0 ≤ C * X * Real.log (Real.log X) ^ 3 / Real.log X ^ 3 := by
       have : 0 < Real.log X := lt_of_lt_of_le hL hlogX
       positivity
     exact mul_le_mul_of_nonneg_left
@@ -278,13 +310,20 @@ theorem main_proof (C : ℝ) (hC : 0 < C)
   have hpairs := card_pairs_le Y s hs0
   calc _ ≤ _ := hcount
     _ ≤ (Y * (2 * s + 1)) * B := mul_le_mul_of_nonneg_right hpairs hB0
-    _ ≤ (5 * u ^ 8 * (3 * u ^ 3)) * (C * (18 * b / u ^ 12) * (D * Real.log u) ^ 3) := by
-        have hB' : B ≤ C * (18 * b / u ^ 12) * (D * Real.log u) ^ 3 := by
-          rw [hBdef, mul_div_assoc]
-          gcongr
+    _ ≤ (5 * u ^ 8 * (3 * u ^ 3)) *
+          (C * ((8 * Real.log u) ^ 3 * (18 * b / u ^ 12)) * (D * Real.log u) ^ 3) := by
+        have hBX : (X : ℝ) * Real.log (Real.log X) ^ 3 / Real.log X ^ 3 ≤
+            (8 * Real.log u) ^ 3 * (18 * b / u ^ 12) := by
+          rw [show (X : ℝ) * Real.log (Real.log X) ^ 3 / Real.log X ^ 3 =
+            Real.log (Real.log X) ^ 3 * (X / Real.log X ^ 3) by ring]
+          exact mul_le_mul (pow_le_pow_left₀ hllX0 hllX 3) hXr (by positivity) (by positivity)
+        have hB' : B ≤ C * ((8 * Real.log u) ^ 3 * (18 * b / u ^ 12)) * (D * Real.log u) ^ 3 := by
+          calc B = C * ((X : ℝ) * Real.log (Real.log X) ^ 3 / Real.log X ^ 3) * K ^ 3 := by
+                rw [hBdef]; ring
+            _ ≤ _ := by gcongr
         gcongr
-    _ = 270 * C * D ^ 3 * b * (Real.log u ^ 3 / u) := by field_simp; ring
-    _ ≤ 270 * C * D ^ 3 * b * δ := by
+    _ = 270 * 512 * C * D ^ 3 * b * (Real.log u ^ 6 / u) := by field_simp; ring
+    _ ≤ 270 * 512 * C * D ^ 3 * b * δ := by
         gcongr
         rw [div_le_iff₀ hu0]; exact hlo
     _ = ε * b := by rw [hδdef]; field_simp
