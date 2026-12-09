@@ -4976,6 +4976,122 @@ theorem return_divisible_15625 {m : ℕ} {c : ℕ → ℕ}
 
 end FiveAdic
 
+namespace ZeroRun
+
+open OMA.S_oeis_a309791
+
+private def weight (x : ℕ) := 5*x-2
+
+private theorem zero_step {x y : ℕ} (h : MapsTo 0 x y) :
+    3*weight y=8*weight x := by
+  obtain ⟨hx,hy,e⟩ := h
+  norm_num at e
+  unfold weight
+  omega
+
+private theorem zero_run {m : ℕ} {c : ℕ → ℕ} (h : ∀ j < m, MapsTo 0 (c j) (c (j+1))) :
+    3^m*weight (c m)=8^m*weight (c 0) := by
+  induction m with
+  | zero => simp
+  | succ m ih =>
+    have earlier := ih (fun j hj=>h j (by omega))
+    have last := zero_step (h m (by omega))
+    calc
+      _ = 3^m*(3*weight (c (m+1))) := by ring
+      _ = 8*(3^m*weight (c m)) := by rw [last];ring
+      _ = _ := by rw [earlier];ring
+
+private theorem consumes {i x y : ℕ} (h : MapsTo i x y) : 3^((i+1)/2) ∣ 8*x-3 := by
+  obtain ⟨hx,_,e⟩ := h
+  rw [show (i+3)/2=(i+1)/2+1 by omega,pow_succ,show 24*x-9=3*(8*x-3) by omega] at e
+  have eq : (6*y-2)*3^((i+1)/2)=2^((i+2)/2)*(8*x-3) := by nlinarith only [e]
+  apply ((by decide : Nat.Coprime 3 2).pow_left _ |>.pow_right _).dvd_of_dvd_mul_left
+  rw [←eq]
+  exact dvd_mul_left _ _
+
+/-- After any initial run of zeros, the exact valuation bounds its length
+and the weight of the last state is at most the square of the first weight. -/
+private theorem prefix_bounds {m : ℕ} {c : ℕ → ℕ} (pos : 0<c 0)
+    (h : ∀ j < m, MapsTo 0 (c j) (c (j+1))) :
+    m≤padicValNat 3 (weight (c 0)) ∧ weight (c m) ≤ (weight (c 0))^2 := by
+  have id := zero_run h
+  have needs : 3^m ∣ weight (c 0) := by
+    apply ((by decide : Nat.Coprime 3 8).pow_left _ |>.pow_right _).dvd_of_dvd_mul_left
+    rw [←id]
+    exact dvd_mul_right _ _
+  have wp : 0<weight (c 0) := by dsimp [weight];omega
+  have power := Nat.le_of_dvd wp needs
+  have val := ((by decide : Nat.Prime 3).pow_dvd_iff_le_factorization wp.ne').mp needs
+  rw [Nat.factorization_def _ (by decide : Nat.Prime 3)] at val
+  refine ⟨val,?_⟩
+  have scales : 8^m≤3^m*3^m := by
+    rw [←mul_pow]
+    exact Nat.pow_le_pow_left (by decide) _
+  have pre := Nat.mul_le_mul_right (weight (c 0)) scales
+  have bounded : weight (c m) ≤ 3^m*weight (c 0) := by
+    apply Nat.le_of_mul_le_mul_left _ (pow_pos (by decide : 0<3) m)
+    rw [id,←mul_assoc]
+    exact pre
+  exact bounded.trans (by simpa [pow_two] using Nat.mul_le_mul_right (weight (c 0)) power)
+
+/-- The first nonzero label after a run of zeros requires an exponentially
+large initial value. The inequality is uniform in the length of that run. -/
+theorem first_nonzero_height {m i : ℕ} {c : ℕ → ℕ} (pos : 0<c 0)
+    (earlier : ∀ j < m, MapsTo 0 (c j) (c (j+1))) (next : MapsTo i (c m) (c (m+1))) :
+    5*3^((i+1)/2) ≤ 8*(5*c 0-2)^2+1 := by
+  have big := (prefix_bounds pos earlier).2
+  have sy := next.1
+  have need := Nat.le_of_dvd (show 0<8*c m-3 by omega) (consumes next)
+  dsimp [weight] at big
+  omega
+
+/-- If the contracting label is four times s and 8x does not exceed 3^s,
+every actual step is zero and any such path has length at most the 3-adic
+valuation of 5x−2. -/
+theorem finite_lifetime {s m : ℕ} {c : ℕ → ℕ} (pos : 0<c 0) (small : 8*c 0≤3^s)
+    (walk : ∀ j < m, MapsTo 0 (c j) (c (j+1)) ∨ MapsTo (4*s) (c j) (c (j+1))) :
+    (∀ j < m, MapsTo 0 (c j) (c (j+1))) ∧ m≤padicValNat 3 (5*c 0-2) := by
+  have pure (k : ℕ) (hk : k ≤ m) : ∀ j < k, MapsTo 0 (c j) (c (j+1)) := by
+    induction k with
+    | zero => omega
+    | succ k ih =>
+      have past := ih (by omega)
+      intro j hj
+      by_cases pre : j < k
+      · exact past j pre
+      · have eq : j=k := by omega
+        subst j
+        rcases walk k (by omega) with h|h
+        · exact h
+        · have height := first_nonzero_height pos past h
+          rw [show (4*s+1)/2=2*s by omega, mul_comm 2 s,pow_mul] at height
+          have lo := Nat.pow_le_pow_left small 2
+          have w : 5*c 0-2 ≤ 5*c 0 := Nat.sub_le ..
+          have upper := Nat.pow_le_pow_left w 2
+          nlinarith only [height,lo,upper,pos,Nat.pow_le_pow_left pos 2]
+  have all := pure m le_rfl
+  exact ⟨all,(prefix_bounds pos all).1⟩
+
+/-- Every state on an infinite trajectory with these two allowed labels
+exceeds the same exponential threshold. -/
+theorem infinite_state_lower_bound {s : ℕ} {c : ℕ → ℕ}
+    (walk : ∀ j, MapsTo 0 (c j) (c (j+1)) ∨ MapsTo (4*s) (c j) (c (j+1))) (j : ℕ) :
+    3^s < 8*c j := by
+  by_contra! small
+  have pos : 0<c j := (walk j).elim (fun h=>h.1) (fun h=>h.1)
+  have h := finite_lifetime (c:=fun k=>c (j+k)) (s:=s)
+    (m:=padicValNat 3 (5*c j-2)+1) (by simpa using pos) (by simpa using small)
+    (fun k _=>by simpa [Nat.add_assoc] using walk (j+k))
+  simp at h
+
+/-- The same explicit pair that forces period divisibility by 15,625 also
+forces an exponential lower bound on every state of an infinite path. -/
+theorem pair_12500_minimum {c : ℕ → ℕ}
+    (walk : ∀ j, MapsTo 0 (c j) (c (j+1)) ∨ MapsTo 12500 (c j) (c (j+1))) (j : ℕ) :
+    3^3125 < 8*c j := infinite_state_lower_bound (s:=3125) walk j
+
+end ZeroRun
+
 end OMA.TernaryChain
 open OMA.TernaryChain in
 theorem OMA.solution : OMA.R_oeis_a309791_R1_H2_R1.H1 := by
