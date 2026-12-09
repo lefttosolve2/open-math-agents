@@ -226,6 +226,35 @@ theorem many_isolated_through_85 {a d s : ℕ} (hd : 0 < d) (budget : d.primeFac
   · intro t ht u _ hne
     exact PrimeShiftCover.isolatedStarts_disjoint (mem_filter.mp ht).1 hne
 
+/-- Decreasing the allowed number of prime factors by s lets one remove
+the last s indices from any valid uniform cutoff. -/
+theorem cutoff_drop {r s K : ℕ} (cutoff : ProgressionCutoff (r+s) K) :
+    ProgressionCutoff r (K-s) := by
+  apply progressionCutoff_of_escape
+  intro d a hd hr
+  have many := many_available_offsets (a := a) cutoff hd (Nat.add_le_add_right hr s)
+  by_contra! none
+  let last := (range s).image fun i => partialSum ((K-s)+i+1)
+  have sub : ((offsetSet K).filter fun t => (a+t).Coprime d) ⊆ last := by
+    intro t ht
+    obtain ⟨member,good⟩ := mem_filter.mp ht
+    obtain ⟨i,hi,rfl⟩ := mem_image.mp member
+    have hi' := mem_range.mp hi
+    have after : K-s ≤ i := by
+      by_contra! hearly
+      exact none (i+1) (by omega) (by omega) good
+    refine mem_image.mpr ⟨i-(K-s),mem_range.mpr (by omega),?_⟩
+    rw [Nat.add_sub_of_le after]
+  have few : last.card ≤ s := Finset.card_image_le.trans_eq (card_range s)
+  exact (not_lt_of_ge ((card_le_card sub).trans few)) many
+
+/-- Any finite uniform cutoff at least nine prime factors must grow by at
+least one for each additional prime, starting from the sharp cutoff of 85. -/
+theorem cutoff_ge_85_add {s K : ℕ} (cutoff : ProgressionCutoff (9+s) K) :
+    85+s ≤ K := by
+  have earlier := least_cutoff_nine.2 (cutoff_drop cutoff)
+  omega
+
 end A066818
 
 #print axioms PrimeShiftCover.many_available
@@ -233,3 +262,6 @@ end A066818
 #print axioms A066818.many_recurring_through_85
 
 #print axioms A066818.many_isolated_through_85
+
+#print axioms A066818.cutoff_drop
+#print axioms A066818.cutoff_ge_85_add
