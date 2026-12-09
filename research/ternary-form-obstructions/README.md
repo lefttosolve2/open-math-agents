@@ -33,6 +33,12 @@ $$
 
 For the refined count, take $L=2k+1$ trial coordinates. The progression needs to avoid only the primes through $2\pi(L)+1$, where $\pi$ counts primes. Larger primes may divide several residuals, but their residue classes bound their total number of incidences. Chebyshev’s upper estimate for $\pi(L)$ gives the displayed bound. [Refined count](CompressedSieve.lean) · [Explicit logarithmic bound](ObstructionInversion.lean)
 
+A dyadic refinement also gives the explicit bound $k+1\ge (\log n)^{8/5}/104857600$. It uses the sum of the reciprocals of primes in each interval between successive powers of two to limit how often large primes can occur. [Dyadic obstruction count](DyadicObstructionSieve.lean)
+
+A second elementary count uses semiprimes made from two small primes. Their positions leave fewer opportunities for larger primes to obstruct the trials. For $L=\log n\ge288$, Lean gives the explicit estimate $k\ge (L/\log L)^2/800$. A count of integers all of whose prime factors are small removes the double logarithm at the cost of a larger constant. For every unrepresented $n\equiv7\pmod8$, it gives $k+1\ge(\log n)^2/16106127360$. [Semiprime bound](ActualSemiprimeMinimum.lean) · [Quadratic logarithmic bound](QuadraticObstruction.lean)
+
+A separate application of the dimension-one linear sieve shows that covering the first $X$ odd coordinates requires at least $c_\beta X^\beta$ distinct primes for **every** $0<\beta<1/2$. This applies to represented inputs whose early coordinates all fail. A hypothetical unrepresented input would therefore require at least $c_\gamma n^\gamma$ primes for every $0<\gamma<1/4$ at large sizes. The note gives the proof using the published sieve theorem. The elementary transfer from small-prime survivors to the number of covering primes is checked in Lean. [Polynomial bound and proof](PolynomialPrefixBound.md)
+
 ## How far the first 21 coordinates can take the argument
 
 Six distinct primes suffice to put one congruence obstruction in each of the 21 rows, and five cannot do it. If each row requires two actual primes of odd valuation, 19 distinct primes suffice on an entire arithmetic progression. Its residue and modulus are coprime, so Dirichlet’s theorem supplies arbitrarily large **prime** inputs with this same pattern. Every representation of these primes has $z\ge43$.
@@ -41,7 +47,7 @@ The progression also contains arbitrarily large represented integers whose **lea
 
 ## Every odd minimum occurs
 
-For any positive odd $T$, there are arbitrarily large represented $n\equiv7\pmod8$ for which the least third coordinate among **all** representations is exactly $T$. The construction arranges both square coordinates by the Chinese remainder theorem. For every earlier third coordinate, a different prime congruent to 3 modulo 4 divides the residual exactly once. [Prescribed minimum](PrescribedTernaryMinimum.lean)
+For any positive odd $T$ and any $B\ge T$, there are arbitrarily large represented $n\equiv7\pmod8$ for which $T$ is the **only** possible third coordinate in $0\le z\le B$. In particular every positive odd $T$ occurs as the least coordinate. To exclude another $z$, the Chinese remainder theorem arranges that a fresh prime congruent to 3 modulo 4 divides the residual exactly once. The construction works on both sides of $T$. [Unique coordinate in a window](UniqueTernaryCoordinate.lean) · [Prescribed minimum](PrescribedTernaryMinimum.lean)
 
 For prime inputs one can force every coordinate through any prescribed $B$ to fail. More generally, every reduced residue class contains a reduced subprogression on which none of finitely many prescribed positive shifts leaves a sum of two squares. Dirichlet’s theorem supplies arbitrarily large primes in this subprogression. Together with Moroz’s eventual representation theorem, this implies that even among represented primes the least third coordinate is unbounded. [Lean proof for prime inputs](PrimeCoordinateGaps.lean) · [Moroz, Theorem 2 and Remark 2](https://www.numdam.org/item/AST_1992__209__275_0.pdf#page=3)
 
