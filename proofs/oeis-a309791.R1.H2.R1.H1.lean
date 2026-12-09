@@ -5092,6 +5092,430 @@ theorem pair_12500_minimum {c : ℕ → ℕ}
 
 end ZeroRun
 
+/-
+# A finite residue certificate for the first switch
+
+Write `P = 3^6250`. At a switch after `k` zeros the initial weight is
+`3^k u`, with `8^(k+1) u ≡ -1 (mod P)`. At `k = 3` its least residue
+is `(3609 P − 1)/4096`. Since `P ≡ 1 (mod 8)`, the next least residue
+is obtained by adding the unique multiple `v P`, `0 ≤ v < 8`, that makes
+the numerator divisible by eight, then dividing by eight. The certificate
+tracks the upper threshold by dividing it by three at each step.
+-/
+
+namespace FirstSwitch
+
+open Nat
+
+def primePower : ℕ := 3^6250
+
+private def lowerLift (m r : ℕ) := (r + ((7*r)%8)*m)/8
+
+private def tests (m : ℕ) : ℕ → ℕ → ℕ → Bool
+  | 0,_,_ => true
+  | f+1,r,t => decide (t<r) && tests m f (lowerLift m r) (t/3)
+
+private def initial : ℕ := (3609*primePower-1)/4096
+
+set_option maxRecDepth 200000 in
+set_option maxHeartbeats 800000 in
+private theorem checked : tests primePower 6250 initial (5*primePower/27) = true := by
+  decide +kernel
+
+private theorem lift_spec {m r : ℕ} (unit : m%8=1) (sm : r < m) :
+    lowerLift m r < m ∧ 8*lowerLift m r ≡ r [MOD m] := by
+  let v := (7*r)%8
+  have vd : 8∣r+v*m := by
+    apply Nat.dvd_of_mod_eq_zero
+    rw [Nat.add_mod, Nat.mul_mod, unit]
+    change (r%8 + ((7*r)%8%8 * 1)%8)%8=0
+    omega
+  have val : 8*lowerLift m r = r+v*m := Nat.mul_div_cancel' vd
+  constructor
+  · have vb : v≤7 := Nat.lt_succ_iff.mp (Nat.mod_lt _ (by decide))
+    have lim := Nat.mul_le_mul_right m vb
+    omega
+  · rw [val]
+    exact Nat.add_modEq_left_iff.mpr (dvd_mul_left ..)
+
+private theorem sound {m f r t : ℕ} (unit : m%8=1) (cop : m.Coprime 8) (sm : r < m)
+    (checked : tests m f r t = true) :
+    ∀ j < f, ∀ u : ℕ, 8^j*u ≡ r [MOD m] → t < 3^j*u := by
+  induction f generalizing r t with
+  | zero => omega
+  | succ f ih =>
+    rw [tests,Bool.and_eq_true,decide_eq_true_eq] at checked
+    intro j hj u congr
+    cases j with
+    | zero =>
+      simp only [pow_zero,one_mul] at *
+      change u%m = r%m at congr
+      rw [Nat.mod_eq_of_lt sm] at congr
+      exact checked.1.trans_le (congr ▸ Nat.mod_le u m)
+    | succ j =>
+      obtain ⟨lt,e⟩ := lift_spec unit sm
+      have joined : 8*(8^j*u) ≡ 8*lowerLift m r [MOD m] := by
+        calc
+          _ = 8^(j+1)*u := by ring
+          _ ≡ r [MOD m] := congr
+          _ ≡ _ [MOD m] := e.symm
+      have z := ih lt checked.2 j (by omega) u (Nat.ModEq.cancel_left_of_coprime cop joined)
+      rw [show 3^(j+1)*u = 3*(3^j*u) by ring]
+      omega
+
+private theorem aligned (k u r : ℕ)
+    (dv : primePower ∣ 8^(k+1)*u+1)
+    (root : primePower ∣ 8^(k+1)*r+1) : u ≡ r [MOD primePower] := by
+  have c : primePower.Coprime 8 := by decide +kernel
+  have h := (Nat.modEq_zero_iff_dvd.mpr dv).trans (Nat.modEq_zero_iff_dvd.mpr root).symm
+  exact Nat.ModEq.cancel_left_of_coprime (c.pow_right (k+1)) (Nat.ModEq.add_right_cancel' 1 h)
+
+/-- After at least three zero steps, the necessary prime-power divisibility
+forces the initial scaled weight to exceed five times the prime power. -/
+theorem large_weight {k u : ℕ} (hk : 3≤k) (pos : 0<u)
+    (dv : primePower ∣ 8^(k+1)*u+1) : 5*primePower < 3^k*u := by
+  obtain ⟨j,rfl⟩ := Nat.exists_eq_add_of_le hk
+  by_cases short : j<6250
+  · have d : primePower ∣ 8^(3+1)*(8^j*u)+1 := by
+      convert dv using 2
+      rw [show 3+j+1=3+1+j by omega,pow_add]
+      ring
+    have c := aligned 3 (8^j*u) initial d (by decide +kernel)
+    have z := sound (m:=primePower) (by decide +kernel)
+      (by decide +kernel : primePower.Coprime 8) (by decide +kernel : initial<primePower)
+      checked j short u c
+    rw [show 3^(3+j)*u = 27*(3^j*u) by ring]
+    omega
+  · have exponent : 6252 ≤ 3+j := by omega
+    calc
+      5*primePower < 3^6252 := by decide +kernel
+      _ ≤ 3^(3+j) := Nat.pow_le_pow_right (by decide : 0<3) exponent
+      _ ≤ _ := Nat.le_mul_of_pos_right _ pos
+
+/-- Specialized lower weight tests at one and two initial zero steps. -/
+theorem short_weight {k u : ℕ} (hk : k=1 ∨ k=2)
+    (dv : primePower ∣ 8^(k+1)*u+1) :
+    225*primePower ≤ 512*(3^k*u)+9 := by
+  rcases hk with rfl|rfl
+  all_goals
+    have imp {r a : ℕ} (eq : a ≡ r [MOD primePower]) (lt : r<primePower) : r≤a := by
+      have h : a%primePower=r%primePower := eq
+      rw [Nat.mod_eq_of_lt lt] at h
+      exact h ▸ Nat.mod_le a primePower
+  · let r := (25*primePower-1)/64
+    have cmp := imp (aligned 1 u r dv (by decide +kernel)) (by decide +kernel)
+    have lo : 225*primePower ≤ 512*(3^1*r)+9 := by decide +kernel
+    norm_num only [pow_one] at *
+    omega
+  · let r := (25*primePower-1)/512
+    have cmp := imp (aligned 2 u r dv (by decide +kernel)) (by decide +kernel)
+    have lo : 225*primePower ≤ 512*(3^2*r)+9 := by decide +kernel
+    norm_num only [Nat.reducePow] at *
+    omega
+
+end FirstSwitch
+
+namespace FirstSwitch
+
+open OMA.S_oeis_a309791
+
+/-- After k zero steps, the initial and final weights have a common positive
+factor with the respective forced powers of 3 and 8. -/
+private theorem zero_factors {k : ℕ} {c : ℕ → ℕ} (pos : 0 < c 0)
+    (earlier : ∀ j < k, MapsTo 0 (c j) (c (j+1))) :
+    ∃ u : ℕ, 0<u ∧ 5*c 0-2=3^k*u ∧ 5*c k-2=8^k*u := by
+  have r : 3^k*(5*c k-2) = 8^k*(5*c 0-2) := ZeroRun.zero_run earlier
+  have d : 3^k ∣ 5*c 0-2 := by
+    apply ((by decide : Nat.Coprime 3 8).pow_left _ |>.pow_right _).dvd_of_dvd_mul_left
+    rw [←r]
+    exact dvd_mul_right _ _
+  obtain ⟨u,hu⟩ := d
+  have positive : 0 < u := by
+    by_contra! hz
+    have uz : u=0 := by omega
+    rw [uz,mul_zero] at hu
+    omega
+  refine ⟨u,positive,hu,?_⟩
+  apply Nat.eq_of_mul_eq_mul_left (pow_pos (by decide : 0<3) k)
+  rw [r,hu]; ring
+
+private theorem high_consumes {x y : ℕ} (h : MapsTo 12500 x y) : primePower ∣ 8*x-3 := by
+  have d := ZeroRun.consumes h
+  rw [show (12500+1)/2=6250 by decide] at d
+  unfold primePower
+  exact d
+
+private theorem start_pos {k : ℕ} {c : ℕ → ℕ}
+    (earlier : ∀ j < k, MapsTo 0 (c j) (c (j+1))) (next : MapsTo 12500 (c k) (c (k+1))) :
+    0 < c 0 := by
+  cases k with
+  | zero => exact next.1
+  | succ k => exact (earlier 0 (by omega)).1
+
+private theorem switch_data {k : ℕ} {c : ℕ → ℕ}
+    (earlier : ∀ j < k, MapsTo 0 (c j) (c (j+1))) (next : MapsTo 12500 (c k) (c (k+1))) :
+    ∃ u : ℕ, 0 < u ∧ 5*c 0-2=3^k*u ∧ primePower ∣ 8^(k+1)*u+1 := by
+  obtain ⟨u,pos,hu,last⟩ := zero_factors (start_pos earlier next) earlier
+  refine ⟨u,pos,hu,?_⟩
+  have d : primePower ∣ 8*c k-3 := high_consumes next
+  have terminal := next.1
+  rw [show 8^(k+1)*u+1 = 8*(8^k*u)+1 by ring,←last,
+    show 8*(5*c k-2)+1=5*(8*c k-3) by omega]
+  exact dvd_mul_of_dvd_right d _
+
+/-- Three or more initial zero steps followed by label 12,500 force the
+starting state above the full prime power. -/
+theorem long_prefix_height {k : ℕ} {c : ℕ → ℕ} (hk : 3 ≤ k)
+    (earlier : ∀ j < k, MapsTo 0 (c j) (c (j+1))) (next : MapsTo 12500 (c k) (c (k+1))) :
+    3^6250 < c 0 := by
+  obtain ⟨u,pos,hu,d⟩ := switch_data earlier next
+  have bound := large_weight hk pos d
+  rw [←hu] at bound
+  change primePower < c 0
+  omega
+
+/-- Exact lower bound on any start that can reach its first label 12,500
+after an arbitrary number of zero steps. -/
+theorem first_switch_lower_bound {k : ℕ} {c : ℕ → ℕ}
+    (earlier : ∀ j < k, MapsTo 0 (c j) (c (j+1))) (next : MapsTo 12500 (c k) (c (k+1))) :
+    (45*3^6250+203)/512 ≤ c 0 := by
+  rw [show (3:ℕ)^6250=primePower from rfl]
+  have hp : 27 ≤ primePower := by decide +kernel
+  have hx := start_pos earlier next
+  by_cases hk : 3 ≤ k
+  · have high : primePower < c 0 := long_prefix_height hk earlier next
+    omega
+  by_cases zero : k=0
+  · subst k
+    have dv : primePower ∣ 8*c 0-3 := high_consumes next
+    have le := Nat.le_of_dvd (by omega : 0<8*c 0-3) dv
+    omega
+  obtain ⟨u,_,hu,d⟩ := switch_data earlier next
+  have low := short_weight (by omega : k=1 ∨ k=2) d
+  rw [←hu] at low
+  omega
+
+/-- Below the first-switch threshold every trajectory uses label zero
+throughout, and its length is at most the 3-adic valuation of its initial
+weight. -/
+theorem finite_lifetime_below_first_switch {m : ℕ} {c : ℕ → ℕ}
+    (small : c 0 < (45*3^6250+203)/512)
+    (walk : ∀ j < m, MapsTo 0 (c j) (c (j+1)) ∨ MapsTo 12500 (c j) (c (j+1))) :
+    (∀ j < m, MapsTo 0 (c j) (c (j+1))) ∧ m ≤ padicValNat 3 (5*c 0-2) := by
+  have pure (k : ℕ) (hk : k ≤ m) : ∀ j < k, MapsTo 0 (c j) (c (j+1)) := by
+    induction k with
+    | zero => omega
+    | succ k ih =>
+      have past := ih (by omega)
+      intro j hj
+      by_cases pre : j < k
+      · exact past j pre
+      · have e : j=k := by omega
+        subst j
+        exact (walk k (by omega)).elim id (fun h => (small.not_ge (first_switch_lower_bound past h)).elim)
+  have all := pure m le_rfl
+  refine ⟨all,?_⟩
+  by_cases hz : m=0
+  · omega
+  have pos := (all 0 (by omega)).1
+  obtain ⟨u,_,hu,_⟩ := zero_factors pos all
+  exact (Nat.pow_dvd_iff_le_padicValNat (by decide : 3 ≠ 1) (by omega : 5*c 0-2 ≠ 0)).mp ⟨u,hu⟩
+
+/-- An infinite trajectory with these two labels stays above or at the
+exact first-switch threshold at every time. -/
+theorem infinite_first_switch_lower_bound {c : ℕ → ℕ}
+    (walk : ∀ i, MapsTo 0 (c i) (c (i+1)) ∨ MapsTo 12500 (c i) (c (i+1))) (j : ℕ) :
+    (45*3^6250+203)/512 ≤ c j := by
+  by_contra! small
+  have h := finite_lifetime_below_first_switch (c:=fun k => c (j+k))
+    (m:=padicValNat 3 (5*c j-2)+1) (by simpa only [Nat.add_zero] using small)
+    (fun k _ => by simpa [Nat.add_assoc] using walk (j+k))
+  simp only [Nat.add_zero, Nat.not_succ_le_self, and_false] at h
+
+end FirstSwitch
+
+namespace ZeroRun
+
+open OMA.S_oeis_a309791
+
+/-- Starting at `(45 * 3^6250 + 203) / 512`, two label-zero steps reach an
+input for label 12,500. The four states are given explicitly. -/
+theorem first_12500_witness :
+    let P := 3^6250
+    let x₀ := (45*P+203)/512
+    let x₁ := (15*P+25)/64
+    let x₂ := (5*P+3)/8
+    let x₃ := (5*4^3125+1)/3
+    MapsTo 0 x₀ x₁ ∧ MapsTo 0 x₁ x₂ ∧ MapsTo 12500 x₂ x₃ := by
+  unfold MapsTo
+  decide +kernel
+
+private theorem zero_output_residue {y : ℕ} (hy : 0<y) : (6*y-2)*3%9≠0 := by
+  omega
+
+private theorem impossible_high_row {i x y : ℕ} (div : 27 ∣ 3^((i+3)/2))
+    (res : (2^((i+2)/2)*(24*x-9))%27=9) (step : MapsTo i x y) : False := by
+  obtain ⟨_,_,row⟩ := step
+  have left : 27 ∣ (6*y-2)*3^((i+3)/2) := dvd_mul_of_dvd_right div _
+  rw [row] at left
+  exact (by decide : (0 : ℕ) ≠ 9) ((Nat.mod_eq_zero_of_dvd left).symm.trans res)
+
+/-- The last state of the explicit three-step path has neither permitted successor. -/
+theorem first_12500_endpoint_terminal :
+    let x := (5*4^3125+1)/3
+    ∀ y, ¬ MapsTo 0 x y ∧ ¬ MapsTo 12500 x y := by
+  let x : ℕ := (5*4^3125+1)/3
+  change ∀ y, ¬ MapsTo 0 x y ∧ ¬ MapsTo 12500 x y
+  have mod9 : (2*(24*x-9))%9=0 := by decide +kernel
+  have mod27 : (2^((12500+2)/2)*(24*x-9))%27=9 := by decide +kernel
+  intro y
+  constructor
+  · rintro ⟨_,hy,h⟩
+    change (6*y-2)*3=2*(24*x-9) at h
+    rw [←h] at mod9
+    exact zero_output_residue hy mod9
+  · exact impossible_high_row (i:=12500) (x:=x) (y:=y) (by decide +kernel) mod27
+
+end ZeroRun
+
+namespace FirstSwitch
+
+open OMA.S_oeis_a309791
+
+/-- The exact least start over all finite runs of zeros ending in label 12,500. -/
+theorem least_first_switch : IsLeast {x : ℕ | ∃ k : ℕ, ∃ c : ℕ → ℕ,
+    c 0 = x ∧ (∀ j < k, MapsTo 0 (c j) (c (j+1))) ∧ MapsTo 12500 (c k) (c (k+1))}
+    ((45*3^6250+203)/512) := by
+  have witness := ZeroRun.first_12500_witness
+  let c : ℕ → ℕ
+    | 0 => (45*3^6250+203)/512
+    | 1 => (15*3^6250+25)/64
+    | 2 => (5*3^6250+3)/8
+    | _ => (5*4^3125+1)/3
+  constructor
+  · refine ⟨2,c,rfl,?_,witness.2.2⟩
+    intro j hj
+    interval_cases j
+    · exact witness.1
+    · exact witness.2.1
+  · rintro x ⟨k,c,rfl,prior,last⟩
+    exact first_switch_lower_bound prior last
+
+end FirstSwitch
+
+namespace FirstSwitch
+
+open OMA.S_oeis_a309791
+
+private theorem word_endpoint_unique {w : List ℕ} {x y z : ℕ}
+    (first : Follows w x y) (second : Follows w x z) : y = z := by
+  induction w generalizing x with
+  | nil => exact first.symm.trans second
+  | cons i w ih =>
+    obtain ⟨a, ha, h⟩ := first
+    obtain ⟨b, hb, h'⟩ := second
+    obtain rfl := (PartialBijection.outgoing_unique ha hb).2
+    exact ih h h'
+
+private theorem same_bounded_word {w : List ℕ} {x y z t : ℕ}
+    (first : Follows w x z) (second : Follows w y t)
+    (hx : 0 < x) (hy : 0 < y) (small : x < totalScale w) (refSmall : y < totalScale w) :
+    x = y ∧ z = t := by
+  have congr := Itinerary.shared_word_congruence hx hy first second
+  change x % totalScale w = y % totalScale w at congr
+  have eq : x = y := by simpa only [Nat.mod_eq_of_lt small, Nat.mod_eq_of_lt refSmall] using congr
+  exact ⟨eq, word_endpoint_unique (eq ▸ first) second⟩
+
+/-- In the first three possible positions for label 12,500, its small starting
+states are the three successive preimages of the same terminal state. -/
+theorem short_switch_starts {k : ℕ} {c : ℕ → ℕ} (short : k ≤ 2) (small : c 0 ≤ 3^6250)
+    (earlier : ∀ j < k, MapsTo 0 (c j) (c (j+1)))
+    (next : MapsTo 12500 (c k) (c (k+1))) :
+    (let P := 3^6250
+     (k = 0 ∧ c 0 = (5*P+3)/8) ∨ (k = 1 ∧ c 0 = (15*P+25)/64) ∨
+       (k = 2 ∧ c 0 = (45*P+203)/512)) ∧ c (k+1) = (5*4^3125+1)/3 := by
+  let P : ℕ := 3^6250
+  let x₀ := (45*P+203)/512
+  let x₁ := (15*P+25)/64
+  let x₂ := (5*P+3)/8
+  let x₃ := (5*4^3125+1)/3
+  obtain ⟨h₀,h₁,h₂⟩ := ZeroRun.first_12500_witness
+  have b : x₀ ≤ P ∧ x₁ ≤ P ∧ x₂ ≤ P := by decide +kernel
+  interval_cases k
+  · have big : P < totalScale [12500] := by decide +kernel
+    have r := same_bounded_word (w:=[12500]) (x:=c 0) (y:=x₂) (z:=c 1) (t:=x₃)
+      ⟨_,next,rfl⟩ ⟨_,h₂,rfl⟩ next.1 h₂.1 (small.trans_lt big) (b.2.2.trans_lt big)
+    exact ⟨Or.inl ⟨rfl,r.1⟩,r.2⟩
+  · have big : P < totalScale [0,12500] := by decide +kernel
+    have step := earlier 0 (by decide)
+    have r := same_bounded_word (w:=[0,12500]) (x:=c 0) (y:=x₁) (z:=c 2) (t:=x₃)
+      ⟨_,step,_,next,rfl⟩ ⟨_,h₁,_,h₂,rfl⟩ step.1 h₁.1 (small.trans_lt big) (b.2.1.trans_lt big)
+    exact ⟨Or.inr (Or.inl ⟨rfl,r.1⟩),r.2⟩
+  · have big : P < totalScale [0,0,12500] := by decide +kernel
+    have step := earlier 0 (by decide)
+    have r := same_bounded_word (w:=[0,0,12500]) (x:=c 0) (y:=x₀) (z:=c 3) (t:=x₃)
+      ⟨_,step,_,earlier 1 (by decide),_,next,rfl⟩ ⟨_,h₀,_,h₁,_,h₂,rfl⟩
+      step.1 h₀.1 (small.trans_lt big) (b.1.trans_lt big)
+    exact ⟨Or.inr (Or.inr ⟨rfl,r.1⟩),r.2⟩
+
+end FirstSwitch
+
+namespace FirstSwitch
+
+open OMA.S_oeis_a309791
+
+/-- Exactly three starting values through 3^6250 can reach label 12,500.
+Each arrives at the same terminal state immediately after that label. -/
+theorem small_switch_starts {k : ℕ} {c : ℕ → ℕ} (small : c 0 ≤ 3^6250)
+    (earlier : ∀ j < k, MapsTo 0 (c j) (c (j+1)))
+    (next : MapsTo 12500 (c k) (c (k+1))) :
+    (let P := 3^6250
+     (k = 0 ∧ c 0 = (5*P+3)/8) ∨ (k = 1 ∧ c 0 = (15*P+25)/64) ∨
+       (k = 2 ∧ c 0 = (45*P+203)/512)) ∧ c (k+1) = (5*4^3125+1)/3 := by
+  apply short_switch_starts _ small earlier next
+  by_contra! long
+  exact (Nat.not_lt_of_ge small) (long_prefix_height long earlier next)
+
+/-- Every path from a positive start through 3^6250 either uses only zero
+for at most the initial valuation, or stops within three steps. -/
+theorem finite_lifetime_through_power {m : ℕ} {c : ℕ → ℕ} (pos : 0 < c 0) (small : c 0 ≤ 3^6250)
+    (walk : ∀ j < m, MapsTo 0 (c j) (c (j+1)) ∨ MapsTo 12500 (c j) (c (j+1))) :
+    m ≤ max 3 (padicValNat 3 (5*c 0-2)) := by
+  classical
+  by_cases switch : ∃ j, j < m ∧ MapsTo 12500 (c j) (c (j+1))
+  · let k := Nat.find switch
+    obtain ⟨km, next⟩ := Nat.find_spec switch
+    have earlier (j : ℕ) (hj : j < k) : MapsTo 0 (c j) (c (j+1)) := by
+      have jm : j < m := hj.trans km
+      exact (walk j jm).resolve_right (fun h => Nat.find_min switch hj ⟨jm,h⟩)
+    obtain ⟨starts,stop⟩ := small_switch_starts small earlier next
+    have short : k ≤ 2 := by
+      rcases starts with ⟨h,_⟩ | ⟨h,_⟩ | ⟨h,_⟩ <;> omega
+    have stopped : m ≤ k+1 := by
+      by_contra! more
+      have edge := walk (k+1) more
+      rw [stop] at edge
+      exact edge.elim (ZeroRun.first_12500_endpoint_terminal _).1 (ZeroRun.first_12500_endpoint_terminal _).2
+    exact (show m ≤ 3 by omega).trans (le_max_left ..)
+  · have pure (j : ℕ) (hj : j < m) : MapsTo 0 (c j) (c (j+1)) :=
+      (walk j hj).resolve_right (fun h => switch ⟨j,hj,h⟩)
+    have width : 8*c 0 ≤ 3^6252 := (Nat.mul_le_mul_left 8 small).trans (by decide +kernel)
+    have val := (ZeroRun.finite_lifetime (s:=6252) (m:=m) pos width (fun j hj => Or.inl (pure j hj))).2
+    exact val.trans (le_max_right ..)
+
+/-- Every state of an infinite path using these two labels exceeds 3^6250. -/
+theorem infinite_state_above_power {c : ℕ → ℕ}
+    (walk : ∀ j, MapsTo 0 (c j) (c (j+1)) ∨ MapsTo 12500 (c j) (c (j+1))) (j : ℕ) :
+    3^6250 < c j := by
+  by_contra! small
+  let bound := max 3 (padicValNat 3 (5*c j-2))
+  have positive := (walk j).elim (fun h => h.1) (fun h => h.1)
+  have bad := finite_lifetime_through_power (c:=fun k => c (j+k)) (m:=bound+1)
+    (by simpa only [Nat.add_zero] using positive) (by simpa only [Nat.add_zero] using small) (fun k _ => by simpa [Nat.add_assoc] using walk (j+k))
+  exact Nat.not_succ_le_self bound (by simpa only [bound, Nat.add_zero] using bad)
+
+end FirstSwitch
+
 end OMA.TernaryChain
 open OMA.TernaryChain in
 theorem OMA.solution : OMA.R_oeis_a309791_R1_H2_R1.H1 := by
