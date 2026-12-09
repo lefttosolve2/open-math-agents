@@ -15,14 +15,19 @@ private theorem scaled_coords (b : AffineBasis (Fin 3) ℝ Plane) {d : ℝ} (hd 
   change d*(x/d)=x ∧ d*(y/d)=y ∧ d*((d-x-y)/d)=d-x-y
   exact ⟨by field_simp,by field_simp,by field_simp⟩
 
-private theorem table_of_oriented_marks {n k : ℕ} (hn : 2≤n) (b : AffineBasis (Fin 3) ℝ Plane)
+/-- Integerization preserves the labels, signed widths, and coordinates of every tile vertex. -/
+theorem certified_table_of_oriented_tiles {n : ℕ} (b : AffineBasis (Fin 3) ℝ Plane)
     {T : Fin n → Set Plane} {s : Fin n → ℝ} (shape : ∀ v, IsEquilateralTriangle (s v) (T v))
     (cov : (⋃ v,T v)=convexHull ℝ (range b))
     (apart : ∀ i j, i≠j → Disjoint (interior (T i)) (interior (T j)))
     (per : ∀ i j, i≠j → ∀ v : Plane, T j ≠ (fun x => x+v) '' T i)
-    (t : ∀ i, OrientedTile b (T i)) (p : Fin k ↪ Plane)
-    (six : ∀ j, ∃ J : Fin 6 ↪ Fin n, ∀ i, p j ∈ (T (J i)).extremePoints ℝ) :
-    Nonempty (MarkedTable n k) := by
+    (t : ∀ i, OrientedTile b (T i)) :
+    ∃ (D : ℕ) (w : Fin n → ℤ) (a : Fin 3 → Fin n → ℤ), 0 < D ∧
+      (∀ i, (D : ℝ) * (t i).signedWidth = w i) ∧
+      (∀ r i, (D : ℝ) * (t i).level r = a r i) ∧
+      (∀ i r j, (D : ℝ) * b.coord r ((t i).vertex j) =
+        ((a r i + (if r = j then w i else 0) : ℤ) : ℝ)) ∧
+      CertifiedTable D (fun i => ⟨a 0 i, a 1 i, w i⟩) := by
   classical
   obtain ⟨D,w,a,pos,_,wi,levels,verts,mem⟩ := integer_vertex_grid b shape cov apart per t
   let rows (v : Fin n) : Tile := ⟨a 0 v,a 1 v,w v⟩
@@ -103,6 +108,22 @@ private theorem table_of_oriented_marks {n k : ℕ} (hn : 2≤n) (b : AffineBasi
     obtain ⟨z,c0,c1,c2⟩ := scaled_coords b pd x y
     exact Set.disjoint_left.mp (apart i j ne) (toInt _ _ _ _ c0 c1 c2 hx) (toInt _ _ _ _ c0 c1 c2 hy)
   have cert : CertifiedTable D rows := ⟨nz,fun i j ne => inj.ne ne,bounded,separate,covers⟩
+  exact ⟨D,w,a,pos,wi,levels,verts,cert⟩
+
+private theorem table_of_oriented_marks {n k : ℕ} (hn : 2≤n) (b : AffineBasis (Fin 3) ℝ Plane)
+    {T : Fin n → Set Plane} {s : Fin n → ℝ} (shape : ∀ v, IsEquilateralTriangle (s v) (T v))
+    (cov : (⋃ v,T v)=convexHull ℝ (range b))
+    (apart : ∀ i j, i≠j → Disjoint (interior (T i)) (interior (T j)))
+    (per : ∀ i j, i≠j → ∀ v : Plane, T j ≠ (fun x => x+v) '' T i)
+    (t : ∀ i, OrientedTile b (T i)) (p : Fin k ↪ Plane)
+    (six : ∀ j, ∃ J : Fin 6 ↪ Fin n, ∀ i, p j ∈ (T (J i)).extremePoints ℝ) :
+    Nonempty (MarkedTable n k) := by
+  classical
+  obtain ⟨D,w,a,pos,wi,_,verts,cert⟩ := certified_table_of_oriented_tiles b shape cov apart per t
+  let rows (v : Fin n) : Tile := ⟨a 0 v,a 1 v,w v⟩
+  have pd : (0:ℝ)<D := by exact_mod_cast pos
+  have nz (i) : w i≠0 := cert.nonzero i
+  have sub (i) : T i ⊆ convexHull ℝ (range b) := cov ▸ subset_iUnion T i
   obtain ⟨P,_,width⟩ := partition_profile_realizes b shape cov apart per t
   have energy := P.area
   rw [width] at energy
@@ -172,5 +193,69 @@ theorem real_marked_table {n k : ℕ} (hn : 2≤n) {L : ℝ} {S : Set Plane}
     if hu : Nonempty (UpTriangle b (T v)) then Sum.inl hu.some else Sum.inr ((orient v).resolve_left hu).some
   exact table_of_oriented_marks hn b shape cov apart per tile p six
 
+/-- A real perfect dissection containing the triangle of the three side midpoints
+admits an integral triangular-lattice table with the same indexed medial tile. -/
+theorem real_medial_table {n : ℕ} {A B C : Plane} {L : ℝ}
+    (hL : 0 < L) (hAB : dist A B = L) (hBC : dist B C = L) (hCA : dist C A = L)
+    {s : Fin n → ℝ} {T : Fin n → Set Plane}
+    (shape : ∀ i, IsEquilateralTriangle (s i) (T i))
+    (cover : (⋃ i, T i) = convexHull ℝ {A,B,C})
+    (apart : ∀ i j, i ≠ j → Disjoint (interior (T i)) (interior (T j)))
+    (per : ∀ i j, i ≠ j → ∀ v : Plane, T j ≠ (fun x => x+v) '' T i)
+    {j : Fin n}
+    (med : T j = convexHull ℝ {midpoint ℝ B C, midpoint ℝ C A, midpoint ℝ A B}) :
+    ∃ (d : ℕ) (U : Fin n → Tile), 0 < d ∧ CertifiedTable (2*d) U ∧
+      U j = ⟨d,d,-(d : ℤ)⟩ := by
+  classical
+  let b := triangleBasis (equilateral_independent hL hAB hBC hCA)
+  have hr : range b = {A,B,C} := triangleBasis_range _
+  have cov : (⋃ i,T i)=convexHull ℝ (range b) := cover.trans (by rw [hr])
+  have owner : A ∈ ⋃ i,T i := cover ▸ subset_convexHull ℝ _ (by simp)
+  obtain ⟨u,hu⟩ := mem_iUnion.mp owner
+  obtain ⟨_,hp,_,eq⟩ := corner_shape hL hAB hBC hCA (shape u) (cover ▸ subset_iUnion T u) hu
+  rw [←hr] at eq
+  have orient := orientations_of_tiling b shape cov apart hp.ne' eq
+  let other (v : Fin n) : OrientedTile b (T v) :=
+    if h : Nonempty (UpTriangle b (T v)) then Sum.inl h.some
+    else Sum.inr ((orient v).resolve_left h).some
+  let v (r : Fin 3) := midpoint ℝ (b (r+1)) (b (r+2))
+  have vr : range v = {midpoint ℝ B C, midpoint ℝ C A, midpoint ℝ A B} := by
+    rw [show v = ![midpoint ℝ B C, midpoint ℝ C A, midpoint ℝ A B] from by
+      funext r; fin_cases r <;> rfl]
+    simp only [Matrix.range_cons, Matrix.range_empty, Set.singleton_union, insert_empty_eq]
+  let mid : DownTriangle b (T j) := {
+    v := v
+    a := fun _ => 1/2
+    g := 1/2
+    pos := by norm_num
+    hull := med.trans (by rw [vr])
+    coords := by
+      intro i r
+      change b.coord i (midpoint ℝ _ _) = _
+      rw [AffineMap.map_midpoint, midpoint_eq_smul_add, smul_eq_mul, b.coord_apply,
+        b.coord_apply, invOf_eq_inv]
+      split_ifs <;> norm_num <;> revert i r <;> decide }
+  let t := Function.update other j (Sum.inr mid)
+  have tj : t j = Sum.inr mid := Function.update_self j _ _
+  obtain ⟨D,w,a,pos,wi,levels,_,cert⟩ := certified_table_of_oriented_tiles b shape cov apart per t
+  have x := levels 0 j
+  have y := levels 1 j
+  have z := wi j
+  rw [tj] at x y z
+  change (D : ℝ) * (1/2) = (a 0 j : ℝ) at x
+  change (D : ℝ) * (1/2) = (a 1 j : ℝ) at y
+  change (D : ℝ) * -(1/2) = (w j : ℝ) at z
+  have ax : 2 * a 0 j = (D : ℤ) := by exact_mod_cast (show 2 * (a 0 j : ℝ) = (D : ℝ) by linarith)
+  have ay : 2 * a 1 j = (D : ℤ) := by exact_mod_cast (show 2 * (a 1 j : ℝ) = (D : ℝ) by linarith)
+  have wd : 2 * w j = -(D : ℤ) := by exact_mod_cast (show 2 * (w j : ℝ) = -(D : ℝ) by linarith)
+  have hd : 2*(D/2) = D := by omega
+  refine ⟨D/2,fun i => ⟨a 0 i,a 1 i,w i⟩,by omega,hd.symm ▸ cert,?_⟩
+  have ax' : a 0 j = ((D/2 : ℕ) : ℤ) := by omega
+  have ay' : a 1 j = ((D/2 : ℕ) : ℤ) := by omega
+  have wd' : w j = -((D/2 : ℕ) : ℤ) := by omega
+  simp [ax',ay',wd']
+
 end TriLower
 #print axioms TriLower.real_marked_table
+#print axioms TriLower.certified_table_of_oriented_tiles
+#print axioms TriLower.real_medial_table

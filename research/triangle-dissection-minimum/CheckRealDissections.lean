@@ -1,3 +1,5 @@
+import RealMedialMinimum
+import MedialHalfSide
 import SharpUnpairedCornerMinimum
 import NineteenTileSixfold
 import AlternatingShellSpectrum
@@ -353,3 +355,26 @@ import TileCountProgressions
 #print axioms TriLower.TwoUnmatched.DoubleMoron.sharp_witness
 #print axioms TriLower.TwoUnmatched.DoubleMoron.unpaired_witness
 #print axioms TriLower.TwoUnmatched.least_noncorner_unpaired_order
+
+#print axioms TriLower.certified_table_of_oriented_tiles
+#print axioms TriLower.real_medial_table
+#print axioms TriLower.HasMedialPerfectDissection.thirty_two_le
+#print axioms TriLower.medial_perfect_dissection_33
+#print axioms TriLower.medial_minimum_candidates
+#print axioms TriLower.medial_minimum_of_common_fifteen_width
+#print axioms TriLower.LatticeTable.Medial.corners_disjoint
+#print axioms TriLower.LatticeTable.Medial.unique_corner
+#print axioms TriLower.LatticeTable.Medial.corner_certificate
+#print axioms TriLower.LatticeTable.Medial.order_eq_corner_sum
+#print axioms TriLower.LatticeTable.Medial.medial_order_ge_thirty_two
+#print axioms TriLower.LatticeTable.Medial.corners_at_thirty_two
+#print axioms TriLower.LatticeTable.Medial.medial_order_ge_forty_six
+#print axioms TriLower.LatticeTable.Medial.medial_order_ge_thirty_three_of_common_width
+#print axioms TriLower.LatticeTable.Medial.ThirtyThree.central_tile
+#print axioms TriLower.LatticeTable.Medial.ThirtyThree.certificate
+#print axioms TriLower.LatticeTable.Medial.ThirtyThree.midpoint_tile
+#print axioms TriLower.LatticeTable.Medial.central_midpoint_hull
+#print axioms TriLower.LatticeTable.Medial.canonical_outer_triangle
+#print axioms TriLower.DownTriangle.half_side_bound
+#print axioms TriLower.DownTriangle.eq_midpoints_of_half
+#print axioms TriLower.inverted_side_lt_half_of_order_lt_thirty_two
