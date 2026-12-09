@@ -1,4 +1,9 @@
 import OMAReductions.R_oeis_a402459_R1
+set_option maxRecDepth 65536 in
+section
+set_option maxHeartbeats 2000000 in
+section
+
 
 namespace OMA.TernaryRepunit
 
@@ -1023,168 +1028,86 @@ def table : Array (List (ℕ × ℕ)) := #[
 [(642, 1), (595, 1), (449, 1), (43, 1), (12, 1), (6, 1), (2, 1), (0, 6)]
 ]
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_0 : blockCheck (certificateValid certificates) 16 0 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_1 : blockCheck (certificateValid certificates) 16 1 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_2 : blockCheck (certificateValid certificates) 16 2 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_3 : blockCheck (certificateValid certificates) 16 3 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_4 : blockCheck (certificateValid certificates) 16 4 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_5 : blockCheck (certificateValid certificates) 16 5 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_6 : blockCheck (certificateValid certificates) 16 6 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_7 : blockCheck (certificateValid certificates) 16 7 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_8 : blockCheck (certificateValid certificates) 16 8 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_9 : blockCheck (certificateValid certificates) 16 9 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_10 : blockCheck (certificateValid certificates) 16 10 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_11 : blockCheck (certificateValid certificates) 16 11 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_12 : blockCheck (certificateValid certificates) 16 12 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_13 : blockCheck (certificateValid certificates) 16 13 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_14 : blockCheck (certificateValid certificates) 16 14 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_15 : blockCheck (certificateValid certificates) 16 15 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_16 : blockCheck (certificateValid certificates) 16 16 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_17 : blockCheck (certificateValid certificates) 16 17 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_18 : blockCheck (certificateValid certificates) 16 18 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_19 : blockCheck (certificateValid certificates) 16 19 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_20 : blockCheck (certificateValid certificates) 16 20 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_21 : blockCheck (certificateValid certificates) 16 21 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_22 : blockCheck (certificateValid certificates) 16 22 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_23 : blockCheck (certificateValid certificates) 16 23 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_24 : blockCheck (certificateValid certificates) 16 24 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_25 : blockCheck (certificateValid certificates) 16 25 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_26 : blockCheck (certificateValid certificates) 16 26 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_27 : blockCheck (certificateValid certificates) 16 27 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_28 : blockCheck (certificateValid certificates) 16 28 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_29 : blockCheck (certificateValid certificates) 16 29 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_30 : blockCheck (certificateValid certificates) 16 30 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_31 : blockCheck (certificateValid certificates) 16 31 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_32 : blockCheck (certificateValid certificates) 16 32 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_33 : blockCheck (certificateValid certificates) 16 33 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_34 : blockCheck (certificateValid certificates) 16 34 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_35 : blockCheck (certificateValid certificates) 16 35 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_36 : blockCheck (certificateValid certificates) 16 36 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_37 : blockCheck (certificateValid certificates) 16 37 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_38 : blockCheck (certificateValid certificates) 16 38 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_39 : blockCheck (certificateValid certificates) 16 39 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_40 : blockCheck (certificateValid certificates) 16 40 = true := by decide +kernel
 
 private lemma certBlock (b : ℕ) (hlo : 0 ≤ b) (hhi : b ≤ 40) :
@@ -1251,136 +1174,70 @@ def rowValid (L : ℕ) : Prop :=
 
 instance (L : ℕ) : Decidable (rowValid L) := by unfold rowValid; infer_instance
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma lengthBlock_0 : blockCheck rowValid 4 0 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma lengthBlock_1 : blockCheck rowValid 4 1 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma lengthBlock_2 : blockCheck rowValid 4 2 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma lengthBlock_3 : blockCheck rowValid 4 3 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma lengthBlock_4 : blockCheck rowValid 4 4 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma lengthBlock_5 : blockCheck rowValid 4 5 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma lengthBlock_6 : blockCheck rowValid 4 6 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma lengthBlock_7 : blockCheck rowValid 4 7 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma lengthBlock_8 : blockCheck rowValid 4 8 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma lengthBlock_9 : blockCheck rowValid 4 9 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma lengthBlock_10 : blockCheck rowValid 4 10 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma lengthBlock_11 : blockCheck rowValid 4 11 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma lengthBlock_12 : blockCheck rowValid 4 12 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma lengthBlock_13 : blockCheck rowValid 4 13 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma lengthBlock_14 : blockCheck rowValid 4 14 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma lengthBlock_15 : blockCheck rowValid 4 15 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma lengthBlock_16 : blockCheck rowValid 4 16 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma lengthBlock_17 : blockCheck rowValid 4 17 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma lengthBlock_18 : blockCheck rowValid 4 18 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma lengthBlock_19 : blockCheck rowValid 4 19 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma lengthBlock_20 : blockCheck rowValid 4 20 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma lengthBlock_21 : blockCheck rowValid 4 21 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma lengthBlock_22 : blockCheck rowValid 4 22 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma lengthBlock_23 : blockCheck rowValid 4 23 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma lengthBlock_24 : blockCheck rowValid 4 24 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma lengthBlock_25 : blockCheck rowValid 4 25 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma lengthBlock_26 : blockCheck rowValid 4 26 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma lengthBlock_27 : blockCheck rowValid 4 27 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma lengthBlock_28 : blockCheck rowValid 4 28 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma lengthBlock_29 : blockCheck rowValid 4 29 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma lengthBlock_30 : blockCheck rowValid 4 30 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma lengthBlock_31 : blockCheck rowValid 4 31 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma lengthBlock_32 : blockCheck rowValid 4 32 = true := by decide +kernel
 
 private lemma lengthBlock (b : ℕ) (hlo : 0 ≤ b) (hhi : b ≤ 32) :
@@ -1420,8 +1277,6 @@ private lemma lengthBlock (b : ℕ) (hlo : 0 ≤ b) (hhi : b ≤ 32) :
   · exact lengthBlock_31
   · exact lengthBlock_32
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 2000000 in
 lemma finiteRows (L : ℕ) (hpos : 0 < L) (hmax : L ≤ 128) :
     ∃ ps : List (ℕ × ℕ), (∀ pe ∈ ps, pe.1.Prime) ∧
       scale L * scale L * primePowerProduct ps = (3 ^ L - 1) / 2 ∧
@@ -1518,3 +1373,5 @@ theorem OMA.solution : OMA.R_oeis_a402459_R1.H1 := by
   rw [hx]
   exact verifiedPair hps hp hprod hd hlo hhi he hcheck (by rw [← hx])
 
+end
+end
