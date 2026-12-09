@@ -33,12 +33,7 @@ lemma inversion {N : ℕ} [NeZero N] (ω : ZMod N → ℂ) (hω : ∀ a, ¬ IsUn
         ω a * (N.totient : ℂ) := by
       simp only [coefficient, Finset.sum_mul]
       rw [Finset.sum_comm]
-      have : ∀ b : ZMod N, ∑ χ : DirichletCharacter ℂ N, ω b * χ⁻¹ b * χ a =
-          ω b * ∑ χ : DirichletCharacter ℂ N, χ⁻¹ b * χ a := by
-        intro b
-        rw [Finset.mul_sum]
-        exact Finset.sum_congr rfl fun _ _ => by ring
-      simp_rw [this, key]
+      simp_rw [mul_assoc, ← Finset.mul_sum, key]
       simp
     rw [hsum]
     field_simp
@@ -61,7 +56,10 @@ lemma coeff_zero_aux {N : ℕ} [NeZero N] (ω : ZMod N → ℂ) (ψ : ZMod N →
   simp only [h, Finset.sum_neg_distrib] at h1
   linear_combination h1 / 2
 
-theorem solution_main : type_of% @OMA.S_arxiv_2608_08902.main := by
+end OMA.P_arxiv_2608_08902
+
+open OMA.S_arxiv_2608_08902 OMA.P_arxiv_2608_08902 in
+theorem OMA.solution : type_of% @OMA.S_arxiv_2608_08902.main := by
   intro N _ ω c s hω
   refine ⟨fun hs => ?_, fun χ hpar => ?_⟩
   · have hT : term c s ω = fun m => (N.totient : ℂ)⁻¹ *
@@ -70,11 +68,10 @@ theorem solution_main : type_of% @OMA.S_arxiv_2608_08902.main := by
     have hS : Summable (fun m => ∑ χ : DirichletCharacter ℂ N,
         coefficient ω χ * term c s χ m) :=
       summable_sum fun χ _ => (hs χ).mul_left _
-    refine ⟨?_, ?_⟩
-    · rw [hT]; exact hS.mul_left _
-    · rw [hT, tsum_mul_left, Summable.tsum_finsetSum fun χ _ => (hs χ).mul_left _]
-      congr 1
-      exact Finset.sum_congr rfl fun χ _ => tsum_mul_left
+    rw [hT]
+    refine ⟨hS.mul_left _, ?_⟩
+    rw [tsum_mul_left, Summable.tsum_finsetSum fun χ _ => (hs χ).mul_left _]
+    simp only [tsum_mul_left]
   · unfold coefficient
     apply coeff_zero_aux
     intro a
@@ -87,8 +84,3 @@ theorem solution_main : type_of% @OMA.S_arxiv_2608_08902.main := by
         show χ⁻¹ (-1) = 1
         rw [MulChar.inv_apply_eq_inv', hχ]; norm_num
       rw [hω' a, hψ.eval_neg]; ring
-
-end OMA.P_arxiv_2608_08902
-
-theorem OMA.solution : type_of% @OMA.S_arxiv_2608_08902.main :=
-  OMA.P_arxiv_2608_08902.solution_main
