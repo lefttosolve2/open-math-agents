@@ -1,7 +1,6 @@
 import OMAStatements.S_mo_503562
 
 open MvPolynomial OMA.S_mo_503562
-open scoped BigOperators
 
 theorem OMA.solution : type_of% @OMA.S_mo_503562.main := by
   classical
@@ -11,11 +10,11 @@ theorem OMA.solution : type_of% @OMA.S_mo_503562.main := by
     dsimp [unionMatrix, B]; rw [mul_comm, ← Finset.union_sdiff_left, Finset.prod_sdiff Finset.subset_union_left]
   have hc1 : constantCoeff B.det = 1 := by
     have ent (i j : Fin n) : (constantCoeff.mapMatrix B) i j = if A j ⊆ A i then 1 else 0 := by
-      change constantCoeff (B i j) = _; dsimp [B]; rw [map_prod]
-      by_cases h : A j ⊆ A i
-      · simp [h, Finset.sdiff_eq_empty_iff_subset.2 h]
-      · obtain ⟨k, hj, hi⟩ := Finset.not_subset.1 h
-        rw [if_neg h]; exact Finset.prod_eq_zero (Finset.mem_sdiff.2 ⟨hj, hi⟩) (by simp)
+      change constantCoeff (B i j) = _
+      simp [B]
+      split_ifs with h
+      · simp [Finset.sdiff_eq_empty_iff_subset.2 h]
+      · exact zero_pow (by simpa [Finset.sdiff_eq_empty_iff_subset] using h)
     rw [RingHom.map_det, Matrix.det_apply, Finset.sum_eq_single 1]
     · simp [ent]
     · intro σ _ hσ
