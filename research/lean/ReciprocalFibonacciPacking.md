@@ -12,7 +12,7 @@ $$
 D_{a^\delta}(m)+D_{a^\delta}(n')\le53. \tag{1}
 $$
 
-The same divisor count holds with the larger cutoff $Y=a^{2/59}(\log a)^3$. In particular $\Omega(m)+\Omega(n^\prime)\le769$, where $\Omega$ counts prime factors with multiplicity. Each counted divisor $k$ forces a different odd repeated prime with Fibonacci rank of apparition $j=m/k$ or $j=n'/k$. That prime is at least $j-1$ and is 1 modulo 4. The large-$a$ threshold can depend on $\kappa,\delta$ and the fixed bounds in the assumptions. If the total reaches 54, a small repeated prime must divide the Fibonacci number at its own first rank to exponent at least a constant times $a^{57/118}$. The unrestricted exponent bound remains open.
+The same divisor count holds with the larger cutoff $Y=a^{2/59}(\log a)^3$. In particular $\Omega(m)+\Omega(n^\prime)\le769$, where $\Omega$ counts prime factors with multiplicity. Each counted divisor $k$ forces a different odd repeated prime with Fibonacci rank of apparition $j=m/k$ or $j=n'/k$. That prime is at least $j-1$ and is 1 modulo 4. The large-$a$ threshold can depend on $\kappa,\delta$ and the fixed bounds in the assumptions. If the total reaches 54, four distinct small repeated primes divide the Fibonacci numbers at their respective first ranks to exponents at least a constant times $a^{57/118}$. The unrestricted exponent bound remains open.
 
 ## Weights available to the two square rows
 
@@ -104,38 +104,35 @@ The five ranks $\ell^{737},3\ell^{737},h,3h,9h$ are comparable to $a$. Their val
 
 Each $z$ is the Fibonacci rank of apparition of $b$. In particular $b^2\mid F_z$ for all sufficiently large extremal candidates. For $b>5$, $z$ divides $b-(5/b)$, where $(5/b)$ is the Legendre symbol. Indeed Frobenius fixes $\alpha/\beta$ when 5 is a square modulo $b$ and sends it to its inverse otherwise. The quotient $(b-(5/b))/z$ is coprime to $b$, so the valuation at the rank equals the valuation at $b-(5/b)$. Thus all 53 recipients are distinct Fibonacci–Wieferich (Wall–Sun–Sun) primes. Their sizes tend to infinity with $a$. An unbounded family attaining 769 would therefore require infinitely many such primes. [Lengyel, equation (2)](https://www.fq.math.ca/Scanned/33-3/lengyel.pdf#page=3) · [McIntosh and Roettger, definition on p. 2087](https://doi.org/10.1090/S0025-5718-07-01955-2)
 
-## A Wieferich prime already forced by 54 factors
+## Four Wieferich primes forced by 54 factors
 
-The following implication applies to every sufficiently large candidate under the original reciprocal square-row hypotheses. If $\Omega(m)+\Omega(n')\ge54$, there is a repeated odd prime $b\le2^L+1$, distinct from the two donors and the original square-row bases, whose Fibonacci rank $z$ satisfies
+For every sufficiently large candidate in the stated reciprocal square-row branch, $\Omega(m)+\Omega(n')\ge54$ forces **four distinct repeated Fibonacci–Wieferich primes**. Each is an unreserved prime $b\le2^L+1$ with its own Fibonacci rank of apparition $z$, and these four ranks are distinct. Uniformly for the four primes,
 $$
 z\gg\sqrt a,\qquad b\ge z-1,\qquad v_b(F_z)\gg a^{57/118}.
 $$
-In particular $b$ is a Wall–Sun–Sun prime. If the two 3-free parts alone have at least 29 prime factors together, the corresponding bounds are $z\gg a^{3/29}$ and $v_b(F_z)\gg a^{148/1711}$. Either condition along an unbounded family therefore requires infinitely many distinct Wall–Sun–Sun primes. If the set of such primes appearing as repeated primitive recipients is finite, every sufficiently large candidate in that family has at most 53 factors in its two indices and at most 28 in their 3-free parts.
+If the two 3-free parts alone contain at least 29 prime factors together, there are **two distinct** such primes, with distinct ranks $z\gg a^{3/29}$ and valuations $v_b(F_z)\gg a^{148/1711}$. Either condition along an unbounded family therefore requires infinitely many distinct Wall–Sun–Sun primes. If only finitely many such primes occur as repeated primitive recipients in a family, its sufficiently large candidates have at most 53 factors in the two indices and at most 28 in their 3-free parts.
 
-To prove this, let $t$ be the number of unreserved repeated prime bases larger than $2^L+1$, so $0\le t\le53$. The two specified square rows and these $t$ bases cannot occur as terminal coordinates. The terminal count used in (2) therefore gives
+Let $t$ count the unreserved repeated bases larger than $2^L+1$, so $0\le t\le53$. Neither the two square-row bases nor these $t$ bases can occur among the terminal coordinates. The forest count in (2) gives $W\ll L^{57-t}\ll a^{(57-t)/59}$ uniformly over their identities.
+
+For a divisor cutoff $Y$, consider ranks $z=M/d$ with $M\in\{m,n'\}$ and $d\mid M$, $d\le Y$. Divisors on the same side give distinct ranks. Across the sides a common rank divides $\gcd(m,n')=3$, so all growing ranks under consideration are distinct. Write $D=D_Y(m)+D_Y(n')$. We choose $Y$ below so that $W=o(z)$ uniformly in these ranks. The unconditional 769 bound yields $\varphi(z)/z\ge2^{-769}$, as every prime factor of $z$ divides one of the indices and $\Omega(z)\le769$. Thus $\log|H_z|\gg z$. Its simple prime factors contribute at most $W$ and its imprimitive part contributes at most $\log z$. Each rank must have an unreserved repeated primitive recipient, since the original square-row bases divide neither cofactor and the bounded donors cannot be primitive at growing ranks. Every recipient is primitive at only one rank, giving $D\le53$ at this adaptive cutoff.
+
+At most $t$ ranks can have a primitive recipient exceeding $2^L+1$. Each of the other ranks requires some repeated prime $b\le2^L+1$ satisfying $v_b(F_z)\log b\gg z$, because there are at most 53 such contributors. Hence $v_b(F_z)\gg z/L$, and the primes obtained at different ranks are distinct. These valuations eventually exceed one, so the first-rank criterion above makes every such $b$ a Wall–Sun–Sun prime.
+
+Write $m=3^v h$, $n'=3^w k$. The unconditional bound at an earlier cutoff gives $1\le v,w\le50$ eventually. Put $Z=\lfloor Y/3^{50}\rfloor$, $d=D_Z(h)$ and $e=D_Z(k)$, with $Z\ge1$ at the growing cutoffs below. Then
 $$
-W\ll L^{57-t}\ll a^{(57-t)/59}.
+(v+1)d+(w+1)e\le D,\quad 2(d+e)\le D,\quad v+w+2(d+e)\le D+2.
 $$
-The hidden constant is uniform in the identities of the repeated primes. For a chosen positive divisor cutoff $Y$, consider the ranks $z=M/d$ for $M\in\{m,n'\}$ and divisors $d\le Y$ of $M$. Distinct divisors on the same side give distinct ranks. Across the sides all common ranks divide $\gcd(m,n')=3$, so the growing ranks used below are distinct. A large repeated prime can be primitive at only one of these ranks. Thus if $D_Y(m)+D_Y(n')>t$, at least one such rank has no primitive recipient among the $t$ large bases.
+The last inequality follows from $(v-1)(d-1),(w-1)(e-1)\ge0$.
 
-Choose $Y$ so that every tested rank satisfies $W=o(z)$. Since $z$ divides one of the indices, the unconditional multiplicity bound gives $\varphi(z)/z\ge2^{-769}$. Thus $\log|H_z|\gg z$ uniformly. At a rank without a large recipient, simple primes contribute at most $W$ and the imprimitive part contributes at most $\log z$. The original square-row bases divide neither cofactor, and the bounded donors cannot be primitive at growing ranks. The remaining contribution must come from at most 53 unreserved repeated primes $b\le2^L+1$ having rank exactly $z$. One of them satisfies $v_b(F_z)\log b\gg z$, and hence $v_b(F_z)\gg z/L$. This argument accounts for all small primitive contributors, including any with valuation one.
-
-For the total count, write $m=3^v h$, $n'=3^w k$ as before. The unconditional 53-divisor bound at an earlier cutoff already gives $1\le v,w\le50$ eventually. At the cutoff under test put $Z=\lfloor Y/3^{50}\rfloor$, $d=D_Z(h)$ and $e=D_Z(k)$. If $D_Y(m)+D_Y(n')\le t$, then
+For the total count choose $B=\lfloor59/(t+2)\rfloor+1$ and $Y=\lfloor K a^{1/B}\rfloor$, with $K$ a fixed constant large enough that $h,k\le Z^B$. Since $B\ge2$ and $59<(t+2)B$, we have $z\gg\sqrt a$ and $W=o(z)$. The prime-factor block inequality gives $\Omega(h)\le Bd-1$ and $\Omega(k)\le Be-1$. Thus
 $$
-(v+1)d+(w+1)e\le t,\qquad 2(d+e)\le t,\qquad v+w+2(d+e)\le t+2.
+\Omega(m)+\Omega(n')\le D+(B-2)\lfloor D/2\rfloor.
 $$
-The last inequality uses $(v-1)(d-1),(w-1)(e-1)\ge0$. Choose the cutoff separately for the following finite ranges.
+If $D\le t+3$, put $J=\min(53,t+3)$. For every integer $0\le t\le53$ we have $J+(B-2)\lfloor J/2\rfloor\le53$. This 54-entry integer inequality is checked directly in Lean by `four_prime_cutoff_table`, whose proof has no axioms. For example, at $t=0$ the upper expression is 31, at $t=17$ it is 40, and throughout $28\le t\le53$ it is just $J$. Therefore a total of at least 54 gives $D\ge t+4$. The four resulting ranks without large recipients give the first valuation bound.
 
-- For $t=0$, take $Y=3$. The divisors 1 and 3 on each side already exceed the available count, and all four ranks are comparable to $a$.
-- For $1\le t\le17$, choose a fixed $t/53<\delta_t<(t+2)/59$ and $Y=\lfloor a^{\delta_t}\rfloor$. The interval is nonempty because $6t<106$. Both $m^t,n'^t\le Y^{53}$ eventually. The geometric-mean bound gives $t(\Omega(m)+\Omega(n'))<53(D_Y(m)+D_Y(n'))\le53t$.
-- For $18\le t\le27$, take $Y=\lfloor K a^{1/3}\rfloor$, with a fixed $K$ large enough that $h,k\le Z^3$ for all sufficiently large $a$. The block bound gives $\Omega(h)\le3d-1$ and $\Omega(k)\le3e-1$, whence the total is at most $t+d+e\le40$.
-- For $28\le t\le53$, choose $Y=\lfloor K\sqrt a\rfloor$ with $K$ large enough that $h,k\le Z^2$. Now $\Omega(h)\le2d-1$ and $\Omega(k)\le2e-1$, so the total is at most $t\le53$.
+For the 3-free count and $t\le2$, use the divisors 1 and 3 on both sides. Their four distinct ranks are comparable to $a$, and at least two of them lack a large recipient. For $3\le t\le53$ put $R=\lfloor\min(53,t+1)/2\rfloor$ and $Y=\lfloor K a^{R/29}\rfloor$ with $K$ large enough that $h^R,k^R\le Z^{29}$. We have $R\le26$, so $z\gg a^{3/29}$. Also $59R<29(t+2)$ since $2R\le t+1$ and $t<57$. This gives $W=o(z)$. If $D\le t+1$, then $d+e\le R$. The fractional bound gives $R(\Omega(h)+\Omega(k))<29(d+e)\le29R$. Thus 29 factors force $D\ge t+2$. At both missing ranks the valuation is at least a constant times $a^{3/29-1/59}=a^{148/1711}$.
 
-In each range $Y\ll\sqrt a$ and $z\gg a/Y\gg\sqrt a$. The exponents in the simple-weight bound are strictly smaller than the rank exponents. At the lower ends of the last two ranges the comparisons are $39/59<2/3$ and $29/59<1/2$, respectively. Therefore a total of 54 or more forces a rank missing a large recipient and the first displayed valuation estimate follows. The height bounds for $m,n'$ are uniform, and only finitely many $t$ and fixed choices of $\delta_t$ occur. Their large-$a$ thresholds can thus be taken simultaneously.
-
-For the 3-free count and $t\le3$, the divisors 1 and 3 on both sides again suffice. For $4\le t\le53$ let $R=\lfloor t/2\rfloor$ and take $Y=\lfloor K a^{R/29}\rfloor$, with a fixed $K$ large enough that $h^R,k^R\le Z^{29}$. The strict comparison $59R<29(t+2)$ holds throughout, since $R\le t/2$ and $t<116$. Hence $W=o(z)$ here too, and $z\gg a^{3/29}$ because $R\le26$. If the divisor count were at most $t$, we would have $d+e\le R$, and the fractional bound would give $R(\Omega(h)+\Omega(k))<29(d+e)\le29R$. Thus 29 factors force a missing rank. Dividing its lower bound by $L$ gives the stated valuation exponent.
-
-The Lean declarations `adaptive_packing_le_53` and `three_free_packing_le_28` prove the finite divisor-count implications. The large-$a$ choice of cutoff, terminal weights, cyclotomic estimates and conclusions about Wall–Sun–Sun primes are the written steps.
+The height constants for $m,n'$ are fixed, and the cutoff choices depend only on the 54 possible values of $t$. A single sufficiently large threshold for $a$ works for the whole family. The Lean declarations `four_missing_of_multiplicity` and `two_missing_of_three_free_multiplicity` prove the divisor-count conclusions from the explicit finite hypotheses. The construction of high-valuation prime witnesses from the missing ranks is the written cyclotomic argument.
 
 ## A stronger prime bound in a smaller window
 

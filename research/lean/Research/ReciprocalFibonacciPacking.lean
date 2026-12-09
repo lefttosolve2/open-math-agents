@@ -567,6 +567,67 @@ theorem three_free_packing_le_28 {v w h k Y Z t : ℕ}
   have less := Nat.lt_of_mul_lt_mul_left strict
   omega
 
+
+/-- The integer cutoff power that leaves the simple-prime contribution below every tested rank. -/
+def rankCutoffPower (t : ℕ) : ℕ := 59 / (t+2) + 1
+
+/-- The numerical cutoffs for at most 53 large repeated primes. -/
+theorem four_prime_cutoff_table : ∀ t : Fin 54,
+    let B := rankCutoffPower t
+    let D := min 53 (t.val+3)
+    2 ≤ B ∧ 59 < (t.val+2)*B ∧ D+(B-2)*(D/2) ≤ 53 ∧
+      59*(min 53 (t.val+1)/2) < 29*(t.val+2) := by
+  decide +kernel
+
+private theorem three_part_count_cap {v w h k Y Z S B : ℕ}
+    (hv : 0 < v) (hw : 0 < w) (hh : 0 < h) (hk : 0 < k) (hZ : 0 < Z)
+    (fh : ¬3 ∣ h) (fk : ¬3 ∣ k) (vZ : 3^v*Z ≤ Y) (wZ : 3^w*Z ≤ Y)
+    (cap : smallDivisorCount (3^v*h) Y + smallDivisorCount (3^w*k) Y ≤ S)
+    (base : 2 ≤ B) (hs : h ≤ Z^B) (ks : k ≤ Z^B) :
+    (3^v*h).primeFactorsList.length+(3^w*k).primeFactorsList.length ≤ S+(B-2)*(S/2) := by
+  let d := smallDivisorCount h Z
+  let e := smallDivisorCount k Z
+  have pack : (v+1)*d+(w+1)*e ≤ S :=
+    (Nat.add_le_add (three_part_divisor_count hh fh vZ) (three_part_divisor_count hk fk wZ)).trans cap
+  obtain ⟨alloc,extra⟩ := allocation_bounds hv hw (smallDivisorCount_pos hh hZ)
+    (smallDivisorCount_pos hk hZ) pack
+  have left : h.primeFactorsList.length < B*d := primeFactorMultiplicity_lt hh (by omega) hs
+  have right : k.primeFactorsList.length < B*e := primeFactorMultiplicity_lt hk (by omega) ks
+  have de : B*(d+e) = (B-2)*(d+e)+2*(d+e) := by
+    rw [← Nat.add_mul, Nat.sub_add_cancel base]
+  rw [three_mul_length (v:=v) hh,three_mul_length (v:=w) hk]
+  have more := Nat.mul_le_mul_left (B-2) (by omega : d+e ≤ S/2)
+  rw [Nat.mul_add] at de
+  omega
+
+/-- At least four ranks lack a large primitive recipient when the multiplicity reaches 54,
+provided all tested ranks fit within the 53 available repeated recipients. -/
+theorem four_missing_of_multiplicity {v w h k Y Z t : ℕ}
+    (hv : 0 < v) (hw : 0 < w) (hh : 0 < h) (hk : 0 < k) (hZ : 0 < Z)
+    (fh : ¬3 ∣ h) (fk : ¬3 ∣ k) (vZ : 3^v*Z ≤ Y) (wZ : 3^w*Z ≤ Y) (ht : t ≤ 53)
+    (cap : smallDivisorCount (3^v*h) Y + smallDivisorCount (3^w*k) Y ≤ 53)
+    (hs : h ≤ Z^(rankCutoffPower t)) (ks : k ≤ Z^(rankCutoffPower t))
+    (many : 54 ≤ (3^v*h).primeFactorsList.length+(3^w*k).primeFactorsList.length) :
+    t+4 ≤ smallDivisorCount (3^v*h) Y + smallDivisorCount (3^w*k) Y := by
+  by_contra! few
+  have c := four_prime_cutoff_table (⟨t,by omega⟩ : Fin 54)
+  have budget := three_part_count_cap hv hw hh hk hZ fh fk vZ wZ
+    (le_min cap (by omega : _ ≤ t+3)) c.1 hs ks
+  exact (by omega : ¬(54:ℕ) ≤ 53) (many.trans (budget.trans c.2.2.1))
+
+/-- At least two ranks lack a large primitive recipient when the 3-free parts contain 29 factors. -/
+theorem two_missing_of_three_free_multiplicity {v w h k Y Z t : ℕ}
+    (hv : 0 < v) (hw : 0 < w) (hh : 0 < h) (hk : 0 < k) (hZ : 0 < Z)
+    (fh : ¬3 ∣ h) (fk : ¬3 ∣ k) (vZ : 3^v*Z ≤ Y) (wZ : 3^w*Z ≤ Y)
+    (cap : smallDivisorCount (3^v*h) Y + smallDivisorCount (3^w*k) Y ≤ 53)
+    (sizing : h^(min 53 (t+1)/2) ≤ Z^29 ∧ k^(min 53 (t+1)/2) ≤ Z^29)
+    (many : 29 ≤ h.primeFactorsList.length+k.primeFactorsList.length) :
+    t+2 ≤ smallDivisorCount (3^v*h) Y + smallDivisorCount (3^w*k) Y := by
+  by_contra! few
+  have budget := three_free_packing_le_28 hv hw hh hk hZ fh fk vZ wZ
+    (le_min cap (by omega : _ ≤ t+1)) (min_le_left 53 (t+1)) sizing
+  omega
+
 end FibonacciRecipientPacking
 #print axioms FibonacciRecipientPacking.fibonacci_cofactors_gcd
 #print axioms FibonacciRecipientPacking.square_row_mod_four
@@ -580,3 +641,6 @@ end FibonacciRecipientPacking
 #print axioms FibonacciRecipientPacking.even_unitary_row_of_congruence
 #print axioms FibonacciRecipientPacking.adaptive_packing_le_53
 #print axioms FibonacciRecipientPacking.three_free_packing_le_28
+#print axioms FibonacciRecipientPacking.four_prime_cutoff_table
+#print axioms FibonacciRecipientPacking.four_missing_of_multiplicity
+#print axioms FibonacciRecipientPacking.two_missing_of_three_free_multiplicity
