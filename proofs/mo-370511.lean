@@ -37,10 +37,7 @@ theorem labels_pow (F : Series) : ∀ j k, labels (F ^ j) k = lists (labels F) j
   | 0, k => by rw [pow_zero, labels_one]; rfl
   | j + 1, k => by
     rw [pow_succ, labels_mul]
-    show split (labels (F ^ j)) (labels F) k = split (lists (labels F) j) (labels F) k
-    congr 1
-    funext r
-    exact labels_pow F j r
+    exact congrArg (fun f => split f (labels F) k) (funext (labels_pow F j))
 
 theorem labels_sum {ι : Type} (s : Finset ι) (F : ι → Series) (k : ℕ) :
     labels (∑ i ∈ s, F i) k = ∑ i ∈ s, labels (F i) k := by
@@ -69,11 +66,8 @@ theorem labels_removeT_gap (e : ℚ) : labels (removeT (gap e)) = distinguished 
 theorem labels_polylog (m : ℤ) (z : Series) (r : ℕ) :
     labels (polylogFactor m z) r =
       ∑ j ∈ range (r + 1), lists (labels z) j r / ((j + 1 : ℕ) : ℚ) ^ m := by
-  unfold polylogFactor
-  rw [show labels (PowerSeries.mk fun k => ∑ j ∈ range (k + 1), coeff k (z ^ j) / ((j + 1 : ℕ) : ℚ) ^ m) r
-      = (r.factorial : ℚ) * ∑ j ∈ range (r + 1), coeff r (z ^ j) / ((j + 1 : ℕ) : ℚ) ^ m by
-    unfold labels; rw [coeff_mk]]
-  rw [mul_sum]
+  change (r.factorial : ℚ) * coeff r (polylogFactor m z) = _
+  simp only [polylogFactor, coeff_mk, mul_sum]
   refine sum_congr rfl fun j _ => ?_
   rw [← labels_pow, labels, mul_div_assoc]
 
@@ -84,9 +78,7 @@ theorem cc_gap (e : ℚ) : constantCoeff (gap e) = 0 := by
 
 theorem coeff_pow_of_lt {z : Series} (hz : constantCoeff z = 0) {j r : ℕ} (hr : r < j) :
     coeff r (z ^ j) = 0 := by
-  have h1 : (X : Series) ∣ z := X_dvd_iff.mpr hz
-  have h2 : (X : Series) ^ j ∣ z ^ j := pow_dvd_pow_of_dvd h1 j
-  exact (X_pow_dvd_iff.mp h2) r hr
+  exact X_pow_dvd_iff.mp (pow_dvd_pow_of_dvd (X_dvd_iff.mpr hz) j) r hr
 
 theorem lists_gap_zero (e : ℚ) {j r : ℕ} (hr : r < j) : lists (firstBlock e) j r = 0 := by
   rw [← labels_gap, ← labels_pow, labels, coeff_pow_of_lt (cc_gap e) hr, mul_zero]
@@ -133,18 +125,13 @@ theorem inv_trunc (d : ℚ) (hd : d ≠ 0) (k r : ℕ) (hr : r ≤ k) :
         = PowerSeries.C (d⁻¹ * d) * ((1 - G d) * H) := by rw [map_mul]; ring
       _ = 1 := by rw [inv_mul_cancel₀ hd, map_one, hH1, one_mul]
   have hgeom : H - ∑ h ∈ range (k + 1), (G d) ^ h = H * (G d) ^ (k + 1) := by
-    have := mul_neg_geom_sum (G d) (k + 1)
-    calc H - ∑ h ∈ range (k + 1), (G d) ^ h
-        = H - H * ((1 - G d) * ∑ h ∈ range (k + 1), (G d) ^ h) := by
-          rw [← mul_assoc, mul_comm H, hH1, one_mul]
-      _ = H * (G d) ^ (k + 1) := by rw [this]; ring
+    linear_combination (∑ h ∈ range (k + 1), (G d) ^ h) * hH1 -
+      H * mul_neg_geom_sum (G d) (k + 1)
   have hcoeff : coeff r H = coeff r (∑ h ∈ range (k + 1), (G d) ^ h) := by
     have h0 : coeff r (H * (G d) ^ (k + 1)) = 0 := by
-      have h1 : (X : Series) ^ (k + 1) ∣ H * (G d) ^ (k + 1) :=
-        Dvd.dvd.mul_left (pow_dvd_pow_of_dvd (X_dvd_iff.mpr (cc_G d)) _) _
-      exact (X_pow_dvd_iff.mp h1) r (by omega)
-    rw [← hgeom, map_sub] at h0
-    exact sub_eq_zero.mp h0
+      exact X_pow_dvd_iff.mp ((pow_dvd_pow_of_dvd (X_dvd_iff.mpr (cc_G d)) _).mul_left H)
+        r (by omega)
+    rwa [← hgeom, map_sub, sub_eq_zero] at h0
   rw [hinv]
   unfold labels
   rw [coeff_C_mul, hcoeff, map_sum, mul_sum, mul_sum, sum_div]
@@ -174,7 +161,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_370511.main := by
   unfold generatingSeries
   rw [labels_sum]
   refine sum_congr rfl fun d hd => ?_
-  have hd0 : (d : ℚ) ≠ 0 := by
-    have := Nat.pos_of_mem_divisors hd
-    exact_mod_cast this.ne'
-  exact divisor_eq m _ _ hd0 k
+  exact divisor_eq m _ _ (by exact_mod_cast (Nat.pos_of_mem_divisors hd).ne') k

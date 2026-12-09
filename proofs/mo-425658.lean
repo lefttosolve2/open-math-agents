@@ -66,15 +66,9 @@ private lemma one_le_opNorm_projMat_sub {n : ℕ} {i j : Fin n} (hij : i ≠ j) 
 
 private lemma quadratic_projMat_le {n : ℕ} (i : Fin n) (x : Vec n) :
     quadratic (projMat i) x ≤ ‖x‖ ^ 2 := by
-  unfold quadratic
-  have h1 : ‖Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ) (projMat i) x‖ ≤ ‖x‖ := by
-    calc
-      ‖Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ) (projMat i) x‖
-          ≤ ‖Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ) (projMat i)‖ * ‖x‖ :=
-        ContinuousLinearMap.le_opNorm _ x
-      _ ≤ 1 * ‖x‖ := mul_le_mul_of_nonneg_right (opNorm_projMat_le_one i) (norm_nonneg x)
-      _ = ‖x‖ := one_mul _
-  exact sq_le_sq' (by linarith [norm_nonneg (Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ) (projMat i) x)]) h1
+  apply (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).2
+  simpa using (Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ) (projMat i)).le_of_opNorm_le
+    (opNorm_projMat_le_one i) x
 
 private lemma integrable_norm_sq_stdGaussian (n : ℕ) :
     Integrable (fun x : Vec n => ‖x‖ ^ 2) (stdGaussian (Vec n)) := by
@@ -153,21 +147,12 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_425658.main) := by
     intro x
     obtain ⟨A₀, hA₀⟩ := hP
     exact le_trans (sq_nonneg _) (Finset.le_sup' (f := fun A => quadratic A x) hA₀)
-  have hmax_cont : Continuous (maxQuadratic P hP) := by
-    unfold maxQuadratic
-    refine Continuous.finset_sup'_apply hP fun A _ => ?_
-    unfold quadratic
-    fun_prop
-  have hmax_int : Integrable (maxQuadratic P hP) (stdGaussian (Vec n)) := by
-    refine (integrable_norm_sq_stdGaussian n).mono' hmax_cont.aestronglyMeasurable ?_
-    filter_upwards with x
-    rw [Real.norm_of_nonneg (hmax_nonneg x)]
-    exact hmax_le x
   have hint_le : ∫ x, maxQuadratic P hP x ∂(stdGaussian (Vec n)) ≤ (n : ℝ) := by
     calc
       ∫ x, maxQuadratic P hP x ∂(stdGaussian (Vec n))
           ≤ ∫ x, ‖x‖ ^ 2 ∂(stdGaussian (Vec n)) :=
-        integral_mono hmax_int (integrable_norm_sq_stdGaussian n) hmax_le
+        integral_mono_of_nonneg (Filter.Eventually.of_forall hmax_nonneg)
+          (integrable_norm_sq_stdGaussian n) (Filter.Eventually.of_forall hmax_le)
       _ = (n : ℝ) := integral_norm_sq_stdGaussian n
   have hsn : ((n - 1 : ℕ) : ℝ) + 1 = (n : ℝ) := by
     have h1 : 1 ≤ n := by omega
