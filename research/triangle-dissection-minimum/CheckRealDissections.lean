@@ -1,3 +1,4 @@
+import AsymptoticSixfoldDensity
 import PairedSixfoldSpectrum
 import PrimedParitySeeds
 import PairedShellPadding
@@ -282,3 +283,16 @@ import TileCountProgressions
 #print axioms TriLower.Shell17.primed_one_31_corners
 #print axioms TriLower.paired_sixfold_by_parity
 #print axioms TriLower.padded_sixfold_density
+#print axioms TriLower.refine_real_at_with_images
+#print axioms TriLower.marked_table_glue
+#print axioms TriLower.maxSixfold_bounds
+#print axioms TriLower.real_marks_le_maxSixfold
+#print axioms TriLower.HasManySixfoldVertices.table
+#print axioms TriLower.sixfold_density_bounds
+#print axioms TriLower.sixfold_density_limit_of_gluing
+#print axioms TriLower.sixfold_iff_le_max
+#print axioms TriLower.min_order_bounds
+#print axioms TriLower.min_order_limit_of_density
+#print axioms TriLower.maxSixfold_superadditive
+#print axioms TriLower.max_sixfold_density_limit
+#print axioms TriLower.least_order_per_vertex_limit

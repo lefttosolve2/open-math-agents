@@ -34,17 +34,23 @@ private theorem affine_image_translate (F : Plane ≃ᵃ[ℝ] Plane) (v : Plane)
   simpa only [vadd_eq_add, add_comm (F.linear.symm v), LinearEquiv.apply_symm_apply,
     add_comm v] using h
 
-/-- Refining a distinguished smallest tile only requires the retained tiles
-to be pairwise nontranslates. The discarded tile itself may repeat. -/
-theorem refine_real_at {n m : ℕ} (hm : 2 ≤ m) (second : HasRealPerfectDissection m)
-    {L : ℝ} {S : Set Plane} {s : Fin (n+1) → ℝ} {T : Fin (n+1) → Set Plane}
-    (outer : IsEquilateralTriangle L S) (shape : ∀ i, IsEquilateralTriangle (s i) (T i))
+/-- Geometric refinement retains the same outer pieces and gives explicit images for all inserted pieces. -/
+theorem refine_real_at_with_images {n m : ℕ} (hm : 2 ≤ m) {K : ℝ} {U : Set Plane}
+    {t : Fin m → ℝ} {W : Fin m → Set Plane}
+    (outer2 : IsEquilateralTriangle K U) (shape2 : ∀ i, IsEquilateralTriangle (t i) (W i))
+    (cover2 : (⋃ i, W i) = U) (dis2 : ∀ i j, i≠j → Disjoint (interior (W i)) (interior (W j)))
+    (per2 : ∀ i j, i≠j → ∀ v : Plane, W j ≠ (fun x => x+v) '' W i)
+    {S : Set Plane} {s : Fin (n+1) → ℝ} {T : Fin (n+1) → Set Plane}
+    (shape : ∀ i, IsEquilateralTriangle (s i) (T i))
     (cover : (⋃ i,T i)=S) (dis : ∀ i j, i ≠ j → Disjoint (interior (T i)) (interior (T j)))
     (p : Fin (n+1)) (hp : ∀ i, s p ≤ s i)
     (per : ∀ i j : Fin n, i ≠ j → ∀ v : Plane, T (p.succAbove j) ≠ (fun x => x+v) '' T (p.succAbove i)) :
-    HasRealPerfectDissection (n+m) := by
+    ∃ (F : Plane ≃ᵃ[ℝ] Plane) (u : Fin (n+m) → ℝ) (Z : Fin (n+m) → Set Plane),
+      F '' U = T p ∧ (∀ i, Z (Fin.castAdd m i) = T (p.succAbove i)) ∧
+      (∀ j, Z (Fin.natAdd n j) = F '' W j) ∧ (∀ i, IsEquilateralTriangle (u i) (Z i)) ∧
+      (⋃ i, Z i) = S ∧ (∀ i j, i≠j → Disjoint (interior (Z i)) (interior (Z j))) ∧
+      (∀ i j, i≠j → ∀ v : Plane, Z j ≠ (fun x => x+v) '' Z i) := by
   classical
-  obtain ⟨K,U,t,W,outer2,shape2,cover2,dis2,per2⟩ := second
   obtain ⟨F,hF,hDist⟩ := equilateral_similarity outer2 (shape p)
   let k := s p/K
   have hk : 0 < k := div_pos (shape p).1 outer2.1
@@ -103,8 +109,24 @@ theorem refine_real_at {n m : ℕ} (hm : 2 ≤ m) (second : HasRealPerfectDissec
       apply Set.image_injective.mpr F.injective
       exact eq.trans (affine_image_translate F v _).symm
   let e : Fin (n+m) ≃ (Fin n ⊕ Fin m) := finSumFinEquiv.symm
-  exact ⟨L,S,r ∘ e,V ∘ e,outer,fun i => hshape (e i),(e.surjective.iUnion_comp V).trans hcover,
+  refine ⟨F,r ∘ e,V ∘ e,hF,?_,?_,fun i => hshape (e i),(e.surjective.iUnion_comp V).trans hcover,
     fun i j h => hdis _ _ (e.injective.ne h),fun i j h => hper _ _ (e.injective.ne h)⟩
+  · intro i; simp [e,V,finSumFinEquiv_symm_apply_castAdd]
+  · intro i; simp [e,V,finSumFinEquiv_symm_apply_natAdd]
+
+/-- Refining a distinguished smallest tile only requires the retained tiles
+to be pairwise nontranslates. The discarded tile itself may repeat. -/
+theorem refine_real_at {n m : ℕ} (hm : 2 ≤ m) (second : HasRealPerfectDissection m)
+    {L : ℝ} {S : Set Plane} {s : Fin (n+1) → ℝ} {T : Fin (n+1) → Set Plane}
+    (outer : IsEquilateralTriangle L S) (shape : ∀ i, IsEquilateralTriangle (s i) (T i))
+    (cover : (⋃ i,T i)=S) (dis : ∀ i j, i ≠ j → Disjoint (interior (T i)) (interior (T j)))
+    (p : Fin (n+1)) (hp : ∀ i, s p ≤ s i)
+    (per : ∀ i j : Fin n, i ≠ j → ∀ v : Plane, T (p.succAbove j) ≠ (fun x => x+v) '' T (p.succAbove i)) :
+    HasRealPerfectDissection (n+m) := by
+  obtain ⟨K,U,t,W,outer2,shape2,cover2,dis2,per2⟩ := second
+  obtain ⟨_,u,Z,_,_,_,shapeZ,coverZ,disZ,perZ⟩ :=
+    refine_real_at_with_images hm outer2 shape2 cover2 dis2 per2 shape cover dis p hp per
+  exact ⟨L,S,u,Z,outer,shapeZ,coverZ,disZ,perZ⟩
 
 /-- Refining any smallest tile of a perfect dissection preserves perfection. -/
 theorem refine_real_dissection {n m : ℕ} (hm : 2 ≤ m)

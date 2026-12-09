@@ -1,0 +1,29 @@
+# The limiting density of sixfold vertices
+
+Let $M(n)$ be the largest number of points at which six tile corners meet in a perfect dissection of an equilateral triangle into $n$ equilateral triangles. Perfection means that no two tiles are translates. Side lengths may be arbitrary positive real numbers. All orders $n\ge15$ admit a perfect dissection, and the maximum can be attained using integer side lengths. [Extremal count](SixfoldExtrema.lean)
+
+There is a constant $\rho$ such that
+
+$$
+\lim_{n\to\infty}\frac{M(n)}{n}=\rho
+=\sup_{m\ge15}\frac{M(m)}{m-1},
+\qquad \frac{1}{16}\le\rho\le\frac{1}{6}.
+$$
+
+If $N(k)$ is the least order that admits at least $k>0$ sixfold vertices, then $N(k)/k\to1/\rho$. The value of $\rho$ remains open. [Limit theorems](AsymptoticSixfoldDensity.lean)
+
+## Replacing a smallest tile preserves all the marked points
+
+Choose a smallest tile in an optimal $a$-tile dissection. Fit a scaled copy of an optimal $b$-tile dissection into it. Every inserted tile is strictly smaller than the removed tile, so none is a translate of any retained tile. A sixfold corner of the outer dissection survives even when it is a corner of the removed tile. At least one inserted tile covers that corner, and the corner is an extreme point of every inserted tile that contains it. Each inner sixfold vertex lies strictly inside the removed tile. That separates it from all the outer sixfold vertices. Consequently
+
+$$
+M(a+b-1)\ge M(a)+M(b)\qquad (a,b\ge15).
+$$
+
+This inequality applies to an optimal dissection at each order regardless of the orientation of its smallest tile. [Geometric gluing](MarkedTableGluing.lean)
+
+## Why every tile count approaches the same density
+
+Fix an order $m\ge15$. For each $n\ge15$, write $n=q(m-1)+r$ with $15\le r<15+(m-1)$. Starting with an $r$-tile dissection, perform $q$ replacements using the $m$-tile dissection. The result has at least $qM(m)$ sixfold vertices. Dividing by $n$ and taking the lower limit gives at least $M(m)/(m-1)$. Taking the supremum over $m$ gives the stated lower limit. The upper limit is bounded by the same supremum from its definition. The explicit interval for $\rho$ follows from the paired-shell constructions and the count of full shared edges. [Limit argument](SixfoldDensityLimit.lean) · [Constructions](PairedSixfoldSpectrum.lean) · [Upper bound](PerfectSixfoldVertexCount.lean)
+
+At the first order $N=N(k)$ admitting $k$ sixfold vertices, $M(N-1)<k\le M(N)$ for all sufficiently large $k$. Both neighboring maxima divided by $N$ tend to $\rho>0$, which proves the reciprocal limit. [Least order](LeastSixfoldOrder.lean)
