@@ -1,48 +1,8 @@
--- Credit: @zhibuzhibu
 import OMAStatements.S_mo_289493
-
+import Mathlib
 open Filter MeasureTheory
-open scoped Topology
-
-namespace OMA.Work
-
-lemma natCast_not_convergent (l : ℝ) :
-    ¬ Tendsto (fun t : ℕ => (t : ℝ)) atTop (𝓝 l) := by
-  exact not_tendsto_nhds_of_tendsto_atTop tendsto_natCast_atTop_atTop l
-
-end OMA.Work
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_289493.main) := by
-  intro claimed
-  let : MeasurableSpace Unit := ⊤
-  let μ : Measure Unit := Measure.dirac ()
-  let F : Filtration ℕ (⊤ : MeasurableSpace Unit) := ⊤
-  have : IsProbabilityMeasure μ := by
-    dsimp [μ]
-    infer_instance
-  have hc : ∀ᵐ _ω ∂μ, ∃ l : ℝ,
-      Tendsto (fun t : ℕ => (t : ℝ)) atTop (𝓝 l) := by
-    refine claimed Unit ℝ Unit
-      (fun _ => ContinuousLinearMap.id ℝ ℝ) (fun _ => 1)
-      ?_ ?_ μ F (fun t _ => (t : ℝ)) (fun _ _ => 0)
-      (fun _ => 1) (fun _ => 1) ?_ ?_ ?_ ?_ ?_ ?_ ?_
-    · intro i u
-      simp
-    · intro u v huv
-      exact congrFun huv ()
-    · exact ⟨0, LipschitzWith.const (1 : ℝ)⟩
-    · intro t
-      exact zero_lt_one
-    · exact stronglyAdapted_const' F (fun t => (t : ℝ))
-    · exact stronglyAdapted_const F (0 : ℝ)
-    · intro t
-      exact integrable_zero Unit ℝ μ
-    · intro t
-      change μ[(0 : Unit → ℝ) | F t] =ᵐ[μ] 0
-      rw [condExp_zero]
-    · intro t
-      exact Filter.Eventually.of_forall fun _ => by simp [Nat.cast_add]
-  have hc' : ∃ l : ℝ, Tendsto (fun t : ℕ => (t : ℝ)) atTop (𝓝 l) := by
-    simpa [μ] using hc
-  obtain ⟨l, hl⟩ := hc'
-  exact OMA.Work.natCast_not_convergent l hl
+  intro H
+  obtain ⟨ω, l, hl⟩ := (H Unit ℝ Unit (fun _ => .id ℝ ℝ) (fun _ => 1) (by simp) (fun u v h => congrFun h ()) (.dirac ()) (.const ℕ _ le_rfl) (fun n _ => (2 : ℝ) ^ n) 0 1 id ⟨1, .id⟩ (fun _ => one_pos) (fun _ => stronglyMeasurable_const) (fun _ => stronglyMeasurable_const) (fun _ => integrable_zero ..) (fun _ => by simp) (fun _ => ae_of_all _ fun _ => by simp [pow_succ]; ring)).exists
+  exact not_tendsto_atTop_of_tendsto_nhds hl (tendsto_pow_atTop_atTop_of_one_lt one_lt_two)
