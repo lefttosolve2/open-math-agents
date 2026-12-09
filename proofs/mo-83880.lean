@@ -11,10 +11,7 @@ coordinate, using the collinearity relations. The remaining cases are Bezout or 
 
 theorem OMA.solution : type_of% @OMA.S_mo_83880.main := by
   intro a b c
-  have key : (∃ x y : ℤ, x • a + y • b = c) ↔
-      ∃ x y : ℤ, x * a.1 + y * b.1 = c.1 ∧ x * a.2 + y * b.2 = c.2 := by
-    simp only [Prod.ext_iff, Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]
-  rw [key]
+  simp only [Prod.ext_iff, Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]
   unfold OMA.S_mo_83880.latticeTest OMA.S_mo_83880.det
   split_ifs with h1 h2 h3
   · constructor
@@ -50,12 +47,5 @@ theorem OMA.solution : type_of% @OMA.S_mo_83880.main := by
     · rintro ⟨hc1, k, hk⟩
       refine ⟨Int.gcdA a.2 b.2 * k, Int.gcdB a.2 b.2 * k, by rw [ha1, hb1, hc1]; ring, ?_⟩
       rw [hk, Int.gcd_eq_gcd_ab]; ring
-  · obtain ⟨ha1, hb1⟩ := not_or.1 h2
-    obtain ⟨ha2, hb2⟩ := not_or.1 h3
-    rw [not_not] at ha1 hb1 ha2 hb2
-    constructor
-    · rintro ⟨x, y, hx, hy⟩
-      exact Prod.ext (show c.1 = 0 by rw [← hx, ha1, hb1]; ring)
-        (show c.2 = 0 by rw [← hy, ha2, hb2]; ring)
-    · rintro rfl
-      exact ⟨0, 0, by simp, by simp⟩
+  · simp only [not_or, not_not] at h2 h3
+    simp [Prod.ext_iff, h2.1, h2.2, h3.1, h3.2, eq_comm]
