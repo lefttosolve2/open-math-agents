@@ -3140,6 +3140,1352 @@ theorem primitive_cycle_gain_budget {c labels : ℕ → ℕ} {n : ℕ} (hn : 0<n
   rw [close,mul_div_cancel_right₀ _ hpos.ne'] at e
   exact ⟨e.1 hn,e.2⟩
 
+namespace BackwardDensity
+
+open OMA.S_oeis_a309791 Endpoint PartialBijection
+open scoped BigOperators Topology
+open Filter
+
+/-- A length-s path ending at y, read backward from that endpoint. -/
+def HasPast (s y : ℕ) : Prop :=
+  ∃ w : List ℕ, w.length=s ∧ ∃ x : ℕ, 0<x ∧ Follows w x y
+
+noncomputable def count (P : ℕ → Prop) (start width : ℕ) : ℕ := by
+  classical exact ((Finset.Ioc start (start+width)).filter P).card
+
+theorem count_approx {P : ℕ → Prop} {b r : ℕ} (hb : 0<b)
+    (spec : ∀ y, 0<y → (P y ↔ y ≡ r [MOD b])) (a n : ℕ) :
+    |(count P a n:ℝ) - (n:ℝ)/b| ≤ 1 := by
+  classical
+  have e : ((Finset.Ioc a (a+n)).filter P) =
+      (Finset.Ioc a (a+n)).filter (fun y => y ≡ r [MOD b]) := by
+    ext y; simp only [Finset.mem_filter,Finset.mem_Ioc]
+    exact and_congr_right fun h => spec y (by omega)
+  have eq := Nat.Ioc_filter_modEq_card a (a+n) hb r
+  change (abs (((((Finset.Ioc a (a+n)).filter P).card : ℕ) : ℝ)-_) ≤ _)
+  rw [e]
+  have pos : (0:ℚ)<b := by exact_mod_cast hb
+  let U : ℚ := (((a+n:ℕ):ℚ)-r)/b
+  let L : ℚ := ((a:ℚ)-r)/b
+  have hu : L≤U := by
+    unfold L U; push_cast; exact div_le_div_of_nonneg_right (by linarith : (a:ℚ)-r≤a+n-r) pos.le
+  have mon : ⌊L⌋ ≤ ⌊U⌋ := Int.floor_mono hu
+  change _ = max (⌊U⌋-⌊L⌋) 0 at eq
+  rw [max_eq_left (by omega)] at eq
+  have diff : U-L=(n:ℚ)/b := by unfold U L; push_cast; ring
+  have h₁ := Int.floor_le U
+  have h₂ := Int.lt_floor_add_one U
+  have h₃ := Int.floor_le L
+  have h₄ := Int.lt_floor_add_one L
+  have hc : (((Finset.Ioc a (a+n)).filter (fun y => y ≡ r [MOD b])).card : ℚ) =
+      (⌊U⌋:ℚ)-(⌊L⌋:ℚ) := by exact_mod_cast eq
+  rw [abs_le]
+  constructor
+  · have q : -1 ≤ (((Finset.Ioc a (a+n)).filter (fun y => y ≡ r [MOD b])).card : ℚ) -
+        (n:ℚ)/b := by linarith
+    simpa using (Rat.cast_le (K:=ℝ)).mpr q
+  · have q : (((Finset.Ioc a (a+n)).filter (fun y => y ≡ r [MOD b])).card : ℚ) -
+        (n:ℚ)/b ≤ 1 := by linarith
+    simpa using (Rat.cast_le (K:=ℝ)).mpr q
+
+private theorem append_word (u v : List ℕ) (x y : ℕ) :
+    Follows (u++v) x y ↔ ∃ z, Follows u x z ∧ Follows v z y := by
+  induction u generalizing x y with
+  | nil => simp [Follows]
+  | cons i u ih =>
+    change (∃ z, MapsTo i x z ∧ Follows (u++v) z y) ↔ _
+    constructor
+    · rintro ⟨z,step,tail⟩
+      obtain ⟨t,first,last⟩ := (ih _ _).mp tail
+      exact ⟨t,⟨z,step,first⟩,last⟩
+    · rintro ⟨t,⟨z,step,first⟩,last⟩
+      exact ⟨z,step,(ih _ _).mpr ⟨t,first,last⟩⟩
+
+private theorem back_cons (i : ℕ) (w : List ℕ) (x y : ℕ) :
+    Follows (i::w).reverse x y ↔ ∃ z, MapsTo i z y ∧ Follows w.reverse x z := by
+  rw [List.reverse_cons,append_word]
+  constructor
+  · rintro ⟨z,f,v,e,rfl⟩; exact ⟨z,e,f⟩
+  · rintro ⟨z,e,f⟩; exact ⟨z,f,y,e,rfl⟩
+
+private theorem unique_back_labels {w u : List ℕ} {x z y : ℕ}
+    (len : w.length=u.length) (h : Follows w.reverse x y) (h' : Follows u.reverse z y) : w=u := by
+  induction w generalizing u y with
+  | nil => simpa using len.symm
+  | cons i w ih =>
+    cases u with
+    | nil => simp at len
+    | cons j u =>
+      obtain ⟨v,he,h⟩ := (back_cons _ _ _ _).mp h
+      obtain ⟨t,he',h'⟩ := (back_cons _ _ _ _).mp h'
+      obtain ⟨rfl,rfl⟩ := incoming_unique he he'
+      exact congrArg (List.cons i) (ih (by simpa using len) h h')
+
+def words (D : ℕ) : ℕ → Finset (List ℕ)
+  | 0 => {[]}
+  | s+1 => ((Finset.range (2*D)) ×ˢ words D s).image (fun iw => iw.1 :: iw.2)
+
+theorem mem_words {D s : ℕ} {w : List ℕ} :
+    w ∈ words D s ↔ w.length=s ∧ ∀ i ∈ w, i<2*D := by
+  induction s generalizing w with
+  | zero => simp [words]; aesop
+  | succ s ih =>
+    cases w with
+    | nil => simp [words]
+    | cons i w =>
+      simp [words,ih]
+      aesop
+
+noncomputable def mass (w : List ℕ) : ℝ := (totalGain w : ℝ)⁻¹
+noncomputable def rowSum (D : ℕ) : ℝ := ∑ i ∈ Finset.range (2*D), (gain i : ℝ)⁻¹
+
+theorem sum_weights (D s : ℕ) :
+    ∑ w ∈ words D s, mass w = (rowSum D)^s := by
+  induction s with
+  | zero => simp [words,mass,totalGain]
+  | succ s ih =>
+    rw [words,Finset.sum_image (by
+      intro a ha b hb h
+      exact Prod.ext (List.cons.inj h).1 (List.cons.inj h).2)]
+    rw [Finset.sum_product]
+    simp only [mass,totalGain,List.map_cons,List.prod_cons,Nat.cast_mul,mul_inv_rev]
+    rw [pow_succ',← ih]
+    unfold rowSum mass totalGain
+    simp only [Finset.mul_sum,mul_comm]
+    exact Finset.sum_comm
+
+theorem row_sum_value (D : ℕ) : rowSum D = (1-(1/2:ℝ)^D)/2 := by
+  induction D with
+  | zero => simp [rowSum]
+  | succ D ih =>
+    have h0 : gain (2*D) = 2^(D+3) := by unfold gain; congr 1; omega
+    have h1 : gain (2*D+1) = 2^(D+3) := by unfold gain; congr 1; omega
+    unfold rowSum at *
+    rw [show 2*(D+1)=2*D+1+1 by omega,Finset.sum_range_succ,Finset.sum_range_succ,
+      h0,h1,ih,Nat.cast_pow,Nat.cast_ofNat,pow_add,pow_succ (1/2:ℝ)]
+    rw [div_pow]
+    norm_num
+    ring
+
+private def ends (w : List ℕ) (y : ℕ) : Prop := ∃ x : ℕ, 0<x ∧ Follows w.reverse x y
+
+private theorem ends_approx (w : List ℕ) (a n : ℕ) :
+    |(count (ends w) a n : ℝ)-n*mass w| ≤ 1 := by
+  obtain ⟨r,hr,spec⟩ := Endpoint.endpoint_class w.reverse
+  have h := count_approx (P:=ends w) (by omega) spec a n
+  simpa [ends,mass,totalGain,div_eq_mul_inv] using h
+
+private theorem coeff_powers (w : List ℕ) :
+    ∃ g b : ℕ, totalGain w=2^g ∧ totalScale w=3^b := by
+  induction w with
+  | nil => exact ⟨0,0,rfl,rfl⟩
+  | cons i w ih =>
+    obtain ⟨g,b,hg,hb⟩ := ih
+    exact ⟨i/2+3+g,(i+1)/2+1+b,by change 2^(i/2+3)*totalGain w=_; rw [hg,←pow_add],
+      by change 3^((i+1)/2+1)*totalScale w=_; rw [hb,←pow_add]⟩
+
+private def omitted (D : ℕ) (w : List ℕ) (y : ℕ) : Prop :=
+  (totalGain w.reverse * 2^D : ℤ) ∣
+    3*(totalScale w.reverse : ℤ)*y + 3*intercept w.reverse-totalGain w.reverse
+
+private theorem omission_approx (D : ℕ) (w : List ℕ) (a n : ℕ) :
+    |(count (omitted D w) a n : ℝ)-n*mass w*(1/2:ℝ)^D| ≤ 1 := by
+  let M := totalGain w.reverse * 2^D
+  let B := 3 * totalScale w.reverse
+  let K := 3*intercept w.reverse-(totalGain w.reverse:ℤ)
+  obtain ⟨g,b,hg,hb⟩ := coeff_powers w.reverse
+  have mp : 0<M := by dsimp [M]; rw [hg]; positivity
+  have cop : B.Coprime M := by
+    dsimp [B,M]; rw [hg,hb,←pow_succ',←pow_add]
+    exact ((by decide : Nat.Coprime 3 2).pow_left _).pow_right _
+  obtain ⟨inv,one⟩ := Int.mod_coprime cop
+  obtain ⟨r,hr,rs⟩ := Int.existsUnique_equiv_nat (-K*inv)
+    (b := (M:ℤ)) (by exact_mod_cast mp)
+  have base : (B:ℤ)*r ≡ -K [ZMOD (M:ℤ)] := by
+    refine (rs.mul_left (B:ℤ)).trans ?_
+    simpa only [mul_one,one_mul,mul_assoc,mul_left_comm,mul_comm] using one.mul_left (-K)
+  have spec (y : ℕ) (_ : 0<y) : omitted D w y ↔ y ≡ r [MOD M] := by
+    have eq : omitted D w y ↔ (B:ℤ)*y ≡ -K [ZMOD (M:ℤ)] := by
+      rw [Int.modEq_comm,Int.modEq_iff_dvd]
+      unfold omitted B M K
+      push_cast
+      ring_nf
+    rw [eq]
+    constructor
+    · intro h
+      have v := h.trans base.symm
+      apply Nat.ModEq.cancel_left_of_coprime cop.symm
+      apply Int.natCast_modEq_iff.mp
+      simpa only [Nat.cast_mul] using v
+    · intro h
+      exact ((Int.natCast_modEq_iff.mpr h).mul_left (B:ℤ)).trans base
+  have approx := count_approx mp spec a n
+  simpa [M,mass,totalGain,div_eq_mul_inv,mul_inv_rev,mul_assoc,mul_left_comm,mul_comm,
+    inv_pow] using approx
+
+private theorem affine {w : List ℕ} {x y : ℕ} (hx : 0<x) (hy : 0<y) (f : Follows w x y) :
+    (totalGain w:ℤ)*x = (totalScale w:ℤ)*y+intercept w := by
+  induction w generalizing x with
+  | nil => change x=y at f; subst y; simp [totalGain,totalScale,intercept]
+  | cons i w ih =>
+    obtain ⟨z,step,tail⟩ := f
+    have eq := (reduced_row hx step.2.1).mp step
+    have ci := congrArg (fun n : ℕ => (n:ℤ)) eq
+    push_cast at ci
+    have cx : ((8*x-3:ℕ):ℤ)=8*(x:ℤ)-3 := by omega
+    have hz := step.2.1
+    have cz : ((3*z-1:ℕ):ℤ)=3*(z:ℤ)-1 := by omega
+    rw [cx,cz] at ci
+    have more := ih hz tail
+    change ((gain i * totalGain w:ℕ):ℤ)*x =
+      ((scale i * totalScale w:ℕ):ℤ)*y + ((totalGain w : ℤ)*(3*2^(i/2)-3^((i+1)/2)) +
+        (scale i : ℤ)*intercept w)
+    unfold scale gain
+    push_cast
+    rw [pow_add,pow_succ 3]
+    norm_num
+    linear_combination -(totalGain w:ℤ)*ci + (3^((i+1)/2)*3)*more
+
+private theorem split_large (D : ℕ) (u : List ℕ) :
+    (∀ i ∈ u, i < 2 * D) ∨ ∃ (w : List ℕ) (i : ℕ) (t : List ℕ),
+      (u = w ++ (i :: t)) ∧ (2 * D ≤ i) ∧ (∀ j ∈ w, j < 2 * D) := by
+  induction u with
+  | nil => simp
+  | cons i u ih =>
+    by_cases hi : i<2*D
+    · rcases ih with all | ⟨w,j,t,rfl,hj,small⟩
+      · exact Or.inl (by simpa using And.intro hi all)
+      · exact Or.inr ⟨i::w,j,t,rfl,hj,by simpa using And.intro hi small⟩
+    · exact Or.inr ⟨[],i,u,rfl,by omega,by simp⟩
+
+private theorem first_omitted {D s y : ℕ} (hy : 0<y) (h : HasPast s y) :
+    (∃ w ∈ words D s, ends w y) ∨ ∃ k < s, ∃ w ∈ words D k, omitted D w y := by
+  obtain ⟨v,len,x,hx,f⟩ := h
+  rcases split_large D v.reverse with legal | ⟨w,i,t,decomp,big,small⟩
+  · exact Or.inl ⟨v.reverse,mem_words.mpr ⟨by simpa using len,legal⟩,x,hx,by simpa using f⟩
+  · have e : v=t.reverse++[i]++w.reverse := by
+      have := congrArg List.reverse decomp
+      simpa [List.append_assoc] using this
+    rw [e] at f
+    obtain ⟨z,edge,tail⟩ := (append_word _ _ _ _).mp f
+    obtain ⟨u,_,z',hi,rfl⟩ := (append_word _ _ _ _).mp edge
+    have dvd : 2^D ∣ 3*z'-1 :=
+      (pow_dvd_pow 2 (by have := (index_valuations hi).1; omega :
+        D≤padicValNat 2 (3*z'-1))).trans pow_padicValNat_dvd
+    obtain ⟨k,ek⟩ := dvd
+    have id := affine hi.2.1 hy tail
+    have eq : 3*(z':ℤ)-1 = 2^D*(k:ℤ) := by
+      have zz := hi.2.1
+      have cz : ((3*z'-1:ℕ):ℤ)=3*(z':ℤ)-1 := by omega
+      rw [← cz]; exact_mod_cast ek
+    refine Or.inr ⟨w.length,by simp [e] at len; omega,w,mem_words.mpr ⟨rfl,small⟩,?_⟩
+    refine ⟨(k:ℤ),?_⟩
+    linear_combination (totalGain w.reverse:ℤ)*eq - 3*id
+
+def boundedEnds (D s y : ℕ) : Prop := ∃ w ∈ words D s, ends w y
+
+noncomputable def truncatedCount (D s a n : ℕ) : ℕ :=
+  count (boundedEnds D s) a n
+
+private theorem trunc_sum (D s a n : ℕ) :
+    truncatedCount D s a n = ∑ w ∈ words D s, count (ends w) a n := by
+  classical
+  let I := Finset.Ioc a (a+n)
+  have e : I.filter (boundedEnds D s) =
+      (words D s).biUnion (fun w => I.filter (ends w)) := by
+    ext y; simp [boundedEnds]; aesop
+  change (I.filter _).card = _
+  rw [e,Finset.card_biUnion]
+  · rfl
+  · intro w hw v hv neq
+    rw [Function.onFun,Finset.disjoint_left]
+    intro y h g
+    obtain ⟨x,_,f⟩ := (Finset.mem_filter.mp h).2
+    obtain ⟨z,_,f'⟩ := (Finset.mem_filter.mp g).2
+    exact neq (unique_back_labels ((mem_words.mp hw).1.trans (mem_words.mp hv).1.symm) f f')
+
+theorem truncated_approx (D s a n : ℕ) :
+    |(truncatedCount D s a n : ℝ) - n*(rowSum D)^s| ≤ (words D s).card := by
+  rw [trunc_sum,Nat.cast_sum,← sum_weights,Finset.mul_sum,← Finset.sum_sub_distrib]
+  calc
+    _ ≤ ∑ w ∈ words D s, |(count (ends w) a n:ℝ)-n*mass w| := Finset.abs_sum_le_sum_abs ..
+    _ ≤ ∑ _w ∈ words D s, (1:ℝ) := Finset.sum_le_sum (fun _ _ => ends_approx ..)
+    _ = _ := by simp
+
+private theorem omission_card_bound (D s a n : ℕ) :
+    count (HasPast s) a n ≤ truncatedCount D s a n +
+        ∑ k ∈ Finset.range s, ∑ w ∈ words D k, count (omitted D w) a n := by
+  classical
+  let I := Finset.Ioc a (a+n)
+  let A := I.filter (boundedEnds D s)
+  let U := (Finset.range s).biUnion (fun k => (words D k).biUnion (fun w => I.filter (omitted D w)))
+  have sub : I.filter (HasPast s) ⊆ A ∪ U := by
+    intro y h
+    obtain ⟨mem,f⟩ := Finset.mem_filter.mp h
+    rcases first_omitted (D:=D) (by have := (Finset.mem_Ioc.mp mem).1; omega) f with h | ⟨k,hk,w,hw,om⟩
+    · exact Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨mem,h⟩)
+    · exact Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨k,Finset.mem_range.mpr hk,
+        Finset.mem_biUnion.mpr ⟨w,hw,Finset.mem_filter.mpr ⟨mem,om⟩⟩⟩)
+  apply (Finset.card_le_card sub).trans
+  apply (Finset.card_union_le ..).trans
+  have eu : U.card ≤ ∑ k ∈ Finset.range s, ∑ w ∈ words D k, (I.filter (omitted D w)).card :=
+    Finset.card_biUnion_le.trans (Finset.sum_le_sum fun k _ =>
+      Finset.card_biUnion_le (s:=words D k) (t:=fun w => I.filter (omitted D w)))
+  exact Nat.add_le_add_left eu _
+
+theorem trunc_le (D s a n : ℕ) : truncatedCount D s a n ≤ count (HasPast s) a n := by
+  classical
+  unfold truncatedCount count
+  apply Finset.card_le_card
+  intro y hy
+  obtain ⟨mem,w,hw,x,hx,f⟩ := Finset.mem_filter.mp hy
+  exact Finset.mem_filter.mpr ⟨mem,w.reverse,by simpa using (mem_words.mp hw).1,x,hx,f⟩
+
+private theorem sum_omission_le (D k a n : ℕ) :
+    ∑ w ∈ words D k, (count (omitted D w) a n : ℝ) ≤
+      n*(1/2:ℝ)^D*(rowSum D)^k + (words D k).card := by
+  have h (w : List ℕ) : (count (omitted D w) a n : ℝ) ≤ n*(1/2:ℝ)^D*mass w + 1 := by
+    have := (abs_le.mp (omission_approx D w a n)).2
+    nlinarith only [this]
+  calc
+    _ ≤ ∑ w ∈ words D k, (n*(1/2:ℝ)^D*mass w+1) := Finset.sum_le_sum (fun w _ => h w)
+    _ = _ := by rw [Finset.sum_add_distrib,← Finset.mul_sum,sum_weights]; simp
+
+private noncomputable def errorCount (D s : ℕ) : ℝ :=
+  (words D s).card + ∑ k ∈ Finset.range s, ((words D k).card:ℝ)
+
+/-- A uniform bound for endpoints omitted when all labels are restricted to i<2D. -/
+theorem backward_truncation_bound (D s a n : ℕ) :
+    (count (HasPast s) a n:ℝ) - truncatedCount D s a n ≤
+      (n:ℝ)*s*(1/2:ℝ)^D + ∑ k ∈ Finset.range s, ((words D k).card:ℝ) := by
+  have gross : (count (HasPast s) a n:ℝ) ≤ (truncatedCount D s a n:ℝ) +
+      ∑ k ∈ Finset.range s, ∑ w ∈ words D k, (count (omitted D w) a n:ℝ) := by
+    exact_mod_cast omission_card_bound D s a n
+  have unit (k : ℕ) : (rowSum D)^k ≤ 1 := by
+    apply pow_le_one₀
+    · unfold rowSum; positivity
+    · rw [row_sum_value]
+      have h : 0 ≤ (1/2:ℝ)^D := by positivity
+      linarith only [h]
+  have each (k : ℕ) : ∑ w ∈ words D k, (count (omitted D w) a n:ℝ) ≤
+      n*(1/2:ℝ)^D + (words D k).card :=
+    (sum_omission_le D k a n).trans (by
+      apply add_le_add_left
+      simpa using mul_le_mul_of_nonneg_left (unit k) (by positivity : 0≤(n:ℝ)*(1/2:ℝ)^D))
+  have rest := Finset.sum_le_sum (s:=Finset.range s) (fun k _ => each k)
+  rw [Finset.sum_add_distrib] at rest
+  simp only [Finset.sum_const,Finset.card_range,nsmul_eq_mul] at rest
+  nlinarith only [gross,rest]
+
+private theorem sandwich (D s a n : ℕ) :
+    n*(rowSum D)^s - errorCount D s ≤ (count (HasPast s) a n:ℝ) ∧
+    (count (HasPast s) a n:ℝ) ≤ n*((rowSum D)^s + s*(1/2:ℝ)^D) + errorCount D s := by
+  have hcore := abs_le.mp (truncated_approx D s a n)
+  have floor : (truncatedCount D s a n : ℝ) ≤ (count (HasPast s) a n : ℝ) := by
+    exact_mod_cast trunc_le D s a n
+  have missing := backward_truncation_bound D s a n
+  unfold errorCount
+  have nn : 0 ≤ ∑ k ∈ Finset.range s, ((words D k).card:ℝ) := by positivity
+  constructor <;> nlinarith only [hcore.1,hcore.2,floor,missing,nn]
+
+/-- Uniform natural density of positive endpoints having at least s predecessor steps.
+The quantifiers permit the shift of the counting interval to depend on its width. -/
+theorem uniform_backward_density (s : ℕ) {ε : ℝ} (he : 0<ε) :
+    ∃ N : ℕ, ∀ n ≥ N, ∀ a : ℕ,
+      |(count (HasPast s) a n : ℝ)/(n:ℝ) - (1/2:ℝ)^s| < ε := by
+  have geom := tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : (0:ℝ)≤1/2)
+    (by norm_num : (1/2:ℝ)<1)
+  have rows : Tendsto rowSum atTop (𝓝 (1/2:ℝ)) := by
+    rw [show rowSum = (fun D => (1-(1/2:ℝ)^D)/2) by funext D; exact row_sum_value D]
+    simpa only [sub_zero] using
+      (tendsto_const_nhds (x:=(1:ℝ)) |>.sub geom).div_const 2
+  have massClose := (Metric.tendsto_nhds.mp (rows.pow s)) (ε/3) (by linarith)
+  have tailClose := ((geom.const_mul (s:ℝ)).eventually (gt_mem_nhds
+    (by simpa using (show 0<ε/3 by linarith) : (s:ℝ)*0 < ε/3)))
+  obtain ⟨D,hm,ht⟩ := (massClose.and tailClose).exists
+  change dist ((rowSum D)^s) ((1/2:ℝ)^s) < ε/3 at hm
+  rw [Real.dist_eq,abs_lt] at hm
+  change (s:ℝ)*(1/2:ℝ)^D < ε/3 at ht
+  have bound := (tendsto_const_div_atTop_nhds_zero_nat (errorCount D s)).eventually
+    (gt_mem_nhds (show 0<ε/3 by linarith))
+  obtain ⟨N,hN⟩ := eventually_atTop.mp (bound.and (eventually_ge_atTop 1))
+  refine ⟨N,fun n hn a => ?_⟩
+  obtain ⟨small,pos⟩ := hN n hn
+  have npos : (0:ℝ)<n := by exact_mod_cast (show 0<n by omega)
+  obtain ⟨lo,hi⟩ := sandwich D s a n
+  have low : (rowSum D)^s-errorCount D s/n ≤ (count (HasPast s) a n:ℝ)/n := by
+    rw [le_div_iff₀ npos,sub_mul,div_mul_cancel₀ _ npos.ne']; simpa [mul_comm] using lo
+  have high : (count (HasPast s) a n:ℝ)/n ≤ (rowSum D)^s + s*(1/2:ℝ)^D + errorCount D s/n := by
+    rw [div_le_iff₀ npos,add_mul,div_mul_cancel₀ _ npos.ne']; simpa [mul_comm] using hi
+  change errorCount D s/n < ε/3 at small
+  rw [abs_lt]
+  constructor <;> linarith only [hm.1,hm.2,ht,small,low,high]
+
+end BackwardDensity
+
+namespace BackwardDensity
+
+theorem words_card (D s : ℕ) : (words D s).card = (2*D)^s := by
+  induction s with
+  | zero => simp [words]
+  | succ s ih =>
+    rw [words, Finset.card_image_of_injective _ (fun a b h =>
+      Prod.ext (List.cons.inj h).1 (List.cons.inj h).2), Finset.card_product,
+      Finset.card_range,ih,pow_succ']
+
+private theorem row_bounds (D s : ℕ) :
+    0 ≤ (1/2:ℝ)^s-(rowSum D)^s ∧
+      (1/2:ℝ)^s-(rowSum D)^s ≤ s*(1/2:ℝ)^D := by
+  have hq : 0 ≤ (1/2:ℝ)^D := by positivity
+  have ha : 0 ≤ rowSum D := by unfold rowSum; positivity
+  have hb : rowSum D ≤ 1/2 := by rw [row_sum_value]; linarith only [hq]
+  have hp : (rowSum D)^s ≤ (1/2:ℝ)^s := pow_le_pow_left₀ ha hb _
+  have e := abs_pow_sub_pow_le (1/2:ℝ) (rowSum D) s
+  rw [abs_of_nonneg (sub_nonneg.mpr hp),abs_of_nonneg (sub_nonneg.mpr hb),
+    abs_of_nonneg (by norm_num : (0:ℝ)≤1/2),abs_of_nonneg ha,max_eq_left hb] at e
+  have bounded : (1/2:ℝ)^(s-1) ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
+  have nonneg : 0≤((1/2:ℝ)-rowSum D)*s := mul_nonneg (sub_nonneg.mpr hb) (by positivity)
+  have small : (1/2:ℝ)-rowSum D ≤ (1/2:ℝ)^D := by rw [row_sum_value]; linarith only [hq]
+  refine ⟨sub_nonneg.mpr hp,e.trans ?_⟩
+  calc
+    _ ≤ ((1/2:ℝ)-rowSum D)*s := by simpa using mul_le_mul_of_nonneg_left bounded nonneg
+    _ ≤ _ := by simpa [mul_comm] using mul_le_mul_of_nonneg_right small (by positivity : 0≤(s:ℝ))
+
+/-- Finite cutoff estimate before optimizing the label bound. -/
+theorem backward_discrepancy_cutoff (D s a n : ℕ) :
+    |(count (HasPast s) a n:ℝ) - n*(1/2:ℝ)^s| ≤
+      (n:ℝ)*s*(1/2:ℝ)^D + ∑ k ∈ Finset.range (s+1), (2*(D:ℝ))^k := by
+  obtain ⟨sad,mass⟩ := row_bounds D s
+  have down := mul_le_mul_of_nonneg_left mass (by positivity : 0≤(n:ℝ))
+  have up := mul_nonneg (by positivity : 0≤(n:ℝ)) sad
+  have core := abs_le.mp (truncated_approx D s a n)
+  have missing := backward_truncation_bound D s a n
+  have trunc : (truncatedCount D s a n:ℝ) ≤ (count (HasPast s) a n:ℝ) := by
+    exact_mod_cast trunc_le D s a n
+  have nn : 0≤∑ k ∈ Finset.range s, (2*(D:ℝ))^k := by positivity
+  simp only [words_card,Nat.cast_pow,Nat.cast_mul,Nat.cast_ofNat] at core missing
+  rw [Finset.sum_range_succ,abs_le]
+  constructor <;> nlinarith only [down,up,core.1,core.2,missing,trunc,nn]
+
+private theorem geom (β : ℝ) (hβ : 2≤β) (s : ℕ) :
+    ∑ k ∈ Finset.range (s+1), β^k ≤ 2*β^s := by
+  induction s with
+  | zero => simp
+  | succ s ih =>
+    have hp : 0≤β := by linarith
+    have hg := mul_le_mul_of_nonneg_left hβ (pow_nonneg hp s)
+    rw [Finset.sum_range_succ,pow_succ]
+    linarith only [hg,ih]
+
+/-- The error in the number of s-step endpoints is bounded by a polynomial
+of degree s in the binary logarithm of the interval width, uniformly in its shift. -/
+theorem backward_discrepancy_log (s a n : ℕ) :
+    |(count (HasPast s) a n:ℝ) - n*(1/2:ℝ)^s| ≤
+      s + 2*(2*(max 1 (Nat.clog 2 n):ℕ):ℝ)^s := by
+  let D := max 1 (Nat.clog 2 n)
+  have hn := (Nat.le_pow_clog (by decide : 1<2) n).trans
+    (Nat.pow_le_pow_right (by decide : 0<2) (le_max_right 1 (Nat.clog 2 n)))
+  have width : (n:ℝ) ≤ 2^D := by exact_mod_cast hn
+  have ratio : (n:ℝ)*(1/2:ℝ)^D ≤ 1 := by
+    rw [one_div,inv_pow,← div_eq_mul_inv,div_le_one (by positivity)]
+    exact width
+  have high := mul_le_mul_of_nonneg_right ratio (by positivity : 0≤(s:ℝ))
+  have dpos : 1≤D := le_max_left ..
+  have sum := geom (2*(D:ℝ)) (by exact_mod_cast (show 2≤2*D by omega)) s
+  refine (backward_discrepancy_cutoff D s a n).trans ?_
+  change _ ≤ (s:ℝ)+2*(2*(D:ℝ))^s
+  nlinarith only [sum,high]
+
+end BackwardDensity
+
+namespace Joint
+
+open PartialBijection
+
+def Center (v w : List ℕ) (y : ℕ) : Prop :=
+  (∃ x : ℕ, 0<x ∧ Follows v x y) ∧ (∃ z : ℕ, 0<z ∧ Follows w y z)
+
+private theorem append_walk (v w : List ℕ) (x z : ℕ) :
+    Follows (v++w) x z ↔ ∃ y, Follows v x y ∧ Follows w y z := by
+  induction v generalizing x with
+  | nil => simp [Follows]
+  | cons i v ih =>
+    constructor
+    · rintro ⟨b,hb,endb⟩
+      obtain ⟨y,vy,wy⟩ := (ih b).mp endb
+      exact ⟨y,⟨b,hb,vy⟩,wy⟩
+    · rintro ⟨y,⟨b,hb,vy⟩,wy⟩
+      exact ⟨b,hb,(ih b).mpr ⟨y,vy,wy⟩⟩
+
+private theorem future_unique {v w : List ℕ} (len : v.length=w.length) {x y z : ℕ}
+    (hv : Follows v x y) (hw : Follows w x z) : v=w := by
+  induction v generalizing w x with
+  | nil => simpa using len.symm
+  | cons i v ih =>
+    cases w with
+    | nil => simp at len
+    | cons j w =>
+      obtain ⟨a,h,vr⟩ := hv
+      obtain ⟨b,k,wr⟩ := hw
+      obtain ⟨rfl,rfl⟩ := outgoing_unique h k
+      exact congrArg (List.cons i) (ih (by simpa using len) vr wr)
+
+private theorem reverse_unique {v w : List ℕ} (len : v.length=w.length) {x y z : ℕ}
+    (hv : Follows v.reverse x y) (hw : Follows w.reverse z y) : v=w := by
+  induction v generalizing w y with
+  | nil => simpa using len.symm
+  | cons i v ih =>
+    cases w with
+    | nil => simp at len
+    | cons j w =>
+      rw [List.reverse_cons,append_walk] at hv hw
+      obtain ⟨a,va,b,h,rfl⟩ := hv
+      obtain ⟨e,we,f,k,eq⟩ := hw
+      change f=b at eq
+      subst f
+      obtain ⟨rfl,rfl⟩ := incoming_unique h k
+      exact congrArg (List.cons i) (ih (by simpa using len) va we)
+
+theorem center_unique {v v' w w' : List ℕ} {x : ℕ} (pv : v.length=v'.length)
+    (fw : w.length=w'.length) (h : Center v w x) (h' : Center v' w' x) : v=v' ∧ w=w' := by
+  obtain ⟨⟨a,_,p⟩,⟨b,_,f⟩⟩ := h
+  obtain ⟨⟨a',_,p'⟩,⟨b',_,f'⟩⟩ := h'
+  have rev : v.reverse=v'.reverse := reverse_unique (by simpa using pv)
+    (by simpa using p : Follows v.reverse.reverse a x) (by simpa using p' : Follows v'.reverse.reverse a' x)
+  exact ⟨by simpa using congrArg List.reverse rev,future_unique fw f f'⟩
+
+noncomputable def centerCount (V W : Finset (List ℕ)) (a N : ℕ) := by
+  classical
+  exact ((Finset.Ioc a (a+N)).filter (fun x => ∃ v∈V, ∃ w∈W, Center v w x)).card
+
+open Classical in
+theorem finite_pair_count (V W : Finset (List ℕ)) (s t a N : ℕ)
+    (hs : ∀ v∈V, v.length=s) (ht : ∀ w∈W, w.length=t) :
+    centerCount V W a N = ∑ p ∈ V×ˢW, ((Finset.Ioc a (a+N)).filter (Center p.1 p.2)).card := by
+  classical
+  let I := Finset.Ioc a (a+N)
+  let C := fun p : List ℕ × List ℕ => I.filter (Center p.1 p.2)
+  have eq : I.filter (fun x => ∃ v∈V, ∃ w∈W, Center v w x) = (V×ˢW).biUnion C := by
+    ext x
+    simp only [Finset.mem_filter, Finset.mem_biUnion,Finset.mem_product,C]
+    constructor
+    · rintro ⟨xm,v,vm,w,wm,h⟩; exact ⟨(v,w),⟨vm,wm⟩,xm,h⟩
+    · rintro ⟨⟨v,w⟩,⟨vm,wm⟩,xm,h⟩; exact ⟨xm,v,vm,w,wm,h⟩
+  change (I.filter _).card = _
+  rw [eq]
+  apply Finset.card_biUnion
+  intro p hp q hq ne
+  apply Finset.disjoint_left.mpr
+  intro x xp xq
+  have pV := Finset.mem_product.mp hp
+  have qV := Finset.mem_product.mp hq
+  have pair := center_unique ((hs p.1 pV.1).trans (hs q.1 qV.1).symm)
+    ((ht p.2 pV.2).trans (ht q.2 qV.2).symm)
+    (Finset.mem_filter.mp xp).2 (Finset.mem_filter.mp xq).2
+  exact ne (Prod.ext pair.1 pair.2)
+
+end Joint
+
+namespace Joint
+
+open Filter
+open scoped Topology
+
+/-- The shared truncated alphabet used by the backward and forward counts. -/
+abbrev words := BackwardDensity.words
+
+theorem mem_words {D n : ℕ} {w : List ℕ} :
+    w∈words D n ↔ w.length=n ∧ ∀ i∈w, i<2*D :=
+  BackwardDensity.mem_words
+
+private theorem sum_words (D n : ℕ) (g : ℕ → ℝ) (f : List ℕ → ℝ) (h0 : f [] = 1)
+    (hm : ∀ i v, f (i::v)=g i*f v) :
+    ∑ w ∈ words D n, f w = (∑ i ∈ Finset.range (2*D),g i)^n := by
+  induction n with
+  | zero => simp [words,BackwardDensity.words,h0]
+  | succ n ih =>
+    change (∑ w ∈ BackwardDensity.words D (n+1), f w) = _
+    rw [BackwardDensity.words, Finset.sum_image, Finset.sum_product]
+    · simp_rw [hm,← Finset.mul_sum,ih]
+      rw [← Finset.sum_mul,pow_succ']
+    · rintro ⟨i,w⟩ _ ⟨j,v⟩ _ eq
+      simpa using eq
+
+private theorem scale_sum (D : ℕ) :
+    (∑ i ∈ Finset.range (2*D), 1/(scale i:ℝ)) = (2/3:ℝ)*(1-(1/3:ℝ)^D) := by
+  induction D with
+  | zero => norm_num
+  | succ D ih =>
+    rw [Nat.mul_succ,Finset.sum_range_succ,Finset.sum_range_succ,ih]
+    have he : scale (2*D)=3^(D+1) := by unfold scale; rw [show (2*D+1)/2=D by omega]
+    have ho : scale (2*D+1)=3^(D+2) := by unfold scale; rw [show (2*D+1+1)/2=D+1 by omega]
+    rw [he,ho]
+    push_cast
+    rw [pow_add (3:ℝ) D 2,pow_succ (3:ℝ),pow_succ (1/3:ℝ)]
+    simp only [div_pow,one_pow]
+    field_simp
+    ring
+
+/-- Sum of the individual endpoint residue densities over bounded past words. -/
+theorem past_mass (D n : ℕ) :
+    (∑ w ∈ words D n, 1/(totalGain w:ℝ)) = ((1-(1/2:ℝ)^D)/2)^n := by
+  simpa only [words,BackwardDensity.mass,BackwardDensity.row_sum_value,one_div] using
+    BackwardDensity.sum_weights D n
+
+/-- Sum of the individual starting residue densities over bounded future words. -/
+theorem future_mass (D n : ℕ) :
+    (∑ w ∈ words D n, 1/(totalScale w:ℝ)) = ((2/3:ℝ)*(1-(1/3:ℝ)^D))^n := by
+  rw [← scale_sum D]
+  apply sum_words
+  · simp [totalScale]
+  · intro i v
+    simp [totalScale,one_div,mul_comm]
+
+theorem past_mass_limit (n : ℕ) :
+    Tendsto (fun D => ∑ w ∈ words D n, 1/(totalGain w:ℝ)) atTop (𝓝 ((1/2:ℝ)^n)) := by
+  simp_rw [past_mass]
+  have h := tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : (0:ℝ)≤1/2) (by norm_num : (1/2:ℝ)<1)
+  simpa using (((tendsto_const_nhds (x := (1:ℝ))).sub h).div_const 2).pow n
+
+theorem future_mass_limit (n : ℕ) :
+    Tendsto (fun D => ∑ w ∈ words D n, 1/(totalScale w:ℝ)) atTop (𝓝 ((2/3:ℝ)^n)) := by
+  simp_rw [future_mass]
+  have h := tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : (0:ℝ)≤1/3) (by norm_num : (1/3:ℝ)<1)
+  simpa using (((tendsto_const_nhds (x := (1:ℝ))).sub h).const_mul (2/3)).pow n
+
+/-- The separate past and future weights factor exactly at every finite alphabet truncation. -/
+theorem joint_mass (D m n : ℕ) :
+    (∑ w ∈ words D m, ∑ v ∈ words D n, 1/((totalGain w:ℝ)*(totalScale v:ℝ))) =
+      ((1-(1/2:ℝ)^D)/2)^m * ((2/3:ℝ)*(1-(1/3:ℝ)^D))^n := by
+  rw [← past_mass D m,← future_mass D n,Finset.sum_mul]
+  simp_rw [Finset.mul_sum, one_div_mul_one_div]
+
+theorem joint_mass_limit (m n : ℕ) :
+    Tendsto (fun D => ∑ w ∈ words D m, ∑ v ∈ words D n, 1/((totalGain w:ℝ)*(totalScale v:ℝ)))
+      atTop (𝓝 ((1/2:ℝ)^m*(2/3:ℝ)^n)) := by
+  simp_rw [joint_mass]
+  simpa only [past_mass,future_mass] using (past_mass_limit m).mul (future_mass_limit n)
+
+end Joint
+
+namespace Joint
+
+open BackwardDensity
+
+/-- The absolute error in the joint count for finite, fixed-length alphabets is at
+most one per pair of words, uniformly in the position and length of the interval. -/
+theorem finite_pair_discrepancy (V W : Finset (List ℕ)) (s t a N : ℕ)
+    (hs : ∀ v∈V, v.length=s) (ht : ∀ w∈W, w.length=t) :
+    |(centerCount V W a N:ℝ) - (N:ℝ) *
+      (∑ v ∈ V, 1/(totalGain v:ℝ)) * (∑ w ∈ W, 1/(totalScale w:ℝ))| ≤ V.card*W.card := by
+  classical
+  let C := fun p : List ℕ × List ℕ => (count (Center p.1 p.2) a N:ℝ)
+  let E := fun p : List ℕ × List ℕ => (N:ℝ) / (totalGain p.1 * totalScale p.2:ℝ)
+  have bound (p : List ℕ × List ℕ) : |C p - E p| ≤ 1 := by
+    obtain ⟨r,hr,h⟩ := TwoSided.past_future_class p.1 p.2
+    have q := count_approx (P := Center p.1 p.2) (by omega : 0<totalGain p.1*totalScale p.2) h a N
+    simpa [C,E] using q
+  have EQ : (∑ p ∈ V×ˢW, E p) = (N:ℝ)*(∑ v ∈ V, 1/(totalGain v:ℝ))*(∑ w ∈ W, 1/(totalScale w:ℝ)) := by
+    rw [Finset.sum_product,mul_assoc,Finset.sum_mul]
+    simp only [Finset.mul_sum,E]
+    apply Finset.sum_congr rfl
+    intro v _
+    apply Finset.sum_congr rfl
+    intro w _
+    ring
+  have COUNT : (centerCount V W a N : ℝ) = ∑ p ∈ V×ˢW, C p := by
+    rw [finite_pair_count V W s t a N hs ht, Nat.cast_sum]
+    rfl
+  rw [COUNT,← EQ,← Finset.sum_sub_distrib]
+  exact (Finset.abs_sum_le_sum_abs ..).trans ((Finset.sum_le_sum (fun p _ => bound p)).trans_eq (by simp))
+
+end Joint
+
+namespace Joint
+
+open Filter BackwardDensity
+open scoped Topology
+
+def UniformDensity (P : ℕ → Prop) (p : ℝ) : Prop :=
+  ∀ ε>0, ∀ᶠ N : ℕ in atTop, ∀ a : ℕ, |(count P a N:ℝ)/N-p|<ε
+
+end Joint
+
+namespace Joint
+
+open Filter BackwardDensity
+open scoped Topology
+
+def HasFuture (t x : ℕ) : Prop :=
+  ∃ w : List ℕ, w.length=t ∧ ∃ y : ℕ, 0<y ∧ Follows w x y
+
+def earlier (V : Finset (List ℕ)) (x : ℕ) : Prop :=
+  ∃ v ∈ V, ∃ y : ℕ, 0<y ∧ Follows v y x
+
+def later (W : Finset (List ℕ)) (x : ℕ) : Prop :=
+  ∃ w ∈ W, ∃ y : ℕ, 0<y ∧ Follows w x y
+
+theorem joint_count (V W : Finset (List ℕ)) (a N : ℕ) :
+    count (fun x => earlier V x ∧ later W x) a N = centerCount V W a N := by
+  classical
+  unfold count centerCount
+  congr 1
+  ext x
+  simp only [Finset.mem_filter]
+  apply and_congr_right
+  intro _
+  constructor
+  · rintro ⟨⟨v,vm,vh⟩,⟨w,wm,wh⟩⟩; exact ⟨v,vm,w,wm,vh,wh⟩
+  · rintro ⟨v,vm,w,wm,vh,wh⟩; exact ⟨⟨v,vm,vh⟩,⟨w,wm,wh⟩⟩
+
+private theorem pos_end {v : List ℕ} {x y : ℕ} (f : Follows v x y) (hx : 0<x) : 0<y := by
+  induction v generalizing x with
+  | nil => change x=y at f; omega
+  | cons i w ih => obtain ⟨z,m,tail⟩ := f; exact ih tail m.2.1
+
+theorem future_count (a N t : ℕ) : count (HasFuture t) a N = mappedCount a N t := by
+  classical
+  unfold count mappedCount
+  apply Finset.card_bij' (fun x _ => x-(a+1)) (fun q _ => a+q+1)
+  · intro x hx
+    obtain ⟨xm,w,hw,y,_,walk⟩ := Finset.mem_filter.mp hx
+    obtain ⟨lo,hi⟩ := Finset.mem_Ioc.mp xm
+    exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega),w,y,hw,by simpa [show a+(x-(a+1))+1=x by omega] using walk⟩
+  · intro q hq
+    obtain ⟨qm,w,y,hw,walk⟩ := Finset.mem_filter.mp hq
+    have := Finset.mem_range.mp qm
+    exact Finset.mem_filter.mpr ⟨Finset.mem_Ioc.mpr ⟨by omega,by omega⟩,w,hw,y,pos_end walk (by omega),walk⟩
+  · intro x hx
+    have := (Finset.mem_Ioc.mp (Finset.mem_filter.mp hx).1).1; omega
+  · intros; omega
+
+end Joint
+
+namespace Joint
+
+open OMA.S_oeis_a309791 BackwardDensity
+
+private def dropped (D : ℕ) (w : List ℕ) (x : ℕ) : Prop :=
+  ∃ z, Follows w x z ∧ 3^D ∣ (8*z-3)
+
+private theorem first_large {x y : ℕ} (D : ℕ) {w : List ℕ} (hf : Follows w x y) :
+    w∈words D w.length ∨
+    ∃ v, v.length<w.length ∧ v∈words D v.length ∧ dropped D v x := by
+  induction w generalizing x with
+  | nil => exact Or.inl (mem_words.mpr ⟨rfl,by simp⟩)
+  | cons i w ih =>
+    obtain ⟨z,edge,tail⟩ := hf
+    by_cases small : i<2*D
+    · rcases ih tail with clean|⟨v,len,vm,u,pre,div⟩
+      · exact Or.inl (mem_words.mpr ⟨rfl,by simpa using And.intro small (mem_words.mp clean).2⟩)
+      · exact Or.inr ⟨i::v,by simpa using len,mem_words.mpr
+          ⟨rfl,by simpa using And.intro small (mem_words.mp vm).2⟩,u,⟨z,edge,pre⟩,div⟩
+    · have hv := (PartialBijection.index_valuations edge).2
+      have div : 3^D ∣ 8*x-3 := (pow_dvd_pow 3 (by omega : D≤padicValNat 3 (8*x-3))).trans
+        pow_padicValNat_dvd
+      exact Or.inr ⟨[],by simp,mem_words.mpr ⟨rfl,by simp⟩,x,rfl,div⟩
+
+private theorem coefficient_powers (w : List ℕ) :
+    ∃ a b : ℕ, totalGain w=2^a ∧ totalScale w=3^b := by
+  induction w with
+  | nil => exact ⟨0,0,rfl,rfl⟩
+  | cons i w ih =>
+    obtain ⟨a,b,g,s⟩ := ih
+    exact ⟨i/2+3+a,(i+1)/2+1+b,by change 2^(i/2+3)*totalGain w=_; rw [g,←pow_add],
+      by change 3^((i+1)/2+1)*totalScale w=_; rw [s,←pow_add]⟩
+
+private theorem dropped_count (D : ℕ) (w : List ℕ) (a N : ℕ) :
+    (count (dropped D w) a N:ℝ) ≤ N*(1/(totalScale w:ℝ))*(1/3:ℝ)^D+1 := by
+  classical
+  let M := totalScale w * 3^D
+  obtain ⟨g,b,hg,hb⟩ := coefficient_powers w
+  have mp : 0<M := by dsimp [M]; rw [hb]; positivity
+  have mc : M.Coprime (totalGain w) := by
+    dsimp [M]; rw [hg,hb,←pow_add]
+    exact ((by decide : (3:ℕ).Coprime 2).pow_left _).pow_right _
+  have me : M.Coprime 8 := by
+    dsimp [M]; rw [hb,←pow_add]
+    exact (by decide : (3:ℕ).Coprime 8).pow_left _
+  have congruent (x : ℕ) (h : dropped D w x) :
+      totalGain w*(8*x-3) ≡ totalLoss w [MOD M] := by
+    obtain ⟨z,hf,k,hk⟩ := h
+    rw [word_identity hf,hk]
+    have zero : totalScale w*(3^D*k) ≡ 0 [MOD M] := Nat.modEq_zero_iff_dvd.mpr
+      ⟨k,by dsimp [M]; ring⟩
+    simpa using zero.add_right (totalLoss w)
+  by_cases ex : ∃ r, 0<r ∧ dropped D w r
+  · obtain ⟨r,hr,good⟩ := ex
+    have sup : count (dropped D w) a N ≤ count (fun x => x ≡ r [MOD M]) a N := by
+      unfold count
+      apply Finset.card_le_card
+      intro x hx
+      simp only [Finset.mem_filter] at hx ⊢
+      obtain ⟨mem,dx⟩ := hx
+      have xpos := (Finset.mem_Ioc.mp mem).1
+      have eq := (Nat.ModEq.cancel_left_of_coprime mc ((congruent x dx).trans (congruent r good).symm)).add_right 3
+      rw [Nat.sub_add_cancel (by omega),Nat.sub_add_cancel (by omega)] at eq
+      exact ⟨mem,Nat.ModEq.cancel_left_of_coprime me eq⟩
+    have ap := (abs_le.mp (count_approx mp (r:=r) (fun _ _ => Iff.rfl) a N)).2
+    have scal : (N:ℝ)/M = N*(1/(totalScale w:ℝ))*(1/3:ℝ)^D := by
+      dsimp [M]; push_cast; rw [div_pow]; ring
+    rw [scal] at ap
+    linarith [show (count (dropped D w) a N:ℝ)≤count (fun x => x ≡ r [MOD M]) a N by exact_mod_cast sup]
+  · have empty : (Finset.Ioc a (a+N)).filter (dropped D w)=∅ := by
+      apply Finset.eq_empty_iff_forall_notMem.mpr
+      intro x hx
+      obtain ⟨mem,d⟩ := Finset.mem_filter.mp hx
+      have := (Finset.mem_Ioc.mp mem).1
+      exact ex ⟨x,by omega,d⟩
+    simp only [count,empty,Finset.card_empty,Nat.cast_zero]
+    positivity
+
+private theorem prefix_total (D k a N : ℕ) :
+    ∑ w ∈ words D k, (count (dropped D w) a N:ℝ) ≤ N*(1/3:ℝ)^D + (words D k).card := by
+  have each (w : List ℕ) : (count (dropped D w) a N:ℝ) ≤
+      (N*(1/3:ℝ)^D)*(1/(totalScale w:ℝ)) + 1 := by linarith only [dropped_count D w a N]
+  calc
+    _ ≤ ∑ w ∈ words D k, ((N*(1/3:ℝ)^D)*(1/(totalScale w:ℝ))+1) :=
+      Finset.sum_le_sum (fun w _ => each w)
+    _ = (N*(1/3:ℝ)^D)*((2/3:ℝ)*(1-(1/3:ℝ)^D))^k + (words D k).card := by
+      rw [Finset.sum_add_distrib,← Finset.mul_sum,future_mass]
+      simp
+    _ ≤ _ := by
+      have hq : (1/3:ℝ)^D ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
+      have l : 0 ≤ (1/3:ℝ)^D := by positivity
+      apply add_le_add_left
+      exact mul_le_of_le_one_right (by positivity) (pow_le_one₀ (by linarith) (by linarith))
+
+/-- Extra starting values admitted by unrestricted forward words: the first skipped map
+must begin on a single additional ternary divisibility class after a bounded prefix. -/
+theorem forward_omissions (D t a N : ℕ) :
+    (count (fun x => HasFuture t x ∧ ¬later (words D t) x) a N:ℝ) ≤
+        t*N*(1/3:ℝ)^D + ∑ k ∈ Finset.range t, ((words D k).card:ℝ) := by
+  classical
+  let I := Finset.Ioc a (a+N)
+  let U := (Finset.range t).biUnion (fun k => (words D k).biUnion (fun w => I.filter (dropped D w)))
+  have sub : I.filter (fun x => HasFuture t x ∧ ¬later (words D t) x) ⊆ U := by
+    intro x hx
+    obtain ⟨mem,⟨w,rfl,z,hz,walk⟩,no⟩ := Finset.mem_filter.mp hx
+    rcases first_large D walk with hw|⟨v,len,inV,hv⟩
+    · exact (no ⟨w,hw,z,hz,walk⟩).elim
+    · exact Finset.mem_biUnion.mpr ⟨v.length,Finset.mem_range.mpr len,
+        Finset.mem_biUnion.mpr ⟨v,inV,Finset.mem_filter.mpr ⟨mem,hv⟩⟩⟩
+  have card : U.card ≤ ∑ k ∈ Finset.range t, ∑ w ∈ words D k, count (dropped D w) a N :=
+    Finset.card_biUnion_le.trans (Finset.sum_le_sum (fun k _ =>
+      Finset.card_biUnion_le (s:=words D k) (t:=fun w => I.filter (dropped D w))))
+  have total := (Finset.card_le_card sub).trans card
+  have bound := Finset.sum_le_sum (s:=Finset.range t) (fun k _ => prefix_total D k a N)
+  rw [Finset.sum_add_distrib] at bound
+  simp only [Finset.sum_const,Finset.card_range,nsmul_eq_mul] at bound
+  apply le_trans _ (bound.trans_eq (by ring))
+  have casted := (Nat.cast_le (α:=ℝ)).mpr total
+  push_cast at casted
+  convert casted using 1
+  unfold count
+  congr 2
+  ext x
+  simp [I]
+
+/-- Exact number of words contributing unit rounding errors. -/
+theorem words_card (D t : ℕ) : (words D t).card=(2*D)^t := by
+  induction t with
+  | zero => simp [words,BackwardDensity.words]
+  | succ t ih =>
+    change (BackwardDensity.words D (t+1)).card=_
+    rw [BackwardDensity.words, Finset.card_image_of_injective, Finset.card_product,Finset.card_range,pow_succ']
+    · change 2*D * (words D t).card = _
+      rw [ih]
+    · rintro ⟨i,w⟩ ⟨j,v⟩ h
+      simpa using h
+
+private theorem truncated_forward (D t a N : ℕ) :
+    |(count (later (words D t)) a N:ℝ)-N*((2/3:ℝ)*(1-(1/3:ℝ)^D))^t| ≤ (words D t).card := by
+  classical
+  have eq : count (later (words D t)) a N = centerCount {[]} (words D t) a N := by
+    unfold count centerCount
+    congr 1
+    ext x
+    simp only [Finset.mem_filter]
+    apply and_congr_right
+    intro mem
+    have x0 := (Finset.mem_Ioc.mp mem).1
+    have xp : 0<x := by omega
+    simp [later,Center,Follows,xp]
+  rw [eq]
+  have approx := finite_pair_discrepancy {[]} (words D t) 0 t a N (by simp)
+    (fun w hw => (mem_words.mp hw).1)
+  rw [future_mass] at approx
+  simpa [totalGain] using approx
+
+private theorem trunc_split (D t a N : ℕ) :
+    count (HasFuture t) a N = count (later (words D t)) a N +
+      count (fun x => HasFuture t x ∧ ¬later (words D t) x) a N := by
+  classical
+  simp only [count,Finset.card_filter,←Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro x _
+  have sub : later (words D t) x → HasFuture t x := by
+    rintro ⟨w,h,z,hz,walk⟩
+    exact ⟨w,(mem_words.mp h).1,z,hz,walk⟩
+  by_cases k : HasFuture t x <;> by_cases j : later (words D t) x <;> simp_all
+
+/-- Removing a tail of relative mass h changes a t-fold weight by at most th. -/
+theorem weight_gap {q h : ℝ} (hq : 0≤q) (hq' : q≤1) (hh : 0≤h) (hh' : h≤1) (t : ℕ) :
+    0 ≤ q^t-(q*(1-h))^t ∧ q^t-(q*(1-h))^t ≤ t*h := by
+  have le := pow_le_one₀ (by linarith : 0≤1-h) (by linarith : 1-h≤1) (n := t)
+  have sub := one_add_mul_le_pow (by linarith : -2≤-h) t
+  rw [show 1+ -h=1-h by ring,mul_neg] at sub
+  rw [mul_pow,show q^t - q^t*(1-h)^t = q^t*(1-(1-h)^t) by ring]
+  refine ⟨mul_nonneg (pow_nonneg hq _) (by linarith),?_⟩
+  exact (mul_le_of_le_one_left (by linarith) (pow_le_one₀ hq hq')).trans (by linarith)
+
+/-- Uniform absolute discrepancy at any explicit finite cutoff D. -/
+theorem forward_cutoff_discrepancy (D t a N : ℕ) :
+    |(count (HasFuture t) a N:ℝ)-N*(2/3:ℝ)^t| ≤
+      t*N*(1/3:ℝ)^D + ∑ k ∈ Finset.range (t+1), ((2*D:ℕ):ℝ)^k := by
+  have diff := forward_omissions D t a N
+  have trunc := abs_le.mp (truncated_forward D t a N)
+  have eq := congrArg (fun b : ℕ => (b:ℝ)) (trunc_split D t a N)
+  push_cast only [Nat.cast_add] at eq
+  have missing : (0:ℝ) ≤ count (fun x => HasFuture t x ∧ ¬later (words D t) x) a N := by positivity
+  have gap := weight_gap (by norm_num : (0:ℝ)≤2/3) (by norm_num) (by positivity : 0≤(1/3:ℝ)^D)
+    (pow_le_one₀ (by norm_num) (by norm_num)) t
+  have g0 := mul_nonneg (by positivity : (0:ℝ)≤N) gap.1
+  have g1 := mul_le_mul_of_nonneg_left gap.2 (by positivity : (0:ℝ)≤N)
+  simp only [words_card,Nat.cast_pow] at diff trunc
+  rw [Finset.sum_range_succ,abs_le]
+  have nonneg : 0≤∑ k ∈ Finset.range t, ((2*D:ℕ):ℝ)^k := by positivity
+  constructor <;> linarith only [eq,missing,diff,trunc.1,trunc.2,g0,g1,nonneg]
+
+/-- A logarithmic choice of cutoff makes the fixed-duration discrepancy polylogarithmic,
+uniformly over the starting point of the interval. -/
+theorem forward_polylog (t a N : ℕ) :
+    |(count (HasFuture t) a N:ℝ)-N*(2/3:ℝ)^t| ≤
+      t + (t+1:ℝ)*(2*(Nat.log 3 N+1):ℕ)^t := by
+  let D := Nat.log 3 N+1
+  have nle : N≤3^D := (Nat.lt_pow_succ_log_self (by decide : 1<3) N).le
+  have tiny : (N:ℝ)*(1/3:ℝ)^D ≤ 1 := by
+    rw [div_pow,one_pow,← div_eq_mul_one_div,div_le_one (by positivity)]
+    exact_mod_cast nle
+  have room : 1≤(2*D:ℕ) := by dsimp [D]; omega
+  have errs : (∑ k ∈ Finset.range (t+1), ((2*D:ℕ):ℝ)^k) ≤ (t+1:ℝ)*((2*D:ℕ):ℝ)^t := by
+    calc
+      _ ≤ ∑ _k ∈ Finset.range (t+1), ((2*D:ℕ):ℝ)^t :=
+        Finset.sum_le_sum (fun k hk => pow_le_pow_right₀ (by exact_mod_cast room) (by simpa using Finset.mem_range.mp hk))
+      _ = _ := by simp
+  apply (forward_cutoff_discrepancy D t a N).trans
+  have := mul_le_mul_of_nonneg_left tiny (by positivity : (0:ℝ)≤t)
+  change _ ≤ (t:ℝ) + (t+1:ℝ)*((2*D:ℕ):ℝ)^t
+  linarith only [this,errs]
+
+end Joint
+
+namespace Joint
+
+open BackwardDensity
+
+private theorem reverse_mem {D s : ℕ} {w : List ℕ} (h : w ∈ Joint.words D s) :
+    w.reverse ∈ Joint.words D s := by
+  obtain ⟨len,small⟩ := Joint.mem_words.mp h
+  exact Joint.mem_words.mpr ⟨by simpa using len,fun i hi => small i (by simpa using hi)⟩
+
+private theorem earlier_eq (D s x : ℕ) : earlier (Joint.words D s) x ↔ boundedEnds D s x := by
+  constructor
+  · rintro ⟨w,mem,z,hz,f⟩
+    exact ⟨w.reverse,reverse_mem mem,z,hz,by simpa using f⟩
+  · rintro ⟨w,mem,z,hz,f⟩
+    exact ⟨w.reverse,reverse_mem mem,z,hz,f⟩
+
+private theorem discarded (D s t a N : ℕ) :
+    count (fun x => HasPast s x ∧ HasFuture t x) a N + truncatedCount D s a N ≤
+      count (fun x => earlier (Joint.words D s) x ∧ later (Joint.words D t) x) a N +
+      count (HasPast s) a N + count (fun x => HasFuture t x ∧ ¬later (Joint.words D t) x) a N := by
+  classical
+  simp only [truncatedCount,count,Finset.card_filter,← Finset.sum_add_distrib]
+  apply Finset.sum_le_sum
+  intro x _
+  have eq := earlier_eq D s x
+  have sub : earlier (Joint.words D s) x → HasPast s x := by
+    rintro ⟨w,hw,h⟩; exact ⟨w,(Joint.mem_words.mp hw).1,h⟩
+  by_cases A : HasPast s x <;> by_cases B : HasFuture t x <;>
+    by_cases C : earlier (Joint.words D s) x <;> by_cases E : later (Joint.words D t) x <;> simp_all
+
+private theorem kept (D s t a N : ℕ) :
+    count (fun x => earlier (Joint.words D s) x ∧ later (Joint.words D t) x) a N ≤
+    count (fun x => HasPast s x ∧ HasFuture t x) a N := by
+  classical
+  unfold count
+  apply Finset.card_le_card
+  intro x hx
+  simp only [Finset.mem_filter] at hx ⊢
+  obtain ⟨mem,⟨v,hv,f⟩,w,hw,g⟩ := hx
+  exact ⟨mem,⟨v,(Joint.mem_words.mp hv).1,f⟩,⟨w,(Joint.mem_words.mp hw).1,g⟩⟩
+
+private theorem product_loss (a q : ℝ) (k : ℕ) (ha : 0≤a) (ha' : a≤1)
+    (hq : 0≤q) (hq' : q≤1) :
+    0≤a^k-(a*(1-q))^k ∧ a^k-(a*(1-q))^k ≤ k*q := by
+  have bpos : 0≤a*(1-q) := mul_nonneg ha (by linarith)
+  have ble : a*(1-q)≤a := mul_le_of_le_one_right ha (by linarith)
+  have order := pow_le_pow_left₀ bpos ble k
+  have e := abs_pow_sub_pow_le a (a*(1-q)) k
+  rw [abs_of_nonneg (sub_nonneg.mpr order),abs_of_nonneg (sub_nonneg.mpr ble),
+    abs_of_nonneg ha,abs_of_nonneg bpos,max_eq_left ble] at e
+  have small : (a-a*(1-q)) ≤ q := by nlinarith only [mul_le_mul_of_nonneg_right ha' hq]
+  have pos : 0 ≤ (a-a*(1-q))*k := mul_nonneg (sub_nonneg.mpr ble) (by positivity)
+  refine ⟨sub_nonneg.mpr order,e.trans ?_⟩
+  calc
+    _ ≤ (a-a*(1-q))*k := by
+      simpa using mul_le_mul_of_nonneg_left (pow_le_one₀ ha ha' (n:=k-1)) pos
+    _ ≤ _ := by simpa [mul_comm] using mul_le_mul_of_nonneg_right small (by positivity : 0≤(k:ℝ))
+
+/-- Error for all labels, with a freely chosen cutoff D controlling the two omitted tails. -/
+theorem joint_discrepancy_cutoff (D s t a N : ℕ) :
+    |(count (fun x => HasPast s x ∧ HasFuture t x) a N:ℝ)-N*(1/2:ℝ)^s*(2/3:ℝ)^t| ≤
+      (2*(D:ℝ))^(s+t) + (N:ℝ)*(s*(1/2:ℝ)^D+t*(1/3:ℝ)^D) +
+      ∑ k ∈ Finset.range s, (2*(D:ℝ))^k + ∑ k ∈ Finset.range t, (2*(D:ℝ))^k := by
+  let p := ((1-(1/2:ℝ)^D)/2)^s
+  let q := ((2/3:ℝ)*(1-(1/3:ℝ)^D))^t
+  let P := (1/2:ℝ)^s
+  let Q := (2/3:ℝ)^t
+  have Pgap : 0≤P-p ∧ P-p ≤ s*(1/2:ℝ)^D := by
+    have h := product_loss (1/2) ((1/2:ℝ)^D) s (by norm_num) (by norm_num) (by positivity)
+      (pow_le_one₀ (by norm_num) (by norm_num))
+    simpa [p,P,div_eq_mul_inv,mul_comm] using h
+  have Qgap : 0≤Q-q ∧ Q-q ≤ t*(1/3:ℝ)^D :=
+    product_loss (2/3) ((1/3:ℝ)^D) t (by norm_num) (by norm_num) (by positivity)
+      (pow_le_one₀ (by norm_num) (by norm_num))
+  have ppos : 0≤p := by
+    dsimp only [p]
+    exact pow_nonneg (by have := pow_le_one₀ (by norm_num : (0:ℝ)≤1/2) (by norm_num : (1/2:ℝ)≤1) (n:=D); linarith) _
+  have punit : p≤1 := by have := pow_le_one₀ (by norm_num : (0:ℝ)≤1/2) (by norm_num : (1/2:ℝ)≤1) (n:=s); dsimp only [P] at Pgap; linarith only [Pgap.1,this]
+  have Qpos : 0≤Q := by unfold Q; positivity
+  have Qunit : Q≤1 := pow_le_one₀ (by norm_num) (by norm_num)
+  have diffPos : 0≤P*Q-p*q := by nlinarith only [mul_nonneg Pgap.1 Qpos,mul_nonneg Qgap.1 ppos]
+  have diff : P*Q-p*q ≤ s*(1/2:ℝ)^D+t*(1/3:ℝ)^D := by
+    nlinarith only [mul_le_mul_of_nonneg_left Qunit Pgap.1,
+      mul_le_mul_of_nonneg_right punit Qgap.1,Pgap.2,Qgap.2]
+  have K := finite_pair_discrepancy (Joint.words D s) (Joint.words D t) s t a N
+    (fun _ hv => (Joint.mem_words.mp hv).1) (fun _ hw => (Joint.mem_words.mp hw).1)
+  rw [← joint_count,past_mass,future_mass] at K
+  change |_-N*p*q| ≤ _ at K
+  have bias := mul_le_mul_of_nonneg_left diff (by positivity : 0≤(N:ℝ))
+  have bpos := mul_nonneg (by positivity : 0≤(N:ℝ)) diffPos
+  have cover := (Nat.cast_le (α:=ℝ)).mpr (discarded D s t a N)
+  push_cast at cover
+  have lower := (Nat.cast_le (α:=ℝ)).mpr (kept D s t a N)
+  have past := backward_truncation_bound D s a N
+  have future := forward_omissions D t a N
+  have card (k : ℕ) : ((Joint.words D k).card:ℝ)=(2*(D:ℝ))^k := by exact_mod_cast words_card D k
+  simp only [card] at K past future
+  have sp : 0≤∑ k ∈ Finset.range s, (2*(D:ℝ))^k := by positivity
+  have st : 0≤∑ k ∈ Finset.range t, (2*(D:ℝ))^k := by positivity
+  change |_-N*P*Q| ≤ _
+  rw [abs_le,pow_add]
+  obtain ⟨Kl,Ku⟩ := abs_le.mp K
+  constructor <;> nlinarith only [Kl,Ku,bias,bpos,cover,lower,past,future,sp,st]
+
+/-- The joint finite-width error is polynomial in the binary logarithm of N. -/
+theorem joint_discrepancy_log (s t a N : ℕ) :
+    |(count (fun x => HasPast s x ∧ HasFuture t x) a N:ℝ)-N*(1/2:ℝ)^s*(2/3:ℝ)^t| ≤
+      (1+2*((s:ℝ)+t))*(2*(max 1 (Nat.clog 2 N):ℕ):ℝ)^(s+t) := by
+  let D := max 1 (Nat.clog 2 N)
+  let β : ℝ := 2*(D:ℝ)
+  have dpos : 1≤D := le_max_left ..
+  have bu : 1≤β := by dsimp [β]; exact_mod_cast (show 1≤2*D by omega)
+  have hN := (Nat.le_pow_clog (by decide : 1<2) N).trans
+    (Nat.pow_le_pow_right (by decide : 0<2) (le_max_right 1 (Nat.clog 2 N)))
+  have width : (N:ℝ) ≤ 2^D := by exact_mod_cast hN
+  have ratio : (N:ℝ)*(1/2:ℝ)^D ≤ 1 := by
+    rw [one_div,inv_pow,← div_eq_mul_inv,div_le_one (by positivity)]; exact width
+  have cmp : (1/3:ℝ)^D ≤ (1/2:ℝ)^D := pow_le_pow_left₀ (by norm_num) (by norm_num) _
+  have ratio3 := (mul_le_mul_of_nonneg_left cmp (by positivity : 0≤(N:ℝ))).trans ratio
+  have one : 1≤β^(s+t) := one_le_pow₀ bu
+  have part (k : ℕ) (hk : k ≤ s + t) :
+      ∑ j ∈ Finset.range k, β^j ≤ k*β^(s+t) := by
+    calc
+      _ ≤ ∑ _j ∈ Finset.range k, β^(s+t) := Finset.sum_le_sum (fun j hj =>
+        pow_le_pow_right₀ bu (by have := Finset.mem_range.mp hj; omega))
+      _ = _ := by simp
+  have tail₁ := mul_le_mul_of_nonneg_right ratio (by positivity : 0≤(s:ℝ))
+  have tail₂ := mul_le_mul_of_nonneg_right ratio3 (by positivity : 0≤(t:ℝ))
+  have last := mul_le_mul_of_nonneg_left one (by positivity : 0≤(s:ℝ)+t)
+  refine (joint_discrepancy_cutoff D s t a N).trans ?_
+  change β^(s+t) + _ + ∑ k ∈ Finset.range s, β^k + ∑ k ∈ Finset.range t, β^k ≤ _ * β^(s+t)
+  nlinarith only [part s (by omega),part t (by omega),tail₁,tail₂,last]
+
+end Joint
+
+namespace Joint
+
+open Filter BackwardDensity
+open scoped Topology
+
+/-- The available past and future lengths are asymptotically independent,
+uniformly in the interval position, with unrestricted map labels. -/
+theorem independent_lifetimes (s t : ℕ) :
+    UniformDensity (fun x => HasPast s x ∧ HasFuture t x) ((1/2:ℝ)^s*(2/3:ℝ)^t) := by
+  intro ε he
+  have half := tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : (0:ℝ)≤1/2) (by norm_num : (1/2:ℝ)<1)
+  have third := tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : (0:ℝ)≤1/3) (by norm_num : (1/3:ℝ)<1)
+  have vanish : Tendsto (fun D : ℕ => (s:ℝ)*(1/2:ℝ)^D+t*(1/3:ℝ)^D) atTop (𝓝 0) := by
+    simpa using (half.const_mul (s:ℝ)).add (third.const_mul (t:ℝ))
+  obtain ⟨D,small⟩ := (vanish.eventually (gt_mem_nhds (show 0<ε/2 by linarith))).exists
+  let K := (2*(D:ℝ))^(s+t) + (∑ k ∈ Finset.range s, (2*(D:ℝ))^k) +
+    ∑ k ∈ Finset.range t, (2*(D:ℝ))^k
+  have divs := (tendsto_const_div_atTop_nhds_zero_nat K).eventually
+    (gt_mem_nhds (show 0<ε/2 by linarith))
+  filter_upwards [divs,eventually_ge_atTop 1] with N little hn
+  intro a
+  have pos : 0<(N:ℝ) := by exact_mod_cast (show 0<N by omega)
+  change K/(N:ℝ)<ε/2 at little
+  change (s:ℝ)*(1/2:ℝ)^D+t*(1/3:ℝ)^D < ε/2 at small
+  have first := (div_lt_iff₀ pos).mp little
+  have tail := mul_lt_mul_of_pos_left small pos
+  have b := joint_discrepancy_cutoff D s t a N
+  rw [mul_assoc (N:ℝ) ((1/2:ℝ)^s)] at b
+  have algebra (x n q : ℝ) (hn : 0<n) : x/n-q=(x-n*q)/n := by field_simp
+  rw [algebra _ _ _ pos,abs_div,abs_of_pos pos,div_lt_iff₀ pos]
+  dsimp [K] at first
+  linarith
+
+end Joint
+
+namespace Joint
+
+open Filter BackwardDensity
+
+private theorem diff_law {P Q : ℕ → Prop} {p q : ℝ} (sub : ∀ x,Q x → P x)
+    (hp : UniformDensity P p) (hq : UniformDensity Q q) :
+    UniformDensity (fun x => P x ∧ ¬ Q x) (p-q) := by
+  intro ε he
+  have e : 0<ε/2 := by positivity
+  filter_upwards [hp (ε/2) e,hq (ε/2) e,eventually_ge_atTop 1] with N ap aq hN
+  intro a
+  have eq : count (fun x => P x ∧ ¬Q x) a N + count Q a N = count P a N := by
+    classical
+    simp only [count,Finset.card_filter,← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro x _
+    have h := sub x
+    by_cases qq : Q x <;> by_cases pp : P x <;> simp_all
+  have eq' : (count (fun x => P x ∧ ¬Q x) a N:ℝ)/N + (count Q a N:ℝ)/N =
+      (count P a N:ℝ)/N := by rw [← add_div,← Nat.cast_add,eq]
+  have l := abs_lt.mp (ap a)
+  have r := abs_lt.mp (aq a)
+  apply abs_lt.mpr
+  constructor <;> linarith
+
+theorem shorten_past {s x : ℕ} (h : HasPast (s+1) x) : HasPast s x := by
+  obtain ⟨w,hw,y,_,walk⟩ := h
+  cases w with
+  | nil => simp at hw
+  | cons i w =>
+    obtain ⟨z,hz,rest⟩ := walk
+    exact ⟨w,by simpa using hw,z,hz.2.1,rest⟩
+
+theorem shorten_future (t : ℕ) {x : ℕ} (h : HasFuture (t+1) x) : HasFuture t x := by
+  induction t generalizing x with
+  | zero =>
+    obtain ⟨w,hw,y,_,walk⟩ := h
+    cases w with
+    | nil => simp at hw
+    | cons i w => obtain ⟨z,hz,_⟩ := walk; exact ⟨[],rfl,x,hz.1,rfl⟩
+  | succ t ih =>
+    obtain ⟨w,hw,y,hy,walk⟩ := h
+    cases w with
+    | nil => simp at hw
+    | cons i w =>
+      obtain ⟨z,hz,m⟩ := walk
+      obtain ⟨u,ulen,b,bp,short⟩ := ih (x:=z) ⟨w,by simpa using hw,y,hy,m⟩
+      exact ⟨i::u,by simp [ulen],b,bp,z,hz,short⟩
+
+/-- Positive integers with exactly s predecessor maps and exactly t successor
+maps have the product of the two geometric point probabilities. -/
+theorem exact_lifetimes (s t : ℕ) :
+    UniformDensity (fun x => (HasPast s x ∧ ¬HasPast (s+1) x) ∧
+      (HasFuture t x ∧ ¬HasFuture (t+1) x))
+      ((1/6:ℝ)*(1/2:ℝ)^s*(2/3:ℝ)^t) := by
+  let P (t x : ℕ) := (HasPast s x ∧ HasFuture t x) ∧ ¬ (HasPast (s+1) x ∧ HasFuture t x)
+  have law (k : ℕ) : UniformDensity (P k)
+      ((1/2:ℝ)^s*(2/3:ℝ)^k-(1/2:ℝ)^(s+1)*(2/3:ℝ)^k) :=
+    diff_law (fun _ h => ⟨shorten_past h.1,h.2⟩) (independent_lifetimes s k) (independent_lifetimes (s+1) k)
+  have sub (x : ℕ) (h : P (t+1) x) : P t x :=
+    ⟨⟨h.1.1,shorten_future t h.1.2⟩,fun d => h.2 ⟨d.1,h.1.2⟩⟩
+  have two := diff_law sub (law t) (law (t+1))
+  have mass : ((1/2:ℝ)^s*(2/3:ℝ)^t-(1/2:ℝ)^(s+1)*(2/3:ℝ)^t) -
+    ((1/2:ℝ)^s*(2/3:ℝ)^(t+1)-(1/2:ℝ)^(s+1)*(2/3:ℝ)^(t+1)) =
+    (1/6:ℝ)*(1/2:ℝ)^s*(2/3:ℝ)^t := by rw [pow_succ,pow_succ]; ring
+  rw [← mass]
+  intro ε he
+  filter_upwards [two ε he] with N h
+  intro a
+  have eq : count (fun x => P t x ∧ ¬P (t+1) x) a N =
+      count (fun x => (HasPast s x ∧ ¬HasPast (s+1) x) ∧ (HasFuture t x ∧ ¬HasFuture (t+1) x)) a N := by
+    classical
+    unfold count; congr 1; ext x
+    simp only [Finset.mem_filter,P]
+    apply and_congr_right
+    intro _
+    tauto
+  simpa only [← eq] using h a
+
+end Joint
+
+namespace Joint
+
+open Filter BackwardDensity
+
+private def cell (s t x : ℕ) : Prop :=
+  (HasPast s x ∧ ¬HasPast (s+1) x) ∧ (HasFuture t x ∧ ¬HasFuture (t+1) x)
+
+private theorem past_le {s t x : ℕ} (le : s≤t) (h : HasPast t x) : HasPast s x := by
+  induction le with
+  | refl => exact h
+  | step _ ih => exact ih (shorten_past h)
+
+private theorem union_law {P Q : ℕ → Prop} {p q : ℝ} (dis : ∀ x,P x → Q x → False)
+    (hp : UniformDensity P p) (hq : UniformDensity Q q) :
+    UniformDensity (fun x => P x ∨ Q x) (p+q) := by
+  intro ε he
+  have e : 0<ε/2 := by positivity
+  filter_upwards [hp (ε/2) e,hq (ε/2) e] with N h l
+  intro a
+  have eq : count (fun x => P x ∨ Q x) a N = count P a N + count Q a N := by
+    classical
+    simp only [count,Finset.card_filter,← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro x _
+    have d := dis x
+    by_cases pp : P x <;> by_cases qq : Q x <;> simp_all
+  rw [eq,Nat.cast_add,add_div]
+  have v := abs_lt.mp (h a)
+  have w := abs_lt.mp (l a)
+  apply abs_lt.mpr
+  constructor <;> linarith
+
+private theorem stripe (k l : ℕ) :
+    UniformDensity (fun x => ∃ s<l, cell s (k-s) x)
+      (∑ s ∈ Finset.range l, (1/6:ℝ)*(1/2:ℝ)^s*(2/3:ℝ)^(k-s)) := by
+  induction l with
+  | zero =>
+    simp [UniformDensity,count]
+    exact fun ε he => ⟨0,fun _ _ => he⟩
+  | succ l ih =>
+    have dis (x : ℕ) (h : ∃ s<l,cell s (k-s) x) (h' : cell l (k-l) x) : False := by
+      obtain ⟨s,lt,c⟩ := h
+      exact c.1.2 (past_le (by omega : s+1≤l) h'.1.1)
+    have law := union_law dis ih (exact_lifetimes l (k-l))
+    rw [Finset.sum_range_succ]
+    convert law using 2
+    rename_i x
+    constructor
+    · rintro ⟨s,sl,sc⟩
+      by_cases he : s=l
+      · exact Or.inr (he ▸ sc)
+      · exact Or.inl ⟨s,by omega,sc⟩
+    · rintro (⟨s,sl,sc⟩|h)
+      · exact ⟨s,by omega,sc⟩
+      · exact ⟨l,by omega,h⟩
+
+private theorem diagonal_mass (k : ℕ) :
+    (∑ s ∈ Finset.range (k+1), (1/6:ℝ)*(1/2:ℝ)^s*(2/3:ℝ)^(k-s)) =
+    (2/3:ℝ)^(k+1)-(1/2:ℝ)^(k+1) := by
+  induction k with
+  | zero => norm_num
+  | succ k ih =>
+    rw [Finset.sum_range_succ']
+    simp only [Nat.add_sub_add_right,pow_zero,mul_one,Nat.sub_zero]
+    have move (s : ℕ) : (1/6:ℝ)*(1/2:ℝ)^(s+1)*(2/3:ℝ)^(k-s) =
+      (1/2:ℝ)*((1/6:ℝ)*(1/2:ℝ)^s*(2/3:ℝ)^(k-s)) := by rw [pow_succ]; ring
+    simp_rw [move,← Finset.mul_sum,ih]
+    rw [pow_succ (2/3:ℝ) (k+1),pow_succ (1/2:ℝ) (k+1)]
+    ring
+
+/-- The maximal finite chain containing x has m states when its maximal past and
+future lengths s and t satisfy m = s+t+1. -/
+def FiniteExtent (m x : ℕ) : Prop :=
+  ∃ s t : ℕ, s+t+1=m ∧ (HasPast s x ∧ ¬HasPast (s+1) x) ∧
+      (HasFuture t x ∧ ¬HasFuture (t+1) x)
+
+/-- Exact limiting fraction of starts lying in a finite chain of m states. -/
+theorem component_size_density (m : ℕ) (hm : 0 < m) :
+    UniformDensity (FiniteExtent m) ((2/3:ℝ)^m-(1/2:ℝ)^m) := by
+  obtain ⟨k,rfl⟩ := Nat.exists_eq_succ_of_ne_zero hm.ne'
+  rw [← diagonal_mass]
+  convert stripe k (k+1) using 2
+  rename_i x
+  constructor
+  · rintro ⟨s,t,e,p,f⟩
+    have d : k-s=t := by omega
+    exact ⟨s,by omega,p,by simpa only [d] using f⟩
+  · rintro ⟨s,le,h⟩
+    exact ⟨s,k-s,by omega,h⟩
+
+end Joint
+
+namespace Joint
+
+open Filter BackwardDensity
+open scoped Topology
+
+private theorem last_time {P : ℕ → Prop} (start : P 0) {K : ℕ} (stop : ¬P K) :
+    ∃ k, P k ∧ ¬P (k+1) := by
+  by_contra! h
+  apply stop
+  induction K with
+  | zero => exact start
+  | succ k ih => exact h _ (ih fun hk => stop (h _ hk))
+
+/-- The set of integers lying in some finite component has density one,
+uniformly over the shift of the counting interval. -/
+theorem finite_components_density_one : UniformDensity (fun x => ∃ m, FiniteExtent m x) 1 := by
+  intro ε he
+  have vanish : Tendsto (fun k : ℕ => (1/2:ℝ)^k + (2/3:ℝ)^k) atTop (𝓝 0) := by
+    simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : (0:ℝ)≤1/2)
+      (by norm_num : (1/2:ℝ)<1)).add (tendsto_pow_atTop_nhds_zero_of_lt_one
+      (by norm_num : (0:ℝ)≤2/3) (by norm_num : (2/3:ℝ)<1))
+  obtain ⟨K,small⟩ := (vanish.eventually (gt_mem_nhds (show 0<ε/3 by linarith))).exists
+  change (1/2:ℝ)^K+(2/3:ℝ)^K < ε/3 at small
+  have hp := eventually_atTop.mpr (uniform_backward_density K (show 0<ε/3 by linarith))
+  filter_upwards [hp,whole_map_lifetime_law (show 0<ε/3 by linarith),
+    eventually_ge_atTop 1] with N hp hf hN
+  intro a
+  have pos : 0<(N:ℝ) := by exact_mod_cast (show 0<N by omega)
+  let P := fun x => ∃ m, FiniteExtent m x
+  have cover (x : ℕ) (hx : 0<x) : P x ∨ HasPast K x ∨ HasFuture K x := by
+    by_cases p : HasPast K x
+    · exact Or.inr (Or.inl p)
+    by_cases f : HasFuture K x
+    · exact Or.inr (Or.inr f)
+    obtain ⟨s,hs⟩ := last_time (P:=fun k => HasPast k x) ⟨[],rfl,x,hx,rfl⟩ p
+    obtain ⟨t,ht⟩ := last_time (P:=fun k => HasFuture k x) ⟨[],rfl,x,hx,rfl⟩ f
+    exact Or.inl ⟨s+t+1,s,t,rfl,hs,ht⟩
+  have occupy : N ≤ count P a N + count (HasPast K) a N + count (HasFuture K) a N := by
+    classical
+    calc
+      N = ∑ _x ∈ Finset.Ioc a (a+N), 1 := by simp
+      _ ≤ _ := by
+        simp only [count,Finset.card_filter,← Finset.sum_add_distrib]
+        apply Finset.sum_le_sum
+        intro x mem
+        have good := cover x (by have := (Finset.mem_Ioc.mp mem).1; omega)
+        by_cases p : P x <;> by_cases f : HasPast K x <;> by_cases g : HasFuture K x <;> simp_all
+  have upper : count P a N ≤ N := by
+    classical
+    exact (Finset.card_filter_le ..).trans_eq (by simp)
+  have p := (abs_lt.mp (hp a)).2
+  have f := (abs_lt.mp (hf a K)).2
+  rw [← future_count] at f
+  have lower := div_le_div_of_nonneg_right (Nat.cast_le.mpr occupy : (N:ℝ)≤_) pos.le
+  push_cast at lower
+  rw [add_div,add_div,div_self pos.ne'] at lower
+  change |(count P a N:ℝ)/N-1|<ε
+  have top : (count P a N:ℝ)/N ≤ 1 := (div_le_one pos).mpr (by exact_mod_cast upper)
+  apply abs_lt.mpr
+  constructor <;> linarith
+
+end Joint
+
 end OMA.TernaryChain
 open OMA.TernaryChain in
 theorem OMA.solution : OMA.R_oeis_a309791_R1_H2_R1.H1 := by
