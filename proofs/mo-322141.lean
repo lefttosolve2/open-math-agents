@@ -17,16 +17,14 @@ theorem OMA.solution : type_of% @OMA.S_mo_322141.main := by
   have he : ‖e‖ = 1 := by simp [e]
   refine ⟨?_, ?_⟩
   · intro hconv
-    have h1 : e ∈ {x : Space n | normSquare n x = 1} := by simp [hN, he]
-    have h2 : -e ∈ {x : Space n | normSquare n x = 1} := by simp [hN, he]
-    have h3 := hconv h1 h2 (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num : (0 : ℝ) ≤ 1 / 2)
-      (by norm_num)
+    have h3 := hconv (x := e) (by simp [hN, he]) (y := -e) (by simp [hN, he])
+      (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num)
     have h4 : (1 / 2 : ℝ) • e + (1 / 2 : ℝ) • -e = 0 := by rw [smul_neg]; abel
     rw [h4] at h3
     simp [hN] at h3
   · rw [hS]
-    have hne : (Metric.sphere (0 : Space n) 1).Nonempty := ⟨e, by simp [he]⟩
-    obtain ⟨x, hx, hmax⟩ := (isCompact_sphere (0 : Space n) 1).exists_isMaxOn hne
+    obtain ⟨x, hx, hmax⟩ := (isCompact_sphere (0 : Space n) 1).exists_isMaxOn
+      ⟨e, by simp [he]⟩
       hqc.continuous.continuousOn
     have hxn : ‖x‖ = 1 := by simpa using hx
     refine ⟨x, hx, ⟨⟨x, hx, rfl⟩, ?_⟩, ⟨⟨x, ⟨hx, ?_⟩, rfl⟩, ?_⟩⟩
@@ -41,7 +39,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_322141.main := by
       have hN' : HasStrictFDerivAt (normSquare n) (2 • innerSL ℝ x) x := by
         rw [hN]; exact hasStrictFDerivAt_norm_sq x
       obtain ⟨a, b, hab, h⟩ := hextr.exists_multipliers_of_hasStrictFDerivAt_1d hN' hq'
-      have hfN : fderiv ℝ (normSquare n) x = 2 • innerSL ℝ x := hN'.hasFDerivAt.fderiv
       have hb : b ≠ 0 := by
         rintro rfl
         have ha : a ≠ 0 := by
@@ -53,7 +50,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_322141.main := by
         norm_num at this
         exact ha this
       refine ⟨-a / b, ?_⟩
-      rw [hfN]
+      rw [hN'.hasFDerivAt.fderiv]
       ext v
       have := congrArg (fun L : StrongDual ℝ (Space n) => L v) h
       simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply,

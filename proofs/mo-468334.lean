@@ -18,28 +18,22 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_468334.main) := by
   let C := ULift (SingleObj M)
   letI : Category C := uliftCategory _
   let F := toKaroubi C
-  have hF : F.IsEquivalence := h C (Karoubi C) F
+  letI : F.IsEquivalence := h C (Karoubi C) F
     (by
       intro X _ φ ψ
       let e := (fullyFaithfulToKaroubi C).whiskeringRight X
-      exact ⟨fun _ _ h => e.map_injective h,
+      exact ⟨fun _ _ => e.map_injective,
         fun β => ⟨e.preimageIso β, Iso.ext (e.map_preimage β.hom).symm⟩⟩)
     (by
       intro X _ φ ψ
       let e := whiskeringLeftObjToKaroubiFullyFaithful (C := C) (D := X)
-      exact ⟨fun _ _ h => e.map_injective h,
+      exact ⟨fun _ _ => e.map_injective,
         fun β => ⟨e.preimageIso β, Iso.ext (e.map_preimage β.hom).symm⟩⟩)
-  letI := hF
-  let Z : Karoubi C := ⟨⟨SingleObj.star _⟩, (0 : M), by
-    change (0 : M) * 0 = 0
-    exact zero_mul _⟩
+  let Z : Karoubi C := ⟨⟨SingleObj.star _⟩, (0 : M), zero_mul (0 : M)⟩
   let e := F.objObjPreimageIso Z
-  have hz : ULift.down (α := ℕ) e.hom.f = 0 := by
-    have hc := congrArg (fun f : M => f.down) e.hom.comm
-    change ((0 : ℕ) * ULift.down e.hom.f) * 1 = ULift.down e.hom.f at hc
-    simpa using hc.symm
-  have hc := congrArg (fun f : M => f.down)
-    (congrArg Karoubi.Hom.f e.hom_inv_id)
-  change ULift.down (α := ℕ) e.inv.f * ULift.down e.hom.f = 1 at hc
-  rw [hz, mul_zero] at hc
-  exact zero_ne_one hc
+  have hc := congrArg (fun f : M => f.down) e.hom.comm
+  have hi := congrArg (fun f : M => f.down) (congrArg Karoubi.Hom.f e.hom_inv_id)
+  change (0 : ℕ) * ULift.down e.hom.f * 1 = _ at hc
+  change _ * ULift.down e.hom.f = (1 : ℕ) at hi
+  simp at hc
+  simp [← hc] at hi
