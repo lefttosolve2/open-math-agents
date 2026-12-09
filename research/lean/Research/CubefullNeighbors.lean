@@ -1,4 +1,4 @@
-import Mathlib
+import Research.CubefullFactorization
 /-!
 # A certified lower bound for consecutive cubefull integers
 
@@ -10,10 +10,6 @@ neighbor. The kernel checks the labels on all generating products in range.
 
 namespace CubeCheck
 open Finset
-
-/-- Every prime factor occurs to at least the third power. This specializes
-the formal-conjectures definition of Nat.Full at three. -/
-def Cubefull (n : ℕ) : Prop := ∀ p ∈ n.primeFactors, p^3 ∣ n
 
 private def scan (fits pred : ℕ → Bool) : ℕ → ℕ → Bool
   | 0, lo => !fits lo || pred lo
@@ -100,48 +96,6 @@ private def color (x : ℕ) : Bool :=
   let b2 := Nat.testBit 0x1185b38401a00a364a49c0880493561bf141da88b1034d06cc120542f3b98e30884085010ca1c2e3044f0825da4c0179f02f40190b266a0408f34c48ba587a851830806c455023f96251e498876f11436509b402f3833f61302ea57aa9f29312989ac044c3281dc0e6d19e94200381046b60a99f629704910100aa08e2a7131b00c248d9b41660a1182620a76e43808a470874a21486a42204a1687a30a15830132430380673c6e620011cbbc900aa28a1ae7a16684711f44680069c2a90262dacac89570a200b475cc041b440253660fd6a6710d142c0ed2a6c2180c9d24d20284639010e8410048402b0a8a380599538f10448b8a0307c230c50d2b097d39ba714225410f8be887390a4fc854c942a96008345108c19149b0e4946308048b013a4b038480d00264b0f04f83cea28b175e083da2712d64749021206161c7342020912e41e0a0f3160c7420852788005ec6512935b0d1b823d0da20d40249490894fb480301a58037a601399f2b4a3a84ca5008b40e32d91a3740e901c0a62c1c983378ee08e4128f167314b0818a817364002488180654c86608185f84619e4b0410a0eee032d8d5e4650f01f2fd078013418d043e1e1202e4e642c81a0541a4005f1a4b4a9082d0a1980a30dda391b6d94900c89ea51f49742c078095d8d8e4600ca0a81012d3840f155a8bd44144089d05160006899300d4134c845bd8201cb2a1030648c52f41b0838733542c601f1b208dd5406cc2f4a00a41488faa880902131ac88917134614102c11c0be0c09512420dbd8c0804484022bdb30002904242eaccd1889044ac62158a892fa11aaa1f4ad1444ad4f69070ee00e120502f00b05500c8199289cc103020d987c380b9c4eb3dcc33d58c40212881a885a11b28027a92a50308e6b3dba9fc76ed0c22f2f5baf5349412d9a929034764426212090f8dee880702a02c705c66fa6405dbd1701908505064b5182f03912c951008586a1d5242986040c1e7288edfa840020c1d119dc50657ac519d08b82013a26532ff10634100501a3602b370e24422aacc2804898a34c7409e039ae41a4121a9714902237a19beb187072be3b035862ed1ad418430a9082ce7112248e86f56c651242d46c765ce94a10a42a11914a64997ab1088a1d80dc84d488045d50bc3baa1089d93386015c3e6046242cc5d0181c4149e29adfa2842219529da03424b4066800286000325140a08820622cba4f9a00c5308b6f9202c364a48ca204c2fd4679714706c74a2374414424c5cd307883d4ff50650021967a040e0c8c0b114024bc49401417da344aa28e92813c670a26ca508830a2c6256be62f7381e1c0b1264709097c18d846074f60c55e458c07522893e9e25312599ab1c3060b0915c02848b40d08ec2465271794c8822127c505150fc2f8dd13ce99c088d1d0e6327916ae220c2f102837e01590a4247f41540b03238a49a834e25b9208249454cf1013400b52b92054066115330c403842a1dd4c0545f8ebca5d0a5b9755082bcf88a6d025507f28e6df00c0ec4003947a2a4c370029512c0c20c6448a4131a97e01c9017d6f0853ccc828aca4008792e9100561a08200141433f6f89004895c147a670c12194c96acb43a1114819e8818393543087b124a0139e280523e03c0c09a04360008a62c3cb1411b02d5b098c0ac812d5843be82ac11fb257a442891a3060298616582ac24000c81150136b80e2d8522815649ca4364a0c820d4133030a98700241c0c60c424d48650380620a550cfe0001a42a798c114092e9088c43481b11005788ca100509558ab01d2413869e2ca54693196924a739d009181446392e5ced14020122912c2d482c543700835408647a403461a20a95091a6892a39cae0b0a055382656c4cc46709654ab924d21619d8e2e18a46e31a22881c2ca395bdd0b0994980d41054515441619121a0242394aa1920008a08a0210c6022c16e70d50a126a8822ca883162858c4402852993c891b21b309d01aece64406cbb411b0052dc40c01200a232af1063b81383252331011c40a3965240d802150099b41057639e430a90c75bc2ca28a3216cd20191152c24264c491f30e4e0410aa04cdb74208484542b7d69f0cb066a8896082683cc31402859309c4bea5458a9f098c973d6ca12240808d01463d14e220200bc4a3e1bd073968a1ba95201e0190c0348ba80296646188360223004b304300b5b3092848b0ae581ff29f3e62a88a413c223d4b5489a18da4a9335b15a12218fa139989b059803a03150019d6cd7544906cbfdde02b69ac0a074901c7c51d167e66644a2b83119c74090306c989de9016923402814084b11680dc12e5c9e8a20a4437b4c0430570668750c6d44a43ec510c20e0eae229ef9b4e061266220cb26c702817daf486d043260539658c483095a1d85a082fe91024c9c110c7f0028111116c4262c08ee08700093775909e02e1501ab87481444a4803619493018151290d950209fc9d8e6c40f0eb9c9821835244108b65285222f64061e990129802461008fa12001a68e9345422e608880e2ebc2d3d090c3269c519d75c23def716851162244a1b01ca10d0501a0cf2648004a90b659486c262090c0a00e910257309e518104049a2150b0e051dc0682bf15100162c4d45b021d305044b148d81af7c8d5f813fc62b9616113480a46a2b5846b1b0142b450020918c6fd0c22d64eeb058c7d4c0 (((868486048532546628 * x + 1452141792998233462) % 2305843009213693951) % 15514)
   xor (xor b0 b1) b2
 
--- Source: https://github.com/lefttosolve2/open-math-agents/blob/305ce9bb707b48e7fa50bd6cc6c8a2fefbacba94/reductions/Erdos366.erdos_366.variants.weaker.R2.lean#L22-L60 (via LTS Wiki)
-private theorem cube_full_factors {n : ℕ} (hn : 0 < n) (hf : Cubefull n) :
-    ∃ a b c : ℕ, 0 < a ∧ 0 < b ∧ 0 < c ∧ n = a^3*b^4*c^5 := by
-  let e := n.factorization
-  let A (p : ℕ) := p ^ (e p / 3 - if e p % 3 = 0 then 0 else 1)
-  let B (p : ℕ) := if e p % 3 = 1 then p else 1
-  let C (p : ℕ) := if e p % 3 = 2 then p else 1
-  let P := n.primeFactors
-  have hp (p : ℕ) (h : p ∈ P) := (Nat.mem_primeFactors.mp h).1
-  have hpos (p : ℕ) (h : p ∈ P) := (hp p h).pos
-  have hA : 0 < ∏ p ∈ P, A p := Finset.prod_pos (fun p h => pow_pos (hpos p h) _)
-  have hB : 0 < ∏ p ∈ P, B p := Finset.prod_pos (fun p h => by dsimp [B]; split; exact hpos p h; decide)
-  have hC : 0 < ∏ p ∈ P, C p := Finset.prod_pos (fun p h => by dsimp [C]; split; exact hpos p h; decide)
-  refine ⟨∏ p ∈ P,A p,∏ p ∈ P,B p,∏ p ∈ P,C p,hA,hB,hC,?_⟩
-  rw [← prod_pow,← prod_pow,← prod_pow,← prod_mul_distrib,← prod_mul_distrib]
-  conv_lhs => rw [← Nat.prod_factorization_pow_eq_self hn.ne']
-  change (∏ p ∈ P,p ^ e p) = _
-  apply prod_congr rfl
-  intro p hpP
-  have he : 3 ≤ e p := ((hp p hpP).pow_dvd_iff_le_factorization hn.ne').mp (hf p hpP)
-  have hnorm (j : ℕ) (hj : j < 3) (h : e p % 3 = j) :
-      e p = (e p/3 - if j=0 then 0 else 1)*3 +
-        (if j=1 then 4 else 0) + (if j=2 then 5 else 0) := by
-    interval_cases j <;> simp_all <;> omega
-  have hmod : e p % 3 < 3 := Nat.mod_lt _ (by norm_num)
-  by_cases hz : e p % 3 = 0
-  · have h : (e p/3)*3 = e p := by omega
-    simp [A,B,C,hz,← pow_mul,h]
-  by_cases ho : e p % 3 = 1
-  · simp [A,B,C,ho,← pow_mul,← pow_add]
-    congr 1
-    have h := hnorm _ (by norm_num) ho
-    simp at h
-    omega
-  have ht : e p % 3 = 2 := by omega
-  simp [A,B,C,ht,← pow_mul,← pow_add]
-  congr 1
-  have h := hnorm _ (by norm_num) ht
-  simp at h
-  omega
-
-
 private def rowBlock (depth first : ℕ) : Bool :=
   scan (fun _ => true) (checkC color) depth first
 
@@ -197,7 +151,7 @@ private theorem checked_row (c : ℕ) (pos : 0 < c) (hi : c ≤ 251) : checkC co
 theorem no_pair_le_trillion {n : ℕ} (hn : 0 < n) (hle : n ≤ 1000000000000)
     (f : Cubefull n) (g : Cubefull (n+1)) : False := by
   have table {v : ℕ} (pos : 0 < v) (le : v ≤ limit) (full : Cubefull v) : mark color v = true := by
-    obtain ⟨a,b,c,ha,hb,hc,rfl⟩ := cube_full_factors pos full
+    obtain ⟨a,b,c,ha,hb,hc,rfl⟩ := exists_power_product pos full
     rw [Nat.mul_assoc] at le ⊢
     exact from_checks color checked_row ha hb hc le
   apply incompatible color n
