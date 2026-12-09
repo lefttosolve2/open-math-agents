@@ -1,0 +1,11 @@
+import OMAStatements.S_mo_372469
+-- Credit: @longvvy
+
+theorem OMA.solution : type_of% @OMA.S_mo_372469.main := by
+  intro E _ _ v hv
+  have hn : ‖v‖ ≠ 0 := norm_ne_zero_iff.2 hv
+  have hnn : ‖v‖ * ‖v‖ ≠ 0 := mul_ne_zero hn hn
+  constructor
+  · rw [real_inner_self_eq_norm_mul_norm, div_self hnn, Real.arccos_one]
+  · rw [inner_neg_right, real_inner_self_eq_norm_mul_norm, norm_neg, neg_div, div_self hnn,
+      Real.arccos_neg_one]
