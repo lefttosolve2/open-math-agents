@@ -1,65 +1,66 @@
 import OMAStatements.S_mo_162186
-import Mathlib
-open RegularExpression in
-theorem OMA.clauseNodes : ∀ (n : ℕ) (c : Fin n → Bool),
-    OMA.S_mo_162186.regexNodes (OMA.S_mo_162186.clauseRegex c) ≤ 4 * n + 1 := by
+import Mathlib.Tactic.Linarith
+
+namespace OMA.P162186
+
+open RegularExpression OMA.S_mo_162186
+
+theorem clauseNodes : ∀ (n : ℕ) (c : Fin n → Bool),
+    regexNodes (clauseRegex c) ≤ 4 * n + 1 := by
   intro n
   induction n with
-  | zero => intro c; simp [OMA.S_mo_162186.clauseRegex, ← one_def, OMA.S_mo_162186.regexNodes]
+  | zero => intro c; simp [clauseRegex, ← one_def, regexNodes]
   | succ n ih =>
     intro c
-    have hs : OMA.S_mo_162186.regexNodes (OMA.S_mo_162186.symbolRegex (c 0)) ≤ 3 := by
-      unfold OMA.S_mo_162186.symbolRegex
-      split_ifs <;> simp [← plus_def, OMA.S_mo_162186.regexNodes]
+    have hs : regexNodes (symbolRegex (c 0)) ≤ 3 := by
+      unfold symbolRegex
+      split_ifs <;> simp [regexNodes]
     have := ih (fun i : Fin n => c i.succ)
-    simp only [OMA.S_mo_162186.clauseRegex, ← comp_def, OMA.S_mo_162186.regexNodes]
+    simp only [clauseRegex, ← comp_def, regexNodes]
     omega
 
-open RegularExpression in
-theorem OMA.dnfNodes {n : ℕ} : ∀ (cs : List (Fin n → Bool)),
-    OMA.S_mo_162186.regexNodes (OMA.S_mo_162186.dnfRegex cs) ≤ cs.length * (4 * n + 2) + 1 := by
+theorem dnfNodes {n : ℕ} : ∀ (cs : List (Fin n → Bool)),
+    regexNodes (dnfRegex cs) ≤ cs.length * (4 * n + 2) + 1 := by
   intro cs
   induction cs with
-  | nil => simp [OMA.S_mo_162186.dnfRegex, ← zero_def, OMA.S_mo_162186.regexNodes]
+  | nil => simp [dnfRegex, ← zero_def, regexNodes]
   | cons c cs ih =>
-    have := OMA.clauseNodes n c
-    simp only [OMA.S_mo_162186.dnfRegex, ← plus_def, OMA.S_mo_162186.regexNodes,
+    have := clauseNodes n c
+    simp only [dnfRegex, ← plus_def, regexNodes,
       List.length_cons]
     nlinarith
 
-open RegularExpression in
-theorem OMA.symLang (b : Bool) (u : List Bool) :
-    u ∈ (OMA.S_mo_162186.symbolRegex b).matches' ↔ ∃ x : Bool, u = [x] ∧ (b = true → x = true) := by
+theorem symLang (b : Bool) (u : List Bool) :
+    u ∈ (symbolRegex b).matches' ↔ ∃ x : Bool, u = [x] ∧ (b = true → x = true) := by
   have hs : ∀ a : Bool, u ∈ (char a : RegularExpression Bool).matches' ↔ u = [a] := fun a => by
     rw [matches'_char]; exact Iff.rfl
   cases b
-  · simp only [OMA.S_mo_162186.symbolRegex, Bool.false_eq_true, ↓reduceIte, matches'_add,
+  · simp only [symbolRegex, Bool.false_eq_true, ↓reduceIte, matches'_add,
       Language.mem_add, hs]
     constructor
     · rintro (h | h)
       · exact ⟨false, h, by simp⟩
       · exact ⟨true, h, by simp⟩
     · rintro ⟨x, rfl, -⟩; cases x <;> simp
-  · simp only [OMA.S_mo_162186.symbolRegex, ↓reduceIte, hs]
+  · simp only [symbolRegex, ↓reduceIte, hs]
     constructor
     · intro h; exact ⟨true, h, fun _ => rfl⟩
     · rintro ⟨x, rfl, hx⟩; simp_all
 
-open RegularExpression in
-theorem OMA.clauseLang : ∀ (n : ℕ) (c : Fin n → Bool) (w : List Bool),
-    w ∈ (OMA.S_mo_162186.clauseRegex c).matches' ↔
+theorem clauseLang : ∀ (n : ℕ) (c : Fin n → Bool) (w : List Bool),
+    w ∈ (clauseRegex c).matches' ↔
       ∃ a : Fin n → Bool, w = List.ofFn a ∧ ∀ i, c i = true → a i = true := by
   intro n
   induction n with
   | zero =>
     intro c w
-    simp only [OMA.S_mo_162186.clauseRegex, matches'_epsilon, Language.mem_one]
+    simp only [clauseRegex, matches'_epsilon, Language.mem_one]
     constructor
     · rintro rfl; exact ⟨Fin.elim0, by simp, fun i => i.elim0⟩
     · rintro ⟨a, rfl, -⟩; simp
   | succ n ih =>
     intro c w
-    simp only [OMA.S_mo_162186.clauseRegex, matches'_mul, Language.mem_mul, OMA.symLang, ih]
+    simp only [clauseRegex, matches'_mul, Language.mem_mul, symLang, ih]
     constructor
     · rintro ⟨u, ⟨x, rfl, hx⟩, v, ⟨a, rfl, ha⟩, rfl⟩
       refine ⟨Fin.cons x a, by simp [List.ofFn_succ], fun i hi => ?_⟩
@@ -71,34 +72,28 @@ theorem OMA.clauseLang : ∀ (n : ℕ) (c : Fin n → Bool) (w : List Bool),
         ⟨fun i => a i.succ, rfl, fun i hi => ha i.succ hi⟩, ?_⟩
       simp [List.ofFn_succ]
 
-open RegularExpression in
-theorem OMA.dnfLang {n : ℕ} : ∀ (cs : List (Fin n → Bool)) (w : List Bool),
-    w ∈ (OMA.S_mo_162186.dnfRegex cs).matches' ↔
+theorem dnfLang {n : ℕ} : ∀ (cs : List (Fin n → Bool)) (w : List Bool),
+    w ∈ (dnfRegex cs).matches' ↔
       ∃ a : Fin n → Bool, w = List.ofFn a ∧ ∃ c ∈ cs, ∀ i, c i = true → a i = true := by
   intro cs
   induction cs with
   | nil =>
     intro w
-    simp [OMA.S_mo_162186.dnfRegex, matches'_zero, Language.notMem_zero]
+    simp [dnfRegex, matches'_zero, Language.notMem_zero]
   | cons c cs ih =>
     intro w
-    simp only [OMA.S_mo_162186.dnfRegex, matches'_add, Language.mem_add, OMA.clauseLang, ih,
-      List.mem_cons]
-    constructor
-    · rintro (⟨a, rfl, ha⟩ | ⟨a, rfl, c', hc', ha⟩)
-      · exact ⟨a, rfl, c, Or.inl rfl, ha⟩
-      · exact ⟨a, rfl, c', Or.inr hc', ha⟩
-    · rintro ⟨a, rfl, c', (rfl | hc'), ha⟩
-      · exact Or.inl ⟨a, rfl, ha⟩
-      · exact Or.inr ⟨a, rfl, c', hc', ha⟩
+    simp only [dnfRegex, matches'_add, Language.mem_add, clauseLang, ih, List.mem_cons,
+      exists_eq_or_imp, and_or_left, exists_or]
 
+end OMA.P162186
+
+open OMA.P162186 in
 theorem OMA.solution : type_of% @OMA.S_mo_162186.main := by
   intro n clauses
-  refine ⟨OMA.dnfNodes clauses, fun word => ?_⟩
-  rw [OMA.dnfLang]
+  refine ⟨dnfNodes clauses, fun word => ?_⟩
+  rw [dnfLang]
   constructor
   · rintro ⟨a, rfl, h⟩
-    refine ⟨a, ⟨rfl, h⟩, fun a' ha' => ?_⟩
-    exact List.ofFn_injective ha'.1.symm
-  · rintro ⟨a, ⟨h1, h2⟩, -⟩
-    exact ⟨a, h1, h2⟩
+    exact ⟨a, ⟨rfl, h⟩, fun _ ha => List.ofFn_injective ha.1.symm⟩
+  · rintro ⟨a, ⟨h₁, h₂⟩, -⟩
+    exact ⟨a, h₁, h₂⟩
