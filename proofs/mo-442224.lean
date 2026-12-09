@@ -1,155 +1,315 @@
 import OMAStatements.S_mo_442224
+import Mathlib
+
+/- Combined proof assembled from the merged child components. Credits to the original authors. -/
+
+namespace OMA.R_mo_442224_R1
+
+open OMA.S_mo_442224
+open Set
+
+/-- Component 1 of the original conjunction. -/
+def H1 : Prop :=
+  (∀ (a b : ℝ) (f p q : ℝ → ℝ), 0<a → 0<b → f 0=0 → f a=b → regular a f p → (∀ t ∈ Icc 0 a, 0≤f t) → (∀ t ∈ Ioo 0 a, HasDerivAt p (q t) t ∧ 0≤q t) → 2*(∫ t in (0:ℝ)..a, f t * Real.sqrt (1+(p t)^2)) ≤ b * Real.sqrt (a^2+b^2))
+
+/-- Component 2 of the original conjunction. -/
+def H2 : Prop :=
+  (∀ (a : ℝ) (x y v w : ℝ → ℝ), 0<a → x 0=0 → y 0=0 → regular a x v → regular a y w → (∀ t ∈ Ioo 0 a, 0<x t ∧ 0≤y t ∧ 0≤v t ∧ y t*v t ≤ x t*w t) → 2*(∫ t in (0:ℝ)..a, y t * Real.sqrt ((v t)^2+(w t)^2)) ≤ y a * Real.sqrt ((x a)^2+(y a)^2))
+
+theorem main : H1 → H2 → type_of% @OMA.S_mo_442224.main := by
+  intro h1 h2
+  exact ⟨h1, h2⟩
+
+end OMA.R_mo_442224_R1
+
 
 /-!
-Pólya's cone-area inequality and a two-function generalization.
-Problem source: Sergei, https://mathoverflow.net/questions/442224 (CC BY-SA 4.0),
-citing problem 230 of the 1957 Otto Dunkel Memorial Problem Book.
-Formal statement credit: @connoranderson. Independent proof: @grp06.
+# Pólya's graph cone-area inequality (MO 442224, H1)
+
+We prove `OMA.R_mo_442224_R1.H1`: for `a, b > 0` and a regular convex nonnegative function `f` on
+`[0, a]` with `f 0 = 0`, `f a = b`, derivative `p` on `(0, a)` satisfying `p' = q ≥ 0`,
+`2 * ∫ t in 0..a, f t * √(1 + (p t)^2) ≤ b * √(a^2 + b^2)`.
+
+First, `t ↦ t * p t - f t` vanishes at `0`, is continuous on `[0, a]`, and has derivative
+`t * q t ≥ 0` on `(0, a)`, so `f t ≤ t * p t` for all `t ∈ (0, a)`.
+Then `H t = f t * √(t^2 + (f t)^2) - 2 * ∫ s in 0..t, f s * √(1 + (p s)^2)` vanishes at `0`, is
+continuous on `[0, a]`, and has nonnegative derivative on `(0, a)` via the algebraic factorization
+`(t * p t - f t) * (p t * t^3 + 3 * t^2 * f t + 4 * (f t)^3) ≥ 0`.
+Monotonicity on `[0, a]` yields `0 = H 0 ≤ H a`.
 -/
 
-open Set MeasureTheory
-open scoped Topology
+open OMA.S_mo_442224 Set
 
-private theorem cone_pointwise (x y v w : ℝ)
-    (hx : 0 < x) (hy : 0 ≤ y) (hv : 0 ≤ v) (ht : y * v ≤ x * w) :
-    2 * (y * Real.sqrt (v^2 + w^2)) ≤
-      w * Real.sqrt (x^2 + y^2) + y * ((x*v + y*w) / Real.sqrt (x^2 + y^2)) := by
-  let r := Real.sqrt (x^2 + y^2)
-  let s := Real.sqrt (v^2 + w^2)
-  let A := x*v + y*w
-  let T := x*w - y*v
-  have hr : 0 < r := Real.sqrt_pos.2 (add_pos_of_pos_of_nonneg (sq_pos_of_pos hx) (sq_nonneg y))
-  have hr2 : r^2 = x^2 + y^2 := Real.sq_sqrt (by positivity)
-  have hs2 : s^2 = v^2 + w^2 := Real.sq_sqrt (by positivity)
-  have hw : 0 ≤ w := nonneg_of_mul_nonneg_right
-    ((mul_nonneg hy hv).trans ht) hx
-  have hA : 0 ≤ A := add_nonneg (mul_nonneg hx.le hv) (mul_nonneg hy hw)
-  have hT : 0 ≤ T := sub_nonneg.mpr ht
-  have hdot : x*A - y*T = (x^2 + y^2)*v := by dsimp [A, T]; ring
-  have hsum : A^2 + T^2 = (x^2 + y^2)*(v^2 + w^2) := by
-    dsimp [A, T]
-    ring
-  have hdiff : 0 ≤ x*A - y*T := by rw [hdot]; positivity
-  have hsq :
-      (2*y*A + x*T)^2 - (2*y*(r*s))^2 = x^2*T^2 + 4*y*T*(x*A - y*T) := by
-    calc
-      _ = (2*y*A + x*T)^2 - (2*y)^2*(r^2*s^2) := by ring
-      _ = (2*y*A + x*T)^2 - (2*y)^2*(A^2 + T^2) := by rw [hr2, hs2, hsum]
-      _ = _ := by ring
-  have hsqle : (2*y*(r*s))^2 ≤ (2*y*A + x*T)^2 := by
-    apply sub_nonneg.mp
-    rw [hsq]
-    exact add_nonneg (mul_nonneg (sq_nonneg x) (sq_nonneg T))
-      (mul_nonneg (by positivity) hdiff)
-  have hle : 2*y*(r*s) ≤ 2*y*A + x*T := le_of_sq_le_sq hsqle (by positivity)
-  have hradial : r^2*w = y*A + x*T := by
-    rw [hr2]
-    dsimp [A, T]
-    ring
-  change 2 * (y*s) ≤ w*r + y*(A/r)
-  apply (mul_le_mul_iff_left₀ hr).mp
-  calc
-    2 * (y*s)*r = 2*y*(r*s) := by ring
-    _ ≤ 2*y*A + x*T := hle
-    _ = (w*r + y*(A/r))*r := by
-      rw [show (w*r + y*(A/r))*r = r^2*w + y*A by
-        rw [add_mul, mul_assoc y, div_mul_cancel₀ A hr.ne']
-        ring]
-      rw [hradial]
+namespace MO442224H1Proof
+
+private lemma pointwise_ineq {t f p : ℝ}
+    (ht : 0 < t) (hf : 0 ≤ f) (hslope : f ≤ t * p) :
+    2 * (f * Real.sqrt (1 + p ^ 2)) ≤
+      p * Real.sqrt (t ^ 2 + f ^ 2) +
+        f * ((t + f * p) / Real.sqrt (t ^ 2 + f ^ 2)) := by
+  have hp : 0 ≤ p := by nlinarith
+  have htf_pos : 0 < t ^ 2 + f ^ 2 := by positivity
+  set R := Real.sqrt (t ^ 2 + f ^ 2)
+  set S := Real.sqrt (1 + p ^ 2)
+  have hR_pos : 0 < R := Real.sqrt_pos.2 htf_pos
+  have hS_nonneg : 0 ≤ S := Real.sqrt_nonneg _
+  have hR_sq : R ^ 2 = t ^ 2 + f ^ 2 := Real.sq_sqrt (le_of_lt htf_pos)
+  have hS_sq : S ^ 2 = 1 + p ^ 2 := Real.sq_sqrt (by positivity)
+  have hrhs_eq :
+      p * R + f * ((t + f * p) / R) = (p * t ^ 2 + 2 * p * f ^ 2 + t * f) / R := by
+    field_simp [ne_of_gt hR_pos]
+    nlinarith [hR_sq]
+  rw [hrhs_eq, le_div_iff₀ hR_pos]
+  have hL_nonneg : 0 ≤ 2 * (f * S) * R := by positivity
+  have hR_nonneg : 0 ≤ p * t ^ 2 + 2 * p * f ^ 2 + t * f := by positivity
+  have hsq : (2 * (f * S) * R) ^ 2 ≤ (p * t ^ 2 + 2 * p * f ^ 2 + t * f) ^ 2 := by
+    have h1 : (2 * (f * S) * R) ^ 2 = 4 * f ^ 2 * (t ^ 2 + f ^ 2) * (1 + p ^ 2) := by
+      calc (2 * (f * S) * R) ^ 2 = 4 * f ^ 2 * R ^ 2 * S ^ 2 := by ring
+        _ = 4 * f ^ 2 * (t ^ 2 + f ^ 2) * (1 + p ^ 2) := by rw [hR_sq, hS_sq]
+    rw [h1]
+    have hfac :
+        (p * t ^ 2 + 2 * p * f ^ 2 + t * f) ^ 2 -
+          4 * f ^ 2 * (t ^ 2 + f ^ 2) * (1 + p ^ 2) =
+        (t * p - f) * (p * t ^ 3 + 3 * t ^ 2 * f + 4 * f ^ 3) := by
       ring
+    have hnonneg : 0 ≤ (t * p - f) * (p * t ^ 3 + 3 * t ^ 2 * f + 4 * f ^ 3) := by
+      refine mul_nonneg (by linarith) ?_
+      positivity
+    linarith
+  nlinarith
 
-private theorem cone_two_functions (a : ℝ) (x y v w : ℝ → ℝ)
-    (ha : 0 < a) (hx0 : x 0 = 0) (hy0 : y 0 = 0)
-    (hx : OMA.S_mo_442224.regular a x v) (hy : OMA.S_mo_442224.regular a y w)
-    (hslope : ∀ t ∈ Ioo 0 a, 0 < x t ∧ 0 ≤ y t ∧ 0 ≤ v t ∧ y t*v t ≤ x t*w t) :
-    2 * (∫ t in (0:ℝ)..a, y t * Real.sqrt ((v t)^2 + (w t)^2)) ≤
-      y a * Real.sqrt ((x a)^2 + (y a)^2) := by
-  rcases hx with ⟨hxc, hvc, hxd⟩
-  rcases hy with ⟨hyc, hwc, hyd⟩
-  let F : ℝ → ℝ := fun t => y t * Real.sqrt ((x t)^2 + (y t)^2)
-  let g : ℝ → ℝ := fun t => y t * Real.sqrt ((v t)^2 + (w t)^2)
-  let P : ℝ → ℝ := fun t => ∫ u in (0:ℝ)..t, g u
-  let G : ℝ → ℝ := fun t => F t - 2 * P t
-  have hFc : ContinuousOn F (Icc 0 a) :=
-    hyc.mul (((hxc.pow 2).add (hyc.pow 2)).sqrt)
+end MO442224H1Proof
+
+theorem mo_442224_case1Proof : OMA.R_mo_442224_R1.H1 := by
+  intro a b f p q ha _hb hf0 hfa hreg hfnonneg hpq
+  rcases hreg with ⟨hfc, hpc, hfd⟩
+  have hslope : ∀ t ∈ Ioo 0 a, f t ≤ t * p t := by
+    let K : ℝ → ℝ := fun t => t * p t - f t
+    have hKc : ContinuousOn K (Icc 0 a) := (continuousOn_id.mul hpc).sub hfc
+    have hKd : ∀ t ∈ Ioo 0 a, HasDerivAt K (t * q t) t := by
+      intro t ht
+      have h1 : HasDerivAt (fun s => s * p s - f s) (1 * p t + t * q t - p t) t :=
+        ((hasDerivAt_id t).mul (hpq t ht).1).sub (hfd t ht)
+      convert h1 using 1
+      ring
+    have hKmono : MonotoneOn K (Icc 0 a) := by
+      refine monotoneOn_of_deriv_nonneg (convex_Icc 0 a) hKc ?_ ?_
+      · rw [interior_Icc]
+        intro t ht
+        exact (hKd t ht).differentiableAt.differentiableWithinAt
+      · rw [interior_Icc]
+        intro t ht
+        rw [(hKd t ht).deriv]
+        exact mul_nonneg (le_of_lt ht.1) (hpq t ht).2
+    intro t ht
+    have hle := hKmono ⟨le_rfl, le_of_lt ha⟩ ⟨le_of_lt ht.1, le_of_lt ht.2⟩ (le_of_lt ht.1)
+    have hK0 : K 0 = 0 := by simp [K, hf0]
+    dsimp only [K] at hle hK0
+    linarith
+  let g : ℝ → ℝ := fun s => f s * Real.sqrt (1 + (p s) ^ 2)
+  have hgc : ContinuousOn g (Icc 0 a) :=
+    hfc.mul ((continuousOn_const.add (hpc.pow 2)).sqrt)
+  let G : ℝ → ℝ := fun t => f t * Real.sqrt (t ^ 2 + (f t) ^ 2)
+  let F : ℝ → ℝ := fun t => 2 * (∫ s in (0 : ℝ)..t, g s)
+  let H : ℝ → ℝ := fun t => G t - F t
+  have hGc : ContinuousOn G (Icc 0 a) :=
+    hfc.mul (((continuousOn_id.pow 2).add (hfc.pow 2)).sqrt)
+  have hFc : ContinuousOn F (Icc 0 a) := by
+    refine continuousOn_const.mul ?_
+    have hint : MeasureTheory.IntegrableOn g (uIcc 0 a) MeasureTheory.volume := by
+      rw [uIcc_of_le (le_of_lt ha)]
+      exact hgc.integrableOn_Icc
+    have hprim := intervalIntegral.continuousOn_primitive_interval hint
+    simpa [uIcc_of_le (le_of_lt ha)] using hprim
+  have hHc : ContinuousOn H (Icc 0 a) := hGc.sub hFc
+  have hderiv : ∀ t ∈ Ioo 0 a, ∃ d : ℝ, HasDerivAt H d t ∧ 0 ≤ d := by
+    intro t ht
+    have htpos : 0 < t := ht.1
+    have hft : 0 ≤ f t := hfnonneg t ⟨le_of_lt ht.1, le_of_lt ht.2⟩
+    have htf_pos : 0 < t ^ 2 + (f t) ^ 2 := by positivity
+    have hsum_d : HasDerivAt (fun s => s ^ 2 + (f s) ^ 2) (2 * t + 2 * f t * p t) t := by
+      have h1 : HasDerivAt (fun s => s * s + f s * f s)
+          (1 * t + t * 1 + (p t * f t + f t * p t)) t :=
+        ((hasDerivAt_id t).mul (hasDerivAt_id t)).add ((hfd t ht).mul (hfd t ht))
+      convert h1 using 1
+      · ext s; ring
+      · ring
+    have hsqrt_d : HasDerivAt (fun s => Real.sqrt (s ^ 2 + (f s) ^ 2))
+        ((t + f t * p t) / Real.sqrt (t ^ 2 + (f t) ^ 2)) t := by
+      have h1 := hsum_d.sqrt (ne_of_gt htf_pos)
+      convert h1 using 1
+      ring
+    have hGd : HasDerivAt G
+        (p t * Real.sqrt (t ^ 2 + (f t) ^ 2) +
+          f t * ((t + f t * p t) / Real.sqrt (t ^ 2 + (f t) ^ 2))) t :=
+      (hfd t ht).mul hsqrt_d
+    have hFd : HasDerivAt F (2 * g t) t := by
+      have hsub : uIcc 0 t ⊆ Icc 0 a := by
+        rw [uIcc_of_le (le_of_lt ht.1)]
+        exact Icc_subset_Icc_right (le_of_lt ht.2)
+      have hint_t : IntervalIntegrable g MeasureTheory.volume 0 t :=
+        (hgc.mono hsub).intervalIntegrable
+      have hmeas := hgc.stronglyMeasurableAtFilter_nhdsWithin (μ := MeasureTheory.volume)
+        measurableSet_Icc t
+      rw [nhdsWithin_eq_nhds.2 (Icc_mem_nhds ht.1 ht.2)] at hmeas
+      have hcont_t : ContinuousAt g t := hgc.continuousAt (Icc_mem_nhds ht.1 ht.2)
+      have h1 := intervalIntegral.integral_hasDerivAt_right hint_t hmeas hcont_t
+      exact h1.const_mul 2
+    refine ⟨_, hGd.sub hFd, ?_⟩
+    have hineq := MO442224H1Proof.pointwise_ineq ht.1 hft (hslope t ht)
+    dsimp only [g]
+    linarith
+  have hmono : MonotoneOn H (Icc 0 a) := by
+    refine monotoneOn_of_deriv_nonneg (convex_Icc 0 a) hHc ?_ ?_
+    · rw [interior_Icc]
+      intro t ht
+      obtain ⟨d, hd, _⟩ := hderiv t ht
+      exact hd.differentiableAt.differentiableWithinAt
+    · rw [interior_Icc]
+      intro t ht
+      obtain ⟨d, hd, hd0⟩ := hderiv t ht
+      rw [hd.deriv]
+      exact hd0
+  have hle : H 0 ≤ H a := hmono ⟨le_rfl, le_of_lt ha⟩ ⟨le_of_lt ha, le_rfl⟩ (le_of_lt ha)
+  have hH0 : H 0 = 0 := by
+    simp [H, G, F, hf0]
+  dsimp only [H, G, F] at hle hH0
+  rw [hfa] at hle
+  linarith
+
+
+/-!
+# Pólya's two-function cone-area inequality (MO 442224, H2)
+
+We prove `OMA.R_mo_442224_R1.H2`: for `a > 0` and regular functions `(x, v)` and `(y, w)` on
+`[0, a]` with `x 0 = 0`, `y 0 = 0`, and `0 < x t`, `0 ≤ y t`, `0 ≤ v t`, `y t * v t ≤ x t * w t`
+on `(0, a)`,
+`2 * ∫ t in 0..a, y t * √((v t)^2 + (w t)^2) ≤ y a * √((x a)^2 + (y a)^2)`.
+
+Define `H t = y t * √((x t)^2 + (y t)^2) - 2 * ∫ s in 0..t, y s * √((v s)^2 + (w s)^2)`.
+Then `H 0 = 0`, `H` is continuous on `[0, a]`, and for every `t ∈ (0, a)` its derivative satisfies
+`H' t = (w t * (x t)^2 + 2 * w t * (y t)^2 + x t * y t * v t) / √((x t)^2 + (y t)^2) - 2 * y t * √((v t)^2 + (w t)^2) ≥ 0`,
+because the squared difference factors as
+`(x t * w t - y t * v t) * (w t * (x t)^3 + 3 * (x t)^2 * y t * v t + 4 * (y t)^3 * v t) ≥ 0`.
+Monotonicity on `[0, a]` gives `0 = H 0 ≤ H a`.
+-/
+
+open OMA.S_mo_442224 Set
+
+namespace MO442224H2Proof
+
+private lemma pointwise_ineq {x y v w : ℝ}
+    (hx : 0 < x) (hy : 0 ≤ y) (hv : 0 ≤ v) (hslope : y * v ≤ x * w) :
+    2 * (y * Real.sqrt (v ^ 2 + w ^ 2)) ≤
+      w * Real.sqrt (x ^ 2 + y ^ 2) +
+        y * ((x * v + y * w) / Real.sqrt (x ^ 2 + y ^ 2)) := by
+  have hw : 0 ≤ w := by nlinarith
+  have hxy_pos : 0 < x ^ 2 + y ^ 2 := by positivity
+  set R := Real.sqrt (x ^ 2 + y ^ 2)
+  set S := Real.sqrt (v ^ 2 + w ^ 2)
+  have hR_pos : 0 < R := Real.sqrt_pos.2 hxy_pos
+  have hS_nonneg : 0 ≤ S := Real.sqrt_nonneg _
+  have hR_sq : R ^ 2 = x ^ 2 + y ^ 2 := Real.sq_sqrt (le_of_lt hxy_pos)
+  have hS_sq : S ^ 2 = v ^ 2 + w ^ 2 := Real.sq_sqrt (by positivity)
+  have hrhs_eq :
+      w * R + y * ((x * v + y * w) / R) = (w * x ^ 2 + 2 * w * y ^ 2 + x * y * v) / R := by
+    field_simp [ne_of_gt hR_pos]
+    nlinarith [hR_sq]
+  rw [hrhs_eq, le_div_iff₀ hR_pos]
+  have hL_nonneg : 0 ≤ 2 * (y * S) * R := by positivity
+  have hR_nonneg : 0 ≤ w * x ^ 2 + 2 * w * y ^ 2 + x * y * v := by positivity
+  have hsq : (2 * (y * S) * R) ^ 2 ≤ (w * x ^ 2 + 2 * w * y ^ 2 + x * y * v) ^ 2 := by
+    have h1 : (2 * (y * S) * R) ^ 2 = 4 * y ^ 2 * (x ^ 2 + y ^ 2) * (v ^ 2 + w ^ 2) := by
+      calc (2 * (y * S) * R) ^ 2 = 4 * y ^ 2 * R ^ 2 * S ^ 2 := by ring
+        _ = 4 * y ^ 2 * (x ^ 2 + y ^ 2) * (v ^ 2 + w ^ 2) := by rw [hR_sq, hS_sq]
+    rw [h1]
+    have hfac :
+        (w * x ^ 2 + 2 * w * y ^ 2 + x * y * v) ^ 2 -
+          4 * y ^ 2 * (x ^ 2 + y ^ 2) * (v ^ 2 + w ^ 2) =
+        (x * w - y * v) * (w * x ^ 3 + 3 * x ^ 2 * y * v + 4 * y ^ 3 * v) := by
+      ring
+    have hnonneg : 0 ≤ (x * w - y * v) * (w * x ^ 3 + 3 * x ^ 2 * y * v + 4 * y ^ 3 * v) := by
+      refine mul_nonneg (by linarith) ?_
+      positivity
+    linarith
+  nlinarith
+
+end MO442224H2Proof
+
+theorem mo_442224_case2Proof : OMA.R_mo_442224_R1.H2 := by
+  intro a x y v w ha hx0 hy0 hregx hregy hcond
+  rcases hregx with ⟨hxc, hvc, hxd⟩
+  rcases hregy with ⟨hyc, hwc, hyd⟩
+  let g : ℝ → ℝ := fun s => y s * Real.sqrt ((v s) ^ 2 + (w s) ^ 2)
   have hgc : ContinuousOn g (Icc 0 a) :=
     hyc.mul (((hvc.pow 2).add (hwc.pow 2)).sqrt)
-  have hPc : ContinuousOn P (Icc 0 a) := by
-    have hi : IntervalIntegrable g volume 0 a := hgc.intervalIntegrable_of_Icc ha.le
-    have hz : (0 : ℝ) ∈ uIcc (0 : ℝ) a := left_mem_uIcc
-    simpa only [uIcc_of_le ha.le] using intervalIntegral.continuousOn_primitive_interval' hi hz
-  have hGc : ContinuousOn G (Icc 0 a) := hFc.sub (continuousOn_const.mul hPc)
-  let d : ℝ → ℝ := fun t =>
-    w t * Real.sqrt ((x t)^2 + (y t)^2) +
-      y t * ((x t*v t + y t*w t) / Real.sqrt ((x t)^2 + (y t)^2)) - 2*g t
-  have hGd : ∀ t ∈ Ioo 0 a, HasDerivAt G (d t) t := by
+  let G : ℝ → ℝ := fun t => y t * Real.sqrt ((x t) ^ 2 + (y t) ^ 2)
+  let F : ℝ → ℝ := fun t => 2 * (∫ s in (0 : ℝ)..t, g s)
+  let H : ℝ → ℝ := fun t => G t - F t
+  have hGc : ContinuousOn G (Icc 0 a) :=
+    hyc.mul (((hxc.pow 2).add (hyc.pow 2)).sqrt)
+  have hFc : ContinuousOn F (Icc 0 a) := by
+    refine continuousOn_const.mul ?_
+    have hint : MeasureTheory.IntegrableOn g (uIcc 0 a) MeasureTheory.volume := by
+      rw [uIcc_of_le (le_of_lt ha)]
+      exact hgc.integrableOn_Icc
+    have hprim := intervalIntegral.continuousOn_primitive_interval hint
+    simpa [uIcc_of_le (le_of_lt ha)] using hprim
+  have hHc : ContinuousOn H (Icc 0 a) := hGc.sub hFc
+  have hderiv : ∀ t ∈ Ioo 0 a, ∃ d : ℝ, HasDerivAt H d t ∧ 0 ≤ d := by
     intro t ht
-    have hs : 0 < (x t)^2 + (y t)^2 :=
-      add_pos_of_pos_of_nonneg (sq_pos_of_pos (hslope t ht).1) (sq_nonneg (y t))
-    have hr : 0 < Real.sqrt ((x t)^2 + (y t)^2) := Real.sqrt_pos.2 hs
-    have hS : HasDerivAt (fun u => (x u)^2 + (y u)^2)
-        (2 * (x t*v t + y t*w t)) t := by
-      have hX := (hxd t ht).fun_mul (hxd t ht)
-      have hY := (hyd t ht).fun_mul (hyd t ht)
-      have he :
-          (v t * x t + x t * v t) + (w t * y t + y t * w t) =
-            2 * (x t*v t + y t*w t) := by ring
-      simpa only [pow_two, he] using hX.fun_add hY
-    have hR : HasDerivAt (fun u => Real.sqrt ((x u)^2 + (y u)^2))
-        ((x t*v t + y t*w t) / Real.sqrt ((x t)^2 + (y t)^2)) t := by
-      convert hS.sqrt hs.ne' using 1 <;> field_simp [hr.ne'] <;> ring
-    have hFd : HasDerivAt F
-        (w t * Real.sqrt ((x t)^2 + (y t)^2) +
-          y t * ((x t*v t + y t*w t) / Real.sqrt ((x t)^2 + (y t)^2))) t :=
-      (hyd t ht).fun_mul hR
-    have htn : Icc (0 : ℝ) a ∈ 𝓝 t := Icc_mem_nhds ht.1 ht.2
-    have hgt : ContinuousOn g (Icc 0 t) :=
-      hgc.mono (fun u hu => ⟨hu.1, hu.2.trans ht.2.le⟩)
-    have hit : IntervalIntegrable g volume 0 t := hgt.intervalIntegrable_of_Icc ht.1.le
-    have hPd : HasDerivAt P (g t) t :=
-      intervalIntegral.integral_hasDerivAt_right hit
-        ⟨Icc 0 a, htn, hgc.aestronglyMeasurable measurableSet_Icc⟩
-        ((hgc t ⟨ht.1.le, ht.2.le⟩).continuousAt htn)
-    exact hFd.sub (hPd.const_mul 2)
-  have hd : ∀ t ∈ Ioo 0 a, 0 ≤ d t := by
-    intro t ht
-    obtain ⟨hxt, hyt, hvt, hst⟩ := hslope t ht
-    exact sub_nonneg.mpr (cone_pointwise (x t) (y t) (v t) (w t) hxt hyt hvt hst)
-  have hm : MonotoneOn G (Icc 0 a) := by
-    apply monotoneOn_of_hasDerivWithinAt_nonneg (f' := d) (convex_Icc 0 a) hGc
+    obtain ⟨hxt, hyt, hvt, hslope⟩ := hcond t ht
+    have hxy_pos : 0 < (x t) ^ 2 + (y t) ^ 2 := by positivity
+    have hsum_d : HasDerivAt (fun s => (x s) ^ 2 + (y s) ^ 2)
+        (2 * x t * v t + 2 * y t * w t) t := by
+      have h1 : HasDerivAt (fun s => x s * x s + y s * y s)
+          (v t * x t + x t * v t + (w t * y t + y t * w t)) t :=
+        ((hxd t ht).mul (hxd t ht)).add ((hyd t ht).mul (hyd t ht))
+      convert h1 using 1
+      · ext s; ring
+      · ring
+    have hsqrt_d : HasDerivAt (fun s => Real.sqrt ((x s) ^ 2 + (y s) ^ 2))
+        ((x t * v t + y t * w t) / Real.sqrt ((x t) ^ 2 + (y t) ^ 2)) t := by
+      have h1 := hsum_d.sqrt (ne_of_gt hxy_pos)
+      convert h1 using 1
+      ring
+    have hGd : HasDerivAt G
+        (w t * Real.sqrt ((x t) ^ 2 + (y t) ^ 2) +
+          y t * ((x t * v t + y t * w t) / Real.sqrt ((x t) ^ 2 + (y t) ^ 2))) t :=
+      (hyd t ht).mul hsqrt_d
+    have hFd : HasDerivAt F (2 * g t) t := by
+      have hsub : uIcc 0 t ⊆ Icc 0 a := by
+        rw [uIcc_of_le (le_of_lt ht.1)]
+        exact Icc_subset_Icc_right (le_of_lt ht.2)
+      have hint_t : IntervalIntegrable g MeasureTheory.volume 0 t :=
+        (hgc.mono hsub).intervalIntegrable
+      have hmeas := hgc.stronglyMeasurableAtFilter_nhdsWithin (μ := MeasureTheory.volume)
+        measurableSet_Icc t
+      rw [nhdsWithin_eq_nhds.2 (Icc_mem_nhds ht.1 ht.2)] at hmeas
+      have hcont_t : ContinuousAt g t := hgc.continuousAt (Icc_mem_nhds ht.1 ht.2)
+      have h1 := intervalIntegral.integral_hasDerivAt_right hint_t hmeas hcont_t
+      exact h1.const_mul 2
+    refine ⟨_, hGd.sub hFd, ?_⟩
+    have hineq := MO442224H2Proof.pointwise_ineq hxt hyt hvt hslope
+    dsimp only [g]
+    linarith
+  have hmono : MonotoneOn H (Icc 0 a) := by
+    refine monotoneOn_of_deriv_nonneg (convex_Icc 0 a) hHc ?_ ?_
     · rw [interior_Icc]
-      exact fun t ht => (hGd t ht).hasDerivWithinAt
-    · rw [interior_Icc]
-      exact hd
-  have hends : G 0 ≤ G a := hm ⟨le_rfl, ha.le⟩ ⟨ha.le, le_rfl⟩ ha.le
-  apply sub_nonneg.mp
-  simpa [G, F, P, g, hy0] using hends
-
-theorem OMA.solution : type_of% @OMA.S_mo_442224.main := by
-  constructor
-  · intro a b f p q ha _hb hf0 hfa hf hnonneg hq
-    have hpmono : MonotoneOn p (Icc 0 a) := by
-      apply monotoneOn_of_hasDerivWithinAt_nonneg (f' := q) (convex_Icc 0 a) hf.2.1
-      · rw [interior_Icc]
-        exact fun t ht => (hq t ht).1.hasDerivWithinAt
-      · rw [interior_Icc]
-        exact fun t ht => (hq t ht).2
-    have hslope : ∀ t ∈ Ioo 0 a, f t ≤ t * p t := by
       intro t ht
-      have hc : ContinuousOn f (Icc 0 t) :=
-        hf.1.mono fun u hu => ⟨hu.1, hu.2.trans ht.2.le⟩
-      have hder : ∀ u ∈ Ioo 0 t, HasDerivAt f (p u) u :=
-        fun u hu => hf.2.2 u ⟨hu.1, hu.2.trans ht.2⟩
-      obtain ⟨c, hc', heq⟩ := exists_hasDerivAt_eq_slope f p ht.1 hc hder
-      have hle : p c ≤ p t :=
-        hpmono ⟨hc'.1.le, hc'.2.le.trans ht.2.le⟩ ⟨ht.1.le, ht.2.le⟩ hc'.2.le
-      simp only [hf0, sub_zero] at heq
-      rw [heq] at hle
-      simpa only [mul_comm (p t) t] using (div_le_iff₀ ht.1).mp hle
-    have hId : OMA.S_mo_442224.regular a (fun t : ℝ => t) (fun _ => 1) :=
-      ⟨continuousOn_id, continuousOn_const, fun t _ => hasDerivAt_id t⟩
-    simpa [hfa] using
-      (cone_two_functions a (fun t => t) f (fun _ => 1) p ha rfl hf0 hId hf
-        (fun t ht => ⟨ht.1, hnonneg t ⟨ht.1.le, ht.2.le⟩, zero_le_one,
-          by simpa only [mul_one] using hslope t ht⟩))
-  · exact cone_two_functions
+      obtain ⟨d, hd, _⟩ := hderiv t ht
+      exact hd.differentiableAt.differentiableWithinAt
+    · rw [interior_Icc]
+      intro t ht
+      obtain ⟨d, hd, hd0⟩ := hderiv t ht
+      rw [hd.deriv]
+      exact hd0
+  have hle : H 0 ≤ H a := hmono ⟨le_rfl, le_of_lt ha⟩ ⟨le_of_lt ha, le_rfl⟩ (le_of_lt ha)
+  have hH0 : H 0 = 0 := by
+    simp [H, G, F, hx0, hy0]
+  dsimp only [H, G, F] at hle hH0
+  linarith
+
+
+theorem OMA.solution : type_of% @OMA.S_mo_442224.main :=
+  OMA.R_mo_442224_R1.main mo_442224_case1Proof mo_442224_case2Proof
