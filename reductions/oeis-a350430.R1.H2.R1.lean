@@ -109,20 +109,23 @@ private theorem unscale {p : ℕ} (xs : List ℕ) (all : ∀ x∈xs, p∣x) :
     intro x hx
     exact Nat.mul_div_cancel' (all x hx)),List.map_id]
 
+private theorem count_small_units (ys : List ℕ) {p m : ℕ}
+    (md : 1 < m) (res : ∀ x : ℕ, x^6%m=if p∣x then 0 else 1) :
+    (ys.map (·^6)).sum ≡ (ys.filter (fun t => !(p∣t))).length [MOD m] := by
+  induction ys with
+  | nil => rfl
+  | cons x xs ih =>
+    by_cases d : p∣x
+    · have e : x^6 ≡ 0 [MOD m] := by simpa [Nat.ModEq,d] using res x
+      simpa [d] using e.add ih
+    · have e : x^6 ≡ 1 [MOD m] := by simpa [Nat.ModEq,d,Nat.mod_eq_of_lt md] using res x
+      simpa [d,Nat.add_comm] using e.add ih
+
 private theorem unit_count {p m n k : ℕ} (h : ((p,m)=(2,8) ∨ (p,m)=(3,9) ∨ (p,m)=(7,7))) {xs : List ℕ}
     (size : xs.length < m) (eq : (xs.map (·^6)).sum ≡ n [MOD p^(k+6)]) :
     n%m = (xs.filter (fun t => !(p∣t))).length := by
   obtain ⟨_,mb,div,res⟩ := parameters h
-  have cnt (ys : List ℕ) : (ys.map (·^6)).sum ≡ (ys.filter (fun t => !(p∣t))).length [MOD m] := by
-    induction ys with
-    | nil => rfl
-    | cons y ys ih =>
-      by_cases d : p∣y
-      · have e : y^6 ≡ 0 [MOD m] := by simpa [Nat.ModEq,d] using res y
-        simpa [d] using e.add ih
-      · have e : y^6 ≡ 1 [MOD m] := by simpa [Nat.ModEq,d,Nat.mod_eq_of_lt (by omega : 1 < m)] using res y
-        simpa [d,Nat.add_comm] using e.add ih
-  have c := (cnt xs).symm.trans (eq.of_dvd (div.trans (pow_dvd_pow p (by omega : 6≤k+6))))
+  have c := (count_small_units xs (by omega) res).symm.trans (eq.of_dvd (div.trans (pow_dvd_pow p (by omega : 6≤k+6))))
   have le := List.length_filter_le (fun t : ℕ => !(p∣t)) xs
   simpa only [Nat.ModEq,Nat.mod_eq_of_lt (show (xs.filter (fun t => !(p∣t))).length < m by omega)] using c.symm
 
@@ -776,12 +779,12 @@ namespace SixthGoodPrimes
 open Finset
 variable {p : ℕ} [Fact p.Prime]
 
-/-- A multiplicatively closed set covers the field by three summands if its
-fourth power in size exceeds the cube of the field size. -/
-theorem three_sums_of_large (H : Finset (ZMod p))
+/-- The sum of two elements of a sufficiently large multiplicatively closed
+set meets every test set of equal cardinality. -/
+theorem two_sums_meet_of_large (H : Finset (ZMod p))
     (closed : ∀ u∈H, ∀ v∈H, u*v∈H)
-    (large : (p:ℝ)^3 < (H.card:ℝ)^4) (n : ZMod p) :
-    ∃ x∈H, ∃ y∈H, ∃ z∈H, x+y+z=n := by
+    (large : (p:ℝ)^3 < (H.card:ℝ)^4) (M : Finset (ZMod p)) (cm : M.card=H.card) :
+    ∃ x∈H, ∃ y∈H, ∃ t∈M, x+y=t := by
   classical
   let line (v : H × H) (a : ZMod p) : ZMod p := v.1.val + a*v.2.val
   let hits (a t : ZMod p) : ℝ := ∑ w : H × H, if t = line w a then 1 else 0
@@ -854,16 +857,13 @@ theorem three_sums_of_large (H : Finset (ZMod p))
     have e := mul_le_mul_of_nonneg_left energy_bound (sq_nonneg (p:ℝ))
     linarith
   by_contra none
-  let M := H.image (fun z => n-z)
-  have cm : M.card=H.card := card_image_of_injective _ (fun u v h => by simpa using h)
   have zero (a) (ha : a∈H) (t) (ht : t∈M) : hits a t=0 := by
-    obtain ⟨z,hz,rfl⟩ := mem_image.mp ht
     apply sum_eq_zero
     intro w _
     apply if_neg
     intro eq
     exact none ⟨w.1.val,w.1.property,a*w.2.val,closed a ha _ w.2.property,
-      z,hz,by unfold line at eq; linear_combination -eq⟩
+      t,ht,eq.symm⟩
   let F (a t : ZMod p) := ((p:ℝ)*hits a t-H.card^2)^2
   have entry (a) (ha : a∈H) (t) (ht : t∈M) : F a t = (H.card:ℝ)^4 := by
     dsimp only [F]
@@ -890,6 +890,19 @@ theorem three_sums_of_large (H : Finset (ZMod p))
   have := mul_lt_mul_of_pos_right large (sq_pos_of_pos pos)
   linarith
 
+/-- A multiplicatively closed set covers the field by three summands if its
+fourth power in size exceeds the cube of the field size. -/
+theorem three_sums_of_large (H : Finset (ZMod p))
+    (closed : ∀ u∈H, ∀ v∈H, u*v∈H)
+    (large : (p:ℝ)^3 < (H.card:ℝ)^4) (n : ZMod p) :
+    ∃ x∈H, ∃ y∈H, ∃ z∈H, x+y+z=n := by
+  classical
+  let M := H.image (fun z => n-z)
+  have cm : M.card=H.card := card_image_of_injective _ (fun u v h => by simpa using h)
+  obtain ⟨x,hx,y,hy,t,ht,eq⟩ := two_sums_meet_of_large H closed large M cm
+  obtain ⟨z,hz,rfl⟩ := mem_image.mp ht
+  exact ⟨x,hx,y,hy,z,hz,by linear_combination eq⟩
+
 private theorem size_criterion (p h : ℕ) (size : p-1 ≤ 6*h) (hp : 1297 < p) :
     (p:ℝ)^3 < (h:ℝ)^4 := by
   obtain ⟨d,rfl⟩ := Nat.exists_eq_add_of_le (show 217 ≤ h by omega)
@@ -902,13 +915,11 @@ private theorem size_criterion (p h : ℕ) (size : p-1 ≤ 6*h) (hp : 1297 < p) 
       ring_nf
       positivity
 
-/-- Every target at a prime greater than 1297 is a sum of exactly three
-nonzero sixth powers. -/
-theorem three_unit_sixths_of_large {p : ℕ} (hp : p.Prime) (large : 1297 < p) (n : ZMod p) :
-    ∃ x y z : ZMod p, x ≠ 0 ∧ y ≠ 0 ∧ z ≠ 0 ∧ x^6+y^6+z^6=n := by
-  let : Fact p.Prime := ⟨hp⟩
+private theorem sixth_image_large {p : ℕ} [Fact p.Prime] (large : 1297 < p) :
+    let H : Finset (ZMod p) := (univ.erase 0).image (fun x : ZMod p => x^6)
+    (∀ u∈H, ∀ v∈H, u*v∈H) ∧ (p:ℝ)^3 < (H.card:ℝ)^4 := by
   classical
-  let H : Finset (ZMod p) := (univ.erase 0).image (fun x : ZMod p => x^6)
+  intro H
   have closed (u) (hu : u∈H) (v) (hv : v∈H) : u*v∈H := by
     obtain ⟨a,ma,rfl⟩ := mem_image.mp hu
     obtain ⟨b,mb,rfl⟩ := mem_image.mp hv
@@ -927,11 +938,40 @@ theorem three_unit_sixths_of_large {p : ℕ} (hp : p.Prime) (large : 1297 < p) (
             exact Multiset.mem_toFinset.mpr ((Polynomial.mem_nthRoots (by decide)).mpr (mem_filter.mp hx).2)
           _ ≤ _ := (Multiset.toFinset_card_le _).trans (Polynomial.card_nthRoots 6 y))
     simpa only [card_erase_of_mem (mem_univ _),card_univ,ZMod.card] using h
-  obtain ⟨u,hu,v,hv,w,hw,eq⟩ := three_sums_of_large H closed (size_criterion _ _ size large) n
+  exact ⟨closed,size_criterion _ _ size large⟩
+
+/-- Every target at a prime greater than 1297 is a sum of exactly three
+nonzero sixth powers. -/
+theorem three_unit_sixths_of_large {p : ℕ} (hp : p.Prime) (large : 1297 < p) (n : ZMod p) :
+    ∃ x y z : ZMod p, x ≠ 0 ∧ y ≠ 0 ∧ z ≠ 0 ∧ x^6+y^6+z^6=n := by
+  let : Fact p.Prime := ⟨hp⟩
+  classical
+  let H : Finset (ZMod p) := (univ.erase 0).image (fun x : ZMod p => x^6)
+  obtain ⟨closed,room⟩ := sixth_image_large (p:=p) large
+  obtain ⟨u,hu,v,hv,w,hw,eq⟩ := three_sums_of_large H closed room n
   obtain ⟨x,hx,rfl⟩ := mem_image.mp hu
   obtain ⟨y,hy,rfl⟩ := mem_image.mp hv
   obtain ⟨z,hz,rfl⟩ := mem_image.mp hw
   exact ⟨x,y,z,(mem_erase.mp hx).1,(mem_erase.mp hy).1,(mem_erase.mp hz).1,eq⟩
+
+/-- Every nonzero target at a prime greater than 1297 is already a sum
+of two nonzero sixth powers. -/
+theorem two_unit_sixths_of_large {p : ℕ} (hp : p.Prime) (large : 1297 < p)
+    {n : ZMod p} (nz : n≠0) : ∃ x y : ZMod p, x≠0 ∧ y≠0 ∧ x^6+y^6=n := by
+  let : Fact p.Prime := ⟨hp⟩
+  classical
+  let H : Finset (ZMod p) := (univ.erase 0).image (fun x : ZMod p => x^6)
+  let M := H.image (n*·)
+  have cm : M.card=H.card := card_image_of_injective _ (fun _ _ h => mul_left_cancel₀ nz h)
+  obtain ⟨closed,room⟩ := sixth_image_large (p:=p) large
+  obtain ⟨a,ha,b,hb,t,ht,eq⟩ := two_sums_meet_of_large H closed room M cm
+  obtain ⟨c,hc,rfl⟩ := mem_image.mp ht
+  obtain ⟨x,hx,rfl⟩ := mem_image.mp ha
+  obtain ⟨y,hy,rfl⟩ := mem_image.mp hb
+  obtain ⟨z,hz,rfl⟩ := mem_image.mp hc
+  have zn := (mem_erase.mp hz).1
+  refine ⟨x/z,y/z,div_ne_zero (mem_erase.mp hx).1 zn,div_ne_zero (mem_erase.mp hy).1 zn,?_⟩
+  rw [div_pow,div_pow,←add_div,eq,mul_div_cancel_right₀ _ (pow_ne_zero _ zn)]
 
 end SixthGoodPrimes
 
@@ -1141,375 +1181,658 @@ theorem cover_six_cosets {p g : ℕ} (hp : p.Prime) (hg : 0<g) (gp : g<p)
     _ = (g:ZMod p)^k := by rw [sum]; dsimp [t]; rw [←pow_mul,←pow_add]; congr 1; omega
     _ = n := rep
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-/-- At ordinary primes below the incidence bound, a primitive root reduces the
-table to zero and six consecutive powers. Homogeneity covers every other residue. -/
-private theorem ordinary_three {p u : ℕ} (hp : p.Prime) (lo : 5≤p) (hi : p≤1297)
-    (h7 : p≠7) (ordinary : p∉([13,19,31,67,79,139,223]:List ℕ)) :
-    ∃ x : ℕ, 0<x ∧ x<p ∧ ∃ xs : List ℕ, xs.length=2 ∧ (∀ y∈xs, y<p) ∧
-      x^6+(xs.map (·^6)).sum ≡ u [MOD p] := by
-  let Cert := ℕ × ℕ × List (ℕ × ℕ × ℕ)
+/-- Six consecutive powers of a primitive root test all nonzero targets for two
+sixth powers. Scaling both summands preserves the nonzero first summand. -/
+theorem binary_of_cover {p g : ℕ} (hp : p.Prime)
+    (root : IsPrimitiveRoot (g : ZMod p) (p-1))
+    (at_cosets : ∀ i : ℕ, i<6 → ∃ x y : ZMod p, x≠0 ∧ x^6+y^6=(g : ZMod p)^i)
+    {n : ZMod p} (hn : n≠0) : ∃ x y : ZMod p, x≠0 ∧ x^6+y^6=n := by
+  let : Fact p.Prime := ⟨hp⟩
+  have pos := Nat.sub_ne_zero_of_lt hp.one_lt
+  have : NeZero (p-1) := ⟨pos⟩
+  obtain ⟨k, _, rep⟩ := root.eq_pow_of_pow_eq_one (ZMod.pow_card_sub_one_eq_one hn)
+  obtain ⟨x, y, hx, eq⟩ := at_cosets (k%6) (Nat.mod_lt _ (by decide))
+  let t : ZMod p := (g : ZMod p)^(k/6)
+  refine ⟨t*x, t*y, mul_ne_zero (pow_ne_zero _ (root.ne_zero pos)) hx, ?_⟩
+  calc
+    (t*x)^6+(t*y)^6 = t^6*(x^6+y^6) := by ring
+    _ = (g : ZMod p)^k := by rw [eq]; dsimp [t]; rw [←pow_mul, ←pow_add]; congr 1; omega
+    _ = n := rep
+
+private theorem ordinary_field_sound (row : ℕ × ℕ × List (ℕ × ℕ × ℕ)) {q : ℕ} (eq : row.1=q)
+    (hq : q.Prime) (top : q≤1297) (n : ZMod q) :
   let divisors (q : ℕ) := (List.range 37).flatMap (fun d =>
     if 0<d ∧ (q-1)%d=0 then [d,(q-1)/d] else [])
-  let ok (v : Cert) : Bool :=
+  let ok (v : ℕ × ℕ × List (ℕ × ℕ × ℕ)) : Bool :=
     let q := v.1
     let g := v.2.1
     0<g && g<q &&
       (divisors q).all (fun d => d≤1 || g^((q-1)/d)%q != 1) &&
       (List.range 7).all fun i =>
         let t := v.2.2[i]!
-        0<t.1 && t.1<q && (t.1^6+t.2.1^6+t.2.2^6)%q == (if i=0 then 0 else g^(i-1)%q)
-  have sound {q : ℕ} (v : Cert) (eq : v.1=q) (hq : q.Prime) (top : q≤1297) (good : ok v) (n : ZMod q) :
-      ∃ x y z : ZMod q, x≠0 ∧ x^6+y^6+z^6=n := by
-    subst q
+        0<t.1 && t.1<q && (t.1^6+t.2.1^6+t.2.2^6)%q == (if i=0 then 0 else g^(i-1)%q) &&
+          (i==0 || ([37,43,61,73,109]:List ℕ).contains q || t.2.2==0)
+  ok row →
+  (∃ x y z : ZMod q, x≠0 ∧ x^6+y^6+z^6=n) ∧
+  (q∉([37,43,61,73,109]:List ℕ) → n≠0 → ∃ x y : ZMod q, x≠0 ∧ x^6+y^6=n) := by
+  intro divisors ok good
+  subst q
+  let q := row.1
+  let g := row.2.1
+  let : Fact q.Prime := ⟨hq⟩
+  obtain ⟨⟨⟨pos,small⟩,divs⟩,wits⟩ := show
+    ((0<g ∧ g<q) ∧ (divisors q).all (fun d => d≤1 || g^((q-1)/d)%q != 1)) ∧
+    (List.range 7).all (fun i => let t := row.2.2[i]!
+      0<t.1 && t.1<q && (t.1^6+t.2.1^6+t.2.2^6)%q == (if i=0 then 0 else g^(i-1)%q) &&
+        (i==0 || ([37,43,61,73,109]:List ℕ).contains q || t.2.2==0)) by
+    simpa only [ok,Bool.and_eq_true,decide_eq_true_eq] using good
+  have test (d : ℕ) (hd : d.Prime) (dv : d∣q-1) : g^((q-1)/d)%q≠1 := by
+    let f := (q-1)/d
+    have product : d*f=q-1 := Nat.mul_div_cancel' dv
+    have pos : 0<f := Nat.pos_of_ne_zero (fun zero => by rw [zero,mul_zero] at product; have := hq.one_lt; omega)
+    have low : d<37 ∨ f<37 := by
+      by_contra! both
+      have h := Nat.mul_le_mul both.1 both.2
+      omega
+    have mem : d ∈ divisors q := by
+      apply List.mem_flatMap.mpr
+      rcases low with lt|lt
+      · exact ⟨d,List.mem_range.mpr lt,by simp [hd.pos,Nat.mod_eq_zero_of_dvd dv]⟩
+      · have df : f∣q-1 := ⟨d,by rw [←product,Nat.mul_comm]⟩
+        have quot : (q-1)/f=d := by rw [←product,Nat.mul_div_cancel _ pos]
+        exact ⟨f,List.mem_range.mpr lt,by simp [pos,Nat.mod_eq_zero_of_dvd df,quot]⟩
+    simpa [Nat.not_le_of_lt hd.one_lt] using List.all_eq_true.mp divs d mem
+  have wit (i : ℕ) (bound : i<7) : ∃ x y z : ZMod q,
+      x≠0 ∧ x^6+y^6+z^6=(if i=0 then 0 else (g:ZMod q)^(i-1)) ∧
+      (i≠0 → q∉([37,43,61,73,109]:List ℕ) → z=0) := by
+    let t := row.2.2[i]!
+    have ck := List.all_eq_true.mp wits i (List.mem_range.mpr bound)
+    change (((0<t.1 && t.1<q) && (t.1^6+t.2.1^6+t.2.2^6)%q == _) &&
+      (i==0 || ([37,43,61,73,109]:List ℕ).contains q || t.2.2==0)) = true at ck
+    simp only [Bool.and_eq_true,decide_eq_true_eq,beq_iff_eq] at ck
+    obtain ⟨ck,last⟩ := ck
+    refine ⟨t.1,t.2.1,t.2.2,?_,?_,?_⟩
+    · rw [Ne,ZMod.natCast_eq_zero_iff]
+      exact fun dv => (Nat.not_le_of_lt ck.1.2) (Nat.le_of_dvd ck.1.1 dv)
+    · have congr : t.1^6+t.2.1^6+t.2.2^6 ≡ (if i=0 then 0 else g^(i-1)) [MOD q] := by
+        by_cases e : i=0 <;> simpa [Nat.ModEq,e] using ck.2
+      have cast := (ZMod.natCast_eq_natCast_iff _ _ _).mpr congr
+      split at * <;> push_cast at cast <;> exact cast
+    · intro ne regular
+      have zero : t.2.2=0 := by simpa [ne,regular] using last
+      simp only [zero, Nat.cast_zero]
+  constructor
+  · apply cover_six_cosets hq pos small test _ _ n
+    · obtain ⟨x,y,z,hx,h,_⟩ := wit 0 (by decide)
+      exact ⟨x,y,z,hx,by simpa using h⟩
+    · intro i bound
+      obtain ⟨x,y,z,hx,h,_⟩ := wit (i+1) (by omega)
+      exact ⟨x,y,z,hx,by simpa using h⟩
+  · intro regular nonzero
+    apply binary_of_cover hq (generator hq pos small test) _ nonzero
+    intro i bound
+    obtain ⟨x,y,z,hx,h,last⟩ := wit (i+1) (by omega)
+    rw [last (by omega) regular] at h
+    exact ⟨x,y,hx,by simpa using h⟩
+
+private theorem ordinary_field_chunk (rows : List (ℕ × ℕ × List (ℕ × ℕ × ℕ))) (keys : List ℕ) (a b : ℕ)
+    {p : ℕ} (hp : p.Prime) (hi : p≤1297) (fit : a≤p ∧ p<a+b)
+    (passed : ([2,3,5,7,11,13,17,19,23,29,31] : List ℕ).all (fun d => p==d || p%d != 0) && decide (5≤p) && decide (p≠7) && !([13,19,31,67,79,139,223]:List ℕ).contains p) (n : ZMod p)
+    (projection : rows.map Prod.fst = keys)
+    (coverage : keys = (List.range' a b).filter (fun q => ([2,3,5,7,11,13,17,19,23,29,31] : List ℕ).all (fun d => q==d || q%d != 0) && decide (5≤q) && decide (q≠7) && !([13,19,31,67,79,139,223]:List ℕ).contains q)) :
+  let divisors (q : ℕ) := (List.range 37).flatMap (fun d =>
+    if 0<d ∧ (q-1)%d=0 then [d,(q-1)/d] else [])
+  let ok (v : ℕ × ℕ × List (ℕ × ℕ × ℕ)) : Bool :=
     let q := v.1
     let g := v.2.1
-    let : Fact q.Prime := ⟨hq⟩
-    obtain ⟨⟨⟨pos,small⟩,divs⟩,wits⟩ := show
-      ((0<g ∧ g<q) ∧ (divisors q).all (fun d => d≤1 || g^((q-1)/d)%q != 1)) ∧
-      (List.range 7).all (fun i => let t := v.2.2[i]!
-        0<t.1 && t.1<q && (t.1^6+t.2.1^6+t.2.2^6)%q == (if i=0 then 0 else g^(i-1)%q)) by
-      simpa only [ok,Bool.and_eq_true,decide_eq_true_eq] using good
-    have test (d : ℕ) (hd : d.Prime) (dv : d∣q-1) : g^((q-1)/d)%q≠1 := by
-      let f := (q-1)/d
-      have product : d*f=q-1 := Nat.mul_div_cancel' dv
-      have pos : 0<f := Nat.pos_of_ne_zero (fun zero => by rw [zero,mul_zero] at product; have := hq.one_lt; omega)
-      have low : d<37 ∨ f<37 := by
-        by_contra! both
-        have h := Nat.mul_le_mul both.1 both.2
-        omega
-      have mem : d ∈ divisors q := by
-        apply List.mem_flatMap.mpr
-        rcases low with lt|lt
-        · exact ⟨d,List.mem_range.mpr lt,by simp [hd.pos,Nat.mod_eq_zero_of_dvd dv]⟩
-        · have df : f∣q-1 := ⟨d,by rw [←product,Nat.mul_comm]⟩
-          have quot : (q-1)/f=d := by rw [←product,Nat.mul_div_cancel _ pos]
-          exact ⟨f,List.mem_range.mpr lt,by simp [pos,Nat.mod_eq_zero_of_dvd df,quot]⟩
-      simpa [Nat.not_le_of_lt hd.one_lt] using List.all_eq_true.mp divs d mem
-    have wit (i : ℕ) (bound : i<7) : ∃ x y z : ZMod q,
-        x≠0 ∧ x^6+y^6+z^6=(if i=0 then 0 else (g:ZMod q)^(i-1)) := by
-      let t := v.2.2[i]!
-      have ck := List.all_eq_true.mp wits i (List.mem_range.mpr bound)
-      change ((0<t.1 && t.1<q) && (t.1^6+t.2.1^6+t.2.2^6)%q == _) = true at ck
-      simp only [Bool.and_eq_true,decide_eq_true_eq,beq_iff_eq] at ck
-      refine ⟨t.1,t.2.1,t.2.2,?_,?_⟩
-      · rw [Ne,ZMod.natCast_eq_zero_iff]
-        exact fun dv => (Nat.not_le_of_lt ck.1.2) (Nat.le_of_dvd ck.1.1 dv)
-      · have congr : t.1^6+t.2.1^6+t.2.2^6 ≡ (if i=0 then 0 else g^(i-1)) [MOD q] := by
-          by_cases e : i=0 <;> simpa [Nat.ModEq,e] using ck.2
-        have cast := (ZMod.natCast_eq_natCast_iff _ _ _).mpr congr
-        split at * <;> push_cast at cast <;> exact cast
-    apply cover_six_cosets hq pos small test _ _ n
-    · simpa using wit 0 (by decide)
-    · intro i hi; simpa using wit (i+1) (by omega)
-  let sieve : List ℕ := [2,3,5,7,11,13,17,19,23,29,31]
-  have prime_pass : sieve.all (fun d => p==d || p%d != 0) := by
+    0<g && g<q &&
+      (divisors q).all (fun d => d≤1 || g^((q-1)/d)%q != 1) &&
+      (List.range 7).all fun i =>
+        let t := v.2.2[i]!
+        0<t.1 && t.1<q && (t.1^6+t.2.1^6+t.2.2^6)%q == (if i=0 then 0 else g^(i-1)%q) &&
+          (i==0 || ([37,43,61,73,109]:List ℕ).contains q || t.2.2==0)
+  rows.all ok →
+  (∃ x y z : ZMod p, x≠0 ∧ x^6+y^6+z^6=n) ∧
+  (p∉([37,43,61,73,109]:List ℕ) → n≠0 → ∃ x y : ZMod p, x≠0 ∧ x^6+y^6=n) := by
+  intro divisors ok validated
+  have mem : p∈rows.map Prod.fst := by
+    rw [projection,coverage]
+    exact List.mem_filter.mpr ⟨List.mem_range'_1.mpr fit,passed⟩
+  obtain ⟨row,hr,e⟩ := List.mem_map.mp mem
+  exact ordinary_field_sound row e hp hi n (List.all_eq_true.mp validated row hr)
+
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+/-- Certificate for the ordinary primes in [0, 59). -/
+private theorem ordinary_field_block_0 {p : ℕ} (hp : p.Prime)
+    (fit : 0≤p ∧ p<59) (passed : ([2,3,5,7,11,13,17,19,23,29,31] : List ℕ).all (fun d => p==d || p%d != 0) && decide (5≤p) && decide (p≠7) && !([13,19,31,67,79,139,223]:List ℕ).contains p) (n : ZMod p) :
+  (∃ x y z : ZMod p, x≠0 ∧ x^6+y^6+z^6=n) ∧
+  (p∉([37,43,61,73,109]:List ℕ) → n≠0 → ∃ x y : ZMod p, x≠0 ∧ x^6+y^6=n) := by
+  let rows : List (ℕ × ℕ × List (ℕ × ℕ × ℕ)) := [
+    (5,2,[(1,0,2),(1,0,0),(1,1,0),(2,0,0),(2,2,0),(1,0,0),(1,1,0)]),
+    (11,2,[(1,1,2),(1,0,0),(1,1,0),(1,3,0),(4,4,0),(1,4,0),(1,2,0)]),
+    (17,3,[(1,0,4),(1,0,0),(1,5,0),(2,2,0),(5,6,0),(2,0,0),(2,7,0)]),
+    (23,5,[(1,2,7),(1,0,0),(3,6,0),(1,1,0),(4,5,0),(4,4,0),(2,4,0)]),
+    (29,2,[(1,0,12),(1,0,0),(1,1,0),(3,0,0),(3,3,0),(9,0,0),(4,7,0)]),
+    (37,2,[(1,0,6),(1,0,0),(1,0,1),(3,3,3),(6,6,9),(1,3,3),(5,5,9)]),
+    (41,6,[(1,0,9),(1,0,0),(4,10,0),(3,5,0),(3,7,0),(11,11,0),(2,5,0)]),
+    (43,3,[(1,1,3),(1,0,0),(1,1,1),(1,5,10),(4,0,5),(1,2,5),(1,4,5)]),
+    (47,5,[(1,5,8),(1,0,0),(3,10,0),(1,3,0),(3,4,0),(4,4,0),(10,14,0)]),
+    (53,2,[(1,0,23),(1,0,0),(1,1,0),(4,7,0),(4,13,0),(1,4,0),(6,6,0)])]
+  apply ordinary_field_chunk rows [5,11,17,23,29,37,41,43,47,53] 0 59 hp (by omega) fit passed n rfl
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+/-- Certificate for the ordinary primes in [59, 109). -/
+private theorem ordinary_field_block_1 {p : ℕ} (hp : p.Prime)
+    (fit : 59≤p ∧ p<109) (passed : ([2,3,5,7,11,13,17,19,23,29,31] : List ℕ).all (fun d => p==d || p%d != 0) && decide (5≤p) && decide (p≠7) && !([13,19,31,67,79,139,223]:List ℕ).contains p) (n : ZMod p) :
+  (∃ x y z : ZMod p, x≠0 ∧ x^6+y^6+z^6=n) ∧
+  (p∉([37,43,61,73,109]:List ℕ) → n≠0 → ∃ x y : ZMod p, x≠0 ∧ x^6+y^6=n) := by
+  let rows : List (ℕ × ℕ × List (ℕ × ℕ × ℕ)) := [
+    (59,2,[(1,1,27),(1,0,0),(1,1,0),(1,7,0),(3,6,0),(8,10,0),(4,8,0)]),
+    (61,2,[(1,0,11),(1,0,0),(1,0,1),(1,0,2),(1,7,8),(3,11,16),(1,3,12)]),
+    (71,7,[(1,2,9),(1,0,0),(5,7,0),(4,0,0),(3,11,0),(4,6,0),(4,7,0)]),
+    (73,5,[(1,0,3),(1,0,0),(1,1,5),(1,0,14),(1,14,21),(1,2,13),(1,6,13)]),
+    (83,2,[(1,1,38),(1,0,0),(1,1,0),(12,20,0),(9,10,0),(10,0,0),(10,10,0)]),
+    (89,3,[(1,0,34),(1,0,0),(1,4,0),(2,12,0),(7,19,0),(2,3,0),(1,2,0)]),
+    (97,5,[(1,0,6),(1,0,0),(9,10,0),(12,13,0),(3,9,0),(26,26,0),(4,6,0)]),
+    (101,2,[(1,0,10),(1,0,0),(1,1,0),(4,8,0),(3,14,0),(3,6,0),(8,17,0)]),
+    (103,5,[(1,4,7),(1,0,0),(3,6,0),(2,2,0),(3,12,0),(10,17,0),(1,17,0)]),
+    (107,2,[(1,1,23),(1,0,0),(1,1,0),(1,5,0),(6,6,0),(9,16,0),(5,22,0)])]
+  apply ordinary_field_chunk rows [59,61,71,73,83,89,97,101,103,107] 59 50 hp (by omega) fit passed n rfl
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+/-- Certificate for the ordinary primes in [109, 173). -/
+private theorem ordinary_field_block_2 {p : ℕ} (hp : p.Prime)
+    (fit : 109≤p ∧ p<173) (passed : ([2,3,5,7,11,13,17,19,23,29,31] : List ℕ).all (fun d => p==d || p%d != 0) && decide (5≤p) && decide (p≠7) && !([13,19,31,67,79,139,223]:List ℕ).contains p) (n : ZMod p) :
+  (∃ x y z : ZMod p, x≠0 ∧ x^6+y^6+z^6=n) ∧
+  (p∉([37,43,61,73,109]:List ℕ) → n≠0 → ∃ x y : ZMod p, x≠0 ∧ x^6+y^6=n) := by
+  let rows : List (ℕ × ℕ × List (ℕ × ℕ × ℕ)) := [
+    (109,6,[(1,0,8),(1,0,0),(1,1,6),(1,1,10),(1,1,20),(2,8,10),(1,4,18)]),
+    (113,3,[(1,0,15),(1,0,0),(6,7,0),(9,14,0),(4,15,0),(8,8,0),(1,7,0)]),
+    (127,3,[(1,3,4),(1,0,0),(1,10,0),(1,16,0),(4,15,0),(9,16,0),(8,18,0)]),
+    (131,2,[(1,8,25),(1,0,0),(1,1,0),(15,26,0),(11,26,0),(12,16,0),(13,14,0)]),
+    (137,3,[(1,0,37),(1,0,0),(2,6,0),(16,17,0),(14,21,0),(8,9,0),(10,12,0)]),
+    (149,2,[(1,5,6),(1,0,0),(1,1,0),(8,11,0),(3,12,0),(17,0,0),(17,17,0)]),
+    (151,6,[(1,2,30),(1,0,0),(6,20,0),(2,39,0),(1,2,0),(6,15,0),(6,10,0)]),
+    (157,5,[(1,0,22),(1,0,0),(1,21,0),(2,15,0),(4,8,0),(1,9,0),(10,17,0)]),
+    (163,2,[(1,3,21),(1,0,0),(1,1,0),(4,24,0),(4,12,0),(4,10,0),(8,18,0)]),
+    (167,5,[(1,11,34),(1,0,0),(1,10,0),(11,0,0),(2,3,0),(3,6,0),(5,11,0)])]
+  apply ordinary_field_chunk rows [109,113,127,131,137,149,151,157,163,167] 109 64 hp (by omega) fit passed n rfl
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+/-- Certificate for the ordinary primes in [173, 233). -/
+private theorem ordinary_field_block_3 {p : ℕ} (hp : p.Prime)
+    (fit : 173≤p ∧ p<233) (passed : ([2,3,5,7,11,13,17,19,23,29,31] : List ℕ).all (fun d => p==d || p%d != 0) && decide (5≤p) && decide (p≠7) && !([13,19,31,67,79,139,223]:List ℕ).contains p) (n : ZMod p) :
+  (∃ x y z : ZMod p, x≠0 ∧ x^6+y^6+z^6=n) ∧
+  (p∉([37,43,61,73,109]:List ℕ) → n≠0 → ∃ x y : ZMod p, x≠0 ∧ x^6+y^6=n) := by
+  let rows : List (ℕ × ℕ × List (ℕ × ℕ × ℕ)) := [
+    (173,2,[(1,3,23),(1,0,0),(1,1,0),(4,10,0),(2,4,0),(14,15,0),(4,19,0)]),
+    (179,2,[(1,1,11),(1,0,0),(1,1,0),(4,23,0),(5,17,0),(15,29,0),(17,18,0)]),
+    (181,2,[(1,0,7),(1,0,0),(1,1,0),(3,7,0),(8,17,0),(2,17,0),(3,12,0)]),
+    (191,19,[(1,3,40),(1,0,0),(4,14,0),(4,4,0),(16,26,0),(14,14,0),(4,12,0)]),
+    (193,5,[(1,3,20),(1,0,0),(11,28,0),(10,15,0),(1,22,0),(29,29,0),(2,24,0)]),
+    (197,2,[(1,0,14),(1,0,0),(1,1,0),(2,11,0),(21,21,0),(23,24,0),(15,17,0)]),
+    (199,3,[(1,19,21),(1,0,0),(11,18,0),(4,19,0),(5,16,0),(12,19,0),(3,9,0)]),
+    (211,2,[(1,4,12),(1,0,0),(1,1,0),(10,38,0),(3,12,0),(5,11,0),(19,23,0)]),
+    (227,2,[(1,9,31),(1,0,0),(1,1,0),(12,17,0),(18,26,0),(20,30,0),(8,21,0)]),
+    (229,6,[(1,0,18),(1,0,0),(11,16,0),(5,31,0),(28,28,0),(26,28,0),(4,14,0)])]
+  apply ordinary_field_chunk rows [173,179,181,191,193,197,199,211,227,229] 173 60 hp (by omega) fit passed n rfl
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+/-- Certificate for the ordinary primes in [233, 283). -/
+private theorem ordinary_field_block_4 {p : ℕ} (hp : p.Prime)
+    (fit : 233≤p ∧ p<283) (passed : ([2,3,5,7,11,13,17,19,23,29,31] : List ℕ).all (fun d => p==d || p%d != 0) && decide (5≤p) && decide (p≠7) && !([13,19,31,67,79,139,223]:List ℕ).contains p) (n : ZMod p) :
+  (∃ x y z : ZMod p, x≠0 ∧ x^6+y^6+z^6=n) ∧
+  (p∉([37,43,61,73,109]:List ℕ) → n≠0 → ∃ x y : ZMod p, x≠0 ∧ x^6+y^6=n) := by
+  let rows : List (ℕ × ℕ × List (ℕ × ℕ × ℕ)) := [
+    (233,3,[(1,11,28),(1,0,0),(7,8,0),(30,31,0),(1,20,0),(8,11,0),(6,15,0)]),
+    (239,7,[(1,23,35),(1,0,0),(9,20,0),(9,9,0),(10,14,0),(11,12,0),(15,34,0)]),
+    (241,7,[(1,0,4),(1,0,0),(1,3,0),(7,22,0),(7,13,0),(4,38,0),(1,8,0)]),
+    (251,6,[(1,16,16),(1,0,0),(11,11,0),(10,20,0),(35,35,0),(11,14,0),(1,15,0)]),
+    (257,3,[(1,0,16),(1,0,0),(7,11,0),(5,20,0),(26,33,0),(21,0,0),(1,22,0)]),
+    (263,5,[(1,6,33),(1,0,0),(11,18,0),(6,16,0),(12,21,0),(9,9,0),(25,32,0)]),
+    (269,2,[(1,4,28),(1,0,0),(1,1,0),(14,30,0),(17,23,0),(6,9,0),(11,37,0)]),
+    (271,6,[(1,13,23),(1,0,0),(7,23,0),(1,7,0),(4,42,0),(5,11,0),(1,3,0)]),
+    (277,5,[(1,0,35),(1,0,0),(2,4,0),(4,13,0),(7,7,0),(13,30,0),(37,39,0)]),
+    (281,3,[(1,4,33),(1,0,0),(1,20,0),(15,0,0),(3,14,0),(13,15,0),(24,38,0)])]
+  apply ordinary_field_chunk rows [233,239,241,251,257,263,269,271,277,281] 233 50 hp (by omega) fit passed n rfl
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+/-- Certificate for the ordinary primes in [283, 353). -/
+private theorem ordinary_field_block_5 {p : ℕ} (hp : p.Prime)
+    (fit : 283≤p ∧ p<353) (passed : ([2,3,5,7,11,13,17,19,23,29,31] : List ℕ).all (fun d => p==d || p%d != 0) && decide (5≤p) && decide (p≠7) && !([13,19,31,67,79,139,223]:List ℕ).contains p) (n : ZMod p) :
+  (∃ x y z : ZMod p, x≠0 ∧ x^6+y^6+z^6=n) ∧
+  (p∉([37,43,61,73,109]:List ℕ) → n≠0 → ∃ x y : ZMod p, x≠0 ∧ x^6+y^6=n) := by
+  let rows : List (ℕ × ℕ × List (ℕ × ℕ × ℕ)) := [
+    (283,3,[(1,1,27),(1,0,0),(4,18,0),(4,15,0),(5,9,0),(40,49,0),(16,20,0)]),
+    (293,2,[(1,3,33),(1,0,0),(1,1,0),(4,20,0),(6,9,0),(4,14,0),(5,17,0)]),
+    (307,5,[(2,5,5),(1,0,0),(1,15,0),(1,9,0),(9,10,0),(6,39,0),(1,14,0)]),
+    (311,17,[(1,12,17),(1,0,0),(5,9,0),(19,0,0),(10,47,0),(5,26,0),(4,13,0)]),
+    (313,10,[(1,0,25),(1,0,0),(5,23,0),(2,13,0),(17,26,0),(6,10,0),(53,65,0)]),
+    (317,2,[(1,9,13),(1,0,0),(1,1,0),(12,24,0),(11,24,0),(14,15,0),(4,6,0)]),
+    (331,3,[(1,2,39),(1,0,0),(13,13,0),(39,47,0),(7,49,0),(6,26,0),(15,25,0)]),
+    (337,10,[(1,3,17),(1,0,0),(4,8,0),(2,7,0),(12,18,0),(14,14,0),(8,51,0)]),
+    (347,2,[(1,4,26),(1,0,0),(1,1,0),(1,15,0),(34,38,0),(7,0,0),(7,7,0)]),
+    (349,2,[(1,0,24),(1,0,0),(1,1,0),(2,12,0),(8,15,0),(6,27,0),(1,3,0)])]
+  apply ordinary_field_chunk rows [283,293,307,311,313,317,331,337,347,349] 283 70 hp (by omega) fit passed n rfl
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+/-- Certificate for the ordinary primes in [353, 419). -/
+private theorem ordinary_field_block_6 {p : ℕ} (hp : p.Prime)
+    (fit : 353≤p ∧ p<419) (passed : ([2,3,5,7,11,13,17,19,23,29,31] : List ℕ).all (fun d => p==d || p%d != 0) && decide (5≤p) && decide (p≠7) && !([13,19,31,67,79,139,223]:List ℕ).contains p) (n : ZMod p) :
+  (∃ x y z : ZMod p, x≠0 ∧ x^6+y^6+z^6=n) ∧
+  (p∉([37,43,61,73,109]:List ℕ) → n≠0 → ∃ x y : ZMod p, x≠0 ∧ x^6+y^6=n) := by
+  let rows : List (ℕ × ℕ × List (ℕ × ℕ × ℕ)) := [
+    (353,3,[(1,5,31),(1,0,0),(12,14,0),(18,20,0),(12,36,0),(6,15,0),(10,38,0)]),
+    (359,7,[(1,5,29),(1,0,0),(10,12,0),(17,17,0),(12,25,0),(21,21,0),(2,14,0)]),
+    (367,6,[(1,27,34),(1,0,0),(7,14,0),(38,42,0),(11,14,0),(3,23,0),(12,29,0)]),
+    (373,2,[(2,0,27),(1,0,0),(1,1,0),(14,18,0),(5,16,0),(26,33,0),(1,6,0)]),
+    (379,2,[(2,9,19),(1,0,0),(1,1,0),(10,24,0),(12,20,0),(61,63,0),(20,27,0)]),
+    (383,5,[(1,4,12),(1,0,0),(6,45,0),(12,18,0),(21,34,0),(25,27,0),(5,14,0)]),
+    (389,2,[(2,4,17),(1,0,0),(1,1,0),(12,26,0),(21,27,0),(3,5,0),(41,45,0)]),
+    (397,5,[(1,2,3),(1,0,0),(9,11,0),(8,15,0),(1,8,0),(9,33,0),(29,40,0)]),
+    (401,3,[(1,0,20),(1,0,0),(28,46,0),(20,24,0),(13,31,0),(11,12,0),(10,40,0)]),
+    (409,21,[(2,0,25),(1,0,0),(21,52,0),(3,26,0),(5,24,0),(4,13,0),(13,16,0)])]
+  apply ordinary_field_chunk rows [353,359,367,373,379,383,389,397,401,409] 353 66 hp (by omega) fit passed n rfl
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+/-- Certificate for the ordinary primes in [419, 467). -/
+private theorem ordinary_field_block_7 {p : ℕ} (hp : p.Prime)
+    (fit : 419≤p ∧ p<467) (passed : ([2,3,5,7,11,13,17,19,23,29,31] : List ℕ).all (fun d => p==d || p%d != 0) && decide (5≤p) && decide (p≠7) && !([13,19,31,67,79,139,223]:List ℕ).contains p) (n : ZMod p) :
+  (∃ x y z : ZMod p, x≠0 ∧ x^6+y^6+z^6=n) ∧
+  (p∉([37,43,61,73,109]:List ℕ) → n≠0 → ∃ x y : ZMod p, x≠0 ∧ x^6+y^6=n) := by
+  let rows : List (ℕ × ℕ × List (ℕ × ℕ × ℕ)) := [
+    (419,2,[(1,8,9),(1,0,0),(1,1,0),(38,43,0),(17,33,0),(7,14,0),(5,7,0)]),
+    (421,2,[(1,0,29),(1,0,0),(1,1,0),(15,17,0),(9,26,0),(4,24,0),(23,47,0)]),
+    (431,7,[(2,25,38),(1,0,0),(17,24,0),(3,22,0),(11,27,0),(3,20,0),(16,23,0)]),
+    (433,5,[(1,1,19),(1,0,0),(1,33,0),(22,38,0),(15,19,0),(2,40,0),(27,42,0)]),
+    (439,15,[(2,14,37),(1,0,0),(19,21,0),(53,65,0),(14,50,0),(6,73,0),(29,42,0)]),
+    (443,2,[(1,10,40),(1,0,0),(1,1,0),(11,0,0),(5,8,0),(17,60,0),(14,19,0)]),
+    (449,3,[(1,4,15),(1,0,0),(13,15,0),(9,26,0),(11,22,0),(9,11,0),(13,26,0)]),
+    (457,13,[(1,0,18),(1,0,0),(20,43,0),(47,52,0),(66,70,0),(18,26,0),(49,52,0)]),
+    (461,2,[(1,9,10),(1,0,0),(1,1,0),(6,19,0),(11,17,0),(8,22,0),(7,11,0)]),
+    (463,3,[(1,8,32),(1,0,0),(8,9,0),(24,47,0),(11,28,0),(7,13,0),(12,27,0)])]
+  apply ordinary_field_chunk rows [419,421,431,433,439,443,449,457,461,463] 419 48 hp (by omega) fit passed n rfl
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+/-- Certificate for the ordinary primes in [467, 547). -/
+private theorem ordinary_field_block_8 {p : ℕ} (hp : p.Prime)
+    (fit : 467≤p ∧ p<547) (passed : ([2,3,5,7,11,13,17,19,23,29,31] : List ℕ).all (fun d => p==d || p%d != 0) && decide (5≤p) && decide (p≠7) && !([13,19,31,67,79,139,223]:List ℕ).contains p) (n : ZMod p) :
+  (∃ x y z : ZMod p, x≠0 ∧ x^6+y^6+z^6=n) ∧
+  (p∉([37,43,61,73,109]:List ℕ) → n≠0 → ∃ x y : ZMod p, x≠0 ∧ x^6+y^6=n) := by
+  let rows : List (ℕ × ℕ × List (ℕ × ℕ × ℕ)) := [
+    (467,2,[(1,12,32),(1,0,0),(1,1,0),(11,16,0),(9,32,0),(12,25,0),(19,41,0)]),
+    (479,13,[(1,5,39),(1,0,0),(37,46,0),(25,32,0),(1,17,0),(17,27,0),(3,5,0)]),
+    (487,3,[(1,11,18),(1,0,0),(10,27,0),(7,45,0),(2,36,0),(9,38,0),(1,3,0)]),
+    (491,2,[(1,1,33),(1,0,0),(1,1,0),(21,50,0),(34,35,0),(34,40,0),(22,24,0)]),
+    (499,7,[(1,6,6),(1,0,0),(1,9,0),(12,33,0),(9,16,0),(5,6,0),(28,38,0)]),
+    (503,5,[(1,8,31),(1,0,0),(12,27,0),(15,26,0),(16,23,0),(36,43,0),(21,38,0)]),
+    (509,2,[(1,5,28),(1,0,0),(1,1,0),(14,34,0),(2,24,0),(12,18,0),(7,13,0)]),
+    (521,3,[(1,16,25),(1,0,0),(1,15,0),(4,8,0),(21,22,0),(8,0,0),(22,66,0)]),
+    (523,2,[(1,2,5),(1,0,0),(1,1,0),(28,37,0),(5,9,0),(7,13,0),(75,91,0)]),
+    (541,2,[(1,15,36),(1,0,0),(1,1,0),(10,17,0),(1,13,0),(31,33,0),(30,47,0)])]
+  apply ordinary_field_chunk rows [467,479,487,491,499,503,509,521,523,541] 467 80 hp (by omega) fit passed n rfl
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+/-- Certificate for the ordinary primes in [547, 607). -/
+private theorem ordinary_field_block_9 {p : ℕ} (hp : p.Prime)
+    (fit : 547≤p ∧ p<607) (passed : ([2,3,5,7,11,13,17,19,23,29,31] : List ℕ).all (fun d => p==d || p%d != 0) && decide (5≤p) && decide (p≠7) && !([13,19,31,67,79,139,223]:List ℕ).contains p) (n : ZMod p) :
+  (∃ x y z : ZMod p, x≠0 ∧ x^6+y^6+z^6=n) ∧
+  (p∉([37,43,61,73,109]:List ℕ) → n≠0 → ∃ x y : ZMod p, x≠0 ∧ x^6+y^6=n) := by
+  let rows : List (ℕ × ℕ × List (ℕ × ℕ × ℕ)) := [
+    (547,2,[(1,2,37),(1,0,0),(1,1,0),(9,50,0),(21,29,0),(10,22,0),(17,22,0)]),
+    (557,2,[(2,5,12),(1,0,0),(1,1,0),(5,15,0),(1,34,0),(4,16,0),(10,13,0)]),
+    (563,2,[(1,1,38),(1,0,0),(1,1,0),(4,20,0),(29,36,0),(4,5,0),(30,61,0)]),
+    (569,3,[(1,1,6),(1,0,0),(48,52,0),(9,40,0),(13,30,0),(10,15,0),(1,52,0)]),
+    (571,3,[(3,11,16),(1,0,0),(15,17,0),(22,66,0),(15,38,0),(49,56,0),(2,10,0)]),
+    (577,5,[(1,0,24),(1,0,0),(2,7,0),(1,9,0),(4,15,0),(9,9,0),(9,32,0)]),
+    (587,2,[(1,6,38),(1,0,0),(1,1,0),(7,8,0),(30,30,0),(35,42,0),(3,15,0)]),
+    (593,3,[(1,25,29),(1,0,0),(20,28,0),(2,4,0),(31,36,0),(3,4,0),(15,23,0)]),
+    (599,7,[(2,3,18),(1,0,0),(18,53,0),(19,23,0),(28,29,0),(44,44,0),(63,65,0)]),
+    (601,7,[(1,0,5),(1,0,0),(16,38,0),(9,40,0),(4,7,0),(4,8,0),(4,28,0)])]
+  apply ordinary_field_chunk rows [547,557,563,569,571,577,587,593,599,601] 547 60 hp (by omega) fit passed n rfl
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+/-- Certificate for the ordinary primes in [607, 661). -/
+private theorem ordinary_field_block_10 {p : ℕ} (hp : p.Prime)
+    (fit : 607≤p ∧ p<661) (passed : ([2,3,5,7,11,13,17,19,23,29,31] : List ℕ).all (fun d => p==d || p%d != 0) && decide (5≤p) && decide (p≠7) && !([13,19,31,67,79,139,223]:List ℕ).contains p) (n : ZMod p) :
+  (∃ x y z : ZMod p, x≠0 ∧ x^6+y^6+z^6=n) ∧
+  (p∉([37,43,61,73,109]:List ℕ) → n≠0 → ∃ x y : ZMod p, x≠0 ∧ x^6+y^6=n) := by
+  let rows : List (ℕ × ℕ × List (ℕ × ℕ × ℕ)) := [
+    (607,3,[(1,10,11),(1,0,0),(15,44,0),(2,13,0),(19,28,0),(19,34,0),(32,53,0)]),
+    (613,2,[(1,0,35),(1,0,0),(1,1,0),(12,26,0),(21,26,0),(16,29,0),(3,44,0)]),
+    (617,3,[(2,3,20),(1,0,0),(22,27,0),(23,23,0),(19,37,0),(18,54,0),(7,20,0)]),
+    (619,2,[(1,9,35),(1,0,0),(1,1,0),(24,35,0),(17,24,0),(17,20,0),(1,18,0)]),
+    (631,3,[(1,10,23),(1,0,0),(11,13,0),(27,33,0),(26,54,0),(19,52,0),(22,34,0)]),
+    (641,3,[(1,5,33),(1,0,0),(16,21,0),(16,19,0),(8,9,0),(1,31,0),(26,30,0)]),
+    (643,11,[(1,1,35),(1,0,0),(15,34,0),(5,23,0),(30,77,0),(6,10,0),(23,71,0)]),
+    (647,5,[(3,4,25),(1,0,0),(3,19,0),(30,55,0),(1,27,0),(26,28,0),(13,23,0)]),
+    (653,2,[(1,15,36),(1,0,0),(1,1,0),(14,32,0),(7,9,0),(3,42,0),(47,47,0)]),
+    (659,2,[(1,1,40),(1,0,0),(1,1,0),(4,8,0),(7,27,0),(49,71,0),(10,16,0)])]
+  apply ordinary_field_chunk rows [607,613,617,619,631,641,643,647,653,659] 607 54 hp (by omega) fit passed n rfl
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+/-- Certificate for the ordinary primes in [661, 739). -/
+private theorem ordinary_field_block_11 {p : ℕ} (hp : p.Prime)
+    (fit : 661≤p ∧ p<739) (passed : ([2,3,5,7,11,13,17,19,23,29,31] : List ℕ).all (fun d => p==d || p%d != 0) && decide (5≤p) && decide (p≠7) && !([13,19,31,67,79,139,223]:List ℕ).contains p) (n : ZMod p) :
+  (∃ x y z : ZMod p, x≠0 ∧ x^6+y^6+z^6=n) ∧
+  (p∉([37,43,61,73,109]:List ℕ) → n≠0 → ∃ x y : ZMod p, x≠0 ∧ x^6+y^6=n) := by
+  let rows : List (ℕ × ℕ × List (ℕ × ℕ × ℕ)) := [
+    (661,2,[(4,34,37),(1,0,0),(1,1,0),(3,43,0),(5,12,0),(27,33,0),(5,36,0)]),
+    (673,5,[(1,0,16),(1,0,0),(11,25,0),(19,59,0),(11,43,0),(59,60,0),(28,38,0)]),
+    (677,2,[(1,0,26),(1,0,0),(1,1,0),(8,48,0),(26,31,0),(8,38,0),(14,34,0)]),
+    (683,5,[(1,1,4),(1,0,0),(1,16,0),(4,37,0),(24,36,0),(31,50,0),(22,22,0)]),
+    (691,3,[(1,10,37),(1,0,0),(15,18,0),(44,55,0),(6,6,0),(1,26,0),(2,7,0)]),
+    (701,2,[(2,6,33),(1,0,0),(1,1,0),(35,52,0),(32,43,0),(27,32,0),(14,63,0)]),
+    (709,2,[(1,5,29),(1,0,0),(1,1,0),(11,23,0),(3,20,0),(38,45,0),(14,18,0)]),
+    (719,11,[(1,16,18),(1,0,0),(1,3,0),(23,25,0),(42,65,0),(1,23,0),(6,37,0)]),
+    (727,5,[(1,2,34),(1,0,0),(1,9,0),(3,30,0),(6,14,0),(7,30,0),(76,79,0)]),
+    (733,6,[(2,0,27),(1,0,0),(9,21,0),(7,33,0),(7,35,0),(42,70,0),(36,44,0)])]
+  apply ordinary_field_chunk rows [661,673,677,683,691,701,709,719,727,733] 661 78 hp (by omega) fit passed n rfl
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+/-- Certificate for the ordinary primes in [739, 811). -/
+private theorem ordinary_field_block_12 {p : ℕ} (hp : p.Prime)
+    (fit : 739≤p ∧ p<811) (passed : ([2,3,5,7,11,13,17,19,23,29,31] : List ℕ).all (fun d => p==d || p%d != 0) && decide (5≤p) && decide (p≠7) && !([13,19,31,67,79,139,223]:List ℕ).contains p) (n : ZMod p) :
+  (∃ x y z : ZMod p, x≠0 ∧ x^6+y^6+z^6=n) ∧
+  (p∉([37,43,61,73,109]:List ℕ) → n≠0 → ∃ x y : ZMod p, x≠0 ∧ x^6+y^6=n) := by
+  let rows : List (ℕ × ℕ × List (ℕ × ℕ × ℕ)) := [
+    (739,3,[(1,1,21),(1,0,0),(18,45,0),(26,59,0),(20,20,0),(15,19,0),(32,54,0)]),
+    (743,5,[(1,6,26),(1,0,0),(32,47,0),(15,22,0),(18,38,0),(16,30,0),(1,26,0)]),
+    (751,3,[(6,19,34),(1,0,0),(17,32,0),(4,10,0),(1,90,0),(14,46,0),(10,36,0)]),
+    (757,2,[(1,3,9),(1,0,0),(1,1,0),(1,10,0),(8,52,0),(24,40,0),(20,24,0)]),
+    (761,6,[(1,0,39),(1,0,0),(7,38,0),(22,0,0),(9,11,0),(34,71,0),(30,43,0)]),
+    (769,11,[(1,0,19),(1,0,0),(19,31,0),(50,50,0),(45,74,0),(5,11,0),(23,26,0)]),
+    (773,2,[(1,7,27),(1,0,0),(1,1,0),(28,49,0),(14,51,0),(25,27,0),(28,34,0)]),
+    (787,2,[(4,13,24),(1,0,0),(1,1,0),(13,39,0),(14,24,0),(4,53,0),(15,18,0)]),
+    (797,2,[(1,6,16),(1,0,0),(1,1,0),(15,20,0),(12,27,0),(6,27,0),(81,88,0)]),
+    (809,3,[(1,2,26),(1,0,0),(2,31,0),(15,19,0),(79,89,0),(57,63,0),(9,13,0)])]
+  apply ordinary_field_chunk rows [739,743,751,757,761,769,773,787,797,809] 739 72 hp (by omega) fit passed n rfl
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+/-- Certificate for the ordinary primes in [811, 877). -/
+private theorem ordinary_field_block_13 {p : ℕ} (hp : p.Prime)
+    (fit : 811≤p ∧ p<877) (passed : ([2,3,5,7,11,13,17,19,23,29,31] : List ℕ).all (fun d => p==d || p%d != 0) && decide (5≤p) && decide (p≠7) && !([13,19,31,67,79,139,223]:List ℕ).contains p) (n : ZMod p) :
+  (∃ x y z : ZMod p, x≠0 ∧ x^6+y^6+z^6=n) ∧
+  (p∉([37,43,61,73,109]:List ℕ) → n≠0 → ∃ x y : ZMod p, x≠0 ∧ x^6+y^6=n) := by
+  let rows : List (ℕ × ℕ × List (ℕ × ℕ × ℕ)) := [
+    (811,3,[(1,2,20),(1,0,0),(16,36,0),(24,34,0),(19,46,0),(12,26,0),(13,18,0)]),
+    (821,2,[(1,18,38),(1,0,0),(1,1,0),(6,14,0),(1,12,0),(6,39,0),(25,36,0)]),
+    (823,3,[(5,14,18),(1,0,0),(11,16,0),(3,18,0),(44,48,0),(25,28,0),(12,18,0)]),
+    (827,2,[(1,10,34),(1,0,0),(1,1,0),(9,52,0),(37,88,0),(39,72,0),(47,53,0)]),
+    (829,2,[(1,5,25),(1,0,0),(1,1,0),(30,34,0),(16,38,0),(4,28,0),(31,50,0)]),
+    (839,11,[(1,28,31),(1,0,0),(18,29,0),(41,42,0),(22,32,0),(7,7,0),(23,24,0)]),
+    (853,2,[(1,2,7),(1,0,0),(1,1,0),(6,20,0),(25,32,0),(26,28,0),(22,72,0)]),
+    (857,3,[(1,8,20),(1,0,0),(8,9,0),(19,0,0),(13,26,0),(8,25,0),(9,11,0)]),
+    (859,2,[(1,24,35),(1,0,0),(1,1,0),(2,25,0),(10,67,0),(8,64,0),(52,57,0)]),
+    (863,5,[(1,21,35),(1,0,0),(1,12,0),(33,45,0),(22,58,0),(11,27,0),(45,55,0)])]
+  apply ordinary_field_chunk rows [811,821,823,827,829,839,853,857,859,863] 811 66 hp (by omega) fit passed n rfl
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+/-- Certificate for the ordinary primes in [877, 947). -/
+private theorem ordinary_field_block_14 {p : ℕ} (hp : p.Prime)
+    (fit : 877≤p ∧ p<947) (passed : ([2,3,5,7,11,13,17,19,23,29,31] : List ℕ).all (fun d => p==d || p%d != 0) && decide (5≤p) && decide (p≠7) && !([13,19,31,67,79,139,223]:List ℕ).contains p) (n : ZMod p) :
+  (∃ x y z : ZMod p, x≠0 ∧ x^6+y^6+z^6=n) ∧
+  (p∉([37,43,61,73,109]:List ℕ) → n≠0 → ∃ x y : ZMod p, x≠0 ∧ x^6+y^6=n) := by
+  let rows : List (ℕ × ℕ × List (ℕ × ℕ × ℕ)) := [
+    (877,2,[(1,19,21),(1,0,0),(1,1,0),(7,45,0),(9,32,0),(30,55,0),(29,48,0)]),
+    (881,3,[(4,17,33),(1,0,0),(36,43,0),(9,30,0),(2,6,0),(19,19,0),(5,7,0)]),
+    (883,2,[(1,17,28),(1,0,0),(1,1,0),(35,38,0),(8,88,0),(11,91,0),(13,24,0)]),
+    (887,5,[(1,21,39),(1,0,0),(15,29,0),(1,23,0),(36,50,0),(40,40,0),(16,37,0)]),
+    (907,2,[(6,17,29),(1,0,0),(1,1,0),(50,58,0),(21,25,0),(10,16,0),(48,60,0)]),
+    (911,17,[(3,12,28),(1,0,0),(60,85,0),(29,42,0),(24,37,0),(27,54,0),(3,71,0)]),
+    (919,7,[(2,29,39),(1,0,0),(19,30,0),(10,20,0),(64,73,0),(21,22,0),(11,59,0)]),
+    (929,3,[(1,4,27),(1,0,0),(18,51,0),(11,26,0),(24,79,0),(16,18,0),(20,40,0)]),
+    (937,5,[(3,26,37),(1,0,0),(8,10,0),(10,14,0),(2,18,0),(11,26,0),(10,22,0)]),
+    (941,2,[(3,14,21),(1,0,0),(1,1,0),(7,57,0),(38,40,0),(23,48,0),(44,85,0)])]
+  apply ordinary_field_chunk rows [877,881,883,887,907,911,919,929,937,941] 877 70 hp (by omega) fit passed n rfl
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+/-- Certificate for the ordinary primes in [947, 1019). -/
+private theorem ordinary_field_block_15 {p : ℕ} (hp : p.Prime)
+    (fit : 947≤p ∧ p<1019) (passed : ([2,3,5,7,11,13,17,19,23,29,31] : List ℕ).all (fun d => p==d || p%d != 0) && decide (5≤p) && decide (p≠7) && !([13,19,31,67,79,139,223]:List ℕ).contains p) (n : ZMod p) :
+  (∃ x y z : ZMod p, x≠0 ∧ x^6+y^6+z^6=n) ∧
+  (p∉([37,43,61,73,109]:List ℕ) → n≠0 → ∃ x y : ZMod p, x≠0 ∧ x^6+y^6=n) := by
+  let rows : List (ℕ × ℕ × List (ℕ × ℕ × ℕ)) := [
+    (947,2,[(1,5,5),(1,0,0),(1,1,0),(26,35,0),(10,42,0),(3,48,0),(2,10,0)]),
+    (953,3,[(1,9,20),(1,0,0),(8,11,0),(26,28,0),(12,24,0),(7,16,0),(4,6,0)]),
+    (967,5,[(2,10,37),(1,0,0),(18,20,0),(32,32,0),(15,23,0),(29,45,0),(37,59,0)]),
+    (971,6,[(2,13,13),(1,0,0),(21,29,0),(4,15,0),(28,34,0),(11,45,0),(6,19,0)]),
+    (977,3,[(2,2,23),(1,0,0),(1,33,0),(62,63,0),(24,50,0),(10,10,0),(30,42,0)]),
+    (983,5,[(5,24,29),(1,0,0),(1,17,0),(3,13,0),(18,22,0),(9,17,0),(5,13,0)]),
+    (991,6,[(1,3,32),(1,0,0),(46,65,0),(14,50,0),(31,84,0),(7,22,0),(5,6,0)]),
+    (997,7,[(2,7,8),(1,0,0),(25,39,0),(9,10,0),(5,5,0),(27,29,0),(4,37,0)]),
+    (1009,11,[(1,6,11),(1,0,0),(69,92,0),(17,74,0),(30,46,0),(13,13,0),(6,14,0)]),
+    (1013,3,[(1,13,19),(1,0,0),(42,43,0),(37,0,0),(41,84,0),(18,40,0),(30,30,0)])]
+  apply ordinary_field_chunk rows [947,953,967,971,977,983,991,997,1009,1013] 947 72 hp (by omega) fit passed n rfl
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+/-- Certificate for the ordinary primes in [1019, 1087). -/
+private theorem ordinary_field_block_16 {p : ℕ} (hp : p.Prime)
+    (fit : 1019≤p ∧ p<1087) (passed : ([2,3,5,7,11,13,17,19,23,29,31] : List ℕ).all (fun d => p==d || p%d != 0) && decide (5≤p) && decide (p≠7) && !([13,19,31,67,79,139,223]:List ℕ).contains p) (n : ZMod p) :
+  (∃ x y z : ZMod p, x≠0 ∧ x^6+y^6+z^6=n) ∧
+  (p∉([37,43,61,73,109]:List ℕ) → n≠0 → ∃ x y : ZMod p, x≠0 ∧ x^6+y^6=n) := by
+  let rows : List (ℕ × ℕ × List (ℕ × ℕ × ℕ)) := [
+    (1019,2,[(2,9,29),(1,0,0),(1,1,0),(42,65,0),(38,42,0),(22,48,0),(30,60,0)]),
+    (1021,10,[(1,7,34),(1,0,0),(14,15,0),(11,26,0),(7,28,0),(43,53,0),(3,7,0)]),
+    (1031,14,[(3,28,37),(1,0,0),(6,16,0),(28,31,0),(33,37,0),(10,26,0),(55,74,0)]),
+    (1033,5,[(1,0,14),(1,0,0),(14,33,0),(8,16,0),(17,38,0),(34,44,0),(2,19,0)]),
+    (1039,3,[(3,7,15),(1,0,0),(10,17,0),(57,77,0),(11,19,0),(17,17,0),(1,7,0)]),
+    (1049,3,[(2,9,36),(1,0,0),(32,71,0),(3,19,0),(26,62,0),(23,40,0),(45,79,0)]),
+    (1051,7,[(2,19,19),(1,0,0),(20,45,0),(10,26,0),(7,20,0),(6,15,0),(7,38,0)]),
+    (1061,2,[(1,30,35),(1,0,0),(1,1,0),(15,32,0),(16,52,0),(4,66,0),(36,72,0)]),
+    (1063,3,[(2,4,21),(1,0,0),(53,56,0),(26,48,0),(61,78,0),(2,12,0),(3,38,0)]),
+    (1069,6,[(1,0,34),(1,0,0),(59,66,0),(27,58,0),(12,66,0),(11,34,0),(21,46,0)])]
+  apply ordinary_field_chunk rows [1019,1021,1031,1033,1039,1049,1051,1061,1063,1069] 1019 68 hp (by omega) fit passed n rfl
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+/-- Certificate for the ordinary primes in [1087, 1153). -/
+private theorem ordinary_field_block_17 {p : ℕ} (hp : p.Prime)
+    (fit : 1087≤p ∧ p<1153) (passed : ([2,3,5,7,11,13,17,19,23,29,31] : List ℕ).all (fun d => p==d || p%d != 0) && decide (5≤p) && decide (p≠7) && !([13,19,31,67,79,139,223]:List ℕ).contains p) (n : ZMod p) :
+  (∃ x y z : ZMod p, x≠0 ∧ x^6+y^6+z^6=n) ∧
+  (p∉([37,43,61,73,109]:List ℕ) → n≠0 → ∃ x y : ZMod p, x≠0 ∧ x^6+y^6=n) := by
+  let rows : List (ℕ × ℕ × List (ℕ × ℕ × ℕ)) := [
+    (1087,3,[(2,5,29),(1,0,0),(12,33,0),(1,33,0),(2,32,0),(28,31,0),(33,34,0)]),
+    (1091,2,[(1,14,14),(1,0,0),(1,1,0),(13,19,0),(9,45,0),(46,66,0),(2,28,0)]),
+    (1093,5,[(1,5,39),(1,0,0),(28,55,0),(6,67,0),(9,19,0),(4,11,0),(97,118,0)]),
+    (1097,3,[(1,27,32),(1,0,0),(2,19,0),(13,0,0),(35,48,0),(3,46,0),(17,31,0)]),
+    (1103,5,[(1,6,26),(1,0,0),(41,43,0),(13,15,0),(6,9,0),(39,44,0),(11,42,0)]),
+    (1109,2,[(1,17,31),(1,0,0),(1,1,0),(17,25,0),(38,70,0),(22,43,0),(39,49,0)]),
+    (1117,2,[(1,0,11),(1,0,0),(1,1,0),(1,30,0),(14,25,0),(9,31,0),(24,34,0)]),
+    (1123,2,[(4,6,23),(1,0,0),(1,1,0),(20,28,0),(11,43,0),(32,55,0),(6,29,0)]),
+    (1129,11,[(1,4,40),(1,0,0),(43,44,0),(18,50,0),(52,60,0),(8,68,0),(53,65,0)]),
+    (1151,17,[(1,4,21),(1,0,0),(9,30,0),(54,76,0),(31,78,0),(22,0,0),(13,48,0)])]
+  apply ordinary_field_chunk rows [1087,1091,1093,1097,1103,1109,1117,1123,1129,1151] 1087 66 hp (by omega) fit passed n rfl
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+/-- Certificate for the ordinary primes in [1153, 1229). -/
+private theorem ordinary_field_block_18 {p : ℕ} (hp : p.Prime)
+    (fit : 1153≤p ∧ p<1229) (passed : ([2,3,5,7,11,13,17,19,23,29,31] : List ℕ).all (fun d => p==d || p%d != 0) && decide (5≤p) && decide (p≠7) && !([13,19,31,67,79,139,223]:List ℕ).contains p) (n : ZMod p) :
+  (∃ x y z : ZMod p, x≠0 ∧ x^6+y^6+z^6=n) ∧
+  (p∉([37,43,61,73,109]:List ℕ) → n≠0 → ∃ x y : ZMod p, x≠0 ∧ x^6+y^6=n) := by
+  let rows : List (ℕ × ℕ × List (ℕ × ℕ × ℕ)) := [
+    (1153,5,[(2,6,11),(1,0,0),(3,20,0),(10,35,0),(22,37,0),(4,42,0),(88,93,0)]),
+    (1163,5,[(3,21,32),(1,0,0),(18,26,0),(10,19,0),(73,98,0),(12,40,0),(6,33,0)]),
+    (1171,2,[(1,20,37),(1,0,0),(1,1,0),(11,20,0),(15,45,0),(4,63,0),(13,40,0)]),
+    (1181,7,[(3,29,33),(1,0,0),(12,33,0),(9,55,0),(25,25,0),(60,64,0),(1,5,0)]),
+    (1187,2,[(2,17,36),(1,0,0),(1,1,0),(13,24,0),(26,37,0),(36,46,0),(17,40,0)]),
+    (1193,3,[(1,14,29),(1,0,0),(12,23,0),(9,34,0),(2,31,0),(63,67,0),(21,59,0)]),
+    (1201,11,[(3,20,26),(1,0,0),(9,35,0),(16,54,0),(27,46,0),(44,62,0),(20,30,0)]),
+    (1213,2,[(5,7,23),(1,0,0),(1,1,0),(3,10,0),(13,37,0),(8,41,0),(21,32,0)]),
+    (1217,3,[(1,12,22),(1,0,0),(29,44,0),(23,0,0),(43,50,0),(15,46,0),(4,26,0)]),
+    (1223,5,[(1,8,21),(1,0,0),(10,65,0),(8,15,0),(41,48,0),(35,53,0),(7,45,0)])]
+  apply ordinary_field_chunk rows [1153,1163,1171,1181,1187,1193,1201,1213,1217,1223] 1153 76 hp (by omega) fit passed n rfl
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+/-- Certificate for the ordinary primes in [1229, 1297). -/
+private theorem ordinary_field_block_19 {p : ℕ} (hp : p.Prime)
+    (fit : 1229≤p ∧ p<1297) (passed : ([2,3,5,7,11,13,17,19,23,29,31] : List ℕ).all (fun d => p==d || p%d != 0) && decide (5≤p) && decide (p≠7) && !([13,19,31,67,79,139,223]:List ℕ).contains p) (n : ZMod p) :
+  (∃ x y z : ZMod p, x≠0 ∧ x^6+y^6+z^6=n) ∧
+  (p∉([37,43,61,73,109]:List ℕ) → n≠0 → ∃ x y : ZMod p, x≠0 ∧ x^6+y^6=n) := by
+  let rows : List (ℕ × ℕ × List (ℕ × ℕ × ℕ)) := [
+    (1229,2,[(1,21,37),(1,0,0),(1,1,0),(5,21,0),(48,58,0),(8,18,0),(7,8,0)]),
+    (1231,3,[(1,6,17),(1,0,0),(33,52,0),(35,41,0),(46,62,0),(8,75,0),(24,27,0)]),
+    (1237,2,[(3,23,25),(1,0,0),(1,1,0),(61,63,0),(11,40,0),(25,67,0),(8,59,0)]),
+    (1249,7,[(1,0,34),(1,0,0),(34,50,0),(32,96,0),(21,86,0),(11,13,0),(29,39,0)]),
+    (1259,2,[(1,25,33),(1,0,0),(1,1,0),(10,45,0),(14,57,0),(3,69,0),(3,7,0)]),
+    (1277,2,[(3,5,21),(1,0,0),(1,1,0),(3,29,0),(14,23,0),(5,17,0),(15,21,0)]),
+    (1279,3,[(1,11,35),(1,0,0),(27,80,0),(11,13,0),(8,34,0),(4,10,0),(3,55,0)]),
+    (1283,2,[(2,3,17),(1,0,0),(1,1,0),(34,44,0),(10,57,0),(14,32,0),(62,67,0)]),
+    (1289,6,[(1,15,37),(1,0,0),(18,39,0),(12,64,0),(32,42,0),(6,17,0),(29,46,0)]),
+    (1291,2,[(4,16,35),(1,0,0),(1,1,0),(75,90,0),(24,50,0),(31,57,0),(44,58,0)])]
+  apply ordinary_field_chunk rows [1229,1231,1237,1249,1259,1277,1279,1283,1289,1291] 1229 68 hp (by omega) fit passed n rfl
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+/-- Certificate for the ordinary primes in [1297, 1298). -/
+private theorem ordinary_field_block_20 {p : ℕ} (hp : p.Prime)
+    (fit : 1297≤p ∧ p<1298) (passed : ([2,3,5,7,11,13,17,19,23,29,31] : List ℕ).all (fun d => p==d || p%d != 0) && decide (5≤p) && decide (p≠7) && !([13,19,31,67,79,139,223]:List ℕ).contains p) (n : ZMod p) :
+  (∃ x y z : ZMod p, x≠0 ∧ x^6+y^6+z^6=n) ∧
+  (p∉([37,43,61,73,109]:List ℕ) → n≠0 → ∃ x y : ZMod p, x≠0 ∧ x^6+y^6=n) := by
+  let rows : List (ℕ × ℕ × List (ℕ × ℕ × ℕ)) := [
+    (1297,10,[(1,0,36),(1,0,0),(55,60,0),(7,55,0),(26,50,0),(42,59,0),(3,21,0)])]
+  apply ordinary_field_chunk rows [1297] 1297 1 hp (by omega) fit passed n rfl
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+/-- One table certifies all ternary targets and, away from the five additional binary
+exceptions, all nonzero binary targets. At a binary-regular row the last summand
+of each nonzero-coset witness is zero. -/
+private theorem ordinary_field_rows {p : ℕ} (hp : p.Prime) (lo : 5≤p) (hi : p≤1297)
+    (h7 : p≠7) (ordinary : p∉([13,19,31,67,79,139,223]:List ℕ)) (n : ZMod p) :
+    (∃ x y z : ZMod p, x≠0 ∧ x^6+y^6+z^6=n) ∧
+    (p∉([37,43,61,73,109]:List ℕ) → n≠0 → ∃ x y : ZMod p, x≠0 ∧ x^6+y^6=n) := by
+  have prime_pass : ([2,3,5,7,11,13,17,19,23,29,31] : List ℕ).all (fun d => p==d || p%d != 0) := by
     apply List.all_eq_true.mpr
     intro d hd
-    have two : 2≤d := List.all_eq_true.mp (show sieve.all (fun d => decide (2≤d)) by decide) d hd |> of_decide_eq_true
+    have two : 2≤d := List.all_eq_true.mp (show ([2,3,5,7,11,13,17,19,23,29,31] : List ℕ).all (fun d => decide (2≤d)) by decide) d hd |> of_decide_eq_true
     by_cases v : d∣p
     · have ed := (hp.eq_one_or_self_of_dvd d v).resolve_left (by omega)
       simp [ed]
     · simp [show p%d≠0 from fun e => v (Nat.dvd_of_mod_eq_zero e)]
-  let part0 : List Cert := [
-    (5,2,[(1,0,2),(1,0,0),(1,0,1),(1,2,2),(1,1,1),(1,0,0),(1,0,1)]),
-    (11,2,[(1,1,2),(1,0,0),(1,0,1),(1,0,3),(1,2,2),(1,0,4),(1,0,2)]),
-    (17,3,[(1,0,4),(1,0,0),(1,0,5),(1,0,6),(1,0,7),(1,2,4),(1,0,8)]),
-    (23,5,[(1,2,7),(1,0,0),(1,0,7),(1,0,1),(1,0,11),(1,0,9),(1,1,2)]),
-    (29,2,[(1,0,12),(1,0,0),(1,0,1),(1,3,12),(1,0,4),(1,2,11),(1,1,1)]),
-    (37,2,[(1,0,6),(1,0,0),(1,0,1),(3,3,3),(6,6,9),(1,3,3),(5,5,9)]),
-    (41,6,[(1,0,9),(1,0,0),(1,0,15),(1,4,6),(1,0,10),(1,1,2),(1,1,20)]),
-    (43,3,[(1,1,3),(1,0,0),(1,1,1),(1,5,10),(4,0,5),(1,2,5),(1,4,5)]),
-    (47,5,[(1,5,8),(1,0,0),(1,0,21),(1,0,3),(1,3,20),(1,1,9),(1,1,5)]),
-    (53,2,[(1,0,23),(1,0,0),(1,0,1),(1,3,6),(1,0,19),(1,0,4),(1,3,17)])]
-  let part1 : List Cert := [
-    (59,2,[(1,1,27),(1,0,0),(1,0,1),(1,0,7),(1,0,8),(1,0,14),(1,2,15)]),
-    (61,2,[(1,0,11),(1,0,0),(1,0,1),(1,0,2),(1,7,8),(3,11,16),(1,3,12)]),
-    (71,7,[(1,2,9),(1,0,0),(1,0,9),(1,0,34),(1,0,16),(1,0,14),(1,0,33)]),
-    (73,5,[(1,0,3),(1,0,0),(1,1,5),(1,0,14),(1,14,21),(1,2,13),(1,6,13)]),
-    (83,2,[(1,1,38),(1,0,0),(1,0,1),(1,0,29),(1,0,17),(1,3,34),(1,0,37)]),
-    (89,3,[(1,0,34),(1,0,0),(1,0,4),(1,0,25),(1,1,21),(1,0,7),(1,0,2)]),
-    (97,5,[(1,0,6),(1,0,0),(1,4,20),(1,15,15),(1,0,10),(1,2,9),(1,5,15)]),
-    (101,2,[(1,0,10),(1,0,0),(1,0,1),(1,3,29),(1,4,21),(1,1,39),(1,0,22)]),
-    (103,5,[(1,4,7),(1,0,0),(1,12,30),(1,1,7),(1,3,19),(1,4,14),(1,0,17)]),
-    (107,2,[(1,1,23),(1,0,0),(1,0,1),(1,0,5),(1,3,18),(1,1,19),(1,1,4)])]
-  let part2 : List Cert := [
-    (109,6,[(1,0,8),(1,0,0),(1,1,6),(1,1,10),(1,1,20),(2,8,10),(1,4,18)]),
-    (113,3,[(1,0,15),(1,0,0),(1,0,9),(1,1,14),(1,0,19),(1,2,7),(1,0,7)]),
-    (127,3,[(1,3,4),(1,0,0),(1,0,10),(1,0,16),(1,1,29),(1,2,8),(1,16,24)]),
-    (131,2,[(1,8,25),(1,0,0),(1,0,1),(1,0,35),(1,0,36),(1,0,33),(1,6,7)]),
-    (137,3,[(1,0,37),(1,0,0),(1,1,1),(1,0,31),(1,1,13),(1,2,14),(1,9,17)]),
-    (149,2,[(1,5,6),(1,0,0),(1,0,1),(1,2,7),(1,7,23),(1,2,11),(1,1,20)]),
-    (151,6,[(1,2,30),(1,0,0),(1,5,21),(1,16,26),(1,0,2),(1,1,30),(2,10,21)]),
-    (157,5,[(1,0,22),(1,0,0),(1,0,21),(1,5,33),(1,17,20),(1,0,9),(1,0,32)]),
-    (163,2,[(1,3,21),(1,0,0),(1,0,1),(1,7,8),(1,1,19),(1,5,6),(1,9,27)]),
-    (167,5,[(1,11,34),(1,0,0),(1,0,10),(1,0,12),(1,3,6),(1,3,16),(1,3,17)])]
-  let part3 : List Cert := [
-    (173,2,[(1,3,23),(1,0,0),(1,0,1),(1,6,14),(1,9,16),(1,0,28),(1,5,35)]),
-    (179,2,[(1,1,11),(1,0,0),(1,0,1),(1,3,9),(1,6,24),(1,8,10),(1,0,36)]),
-    (181,2,[(1,0,7),(1,0,0),(1,0,1),(1,5,27),(1,6,32),(1,4,13),(1,8,10)]),
-    (191,19,[(1,3,40),(1,0,0),(1,7,31),(1,0,28),(1,7,32),(1,15,27),(1,15,26)]),
-    (193,5,[(1,3,20),(1,0,0),(1,14,33),(1,0,17),(1,0,22),(1,7,38),(1,8,40)]),
-    (197,2,[(1,0,14),(1,0,0),(1,0,1),(1,3,5),(1,0,38),(1,13,22),(1,2,6)]),
-    (199,3,[(1,19,21),(1,0,0),(1,1,1),(1,0,20),(1,1,10),(1,7,7),(1,5,18)]),
-    (211,2,[(1,4,12),(1,0,0),(1,0,1),(1,5,36),(1,3,7),(1,8,38),(1,10,26)]),
-    (227,2,[(1,9,31),(1,0,0),(1,0,1),(1,6,23),(1,3,8),(1,5,11),(1,11,17)]),
-    (229,6,[(1,0,18),(1,0,0),(1,14,16),(1,4,25),(1,7,26),(1,3,28),(1,0,16)])]
-  let part4 : List Cert := [
-    (233,3,[(1,11,28),(1,0,0),(1,0,32),(1,1,22),(1,0,20),(1,29,39),(1,0,35)]),
-    (239,7,[(1,23,35),(1,0,0),(1,0,23),(1,4,21),(1,1,20),(1,0,24),(1,1,40)]),
-    (241,7,[(1,0,4),(1,0,0),(1,0,3),(1,0,26),(1,13,20),(1,5,19),(1,0,8)]),
-    (251,6,[(1,16,16),(1,0,0),(1,2,22),(1,7,23),(1,6,15),(1,2,3),(1,0,15)]),
-    (257,3,[(1,0,16),(1,0,0),(1,1,1),(1,3,33),(1,9,20),(1,7,35),(1,0,22)]),
-    (263,5,[(1,6,33),(1,0,0),(1,2,3),(1,11,30),(1,3,26),(1,6,11),(1,10,33)]),
-    (269,2,[(1,4,28),(1,0,0),(1,0,1),(1,4,26),(1,4,40),(1,3,34),(1,1,29)]),
-    (271,6,[(1,13,23),(1,0,0),(1,5,18),(1,0,7),(1,3,13),(1,15,32),(1,0,3)]),
-    (277,5,[(1,0,35),(1,0,0),(2,0,4),(1,9,11),(2,4,6),(1,1,34),(1,1,32)]),
-    (281,3,[(1,4,33),(1,0,0),(1,0,20),(1,19,37),(1,1,31),(1,1,32),(1,5,13)])]
-  let part5 : List Cert := [
-    (283,3,[(1,1,27),(1,0,0),(1,1,1),(1,12,34),(1,15,24),(1,2,33),(1,6,27)]),
-    (293,2,[(1,3,33),(1,0,0),(1,0,1),(1,2,9),(1,1,34),(1,4,12),(1,10,21)]),
-    (307,5,[(2,5,5),(1,0,0),(1,0,15),(1,0,9),(1,4,39),(3,10,12),(1,0,14)]),
-    (311,17,[(1,12,17),(1,0,0),(1,6,16),(1,6,8),(1,13,28),(1,20,34),(1,6,10)]),
-    (313,10,[(1,0,25),(1,0,0),(1,1,14),(1,2,23),(1,11,18),(1,5,14),(1,1,30)]),
-    (317,2,[(1,9,13),(1,0,0),(1,0,1),(1,5,19),(1,10,33),(1,0,39),(1,13,15)]),
-    (331,3,[(1,2,39),(1,0,0),(1,1,1),(1,4,27),(2,7,16),(1,9,36),(1,4,40)]),
-    (337,10,[(1,3,17),(1,0,0),(1,1,16),(1,4,35),(1,6,32),(1,0,40),(1,8,11)]),
-    (347,2,[(1,4,26),(1,0,0),(1,0,1),(1,0,15),(1,13,19),(1,1,20),(1,9,27)]),
-    (349,2,[(1,0,24),(1,0,0),(1,0,1),(1,25,36),(1,28,28),(1,12,30),(1,0,3)])]
-  let part6 : List Cert := [
-    (353,3,[(1,5,31),(1,0,0),(1,1,1),(1,9,16),(1,11,33),(2,6,12),(1,6,21)]),
-    (359,7,[(1,5,29),(1,0,0),(1,16,28),(1,27,38),(1,15,16),(1,3,39),(1,0,33)]),
-    (367,6,[(1,27,34),(1,0,0),(1,29,30),(1,2,20),(1,2,19),(1,12,38),(2,29,30)]),
-    (373,2,[(2,0,27),(1,0,0),(1,0,1),(1,22,31),(1,9,40),(1,2,15),(1,0,6)]),
-    (379,2,[(2,9,19),(1,0,0),(1,0,1),(1,4,33),(1,1,18),(1,8,31),(1,1,35)]),
-    (383,5,[(1,4,12),(1,0,0),(1,11,39),(1,2,34),(2,3,30),(1,17,30),(1,14,36)]),
-    (389,2,[(2,4,17),(1,0,0),(1,0,1),(1,3,14),(1,7,34),(1,2,3),(1,6,11)]),
-    (397,5,[(1,2,3),(1,0,0),(1,8,22),(2,6,26),(1,0,8),(1,1,21),(2,5,40)]),
-    (401,3,[(1,0,20),(1,0,0),(1,1,1),(1,4,23),(1,29,31),(2,2,27),(1,1,21)]),
-    (409,21,[(2,0,25),(1,0,0),(1,10,17),(1,1,6),(1,24,36),(1,17,24),(2,5,20)])]
-  let part7 : List Cert := [
-    (419,2,[(1,8,9),(1,0,0),(1,0,1),(1,9,32),(1,12,17),(2,22,33),(2,6,36)]),
-    (421,2,[(1,0,29),(1,0,0),(1,0,1),(1,5,17),(1,0,37),(1,2,14),(1,14,23)]),
-    (431,7,[(2,25,38),(1,0,0),(1,13,14),(2,3,31),(1,32,35),(1,1,25),(1,5,23)]),
-    (433,5,[(1,1,19),(1,0,0),(1,0,33),(2,19,29),(2,3,16),(1,2,15),(2,11,38)]),
-    (439,15,[(2,14,37),(1,0,0),(1,6,15),(1,16,29),(1,20,27),(1,4,25),(1,8,39)]),
-    (443,2,[(1,10,40),(1,0,0),(1,0,1),(1,24,31),(1,3,12),(2,2,8),(1,7,28)]),
-    (449,3,[(1,4,15),(1,0,0),(1,1,1),(1,0,30),(1,1,18),(1,4,18),(1,20,36)]),
-    (457,13,[(1,0,18),(1,0,0),(2,9,18),(1,10,10),(1,13,36),(1,8,40),(1,3,36)]),
-    (461,2,[(1,9,10),(1,0,0),(1,0,1),(1,6,9),(1,25,39),(1,2,5),(1,1,23)]),
-    (463,3,[(1,8,32),(1,0,0),(1,1,1),(1,17,30),(1,4,12),(2,6,40),(2,3,32)])]
-  let part8 : List Cert := [
-    (467,2,[(1,12,32),(1,0,0),(1,0,1),(1,7,24),(2,16,21),(1,16,16),(1,1,25)]),
-    (479,13,[(1,5,39),(1,0,0),(1,3,16),(1,5,18),(1,0,17),(1,7,15),(1,10,11)]),
-    (487,3,[(1,11,18),(1,0,0),(1,1,1),(2,5,6),(1,1,37),(2,14,26),(1,0,3)]),
-    (491,2,[(1,1,33),(1,0,0),(1,0,1),(2,17,40),(1,17,33),(1,29,39),(1,11,33)]),
-    (499,7,[(1,6,6),(1,0,0),(1,0,9),(1,35,35),(1,21,26),(2,3,11),(2,15,38)]),
-    (503,5,[(1,8,31),(1,0,0),(1,28,32),(1,7,40),(1,10,30),(1,17,38),(1,25,30)]),
-    (509,2,[(1,5,28),(1,0,0),(1,0,1),(1,12,29),(1,9,13),(2,3,11),(1,10,32)]),
-    (521,3,[(1,16,25),(1,0,0),(1,0,15),(1,14,35),(1,1,25),(1,35,40),(1,8,11)]),
-    (523,2,[(1,2,5),(1,0,0),(1,0,1),(1,2,19),(1,13,18),(1,7,25),(1,2,20)]),
-    (541,2,[(1,15,36),(1,0,0),(1,0,1),(2,12,40),(1,0,13),(1,0,34),(1,5,18)])]
-  let part9 : List Cert := [
-    (547,2,[(1,2,37),(1,0,0),(1,0,1),(3,12,12),(1,11,16),(1,16,34),(1,4,18)]),
-    (557,2,[(2,5,12),(1,0,0),(1,0,1),(1,5,17),(1,0,34),(1,4,21),(1,8,26)]),
-    (563,2,[(1,1,38),(1,0,0),(1,0,1),(2,6,30),(1,7,28),(1,3,20),(2,27,32)]),
-    (569,3,[(1,1,6),(1,0,0),(1,1,1),(1,7,34),(1,3,7),(2,8,21),(1,1,31)]),
-    (571,3,[(3,11,16),(1,0,0),(1,1,1),(1,22,36),(1,3,25),(3,8,25),(1,16,36)]),
-    (577,5,[(1,0,24),(1,0,0),(2,0,7),(1,0,9),(3,8,16),(1,1,5),(1,11,15)]),
-    (587,2,[(1,6,38),(1,0,0),(1,0,1),(2,18,36),(2,25,32),(1,20,34),(1,17,27)]),
-    (593,3,[(1,25,29),(1,0,0),(1,1,1),(2,0,4),(1,2,23),(1,4,26),(1,28,28)]),
-    (599,7,[(2,3,18),(1,0,0),(1,4,21),(2,5,6),(2,5,30),(1,7,37),(1,18,30)]),
-    (601,7,[(1,0,5),(1,0,0),(1,14,29),(2,6,17),(3,5,12),(1,33,40),(1,18,35)])]
-  let part10 : List Cert := [
-    (607,3,[(1,10,11),(1,0,0),(1,1,1),(1,7,35),(2,25,33),(2,6,32),(2,7,28)]),
-    (613,2,[(1,0,35),(1,0,0),(1,0,1),(1,4,27),(1,2,26),(1,20,34),(1,4,24)]),
-    (617,3,[(2,3,20),(1,0,0),(1,1,1),(1,10,39),(1,10,24),(2,12,23),(1,12,34)]),
-    (619,2,[(1,9,35),(1,0,0),(1,0,1),(1,8,10),(1,4,40),(2,12,19),(1,0,18)]),
-    (631,3,[(1,10,23),(1,0,0),(1,1,1),(2,31,31),(1,1,39),(3,6,28),(1,21,37)]),
-    (641,3,[(1,5,33),(1,0,0),(1,1,1),(1,4,33),(1,7,21),(1,0,31),(1,1,5)]),
-    (643,11,[(1,1,35),(1,0,0),(2,17,25),(1,16,16),(1,2,7),(1,10,31),(1,38,38)]),
-    (647,5,[(3,4,25),(1,0,0),(1,2,17),(1,20,39),(1,0,27),(1,3,7),(4,4,8)]),
-    (653,2,[(1,15,36),(1,0,0),(1,0,1),(1,19,27),(2,8,36),(1,24,35),(3,13,20)]),
-    (659,2,[(1,1,40),(1,0,0),(1,0,1),(1,20,23),(1,16,22),(2,4,15),(1,8,11)])]
-  let part11 : List Cert := [
-    (661,2,[(4,34,37),(1,0,0),(1,0,1),(7,8,30),(2,0,24),(2,14,19),(3,3,22)]),
-    (673,5,[(1,0,16),(1,0,0),(1,22,31),(1,7,18),(2,5,24),(2,9,23),(1,34,34)]),
-    (677,2,[(1,0,26),(1,0,0),(1,0,1),(3,6,31),(1,1,22),(1,22,31),(3,28,30)]),
-    (683,5,[(1,1,4),(1,0,0),(1,0,16),(1,19,36),(3,6,38),(1,14,34),(1,13,33)]),
-    (691,3,[(1,10,37),(1,0,0),(1,1,1),(2,10,18),(1,1,33),(1,0,26),(1,12,40)]),
-    (701,2,[(2,6,33),(1,0,0),(1,0,1),(1,27,38),(2,9,24),(1,7,11),(1,15,39)]),
-    (709,2,[(1,5,29),(1,0,0),(1,0,1),(5,18,36),(2,14,20),(1,5,20),(1,6,22)]),
-    (719,11,[(1,16,18),(1,0,0),(1,0,3),(1,9,17),(4,11,32),(1,0,23),(2,3,6)]),
-    (727,5,[(1,2,34),(1,0,0),(1,0,9),(1,1,30),(1,4,26),(2,16,35),(1,9,25)]),
-    (733,6,[(2,0,27),(1,0,0),(1,1,13),(1,6,18),(1,11,25),(4,5,11),(2,39,40)])]
-  let part12 : List Cert := [
-    (739,3,[(1,1,21),(1,0,0),(1,1,1),(1,29,29),(2,9,38),(1,4,15),(1,2,11)]),
-    (743,5,[(1,6,26),(1,0,0),(1,16,17),(1,5,40),(2,8,9),(2,3,32),(1,0,26)]),
-    (751,3,[(6,19,34),(1,0,0),(1,1,1),(1,0,12),(1,6,22),(1,22,38),(1,6,38)]),
-    (757,2,[(1,3,9),(1,0,0),(1,0,1),(1,0,10),(1,20,34),(3,13,17),(2,4,14)]),
-    (761,6,[(1,0,39),(1,0,0),(1,9,32),(1,22,39),(1,29,31),(1,11,12),(1,16,27)]),
-    (769,11,[(1,0,19),(1,0,0),(3,6,30),(1,13,24),(1,14,30),(1,26,31),(2,9,37)]),
-    (773,2,[(1,7,27),(1,0,0),(1,0,1),(1,4,40),(1,9,9),(1,11,25),(2,8,17)]),
-    (787,2,[(4,13,24),(1,0,0),(1,0,1),(3,9,25),(1,4,25),(1,3,8),(1,6,19)]),
-    (797,2,[(1,6,16),(1,0,0),(1,0,1),(4,12,35),(1,11,13),(2,16,27),(1,3,37)]),
-    (809,3,[(1,2,26),(1,0,0),(1,1,1),(1,35,35),(2,8,26),(1,10,35),(1,7,37)])]
-  let part13 : List Cert := [
-    (811,3,[(1,2,20),(1,0,0),(1,1,1),(1,2,36),(2,5,24),(2,9,28),(1,15,27)]),
-    (821,2,[(1,18,38),(1,0,0),(1,0,1),(2,6,16),(1,0,12),(1,20,28),(1,37,37)]),
-    (823,3,[(5,14,18),(1,0,0),(1,1,1),(1,0,36),(2,12,27),(1,26,27),(1,15,28)]),
-    (827,2,[(1,10,34),(1,0,0),(1,0,1),(1,3,35),(1,9,30),(1,10,22),(1,6,12)]),
-    (829,2,[(1,5,25),(1,0,0),(1,0,1),(1,2,36),(2,5,29),(1,2,4),(1,3,19)]),
-    (839,11,[(1,28,31),(1,0,0),(2,9,11),(2,13,25),(1,4,24),(1,1,8),(1,1,22)]),
-    (853,2,[(1,2,7),(1,0,0),(1,0,1),(1,12,19),(1,25,38),(1,34,38),(9,12,33)]),
-    (857,3,[(1,8,20),(1,0,0),(1,1,1),(1,7,35),(2,8,28),(1,5,10),(2,0,25)]),
-    (859,2,[(1,24,35),(1,0,0),(1,0,1),(2,0,25),(4,13,18),(2,11,38),(4,25,34)]),
-    (863,5,[(1,21,35),(1,0,0),(1,0,12),(4,16,26),(1,20,39),(3,0,34),(1,12,18)])]
-  let part14 : List Cert := [
-    (877,2,[(1,19,21),(1,0,0),(1,0,1),(2,6,37),(1,13,16),(2,18,26),(1,16,29)]),
-    (881,3,[(4,17,33),(1,0,0),(1,1,1),(1,9,13),(1,3,40),(1,5,29),(1,2,40)]),
-    (883,2,[(1,17,28),(1,0,0),(1,0,1),(1,18,23),(2,4,11),(1,9,36),(1,18,29)]),
-    (887,5,[(1,21,39),(1,0,0),(1,2,32),(1,0,23),(1,6,8),(1,15,37),(1,15,38)]),
-    (907,2,[(6,17,29),(1,0,0),(1,0,1),(1,2,9),(3,14,30),(1,16,17),(2,6,36)]),
-    (911,17,[(3,12,28),(1,0,0),(1,8,16),(2,4,24),(1,12,35),(3,18,34),(1,28,40)]),
-    (919,7,[(2,29,39),(1,0,0),(1,5,25),(2,2,20),(1,25,34),(1,4,38),(1,23,29)]),
-    (929,3,[(1,4,27),(1,0,0),(1,1,1),(2,6,23),(1,20,30),(1,7,29),(1,2,12)]),
-    (937,5,[(3,26,37),(1,0,0),(1,15,39),(2,12,23),(2,0,18),(3,21,23),(2,27,37)]),
-    (941,2,[(3,14,21),(1,0,0),(1,0,1),(1,31,31),(1,34,34),(1,7,24),(1,26,28)])]
-  let part15 : List Cert := [
-    (947,2,[(1,5,5),(1,0,0),(1,0,1),(1,2,14),(2,8,21),(4,4,30),(1,3,34)]),
-    (953,3,[(1,9,20),(1,0,0),(1,1,1),(3,13,15),(1,12,30),(2,11,19),(1,15,26)]),
-    (967,5,[(2,10,37),(1,0,0),(3,7,24),(1,6,31),(2,8,30),(2,8,14),(2,20,38)]),
-    (971,6,[(2,13,13),(1,0,0),(2,6,26),(1,2,31),(1,3,11),(1,31,38),(1,18,31)]),
-    (977,3,[(2,2,23),(1,0,0),(1,0,33),(9,30,37),(2,22,27),(1,22,25),(1,18,29)]),
-    (983,5,[(5,24,29),(1,0,0),(1,0,17),(1,24,28),(1,15,38),(1,23,33),(1,2,32)]),
-    (991,6,[(1,3,32),(1,0,0),(3,29,34),(1,18,34),(2,10,15),(2,30,37),(1,0,25)]),
-    (997,7,[(2,7,8),(1,0,0),(1,7,7),(2,12,35),(1,13,24),(1,31,31),(3,8,21)]),
-    (1009,11,[(1,6,11),(1,0,0),(8,13,23),(1,4,4),(2,8,23),(1,4,23),(1,17,32)]),
-    (1013,3,[(1,13,19),(1,0,0),(1,1,1),(2,11,23),(2,9,33),(3,9,18),(1,3,24)])]
-  let part16 : List Cert := [
-    (1019,2,[(2,9,29),(1,0,0),(1,0,1),(2,32,35),(1,5,20),(5,34,38),(1,10,19)]),
-    (1021,10,[(1,7,34),(1,0,0),(1,4,27),(1,17,39),(3,22,37),(3,17,26),(1,9,10)]),
-    (1031,14,[(3,28,37),(1,0,0),(1,7,40),(2,4,5),(1,8,34),(3,3,35),(1,6,34)]),
-    (1033,5,[(1,0,14),(1,0,0),(1,19,24),(2,14,19),(2,6,22),(3,22,33),(1,8,16)]),
-    (1039,3,[(3,7,15),(1,0,0),(1,1,1),(1,4,15),(1,0,28),(1,5,5),(1,0,7)]),
-    (1049,3,[(2,9,36),(1,0,0),(1,1,1),(2,2,21),(1,2,26),(1,1,17),(1,5,24)]),
-    (1051,7,[(2,19,19),(1,0,0),(2,27,30),(1,18,32),(2,3,26),(1,4,20),(1,14,27)]),
-    (1061,2,[(1,30,35),(1,0,0),(1,0,1),(2,14,26),(2,2,9),(1,2,40),(1,5,26)]),
-    (1063,3,[(2,4,21),(1,0,0),(1,1,1),(1,7,25),(1,1,24),(2,0,12),(3,0,38)]),
-    (1069,6,[(1,0,34),(1,0,0),(3,22,29),(3,9,11),(3,20,33),(7,29,33),(1,2,11)])]
-  let part17 : List Cert := [
-    (1087,3,[(2,5,29),(1,0,0),(1,1,1),(1,0,33),(2,0,32),(5,18,24),(3,9,36)]),
-    (1091,2,[(1,14,14),(1,0,0),(1,0,1),(1,26,40),(1,28,38),(6,23,33),(1,4,18)]),
-    (1093,5,[(1,5,39),(1,0,0),(1,10,38),(3,10,32),(2,24,32),(3,12,40),(1,4,13)]),
-    (1097,3,[(1,27,32),(1,0,0),(1,1,1),(1,14,37),(1,22,40),(2,17,18),(2,19,34)]),
-    (1103,5,[(1,6,26),(1,0,0),(1,32,32),(3,0,25),(1,17,37),(4,20,35),(1,22,39)]),
-    (1109,2,[(1,17,31),(1,0,0),(1,0,1),(1,12,12),(2,12,21),(1,12,37),(1,25,27)]),
-    (1117,2,[(1,0,11),(1,0,0),(1,0,1),(1,0,30),(2,3,38),(3,24,26),(1,22,40)]),
-    (1123,2,[(4,6,23),(1,0,0),(1,0,1),(1,22,25),(8,12,16),(1,12,27),(1,3,25)]),
-    (1129,11,[(1,4,40),(1,0,0),(2,4,6),(3,15,20),(1,16,26),(1,3,28),(3,22,26)]),
-    (1151,17,[(1,4,21),(1,0,0),(2,10,11),(1,5,36),(2,19,30),(1,8,10),(1,22,23)])]
-  let part18 : List Cert := [
-    (1153,5,[(2,6,11),(1,0,0),(2,2,18),(2,26,26),(1,9,21),(3,5,8),(8,31,34)]),
-    (1163,5,[(3,21,32),(1,0,0),(1,28,35),(1,6,36),(1,40,40),(1,11,11),(3,24,28)]),
-    (1171,2,[(1,20,37),(1,0,0),(1,0,1),(2,12,14),(1,1,14),(3,20,38),(1,21,38)]),
-    (1181,7,[(3,29,33),(1,0,0),(1,25,26),(1,24,30),(2,7,7),(1,17,36),(1,0,5)]),
-    (1187,2,[(2,17,36),(1,0,0),(1,0,1),(3,6,33),(4,27,28),(1,6,25),(2,5,39)]),
-    (1193,3,[(1,14,29),(1,0,0),(1,1,1),(1,32,36),(1,20,27),(2,8,25),(5,10,15)]),
-    (1201,11,[(3,20,26),(1,0,0),(2,11,36),(1,27,35),(10,22,28),(1,3,22),(3,9,13)]),
-    (1213,2,[(5,7,23),(1,0,0),(1,0,1),(1,5,9),(8,16,29),(1,32,37),(1,3,35)]),
-    (1217,3,[(1,12,22),(1,0,0),(1,1,1),(1,3,38),(1,2,30),(1,7,21),(1,21,32)]),
-    (1223,5,[(1,8,21),(1,0,0),(1,4,21),(6,14,39),(4,15,34),(2,22,34),(2,22,29)])]
-  let part19 : List Cert := [
-    (1229,2,[(1,21,37),(1,0,0),(1,0,1),(1,4,10),(1,1,39),(1,5,8),(2,29,33)]),
-    (1231,3,[(1,6,17),(1,0,0),(1,1,1),(1,17,37),(2,21,24),(1,3,28),(1,17,17)]),
-    (1237,2,[(3,23,25),(1,0,0),(1,0,1),(3,26,35),(1,34,39),(1,10,27),(5,13,38)]),
-    (1249,7,[(1,0,34),(1,0,0),(3,3,19),(5,23,34),(3,8,39),(7,15,35),(2,23,25)]),
-    (1259,2,[(1,25,33),(1,0,0),(1,0,1),(1,17,26),(3,5,17),(1,17,20),(1,6,29)]),
-    (1277,2,[(3,5,21),(1,0,0),(1,0,1),(3,0,29),(2,6,26),(4,6,14),(3,22,27)]),
-    (1279,3,[(1,11,35),(1,0,0),(1,1,1),(1,20,39),(4,9,22),(2,10,28),(1,15,22)]),
-    (1283,2,[(2,3,17),(1,0,0),(1,0,1),(3,9,9),(1,25,33),(1,20,35),(1,18,21)]),
-    (1289,6,[(1,15,37),(1,0,0),(2,7,16),(4,22,36),(3,15,17),(1,18,39),(1,9,32)]),
-    (1291,2,[(4,16,35),(1,0,0),(1,0,1),(2,6,13),(1,6,21),(2,21,36),(1,13,34)])]
-  let part20 : List Cert := [
-    (1297,10,[(1,0,36),(1,0,0),(1,8,11),(8,8,19),(2,3,26),(1,1,7),(1,19,28)])]
-  have valid0 : part0.all ok := by
-    dsimp only [part0,Cert,ok,divisors]
-    decide +kernel
-  have valid1 : part1.all ok := by
-    dsimp only [part1,Cert,ok,divisors]
-    decide +kernel
-  have valid2 : part2.all ok := by
-    dsimp only [part2,Cert,ok,divisors]
-    decide +kernel
-  have valid3 : part3.all ok := by
-    dsimp only [part3,Cert,ok,divisors]
-    decide +kernel
-  have valid4 : part4.all ok := by
-    dsimp only [part4,Cert,ok,divisors]
-    decide +kernel
-  have valid5 : part5.all ok := by
-    dsimp only [part5,Cert,ok,divisors]
-    decide +kernel
-  have valid6 : part6.all ok := by
-    dsimp only [part6,Cert,ok,divisors]
-    decide +kernel
-  have valid7 : part7.all ok := by
-    dsimp only [part7,Cert,ok,divisors]
-    decide +kernel
-  have valid8 : part8.all ok := by
-    dsimp only [part8,Cert,ok,divisors]
-    decide +kernel
-  have valid9 : part9.all ok := by
-    dsimp only [part9,Cert,ok,divisors]
-    decide +kernel
-  have valid10 : part10.all ok := by
-    dsimp only [part10,Cert,ok,divisors]
-    decide +kernel
-  have valid11 : part11.all ok := by
-    dsimp only [part11,Cert,ok,divisors]
-    decide +kernel
-  have valid12 : part12.all ok := by
-    dsimp only [part12,Cert,ok,divisors]
-    decide +kernel
-  have valid13 : part13.all ok := by
-    dsimp only [part13,Cert,ok,divisors]
-    decide +kernel
-  have valid14 : part14.all ok := by
-    dsimp only [part14,Cert,ok,divisors]
-    decide +kernel
-  have valid15 : part15.all ok := by
-    dsimp only [part15,Cert,ok,divisors]
-    decide +kernel
-  have valid16 : part16.all ok := by
-    dsimp only [part16,Cert,ok,divisors]
-    decide +kernel
-  have valid17 : part17.all ok := by
-    dsimp only [part17,Cert,ok,divisors]
-    decide +kernel
-  have valid18 : part18.all ok := by
-    dsimp only [part18,Cert,ok,divisors]
-    decide +kernel
-  have valid19 : part19.all ok := by
-    dsimp only [part19,Cert,ok,divisors]
-    decide +kernel
-  have valid20 : part20.all ok := by
-    dsimp only [part20,Cert,ok,divisors]
-    decide +kernel
-  let rows := part0 ++ part1 ++ part2 ++ part3 ++ part4 ++ part5 ++ part6 ++ part7 ++ part8 ++ part9 ++ part10 ++ part11 ++ part12 ++ part13 ++ part14 ++ part15 ++ part16 ++ part17 ++ part18 ++ part19 ++ part20
-  have checked : rows.all ok := by
-    simp only [rows,List.all_append,valid0,valid1,valid2,valid3,valid4,valid5,valid6,valid7,valid8,valid9,valid10,valid11,valid12,valid13,valid14,valid15,valid16,valid17,valid18,valid19,valid20,Bool.and_self]
-  have covers : rows.map Prod.fst = (List.range 1298).filter (fun q =>
-      sieve.all (fun d => q==d || q%d != 0) && decide (5≤q) && decide (q≠7) && !([13,19,31,67,79,139,223]:List ℕ).contains q) := by
-    dsimp only [rows,Cert,sieve,part0,part1,part2,part3,part4,part5,part6,part7,part8,part9,part10,part11,part12,part13,part14,part15,part16,part17,part18,part19,part20]
-    decide +kernel
-  have member : p∈rows.map Prod.fst := by
-    rw [covers]
-    apply List.mem_filter.mpr
-    exact ⟨List.mem_range.mpr (by omega),by simp [prime_pass,lo,h7,ordinary]⟩
-  obtain ⟨entry,has,e⟩ := List.mem_map.mp member
-  obtain ⟨x,y,z,nz,sum⟩ := sound entry e hp hi (List.all_eq_true.mp checked entry has) (u:ZMod p)
+  have passed : ([2,3,5,7,11,13,17,19,23,29,31] : List ℕ).all (fun d => p==d || p%d != 0) && decide (5≤p) && decide (p≠7) && !([13,19,31,67,79,139,223]:List ℕ).contains p := by
+    simp [prime_pass,lo,h7,ordinary]
+  by_cases split10 : p < 607
+  · by_cases split5 : p < 283
+    · by_cases split2 : p < 109
+      · by_cases split1 : p < 59
+        · exact ordinary_field_block_0 hp (by omega) passed n
+        · exact ordinary_field_block_1 hp (by omega) passed n
+      · by_cases split3 : p < 173
+        · exact ordinary_field_block_2 hp (by omega) passed n
+        · by_cases split4 : p < 233
+          · exact ordinary_field_block_3 hp (by omega) passed n
+          · exact ordinary_field_block_4 hp (by omega) passed n
+    · by_cases split7 : p < 419
+      · by_cases split6 : p < 353
+        · exact ordinary_field_block_5 hp (by omega) passed n
+        · exact ordinary_field_block_6 hp (by omega) passed n
+      · by_cases split8 : p < 467
+        · exact ordinary_field_block_7 hp (by omega) passed n
+        · by_cases split9 : p < 547
+          · exact ordinary_field_block_8 hp (by omega) passed n
+          · exact ordinary_field_block_9 hp (by omega) passed n
+  · by_cases split15 : p < 947
+    · by_cases split12 : p < 739
+      · by_cases split11 : p < 661
+        · exact ordinary_field_block_10 hp (by omega) passed n
+        · exact ordinary_field_block_11 hp (by omega) passed n
+      · by_cases split13 : p < 811
+        · exact ordinary_field_block_12 hp (by omega) passed n
+        · by_cases split14 : p < 877
+          · exact ordinary_field_block_13 hp (by omega) passed n
+          · exact ordinary_field_block_14 hp (by omega) passed n
+    · by_cases split18 : p < 1153
+      · by_cases split16 : p < 1019
+        · exact ordinary_field_block_15 hp (by omega) passed n
+        · by_cases split17 : p < 1087
+          · exact ordinary_field_block_16 hp (by omega) passed n
+          · exact ordinary_field_block_17 hp (by omega) passed n
+      · by_cases split19 : p < 1229
+        · exact ordinary_field_block_18 hp (by omega) passed n
+        · by_cases split20 : p < 1297
+          · exact ordinary_field_block_19 hp (by omega) passed n
+          · exact ordinary_field_block_20 hp (by omega) passed n
+
+/-- Every nonzero residue has a binary representation at every finite table prime
+outside the thirteen exceptional rows. -/
+theorem binary_small_nonzero {p : ℕ} (hp : p.Prime) (lo : 5≤p) (hi : p≤1297)
+    (ordinary : p∉([7,13,19,31,37,43,61,67,73,79,109,139,223]:List ℕ))
+    {n : ZMod p} (hn : n≠0) : ∃ x y : ZMod p, x≠0 ∧ x^6+y^6=n := by
+  have h7 : p≠7 := fun eq => ordinary (by subst p; decide)
+  have base : p∉([13,19,31,67,79,139,223]:List ℕ) := by
+    simp only [List.mem_cons,List.not_mem_nil,or_false] at ordinary ⊢
+    tauto
+  apply (ordinary_field_rows hp lo hi h7 base n).2 _ hn
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ordinary ⊢
+  tauto
+
+private theorem ordinary_three {p u : ℕ} (hp : p.Prime) (lo : 5≤p) (hi : p≤1297)
+    (h7 : p≠7) (ordinary : p∉([13,19,31,67,79,139,223]:List ℕ)) :
+    ∃ x : ℕ, 0<x ∧ x<p ∧ ∃ xs : List ℕ, xs.length=2 ∧ (∀ y∈xs, y<p) ∧
+      x^6+(xs.map (·^6)).sum ≡ u [MOD p] := by
+  obtain ⟨x,y,z,nz,sum⟩ := (ordinary_field_rows hp lo hi h7 ordinary (u:ZMod p)).1
   have : NeZero p := ⟨hp.ne_zero⟩
   have xpos : 0<x.val := Nat.pos_of_ne_zero (fun e => nz ((ZMod.val_eq_zero x).mp e))
   refine ⟨x.val,xpos,ZMod.val_lt _,[y.val,z.val],rfl,by simp [ZMod.val_lt],?_⟩
@@ -2054,6 +2377,33 @@ theorem finite_exception_table {p r u : ℕ} (hp : p.Prime) (lo : 5≤p) (hi : p
         omega
     · simpa [ys,List.map_replicate] using mod
 
+/-- A fixed modulus only requires the prime-power precisions dividing it. -/
+theorem modulus_iff_its_prime_powers {M r n : ℕ} (positive : 0<M) :
+    (∃ xs : List ℕ, xs.length=r ∧ xs.Nodup ∧ (∀ x∈xs,0<x) ∧
+      (xs.map (·^6)).sum ≡ n [MOD M]) ↔
+    ∀ p : ℕ, p.Prime → ∀ k : ℕ, p^k∣M → ∃ xs : List ℕ, xs.length=r ∧
+      (xs.map (·^6)).sum ≡ n [MOD p^k] := by
+  constructor
+  · rintro ⟨xs,len,_,_,eq⟩ p _ k dvd
+    exact ⟨xs,len,eq.of_dvd dvd⟩
+  · intro every
+    let W (m : ℕ) : Prop := ∃ xs : List ℕ, xs.length=r ∧ (xs.map (·^6)).sum ≡ n [MOD m]
+    have all (m : ℕ) : m∣M → 0 < m → W m := by
+      induction m using Nat.recOnPrimePow with
+      | zero => omega
+      | one =>
+        intro _ _
+        exact ⟨List.replicate r 0,by simp,show _ % 1 = n % 1 by simp only [Nat.mod_one]⟩
+      | prime_pow_mul a p k hp hpa _ ih =>
+        intro dv positive
+        have cop := (hp.coprime_iff_not_dvd.mpr hpa).pow_left k
+        have hs := (OMA.R_oeis_a350430_R1_H2_R1.Local.soluble_mul (r:=r) (k:=1) (n:=n) cop)
+        simp only [pow_one] at hs
+        exact hs.mpr ⟨every p hp k ((dvd_mul_right ..).trans dv),ih ((dvd_mul_left ..).trans dv) (Nat.pos_of_mul_pos_left positive)⟩
+    have lift := (OMA.R_oeis_a350430_R1_H2_R1.Local.distinct_positive_iff (r:=r) (k:=1) (n:=n) positive)
+    simp only [pow_one] at lift
+    exact lift.mp (all M (dvd_refl M) positive)
+
 /-- For every positive modulus the witnesses may be chosen distinct and positive.
 Solubility over every prime-power modulus is sufficient. -/
 theorem all_moduli_iff_prime_powers {r n : ℕ} :
@@ -2066,22 +2416,7 @@ theorem all_moduli_iff_prime_powers {r n : ℕ} :
     obtain ⟨xs,len,_,_,eq⟩ := all (p^k) (pow_pos hp.pos _)
     exact ⟨xs,len,eq⟩
   · intro every M positive
-    let W (m : ℕ) : Prop := ∃ xs : List ℕ, xs.length=r ∧ (xs.map (·^6)).sum ≡ n [MOD m]
-    have all (m : ℕ) : 0 < m → W m := by
-      induction m using Nat.recOnPrimePow with
-      | zero => omega
-      | one =>
-        intro _
-        exact ⟨List.replicate r 0,by simp,show _ % 1 = n % 1 by simp only [Nat.mod_one]⟩
-      | prime_pow_mul a p k hp hpa _ ih =>
-        intro positive
-        have cop := (hp.coprime_iff_not_dvd.mpr hpa).pow_left k
-        have hs := (OMA.R_oeis_a350430_R1_H2_R1.Local.soluble_mul (r:=r) (k:=1) (n:=n) cop)
-        simp only [pow_one] at hs
-        exact hs.mpr ⟨every p hp k,ih (Nat.pos_of_mul_pos_left positive)⟩
-    have lift := (OMA.R_oeis_a350430_R1_H2_R1.Local.distinct_positive_iff (r:=r) (k:=1) (n:=n) positive)
-    simp only [pow_one] at lift
-    exact lift.mp (all M positive)
+    exact (modulus_iff_its_prime_powers positive).mpr (fun p hp k _ => every p hp k)
 
 private theorem large_primitive {p r n : ℕ} (hp : p.Prime) (large : 1297 < p) (lo : 3 ≤ r) :
     ∃ x : ℕ, ¬p∣x ∧ ∃ xs : List ℕ, xs.length+1=r ∧ x^6+(xs.map (·^6)).sum ≡ n [MOD p] := by
@@ -2364,6 +2699,19 @@ theorem one_sixth_power_iff {n : ℕ} :
     apply all_moduli_iff_prime_powers.mpr
     exact fun _ _ _ => ⟨[x],rfl,by simp [Nat.ModEq]⟩
 
+private theorem inert_coordinate_dvd {p x y : ℕ} (hp : p.Prime) (inert : p%4=3)
+    (hit : p∣x^6+y^6) : p∣x := by
+  let : Fact p.Prime := ⟨hp⟩
+  by_contra miss
+  have xx : (x:ZMod p)≠0 := fun z => miss ((ZMod.natCast_eq_zero_iff ..).mp z)
+  have sum : (x:ZMod p)^6+(y:ZMod p)^6=0 := by
+    simpa only [Nat.cast_add,Nat.cast_pow] using (ZMod.natCast_eq_zero_iff ..).mpr hit
+  have square : IsSquare (-1:ZMod p) := by
+    refine ⟨((y:ZMod p)/(x:ZMod p))^3,?_⟩
+    field_simp [xx]
+    linear_combination -sum
+  exact (show ¬IsSquare (-1:ZMod p) by simp [FiniteField.isSquare_neg_one_iff,inert]) square
+
 /-- A binary target soluble at every modulus has exponent divisible by six
 at every prime congruent to three modulo four. -/
 theorem two_sixths_inert_exponent {n p : ℕ} (hp : p.Prime) (inert : p%4=3)
@@ -2388,15 +2736,7 @@ theorem two_sixths_inert_exponent {n p : ℕ} (hp : p.Prime) (inert : p%4=3)
     refine ⟨j,u,eq,?_⟩
     intro dv
     have hit : p∣x^6+y^6 := (show x^6+y^6 ≡ u [MOD p] by simpa using primitive).dvd_iff (dvd_refl _) |>.mpr dv
-    have inst : Fact p.Prime := ⟨hp⟩
-    have xx : (x:ZMod p)≠0 := fun z => hx ((ZMod.natCast_eq_zero_iff ..).mp z)
-    have sum : (x:ZMod p)^6+(y:ZMod p)^6=0 := by
-      simpa only [Nat.cast_add,Nat.cast_pow] using (ZMod.natCast_eq_zero_iff ..).mpr hit
-    have square : IsSquare (-1:ZMod p) := by
-      refine ⟨((y:ZMod p)/(x:ZMod p))^3,?_⟩
-      field_simp [xx]
-      linear_combination -sum
-    exact (show ¬IsSquare (-1:ZMod p) by simp only [FiniteField.isSquare_neg_one_iff,ZMod.card,inert,ne_self_iff_false,not_false_eq_true]) square
+    exact hx (inert_coordinate_dvd hp inert hit)
   obtain ⟨j,u,eq,unit⟩ := shape
   have un : u≠0 := by rintro rfl; simp at unit
   rw [eq,Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) un,Finsupp.add_apply,
@@ -3141,6 +3481,1458 @@ theorem local_waring_distribution (r : ℕ) :
     rw [difference,Finset.card_sdiff_of_subset sub,Nat.cast_sub (Finset.card_le_card sub),sub_div]
   simp_rw [eq]
   exact (cdf (r+1)).sub (cdf r)
+
+private theorem ones_and_zeros {r d n : ℕ} (hd : 0 < d) (size : d≤r+1) :
+    ∃ xs : List ℕ, xs.length=r ∧ (xs.map (·^6)).sum ≡ n [MOD d] := by
+  have lt := Nat.mod_lt n hd
+  exact ⟨List.replicate (n%d) 1 ++ List.replicate (r-n%d) 0,by simp; omega,
+    by simpa using Nat.mod_modEq n d⟩
+
+private theorem eight_mod_nine {xs : List ℕ} (eq : (xs.map (·^6)).sum ≡ 8 [MOD 9]) : 8≤xs.length := by
+  have h := (OMA.R_oeis_a350430_R1_H2_R1.Local.count_small_units xs (p:=3) (m:=9) (by decide)
+    ((OMA.R_oeis_a350430_R1_H2_R1.Local.parameters (Or.inr (Or.inl rfl))).2.2.2)).symm.trans eq
+  have le := List.length_filter_le (fun t : ℕ => !(3∣t)) xs
+  change (xs.filter (fun t => !(3∣t))).length %9=8 at h
+  omega
+
+private theorem eight_mod_sixteen {xs : List ℕ} (eq : (xs.map (·^6)).sum ≡ 8 [MOD 16]) : 8≤xs.length := by
+  by_contra! short
+  have h := (OMA.R_oeis_a350430_R1_H2_R1.Local.count_small_units xs (p:=2) (m:=8) (by decide)
+    ((OMA.R_oeis_a350430_R1_H2_R1.Local.parameters (Or.inl rfl)).2.2.2)).symm.trans
+      (eq.of_dvd (by decide : 8∣16))
+  have le := List.length_filter_le (fun t : ℕ => !(2∣t)) xs
+  change (xs.filter (fun t => !(2∣t))).length %8=0 at h
+  have nil := List.length_eq_zero_iff.mp (show (xs.filter (fun t => !(2∣t))).length=0 by omega)
+  have div : 16∣(xs.map (·^6)).sum := by
+    apply List.dvd_sum
+    intro y hy
+    obtain ⟨x,hx,rfl⟩ := List.mem_map.mp hy
+    have even : 2∣x := by
+      by_contra bad
+      have present : x∈xs.filter (fun t => !(2∣t)) := by simp [hx,bad]
+      simp [nil] at present
+    exact (by decide : 16∣2^6).trans (pow_dvd_pow_of_dvd even 6)
+  exact (by decide : ¬16∣8) ((eq.dvd_iff (dvd_refl _)).mp div)
+
+/-- Seven sixth powers cover every residue precisely at the moduli avoiding
+9 and 16 as divisors. Eight cover every residue precisely when 27 does not divide. -/
+theorem universal_modulus_seven_eight {r M : ℕ} (hr : r=7 ∨ r=8) (hM : 0 < M) :
+    (∀ n : ℕ, ∃ xs : List ℕ, xs.length=r ∧ xs.Nodup ∧ (∀x∈xs,0<x) ∧
+      (xs.map (·^6)).sum ≡ n [MOD M]) ↔
+      (if r=7 then ¬9∣M ∧ ¬16∣M else ¬27∣M) := by
+  constructor
+  · intro all
+    rcases hr with rfl|rfl
+    · simp only [if_true]
+      obtain ⟨xs,sz,_,_,eq⟩ := all 8
+      constructor
+      · intro dv; have := eight_mod_nine (eq.of_dvd dv); omega
+      · intro dv; have := eight_mod_sixteen (eq.of_dvd dv); omega
+    · simp only [show (8:ℕ)≠7 by decide,if_false]
+      intro dv
+      obtain ⟨xs,sz,_,_,eq⟩ := all 9
+      have := nine_mod_twenty_seven (eq.of_dvd dv)
+      omega
+  · intro avoid n
+    apply (modulus_iff_its_prime_powers hM).mpr
+    intro p hp k dv
+    by_cases sm : p=2 ∨ p=3 ∨ p=7
+    · rcases sm with rfl|rfl|rfl
+      · rcases hr with rfl|rfl
+        · have forbid : ¬16∣M := (show ¬9∣M ∧ ¬16∣M by simpa using avoid).2
+          have small : k<4 := by
+            by_contra! large
+            exact forbid ((pow_dvd_pow 2 large).trans dv)
+          apply ones_and_zeros (pow_pos (by decide) k)
+          exact Nat.pow_le_pow_right (by decide : 0<2) (by omega : k≤3)
+        · exact enough_at_small (m:=8) (Or.inl rfl) (by decide) k
+      · rcases hr with rfl|rfl
+        · have forbid : ¬9∣M := (show ¬9∣M ∧ ¬16∣M by simpa using avoid).1
+          have small : k<2 := by
+            by_contra! large
+            exact forbid ((pow_dvd_pow 3 large).trans dv)
+          apply ones_and_zeros (pow_pos (by decide) k)
+          exact (Nat.pow_le_pow_right (by decide : 0<3) (by omega : k≤1)).trans (by decide)
+        · have forbid : ¬27∣M := by simpa using avoid
+          have small : k<3 := by
+            by_contra! large
+            exact forbid ((pow_dvd_pow 3 large).trans dv)
+          apply ones_and_zeros (pow_pos (by decide) k)
+          exact Nat.pow_le_pow_right (by decide : 0<3) (by omega : k≤2)
+      · exact enough_at_small (m:=7) (Or.inr (Or.inr rfl)) (by omega) k
+    · exact enough_at_ordinary hp (by omega) sm k
+
+/-- Every minimum from one to nine occurs for arbitrarily large integer targets
+with an actual representation by distinct positive sixth powers. The modulus 27
+already certifies minimality, even against lists allowing repeated or zero bases. -/
+theorem arbitrarily_large_sharp_examples {r : ℕ} (lo : 0<r) (hi : r≤9) (L : ℕ) :
+    ∃ n : ℕ, L<n ∧ (∃ xs : List ℕ, xs.length=r ∧ xs.Nodup ∧
+        (∀x∈xs,0<x) ∧ (xs.map (·^6)).sum=n) ∧
+      ∀ ys : List ℕ, (ys.map (·^6)).sum ≡ n [MOD 27] → r≤ys.length := by
+  let f (i : ℕ) := 1+27*(L+i)
+  let xs := (List.range r).map f
+  have sz : xs.length=r := by simp [xs]
+  have distinct : xs.Nodup := List.nodup_range.map (show Function.Injective f by intro i j h; dsimp [f] at h; omega)
+  have pos : ∀ x∈xs,0<x := by
+    intro _ mem; obtain ⟨i,_,rfl⟩ := List.mem_map.mp mem; dsimp [f]; omega
+  let n := (xs.map (·^6)).sum
+  have first : f 0 ∈ xs := List.mem_map.mpr ⟨0,List.mem_range.mpr lo,rfl⟩
+  have le : (f 0)^6≤n := List.single_le_sum (fun v _ => Nat.zero_le v) _ (List.mem_map.mpr ⟨_,first,rfl⟩)
+  have gt : L<n := by
+    have lower := Nat.le_pow (a:=f 0) (by decide : 0<6)
+    have init : L<f 0 := by dsimp [f]; omega
+    omega
+  have residues (ys : List ℕ) (all : ∀x∈ys,x ≡ 1 [MOD 27]) : (ys.map (·^6)).sum ≡ ys.length [MOD 27] := by
+    induction ys with
+    | nil => rfl
+    | cons x ys ih =>
+      have unit := (all x (by simp)).pow 6
+      have rest := ih fun y hy => all y (by simp [hy])
+      simpa [Nat.add_comm] using unit.add rest
+  have target : n ≡ r [MOD 27] := by
+    rw [←sz]
+    apply residues
+    intro _ mem
+    obtain ⟨i,_,rfl⟩ := List.mem_map.mp mem
+    simp [f,Nat.ModEq]
+  refine ⟨n,gt,⟨xs,sz,distinct,pos,rfl⟩,?_⟩
+  intro ys eq
+  have h := eq.trans target
+  by_cases nine : r=9
+  · rw [nine] at h ⊢
+    exact nine_mod_twenty_seven h
+  have c := (OMA.R_oeis_a350430_R1_H2_R1.Local.count_small_units ys (p:=3) (m:=9) (by decide)
+    ((OMA.R_oeis_a350430_R1_H2_R1.Local.parameters (Or.inr (Or.inl rfl))).2.2.2)).symm.trans
+      (h.of_dvd (by decide : 9∣27))
+  have lim := List.length_filter_le (fun t : ℕ => !(3∣t)) ys
+  change (ys.filter (fun t => !(3∣t))).length%9=r%9 at c
+  omega
+
+/-- Zero summands cover every residue only at modulus one; one summand covers
+every residue only at moduli one and two. -/
+theorem universal_modulus_zero_one {r M : ℕ} (tiny : r≤1) (hM : 0 < M) :
+    (∀ n : ℕ, ∃ xs : List ℕ, xs.length=r ∧ xs.Nodup ∧ (∀x∈xs,0<x) ∧
+      (xs.map (·^6)).sum ≡ n [MOD M]) ↔ M≤r+1 := by
+  constructor
+  · intro h
+    rcases (show r=0 ∨ r=1 by omega) with rfl|rfl
+    · obtain ⟨xs,sz,_,_,eq⟩ := h 1
+      obtain rfl := List.length_eq_zero_iff.mp sz
+      have dv : M∣1 := Nat.modEq_zero_iff_dvd.mp (by simpa using eq.symm)
+      exact Nat.le_of_dvd (by decide) dv
+    · by_contra! big
+      have every (t n : ℕ) (dt : t∣M) : ∃x : ℕ,x^6 ≡ n [MOD t] := by
+        obtain ⟨xs,sz,_,_,eq⟩ := h n
+        obtain ⟨x,rfl⟩ := List.length_eq_one_iff.mp sz
+        exact ⟨x,by simpa using eq.of_dvd dt⟩
+      have four : ¬4∣M := by
+        intro dv
+        obtain ⟨x,eq⟩ := every 4 2 dv
+        have no : ∀a : Fin 4,a.val^6%4≠2 := by decide
+        exact (show x^6%4≠2 by simpa [Nat.pow_mod] using no ⟨x%4,Nat.mod_lt _ (by decide)⟩) eq
+      let t := if 2∣M then M/2 else M
+      have props : 1<t ∧ ¬2∣t ∧ t∣M := by
+        dsimp only [t]; split <;> constructor <;> first | omega | exact ⟨by omega,Nat.div_dvd_of_dvd (by assumption)⟩ | exact ⟨by assumption,dvd_refl _⟩
+      obtain ⟨p,hp,dv⟩ := Nat.exists_prime_and_dvd (show t≠1 by omega)
+      have ne : p≠2 := fun e => props.2.1 (e ▸ dv)
+      let : Fact p.Prime := ⟨hp⟩
+      obtain ⟨a,ns⟩ := FiniteField.exists_nonsquare (F:=ZMod p) (by rwa [ringChar.eq (ZMod p) p])
+      obtain ⟨x,eq⟩ := every p a.val (dv.trans props.2.2)
+      have ex := (ZMod.natCast_eq_natCast_iff ..).mpr eq
+      simp only [Nat.cast_pow,ZMod.natCast_zmod_val] at ex
+      exact ns ⟨(x:ZMod p)^3,by rw [←ex]; ring⟩
+  · intro bound n
+    obtain ⟨xs,sz,eq⟩ := ones_and_zeros (n:=n) hM bound
+    have lift := OMA.R_oeis_a350430_R1_H2_R1.Local.distinct_positive_iff (r:=r) (k:=1) (n:=n) hM
+    simp only [pow_one] at lift
+    exact lift.mp ⟨xs,sz,eq⟩
+
+private theorem small_residue_le_length {p m n : ℕ} {xs : List ℕ}
+    (rule : (p,m)=(2,8) ∨ (p,m)=(3,9) ∨ (p,m)=(7,7))
+    (eq : (xs.map (·^6)).sum ≡ n [MOD m]) : n%m ≤ xs.length := by
+  have prm := OMA.R_oeis_a350430_R1_H2_R1.Local.parameters rule
+  have greater : 1 < m := by omega
+  have hc := (OMA.R_oeis_a350430_R1_H2_R1.Local.count_small_units xs greater prm.2.2.2).symm.trans eq
+  calc
+    n % m = (xs.filter (fun t => !(p∣t))).length % m := hc.symm
+    _ ≤ _ := (Nat.mod_le _ _).trans (List.length_filter_le _ _)
+
+/-- At most six sixth powers miss residue 7 at every modulus divisible by 8 or 9. -/
+theorem low_small_modulus_necessary {r M : ℕ} (hr : r ≤ 6)
+    (hit : ∀ n : ℕ, ∃ xs : List ℕ, xs.length=r ∧ (xs.map (·^6)).sum ≡ n [MOD M]) :
+    ¬8∣M ∧ ¬9∣M := by
+  obtain ⟨xs, len, eq⟩ := hit 7
+  constructor
+  · intro dv
+    have := small_residue_le_length (Or.inl rfl) (eq.of_dvd dv)
+    omega
+  · intro dv
+    have := small_residue_le_length (Or.inr (Or.inl rfl)) (eq.of_dvd dv)
+    omega
+
+/-- For three through six summands, the allowed powers of 2 and 3 are exactly
+1, 2, 4 and 1, 3, respectively. -/
+theorem low_small_prime_powers {r p k : ℕ} (lo : 3 ≤ r) (hi : r ≤ 6) (hp : p=2 ∨ p=3) :
+    (∀ n : ℕ, ∃ xs : List ℕ, xs.length=r ∧ (xs.map (·^6)).sum ≡ n [MOD p^k]) ↔
+      ¬8∣p^k ∧ ¬9∣p^k := by
+  refine ⟨low_small_modulus_necessary hi, ?_⟩
+  rintro ⟨h8,h9⟩ n
+  rcases hp with rfl | rfl
+  · have small : k < 3 := by
+      by_contra! bad
+      exact h8 (pow_dvd_pow 2 bad)
+    apply ones_and_zeros (pow_pos (by decide) k)
+    exact (Nat.pow_le_pow_right (by decide : 0<2) (by omega : k≤2)).trans (by omega)
+  · have small : k < 2 := by
+      by_contra! bad
+      exact h9 (pow_dvd_pow 3 bad)
+    apply ones_and_zeros (pow_pos (by decide) k)
+    exact (Nat.pow_le_pow_right (by decide : 0<3) (by omega : k≤1)).trans (by omega)
+
+private theorem seven_mod_forty_nine {xs : List ℕ} (eq : (xs.map (·^6)).sum ≡ 7 [MOD 49]) :
+    7 ≤ xs.length := by
+  by_contra! short
+  have p := OMA.R_oeis_a350430_R1_H2_R1.Local.parameters (Or.inr (Or.inr rfl) : (7,7)=(2,8) ∨ (7,7)=(3,9) ∨ (7,7)=(7,7))
+  have hc := (OMA.R_oeis_a350430_R1_H2_R1.Local.count_small_units xs p.1 p.2.2.2).symm.trans (eq.of_dvd (by decide : 7∣49))
+  change (xs.filter (fun t => !(7∣t))).length % 7 = 0 at hc
+  have le := List.length_filter_le (fun t : ℕ => !(7∣t)) xs
+  have zero := List.length_eq_zero_iff.mp (show (xs.filter (fun t => !(7∣t))).length = 0 by omega)
+  have div : 49 ∣ (xs.map (·^6)).sum := by
+    apply List.dvd_sum
+    intro y hy
+    obtain ⟨x,hx,rfl⟩ := List.mem_map.mp hy
+    have dx : 7∣x := by
+      by_contra bad
+      have h : x ∈ xs.filter (fun t => !(7∣t)) := by simp [hx,bad]
+      simp [zero] at h
+    exact (by decide : 49∣7^6).trans (pow_dvd_pow_of_dvd dx 6)
+  exact (by decide : ¬49∣7) ((eq.dvd_iff (dvd_refl _)).mp div)
+
+/-- Through five summands residue 6 already fails modulo 7; with six summands
+the first obstruction is residue 7 modulo 49. -/
+theorem low_seven_powers {r k : ℕ} (lo : 3 ≤ r) (hi : r ≤ 6) :
+    (∀ n : ℕ, ∃ xs : List ℕ, xs.length=r ∧ (xs.map (·^6)).sum ≡ n [MOD 7^k]) ↔
+      ¬(if r=6 then 49 else 7) ∣ 7^k := by
+  by_cases six : r=6
+  · subst r
+    simp only [if_true]
+    constructor
+    · intro hit bad
+      obtain ⟨xs, len, eq⟩ := hit 7
+      have := seven_mod_forty_nine (eq.of_dvd bad)
+      omega
+    · intro ok n
+      have small : k < 2 := by
+        by_contra! bad
+        exact ok (pow_dvd_pow 7 bad)
+      exact ones_and_zeros (pow_pos (by decide) k)
+        ((Nat.pow_le_pow_right (by decide : 0<7) (by omega : k≤1)).trans (by decide))
+  · simp only [if_neg six]
+    constructor
+    · intro hit bad
+      obtain ⟨xs, len, eq⟩ := hit 6
+      have := small_residue_le_length (Or.inr (Or.inr rfl)) (eq.of_dvd bad)
+      omega
+    · intro ok n
+      have hk : k=0 := by
+        by_contra! bad
+        exact ok (dvd_pow_self 7 bad)
+      subst k
+      exact ones_and_zeros (by decide) (by simp)
+
+private theorem sixth_dvd_of_missing_unit {p r n : ℕ} {xs : List ℕ} (len : xs.length = r)
+    (m : (xs.map (·^6)).sum ≡ n [MOD p]) (missing : ¬ (∃ x : ℕ, ¬p∣x ∧ ∃ tail : List ℕ, tail.length+1=r ∧
+      x^6+(tail.map (·^6)).sum ≡ n [MOD p])) :
+    p^6 ∣ (xs.map (·^6)).sum := by
+  apply List.dvd_sum
+  intro y hy
+  obtain ⟨x,hx,rfl⟩ := List.mem_map.mp hy
+  apply pow_dvd_pow_of_dvd
+  by_contra bad
+  obtain ⟨a,b,parts⟩ := List.append_of_mem hx
+  subst xs
+  exact missing ⟨x,bad,a++b,by simpa [Nat.add_assoc] using len,
+    by simpa only [List.map_append,List.map_cons,List.sum_append,List.sum_cons,
+      Nat.add_comm,Nat.add_left_comm,Nat.add_assoc] using m⟩
+
+/-- If a zero sum modulo p always uses multiples of p, the residue p modulo p² is missing. -/
+theorem prime_square_obstructed_of_zero_missing {p r : ℕ} (hp : p.Prime)
+    (missing : ¬ ∃ x : ℕ, ¬p∣x ∧ ∃ xs : List ℕ, xs.length+1=r ∧
+      x^6+(xs.map (·^6)).sum ≡ 0 [MOD p]) :
+    ¬ ∃ xs : List ℕ, xs.length=r ∧ (xs.map (·^6)).sum ≡ p [MOD p^2] := by
+  rintro ⟨xs,len,m⟩
+  have small := (m.of_dvd (dvd_pow_self p (by decide : 2≠0))).trans
+    (Nat.modEq_zero_iff_dvd.mpr (dvd_refl p))
+  have div := (m.dvd_iff (dvd_refl _)).mp
+    ((pow_dvd_pow p (by decide : 2≤6)).trans (sixth_dvd_of_missing_unit len small missing))
+  have le := Nat.le_of_dvd hp.pos div
+  nlinarith [hp.two_le]
+
+private theorem universal_of_missing_table {p r k : ℕ} (hp : p.Prime) (cop : p.Coprime 6)
+    (E : List ℕ) (bd : ∀ u∈E, u<p) (table : ∀ n, (∃ x : ℕ, ¬p∣x ∧ ∃ tail : List ℕ, tail.length+1=r ∧
+      x^6+(tail.map (·^6)).sum ≡ n [MOD p]) ↔ n%p∉E) :
+    (∀ n : ℕ, ∃ xs : List ℕ, xs.length=r ∧ (xs.map (·^6)).sum ≡ n [MOD p^k]) ↔
+      k=0 ∨ ((∀ u∈E, u=0) ∧ (k=1 ∨ 0∉E)) := by
+  constructor
+  · intro all
+    by_cases zero : k=0
+    · exact Or.inl zero
+    right
+    constructor
+    · intro u hu
+      obtain ⟨xs,len,m⟩ := all u
+      have hit := m.of_dvd (dvd_pow_self p zero)
+      have red := Nat.mod_eq_of_lt (bd u hu)
+      have singular := sixth_dvd_of_missing_unit len hit
+        (fun row => (table u).mp row (by rwa [red]))
+      have dv := (hit.dvd_iff (dvd_refl p)).mp ((dvd_pow_self p (by decide : 6≠0)).trans singular)
+      exact red.symm.trans (Nat.mod_eq_zero_of_dvd dv)
+    · by_cases one : k=1
+      · exact Or.inl one
+      right
+      intro absent
+      have miss : ¬ (∃ x : ℕ, ¬p∣x ∧ ∃ tail : List ℕ, tail.length+1=r ∧
+      x^6+(tail.map (·^6)).sum ≡ 0 [MOD p]) := fun row => (table 0).mp row (by simpa using absent)
+      obtain ⟨xs,len,m⟩ := all p
+      exact prime_square_obstructed_of_zero_missing hp miss
+        ⟨xs,len,m.of_dvd (pow_dvd_pow p (by omega : 2≤k))⟩
+  · rintro (rfl|⟨onlyZero,prec⟩) n
+    · exact ⟨List.replicate r 0,by simp,by simp [Nat.ModEq,Nat.mod_one]⟩
+    · by_cases bad : n%p∈E
+      · have z := onlyZero _ bad
+        have one := prec.resolve_right (fun miss => miss (z ▸ bad))
+        subst k
+        exact ⟨List.replicate r 0,by simp,by simp [Nat.ModEq,z]⟩
+      · exact primitive_lifts hp cop ((table n).mpr bad) k
+
+set_option maxRecDepth 4000 in
+/-- The exceptional ordinary primes have two distinct cutoffs. A missing nonzero
+residue already rules out the prime; a sole missing primitive zero rules out its square. -/
+theorem exceptional_prime_powers_iff {p r k : ℕ}
+    (pRow : p∈([13,19,31,67,79,139,223] : List ℕ)) (lo : 3≤r) (hi : r≤6) :
+    (∀ n : ℕ, ∃ xs : List ℕ, xs.length=r ∧ (xs.map (·^6)).sum ≡ n [MOD p^k]) ↔
+      k=0 ∨ ((r,p)∉[(3,13),(3,19),(3,31),(4,13),(5,13)] ∧
+        (k=1 ∨ (r,p)∉[(3,67),(3,79),(3,139),(3,223),(4,31)])) := by
+  let E (r p : ℕ) : List ℕ := match r,p with
+    | 3,13 => [4,5,6,7,8,9]
+    | 3,19 => [5,16,17]
+    | 3,31 => [0,15,23,27,29,30]
+    | 3,67 | 3,79 | 3,139 | 3,223 => [0]
+    | 4,13 => [5,6,7,8]
+    | 4,31 => [0]
+    | 5,13 => [6,7]
+    | _,_ => []
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at pRow
+  have info : p.Prime ∧ p.Coprime 6 ∧ 5≤p ∧ p≤1297 ∧ p≠7 := by
+    rcases pRow with rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> decide
+  obtain ⟨hp,cop,low,top,n7⟩ := info
+  have rows : r=3 ∨ r=4 ∨ r=5 ∨ r=6 := by omega
+  have bound : ∀ u∈E r p, u<p := by
+    rcases pRow with rfl|rfl|rfl|rfl|rfl|rfl|rfl <;>
+      rcases rows with rfl|rfl|rfl|rfl <;> simp [E]
+  rw [universal_of_missing_table hp cop (E r p) bound (fun n =>
+    (primitive_residues_iff hp.pos (by omega : 0<r)).trans
+      (finite_exception_table hp low top n7 lo hi (Nat.mod_lt n hp.pos)))]
+  rcases pRow with rfl|rfl|rfl|rfl|rfl|rfl|rfl <;>
+    rcases rows with rfl|rfl|rfl|rfl <;> simp [E]
+
+/-- Outside the small and exceptional primes, every residue lifts for three to six summands. -/
+private theorem low_unlisted_prime {p r : ℕ} (hp : p.Prime) (lo : 3 ≤ r) (hi : r ≤ 6)
+    (small : ¬ (p=2 ∨ p=3 ∨ p=7)) (unlisted : p ∉ ([13,19,31,67,79,139,223] : List ℕ))
+    (k n : ℕ) : ∃ xs : List ℕ, xs.length=r ∧ (xs.map (·^6)).sum ≡ n [MOD p^k] := by
+  have low : 5≤p := by
+    have := hp.two_le
+    have h4 : p≠4 := by rintro rfl; norm_num at hp
+    omega
+  have cop : p.Coprime 6 := hp.coprime_iff_not_dvd.mpr (fun d => by
+    rcases hp.dvd_mul.mp (show p∣2*3 from d) with v|v
+    · have := Nat.le_of_dvd (by decide : 0<2) v; omega
+    · have := Nat.le_of_dvd (by decide : 0<3) v; omega)
+  apply primitive_lifts hp cop _ k
+  by_cases top : p≤1297
+  · apply (primitive_residues_iff hp.pos (by omega : 0<r)).mpr
+    apply (finite_exception_table hp low top (by omega) lo hi (Nat.mod_lt n hp.pos)).mpr
+    simp only [List.mem_cons,List.not_mem_nil,or_false] at unlisted
+    dsimp only
+    split <;> simp_all
+  · exact large_primitive hp (by omega) lo
+
+set_option maxRecDepth 4000 in
+/-- These and only these divisors prevent universality of a fixed positive modulus for
+three through six sixth powers, even when the summands must be positive and distinct. -/
+theorem universal_modulus_three_six {r M : ℕ} (lo : 3≤r) (hi : r≤6) (hM : 0<M) :
+    let forbidden : List ℕ := match r with
+      | 3 => [8,9,7,13,19,31,67^2,79^2,139^2,223^2]
+      | 4 => [8,9,7,13,31^2]
+      | 5 => [8,9,7,13]
+      | _ => [8,9,49]
+    (∀ n : ℕ, ∃ xs : List ℕ, xs.length=r ∧ xs.Nodup ∧ (∀ x∈xs,0<x) ∧
+      (xs.map (·^6)).sum ≡ n [MOD M]) ↔ ∀ b∈forbidden, ¬b∣M := by
+  intro forbidden
+  let first : List (ℕ×ℕ) := [(3,13),(3,19),(3,31),(4,13),(5,13)]
+  let square : List (ℕ×ℕ) := [(3,67),(3,79),(3,139),(3,223),(4,31)]
+  let tested : List ℕ := [13,19,31,67,79,139,223]
+  have pFirst : ∀ x∈first, x.2∈tested := by decide
+  have pSquare : ∀ x∈square, x.2∈tested := by decide
+  have prime : ∀ p∈tested, Nat.Prime p := by decide
+  let W (p k : ℕ) := ∀ n : ℕ, ∃ xs : List ℕ, xs.length=r ∧ (xs.map (·^6)).sum ≡ n [MOD p^k]
+  have rows {p k : ℕ} (row : p∈tested) : W p k ↔
+      k=0 ∨ ((r,p)∉first ∧ (k=1 ∨ (r,p)∉square)) := exceptional_prime_powers_iff row lo hi
+  have transcribe : (¬8∣M ∧ ¬9∣M ∧ ¬(if r=6 then 49 else 7)∣M ∧
+      (∀ p, (r,p)∈first → ¬p∣M) ∧ (∀ p, (r,p)∈square → ¬p^2∣M)) ↔
+      ∀ b∈forbidden, ¬b∣M := by
+    interval_cases r <;> simp [forbidden,first,square,or_imp,forall_and,and_assoc]
+  rw [←transcribe]
+  constructor
+  · intro all
+    have each {p k : ℕ} (hp : Nat.Prime p) (dvd : p^k∣M) : W p k :=
+      fun n => (modulus_iff_its_prime_powers hM).mp (all n) p hp k dvd
+    refine ⟨?_,?_,?_,?_,?_⟩
+    · intro dvd
+      exact ((low_small_prime_powers (p:=2) (k:=3) lo hi (Or.inl rfl)).mp
+        (each Nat.prime_two dvd)).1 (by decide)
+    · intro dvd
+      exact ((low_small_prime_powers (p:=3) (k:=2) lo hi (Or.inr rfl)).mp
+        (each Nat.prime_three dvd)).2 (by decide)
+    · intro dvd
+      let k := if r=6 then 2 else 1
+      have pow : 7^k = (if r=6 then 49 else 7) := by dsimp [k]; split <;> decide
+      exact ((low_seven_powers (k:=k) lo hi).mp (each (by decide : Nat.Prime 7) (pow ▸ dvd)))
+        (pow ▸ dvd_refl _)
+    · intro p mem dvd
+      have row := pFirst (r,p) mem
+      have ev := (rows (k:=1) row).mp (each (prime p row) (by simpa using dvd))
+      exact (ev.resolve_left (by decide)).1 mem
+    · intro p mem dvd
+      have row := pSquare (r,p) mem
+      have ev := (rows (k:=2) row).mp (each (prime p row) dvd)
+      exact ((ev.resolve_left (by decide)).2.resolve_left (by decide)) mem
+  · rintro ⟨two,three,seven,singles,squares⟩ n
+    apply (modulus_iff_its_prime_powers hM).mpr
+    intro p hp k dvd
+    by_cases sm : p=2 ∨ p=3 ∨ p=7
+    · rcases sm with h|h|rfl
+      · exact ((low_small_prime_powers lo hi (Or.inl h)).mpr
+          ⟨fun v => two (v.trans dvd),fun v => three (v.trans dvd)⟩) n
+      · exact ((low_small_prime_powers lo hi (Or.inr h)).mpr
+          ⟨fun v => two (v.trans dvd),fun v => three (v.trans dvd)⟩) n
+      · exact ((low_seven_powers lo hi).mpr (fun v => seven (v.trans dvd))) n
+    by_cases row : p∈tested
+    · apply (rows row).mpr _ n
+      by_cases zero : k=0
+      · exact Or.inl zero
+      right
+      refine ⟨fun mem => singles p mem ((dvd_pow_self p zero).trans dvd),?_⟩
+      by_cases one : k=1
+      · exact Or.inl one
+      · exact Or.inr (fun mem => squares p mem ((pow_dvd_pow p (by omega : 2≤k)).trans dvd))
+    · exact low_unlisted_prime hp lo hi sm row k n
+
+private theorem binary_mask_excludes {p t mask : ℕ} (hp : 0 < p)
+    (test : ∀ a : Fin p, mask.testBit (a.val^6%p) = true ∧
+      mask.testBit ((t+p-a.val^6%p)%p) = false) (x y : ℕ) :
+    ¬ x^6+y^6 ≡ t [MOD p] := by
+  have bit (z : ℕ) : mask.testBit (z^6%p) = true ∧
+      mask.testBit ((t+p-z^6%p)%p) = false := by
+    have e : (z%p)^6%p=z^6%p := (Nat.mod_modEq z p).pow 6
+    exact (by simpa only [e] using test ⟨z%p,Nat.mod_lt _ hp⟩)
+  intro hit
+  let a := x^6%p
+  have ha : a<p := Nat.mod_lt _ hp
+  have left : a+y^6 ≡ t [MOD p] := ((Nat.mod_modEq (x^6) p).add_right _).trans hit
+  have right : a+(t+p-a) ≡ t [MOD p] := by
+    rw [show a+(t+p-a)=t+p by omega]
+    simp [Nat.ModEq]
+  have eq : y^6%p=(t+p-a)%p := Nat.ModEq.add_left_cancel' a (left.trans right.symm)
+  have yes := (bit y).1
+  rw [eq] at yes
+  exact Bool.noConfusion (yes.symm.trans (bit x).2)
+
+set_option maxRecDepth 16000 in
+/-- An explicit residue missed by two sixth powers at each listed prime.
+The mask contains every sixth power modulo p and none of their complements relative to t. -/
+theorem binary_exception_row_missing {p t : ℕ} (row : (p,t)∈[(7,3),(13,3),(19,4),(31,7),(37,3),(43,6),(61,5),(67,3),(73,13),(79,12),(109,6),(139,8),(223,13)]) :
+    ∀ x y : ℕ, ¬ x^6+y^6 ≡ t [MOD p] := by
+  have cert : 0<p ∧ ∃ mask : ℕ, ∀ a : Fin p, mask.testBit (a.val^6%p) = true ∧
+      mask.testBit ((t+p-a.val^6%p)%p) = false := by
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at row
+    rcases row with e|e|e|e|e|e|e|e|e|e|e|e|e <;> cases e
+    · exact ⟨by decide,3,by decide⟩
+    · exact ⟨by decide,4099,by decide⟩
+    · exact ⟨by decide,2179,by decide⟩
+    · exact ⟨by decide,65815,by decide⟩
+    · exact ⟨by decide,68920806403,by decide⟩
+    · exact ⟨by decide,2233385158675,by decide⟩
+    · exact ⟨by decide,1445657696724320779,by decide⟩
+    · exact ⟨by decide,23634891944006566403,by decide⟩
+    · exact ⟨by decide,5958298969127033766667,by decide⟩
+    · exact ⟨by decide,207530445072488465667,by decide⟩
+    · exact ⟨by decide,365093281261989201443205203165203,by decide⟩
+    · exact ⟨by decide,3445447316520863894119039954997328478275,by decide⟩
+    · exact ⟨by decide,1645805858208269431049490605493740128441192135317688361647587735,by decide⟩
+  obtain ⟨hp,mask,test⟩ := cert
+  exact binary_mask_excludes hp test
+
+/-- Every prime in the exceptional binary list misses a strictly positive residue. -/
+theorem binary_exception_missing {p : ℕ} (hp : p∈([7,13,19,31,37,43,61,67,73,79,109,139,223] : List ℕ)) :
+    ∃ t : ℕ, 0<t ∧ t<p ∧ ∀ x y : ℕ, ¬ x^6+y^6 ≡ t [MOD p] := by
+  let rows : List (ℕ×ℕ) := [(7,3),(13,3),(19,4),(31,7),(37,3),(43,6),(61,5),(67,3),(73,13),(79,12),(109,6),(139,8),(223,13)]
+  have member : p ∈ rows.map Prod.fst := hp
+  obtain ⟨⟨q,t⟩,ht,eq⟩ := List.mem_map.mp member
+  change q=p at eq
+  subst q
+  have bounds : ∀ a ∈ rows, 0<a.2 ∧ a.2<a.1 := by simp [rows]
+  exact ⟨t,(bounds _ ht).1,(bounds _ ht).2,binary_exception_row_missing ht⟩
+
+/-- Complete classification of the moduli at which two distinct positive
+sixth-power bases suffice for every target. -/
+theorem universal_modulus_two {M : ℕ} (hM : 0 < M) :
+    let exceptions : List ℕ := [7,13,19,31,37,43,61,67,73,79,109,139,223]
+    (∀ n : ℕ, ∃ xs : List ℕ, xs.length=2 ∧ xs.Nodup ∧ (∀x∈xs,0<x) ∧
+      (xs.map (·^6)).sum ≡ n [MOD M]) ↔
+    ¬4∣M ∧ ¬9∣M ∧ (∀p∈exceptions,¬p∣M) ∧ ∀p:ℕ,p.Prime → p%4=3 → ¬p^2∣M := by
+  intro exceptions
+  constructor
+  · intro universal
+    have pair (d n : ℕ) (dv : d∣M) : ∃ x y : ℕ, x^6+y^6 ≡ n [MOD d] := by
+      obtain ⟨xs,len,_,_,eq⟩ := universal n
+      match xs with
+      | [x,y] => exact ⟨x,y,by simpa using eq.of_dvd dv⟩
+      | [] | [_] | _::_::_::_ => simp_all
+    have bad (d : ℕ) (hd : 3<d) (divs : ∀x:ℕ, x^6%d=0 ∨ x^6%d=1) : ¬d∣M := by
+      intro dv
+      obtain ⟨x,y,eq⟩ := pair d 3 dv
+      change (x^6+y^6)%d=3%d at eq
+      rw [Nat.add_mod,Nat.mod_eq_of_lt hd] at eq
+      rcases divs x with a|a <;> rcases divs y with b|b <;> rw [a,b,Nat.mod_eq_of_lt (by omega)] at eq <;> omega
+    refine ⟨bad 4 (by decide) ?_,bad 9 (by decide) ?_,?_,?_⟩
+    · intro x
+      have h : ∀a:Fin 4,a.val^6%4=0 ∨ a.val^6%4=1 := by decide
+      simpa [Nat.pow_mod] using h ⟨x%4,Nat.mod_lt _ (by decide)⟩
+    · intro x
+      have h : ∀a:Fin 9,a.val^6%9=0 ∨ a.val^6%9=1 := by decide
+      simpa [Nat.pow_mod] using h ⟨x%9,Nat.mod_lt _ (by decide)⟩
+    · intro p mem dv
+      obtain ⟨t,_,_,miss⟩ := binary_exception_missing mem
+      obtain ⟨x,y,eq⟩ := pair p t dv
+      exact miss x y eq
+    · intro p hp inert div
+      obtain ⟨x,y,eq⟩ := pair (p^2) p div
+      have hit : p∣x^6+y^6 := (eq.dvd_iff (dvd_pow_self p (by decide : 2≠0))).mpr (dvd_refl _)
+      have dx := inert_coordinate_dvd hp inert hit
+      have dy := inert_coordinate_dvd hp inert (x:=y) (y:=x) (add_comm (x^6) (y^6) ▸ hit)
+      have bad : p^2∣p := (eq.dvd_iff (dvd_refl _)).mp (dvd_add
+        ((pow_dvd_pow p (by decide : 2≤6)).trans (pow_dvd_pow_of_dvd dx 6))
+        ((pow_dvd_pow p (by decide : 2≤6)).trans (pow_dvd_pow_of_dvd dy 6)))
+      have := Nat.le_of_dvd hp.pos bad
+      have bound := Nat.pow_lt_pow_right hp.one_lt (by decide : 1<2)
+      simp only [pow_one] at bound
+      omega
+  · rintro ⟨two,three,ordinary,good⟩ n
+    apply (modulus_iff_its_prime_powers hM).mpr
+    intro p hp k div
+    by_cases sm : p=2 ∨ p=3
+    · have small : k≤1 := by
+        by_contra! large
+        rcases sm with rfl|rfl
+        · exact two ((pow_dvd_pow 2 large).trans div)
+        · exact three ((pow_dvd_pow 3 large).trans div)
+      exact ones_and_zeros (pow_pos hp.pos _) ((Nat.pow_le_pow_right hp.pos small).trans
+        (by rcases sm with rfl|rfl <;> decide))
+    by_cases zero : k=0
+    · exact ones_and_zeros (pow_pos hp.pos _) (by simp [zero])
+    have kp : 0<k := Nat.pos_of_ne_zero zero
+    have pM := (dvd_pow_self p zero).trans div
+    have outside : p∉exceptions := fun mem => ordinary p mem pM
+    have hn : 5≤p := by
+      have four : p≠4 := by rintro rfl; norm_num at hp
+      have := hp.two_le; omega
+    have cop : p.Coprime 6 := hp.coprime_iff_not_dvd.mpr (fun dv => by
+      rcases hp.dvd_mul.mp (show p∣2*3 from dv) with d|d
+      · exact sm (Or.inl ((Nat.prime_two.eq_one_or_self_of_dvd p d).resolve_left hp.ne_one))
+      · exact sm (Or.inr ((Nat.prime_three.eq_one_or_self_of_dvd p d).resolve_left hp.ne_one)))
+    let : Fact p.Prime := ⟨hp⟩
+    have lift (x y : ZMod p) (nonzero : x≠0) (eq : x^6+y^6=n) :
+        ∃ xs : List ℕ, xs.length=2 ∧ (xs.map (·^6)).sum ≡ n [MOD p^k] := by
+      apply primitive_lifts hp cop (n:=n) (r:=2) _ k
+      have unit : ¬p∣x.val := fun dv => nonzero (by simpa only [ZMod.natCast_zmod_val] using (ZMod.natCast_eq_zero_iff ..).mpr dv)
+      refine ⟨x.val,unit,[y.val],rfl,?_⟩
+      apply (ZMod.natCast_eq_natCast_iff ..).mp
+      simpa using eq
+    by_cases nz : (n:ZMod p)≠0
+    · by_cases top : p≤1297
+      · obtain ⟨x,y,hx,eq⟩ := binary_small_nonzero hp hn top outside nz
+        exact lift x y hx eq
+      · obtain ⟨x,y,hx,_,eq⟩ := SixthGoodPrimes.two_unit_sixths_of_large hp (by omega) nz
+        exact lift x y hx eq
+    have zer : (n:ZMod p)=0 := not_ne_iff.mp nz
+    by_cases inert : p%4=3
+    · have low : k≤1 := by
+        by_contra! large; exact good p hp inert ((pow_dvd_pow p large).trans div)
+      have one : k=1 := by omega
+      refine ⟨[0,0],rfl,?_⟩
+      simpa [one] using (Nat.modEq_zero_iff_dvd.mpr ((ZMod.natCast_eq_zero_iff ..).mp zer)).symm
+    · obtain ⟨y,square⟩ := (FiniteField.isSquare_neg_one_iff (F:=ZMod p)).mpr (by simpa using inert)
+      apply lift 1 y one_ne_zero
+      rw [zer,one_pow,show y^6=(y*y)^3 by ring,←square]
+      ring
+
+/-- The natural density of integers avoiding divisibility by each of finitely
+many pairwise coprime moduli is the product of their individual densities. -/
+private theorem avoid_divisors_density (S : Finset ℕ) (pos : ∀d∈S,0<d)
+    (cop : ∀a∈S,∀b∈S,a≠b → a.Coprime b) :
+    Tendsto (fun N : ℕ => (((Finset.range N).filter fun n => ∀d∈S,¬d∣n).card:ℝ)/N)
+      atTop (𝓝 (∏d∈S, ((d-1:ℕ):ℝ)/d)) := by
+  classical
+  let D (i : S) := (Finset.range i.val).erase 0
+  have eq (i : S) (n : ℕ) : n%i.val∈D i ↔ ¬ i.val∣n := by
+    simp [D,Nat.mod_lt _ (pos _ i.property),Nat.dvd_iff_mod_eq_zero]
+  have size (i : S) : (D i).card = i.val-1 := by
+    dsimp only [D]; rw [Finset.card_erase_of_mem (Finset.mem_range.mpr (pos _ i.property)),Finset.card_range]
+  have h := coprime_periodic_density (fun i : S => i.val) (fun i => pos _ i.property)
+    (fun i j ne => cop _ i.property _ j.property (fun e => ne (Subtype.ext e))) D
+    (fun _ _ mem => Finset.mem_range.mp (Finset.mem_erase.mp mem).2)
+  have changeIndex := Finset.prod_coe_sort S (fun d : ℕ => ((d-1:ℕ):ℝ)/d)
+  rw [←changeIndex]
+  simpa only [eq,size,Subtype.forall] using h
+
+/-- Natural density of positive moduli for which every target admits a sum of
+the specified number of distinct positive sixth-power bases. -/
+theorem universal_modulus_density {r : ℕ} (lo : 3≤r) (hi : r≤8) :
+    Tendsto (fun N : ℕ => (((Finset.range N).filter fun M => 0 < M ∧ ∀ n : ℕ,
+      ∃ xs : List ℕ, xs.length=r ∧ xs.Nodup ∧ (∀x∈xs,0<x) ∧
+        (xs.map (·^6)).sum ≡ n [MOD M]).card:ℝ)/N)
+      atTop (𝓝 (match r with
+      | 3 => 8940996961763328000/15854713893811669549
+      | 4 => 7680/12493
+      | 5 => 8/13
+      | 6 => 16/21
+      | 7 => 5/6
+      | _ => 26/27)) := by
+  classical
+  let bad (t : ℕ) : List ℕ := match t with
+    | 3 => [8,9,7,13,19,31,67^2,79^2,139^2,223^2]
+    | 4 => [8,9,7,13,31^2]
+    | 5 => [8,9,7,13]
+    | 6 => [8,9,49]
+    | 7 => [9,16]
+    | _ => [27]
+  let S := (bad r).toFinset
+  have pos : ∀d∈S,0<d := by rcases (show r=3 ∨ r=4 ∨ r=5 ∨ r=6 ∨ r=7 ∨ r=8 by omega) with rfl|rfl|rfl|rfl|rfl|rfl <;> decide
+  have cop : ∀a∈S,∀b∈S,a≠b → a.Coprime b := by rcases (show r=3 ∨ r=4 ∨ r=5 ∨ r=6 ∨ r=7 ∨ r=8 by omega) with rfl|rfl|rfl|rfl|rfl|rfl <;> decide
+  have limit := avoid_divisors_density S pos cop
+  have tests (M : ℕ) : (0 < M ∧ ∀ n : ℕ,
+      ∃ xs : List ℕ, xs.length=r ∧ xs.Nodup ∧ (∀x∈xs,0<x) ∧
+        (xs.map (·^6)).sum ≡ n [MOD M]) ↔ ∀d∈S,¬d∣M := by
+    by_cases hM : 0<M
+    · rw [and_iff_right hM]
+      by_cases small : r≤6
+      · have h := universal_modulus_three_six lo small hM
+        rcases (show r=3 ∨ r=4 ∨ r=5 ∨ r=6 by omega) with rfl|rfl|rfl|rfl <;> simpa only [S,bad,List.mem_toFinset] using h
+      · have h := universal_modulus_seven_eight (r:=r) (by omega) hM
+        rcases (show r=7 ∨ r=8 by omega) with rfl|rfl <;> simpa [S,bad] using h
+    · have neutral : M=0 := by omega
+      subst M
+      have nonempty : S.Nonempty := by
+        rcases (show r=3 ∨ r=4 ∨ r=5 ∨ r=6 ∨ r=7 ∨ r=8 by omega) with rfl|rfl|rfl|rfl|rfl|rfl <;> decide
+      obtain ⟨d,hd⟩ := nonempty
+      constructor
+      · rintro ⟨h,_⟩; omega
+      · intro h; exact (h d hd (dvd_zero d)).elim
+  simp_rw [tests]
+  convert limit using 2
+  rcases (show r=3 ∨ r=4 ∨ r=5 ∨ r=6 ∨ r=7 ∨ r=8 by omega) with rfl|rfl|rfl|rfl|rfl|rfl <;> norm_num [S,bad,Finset.prod_insert]
+
+/-- Positive integers carrying a square divisor d² with d>K occupy at most
+1/K of any initial interval, even before restricting d to be prime. -/
+theorem large_square_divisor_bound {K : ℕ} (pos : 0<K) (N : ℕ) :
+    ((((range N).filter fun n => 0<n ∧ ∃ d : ℕ,K<d ∧ d^2∣n).card:ℝ)/N) ≤ 1/K := by
+  classical
+  let D (j : ℕ) := (K+j+1)^2
+  let A (j : ℕ) := (range (N/D j)).image (fun t => D j*(t+1))
+  have cover : ((range N).filter fun n => 0<n ∧ ∃d : ℕ,K<d ∧ d^2∣n) ⊆ (range N).biUnion A := by
+    intro n hn
+    obtain ⟨lt,hpos,d,big,dvd⟩ := mem_filter.mp hn
+    have ltN := mem_range.mp lt
+    have sq := Nat.le_of_dvd hpos dvd
+    have le := Nat.le_pow (a:=d) (by decide : 0<2)
+    let j := d-(K+1)
+    have ej : K+j+1=d := by dsimp [j]; omega
+    have dv : D j∣n := by simpa [D,ej] using dvd
+    have dpos : 0<D j := by dsimp [D]; positivity
+    have tpos := (Nat.le_div_iff_mul_le dpos).mpr (show 1*D j≤n by simpa [D,ej] using sq)
+    have tle : n/D j ≤ N/D j := Nat.div_le_div_right (Nat.le_of_lt ltN)
+    refine mem_biUnion.mpr ⟨j,mem_range.mpr (by dsimp [j]; omega),?_⟩
+    apply mem_image.mpr
+    refine ⟨n/(D j)-1,mem_range.mpr (by omega),?_⟩
+    rw [Nat.sub_add_cancel tpos,Nat.mul_div_cancel' dv]
+  have card : ((range N).filter fun n => 0<n ∧ ∃d : ℕ,K<d ∧ d^2∣n).card ≤
+      ∑j∈range N,N/D j := by
+    refine (card_le_card cover).trans ((card_biUnion_le ..).trans ?_)
+    exact sum_le_sum fun j _ => card_image_le.trans_eq (card_range _)
+  have series (t : ℕ) : (∑j∈range t,(1:ℝ)/(D j:ℕ)) ≤ 1/K-1/((K:ℝ)+t) := by
+    induction t with
+    | zero => simp
+    | succ t ih =>
+      rw [sum_range_succ,Nat.cast_succ]
+      have positive : (0:ℝ)<(K:ℝ)+t := by positivity
+      have lt : (1:ℝ)/((K:ℝ)+t+1)^2 ≤ 1/((K:ℝ)+t)-1/((K:ℝ)+t+1) := by
+        field_simp; nlinarith only [positive]
+      have step : 1/(D t:ℝ)≤1/((K:ℝ)+t)-1/((K:ℝ)+t+1) := by
+        simpa only [D,Nat.cast_pow,Nat.cast_add,Nat.cast_one] using lt
+      rw [←add_assoc]
+      linarith only [ih,step]
+  have castCard : (((range N).filter fun n => 0<n ∧ ∃d : ℕ,K<d ∧ d^2∣n).card:ℝ) ≤
+      ∑j∈range N,((N/D j : ℕ):ℝ) := by exact_mod_cast card
+  have lim : (∑j∈range N,((N/D j : ℕ):ℝ)) ≤ (N:ℝ)/K := by
+    calc
+      _ ≤ ∑j∈range N,(N:ℝ)*(1/(D j:ℕ)) := by
+        apply sum_le_sum; intro j _; rw [mul_one_div]
+        exact Nat.cast_div_le
+      _ = _ := (mul_sum ..).symm
+      _ ≤ (N:ℝ)*(1/K) := by
+        apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg _)
+        have := series N
+        linarith [show (0:ℝ)≤1/((K:ℝ)+N) by positivity]
+      _ = _ := mul_one_div ..
+  by_cases z : N=0
+  · simp [z]
+  · apply (div_le_iff₀ (by exact_mod_cast Nat.pos_of_ne_zero z)).mpr
+    simpa only [one_div_mul_eq_div] using castCard.trans lim
+
+/-- Decreasing finite sieves determine the limiting density when all excess comes
+from positive multiples of squares above the cutoff. The truncation error is at most `1/K`. -/
+theorem density_of_square_truncations (P : ℕ → Prop) (Q : ℕ → ℕ → Prop) (δ : ℕ → ℝ)
+    (contains : ∀ K n, P n → Q K n)
+    (decreasing : ∀ K L, K ≤ L → ∀ n, Q L n → Q K n)
+    (excess : ∀ K n, 0 < K → Q K n → ¬ P n → 0 < n ∧ ∃ d : ℕ, K < d ∧ d^2 ∣ n)
+    (finite_density : ∀ K, Tendsto (fun N : ℕ => (((range N).filter (Q K)).card : ℝ)/N)
+      atTop (𝓝 (δ K)))
+    (tail_bound : ∀ K : ℕ, 0 < K → ∀ N : ℕ,
+      ((((range N).filter fun n => 0<n ∧ ∃ d : ℕ, K<d ∧ d^2 ∣ n).card : ℝ)/N) ≤ 1/K) :
+    Tendsto (fun N : ℕ => (((range N).filter P).card : ℝ)/N) atTop (𝓝 (⨅ K, δ K)) ∧
+    ∀ K : ℕ, 0 < K → 0 ≤ δ K - (⨅ L, δ L) ∧ δ K - (⨅ L, δ L) ≤ 1/K := by
+  classical
+  let freq (S : ℕ → Prop) (N : ℕ) : ℝ := (((range N).filter S).card : ℝ)/N
+  have monoFreq {S T : ℕ → Prop} (incl : ∀ n, S n → T n) (N : ℕ) : freq S N ≤ freq T N := by
+    apply div_le_div_of_nonneg_right _ (by positivity)
+    have sub : (range N).filter S ⊆ (range N).filter T := by
+      intro n hn
+      obtain ⟨mem, h⟩ := mem_filter.mp hn
+      exact mem_filter.mpr ⟨mem,incl n h⟩
+    exact_mod_cast card_le_card sub
+  have lower (K N : ℕ) : freq P N ≤ freq (Q K) N := monoFreq (contains K) N
+  have upper (K : ℕ) (hK : 0<K) (N : ℕ) : freq (Q K) N ≤ freq P N + 1/K := by
+    let E := (range N).filter fun n => 0<n ∧ ∃ d : ℕ, K<d ∧ d^2 ∣ n
+    have incl : (range N).filter (Q K) ⊆ (range N).filter P ∪ E := by
+      intro n hn
+      obtain ⟨lt,valid⟩ := mem_filter.mp hn
+      by_cases h : P n
+      · exact mem_union_left _ (mem_filter.mpr ⟨lt,h⟩)
+      · exact mem_union_right _ (mem_filter.mpr ⟨lt,excess K n hK valid h⟩)
+    have card := (card_le_card incl).trans (card_union_le _ _)
+    calc
+      _ ≤ ((((range N).filter P).card : ℝ) + (E.card : ℝ))/N := by
+        apply div_le_div_of_nonneg_right _ (by positivity)
+        exact_mod_cast card
+      _ = freq P N + E.card/N := by rw [add_div]
+      _ ≤ _ := add_le_add_right (tail_bound K hK N) _
+  have anti : Antitone δ := fun K L le =>
+    le_of_tendsto_of_tendsto' (finite_density L) (finite_density K) (monoFreq (decreasing K L le))
+  have bdd : BddBelow (Set.range δ) := by
+    refine ⟨0, ?_⟩
+    rintro _ ⟨K,rfl⟩
+    exact ge_of_tendsto' (finite_density K) fun N => by positivity
+  let a := ⨅ L, δ L
+  have le (K : ℕ) : a ≤ δ K := ciInf_le bdd K
+  have bound (K : ℕ) (pos : 0<K) : δ K - a ≤ 1/K := by
+    have lo : δ K - 1/K ≤ a := le_ciInf fun L => by
+      have h : δ K ≤ δ L + 1/K := le_of_tendsto_of_tendsto' (finite_density K)
+        ((finite_density L).add_const (1/(K:ℝ))) fun N =>
+          (upper K pos N).trans (add_le_add_left (lower L N) _)
+      linarith
+    linarith
+  refine ⟨tendsto_order.mpr ⟨?_, ?_⟩, fun K pos => ⟨sub_nonneg.mpr (le K), bound K pos⟩⟩
+  · intro b hb
+    have vanish : Tendsto (fun K : ℕ => a-1/(K:ℝ)) atTop (𝓝 a) := by
+      simpa using tendsto_const_nhds.sub (tendsto_one_div_atTop_nhds_zero_nat (𝕜 := ℝ))
+    obtain ⟨K,pos,cut⟩ := ((eventually_gt_atTop (0:ℕ)).and ((tendsto_order.mp vanish).1 b hb)).exists
+    change b < a-1/(K:ℝ) at cut
+    have h : b+1/(K:ℝ) < δ K := by linarith [le K]
+    filter_upwards [(tendsto_order.mp (finite_density K)).1 _ h] with N large
+    change b+1/(K:ℝ) < freq (Q K) N at large
+    change b < freq P N
+    linarith [upper K pos N]
+  · intro b hb
+    have tends : Tendsto δ atTop (𝓝 a) := tendsto_atTop_ciInf anti bdd
+    obtain ⟨K,cut⟩ := ((tendsto_order.mp tends).2 b hb).exists
+    filter_upwards [(tendsto_order.mp (finite_density K)).2 b cut] with N h
+    exact (lower K N).trans_lt h
+
+/-- The exact density of moduli at which two sixth powers cover every target.
+Truncating the prime product at K gives an upper bound with error at most 1/K. -/
+theorem binary_universal_modulus_density :
+    let E : Finset ℕ := {7,13,19,31,37,43,61,67,73,79,109,139,223}
+    let S (K : ℕ) := ({2,3} : Finset ℕ) ∪ E ∪ ((Finset.range (K+1)).filter fun p => p.Prime ∧ p%4=3)
+    let q (p : ℕ) := p^(if p∈E then 1 else 2)
+    let δ (K : ℕ) : ℝ := ∏p∈S K, ((q p-1:ℕ):ℝ)/(q p)
+    Tendsto (fun N : ℕ => (((Finset.range N).filter fun M => 0 < M ∧ ∀ n : ℕ,
+      ∃ xs : List ℕ, xs.length=2 ∧ xs.Nodup ∧ (∀x∈xs,0<x) ∧
+        (xs.map (·^6)).sum ≡ n [MOD M]).card:ℝ)/N)
+      atTop (𝓝 (⨅K,δ K)) ∧ ∀K : ℕ, 0<K → 0≤δ K-(⨅L,δ L) ∧ δ K-(⨅L,δ L)≤1/K := by
+  intro E S q δ
+  classical
+  let P (M : ℕ) := 0 < M ∧ ∀ n : ℕ, ∃ xs : List ℕ, xs.length=2 ∧ xs.Nodup ∧
+    (∀x∈xs,0<x) ∧ (xs.map (·^6)).sum ≡ n [MOD M]
+  let Q (K M : ℕ) := ∀p∈S K,¬q p∣M
+  have inS (K p : ℕ) : p∈S K ↔ p=2 ∨ p=3 ∨ p∈E ∨ p≤K ∧ p.Prime ∧ p%4=3 := by
+    simp [S]
+  have prime (K p : ℕ) (hp : p∈S K) : p.Prime := by
+    rcases (inS K p).mp hp with rfl|rfl|he|h
+    · decide
+    · decide
+    · simp [E] at he
+      rcases he with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> norm_num
+    · exact h.2.1
+  have two : q 2=4 := by decide
+  have three : q 3=9 := by decide
+  have form (M : ℕ) (hM : 0 < M) : P M ↔ ¬4∣M ∧ ¬9∣M ∧ (∀p∈E,¬p∣M) ∧
+      ∀p:ℕ,p.Prime → p%4=3 → ¬p^2∣M := by
+    rw [show P M ↔ _ from and_iff_right hM]
+    simpa [E] using (universal_modulus_two hM)
+  convert! density_of_square_truncations P Q δ ?_ ?_ ?_ ?_ ?_ using 1
+  · congr! 8
+  · intro K M all p hp
+    obtain ⟨h2,h3,hE,hI⟩ := (form M all.1).mp all
+    by_cases e : p∈E
+    · simpa [q,e] using hE p e
+    rcases (inS K p).mp hp with rfl|rfl|he|h
+    · simpa only [two] using h2
+    · simpa only [three] using h3
+    · exact (e he).elim
+    · simpa [q,e] using hI p h.2.1 h.2.2
+  · intro K L le M test p hp
+    apply test p ((inS L p).mpr ?_)
+    rcases (inS K p).mp hp with h|h|h|h
+    · exact Or.inl h
+    · exact Or.inr (Or.inl h)
+    · exact Or.inr (Or.inr (Or.inl h))
+    · exact Or.inr (Or.inr (Or.inr ⟨h.1.trans le,h.2⟩))
+  · intro K M _ test no
+    have h2 := test 2 ((inS K 2).mpr (Or.inl rfl))
+    have h3 := test 3 ((inS K 3).mpr (Or.inr (Or.inl rfl)))
+    rw [two] at h2
+    rw [three] at h3
+    have hM : 0 < M := Nat.pos_of_ne_zero (by
+      intro z
+      subst M
+      exact h2 (dvd_zero _))
+    refine ⟨hM,?_⟩
+    by_contra! safe
+    apply no
+    apply (form M hM).mpr
+    have hE (p : ℕ) (mem : p∈E) : ¬p∣M := by
+      have check := test p ((inS K p).mpr (Or.inr (Or.inr (Or.inl mem))))
+      simpa [q,mem] using check
+    refine ⟨h2,h3,hE,?_⟩
+    intro p hp inert
+    by_cases big : K<p
+    · exact safe p big
+    by_cases e : p∈E
+    · exact fun d => hE p e ((dvd_pow_self p (by decide : 2≠0)).trans d)
+    have h := test p ((inS K p).mpr (Or.inr (Or.inr (Or.inr ⟨by omega,hp,inert⟩))))
+    simpa [q,e] using h
+  · intro K
+    let D (i : S K) := (Finset.range (q i.val)).erase 0
+    have pos (i : S K) : 0<q i.val := pow_pos (prime K _ i.property).pos _
+    have eq (i : S K) (M : ℕ) : M%(q i.val)∈D i ↔ ¬q i.val∣M := by
+      simp [D,Nat.mod_lt _ (pos i),Nat.dvd_iff_mod_eq_zero]
+    have size (i : S K) : (D i).card=q i.val-1 := by
+      dsimp only [D]; rw [Finset.card_erase_of_mem (Finset.mem_range.mpr (pos i)),Finset.card_range]
+    have res := coprime_periodic_density (fun i : S K => q i.val) pos
+      (fun i j diff => Nat.coprime_pow_primes _ _ (prime K _ i.property) (prime K _ j.property)
+        (fun e => diff (Subtype.ext e))) D
+      (fun _ _ m => Finset.mem_range.mp (Finset.mem_erase.mp m).2)
+    dsimp only [δ]
+    rw [←Finset.prod_coe_sort (S K) (fun p:ℕ => ((q p-1:ℕ):ℝ)/(q p))]
+    simpa only [eq,size,Subtype.forall,Q] using res
+  · exact fun _ pos N => large_square_divisor_bound pos N
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+/-- The natural density of positive moduli for which two distinct positive sixth powers
+cover every residue lies strictly between 41.9% and 42%. -/
+theorem binary_universal_modulus_density_bounds :
+    ∃ d : ℝ, 419/1000 < d ∧ d < 42/100 ∧
+      Tendsto (fun N : ℕ => (((Finset.range N).filter fun M => 0 < M ∧ ∀ n : ℕ,
+      ∃ xs : List ℕ, xs.length=2 ∧ xs.Nodup ∧ (∀x∈xs,0<x) ∧
+        (xs.map (·^6)).sum ≡ n [MOD M]).card:ℝ)/N)
+      atTop (𝓝 d) := by
+  let E : Finset ℕ := {7,13,19,31,37,43,61,67,73,79,109,139,223}
+  let S (K : ℕ) := ({2,3} : Finset ℕ) ∪ E ∪ ((Finset.range (K+1)).filter fun p => p.Prime ∧ p%4=3)
+  let q (p : ℕ) := p^(if p∈E then 1 else 2)
+  let δ (K : ℕ) : ℝ := ∏p∈S K, ((q p-1:ℕ):ℝ)/(q p)
+  classical
+  have inS (K p : ℕ) : p∈S K ↔ p=2 ∨ p=3 ∨ p∈E ∨ p≤K ∧ p.Prime ∧ p%4=3 := by
+    simp [S]
+  have numeric : 839/2000 < δ 2000 ∧ δ 2000 < 42/100 := by
+    let a := ∏p∈S 2000, (q p-1)
+    let b := ∏p∈S 2000, q p
+    have eq : δ 2000 = (a:ℝ)/b := by simp only [δ,a,b,Nat.cast_prod,Finset.prod_div_distrib]
+    let trial (p : ℕ) :=
+      decide (2 ≤ p) && (List.range 45).all fun m => decide (2 ≤ m → m < p → ¬m ∣ p)
+    have trial_ok (p : ℕ) (hp : p ≤ 2000) : trial p = true ↔ p.Prime := by
+      simp only [trial, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.mem_range]
+      constructor
+      · rintro ⟨hp₂, checks⟩
+        apply Nat.prime_def_le_sqrt.mpr
+        refine ⟨hp₂, fun m hm hmp => checks m ?_ hm ?_⟩
+        · have hs : p.sqrt < 45 := Nat.sqrt_lt.mpr (by omega)
+          omega
+        · exact lt_of_le_of_lt hmp (Nat.sqrt_lt_self (by omega))
+      · intro hp
+        exact ⟨hp.two_le, fun m _ hm hmp => Nat.prime_def_lt'.mp hp |>.2 m hm hmp⟩
+    let tested := (range 2001).filter fun p =>
+      p=2 ∨ p=3 ∨ p∈E ∨ p%4=3 ∧ trial p=true
+    have bounded : ∀ p ∈ E, p ≤ 2000 := by decide
+    have sieve : S 2000 = tested := by
+      ext p
+      rw [inS, show p ∈ tested ↔ _ by exact Finset.mem_filter]
+      rw [Finset.mem_range]
+      constructor
+      · rintro (rfl|rfl|he|⟨hle, hprime, hmod⟩)
+        · exact ⟨by decide, Or.inl rfl⟩
+        · exact ⟨by decide, Or.inr (Or.inl rfl)⟩
+        · exact ⟨by have := bounded p he; omega, Or.inr (Or.inr (Or.inl he))⟩
+        · exact ⟨by omega, Or.inr (Or.inr (Or.inr ⟨hmod, (trial_ok p hle).mpr hprime⟩))⟩
+      · rintro ⟨hlt,h⟩
+        rcases h with h|h|h|⟨hmod,hp⟩
+        · exact Or.inl h
+        · exact Or.inr (Or.inl h)
+        · exact Or.inr (Or.inr (Or.inl h))
+        · exact Or.inr (Or.inr (Or.inr ⟨by omega, (trial_ok p (by omega)).mp hp, hmod⟩))
+    have exactBounds : 839*b<2000*a ∧ 100*a<42*b := by
+      dsimp only [a,b]
+      rw [sieve]
+      dsimp only [tested,trial,q,E]
+      decide +kernel
+    have ratio (a b : ℕ) (bounds : 839*b<2000*a ∧ 100*a<42*b) :
+        (839:ℝ)/2000 < (a:ℝ)/b ∧ (a:ℝ)/b < 42/100 := by
+      obtain ⟨low,high⟩ := bounds
+      have pos : 0 < b := by omega
+      have low' : 839*(b:ℝ)<2000*a := by exact_mod_cast low
+      have high' : 100*(a:ℝ)<42*b := by exact_mod_cast high
+      constructor <;> field_simp [show (0:ℝ)<b by exact_mod_cast pos] <;> linarith
+    rw [eq]
+    exact ratio a b exactBounds
+  have gap : 0 ≤ δ 2000 - (⨅ K, δ K) ∧
+      δ 2000 - (⨅ K, δ K) ≤ 1 / 2000 :=
+    binary_universal_modulus_density.2 2000 (by decide)
+  have close (x y : ℝ) (bound : 839/2000 < x ∧ x < 42/100)
+      (err : 0 ≤ x-y ∧ x-y ≤ 1/2000) : 419/1000 < y ∧ y < 42/100 := by
+    constructor <;> linarith [bound.1,bound.2,err.1,err.2]
+  obtain ⟨lo,hi⟩ := close _ _ numeric gap
+  exact ⟨⨅ K, δ K, lo, hi, binary_universal_modulus_density.1⟩
+
+/-- Removing the leading common sixth power costs at most the valuation of the
+positive target. The remaining e digits determine the unit-count residue modulo m. -/
+theorem small_target_precision_of_dvd {p m r n e : ℕ}
+    (rule : (p,m)=(2,8) ∨ (p,m)=(3,9) ∨ (p,m)=(7,7))
+    (hr : r < m) (hn : 0<n) (he : 0<e) (md : m∣p^e) :
+    (∃ xs : List ℕ, xs.length=r ∧ (xs.map (·^6)).sum ≡ n [MOD p^(padicValNat p n+e)]) ↔
+      ∀ k : ℕ, ∃ xs : List ℕ, xs.length=r ∧ (xs.map (·^6)).sum ≡ n [MOD p^k] := by
+  have hp : p.Prime := by rcases rule with h|h|h <;> cases h <;> decide
+  let v := padicValNat p n
+  constructor
+  · rintro ⟨xs,len,eq⟩
+    let s := (xs.map (·^6)).sum
+    change s ≡ n [MOD p^(v+e)] at eq
+    have stop : ¬p^(v+1)∣s := by
+      intro dv
+      have dn := (eq.dvd_iff (pow_dvd_pow p (by omega : v+1≤v+e))).mp dv
+      have high : v+1≤v := (Nat.pow_dvd_iff_le_padicValNat hp.ne_one hn.ne').mp dn
+      omega
+    have every (k : ℕ) : ∃ ys : List ℕ, ys.length=r ∧ (ys.map (·^6)).sum ≡ s [MOD p^k] :=
+      ⟨xs,len,Nat.ModEq.refl _⟩
+    have criterion := OMA.R_oeis_a350430_R1_H2_R1.Local.soluble_all_iff_of_lt (n:=s) rule hr
+    rcases criterion.mp every with zero|⟨j,u,hs,positive,small⟩
+    · exact (stop (by rw [zero]; exact dvd_zero _)).elim
+    have depth : 6*j ≤ v := by
+      by_contra! bad
+      exact stop ((pow_dvd_pow p (by omega : v+1≤6*j)).trans (by rw [hs]; exact dvd_mul_right _ _))
+    have div : p^(6*j)∣n := (eq.dvd_iff (pow_dvd_pow p (by omega : 6*j≤v+e))).mp
+      (by rw [hs]; exact dvd_mul_right _ _)
+    let w := n/p^(6*j)
+    have nw : p^(6*j)*w=n := Nat.mul_div_cancel' div
+    have modsplit : p^(6*j) * p^(v+e-6*j) = p^(v+e) := by
+      rw [←pow_add]; congr 1; omega
+    have shortened : u ≡ w [MOD p^(v+e-6*j)] := by
+      apply Nat.ModEq.mul_left_cancel' (pow_pos hp.pos (6*j)).ne'
+      rwa [←hs,nw,modsplit]
+    have unit : u%m = w%m := shortened.of_dvd (md.trans (pow_dvd_pow p (by omega : e≤v+e-6*j)))
+    apply (OMA.R_oeis_a350430_R1_H2_R1.Local.soluble_all_iff_of_lt rule hr).mpr
+    exact Or.inr ⟨j,w,nw.symm,unit ▸ positive,unit ▸ small⟩
+  · intro every
+    exact every _
+
+/-- Three digits beyond the target valuation suffice simultaneously at 2, 3, and 7. -/
+theorem small_target_precision {p m r n : ℕ}
+    (rule : (p,m)=(2,8) ∨ (p,m)=(3,9) ∨ (p,m)=(7,7))
+    (hr : r < m) (hn : 0<n) :
+    (∃ xs : List ℕ, xs.length=r ∧ (xs.map (·^6)).sum ≡ n [MOD p^(padicValNat p n+3)]) ↔
+      ∀ k : ℕ, ∃ xs : List ℕ, xs.length=r ∧ (xs.map (·^6)).sum ≡ n [MOD p^k] := by
+  apply small_target_precision_of_dvd rule hr hn (by decide : 0<3)
+  rcases rule with h|h|h <;> cases h <;> decide
+/-- For a positive target at a prime coprime to six, precision one beyond its
+valuation decides existence at every higher precision, for any number of summands. -/
+theorem tame_precision {p r n : ℕ} (hp : p.Prime) (cop : p.Coprime 6) (pos : 0<n)
+    (witness : ∃ xs : List ℕ, xs.length=r ∧
+      (xs.map (·^6)).sum ≡ n [MOD p^(n.factorization p+1)]) (k : ℕ) :
+    ∃ xs : List ℕ, xs.length=r ∧ (xs.map (·^6)).sum ≡ n [MOD p^k] := by
+  induction n using Nat.strong_induction_on with
+  | h n ih =>
+    by_cases deep : 6 ≤ n.factorization p+1
+    · let e := n.factorization p+1-6
+      have size : n.factorization p+1 = e+6 := by dsimp [e]; omega
+      rw [size] at witness
+      rcases (prime_block_test hp cop).mp witness with prim | ⟨dvd, rest⟩
+      · exact primitive_lifts hp cop prim k
+      · have threshold := (hp.pow_dvd_iff_le_factorization pos.ne').mp dvd
+        have val : (n/p^6).factorization p = n.factorization p-6 := by
+          rw [Nat.factorization_div dvd]
+          change n.factorization p-(p^6).factorization p = _
+          rw [Nat.factorization_pow_self hp]
+        have eq : (n/p^6).factorization p+1=e := by dsimp [e]; omega
+        have lt := Nat.div_lt_self pos (one_lt_pow₀ hp.one_lt (by decide : 6≠0))
+        have pos' := Nat.div_pos (Nat.le_of_dvd pos dvd) (pow_pos hp.pos 6)
+        have lifted := ih (n/p^6) lt pos' (by simpa only [eq] using rest)
+        obtain ⟨ys, len, hy⟩ := (prime_block_test (r:=r) (k:=k) (n:=n) hp cop).mpr
+          (Or.inr ⟨dvd, lifted⟩)
+        exact ⟨ys, len, hy.of_dvd (pow_dvd_pow p (by omega : k≤k+6))⟩
+    · obtain ⟨xs, len, step⟩ := witness
+      have hit : ∃ x ∈ xs, ¬p∣x := by
+        by_contra! all
+        have div : p^(n.factorization p+1) ∣ (xs.map (·^6)).sum := by
+          apply List.dvd_sum
+          intro y hy
+          obtain ⟨x,hx,rfl⟩ := List.mem_map.mp hy
+          exact (pow_dvd_pow p (by omega : n.factorization p+1≤6)).trans
+            (pow_dvd_pow_of_dvd (all x hx) 6)
+        have bad := (hp.pow_dvd_iff_le_factorization pos.ne').mp ((step.dvd_iff (dvd_refl _)).mp div)
+        omega
+      obtain ⟨x, mem, unit⟩ := hit
+      obtain ⟨left, right, parts⟩ := List.append_of_mem mem
+      subst xs
+      apply primitive_lifts hp cop _ k
+      refine ⟨x,unit,left++right,by simpa [Nat.add_assoc] using len,?_⟩
+      have first := step.of_dvd (dvd_pow_self p (Nat.succ_ne_zero _))
+      simpa only [List.map_append,List.map_cons,List.sum_append,List.sum_cons,
+        Nat.add_comm,Nat.add_left_comm,Nat.add_assoc] using first
+private theorem binary_tame_coprime {p : ℕ} (hp : p.Prime) (lo : 5 ≤ p) : p.Coprime 6 := by
+  apply hp.coprime_iff_not_dvd.mpr
+  intro bad
+  rcases hp.dvd_mul.mp (show p∣2*3 from bad) with h|h
+  · have := Nat.le_of_dvd (by decide : 0<2) h
+    omega
+  · have := Nat.le_of_dvd (by decide : 0<3) h
+    omega
+
+private theorem binary_primitive_field {p n : ℕ} (hp : p.Prime)
+    {x y : ZMod p} (hx : x ≠ 0) (sum : x^6+y^6=n) :
+    ∃ u : ℕ, ¬p∣u ∧ ∃ xs : List ℕ, xs.length+1=2 ∧
+      u^6+(xs.map (·^6)).sum ≡ n [MOD p] := by
+  let : Fact p.Prime := ⟨hp⟩
+  have unit : ¬p∣x.val := fun dv => hx (by
+    simpa only [ZMod.natCast_zmod_val] using (ZMod.natCast_eq_zero_iff ..).mpr dv)
+  refine ⟨x.val,unit,[y.val],rfl,?_⟩
+  apply (ZMod.natCast_eq_natCast_iff ..).mp
+  simpa using sum
+
+/-- At an inert tame prime a primitive binary sum is nonzero. Consequently
+every locally soluble positive target has valuation divisible by six. -/
+theorem binary_inert_valuation {p n : ℕ} (hp : p.Prime) (lo : 5≤p) (hn : 0<n)
+    (inert : p%4=3) (all : ∀ k : ℕ, ∃ xs : List ℕ, xs.length=2 ∧
+      (xs.map (·^6)).sum ≡ n [MOD p^k]) : 6∣n.factorization p := by
+  obtain ⟨j,v,e,x,unit,xs,len,eq⟩ := ((all_powers_iff_primitive hp
+    (binary_tame_coprime hp lo)).mp all).resolve_left hn.ne'
+  have nonzero : ¬p∣v := by
+    intro hit
+    match xs with
+    | [y] =>
+      have d := (eq.dvd_iff (dvd_refl _)).mpr hit
+      exact unit (inert_coordinate_dvd hp inert (by simpa using d))
+    | [] | _::_::_ => simp at len
+  have zv : v≠0 := fun z => nonzero (z ▸ dvd_zero _)
+  refine ⟨j,?_⟩
+  rw [e,Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) zv,Finsupp.add_apply,
+    Nat.factorization_pow_self hp,Nat.factorization_eq_zero_of_not_dvd nonzero,add_zero]
+
+/-- Outside the thirteen exceptional primes, an odd prime at least five gives
+one local condition: if it is 3 modulo 4 its target valuation is a multiple of six. -/
+theorem binary_ordinary_target_iff {p n : ℕ} (hp : p.Prime) (lo : 5≤p) (hn : 0<n)
+    (ordinary : p∉([7,13,19,31,37,43,61,67,73,79,109,139,223]:List ℕ)) :
+    (∀ k : ℕ, ∃ xs : List ℕ, xs.length=2 ∧ (xs.map (·^6)).sum ≡ n [MOD p^k]) ↔
+      (p%4=3 → 6∣n.factorization p) := by
+  refine ⟨fun all inert => binary_inert_valuation hp lo hn inert all,?_⟩
+  intro gate
+  let : Fact p.Prime := ⟨hp⟩
+  have regular (v : ℕ) (nz : (v:ZMod p)≠0) :
+      ∃ x y : ZMod p,x≠0 ∧ x^6+y^6=v := by
+    by_cases small : p≤1297
+    · exact binary_small_nonzero hp lo small ordinary nz
+    obtain ⟨x,y,hx,_,sum⟩ := SixthGoodPrimes.two_unit_sixths_of_large hp (by omega) nz
+    exact ⟨x,y,hx,sum⟩
+  apply (all_powers_iff_primitive hp (binary_tame_coprime hp lo)).mpr
+  right
+  by_cases nz : (n:ZMod p)≠0
+  · obtain ⟨x,y,hx,sum⟩ := regular n nz
+    exact ⟨0,n,by simp,binary_primitive_field hp hx sum⟩
+  by_cases inert : p%4=3
+  · obtain ⟨j,e⟩ := gate inert
+    let v := n / p^(n.factorization p)
+    have nv : (v:ZMod p) ≠ 0 :=
+      fun z => Nat.not_dvd_ordCompl hp hn.ne' ((ZMod.natCast_eq_zero_iff ..).mp z)
+    obtain ⟨x,y,hx,sum⟩ := regular v nv
+    have fac := (Nat.ordProj_mul_ordCompl_eq_self n p).symm
+    refine ⟨j,v,?_,binary_primitive_field hp hx sum⟩
+    change n=p^(n.factorization p)*v at fac
+    rwa [← e]
+  · obtain ⟨y,sq⟩ := (FiniteField.isSquare_neg_one_iff (F:=ZMod p)).mpr (by simpa using inert)
+    refine ⟨0,n,by simp,binary_primitive_field hp (x:=1) (y:=y) one_ne_zero ?_⟩
+    rw [not_ne_iff.mp nz,one_pow,show y^6=(y*y)^3 by ring,←sq]
+    ring
+/-- A fixed positive target requires exceptional prime tests at just one precision.
+Every other obstruction is detected by a valuation in its integer factorization. -/
+theorem binary_target_criterion {n : ℕ} (hn : 0<n) :
+    let E : List ℕ := [7,13,19,31,37,43,61,67,73,79,109,139,223]
+    let S (p k : ℕ) : Prop := ∃ xs : List ℕ, xs.length=2 ∧
+      (xs.map (·^6)).sum ≡ n [MOD p^k]
+    (∀ M : ℕ, 0<M → ∃ xs : List ℕ, xs.length=2 ∧ xs.Nodup ∧
+      (∀x∈xs,0<x) ∧ (xs.map (·^6)).sum ≡ n [MOD M]) ↔
+      S 2 (n.factorization 2+3) ∧ S 3 (n.factorization 3+2) ∧
+      (∀ p∈E, S p (n.factorization p+1)) ∧
+      ∀p∈n.primeFactors, 5≤p → p%4=3 → 6∣n.factorization p := by
+  intro E S
+  rw [all_moduli_iff_prime_powers]
+  have es (p : ℕ) (mem : p∈E) : p.Prime := by
+    simp [E] at mem
+    rcases mem with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> norm_num
+  constructor
+  · intro all
+    exact ⟨all 2 Nat.prime_two _,all 3 Nat.prime_three _,fun p mem => all p (es p mem) _,
+      fun p mem lo inert => binary_inert_valuation (Nat.mem_primeFactors.mp mem).1 lo hn inert
+        (all p (Nat.mem_primeFactors.mp mem).1)⟩
+  · rintro ⟨two,three,exceptional,ranks⟩ p hp
+    by_cases p2 : p=2
+    · subst p
+      apply (small_target_precision_of_dvd (p:=2) (m:=8) (r:=2) (e:=3) (Or.inl rfl)
+        (by decide) hn (by decide) (by decide)).mp
+      simpa only [← Nat.factorization_def n Nat.prime_two] using two
+    by_cases p3 : p=3
+    · subst p
+      apply (small_target_precision_of_dvd (p:=3) (m:=9) (r:=2) (e:=2) (Or.inr (Or.inl rfl))
+        (by decide) hn (by decide) (by decide)).mp
+      simpa only [← Nat.factorization_def n Nat.prime_three] using three
+    have lo : 5≤p := by
+      have four : p≠4 := by rintro rfl; norm_num at hp
+      have := hp.two_le
+      omega
+    by_cases mem : p∈E
+    · exact tame_precision hp (binary_tame_coprime hp lo) hn (exceptional p mem)
+    apply (binary_ordinary_target_iff hp lo hn mem).mpr
+    intro inert
+    by_cases occurs : p∣n
+    · exact ranks p (Nat.mem_primeFactors.mpr ⟨hp,occurs,hn.ne'⟩) lo inert
+    · simp [Nat.factorization_eq_zero_of_not_dvd occurs]
+
+/-- One bounded search decides local solubility at every modulus for a positive
+binary target. The test modulus is a fixed constant times the square of the target. -/
+theorem binary_target_single_modulus {n : ℕ} (hn : 0<n) :
+    let E : List ℕ := [7,13,19,31,37,43,61,67,73,79,109,139,223]
+    let B := 72*E.prod*n^2
+    (∀ M : ℕ, 0<M → ∃ xs : List ℕ, xs.length=2 ∧ xs.Nodup ∧
+      (∀x∈xs,0<x) ∧ (xs.map (·^6)).sum ≡ n [MOD M]) ↔
+      ∃ x y : Fin B, x.val^6+y.val^6 ≡ n [MOD B] := by
+  intro E B
+  let C := 72*E.prod
+  have cpos : 0<C := by decide
+  have pos : 0<B := Nat.mul_pos cpos (pow_pos hn 2)
+  constructor
+  · intro all
+    obtain ⟨xs,len,_,_,eq⟩ := all B pos
+    match xs with
+    | [x,y] =>
+      exact ⟨⟨x%B,Nat.mod_lt _ pos⟩,⟨y%B,Nat.mod_lt _ pos⟩,
+        (((Nat.mod_modEq x B).pow 6).add ((Nat.mod_modEq y B).pow 6)).trans (by simpa using eq)⟩
+    | [] | [_] | _::_::_::_ => simp_all
+  · rintro ⟨x,y,xyeq⟩
+    have lift (p e : ℕ) (hv : p^e∣B) : ∃xs : List ℕ, xs.length=2 ∧
+        (xs.map (·^6)).sum ≡ n [MOD p^e] :=
+      ⟨[x.val,y.val],rfl,by simpa using xyeq.of_dvd hv⟩
+    have divisor (p e : ℕ) (extra : p^e∣C*n) : p^(n.factorization p+e)∣B := by
+      rw [pow_add]
+      have h := Nat.mul_dvd_mul (Nat.ordProj_dvd n p) extra
+      convert h using 1
+      dsimp [B,C]
+      ring
+    apply (binary_target_criterion hn).mpr
+    refine ⟨lift 2 _ (divisor 2 3 ?_),lift 3 _ (divisor 3 2 ?_),?_,?_⟩
+    · exact dvd_mul_of_dvd_left (by decide : 2^3∣C) _
+    · exact dvd_mul_of_dvd_left (by decide : 3^2∣C) _
+    · intro p mem
+      apply lift p _ (divisor p 1 ?_)
+      rw [pow_one]
+      exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_right (List.dvd_prod mem) 72) _
+    · intro p mem lo inert
+      obtain ⟨hp,dv,_⟩ := Nat.mem_primeFactors.mp mem
+      apply binary_inert_valuation hp lo hn inert
+      apply tame_precision hp (binary_tame_coprime hp lo) hn
+      apply lift p _ (divisor p 1 ?_)
+      simpa using (dvd_mul_of_dvd_right dv C)
+/-- Every positive modulus admits two distinct positive sixth-power bases whose
+sum is congruent to 5042. At the thirteen exceptional primes the displayed pairs
+give all required residues. -/
+theorem binary_local_5042 : ∀ M : ℕ, 0<M → ∃ xs : List ℕ, xs.length=2 ∧
+    xs.Nodup ∧ (∀x∈xs,0<x) ∧ (xs.map (·^6)).sum ≡ 5042 [MOD M] := by
+  apply (binary_target_criterion (n:=5042) (by decide)).mpr
+  have v2 : (5042:ℕ).factorization 2=1 := by
+    rw [show 5042=2*2521 by decide,Nat.factorization_mul (by decide) (by decide),
+      Finsupp.add_apply,Nat.prime_two.factorization_self,
+      Nat.factorization_eq_zero_of_not_dvd (by decide : ¬2∣2521)]
+  have v3 := Nat.factorization_eq_zero_of_not_dvd (by decide : ¬3∣5042)
+  refine ⟨⟨[1,1],rfl,?_⟩,⟨[1,1],rfl,?_⟩,?_,?_⟩
+  · rw [v2]
+    decide
+  · rw [v3]
+    decide
+  · intro p mem
+    have row (p x y : ℕ) (miss : ¬p∣5042) (eq : x^6+y^6 ≡ 5042 [MOD p]) :
+        ∃ xs : List ℕ, xs.length=2 ∧ (xs.map (·^6)).sum ≡ 5042 [MOD p^((5042:ℕ).factorization p+1)] := by
+      refine ⟨[x,y],rfl,?_⟩
+      simpa [Nat.factorization_eq_zero_of_not_dvd miss] using eq
+    simp at mem
+    rcases mem with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
+    · exact row 7 1 1 (by decide) (by decide)
+    · exact row 13 2 2 (by decide) (by decide)
+    · exact row 19 0 2 (by decide) (by decide)
+    · exact row 31 3 4 (by decide) (by decide)
+    · exact row 37 5 6 (by decide) (by decide)
+    · exact row 43 0 4 (by decide) (by decide)
+    · exact row 61 7 11 (by decide) (by decide)
+    · exact row 67 3 10 (by decide) (by decide)
+    · exact row 73 4 11 (by decide) (by decide)
+    · exact row 79 1 2 (by decide) (by decide)
+    · exact row 109 9 13 (by decide) (by decide)
+    · exact row 139 12 25 (by decide) (by decide)
+    · exact row 223 10 10 (by decide) (by decide)
+  · intro p mem lo inert
+    have hp := (Nat.mem_primeFactors.mp mem).1
+    have dv := (Nat.mem_primeFactors.mp mem).2.1
+    rcases hp.dvd_mul.mp (show p∣2*2521 from dv) with small|big
+    · have := Nat.le_of_dvd (by decide : 0<2) small
+      omega
+    · have prime : Nat.Prime 2521 := by norm_num
+      have eq := (prime.eq_one_or_self_of_dvd p big).resolve_left hp.ne_one
+      subst p
+      norm_num at inert
+/-- A ternary descent: multiplying the target by a sixth power of 3 preserves
+binary representability, since a sum of two sixth powers divisible by 3 has
+both bases divisible by 3. -/
+theorem binary_three_scale_iff (n t : ℕ) :
+    (∃ x y : ℕ, x^6+y^6=(3^t)^6*n) ↔ ∃ x y : ℕ, x^6+y^6=n := by
+  have cancel (m : ℕ) : (∃ x y : ℕ, x^6+y^6=3^6*m) ↔ ∃ x y : ℕ, x^6+y^6=m := by
+    constructor
+    · rintro ⟨x,y,eq⟩
+      have div : 3∣x^6+y^6 := by rw [eq]; exact (by decide : 3∣3^6).trans (dvd_mul_right _ _)
+      have ck : ∀ u v : Fin 3, 3∣u.val^6+v.val^6 → u.val=0 ∧ v.val=0 := by decide
+      have congr := ((Nat.mod_modEq x 3).pow 6).add ((Nat.mod_modEq y 3).pow 6)
+      obtain ⟨hx,hy⟩ := ck ⟨_,Nat.mod_lt x (by decide)⟩ ⟨_,Nat.mod_lt y (by decide)⟩
+        ((congr.dvd_iff (dvd_refl _)).mpr div)
+      obtain ⟨a, ax⟩ := Nat.dvd_of_mod_eq_zero hx
+      obtain ⟨b, by'⟩ := Nat.dvd_of_mod_eq_zero hy
+      refine ⟨a,b, Nat.eq_of_mul_eq_mul_left (by decide : 0<3^6) ?_⟩
+      simpa only [ax, by', mul_pow, Nat.mul_add] using eq
+    · rintro ⟨x,y,eq⟩
+      exact ⟨3*x,3*y,by rw [mul_pow,mul_pow,←Nat.mul_add,eq]⟩
+  induction t with
+  | zero => simp
+  | succ t ih =>
+    have next : (3^(t+1))^6*n=3^6*((3^t)^6*n) := by
+      rw [pow_succ (3:ℕ) t,mul_pow]
+      ring
+    rw [next]
+    exact (cancel _).trans ih
+
+/-- No target in this unbounded family is a sum of two nonnegative sixth powers. -/
+theorem binary_gap_5042 (t : ℕ) : ¬ ∃ x y : ℕ, x^6+y^6=(3^t)^6*5042 := by
+  intro ex
+  obtain ⟨x,y,eq⟩ := (binary_three_scale_iff 5042 t).mp ex
+  have small {z : ℕ} (hz : z^6 ≤ 5042) : z<5 := by
+    by_contra! large
+    have hh := Nat.pow_le_pow_left large 6
+    norm_num at hh
+    omega
+  have table : ∀ i j : Fin 5, i.val^6+j.val^6 ≠ 5042 := by decide
+  exact table ⟨x,small (by omega)⟩ ⟨y,small (by omega)⟩ eq
+
+/-- Multiplying all bases by a positive integer preserves distinctness and
+positivity and scales the local target by its sixth power. -/
+theorem scale_local_lists {c r M n : ℕ} (hc : 0<c)
+    (hit : ∃ xs : List ℕ, xs.length=r ∧ xs.Nodup ∧ (∀ x∈xs, 0<x) ∧
+      (xs.map (·^6)).sum ≡ n [MOD M]) :
+    ∃ xs : List ℕ, xs.length=r ∧ xs.Nodup ∧ (∀ x∈xs, 0<x) ∧
+      (xs.map (·^6)).sum ≡ c^6*n [MOD M] := by
+  obtain ⟨xs,len,distinct,pos,eq⟩ := hit
+  refine ⟨xs.map (c*·), by simpa using len,
+    distinct.map (fun _ _ h => Nat.eq_of_mul_eq_mul_left hc h), ?_, ?_⟩
+  · intro y hy
+    obtain ⟨x,hx,rfl⟩ := List.mem_map.mp hy
+    exact Nat.mul_pos hc (pos x hx)
+  · simpa only [List.map_map,Function.comp_def,mul_pow,List.sum_map_mul_left] using eq.mul_left (c^6)
+
+theorem gap_5042_unbounded (B : ℕ) : ∃ t : ℕ, B < (3^t)^6*5042 := by
+  refine ⟨B, ?_⟩
+  calc
+    B < 2^B := Nat.lt_two_pow_self
+    _ ≤ 3^B := Nat.pow_le_pow_left (by decide) B
+    _ ≤ (3^B)^6 := by
+      simpa only [pow_one] using Nat.pow_le_pow_right (by positivity : 0<3^B) (by decide : 1≤6)
+    _ ≤ _ := Nat.le_mul_of_pos_right _ (by decide)
+/-- The integers 5042·3^(6t) are congruent to sums of two distinct positive sixth
+powers at every positive modulus, but are never sums of two nonnegative sixth powers. -/
+theorem binary_local_integer_gap_family (t : ℕ) :
+    let n := (3^t)^6*5042
+    (∀ M : ℕ, 0<M → ∃ xs : List ℕ, xs.length=2 ∧ xs.Nodup ∧
+      (∀x∈xs,0<x) ∧ (xs.map (·^6)).sum ≡ n [MOD M]) ∧
+    ¬∃ x y : ℕ, x^6+y^6=n := by
+  intro n
+  exact ⟨fun M pos => scale_local_lists (by positivity : 0<(3:ℕ)^t)
+    (binary_local_5042 M pos),binary_gap_5042 t⟩
+
+theorem binary_local_integer_gaps_unbounded (B : ℕ) : ∃ n : ℕ, B<n ∧
+    (∀ M : ℕ, 0<M → ∃ xs : List ℕ, xs.length=2 ∧ xs.Nodup ∧
+      (∀x∈xs,0<x) ∧ (xs.map (·^6)).sum ≡ n [MOD M]) ∧
+    ¬∃ x y : ℕ, x^6+y^6=n := by
+  obtain ⟨t,large⟩ := gap_5042_unbounded B
+  exact ⟨_,large,binary_local_integer_gap_family t⟩
+
+private theorem odd_part_of_binary_two {n : ℕ} (hn : 0<n)
+    (all : ∀ k : ℕ, ∃ xs : List ℕ, xs.length=2 ∧ (xs.map (·^6)).sum ≡ n [MOD 2^k]) :
+    ∃ s u : ℕ, n=2^s*u ∧ u%4=1 := by
+  obtain ⟨j,v,eq,positive,small⟩ := ((OMA.R_oeis_a350430_R1_H2_R1.Local.soluble_all_iff_of_lt
+    (n:=n) (p:=2) (m:=8) (r:=2) (Or.inl rfl) (by decide)).mp all).resolve_left hn.ne'
+  by_cases h : v%8=1
+  · exact ⟨6*j,v,eq,by omega⟩
+  · refine ⟨6*j+1,v/2,?_,by omega⟩
+    have mul : 2*(v/2)=v := by omega
+    rw [pow_succ,mul_assoc,mul]
+    exact eq
+
+private theorem factor_three_of_binary {n : ℕ} (hn : 0<n)
+    (all : ∀ k : ℕ, ∃ xs : List ℕ, xs.length=2 ∧ (xs.map (·^6)).sum ≡ n [MOD 3^k]) :
+    6∣n.factorization 3 := by
+  obtain ⟨j,v,eq,positive,small⟩ := ((OMA.R_oeis_a350430_R1_H2_R1.Local.soluble_all_iff_of_lt
+    (n:=n) (p:=3) (m:=9) (r:=2) (Or.inr (Or.inl rfl)) (by decide)).mp all).resolve_left hn.ne'
+  have unit : ¬3∣v := by omega
+  have hv : v≠0 := by omega
+  refine ⟨j,?_⟩
+  rw [eq,Nat.factorization_mul (by positivity) hv,Finsupp.add_apply,
+    Nat.factorization_pow_self Nat.prime_three,Nat.factorization_eq_zero_of_not_dvd unit,add_zero]
+
+private theorem no_large_inert_divisor {n s u : ℕ} (hn : 0<n) (split : n=2^s*u)
+    (hu : u%4=1) (good : ∀q∈n.primeFactors, q≤n.sqrt → q%4=3 → 6∣n.factorization q)
+    {p : ℕ} (hp : p.Prime) (inert : p%4=3) (dv : p∣n) : p≤n.sqrt := by
+  by_contra! large
+  have p2 : ¬p∣2 := fun h => by have := Nat.le_of_dvd (by decide : 0<2) h; omega
+  have dp : p∣2^s*u := split ▸ dv
+  have du : p∣u := (hp.dvd_mul.mp dp).resolve_left (fun h => p2 (hp.dvd_of_dvd_pow h))
+  obtain ⟨m,hm⟩ := du
+  have small : p*m≤n := by
+    rw [split,hm]
+    exact Nat.le_mul_of_pos_left _ (by positivity)
+  have mlt : m<p := by
+    have sq := Nat.sqrt_lt.mp large
+    by_contra! ge
+    exact (not_lt_of_ge (le_trans (Nat.mul_le_mul_left p ge) small)) sq
+  have msqrt : m≤n.sqrt := Nat.le_sqrt.mpr ((Nat.mul_le_mul_right m mlt.le).trans small)
+  have m4 : m%4=3 := by rw [hm,Nat.mul_mod,inert] at hu; omega
+  have mz : m≠0 := by omega
+  have sum : ∃ x y : ℕ, m=x^2+y^2 := by
+    apply Nat.eq_sq_add_sq_iff.mpr
+    intro q hq q4
+    obtain ⟨prime,qm,_⟩ := Nat.mem_primeFactors.mp hq
+    have qle : q ≤ m := Nat.le_of_dvd (by omega) qm
+    have q2 : ¬q∣2 := fun h => by have := Nat.le_of_dvd (by decide : 0<2) h; omega
+    have qp : ¬q∣p := by
+      intro h
+      rcases (Nat.dvd_prime hp).mp h with h|h <;> omega
+    have nd : m∣n := by rw [split,hm]; exact dvd_mul_of_dvd_right (dvd_mul_left m p) _
+    obtain ⟨e,he⟩ := good q (Nat.mem_primeFactors.mpr ⟨prime,qm.trans nd,hn.ne'⟩)
+      (qle.trans msqrt) q4
+    have not2 : ¬q∣2^s := fun h => q2 (prime.dvd_of_dvd_pow h)
+    rw [split,hm,Nat.factorization_mul (by positivity) (mul_ne_zero hp.ne_zero mz),
+      Nat.factorization_mul hp.ne_zero mz,Finsupp.add_apply,Finsupp.add_apply,
+      Nat.factorization_eq_zero_of_not_dvd qp,Nat.factorization_eq_zero_of_not_dvd not2,
+      zero_add,zero_add] at he
+    rw [←Nat.factorization_def m prime,he]
+    exact ⟨3*e,by omega⟩
+  obtain ⟨x,y,xy⟩ := sum
+  have sq (a : ℕ) : a^2%4=0 ∨ a^2%4=1 := by
+    have table : ∀ r : Fin 4, r.val^2%4=0 ∨ r.val^2%4=1 := by decide
+    simpa only [←Nat.pow_mod] using table ⟨a%4, Nat.mod_lt _ (by decide)⟩
+  rw [xy,Nat.add_mod] at m4
+  rcases sq x with l|l <;> rcases sq y with r|r <;> omega
+
+/-- Solubility for every modulus up to n times the larger of 223 and the
+integer square root of n suffices for solubility at every positive modulus. -/
+theorem binary_target_subquadratic_cutoff {n : ℕ} (hn : 0<n) :
+    let B := n * max 223 n.sqrt
+    let soluble (M : ℕ) : Prop := ∃ xs : List ℕ, xs.length=2 ∧ xs.Nodup ∧
+      (∀x∈xs,0<x) ∧ (xs.map (·^6)).sum ≡ n [MOD M]
+    (∀ M : ℕ, 0<M → soluble M) ↔ (∀ M : ℕ, 0<M → M≤B → soluble M) := by
+  intro B soluble
+  constructor
+  · exact fun h M pos _ => h M pos
+  intro tested
+  let S (p k : ℕ) : Prop := ∃ xs : List ℕ, xs.length=2 ∧ (xs.map (·^6)).sum ≡ n [MOD p^k]
+  have get {p e : ℕ} (hp : 0<p) (small : p^e ≤ max 223 n.sqrt) :
+      S p (n.factorization p+e) := by
+    have lim : p^(n.factorization p+e) ≤ B := by
+      rw [pow_add]
+      exact Nat.mul_le_mul (Nat.le_of_dvd hn (Nat.ordProj_dvd n p)) small
+    obtain ⟨xs,len,_,_,cong⟩ := tested _ (pow_pos hp _) lim
+    exact ⟨xs,len,cong⟩
+  have two : S 2 (n.factorization 2+3) := get (by decide) ((by decide : 2^3≤223).trans (le_max_left ..))
+  have three : S 3 (n.factorization 3+2) := get (by decide) ((by decide : 3^2≤223).trans (le_max_left ..))
+  have twoA := (small_target_precision_of_dvd (p:=2) (m:=8) (r:=2) (e:=3) (Or.inl rfl)
+    (by decide) hn (by decide) (by decide)).mp (by simpa only [← Nat.factorization_def n Nat.prime_two] using two)
+  have threeA := (small_target_precision_of_dvd (p:=3) (m:=9) (r:=2) (e:=2) (Or.inr (Or.inl rfl))
+    (by decide) hn (by decide) (by decide)).mp (by simpa only [← Nat.factorization_def n Nat.prime_three] using three)
+  have screened : ∀ q∈n.primeFactors, q≤n.sqrt → q%4=3 → 6∣n.factorization q := by
+    intro q hq small inert
+    have prime := (Nat.mem_primeFactors.mp hq).1
+    by_cases threeQ : q=3
+    · subst q; exact factor_three_of_binary hn threeA
+    have lo : 5≤q := by omega
+    have cop : q.Coprime 6 := by
+      apply prime.coprime_iff_not_dvd.mpr
+      intro hit
+      rcases prime.dvd_mul.mp (show q∣2*3 from hit) with h|h
+      · have := Nat.le_of_dvd (by decide : 0<2) h; omega
+      · have := Nat.le_of_dvd (by decide : 0<3) h; omega
+    apply binary_inert_valuation prime lo hn inert
+    apply tame_precision prime cop hn
+    exact get prime.pos (by simpa using small.trans (le_max_right 223 n.sqrt))
+  apply (binary_target_criterion hn).mpr
+  refine ⟨two,three,?_,?_⟩
+  · intro p he
+    have limits : ∀q∈([7,13,19,31,37,43,61,67,73,79,109,139,223]:List ℕ), 0<q ∧ q≤223 := by decide
+    obtain ⟨pos,le⟩ := limits p he
+    exact get pos (by simpa using le.trans (le_max_left 223 n.sqrt))
+  · intro p mem _ inert
+    obtain ⟨prime,dv,_⟩ := Nat.mem_primeFactors.mp mem
+    obtain ⟨s,u,split,odd⟩ := odd_part_of_binary_two hn twoA
+    exact screened p mem (no_large_inert_divisor hn split odd screened prime inert dv) inert
 
 end SixthResidues
 
