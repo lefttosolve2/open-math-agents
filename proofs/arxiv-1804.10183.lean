@@ -40,13 +40,12 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_1804_10183.main := by
     {v | ∀ k : Fin (n - j), OMA.S_arxiv_1804_10183.prefixSum v k < 0}
   have hrev : Function.Injective (fun i : Fin j => (i.rev : ℕ)) :=
     fun a b h => Fin.rev_injective (Fin.ext h)
-  have hval : ∀ m, Function.Injective (fun i : Fin m => (i : ℕ)) := fun m => Fin.val_injective
   have hsh : Function.Injective (fun i : Fin (n - j) => j + (i : ℕ)) := by
     intro a b h; exact Fin.ext (by simpa using h)
   have hrec : μ (V1 ⁻¹' R) = μ ((fun ω (i : Fin j) => x (i : ℕ) ω) ⁻¹' R) :=
-    eq_meas μ x hm hind hid _ _ hrev (hval j) R
+    eq_meas μ x hm hind hid _ _ hrev Fin.val_injective R
   have hlad : μ (V2 ⁻¹' F) = μ ((fun ω (i : Fin (n - j)) => x (i : ℕ) ω) ⁻¹' F) :=
-    eq_meas μ x hm hind hid _ _ hsh (hval (n - j)) F
+    eq_meas μ x hm hind hid _ _ hsh Fin.val_injective F
   -- independence
   have hdisj : Disjoint (Finset.range j) (Finset.Ico j n) := by
     rw [Finset.disjoint_left]; intro a ha hb
@@ -56,16 +55,10 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_1804_10183.main := by
     w ⟨(i.rev : ℕ), Finset.mem_range.mpr i.rev.isLt⟩
   let ψ : (Finset.Ico j n → ℤ) → (Fin (n - j) → ℤ) := fun w i =>
     w ⟨j + (i : ℕ), Finset.mem_Ico.mpr ⟨by omega, by have := i.isLt; omega⟩⟩
-  have hφ : Measurable φ := measurable_pi_lambda _ fun i => measurable_pi_apply _
-  have hψ : Measurable ψ := measurable_pi_lambda _ fun i => measurable_pi_apply _
-  have hI2 : IndepFun V1 V2 μ := hI.comp hφ hψ
+  have hI2 : IndepFun V1 V2 μ := hI.comp
+    (show Measurable φ from measurable_pi_lambda _ fun i => measurable_pi_apply _)
+    (show Measurable ψ from measurable_pi_lambda _ fun i => measurable_pi_apply _)
   have hmul : μ (V1 ⁻¹' R ∩ V2 ⁻¹' F) = μ (V1 ⁻¹' R) * μ (V2 ⁻¹' F) :=
     hI2.measure_inter_preimage_eq_mul _ _ (meas_all R) (meas_all F)
-  refine ⟨?_, ?_⟩
-  · show μ (V1 ⁻¹' R ∩ V2 ⁻¹' F) = μ (V1 ⁻¹' R) *
-      μ ((fun ω (i : Fin (n - j)) => x (i : ℕ) ω) ⁻¹' F)
-    rw [hmul, hlad]
-  · show μ (V1 ⁻¹' R) * μ ((fun ω (i : Fin (n - j)) => x (i : ℕ) ω) ⁻¹' F) =
-      μ ((fun ω (i : Fin j) => x (i : ℕ) ω) ⁻¹' R) *
-        μ ((fun ω (i : Fin (n - j)) => x (i : ℕ) ω) ⁻¹' F)
-    rw [hrec]
+  simp only [V1, V2, R, F, Set.preimage_setOf_eq] at hmul hlad hrec
+  exact ⟨hmul.trans (by rw [hlad]), by rw [hrec]⟩
