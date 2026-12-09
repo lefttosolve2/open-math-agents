@@ -4806,6 +4806,176 @@ theorem expanding_lower_frequency {c L : ℕ → ℕ} (h : ∀ n, MapsTo (L n) (
   by_contra! bad
   nlinarith only [b,enough,mul_lt_mul_of_pos_right bad pos]
 
+namespace FiveAdic
+
+open OMA.S_oeis_a309791
+
+private theorem lte {a b m k : ℕ} (less : b<a) (gap : a-b=5) (unit : ¬5∣a) :
+    a^m ≡ b^m [MOD 5^(k+1)] ↔ 5^k ∣ m := by
+  let : Fact (Nat.Prime 5) := ⟨by decide⟩
+  rcases eq_or_ne m 0 with rfl|pos
+  · simp [Nat.ModEq]
+  have bound := Nat.pow_lt_pow_left less pos
+  have val := padicValNat.pow_sub_pow (p:=5) (by decide) less (by rw [gap]) unit pos
+  rw [gap,padicValNat.self (by decide : 1<5)] at val
+  rw [Nat.ModEq.comm,Nat.modEq_iff_dvd' bound.le,
+    (by decide : Nat.Prime 5).pow_dvd_iff_le_factorization (tsub_pos_of_lt bound).ne',
+    (by decide : Nat.Prime 5).pow_dvd_iff_le_factorization pos, Nat.factorization_def _ (by decide : Nat.Prime 5), Nat.factorization_def _ (by decide : Nat.Prime 5), val]
+  omega
+
+private theorem even_row {s x y : ℕ} (step : MapsTo (4*s) x y) :
+    9^s*(3*y-1)=4^s*(8*x-3) := by
+  obtain ⟨hx,hy,h⟩ := step
+  have ha : (4*s+3)/2=2*s+1 := by omega
+  have hb : (4*s+2)/2=2*s+1 := by omega
+  rw [ha,hb,pow_succ,pow_succ, pow_mul,pow_mul,
+    show 6*y-2=2*(3*y-1) by omega, show 24*x-9=3*(8*x-3) by omega] at h
+  change 2*(3*y-1)*(9^s*3) = 4^s*2*(3*(8*x-3)) at h
+  nlinarith only [h]
+
+private def w (x : ℕ) := 5*x-2
+
+/-- A map with a label divisible by the specified modulus. -/
+def CongruentLabel (k x y : ℕ) := ∃ i, 4*5^k ∣ i ∧ MapsTo i x y
+
+private theorem affine {k x y : ℕ} (step : CongruentLabel k x y) :
+    3*w y ≡ 8*w x [MOD 5*(5^(k+1))] := by
+  obtain ⟨_,⟨r,rfl⟩,step⟩ := step
+  rw [mul_assoc] at step
+  have hx : 0<x := step.1
+  have hy : 0<y := step.2.1
+  have basic : 3*y-1 ≡ 8*x-3 [MOD 5^(k+1)] := by
+    have row := even_row step
+    have res : 9^(5^k*r) ≡ 4^(5^k*r) [MOD 5^(k+1)] :=
+      (lte (a:=9) (b:=4) (by decide) (by decide) (by decide)).mpr (dvd_mul_right _ _)
+    have full : 9^(5^k*r)*(3*y-1) ≡ 9^(5^k*r)*(8*x-3) [MOD 5^(k+1)] := by
+      rw [row]
+      exact res.symm.mul_right _
+    apply Nat.ModEq.cancel_left_of_coprime _ full
+    exact ((by decide : Nat.Coprime 5 9).pow_left _).pow_right _
+  have shift := basic.add_right 3
+  rw [show 3*y-1+3=3*y+2 by omega, Nat.sub_add_cancel (by omega)] at shift
+  have boosted := shift.mul_left' 5
+  have left : 5*(3*y+2)=3*w y+16 := by dsimp [w];omega
+  have right : 5*(8*x)=8*w x+16 := by dsimp [w];omega
+  rw [left,right] at boosted
+  exact Nat.ModEq.add_right_cancel' 16 boosted
+
+private theorem along {k m : ℕ} {c : ℕ → ℕ}
+    (walk : ∀ i < m, CongruentLabel k (c i) (c (i+1))) :
+    3^m*w (c m) ≡ 8^m*w (c 0) [MOD 5*5^(k+1)] := by
+  induction m with
+  | zero => simp [Nat.ModEq]
+  | succ m ih =>
+    have old := ih (fun i h=>walk i (by omega))
+    have new := affine (walk m (by omega))
+    calc
+      3^(m+1)*w (c (m+1)) = 3^m*(3*w (c (m+1))) := by ring
+      _ ≡ 3^m*(8*w (c m)) [MOD 5*5^(k+1)] := new.mul_left _
+      _ = 8*(3^m*w (c m)) := by ring
+      _ ≡ 8*(8^m*w (c 0)) [MOD 5*5^(k+1)] := old.mul_left _
+      _ = _ := by ring
+
+private theorem w_iff {P x y : ℕ} (hx : 0<x) (hy : 0<y) :
+    w y ≡ w x [MOD 5*P] ↔ y ≡ x [MOD P] := by
+  have eq (u : ℕ) (pos : 0<u) : w u+2 = 5*u := by dsimp [w];omega
+  constructor
+  · intro h
+    have more := h.add_right 2
+    rw [eq _ hy,eq _ hx] at more
+    exact Nat.ModEq.mul_left_cancel' (by decide : 5≠0) more
+  · intro h
+    have big := h.mul_left' 5
+    rw [←eq _ hy,←eq _ hx] at big
+    exact Nat.ModEq.add_right_cancel' 2 big
+
+/-- For arbitrary labels divisible by four times a fixed power of five, the
+elapsed number of steps determines exactly when a finite path returns to its
+initial residue. -/
+theorem congruent_labels_return_iff {k m : ℕ} {c : ℕ → ℕ}
+    (walk : ∀ i < m, CongruentLabel k (c i) (c (i+1))) :
+    c m ≡ c 0 [MOD 5^(k+1)] ↔ 5^(k+1) ∣ m := by
+  rcases eq_or_ne m 0 with rfl|pos
+  · simp [Nat.ModEq]
+  have initial := walk 0 (by omega)
+  have final := walk (m-1) (by omega)
+  rw [Nat.sub_add_cancel (by omega)] at final
+  obtain ⟨_,_,firstStep⟩ := initial
+  obtain ⟨_,_,lastStep⟩ := final
+  have hx : 0<c 0 := firstStep.1
+  have hy : 0<c m := lastStep.2.1
+  have all := along walk
+  let P := 5^(k+1)
+  have modPower : 5*P=5^((k+1)+1) := by dsimp [P];ring
+  have unit : Nat.Coprime (5*P) (w (c 0)) := by
+    rw [modPower]
+    apply Nat.Coprime.pow_left
+    apply (by decide : Nat.Prime 5).coprime_iff_not_dvd.mpr
+    dsimp [w]
+    omega
+  have order : 8^m ≡ 3^m [MOD 5*P] ↔ P∣m := by
+    rw [modPower];exact lte (by decide) (by decide) (by decide)
+  rw [←w_iff hx hy,←order]
+  constructor
+  · intro same
+    have scaled := (same.mul_left (3^m)).symm.trans all
+    rw [mul_comm (3^m),mul_comm (8^m)] at scaled
+    exact (Nat.ModEq.cancel_left_of_coprime unit scaled).symm
+  · intro same
+    have paired := all.trans (same.mul_right _)
+    apply Nat.ModEq.cancel_left_of_coprime _ paired
+    rw [show 5*5^(k+1)=5^((k+1)+1) by ring]
+    exact ((by decide : Nat.Coprime 5 3).pow_left _).pow_right _
+
+/-- The two labels zero and four times a power of five are a special case. -/
+theorem residue_return_iff {k m : ℕ} {c : ℕ → ℕ}
+    (walk : ∀ i < m, MapsTo 0 (c i) (c (i+1)) ∨ MapsTo (4*5^k) (c i) (c (i+1))) :
+    c m ≡ c 0 [MOD 5^(k+1)] ↔ 5^(k+1) ∣ m := by
+  apply congruent_labels_return_iff
+  intro i hi
+  exact (walk i hi).elim (fun h=>⟨0,dvd_zero _,h⟩) (fun h=>⟨_,dvd_refl _,h⟩)
+
+/-- Every full block visits each residue class exactly once, irrespective of
+which admissible multiples are used in the block. -/
+theorem residue_block_bijective (k : ℕ) (c : ℕ → ℕ)
+    (walk : ∀ i < 5^(k+1)-1, CongruentLabel k (c i) (c (i+1))) :
+    Function.Bijective (fun i : Fin (5^(k+1)) =>
+      (⟨c i.val % 5^(k+1),Nat.mod_lt _ (by positivity)⟩ : Fin (5^(k+1)))) := by
+  let P := 5^(k+1)
+  let visit (i : Fin P) : Fin P := ⟨c i.val % P,Nat.mod_lt _ (by dsimp [P];positivity)⟩
+  change Function.Bijective visit
+  have ordered (a b : Fin P) (le : a.val≤b.val) (eq : visit a=visit b) : a=b := by
+    have steps (j : ℕ) (hj : j < b.val-a.val) :
+        CongruentLabel k (c (a.val+j)) (c (a.val+(j+1))) := by
+      apply walk (a.val+j)
+      change a.val+j<P-1
+      have := b.isLt
+      omega
+    have ret := congruent_labels_return_iff (c:=fun j=> c (a.val+j)) steps
+    simp only [Nat.add_sub_of_le le,Nat.add_zero] at ret
+    have eqv := congrArg Fin.val eq
+    change c a.val%P=c b.val%P at eqv
+    have div := ret.mp eqv.symm
+    change P ∣ b.val-a.val at div
+    have below : b.val-a.val<P := by have := b.isLt; omega
+    have zero := Nat.eq_zero_of_dvd_of_lt div below
+    exact Fin.ext (by omega)
+  have inj : Function.Injective visit := by
+    intro a b eq
+    rcases le_total a.val b.val with h|h
+    · exact ordered a b h eq
+    · exact (ordered b a h eq.symm).symm
+  exact ⟨inj,Finite.surjective_of_injective inj⟩
+
+/-- In particular, every return for the expanding/contracting pair 0 and
+12,500 has elapsed length divisible by 15,625. -/
+theorem return_divisible_15625 {m : ℕ} {c : ℕ → ℕ}
+    (walk : ∀ i < m, MapsTo 0 (c i) (c (i+1)) ∨ MapsTo 12500 (c i) (c (i+1)))
+    (closed : c m=c 0) : 15625 ∣ m := by
+  exact (residue_return_iff (k:=5) walk).mp (closed ▸ Nat.ModEq.refl _)
+
+end FiveAdic
+
 end OMA.TernaryChain
 open OMA.TernaryChain in
 theorem OMA.solution : OMA.R_oeis_a309791_R1_H2_R1.H1 := by
