@@ -6,39 +6,6 @@ namespace MO173667
 open LieModule LieAlgebra
 open scoped TensorProduct
 
-lemma trace_split {K V : Type*} [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
-    (N : Submodule K V) (f : V →ₗ[K] V) (hf : ∀ v ∈ N, f v ∈ N) :
-    LinearMap.trace K V f = LinearMap.trace K N (f.restrict hf) +
-      LinearMap.trace K (V ⧸ N) (N.mapQ N f hf) := by
-  obtain ⟨W, h⟩ := N.exists_isCompl
-  have hid : N.subtype ∘ₗ N.projectionOnto W h + W.subtype ∘ₗ W.projectionOnto N h.symm =
-      LinearMap.id := by
-    ext v
-    have := Submodule.projection_add_projection_eq_self h v
-    rw [Submodule.projection_apply, Submodule.projection_apply] at this
-    simpa using this
-  have e1 : LinearMap.trace K V f =
-      LinearMap.trace K V ((f ∘ₗ N.subtype) ∘ₗ N.projectionOnto W h) +
-      LinearMap.trace K V ((f ∘ₗ W.subtype) ∘ₗ W.projectionOnto N h.symm) := by
-    rw [← map_add]; congr 1
-    rw [LinearMap.comp_assoc, LinearMap.comp_assoc, ← LinearMap.comp_add, hid, LinearMap.comp_id]
-  rw [e1, LinearMap.trace_comp_comm' (N.projectionOnto W h) (f ∘ₗ N.subtype),
-    LinearMap.trace_comp_comm' (W.projectionOnto N h.symm) (f ∘ₗ W.subtype)]
-  refine congrArg₂ (· + ·) (congrArg _ ?_) ?_
-  · ext v
-    simp only [LinearMap.coe_comp, Function.comp_apply, Submodule.coe_subtype,
-      LinearMap.restrict_apply]
-    rw [Submodule.projectionOnto_apply_of_mem_left h (hf _ v.2)]
-  · rw [← LinearMap.trace_conj' (N.mapQ N f hf) (Submodule.quotientEquivOfIsCompl N W h)]
-    refine congrArg _ ?_
-    ext w
-    have h1 : (Submodule.quotientEquivOfIsCompl N W h).symm w = N.mkQ w := by
-      rw [← LinearEquiv.coe_toLinearMap, Submodule.toLinearMap_symm_quotientEquivOfIsCompl]; rfl
-    simp only [LinearEquiv.conj_apply, LinearMap.coe_comp, Function.comp_apply,
-      LinearEquiv.coe_coe, Submodule.coe_subtype, h1, Submodule.mkQ_apply, Submodule.mapQ_apply,
-      Submodule.quotientEquivOfIsCompl_apply_mk]
-
-
 universe u v
 
 theorem key_alg {k : Type u} [Field k] [CharZero k] [IsAlgClosed k]
@@ -59,21 +26,17 @@ theorem key_alg {k : Type u} [Field k] [CharZero k] [IsAlgClosed k]
     rw [mem_weightSpace] at hm
     rw [lie_lie, hm z, hm y, lie_smul, lie_smul, hm y, hm z, smul_smul, smul_smul, mul_comm,
       sub_self]
-  have hf : ∀ m ∈ N.toSubmodule, (toEnd k L V x ∘ₗ toEnd k L V ⁅y, z⁆) m ∈ N.toSubmodule := by
-    intro m hm
-    exact N.lie_mem (N.lie_mem hm)
-  rw [trace_split N.toSubmodule _ hf]
-  have h1 : (toEnd k L V x ∘ₗ toEnd k L V ⁅y, z⁆).restrict hf = 0 := by
-    ext m
-    simp only [LinearMap.restrict_apply, LinearMap.coe_comp, Function.comp_apply,
-      toEnd_apply_apply, LinearMap.zero_apply, ZeroMemClass.coe_zero]
-    rw [hzero m m.2, lie_zero]
-  have h2 : N.toSubmodule.mapQ N.toSubmodule (toEnd k L V x ∘ₗ toEnd k L V ⁅y, z⁆) hf =
+  have hker : N.toSubmodule ≤ LinearMap.ker (toEnd k L V x ∘ₗ toEnd k L V ⁅y, z⁆) := fun m hm => by
+    show ⁅x, ⁅⁅y, z⁆, m⁆⁆ = 0
+    rw [hzero m hm, lie_zero]
+  have h2 : N.toSubmodule.mkQ ∘ₗ N.toSubmodule.liftQ _ hker =
       toEnd k L (V ⧸ N) x ∘ₗ toEnd k L (V ⧸ N) ⁅y, z⁆ := by
     apply Submodule.linearMap_qext
     ext m
     rfl
-  rw [h1, map_zero, zero_add, h2]
+  have h3 := LinearMap.trace_comp_comm' (N.toSubmodule.liftQ _ hker) N.toSubmodule.mkQ
+  rw [Submodule.liftQ_mkQ, h2] at h3
+  rw [← h3]
   haveI : FiniteDimensional k (V ⧸ N) := inferInstanceAs (FiniteDimensional k (V ⧸ N.toSubmodule))
   have hpos : 0 < Module.finrank k N := Module.finrank_pos
   have hsum := Submodule.finrank_quotient_add_finrank N.toSubmodule
@@ -98,8 +61,7 @@ theorem solvable_killing {K : Type} [Field K] [CharZero K] {L : Type} [LieRing L
       rw [LieAlgebra.ExtendScalars.bracket_tmul, mul_one]
     rw [hb, killingForm_apply_apply]
     exact key_alg _ (A ⊗[K] L) rfl _ _ _
-  rw [h0] at hbc
-  exact (FaithfulSMul.algebraMap_injective K A) (by rw [← hbc, map_zero])
+  exact (FaithfulSMul.algebraMap_injective K A) ((hbc.symm.trans h0).trans (map_zero _).symm)
 
 
 open OMA.S_mo_173667
@@ -136,12 +98,11 @@ lemma S_zero_iff [FiniteDimensional K L] (T : Module.Basis ι K L) :
     (∀ i j m, S T i j m = 0) ↔ ∀ a b c : L, killingForm K L a ⁅b, c⁆ = 0 := by
   constructor
   · intro h a b c
-    have h' : ∀ i j m, killingForm K L (T m) ⁅T i, T j⁆ = 0 := fun i j m => (S_eq T i j m) ▸ h i j m
+    simp_rw [S_eq] at h
     rw [← T.sum_repr a, ← T.sum_repr b, ← T.sum_repr c]
     simp only [sum_lie, lie_sum, smul_lie, lie_smul, map_sum, map_smul, LinearMap.sum_apply,
-      Finset.sum_apply, LinearMap.smul_apply, h', smul_zero, Finset.sum_const_zero]
-  · intro h i j m
-    rw [S_eq]; exact h _ _ _
+      Finset.sum_apply, LinearMap.smul_apply, h, smul_zero, Finset.sum_const_zero]
+  · exact fun h i j m => (S_eq T i j m).trans (h _ _ _)
 
 end S
 
@@ -155,13 +116,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_173667.main := by
   · intro h
     apply LieAlgebra.isSolvable_of_killingForm_apply_lie_eq_zero (R := K)
     intro x y hy
-    rw [LieAlgebra.derivedSeries_def, LieAlgebra.derivedSeriesOfIdeal_succ,
-      LieAlgebra.derivedSeriesOfIdeal_zero] at hy
     have hy' : y ∈ LieSubmodule.toSubmodule
         (⁅(⊤ : LieIdeal K L), (⊤ : LieIdeal K L)⁆ : LieSubmodule K L L) := hy
     rw [LieSubmodule.lieIdeal_oper_eq_linear_span'] at hy'
     refine (Submodule.span_le.mpr ?_ : _ ≤ LinearMap.ker (LieModule.traceForm K L L x)) hy'
     rintro _ ⟨a, -, b, -, rfl⟩
     exact h x a b
-  · intro hs a b c
-    exact MO173667.solvable_killing a b c
+  · exact fun _ a b c => MO173667.solvable_killing a b c
