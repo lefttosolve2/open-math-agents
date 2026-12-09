@@ -18,12 +18,18 @@ universe u
 
 open CategoryTheory CategoryTheory.Abelian
 
+private abbrev MCat (R : Type u) [CommRing R] := ModuleCat.{u} R
+private abbrev RMod (R : Type u) [CommRing R] := ModuleCat.of R R
+private noncomputable abbrev kRes (R : Type u) [CommRing R] [IsLocalRing R] := ModuleCat.of R (IsLocalRing.ResidueField R)
+private abbrev SubE {R : Type u} [CommRing R] (X Y : MCat R) (n : ℕ) : Prop :=
+  Subsingleton (Ext X Y n)
+
 namespace CommutativeARC
 
 variable {R : Type u} [CommRing R]
 
-private theorem extends_of_ext_one (S : ShortComplex (ModuleCat.{u} R)) (hs : S.ShortExact)
-    (N : ModuleCat.{u} R) (h : Subsingleton (Ext S.X₃ N 1)) (a : S.X₁ ⟶ N) :
+private theorem extends_of_ext_one (S : ShortComplex (MCat R)) (hs : S.ShortExact)
+    (N : MCat R) (h : SubE S.X₃ N 1) (a : S.X₁ ⟶ N) :
     ∃ b : S.X₂ ⟶ N, CategoryStruct.comp S.f b = a := by
   obtain ⟨v, hv⟩ := Ext.contravariant_sequence_exact₁ hs N (Ext.mk₀ a)
     (show 1 + 0 = 1 by rfl) (Subsingleton.eq_zero _)
@@ -31,9 +37,9 @@ private theorem extends_of_ext_one (S : ShortComplex (ModuleCat.{u} R)) (hs : S.
   rw [Ext.mk₀_comp_mk₀, (Ext.mk₀_bijective _ _).injective.eq_iff] at hv
   exact ⟨b, hv⟩
 
-private theorem ext_one_of_extends (S : ShortComplex (ModuleCat.{u} R)) (hs : S.ShortExact)
-    [Projective S.X₂] (N : ModuleCat.{u} R)
-    (h : ∀ a : S.X₁ ⟶ N, ∃ b : S.X₂ ⟶ N, CategoryStruct.comp S.f b = a) : Subsingleton (Ext S.X₃ N 1) := by
+private theorem ext_one_of_extends (S : ShortComplex (MCat R)) (hs : S.ShortExact)
+    [Projective S.X₂] (N : MCat R)
+    (h : ∀ a : S.X₁ ⟶ N, ∃ b : S.X₂ ⟶ N, CategoryStruct.comp S.f b = a) : SubE S.X₃ N 1 := by
   have := Ext.subsingleton_of_projective S.X₂ N 0
   suffices hz : ∀ x : Ext S.X₃ N 1, x = 0 from ⟨fun x y => (hz x).trans (hz y).symm⟩
   intro x
@@ -43,9 +49,9 @@ private theorem ext_one_of_extends (S : ShortComplex (ModuleCat.{u} R)) (hs : S.
   rw [← Ext.mk₀_comp_mk₀]
   exact hs.extClass_comp_assoc _
 
-private theorem shift_down (S : ShortComplex (ModuleCat.{u} R)) (hs : S.ShortExact)
-    [Projective S.X₂] (N : ModuleCat.{u} R) (n : ℕ)
-    (h : Subsingleton (Ext S.X₃ N (n+2))) : Subsingleton (Ext S.X₁ N (n+1)) := by
+private theorem shift_down (S : ShortComplex (MCat R)) (hs : S.ShortExact)
+    [Projective S.X₂] (N : MCat R) (n : ℕ)
+    (h : SubE S.X₃ N (n+2)) : SubE S.X₁ N (n+1) := by
   have := Ext.subsingleton_of_projective S.X₂ N n
   have hz (x : Ext S.X₁ N (n+1)) : x = 0 := by
     obtain ⟨b, hb⟩ := Ext.contravariant_sequence_exact₁ hs N x (show 1+(n+1)=n+2 by omega)
@@ -53,9 +59,9 @@ private theorem shift_down (S : ShortComplex (ModuleCat.{u} R)) (hs : S.ShortExa
     simpa [Subsingleton.eq_zero b] using hb.symm
   exact ⟨fun x y => (hz x).trans (hz y).symm⟩
 
-private theorem shift_up (S : ShortComplex (ModuleCat.{u} R)) (hs : S.ShortExact)
-    [Projective S.X₂] (N : ModuleCat.{u} R) (n : ℕ)
-    (h : Subsingleton (Ext S.X₁ N (n+1))) : Subsingleton (Ext S.X₃ N (n+2)) := by
+private theorem shift_up (S : ShortComplex (MCat R)) (hs : S.ShortExact)
+    [Projective S.X₂] (N : MCat R) (n : ℕ)
+    (h : SubE S.X₁ N (n+1)) : SubE S.X₃ N (n+2) := by
   have := Ext.subsingleton_of_projective S.X₂ N (n+1)
   have hz (x : Ext S.X₃ N (n+2)) : x = 0 := by
     obtain ⟨b, hb⟩ := Ext.contravariant_sequence_exact₃ hs N x (Subsingleton.eq_zero _)
@@ -64,12 +70,12 @@ private theorem shift_up (S : ShortComplex (ModuleCat.{u} R)) (hs : S.ShortExact
   exact ⟨fun x y => (hz x).trans (hz y).symm⟩
 
 -- Coordinatewise retraction argument from the supplied regular-local proof.
-private theorem extends_to_free_kernel (S : ShortComplex (ModuleCat.{u} R))
+private theorem extends_to_free_kernel (S : ShortComplex (MCat R))
     (hS : S.ShortExact) [Module.Finite R S.X₁] [Module.Free R S.X₁]
-    (h : Subsingleton (Ext S.X₃ (ModuleCat.of R R) 1)) :
+    (h : SubE S.X₃ (RMod R) 1) :
     ∃ r : S.X₂ ⟶ S.X₁, CategoryStruct.comp S.f r = 𝟙 S.X₁ := by
   classical
-  let Z := ModuleCat.of R R
+  let Z := RMod R
   have extend (a : S.X₁ ⟶ Z) : ∃ b : S.X₂ ⟶ Z, CategoryStruct.comp S.f b = a :=
     extends_of_ext_one S hS Z h a
   let I := Module.Free.ChooseBasisIndex R S.X₁
@@ -91,13 +97,13 @@ private theorem extends_to_free_kernel (S : ShortComplex (ModuleCat.{u} R))
   rw [e.apply_symm_apply]
   exact congrArg (fun f : S.X₁ ⟶ Z => f x) (hb i)
 
-theorem ext_finite_free (X P : ModuleCat.{u} R) [Module.Free R P] [Module.Finite R P]
-    (n : ℕ) (h : Subsingleton (Ext X (ModuleCat.of R R) n)) : Subsingleton (Ext X P n) := by
+theorem ext_finite_free (X P : MCat R) [Module.Free R P] [Module.Finite R P]
+    (n : ℕ) (h : SubE X (RMod R) n) : SubE X P n := by
   classical
   let I := Module.Free.ChooseBasisIndex R P
   let : Fintype I := Module.Free.ChooseBasisIndex.fintype R P
   let B := Module.Free.chooseBasis R P
-  let Z := ModuleCat.of R R
+  let Z := RMod R
   let π (i : I) : P ⟶ Z := ModuleCat.ofHom (B.coord i)
   let ι (i : I) : Z ⟶ P := ModuleCat.ofHom (LinearMap.toSpanSingleton R P (B i))
   have total : ∑ i, CategoryStruct.comp (π i) (ι i) = 𝟙 P := by
@@ -116,10 +122,10 @@ theorem ext_finite_free (X P : ModuleCat.{u} R) [Module.Free R P] [Module.Finite
 
 /-- Positive self extensions vanish for the kernel of a finite free cover when the
 corresponding self and ring extensions vanish for its cokernel. -/
-theorem syzygy_self_ext (S : ShortComplex (ModuleCat.{u} R)) (hs : S.ShortExact)
+theorem syzygy_self_ext (S : ShortComplex (MCat R)) (hs : S.ShortExact)
     [Module.Free R S.X₂] [Module.Finite R S.X₂] (n : ℕ)
-    (hr : Subsingleton (Ext S.X₃ (ModuleCat.of R R) (n+2)))
-    (hm : Subsingleton (Ext S.X₃ S.X₃ (n+1))) : Subsingleton (Ext S.X₁ S.X₁ (n+1)) := by
+    (hr : SubE S.X₃ (RMod R) (n+2))
+    (hm : SubE S.X₃ S.X₃ (n+1)) : SubE S.X₁ S.X₁ (n+1) := by
   have := ext_finite_free S.X₃ S.X₂ _ hr
   apply shift_down S hs S.X₁ n
   have hz (a : Ext S.X₃ S.X₁ (n+2)) : a = 0 := by
@@ -133,17 +139,17 @@ open IsLocalRing
 private abbrev Punctured (R : Type u) [CommRing R] [IsLocalRing R] :=
   {p : PrimeSpectrum R // p.asIdeal ≠ maximalIdeal R}
 
-private noncomputable def diagonal [IsLocalRing R] (K : ModuleCat.{u} R) :=
+private noncomputable def diagonal [IsLocalRing R] (K : MCat R) :=
   LinearMap.pi fun p : Punctured R => LocalizedModule.mkLinearMap p.1.asIdeal.primeCompl K
 
 /-- A module with zero socle embeds into the product of its stalks away from the
 closed point, even if the module is infinitely generated. -/
-private theorem diagonal_injective [IsNoetherianRing R] [IsLocalRing R] (K : ModuleCat.{u} R)
-    (hk : Subsingleton (Ext (ModuleCat.of R (ResidueField R)) K 0)) :
+private theorem diagonal_injective [IsNoetherianRing R] [IsLocalRing R] (K : MCat R)
+    (hk : SubE (kRes R) K 0) :
     Function.Injective (diagonal K) := by
   have h0 := Ext.addEquiv₀.subsingleton_congr.mp hk
   have : Subsingleton ((ResidueField R) →ₗ[R] K) :=
-    (ModuleCat.homAddEquiv (M := ModuleCat.of R (ResidueField R)) (N := K)).symm.subsingleton
+    (ModuleCat.homAddEquiv (M := kRes R) (N := K)).symm.subsingleton
   apply LinearMap.ker_eq_bot.mp
   refine le_antisymm ?_ bot_le
   intro z hz
@@ -163,7 +169,7 @@ private theorem diagonal_injective [IsNoetherianRing R] [IsLocalRing R] (K : Mod
   exact hr (hzp (Submodule.mem_colon_singleton.mpr h))
 
 private theorem localized_kernel_retract [IsNoetherianRing R] (U : Submonoid R)
-    {P M : ModuleCat.{u} R} [Module.Free R P] (f : P →ₗ[R] M) (hf : Function.Surjective f)
+    {P M : MCat R} [Module.Free R P] (f : P →ₗ[R] M) (hf : Function.Surjective f)
     (hp : Module.Projective (Localization U) (LocalizedModule U M)) :
     Module.Projective (Localization U) (LocalizedModule U (LinearMap.ker f)) ∧
     ∃ r : LocalizedModule U P →ₗ[Localization U] LocalizedModule U (LinearMap.ker f),
@@ -186,11 +192,11 @@ private theorem localized_kernel_retract [IsNoetherianRing R] (U : Submonoid R)
 /-- Ext into a product of modules over localizations vanishes when the source
 becomes projective in each of those localizations. -/
 theorem ext_into_local_product [IsNoetherianRing R] {J : Type u}
-    (U : J → Submonoid R) (L : J → ModuleCat.{u} R)
+    (U : J → Submonoid R) (L : J → MCat R)
     (units : ∀ j (s : U j), IsUnit (algebraMap R (Module.End R (L j)) s))
-    (M : ModuleCat.{u} R) [Module.Finite R M]
+    (M : MCat R) [Module.Finite R M]
     (hm : ∀ j, Module.Projective (Localization (U j)) (LocalizedModule (U j) M)) (n : ℕ) :
-    Subsingleton (Ext M (ModuleCat.of R ((j : J) → L j)) (n+1)) := by
+    SubE M (ModuleCat.of R ((j : J) → L j)) (n+1) := by
   induction n generalizing M
   all_goals
     obtain ⟨P, _, _, _, _, f, hf⟩ := Module.exists_finite_presentation R M
@@ -221,12 +227,12 @@ theorem ext_into_local_product [IsNoetherianRing R] {J : Type u}
     exact fun j => (dec j).1
 
 
-private abbrev HomObj (X Y : ModuleCat.{u} R) := ModuleCat.of R (X →ₗ[R] Y)
+private abbrev HomObj (X Y : MCat R) := ModuleCat.of R (X →ₗ[R] Y)
 
-private theorem hom_short_exact (X : ModuleCat.{u} R)
-    (S : ShortComplex (ModuleCat.{u} R)) (hs : S.ShortExact)
-    (h : Subsingleton (Ext X S.X₁ 1)) :
-    ∃ T : ShortComplex (ModuleCat.{u} R), T.ShortExact ∧
+private theorem hom_short_exact (X : MCat R)
+    (S : ShortComplex (MCat R)) (hs : S.ShortExact)
+    (h : SubE X S.X₁ 1) :
+    ∃ T : ShortComplex (MCat R), T.ShortExact ∧
       T.X₁ = HomObj X S.X₁ ∧ T.X₂ = HomObj X S.X₂ ∧ T.X₃ = HomObj X S.X₃ := by
   let f : (X →ₗ[R] S.X₁) →ₗ[R] (X →ₗ[R] S.X₂) := LinearMap.llcomp R X S.X₁ S.X₂ S.f.hom
   let g : (X →ₗ[R] S.X₂) →ₗ[R] (X →ₗ[R] S.X₃) := LinearMap.llcomp R X S.X₂ S.X₃ S.g.hom
@@ -258,10 +264,10 @@ private theorem hom_short_exact (X : ModuleCat.{u} R)
     rw [Ext.mk₀_comp_mk₀, (Ext.mk₀_bijective _ _).injective.eq_iff] at hb
     exact ⟨b.hom, congrArg ModuleCat.Hom.hom hb⟩
 
-private theorem shift_coeff (X : ModuleCat.{u} R) (S : ShortComplex (ModuleCat.{u} R))
-    (hs : S.ShortExact) (n : ℕ) (mid₀ : Subsingleton (Ext X S.X₂ n))
-    (mid₁ : Subsingleton (Ext X S.X₂ (n+1))) :
-    Subsingleton (Ext X S.X₃ n) ↔ Subsingleton (Ext X S.X₁ (n+1)) := by
+private theorem shift_coeff (X : MCat R) (S : ShortComplex (MCat R))
+    (hs : S.ShortExact) (n : ℕ) (mid₀ : SubE X S.X₂ n)
+    (mid₁ : SubE X S.X₂ (n+1)) :
+    SubE X S.X₃ n ↔ SubE X S.X₁ (n+1) := by
   constructor
   · intro h
     have hz (a : Ext X S.X₁ (n+1)) : a = 0 := by
@@ -274,23 +280,23 @@ private theorem shift_coeff (X : ModuleCat.{u} R) (S : ShortComplex (ModuleCat.{
       simpa [Subsingleton.eq_zero b] using hb.symm
     exact ⟨fun a b => (hz a).trans (hz b).symm⟩
 
-private abbrev StalkProd [IsLocalRing R] (K : ModuleCat.{u} R) :=
+private abbrev StalkProd [IsLocalRing R] (K : MCat R) :=
   ModuleCat.of R ((p : Punctured R) → LocalizedModule p.1.asIdeal.primeCompl K)
 
-private def OnPuncture [IsLocalRing R] (X : ModuleCat.{u} R) :=
+private def OnPuncture [IsLocalRing R] (X : MCat R) :=
   ∀ p : Punctured R, Module.Projective (Localization.AtPrime p.1.asIdeal)
     (LocalizedModule p.1.asIdeal.primeCompl X)
 
-private theorem ext_stalk_prod [IsNoetherianRing R] [IsLocalRing R] (K X : ModuleCat.{u} R)
-    [Module.Finite R X] (hx : OnPuncture X) (n : ℕ) : Subsingleton (Ext X (StalkProd K) (n+1)) :=
+private theorem ext_stalk_prod [IsNoetherianRing R] [IsLocalRing R] (K X : MCat R)
+    [Module.Finite R X] (hx : OnPuncture X) (n : ℕ) : SubE X (StalkProd K) (n+1) :=
   ext_into_local_product (fun p : Punctured R => p.1.asIdeal.primeCompl)
     (fun p => ModuleCat.of R (LocalizedModule p.1.asIdeal.primeCompl K))
     (fun p => IsLocalizedModule.map_units (LocalizedModule.mkLinearMap p.1.asIdeal.primeCompl K))
     X hx n
 
-private theorem residue_ext_stalk_prod [IsNoetherianRing R] [IsLocalRing R] (K : ModuleCat.{u} R)
-    (n : ℕ) : Subsingleton (Ext (ModuleCat.of R (ResidueField R)) (StalkProd K) n) := by
-  let k := ModuleCat.of R (ResidueField R)
+private theorem residue_ext_stalk_prod [IsNoetherianRing R] [IsLocalRing R] (K : MCat R)
+    (n : ℕ) : SubE (kRes R) (StalkProd K) n := by
+  let k := kRes R
   have ann (p : Punctured R) : ∃ s : p.1.asIdeal.primeCompl, ∀ x : k, s.val • x = 0 := by
     have le := IsLocalRing.le_maximalIdeal p.1.isPrime.ne_top
     obtain ⟨s, hm, hp⟩ := SetLike.not_le_iff_exists.mp (lt_of_le_of_ne le p.2).not_ge
@@ -316,9 +322,9 @@ private theorem residue_ext_stalk_prod [IsNoetherianRing R] [IsLocalRing R] (K :
       LocalizedModule.subsingleton_iff.mpr fun x => ⟨s.val, s.2, hs x⟩
     infer_instance
 
-private theorem ext_hom_stalk_prod [IsLocalRing R] [IsNoetherianRing R] (W X K : ModuleCat.{u} R)
+private theorem ext_hom_stalk_prod [IsLocalRing R] [IsNoetherianRing R] (W X K : MCat R)
     [Module.Finite R W] (hw : OnPuncture W) (n : ℕ) :
-    Subsingleton (Ext W (HomObj X (StalkProd K)) (n+1)) := by
+    SubE W (HomObj X (StalkProd K)) (n+1) := by
   let L (p : Punctured R) := LocalizedModule p.1.asIdeal.primeCompl K
   let Y (p : Punctured R) := ModuleCat.of R (X →ₗ[R] L p)
   have units (p : Punctured R) (s : p.1.asIdeal.primeCompl) :
@@ -342,15 +348,15 @@ private theorem ext_hom_stalk_prod [IsLocalRing R] [IsNoetherianRing R] (W X K :
 /-- Shift a nonzero residue-field extension down to a socle element, simultaneously
 shifting the extension with Hom coefficients down to degree one. -/
 private theorem test_module [IsLocalRing R] [IsNoetherianRing R]
-    (X W : ModuleCat.{u} R) [Module.Finite R X] [Module.Finite R W]
-    (xf : OnPuncture X) (wf : OnPuncture W) (t : ℕ) (K : ModuleCat.{u} R)
-    (ht : ¬ Subsingleton (Ext (ModuleCat.of R (ResidueField R)) K t))
-    (lo : ∀ i < t, Subsingleton (Ext (ModuleCat.of R (ResidueField R)) K i))
-    (hx : ∀ i < t, Subsingleton (Ext X K (i+1)))
-    (hw : Subsingleton (Ext W (HomObj X K) (t+1))) :
-    ∃ Z : ModuleCat.{u} R, ¬ Subsingleton (Ext (ModuleCat.of R (ResidueField R)) Z 0) ∧
-      Subsingleton (Ext W (HomObj X Z) 1) := by
-  let k := ModuleCat.of R (ResidueField R)
+    (X W : MCat R) [Module.Finite R X] [Module.Finite R W]
+    (xf : OnPuncture X) (wf : OnPuncture W) (t : ℕ) (K : MCat R)
+    (ht : ¬ SubE (kRes R) K t)
+    (lo : ∀ i < t, SubE (kRes R) K i)
+    (hx : ∀ i < t, SubE X K (i+1))
+    (hw : SubE W (HomObj X K) (t+1)) :
+    ∃ Z : MCat R, ¬ SubE (kRes R) Z 0 ∧
+      SubE W (HomObj X Z) 1 := by
+  let k := kRes R
   induction t generalizing K with
   | zero => exact ⟨K, ht, hw⟩
   | succ t ih =>
@@ -361,7 +367,7 @@ private theorem test_module [IsLocalRing R] [IsNoetherianRing R]
     let S := ModuleCat.shortComplexOfCompEqZero d (LinearMap.range d).mkQ ex.linearMap_comp_eq_zero
     have hs := ModuleCat.shortComplex_shortExact S ex (diagonal_injective K (lo 0 (by omega)))
       (LinearMap.range d).mkQ_surjective
-    have step (i : ℕ) : Subsingleton (Ext k K' i) ↔ Subsingleton (Ext k K (i+1)) :=
+    have step (i : ℕ) : SubE k K' i ↔ SubE k K (i+1) :=
       shift_coeff k S hs i (residue_ext_stalk_prod K i) (residue_ext_stalk_prod K (i+1))
     apply ih K' (mt (step t).mp ht) (fun i hi => (step i).mpr (lo (i+1) (by omega)))
     · intro i hi
@@ -373,7 +379,7 @@ private theorem test_module [IsLocalRing R] [IsNoetherianRing R]
       exact (s (ext_hom_stalk_prod W X K wf t) (ext_hom_stalk_prod W X K wf (t+1))).mpr hw
 
 open scoped TensorProduct in
-private theorem minimal_cover [IsLocalRing R] (M : ModuleCat.{u} R) [Module.Finite R M] :
+private theorem minimal_cover [IsLocalRing R] (M : MCat R) [Module.Finite R M] :
     ∃ (I : Type u) (_ : Fintype I) (f : (I → R) →ₗ[R] M), Function.Surjective f ∧
       ∀ c ∈ LinearMap.ker f, ∀ i, c i ∈ maximalIdeal R := by
   classical
@@ -395,17 +401,17 @@ private theorem minimal_cover [IsLocalRing R] (M : ModuleCat.{u} R) [Module.Fini
     simpa only [← IsLocalRing.ResidueField.algebraMap_eq, algebraMap_smul,
       ← hv] using eq
 
-private abbrev DualObj (M : ModuleCat.{u} R) := ModuleCat.of R (Module.Dual R M)
+private abbrev DualObj (M : MCat R) := ModuleCat.of R (Module.Dual R M)
 
-private theorem dual_kernel_exact {P M : ModuleCat.{u} R} (f : P →ₗ[R] M)
-    (hf : Function.Surjective f) (h : Subsingleton (Ext M (ModuleCat.of R R) 1)) :
+private theorem dual_kernel_exact {P M : MCat R} (f : P →ₗ[R] M)
+    (hf : Function.Surjective f) (h : SubE M (RMod R) 1) :
     Function.Surjective (LinearMap.ker f).subtype.dualMap := by
   intro a
   obtain ⟨b, hb⟩ := extends_of_ext_one f.shortComplexKer (LinearMap.shortExact_shortComplexKer hf)
-    (ModuleCat.of R R) h (ModuleCat.ofHom a)
+    (RMod R) h (ModuleCat.ofHom a)
   exact ⟨b.hom, congrArg ModuleCat.Hom.hom hb⟩
 
-private theorem eval_kernel_injective {P M : ModuleCat.{u} R} [Module.IsReflexive R P]
+private theorem eval_kernel_injective {P M : MCat R} [Module.IsReflexive R P]
     (f : P →ₗ[R] M) : Function.Injective (Module.Dual.eval R (LinearMap.ker f)) := by
   intro a b eq
   apply Subtype.ext
@@ -413,8 +419,8 @@ private theorem eval_kernel_injective {P M : ModuleCat.{u} R} [Module.IsReflexiv
   ext l
   exact LinearMap.congr_fun eq ((LinearMap.ker f).subtype.dualMap l)
 
-private theorem reflexive_kernel {P M : ModuleCat.{u} R} [Module.IsReflexive R P]
-    (f : P →ₗ[R] M) (hf : Function.Surjective f) (h : Subsingleton (Ext M (ModuleCat.of R R) 1))
+private theorem reflexive_kernel {P M : MCat R} [Module.IsReflexive R P]
+    (f : P →ₗ[R] M) (hf : Function.Surjective f) (h : SubE M (RMod R) 1)
     (hin : Function.Injective (Module.Dual.eval R M)) : Module.IsReflexive R (LinearMap.ker f) := by
   refine ⟨eval_kernel_injective f, ?_⟩
   intro k
@@ -437,12 +443,12 @@ private theorem reflexive_kernel {P M : ModuleCat.{u} R} [Module.IsReflexive R P
   obtain ⟨b, rfl⟩ := dual_kernel_exact f hf h l
   exact LinearMap.congr_fun eq b
 
-private theorem dual_ext_kernel {P M : ModuleCat.{u} R} [Module.Free R P] [Module.Finite R P]
+private theorem dual_ext_kernel {P M : MCat R} [Module.Free R P] [Module.Finite R P]
     [Module.IsReflexive R M] (f : P →ₗ[R] M) (hf : Function.Surjective f)
-    (h : Subsingleton (Ext M (ModuleCat.of R R) 1)) (t : ℕ)
-    (hd : ∀ j < t, Subsingleton (Ext (DualObj M) (ModuleCat.of R R) (j+1))) :
-    ∀ j < t+1, Subsingleton (Ext (ModuleCat.of R (Module.Dual R (LinearMap.ker f)))
-      (ModuleCat.of R R) (j+1)) := by
+    (h : SubE M (RMod R) 1) (t : ℕ)
+    (hd : ∀ j < t, SubE (DualObj M) (RMod R) (j+1)) :
+    ∀ j < t+1, SubE (ModuleCat.of R (Module.Dual R (LinearMap.ker f)))
+      (RMod R) (j+1) := by
   let i := (LinearMap.ker f).subtype
   have ex : Function.Exact f.dualMap i.dualMap :=
     LinearMap.exact_lcomp_of_exact_of_surjective R f.exact_subtype_ker_map hf
@@ -462,12 +468,12 @@ private theorem dual_ext_kernel {P M : ModuleCat.{u} R} [Module.Free R P] [Modul
     exact (congrArg y hp).trans (LinearMap.congr_fun em y)
   | succ j => exact shift_up S hs _ j (hd j (by omega))
 
-private structure Vanishing [IsLocalRing R] (M : ModuleCat.{u} R) : Prop where
-  ring_ext : ∀ n, Subsingleton (Ext M (ModuleCat.of R R) (n+1))
-  self_ext : ∀ n, Subsingleton (Ext M M (n+1))
+private structure Vanishing [IsLocalRing R] (M : MCat R) : Prop where
+  ring_ext : ∀ n, SubE M (RMod R) (n+1)
+  self_ext : ∀ n, SubE M M (n+1)
   puncture : OnPuncture M
 
-private theorem kernel_vanishing [IsLocalRing R] [IsNoetherianRing R] {P M : ModuleCat.{u} R}
+private theorem kernel_vanishing [IsLocalRing R] [IsNoetherianRing R] {P M : MCat R}
     [Module.Free R P] [Module.Finite R P] (f : P →ₗ[R] M) (hf : Function.Surjective f)
     (v : Vanishing M) : Vanishing (ModuleCat.of R (LinearMap.ker f)) := by
   let S := f.shortComplexKer
@@ -477,7 +483,7 @@ private theorem kernel_vanishing [IsLocalRing R] [IsNoetherianRing R] {P M : Mod
     fun p => (localized_kernel_retract (P := P) (M := M) p.1.asIdeal.primeCompl f hf
       (v.puncture p)).1⟩
 
-private theorem free_from_kernel [IsLocalRing R] [IsNoetherianRing R] {P M : ModuleCat.{u} R}
+private theorem free_from_kernel [IsLocalRing R] [IsNoetherianRing R] {P M : MCat R}
     [Module.Free R P] [Module.Finite R P] [Module.Finite R M] (f : P →ₗ[R] M)
     (hf : Function.Surjective f) (v : Vanishing M) (hk : Module.Free R (LinearMap.ker f)) :
     Module.Free R M := by
@@ -489,10 +495,10 @@ private theorem free_from_kernel [IsLocalRing R] [IsNoetherianRing R] {P M : Mod
   have : Module.Projective R M := ModuleCat.projective_of_module_projective M
   exact Module.free_of_flat_of_isLocalRing
 
-private theorem high_syzygy [IsLocalRing R] [IsNoetherianRing R] (M : ModuleCat.{u} R)
+private theorem high_syzygy [IsLocalRing R] [IsNoetherianRing R] (M : MCat R)
     [Module.Finite R M] (v : Vanishing M) (n : ℕ) :
-    ∃ W : ModuleCat.{u} R, Module.Finite R W ∧ Vanishing W ∧ Module.IsReflexive R W ∧
-      (∀ j < n, Subsingleton (Ext (DualObj W) (ModuleCat.of R R) (j+1))) ∧
+    ∃ W : MCat R, Module.Finite R W ∧ Vanishing W ∧ Module.IsReflexive R W ∧
+      (∀ j < n, SubE (DualObj W) (RMod R) (j+1)) ∧
       (Module.Free R W → Module.Free R M) := by
   induction n with
   | zero =>
@@ -516,7 +522,7 @@ private theorem high_syzygy [IsLocalRing R] [IsNoetherianRing R] (M : ModuleCat.
       dual_ext_kernel (P := F) f hf (vw.ring_ext 0) n hdual,
       fun h => descend (free_from_kernel (P := F) f hf vw h)⟩
 
-private theorem dual_on_puncture [IsLocalRing R] [IsNoetherianRing R] (X : ModuleCat.{u} R)
+private theorem dual_on_puncture [IsLocalRing R] [IsNoetherianRing R] (X : MCat R)
     [Module.Finite R X] (hx : OnPuncture X) : OnPuncture (DualObj X) := by
   intro p
   have : Module.Projective (Localization.AtPrime p.1.asIdeal)
@@ -534,16 +540,16 @@ private theorem dual_on_puncture [IsLocalRing R] [IsNoetherianRing R] (X : Modul
   exact @Module.Projective.of_free (Localization.AtPrime p.1.asIdeal) _
     (LocalizedModule p.1.asIdeal.primeCompl (DualObj X)) _ _ mem
 
-private def matrixAction {I J : Type u} [Fintype I] (D : I → J → R) (K : ModuleCat.{u} R) :
+private def matrixAction {I J : Type u} [Fintype I] (D : I → J → R) (K : MCat R) :
     (I → K) →ₗ[R] (J → K) :=
   LinearMap.pi fun j => ∑ i, D i j • LinearMap.proj i
 
 private theorem matrixAction_apply {I J : Type u} [Fintype I] (D : I → J → R)
-    (K : ModuleCat.{u} R) (v : I → K) (j : J) : matrixAction D K v j = ∑ i, D i j • v i := by
+    (K : MCat R) (v : I → K) (j : J) : matrixAction D K v j = ∑ i, D i j • v i := by
   simp [matrixAction, LinearMap.sum_apply]
 
 private theorem matrixAction_single {I J : Type u} [Fintype I] [DecidableEq I] (D : I → J → R)
-    (i : I) (j : J) : matrixAction D (ModuleCat.of R R) (Pi.single i 1) j = D i j := by
+    (i : I) (j : J) : matrixAction D (RMod R) (Pi.single i 1) j = D i j := by
   rw [matrixAction_apply, Finset.sum_eq_single i]
   · simp only [Pi.single_eq_same, smul_eq_mul, mul_one]
   · intro l _ h
@@ -551,11 +557,11 @@ private theorem matrixAction_single {I J : Type u} [Fintype I] [DecidableEq I] (
   · simp
 
 private noncomputable def homMatrixKernel {I J : Type u} [Fintype I] [Fintype J]
-    [DecidableEq I] [DecidableEq J] (D : I → J → R) (X K : ModuleCat.{u} R)
+    [DecidableEq I] [DecidableEq J] (D : I → J → R) (X K : MCat R)
     (q : (I → R) →ₗ[R] X) (hq : Function.Surjective q)
-    (ex : Function.Exact (matrixAction (fun j i => D i j) (ModuleCat.of R R)) q) :
+    (ex : Function.Exact (matrixAction (fun j i => D i j) (RMod R)) q) :
     (X →ₗ[R] K) ≃ₗ[R] LinearMap.ker (matrixAction D K) := by
-  let a := matrixAction (fun j i => D i j) (ModuleCat.of R R)
+  let a := matrixAction (fun j i => D i j) (RMod R)
   let e := LinearEquiv.piRing R K I R
   let f := e.toLinearMap.comp (q.lcomp R K)
   have inj : Function.Injective f := by
@@ -605,14 +611,14 @@ private noncomputable def homMatrixKernel {I J : Type u} [Fintype I] [Fintype J]
 
 /-- The dual of a second syzygy has the transposed presentation matrix. -/
 private theorem transposePresentation {I J : Type u} [Fintype I] [Fintype J]
-    [DecidableEq I] [DecidableEq J] (W : ModuleCat.{u} R)
+    [DecidableEq I] [DecidableEq J] (W : MCat R)
     (f : (J → R) →ₗ[R] W) (hf : Function.Surjective f)
     (g : (I → R) →ₗ[R] LinearMap.ker f) (hg : Function.Surjective g)
-    (hW : Subsingleton (Ext W (ModuleCat.of R R) 1))
-    (hK : Subsingleton (Ext (ModuleCat.of R (LinearMap.ker f)) (ModuleCat.of R R) 1)) :
+    (hW : SubE W (RMod R) 1)
+    (hK : SubE (ModuleCat.of R (LinearMap.ker f)) (RMod R) 1) :
     let D (i : I) (j : J) := (g (Pi.single i 1)).val j
     ∃ q : (I → R) →ₗ[R] Module.Dual R (LinearMap.ker g), Function.Surjective q ∧
-      Function.Exact (matrixAction (fun j i => D i j) (ModuleCat.of R R)) q := by
+      Function.Exact (matrixAction (fun j i => D i j) (RMod R)) q := by
   let D (i : I) (j : J) := (g (Pi.single i 1)).val j
   let e := LinearEquiv.piRing R R I R
   let e' := LinearEquiv.piRing R R J R
@@ -621,7 +627,7 @@ private theorem transposePresentation {I J : Type u} [Fintype I] [Fintype J]
   have sur := dual_kernel_exact (P := ModuleCat.of R (I → R)) (M := ModuleCat.of R (LinearMap.ker f)) g hg hK
   refine ⟨q, sur.comp e.symm.surjective, ?_⟩
   let ex := LinearMap.exact_lcomp_of_exact_of_surjective R g.exact_subtype_ker_map hg
-  have diag (l : J → R) : matrixAction (fun j i => D i j) (ModuleCat.of R R) l =
+  have diag (l : J → R) : matrixAction (fun j i => D i j) (RMod R) l =
       e (g.dualMap (i.dualMap (e'.symm l))) := by
     ext m
     simp only [matrixAction_apply, e, e', LinearEquiv.piRing_apply, LinearMap.dualMap_apply,
@@ -645,15 +651,14 @@ private theorem transposePresentation {I J : Type u} [Fintype I] [Fintype J]
 matrix. The last equality in the proof takes the trace in both orders. -/
 private theorem matrix_obstruction [IsLocalRing R] {I J : Type u}
     [Fintype I] [Fintype J] [DecidableEq I] [DecidableEq J] (i₀ : I)
-    (D : I → J → R) (K : ModuleCat.{u} R) (z : K) (hn : z ≠ 0)
+    (D : I → J → R) (K : MCat R) (z : K) (hn : z ≠ 0)
     (hsoc : ∀ r ∈ maximalIdeal R, r • z = 0)
     (hD : ∀ i j, D i j ∈ maximalIdeal R)
-    (hmin : ∀ v ∈ LinearMap.ker (matrixAction D (ModuleCat.of R R)), ∀ i, v i ∈ maximalIdeal R) :
-    ¬ Subsingleton (Ext
-      (ModuleCat.of R ((J → R) ⧸ LinearMap.range (matrixAction D (ModuleCat.of R R))))
-      (ModuleCat.of R (LinearMap.ker (matrixAction D K))) 1) := by
+    (hmin : ∀ v ∈ LinearMap.ker (matrixAction D (RMod R)), ∀ i, v i ∈ maximalIdeal R) :
+    ¬ SubE (ModuleCat.of R ((J → R) ⧸ LinearMap.range (matrixAction D (RMod R))))
+      (ModuleCat.of R (LinearMap.ker (matrixAction D K))) 1 := by
   intro h
-  let d := matrixAction D (ModuleCat.of R R)
+  let d := matrixAction D (RMod R)
   let T := LinearMap.ker (matrixAction D K)
   let z₀ : T := ⟨Pi.single i₀ z, by
     ext j
@@ -714,19 +719,19 @@ open scoped Pointwise
 
 open RingTheory.Sequence in
 theorem exists_first_residue_ext [IsNoetherianRing R] [IsLocalRing R]
-    (h₀ : Subsingleton (Ext (ModuleCat.of R (ResidueField R)) (ModuleCat.of R R) 0))
-    (h₁ : Subsingleton (Ext (ModuleCat.of R (ResidueField R)) (ModuleCat.of R R) 1)) :
-    ∃ t : ℕ, 2 ≤ t ∧ ¬ Subsingleton (Ext (ModuleCat.of R (ResidueField R)) (ModuleCat.of R R) t) ∧
-      ∀ i < t, Subsingleton (Ext (ModuleCat.of R (ResidueField R)) (ModuleCat.of R R) i) := by
+    (h₀ : SubE (kRes R) (RMod R) 0)
+    (h₁ : SubE (kRes R) (RMod R) 1) :
+    ∃ t : ℕ, 2 ≤ t ∧ ¬ SubE (kRes R) (RMod R) t ∧
+      ∀ i < t, SubE (kRes R) (RMod R) i := by
   classical
-  let k := ModuleCat.of R (ResidueField R)
-  let A := ModuleCat.of R R
+  let k := kRes R
+  let A := RMod R
   let m := maximalIdeal R
   have sm : m • (⊤ : Submodule R R) < ⊤ := by simpa [m] using (maximalIdeal.isMaximal R).lt_top
   have supp : Module.support R k = PrimeSpectrum.zeroLocus m := by
     change Module.support R (R ⧸ m) = _
     rw [Module.support_eq_zeroLocus, Ideal.annihilator_quotient]
-  have ex : ∃ i, ¬ Subsingleton (Ext k A i) := by
+  have ex : ∃ i, ¬ SubE k A i := by
     by_contra! hz
     let d := m.spanFinrank
     obtain ⟨rs, len, _, reg⟩ := ModuleCat.exists_isRegular_of_exists_subsingleton_ext m (d+1)
@@ -742,7 +747,7 @@ theorem exists_first_residue_ext [IsNoetherianRing R] [IsLocalRing R]
         (ringKrullDim_nonneg_of_nontrivial (R := R ⧸ Ideal.ofList rs)) (↑(d + 1 : ℕ))
     have e : ((d+1 : ℕ) : WithBot ℕ∞) ≤ d := lo.trans (ringKrullDim_le_spanFinrank_maximalIdeal R)
     exact (Nat.not_succ_le_self d) (by exact_mod_cast e)
-  change ∃ t, 2 ≤ t ∧ ¬ Subsingleton (Ext k A t) ∧ ∀ i < t, Subsingleton (Ext k A i)
+  change ∃ t, 2 ≤ t ∧ ¬ SubE k A t ∧ ∀ i < t, SubE k A i
   refine ⟨Nat.find ex, ?_, Nat.find_spec ex, fun i hi => not_not.mp (Nat.find_min ex hi)⟩
   apply Nat.le_of_not_lt
   intro small
@@ -751,16 +756,16 @@ theorem exists_first_residue_ext [IsNoetherianRing R] [IsLocalRing R]
   · exact Nat.find_spec ex (e ▸ h₀)
   · exact Nat.find_spec ex (e ▸ h₁)
 
-private theorem transport_ext {X X' Y Y' : ModuleCat.{u} R} (e : X ≅ X') (f : Y ≅ Y') (n : ℕ)
-    (h : Subsingleton (Ext X Y n)) : Subsingleton (Ext X' Y' n) := by
+private theorem transport_ext {X X' Y Y' : MCat R} (e : X ≅ X') (f : Y ≅ Y') (n : ℕ)
+    (h : SubE X Y n) : SubE X' Y' n := by
   let a := ((Abelian.extFunctor n).mapIso e.symm.op).app Y
   let b := (Abelian.extFunctorObj X' n).mapIso f
   exact (a.trans b).addCommGroupIsoToAddEquiv.subsingleton_congr.mp h
 
-private theorem socle_element [IsLocalRing R] (Z : ModuleCat.{u} R)
-    (hn : ¬ Subsingleton (Ext (ModuleCat.of R (ResidueField R)) Z 0)) :
+private theorem socle_element [IsLocalRing R] (Z : MCat R)
+    (hn : ¬ SubE (kRes R) Z 0) :
     ∃ z : Z, z ≠ 0 ∧ ∀ r ∈ maximalIdeal R, r • z = 0 := by
-  let k := ModuleCat.of R (ResidueField R)
+  let k := kRes R
   have nh : ¬ Subsingleton (k →ₗ[R] Z) := fun h =>
     hn ((Ext.addEquiv₀.trans (ModuleCat.homAddEquiv (M := k) (N := Z))).subsingleton_congr.mpr h)
   obtain ⟨a, ha⟩ : ∃ a : k →ₗ[R] Z, a ≠ 0 := by
@@ -775,9 +780,9 @@ private theorem socle_element [IsLocalRing R] (Z : ModuleCat.{u} R)
   rw [(residue_eq_zero_iff _).mpr hr, zero_mul, map_zero]
 
 private theorem punctured_free [IsNoetherianRing R] [IsLocalRing R]
-    (M : ModuleCat.{u} R) [Module.Finite R M]
-    (h₀ : Subsingleton (Ext (ModuleCat.of R (ResidueField R)) (ModuleCat.of R R) 0))
-    (h₁ : Subsingleton (Ext (ModuleCat.of R (ResidueField R)) (ModuleCat.of R R) 1))
+    (M : MCat R) [Module.Finite R M]
+    (h₀ : SubE (kRes R) (RMod R) 0)
+    (h₁ : SubE (kRes R) (RMod R) 1)
     (v : Vanishing M) : Module.Free R M := by
   classical
   obtain ⟨t, ht, nonzero, low⟩ := exists_first_residue_ext h₀ h₁
@@ -812,12 +817,12 @@ private theorem punctured_free [IsNoetherianRing R] [IsLocalRing R]
     (n+1) (fr n) (fr (n+1))).mp (vw.self_ext n)
   have sy := (shift_coeff W g.shortComplexKer (LinearMap.shortExact_shortComplexKer hg)
     (n+2) (gr (n+1)) (gr (n+2))).mp sk
-  let ev : Y ≅ HomObj X (ModuleCat.of R R) := (Module.evalEquiv R Y).toModuleIso
-  obtain ⟨Z, hz, he⟩ := test_module X W xf vw.puncture (n+2) (ModuleCat.of R R) nonzero low
+  let ev : Y ≅ HomObj X (RMod R) := (Module.evalEquiv R Y).toModuleIso
+  obtain ⟨Z, hz, he⟩ := test_module X W xf vw.puncture (n+2) (RMod R) nonzero low
     (fun j hj => yd j (by omega)) (transport_ext (Iso.refl W) ev _ sy)
   obtain ⟨z, hn, hkill⟩ := socle_element Z hz
   let D (i : I) (j : J) := (g (Pi.single i 1)).val j
-  let d := matrixAction D (ModuleCat.of R R)
+  let d := matrixAction D (RMod R)
   have de : d = f.ker.subtype.comp g := by
     apply LinearMap.pi_ext
     intro i r
@@ -846,12 +851,12 @@ private theorem punctured_free [IsNoetherianRing R] [IsLocalRing R]
 
 /-- The depth-at-least-two branch of the commutative Auslander–Reiten reduction. -/
 theorem free_of_residue_ext_vanishing [IsNoetherianRing R] [IsLocalRing R]
-    (h₀ : Subsingleton (Ext (ModuleCat.of R (ResidueField R)) (ModuleCat.of R R) 0))
-    (h₁ : Subsingleton (Ext (ModuleCat.of R (ResidueField R)) (ModuleCat.of R R) 1))
-    (N : ModuleCat.{u} R) [Module.Finite R N]
+    (h₀ : SubE (kRes R) (RMod R) 0)
+    (h₁ : SubE (kRes R) (RMod R) 1)
+    (N : MCat R) [Module.Finite R N]
     (puncture : ∀ q : PrimeSpectrum R, q.asIdeal ≠ maximalIdeal R → q ∈ Module.freeLocus R N)
-    (er : ∀ n : ℕ, Subsingleton (Ext N (ModuleCat.of R R) (n+1)))
-    (em : ∀ n : ℕ, Subsingleton (Ext N N (n+1))) : Module.Free R N := by
+    (er : ∀ n : ℕ, SubE N (RMod R) (n+1))
+    (em : ∀ n : ℕ, SubE N N (n+1)) : Module.Free R N := by
   apply punctured_free N h₀ h₁
   refine ⟨er, em, fun q => ?_⟩
   exact @Module.Projective.of_free (Localization.AtPrime q.1.asIdeal) _
