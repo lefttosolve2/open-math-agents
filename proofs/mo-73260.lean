@@ -1,5 +1,4 @@
 import OMAStatements.S_mo_73260
-import Mathlib
 
 -- Proof: a vanishing row combination a + b t^m1 + c t^m2 would have three distinct positive
 -- roots; Rolle gives two positive roots y1 < y2 of the derivative, so b m1 + c m2 y^(m2-m1) = 0
@@ -38,27 +37,27 @@ lemma key (m1 m2 : ℕ) (h1 : 0 < m1) (h12 : m1 < m2) (a b c p q r : ℝ) (hp : 
   have hb : b = 0 := by simpa [hc, h1.ne'] using e1
   exact ⟨by simpa [hb, hc] using hfp, hb, hc⟩
 
-theorem solution : ∀ (m₁ m₂ : ℕ), 0 < m₁ → m₁ < m₂ → ∀ x : Fin 3 → ℝ, (∀ i, 0 < x i) →
-    Function.Injective x →
-      (Matrix.of fun i j : Fin 3 => x j ^ (![0, m₁, m₂] i)).det ≠ 0 := by
+end OMA.P_mo_73260
+
+open OMA.P_mo_73260 in
+theorem OMA.solution : type_of% @OMA.S_mo_73260.main := by
   intro m1 m2 h1 h12 x hpos hinj hdet
   obtain ⟨v, hv0, hv⟩ := Matrix.exists_vecMul_eq_zero_iff.mpr hdet
   have hf j : v 0 + v 1 * x j ^ m1 + v 2 * x j ^ m2 = 0 := by
     simpa [Matrix.vecMul, dotProduct, Fin.sum_univ_three] using congrFun hv j
   have hall : v 0 = 0 ∧ v 1 = 0 ∧ v 2 = 0 := by
+    have ordered (i j k : Fin 3) (hij : x i < x j) (hjk : x j < x k) :=
+      key m1 m2 h1 h12 _ _ _ _ _ _ (hpos i) hij hjk (hf i) (hf j) (hf k)
     rcases (hinj.ne (by decide : (0 : Fin 3) ≠ 1)).lt_or_gt with a | a <;>
       rcases (hinj.ne (by decide : (1 : Fin 3) ≠ 2)).lt_or_gt with b | b <;>
       rcases (hinj.ne (by decide : (0 : Fin 3) ≠ 2)).lt_or_gt with c | c <;>
       first
-      | exact absurd (a.trans b) c.not_gt | exact absurd (b.trans a) c.not_gt
-      | exact key m1 m2 h1 h12 _ _ _ _ _ _ (hpos 0) ‹_› ‹_› (hf 0) (hf 1) (hf 2)
-      | exact key m1 m2 h1 h12 _ _ _ _ _ _ (hpos 0) ‹_› ‹_› (hf 0) (hf 2) (hf 1)
-      | exact key m1 m2 h1 h12 _ _ _ _ _ _ (hpos 1) ‹_› ‹_› (hf 1) (hf 0) (hf 2)
-      | exact key m1 m2 h1 h12 _ _ _ _ _ _ (hpos 1) ‹_› ‹_› (hf 1) (hf 2) (hf 0)
-      | exact key m1 m2 h1 h12 _ _ _ _ _ _ (hpos 2) ‹_› ‹_› (hf 2) (hf 0) (hf 1)
-      | exact key m1 m2 h1 h12 _ _ _ _ _ _ (hpos 2) ‹_› ‹_› (hf 2) (hf 1) (hf 0)
+      | exact absurd (a.trans b) c.not_gt
+      | exact absurd (b.trans a) c.not_gt
+      | exact ordered 0 1 2 a b
+      | exact ordered 0 2 1 c b
+      | exact ordered 1 0 2 a c
+      | exact ordered 1 2 0 b c
+      | exact ordered 2 0 1 c a
+      | exact ordered 2 1 0 b a
   exact hv0 (funext fun i => by fin_cases i <;> simp [hall])
-
-end OMA.P_mo_73260
-
-theorem OMA.solution : type_of% @OMA.S_mo_73260.main := OMA.P_mo_73260.solution
