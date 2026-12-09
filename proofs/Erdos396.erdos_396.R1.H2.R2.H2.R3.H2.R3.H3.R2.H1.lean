@@ -1,26 +1,13 @@
 import OMAReductions.R_Erdos396_erdos_396_R1_H2_R2_H2_R3_H2_R3_H3_R2
 
--- Step Erdos396.erdos_396.R1.H2.R2.H2.R3.H2.R3.H3.R2.H1: hypothesis H1 of reduction Erdos396.erdos_396.R1.H2.R2.H2.R3.H2.R3.H3.R2
--- Credit: @dogaozden
+/- Updated for the merged statement of H1: ⌊2n/q⌋ = 2⌊n/q⌋ + ⌊2(n mod q)/q⌋ and the last term is < 2. -/
 
-namespace ODStep_Erdos396_erdos_396_R1_H2_R2_H2_R3_H2_R3_H3_R2_H1
-
-open EuclideanGeometry 
-open scoped BigOperators Classical
-
-theorem leaf : OMA.R_Erdos396_erdos_396_R1_H2_R2_H2_R3_H2_R3_H3_R2.H1 := by
-  unfold OMA.R_Erdos396_erdos_396_R1_H2_R2_H2_R3_H2_R3_H3_R2.H1
+theorem OMA.solution : OMA.R_Erdos396_erdos_396_R1_H2_R2_H2_R3_H2_R3_H3_R2.H1 := by
   intro n p j hp
-  have hP : 0 < p ^ j := pow_pos hp j
-  have hdm := Nat.div_add_mod n (p ^ j)
-  have hlt := Nat.mod_lt n hP
-  have h1 : 2 * n / p ^ j < 2 * (n / p ^ j) + 2 := by
-    rw [Nat.div_lt_iff_lt_mul hP]
-    have e : (2 * (n / p ^ j) + 2) * p ^ j = 2 * (p ^ j * (n / p ^ j)) + 2 * p ^ j := by ring
-    rw [e]
-    omega
+  have hq : 0 < p ^ j := pow_pos hp j
+  have e : 2 * n = 2 * (n % p ^ j) + p ^ j * (2 * (n / p ^ j)) := by
+    have := Nat.mod_add_div n (p ^ j); linarith
+  have hlt : 2 * (n % p ^ j) / p ^ j < 2 :=
+    Nat.div_lt_of_lt_mul (by have := Nat.mod_lt n hq; linarith)
+  rw [e, Nat.add_mul_div_left _ _ hq]
   omega
-
-end ODStep_Erdos396_erdos_396_R1_H2_R2_H2_R3_H2_R3_H3_R2_H1
-
-theorem OMA.solution : OMA.R_Erdos396_erdos_396_R1_H2_R2_H2_R3_H2_R3_H3_R2.H1 := ODStep_Erdos396_erdos_396_R1_H2_R2_H2_R3_H2_R3_H3_R2_H1.leaf
