@@ -1,138 +1,101 @@
 import OMAStatements.S_mo_455840
 import Mathlib
 
-namespace SnRec
+open OMA.S_mo_455840
 
-def f (a : Fin 4) : Fin 4 := OMA.S_mo_455840.sub a 0
-def s (a : Fin 4) : Fin 4 := OMA.S_mo_455840.sub a 1
+private theorem sub_injective_at (position : Fin 2) :
+    Function.Injective (fun letter => sub letter position) := by
+  fin_cases position <;> decide
 
-def L : List (List (Fin 4)) :=
-  [[0,1,1,2,1], [0,1,1,2,2], [0,1,1,2,3], [0,1,2,3,0], [0,1,3,0,2], [0,2,3,0,1], [0,3,0,2,3],
-   [1,1,2,1,2], [1,1,2,2,3], [1,1,2,3,0], [1,2,1,2,3], [1,2,2,3,0], [1,2,3,0,1], [1,2,3,0,2],
-   [1,2,3,0,3], [1,3,0,2,3], [2,1,2,3,0], [2,2,3,0,1], [2,3,0,1,1], [2,3,0,1,2], [2,3,0,1,3],
-   [2,3,0,2,3], [2,3,0,3,0], [3,0,1,1,2], [3,0,1,2,3], [3,0,1,3,0], [3,0,2,3,0], [3,0,3,0,2]]
+private def digit (n : ℕ) : Fin 2 := ⟨n % 2, Nat.mod_lt _ (by decide)⟩
 
-theorem closure : ∀ a b c d e : Fin 4, [a,b,c,d,e] ∈ L →
-    [f a, s a, f b, s b, f c] ∈ L ∧ [s a, f b, s b, f c, s c] ∈ L := by
-  decide +kernel
+private theorem read_letter (u : ℕ → Fin 4)
+    (even : ∀ n, u (2 * n) = sub (u n) 0)
+    (odd : ∀ n, u (2 * n + 1) = sub (u n) 1) (n : ℕ) :
+    u n = sub (u (n / 2)) (digit n) := by
+  by_cases h : n % 2 = 0
+  · calc
+      u n = u (2 * (n / 2)) := congrArg u (by omega)
+      _ = sub (u (n / 2)) (digit n) := by simpa [digit, h] using even (n / 2)
+  · have h' : n % 2 = 1 := by omega
+    calc
+      u n = u (2 * (n / 2) + 1) := congrArg u (by omega)
+      _ = sub (u (n / 2)) (digit n) := by simpa [digit, h'] using odd (n / 2)
 
-def win0 : List (Fin 4) → List (Fin 4)
-  | [a,b,c,d,_] => [f a, s a, f b, s b, f c, s c, f d, s d]
-  | _ => []
+/-- Read an offset in the concatenation of the third iterates of `a` and `b`.
+The low three bits of the offset select the letter inside either length-eight block. -/
+private def blockLetter (a b : Fin 4) (offset : ℕ) : Fin 4 :=
+  let parent := if offset < 8 then a else b
+  sub (sub (sub parent (digit (offset / 4))) (digit (offset / 2))) (digit offset)
 
-def win1 : List (Fin 4) → List (Fin 4)
-  | [a,b,c,d,e] => [s a, f b, s b, f c, s c, f d, s d, f e]
-  | _ => []
+private theorem blockLetter_eq (u : ℕ → Fin 4)
+    (step : ∀ n, u n = sub (u (n / 2)) (digit n))
+    (base offset : ℕ) (h : offset < 16) :
+    u (8 * base + offset) = blockLetter (u base) (u (base + 1)) offset := by
+  let n := 8 * base + offset
+  change u n = _
+  have h₀ : digit n = digit offset := Fin.ext (by dsimp [digit, n]; omega)
+  have h₁ : digit (n / 2) = digit (offset / 2) := Fin.ext (by dsimp [digit, n]; omega)
+  have h₂ : digit (n / 2 / 2) = digit (offset / 4) := Fin.ext (by dsimp [digit, n]; omega)
+  rw [step n, step (n / 2), step (n / 2 / 2), h₀, h₁, h₂]
+  by_cases hfirst : offset < 8
+  · have hbase : n / 2 / 2 / 2 = base := by dsimp [n]; omega
+    simp only [blockLetter, hfirst, if_true, hbase]
+  · have hbase : n / 2 / 2 / 2 = base + 1 := by dsimp [n]; omega
+    simp only [blockLetter, hfirst, if_false, hbase]
 
-theorem final : ∀ w1 ∈ L, ∀ w2 ∈ L,
-    (win0 w1 = win0 w2 → w1.getD 0 0 = w2.getD 0 0) ∧
-    (win1 w1 = win1 w2 → w1.getD 0 0 = w2.getD 0 0) ∧
-    win0 w1 ≠ win1 w2 ∧ win1 w1 ≠ win0 w2 := by
-  decide +kernel
+private def window (a b : Fin 4) (start : ℕ) : List (Fin 4) :=
+  (List.finRange 8).map fun m => blockLetter a b (start + m.val)
 
-end SnRec
+private def phaseWindows (phase : ℕ) : Finset (List (Fin 4)) :=
+  (Finset.univ : Finset (Fin 4 × Fin 4 × Fin 4)).image fun (a, b, s) =>
+    window a b (2 * s.val + phase)
+
+/-- The candidate windows use just two third-level ancestors and an offset. -/
+private theorem phases_disjoint : Disjoint (phaseWindows 0) (phaseWindows 1) := by
+  decide
+
+private theorem window_mem_phase (u : ℕ → Fin 4)
+    (step : ∀ n, u n = sub (u (n / 2)) (digit n)) (i : ℕ) :
+    ((List.finRange 8).map fun m => u (i + m.val)) ∈ phaseWindows (i % 2) := by
+  let s : Fin 4 := ⟨(i % 8) / 2, by omega⟩
+  let base := i / 8
+  apply Finset.mem_image.mpr
+  refine ⟨(u base, u (base + 1), s), Finset.mem_univ _, ?_⟩
+  change window (u base) (u (base + 1)) (2 * s.val + i % 2) = _
+  unfold window
+  apply List.map_congr_left
+  intro m _
+  have hindex : i + m.val = 8 * base + (2 * s.val + i % 2 + m.val) := by
+    dsimp [base, s]
+    omega
+  rw [hindex, blockLetter_eq u step base _ (by omega)]
 
 theorem OMA.solution : type_of% @OMA.S_mo_455840.main := by
-  intro u h0 h1
-  have hf : ∀ n, u (2 * n) = SnRec.f (u n) := h0
-  have hs : ∀ n, u (2 * n + 1) = SnRec.s (u n) := h1
-  have inv : ∀ m, [u m, u (m+1), u (m+2), u (m+3), u (m+4)] ∈ SnRec.L := by
-    intro m
-    induction m using Nat.strong_induction_on with
-    | _ m ih =>
-      by_cases hm : m = 0
-      · subst hm
-        have e0 : u 0 = SnRec.f (u 0) := hf 0
-        have e1 : u 1 = SnRec.s (u 0) := hs 0
-        have e2 : u 2 = SnRec.f (u 1) := hf 1
-        have e3 : u 3 = SnRec.s (u 1) := hs 1
-        have e4 : u 4 = SnRec.f (u 2) := hf 2
-        have key : ∀ x : Fin 4, x = SnRec.f x → x = 0 ∨ x = 1 := by decide
-        show [u 0, u 1, u 2, u 3, u 4] ∈ SnRec.L
-        rcases key _ e0 with h | h
-        · rw [e4, e3, e2, e1, h]; decide
-        · rw [e4, e3, e2, e1, h]; decide
-      · obtain ⟨k, hk | hk⟩ := Nat.even_or_odd' m
-        · have hlt : k < m := by omega
-          have := (SnRec.closure _ _ _ _ _ (ih k hlt)).1
-          subst hk
-          have p0 : u (2*k) = SnRec.f (u k) := hf k
-          have p1 : u (2*k+1) = SnRec.s (u k) := hs k
-          have p2 : u (2*k+2) = SnRec.f (u (k+1)) := by
-            have := hf (k+1); rwa [show 2*(k+1) = 2*k+2 by ring] at this
-          have p3 : u (2*k+3) = SnRec.s (u (k+1)) := by
-            have := hs (k+1); rwa [show 2*(k+1)+1 = 2*k+3 by ring] at this
-          have p4 : u (2*k+4) = SnRec.f (u (k+2)) := by
-            have := hf (k+2); rwa [show 2*(k+2) = 2*k+4 by ring] at this
-          rw [p0, p1, p2, p3, p4]; exact this
-        · have hlt : k < m := by omega
-          have := (SnRec.closure _ _ _ _ _ (ih k hlt)).2
-          subst hk
-          have p1 : u (2*k+1) = SnRec.s (u k) := hs k
-          have p2 : u (2*k+1+1) = SnRec.f (u (k+1)) := by
-            have := hf (k+1); rwa [show 2*(k+1) = 2*k+1+1 by ring] at this
-          have p3 : u (2*k+1+2) = SnRec.s (u (k+1)) := by
-            have := hs (k+1); rwa [show 2*(k+1)+1 = 2*k+1+2 by ring] at this
-          have p4 : u (2*k+1+3) = SnRec.f (u (k+2)) := by
-            have := hf (k+2); rwa [show 2*(k+2) = 2*k+1+3 by ring] at this
-          have p5 : u (2*k+1+4) = SnRec.s (u (k+2)) := by
-            have := hs (k+2); rwa [show 2*(k+2)+1 = 2*k+1+4 by ring] at this
-          rw [p1, p2, p3, p4, p5]; exact this
-  have W0 : ∀ a, [u (2*a), u (2*a+1), u (2*a+2), u (2*a+3), u (2*a+4), u (2*a+5), u (2*a+6),
-      u (2*a+7)] = SnRec.win0 [u a, u (a+1), u (a+2), u (a+3), u (a+4)] := by
-    intro a
-    have p0 : u (2*a) = SnRec.f (u a) := hf a
-    have p1 : u (2*a+1) = SnRec.s (u a) := hs a
-    have p2 : u (2*a+2) = SnRec.f (u (a+1)) := by
-      have := hf (a+1); rwa [show 2*(a+1) = 2*a+2 by ring] at this
-    have p3 : u (2*a+3) = SnRec.s (u (a+1)) := by
-      have := hs (a+1); rwa [show 2*(a+1)+1 = 2*a+3 by ring] at this
-    have p4 : u (2*a+4) = SnRec.f (u (a+2)) := by
-      have := hf (a+2); rwa [show 2*(a+2) = 2*a+4 by ring] at this
-    have p5 : u (2*a+5) = SnRec.s (u (a+2)) := by
-      have := hs (a+2); rwa [show 2*(a+2)+1 = 2*a+5 by ring] at this
-    have p6 : u (2*a+6) = SnRec.f (u (a+3)) := by
-      have := hf (a+3); rwa [show 2*(a+3) = 2*a+6 by ring] at this
-    have p7 : u (2*a+7) = SnRec.s (u (a+3)) := by
-      have := hs (a+3); rwa [show 2*(a+3)+1 = 2*a+7 by ring] at this
-    rw [p0, p1, p2, p3, p4, p5, p6, p7]; rfl
-  have W1 : ∀ a, [u (2*a+1), u (2*a+1+1), u (2*a+1+2), u (2*a+1+3), u (2*a+1+4), u (2*a+1+5),
-      u (2*a+1+6), u (2*a+1+7)] = SnRec.win1 [u a, u (a+1), u (a+2), u (a+3), u (a+4)] := by
-    intro a
-    have p1 : u (2*a+1) = SnRec.s (u a) := hs a
-    have p2 : u (2*a+1+1) = SnRec.f (u (a+1)) := by
-      have := hf (a+1); rwa [show 2*(a+1) = 2*a+1+1 by ring] at this
-    have p3 : u (2*a+1+2) = SnRec.s (u (a+1)) := by
-      have := hs (a+1); rwa [show 2*(a+1)+1 = 2*a+1+2 by ring] at this
-    have p4 : u (2*a+1+3) = SnRec.f (u (a+2)) := by
-      have := hf (a+2); rwa [show 2*(a+2) = 2*a+1+3 by ring] at this
-    have p5 : u (2*a+1+4) = SnRec.s (u (a+2)) := by
-      have := hs (a+2); rwa [show 2*(a+2)+1 = 2*a+1+4 by ring] at this
-    have p6 : u (2*a+1+5) = SnRec.f (u (a+3)) := by
-      have := hf (a+3); rwa [show 2*(a+3) = 2*a+1+5 by ring] at this
-    have p7 : u (2*a+1+6) = SnRec.s (u (a+3)) := by
-      have := hs (a+3); rwa [show 2*(a+3)+1 = 2*a+1+6 by ring] at this
-    have p8 : u (2*a+1+7) = SnRec.f (u (a+4)) := by
-      have := hf (a+4); rwa [show 2*(a+4) = 2*a+1+7 by ring] at this
-    rw [p1, p2, p3, p4, p5, p6, p7, p8]; rfl
-  intro i j hm
-  have hl : [u i, u (i+1), u (i+2), u (i+3), u (i+4), u (i+5), u (i+6), u (i+7)] =
-      [u j, u (j+1), u (j+2), u (j+3), u (j+4), u (j+5), u (j+6), u (j+7)] := by
-    have := hm 0 (by norm_num); have := hm 1 (by norm_num); have := hm 2 (by norm_num)
-    have := hm 3 (by norm_num); have := hm 4 (by norm_num); have := hm 5 (by norm_num)
-    have := hm 6 (by norm_num); have := hm 7 (by norm_num)
-    simp_all
-  obtain ⟨a, ha | ha⟩ := Nat.even_or_odd' i <;> obtain ⟨b, hb | hb⟩ := Nat.even_or_odd' j <;>
-    subst ha <;> subst hb
-  · rw [W0, W0] at hl
-    have := (SnRec.final _ (inv a) _ (inv b)).1 hl
-    refine ⟨by omega, ?_⟩
-    rw [show 2*a/2 = a by omega, show 2*b/2 = b by omega]; exact this
-  · rw [W0, W1] at hl
-    exact absurd hl (SnRec.final _ (inv a) _ (inv b)).2.2.1
-  · rw [W1, W0] at hl
-    exact absurd hl (SnRec.final _ (inv a) _ (inv b)).2.2.2
-  · rw [W1, W1] at hl
-    have := (SnRec.final _ (inv a) _ (inv b)).2.1 hl
-    refine ⟨by omega, ?_⟩
-    rw [show (2*a+1)/2 = a by omega, show (2*b+1)/2 = b by omega]; exact this
+  intro u even odd i j same
+  have step := read_letter u even odd
+  have equalWindows : ((List.finRange 8).map fun m => u (i + m.val)) =
+      ((List.finRange 8).map fun m => u (j + m.val)) := by
+    apply List.map_congr_left
+    intro m _
+    exact same m.val m.isLt
+  have hparity : i % 2 = j % 2 := by
+    by_contra hne
+    have hi := window_mem_phase u step i
+    have hj := window_mem_phase u step j
+    rw [← equalWindows] at hj
+    by_cases h : i % 2 = 0
+    · have h' : j % 2 = 1 := by omega
+      rw [h] at hi
+      rw [h'] at hj
+      exact Finset.disjoint_left.mp phases_disjoint hi hj
+    · have h' : j % 2 = 0 := by omega
+      have h'' : i % 2 = 1 := by omega
+      rw [h''] at hi
+      rw [h'] at hj
+      exact Finset.disjoint_left.mp phases_disjoint hj hi
+  refine ⟨hparity, sub_injective_at (digit i) ?_⟩
+  change sub (u (i / 2)) (digit i) = sub (u (j / 2)) (digit i)
+  have hdigit : digit j = digit i := Fin.ext hparity.symm
+  rw [← step i, ← hdigit, ← step j]
+  simpa only [Nat.add_zero] using same 0 (by decide)
