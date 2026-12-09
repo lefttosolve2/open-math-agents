@@ -57,10 +57,6 @@ lemma exists_m (p : ℕ) (hp : p.Prime) : ∃ a, hasLeastPrimeDivisor a p := by
 lemma exists_isLeast (s : Set ℕ) (h : s.Nonempty) : ∃ m, IsLeast s m :=
   ⟨sInf s, Nat.sInf_mem h, fun _ hb => Nat.sInf_le hb⟩
 
-lemma isTerm_iff (n k : ℕ) : isTerm n k ↔
-    ∃ m : ℕ, IsLeast {a : ℕ | hasLeastPrimeDivisor a (Nat.nth Nat.Prime (n - 1))} m ∧
-      IsLeast {j : ℕ | realizesDivisor m (Nat.nth Nat.Prime (n - 1)) j} k := Iff.rfl
-
 end OMA.Aux060394
 
 open OMA.S_oeis_a060394 OMA.Aux060394 in
@@ -73,9 +69,9 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a060394.main := by
   obtain ⟨-, k0, hk0⟩ := hm1.1
   obtain ⟨k, hk⟩ := exists_isLeast {j : ℕ | realizesDivisor m (Nat.nth Nat.Prime (n - 1)) j}
     ⟨k0, hk0⟩
-  refine ⟨k, (isTerm_iff n k).mpr ⟨m, hm, hk⟩, ?_⟩
+  refine ⟨k, ⟨m, hm, hk⟩, ?_⟩
   intro k' hk'
-  obtain ⟨m', hm', hk''⟩ := (isTerm_iff n k').mp hk'
+  obtain ⟨m', hm', hk''⟩ := hk'
   have hmm : m' = m := hm'.unique hm
   subst hmm
   exact hk''.unique hk
