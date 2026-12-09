@@ -7,10 +7,10 @@ There is a constant $\rho$ such that
 $$
 \lim_{n\to\infty}\frac{M(n)}{n}=\rho
 =\sup_{m\ge15}\frac{M(m)}{m-1},
-\qquad \frac{1}{16}\le\rho\le\frac{1}{6}.
+\qquad \frac{2}{31}\le\rho\le\frac{1}{6}.
 $$
 
-If $N(k)$ is the least order that admits at least $k>0$ sixfold vertices, then $N(k)/k\to1/\rho$. The value of $\rho$ remains open. [Limit theorems](AsymptoticSixfoldDensity.lean)
+If $N(k)$ is the least order that admits at least $k>0$ sixfold vertices, then $N(k)/k\to1/\rho$. The reciprocal lies between $6$ and $31/2$. The value of $\rho$ remains open. [Limit theorems](AsymptoticSixfoldDensity.lean)
 
 ## Replacing a smallest tile preserves all the marked points
 
@@ -24,6 +24,8 @@ This inequality applies to an optimal dissection at each order regardless of the
 
 ## Why every tile count approaches the same density
 
-Fix an order $m\ge15$. For each $n\ge15$, write $n=q(m-1)+r$ with $15\le r<15+(m-1)$. Starting with an $r$-tile dissection, perform $q$ replacements using the $m$-tile dissection. The result has at least $qM(m)$ sixfold vertices. Dividing by $n$ and taking the lower limit gives at least $M(m)/(m-1)$. Taking the supremum over $m$ gives the stated lower limit. The upper limit is bounded by the same supremum from its definition. The explicit interval for $\rho$ follows from the paired-shell constructions and the count of full shared edges. [Limit argument](SixfoldDensityLimit.lean) · [Constructions](PairedSixfoldSpectrum.lean) · [Upper bound](PerfectSixfoldVertexCount.lean)
+Fix an order $m\ge15$. For each $n\ge15$, write $n=q(m-1)+r$ with $15\le r<15+(m-1)$. Starting with an $r$-tile dissection, perform $q$ replacements using the $m$-tile dissection. The result has at least $qM(m)$ sixfold vertices. Dividing by $n$ and taking the lower limit gives at least $M(m)/(m-1)$. Taking the supremum over $m$ gives the stated lower limit. The upper limit is bounded by the same supremum from its definition. [Limit argument](SixfoldDensityLimit.lean)
+
+For each $j\ge0$, a nested construction gives at least $1+2j$ distinct sixfold vertices in $46+31j$ tiles. Each step preserves the inner marks and creates two more. The ratio $(1+2j)/(46+31j)$ tends to $2/31$, so the common limiting density is at least $2/31$. The count of full shared edges gives $6M(n)+12\le n$, hence $\rho\le1/6$. [31-tile construction](AlternatingShellDensity.lean) · [Progression bound](SixfoldDensityWitness.lean) · [Upper bound](PerfectSixfoldVertexCount.lean)
 
 At the first order $N=N(k)$ admitting $k$ sixfold vertices, $M(N-1)<k\le M(N)$ for all sufficiently large $k$. Both neighboring maxima divided by $N$ tend to $\rho>0$, which proves the reciprocal limit. [Least order](LeastSixfoldOrder.lean)

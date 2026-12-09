@@ -1,3 +1,4 @@
+import AlternatingShellDensity
 import AsymptoticSixfoldDensity
 import PairedSixfoldSpectrum
 import PrimedParitySeeds
@@ -296,3 +297,11 @@ import TileCountProgressions
 #print axioms TriLower.maxSixfold_superadditive
 #print axioms TriLower.max_sixfold_density_limit
 #print axioms TriLower.least_order_per_vertex_limit
+#print axioms TriLower.Shell31.shell_table
+#print axioms TriLower.Shell31.filled
+#print axioms TriLower.Shell31.result_avoids
+#print axioms TriLower.Shell31.prime
+#print axioms TriLower.Shell31.step
+#print axioms TriLower.sixfold_density_of_progression
+#print axioms TriLower.Shell31.alternating_shell_progression
+#print axioms TriLower.Shell31.alternating_shell_density
