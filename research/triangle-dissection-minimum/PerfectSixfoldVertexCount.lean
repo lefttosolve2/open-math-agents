@@ -19,12 +19,12 @@ private theorem local_rays {D n : ℕ} {T : Fin n → Tile} {p : Point}
 
 /-- Counting all internal rays, including rays at three-corner fans, bounds the
 number of sixfold vertices in every nontrivial certified perfect dissection. -/
-theorem sixfold_full_edge_bound {n D k : ℕ} {T : Fin n → Tile}
+theorem sixfold_touching_pair_bound {n D k : ℕ} {T : Fin n → Tile}
     (C : CertifiedTable D T) (hn : 2≤n) (p : Fin k ↪ Point)
     (six : ∀ j, ∃ J : Fin 6 ↪ Fin n, ∀ u, atVertex (T (J u)) (p j).1 (p j).2) :
-    6*k+12 ≤ n := by
+    3*k+5 ≤ (FullMatch.touchingPairs T).card := by
   classical
-  apply full_edge_bound_of_local_fans C hn p six
+  apply touching_pair_bound_of_local_fans C hn p six
   · intro q hq
     obtain ⟨inside,atCorner,⟨t,side⟩⟩ := (mem_junctionPoints C q).mp hq
     obtain ⟨x,y,s⟩ := inside
@@ -45,6 +45,15 @@ theorem sixfold_full_edge_bound {n D k : ℕ} {T : Fin n → Tile}
     apply local_rays f (fun i => (fan i).1)
     intro z i _ ih
     exact high i (fun e => ih (e.trans (fan z).2.symm))
+
+theorem sixfold_full_edge_bound {n D k : ℕ} {T : Fin n → Tile}
+    (C : CertifiedTable D T) (hn : 2≤n) (p : Fin k ↪ Point)
+    (six : ∀ j, ∃ J : Fin 6 ↪ Fin n, ∀ u, atVertex (T (J u)) (p j).1 (p j).2) :
+    6*k+12 ≤ n := by
+  have low := sixfold_touching_pair_bound C hn p six
+  have sub := Finset.card_le_card (FullMatch.touchingPairs_subset T)
+  have cap := FullMatch.pairs_budget C hn
+  omega
 
 /-- Every nontrivial perfect Euclidean dissection into equilateral triangles with
 arbitrary real side lengths satisfies 6k+12 ≤ n for any k distinct sixfold vertices. -/

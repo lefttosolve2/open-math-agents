@@ -6,14 +6,14 @@ namespace TriLower.JunctionRay
 
 /-- Given the two inward rays at each three-corner fan, the sixfold and three-corner
 sources together force at least 6k+12 tiles in a perfect dissection. -/
-theorem full_edge_bound_of_local_fans {n D k : ℕ} {T : Fin n → Tile}
+theorem touching_pair_bound_of_local_fans {n D k : ℕ} {T : Fin n → Tile}
     (C : CertifiedTable D T) (hn : 2≤n) (p : Fin k ↪ Point)
     (six : ∀ j, ∃ J : Fin 6 ↪ Fin n, ∀ u, atVertex (T (J u)) (p j).1 (p j).2)
     (junction : ∀ x ∈ junctionPoints C, ∃ R : Fin 2 → FanRay T x,
       Function.Injective (fun i => (R i).labels) ∧ ∀ i,(R i).inward D)
     (boundary : ∀ x, LatticeBoundary.OpenBoundary D x → (∃ i, atVertex (T i) x.1 x.2) →
       ∃ R : Fin 2 → FanRay T x, Function.Injective (fun i => (R i).labels) ∧ ∀ i,(R i).inward D) :
-    6*k+12 ≤ n := by
+    3*k+5 ≤ (FullMatch.touchingPairs T).card := by
   classical
   obtain ⟨b,hb⟩ := LatticeBoundary.five_boundary_breaks C hn
   let A := sixfold_source_rays C p six
@@ -42,9 +42,21 @@ theorem full_edge_bound_of_local_fans {n D k : ℕ} {T : Fin n → Tile}
     unfold InteriorPoint at z; unfold LatticeBoundary.OpenBoundary at edge
     omega
   let rays := both.merge Z cross
-  have count := all_rays_count C rays.point rays.ray rays.unique rays.inward
+  have count := all_rays_touching_count C rays.point rays.ray rays.unique rays.inward
   simp only [Fintype.card_sum,Fintype.card_prod,Fintype.card_fin,Fintype.card_coe] at count
-  have matching := FullMatch.pairs_budget C hn
+  omega
+
+theorem full_edge_bound_of_local_fans {n D k : ℕ} {T : Fin n → Tile}
+    (C : CertifiedTable D T) (hn : 2≤n) (p : Fin k ↪ Point)
+    (six : ∀ j, ∃ J : Fin 6 ↪ Fin n, ∀ u, atVertex (T (J u)) (p j).1 (p j).2)
+    (junction : ∀ x ∈ junctionPoints C, ∃ R : Fin 2 → FanRay T x,
+      Function.Injective (fun i => (R i).labels) ∧ ∀ i,(R i).inward D)
+    (boundary : ∀ x, LatticeBoundary.OpenBoundary D x → (∃ i, atVertex (T i) x.1 x.2) →
+      ∃ R : Fin 2 → FanRay T x, Function.Injective (fun i => (R i).labels) ∧ ∀ i,(R i).inward D) :
+    6*k+12 ≤ n := by
+  have lower := touching_pair_bound_of_local_fans C hn p six junction boundary
+  have subset := Finset.card_le_card (FullMatch.touchingPairs_subset T)
+  have budget := FullMatch.pairs_budget C hn
   omega
 
 end TriLower.JunctionRay

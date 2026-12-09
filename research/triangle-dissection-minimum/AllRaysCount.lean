@@ -1,5 +1,5 @@
 import FanRayArrival
-import FullEdgeRayEndpoints
+import TouchingPairRays
 
 open Fig8 Finset TriLower.LatticeTable TriLower.DissectionEdges TriLower.JunctionValence
 namespace TriLower.JunctionRay
@@ -21,8 +21,8 @@ private theorem equal_injection {n : ℕ} {T : Fin n → Tile} {ι : Type*}
     (src : ι → Point) (ray : ∀ i, FanRay T (src i))
     (inj : Function.Injective (fun i => (src i,(ray i).labels)))
     (matchWidth : ∀ i, (T (ray i).up).d = -(T (ray i).down).d) :
-    Nonempty (ι ↪ (↥(FullMatch.pairs T) × Bool)) := by
-  apply FullMatch.ray_embedding (fun i => (ray i).up) (fun i => (ray i).down)
+    Nonempty (ι ↪ (↥(FullMatch.touchingPairs T) × Bool)) := by
+  apply FullMatch.touching_ray_embedding (fun i => (ray i).up) (fun i => (ray i).down)
     (fun i => (ray i).r) (fun i => (ray i).s) (fun i => (ray i).diff)
     (fun i => (ray i).positive) matchWidth (fun i => (ray i).up_corner.trans (ray i).down_corner.symm)
   intro i j u _ r s
@@ -73,10 +73,10 @@ private theorem unequal_injection {n D : ℕ} {T : Fin n → Tile} (C : Certifie
 
 /-- Each ray either uses one end of an equal-width pair or one end of a side
 through an interior junction. Each of the two endpoints has unit capacity. -/
-theorem all_rays_count {n D : ℕ} {T : Fin n → Tile} (C : CertifiedTable D T) {ι : Type*} [Fintype ι]
+theorem all_rays_touching_count {n D : ℕ} {T : Fin n → Tile} (C : CertifiedTable D T) {ι : Type*} [Fintype ι]
     (src : ι → Point) (ray : ∀ i, FanRay T (src i))
     (inj : Function.Injective (fun i => (src i,(ray i).labels))) (inward : ∀ i,(ray i).inward D) :
-    Fintype.card ι ≤ 2*(FullMatch.pairs T).card + 2*(junctionPoints C).card := by
+    Fintype.card ι ≤ 2*(FullMatch.touchingPairs T).card + 2*(junctionPoints C).card := by
   classical
   let A (i : ι) := (T (ray i).up).d = -(T (ray i).down).d
   obtain ⟨e⟩ := equal_injection (fun i : {v // A v} => src i) (fun i => ray i)
@@ -87,6 +87,14 @@ theorem all_rays_count {n D : ℕ} {T : Fin n → Tile} (C : CertifiedTable D T)
   have fc := Fintype.card_le_of_injective f f.injective
   have split := Fintype.card_congr (Equiv.sumCompl A)
   simp only [Fintype.card_prod,Fintype.card_bool,Fintype.card_coe,Fintype.card_sum] at ec fc split
+  omega
+
+theorem all_rays_count {n D : ℕ} {T : Fin n → Tile} (C : CertifiedTable D T) {ι : Type*} [Fintype ι]
+    (src : ι → Point) (ray : ∀ i, FanRay T (src i))
+    (inj : Function.Injective (fun i => (src i,(ray i).labels))) (inward : ∀ i,(ray i).inward D) :
+    Fintype.card ι ≤ 2*(FullMatch.pairs T).card + 2*(junctionPoints C).card := by
+  have bound := all_rays_touching_count C src ray inj inward
+  have subset := Finset.card_le_card (FullMatch.touchingPairs_subset T)
   omega
 
 end TriLower.JunctionRay

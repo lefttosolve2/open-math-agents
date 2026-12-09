@@ -1,3 +1,4 @@
+import NineteenTileSixfold
 import AlternatingShellSpectrum
 import AlternatingShellDensity
 import AsymptoticSixfoldDensity
@@ -310,3 +311,29 @@ import TileCountProgressions
 #print axioms TriLower.Shell31.alternating_shell_from_22
 #print axioms TriLower.alternating_shell_all_orders
 #print axioms TriLower.alternating_shell_floor
+
+#print axioms TriLower.TwoUnmatched.normalize
+#print axioms TriLower.TwoUnmatched.board_decomposition
+#print axioms TriLower.TwoUnmatched.chambers_touch
+#print axioms TriLower.TwoUnmatched.lozenges_align
+#print axioms TriLower.TwoUnmatched.partner_of_hit
+#print axioms TriLower.TwoUnmatched.full_pair_chamber
+#print axioms TriLower.TwoUnmatched.shape_occupancy
+#print axioms TriLower.TwoUnmatched.FullPairing.left_align
+#print axioms TriLower.TwoUnmatched.rectangle_profile
+#print axioms TriLower.TwoUnmatched.FullPairing.left_profile
+#print axioms TriLower.TwoUnmatched.FullPairing.rectangle
+#print axioms TriLower.TwoUnmatched.FullPairing.nine_le
+#print axioms TriLower.TwoUnmatched.matching_complement
+#print axioms TriLower.TwoUnmatched.Moron.certified
+#print axioms TriLower.TwoUnmatched.Moron.sharp_witness
+#print axioms TriLower.TwoUnmatched.Moron.touching_pair_count
+#print axioms TriLower.LatticeTable.CertifiedTable.signed_sum
+#print axioms TriLower.SquareProfile.Profile.nine_le_card
+#print axioms TriLower.SquareNetwork.small_network_repeats
+#print axioms TriLower.SquareNetwork.ordered_graph_repeats
+#print axioms TriLower.sixfold_touching_pair_bound
+#print axioms TriLower.twenty_le_of_two_unmatched
+#print axioms TriLower.least_two_unmatched_order
+#print axioms TriLower.nineteen_le_of_sixfold
+#print axioms TriLower.HasManySixfoldVertices.nineteen_le
