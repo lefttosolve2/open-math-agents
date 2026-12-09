@@ -1,4 +1,8 @@
 import OMAReductions.R_oeis_a238881_R1
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 12000 in
+section
 
 open OMA.S_oeis_a238881
 
@@ -10,8 +14,6 @@ private def checks (d : ℕ) := decide (0 < d ∧
   periodMask d % 2^d = 1 ∧
   (periodMask d >>> d) % 2^(32768-d) = periodMask d % 2^(32768-d))
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 1800000 in
 private theorem allPeriods : periods.all checks = true := by decide +kernel
 
 private theorem marks (d : ℕ) (hd : d ∈ periods) (n : ℕ) (hn : n < 32768) :
@@ -50,13 +52,9 @@ private theorem union_spec (ds : List ℕ) (n : ℕ) :
 
 private def bits : ℕ := 2699777665545821821380008993952308306372144542515865821943225261472669257528010863576418593567585874095822045697424220371363367044880260622361628032988257293730106765399063700035681805044638414846213653709610817482205063285143127207982977751371724980318096948033339549531791476477196518066101907182072015250518126437707111127636001339869723144778160661990463281980138855318894632898988299705309521572719934223008590101195353004869668480787439540851239750047505829942060786127547691504497216867294676956795600963117238100260205025053521094937177620846742900448338290014020247535749836558282774134745852967074804888829073740293205215537546621335403656479005235224828916178459345792703177331671838915634095475205818296921124427729354271044750902207386710229689000716275319790543632705736200981979977685129097450726918301536099130890216611781971271385157427206135867706250867955511975847637353311350224260224924151886001199280452454014349407123730547776545395113473650163341206201881683108819786903596533404685883042831502139056876653348875375322731555268745409745838555152901567020751601699164451606083986616555466835143961138040510544118471018182775806493095636896212611088968789682553602390652980313547747769955567536916626140245910320588918210729343118344345663123831142673984187065740052927413604944705004807880547798375489969811128510434957669062843656109316945944631327244525077332875766901759863795306906318322658680750267935802451596875362527496466729177645321684201519714821200290171651062364297343174449720947370033063603458002938173994688045780751814947879961202253933666662761792035005069655248821005075289728114224622916852829132774373236449843165896762001773027915323303731756743410355812509183645931184885485239848879421201132748850724321457865882093638290828689201463838058267498409082643829327595455064854990819502551963402562185067230231025718434653108619784231672464975264950286708114101482585700559011204632189505914803743019258459106650729810547442842548473015621567390559674861200728680710931514597256814427207534935361707457818936359059359473420081132301393482785655054003081205450522610018000675707541457993857209230579027950595978036493737512919329664459282217413037383915983834687892465602883934659674863488356882601436845966105256742785327235742161413302728550720785419725705269115441765868696422995797582277315854466772383305509636887891466118913514002322003498361844201231982243724326835477436255529691554803833510631369041592154873542700035760221762870664054487434760345834703308166828675190386742186738620038916904950127560926217101576607088269723790257483510571789594654782447148077123914279591241553208608959770040621029597820840504186316633329346253661974102309637008615370779867268140977994328073270694656518038152675849947705988275357942947267815443566530051192229953538717176992538917781462469446915338186633706536662974231705953841539556145149844670172712073313340893381623710235205260419839432021960438827224164962481315940608561551083248766408702345206012536310584674954644637746695568893763846317275416242798010243958293319118020690397686752958996838769067862019522089194055442523257646046098939981428114208550092239100504926754496535931616579978029169418797422380064383118476877670478352701766658282487137638646367876643169339898618800523335603725247874837090148687367645683165693471235416502024765263311982487670494390732135910102980621447144638984568913884231542272117499770517450052843299781131934590858538534282203859772940260358900150164685700896324488776333568034419305728542842761025214728509172351693700789172832886060348261821993505540394517916433568976545807716745510017277963147673294194911838699438685358991068195449717019358253163321388010895152799552906174694123114879504125417711607968433326671539590427792078756082741852376027402081698603442560329463794735319099318916600912706139396097901690283756529616650704370499824285336559039148522484284899904932835296515779355202970903651248101139577563526393211775756844531652442453665925841964770131717588039258506072852337426668017742514082382690212885853350854622967663224773729357396839570191639344005177690452883374054971924940458520351756971247808993269182889039586692699378385167999025821269090828448111270383423969747389585748436038319034755604017073883394600750767882224864069016656479953594932216587888174497404818723903522668632896775409068113446785155540366122213376999668905402388636497592223842552237507926649891779623028966981251256488686445636679351777608167546447648843715499427668280868446197850337503011534046023786157530998196391426483919923988995632258403923056271165388275789641883511446060126937199636152723706999370843392590709741130369087035808520441219184016156189046459949794621803393633498625015896717814662345964699252189958538873035287322746062126058306980092464146895862825813617555317932348130885787982010159532749829085647235640156918388426573201199083499965847326515489004422802767880838137147695844362932716061200664136100228294977671859136847337877405568575757743083224179293916951566176207006113324319464195891789374199868382939493337544846172327070770320658977764762391235165075950293281456128267062923061035707428392019929758720511863440630677233836469464227119210624079535555996732882707865628702861660023638815595468945228915595942724246737893674575670212103151627323327662083165702736135324510155093793888377390743692951461818812963177203154597459490200631640331107058679665838290705101235163335248307315112192136483563633159152313102420693365450489353314346019886912191397602117355765483508821903129474028391898821361042568345968654539086076967759086904785112207827182912291042651620505101371753764992430348115591884356314985609485011427688146510984055142533686780682827784843612421166903757502672961128946531889396024114879217731961315727567930552567007616720543521781664761584629679227538656388329095970232240682084992313167735015409729082145908847173013226946316775855897495626451011582795425189633651671446924133605513649137873361312309903222900425488492221539352084668149898034289730219230062579042743804884265339779028867939627917128672959840088384433113664890020565571588467902084472385462343152918176519137532162561056288403721444909820836291039041713176962053406026143365355615177039223531400649843777888784479951099042747703941991486509867610494221069423353020039726437686493970393004983426058969537705779083792435939336194945351732573275544250610048142536952262315356317584151459630928394685329476788283468361297162103101169631918088949862561753766619942887738069193080029719337890886952138836211872548137263378530873950525055735186188085723616876434157203189885029918122933429706411657334466622983771576541223443796045152205065604899642336543674456963654930452753425344126150536793546840919545349340909048753987113107277195077500218689959345580147401052901382152982022931181191048326986514065676356978428360269794096940263473918490132802325105819425804387523755147672128436111454063592798024012795743549902765467260898788197652883370988496257698592954153283928410991721250295361111507869643078875764336085187624293950374750141005792956598949630428816344045893841257371493321553242404122943142673315185207045156937074227674105319969213762951492050828445867150291830948715278872353694641057937188101161654067401664326613802483968337815286385954116151828608945755749445243546284501700511998493847991269762125240854675895835698533019515797542004541503159192237124120888194142530132064692723694518897941880101316792853127638761014592784664255906698123759811503959024531504636131649709547102948664418494120932207162864554459932011697238269948265126616863106172111949807702270685489354347908921031206640832375371821881501507819023244835391612258759444259252325091892794338908055579675450149883354804544129180852172730495673876919817439542683416590457862610388443662234892080482752189376006997821776120488802743679073903855566635965220970411334192395467912285372130244165682546531340334520119019272959603420437385304913207388002723779722864121326913811269169444579487239733106026178358109389729132997722877913419417993536623310320381418195066447756452017011235401192181809634817668040687326854060181431841025593270994125296761232354775325410223563834806936760115183524554373161685666019251836629972584340630449275595902915621101398076453218160785311802292182523376931027765479826279283440731881855615473170693416427562447441696215122576069818226733362693772945140139395476021670948653889297264786346530584035460476922490314249817126107014447744207875034210225095188667146175465767323295734478276645618583678310730368275902615425243489991719869076972631786502845943602902257033500586150584544706227048383744975303761023976540274423345804226904272783158517212564001061935543502798561809532091557169081217248403608753238837131305165249426959232354157936689635054987797316362770173470336898449613134905893021270446515022179322461716800871613499742544209729130371364250486982255962959431709940372758031983387525377292334222041263520038883224083979626255395186495797529867395138249868255983365469563571236569734631096927912486542110840992869304782292339595007924604874083422195391218670697361399998679989704517874987527490260791212443841445854390246026893975628831304461976039916735775569992106086452461278044225829802824376869965882519773989429334644743631992334824205709842348894484787925222455516353883387383396098844431727387788620819736912890854565531896486964780512030827130389521673527555014676160740787882555215768395689500698455919984150099234644930895068336363247831164538435419344513739259611588742355071260130726819087660245108785743529830521154823049706542025930096742144055491009276806882604553013202817123791792938516132401830443060813503710127185240394954449547546337298751624024610663164844702598016669993490966308537481992344606267816771142063735457022953647808288354682858946792225079597392899902941356
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 1800000 in
 private theorem sieve_eq : bits >>> 256 =
     (((2^32768-1) ^^^ (unionMask periods % 2^32768)) >>> 256) := by decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 1800000 in
 private theorem bit_prime (n : ℕ) (hb : n < 32768) : bits.testBit n = true ↔ n.Prime := by
   by_cases h : n < 256
   · have ht : ∀ i : Fin 256, bits.testBit i.val = true ↔ i.val.Prime := by decide +kernel
@@ -96,8 +94,6 @@ end Small
 
 private def divisors : List ℕ := [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151, 157, 163, 167, 173, 179, 181, 191, 193, 197, 199, 211, 223, 227, 229, 233, 239, 241, 251, 257, 263, 269, 271, 277, 281, 283, 293, 307, 311, 313, 317, 331, 337, 347, 349, 353, 359, 367, 373, 379, 383, 389, 397, 401, 409, 419, 421, 431, 433, 439, 443, 449, 457, 461, 463, 467, 479, 487, 491, 499, 503, 509, 521, 523, 541, 547, 557, 563, 569, 571, 577, 587, 593, 599, 601, 607, 613, 617, 619, 631, 641, 643, 647, 653, 659, 661, 673, 677, 683, 691, 701, 709, 719, 727, 733, 739, 743, 751, 757, 761, 769, 773, 787, 797, 809, 811, 821, 823, 827, 829, 839, 853, 857, 859, 863, 877, 881, 883, 887, 907, 911, 919, 929, 937, 941, 947, 953, 967, 971, 977, 983, 991, 997, 1009, 1013, 1019, 1021, 1031, 1033, 1039, 1049, 1051]
 
-
-set_option maxRecDepth 12000 in
 private theorem divisors_eq :
     divisors = (List.range 1060).filter (fun d => Small.bits.testBit d) := by decide +kernel
 
@@ -115,8 +111,6 @@ private def checks (d : ℕ) := decide (0 < d ∧
   periodMask d % 2^d = 1 ∧
   (periodMask d >>> d) % 2^(10240-d) = periodMask d % 2^(10240-d))
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 1800000 in
 private theorem allPeriods : divisors.all checks = true := by decide +kernel
 
 private theorem marks (d : ℕ) (hd : d ∈ divisors) (n : ℕ) (hn : n < 10240) :
@@ -142,7 +136,6 @@ private theorem marks (d : ℕ) (hd : d ∈ divisors) (n : ℕ) (hn : n < 10240)
       simp only [Nat.testBit_mod_two_pow, hb, decide_true, Bool.true_and, Nat.testBit_shiftRight,
         Nat.add_sub_of_le (show d ≤ n by omega)] at h
       rw [h, ih (n-d) (by omega) (by omega), Nat.dvd_sub_iff_left (by omega) (dvd_refl d)]
-
 
 private def compositeMask (a : ℕ) : List ℕ → ℕ
   | [] => 0
@@ -333,414 +326,8 @@ private def slice_134 : ℕ := 0x8200000808820020008000008020800008000000a000000
 
 private def rawPage (j : ℕ) : ℕ := (if j < 67 then (if j < 33 then (if j < 16 then (if j < 8 then (if j < 4 then (if j < 2 then (if j < 1 then slice_0 else slice_1) else (if j < 3 then slice_2 else slice_3)) else (if j < 6 then (if j < 5 then slice_4 else slice_5) else (if j < 7 then slice_6 else slice_7))) else (if j < 12 then (if j < 10 then (if j < 9 then slice_8 else slice_9) else (if j < 11 then slice_10 else slice_11)) else (if j < 14 then (if j < 13 then slice_12 else slice_13) else (if j < 15 then slice_14 else slice_15)))) else (if j < 24 then (if j < 20 then (if j < 18 then (if j < 17 then slice_16 else slice_17) else (if j < 19 then slice_18 else slice_19)) else (if j < 22 then (if j < 21 then slice_20 else slice_21) else (if j < 23 then slice_22 else slice_23))) else (if j < 28 then (if j < 26 then (if j < 25 then slice_24 else slice_25) else (if j < 27 then slice_26 else slice_27)) else (if j < 30 then (if j < 29 then slice_28 else slice_29) else (if j < 31 then slice_30 else (if j < 32 then slice_31 else slice_32)))))) else (if j < 50 then (if j < 41 then (if j < 37 then (if j < 35 then (if j < 34 then slice_33 else slice_34) else (if j < 36 then slice_35 else slice_36)) else (if j < 39 then (if j < 38 then slice_37 else slice_38) else (if j < 40 then slice_39 else slice_40))) else (if j < 45 then (if j < 43 then (if j < 42 then slice_41 else slice_42) else (if j < 44 then slice_43 else slice_44)) else (if j < 47 then (if j < 46 then slice_45 else slice_46) else (if j < 48 then slice_47 else (if j < 49 then slice_48 else slice_49))))) else (if j < 58 then (if j < 54 then (if j < 52 then (if j < 51 then slice_50 else slice_51) else (if j < 53 then slice_52 else slice_53)) else (if j < 56 then (if j < 55 then slice_54 else slice_55) else (if j < 57 then slice_56 else slice_57))) else (if j < 62 then (if j < 60 then (if j < 59 then slice_58 else slice_59) else (if j < 61 then slice_60 else slice_61)) else (if j < 64 then (if j < 63 then slice_62 else slice_63) else (if j < 65 then slice_64 else (if j < 66 then slice_65 else slice_66))))))) else (if j < 101 then (if j < 84 then (if j < 75 then (if j < 71 then (if j < 69 then (if j < 68 then slice_67 else slice_68) else (if j < 70 then slice_69 else slice_70)) else (if j < 73 then (if j < 72 then slice_71 else slice_72) else (if j < 74 then slice_73 else slice_74))) else (if j < 79 then (if j < 77 then (if j < 76 then slice_75 else slice_76) else (if j < 78 then slice_77 else slice_78)) else (if j < 81 then (if j < 80 then slice_79 else slice_80) else (if j < 82 then slice_81 else (if j < 83 then slice_82 else slice_83))))) else (if j < 92 then (if j < 88 then (if j < 86 then (if j < 85 then slice_84 else slice_85) else (if j < 87 then slice_86 else slice_87)) else (if j < 90 then (if j < 89 then slice_88 else slice_89) else (if j < 91 then slice_90 else slice_91))) else (if j < 96 then (if j < 94 then (if j < 93 then slice_92 else slice_93) else (if j < 95 then slice_94 else slice_95)) else (if j < 98 then (if j < 97 then slice_96 else slice_97) else (if j < 99 then slice_98 else (if j < 100 then slice_99 else slice_100)))))) else (if j < 118 then (if j < 109 then (if j < 105 then (if j < 103 then (if j < 102 then slice_101 else slice_102) else (if j < 104 then slice_103 else slice_104)) else (if j < 107 then (if j < 106 then slice_105 else slice_106) else (if j < 108 then slice_107 else slice_108))) else (if j < 113 then (if j < 111 then (if j < 110 then slice_109 else slice_110) else (if j < 112 then slice_111 else slice_112)) else (if j < 115 then (if j < 114 then slice_113 else slice_114) else (if j < 116 then slice_115 else (if j < 117 then slice_116 else slice_117))))) else (if j < 126 then (if j < 122 then (if j < 120 then (if j < 119 then slice_118 else slice_119) else (if j < 121 then slice_120 else slice_121)) else (if j < 124 then (if j < 123 then slice_122 else slice_123) else (if j < 125 then slice_124 else slice_125))) else (if j < 130 then (if j < 128 then (if j < 127 then slice_126 else slice_127) else (if j < 129 then slice_128 else slice_129)) else (if j < 132 then (if j < 131 then slice_130 else slice_131) else (if j < 133 then slice_132 else (if j < 134 then slice_133 else slice_134))))))))
 
-set_option maxRecDepth 5000 in
-private theorem page_0 : rawPage 0 = page 0 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_1 : rawPage 1 = page 1 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_2 : rawPage 2 = page 2 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_3 : rawPage 3 = page 3 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_4 : rawPage 4 = page 4 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_5 : rawPage 5 = page 5 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_6 : rawPage 6 = page 6 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_7 : rawPage 7 = page 7 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_8 : rawPage 8 = page 8 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_9 : rawPage 9 = page 9 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_10 : rawPage 10 = page 10 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_11 : rawPage 11 = page 11 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_12 : rawPage 12 = page 12 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_13 : rawPage 13 = page 13 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_14 : rawPage 14 = page 14 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_15 : rawPage 15 = page 15 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_16 : rawPage 16 = page 16 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_17 : rawPage 17 = page 17 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_18 : rawPage 18 = page 18 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_19 : rawPage 19 = page 19 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_20 : rawPage 20 = page 20 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_21 : rawPage 21 = page 21 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_22 : rawPage 22 = page 22 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_23 : rawPage 23 = page 23 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_24 : rawPage 24 = page 24 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_25 : rawPage 25 = page 25 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_26 : rawPage 26 = page 26 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_27 : rawPage 27 = page 27 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_28 : rawPage 28 = page 28 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_29 : rawPage 29 = page 29 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_30 : rawPage 30 = page 30 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_31 : rawPage 31 = page 31 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_32 : rawPage 32 = page 32 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_33 : rawPage 33 = page 33 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_34 : rawPage 34 = page 34 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_35 : rawPage 35 = page 35 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_36 : rawPage 36 = page 36 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_37 : rawPage 37 = page 37 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_38 : rawPage 38 = page 38 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_39 : rawPage 39 = page 39 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_40 : rawPage 40 = page 40 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_41 : rawPage 41 = page 41 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_42 : rawPage 42 = page 42 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_43 : rawPage 43 = page 43 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_44 : rawPage 44 = page 44 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_45 : rawPage 45 = page 45 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_46 : rawPage 46 = page 46 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_47 : rawPage 47 = page 47 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_48 : rawPage 48 = page 48 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_49 : rawPage 49 = page 49 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_50 : rawPage 50 = page 50 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_51 : rawPage 51 = page 51 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_52 : rawPage 52 = page 52 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_53 : rawPage 53 = page 53 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_54 : rawPage 54 = page 54 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_55 : rawPage 55 = page 55 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_56 : rawPage 56 = page 56 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_57 : rawPage 57 = page 57 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_58 : rawPage 58 = page 58 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_59 : rawPage 59 = page 59 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_60 : rawPage 60 = page 60 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_61 : rawPage 61 = page 61 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_62 : rawPage 62 = page 62 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_63 : rawPage 63 = page 63 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_64 : rawPage 64 = page 64 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_65 : rawPage 65 = page 65 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_66 : rawPage 66 = page 66 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_67 : rawPage 67 = page 67 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_68 : rawPage 68 = page 68 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_69 : rawPage 69 = page 69 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_70 : rawPage 70 = page 70 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_71 : rawPage 71 = page 71 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_72 : rawPage 72 = page 72 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_73 : rawPage 73 = page 73 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_74 : rawPage 74 = page 74 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_75 : rawPage 75 = page 75 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_76 : rawPage 76 = page 76 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_77 : rawPage 77 = page 77 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_78 : rawPage 78 = page 78 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_79 : rawPage 79 = page 79 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_80 : rawPage 80 = page 80 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_81 : rawPage 81 = page 81 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_82 : rawPage 82 = page 82 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_83 : rawPage 83 = page 83 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_84 : rawPage 84 = page 84 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_85 : rawPage 85 = page 85 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_86 : rawPage 86 = page 86 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_87 : rawPage 87 = page 87 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_88 : rawPage 88 = page 88 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_89 : rawPage 89 = page 89 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_90 : rawPage 90 = page 90 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_91 : rawPage 91 = page 91 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_92 : rawPage 92 = page 92 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_93 : rawPage 93 = page 93 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_94 : rawPage 94 = page 94 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_95 : rawPage 95 = page 95 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_96 : rawPage 96 = page 96 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_97 : rawPage 97 = page 97 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_98 : rawPage 98 = page 98 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_99 : rawPage 99 = page 99 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_100 : rawPage 100 = page 100 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_101 : rawPage 101 = page 101 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_102 : rawPage 102 = page 102 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_103 : rawPage 103 = page 103 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_104 : rawPage 104 = page 104 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_105 : rawPage 105 = page 105 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_106 : rawPage 106 = page 106 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_107 : rawPage 107 = page 107 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_108 : rawPage 108 = page 108 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_109 : rawPage 109 = page 109 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_110 : rawPage 110 = page 110 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_111 : rawPage 111 = page 111 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_112 : rawPage 112 = page 112 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_113 : rawPage 113 = page 113 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_114 : rawPage 114 = page 114 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_115 : rawPage 115 = page 115 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_116 : rawPage 116 = page 116 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_117 : rawPage 117 = page 117 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_118 : rawPage 118 = page 118 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_119 : rawPage 119 = page 119 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_120 : rawPage 120 = page 120 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_121 : rawPage 121 = page 121 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_122 : rawPage 122 = page 122 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_123 : rawPage 123 = page 123 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_124 : rawPage 124 = page 124 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_125 : rawPage 125 = page 125 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_126 : rawPage 126 = page 126 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_127 : rawPage 127 = page 127 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_128 : rawPage 128 = page 128 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_129 : rawPage 129 = page 129 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_130 : rawPage 130 = page 130 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_131 : rawPage 131 = page 131 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_132 : rawPage 132 = page 132 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_133 : rawPage 133 = page 133 := by decide +kernel
-set_option maxRecDepth 5000 in
-private theorem page_134 : rawPage 134 = page 134 := by decide +kernel
-
 private theorem raw_ok (j : Fin 135) : rawPage j.val = page j.val := by
-  fin_cases j
-  · exact page_0
-  · exact page_1
-  · exact page_2
-  · exact page_3
-  · exact page_4
-  · exact page_5
-  · exact page_6
-  · exact page_7
-  · exact page_8
-  · exact page_9
-  · exact page_10
-  · exact page_11
-  · exact page_12
-  · exact page_13
-  · exact page_14
-  · exact page_15
-  · exact page_16
-  · exact page_17
-  · exact page_18
-  · exact page_19
-  · exact page_20
-  · exact page_21
-  · exact page_22
-  · exact page_23
-  · exact page_24
-  · exact page_25
-  · exact page_26
-  · exact page_27
-  · exact page_28
-  · exact page_29
-  · exact page_30
-  · exact page_31
-  · exact page_32
-  · exact page_33
-  · exact page_34
-  · exact page_35
-  · exact page_36
-  · exact page_37
-  · exact page_38
-  · exact page_39
-  · exact page_40
-  · exact page_41
-  · exact page_42
-  · exact page_43
-  · exact page_44
-  · exact page_45
-  · exact page_46
-  · exact page_47
-  · exact page_48
-  · exact page_49
-  · exact page_50
-  · exact page_51
-  · exact page_52
-  · exact page_53
-  · exact page_54
-  · exact page_55
-  · exact page_56
-  · exact page_57
-  · exact page_58
-  · exact page_59
-  · exact page_60
-  · exact page_61
-  · exact page_62
-  · exact page_63
-  · exact page_64
-  · exact page_65
-  · exact page_66
-  · exact page_67
-  · exact page_68
-  · exact page_69
-  · exact page_70
-  · exact page_71
-  · exact page_72
-  · exact page_73
-  · exact page_74
-  · exact page_75
-  · exact page_76
-  · exact page_77
-  · exact page_78
-  · exact page_79
-  · exact page_80
-  · exact page_81
-  · exact page_82
-  · exact page_83
-  · exact page_84
-  · exact page_85
-  · exact page_86
-  · exact page_87
-  · exact page_88
-  · exact page_89
-  · exact page_90
-  · exact page_91
-  · exact page_92
-  · exact page_93
-  · exact page_94
-  · exact page_95
-  · exact page_96
-  · exact page_97
-  · exact page_98
-  · exact page_99
-  · exact page_100
-  · exact page_101
-  · exact page_102
-  · exact page_103
-  · exact page_104
-  · exact page_105
-  · exact page_106
-  · exact page_107
-  · exact page_108
-  · exact page_109
-  · exact page_110
-  · exact page_111
-  · exact page_112
-  · exact page_113
-  · exact page_114
-  · exact page_115
-  · exact page_116
-  · exact page_117
-  · exact page_118
-  · exact page_119
-  · exact page_120
-  · exact page_121
-  · exact page_122
-  · exact page_123
-  · exact page_124
-  · exact page_125
-  · exact page_126
-  · exact page_127
-  · exact page_128
-  · exact page_129
-  · exact page_130
-  · exact page_131
-  · exact page_132
-  · exact page_133
-  · exact page_134
+  fin_cases j <;> decide +kernel
 private def flag (n : ℕ) := (rawPage (n/8192)).testBit (n%8192)
 private theorem flag_prime (n : ℕ) (hn : n < 1105920) : flag n = true ↔ n.Prime := by
   unfold flag
@@ -813,169 +400,8 @@ private def baseOK (j : ℕ) := decide (baseCount (j+1) = baseCount j + pop 32 (
 
 private def checkedBlock (j : ℕ) := (List.range 50).all (fun i => baseOK (50*j+i))
 
-private theorem checked_0 : checkedBlock 0 = true := by decide +kernel
-private theorem checked_1 : checkedBlock 1 = true := by decide +kernel
-private theorem checked_2 : checkedBlock 2 = true := by decide +kernel
-private theorem checked_3 : checkedBlock 3 = true := by decide +kernel
-private theorem checked_4 : checkedBlock 4 = true := by decide +kernel
-private theorem checked_5 : checkedBlock 5 = true := by decide +kernel
-private theorem checked_6 : checkedBlock 6 = true := by decide +kernel
-private theorem checked_7 : checkedBlock 7 = true := by decide +kernel
-private theorem checked_8 : checkedBlock 8 = true := by decide +kernel
-private theorem checked_9 : checkedBlock 9 = true := by decide +kernel
-private theorem checked_10 : checkedBlock 10 = true := by decide +kernel
-private theorem checked_11 : checkedBlock 11 = true := by decide +kernel
-private theorem checked_12 : checkedBlock 12 = true := by decide +kernel
-private theorem checked_13 : checkedBlock 13 = true := by decide +kernel
-private theorem checked_14 : checkedBlock 14 = true := by decide +kernel
-private theorem checked_15 : checkedBlock 15 = true := by decide +kernel
-private theorem checked_16 : checkedBlock 16 = true := by decide +kernel
-private theorem checked_17 : checkedBlock 17 = true := by decide +kernel
-private theorem checked_18 : checkedBlock 18 = true := by decide +kernel
-private theorem checked_19 : checkedBlock 19 = true := by decide +kernel
-private theorem checked_20 : checkedBlock 20 = true := by decide +kernel
-private theorem checked_21 : checkedBlock 21 = true := by decide +kernel
-private theorem checked_22 : checkedBlock 22 = true := by decide +kernel
-private theorem checked_23 : checkedBlock 23 = true := by decide +kernel
-private theorem checked_24 : checkedBlock 24 = true := by decide +kernel
-private theorem checked_25 : checkedBlock 25 = true := by decide +kernel
-private theorem checked_26 : checkedBlock 26 = true := by decide +kernel
-private theorem checked_27 : checkedBlock 27 = true := by decide +kernel
-private theorem checked_28 : checkedBlock 28 = true := by decide +kernel
-private theorem checked_29 : checkedBlock 29 = true := by decide +kernel
-private theorem checked_30 : checkedBlock 30 = true := by decide +kernel
-private theorem checked_31 : checkedBlock 31 = true := by decide +kernel
-private theorem checked_32 : checkedBlock 32 = true := by decide +kernel
-private theorem checked_33 : checkedBlock 33 = true := by decide +kernel
-private theorem checked_34 : checkedBlock 34 = true := by decide +kernel
-private theorem checked_35 : checkedBlock 35 = true := by decide +kernel
-private theorem checked_36 : checkedBlock 36 = true := by decide +kernel
-private theorem checked_37 : checkedBlock 37 = true := by decide +kernel
-private theorem checked_38 : checkedBlock 38 = true := by decide +kernel
-private theorem checked_39 : checkedBlock 39 = true := by decide +kernel
-private theorem checked_40 : checkedBlock 40 = true := by decide +kernel
-private theorem checked_41 : checkedBlock 41 = true := by decide +kernel
-private theorem checked_42 : checkedBlock 42 = true := by decide +kernel
-private theorem checked_43 : checkedBlock 43 = true := by decide +kernel
-private theorem checked_44 : checkedBlock 44 = true := by decide +kernel
-private theorem checked_45 : checkedBlock 45 = true := by decide +kernel
-private theorem checked_46 : checkedBlock 46 = true := by decide +kernel
-private theorem checked_47 : checkedBlock 47 = true := by decide +kernel
-private theorem checked_48 : checkedBlock 48 = true := by decide +kernel
-private theorem checked_49 : checkedBlock 49 = true := by decide +kernel
-private theorem checked_50 : checkedBlock 50 = true := by decide +kernel
-private theorem checked_51 : checkedBlock 51 = true := by decide +kernel
-private theorem checked_52 : checkedBlock 52 = true := by decide +kernel
-private theorem checked_53 : checkedBlock 53 = true := by decide +kernel
-private theorem checked_54 : checkedBlock 54 = true := by decide +kernel
-private theorem checked_55 : checkedBlock 55 = true := by decide +kernel
-private theorem checked_56 : checkedBlock 56 = true := by decide +kernel
-private theorem checked_57 : checkedBlock 57 = true := by decide +kernel
-private theorem checked_58 : checkedBlock 58 = true := by decide +kernel
-private theorem checked_59 : checkedBlock 59 = true := by decide +kernel
-private theorem checked_60 : checkedBlock 60 = true := by decide +kernel
-private theorem checked_61 : checkedBlock 61 = true := by decide +kernel
-private theorem checked_62 : checkedBlock 62 = true := by decide +kernel
-private theorem checked_63 : checkedBlock 63 = true := by decide +kernel
-private theorem checked_64 : checkedBlock 64 = true := by decide +kernel
-private theorem checked_65 : checkedBlock 65 = true := by decide +kernel
-private theorem checked_66 : checkedBlock 66 = true := by decide +kernel
-private theorem checked_67 : checkedBlock 67 = true := by decide +kernel
-private theorem checked_68 : checkedBlock 68 = true := by decide +kernel
-private theorem checked_69 : checkedBlock 69 = true := by decide +kernel
-private theorem checked_70 : checkedBlock 70 = true := by decide +kernel
-private theorem checked_71 : checkedBlock 71 = true := by decide +kernel
-private theorem checked_72 : checkedBlock 72 = true := by decide +kernel
-private theorem checked_73 : checkedBlock 73 = true := by decide +kernel
-private theorem checked_74 : checkedBlock 74 = true := by decide +kernel
-private theorem checked_75 : checkedBlock 75 = true := by decide +kernel
-private theorem checked_76 : checkedBlock 76 = true := by decide +kernel
-private theorem checked_77 : checkedBlock 77 = true := by decide +kernel
-private theorem checked_78 : checkedBlock 78 = true := by decide +kernel
-private theorem checked_79 : checkedBlock 79 = true := by decide +kernel
-
 private theorem checkedBlocks (j : Fin 80) : checkedBlock j.val = true := by
-  fin_cases j
-  · exact checked_0
-  · exact checked_1
-  · exact checked_2
-  · exact checked_3
-  · exact checked_4
-  · exact checked_5
-  · exact checked_6
-  · exact checked_7
-  · exact checked_8
-  · exact checked_9
-  · exact checked_10
-  · exact checked_11
-  · exact checked_12
-  · exact checked_13
-  · exact checked_14
-  · exact checked_15
-  · exact checked_16
-  · exact checked_17
-  · exact checked_18
-  · exact checked_19
-  · exact checked_20
-  · exact checked_21
-  · exact checked_22
-  · exact checked_23
-  · exact checked_24
-  · exact checked_25
-  · exact checked_26
-  · exact checked_27
-  · exact checked_28
-  · exact checked_29
-  · exact checked_30
-  · exact checked_31
-  · exact checked_32
-  · exact checked_33
-  · exact checked_34
-  · exact checked_35
-  · exact checked_36
-  · exact checked_37
-  · exact checked_38
-  · exact checked_39
-  · exact checked_40
-  · exact checked_41
-  · exact checked_42
-  · exact checked_43
-  · exact checked_44
-  · exact checked_45
-  · exact checked_46
-  · exact checked_47
-  · exact checked_48
-  · exact checked_49
-  · exact checked_50
-  · exact checked_51
-  · exact checked_52
-  · exact checked_53
-  · exact checked_54
-  · exact checked_55
-  · exact checked_56
-  · exact checked_57
-  · exact checked_58
-  · exact checked_59
-  · exact checked_60
-  · exact checked_61
-  · exact checked_62
-  · exact checked_63
-  · exact checked_64
-  · exact checked_65
-  · exact checked_66
-  · exact checked_67
-  · exact checked_68
-  · exact checked_69
-  · exact checked_70
-  · exact checked_71
-  · exact checked_72
-  · exact checked_73
-  · exact checked_74
-  · exact checked_75
-  · exact checked_76
-  · exact checked_77
-  · exact checked_78
-  · exact checked_79
+  fin_cases j <;> decide +kernel
 
 private theorem checkedAt (i : ℕ) (hi : i < 4000) : baseOK i = true := by
   have h := List.all_eq_true.mp (checkedBlocks ⟨i/50, by omega⟩) (i%50) (List.mem_range.mpr (Nat.mod_lt _ (by decide)))
@@ -1009,7 +435,6 @@ private def smallValWord (j : ℕ) : ℕ :=
   4678920387990882951155279126993882475287547332031201538
 
 private def smallVal (i : ℕ) := (smallValWord (i/32) >>> (7*(i%32))) % 128
-
 
 private theorem noSmall (n : ℕ) (hz : n=1 ∨ n=4 ∨ n=5) : a n = 0 := by
   have he : {q : ℕ | P n q} = ∅ := by
@@ -1083,62 +508,42 @@ private theorem block_at {start data : ℕ} (h : block start data) (i : Fin 50)
   have hv := List.all_eq_true.mp h i.val (List.mem_range.mpr i.isLt)
   simpa only [show ¬ start+i.val+1 ≤ 5 by omega, decide_false, Bool.false_or] using hv
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1600000 in
 private theorem block_0 : block 0 899296712595119814758732775275656672020357769900725547220079163239055759179526889263144470097442470701203236867204038945068210348650103370987792835370904725467714598313830533967700475212478495612582941640113280451839627594759205552399418592982841358467664180113664755039190849743162765185294685771449935732034908995022180059682875329912447238898938402781747110456049146007301111574397734874140650666722941501999113946016471052274962622195109248114560736235879985731920433774306758579319613394456426946112557090809561677079148477234231727101213545243252848732581946450528460667760327534211056860369362753605038129330961987697359529992898759736462157077920890973067784549090230330937228049179545759329056953607381437996177832236497941289614159850730707456719941962387185147828408998589338239416383306141526156203567965960562175673269820467963259459775677584064251773472178109129640902656 := by
   unfold block
   decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1600000 in
 private theorem block_1 : block 50 2070557508474914842884170020894243369700161568015943493202562818483894409565171349830999365665956463399712763327235263227568913730658569382119285206619394484745415148109863909057890035072412361673663588661117160916936136633267201559813582384987397227147368356009072424228924417346500667536865222887534131885606610351743765940485803226818662831840663397316578204684656296761189301115656416602962665748276805127659078692256908313076885352429503998588161233892249473110881309851273243733642062873729471300216780640384736961624367437622870642479474288283620433791140516483768856195100681617069093488391035140657123204429038482250003606951831958492292054588746430282444316797394604316553656287666481686515008831731269166278264585062195556367425145894726436255592946776043056750294237201148229093379175440195217556209183832347724424525818038365948985027664910208881098944278161032630486981123 := by
   unfold block
   decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1600000 in
 private theorem block_2 : block 100 3314761592392701309528868337290426118605818134936874797863988411516751160639592872827547504067670224517818337217859642904179832889750547679049922843742171827140810826086440760629121020490257552159650072806141544075166764487156596569222978788576878050993843592013261509739507942626558823391070127494073533938607306213132273304282668733669922830907011802711072399725937773974778243734551163113034175802046340004823864168150347741407243384544339567171670592241498252686996746807956995612371251875458013110377501718064447457235535998656371077806989882875192369396728512996279110025326034289675383721300020875818451916429711857575690871651099326758475935515399280385968062460617857562701276058304511271508933345216301135502988744521880964302055436770240432062563828102491756202843457797154069042761403426003043910629023661758408190900791814101944720691456495989131917689414428224324914224643 := by
   unfold block
   decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1600000 in
 private theorem block_3 : block 150 28603206328905501867666728078787865574570250646333587661073591466540667968894569904131599325213508784886974541137188588928809960669885558202457711431403463292928662799819638704467248461551243576190946609445488587946343475239577890296635603844356719445350192764352847530247811002977530334377656764532741306074347840419153452484051659793450314792850287732680461867437738366011930373899852500905568230752112158211436901127645141088855468482781256296818011686839712282847332633461075107543965646328351367458201556548627294960331319944072578966100999305714010244057081935838677847610532078080769380446813299834854729316587003476276295637514068213897668838143944578565806120114809641502580410253835665983507818161504335761525314013362835695466602140827048551732423821564488616949448624107158609218398748903879106941356307285251085549028987528640241748986032062276343858118575090138821010046471 := by
   unfold block
   decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1600000 in
 private theorem block_4 : block 200 39402985227489700247387817013346074108514475162365313615288483108345839521785241088568524852675615690998228317259678398623705179336715585120455753330788871802399387084852909451699659670141228106735242317813050104646105633695440920888074058857238228754017062986625182382439006155145547665038104575911033441820768740782130629561551877084042385018792758645462515574828661679457333608754731142089076359352444160274464157646705012188547187851283508938370639570106516151154652166022186165243593651814369824559446520026234699819964004587911870185176049978997770973073465048355968075218999050302770757621430814706157319790408507034511049912146572913800674917045259411264653059579148198968051011621737169628726899919338136600294460917321074326230801494974844837079973715220854386994983166037948640856886696242423105977812989641414769391706820057006421703768982727866860607978917337162839917345287 := by
   unfold block
   decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1600000 in
 private theorem block_5 : block 250 25301977102326068513320098640696935549185325183267769087003917644974843845630863008660044780629983787537775031640655832516128678776900329394420734044806121334481336707652973164727084911048591002343389899676105364838227116146750557603553201514758721218305481491966087612774441157611148099376354806459950804963086737400573996260373125565032779522225372081229507319515088209083767444862338328222837362189146101765776669729992149997115360697620478268838898828766869130677870589389509570350739179142505428071327690304949449122229124631914172755416501788660853021400444055559330757151188470005222130434435976420294734379096963406326426701757520411055769623516478932694849239189079156512733849939465444031583337432246727493296165549937043759225882565875536324007937850685451096691708389851663716275989481718936937130682773780497214119403568280449420270332142854991881618264693817590142925807147 := by
   unfold block
   decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1600000 in
 private theorem block_6 : block 300 30149579614508529844144060301654445459275467126562064833040615842806418257271869434998971651458234878991087127446325494572058837052304931550436919296358836914317252198936847664758263210784107598633598331453472319964032432540849428232263561857501100596004570850207231167339139017764625510405151263250161413660531916914762214757451877791747765771909529471758868060355109631822759606970030486176792177881617537385424725787491469024704275309382970088284249791788604906243730901889546667558544870926655613203378647359173611024075880010415778271241847683271757630314449982859230349796442278568848567075697868653059640837539341125703164431841912890354137387381181309916232437291668026058086753374826362383776579691493020876916626169435496813418120546765886134510228616401608125665473304314796023801971921938343105677103441743806875581424594845060087922273164901887380892565295987737334807047759 := by
   unfold block
   decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1600000 in
 private theorem block_7 : block 350 90002722399807088026752812654487100017286810250702362421746886103692029386334775060248768655832491819026033123457887215025619900707549973414472034794833598425997314969738177263528166854492887646466869657078999084139129005411303530778259471767429751672951243939432337160261640508856003045503967079841281367485383216087029064849900669930249552426893045314631218201445748209936019108198391715390209847764006034710679101295217343775782954865568267843796241446062977470154560735811303723713439274623237693723299532409257227181841051079564333435863146653553518777726690445656898237619954348289145523726338778773404018544062169374083012279796890431544882194770376693416145633515076650869811098815638069867213972852702655239780950686389884136024465261781002741425501428995030893574043943870970251908687496793595619911009153912432042777710977921023895610398486740683301000493545701967982260610567 := by
   unfold block
   decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1600000 in
 private theorem block_8 : block 400 30149571488941420185271683041529455385463615983414637474429675949662435650307468230028899151293796629999893767475397009852708889195868582961262734389637640636079583152894693092135312855462550710936638356659990219629997170887740735305575907914777441226605578488828047503715847421286167908357865780259566696126511384503085695905850997870770306565378254371552576927562421019465015822721416834264166501336766132969978223273461071405679361265168639717590993377065174857824318527133487869800231388853122667036186855786093382977517015711983426684915316757816194066088293645696590001265677156369966321602168388758500071997153076284579202565810233763574987966636058567080803328161300005262005815332153456156854430913611351468511526650413349876571420661236310161393380709284766126690878971278089693930778946070971463528361318569610942391961183131306724424545614026497870360057263287602735966343727 := by
   unfold block
   decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1600000 in
 private theorem block_9 : block 450 33980136156803360071576005946067768710167964596003093873276352688905857826232789486271662948625030226471663848400301165138298327639046992668982818082037263843287401153134779424164944911792695847147119983256307279697371960614145080643962294261148951051398974092074798260210849652597417045671630975186979058815865810901317828072154381158794821442550236350806088072320316867832937520075818743627184686214768450768000476400973787522331711462956870541051318951828054946439378488173060814802554056575329344006816558630930010214970034467447899348850568018543289281132081177968227854215584191446426845445053516545411018840124751022592815307888475056070242706399757293212097207915874258218267097649043331447747348194579197132177216935580528747293601604737275196611218540713120280378528892647161443459560243071851022313549545455752913106732533192103067107532968218601398556660081957228033774545427 := by
   unfold block
   decide +kernel

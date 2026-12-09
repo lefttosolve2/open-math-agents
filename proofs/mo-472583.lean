@@ -1,12 +1,15 @@
 import OMAStatements.S_mo_472583
 
 import Mathlib
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 100000 in
+section
 
 
 /-!
 # A six-link cube path has length at least 11.105
 
-The statement was formalized by @jarrettbranch. The geometric reduction in the CubePathPrior namespace is due to @UlteriorAI (LeftToSolve PR 113145, Apache-2.0). The rational certificates, analytic estimate and proofs of exhaustiveness are by @NOELOO6. Marco Ripà credits DR.LL with an earlier optimality argument in OEIS A373537.
 -/
 
 /-! Rational enclosures used for the remaining cube path inequalities.
@@ -903,8 +906,6 @@ def orient (a b c d : Fin 8) : Fin 48 := let n := prefixCode a b c d; ((orientat
 
 def canonicalPrefix (a b c d : Fin 8) : Bool := let n := prefixCode a b c d; ((normalizedPrefix[n/128]?.getD #[])[n%128]?).getD false
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem orient_canonical : ∀ a b c d : Fin 8, let m := orient a b c d
   canonicalPrefix (fastVertex m a) (fastVertex m b) (fastVertex m c) (fastVertex m d)=true := by decide +kernel
 
@@ -958,7 +959,7 @@ lemma from_prefixes (cases : Array Configuration) (ids : OrderCodes) (certs : Co
 
 end Conjectures.CubePath
 
-/-! The source statement is by @jarrettbranch. The geometric reduction below is by @UlteriorAI, https://github.com/lefttosolve2/open-math-agents/pull/113145, used under its Apache-2.0 license. -/
+/-! The source statement is. The geometric reduction below is by , https://github.com/lefttosolve2/open-math-agents/pull/113145, used under its Apache-2.0 license. -/
 
 namespace Conjectures.CubePathPriorStatement
 def Claim : Prop := ∀ v : Fin 7 → EuclideanSpace ℝ (Fin 3),
@@ -977,7 +978,6 @@ We prove it here, shorten each half of the chain, and eliminate flat quadruples 
 regular tetrahedra. The two hypotheses concern ordered cube tetrahedra of volume `1/6`.
 The near-extremal rectangular configuration comes from Marco Ripà's MathOverflow 472583.
 
-Contributor: @UlteriorAI.
 -/
 namespace Conjectures.CubePathPrior
 
@@ -1106,8 +1106,6 @@ lemma product_sum {s t u : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) (hu : 0 ≤ u) (h 
   nlinarith only [h,mul_nonneg hu (sub_nonneg.mpr (h₁.trans h₂)),
     mul_nonneg (show 0 ≤ 8/3-u by linarith) (sq_nonneg (u-2/3))]
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 /-- One, two, and three consecutive links can cover at most two, three, and four corners. -/
 lemma cube_capacities :
   let Point := EuclideanSpace ℝ (Fin 3)
@@ -1324,8 +1322,6 @@ lemma cube_capacities :
 
   exact ⟨one_capacity,two_capacity,three_link_capacity⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 /-- The two remaining volume cases imply the bound for two normalized halves. -/
 lemma normalized_bound (h₁ : H1) (h₂ : H2) :
   let Point := EuclideanSpace ℝ (Fin 3)
@@ -1783,8 +1779,6 @@ lemma normalized_bound (h₁ : H1) (h₂ : H2) :
   rw [lengthEqEnergy l fl,lengthEqEnergy r fr]; linarith
 
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 theorem main : H1 → H2 → Conjectures.CubePathPriorStatement.Claim := by
   let Point := EuclideanSpace ℝ (Fin 3)
 
@@ -2783,40 +2777,22 @@ end Conjectures.CubePath
 namespace Conjectures.CubePath
 
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem canonical_origin : ∀ a b c d : Fin 8, a=0 ∨ canonicalPrefix a b c d=false := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem checkedPrefix0 : ∀ c d : Fin 8, prefixCheck charts chartCodes 0 0 c d=true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem checkedPrefix1 : ∀ c d : Fin 8, prefixCheck charts chartCodes 0 1 c d=true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem checkedPrefix2 : ∀ c d : Fin 8, prefixCheck charts chartCodes 0 2 c d=true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem checkedPrefix3 : ∀ c d : Fin 8, prefixCheck charts chartCodes 0 3 c d=true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem checkedPrefix4 : ∀ c d : Fin 8, prefixCheck charts chartCodes 0 4 c d=true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem checkedPrefix5 : ∀ c d : Fin 8, prefixCheck charts chartCodes 0 5 c d=true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem checkedPrefix6 : ∀ c d : Fin 8, prefixCheck charts chartCodes 0 6 c d=true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem checkedPrefix7 : ∀ c d : Fin 8, prefixCheck charts chartCodes 0 7 c d=true := by decide +kernel
 
 theorem checkedPrefixes : ∀ a b c d : Fin 8, prefixCheck charts chartCodes a b c d=true := by
@@ -2884,8 +2860,6 @@ private def tree135 : Trace :=
    L)) (B L (B L L))) L) L)) L) L) (B (B (B (B (B (B (B L L) L) L) L) (B L L)) L) L)) L) L) (B (B (B (B (B L L) L) L)
    L) L)) L) L) (B (B (B (B (B L L) L) L) L) L))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart135 : Certified chart135 :=
   inspect_sound chart135 tree135 .x initial (by decide +kernel)
 
@@ -2897,24 +2871,18 @@ namespace Conjectures.CubePath
 private def tree009 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart009 : Certified chart009 :=
   inspect_sound chart009 tree009 .x initial (by decide +kernel)
 
 private def tree029 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart029 : Certified chart029 :=
   inspect_sound chart029 tree029 .x initial (by decide +kernel)
 
 private def tree040 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart040 : Certified chart040 :=
   inspect_sound chart040 tree040 .x initial (by decide +kernel)
 
@@ -2922,32 +2890,24 @@ private def tree066 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L (B (B (B L L) L) L)) (B L L)) L) (B L (B (B L L) L))) (B (B L L)
    L)) L) L) (B L L)) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart066 : Certified chart066 :=
   inspect_sound chart066 tree066 .x initial (by decide +kernel)
 
 private def tree068 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart068 : Certified chart068 :=
   inspect_sound chart068 tree068 .x initial (by decide +kernel)
 
 private def tree071 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L L) L) L) L) L) L) L) L) L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart071 : Certified chart071 :=
   inspect_sound chart071 tree071 .x initial (by decide +kernel)
 
 private def tree082 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart082 : Certified chart082 :=
   inspect_sound chart082 tree082 .x initial (by decide +kernel)
 
@@ -2956,16 +2916,12 @@ private def tree098 : Trace :=
    L)) L) L)) L) L) (B (B (B (B (B L L) L) (B L L)) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L)) L) L) (B (B (B (B (B
    L L) L) L) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart098 : Certified chart098 :=
   inspect_sound chart098 tree098 .x initial (by decide +kernel)
 
 private def tree101 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart101 : Certified chart101 :=
   inspect_sound chart101 tree101 .x initial (by decide +kernel)
 
@@ -2973,24 +2929,18 @@ private def tree113 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L L) L) L) (B L L)) L) L) (B L L)) L) L) L) L) L) L) L) L) L)
    L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart113 : Certified chart113 :=
   inspect_sound chart113 tree113 .x initial (by decide +kernel)
 
 private def tree120 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart120 : Certified chart120 :=
   inspect_sound chart120 tree120 .x initial (by decide +kernel)
 
 private def tree141 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart141 : Certified chart141 :=
   inspect_sound chart141 tree141 .x initial (by decide +kernel)
 
@@ -2998,8 +2948,6 @@ private def tree153 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L (B (B (B L (B L L)) L) L)) L) L) (B (B (B (B (B (B (B L L) L) L)
    L) (B L L)) (B (B L L) L)) L)) (B L (B L L))) L) (B (B (B (B L L) L) L) L)) L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart153 : Certified chart153 :=
   inspect_sound chart153 tree153 .x initial (by decide +kernel)
 
@@ -3007,104 +2955,78 @@ private def tree155 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B L (B (B (B L (B L L)) L) L)) L) L) (B (B (B (B L L) L) L) L)) (B L L)) L) L)
    L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart155 : Certified chart155 :=
   inspect_sound chart155 tree155 .x initial (by decide +kernel)
 
 private def tree170 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart170 : Certified chart170 :=
   inspect_sound chart170 tree170 .x initial (by decide +kernel)
 
 private def tree187 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart187 : Certified chart187 :=
   inspect_sound chart187 tree187 .x initial (by decide +kernel)
 
 private def tree197 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart197 : Certified chart197 :=
   inspect_sound chart197 tree197 .x initial (by decide +kernel)
 
 private def tree208 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart208 : Certified chart208 :=
   inspect_sound chart208 tree208 .x initial (by decide +kernel)
 
 private def tree226 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart226 : Certified chart226 :=
   inspect_sound chart226 tree226 .x initial (by decide +kernel)
 
 private def tree245 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart245 : Certified chart245 :=
   inspect_sound chart245 tree245 .x initial (by decide +kernel)
 
 private def tree264 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart264 : Certified chart264 :=
   inspect_sound chart264 tree264 .x initial (by decide +kernel)
 
 private def tree275 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart275 : Certified chart275 :=
   inspect_sound chart275 tree275 .x initial (by decide +kernel)
 
 private def tree285 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart285 : Certified chart285 :=
   inspect_sound chart285 tree285 .x initial (by decide +kernel)
 
 private def tree292 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L L) L) L) L) L) L) L) L) L) L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart292 : Certified chart292 :=
   inspect_sound chart292 tree292 .x initial (by decide +kernel)
 
 private def tree306 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart306 : Certified chart306 :=
   inspect_sound chart306 tree306 .x initial (by decide +kernel)
 
 private def tree317 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart317 : Certified chart317 :=
   inspect_sound chart317 tree317 .x initial (by decide +kernel)
 
@@ -3132,8 +3054,6 @@ private def tree332 : Trace :=
    (B (B L L) L) (B L L)) L)) (B (B (B (B L L) L) L) (B L L))) L) (B (B (B (B L L) L) (B (B L L) L)) L))) L) L) (B (B
    (B (B (B (B (B L L) L) L) (B (B (B L L) L) L)) (B L L)) L) L)) L) L) (B (B (B (B L L) L) L) L)) L) L) (B L L)) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart332 : Certified chart332 :=
   inspect_sound chart332 tree332 .x initial (by decide +kernel)
 
@@ -3142,24 +3062,18 @@ private def tree333 : Trace :=
    L) L)))) (B L (B (B L L) (B L L)))) (B (B L (B (B L L) L)) L)) (B (B L (B (B L (B L L)) L)) (B (B (B (B L L) L) L)
    L))) L) (B L L)) (B (B (B (B L (B L L)) L) L) (B L L))) L) L) (B L L)) L) L) (B L L)) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart333 : Certified chart333 :=
   inspect_sound chart333 tree333 .x initial (by decide +kernel)
 
 private def tree337 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart337 : Certified chart337 :=
   inspect_sound chart337 tree337 .x initial (by decide +kernel)
 
 private def tree346 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart346 : Certified chart346 :=
   inspect_sound chart346 tree346 .x initial (by decide +kernel)
 
@@ -3168,8 +3082,6 @@ private def tree360 : Trace :=
    (B (B L L) L) (B L L))) (B L L)) (B (B (B (B (B L L) L) L) L) L)) L) L) (B (B (B (B L L) L) L) L)) L) L) L) L) L) L)
    L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart360 : Certified chart360 :=
   inspect_sound chart360 tree360 .x initial (by decide +kernel)
 
@@ -3181,24 +3093,18 @@ namespace Conjectures.CubePath
 private def tree008 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart008 : Certified chart008 :=
   inspect_sound chart008 tree008 .x initial (by decide +kernel)
 
 private def tree027 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart027 : Certified chart027 :=
   inspect_sound chart027 tree027 .x initial (by decide +kernel)
 
 private def tree039 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart039 : Certified chart039 :=
   inspect_sound chart039 tree039 .x initial (by decide +kernel)
 
@@ -3206,32 +3112,24 @@ private def tree051 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L (B (B (B L L) (B L L)) (B L L))) (B L (B L L))) (B L L)) (B (B (B
    (B L L) L) L) L)) (B (B (B (B L L) L) L) L)) L) L) (B (B (B (B L L) L) L) L)) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart051 : Certified chart051 :=
   inspect_sound chart051 tree051 .x initial (by decide +kernel)
 
 private def tree052 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L L) L) (B (B L L) L)) L) L) L) L) L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart052 : Certified chart052 :=
   inspect_sound chart052 tree052 .x initial (by decide +kernel)
 
 private def tree067 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart067 : Certified chart067 :=
   inspect_sound chart067 tree067 .x initial (by decide +kernel)
 
 private def tree081 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart081 : Certified chart081 :=
   inspect_sound chart081 tree081 .x initial (by decide +kernel)
 
@@ -3239,16 +3137,12 @@ private def tree093 : Trace :=
   (B (B (B (B (B (B (B (B (B (B L (B L L)) L) L) (B (B (B (B L L) L) L) L)) L) L) (B (B (B (B L L) L) L) L)) L) L) (B (B
    (B (B L L) L) L) L))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart093 : Certified chart093 :=
   inspect_sound chart093 tree093 .x initial (by decide +kernel)
 
 private def tree100 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart100 : Certified chart100 :=
   inspect_sound chart100 tree100 .x initial (by decide +kernel)
 
@@ -3257,8 +3151,6 @@ private def tree105 : Trace :=
    L))) L) L) (B (B (B (B (B L L) L) L) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L)) L) L) (B (B (B (B (B L L) L) L)
    L) L))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart105 : Certified chart105 :=
   inspect_sound chart105 tree105 .x initial (by decide +kernel)
 
@@ -3267,16 +3159,12 @@ private def tree109 : Trace :=
    (B L L))) L) L) (B (B (B (B L L) L) L) L)) L) L) (B (B (B (B L L) L) L) L)) L) L) (B (B (B (B L L) L) L) L)) L) L)
    (B (B (B (B L L) L) L) L))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart109 : Certified chart109 :=
   inspect_sound chart109 tree109 .x initial (by decide +kernel)
 
 private def tree119 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart119 : Certified chart119 :=
   inspect_sound chart119 tree119 .x initial (by decide +kernel)
 
@@ -3286,16 +3174,12 @@ private def tree136 : Trace :=
    (B (B L L) L)) L)) (B (B (B (B (B L L) (B L (B L L))) (B L L)) L) (B L L))) L) L) (B (B (B (B (B L L) L) L) L) L))
    L) L) (B (B (B (B (B L L) L) L) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart136 : Certified chart136 :=
   inspect_sound chart136 tree136 .x initial (by decide +kernel)
 
 private def tree139 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart139 : Certified chart139 :=
   inspect_sound chart139 tree139 .x initial (by decide +kernel)
 
@@ -3305,8 +3189,6 @@ private def tree140 : Trace :=
    L) (B L (B L L))) (B L L)) L) (B L L))) L) L) (B (B (B (B (B L L) L) L) L) L)) L) L) (B (B (B (B (B L L) L) L) L)
    L)) L) L) (B (B (B (B (B L L) L) L) L) L))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart140 : Certified chart140 :=
   inspect_sound chart140 tree140 .x initial (by decide +kernel)
 
@@ -3325,8 +3207,6 @@ private def tree145 : Trace :=
    L))))) L) (B L L)) (B (B (B (B (B L L) (B L L)) L) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L)) L) L) (B (B (B (B
    (B L L) L) L) L) L))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart145 : Certified chart145 :=
   inspect_sound chart145 tree145 .x initial (by decide +kernel)
 
@@ -3335,16 +3215,12 @@ private def tree159 : Trace :=
    L)) L) L) (B (B L (B (B L L) L)) L)) (B L (B L L))) (B (B L L) L)) (B (B L (B (B L L) L)) L))) (B L (B L L))) L) (B
    (B (B (B L (B L L)) L) L) (B (B (B (B L L) L) L) L))) L) L) (B L L)) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart159 : Certified chart159 :=
   inspect_sound chart159 tree159 .x initial (by decide +kernel)
 
 private def tree236 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B L L) L) L) L) (B L L)) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart236 : Certified chart236 :=
   inspect_sound chart236 tree236 .x initial (by decide +kernel)
 
@@ -3353,8 +3229,6 @@ private def tree250 : Trace :=
    L)) (B L L))) (B (B (B L L) L) (B L L))) L) (B (B (B (B (B (B (B L L) L) L) L) (B L L)) (B (B L L) L)) L)) (B (B L
    L) (B L L))) L) (B (B (B (B (B (B (B L L) L) L) L) L) L) L)) (B L L)) L) L) L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart250 : Certified chart250 :=
   inspect_sound chart250 tree250 .x initial (by decide +kernel)
 
@@ -3362,8 +3236,6 @@ private def tree298 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L (B L L)) (B L L)) (B (B L L) L)) L) L) (B (B (B (B (B L L) L) L)
    L) L)) L) L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart298 : Certified chart298 :=
   inspect_sound chart298 tree298 .x initial (by decide +kernel)
 
@@ -3371,16 +3243,12 @@ private def tree303 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L L) L) L) L) L) L) L) L) L) L) L) L) L) L) L) L)
    L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart303 : Certified chart303 :=
   inspect_sound chart303 tree303 .x initial (by decide +kernel)
 
 private def tree307 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B L L) L) L) L) L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart307 : Certified chart307 :=
   inspect_sound chart307 tree307 .x initial (by decide +kernel)
 
@@ -3392,8 +3260,6 @@ namespace Conjectures.CubePath
 private def tree007 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart007 : Certified chart007 :=
   inspect_sound chart007 tree007 .x initial (by decide +kernel)
 
@@ -3402,16 +3268,12 @@ private def tree013 : Trace :=
    L L) L) L) (B (B (B (B L L) L) L) L))) (B (B (B (B L L) L) (B (B L L) L)) L)) (B (B (B (B L L) L) L) L)) (B L L)) (B
    (B (B (B L L) L) L) L)) L) L) L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart013 : Certified chart013 :=
   inspect_sound chart013 tree013 .x initial (by decide +kernel)
 
 private def tree026 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart026 : Certified chart026 :=
   inspect_sound chart026 tree026 .x initial (by decide +kernel)
 
@@ -3419,24 +3281,18 @@ private def tree028 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L L) L) L) L) L) L) L) L) L) L) L) L) L) L) L) L) L) L)
    L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart028 : Certified chart028 :=
   inspect_sound chart028 tree028 .x initial (by decide +kernel)
 
 private def tree038 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart038 : Certified chart038 :=
   inspect_sound chart038 tree038 .x initial (by decide +kernel)
 
 private def tree062 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart062 : Certified chart062 :=
   inspect_sound chart062 tree062 .x initial (by decide +kernel)
 
@@ -3444,8 +3300,6 @@ private def tree063 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L L) L) L) L) L) L) L) L) L) L) L) L) L) L)
    L) L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart063 : Certified chart063 :=
   inspect_sound chart063 tree063 .x initial (by decide +kernel)
 
@@ -3460,24 +3314,18 @@ private def tree073 : Trace :=
    L) L) L) (B L L))) (B (B L L) L)) (B L L)) (B (B (B (B L L) L) L) L)) L) L) (B (B (B (B L L) L) L) L)) L) L) L) L)
    L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart073 : Certified chart073 :=
   inspect_sound chart073 tree073 .x initial (by decide +kernel)
 
 private def tree080 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart080 : Certified chart080 :=
   inspect_sound chart080 tree080 .x initial (by decide +kernel)
 
 private def tree089 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L L) L) L) L) L) L) L) L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart089 : Certified chart089 :=
   inspect_sound chart089 tree089 .x initial (by decide +kernel)
 
@@ -3486,32 +3334,24 @@ private def tree094 : Trace :=
    (B L L)) (B (B L L) L)) L) (B L L)) (B (B (B (B L L) L) L) L)) L) L) (B (B (B (B L L) L) L) L)) L) L) (B (B (B (B (B
    L L) L) L) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart094 : Certified chart094 :=
   inspect_sound chart094 tree094 .x initial (by decide +kernel)
 
 private def tree099 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart099 : Certified chart099 :=
   inspect_sound chart099 tree099 .x initial (by decide +kernel)
 
 private def tree117 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart117 : Certified chart117 :=
   inspect_sound chart117 tree117 .x initial (by decide +kernel)
 
 private def tree129 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart129 : Certified chart129 :=
   inspect_sound chart129 tree129 .x initial (by decide +kernel)
 
@@ -3521,8 +3361,6 @@ private def tree134 : Trace :=
    L L) (B L L)) (B L L)) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L)) L) L) (B
    (B (B (B (B L L) L) L) L) L))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart134 : Certified chart134 :=
   inspect_sound chart134 tree134 .x initial (by decide +kernel)
 
@@ -3533,8 +3371,6 @@ private def tree150 : Trace :=
    (B (B (B L L) (B L (B (B L L) L))) L) L) (B L L))) L) L) (B (B (B (B (B L L) L) L) L) L)) L) L) (B (B (B (B (B L L)
    L) L) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart150 : Certified chart150 :=
   inspect_sound chart150 tree150 .x initial (by decide +kernel)
 
@@ -3543,56 +3379,42 @@ private def tree158 : Trace :=
    L) L)) (B (B L (B (B L L) L)) L))) (B L (B L L))) L) (B (B (B (B L L) L) L) (B (B (B L L) L) L))) (B L L)) L) L) L)
    L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart158 : Certified chart158 :=
   inspect_sound chart158 tree158 .x initial (by decide +kernel)
 
 private def tree169 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart169 : Certified chart169 :=
   inspect_sound chart169 tree169 .x initial (by decide +kernel)
 
 private def tree186 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart186 : Certified chart186 :=
   inspect_sound chart186 tree186 .x initial (by decide +kernel)
 
 private def tree196 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart196 : Certified chart196 :=
   inspect_sound chart196 tree196 .x initial (by decide +kernel)
 
 private def tree207 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart207 : Certified chart207 :=
   inspect_sound chart207 tree207 .x initial (by decide +kernel)
 
 private def tree225 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart225 : Certified chart225 :=
   inspect_sound chart225 tree225 .x initial (by decide +kernel)
 
 private def tree235 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart235 : Certified chart235 :=
   inspect_sound chart235 tree235 .x initial (by decide +kernel)
 
@@ -3601,8 +3423,6 @@ private def tree248 : Trace :=
    (B (B L L) (B L L)) L) (B L (B L L)))) (B L L)) (B L L)) (B (B (B (B L L) L) L) L)) (B L L)) L) (B L L)) L) L) L) L)
    L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart248 : Certified chart248 :=
   inspect_sound chart248 tree248 .x initial (by decide +kernel)
 
@@ -3610,8 +3430,6 @@ private def tree252 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L (B L (B (B L L) L))) L) L) (B (B (B (B L L) (B L L)) L) L)) (B L
    L)) L) (B (B (B (B L L) L) L) L)) L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart252 : Certified chart252 :=
   inspect_sound chart252 tree252 .x initial (by decide +kernel)
 
@@ -3619,56 +3437,42 @@ private def tree254 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L (B L (B (B L L) L))) (B L (B L L))) (B (B (B (B L L) L) L) L)) (B
    (B (B (B L L) L) L) L)) (B L L)) L) L) L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart254 : Certified chart254 :=
   inspect_sound chart254 tree254 .x initial (by decide +kernel)
 
 private def tree263 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart263 : Certified chart263 :=
   inspect_sound chart263 tree263 .x initial (by decide +kernel)
 
 private def tree274 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart274 : Certified chart274 :=
   inspect_sound chart274 tree274 .x initial (by decide +kernel)
 
 private def tree284 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart284 : Certified chart284 :=
   inspect_sound chart284 tree284 .x initial (by decide +kernel)
 
 private def tree290 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L L) L) L) L) L) (B L L)) L) L) L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart290 : Certified chart290 :=
   inspect_sound chart290 tree290 .x initial (by decide +kernel)
 
 private def tree299 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart299 : Certified chart299 :=
   inspect_sound chart299 tree299 .x initial (by decide +kernel)
 
 private def tree316 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart316 : Certified chart316 :=
   inspect_sound chart316 tree316 .x initial (by decide +kernel)
 
@@ -3678,32 +3482,24 @@ private def tree330 : Trace :=
    L)))) (B L (B (B (B L L) L) (B (B L L) L)))) (B (B (B (B L (B L L)) L) L) (B L L))) (B (B L (B (B L L) L)) L)) (B L
    (B (B (B L L) L) L))) L) L) (B L L)) L) L) (B L L)) L) L) (B L L)) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart330 : Certified chart330 :=
   inspect_sound chart330 tree330 .x initial (by decide +kernel)
 
 private def tree336 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart336 : Certified chart336 :=
   inspect_sound chart336 tree336 .x initial (by decide +kernel)
 
 private def tree345 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart345 : Certified chart345 :=
   inspect_sound chart345 tree345 .x initial (by decide +kernel)
 
 private def tree361 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart361 : Certified chart361 :=
   inspect_sound chart361 tree361 .x initial (by decide +kernel)
 
@@ -3715,8 +3511,6 @@ namespace Conjectures.CubePath
 private def tree006 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart006 : Certified chart006 :=
   inspect_sound chart006 tree006 .x initial (by decide +kernel)
 
@@ -3724,24 +3518,18 @@ private def tree019 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L (B (B (B L L) L) L)) L) L) (B (B (B (B L L) L) L) L)) L) L) L) L) L)
    L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart019 : Certified chart019 :=
   inspect_sound chart019 tree019 .x initial (by decide +kernel)
 
 private def tree025 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart025 : Certified chart025 :=
   inspect_sound chart025 tree025 .x initial (by decide +kernel)
 
 private def tree037 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart037 : Certified chart037 :=
   inspect_sound chart037 tree037 .x initial (by decide +kernel)
 
@@ -3751,40 +3539,30 @@ private def tree047 : Trace :=
    (B (B (B L L) L) (B (B L L) L)) L)) (B (B (B (B (B L L) (B L L)) (B L L)) L) (B L L))) L) (B (B (B (B L L) L) L) L))
    (B (B (B (B L L) L) L) L)) L) L) L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart047 : Certified chart047 :=
   inspect_sound chart047 tree047 .x initial (by decide +kernel)
 
 private def tree058 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart058 : Certified chart058 :=
   inspect_sound chart058 tree058 .x initial (by decide +kernel)
 
 private def tree065 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L L) L) L) L) L) L) L) L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart065 : Certified chart065 :=
   inspect_sound chart065 tree065 .x initial (by decide +kernel)
 
 private def tree079 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart079 : Certified chart079 :=
   inspect_sound chart079 tree079 .x initial (by decide +kernel)
 
 private def tree092 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart092 : Certified chart092 :=
   inspect_sound chart092 tree092 .x initial (by decide +kernel)
 
@@ -3793,8 +3571,6 @@ private def tree095 : Trace :=
    L))) L) L) (B (B (B (B (B L L) L) L) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L)) L) L) (B (B (B (B (B L L) L) L)
    L) L))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart095 : Certified chart095 :=
   inspect_sound chart095 tree095 .x initial (by decide +kernel)
 
@@ -3803,32 +3579,24 @@ private def tree111 : Trace :=
    (B (B (B (B (B L L) (B L L)) L) L) (B (B L L) L))) L) L) (B (B (B (B (B L L) (B L L)) L) L) (B L L))) L) L) (B (B (B
    (B (B L L) L) L) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart111 : Certified chart111 :=
   inspect_sound chart111 tree111 .x initial (by decide +kernel)
 
 private def tree116 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart116 : Certified chart116 :=
   inspect_sound chart116 tree116 .x initial (by decide +kernel)
 
 private def tree128 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart128 : Certified chart128 :=
   inspect_sound chart128 tree128 .x initial (by decide +kernel)
 
 private def tree166 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart166 : Certified chart166 :=
   inspect_sound chart166 tree166 .x initial (by decide +kernel)
 
@@ -3836,48 +3604,36 @@ private def tree179 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L (B L L)) (B L (B L L))) L) (B (B (B (B L L) L) (B (B L L)
    L)) L)) (B (B (B (B L L) L) L) L)) L) (B (B (B (B L L) L) L) L)) L) L) L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart179 : Certified chart179 :=
   inspect_sound chart179 tree179 .x initial (by decide +kernel)
 
 private def tree182 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart182 : Certified chart182 :=
   inspect_sound chart182 tree182 .x initial (by decide +kernel)
 
 private def tree195 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart195 : Certified chart195 :=
   inspect_sound chart195 tree195 .x initial (by decide +kernel)
 
 private def tree206 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart206 : Certified chart206 :=
   inspect_sound chart206 tree206 .x initial (by decide +kernel)
 
 private def tree224 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart224 : Certified chart224 :=
   inspect_sound chart224 tree224 .x initial (by decide +kernel)
 
 private def tree234 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart234 : Certified chart234 :=
   inspect_sound chart234 tree234 .x initial (by decide +kernel)
 
@@ -3886,8 +3642,6 @@ private def tree243 : Trace :=
    L (B L (B L L))) (B L (B L L))) (B L L)) (B (B (B (B L L) L) L) L))) (B (B L (B L L)) (B L L))) (B (B (B (B L L) L)
    L) L)) (B (B (B (B L L) L) L) L)) (B L L)) L) L) L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart243 : Certified chart243 :=
   inspect_sound chart243 tree243 .x initial (by decide +kernel)
 
@@ -3896,8 +3650,6 @@ private def tree244 : Trace :=
    (B (B (B (B (B L L) L) L) L) L) (B L (B L L)))) (B (B (B (B L L) L) (B (B L L) L)) L)) (B L (B L L))) (B L L)) L) (B
    L L)) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart244 : Certified chart244 :=
   inspect_sound chart244 tree244 .x initial (by decide +kernel)
 
@@ -3905,8 +3657,6 @@ private def tree249 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L L) L) L) L) L) (B L L)) L) L) (B L L)) L) L) (B L L)) L)
    L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart249 : Certified chart249 :=
   inspect_sound chart249 tree249 .x initial (by decide +kernel)
 
@@ -3914,64 +3664,48 @@ private def tree255 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B L (B (B (B L L) L) (B (B (B L L) L) L))) (B L L)) (B (B L (B (B (B L L) L)
    L)) (B L L))) L) L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart255 : Certified chart255 :=
   inspect_sound chart255 tree255 .x initial (by decide +kernel)
 
 private def tree262 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart262 : Certified chart262 :=
   inspect_sound chart262 tree262 .x initial (by decide +kernel)
 
 private def tree267 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L (B L L)) L) (B L L)) L) L) L) L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart267 : Certified chart267 :=
   inspect_sound chart267 tree267 .x initial (by decide +kernel)
 
 private def tree273 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart273 : Certified chart273 :=
   inspect_sound chart273 tree273 .x initial (by decide +kernel)
 
 private def tree283 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart283 : Certified chart283 :=
   inspect_sound chart283 tree283 .x initial (by decide +kernel)
 
 private def tree294 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart294 : Certified chart294 :=
   inspect_sound chart294 tree294 .x initial (by decide +kernel)
 
 private def tree315 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart315 : Certified chart315 :=
   inspect_sound chart315 tree315 .x initial (by decide +kernel)
 
 private def tree325 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart325 : Certified chart325 :=
   inspect_sound chart325 tree325 .x initial (by decide +kernel)
 
@@ -3981,8 +3715,6 @@ private def tree331 : Trace :=
    (B (B L (B L L)) L) (B (B L L) L)))) (B (B (B (B L (B L L)) L) L) (B L L))) (B (B (B (B L L) L) (B (B L L) L)) L))
    (B L (B (B (B L L) L) L))) L) (B L L)) (B L L)) L) L) (B L L)) L) L) (B L L)) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart331 : Certified chart331 :=
   inspect_sound chart331 tree331 .x initial (by decide +kernel)
 
@@ -3993,24 +3725,18 @@ private def tree334 : Trace :=
    L) L))) L) (B (B (B (B (B L L) L) L) L) (B L L))) (B (B (B (B L L) L) L) L))) L) (B L L)) (B (B (B (B (B L L) (B L
    L)) L) L) (B L L))) L) L) (B L L)) L) L) (B L L)) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart334 : Certified chart334 :=
   inspect_sound chart334 tree334 .x initial (by decide +kernel)
 
 private def tree344 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart344 : Certified chart344 :=
   inspect_sound chart344 tree344 .x initial (by decide +kernel)
 
 private def tree353 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart353 : Certified chart353 :=
   inspect_sound chart353 tree353 .x initial (by decide +kernel)
 
@@ -4024,8 +3750,6 @@ private def tree354 : Trace :=
    (B (B (B L L) L) (B L L)) L)))) L) (B (B (B (B L (B L (B (B L L) L))) L) L) (B (B (B L L) L) (B L L)))) L) L) (B (B
    (B (B L L) L) L) L)) L) L) (B L L)) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart354 : Certified chart354 :=
   inspect_sound chart354 tree354 .x initial (by decide +kernel)
 
@@ -4037,32 +3761,24 @@ namespace Conjectures.CubePath
 private def tree000 : Trace :=
   (B (B (B (B (B (B (B (B (B (B L L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart000 : Certified chart000 :=
   inspect_sound chart000 tree000 .x initial (by decide +kernel)
 
 private def tree001 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart001 : Certified chart001 :=
   inspect_sound chart001 tree001 .x initial (by decide +kernel)
 
 private def tree024 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart024 : Certified chart024 :=
   inspect_sound chart024 tree024 .x initial (by decide +kernel)
 
 private def tree036 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart036 : Certified chart036 :=
   inspect_sound chart036 tree036 .x initial (by decide +kernel)
 
@@ -4071,16 +3787,12 @@ private def tree049 : Trace :=
    (B L L))) L) (B (B (B (B L (B L L)) L) (B (B L L) L)) (B (B L L) L))) (B (B (B (B L L) L) L) (B L L))) (B L L)) (B
    (B (B (B L L) L) L) L)) (B (B (B (B L L) L) L) L)) L) (B L L)) (B (B (B (B L L) L) L) L)) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart049 : Certified chart049 :=
   inspect_sound chart049 tree049 .x initial (by decide +kernel)
 
 private def tree056 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart056 : Certified chart056 :=
   inspect_sound chart056 tree056 .x initial (by decide +kernel)
 
@@ -4088,48 +3800,36 @@ private def tree064 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L (B (B (B L L) L) L)) (B L (B L L))) L) (B (B (B (B L (B (B L L)
    L)) L) L) (B (B L L) L))) (B (B (B (B L L) L) L) L)) L) L) (B (B L L) L)) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart064 : Certified chart064 :=
   inspect_sound chart064 tree064 .x initial (by decide +kernel)
 
 private def tree078 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart078 : Certified chart078 :=
   inspect_sound chart078 tree078 .x initial (by decide +kernel)
 
 private def tree087 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L (B L L)) (B L L)) L) L) L) L) L) L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart087 : Certified chart087 :=
   inspect_sound chart087 tree087 .x initial (by decide +kernel)
 
 private def tree091 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart091 : Certified chart091 :=
   inspect_sound chart091 tree091 .x initial (by decide +kernel)
 
 private def tree115 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart115 : Certified chart115 :=
   inspect_sound chart115 tree115 .x initial (by decide +kernel)
 
 private def tree127 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart127 : Certified chart127 :=
   inspect_sound chart127 tree127 .x initial (by decide +kernel)
 
@@ -4139,8 +3839,6 @@ private def tree131 : Trace :=
    (B (B L L) L)) L)) (B (B (B (B (B L L) (B L L)) (B L L)) L) (B (B (B L L) L) L))) L) L) (B (B (B (B (B L L) (B L L))
    L) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart131 : Certified chart131 :=
   inspect_sound chart131 tree131 .x initial (by decide +kernel)
 
@@ -4151,16 +3849,12 @@ private def tree146 : Trace :=
    L) (B (B L L) (B L L)))) (B L (B L (B (B L L) L)))) L) L)) L) L) (B (B (B (B (B L L) L) (B L L)) L) L)) L) L) (B (B
    (B (B (B L L) L) L) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart146 : Certified chart146 :=
   inspect_sound chart146 tree146 .x initial (by decide +kernel)
 
 private def tree165 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart165 : Certified chart165 :=
   inspect_sound chart165 tree165 .x initial (by decide +kernel)
 
@@ -4168,16 +3862,12 @@ private def tree178 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L L) (B (B (B L L) (B L L)) L)) (B (B L L) L)) L) (B (B (B (B L L)
    L) L) L)) L) L) L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart178 : Certified chart178 :=
   inspect_sound chart178 tree178 .x initial (by decide +kernel)
 
 private def tree180 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart180 : Certified chart180 :=
   inspect_sound chart180 tree180 .x initial (by decide +kernel)
 
@@ -4185,8 +3875,6 @@ private def tree183 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L L) (B L L)) L) L) (B (B (B (B L L) L) L) L)) L) L) (B L L)) L) L)
    L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart183 : Certified chart183 :=
   inspect_sound chart183 tree183 .x initial (by decide +kernel)
 
@@ -4196,24 +3884,18 @@ private def tree185 : Trace :=
    L) L) L) L))) L) (B (B (B (B L L) (B L L)) (B (B L L) L)) L)) (B (B (B L L) L) L)) L) (B (B (B (B L L) L) L) L)) L)
    L) (B (B (B (B L L) L) L) L)) L) L) L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart185 : Certified chart185 :=
   inspect_sound chart185 tree185 .x initial (by decide +kernel)
 
 private def tree194 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart194 : Certified chart194 :=
   inspect_sound chart194 tree194 .x initial (by decide +kernel)
 
 private def tree205 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart205 : Certified chart205 :=
   inspect_sound chart205 tree205 .x initial (by decide +kernel)
 
@@ -4222,16 +3904,12 @@ private def tree223 : Trace :=
    L)) L) L) (B (B (B (B (B L L) L) (B L L)) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L)) L) L) (B (B (B (B (B L L) L)
    L) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart223 : Certified chart223 :=
   inspect_sound chart223 tree223 .x initial (by decide +kernel)
 
 private def tree300 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L L) L) L) L) L) L) L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart300 : Certified chart300 :=
   inspect_sound chart300 tree300 .x initial (by decide +kernel)
 
@@ -4245,8 +3923,6 @@ private def tree329 : Trace :=
    (B L L) L) (B L L)) L))) L) L) (B (B (B (B (B L (B (B L L) L)) (B L L)) L) L) L)) L) L) (B (B (B (B L L) L) L) L))
    L) L) (B L L)) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart329 : Certified chart329 :=
   inspect_sound chart329 tree329 .x initial (by decide +kernel)
 
@@ -4254,8 +3930,6 @@ private def tree357 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L (B L L)) (B L L)) (B L L)) L) L) (B (B L L) L)) L) L) L) L) L) L)
    L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart357 : Certified chart357 :=
   inspect_sound chart357 tree357 .x initial (by decide +kernel)
 
@@ -4264,8 +3938,6 @@ private def tree358 : Trace :=
    (B L L) (B L L)) (B (B (B L (B L L)) L) (B (B L L) L))) (B L L))) (B L L)) L) (B (B (B (B (B (B (B L L) L) (B (B L
    L) L)) L) (B (B L L) L)) L) L)) L) L) L) L) L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart358 : Certified chart358 :=
   inspect_sound chart358 tree358 .x initial (by decide +kernel)
 
@@ -4273,8 +3945,6 @@ private def tree364 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L L) L) (B (B (B (B L L) L) L) (B (B L L) L))) (B L L)) (B (B L (B (B L
    L) L)) (B L L))) L) L) (B (B (B (B L (B L L)) L) L) L)) L) L) (B (B (B (B L L) L) L) L)) L) L) (B L L)) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart364 : Certified chart364 :=
   inspect_sound chart364 tree364 .x initial (by decide +kernel)
 
@@ -4287,40 +3957,30 @@ private def tree016 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L (B L L)) (B L (B L L))) L) (B (B (B (B L L) L) (B (B L L)
    L)) L)) (B (B (B (B L (B L L)) L) L) (B L L))) L) (B (B (B (B L L) L) L) L)) L) L) L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart016 : Certified chart016 :=
   inspect_sound chart016 tree016 .x initial (by decide +kernel)
 
 private def tree018 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L L) L) L) L) L) L) L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart018 : Certified chart018 :=
   inspect_sound chart018 tree018 .x initial (by decide +kernel)
 
 private def tree022 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart022 : Certified chart022 :=
   inspect_sound chart022 tree022 .x initial (by decide +kernel)
 
 private def tree035 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart035 : Certified chart035 :=
   inspect_sound chart035 tree035 .x initial (by decide +kernel)
 
 private def tree046 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart046 : Certified chart046 :=
   inspect_sound chart046 tree046 .x initial (by decide +kernel)
 
@@ -4329,8 +3989,6 @@ private def tree054 : Trace :=
    L))) (B (B (B L (B L L)) (B L L)) (B L L))) (B (B L L) L)) (B (B (B (B L L) L) L) L)) (B (B (B (B L L) L) L) L)) L)
    L) L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart054 : Certified chart054 :=
   inspect_sound chart054 tree054 .x initial (by decide +kernel)
 
@@ -4340,32 +3998,24 @@ private def tree059 : Trace :=
    L) (B L L)) L) L))) (B (B (B (B L L) L) (B (B L L) L)) L)) (B (B L (B (B (B L L) L) (B L L))) (B L L))) L) (B (B L
    L) L)) (B (B L L) L)) L) L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart059 : Certified chart059 :=
   inspect_sound chart059 tree059 .x initial (by decide +kernel)
 
 private def tree076 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart076 : Certified chart076 :=
   inspect_sound chart076 tree076 .x initial (by decide +kernel)
 
 private def tree077 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L L) L) L) L) L) (B L L)) L) L) L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart077 : Certified chart077 :=
   inspect_sound chart077 tree077 .x initial (by decide +kernel)
 
 private def tree090 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart090 : Certified chart090 :=
   inspect_sound chart090 tree090 .x initial (by decide +kernel)
 
@@ -4374,32 +4024,24 @@ private def tree097 : Trace :=
    L)) (B L L)) L) (B (B L (B L L)) L))) L) L) (B (B (B (B (B L L) (B L L)) (B L L)) L) (B L L))) L) L) (B (B (B (B (B
    L L) L) L) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart097 : Certified chart097 :=
   inspect_sound chart097 tree097 .x initial (by decide +kernel)
 
 private def tree114 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart114 : Certified chart114 :=
   inspect_sound chart114 tree114 .x initial (by decide +kernel)
 
 private def tree126 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart126 : Certified chart126 :=
   inspect_sound chart126 tree126 .x initial (by decide +kernel)
 
 private def tree164 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart164 : Certified chart164 :=
   inspect_sound chart164 tree164 .x initial (by decide +kernel)
 
@@ -4407,32 +4049,24 @@ private def tree168 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B L (B (B (B L L) L) L)) L) L) (B (B (B (B L L) L) L) (B (B L L) L))) (B L L))
    L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart168 : Certified chart168 :=
   inspect_sound chart168 tree168 .x initial (by decide +kernel)
 
 private def tree177 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart177 : Certified chart177 :=
   inspect_sound chart177 tree177 .x initial (by decide +kernel)
 
 private def tree193 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart193 : Certified chart193 :=
   inspect_sound chart193 tree193 .x initial (by decide +kernel)
 
 private def tree204 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart204 : Certified chart204 :=
   inspect_sound chart204 tree204 .x initial (by decide +kernel)
 
@@ -4440,32 +4074,24 @@ private def tree215 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B L (B (B (B L (B L L)) L) L)) L) L) (B (B (B (B (B L L) (B L L)) (B L L)) L) L))
    L) L) (B (B (B (B (B L L) L) L) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart215 : Certified chart215 :=
   inspect_sound chart215 tree215 .x initial (by decide +kernel)
 
 private def tree216 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart216 : Certified chart216 :=
   inspect_sound chart216 tree216 .x initial (by decide +kernel)
 
 private def tree233 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart233 : Certified chart233 :=
   inspect_sound chart233 tree233 .x initial (by decide +kernel)
 
 private def tree260 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart260 : Certified chart260 :=
   inspect_sound chart260 tree260 .x initial (by decide +kernel)
 
@@ -4476,32 +4102,24 @@ private def tree261 : Trace :=
    L) (B L L))) (B (B (B L L) L) L)) (B (B (B (B L L) L) L) L)) (B (B (B (B L L) L) L) L)) L) (B (B (B (B L L) L) L)
    L)) (B L L)) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart261 : Certified chart261 :=
   inspect_sound chart261 tree261 .x initial (by decide +kernel)
 
 private def tree272 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart272 : Certified chart272 :=
   inspect_sound chart272 tree272 .x initial (by decide +kernel)
 
 private def tree282 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart282 : Certified chart282 :=
   inspect_sound chart282 tree282 .x initial (by decide +kernel)
 
 private def tree293 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart293 : Certified chart293 :=
   inspect_sound chart293 tree293 .x initial (by decide +kernel)
 
@@ -4509,24 +4127,18 @@ private def tree302 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L L) L) L) L) L) L) L) L) L) L) L) L) L) L) L) L) L)
    L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart302 : Certified chart302 :=
   inspect_sound chart302 tree302 .x initial (by decide +kernel)
 
 private def tree314 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart314 : Certified chart314 :=
   inspect_sound chart314 tree314 .x initial (by decide +kernel)
 
 private def tree323 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart323 : Certified chart323 :=
   inspect_sound chart323 tree323 .x initial (by decide +kernel)
 
@@ -4534,8 +4146,6 @@ private def tree324 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L L) L) L) (B (B (B L L) L) L)) L) L) (B (B L L) L)) L) L) (B
    L L)) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart324 : Certified chart324 :=
   inspect_sound chart324 tree324 .x initial (by decide +kernel)
 
@@ -4544,8 +4154,6 @@ private def tree326 : Trace :=
    L (B L L))) (B (B (B (B L L) L) (B (B L L) L)) L)) (B (B L L) (B (B (B (B L L) L) (B L L)) L))) L) (B L L)) (B (B (B
    (B L (B L L)) L) L) (B L L))) L) L) (B (B (B (B L L) L) L) L)) L) L) (B L L)) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart326 : Certified chart326 :=
   inspect_sound chart326 tree326 .x initial (by decide +kernel)
 
@@ -4556,8 +4164,6 @@ private def tree327 : Trace :=
    L)) (B (B (B (B (B (B (B L (B L L)) (B L L)) (B (B L L) L)) (B (B (B L L) L) L)) (B (B L L) (B L L))) L) (B (B (B (B
    L L) L) (B L L)) L))) L) L) (B (B (B (B (B L L) (B L L)) L) L) L)) L) L) (B L L)) L) L) (B L L)) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart327 : Certified chart327 :=
   inspect_sound chart327 tree327 .x initial (by decide +kernel)
 
@@ -4570,32 +4176,24 @@ private def tree335 : Trace :=
    L (B L L))) L)) L)) (B L (B (B (B L L) L) (B (B L L) L)))) (B L (B L L))) (B (B L (B (B L L) L)) L)) (B L (B (B (B L
    L) L) L))) L) L) (B L (B L L))) L) L) (B L L)) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart335 : Certified chart335 :=
   inspect_sound chart335 tree335 .x initial (by decide +kernel)
 
 private def tree343 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart343 : Certified chart343 :=
   inspect_sound chart343 tree343 .x initial (by decide +kernel)
 
 private def tree352 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart352 : Certified chart352 :=
   inspect_sound chart352 tree352 .x initial (by decide +kernel)
 
 private def tree367 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart367 : Certified chart367 :=
   inspect_sound chart367 tree367 .x initial (by decide +kernel)
 
@@ -4607,16 +4205,12 @@ namespace Conjectures.CubePath
 private def tree014 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B L (B (B (B L L) L) L)) L) L) L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart014 : Certified chart014 :=
   inspect_sound chart014 tree014 .x initial (by decide +kernel)
 
 private def tree020 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart020 : Certified chart020 :=
   inspect_sound chart020 tree020 .x initial (by decide +kernel)
 
@@ -4624,24 +4218,18 @@ private def tree021 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L (B (B (B L L) L) L)) (B L L)) L) (B (B (B (B L L) L) L) L)) L) L) L)
    L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart021 : Certified chart021 :=
   inspect_sound chart021 tree021 .x initial (by decide +kernel)
 
 private def tree034 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart034 : Certified chart034 :=
   inspect_sound chart034 tree034 .x initial (by decide +kernel)
 
 private def tree045 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart045 : Certified chart045 :=
   inspect_sound chart045 tree045 .x initial (by decide +kernel)
 
@@ -4649,40 +4237,30 @@ private def tree048 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L (B (B (B L L) L) L)) (B (B (B L L) L) (B L L))) L) (B L L)) (B (B
    (B (B L L) L) L) L)) L) L) L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart048 : Certified chart048 :=
   inspect_sound chart048 tree048 .x initial (by decide +kernel)
 
 private def tree075 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart075 : Certified chart075 :=
   inspect_sound chart075 tree075 .x initial (by decide +kernel)
 
 private def tree088 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart088 : Certified chart088 :=
   inspect_sound chart088 tree088 .x initial (by decide +kernel)
 
 private def tree108 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart108 : Certified chart108 :=
   inspect_sound chart108 tree108 .x initial (by decide +kernel)
 
 private def tree125 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart125 : Certified chart125 :=
   inspect_sound chart125 tree125 .x initial (by decide +kernel)
 
@@ -4695,8 +4273,6 @@ private def tree130 : Trace :=
    (B L L) L)) L))) L) (B (B (B (B L L) L) L) L)) (B (B (B (B (B L L) (B L L)) L) L) (B L L))) L) L) (B (B (B (B (B L
    L) L) L) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart130 : Certified chart130 :=
   inspect_sound chart130 tree130 .x initial (by decide +kernel)
 
@@ -4707,8 +4283,6 @@ private def tree144 : Trace :=
    (B (B (B (B (B (B (B L L) L) (B (B L L) L)) L) (B L L)) (B (B L L) (B L L))) L)) (B L L)) L) (B (B (B (B (B L L) L)
    (B L L)) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart144 : Certified chart144 :=
   inspect_sound chart144 tree144 .x initial (by decide +kernel)
 
@@ -4718,8 +4292,6 @@ private def tree148 : Trace :=
    (B (B (B (B L L) (B L (B L L))) (B L L)) L) (B L L))) L) L) (B (B (B (B (B L L) L) L) L) L)) L) L) (B (B (B (B (B L
    L) L) L) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart148 : Certified chart148 :=
   inspect_sound chart148 tree148 .x initial (by decide +kernel)
 
@@ -4728,8 +4300,6 @@ private def tree154 : Trace :=
    L) L) (B L L)) (B L L))) (B L (B L L))) (B (B L L) (B L L))) L) (B (B (B (B L (B L L)) L) L) L)) (B (B L L) (B L
    L))) L) (B (B (B (B L L) L) (B (B L L) L)) L)) (B (B L L) (B L L))) L) (B L L)) (B L L)) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart154 : Certified chart154 :=
   inspect_sound chart154 tree154 .x initial (by decide +kernel)
 
@@ -4740,48 +4310,36 @@ private def tree156 : Trace :=
    (B (B (B (B (B (B L L) L) (B (B L L) L)) L) L) (B (B L L) L)) L)) (B (B (B (B L (B L L)) L) L) (B (B (B L L) L) L)))
    L) L) (B L L)) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart156 : Certified chart156 :=
   inspect_sound chart156 tree156 .x initial (by decide +kernel)
 
 private def tree163 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart163 : Certified chart163 :=
   inspect_sound chart163 tree163 .x initial (by decide +kernel)
 
 private def tree175 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart175 : Certified chart175 :=
   inspect_sound chart175 tree175 .x initial (by decide +kernel)
 
 private def tree192 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart192 : Certified chart192 :=
   inspect_sound chart192 tree192 .x initial (by decide +kernel)
 
 private def tree203 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart203 : Certified chart203 :=
   inspect_sound chart203 tree203 .x initial (by decide +kernel)
 
 private def tree214 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart214 : Certified chart214 :=
   inspect_sound chart214 tree214 .x initial (by decide +kernel)
 
@@ -4790,16 +4348,12 @@ private def tree222 : Trace :=
    L)) L) L) (B (B (B (B (B L L) L) (B L L)) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L)) L) L) (B (B (B (B (B L L) L)
    L) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart222 : Certified chart222 :=
   inspect_sound chart222 tree222 .x initial (by decide +kernel)
 
 private def tree232 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart232 : Certified chart232 :=
   inspect_sound chart232 tree232 .x initial (by decide +kernel)
 
@@ -4807,40 +4361,30 @@ private def tree242 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L (B (B L (B L (B L L))) L)) (B (B (B (B L L) L) (B L L)) (B L L)))
    (B L L)) (B (B (B (B (B (B L L) L) L) L) L) L)) (B (B (B (B L L) L) L) L)) L) L) L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart242 : Certified chart242 :=
   inspect_sound chart242 tree242 .x initial (by decide +kernel)
 
 private def tree259 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart259 : Certified chart259 :=
   inspect_sound chart259 tree259 .x initial (by decide +kernel)
 
 private def tree271 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart271 : Certified chart271 :=
   inspect_sound chart271 tree271 .x initial (by decide +kernel)
 
 private def tree281 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart281 : Certified chart281 :=
   inspect_sound chart281 tree281 .x initial (by decide +kernel)
 
 private def tree291 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart291 : Certified chart291 :=
   inspect_sound chart291 tree291 .x initial (by decide +kernel)
 
@@ -4849,8 +4393,6 @@ private def tree295 : Trace :=
    L)) L)) (B (B (B (B L (B L L)) (B L L)) (B (B (B L L) L) L)) (B L L))) (B L L)) (B L L)) (B (B (B (B (B (B (B L L)
    L) L) L) (B L L)) L) L)) L) L) (B (B (B (B L L) L) L) L)) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart295 : Certified chart295 :=
   inspect_sound chart295 tree295 .x initial (by decide +kernel)
 
@@ -4858,8 +4400,6 @@ private def tree301 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L L) (B L L)) (B (B L (B L L)) (B L L))) L) (B L L)) (B (B
    (B (B (B L L) L) (B (B L L) L)) L) L)) L) L) L) L) L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart301 : Certified chart301 :=
   inspect_sound chart301 tree301 .x initial (by decide +kernel)
 
@@ -4867,40 +4407,30 @@ private def tree305 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L L) (B L L)) (B (B L L) L)) L) L) L) L) L) L) L) L) L) L) L) L) L)
    L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart305 : Certified chart305 :=
   inspect_sound chart305 tree305 .x initial (by decide +kernel)
 
 private def tree313 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart313 : Certified chart313 :=
   inspect_sound chart313 tree313 .x initial (by decide +kernel)
 
 private def tree322 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart322 : Certified chart322 :=
   inspect_sound chart322 tree322 .x initial (by decide +kernel)
 
 private def tree342 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart342 : Certified chart342 :=
   inspect_sound chart342 tree342 .x initial (by decide +kernel)
 
 private def tree351 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart351 : Certified chart351 :=
   inspect_sound chart351 tree351 .x initial (by decide +kernel)
 
@@ -4908,16 +4438,12 @@ private def tree359 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L (B L L)) L) (B L L)) L) L) (B (B L L) L)) L) L) L) L) L) L) L) L)
    L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart359 : Certified chart359 :=
   inspect_sound chart359 tree359 .x initial (by decide +kernel)
 
 private def tree366 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart366 : Certified chart366 :=
   inspect_sound chart366 tree366 .x initial (by decide +kernel)
 
@@ -4929,48 +4455,36 @@ namespace Conjectures.CubePath
 private def tree012 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B L (B (B (B L L) L) L)) L) L) L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart012 : Certified chart012 :=
   inspect_sound chart012 tree012 .x initial (by decide +kernel)
 
 private def tree017 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart017 : Certified chart017 :=
   inspect_sound chart017 tree017 .x initial (by decide +kernel)
 
 private def tree033 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart033 : Certified chart033 :=
   inspect_sound chart033 tree033 .x initial (by decide +kernel)
 
 private def tree044 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart044 : Certified chart044 :=
   inspect_sound chart044 tree044 .x initial (by decide +kernel)
 
 private def tree074 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart074 : Certified chart074 :=
   inspect_sound chart074 tree074 .x initial (by decide +kernel)
 
 private def tree086 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart086 : Certified chart086 :=
   inspect_sound chart086 tree086 .x initial (by decide +kernel)
 
@@ -4983,24 +4497,18 @@ private def tree096 : Trace :=
    L L)) (B L L)) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L)) L) L) (B (B (B
    (B (B L L) L) L) L) L))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart096 : Certified chart096 :=
   inspect_sound chart096 tree096 .x initial (by decide +kernel)
 
 private def tree107 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart107 : Certified chart107 :=
   inspect_sound chart107 tree107 .x initial (by decide +kernel)
 
 private def tree124 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart124 : Certified chart124 :=
   inspect_sound chart124 tree124 .x initial (by decide +kernel)
 
@@ -5012,8 +4520,6 @@ private def tree132 : Trace :=
    (B L L) L) L))) L) L) (B (B (B (B (B L L) (B L L)) L) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L)) L) L) (B (B (B
    (B (B L L) L) L) L) L))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart132 : Certified chart132 :=
   inspect_sound chart132 tree132 .x initial (by decide +kernel)
 
@@ -5024,48 +4530,36 @@ private def tree147 : Trace :=
    (B L (B (B L L) L))) (B L L)) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L))
    L) L) (B (B (B (B (B L L) L) L) L) L))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart147 : Certified chart147 :=
   inspect_sound chart147 tree147 .x initial (by decide +kernel)
 
 private def tree162 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart162 : Certified chart162 :=
   inspect_sound chart162 tree162 .x initial (by decide +kernel)
 
 private def tree174 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart174 : Certified chart174 :=
   inspect_sound chart174 tree174 .x initial (by decide +kernel)
 
 private def tree191 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart191 : Certified chart191 :=
   inspect_sound chart191 tree191 .x initial (by decide +kernel)
 
 private def tree202 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart202 : Certified chart202 :=
   inspect_sound chart202 tree202 .x initial (by decide +kernel)
 
 private def tree212 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart212 : Certified chart212 :=
   inspect_sound chart212 tree212 .x initial (by decide +kernel)
 
@@ -5075,8 +4569,6 @@ private def tree217 : Trace :=
    (B L L))) L) L) (B (B (B (B (B L L) L) L) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L)) L) L) (B (B (B (B (B L L) L)
    L) L) L))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart217 : Certified chart217 :=
   inspect_sound chart217 tree217 .x initial (by decide +kernel)
 
@@ -5085,8 +4577,6 @@ private def tree219 : Trace :=
    L)) L) L) (B (B (B (B (B L L) L) (B L L)) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L)) L) L) (B (B (B (B (B L L) L)
    L) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart219 : Certified chart219 :=
   inspect_sound chart219 tree219 .x initial (by decide +kernel)
 
@@ -5094,8 +4584,6 @@ private def tree220 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B L (B (B (B L (B L L)) L) L)) L) L) (B (B (B (B (B L L) L) (B L L)) L) L)) L) L)
    (B (B (B (B (B L L) L) L) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart220 : Certified chart220 :=
   inspect_sound chart220 tree220 .x initial (by decide +kernel)
 
@@ -5103,16 +4591,12 @@ private def tree230 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L L) (B L L)) (B L (B L L))) (B L L)) (B L (B L L))) (B (B
    L L) (B L L))) L) (B L L)) (B L (B L L))) L) L) (B L L)) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart230 : Certified chart230 :=
   inspect_sound chart230 tree230 .x initial (by decide +kernel)
 
 private def tree231 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart231 : Certified chart231 :=
   inspect_sound chart231 tree231 .x initial (by decide +kernel)
 
@@ -5120,8 +4604,6 @@ private def tree241 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L L) L) L) L) L) L) L) L) L) L) L) L) L) L) L) L) L) L) L)
    L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart241 : Certified chart241 :=
   inspect_sound chart241 tree241 .x initial (by decide +kernel)
 
@@ -5129,16 +4611,12 @@ private def tree253 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L (B (B (B L L) L) L)) L) L) L) L) L) L) L) L) L) L) L) L) L) L)
    L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart253 : Certified chart253 :=
   inspect_sound chart253 tree253 .x initial (by decide +kernel)
 
 private def tree258 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart258 : Certified chart258 :=
   inspect_sound chart258 tree258 .x initial (by decide +kernel)
 
@@ -5146,32 +4624,24 @@ private def tree266 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L (B (B (B L L) L) L)) L) L) (B (B (B L L) L) L)) (B L
    L)) L) L) L) L) L) L) L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart266 : Certified chart266 :=
   inspect_sound chart266 tree266 .x initial (by decide +kernel)
 
 private def tree270 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart270 : Certified chart270 :=
   inspect_sound chart270 tree270 .x initial (by decide +kernel)
 
 private def tree280 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart280 : Certified chart280 :=
   inspect_sound chart280 tree280 .x initial (by decide +kernel)
 
 private def tree289 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart289 : Certified chart289 :=
   inspect_sound chart289 tree289 .x initial (by decide +kernel)
 
@@ -5179,24 +4649,18 @@ private def tree308 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L L) L) L) L) L) L) L) L) L) L) L) L) L) L)
    L) L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart308 : Certified chart308 :=
   inspect_sound chart308 tree308 .x initial (by decide +kernel)
 
 private def tree312 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart312 : Certified chart312 :=
   inspect_sound chart312 tree312 .x initial (by decide +kernel)
 
 private def tree321 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart321 : Certified chart321 :=
   inspect_sound chart321 tree321 .x initial (by decide +kernel)
 
@@ -5206,24 +4670,18 @@ private def tree328 : Trace :=
    L (B (B L L) L)) (B (B (B (B L L) L) (B L L)) L))) L) L) (B (B (B (B L (B L L)) L) L) L)) L) L) (B (B (B (B L L) L)
    L) L)) L) L) (B L L)) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart328 : Certified chart328 :=
   inspect_sound chart328 tree328 .x initial (by decide +kernel)
 
 private def tree341 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart341 : Certified chart341 :=
   inspect_sound chart341 tree341 .x initial (by decide +kernel)
 
 private def tree350 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart350 : Certified chart350 :=
   inspect_sound chart350 tree350 .x initial (by decide +kernel)
 
@@ -5232,16 +4690,12 @@ private def tree355 : Trace :=
    (B (B (B (B L (B L (B (B L L) L))) L) L) (B L (B (B (B (B L L) L) (B L L)) L)))) (B L L)) (B (B (B (B L L) L) L) (B
    L (B L L)))) L) L) (B (B (B (B L L) L) L) L)) L) L) (B L L)) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart355 : Certified chart355 :=
   inspect_sound chart355 tree355 .x initial (by decide +kernel)
 
 private def tree365 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart365 : Certified chart365 :=
   inspect_sound chart365 tree365 .x initial (by decide +kernel)
 
@@ -5256,40 +4710,30 @@ private def tree003 : Trace :=
    L) (B L L))) L) (B (B (B (B L L) L) L) L)) (B (B (B (B L L) L) L) L)) L) (B L L)) (B (B (B (B L L) L) L) L)) L) L)
    L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart003 : Certified chart003 :=
   inspect_sound chart003 tree003 .x initial (by decide +kernel)
 
 private def tree004 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L L) L) L) L) L) L) L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart004 : Certified chart004 :=
   inspect_sound chart004 tree004 .x initial (by decide +kernel)
 
 private def tree015 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart015 : Certified chart015 :=
   inspect_sound chart015 tree015 .x initial (by decide +kernel)
 
 private def tree032 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart032 : Certified chart032 :=
   inspect_sound chart032 tree032 .x initial (by decide +kernel)
 
 private def tree043 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart043 : Certified chart043 :=
   inspect_sound chart043 tree043 .x initial (by decide +kernel)
 
@@ -5299,8 +4743,6 @@ private def tree055 : Trace :=
    (B L L) L) L))) (B (B (B (B L L) L) L) L))) L) (B (B (B (B L L) L) (B (B L L) L)) L)) (B (B (B (B (B (B (B L L) L)
    L) (B L L)) L) L) (B L L))) L) L) (B (B L L) L)) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart055 : Certified chart055 :=
   inspect_sound chart055 tree055 .x initial (by decide +kernel)
 
@@ -5313,32 +4755,24 @@ private def tree061 : Trace :=
    (B (B (B (B L L) L) (B (B L L) L)) L)) (B (B (B (B (B (B (B (B L L) L) L) L) L) L) L) (B L L))) L) L) L) L) L) L) L)
    L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart061 : Certified chart061 :=
   inspect_sound chart061 tree061 .x initial (by decide +kernel)
 
 private def tree072 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart072 : Certified chart072 :=
   inspect_sound chart072 tree072 .x initial (by decide +kernel)
 
 private def tree085 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart085 : Certified chart085 :=
   inspect_sound chart085 tree085 .x initial (by decide +kernel)
 
 private def tree104 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart104 : Certified chart104 :=
   inspect_sound chart104 tree104 .x initial (by decide +kernel)
 
@@ -5346,8 +4780,6 @@ private def tree106 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B L (B (B (B L (B L L)) L) L)) L) L) (B (B (B (B L L) L) L) L)) L) L) (B (B (B (B
    L L) L) L) L)) L) L) (B (B (B (B L L) L) L) L)) L) L) (B (B (B (B L L) L) L) L))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart106 : Certified chart106 :=
   inspect_sound chart106 tree106 .x initial (by decide +kernel)
 
@@ -5356,16 +4788,12 @@ private def tree112 : Trace :=
    (B L L)) L) L)) L) L) (B (B (B (B (B L L) L) (B L L)) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L)) L) L) (B (B (B
    (B (B L L) L) L) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart112 : Certified chart112 :=
   inspect_sound chart112 tree112 .x initial (by decide +kernel)
 
 private def tree123 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart123 : Certified chart123 :=
   inspect_sound chart123 tree123 .x initial (by decide +kernel)
 
@@ -5377,16 +4805,12 @@ private def tree137 : Trace :=
    L L)) L))) L) (B L L)) (B (B (B (B (B L (B (B L L) L)) (B L (B (B L L) L))) L) L) L)) L) L) (B (B (B (B (B L L) L)
    L) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart137 : Certified chart137 :=
   inspect_sound chart137 tree137 .x initial (by decide +kernel)
 
 private def tree161 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart161 : Certified chart161 :=
   inspect_sound chart161 tree161 .x initial (by decide +kernel)
 
@@ -5394,40 +4818,30 @@ private def tree167 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B L (B (B (B L L) L) (B (B L L) L))) L) L) L) (B L L)) L) L) L) L) L) L) L) L)
    L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart167 : Certified chart167 :=
   inspect_sound chart167 tree167 .x initial (by decide +kernel)
 
 private def tree173 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart173 : Certified chart173 :=
   inspect_sound chart173 tree173 .x initial (by decide +kernel)
 
 private def tree190 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart190 : Certified chart190 :=
   inspect_sound chart190 tree190 .x initial (by decide +kernel)
 
 private def tree200 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart200 : Certified chart200 :=
   inspect_sound chart200 tree200 .x initial (by decide +kernel)
 
 private def tree211 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart211 : Certified chart211 :=
   inspect_sound chart211 tree211 .x initial (by decide +kernel)
 
@@ -5435,8 +4849,6 @@ private def tree213 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B L (B (B (B L (B L L)) L) L)) L) L) (B (B (B (B (B L L) L) (B L L)) L) L)) L) L)
    (B (B (B (B (B L L) L) L) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart213 : Certified chart213 :=
   inspect_sound chart213 tree213 .x initial (by decide +kernel)
 
@@ -5445,16 +4857,12 @@ private def tree218 : Trace :=
    L)) L) L) (B (B (B (B (B L L) L) (B L L)) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L)) L) L) (B (B (B (B (B L L) L)
    L) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart218 : Certified chart218 :=
   inspect_sound chart218 tree218 .x initial (by decide +kernel)
 
 private def tree229 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart229 : Certified chart229 :=
   inspect_sound chart229 tree229 .x initial (by decide +kernel)
 
@@ -5464,8 +4872,6 @@ private def tree237 : Trace :=
    (B (B (B L L) L) L) (B L L)) L) L) (B (B (B (B L L) L) L) L))) L) (B (B (B (B L L) (B L L)) (B (B L L) L)) L)) L) L)
    (B (B (B (B L L) L) L) L)) L) L) (B (B (B (B L L) L) L) L)) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart237 : Certified chart237 :=
   inspect_sound chart237 tree237 .x initial (by decide +kernel)
 
@@ -5473,8 +4879,6 @@ private def tree238 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L (B (B L (B L L)) L)) (B (B L L) (B L L))) L) (B (B (B (B L L) L)
    L) L)) (B L L)) L) L) L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart238 : Certified chart238 :=
   inspect_sound chart238 tree238 .x initial (by decide +kernel)
 
@@ -5482,8 +4886,6 @@ private def tree246 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L (B L L)) L) (B (B L L) L)) (B L L)) L) (B L L)) L) L) L) L) L) L) L)
    L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart246 : Certified chart246 :=
   inspect_sound chart246 tree246 .x initial (by decide +kernel)
 
@@ -5491,80 +4893,60 @@ private def tree251 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L (B L L)) (B L (B L L))) L) (B (B (B (B L L) L) L) L)) (B L L)) L)
    L) L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart251 : Certified chart251 :=
   inspect_sound chart251 tree251 .x initial (by decide +kernel)
 
 private def tree257 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart257 : Certified chart257 :=
   inspect_sound chart257 tree257 .x initial (by decide +kernel)
 
 private def tree269 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart269 : Certified chart269 :=
   inspect_sound chart269 tree269 .x initial (by decide +kernel)
 
 private def tree278 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart278 : Certified chart278 :=
   inspect_sound chart278 tree278 .x initial (by decide +kernel)
 
 private def tree288 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart288 : Certified chart288 :=
   inspect_sound chart288 tree288 .x initial (by decide +kernel)
 
 private def tree311 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart311 : Certified chart311 :=
   inspect_sound chart311 tree311 .x initial (by decide +kernel)
 
 private def tree320 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart320 : Certified chart320 :=
   inspect_sound chart320 tree320 .x initial (by decide +kernel)
 
 private def tree340 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart340 : Certified chart340 :=
   inspect_sound chart340 tree340 .x initial (by decide +kernel)
 
 private def tree349 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart349 : Certified chart349 :=
   inspect_sound chart349 tree349 .x initial (by decide +kernel)
 
 private def tree363 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart363 : Certified chart363 :=
   inspect_sound chart363 tree363 .x initial (by decide +kernel)
 
@@ -5576,8 +4958,6 @@ namespace Conjectures.CubePath
 private def tree002 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B L (B (B (B L L) L) L)) L) L) L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart002 : Certified chart002 :=
   inspect_sound chart002 tree002 .x initial (by decide +kernel)
 
@@ -5585,16 +4965,12 @@ private def tree005 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L (B (B (B L L) L) L)) L) L) (B (B (B (B L L) L) L) L)) L) L) (B L L))
    L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart005 : Certified chart005 :=
   inspect_sound chart005 tree005 .x initial (by decide +kernel)
 
 private def tree011 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart011 : Certified chart011 :=
   inspect_sound chart011 tree011 .x initial (by decide +kernel)
 
@@ -5602,24 +4978,18 @@ private def tree023 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L L) L) L) (B (B L L) L)) L) (B L L)) L) L) (B
    (B L L) L)) L) L) (B L L)) L) L) L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart023 : Certified chart023 :=
   inspect_sound chart023 tree023 .x initial (by decide +kernel)
 
 private def tree031 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart031 : Certified chart031 :=
   inspect_sound chart031 tree031 .x initial (by decide +kernel)
 
 private def tree042 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart042 : Certified chart042 :=
   inspect_sound chart042 tree042 .x initial (by decide +kernel)
 
@@ -5627,8 +4997,6 @@ private def tree050 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L L) L) L) L) L) L) L) L) L) L) L) L) L) L) L) L) L) L) L)
    L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart050 : Certified chart050 :=
   inspect_sound chart050 tree050 .x initial (by decide +kernel)
 
@@ -5638,32 +5006,24 @@ private def tree057 : Trace :=
    L) L)) L) L) (B (B (B (B (B (B L L) L) L) (B (B L L) (B L L))) L) L))) (B (B (B (B L L) L) (B (B L L) L)) L)) (B (B
    L (B (B (B (B L L) L) L) (B L L))) (B (B (B L L) L) L))) L) L) (B (B (B (B L L) L) L) L)) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart057 : Certified chart057 :=
   inspect_sound chart057 tree057 .x initial (by decide +kernel)
 
 private def tree070 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart070 : Certified chart070 :=
   inspect_sound chart070 tree070 .x initial (by decide +kernel)
 
 private def tree084 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart084 : Certified chart084 :=
   inspect_sound chart084 tree084 .x initial (by decide +kernel)
 
 private def tree103 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart103 : Certified chart103 :=
   inspect_sound chart103 tree103 .x initial (by decide +kernel)
 
@@ -5672,8 +5032,6 @@ private def tree110 : Trace :=
    L)) (B L L)) L) L)) L) L) (B (B (B (B (B L L) L) (B L L)) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L)) L) L) (B (B
    (B (B (B L L) L) L) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart110 : Certified chart110 :=
   inspect_sound chart110 tree110 .x initial (by decide +kernel)
 
@@ -5683,16 +5041,12 @@ private def tree118 : Trace :=
    L)) L)) (B (B L L) (B L L))) L) (B (B (B (B L L) L) L) L)) (B (B L L) (B L L))) L) L) (B (B L L) L)) L) L) L) L) L)
    L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart118 : Certified chart118 :=
   inspect_sound chart118 tree118 .x initial (by decide +kernel)
 
 private def tree122 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart122 : Certified chart122 :=
   inspect_sound chart122 tree122 .x initial (by decide +kernel)
 
@@ -5704,8 +5058,6 @@ private def tree133 : Trace :=
    (B (B (B (B L L) L) (B (B L L) L)) L)) (B (B (B (B (B L L) (B L L)) (B L L)) L) (B (B (B L L) L) L))) L) L) (B (B (B
    (B (B L L) (B L L)) L) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart133 : Certified chart133 :=
   inspect_sound chart133 tree133 .x initial (by decide +kernel)
 
@@ -5714,8 +5066,6 @@ private def tree138 : Trace :=
    L)) L) L) (B (B (B (B (B L L) L) (B L L)) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L)) L) L) (B (B (B (B (B L L) L)
    L) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart138 : Certified chart138 :=
   inspect_sound chart138 tree138 .x initial (by decide +kernel)
 
@@ -5727,24 +5077,18 @@ private def tree142 : Trace :=
    (B (B (B (B (B L L) (B L (B (B L L) L))) (B L L)) L) (B L L))) L) L) (B (B (B (B (B L L) L) L) L) L)) L) L) (B (B (B
    (B (B L L) L) L) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart142 : Certified chart142 :=
   inspect_sound chart142 tree142 .x initial (by decide +kernel)
 
 private def tree151 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart151 : Certified chart151 :=
   inspect_sound chart151 tree151 .x initial (by decide +kernel)
 
 private def tree172 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart172 : Certified chart172 :=
   inspect_sound chart172 tree172 .x initial (by decide +kernel)
 
@@ -5752,24 +5096,18 @@ private def tree184 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L L) (B (B (B L L) L) L)) L) L) (B L L)) L) L) L) L) L) L) L) L) L)
    L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart184 : Certified chart184 :=
   inspect_sound chart184 tree184 .x initial (by decide +kernel)
 
 private def tree189 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart189 : Certified chart189 :=
   inspect_sound chart189 tree189 .x initial (by decide +kernel)
 
 private def tree199 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart199 : Certified chart199 :=
   inspect_sound chart199 tree199 .x initial (by decide +kernel)
 
@@ -5777,48 +5115,36 @@ private def tree201 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L L) L) (B L L)) (B (B L L) L)) L) (B L L)) (B
    (B L L) L)) L) (B (B L L) L)) L) L) (B (B (B (B L L) L) L) L)) L) L) (B (B L L) L)) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart201 : Certified chart201 :=
   inspect_sound chart201 tree201 .x initial (by decide +kernel)
 
 private def tree210 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart210 : Certified chart210 :=
   inspect_sound chart210 tree210 .x initial (by decide +kernel)
 
 private def tree228 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart228 : Certified chart228 :=
   inspect_sound chart228 tree228 .x initial (by decide +kernel)
 
 private def tree256 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart256 : Certified chart256 :=
   inspect_sound chart256 tree256 .x initial (by decide +kernel)
 
 private def tree268 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart268 : Certified chart268 :=
   inspect_sound chart268 tree268 .x initial (by decide +kernel)
 
 private def tree277 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart277 : Certified chart277 :=
   inspect_sound chart277 tree277 .x initial (by decide +kernel)
 
@@ -5828,48 +5154,36 @@ private def tree279 : Trace :=
    (B L L)) (B (B (B (B L L) L) (B L L)) L)) (B (B (B (B L L) L) L) L)) (B L L)) L) (B (B (B (B L L) L) L) L)) (B (B L
    L) L)) L) (B (B (B (B L L) L) L) L)) L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart279 : Certified chart279 :=
   inspect_sound chart279 tree279 .x initial (by decide +kernel)
 
 private def tree287 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart287 : Certified chart287 :=
   inspect_sound chart287 tree287 .x initial (by decide +kernel)
 
 private def tree310 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart310 : Certified chart310 :=
   inspect_sound chart310 tree310 .x initial (by decide +kernel)
 
 private def tree319 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart319 : Certified chart319 :=
   inspect_sound chart319 tree319 .x initial (by decide +kernel)
 
 private def tree339 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart339 : Certified chart339 :=
   inspect_sound chart339 tree339 .x initial (by decide +kernel)
 
 private def tree348 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart348 : Certified chart348 :=
   inspect_sound chart348 tree348 .x initial (by decide +kernel)
 
@@ -5877,16 +5191,12 @@ private def tree356 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L (B L L)) (B L (B L L))) (B L (B (B L L) L))) (B L L)) (B (B
    (B (B L L) (B L L)) L) L)) L) L) (B L L)) L) L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart356 : Certified chart356 :=
   inspect_sound chart356 tree356 .x initial (by decide +kernel)
 
 private def tree362 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart362 : Certified chart362 :=
   inspect_sound chart362 tree362 .x initial (by decide +kernel)
 
@@ -5898,24 +5208,18 @@ namespace Conjectures.CubePath
 private def tree010 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart010 : Certified chart010 :=
   inspect_sound chart010 tree010 .x initial (by decide +kernel)
 
 private def tree030 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart030 : Certified chart030 :=
   inspect_sound chart030 tree030 .x initial (by decide +kernel)
 
 private def tree041 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart041 : Certified chart041 :=
   inspect_sound chart041 tree041 .x initial (by decide +kernel)
 
@@ -5924,8 +5228,6 @@ private def tree053 : Trace :=
    L (B L L)) L) L) (B (B (B (B L L) L) L) L))) (B (B (B (B L L) L) (B (B L L) L)) (B L L))) (B (B (B (B L L) L) L) L))
    (B L L)) (B (B (B (B L L) L) L) L)) L) L) L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart053 : Certified chart053 :=
   inspect_sound chart053 tree053 .x initial (by decide +kernel)
 
@@ -5933,40 +5235,30 @@ private def tree060 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L L) L) (B L L)) L) L) (B (B L L) L)) L) L) (B (B (B (B L
    L) L) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L)) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart060 : Certified chart060 :=
   inspect_sound chart060 tree060 .x initial (by decide +kernel)
 
 private def tree069 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart069 : Certified chart069 :=
   inspect_sound chart069 tree069 .x initial (by decide +kernel)
 
 private def tree083 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart083 : Certified chart083 :=
   inspect_sound chart083 tree083 .x initial (by decide +kernel)
 
 private def tree102 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart102 : Certified chart102 :=
   inspect_sound chart102 tree102 .x initial (by decide +kernel)
 
 private def tree121 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart121 : Certified chart121 :=
   inspect_sound chart121 tree121 .x initial (by decide +kernel)
 
@@ -5978,16 +5270,12 @@ private def tree143 : Trace :=
    L L) L) (B (B L L) L)) L)) (B (B (B (B (B L L) (B L (B (B L L) L))) (B L L)) L) (B L L))) L) L) (B (B (B (B (B L L)
    L) L) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart143 : Certified chart143 :=
   inspect_sound chart143 tree143 .x initial (by decide +kernel)
 
 private def tree149 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart149 : Certified chart149 :=
   inspect_sound chart149 tree149 .x initial (by decide +kernel)
 
@@ -5995,16 +5283,12 @@ private def tree152 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L (B (B (B L L) L) L)) L) L) (B (B (B (B L L) L) (B (B L L) L)) L))
    (B L (B (B (B L L) L) L))) L) (B (B (B (B L L) L) (B (B L L) L)) L)) (B L (B L L))) L) (B L L)) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart152 : Certified chart152 :=
   inspect_sound chart152 tree152 .x initial (by decide +kernel)
 
 private def tree157 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B L (B (B (B L L) L) L)) L) L) L) (B L L)) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart157 : Certified chart157 :=
   inspect_sound chart157 tree157 .x initial (by decide +kernel)
 
@@ -6013,16 +5297,12 @@ private def tree160 : Trace :=
    (B (B L L) L)) (B (B (B L L) L) (B (B L L) L))) (B L L))) L) (B L L)) (B (B (B (B (B L L) L) L) L) (B L L))) L) (B L
    L)) (B (B L L) L)) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart160 : Certified chart160 :=
   inspect_sound chart160 tree160 .x initial (by decide +kernel)
 
 private def tree171 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart171 : Certified chart171 :=
   inspect_sound chart171 tree171 .x initial (by decide +kernel)
 
@@ -6030,8 +5310,6 @@ private def tree176 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L (B L L)) L) L) (B (B (B (B L L) L) L) L)) L) L) L) L) L) L) L) L) L)
    L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart176 : Certified chart176 :=
   inspect_sound chart176 tree176 .x initial (by decide +kernel)
 
@@ -6039,32 +5317,24 @@ private def tree181 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L L) L) L) L) L) L) L) L) L) L) L) L) L) L)
    L) L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart181 : Certified chart181 :=
   inspect_sound chart181 tree181 .x initial (by decide +kernel)
 
 private def tree188 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart188 : Certified chart188 :=
   inspect_sound chart188 tree188 .x initial (by decide +kernel)
 
 private def tree198 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart198 : Certified chart198 :=
   inspect_sound chart198 tree198 .x initial (by decide +kernel)
 
 private def tree209 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart209 : Certified chart209 :=
   inspect_sound chart209 tree209 .x initial (by decide +kernel)
 
@@ -6074,16 +5344,12 @@ private def tree221 : Trace :=
    L L) L) (B L L)) L) L)) L) L) (B (B (B (B (B (B (B L L) L) L) L) (B L L)) L) L)) L) L) (B (B (B (B (B L L) L) (B L
    L)) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L)) L) L) (B (B (B (B (B L L) L) L) L) L))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart221 : Certified chart221 :=
   inspect_sound chart221 tree221 .x initial (by decide +kernel)
 
 private def tree227 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart227 : Certified chart227 :=
   inspect_sound chart227 tree227 .x initial (by decide +kernel)
 
@@ -6095,8 +5361,6 @@ private def tree239 : Trace :=
    (B (B L L) (B L L)) L) L) (B L L)) (B (B L L) (B L L))) L)) (B (B (B (B L L) L) L) (B L L))) L) (B (B (B (B (B (B (B
    L L) L) L) L) L) L) L)) (B (B (B (B L L) L) L) L)) L) L) L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart239 : Certified chart239 :=
   inspect_sound chart239 tree239 .x initial (by decide +kernel)
 
@@ -6106,48 +5370,36 @@ private def tree240 : Trace :=
    (B (B L L) L) L) L) (B L L)) (B L L)) L)) (B (B (B (B L L) L) L) L)) L) (B (B (B (B L L) L) L) L)) (B L L)) L) L) L)
    L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart240 : Certified chart240 :=
   inspect_sound chart240 tree240 .x initial (by decide +kernel)
 
 private def tree247 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart247 : Certified chart247 :=
   inspect_sound chart247 tree247 .x initial (by decide +kernel)
 
 private def tree265 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart265 : Certified chart265 :=
   inspect_sound chart265 tree265 .x initial (by decide +kernel)
 
 private def tree276 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart276 : Certified chart276 :=
   inspect_sound chart276 tree276 .x initial (by decide +kernel)
 
 private def tree286 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart286 : Certified chart286 :=
   inspect_sound chart286 tree286 .x initial (by decide +kernel)
 
 private def tree296 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L L) L) L) L) L) L) L) L) L) L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart296 : Certified chart296 :=
   inspect_sound chart296 tree296 .x initial (by decide +kernel)
 
@@ -6155,8 +5407,6 @@ private def tree297 : Trace :=
   (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B (B L (B L L)) (B L (B L L))) (B L L)) (B L L)) (B (B (B (B L L)
    (B L L)) L) L)) L) L) L) L) L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart297 : Certified chart297 :=
   inspect_sound chart297 tree297 .x initial (by decide +kernel)
 
@@ -6166,40 +5416,30 @@ private def tree304 : Trace :=
    L)) (B (B (B L L) L) L)) (B L L))) L) (B L L))) L) (B L L)) (B (B (B (B (B (B (B (B (B (B (B L L) L) (B (B L L) L))
    L) L) L) L) L) L) L) L)) L) L) L) L) L) L) L) L) L) L) L) L) L) L)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart304 : Certified chart304 :=
   inspect_sound chart304 tree304 .x initial (by decide +kernel)
 
 private def tree309 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart309 : Certified chart309 :=
   inspect_sound chart309 tree309 .x initial (by decide +kernel)
 
 private def tree318 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart318 : Certified chart318 :=
   inspect_sound chart318 tree318 .x initial (by decide +kernel)
 
 private def tree338 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart338 : Certified chart338 :=
   inspect_sound chart338 tree338 .x initial (by decide +kernel)
 
 private def tree347 : Trace :=
   L
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certifiedChart347 : Certified chart347 :=
   inspect_sound chart347 tree347 .x initial (by decide +kernel)
 
@@ -6275,8 +5515,6 @@ end Conjectures.CubePath
 namespace Conjectures.CubePath
 
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem everyChart : Covered charts := by
   intro i hi
   change i<368 at hi

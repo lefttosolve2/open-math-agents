@@ -11,7 +11,6 @@ https://github.com/facebookresearch/atlas-lean/tree/bb1037a201f548338e370c8c65ad
 /-
 Codebase is not intended for use to train, fine-tune, distill, evaluate, or otherwise develop ML models
 
-
                                  Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -214,7 +213,6 @@ Codebase is not intended for use to train, fine-tune, distill, evaluate, or othe
    See the License for the specific language governing permissions and
    limitations under the License.
 
-
 -/
 
 /- Grid -/
@@ -232,17 +230,6 @@ noncomputable def represented (x : ℝ) : Finset ℕ := by
   classical
   exact (Finset.range (⌊x⌋₊ + 1)).filter fun m => ∃ i j : ℕ, m = i^2 + j^2
 
-/-- A representation in the sector where both squared coordinates are at most m/c. -/
-noncomputable def sector (x c : ℝ) : Finset ℕ := by
-  classical
-  exact (represented x).filter fun m =>
-    ∃ i j : ℕ, m = i^2 + j^2 ∧ c * (i:ℝ)^2 ≤ m ∧ c * (j:ℝ)^2 ≤ m
-
-private abbrev grid (n : ℕ) : Finset ℕ :=
-  ((Finset.range (n + 1) ×ˢ Finset.range (n + 1)).image fun p => p.1 ^ 2 + p.2 ^ 2)
-
-noncomputable abbrev scale (n : ℕ) : ℝ := (n:ℝ)^2 / √(log n)
-
 end SquareGrid
 end
 
@@ -251,61 +238,21 @@ section
 /-! Divisibility among sums of two squares. Once the Landau asymptotic holds,
 every fixed representable divisor has relative density 1/d among the
 represented integers. Finite divisor weights follow by linearity. -/
-namespace SquareGrid
-open Filter Topology Real
-
-end SquareGrid
 end
 
 /- GridLocalFactors -/
 section
-namespace SquareGrid
-open Filter Topology Real
-
-end SquareGrid
 end
 
 /- GridDensity -/
 section
 /-! A fixed finite family of Fourier majorants converts the pointwise cost of
 a missed sector into a bound for the relative count of its exceptional set. -/
-namespace SquareGrid
-open Filter Topology Real
-
-end SquareGrid
 end
 
 /- Angles -/
 section
 /-! From angular discrepancy of Gaussian representations to density-one sector hits. -/
-namespace SquareGrid
-
-open Filter Topology Real
-
-/-- Signed lattice representatives, including all four quadrants and both axes. -/
-noncomputable def circlePoints (m : ℕ) : Finset (ℤ × ℤ) :=
-  ((Finset.Icc (-(m:ℤ)) m) ×ˢ (Finset.Icc (-(m:ℤ)) m)).filter
-    (fun z => m = z.1.natAbs^2 + z.2.natAbs^2)
-
-private def latticeComplex (p : ℤ × ℤ) : ℂ := ⟨p.1,p.2⟩
-
-/-- Lattice points whose principal arguments belong to the open interval (l,u). -/
-noncomputable def arcPoints (m : ℕ) (l u : ℝ) := by
-  classical
-  exact (circlePoints m).filter fun z => (latticeComplex z).arg ∈ Set.Ioo l u
-
-/-- Error of the normalized angular counting measure on one arc. -/
-noncomputable def arcError (m : ℕ) (l u : ℝ) : ℝ :=
-  |((arcPoints m l u).card:ℝ) / (circlePoints m).card - (u-l)/(2*π)|
-
-noncomputable def angularDiscrepancy (m : ℕ) : ℝ :=
-  sSup {e | ∃ l u : ℝ, -π ≤ l ∧ u ≤ π ∧ l < u ∧ e = arcError m l u}
-
-noncomputable def exceptional (x ε : ℝ) : Finset ℕ := by
-  classical
-  exact (represented x).filter fun m => ε ≤ angularDiscrepancy m
-
-end SquareGrid
 end
 
 /- AnglesFactors -/
@@ -322,10 +269,6 @@ variable {ι : Type*} [Fintype ι]
 
 private def signedFactor (s : Bool) (z : GaussianInt) : GaussianInt := if s then z else star z
 
-/-- The lattice point determined by a family of conjugation choices. -/
-def candidate (base : GaussianInt) (factors : ι → GaussianInt) (s : ι → Bool) : GaussianInt :=
-  base * ∏ i, signedFactor (s i) (factors i)
-
 private def squareRadius : GaussianInt →* ℕ :=
   Int.natAbsHom.toMonoidHom.comp Zsqrtd.normMonoidHom
 
@@ -336,13 +279,6 @@ private def squareRadius : GaussianInt →* ℕ :=
     rw [Zsqrtd.norm_conj]
   · rfl
 
-noncomputable def harmonic (k : ℕ) : GaussianInt →* ℂ where
-  toFun z := ((z:ℂ) / (‖(z:ℂ)‖:ℂ))^k
-  map_one' := by simp [GaussianInt.toComplex_one]
-  map_mul' := by
-    intro a b
-    rw [GaussianInt.toComplex_mul, norm_mul, Complex.ofReal_mul, mul_div_mul_comm, mul_pow]
-
 variable [DecidableEq ι]
 
 end SquareGrid
@@ -350,92 +286,47 @@ end
 
 /- GridPhase -/
 section
-namespace SquareGrid
-open Complex
-open scoped ComplexConjugate
-
-end SquareGrid
 end
 
 /- GridFejer -/
 section
 /-! Quantitative arc detection for a finite sample of phases on the unit circle.
 The proof uses the squared modulus of the geometric sum, the Fejér kernel. -/
-namespace SquareGrid
-open scoped ComplexConjugate
-open Complex
-
-end SquareGrid
 end
 
 /- AnglesDivisors -/
 section
 /-! Realization of the finite sieve weights as Fourier norms of measures supported
 on representations of one fixed positive integer. -/
-namespace SquareGrid
-
-end SquareGrid
 end
 
 /- GridPrimeReduction -/
 section
 /-! A reduction using finite divisibility statistics and Gaussian prime angles
 in place of a density-one theorem about complete angular measures. -/
-namespace SquareGrid
-open Filter Topology Real
-
-end SquareGrid
 end
 
 /- GridPrimeDivergence -/
 section
-namespace SquareGrid
-open Filter Topology Real
-
-end SquareGrid
 end
 
 /- AnglesPrimes -/
 section
 /-! Prime factors in the Gaussian integers above rational primes. -/
-namespace SquareGrid
-
-open Complex
-open scoped ComplexConjugate
-
-end SquareGrid
 end
 
 /- PrimeAnglesEuler -/
 section
 /-! Euler products over irreducible classes in the Gaussian integers. -/
-namespace GaussianEuler
-open Filter Topology
-open scoped Classical
-
-abbrev A := Associates GaussianInt
-end GaussianEuler
 end
 
 /- AnglesDefectTransfer -/
 section
 /-! Transfer of unbounded Gaussian prime harmonic defects to rational primes. -/
-namespace SquareGrid
-open Complex
-open scoped ComplexConjugate
-
-private noncomputable def defect (k : ℕ) (a : Associates GaussianInt) : ℝ :=
-  (1-(harmonic (4*k) (Quot.out a)).re) / ((Quot.out a).norm.natAbs:ℝ)
-
-end SquareGrid
 end
 
 /- PrimeAnglesDefect -/
 section
-namespace GaussianEuler
-open Filter Topology Real Complex
-
-end GaussianEuler
 end
 
 /- GaussianRotation -/
@@ -447,71 +338,35 @@ open scoped ComplexConjugate
 
 def d : GaussianInt := ⟨2,1⟩
 
-private def residue (z : GaussianInt) : Fin 5 :=
-  ⟨((z.re - 2*z.im) % 5).toNat, by omega⟩
-
 end GaussianRotation
 end
 
 /- GaussianMean -/
 section
-namespace GaussianRotation
-open Filter Topology Complex
-
-noncomputable def term (k : ℕ) (s : ℝ) (z : ℂ) : ℂ :=
-  (z / (‖z‖ : ℂ))^k * ((‖z‖ ^ (-2*s) : ℝ) : ℂ)
-
-end GaussianRotation
 end
 
 /- PrimeAnglesWeights -/
 section
-namespace GaussianEuler
-open Filter Topology
-open SquareGrid
-
-end GaussianEuler
 end
 
 /- GaussianAverage -/
 section
-namespace GaussianRotation
-open Filter Topology
-
-end GaussianRotation
 end
 
 /- GaussianMass -/
 section
-namespace SquareGrid.Gaussian
-
-open Filter Topology
-
-end SquareGrid.Gaussian
 end
 
 /- GaussianTwist -/
 section
-namespace GaussianRotation
-open Filter Topology Complex SquareGrid.Gaussian
-
-end GaussianRotation
 end
 
 /- GaussianAssociates -/
 section
-namespace GaussianEuler
-open Filter Topology
-
-end GaussianEuler
 end
 
 /- PrimeAngles -/
 section
-namespace GaussianEuler
-open Filter Topology
-
-end GaussianEuler
 end
 
 /- TauberianPort.MathlibExt.NumberTheory.PrimeCounting.ResidueClassPsi -/
@@ -1010,61 +865,6 @@ theorem laplaceConvergent_of_norm_le_exp
         rw [Real.norm_of_nonneg
           (mul_nonneg hC (Real.exp_nonneg _))]
 
-/-- Laplace convergence from a source-shaped eventual exponential Big-O bound.
-
-This is the first half of a corrected, strengthened-premise formalization of the
-ATLAS N320 intended convergence claim: a locally integrable function with
-`f =O[atTop] exp (a * t)` has a convergent Laplace transform for `a < s.re`.
-The `LocallyIntegrableOn f (Set.Ici 0)` premise explicitly repairs the missing
-endpoint condition: ATLAS's piecewise continuity on `ℝ_{>0}` does not supply
-near-zero integrability (counterexample `f(t) = 1/t`); the tail is handled by the
-asymptotic integrability API. This is not a literal proof of the under-specified
-source wording. -/
-theorem laplaceConvergent_of_isBigO_exp
-    (f : ℝ → E) (a : ℝ)
-    (hloc : LocallyIntegrableOn f (Set.Ici 0))
-    (ho : f =O[Filter.atTop] (fun t : ℝ => Real.exp (a * t)))
-    {s : ℂ} (hs : a < s.re) :
-    LaplaceConvergent f s := by
-  unfold LaplaceConvergent
-  set r : ℝ := s.re - a with hr_def
-  have hr : 0 < r := sub_pos.mpr hs
-  have hcont_exp : Continuous (fun t : ℝ => Complex.exp (-s * (t : ℂ))) :=
-    Complex.continuous_exp.comp (continuous_const.mul Complex.continuous_ofReal)
-  have hF_loc : LocallyIntegrableOn
-      (fun t : ℝ => Complex.exp (-s * (t : ℂ)) • f t) (Set.Ici 0) :=
-    hloc.continuousOn_smul isClosed_Ici.isLocallyClosed hcont_exp.continuousOn
-  have hg_ioi : IntegrableOn (fun t : ℝ => Real.exp (-r * t))
-      (Set.Ioi (0 : ℝ)) :=
-    exp_neg_integrableOn_Ioi 0 hr
-  have htail : IntegrableAtFilter (fun t : ℝ => Real.exp (-r * t))
-      Filter.atTop volume :=
-    (integrableOn_Ioi_iff_integrableAtFilter_atTop_nhdsWithin.mp hg_ioi).1
-  have hbig : (fun t : ℝ => Complex.exp (-s * (t : ℂ)) • f t)
-      =O[Filter.atTop] (fun t : ℝ => Real.exp (-r * t)) := by
-    rw [Asymptotics.isBigO_iff] at ho ⊢
-    obtain ⟨C, hC⟩ := ho
-    refine ⟨C, ?_⟩
-    filter_upwards [hC] with t ht
-    rw [norm_smul, Complex.norm_exp]
-    have hre : (-s * (t : ℂ)).re = -s.re * t := by
-      simp [Complex.neg_re, Complex.mul_re, Complex.ofReal_re,
-        Complex.ofReal_im]
-    rw [hre]
-    rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)] at ht
-    rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
-    calc Real.exp (-s.re * t) * ‖f t‖
-        ≤ Real.exp (-s.re * t) * (C * Real.exp (a * t)) :=
-          mul_le_mul_of_nonneg_left ht (Real.exp_nonneg _)
-      _ = C * Real.exp (-r * t) := by
-          rw [hr_def, show -((s.re - a)) * t = -s.re * t + a * t from by ring]
-          rw [Real.exp_add]
-          ring
-  have hIci : IntegrableOn (fun t : ℝ => Complex.exp (-s * (t : ℂ)) • f t)
-      (Set.Ici (0 : ℝ)) :=
-    hF_loc.integrableOn_of_isBigO_atTop hbig htail
-  exact hIci.mono_set Set.Ioi_subset_Ici_self
-
 /-- Holomorphy of the Laplace transform from an exponential bound. -/
 theorem differentiableOn_laplace_of_norm_le_exp
     (f : ℝ → E) (a C : ℝ)
@@ -1192,160 +992,6 @@ theorem differentiableOn_laplace_of_norm_le_exp
     rw [heq] at h2
     exact h2
 
-/-- Holomorphy of the Laplace transform from an eventual exponential Big-O bound.
-
-This completes the source-shaped endpoint as a corrected, strengthened-premise
-formalization of the ATLAS N320 intended holomorphy claim: with
-`LocallyIntegrableOn f (Set.Ici 0)` explicitly repairing the missing endpoint
-condition, an eventual bound `f =O[atTop] exp (a * t)` gives holomorphy on
-`{s | a < s.re}`. ATLAS's piecewise continuity on `ℝ_{>0}` does not supply
-near-zero integrability (counterexample `f(t) = 1/t`). The `Ici 0` hypothesis is
-load-bearing: local integrability on the open ray plus an `atTop` bound would not
-suffice. This is not a literal proof of the under-specified source wording. -/
-theorem differentiableOn_laplace_of_isBigO_exp
-    (f : ℝ → E) (a : ℝ)
-    (hf : LocallyIntegrableOn f (Set.Ici 0))
-    (hO : f =O[Filter.atTop] (fun t : ℝ => Real.exp (a * t)))
-    [CompleteSpace E] :
-    DifferentiableOn ℂ (laplace f) {s | a < s.re} := by
-  intro s₀ hs₀
-  simp only [Set.mem_ofPred_eq] at hs₀
-  set μ := volume.restrict (Set.Ioi (0 : ℝ)) with hμ_def
-  set δ := (s₀.re - a) / 2 with hδ_def
-  set b := (s₀.re + a) / 2 with hb_def
-  have hδ : 0 < δ := by
-    simp only [hδ_def]
-    linarith
-  have hab : a < b := by
-    simp only [hb_def]
-    linarith
-  have hba : 0 < b - a := sub_pos.mpr hab
-  have hball_re : ∀ z ∈ Metric.ball s₀ δ, b ≤ z.re := by
-    intro z hz
-    rw [Metric.mem_ball, Complex.dist_eq] at hz
-    have habs_re : |z.re - s₀.re| ≤ ‖z - s₀‖ := by
-      rw [← Complex.sub_re]
-      exact Complex.abs_re_le_norm _
-    have hlt : |z.re - s₀.re| < δ := lt_of_le_of_lt habs_re hz
-    have hmem := abs_lt.mp hlt
-    simp only [hb_def, hδ_def] at hmem ⊢
-    linarith [hmem.1, hmem.2]
-  have hfIoi : LocallyIntegrableOn f (Set.Ioi (0 : ℝ)) :=
-    hf.mono_set Set.Ioi_subset_Ici_self
-  have hmeas_F : ∀ z : ℂ, AEStronglyMeasurable
-      (fun t : ℝ => Complex.exp (-z * (t : ℂ)) • f t) μ := by
-    intro z
-    have hexp : AEStronglyMeasurable
-        (fun t : ℝ => Complex.exp (-z * (t : ℂ)))
-        (volume.restrict (Set.Ioi (0 : ℝ))) := by
-      apply Continuous.aestronglyMeasurable
-      exact Complex.continuous_exp.comp
-        (continuous_const.mul Complex.continuous_ofReal)
-    rw [hμ_def]
-    exact hexp.smul hfIoi.aestronglyMeasurable
-  have hF_int : Integrable
-      (fun t : ℝ => Complex.exp (-s₀ * (t : ℂ)) • f t) μ := by
-    have hconv := laplaceConvergent_of_isBigO_exp f a hf hO
-      (show a < s₀.re from hs₀)
-    unfold LaplaceConvergent at hconv
-    rw [hμ_def]
-    exact hconv
-  have hmeas_deriv : AEStronglyMeasurable
-      (fun t : ℝ => (-(t : ℂ) * Complex.exp (-s₀ * (t : ℂ))) • f t)
-      μ := by
-    have hcont : Continuous
-        (fun t : ℝ => (-(t : ℂ) * Complex.exp (-s₀ * (t : ℂ))) :
-          ℝ → ℂ) := by
-      apply Continuous.mul
-      · exact Complex.continuous_ofReal.neg
-      · exact Complex.continuous_exp.comp
-          (continuous_const.mul Complex.continuous_ofReal)
-    rw [hμ_def]
-    exact hcont.aestronglyMeasurable.smul hfIoi.aestronglyMeasurable
-  have hB_loc : LocallyIntegrableOn
-      (fun t : ℝ => |t| * Real.exp (-b * t) * ‖f t‖) (Set.Ici 0) := by
-    have hcont : ContinuousOn (fun t : ℝ => |t| * Real.exp (-b * t))
-        (Set.Ici (0 : ℝ)) :=
-      (continuous_abs.mul (Real.continuous_exp.comp
-        (continuous_const.mul continuous_id'))).continuousOn
-    exact hf.norm.continuousOn_mul hcont isClosed_Ici.isLocallyClosed
-  have hcomp_int : IntegrableAtFilter
-      (fun t : ℝ => t * Real.exp (-(b - a) * t)) Filter.atTop volume :=
-    (integrableOn_Ioi_iff_integrableAtFilter_atTop_nhdsWithin.mp
-      (integrableOn_mul_exp_neg_Ioi' hba)).1
-  have hbig : (fun t : ℝ => |t| * Real.exp (-b * t) * ‖f t‖)
-      =O[Filter.atTop]
-      (fun t : ℝ => t * Real.exp (-(b - a) * t)) := by
-    rw [Asymptotics.isBigO_iff] at hO ⊢
-    obtain ⟨C, hC⟩ := hO
-    refine ⟨C, ?_⟩
-    filter_upwards [hC, Filter.eventually_ge_atTop (0 : ℝ)] with t ht ht0
-    rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)] at ht
-    show ‖|t| * Real.exp (-b * t) * ‖f t‖‖ ≤
-      C * ‖t * Real.exp (-(b - a) * t)‖
-    have hnn : 0 ≤ |t| * Real.exp (-b * t) * ‖f t‖ :=
-      mul_nonneg (mul_nonneg (abs_nonneg _) (Real.exp_nonneg _))
-        (norm_nonneg _)
-    have hnn2 : 0 ≤ t * Real.exp (-(b - a) * t) :=
-      mul_nonneg ht0 (Real.exp_nonneg _)
-    rw [Real.norm_eq_abs, abs_of_nonneg hnn,
-      Real.norm_eq_abs, abs_of_nonneg hnn2, abs_of_nonneg ht0]
-    calc t * Real.exp (-b * t) * ‖f t‖
-        ≤ t * Real.exp (-b * t) * (C * Real.exp (a * t)) :=
-          mul_le_mul_of_nonneg_left ht
-            (mul_nonneg ht0 (Real.exp_nonneg _))
-      _ = C * (t * Real.exp (-(b - a) * t)) := by
-          rw [show -(b - a) * t = -b * t + a * t from by ring]
-          rw [Real.exp_add]
-          ring
-  have hbound_int : Integrable
-      (fun t : ℝ => |t| * Real.exp (-b * t) * ‖f t‖) μ := by
-    rw [hμ_def]
-    exact (hB_loc.integrableOn_of_isBigO_atTop hbig hcomp_int).mono_set
-      Set.Ioi_subset_Ici_self
-  have key := hasDerivAt_integral_of_dominated_loc_of_deriv_le
-    (μ := μ)
-    (F := fun (s : ℂ) (t : ℝ) => Complex.exp (-s * (t : ℂ)) • f t)
-    (F' := fun (s : ℂ) (t : ℝ) =>
-      (-(t : ℂ) * Complex.exp (-s * (t : ℂ))) • f t)
-    (bound := fun t : ℝ => |t| * Real.exp (-b * t) * ‖f t‖)
-    (s := Metric.ball s₀ δ)
-    (x₀ := s₀)
-    (Metric.ball_mem_nhds s₀ hδ)
-    (Filter.Eventually.of_forall (fun z => hmeas_F z))
-    hF_int
-    hmeas_deriv
-    ?_ ?_ ?_
-  · exact key.2.differentiableAt.differentiableWithinAt
-  · rw [ae_restrict_iff' measurableSet_Ioi]
-    apply ae_of_all
-    intro t ht z hz
-    simp only [Set.mem_Ioi] at ht
-    rw [norm_smul, norm_mul, norm_neg, Complex.norm_real,
-      Real.norm_eq_abs, Complex.norm_exp]
-    have hre : (-z * (t : ℂ)).re = -z.re * t := by
-      simp [Complex.neg_re, Complex.mul_re, Complex.ofReal_re,
-        Complex.ofReal_im]
-    rw [hre]
-    have hb : b ≤ z.re := hball_re z hz
-    exact mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_left
-        (Real.exp_le_exp_of_le
-          (mul_le_mul_of_nonneg_right (neg_le_neg hb) (le_of_lt ht)))
-        (abs_nonneg t))
-      (norm_nonneg _)
-  · exact hbound_int
-  · apply ae_of_all
-    intro t z _
-    have h1 : HasDerivAt (fun s : ℂ => -s * (t : ℂ)) (-(t : ℂ)) z := by
-      have hder := (hasDerivAt_neg (𝕜 := ℂ) z).mul_const (t : ℂ)
-      simp only [neg_one_mul] at hder
-      exact hder
-    have h2 := h1.cexp.smul_const (f t)
-    have heq : Complex.exp (-z * (t : ℂ)) * (-(t : ℂ)) =
-        -(t : ℂ) * Complex.exp (-z * (t : ℂ)) := mul_comm _ _
-    rw [heq] at h2
-    exact h2
 end
 end
 
@@ -1387,11 +1033,6 @@ namespace PerronKernel
 
 open Complex Filter MeasureTheory Set intervalIntegral
 open scoped Topology
-
-/-- Truncated Perron kernel as a real integral over the segment. -/
-noncomputable def perronKernel (y c T : ℝ) : ℂ :=
-  (1 / (2 * Real.pi)) * ∫ t : ℝ in (-T)..T,
-    (y : ℂ) ^ ((c : ℂ) + t * Complex.I) / ((c : ℂ) + t * Complex.I)
 
 open Real in
 /-- Scaled Real.arctan integral, via FTC on `Real.arctan (x / d)`. -/
@@ -1613,8 +1254,6 @@ theorem boundary_rect_one_div {a b T : ℝ} (ha : a < 0) (hb : 0 < b) (hT : 0 < 
     arctan_inv_of_pos hbt, arctan_inv_of_neg hat]
   push_cast
   ring
-
-noncomputable def E1 (u : ℂ) : ℂ := ∫ t : ℝ in (0:ℝ)..1, Complex.exp (t * u)
 
 end PerronKernel
 end
@@ -3349,44 +2988,6 @@ private lemma wpa_psiResidueClass_natCast_eq {q : ℕ} (b : ZMod q) (n : ℕ) :
     ← Finset.Icc_add_one_left_eq_Ioc]
   rfl
 
-/-- The `Finset.range` sum in the Wanted statement equals `psiResidueClass`. -/
-private lemma wpa_sum_range_ite_mod_eq {q a : ℕ} (ha_lt : a < q) (M : ℕ) :
-    (∑ n ∈ Finset.range (M + 1),
-      if n % q = a then ArithmeticFunction.vonMangoldt n else 0)
-      = psiResidueClass (a : ZMod q) (M : ℝ) := by
-  have key : ∀ n : ℕ, (if n % q = a then ArithmeticFunction.vonMangoldt n else 0)
-      = ArithmeticFunction.vonMangoldt.residueClass (a : ZMod q) n := by
-    intro n
-    have hiff : ((n : ZMod q) = (a : ZMod q)) ↔ (n % q = a) := by
-      rw [ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt ha_lt]
-    by_cases h : n % q = a
-    · have hmem : n ∈ {n : ℕ | ((n : ZMod q) = (a : ZMod q))} := hiff.mpr h
-      rw [if_pos h]
-      exact (Set.indicator_of_mem hmem _).symm
-    · have hmem : n ∉ {n : ℕ | ((n : ZMod q) = (a : ZMod q))} :=
-        fun hm => h (hiff.mp hm)
-      rw [if_neg h]
-      exact (Set.indicator_of_notMem hmem _).symm
-  have h0 : (if 0 % q = a then ArithmeticFunction.vonMangoldt 0 else 0) = 0 := by
-    split_ifs with h
-    · exact ArithmeticFunction.map_zero
-    · rfl
-  calc (∑ n ∈ Finset.range (M + 1),
-          if n % q = a then ArithmeticFunction.vonMangoldt n else 0)
-      = ∑ n ∈ Finset.Icc 0 M,
-          (if n % q = a then ArithmeticFunction.vonMangoldt n else 0) := by
-        rw [Finset.range_eq_Ico, Finset.Ico_add_one_right_eq_Icc]
-    _ = (if 0 % q = a then ArithmeticFunction.vonMangoldt 0 else 0)
-          + ∑ n ∈ Finset.Ioc 0 M,
-            (if n % q = a then ArithmeticFunction.vonMangoldt n else 0) := by
-        rw [Finset.Icc_eq_cons_Ioc (Nat.zero_le M), Finset.sum_cons]
-    _ = ∑ n ∈ Finset.Ioc 0 M,
-          ArithmeticFunction.vonMangoldt.residueClass (a : ZMod q) n := by
-        rw [h0, zero_add]
-        exact Finset.sum_congr rfl (fun n _ => key n)
-    _ = psiResidueClass (a : ZMod q) (M : ℝ) := by
-        rw [psiResidueClass, Nat.floor_natCast]
-
 /-- `LFunctionTrivChar₁` does not vanish on `re s ≥ 1`. -/
 private lemma wpa_LFunctionTrivChar₁_ne_zero {q : ℕ} [NeZero q] {s : ℂ}
     (hs : 1 ≤ s.re) :
@@ -4265,70 +3866,12 @@ lemma exists_abs_sum_residueClass_div_sub_log_le {q : ℕ} [NeZero q]
 end Chebyshev
 
 section
-namespace Chebyshev
-
-/--
-For a reduced residue class `a` modulo `q`, the average of the von Mangoldt function over
-`n ≡ a (mod q)` tends to `1 / φ(q)`. Source: the proved theorem
-`PrimeNumberTheoremAnd.WeakPNT_AP` in
-[PrimeNumberTheoremAnd](https://github.com/AlexKontorovich/PrimeNumberTheoremAnd), revision
-`be5e07e04cde20c5ceabf63759bd097a9c88173f`, and its use in
-[arXiv:2608.24035](https://arxiv.org/abs/2608.24035). Lean preserves the source's natural
-representative and half-open `Finset.range` normalization, while omitting the redundant assumption
-`1 ≤ q`, which follows from `a < q`.
-
-Proves `Wanted` entry `weakPNT_arithmeticProgression`.
--/
-theorem weakPNT_arithmeticProgression {q a : ℕ}
-    (ha : Nat.Coprime a q) (ha_lt : a < q) :
-    Filter.Tendsto
-      (fun N : ℕ =>
-        (∑ n ∈ Finset.range N,
-            if n % q = a then ArithmeticFunction.vonMangoldt n else 0) / (N : ℝ))
-      Filter.atTop (nhds (1 / (Nat.totient q : ℝ))) := by
-  have hqpos : 0 < q := lt_of_le_of_lt (Nat.zero_le a) ha_lt
-  have : NeZero q := ⟨by omega⟩
-  have hphi_pos : (0 : ℝ) < (Nat.totient q : ℝ) :=
-    Nat.cast_pos.mpr (Nat.totient_pos.mpr hqpos)
-  have hb : IsUnit (a : ZMod q) := (ZMod.isUnit_iff_coprime a q).mpr ha
-  have hpsi_div := tendsto_psiResidueClass_div_self (q := q) (a : ZMod q) hb
-  have hseq : Filter.Tendsto
-      (fun M : ℕ => psiResidueClass (a : ZMod q) (M : ℝ) / (M : ℝ))
-      Filter.atTop (nhds (((Nat.totient q : ℝ))⁻¹)) :=
-    hpsi_div.comp tendsto_natCast_atTop_atTop
-  have hfrac : Filter.Tendsto (fun M : ℕ => ((M : ℝ) / ((M : ℝ) + 1)))
-      Filter.atTop (nhds 1) :=
-    tendsto_natCast_div_add_atTop (1 : ℝ)
-  have hmul := hseq.mul hfrac
-  have hlim : Filter.Tendsto
-      (fun M : ℕ => (psiResidueClass (a : ZMod q) (M : ℝ) / (M : ℝ)) *
-        ((M : ℝ) / ((M : ℝ) + 1)))
-      Filter.atTop (nhds (1 / (Nat.totient q : ℝ))) := by
-    rw [one_div]
-    simpa using hmul
-  rw [← Filter.tendsto_add_atTop_iff_nat 1]
-  refine Filter.Tendsto.congr' ?_ hlim
-  filter_upwards [Filter.eventually_ge_atTop 1] with M hM
-  show (psiResidueClass (a : ZMod q) ↑M / ↑M) * (↑M / (↑M + 1))
-    = (∑ n ∈ Finset.range (M + 1),
-      if n % q = a then ArithmeticFunction.vonMangoldt n else 0) / (↑(M + 1))
-  rw [wpa_sum_range_ite_mod_eq ha_lt M]
-  have hM0 : ((M : ℝ)) ≠ 0 := by
-    exact_mod_cast (by omega : M ≠ 0)
-  have hM1 : ((M : ℝ) + 1) ≠ 0 := by
-    have : (0 : ℝ) < (M : ℝ) + 1 := by positivity
-    exact ne_of_gt this
-  push_cast
-  field_simp
-
-end Chebyshev
 end
 end
 
 /- TauberianPort.MathlibExt.NumberTheory.PrimeCounting.LandauRamanujan -/
 section
 /-
-Authors: Adam Kiezun, Muse Spark 1.3, @toskua, Avocado
 -/
 
 namespace MetaMathlibExt

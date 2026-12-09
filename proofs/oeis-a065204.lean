@@ -1,4 +1,8 @@
 import OMAStatements.S_oeis_a065204
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 100000 in
+section
 
 /-
 The EKG foundation in this file is adapted from Tomer Haver, "Explicit rates
@@ -665,27 +669,19 @@ section
 
 namespace EKG
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 /-- Kernel-reduced finite arithmetic; no native_decide is used here. -/
 theorem totient_210 : Nat.totient 210 = 48 := by decide
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem sieve_210_coprime_bound (start len : ℕ) :
     ((Finset.Ico start (start + len)).filter (fun x => Nat.Coprime 210 x)).card
       ≤ 48 * (len / 210 + 1) := by
   simpa only [totient_210] using
     (Nat.Ico_filter_coprime_le (a := 210) start len (by decide))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem small_prime_divisors_210 : ∀ p : Fin 211,
     p.val.Prime → p.val ∣ 210 → p.val ∈ ({2, 3, 5, 7} : Finset ℕ) := by
   decide
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 /-- The four excluded primes are explicitly bounded; all other primes are
 counted by the proved periodic coprimality estimate. -/
 theorem prime_interval_sieve (start len : ℕ) :
@@ -710,12 +706,8 @@ theorem prime_interval_sieve (start len : ℕ) :
     _ ≤ C.card + D.card := Finset.card_union_le C D
     _ ≤ 48 * (len / 210 + 1) + 4 := by omega
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 def priorPeak (f : ℕ → ℕ) (t : ℕ) : ℕ := (Finset.range t).sup f
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 /-- Arithmetic closing of the induction in the manuscript. -/
 theorem bootstrap_step (early primes peak : ℕ)
     (hpeak : peak ≤ 12 * primes + 720)
@@ -723,8 +715,6 @@ theorem bootstrap_step (early primes peak : ℕ)
     early ≤ 12 * primes + 720 := by
   omega
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 /-- CONDITIONAL theorem. The EKG crossing-and-sieve recurrence below must
 still be proved for the real early-even count; this theorem does not assert it. -/
 theorem bootstrap_from_counting_recurrence (early primes : ℕ → ℕ)
@@ -1491,8 +1481,6 @@ namespace EKG
 
 namespace FiniteBase
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 /-- All finite checks use bounded quantifiers and the computable gcd rule. -/
 def GreedyRow (f : ℕ → ℕ) (n : ℕ) : Prop :=
   0 < f n ∧ (∀ i : Fin n, f i.val ≠ f n) ∧
@@ -1509,8 +1497,6 @@ structure CertifiedPrefix (f : ℕ → ℕ) (N : ℕ) : Prop where
   seed_one : f 1 = 2
   rows : ∀ n, 2 ≤ n → n < N → GreedyRow f n
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 /-- Soundness transfers the finite certificate to the actual greedy sequence.
 Every smaller positive eligible candidate is covered by the checked row. -/
 theorem CertifiedPrefix.agrees {f : ℕ → ℕ} {N : ℕ}
@@ -1548,45 +1534,29 @@ theorem CertifiedPrefix.agrees {f : ℕ → ℕ} {N : ℕ}
       · exact s.seed_zero.trans cert.seed_zero.symm
       · exact s.seed_one.trans cert.seed_one.symm
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 def value (n : ℕ) : ℕ :=
   ([1, 2, 4, 6, 3, 9, 12, 8, 10, 5, 15, 18, 14] : List ℕ)[n]?.getD 0
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 theorem checked_rows : ∀ n : Fin 13, 2 ≤ n.val → GreedyRow value n.val := by
   decide
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 theorem certified : CertifiedPrefix value 13 := by
   refine ⟨by decide, by decide, ?_⟩
   intro n hn hN
   exact checked_rows ⟨n, hN⟩ hn
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 theorem first_thirteen (s : GreedySeq) {n : ℕ} (hn : n < 13) : s.a n = value n :=
   certified.agrees s n hn
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 theorem actualA_first_thirteen {n : ℕ} (hn : n < 13) : actualA n = value n :=
   first_thirteen canonical hn
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 /-- A computable prefix set used only after the canonical bridge is proved. -/
 def usedSet (t : ℕ) : Finset ℕ := (Finset.range (t+1)).image value
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 def frontierValue (t : ℕ) : ℕ :=
   ([2, 4, 6, 8, 8, 8, 8, 10, 14, 14, 14, 14, 16] : List ℕ)[t]?.getD 0
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 def FrontierRow (t : ℕ) : Prop :=
   0 < frontierValue t ∧ 2 ∣ frontierValue t ∧ frontierValue t ∉ usedSet t ∧
     ∀ m : Fin (frontierValue t), 0 < m.val → 2 ∣ m.val → m.val ∈ usedSet t
@@ -1595,12 +1565,8 @@ instance (t : ℕ) : Decidable (FrontierRow t) := by
   unfold FrontierRow
   infer_instance
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 theorem checked_frontiers : ∀ t : Fin 13, FrontierRow t.val := by decide
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 theorem usedSet_eq (s : GreedySeq) {t : ℕ} (ht : t < 13) :
     (Finset.range (t+1)).image s.a = usedSet t := by
   unfold usedSet
@@ -1608,15 +1574,11 @@ theorem usedSet_eq (s : GreedySeq) {t : ℕ} (ht : t < 13) :
   intro i hi
   exact first_thirteen s (by have := Finset.mem_range.mp hi; omega)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 theorem usedBefore_iff_mem (s : GreedySeq) {t m : ℕ} (ht : t < 13) :
     UsedBefore s.a (t+1) m ↔ m ∈ usedSet t := by
   rw [← usedSet_eq s ht]
   simp only [UsedBefore, Finset.mem_image, Finset.mem_range]
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 theorem frontier_eq (s : GreedySeq) {t : ℕ} (ht : t < 13) :
     frontier s t = frontierValue t := by
   have hr := checked_frontiers ⟨t, ht⟩
@@ -1629,24 +1591,16 @@ theorem frontier_eq (s : GreedySeq) {t : ℕ} (ht : t < 13) :
   have hmem := hr.2.2.2 ⟨frontier s t, hlt⟩ hp.1 hp.2.1
   exact hp.2.2 ((usedBefore_iff_mem s ht).mpr hmem)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 def earlyCountValue (t : ℕ) : ℕ :=
   ((usedSet t).filter (fun w => 2 ∣ w ∧ frontierValue t < w)).card
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 theorem earlyEvenCount_eq (s : GreedySeq) {t : ℕ} (ht : t < 13) :
     earlyEvenCount s t = earlyCountValue t := by
   unfold earlyEvenCount earlyCountValue
   rw [usedSet_eq s ht, frontier_eq s ht]
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 theorem checked_early_base : ∀ t : Fin 10, earlyCountValue t.val ≤ 1 := by decide
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 /-- The actual canonical count satisfies the requested zero-based cutoff `t ≤ 9`.
 This also contains the manuscript's one-based cutoff `t ≤ 9`. -/
 theorem earlyEvenBase : ∀ t, t ≤ 9 → earlyEvenCount canonical t ≤ 1 := by
@@ -2118,8 +2072,6 @@ section
 namespace EKG
 namespace PrimePatternBase
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 /-- The first 82 terms, with zero-based indices. The list is certified below
 against every smaller candidate in the gcd greedy rule. -/
 def value (n : ℕ) : ℕ :=
@@ -2130,26 +2082,18 @@ def value (n : ℕ) : ℕ :=
     93, 72, 64, 68, 74, 37, 111, 75, 78, 76, 80, 82, 41, 123,
     81, 84, 77, 88, 86, 43, 129] : List ℕ)[n]?.getD 0
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem checked_rows : ∀ n : Fin 82,
     2 ≤ n.val → FiniteBase.GreedyRow value n.val := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certified : FiniteBase.CertifiedPrefix value 82 := by
   refine ⟨by decide, by decide, ?_⟩
   intro n hn hN
   exact checked_rows ⟨n, hN⟩ hn
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem first_eighty_two (s : GreedySeq) {n : ℕ} (hn : n < 82) :
     s.a n = value n := certified.agrees s n hn
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 /-- A bounded certificate of all odd-prime triples needed for the finite base.
 The bound on `i` also puts both following terms inside the certified prefix. -/
 theorem checked_triples : ∀ p : Fin 44, p.val.Prime → p.val ≠ 2 →
@@ -2157,8 +2101,6 @@ theorem checked_triples : ∀ p : Fin 44, p.val.Prime → p.val ≠ 2 →
       value (i.val+1) = p.val ∧ value (i.val+2) = 3*p.val := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem small_prime_triple (s : GreedySeq) {p : ℕ}
     (hp : p.Prime) (hp43 : p ≤ 43) (hp2 : p ≠ 2) :
     ∃ i : ℕ, i < 80 ∧ s.a i = 2*p ∧ s.a (i+1) = p ∧ s.a (i+2) = 3*p := by
@@ -2169,8 +2111,6 @@ theorem small_prime_triple (s : GreedySeq) {p : ℕ}
   · exact (first_eighty_two s (by have := i.isLt; omega)).trans hsecond
   · exact (first_eighty_two s (by have := i.isLt; omega)).trans hthird
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 /-- Injectivity identifies the checked prime occurrence with the term after
 an arbitrary first introduction, so no bound on the given index is assumed. -/
 theorem firstMultiple_eq_twice (s : GreedySeq) {n p : ℕ}
@@ -2181,8 +2121,6 @@ theorem firstMultiple_eq_twice (s : GreedySeq) {n p : ℕ}
   have hni : n = i := by omega
   simpa [hni] using hfirst
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem small_prime_introduction (s : GreedySeq) {p : ℕ}
     (hp : p.Prime) (hp43 : p ≤ 43) (hp2 : p ≠ 2) :
     ∃ i : ℕ, i < 80 ∧ NewPrimeAt s i p ∧
@@ -2192,8 +2130,6 @@ theorem small_prime_introduction (s : GreedySeq) {p : ℕ}
   refine ⟨i, hi, ?_, hfirst, hsecond, hthird⟩
   simpa using hnew
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem introduction_triple (s : GreedySeq) {n p : ℕ}
     (hnew : NewPrimeAt s n p) (hp43 : p ≤ 43) (hp2 : p ≠ 2) :
     s.a n = 2*p ∧ s.a (n+1) = p ∧ s.a (n+2) = 3*p := by
@@ -2215,21 +2151,15 @@ section
 namespace EKG
 namespace PatternCount
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 /-- The number of integers strictly between p/3 and p/2 for an odd prime p. -/
 def D (p : ℕ) : ℕ := (p-1)/2 - p/3
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 /-- Composite-base and prime-base upward-crossing labels. Natural square root
 is the floor of the real square root, and primeCounting includes its endpoint. -/
 def U (p : ℕ) : ℕ :=
   Nat.primeCounting (Nat.sqrt (2*p)) +
     (Nat.primeCounting (p-1) - Nat.primeCounting (2*p/3))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 /-- For the relevant primes the grouped subtraction equals the manuscript's
 sum followed by subtraction; no natural-number truncation changes the value. -/
 theorem U_eq_sum_sub {p : ℕ} (hp : 3 ≤ p) :
@@ -2248,8 +2178,6 @@ equal to Nat.primeCounting by induction. The final finite inequality is also
 checked in 64-value blocks. Nat.Prime, Nat.primeCounting, D, U, and every
 upstream theorem statement remain unchanged. -/
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem prime_iff_sqrt_fin (n : ℕ) :
     n.Prime ↔ 2 ≤ n ∧
       ∀ d : Fin (Nat.sqrt n + 1), 2 ≤ d.val → ¬ d.val ∣ n := by
@@ -2264,14 +2192,10 @@ private theorem prime_iff_sqrt_fin (n : ℕ) :
     intro d hd hds
     exact hdiv ⟨d, Nat.lt_succ_iff.mpr hds⟩ hd
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 /-- The proved square-root decision procedure uses ordinary kernel reduction. -/
 private def sqrtDecidablePrime (n : ℕ) : Decidable n.Prime :=
   decidable_of_iff' _ (prime_iff_sqrt_fin n)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem primeCounting_eq_fast (n : ℕ) :
     Nat.primeCounting n = @Nat.count Nat.Prime sqrtDecidablePrime (n+1) := by
   have heq : Nat.decidablePrime = sqrtDecidablePrime := by
@@ -2280,15 +2204,11 @@ private theorem primeCounting_eq_fast (n : ℕ) :
   change @Nat.count Nat.Prime Nat.decidablePrime (n+1) = _
   rw [heq]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 /-- The explicit instance prevents recurrence checks from using the default
 trial-division procedure embedded in an ordinary proposition-level if. -/
 private def fastPrimeFlag (n : ℕ) : ℕ :=
   @ite ℕ n.Prime (sqrtDecidablePrime n) 1 0
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem fastPrimeFlag_eq (n : ℕ) :
     fastPrimeFlag n = if n.Prime then 1 else 0 := by
   have heq : sqrtDecidablePrime n = Nat.decidablePrime n :=
@@ -2296,8 +2216,6 @@ private theorem fastPrimeFlag_eq (n : ℕ) :
   unfold fastPrimeFlag
   rw [heq]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 /-- Untrusted finite data, indexed by a balanced tree of thresholds.
 Only pc_correct below connects this table to mathematical prime counting. -/
 private def pc (n : ℕ) : ℕ :=
@@ -3995,403 +3913,269 @@ private def pc (n : ℕ) : ℕ :=
                     else
                       564
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem pc_zero : pc 0 = 0 := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def RecurrenceBlock (b : ℕ) : Prop :=
   ∀ i : Fin 64,
     pc (64*b + i.val + 1) =
       pc (64*b + i.val) + fastPrimeFlag (64*b + i.val + 1)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_0 : RecurrenceBlock 0 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_1 : RecurrenceBlock 1 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_2 : RecurrenceBlock 2 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_3 : RecurrenceBlock 3 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_4 : RecurrenceBlock 4 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_5 : RecurrenceBlock 5 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_6 : RecurrenceBlock 6 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_7 : RecurrenceBlock 7 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_8 : RecurrenceBlock 8 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_9 : RecurrenceBlock 9 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_10 : RecurrenceBlock 10 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_11 : RecurrenceBlock 11 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_12 : RecurrenceBlock 12 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_13 : RecurrenceBlock 13 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_14 : RecurrenceBlock 14 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_15 : RecurrenceBlock 15 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_16 : RecurrenceBlock 16 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_17 : RecurrenceBlock 17 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_18 : RecurrenceBlock 18 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_19 : RecurrenceBlock 19 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_20 : RecurrenceBlock 20 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_21 : RecurrenceBlock 21 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_22 : RecurrenceBlock 22 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_23 : RecurrenceBlock 23 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_24 : RecurrenceBlock 24 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_25 : RecurrenceBlock 25 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_26 : RecurrenceBlock 26 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_27 : RecurrenceBlock 27 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_28 : RecurrenceBlock 28 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_29 : RecurrenceBlock 29 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_30 : RecurrenceBlock 30 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_31 : RecurrenceBlock 31 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_32 : RecurrenceBlock 32 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_33 : RecurrenceBlock 33 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_34 : RecurrenceBlock 34 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_35 : RecurrenceBlock 35 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_36 : RecurrenceBlock 36 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_37 : RecurrenceBlock 37 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_38 : RecurrenceBlock 38 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_39 : RecurrenceBlock 39 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_40 : RecurrenceBlock 40 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_41 : RecurrenceBlock 41 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_42 : RecurrenceBlock 42 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_43 : RecurrenceBlock 43 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_44 : RecurrenceBlock 44 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_45 : RecurrenceBlock 45 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_46 : RecurrenceBlock 46 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_47 : RecurrenceBlock 47 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_48 : RecurrenceBlock 48 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_49 : RecurrenceBlock 49 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_50 : RecurrenceBlock 50 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_51 : RecurrenceBlock 51 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_52 : RecurrenceBlock 52 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_53 : RecurrenceBlock 53 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_54 : RecurrenceBlock 54 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_55 : RecurrenceBlock 55 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_56 : RecurrenceBlock 56 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_57 : RecurrenceBlock 57 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_58 : RecurrenceBlock 58 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_59 : RecurrenceBlock 59 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_60 : RecurrenceBlock 60 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_61 : RecurrenceBlock 61 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_62 : RecurrenceBlock 62 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_block_63 : RecurrenceBlock 63 := by
   unfold RecurrenceBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem recurrence_blocks (b : ℕ) (hb : b < 64) :
     RecurrenceBlock b := by
   by_cases h32 : b < 32
@@ -4776,8 +4560,6 @@ private theorem recurrence_blocks (b : ℕ) (hb : b < 64) :
               subst b
               exact recurrence_block_63
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem pc_recurrence (n : ℕ) (hn : n < 4096) :
     pc (n+1) = pc n + fastPrimeFlag (n+1) := by
   have hb : n / 64 < 64 := by omega
@@ -4789,8 +4571,6 @@ private theorem pc_recurrence (n : ℕ) (hn : n < 4096) :
   have heq : 64 * (n / 64) + n % 64 = n := by omega
   simpa only [heq] using h
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 /-- Every table entry in the advertised range is the exact inclusive count.
 The argument uses the mathematical count recurrence, not Python primality. -/
 private theorem pc_correct : ∀ n : ℕ, n ≤ 4096 → pc n = Nat.primeCounting n := by
@@ -4808,400 +4588,268 @@ private theorem pc_correct : ∀ n : ℕ, n ≤ 4096 → pc n = Nat.primeCountin
           (Nat.count_succ Nat.Prime (n+1))
       exact hcount.symm
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def TableInequalityBlock (b : ℕ) : Prop :=
   ∀ i : Fin 64, fastPrimeFlag (64*b + i.val) = 1 → 43 < 64*b + i.val →
     pc (Nat.sqrt (2*(64*b + i.val))) +
       (pc (64*b + i.val - 1) - pc (2*(64*b + i.val)/3)) <
         D (64*b + i.val) + 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_0 : TableInequalityBlock 0 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_1 : TableInequalityBlock 1 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_2 : TableInequalityBlock 2 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_3 : TableInequalityBlock 3 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_4 : TableInequalityBlock 4 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_5 : TableInequalityBlock 5 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_6 : TableInequalityBlock 6 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_7 : TableInequalityBlock 7 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_8 : TableInequalityBlock 8 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_9 : TableInequalityBlock 9 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_10 : TableInequalityBlock 10 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_11 : TableInequalityBlock 11 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_12 : TableInequalityBlock 12 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_13 : TableInequalityBlock 13 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_14 : TableInequalityBlock 14 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_15 : TableInequalityBlock 15 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_16 : TableInequalityBlock 16 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_17 : TableInequalityBlock 17 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_18 : TableInequalityBlock 18 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_19 : TableInequalityBlock 19 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_20 : TableInequalityBlock 20 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_21 : TableInequalityBlock 21 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_22 : TableInequalityBlock 22 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_23 : TableInequalityBlock 23 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_24 : TableInequalityBlock 24 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_25 : TableInequalityBlock 25 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_26 : TableInequalityBlock 26 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_27 : TableInequalityBlock 27 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_28 : TableInequalityBlock 28 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_29 : TableInequalityBlock 29 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_30 : TableInequalityBlock 30 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_31 : TableInequalityBlock 31 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_32 : TableInequalityBlock 32 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_33 : TableInequalityBlock 33 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_34 : TableInequalityBlock 34 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_35 : TableInequalityBlock 35 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_36 : TableInequalityBlock 36 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_37 : TableInequalityBlock 37 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_38 : TableInequalityBlock 38 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_39 : TableInequalityBlock 39 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_40 : TableInequalityBlock 40 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_41 : TableInequalityBlock 41 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_42 : TableInequalityBlock 42 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_43 : TableInequalityBlock 43 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_44 : TableInequalityBlock 44 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_45 : TableInequalityBlock 45 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_46 : TableInequalityBlock 46 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_47 : TableInequalityBlock 47 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_48 : TableInequalityBlock 48 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_49 : TableInequalityBlock 49 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_50 : TableInequalityBlock 50 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_51 : TableInequalityBlock 51 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_52 : TableInequalityBlock 52 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_53 : TableInequalityBlock 53 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_54 : TableInequalityBlock 54 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_55 : TableInequalityBlock 55 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_56 : TableInequalityBlock 56 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_57 : TableInequalityBlock 57 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_58 : TableInequalityBlock 58 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_59 : TableInequalityBlock 59 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_60 : TableInequalityBlock 60 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_61 : TableInequalityBlock 61 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_62 : TableInequalityBlock 62 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_block_63 : TableInequalityBlock 63 := by
   unfold TableInequalityBlock
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem inequality_blocks (b : ℕ) (hb : b < 64) :
     TableInequalityBlock b := by
   by_cases h32 : b < 32
@@ -5586,8 +5234,6 @@ private theorem inequality_blocks (b : ℕ) (hb : b < 64) :
               subst b
               exact inequality_block_63
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem checked_finite : ∀ p : Fin 4096,
     p.val.Prime → 43 < p.val → U p.val < D p.val + 1 := by
   intro p hp hlo
@@ -5616,14 +5262,10 @@ theorem checked_finite : ∀ p : Fin 4096,
     rw [fastPrimeFlag_eq, if_pos hp]
   exact h hflag hlo
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem finite_inequality {p : ℕ} (hp : p.Prime) (hlo : 43 < p)
     (hhi : p < 4096) : U p < D p + 1 :=
   checked_finite ⟨p, hhi⟩ hp hlo
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem finite_crossing_inequality {p : ℕ} (hp : p.Prime) (hlo : 43 < p)
     (hhi : p < 4096) :
     Nat.primeCounting (Nat.sqrt (2*p)) + Nat.primeCounting (p-1) -
@@ -7627,416 +7269,278 @@ private theorem joinBlocks {p : ℕ → Prop} {lo mid hi : ℕ}
   · exact left i hlow h
   · exact right i (by omega) hhigh
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock0 :
     ∀ j : Fin 32, initialCheck (0 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock32 :
     ∀ j : Fin 32, initialCheck (32 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock64 :
     ∀ j : Fin 32, initialCheck (64 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock96 :
     ∀ j : Fin 32, initialCheck (96 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock128 :
     ∀ j : Fin 32, initialCheck (128 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock160 :
     ∀ j : Fin 32, initialCheck (160 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock192 :
     ∀ j : Fin 32, initialCheck (192 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock224 :
     ∀ j : Fin 32, initialCheck (224 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock256 :
     ∀ j : Fin 32, initialCheck (256 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock288 :
     ∀ j : Fin 32, initialCheck (288 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock320 :
     ∀ j : Fin 32, initialCheck (320 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock352 :
     ∀ j : Fin 32, initialCheck (352 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock384 :
     ∀ j : Fin 32, initialCheck (384 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock416 :
     ∀ j : Fin 32, initialCheck (416 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock448 :
     ∀ j : Fin 32, initialCheck (448 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock480 :
     ∀ j : Fin 32, initialCheck (480 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock512 :
     ∀ j : Fin 32, initialCheck (512 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock544 :
     ∀ j : Fin 32, initialCheck (544 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock576 :
     ∀ j : Fin 32, initialCheck (576 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock608 :
     ∀ j : Fin 32, initialCheck (608 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock640 :
     ∀ j : Fin 32, initialCheck (640 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock672 :
     ∀ j : Fin 32, initialCheck (672 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock704 :
     ∀ j : Fin 32, initialCheck (704 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock736 :
     ∀ j : Fin 32, initialCheck (736 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock768 :
     ∀ j : Fin 32, initialCheck (768 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock800 :
     ∀ j : Fin 32, initialCheck (800 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock832 :
     ∀ j : Fin 32, initialCheck (832 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock864 :
     ∀ j : Fin 32, initialCheck (864 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock896 :
     ∀ j : Fin 32, initialCheck (896 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock928 :
     ∀ j : Fin 32, initialCheck (928 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock960 :
     ∀ j : Fin 32, initialCheck (960 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock992 :
     ∀ j : Fin 32, initialCheck (992 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock1024 :
     ∀ j : Fin 32, initialCheck (1024 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock1056 :
     ∀ j : Fin 32, initialCheck (1056 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock1088 :
     ∀ j : Fin 32, initialCheck (1088 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock1120 :
     ∀ j : Fin 32, initialCheck (1120 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock1152 :
     ∀ j : Fin 32, initialCheck (1152 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock1184 :
     ∀ j : Fin 32, initialCheck (1184 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock1216 :
     ∀ j : Fin 32, initialCheck (1216 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock1248 :
     ∀ j : Fin 32, initialCheck (1248 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock1280 :
     ∀ j : Fin 32, initialCheck (1280 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock1312 :
     ∀ j : Fin 32, initialCheck (1312 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock1344 :
     ∀ j : Fin 32, initialCheck (1344 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock1376 :
     ∀ j : Fin 32, initialCheck (1376 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock1408 :
     ∀ j : Fin 32, initialCheck (1408 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock1440 :
     ∀ j : Fin 32, initialCheck (1440 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock1472 :
     ∀ j : Fin 32, initialCheck (1472 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock1504 :
     ∀ j : Fin 32, initialCheck (1504 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock1536 :
     ∀ j : Fin 32, initialCheck (1536 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock1568 :
     ∀ j : Fin 32, initialCheck (1568 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock1600 :
     ∀ j : Fin 32, initialCheck (1600 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock1632 :
     ∀ j : Fin 32, initialCheck (1632 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock1664 :
     ∀ j : Fin 32, initialCheck (1664 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock1696 :
     ∀ j : Fin 32, initialCheck (1696 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock1728 :
     ∀ j : Fin 32, initialCheck (1728 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock1760 :
     ∀ j : Fin 32, initialCheck (1760 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock1792 :
     ∀ j : Fin 32, initialCheck (1792 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock1824 :
     ∀ j : Fin 32, initialCheck (1824 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock1856 :
     ∀ j : Fin 32, initialCheck (1856 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock1888 :
     ∀ j : Fin 32, initialCheck (1888 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock1920 :
     ∀ j : Fin 32, initialCheck (1920 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock1952 :
     ∀ j : Fin 32, initialCheck (1952 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock1984 :
     ∀ j : Fin 32, initialCheck (1984 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock2016 :
     ∀ j : Fin 32, initialCheck (2016 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock2048 :
     ∀ j : Fin 32, initialCheck (2048 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock2080 :
     ∀ j : Fin 32, initialCheck (2080 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock2112 :
     ∀ j : Fin 32, initialCheck (2112 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock2144 :
     ∀ j : Fin 32, initialCheck (2144 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem initialsBlock2176 :
     ∀ j : Fin 31, initialCheck (2176 + j.val) := by
   decide +kernel
@@ -8249,656 +7753,438 @@ private theorem initialsChecked :
     )
   )
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock0 :
     ∀ j : Fin 32, reverseCheck (0 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock32 :
     ∀ j : Fin 32, reverseCheck (32 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock64 :
     ∀ j : Fin 32, reverseCheck (64 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock96 :
     ∀ j : Fin 32, reverseCheck (96 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock128 :
     ∀ j : Fin 32, reverseCheck (128 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock160 :
     ∀ j : Fin 32, reverseCheck (160 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock192 :
     ∀ j : Fin 32, reverseCheck (192 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock224 :
     ∀ j : Fin 32, reverseCheck (224 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock256 :
     ∀ j : Fin 32, reverseCheck (256 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock288 :
     ∀ j : Fin 32, reverseCheck (288 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock320 :
     ∀ j : Fin 32, reverseCheck (320 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock352 :
     ∀ j : Fin 32, reverseCheck (352 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock384 :
     ∀ j : Fin 32, reverseCheck (384 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock416 :
     ∀ j : Fin 32, reverseCheck (416 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock448 :
     ∀ j : Fin 32, reverseCheck (448 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock480 :
     ∀ j : Fin 32, reverseCheck (480 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock512 :
     ∀ j : Fin 32, reverseCheck (512 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock544 :
     ∀ j : Fin 32, reverseCheck (544 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock576 :
     ∀ j : Fin 32, reverseCheck (576 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock608 :
     ∀ j : Fin 32, reverseCheck (608 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock640 :
     ∀ j : Fin 32, reverseCheck (640 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock672 :
     ∀ j : Fin 32, reverseCheck (672 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock704 :
     ∀ j : Fin 32, reverseCheck (704 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock736 :
     ∀ j : Fin 32, reverseCheck (736 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock768 :
     ∀ j : Fin 32, reverseCheck (768 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock800 :
     ∀ j : Fin 32, reverseCheck (800 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock832 :
     ∀ j : Fin 32, reverseCheck (832 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock864 :
     ∀ j : Fin 32, reverseCheck (864 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock896 :
     ∀ j : Fin 32, reverseCheck (896 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock928 :
     ∀ j : Fin 32, reverseCheck (928 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock960 :
     ∀ j : Fin 32, reverseCheck (960 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock992 :
     ∀ j : Fin 32, reverseCheck (992 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock1024 :
     ∀ j : Fin 32, reverseCheck (1024 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock1056 :
     ∀ j : Fin 32, reverseCheck (1056 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock1088 :
     ∀ j : Fin 32, reverseCheck (1088 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock1120 :
     ∀ j : Fin 32, reverseCheck (1120 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock1152 :
     ∀ j : Fin 32, reverseCheck (1152 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock1184 :
     ∀ j : Fin 32, reverseCheck (1184 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock1216 :
     ∀ j : Fin 32, reverseCheck (1216 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock1248 :
     ∀ j : Fin 32, reverseCheck (1248 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock1280 :
     ∀ j : Fin 32, reverseCheck (1280 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock1312 :
     ∀ j : Fin 32, reverseCheck (1312 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock1344 :
     ∀ j : Fin 32, reverseCheck (1344 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock1376 :
     ∀ j : Fin 32, reverseCheck (1376 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock1408 :
     ∀ j : Fin 32, reverseCheck (1408 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock1440 :
     ∀ j : Fin 32, reverseCheck (1440 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock1472 :
     ∀ j : Fin 32, reverseCheck (1472 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock1504 :
     ∀ j : Fin 32, reverseCheck (1504 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock1536 :
     ∀ j : Fin 32, reverseCheck (1536 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock1568 :
     ∀ j : Fin 32, reverseCheck (1568 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock1600 :
     ∀ j : Fin 32, reverseCheck (1600 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock1632 :
     ∀ j : Fin 32, reverseCheck (1632 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock1664 :
     ∀ j : Fin 32, reverseCheck (1664 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock1696 :
     ∀ j : Fin 32, reverseCheck (1696 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock1728 :
     ∀ j : Fin 32, reverseCheck (1728 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock1760 :
     ∀ j : Fin 32, reverseCheck (1760 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock1792 :
     ∀ j : Fin 32, reverseCheck (1792 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock1824 :
     ∀ j : Fin 32, reverseCheck (1824 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock1856 :
     ∀ j : Fin 32, reverseCheck (1856 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock1888 :
     ∀ j : Fin 32, reverseCheck (1888 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock1920 :
     ∀ j : Fin 32, reverseCheck (1920 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock1952 :
     ∀ j : Fin 32, reverseCheck (1952 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock1984 :
     ∀ j : Fin 32, reverseCheck (1984 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock2016 :
     ∀ j : Fin 32, reverseCheck (2016 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock2048 :
     ∀ j : Fin 32, reverseCheck (2048 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock2080 :
     ∀ j : Fin 32, reverseCheck (2080 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock2112 :
     ∀ j : Fin 32, reverseCheck (2112 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock2144 :
     ∀ j : Fin 32, reverseCheck (2144 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock2176 :
     ∀ j : Fin 32, reverseCheck (2176 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock2208 :
     ∀ j : Fin 32, reverseCheck (2208 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock2240 :
     ∀ j : Fin 32, reverseCheck (2240 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock2272 :
     ∀ j : Fin 32, reverseCheck (2272 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock2304 :
     ∀ j : Fin 32, reverseCheck (2304 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock2336 :
     ∀ j : Fin 32, reverseCheck (2336 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock2368 :
     ∀ j : Fin 32, reverseCheck (2368 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock2400 :
     ∀ j : Fin 32, reverseCheck (2400 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock2432 :
     ∀ j : Fin 32, reverseCheck (2432 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock2464 :
     ∀ j : Fin 32, reverseCheck (2464 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock2496 :
     ∀ j : Fin 32, reverseCheck (2496 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock2528 :
     ∀ j : Fin 32, reverseCheck (2528 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock2560 :
     ∀ j : Fin 32, reverseCheck (2560 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock2592 :
     ∀ j : Fin 32, reverseCheck (2592 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock2624 :
     ∀ j : Fin 32, reverseCheck (2624 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock2656 :
     ∀ j : Fin 32, reverseCheck (2656 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock2688 :
     ∀ j : Fin 32, reverseCheck (2688 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock2720 :
     ∀ j : Fin 32, reverseCheck (2720 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock2752 :
     ∀ j : Fin 32, reverseCheck (2752 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock2784 :
     ∀ j : Fin 32, reverseCheck (2784 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock2816 :
     ∀ j : Fin 32, reverseCheck (2816 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock2848 :
     ∀ j : Fin 32, reverseCheck (2848 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock2880 :
     ∀ j : Fin 32, reverseCheck (2880 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock2912 :
     ∀ j : Fin 32, reverseCheck (2912 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock2944 :
     ∀ j : Fin 32, reverseCheck (2944 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock2976 :
     ∀ j : Fin 32, reverseCheck (2976 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock3008 :
     ∀ j : Fin 32, reverseCheck (3008 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock3040 :
     ∀ j : Fin 32, reverseCheck (3040 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock3072 :
     ∀ j : Fin 32, reverseCheck (3072 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock3104 :
     ∀ j : Fin 32, reverseCheck (3104 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock3136 :
     ∀ j : Fin 32, reverseCheck (3136 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock3168 :
     ∀ j : Fin 32, reverseCheck (3168 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock3200 :
     ∀ j : Fin 32, reverseCheck (3200 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock3232 :
     ∀ j : Fin 32, reverseCheck (3232 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock3264 :
     ∀ j : Fin 32, reverseCheck (3264 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock3296 :
     ∀ j : Fin 32, reverseCheck (3296 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock3328 :
     ∀ j : Fin 32, reverseCheck (3328 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock3360 :
     ∀ j : Fin 32, reverseCheck (3360 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock3392 :
     ∀ j : Fin 32, reverseCheck (3392 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock3424 :
     ∀ j : Fin 32, reverseCheck (3424 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem reversesBlock3456 :
     ∀ j : Fin 4, reverseCheck (3456 + j.val) := by
   decide +kernel
@@ -9231,974 +8517,650 @@ private theorem reversesChecked :
     )
   )
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock0 :
     ∀ j : Fin 32, windowCheck (0 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock32 :
     ∀ j : Fin 32, windowCheck (32 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock64 :
     ∀ j : Fin 32, windowCheck (64 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock96 :
     ∀ j : Fin 32, windowCheck (96 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock128 :
     ∀ j : Fin 32, windowCheck (128 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock160 :
     ∀ j : Fin 32, windowCheck (160 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock192 :
     ∀ j : Fin 32, windowCheck (192 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock224 :
     ∀ j : Fin 32, windowCheck (224 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock256 :
     ∀ j : Fin 32, windowCheck (256 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock288 :
     ∀ j : Fin 32, windowCheck (288 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock320 :
     ∀ j : Fin 32, windowCheck (320 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock352 :
     ∀ j : Fin 32, windowCheck (352 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock384 :
     ∀ j : Fin 32, windowCheck (384 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock416 :
     ∀ j : Fin 32, windowCheck (416 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock448 :
     ∀ j : Fin 32, windowCheck (448 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock480 :
     ∀ j : Fin 32, windowCheck (480 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock512 :
     ∀ j : Fin 32, windowCheck (512 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock544 :
     ∀ j : Fin 32, windowCheck (544 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock576 :
     ∀ j : Fin 32, windowCheck (576 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock608 :
     ∀ j : Fin 32, windowCheck (608 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock640 :
     ∀ j : Fin 32, windowCheck (640 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock672 :
     ∀ j : Fin 32, windowCheck (672 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock704 :
     ∀ j : Fin 32, windowCheck (704 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock736 :
     ∀ j : Fin 32, windowCheck (736 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock768 :
     ∀ j : Fin 32, windowCheck (768 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock800 :
     ∀ j : Fin 32, windowCheck (800 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock832 :
     ∀ j : Fin 32, windowCheck (832 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock864 :
     ∀ j : Fin 32, windowCheck (864 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock896 :
     ∀ j : Fin 32, windowCheck (896 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock928 :
     ∀ j : Fin 32, windowCheck (928 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock960 :
     ∀ j : Fin 32, windowCheck (960 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock992 :
     ∀ j : Fin 32, windowCheck (992 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock1024 :
     ∀ j : Fin 32, windowCheck (1024 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock1056 :
     ∀ j : Fin 32, windowCheck (1056 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock1088 :
     ∀ j : Fin 32, windowCheck (1088 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock1120 :
     ∀ j : Fin 32, windowCheck (1120 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock1152 :
     ∀ j : Fin 32, windowCheck (1152 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock1184 :
     ∀ j : Fin 32, windowCheck (1184 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock1216 :
     ∀ j : Fin 32, windowCheck (1216 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock1248 :
     ∀ j : Fin 32, windowCheck (1248 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock1280 :
     ∀ j : Fin 32, windowCheck (1280 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock1312 :
     ∀ j : Fin 32, windowCheck (1312 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock1344 :
     ∀ j : Fin 32, windowCheck (1344 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock1376 :
     ∀ j : Fin 32, windowCheck (1376 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock1408 :
     ∀ j : Fin 32, windowCheck (1408 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock1440 :
     ∀ j : Fin 32, windowCheck (1440 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock1472 :
     ∀ j : Fin 32, windowCheck (1472 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock1504 :
     ∀ j : Fin 32, windowCheck (1504 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock1536 :
     ∀ j : Fin 32, windowCheck (1536 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock1568 :
     ∀ j : Fin 32, windowCheck (1568 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock1600 :
     ∀ j : Fin 32, windowCheck (1600 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock1632 :
     ∀ j : Fin 32, windowCheck (1632 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock1664 :
     ∀ j : Fin 32, windowCheck (1664 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock1696 :
     ∀ j : Fin 32, windowCheck (1696 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock1728 :
     ∀ j : Fin 32, windowCheck (1728 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock1760 :
     ∀ j : Fin 32, windowCheck (1760 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock1792 :
     ∀ j : Fin 32, windowCheck (1792 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock1824 :
     ∀ j : Fin 32, windowCheck (1824 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock1856 :
     ∀ j : Fin 32, windowCheck (1856 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock1888 :
     ∀ j : Fin 32, windowCheck (1888 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock1920 :
     ∀ j : Fin 32, windowCheck (1920 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock1952 :
     ∀ j : Fin 32, windowCheck (1952 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock1984 :
     ∀ j : Fin 32, windowCheck (1984 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock2016 :
     ∀ j : Fin 32, windowCheck (2016 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock2048 :
     ∀ j : Fin 32, windowCheck (2048 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock2080 :
     ∀ j : Fin 32, windowCheck (2080 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock2112 :
     ∀ j : Fin 32, windowCheck (2112 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock2144 :
     ∀ j : Fin 32, windowCheck (2144 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock2176 :
     ∀ j : Fin 32, windowCheck (2176 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock2208 :
     ∀ j : Fin 32, windowCheck (2208 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock2240 :
     ∀ j : Fin 32, windowCheck (2240 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock2272 :
     ∀ j : Fin 32, windowCheck (2272 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock2304 :
     ∀ j : Fin 32, windowCheck (2304 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock2336 :
     ∀ j : Fin 32, windowCheck (2336 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock2368 :
     ∀ j : Fin 32, windowCheck (2368 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock2400 :
     ∀ j : Fin 32, windowCheck (2400 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock2432 :
     ∀ j : Fin 32, windowCheck (2432 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock2464 :
     ∀ j : Fin 32, windowCheck (2464 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock2496 :
     ∀ j : Fin 32, windowCheck (2496 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock2528 :
     ∀ j : Fin 32, windowCheck (2528 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock2560 :
     ∀ j : Fin 32, windowCheck (2560 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock2592 :
     ∀ j : Fin 32, windowCheck (2592 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock2624 :
     ∀ j : Fin 32, windowCheck (2624 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock2656 :
     ∀ j : Fin 32, windowCheck (2656 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock2688 :
     ∀ j : Fin 32, windowCheck (2688 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock2720 :
     ∀ j : Fin 32, windowCheck (2720 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock2752 :
     ∀ j : Fin 32, windowCheck (2752 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock2784 :
     ∀ j : Fin 32, windowCheck (2784 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock2816 :
     ∀ j : Fin 32, windowCheck (2816 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock2848 :
     ∀ j : Fin 32, windowCheck (2848 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock2880 :
     ∀ j : Fin 32, windowCheck (2880 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock2912 :
     ∀ j : Fin 32, windowCheck (2912 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock2944 :
     ∀ j : Fin 32, windowCheck (2944 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock2976 :
     ∀ j : Fin 32, windowCheck (2976 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock3008 :
     ∀ j : Fin 32, windowCheck (3008 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock3040 :
     ∀ j : Fin 32, windowCheck (3040 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock3072 :
     ∀ j : Fin 32, windowCheck (3072 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock3104 :
     ∀ j : Fin 32, windowCheck (3104 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock3136 :
     ∀ j : Fin 32, windowCheck (3136 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock3168 :
     ∀ j : Fin 32, windowCheck (3168 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock3200 :
     ∀ j : Fin 32, windowCheck (3200 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock3232 :
     ∀ j : Fin 32, windowCheck (3232 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock3264 :
     ∀ j : Fin 32, windowCheck (3264 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock3296 :
     ∀ j : Fin 32, windowCheck (3296 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock3328 :
     ∀ j : Fin 32, windowCheck (3328 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock3360 :
     ∀ j : Fin 32, windowCheck (3360 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock3392 :
     ∀ j : Fin 32, windowCheck (3392 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock3424 :
     ∀ j : Fin 32, windowCheck (3424 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock3456 :
     ∀ j : Fin 32, windowCheck (3456 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock3488 :
     ∀ j : Fin 32, windowCheck (3488 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock3520 :
     ∀ j : Fin 32, windowCheck (3520 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock3552 :
     ∀ j : Fin 32, windowCheck (3552 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock3584 :
     ∀ j : Fin 32, windowCheck (3584 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock3616 :
     ∀ j : Fin 32, windowCheck (3616 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock3648 :
     ∀ j : Fin 32, windowCheck (3648 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock3680 :
     ∀ j : Fin 32, windowCheck (3680 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock3712 :
     ∀ j : Fin 32, windowCheck (3712 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock3744 :
     ∀ j : Fin 32, windowCheck (3744 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock3776 :
     ∀ j : Fin 32, windowCheck (3776 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock3808 :
     ∀ j : Fin 32, windowCheck (3808 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock3840 :
     ∀ j : Fin 32, windowCheck (3840 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock3872 :
     ∀ j : Fin 32, windowCheck (3872 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock3904 :
     ∀ j : Fin 32, windowCheck (3904 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock3936 :
     ∀ j : Fin 32, windowCheck (3936 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock3968 :
     ∀ j : Fin 32, windowCheck (3968 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock4000 :
     ∀ j : Fin 32, windowCheck (4000 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock4032 :
     ∀ j : Fin 32, windowCheck (4032 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock4064 :
     ∀ j : Fin 32, windowCheck (4064 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock4096 :
     ∀ j : Fin 32, windowCheck (4096 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock4128 :
     ∀ j : Fin 32, windowCheck (4128 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock4160 :
     ∀ j : Fin 32, windowCheck (4160 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock4192 :
     ∀ j : Fin 32, windowCheck (4192 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock4224 :
     ∀ j : Fin 32, windowCheck (4224 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock4256 :
     ∀ j : Fin 32, windowCheck (4256 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock4288 :
     ∀ j : Fin 32, windowCheck (4288 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock4320 :
     ∀ j : Fin 32, windowCheck (4320 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock4352 :
     ∀ j : Fin 32, windowCheck (4352 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock4384 :
     ∀ j : Fin 32, windowCheck (4384 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock4416 :
     ∀ j : Fin 32, windowCheck (4416 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock4448 :
     ∀ j : Fin 32, windowCheck (4448 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock4480 :
     ∀ j : Fin 32, windowCheck (4480 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock4512 :
     ∀ j : Fin 32, windowCheck (4512 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock4544 :
     ∀ j : Fin 32, windowCheck (4544 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock4576 :
     ∀ j : Fin 32, windowCheck (4576 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock4608 :
     ∀ j : Fin 32, windowCheck (4608 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock4640 :
     ∀ j : Fin 32, windowCheck (4640 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock4672 :
     ∀ j : Fin 32, windowCheck (4672 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock4704 :
     ∀ j : Fin 32, windowCheck (4704 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock4736 :
     ∀ j : Fin 32, windowCheck (4736 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock4768 :
     ∀ j : Fin 32, windowCheck (4768 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock4800 :
     ∀ j : Fin 32, windowCheck (4800 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock4832 :
     ∀ j : Fin 32, windowCheck (4832 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock4864 :
     ∀ j : Fin 32, windowCheck (4864 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock4896 :
     ∀ j : Fin 32, windowCheck (4896 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock4928 :
     ∀ j : Fin 32, windowCheck (4928 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock4960 :
     ∀ j : Fin 32, windowCheck (4960 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock4992 :
     ∀ j : Fin 32, windowCheck (4992 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock5024 :
     ∀ j : Fin 32, windowCheck (5024 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock5056 :
     ∀ j : Fin 32, windowCheck (5056 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock5088 :
     ∀ j : Fin 32, windowCheck (5088 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock5120 :
     ∀ j : Fin 32, windowCheck (5120 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem windowsBlock5152 :
     ∀ j : Fin 6, windowCheck (5152 + j.val) := by
   decide +kernel
@@ -10690,416 +9652,278 @@ private theorem windowsChecked :
     )
   )
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock2 :
     ∀ j : Fin 32, stepCheck (2 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock34 :
     ∀ j : Fin 32, stepCheck (34 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock66 :
     ∀ j : Fin 32, stepCheck (66 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock98 :
     ∀ j : Fin 32, stepCheck (98 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock130 :
     ∀ j : Fin 32, stepCheck (130 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock162 :
     ∀ j : Fin 32, stepCheck (162 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock194 :
     ∀ j : Fin 32, stepCheck (194 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock226 :
     ∀ j : Fin 32, stepCheck (226 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock258 :
     ∀ j : Fin 32, stepCheck (258 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock290 :
     ∀ j : Fin 32, stepCheck (290 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock322 :
     ∀ j : Fin 32, stepCheck (322 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock354 :
     ∀ j : Fin 32, stepCheck (354 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock386 :
     ∀ j : Fin 32, stepCheck (386 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock418 :
     ∀ j : Fin 32, stepCheck (418 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock450 :
     ∀ j : Fin 32, stepCheck (450 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock482 :
     ∀ j : Fin 32, stepCheck (482 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock514 :
     ∀ j : Fin 32, stepCheck (514 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock546 :
     ∀ j : Fin 32, stepCheck (546 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock578 :
     ∀ j : Fin 32, stepCheck (578 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock610 :
     ∀ j : Fin 32, stepCheck (610 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock642 :
     ∀ j : Fin 32, stepCheck (642 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock674 :
     ∀ j : Fin 32, stepCheck (674 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock706 :
     ∀ j : Fin 32, stepCheck (706 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock738 :
     ∀ j : Fin 32, stepCheck (738 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock770 :
     ∀ j : Fin 32, stepCheck (770 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock802 :
     ∀ j : Fin 32, stepCheck (802 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock834 :
     ∀ j : Fin 32, stepCheck (834 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock866 :
     ∀ j : Fin 32, stepCheck (866 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock898 :
     ∀ j : Fin 32, stepCheck (898 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock930 :
     ∀ j : Fin 32, stepCheck (930 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock962 :
     ∀ j : Fin 32, stepCheck (962 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock994 :
     ∀ j : Fin 32, stepCheck (994 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock1026 :
     ∀ j : Fin 32, stepCheck (1026 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock1058 :
     ∀ j : Fin 32, stepCheck (1058 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock1090 :
     ∀ j : Fin 32, stepCheck (1090 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock1122 :
     ∀ j : Fin 32, stepCheck (1122 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock1154 :
     ∀ j : Fin 32, stepCheck (1154 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock1186 :
     ∀ j : Fin 32, stepCheck (1186 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock1218 :
     ∀ j : Fin 32, stepCheck (1218 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock1250 :
     ∀ j : Fin 32, stepCheck (1250 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock1282 :
     ∀ j : Fin 32, stepCheck (1282 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock1314 :
     ∀ j : Fin 32, stepCheck (1314 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock1346 :
     ∀ j : Fin 32, stepCheck (1346 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock1378 :
     ∀ j : Fin 32, stepCheck (1378 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock1410 :
     ∀ j : Fin 32, stepCheck (1410 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock1442 :
     ∀ j : Fin 32, stepCheck (1442 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock1474 :
     ∀ j : Fin 32, stepCheck (1474 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock1506 :
     ∀ j : Fin 32, stepCheck (1506 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock1538 :
     ∀ j : Fin 32, stepCheck (1538 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock1570 :
     ∀ j : Fin 32, stepCheck (1570 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock1602 :
     ∀ j : Fin 32, stepCheck (1602 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock1634 :
     ∀ j : Fin 32, stepCheck (1634 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock1666 :
     ∀ j : Fin 32, stepCheck (1666 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock1698 :
     ∀ j : Fin 32, stepCheck (1698 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock1730 :
     ∀ j : Fin 32, stepCheck (1730 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock1762 :
     ∀ j : Fin 32, stepCheck (1762 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock1794 :
     ∀ j : Fin 32, stepCheck (1794 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock1826 :
     ∀ j : Fin 32, stepCheck (1826 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock1858 :
     ∀ j : Fin 32, stepCheck (1858 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock1890 :
     ∀ j : Fin 32, stepCheck (1890 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock1922 :
     ∀ j : Fin 32, stepCheck (1922 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock1954 :
     ∀ j : Fin 32, stepCheck (1954 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock1986 :
     ∀ j : Fin 32, stepCheck (1986 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock2018 :
     ∀ j : Fin 32, stepCheck (2018 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock2050 :
     ∀ j : Fin 32, stepCheck (2050 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock2082 :
     ∀ j : Fin 32, stepCheck (2082 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock2114 :
     ∀ j : Fin 32, stepCheck (2114 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock2146 :
     ∀ j : Fin 32, stepCheck (2146 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem stepsBlock2178 :
     ∀ j : Fin 29, stepCheck (2178 + j.val) := by
   decide +kernel
@@ -11312,416 +10136,278 @@ private theorem stepsChecked :
     )
   )
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock0 :
     ∀ j : Fin 32, factorCheck (0 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock32 :
     ∀ j : Fin 32, factorCheck (32 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock64 :
     ∀ j : Fin 32, factorCheck (64 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock96 :
     ∀ j : Fin 32, factorCheck (96 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock128 :
     ∀ j : Fin 32, factorCheck (128 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock160 :
     ∀ j : Fin 32, factorCheck (160 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock192 :
     ∀ j : Fin 32, factorCheck (192 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock224 :
     ∀ j : Fin 32, factorCheck (224 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock256 :
     ∀ j : Fin 32, factorCheck (256 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock288 :
     ∀ j : Fin 32, factorCheck (288 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock320 :
     ∀ j : Fin 32, factorCheck (320 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock352 :
     ∀ j : Fin 32, factorCheck (352 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock384 :
     ∀ j : Fin 32, factorCheck (384 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock416 :
     ∀ j : Fin 32, factorCheck (416 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock448 :
     ∀ j : Fin 32, factorCheck (448 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock480 :
     ∀ j : Fin 32, factorCheck (480 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock512 :
     ∀ j : Fin 32, factorCheck (512 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock544 :
     ∀ j : Fin 32, factorCheck (544 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock576 :
     ∀ j : Fin 32, factorCheck (576 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock608 :
     ∀ j : Fin 32, factorCheck (608 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock640 :
     ∀ j : Fin 32, factorCheck (640 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock672 :
     ∀ j : Fin 32, factorCheck (672 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock704 :
     ∀ j : Fin 32, factorCheck (704 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock736 :
     ∀ j : Fin 32, factorCheck (736 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock768 :
     ∀ j : Fin 32, factorCheck (768 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock800 :
     ∀ j : Fin 32, factorCheck (800 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock832 :
     ∀ j : Fin 32, factorCheck (832 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock864 :
     ∀ j : Fin 32, factorCheck (864 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock896 :
     ∀ j : Fin 32, factorCheck (896 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock928 :
     ∀ j : Fin 32, factorCheck (928 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock960 :
     ∀ j : Fin 32, factorCheck (960 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock992 :
     ∀ j : Fin 32, factorCheck (992 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock1024 :
     ∀ j : Fin 32, factorCheck (1024 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock1056 :
     ∀ j : Fin 32, factorCheck (1056 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock1088 :
     ∀ j : Fin 32, factorCheck (1088 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock1120 :
     ∀ j : Fin 32, factorCheck (1120 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock1152 :
     ∀ j : Fin 32, factorCheck (1152 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock1184 :
     ∀ j : Fin 32, factorCheck (1184 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock1216 :
     ∀ j : Fin 32, factorCheck (1216 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock1248 :
     ∀ j : Fin 32, factorCheck (1248 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock1280 :
     ∀ j : Fin 32, factorCheck (1280 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock1312 :
     ∀ j : Fin 32, factorCheck (1312 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock1344 :
     ∀ j : Fin 32, factorCheck (1344 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock1376 :
     ∀ j : Fin 32, factorCheck (1376 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock1408 :
     ∀ j : Fin 32, factorCheck (1408 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock1440 :
     ∀ j : Fin 32, factorCheck (1440 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock1472 :
     ∀ j : Fin 32, factorCheck (1472 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock1504 :
     ∀ j : Fin 32, factorCheck (1504 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock1536 :
     ∀ j : Fin 32, factorCheck (1536 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock1568 :
     ∀ j : Fin 32, factorCheck (1568 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock1600 :
     ∀ j : Fin 32, factorCheck (1600 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock1632 :
     ∀ j : Fin 32, factorCheck (1632 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock1664 :
     ∀ j : Fin 32, factorCheck (1664 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock1696 :
     ∀ j : Fin 32, factorCheck (1696 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock1728 :
     ∀ j : Fin 32, factorCheck (1728 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock1760 :
     ∀ j : Fin 32, factorCheck (1760 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock1792 :
     ∀ j : Fin 32, factorCheck (1792 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock1824 :
     ∀ j : Fin 32, factorCheck (1824 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock1856 :
     ∀ j : Fin 32, factorCheck (1856 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock1888 :
     ∀ j : Fin 32, factorCheck (1888 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock1920 :
     ∀ j : Fin 32, factorCheck (1920 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock1952 :
     ∀ j : Fin 32, factorCheck (1952 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock1984 :
     ∀ j : Fin 32, factorCheck (1984 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock2016 :
     ∀ j : Fin 32, factorCheck (2016 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock2048 :
     ∀ j : Fin 32, factorCheck (2048 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock2080 :
     ∀ j : Fin 32, factorCheck (2080 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock2112 :
     ∀ j : Fin 32, factorCheck (2112 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock2144 :
     ∀ j : Fin 32, factorCheck (2144 + j.val) := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 3000000 in
 private theorem factorsBlock2176 :
     ∀ j : Fin 31, factorCheck (2176 + j.val) := by
   decide +kernel
