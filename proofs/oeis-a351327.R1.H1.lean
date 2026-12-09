@@ -844,3 +844,187 @@ theorem two_step_density :
   twoStepDensity_of_bound two_step_power_count
 
 end OMA.DecimalTerminal
+
+open OMA.S_oeis_a351327
+
+namespace OMA.DecimalTerminal
+
+private theorem smooth_digits (l : List ℕ) (hl : ∀ d ∈ l, d < 10) :
+    ∃ i j a b : ℕ, ((l.filter (· ≠ 0)).prod)^2 = 4^i * 25^j * 9^a * 49^b := by
+  induction l with
+  | nil => exact ⟨0,0,0,0,by simp⟩
+  | cons d l ih =>
+    obtain ⟨i,j,a,b,h⟩ := ih fun e he => hl e (by simp [he])
+    by_cases hd : d = 0
+    · exact ⟨i,j,a,b,by simpa [hd] using h⟩
+    have hf : ∀ v : Fin 10, v.val ≠ 0 → ∃ i j a b : Fin 4,
+        v.val^2 = 4^i.val * 25^j.val * 9^a.val * 49^b.val := by decide +kernel
+    obtain ⟨x,y,u,v,hv⟩ := hf ⟨d,hl d (by simp)⟩ hd
+    refine ⟨x.val+i,y.val+j,u.val+a,v.val+b,?_⟩
+    rw [show ((d::l).filter (· ≠ 0)) = d :: l.filter (· ≠ 0) by simp [hd]]
+    simp only [List.prod_cons, mul_pow, h, pow_add]
+    change d^2 = _ at hv
+    rw [hv]
+    ring
+
+private theorem smooth_image {n : ℕ} :
+    ∃ t q c a b : ℕ, (q = 4 ∨ q = 25) ∧ f n = 100^t * (q^c * 9^a * 49^b) := by
+  obtain ⟨i,j,a,b,h⟩ := smooth_digits (Nat.digits 10 n) fun _ h =>
+    Nat.digits_lt_base (by decide) h
+  change f n = _ at h
+  rcases le_total i j with hij | hji
+  · obtain ⟨c, rfl⟩ := Nat.exists_eq_add_of_le hij
+    exact ⟨i,25,c,a,b,Or.inr rfl,by rw [h,pow_add,show (100:ℕ)=4*25 by decide,mul_pow]; ring⟩
+  · obtain ⟨c, rfl⟩ := Nat.exists_eq_add_of_le hji
+    exact ⟨j,4,c,a,b,Or.inl rfl,by rw [h,pow_add,show (100:ℕ)=4*25 by decide,mul_pow]; ring⟩
+
+private theorem have_preimage (q c a b : ℕ) (hq : q=4 ∨ q=25) :
+    q^c * 9^a * 49^b ∈ Set.range f := by
+  have start : 9^a*49^b ∈ Set.range f := by simpa using normal_form_in_range 0 a b
+  rw [mul_assoc]
+  rcases hq with rfl | rfl
+  · exact power_preserves c (fun _ hz => append_digit (d := 2) (by decide) (by decide) hz) start
+  · exact power_preserves c (fun _ hz => append_digit (d := 5) (by decide) (by decide) hz) start
+
+private theorem padding (t z : ℕ) (hz : 0 < z) : f (100^t*z) = f z := by
+  rw [show (100:ℕ)^t = 10^(2*t) by rw [pow_mul]; rfl]
+  exact decimal_zero_padding _ _ hz
+
+/-- The three-step conjecture is equivalent to a finite-depth test on the
+two normalized three-parameter families of smooth squares. -/
+theorem three_step_iff_normalized_squares :
+    (∀ n, IsTerm n → f^[3] n = 1) ↔
+      ∀ q c a b : ℕ, q = 4 ∨ q = 25 →
+        let s := q^c * 9^a * 49^b
+        f (f (f s)) = 1 → f (f s) = 1 := by
+  constructor
+  · intro main q c a b hq
+    obtain ⟨n,hn⟩ := have_preimage q c a b hq
+    dsimp
+    rw [← hn]
+    intro hit
+    by_cases h0 : n=0
+    · subst n
+      decide
+    apply main n
+    exact ⟨Nat.pos_of_ne_zero h0,4,hit⟩
+  · intro test
+    have drop (n : ℕ) (hit : f (f (f (f n))) = 1) : f (f (f n)) = 1 := by
+      obtain ⟨t,q,c,a,b,hq,hs⟩ := smooth_image (n:=n)
+      have hz : 0 < q^c * 9^a * 49^b := by
+        rcases hq with rfl | rfl <;> positivity
+      rw [hs,padding _ _ hz] at hit ⊢
+      exact test q c a b hq hit
+    intro n hn
+    obtain ⟨positive,i,h⟩ := hn
+    clear positive
+    induction i generalizing n with
+    | zero =>
+      have e : n = 1 := h
+      subst n
+      decide
+    | succ i ih =>
+      exact drop n (ih (f n) (by simpa only [Function.iterate_succ_apply] using h))
+
+
+end OMA.DecimalTerminal
+
+namespace OMA.DecimalTerminal
+
+theorem nine_order_five_power (j : ℕ) :
+    orderOf (9 : ZMod (5^(j+1))) = 2 * 5^j := by
+  have hj : 1 < (5 : ℕ)^(j+1) := one_lt_pow₀ (by decide) (by omega)
+  let : Fact (1 < (5 : ℕ)^(j+1)) := ⟨hj⟩
+  have hchar : (5 : ℕ)^(j+1) ≠ 2 := by
+    rw [pow_succ]
+    have : 0 < (5 : ℕ)^j := pow_pos (by decide) _
+    omega
+  have order₁ : orderOf (-1 : ZMod (5^(j+1))) = 2 := by
+    simp [orderOf_neg_one, ZMod.ringChar_zmod_n, hchar]
+  have order₂ : orderOf (-9 : ZMod (5^(j+1))) = 5^j := by
+    convert ZMod.orderOf_one_add_mul_prime (p := 5) (by decide) (by decide)
+      (-2 : ℤ) (by decide) j using 2
+    norm_num
+  rw [show (9 : ZMod (5^(j+1))) = (-1) * (-9) by ring,
+    (Commute.all _ _).orderOf_mul_eq_mul_orderOf_of_coprime, order₁, order₂]
+  rw [order₁,order₂]
+  exact (show Nat.Coprime 2 5 by decide).pow_right _
+
+
+private theorem nine_mod_five (a : ℕ) : 9^a % 5 = 1 ∨ 9^a % 5 = 4 := by
+  induction a with
+  | zero => decide
+  | succ a ih =>
+    rw [pow_succ, Nat.mul_mod]
+    rcases ih with h | h <;> rw [h] <;> decide
+
+/-- Powers of nine enumerate all unit square classes modulo every power of five. -/
+theorem nine_covers_five_power (j r : ℕ) (hr : r < 5^(j+1))
+    (hm : r % 5 = 1 ∨ r % 5 = 4) : ∃ a < 2 * 5^j, 9^a % 5^(j+1) = r := by
+  classical
+  let pairs := (Finset.range (5^j)).product ({1,4} : Finset ℕ)
+  let residues := pairs.image fun z => 5*z.1+z.2
+  have member {s : ℕ} (hs : s < 5^(j+1)) (h : s%5 = 1 ∨ s%5 = 4) : s ∈ residues := by
+    apply Finset.mem_image.mpr
+    refine ⟨(s/5,s%5), Finset.mem_product.mpr ⟨Finset.mem_range.mpr ?_, ?_⟩, ?_⟩
+    · rw [Nat.div_lt_iff_lt_mul (by decide)]
+      simpa [pow_succ] using hs
+    · simpa using h
+    · omega
+  have card : residues.card ≤ (Finset.range (2*5^j)).card := by
+    exact (Finset.card_image_le).trans_eq (by simp [pairs,Finset.card_product]; omega)
+  let F := fun a : ℕ => 9^a % 5^(j+1)
+  have mapsto : Set.MapsTo F (Finset.range (2*5^j)) residues := by
+    intro a _
+    apply member (Nat.mod_lt _ (by positivity))
+    simpa [F,Nat.mod_mod_of_dvd _ (dvd_pow_self 5 (by omega : j+1 ≠ 0))] using nine_mod_five a
+  have inj : Set.InjOn F (Finset.range (2*5^j)) := by
+    intro a ha b hb h
+    have ea := Finset.mem_range.mp ha
+    have eb := Finset.mem_range.mp hb
+    apply pow_injOn_Iio_orderOf (x := (9 : ZMod (5^(j+1))))
+    · simpa [Set.mem_Iio,nine_order_five_power] using ea
+    · simpa [Set.mem_Iio,nine_order_five_power] using eb
+    · have hh : 9^a ≡ 9^b [MOD 5^(j+1)] := h
+      simpa using (ZMod.natCast_eq_natCast_iff _ _ _).2 hh
+  obtain ⟨a,ha,he⟩ := Finset.surjOn_of_injOn_of_card_le F mapsto inj card (member hr hm)
+  exact ⟨a, Finset.mem_range.mp ha, he⟩
+
+
+end OMA.DecimalTerminal
+
+namespace OMA.DecimalTerminal
+
+/-- Above a fixed admissible suffix, the next two decimal digits form a single
+residue class modulo four when divisibility by the corresponding power of two
+is imposed. -/
+theorem next_pair_class {j z t : ℕ} :
+    2^(j+2) ∣ 2^j*z + 10^j*t ↔ 4 ∣ z+t := by
+  have h : 2^j*z + 10^j*t = 2^j*(z+5^j*t) := by
+    rw [show (10:ℕ) = 2*5 by decide,mul_pow]
+    ring
+  rw [h,pow_add, show (2:ℕ)^2 = 4 by decide, Nat.mul_dvd_mul_iff_left (by positivity)]
+  have hc : 5^j ≡ 1 [MOD 4] := by simpa using (show 5 ≡ 1 [MOD 4] by decide).pow j
+  have hm : z+5^j*t ≡ z+t [MOD 4] := by simpa using (hc.mul_right t).add_left z
+  exact hm.dvd_iff (by decide : 4 ∣ 4)
+
+/-- Each of the 25 admissible next pairs includes each specified tens digit
+in at least two choices. -/
+theorem next_pair_count (z : ℕ) (digit : Fin 10) :
+    ((Finset.range 100).filter fun t => 4 ∣ z+t).card = 25 ∧
+    2 ≤ ((Finset.range 100).filter fun t => 4 ∣ z+t ∧ t/10 = digit.val).card := by
+  let i : Fin 4 := ⟨z%4, Nat.mod_lt _ (by decide)⟩
+  have h : ∀ t : ℕ, 4 ∣ z+t ↔ 4 ∣ i.val+t := by
+    intro t
+    change _ ↔ 4 ∣ z%4+t
+    rw [Nat.dvd_iff_mod_eq_zero,Nat.dvd_iff_mod_eq_zero, Nat.add_mod z t 4,
+      Nat.add_mod (z%4) t 4,Nat.mod_mod]
+  simp_rw [h]
+  have all : ∀ (i : Fin 4) (d : Fin 10),
+      ((Finset.range 100).filter fun t => 4 ∣ i.val+t).card = 25 ∧
+      2 ≤ ((Finset.range 100).filter fun t => 4 ∣ i.val+t ∧ t/10=d.val).card := by
+    decide +kernel
+  exact all i digit
+
+
+end OMA.DecimalTerminal
