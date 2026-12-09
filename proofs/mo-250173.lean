@@ -64,20 +64,13 @@ lemma conv_eq (s : ℝ) (hs : 1 ≤ s) : conv f0 (dilate φ0 s) (Ψ s) = s⁻¹ 
     by_cases hy : Ψ.symm y ∈ Icc (0 : ℝ) 1
     · rw [indicator_of_mem hy, φ0_apply, bump, Real.smoothTransition.one_of_one_le]
       · ring
-      · rw [norm_sq_E1]
+      · simp [norm_sq_E1, Ψ_apply]
         rw [Ψ_symm_apply] at hy
-        have h1 : (s⁻¹ • (Ψ s - y)) 0 = s⁻¹ * (s - y 0) := by
-          simp [Ψ_apply]
-        rw [h1]
-        have h2 : 0 ≤ s⁻¹ * (s - y 0) := by
-          apply mul_nonneg (inv_nonneg.2 hs0.le); linarith [hy.2]
-        have h3 : s⁻¹ * (s - y 0) ≤ 1 := by
-          rw [inv_mul_le_iff₀ hs0]; linarith [hy.1]
+        have h2 := mul_nonneg (inv_nonneg.2 hs0.le) (sub_nonneg.mpr (hy.2.trans hs))
+        have h3 : s⁻¹ * (s - y 0) ≤ 1 := (inv_mul_le_iff₀ hs0).2 (by linarith [hy.1])
         nlinarith
-    · rw [indicator_of_notMem hy]; ring
-  unfold conv
-  simp_rw [key]
-  rw [integral_const_mul, f0_integral, mul_one]
+    · simp [indicator_of_notMem hy]
+  simp [conv, key, integral_const_mul, f0_integral]
 
 lemma maxConv_ge (s : ℝ) (hs : 1 ≤ s) :
     ENNReal.ofReal s⁻¹ ≤ maxConv f0 φ0 (Ψ s) := by
@@ -101,21 +94,14 @@ end OMA.P250173
 open MeasureTheory Set OMA.S_mo_250173 OMA.P250173 in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_250173.main) := by
   intro h
-  have hlt := h 1 f0 f0_int φ0 (fun x => by rw [φ0_apply]; exact Real.smoothTransition.nonneg _)
-    (fun x y hxy => by rw [φ0_apply, φ0_apply, bump, bump, hxy])
-    (fun x y hxy => by
-      rw [φ0_apply, φ0_apply, bump, bump]
-      apply Real.smoothTransition.monotone
-      have := pow_le_pow_left₀ (norm_nonneg x) hxy 2
-      linarith)
+  have hlt := h 1 f0 f0_int φ0 (fun _ => Real.smoothTransition.nonneg _)
+    (fun x y hxy => by simp [φ0_apply, bump, hxy])
+    (fun x y hxy => Real.smoothTransition.monotone
+      (sub_le_sub_left (pow_le_pow_left₀ (norm_nonneg x) hxy 2) 2))
   have heq : ∫⁻ x, maxConv f0 φ0 x = ∫⁻ t, maxConv f0 φ0 (Ψ t) :=
     (Ψ_mp.lintegral_comp_emb Ψ.measurableEmbedding _).symm
   have hge : ∫⁻ t in Ioi (1 : ℝ), ENNReal.ofReal t⁻¹ ≤ ∫⁻ t, maxConv f0 φ0 (Ψ t) := by
-    rw [← lintegral_indicator measurableSet_Ioi]
-    apply lintegral_mono
-    intro t
-    by_cases ht : t ∈ Ioi (1 : ℝ)
-    · rw [indicator_of_mem ht]; exact maxConv_ge t (le_of_lt ht)
-    · rw [indicator_of_notMem ht]; exact zero_le
+    exact (setLIntegral_mono' measurableSet_Ioi fun t ht =>
+      maxConv_ge t (le_of_lt ht)).trans (setLIntegral_le_lintegral _ _)
   rw [lintegral_inv_top, ← heq] at hge
   exact absurd (top_le_iff.1 hge) (ne_of_lt hlt)
