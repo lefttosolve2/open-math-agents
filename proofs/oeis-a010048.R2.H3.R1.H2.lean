@@ -7,7 +7,6 @@ import Mathlib
 Credit: @follperson with OpenAI Codex. For the canonical half-degree Q, the norm
 of the root discriminant equals Q(2)Q(-2). This is an integer whose residue
 modulo 5 is 2 or 3. A rational square integer would reduce to a square.
-Consequently the even row is irreducible over the rationals precisely when Q is.
 
 The positive row and modular recurrence are as in the parent reduction. See
 John M. Holte, A Lucas-Type Theorem for Fibonomial-Coefficient Residues (1994),
@@ -15,9 +14,7 @@ formula (7), for the classical recurrence.
 -/
 
 /- The congruence context is the classical mod-five Fibonomial congruence
-studied by Holte and Southwick; the division-free proof used here is in ModRows.
-The non-dyadic obstruction below is the elementary difference-of-odd-powers
-factorization, not a claim of reducibility over the rationals. -/
+studied by Holte and Southwick; the division-free proof used here is in ModRows. -/
 namespace FibExtraFamily
 open Polynomial Finset
 
@@ -49,7 +46,6 @@ lemma binomial_shape_two {n : ℕ} (hn : n%4=2) (F : (ZMod 5)[X])
   by_cases hk : k≤n
   · rw [weight_at_two_mod_four hn hk]; ring
   · rw [Nat.choose_eq_zero_of_lt (by omega)]; simp
-
 
 /-- The unsigned endpoint product is always -2 in F5. -/
 theorem product_mod_five (m : ℕ) (hm : 0 < m) (F : (ZMod 5)[X])
@@ -212,235 +208,9 @@ theorem all_discriminants (m : ℕ) (hm : 0 < m) :
   apply rational_norm_nonsquare m Q (fun x hx => hev ℚ x hx)
   exact FibExtraFamily.signed_product_nonsquare m hm
 
-/-- A single half-degree irreducibility test suffices for each even row. -/
-theorem irreducible_iff_half (m : ℕ) (hm : 0 < m) :
-    let Q : ℚ[X] := C (fibonomial (2*m) m : ℚ) +
-      ∑ i ∈ range m, C (fibonomial (2*m) (m+i+1) : ℚ)*dickson 1 (1 : ℚ) (i+1)
-    Irreducible (fibPoly (2*m)) ↔ Irreducible Q := by
-  exact (OMA.R_oeis_a010048_R2_H3_R1.canonical_criterion m hm).trans
-    ⟨And.left,fun h => ⟨h,all_discriminants m hm⟩⟩
-
 end FibNorm
 
 theorem OMA.solution : OMA.R_oeis_a010048_R2_H3_R1.H2 := by
   intro m hm _
   exact FibNorm.all_discriminants m (by omega)
 
-
-
-namespace FibExtraFamily
-open Polynomial Finset
-
-/-- A transformed binomial with an odd factor in its degree has a proper factor. -/
-theorem transformed_reducible (n : ℕ) (hn : 0<n) (he : Even n)
-    (hnot : ¬∃ r, n=2^r) (a : ZMod 5) (ha : a=2 ∨ a=3)
-    (F : (ZMod 5)[X]) (hd : F.natDegree=n) (u : ZMod 5)
-    (shape : F=C u*((1+X)^n-C a*(1-X)^n)) : ¬Irreducible F := by
-  let _ : Fact (Nat.Prime 5) := ⟨by decide⟩
-  obtain hpowers | ⟨p,hp,hpn,hpo⟩ := Nat.eq_two_pow_or_exists_odd_prime_and_dvd n
-  · exact (hnot hpowers).elim
-  obtain ⟨m,hm⟩ := hpn
-  have hmpos : 0 < m := by nlinarith [hp.pos]
-  have hmlt : m < n := by nlinarith [hp.two_le]
-  have heM : Even m := by
-    rw [hm,Nat.even_mul] at he
-    exact he.resolve_left (Nat.not_even_iff.mpr (Nat.odd_iff.mp hpo))
-  have hp4 : p%4=1 ∨ p%4=3 := by
-    have hh := Nat.odd_iff.mp hpo
-    omega
-  have hpp : p*p%4=1 := by
-    rcases hp4 with h|h <;> norm_num [Nat.mul_mod,h]
-  have ha4 : a^4=1 := by rcases ha with rfl|rfl <;> decide
-  have ha1 : a≠1 := by rcases ha with rfl|rfl <;> decide
-  let c := a^p
-  have hc : c^p=a := by
-    dsimp [c]; rw [← pow_mul,fourth_power a ha4,hpp,pow_one]
-  have hc1 : c≠1 := by intro h; rw [h,one_pow] at hc; exact ha1 hc.symm
-  let g : (ZMod 5)[X] := (1+X)^m-C c*(1-X)^m
-  have neg : (1-X : (ZMod 5)[X])^m=(X+C (-1 : ZMod 5))^m := by
-    rw [show (1-X : (ZMod 5)[X])=-(X+C (-1)) by simp; ring,heM.neg_pow]
-  have hgcoeff : g.coeff m=1-c := by
-    dsimp [g]
-    rw [neg,coeff_sub,coeff_C_mul,coeff_one_add_X_pow,coeff_X_add_C_pow]
-    simp
-  have hgle : g.natDegree≤ m := by
-    dsimp [g]
-    apply (natDegree_sub_le _ _).trans
-    apply max_le
-    · simpa using natDegree_pow_le_of_le m (show (1+X : (ZMod 5)[X]).natDegree≤1 by compute_degree!)
-    · apply (natDegree_C_mul_le _ _).trans
-      simpa using natDegree_pow_le_of_le m (show (1-X : (ZMod 5)[X]).natDegree≤1 by compute_degree!)
-  have hgm : g.natDegree=m := le_antisymm hgle (le_natDegree_of_ne_zero (hgcoeff ▸ sub_ne_zero.mpr (Ne.symm hc1)))
-  have hgu : ¬IsUnit g := by intro h; have hh := natDegree_eq_zero_of_isUnit h; omega
-  have hdiv : g∣F := by
-    have hh := sub_dvd_pow_sub_pow ((1+X : (ZMod 5)[X])^m) (C c*(1-X)^m) p
-    have hh' : g∣(1+X)^n-C a*(1-X)^n := by
-      simpa only [g,mul_pow,← pow_mul,← hm,Nat.mul_comm m p,← hm,← map_pow,hc] using hh
-    rw [shape]
-    exact dvd_mul_of_dvd_right hh' _
-  intro hi
-  obtain ⟨q,hq⟩ := hdiv
-  have hqu : IsUnit q := (hi.isUnit_or_isUnit hq).resolve_left hgu
-  have hqn : q.natDegree=0 := natDegree_eq_zero_of_isUnit hqu
-  have gnz : g≠0 := by intro h; rw [h,natDegree_zero] at hgm; omega
-  have qnz : q≠0 := hqu.ne_zero
-  have hh := natDegree_mul gnz qnz
-  rw [← hq,hd,hgm,hqn] at hh
-  omega
-
-/-- Exact obstruction for any polynomial with the positive-row mod-five coefficients. -/
-theorem not_irreducible_of_coeff (n : ℕ) (hn : 0<n) (he : Even n)
-    (hnot : ¬∃ r, n=2^r) (F : (ZMod 5)[X])
-    (coeff : ∀ k, F.coeff k=(n.choose k : ZMod 5)*3^(k*(n-k))) :
-    ¬Irreducible F := by
-  let _ : Fact (Nat.Prime 5) := ⟨by decide⟩
-  have hd : F.natDegree=n := by
-    apply le_antisymm
-    · exact natDegree_le_iff_coeff_eq_zero.mpr fun k hk => by
-        rw [coeff,Nat.choose_eq_zero_of_lt hk]; simp
-    · apply le_natDegree_of_ne_zero
-      rw [coeff,Nat.choose_self,Nat.sub_self,Nat.mul_zero,pow_zero]
-      simp
-  by_cases h4 : 4∣n
-  · apply transformed_reducible n hn he hnot 2 (Or.inl rfl) F hd 4
-    rw [FibPowerTwo.binomial_shape h4 F coeff]
-    rw [show (4:ZMod 5)=-1 by decide,map_neg,map_one]
-    simp only [map_ofNat]
-    ring
-  · have hn4 : n%4=2 := by
-      have hh := Nat.even_iff.mp he
-      have hh4 : n%4≠0 := fun h => h4 (Nat.dvd_of_mod_eq_zero h)
-      omega
-    apply transformed_reducible n hn he hnot 3 (Or.inr rfl) F hd 2
-    rw [binomial_shape_two hn4 F coeff]
-    rw [show (3:ZMod 5)=-2 by decide,map_neg]
-    simp only [map_ofNat]
-    ring
-
-/-- This is reducibility over F5, not over Q. -/
-theorem positive_row_not_irreducible (n : ℕ) (hn : 0<n) (he : Even n)
-    (hnot : ¬∃ r, n=2^r) :
-    ¬Irreducible (∑ i ∈ range (n+1),
-      C (OMA.S_oeis_a010048.fibonomial n i : ZMod 5)*X^i) := by
-  apply not_irreducible_of_coeff n hn he hnot
-  intro k
-  rw [finsetSum_coeff]
-  simp only [coeff_C_mul_X_pow]
-  by_cases hk : k≤n
-  · rw [Finset.sum_eq_single k]
-    · simpa using FibPowersTwo.row_mod_five OMA.S_oeis_a010048.fibonomial
-        FibRows.zero FibRows.diag FibRows.pascal n k hk
-    · intro b _ hb; rw [if_neg hb.symm]
-    · intro h; exact absurd (mem_range.mpr (by omega)) h
-  · rw [Nat.choose_eq_zero_of_lt (by omega)]
-    simp only [Nat.cast_zero,zero_mul]
-    apply sum_eq_zero
-    intro b hb
-    rw [if_neg (by have hh := mem_range.mp hb; omega)]
-
-end FibExtraFamily
-
-
-namespace FibExtraFamily
-open Polynomial Finset
-
-/-- For even degrees at least four the mod-five row is irreducible exactly
-in the dyadic degrees. The exceptional quadratic row is handled separately. -/
-theorem irreducible_iff_power_two (n : ℕ) (hn : 4≤n) (he : Even n)
-    (F : (ZMod 5)[X])
-    (coeff : ∀ k, F.coeff k=(n.choose k : ZMod 5)*3^(k*(n-k))) :
-    Irreducible F ↔ ∃ r, n=2^r := by
-  constructor
-  · intro hi
-    by_contra hnot
-    exact not_irreducible_of_coeff n (by omega) he hnot F coeff hi
-  · rintro ⟨r,rfl⟩
-    let _ : Fact (Nat.Prime 5) := ⟨by decide⟩
-    have hr : 2≤r := by
-      by_contra hh
-      have hh' : r=0 ∨ r=1 := by omega
-      rcases hh' with rfl|rfl <;> norm_num at hn
-    have hfour : 4∣2^r := by
-      obtain ⟨t,rfl⟩ := Nat.exists_eq_add_of_le hr
-      rw [pow_add]
-      exact dvd_mul_right 4 (2^t)
-    have hd : F.natDegree=2^r := by
-      apply le_antisymm
-      · exact natDegree_le_iff_coeff_eq_zero.mpr fun k hk => by
-          rw [coeff,Nat.choose_eq_zero_of_lt hk]; simp
-      · apply le_natDegree_of_ne_zero
-        rw [coeff,Nat.choose_self,Nat.sub_self,Nat.mul_zero,pow_zero]
-        simp
-    have hm : F.Monic := by
-      rw [Monic,leadingCoeff,hd,coeff]
-      simp
-    exact FibPowerTwo.mobius_irreducible (2^r) (by positivity) F hm hd
-      (FibPowerTwo.binomial_shape hfour F coeff)
-      (FibPowersTwo.irreducible_binomial r)
-
-/-- The degree-two row is X²+X+1, irreducible over F5. -/
-theorem quadratic_row_irreducible :
-    Irreducible ((X : (ZMod 5)[X])^2+X+1) := by
-  let _ : Fact (Nat.Prime 5) := ⟨by decide⟩
-  have hm : ((X : (ZMod 5)[X])^2+X+1).Monic := by monicity; norm_num
-  have hd : ((X : (ZMod 5)[X])^2+X+1).natDegree=2 := by compute_degree!
-  apply (hm.irreducible_iff_roots_eq_zero_of_degree_le_three (by omega) (by omega)).mpr
-  apply Multiset.eq_zero_iff_forall_notMem.mpr
-  intro z hz
-  have hroot := (mem_roots hm.ne_zero).mp hz
-  have hh : ∀ z : ZMod 5, z^2+z+1≠0 := by decide +kernel
-  exact hh z (by simpa only [IsRoot,eval_add,eval_pow,eval_X,eval_one] using hroot)
-
-/-- Complete mod-five classification among positive even row degrees. -/
-theorem even_irreducible_iff_power_two (n : ℕ) (hn : 0<n) (he : Even n)
-    (F : (ZMod 5)[X])
-    (coeff : ∀ k, F.coeff k=(n.choose k : ZMod 5)*3^(k*(n-k))) :
-    Irreducible F ↔ ∃ r, n=2^r := by
-  by_cases hn4 : 4≤n
-  · exact irreducible_iff_power_two n hn4 he F coeff
-  have hn2 : n=2 := by have hh := Nat.even_iff.mp he; omega
-  subst n
-  have eqF : F=(X : (ZMod 5)[X])^2+X+1 := by
-    ext k
-    rw [coeff]
-    by_cases hk : k≤2
-    · interval_cases k
-      · norm_num [coeff_one,coeff_X]
-      · norm_num [coeff_one,coeff_X]; decide +kernel
-      · norm_num [coeff_one,coeff_X]
-    · have hk0 : k≠0 := by omega
-      have hk1 : k≠1 := by omega
-      have hk2 : k≠2 := by omega
-      rw [Nat.choose_eq_zero_of_lt (by omega)]
-      simp [coeff_one,coeff_X_pow,coeff_X,hk0,hk2,Ne.symm hk1]
-  rw [eqF]
-  constructor
-  · intro _; exact ⟨1,rfl⟩
-  · intro _; exact quadratic_row_irreducible
-
-end FibExtraFamily
-
-namespace FibExtraFamily
-open Polynomial Finset OMA.S_oeis_a010048
-
-/-- Exact classification of the positive even Fibonomial rows over the five-element field. -/
-theorem positive_row_irreducible_iff (n : ℕ) (hn : 0<n) (he : Even n) :
-    Irreducible (∑ i ∈ range (n+1), C (fibonomial n i : ZMod 5)*X^i) ↔
-      ∃ r : ℕ, n=2^r := by
-  apply even_irreducible_iff_power_two n hn he
-  intro k
-  rw [finsetSum_coeff]
-  simp only [coeff_C_mul_X_pow]
-  by_cases hk : k≤n
-  · rw [Finset.sum_eq_single k]
-    · simpa using FibPowersTwo.row_mod_five fibonomial
-        FibRows.zero FibRows.diag FibRows.pascal n k hk
-    · intro b _ hb; rw [if_neg hb.symm]
-    · intro h; exact absurd (mem_range.mpr (by omega)) h
-  · rw [Nat.choose_eq_zero_of_lt (by omega)]
-    simp only [Nat.cast_zero,zero_mul]
-    apply sum_eq_zero
-    intro b hb
-    rw [if_neg (by have hh := mem_range.mp hb; omega)]
-
-end FibExtraFamily

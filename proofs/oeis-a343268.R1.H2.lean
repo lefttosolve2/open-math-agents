@@ -239,7 +239,6 @@ private lemma read_window {a low high n : ℕ} (hl : low≤n) (hh : n<high)
 private theorem finite_range {n : ℕ} (lower : 1773 ≤ n) (upper : n < limit) : Four n :=
   four_passes_sound 12 n (read_window (a:=mask) lower upper certificate)
 
-
 theorem every_above_1772 {n : ℕ} (h : 1772 < n) :
     ∃ a b c d : ℕ, IsBinSquare a ∧ IsBinSquare b ∧ IsBinSquare c ∧ IsBinSquare d ∧
       a+b+c+d=n := by
@@ -249,102 +248,9 @@ theorem every_above_1772 {n : ℕ} (h : 1772 < n) :
   apply to_four
   exact cover s (by exact_mod_cast b) (by exact_mod_cast lo) (by exact_mod_cast hi)
 
-private lemma into_spread {a m : ℕ} (b : a.testBit m=true) (s i j : ℕ) (hj : j<2^i) :
-    (spread s i a).testBit (m+s*j)=true := by
-  induction i generalizing a m j with
-  | zero =>
-    have : j=0 := by simpa using hj
-    simpa [this,spread] using b
-  | succ i ih =>
-    rw [spread]
-    by_cases small : j<2^i
-    · apply ih _ j small; simp [b]
-    · have eq : m+s*j=(m+s*2^i)+s*(j-2^i) := by
-        rw [Nat.add_assoc,← Nat.mul_add,show 2^i+(j-2^i)=j by omega]
-      rw [eq]
-      apply ih _ (j-2^i) (by rw [pow_succ] at hj; omega)
-      simp [Nat.testBit_shiftLeft,b]
-
-private lemma into_bands {a m i k j : ℕ} (b : a.testBit m=true) (hk : i<k) (hj : j<2^i) :
-    (bands a k).testBit (m+(2^(i+1)+1)*(2^i+j))=true := by
-  induction k with
-  | zero => omega
-  | succ k ih =>
-    rw [bands,Nat.testBit_lor,Bool.or_eq_true]
-    rcases Nat.lt_or_ge i k with il|il
-    · exact Or.inl (ih il)
-    have : i=k := by omega
-    subst i
-    right
-    rw [Nat.mul_add,Nat.testBit_shiftLeft]
-    have e := into_spread b (2^(k+1)+1) k j hj
-    simpa [show (2^(k+1)+1)*2^k  ≤  m+((2^(k+1)+1)*2^k+(2^(k+1)+1)*j) by omega,
-      show m+((2^(k+1)+1)*2^k+(2^(k+1)+1)*j)-(2^(k+1)+1)*2^k=m+(2^(k+1)+1)*j by omega] using e
-
-private lemma add_small {a m v : ℕ} (b : a.testBit m=true)
-    (hv : IsBinSquare v) (upper : v ≤ 1772) : (bands a 5).testBit (m+v)=true := by
-  obtain ⟨k,x,hk,hl,hu,rfl⟩ := hv
-  obtain ⟨i,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k≠0)
-  simp only [Nat.succ_sub_one] at hl
-  have hi : i<5 := by
-    by_contra! no
-    have h1 := Nat.pow_le_pow_right (by decide : 0<2) no
-    have h2 := Nat.pow_le_pow_right (by decide : 0<2) (show 6 ≤ i+1 by omega)
-    norm_num at h1 h2
-    have lower := Nat.mul_le_mul (show 32 ≤ x by omega) (show 65 ≤ 2^(i+1)+1 by omega)
-    exact (by decide : ¬(32*65 : ℕ) ≤ 1772) (le_trans lower upper)
-  have h := into_bands b (k:=5) (j:=x-2^i) hi (by rw [pow_succ] at hu; omega)
-  rwa [show 2^i+(x-2^i)=x by omega,Nat.mul_comm (2^(i+1)+1)] at h
-
-private def smallMask := bands (bands (bands (bands 1 5) 5) 5) 5
-private lemma small_complete {n : ℕ} (le : n ≤ 1772) (h : Four n) : smallMask.testBit n=true := by
-  obtain ⟨a,b,c,d,ha,hb,hc,hd,rfl⟩ := h
-  have h0 : (1:ℕ).testBit 0=true := by decide
-  have h1 := add_small h0 ha (by omega)
-  exact add_small (add_small (add_small (by simpa using h1) hb (by omega)) hc (by omega)) hd (by omega)
-
-/-- The 112 exceptions in the positive-summand conjecture, including zero. -/
-def exceptions : List ℕ :=
-  [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16,
-   17, 18, 20, 21, 22, 23, 25, 27, 28, 29, 30, 32, 34, 35, 37, 39,
-   41, 42, 44, 46, 47, 49, 51, 53, 56, 58, 62, 65, 67, 74, 83, 88,
-   95, 100, 104, 107, 109, 113, 116, 122, 125, 131, 134, 140, 143, 148, 149, 155,
-   158, 160, 161, 167, 170, 173, 175, 182, 184, 368, 385, 402, 407, 419, 424, 436,
-   441, 458, 475, 492, 509, 526, 543, 552, 560, 569, 587, 599, 608, 613, 620, 625,
-   638, 647, 653, 671, 686, 698, 713, 1508, 1541, 1574, 1607, 1640, 1673, 1706, 1739, 1772]
-
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
-private lemma checked_list : ∀ i : Fin 1773, (smallMask.testBit i = false ↔ i.val ∈ exceptions) := by decide
-
-/-- Exactly the listed numbers fail to be a sum of four positive binary squares. -/
-theorem classification (n : ℕ) : (¬ ∃ a b c d : ℕ, IsBinSquare a ∧ IsBinSquare b ∧
-    IsBinSquare c ∧ IsBinSquare d ∧ a+b+c+d=n) ↔ n ∈ exceptions := by
-  change (¬ Four n) ↔ _
-  by_cases le : n ≤ 1772
-  · have eq := checked_list ⟨n,by omega⟩
-    change (smallMask.testBit n=false ↔ n ∈ exceptions) at eq
-    constructor
-    · intro no; apply eq.mp; cases h : smallMask.testBit n
-      · rfl
-      · exact (no (four_passes_sound 5 n h)).elim
-    · intro mem h
-      have e := eq.mpr mem
-      rw [small_complete le h] at e
-      contradiction
-  · have bound : ∀ k ∈ exceptions, k ≤ 1772 := by decide
-    exact ⟨fun no => (no (every_above_1772 (by omega))).elim,fun mem => (le (bound n mem)).elim⟩
-
-/-- The greatest exceptional integer in the original OEIS formulation. -/
-theorem last_exception : IsGreatest {n : ℕ | ¬ ∃ a b c d : ℕ, IsBinSquare a ∧
-    IsBinSquare b ∧ IsBinSquare c ∧ IsBinSquare d ∧ a+b+c+d=n} 1772 := by
-  refine ⟨(classification 1772).mpr (by decide),?_⟩
-  intro n no
-  by_contra! h
-  exact no (every_above_1772 h)
-
 end BinaryFour
 
 theorem OMA.solution : OMA.R_oeis_a343268_R1.H2 := by
-  intro n hn
-  exact BinaryFour.last_exception.2 hn
+  intro n no
+  by_contra! h
+  exact no (BinaryFour.every_above_1772 h)
