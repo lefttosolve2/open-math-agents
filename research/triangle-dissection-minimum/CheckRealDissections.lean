@@ -1,3 +1,7 @@
+import GeometricWidthTwentyFive
+import TriangleSpectrumPrimitive
+import TriangleSpectrumScales
+import TriangleDissectionSpectrum
 import TileCountTwentyFive
 import AndersonCatalogueConstructions
 import TenElevenTileExtensions
@@ -57,3 +61,31 @@ import TileCountProgressions
 #print axioms AndersonCatalogues.nineteen
 #print axioms AndersonCatalogues.twenty
 #print axioms TriLower.perfect_dissection_of_ge_25
+#print axioms TriLower.TwoTile.Admissible.perfect
+#print axioms TriLower.TwoTile.step_cover
+#print axioms TriLower.TwoTile.reflect_step_apart
+#print axioms TriLower.TwoTile.step_new_apart
+#print axioms TriLower.TwoTile.fifteen_board
+#print axioms TriLower.TwoTile.sixteen_board
+#print axioms TriLower.TwoTile.fifteen_admissible
+#print axioms TriLower.TwoTile.sixteen_admissible
+#print axioms TriLower.TwoTile.Board.step
+#print axioms TriLower.TwoTile.Admissible.add_two
+#print axioms TriLower.perfect_dissection_of_ge_fifteen
+#print axioms TriLower.perfect_dissection_spectrum
+#print axioms TriLower.real_perfect_dissection_spectrum
+#print axioms TriLower.all_perfect_dissection_orders
+#print axioms TriLower.all_real_perfect_dissection_orders
+#print axioms TriLower.TwoTile.odd_order_board_scales
+#print axioms TriLower.TwoTile.even_order_board_scales
+#print axioms TriLower.TwoTile.fifteen_board_widths
+#print axioms TriLower.TwoTile.sixteen_board_widths
+#print axioms TriLower.TwoTile.HasWidth.step
+#print axioms TriLower.TwoTile.primitive_widths
+#print axioms TriLower.TwoTile.odd_order_primitive_scales
+#print axioms TriLower.TwoTile.even_order_primitive_scales
+#print axioms TriLower.axisWidthTest_of_system
+#print axioms TriLower.fifteen_width_cases_23_24
+#print axioms TriLower.reject_width_cases_23
+#print axioms TriLower.reject_width_cases_24
+#print axioms TriLower.fifteen_integral_tiles_outer_lower_twenty_five

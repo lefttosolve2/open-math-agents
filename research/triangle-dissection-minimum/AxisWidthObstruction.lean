@@ -69,6 +69,20 @@ private theorem trace_complete {D : ℤ} {W : List ℤ} (S : AxisWidthSystem D W
       simp [nonempty,eq]
       exact ⟨by simpa using S.balance h,by simpa using step⟩
 
+/-- Run the necessary first-axis balance test, starting at the exterior edge. -/
+def axisWidthTest (D : ℤ) (W : List ℤ) (fuel : ℕ) : Bool := traceRow fuel D W [] [0]
+
+/-- Every geometric width system passes the root test at every finite depth. -/
+theorem axisWidthTest_of_system {D : ℤ} (nonzero : D ≠ 0) {W : List ℤ}
+    (system : Nonempty (AxisWidthSystem D W)) (fuel : ℕ) : axisWidthTest D W fuel = true := by
+  obtain ⟨S⟩ := system
+  have root : (S.atLevel 0).Nonempty := by
+    by_contra! emp
+    have h := S.balance 0
+    simp [emp] at h
+    exact nonzero h.symm
+  exact trace_complete S fuel W [] [0] (fun h _ => S.supplied h) (by simpa using root)
+
 def signed22 : List ℤ := [12,8,7,6,5,4,3,2,1,-7,-6,-5,-4,-3,-1]
 
 set_option maxRecDepth 20000 in
