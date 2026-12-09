@@ -2,8 +2,12 @@ import OMAReductions.R_oeis_a244041_R1
 
 /-! The conjecture asks for a positive proportion of nonzero base-4/3 digits.
 This reduction isolates integers with the lowest nonzero-digit counts at each
-scale. Ties are counted together. The original statement is due to @max-otc
-and the digit-count formulation to @perturbedmuffin. -/
+scale. Ties are counted together. The remaining results establish a uniform
+double-logarithmic lower bound and a natural-density limit of 3/2 for the
+ratio of the digit sum to the base-4/3 logarithm of its input. For background
+on rational-base digit patterns see Morgenbesser, Steiner and Thuswaldner,
+arXiv:1203.4919. The original statement is due to @max-otc and the
+digit-count formulation to @perturbedmuffin. -/
 
 namespace OMA.R_oeis_a244041_R1_H2_R1
 
@@ -202,12 +206,10 @@ theorem uniform_growth (cost : ℕ → ℕ) (hzero : cost 0 = 0)
            _ ≤ 16^(2^cost n) :=
              Nat.pow_le_pow_right (by decide) (Nat.pow_le_pow_right (by decide) hc)
 
-/-- A uniform bound for every integer, including all the sparse exceptional
-ranks. The exponent is the number of nonzero digits in its whole expansion. -/
-theorem size_from_nonzero_digits (n : ℕ) :
-    let f := fun m : ℕ => 3 * (m / 4)
-    let nz := ((Finset.range n).filter fun i => f^[i] n % 4 ≠ 0).card
-    4 * (n + 4) ≤ 16 ^ (2 ^ nz) := by
+private theorem full_count_step (n : ℕ) :
+    let f := fun m : ℕ => 3*(m/4)
+    let cost := fun m : ℕ => ((Finset.range m).filter fun i => f^[i] m % 4 ≠ 0).card
+    cost (f n) + (if n%4 = 0 then 0 else 1) ≤ cost n := by
   let f := fun m : ℕ => 3 * (m / 4)
   let nz := fun k n : ℕ => ((Finset.range k).filter fun i => f^[i] n % 4 ≠ 0).card
   have stable (m k : ℕ) (hle : m ≤ k) : nz k m = nz m m := by
@@ -234,8 +236,18 @@ theorem size_from_nonzero_digits (n : ℕ) :
     | succ m =>
       rw [one, stable _ m (by dsimp [f]; omega)]
       omega
+  exact hstep n
+
+/-- A uniform bound for every integer, including all the sparse exceptional
+ranks. The exponent is the number of nonzero digits in its whole expansion. -/
+theorem size_from_nonzero_digits (n : ℕ) :
+    let f := fun m : ℕ => 3 * (m / 4)
+    let nz := ((Finset.range n).filter fun i => f^[i] n % 4 ≠ 0).card
+    4 * (n + 4) ≤ 16 ^ (2 ^ nz) := by
+  let f := fun m : ℕ => 3*(m/4)
+  let cost := fun m : ℕ => ((Finset.range m).filter fun i => f^[i] m % 4 ≠ 0).card
   simpa only [pow_zero, mul_one] using
-    uniform_growth (fun m => nz m m) (by simp [nz]) hstep n 0 (by simp)
+    uniform_growth cost (by simp [cost]) full_count_step n 0 (by simp)
 
 /-- In particular there is an explicit finite search interval for any fixed
 digit sum. OEIS A364779 and A364780 record the qualitative finiteness. -/
@@ -440,6 +452,572 @@ theorem digit_sum_density_below_mean (u v : ℕ) (hu : 2*u < 3*v) :
   calc ((E N).card * (K N:ℝ)) * (K N:ℝ) ≤ (v:ℝ)^2*(5*(K N:ℝ)*4^(K N)) := by nlinarith only [hcnt]
        _ ≤ (v:ℝ)^2*(5*(K N:ℝ)*(4*N)) := by gcongr
        _ = _ := by ring
+
+/-- A run of zero digits trades factors of four for factors of three. On a
+nonzero digit the logarithmic potential grows by at most log(4)/log(3). -/
+theorem logarithmic_potential (cost : ℕ → ℕ) (hzero : cost 0 = 0)
+    (hstep : ∀ n, cost (3*(n/4)) + (if n%4 = 0 then 0 else 1) ≤ cost n)
+    (n t : ℕ) (hdiv : 3^t ∣ n) (hempty : n = 0 → t = 0) :
+    Real.log 4 + Real.log ((n:ℝ)+9) + (t:ℝ)*(Real.log 4 - Real.log 3) ≤
+      Real.log 36 * (Real.log 4 / Real.log 3)^cost n := by
+  let a := Real.log 4
+  let b := Real.log 3
+  let r := a/b
+  have hb : 0 < b := Real.log_pos (by norm_num)
+  have hab : b < a := Real.log_lt_log (by norm_num) (by norm_num)
+  have hr : 1 ≤ r := (one_le_div hb).mpr hab.le
+  have hrb : r*b = a := div_mul_cancel₀ _ hb.ne'
+  have hc36 : a + Real.log 9 = Real.log 36 := by
+    rw [show (36:ℝ) = 4*9 by norm_num, Real.log_mul (by norm_num) (by norm_num)]
+  have hp36 : 0 ≤ Real.log 36 := (Real.log_pos (by norm_num)).le
+  change a + Real.log ((n:ℝ)+9) + t*(a-b) ≤ Real.log 36 * r^cost n
+  induction n using Nat.strong_induction_on generalizing t with
+  | h n ih =>
+    by_cases hn : n = 0
+    · have ht := hempty hn
+      simp [hn,ht,hzero,hc36]
+    let s := 3*(n/4)
+    have hs : s < n := by dsimp [s]; omega
+    have hmove : Real.log ((n:ℝ)+9) ≤ Real.log ((s:ℝ)+9) + (a-b) := by
+      have hngeom : 3*(n+9) ≤ 4*(s+9) := by dsimp [s]; omega
+      have hgeom : (3:ℝ)*((n:ℝ)+9) ≤ 4*((s:ℝ)+9) := by exact_mod_cast hngeom
+      have hlog := Real.log_le_log (by positivity) hgeom
+      rw [Real.log_mul (by norm_num) (by positivity), Real.log_mul (by norm_num) (by positivity)] at hlog
+      dsimp [a,b]
+      linarith
+    have hc := hstep n
+    change cost s + _ ≤ cost n at hc
+    by_cases h : n%4 = 0
+    · have he : n = 4*(n/4) := by omega
+      have co : (3^t).Coprime 4 := (by decide : Nat.Coprime 3 4).pow_left t
+      have hd : 3^t ∣ n/4 := co.dvd_of_dvd_mul_left (he ▸ hdiv)
+      have hds : 3^(t+1) ∣ s := by
+        dsimp [s]; rw [pow_succ, Nat.mul_comm]; exact Nat.mul_dvd_mul_left 3 hd
+      have hsp : s ≠ 0 := by dsimp [s]; omega
+      have hi := ih s hs (t+1) hds (fun h0 => (hsp h0).elim)
+      simp only [Nat.cast_succ] at hi
+      simp [h] at hc
+      have hpow := mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hr hc) hp36
+      linarith
+    · have h3 : 3^t ≤ n := Nat.le_of_dvd (by omega) hdiv
+      have h3r : (3:ℝ)^t ≤ (n:ℝ)+9 := by exact_mod_cast (show 3^t ≤ n+9 by omega)
+      have hlog := Real.log_le_log (by positivity) h3r
+      rw [Real.log_pow] at hlog
+      change (t:ℝ)*b ≤ _ at hlog
+      have hi := ih s hs 0 (by simp) (by simp)
+      simp only [Nat.cast_zero,zero_mul,add_zero] at hi
+      have ht : (t:ℝ)*(a-b) ≤ (r-1)*Real.log ((n:ℝ)+9) := by
+        calc (t:ℝ)*(a-b) = (r-1)*((t:ℝ)*b) := by rw [← hrb]; ring
+             _ ≤ _ := mul_le_mul_of_nonneg_left hlog (by linarith)
+      have hl : a + Real.log ((n:ℝ)+9) + t*(a-b) ≤ r*(a+Real.log ((s:ℝ)+9)) := by
+        nlinarith only [ht, mul_le_mul_of_nonneg_left hmove (zero_le_one.trans hr), hrb]
+      simp [h] at hc
+      calc _ ≤ r*(a+Real.log ((s:ℝ)+9)) := hl
+           _ ≤ r*(Real.log 36*r^cost s) := mul_le_mul_of_nonneg_left hi (zero_le_one.trans hr)
+           _ = Real.log 36*r^(cost s+1) := by rw [pow_succ]; ring
+           _ ≤ _ := mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hr hc) hp36
+
+/-- The base log(4)/log(3) gives a sharper uniform rate, even for the
+integers of exceptional rank. -/
+theorem uniform_loglog_nonzeros (n : ℕ) :
+    let f := fun m : ℕ => 3*(m/4)
+    let u := ((Finset.range n).filter fun i => f^[i] n % 4 ≠ 0).card
+    Real.log (Real.log (4*((n:ℝ)+9)) / Real.log 36) / Real.log (Real.log 4 / Real.log 3)
+      ≤ (u:ℝ) := by
+  let f := fun m : ℕ => 3*(m/4)
+  let cost := fun m : ℕ => ((Finset.range m).filter fun i => f^[i] m % 4 ≠ 0).card
+  let r := Real.log 4 / Real.log 3
+  have hb : 0 < Real.log 3 := Real.log_pos (by norm_num)
+  have hab : Real.log 3 < Real.log 4 := Real.log_lt_log (by norm_num) (by norm_num)
+  have hr : 1 < r := (one_lt_div hb).mpr hab
+  have h := logarithmic_potential cost (by simp [cost]) full_count_step n 0 (by simp) (by simp)
+  simp only [Nat.cast_zero, zero_mul, add_zero] at h
+  rw [← Real.log_mul (by norm_num) (by positivity)] at h
+  have h36 : 0 < Real.log 36 := Real.log_pos (by norm_num)
+  have h1 : Real.log (4*((n:ℝ)+9)) / Real.log 36 ≤ r^cost n :=
+    (div_le_iff₀ h36).mpr (by simpa only [mul_comm] using h)
+  have hp : 0 < Real.log (4*((n:ℝ)+9)) := Real.log_pos (by nlinarith [Nat.cast_nonneg (α := ℝ) n])
+  have hh := Real.log_le_log (div_pos hp h36) h1
+  rw [Real.log_pow] at hh
+  exact (div_le_iff₀ (Real.log_pos hr)).mpr hh
+
+theorem uniform_loglog_digit_sum (n : ℕ) :
+    Real.log (Real.log (4*((n:ℝ)+9)) / Real.log 36) / Real.log (Real.log 4 / Real.log 3)
+      ≤ (OMA.S_oeis_a244041.a n:ℝ) :=
+  (uniform_loglog_nonzeros n).trans (by exact_mod_cast nonzero_le_a n)
+
+/-- The rounding errors in the first t quotients are bounded independently of t. -/
+theorem iterate_sandwich (t n : ℕ) :
+    4^t * (fun n : ℕ => 3 * (n / 4))^[t] n ≤ 3^t * n ∧ 3^t * n ≤ 4^t * ((fun n : ℕ => 3 * (n / 4))^[t] n + 9) := by
+  induction t with
+  | zero => simp
+  | succ t ih =>
+    rw [Function.iterate_succ_apply', pow_succ, pow_succ]
+    let m := (fun n : ℕ => 3 * (n / 4))^[t] n
+    have lo : 4 * (fun n : ℕ => 3 * (n / 4)) m ≤ 3 * m := by dsimp only; omega
+    have hi : 3 * m ≤ 4 * (fun n : ℕ => 3 * (n / 4)) m + 9 := by dsimp only; omega
+    change 4 ^ t * 4 * (fun n : ℕ => 3 * (n / 4)) m ≤ 3 ^ t * 3 * n ∧
+      3 ^ t * 3 * n ≤ 4 ^ t * 4 * ((fun n : ℕ => 3 * (n / 4)) m + 9)
+    change 4 ^ t * m ≤ 3 ^ t * n ∧ 3 ^ t * n ≤ 4 ^ t * (m+9) at ih
+    constructor
+    · nlinarith only [Nat.mul_le_mul_left (4^t) lo, Nat.mul_le_mul_left 3 ih.1]
+    · nlinarith only [Nat.mul_le_mul_left (4^t) hi, Nat.mul_le_mul_left 3 ih.2]
+
+/-- Pulling any exceptional set of remainders back t steps costs at most
+ten times the reciprocal scale contraction, even for t varying with N. -/
+theorem preimage_card (N t : ℕ) (B : Finset ℕ) :
+    ((Finset.range N).filter fun n => (fun n : ℕ => 3 * (n / 4))^[t] n ∈ B).card * 3^t ≤ B.card * (10 * 4^t) := by
+  let A := (Finset.range N).filter fun n => (fun n : ℕ => 3 * (n / 4))^[t] n ∈ B
+  let g := fun (x : ℕ × ℕ) =>
+    ((fun n : ℕ => 3 * (n / 4))^[t] x.1, 3^t * x.1 + x.2 - 4^t * (fun n : ℕ => 3 * (n / 4))^[t] x.1)
+  have valid (x : ℕ × ℕ) (hx : x ∈ A ×ˢ Finset.range (3^t)) :
+      g x ∈ B ×ˢ Finset.range (10 * 4^t) := by
+    rcases Finset.mem_product.mp hx with ⟨ha, hr⟩
+    obtain ⟨_,hb⟩ := Finset.mem_filter.mp ha
+    refine Finset.mem_product.mpr ⟨hb, Finset.mem_range.mpr ?_⟩
+    have h := iterate_sandwich t x.1
+    have small := Finset.mem_range.mp hr
+    have powle : 3^t ≤ 4^t := Nat.pow_le_pow_left (by decide) t
+    dsimp [g]
+    rw [Nat.mul_add] at h
+    omega
+  have inj : (↑(A ×ˢ Finset.range (3^t)) : Set (ℕ × ℕ)).InjOn g := by
+    rintro ⟨n,r⟩ hn ⟨m,s⟩ hm hg
+    have ht := congrArg Prod.fst hg
+    have hd := congrArg Prod.snd hg
+    change (fun n : ℕ => 3 * (n / 4))^[t] n = (fun n : ℕ => 3 * (n / 4))^[t] m at ht
+    change 3^t*n+r-4^t*(fun n : ℕ => 3 * (n / 4))^[t] n = 3^t*m+s-4^t*(fun n : ℕ => 3 * (n / 4))^[t] m at hd
+    rw [ht] at hd
+    have h1 := (iterate_sandwich t n).1
+    have h2 := (iterate_sandwich t m).1
+    rw [ht] at h1
+    have eql : 3^t*n+r = 3^t*m+s := by omega
+    have hr := Finset.mem_range.mp (Finset.mem_product.mp hn).2
+    have hs := Finset.mem_range.mp (Finset.mem_product.mp hm).2
+    change r < 3^t at hr
+    change s < 3^t at hs
+    have div := congrArg (· / 3^t) eql
+    have pos : 0 < 3^t := by positivity
+    rw [Nat.mul_add_div pos, Nat.mul_add_div pos, Nat.div_eq_of_lt hr,
+      Nat.div_eq_of_lt hs] at div
+    have hnm : n = m := by simpa using div
+    subst m
+    exact Prod.ext rfl (by omega)
+  simpa [A] using Finset.card_le_card_of_injOn g valid inj
+
+private theorem weight_sum (N t M : ℕ) (w : ℕ → ℤ) (hw : ∀ n, 0 ≤ w n)
+    (hM : 3^t*N ≤ 4^t*M) :
+    (∑ n ∈ Finset.range N, w ((fun n : ℕ => 3 * (n / 4))^[t] n)) * (3:ℤ)^t ≤
+      (10 * (4:ℤ)^t) * ∑ m ∈ Finset.range M, w m := by
+  have hmaps : (↑(Finset.range N) : Set ℕ).MapsTo ((fun n : ℕ => 3 * (n / 4))^[t]) (Finset.range M) := by
+    intro n hn
+    have hn' := Finset.mem_range.mp hn
+    have h1 := (iterate_sandwich t n).1
+    have h2 := Nat.mul_lt_mul_of_pos_left hn' (by positivity : 0 < 3^t)
+    exact Finset.mem_range.mpr (Nat.lt_of_mul_lt_mul_left (h1.trans_lt (h2.trans_le hM)))
+  rw [← Finset.sum_fiberwise_of_maps_to' hmaps, Finset.sum_mul, Finset.mul_sum]
+  apply Finset.sum_le_sum
+  intro m hm
+  have hf : ((Finset.range N).filter (fun n => (fun n : ℕ => 3 * (n / 4))^[t] n = m)).card * 3^t ≤ 10*4^t := by
+    simpa using preimage_card N t {m}
+  have hf' : ((((Finset.range N).filter (fun n => (fun n : ℕ => 3 * (n / 4))^[t] n = m)).card : ℤ) * 3^t) ≤ 10*4^t := by exact_mod_cast hf
+  simp only [Finset.sum_const, nsmul_eq_mul]
+  nlinarith only [mul_le_mul_of_nonneg_right hf' (hw m)]
+
+
+section
+
+variable (centered : ℕ → ℕ → ℤ)
+    (hz : ∀ n, centered 0 n = 0)
+    (hs : ∀ k n, centered (k+1) n = (2*((n%4:ℕ):ℤ)-3) + centered k (3*(n/4)))
+
+include hz hs
+
+private theorem complete_windows (k Q : ℕ) :
+    ∑ m ∈ Finset.range (Q * 4^k), centered k m ^ 2 =
+      5*(k:ℤ)*(Q:ℤ)*4^k := by
+  induction Q with
+  | zero => simp
+  | succ Q ih =>
+    rw [Nat.succ_mul, Finset.sum_range_add, ih]
+    have h := (OMA.R_oeis_a244041_R1_H2_R1.centered_moments centered hz hs k 1 (Q*4^k) (by decide)).2
+    simp only [one_mul] at h
+    simp_rw [Nat.add_comm (Q * 4 ^ k)]
+    rw [h]
+    push_cast
+    ring
+
+/-- A length-k digit window starting at any depth t has second moment O(k),
+provided the contracted input range still spans one full period of that window. -/
+theorem window_variance (N t k : ℕ) (h : 4^t * 4^k ≤ 3^t*N) :
+    ∑ n ∈ Finset.range N, centered k ((fun n : ℕ => 3 * (n / 4))^[t] n) ^ 2 ≤ 100*(N:ℤ)*k := by
+  let A := 3^t*N
+  let B := 4^t*4^k
+  let Q := A / B + 1
+  have hB : 0 < B := by dsimp [B]; positivity
+  have lower : A ≤ B*Q := by
+    dsimp [Q]
+    have := Nat.lt_mul_div_succ A hB
+    simpa [Nat.mul_comm] using this.le
+  have upper : B*Q ≤ 2*A := by
+    have hq := Nat.mul_div_le A B
+    dsimp [Q]
+    rw [Nat.mul_add, Nat.mul_one]
+    change B ≤ A at h
+    omega
+  have hM : 3^t * N ≤ 4^t * (Q * 4^k) := by simpa [A,B,Nat.mul_assoc,Nat.mul_left_comm,Nat.mul_comm] using lower
+  have h0 := weight_sum N t (Q * 4^k) (fun m => centered k m ^ 2)
+    (fun _ => sq_nonneg _) hM
+  rw [complete_windows centered hz hs] at h0
+  have hu : (4:ℤ)^t * 4^k * (Q:ℤ) ≤ 2*(3^t*(N:ℤ)) := by exact_mod_cast upper
+  apply le_of_mul_le_mul_right _ (by positivity : 0 < (3:ℤ)^t)
+  nlinarith only [h0,mul_le_mul_of_nonneg_left hu (by positivity : 0 ≤ 50*(k:ℤ))]
+
+theorem centered_add (a b n : ℕ) :
+    centered (a+b) n = centered a n + centered b ((fun n : ℕ => 3 * (n / 4))^[a] n) := by
+  induction a generalizing n with
+  | zero => simp [hz]
+  | succ a ih =>
+    rw [Nat.succ_add, hs, hs, ih, Function.iterate_succ_apply]
+    omega
+
+theorem centered_blocks (k J n : ℕ) :
+    centered (J*k) n = ∑ j ∈ Finset.range J, centered k ((fun n : ℕ => 3 * (n / 4))^[j*k] n) := by
+  induction J with
+  | zero => simp [hz]
+  | succ J ih => rw [Nat.succ_mul, centered_add centered hz hs, ih, Finset.sum_range_succ]
+
+omit hz hs in
+private theorem earlier_scale {s t k N : ℕ} (hst : s ≤ t)
+    (h : 4^t*4^k ≤ 3^t*N) : 4^s*4^k ≤ 3^s*N := by
+  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hst
+  rw [pow_add, pow_add] at h
+  apply Nat.le_of_mul_le_mul_right (c := 3^d) _ (by positivity)
+  calc 4^s*4^k*3^d ≤ 4^s*4^k*4^d :=
+        Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by decide) _)
+       _ = 4^s*4^d*4^k := by ring
+       _ ≤ 3^s*3^d*N := h
+       _ = 3^s*N*3^d := by ring
+
+/-- The second moment of the first J contiguous digit blocks, valid up to
+the final depth at which the contracted population spans a whole block. -/
+theorem contiguous_variance (N k J : ℕ) (h : 4^((J-1)*k)*4^k ≤ 3^((J-1)*k)*N) :
+    ∑ n ∈ Finset.range N, centered (J*k) n ^ 2 ≤ 100*(N:ℤ)*k*(J:ℤ)^2 := by
+  let w := fun j n => centered k ((fun n : ℕ => 3 * (n / 4))^[j*k] n)
+  have window (j : ℕ) (hj : j ∈ Finset.range J) :
+      (∑ n ∈ Finset.range N, w j n ^ 2) ≤ 100*(N:ℤ)*k := by
+    apply window_variance centered hz hs
+    apply earlier_scale _ h
+    exact Nat.mul_le_mul_right k (by have := Finset.mem_range.mp hj; omega)
+  calc (∑ n ∈ Finset.range N, centered (J*k) n ^ 2) =
+        ∑ n ∈ Finset.range N, (∑ j ∈ Finset.range J, w j n)^2 := by
+          simp only [w,centered_blocks centered hz hs k J]
+       _ ≤ ∑ n ∈ Finset.range N, (J:ℤ) * ∑ j ∈ Finset.range J, w j n ^ 2 := by
+          apply Finset.sum_le_sum
+          intro n hn
+          simpa using (sq_sum_le_card_mul_sum_sq (s := Finset.range J) (f := fun j => w j n))
+       _ = (J:ℤ) * ∑ j ∈ Finset.range J, ∑ n ∈ Finset.range N, w j n ^ 2 := by
+          rw [← Finset.mul_sum, Finset.sum_comm]
+       _ ≤ (J:ℤ) * ∑ j ∈ Finset.range J, 100*(N:ℤ)*k :=
+          mul_le_mul_of_nonneg_left (Finset.sum_le_sum window) (by positivity)
+       _ = _ := by simp; ring
+
+open OMA.S_oeis_a244041 (a)
+open OMA.R_oeis_a244041_R1 (a_step a_zero)
+
+private theorem centered_telescope (r n : ℕ) :
+    2*(a n : ℤ) - 3*r = centered r n + 2*(a ((fun n : ℕ => 3 * (n / 4))^[r] n) : ℤ) := by
+  induction r generalizing n with
+  | zero => simp [hz]
+  | succ r ih =>
+    rw [hs, Function.iterate_succ_apply]
+    have h := ih (3 * (n/4))
+    have s : (a n : ℤ) = (n%4 : ℕ) + (a (3 * (n/4)) : ℤ) := by exact_mod_cast a_step n
+    push_cast
+    omega
+
+private theorem centered_le (r n : ℕ) : centered r n ≤ 3*(r:ℤ) := by
+  induction r generalizing n with
+  | zero => simp [hz]
+  | succ r ih =>
+    rw [hs]
+    have := ih (3 * (n/4))
+    have hm : ((n % 4 : ℕ) : ℤ) < 4 := by exact_mod_cast Nat.mod_lt n (by decide : 0 < 4)
+    push_cast
+    omega
+
+omit hz hs in
+/-- Below 4^k the residual expansion has at most 5k digits. -/
+theorem tail_cutoff {m k : ℕ} (h : m < 4^k) : (fun n : ℕ => 3 * (n / 4))^[5*k] m = 0 := by
+  have hp : 3^(5*k)*4^k ≤ 4^(5*k) := by
+    rw [pow_mul,pow_mul,← mul_pow]
+    exact Nat.pow_le_pow_left (by decide) k
+  have h1 := (iterate_sandwich (5*k) m).1
+  have h2 := Nat.mul_lt_mul_of_pos_left h (by positivity : 0 < 3^(5*k))
+  have h3 : 4^(5*k)*(fun n : ℕ => 3 * (n / 4))^[5*k] m < 4^(5*k)*1 := by
+    simpa using h1.trans_lt (h2.trans_le hp)
+  have := Nat.lt_of_mul_lt_mul_left h3
+  omega
+
+/-- Center the *complete* A244041 value at 3Jk/2. Only the final O(k)
+digits can lie beyond the last window with a full period. -/
+private theorem full_sum_variance_aux (N k J : ℕ)
+    (previous : 4^((J-1)*k)*4^k ≤ 3^((J-1)*k)*N)
+    (last : 3^(J*k)*N ≤ 4^(J*k)*4^k) :
+    ∑ n ∈ Finset.range N, (2*(a n : ℤ) - 3*(J*k:ℕ))^2 ≤
+      200*(N:ℤ)*k*(J:ℤ)^2 + 1800*(N:ℤ)*(k:ℤ)^2 := by
+  have each (n : ℕ) (hn : n ∈ Finset.range N) :
+      (2*(a n : ℤ) - 3*(J*k:ℕ))^2 ≤ 2*(centered (J*k) n)^2 + 1800*(k:ℤ)^2 := by
+    let m := (fun n : ℕ => 3 * (n / 4))^[J*k] n
+    have l1 := (iterate_sandwich (J*k) n).1
+    have l2 := Nat.mul_lt_mul_of_pos_left (Finset.mem_range.mp hn) (by positivity : 0 < 3^(J*k))
+    have lm : m < 4^k := Nat.lt_of_mul_lt_mul_left (l1.trans_lt (l2.trans_le last))
+    have hstop := tail_cutoff lm
+    have htail := centered_telescope centered hz hs (5*k) m
+    rw [hstop,a_zero] at htail
+    have cap := centered_le centered hz hs (5*k) m
+    push_cast at htail cap
+    have hab : 2*(a m : ℤ) ≤ 30*k := by omega
+    have hsq := mul_self_le_mul_self (by positivity : 0 ≤ 2*(a m : ℤ)) hab
+    have htel := centered_telescope centered hz hs (J*k) n
+    change 2*(a n : ℤ) - 3*(J*k:ℕ) = centered (J*k) n + 2*(a m:ℤ) at htel
+    rw [htel]
+    nlinarith only [hsq, sq_nonneg (centered (J*k) n - 2*(a m:ℤ))]
+  calc _ ≤ ∑ n ∈ Finset.range N, (2*centered (J*k) n^2 + 1800*(k:ℤ)^2) := Finset.sum_le_sum each
+       _ = 2*(∑ n ∈ Finset.range N, centered (J*k) n^2) + (N:ℤ)*(1800*(k:ℤ)^2) := by
+           rw [Finset.sum_add_distrib, ← Finset.mul_sum]
+           simp
+       _ ≤ _ := by linarith only [contiguous_variance centered hz hs N k J previous]
+
+end
+
+
+/-- The entire rational digit sum, centered at the number of digits covered by
+the last full block. This estimate includes the tail of the expansion. -/
+theorem full_sum_variance (N k J : ℕ)
+    (previous : 4^((J-1)*k)*4^k ≤ 3^((J-1)*k)*N)
+    (last : 3^(J*k)*N ≤ 4^(J*k)*4^k) :
+    ∑ n ∈ Finset.range N, (2*(OMA.S_oeis_a244041.a n : ℤ) - 3*(J*k:ℕ))^2 ≤
+      200*(N:ℤ)*k*(J:ℤ)^2 + 1800*(N:ℤ)*(k:ℤ)^2 := by
+  let f := fun n : ℕ => 3*(n/4)
+  let centered := fun (r n : ℕ) =>
+    2*(OMA.S_oeis_a244041.a n : ℤ) - 3*r - 2*(OMA.S_oeis_a244041.a (f^[r] n) : ℤ)
+  have zero (n : ℕ) : centered 0 n = 0 := by simp [centered]
+  have next (r n : ℕ) : centered (r+1) n =
+      (2*((n%4:ℕ):ℤ)-3) + centered r (3*(n/4)) := by
+    have h : (OMA.S_oeis_a244041.a n : ℤ) =
+        (n%4:ℕ) + (OMA.S_oeis_a244041.a (3*(n/4)) : ℤ) := by
+      exact_mod_cast OMA.R_oeis_a244041_R1.a_step n
+    simp only [centered, Function.iterate_succ_apply, Nat.cast_add, Nat.cast_one]
+    change 2 * _ - 3 * ((r:ℤ) + 1) - 2 * (OMA.S_oeis_a244041.a (f^[r] (3*(n/4))):ℤ) = _
+    omega
+  exact full_sum_variance_aux centered zero next N k J previous last
+
+/-- At each large enough cutoff choose whole k-digit blocks up to the last
+full period. The selected length is within 5k of log base 4/3 of the cutoff. -/
+theorem choose_scale (N k : ℕ) (hk : 0 < k) (hN : 4^k ≤ N) :
+    ∃ J : ℕ, 4^((J-1)*k)*4^k ≤ 3^((J-1)*k)*N ∧
+      3^(J*k)*N ≤ 4^(J*k)*4^k ∧
+      ((J*k : ℕ):ℝ) ≤ Real.log N / Real.log (4/3) ∧
+      Real.log N / Real.log (4/3) ≤ ((J*k : ℕ):ℝ) + 5*k := by
+  have hpos : 0 < N := (by positivity : 0 < 4^k).trans_le hN
+  have hNr : 0 < (N:ℝ) := by exact_mod_cast hpos
+  let g := Real.log (4/3)
+  have hg : 0 < g := Real.log_pos (by norm_num)
+  have hglog : g = Real.log 4 - Real.log 3 := Real.log_div (by norm_num) (by norm_num)
+  have hkg : 0 < (k:ℝ)*g := mul_pos (by exact_mod_cast hk) hg
+  have hN' : (k:ℝ)*Real.log 4 ≤ Real.log N := by
+    rw [← Real.log_pow]
+    apply Real.log_le_log (by positivity)
+    exact_mod_cast hN
+  let x := (Real.log N - k*Real.log 4)/((k:ℝ)*g)
+  have hx : 0 ≤ x := div_nonneg (sub_nonneg.mpr hN') hkg.le
+  let j := ⌊x⌋₊
+  have hlow : (j:ℝ)*((k:ℝ)*g) ≤ Real.log N - k*Real.log 4 :=
+    (le_div_iff₀ hkg).mp (Nat.floor_le hx)
+  have hhigh : Real.log N - k*Real.log 4 < ((j:ℝ)+1)*((k:ℝ)*g) :=
+    (div_lt_iff₀ hkg).mp (Nat.lt_floor_add_one x)
+  have h5 : Real.log 4 ≤ 5*g := by
+    have := Real.log_le_log (by norm_num : (0:ℝ)<4) (by norm_num : (4:ℝ) ≤ (4/3:ℝ)^5)
+    simpa [Real.log_pow,g] using this
+  have h4 : g ≤ Real.log 4 := Real.log_le_log (by norm_num) (by norm_num)
+  refine ⟨j+1, ?_, ?_, ?_, ?_⟩
+  · simp only [Nat.add_sub_cancel]
+    have : (4:ℝ)^(j*k)*4^k ≤ 3^(j*k)*N := by
+      rw [← Real.log_le_log_iff (by positivity) (by positivity), Real.log_mul (by positivity) (by positivity),
+        Real.log_mul (by positivity) (by positivity), Real.log_pow, Real.log_pow, Real.log_pow, Nat.cast_mul]
+      rw [hglog] at hlow
+      linarith
+    exact_mod_cast this
+  · have : (3:ℝ)^((j+1)*k)*N ≤ 4^((j+1)*k)*4^k := by
+      rw [← Real.log_le_log_iff (by positivity) (by positivity), Real.log_mul (by positivity) (by positivity),
+        Real.log_mul (by positivity) (by positivity), Real.log_pow, Real.log_pow, Real.log_pow,
+        Nat.cast_mul, Nat.cast_add, Nat.cast_one]
+      rw [hglog] at hhigh
+      linarith
+    exact_mod_cast this
+  · rw [le_div_iff₀ hg, Nat.cast_mul, Nat.cast_add, Nat.cast_one]
+    linarith [mul_le_mul_of_nonneg_left h4 (by positivity : 0 ≤ (k:ℝ))]
+  · rw [div_le_iff₀ hg, Nat.cast_mul, Nat.cast_add, Nat.cast_one]
+    linarith [mul_le_mul_of_nonneg_left h5 (by positivity : 0 ≤ (k:ℝ))]
+
+open OMA.S_oeis_a244041 (a)
+
+/-- An explicit bound for the whole digit sum, centered at its natural
+logarithmic scale. The block length k is free. -/
+theorem normalized_mean_square_bound (N k : ℕ) (hk : 0 < k) (hN : 4^k ≤ N) :
+    let L := Real.log N / Real.log (4/3)
+    (∑ n ∈ Finset.range N, (2*(a n : ℝ)-3*L)^2) / ((N:ℝ)*L^2)
+      ≤ 400/(k:ℝ) + 4050*((k:ℝ)/L)^2 := by
+  intro L
+  obtain ⟨J, hp, hl,ht1,ht2⟩ := choose_scale N k hk hN
+  let t := J*k
+  change (t:ℝ) ≤ L at ht1
+  change L ≤ (t:ℝ)+5*k at ht2
+  have hN1 : 1 < N := (Nat.one_lt_pow (by omega : k ≠ 0) (by norm_num : 1 < 4)).trans_le hN
+  have hNr : 0 < (N:ℝ) := by exact_mod_cast (show 0 < N by omega)
+  have hkr : 0 < (k:ℝ) := by exact_mod_cast hk
+  have hL : 0 < L := div_pos (Real.log_pos (by exact_mod_cast hN1)) (Real.log_pos (by norm_num))
+  have hv : (∑ n ∈ Finset.range N, (2*(a n : ℝ)-3*(t:ℝ))^2) ≤
+      200*(N:ℝ)*k*(J:ℝ)^2 + 1800*(N:ℝ)*(k:ℝ)^2 := by exact_mod_cast full_sum_variance N k J hp hl
+  have ht : (L-(t:ℝ))^2 ≤ (5*(k:ℝ))^2 :=
+    sq_le_sq' (by linarith) (by linarith)
+  have hs : (∑ n ∈ Finset.range N, (2*(a n : ℝ)-3*L)^2) ≤
+      400*(N:ℝ)*k*(J:ℝ)^2 + 4050*(N:ℝ)*(k:ℝ)^2 := by
+    calc _ ≤ ∑ n ∈ Finset.range N, (2*(2*(a n : ℝ)-3*(t:ℝ))^2 + 450*(k:ℝ)^2) := by
+           apply Finset.sum_le_sum
+           intro n hn
+           nlinarith only [ht,sq_nonneg ((2*(a n:ℝ)-3*(t:ℝ)) + 3*(L-(t:ℝ)))]
+         _ = 2*(∑ n ∈ Finset.range N, (2*(a n:ℝ)-3*(t:ℝ))^2) + (N:ℝ)*(450*(k:ℝ)^2) := by
+           rw [Finset.sum_add_distrib, ← Finset.mul_sum]; simp
+         _ ≤ _ := by linarith
+  have hsq : ((J:ℝ)*k)^2 ≤ L^2 := by
+    apply pow_le_pow_left₀ (by positivity)
+    simpa only [t,Nat.cast_mul] using ht1
+  rw [div_le_iff₀ (by positivity)]
+  apply hs.trans
+  field_simp
+  nlinarith only [hsq]
+
+open Filter
+
+/-- In mean square, twice the complete digit sum divided by the full base-4/3
+logarithmic scale converges to three on initial intervals. -/
+theorem full_sum_normalized_mean_square :
+    Tendsto (fun N : ℕ =>
+      let L := Real.log N / Real.log (4/3)
+      (∑ n ∈ Finset.range N, (2*(a n : ℝ)-3*L)^2) / ((N:ℝ)*L^2)) atTop (nhds 0) := by
+  let L := fun N : ℕ => Real.log N / Real.log (4/3)
+  have hg : 0 < Real.log (4/3 : ℝ) := Real.log_pos (by norm_num)
+  have hscale : Tendsto L atTop atTop :=
+    (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).atTop_div_const hg
+  apply Metric.tendsto_nhds.mpr
+  intro ε he
+  obtain ⟨k,hk⟩ := exists_nat_gt (max (800/ε) 1)
+  have hkr : 0 < (k:ℝ) := by linarith [le_max_right (800/ε) 1]
+  have hkn : 0 < k := by exact_mod_cast hkr
+  have hlarge := (div_lt_iff₀ he).mp (lt_of_le_of_lt (le_max_left _ _) hk)
+  have hkε : 400/(k:ℝ) < ε/2 := (div_lt_iff₀ hkr).mpr (by nlinarith)
+  have ht : Tendsto (fun N => (k:ℝ)/L N) atTop (nhds 0) := tendsto_const_nhds.div_atTop hscale
+  have hv : Tendsto (fun N => 4050*((k:ℝ)/L N)^2) atTop (nhds 0) := by
+    simpa using (tendsto_const_nhds (x := (4050:ℝ))).mul (ht.pow 2)
+  filter_upwards [eventually_ge_atTop (4^k),
+    (tendsto_order.mp hv).2 (ε/2) (by linarith)] with N hN hε
+  have hbound := normalized_mean_square_bound N k hkn hN
+  change _ ≤ 400/(k:ℝ)+4050*((k:ℝ)/L N)^2 at hbound
+  rw [Real.dist_eq, sub_zero, abs_of_nonneg (by positivity)]
+  exact hbound.trans_lt (by linarith)
+
+open Filter
+open OMA.S_oeis_a244041 (a)
+
+/-- The digit sum divided by each input's own base-4/3 logarithm converges to
+3/2 in natural density. The zero logarithms at 0 and 1 have no effect. -/
+theorem full_sum_individual_concentration (ε : ℝ) (hε : 0 < ε) :
+    Tendsto (fun N : ℕ => (((Finset.range N).filter fun n =>
+      ε ≤ |(a n : ℝ) / (Real.log n / Real.log (4/3)) - 3/2|).card : ℝ) / N)
+      atTop (nhds 0) := by
+  let L := fun n : ℕ => Real.log n / Real.log (4/3)
+  let S := fun N : ℕ => ∑ n ∈ Finset.range N, (2*(a n : ℝ)-3*L N)^2
+  let c := min 1 ε
+  let d := c / 12
+  have hc : 0 < c := lt_min (by norm_num) hε
+  have hc1 : c ≤ 1 := min_le_left _ _
+  have hce : c ≤ ε := min_le_right _ _
+  have hd : 0 < d := by dsimp [d]; positivity
+  have hg : 0 < Real.log (4/3 : ℝ) := Real.log_pos (by norm_num)
+  let B := fun N => (Finset.range N).filter (fun n => c*L N ≤ |2*(a n:ℝ)-3*L N|)
+  let E := fun N => (Finset.range N).filter (fun n => ε ≤ |(a n:ℝ)/L n-3/2|)
+  have hsmall : Tendsto (fun N : ℕ => (N:ℝ)^(-d) + (1:ℝ)/N) atTop (nhds 0) := by
+    have h1 := (tendsto_rpow_neg_atTop hd).comp tendsto_natCast_atTop_atTop
+    have h2 : Tendsto (fun N : ℕ => (1:ℝ)/N) atTop (nhds 0) :=
+      tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop
+    simpa using h1.add h2
+  have hbig : Tendsto (fun N : ℕ => S N / ((N:ℝ)*(L N)^2) / c^2) atTop (nhds 0) := by
+    simpa [S,L] using full_sum_normalized_mean_square.div_const (c^2)
+  apply squeeze_zero' (Eventually.of_forall fun _ => by positivity) _ (by simpa using hsmall.add hbig)
+  filter_upwards [eventually_ge_atTop 2] with N hN2
+  rw [← one_div (N:ℝ)]
+  change ((E N).card:ℝ)/N ≤ ((N:ℝ)^(-d)+1/N) + S N / ((N:ℝ)*(L N)^2) / c^2
+  have hN : 0 < (N:ℝ) := by exact_mod_cast (by omega : 0 < N)
+  have hL : 0 < L N := div_pos (Real.log_pos (by exact_mod_cast (by omega : 1 < N))) hg
+  let X := (N:ℝ)^(1-d)
+  have hx : 0 < X := Real.rpow_pos_of_pos hN _
+  have sub : E N ⊆ Finset.range ⌈X⌉₊ ∪ B N := by
+    intro n hn
+    obtain ⟨hnN, bad⟩ := Finset.mem_filter.mp hn
+    by_cases hs : n < ⌈X⌉₊
+    · exact Finset.mem_union_left _ (Finset.mem_range.mpr hs)
+    apply Finset.mem_union_right
+    apply Finset.mem_filter.mpr
+    refine ⟨hnN, ?_⟩
+    by_contra! good
+    have hnx : X ≤ (n:ℝ) := (Nat.le_ceil X).trans (by exact_mod_cast (Nat.le_of_not_gt hs))
+    have hlog := Real.log_le_log hx hnx
+    change Real.log ((N:ℝ)^(1-d)) ≤ Real.log n at hlog
+    rw [Real.log_rpow hN] at hlog
+    have lo : (1-d)*L N ≤ L n := by
+      dsimp [L]
+      rw [← mul_div_assoc]
+      exact div_le_div_of_nonneg_right hlog hg.le
+    have hi : L n ≤ L N := div_le_div_of_nonneg_right
+      (Real.log_le_log (hx.trans_le hnx) (by exact_mod_cast (Finset.mem_range.mp hnN).le)) hg.le
+    have coarse : (3/4)*L N ≤ L n := by
+      have h := mul_le_mul_of_nonneg_right hc1 hL.le
+      dsimp [d] at lo
+      linarith
+    have ln : 0 < L n := lt_of_lt_of_le (by positivity) coarse
+    have hdif : 3*(L N-L n) ≤ c*L N/4 := by dsimp [d] at lo; linarith
+    have gap := abs_sub_le (2*(a n:ℝ)) (3*L N) (3*L n)
+    rw [abs_of_nonneg (by linarith : 0 ≤ 3*L N-3*L n)] at gap
+    have capped : |2*(a n:ℝ)-3*L n| < c*(2*L n) := by
+      nlinarith only [gap,good,hdif,mul_le_mul_of_nonneg_left coarse hc.le,mul_pos hc hL]
+    have actual : |(a n:ℝ)/L n-3/2| < c := by
+      have ident : (a n:ℝ)/L n-3/2 = (2*(a n:ℝ)-3*L n)/(2*L n) := by
+        field_simp
+      rw [ident,abs_div,abs_of_pos (by positivity : 0 < 2*L n)]
+      exact (div_lt_iff₀ (by positivity)).2 capped
+    exact (not_lt_of_ge bad) (actual.trans_le hce)
+  have count : ((E N).card:ℝ) ≤ (⌈X⌉₊:ℕ) + ((B N).card:ℝ) := by
+    exact_mod_cast (Finset.card_le_card sub).trans (by simpa using Finset.card_union_le (Finset.range ⌈X⌉₊) (B N))
+  have weight : ((B N).card:ℝ) * (c*L N)^2 ≤ S N := by
+    calc _ = ∑ _n ∈ B N, (c*L N)^2 := by simp
+         _ ≤ ∑ n ∈ B N, (2*(a n:ℝ)-3*L N)^2 := by
+             apply Finset.sum_le_sum
+             intro n hn
+             simpa using (sq_le_sq₀ (mul_nonneg hc.le hL.le) (abs_nonneg _)).mpr (Finset.mem_filter.mp hn).2
+         _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) (by intros; positivity)
+  have prob : ((B N).card:ℝ)/N ≤ S N / ((N:ℝ)*(L N)^2) / c^2 := by
+    rw [div_div, div_le_div_iff₀ hN (by positivity)]
+    nlinarith only [mul_le_mul_of_nonneg_left weight hN.le]
+  have power : X / N = (N:ℝ)^(-d) := by
+    dsimp [X]
+    rw [show 1-d = -d+1 by ring, Real.rpow_add hN, Real.rpow_one, mul_div_cancel_right₀ _ hN.ne']
+  have cutoff : (⌈X⌉₊:ℝ)/N ≤ (N:ℝ)^(-d) + 1/N := by
+    rw [← power, ← add_div]
+    exact div_le_div_of_nonneg_right (Nat.ceil_lt_add_one hx.le).le hN.le
+  calc ((E N).card:ℝ)/N ≤ ((⌈X⌉₊:ℕ)+((B N).card:ℝ))/N := div_le_div_of_nonneg_right count hN.le
+       _ ≤ _ := by rw [add_div]; exact add_le_add cutoff prob
 
 theorem main : H1 → H2 → OMA.R_oeis_a244041_R1.H2 := by
   let f := fun m : ℕ => 3 * (m / 4)
