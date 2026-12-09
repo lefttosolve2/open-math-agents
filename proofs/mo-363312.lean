@@ -14,20 +14,9 @@ private theorem push_comp {p q r : ℕ} (f : OrdinalMap p q) (g : OrdinalMap q r
   funext k
   change (∑ j, if g j = k then ∑ i, if f i = j then t.val i else 0 else 0) =
     ∑ i, if g (f i) = k then t.val i else 0
-  calc
-    _ = ∑ j, ∑ i, if g j = k then (if f i = j then t.val i else 0) else 0 := by
-      apply Finset.sum_congr rfl
-      intro j _
-      split <;> simp_all
-    _ = _ := by
-      rw [Finset.sum_comm]
-      apply Finset.sum_congr rfl
-      intro i _
-      rw [Finset.sum_eq_single (f i)]
-      · simp
-      · intro j _ hj
-        simp [Ne.symm hj]
-      · simp
+  simp_rw [Finset.ite_sum_zero, ← ite_and]
+  rw [Finset.sum_comm]
+  simp [and_comm, ite_and]
 
 private theorem push_continuous {p q : ℕ} (b : OrdinalMap p q) : Continuous (push b) := by
   apply Continuous.subtype_mk
