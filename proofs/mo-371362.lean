@@ -4,35 +4,28 @@ import Mathlib
 namespace OMA.Aux371362
 open OMA.S_mo_371362
 
-abbrev Mode := Option (Sum (List Bool) (List Bool))
+abbrev Mode := List Bool ⊕ Option (List Bool)
 
-def readMode (r : List Bool) : Mode := some (.inl r)
-def writeMode (r : List Bool) : Mode := some (.inr r)
+def readMode (r : List Bool) : Mode := .inl r
+def writeMode (r : List Bool) : Mode := .inr (some r)
 
-private lemma coding : ∃ e : Mode → ℕ, Function.Injective e ∧ e (readMode []) = 0 := by
-  classical
-  obtain ⟨f,hf⟩ := Countable.exists_injective_nat Mode
-  exact ⟨(Equiv.swap (f (readMode [])) 0) ∘ f, (Equiv.injective _).comp hf, by simp⟩
-
-noncomputable def code : Mode → ℕ := coding.choose
-
-private lemma decode (q : Mode) : Function.invFun code (code q) = q :=
-  Function.leftInverse_invFun coding.choose_spec.1 q
+def code : Mode → ℕ := Encodable.encode
 
 def command (F : List Bool → List Bool) : Mode → Sym → Option (Mode × Sym × Dir)
-  | none, _ => none
-  | some (.inl r), .blank => some (writeMode (F r.reverse).reverse, .blank, .L)
-  | some (.inl r), .one => some (readMode (true :: r), .one, .R)
-  | some (.inl r), .zero => some (readMode (false :: r), .zero, .R)
-  | some (.inr []), s => some (none, s, .R)
-  | some (.inr (b::r)), _ => some (writeMode r, symOf b, .L)
+  | .inr none, _ => none
+  | .inl r, .blank => some (writeMode (F r.reverse).reverse, .blank, .L)
+  | .inl r, .one => some (readMode (true :: r), .one, .R)
+  | .inl r, .zero => some (readMode (false :: r), .zero, .R)
+  | .inr (some []), s => some (.inr none, s, .R)
+  | .inr (some (b::r)), _ => some (writeMode r, symOf b, .L)
 
-noncomputable def machine (F : List Bool → List Bool) : TM :=
-  ⟨fun n s => (command F (Function.invFun code n) s).map fun v => (code v.1,v.2)⟩
+def machine (F : List Bool → List Bool) : TM :=
+  ⟨fun n s => (Encodable.decode n : Option Mode).bind fun q =>
+    (command F q s).map fun v => (code v.1,v.2)⟩
 
 private lemma atCode (F : List Bool → List Bool) (q : Mode) (s : Sym) :
     (machine F).trans (code q) s = (command F q s).map (fun v => (code v.1,v.2)) := by
-  simp [machine, decode]
+  simp only [machine, code, Encodable.encodek, Option.bind_some]
 
 private def cfg (q : ℕ) (l : List Sym) : List Sym → Cfg
   | [] => ⟨q,l,.blank,[]⟩
@@ -58,7 +51,7 @@ private lemma readBits (F : List Bool → List Bool) (x r : List Bool) (l tail :
   | cons a x ih =>
     cases a <;> simp only [symsOf, List.map_cons, List.cons_append, List.length_cons,
       run, cfg, step, atCode, readMode, command, symOf, Option.map_some, List.reverse_cons,
-      List.append_assoc, List.singleton_append] <;>
+      List.append_assoc] <;>
       exact ih _ _
 
 private lemma out_prefix (s : List Bool) (tail : List Sym) :
@@ -80,9 +73,8 @@ private lemma writeBits (F : List Bool → List Bool) (r done : List Bool)
     halted M c ∧ outBits c = r.reverse ++ done := by
   induction r generalizing done l s with
   | nil =>
-    change halted _ (step _ _) ∧ outBits (step _ _) = _
     have hs : step (machine F) ⟨code (writeMode []),l,s, symsOf done ++ .blank :: tail⟩ =
-        cfg (code none) (s::l) (symsOf done ++ .blank :: tail) := by
+        cfg (code (.inr none)) (s::l) (symsOf done ++ .blank :: tail) := by
       cases done <;> simp [step, atCode, writeMode, command, symsOf, cfg]
     change halted _ (step (machine F) ⟨_,l,s,_⟩) ∧ outBits (step (machine F) ⟨_,l,s,_⟩) = _
     rw [hs]
@@ -115,7 +107,7 @@ private lemma generalRun (F : List Bool → List Bool) (x : List Bool) (tail : L
     let c := run M T (initCfg (symsOf x ++ tail))
     halted M c ∧ outBits c = F x := by
   have hi : initCfg (symsOf x ++ tail) = cfg (code (readMode [])) [] (symsOf x ++ tail) := by
-    rw [show code (readMode []) = 0 from coding.choose_spec.2]
+    rw [show code (readMode []) = 0 from rfl]
     cases (symsOf x ++ tail) <;> rfl
   have H := readBits F x [] [] tail
   simp only [List.append_nil] at H
@@ -130,14 +122,6 @@ private lemma generalRun (F : List Bool → List Bool) (x : List Bool) (tail : L
   dsimp only
   rw [hk, run_split _ (x.length + ((F x).length+2)) k, stay _ _ h.1 k]
   exact h
-
-private lemma output_choices : ∃ y : List Bool, y ∈ formulaIsoLang ∧ [] ∉ formulaIsoLang := by
-  let u := Formula.fvar 0
-  refine ⟨encIsoInst u u, ⟨u,u,rfl,Equiv.refl _,?_⟩, ?_⟩
-  · intro x
-    simp [u, Formula.eval, permAssign, isoVars, Formula.occ] <;> rfl
-  · rintro ⟨a,b,e,-⟩
-    cases a <;> simp [encIsoInst, encFormula] at e
 
 theorem all_sigma (L : Set (List Bool)) : InSigma2P L := by
   classical
@@ -164,7 +148,13 @@ theorem all_sigma (L : Set (List Bool)) : InSigma2P L := by
 theorem all_hard : NPHard formulaIsoLang := by
   classical
   intro L _
-  obtain ⟨y,hy,hno⟩ := output_choices
+  obtain ⟨y,hy,hno⟩ : ∃ y : List Bool, y ∈ formulaIsoLang ∧ [] ∉ formulaIsoLang := by
+    let u := Formula.fvar 0
+    refine ⟨encIsoInst u u, ⟨u,u,rfl,Equiv.refl _,?_⟩, ?_⟩
+    · intro x
+      simp [u, Formula.eval, permAssign, isoVars, Formula.occ] <;> rfl
+    · rintro ⟨a,b,e,-⟩
+      cases a <;> simp [encIsoInst, encFormula] at e
   let F (x : List Bool) := if x ∈ L then y else []
   have le (x) : (F x).length ≤ y.length := by dsimp [F]; split <;> simp
   let c := y.length + 3
