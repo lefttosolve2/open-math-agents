@@ -5516,6 +5516,420 @@ theorem infinite_state_above_power {c : ℕ → ℕ}
 
 end FirstSwitch
 
+namespace SwitchFrequency
+
+open OMA.S_oeis_a309791
+open Filter BackwardDensity Joint
+open scoped Topology
+
+/-- Starts permitting the indicated finite forward word. -/
+def Cylinder (w : List ℕ) (x : ℕ) := ∃ y : ℕ, 0 < y ∧ Follows w x y
+
+noncomputable def mass (w : List ℕ) : ℝ := 1/(totalScale w:ℝ)
+
+def zeroPrefix (w : List ℕ) (k : ℕ) := w++List.replicate k 0
+
+def switchWord (s : ℕ) (w : List ℕ) (k : ℕ) := zeroPrefix w k ++ [4*s]
+
+/-- After the specified prefix, each of the next t switches is preceded by
+a freely chosen finite run of zero steps. -/
+def AtLeast (s : ℕ) : ℕ → List ℕ → ℕ → Prop
+  | 0,w,x => Cylinder w x
+  | t+1,w,x => ∃ k : ℕ, AtLeast s t (switchWord s w k) x
+
+theorem cylinder_prefix {w v : List ℕ} {x : ℕ} (h : Cylinder (w++v) x) : Cylinder w x := by
+  induction w generalizing x with
+  | nil =>
+    refine ⟨x,?_,rfl⟩
+    obtain ⟨y,hy,e⟩ := h
+    cases v with
+    | nil => exact e ▸ hy
+    | cons a v => exact e.choose_spec.1.1
+  | cons i w ih =>
+    obtain ⟨y,hy,u,edge,rest⟩ := h
+    obtain ⟨z,hz,more⟩ := ih ⟨y,hy,rest⟩
+    exact ⟨z,hz,u,edge,more⟩
+
+theorem has_prefix {s t x : ℕ} {w : List ℕ} (h : AtLeast s t w x) : Cylinder w x := by
+  induction t generalizing w with
+  | zero => exact h
+  | succ t ih =>
+    obtain ⟨k,more⟩ := h
+    exact cylinder_prefix (v:=List.replicate k 0) (cylinder_prefix (v:=[4*s]) (ih more))
+
+theorem shorten {s t x : ℕ} {w : List ℕ} (h : AtLeast s (t+1) w x) : AtLeast s t w x := by
+  induction t generalizing w with
+  | zero => exact has_prefix h
+  | succ t ih => obtain ⟨k,more⟩ := h; exact ⟨k,ih more⟩
+
+theorem cylinder_clash {w u v : List ℕ} {i j x : ℕ} (ne : i≠j)
+    (one : Cylinder (w++i::u) x) (two : Cylinder (w++j::v) x) : False := by
+  induction w generalizing x with
+  | nil =>
+    obtain ⟨_,_,_,step,_⟩ := one
+    obtain ⟨_,_,_,other,_⟩ := two
+    exact ne (PartialBijection.outgoing_unique step other).1
+  | cons a w ih =>
+    obtain ⟨y,hy,p,step,rest⟩ := one
+    obtain ⟨z,hz,q,other,more⟩ := two
+    obtain rfl := (PartialBijection.outgoing_unique step other).2
+    exact ih ⟨y,hy,rest⟩ ⟨z,hz,more⟩
+
+/-- Different numbers of zeros before the first switch give disjoint
+arithmetic progressions of starting states. -/
+theorem first_switch_disjoint {s k l x : ℕ} (pos : 0<s) (lt : k < l) (w : List ℕ)
+    (first : Cylinder (switchWord s w k) x) (second : Cylinder (switchWord s w l) x) : False := by
+  obtain ⟨d,e⟩ := Nat.exists_eq_add_of_le (show k+1 ≤ l by omega)
+  have rewrite : switchWord s w l = zeroPrefix w k ++ (0::(List.replicate d 0++[4*s])) := by
+    rw [show l=k+(d+1) by omega]
+    simp [switchWord,zeroPrefix,List.replicate_add,List.replicate_succ,List.append_assoc]
+  exact cylinder_clash (by omega : 4*s≠0) first (rewrite ▸ second)
+
+theorem delayed_prefix {s x k K : ℕ} {w : List ℕ} (le : K≤k)
+    (h : Cylinder (switchWord s w k) x) : Cylinder (zeroPrefix w K) x := by
+  obtain ⟨d,rfl⟩ := Nat.exists_eq_add_of_le le
+  have eq : switchWord s w (K+d) = zeroPrefix w K ++ (List.replicate d 0 ++ [4*s]) := by
+    unfold switchWord zeroPrefix
+    rw [List.replicate_add]
+    simp only [List.append_assoc]
+  exact cylinder_prefix (eq ▸ h)
+
+theorem switch_modulus (s k : ℕ) :
+    totalScale (switchWord s [] k)=3^(2*s+k+1) := by
+  have pow : (4*s+1)/2+1=2*s+1 := by omega
+  simp [switchWord,zeroPrefix,totalScale,scale,pow,List.prod_replicate,←pow_add]
+  omega
+
+/-- The exact first-switch cylinder includes the least positive representative
+of a single class modulo `3^(2s+k+1)`. -/
+theorem first_switch_class (s k : ℕ) :
+    ∃ r < 3^(2*s+k+1), ∀ x, 0<x → (Cylinder (switchWord s [] k) x ↔
+      x ≡ r [MOD 3^(2*s+k+1)]) := by
+  simpa only [←switch_modulus,Cylinder] using TwoSided.starting_class (switchWord s [] k)
+
+theorem mass_nonneg (w : List ℕ) : 0 ≤ mass w := by unfold mass; positivity
+
+theorem zero_mass (w : List ℕ) (k : ℕ) :
+    mass (zeroPrefix w k)=mass w*(1/3:ℝ)^k := by
+  simp [mass,zeroPrefix,totalScale,scale,List.prod_replicate,one_div,mul_comm,inv_pow]
+
+noncomputable def switchProbability (s : ℕ) : ℝ := 1/(2*(3:ℝ)^(2*s))
+
+theorem switch_mass (s : ℕ) (w : List ℕ) (k : ℕ) :
+    mass (switchWord s w k) = (mass w*(1/3:ℝ)^k) * ((2/3)*switchProbability s) := by
+  rw [←zero_mass]
+  have pow : (4*s+1)/2+1 = 2*s+1 := by omega
+  simp [mass,switchWord,totalScale,scale,pow,switchProbability,pow_succ]
+  ring
+
+theorem cylinder_density (w : List ℕ) : UniformDensity (Cylinder w) (mass w) := by
+  have qpos : 0<totalScale w := List.prod_pos (fun i h => by
+    obtain ⟨j,_,rfl⟩ := List.mem_map.mp h; unfold scale; positivity)
+  obtain ⟨r,_,eq⟩ := TwoSided.starting_class w
+  intro ε he
+  obtain ⟨M,hM⟩ := exists_nat_gt (1/ε)
+  filter_upwards [eventually_ge_atTop M,eventually_ge_atTop 1] with N hN hn
+  intro a
+  have pos : 0<(N:ℝ) := by exact_mod_cast (show 0<N by omega)
+  have lt : 1 < (N:ℝ)*ε := (div_lt_iff₀ he).mp (hM.trans_le (by exact_mod_cast hN))
+  have bound := count_approx qpos eq a N
+  change |(count (Cylinder w) a N:ℝ)-(N:ℝ)/totalScale w| ≤ 1 at bound
+  rw [div_sub' pos.ne',abs_div,abs_of_pos pos,div_lt_iff₀ pos,mul_comm ε]
+  simpa only [mass,mul_one_div,one_div_mul_eq_div,div_mul_eq_mul_div,mul_one,one_mul] using
+    bound.trans_lt lt
+
+end SwitchFrequency
+
+namespace SwitchFrequency
+
+open Filter BackwardDensity Joint
+open scoped Topology
+
+/-- A decreasing-density family of possible omissions lets one pass from
+finite prefix counts to a countable union of disjoint cylinders. -/
+theorem density_sandwich {E : ℕ → Prop} {F G : ℕ → ℕ → Prop} {f g : ℕ → ℝ} {d : ℝ}
+    (lower : ∀ k x, F k x → E x) (upper : ∀ k x, E x → F k x ∨ G k x)
+    (hf : ∀ k, UniformDensity (F k) (f k)) (hg : ∀ k, UniformDensity (G k) (g k))
+    (flim : Tendsto f atTop (𝓝 d)) (glim : Tendsto g atTop (𝓝 0)) : UniformDensity E d := by
+  intro ε ep
+  let e := ε/5
+  have epos : 0<e := by dsimp [e]; positivity
+  obtain ⟨k,hk,hj⟩ := ((Metric.tendsto_nhds.mp flim e epos).and
+    (Metric.tendsto_nhds.mp glim e epos)).exists
+  rw [Real.dist_eq] at hk hj
+  rw [sub_zero] at hj
+  filter_upwards [hf k e epos,hg k e epos] with N af ag
+  intro a
+  have small : count (F k) a N ≤ count E a N := by
+    classical
+    unfold count
+    apply Finset.card_le_card
+    intro x hx
+    obtain ⟨r,h⟩ := Finset.mem_filter.mp hx
+    exact Finset.mem_filter.mpr ⟨r,lower k x h⟩
+  have big : count E a N ≤ count (F k) a N + count (G k) a N := by
+    classical
+    simp only [count,Finset.card_filter,←Finset.sum_add_distrib]
+    apply Finset.sum_le_sum
+    intro x _
+    have c := upper k x
+    by_cases h : E x <;> by_cases u : F k x <;> by_cases v : G k x <;> simp_all
+  have lo := div_le_div_of_nonneg_right (Nat.cast_le.mpr small : (_:ℝ)≤_) (Nat.cast_nonneg N)
+  have hi := div_le_div_of_nonneg_right (Nat.cast_le.mpr big : (_:ℝ)≤_) (Nat.cast_nonneg N)
+  rw [Nat.cast_add,add_div] at hi
+  have f1 := abs_lt.mp hk
+  have g1 := abs_lt.mp hj
+  have f2 := abs_lt.mp (af a)
+  have g2 := abs_lt.mp (ag a)
+  apply abs_lt.mpr
+  dsimp [e] at *
+  constructor <;> linarith
+
+end SwitchFrequency
+
+namespace SwitchFrequency
+
+open OMA.S_oeis_a309791
+open Filter BackwardDensity Joint
+open scoped Topology
+
+private def truncated (s t K : ℕ) (w : List ℕ) (x : ℕ) :=
+  ∃ k < K, AtLeast s t (switchWord s w k) x
+
+private theorem truncated_law {s t : ℕ} (pos : 0<s)
+    (ih : ∀ w, UniformDensity (AtLeast s t w) (mass w * switchProbability s ^ t))
+    (w : List ℕ) (K : ℕ) :
+    UniformDensity (truncated s t K w)
+      ((mass w*switchProbability s^(t+1))*(1-(1/3:ℝ)^K)) := by
+  induction K with
+  | zero =>
+    have empty : truncated s t 0 w = (fun _ => False) := by funext x; simp [truncated]
+    rw [empty]
+    simp [UniformDensity,count]
+    exact fun ε he => ⟨0,fun _ _ => he⟩
+  | succ K hK =>
+    have dis (x) (p : truncated s t K w x) (q : AtLeast s t (switchWord s w K) x) : False := by
+      obtain ⟨k,lt,h⟩ := p
+      exact first_switch_disjoint pos lt w (has_prefix h) (has_prefix q)
+    have decomp : truncated s t (K+1) w =
+        (fun x => truncated s t K w x ∨ AtLeast s t (switchWord s w K) x) := by
+      funext x
+      apply propext
+      constructor
+      · rintro ⟨j,lt,h⟩
+        by_cases e : j=K
+        · exact Or.inr (e ▸ h)
+        · exact Or.inl ⟨j,by omega,h⟩
+      · rintro (⟨j,lt,h⟩|h)
+        · exact ⟨j,by omega,h⟩
+        · exact ⟨K,by omega,h⟩
+    rw [decomp]
+    convert Joint.union_law dis hK (ih (switchWord s w K)) using 1
+    rw [switch_mass,pow_succ (1/3:ℝ),pow_succ (switchProbability s)]
+    ring
+
+/-- After any specified forward prefix, the frequency of starts permitting t
+further uses of label 4s (and arbitrarily many intervening zeros) is the
+prefix frequency times (1/(2·3^(2s)))^t, uniformly over interval starts. -/
+theorem switches_after_prefix (s : ℕ) (pos : 0<s) (t : ℕ) (w : List ℕ) :
+    UniformDensity (AtLeast s t w) (mass w * switchProbability s ^ t) := by
+  induction t generalizing w with
+  | zero => simpa only [AtLeast,pow_zero,mul_one] using cylinder_density w
+  | succ t ih =>
+    let f (k : ℕ) := (mass w * switchProbability s ^ (t+1))*(1-(1/3:ℝ)^k)
+    let g (k : ℕ) := mass w*(1/3:ℝ)^k
+    have vanish := tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : (0:ℝ)≤1/3)
+      (by norm_num : (1/3:ℝ)<1)
+    apply density_sandwich (F:=fun k => truncated s t k w) (G:= fun k => Cylinder (zeroPrefix w k))
+      (f:=f) (g:=g)
+    · rintro k x ⟨j,_,walk⟩
+      exact ⟨j,walk⟩
+    · rintro k x ⟨j,walk⟩
+      by_cases lt : j<k
+      · exact Or.inl ⟨j,lt,walk⟩
+      · exact Or.inr (delayed_prefix (by omega : k≤j) (has_prefix walk))
+    · exact truncated_law pos ih w
+    · intro k
+      simpa only [g,←zero_mass] using cylinder_density (zeroPrefix w k)
+    · simpa only [f,sub_zero,mul_one] using
+        (tendsto_const_nhds (x:=mass w*switchProbability s^(t+1))).mul
+          ((tendsto_const_nhds (x:=(1:ℝ))).sub vanish)
+    · simpa only [g,mul_zero] using (tendsto_const_nhds (x:=mass w)).mul vanish
+
+/-- At least t uses of the designated nonzero label. -/
+theorem at_least_switches_density (s : ℕ) (pos : 0<s) (t : ℕ) :
+    UniformDensity (AtLeast s t []) ((1/(2*(3:ℝ)^(2*s)))^t) := by
+  simpa [mass,totalScale,switchProbability] using switches_after_prefix s pos t []
+
+/-- Exactly t nonzero labels occur in the maximal two-label itinerary,
+counting only steps before it stops. -/
+theorem exactly_switches_density (s : ℕ) (pos : 0<s) (t : ℕ) :
+    UniformDensity (fun x => AtLeast s t [] x ∧ ¬ AtLeast s (t+1) [] x)
+      ((1-switchProbability s)*switchProbability s^t) := by
+  have law (k : ℕ) := switches_after_prefix s pos k []
+  have h := Joint.diff_law (fun _ e => shorten e) (law t) (law (t+1))
+  convert h using 1
+  simp [mass,totalScale,pow_succ]
+  ring
+
+/-- All starts that can reach the nonzero label after any number of zeros. -/
+theorem ever_switches_density (s : ℕ) (pos : 0<s) :
+    UniformDensity (fun x => ∃ k, Cylinder (switchWord s [] k) x)
+      (1/(2*(3:ℝ)^(2*s))) := by
+  simpa only [AtLeast,pow_one] using at_least_switches_density s pos 1
+
+end SwitchFrequency
+
+namespace SwitchFrequency
+
+open OMA.S_oeis_a309791
+open Filter BackwardDensity Joint
+open scoped Topology
+
+/-- Follow the given prefix and then any n further labels from the pair. -/
+def Completes (s : ℕ) : ℕ → List ℕ → ℕ → Prop
+  | 0,w,x => Cylinder w x
+  | n+1,w,x => Completes s n (w++[0]) x ∨ Completes s n (w++[4*s]) x
+
+private theorem complete_prefix {s n x : ℕ} {w : List ℕ} (h : Completes s n w x) :
+    Cylinder w x := by
+  induction n generalizing w with
+  | zero => exact h
+  | succ n ih => rcases h with h|h <;> exact cylinder_prefix (ih h)
+
+private theorem appended_edge {w : List ℕ} {i x y z : ℕ} (u : Follows w x y)
+    (e : MapsTo i y z) : Follows (w++[i]) x z := by
+  induction w generalizing x with
+  | nil => exact ⟨z,u ▸ e,rfl⟩
+  | cons a w ih => obtain ⟨v,step,rest⟩ := u; exact ⟨v,step,ih rest⟩
+
+/-- For a fixed ordered pair of allowed labels, finite lifetime has a
+geometric tail with the sum of the two individual step frequencies. -/
+theorem length_density (s : ℕ) (pos : 0<s) (n : ℕ) (w : List ℕ) :
+    UniformDensity (Completes s n w)
+      (mass w*(1/3+(2/3)*switchProbability s)^n) := by
+  induction n generalizing w with
+  | zero => simpa only [Completes,pow_zero,mul_one] using cylinder_density w
+  | succ n ih =>
+    have dis (x : ℕ) (a : Completes s n (w++[0]) x) (b : Completes s n (w++[4*s]) x) : False := by
+      have f := complete_prefix a
+      have h := complete_prefix b
+      exact cylinder_clash (by omega : 0≠4*s) f h
+    change UniformDensity (fun x => Completes s n (w++[0]) x ∨ Completes s n (w++[4*s]) x) _
+    convert Joint.union_law dis (ih (w++[0])) (ih (w++[4*s])) using 1
+    have lo := zero_mass w 1
+    have hi := switch_mass s w 0
+    simp only [zeroPrefix,List.replicate_one,pow_one] at lo
+    simp only [switchWord,zeroPrefix,List.replicate_zero,List.append_nil,pow_zero,mul_one] at hi
+    rw [lo,hi,pow_succ]
+    ring
+
+/-- An infinite trajectory using just the two allowed labels. -/
+def InfinitePair (s x : ℕ) := ∃ c : ℕ → ℕ, c 0=x ∧
+    ∀ j, MapsTo 0 (c j) (c (j+1)) ∨ MapsTo (4*s) (c j) (c (j+1))
+
+private theorem infinite_completes {s : ℕ} {c : ℕ → ℕ} (n : ℕ)
+    (walk : ∀ j, MapsTo 0 (c j) (c (j+1)) ∨ MapsTo (4*s) (c j) (c (j+1)))
+    {w : List ℕ} {x : ℕ} (prior : Follows w x (c 0)) : Completes s n w x := by
+  induction n generalizing w c with
+  | zero => exact ⟨c 0,(walk 0).elim (fun h=>h.1) (fun h=>h.1),prior⟩
+  | succ n ih =>
+    have next (j : ℕ) := walk (j+1)
+    rcases walk 0 with h|h
+    · exact Or.inl (ih (c:=fun k => c (k+1)) next (appended_edge prior h))
+    · exact Or.inr (ih (c:=fun k => c (k+1)) next (appended_edge prior h))
+
+/-- Infinite pair trajectories have zero upper Banach density. -/
+theorem infinite_pair_density_zero (s : ℕ) (pos : 0<s) : UniformDensity (InfinitePair s) 0 := by
+  let b : ℝ := 1/3+2/3*switchProbability s
+  have hp : 1 ≤ (3:ℝ)^(2*s) := one_le_pow₀ (by norm_num)
+  have qle : switchProbability s ≤ 1/2 := by
+    unfold switchProbability
+    apply one_div_le_one_div_of_le (by norm_num)
+    linarith
+  have bpos : 0 ≤ b := by dsimp [b,switchProbability]; positivity
+  have blt : b<1 := by dsimp [b]; linarith
+  apply density_sandwich (F:=fun _ _ => False) (G:=fun k => Completes s k [])
+    (f:=fun _ => 0) (g:=fun k => b^k)
+  · simp
+  · rintro k x ⟨c,rfl,walk⟩
+    exact Or.inr (infinite_completes k walk (w:=[]) rfl)
+  · intro k
+    simp [UniformDensity,count]
+    exact fun ε he => ⟨0,fun _ _ => he⟩
+  · intro k
+    simpa [mass,totalScale,b] using length_density s pos k []
+  · exact tendsto_const_nhds
+  · exact tendsto_pow_atTop_nhds_zero_of_lt_one bpos blt
+
+end SwitchFrequency
+
+namespace SwitchFrequency
+
+open OMA.S_oeis_a309791 Joint
+
+/-- A finite word uses labels from the specified pair only. -/
+def Allowed (s : ℕ) (v : List ℕ) := ∀ i∈v, i=0 ∨ i=4*s
+
+private theorem peel {s t : ℕ} (pos : 0<s) {v : List ℕ} (all : Allowed s v)
+    (many : t+1 ≤ v.count (4*s)) :
+    ∃ k : ℕ, ∃ r : List ℕ, v=List.replicate k 0 ++ (4*s)::r ∧
+      Allowed s r ∧ t ≤ r.count (4*s) := by
+  induction v with
+  | nil => simp at many
+  | cons i v ih =>
+    have tail : Allowed s v := fun j hj => all j (by simp [hj])
+    rcases all i (by simp) with rfl|rfl
+    · have rest : t+1 ≤ v.count (4*s) := by
+        simpa [List.count_cons,show 0≠4*s by omega] using many
+      obtain ⟨k,r,e,ok,num⟩ := ih tail rest
+      exact ⟨k+1,r,by simp [e,List.replicate_succ],ok,num⟩
+    · refine ⟨0,v,by simp,tail,?_⟩
+      simpa using many
+
+/-- The renewal predicate is equivalent to ordinary finite itineraries over
+the allowed labels with at least the stated number of nonzero occurrences. -/
+theorem atLeast_iff_word {s : ℕ} (pos : 0<s) (t : ℕ) (w : List ℕ) (x : ℕ) :
+    AtLeast s t w x ↔ ∃ v : List ℕ, Allowed s v ∧ t ≤ v.count (4*s) ∧ Cylinder (w++v) x := by
+  induction t generalizing w with
+  | zero =>
+    constructor
+    · intro h
+      exact ⟨[],by simp [Allowed],by simp,by simpa only [List.append_nil,AtLeast] using h⟩
+    · rintro ⟨v,_,_,e⟩
+      exact cylinder_prefix e
+  | succ t ih =>
+    constructor
+    · rintro ⟨k,h⟩
+      obtain ⟨r,all,num,e⟩ := (ih _).mp h
+      refine ⟨List.replicate k 0 ++ 4*s::r,?_,?_,?_⟩
+      · intro i hi
+        rcases List.mem_append.mp hi with hz|hr
+        · exact Or.inl (List.eq_of_mem_replicate hz)
+        · rcases List.mem_cons.mp hr with he|mem
+          · exact Or.inr he
+          · exact all _ mem
+      · simp [List.count_replicate,show 0≠4*s by omega]
+        omega
+      · simpa only [switchWord,zeroPrefix,List.append_assoc,List.cons_append,List.nil_append] using e
+    · rintro ⟨v,all,num,e⟩
+      obtain ⟨k,r,rfl,tail,sz⟩ := peel pos all num
+      refine ⟨k,(ih _).mpr ⟨r,tail,sz,?_⟩⟩
+      simpa only [switchWord,zeroPrefix,List.append_assoc,List.cons_append,List.nil_append] using e
+
+/-- Starts realizing a finite two-label itinerary with t or more occurrences
+of the designated label have this uniform density. -/
+theorem word_count_tail_density (s : ℕ) (pos : 0<s) (t : ℕ) :
+    UniformDensity (fun x => ∃ v : List ℕ, Allowed s v ∧ t ≤ v.count (4*s) ∧ Cylinder v x)
+      ((1/(2*(3:ℝ)^(2*s)))^t) := by
+  have e : AtLeast s t [] = (fun x => ∃ v : List ℕ, Allowed s v ∧ t ≤ v.count (4*s) ∧ Cylinder v x) := by
+    funext x
+    exact propext (by simpa using atLeast_iff_word pos t [] x)
+  rw [←e]
+  exact at_least_switches_density s pos t
+
+end SwitchFrequency
+
 end OMA.TernaryChain
 open OMA.TernaryChain in
 theorem OMA.solution : OMA.R_oeis_a309791_R1_H2_R1.H1 := by
