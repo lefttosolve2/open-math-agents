@@ -8,16 +8,14 @@ its exponent. These give exact equivalences for the existence of an exponent. -/
 open Finset Polynomial
 namespace CubeCheck.Density
 
-private theorem remove_scale {m u : ℕ} (pos : 0 < m) (up : 0 < u) (cop : m.Coprime u)
-    (high : Cubefull (m^3*u)) : Cubefull u := by
-  intro p hp
+theorem cube_dvd_away_from_scale {m u p : ℕ} (pos : 0 < m) (up : 0 < u)
+    (high : Cubefull (m^3*u)) (hp : p ∈ u.primeFactors) (away : ¬ p ∣ m) : p^3 ∣ u := by
   obtain ⟨prime,dv,_⟩ := Nat.mem_primeFactors.mp hp
-  have away : ¬ p ∣ m := fun dm => prime.not_dvd_one (cop ▸ Nat.dvd_gcd dm dv)
   have lift := high p (Nat.mem_primeFactors.mpr ⟨prime,dvd_mul_of_dvd_right dv _,by positivity⟩)
   exact ((prime.coprime_iff_not_dvd.mpr away).pow_left 3 |>.pow_right 3).dvd_of_dvd_mul_left lift
 
-theorem predecessor_of_coprime_exponent {a m : ℕ} (lo : 1 < a) (mp : 0 < m)
-    (cop : m.Coprime (a-1)) (full : Cubefull (a^m-1)) : Cubefull (a-1) := by
+theorem scaled_predecessor {a m : ℕ} (lo : 1 < a) (mp : 0 < m)
+    (full : Cubefull (a^m-1)) : Cubefull (m^3*(a-1)) := by
   have apos : 1 < a^m := one_lt_pow₀ lo mp.ne'
   have az : (1:ℤ)<(a:ℤ)^m := by exact_mod_cast apos
   have absorb : ((a:ℤ)^m-1).natAbs = a^m-1 := by
@@ -27,11 +25,10 @@ theorem predecessor_of_coprime_exponent {a m : ℕ} (lo : 1 < a) (mp : 0 < m)
     rw [← Int.natCast_pred_of_pos (by omega : 0 < a)]; rfl
   have scaled := cubefull_input_of_polynomial_difference ((X:ℤ[X])^m) 1 a
     (by simpa using az.ne') (by simpa [absorb] using full)
-  apply remove_scale mp (by omega) cop
   simpa [Polynomial.derivative_X_pow,base] using scaled
 
-theorem successor_of_coprime_odd_exponent {a m : ℕ} (lo : 1 < a) (odd : Odd m)
-    (cop : m.Coprime (a+1)) (full : Cubefull (a^m+1)) : Cubefull (a+1) := by
+theorem scaled_odd_successor {a m : ℕ} (lo : 1 < a) (odd : Odd m)
+    (full : Cubefull (a^m+1)) : Cubefull (m^3*(a+1)) := by
   have neg : (-1:ℤ)^m = -1 := odd.neg_one_pow
   have zpos : (0:ℤ)<(a:ℤ)^m := pow_pos (by omega) _
   have deriv : ((m:ℤ)*(-1)^(m-1)).natAbs = m := by rw [Int.natAbs_mul,Int.natAbs_pow]; simp
@@ -39,8 +36,21 @@ theorem successor_of_coprime_odd_exponent {a m : ℕ} (lo : 1 < a) (odd : Odd m)
   have powerabs : ((a:ℤ)^m+1).natAbs = a^m+1 := by rw [← Nat.cast_pow]; exact addabs _
   have scaled := cubefull_input_of_polynomial_difference ((X:ℤ[X])^m) (-1) a
     (by simp [neg]; omega) (by simpa [neg,sub_neg_eq_add,powerabs] using full)
-  apply remove_scale odd.pos (by omega) cop
   simpa [Polynomial.derivative_X_pow,deriv,sub_neg_eq_add,addabs] using scaled
+
+private theorem remove_scale {m u : ℕ} (mp : 0 < m) (up : 0 < u) (cop : m.Coprime u)
+    (full : Cubefull (m^3*u)) : Cubefull u := by
+  intro p hp
+  obtain ⟨prime,dv,_⟩ := Nat.mem_primeFactors.mp hp
+  exact cube_dvd_away_from_scale mp up full hp (fun dm => prime.not_dvd_one (cop ▸ Nat.dvd_gcd dm dv))
+
+theorem predecessor_of_coprime_exponent {a m : ℕ} (lo : 1 < a) (mp : 0 < m)
+    (cop : m.Coprime (a-1)) (full : Cubefull (a^m-1)) : Cubefull (a-1) :=
+  remove_scale mp (by omega) cop (scaled_predecessor lo mp full)
+
+theorem successor_of_coprime_odd_exponent {a m : ℕ} (lo : 1 < a) (odd : Odd m)
+    (cop : m.Coprime (a+1)) (full : Cubefull (a^m+1)) : Cubefull (a+1) :=
+  remove_scale odd.pos (by omega) cop (scaled_odd_successor lo odd full)
 
 /-- Allowing every exponent dividing a power of the base adds no new
 predecessor examples, even when both the exponent and that power vary. -/
