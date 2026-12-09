@@ -6662,6 +6662,202 @@ theorem pair_union_golden_ratio :
 
 end Bounded
 
+namespace MixedBlocks
+
+open OMA.S_oeis_a309791
+
+private theorem zero_stretch {k x y : ℕ} (h : Follows (List.replicate k 0) x y) :
+    3^k*(5*y) + 2*8^k = 8^k*(5*x) + 2*3^k := by
+  induction k generalizing x with
+  | zero => change x=y at h; subst y; simp
+  | succ k ih =>
+    rw [List.replicate_succ] at h
+    obtain ⟨v,hv,ht⟩ := h
+    obtain ⟨hx,hy,e⟩ := hv
+    norm_num at e
+    have he : 3*v+2=8*x := by omega
+    have hs := ih ht
+    linear_combination 3*hs + 5*8^k*he
+
+private theorem one_stretch {m x y : ℕ} (h : Follows (List.replicate m 1) x y) :
+    9^m*y = 8^m*x := by
+  induction m generalizing x with
+  | zero => change x=y at h; subst y; simp
+  | succ m ih =>
+    rw [List.replicate_succ] at h
+    obtain ⟨v,hv,ht⟩ := h
+    obtain ⟨hx,hy,e⟩ := hv
+    norm_num at e
+    have he : 9*v=8*x := by omega
+    have hs := ih ht
+    linear_combination 9*hs + 8^m*he
+
+private theorem follows_join {u v : List ℕ} {x y : ℕ} (h : Follows (u++v) x y) :
+    ∃ z, Follows u x z ∧ Follows v z y := by
+  induction u generalizing x with
+  | nil => exact ⟨x,rfl,h⟩
+  | cons i u ih =>
+    obtain ⟨a,ha,h⟩ := h
+    obtain ⟨z,hz,hy⟩ := ih h
+    exact ⟨z,⟨a,ha,hz⟩,hy⟩
+
+/-- A closed positive walk with one nonempty run of each label produces two
+strictly ordered powers whose difference is smaller than the square root of
+both powers. -/
+theorem single_block_power_gap {k m x : ℕ} (hk : 0 < k) (hm : 0 < m)
+    (closed : Follows (List.replicate k 0 ++ List.replicate m 1) x x) :
+    3^(k+2*m) < 8^(k+m) ∧ (8^(k+m)-3^(k+2*m))^2 < 3^(k+2*m) := by
+  obtain ⟨y,up,dn⟩ := follows_join closed
+  have xpos : 0 < x := by
+    cases k with
+    | zero => omega
+    | succ k => rw [List.replicate_succ] at up; exact up.choose_spec.1.1
+  have zu := zero_stretch up
+  have od := one_stretch dn
+  have dd : 8^m ∣ x := ((by decide : Nat.Coprime 8 9).pow_left _ |>.pow_right _).dvd_of_dvd_mul_left (by rw [od]; exact dvd_mul_right _ _)
+  obtain ⟨z,ex⟩ := dd
+  have ey : y = 9^m*z := by
+    apply Nat.eq_of_mul_eq_mul_left (pow_pos (by decide : 0 < 8) m)
+    rw [←od,ex]; ring
+  have zp : 0 < z := by
+    cases z with
+    | zero => simp at ex; omega
+    | succ z => omega
+  rw [ex,ey] at zu
+  let A := 8^(k+m)
+  let B := 3^(k+2*m)
+  have eq : 5*z*B+2*8^k=5*z*A+2*3^k := by
+    dsimp only [A,B]; rw [pow_add 8,pow_add 3,pow_mul]; norm_num; linear_combination zu
+  have sk : 3^k < 8^k := Nat.pow_lt_pow_left (by decide) hk.ne'
+  have ba : B < A := by
+    by_contra! rev
+    have := Nat.mul_le_mul_left (5*z) rev
+    omega
+  let g := A-B
+  have add : g+B=A := Nat.sub_add_cancel ba.le
+  have small : 2*g < 8^k := by
+    have eq' : 5*z*g+2*3^k=2*8^k := by rw [←add] at eq; nlinarith only [eq]
+    have := Nat.mul_le_mul_right g (by omega : 1 ≤ z)
+    nlinarith only [eq',this,show 0 < 3^k by positivity]
+  have aa : A=8^k*8^m := pow_add ..
+  have bb : B=3^k*9^m := by dsimp only [B]; rw [pow_add,pow_mul]; norm_num
+  have half : A < 2*B := by
+    have e := Nat.mul_le_mul_left (8^k) (show 0 < 8^m by positivity)
+    omega
+  have km : k ≤ m := by
+    by_contra! bad
+    obtain ⟨d,ed⟩ := Nat.exists_eq_add_of_le bad.le
+    have u := Nat.pow_le_pow_left (by decide : 3 ≤ 8) d
+    have v : 2*27^m ≤ 64^m := by
+      have := Nat.mul_le_mul_right (27^m) (Nat.pow_le_pow_right (by decide : 0 < 2) (show 1 ≤ m by omega))
+      have w := Nat.pow_le_pow_left (by decide : 2*27 ≤ 64) m
+      rw [mul_pow] at w
+      simp only [pow_one] at this
+      omega
+    have lim := Nat.mul_le_mul v u
+    rw [ed,pow_add] at bb aa
+    rw [bb,aa] at half
+    rw [show 27^m=3^m*9^m by rw [←mul_pow]; norm_num,
+        show 64^m=8^m*8^m by rw [←mul_pow]; norm_num] at lim
+    nlinarith only [lim,half]
+  change B < A ∧ g^2 < B
+  have side := Nat.pow_le_pow_right (by decide : 0 < 8) km
+  have sq := Nat.mul_le_mul_left (8^k) side
+  have sqg := Nat.mul_self_lt_mul_self small
+  constructor
+  · exact ba
+  · nlinarith only [sqg,sq,aa,half]
+
+/-- De Weger, J. Number Theory 26 (1987), Theorem 4.3(a) and Table II,
+classifies close powers of 2 and 3. Its square-root gap consequence is the
+explicit hypothesis for this exclusion at arbitrary periods. -/
+theorem no_single_block_of_power_gap
+    (classified : ∀ u v : ℕ, 2 ≤ u → 2 ≤ v → 3^v < 2^u →
+      (2^u-3^v)^2 < 3^v → u=5 ∨ u=8) {k m x : ℕ} (hk : 0 < k) (hm : 0 < m) :
+    ¬ Follows (List.replicate k 0 ++ List.replicate m 1) x x := by
+  intro h
+  obtain ⟨lo,hi⟩ := single_block_power_gap hk hm h
+  have p : 2^(3*(k+m))=8^(k+m) := by rw [pow_mul]; norm_num
+  rw [← p] at lo hi
+  have := classified _ _ (by omega) (by omega) lo hi
+  omega
+
+private theorem follows_pos {w : List ℕ} {x y : ℕ} (hx : 0 < x) (p : Follows w x y) : 0 < y := by
+  induction w generalizing x with
+  | nil => change x=y at p; omega
+  | cons i w ih => obtain ⟨v,step,tail⟩ := p; exact ih step.2.1 tail
+
+private theorem growth_bound {k x y : ℕ} (hx : 0 < x) (up : Follows (List.replicate k 0) x y) :
+    5*y-2 ≤ (5*x-2)^2 := by
+  have hy := follows_pos hx up
+  have id := zero_stretch up
+  have exact_weight : 3^k*(5*y-2)=8^k*(5*x-2) := by
+    have px : 5*x-2+2=5*x := by omega
+    have py : 5*y-2+2=5*y := by omega
+    nth_rw 1 [←py] at id; nth_rw 1 [←px] at id
+    nlinarith only [id]
+  have need : 3^k ∣ 5*x-2 := by
+    apply ((by decide : Nat.Coprime 3 8).pow_left k |>.pow_right k).dvd_of_dvd_mul_left
+    rw [←exact_weight]; exact dvd_mul_right _ _
+  have bound := Nat.le_of_dvd (by omega : 0 < 5*x-2) need
+  have base := Nat.pow_le_pow_left (by decide : 8 ≤ 3*3) k
+  rw [mul_pow] at base
+  have rough : 5*y-2 ≤ 3^k*(5*x-2) := by
+    apply Nat.le_of_mul_le_mul_left _ (pow_pos (by decide : 0 < 3) k)
+    rw [exact_weight,←mul_assoc]
+    exact Nat.mul_le_mul_right _ base
+  exact rough.trans (by simpa [pow_two] using Nat.mul_le_mul_right (5*x-2) bound)
+
+/-- Concatenate alternating runs specified by their numbers of zero and one labels. -/
+def blockWord (runs : List (ℕ × ℕ)) : List ℕ :=
+  runs.flatMap (fun r => List.replicate r.1 0 ++ List.replicate r.2 1)
+
+private theorem multiple_runs {runs : List (ℕ × ℕ)} {x y : ℕ} (hx : 0 < x)
+    (p : Follows (blockWord runs) x y) :
+    8^(runs.map Prod.snd).sum*x ≤ y*(5*x-2)^(2^runs.length-1) := by
+  induction runs generalizing x with
+  | nil => change x=y at p; subst y; simp
+  | cons r rs ih =>
+    change Follows ((List.replicate r.1 0 ++ List.replicate r.2 1) ++ blockWord rs) x y at p
+    obtain ⟨v,first,tail⟩ := follows_join p
+    obtain ⟨z,up,dn⟩ := follows_join first
+    have hz := follows_pos hx up
+    have hv := follows_pos hz dn
+    have od := one_stretch dn
+    have dd : 8^r.2 ∣ v := by
+      apply ((by decide : Nat.Coprime 8 9).pow_left r.2 |>.pow_right r.2).dvd_of_dvd_mul_left
+      rw [od]; exact dvd_mul_right _ _
+    have dv := Nat.le_of_dvd hv dd
+    have vz : v ≤ z := by
+      apply Nat.le_of_mul_le_mul_left _ (pow_pos (by decide : 0 < 8) r.2)
+      rw [←od]
+      exact Nat.mul_le_mul_right v (Nat.pow_le_pow_left (by decide : 8 ≤ 9) r.2)
+    have upb := growth_bound hx up
+    have top : 5*v-2 ≤ (5*x-2)^2 := by omega
+    let e := 2^rs.length-1
+    have power := Nat.pow_le_pow_left top e
+    have last := ih hv tail
+    have trade : 8^r.2*8^(rs.map Prod.snd).sum ≤ y*((5*x-2)^2)^e :=
+      (Nat.mul_le_mul_right _ dv).trans (by rw [mul_comm v]; exact last.trans (Nat.mul_le_mul_left y power))
+    have ei : 2^(rs.length+1)-1 = 2*e+1 := by
+      dsimp only [e]; rw [pow_succ]; have := pow_pos (by decide : 0 < 2) rs.length; omega
+    simp only [List.map_cons,List.sum_cons,List.length_cons]
+    rw [pow_add 8,ei,pow_succ,pow_mul]
+    have lim := Nat.mul_le_mul trade (by omega : x ≤ 5*x-2)
+    simpa only [mul_assoc] using lim
+
+/-- If a word made of alternating zero and one runs closes at x, the total
+number of contracting labels forces x to grow exponentially at every fixed
+number of runs. The inequality also applies to nonminimal lists of runs. -/
+theorem contracting_count_forces_height {runs : List (ℕ × ℕ)} {x : ℕ} (hx : 0 < x)
+    (p : Follows (blockWord runs) x x) :
+    8^(runs.map Prod.snd).sum ≤ (5*x-2)^(2^runs.length-1) := by
+  have h := multiple_runs hx p
+  rw [mul_comm _ x] at h
+  exact Nat.le_of_mul_le_mul_left h hx
+
+end MixedBlocks
+
 end OMA.TernaryChain
 open OMA.TernaryChain in
 theorem OMA.solution : OMA.R_oeis_a309791_R1_H2_R1.H1 := by
