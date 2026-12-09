@@ -1,4 +1,6 @@
 import OMAStatements.S_oeis_a223332
+-- oeis-a223332: shorter proof (unused auxiliary lemmas removed)
+-- Credit: @yongukpark
 
 namespace OMA.S_oeis_a223332
 
