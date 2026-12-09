@@ -4486,6 +4486,326 @@ theorem finite_components_density_one : UniformDensity (fun x => ∃ m, FiniteEx
 
 end Joint
 
+namespace PeriodicLifetimes
+
+open OMA.S_oeis_a309791 Itinerary
+
+/-- A length-k path uses only those k edges, without any further continuation. -/
+private theorem finite_labels {c L : ℕ → ℕ} (a k : ℕ)
+    (h : ∀ j < k, MapsTo (L (a+j)) (c (a+j)) (c (a+j+1))) :
+    Follows (labelWord L k a) (c a) (c (a+k)) := by
+  induction k generalizing a with
+  | zero => rfl
+  | succ k ih =>
+    refine ⟨c (a+1),by simpa using h 0 (by omega),?_⟩
+    have tail := ih (a+1) (fun j hj => by
+      simpa [Nat.add_assoc,Nat.add_left_comm,Nat.add_comm] using h (j+1) (by omega))
+    simpa [Nat.add_assoc,Nat.add_left_comm,Nat.add_comm] using tail
+
+private theorem matching {L : ℕ → ℕ} {r n m : ℕ}
+    (h : ∀ j < r, L (n+j)=L (m+j)) : labelWord L r n = labelWord L r m := by
+  induction r generalizing n m with
+  | zero => rfl
+  | succ r ih =>
+    refine List.cons_eq_cons.mpr ⟨by simpa using h 0 (by omega),ih ?_⟩
+    intro j hj
+    simpa [Nat.add_assoc,Nat.add_left_comm,Nat.add_comm] using h (j+1) (by omega)
+
+/-- If p+r consecutive maps repeat at lag 1≤p≤1000, the state at their
+onset bounds the full observed length, even for a path that stops immediately. -/
+theorem finite_periodic_bound {c L : ℕ → ℕ} {a p r : ℕ} (hp : 0<p) (cap : p≤1000)
+    (walk : ∀ j < p+r, MapsTo (L (a+j)) (c (a+j)) (c (a+j+1)))
+    (rep : ∀ j < r, L (a+j)=L (a+p+j)) :
+    8*3^(p+r) < (8^p-3^p)*(8*c a-3) := by
+  have lag := finite_labels a p (fun j hj => walk j (by omega))
+  have diff : c a ≠ c (a+p) := by
+    intro e
+    rw [← e] at lag
+    exact no_closed_word_within_thousand (by simpa using hp) (by simpa using cap) lag
+  have left := finite_labels a r (fun j hj => walk j (by omega))
+  have right := finite_labels (a+p) r (fun j hj => by
+    simpa [Nat.add_assoc] using walk (p+j) (by omega))
+  rw [← matching rep] at right
+  have hx := (walk 0 (by omega)).1
+  have hy := (walk (p-1) (by omega)).2.1
+  have rate := repeat_scale_bound (by simpa using hx) (by
+    simpa [show a+(p-1)+1=a+p by omega] using hy) diff lag left right
+  have scale := scale_lower (labelWord L r a)
+  simp only [labelWord_length] at rate scale
+  have sub := Nat.mul_le_mul_left (8*3^p) scale
+  have weak : 8*3^(p+r)+3^p*(8*c a-3) < 8^p*(8*c a-3) := by
+    rw [pow_add]
+    nlinarith only [rate,sub]
+  rw [Nat.sub_mul]
+  omega
+
+/-- Integer logarithmic lifetime cap for every observed period of length at most 1000. -/
+theorem finite_periodic_length {c L : ℕ → ℕ} {a p r : ℕ} (hp : 0<p) (cap : p≤1000)
+    (walk : ∀ j < p+r, MapsTo (L (a+j)) (c (a+j)) (c (a+j+1)))
+    (rep : ∀ j < r, L (a+j)=L (a+p+j)) :
+    p+r ≤ Nat.log 3 (((8^p-3^p)*(8*c a-3)-1)/8) := by
+  have h := finite_periodic_bound hp cap walk rep
+  apply Nat.le_log_of_pow_le (by decide)
+  omega
+
+/-- A finite path following a single arbitrary map label has logarithmic
+length in its starting state, independent of the size of that label. -/
+theorem singleton_lifetime {c : ℕ → ℕ} {a len i : ℕ}
+    (walk : ∀ j < len, MapsTo i (c (a+j)) (c (a+j+1))) :
+    len ≤ Nat.log 3 ((5*(8*c a-3)-1)/8) := by
+  cases len with
+  | zero => omega
+  | succ r =>
+    have bound := finite_periodic_length (c:=c) (L:=fun _ => i) (a:=a) (p:=1) (r:=r)
+      (by decide) (by decide) (by simpa [Nat.add_comm] using walk) (fun _ _ => rfl)
+    simpa [Nat.add_comm] using bound
+
+/-- No infinite original trajectory can have an eventually periodic sequence
+of labels with positive period at most one thousand. -/
+theorem no_eventually_periodic_labels {c L : ℕ → ℕ}
+    (walk : ∀ j, MapsTo (L j) (c j) (c (j+1))) {a p : ℕ}
+    (hp : 0<p) (cap : p≤1000) : ¬ ∀ j ≥ a, L j=L (j+p) := by
+  intro rep
+  have eq := eventually_periodic_states walk rep a le_rfl
+  exact no_return_within_thousand (fun j => ⟨L j,walk j⟩) a p hp cap eq
+
+/-- The original A309791 termination assertion holds for every singleton set of labels. -/
+theorem singleton_termination (i : ℕ) : ¬ ∃ c : ℕ → ℕ,
+    ∀ k : ℕ, ∃ j ∈ ({i}:Finset ℕ), MapsTo j (c k) (c (k+1)) := by
+  rintro ⟨c,h⟩
+  have walk (j : ℕ) : MapsTo i (c j) (c (j+1)) := by simpa using h j
+  exact no_eventually_periodic_labels (L:=fun _ => i) walk (a:=0) (p:=1)
+    (by decide) (by decide) (fun _ _ => rfl)
+
+end PeriodicLifetimes
+
+namespace SharpBackwardOne
+
+open OMA.S_oeis_a309791 BackwardDensity PartialBijection
+
+private theorem has_past_one {n : ℕ} (hn : 0<n) :
+    HasPast 1 n ↔ predecessorResidue n=5 ∨ predecessorResidue n=7 := by
+  rw [← has_predecessor_iff hn]
+  constructor
+  · rintro ⟨w,len,x,_,f⟩
+    obtain ⟨i,rfl⟩ := List.length_eq_one_iff.mp len
+    obtain ⟨y,h,rfl⟩ := f
+    exact ⟨i,x,h⟩
+  · rintro ⟨i,x,h⟩
+    exact ⟨[i],rfl,x,h.1,n,h,rfl⟩
+
+private noncomputable def bit (n : ℕ) : ℕ :=
+  if predecessorResidue n=5 ∨ predecessorResidue n=7 then 1 else 0
+
+/-- Twice the discrepancy from density one half on the initial interval (0,n]. -/
+noncomputable def excess (n : ℕ) : ℤ := 2*(count (HasPast 1) 0 n:ℤ)-n
+
+private theorem next (n : ℕ) :
+    excess (n+1)=excess n+2*(bit (n+1):ℤ)-1 := by
+  classical
+  have eq : Finset.Ioc 0 (n+1)=insert (n+1) (Finset.Ioc 0 n) := by
+    ext x; simp; omega
+  have hn : n+1 ∉ Finset.Ioc 0 n := by simp
+  have cad : count (HasPast 1) 0 (n+1) = count (HasPast 1) 0 n + bit (n+1) := by
+    unfold count bit
+    simp only [Nat.zero_add,eq,Finset.filter_insert]
+    by_cases h : HasPast 1 (n+1)
+    · rw [if_pos h,if_pos ((has_past_one (by omega)).mp h),
+        Finset.card_insert_of_notMem (fun mem => hn (Finset.mem_filter.mp mem).1)]
+    · rw [if_neg h,if_neg (fun u => h ((has_past_one (by omega)).mpr u))]
+      omega
+  unfold excess
+  omega
+
+private theorem even_bit (n : ℕ) (hn : 0<n) (even : 2∣n) :
+    bit n = if n%8=0 ∨ n%8=2 then 1 else 0 := by
+  have val : padicValNat 2 (3*n-1)=0 := padicValNat.eq_zero_of_not_dvd (by omega)
+  simp only [bit,predecessorResidue,val,pow_zero,Nat.div_one,one_mul]
+  split_ifs <;> omega
+
+private theorem first_bit (n : ℕ) : bit (4*n+1) = if n%4=1 ∨ n%4=2 then 1 else 0 := by
+  have u : 3*(4*n+1)-1=2*(6*n+1) := by omega
+  have a : padicValNat 2 (3*(4*n+1)-1)=1 := by
+    rw [u,padicValNat.mul (by decide) (by omega),padicValNat_self,
+      padicValNat.eq_zero_of_not_dvd (by omega : ¬2∣6*n+1)]
+  simp only [bit,predecessorResidue,a,pow_one]
+  split_ifs <;> omega
+
+private theorem third_bit (n : ℕ) : bit (4*n+3)=bit (n+1) := by
+  let u := 3*(n+1)-1
+  have hs : 3*(4*n+3)-1 = 4*u := by dsimp [u]; omega
+  have hu : u≠0 := by dsimp [u]; omega
+  have a : padicValNat 2 (4*u)=2+padicValNat 2 u := by
+    rw [padicValNat.mul (by decide) hu]
+    congr 1
+    exact padicValNat.prime_pow (p:=2) 2
+  have ex : predecessorResidue (4*n+3)=predecessorResidue (n+1) := by
+    unfold predecessorResidue
+    dsimp only
+    rw [hs,a,pow_add,pow_add]
+    change (9*3^padicValNat 2 u*(4*u/(4*2^padicValNat 2 u)))%8=
+      (3^padicValNat 2 u*(u/2^padicValNat 2 u))%8
+    rw [Nat.mul_div_mul_left _ _ (by decide : 0<4),Nat.mul_assoc]
+    omega
+  simp only [bit,ex]
+
+private def correction (n : ℕ) : ℤ := if n%4=1 then -1 else if n%4=3 then 1 else 0
+
+private theorem four_block (n : ℕ) : excess (4*n)=excess n+correction n := by
+  induction n with
+  | zero =>
+    simp [excess,correction,count]
+  | succ n ih =>
+    have h0 := next (4*n)
+    have h1 := next (4*n+1)
+    have h2 := next (4*n+2)
+    have h3 := next (4*n+3)
+    change excess (4*n+2)=excess (4*n+1)+2*(bit (4*n+2):ℤ)-1 at h1
+    change excess (4*n+3)=excess (4*n+2)+2*(bit (4*n+3):ℤ)-1 at h2
+    have hn := next n
+    have b2 := even_bit (4*n+2) (by omega) (by omega)
+    have b4 := even_bit (4*n+4) (by omega) (by omega)
+    rw [first_bit] at h0
+    rw [third_bit] at h2
+    change excess (4*n+4)=excess (4*n+3)+2*(bit (4*n+4):ℤ)-1 at h3
+    rw [b2] at h1
+    rw [b4] at h3
+    rw [show 4*(n+1)=4*n+4 by omega]
+    unfold correction at ih ⊢
+    split_ifs at * <;> omega
+
+/-- Appending digit two to a base-four integer already ending in two increases
+its signed discrepancy from density one half by one. -/
+theorem append_two (n : ℕ) (hn : n%4=2) : excess (4*n+2)=excess n+2 := by
+  have base := four_block n
+  simp [correction,hn] at base
+  have h0 := next (4*n)
+  have h1 := next (4*n+1)
+  change excess (4*n+2)=excess (4*n+1)+2*(bit (4*n+2):ℤ)-1 at h1
+  rw [first_bit,if_pos (Or.inr hn)] at h0
+  rw [even_bit _ (by omega) (by omega),if_pos (Or.inr (by omega))] at h1
+  omega
+
+private def endpoint : ℕ → ℕ
+  | 0 => 2
+  | k+1 => 4*endpoint k+2
+
+private theorem endpoint_data (k : ℕ) :
+    3*endpoint k+2 = 2*4^(k+1) ∧ endpoint k%4=2 ∧ excess (endpoint k)=2*(k:ℤ) := by
+  induction k with
+  | zero =>
+    have n0 := next 0
+    have n1 := next 1
+    have e0 : excess 0=0 := by simp [excess,count]
+    have v1 : bit 1=0 := by simpa using first_bit 0
+    have v2 : bit 2=1 := by simpa using even_bit 2 (by decide) (by decide)
+    change excess 1=excess 0+2*(bit 1:ℤ)-1 at n0
+    change excess 2=excess 1+2*(bit 2:ℤ)-1 at n1
+    norm_num [endpoint]
+    omega
+  | succ k ih =>
+    obtain ⟨eq,md,ih⟩ := ih
+    rw [endpoint,pow_succ 4 (k+1),append_two _ md]
+    push_cast
+    exact ⟨by omega,by omega,by omega⟩
+
+/-- For the number with k+1 base-four digits all equal to two, the excess in
+the initial interval equals floor(log₄ N). The logarithmic order is attained. -/
+theorem exact_logarithmic_discrepancy (k : ℕ) :
+    let N := 2*(4^(k+1)-1)/3
+    count (HasPast 1) 0 N = N/2+k ∧ Nat.log 4 N=k := by
+  obtain ⟨shape,md,he⟩ := endpoint_data k
+  have p : 0<(4:ℕ)^(k+1) := by positivity
+  have size : 2*(4^(k+1)-1)/3 = endpoint k := by omega
+  dsimp only
+  rw [size]
+  unfold excess at he
+  refine ⟨by omega,Nat.log_eq_of_pow_le_of_lt_pow ?_ ?_⟩
+  · rw [pow_succ] at shape; omega
+  · omega
+
+end SharpBackwardOne
+
+open OMA.S_oeis_a309791 Filter
+open scoped Topology
+
+private def rising (i : ℕ) : Bool := decide (i=0 ∨ i=2 ∨ i=4)
+
+/-- Number of uses of the three maps whose linear multipliers exceed one. -/
+def expandingCount (w : List ℕ) : ℕ := w.countP rising
+
+private theorem ratio_cap (i : ℕ) :
+    9*gain i ≤ 8*3^(if rising i then 1 else 0)*scale i := by
+  let a := i/2
+  let b := (i+1)/2
+  have two : (2:ℕ)^a ≤ 3^a := Nat.pow_le_pow_left (by decide) _
+  by_cases act : i=0 ∨ i=2 ∨ i=4
+  · rcases act with rfl|rfl|rfl <;> decide
+  have off : rising i=false := by simpa [rising] using act
+  rw [off]
+  change 9*2^(a+3) ≤ 8*3^0*3^(b+1)
+  rcases (show b=a+1 ∨ (b=a ∧ 3≤a) by dsimp [a,b]; omega) with h|⟨h,d⟩
+  · rw [h,pow_add,pow_succ,pow_succ]; omega
+  · obtain ⟨j,eq⟩ := Nat.exists_eq_add_of_le d
+    have step : (2:ℕ)^j≤3^j := Nat.pow_le_pow_left (by decide) _
+    rw [h,eq,pow_add 2 (3+j) 3,pow_succ 3 (3+j),pow_add 2 3 j,pow_add 3 3 j]
+    omega
+
+/-- On every finite legal word, the number of expanding labels controls the
+change in the transformed state, including words with unrestricted labels. -/
+theorem expanding_count_bound {w : List ℕ} {x y : ℕ} (path : Follows w x y) :
+    9^w.length*(8*y-3) ≤ 8^w.length*3^(expandingCount w)*(8*x-3) := by
+  have budget (v : List ℕ) : 9^v.length*totalGain v ≤ 8^v.length*3^(expandingCount v)*totalScale v := by
+    induction v with
+    | nil => simp [expandingCount,totalGain,totalScale]
+    | cons i v ih =>
+      have step := Nat.mul_le_mul (ratio_cap i) ih
+      change 9^(v.length+1)*(gain i*totalGain v) ≤
+        8^(v.length+1)*3^(expandingCount (i::v))*(scale i*totalScale v)
+      have count : expandingCount (i::v) = (if rising i then 1 else 0)+expandingCount v := by
+        simp [expandingCount,List.countP_cons,Nat.add_comm]
+      rw [count,pow_add 3,pow_succ 9 v.length,pow_succ 8 v.length]
+      nlinarith only [step]
+  have hs : 0 < totalScale w := List.prod_pos fun z hz => by
+    obtain ⟨i,_,rfl⟩ := List.mem_map.mp hz; unfold scale; positivity
+  have e := word_identity path
+  have upper := Nat.mul_le_mul_right (8*x-3) (budget w)
+  have lower := Nat.mul_le_mul_left (9^w.length) (show totalScale w*(8*y-3) ≤ totalGain w*(8*x-3) by omega)
+  apply Nat.le_of_mul_le_mul_left (c:=totalScale w) _ hs
+  nlinarith only [upper,lower]
+
+/-- A path of length m needs linearly many expanding steps. The fixed starting
+coordinate contributes just an additive constant to the logarithmic bound. -/
+theorem expanding_frequency {w : List ℕ} {x y : ℕ} (hx : 0<x) (hy : 0<y) (h : Follows w x y) :
+    (w.length:ℝ)*Real.log (9/8) - Real.log ((8*x-3:ℕ):ℝ) ≤
+        (expandingCount w:ℝ)*Real.log 3 := by
+  have qx : 0 < ((8*x-3:ℕ):ℝ) := by exact_mod_cast (show 0<8*x-3 by omega)
+  have qe : 1≤8*y-3 := by omega
+  have B : 9^w.length ≤ 8^w.length*3^(expandingCount w)*(8*x-3) :=
+    (Nat.le_mul_of_pos_right _ (by omega)).trans (expanding_count_bound h)
+  have realB : (9:ℝ)^w.length ≤ (8:ℝ)^w.length*3^(expandingCount w)*((8*x-3:ℕ):ℝ) :=
+    by exact_mod_cast B
+  have logB := Real.log_le_log (by positivity : 0<(9:ℝ)^w.length) realB
+  rw [Real.log_mul (by positivity) qx.ne',Real.log_mul (by positivity) (by positivity),
+    Real.log_pow, Real.log_pow, Real.log_pow] at logB
+  rw [Real.log_div (by norm_num) (by norm_num)]
+  linarith
+
+/-- Every infinite label sequence has expanding-map lower frequency at least
+log(9/8)/log(3), even without a common bound on the allowed labels. -/
+theorem expanding_lower_frequency {c L : ℕ → ℕ} (h : ∀ n, MapsTo (L n) (c n) (c (n+1)))
+    {δ : ℝ} (hd : δ < Real.log (9/8)/Real.log 3) :
+    ∀ᶠ n : ℕ in atTop, δ*(n:ℝ) ≤ expandingCount (Itinerary.labelWord L n 0) := by
+  have pos := Real.log_pos (by norm_num : (1:ℝ)<3)
+  have gap : 0<Real.log (9/8)-δ*Real.log 3 := sub_pos.mpr ((lt_div_iff₀ pos).mp hd)
+  obtain ⟨M,hM⟩ := exists_nat_gt (Real.log ((8*c 0-3:ℕ):ℝ)/(Real.log (9/8)-δ*Real.log 3))
+  filter_upwards [eventually_ge_atTop M] with n hn
+  have b := expanding_frequency (h 0).1 (h (0+n)).1 (Itinerary.follows_labelWord h 0 n)
+  rw [Itinerary.labelWord_length] at b
+  have enough := (div_lt_iff₀ gap).mp (hM.trans_le (by exact_mod_cast hn : (M:ℝ)≤n))
+  by_contra! bad
+  nlinarith only [b,enough,mul_lt_mul_of_pos_right bad pos]
+
 end OMA.TernaryChain
 open OMA.TernaryChain in
 theorem OMA.solution : OMA.R_oeis_a309791_R1_H2_R1.H1 := by
