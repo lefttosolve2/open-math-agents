@@ -25,7 +25,7 @@ theorem ind_bound (a b w : ℝ) :
     rw [abs_of_pos (by linarith : (0:ℝ) < b - a)]
     rw [le_div_iff₀ hw]
     nlinarith
-  · have hw0 : w ≠ 0 := by intro h; rw [h] at hw1; simp at hw1; linarith
+  · have hw0 : w ≠ 0 := by rintro rfl; norm_num at hw1
     have hc : ((-2 * Real.pi * w : ℝ) : ℂ) * Complex.I ≠ 0 := by
       apply mul_ne_zero _ Complex.I_ne_zero
       exact Complex.ofReal_ne_zero.2 (mul_ne_zero (mul_ne_zero (by norm_num) Real.pi_ne_zero) hw0)
@@ -34,21 +34,18 @@ theorem ind_bound (a b w : ℝ) :
     rw [← intervalIntegral.integral_of_le hab.le]
     simp_rw [heq]
     rw [integral_exp_mul_complex hc]
-    have hn : ∀ x : ℝ, ‖Complex.exp ((((-2 * Real.pi * w : ℝ) : ℂ) * Complex.I) * x)‖ = 1 := by
-      intro x
-      rw [show (((-2 * Real.pi * w : ℝ) : ℂ) * Complex.I) * x = ((-2 * Real.pi * w * x : ℝ) : ℂ) *
-        Complex.I by push_cast; ring]
-      exact Complex.norm_exp_ofReal_mul_I _
+    have hn (x : ℝ) :
+        ‖Complex.exp ((((-2 * Real.pi * w : ℝ) : ℂ) * Complex.I) * x)‖ = 1 :=
+      heq x ▸ norm_E w x
     rw [norm_div]
     have hden : ‖((-2 * Real.pi * w : ℝ) : ℂ) * Complex.I‖ = 2 * Real.pi * |w| := by
       rw [norm_mul, Complex.norm_I, mul_one, Complex.norm_real, Real.norm_eq_abs]
       rw [abs_mul, abs_mul]; simp [abs_of_pos Real.pi_pos]
     rw [hden]
-    have hnum : ‖Complex.exp ((((-2 * Real.pi * w : ℝ) : ℂ) * Complex.I) * b) -
-        Complex.exp ((((-2 * Real.pi * w : ℝ) : ℂ) * Complex.I) * a)‖ ≤ 2 := by
-      calc _ ≤ ‖Complex.exp ((((-2 * Real.pi * w : ℝ) : ℂ) * Complex.I) * b)‖ +
-            ‖Complex.exp ((((-2 * Real.pi * w : ℝ) : ℂ) * Complex.I) * a)‖ := norm_sub_le _ _
-        _ = 2 := by rw [hn, hn]; norm_num
+    have hnum := norm_sub_le
+      (Complex.exp ((((-2 * Real.pi * w : ℝ) : ℂ) * Complex.I) * b))
+      (Complex.exp ((((-2 * Real.pi * w : ℝ) : ℂ) * Complex.I) * a))
+    rw [hn, hn] at hnum
     have hpi : 3 < Real.pi := Real.pi_gt_three
     have hpos : 0 < 2 * Real.pi * |w| := by positivity
     rw [div_le_div_iff₀ hpos hw]
