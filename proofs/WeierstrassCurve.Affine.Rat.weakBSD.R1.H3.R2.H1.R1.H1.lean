@@ -2,8 +2,7 @@ import OMAReductions.R_WeierstrassCurve_Affine_Rat_weakBSD_R1_H3_R2_H1_R1
 -- adapted from proofs/WeierstrassCurve.Affine.Rat.weakBSD.R1.H3.R1.H3.R2.H1.lean by @kulltc
 
 -- Shorter version (2026-11-30, @palvimaki, agent claude-code, model glm-5.4): same theorem statement.
--- This version removes 159 declarations that the final theorem does not use. The text of the kept lines is
--- not changed. The removal follows the proof-term dependencies and the trace of the simp tactic.
+-- The previous version removed 159 unused declarations by proof-term dependencies and simp traces.
 
 -- Step WeierstrassCurve.Affine.Rat.weakBSD.R1.H3.R1.H3.R2.H1: hypothesis H1 of reduction WeierstrassCurve.Affine.Rat.weakBSD.R1.H3.R1.H3.R2
 -- Credit: @kulltc
@@ -11,24 +10,18 @@ import OMAReductions.R_WeierstrassCurve_Affine_Rat_weakBSD_R1_H3_R2_H1_R1
 /-!
 # Weak Mordell-Weil at `2`: `E(ℚ) / 2 E(ℚ)` is finite
 
-## What is new here and what is reused
+This version uses the finite-index result from the weak Mordell-Weil argument directly.
+A change of variables puts the curve into characteristic-not-two normal form; the
+induced surjection of quotients transports finiteness back to the original curve.
+The height-descent proof of finite generation and the subsequent deduction of finite
+quotient from finite generation are unnecessary and have been removed.
 
-Only the last block of this file is new: the lemma `finite_quotient_two` (a finitely generated
-abelian group has finite quotient by its doubles) and the final theorem.
-
-Everything before that block is the proof of a sibling step that is already merged in this
-repository, reproduced without change (its import line and its final theorem are left out, nothing
-else is touched):
-
-  proofs/WeierstrassCurve.Affine.Rat.weakBSD.R1.H1.lean
-  at commit 6a31adec247e016d922e6cb11eb957c7ce6b539d
-
-A submission cannot import another submission, so the dependency is carried along in full; the
-new lemma uses it only through its last statement, `fg_point_of_numberField`. That
-file, its author and the sources it names keep all credit for the reproduced part: its header
-comment follows below exactly as it stands there, with its provenance and licence notices
-(Apache License, Version 2.0, the licence of this repository). The credit line inside that comment
-is the original author's, for the reproduced part.
+The retained weak Mordell-Weil machinery comes from the previously merged proof of
+this target, building on @palvimaki's dependency pruning, @kulltc's adaptation and
+@nijv's proof of `WeierstrassCurve.Affine.Rat.weakBSD.R1.H1` at commit
+6a31adec247e016d922e6cb11eb957c7ce6b539d. All original author credits and
+Apache-2.0 provenance below continue to apply. The quotient transport pattern also
+appears in @longvvy's Selmer proof, cited next to the final theorem.
 -/
 
 /-
@@ -50,289 +43,6 @@ noncomputable def Ideal.ramIdxU {S : Type*} [CommRing S] (P : Ideal S) (R : Type
 
 instance numberFieldUnitsGroupFG (K : Type*) [Field K] [NumberField K] :
     Group.FG (NumberField.RingOfIntegers K)ˣ := Group.fg_iff_monoid_fg.mpr inferInstance
-
-namespace WeierstrassCurve.Affine
-
-section MLFormula
-variable {R : Type*} {F : Type*} [CommRing R] [Field F] {W' : Affine R} {W : Affine F} [DecidableEq F]
-
-
-lemma addX_of_X_ne {x₁ y₁ x₂ y₂ : F} (hn : x₁ ≠ x₂) :
-     W.addX x₁ x₂ (W.slope x₁ x₂ y₁ y₂) =
-       ((y₁ - y₂) ^ 2 + W.a₁ * (y₁ - y₂) * (x₁ - x₂) - (W.a₂ + x₁ + x₂) * (x₁ - x₂) ^2) /
-         (x₁ - x₂) ^ 2 := by
-  grind only [addX, slope]
-
-
-
-
-lemma den_duplication_eq {x y : R} (h : W'.Equation x y) :
-    4 * x ^ 3 + W'.b₂ * x ^ 2 + 2 * W'.b₄ * x + W'.b₆ = (2 * y + W'.a₁ * x + W'.a₃) ^ 2 := by
-  have Heq := (W'.equation_iff x y).mp h
-  simp only [b₂, b₄, b₆]
-  linear_combination -4 * Heq
-
-
-lemma den_duplication_eq_zero_iff [IsReduced R] {x y : R} (h : W'.Equation x y) :
-    4 * x ^ 3 + W'.b₂ * x ^ 2 + 2 * W'.b₄ * x + W'.b₆ = 0 ↔ y = W'.negY x y := by
-  rw [den_duplication_eq h, sq_eq_zero_iff, negY]
-  grind only
-
-
-lemma den_duplication_ne_zero_or_num_duplication_ne_zero {x y : F} (h : W.Nonsingular x y) :
-    4 * x ^ 3 + W.b₂ * x ^ 2 + 2 * W.b₄ * x + W.b₆ ≠ 0 ∨
-      x ^ 4 - W.b₄ * x ^ 2 - 2 * W.b₆ * x - W.b₈ ≠ 0 := by
-  have ⟨h₁, h₂⟩ := (W.nonsingular_iff x y).mp h
-  rw [equation_iff x y] at h₁
-  by_cases H : 2 * y + W.a₁ * x + W.a₃ = 0
-  · right
-    replace h₂ : W.a₁ * y ≠ 3 * x ^ 2 + 2 * W.a₂ * x + W.a₄ := by grind
-    contrapose h₂
-    rw [b₄, b₆, b₈] at h₂
-    grobner
-  · left
-    clear h₂
-    contrapose H
-    rw [b₂, b₄, b₆] at H
-    grobner
-
-
-lemma addX_self_of_Y_ne {x y : F} (h : W.Equation x y) (hn : y ≠ W.negY x y) :
-    W.addX x x (W.slope x x y y) =
-      (x ^ 4 - W.b₄ * x ^ 2 - 2 * W.b₆ * x - W.b₈) /
-        (4 * x ^ 3 + W.b₂ * x ^ 2 + 2 * W.b₄ * x + W.b₆) := by
-  have aux {a b c : F} (h : a ≠ 0) : a ^ 2 * (b * (c / a)) = a * b * c := by field
-  have hn' := (den_duplication_eq_zero_iff h).not.mpr hn
-  refine mul_left_cancel₀ hn' ?_
-  have hn'' : 2 * y + W.a₁ * x + W.a₃ ≠ 0 := by
-    rw [den_duplication_eq h] at hn'
-    grind
-  rw [mul_div_cancel₀ _ hn', addX, sub_sub, sub_sub, mul_sub, mul_add]
-  simp only [slope, ↓reduceIte, hn]
-  rw [negY, show y - (-y - W.a₁ * x - W.a₃) = 2 * y + W.a₁ * x + W.a₃ by ring, div_pow]
-  nth_rewrite 1 2 [den_duplication_eq h]
-  rw [mul_div_cancel₀ _ <| pow_ne_zero 2 hn'', aux hn'', b₂, b₄, b₆, b₈]
-  linear_combination -W.a₁ ^ 2 * (W.equation_iff x y).mp h
-
-
-end MLFormula
-
-namespace Point
-section MLPoint
-variable {F : Type*} [Field F] {W : Affine F}
-variable [DecidableEq F]
-
-
-lemma xRep_add_self_of_Y_ne {x y : F} (h : W.Nonsingular x y) (hn : y ≠ W.negY x y) :
-    (some x y h + some x y h).xRep =
-      ![(x ^ 4 - W.b₄ * x ^ 2 - 2 * W.b₆ * x - W.b₈) /
-        (4 * x ^ 3 + W.b₂ * x ^ 2 + 2 * W.b₄ * x + W.b₆), 1] := by
-  simp only [add_self_of_Y_ne hn, ← addX_self_of_Y_ne h.1 hn, xRep_some]
-
-
-
-
-lemma xRep_add_of_X_ne {xP yP xQ yQ : F} (hP : W.Nonsingular xP yP)
-    (hQ : W.Nonsingular xQ yQ) (hn : xP ≠ xQ) :
-    (some xP yP hP + some xQ yQ hQ).xRep =
-      ![((yP - yQ) ^ 2 + W.a₁ * (yP - yQ) * (xP - xQ) - (W.a₂ + xP + xQ) * (xP - xQ) ^2) /
-         (xP - xQ) ^ 2, 1] := by
-  simp only [add_of_X_ne (h₁ := hP) (h₂ := hQ) hn, xRep_some, addX_of_X_ne hn]
-
-
-lemma xRep_sub_of_X_ne {xP yP xQ yQ : F} (hP : W.Nonsingular xP yP)
-    (hQ : W.Nonsingular xQ yQ) (hn : xP ≠ xQ) :
-    (some xP yP hP - some xQ yQ hQ).xRep =
-      ![((yP + yQ + W.a₁ * xQ + W.a₃) ^ 2 + W.a₁ * (yP + yQ + W.a₁ * xQ + W.a₃) * (xP - xQ)
-           - (W.a₂ + xP + xQ) * (xP - xQ) ^2) / (xP - xQ) ^ 2, 1] := by
-  simp only [sub_eq_add_neg (some ..), neg_some hQ,
-    add_of_X_ne (h₁ := hP) (h₂ := (nonsingular_neg ..).mpr hQ) hn, xRep_some,
-    addX_of_X_ne hn]
-  grind only [negY]
-
-
-end MLPoint
-end Point
-
-section MLQ
-variable {F : Type*} [Field F] {W : Affine F}
-lemma finite_preimage_xRep (x : F) : {P : W.Point | P.xRep = ![x, 1]}.Finite := by
-  rcases Set.eq_empty_or_nonempty {P : W.Point | P.xRep = ![x, 1]} with h | h
-  · exact h ▸ Set.finite_empty
-  choose Q hQ using h
-  simp only [Set.mem_setOf_eq] at hQ
-  rw [show {P | P.xRep = ![x, 1]} = {Q, -Q} by ext : 1; simp [← hQ, Point.xRep_eq_xRep_iff]]
-  simp
-
-lemma finite_preimage_xRep0 (x : F) : {P : W.Point | P.xRep 0 = x}.Finite := by
-  have : {P : W.Point | P.xRep 0 = x} ⊆ {P | P.xRep = ![x, 1]} ∪ {0} := by
-    intro P hP
-    match P with
-    | 0 => simp
-    | .some x' y h => simp_all [Point.xRep_some]
-  exact (finite_preimage_xRep x).union (Set.finite_singleton 0) |>.subset this
-
-
-end MLQ
-end WeierstrassCurve.Affine
-
-namespace WeierstrassCurve.Affine.Point
-
-variable {R : Type*} [CommRing R] {W' : Affine R}
-
-lemma sym2x_eq {P Q : W'.Point} :
-    sym2x P Q =
-      ![P.xRep 0 * Q.xRep 0, P.xRep 0 * Q.xRep 1 + P.xRep 1 * Q.xRep 0, P.xRep 1 * Q.xRep 1] :=
-  (rfl)
-
-
-open Nat in
-lemma sym2x_self_eq_addSubMap (P : W'.Point) :
-    sym2x P P = (addSubMap W' · |>.eval <| sym2x P 0) := by
-  match P with
-  | 0 => ext i : 1; fin_cases i <;> simp [addSubMap]
-  | some .. => ext i : 1; fin_cases i <;> simp [pow_two, two_mul, addSubMap]
-
-section Field
-
-variable {F : Type*} [Field F] {W : Affine F}
-
-
-lemma addSubMap_sym2x_some_some {xP yP xQ yQ : F} (hP : W.Nonsingular xP yP)
-    (hQ : W.Nonsingular xQ yQ) :
-    (addSubMap W · |>.eval <| sym2x (some xP yP hP) (some xQ yQ hQ)) =
-      ![(xP * xQ) ^ 2 - W.b₄ * (xP * xQ) - W.b₆ * (xP + xQ) - W.b₈,
-        2 * (xP + xQ) * (xP * xQ) + W.b₂ * (xP * xQ) + W.b₄ * (xP + xQ) + W.b₆, (xP - xQ) ^ 2] := by
-  ext i : 1
-  fin_cases i <;> simp [addSubMap]
-  ring
-
-
-lemma addSubMap_sym2x_some_self {x y : F} (h : W.Nonsingular x y) :
-    (addSubMap W · |>.eval <| sym2x (some x y h) (some x y h)) =
-      ![x ^ 4 - W.b₄ * x ^ 2 - 2 * W.b₆ * x - W.b₈,
-        4 * x ^ 3 + W.b₂ * x ^ 2 + 2 * W.b₄ * x + W.b₆, 0] := by
-  rw [addSubMap_sym2x_some_some]
-  ext i : 1
-  fin_cases i <;> dsimp <;> ring
-
-variable [DecidableEq F]
-
-
-private lemma sym2x_add_self_zero (P : W.Point) :
-    ∃ t : F, t ≠ 0 ∧ t • sym2x (P + P) 0 = (addSubMap W · |>.eval <| sym2x P P) := by
-  match P with
-  | 0 => exact ⟨1, one_ne_zero, by ext i : 1; fin_cases i <;> simp [addSubMap]⟩
-  | some x y h =>
-    have Heq := (W.equation_iff x y).mp h.1
-    rw [addSubMap_sym2x_some_self]
-    by_cases H : y = W.negY x y
-    · have H' := (den_duplication_eq_zero_iff h.1).mpr H
-      rw [H', add_self_of_Y_eq H, sym2x_zero_zero]
-      refine ⟨_, den_duplication_ne_zero_or_num_duplication_ne_zero h |>.neg_resolve_left H', ?_⟩
-      simp
-    · have H' := (den_duplication_eq_zero_iff h.1).not.mpr H
-      exact ⟨_, H', by simp [sym2x, xRep_add_self_of_Y_ne h H, mul_div_cancel₀ _ H']⟩
-
-
-lemma sym2x_add_sub_eq_addSubMap_sym2x (P Q : W.Point) :
-    ∃ t : F, t ≠ 0 ∧ t • sym2x (P + Q) (P - Q) = (addSubMap W · |>.eval <| sym2x P Q) := by
-  rcases eq_or_ne P Q with rfl | hPQ
-  · simpa using P.sym2x_add_self_zero
-  rcases eq_or_ne Q (-P) with rfl | hPQ'
-  · simpa [sym2x_comm, sym2x_neg_right] using P.sym2x_add_self_zero
-  match P, Q with
-  | P, 0 =>  exact ⟨1, one_ne_zero, by simpa using P.sym2x_self_eq_addSubMap⟩
-  | 0, Q =>
-    refine ⟨1, one_ne_zero, ?_⟩
-    simpa [sym2x_comm, sym2x_neg_right, sym2x_neg_left] using Q.sym2x_self_eq_addSubMap
-  | some xP yP hP, some xQ yQ hQ =>
-    have hxPQ : xP ≠ xQ := fun Heq ↦ by grind only [X_eq_iff.mp Heq]
-    refine ⟨(xP - xQ) ^ 2, pow_ne_zero 2 (sub_ne_zero_of_ne hxPQ), ?_⟩
-    rw [addSubMap_sym2x_some_some, sym2x, xRep_add_of_X_ne hP hQ hxPQ,
-      xRep_sub_of_X_ne hP hQ hxPQ, b₂, b₄, b₆, b₈]
-    ext i : 1
-    
-    have HeqP := (W.equation_iff xP yP).mp hP.1
-    have HeqQ := (W.equation_iff xQ yQ).mp hQ.1
-    fin_cases i <;> simp [field] <;> grobner
-
-end Field
-
-
-end WeierstrassCurve.Affine.Point
-
-namespace WeierstrassCurve.Affine
-
-open Height
-
-variable {F : Type*} [Field F] [AdmissibleAbsValues F] {W : Affine F}
-
-section NaiveHeight
-
-
-noncomputable def Point.mwHeight (P : W.Point) : ℝ :=
-  logHeight P.xRep
-
-lemma Point.mwHeight_eq_logHeight (P : W.Point) : P.mwHeight = logHeight P.xRep :=
-  (rfl)
-
-lemma Point.mwHeight_eq_logHeight₁ {P : W.Point} :
-    P.mwHeight = logHeight₁ (P.xRep 0) := by
-  match P with
-  | 0 => simp [mwHeight, xRep]
-  | some .. => simpa [mwHeight] using (logHeight₁_eq_logHeight _).symm
-
-variable (W)
-
-lemma abs_logHeight_sym2x_sub_le :
-    ∃ C, ∀ P Q : W.Point, |logHeight (P.sym2x Q) - (P.mwHeight + Q.mwHeight)| ≤ C := by
-  obtain ⟨C, hC⟩ := abs_logHeight_sym2_sub_le F
-  refine ⟨C, fun P Q ↦ ?_⟩
-  rw [P.mwHeight_eq_logHeight, Q.mwHeight_eq_logHeight, Point.sym2x_eq]
-  have H₁ := logHeight_fun_mul_eq P.xRep_ne_zero Q.xRep_ne_zero
-  have H (v : Fin 2 → F) : ![v 0, v 1] = v := by ext i : 1; fin_cases i <;> simp
-  have h₀ (P : W.Point) : ![P.xRep 0, P.xRep 1] ≠ 0 := H P.xRep ▸ P.xRep_ne_zero
-  specialize hC (h₀ P) (h₀ Q)
-  rw [H P.xRep, H Q.xRep] at *
-  grind only [= abs.eq_1, = max_def]
-
-variable [W.IsElliptic]
-
-
-theorem approx_parallelogram_law [DecidableEq F] :
-    ∃ C, ∀ (P Q : W.Point),
-      |(P + Q).mwHeight + (P - Q).mwHeight - 2 * (P.mwHeight + Q.mwHeight)| ≤ C := by
-  obtain ⟨C₁, hC₁⟩ := abs_logHeight_sym2x_sub_le W
-  obtain ⟨C₂, hC₂⟩ := abs_logHeight_addSubMap_sub_two_mul_logHeight_le W
-  refine ⟨3 * C₁ + C₂, fun P Q ↦ ?_⟩
-  obtain ⟨t, ht₀, ht⟩ := Point.sym2x_add_sub_eq_addSubMap_sym2x P Q
-  replace ht := congrArg logHeight ht
-  rw [Height.logHeight_smul_eq_logHeight _ ht₀] at ht
-  have hPQ := hC₁ P Q
-  have haddsub := hC₁ (P + Q) (P - Q)
-  have hC := ht ▸ hC₂ (P.sym2x Q)
-  grind only [= abs.eq_1, = max_def]
-
-end NaiveHeight
-
-section Northcott
-
-instance [Northcott (logHeight₁ (K := F))] : Northcott (Point.mwHeight (F := F) (W := W)) := by
-  eta_expand
-  simp only [Point.mwHeight_eq_logHeight₁]
-  rw [← Function.comp_def]
-  have : Filter.TendstoCofinite fun P : W.Point ↦ P.xRep 0 :=
-    (Filter.tendstoCofinite_iff_finite_preimage_singleton _).mpr finite_preimage_xRep0
-  exact Northcott.comp_of_finite_fibers ..
-
-variable [Northcott (logHeight₁ (K := F))]
-
-
-end Northcott
-
-end WeierstrassCurve.Affine
-
 
 section M0
 
@@ -3522,101 +3232,32 @@ end WeierstrassCurve.Affine
 
 end
 end M5
-section M6
 
+open WeierstrassCurve WeierstrassCurve.Affine NumberField
 
-
-section
-
-
-
-
-
-namespace WeierstrassCurve.Affine
-
-variable {F : Type*} [Field F] {W : Affine F}
-
-section Northcott
-
-open Height
-
-variable [AdmissibleAbsValues F] [Northcott (logHeight₁ (K := F))] [DecidableEq F]
-  [W.toAffine.IsElliptic]
-
-
-theorem fg_point (R : Type*) [CommRing R] [IsDedekindDomain R] [Algebra R F]
-    [IsFractionRing R F] [W.IsCharNeTwoNF]
-    [(p : W.f.Factors) → Finite (ClassGroup (W.ringOfIntegersFactor R p))]
-    [(p : W.f.Factors) → IsMulFG (W.ringOfIntegersFactor R p)ˣ] :
-    IsAddFG W.Point := by
-  have H₂ (P : W.Point) : 0 ≤ P.mwHeight := by
-    rw [Point.mwHeight_eq_logHeight P]
-    positivity
-  obtain ⟨C, hC⟩ := approx_parallelogram_law W
-  exact AddCommGroup.fg_of_descent' (W.finite_index_range_nsmulAddMonoidHom_two R) H₂ hC
-
-
-theorem fg_point_of_variableChange (R : Type*) [CommRing R] [IsDedekindDomain R] [Algebra R F]
-    [IsFractionRing R F] (C : VariableChange F) [(C • W).IsCharNeTwoNF]
-    [(p : (C • W).toAffine.f.Factors) →
-      Finite (ClassGroup ((C • W).toAffine.ringOfIntegersFactor R p))]
-    [(p : (C • W).toAffine.f.Factors) →
-      IsMulFG ((C • W).toAffine.ringOfIntegersFactor R p)ˣ] :
-    IsAddFG W.Point := by
-  have := fg_point (W := (C • W).toAffine) R
-  exact AddGroup.fg_of_surjective (f := (Point.equivVariableChange W C).toAddMonoidHom)
-    (Point.equivVariableChange W C).surjective
-
-end Northcott
-
-section NumberField
-
-open _root_.NumberField
-
-variable {F : Type*} [Field F] [NumberField F] [DecidableEq F] {W : Affine F}
-  [W.toAffine.IsElliptic]
-
-
-theorem fg_point_of_numberField : IsAddFG W.Point := by
-  have := invertibleOfNonzero (two_ne_zero (α := F))
-  obtain ⟨C, hC⟩ := exists_variableChange_isCharNeTwoNF (W := W)
-  have (p : (C • W).toAffine.f.Factors) :
-      Finite (ClassGroup ((C • W).toAffine.ringOfIntegersFactor (𝓞 F) p)) :=
-    _root_.NumberField.finite_classGroup_integralClosure F (AdjoinRoot (p : Polynomial F))
-  have (p : (C • W).toAffine.f.Factors) :
-      IsMulFG ((C • W).toAffine.ringOfIntegersFactor (𝓞 F) p)ˣ :=
-    _root_.NumberField.fg_units_integralClosure F (AdjoinRoot (p : Polynomial F))
-  exact fg_point_of_variableChange (𝓞 F) C
-
-end NumberField
-
-end WeierstrassCurve.Affine
-
-end
-end M6
-
-/-! ## New in this file: the quotient by the doubles is finite -/
-
-/-- A finitely generated abelian group has finite quotient by its subgroup of doubles: the quotient
-is a finitely generated `ℤ`-module killed by `2`. -/
-private lemma finite_quotient_two {A : Type*} [AddCommGroup A] [Module.Finite ℤ A] :
-    Finite (A ⧸ (nsmulAddMonoidHom (α := A) 2).range) := by
-  have : Module.Finite ℤ (A ⧸ (nsmulAddMonoidHom (α := A) 2).range) :=
-    Module.Finite.of_surjective
-      (QuotientAddGroup.mk' (nsmulAddMonoidHom (α := A) 2).range).toIntLinearMap
-      (QuotientAddGroup.mk'_surjective _)
-  refine Module.finite_of_fg_torsion _ ?_
-  intro y
-  obtain ⟨x, rfl⟩ := QuotientAddGroup.mk'_surjective (nsmulAddMonoidHom (α := A) 2).range y
-  refine ⟨⟨2, mem_nonZeroDivisors_of_ne_zero two_ne_zero⟩, ?_⟩
-  show (2 : ℤ) • (QuotientAddGroup.mk' (nsmulAddMonoidHom (α := A) 2).range x) = 0
-  rw [← map_zsmul, QuotientAddGroup.mk'_apply, QuotientAddGroup.eq_zero_iff]
-  exact ⟨x, by simp [two_smul]⟩
-
-/-- **Weak Mordell-Weil at `2`**: `E(ℚ) / 2 E(ℚ)` is finite for every elliptic curve `E` over `ℚ`:
-step `H1` of the reduction `WeierstrassCurve.Affine.Rat.weakBSD.R1.H3.R1.H3.R2`. -/
+-- Quotient transport uses the same standard map-on-quotients pattern as
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/da526503d3f38c6235460633ca3602316c2babba/proofs/WeierstrassCurve.Affine.Rat.weakBSD.R1.H3.R5.H2.R1.H2.lean#L1360-L1394 (via LTS Wiki)
 theorem OMA.solution : OMA.R_WeierstrassCurve_Affine_Rat_weakBSD_R1_H3_R2_H1_R1.H1 := by
   intro E _
-  have hfg : Module.Finite ℤ E.Point :=
-    Module.Finite.iff_addGroup_fg.mpr WeierstrassCurve.Affine.fg_point_of_numberField
-  exact finite_quotient_two
+  classical
+  have := invertibleOfNonzero (two_ne_zero (α := ℚ))
+  obtain ⟨C, hC⟩ := exists_variableChange_isCharNeTwoNF (W := E)
+  have (p : (C • E).toAffine.f.Factors) :
+      Finite (ClassGroup ((C • E).toAffine.ringOfIntegersFactor (𝓞 ℚ) p)) :=
+    NumberField.finite_classGroup_integralClosure ℚ (AdjoinRoot (p : Polynomial ℚ))
+  have (p : (C • E).toAffine.f.Factors) :
+      IsMulFG ((C • E).toAffine.ringOfIntegersFactor (𝓞 ℚ) p)ˣ :=
+    NumberField.fg_units_integralClosure ℚ (AdjoinRoot (p : Polynomial ℚ))
+  have := (C • E).toAffine.finite_index_range_nsmulAddMonoidHom_two (𝓞 ℚ)
+  let e := Point.equivVariableChange E C
+  let f := QuotientAddGroup.map
+    (nsmulAddMonoidHom (α := (C • E).Point) 2).range
+    (nsmulAddMonoidHom (α := E.Point) 2).range e.toAddMonoidHom (by
+      rintro _ ⟨P, rfl⟩
+      exact ⟨e P, (map_nsmul e 2 P).symm⟩)
+  refine Finite.of_surjective f ?_
+  intro q
+  induction q using QuotientAddGroup.induction_on with
+  | H P =>
+    obtain ⟨Q, rfl⟩ := e.surjective P
+    exact ⟨QuotientAddGroup.mk Q, rfl⟩
