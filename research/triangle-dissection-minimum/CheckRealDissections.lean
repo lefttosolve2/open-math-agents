@@ -1,3 +1,4 @@
+import PerfectSixfoldVertexCount
 import FullEdgeCounting
 import PerfectRealIncidenceBound
 import PerfectLatticeIncidenceBound
@@ -219,3 +220,16 @@ import TileCountProgressions
 #print axioms TriLower.HasManySixfoldVertices.perfect_incidence_bound
 #print axioms TriLower.perfect_full_edge_budget
 #print axioms TriLower.two_unmatched_widths
+#print axioms TriLower.JunctionRay.FanRay.arrives
+#print axioms TriLower.JunctionRay.all_rays_count
+#print axioms TriLower.FullMatch.pairs_budget
+#print axioms TriLower.FullMatch.same_ray_of_order
+#print axioms TriLower.FullMatch.ray_embedding
+#print axioms TriLower.JunctionRay.two_junction_rays
+#print axioms TriLower.JunctionRay.two_boundary_rays
+#print axioms TriLower.JunctionRay.sixfold_source_rays
+#print axioms TriLower.JunctionRay.sixfold_not_through
+#print axioms TriLower.JunctionRay.full_edge_bound_of_local_fans
+#print axioms TriLower.sixfold_full_edge_bound
+#print axioms TriLower.perfect_real_sixfold_vertex_count
+#print axioms TriLower.HasManySixfoldVertices.full_edge_bound

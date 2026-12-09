@@ -8,6 +8,10 @@ $$
 
 The sides may be arbitrary positive real numbers. For example, every such 30-tile dissection has at most three sixfold vertices. Take $s$ to be the total number of these points in the dissection. The same inequality follows for any smaller marked subset.
 
+![A sixfold vertex in a 30-tile perfect dissection, with an enlarged view of its six incident tiles](sixfold-vertex-thirty-tiles.png)
+
+At the marked vertex in this 30-tile dissection, the two tiles along one ray share a full edge of length 12. The five other pairs have unequal side lengths. [Certified layout](ShortSixfoldTables.lean)
+
 ### Count both ends of each full shared edge
 
 Let $j$ be the number of interior tile vertices where one tile side continues through the point, and let $b$ be the number of tile vertices in the open sides of the outer triangle. Let $F$ count segments that are a complete side of each of two tiles.
@@ -32,6 +36,6 @@ Write $D$ for the outer side. The sum of the side lengths of the upright tiles m
 
 Finally $b\ge5$. Each outer side is the union of at least two tile edges. If two outer sides were each the union of exactly two, their lengths would each be the sum of the widths of their two corner tiles. Removing their shared corner width would equalize the widths of two other upright corner tiles, contrary to perfection. Thus at most one side has a single subdivision and each of the other two has at least two. Combining $n\ge2F+2$, $F\ge3s+b$ and $b\ge5$ proves the result.
 
-### Formal scope
+### Formal proof
 
-The full shared-edge count above is a written proof. [FullEdgeCounting.lean](FullEdgeCounting.lean) checks the final counting implication and the two-unmatched-tiles consequence of signed width balance. The earlier [junction count](PerfectSixfoldCount.md) has a separate Lean development.
+Lean verifies the full inequality for every nontrivial perfect equilateral dissection with arbitrary positive real side lengths. It takes the given marked points to an integral lattice while preserving their six incident tiles. The proof counts the rays at sixfold vertices, interior junctions and boundary subdivisions, then uses the matching of equal-width opposite orientations to bound the number of tiles left unpaired. [Real-sided theorem](PerfectSixfoldVertexCount.lean) · [Ray accounting](FullEdgeIncidenceBound.lean) · [Matched tiles](FullWidthMatching.lean) · [Signed-width lemma](FullEdgeCounting.lean)
