@@ -1,3 +1,4 @@
+import PerfectRealIncidenceBound
 import PerfectLatticeIncidenceBound
 import PerfectJunctionRays
 import RegularGridDensity
@@ -211,3 +212,7 @@ import TileCountProgressions
 #print axioms TriLower.LatticeBoundary.budget_of_local_valence
 #print axioms TriLower.LatticeBoundary.boundary_incidences
 #print axioms TriLower.LatticeBoundary.boundary_corner_count
+#print axioms TriLower.LatticeTable.strict_overlap_of_not_separated
+#print axioms TriLower.real_marked_table
+#print axioms TriLower.perfect_real_sixfold_bound
+#print axioms TriLower.HasManySixfoldVertices.perfect_incidence_bound
