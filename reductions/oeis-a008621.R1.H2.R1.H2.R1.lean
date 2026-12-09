@@ -2,6 +2,7 @@ import OMAReductions.R_oeis_a008621_R1_H2_R1
 import Mathlib.Tactic
 import Mathlib.NumberTheory.PrimeCounting
 import Mathlib.Data.Nat.Sqrt
+import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
 
 /-!
 # Primes on both sides of n² in adjacent pronic intervals
@@ -1583,5 +1584,98 @@ theorem main : H1 → H2 → OMA.R_oeis_a008621_R1_H2_R1.H2 := by
   by_cases hLarge : 1476 < n
   · exact tail_of_gap_bounds first second hLarge
   · exact covered_451_1476 n (by omega) (by omega)
+
+section WeightedInterval
+
+open Finset ArithmeticFunction
+
+/-- The mixed difference of the discrete primitive is the sum of overlapping windows. -/
+theorem weighted_mixed_difference_eq (w : ℕ → ℝ) (a h k : ℕ) :
+    let primitive := fun x : ℕ => ∑ j ∈ range x, ∑ p ∈ Iic j, w p
+    primitive (a + h + k) - primitive (a + k) - (primitive (a + h) - primitive a) =
+      ∑ j ∈ range h, ∑ p ∈ Ioc (a + j) (a + j + k), w p := by
+  dsimp only
+  rw [show a + h + k = a + k + h by omega]
+  rw [Finset.sum_range_add _ (a + k) h, Finset.sum_range_add _ a h]
+  simp only [add_sub_cancel_left, ← Finset.sum_sub_distrib]
+  apply Finset.sum_congr rfl
+  intro j _
+  rw [show a + k + j = a + j + k by omega]
+  have hsub : Iic (a + j) ⊆ Iic (a + j + k) :=
+    Finset.Iic_subset_Iic.mpr (Nat.le_add_right _ _)
+  rw [← Finset.sum_sdiff_eq_sub hsub]
+  have hInterval : Iic (a + j + k) \ Iic (a + j) = Ioc (a + j) (a + j + k) := by
+    ext p
+    simp only [Finset.mem_sdiff, Finset.mem_Iic, Finset.mem_Ioc, not_le]
+    exact and_comm
+  rw [hInterval]
+
+/-- The weighted prime-power contribution must exceed the contribution of
+proper prime powers exactly when the open interval contains a prime. -/
+theorem prime_in_half_iff_weighted_vonMangoldt {a n : ℕ} (hn : 2 ≤ n) :
+    let h := n / 2
+    let k := n - h
+    (∃ p : ℕ, p.Prime ∧ a < p ∧ p < a + n) ↔
+      (∑ j ∈ range h, ∑ p ∈ (Ioc (a + j) (a + j + k)).filter (fun p => ¬ p.Prime),
+        vonMangoldt p) <
+      ∑ j ∈ range h, ∑ p ∈ Ioc (a + j) (a + j + k), vonMangoldt p := by
+  let h := n / 2
+  let k := n - h
+  change _ ↔ (∑ j ∈ range h, ∑ p ∈ (Ioc (a + j) (a + j + k)).filter
+    (fun p => ¬ p.Prime), vonMangoldt p) <
+      ∑ j ∈ range h, ∑ p ∈ Ioc (a + j) (a + j + k), vonMangoldt p
+  let w := fun p : ℕ => if p.Prime then Real.log (p : ℝ) else 0
+  have hDecompose (p : ℕ) :
+      vonMangoldt p = w p + (if ¬ p.Prime then vonMangoldt p else 0) := by
+    by_cases hp : p.Prime
+    · simp [w, hp, vonMangoldt_apply_prime hp]
+    · simp [w, hp]
+  have hTotal :
+      (∑ j ∈ range h, ∑ p ∈ Ioc (a + j) (a + j + k), vonMangoldt p) =
+        (∑ j ∈ range h, ∑ p ∈ Ioc (a + j) (a + j + k), w p) +
+        ∑ j ∈ range h, ∑ p ∈ (Ioc (a + j) (a + j + k)).filter
+          (fun p => ¬ p.Prime), vonMangoldt p := by
+    simp_rw [Finset.sum_filter, ← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro j _
+    exact Finset.sum_congr rfl (fun p _ => hDecompose p)
+  rw [hTotal, lt_add_iff_pos_left]
+  have hWidths : 0 < h ∧ 0 < k ∧ h + k = n := by dsimp [h, k]; omega
+  have hNonneg (p : ℕ) : 0 ≤ w p := by
+    by_cases hp : p.Prime
+    · simpa [w, hp] using (Real.log_pos (by exact_mod_cast hp.one_lt : (1 : ℝ) < p)).le
+    · simp [w, hp]
+  constructor
+  · rintro ⟨p, hp, hpa, hpb⟩
+    let j := p - (a + k)
+    have hj : j ∈ range h := Finset.mem_range.mpr (by dsimp [j]; omega)
+    have hpMem : p ∈ Ioc (a + j) (a + j + k) := Finset.mem_Ioc.mpr
+      ⟨by dsimp [j]; omega, by dsimp [j]; omega⟩
+    have hpWeight : 0 < w p := by
+      simp only [w, if_pos hp]
+      exact Real.log_pos (by exact_mod_cast hp.one_lt)
+    have hpLe : w p ≤ ∑ q ∈ Ioc (a + j) (a + j + k), w q :=
+      Finset.single_le_sum (fun q _ => hNonneg q) hpMem
+    have hjLe : (∑ q ∈ Ioc (a + j) (a + j + k), w q) ≤
+        ∑ i ∈ range h, ∑ q ∈ Ioc (a + i) (a + i + k), w q :=
+      Finset.single_le_sum (f := fun i => ∑ q ∈ Ioc (a + i) (a + i + k), w q)
+        (fun _ _ => Finset.sum_nonneg (fun q _ => hNonneg q)) hj
+    exact hpWeight.trans_le (hpLe.trans hjLe)
+  · intro hPos
+    by_contra hEmpty
+    have hZero : ∑ j ∈ range h, ∑ p ∈ Ioc (a + j) (a + j + k), w p = 0 := by
+      apply Finset.sum_eq_zero
+      intro j hj
+      have hjlt := Finset.mem_range.mp hj
+      apply Finset.sum_eq_zero
+      intro p hp
+      obtain ⟨hlo, hhi⟩ := Finset.mem_Ioc.mp hp
+      have hpNotPrime : ¬ p.Prime := fun hpPrime =>
+        hEmpty ⟨p, hpPrime, by omega, by omega⟩
+      simp [w, hpNotPrime]
+    rw [hZero] at hPos
+    exact lt_irrefl 0 hPos
+
+end WeightedInterval
 
 end OMA.R_oeis_a008621_R1_H2_R1_H2_R1
