@@ -1,7 +1,7 @@
 import OMAStatements.S_mo_495763
 import Mathlib
 open CategoryTheory OMA.S_mo_495763
-private theorem leftMono {A B : Arrow D} (f : A ⟶ B) [Mono f] : Mono f.left := by
+private theorem l {A B : Arrow D} (f : A ⟶ B) [Mono f] : Mono f.left := by
   constructor
   intro Z g h eq
   let G : Arrow.mk (𝟙 Z) ⟶ A := Arrow.homMk g (g ≫ A.hom) (by simp)
@@ -12,7 +12,7 @@ private theorem leftMono {A B : Arrow D} (f : A ⟶ B) [Mono f] : Mono f.left :=
     · change (g ≫ A.hom) ≫ f.right = (h ≫ A.hom) ≫ f.right
       simpa only [Category.assoc, ← Arrow.w f] using congrArg (fun z => z ≫ B.hom) eq
   exact congrArg Arrow.Hom.left ((cancel_mono f).mp k)
-private theorem squareMono {A B : Arrow D} (f : A ⟶ B) [Mono f.left] : Mono f := by
+private theorem t {A B : Arrow D} (f : A ⟶ B) [Mono f.left] : Mono f := by
   constructor
   intro Z g h eq
   have k : g.left = h.left := (cancel_mono f.left).mp (congrArg Arrow.Hom.left eq)
@@ -26,22 +26,19 @@ theorem OMA.solution : type_of% @OMA.S_mo_495763.main := by
   classical
   let F (f : {f : X ⟶ Y // f.hom.right = b}) : Edges X Y b := by
     haveI : Mono f.val.hom := f.val.property
-    refine ⟨Over.homMk (U.map f.val.hom.left) ?_, f.val.hom.left, rfl, leftMono _⟩
-    calc
-      U.map f.val.hom.left ≫ U.map Y.obj.hom =
-          U.map (f.val.hom.left ≫ Y.obj.hom) := by rw [← Functor.map_comp]
-      _ = U.map (X.obj.hom ≫ f.val.hom.right) := by rw [Arrow.w f.val.hom]
-      _ = U.map X.obj.hom ≫ U.map b := by rw [Functor.map_comp, f.property]
+    refine ⟨Over.homMk (U.map f.val.hom.left) ?_, f.val.hom.left, rfl, l _⟩
+    show U.map f.val.hom.left ≫ U.map Y.obj.hom = U.map X.obj.hom ≫ U.map b
+    simp only [← Functor.map_comp, Arrow.w f.val.hom, f.property]
   let G (e : Edges X Y b) : {f : X ⟶ Y // f.hom.right = b} := by
     let a := e.property.choose
-    have ha : U.map a = e.val.left := e.property.choose_spec.1
+    have h : U.map a = e.val.left := e.property.choose_spec.1
     haveI : Mono a := e.property.choose_spec.2
     let s : X.obj ⟶ Y.obj := Arrow.homMk a b (by
       apply U.map_injective
-      simp only [Functor.map_comp, ha]
+      simp only [Functor.map_comp, h]
       exact Over.w e.val)
     haveI : Mono s.left := ‹Mono a›
-    exact ⟨⟨s, squareMono s⟩, rfl⟩
+    exact ⟨⟨s, t s⟩, rfl⟩
   refine ⟨⟨F, G, ?_, ?_⟩, ?_⟩
   · intro f
     apply Subtype.ext
@@ -57,3 +54,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_495763.main := by
   · intro f
     change (F f).val.left = U.map f.val.hom.left
     rfl
+
