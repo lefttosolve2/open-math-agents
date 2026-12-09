@@ -25,8 +25,11 @@ import Mathlib.LinearAlgebra.Matrix.Transvection
 import Mathlib.LinearAlgebra.Matrix.Permutation
 import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Data.Nat.Sqrt
+set_option maxHeartbeats 4000000 in
+section
+set_option maxRecDepth 6000 in
+section
 
--- Primitive genus assembly and classification from @jared-jasinski, PR #12570.
 namespace FiniteLatticePatching
 
 open Finset
@@ -56,21 +59,6 @@ theorem exists_vector_with_residues {ι ι' : Type*} [Fintype ι] (q : ι → �
   · intro k _ hn
     exact hoff i k j hn
   · simp
-
-theorem local_subgroup_projection {ι ι' : Type*} [Fintype ι] (q : ι → ℕ)
-    (hq : Pairwise fun i j => (q i).Coprime (q j))
-    (L : (i : ι) → AddSubgroup (ι' → ZMod (q i))) (i : ι) (v : ι' → ZMod (q i))
-    (hv : v ∈ L i) :
-    ∃ w : ι' → ℤ, (∀ k, (fun j => (w j : ZMod (q k))) ∈ L k) ∧
-      ∀ j, (w j : ZMod (q i)) = v j := by
-  classical
-  let a (k : ι) : L k := if h : i = k then h ▸ ⟨v,hv⟩ else 0
-  obtain ⟨w,hw⟩ := exists_vector_with_residues q hq fun k => (a k).val
-  refine ⟨w, fun k => ?_, fun j => ?_⟩
-  · have h : (fun j => (w j : ZMod (q k))) = (a k).val := funext (hw k)
-    rw [h]
-    exact (a k).property
-  · simpa [a] using hw i j
 
 theorem local_subgroup_high_precision {ι ι' : Type*} [Fintype ι] (q : ι → ℕ)
     (L : (i : ι) → AddSubgroup (ι' → ZMod (q i))) (i : ι) {r : ℕ}
@@ -206,7 +194,7 @@ theorem product_smul_mem_patch {ι ι' : Type*} [Fintype ι] (q : ι → ℕ)
     ((∏ i, q i : ℕ) : ℤ) • w ∈ patchSubmodule q L := by
   classical
   intro k
-  have hq : q k ∣ ∏ i, q i := Finset.dvd_prod_of_mem q (Finset.mem_univ k)
+  have hq : q k ∣ ∏ i, q i := dvd_prod_of_mem q (mem_univ k)
   have hz : ((∏ i, q i : ℕ) : ZMod (q k)) = 0 := by
     obtain ⟨b, hb⟩ := hq
     rw [hb, Nat.cast_mul, ZMod.natCast_self, zero_mul]
@@ -279,7 +267,6 @@ theorem closure_patch_at_index {ι ι' : Type*} [Fintype ι] [Fintype ι'] {p : 
 
 end FiniteLatticePatching
 
-
 namespace PadicLatticeResidues
 
 noncomputable def coordinateReduction {n : Type*} {p : ℕ} [Fact p.Prime] (k : ℕ) :
@@ -306,7 +293,6 @@ theorem mem_iff_residue_mem_image {n : Type*} {p : ℕ} [Fact p.Prime] (k : ℕ)
     have heq : v - u = (p : ℤ_[p]) ^ k • z := funext hz
     have hsub : v - u ∈ S := heq.symm ▸ hS z
     simpa using S.add_mem hsub hu
-
 
 end PadicLatticeResidues
 
@@ -336,7 +322,7 @@ theorem exists_matrix_basis {d : ℕ} (S : Submodule ℤ (Fin d → ℤ))
   let B : Matrix (Fin d) (Fin d) ℤ := fun i j => (b j : Fin d → ℤ) i
   have hmul (z : Fin d → ℤ) : B *ᵥ z = ((∑ j, z j • b j : S) : Fin d → ℤ) := by
     ext i
-    simp only [Matrix.mulVec, dotProduct, B, Submodule.coe_sum, Finset.sum_apply,
+    simp only [mulVec, dotProduct, B, Submodule.coe_sum, Finset.sum_apply,
       Submodule.coe_smul, Pi.smul_apply, smul_eq_mul]
     apply Finset.sum_congr rfl
     intro j _
@@ -357,16 +343,14 @@ theorem exists_matrix_basis {d : ℕ} (S : Submodule ℤ (Fin d → ℤ))
     ext i j
     have h := congrFun (hz j) i
     rw [Matrix.mul_apply]
-    simpa [Matrix.mulVec, dotProduct, B, C, Pi.single_apply,
+    simpa [mulVec, dotProduct, B, C, Pi.single_apply,
       Matrix.one_apply] using h
-  have hdet := congrArg Matrix.det hBC
-  rw [Matrix.det_mul, Matrix.det_smul, Matrix.det_one, mul_one] at hdet
+  have hdet := congrArg det hBC
+  rw [det_mul, det_smul, det_one, mul_one] at hdet
   refine ⟨B, ?_, hrange, C, hBC⟩
   intro h
   rw [h, zero_mul] at hdet
   exact pow_ne_zero _ hq hdet.symm
-
-
 
 theorem lift_general_linear {n K : Type*} [Fintype n] [DecidableEq n] [CommRing K]
     (S : Subring K) (A : Matrix.GeneralLinearGroup n K)
@@ -389,8 +373,6 @@ theorem lift_general_linear {n K : Type*} [Fintype n] [DecidableEq n] [CommRing 
     rw [Matrix.map_mul, Matrix.map_one _ (map_zero _) (map_one _), hB, hC]
     exact A.inv_val
   exact ⟨⟨B, C, hBC, hCB⟩, hB⟩
-
-
 
 def latticeRange {n K : Type*} [Fintype n] [DecidableEq n] [CommRing K]
     (S : Subring K) (A : Matrix.GeneralLinearGroup n K) : Set (n → K) :=
@@ -416,12 +398,12 @@ theorem quotient_of_equal_lattices {n K : Type*} [Fintype n] [DecidableEq n] [Co
     change (Q : Matrix n n K) *ᵥ (S.subtype ∘ w) =
       (P : Matrix n n K) *ᵥ (Pi.single j 1 : n → K) at hw
     have hh := congrArg (fun z => ((Q⁻¹ : Matrix.GeneralLinearGroup n K) : Matrix n n K) *ᵥ z) hw
-    simp only [Matrix.mulVec_mulVec] at hh
+    simp only [mulVec_mulVec] at hh
     have hIQ : ((Q⁻¹ : Matrix.GeneralLinearGroup n K) : Matrix n n K) *
         (Q : Matrix n n K) = 1 := Q.inv_val
-    rw [hIQ, Matrix.one_mulVec] at hh
+    rw [hIQ, one_mulVec] at hh
     have hi := congrFun hh i
-    rw [Matrix.mulVec_single_one] at hi
+    rw [mulVec_single_one] at hi
     change S.subtype (w i) =
       (((Q⁻¹ : Matrix.GeneralLinearGroup n K) : Matrix n n K) * (P : Matrix n n K)) i j at hi
     change ((((Q⁻¹ : Matrix.GeneralLinearGroup n K) : Matrix n n K) *
@@ -431,8 +413,6 @@ theorem quotient_of_equal_lattices {n K : Type*} [Fintype n] [DecidableEq n] [Co
   apply lift_general_linear S (B⁻¹ * A) (hcols A B hab.le)
   rw [_root_.mul_inv_rev, inv_inv]
   exact hcols B A hab.ge
-
-
 
 theorem closed_latticeRange {n K : Type*} [Fintype n] [DecidableEq n] [CommRing K]
     [TopologicalSpace K] [IsTopologicalRing K]
@@ -446,18 +426,18 @@ theorem closed_latticeRange {n K : Type*} [Fintype n] [DecidableEq n] [CommRing 
     constructor
     · rintro ⟨w, rfl⟩
       change ∀ i, (Ai *ᵥ ((A : Matrix n n K) *ᵥ (S.subtype ∘ w))) i ∈ S
-      rw [Matrix.mulVec_mulVec, hAiA, Matrix.one_mulVec]
+      rw [mulVec_mulVec, hAiA, one_mulVec]
       exact fun i => (w i).property
     · intro hx
       refine ⟨fun i => ⟨(Ai *ᵥ x) i, hx i⟩, ?_⟩
       change (A : Matrix n n K) *ᵥ (Ai *ᵥ x) = x
-      rw [Matrix.mulVec_mulVec, hAAi, Matrix.one_mulVec]
+      rw [mulVec_mulVec, hAAi, one_mulVec]
   rw [he, show {x | ∀ i, (Ai *ᵥ x) i ∈ S} =
     ⋂ i, {x | (Ai *ᵥ x) i ∈ S} by ext x; simp]
   apply isClosed_iInter
   intro i
   apply hS.preimage
-  simp only [Matrix.mulVec, dotProduct]
+  simp only [mulVec, dotProduct]
   fun_prop
 
 theorem padic_latticeRange_eq_closure {n : Type*} [Fintype n] [DecidableEq n]
@@ -470,7 +450,7 @@ theorem padic_latticeRange_eq_closure {n : Type*} [Fintype n] [DecidableEq n]
   have hf : Continuous f := by
     apply continuous_pi
     intro i
-    simp only [f, Matrix.mulVec, dotProduct, Function.comp_apply]
+    simp only [f, mulVec, dotProduct, Function.comp_apply]
     have hc : Continuous (PadicInt.Coe.ringHom : ℤ_[p] → ℚ_[p]) := continuous_subtype_val
     fun_prop
   have hg : DenseRange g := DenseRange.piMap (fun _ => PadicInt.denseRange_intCast)
@@ -483,8 +463,6 @@ theorem padic_latticeRange_eq_closure {n : Type*} [Fintype n] [DecidableEq n]
   rw [← hr, Set.range_comp]
   exact le_antisymm (closure_minimal (Set.image_subset_range f _) hc)
     (hf.range_subset_closure_image_dense hg)
-
-
 
 theorem global_basis_with_local_changes {d : ℕ} (S : Submodule ℤ (Fin d → ℤ))
     (q : ℤ) (hq : q ≠ 0) (hS : ∀ v : Fin d → ℤ, q • v ∈ S)
@@ -530,7 +508,6 @@ theorem global_basis_with_local_changes {d : ℕ} (S : Submodule ℤ (Fin d → 
   have hh : A p * ((A p)⁻¹ * G) = G := by group
   exact (congrArg (fun V : Matrix.GeneralLinearGroup (Fin d) ℚ_[p] =>
     (V : Matrix (Fin d) (Fin d) ℚ_[p])) hh).symm
-
 
 end IntegralLatticeBasis
 
@@ -613,13 +590,13 @@ theorem certify_integral_genus
   · change Mᵀ = M
     apply Matrix.map_injective (f := Int.castRingHom ℚ) (Int.cast_injective (α := ℚ))
     change Mᵀ.map (Int.castRingHom ℚ) = M.map (Int.castRingHom ℚ)
-    rw [Matrix.transpose_map, hM]
+    rw [transpose_map, hM]
     exact hs
   · refine ⟨Matrix.GeneralLinearGroup.map (Rat.castHom ℝ) T, ?_⟩
     rw [hcast (F := ℝ)]
     have h := congrArg (fun B : Matrix (Fin 3) (Fin 3) ℚ =>
       B.map (Rat.castHom ℝ)) hT
-    simp only [Matrix.map_mul, Matrix.transpose_map] at h
+    simp only [Matrix.map_mul, transpose_map] at h
     rw [h]
     congr 2
   · intro p hp
@@ -648,7 +625,6 @@ theorem certify_integral_genus
       simpa only [PadicInt.coe_intCast, Rat.cast_intCast] using
         (congrArg (fun z : ℚ => (z : ℚ_[p])) (hv i)).trans (hy i)
     exact hi' ▸ hi
-
 
 end PrimitiveGenusDescent
 
@@ -721,7 +697,6 @@ theorem exists_isometry_of_equal_nonzero_norm [CharZero K] (B : LinearMap.BilinF
     abel
 
 end PrimitiveGenusReflection
-
 
 namespace GlobalIntegralPatching
 
@@ -808,9 +783,6 @@ theorem closure_padic_field_of_integral_closure {n : Type*} {p : ℕ} [Fact p.Pr
   change closure (Set.range (f ∘ g)) = f '' W
   rw [Set.range_comp, he.closure_image_eq, hT]
 
-
-
-
 open IntegralLatticeBasis Matrix
 
 noncomputable def padicVectorEmbedding {n : Type*} {p : ℕ} [Fact p.Prime] :
@@ -881,9 +853,6 @@ theorem patch_integral_matrix_lattices {d : ℕ} (F : Finset ℕ)
   · intro hv p hp
     exact (mem_integralPart (A p) _).mpr (hv p)
 
-
-
-
 theorem clear_padic_matrix_denominators {n : Type*} [Fintype n]
     {p : ℕ} [Fact p.Prime] (M : Matrix n n ℚ_[p]) :
     ∃ k : ℕ, ∀ i j, ‖(p : ℚ_[p]) ^ k * M i j‖ ≤ 1 := by
@@ -925,16 +894,13 @@ theorem matrix_lattice_contains_prime_power {n : Type*} [Fintype n] [DecidableEq
   refine ⟨w, ?_⟩
   change (A : Matrix n n ℚ_[p]) *ᵥ padicVectorEmbedding w =
     padicVectorEmbedding ((p : ℤ_[p]) ^ k • v)
-  rw [hw, Matrix.smul_mulVec, Matrix.mulVec_smul, Matrix.mulVec_mulVec]
+  rw [hw, smul_mulVec, mulVec_smul, mulVec_mulVec]
   have hh : (A : Matrix n n ℚ_[p]) * C = 1 := A.val_inv
-  rw [hh, Matrix.one_mulVec]
+  rw [hh, one_mulVec]
   ext i
   change _ = PadicInt.Coe.ringHom (((p : ℤ_[p]) ^ k) * v i)
   rw [map_mul, map_pow, map_natCast]
   rfl
-
-
-
 
 theorem exists_common_padic_denominator {n : Type*} [Fintype n] (F : Finset ℕ)
     (hF : ∀ p ∈ F, Nat.Prime p)
@@ -969,9 +935,6 @@ theorem exists_common_padic_denominator {n : Type*} [Fintype n] (F : Finset ℕ)
     have hcopD : D.Coprime p := Nat.Coprime.prod_left (fun i _ => hcop i)
     exact hcopD.symm
 
-
-
-
 theorem patch_matrix_lattices {d : ℕ} (F : Finset ℕ)
     (hF : ∀ p ∈ F, Nat.Prime p)
     (A : (p : ℕ) → [Fact p.Prime] → Matrix.GeneralLinearGroup (Fin d) ℚ_[p])
@@ -992,10 +955,10 @@ theorem patch_matrix_lattices {d : ℕ} (F : Finset ℕ)
     Matrix.GeneralLinearGroup.scalar (Fin d) (Units.mk0 (D : ℚ_[p]) (by exact_mod_cast hD)) * A p
   have hG (p : ℕ) [Fact p.Prime] :
       (G p : Matrix (Fin d) (Fin d) ℚ_[p]) = (D : ℚ_[p]) • (A p : Matrix _ _ _) := by
-    change Matrix.scalar (Fin d) (D : ℚ_[p]) * (A p : Matrix _ _ _) = _
-    rw [Matrix.scalar_apply]
+    change scalar (Fin d) (D : ℚ_[p]) * (A p : Matrix _ _ _) = _
+    rw [scalar_apply]
     ext i j
-    rw [Matrix.diagonal_mul]
+    rw [diagonal_mul]
     rfl
   have hg (p : ℕ) [Fact p.Prime] :
       latticeRange (PadicInt.subring p) (G p) ⊆ Set.range padicVectorEmbedding := by
@@ -1021,7 +984,7 @@ theorem patch_matrix_lattices {d : ℕ} (F : Finset ℕ)
       padicVectorEmbedding v
     rw [hG, hout p hp]
     change ((D : ℚ_[p]) • 1) *ᵥ _ = _
-    rw [Matrix.smul_mulVec, Matrix.one_mulVec]
+    rw [smul_mulVec, one_mulVec]
     ext i
     change (D : ℚ_[p]) * PadicInt.Coe.ringHom ((↑u⁻¹ : ℤ_[p]) * v i) = PadicInt.Coe.ringHom (v i)
     rw [← PadicInt.coe_natCast, ← hu]
@@ -1044,8 +1007,7 @@ theorem patch_matrix_lattices {d : ℕ} (F : Finset ℕ)
   intro p hp
   obtain ⟨U, hU⟩ := hloc p
   refine ⟨U, ?_⟩
-  rw [hU, hG, Matrix.smul_mul]
-
+  rw [hU, hG, smul_mul]
 
 end GlobalIntegralPatching
 
@@ -1063,14 +1025,14 @@ theorem rational_basis_with_padic_changes {d : ℕ} (F : Finset ℕ)
           (A p : Matrix _ _ _) * (U : Matrix _ _ _).map PadicInt.Coe.ringHom := by
   obtain ⟨D, B, hD, hB, _, hloc⟩ := patch_matrix_lattices F hF A hout
   let Tval : Matrix (Fin d) (Fin d) ℚ := (D : ℚ)⁻¹ • B.map (Int.castRingHom ℚ)
-  have hDq : (D : ℚ) ≠ 0 := by exact_mod_cast hD
+  have hDq : (D : ℚ) ≠ 0 := mod_cast hD
   have hBq : (B.map (Int.castRingHom ℚ)).det ≠ 0 := by
     change (B.map fun z : ℤ => (z : ℚ)).det ≠ 0
     rw [← Int.cast_det]
     exact_mod_cast hB
   have hTval : Tval.det ≠ 0 := by
     change ((D : ℚ)⁻¹ • B.map (Int.castRingHom ℚ)).det ≠ 0
-    rw [Matrix.det_smul]
+    rw [det_smul]
     exact mul_ne_zero (pow_ne_zero _ (inv_ne_zero hDq)) hBq
   refine ⟨GeneralLinearGroup.mkOfDetNeZero Tval hTval, ?_⟩
   intro p hp
@@ -1095,11 +1057,8 @@ theorem some_unit_of_mulVec {n R : Type*} [Fintype n] [CommRing R] [IsLocalRing 
     exact hn i
   obtain ⟨i, hi⟩ := h
   apply (IsLocalRing.notMem_maximalIdeal.mpr hi)
-  simp only [Matrix.mulVec, dotProduct]
+  simp only [mulVec, dotProduct]
   exact Submodule.sum_mem _ fun j _ => Ideal.mul_mem_left _ _ (hv j)
-
-
-
 
 theorem integral_genus_from_local_isometries
     (Q : Matrix (Fin 3) (Fin 3) ℤ) (hQ : Q.IsSymm) (r : Fin 3 → ℚ) (m : ℤ)
@@ -1129,15 +1088,15 @@ theorem integral_genus_from_local_isometries
   have hx : X *ᵥ x = r := by
     change X *ᵥ (Xinv *ᵥ r) = r
     have he : X * Xinv = 1 := T.val_inv
-    rw [Matrix.mulVec_mulVec, he, Matrix.one_mulVec]
+    rw [mulVec_mulVec, he, one_mulVec]
   have he : E.IsSymm := by
     change (Xᵀ * Q.map (Int.castRingHom ℚ) * X)ᵀ = _
     rw [Matrix.transpose_mul, Matrix.transpose_mul, Matrix.transpose_transpose,
-      ← Matrix.transpose_map, show Qᵀ = Q from hQ]
+      ← transpose_map, show Qᵀ = Q from hQ]
     exact (Matrix.mul_assoc _ _ _).symm
   have hnorm : x ⬝ᵥ (E *ᵥ x) = (m : ℚ) := by
     change x ⬝ᵥ ((Xᵀ * Q.map (Int.castRingHom ℚ) * X) *ᵥ x) = _
-    simp only [← Matrix.mulVec_mulVec, Matrix.dotProduct_transpose_mulVec, hx]
+    simp only [← mulVec_mulVec, dotProduct_transpose_mulVec, hx]
     rwa [dotProduct_comm]
   apply certify_integral_genus Q E x m he T rfl hnorm
   intro p hp
@@ -1149,7 +1108,7 @@ theorem integral_genus_from_local_isometries
   have hUz : (U : Matrix (Fin 3) (Fin 3) ℤ_[p]) *ᵥ z = y := by
     change (U : Matrix (Fin 3) (Fin 3) ℤ_[p]) *ᵥ (V *ᵥ y) = y
     have hpU : (U : Matrix (Fin 3) (Fin 3) ℤ_[p]) * V = 1 := U.val_inv
-    rw [Matrix.mulVec_mulVec, hpU, Matrix.one_mulVec]
+    rw [mulVec_mulVec, hpU, one_mulVec]
   have hzp : ∃ i, IsUnit (z i) := by
     apply some_unit_of_mulVec (U : Matrix (Fin 3) (Fin 3) ℤ_[p])
     simpa only [hUz] using hyp
@@ -1161,7 +1120,7 @@ theorem integral_genus_from_local_isometries
     have hcastQ' : (Q.map (Int.castRingHom ℤ_[p])).map PadicInt.Coe.ringHom =
         Q.map (Int.castRingHom ℚ_[p]) := rfl
     change (Xᵀ * Q.map (Int.castRingHom ℚ) * X).map (Rat.castHom ℚ_[p]) = _
-    simp only [Matrix.map_mul, Matrix.transpose_map, hcastQ, hcastQ']
+    simp only [Matrix.map_mul, transpose_map, hcastQ, hcastQ']
     change X.map (Rat.castHom ℚ_[p]) = (A p : Matrix _ _ _) * C at hU
     rw [hU, Matrix.transpose_mul]
     change (Cᵀ * (A p : Matrix _ _ _)ᵀ) * Q.map (Int.castRingHom ℚ_[p]) *
@@ -1180,18 +1139,15 @@ theorem integral_genus_from_local_isometries
       exact (RingHom.map_mulVec g _ z i).symm.trans (congrArg (fun v => g (v i)) hUz)
     have h3 : X.map f *ᵥ (g ∘ z) = f ∘ r := by
       change X.map f = (A p : Matrix _ _ _) * C at hU
-      rw [hU, ← Matrix.mulVec_mulVec, h2]
+      rw [hU, ← mulVec_mulVec, h2]
       exact hy
     have hi : Xinv.map f * X.map f = 1 := by
       rw [← Matrix.map_mul, show Xinv * X = 1 from T.inv_val]
       exact Matrix.map_one _ f.map_zero f.map_one
     have hz := congrArg (fun w => Xinv.map f *ᵥ w) (h1.trans h3.symm)
     change Xinv.map f *ᵥ (X.map f *ᵥ (f ∘ x)) = Xinv.map f *ᵥ (X.map f *ᵥ (g ∘ z)) at hz
-    simp only [Matrix.mulVec_mulVec, hi, Matrix.one_mulVec] at hz
+    simp only [mulVec_mulVec, hi, one_mulVec] at hz
     exact fun i => congrFun hz i
-
-
-
 
 theorem rational_vector_primitive_away_finitely_many {n : Type*} [Fintype n]
     (r : n → ℚ) (hn : ∃ i, r i ≠ 0) :
@@ -1233,15 +1189,15 @@ theorem exists_matrix_isometry_of_equal_value {n K : Type*} [Fintype n] [Decidab
     (hxy : x ⬝ᵥ (Q *ᵥ x) = y ⬝ᵥ (Q *ᵥ y)) (hn : x ⬝ᵥ (Q *ᵥ x) ≠ 0) :
     ∃ A : GeneralLinearGroup n K, (A : Matrix n n K) *ᵥ x = y ∧
       (A : Matrix n n K)ᵀ * Q * (A : Matrix n n K) = Q := by
-  let B := Matrix.toBilin' Q
+  let B := toBilin' Q
   have hsymm (u v : n → K) : B u v = B v u := by
-    change Matrix.toBilin' Q u v = Matrix.toBilin' Q v u
-    rw [Matrix.toBilin'_apply', Matrix.toBilin'_apply']
+    change toBilin' Q u v = toBilin' Q v u
+    rw [toBilin'_apply', toBilin'_apply']
     conv_lhs => rw [← show Qᵀ = Q from hQ]
-    rw [Matrix.dotProduct_transpose_mulVec, dotProduct_comm]
+    rw [dotProduct_transpose_mulVec, dotProduct_comm]
   obtain ⟨e, he, hiso⟩ := PrimitiveGenusReflection.exists_isometry_of_equal_nonzero_norm B
-    hsymm x y (by simpa only [B, Matrix.toBilin'_apply'] using hxy)
-    (by simpa only [B, Matrix.toBilin'_apply'] using hn)
+    hsymm x y (by simpa only [B, toBilin'_apply'] using hxy)
+    (by simpa only [B, toBilin'_apply'] using hn)
   let C := LinearMap.toMatrix' e.toLinearMap
   let D := LinearMap.toMatrix' e.symm.toLinearMap
   have hCD : C * D = 1 := by
@@ -1256,17 +1212,14 @@ theorem exists_matrix_isometry_of_equal_value {n K : Type*} [Fintype n] [Decidab
   have hC (v : n → K) : C *ᵥ v = e v := LinearMap.toMatrix'_mulVec e.toLinearMap v
   refine ⟨A, (hC x).trans he, ?_⟩
   change Cᵀ * Q * C = Q
-  apply Matrix.toBilin'.injective
+  apply toBilin'.injective
   apply LinearMap.ext
   intro u
   apply LinearMap.ext
   intro v
-  simp only [Matrix.toBilin'_apply', ← Matrix.mulVec_mulVec, Matrix.dotProduct_transpose_mulVec,
+  simp only [toBilin'_apply', ← mulVec_mulVec, dotProduct_transpose_mulVec,
     hC, dotProduct_comm (Q *ᵥ e v)]
-  simpa only [B, Matrix.toBilin'_apply'] using hiso u v
-
-
-
+  simpa only [B, toBilin'_apply'] using hiso u v
 
 theorem map_quadratic_value {n R S : Type*} [Fintype n] [CommRing R] [CommRing S]
     (f : R →+* S) (Q : Matrix n n R) (v : n → R) :
@@ -1296,7 +1249,7 @@ theorem integral_genus_from_rational_and_primitive_local
     by_contra h
     push Not at h
     have hz : r = 0 := funext h
-    rw [hz, Matrix.mulVec_zero, dotProduct_zero] at hr
+    rw [hz, mulVec_zero, dotProduct_zero] at hr
     exact hm (by exact_mod_cast hr.symm)
   obtain ⟨F, hF, hFr⟩ := rational_vector_primitive_away_finitely_many r hnonzero
   have hchoice (p : ℕ) [Fact p.Prime] :
@@ -1324,16 +1277,16 @@ theorem integral_genus_from_rational_and_primitive_local
         exact hv
       have hsym : Qp.IsSymm := by
         change (Q.map (Int.castRingHom ℚ_[p]))ᵀ = Q.map (Int.castRingHom ℚ_[p])
-        rw [← Matrix.transpose_map, show Qᵀ = Q from hQ]
+        rw [← transpose_map, show Qᵀ = Q from hQ]
       obtain ⟨A, hA, hAQ⟩ := exists_matrix_isometry_of_equal_value Qp hsym yp rp (hy'.trans hr'.symm)
         (by rw [hy']; exact_mod_cast hm)
       exact ⟨A, fun h => (h hp).elim, hAQ, y, hA, hu⟩
     · obtain ⟨y, hy, hu⟩ := hFr p hp
       refine ⟨1, fun _ => rfl, ?_, y, ?_, hu⟩
       · change (1 : Matrix (Fin 3) (Fin 3) ℚ_[p])ᵀ * _ * 1 = _
-        rw [Matrix.transpose_one, one_mul, mul_one]
+        rw [transpose_one, one_mul, mul_one]
       · change (1 : Matrix (Fin 3) (Fin 3) ℚ_[p]) *ᵥ (fun i => (y i : ℚ_[p])) = _
-        rw [Matrix.one_mulVec]
+        rw [one_mulVec]
         exact funext hy
   choose a ha using fun p : {p : ℕ // p.Prime} => @hchoice p.val ⟨p.property⟩
   let A (p : ℕ) [hp : Fact p.Prime] : GeneralLinearGroup (Fin 3) ℚ_[p] := a ⟨p, hp.out⟩
@@ -1344,7 +1297,6 @@ theorem integral_genus_from_rational_and_primitive_local
     exact (ha ⟨p, hp.out⟩).2.1
   · intro p hp
     exact (ha ⟨p, hp.out⟩).2.2
-
 
 end PrimitiveGenusAssembly
 
@@ -1369,65 +1321,18 @@ theorem primitive_mulVec (T : Matrix.GeneralLinearGroup (Fin 3) ℤ) (v : Fin 3 
   let U := ((T⁻¹ : Matrix.GeneralLinearGroup (Fin 3) ℤ) : Matrix (Fin 3) (Fin 3) ℤ)
   have hInv : U *ᵥ w = v := by
     change U *ᵥ ((T : Matrix (Fin 3) (Fin 3) ℤ) *ᵥ v) = v
-    rw [Matrix.mulVec_mulVec]
+    rw [mulVec_mulVec]
     have hProd : U * (T : Matrix (Fin 3) (Fin 3) ℤ) = 1 := T.inv_val
     simp [hProd]
   have hback (i : Fin 3) : (d : ℤ) ∣ v i := by
     rw [← hInv]
-    simp only [Matrix.mulVec, dotProduct]
+    simp only [mulVec, dotProduct]
     exact Finset.dvd_sum fun j _ => dvd_mul_of_dvd_right (hdiv j) _
   have hfinal := Int.dvd_gcd (hback 0) (Int.dvd_coe_gcd (hback 1) (hback 2))
   rw [hv] at hfinal
   exact Nat.dvd_one.mp hfinal
 
 local instance : Fact (Nat.Prime 5) := ⟨by decide⟩
-
-private theorem finite_nonisotropic : ∀ x y : ZMod 5,
-    3 * x ^ 2 + y ^ 2 = 0 → x = 0 ∧ y = 0 := by decide
-
-theorem no_primitive_zero_at_five (a b c : ℤ_[5])
-    (h : 15 * a ^ 2 + 5 * b ^ 2 + 3 * c ^ 2 = 0) :
-    ¬ (IsUnit a ∨ IsUnit b ∨ IsUnit c) := by
-  let red := PadicInt.toZMod (p := 5)
-  have hzero (z : ℤ_[5]) : red z = 0 ↔ (5 : ℤ_[5]) ∣ z := by
-    rw [← RingHom.mem_ker, PadicInt.ker_toZMod, PadicInt.maximalIdeal_eq_span_p,
-      Ideal.mem_span_singleton]
-    norm_num
-  have hc : red c = 0 := by
-    have hz := congrArg red h
-    have hc3 : 3 * red c ^ 2 = 0 := by
-      simpa [map_ofNat, show (15 : ZMod 5) = 0 by decide, show (5 : ZMod 5) = 0 by decide] using hz
-    rcases mul_eq_zero.mp hc3 with hbad | hsq
-    · exact ((by decide : (3 : ZMod 5) ≠ 0) hbad).elim
-    · rw [pow_two] at hsq
-      exact (mul_eq_zero.mp hsq).elim id id
-  obtain ⟨d, hd⟩ := (hzero c).mp hc
-  have h5 : (5 : ℤ_[5]) ≠ 0 := by exact_mod_cast (by decide : (5 : ℕ) ≠ 0)
-  have hdiv : 3 * a ^ 2 + b ^ 2 + 15 * d ^ 2 = 0 := by
-    apply (mul_eq_zero.mp ?_).resolve_left h5
-    rw [hd] at h
-    linear_combination h
-  have hab : 3 * red a ^ 2 + red b ^ 2 = 0 := by
-    simpa [map_ofNat, show (15 : ZMod 5) = 0 by decide] using congrArg red hdiv
-  obtain ⟨ha,hb⟩ := finite_nonisotropic _ _ hab
-  have nonunit (z : ℤ_[5]) (hz : red z = 0) (hu : IsUnit z) : False := by
-    have hred := hu.map red
-    rw [hz] at hred
-    exact not_isUnit_zero hred
-  exact fun hu => hu.elim (nonunit a ha) (fun hw => hw.elim (nonunit b hb) (nonunit c hc))
-
-theorem positive_of_primitive_local {m : ℤ}
-    (hreal : ∃ a b c : ℝ, 15 * a ^ 2 + 5 * b ^ 2 + 3 * c ^ 2 = (m : ℝ))
-    (hfive : ∃ a b c : ℤ_[5], 15 * a ^ 2 + 5 * b ^ 2 + 3 * c ^ 2 = (m : ℤ_[5]) ∧
-      (IsUnit a ∨ IsUnit b ∨ IsUnit c)) : 0 < m := by
-  obtain ⟨a,b,c,he⟩ := hreal
-  have hreal' : (0 : ℝ) ≤ m := by rw [← he]; positivity
-  have hnonneg : 0 ≤ m := by exact_mod_cast hreal'
-  obtain ⟨i,j,k,hijk,hu⟩ := hfive
-  refine lt_of_le_of_ne hnonneg ?_
-  intro hm
-  rw [← hm, Int.cast_zero] at hijk
-  exact no_primitive_zero_at_five i j k hijk hu
 
 def baseGram : Matrix (Fin 3) (Fin 3) ℤ := !![15, 0, 0; 0, 5, 0; 0, 0, 3]
 
@@ -1442,13 +1347,13 @@ def InGenus (M : Matrix (Fin 3) (Fin 3) ℤ) : Prop :=
 
 theorem genus_det {M : Matrix (Fin 3) (Fin 3) ℤ} (hM : InGenus M) : M.det = 225 := by
   have hbase : baseGram.det = 225 := by
-    rw [Matrix.det_fin_three]
+    rw [det_fin_three]
     change (15 : ℤ) * 5 * 3 - 15 * 0 * 0 - 0 * 0 * 3 + 0 * 0 * 0 + 0 * 0 * 0 - 0 * 5 * 0 = 225
     norm_num
   obtain ⟨-, ⟨T, hT⟩, hlocal⟩ := hM
-  have hr := congrArg Matrix.det hT
-  simp only [Int.coe_castRingHom, ← Int.cast_det, Matrix.det_mul, Matrix.det_transpose, hbase] at hr
-  have hTne : ((T : Matrix (Fin 3) (Fin 3) ℝ).det) ≠ 0 := (Matrix.isUnits_det_units T).ne_zero
+  have hr := congrArg det hT
+  simp only [Int.coe_castRingHom, ← Int.cast_det, det_mul, det_transpose, hbase] at hr
+  have hTne : ((T : Matrix (Fin 3) (Fin 3) ℝ).det) ≠ 0 := (isUnits_det_units T).ne_zero
   have hpos : 0 < M.det := by
     have hp : 0 < (M.det : ℝ) := by
       rw [hr]
@@ -1463,10 +1368,10 @@ theorem genus_det {M : Matrix (Fin 3) (Fin 3) ℤ} (hM : InGenus M) : M.det = 22
   have hpow (p k : ℕ) (hp : p.Prime) : p ^ k ∣ n ↔ p ^ k ∣ 225 := by
     let : Fact p.Prime := ⟨hp⟩
     obtain ⟨U,hU⟩ := hlocal p
-    have hu := congrArg Matrix.det hU
-    simp only [Int.coe_castRingHom, ← Int.cast_det, Matrix.det_mul, Matrix.det_transpose, hbase] at hu
+    have hu := congrArg det hU
+    simp only [Int.coe_castRingHom, ← Int.cast_det, det_mul, det_transpose, hbase] at hu
     have hu₁ : ‖(U : Matrix (Fin 3) (Fin 3) ℤ_[p]).det‖ = 1 :=
-      PadicInt.isUnit_iff.mp (Matrix.isUnits_det_units U)
+      PadicInt.isUnit_iff.mp (isUnits_det_units U)
     have hnorm : ‖(M.det : ℤ_[p])‖ = ‖((225 : ℤ) : ℤ_[p])‖ := by
       rw [hu, norm_mul, norm_mul, hu₁, one_mul, mul_one]
     have hInt : (((p ^ k : ℕ) : ℤ) ∣ M.det) ↔ (((p ^ k : ℕ) : ℤ) ∣ (225 : ℤ)) := by
@@ -1486,42 +1391,7 @@ theorem genus_det {M : Matrix (Fin 3) (Fin 3) ℤ} (hM : InGenus M) : M.det = 22
     · simp [Nat.factorization_eq_zero_of_not_prime _ hp]
   omega
 
-def PrimitiveGenusRepresentation : Prop :=
-  ∀ m : ℤ, 0 < m →
-    (∃ a b c : ℝ, 15 * a ^ 2 + 5 * b ^ 2 + 3 * c ^ 2 = (m : ℝ)) →
-    (∀ (p : ℕ) [Fact p.Prime], ∃ a b c : ℤ_[p],
-      15 * a ^ 2 + 5 * b ^ 2 + 3 * c ^ 2 = (m : ℤ_[p]) ∧
-        (IsUnit a ∨ IsUnit b ∨ IsUnit c)) →
-    ∃ (M : Matrix (Fin 3) (Fin 3) ℤ) (v : Fin 3 → ℤ), InGenus M ∧
-      v ⬝ᵥ (M *ᵥ v) = m ∧ Int.gcd (v 0) (Int.gcd (v 1) (v 2)) = 1
-
-def GenusClassification : Prop :=
-  ∀ M, InGenus M →
-    (∃ T : Matrix.GeneralLinearGroup (Fin 3) ℤ, ∀ v : Fin 3 → ℤ,
-      let w := (T : Matrix (Fin 3) (Fin 3) ℤ) *ᵥ v
-      v ⬝ᵥ (M *ᵥ v) = 15 * (w 0) ^ 2 + 5 * (w 1) ^ 2 + 3 * (w 2) ^ 2) ∨
-    (∃ T : Matrix.GeneralLinearGroup (Fin 3) ℤ, ∀ v : Fin 3 → ℤ,
-      let w := (T : Matrix (Fin 3) (Fin 3) ℤ) *ᵥ v
-      v ⬝ᵥ (M *ᵥ v) = 2 * (w 0) ^ 2 - 2 * w 0 * w 1 + 8 * (w 1) ^ 2 + 15 * (w 2) ^ 2)
-
-theorem primitive_genus_reduction : PrimitiveGenusRepresentation → GenusClassification →
-    ∀ m : ℤ,
-      (∃ a b c : ℝ, 15 * a ^ 2 + 5 * b ^ 2 + 3 * c ^ 2 = (m : ℝ)) →
-      (∀ (p : ℕ) [Fact p.Prime], ∃ a b c : ℤ_[p],
-        15 * a ^ 2 + 5 * b ^ 2 + 3 * c ^ 2 = (m : ℤ_[p]) ∧
-          (IsUnit a ∨ IsUnit b ∨ IsUnit c)) →
-      (∃ u v w : ℤ, 15 * u ^ 2 + 5 * v ^ 2 + 3 * w ^ 2 = m ∧
-        Int.gcd u (Int.gcd v w) = 1) ∨
-      (∃ x y z : ℤ, 2 * x ^ 2 - 2 * x * y + 8 * y ^ 2 + 15 * z ^ 2 = m ∧
-        Int.gcd x (Int.gcd y z) = 1) := by
-  intro localGlobal classify m hreal hlocal
-  obtain ⟨M,v,hM,hm,hv⟩ := localGlobal m (positive_of_primitive_local hreal (hlocal 5)) hreal hlocal
-  rcases classify M hM with ⟨T, hT⟩ | ⟨T, hT⟩
-  · exact Or.inl ⟨_,_,_,(hT v).symm.trans hm,primitive_mulVec T v hv⟩
-  · exact Or.inr ⟨_,_,_,(hT v).symm.trans hm,primitive_mulVec T v hv⟩
-
 end A287616GenusTransport
-
 
 /-! Classification of the determinant-225 ternary genus. -/
 
@@ -1553,7 +1423,7 @@ def nonnegativeForm (A : Gram) : Prop := ∀ v : Fin 3 → ℤ, 0 ≤ v ⬝ᵥ (
 
 theorem eval_change (A : Gram) (T : IntegralBasis) (v : Fin 3 → ℤ) :
     v ⬝ᵥ (changeBasis A T *ᵥ v) = ((T : Gram) *ᵥ v) ⬝ᵥ (A *ᵥ ((T : Gram) *ᵥ v)) := by
-  rw [changeBasis, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.dotProduct_transpose_mulVec,
+  rw [changeBasis, ← mulVec_mulVec, ← mulVec_mulVec, dotProduct_transpose_mulVec,
     dotProduct_comm]
 
 theorem exists_trace_minimizer (A : Gram) (hA : nonnegativeForm A) :
@@ -1564,7 +1434,7 @@ theorem exists_trace_minimizer (A : Gram) (hA : nonnegativeForm A) :
     intro i _
     have h := hA ((T : Gram) *ᵥ (Pi.single i 1))
     rw [← eval_change A T] at h
-    simpa [Pi.single, Function.update, Matrix.mulVec, dotProduct] using h
+    simpa [Pi.single, Function.update, mulVec, dotProduct] using h
   have hex : ∃ n : ℕ, ∃ T : IntegralBasis, ((changeBasis A T).trace).toNat = n := ⟨_,1,rfl⟩
   obtain ⟨S,hS⟩ := Nat.find_spec hex
   refine ⟨S, fun T => ?_⟩
@@ -1575,26 +1445,26 @@ theorem exists_trace_minimizer (A : Gram) (hA : nonnegativeForm A) :
   omega
 
 private noncomputable def transvectionUnit {i j : Fin 3} (h : i ≠ j) (s : ℤ) : IntegralBasis :=
-  Matrix.GeneralLinearGroup.mk'' (Matrix.transvection i j s) (by rw [det_transvection_of_ne i j h]; exact isUnit_one)
+  Matrix.GeneralLinearGroup.mk'' (transvection i j s) (by rw [det_transvection_of_ne i j h]; exact isUnit_one)
 
 private theorem trace_transvection {i j : Fin 3} (h : i ≠ j) (A : Gram) (s : ℤ) :
     (changeBasis A (transvectionUnit h s)).trace = A.trace + s*A i j + s*A j i + s*s*A i i := by
-  have ht : (Matrix.transvection i j s)ᵀ = Matrix.transvection j i s := by
+  have ht : (transvection i j s)ᵀ = transvection j i s := by
     ext a b
-    simp [Matrix.transvection, Matrix.single, Matrix.one_apply, eq_comm, and_comm]
+    simp [transvection, single, Matrix.one_apply, eq_comm, and_comm]
   let B := changeBasis A (transvectionUnit h s)
-  have hB : B = Matrix.transvection j i s * (A * Matrix.transvection i j s) := by
-    change (Matrix.transvection i j s)ᵀ * A * Matrix.transvection i j s = _
+  have hB : B = transvection j i s * (A * transvection i j s) := by
+    change (transvection i j s)ᵀ * A * transvection i j s = _
     rw [ht, Matrix.mul_assoc]
   have hj : B j j = A j j + s*A i j + s*A j i + s*s*A i i := by
-    rw [hB, Matrix.transvection_mul_apply_same, Matrix.mul_transvection_apply_same,
-      Matrix.mul_transvection_apply_same]
+    rw [hB, transvection_mul_apply_same, mul_transvection_apply_same,
+      mul_transvection_apply_same]
     ring
   have ho (k : Fin 3) (hk : k ≠ j) : B k k = A k k := by
-    rw [hB, Matrix.transvection_mul_apply_of_ne _ _ _ _ hk, Matrix.mul_transvection_apply_of_ne _ _ _ _ hk]
+    rw [hB, transvection_mul_apply_of_ne _ _ _ _ hk, mul_transvection_apply_of_ne _ _ _ _ hk]
   change B.trace = _
   have hs : B.trace - A.trace = B j j - A j j := by
-    simp only [Matrix.trace, Matrix.diag_apply, ← sum_sub_distrib]
+    simp only [trace, diag_apply, ← sum_sub_distrib]
     exact sum_eq_single j (fun k _ hk => by simp [ho k hk]) (by simp)
   omega
 
@@ -1610,11 +1480,11 @@ theorem trace_minimal_off_diagonal {A : Gram} (hs : A.IsSymm)
   constructor <;> linarith
 
 private theorem change_transvection {i j : Fin 3} (h : i ≠ j) (A : Gram) (s : ℤ) :
-    changeBasis A (transvectionUnit h s) = Matrix.transvection j i s * (A * Matrix.transvection i j s) := by
-  have ht : (Matrix.transvection i j s)ᵀ = Matrix.transvection j i s := by
+    changeBasis A (transvectionUnit h s) = transvection j i s * (A * transvection i j s) := by
+  have ht : (transvection i j s)ᵀ = transvection j i s := by
     ext a b
-    simp [Matrix.transvection, Matrix.single, Matrix.one_apply, eq_comm, and_comm]
-  change (Matrix.transvection i j s)ᵀ * A * Matrix.transvection i j s = _
+    simp [transvection, single, Matrix.one_apply, eq_comm, and_comm]
+  change (transvection i j s)ᵀ * A * transvection i j s = _
   rw [ht, Matrix.mul_assoc]
 
 theorem trace_minimal_triple {A : Gram} (hs : A.IsSymm)
@@ -1623,21 +1493,21 @@ theorem trace_minimal_triple {A : Gram} (hs : A.IsSymm)
   let S := transvectionUnit (show (0 : Fin 3) ≠ 2 by decide) 1
   let T := transvectionUnit (show (1 : Fin 3) ≠ 2 by decide) 1
   let B := changeBasis A S
-  have hB : B = Matrix.transvection 2 0 1 * (A * Matrix.transvection 0 2 1) :=
+  have hB : B = transvection 2 0 1 * (A * transvection 0 2 1) :=
     change_transvection _ A 1
   have hS : B.trace = A.trace + A 0 2 + A 2 0 + A 0 0 := by
     simpa only [one_mul] using trace_transvection (show (0 : Fin 3) ≠ 2 by decide) A 1
   have hT : (changeBasis B T).trace = B.trace + B 1 2 + B 2 1 + B 1 1 := by
     simpa only [one_mul] using trace_transvection (show (1 : Fin 3) ≠ 2 by decide) B 1
   have h11 : B 1 1 = A 1 1 := by
-    rw [hB, Matrix.transvection_mul_apply_of_ne _ _ _ _ (by decide : (1 : Fin 3) ≠ 2),
-      Matrix.mul_transvection_apply_of_ne _ _ _ _ (by decide : (1 : Fin 3) ≠ 2)]
+    rw [hB, transvection_mul_apply_of_ne _ _ _ _ (by decide : (1 : Fin 3) ≠ 2),
+      mul_transvection_apply_of_ne _ _ _ _ (by decide : (1 : Fin 3) ≠ 2)]
   have h12 : B 1 2 = A 1 2 + A 1 0 := by
-    rw [hB, Matrix.transvection_mul_apply_of_ne _ _ _ _ (by decide : (1 : Fin 3) ≠ 2),
-      Matrix.mul_transvection_apply_same, one_mul]
+    rw [hB, transvection_mul_apply_of_ne _ _ _ _ (by decide : (1 : Fin 3) ≠ 2),
+      mul_transvection_apply_same, one_mul]
   have h21 : B 2 1 = A 2 1 + A 0 1 := by
-    rw [hB, Matrix.transvection_mul_apply_same]
-    simp only [Matrix.mul_transvection_apply_of_ne _ _ _ _ (by decide : (1 : Fin 3) ≠ 2), one_mul]
+    rw [hB, transvection_mul_apply_same]
+    simp only [mul_transvection_apply_of_ne _ _ _ _ (by decide : (1 : Fin 3) ≠ 2), one_mul]
   have H := hmin (S*T)
   rw [← change_mul, show changeBasis A S = B from rfl, hT, hS, h11, h12, h21] at H
   have h10 : A 1 0 = A 0 1 := congrFun (congrFun hs.eq 0) 1
@@ -1649,13 +1519,13 @@ theorem trace_minimal_triple {A : Gram} (hs : A.IsSymm)
 def relabel (σ : Equiv.Perm (Fin 3)) : IntegralBasis where
   val := (σ⁻¹).permMatrix ℤ
   inv := σ.permMatrix ℤ
-  val_inv := by rw [← Matrix.permMatrix_mul, mul_inv_cancel, Matrix.permMatrix_one]
-  inv_val := by rw [← Matrix.permMatrix_mul, inv_mul_cancel, Matrix.permMatrix_one]
+  val_inv := by rw [← permMatrix_mul, mul_inv_cancel, permMatrix_one]
+  inv_val := by rw [← permMatrix_mul, inv_mul_cancel, permMatrix_one]
 
 theorem relabel_entries (A : Gram) (σ : Equiv.Perm (Fin 3)) :
     changeBasis A (relabel σ) = A.submatrix σ σ := by
   change ((σ⁻¹).permMatrix ℤ)ᵀ * A * (σ⁻¹).permMatrix ℤ = _
-  rw [Matrix.transpose_permMatrix, inv_inv]
+  rw [transpose_permMatrix, inv_inv]
   change σ.toPEquiv.toMatrix * A * (σ⁻¹).toPEquiv.toMatrix = _
   rw [PEquiv.toMatrix_toPEquiv_mul, PEquiv.mul_toMatrix_toPEquiv]
   rfl
@@ -1680,15 +1550,15 @@ private theorem sort_three (u : Fin 3 → ℤ) :
         simpa [Equiv.swap_apply_def] using And.intro (le_of_not_ge h12) (le_of_not_ge h01)
 
 private def signs (s : Fin 3 → ℤ) (hs : ∀ i, s i * s i = 1) : IntegralBasis where
-  val := Matrix.diagonal s
-  inv := Matrix.diagonal s
-  val_inv := by rw [Matrix.diagonal_mul_diagonal]; simp [hs]
-  inv_val := by rw [Matrix.diagonal_mul_diagonal]; simp [hs]
+  val := diagonal s
+  inv := diagonal s
+  val_inv := by rw [diagonal_mul_diagonal]; simp [hs]
+  inv_val := by rw [diagonal_mul_diagonal]; simp [hs]
 
 private theorem signs_entries (A : Gram) (s : Fin 3 → ℤ) (hs : ∀ i, s i * s i = 1) (i j : Fin 3) :
     changeBasis A (signs s hs) i j = s i * A i j * s j := by
-  change ((Matrix.diagonal s)ᵀ * A * Matrix.diagonal s) i j = _
-  rw [Matrix.diagonal_transpose, Matrix.mul_diagonal, Matrix.diagonal_mul]
+  change ((diagonal s)ᵀ * A * diagonal s) i j = _
+  rw [diagonal_transpose, mul_diagonal, diagonal_mul]
 
 theorem change_symm {A : Gram} (hA : A.IsSymm) (T : IntegralBasis) : (changeBasis A T).IsSymm := by
   change (changeBasis A T)ᵀ = changeBasis A T
@@ -1714,7 +1584,7 @@ theorem reduction_basis (A : Gram) (hA : nonnegativeForm A) :
   have hD : ∀ i j, D i j = s i * C i j * s j := signs_entries C s hs
   have hd (i : Fin 3) : D i i = C i i := by rw [hD]; linear_combination C i i * hs i
   have hDtrace : D.trace = C.trace := by
-    simp only [Matrix.trace, Matrix.diag_apply, hd]
+    simp only [trace, diag_apply, hd]
   have hsign (i : Fin 3) (hi : i ≠ 0) : D 0 i ≤ 0 := by
     rw [hD]
     simp only [s, if_pos rfl, one_mul, if_neg hi]
@@ -1823,8 +1693,6 @@ instance (a b c d e f : ℤ) : Decidable (isRepresentative a b c d e f) := by
   unfold isRepresentative
   infer_instance
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 6000 in
 private theorem finite_certificate :
     ∀ (aa : Fin 11) (bb : Fin ((1125 / aa.val).sqrt + 1)) (dd : Fin (bb.val + 1))
       (ee ff : Fin (aa.val / 2 + 1)),
@@ -1917,9 +1785,9 @@ private theorem gram_value {m : ℕ} (a b c d e f : ℤ) (x y z : ℕ) :
     let v : Fin 3 → ZMod m := ![(x : ZMod m), (y : ZMod m), (z : ZMod m)]
     v ⬝ᵥ ((gram a b c d e f).map (Int.castRingHom (ZMod m)) *ᵥ v) =
       (value a b c d e f (x : ℤ) y z : ZMod m) := by
-  dsimp only [Matrix.mulVec, dotProduct]
+  dsimp only [mulVec, dotProduct]
   rw [Fin.sum_univ_three]
-  simp only [Fin.sum_univ_three, Matrix.map_apply, Int.coe_castRingHom]
+  simp only [Fin.sum_univ_three, map_apply, Int.coe_castRingHom]
   change (x : ZMod m) * ((a : ZMod m) * x + (-f : ℤ) * y + (-e : ℤ) * z) +
     (y : ZMod m) * (((-f : ℤ) : ZMod m) * x + (b : ZMod m) * y + (-d : ℤ) * z) +
     (z : ZMod m) * (((-e : ℤ) : ZMod m) * x + ((-d : ℤ) : ZMod m) * y + (c : ZMod m) * z) = _
@@ -1936,7 +1804,7 @@ theorem residue_count_as_gram {m : ℕ} [NeZero m] {r : ℤ} (hr : 0 ≤ r) (hrm
   rw [← Fintype.card_coe]
   apply Fintype.card_congr (E.subtypeEquiv ?_)
   intro x
-  simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+  simp only [mem_filter, mem_univ, true_and]
   change _ ↔ ![(x.1.val : ZMod m), (x.2.1.val : ZMod m), (x.2.2.val : ZMod m)] ⬝ᵥ
       ((gram a b c d e f).map (Int.castRingHom (ZMod m)) *ᵥ
         ![(x.1.val : ZMod m), (x.2.1.val : ZMod m), (x.2.2.val : ZMod m)]) = (r : ZMod m)
@@ -1950,12 +1818,12 @@ private def matrixEquiv {R : Type*} [CommRing R] (T : Matrix.GeneralLinearGroup 
     dsimp only
     have hT : ((T⁻¹ : Matrix.GeneralLinearGroup (Fin 3) R) : Matrix (Fin 3) (Fin 3) R) *
         (T : Matrix (Fin 3) (Fin 3) R) = 1 := T.inv_val
-    rw [Matrix.mulVec_mulVec, hT, one_mulVec]
+    rw [mulVec_mulVec, hT, one_mulVec]
   right_inv v := by
     dsimp only
     have hT : (T : Matrix (Fin 3) (Fin 3) R) *
         ((T⁻¹ : Matrix.GeneralLinearGroup (Fin 3) R) : Matrix (Fin 3) (Fin 3) R) = 1 := T.val_inv
-    rw [Matrix.mulVec_mulVec, hT, one_mulVec]
+    rw [mulVec_mulVec, hT, one_mulVec]
 
 theorem card_of_gram_congruence {m : ℕ} [NeZero m] (r : ZMod m)
     (A B : Matrix (Fin 3) (Fin 3) (ZMod m)) (T : Matrix.GeneralLinearGroup (Fin 3) (ZMod m))
@@ -1965,7 +1833,7 @@ theorem card_of_gram_congruence {m : ℕ} [NeZero m] (r : ZMod m)
   apply Fintype.card_congr ((matrixEquiv T).subtypeEquiv ?_)
   intro v
   change v ⬝ᵥ (A *ᵥ v) = r ↔ ((T : Matrix _ _ _) *ᵥ v) ⬝ᵥ (B *ᵥ ((T : Matrix _ _ _) *ᵥ v)) = r
-  rw [h, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.dotProduct_transpose_mulVec, dotProduct_comm]
+  rw [h, ← mulVec_mulVec, ← mulVec_mulVec, dotProduct_transpose_mulVec, dotProduct_comm]
 
 private theorem descend_congruence {R S : Type*} [CommRing R] [CommRing S] (φ : R →+* S)
     {A B : Matrix (Fin 3) (Fin 3) ℤ} (T : Matrix.GeneralLinearGroup (Fin 3) R)
@@ -1977,10 +1845,10 @@ private theorem descend_congruence {R S : Type*} [CommRing R] [CommRing S] (φ :
   rw [map_mul, map_mul] at h'
   have hA : φ.mapMatrix (A.map (Int.castRingHom R)) = A.map (Int.castRingHom S) := by
     ext i j
-    simp [RingHom.mapMatrix_apply, Matrix.map_apply]
+    simp [RingHom.mapMatrix_apply, map_apply]
   have hB : φ.mapMatrix (B.map (Int.castRingHom R)) = B.map (Int.castRingHom S) := by
     ext i j
-    simp [RingHom.mapMatrix_apply, Matrix.map_apply]
+    simp [RingHom.mapMatrix_apply, map_apply]
   rw [hA, hB] at h'
   exact h'
 
@@ -2008,7 +1876,7 @@ theorem classify_reduced_padic {a b c d e f : ℤ} (ha : 0 < a) (hab : a ≤ b) 
   refine classify_reduced ha hab hbc hprod hd he0 he hf0 hf ?_
     ((hc3 0 (by norm_num) (by norm_num)).trans (by decide))
     ((hc3 1 (by norm_num) (by norm_num)).trans (by decide)) (hc4.trans (by decide))
-  rw [Matrix.det_fin_three] at hdet
+  rw [det_fin_three] at hdet
   change a*b*c - a*(-d)*(-d) - (-f)*(-f)*c + (-f)*(-d)*(-e) + (-e)*(-f)*(-d) - (-e)*b*(-e) = 225 at hdet
   linear_combination hdet
 
@@ -2025,7 +1893,7 @@ open A287616GenusCertificate (gram)
 private theorem gram_eval {R : Type*} [CommRing R] (a b c d e f : ℤ) (v : Fin 3 → R) :
     v ⬝ᵥ ((gram a b c d e f).map (Int.castRingHom R) *ᵥ v) =
       a*(v 0)^2 + b*(v 1)^2 + c*(v 2)^2 - 2*d*v 1*v 2 - 2*e*v 0*v 2 - 2*f*v 0*v 1 := by
-  simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_three, Matrix.map_apply, Int.coe_castRingHom]
+  simp only [mulVec, dotProduct, Fin.sum_univ_three, map_apply, Int.coe_castRingHom]
   change v 0 * ((a : R) * v 0 + (-f : ℤ) * v 1 + (-e : ℤ) * v 2) +
     v 1 * (((-f : ℤ) : R) * v 0 + (b : R) * v 1 + (-d : ℤ) * v 2) +
     v 2 * (((-e : ℤ) : R) * v 0 + ((-d : ℤ) : R) * v 1 + (c : R) * v 2) = _
@@ -2035,15 +1903,15 @@ private theorem gram_eval {R : Type*} [CommRing R] (a b c d e f : ℤ) (v : Fin 
 private theorem cast_eval (M : Gram) (v : Fin 3 → ℤ) :
     ((v ⬝ᵥ (M *ᵥ v) : ℤ) : ℝ) =
       (fun i => (v i : ℝ)) ⬝ᵥ (M.map (Int.castRingHom ℝ) *ᵥ fun i => (v i : ℝ)) := by
-  simp only [Matrix.mulVec, dotProduct, Int.cast_sum, Int.cast_mul, Matrix.map_apply, Int.coe_castRingHom]
+  simp only [mulVec, dotProduct, Int.cast_sum, Int.cast_mul, map_apply, Int.coe_castRingHom]
 
 private theorem positive_eval {M : Gram} (T : Matrix.GeneralLinearGroup (Fin 3) ℝ)
     (hM : M.map (Int.castRingHom ℝ) = (T : Matrix _ _ _)ᵀ *
       (gram 15 5 3 0 0 0).map (Int.castRingHom ℝ) * (T : Matrix _ _ _))
     (v : Fin 3 → ℤ) (hv : v ≠ 0) : 0 < v ⬝ᵥ (M *ᵥ v) := by
   have h' : 0 < ((v ⬝ᵥ (M *ᵥ v) : ℤ) : ℝ) := by
-    rw [cast_eval, hM, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
-      Matrix.dotProduct_transpose_mulVec, dotProduct_comm, gram_eval]
+    rw [cast_eval, hM, ← mulVec_mulVec, ← mulVec_mulVec,
+      dotProduct_transpose_mulVec, dotProduct_comm, gram_eval]
     let w := (T : Matrix (Fin 3) (Fin 3) ℝ) *ᵥ fun i => (v i : ℝ)
     have hw : w ≠ 0 := by
       intro h
@@ -2051,7 +1919,7 @@ private theorem positive_eval {M : Gram} (T : Matrix.GeneralLinearGroup (Fin 3) 
       dsimp only [w] at he
       have hmul : ((T⁻¹ : Matrix.GeneralLinearGroup (Fin 3) ℝ) : Matrix (Fin 3) (Fin 3) ℝ) *
           (T : Matrix (Fin 3) (Fin 3) ℝ) = 1 := T.inv_val
-      rw [Matrix.mulVec_mulVec, hmul, Matrix.one_mulVec, Matrix.mulVec_zero] at he
+      rw [mulVec_mulVec, hmul, one_mulVec, mulVec_zero] at he
       apply hv
       funext i
       have hi := congrFun he i
@@ -2085,7 +1953,7 @@ private theorem basis_congruence {R : Type*} [CommRing R] {M : Gram} (T : Integr
 private theorem eval_gram_int (a b c d e f : ℤ) (v : Fin 3 → ℤ) :
     v ⬝ᵥ (gram a b c d e f *ᵥ v) =
       a*(v 0)^2 + b*(v 1)^2 + c*(v 2)^2 - 2*d*v 1*v 2 - 2*e*v 0*v 2 - 2*f*v 0*v 1 := by
-  simpa [Matrix.map_id] using (gram_eval (R := ℤ) a b c d e f v)
+  simpa [map_id] using (gram_eval (R := ℤ) a b c d e f v)
 
 theorem classify (M : Gram) (hSymm : M.IsSymm) (hDet : M.det = 225)
     (hReal : ∃ T : Matrix.GeneralLinearGroup (Fin 3) ℝ,
@@ -2115,7 +1983,7 @@ theorem classify (M : Gram) (hSymm : M.IsSymm) (hDet : M.det = 225)
       simp at this
     have hp := positive_eval (R * Matrix.GeneralLinearGroup.map (Int.castRingHom ℝ) S)
       (basis_congruence S R hR) _ hv
-    simpa [dotProduct, Matrix.mulVec, Pi.single, Function.update] using hp
+    simpa [dotProduct, mulVec, Pi.single, Function.update] using hp
   let a := N 0 0
   let b := N 1 1
   let c := N 2 2
@@ -2130,12 +1998,12 @@ theorem classify (M : Gram) (hSymm : M.IsSymm) (hDet : M.det = 225)
     fin_cases i <;> fin_cases j <;>
       first | rfl | change _ = -(-_) <;> rw [neg_neg] <;> first | rfl | assumption
   have hDetS : (S : Gram).det * (S : Gram).det = 1 := by
-    rcases Int.isUnit_iff.mp (Matrix.isUnits_det_units S) with h | h <;> simp [h]
+    rcases Int.isUnit_iff.mp (isUnits_det_units S) with h | h <;> simp [h]
   have hDetN : N.det = 225 := by
-    simp only [N, changeBasis, Matrix.det_mul, Matrix.det_transpose, hDet]
+    simp only [N, changeBasis, det_mul, det_transpose, hDet]
     rw [mul_comm ((S : Gram).det) 225, mul_assoc, hDetS, mul_one]
   have hpoly : a*b*c - a*d*d - b*e*e - c*f*f - 2*d*e*f = 225 := by
-    rw [hN, Matrix.det_fin_three] at hDetN
+    rw [hN, det_fin_three] at hDetN
     change a*b*c - a*(-d)*(-d) - (-f)*(-f)*c + (-f)*(-d)*(-e) + (-e)*(-f)*(-d) - (-e)*b*(-e) = 225 at hDetN
     linear_combination hDetN
   have hd : 2*|d| ≤ b := by
@@ -2206,14 +2074,13 @@ theorem classify (M : Gram) (hSymm : M.IsSymm) (hDet : M.det = 225)
 
 end A287616ClassifyGenus
 
-
 open Matrix
 
 private theorem diagonal_progression_value {K : Type*} [CommRing K] (a b c : K) :
     (![a, b, c] : Fin 3 → K) ⬝ᵥ
       (A287616GenusTransport.baseGram.map (Int.castRingHom K) *ᵥ ![a, b, c]) =
       15 * a ^ 2 + 5 * b ^ 2 + 3 * c ^ 2 := by
-  simp [A287616GenusTransport.baseGram, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+  simp [A287616GenusTransport.baseGram, mulVec, dotProduct, Fin.sum_univ_three]
   ring
 
 theorem OMA.solution : OMA.R_OeisA287616_conjecture_R1_H1_R1_H1_R1.H2 := by

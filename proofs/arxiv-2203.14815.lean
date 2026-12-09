@@ -13,6 +13,10 @@ import Mathlib.Analysis.Convex.Hull
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Data.Finset.Interval
 import Mathlib.Algebra.Order.Floor.Ring
+set_option maxHeartbeats 4000000 in
+section
+set_option maxRecDepth 100000 in
+section
 
 set_option maxHeartbeats 4000000 in
 section
