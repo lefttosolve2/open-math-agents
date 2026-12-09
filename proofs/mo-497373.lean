@@ -1,12 +1,9 @@
 import OMAStatements.S_mo_497373
 import Mathlib
 open OMA.S_mo_497373 Finset MvPolynomial
-private theorem orb {n} (b : Coords n) (t : Fin n → ℂˣ) (c : ℕ → ℂˣ) (S : Idx n) (i j : Fin n) (hi : i ∉ S) (hj : j ∉ S) : agrees (pair b (orbit b t c) S i j) ((t i : ℂ),(t j : ℂ)) := by
-  simp [agrees, pair, orbit, prod_insert, hi, hj, card_insert_of_notMem]; ring
-
 theorem OMA.solution : type_of% @OMA.S_mo_497373.main := by
   intro n hn b hb i j hij
-  refine ⟨?_, fun t c S hi hj => orb b t c S i j hi hj⟩
+  refine ⟨?_, ?_⟩
   intro x hx
   obtain ⟨hc, σ, hσ⟩ := hx
   constructor
@@ -32,3 +29,5 @@ theorem OMA.solution : type_of% @OMA.S_mo_497373.main := by
       intro t c
       simp [f, orbit, hi,hj,hi',hj', card_insert_of_notMem]; ring)
     simpa [agrees, pair, f, sub_eq_zero] using he
+  · intro t c S hi hj
+    simp [agrees, pair, orbit, prod_insert, hi, hj, card_insert_of_notMem]; ring
