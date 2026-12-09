@@ -1,0 +1,37 @@
+import TernaryFormObstructions
+
+#print axioms TernaryObstructions.named_exception_spec
+#print axioms TernaryObstructions.named_exceptions_length
+#print axioms TernaryObstructions.last_named_exception
+#print axioms TernaryObstructions.last_not_represented
+#print axioms TernaryObstructions.classify_given_finite_coverage
+#print axioms TernaryObstructions.last_odd_valuation_primes
+#print axioms TernaryObstructions.last_has_twenty_three_primes
+#print axioms TernaryObstructions.few_obstruction_primes_at_trial
+#print axioms TernaryObstructions.avoid
+#print axioms TernaryObstructions.obstructs_size
+#print axioms TernaryObstructions.obstructs_exp
+#print axioms TernaryObstructions.exists_obstruction
+#print axioms TernaryObstructions.doubly_obstructs_size
+#print axioms TernaryObstructions.doubly_obstructs_exp
+#print axioms TernaryObstructions.residual_obstruction
+#print axioms TernaryObstructions.second_obstruction
+#print axioms TernaryObstructions.two_residual_obstructions
+#print axioms TernaryObstructions.nonrepresentation_iff_odd_obstructions
+#print axioms TernaryObstructions.actual_obstruction_prime_count
+#print axioms TernaryObstructions.mem_oddValuationPrimes
+#print axioms TernaryObstructions.doubly_obstructs_iff_nonrepresentation
+#print axioms TernaryObstructions.nonrepresentation_size_bounds
+#print axioms TernaryObstructions.odd_valuation_lifts_even_layer
+#print axioms TernaryObstructions.local_obstruction_rows
+#print axioms TernaryObstructions.large_prime_one_row
+#print axioms TernaryObstructions.two_cover_lower_bounds
+#print axioms TernaryObstructions.prime_three_valuation_rows
+#print axioms TernaryObstructions.two_cover_valuation_lower_bounds
+#print axioms TernaryObstructions.one_cover_lower_bound
+#print axioms TernaryObstructions.SharpCovers.six_prime_example
+#print axioms TernaryObstructions.SharpCovers.nineteen_prime_progression
+#print axioms TernaryObstructions.SharpCovers.represented_at_forty_three
+#print axioms TernaryObstructions.SharpCovers.progression_coordinate_bound
+#print axioms TernaryObstructions.SharpCovers.unbounded_minimum_forty_three
+#print axioms TernaryObstructions.SharpCovers.arbitrarily_large_primes_with_nineteen_obstructions
