@@ -1,0 +1,144 @@
+import Mathlib
+
+/-!
+# Lifting a morphism along quotient of a group action
+
+Source: https://mathoverflow.net/questions/429231
+
+Let `X` and `Y` be complex projective varieties and let `G` be a finite group acting on `Y` with
+complex projective quotient variety `π : Y → Y/G`. Post-composition with `π` sends morphisms
+`X → Y` to morphisms `X → Y/G`; a morphism `f : W → Y/G` is called liftable if it factors
+through `π`. For a connected quasi-projective complex variety `U` and an étale morphism
+`h : U → X`, the composite `g ∘ h : U → Y/G` is the restriction of `g : X → Y/G` along `h`.
+
+The question asks whether, for every `ℂ`-morphism `g₀ : X → Y/G`, there exist an open
+neighborhood `W` of `g₀` in the complex analytic topology on `Hom_ℂ(X, Y/G)` (the complex points
+of the Hom-scheme) and an étale morphism `h : U → X` from a connected quasi-projective complex
+variety `U` such that every `g ∈ W` becomes liftable along `π` after restriction along `h`.
+
+Complex varieties are formalized as schemes over `Spec ℂ`, projective space `ℙⁿ_ℂ` via `Proj` of
+`ℂ[x₀, …, x_n]`, `Y/G` as a categorical quotient in `ℂ`-schemes that is a complex projective
+variety, the analytic topology on `X(ℂ)` as the coarsest topology making Zariski opens open and
+local regular functions continuous into `ℂ`, and the analytic topology on `Hom_ℂ(X, Y/G)` as the
+compact-open topology on the induced maps `X(ℂ) → (Y/G)(ℂ)`.
+-/
+
+namespace OMA.S_mo_429231
+
+open AlgebraicGeometry CategoryTheory
+
+/-- The base scheme `Spec ℂ`. -/
+noncomputable def specC : Scheme.{0} :=
+  Spec (CommRingCat.of ℂ)
+
+/-- Complex projective `n`-space `ℙⁿ_ℂ = Proj ℂ[x₀, …, x_n]`. -/
+noncomputable def projSpace (n : ℕ) : Scheme.{0} :=
+  @Proj _ _ _ _ _ (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) ℂ) MvPolynomial.gradedAlgebra
+
+/-- The canonical structure morphism `ℙⁿ_ℂ ⟶ Spec ℂ`. -/
+noncomputable def projSpaceToSpecC (n : ℕ) : projSpace n ⟶ specC :=
+  @Proj.toSpecZero _ _ _ _ _ (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) ℂ)
+      MvPolynomial.gradedAlgebra ≫
+    Spec.map (CommRingCat.ofHom
+      (algebraMap ℂ (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) ℂ 0)))
+
+/-- A scheme `(X, pX)` over `Spec ℂ` is a complex projective variety if `X` is integral and
+admits a closed immersion into some `ℙⁿ_ℂ` over `Spec ℂ`. -/
+def IsComplexProjectiveVariety (X : Scheme.{0}) (pX : X ⟶ specC) : Prop :=
+  IsIntegral X ∧
+    ∃ (n : ℕ) (ι : X ⟶ projSpace n), IsClosedImmersion ι ∧ ι ≫ projSpaceToSpecC n = pX
+
+/-- A scheme `(U, pU)` over `Spec ℂ` is a connected quasi-projective complex variety if `U` is
+reduced, connected (in particular nonempty), and admits an immersion into some `ℙⁿ_ℂ` over
+`Spec ℂ`. -/
+def IsConnectedQuasiProjectiveVariety (U : Scheme.{0}) (pU : U ⟶ specC) : Prop :=
+  IsReduced U ∧ ConnectedSpace U ∧
+    ∃ (n : ℕ) (ι : U ⟶ projSpace n), IsImmersion ι ∧ ι ≫ projSpaceToSpecC n = pU
+
+/-- The type `Hom_ℂ(X, Y)` of morphisms of `ℂ`-schemes from `(X, pX)` to `(Y, pY)`. -/
+def CMorphism {X Y : Scheme.{0}} (pX : X ⟶ specC) (pY : Y ⟶ specC) : Type :=
+  {g : X ⟶ Y // g ≫ pY = pX}
+
+/-- Composition of `ℂ`-scheme morphisms `h : U ⟶ X` and `g : X ⟶ Q`. -/
+def cComp {U X Q : Scheme.{0}} {pU : U ⟶ specC} {pX : X ⟶ specC} {pQ : Q ⟶ specC}
+    (h : CMorphism pU pX) (g : CMorphism pX pQ) : CMorphism pU pQ :=
+  ⟨h.1 ≫ g.1, (Category.assoc h.1 g.1 pQ).trans ((congrArg (h.1 ≫ ·) g.2).trans h.2)⟩
+
+/-- A left action of a group `G` on a `ℂ`-scheme `(Y, pY)` by `ℂ`-morphisms. -/
+structure SchemeGroupAction (G : Type) [Group G] {Y : Scheme.{0}} (pY : Y ⟶ specC) where
+  /-- The `ℂ`-endomorphism of `Y` associated to `σ : G`. -/
+  act : G → CMorphism pY pY
+  /-- The identity of `G` acts as the identity morphism. -/
+  act_one : (act 1).1 = 𝟙 Y
+  /-- Group multiplication corresponds to composition: `(σ * τ) • y = σ • (τ • y)`. -/
+  act_mul : ∀ σ τ : G, (act (σ * τ)).1 = (act τ).1 ≫ (act σ).1
+
+/-- A `ℂ`-morphism `π : Y ⟶ Q` exhibits `(Q, pQ)` as the categorical quotient `Y/G` in the
+category of `ℂ`-schemes: `π` is `G`-invariant and every `G`-invariant `ℂ`-morphism `Y ⟶ Z`
+factors uniquely through `π`. -/
+def IsCategoricalQuotient {G : Type} [Group G] {Y Q : Scheme.{0}}
+    {pY : Y ⟶ specC} {pQ : Q ⟶ specC}
+    (α : SchemeGroupAction G pY) (π : CMorphism pY pQ) : Prop :=
+  (∀ σ : G, (α.act σ).1 ≫ π.1 = π.1) ∧
+    ∀ (Z : Scheme.{0}) (pZ : Z ⟶ specC) (φ : CMorphism pY pZ),
+      (∀ σ : G, (α.act σ).1 ≫ φ.1 = φ.1) →
+      ∃! ψ : CMorphism pQ pZ, π.1 ≫ ψ.1 = φ.1
+
+/-- The type `X(ℂ) = Hom_ℂ(Spec ℂ, X)` of complex points of `(X, pX)`. -/
+noncomputable def CPoints {X : Scheme.{0}} (pX : X ⟶ specC) : Type :=
+  CMorphism (𝟙 specC) pX
+
+/-- Evaluation of a local section `f ∈ Γ(X, V)` at a complex point `x ∈ V(ℂ)`. -/
+noncomputable def evalSection {X : Scheme.{0}} {pX : X ⟶ specC}
+    (V : X.Opens) (f : Γ(X, V)) (x : CPoints pX) (hx : ⊤ ≤ x.1 ⁻¹ᵁ V) : ℂ :=
+  (Scheme.ΓSpecIso (CommRingCat.of ℂ)).hom.hom ((x.1.appLE V ⊤ hx).hom f)
+
+/-- The complex analytic topology on `X(ℂ)`, generated by preimages of Euclidean open sets in
+`ℂ` under local regular functions on Zariski-open subsets of `X`. -/
+instance cPointsTopology {X : Scheme.{0}} (pX : X ⟶ specC) : TopologicalSpace (CPoints pX) :=
+  TopologicalSpace.generateFrom
+    {S : Set (CPoints pX) | ∃ (V : X.Opens) (f : Γ(X, V)) (O : Set ℂ),
+      IsOpen O ∧ S = {x : CPoints pX | ∃ hx : ⊤ ≤ x.1 ⁻¹ᵁ V, evalSection V f x hx ∈ O}}
+
+/-- The map `X(ℂ) → Q(ℂ)` induced by a `ℂ`-morphism `g : X ⟶ Q`. -/
+noncomputable def cPointsMap {X Q : Scheme.{0}} {pX : X ⟶ specC} {pQ : Q ⟶ specC}
+    (g : CMorphism pX pQ) (x : CPoints pX) : CPoints pQ :=
+  cComp x g
+
+/-- The complex analytic topology on `Hom_ℂ(X, Q)`, given by the compact-open topology on the
+induced maps `X(ℂ) → Q(ℂ)` (matching the analytic topology on `ℋom_ℂ(X, Q)(ℂ)` for complex
+projective varieties `X` and `Q`). -/
+instance homAnalyticTopology {X Q : Scheme.{0}} (pX : X ⟶ specC) (pQ : Q ⟶ specC) :
+    TopologicalSpace (CMorphism pX pQ) :=
+  TopologicalSpace.generateFrom
+    {W : Set (CMorphism pX pQ) | ∃ (K : Set (CPoints pX)) (V : Set (CPoints pQ)),
+      IsCompact K ∧ IsOpen V ∧ W = {g : CMorphism pX pQ | Set.MapsTo (cPointsMap g) K V}}
+
+/-- A `ℂ`-morphism `f : W ⟶ Q` is liftable along `π : Y ⟶ Q` if it factors through `π` as a
+`ℂ`-morphism `W ⟶ Y`. -/
+def IsLiftable {W Y Q : Scheme.{0}} {pW : W ⟶ specC} {pY : Y ⟶ specC} {pQ : Q ⟶ specC}
+    (π : CMorphism pY pQ) (f : CMorphism pW pQ) : Prop :=
+  ∃ fLift : CMorphism pW pY, fLift.1 ≫ π.1 = f.1
+
+/-- Does every `ℂ`-morphism `g₀ : X ⟶ Y/G` from a complex projective variety `X` into the
+projective quotient `Y/G` of a complex projective variety `Y` by a finite group `G` possess an
+analytic open neighborhood `W` in `Hom_ℂ(X, Y/G)` and an étale morphism `h : U ⟶ X` from a
+connected quasi-projective complex variety `U` such that every `g ∈ W` becomes liftable along
+`π : Y ⟶ Y/G` after restriction along `h`? -/
+theorem main :
+    ∀ (X Y Q : Scheme.{0}) (pX : X ⟶ specC) (pY : Y ⟶ specC) (pQ : Q ⟶ specC),
+      IsComplexProjectiveVariety X pX →
+      IsComplexProjectiveVariety Y pY →
+      IsComplexProjectiveVariety Q pQ →
+      ∀ (G : Type) [Group G] [Finite G]
+        (α : SchemeGroupAction G pY) (π : CMorphism pY pQ),
+        IsCategoricalQuotient α π →
+        ∀ g₀ : CMorphism pX pQ,
+          ∃ W : Set (CMorphism pX pQ),
+            IsOpen W ∧ g₀ ∈ W ∧
+            ∃ (U : Scheme.{0}) (pU : U ⟶ specC) (h : CMorphism pU pX),
+              IsConnectedQuasiProjectiveVariety U pU ∧ Etale h.1 ∧
+              ∀ g ∈ W, IsLiftable π (cComp h g) := by
+  sorry
+
+end OMA.S_mo_429231
