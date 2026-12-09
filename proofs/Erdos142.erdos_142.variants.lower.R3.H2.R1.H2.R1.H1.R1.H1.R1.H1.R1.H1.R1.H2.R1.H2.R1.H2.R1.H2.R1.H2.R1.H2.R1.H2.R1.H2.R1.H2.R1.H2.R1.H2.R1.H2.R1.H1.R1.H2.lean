@@ -272,48 +272,6 @@ namespace PatchKernel
 
 variable {d : ℕ} (Φ : PatchKernel d)
 
-noncomputable def periodicValue (x : Fin d → ℝ) : ℝ := (q19 x).patchValue Φ
-
-theorem periodicValue_mem_Icc (x : Fin d → ℝ) : Φ.periodicValue x ∈ Set.Icc (0 : ℝ) 1 :=
-  (q19 x).patchValue_mem_Icc Φ
-
-theorem kernel_le_periodicValue (x : Fin d → ℝ) (b : Fin d → ℤ) :
-    Φ.value (fun i => (b i : ℝ) - x i) ≤ Φ.periodicValue x := by
-  by_cases hb : Φ.value (fun i => (b i : ℝ) - x i) = 0
-  · rw [hb]
-    exact (Φ.periodicValue_mem_Icc x).1
-  · exact le_of_eq ((q19 x).patchValue_eq_of_nonzero Φ hb).symm
-
-theorem periodicValue_sub_le (x y : Fin d → ℝ) :
-    Φ.periodicValue x - Φ.periodicValue y ≤ Φ.lip * dist x y := by
-  by_cases hx : ∃ b : Fin d → ℤ, Φ.value (fun i => (b i : ℝ) - x i) ≠ 0
-  · obtain ⟨b, hb⟩ := hx
-    have heq := (q19 x).patchValue_eq_of_nonzero Φ hb
-    have hle := Φ.kernel_le_periodicValue y b
-    have hdist := Φ.lipschitz.dist_le_mul
-      ((fun i => (b i : ℝ)) - x) ((fun i => (b i : ℝ)) - y)
-    rw [dist_sub_left, Real.dist_eq] at hdist
-    have habs := (le_abs_self
-      (Φ.value (fun i => (b i : ℝ) - x i) - Φ.value (fun i => (b i : ℝ) - y i))).trans hdist
-    change Φ.periodicValue x = Φ.value (fun i => (b i : ℝ) - x i) at heq
-    linarith
-  · have hz : Φ.periodicValue x = 0 := by
-      apply (q19 x).patchValue_eq_zero Φ
-      intro b
-      exact not_ne_iff.mp (fun hb => hx ⟨b, hb⟩)
-    have hy := (Φ.periodicValue_mem_Icc y).1
-    have hnonneg : 0 ≤ (Φ.lip : ℝ) * dist x y := mul_nonneg Φ.lip.coe_nonneg dist_nonneg
-    linarith
-
-theorem periodicValue_lipschitz : LipschitzWith Φ.lip Φ.periodicValue := by
-  apply LipschitzWith.of_dist_le_mul
-  intro x y
-  rw [Real.dist_eq, abs_le]
-  have hxy := Φ.periodicValue_sub_le x y
-  have hyx := Φ.periodicValue_sub_le y x
-  rw [dist_comm y x] at hyx
-  constructor <;> linarith
-
 theorem periodicValue_integer_periodic (x : Fin d → ℝ) (m : Fin d → ℤ) :
     Φ.periodicValue (fun i => x i + m i) = Φ.periodicValue x := by
   change (∑' b : Fin d → ℤ, Φ.value (fun i => (b i : ℝ) - (x i + m i))) =
@@ -378,51 +336,6 @@ namespace Erdos3.PatchKernel
 open scoped NNReal
 
 variable {d : ℕ} {ι : Type*} [Fintype ι]
-
-noncomputable def translateSum (Φ : PatchKernel d) (c : ι → Fin d → ℝ)
-    (x : Fin d → ℝ) : ℝ := ∑ i, Φ.periodicValue (x - c i)
-
-theorem translateSum_nonneg (Φ : PatchKernel d) (c : ι → Fin d → ℝ) (x : Fin d → ℝ) :
-    0 ≤ Φ.translateSum c x := Finset.sum_nonneg (fun i _ => (Φ.periodicValue_mem_Icc (x - c i)).1)
-
-theorem periodicValue_le_translateSum (Φ : PatchKernel d) (c : ι → Fin d → ℝ)
-    (i : ι) (x : Fin d → ℝ) : Φ.periodicValue (x - c i) ≤ Φ.translateSum c x := by
-  exact Finset.single_le_sum (f := fun j => Φ.periodicValue (x - c j))
-    (fun j _ => (Φ.periodicValue_mem_Icc (x - c j)).1) (Finset.mem_univ i)
-
-theorem abs_translateSum_sub_le (Φ : PatchKernel d) (c : ι → Fin d → ℝ)
-    (x y : Fin d → ℝ) :
-    |Φ.translateSum c x - Φ.translateSum c y| ≤ Fintype.card ι * Φ.lip * dist x y := by
-  unfold translateSum
-  rw [← Finset.sum_sub_distrib]
-  calc
-    _ ≤ ∑ i, |Φ.periodicValue (x - c i) - Φ.periodicValue (y - c i)| :=
-      Finset.abs_sum_le_sum_abs _ _
-    _ ≤ ∑ _i : ι, (Φ.lip : ℝ) * dist x y := by
-      apply Finset.sum_le_sum
-      intro i _
-      simpa only [Real.dist_eq, dist_sub_right] using Φ.periodicValue_lipschitz.dist_le_mul
-        (x - c i) (y - c i)
-    _ = _ := by simp [mul_assoc]
-
-theorem translateSum_integer_periodic (Φ : PatchKernel d) (c : ι → Fin d → ℝ)
-    (x : Fin d → ℝ) (m : Fin d → ℤ) :
-    Φ.translateSum c (fun j => x j + m j) = Φ.translateSum c x := by
-  apply Finset.sum_congr rfl
-  intro i _
-  have heq : (fun j => x j + (m j : ℝ)) - c i = fun j => (x - c i) j + m j := by
-    funext j
-    simp only [Pi.sub_apply]
-    ring
-  rw [heq, Φ.periodicValue_integer_periodic]
-
-theorem kernel_le_translateSum (Φ : PatchKernel d) (c : ι → Fin d → ℝ)
-    (i : ι) (x : Fin d → ℝ) : Φ.value x ≤ Φ.translateSum c (c i - x) := by
-  have hk := Φ.kernel_le_periodicValue (-x) 0
-  have hs := Φ.periodicValue_le_translateSum c i (c i - x)
-  have heq : c i - x - c i = -x := by abel
-  rw [heq] at hs
-  simpa only [Pi.zero_apply, Int.cast_zero, Pi.neg_apply, zero_sub, neg_neg] using hk.trans hs
 
 noncomputable def normalizedTranslate (Φ : PatchKernel d) (c : ι → Fin d → ℝ)
     (δ : ℝ≥0) (hδ : 0 < δ) (hcover : ∀ x, (δ : ℝ) ≤ Φ.translateSum c x) (i : ι) :
@@ -1095,12 +1008,6 @@ def q24 {j : ℕ} (hs : Fin j → H) (ω : Fin j → Bool) : H :=
 
 def q1 {j : ℕ} (F : (Fin j → Bool) → H → ℂ) (hs : Fin j → H) (x : H) : ℂ :=
   ∏ ω, q2 (q8 ω) (F ω (x + q24 hs ω))
-
-@[simp] theorem mixedCubeProduct_zero (F : (Fin 0 → Bool) → H → ℂ)
-    (hs : Fin 0 → H) (x : H) : q1 F hs x = F default x := by
-  unfold q1
-  rw [Fintype.prod_subsingleton _ (default : Fin 0 → Bool)]
-  simp [q8, q24, q2]
 
 theorem q47 {j : ℕ} (F : (Fin (j + 1) → Bool) → H → ℂ)
     (h : H) (hs : Fin j → H) (x : H) :
