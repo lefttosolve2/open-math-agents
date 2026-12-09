@@ -1,5 +1,11 @@
 import OMAReductions.R_Erdos1_erdos_1_variants_least_N_9_R2_H1_R1_H3_R1
 import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 100000 in
+section
+section
+section
 
 namespace OMA.Erdos1H150
 
@@ -608,51 +614,6 @@ private def search : ℕ → ℕ → ℕ → Bool
     if k == 0 then opts != 0 else if k == 2 then tail3 hi d opts else
       pick (fun a => search k a (extend d a)) hi opts
 
-private abbrev Z (k a d : ℕ) := search k a (extend d a) = false
-
-private abbrev P (k a d : ℕ) := PLift (Z k a d)
-
-private def All (k d : ℕ) : List ℕ → Type
-  | [] => PUnit
-  | [a] => P k a d
-  | a :: l => P k a d × All k d l
-
-private theorem all_mem {k d : ℕ} : ∀ {L : List ℕ}, All k d L → ∀ a ∈ L, Z k a d
-  | [], _, _, m => nomatch m
-  | [b], h, a, m => by rw [List.mem_singleton.mp m]; exact PLift.down h
-  | b :: c :: l, h, a, m => by
-    rcases List.mem_cons.mp m with rfl | m
-    · exact PLift.down (Prod.fst h)
-    · exact all_mem (Prod.snd h) a m
-
-private theorem pick_mono {p q : ℕ → Bool} (h : ∀ a, p a → q a) :
-    ∀ n b, pick p n b → pick q n b
-  | 0, _, hb => hb
-  | n+1, b, hb => by
-    unfold pick at hb ⊢
-    split at hb
-    · exact absurd hb (by decide)
-    · rw [if_neg ‹_›]
-      simp only [Bool.or_eq_true] at hb ⊢
-      exact hb.imp (h _) (pick_mono h n _)
-
-private theorem node {k hi d : ℕ} (L : List ℕ)
-    (hL : pick (fun a => !L.contains a) hi (choices (bound150 (k+4)) hi d) = false)
-    (h' : All (k+3) d L) : search (k+4) hi d = false := by
-  have h := all_mem h'
-  have e : search (k+4) hi d =
-      pick (fun a => search (k+3) a (extend d a)) hi (choices (bound150 (k+4)) hi d) := rfl
-  rw [e]
-  by_contra hc
-  rw [Bool.not_eq_false] at hc
-  have := pick_mono (q := fun a => !L.contains a) (fun a ha => ?_) hi _ hc
-  · rw [hL] at this; exact absurd this (by decide)
-  · cases hm : L.contains a
-    · rfl
-    · have := h a (by simpa using hm)
-      rw [this] at ha
-      exact absurd ha (by decide)
-
 private def MaskSound (P : Finset ℕ) (d : ℕ) : Prop :=
   ∀ n, d.testBit n = true →
     ∃ S ⊆ P, ∃ T ⊆ P, n + T.sum id = 1450 + S.sum id
@@ -777,2311 +738,460 @@ private def dd_150_149 : ℕ := extend start150 149
 
 private def dd_150_149_142 : ℕ := extend dd_150_149 142
 
-private def reject_150_149_142_131 : P 5 131 dd_150_149_142 := ⟨by decide +kernel⟩
+private def dd_150_149_142_131 : ℕ := extend dd_150_149_142 131
 
-private def reject_150_149_142_132 : P 5 132 dd_150_149_142 := ⟨by decide +kernel⟩
+private def reject_150_149_142_131 : PLift (search 5 131 dd_150_149_142_131 = false) := ⟨by
+  decide +kernel⟩
 
-private def reject_150_149_142_133 : P 5 133 dd_150_149_142 := ⟨by decide +kernel⟩
+private def dd_150_149_142_132 : ℕ := extend dd_150_149_142 132
 
-private def reject_150_149_142_134 : P 5 134 dd_150_149_142 := ⟨by decide +kernel⟩
+private def reject_150_149_142_132 : PLift (search 5 132 dd_150_149_142_132 = false) := ⟨by
+  decide +kernel⟩
+
+private def dd_150_149_142_133 : ℕ := extend dd_150_149_142 133
+
+private def reject_150_149_142_133 : PLift (search 5 133 dd_150_149_142_133 = false) := ⟨by
+  decide +kernel⟩
+
+private def dd_150_149_142_134 : ℕ := extend dd_150_149_142 134
+
+private def reject_150_149_142_134 : PLift (search 5 134 dd_150_149_142_134 = false) := ⟨by
+  decide +kernel⟩
 
 private def dd_150_149_142_135 : ℕ := extend dd_150_149_142 135
 
-private def reject_150_149_142_135_118 : P 4 118 dd_150_149_142_135 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_135_119 : P 4 119 dd_150_149_142_135 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_135_120 : P 4 120 dd_150_149_142_135 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_135_121 : P 4 121 dd_150_149_142_135 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_135_122 : P 4 122 dd_150_149_142_135 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_135_123 : P 4 123 dd_150_149_142_135 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_135_124 : P 4 124 dd_150_149_142_135 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_135_125 : P 4 125 dd_150_149_142_135 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_135_126 : P 4 126 dd_150_149_142_135 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_135_129 : P 4 129 dd_150_149_142_135 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_135_130 : P 4 130 dd_150_149_142_135 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_135_131 : P 4 131 dd_150_149_142_135 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_135_132 : P 4 132 dd_150_149_142_135 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_135_133 : P 4 133 dd_150_149_142_135 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_135 : P 5 135 dd_150_149_142 := ⟨node [118,119,120,121,122,123,124,125,126,129,130,131,132,133] (by decide +kernel) ⟨reject_150_149_142_135_118, reject_150_149_142_135_119, reject_150_149_142_135_120, reject_150_149_142_135_121, reject_150_149_142_135_122, reject_150_149_142_135_123, reject_150_149_142_135_124, reject_150_149_142_135_125, reject_150_149_142_135_126, reject_150_149_142_135_129, reject_150_149_142_135_130, reject_150_149_142_135_131, reject_150_149_142_135_132, reject_150_149_142_135_133⟩⟩
+private def reject_150_149_142_135 : PLift (search 5 135 dd_150_149_142_135 = false) := ⟨by decide +kernel⟩
 
 private def dd_150_149_142_136 : ℕ := extend dd_150_149_142 136
 
-private def reject_150_149_142_136_118 : P 4 118 dd_150_149_142_136 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_136_119 : P 4 119 dd_150_149_142_136 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_136_120 : P 4 120 dd_150_149_142_136 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_136_121 : P 4 121 dd_150_149_142_136 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_136_122 : P 4 122 dd_150_149_142_136 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_136_123 : P 4 123 dd_150_149_142_136 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_136_124 : P 4 124 dd_150_149_142_136 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_136_125 : P 4 125 dd_150_149_142_136 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_136_126 : P 4 126 dd_150_149_142_136 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_136_127 : P 4 127 dd_150_149_142_136 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_136_130 : P 4 130 dd_150_149_142_136 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_136_131 : P 4 131 dd_150_149_142_136 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_136_132 : P 4 132 dd_150_149_142_136 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_136_133 : P 4 133 dd_150_149_142_136 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_136_134 : P 4 134 dd_150_149_142_136 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_136 : P 5 136 dd_150_149_142 := ⟨node [118,119,120,121,122,123,124,125,126,127,130,131,132,133,134] (by decide +kernel) ⟨reject_150_149_142_136_118, reject_150_149_142_136_119, reject_150_149_142_136_120, reject_150_149_142_136_121, reject_150_149_142_136_122, reject_150_149_142_136_123, reject_150_149_142_136_124, reject_150_149_142_136_125, reject_150_149_142_136_126, reject_150_149_142_136_127, reject_150_149_142_136_130, reject_150_149_142_136_131, reject_150_149_142_136_132, reject_150_149_142_136_133, reject_150_149_142_136_134⟩⟩
+private def reject_150_149_142_136 : PLift (search 5 136 dd_150_149_142_136 = false) := ⟨by decide +kernel⟩
 
 private def dd_150_149_142_137 : ℕ := extend dd_150_149_142 137
 
-private def reject_150_149_142_137_118 : P 4 118 dd_150_149_142_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_137_119 : P 4 119 dd_150_149_142_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_137_120 : P 4 120 dd_150_149_142_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_137_121 : P 4 121 dd_150_149_142_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_137_122 : P 4 122 dd_150_149_142_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_137_123 : P 4 123 dd_150_149_142_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_137_124 : P 4 124 dd_150_149_142_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_137_125 : P 4 125 dd_150_149_142_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_137_126 : P 4 126 dd_150_149_142_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_137_127 : P 4 127 dd_150_149_142_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_137_128 : P 4 128 dd_150_149_142_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_137_131 : P 4 131 dd_150_149_142_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_137_132 : P 4 132 dd_150_149_142_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_137_133 : P 4 133 dd_150_149_142_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_137_134 : P 4 134 dd_150_149_142_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_137_135 : P 4 135 dd_150_149_142_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_137 : P 5 137 dd_150_149_142 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,131,132,133,134,135] (by decide +kernel) ⟨reject_150_149_142_137_118, reject_150_149_142_137_119, reject_150_149_142_137_120, reject_150_149_142_137_121, reject_150_149_142_137_122, reject_150_149_142_137_123, reject_150_149_142_137_124, reject_150_149_142_137_125, reject_150_149_142_137_126, reject_150_149_142_137_127, reject_150_149_142_137_128, reject_150_149_142_137_131, reject_150_149_142_137_132, reject_150_149_142_137_133, reject_150_149_142_137_134, reject_150_149_142_137_135⟩⟩
+private def reject_150_149_142_137 : PLift (search 5 137 dd_150_149_142_137 = false) := ⟨by decide +kernel⟩
 
 private def dd_150_149_142_138 : ℕ := extend dd_150_149_142 138
 
-private def reject_150_149_142_138_118 : P 4 118 dd_150_149_142_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_138_119 : P 4 119 dd_150_149_142_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_138_120 : P 4 120 dd_150_149_142_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_138_121 : P 4 121 dd_150_149_142_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_138_122 : P 4 122 dd_150_149_142_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_138_123 : P 4 123 dd_150_149_142_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_138_124 : P 4 124 dd_150_149_142_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_138_125 : P 4 125 dd_150_149_142_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_138_126 : P 4 126 dd_150_149_142_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_138_127 : P 4 127 dd_150_149_142_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_138_128 : P 4 128 dd_150_149_142_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_138_129 : P 4 129 dd_150_149_142_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_138_132 : P 4 132 dd_150_149_142_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_138_133 : P 4 133 dd_150_149_142_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_138_134 : P 4 134 dd_150_149_142_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_138_135 : P 4 135 dd_150_149_142_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_138_136 : P 4 136 dd_150_149_142_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_138 : P 5 138 dd_150_149_142 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,129,132,133,134,135,136] (by decide +kernel) ⟨reject_150_149_142_138_118, reject_150_149_142_138_119, reject_150_149_142_138_120, reject_150_149_142_138_121, reject_150_149_142_138_122, reject_150_149_142_138_123, reject_150_149_142_138_124, reject_150_149_142_138_125, reject_150_149_142_138_126, reject_150_149_142_138_127, reject_150_149_142_138_128, reject_150_149_142_138_129, reject_150_149_142_138_132, reject_150_149_142_138_133, reject_150_149_142_138_134, reject_150_149_142_138_135, reject_150_149_142_138_136⟩⟩
+private def reject_150_149_142_138 : PLift (search 5 138 dd_150_149_142_138 = false) := ⟨by decide +kernel⟩
 
 private def dd_150_149_142_139 : ℕ := extend dd_150_149_142 139
 
-private def reject_150_149_142_139_118 : P 4 118 dd_150_149_142_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_139_119 : P 4 119 dd_150_149_142_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_139_120 : P 4 120 dd_150_149_142_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_139_121 : P 4 121 dd_150_149_142_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_139_122 : P 4 122 dd_150_149_142_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_139_123 : P 4 123 dd_150_149_142_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_139_124 : P 4 124 dd_150_149_142_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_139_125 : P 4 125 dd_150_149_142_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_139_126 : P 4 126 dd_150_149_142_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_139_127 : P 4 127 dd_150_149_142_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_139_128 : P 4 128 dd_150_149_142_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_139_129 : P 4 129 dd_150_149_142_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_139_130 : P 4 130 dd_150_149_142_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_139_133 : P 4 133 dd_150_149_142_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_139_134 : P 4 134 dd_150_149_142_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_139_135 : P 4 135 dd_150_149_142_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_139_136 : P 4 136 dd_150_149_142_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_139_137 : P 4 137 dd_150_149_142_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_139 : P 5 139 dd_150_149_142 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,129,130,133,134,135,136,137] (by decide +kernel) ⟨reject_150_149_142_139_118, reject_150_149_142_139_119, reject_150_149_142_139_120, reject_150_149_142_139_121, reject_150_149_142_139_122, reject_150_149_142_139_123, reject_150_149_142_139_124, reject_150_149_142_139_125, reject_150_149_142_139_126, reject_150_149_142_139_127, reject_150_149_142_139_128, reject_150_149_142_139_129, reject_150_149_142_139_130, reject_150_149_142_139_133, reject_150_149_142_139_134, reject_150_149_142_139_135, reject_150_149_142_139_136, reject_150_149_142_139_137⟩⟩
+private def reject_150_149_142_139 : PLift (search 5 139 dd_150_149_142_139 = false) := ⟨by decide +kernel⟩
 
 private def dd_150_149_142_140 : ℕ := extend dd_150_149_142 140
 
-private def reject_150_149_142_140_118 : P 4 118 dd_150_149_142_140 := ⟨by decide +kernel⟩
+private def reject_150_149_142_140 : PLift (search 5 140 dd_150_149_142_140 = false) := ⟨by decide +kernel⟩
 
-private def reject_150_149_142_140_119 : P 4 119 dd_150_149_142_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_140_120 : P 4 120 dd_150_149_142_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_140_121 : P 4 121 dd_150_149_142_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_140_122 : P 4 122 dd_150_149_142_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_140_123 : P 4 123 dd_150_149_142_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_140_124 : P 4 124 dd_150_149_142_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_140_125 : P 4 125 dd_150_149_142_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_140_126 : P 4 126 dd_150_149_142_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_140_127 : P 4 127 dd_150_149_142_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_140_128 : P 4 128 dd_150_149_142_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_140_129 : P 4 129 dd_150_149_142_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_140_130 : P 4 130 dd_150_149_142_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_140_131 : P 4 131 dd_150_149_142_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_140_134 : P 4 134 dd_150_149_142_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_140_135 : P 4 135 dd_150_149_142_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_140_136 : P 4 136 dd_150_149_142_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_140_137 : P 4 137 dd_150_149_142_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_140_138 : P 4 138 dd_150_149_142_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_142_140 : P 5 140 dd_150_149_142 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,129,130,131,134,135,136,137,138] (by decide +kernel) ⟨reject_150_149_142_140_118, reject_150_149_142_140_119, reject_150_149_142_140_120, reject_150_149_142_140_121, reject_150_149_142_140_122, reject_150_149_142_140_123, reject_150_149_142_140_124, reject_150_149_142_140_125, reject_150_149_142_140_126, reject_150_149_142_140_127, reject_150_149_142_140_128, reject_150_149_142_140_129, reject_150_149_142_140_130, reject_150_149_142_140_131, reject_150_149_142_140_134, reject_150_149_142_140_135, reject_150_149_142_140_136, reject_150_149_142_140_137, reject_150_149_142_140_138⟩⟩
-
-private def reject_150_149_142 : P 6 142 dd_150_149 := ⟨node [131,132,133,134,135,136,137,138,139,140] (by decide +kernel) ⟨reject_150_149_142_131, reject_150_149_142_132, reject_150_149_142_133, reject_150_149_142_134, reject_150_149_142_135, reject_150_149_142_136, reject_150_149_142_137, reject_150_149_142_138, reject_150_149_142_139, reject_150_149_142_140⟩⟩
+private def reject_150_149_142 : PLift (search 6 142 dd_150_149_142 = false) := ⟨by
+  change (search 5 131 dd_150_149_142_131 || (search 5 132 dd_150_149_142_132 || (search 5 133 dd_150_149_142_133 || (search 5 134 dd_150_149_142_134 || (search 5 135 dd_150_149_142_135 || (search 5 136 dd_150_149_142_136 || (search 5 137 dd_150_149_142_137 || (search 5 138 dd_150_149_142_138 || (search 5 139 dd_150_149_142_139 || (search 5 140 dd_150_149_142_140 || (false))))))))))) = false
+  rw [reject_150_149_142_131.down, reject_150_149_142_132.down, reject_150_149_142_133.down, reject_150_149_142_134.down, reject_150_149_142_135.down, reject_150_149_142_136.down, reject_150_149_142_137.down, reject_150_149_142_138.down, reject_150_149_142_139.down, reject_150_149_142_140.down]
+  rfl⟩
 
 private def dd_150_149_143 : ℕ := extend dd_150_149 143
 
-private def reject_150_149_143_131 : P 5 131 dd_150_149_143 := ⟨by decide +kernel⟩
+private def dd_150_149_143_131 : ℕ := extend dd_150_149_143 131
 
-private def reject_150_149_143_132 : P 5 132 dd_150_149_143 := ⟨by decide +kernel⟩
+private def reject_150_149_143_131 : PLift (search 5 131 dd_150_149_143_131 = false) := ⟨by
+  decide +kernel⟩
 
-private def reject_150_149_143_133 : P 5 133 dd_150_149_143 := ⟨by decide +kernel⟩
+private def dd_150_149_143_132 : ℕ := extend dd_150_149_143 132
 
-private def reject_150_149_143_134 : P 5 134 dd_150_149_143 := ⟨by decide +kernel⟩
+private def reject_150_149_143_132 : PLift (search 5 132 dd_150_149_143_132 = false) := ⟨by
+  decide +kernel⟩
 
-private def reject_150_149_143_135 : P 5 135 dd_150_149_143 := ⟨by decide +kernel⟩
+private def dd_150_149_143_133 : ℕ := extend dd_150_149_143 133
+
+private def reject_150_149_143_133 : PLift (search 5 133 dd_150_149_143_133 = false) := ⟨by
+  decide +kernel⟩
+
+private def dd_150_149_143_134 : ℕ := extend dd_150_149_143 134
+
+private def reject_150_149_143_134 : PLift (search 5 134 dd_150_149_143_134 = false) := ⟨by
+  decide +kernel⟩
+
+private def dd_150_149_143_135 : ℕ := extend dd_150_149_143 135
+
+private def reject_150_149_143_135 : PLift (search 5 135 dd_150_149_143_135 = false) := ⟨by
+  decide +kernel⟩
 
 private def dd_150_149_143_136 : ℕ := extend dd_150_149_143 136
 
-private def reject_150_149_143_136_118 : P 4 118 dd_150_149_143_136 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_136_119 : P 4 119 dd_150_149_143_136 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_136_120 : P 4 120 dd_150_149_143_136 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_136_121 : P 4 121 dd_150_149_143_136 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_136_122 : P 4 122 dd_150_149_143_136 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_136_123 : P 4 123 dd_150_149_143_136 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_136_124 : P 4 124 dd_150_149_143_136 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_136_125 : P 4 125 dd_150_149_143_136 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_136_126 : P 4 126 dd_150_149_143_136 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_136_127 : P 4 127 dd_150_149_143_136 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_136_128 : P 4 128 dd_150_149_143_136 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_136_131 : P 4 131 dd_150_149_143_136 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_136_132 : P 4 132 dd_150_149_143_136 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_136_133 : P 4 133 dd_150_149_143_136 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_136_134 : P 4 134 dd_150_149_143_136 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_136 : P 5 136 dd_150_149_143 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,131,132,133,134] (by decide +kernel) ⟨reject_150_149_143_136_118, reject_150_149_143_136_119, reject_150_149_143_136_120, reject_150_149_143_136_121, reject_150_149_143_136_122, reject_150_149_143_136_123, reject_150_149_143_136_124, reject_150_149_143_136_125, reject_150_149_143_136_126, reject_150_149_143_136_127, reject_150_149_143_136_128, reject_150_149_143_136_131, reject_150_149_143_136_132, reject_150_149_143_136_133, reject_150_149_143_136_134⟩⟩
+private def reject_150_149_143_136 : PLift (search 5 136 dd_150_149_143_136 = false) := ⟨by decide +kernel⟩
 
 private def dd_150_149_143_137 : ℕ := extend dd_150_149_143 137
 
-private def reject_150_149_143_137_118 : P 4 118 dd_150_149_143_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_137_119 : P 4 119 dd_150_149_143_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_137_120 : P 4 120 dd_150_149_143_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_137_121 : P 4 121 dd_150_149_143_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_137_122 : P 4 122 dd_150_149_143_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_137_123 : P 4 123 dd_150_149_143_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_137_124 : P 4 124 dd_150_149_143_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_137_125 : P 4 125 dd_150_149_143_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_137_126 : P 4 126 dd_150_149_143_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_137_127 : P 4 127 dd_150_149_143_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_137_128 : P 4 128 dd_150_149_143_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_137_129 : P 4 129 dd_150_149_143_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_137_132 : P 4 132 dd_150_149_143_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_137_133 : P 4 133 dd_150_149_143_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_137_134 : P 4 134 dd_150_149_143_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_137_135 : P 4 135 dd_150_149_143_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_137 : P 5 137 dd_150_149_143 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,129,132,133,134,135] (by decide +kernel) ⟨reject_150_149_143_137_118, reject_150_149_143_137_119, reject_150_149_143_137_120, reject_150_149_143_137_121, reject_150_149_143_137_122, reject_150_149_143_137_123, reject_150_149_143_137_124, reject_150_149_143_137_125, reject_150_149_143_137_126, reject_150_149_143_137_127, reject_150_149_143_137_128, reject_150_149_143_137_129, reject_150_149_143_137_132, reject_150_149_143_137_133, reject_150_149_143_137_134, reject_150_149_143_137_135⟩⟩
+private def reject_150_149_143_137 : PLift (search 5 137 dd_150_149_143_137 = false) := ⟨by decide +kernel⟩
 
 private def dd_150_149_143_138 : ℕ := extend dd_150_149_143 138
 
-private def reject_150_149_143_138_118 : P 4 118 dd_150_149_143_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_138_119 : P 4 119 dd_150_149_143_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_138_120 : P 4 120 dd_150_149_143_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_138_121 : P 4 121 dd_150_149_143_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_138_122 : P 4 122 dd_150_149_143_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_138_123 : P 4 123 dd_150_149_143_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_138_124 : P 4 124 dd_150_149_143_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_138_125 : P 4 125 dd_150_149_143_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_138_126 : P 4 126 dd_150_149_143_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_138_127 : P 4 127 dd_150_149_143_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_138_128 : P 4 128 dd_150_149_143_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_138_129 : P 4 129 dd_150_149_143_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_138_130 : P 4 130 dd_150_149_143_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_138_133 : P 4 133 dd_150_149_143_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_138_134 : P 4 134 dd_150_149_143_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_138_135 : P 4 135 dd_150_149_143_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_138_136 : P 4 136 dd_150_149_143_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_138 : P 5 138 dd_150_149_143 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,129,130,133,134,135,136] (by decide +kernel) ⟨reject_150_149_143_138_118, reject_150_149_143_138_119, reject_150_149_143_138_120, reject_150_149_143_138_121, reject_150_149_143_138_122, reject_150_149_143_138_123, reject_150_149_143_138_124, reject_150_149_143_138_125, reject_150_149_143_138_126, reject_150_149_143_138_127, reject_150_149_143_138_128, reject_150_149_143_138_129, reject_150_149_143_138_130, reject_150_149_143_138_133, reject_150_149_143_138_134, reject_150_149_143_138_135, reject_150_149_143_138_136⟩⟩
+private def reject_150_149_143_138 : PLift (search 5 138 dd_150_149_143_138 = false) := ⟨by decide +kernel⟩
 
 private def dd_150_149_143_139 : ℕ := extend dd_150_149_143 139
 
-private def reject_150_149_143_139_118 : P 4 118 dd_150_149_143_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_139_119 : P 4 119 dd_150_149_143_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_139_120 : P 4 120 dd_150_149_143_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_139_121 : P 4 121 dd_150_149_143_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_139_122 : P 4 122 dd_150_149_143_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_139_123 : P 4 123 dd_150_149_143_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_139_124 : P 4 124 dd_150_149_143_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_139_125 : P 4 125 dd_150_149_143_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_139_126 : P 4 126 dd_150_149_143_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_139_127 : P 4 127 dd_150_149_143_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_139_128 : P 4 128 dd_150_149_143_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_139_129 : P 4 129 dd_150_149_143_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_139_130 : P 4 130 dd_150_149_143_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_139_131 : P 4 131 dd_150_149_143_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_139_134 : P 4 134 dd_150_149_143_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_139_135 : P 4 135 dd_150_149_143_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_139_136 : P 4 136 dd_150_149_143_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_139_137 : P 4 137 dd_150_149_143_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_139 : P 5 139 dd_150_149_143 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,129,130,131,134,135,136,137] (by decide +kernel) ⟨reject_150_149_143_139_118, reject_150_149_143_139_119, reject_150_149_143_139_120, reject_150_149_143_139_121, reject_150_149_143_139_122, reject_150_149_143_139_123, reject_150_149_143_139_124, reject_150_149_143_139_125, reject_150_149_143_139_126, reject_150_149_143_139_127, reject_150_149_143_139_128, reject_150_149_143_139_129, reject_150_149_143_139_130, reject_150_149_143_139_131, reject_150_149_143_139_134, reject_150_149_143_139_135, reject_150_149_143_139_136, reject_150_149_143_139_137⟩⟩
+private def reject_150_149_143_139 : PLift (search 5 139 dd_150_149_143_139 = false) := ⟨by decide +kernel⟩
 
 private def dd_150_149_143_140 : ℕ := extend dd_150_149_143 140
 
-private def reject_150_149_143_140_118 : P 4 118 dd_150_149_143_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_140_119 : P 4 119 dd_150_149_143_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_140_120 : P 4 120 dd_150_149_143_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_140_121 : P 4 121 dd_150_149_143_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_140_122 : P 4 122 dd_150_149_143_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_140_123 : P 4 123 dd_150_149_143_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_140_124 : P 4 124 dd_150_149_143_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_140_125 : P 4 125 dd_150_149_143_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_140_126 : P 4 126 dd_150_149_143_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_140_127 : P 4 127 dd_150_149_143_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_140_128 : P 4 128 dd_150_149_143_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_140_129 : P 4 129 dd_150_149_143_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_140_130 : P 4 130 dd_150_149_143_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_140_131 : P 4 131 dd_150_149_143_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_140_132 : P 4 132 dd_150_149_143_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_140_135 : P 4 135 dd_150_149_143_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_140_136 : P 4 136 dd_150_149_143_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_140_137 : P 4 137 dd_150_149_143_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_140_138 : P 4 138 dd_150_149_143_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_140 : P 5 140 dd_150_149_143 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,135,136,137,138] (by decide +kernel) ⟨reject_150_149_143_140_118, reject_150_149_143_140_119, reject_150_149_143_140_120, reject_150_149_143_140_121, reject_150_149_143_140_122, reject_150_149_143_140_123, reject_150_149_143_140_124, reject_150_149_143_140_125, reject_150_149_143_140_126, reject_150_149_143_140_127, reject_150_149_143_140_128, reject_150_149_143_140_129, reject_150_149_143_140_130, reject_150_149_143_140_131, reject_150_149_143_140_132, reject_150_149_143_140_135, reject_150_149_143_140_136, reject_150_149_143_140_137, reject_150_149_143_140_138⟩⟩
+private def reject_150_149_143_140 : PLift (search 5 140 dd_150_149_143_140 = false) := ⟨by decide +kernel⟩
 
 private def dd_150_149_143_141 : ℕ := extend dd_150_149_143 141
 
-private def reject_150_149_143_141_118 : P 4 118 dd_150_149_143_141 := ⟨by decide +kernel⟩
+private def reject_150_149_143_141 : PLift (search 5 141 dd_150_149_143_141 = false) := ⟨by decide +kernel⟩
 
-private def reject_150_149_143_141_119 : P 4 119 dd_150_149_143_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_141_120 : P 4 120 dd_150_149_143_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_141_121 : P 4 121 dd_150_149_143_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_141_122 : P 4 122 dd_150_149_143_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_141_123 : P 4 123 dd_150_149_143_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_141_124 : P 4 124 dd_150_149_143_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_141_125 : P 4 125 dd_150_149_143_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_141_126 : P 4 126 dd_150_149_143_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_141_127 : P 4 127 dd_150_149_143_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_141_128 : P 4 128 dd_150_149_143_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_141_129 : P 4 129 dd_150_149_143_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_141_130 : P 4 130 dd_150_149_143_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_141_131 : P 4 131 dd_150_149_143_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_141_132 : P 4 132 dd_150_149_143_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_141_133 : P 4 133 dd_150_149_143_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_141_136 : P 4 136 dd_150_149_143_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_141_137 : P 4 137 dd_150_149_143_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_141_138 : P 4 138 dd_150_149_143_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_141_139 : P 4 139 dd_150_149_143_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_143_141 : P 5 141 dd_150_149_143 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,136,137,138,139] (by decide +kernel) ⟨reject_150_149_143_141_118, reject_150_149_143_141_119, reject_150_149_143_141_120, reject_150_149_143_141_121, reject_150_149_143_141_122, reject_150_149_143_141_123, reject_150_149_143_141_124, reject_150_149_143_141_125, reject_150_149_143_141_126, reject_150_149_143_141_127, reject_150_149_143_141_128, reject_150_149_143_141_129, reject_150_149_143_141_130, reject_150_149_143_141_131, reject_150_149_143_141_132, reject_150_149_143_141_133, reject_150_149_143_141_136, reject_150_149_143_141_137, reject_150_149_143_141_138, reject_150_149_143_141_139⟩⟩
-
-private def reject_150_149_143 : P 6 143 dd_150_149 := ⟨node [131,132,133,134,135,136,137,138,139,140,141] (by decide +kernel) ⟨reject_150_149_143_131, reject_150_149_143_132, reject_150_149_143_133, reject_150_149_143_134, reject_150_149_143_135, reject_150_149_143_136, reject_150_149_143_137, reject_150_149_143_138, reject_150_149_143_139, reject_150_149_143_140, reject_150_149_143_141⟩⟩
+private def reject_150_149_143 : PLift (search 6 143 dd_150_149_143 = false) := ⟨by
+  change (search 5 131 dd_150_149_143_131 || (search 5 132 dd_150_149_143_132 || (search 5 133 dd_150_149_143_133 || (search 5 134 dd_150_149_143_134 || (search 5 135 dd_150_149_143_135 || (search 5 136 dd_150_149_143_136 || (search 5 137 dd_150_149_143_137 || (search 5 138 dd_150_149_143_138 || (search 5 139 dd_150_149_143_139 || (search 5 140 dd_150_149_143_140 || (search 5 141 dd_150_149_143_141 || (false)))))))))))) = false
+  rw [reject_150_149_143_131.down, reject_150_149_143_132.down, reject_150_149_143_133.down, reject_150_149_143_134.down, reject_150_149_143_135.down, reject_150_149_143_136.down, reject_150_149_143_137.down, reject_150_149_143_138.down, reject_150_149_143_139.down, reject_150_149_143_140.down, reject_150_149_143_141.down]
+  rfl⟩
 
 private def dd_150_149_144 : ℕ := extend dd_150_149 144
 
-private def reject_150_149_144_131 : P 5 131 dd_150_149_144 := ⟨by decide +kernel⟩
+private def dd_150_149_144_131 : ℕ := extend dd_150_149_144 131
 
-private def reject_150_149_144_132 : P 5 132 dd_150_149_144 := ⟨by decide +kernel⟩
+private def reject_150_149_144_131 : PLift (search 5 131 dd_150_149_144_131 = false) := ⟨by
+  decide +kernel⟩
 
-private def reject_150_149_144_133 : P 5 133 dd_150_149_144 := ⟨by decide +kernel⟩
+private def dd_150_149_144_132 : ℕ := extend dd_150_149_144 132
 
-private def reject_150_149_144_134 : P 5 134 dd_150_149_144 := ⟨by decide +kernel⟩
+private def reject_150_149_144_132 : PLift (search 5 132 dd_150_149_144_132 = false) := ⟨by
+  decide +kernel⟩
 
-private def reject_150_149_144_135 : P 5 135 dd_150_149_144 := ⟨by decide +kernel⟩
+private def dd_150_149_144_133 : ℕ := extend dd_150_149_144 133
 
-private def reject_150_149_144_136 : P 5 136 dd_150_149_144 := ⟨by decide +kernel⟩
+private def reject_150_149_144_133 : PLift (search 5 133 dd_150_149_144_133 = false) := ⟨by
+  decide +kernel⟩
+
+private def dd_150_149_144_134 : ℕ := extend dd_150_149_144 134
+
+private def reject_150_149_144_134 : PLift (search 5 134 dd_150_149_144_134 = false) := ⟨by
+  decide +kernel⟩
+
+private def dd_150_149_144_135 : ℕ := extend dd_150_149_144 135
+
+private def reject_150_149_144_135 : PLift (search 5 135 dd_150_149_144_135 = false) := ⟨by
+  decide +kernel⟩
+
+private def dd_150_149_144_136 : ℕ := extend dd_150_149_144 136
+
+private def reject_150_149_144_136 : PLift (search 5 136 dd_150_149_144_136 = false) := ⟨by
+  decide +kernel⟩
 
 private def dd_150_149_144_137 : ℕ := extend dd_150_149_144 137
 
-private def reject_150_149_144_137_118 : P 4 118 dd_150_149_144_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_137_119 : P 4 119 dd_150_149_144_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_137_120 : P 4 120 dd_150_149_144_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_137_121 : P 4 121 dd_150_149_144_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_137_122 : P 4 122 dd_150_149_144_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_137_123 : P 4 123 dd_150_149_144_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_137_124 : P 4 124 dd_150_149_144_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_137_125 : P 4 125 dd_150_149_144_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_137_126 : P 4 126 dd_150_149_144_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_137_127 : P 4 127 dd_150_149_144_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_137_128 : P 4 128 dd_150_149_144_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_137_129 : P 4 129 dd_150_149_144_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_137_130 : P 4 130 dd_150_149_144_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_137_133 : P 4 133 dd_150_149_144_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_137_134 : P 4 134 dd_150_149_144_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_137_135 : P 4 135 dd_150_149_144_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_137 : P 5 137 dd_150_149_144 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,129,130,133,134,135] (by decide +kernel) ⟨reject_150_149_144_137_118, reject_150_149_144_137_119, reject_150_149_144_137_120, reject_150_149_144_137_121, reject_150_149_144_137_122, reject_150_149_144_137_123, reject_150_149_144_137_124, reject_150_149_144_137_125, reject_150_149_144_137_126, reject_150_149_144_137_127, reject_150_149_144_137_128, reject_150_149_144_137_129, reject_150_149_144_137_130, reject_150_149_144_137_133, reject_150_149_144_137_134, reject_150_149_144_137_135⟩⟩
+private def reject_150_149_144_137 : PLift (search 5 137 dd_150_149_144_137 = false) := ⟨by decide +kernel⟩
 
 private def dd_150_149_144_138 : ℕ := extend dd_150_149_144 138
 
-private def reject_150_149_144_138_118 : P 4 118 dd_150_149_144_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_138_119 : P 4 119 dd_150_149_144_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_138_120 : P 4 120 dd_150_149_144_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_138_121 : P 4 121 dd_150_149_144_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_138_122 : P 4 122 dd_150_149_144_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_138_123 : P 4 123 dd_150_149_144_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_138_124 : P 4 124 dd_150_149_144_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_138_125 : P 4 125 dd_150_149_144_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_138_126 : P 4 126 dd_150_149_144_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_138_127 : P 4 127 dd_150_149_144_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_138_128 : P 4 128 dd_150_149_144_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_138_129 : P 4 129 dd_150_149_144_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_138_130 : P 4 130 dd_150_149_144_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_138_131 : P 4 131 dd_150_149_144_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_138_134 : P 4 134 dd_150_149_144_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_138_135 : P 4 135 dd_150_149_144_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_138_136 : P 4 136 dd_150_149_144_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_138 : P 5 138 dd_150_149_144 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,129,130,131,134,135,136] (by decide +kernel) ⟨reject_150_149_144_138_118, reject_150_149_144_138_119, reject_150_149_144_138_120, reject_150_149_144_138_121, reject_150_149_144_138_122, reject_150_149_144_138_123, reject_150_149_144_138_124, reject_150_149_144_138_125, reject_150_149_144_138_126, reject_150_149_144_138_127, reject_150_149_144_138_128, reject_150_149_144_138_129, reject_150_149_144_138_130, reject_150_149_144_138_131, reject_150_149_144_138_134, reject_150_149_144_138_135, reject_150_149_144_138_136⟩⟩
+private def reject_150_149_144_138 : PLift (search 5 138 dd_150_149_144_138 = false) := ⟨by decide +kernel⟩
 
 private def dd_150_149_144_139 : ℕ := extend dd_150_149_144 139
 
-private def reject_150_149_144_139_118 : P 4 118 dd_150_149_144_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_139_119 : P 4 119 dd_150_149_144_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_139_120 : P 4 120 dd_150_149_144_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_139_121 : P 4 121 dd_150_149_144_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_139_122 : P 4 122 dd_150_149_144_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_139_123 : P 4 123 dd_150_149_144_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_139_124 : P 4 124 dd_150_149_144_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_139_125 : P 4 125 dd_150_149_144_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_139_126 : P 4 126 dd_150_149_144_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_139_127 : P 4 127 dd_150_149_144_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_139_128 : P 4 128 dd_150_149_144_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_139_129 : P 4 129 dd_150_149_144_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_139_130 : P 4 130 dd_150_149_144_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_139_131 : P 4 131 dd_150_149_144_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_139_132 : P 4 132 dd_150_149_144_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_139_135 : P 4 135 dd_150_149_144_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_139_136 : P 4 136 dd_150_149_144_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_139_137 : P 4 137 dd_150_149_144_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_139 : P 5 139 dd_150_149_144 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,135,136,137] (by decide +kernel) ⟨reject_150_149_144_139_118, reject_150_149_144_139_119, reject_150_149_144_139_120, reject_150_149_144_139_121, reject_150_149_144_139_122, reject_150_149_144_139_123, reject_150_149_144_139_124, reject_150_149_144_139_125, reject_150_149_144_139_126, reject_150_149_144_139_127, reject_150_149_144_139_128, reject_150_149_144_139_129, reject_150_149_144_139_130, reject_150_149_144_139_131, reject_150_149_144_139_132, reject_150_149_144_139_135, reject_150_149_144_139_136, reject_150_149_144_139_137⟩⟩
+private def reject_150_149_144_139 : PLift (search 5 139 dd_150_149_144_139 = false) := ⟨by decide +kernel⟩
 
 private def dd_150_149_144_140 : ℕ := extend dd_150_149_144 140
 
-private def reject_150_149_144_140_118 : P 4 118 dd_150_149_144_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_140_119 : P 4 119 dd_150_149_144_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_140_120 : P 4 120 dd_150_149_144_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_140_121 : P 4 121 dd_150_149_144_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_140_122 : P 4 122 dd_150_149_144_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_140_123 : P 4 123 dd_150_149_144_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_140_124 : P 4 124 dd_150_149_144_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_140_125 : P 4 125 dd_150_149_144_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_140_126 : P 4 126 dd_150_149_144_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_140_127 : P 4 127 dd_150_149_144_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_140_128 : P 4 128 dd_150_149_144_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_140_129 : P 4 129 dd_150_149_144_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_140_130 : P 4 130 dd_150_149_144_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_140_131 : P 4 131 dd_150_149_144_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_140_132 : P 4 132 dd_150_149_144_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_140_133 : P 4 133 dd_150_149_144_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_140_136 : P 4 136 dd_150_149_144_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_140_137 : P 4 137 dd_150_149_144_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_140_138 : P 4 138 dd_150_149_144_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_140 : P 5 140 dd_150_149_144 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,136,137,138] (by decide +kernel) ⟨reject_150_149_144_140_118, reject_150_149_144_140_119, reject_150_149_144_140_120, reject_150_149_144_140_121, reject_150_149_144_140_122, reject_150_149_144_140_123, reject_150_149_144_140_124, reject_150_149_144_140_125, reject_150_149_144_140_126, reject_150_149_144_140_127, reject_150_149_144_140_128, reject_150_149_144_140_129, reject_150_149_144_140_130, reject_150_149_144_140_131, reject_150_149_144_140_132, reject_150_149_144_140_133, reject_150_149_144_140_136, reject_150_149_144_140_137, reject_150_149_144_140_138⟩⟩
+private def reject_150_149_144_140 : PLift (search 5 140 dd_150_149_144_140 = false) := ⟨by decide +kernel⟩
 
 private def dd_150_149_144_141 : ℕ := extend dd_150_149_144 141
 
-private def reject_150_149_144_141_118 : P 4 118 dd_150_149_144_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_141_119 : P 4 119 dd_150_149_144_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_141_120 : P 4 120 dd_150_149_144_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_141_121 : P 4 121 dd_150_149_144_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_141_122 : P 4 122 dd_150_149_144_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_141_123 : P 4 123 dd_150_149_144_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_141_124 : P 4 124 dd_150_149_144_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_141_125 : P 4 125 dd_150_149_144_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_141_126 : P 4 126 dd_150_149_144_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_141_127 : P 4 127 dd_150_149_144_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_141_128 : P 4 128 dd_150_149_144_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_141_129 : P 4 129 dd_150_149_144_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_141_130 : P 4 130 dd_150_149_144_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_141_131 : P 4 131 dd_150_149_144_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_141_132 : P 4 132 dd_150_149_144_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_141_133 : P 4 133 dd_150_149_144_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_141_134 : P 4 134 dd_150_149_144_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_141_137 : P 4 137 dd_150_149_144_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_141_138 : P 4 138 dd_150_149_144_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_141_139 : P 4 139 dd_150_149_144_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_141 : P 5 141 dd_150_149_144 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,137,138,139] (by decide +kernel) ⟨reject_150_149_144_141_118, reject_150_149_144_141_119, reject_150_149_144_141_120, reject_150_149_144_141_121, reject_150_149_144_141_122, reject_150_149_144_141_123, reject_150_149_144_141_124, reject_150_149_144_141_125, reject_150_149_144_141_126, reject_150_149_144_141_127, reject_150_149_144_141_128, reject_150_149_144_141_129, reject_150_149_144_141_130, reject_150_149_144_141_131, reject_150_149_144_141_132, reject_150_149_144_141_133, reject_150_149_144_141_134, reject_150_149_144_141_137, reject_150_149_144_141_138, reject_150_149_144_141_139⟩⟩
+private def reject_150_149_144_141 : PLift (search 5 141 dd_150_149_144_141 = false) := ⟨by decide +kernel⟩
 
 private def dd_150_149_144_142 : ℕ := extend dd_150_149_144 142
 
-private def reject_150_149_144_142_118 : P 4 118 dd_150_149_144_142 := ⟨by decide +kernel⟩
+private def reject_150_149_144_142 : PLift (search 5 142 dd_150_149_144_142 = false) := ⟨by decide +kernel⟩
 
-private def reject_150_149_144_142_119 : P 4 119 dd_150_149_144_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_142_120 : P 4 120 dd_150_149_144_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_142_121 : P 4 121 dd_150_149_144_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_142_122 : P 4 122 dd_150_149_144_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_142_123 : P 4 123 dd_150_149_144_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_142_124 : P 4 124 dd_150_149_144_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_142_125 : P 4 125 dd_150_149_144_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_142_126 : P 4 126 dd_150_149_144_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_142_127 : P 4 127 dd_150_149_144_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_142_128 : P 4 128 dd_150_149_144_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_142_129 : P 4 129 dd_150_149_144_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_142_130 : P 4 130 dd_150_149_144_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_142_131 : P 4 131 dd_150_149_144_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_142_132 : P 4 132 dd_150_149_144_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_142_133 : P 4 133 dd_150_149_144_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_142_134 : P 4 134 dd_150_149_144_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_142_135 : P 4 135 dd_150_149_144_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_142_138 : P 4 138 dd_150_149_144_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_142_139 : P 4 139 dd_150_149_144_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_142_140 : P 4 140 dd_150_149_144_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_144_142 : P 5 142 dd_150_149_144 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,138,139,140] (by decide +kernel) ⟨reject_150_149_144_142_118, reject_150_149_144_142_119, reject_150_149_144_142_120, reject_150_149_144_142_121, reject_150_149_144_142_122, reject_150_149_144_142_123, reject_150_149_144_142_124, reject_150_149_144_142_125, reject_150_149_144_142_126, reject_150_149_144_142_127, reject_150_149_144_142_128, reject_150_149_144_142_129, reject_150_149_144_142_130, reject_150_149_144_142_131, reject_150_149_144_142_132, reject_150_149_144_142_133, reject_150_149_144_142_134, reject_150_149_144_142_135, reject_150_149_144_142_138, reject_150_149_144_142_139, reject_150_149_144_142_140⟩⟩
-
-private def reject_150_149_144 : P 6 144 dd_150_149 := ⟨node [131,132,133,134,135,136,137,138,139,140,141,142] (by decide +kernel) ⟨reject_150_149_144_131, reject_150_149_144_132, reject_150_149_144_133, reject_150_149_144_134, reject_150_149_144_135, reject_150_149_144_136, reject_150_149_144_137, reject_150_149_144_138, reject_150_149_144_139, reject_150_149_144_140, reject_150_149_144_141, reject_150_149_144_142⟩⟩
+private def reject_150_149_144 : PLift (search 6 144 dd_150_149_144 = false) := ⟨by
+  change (search 5 131 dd_150_149_144_131 || (search 5 132 dd_150_149_144_132 || (search 5 133 dd_150_149_144_133 || (search 5 134 dd_150_149_144_134 || (search 5 135 dd_150_149_144_135 || (search 5 136 dd_150_149_144_136 || (search 5 137 dd_150_149_144_137 || (search 5 138 dd_150_149_144_138 || (search 5 139 dd_150_149_144_139 || (search 5 140 dd_150_149_144_140 || (search 5 141 dd_150_149_144_141 || (search 5 142 dd_150_149_144_142 || (false))))))))))))) = false
+  rw [reject_150_149_144_131.down, reject_150_149_144_132.down, reject_150_149_144_133.down, reject_150_149_144_134.down, reject_150_149_144_135.down, reject_150_149_144_136.down, reject_150_149_144_137.down, reject_150_149_144_138.down, reject_150_149_144_139.down, reject_150_149_144_140.down, reject_150_149_144_141.down, reject_150_149_144_142.down]
+  rfl⟩
 
 private def dd_150_149_145 : ℕ := extend dd_150_149 145
 
-private def reject_150_149_145_131 : P 5 131 dd_150_149_145 := ⟨by decide +kernel⟩
+private def dd_150_149_145_131 : ℕ := extend dd_150_149_145 131
 
-private def reject_150_149_145_132 : P 5 132 dd_150_149_145 := ⟨by decide +kernel⟩
+private def reject_150_149_145_131 : PLift (search 5 131 dd_150_149_145_131 = false) := ⟨by
+  decide +kernel⟩
 
-private def reject_150_149_145_133 : P 5 133 dd_150_149_145 := ⟨by decide +kernel⟩
+private def dd_150_149_145_132 : ℕ := extend dd_150_149_145 132
 
-private def reject_150_149_145_134 : P 5 134 dd_150_149_145 := ⟨by decide +kernel⟩
+private def reject_150_149_145_132 : PLift (search 5 132 dd_150_149_145_132 = false) := ⟨by
+  decide +kernel⟩
 
-private def reject_150_149_145_135 : P 5 135 dd_150_149_145 := ⟨by decide +kernel⟩
+private def dd_150_149_145_133 : ℕ := extend dd_150_149_145 133
 
-private def reject_150_149_145_136 : P 5 136 dd_150_149_145 := ⟨by decide +kernel⟩
+private def reject_150_149_145_133 : PLift (search 5 133 dd_150_149_145_133 = false) := ⟨by
+  decide +kernel⟩
 
-private def reject_150_149_145_137 : P 5 137 dd_150_149_145 := ⟨by decide +kernel⟩
+private def dd_150_149_145_134 : ℕ := extend dd_150_149_145 134
+
+private def reject_150_149_145_134 : PLift (search 5 134 dd_150_149_145_134 = false) := ⟨by
+  decide +kernel⟩
+
+private def dd_150_149_145_135 : ℕ := extend dd_150_149_145 135
+
+private def reject_150_149_145_135 : PLift (search 5 135 dd_150_149_145_135 = false) := ⟨by
+  decide +kernel⟩
+
+private def dd_150_149_145_136 : ℕ := extend dd_150_149_145 136
+
+private def reject_150_149_145_136 : PLift (search 5 136 dd_150_149_145_136 = false) := ⟨by
+  decide +kernel⟩
+
+private def dd_150_149_145_137 : ℕ := extend dd_150_149_145 137
+
+private def reject_150_149_145_137 : PLift (search 5 137 dd_150_149_145_137 = false) := ⟨by
+  decide +kernel⟩
 
 private def dd_150_149_145_138 : ℕ := extend dd_150_149_145 138
 
-private def reject_150_149_145_138_118 : P 4 118 dd_150_149_145_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_138_119 : P 4 119 dd_150_149_145_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_138_120 : P 4 120 dd_150_149_145_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_138_121 : P 4 121 dd_150_149_145_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_138_122 : P 4 122 dd_150_149_145_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_138_123 : P 4 123 dd_150_149_145_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_138_124 : P 4 124 dd_150_149_145_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_138_125 : P 4 125 dd_150_149_145_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_138_126 : P 4 126 dd_150_149_145_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_138_127 : P 4 127 dd_150_149_145_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_138_128 : P 4 128 dd_150_149_145_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_138_129 : P 4 129 dd_150_149_145_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_138_130 : P 4 130 dd_150_149_145_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_138_131 : P 4 131 dd_150_149_145_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_138_132 : P 4 132 dd_150_149_145_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_138_135 : P 4 135 dd_150_149_145_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_138_136 : P 4 136 dd_150_149_145_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_138 : P 5 138 dd_150_149_145 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,135,136] (by decide +kernel) ⟨reject_150_149_145_138_118, reject_150_149_145_138_119, reject_150_149_145_138_120, reject_150_149_145_138_121, reject_150_149_145_138_122, reject_150_149_145_138_123, reject_150_149_145_138_124, reject_150_149_145_138_125, reject_150_149_145_138_126, reject_150_149_145_138_127, reject_150_149_145_138_128, reject_150_149_145_138_129, reject_150_149_145_138_130, reject_150_149_145_138_131, reject_150_149_145_138_132, reject_150_149_145_138_135, reject_150_149_145_138_136⟩⟩
+private def reject_150_149_145_138 : PLift (search 5 138 dd_150_149_145_138 = false) := ⟨by decide +kernel⟩
 
 private def dd_150_149_145_139 : ℕ := extend dd_150_149_145 139
 
-private def reject_150_149_145_139_118 : P 4 118 dd_150_149_145_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_139_119 : P 4 119 dd_150_149_145_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_139_120 : P 4 120 dd_150_149_145_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_139_121 : P 4 121 dd_150_149_145_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_139_122 : P 4 122 dd_150_149_145_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_139_123 : P 4 123 dd_150_149_145_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_139_124 : P 4 124 dd_150_149_145_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_139_125 : P 4 125 dd_150_149_145_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_139_126 : P 4 126 dd_150_149_145_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_139_127 : P 4 127 dd_150_149_145_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_139_128 : P 4 128 dd_150_149_145_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_139_129 : P 4 129 dd_150_149_145_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_139_130 : P 4 130 dd_150_149_145_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_139_131 : P 4 131 dd_150_149_145_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_139_132 : P 4 132 dd_150_149_145_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_139_133 : P 4 133 dd_150_149_145_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_139_136 : P 4 136 dd_150_149_145_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_139_137 : P 4 137 dd_150_149_145_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_139 : P 5 139 dd_150_149_145 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,136,137] (by decide +kernel) ⟨reject_150_149_145_139_118, reject_150_149_145_139_119, reject_150_149_145_139_120, reject_150_149_145_139_121, reject_150_149_145_139_122, reject_150_149_145_139_123, reject_150_149_145_139_124, reject_150_149_145_139_125, reject_150_149_145_139_126, reject_150_149_145_139_127, reject_150_149_145_139_128, reject_150_149_145_139_129, reject_150_149_145_139_130, reject_150_149_145_139_131, reject_150_149_145_139_132, reject_150_149_145_139_133, reject_150_149_145_139_136, reject_150_149_145_139_137⟩⟩
+private def reject_150_149_145_139 : PLift (search 5 139 dd_150_149_145_139 = false) := ⟨by decide +kernel⟩
 
 private def dd_150_149_145_140 : ℕ := extend dd_150_149_145 140
 
-private def reject_150_149_145_140_118 : P 4 118 dd_150_149_145_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_140_119 : P 4 119 dd_150_149_145_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_140_120 : P 4 120 dd_150_149_145_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_140_121 : P 4 121 dd_150_149_145_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_140_122 : P 4 122 dd_150_149_145_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_140_123 : P 4 123 dd_150_149_145_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_140_124 : P 4 124 dd_150_149_145_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_140_125 : P 4 125 dd_150_149_145_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_140_126 : P 4 126 dd_150_149_145_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_140_127 : P 4 127 dd_150_149_145_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_140_128 : P 4 128 dd_150_149_145_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_140_129 : P 4 129 dd_150_149_145_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_140_130 : P 4 130 dd_150_149_145_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_140_131 : P 4 131 dd_150_149_145_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_140_132 : P 4 132 dd_150_149_145_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_140_133 : P 4 133 dd_150_149_145_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_140_134 : P 4 134 dd_150_149_145_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_140_137 : P 4 137 dd_150_149_145_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_140_138 : P 4 138 dd_150_149_145_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_140 : P 5 140 dd_150_149_145 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,137,138] (by decide +kernel) ⟨reject_150_149_145_140_118, reject_150_149_145_140_119, reject_150_149_145_140_120, reject_150_149_145_140_121, reject_150_149_145_140_122, reject_150_149_145_140_123, reject_150_149_145_140_124, reject_150_149_145_140_125, reject_150_149_145_140_126, reject_150_149_145_140_127, reject_150_149_145_140_128, reject_150_149_145_140_129, reject_150_149_145_140_130, reject_150_149_145_140_131, reject_150_149_145_140_132, reject_150_149_145_140_133, reject_150_149_145_140_134, reject_150_149_145_140_137, reject_150_149_145_140_138⟩⟩
+private def reject_150_149_145_140 : PLift (search 5 140 dd_150_149_145_140 = false) := ⟨by decide +kernel⟩
 
 private def dd_150_149_145_141 : ℕ := extend dd_150_149_145 141
 
-private def reject_150_149_145_141_118 : P 4 118 dd_150_149_145_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_141_119 : P 4 119 dd_150_149_145_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_141_120 : P 4 120 dd_150_149_145_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_141_121 : P 4 121 dd_150_149_145_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_141_122 : P 4 122 dd_150_149_145_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_141_123 : P 4 123 dd_150_149_145_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_141_124 : P 4 124 dd_150_149_145_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_141_125 : P 4 125 dd_150_149_145_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_141_126 : P 4 126 dd_150_149_145_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_141_127 : P 4 127 dd_150_149_145_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_141_128 : P 4 128 dd_150_149_145_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_141_129 : P 4 129 dd_150_149_145_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_141_130 : P 4 130 dd_150_149_145_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_141_131 : P 4 131 dd_150_149_145_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_141_132 : P 4 132 dd_150_149_145_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_141_133 : P 4 133 dd_150_149_145_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_141_134 : P 4 134 dd_150_149_145_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_141_135 : P 4 135 dd_150_149_145_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_141_138 : P 4 138 dd_150_149_145_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_141_139 : P 4 139 dd_150_149_145_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_141 : P 5 141 dd_150_149_145 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,138,139] (by decide +kernel) ⟨reject_150_149_145_141_118, reject_150_149_145_141_119, reject_150_149_145_141_120, reject_150_149_145_141_121, reject_150_149_145_141_122, reject_150_149_145_141_123, reject_150_149_145_141_124, reject_150_149_145_141_125, reject_150_149_145_141_126, reject_150_149_145_141_127, reject_150_149_145_141_128, reject_150_149_145_141_129, reject_150_149_145_141_130, reject_150_149_145_141_131, reject_150_149_145_141_132, reject_150_149_145_141_133, reject_150_149_145_141_134, reject_150_149_145_141_135, reject_150_149_145_141_138, reject_150_149_145_141_139⟩⟩
+private def reject_150_149_145_141 : PLift (search 5 141 dd_150_149_145_141 = false) := ⟨by decide +kernel⟩
 
 private def dd_150_149_145_142 : ℕ := extend dd_150_149_145 142
 
-private def reject_150_149_145_142_118 : P 4 118 dd_150_149_145_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_142_119 : P 4 119 dd_150_149_145_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_142_120 : P 4 120 dd_150_149_145_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_142_121 : P 4 121 dd_150_149_145_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_142_122 : P 4 122 dd_150_149_145_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_142_123 : P 4 123 dd_150_149_145_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_142_124 : P 4 124 dd_150_149_145_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_142_125 : P 4 125 dd_150_149_145_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_142_126 : P 4 126 dd_150_149_145_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_142_127 : P 4 127 dd_150_149_145_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_142_128 : P 4 128 dd_150_149_145_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_142_129 : P 4 129 dd_150_149_145_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_142_130 : P 4 130 dd_150_149_145_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_142_131 : P 4 131 dd_150_149_145_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_142_132 : P 4 132 dd_150_149_145_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_142_133 : P 4 133 dd_150_149_145_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_142_134 : P 4 134 dd_150_149_145_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_142_135 : P 4 135 dd_150_149_145_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_142_136 : P 4 136 dd_150_149_145_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_142_139 : P 4 139 dd_150_149_145_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_142_140 : P 4 140 dd_150_149_145_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_142 : P 5 142 dd_150_149_145 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,139,140] (by decide +kernel) ⟨reject_150_149_145_142_118, reject_150_149_145_142_119, reject_150_149_145_142_120, reject_150_149_145_142_121, reject_150_149_145_142_122, reject_150_149_145_142_123, reject_150_149_145_142_124, reject_150_149_145_142_125, reject_150_149_145_142_126, reject_150_149_145_142_127, reject_150_149_145_142_128, reject_150_149_145_142_129, reject_150_149_145_142_130, reject_150_149_145_142_131, reject_150_149_145_142_132, reject_150_149_145_142_133, reject_150_149_145_142_134, reject_150_149_145_142_135, reject_150_149_145_142_136, reject_150_149_145_142_139, reject_150_149_145_142_140⟩⟩
+private def reject_150_149_145_142 : PLift (search 5 142 dd_150_149_145_142 = false) := ⟨by decide +kernel⟩
 
 private def dd_150_149_145_143 : ℕ := extend dd_150_149_145 143
 
-private def reject_150_149_145_143_118 : P 4 118 dd_150_149_145_143 := ⟨by decide +kernel⟩
+private def reject_150_149_145_143 : PLift (search 5 143 dd_150_149_145_143 = false) := ⟨by decide +kernel⟩
 
-private def reject_150_149_145_143_119 : P 4 119 dd_150_149_145_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_143_120 : P 4 120 dd_150_149_145_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_143_121 : P 4 121 dd_150_149_145_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_143_122 : P 4 122 dd_150_149_145_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_143_123 : P 4 123 dd_150_149_145_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_143_124 : P 4 124 dd_150_149_145_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_143_125 : P 4 125 dd_150_149_145_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_143_126 : P 4 126 dd_150_149_145_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_143_127 : P 4 127 dd_150_149_145_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_143_128 : P 4 128 dd_150_149_145_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_143_129 : P 4 129 dd_150_149_145_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_143_130 : P 4 130 dd_150_149_145_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_143_131 : P 4 131 dd_150_149_145_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_143_132 : P 4 132 dd_150_149_145_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_143_133 : P 4 133 dd_150_149_145_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_143_134 : P 4 134 dd_150_149_145_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_143_135 : P 4 135 dd_150_149_145_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_143_136 : P 4 136 dd_150_149_145_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_143_137 : P 4 137 dd_150_149_145_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_143_140 : P 4 140 dd_150_149_145_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_143_141 : P 4 141 dd_150_149_145_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_145_143 : P 5 143 dd_150_149_145 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,140,141] (by decide +kernel) ⟨reject_150_149_145_143_118, reject_150_149_145_143_119, reject_150_149_145_143_120, reject_150_149_145_143_121, reject_150_149_145_143_122, reject_150_149_145_143_123, reject_150_149_145_143_124, reject_150_149_145_143_125, reject_150_149_145_143_126, reject_150_149_145_143_127, reject_150_149_145_143_128, reject_150_149_145_143_129, reject_150_149_145_143_130, reject_150_149_145_143_131, reject_150_149_145_143_132, reject_150_149_145_143_133, reject_150_149_145_143_134, reject_150_149_145_143_135, reject_150_149_145_143_136, reject_150_149_145_143_137, reject_150_149_145_143_140, reject_150_149_145_143_141⟩⟩
-
-private def reject_150_149_145 : P 6 145 dd_150_149 := ⟨node [131,132,133,134,135,136,137,138,139,140,141,142,143] (by decide +kernel) ⟨reject_150_149_145_131, reject_150_149_145_132, reject_150_149_145_133, reject_150_149_145_134, reject_150_149_145_135, reject_150_149_145_136, reject_150_149_145_137, reject_150_149_145_138, reject_150_149_145_139, reject_150_149_145_140, reject_150_149_145_141, reject_150_149_145_142, reject_150_149_145_143⟩⟩
+private def reject_150_149_145 : PLift (search 6 145 dd_150_149_145 = false) := ⟨by
+  change (search 5 131 dd_150_149_145_131 || (search 5 132 dd_150_149_145_132 || (search 5 133 dd_150_149_145_133 || (search 5 134 dd_150_149_145_134 || (search 5 135 dd_150_149_145_135 || (search 5 136 dd_150_149_145_136 || (search 5 137 dd_150_149_145_137 || (search 5 138 dd_150_149_145_138 || (search 5 139 dd_150_149_145_139 || (search 5 140 dd_150_149_145_140 || (search 5 141 dd_150_149_145_141 || (search 5 142 dd_150_149_145_142 || (search 5 143 dd_150_149_145_143 || (false)))))))))))))) = false
+  rw [reject_150_149_145_131.down, reject_150_149_145_132.down, reject_150_149_145_133.down, reject_150_149_145_134.down, reject_150_149_145_135.down, reject_150_149_145_136.down, reject_150_149_145_137.down, reject_150_149_145_138.down, reject_150_149_145_139.down, reject_150_149_145_140.down, reject_150_149_145_141.down, reject_150_149_145_142.down, reject_150_149_145_143.down]
+  rfl⟩
 
 private def dd_150_149_146 : ℕ := extend dd_150_149 146
 
-private def reject_150_149_146_131 : P 5 131 dd_150_149_146 := ⟨by decide +kernel⟩
+private def dd_150_149_146_131 : ℕ := extend dd_150_149_146 131
 
-private def reject_150_149_146_132 : P 5 132 dd_150_149_146 := ⟨by decide +kernel⟩
+private def reject_150_149_146_131 : PLift (search 5 131 dd_150_149_146_131 = false) := ⟨by
+  decide +kernel⟩
 
-private def reject_150_149_146_133 : P 5 133 dd_150_149_146 := ⟨by decide +kernel⟩
+private def dd_150_149_146_132 : ℕ := extend dd_150_149_146 132
 
-private def reject_150_149_146_134 : P 5 134 dd_150_149_146 := ⟨by decide +kernel⟩
+private def reject_150_149_146_132 : PLift (search 5 132 dd_150_149_146_132 = false) := ⟨by
+  decide +kernel⟩
 
-private def reject_150_149_146_135 : P 5 135 dd_150_149_146 := ⟨by decide +kernel⟩
+private def dd_150_149_146_133 : ℕ := extend dd_150_149_146 133
 
-private def reject_150_149_146_136 : P 5 136 dd_150_149_146 := ⟨by decide +kernel⟩
+private def reject_150_149_146_133 : PLift (search 5 133 dd_150_149_146_133 = false) := ⟨by
+  decide +kernel⟩
 
-private def reject_150_149_146_137 : P 5 137 dd_150_149_146 := ⟨by decide +kernel⟩
+private def dd_150_149_146_134 : ℕ := extend dd_150_149_146 134
+
+private def reject_150_149_146_134 : PLift (search 5 134 dd_150_149_146_134 = false) := ⟨by
+  decide +kernel⟩
+
+private def dd_150_149_146_135 : ℕ := extend dd_150_149_146 135
+
+private def reject_150_149_146_135 : PLift (search 5 135 dd_150_149_146_135 = false) := ⟨by
+  decide +kernel⟩
+
+private def dd_150_149_146_136 : ℕ := extend dd_150_149_146 136
+
+private def reject_150_149_146_136 : PLift (search 5 136 dd_150_149_146_136 = false) := ⟨by
+  decide +kernel⟩
+
+private def dd_150_149_146_137 : ℕ := extend dd_150_149_146 137
+
+private def reject_150_149_146_137 : PLift (search 5 137 dd_150_149_146_137 = false) := ⟨by
+  decide +kernel⟩
 
 private def dd_150_149_146_138 : ℕ := extend dd_150_149_146 138
 
-private def reject_150_149_146_138_118 : P 4 118 dd_150_149_146_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_138_119 : P 4 119 dd_150_149_146_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_138_120 : P 4 120 dd_150_149_146_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_138_121 : P 4 121 dd_150_149_146_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_138_122 : P 4 122 dd_150_149_146_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_138_123 : P 4 123 dd_150_149_146_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_138_124 : P 4 124 dd_150_149_146_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_138_125 : P 4 125 dd_150_149_146_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_138_126 : P 4 126 dd_150_149_146_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_138_127 : P 4 127 dd_150_149_146_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_138_128 : P 4 128 dd_150_149_146_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_138_129 : P 4 129 dd_150_149_146_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_138_130 : P 4 130 dd_150_149_146_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_138_131 : P 4 131 dd_150_149_146_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_138_132 : P 4 132 dd_150_149_146_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_138_133 : P 4 133 dd_150_149_146_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_138_136 : P 4 136 dd_150_149_146_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_138 : P 5 138 dd_150_149_146 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,136] (by decide +kernel) ⟨reject_150_149_146_138_118, reject_150_149_146_138_119, reject_150_149_146_138_120, reject_150_149_146_138_121, reject_150_149_146_138_122, reject_150_149_146_138_123, reject_150_149_146_138_124, reject_150_149_146_138_125, reject_150_149_146_138_126, reject_150_149_146_138_127, reject_150_149_146_138_128, reject_150_149_146_138_129, reject_150_149_146_138_130, reject_150_149_146_138_131, reject_150_149_146_138_132, reject_150_149_146_138_133, reject_150_149_146_138_136⟩⟩
+private def reject_150_149_146_138 : PLift (search 5 138 dd_150_149_146_138 = false) := ⟨by decide +kernel⟩
 
 private def dd_150_149_146_139 : ℕ := extend dd_150_149_146 139
 
-private def reject_150_149_146_139_118 : P 4 118 dd_150_149_146_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_139_119 : P 4 119 dd_150_149_146_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_139_120 : P 4 120 dd_150_149_146_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_139_121 : P 4 121 dd_150_149_146_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_139_122 : P 4 122 dd_150_149_146_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_139_123 : P 4 123 dd_150_149_146_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_139_124 : P 4 124 dd_150_149_146_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_139_125 : P 4 125 dd_150_149_146_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_139_126 : P 4 126 dd_150_149_146_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_139_127 : P 4 127 dd_150_149_146_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_139_128 : P 4 128 dd_150_149_146_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_139_129 : P 4 129 dd_150_149_146_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_139_130 : P 4 130 dd_150_149_146_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_139_131 : P 4 131 dd_150_149_146_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_139_132 : P 4 132 dd_150_149_146_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_139_133 : P 4 133 dd_150_149_146_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_139_134 : P 4 134 dd_150_149_146_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_139_137 : P 4 137 dd_150_149_146_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_139 : P 5 139 dd_150_149_146 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,137] (by decide +kernel) ⟨reject_150_149_146_139_118, reject_150_149_146_139_119, reject_150_149_146_139_120, reject_150_149_146_139_121, reject_150_149_146_139_122, reject_150_149_146_139_123, reject_150_149_146_139_124, reject_150_149_146_139_125, reject_150_149_146_139_126, reject_150_149_146_139_127, reject_150_149_146_139_128, reject_150_149_146_139_129, reject_150_149_146_139_130, reject_150_149_146_139_131, reject_150_149_146_139_132, reject_150_149_146_139_133, reject_150_149_146_139_134, reject_150_149_146_139_137⟩⟩
+private def reject_150_149_146_139 : PLift (search 5 139 dd_150_149_146_139 = false) := ⟨by decide +kernel⟩
 
 private def dd_150_149_146_140 : ℕ := extend dd_150_149_146 140
 
-private def reject_150_149_146_140_118 : P 4 118 dd_150_149_146_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_140_119 : P 4 119 dd_150_149_146_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_140_120 : P 4 120 dd_150_149_146_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_140_121 : P 4 121 dd_150_149_146_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_140_122 : P 4 122 dd_150_149_146_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_140_123 : P 4 123 dd_150_149_146_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_140_124 : P 4 124 dd_150_149_146_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_140_125 : P 4 125 dd_150_149_146_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_140_126 : P 4 126 dd_150_149_146_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_140_127 : P 4 127 dd_150_149_146_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_140_128 : P 4 128 dd_150_149_146_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_140_129 : P 4 129 dd_150_149_146_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_140_130 : P 4 130 dd_150_149_146_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_140_131 : P 4 131 dd_150_149_146_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_140_132 : P 4 132 dd_150_149_146_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_140_133 : P 4 133 dd_150_149_146_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_140_134 : P 4 134 dd_150_149_146_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_140_135 : P 4 135 dd_150_149_146_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_140_138 : P 4 138 dd_150_149_146_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_140 : P 5 140 dd_150_149_146 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,138] (by decide +kernel) ⟨reject_150_149_146_140_118, reject_150_149_146_140_119, reject_150_149_146_140_120, reject_150_149_146_140_121, reject_150_149_146_140_122, reject_150_149_146_140_123, reject_150_149_146_140_124, reject_150_149_146_140_125, reject_150_149_146_140_126, reject_150_149_146_140_127, reject_150_149_146_140_128, reject_150_149_146_140_129, reject_150_149_146_140_130, reject_150_149_146_140_131, reject_150_149_146_140_132, reject_150_149_146_140_133, reject_150_149_146_140_134, reject_150_149_146_140_135, reject_150_149_146_140_138⟩⟩
+private def reject_150_149_146_140 : PLift (search 5 140 dd_150_149_146_140 = false) := ⟨by decide +kernel⟩
 
 private def dd_150_149_146_141 : ℕ := extend dd_150_149_146 141
 
-private def reject_150_149_146_141_118 : P 4 118 dd_150_149_146_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_141_119 : P 4 119 dd_150_149_146_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_141_120 : P 4 120 dd_150_149_146_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_141_121 : P 4 121 dd_150_149_146_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_141_122 : P 4 122 dd_150_149_146_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_141_123 : P 4 123 dd_150_149_146_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_141_124 : P 4 124 dd_150_149_146_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_141_125 : P 4 125 dd_150_149_146_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_141_126 : P 4 126 dd_150_149_146_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_141_127 : P 4 127 dd_150_149_146_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_141_128 : P 4 128 dd_150_149_146_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_141_129 : P 4 129 dd_150_149_146_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_141_130 : P 4 130 dd_150_149_146_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_141_131 : P 4 131 dd_150_149_146_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_141_132 : P 4 132 dd_150_149_146_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_141_133 : P 4 133 dd_150_149_146_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_141_134 : P 4 134 dd_150_149_146_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_141_135 : P 4 135 dd_150_149_146_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_141_136 : P 4 136 dd_150_149_146_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_141_139 : P 4 139 dd_150_149_146_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_141 : P 5 141 dd_150_149_146 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,139] (by decide +kernel) ⟨reject_150_149_146_141_118, reject_150_149_146_141_119, reject_150_149_146_141_120, reject_150_149_146_141_121, reject_150_149_146_141_122, reject_150_149_146_141_123, reject_150_149_146_141_124, reject_150_149_146_141_125, reject_150_149_146_141_126, reject_150_149_146_141_127, reject_150_149_146_141_128, reject_150_149_146_141_129, reject_150_149_146_141_130, reject_150_149_146_141_131, reject_150_149_146_141_132, reject_150_149_146_141_133, reject_150_149_146_141_134, reject_150_149_146_141_135, reject_150_149_146_141_136, reject_150_149_146_141_139⟩⟩
+private def reject_150_149_146_141 : PLift (search 5 141 dd_150_149_146_141 = false) := ⟨by decide +kernel⟩
 
 private def dd_150_149_146_142 : ℕ := extend dd_150_149_146 142
 
-private def reject_150_149_146_142_118 : P 4 118 dd_150_149_146_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_142_119 : P 4 119 dd_150_149_146_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_142_120 : P 4 120 dd_150_149_146_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_142_121 : P 4 121 dd_150_149_146_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_142_122 : P 4 122 dd_150_149_146_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_142_123 : P 4 123 dd_150_149_146_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_142_124 : P 4 124 dd_150_149_146_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_142_125 : P 4 125 dd_150_149_146_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_142_126 : P 4 126 dd_150_149_146_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_142_127 : P 4 127 dd_150_149_146_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_142_128 : P 4 128 dd_150_149_146_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_142_129 : P 4 129 dd_150_149_146_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_142_130 : P 4 130 dd_150_149_146_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_142_131 : P 4 131 dd_150_149_146_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_142_132 : P 4 132 dd_150_149_146_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_142_133 : P 4 133 dd_150_149_146_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_142_134 : P 4 134 dd_150_149_146_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_142_135 : P 4 135 dd_150_149_146_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_142_136 : P 4 136 dd_150_149_146_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_142_137 : P 4 137 dd_150_149_146_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_142_140 : P 4 140 dd_150_149_146_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_142 : P 5 142 dd_150_149_146 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,140] (by decide +kernel) ⟨reject_150_149_146_142_118, reject_150_149_146_142_119, reject_150_149_146_142_120, reject_150_149_146_142_121, reject_150_149_146_142_122, reject_150_149_146_142_123, reject_150_149_146_142_124, reject_150_149_146_142_125, reject_150_149_146_142_126, reject_150_149_146_142_127, reject_150_149_146_142_128, reject_150_149_146_142_129, reject_150_149_146_142_130, reject_150_149_146_142_131, reject_150_149_146_142_132, reject_150_149_146_142_133, reject_150_149_146_142_134, reject_150_149_146_142_135, reject_150_149_146_142_136, reject_150_149_146_142_137, reject_150_149_146_142_140⟩⟩
+private def reject_150_149_146_142 : PLift (search 5 142 dd_150_149_146_142 = false) := ⟨by decide +kernel⟩
 
 private def dd_150_149_146_143 : ℕ := extend dd_150_149_146 143
 
-private def reject_150_149_146_143_118 : P 4 118 dd_150_149_146_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_143_119 : P 4 119 dd_150_149_146_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_143_120 : P 4 120 dd_150_149_146_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_143_121 : P 4 121 dd_150_149_146_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_143_122 : P 4 122 dd_150_149_146_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_143_123 : P 4 123 dd_150_149_146_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_143_124 : P 4 124 dd_150_149_146_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_143_125 : P 4 125 dd_150_149_146_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_143_126 : P 4 126 dd_150_149_146_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_143_127 : P 4 127 dd_150_149_146_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_143_128 : P 4 128 dd_150_149_146_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_143_129 : P 4 129 dd_150_149_146_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_143_130 : P 4 130 dd_150_149_146_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_143_131 : P 4 131 dd_150_149_146_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_143_132 : P 4 132 dd_150_149_146_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_143_133 : P 4 133 dd_150_149_146_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_143_134 : P 4 134 dd_150_149_146_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_143_135 : P 4 135 dd_150_149_146_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_143_136 : P 4 136 dd_150_149_146_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_143_137 : P 4 137 dd_150_149_146_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_143_138 : P 4 138 dd_150_149_146_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_143_141 : P 4 141 dd_150_149_146_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_143 : P 5 143 dd_150_149_146 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,141] (by decide +kernel) ⟨reject_150_149_146_143_118, reject_150_149_146_143_119, reject_150_149_146_143_120, reject_150_149_146_143_121, reject_150_149_146_143_122, reject_150_149_146_143_123, reject_150_149_146_143_124, reject_150_149_146_143_125, reject_150_149_146_143_126, reject_150_149_146_143_127, reject_150_149_146_143_128, reject_150_149_146_143_129, reject_150_149_146_143_130, reject_150_149_146_143_131, reject_150_149_146_143_132, reject_150_149_146_143_133, reject_150_149_146_143_134, reject_150_149_146_143_135, reject_150_149_146_143_136, reject_150_149_146_143_137, reject_150_149_146_143_138, reject_150_149_146_143_141⟩⟩
+private def reject_150_149_146_143 : PLift (search 5 143 dd_150_149_146_143 = false) := ⟨by decide +kernel⟩
 
 private def dd_150_149_146_144 : ℕ := extend dd_150_149_146 144
 
-private def reject_150_149_146_144_118 : P 4 118 dd_150_149_146_144 := ⟨by decide +kernel⟩
+private def reject_150_149_146_144 : PLift (search 5 144 dd_150_149_146_144 = false) := ⟨by decide +kernel⟩
 
-private def reject_150_149_146_144_119 : P 4 119 dd_150_149_146_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_144_120 : P 4 120 dd_150_149_146_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_144_121 : P 4 121 dd_150_149_146_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_144_122 : P 4 122 dd_150_149_146_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_144_123 : P 4 123 dd_150_149_146_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_144_124 : P 4 124 dd_150_149_146_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_144_125 : P 4 125 dd_150_149_146_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_144_126 : P 4 126 dd_150_149_146_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_144_127 : P 4 127 dd_150_149_146_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_144_128 : P 4 128 dd_150_149_146_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_144_129 : P 4 129 dd_150_149_146_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_144_130 : P 4 130 dd_150_149_146_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_144_131 : P 4 131 dd_150_149_146_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_144_132 : P 4 132 dd_150_149_146_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_144_133 : P 4 133 dd_150_149_146_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_144_134 : P 4 134 dd_150_149_146_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_144_135 : P 4 135 dd_150_149_146_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_144_136 : P 4 136 dd_150_149_146_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_144_137 : P 4 137 dd_150_149_146_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_144_138 : P 4 138 dd_150_149_146_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_144_139 : P 4 139 dd_150_149_146_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_144_142 : P 4 142 dd_150_149_146_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_146_144 : P 5 144 dd_150_149_146 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,142] (by decide +kernel) ⟨reject_150_149_146_144_118, reject_150_149_146_144_119, reject_150_149_146_144_120, reject_150_149_146_144_121, reject_150_149_146_144_122, reject_150_149_146_144_123, reject_150_149_146_144_124, reject_150_149_146_144_125, reject_150_149_146_144_126, reject_150_149_146_144_127, reject_150_149_146_144_128, reject_150_149_146_144_129, reject_150_149_146_144_130, reject_150_149_146_144_131, reject_150_149_146_144_132, reject_150_149_146_144_133, reject_150_149_146_144_134, reject_150_149_146_144_135, reject_150_149_146_144_136, reject_150_149_146_144_137, reject_150_149_146_144_138, reject_150_149_146_144_139, reject_150_149_146_144_142⟩⟩
-
-private def reject_150_149_146 : P 6 146 dd_150_149 := ⟨node [131,132,133,134,135,136,137,138,139,140,141,142,143,144] (by decide +kernel) ⟨reject_150_149_146_131, reject_150_149_146_132, reject_150_149_146_133, reject_150_149_146_134, reject_150_149_146_135, reject_150_149_146_136, reject_150_149_146_137, reject_150_149_146_138, reject_150_149_146_139, reject_150_149_146_140, reject_150_149_146_141, reject_150_149_146_142, reject_150_149_146_143, reject_150_149_146_144⟩⟩
+private def reject_150_149_146 : PLift (search 6 146 dd_150_149_146 = false) := ⟨by
+  change (search 5 131 dd_150_149_146_131 || (search 5 132 dd_150_149_146_132 || (search 5 133 dd_150_149_146_133 || (search 5 134 dd_150_149_146_134 || (search 5 135 dd_150_149_146_135 || (search 5 136 dd_150_149_146_136 || (search 5 137 dd_150_149_146_137 || (search 5 138 dd_150_149_146_138 || (search 5 139 dd_150_149_146_139 || (search 5 140 dd_150_149_146_140 || (search 5 141 dd_150_149_146_141 || (search 5 142 dd_150_149_146_142 || (search 5 143 dd_150_149_146_143 || (search 5 144 dd_150_149_146_144 || (false))))))))))))))) = false
+  rw [reject_150_149_146_131.down, reject_150_149_146_132.down, reject_150_149_146_133.down, reject_150_149_146_134.down, reject_150_149_146_135.down, reject_150_149_146_136.down, reject_150_149_146_137.down, reject_150_149_146_138.down, reject_150_149_146_139.down, reject_150_149_146_140.down, reject_150_149_146_141.down, reject_150_149_146_142.down, reject_150_149_146_143.down, reject_150_149_146_144.down]
+  rfl⟩
 
 private def dd_150_149_147 : ℕ := extend dd_150_149 147
 
-private def reject_150_149_147_131 : P 5 131 dd_150_149_147 := ⟨by decide +kernel⟩
+private def dd_150_149_147_131 : ℕ := extend dd_150_149_147 131
 
-private def reject_150_149_147_132 : P 5 132 dd_150_149_147 := ⟨by decide +kernel⟩
+private def reject_150_149_147_131 : PLift (search 5 131 dd_150_149_147_131 = false) := ⟨by
+  decide +kernel⟩
 
-private def reject_150_149_147_133 : P 5 133 dd_150_149_147 := ⟨by decide +kernel⟩
+private def dd_150_149_147_132 : ℕ := extend dd_150_149_147 132
 
-private def reject_150_149_147_134 : P 5 134 dd_150_149_147 := ⟨by decide +kernel⟩
+private def reject_150_149_147_132 : PLift (search 5 132 dd_150_149_147_132 = false) := ⟨by
+  decide +kernel⟩
 
-private def reject_150_149_147_135 : P 5 135 dd_150_149_147 := ⟨by decide +kernel⟩
+private def dd_150_149_147_133 : ℕ := extend dd_150_149_147 133
 
-private def reject_150_149_147_136 : P 5 136 dd_150_149_147 := ⟨by decide +kernel⟩
+private def reject_150_149_147_133 : PLift (search 5 133 dd_150_149_147_133 = false) := ⟨by
+  decide +kernel⟩
 
-private def reject_150_149_147_137 : P 5 137 dd_150_149_147 := ⟨by decide +kernel⟩
+private def dd_150_149_147_134 : ℕ := extend dd_150_149_147 134
+
+private def reject_150_149_147_134 : PLift (search 5 134 dd_150_149_147_134 = false) := ⟨by
+  decide +kernel⟩
+
+private def dd_150_149_147_135 : ℕ := extend dd_150_149_147 135
+
+private def reject_150_149_147_135 : PLift (search 5 135 dd_150_149_147_135 = false) := ⟨by
+  decide +kernel⟩
+
+private def dd_150_149_147_136 : ℕ := extend dd_150_149_147 136
+
+private def reject_150_149_147_136 : PLift (search 5 136 dd_150_149_147_136 = false) := ⟨by
+  decide +kernel⟩
+
+private def dd_150_149_147_137 : ℕ := extend dd_150_149_147 137
+
+private def reject_150_149_147_137 : PLift (search 5 137 dd_150_149_147_137 = false) := ⟨by
+  decide +kernel⟩
 
 private def dd_150_149_147_138 : ℕ := extend dd_150_149_147 138
 
-private def reject_150_149_147_138_118 : P 4 118 dd_150_149_147_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_138_119 : P 4 119 dd_150_149_147_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_138_120 : P 4 120 dd_150_149_147_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_138_121 : P 4 121 dd_150_149_147_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_138_122 : P 4 122 dd_150_149_147_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_138_123 : P 4 123 dd_150_149_147_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_138_124 : P 4 124 dd_150_149_147_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_138_125 : P 4 125 dd_150_149_147_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_138_126 : P 4 126 dd_150_149_147_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_138_127 : P 4 127 dd_150_149_147_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_138_128 : P 4 128 dd_150_149_147_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_138_129 : P 4 129 dd_150_149_147_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_138_130 : P 4 130 dd_150_149_147_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_138_131 : P 4 131 dd_150_149_147_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_138_132 : P 4 132 dd_150_149_147_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_138_133 : P 4 133 dd_150_149_147_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_138_134 : P 4 134 dd_150_149_147_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_138 : P 5 138 dd_150_149_147 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134] (by decide +kernel) ⟨reject_150_149_147_138_118, reject_150_149_147_138_119, reject_150_149_147_138_120, reject_150_149_147_138_121, reject_150_149_147_138_122, reject_150_149_147_138_123, reject_150_149_147_138_124, reject_150_149_147_138_125, reject_150_149_147_138_126, reject_150_149_147_138_127, reject_150_149_147_138_128, reject_150_149_147_138_129, reject_150_149_147_138_130, reject_150_149_147_138_131, reject_150_149_147_138_132, reject_150_149_147_138_133, reject_150_149_147_138_134⟩⟩
+private def reject_150_149_147_138 : PLift (search 5 138 dd_150_149_147_138 = false) := ⟨by decide +kernel⟩
 
 private def dd_150_149_147_139 : ℕ := extend dd_150_149_147 139
 
-private def reject_150_149_147_139_118 : P 4 118 dd_150_149_147_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_139_119 : P 4 119 dd_150_149_147_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_139_120 : P 4 120 dd_150_149_147_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_139_121 : P 4 121 dd_150_149_147_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_139_122 : P 4 122 dd_150_149_147_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_139_123 : P 4 123 dd_150_149_147_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_139_124 : P 4 124 dd_150_149_147_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_139_125 : P 4 125 dd_150_149_147_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_139_126 : P 4 126 dd_150_149_147_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_139_127 : P 4 127 dd_150_149_147_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_139_128 : P 4 128 dd_150_149_147_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_139_129 : P 4 129 dd_150_149_147_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_139_130 : P 4 130 dd_150_149_147_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_139_131 : P 4 131 dd_150_149_147_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_139_132 : P 4 132 dd_150_149_147_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_139_133 : P 4 133 dd_150_149_147_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_139_134 : P 4 134 dd_150_149_147_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_139_135 : P 4 135 dd_150_149_147_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_139 : P 5 139 dd_150_149_147 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135] (by decide +kernel) ⟨reject_150_149_147_139_118, reject_150_149_147_139_119, reject_150_149_147_139_120, reject_150_149_147_139_121, reject_150_149_147_139_122, reject_150_149_147_139_123, reject_150_149_147_139_124, reject_150_149_147_139_125, reject_150_149_147_139_126, reject_150_149_147_139_127, reject_150_149_147_139_128, reject_150_149_147_139_129, reject_150_149_147_139_130, reject_150_149_147_139_131, reject_150_149_147_139_132, reject_150_149_147_139_133, reject_150_149_147_139_134, reject_150_149_147_139_135⟩⟩
+private def reject_150_149_147_139 : PLift (search 5 139 dd_150_149_147_139 = false) := ⟨by decide +kernel⟩
 
 private def dd_150_149_147_140 : ℕ := extend dd_150_149_147 140
 
-private def reject_150_149_147_140_118 : P 4 118 dd_150_149_147_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_140_119 : P 4 119 dd_150_149_147_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_140_120 : P 4 120 dd_150_149_147_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_140_121 : P 4 121 dd_150_149_147_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_140_122 : P 4 122 dd_150_149_147_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_140_123 : P 4 123 dd_150_149_147_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_140_124 : P 4 124 dd_150_149_147_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_140_125 : P 4 125 dd_150_149_147_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_140_126 : P 4 126 dd_150_149_147_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_140_127 : P 4 127 dd_150_149_147_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_140_128 : P 4 128 dd_150_149_147_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_140_129 : P 4 129 dd_150_149_147_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_140_130 : P 4 130 dd_150_149_147_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_140_131 : P 4 131 dd_150_149_147_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_140_132 : P 4 132 dd_150_149_147_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_140_133 : P 4 133 dd_150_149_147_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_140_134 : P 4 134 dd_150_149_147_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_140_135 : P 4 135 dd_150_149_147_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_140_136 : P 4 136 dd_150_149_147_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_140 : P 5 140 dd_150_149_147 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136] (by decide +kernel) ⟨reject_150_149_147_140_118, reject_150_149_147_140_119, reject_150_149_147_140_120, reject_150_149_147_140_121, reject_150_149_147_140_122, reject_150_149_147_140_123, reject_150_149_147_140_124, reject_150_149_147_140_125, reject_150_149_147_140_126, reject_150_149_147_140_127, reject_150_149_147_140_128, reject_150_149_147_140_129, reject_150_149_147_140_130, reject_150_149_147_140_131, reject_150_149_147_140_132, reject_150_149_147_140_133, reject_150_149_147_140_134, reject_150_149_147_140_135, reject_150_149_147_140_136⟩⟩
+private def reject_150_149_147_140 : PLift (search 5 140 dd_150_149_147_140 = false) := ⟨by decide +kernel⟩
 
 private def dd_150_149_147_141 : ℕ := extend dd_150_149_147 141
 
-private def reject_150_149_147_141_118 : P 4 118 dd_150_149_147_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_141_119 : P 4 119 dd_150_149_147_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_141_120 : P 4 120 dd_150_149_147_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_141_121 : P 4 121 dd_150_149_147_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_141_122 : P 4 122 dd_150_149_147_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_141_123 : P 4 123 dd_150_149_147_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_141_124 : P 4 124 dd_150_149_147_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_141_125 : P 4 125 dd_150_149_147_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_141_126 : P 4 126 dd_150_149_147_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_141_127 : P 4 127 dd_150_149_147_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_141_128 : P 4 128 dd_150_149_147_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_141_129 : P 4 129 dd_150_149_147_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_141_130 : P 4 130 dd_150_149_147_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_141_131 : P 4 131 dd_150_149_147_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_141_132 : P 4 132 dd_150_149_147_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_141_133 : P 4 133 dd_150_149_147_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_141_134 : P 4 134 dd_150_149_147_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_141_135 : P 4 135 dd_150_149_147_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_141_136 : P 4 136 dd_150_149_147_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_141_137 : P 4 137 dd_150_149_147_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_141 : P 5 141 dd_150_149_147 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137] (by decide +kernel) ⟨reject_150_149_147_141_118, reject_150_149_147_141_119, reject_150_149_147_141_120, reject_150_149_147_141_121, reject_150_149_147_141_122, reject_150_149_147_141_123, reject_150_149_147_141_124, reject_150_149_147_141_125, reject_150_149_147_141_126, reject_150_149_147_141_127, reject_150_149_147_141_128, reject_150_149_147_141_129, reject_150_149_147_141_130, reject_150_149_147_141_131, reject_150_149_147_141_132, reject_150_149_147_141_133, reject_150_149_147_141_134, reject_150_149_147_141_135, reject_150_149_147_141_136, reject_150_149_147_141_137⟩⟩
+private def reject_150_149_147_141 : PLift (search 5 141 dd_150_149_147_141 = false) := ⟨by decide +kernel⟩
 
 private def dd_150_149_147_142 : ℕ := extend dd_150_149_147 142
 
-private def reject_150_149_147_142_118 : P 4 118 dd_150_149_147_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_142_119 : P 4 119 dd_150_149_147_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_142_120 : P 4 120 dd_150_149_147_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_142_121 : P 4 121 dd_150_149_147_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_142_122 : P 4 122 dd_150_149_147_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_142_123 : P 4 123 dd_150_149_147_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_142_124 : P 4 124 dd_150_149_147_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_142_125 : P 4 125 dd_150_149_147_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_142_126 : P 4 126 dd_150_149_147_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_142_127 : P 4 127 dd_150_149_147_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_142_128 : P 4 128 dd_150_149_147_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_142_129 : P 4 129 dd_150_149_147_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_142_130 : P 4 130 dd_150_149_147_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_142_131 : P 4 131 dd_150_149_147_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_142_132 : P 4 132 dd_150_149_147_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_142_133 : P 4 133 dd_150_149_147_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_142_134 : P 4 134 dd_150_149_147_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_142_135 : P 4 135 dd_150_149_147_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_142_136 : P 4 136 dd_150_149_147_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_142_137 : P 4 137 dd_150_149_147_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_142_138 : P 4 138 dd_150_149_147_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_142 : P 5 142 dd_150_149_147 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138] (by decide +kernel) ⟨reject_150_149_147_142_118, reject_150_149_147_142_119, reject_150_149_147_142_120, reject_150_149_147_142_121, reject_150_149_147_142_122, reject_150_149_147_142_123, reject_150_149_147_142_124, reject_150_149_147_142_125, reject_150_149_147_142_126, reject_150_149_147_142_127, reject_150_149_147_142_128, reject_150_149_147_142_129, reject_150_149_147_142_130, reject_150_149_147_142_131, reject_150_149_147_142_132, reject_150_149_147_142_133, reject_150_149_147_142_134, reject_150_149_147_142_135, reject_150_149_147_142_136, reject_150_149_147_142_137, reject_150_149_147_142_138⟩⟩
+private def reject_150_149_147_142 : PLift (search 5 142 dd_150_149_147_142 = false) := ⟨by decide +kernel⟩
 
 private def dd_150_149_147_143 : ℕ := extend dd_150_149_147 143
 
-private def reject_150_149_147_143_118 : P 4 118 dd_150_149_147_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_143_119 : P 4 119 dd_150_149_147_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_143_120 : P 4 120 dd_150_149_147_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_143_121 : P 4 121 dd_150_149_147_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_143_122 : P 4 122 dd_150_149_147_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_143_123 : P 4 123 dd_150_149_147_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_143_124 : P 4 124 dd_150_149_147_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_143_125 : P 4 125 dd_150_149_147_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_143_126 : P 4 126 dd_150_149_147_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_143_127 : P 4 127 dd_150_149_147_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_143_128 : P 4 128 dd_150_149_147_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_143_129 : P 4 129 dd_150_149_147_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_143_130 : P 4 130 dd_150_149_147_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_143_131 : P 4 131 dd_150_149_147_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_143_132 : P 4 132 dd_150_149_147_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_143_133 : P 4 133 dd_150_149_147_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_143_134 : P 4 134 dd_150_149_147_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_143_135 : P 4 135 dd_150_149_147_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_143_136 : P 4 136 dd_150_149_147_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_143_137 : P 4 137 dd_150_149_147_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_143_138 : P 4 138 dd_150_149_147_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_143_139 : P 4 139 dd_150_149_147_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_143 : P 5 143 dd_150_149_147 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139] (by decide +kernel) ⟨reject_150_149_147_143_118, reject_150_149_147_143_119, reject_150_149_147_143_120, reject_150_149_147_143_121, reject_150_149_147_143_122, reject_150_149_147_143_123, reject_150_149_147_143_124, reject_150_149_147_143_125, reject_150_149_147_143_126, reject_150_149_147_143_127, reject_150_149_147_143_128, reject_150_149_147_143_129, reject_150_149_147_143_130, reject_150_149_147_143_131, reject_150_149_147_143_132, reject_150_149_147_143_133, reject_150_149_147_143_134, reject_150_149_147_143_135, reject_150_149_147_143_136, reject_150_149_147_143_137, reject_150_149_147_143_138, reject_150_149_147_143_139⟩⟩
+private def reject_150_149_147_143 : PLift (search 5 143 dd_150_149_147_143 = false) := ⟨by decide +kernel⟩
 
 private def dd_150_149_147_144 : ℕ := extend dd_150_149_147 144
 
-private def reject_150_149_147_144_118 : P 4 118 dd_150_149_147_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_144_119 : P 4 119 dd_150_149_147_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_144_120 : P 4 120 dd_150_149_147_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_144_121 : P 4 121 dd_150_149_147_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_144_122 : P 4 122 dd_150_149_147_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_144_123 : P 4 123 dd_150_149_147_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_144_124 : P 4 124 dd_150_149_147_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_144_125 : P 4 125 dd_150_149_147_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_144_126 : P 4 126 dd_150_149_147_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_144_127 : P 4 127 dd_150_149_147_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_144_128 : P 4 128 dd_150_149_147_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_144_129 : P 4 129 dd_150_149_147_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_144_130 : P 4 130 dd_150_149_147_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_144_131 : P 4 131 dd_150_149_147_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_144_132 : P 4 132 dd_150_149_147_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_144_133 : P 4 133 dd_150_149_147_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_144_134 : P 4 134 dd_150_149_147_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_144_135 : P 4 135 dd_150_149_147_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_144_136 : P 4 136 dd_150_149_147_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_144_137 : P 4 137 dd_150_149_147_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_144_138 : P 4 138 dd_150_149_147_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_144_139 : P 4 139 dd_150_149_147_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_144_140 : P 4 140 dd_150_149_147_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_144 : P 5 144 dd_150_149_147 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140] (by decide +kernel) ⟨reject_150_149_147_144_118, reject_150_149_147_144_119, reject_150_149_147_144_120, reject_150_149_147_144_121, reject_150_149_147_144_122, reject_150_149_147_144_123, reject_150_149_147_144_124, reject_150_149_147_144_125, reject_150_149_147_144_126, reject_150_149_147_144_127, reject_150_149_147_144_128, reject_150_149_147_144_129, reject_150_149_147_144_130, reject_150_149_147_144_131, reject_150_149_147_144_132, reject_150_149_147_144_133, reject_150_149_147_144_134, reject_150_149_147_144_135, reject_150_149_147_144_136, reject_150_149_147_144_137, reject_150_149_147_144_138, reject_150_149_147_144_139, reject_150_149_147_144_140⟩⟩
+private def reject_150_149_147_144 : PLift (search 5 144 dd_150_149_147_144 = false) := ⟨by decide +kernel⟩
 
 private def dd_150_149_147_145 : ℕ := extend dd_150_149_147 145
 
-private def reject_150_149_147_145_118 : P 4 118 dd_150_149_147_145 := ⟨by decide +kernel⟩
+private def reject_150_149_147_145 : PLift (search 5 145 dd_150_149_147_145 = false) := ⟨by decide +kernel⟩
 
-private def reject_150_149_147_145_119 : P 4 119 dd_150_149_147_145 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_145_120 : P 4 120 dd_150_149_147_145 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_145_121 : P 4 121 dd_150_149_147_145 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_145_122 : P 4 122 dd_150_149_147_145 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_145_123 : P 4 123 dd_150_149_147_145 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_145_124 : P 4 124 dd_150_149_147_145 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_145_125 : P 4 125 dd_150_149_147_145 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_145_126 : P 4 126 dd_150_149_147_145 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_145_127 : P 4 127 dd_150_149_147_145 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_145_128 : P 4 128 dd_150_149_147_145 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_145_129 : P 4 129 dd_150_149_147_145 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_145_130 : P 4 130 dd_150_149_147_145 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_145_131 : P 4 131 dd_150_149_147_145 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_145_132 : P 4 132 dd_150_149_147_145 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_145_133 : P 4 133 dd_150_149_147_145 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_145_134 : P 4 134 dd_150_149_147_145 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_145_135 : P 4 135 dd_150_149_147_145 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_145_136 : P 4 136 dd_150_149_147_145 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_145_137 : P 4 137 dd_150_149_147_145 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_145_138 : P 4 138 dd_150_149_147_145 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_145_139 : P 4 139 dd_150_149_147_145 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_145_140 : P 4 140 dd_150_149_147_145 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_145_141 : P 4 141 dd_150_149_147_145 := ⟨by decide +kernel⟩
-
-private def reject_150_149_147_145 : P 5 145 dd_150_149_147 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141] (by decide +kernel) ⟨reject_150_149_147_145_118, reject_150_149_147_145_119, reject_150_149_147_145_120, reject_150_149_147_145_121, reject_150_149_147_145_122, reject_150_149_147_145_123, reject_150_149_147_145_124, reject_150_149_147_145_125, reject_150_149_147_145_126, reject_150_149_147_145_127, reject_150_149_147_145_128, reject_150_149_147_145_129, reject_150_149_147_145_130, reject_150_149_147_145_131, reject_150_149_147_145_132, reject_150_149_147_145_133, reject_150_149_147_145_134, reject_150_149_147_145_135, reject_150_149_147_145_136, reject_150_149_147_145_137, reject_150_149_147_145_138, reject_150_149_147_145_139, reject_150_149_147_145_140, reject_150_149_147_145_141⟩⟩
-
-private def reject_150_149_147 : P 6 147 dd_150_149 := ⟨node [131,132,133,134,135,136,137,138,139,140,141,142,143,144,145] (by decide +kernel) ⟨reject_150_149_147_131, reject_150_149_147_132, reject_150_149_147_133, reject_150_149_147_134, reject_150_149_147_135, reject_150_149_147_136, reject_150_149_147_137, reject_150_149_147_138, reject_150_149_147_139, reject_150_149_147_140, reject_150_149_147_141, reject_150_149_147_142, reject_150_149_147_143, reject_150_149_147_144, reject_150_149_147_145⟩⟩
+private def reject_150_149_147 : PLift (search 6 147 dd_150_149_147 = false) := ⟨by
+  change (search 5 131 dd_150_149_147_131 || (search 5 132 dd_150_149_147_132 || (search 5 133 dd_150_149_147_133 || (search 5 134 dd_150_149_147_134 || (search 5 135 dd_150_149_147_135 || (search 5 136 dd_150_149_147_136 || (search 5 137 dd_150_149_147_137 || (search 5 138 dd_150_149_147_138 || (search 5 139 dd_150_149_147_139 || (search 5 140 dd_150_149_147_140 || (search 5 141 dd_150_149_147_141 || (search 5 142 dd_150_149_147_142 || (search 5 143 dd_150_149_147_143 || (search 5 144 dd_150_149_147_144 || (search 5 145 dd_150_149_147_145 || (false)))))))))))))))) = false
+  rw [reject_150_149_147_131.down, reject_150_149_147_132.down, reject_150_149_147_133.down, reject_150_149_147_134.down, reject_150_149_147_135.down, reject_150_149_147_136.down, reject_150_149_147_137.down, reject_150_149_147_138.down, reject_150_149_147_139.down, reject_150_149_147_140.down, reject_150_149_147_141.down, reject_150_149_147_142.down, reject_150_149_147_143.down, reject_150_149_147_144.down, reject_150_149_147_145.down]
+  rfl⟩
 
 private def dd_150_149_148 : ℕ := extend dd_150_149 148
 
-private def reject_150_149_148_131 : P 5 131 dd_150_149_148 := ⟨by decide +kernel⟩
+private def dd_150_149_148_131 : ℕ := extend dd_150_149_148 131
 
-private def reject_150_149_148_132 : P 5 132 dd_150_149_148 := ⟨by decide +kernel⟩
+private def reject_150_149_148_131 : PLift (search 5 131 dd_150_149_148_131 = false) := ⟨by
+  decide +kernel⟩
 
-private def reject_150_149_148_133 : P 5 133 dd_150_149_148 := ⟨by decide +kernel⟩
+private def dd_150_149_148_132 : ℕ := extend dd_150_149_148 132
+
+private def reject_150_149_148_132 : PLift (search 5 132 dd_150_149_148_132 = false) := ⟨by
+  decide +kernel⟩
+
+private def dd_150_149_148_133 : ℕ := extend dd_150_149_148 133
+
+private def reject_150_149_148_133 : PLift (search 5 133 dd_150_149_148_133 = false) := ⟨by
+  decide +kernel⟩
 
 private def dd_150_149_148_134 : ℕ := extend dd_150_149_148 134
 
-private def reject_150_149_148_134_118 : P 4 118 dd_150_149_148_134 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_134_119 : P 4 119 dd_150_149_148_134 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_134_120 : P 4 120 dd_150_149_148_134 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_134_121 : P 4 121 dd_150_149_148_134 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_134_122 : P 4 122 dd_150_149_148_134 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_134_123 : P 4 123 dd_150_149_148_134 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_134_124 : P 4 124 dd_150_149_148_134 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_134_125 : P 4 125 dd_150_149_148_134 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_134_126 : P 4 126 dd_150_149_148_134 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_134_127 : P 4 127 dd_150_149_148_134 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_134_128 : P 4 128 dd_150_149_148_134 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_134_129 : P 4 129 dd_150_149_148_134 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_134_130 : P 4 130 dd_150_149_148_134 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_134_131 : P 4 131 dd_150_149_148_134 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_134 : P 5 134 dd_150_149_148 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,129,130,131] (by decide +kernel) ⟨reject_150_149_148_134_118, reject_150_149_148_134_119, reject_150_149_148_134_120, reject_150_149_148_134_121, reject_150_149_148_134_122, reject_150_149_148_134_123, reject_150_149_148_134_124, reject_150_149_148_134_125, reject_150_149_148_134_126, reject_150_149_148_134_127, reject_150_149_148_134_128, reject_150_149_148_134_129, reject_150_149_148_134_130, reject_150_149_148_134_131⟩⟩
+private def reject_150_149_148_134 : PLift (search 5 134 dd_150_149_148_134 = false) := ⟨by decide +kernel⟩
 
 private def dd_150_149_148_135 : ℕ := extend dd_150_149_148 135
 
-private def reject_150_149_148_135_118 : P 4 118 dd_150_149_148_135 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_135_119 : P 4 119 dd_150_149_148_135 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_135_120 : P 4 120 dd_150_149_148_135 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_135_121 : P 4 121 dd_150_149_148_135 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_135_122 : P 4 122 dd_150_149_148_135 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_135_123 : P 4 123 dd_150_149_148_135 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_135_124 : P 4 124 dd_150_149_148_135 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_135_125 : P 4 125 dd_150_149_148_135 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_135_126 : P 4 126 dd_150_149_148_135 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_135_127 : P 4 127 dd_150_149_148_135 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_135_128 : P 4 128 dd_150_149_148_135 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_135_129 : P 4 129 dd_150_149_148_135 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_135_130 : P 4 130 dd_150_149_148_135 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_135_131 : P 4 131 dd_150_149_148_135 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_135_132 : P 4 132 dd_150_149_148_135 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_135 : P 5 135 dd_150_149_148 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,129,130,131,132] (by decide +kernel) ⟨reject_150_149_148_135_118, reject_150_149_148_135_119, reject_150_149_148_135_120, reject_150_149_148_135_121, reject_150_149_148_135_122, reject_150_149_148_135_123, reject_150_149_148_135_124, reject_150_149_148_135_125, reject_150_149_148_135_126, reject_150_149_148_135_127, reject_150_149_148_135_128, reject_150_149_148_135_129, reject_150_149_148_135_130, reject_150_149_148_135_131, reject_150_149_148_135_132⟩⟩
+private def reject_150_149_148_135 : PLift (search 5 135 dd_150_149_148_135 = false) := ⟨by decide +kernel⟩
 
 private def dd_150_149_148_136 : ℕ := extend dd_150_149_148 136
 
-private def reject_150_149_148_136_118 : P 4 118 dd_150_149_148_136 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_136_119 : P 4 119 dd_150_149_148_136 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_136_120 : P 4 120 dd_150_149_148_136 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_136_121 : P 4 121 dd_150_149_148_136 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_136_122 : P 4 122 dd_150_149_148_136 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_136_123 : P 4 123 dd_150_149_148_136 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_136_124 : P 4 124 dd_150_149_148_136 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_136_125 : P 4 125 dd_150_149_148_136 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_136_126 : P 4 126 dd_150_149_148_136 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_136_127 : P 4 127 dd_150_149_148_136 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_136_128 : P 4 128 dd_150_149_148_136 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_136_129 : P 4 129 dd_150_149_148_136 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_136_130 : P 4 130 dd_150_149_148_136 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_136_131 : P 4 131 dd_150_149_148_136 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_136_132 : P 4 132 dd_150_149_148_136 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_136_133 : P 4 133 dd_150_149_148_136 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_136 : P 5 136 dd_150_149_148 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133] (by decide +kernel) ⟨reject_150_149_148_136_118, reject_150_149_148_136_119, reject_150_149_148_136_120, reject_150_149_148_136_121, reject_150_149_148_136_122, reject_150_149_148_136_123, reject_150_149_148_136_124, reject_150_149_148_136_125, reject_150_149_148_136_126, reject_150_149_148_136_127, reject_150_149_148_136_128, reject_150_149_148_136_129, reject_150_149_148_136_130, reject_150_149_148_136_131, reject_150_149_148_136_132, reject_150_149_148_136_133⟩⟩
+private def reject_150_149_148_136 : PLift (search 5 136 dd_150_149_148_136 = false) := ⟨by decide +kernel⟩
 
 private def dd_150_149_148_137 : ℕ := extend dd_150_149_148 137
 
-private def reject_150_149_148_137_118 : P 4 118 dd_150_149_148_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_137_119 : P 4 119 dd_150_149_148_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_137_120 : P 4 120 dd_150_149_148_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_137_121 : P 4 121 dd_150_149_148_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_137_122 : P 4 122 dd_150_149_148_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_137_123 : P 4 123 dd_150_149_148_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_137_124 : P 4 124 dd_150_149_148_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_137_125 : P 4 125 dd_150_149_148_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_137_126 : P 4 126 dd_150_149_148_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_137_127 : P 4 127 dd_150_149_148_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_137_128 : P 4 128 dd_150_149_148_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_137_129 : P 4 129 dd_150_149_148_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_137_130 : P 4 130 dd_150_149_148_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_137_131 : P 4 131 dd_150_149_148_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_137_132 : P 4 132 dd_150_149_148_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_137_133 : P 4 133 dd_150_149_148_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_137_134 : P 4 134 dd_150_149_148_137 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_137 : P 5 137 dd_150_149_148 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134] (by decide +kernel) ⟨reject_150_149_148_137_118, reject_150_149_148_137_119, reject_150_149_148_137_120, reject_150_149_148_137_121, reject_150_149_148_137_122, reject_150_149_148_137_123, reject_150_149_148_137_124, reject_150_149_148_137_125, reject_150_149_148_137_126, reject_150_149_148_137_127, reject_150_149_148_137_128, reject_150_149_148_137_129, reject_150_149_148_137_130, reject_150_149_148_137_131, reject_150_149_148_137_132, reject_150_149_148_137_133, reject_150_149_148_137_134⟩⟩
+private def reject_150_149_148_137 : PLift (search 5 137 dd_150_149_148_137 = false) := ⟨by decide +kernel⟩
 
 private def dd_150_149_148_138 : ℕ := extend dd_150_149_148 138
 
-private def reject_150_149_148_138_118 : P 4 118 dd_150_149_148_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_138_119 : P 4 119 dd_150_149_148_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_138_120 : P 4 120 dd_150_149_148_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_138_121 : P 4 121 dd_150_149_148_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_138_122 : P 4 122 dd_150_149_148_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_138_123 : P 4 123 dd_150_149_148_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_138_124 : P 4 124 dd_150_149_148_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_138_125 : P 4 125 dd_150_149_148_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_138_126 : P 4 126 dd_150_149_148_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_138_127 : P 4 127 dd_150_149_148_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_138_128 : P 4 128 dd_150_149_148_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_138_129 : P 4 129 dd_150_149_148_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_138_130 : P 4 130 dd_150_149_148_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_138_131 : P 4 131 dd_150_149_148_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_138_132 : P 4 132 dd_150_149_148_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_138_133 : P 4 133 dd_150_149_148_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_138_134 : P 4 134 dd_150_149_148_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_138_135 : P 4 135 dd_150_149_148_138 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_138 : P 5 138 dd_150_149_148 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135] (by decide +kernel) ⟨reject_150_149_148_138_118, reject_150_149_148_138_119, reject_150_149_148_138_120, reject_150_149_148_138_121, reject_150_149_148_138_122, reject_150_149_148_138_123, reject_150_149_148_138_124, reject_150_149_148_138_125, reject_150_149_148_138_126, reject_150_149_148_138_127, reject_150_149_148_138_128, reject_150_149_148_138_129, reject_150_149_148_138_130, reject_150_149_148_138_131, reject_150_149_148_138_132, reject_150_149_148_138_133, reject_150_149_148_138_134, reject_150_149_148_138_135⟩⟩
+private def reject_150_149_148_138 : PLift (search 5 138 dd_150_149_148_138 = false) := ⟨by decide +kernel⟩
 
 private def dd_150_149_148_139 : ℕ := extend dd_150_149_148 139
 
-private def reject_150_149_148_139_118 : P 4 118 dd_150_149_148_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_139_119 : P 4 119 dd_150_149_148_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_139_120 : P 4 120 dd_150_149_148_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_139_121 : P 4 121 dd_150_149_148_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_139_122 : P 4 122 dd_150_149_148_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_139_123 : P 4 123 dd_150_149_148_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_139_124 : P 4 124 dd_150_149_148_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_139_125 : P 4 125 dd_150_149_148_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_139_126 : P 4 126 dd_150_149_148_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_139_127 : P 4 127 dd_150_149_148_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_139_128 : P 4 128 dd_150_149_148_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_139_129 : P 4 129 dd_150_149_148_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_139_130 : P 4 130 dd_150_149_148_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_139_131 : P 4 131 dd_150_149_148_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_139_132 : P 4 132 dd_150_149_148_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_139_133 : P 4 133 dd_150_149_148_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_139_134 : P 4 134 dd_150_149_148_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_139_135 : P 4 135 dd_150_149_148_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_139_136 : P 4 136 dd_150_149_148_139 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_139 : P 5 139 dd_150_149_148 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136] (by decide +kernel) ⟨reject_150_149_148_139_118, reject_150_149_148_139_119, reject_150_149_148_139_120, reject_150_149_148_139_121, reject_150_149_148_139_122, reject_150_149_148_139_123, reject_150_149_148_139_124, reject_150_149_148_139_125, reject_150_149_148_139_126, reject_150_149_148_139_127, reject_150_149_148_139_128, reject_150_149_148_139_129, reject_150_149_148_139_130, reject_150_149_148_139_131, reject_150_149_148_139_132, reject_150_149_148_139_133, reject_150_149_148_139_134, reject_150_149_148_139_135, reject_150_149_148_139_136⟩⟩
+private def reject_150_149_148_139 : PLift (search 5 139 dd_150_149_148_139 = false) := ⟨by decide +kernel⟩
 
 private def dd_150_149_148_140 : ℕ := extend dd_150_149_148 140
 
-private def reject_150_149_148_140_118 : P 4 118 dd_150_149_148_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_140_119 : P 4 119 dd_150_149_148_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_140_120 : P 4 120 dd_150_149_148_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_140_121 : P 4 121 dd_150_149_148_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_140_122 : P 4 122 dd_150_149_148_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_140_123 : P 4 123 dd_150_149_148_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_140_124 : P 4 124 dd_150_149_148_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_140_125 : P 4 125 dd_150_149_148_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_140_126 : P 4 126 dd_150_149_148_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_140_127 : P 4 127 dd_150_149_148_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_140_128 : P 4 128 dd_150_149_148_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_140_129 : P 4 129 dd_150_149_148_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_140_130 : P 4 130 dd_150_149_148_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_140_131 : P 4 131 dd_150_149_148_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_140_132 : P 4 132 dd_150_149_148_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_140_133 : P 4 133 dd_150_149_148_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_140_134 : P 4 134 dd_150_149_148_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_140_135 : P 4 135 dd_150_149_148_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_140_136 : P 4 136 dd_150_149_148_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_140_137 : P 4 137 dd_150_149_148_140 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_140 : P 5 140 dd_150_149_148 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137] (by decide +kernel) ⟨reject_150_149_148_140_118, reject_150_149_148_140_119, reject_150_149_148_140_120, reject_150_149_148_140_121, reject_150_149_148_140_122, reject_150_149_148_140_123, reject_150_149_148_140_124, reject_150_149_148_140_125, reject_150_149_148_140_126, reject_150_149_148_140_127, reject_150_149_148_140_128, reject_150_149_148_140_129, reject_150_149_148_140_130, reject_150_149_148_140_131, reject_150_149_148_140_132, reject_150_149_148_140_133, reject_150_149_148_140_134, reject_150_149_148_140_135, reject_150_149_148_140_136, reject_150_149_148_140_137⟩⟩
+private def reject_150_149_148_140 : PLift (search 5 140 dd_150_149_148_140 = false) := ⟨by decide +kernel⟩
 
 private def dd_150_149_148_141 : ℕ := extend dd_150_149_148 141
 
-private def reject_150_149_148_141_118 : P 4 118 dd_150_149_148_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_141_119 : P 4 119 dd_150_149_148_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_141_120 : P 4 120 dd_150_149_148_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_141_121 : P 4 121 dd_150_149_148_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_141_122 : P 4 122 dd_150_149_148_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_141_123 : P 4 123 dd_150_149_148_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_141_124 : P 4 124 dd_150_149_148_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_141_125 : P 4 125 dd_150_149_148_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_141_126 : P 4 126 dd_150_149_148_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_141_127 : P 4 127 dd_150_149_148_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_141_128 : P 4 128 dd_150_149_148_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_141_129 : P 4 129 dd_150_149_148_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_141_130 : P 4 130 dd_150_149_148_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_141_131 : P 4 131 dd_150_149_148_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_141_132 : P 4 132 dd_150_149_148_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_141_133 : P 4 133 dd_150_149_148_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_141_134 : P 4 134 dd_150_149_148_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_141_135 : P 4 135 dd_150_149_148_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_141_136 : P 4 136 dd_150_149_148_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_141_137 : P 4 137 dd_150_149_148_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_141_138 : P 4 138 dd_150_149_148_141 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_141 : P 5 141 dd_150_149_148 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138] (by decide +kernel) ⟨reject_150_149_148_141_118, reject_150_149_148_141_119, reject_150_149_148_141_120, reject_150_149_148_141_121, reject_150_149_148_141_122, reject_150_149_148_141_123, reject_150_149_148_141_124, reject_150_149_148_141_125, reject_150_149_148_141_126, reject_150_149_148_141_127, reject_150_149_148_141_128, reject_150_149_148_141_129, reject_150_149_148_141_130, reject_150_149_148_141_131, reject_150_149_148_141_132, reject_150_149_148_141_133, reject_150_149_148_141_134, reject_150_149_148_141_135, reject_150_149_148_141_136, reject_150_149_148_141_137, reject_150_149_148_141_138⟩⟩
+private def reject_150_149_148_141 : PLift (search 5 141 dd_150_149_148_141 = false) := ⟨by decide +kernel⟩
 
 private def dd_150_149_148_142 : ℕ := extend dd_150_149_148 142
 
-private def reject_150_149_148_142_118 : P 4 118 dd_150_149_148_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_142_119 : P 4 119 dd_150_149_148_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_142_120 : P 4 120 dd_150_149_148_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_142_121 : P 4 121 dd_150_149_148_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_142_122 : P 4 122 dd_150_149_148_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_142_123 : P 4 123 dd_150_149_148_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_142_124 : P 4 124 dd_150_149_148_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_142_125 : P 4 125 dd_150_149_148_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_142_126 : P 4 126 dd_150_149_148_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_142_127 : P 4 127 dd_150_149_148_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_142_128 : P 4 128 dd_150_149_148_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_142_129 : P 4 129 dd_150_149_148_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_142_130 : P 4 130 dd_150_149_148_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_142_131 : P 4 131 dd_150_149_148_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_142_132 : P 4 132 dd_150_149_148_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_142_133 : P 4 133 dd_150_149_148_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_142_134 : P 4 134 dd_150_149_148_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_142_135 : P 4 135 dd_150_149_148_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_142_136 : P 4 136 dd_150_149_148_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_142_137 : P 4 137 dd_150_149_148_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_142_138 : P 4 138 dd_150_149_148_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_142_139 : P 4 139 dd_150_149_148_142 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_142 : P 5 142 dd_150_149_148 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139] (by decide +kernel) ⟨reject_150_149_148_142_118, reject_150_149_148_142_119, reject_150_149_148_142_120, reject_150_149_148_142_121, reject_150_149_148_142_122, reject_150_149_148_142_123, reject_150_149_148_142_124, reject_150_149_148_142_125, reject_150_149_148_142_126, reject_150_149_148_142_127, reject_150_149_148_142_128, reject_150_149_148_142_129, reject_150_149_148_142_130, reject_150_149_148_142_131, reject_150_149_148_142_132, reject_150_149_148_142_133, reject_150_149_148_142_134, reject_150_149_148_142_135, reject_150_149_148_142_136, reject_150_149_148_142_137, reject_150_149_148_142_138, reject_150_149_148_142_139⟩⟩
+private def reject_150_149_148_142 : PLift (search 5 142 dd_150_149_148_142 = false) := ⟨by decide +kernel⟩
 
 private def dd_150_149_148_143 : ℕ := extend dd_150_149_148 143
 
-private def reject_150_149_148_143_118 : P 4 118 dd_150_149_148_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_143_119 : P 4 119 dd_150_149_148_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_143_120 : P 4 120 dd_150_149_148_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_143_121 : P 4 121 dd_150_149_148_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_143_122 : P 4 122 dd_150_149_148_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_143_123 : P 4 123 dd_150_149_148_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_143_124 : P 4 124 dd_150_149_148_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_143_125 : P 4 125 dd_150_149_148_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_143_126 : P 4 126 dd_150_149_148_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_143_127 : P 4 127 dd_150_149_148_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_143_128 : P 4 128 dd_150_149_148_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_143_129 : P 4 129 dd_150_149_148_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_143_130 : P 4 130 dd_150_149_148_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_143_131 : P 4 131 dd_150_149_148_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_143_132 : P 4 132 dd_150_149_148_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_143_133 : P 4 133 dd_150_149_148_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_143_134 : P 4 134 dd_150_149_148_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_143_135 : P 4 135 dd_150_149_148_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_143_136 : P 4 136 dd_150_149_148_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_143_137 : P 4 137 dd_150_149_148_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_143_138 : P 4 138 dd_150_149_148_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_143_139 : P 4 139 dd_150_149_148_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_143_140 : P 4 140 dd_150_149_148_143 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_143 : P 5 143 dd_150_149_148 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140] (by decide +kernel) ⟨reject_150_149_148_143_118, reject_150_149_148_143_119, reject_150_149_148_143_120, reject_150_149_148_143_121, reject_150_149_148_143_122, reject_150_149_148_143_123, reject_150_149_148_143_124, reject_150_149_148_143_125, reject_150_149_148_143_126, reject_150_149_148_143_127, reject_150_149_148_143_128, reject_150_149_148_143_129, reject_150_149_148_143_130, reject_150_149_148_143_131, reject_150_149_148_143_132, reject_150_149_148_143_133, reject_150_149_148_143_134, reject_150_149_148_143_135, reject_150_149_148_143_136, reject_150_149_148_143_137, reject_150_149_148_143_138, reject_150_149_148_143_139, reject_150_149_148_143_140⟩⟩
+private def reject_150_149_148_143 : PLift (search 5 143 dd_150_149_148_143 = false) := ⟨by decide +kernel⟩
 
 private def dd_150_149_148_144 : ℕ := extend dd_150_149_148 144
 
-private def reject_150_149_148_144_118 : P 4 118 dd_150_149_148_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_144_119 : P 4 119 dd_150_149_148_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_144_120 : P 4 120 dd_150_149_148_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_144_121 : P 4 121 dd_150_149_148_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_144_122 : P 4 122 dd_150_149_148_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_144_123 : P 4 123 dd_150_149_148_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_144_124 : P 4 124 dd_150_149_148_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_144_125 : P 4 125 dd_150_149_148_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_144_126 : P 4 126 dd_150_149_148_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_144_127 : P 4 127 dd_150_149_148_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_144_128 : P 4 128 dd_150_149_148_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_144_129 : P 4 129 dd_150_149_148_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_144_130 : P 4 130 dd_150_149_148_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_144_131 : P 4 131 dd_150_149_148_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_144_132 : P 4 132 dd_150_149_148_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_144_133 : P 4 133 dd_150_149_148_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_144_134 : P 4 134 dd_150_149_148_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_144_135 : P 4 135 dd_150_149_148_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_144_136 : P 4 136 dd_150_149_148_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_144_137 : P 4 137 dd_150_149_148_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_144_138 : P 4 138 dd_150_149_148_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_144_139 : P 4 139 dd_150_149_148_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_144_140 : P 4 140 dd_150_149_148_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_144_141 : P 4 141 dd_150_149_148_144 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_144 : P 5 144 dd_150_149_148 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141] (by decide +kernel) ⟨reject_150_149_148_144_118, reject_150_149_148_144_119, reject_150_149_148_144_120, reject_150_149_148_144_121, reject_150_149_148_144_122, reject_150_149_148_144_123, reject_150_149_148_144_124, reject_150_149_148_144_125, reject_150_149_148_144_126, reject_150_149_148_144_127, reject_150_149_148_144_128, reject_150_149_148_144_129, reject_150_149_148_144_130, reject_150_149_148_144_131, reject_150_149_148_144_132, reject_150_149_148_144_133, reject_150_149_148_144_134, reject_150_149_148_144_135, reject_150_149_148_144_136, reject_150_149_148_144_137, reject_150_149_148_144_138, reject_150_149_148_144_139, reject_150_149_148_144_140, reject_150_149_148_144_141⟩⟩
+private def reject_150_149_148_144 : PLift (search 5 144 dd_150_149_148_144 = false) := ⟨by decide +kernel⟩
 
 private def dd_150_149_148_145 : ℕ := extend dd_150_149_148 145
 
-private def reject_150_149_148_145_118 : P 4 118 dd_150_149_148_145 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_145_119 : P 4 119 dd_150_149_148_145 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_145_120 : P 4 120 dd_150_149_148_145 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_145_121 : P 4 121 dd_150_149_148_145 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_145_122 : P 4 122 dd_150_149_148_145 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_145_123 : P 4 123 dd_150_149_148_145 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_145_124 : P 4 124 dd_150_149_148_145 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_145_125 : P 4 125 dd_150_149_148_145 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_145_126 : P 4 126 dd_150_149_148_145 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_145_127 : P 4 127 dd_150_149_148_145 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_145_128 : P 4 128 dd_150_149_148_145 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_145_129 : P 4 129 dd_150_149_148_145 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_145_130 : P 4 130 dd_150_149_148_145 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_145_131 : P 4 131 dd_150_149_148_145 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_145_132 : P 4 132 dd_150_149_148_145 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_145_133 : P 4 133 dd_150_149_148_145 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_145_134 : P 4 134 dd_150_149_148_145 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_145_135 : P 4 135 dd_150_149_148_145 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_145_136 : P 4 136 dd_150_149_148_145 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_145_137 : P 4 137 dd_150_149_148_145 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_145_138 : P 4 138 dd_150_149_148_145 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_145_139 : P 4 139 dd_150_149_148_145 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_145_140 : P 4 140 dd_150_149_148_145 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_145_141 : P 4 141 dd_150_149_148_145 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_145_142 : P 4 142 dd_150_149_148_145 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_145 : P 5 145 dd_150_149_148 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142] (by decide +kernel) ⟨reject_150_149_148_145_118, reject_150_149_148_145_119, reject_150_149_148_145_120, reject_150_149_148_145_121, reject_150_149_148_145_122, reject_150_149_148_145_123, reject_150_149_148_145_124, reject_150_149_148_145_125, reject_150_149_148_145_126, reject_150_149_148_145_127, reject_150_149_148_145_128, reject_150_149_148_145_129, reject_150_149_148_145_130, reject_150_149_148_145_131, reject_150_149_148_145_132, reject_150_149_148_145_133, reject_150_149_148_145_134, reject_150_149_148_145_135, reject_150_149_148_145_136, reject_150_149_148_145_137, reject_150_149_148_145_138, reject_150_149_148_145_139, reject_150_149_148_145_140, reject_150_149_148_145_141, reject_150_149_148_145_142⟩⟩
+private def reject_150_149_148_145 : PLift (search 5 145 dd_150_149_148_145 = false) := ⟨by decide +kernel⟩
 
 private def dd_150_149_148_146 : ℕ := extend dd_150_149_148 146
 
-private def reject_150_149_148_146_118 : P 4 118 dd_150_149_148_146 := ⟨by decide +kernel⟩
+private def reject_150_149_148_146 : PLift (search 5 146 dd_150_149_148_146 = false) := ⟨by decide +kernel⟩
 
-private def reject_150_149_148_146_119 : P 4 119 dd_150_149_148_146 := ⟨by decide +kernel⟩
+private def reject_150_149_148 : PLift (search 6 148 dd_150_149_148 = false) := ⟨by
+  change (search 5 131 dd_150_149_148_131 || (search 5 132 dd_150_149_148_132 || (search 5 133 dd_150_149_148_133 || (search 5 134 dd_150_149_148_134 || (search 5 135 dd_150_149_148_135 || (search 5 136 dd_150_149_148_136 || (search 5 137 dd_150_149_148_137 || (search 5 138 dd_150_149_148_138 || (search 5 139 dd_150_149_148_139 || (search 5 140 dd_150_149_148_140 || (search 5 141 dd_150_149_148_141 || (search 5 142 dd_150_149_148_142 || (search 5 143 dd_150_149_148_143 || (search 5 144 dd_150_149_148_144 || (search 5 145 dd_150_149_148_145 || (search 5 146 dd_150_149_148_146 || (false))))))))))))))))) = false
+  rw [reject_150_149_148_131.down, reject_150_149_148_132.down, reject_150_149_148_133.down, reject_150_149_148_134.down, reject_150_149_148_135.down, reject_150_149_148_136.down, reject_150_149_148_137.down, reject_150_149_148_138.down, reject_150_149_148_139.down, reject_150_149_148_140.down, reject_150_149_148_141.down, reject_150_149_148_142.down, reject_150_149_148_143.down, reject_150_149_148_144.down, reject_150_149_148_145.down, reject_150_149_148_146.down]
+  rfl⟩
 
-private def reject_150_149_148_146_120 : P 4 120 dd_150_149_148_146 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_146_121 : P 4 121 dd_150_149_148_146 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_146_122 : P 4 122 dd_150_149_148_146 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_146_123 : P 4 123 dd_150_149_148_146 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_146_124 : P 4 124 dd_150_149_148_146 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_146_125 : P 4 125 dd_150_149_148_146 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_146_126 : P 4 126 dd_150_149_148_146 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_146_127 : P 4 127 dd_150_149_148_146 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_146_128 : P 4 128 dd_150_149_148_146 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_146_129 : P 4 129 dd_150_149_148_146 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_146_130 : P 4 130 dd_150_149_148_146 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_146_131 : P 4 131 dd_150_149_148_146 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_146_132 : P 4 132 dd_150_149_148_146 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_146_133 : P 4 133 dd_150_149_148_146 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_146_134 : P 4 134 dd_150_149_148_146 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_146_135 : P 4 135 dd_150_149_148_146 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_146_136 : P 4 136 dd_150_149_148_146 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_146_137 : P 4 137 dd_150_149_148_146 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_146_138 : P 4 138 dd_150_149_148_146 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_146_139 : P 4 139 dd_150_149_148_146 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_146_140 : P 4 140 dd_150_149_148_146 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_146_141 : P 4 141 dd_150_149_148_146 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_146_142 : P 4 142 dd_150_149_148_146 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_146_143 : P 4 143 dd_150_149_148_146 := ⟨by decide +kernel⟩
-
-private def reject_150_149_148_146 : P 5 146 dd_150_149_148 := ⟨node [118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143] (by decide +kernel) ⟨reject_150_149_148_146_118, reject_150_149_148_146_119, reject_150_149_148_146_120, reject_150_149_148_146_121, reject_150_149_148_146_122, reject_150_149_148_146_123, reject_150_149_148_146_124, reject_150_149_148_146_125, reject_150_149_148_146_126, reject_150_149_148_146_127, reject_150_149_148_146_128, reject_150_149_148_146_129, reject_150_149_148_146_130, reject_150_149_148_146_131, reject_150_149_148_146_132, reject_150_149_148_146_133, reject_150_149_148_146_134, reject_150_149_148_146_135, reject_150_149_148_146_136, reject_150_149_148_146_137, reject_150_149_148_146_138, reject_150_149_148_146_139, reject_150_149_148_146_140, reject_150_149_148_146_141, reject_150_149_148_146_142, reject_150_149_148_146_143⟩⟩
-
-private def reject_150_149_148 : P 6 148 dd_150_149 := ⟨node [131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146] (by decide +kernel) ⟨reject_150_149_148_131, reject_150_149_148_132, reject_150_149_148_133, reject_150_149_148_134, reject_150_149_148_135, reject_150_149_148_136, reject_150_149_148_137, reject_150_149_148_138, reject_150_149_148_139, reject_150_149_148_140, reject_150_149_148_141, reject_150_149_148_142, reject_150_149_148_143, reject_150_149_148_144, reject_150_149_148_145, reject_150_149_148_146⟩⟩
-
-private def reject_150_149 : P 7 149 start150 := ⟨node [142,143,144,145,146,147,148] (by decide +kernel) ⟨reject_150_149_142, reject_150_149_143, reject_150_149_144, reject_150_149_145, reject_150_149_146, reject_150_149_147, reject_150_149_148⟩⟩
+private def reject_150_149 : PLift (search 7 149 dd_150_149 = false) := ⟨by
+  change (search 6 142 dd_150_149_142 || (search 6 143 dd_150_149_143 || (search 6 144 dd_150_149_144 || (search 6 145 dd_150_149_145 || (search 6 146 dd_150_149_146 || (search 6 147 dd_150_149_147 || (search 6 148 dd_150_149_148 || (false)))))))) = false
+  rw [reject_150_149_142.down, reject_150_149_143.down, reject_150_149_144.down, reject_150_149_145.down, reject_150_149_146.down, reject_150_149_147.down, reject_150_149_148.down]
+  rfl⟩
 
 theorem no_nine_sum_distinct_150 {A : Finset ℕ}
     (h : Erdos1.IsSumDistinctSet A 150) (hc : A.card = 9) (hmem : 150 ∈ A) (ha : 149 ∈ A)
