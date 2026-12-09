@@ -1,0 +1,61 @@
+import OMAReductions.R_Erdos677_erdos_677_R1_H4_R1_H2_R2_H3_R1_H1_R1_H3_R1_H3_R1_H3_R1_H3_R1_H3_R1_H3_R1_H3_R1_H3_R1_H3_R1_H3_R1
+import Mathlib
+
+-- Author: Ethan Cheung (@Ethan-prog-netizen)
+-- Upstream Exact-Match Direct Child Reduction: Erdos677.erdos_677.R1.H4.R1.H2.R2.H3.R1.H1.R1.H3.R1.H3.R1.H3.R1.H3.R1.H3.R1.H3.R1.H3.R1.H3.R1.H3.R1.H3.R1.H3.R1
+-- Target: OMA.R_Erdos677_erdos_677_R1_H4_R1_H2_R2_H3_R1_H1_R1_H3_R1_H3_R1_H3_R1_H3_R1_H3_R1_H3_R1_H3_R1_H3_R1_H3_R1_H3_R1.H3
+-- Lean version: 4.33.1
+
+/-!
+Erdos Problem 677 Upstream Direct Child Reduction
+(`Erdos677.erdos_677.R1.H4.R1.H2.R2.H3.R1.H1.R1.H3.R1.H3.R1.H3.R1.H3.R1.H3.R1.H3.R1.H3.R1.H3.R1.H3.R1.H3.R1.H3.R1`, targeting
+`OMA.R_Erdos677_erdos_677_R1_H4_R1_H2_R2_H3_R1_H1_R1_H3_R1_H3_R1_H3_R1_H3_R1_H3_R1_H3_R1_H3_R1_H3_R1_H3_R1_H3_R1.H3`):
+
+Splits the upper linear Wall 2 corridor (`29 <= k`, `324 * k <= m`, and
+`550000 <= m < 10 ^ 5 * k`) cleanly into three disjoint `m`-regimes via pure
+`Nat` order dichotomies (`lt_or_ge`):
+1. `H1`: kernel-certifiable band `550000 <= m < 575000`.
+2. `H2`: kernel-certifiable band `575000 <= m < 600000`.
+3. `H3`: remaining upper linear Wall 2 corridor `600000 <= m < 10 ^ 5 * k`.
+-/
+
+namespace OMA.R_Erdos677_erdos_677_R1_H4_R1_H2_R2_H3_R1_H1_R1_H3_R1_H3_R1_H3_R1_H3_R1_H3_R1_H3_R1_H3_R1_H3_R1_H3_R1_H3_R1_H3_R1
+
+/-- Pure `Nat` three-way partition of `m` at `575000` and `600000`. -/
+private lemma split_m_three (m : ℕ) :
+    m < 575000 ∨ (575000 ≤ m ∧ m < 600000) ∨ 600000 ≤ m := by
+  rcases lt_or_ge m 575000 with h1 | h1
+  · exact Or.inl h1
+  · rcases lt_or_ge m 600000 with h2 | h2
+    · exact Or.inr (Or.inl ⟨h1, h2⟩)
+    · exact Or.inr (Or.inr h2)
+
+/-- Linear Wall 2 leaf band `29 ≤ k`, `324 * k ≤ m`, and `550000 ≤ m < 575000`. -/
+def H1 : Prop :=
+  ∀ m n k : ℕ, 29 ≤ k → 324 * k ≤ m → 550000 ≤ m → m < 575000 → n + k ≤ m →
+    (∀ p : ℕ, p.Prime → p ∣ Finset.lcmInterval m k → p ≤ n + k) →
+    Finset.lcmInterval m k ≠ Finset.lcmInterval n k
+
+/-- Linear Wall 2 leaf band `29 ≤ k`, `324 * k ≤ m`, and `575000 ≤ m < 600000`. -/
+def H2 : Prop :=
+  ∀ m n k : ℕ, 29 ≤ k → 324 * k ≤ m → 575000 ≤ m → m < 600000 → n + k ≤ m →
+    (∀ p : ℕ, p.Prime → p ∣ Finset.lcmInterval m k → p ≤ n + k) →
+    Finset.lcmInterval m k ≠ Finset.lcmInterval n k
+
+/-- Remaining upper linear Wall 2 corridor `29 ≤ k`, `324 * k ≤ m`, and `600000 ≤ m < 10 ^ 5 * k`. -/
+def H3 : Prop :=
+  ∀ m n k : ℕ, 29 ≤ k → 324 * k ≤ m → 600000 ≤ m → m < 10 ^ 5 * k → n + k ≤ m →
+    (∀ p : ℕ, p.Prime → p ∣ Finset.lcmInterval m k → p ≤ n + k) →
+    Finset.lcmInterval m k ≠ Finset.lcmInterval n k
+
+theorem main : H1 → H2 → H3 → OMA.R_Erdos677_erdos_677_R1_H4_R1_H2_R2_H3_R1_H1_R1_H3_R1_H3_R1_H3_R1_H3_R1_H3_R1_H3_R1_H3_R1_H3_R1_H3_R1_H3_R1.H3 := by
+  intro h1 h2 h3
+  unfold OMA.R_Erdos677_erdos_677_R1_H4_R1_H2_R2_H3_R1_H1_R1_H3_R1_H3_R1_H3_R1_H3_R1_H3_R1_H3_R1_H3_R1_H3_R1_H3_R1_H3_R1.H3
+  try dsimp only
+  intro m n k hk29 hm324 hm550k hm_lt hm hsmooth
+  rcases split_m_three m with hm1 | ⟨hm2_lo, hm2_hi⟩ | hm3
+  · exact h1 m n k hk29 hm324 hm550k hm1 hm hsmooth
+  · exact h2 m n k hk29 hm324 hm2_lo hm2_hi hm hsmooth
+  · exact h3 m n k hk29 hm324 hm3 hm_lt hm hsmooth
+
+end OMA.R_Erdos677_erdos_677_R1_H4_R1_H2_R2_H3_R1_H1_R1_H3_R1_H3_R1_H3_R1_H3_R1_H3_R1_H3_R1_H3_R1_H3_R1_H3_R1_H3_R1_H3_R1
