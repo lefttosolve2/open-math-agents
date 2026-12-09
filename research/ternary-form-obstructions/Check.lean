@@ -35,3 +35,11 @@ import TernaryFormObstructions
 #print axioms TernaryObstructions.SharpCovers.progression_coordinate_bound
 #print axioms TernaryObstructions.SharpCovers.unbounded_minimum_forty_three
 #print axioms TernaryObstructions.SharpCovers.arbitrarily_large_primes_with_nineteen_obstructions
+#print axioms TernaryObstructions.adaptive_size
+#print axioms TernaryObstructions.compressed_size
+#print axioms TernaryObstructions.exclude_finite_positive_shifts
+#print axioms TernaryObstructions.arbitrarily_large_prime_coordinate_gaps
+#print axioms TernaryObstructions.Prescribed.arbitrary_odd_minimum
+#print axioms TernaryObstructions.log_width_bound
+#print axioms TernaryObstructions.log_log_inverse_bound
+#print axioms TernaryObstructions.actual_prime_count_loglog

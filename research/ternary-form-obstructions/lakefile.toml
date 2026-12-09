@@ -8,4 +8,4 @@ rev = "0df444a360eaa60ab8c11dca51a86af692955474"
 
 [[lean_lib]]
 name = "TernaryFormObstructions"
-roots = ["ObstructionPrimes", "TernaryObstructionCount", "ResidualObstructions", "ResidualPrimePool", "ResidualValuationLayers", "ResidualPrimeCount", "NamedExceptions", "TernarySingleCover", "TernarySharpCovers", "PrimeCovers", "TernaryFormObstructions"]
+roots = ["ObstructionPrimes", "TernaryObstructionCount", "ResidualObstructions", "ResidualPrimePool", "ResidualValuationLayers", "ResidualPrimeCount", "NamedExceptions", "TernarySingleCover", "TernarySharpCovers", "PrimeCovers", "CompressedSieve", "PrimeCoordinateGaps", "PrescribedTernaryMinimum", "ObstructionInversion", "TernaryFormObstructions"]
