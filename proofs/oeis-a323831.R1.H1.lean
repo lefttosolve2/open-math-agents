@@ -1,6 +1,11 @@
 import OMAReductions.R_oeis_a323831_R1
+namespace A323831Verify.SplitQuery
+end A323831Verify.SplitQuery
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 80000 in
+section
 
--- Step proof built on the merged parent proof proofs/oeis-a323831.lean by @PianothShaveck (merged
 -- PR #139983): its body is reused unchanged below (final theorem renamed
 -- OMA.reusedParent), minus its verbatim copy of six reduction lemmas. Uses deletion_within_21 from
 -- reductions/oeis-a323831.R1.lean and the `reach`/`lifts` argument of that reduction's `main`.
@@ -2334,7 +2339,6 @@ section
 
 namespace A323831Bitplanes
 
-
 structure State where
   b0 : ℕ
   b1 : ℕ
@@ -2350,8 +2354,6 @@ def nibble (a b c d : Bool) : ℕ :=
 
 def State.digit (s : State) (i : ℕ) : ℕ :=
   nibble (s.b0.testBit i) (s.b1.testBit i) (s.b2.testBit i) (s.b3.testBit i)
-
-
 
 def Represents (s : State) (l : ℕ) (slot : ℕ → Option ℕ) : Prop :=
   ∀ j < 17, s.occupied.testBit (index l j) = (slot j).isSome ∧
@@ -2371,8 +2373,6 @@ def diff (a b : ℕ) : ℕ := a &&& (a ^^^ b)
     (diff a b).testBit i = (a.testBit i && !b.testBit i) := by
   simp only [diff, Nat.testBit_and, Nat.testBit_xor]
   cases a.testBit i <;> cases b.testBit i <;> rfl
-
-
 
 private def tileRef : ℕ → ℕ → ℕ
   | 0, _ => 0
@@ -2412,7 +2412,6 @@ private theorem cells_mul (n : ℕ) :
         rw [show ((2:ℕ)^17-1)+1=2^17 by decide]
         ring
       _ = (2^17)^(n+1) := by rw [ih, pow_succ (2^17) n]; ac_rfl
-
 
 def tile (lanes p : ℕ) : ℕ := p * ((2^(17*lanes)-1)/(2^17-1))
 
@@ -2502,17 +2501,7 @@ def overflow (lanes : ℕ) (s : State) : ℕ := carry s &&& column lanes 16
 def twice (lanes : ℕ) (s : State) : Option State :=
   if overflow lanes s = 0 then some (doubled lanes s) else none
 
-theorem overflow_detected {lanes l : ℕ} (hl : l < lanes) {s : State}
-    (h : (carry s).testBit (index l 16) = true) : twice lanes s = none := by
-  have b := overflow_bit hl (by decide : 16 < 17) s
-  have nz : overflow lanes s ≠ 0 := by
-    intro z
-    simp [z, h] at b
-  simp [twice, nz]
-
 end A323831Bitplanes
-
-
 
 namespace A323831Bitplanes
 
@@ -2593,8 +2582,6 @@ private theorem deleted_bit {lanes l j : ℕ} (hl : l < lanes) (hj : j < 17)
     have idx : index l j - 1 = index l (j-1) := by dsimp [index]; omega
     simp [ge, idx, z, matchRight_dense hl (show j-1 < 17 by omega) r]
 
-
-
 theorem erase_represents {lanes l : ℕ} (hl : l < lanes)
     {s : State} {w : List ℕ} (r : Dense s l w) :
     Represents (eraseMask s (deleted lanes s)) l (keptSlot w) := by
@@ -2614,11 +2601,7 @@ theorem erase_represents {lanes l : ℕ} (hl : l < lanes)
 
 end A323831Bitplanes
 
-
-
 namespace A323831Bitplanes
-
-
 
 def spread : ℕ → ℕ → ℕ
   | 0, x => x
@@ -2681,122 +2664,18 @@ private theorem fullSpread_bit {x : Nat}
       rw [b,stripe l (j+1) (by omega)]
       simp [before,a]
 
-
-
 def isolate (lanes c p : ℕ) : ℕ := (p &&& column lanes c) >>> c
-
-private theorem isolate_bit {lanes c l j : ℕ} (hc : c < 17) (hj : j < 17) (p : ℕ) :
-    (isolate lanes c p).testBit (index l j) =
-      (decide (j = 0) && (decide (l < lanes) && p.testBit (index l c))) := by
-  unfold isolate
-  rw [Nat.testBit_shiftRight, Nat.testBit_and]
-  by_cases small : j+c < 17
-  · have eq : c + index l j = index l (j+c) := by dsimp [index]; omega
-    rw [eq, column_bit small hc]
-    by_cases z : j=0
-    · simp [z, Bool.and_comm]
-    · have neq : ¬c=j+c := by omega
-      simp [z]
-  · have eq : c + index l j = index (l+1) (j+c-17) := by dsimp [index]; omega
-    have jx : j+c-17 < 17 := by omega
-    have neq : ¬c = j+c-17 := by omega
-    have z : j≠0 := by omega
-    rw [eq, column_bit jx hc]
-    simp [neq, z]
 
 def broadcast (lanes c p : ℕ) : ℕ := fullSpread (isolate lanes c p)
 
-theorem broadcast_bit {lanes c l j : ℕ} (hl : l < lanes) (hc : c < 17)
-    (hj : j < 17) (p : ℕ) :
-    (broadcast lanes c p).testBit (index l j) = p.testBit (index l c) := by
-  unfold broadcast
-  have stripe l j (h : j < 17) :
-      (isolate lanes c p).testBit (index l j) =
-        (decide (j=0) && (isolate lanes c p).testBit (index l 0)) := by
-    rw [isolate_bit hc h, isolate_bit hc (by decide : 0 < 17)]
-    simp
-  rw [fullSpread_bit stripe l j hj, isolate_bit hc (by decide : 0 < 17)]
-  simp [hl, hj]
-
 def firstFree (lanes : ℕ) (s : State) : ℕ :=
   diff ((s.occupied <<< 1) ||| column lanes 0) s.occupied
-
-private theorem firstFree_bit {lanes l j : ℕ} (hl : l < lanes) (hj : j < 17)
-    {s : State} {w : List ℕ} (r : Dense s l w) :
-    (firstFree lanes s).testBit (index l j) = decide (j = w.length) := by
-  have cur : s.occupied.testBit (index l j) = decide (j < w.length) := by
-    exact ((r.2 j hj).1).trans (slotOcc w j)
-  simp only [firstFree, diff_testBit, Nat.testBit_or, cur, column_bit hj (by decide : 0 < 17)]
-  by_cases z : j=0
-  · subst j
-    by_cases nil : w.length=0 <;> simp [hl, nil, eq_comm, Nat.pos_of_ne_zero]
-  · have pos : 1 ≤ index l j := by dsimp [index]; omega
-    have eq : index l j - 1 = index l (j-1) := by dsimp [index]; omega
-    have prev : s.occupied.testBit (index l (j-1)) = decide (j-1 < w.length) := by
-      exact ((r.2 (j-1) (by omega)).1).trans (slotOcc w (j-1))
-    rw [Nat.testBit_shiftLeft, eq, prev]
-    have no : decide (0 = j) = false := by simp [Ne.symm z]
-    have yes : decide (index l j ≥ 1) = true := by simp only [pos, decide_true]
-    simp only [no, yes, Bool.true_and, Bool.and_false, Bool.or_false]
-    by_cases eqLen : j = w.length
-    · subst j
-      have less : w.length - 1 < w.length := by omega
-      simp [less]
-    · by_cases lt : j < w.length
-      · simp [lt, eqLen]
-      · have notPrev : ¬j-1 < w.length := by omega
-        simp [notPrev, eqLen]
-
 
 def appendColumn (lanes c : ℕ) (source current : State) : State :=
   let live := firstFree lanes current &&& broadcast lanes c source.occupied
   let set := fun old p => old ||| (live &&& broadcast lanes c p)
   ⟨set current.b0 source.b0, set current.b1 source.b1,
     set current.b2 source.b2, set current.b3 source.b3, current.occupied ||| live⟩
-
-private theorem appendColumn_dense {lanes l c : ℕ} (hl : l < lanes) (hc : c < 17)
-    {source current : State} {slot : ℕ → Option ℕ} {w : List ℕ}
-    (sourceRep : Represents source l slot) (cur : Dense current l w) (sz : w.length < 17) :
-    Dense (appendColumn lanes c source current) l (w ++ (slot c).toList) := by
-  have live c' (hj : c' < 17) :
-      (firstFree lanes current &&& broadcast lanes c source.occupied).testBit (index l c') =
-        (decide (c' = w.length) && (slot c).isSome) := by
-    rw [Nat.testBit_and, firstFree_bit hl hj cur, broadcast_bit hl hc hj, (sourceRep c hc).1]
-  obtain ⟨oc, dc⟩ := sourceRep c hc
-  cases sx : slot c with
-  | none =>
-    simp only [Option.toList_none, List.append_nil]
-    refine ⟨cur.1, fun j hj => ?_⟩
-    simpa only [appendColumn, State.digit, Nat.testBit_or, Nat.testBit_and, live j hj, sx,
-      Option.isSome_none, Bool.and_false, Bool.false_and, Bool.or_false] using cur.2 j hj
-  | some x =>
-    simp only [Option.toList_some]
-    refine ⟨by simp; omega, fun j hj => ?_⟩
-    have lj := live j hj
-    rw [sx, Option.isSome_some, Bool.and_true] at lj
-    by_cases z : j=w.length
-    · subst j
-      have old := (cur.2 w.length sz).2
-      change current.digit (index l w.length) = (w[w.length]?).getD 0 at old
-      have zero : current.digit (index l w.length) = 0 := by simpa using old
-      unfold State.digit at zero
-      obtain ⟨a,b,c',d⟩ := nibble_zero _ _ _ _ zero
-      change _ = ((w ++ [x])[w.length]?).isSome ∧ _ = ((w ++ [x])[w.length]?).getD 0
-      simp [appendColumn, State.digit, lj, a, b, c', d, broadcast_bit hl hc sz]
-      simpa only [State.digit, sx, Option.getD_some] using dc
-    · have eq : (w ++ [x])[j]? = w[j]? := by
-        rw [List.getElem?_append]
-        by_cases small : j < w.length
-        · simp [small]
-        · have lt : 0 < j-w.length := by omega
-          have ne : j-w.length ≠ 0 := by omega
-          simp [small, ne]
-      change _ = ((w ++ [x])[j]?).isSome ∧ _ = ((w ++ [x])[j]?).getD 0
-      rw [eq]
-      simpa only [appendColumn, State.digit, Nat.testBit_or, Nat.testBit_and, lj, z,
-        decide_false, Bool.false_and, Bool.or_false] using cur.2 j hj
-
-
 
 def compactPrefix (lanes : ℕ) (s : State) : ℕ → State
   | 0 => ⟨0,0,0,0,0⟩
@@ -2806,29 +2685,6 @@ def compact (lanes : ℕ) (s : State) : State := compactPrefix lanes s 17
 
 def sparseDigits (len : ℕ) (slot : ℕ → Option ℕ) : List ℕ :=
   (List.range len).filterMap slot
-
-theorem compactPrefix_dense {lanes l : ℕ} (hl : l < lanes) {s : State}
-    {slot : ℕ → Option ℕ} (r : Represents s l slot) {j : ℕ} (hj : j ≤ 17) :
-    Dense (compactPrefix lanes s j) l (sparseDigits j slot) := by
-  induction j with
-  | zero => exact ⟨by simp [sparseDigits], fun _ _ => by simp [compactPrefix, sparseDigits, State.digit, nibble]⟩
-  | succ j ih =>
-    have h : j < 17 := by omega
-    have size : (sparseDigits j slot).length < 17 :=
-      lt_of_le_of_lt (by simpa [sparseDigits] using List.length_filterMap_le (f := slot) (l := List.range j)) h
-    have step := appendColumn_dense hl h r (ih (by omega)) size
-    have eq : sparseDigits (j+1) slot = sparseDigits j slot ++ (slot j).toList := by
-      unfold sparseDigits
-      rw [List.range_succ, List.filterMap_append]
-      cases e : slot j <;> simp [e]
-    rw [eq]
-    exact step
-
-theorem compact_dense {lanes l : ℕ} (hl : l < lanes) {s : State}
-    {slot : ℕ → Option ℕ} (r : Represents s l slot) :
-    Dense (compact lanes s) l (sparseDigits 17 slot) :=
-  compactPrefix_dense hl r le_rfl
-
 
 theorem spread_lane_bit {x l j : ℕ}
     (stripe : ∀ a b, b < 17 → b ≠ 0 → x.testBit (index a b) = false)
@@ -2841,8 +2697,6 @@ theorem spread_lane_bit {x l j : ℕ}
   exact fullSpread_bit h l j hj
 
 end A323831Bitplanes
-
-
 
 namespace A323831Bitplanes
 
@@ -2936,14 +2790,8 @@ private theorem sparseDense_eq {w : List ℕ} (len : w.length ≤ 17) :
       exact congrArg (d::·) ih
   exact all w
 
-
 def passPacked (lanes : ℕ) (s : State) : State :=
   compact lanes (eraseMask s (deleted lanes s))
-
-theorem passPacked_dense {lanes l : ℕ} (hl : l < lanes) {s : State} {w : List ℕ}
-    (r : Dense s l w) : Dense (passPacked lanes s) l (localPass w) := by
-  have h := compact_dense hl (erase_represents hl r)
-  rwa [sparsePass_eq r.1] at h
 
 theorem noMatch_fixed {lanes l : ℕ} (hl : l < lanes) {s : State} {w : List ℕ}
     (r : Dense s l w) (z : matchRight lanes s = 0) :
@@ -2961,26 +2809,11 @@ theorem noMatch_fixed {lanes l : ℕ} (hl : l < lanes) {s : State} {w : List ℕ
     · simp [keptSlot, zero, no j h, no (j-1) (by omega)]
   exact (sparsePass_eq r.1).symm.trans (eq.trans (sparseDense_eq r.1))
 
-
-
 def cascade (lanes : ℕ) : ℕ → State → State
   | 0, s => s
   | k+1, s => if matchRight lanes s = 0 then s else cascade lanes k (passPacked lanes s)
 
-theorem cascade_dense {lanes l : ℕ} (hl : l < lanes) {s : State} {w : List ℕ}
-    (k : ℕ) (r : Dense s l w) : Dense (cascade lanes k s) l (localPass^[k] w) := by
-  induction k generalizing s w with
-  | zero => exact r
-  | succ k ih =>
-    rw [cascade, Function.iterate_succ_apply]
-    split
-    · have fixed := noMatch_fixed hl r (by assumption)
-      simpa [fixed, Function.iterate_fixed fixed] using r
-    · exact ih (passPacked_dense hl r)
-
 end A323831Bitplanes
-
-
 
 namespace A323831Bitplanes
 open A323831Bridge (doubleColumns doubleHeadLE)
@@ -3049,21 +2882,6 @@ private theorem lane_incoming {s : State} {lanes l : ℕ} {w : List ℕ}
   · simp only [z, if_false]
     exact lane_carry r valid (by omega) false
 
-
-
-theorem lane_overflow {s : State} {lanes l : ℕ} {w : List ℕ}
-    (hl : l < lanes) (r : Dense s l w) (valid : ∀ d ∈ w, d < 10)
-    (h : 5 ≤ (w[16]?).getD 0) :
-    twice lanes s = none := by
-  apply overflow_detected hl
-  have hc := lane_carry r valid (j := 16) (by decide) false
-  have nz : (w[16]?).getD 0 / 5 ≠ 0 := by omega
-  cases e : (carry s).testBit (index l 16)
-  · exact (nz (by simpa only [e, Bool.toNat_false] using hc.symm)).elim
-  · rfl
-
-
-
 theorem twice_dense {s out : State} {lanes l : ℕ} {w : List ℕ}
     (hl : l < lanes) (r : Dense s l w) (valid : ∀ d ∈ w, d < 10)
     (step : twice lanes s = some out) :
@@ -3119,8 +2937,6 @@ theorem twice_dense {s out : State} {lanes l : ℕ} {w : List ℕ}
   · contradiction
 
 end A323831Bitplanes
-
-
 
 namespace A323831Bitplanes
 
@@ -3233,8 +3049,6 @@ private theorem normalizedWord_trim (w : List ℕ) (fixed : localPass w = w) :
         simp [normalizedWord, trimLeading, List.reverse_append, hn, List.append_assoc]
     · simp [normalizedWord, trimLeading, z, List.reverse_append]
 
-
-
 def turn (lanes : ℕ) (s : State) : Option State :=
   (twice lanes s).map fun d => normalize lanes (cascade lanes 17 d)
 
@@ -3246,7 +3060,6 @@ private theorem stable_after_fuel (w : List ℕ) (len : w.length ≤ 17) :
       rw [Nat.sub_add_cancel len]
     _ = localPass^[w.length] w := by
       rw [Function.iterate_add_apply, Function.iterate_fixed fixed]
-
 
 theorem normalize_after_cascade {lanes l : ℕ} (hl : l < lanes) {raw : State} {n : ℕ}
     (len : (Nat.digits 10 (2*n)).length ≤ 17)
@@ -3270,102 +3083,16 @@ theorem normalize_after_cascade {lanes l : ℕ} (hl : l < lanes) {raw : State} {
     rfl
   simpa only [norm] using normalize_dense hl (w := z) rep
 
-
-
-theorem turn_dense {lanes l : ℕ} (hl : l < lanes) {s out : State} {n : ℕ}
-    (r : Dense s l (Nat.digits 10 n)) (h : turn lanes s = some out) :
-    Dense out l (Nat.digits 10 (T n)) := by
-  cases e : twice lanes s with
-  | none => simp [turn,e] at h
-  | some double =>
-    have dense := twice_dense hl r (fun _ ha => Nat.digits_lt_base (by decide) ha) e
-    rw [← digits_double] at dense
-    have outRep := normalize_after_cascade hl dense.1 (cascade_dense hl 17 dense)
-    simp only [turn, e, Option.map_some, Option.some.injEq] at h
-    simpa only [h] using outRep
-
 end A323831Bitplanes
-
-
 
 namespace A323831Bitplanes
 open OMA.S_oeis_a323831
-
-def laneOccupation (s : State) (l : ℕ) : ℕ :=
-  (s.occupied >>> (17*l)) % 2^17
-
-
-
-theorem laneOccupation_eq {s : State} {l : ℕ} {w : List ℕ} (r : Dense s l w) :
-    laneOccupation s l = 2^w.length - 1 := by
-  apply Nat.eq_of_testBit_eq
-  intro j
-  simp only [laneOccupation, Nat.testBit_mod_two_pow, Nat.testBit_shiftRight, Nat.testBit_two_pow_sub_one]
-  by_cases h : j < 17
-  · have occ := ((r.2 j h).1).trans (slotOcc w j)
-    simp only [index] at occ
-    simp [h]
-    simpa only [Nat.add_comm] using occ
-  · have notLen : ¬j < w.length := by have := r.1; omega
-    simp [h, notLen]
-
-def readDigits (s : State) (l len : ℕ) : List ℕ :=
-  (List.range len).map fun j => s.digit (index l j)
-
-theorem readDigits_eq {s : State} {l : ℕ} {w : List ℕ} (r : Dense s l w) :
-    readDigits s l w.length = w := by
-  apply List.ext_getElem
-  · simp [readDigits]
-  · intro i a b
-    have dig := (r.2 i (b.trans_le r.1)).2
-    change s.digit (index l i) = (w[i]?).getD 0 at dig
-    simpa [readDigits, List.getElem?_eq_getElem b] using dig
 
 def run (lanes : ℕ) : ℕ → State → Option State
   | 0, s => some s
   | j+1, s => (turn lanes s).bind (run lanes j)
 
-theorem run_dense {lanes l : ℕ} (hl : l < lanes) (j : ℕ)
-    {s out : State} {n : ℕ} (r : Dense s l (Nat.digits 10 n))
-    (ok : run lanes j s = some out) :
-    Dense out l (Nat.digits 10 (T^[j] n)) := by
-  induction j generalizing s out n with
-  | zero =>
-    have eq : s=out := Option.some.inj ok
-    simpa only [← eq, Function.iterate_zero_apply] using r
-  | succ j ih =>
-    rw [run] at ok
-    cases e : turn lanes s with
-    | none => simp [e] at ok
-    | some d =>
-      simp only [e, Option.bind_some] at ok
-      rw [Function.iterate_succ_apply]
-      exact ih (turn_dense hl r e) ok
-
-theorem overflow_iff {lanes : ℕ} {s : State} :
-    twice lanes s = none ↔ ∃ l < lanes, (carry s).testBit (index l 16) = true := by
-  constructor
-  · intro no
-    have z : overflow lanes s ≠ 0 := by
-      intro z
-      simp [twice,z] at no
-    obtain ⟨i, hi⟩ := Nat.exists_testBit_of_ne_zero z
-    let l := i/17
-    let j := i%17
-    have bound : j < 17 := Nat.mod_lt _ (by decide)
-    have eq : i = index l j := by
-      simpa only [l,j,index,Nat.add_comm] using (Nat.mod_add_div i 17).symm
-    rw [eq, overflow, Nat.testBit_and, column_bit bound (by decide : 16 <17)] at hi
-    simp only [Bool.and_eq_true] at hi
-    obtain ⟨atTop,hl,hj⟩ := hi
-    have j31 : j=16 := (of_decide_eq_true hj).symm
-    exact ⟨l, of_decide_eq_true hl, by simpa only [j31] using atTop⟩
-  · rintro ⟨l,hl,h⟩
-    exact overflow_detected hl h
-
 end A323831Bitplanes
-
-
 
 namespace A323831Bitplanes
 
@@ -3388,7 +3115,6 @@ def moveState (k mv : ℕ) (s : State) : State :=
 def tryMove (lanes stage : ℕ) (s : State) (hint : ℕ) : Option State :=
   let mv := clip lanes hint
   if safeMove lanes stage s mv then some (moveState (2^stage) mv s) else none
-
 
 structure MoveConditions (slot : ℕ → Option ℕ) (k : ℕ) (moving : ℕ → Bool) : Prop where
   occupied : ∀ j < 17, moving j = true → (slot j).isSome = true
@@ -3466,8 +3192,6 @@ theorem destination_strict {slot : ℕ → Option ℕ} {k : ℕ} {moving : ℕ �
 
 end A323831Bitplanes
 
-
-
 namespace A323831Bitplanes
 
 def movedSlot (slot : ℕ → Option ℕ) (k : ℕ) (moving : ℕ → Bool) (j : ℕ) : Option ℕ :=
@@ -3540,8 +3264,6 @@ private theorem movedSlot_from {slot : ℕ → Option ℕ} {moving : ℕ → Boo
         exact ⟨j+k, accepted.1, h, by simp [destination, accepted.2]⟩
       · contradiction
 
-
-
 theorem movedSlot_order {slot : ℕ → Option ℕ} {moving : ℕ → Bool} {k : ℕ}
     (hk : 0 < k) (g : MoveConditions slot k moving) :
     sparseDigits 17 (movedSlot slot k moving) = sparseDigits 17 slot := by
@@ -3582,8 +3304,6 @@ theorem movedSlot_order {slot : ℕ → Option ℕ} {moving : ℕ → Bool} {k :
   rw [movedSlot_at hk g hj live]
 
 end A323831Bitplanes
-
-
 
 namespace A323831Bitplanes
 
@@ -3631,8 +3351,6 @@ private theorem moveBits_bit {lanes stage l j hint : ℕ} (hs : stage < 5) (hj :
       · exact clip_outside (Nat.le_of_not_lt h)
     rw [eq, z]
     simp [noCross,Bool.and_comm]
-
-
 
 theorem tryMove_rep {lanes stage l hint : ℕ} (hs : stage < 5) (hl : l < lanes)
     {s out : State} {slot : ℕ → Option ℕ} (r : Represents s l slot)
@@ -3702,8 +3420,6 @@ theorem tryMove_order {lanes stage l hint : ℕ} (hs : stage < 5) (hl : l < lane
     movedSlot_order (by positivity) (safeMove_local hl hs r checked)⟩
 
 end A323831Bitplanes
-
-
 
 namespace A323831Bitplanes
 
@@ -3824,8 +3540,6 @@ def checkedCompact (lanes : ℕ) (hints : List ℕ) (s : State) : Option State :
   (checkedMoves lanes hints 0 s).bind fun done =>
     if densityCheck lanes done then some done else none
 
-
-
 theorem checkedCompact_dense {lanes l : ℕ} (hl : l < lanes)
     {hints : List ℕ} {s out : State} {slot : ℕ → Option ℕ} (r : Represents s l slot)
     (ok : checkedCompact lanes hints s = some out) :
@@ -3841,8 +3555,6 @@ theorem checkedCompact_dense {lanes l : ℕ} (hl : l < lanes)
     · contradiction
 
 end A323831Bitplanes
-
-
 
 namespace A323831Bitplanes
 
@@ -3908,30 +3620,7 @@ theorem turnChecked_dense {lanes l : ℕ} (hl : l < lanes) {hints : State → Li
       simp only [turnChecked,e,c,Option.bind_some,Option.map_some,Option.some.injEq] at ok
       simpa only [ok] using r₃
 
-def runChecked (lanes : ℕ) (hints : State → List ℕ) : ℕ → State → Option State
-  | 0, s => some s
-  | j+1, s => (turnChecked lanes hints s).bind (runChecked lanes hints j)
-
-theorem runChecked_dense {lanes l : ℕ} (hl : l < lanes) {hints : State → List ℕ}
-    (j : ℕ) {s out : State} {n : ℕ} (r : Dense s l (Nat.digits 10 n))
-    (ok : runChecked lanes hints j s = some out) :
-    Dense out l (Nat.digits 10 (T^[j] n)) := by
-  induction j generalizing s out n with
-  | zero =>
-    have eq : s=out := Option.some.inj ok
-    simpa only [← eq, Function.iterate_zero_apply] using r
-  | succ j ih =>
-    rw [runChecked] at ok
-    cases e : turnChecked lanes hints s with
-    | none => simp [e] at ok
-    | some d =>
-      simp only [e,Option.bind_some] at ok
-      rw [Function.iterate_succ_apply]
-      exact ih (turnChecked_dense hl r e) ok
-
 end A323831Bitplanes
-
-
 
 namespace A323831Bitplanes
 
@@ -3979,8 +3668,6 @@ private theorem batchPlane_bit (f : ℕ → Bool) (ws : List (List ℕ))
       have sub := ih (fun v hv => sizes v (by simp [hv])) l
       simpa [big] using sub
 
-
-
 def pack (words : List (List ℕ)) : State :=
   ⟨batchPlane (·.testBit 0) words, batchPlane (·.testBit 1) words,
     batchPlane (·.testBit 2) words, batchPlane (·.testBit 3) words,
@@ -4014,69 +3701,9 @@ theorem pack_dense {words : List (List ℕ)}
 
 end A323831Bitplanes
 
-
-
-namespace A323831Bitplanes
-open OMA.S_oeis_a323831
-
-def packNumbers (values : List ℕ) : State := pack (values.map (Nat.digits 10))
-
-def readLength (s : State) (l : ℕ) : ℕ := (laneOccupation s l + 1).log2
-
-def readNumber (s : State) (l : ℕ) : ℕ :=
-  Nat.ofDigits 10 (readDigits s l (readLength s l))
-
-theorem readLength_eq {s : State} {l : ℕ} {w : List ℕ} (r : Dense s l w) :
-    readLength s l = w.length := by
-  unfold readLength
-  rw [laneOccupation_eq r, Nat.sub_add_cancel (Nat.one_le_pow _ _ (by decide)), Nat.log2_two_pow]
-
-theorem readNumber_eq {s : State} {l n : ℕ} (r : Dense s l (Nat.digits 10 n)) :
-    readNumber s l = n := by
-  unfold readNumber
-  rw [readLength_eq r, readDigits_eq r, Nat.ofDigits_digits]
-
-theorem packNumbers_dense {values : List ℕ}
-    (fits : ∀ n ∈ values, (Nat.digits 10 n).length ≤ 17)
-    {l : ℕ} (hl : l < values.length) :
-    Dense (packNumbers values) l (Nat.digits 10 values[l]) := by
-  have len : l < (values.map (Nat.digits 10)).length := by simpa using hl
-  have rep := pack_dense (words := values.map (Nat.digits 10)) (fun w hw => by
-      obtain ⟨n,hn,rfl⟩ := List.mem_map.mp hw
-      exact fits n hn)
-    (fun w hw a ha => by
-      obtain ⟨n,_,rfl⟩ := List.mem_map.mp hw
-      exact Nat.digits_lt_base (by decide) ha)
-    len
-  simpa only [packNumbers, List.getElem_map] using rep
-
-theorem runChecked_values {values : List ℕ} {hints : State → List ℕ} {steps : ℕ} {out : State}
-    (fits : ∀ n ∈ values, (Nat.digits 10 n).length ≤ 17)
-    (ok : runChecked values.length hints steps (packNumbers values) = some out)
-    {l : ℕ} (hl : l < values.length) :
-    readNumber out l = T^[steps] values[l] :=
-  readNumber_eq (runChecked_dense hl steps (packNumbers_dense fits hl) ok)
-
-theorem runChecked_add (lanes : ℕ) (hints : State → List ℕ) (a b : ℕ) (s : State) :
-    runChecked lanes hints (a+b) s =
-      (runChecked lanes hints a s).bind (runChecked lanes hints b) := by
-  induction a generalizing s with
-  | zero => simp [runChecked]
-  | succ a ih =>
-    rw [Nat.succ_add, runChecked, runChecked]
-    cases e : turnChecked lanes hints s
-    · rfl
-    · simpa only [Option.bind_some] using ih _
-
-end A323831Bitplanes
-
-
-
 namespace A323831Bitplanes
 
 open OMA.S_oeis_a323831
-
-
 
 def updateActive (goal active : ℕ) (s : State) : ℕ :=
   active &&& (s.occupied >>> goal)
@@ -4090,83 +3717,11 @@ theorem updateActive_bit {s : State} {l goal : ℕ} {w : List ℕ}
   have eq : goal + index l 0 = index l goal := by dsimp [index]; omega
   rw [eq, (r.2 goal hgoal).1, slotOcc]
 
-
-
-def visitMask (lanes goal : ℕ) (hints : State → List ℕ) : ℕ → ℕ → State → Option ℕ
-  | 0, active, s => some (updateActive goal active s)
-  | fuel+1, active, s =>
-    let live := updateActive goal active s
-    if live = 0 then some 0
-    else (turnChecked lanes hints s).bind (visitMask lanes goal hints fuel live)
-
-theorem visitMask_sound {lanes goal l : ℕ} (hl : l < lanes) (hgoal : goal < 17)
-    {hints : State → List ℕ} (fuel : ℕ) {active n : ℕ} {s : State}
-    (initial : active.testBit (index l 0) = true)
-    (r : Dense s l (Nat.digits 10 n))
-    (ok : visitMask lanes goal hints fuel active s = some 0) :
-    ∃ j ≤ fuel, (Nat.digits 10 (T^[j] n)).length ≤ goal := by
-  induction fuel generalizing active n s with
-  | zero =>
-    have done : updateActive goal active s = 0 := Option.some.inj ok
-    have b := updateActive_bit hgoal r active
-    rw [done, Nat.zero_testBit, initial, Bool.true_and] at b
-    exact ⟨0, le_rfl, by simpa using (of_decide_eq_false b.symm)⟩
-  | succ fuel ih =>
-    by_cases hit : (Nat.digits 10 n).length ≤ goal
-    · exact ⟨0, by omega, by simpa only [Function.iterate_zero_apply] using hit⟩
-    · have keep : (updateActive goal active s).testBit (index l 0) = true := by
-        simpa only [initial, Bool.true_and, Nat.lt_of_not_ge hit, decide_true]
-          using updateActive_bit hgoal r active
-      have nz : updateActive goal active s ≠ 0 := by
-        intro z
-        simp [z] at keep
-      simp only [visitMask,nz,if_false] at ok
-      cases e : turnChecked lanes hints s with
-      | none => simp [e] at ok
-      | some t =>
-        simp only [e, Option.bind_some] at ok
-        obtain ⟨j,hj,below⟩ := ih keep (turnChecked_dense hl r e) ok
-        exact ⟨j+1, by omega, by simpa only [Function.iterate_succ_apply] using below⟩
-
-def allVisited (lanes goal fuel : ℕ) (hints : State → List ℕ) (s : State) : Bool :=
-  visitMask lanes goal hints fuel (column lanes 0) s == some 0
-
-
-
-theorem allVisited_lane {lanes goal l fuel : ℕ} (hl : l < lanes) (hgoal : goal < 17)
-    {hints : State → List ℕ} {n : ℕ} {s : State}
-    (r : Dense s l (Nat.digits 10 n)) (ok : allVisited lanes goal fuel hints s = true) :
-    ∃ j ≤ fuel, (Nat.digits 10 (T^[j] n)).length ≤ goal := by
-  apply visitMask_sound hl hgoal fuel _ r (beq_iff_eq.mp ok)
-  rw [column_bit (by decide : 0 < 17) (by decide : 0 < 17)]
-  simp [hl]
-
-theorem allVisited_values {values : List ℕ} {goal fuel : ℕ} (hgoal : goal < 17)
-    {hints : State → List ℕ}
-    (fits : ∀ n ∈ values, (Nat.digits 10 n).length ≤ 17)
-    (ok : allVisited values.length goal fuel hints (packNumbers values) = true)
-    {l : ℕ} (hl : l < values.length) :
-    ∃ j ≤ fuel, (Nat.digits 10 (T^[j] values[l])).length ≤ goal :=
-  allVisited_lane hl hgoal (packNumbers_dense fits hl) ok
-
-
-
-theorem allVisited_below {lanes goal l fuel : ℕ} (hl : l < lanes) (hgoal : goal < 17)
-    {hints : State → List ℕ} {n : ℕ} {s : State}
-    (r : Dense s l (Nat.digits 10 n)) (ok : allVisited lanes goal fuel hints s = true) :
-    ∃ j ≤ fuel, T^[j] n < 10^goal := by
-  obtain ⟨j,t,below⟩ := allVisited_lane hl hgoal r ok
-  exact ⟨j,t,(Nat.digits_length_le_iff (by decide : 1<10) _).mp below⟩
-
 end A323831Bitplanes
-
-
 
 namespace A323831Bitplanes
 
 open OMA.S_oeis_a323831
-
-
 
 def padDigits (digits lo : ℕ) : List ℕ :=
   let w := Nat.digits 10 lo
@@ -4207,9 +3762,6 @@ private theorem upperSlots_bit {lanes l j d : ℕ} (hl : l < lanes) (hj : j < 17
 
 def joinPlane (lanes width lo hi : ℕ) : ℕ :=
   lo ||| ((hi <<< width) &&& upperSlots lanes width)
-
-
-
 
 def joinPacked (lanes width : ℕ) (lo hi : State) : State :=
   let both := joinPlane lanes width
@@ -4266,82 +3818,7 @@ theorem joinPacked_number {lanes d l hv lv : ℕ} (hl : l < lanes)
   have join := joinPacked_dense hl rlo rhi (padDigits_length loBound) fit
   rwa [digits_joined positive loBound] at join
 
-def rectanglePairs (heads tails : List ℕ) : List (ℕ×ℕ) :=
-  heads.flatMap fun hi => tails.map fun lo => (hi,lo)
-
-private theorem rectanglePairs_mem {heads tails : List ℕ} {hi lo : ℕ}
-    (hh : hi ∈ heads) (ht : lo ∈ tails) : (hi,lo) ∈ rectanglePairs heads tails := by
-  apply List.mem_flatMap.mpr
-  exact ⟨hi,hh,List.mem_map.mpr ⟨lo,ht,rfl⟩⟩
-
-def packRectangle (d : ℕ) (heads tails : List ℕ) : State :=
-  let pairs := rectanglePairs heads tails
-  joinPacked pairs.length d
-    (pack (pairs.map fun p => padDigits d p.2))
-    (pack (pairs.map fun p => Nat.digits 10 p.1))
-
-theorem packRectangle_dense {d : ℕ} {heads tails : List ℕ}
-    (headsPos : ∀ hi ∈ heads, 0 < hi)
-    (headsFit : ∀ hi ∈ heads, d+(Nat.digits 10 hi).length ≤ 17)
-    (tailsFit : ∀ lo ∈ tails, lo < 10^d)
-    {l : ℕ} (hl : l < (rectanglePairs heads tails).length) :
-    let p := (rectanglePairs heads tails)[l]
-    Dense (packRectangle d heads tails) l (Nat.digits 10 (10^d*p.1+p.2)) := by
-  let pairs := rectanglePairs heads tails
-  have hh {p : ℕ×ℕ} (m : p ∈ pairs) : p.1 ∈ heads := by
-    obtain ⟨a,ha,hm⟩ := List.mem_flatMap.mp m
-    obtain ⟨b,_,rfl⟩ := List.mem_map.mp hm
-    exact ha
-  have ht {p : ℕ×ℕ} (m : p ∈ pairs) : p.2 ∈ tails := by
-    obtain ⟨a,_,hm⟩ := List.mem_flatMap.mp m
-    obtain ⟨b,hb,rfl⟩ := List.mem_map.mp hm
-    exact hb
-  let p := pairs[l]
-  have pm : p ∈ pairs := List.getElem_mem hl
-  have hd : d ≤ 17 := by have := headsFit p.1 (hh pm); omega
-  have loDense : Dense (pack (pairs.map fun p => padDigits d p.2)) l (padDigits d p.2) := by
-    have m : l < (pairs.map fun p => padDigits d p.2).length := by simpa using hl
-    have r := pack_dense (words := pairs.map fun p => padDigits d p.2)
-      (fun w hw => by
-        obtain ⟨x,hx,rfl⟩ := List.mem_map.mp hw
-        simpa only [padDigits_length (tailsFit x.2 (ht hx))] using hd)
-      (fun w hw => by
-        obtain ⟨x,_,rfl⟩ := List.mem_map.mp hw
-        exact padDigits_decimal d x.2)
-      m
-    simpa only [List.getElem_map, p] using r
-  have hiDense : Dense (pack (pairs.map fun p => Nat.digits 10 p.1)) l (Nat.digits 10 p.1) := by
-    have m : l < (pairs.map fun p => Nat.digits 10 p.1).length := by simpa using hl
-    have r := pack_dense (words := pairs.map fun p => Nat.digits 10 p.1)
-      (fun w hw => by
-        obtain ⟨x,hx,rfl⟩ := List.mem_map.mp hw
-        have := headsFit x.1 (hh hx)
-        omega)
-      (fun w hw a ha => by
-        obtain ⟨x,_,rfl⟩ := List.mem_map.mp hw
-        exact Nat.digits_lt_base (by decide) ha)
-      m
-    simpa only [List.getElem_map,p] using r
-  exact joinPacked_number hl (headsPos _ (hh pm)) (tailsFit _ (ht pm))
-    loDense hiDense (headsFit _ (hh pm))
-
-theorem allVisited_rectangle {d goal fuel : ℕ} {heads tails : List ℕ}
-    (hgoal : goal < 17) (headsPos : ∀ hi ∈ heads, 0 < hi)
-    (headsFit : ∀ hi ∈ heads, d+(Nat.digits 10 hi).length ≤ 17)
-    (tailsFit : ∀ lo ∈ tails, lo < 10^d) {hints : State → List ℕ}
-    (ok : allVisited (rectanglePairs heads tails).length goal fuel hints
-      (packRectangle d heads tails) = true)
-    {hi lo : ℕ} (hh : hi ∈ heads) (ht : lo ∈ tails) :
-    ∃ j ≤ fuel, T^[j] (10^d*hi+lo) < 10^goal := by
-  obtain ⟨l,hl,hAt⟩ := List.mem_iff_getElem.mp (rectanglePairs_mem hh ht)
-  have rep := packRectangle_dense headsPos headsFit tailsFit hl
-  dsimp only at rep
-  rw [hAt] at rep
-  exact allVisited_below hl hgoal rep ok
-
 end A323831Bitplanes
-
-
 
 namespace A323831Bitplanes
 
@@ -4408,8 +3885,6 @@ theorem checkedLaneMove_striped {step live moved flags : ℕ} {s out : State}
     rw [Nat.testBit_or, diff_testBit, lane_shift, stripe l j hj nz, sub (l+step) j hj nz]
     rfl
   · contradiction
-
-
 
 theorem checkedLaneMove_keeps {step live moved flags l : ℕ} {s out : State} {w : List ℕ}
     (stripe : Striped live) (active : live.testBit (index l 0) = true)
@@ -4529,8 +4004,6 @@ theorem checkedPrune_keeps {hints : List (ℕ×ℕ)} {live count l : ℕ}
 
 end A323831Bitplanes
 
-
-
 namespace A323831Bitplanes
 open OMA.S_oeis_a323831
 
@@ -4542,8 +4015,6 @@ private def suggestLaneMoves (cells stages : ℕ) : ℕ → ℕ → ℕ → ℕ 
     let moving := flags &&& parity
     let next := diff flags moving ||| (moving >>> (17*step))
     (step,moving) :: suggestLaneMoves cells stages fuel (2*step) next (diff gaps parity)
-
-
 
 def laneHints (lanes live : ℕ) : List (ℕ×ℕ) :=
   let width := if lanes ≤ 1 then 0 else (lanes-1).log2+1
@@ -4576,8 +4047,6 @@ theorem prepareLanes_keeps {schedule : List ℕ} {tick lanes live l count flags 
       simp [hj]
   · cases ok
     exact ⟨l,hl,stripe,hit,r⟩
-
-
 
 def visitAdaptive (goal : ℕ) (hints : ℕ → State → List ℕ) (schedule : List ℕ) :
     ℕ → ℕ → ℕ → ℕ → State → Option ℕ
@@ -4652,8 +4121,6 @@ theorem allVisitedAdaptive_lane {goal fuel lanes l n : ℕ}
 
 end A323831Bitplanes
 
-
-
 namespace A323831Bitplanes
 open OMA.S_oeis_a323831
 
@@ -4726,8 +4193,6 @@ private theorem packSplit_dense (fuel : ℕ) {words : List (List ℕ)}
         have eq : mid + (l-mid) = l := by omega
         simpa only [List.getElem_drop,eq] using high
 
-
-
 def packBalanced (words : List (List ℕ)) : State :=
   packSplit (words.length.log2+1) words
 
@@ -4754,15 +4219,11 @@ private theorem repeatLane_dense {lanes l : ℕ} (hl : l<lanes) {s : State} {w :
   simpa only [repeatLane, State.digit, repeatPlane_bit hl hj, index, Nat.mul_zero, Nat.zero_add]
     using r.2 j hj
 
-
 def packTails (d : ℕ) (tails : List ℕ) : State :=
   packBalanced (tails.map (padDigits d))
 
 def addHeadRow (lanes d hi : ℕ) (tails : State) : State :=
   joinPacked lanes d tails (repeatLane lanes (pack [Nat.digits 10 hi]))
-
-def packRow (d hi : ℕ) (tails : List ℕ) : State :=
-  addHeadRow tails.length d hi (packTails d tails)
 
 theorem packTails_dense {d : ℕ} {tails : List ℕ}
     (hd : d ≤ 17) (fit : ∀ lo ∈ tails, lo < 10^d) {l : ℕ} (hl : l < tails.length) :
@@ -4794,41 +4255,7 @@ theorem addHeadRow_dense {lanes d hi lo l : ℕ} (hl : l<lanes) (pos : 0<hi)
     exact h
   exact joinPacked_number hl pos fitLo rt (repeatLane_dense hl rep) fitHi
 
-theorem packRow_dense {d hi : ℕ} {tails : List ℕ} (pos : 0<hi)
-    (fitHi : d+(Nat.digits 10 hi).length ≤ 17) (fitLo : ∀ lo ∈ tails, lo<10^d)
-    {l : ℕ} (hl : l<tails.length) :
-    Dense (packRow d hi tails) l (Nat.digits 10 (10^d*hi+tails[l])) :=
-  addHeadRow_dense hl pos fitHi (fitLo _ (List.getElem_mem hl))
-    (packTails_dense (by omega) fitLo hl)
-
-theorem allVisitedAdaptive_row {d hi goal fuel : ℕ} {tails : List ℕ}
-    (hgoal : goal<17) (pos : 0<hi)
-    (fitHi : d+(Nat.digits 10 hi).length ≤ 17) (fitLo : ∀ lo ∈ tails, lo<10^d)
-    {hints : ℕ → State → List ℕ} {schedule : List ℕ}
-    (ok : allVisitedAdaptive tails.length goal fuel hints schedule (packRow d hi tails) = true)
-    {lo : ℕ} (mem : lo ∈ tails) :
-    ∃ j ≤ fuel, T^[j] (10^d*hi+lo) < 10^goal := by
-  obtain ⟨l,hl,eq⟩ := List.mem_iff_getElem.mp mem
-  simpa only [eq] using
-    allVisitedAdaptive_lane hl hgoal (packRow_dense pos fitHi fitLo hl) ok
-
-
-theorem allVisitedAdaptive_prepacked_row {d hi goal fuel : ℕ} {tails : List ℕ} {packed : State}
-    (hgoal : goal<17) (pos : 0<hi)
-    (fitHi : d+(Nat.digits 10 hi).length ≤ 17) (fitLo : ∀ lo ∈ tails, lo<10^d)
-    (rt : ∀ l (hl : l<tails.length), Dense packed l (padDigits d tails[l]))
-    {hints : ℕ → State → List ℕ} {schedule : List ℕ}
-    (ok : allVisitedAdaptive tails.length goal fuel hints schedule
-      (addHeadRow tails.length d hi packed) = true)
-    {lo : ℕ} (mem : lo ∈ tails) :
-    ∃ j ≤ fuel, T^[j] (10^d*hi+lo) < 10^goal := by
-  obtain ⟨l,hl,eq⟩ := List.mem_iff_getElem.mp mem
-  have initial := addHeadRow_dense hl pos fitHi (fitLo _ (List.getElem_mem hl)) (rt l hl)
-  simpa only [eq] using allVisitedAdaptive_lane hl hgoal initial ok
-
 end A323831Bitplanes
-
-
 
 namespace A323831Bitplanes
 
@@ -4842,19 +4269,14 @@ private def suggestStages (lanes : ℕ) : ℕ → ℕ → ℕ → ℕ → List �
     moved :: suggestStages lanes remaining (stage+1) (moveBits (2^stage) moved occupied)
       (diff gaps prefixParity)
 
-
-
 def hackerHints (lanes : ℕ) (s : State) : List ℕ :=
   suggestStages lanes 5 0 s.occupied (diff (tile lanes (2^17-2)) (s.occupied <<< 1))
 
 end A323831Bitplanes
 
-
-
 namespace A323831Short
 
 open A323831Bitplanes
-
 
 def forceNat (n : Nat) (k : Nat → α) : α :=
   match n with
@@ -5195,10 +4617,6 @@ theorem basin_forward {n : ℕ} (hit : Basin n) : Basin (T n) := by
   | succ j =>
     exact ⟨j, by simpa only [Function.iterate_succ_apply] using h⟩
 
-end A323831ShortOpt
-namespace A323831ShortOpt
-open A323831Bridge A323831Bitplanes OMA.S_oeis_a323831
-open A323831Short (forceNat forceNat_eq forceState forceState_eq strictAll strictAll_eq shortWidth)
 end A323831ShortOpt
 end
 
@@ -5649,12 +5067,6 @@ open A323831Short (shortWidth)
 def Rows (d rw cw start count : ℕ) : Prop :=
   ∀ hi, start ≤ hi → hi < start+count → checkTrieRow d hi rw cw = true
 
-theorem oneRow {d rw cw hi : ℕ} (ok : checkTrieRow d hi rw cw=true) :
-    Rows d rw cw hi 1 := by
-  intro h a b
-  obtain rfl : h=hi := by omega
-  exact ok
-
 theorem joinRows {d rw cw start a b : ℕ} (left : Rows d rw cw start a)
     (right : Rows d rw cw (start+a) b) : Rows d rw cw start (a+b) := by
   intro hi lower upper
@@ -5712,8 +5124,6 @@ end
 section
 namespace A323831ShortTrie
 
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 0 in
 private def p3_1 : PLift (Rows 3 10000 10000 1 9) := ⟨by
   intro hi low hiBound
   have upper : hi ≤ 9 := by omega
@@ -5721,8 +5131,6 @@ private def p3_1 : PLift (Rows 3 10000 10000 1 9) := ⟨by
 
 theorem small3 : Rows 3 10000 10000 1 9 := p3_1.down
 
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 0 in
 private def p4_1 : PLift (Rows 4 10000 10000 1 9) := ⟨by
   intro hi low hiBound
   have upper : hi ≤ 9 := by omega
@@ -5730,8 +5138,6 @@ private def p4_1 : PLift (Rows 4 10000 10000 1 9) := ⟨by
 
 theorem small4 : Rows 4 10000 10000 1 9 := p4_1.down
 
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 0 in
 private def p5_1 : PLift (Rows 5 10000 10000 1 9) := ⟨by
   intro hi low hiBound
   have upper : hi ≤ 9 := by omega
@@ -5739,15 +5145,11 @@ private def p5_1 : PLift (Rows 5 10000 10000 1 9) := ⟨by
 
 theorem small5 : Rows 5 10000 10000 1 9 := p5_1.down
 
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 0 in
 private def p6_10 : PLift (Rows 6 10000 10000 10 50) := ⟨by
   intro hi low hiBound
   have upper : hi ≤ 59 := by omega
   interval_cases hi <;> decide +kernel⟩
 
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 0 in
 private def p6_60 : PLift (Rows 6 10000 10000 60 40) := ⟨by
   intro hi low hiBound
   have upper : hi ≤ 99 := by omega
@@ -5755,8 +5157,6 @@ private def p6_60 : PLift (Rows 6 10000 10000 60 40) := ⟨by
 
 theorem six : Rows 6 10000 10000 10 90 := (joinRows p6_10.down p6_60.down)
 
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 0 in
 private def p7_100 : PLift (Rows 7 10000 10000 100 50) := ⟨by
   intro hi low hiBound
   have upper : hi ≤ 149 := by omega
@@ -5764,8 +5164,6 @@ private def p7_100 : PLift (Rows 7 10000 10000 100 50) := ⟨by
 
 theorem seven100 : Rows 7 10000 10000 100 50 := p7_100.down
 
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 0 in
 private def p7_150 : PLift (Rows 7 10000 10000 150 50) := ⟨by
   intro hi low hiBound
   have upper : hi ≤ 199 := by omega
@@ -5773,8 +5171,6 @@ private def p7_150 : PLift (Rows 7 10000 10000 150 50) := ⟨by
 
 theorem seven150 : Rows 7 10000 10000 150 50 := p7_150.down
 
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 0 in
 private def p7_200 : PLift (Rows 7 10000 10000 200 50) := ⟨by
   intro hi low hiBound
   have upper : hi ≤ 249 := by omega
@@ -5782,8 +5178,6 @@ private def p7_200 : PLift (Rows 7 10000 10000 200 50) := ⟨by
 
 theorem seven200 : Rows 7 10000 10000 200 50 := p7_200.down
 
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 0 in
 private def p7_250 : PLift (Rows 7 10000 10000 250 50) := ⟨by
   intro hi low hiBound
   have upper : hi ≤ 299 := by omega
@@ -5791,8 +5185,6 @@ private def p7_250 : PLift (Rows 7 10000 10000 250 50) := ⟨by
 
 theorem seven250 : Rows 7 10000 10000 250 50 := p7_250.down
 
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 0 in
 private def p7_300 : PLift (Rows 7 10000 10000 300 50) := ⟨by
   intro hi low hiBound
   have upper : hi ≤ 349 := by omega
@@ -5800,8 +5192,6 @@ private def p7_300 : PLift (Rows 7 10000 10000 300 50) := ⟨by
 
 theorem seven300 : Rows 7 10000 10000 300 50 := p7_300.down
 
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 0 in
 private def p7_350 : PLift (Rows 7 10000 10000 350 50) := ⟨by
   intro hi low hiBound
   have upper : hi ≤ 399 := by omega
@@ -5809,8 +5199,6 @@ private def p7_350 : PLift (Rows 7 10000 10000 350 50) := ⟨by
 
 theorem seven350 : Rows 7 10000 10000 350 50 := p7_350.down
 
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 0 in
 private def p7_400 : PLift (Rows 7 10000 10000 400 50) := ⟨by
   intro hi low hiBound
   have upper : hi ≤ 449 := by omega
@@ -5818,8 +5206,6 @@ private def p7_400 : PLift (Rows 7 10000 10000 400 50) := ⟨by
 
 theorem seven400 : Rows 7 10000 10000 400 50 := p7_400.down
 
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 0 in
 private def p7_450 : PLift (Rows 7 10000 10000 450 50) := ⟨by
   intro hi low hiBound
   have upper : hi ≤ 499 := by omega
@@ -5827,8 +5213,6 @@ private def p7_450 : PLift (Rows 7 10000 10000 450 50) := ⟨by
 
 theorem seven450 : Rows 7 10000 10000 450 50 := p7_450.down
 
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 0 in
 private def p7_500 : PLift (Rows 7 10000 10000 500 50) := ⟨by
   intro hi low hiBound
   have upper : hi ≤ 549 := by omega
@@ -5836,8 +5220,6 @@ private def p7_500 : PLift (Rows 7 10000 10000 500 50) := ⟨by
 
 theorem seven500 : Rows 7 10000 10000 500 50 := p7_500.down
 
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 0 in
 private def p7_550 : PLift (Rows 7 10000 10000 550 50) := ⟨by
   intro hi low hiBound
   have upper : hi ≤ 599 := by omega
@@ -5845,8 +5227,6 @@ private def p7_550 : PLift (Rows 7 10000 10000 550 50) := ⟨by
 
 theorem seven550 : Rows 7 10000 10000 550 50 := p7_550.down
 
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 0 in
 private def p7_600 : PLift (Rows 7 10000 10000 600 50) := ⟨by
   intro hi low hiBound
   have upper : hi ≤ 649 := by omega
@@ -5854,8 +5234,6 @@ private def p7_600 : PLift (Rows 7 10000 10000 600 50) := ⟨by
 
 theorem seven600 : Rows 7 10000 10000 600 50 := p7_600.down
 
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 0 in
 private def p7_650 : PLift (Rows 7 10000 10000 650 50) := ⟨by
   intro hi low hiBound
   have upper : hi ≤ 699 := by omega
@@ -5863,8 +5241,6 @@ private def p7_650 : PLift (Rows 7 10000 10000 650 50) := ⟨by
 
 theorem seven650 : Rows 7 10000 10000 650 50 := p7_650.down
 
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 0 in
 private def p7_700 : PLift (Rows 7 10000 10000 700 50) := ⟨by
   intro hi low hiBound
   have upper : hi ≤ 749 := by omega
@@ -5872,8 +5248,6 @@ private def p7_700 : PLift (Rows 7 10000 10000 700 50) := ⟨by
 
 theorem seven700 : Rows 7 10000 10000 700 50 := p7_700.down
 
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 0 in
 private def p7_750 : PLift (Rows 7 10000 10000 750 50) := ⟨by
   intro hi low hiBound
   have upper : hi ≤ 799 := by omega
@@ -5881,8 +5255,6 @@ private def p7_750 : PLift (Rows 7 10000 10000 750 50) := ⟨by
 
 theorem seven750 : Rows 7 10000 10000 750 50 := p7_750.down
 
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 0 in
 private def p7_800 : PLift (Rows 7 10000 10000 800 50) := ⟨by
   intro hi low hiBound
   have upper : hi ≤ 849 := by omega
@@ -5890,8 +5262,6 @@ private def p7_800 : PLift (Rows 7 10000 10000 800 50) := ⟨by
 
 theorem seven800 : Rows 7 10000 10000 800 50 := p7_800.down
 
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 0 in
 private def p7_850 : PLift (Rows 7 10000 10000 850 50) := ⟨by
   intro hi low hiBound
   have upper : hi ≤ 899 := by omega
@@ -5899,8 +5269,6 @@ private def p7_850 : PLift (Rows 7 10000 10000 850 50) := ⟨by
 
 theorem seven850 : Rows 7 10000 10000 850 50 := p7_850.down
 
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 0 in
 private def p7_900 : PLift (Rows 7 10000 10000 900 50) := ⟨by
   intro hi low hiBound
   have upper : hi ≤ 949 := by omega
@@ -5908,8 +5276,6 @@ private def p7_900 : PLift (Rows 7 10000 10000 900 50) := ⟨by
 
 theorem seven900 : Rows 7 10000 10000 900 50 := p7_900.down
 
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 0 in
 private def p7_950 : PLift (Rows 7 10000 10000 950 50) := ⟨by
   intro hi low hiBound
   have upper : hi ≤ 999 := by omega
@@ -6950,8 +6316,6 @@ end A323831Verify.Rect
 end
 
 section
-namespace A323831Verify.SplitQuery
-end A323831Verify.SplitQuery
 end
 
 section
@@ -6973,8 +6337,6 @@ def products : List (Nat×Nat) :=
 
 def tailFits (d : Nat) := (smallTails d).all fun n => decide (n<10^d)
 
-set_option maxRecDepth 80000 in
-set_option maxHeartbeats 0 in
 theorem tailFits_true (d : Nat) (pos : 0<d) (lt : d<8) : tailFits d=true := by
   interval_cases d <;> decide +kernel
 
@@ -7177,15 +6539,11 @@ theorem same_sound {s t : State} (e : same s t=true) : s=t := by
 
 def cacheOk (d : Nat) := same (cacheState d) (packTails d (smallTails d))
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 60000 in
 theorem cache_ok (d : Nat) (lo : 0<d) (hi : d<8) : cacheOk d=true := by
   interval_cases d <;> decide +kernel
 
 def headSize (g : Nat) := (smallHeads g).all fun h => decide (0<h ∧ (Nat.digits 10 h).length≤g)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 60000 in
 theorem heads_size (g : Nat) (lo : 0<g) (hi : g<8) : headSize g=true := by
   interval_cases g <;> decide +kernel
 
@@ -7214,8 +6572,6 @@ end
 section
 namespace A323831New
 open A323831Verify A323831Verify.Rect
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 private def rowHead1Proof : PLift (rectRoot smallHeadTable true 25 (-4) smallHeadManifest 1 = true) := ⟨by
   apply rectRoot_of_streamBatch (depth := 1) (by decide) (by decide)
   apply streamBatch_of_next
@@ -7228,8 +6584,6 @@ end
 section
 namespace A323831New
 open A323831Verify A323831Verify.Rect
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 private def rowHead2Proof : PLift (rectRoot smallHeadTable true 25 (-4) smallHeadManifest 2 = true) := ⟨by
   apply rectRoot_of_streamBatch (depth := 1) (by decide) (by decide)
   apply streamBatch_of_next
@@ -7242,8 +6596,6 @@ end
 section
 namespace A323831New
 open A323831Verify A323831Verify.Rect
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 private def rowHead3Proof : PLift (rectRoot smallHeadTable true 25 (-4) smallHeadManifest 3 = true) := ⟨by
   apply rectRoot_of_streamBatch (depth := 1) (by decide) (by decide)
   apply streamBatch_of_next
@@ -7256,8 +6608,6 @@ end
 section
 namespace A323831New
 open A323831Verify A323831Verify.Rect
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 private def rowHead4Proof : PLift (rectRoot smallHeadTable true 25 (-4) smallHeadManifest 4 = true) := ⟨by
   apply rectRoot_of_streamBatch (depth := 1) (by decide) (by decide)
   apply streamBatch_of_next
@@ -7270,8 +6620,6 @@ end
 section
 namespace A323831New
 open A323831Verify A323831Verify.Rect
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 private def rowHead5Proof : PLift (rectRoot smallHeadTable true 25 (-4) smallHeadManifest 5 = true) := ⟨by
   apply rectRoot_of_streamBatch (depth := 1) (by decide) (by decide)
   apply streamBatch_of_next
@@ -7284,8 +6632,6 @@ end
 section
 namespace A323831New
 open A323831Verify A323831Verify.Rect
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 private def rowHead6Proof : PLift (rectRoot smallHeadTable true 25 (-4) smallHeadManifest 6 = true) := ⟨by
   apply rectRoot_of_streamBatch (depth := 1) (by decide) (by decide)
   apply streamBatch_of_next
@@ -7298,8 +6644,6 @@ end
 section
 namespace A323831New
 open A323831Verify A323831Verify.Rect
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 private def rowHead7Proof : PLift (rectRoot smallHeadTable true 25 (-4) smallHeadManifest 7 = true) := ⟨by
   apply rectRoot_of_streamBatch (depth := 1) (by decide) (by decide)
   apply streamBatch_of_next
@@ -7312,8 +6656,6 @@ end
 section
 namespace A323831New
 open A323831Verify A323831Verify.Rect
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 private def rowHead8Proof : PLift (rectRoot smallHeadTable true 25 (-4) smallHeadManifest 8 = true) := ⟨by
   apply rectRoot_of_streamBatch (depth := 1) (by decide) (by decide)
   apply streamBatch_of_next
@@ -7326,8 +6668,6 @@ end
 section
 namespace A323831New
 open A323831Verify A323831Verify.Rect
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 private def rowHead9Proof : PLift (rectRoot smallHeadTable true 25 (-4) smallHeadManifest 9 = true) := ⟨by
   apply rectRoot_of_streamBatch (depth := 1) (by decide) (by decide)
   apply streamBatch_of_next
@@ -7340,8 +6680,6 @@ end
 section
 namespace A323831New
 open A323831Verify A323831Verify.Rect
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 private def rowTail0Proof : PLift (rectRoot smallTailTable false 6 1 smallTailManifest 0 = true) := ⟨by
   apply rectRoot_of_streamBatch (depth := 1) (by decide) (by decide)
   apply streamBatch_of_next
@@ -7354,8 +6692,6 @@ end
 section
 namespace A323831New
 open A323831Verify A323831Verify.Rect
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 private def rowTail1Proof : PLift (rectRoot smallTailTable false 6 1 smallTailManifest 1 = true) := ⟨by
   apply rectRoot_of_streamBatch (depth := 1) (by decide) (by decide)
   apply streamBatch_of_next
@@ -7368,8 +6704,6 @@ end
 section
 namespace A323831New
 open A323831Verify A323831Verify.Rect
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 private def rowTail2Proof : PLift (rectRoot smallTailTable false 6 1 smallTailManifest 2 = true) := ⟨by
   apply rectRoot_of_streamBatch (depth := 1) (by decide) (by decide)
   apply streamBatch_of_next
@@ -7382,8 +6716,6 @@ end
 section
 namespace A323831New
 open A323831Verify A323831Verify.Rect
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 private def rowTail3Proof : PLift (rectRoot smallTailTable false 6 1 smallTailManifest 3 = true) := ⟨by
   apply rectRoot_of_streamBatch (depth := 1) (by decide) (by decide)
   apply streamBatch_of_next
@@ -7396,8 +6728,6 @@ end
 section
 namespace A323831New
 open A323831Verify A323831Verify.Rect
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 private def rowTail4Proof : PLift (rectRoot smallTailTable false 6 1 smallTailManifest 4 = true) := ⟨by
   apply rectRoot_of_streamBatch (depth := 1) (by decide) (by decide)
   apply streamBatch_of_next
@@ -7410,8 +6740,6 @@ end
 section
 namespace A323831New
 open A323831Verify A323831Verify.Rect
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 private def rowTail5Proof : PLift (rectRoot smallTailTable false 6 1 smallTailManifest 5 = true) := ⟨by
   apply rectRoot_of_streamBatch (depth := 1) (by decide) (by decide)
   apply streamBatch_of_next
@@ -7424,8 +6752,6 @@ end
 section
 namespace A323831New
 open A323831Verify A323831Verify.Rect
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 private def rowTail6Proof : PLift (rectRoot smallTailTable false 6 1 smallTailManifest 6 = true) := ⟨by
   apply rectRoot_of_streamBatch (depth := 1) (by decide) (by decide)
   apply streamBatch_of_next
@@ -7438,8 +6764,6 @@ end
 section
 namespace A323831New
 open A323831Verify A323831Verify.Rect
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 private def rowTail7Proof : PLift (rectRoot smallTailTable false 6 1 smallTailManifest 7 = true) := ⟨by
   apply rectRoot_of_streamBatch (depth := 1) (by decide) (by decide)
   apply streamBatch_of_next
@@ -7452,8 +6776,6 @@ end
 section
 namespace A323831New
 open A323831Verify A323831Verify.Rect
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 private def rowTail8Proof : PLift (rectRoot smallTailTable false 6 1 smallTailManifest 8 = true) := ⟨by
   apply rectRoot_of_streamBatch (depth := 1) (by decide) (by decide)
   apply streamBatch_of_next
@@ -7466,8 +6788,6 @@ end
 section
 namespace A323831New
 open A323831Verify A323831Verify.Rect
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 private def rowTail9Proof : PLift (rectRoot smallTailTable false 6 1 smallTailManifest 9 = true) := ⟨by
   apply rectRoot_of_streamBatch (depth := 1) (by decide) (by decide)
   apply streamBatch_of_next
@@ -7494,7 +6814,6 @@ theorem allHead : RectRoots smallHeadTable true 25 (-4) smallHeadManifest := by
   · exact rowHead7
   · exact rowHead8
   · exact rowHead9
-theorem goodHead : HeadAlternative (potential smallHeadTable) (potential smallHeadTable) (fun d n => n ∈ smallHeads d) := headAlternative_of_roots allHead (by decide)
 theorem allTail : RectRoots smallTailTable false 6 1 smallTailManifest := by
   intro d bound nz
   have ten : d = 0 ∨ d = 1 ∨ d = 2 ∨ d = 3 ∨ d = 4 ∨ d = 5 ∨ d = 6 ∨ d = 7 ∨ d = 8 ∨ d = 9 := by omega
@@ -7509,7 +6828,6 @@ theorem allTail : RectRoots smallTailTable false 6 1 smallTailManifest := by
   · exact rowTail7
   · exact rowTail8
   · exact rowTail9
-theorem goodTail : TailAlternative (potential smallTailTable) (potential smallTailTable) (fun d n => n ∈ smallTails d) := tailAlternative_of_roots allTail
 end A323831New
 end
 
@@ -7526,8 +6844,6 @@ end A323831New.BitRect
 namespace A323831New
 open BitRect
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t17_0 : PLift (TileRange 1 7 9 0 1) := ⟨by
   intro j lo hi
   have upper : j ≤ 0 := by omega
@@ -7540,8 +6856,6 @@ private theorem cover_p17 : SmallBox 1 7 := by
   rw [n] at bound
   exact t17_0.down j (Nat.zero_le j) bound
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t26_0 : PLift (TileRange 2 6 13 0 7) := ⟨by
   intro j lo hi
   have upper : j ≤ 6 := by omega
@@ -7554,8 +6868,6 @@ private theorem cover_p26 : SmallBox 2 6 := by
   rw [n] at bound
   exact t26_0.down j (Nat.zero_le j) bound
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t27_0 : PLift (TileRange 2 7 80 0 1) := ⟨by
   intro j lo hi
   have upper : j ≤ 0 := by omega
@@ -7568,64 +6880,46 @@ private theorem cover_p27 : SmallBox 2 7 := by
   rw [n] at bound
   exact t27_0.down j (Nat.zero_le j) bound
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t35_0 : PLift (TileRange 3 5 8 0 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 7 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t35_8 : PLift (TileRange 3 5 8 8 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 15 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t35_16 : PLift (TileRange 3 5 8 16 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 23 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t35_24 : PLift (TileRange 3 5 8 24 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 31 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t35_32 : PLift (TileRange 3 5 8 32 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 39 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t35_40 : PLift (TileRange 3 5 8 40 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 47 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t35_48 : PLift (TileRange 3 5 8 48 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 55 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t35_56 : PLift (TileRange 3 5 8 56 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 63 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t35_64 : PLift (TileRange 3 5 8 64 2) := ⟨by
   intro j lo hi
   have upper : j ≤ 65 := by omega
@@ -7638,43 +6932,31 @@ private theorem cover_p35 : SmallBox 3 5 := by
   rw [n] at bound
   exact (combineTile (combineTile (combineTile (combineTile t35_0.down t35_8.down) (combineTile t35_16.down t35_24.down)) (combineTile (combineTile t35_32.down t35_40.down) (combineTile t35_48.down t35_56.down))) t35_64.down) j (Nat.zero_le j) bound
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t36_0 : PLift (TileRange 3 6 13 0 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 7 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t36_8 : PLift (TileRange 3 6 13 8 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 15 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t36_16 : PLift (TileRange 3 6 13 16 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 23 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t36_24 : PLift (TileRange 3 6 13 24 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 31 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t36_32 : PLift (TileRange 3 6 13 32 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 39 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t36_40 : PLift (TileRange 3 6 13 40 1) := ⟨by
   intro j lo hi
   have upper : j ≤ 40 := by omega
@@ -7687,8 +6969,6 @@ private theorem cover_p36 : SmallBox 3 6 := by
   rw [n] at bound
   exact (combineTile (combineTile (combineTile t36_0.down t36_8.down) (combineTile t36_16.down t36_24.down)) (combineTile t36_32.down t36_40.down)) j (Nat.zero_le j) bound
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t37_0 : PLift (TileRange 3 7 113 0 5) := ⟨by
   intro j lo hi
   have upper : j ≤ 4 := by omega
@@ -7701,85 +6981,61 @@ private theorem cover_p37 : SmallBox 3 7 := by
   rw [n] at bound
   exact t37_0.down j (Nat.zero_le j) bound
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t44_0 : PLift (TileRange 4 4 14 0 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 7 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t44_8 : PLift (TileRange 4 4 14 8 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 15 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t44_16 : PLift (TileRange 4 4 14 16 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 23 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t44_24 : PLift (TileRange 4 4 14 24 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 31 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t44_32 : PLift (TileRange 4 4 14 32 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 39 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t44_40 : PLift (TileRange 4 4 14 40 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 47 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t44_48 : PLift (TileRange 4 4 14 48 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 55 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t44_56 : PLift (TileRange 4 4 14 56 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 63 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t44_64 : PLift (TileRange 4 4 14 64 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 71 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t44_72 : PLift (TileRange 4 4 14 72 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 79 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t44_80 : PLift (TileRange 4 4 14 80 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 87 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t44_88 : PLift (TileRange 4 4 14 88 7) := ⟨by
   intro j lo hi
   have upper : j ≤ 94 := by omega
@@ -7792,148 +7048,106 @@ private theorem cover_p44 : SmallBox 4 4 := by
   rw [n] at bound
   exact (combineTile (combineTile (combineTile (combineTile t44_0.down t44_8.down) (combineTile t44_16.down t44_24.down)) (combineTile (combineTile t44_32.down t44_40.down) (combineTile t44_48.down t44_56.down))) (combineTile (combineTile t44_64.down t44_72.down) (combineTile t44_80.down t44_88.down))) j (Nat.zero_le j) bound
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t45_0 : PLift (TileRange 4 5 8 0 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 7 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t45_8 : PLift (TileRange 4 5 8 8 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 15 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t45_16 : PLift (TileRange 4 5 8 16 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 23 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t45_24 : PLift (TileRange 4 5 8 24 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 31 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t45_32 : PLift (TileRange 4 5 8 32 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 39 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t45_40 : PLift (TileRange 4 5 8 40 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 47 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t45_48 : PLift (TileRange 4 5 8 48 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 55 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t45_56 : PLift (TileRange 4 5 8 56 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 63 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t45_64 : PLift (TileRange 4 5 8 64 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 71 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t45_72 : PLift (TileRange 4 5 8 72 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 79 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t45_80 : PLift (TileRange 4 5 8 80 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 87 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t45_88 : PLift (TileRange 4 5 8 88 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 95 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t45_96 : PLift (TileRange 4 5 8 96 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 103 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t45_104 : PLift (TileRange 4 5 8 104 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 111 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t45_112 : PLift (TileRange 4 5 8 112 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 119 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t45_120 : PLift (TileRange 4 5 8 120 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 127 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t45_128 : PLift (TileRange 4 5 8 128 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 135 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t45_136 : PLift (TileRange 4 5 8 136 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 143 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t45_144 : PLift (TileRange 4 5 8 144 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 151 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t45_152 : PLift (TileRange 4 5 8 152 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 159 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t45_160 : PLift (TileRange 4 5 8 160 6) := ⟨by
   intro j lo hi
   have upper : j ≤ 165 := by omega
@@ -7946,92 +7160,66 @@ private theorem cover_p45 : SmallBox 4 5 := by
   rw [n] at bound
   exact (combineTile (combineTile (combineTile (combineTile (combineTile t45_0.down t45_8.down) (combineTile t45_16.down t45_24.down)) (combineTile (combineTile t45_32.down t45_40.down) (combineTile t45_48.down t45_56.down))) (combineTile (combineTile (combineTile t45_64.down t45_72.down) (combineTile t45_80.down t45_88.down)) (combineTile (combineTile t45_96.down t45_104.down) (combineTile t45_112.down t45_120.down)))) (combineTile (combineTile (combineTile t45_128.down t45_136.down) (combineTile t45_144.down t45_152.down)) t45_160.down)) j (Nat.zero_le j) bound
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t46_0 : PLift (TileRange 4 6 13 0 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 7 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t46_8 : PLift (TileRange 4 6 13 8 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 15 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t46_16 : PLift (TileRange 4 6 13 16 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 23 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t46_24 : PLift (TileRange 4 6 13 24 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 31 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t46_32 : PLift (TileRange 4 6 13 32 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 39 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t46_40 : PLift (TileRange 4 6 13 40 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 47 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t46_48 : PLift (TileRange 4 6 13 48 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 55 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t46_56 : PLift (TileRange 4 6 13 56 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 63 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t46_64 : PLift (TileRange 4 6 13 64 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 71 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t46_72 : PLift (TileRange 4 6 13 72 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 79 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t46_80 : PLift (TileRange 4 6 13 80 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 87 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t46_88 : PLift (TileRange 4 6 13 88 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 95 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t46_96 : PLift (TileRange 4 6 13 96 6) := ⟨by
   intro j lo hi
   have upper : j ≤ 101 := by omega
@@ -8044,15 +7232,11 @@ private theorem cover_p46 : SmallBox 4 6 := by
   rw [n] at bound
   exact (combineTile (combineTile (combineTile (combineTile t46_0.down t46_8.down) (combineTile t46_16.down t46_24.down)) (combineTile (combineTile t46_32.down t46_40.down) (combineTile t46_48.down t46_56.down))) (combineTile (combineTile (combineTile t46_64.down t46_72.down) (combineTile t46_80.down t46_88.down)) t46_96.down)) j (Nat.zero_le j) bound
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t47_0 : PLift (TileRange 4 7 113 0 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 7 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t47_8 : PLift (TileRange 4 7 113 8 4) := ⟨by
   intro j lo hi
   have upper : j ≤ 11 := by omega
@@ -8065,29 +7249,21 @@ private theorem cover_p47 : SmallBox 4 7 := by
   rw [n] at bound
   exact (combineTile t47_0.down t47_8.down) j (Nat.zero_le j) bound
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t53_0 : PLift (TileRange 5 3 43 0 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 7 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t53_8 : PLift (TileRange 5 3 43 8 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 15 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t53_16 : PLift (TileRange 5 3 43 16 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 23 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t53_24 : PLift (TileRange 5 3 43 24 1) := ⟨by
   intro j lo hi
   have upper : j ≤ 24 := by omega
@@ -8100,71 +7276,51 @@ private theorem cover_p53 : SmallBox 5 3 := by
   rw [n] at bound
   exact (combineTile (combineTile t53_0.down t53_8.down) (combineTile t53_16.down t53_24.down)) j (Nat.zero_le j) bound
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t54_0 : PLift (TileRange 5 4 14 0 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 7 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t54_8 : PLift (TileRange 5 4 14 8 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 15 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t54_16 : PLift (TileRange 5 4 14 16 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 23 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t54_24 : PLift (TileRange 5 4 14 24 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 31 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t54_32 : PLift (TileRange 5 4 14 32 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 39 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t54_40 : PLift (TileRange 5 4 14 40 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 47 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t54_48 : PLift (TileRange 5 4 14 48 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 55 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t54_56 : PLift (TileRange 5 4 14 56 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 63 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t54_64 : PLift (TileRange 5 4 14 64 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 71 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t54_72 : PLift (TileRange 5 4 14 72 4) := ⟨by
   intro j lo hi
   have upper : j ≤ 75 := by omega
@@ -8177,120 +7333,86 @@ private theorem cover_p54 : SmallBox 5 4 := by
   rw [n] at bound
   exact (combineTile (combineTile (combineTile (combineTile t54_0.down t54_8.down) (combineTile t54_16.down t54_24.down)) (combineTile (combineTile t54_32.down t54_40.down) (combineTile t54_48.down t54_56.down))) (combineTile t54_64.down t54_72.down)) j (Nat.zero_le j) bound
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t55_0 : PLift (TileRange 5 5 8 0 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 7 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t55_8 : PLift (TileRange 5 5 8 8 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 15 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t55_16 : PLift (TileRange 5 5 8 16 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 23 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t55_24 : PLift (TileRange 5 5 8 24 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 31 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t55_32 : PLift (TileRange 5 5 8 32 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 39 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t55_40 : PLift (TileRange 5 5 8 40 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 47 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t55_48 : PLift (TileRange 5 5 8 48 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 55 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t55_56 : PLift (TileRange 5 5 8 56 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 63 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t55_64 : PLift (TileRange 5 5 8 64 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 71 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t55_72 : PLift (TileRange 5 5 8 72 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 79 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t55_80 : PLift (TileRange 5 5 8 80 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 87 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t55_88 : PLift (TileRange 5 5 8 88 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 95 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t55_96 : PLift (TileRange 5 5 8 96 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 103 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t55_104 : PLift (TileRange 5 5 8 104 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 111 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t55_112 : PLift (TileRange 5 5 8 112 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 119 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t55_120 : PLift (TileRange 5 5 8 120 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 127 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t55_128 : PLift (TileRange 5 5 8 128 4) := ⟨by
   intro j lo hi
   have upper : j ≤ 131 := by omega
@@ -8303,78 +7425,56 @@ private theorem cover_p55 : SmallBox 5 5 := by
   rw [n] at bound
   exact (combineTile (combineTile (combineTile (combineTile (combineTile t55_0.down t55_8.down) (combineTile t55_16.down t55_24.down)) (combineTile (combineTile t55_32.down t55_40.down) (combineTile t55_48.down t55_56.down))) (combineTile (combineTile (combineTile t55_64.down t55_72.down) (combineTile t55_80.down t55_88.down)) (combineTile (combineTile t55_96.down t55_104.down) (combineTile t55_112.down t55_120.down)))) t55_128.down) j (Nat.zero_le j) bound
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t56_0 : PLift (TileRange 5 6 13 0 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 7 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t56_8 : PLift (TileRange 5 6 13 8 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 15 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t56_16 : PLift (TileRange 5 6 13 16 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 23 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t56_24 : PLift (TileRange 5 6 13 24 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 31 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t56_32 : PLift (TileRange 5 6 13 32 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 39 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t56_40 : PLift (TileRange 5 6 13 40 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 47 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t56_48 : PLift (TileRange 5 6 13 48 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 55 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t56_56 : PLift (TileRange 5 6 13 56 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 63 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t56_64 : PLift (TileRange 5 6 13 64 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 71 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t56_72 : PLift (TileRange 5 6 13 72 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 79 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t56_80 : PLift (TileRange 5 6 13 80 1) := ⟨by
   intro j lo hi
   have upper : j ≤ 80 := by omega
@@ -8387,15 +7487,11 @@ private theorem cover_p56 : SmallBox 5 6 := by
   rw [n] at bound
   exact (combineTile (combineTile (combineTile (combineTile t56_0.down t56_8.down) (combineTile t56_16.down t56_24.down)) (combineTile (combineTile t56_32.down t56_40.down) (combineTile t56_48.down t56_56.down))) (combineTile (combineTile t56_64.down t56_72.down) t56_80.down)) j (Nat.zero_le j) bound
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t57_0 : PLift (TileRange 5 7 113 0 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 7 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t57_8 : PLift (TileRange 5 7 113 8 2) := ⟨by
   intro j lo hi
   have upper : j ≤ 9 := by omega
@@ -8408,8 +7504,6 @@ private theorem cover_p57 : SmallBox 5 7 := by
   rw [n] at bound
   exact (combineTile t57_0.down t57_8.down) j (Nat.zero_le j) bound
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t62_0 : PLift (TileRange 6 2 217 0 1) := ⟨by
   intro j lo hi
   have upper : j ≤ 0 := by omega
@@ -8422,8 +7516,6 @@ private theorem cover_p62 : SmallBox 6 2 := by
   rw [n] at bound
   exact t62_0.down j (Nat.zero_le j) bound
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t63_0 : PLift (TileRange 6 3 43 0 6) := ⟨by
   intro j lo hi
   have upper : j ≤ 5 := by omega
@@ -8436,15 +7528,11 @@ private theorem cover_p63 : SmallBox 6 3 := by
   rw [n] at bound
   exact t63_0.down j (Nat.zero_le j) bound
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t64_0 : PLift (TileRange 6 4 14 0 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 7 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t64_8 : PLift (TileRange 6 4 14 8 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 15 := by omega
@@ -8457,29 +7545,21 @@ private theorem cover_p64 : SmallBox 6 4 := by
   rw [n] at bound
   exact (combineTile t64_0.down t64_8.down) j (Nat.zero_le j) bound
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t65_0 : PLift (TileRange 6 5 8 0 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 7 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t65_8 : PLift (TileRange 6 5 8 8 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 15 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t65_16 : PLift (TileRange 6 5 8 16 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 23 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t65_24 : PLift (TileRange 6 5 8 24 4) := ⟨by
   intro j lo hi
   have upper : j ≤ 27 := by omega
@@ -8492,22 +7572,16 @@ private theorem cover_p65 : SmallBox 6 5 := by
   rw [n] at bound
   exact (combineTile (combineTile t65_0.down t65_8.down) (combineTile t65_16.down t65_24.down)) j (Nat.zero_le j) bound
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t66_0 : PLift (TileRange 6 6 13 0 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 7 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t66_8 : PLift (TileRange 6 6 13 8 8) := ⟨by
   intro j lo hi
   have upper : j ≤ 15 := by omega
   interval_cases j <;> decide +kernel⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t66_16 : PLift (TileRange 6 6 13 16 1) := ⟨by
   intro j lo hi
   have upper : j ≤ 16 := by omega
@@ -8520,8 +7594,6 @@ private theorem cover_p66 : SmallBox 6 6 := by
   rw [n] at bound
   exact (combineTile (combineTile t66_0.down t66_8.down) t66_16.down) j (Nat.zero_le j) bound
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t67_0 : PLift (TileRange 6 7 113 0 2) := ⟨by
   intro j lo hi
   have upper : j ≤ 1 := by omega
@@ -8534,8 +7606,6 @@ private theorem cover_p67 : SmallBox 6 7 := by
   rw [n] at bound
   exact t67_0.down j (Nat.zero_le j) bound
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t71_0 : PLift (TileRange 7 1 11 0 1) := ⟨by
   intro j lo hi
   have upper : j ≤ 0 := by omega
@@ -8548,8 +7618,6 @@ private theorem cover_p71 : SmallBox 7 1 := by
   rw [n] at bound
   exact t71_0.down j (Nat.zero_le j) bound
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t72_0 : PLift (TileRange 7 2 11 0 1) := ⟨by
   intro j lo hi
   have upper : j ≤ 0 := by omega
@@ -8562,8 +7630,6 @@ private theorem cover_p72 : SmallBox 7 2 := by
   rw [n] at bound
   exact t72_0.down j (Nat.zero_le j) bound
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t73_0 : PLift (TileRange 7 3 11 0 1) := ⟨by
   intro j lo hi
   have upper : j ≤ 0 := by omega
@@ -8576,8 +7642,6 @@ private theorem cover_p73 : SmallBox 7 3 := by
   rw [n] at bound
   exact t73_0.down j (Nat.zero_le j) bound
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t74_0 : PLift (TileRange 7 4 11 0 1) := ⟨by
   intro j lo hi
   have upper : j ≤ 0 := by omega
@@ -8590,8 +7654,6 @@ private theorem cover_p74 : SmallBox 7 4 := by
   rw [n] at bound
   exact t74_0.down j (Nat.zero_le j) bound
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t75_0 : PLift (TileRange 7 5 8 0 2) := ⟨by
   intro j lo hi
   have upper : j ≤ 1 := by omega
@@ -8604,8 +7666,6 @@ private theorem cover_p75 : SmallBox 7 5 := by
   rw [n] at bound
   exact t75_0.down j (Nat.zero_le j) bound
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t76_0 : PLift (TileRange 7 6 11 0 1) := ⟨by
   intro j lo hi
   have upper : j ≤ 0 := by omega
@@ -8618,8 +7678,6 @@ private theorem cover_p76 : SmallBox 7 6 := by
   rw [n] at bound
   exact t76_0.down j (Nat.zero_le j) bound
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def t77_0 : PLift (TileRange 7 7 11 0 1) := ⟨by
   intro j lo hi
   have upper : j ≤ 0 := by omega
@@ -8669,9 +7727,7 @@ theorem smallGrid : SmallGrid := by
   intro g d hg hd sum
   exact gridOfProducts allSmallBoxes g d hg hd sum
 
-
 end A323831New
-
 
 theorem OMA.reusedParent : type_of% @OMA.S_oeis_a323831.main :=
   A323831New.convergence A323831New.allHead A323831New.allTail A323831New.smallGrid
@@ -8683,8 +7739,6 @@ open OMA.S_oeis_a323831
 -- 0, 1 or 5): a jump cycle lifts to a periodic orbit of `T`, which then lies in the orbit of
 -- 0, 1 or 5; those orbits are the fixed point 0 and two explicit 20-cycles, and every point of
 -- them reaches a value <= 100 within three jumps.
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 theorem stepH1 : OMA.R_oeis_a323831_R1.H1 := by
   classical
   let J (n : ℕ) := if h : ∃ i : ℕ, i < 21 ∧ T (2^i*n) ≠ 2^(i+1)*n then

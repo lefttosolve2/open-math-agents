@@ -1,22 +1,21 @@
 import OMAReductions.R_OeisA115257_conjecture_R1_H2_R1_H2_R1
 import Mathlib
+set_option maxHeartbeats 20000000 in
+section
+set_option maxRecDepth 30000 in
+section
 
 -- Proof of OeisA115257.conjecture.R1.H2.R1.H2.R1.H1
--- Credit: @jknollm
 
 /-!
 # Cubic factors of the second A115257 polynomial
 
-The high-degree proof of @jknollm excludes cubic factors via root brackets.
 Below degree 26112, congruences in the integer reciprocal polynomial
 exclude both remaining residue classes. The degree-five argument applies
 uniformly, and the degree-three argument uses exact modular certificates.
 
-Shorter replacement by @parton69 (Codex, gpt-6), building on the
-merged proof by @jknollm and the reduction by @Progren (#43275).
 
 The integer factorization, Dumas and root-annulus lemmas are adapted
-from the merged parent reduction by @Progren (#43275).
 -/
 
 namespace OMA.A115257Cubic.ParentLemmas
@@ -54,19 +53,6 @@ lemma polyQZ_coeff (n i : ℕ) :
   rw [Finset.sum_ite_eq]
   simp
 
-lemma polyQZ_map (n : ℕ) :
-    (∑ k ∈ Finset.range (n + 1),
-      C ((((Nat.centralBinom k) ^ 2 / (k + 1) : ℕ) : ℤ)) * X ^ k).map (Int.castRingHom ℚ) =
-      polyQ n := by
-  ext i
-  rw [coeff_map, polyQZ_coeff]
-  have hq := coeff_family true n i
-  simp only [↓reduceIte] at hq
-  rw [hq]
-  split_ifs
-  · exact (Int.cast_natCast _).trans (cQ_cast_rat i)
-  · simp
-
 lemma polyQZ_natDegree (n : ℕ) :
     (∑ k ∈ Finset.range (n + 1),
       C ((((Nat.centralBinom k) ^ 2 / (k + 1) : ℕ) : ℤ)) * X ^ k).natDegree = n := by
@@ -78,14 +64,6 @@ lemma polyQZ_natDegree (n : ℕ) :
     rw [polyQZ_coeff, if_pos le_rfl]
     exact_mod_cast cQ_ne_zero n
 
-lemma polyQZ_ne_zero (n : ℕ) :
-    (∑ k ∈ Finset.range (n + 1),
-      C ((((Nat.centralBinom k) ^ 2 / (k + 1) : ℕ) : ℤ)) * X ^ k) ≠ 0 := by
-  intro h
-  have := congrArg (fun p : ℤ[X] => p.coeff 0) h
-  rw [polyQZ_coeff, if_pos (Nat.zero_le n), coeff_zero] at this
-  norm_num [Nat.centralBinom] at this
-
 lemma polyQ_natDegree (n : ℕ) : (polyQ n).natDegree = n := by
   apply le_antisymm
   · rw [natDegree_le_iff_coeff_eq_zero]
@@ -96,13 +74,6 @@ lemma polyQ_natDegree (n : ℕ) : (polyQ n).natDegree = n := by
   · apply le_natDegree_of_ne_zero
     exact coeff_top true n
 
-lemma v2_cQ (k : ℕ) :
-    ((Nat.centralBinom k) ^ 2 / (k + 1)).factorization 2 =
-      2 * (Nat.digits 2 k).sum - (k + 1).factorization 2 := by
-  have h := A115257Power.aN_val true k
-  simp only [↓reduceIte] at h
-  rw [← A115257Valuation.central_val]
-  exact h
 /- ### Part 2: Elementary 2-adic Weighted Valuation (Dumas Lemma) on `ℤ[X]` -/
 
 private lemma v2Z_mul {a b : ℤ} (ha : a ≠ 0) (hb : b ≠ 0) :
@@ -668,7 +639,6 @@ lemma exists_int_factors_of_rat_dvd (n : ℕ) {g : ℚ[X]} (_hg : g.Monic) (hdiv
     rw [Polynomial.reverse_natDegree, hB_rev_td, Nat.sub_zero, hB_rev_deg]
   exact ⟨A, B, hAB, hA0, hB0, hA_deg, hB_deg, hA_rev_rev ▸ hA_rev_monic,
     hA_rev_rev ▸ hA_rev_deg, hA_rev_rev ▸ hA_rev_map⟩
-
 
 end OMA.A115257Cubic.ParentLemmas
 
@@ -1262,7 +1232,6 @@ lemma no_cubic_of_v2_two_large {n : ℕ} (hn : 2 ^ 18 + 3 ≤ n)
     have := (Nat.prime_two.pow_dvd_iff_le_factorization hne (k := 2)).2 (by omega)
     simpa using this
   omega
-
 
 end OMA.A115257Cubic.ParentLemmas
 
@@ -2286,18 +2255,6 @@ theorem unique_positive_alternating_root {n : ℕ} (hn : 0 < n) {s t : ℝ}
     exfalso
     linarith only [hh,hcross]
 
-/-- Every positive zero lies in a bracket with opposite endpoint signs. -/
-theorem alternating_root_mem_bracket {n : ℕ} (hn : 0 < n) {s l r : ℝ} (hs : 0 < s)
-    (hl : 0 < l) (hlr : l ≤ r) (hroot : altSum s (2*n) normalizedQ = 0)
-    (hpos : 0 < altSum l (2*n) normalizedQ) (hneg : altSum r (2*n) normalizedQ < 0) :
-    s ∈ Set.Icc l r := by
-  have hcont : Continuous (fun t => altSum t (2*n) normalizedQ) := by unfold altSum; fun_prop
-  obtain ⟨t, ht, hzero⟩ := intermediate_value_Icc' hlr hcont.continuousOn
-    (show 0 ∈ Set.Icc (altSum r (2*n) normalizedQ) (altSum l (2*n) normalizedQ)
-      from ⟨hneg.le,hpos.le⟩)
-  have he := unique_positive_alternating_root hn hs (hl.trans_le ht.1) hroot hzero
-  exact he ▸ ht
-
 private lemma ratio_strict : StrictMono ratio := by
   apply strictMono_nat_of_lt_succ
   intro k
@@ -2364,7 +2321,6 @@ theorem positive_roots_strict_anti {j k : ℕ} (hj : 0 < j) (hjk : j < k)
   have hw0 : 0 < w := lt_of_le_of_ne hw.1 (by intro h; rw [← h] at hzero; linarith)
   have hws : w < s := lt_of_le_of_ne hw.2 (by intro h; rw [h] at hzero; linarith)
   rwa [unique_positive_alternating_root (by omega) hw0 ht hzero hkt] at hws
-
 
 end OMA.A115257Cubic
 
@@ -2925,9 +2881,6 @@ private lemma differences_shift_by (f : ℕ → ℝ) (k j i : ℕ) :
 private def momentRowFrom (m J : ℕ) (I : Interval) : List Interval :=
   differenceHeads J (coefficientRow J m I)
 
-private def momentRow (S : ℤ) (m J : ℕ) : List Interval :=
-  momentRowFrom m J (normalizedCoeffInterval S m)
-
 lemma momentRowFrom_sound {S : ℤ} {m : ℕ} (J : ℕ) {I : Interval}
     (hI : Contains S I (normalizedQ m)) :
     List.Forall₂ (Contains S) (momentRowFrom m J I)
@@ -2935,11 +2888,6 @@ lemma momentRowFrom_sound {S : ℤ} {m : ℕ} (J : ℕ) {I : Interval}
   have h := differenceHeads_sound (coefficientRow_sound J hI)
     (by rw [length_coefficientRow])
   simpa only [momentRowFrom,differences_shift_by,Nat.add_zero] using h
-
-lemma momentRow_sound (S : ℤ) (m J : ℕ) :
-    List.Forall₂ (Contains S) (momentRow S m J)
-      ((List.range J).map (fun j => differences j normalizedQ m)) :=
-  momentRowFrom_sound J (normalizedCoeffInterval_sound S m)
 
 private def momentAtFrom (m K : ℕ) (I : Interval) : Interval :=
   (momentRowFrom m (K+1) I)[K]?.getD ⟨0,0⟩
@@ -3029,9 +2977,6 @@ end OMA.A115257Cubic.Dyadic
 
 namespace OMA.A115257Cubic.Dyadic
 
-
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private def approxPoly {R : Type*} [Ring R] (x : R) : R :=
   (-42782455*x^1) +
       42672332*x^2 +
@@ -3044,15 +2989,9 @@ private def approxPoly {R : Type*} [Ring R] (x : R) : R :=
       (-41943040*x^9) +
       33554432*x^10
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private def approxPlus {R : Type*} [Ring R] (x : R) : R := approxPoly x + 67108864
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private def approxMinus {R : Type*} [Ring R] (x : R) : R := approxPoly x - 67108864
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private lemma approxMinus_pos (x : ℝ) (hx : 128 ≤ x) : 0 < approxMinus x := by
   let z := x-128
   have hz : 0 ≤ z := sub_nonneg.mpr hx
@@ -3073,16 +3012,12 @@ private lemma approxMinus_pos (x : ℝ) (hx : 128 ≤ x) : 0 < approxMinus x := 
   rw [he]
   positivity
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private lemma approxPlus_pos (x : ℝ) (hx : 128 ≤ x) : 0 < approxPlus x := by
   have h := approxMinus_pos x hx
   unfold approxMinus at h
   unfold approxPlus
   linarith only [h]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private lemma deltaPlus (x : ℝ) (hx : 128 ≤ x) :
     4*(x+1)*(x+2)*x^12*approxPlus (x+1) - (2*x+1)^2*(x+1)^12*approxPlus x ≤ 0 := by
   let z := x-128
@@ -3107,8 +3042,6 @@ private lemma deltaPlus (x : ℝ) (hx : 128 ≤ x) :
   rw [he]
   exact neg_nonpos.mpr (by positivity)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private lemma deltaMinus (x : ℝ) (hx : 128 ≤ x) :
     0 ≤ 4*(x+1)*(x+2)*x^12*approxMinus (x+1) - (2*x+1)^2*(x+1)^12*approxMinus x := by
   let z := x-128
@@ -3133,18 +3066,10 @@ private lemma deltaMinus (x : ℝ) (hx : 128 ≤ x) :
   rw [he]
   positivity
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def Bplus (x : ℝ) : ℝ := approxPlus x / x^12
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def Bminus (x : ℝ) : ℝ := approxMinus x / x^12
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def R (x : ℝ) : ℝ := (2*x+1)^2/(4*(x+1)*(x+2))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private lemma plus_step (x : ℝ) (hx : 128 ≤ x) : Bplus (x+1) ≤ R x * Bplus x := by
   have h0 : 0 < x := by linarith
   unfold Bplus R
@@ -3152,8 +3077,6 @@ private lemma plus_step (x : ℝ) (hx : 128 ≤ x) : Bplus (x+1) ≤ R x * Bplus
   have h := deltaPlus x hx
   linarith only [h]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private lemma minus_step (x : ℝ) (hx : 128 ≤ x) : R x * Bminus x ≤ Bminus (x+1) := by
   have h0 : 0 < x := by linarith
   unfold Bminus R
@@ -3161,20 +3084,14 @@ private lemma minus_step (x : ℝ) (hx : 128 ≤ x) : R x * Bminus x ≤ Bminus 
   have h := deltaMinus x hx
   linarith only [h]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private lemma Bplus_pos (x : ℝ) (hx : 128 ≤ x) : 0 < Bplus x := by
   have h0 : 0 < x := by linarith
   exact div_pos (approxPlus_pos x hx) (by positivity)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private lemma Bminus_pos (x : ℝ) (hx : 128 ≤ x) : 0 < Bminus x := by
   have h0 : 0 < x := by linarith
   exact div_pos (approxMinus_pos x hx) (by positivity)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private lemma comparison (n : ℕ) (hn : 128 ≤ n) :
     normalizedQ 128 * Bplus n ≤ normalizedQ n * Bplus 128 ∧
       normalizedQ n * Bminus 128 ≤ normalizedQ 128 * Bminus n := by
@@ -3202,16 +3119,12 @@ private lemma comparison (n : ℕ) (hn : 128 ≤ n) :
         _ = normalizedQ 128 * (R n * Bminus n) := by ring
         _ ≤ _ := mul_le_mul_of_nonneg_left (minus_step n hnr) (normalizedQ_pos _).le
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private def approxCoeff (n : ℕ) (A : Interval) : Interval :=
   let p := (128:ℤ)^12
   let q := (n:ℤ)^12
   ⟨(mulRatio A (approxPlus (n:ℤ)*p) (q*approxPlus (128:ℤ))).lo,
    (mulRatio A (approxMinus (n:ℤ)*p) (q*approxMinus (128:ℤ))).hi⟩
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 lemma approxCoeff_sound {S : ℤ} (hS : 0 < S) {n : ℕ} (hn : 128 ≤ n)
     {A : Interval} (hA : Contains S A (normalizedQ 128)) :
     Contains S (approxCoeff n A) (normalizedQ n) := by
@@ -3266,84 +3179,10 @@ end OMA.A115257Cubic.Dyadic
 
 /- Direct signed Horner evaluation at the small odd degrees. -/
 
-namespace OMA.A115257Cubic.Dyadic
-
-open scoped BigOperators
-
-private def signedHorner (S T : ℤ) : List Interval → Interval
-  | [] => exactNat S 0
-  | a::xs => subtract a (mulRatio (signedHorner S T xs) T S)
-
-private def realSignedHorner (t : ℝ) : List ℝ → ℝ
-  | [] => 0
-  | a::xs => a-t*realSignedHorner t xs
-
-lemma contains_signedHorner {S T : ℤ} (hS : 0 < S) (hT : 0 ≤ T)
-    {xs : List Interval} {ys : List ℝ} (h : List.Forall₂ (Contains S) xs ys) :
-    Contains S (signedHorner S T xs) (realSignedHorner ((T:ℝ)/(S:ℝ)) ys) := by
-  induction h with
-  | nil => simpa [signedHorner,realSignedHorner] using contains_exactNat S 0
-  | cons hhd htl ih =>
-    simp only [signedHorner,realSignedHorner]
-    convert contains_subtract hhd (contains_mulRatio hT hS ih) using 1
-    ring
-
-lemma realSignedHorner_altSum (t : ℝ) (m : ℕ) (f : ℕ → ℝ) :
-    realSignedHorner t ((List.range m).map f) = altSum t m f := by
-  induction m generalizing f with
-  | zero => simp [altSum,realSignedHorner]
-  | succ m ih =>
-    rw [List.range_succ_eq_map,List.map_cons,List.map_map,realSignedHorner,ih]
-    unfold altSum
-    rw [Finset.sum_range_succ',pow_zero,one_mul]
-    rw [show f 0 - t * ∑ x ∈ Finset.range m, (-t)^x * (f ∘ Nat.succ) x =
-        (-t) * ∑ x ∈ Finset.range m, (-t)^x * (f ∘ Nat.succ) x + f 0 by ring,
-      Finset.mul_sum]
-    congr 1
-    apply Finset.sum_congr rfl
-    intro i hi
-    simp [pow_succ',mul_assoc]
-
-private def smallSign (S T : ℤ) (xs : List Interval) (positive : Bool) : Bool :=
-  let I := signedHorner S T xs
-  if positive then decide (0 < I.lo) else decide (I.hi < 0)
-
-lemma small_sign_pos {S T : ℤ} (hS : 0 < S) (hT : 0 ≤ T)
-    {m : ℕ} {xs : List Interval}
-    (h : List.Forall₂ (Contains S) xs ((List.range m).map normalizedQ))
-    (hc : smallSign S T xs true = true) :
-    0 < altSum ((T:ℝ)/(S:ℝ)) m normalizedQ := by
-  have hI := contains_signedHorner hS hT h
-  rw [realSignedHorner_altSum] at hI
-  have hS' : (0:ℝ) < S := by exact_mod_cast hS
-  apply (mul_pos_iff_of_pos_left hS').mp
-  refine lt_of_lt_of_le ?_ hI.1
-  simp only [smallSign,if_true,decide_eq_true_eq] at hc
-  exact_mod_cast hc
-
-lemma small_sign_neg {S T : ℤ} (hS : 0 < S) (hT : 0 ≤ T)
-    {m : ℕ} {xs : List Interval}
-    (h : List.Forall₂ (Contains S) xs ((List.range m).map normalizedQ))
-    (hc : smallSign S T xs false = true) :
-    altSum ((T:ℝ)/(S:ℝ)) m normalizedQ < 0 := by
-  have hI := contains_signedHorner hS hT h
-  rw [realSignedHorner_altSum] at hI
-  have hS' : (0:ℝ) < S := by exact_mod_cast hS
-  simp only [smallSign,Bool.false_eq_true,if_false,decide_eq_true_eq] at hc
-  by_contra! hb
-  have hh := (mul_nonneg hS'.le hb).trans hI.2
-  have hn : ((signedHorner S T xs).hi:ℝ) < 0 := by exact_mod_cast hc
-  exact (not_lt_of_ge hh) hn
-
-end OMA.A115257Cubic.Dyadic
-
 /- A fixed list of rounded coefficients for direct evaluations. -/
 
 namespace OMA.A115257Cubic.Dyadic
 
-
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private lemma take_coefficientRow {m N k : ℕ} (h : m ≤ N) (I : Interval) :
     (coefficientRow N k I).take m = coefficientRow m k I := by
   induction m generalizing N k I with
@@ -3355,8 +3194,6 @@ private lemma take_coefficientRow {m N k : ℕ} (h : m ≤ N) (I : Interval) :
       simp only [coefficientRow,List.take_succ_cons]
       rw [ih (by omega)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private def smallBase : List Interval := [
   ⟨1461501637330902918203684832716283019655932542976, 1461501637330902918203684832716283019655932542976⟩,
   ⟨182687704666362864775460604089535377456991567872, 182687704666362864775460604089535377456991567872⟩,
@@ -3488,13 +3325,9 @@ private def smallBase : List Interval := [
   ⟨28561488337237303437947866434629905305491421, 28561488337237303437947866434629905305491466⟩
 ]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private lemma smallBase_eq : coefficientRow 128 0 (exactNat (2^160) 1) = smallBase := by
   decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 theorem smallBase_sound {m : ℕ} (hm : m ≤ 128) :
     List.Forall₂ (Contains (2^160)) (smallBase.take m) ((List.range m).map normalizedQ) := by
   rw [← smallBase_eq,take_coefficientRow hm]
@@ -3704,14 +3537,10 @@ private def base100 : List Interval := [
   ⟨385368726073809872653547023454820190576847665075, 385368726073809877692618433531768488947438647268⟩
 ]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private lemma checked_base_lookup (i : Fin 100) :
     binomialMoment i.val smallBase = (base100[i.val]?).getD ⟨0,0⟩ := by
   fin_cases i <;> decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 theorem base100_sound : List.Forall₂ (Contains (2^160)) base100
     ((List.range 100).map (fun j => differences j normalizedQ 0)) := by
   apply List.forall₂_of_length_eq_of_get
@@ -3741,36 +3570,19 @@ end OMA.A115257Cubic.Dyadic
 
 namespace OMA.A115257Cubic.Dyadic
 
-
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private def anchor32 : Interval := ⟨437111998408801728370069822310659360315932672, 437111998408801728370069822310659360315932672⟩
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 lemma anchor32_sound : Contains 1461501637330902918203684832716283019655932542976 anchor32 (normalizedQ 32) :=
   advanceCoeff_check (steps := 32) (startCoeff_sound 1461501637330902918203684832716283019655932542976) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private def anchor64 : Interval := ⟨111393450649763056963918917869582563899699805, 111393450649763056963918917869582563899699824⟩
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 lemma anchor64_sound : Contains 1461501637330902918203684832716283019655932542976 anchor64 (normalizedQ 64) :=
   advanceCoeff_check (steps := 32) anchor32_sound (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private def anchor96 : Interval := ⟨49828234097654712194215454907785512538523533, 49828234097654712194215454907785512538523563⟩
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 lemma anchor96_sound : Contains 1461501637330902918203684832716283019655932542976 anchor96 (normalizedQ 96) :=
   advanceCoeff_check (steps := 32) anchor64_sound (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private def anchor128 : Interval := ⟨28119106999891831032772529295539752793265195, 28119106999891831032772529295539752793265241⟩
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 lemma anchor128_sound : Contains 1461501637330902918203684832716283019655932542976 anchor128 (normalizedQ 128) :=
   advanceCoeff_check (steps := 32) anchor96_sound (by decide +kernel)
 
@@ -4228,7 +4040,6 @@ theorem cubic_candidate_with_geometry {n : ℕ} (hn : 11 ≤ n) (ho : Odd n)
   · dsimp [u]
     linarith only [hy]
 
-
 theorem cubic_candidate_with_root {n : ℕ} (hn : 11 ≤ n) (ho : Odd n)
     {g : ℚ[X]} (hg : g.Monic) (hd : g.natDegree = 3) (hdiv : g ∣ polyQ n) :
     ∃ a b c : ℤ, (2:ℤ) ∣ a ∧ (2:ℤ) ∣ b ∧ c % 8 = 4 ∧
@@ -4239,40 +4050,6 @@ theorem cubic_candidate_with_root {n : ℕ} (hn : 11 ≤ n) (ho : Odd n)
   obtain ⟨a,b,c,ha,hb,hc,hab,hbb,hcb,hm,_,_,_,hu⟩ :=
     cubic_candidate_with_geometry hn ho hg hd hdiv
   exact ⟨a,b,c,ha,hb,hc,hab,hbb,hcb,hm,hu⟩
-
-/-- A cubic factor gives a bounded integral candidate whose real root is
-forced into a bracket validated by opposite endpoint signs. -/
-theorem cubic_candidate_in_bracket_with_middle {n : ℕ} (hn : 11 ≤ n) (ho : Odd n) {l r : ℝ}
-    (hl : 0 < l) (hlr : l ≤ r)
-    (hpos : 0 < altSum l (n+1) normalizedQ) (hneg : altSum r (n+1) normalizedQ < 0)
-    {g : ℚ[X]} (hg : g.Monic) (hd : g.natDegree = 3) (hdiv : g ∣ polyQ n) :
-    ∃ a b c : ℤ, (2:ℤ) ∣ a ∧ (2:ℤ) ∣ b ∧ c % 8 = 4 ∧
-      |a| < 48 ∧ |b| < 768 ∧ |c| < 4096 ∧
-      (26112 ≤ n → b = 16*a) ∧ ∃ u : ℝ, 16/r ≤ u ∧ u ≤ 16/l ∧ (c:ℝ) = u^3-(a:ℝ)*u^2+(b:ℝ)*u := by
-  obtain ⟨a,b,c,ha,hb,hc,ha',hb',hc',hmiddle,u,hu,hu16,htroot,hcval⟩ :=
-    cubic_candidate_with_root hn ho hg hd hdiv
-  let t : ℝ := 16/u
-  have ht : 0 < t := by dsimp [t]; positivity
-  obtain ⟨m,hm⟩ := ho
-  have hnn : n+1=2*(m+1) := by omega
-  rw [hnn] at hpos hneg htroot
-  have ⟨htl,htr⟩ := alternating_root_mem_bracket (show 0 < m + 1 by omega) ht hl hlr htroot hpos hneg
-  have htrp : 0 < r := ht.trans_le htr
-  have htu : t*u = 16 := by dsimp [t]; field_simp
-  have hlo : 16/r ≤ u := (div_le_iff₀ htrp).mpr (by nlinarith [mul_le_mul_of_nonneg_right htr hu.le])
-  have hhi : u ≤ 16/l := (le_div_iff₀ hl).mpr (by nlinarith [mul_le_mul_of_nonneg_right htl hu.le])
-  exact ⟨a,b,c,ha,hb,hc,ha',hb',hc',hmiddle,u,hlo,hhi,hcval⟩
-
-theorem cubic_candidate_in_bracket {n : ℕ} (hn : 11 ≤ n) (ho : Odd n) {l r : ℝ}
-    (hl : 0 < l) (hlr : l ≤ r)
-    (hpos : 0 < altSum l (n+1) normalizedQ) (hneg : altSum r (n+1) normalizedQ < 0)
-    {g : ℚ[X]} (hg : g.Monic) (hd : g.natDegree = 3) (hdiv : g ∣ polyQ n) :
-    ∃ a b c : ℤ, (2:ℤ) ∣ a ∧ (2:ℤ) ∣ b ∧ c % 8 = 4 ∧
-      |a| < 48 ∧ |b| < 768 ∧ |c| < 4096 ∧
-      ∃ u : ℝ, 16/r ≤ u ∧ u ≤ 16/l ∧ (c:ℝ) = u^3-(a:ℝ)*u^2+(b:ℝ)*u := by
-  obtain ⟨a,b,c,ha,hb,hc,ha',hb',hc',_,hu⟩ :=
-    cubic_candidate_in_bracket_with_middle hn ho hl hlr hpos hneg hg hd hdiv
-  exact ⟨a,b,c,ha,hb,hc,ha',hb',hc',hu⟩
 
 end OMA.A115257Cubic
 
@@ -4474,113 +4251,81 @@ namespace OMA.A115257Cubic
 
 open OMA.A115257Cubic.Dyadic
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket26115 : RootBracket 26115 :=
   checkedRootBracket 26115 6 1462737837118494906620317926317939820593521098752 1462737837118494917712260678314947083689674145792
     ⟨682048608454586106605709779910274455323, 682048608454586106608043257272123860593⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket26365 : RootBracket 26365 :=
   checkedRootBracket 26365 6 1462727167590651634734016921486281056778069213184 1462727167590651645825959673483288319874222260224
     ⟨669175987784418593088603688290364990136, 669175987784418593090893124848451783995⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket26371 : RootBracket 26371 :=
   checkedRootBracket 26371 6 1462726913885381371431844307624709808044487213056 1462726913885381382523787059621717071140640260096
     ⟨668871535785621757248896938086277072746, 668871535785621757251185333029678115769⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket26573 : RootBracket 26573 :=
   checkedRootBracket 26573 6 1462718436047334269455473426690906438564055089152 1462718436047334280547416178687913701660208136192
     ⟨658741681388815929444176821489749143841, 658741681388815929446430559393137545342⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket26579 : RootBracket 26579 :=
   checkedRootBracket 26579 6 1462718186103980577704748183279407694787364519936 1462718186103980588796690935276414957883517566976
     ⟨658444321639075464810945184039648435926, 658444321639075464813197904592901167763⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket27405 : RootBracket 27405 :=
   checkedRootBracket 27405 6 1462684771357790763422321277528110475796482621440 1462684771357790774831176679582175089266811469824
     ⟨619353104288531410075501603236204469745, 619353104288531410077620581898331119212⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket27411 : RootBracket 27411 :=
   checkedRootBracket 27411 6 1462684535643621248767027472038025082160673718272 1462684535643621259858970224035032345256826765312
     ⟨619082009350388302850217948077436016098, 619082009350388302852335999248628401710⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket28445 : RootBracket 28445 :=
   checkedRootBracket 28445 6 1462645328126416686987106449849736124236392562688 1462645328126416698079049201846743387332545609728
     ⟨574894214681137524852694274827143529925, 574894214681137524854661147303368147515⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket28451 : RootBracket 28451 :=
   checkedRootBracket 28451 6 1462645108529586676484167231830954112535469490176 1462645108529586687893022633885018726005798338560
     ⟨574651776481294411103342264231786924649, 574651776481294411105308307259723005637⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket29491 : RootBracket 29491 :=
   checkedRootBracket 29491 6 1462608330494520189864361348651160193769297412096 1462608330494520200956304100648167456865450459136
     ⟨534838393979553892214814833929745902970, 534838393979553892216644664339380529442⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket29493 : RootBracket 29493 :=
   checkedRootBracket 29493 6 1462608262145471202078544677922905729163358896128 1462608262145471213170487429919912992259511943168
     ⟨534765862762679254952110661687107553768, 534765862762679254953940243947342699975⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket30539 : RootBracket 30539 :=
   checkedRootBracket 30539 6 1462573683721550167152747562943921200998333284352 1462573683721550178244690314940928464094486331392
     ⟨498762269807400700168212962282386248439, 498762269807400700169919366270479260015⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket30541 : RootBracket 30541 :=
   checkedRootBracket 30541 6 1462573619765320205908923280717873318141817257984 1462573619765320217000866032714880581237970305024
     ⟨498696951788425386656885972446635257303, 498696951788425386658592152963678390045⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket31589 : RootBracket 31589 :=
   checkedRootBracket 31589 6 1462541167594930480089981045701491565620807860224 1462541167594930491181923797698498828716960907264
     ⟨466157844735730136993225145453546889132, 466157844735730136994820000665119049120⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket31595 : RootBracket 31595 :=
   checkedRootBracket 31595 6 1462540987700059315044592290502615893399499177984 1462540987700059326136535042499623156495652225024
     ⟨465980820670190967435955093018366485065, 465980820670190967437549342581537170890⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket32643 : RootBracket 32643 :=
   checkedRootBracket 32643 6 1462510532417890160302282590815514483678334943232 1462510532417890171394225342812521746774487990272
     ⟨436542031775478988502781510852749957846, 436542031775478988504275042158314744478⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
@@ -4594,113 +4339,81 @@ namespace OMA.A115257Cubic
 
 open OMA.A115257Cubic.Dyadic
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket32645 : RootBracket 32645 :=
   checkedRootBracket 32645 6 1462510476076866818490244494591464969478466437120 1462510476076866829582187246588472232574619484160
     ⟨436488546472163885203627933675406832272, 436488546472163885205121281992922189062⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket33699 : RootBracket 33699 :=
   checkedRootBracket 33699 6 1462481670680672984524823682387588863816416362496 1462481670680672995616766434384596126912569409536
     ⟨409612803477773892940630412251637960609, 409612803477773892942031811202080504768⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket33701 : RootBracket 33701 :=
   checkedRootBracket 33701 6 1462481617652262839418069614360433762927906914304 1462481617652262850510012366357441026024059961344
     ⟨409564189976625977949684377095360059270, 409564189976625977951085609725538911470⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket34757 : RootBracket 34757 :=
   checkedRootBracket 34757 6 1462454430632786694447060037744398680717279625216 1462454430632786705539002789741405943813432672256
     ⟨385056321337517960463034019702265896609, 385056321337517960464351404119945469993⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket34763 : RootBracket 34763 :=
   checkedRootBracket 34763 6 1462454280655019441102006909882539960700019671040 1462454280655019452193949661879547223796172718080
     ⟨384923419656081298942341348694931058742, 384923419656081298943658278419116444284⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket35819 : RootBracket 35819 :=
   checkedRootBracket 35819 6 1462428630260126484390056298190081052161618214912 1462428630260126495481999050187088315257771261952
     ⟨362562694037863240840777948020899523647, 362562694037863240842018375504074747887⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket35821 : RootBracket 35821 :=
   checkedRootBracket 35821 6 1462428583046401433184470965982374697822215733248 1462428583046401444276413717979381960918368780288
     ⟨362522210955117010383100159740683082482, 362522210955117010384340448720009819661⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket36883 : RootBracket 36883 :=
   checkedRootBracket 36883 6 1462404201742945436155305350430140165717315551232 1462404201742945447247248102427147428813468598272
     ⟨341946914061509284756239527968948361180, 341946914061509284757409423153874796645⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket36885 : RootBracket 36885 :=
   checkedRootBracket 36885 6 1462404157088747863288013650623350861798827884544 1462404157088747874379956402620358124894980931584
     ⟨341909834210059083734363252964672267688, 341909834210059083735533021289147897697⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket37949 : RootBracket 37949 :=
   checkedRootBracket 37949 6 1462381037022715715082538825444298746972187131904 1462381037022715726174481577441306010068340178944
     ⟨323006727952298611246507316511461504748, 323006727952298611247612412069254032679⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket37955 : RootBracket 37955 :=
   checkedRootBracket 37955 6 1462380910147820008076814871650575094522060996608 1462380910147820019168757623647582357618214043648
     ⟨322904617335781503917767046364104063655, 322904617335781503918871792573171158299⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket39019 : RootBracket 39019 :=
   checkedRootBracket 39019 6 1462358999061478710188248347381683693730226241536 1462358999061478721280191099378690956826379288576
     ⟨305535016725675196707037183415668687033, 305535016725675196708082503405980073356⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket39021 : RootBracket 39021 :=
   checkedRootBracket 39021 6 1462358958947214029541824450679138086582740844544 1462358958947214040633767202676145349678893891584
     ⟨305503698772353640783820936807890100913, 305503698772353640784866149650801449438⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket40085 : RootBracket 40085 :=
   checkedRootBracket 40085 6 1462338159134268087892214382613396359361553498112 1462338159134268098984157134610403622457706545152
     ⟨289501252376988302117801845178023661499, 289501252376988302118792309215740020770⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket40091 : RootBracket 40091 :=
   checkedRootBracket 40091 6 1462338044824961168966762369644278243444823949312 1462338044824961180058705121641285506540976996352
     ⟨289414609133260112419146258438756676480, 289414609133260112420136426045917660762⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket41163 : RootBracket 41163 :=
   checkedRootBracket 41163 6 1462318131450259000579922064099900399667115982848 1462318131450259011671864816096907662763269029888
     ⟨274537141003722102832172160061647983106, 274537141003722102833111427726119289538⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
@@ -4714,113 +4427,81 @@ namespace OMA.A115257Cubic
 
 open OMA.A115257Cubic.Dyadic
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket41165 : RootBracket 41165 :=
   checkedRootBracket 41165 6 1462318095222143167544491422400638233681760092160 1462318095222143178636434174397645496777913139200
     ⟨274510465951094272862608879777875821621, 274510465951094272863548056179597433099⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket42237 : RootBracket 42237 :=
   checkedRootBracket 42237 6 1462299147713377238933946845388443007453258317824 1462299147713377250025889597385450270549411364864
     ⟨260753345601109081560147160000487474825, 260753345601109081561039269479847546578⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket42243 : RootBracket 42243 :=
   checkedRootBracket 42243 6 1462299044243152687583086245256428598086594461696 1462299044243152698675028997253435861182747508736
     ⟨260679281316273544779958602183741953579, 260679281316273544780850458268652065394⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket43315 : RootBracket 43315 :=
   checkedRootBracket 43315 6 1462280996255024710596370461232489281652514619392 1462280996255024722005225863286553895122843467776
     ⟨247936354222633988450078436124773531959, 247936354222633988450926695123599001091⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket43317 : RootBracket 43317 :=
   checkedRootBracket 43317 6 1462280963379155511280370901361624957307760672768 1462280963379155522372313653358632220403913719808
     ⟨247913460547621339244676827208901521850, 247913460547621339245525007882118362295⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket44395 : RootBracket 44395 :=
   checkedRootBracket 44395 6 1462263654356811260678014348752309636928737640448 1462263654356811271769957100749316900024890687488
     ⟨236020388201019669747073736125496721233, 236020388201019669747881227301308802956⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket44397 : RootBracket 44397 :=
   checkedRootBracket 44397 6 1462263622988270264446007996135631671573291728896 1462263622988270275537950748132638934669444775936
     ⟨235999124923404655367748411354804216342, 235999124923404655368555829783049133050⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket45477 : RootBracket 45477 :=
   checkedRootBracket 45477 6 1462247068323867850120845771072120765734786695168 1462247068323867861212788523069128028830939742208
     ⟨224923473670871585559036127680803533470, 224923473670871585559805653235805756961⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket45483 : RootBracket 45483 :=
   checkedRootBracket 45483 6 1462246978447066295972125694893495103675034501120 1462246978447066307064068446890502366771187548160
     ⟨224864137056298907888073482108918767611, 224864137056298907888842804656913693107⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket46557 : RootBracket 46557 :=
   checkedRootBracket 46557 6 1462231246439840707462728943479395105240493588480 1462231246439840718554671695476402368336646635520
     ⟨214609598295236168767774345636527491208, 214609598295236168768508584564735601417⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket46563 : RootBracket 46563 :=
   checkedRootBracket 46563 6 1462231160495149418692107698514613475351656923136 1462231160495149429784050450511620738447809970176
     ⟨214554295600091566474867156954439947160, 214554295600091566475601206676797375276⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket47645 : RootBracket 47645 :=
   checkedRootBracket 47645 6 1462215999388023952648962665072433397330251612160 1462215999388023963740905417069440660426404659200
     ⟨204920377403153819464371724732118902074, 204920377403153819465072814149683097657⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket47651 : RootBracket 47651 :=
   checkedRootBracket 47651 6 1462215917145760431618612126823947623230028644352 1462215917145760442710554878820954886326181691392
     ⟨204868777103730402184597596470792495389, 204868777103730402185298509349428121026⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket50915 : RootBracket 50915 :=
   checkedRootBracket 50915 6 1462173922190502003494175981726761021551578972160 1462173922190502014586118733723768284647732019200
     ⟨179444526559725487380776990341759831018, 179444526559725487381390919811367105635⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket50917 : RootBracket 50917 :=
   checkedRootBracket 50917 6 1462173898033580904506471356252832557342184701952 1462173898033580915598414108249839820438337748992
     ⟨179430430263729742389066925720154872090, 179430430263729742389680806962425877330⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket54197 : RootBracket 54197 :=
   checkedRootBracket 54197 6 1462136572805316185349278733633806336968146026496 1462136572805316196441221485630813600064299073536
     ⟨158369992443424141280716503710494816593, 158369992443424141281258331356768209902⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
@@ -4834,113 +4515,81 @@ namespace OMA.A115257Cubic
 
 open OMA.A115257Cubic.Dyadic
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket54203 : RootBracket 54203 :=
   checkedRootBracket 54203 6 1462136508478814687714427925318669689822010933248 1462136508478814698806370677315676952918163980288
     ⟨158334933908696407285432247794847778407, 158334933908696407285973955496155207863⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket57501 : RootBracket 57501 :=
   checkedRootBracket 57501 6 1462103091728326356848743079733372486631804633088 1462103091728326367940685831730379749727957680128
     ⟨140693518949296822034099722464304804407, 140693518949296822034581073994617287268⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket57507 : RootBracket 57507 :=
   checkedRootBracket 57507 6 1462103034268745350865496560923854301959659978752 1462103034268745362274351962977918915429988827136
     ⟨140664162758737905221631207013488954240, 140664162758737905222112458108135635239⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket60813 : RootBracket 60813 :=
   checkedRootBracket 60813 6 1462073021932217760435191977797836200685799997440 1462073021932217771527134729794843463781953044480
     ⟨125786307180785545810399807459029095485, 125786307180785545810830157285417667641⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket60819 : RootBracket 60819 :=
   checkedRootBracket 60819 6 1462072970296019723136346946075764486954534567936 1462072970296019734228289698072771750050687614976
     ⟨125761490578971010567261971183905241574, 125761490578971010567692236105819536652⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket64141 : RootBracket 64141 :=
   checkedRootBracket 64141 6 1462045798918735309092719256829756755630373208064 1462045798918735320184662008826764018726526255104
     ⟨113072234626518417162023127188127980634, 113072234626518417162409978647809939064⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket64147 : RootBracket 64147 :=
   checkedRootBracket 64147 6 1462045752275293897908514605316452860311745069056 1462045752275293909000457357313460123407898116096
     ⟨113051083692109714534872611930027502566, 113051083692109714535259391026499547703⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket67485 : RootBracket 67485 :=
   checkedRootBracket 67485 6 1462021032197339345425093785158757220120893849600 1462021032197339356517036537155764483217046896640
     ⟨102144271237200672134482372537966677716, 102144271237200672134831836405526908399⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket67491 : RootBracket 67491 :=
   checkedRootBracket 67491 6 1462020989866634586207225691144885096025581158400 1462020989866634597299168443141892359121734205440
     ⟨102126111078635519031178316529617182957, 102126111078635519031527718266240741255⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket70843 : RootBracket 70843 :=
   checkedRootBracket 70843 6 1461998412872855832723626211299090587423357272064 1461998412872855843815568963296097850519510319104
     ⟨92690584747207220651713976893773285105, 92690584747207220652031097079172202302⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket70845 : RootBracket 70845 :=
   checkedRootBracket 70845 6 1461998400011449946431824914671751645270372253696 1461998400011449957523767666668758908366525300736
     ⟨92685351511245915808877405057583834969, 92685351511245915809194507338631810683⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket74205 : RootBracket 74205 :=
   checkedRootBracket 74205 6 1461977728953258411129274564706151501560822104064 1461977728953258422221217316703158764656975151104
     ⟨84481978059002783034121751684202617555, 84481978059002783034410787950593691670⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket74211 : RootBracket 74211 :=
   checkedRootBracket 74211 6 1461977693640635052077790884460072185579127701504 1461977693640635063169733636457079448675280748544
     ⟨84468318081941732741270765853148552519, 84468318081941732741559755384971385864⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket77587 : RootBracket 77587 :=
   checkedRootBracket 77587 6 1461958652697717039203482012089820178832655646720 1461958652697717050295424764086827441928808693760
     ⟨77277546037281436693133464194684018780, 77277546037281436693397852101970949832⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket77589 : RootBracket 77589 :=
   checkedRootBracket 77589 6 1461958641886930616265348736559021529418747084800 1461958641886930627357291488556028792514900131840
     ⟨77273562228666738947918578928224512560, 77273562228666738948182953205797811616⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket80973 : RootBracket 80973 :=
   checkedRootBracket 80973 6 1461941081639436798609373106003460765929200156672 1461941081639436809701315858000468029025353203712
     ⟨70949859975145051731501953273037013227, 70949859975145051731744692412192386075⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
@@ -4954,113 +4603,81 @@ namespace OMA.A115257Cubic
 
 open OMA.A115257Cubic.Dyadic
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket80979 : RootBracket 80979 :=
   checkedRootBracket 80979 6 1461941051750208430277280801401966632016596172800 1461941051750208441369223553398973895112749219840
     ⟨70939346759435734166059409818974149765, 70939346759435734166302112989504187362⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket84373 : RootBracket 84373 :=
   checkedRootBracket 84373 6 1461924796149792403106554167168480866517131460608 1461924796149792414198496919165488129613284507648
     ⟨65347010205276126282119443004284562637, 65347010205276126282343013241197826706⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket84379 : RootBracket 84379 :=
   checkedRootBracket 84379 6 1461924768519796136028970139229027640433709154304 1461924768519796147120912891226034903529862201344
     ⟨65337717358216235773791959428830616561, 65337717358216235774015497872337996382⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket87787 : RootBracket 87787 :=
   checkedRootBracket 87787 6 1461909658580041311919724766152336256110130364416 1461909658580041323011667518149343519206283411456
     ⟨60363295216454259044249013306924462857, 60363295216454259044455532873313413811⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket87789 : RootBracket 87789 :=
   checkedRootBracket 87789 6 1461909650042053705615411910709562033463105683456 1461909650042053716707354662706569296559258730496
     ⟨60360544917882636577208663243813205308, 60360544917882636577415173400668325895⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket91205 : RootBracket 91205 :=
   checkedRootBracket 91205 6 1461895590060730196874484210472856729158017875968 1461895590060730207966426962469863992254170923008
     ⟨55923798556963845184977443266984468967, 55923798556963845185168774084617814595⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket91211 : RootBracket 91211 :=
   checkedRootBracket 91211 6 1461895566251259011187033027488086002341207080960 1461895566251259022278975779485093265437360128000
     ⟨55916441422898640543274408100100595005, 55916441422898640543465713746938814835⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket94637 : RootBracket 94637 :=
   checkedRootBracket 94637 6 1461882442827229956352122486535438128453422940160 1461882442827229967444065238532445391549575987200
     ⟨51941273071304123286052267896026341072, 51941273071304123286229973389967828382⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket94643 : RootBracket 94643 :=
   checkedRootBracket 94643 6 1461882420641133812163546128914200777175269900288 1461882420641133823255488880911208040271422947328
     ⟨51934687641651376956328508412136112432, 51934687641651376956506191375497194990⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket98077 : RootBracket 98077 :=
   checkedRootBracket 98077 6 1461870149023225406685433684737523832605366026240 1461870149023225417777376436734531095701519073280
     ⟨48361603954355296827443985163924785863, 48361603954355296827609443617488552465⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket98083 : RootBracket 98083 :=
   checkedRootBracket 98083 6 1461870128301179592512169206907919585429784887296 1461870128301179603604111958904926848525937934336
     ⟨48355687415475739310353905544432098759, 48355687415475739310519343755876220499⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket101525 : RootBracket 101525 :=
   checkedRootBracket 101525 6 1461858627164362804306664417267167926851301539840 1461858627164362815398607169264175189947454586880
     ⟨45132514959872775157071111491636658315, 45132514959872775157225522336606815803⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket101531 : RootBracket 101531 :=
   checkedRootBracket 101531 6 1461858607767249307519789263023182022655105564672 1461858607767249318611732015020189285751258611712
     ⟨45127180968192008995758788034095181495, 45127180968192008995913180630001150488⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket104981 : RootBracket 104981 :=
   checkedRootBracket 104981 6 1461847805885134772820504067712418744794739638272 1461847805885134783912446819709426007890892685312
     ⟨42209924767442608400722149570313402922, 42209924767442608400866561424057038489⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket104987 : RootBracket 104987 :=
   checkedRootBracket 104987 6 1461847787690932236596622559168768509032636874752 1461847787690932247688565311165775772128789921792
     ⟨42205100391243070934899522629032711138, 42205100391243070935043917977247991221⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket108445 : RootBracket 108445 :=
   checkedRootBracket 108445 6 1461837622409616896723335292354950870195700236288 1461837622409616907815278044351958133291853283328
     ⟨39556453934607230735509997130448950233, 39556453934607230735645330724898459082⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
@@ -5074,113 +4691,81 @@ namespace OMA.A115257Cubic
 
 open OMA.A115257Cubic.Dyadic
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket108451 : RootBracket 108451 :=
   checkedRootBracket 108451 6 1461837605310848611050754838052051906754206760960 1461837605310848622142697590049059169850359808000
     ⟨39552077237254221261414874400298071297, 39552077237254221261550193020852660758⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket111917 : RootBracket 111917 :=
   checkedRootBracket 111917 6 1461828021292083672612450988946054121546955358208 1461828021292083683704393740943061384643108405248
     ⟨37140239651630323951195658000007783451, 37140239651630323951322725055590687134⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket111923 : RootBracket 111923 :=
   checkedRootBracket 111923 6 1461828005193710048124025642199708976313813434368 1461828005193710059215968394196716239409966481408
     ⟨37136257767126804304190854238011835352, 37136257767126804304317907670464024766⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket115397 : RootBracket 115397 :=
   checkedRootBracket 115397 6 1461818953373431285461984571514479461228668256256 1461818953373431296553927323511486724324821303296
     ⟨34933987882930887265323107440812346156, 34933987882930887265442626297494198729⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket115403 : RootBracket 115403 :=
   checkedRootBracket 115403 6 1461818938191098946062397619859897517136846782464 1461818938191098957154340371856904780232999829504
     ⟨34930355472556656558258997751537960810, 34930355472556656558378504180736973970⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket118885 : RootBracket 118885 :=
   checkedRootBracket 118885 6 1461810374911387286008600581476946948103350517760 1461810374911387297100543333473954211199503564800
     ⟨32914210092765516505409298792122170252, 32914210092765516505521907429076434404⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket118891 : RootBracket 118891 :=
   checkedRootBracket 118891 6 1461810360569966231297597200559566241488357556224 1461810360569966242389539952556573504584510603264
     ⟨32910888099034756724681883559568475993, 32910888099034756724794480831061289388⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket122381 : RootBracket 122381 :=
   checkedRootBracket 122381 6 1461802246851596570460552019633096847428209868800 1461802246851596581552494771630104110524362915840
     ⟨31060604604421628518744411805785286164, 31060604604421628518850678744521514475⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket122387 : RootBracket 122387 :=
   checkedRootBracket 122387 6 1461802233283951533593893916939287571747928276992 1461802233283951545002749318993352185218257125376
     ⟨31057559238735603589311241466702429474, 31057559238735603589417497986398432787⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket125885 : RootBracket 125885 :=
   checkedRootBracket 125885 6 1461794534213617241372167672062827287528154857472 1461794534213617252464110424059834550624307904512
     ⟨29355552110604316706358169343606020244, 29355552110604316706458602825099219094⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket125891 : RootBracket 125891 :=
   checkedRootBracket 125891 6 1461794521359570592097408716683734952678768246784 1461794521359570603189351468680742215774921293824
     ⟨29352754025880326937927610623583385742, 29352754025880326938028034532053080064⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket129397 : RootBracket 129397 :=
   checkedRootBracket 129397 6 1461787205571196468335497325254043830305012318208 1461787205571196479427440077251051093401165365248
     ⟨27783701892282061786325377191606386839, 27783701892282061786420432937766346238⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket129403 : RootBracket 129403 :=
   checkedRootBracket 129403 6 1461787193376648665507239568055011414133547466752 1461787193376648676599182320052018677229700513792
     ⟨27781125502965509750162783342243609547, 27781125502965509750257830273861509976⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket132917 : RootBracket 132917 :=
   checkedRootBracket 132917 6 1461780232610328865962263243047503932290192375808 1461780232610328877054205995044511195386345422848
     ⟨26331630582090453328210088234472079861, 26331630582090453328300176042147712396⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket132923 : RootBracket 132923 :=
   checkedRootBracket 132923 6 1461780221026509202196774569797424691817180299264 1461780221026509213288717321794431954913333346304
     ⟨26329253502331252849329824203741051063, 26329253502331252849419903878767871406⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket136437 : RootBracket 136437 :=
   checkedRootBracket 136437 6 1461773604442831701843406471434748995485877403648 1461773604442831713252261873488813608956206252032
     ⟨24990489647143371785488033152241650810, 24990489647143371785573532544997942682⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
@@ -5194,78 +4779,56 @@ namespace OMA.A115257Cubic
 
 open OMA.A115257Cubic.Dyadic
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket136443 : RootBracket 136443 :=
   checkedRootBracket 136443 6 1461773593424420484196867067863854793198332280832 1461773593424420495288809819860862056294485327872
     ⟨24988291837722925590353358970093463597, 24988291837722925590438850843534468116⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket139971 : RootBracket 139971 :=
   checkedRootBracket 139971 6 1461767271313669362313232992154229007297892319232 1461767271313669373405175744151236270394045366272
     ⟨23744510393728311971093474589356420861, 23744510393728311971174711141685890489⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket139973 : RootBracket 139973 :=
   checkedRootBracket 139973 6 1461767267816270448588343112064856626490542915584 1461767267816270459680285864061863889586695962624
     ⟨23743831861008271636394441608744547003, 23743831861008271636475675839625483695⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket143509 : RootBracket 143509 :=
   checkedRootBracket 143509 6 1461761230472938578756550227123065452607121129472 1461761230472938589848492979120072715703274176512
     ⟨22588184265648712336311248463318614907, 22588184265648712336388528903415992233⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket143515 : RootBracket 143515 :=
   checkedRootBracket 143515 6 1461761220470745922353584810891103274302462492672 1461761220470745933445527562888110537398615539712
     ⟨22586295616545352546228139249846403895, 22586295616545352546305413228351641691⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket147053 : RootBracket 147053 :=
   checkedRootBracket 147053 6 1461755458709846870596391507127614301344895074304 1461755458709846881688334259124621564441048121344
     ⟨21512558162871930571586273235735024306, 21512558162871930571659873660757917324⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket147059 : RootBracket 147059 :=
   checkedRootBracket 147059 6 1461755449164192720527568230282211491752154497024 1461755449164192731619510982279218754848307544064
     ⟨21510802795439308539001750643391631473, 21510802795439308539075345062815927886⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket150597 : RootBracket 150597 :=
   checkedRootBracket 150597 6 1461749947342463603995362093793555344779552751616 1461749947342463615087304845790562607875705798656
     ⟨20511972245281461542581951935265239134, 20511972245281461542652129078489239458⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket150603 : RootBracket 150603 :=
   checkedRootBracket 150603 6 1461749938222405505496540563030892912011756175360 1461749938222405516588483315027900175107909222400
     ⟨20510337907930700610187405172275101962, 20510337907930700610257576723977966767⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket154157 : RootBracket 154157 :=
   checkedRootBracket 154157 6 1461744655662233645107744618016551471996844638208 1461744655662233656199687370013558735092997685248
     ⟨19575541189602308494248749157494971708, 19575541189602308494315722510487200684⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def highBracket154163 : RootBracket 154163 :=
   checkedRootBracket 154163 6 1461744646941314752159723609648409965451271995392 1461744646941314763251666361645417228547425042432
     ⟨19574017481273874724746702383898381619, 19574017481273874724813670523862028193⟩ (by decide) (by decide) (by decide) (by decide) (by decide)
@@ -5279,9 +4842,6 @@ namespace OMA.A115257Cubic
 
 open Polynomial OeisA115257
 
-
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_0_0 : HighCrossing (-46) 4076 where
   before := 26573
   after := 26579
@@ -5295,8 +4855,6 @@ private noncomputable def crossing_0_0 : HighCrossing (-46) 4076 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket26573]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket26579]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_0_1 : HighCrossing (-46) 4084 where
   before := 46557
   after := 46563
@@ -5310,8 +4868,6 @@ private noncomputable def crossing_0_1 : HighCrossing (-46) 4084 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket46557]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket46563]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_0_2 : HighCrossing (-46) 4092 where
   before := 154157
   after := 154163
@@ -5325,8 +4881,6 @@ private noncomputable def crossing_0_2 : HighCrossing (-46) 4092 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket154157]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket154163]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_1_1 : HighCrossing (-44) 4084 where
   before := 45477
   after := 45483
@@ -5340,8 +4894,6 @@ private noncomputable def crossing_1_1 : HighCrossing (-44) 4084 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket45477]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket45483]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_1_2 : HighCrossing (-44) 4092 where
   before := 150597
   after := 150603
@@ -5355,8 +4907,6 @@ private noncomputable def crossing_1_2 : HighCrossing (-44) 4092 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket150597]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket150603]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_2_1 : HighCrossing (-42) 4084 where
   before := 44395
   after := 44397
@@ -5370,8 +4920,6 @@ private noncomputable def crossing_2_1 : HighCrossing (-42) 4084 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket44395]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket44397]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_2_2 : HighCrossing (-42) 4092 where
   before := 147053
   after := 147059
@@ -5385,8 +4933,6 @@ private noncomputable def crossing_2_2 : HighCrossing (-42) 4092 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket147053]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket147059]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_3_1 : HighCrossing (-40) 4084 where
   before := 43315
   after := 43317
@@ -5400,8 +4946,6 @@ private noncomputable def crossing_3_1 : HighCrossing (-40) 4084 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket43315]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket43317]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_3_2 : HighCrossing (-40) 4092 where
   before := 143509
   after := 143515
@@ -5415,8 +4959,6 @@ private noncomputable def crossing_3_2 : HighCrossing (-40) 4092 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket143509]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket143515]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_4_1 : HighCrossing (-38) 4084 where
   before := 42237
   after := 42243
@@ -5430,8 +4972,6 @@ private noncomputable def crossing_4_1 : HighCrossing (-38) 4084 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket42237]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket42243]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_4_2 : HighCrossing (-38) 4092 where
   before := 139971
   after := 139973
@@ -5445,8 +4985,6 @@ private noncomputable def crossing_4_2 : HighCrossing (-38) 4092 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket139971]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket139973]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_5_1 : HighCrossing (-36) 4084 where
   before := 41163
   after := 41165
@@ -5460,8 +4998,6 @@ private noncomputable def crossing_5_1 : HighCrossing (-36) 4084 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket41163]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket41165]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_5_2 : HighCrossing (-36) 4092 where
   before := 136437
   after := 136443
@@ -5475,8 +5011,6 @@ private noncomputable def crossing_5_2 : HighCrossing (-36) 4092 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket136437]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket136443]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_6_1 : HighCrossing (-34) 4084 where
   before := 40085
   after := 40091
@@ -5490,8 +5024,6 @@ private noncomputable def crossing_6_1 : HighCrossing (-34) 4084 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket40085]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket40091]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_6_2 : HighCrossing (-34) 4092 where
   before := 132917
   after := 132923
@@ -5505,8 +5037,6 @@ private noncomputable def crossing_6_2 : HighCrossing (-34) 4092 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket132917]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket132923]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_7_1 : HighCrossing (-32) 4084 where
   before := 39019
   after := 39021
@@ -5520,8 +5050,6 @@ private noncomputable def crossing_7_1 : HighCrossing (-32) 4084 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket39019]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket39021]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_7_2 : HighCrossing (-32) 4092 where
   before := 129397
   after := 129403
@@ -5535,8 +5063,6 @@ private noncomputable def crossing_7_2 : HighCrossing (-32) 4092 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket129397]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket129403]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_8_1 : HighCrossing (-30) 4084 where
   before := 37949
   after := 37955
@@ -5550,8 +5076,6 @@ private noncomputable def crossing_8_1 : HighCrossing (-30) 4084 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket37949]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket37955]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_8_2 : HighCrossing (-30) 4092 where
   before := 125885
   after := 125891
@@ -5565,8 +5089,6 @@ private noncomputable def crossing_8_2 : HighCrossing (-30) 4092 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket125885]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket125891]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_9_1 : HighCrossing (-28) 4084 where
   before := 36883
   after := 36885
@@ -5580,8 +5102,6 @@ private noncomputable def crossing_9_1 : HighCrossing (-28) 4084 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket36883]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket36885]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_9_2 : HighCrossing (-28) 4092 where
   before := 122381
   after := 122387
@@ -5595,8 +5115,6 @@ private noncomputable def crossing_9_2 : HighCrossing (-28) 4092 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket122381]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket122387]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_10_1 : HighCrossing (-26) 4084 where
   before := 35819
   after := 35821
@@ -5610,8 +5128,6 @@ private noncomputable def crossing_10_1 : HighCrossing (-26) 4084 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket35819]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket35821]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_10_2 : HighCrossing (-26) 4092 where
   before := 118885
   after := 118891
@@ -5625,8 +5141,6 @@ private noncomputable def crossing_10_2 : HighCrossing (-26) 4092 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket118885]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket118891]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_11_1 : HighCrossing (-24) 4084 where
   before := 34757
   after := 34763
@@ -5640,8 +5154,6 @@ private noncomputable def crossing_11_1 : HighCrossing (-24) 4084 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket34757]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket34763]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_11_2 : HighCrossing (-24) 4092 where
   before := 115397
   after := 115403
@@ -5655,8 +5167,6 @@ private noncomputable def crossing_11_2 : HighCrossing (-24) 4092 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket115397]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket115403]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_12_1 : HighCrossing (-22) 4084 where
   before := 33699
   after := 33701
@@ -5670,8 +5180,6 @@ private noncomputable def crossing_12_1 : HighCrossing (-22) 4084 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket33699]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket33701]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_12_2 : HighCrossing (-22) 4092 where
   before := 111917
   after := 111923
@@ -5685,8 +5193,6 @@ private noncomputable def crossing_12_2 : HighCrossing (-22) 4092 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket111917]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket111923]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_13_1 : HighCrossing (-20) 4084 where
   before := 32643
   after := 32645
@@ -5700,8 +5206,6 @@ private noncomputable def crossing_13_1 : HighCrossing (-20) 4084 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket32643]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket32645]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_13_2 : HighCrossing (-20) 4092 where
   before := 108445
   after := 108451
@@ -5715,8 +5219,6 @@ private noncomputable def crossing_13_2 : HighCrossing (-20) 4092 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket108445]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket108451]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_14_1 : HighCrossing (-18) 4084 where
   before := 31589
   after := 31595
@@ -5730,8 +5232,6 @@ private noncomputable def crossing_14_1 : HighCrossing (-18) 4084 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket31589]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket31595]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_14_2 : HighCrossing (-18) 4092 where
   before := 104981
   after := 104987
@@ -5745,8 +5245,6 @@ private noncomputable def crossing_14_2 : HighCrossing (-18) 4092 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket104981]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket104987]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_15_1 : HighCrossing (-16) 4084 where
   before := 30539
   after := 30541
@@ -5760,8 +5258,6 @@ private noncomputable def crossing_15_1 : HighCrossing (-16) 4084 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket30539]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket30541]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_15_2 : HighCrossing (-16) 4092 where
   before := 101525
   after := 101531
@@ -5775,8 +5271,6 @@ private noncomputable def crossing_15_2 : HighCrossing (-16) 4092 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket101525]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket101531]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_16_1 : HighCrossing (-14) 4084 where
   before := 29491
   after := 29493
@@ -5790,8 +5284,6 @@ private noncomputable def crossing_16_1 : HighCrossing (-14) 4084 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket29491]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket29493]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_16_2 : HighCrossing (-14) 4092 where
   before := 98077
   after := 98083
@@ -5805,8 +5297,6 @@ private noncomputable def crossing_16_2 : HighCrossing (-14) 4092 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket98077]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket98083]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_17_1 : HighCrossing (-12) 4084 where
   before := 28445
   after := 28451
@@ -5820,8 +5310,6 @@ private noncomputable def crossing_17_1 : HighCrossing (-12) 4084 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket28445]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket28451]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_17_2 : HighCrossing (-12) 4092 where
   before := 94637
   after := 94643
@@ -5835,8 +5323,6 @@ private noncomputable def crossing_17_2 : HighCrossing (-12) 4092 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket94637]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket94643]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_18_1 : HighCrossing (-10) 4084 where
   before := 27405
   after := 27411
@@ -5850,8 +5336,6 @@ private noncomputable def crossing_18_1 : HighCrossing (-10) 4084 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket27405]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket27411]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_18_2 : HighCrossing (-10) 4092 where
   before := 91205
   after := 91211
@@ -5865,8 +5349,6 @@ private noncomputable def crossing_18_2 : HighCrossing (-10) 4092 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket91205]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket91211]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_19_1 : HighCrossing (-8) 4084 where
   before := 26365
   after := 26371
@@ -5880,8 +5362,6 @@ private noncomputable def crossing_19_1 : HighCrossing (-8) 4084 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket26365]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket26371]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_19_2 : HighCrossing (-8) 4092 where
   before := 87787
   after := 87789
@@ -5895,8 +5375,6 @@ private noncomputable def crossing_19_2 : HighCrossing (-8) 4092 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket87787]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket87789]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_20_2 : HighCrossing (-6) 4092 where
   before := 84373
   after := 84379
@@ -5910,8 +5388,6 @@ private noncomputable def crossing_20_2 : HighCrossing (-6) 4092 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket84373]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket84379]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_21_2 : HighCrossing (-4) 4092 where
   before := 80973
   after := 80979
@@ -5925,8 +5401,6 @@ private noncomputable def crossing_21_2 : HighCrossing (-4) 4092 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket80973]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket80979]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_22_2 : HighCrossing (-2) 4092 where
   before := 77587
   after := 77589
@@ -5940,8 +5414,6 @@ private noncomputable def crossing_22_2 : HighCrossing (-2) 4092 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket77587]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket77589]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_23_2 : HighCrossing (0) 4092 where
   before := 74205
   after := 74211
@@ -5955,8 +5427,6 @@ private noncomputable def crossing_23_2 : HighCrossing (0) 4092 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket74205]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket74211]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_24_2 : HighCrossing (2) 4092 where
   before := 70843
   after := 70845
@@ -5970,8 +5440,6 @@ private noncomputable def crossing_24_2 : HighCrossing (2) 4092 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket70843]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket70845]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_25_2 : HighCrossing (4) 4092 where
   before := 67485
   after := 67491
@@ -5985,8 +5453,6 @@ private noncomputable def crossing_25_2 : HighCrossing (4) 4092 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket67485]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket67491]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_26_2 : HighCrossing (6) 4092 where
   before := 64141
   after := 64147
@@ -6000,8 +5466,6 @@ private noncomputable def crossing_26_2 : HighCrossing (6) 4092 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket64141]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket64147]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_27_2 : HighCrossing (8) 4092 where
   before := 60813
   after := 60819
@@ -6015,8 +5479,6 @@ private noncomputable def crossing_27_2 : HighCrossing (8) 4092 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket60813]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket60819]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_28_2 : HighCrossing (10) 4092 where
   before := 57501
   after := 57507
@@ -6030,8 +5492,6 @@ private noncomputable def crossing_28_2 : HighCrossing (10) 4092 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket57501]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket57507]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_29_2 : HighCrossing (12) 4092 where
   before := 54197
   after := 54203
@@ -6045,8 +5505,6 @@ private noncomputable def crossing_29_2 : HighCrossing (12) 4092 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket54197]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket54203]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_30_2 : HighCrossing (14) 4092 where
   before := 50915
   after := 50917
@@ -6060,8 +5518,6 @@ private noncomputable def crossing_30_2 : HighCrossing (14) 4092 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket50915]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket50917]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_31_2 : HighCrossing (16) 4092 where
   before := 47645
   after := 47651
@@ -6075,8 +5531,6 @@ private noncomputable def crossing_31_2 : HighCrossing (16) 4092 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket47645]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket47651]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_32_2 : HighCrossing (18) 4092 where
   before := 44395
   after := 44397
@@ -6090,8 +5544,6 @@ private noncomputable def crossing_32_2 : HighCrossing (18) 4092 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket44395]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket44397]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_33_2 : HighCrossing (20) 4092 where
   before := 41163
   after := 41165
@@ -6105,8 +5557,6 @@ private noncomputable def crossing_33_2 : HighCrossing (20) 4092 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket41163]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket41165]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_34_2 : HighCrossing (22) 4092 where
   before := 37949
   after := 37955
@@ -6120,8 +5570,6 @@ private noncomputable def crossing_34_2 : HighCrossing (22) 4092 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket37949]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket37955]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_35_2 : HighCrossing (24) 4092 where
   before := 34757
   after := 34763
@@ -6135,8 +5583,6 @@ private noncomputable def crossing_35_2 : HighCrossing (24) 4092 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket34757]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket34763]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_36_2 : HighCrossing (26) 4092 where
   before := 31589
   after := 31595
@@ -6150,8 +5596,6 @@ private noncomputable def crossing_36_2 : HighCrossing (26) 4092 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket31589]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket31595]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private noncomputable def crossing_37_2 : HighCrossing (28) 4092 where
   before := 28445
   after := 28451
@@ -6165,8 +5609,6 @@ private noncomputable def crossing_37_2 : HighCrossing (28) 4092 where
   before_val := by norm_num [crossingValue, RootBracket.uUpper, checkedRootBracket, highBracket28445]
   after_val := by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket28451]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private lemma checked_crossings (i : Fin 47) (j : Fin 3) :
     ((4076+8*(j.val:ℤ):ℤ):ℝ) < crossingValue (-46+2*(i.val:ℤ)) highBracket26115.uLower ∨
       Nonempty (HighCrossing (-46+2*(i.val:ℤ)) (4076+8*(j.val:ℤ))) := by
@@ -6313,8 +5755,6 @@ private lemma checked_crossings (i : Fin 47) (j : Fin 3) :
   · exact Or.inl (by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket26115])
   · exact Or.inl (by norm_num [crossingValue, RootBracket.uLower, checkedRootBracket, highBracket26115])
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 /-- No monic rational cubic divides the A115257 polynomial in large odd degree. -/
 theorem no_cubic_above_26112 {n : ℕ} (hn : 26112 ≤ n) (ho : Odd n)
     {g : ℚ[X]} (hg : g.Monic) (hd : g.natDegree = 3) : ¬ g ∣ polyQ n := by
@@ -6795,7 +6235,6 @@ private theorem unique_coefficients (m : ℕ) (hm : 0 < m)
     obtain ⟨hA,hB,hC⟩ := ih (fun i => hp.trans (hR i)) (fun i => hp.trans (hR' i))
     exact next_precision m hm ha hb hc ha' hb' hc' hA hB hC hR hR'
 
-
 private def denominator (k : ℕ) : ℕ := (k+1)*(k+2)
 private def numerator (k : ℕ) : ℕ := 4*(2*k+1)^2
 
@@ -6836,7 +6275,6 @@ private theorem coefficient_scaled (k t : ℕ) :
     change coefficient k * numeratorProduct k t * numerator (k+t) =
       denominatorProduct k t * denominator (k+t) * coefficient (k+(t+1))
     rw [ih, Nat.mul_assoc, Nat.mul_assoc, Nat.mul_comm (coefficient (k+t)), ← h, Nat.add_assoc]
-
 
 private def multiplyByX (a b c : ℤ) (p : ℤ × ℤ × ℤ) : ℤ × ℤ × ℤ :=
   (-c*p.2.2, p.1-b*p.2.2, p.2.1-a*p.2.2)
@@ -7119,7 +6557,6 @@ private theorem monic_cubic_eq {A : ℤ[X]} (hm : A.Monic) (hd : A.natDegree = 3
       A.as_sum_range' 4 (by omega)
     _ = _ := by simp [Finset.sum_range_succ, cubic, hmono]; abel
 
-
 private theorem zero_of_cubic_factor {n : ℕ} {U V A : ℤ[X]}
     (hUV : U*V = ∑ k ∈ Finset.range (n+1), C ((coefficient k:ℕ):ℤ)*X^k)
     (hA : A = U.reverse) (hAm : A.Monic) (hAd : A.natDegree=3) (i : Fin 3) :
@@ -7172,8 +6609,6 @@ private theorem excluded_by_residue_gap {x y B M : ℤ} (hM : 0 ≤ M) (hx : |x|
   · have hneg := mul_le_mul_of_nonneg_left (show z ≤ -1 by omega) hM
     linarith only [hneg,hz,hxlo,hr]
 
-
-
 private def certifiedBlock0 : List (ℕ × ℤ × ℤ × ℤ) := [
   (12,42,1780,1244),
   (8,114,28,52),
@@ -7208,8 +6643,6 @@ private def certifiedBlock0 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock0 :
     ∀ j : Fin certifiedBlock0.length,
       rowValid (1+j.val) (certifiedBlock0.get j) := by
@@ -7224,7 +6657,6 @@ private theorem block0 (m : ℕ) (hl : 1 ≤ m) (hr : m ≤ 32) :
   have he : 1+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock1 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -7260,8 +6692,6 @@ private def certifiedBlock1 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (10,514,524,612)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock1 :
     ∀ j : Fin certifiedBlock1.length,
       rowValid (33+j.val) (certifiedBlock1.get j) := by
@@ -7276,7 +6706,6 @@ private theorem block1 (m : ℕ) (hl : 33 ≤ m) (hr : m ≤ 64) :
   have he : 33+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock2 : List (ℕ × ℤ × ℤ × ℤ) := [
   (10,554,244,732),
@@ -7312,8 +6741,6 @@ private def certifiedBlock2 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock2 :
     ∀ j : Fin certifiedBlock2.length,
       rowValid (65+j.val) (certifiedBlock2.get j) := by
@@ -7328,7 +6755,6 @@ private theorem block2 (m : ℕ) (hl : 65 ≤ m) (hr : m ≤ 96) :
   have he : 65+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock3 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -7364,8 +6790,6 @@ private def certifiedBlock3 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (11,1026,1036,1124)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock3 :
     ∀ j : Fin certifiedBlock3.length,
       rowValid (97+j.val) (certifiedBlock3.get j) := by
@@ -7380,7 +6804,6 @@ private theorem block3 (m : ℕ) (hl : 97 ≤ m) (hr : m ≤ 128) :
   have he : 97+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock4 : List (ℕ × ℤ × ℤ × ℤ) := [
   (11,1066,756,220),
@@ -7416,8 +6839,6 @@ private def certifiedBlock4 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock4 :
     ∀ j : Fin certifiedBlock4.length,
       rowValid (129+j.val) (certifiedBlock4.get j) := by
@@ -7432,7 +6853,6 @@ private theorem block4 (m : ℕ) (hl : 129 ≤ m) (hr : m ≤ 160) :
   have he : 129+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock5 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -7468,8 +6888,6 @@ private def certifiedBlock5 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (10,514,524,612)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock5 :
     ∀ j : Fin certifiedBlock5.length,
       rowValid (161+j.val) (certifiedBlock5.get j) := by
@@ -7484,7 +6902,6 @@ private theorem block5 (m : ℕ) (hl : 161 ≤ m) (hr : m ≤ 192) :
   have he : 161+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock6 : List (ℕ × ℤ × ℤ × ℤ) := [
   (10,554,244,732),
@@ -7520,8 +6937,6 @@ private def certifiedBlock6 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock6 :
     ∀ j : Fin certifiedBlock6.length,
       rowValid (193+j.val) (certifiedBlock6.get j) := by
@@ -7536,7 +6951,6 @@ private theorem block6 (m : ℕ) (hl : 193 ≤ m) (hr : m ≤ 224) :
   have he : 193+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock7 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -7572,8 +6986,6 @@ private def certifiedBlock7 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (12,2050,2060,2148)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock7 :
     ∀ j : Fin certifiedBlock7.length,
       rowValid (225+j.val) (certifiedBlock7.get j) := by
@@ -7588,7 +7000,6 @@ private theorem block7 (m : ℕ) (hl : 225 ≤ m) (hr : m ≤ 256) :
   have he : 225+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock8 : List (ℕ × ℤ × ℤ × ℤ) := [
   (12,2090,3828,3292),
@@ -7624,8 +7035,6 @@ private def certifiedBlock8 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock8 :
     ∀ j : Fin certifiedBlock8.length,
       rowValid (257+j.val) (certifiedBlock8.get j) := by
@@ -7640,7 +7049,6 @@ private theorem block8 (m : ℕ) (hl : 257 ≤ m) (hr : m ≤ 288) :
   have he : 257+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock9 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -7676,8 +7084,6 @@ private def certifiedBlock9 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (10,514,524,612)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock9 :
     ∀ j : Fin certifiedBlock9.length,
       rowValid (289+j.val) (certifiedBlock9.get j) := by
@@ -7692,7 +7098,6 @@ private theorem block9 (m : ℕ) (hl : 289 ≤ m) (hr : m ≤ 320) :
   have he : 289+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock10 : List (ℕ × ℤ × ℤ × ℤ) := [
   (10,554,244,732),
@@ -7728,8 +7133,6 @@ private def certifiedBlock10 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock10 :
     ∀ j : Fin certifiedBlock10.length,
       rowValid (321+j.val) (certifiedBlock10.get j) := by
@@ -7744,7 +7147,6 @@ private theorem block10 (m : ℕ) (hl : 321 ≤ m) (hr : m ≤ 352) :
   have he : 321+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock11 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -7780,8 +7182,6 @@ private def certifiedBlock11 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (11,1026,1036,1124)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock11 :
     ∀ j : Fin certifiedBlock11.length,
       rowValid (353+j.val) (certifiedBlock11.get j) := by
@@ -7796,7 +7196,6 @@ private theorem block11 (m : ℕ) (hl : 353 ≤ m) (hr : m ≤ 384) :
   have he : 353+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock12 : List (ℕ × ℤ × ℤ × ℤ) := [
   (11,1066,756,220),
@@ -7832,8 +7231,6 @@ private def certifiedBlock12 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock12 :
     ∀ j : Fin certifiedBlock12.length,
       rowValid (385+j.val) (certifiedBlock12.get j) := by
@@ -7848,7 +7245,6 @@ private theorem block12 (m : ℕ) (hl : 385 ≤ m) (hr : m ≤ 416) :
   have he : 385+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock13 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -7884,8 +7280,6 @@ private def certifiedBlock13 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (10,514,524,612)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock13 :
     ∀ j : Fin certifiedBlock13.length,
       rowValid (417+j.val) (certifiedBlock13.get j) := by
@@ -7900,7 +7294,6 @@ private theorem block13 (m : ℕ) (hl : 417 ≤ m) (hr : m ≤ 448) :
   have he : 417+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock14 : List (ℕ × ℤ × ℤ × ℤ) := [
   (10,554,244,732),
@@ -7936,8 +7329,6 @@ private def certifiedBlock14 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock14 :
     ∀ j : Fin certifiedBlock14.length,
       rowValid (449+j.val) (certifiedBlock14.get j) := by
@@ -7952,7 +7343,6 @@ private theorem block14 (m : ℕ) (hl : 449 ≤ m) (hr : m ≤ 480) :
   have he : 449+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock15 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -7988,8 +7378,6 @@ private def certifiedBlock15 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (13,4098,4108,4196)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock15 :
     ∀ j : Fin certifiedBlock15.length,
       rowValid (481+j.val) (certifiedBlock15.get j) := by
@@ -8004,7 +7392,6 @@ private theorem block15 (m : ℕ) (hl : 481 ≤ m) (hr : m ≤ 512) :
   have he : 481+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock16 : List (ℕ × ℤ × ℤ × ℤ) := [
   (12,42,1780,1244),
@@ -8040,8 +7427,6 @@ private def certifiedBlock16 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock16 :
     ∀ j : Fin certifiedBlock16.length,
       rowValid (513+j.val) (certifiedBlock16.get j) := by
@@ -8056,7 +7441,6 @@ private theorem block16 (m : ℕ) (hl : 513 ≤ m) (hr : m ≤ 544) :
   have he : 513+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock17 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -8092,8 +7476,6 @@ private def certifiedBlock17 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (10,514,524,612)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock17 :
     ∀ j : Fin certifiedBlock17.length,
       rowValid (545+j.val) (certifiedBlock17.get j) := by
@@ -8108,7 +7490,6 @@ private theorem block17 (m : ℕ) (hl : 545 ≤ m) (hr : m ≤ 576) :
   have he : 545+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock18 : List (ℕ × ℤ × ℤ × ℤ) := [
   (10,554,244,732),
@@ -8144,8 +7525,6 @@ private def certifiedBlock18 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock18 :
     ∀ j : Fin certifiedBlock18.length,
       rowValid (577+j.val) (certifiedBlock18.get j) := by
@@ -8160,7 +7539,6 @@ private theorem block18 (m : ℕ) (hl : 577 ≤ m) (hr : m ≤ 608) :
   have he : 577+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock19 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -8196,8 +7574,6 @@ private def certifiedBlock19 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (11,1026,1036,1124)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock19 :
     ∀ j : Fin certifiedBlock19.length,
       rowValid (609+j.val) (certifiedBlock19.get j) := by
@@ -8212,7 +7588,6 @@ private theorem block19 (m : ℕ) (hl : 609 ≤ m) (hr : m ≤ 640) :
   have he : 609+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock20 : List (ℕ × ℤ × ℤ × ℤ) := [
   (11,1066,756,220),
@@ -8248,8 +7623,6 @@ private def certifiedBlock20 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock20 :
     ∀ j : Fin certifiedBlock20.length,
       rowValid (641+j.val) (certifiedBlock20.get j) := by
@@ -8264,7 +7637,6 @@ private theorem block20 (m : ℕ) (hl : 641 ≤ m) (hr : m ≤ 672) :
   have he : 641+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock21 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -8300,8 +7672,6 @@ private def certifiedBlock21 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (10,514,524,612)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock21 :
     ∀ j : Fin certifiedBlock21.length,
       rowValid (673+j.val) (certifiedBlock21.get j) := by
@@ -8316,7 +7686,6 @@ private theorem block21 (m : ℕ) (hl : 673 ≤ m) (hr : m ≤ 704) :
   have he : 673+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock22 : List (ℕ × ℤ × ℤ × ℤ) := [
   (10,554,244,732),
@@ -8352,8 +7721,6 @@ private def certifiedBlock22 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock22 :
     ∀ j : Fin certifiedBlock22.length,
       rowValid (705+j.val) (certifiedBlock22.get j) := by
@@ -8368,7 +7735,6 @@ private theorem block22 (m : ℕ) (hl : 705 ≤ m) (hr : m ≤ 736) :
   have he : 705+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock23 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -8404,8 +7770,6 @@ private def certifiedBlock23 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (12,2050,2060,2148)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock23 :
     ∀ j : Fin certifiedBlock23.length,
       rowValid (737+j.val) (certifiedBlock23.get j) := by
@@ -8420,7 +7784,6 @@ private theorem block23 (m : ℕ) (hl : 737 ≤ m) (hr : m ≤ 768) :
   have he : 737+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock24 : List (ℕ × ℤ × ℤ × ℤ) := [
   (12,2090,3828,3292),
@@ -8456,8 +7819,6 @@ private def certifiedBlock24 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock24 :
     ∀ j : Fin certifiedBlock24.length,
       rowValid (769+j.val) (certifiedBlock24.get j) := by
@@ -8472,7 +7833,6 @@ private theorem block24 (m : ℕ) (hl : 769 ≤ m) (hr : m ≤ 800) :
   have he : 769+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock25 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -8508,8 +7868,6 @@ private def certifiedBlock25 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (10,514,524,612)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock25 :
     ∀ j : Fin certifiedBlock25.length,
       rowValid (801+j.val) (certifiedBlock25.get j) := by
@@ -8524,7 +7882,6 @@ private theorem block25 (m : ℕ) (hl : 801 ≤ m) (hr : m ≤ 832) :
   have he : 801+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock26 : List (ℕ × ℤ × ℤ × ℤ) := [
   (10,554,244,732),
@@ -8560,8 +7917,6 @@ private def certifiedBlock26 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock26 :
     ∀ j : Fin certifiedBlock26.length,
       rowValid (833+j.val) (certifiedBlock26.get j) := by
@@ -8576,7 +7931,6 @@ private theorem block26 (m : ℕ) (hl : 833 ≤ m) (hr : m ≤ 864) :
   have he : 833+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock27 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -8612,8 +7966,6 @@ private def certifiedBlock27 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (11,1026,1036,1124)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock27 :
     ∀ j : Fin certifiedBlock27.length,
       rowValid (865+j.val) (certifiedBlock27.get j) := by
@@ -8628,7 +7980,6 @@ private theorem block27 (m : ℕ) (hl : 865 ≤ m) (hr : m ≤ 896) :
   have he : 865+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock28 : List (ℕ × ℤ × ℤ × ℤ) := [
   (11,1066,756,220),
@@ -8664,8 +8015,6 @@ private def certifiedBlock28 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock28 :
     ∀ j : Fin certifiedBlock28.length,
       rowValid (897+j.val) (certifiedBlock28.get j) := by
@@ -8680,7 +8029,6 @@ private theorem block28 (m : ℕ) (hl : 897 ≤ m) (hr : m ≤ 928) :
   have he : 897+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock29 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -8716,8 +8064,6 @@ private def certifiedBlock29 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (10,514,524,612)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock29 :
     ∀ j : Fin certifiedBlock29.length,
       rowValid (929+j.val) (certifiedBlock29.get j) := by
@@ -8732,7 +8078,6 @@ private theorem block29 (m : ℕ) (hl : 929 ≤ m) (hr : m ≤ 960) :
   have he : 929+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock30 : List (ℕ × ℤ × ℤ × ℤ) := [
   (10,554,244,732),
@@ -8768,8 +8113,6 @@ private def certifiedBlock30 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock30 :
     ∀ j : Fin certifiedBlock30.length,
       rowValid (961+j.val) (certifiedBlock30.get j) := by
@@ -8784,7 +8127,6 @@ private theorem block30 (m : ℕ) (hl : 961 ≤ m) (hr : m ≤ 992) :
   have he : 961+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock31 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -8820,8 +8162,6 @@ private def certifiedBlock31 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (13,2,12,100)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock31 :
     ∀ j : Fin certifiedBlock31.length,
       rowValid (993+j.val) (certifiedBlock31.get j) := by
@@ -8836,7 +8176,6 @@ private theorem block31 (m : ℕ) (hl : 993 ≤ m) (hr : m ≤ 1024) :
   have he : 993+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock32 : List (ℕ × ℤ × ℤ × ℤ) := [
   (12,42,1780,1244),
@@ -8872,8 +8211,6 @@ private def certifiedBlock32 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock32 :
     ∀ j : Fin certifiedBlock32.length,
       rowValid (1025+j.val) (certifiedBlock32.get j) := by
@@ -8888,7 +8225,6 @@ private theorem block32 (m : ℕ) (hl : 1025 ≤ m) (hr : m ≤ 1056) :
   have he : 1025+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock33 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -8924,8 +8260,6 @@ private def certifiedBlock33 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (10,514,524,612)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock33 :
     ∀ j : Fin certifiedBlock33.length,
       rowValid (1057+j.val) (certifiedBlock33.get j) := by
@@ -8940,7 +8274,6 @@ private theorem block33 (m : ℕ) (hl : 1057 ≤ m) (hr : m ≤ 1088) :
   have he : 1057+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock34 : List (ℕ × ℤ × ℤ × ℤ) := [
   (10,554,244,732),
@@ -8976,8 +8309,6 @@ private def certifiedBlock34 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock34 :
     ∀ j : Fin certifiedBlock34.length,
       rowValid (1089+j.val) (certifiedBlock34.get j) := by
@@ -8992,7 +8323,6 @@ private theorem block34 (m : ℕ) (hl : 1089 ≤ m) (hr : m ≤ 1120) :
   have he : 1089+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock35 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -9028,8 +8358,6 @@ private def certifiedBlock35 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (11,1026,1036,1124)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock35 :
     ∀ j : Fin certifiedBlock35.length,
       rowValid (1121+j.val) (certifiedBlock35.get j) := by
@@ -9044,7 +8372,6 @@ private theorem block35 (m : ℕ) (hl : 1121 ≤ m) (hr : m ≤ 1152) :
   have he : 1121+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock36 : List (ℕ × ℤ × ℤ × ℤ) := [
   (11,1066,756,220),
@@ -9080,8 +8407,6 @@ private def certifiedBlock36 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock36 :
     ∀ j : Fin certifiedBlock36.length,
       rowValid (1153+j.val) (certifiedBlock36.get j) := by
@@ -9096,7 +8421,6 @@ private theorem block36 (m : ℕ) (hl : 1153 ≤ m) (hr : m ≤ 1184) :
   have he : 1153+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock37 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -9132,8 +8456,6 @@ private def certifiedBlock37 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (10,514,524,612)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock37 :
     ∀ j : Fin certifiedBlock37.length,
       rowValid (1185+j.val) (certifiedBlock37.get j) := by
@@ -9148,7 +8470,6 @@ private theorem block37 (m : ℕ) (hl : 1185 ≤ m) (hr : m ≤ 1216) :
   have he : 1185+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock38 : List (ℕ × ℤ × ℤ × ℤ) := [
   (10,554,244,732),
@@ -9184,8 +8505,6 @@ private def certifiedBlock38 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock38 :
     ∀ j : Fin certifiedBlock38.length,
       rowValid (1217+j.val) (certifiedBlock38.get j) := by
@@ -9200,7 +8519,6 @@ private theorem block38 (m : ℕ) (hl : 1217 ≤ m) (hr : m ≤ 1248) :
   have he : 1217+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock39 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -9236,8 +8554,6 @@ private def certifiedBlock39 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (12,2050,2060,2148)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock39 :
     ∀ j : Fin certifiedBlock39.length,
       rowValid (1249+j.val) (certifiedBlock39.get j) := by
@@ -9252,7 +8568,6 @@ private theorem block39 (m : ℕ) (hl : 1249 ≤ m) (hr : m ≤ 1280) :
   have he : 1249+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock40 : List (ℕ × ℤ × ℤ × ℤ) := [
   (12,2090,3828,3292),
@@ -9288,8 +8603,6 @@ private def certifiedBlock40 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock40 :
     ∀ j : Fin certifiedBlock40.length,
       rowValid (1281+j.val) (certifiedBlock40.get j) := by
@@ -9304,7 +8617,6 @@ private theorem block40 (m : ℕ) (hl : 1281 ≤ m) (hr : m ≤ 1312) :
   have he : 1281+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock41 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -9340,8 +8652,6 @@ private def certifiedBlock41 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (10,514,524,612)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock41 :
     ∀ j : Fin certifiedBlock41.length,
       rowValid (1313+j.val) (certifiedBlock41.get j) := by
@@ -9356,7 +8666,6 @@ private theorem block41 (m : ℕ) (hl : 1313 ≤ m) (hr : m ≤ 1344) :
   have he : 1313+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock42 : List (ℕ × ℤ × ℤ × ℤ) := [
   (10,554,244,732),
@@ -9392,8 +8701,6 @@ private def certifiedBlock42 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock42 :
     ∀ j : Fin certifiedBlock42.length,
       rowValid (1345+j.val) (certifiedBlock42.get j) := by
@@ -9408,7 +8715,6 @@ private theorem block42 (m : ℕ) (hl : 1345 ≤ m) (hr : m ≤ 1376) :
   have he : 1345+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock43 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -9444,8 +8750,6 @@ private def certifiedBlock43 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (11,1026,1036,1124)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock43 :
     ∀ j : Fin certifiedBlock43.length,
       rowValid (1377+j.val) (certifiedBlock43.get j) := by
@@ -9460,7 +8764,6 @@ private theorem block43 (m : ℕ) (hl : 1377 ≤ m) (hr : m ≤ 1408) :
   have he : 1377+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock44 : List (ℕ × ℤ × ℤ × ℤ) := [
   (11,1066,756,220),
@@ -9496,8 +8799,6 @@ private def certifiedBlock44 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock44 :
     ∀ j : Fin certifiedBlock44.length,
       rowValid (1409+j.val) (certifiedBlock44.get j) := by
@@ -9512,7 +8813,6 @@ private theorem block44 (m : ℕ) (hl : 1409 ≤ m) (hr : m ≤ 1440) :
   have he : 1409+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock45 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -9548,8 +8848,6 @@ private def certifiedBlock45 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (10,514,524,612)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock45 :
     ∀ j : Fin certifiedBlock45.length,
       rowValid (1441+j.val) (certifiedBlock45.get j) := by
@@ -9564,7 +8862,6 @@ private theorem block45 (m : ℕ) (hl : 1441 ≤ m) (hr : m ≤ 1472) :
   have he : 1441+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock46 : List (ℕ × ℤ × ℤ × ℤ) := [
   (10,554,244,732),
@@ -9600,8 +8897,6 @@ private def certifiedBlock46 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock46 :
     ∀ j : Fin certifiedBlock46.length,
       rowValid (1473+j.val) (certifiedBlock46.get j) := by
@@ -9616,7 +8911,6 @@ private theorem block46 (m : ℕ) (hl : 1473 ≤ m) (hr : m ≤ 1504) :
   have he : 1473+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock47 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -9652,8 +8946,6 @@ private def certifiedBlock47 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (13,4098,4108,4196)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock47 :
     ∀ j : Fin certifiedBlock47.length,
       rowValid (1505+j.val) (certifiedBlock47.get j) := by
@@ -9668,7 +8960,6 @@ private theorem block47 (m : ℕ) (hl : 1505 ≤ m) (hr : m ≤ 1536) :
   have he : 1505+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock48 : List (ℕ × ℤ × ℤ × ℤ) := [
   (12,42,1780,1244),
@@ -9704,8 +8995,6 @@ private def certifiedBlock48 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock48 :
     ∀ j : Fin certifiedBlock48.length,
       rowValid (1537+j.val) (certifiedBlock48.get j) := by
@@ -9720,7 +9009,6 @@ private theorem block48 (m : ℕ) (hl : 1537 ≤ m) (hr : m ≤ 1568) :
   have he : 1537+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock49 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -9756,8 +9044,6 @@ private def certifiedBlock49 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (10,514,524,612)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock49 :
     ∀ j : Fin certifiedBlock49.length,
       rowValid (1569+j.val) (certifiedBlock49.get j) := by
@@ -9772,7 +9058,6 @@ private theorem block49 (m : ℕ) (hl : 1569 ≤ m) (hr : m ≤ 1600) :
   have he : 1569+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock50 : List (ℕ × ℤ × ℤ × ℤ) := [
   (10,554,244,732),
@@ -9808,8 +9093,6 @@ private def certifiedBlock50 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock50 :
     ∀ j : Fin certifiedBlock50.length,
       rowValid (1601+j.val) (certifiedBlock50.get j) := by
@@ -9824,7 +9107,6 @@ private theorem block50 (m : ℕ) (hl : 1601 ≤ m) (hr : m ≤ 1632) :
   have he : 1601+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock51 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -9860,8 +9142,6 @@ private def certifiedBlock51 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (11,1026,1036,1124)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock51 :
     ∀ j : Fin certifiedBlock51.length,
       rowValid (1633+j.val) (certifiedBlock51.get j) := by
@@ -9876,7 +9156,6 @@ private theorem block51 (m : ℕ) (hl : 1633 ≤ m) (hr : m ≤ 1664) :
   have he : 1633+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock52 : List (ℕ × ℤ × ℤ × ℤ) := [
   (11,1066,756,220),
@@ -9912,8 +9191,6 @@ private def certifiedBlock52 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock52 :
     ∀ j : Fin certifiedBlock52.length,
       rowValid (1665+j.val) (certifiedBlock52.get j) := by
@@ -9928,7 +9205,6 @@ private theorem block52 (m : ℕ) (hl : 1665 ≤ m) (hr : m ≤ 1696) :
   have he : 1665+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock53 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -9964,8 +9240,6 @@ private def certifiedBlock53 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (10,514,524,612)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock53 :
     ∀ j : Fin certifiedBlock53.length,
       rowValid (1697+j.val) (certifiedBlock53.get j) := by
@@ -9980,7 +9254,6 @@ private theorem block53 (m : ℕ) (hl : 1697 ≤ m) (hr : m ≤ 1728) :
   have he : 1697+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock54 : List (ℕ × ℤ × ℤ × ℤ) := [
   (10,554,244,732),
@@ -10016,8 +9289,6 @@ private def certifiedBlock54 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock54 :
     ∀ j : Fin certifiedBlock54.length,
       rowValid (1729+j.val) (certifiedBlock54.get j) := by
@@ -10032,7 +9303,6 @@ private theorem block54 (m : ℕ) (hl : 1729 ≤ m) (hr : m ≤ 1760) :
   have he : 1729+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock55 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -10068,8 +9338,6 @@ private def certifiedBlock55 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (12,2050,2060,2148)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock55 :
     ∀ j : Fin certifiedBlock55.length,
       rowValid (1761+j.val) (certifiedBlock55.get j) := by
@@ -10084,7 +9352,6 @@ private theorem block55 (m : ℕ) (hl : 1761 ≤ m) (hr : m ≤ 1792) :
   have he : 1761+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock56 : List (ℕ × ℤ × ℤ × ℤ) := [
   (12,2090,3828,3292),
@@ -10120,8 +9387,6 @@ private def certifiedBlock56 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock56 :
     ∀ j : Fin certifiedBlock56.length,
       rowValid (1793+j.val) (certifiedBlock56.get j) := by
@@ -10136,7 +9401,6 @@ private theorem block56 (m : ℕ) (hl : 1793 ≤ m) (hr : m ≤ 1824) :
   have he : 1793+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock57 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -10172,8 +9436,6 @@ private def certifiedBlock57 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (10,514,524,612)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock57 :
     ∀ j : Fin certifiedBlock57.length,
       rowValid (1825+j.val) (certifiedBlock57.get j) := by
@@ -10188,7 +9450,6 @@ private theorem block57 (m : ℕ) (hl : 1825 ≤ m) (hr : m ≤ 1856) :
   have he : 1825+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock58 : List (ℕ × ℤ × ℤ × ℤ) := [
   (10,554,244,732),
@@ -10224,8 +9485,6 @@ private def certifiedBlock58 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock58 :
     ∀ j : Fin certifiedBlock58.length,
       rowValid (1857+j.val) (certifiedBlock58.get j) := by
@@ -10240,7 +9499,6 @@ private theorem block58 (m : ℕ) (hl : 1857 ≤ m) (hr : m ≤ 1888) :
   have he : 1857+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock59 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -10276,8 +9534,6 @@ private def certifiedBlock59 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (11,1026,1036,1124)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock59 :
     ∀ j : Fin certifiedBlock59.length,
       rowValid (1889+j.val) (certifiedBlock59.get j) := by
@@ -10292,7 +9548,6 @@ private theorem block59 (m : ℕ) (hl : 1889 ≤ m) (hr : m ≤ 1920) :
   have he : 1889+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock60 : List (ℕ × ℤ × ℤ × ℤ) := [
   (11,1066,756,220),
@@ -10328,8 +9583,6 @@ private def certifiedBlock60 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock60 :
     ∀ j : Fin certifiedBlock60.length,
       rowValid (1921+j.val) (certifiedBlock60.get j) := by
@@ -10344,7 +9597,6 @@ private theorem block60 (m : ℕ) (hl : 1921 ≤ m) (hr : m ≤ 1952) :
   have he : 1921+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock61 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -10380,8 +9632,6 @@ private def certifiedBlock61 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (10,514,524,612)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock61 :
     ∀ j : Fin certifiedBlock61.length,
       rowValid (1953+j.val) (certifiedBlock61.get j) := by
@@ -10396,7 +9646,6 @@ private theorem block61 (m : ℕ) (hl : 1953 ≤ m) (hr : m ≤ 1984) :
   have he : 1953+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock62 : List (ℕ × ℤ × ℤ × ℤ) := [
   (10,554,244,732),
@@ -10432,8 +9681,6 @@ private def certifiedBlock62 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock62 :
     ∀ j : Fin certifiedBlock62.length,
       rowValid (1985+j.val) (certifiedBlock62.get j) := by
@@ -10448,7 +9695,6 @@ private theorem block62 (m : ℕ) (hl : 1985 ≤ m) (hr : m ≤ 2016) :
   have he : 1985+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock63 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -10484,8 +9730,6 @@ private def certifiedBlock63 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (13,2,12,100)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock63 :
     ∀ j : Fin certifiedBlock63.length,
       rowValid (2017+j.val) (certifiedBlock63.get j) := by
@@ -10500,7 +9744,6 @@ private theorem block63 (m : ℕ) (hl : 2017 ≤ m) (hr : m ≤ 2048) :
   have he : 2017+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock64 : List (ℕ × ℤ × ℤ × ℤ) := [
   (12,42,1780,1244),
@@ -10536,8 +9779,6 @@ private def certifiedBlock64 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock64 :
     ∀ j : Fin certifiedBlock64.length,
       rowValid (2049+j.val) (certifiedBlock64.get j) := by
@@ -10552,7 +9793,6 @@ private theorem block64 (m : ℕ) (hl : 2049 ≤ m) (hr : m ≤ 2080) :
   have he : 2049+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock65 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -10588,8 +9828,6 @@ private def certifiedBlock65 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (10,514,524,612)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock65 :
     ∀ j : Fin certifiedBlock65.length,
       rowValid (2081+j.val) (certifiedBlock65.get j) := by
@@ -10604,7 +9842,6 @@ private theorem block65 (m : ℕ) (hl : 2081 ≤ m) (hr : m ≤ 2112) :
   have he : 2081+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock66 : List (ℕ × ℤ × ℤ × ℤ) := [
   (10,554,244,732),
@@ -10640,8 +9877,6 @@ private def certifiedBlock66 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock66 :
     ∀ j : Fin certifiedBlock66.length,
       rowValid (2113+j.val) (certifiedBlock66.get j) := by
@@ -10656,7 +9891,6 @@ private theorem block66 (m : ℕ) (hl : 2113 ≤ m) (hr : m ≤ 2144) :
   have he : 2113+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock67 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -10692,8 +9926,6 @@ private def certifiedBlock67 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (11,1026,1036,1124)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock67 :
     ∀ j : Fin certifiedBlock67.length,
       rowValid (2145+j.val) (certifiedBlock67.get j) := by
@@ -10708,7 +9940,6 @@ private theorem block67 (m : ℕ) (hl : 2145 ≤ m) (hr : m ≤ 2176) :
   have he : 2145+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock68 : List (ℕ × ℤ × ℤ × ℤ) := [
   (11,1066,756,220),
@@ -10744,8 +9975,6 @@ private def certifiedBlock68 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock68 :
     ∀ j : Fin certifiedBlock68.length,
       rowValid (2177+j.val) (certifiedBlock68.get j) := by
@@ -10760,7 +9989,6 @@ private theorem block68 (m : ℕ) (hl : 2177 ≤ m) (hr : m ≤ 2208) :
   have he : 2177+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock69 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -10796,8 +10024,6 @@ private def certifiedBlock69 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (10,514,524,612)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock69 :
     ∀ j : Fin certifiedBlock69.length,
       rowValid (2209+j.val) (certifiedBlock69.get j) := by
@@ -10812,7 +10038,6 @@ private theorem block69 (m : ℕ) (hl : 2209 ≤ m) (hr : m ≤ 2240) :
   have he : 2209+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock70 : List (ℕ × ℤ × ℤ × ℤ) := [
   (10,554,244,732),
@@ -10848,8 +10073,6 @@ private def certifiedBlock70 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock70 :
     ∀ j : Fin certifiedBlock70.length,
       rowValid (2241+j.val) (certifiedBlock70.get j) := by
@@ -10864,7 +10087,6 @@ private theorem block70 (m : ℕ) (hl : 2241 ≤ m) (hr : m ≤ 2272) :
   have he : 2241+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock71 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -10900,8 +10122,6 @@ private def certifiedBlock71 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (12,2050,2060,2148)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock71 :
     ∀ j : Fin certifiedBlock71.length,
       rowValid (2273+j.val) (certifiedBlock71.get j) := by
@@ -10916,7 +10136,6 @@ private theorem block71 (m : ℕ) (hl : 2273 ≤ m) (hr : m ≤ 2304) :
   have he : 2273+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock72 : List (ℕ × ℤ × ℤ × ℤ) := [
   (12,2090,3828,3292),
@@ -10952,8 +10171,6 @@ private def certifiedBlock72 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock72 :
     ∀ j : Fin certifiedBlock72.length,
       rowValid (2305+j.val) (certifiedBlock72.get j) := by
@@ -10968,7 +10185,6 @@ private theorem block72 (m : ℕ) (hl : 2305 ≤ m) (hr : m ≤ 2336) :
   have he : 2305+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock73 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -11004,8 +10220,6 @@ private def certifiedBlock73 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (10,514,524,612)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock73 :
     ∀ j : Fin certifiedBlock73.length,
       rowValid (2337+j.val) (certifiedBlock73.get j) := by
@@ -11020,7 +10234,6 @@ private theorem block73 (m : ℕ) (hl : 2337 ≤ m) (hr : m ≤ 2368) :
   have he : 2337+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock74 : List (ℕ × ℤ × ℤ × ℤ) := [
   (10,554,244,732),
@@ -11056,8 +10269,6 @@ private def certifiedBlock74 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock74 :
     ∀ j : Fin certifiedBlock74.length,
       rowValid (2369+j.val) (certifiedBlock74.get j) := by
@@ -11072,7 +10283,6 @@ private theorem block74 (m : ℕ) (hl : 2369 ≤ m) (hr : m ≤ 2400) :
   have he : 2369+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock75 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -11108,8 +10318,6 @@ private def certifiedBlock75 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (11,1026,1036,1124)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock75 :
     ∀ j : Fin certifiedBlock75.length,
       rowValid (2401+j.val) (certifiedBlock75.get j) := by
@@ -11124,7 +10332,6 @@ private theorem block75 (m : ℕ) (hl : 2401 ≤ m) (hr : m ≤ 2432) :
   have he : 2401+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock76 : List (ℕ × ℤ × ℤ × ℤ) := [
   (11,1066,756,220),
@@ -11160,8 +10367,6 @@ private def certifiedBlock76 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock76 :
     ∀ j : Fin certifiedBlock76.length,
       rowValid (2433+j.val) (certifiedBlock76.get j) := by
@@ -11176,7 +10381,6 @@ private theorem block76 (m : ℕ) (hl : 2433 ≤ m) (hr : m ≤ 2464) :
   have he : 2433+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock77 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -11212,8 +10416,6 @@ private def certifiedBlock77 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (10,514,524,612)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock77 :
     ∀ j : Fin certifiedBlock77.length,
       rowValid (2465+j.val) (certifiedBlock77.get j) := by
@@ -11228,7 +10430,6 @@ private theorem block77 (m : ℕ) (hl : 2465 ≤ m) (hr : m ≤ 2496) :
   have he : 2465+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock78 : List (ℕ × ℤ × ℤ × ℤ) := [
   (10,554,244,732),
@@ -11264,8 +10465,6 @@ private def certifiedBlock78 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock78 :
     ∀ j : Fin certifiedBlock78.length,
       rowValid (2497+j.val) (certifiedBlock78.get j) := by
@@ -11280,7 +10479,6 @@ private theorem block78 (m : ℕ) (hl : 2497 ≤ m) (hr : m ≤ 2528) :
   have he : 2497+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock79 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -11316,8 +10514,6 @@ private def certifiedBlock79 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (13,4098,4108,4196)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock79 :
     ∀ j : Fin certifiedBlock79.length,
       rowValid (2529+j.val) (certifiedBlock79.get j) := by
@@ -11332,7 +10528,6 @@ private theorem block79 (m : ℕ) (hl : 2529 ≤ m) (hr : m ≤ 2560) :
   have he : 2529+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock80 : List (ℕ × ℤ × ℤ × ℤ) := [
   (12,42,1780,1244),
@@ -11368,8 +10563,6 @@ private def certifiedBlock80 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock80 :
     ∀ j : Fin certifiedBlock80.length,
       rowValid (2561+j.val) (certifiedBlock80.get j) := by
@@ -11384,7 +10577,6 @@ private theorem block80 (m : ℕ) (hl : 2561 ≤ m) (hr : m ≤ 2592) :
   have he : 2561+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock81 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -11420,8 +10612,6 @@ private def certifiedBlock81 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (10,514,524,612)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock81 :
     ∀ j : Fin certifiedBlock81.length,
       rowValid (2593+j.val) (certifiedBlock81.get j) := by
@@ -11436,7 +10626,6 @@ private theorem block81 (m : ℕ) (hl : 2593 ≤ m) (hr : m ≤ 2624) :
   have he : 2593+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock82 : List (ℕ × ℤ × ℤ × ℤ) := [
   (10,554,244,732),
@@ -11472,8 +10661,6 @@ private def certifiedBlock82 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock82 :
     ∀ j : Fin certifiedBlock82.length,
       rowValid (2625+j.val) (certifiedBlock82.get j) := by
@@ -11488,7 +10675,6 @@ private theorem block82 (m : ℕ) (hl : 2625 ≤ m) (hr : m ≤ 2656) :
   have he : 2625+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock83 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -11524,8 +10710,6 @@ private def certifiedBlock83 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (11,1026,1036,1124)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock83 :
     ∀ j : Fin certifiedBlock83.length,
       rowValid (2657+j.val) (certifiedBlock83.get j) := by
@@ -11540,7 +10724,6 @@ private theorem block83 (m : ℕ) (hl : 2657 ≤ m) (hr : m ≤ 2688) :
   have he : 2657+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock84 : List (ℕ × ℤ × ℤ × ℤ) := [
   (11,1066,756,220),
@@ -11576,8 +10759,6 @@ private def certifiedBlock84 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock84 :
     ∀ j : Fin certifiedBlock84.length,
       rowValid (2689+j.val) (certifiedBlock84.get j) := by
@@ -11592,7 +10773,6 @@ private theorem block84 (m : ℕ) (hl : 2689 ≤ m) (hr : m ≤ 2720) :
   have he : 2689+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock85 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -11628,8 +10808,6 @@ private def certifiedBlock85 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (10,514,524,612)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock85 :
     ∀ j : Fin certifiedBlock85.length,
       rowValid (2721+j.val) (certifiedBlock85.get j) := by
@@ -11644,7 +10822,6 @@ private theorem block85 (m : ℕ) (hl : 2721 ≤ m) (hr : m ≤ 2752) :
   have he : 2721+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock86 : List (ℕ × ℤ × ℤ × ℤ) := [
   (10,554,244,732),
@@ -11680,8 +10857,6 @@ private def certifiedBlock86 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock86 :
     ∀ j : Fin certifiedBlock86.length,
       rowValid (2753+j.val) (certifiedBlock86.get j) := by
@@ -11696,7 +10871,6 @@ private theorem block86 (m : ℕ) (hl : 2753 ≤ m) (hr : m ≤ 2784) :
   have he : 2753+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock87 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -11732,8 +10906,6 @@ private def certifiedBlock87 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (12,2050,2060,2148)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock87 :
     ∀ j : Fin certifiedBlock87.length,
       rowValid (2785+j.val) (certifiedBlock87.get j) := by
@@ -11748,7 +10920,6 @@ private theorem block87 (m : ℕ) (hl : 2785 ≤ m) (hr : m ≤ 2816) :
   have he : 2785+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock88 : List (ℕ × ℤ × ℤ × ℤ) := [
   (12,2090,3828,3292),
@@ -11784,8 +10955,6 @@ private def certifiedBlock88 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock88 :
     ∀ j : Fin certifiedBlock88.length,
       rowValid (2817+j.val) (certifiedBlock88.get j) := by
@@ -11800,7 +10969,6 @@ private theorem block88 (m : ℕ) (hl : 2817 ≤ m) (hr : m ≤ 2848) :
   have he : 2817+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock89 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -11836,8 +11004,6 @@ private def certifiedBlock89 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (10,514,524,612)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock89 :
     ∀ j : Fin certifiedBlock89.length,
       rowValid (2849+j.val) (certifiedBlock89.get j) := by
@@ -11852,7 +11018,6 @@ private theorem block89 (m : ℕ) (hl : 2849 ≤ m) (hr : m ≤ 2880) :
   have he : 2849+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock90 : List (ℕ × ℤ × ℤ × ℤ) := [
   (10,554,244,732),
@@ -11888,8 +11053,6 @@ private def certifiedBlock90 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock90 :
     ∀ j : Fin certifiedBlock90.length,
       rowValid (2881+j.val) (certifiedBlock90.get j) := by
@@ -11904,7 +11067,6 @@ private theorem block90 (m : ℕ) (hl : 2881 ≤ m) (hr : m ≤ 2912) :
   have he : 2881+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock91 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -11940,8 +11102,6 @@ private def certifiedBlock91 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (11,1026,1036,1124)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock91 :
     ∀ j : Fin certifiedBlock91.length,
       rowValid (2913+j.val) (certifiedBlock91.get j) := by
@@ -11956,7 +11116,6 @@ private theorem block91 (m : ℕ) (hl : 2913 ≤ m) (hr : m ≤ 2944) :
   have he : 2913+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock92 : List (ℕ × ℤ × ℤ × ℤ) := [
   (11,1066,756,220),
@@ -11992,8 +11151,6 @@ private def certifiedBlock92 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock92 :
     ∀ j : Fin certifiedBlock92.length,
       rowValid (2945+j.val) (certifiedBlock92.get j) := by
@@ -12008,7 +11165,6 @@ private theorem block92 (m : ℕ) (hl : 2945 ≤ m) (hr : m ≤ 2976) :
   have he : 2945+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock93 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -12044,8 +11200,6 @@ private def certifiedBlock93 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (10,514,524,612)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock93 :
     ∀ j : Fin certifiedBlock93.length,
       rowValid (2977+j.val) (certifiedBlock93.get j) := by
@@ -12060,7 +11214,6 @@ private theorem block93 (m : ℕ) (hl : 2977 ≤ m) (hr : m ≤ 3008) :
   have he : 2977+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock94 : List (ℕ × ℤ × ℤ × ℤ) := [
   (10,554,244,732),
@@ -12096,8 +11249,6 @@ private def certifiedBlock94 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock94 :
     ∀ j : Fin certifiedBlock94.length,
       rowValid (3009+j.val) (certifiedBlock94.get j) := by
@@ -12112,7 +11263,6 @@ private theorem block94 (m : ℕ) (hl : 3009 ≤ m) (hr : m ≤ 3040) :
   have he : 3009+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock95 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -12148,8 +11298,6 @@ private def certifiedBlock95 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (13,2,12,100)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock95 :
     ∀ j : Fin certifiedBlock95.length,
       rowValid (3041+j.val) (certifiedBlock95.get j) := by
@@ -12164,7 +11312,6 @@ private theorem block95 (m : ℕ) (hl : 3041 ≤ m) (hr : m ≤ 3072) :
   have he : 3041+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock96 : List (ℕ × ℤ × ℤ × ℤ) := [
   (12,42,1780,1244),
@@ -12200,8 +11347,6 @@ private def certifiedBlock96 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock96 :
     ∀ j : Fin certifiedBlock96.length,
       rowValid (3073+j.val) (certifiedBlock96.get j) := by
@@ -12216,7 +11361,6 @@ private theorem block96 (m : ℕ) (hl : 3073 ≤ m) (hr : m ≤ 3104) :
   have he : 3073+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock97 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -12252,8 +11396,6 @@ private def certifiedBlock97 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (10,514,524,612)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock97 :
     ∀ j : Fin certifiedBlock97.length,
       rowValid (3105+j.val) (certifiedBlock97.get j) := by
@@ -12268,7 +11410,6 @@ private theorem block97 (m : ℕ) (hl : 3105 ≤ m) (hr : m ≤ 3136) :
   have he : 3105+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock98 : List (ℕ × ℤ × ℤ × ℤ) := [
   (10,554,244,732),
@@ -12304,8 +11445,6 @@ private def certifiedBlock98 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock98 :
     ∀ j : Fin certifiedBlock98.length,
       rowValid (3137+j.val) (certifiedBlock98.get j) := by
@@ -12320,7 +11459,6 @@ private theorem block98 (m : ℕ) (hl : 3137 ≤ m) (hr : m ≤ 3168) :
   have he : 3137+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock99 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -12356,8 +11494,6 @@ private def certifiedBlock99 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (11,1026,1036,1124)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock99 :
     ∀ j : Fin certifiedBlock99.length,
       rowValid (3169+j.val) (certifiedBlock99.get j) := by
@@ -12372,7 +11508,6 @@ private theorem block99 (m : ℕ) (hl : 3169 ≤ m) (hr : m ≤ 3200) :
   have he : 3169+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock100 : List (ℕ × ℤ × ℤ × ℤ) := [
   (11,1066,756,220),
@@ -12408,8 +11543,6 @@ private def certifiedBlock100 : List (ℕ × ℤ × ℤ × ℤ) := [
   (8,122,36,12),
   (9,258,268,356)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock100 :
     ∀ j : Fin certifiedBlock100.length,
       rowValid (3201+j.val) (certifiedBlock100.get j) := by
@@ -12424,7 +11557,6 @@ private theorem block100 (m : ℕ) (hl : 3201 ≤ m) (hr : m ≤ 3232) :
   have he : 3201+j.val=m := by dsimp [j]; omega
   rw [he] at h
   exact ⟨_,h⟩
-
 
 private def certifiedBlock101 : List (ℕ × ℤ × ℤ × ℤ) := [
   (9,298,500,476),
@@ -12459,8 +11591,6 @@ private def certifiedBlock101 : List (ℕ × ℤ × ℤ × ℤ) := [
   (12,2066,1532,2068),
   (8,122,36,12)]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem checkBlock101 :
     ∀ j : Fin certifiedBlock101.length,
       rowValid (3233+j.val) (certifiedBlock101.get j) := by
@@ -12476,9 +11606,6 @@ private theorem block101 (m : ℕ) (hl : 3233 ≤ m) (hr : m ≤ 3263) :
   rw [he] at h
   exact ⟨_,h⟩
 
-
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 20000000 in
 private theorem allRows (m : ℕ) (hl : 1 ≤ m) (hr : m ≤ 3263) :
     ∃ p, rowValid m p := by
   by_cases h0 : m ≤ 32

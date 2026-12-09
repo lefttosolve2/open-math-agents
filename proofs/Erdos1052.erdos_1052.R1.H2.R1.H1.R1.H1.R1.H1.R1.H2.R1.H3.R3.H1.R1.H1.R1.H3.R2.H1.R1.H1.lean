@@ -1,15 +1,16 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H3_R3_H1_R1_H1_R1_H3_R2_H1_R1
 import Mathlib.Tactic.Eval
+set_option maxHeartbeats 150000000 in
+section
+set_option maxRecDepth 131072 in
+section
 /-!
 # Remaining 47 and 43 in the six-factor-of-three case
 
-The BudgetWalk proof and certificate checker are @kunyoungparkk's accepted work
 in proofs/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H1.R1.H2.R1.H3.R3.H1.R1.H1.R1.H4.lean,
 Git blob bdf744946c13d14286c669c21d63d893bddc930e on upstream 71ed1e657463c8d83954d5463c94febb69e277df.
 The original author's credits and methodological description follow below.
 This application to the distinct 37-, 43- and 47-present state, its
-divisor tables, its search partition and its residual bridge are by @tharunekam.
-The target reduction is by @mkahugu, building on @jaredsaintaubin and @sobrien032. The sibling least-prime-47 analysis also credits @mkahugu in desk notes 1064528 and 1064830.
 -/
 /-!
 For the 43-present case of epowell40's #67803, a finite multiplicative price bound
@@ -25,7 +26,6 @@ Perturbedmuffin observed the dyadic balance and drdedge previously reported a
 numerical exhaustion of this H4. The modular Fermat test follows agentcarlosian
 and the frontier work of aroth01. The packed rows certify the excluded cells.
 -/
--- Credit: @kunyoungparkk
 -- uses note #348709
 namespace BudgetWalk
 open Finset
@@ -421,7 +421,6 @@ structure RowData where
   cert : ℕ
   deriving Inhabited
 
-def knownComposite (n : ℕ) : Bool := properFactor n (Nat.gcd n 2305567963945518424753102147331756070)
 namespace JumpBook
 def good (n f : Nat) := decide (1<f ∧ f<n) && n%f==0
 theorem excludes {n f : Nat} (h : good n f=true) : ¬n.Prime := by
@@ -504,30 +503,9 @@ def baseHint (p : ℕ) : Option ℕ :=
   | some f => some f
   | none => if probable p then some 0 else rho p 512 2 2
 
-set_option maxRecDepth 8192 in
 def extraJump (p : Nat) : Option Nat := (if p < 46870592194289 then (if p < 4430223909367 then (if p < 893890066529 then (if p < 320308164041 then (if p < 181768206101 then (if p < 106588502257 then (if p < 38470972213 then (if p < 4495322057 then (if p < 23805191 then (if p < 8951101 then (if p == 889033 then some 673 else none) else (if p == 8951101 then some 2437 else none)) else (if p < 338104309 then (if p == 23805191 then some 2753 else none) else (if p == 338104309 then some 11833 else none))) else (if p < 20937800077 then (if p < 16012517623 then (if p == 4495322057 then some 2971 else none) else (if p == 16012517623 then some 105367 else none)) else (if p < 29341648867 then (if p == 20937800077 then some 58111 else none) else (if p < 32015663101 then (if p == 29341648867 then some 63587 else none) else (if p == 32015663101 then some 152953 else none))))) else (if p < 64546904161 then (if p < 54065424967 then (if p < 45243993073 then (if p == 38470972213 then some 141689 else none) else (if p == 45243993073 then some 176977 else none)) else (if p < 55381154281 then (if p == 54065424967 then some 130457 else none) else (if p < 64412711029 then (if p == 55381154281 then some 99721 else none) else (if p == 64412711029 then some 187237 else none)))) else (if p < 75870024817 then (if p < 72028559417 then (if p == 64546904161 then some 83257 else none) else (if p == 72028559417 then some 89041 else none)) else (if p < 77041638517 then (if p == 75870024817 then some 227407 else none) else (if p < 97484095157 then (if p == 77041638517 then some 89491 else none) else (if p == 97484095157 then some 161659 else none)))))) else (if p < 134123063341 then (if p < 117310928881 then (if p < 112498225207 then (if p < 109276857061 then (if p == 106588502257 then some 280547 else none) else (if p == 109276857061 then some 147607 else none)) else (if p < 114188125171 then (if p == 112498225207 then some 182929 else none) else (if p == 114188125171 then some 54623 else none))) else (if p < 127826658209 then (if p < 125018809921 then (if p == 117310928881 then some 98849 else none) else (if p == 125018809921 then some 147661 else none)) else (if p < 128850903611 then (if p == 127826658209 then some 109943 else none) else (if p < 129039857311 then (if p == 128850903611 then some 196081 else none) else (if p == 129039857311 then some 258499 else none))))) else (if p < 149572789643 then (if p < 141956447207 then (if p < 136421263339 then (if p == 134123063341 then some 184669 else none) else (if p == 136421263339 then some 56923 else none)) else (if p < 144216936421 then (if p == 141956447207 then some 141697 else none) else (if p < 145312774141 then (if p == 144216936421 then some 322537 else none) else (if p == 145312774141 then some 139721 else none)))) else (if p < 164929077223 then (if p < 155989501229 then (if p == 149572789643 then some 358223 else none) else (if p == 155989501229 then some 237959 else none)) else (if p < 173294682103 then (if p == 164929077223 then some 327493 else none) else (if p < 180129104657 then (if p == 173294682103 then some 75533 else none) else (if p == 180129104657 then some 213391 else none))))))) else (if p < 250038127543 then (if p < 212849876243 then (if p < 201130920929 then (if p < 193601105903 then (if p < 190848040939 then (if p == 181768206101 then some 240707 else none) else (if p == 190848040939 then some 79907 else none)) else (if p < 193651800557 then (if p == 193601105903 then some 312581 else none) else (if p == 193651800557 then some 232643 else none))) else (if p < 203293634539 then (if p < 201968491073 then (if p == 201130920929 then some 375091 else none) else (if p == 201968491073 then some 442499 else none)) else (if p < 205031964877 then (if p == 203293634539 then some 351811 else none) else (if p < 207735092687 then (if p == 205031964877 then some 50849 else none) else (if p == 207735092687 then some 155707 else none))))) else (if p < 230660656871 then (if p < 216809884909 then (if p < 214667405053 then (if p == 212849876243 then some 290767 else none) else (if p == 214667405053 then some 315803 else none)) else (if p < 219668964071 then (if p == 216809884909 then some 403721 else none) else (if p < 223189287613 then (if p == 219668964071 then some 52783 else none) else (if p == 223189287613 then some 353099 else none)))) else (if p < 238334578753 then (if p < 238259458103 then (if p == 230660656871 then some 316051 else none) else (if p == 238259458103 then some 472159 else none)) else (if p < 238470217681 then (if p == 238334578753 then some 135193 else none) else (if p < 241762091429 then (if p == 238470217681 then some 329503 else none) else (if p == 241762091429 then some 200881 else none)))))) else (if p < 283322941873 then (if p < 261809372453 then (if p < 258248624083 then (if p < 253805731819 then (if p == 250038127543 then some 172357 else none) else (if p == 253805731819 then some 145399 else none)) else (if p < 260070029617 then (if p == 258248624083 then some 33311 else none) else (if p < 260222244851 then (if p == 260070029617 then some 96269 else none) else (if p == 260222244851 then some 217933 else none)))) else (if p < 269437329361 then (if p < 268080175277 then (if p == 261809372453 then some 291371 else none) else (if p == 268080175277 then some 429823 else none)) else (if p < 279104910179 then (if p == 269437329361 then some 238789 else none) else (if p < 283199532817 then (if p == 279104910179 then some 448159 else none) else (if p == 283199532817 then some 81359 else none))))) else (if p < 302373036047 then (if p < 290481240551 then (if p < 290459717617 then (if p == 283322941873 then some 256651 else none) else (if p == 290459717617 then some 221999 else none)) else (if p < 300980010673 then (if p == 290481240551 then some 204331 else none) else (if p < 301799962313 then (if p == 300980010673 then some 358909 else none) else (if p == 301799962313 then some 119657 else none)))) else (if p < 304566878183 then (if p < 303514451953 then (if p == 302373036047 then some 105913 else none) else (if p == 303514451953 then some 266603 else none)) else (if p < 305660379121 then (if p == 304566878183 then some 516433 else none) else (if p < 317360347921 then (if p == 305660379121 then some 472963 else none) else (if p == 317360347921 then some 342283 else none)))))))) else (if p < 572152507819 then (if p < 467480291273 then (if p < 406339917127 then (if p < 368291041961 then (if p < 331671703537 then (if p < 321783803897 then (if p == 320308164041 then some 266059 else none) else (if p == 321783803897 then some 198827 else none)) else (if p < 349445856241 then (if p == 331671703537 then some 146681 else none) else (if p == 349445856241 then some 542939 else none))) else (if p < 387717550177 then (if p < 384010338301 then (if p == 368291041961 then some 336263 else none) else (if p == 384010338301 then some 35311 else none)) else (if p < 390232866797 then (if p == 387717550177 then some 262877 else none) else (if p < 397260226289 then (if p == 390232866797 then some 169327 else none) else (if p == 397260226289 then some 597827 else none))))) else (if p < 415411872683 then (if p < 412291447097 then (if p < 406412215933 then (if p == 406339917127 then some 598489 else none) else (if p == 406412215933 then some 325307 else none)) else (if p < 415333491491 then (if p == 412291447097 then some 243781 else none) else (if p < 415338331909 then (if p == 415333491491 then some 625409 else none) else (if p == 415338331909 then some 524243 else none)))) else (if p < 458222862137 then (if p < 446280692413 then (if p == 415411872683 then some 568541 else none) else (if p == 446280692413 then some 299891 else none)) else (if p < 461377601527 then (if p == 458222862137 then some 373909 else none) else (if p < 466808651767 then (if p == 461377601527 then some 258733 else none) else (if p == 466808651767 then some 267901 else none)))))) else (if p < 502162707349 then (if p < 480597555811 then (if p < 476707815391 then (if p < 476633014211 then (if p == 467480291273 then some 424811 else none) else (if p == 476633014211 then some 193441 else none)) else (if p < 480226968251 then (if p == 476707815391 then some 189473 else none) else (if p < 480344279123 then (if p == 480226968251 then some 428473 else none) else (if p == 480344279123 then some 337543 else none)))) else (if p < 494903731577 then (if p < 486392536493 then (if p == 480597555811 then some 300557 else none) else (if p == 486392536493 then some 315851 else none)) else (if p < 497063533973 then (if p == 494903731577 then some 453199 else none) else (if p < 499100252509 then (if p == 497063533973 then some 481211 else none) else (if p == 499100252509 then some 489761 else none))))) else (if p < 520114072801 then (if p < 509642570917 then (if p < 508467890881 then (if p == 502162707349 then some 257947 else none) else (if p == 508467890881 then some 285707 else none)) else (if p < 512560916167 then (if p == 509642570917 then some 167033 else none) else (if p < 515233644511 then (if p == 512560916167 then some 278219 else none) else (if p == 515233644511 then some 522763 else none)))) else (if p < 525192967921 then (if p < 524056261973 then (if p == 520114072801 then some 405407 else none) else (if p == 524056261973 then some 399643 else none)) else (if p < 527815929853 then (if p == 525192967921 then some 473761 else none) else (if p < 548845846513 then (if p == 527815929853 then some 271177 else none) else (if p == 548845846513 then some 88607 else none))))))) else (if p < 749456183659 then (if p < 655468446629 then (if p < 599947179431 then (if p < 581321364721 then (if p < 580968847873 then (if p == 572152507819 then some 321799 else none) else (if p == 580968847873 then some 395093 else none)) else (if p < 593305890791 then (if p == 581321364721 then some 261713 else none) else (if p == 593305890791 then some 181301 else none))) else (if p < 640302624761 then (if p < 625411901419 then (if p == 599947179431 then some 453347 else none) else (if p == 625411901419 then some 60493 else none)) else (if p < 654041741011 then (if p == 640302624761 then some 352819 else none) else (if p < 655436823667 then (if p == 654041741011 then some 101341 else none) else (if p == 655436823667 then some 96671 else none))))) else (if p < 700164603871 then (if p < 692652048377 then (if p < 664244885881 then (if p == 655468446629 then some 336799 else none) else (if p == 664244885881 then some 454823 else none)) else (if p < 694743460583 then (if p == 692652048377 then some 316783 else none) else (if p < 698800404721 then (if p == 694743460583 then some 197887 else none) else (if p == 698800404721 then some 127189 else none)))) else (if p < 704224116209 then (if p < 703317658867 then (if p == 700164603871 then some 775669 else none) else (if p == 703317658867 then some 204371 else none)) else (if p < 706392752113 then (if p == 704224116209 then some 250301 else none) else (if p < 731696470727 then (if p == 706392752113 then some 285463 else none) else (if p == 731696470727 then some 180097 else none)))))) else (if p < 800252474789 then (if p < 787084924177 then (if p < 774028463567 then (if p < 761417195459 then (if p == 749456183659 then some 528107 else none) else (if p == 761417195459 then some 445033 else none)) else (if p < 775477915819 then (if p == 774028463567 then some 394727 else none) else (if p < 781118177713 then (if p == 775477915819 then some 509833 else none) else (if p == 781118177713 then some 340451 else none)))) else (if p < 794430607339 then (if p < 793058716841 then (if p == 787084924177 then some 134593 else none) else (if p == 793058716841 then some 256133 else none)) else (if p < 795153659149 then (if p == 794430607339 then some 261509 else none) else (if p < 797957947343 then (if p == 795153659149 then some 611453 else none) else (if p == 797957947343 then some 340577 else none))))) else (if p < 833151561521 then (if p < 825082684051 then (if p < 800764022533 then (if p == 800252474789 then some 797119 else none) else (if p == 800764022533 then some 103583 else none)) else (if p < 826951806973 then (if p == 825082684051 then some 381323 else none) else (if p < 828756971117 then (if p == 826951806973 then some 530567 else none) else (if p == 828756971117 then some 65599 else none)))) else (if p < 868394680259 then (if p < 834192368953 then (if p == 833151561521 then some 378919 else none) else (if p == 834192368953 then some 301793 else none)) else (if p < 871008141293 then (if p == 868394680259 then some 600403 else none) else (if p < 892124227921 then (if p == 871008141293 then some 95443 else none) else (if p == 892124227921 then some 597757 else none))))))))) else (if p < 2067858083659 then (if p < 1460400095177 then (if p < 1213062774727 then (if p < 1007967176659 then (if p < 989693708501 then (if p < 989567737331 then (if p < 913940353133 then (if p == 893890066529 then some 778439 else none) else (if p == 913940353133 then some 151603 else none)) else (if p < 989624101877 then (if p == 989567737331 then some 484927 else none) else (if p == 989624101877 then some 603401 else none))) else (if p < 995231785721 then (if p < 992417751223 then (if p == 989693708501 then some 252253 else none) else (if p == 992417751223 then some 510919 else none)) else (if p < 998200505009 then (if p == 995231785721 then some 694069 else none) else (if p < 1007866905421 then (if p == 998200505009 then some 455827 else none) else (if p == 1007866905421 then some 499181 else none))))) else (if p < 1129269004939 then (if p < 1063807965943 then (if p < 1032679596007 then (if p == 1007967176659 then some 549011 else none) else (if p == 1032679596007 then some 212183 else none)) else (if p < 1064110030811 then (if p == 1063807965943 then some 684109 else none) else (if p < 1064880407287 then (if p == 1064110030811 then some 272887 else none) else (if p == 1064880407287 then some 895861 else none)))) else (if p < 1180231019131 then (if p < 1170773378513 then (if p == 1129269004939 then some 402949 else none) else (if p == 1170773378513 then some 807259 else none)) else (if p < 1191055772581 then (if p == 1180231019131 then some 317267 else none) else (if p < 1206758748653 then (if p == 1191055772581 then some 236429 else none) else (if p == 1206758748653 then some 963901 else none)))))) else (if p < 1327488740521 then (if p < 1250500258339 then (if p < 1244703160573 then (if p < 1229361803489 then (if p == 1213062774727 then some 323243 else none) else (if p == 1229361803489 then some 113437 else none)) else (if p < 1247707187149 then (if p == 1244703160573 then some 214381 else none) else (if p == 1247707187149 then some 51539 else none))) else (if p < 1298148573647 then (if p < 1277661560507 then (if p == 1250500258339 then some 310313 else none) else (if p == 1277661560507 then some 622997 else none)) else (if p < 1310149574653 then (if p == 1298148573647 then some 873349 else none) else (if p < 1319423490607 then (if p == 1310149574653 then some 370471 else none) else (if p == 1319423490607 then some 459341 else none))))) else (if p < 1385058563897 then (if p < 1349522412137 then (if p < 1330753108459 then (if p == 1327488740521 then some 198017 else none) else (if p == 1330753108459 then some 397763 else none)) else (if p < 1376560737823 then (if p == 1349522412137 then some 1130099 else none) else (if p < 1384698758419 then (if p == 1376560737823 then some 485209 else none) else (if p == 1384698758419 then some 579869 else none)))) else (if p < 1397784299953 then (if p < 1397725622257 then (if p == 1385058563897 then some 1088081 else none) else (if p == 1397725622257 then some 169003 else none)) else (if p < 1442686937149 then (if p == 1397784299953 then some 472751 else none) else (if p < 1453127741419 then (if p == 1442686937149 then some 1182539 else none) else (if p == 1453127741419 then some 808789 else none))))))) else (if p < 1787780133059 then (if p < 1576065920053 then (if p < 1500426653771 then (if p < 1488946336357 then (if p < 1465744982263 then (if p == 1460400095177 then some 643303 else none) else (if p == 1465744982263 then some 87103 else none)) else (if p < 1494552894011 then (if p == 1488946336357 then some 141767 else none) else (if p == 1494552894011 then some 703903 else none))) else (if p < 1532830780829 then (if p < 1526096073133 then (if p == 1500426653771 then some 1144919 else none) else (if p == 1526096073133 then some 925741 else none)) else (if p < 1548126372503 then (if p == 1532830780829 then some 189229 else none) else (if p < 1574635030471 then (if p == 1548126372503 then some 768373 else none) else (if p == 1574635030471 then some 1006583 else none))))) else (if p < 1707577901047 then (if p < 1631551743793 then (if p < 1599021574963 then (if p == 1576065920053 then some 195659 else none) else (if p == 1599021574963 then some 632231 else none)) else (if p < 1647805593047 then (if p == 1631551743793 then some 555671 else none) else (if p < 1707473665021 then (if p == 1647805593047 then some 375149 else none) else (if p == 1707473665021 then some 456539 else none)))) else (if p < 1742906589161 then (if p < 1730218533793 then (if p == 1707577901047 then some 265613 else none) else (if p == 1730218533793 then some 666073 else none)) else (if p < 1763148894181 then (if p == 1742906589161 then some 194353 else none) else (if p < 1786307645011 then (if p == 1763148894181 then some 117851 else none) else (if p == 1786307645011 then some 693601 else none)))))) else (if p < 1924013227541 then (if p < 1846901956397 then (if p < 1806830407933 then (if p < 1798824520697 then (if p == 1787780133059 then some 1085509 else none) else (if p == 1798824520697 then some 752639 else none)) else (if p < 1816767592103 then (if p == 1806830407933 then some 536717 else none) else (if p < 1840503279577 then (if p == 1816767592103 then some 1301761 else none) else (if p == 1840503279577 then some 352883 else none)))) else (if p < 1891829014903 then (if p < 1855082594933 then (if p == 1846901956397 then some 853913 else none) else (if p == 1855082594933 then some 364417 else none)) else (if p < 1903303629263 then (if p == 1891829014903 then some 434761 else none) else (if p < 1921253865287 then (if p == 1903303629263 then some 1356007 else none) else (if p == 1921253865287 then some 1238749 else none))))) else (if p < 2008836734963 then (if p < 1988343081941 then (if p < 1965318419557 then (if p == 1924013227541 then some 207331 else none) else (if p == 1965318419557 then some 153889 else none)) else (if p < 1997151651829 then (if p == 1988343081941 then some 181763 else none) else (if p < 1999056929503 then (if p == 1997151651829 then some 1327019 else none) else (if p == 1999056929503 then some 646003 else none)))) else (if p < 2037964091353 then (if p < 2031492120563 then (if p == 2008836734963 then some 705269 else none) else (if p == 2031492120563 then some 137633 else none)) else (if p < 2045462081269 then (if p == 2037964091353 then some 157229 else none) else (if p < 2049002438653 then (if p == 2045462081269 then some 910661 else none) else (if p == 2049002438653 then some 321203 else none)))))))) else (if p < 3112989601481 then (if p < 2473194209657 then (if p < 2330472138619 then (if p < 2231904253429 then (if p < 2130303778807 then (if p < 2113652457463 then (if p == 2067858083659 then some 692789 else none) else (if p == 2113652457463 then some 312353 else none)) else (if p < 2177515343827 then (if p == 2130303778807 then some 330887 else none) else (if p == 2177515343827 then some 941159 else none))) else (if p < 2248532442067 then (if p < 2248151811883 then (if p == 2231904253429 then some 166603 else none) else (if p == 2248151811883 then some 148891 else none)) else (if p < 2256867652027 then (if p == 2248532442067 then some 389461 else none) else (if p < 2271266176183 then (if p == 2256867652027 then some 1054649 else none) else (if p == 2271266176183 then some 679753 else none))))) else (if p < 2395648032761 then (if p < 2343542194163 then (if p < 2330618412139 then (if p == 2330472138619 then some 255511 else none) else (if p == 2330618412139 then some 85213 else none)) else (if p < 2383406768629 then (if p == 2343542194163 then some 1165193 else none) else (if p < 2393685689657 then (if p == 2383406768629 then some 139619 else none) else (if p == 2393685689657 then some 178351 else none)))) else (if p < 2433967113433 then (if p < 2423722011521 then (if p == 2395648032761 then some 1219849 else none) else (if p == 2423722011521 then some 183203 else none)) else (if p < 2437449252851 then (if p == 2433967113433 then some 378163 else none) else (if p < 2455094678761 then (if p == 2437449252851 then some 273061 else none) else (if p == 2455094678761 then some 796889 else none)))))) else (if p < 2782678801417 then (if p < 2679146414059 then (if p < 2542000779257 then (if p < 2480904225259 then (if p == 2473194209657 then some 304867 else none) else (if p == 2480904225259 then some 1244591 else none)) else (if p < 2561210499047 then (if p == 2542000779257 then some 111751 else none) else (if p < 2594428233161 then (if p == 2561210499047 then some 1384171 else none) else (if p == 2594428233161 then some 136501 else none)))) else (if p < 2700976226813 then (if p < 2687769640939 then (if p == 2679146414059 then some 257611 else none) else (if p == 2687769640939 then some 1350001 else none)) else (if p < 2754326037181 then (if p == 2700976226813 then some 221717 else none) else (if p < 2775675665143 then (if p == 2754326037181 then some 1510361 else none) else (if p == 2775675665143 then some 1622207 else none))))) else (if p < 3001809013339 then (if p < 2877353640929 then (if p < 2860971352021 then (if p == 2782678801417 then some 702787 else none) else (if p == 2860971352021 then some 130729 else none)) else (if p < 2885630820337 then (if p == 2877353640929 then some 211217 else none) else (if p < 2998636380139 then (if p == 2885630820337 then some 927727 else none) else (if p == 2998636380139 then some 839651 else none)))) else (if p < 3091805765623 then (if p < 3019163324377 then (if p == 3001809013339 then some 245789 else none) else (if p == 3019163324377 then some 549589 else none)) else (if p < 3096224993831 then (if p == 3091805765623 then some 157841 else none) else (if p < 3098428809017 then (if p == 3096224993831 then some 480749 else none) else (if p == 3098428809017 then some 82361 else none))))))) else (if p < 3726323922481 then (if p < 3458791370743 then (if p < 3310351874017 then (if p < 3149268712561 then (if p < 3147956172241 then (if p == 3112989601481 then some 813269 else none) else (if p == 3147956172241 then some 1569703 else none)) else (if p < 3250310600827 then (if p == 3149268712561 then some 624983 else none) else (if p == 3250310600827 then some 765181 else none))) else (if p < 3352933788649 then (if p < 3317254618529 then (if p == 3310351874017 then some 909809 else none) else (if p == 3317254618529 then some 340937 else none)) else (if p < 3388688306173 then (if p == 3352933788649 then some 65963 else none) else (if p < 3414409511101 then (if p == 3388688306173 then some 200881 else none) else (if p == 3414409511101 then some 495371 else none))))) else (if p < 3569614897207 then (if p < 3508988280793 then (if p < 3468697785211 then (if p == 3458791370743 then some 284057 else none) else (if p == 3468697785211 then some 213287 else none)) else (if p < 3515298799931 then (if p == 3508988280793 then some 967721 else none) else (if p < 3547616059409 then (if p == 3515298799931 then some 630997 else none) else (if p == 3547616059409 then some 581227 else none)))) else (if p < 3664146595819 then (if p < 3592884889457 then (if p == 3569614897207 then some 353443 else none) else (if p == 3592884889457 then some 127679 else none)) else (if p < 3710398756013 then (if p == 3664146595819 then some 1707941 else none) else (if p < 3726108703687 then (if p == 3710398756013 then some 359581 else none) else (if p == 3726108703687 then some 669971 else none)))))) else (if p < 4131746708191 then (if p < 4122665287669 then (if p < 3834563791339 then (if p < 3792043417441 then (if p == 3726323922481 then some 530129 else none) else (if p == 3792043417441 then some 1384979 else none)) else (if p < 3972583321549 then (if p == 3834563791339 then some 322727 else none) else (if p < 3988671019811 then (if p == 3972583321549 then some 522083 else none) else (if p == 3988671019811 then some 1937323 else none)))) else (if p < 4130952220663 then (if p < 4127643630311 then (if p == 4122665287669 then some 482743 else none) else (if p == 4127643630311 then some 746773 else none)) else (if p < 4131288776701 then (if p == 4130952220663 then some 366277 else none) else (if p < 4131473834503 then (if p == 4131288776701 then some 509689 else none) else (if p == 4131473834503 then some 289643 else none))))) else (if p < 4284166983619 then (if p < 4161534252923 then (if p < 4161132494833 then (if p == 4131746708191 then some 1636231 else none) else (if p == 4161132494833 then some 103231 else none)) else (if p < 4198082150623 then (if p == 4161534252923 then some 705163 else none) else (if p < 4261226688883 then (if p == 4198082150623 then some 658783 else none) else (if p == 4261226688883 then some 429677 else none)))) else (if p < 4397492864521 then (if p < 4295408857651 then (if p == 4284166983619 then some 219943 else none) else (if p == 4295408857651 then some 847277 else none)) else (if p < 4418923153661 then (if p == 4397492864521 then some 168943 else none) else (if p < 4429205994859 then (if p == 4418923153661 then some 576439 else none) else (if p == 4429205994859 then some 253573 else none)))))))))) else (if p < 14840689065947 then (if p < 8828691090631 then (if p < 5998946535731 then (if p < 4947171603431 then (if p < 4800851810893 then (if p < 4646605655897 then (if p < 4497080246059 then (if p < 4469738886601 then (if p == 4430223909367 then some 481769 else none) else (if p == 4469738886601 then some 1361609 else none)) else (if p < 4645433583437 then (if p == 4497080246059 then some 773083 else none) else (if p == 4645433583437 then some 576119 else none))) else (if p < 4721520428371 then (if p < 4685307942137 then (if p == 4646605655897 then some 1278881 else none) else (if p == 4685307942137 then some 329873 else none)) else (if p < 4756422000619 then (if p == 4721520428371 then some 755617 else none) else (if p < 4790591526971 then (if p == 4756422000619 then some 328121 else none) else (if p == 4790591526971 then some 442699 else none))))) else (if p < 4873016440829 then (if p < 4836132649951 then (if p < 4835542302781 then (if p == 4800851810893 then some 683819 else none) else (if p == 4835542302781 then some 898553 else none)) else (if p < 4856001011161 then (if p == 4836132649951 then some 1884523 else none) else (if p < 4872740536309 then (if p == 4856001011161 then some 842923 else none) else (if p == 4872740536309 then some 238703 else none)))) else (if p < 4875484393853 then (if p < 4874897713331 then (if p == 4873016440829 then some 315521 else none) else (if p == 4874897713331 then some 160969 else none)) else (if p < 4905228081037 then (if p == 4875484393853 then some 476989 else none) else (if p < 4911131524939 then (if p == 4905228081037 then some 553351 else none) else (if p == 4911131524939 then some 603257 else none)))))) else (if p < 5396165592743 then (if p < 5159554537889 then (if p < 4978771306153 then (if p < 4966662483173 then (if p == 4947171603431 then some 585737 else none) else (if p == 4966662483173 then some 1458707 else none)) else (if p < 5130095147911 then (if p == 4978771306153 then some 1388693 else none) else (if p == 5130095147911 then some 1142039 else none))) else (if p < 5243081470747 then (if p < 5161542696929 then (if p == 5159554537889 then some 172357 else none) else (if p == 5161542696929 then some 539633 else none)) else (if p < 5281824391141 then (if p == 5243081470747 then some 1763149 else none) else (if p < 5296762605649 then (if p == 5281824391141 then some 905687 else none) else (if p == 5296762605649 then some 768589 else none))))) else (if p < 5664186256741 then (if p < 5543779827697 then (if p < 5540957692421 then (if p == 5396165592743 then some 170483 else none) else (if p == 5540957692421 then some 1130807 else none)) else (if p < 5600804623097 then (if p == 5543779827697 then some 526223 else none) else (if p < 5633787059479 then (if p == 5600804623097 then some 251087 else none) else (if p == 5633787059479 then some 994271 else none)))) else (if p < 5724587425783 then (if p < 5719789141817 then (if p == 5664186256741 then some 1389851 else none) else (if p == 5719789141817 then some 272807 else none)) else (if p < 5855655632947 then (if p == 5724587425783 then some 2390431 else none) else (if p < 5863659360253 then (if p == 5855655632947 then some 27691 else none) else (if p == 5863659360253 then some 190207 else none))))))) else (if p < 7381615072597 then (if p < 6597000036307 then (if p < 6204599364151 then (if p < 6196872394301 then (if p < 6000502559081 then (if p == 5998946535731 then some 85081 else none) else (if p == 6000502559081 then some 312619 else none)) else (if p < 6196872394697 then (if p == 6196872394301 then some 1685473 else none) else (if p == 6196872394697 then some 1696099 else none))) else (if p < 6398795570143 then (if p < 6347216295019 then (if p == 6204599364151 then some 274943 else none) else (if p == 6347216295019 then some 363329 else none)) else (if p < 6472522334917 then (if p == 6398795570143 then some 969497 else none) else (if p < 6508904640071 then (if p == 6472522334917 then some 246133 else none) else (if p == 6508904640071 then some 831967 else none))))) else (if p < 6939189162859 then (if p < 6647791435751 then (if p < 6647526979571 then (if p == 6597000036307 then some 1202219 else none) else (if p == 6647526979571 then some 214673 else none)) else (if p < 6750021710821 then (if p == 6647791435751 then some 725861 else none) else (if p < 6814194763763 then (if p == 6750021710821 then some 1166947 else none) else (if p == 6814194763763 then some 435889 else none)))) else (if p < 7269253533793 then (if p < 7030626582491 then (if p == 6939189162859 then some 866737 else none) else (if p == 7030626582491 then some 1385873 else none)) else (if p < 7307032264667 then (if p == 7269253533793 then some 638633 else none) else (if p < 7365801384209 then (if p == 7307032264667 then some 344083 else none) else (if p == 7365801384209 then some 249923 else none)))))) else (if p < 8245810300289 then (if p < 7584979211077 then (if p < 7524628227443 then (if p < 7382076093157 then (if p == 7381615072597 then some 213491 else none) else (if p == 7382076093157 then some 363397 else none)) else (if p < 7565675716063 then (if p == 7524628227443 then some 1175813 else none) else (if p < 7582361796337 then (if p == 7565675716063 then some 639361 else none) else (if p == 7582361796337 then some 1461989 else none)))) else (if p < 7755301649521 then (if p < 7659321364633 then (if p == 7584979211077 then some 496631 else none) else (if p == 7659321364633 then some 287849 else none)) else (if p < 7833021705433 then (if p == 7755301649521 then some 1265519 else none) else (if p < 7988591656819 then (if p == 7833021705433 then some 1210883 else none) else (if p == 7988591656819 then some 751787 else none))))) else (if p < 8506020020221 then (if p < 8311082155757 then (if p < 8262537136813 then (if p == 8245810300289 then some 2518933 else none) else (if p == 8262537136813 then some 94903 else none)) else (if p < 8326542261497 then (if p == 8311082155757 then some 318323 else none) else (if p < 8470159290259 then (if p == 8326542261497 then some 1755133 else none) else (if p == 8470159290259 then some 1098187 else none)))) else (if p < 8537587056619 then (if p < 8520107823361 then (if p == 8506020020221 then some 2105843 else none) else (if p == 8520107823361 then some 2279261 else none)) else (if p < 8579301598781 then (if p == 8537587056619 then some 312581 else none) else (if p < 8795543172071 then (if p == 8579301598781 then some 651517 else none) else (if p == 8795543172071 then some 951437 else none)))))))) else (if p < 11183556739063 then (if p < 9771507497533 then (if p < 9373998413261 then (if p < 9095442372337 then (if p < 8968685616001 then (if p < 8868687895891 then (if p == 8828691090631 then some 497969 else none) else (if p == 8868687895891 then some 304127 else none)) else (if p < 8997914487019 then (if p == 8968685616001 then some 838447 else none) else (if p == 8997914487019 then some 918737 else none))) else (if p < 9227253269077 then (if p < 9206366994413 then (if p == 9095442372337 then some 114451 else none) else (if p == 9206366994413 then some 617237 else none)) else (if p < 9321401175329 then (if p == 9227253269077 then some 181277 else none) else (if p < 9371732472617 then (if p == 9321401175329 then some 2792843 else none) else (if p == 9371732472617 then some 946669 else none))))) else (if p < 9599727130283 then (if p < 9523431260129 then (if p < 9385036300091 then (if p == 9373998413261 then some 300367 else none) else (if p == 9385036300091 then some 1068757 else none)) else (if p < 9576118763117 then (if p == 9523431260129 then some 245033 else none) else (if p < 9583863401561 then (if p == 9576118763117 then some 386303 else none) else (if p == 9583863401561 then some 337691 else none)))) else (if p < 9672266285047 then (if p < 9666735886333 then (if p == 9599727130283 then some 2578259 else none) else (if p == 9666735886333 then some 655583 else none)) else (if p < 9717831822553 then (if p == 9672266285047 then some 1070063 else none) else (if p < 9748137302003 then (if p == 9717831822553 then some 496187 else none) else (if p == 9748137302003 then some 2049419 else none)))))) else (if p < 10257731877553 then (if p < 10090996758781 then (if p < 9850019204173 then (if p < 9810241388537 then (if p == 9771507497533 then some 608087 else none) else (if p == 9810241388537 then some 1480001 else none)) else (if p < 9893792710631 then (if p == 9850019204173 then some 1632469 else none) else (if p < 9937041977281 then (if p == 9893792710631 then some 504563 else none) else (if p == 9937041977281 then some 1674997 else none)))) else (if p < 10245104467943 then (if p < 10169842402451 then (if p == 10090996758781 then some 1168621 else none) else (if p == 10169842402451 then some 1585411 else none)) else (if p < 10246639897463 then (if p == 10245104467943 then some 660593 else none) else (if p < 10248688172531 then (if p == 10246639897463 then some 554711 else none) else (if p == 10248688172531 then some 667949 else none))))) else (if p < 10558488629243 then (if p < 10328125450219 then (if p < 10319114437409 then (if p == 10257731877553 then some 987079 else none) else (if p == 10319114437409 then some 429851 else none)) else (if p < 10402804109587 then (if p == 10328125450219 then some 543289 else none) else (if p < 10496352205513 then (if p == 10402804109587 then some 822607 else none) else (if p == 10496352205513 then some 2146499 else none)))) else (if p < 10803901284307 then (if p < 10651475599339 then (if p == 10558488629243 then some 897817 else none) else (if p == 10651475599339 then some 445699 else none)) else (if p < 10834368549259 then (if p == 10803901284307 then some 784327 else none) else (if p < 10882548006893 then (if p == 10834368549259 then some 1009433 else none) else (if p == 10882548006893 then some 820343 else none))))))) else (if p < 12581502580637 then (if p < 11890853884967 then (if p < 11580187472881 then (if p < 11288872161767 then (if p < 11287941382381 then (if p == 11183556739063 then some 186793 else none) else (if p == 11287941382381 then some 200903 else none)) else (if p < 11302284034033 then (if p == 11288872161767 then some 1918921 else none) else (if p == 11302284034033 then some 257869 else none))) else (if p < 11695383063527 then (if p < 11694577287143 then (if p == 11580187472881 then some 457117 else none) else (if p == 11694577287143 then some 2197309 else none)) else (if p < 11782676545511 then (if p == 11695383063527 then some 726097 else none) else (if p < 11864816136193 then (if p == 11782676545511 then some 3396697 else none) else (if p == 11864816136193 then some 714691 else none))))) else (if p < 12367995863009 then (if p < 12004722446567 then (if p < 11980992675809 then (if p == 11890853884967 then some 159707 else none) else (if p == 11980992675809 then some 963871 else none)) else (if p < 12063012929497 then (if p == 12004722446567 then some 464141 else none) else (if p < 12367929008579 then (if p == 12063012929497 then some 568171 else none) else (if p == 12367929008579 then some 2752601 else none)))) else (if p < 12401776559857 then (if p < 12391495514231 then (if p == 12367995863009 then some 307187 else none) else (if p == 12391495514231 then some 774199 else none)) else (if p < 12447031605739 then (if p == 12401776559857 then some 1076129 else none) else (if p < 12495643296823 then (if p == 12447031605739 then some 2542919 else none) else (if p == 12495643296823 then some 1168493 else none)))))) else (if p < 13730646251767 then (if p < 13401949077017 then (if p < 13091060315131 then (if p < 12600560302457 then (if p == 12581502580637 then some 1957303 else none) else (if p == 12600560302457 then some 462589 else none)) else (if p < 13239452286967 then (if p == 13091060315131 then some 2686777 else none) else (if p < 13346174664241 then (if p == 13239452286967 then some 1329437 else none) else (if p == 13346174664241 then some 1542361 else none)))) else (if p < 13543879647187 then (if p < 13439832970219 then (if p == 13401949077017 then some 573647 else none) else (if p == 13439832970219 then some 2415221 else none)) else (if p < 13560218000149 then (if p == 13543879647187 then some 3574429 else none) else (if p < 13728446132221 then (if p == 13560218000149 then some 113341 else none) else (if p == 13728446132221 then some 1684733 else none))))) else (if p < 14377191210971 then (if p < 14190127349729 then (if p < 13744890088327 then (if p == 13730646251767 then some 945767 else none) else (if p == 13744890088327 then some 1545239 else none)) else (if p < 14195774253259 then (if p == 14190127349729 then some 330199 else none) else (if p < 14311217452339 then (if p == 14195774253259 then some 417631 else none) else (if p == 14311217452339 then some 218719 else none)))) else (if p < 14451564263233 then (if p < 14405279096783 then (if p == 14377191210971 then some 684017 else none) else (if p == 14405279096783 then some 2715113 else none)) else (if p < 14514813426803 then (if p == 14451564263233 then some 1784723 else none) else (if p < 14772771232459 then (if p == 14514813426803 then some 1212103 else none) else (if p == 14772771232459 then some 503389 else none))))))))) else (if p < 26690398271473 then (if p < 20492351079923 then (if p < 16943647783939 then (if p < 15977153495189 then (if p < 15253067661287 then (if p < 14917043306471 then (if p < 14912065659847 then (if p == 14840689065947 then some 591581 else none) else (if p == 14912065659847 then some 3645767 else none)) else (if p < 14936437926887 then (if p == 14917043306471 then some 1552919 else none) else (if p == 14936437926887 then some 528623 else none))) else (if p < 15484778607019 then (if p < 15332004193481 then (if p == 15253067661287 then some 1132561 else none) else (if p == 15332004193481 then some 1672441 else none)) else (if p < 15510578987413 then (if p == 15484778607019 then some 3251873 else none) else (if p < 15899856200647 then (if p == 15510578987413 then some 318403 else none) else (if p == 15899856200647 then some 2329567 else none))))) else (if p < 16246895503339 then (if p < 16008018294263 then (if p < 15977213206979 then (if p == 15977153495189 then some 1251671 else none) else (if p == 15977213206979 then some 282409 else none)) else (if p < 16070461901177 then (if p == 16008018294263 then some 1655897 else none) else (if p < 16226082337753 then (if p == 16070461901177 then some 257687 else none) else (if p == 16226082337753 then some 2113651 else none)))) else (if p < 16363741511659 then (if p < 16275117516689 then (if p == 16246895503339 then some 837601 else none) else (if p == 16275117516689 then some 2523107 else none)) else (if p < 16419652560139 then (if p == 16363741511659 then some 3451961 else none) else (if p < 16654053990863 then (if p == 16419652560139 then some 3111313 else none) else (if p == 16654053990863 then some 2396921 else none)))))) else (if p < 19172656076207 then (if p < 17999777218529 then (if p < 17580418012567 then (if p < 16985511924961 then (if p == 16943647783939 then some 1179331 else none) else (if p == 16985511924961 then some 1259539 else none)) else (if p < 17657381128897 then (if p == 17580418012567 then some 97171 else none) else (if p == 17657381128897 then some 565787 else none))) else (if p < 18592767138797 then (if p < 18591558634673 then (if p == 17999777218529 then some 251429 else none) else (if p == 18591558634673 then some 1209629 else none)) else (if p < 18735810739721 then (if p == 18592767138797 then some 173359 else none) else (if p < 19015358780903 then (if p == 18735810739721 then some 2673217 else none) else (if p == 19015358780903 then some 2212069 else none))))) else (if p < 19555360665649 then (if p < 19376526649331 then (if p < 19375343959847 then (if p == 19172656076207 then some 1885259 else none) else (if p == 19375343959847 then some 351059 else none)) else (if p < 19422926250643 then (if p == 19376526649331 then some 717413 else none) else (if p < 19498679255009 then (if p == 19422926250643 then some 2421247 else none) else (if p == 19498679255009 then some 471193 else none)))) else (if p < 19940890215577 then (if p < 19620334657487 then (if p == 19555360665649 then some 1801213 else none) else (if p == 19620334657487 then some 647663 else none)) else (if p < 20298173345503 then (if p == 19940890215577 then some 478391 else none) else (if p < 20465684331413 then (if p == 20298173345503 then some 3850403 else none) else (if p == 20465684331413 then some 1497541 else none))))))) else (if p < 22677530944573 then (if p < 21467202846689 then (if p < 20795669610451 then (if p < 20638228874819 then (if p < 20569185583097 then (if p == 20492351079923 then some 175327 else none) else (if p == 20569185583097 then some 3472831 else none)) else (if p < 20757938764763 then (if p == 20638228874819 then some 2396903 else none) else (if p == 20757938764763 then some 286513 else none))) else (if p < 20888091099097 then (if p < 20808086207281 then (if p == 20795669610451 then some 263729 else none) else (if p == 20808086207281 then some 528763 else none)) else (if p < 20969170967729 then (if p == 20888091099097 then some 1864039 else none) else (if p < 21255524564983 then (if p == 20969170967729 then some 3344909 else none) else (if p == 21255524564983 then some 2607637 else none))))) else (if p < 21672290145641 then (if p < 21590573928563 then (if p < 21501305947861 then (if p == 21467202846689 then some 363359 else none) else (if p == 21501305947861 then some 3498799 else none)) else (if p < 21592276414811 then (if p == 21590573928563 then some 1384043 else none) else (if p < 21604206063571 then (if p == 21592276414811 then some 188483 else none) else (if p == 21604206063571 then some 122069 else none)))) else (if p < 22072876489673 then (if p < 21970853109739 then (if p == 21672290145641 then some 621451 else none) else (if p == 21970853109739 then some 569729 else none)) else (if p < 22175119310833 then (if p == 22072876489673 then some 529979 else none) else (if p < 22201329702421 then (if p == 22175119310833 then some 165559 else none) else (if p == 22201329702421 then some 455599 else none)))))) else (if p < 25420403650519 then (if p < 24028441780657 then (if p < 22700970692657 then (if p < 22699730407943 then (if p == 22677530944573 then some 684869 else none) else (if p == 22699730407943 then some 341057 else none)) else (if p < 23255886210773 then (if p == 22700970692657 then some 454313 else none) else (if p < 23636614316023 then (if p == 23255886210773 then some 389483 else none) else (if p == 23636614316023 then some 3052421 else none)))) else (if p < 24366231501523 then (if p < 24106040744237 then (if p == 24028441780657 then some 202021 else none) else (if p == 24106040744237 then some 399617 else none)) else (if p < 25169025337667 then (if p == 24366231501523 then some 297457 else none) else (if p < 25363529859047 then (if p == 25169025337667 then some 3813517 else none) else (if p == 25363529859047 then some 4744409 else none))))) else (if p < 26098924879537 then (if p < 25551898019303 then (if p < 25420499989459 then (if p == 25420403650519 then some 2780527 else none) else (if p == 25420499989459 then some 204923 else none)) else (if p < 25802588553017 then (if p == 25551898019303 then some 2318489 else none) else (if p < 25853545030613 then (if p == 25802588553017 then some 914357 else none) else (if p == 25853545030613 then some 1375853 else none)))) else (if p < 26386079682643 then (if p < 26157452361463 then (if p == 26098924879537 then some 2209693 else none) else (if p == 26157452361463 then some 2264719 else none)) else (if p < 26463145781983 then (if p == 26386079682643 then some 209917 else none) else (if p < 26589529585103 then (if p == 26463145781983 then some 2078159 else none) else (if p == 26589529585103 then some 3337979 else none)))))))) else (if p < 33054068310007 then (if p < 29586964872877 then (if p < 28784650777711 then (if p < 27883210046821 then (if p < 27298150957013 then (if p < 27109836454303 then (if p == 26690398271473 then some 1062781 else none) else (if p == 27109836454303 then some 528929 else none)) else (if p < 27657746135387 then (if p == 27298150957013 then some 444863 else none) else (if p == 27657746135387 then some 3934339 else none))) else (if p < 28147303195211 then (if p < 28066765290457 then (if p == 27883210046821 then some 5079143 else none) else (if p == 28066765290457 then some 377459 else none)) else (if p < 28337054516873 then (if p == 28147303195211 then some 639547 else none) else (if p < 28594967147489 then (if p == 28337054516873 then some 819263 else none) else (if p == 28594967147489 then some 3505969 else none))))) else (if p < 29016795899891 then (if p < 28904873439553 then (if p < 28793106859001 then (if p == 28784650777711 then some 2084443 else none) else (if p == 28793106859001 then some 259451 else none)) else (if p < 28913726205937 then (if p == 28904873439553 then some 245899 else none) else (if p < 29000207657417 then (if p == 28913726205937 then some 311749 else none) else (if p == 29000207657417 then some 3129439 else none)))) else (if p < 29246078621933 then (if p < 29029680807887 then (if p == 29016795899891 then some 432227 else none) else (if p == 29029680807887 then some 1212649 else none)) else (if p < 29270645568049 then (if p == 29246078621933 then some 1950757 else none) else (if p < 29416174903277 then (if p == 29270645568049 then some 664043 else none) else (if p == 29416174903277 then some 909061 else none)))))) else (if p < 31424684176883 then (if p < 30284042076139 then (if p < 29777154822137 then (if p < 29683161759707 then (if p == 29586964872877 then some 316051 else none) else (if p == 29683161759707 then some 837817 else none)) else (if p < 30248246705581 then (if p == 29777154822137 then some 181499 else none) else (if p < 30269208303731 then (if p == 30248246705581 then some 994073 else none) else (if p == 30269208303731 then some 80749 else none)))) else (if p < 30507509751013 then (if p < 30498793979897 then (if p == 30284042076139 then some 580913 else none) else (if p == 30498793979897 then some 3532769 else none)) else (if p < 30969565762529 then (if p == 30507509751013 then some 981731 else none) else (if p < 31218962602957 then (if p == 30969565762529 then some 338909 else none) else (if p == 31218962602957 then some 1264933 else none))))) else (if p < 32489162229739 then (if p < 31994388037607 then (if p < 31678741872619 then (if p == 31424684176883 then some 3210227 else none) else (if p == 31678741872619 then some 4808369 else none)) else (if p < 32160469745177 then (if p == 31994388037607 then some 1176397 else none) else (if p < 32297907619819 then (if p == 32160469745177 then some 384437 else none) else (if p == 32297907619819 then some 197003 else none)))) else (if p < 33026105249651 then (if p < 32770665426493 then (if p == 32489162229739 then some 4221449 else none) else (if p == 32770665426493 then some 1441259 else none)) else (if p < 33049994592253 then (if p == 33026105249651 then some 751463 else none) else (if p < 33053808246751 then (if p == 33049994592253 then some 2795557 else none) else (if p == 33053808246751 then some 943757 else none))))))) else (if p < 38326293430253 then (if p < 34714162307053 then (if p < 33560847163343 then (if p < 33299871301607 then (if p < 33237614837729 then (if p == 33054068310007 then some 2361803 else none) else (if p == 33237614837729 then some 518893 else none)) else (if p < 33306191855591 then (if p == 33299871301607 then some 417383 else none) else (if p == 33306191855591 then some 1542581 else none))) else (if p < 34055776872107 then (if p < 33606285131761 then (if p == 33560847163343 then some 1424347 else none) else (if p == 33606285131761 then some 940279 else none)) else (if p < 34084466197471 then (if p == 34055776872107 then some 137437 else none) else (if p < 34146059693419 then (if p == 34084466197471 then some 1392271 else none) else (if p == 34146059693419 then some 1444477 else none))))) else (if p < 36663768691633 then (if p < 35182219886543 then (if p < 34861491098323 then (if p == 34714162307053 then some 1819123 else none) else (if p == 34861491098323 then some 1401263 else none)) else (if p < 35590491209671 then (if p == 35182219886543 then some 2175559 else none) else (if p < 35834153549767 then (if p == 35590491209671 then some 1812409 else none) else (if p == 35834153549767 then some 485263 else none)))) else (if p < 37183099502573 then (if p < 37054319951833 then (if p == 36663768691633 then some 1108123 else none) else (if p == 37054319951833 then some 217121 else none)) else (if p < 37502599438333 then (if p == 37183099502573 then some 630353 else none) else (if p < 38091171555901 then (if p == 37502599438333 then some 1312133 else none) else (if p == 38091171555901 then some 736091 else none)))))) else (if p < 43260549363049 then (if p < 41515959029851 then (if p < 38752966416407 then (if p < 38684694343927 then (if p == 38326293430253 then some 3219311 else none) else (if p == 38684694343927 then some 2864149 else none)) else (if p < 38757734547017 then (if p == 38752966416407 then some 3472423 else none) else (if p < 41217425408149 then (if p == 38757734547017 then some 59113 else none) else (if p == 41217425408149 then some 60761 else none)))) else (if p < 42532912898173 then (if p < 41530127388527 then (if p == 41515959029851 then some 323641 else none) else (if p == 41530127388527 then some 4253023 else none)) else (if p < 42557421089419 then (if p == 42532912898173 then some 2857199 else none) else (if p < 42600874639339 then (if p == 42557421089419 then some 204601 else none) else (if p == 42600874639339 then some 2437429 else none))))) else (if p < 44336947226057 then (if p < 43977774858179 then (if p < 43537278099437 then (if p == 43260549363049 then some 492979 else none) else (if p == 43537278099437 then some 541363 else none)) else (if p < 44040538442743 then (if p == 43977774858179 then some 363947 else none) else (if p < 44063849865703 then (if p == 44040538442743 then some 3871159 else none) else (if p == 44063849865703 then some 3968521 else none)))) else (if p < 45808186905931 then (if p < 45801349464061 then (if p == 44336947226057 then some 599117 else none) else (if p == 45801349464061 then some 5832049 else none)) else (if p < 46166926129549 then (if p == 45808186905931 then some 930827 else none) else (if p < 46611001725649 then (if p == 46166926129549 then some 2431439 else none) else (if p == 46611001725649 then some 255443 else none))))))))))) else (if p < 788710027759933 then (if p < 130053617491001 then (if p < 80352837191009 then (if p < 62672038884877 then (if p < 53141345062873 then (if p < 50840015262689 then (if p < 49164186543161 then (if p < 48854221030841 then (if p < 47139131174957 then (if p == 46870592194289 then some 398287 else none) else (if p == 47139131174957 then some 95063 else none)) else (if p < 49111524217549 then (if p == 48854221030841 then some 2466263 else none) else (if p == 49111524217549 then some 1644691 else none))) else (if p < 49610939908081 then (if p < 49546963703771 then (if p == 49164186543161 then some 4612549 else none) else (if p == 49546963703771 then some 1784647 else none)) else (if p < 49951051111097 then (if p == 49610939908081 then some 202393 else none) else (if p < 49959287783387 then (if p == 49951051111097 then some 953551 else none) else (if p == 49959287783387 then some 2795047 else none))))) else (if p < 51605167666763 then (if p < 51104035577831 then (if p < 51100870626023 then (if p == 50840015262689 then some 6971857 else none) else (if p == 51100870626023 then some 1016423 else none)) else (if p < 51127290691571 then (if p == 51104035577831 then some 3824267 else none) else (if p < 51504878469089 then (if p == 51127290691571 then some 447211 else none) else (if p == 51504878469089 then some 28723 else none)))) else (if p < 51676979396023 then (if p < 51607932519421 then (if p == 51605167666763 then some 2046493 else none) else (if p == 51607932519421 then some 2023639 else none)) else (if p < 51979525212619 then (if p == 51676979396023 then some 1591237 else none) else (if p < 52968931616201 then (if p == 51979525212619 then some 1104683 else none) else (if p == 52968931616201 then some 1337159 else none)))))) else (if p < 57136757333801 then (if p < 54239182913533 then (if p < 53247528198349 then (if p < 53156591370209 then (if p == 53141345062873 then some 535879 else none) else (if p == 53156591370209 then some 2307127 else none)) else (if p < 53976434821409 then (if p == 53247528198349 then some 2980217 else none) else (if p == 53976434821409 then some 1688189 else none))) else (if p < 54647016128503 then (if p < 54639157279711 then (if p == 54239182913533 then some 4733129 else none) else (if p == 54639157279711 then some 178561 else none)) else (if p < 55031622533059 then (if p == 54647016128503 then some 1866307 else none) else (if p < 55385993472349 then (if p == 55031622533059 then some 375787 else none) else (if p == 55385993472349 then some 2243503 else none))))) else (if p < 59632534477921 then (if p < 57349062787057 then (if p < 57167394655927 then (if p == 57136757333801 then some 3397253 else none) else (if p == 57167394655927 then some 735467 else none)) else (if p < 57682409614811 then (if p == 57349062787057 then some 4919471 else none) else (if p < 59167133720113 then (if p == 57682409614811 then some 244669 else none) else (if p == 59167133720113 then some 5534873 else none)))) else (if p < 61509562064851 then (if p < 61366024477657 then (if p == 59632534477921 then some 435923 else none) else (if p == 61366024477657 then some 5439461 else none)) else (if p < 61763356466137 then (if p == 61509562064851 then some 4892479 else none) else (if p < 62664452448217 then (if p == 61763356466137 then some 604883 else none) else (if p == 62664452448217 then some 832487 else none))))))) else (if p < 69705918404401 then (if p < 64883999269657 then (if p < 63780566237903 then (if p < 63312667217419 then (if p < 62969981257171 then (if p == 62672038884877 then some 179483 else none) else (if p == 62969981257171 then some 280207 else none)) else (if p < 63596488359893 then (if p == 63312667217419 then some 2575043 else none) else (if p == 63596488359893 then some 1260829 else none))) else (if p < 63893007098839 then (if p < 63844656414689 then (if p == 63780566237903 then some 103577 else none) else (if p == 63844656414689 then some 3077579 else none)) else (if p < 64271003075687 then (if p == 63893007098839 then some 192613 else none) else (if p < 64488980081107 then (if p == 64271003075687 then some 1492859 else none) else (if p == 64488980081107 then some 7132259 else none))))) else (if p < 68114228327513 then (if p < 65962392967829 then (if p < 65468110950349 then (if p == 64883999269657 then some 2412731 else none) else (if p == 65468110950349 then some 1379681 else none)) else (if p < 66600950550521 then (if p == 65962392967829 then some 1553707 else none) else (if p < 67125909553103 then (if p == 66600950550521 then some 590609 else none) else (if p == 67125909553103 then some 398149 else none)))) else (if p < 68637467261933 then (if p < 68300717424619 then (if p == 68114228327513 then some 648371 else none) else (if p == 68300717424619 then some 2114857 else none)) else (if p < 68702161731023 then (if p == 68637467261933 then some 514021 else none) else (if p < 69346152755149 then (if p == 68702161731023 then some 6772837 else none) else (if p == 69346152755149 then some 2981897 else none)))))) else (if p < 78185123936263 then (if p < 75286697172721 then (if p < 72037628255213 then (if p < 71753137017641 then (if p == 69705918404401 then some 662797 else none) else (if p == 71753137017641 then some 391031 else none)) else (if p < 74917203119071 then (if p == 72037628255213 then some 1436429 else none) else (if p < 75059475187231 then (if p == 74917203119071 then some 1180099 else none) else (if p == 75059475187231 then some 3245687 else none)))) else (if p < 76681574350811 then (if p < 75669893058659 then (if p == 75286697172721 then some 483929 else none) else (if p == 75669893058659 then some 5146517 else none)) else (if p < 76814282125303 then (if p == 76681574350811 then some 2664241 else none) else (if p < 77073054650311 then (if p == 76814282125303 then some 2755447 else none) else (if p == 77073054650311 then some 2139283 else none))))) else (if p < 78786277660861 then (if p < 78546361890791 then (if p < 78497654505433 then (if p == 78185123936263 then some 101107 else none) else (if p == 78497654505433 then some 820969 else none)) else (if p < 78561733140419 then (if p == 78546361890791 then some 1374547 else none) else (if p < 78567611959891 then (if p == 78561733140419 then some 643243 else none) else (if p == 78567611959891 then some 4737497 else none)))) else (if p < 79154833812797 then (if p < 79150039316027 then (if p == 78786277660861 then some 248291 else none) else (if p == 79150039316027 then some 287501 else none)) else (if p < 79158382165853 then (if p == 79154833812797 then some 225767 else none) else (if p < 79783211040713 then (if p == 79158382165853 then some 201907 else none) else (if p == 79783211040713 then some 4838159 else none)))))))) else (if p < 99150004687847 then (if p < 90808855584893 then (if p < 85011720174757 then (if p < 82431393606349 then (if p < 81392451813331 then (if p < 80920509982057 then (if p == 80352837191009 then some 2808347 else none) else (if p == 80920509982057 then some 656407 else none)) else (if p < 81770689032173 then (if p == 81392451813331 then some 3188123 else none) else (if p == 81770689032173 then some 8047771 else none))) else (if p < 82878335692561 then (if p < 82700752608349 then (if p == 82431393606349 then some 148403 else none) else (if p == 82700752608349 then some 2641193 else none)) else (if p < 83655689816441 then (if p == 82878335692561 then some 5383387 else none) else (if p < 83900552445907 then (if p == 83655689816441 then some 2044099 else none) else (if p == 83900552445907 then some 1196087 else none))))) else (if p < 85877702163779 then (if p < 85378895027149 then (if p < 85373683249549 then (if p == 85011720174757 then some 2157229 else none) else (if p == 85373683249549 then some 140557 else none)) else (if p < 85751001776101 then (if p == 85378895027149 then some 2221699 else none) else (if p < 85841464115149 then (if p == 85751001776101 then some 2540663 else none) else (if p == 85841464115149 then some 1038529 else none)))) else (if p < 89461473455381 then (if p < 88791765614543 then (if p == 85877702163779 then some 1539799 else none) else (if p == 88791765614543 then some 2133799 else none)) else (if p < 89627376746471 then (if p == 89461473455381 then some 2417203 else none) else (if p < 90298826763697 then (if p == 89627376746471 then some 1948021 else none) else (if p == 90298826763697 then some 2345261 else none)))))) else (if p < 95624362430407 then (if p < 92224579903451 then (if p < 90851612168887 then (if p < 90845015437339 then (if p == 90808855584893 then some 1783813 else none) else (if p == 90845015437339 then some 3115769 else none)) else (if p < 91498932462583 then (if p == 90851612168887 then some 1660739 else none) else (if p < 91584976912381 then (if p == 91498932462583 then some 3753829 else none) else (if p == 91584976912381 then some 4286699 else none)))) else (if p < 92358976690147 then (if p < 92338229733331 then (if p == 92224579903451 then some 4581331 else none) else (if p == 92338229733331 then some 295517 else none)) else (if p < 92658922998193 then (if p == 92358976690147 then some 706547 else none) else (if p < 94969000826129 then (if p == 92658922998193 then some 3758351 else none) else (if p == 94969000826129 then some 1101509 else none))))) else (if p < 97715074975339 then (if p < 95974120586419 then (if p < 95953626374017 then (if p == 95624362430407 then some 476981 else none) else (if p == 95953626374017 then some 4435103 else none)) else (if p < 96893597123489 then (if p == 95974120586419 then some 3847603 else none) else (if p < 97467486689219 then (if p == 96893597123489 then some 3979523 else none) else (if p == 97467486689219 then some 821081 else none)))) else (if p < 98324387568023 then (if p < 98180939120609 then (if p == 97715074975339 then some 304331 else none) else (if p == 98180939120609 then some 1462589 else none)) else (if p < 98328373086323 then (if p == 98324387568023 then some 9146447 else none) else (if p < 99149722680551 then (if p == 98328373086323 then some 352813 else none) else (if p == 99149722680551 then some 5068849 else none))))))) else (if p < 112150185980893 then (if p < 105552310959583 then (if p < 102253773720551 then (if p < 100887181396459 then (if p < 99890736316361 then (if p == 99150004687847 then some 4342993 else none) else (if p == 99890736316361 then some 7321627 else none)) else (if p < 102235565510951 then (if p == 100887181396459 then some 599153 else none) else (if p == 102235565510951 then some 7863347 else none))) else (if p < 104385082845553 then (if p < 103191490438643 then (if p == 102253773720551 then some 1644451 else none) else (if p == 103191490438643 then some 1215769 else none)) else (if p < 104395699518193 then (if p == 104385082845553 then some 1162663 else none) else (if p < 104560082812813 then (if p == 104395699518193 then some 5494789 else none) else (if p == 104560082812813 then some 483251 else none))))) else (if p < 109871174090893 then (if p < 106782521294791 then (if p < 106754543988721 then (if p == 105552310959583 then some 2984263 else none) else (if p == 106754543988721 then some 4073053 else none)) else (if p < 107943075317729 then (if p == 106782521294791 then some 7312177 else none) else (if p < 109280288075773 then (if p == 107943075317729 then some 612383 else none) else (if p == 109280288075773 then some 119549 else none)))) else (if p < 111531074285321 then (if p < 110988219204419 then (if p == 109871174090893 then some 8599061 else none) else (if p == 110988219204419 then some 190537 else none)) else (if p < 111811196611321 then (if p == 111531074285321 then some 1000081 else none) else (if p < 112029874863329 then (if p == 111811196611321 then some 2280413 else none) else (if p == 112029874863329 then some 1444823 else none)))))) else (if p < 118202062880893 then (if p < 115242415947697 then (if p < 114920381546441 then (if p < 114349209235453 then (if p == 112150185980893 then some 328591 else none) else (if p == 114349209235453 then some 8652781 else none)) else (if p < 115021894442633 then (if p == 114920381546441 then some 4252777 else none) else (if p < 115173272283127 then (if p == 115021894442633 then some 1556773 else none) else (if p == 115173272283127 then some 7441339 else none)))) else (if p < 116099408461787 then (if p < 115654904823793 then (if p == 115242415947697 then some 683071 else none) else (if p == 115654904823793 then some 6298531 else none)) else (if p < 118178083200347 then (if p == 116099408461787 then some 317731 else none) else (if p < 118185296658427 then (if p == 118178083200347 then some 3977719 else none) else (if p == 118185296658427 then some 268271 else none))))) else (if p < 121407474621193 then (if p < 119108619288557 then (if p < 118746198836333 then (if p == 118202062880893 then some 1091411 else none) else (if p == 118746198836333 then some 192557 else none)) else (if p < 120219914502767 then (if p == 119108619288557 then some 6124231 else none) else (if p < 121072166895607 then (if p == 120219914502767 then some 3286687 else none) else (if p == 121072166895607 then some 712571 else none)))) else (if p < 122045790552031 then (if p < 122022823621583 then (if p == 121407474621193 then some 2917361 else none) else (if p == 122022823621583 then some 752449 else none)) else (if p < 123773726961637 then (if p == 122045790552031 then some 154247 else none) else (if p < 128792879403809 then (if p == 123773726961637 then some 6484207 else none) else (if p == 128792879403809 then some 1531337 else none))))))))) else (if p < 279273747840991 then (if p < 187431870103411 then (if p < 158309239789031 then (if p < 146648566525831 then (if p < 141268663287793 then (if p < 131940357242839 then (if p < 131916566077409 then (if p == 130053617491001 then some 8981939 else none) else (if p == 131916566077409 then some 9393779 else none)) else (if p < 137902407279601 then (if p == 131940357242839 then some 940249 else none) else (if p == 137902407279601 then some 5044783 else none))) else (if p < 142918926991339 then (if p < 141810914615263 then (if p == 141268663287793 then some 293123 else none) else (if p == 141810914615263 then some 4492087 else none)) else (if p < 143431506591701 then (if p == 142918926991339 then some 1408829 else none) else (if p < 143916976110659 then (if p == 143431506591701 then some 3888463 else none) else (if p == 143916976110659 then some 10932409 else none))))) else (if p < 152409019189621 then (if p < 147468037713371 then (if p < 147467871809597 then (if p == 146648566525831 then some 2624513 else none) else (if p == 147467871809597 then some 6891727 else none)) else (if p < 148628623155697 then (if p == 147468037713371 then some 410317 else none) else (if p < 151216925441993 then (if p == 148628623155697 then some 2798143 else none) else (if p == 151216925441993 then some 9736901 else none)))) else (if p < 154797988737767 then (if p < 153313927079057 then (if p == 152409019189621 then some 509449 else none) else (if p == 153313927079057 then some 312413 else none)) else (if p < 156613173701333 then (if p == 154797988737767 then some 96329 else none) else (if p < 158268477001703 then (if p == 156613173701333 then some 376199 else none) else (if p == 158268477001703 then some 8086769 else none)))))) else (if p < 171502183967783 then (if p < 165426081329137 then (if p < 162727400833021 then (if p < 158797918610087 then (if p == 158309239789031 then some 125063 else none) else (if p == 158797918610087 then some 165961 else none)) else (if p < 165414498549049 then (if p == 162727400833021 then some 342197 else none) else (if p == 165414498549049 then some 9779087 else none))) else (if p < 167635570520057 then (if p < 166100879327783 then (if p == 165426081329137 then some 1282903 else none) else (if p == 166100879327783 then some 2097461 else none)) else (if p < 167697821132581 then (if p == 167635570520057 then some 3461147 else none) else (if p < 168265925459953 then (if p == 167697821132581 then some 2328941 else none) else (if p == 168265925459953 then some 3761171 else none))))) else (if p < 179195076636001 then (if p < 171755742166979 then (if p < 171522464415691 then (if p == 171502183967783 then some 8806183 else none) else (if p == 171522464415691 then some 1296929 else none)) else (if p < 171985817397739 then (if p == 171755742166979 then some 748463 else none) else (if p < 173185391131633 then (if p == 171985817397739 then some 999269 else none) else (if p == 173185391131633 then some 505523 else none)))) else (if p < 183045058506083 then (if p < 180238712760787 then (if p == 179195076636001 then some 3782377 else none) else (if p == 180238712760787 then some 1222777 else none)) else (if p < 183054354186611 then (if p == 183045058506083 then some 10548943 else none) else (if p < 183126676467703 then (if p == 183054354186611 then some 402089 else none) else (if p == 183126676467703 then some 5249939 else none))))))) else (if p < 222060378622219 then (if p < 206397318317023 then (if p < 198298613422163 then (if p < 192100342013903 then (if p < 187580331310303 then (if p == 187431870103411 then some 399131 else none) else (if p == 187580331310303 then some 301057 else none)) else (if p < 193497534939089 then (if p == 192100342013903 then some 8624393 else none) else (if p == 193497534939089 then some 6413489 else none))) else (if p < 200666047857841 then (if p < 200652496590619 then (if p == 198298613422163 then some 1642141 else none) else (if p == 200652496590619 then some 7281011 else none)) else (if p < 201661597679561 then (if p == 200666047857841 then some 3345137 else none) else (if p < 204427017630743 then (if p == 201661597679561 then some 6434401 else none) else (if p == 204427017630743 then some 586213 else none))))) else (if p < 212650685104937 then (if p < 206815153407701 then (if p < 206431698551041 then (if p == 206397318317023 then some 11605207 else none) else (if p == 206431698551041 then some 10443113 else none)) else (if p < 211088637455827 then (if p == 206815153407701 then some 3604157 else none) else (if p < 211748599447543 then (if p == 211088637455827 then some 13774529 else none) else (if p == 211748599447543 then some 2322283 else none)))) else (if p < 212753876250611 then (if p < 212720734150643 then (if p == 212650685104937 then some 3607979 else none) else (if p == 212720734150643 then some 1874153 else none)) else (if p < 215949885534659 then (if p == 212753876250611 then some 4299739 else none) else (if p < 221620030668649 then (if p == 215949885534659 then some 818581 else none) else (if p == 221620030668649 then some 7114169 else none)))))) else (if p < 255635950571489 then (if p < 244273646387149 then (if p < 224258659830493 then (if p < 222610015125467 then (if p == 222060378622219 then some 5594467 else none) else (if p == 222610015125467 then some 2724283 else none)) else (if p < 228669578623711 then (if p == 224258659830493 then some 3704947 else none) else (if p < 234502700531663 then (if p == 228669578623711 then some 963491 else none) else (if p == 234502700531663 then some 8342483 else none)))) else (if p < 248094490771441 then (if p < 245096877589513 then (if p == 244273646387149 then some 946943 else none) else (if p == 245096877589513 then some 803629 else none)) else (if p < 248214434348887 then (if p == 248094490771441 then some 6375769 else none) else (if p < 249549444453641 then (if p == 248214434348887 then some 2066501 else none) else (if p == 249549444453641 then some 658549 else none))))) else (if p < 270446038614007 then (if p < 264272498474407 then (if p < 260277702492139 then (if p == 255635950571489 then some 1370027 else none) else (if p == 260277702492139 then some 146389 else none)) else (if p < 266236843636523 then (if p == 264272498474407 then some 6948763 else none) else (if p < 270439981278967 then (if p == 266236843636523 then some 3215651 else none) else (if p == 270439981278967 then some 357661 else none)))) else (if p < 272412375515117 then (if p < 271254815440853 then (if p == 270446038614007 then some 1701767 else none) else (if p == 271254815440853 then some 3122143 else none)) else (if p < 274581531279917 then (if p == 272412375515117 then some 11110487 else none) else (if p < 279241462644733 then (if p == 274581531279917 then some 12984487 else none) else (if p == 279241462644733 then some 15040651 else none)))))))) else (if p < 445560544666777 then (if p < 352282294091743 then (if p < 312001148749267 then (if p < 287933180707819 then (if p < 284736576683761 then (if p < 283536561012703 then (if p == 279273747840991 then some 5149013 else none) else (if p == 283536561012703 then some 2060473 else none)) else (if p < 286945091552881 then (if p == 284736576683761 then some 1644229 else none) else (if p == 286945091552881 then some 4383109 else none))) else (if p < 290167987568609 then (if p < 290002076574179 then (if p == 287933180707819 then some 1612427 else none) else (if p == 290002076574179 then some 91583 else none)) else (if p < 290676538823621 then (if p == 290167987568609 then some 11985917 else none) else (if p < 300129746681813 then (if p == 290676538823621 then some 67453 else none) else (if p == 300129746681813 then some 1041169 else none))))) else (if p < 322899801800671 then (if p < 315061471077937 then (if p < 314183219039303 then (if p == 312001148749267 then some 4120981 else none) else (if p == 314183219039303 then some 10219031 else none)) else (if p < 317622984769487 then (if p == 315061471077937 then some 10455811 else none) else (if p < 322897237870303 then (if p == 317622984769487 then some 8617943 else none) else (if p == 322897237870303 then some 2163767 else none)))) else (if p < 330499945922539 then (if p < 327761243619619 then (if p == 322899801800671 then some 5406917 else none) else (if p == 327761243619619 then some 691147 else none)) else (if p < 334210413884713 then (if p == 330499945922539 then some 263533 else none) else (if p < 336801661714393 then (if p == 334210413884713 then some 1887409 else none) else (if p == 336801661714393 then some 5772997 else none)))))) else (if p < 396603721675751 then (if p < 371731616573539 then (if p < 357324703875053 then (if p < 356195789525321 then (if p == 352282294091743 then some 6149371 else none) else (if p == 356195789525321 then some 471997 else none)) else (if p < 366546794041301 then (if p == 357324703875053 then some 6382381 else none) else (if p < 369292643356657 then (if p == 366546794041301 then some 278437 else none) else (if p == 369292643356657 then some 753979 else none)))) else (if p < 386623583813587 then (if p < 383448774605593 then (if p == 371731616573539 then some 179041 else none) else (if p == 383448774605593 then some 2465621 else none)) else (if p < 392730685854179 then (if p == 386623583813587 then some 11027381 else none) else (if p < 394118029025713 then (if p == 392730685854179 then some 344207 else none) else (if p == 394118029025713 then some 13709291 else none))))) else (if p < 425301370209977 then (if p < 405669057921011 then (if p < 398303176128139 then (if p == 396603721675751 then some 971767 else none) else (if p == 398303176128139 then some 285283 else none)) else (if p < 417540331382257 then (if p == 405669057921011 then some 4077319 else none) else (if p < 421840379314163 then (if p == 417540331382257 then some 15695023 else none) else (if p == 421840379314163 then some 7717247 else none)))) else (if p < 428551710801859 then (if p < 425456111930819 then (if p == 425301370209977 then some 14627467 else none) else (if p == 425456111930819 then some 11455669 else none)) else (if p < 429646995748021 then (if p == 428551710801859 then some 10789453 else none) else (if p < 437124591517693 then (if p == 429646995748021 then some 227177 else none) else (if p == 437124591517693 then some 6760991 else none))))))) else (if p < 548432963960813 then (if p < 488731520042737 then (if p < 462380173766647 then (if p < 454258081152619 then (if p < 450691444434247 then (if p == 445560544666777 then some 796571 else none) else (if p == 450691444434247 then some 6037301 else none)) else (if p < 462370510995413 then (if p == 454258081152619 then some 959473 else none) else (if p == 462370510995413 then some 10687727 else none))) else (if p < 483613312614349 then (if p < 480725423030257 then (if p == 462380173766647 then some 486491 else none) else (if p == 480725423030257 then some 16921841 else none)) else (if p < 484288667582431 then (if p == 483613312614349 then some 167197 else none) else (if p < 488183162504441 then (if p == 484288667582431 then some 1322003 else none) else (if p == 488183162504441 then some 6461047 else none))))) else (if p < 519826595676139 then (if p < 492461654631701 then (if p < 491006239702039 then (if p == 488731520042737 then some 3422987 else none) else (if p == 491006239702039 then some 12403009 else none)) else (if p < 501934138898651 then (if p == 492461654631701 then some 2936821 else none) else (if p < 511139024985629 then (if p == 501934138898651 then some 2794019 else none) else (if p == 511139024985629 then some 516319 else none)))) else (if p < 527698892085319 then (if p < 522302377623497 then (if p == 519826595676139 then some 372917 else none) else (if p == 522302377623497 then some 1241249 else none)) else (if p < 528797373842167 then (if p == 527698892085319 then some 13266437 else none) else (if p < 545143018758241 then (if p == 528797373842167 then some 1294753 else none) else (if p == 545143018758241 then some 1969241 else none)))))) else (if p < 685641060016091 then (if p < 619223440244711 then (if p < 558785235066859 then (if p < 555007921254349 then (if p == 548432963960813 then some 8811227 else none) else (if p == 555007921254349 then some 5267611 else none)) else (if p < 566204424931819 then (if p == 558785235066859 then some 1537819 else none) else (if p < 581706073669583 then (if p == 566204424931819 then some 1862023 else none) else (if p == 581706073669583 then some 240763 else none)))) else (if p < 637877266220717 then (if p < 621608871804871 then (if p == 619223440244711 then some 754399 else none) else (if p == 621608871804871 then some 1964617 else none)) else (if p < 671397877645303 then (if p == 637877266220717 then some 16193153 else none) else (if p < 680729931538123 then (if p == 671397877645303 then some 18819461 else none) else (if p == 680729931538123 then some 4238579 else none))))) else (if p < 736509359553059 then (if p < 702675545702771 then (if p < 694045146977573 then (if p == 685641060016091 then some 24572411 else none) else (if p == 694045146977573 then some 9137047 else none)) else (if p < 709970326196191 then (if p == 702675545702771 then some 12976907 else none) else (if p < 729734248523173 then (if p == 709970326196191 then some 513041 else none) else (if p == 729734248523173 then some 8687603 else none)))) else (if p < 738630374637511 then (if p < 737339359047989 then (if p == 736509359553059 then some 11012747 else none) else (if p == 737339359047989 then some 2084449 else none)) else (if p < 738865978540003 then (if p == 738630374637511 then some 19689401 else none) else (if p < 750553017613303 then (if p == 738865978540003 then some 378533 else none) else (if p == 750553017613303 then some 290369 else none)))))))))) else (if p < 6293862223902887 then (if p < 2133031705378771 then (if p < 1209923610664939 then (if p < 954120551646961 then (if p < 831583420456939 then (if p < 813483416442859 then (if p < 792817495423223 then (if p < 791389687111619 then (if p == 788710027759933 then some 1460617 else none) else (if p == 791389687111619 then some 904643 else none)) else (if p < 799961139970033 then (if p == 792817495423223 then some 4312489 else none) else (if p == 799961139970033 then some 340477 else none))) else (if p < 824100725194727 then (if p < 817108938125903 then (if p == 813483416442859 then some 12522043 else none) else (if p == 817108938125903 then some 23779477 else none)) else (if p < 824102872940531 then (if p == 824100725194727 then some 6900937 else none) else (if p < 826249864806349 then (if p == 824102872940531 then some 5450477 else none) else (if p == 826249864806349 then some 15813709 else none))))) else (if p < 844538633626529 then (if p < 838495710576619 then (if p < 836556898164419 then (if p == 831583420456939 then some 1277299 else none) else (if p == 836556898164419 then some 4690121 else none)) else (if p < 844263869841383 then (if p == 838495710576619 then some 13312391 else none) else (if p < 844321043513341 then (if p == 844263869841383 then some 899179 else none) else (if p == 844321043513341 then some 336653 else none)))) else (if p < 905817410830327 then (if p < 886206371986597 then (if p == 844538633626529 then some 2270689 else none) else (if p == 886206371986597 then some 8339819 else none)) else (if p < 925271629692913 then (if p == 905817410830327 then some 479489 else none) else (if p < 938189846118739 then (if p == 925271629692913 then some 3887963 else none) else (if p == 938189846118739 then some 491357 else none)))))) else (if p < 1065989239209977 then (if p < 977068382373389 then (if p < 960176642793649 then (if p < 959777269043149 then (if p == 954120551646961 then some 4115297 else none) else (if p == 959777269043149 then some 422203 else none)) else (if p < 961750568533991 then (if p == 960176642793649 then some 671743 else none) else (if p == 961750568533991 then some 6431963 else none))) else (if p < 996948938703517 then (if p < 985009374822349 then (if p == 977068382373389 then some 1942273 else none) else (if p == 985009374822349 then some 26459857 else none)) else (if p < 1009700145463253 then (if p == 996948938703517 then some 20368373 else none) else (if p < 1055592993921371 then (if p == 1009700145463253 then some 1786451 else none) else (if p == 1055592993921371 then some 25547029 else none))))) else (if p < 1164216623659207 then (if p < 1090711101374431 then (if p < 1083285190673293 then (if p == 1065989239209977 then some 1634681 else none) else (if p == 1083285190673293 then some 2155133 else none)) else (if p < 1151523786428129 then (if p == 1090711101374431 then some 29647679 else none) else (if p < 1163471839297511 then (if p == 1151523786428129 then some 16337369 else none) else (if p == 1163471839297511 then some 28615049 else none)))) else (if p < 1182011249786819 then (if p < 1181636374133729 then (if p == 1164216623659207 then some 7985297 else none) else (if p == 1181636374133729 then some 23496713 else none)) else (if p < 1189029292356821 then (if p == 1182011249786819 then some 5119871 else none) else (if p < 1189655473310461 then (if p == 1189029292356821 then some 382061 else none) else (if p == 1189655473310461 then some 16659499 else none))))))) else (if p < 1551472279621861 then (if p < 1332246761963489 then (if p < 1260566220779321 then (if p < 1253114448789461 then (if p < 1229251581263863 then (if p == 1209923610664939 then some 278087 else none) else (if p == 1229251581263863 then some 4719241 else none)) else (if p < 1256987710602209 then (if p == 1253114448789461 then some 1734023 else none) else (if p == 1256987710602209 then some 4712453 else none))) else (if p < 1318142040170447 then (if p < 1266378086535161 then (if p == 1260566220779321 then some 15009493 else none) else (if p == 1266378086535161 then some 1437097 else none)) else (if p < 1325643803338697 then (if p == 1318142040170447 then some 35871839 else none) else (if p < 1330930370419423 then (if p == 1325643803338697 then some 3249263 else none) else (if p == 1330930370419423 then some 306919 else none))))) else (if p < 1396207310602219 then (if p < 1363037399961739 then (if p < 1346266860617671 then (if p == 1332246761963489 then some 3209161 else none) else (if p == 1346266860617671 then some 27019607 else none)) else (if p < 1365657800100697 then (if p == 1363037399961739 then some 16199459 else none) else (if p < 1373275611709409 then (if p == 1365657800100697 then some 1723669 else none) else (if p == 1373275611709409 then some 4037881 else none)))) else (if p < 1431000424905841 then (if p < 1417671234033259 then (if p == 1396207310602219 then some 1689049 else none) else (if p == 1417671234033259 then some 783269 else none)) else (if p < 1442745404401267 then (if p == 1431000424905841 then some 19469993 else none) else (if p < 1472937559265219 then (if p == 1442745404401267 then some 3914747 else none) else (if p == 1472937559265219 then some 325681 else none)))))) else (if p < 1891217999511527 then (if p < 1651466196484063 then (if p < 1576014999592939 then (if p < 1573465555975721 then (if p == 1551472279621861 then some 3584051 else none) else (if p == 1573465555975721 then some 7751089 else none)) else (if p < 1585997512612837 then (if p == 1576014999592939 then some 3431587 else none) else (if p < 1636066631090173 then (if p == 1585997512612837 then some 5247469 else none) else (if p == 1636066631090173 then some 1464689 else none)))) else (if p < 1790163498270659 then (if p < 1749000877244407 then (if p == 1651466196484063 then some 13226729 else none) else (if p == 1749000877244407 then some 22341769 else none)) else (if p < 1842772898212601 then (if p == 1790163498270659 then some 6964003 else none) else (if p < 1876382544033259 then (if p == 1842772898212601 then some 1466911 else none) else (if p == 1876382544033259 then some 4162321 else none))))) else (if p < 1966773058516459 then (if p < 1912048237674493 then (if p < 1908744669568981 then (if p == 1891217999511527 then some 476989 else none) else (if p == 1908744669568981 then some 211811 else none)) else (if p < 1922585856393173 then (if p == 1912048237674493 then some 905209 else none) else (if p < 1953961917546451 then (if p == 1922585856393173 then some 17121443 else none) else (if p == 1953961917546451 then some 24057083 else none)))) else (if p < 1970069286900721 then (if p < 1967973360202691 then (if p == 1966773058516459 then some 308713 else none) else (if p == 1967973360202691 then some 830477 else none)) else (if p < 1973903161686317 then (if p == 1970069286900721 then some 941557 else none) else (if p < 2064316985510419 then (if p == 1973903161686317 then some 24934471 else none) else (if p == 2064316985510419 then some 31184119 else none)))))))) else (if p < 3543904203833317 then (if p < 2726757211914859 then (if p < 2399885565579221 then (if p < 2233930636324861 then (if p < 2180859839938783 then (if p < 2163519850231741 then (if p == 2133031705378771 then some 948091 else none) else (if p == 2163519850231741 then some 13891961 else none)) else (if p < 2218788649959421 then (if p == 2180859839938783 then some 1235659 else none) else (if p == 2218788649959421 then some 3082231 else none))) else (if p < 2278181573742577 then (if p < 2251517285914783 then (if p == 2233930636324861 then some 22192889 else none) else (if p == 2251517285914783 then some 565937 else none)) else (if p < 2300655492024913 then (if p == 2278181573742577 then some 1258531 else none) else (if p < 2363703053390059 then (if p == 2300655492024913 then some 25814989 else none) else (if p == 2363703053390059 then some 40885661 else none))))) else (if p < 2582883084599287 then (if p < 2476780244041847 then (if p < 2453143585554407 then (if p == 2399885565579221 then some 432121 else none) else (if p == 2453143585554407 then some 409657 else none)) else (if p < 2532790915035431 then (if p == 2476780244041847 then some 19117009 else none) else (if p < 2551808221259867 then (if p == 2532790915035431 then some 339071 else none) else (if p == 2551808221259867 then some 6328141 else none)))) else (if p < 2623487703448487 then (if p < 2622747549106163 then (if p == 2582883084599287 then some 4241779 else none) else (if p == 2622747549106163 then some 30257077 else none)) else (if p < 2663916885502531 then (if p == 2623487703448487 then some 9324563 else none) else (if p < 2721991839450791 then (if p == 2663916885502531 then some 2481307 else none) else (if p == 2721991839450791 then some 1658009 else none)))))) else (if p < 3351284970971087 then (if p < 2998682279915827 then (if p < 2799740360955313 then (if p < 2742723907936567 then (if p == 2726757211914859 then some 3984791 else none) else (if p == 2742723907936567 then some 1231319 else none)) else (if p < 2932374349599701 then (if p == 2799740360955313 then some 1037249 else none) else (if p < 2965559521330547 then (if p == 2932374349599701 then some 978217 else none) else (if p == 2965559521330547 then some 3324817 else none)))) else (if p < 3223899158169367 then (if p < 3195471008895173 then (if p == 2998682279915827 then some 40914449 else none) else (if p == 3195471008895173 then some 2583461 else none)) else (if p < 3296411491762127 then (if p == 3223899158169367 then some 1639849 else none) else (if p < 3309657760665031 then (if p == 3296411491762127 then some 2304563 else none) else (if p == 3309657760665031 then some 2254267 else none))))) else (if p < 3417275417493461 then (if p < 3400614978955993 then (if p < 3351285073944761 then (if p == 3351284970971087 then some 300191 else none) else (if p == 3351285073944761 then some 33871457 else none)) else (if p < 3402489799313489 then (if p == 3400614978955993 then some 13362407 else none) else (if p < 3406768640819149 then (if p == 3402489799313489 then some 41471107 else none) else (if p == 3406768640819149 then some 47012597 else none)))) else (if p < 3475779586179037 then (if p < 3428404885585859 then (if p == 3417275417493461 then some 643031 else none) else (if p == 3428404885585859 then some 2041469 else none)) else (if p < 3497330323554271 then (if p == 3475779586179037 then some 4497403 else none) else (if p < 3513377728513859 then (if p == 3497330323554271 then some 123551 else none) else (if p == 3513377728513859 then some 374557 else none))))))) else (if p < 4453515594351613 then (if p < 3904966213224563 then (if p < 3674818329849773 then (if p < 3596748642582503 then (if p < 3580002818326483 then (if p == 3543904203833317 then some 886429 else none) else (if p == 3580002818326483 then some 11446361 else none)) else (if p < 3656975606874103 then (if p == 3596748642582503 then some 12518669 else none) else (if p == 3656975606874103 then some 193013 else none))) else (if p < 3694400267321287 then (if p < 3680553929905133 then (if p == 3674818329849773 then some 979379 else none) else (if p == 3680553929905133 then some 24181499 else none)) else (if p < 3799015606714633 then (if p == 3694400267321287 then some 1373591 else none) else (if p < 3799904933117933 then (if p == 3799015606714633 then some 748481 else none) else (if p == 3799904933117933 then some 11905679 else none))))) else (if p < 4145485706616131 then (if p < 3909333871635121 then (if p < 3904973649739751 then (if p == 3904966213224563 then some 6667019 else none) else (if p == 3904973649739751 then some 32883923 else none)) else (if p < 3935969242226477 then (if p == 3909333871635121 then some 19045573 else none) else (if p < 4116539136540653 then (if p == 3935969242226477 then some 1650647 else none) else (if p == 4116539136540653 then some 3194777 else none)))) else (if p < 4201887402597739 then (if p < 4195231368038407 then (if p == 4145485706616131 then some 2176397 else none) else (if p == 4195231368038407 then some 20917289 else none)) else (if p < 4362809827797151 then (if p == 4201887402597739 then some 20981231 else none) else (if p < 4393639822491593 then (if p == 4362809827797151 then some 49773781 else none) else (if p == 4393639822491593 then some 6561011 else none)))))) else (if p < 5105204286455771 then (if p < 4881217062174689 then (if p < 4608047303360467 then (if p < 4536016115347447 then (if p == 4453515594351613 then some 4508243 else none) else (if p == 4536016115347447 then some 22331891 else none)) else (if p < 4701858538979281 then (if p == 4608047303360467 then some 47231179 else none) else (if p < 4842882984837089 then (if p == 4701858538979281 then some 12929233 else none) else (if p == 4842882984837089 then some 9233657 else none)))) else (if p < 4907405239873511 then (if p < 4907403881677523 then (if p == 4881217062174689 then some 67040593 else none) else (if p == 4907403881677523 then some 45990859 else none)) else (if p < 5065512346140647 then (if p == 4907405239873511 then some 722509 else none) else (if p < 5066539615125497 then (if p == 5065512346140647 then some 38601601 else none) else (if p == 5066539615125497 then some 757993 else none))))) else (if p < 5488751570059237 then (if p < 5442597945563123 then (if p < 5253878404612081 then (if p == 5105204286455771 then some 5693549 else none) else (if p == 5253878404612081 then some 7081337 else none)) else (if p < 5450512356864139 then (if p == 5442597945563123 then some 29524661 else none) else (if p < 5451505366589419 then (if p == 5450512356864139 then some 493583 else none) else (if p == 5451505366589419 then some 59584061 else none)))) else (if p < 5626122530978471 then (if p < 5547321743343143 then (if p == 5488751570059237 then some 22079579 else none) else (if p == 5547321743343143 then some 2269843 else none)) else (if p < 6283700868218819 then (if p == 5626122530978471 then some 3071239 else none) else (if p < 6291602780913661 then (if p == 6283700868218819 then some 66946921 else none) else (if p == 6291602780913661 then some 3180223 else none))))))))) else (if p < 41325642748582111 then (if p < 13986797225533501 then (if p < 7749677767266767 then (if p < 6856827375451909 then (if p < 6723019844156383 then (if p < 6305699161039339 then (if p < 6302831103896609 then (if p == 6293862223902887 then some 1908631 else none) else (if p == 6302831103896609 then some 108037 else none)) else (if p < 6390942017790347 then (if p == 6305699161039339 then some 42303551 else none) else (if p == 6390942017790347 then some 6991657 else none))) else (if p < 6754987121049773 then (if p < 6754568364827897 then (if p == 6723019844156383 then some 3991619 else none) else (if p == 6754568364827897 then some 30868183 else none)) else (if p < 6804024173021171 then (if p == 6754987121049773 then some 16446301 else none) else (if p < 6815200391987149 then (if p == 6804024173021171 then some 553769 else none) else (if p == 6815200391987149 then some 26211901 else none))))) else (if p < 7313937263493373 then (if p < 7082586807317767 then (if p < 6993993464283103 then (if p == 6856827375451909 then some 554633 else none) else (if p == 6993993464283103 then some 73714237 else none)) else (if p < 7082586807317773 then (if p == 7082586807317767 then some 2078159 else none) else (if p < 7207928237572063 then (if p == 7082586807317773 then some 998983 else none) else (if p == 7207928237572063 then some 461971 else none)))) else (if p < 7563397324675931 then (if p < 7563254646691819 then (if p == 7313937263493373 then some 80153 else none) else (if p == 7563254646691819 then some 5551831 else none)) else (if p < 7599295265450137 then (if p == 7563397324675931 then some 11979599 else none) else (if p < 7633579505263501 then (if p == 7599295265450137 then some 3403891 else none) else (if p == 7633579505263501 then some 2859391 else none)))))) else (if p < 9009910296954859 then (if p < 8722417149150721 then (if p < 8108919267259373 then (if p < 8022021525471193 then (if p == 7749677767266767 then some 1797373 else none) else (if p == 8022021525471193 then some 5880437 else none)) else (if p < 8177145285181429 then (if p == 8108919267259373 then some 33638233 else none) else (if p < 8180269693264309 then (if p == 8177145285181429 then some 15394901 else none) else (if p == 8180269693264309 then some 67365437 else none)))) else (if p < 8852891919031241 then (if p < 8783259426959977 then (if p == 8722417149150721 then some 710189 else none) else (if p == 8783259426959977 then some 74997841 else none)) else (if p < 8991871606456259 then (if p == 8852891919031241 then some 3238811 else none) else (if p < 9007128387715063 then (if p == 8991871606456259 then some 576727 else none) else (if p == 9007128387715063 then some 24700649 else none))))) else (if p < 11010304866598897 then (if p < 10623880210976651 then (if p < 10275392042893303 then (if p == 9009910296954859 then some 2375059 else none) else (if p == 10275392042893303 then some 15602891 else none)) else (if p < 10933247895073549 then (if p == 10623880210976651 then some 604259 else none) else (if p < 10992322691350619 then (if p == 10933247895073549 then some 14498269 else none) else (if p == 10992322691350619 then some 102602807 else none)))) else (if p < 12338748252243593 then (if p < 11344881970037729 then (if p == 11010304866598897 then some 8055587 else none) else (if p == 11344881970037729 then some 1819603 else none)) else (if p < 13012980705333019 then (if p == 12338748252243593 then some 1776499 else none) else (if p < 13509046538747897 then (if p == 13012980705333019 then some 2290889 else none) else (if p == 13509046538747897 then some 9259571 else none))))))) else (if p < 21108026087833549 then (if p < 16509190713376723 then (if p < 15269196323491247 then (if p < 14739504466280441 then (if p < 14339968543188721 then (if p == 13986797225533501 then some 14630579 else none) else (if p == 14339968543188721 then some 100853 else none)) else (if p < 14751029241305317 then (if p == 14739504466280441 then some 1599877 else none) else (if p == 14751029241305317 then some 28111753 else none))) else (if p < 15951620328653627 then (if p < 15762444614081521 then (if p == 15269196323491247 then some 11107249 else none) else (if p == 15762444614081521 then some 10256089 else none)) else (if p < 16113518327018471 then (if p == 15951620328653627 then some 55785889 else none) else (if p < 16456390230933467 then (if p == 16113518327018471 then some 2129177 else none) else (if p == 16456390230933467 then some 17379827 else none))))) else (if p < 18151811152060367 then (if p < 17195380458274801 then (if p < 16906837094252537 then (if p == 16509190713376723 then some 3333433 else none) else (if p == 16906837094252537 then some 47347217 else none)) else (if p < 17996701130428393 then (if p == 17195380458274801 then some 1209379 else none) else (if p < 18080061991677937 then (if p == 17996701130428393 then some 22649323 else none) else (if p == 18080061991677937 then some 14376487 else none)))) else (if p < 19656244239265783 then (if p < 19624998627441197 then (if p == 18151811152060367 then some 457661 else none) else (if p == 19624998627441197 then some 3066293 else none)) else (if p < 19814261248229351 then (if p == 19656244239265783 then some 48053293 else none) else (if p < 20105375726923757 then (if p == 19814261248229351 then some 486407 else none) else (if p == 20105375726923757 then some 543287 else none)))))) else (if p < 26177172834091001 then (if p < 22018205207763619 then (if p < 21247760421953321 then (if p < 21174538409977357 then (if p == 21108026087833549 then some 6329507 else none) else (if p == 21174538409977357 then some 21921121 else none)) else (if p < 21629228618809291 then (if p == 21247760421953321 then some 450011 else none) else (if p < 21941812189986791 then (if p == 21629228618809291 then some 1188787 else none) else (if p == 21941812189986791 then some 508919 else none)))) else (if p < 23643898032685027 then (if p < 23087505651540647 then (if p == 22018205207763619 then some 4251769 else none) else (if p == 23087505651540647 then some 18676687 else none)) else (if p < 26006068995293813 then (if p == 23643898032685027 then some 25995859 else none) else (if p < 26177069754875891 then (if p == 26006068995293813 then some 178361 else none) else (if p == 26177069754875891 then some 1910323 else none))))) else (if p < 36024261533433847 then (if p < 27227756194430927 then (if p < 26418620729679613 then (if p == 26177172834091001 then some 4921043 else none) else (if p == 26418620729679613 then some 1280863 else none)) else (if p < 29496735877300171 then (if p == 27227756194430927 then some 130164101 else none) else (if p < 30959605946778349 then (if p == 29496735877300171 then some 4498873 else none) else (if p == 30959605946778349 then some 14378449 else none)))) else (if p < 37157989417941089 then (if p < 36293397922455019 then (if p == 36024261533433847 then some 164888509 else none) else (if p == 36293397922455019 then some 17304433 else none)) else (if p < 39250993774393133 then (if p == 37157989417941089 then some 151523 else none) else (if p < 39627929309429963 then (if p == 39250993774393133 then some 5070529 else none) else (if p == 39627929309429963 then some 11654287 else none)))))))) else (if p < 176666588635447241 then (if p < 84534185471262689 then (if p < 54042665637669881 then (if p < 49074200763941257 then (if p < 47058960145186777 then (if p < 41965274391303611 then (if p == 41325642748582111 then some 176260961 else none) else (if p == 41965274391303611 then some 17816779 else none)) else (if p < 48268314895712237 then (if p == 47058960145186777 then some 1462957 else none) else (if p == 48268314895712237 then some 161411 else none))) else (if p < 52354034920995887 then (if p < 50807430666158059 then (if p == 49074200763941257 then some 25310279 else none) else (if p == 50807430666158059 then some 548153 else none)) else (if p < 53537350654885831 then (if p == 52354034920995887 then some 283637 else none) else (if p < 54042664027079417 then (if p == 53537350654885831 then some 16881643 else none) else (if p == 54042664027079417 then some 511633 else none))))) else (if p < 72048587508944887 then (if p < 60968916799389671 then (if p < 54458482367465447 then (if p == 54042665637669881 then some 80059303 else none) else (if p == 54458482367465447 then some 5551873 else none)) else (if p < 69737022138232313 then (if p == 60968916799389671 then some 1086523 else none) else (if p < 69737381967900617 then (if p == 69737022138232313 then some 2027177 else none) else (if p == 69737381967900617 then some 21225833 else none)))) else (if p < 81775267092889549 then (if p < 75622990820147149 then (if p == 72048587508944887 then some 4496411 else none) else (if p == 75622990820147149 then some 468491 else none)) else (if p < 82662323557236727 then (if p == 81775267092889549 then some 24505423 else none) else (if p < 84018342318524371 then (if p == 82662323557236727 then some 336247 else none) else (if p == 84018342318524371 then some 12075911 else none)))))) else (if p < 108917101871235023 then (if p < 103176531263963093 then (if p < 85961980371332419 then (if p < 85810337592377311 then (if p == 84534185471262689 then some 469169 else none) else (if p == 85810337592377311 then some 38769277 else none)) else (if p < 87766697252690671 then (if p == 85961980371332419 then some 51374621 else none) else (if p < 94338542608580581 then (if p == 87766697252690671 then some 439687 else none) else (if p == 94338542608580581 then some 266099741 else none)))) else (if p < 104708691336364007 then (if p < 104708279019503603 then (if p == 103176531263963093 then some 4452797 else none) else (if p == 104708279019503603 then some 29939639 else none)) else (if p < 107076634930266073 then (if p == 104708691336364007 then some 2051111 else none) else (if p < 108085331275339763 then (if p == 107076634930266073 then some 15704551 else none) else (if p == 108085331275339763 then some 349871 else none))))) else (if p < 139611588448485343 then (if p < 132095326960967659 then (if p < 131650045879036007 then (if p == 108917101871235023 then some 37886701 else none) else (if p == 131650045879036007 then some 115654507 else none)) else (if p < 137180062798626761 then (if p == 132095326960967659 then some 14554049 else none) else (if p < 137651073316814833 then (if p == 137180062798626761 then some 151871 else none) else (if p == 137651073316814833 then some 42214567 else none)))) else (if p < 158514392353161191 then (if p < 157214907047084023 then (if p == 139611588448485343 then some 212461867 else none) else (if p == 157214907047084023 then some 275399 else none)) else (if p < 165330890895917023 then (if p == 158514392353161191 then some 11114087 else none) else (if p < 167904084215463887 then (if p == 165330890895917023 then some 70804423 else none) else (if p == 167904084215463887 then some 15775259 else none))))))) else (if p < 707467081711878107 then (if p < 274809382225175627 then (if p < 217761026660106179 then (if p < 184964244070875121 then (if p < 181528503118725089 then (if p == 176666588635447241 then some 23208503 else none) else (if p == 181528503118725089 then some 110520409 else none)) else (if p < 198473442718182397 then (if p == 184964244070875121 then some 2349163 else none) else (if p == 198473442718182397 then some 51203939 else none))) else (if p < 237678776215891943 then (if p < 227329974981885907 then (if p == 217761026660106179 then some 448561 else none) else (if p == 227329974981885907 then some 26069107 else none)) else (if p < 237760615028151077 then (if p == 237678776215891943 then some 31917883 else none) else (if p < 247955608708197211 then (if p == 237760615028151077 then some 4764311 else none) else (if p == 247955608708197211 then some 37699229 else none))))) else (if p < 412617505782395707 then (if p < 335805515944504421 then (if p < 285241766071244683 then (if p == 274809382225175627 then some 158408807 else none) else (if p == 285241766071244683 then some 387187183 else none)) else (if p < 371865299109037037 then (if p == 335805515944504421 then some 424273 else none) else (if p < 391663513739853361 then (if p == 371865299109037037 then some 491552441 else none) else (if p == 391663513739853361 then some 2304541 else none)))) else (if p < 504398212618252231 then (if p < 469878518853087217 then (if p == 412617505782395707 then some 278907919 else none) else (if p == 469878518853087217 then some 42361771 else none)) else (if p < 576350801945952247 then (if p == 504398212618252231 then some 5126183 else none) else (if p < 671611031889008843 then (if p == 576350801945952247 then some 1831013 else none) else (if p == 671611031889008843 then some 650200477 else none)))))) else (if p < 1111712123135721433 then (if p < 951042460112604311 then (if p < 760645136882335717 then (if p < 713281845084453233 then (if p == 707467081711878107 then some 4171087 else none) else (if p == 713281845084453233 then some 752287 else none)) else (if p < 872568884455014349 then (if p == 760645136882335717 then some 264133 else none) else (if p < 909004064488757203 then (if p == 872568884455014349 then some 778991977 else none) else (if p == 909004064488757203 then some 97802147 else none)))) else (if p < 991822434832788847 then (if p < 982593169044275149 then (if p == 951042460112604311 then some 426765343 else none) else (if p == 982593169044275149 then some 321396193 else none)) else (if p < 1061200622567817161 then (if p == 991822434832788847 then some 557436419 else none) else (if p < 1074008043092770783 then (if p == 1061200622567817161 then some 113184359 else none) else (if p == 1074008043092770783 then some 25753153 else none))))) else (if p < 3674937295934324701 then (if p < 2106417368758026503 then (if p < 1396099360983777259 then (if p == 1111712123135721433 then some 11390699 else none) else (if p == 1396099360983777259 then some 8688353 else none)) else (if p < 2485962619332814801 then (if p == 2106417368758026503 then some 1074023 else none) else (if p < 3026008388122116053 then (if p == 2485962619332814801 then some 294067 else none) else (if p == 3026008388122116053 then some 1662653 else none)))) else (if p < 4483837717625593333 then (if p < 4323455642275676119 then (if p == 3674937295934324701 then some 416553847 else none) else (if p == 4323455642275676119 then some 25842107 else none)) else (if p < 5289719654904758263 then (if p == 4483837717625593333 then some 23120623 else none) else (if p < 5764934208375762857 then (if p == 5289719654904758263 then some 198571 else none) else (if p == 5764934208375762857 then some 4454213 else none))))))))))))
 
 def findHint (p : Nat) := baseHint p
-
-def frequencies : ℕ → ℕ
-  | 0 => 0x10007af3d31e68f1277b3b99d84e9e71d38bdc2ee0e70037c1bbcdc66bbb58dab0d4a69b3469a04ce864a31d98c4c5b622b0f184cc0a5d62e7970cb705af2d11668b12565ab1156cab154aa9dd49aa3b4e9a72137a9a74c4a5e52ca94f48123dd1d28e046722f114c890416207900c7f03ec1ef0f387843a59d08e6471e37b1b80da46c032818f8c5461d2ff97bcbaa5bb2bd15a8ab45512a5151ca665152511284916480233112885c4141ce8e346f63781b00d5468232f1560a484dc26112188543ea1cb0a204882240f80730338158088043821810a084041820810208003f81f80fa07c03d81e80f207803b81d80ea07403981c80e207003781b80da06c03581a80d206803381980ca06403181880c206002f81780ba05c02d81680b205802b81580aa05402981480a2050027813809a04c0258128092048023811808a044021810808204001f80f807a03c01d80e807203801b80d806a03401980c806203001680b005602a01480a004e026011808804202000f807803a01c00d806803201800b805802a014007803801a00c0058028012008003801800a0040018008002000
-  | 1 => 0x10007cdbe35efaf707afbd39e72f2076f3b49d8aeb9754ba69d10e7871db8c9c4ae1a704b7edbcedd36c63611aead696ab3515a60d196683311970cad64eb23d8f8c65610b061816c005f8af8979ebbb5be2dcd6cab5a5a4ace964ab13568ab19572aac550aa454f6a66514288942aa0d4fe27b93b49c64c425f92e09644aa251d26a92146b23211728ad44e22410f0865413a07101a8013f89f8cfa27bc3bd9dc8ec875a3a59ce8e5271536b1b30d7c6ad34f1a3ccf466630397e0bcc5d52de96a0b1c57328593f09d24d826092a891846a234119c8cc465232118c8c4461230117c8bc45d22e116c8b445922c115c8ac45522a114c8a4451228113c89c44d226112c894449224111c88c445222110c88444122010fc87c43d21e10ec87443921b90d886a43421990c886243021790b885a42c21590a8852428213909884a424211908884242020f107483841b20d106483041720b1054828413209104482040f207103481840b2051024810407202100c8023ff1fe8fec7f23f71f88fb47d23e41ee0f5879a3c11d70e7c71a37a1af0cf86282e615909e44701eb0c4844c124000
-  | 2 => 0x10007d2be69f14f7e7b4bd5de84f2c772bb71d9eec475a3aa5d30e86725b90dc74e31710b83dbf4de86d7b695b32d8e6bd35a5aa0d3967cb3b99c2cd8665b2ed950c9562db14988cc3b616b079810bf45df2ed9750b9e5c82e0d6deb5b5942c81628b0b57eabb95b4ac7547aa154f8a7052fa94947ca284f8a7a13b69d34e2a6dd34498b4a6a51126e92a48d24311f08e54532279122884439a1850988343fc9fc4fd07dd3e71f08f5e79e3b31d74ea474639c1ca4e286fe35b9aacd3a69133e199cc9c6362ee1734b745a92c915e0ab253a29b94d8a6a53429994c8a6253029794b8a5a52c29594a8a525282939498a4a5242919488a4252028f9478a3a51c28d9468a3251828b9458a2a5142899448a225102879438a1a50c2859428a125082831414a085032811404a004ff27f13f49f84fb27d13e49f04f727b13d49e84f327913c49e04ef27613ac9d44e9274139c9cc4e527113849c04df26f13749b84db26c135c9ac4d526a134c9a44d126713349984ca26493189844be25b92c89584a524f125891247b235115487e4272040f947783881a60c105662530ed0540166000
-  | _ => 0x10007ed3f05f54f917bd3d99ea2f3c7933c4de00eec76bbb11d64e9e74539d5cc4e4e71d389dc28e006f63761b86db06cf3629aeed626a6b4e9a4cd1167eb3ad9b0cc4657b271910c7462fb131870c24607afed7cebd35dfaeb1732b875ba2d8169cb395932c495faae35662ae1544a8c53b298949ca3b513a84d3fe9ea4eba71136499e4c5a5dd2c695149e24992228fc473a34517c8ab44c22110de858421a0bd0388083f89f78f947b43cf9e28eee7643a79cf0e5071437f9bacdac6c13561a5cd0666f32d191cc6461b30217c0bb05ba2db16ccb605ae2d616a8b4e5a42d0967cb3859a2cc1654b2458f2c69628b0e5852c19600afc57c2bc95d8ae65712b715acad05642b01574ab45572aa1544a9a54a2a3150ca7e53c29c14d4a6452d2951498a4451e28c9454a2250e2851418a044fe27d13d49e24ec27213809b24d226693209844bb25b12c495a4a724f126092448c24291f88f0471235118c8ba456227912087e438217109883c4152040ff47e63e81ef0f5078e3ba1d58e7471e3811b80d8069833b1930c485f82e51658ac452427212588843dc1ae0a98378002000
-
-def freq (tab i : ℕ) := (tab >>> (13*i))%8192
-def locate (tab k : ℕ) : ℕ → ℕ → ℕ
-  | 0,b => b
-  | n+1,b => let v := b+2^n; locate tab k n (if freq tab v ≤ k then v else b)
-def bytes : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
-  | 0,_,_,_,out => out
-  | n+1,x,a,i,out =>
-    let k := x%4096
-    let t := frequencies a
-    let b := locate t k 8 0
-    let c := freq t b
-    let f := freq t (b+1)-c
-    bytes n (x/4096*f+k-c) (if b==0 then 0 else if b<8 then 1 else if b<128 then 2 else 3) (i+8) (out+(b <<< i))
 
 def seedCells (w : Nat) : Nat → Nat → Nat → List Nat → Nat × List Nat
   | 0,_,src,acc => (src,acc)
@@ -839,203 +817,71 @@ def q137 : List Nat := eval% seedRows 128 0 v137 []
 def v138 : Nat := 0x1390ffc983d7f8a2a10d8dade1fcc5c3bac906efdfedbbd8b0d1c3728497c388d7d1d01ff8ccffc7fbfe8002f5f6cda2959f88e90f8b85f2ffe59136c9b7fdc19d84910ee68d95d383a42f9197aeeab18ce20480b7c0bebff7e40bbdfffffec8a2108dbddcb090ffa26290a5a4e5fbf6bc65ec8b95f382bda827ea99e8d6f28c800890b785fc8fc0a309b7c2feb6a5ecdb15bd83f6b1e2fcb9098e99c595e5a3d90387d0d8deb8c4c005fa81a4e8f8a79b078fa29ee1c9a8000b8782dfffa7edff1a9ebaf7f3d2ddd905cac288a0b3f3a006849dc2f4c6dd9102f2b6a6f0fad95ba685cb95b9a108adb3dbc583a2a210e8a9b6b1b188e4129192ad048fd1fcd0f6e803e18c80e29ebff106f08aeae3a2880cbbb5dbda96b2cb02da85b903dcafc5bbd7acd9648bd38acab3d90103dffca687b58f8f04eaa3f591c8faf05b8b828cb98eb25e90ff9b84884e96df0102f6e2878ec6c89f0cfd8ebe95d5dbe150968c96d2cbe10580e1c6c7a6ef8a01f6c19dcfcd9bd406b2c4f9b78080cb02ffffcec0807cdfe8b3c180028389e1c6bed9ea01f3fe9ab1b4cd980580c6e49efbce9a65e4a1cbb4e4db02a5c59eaddaa6980106bfbfff058481f9c9c0d7c366feffd380e5c829abf7a2edf4c82dd8adb7b9bdd30124c489c0dbaf03e7e2ddf9a6b4d90101cbc7c0e9cadacf0189fcf8f6a69a9824f1eeaef88bf976e59090fdbf8901a78c8897daded12bc9c78df1a3d175abc2b0fdefd42497cdd8aa8dea67d6a5d4f3f88b018682a388e6b8b90187a79fd7bbc8e15ffafe8888408184808a4ecfffbd013ca3c9fbebd0c702439dbaa58a8ebf3ff7fbdefbf90188f3cab8e4aa34858cf2b8db38f3c0e59da99852eda6b75dce9acbd086d602a3eacde9e398b202d89087b9d401dfcff0f2ae86a37dfffc884ead9ac788f18141f2a5e1dcefa053e2b7cb92a3d23fbffffff88c018ffcfec0802e88f5acde9c8015e5998ba3a3f816fde7e7a99029f6bc9a9ade16ccb3ad8ea0c804c7e0aed6d3a93ad6c69fd0b911e4fdb53dc18384e69ffe479293eb809304cdceecdd99bb019dabfffbcbc6b12afefdfe82808099
 def q138 : List Nat := eval% seedRows 102 0 v138 []
 def ps : Array Nat := ([q0,q1,q2,q3,q4,q5,q6,q7,q8,q9,q10,q11,q12,q13,q14,q15,q16,q17,q18,q19,q20,q21,q22,q23,q24,q25,q26,q27,q28,q29,q30,q31,q32,q33,q34,q35,q36,q37,q38,q39,q40,q41,q42,q43,q44,q45,q46,q47,q48,q49,q50,q51,q52,q53,q54,q55,q56,q57,q58,q59,q60,q61,q62,q63,q64,q65,q66,q67,q68,q69,q70,q71,q72,q73,q74,q75,q76,q77,q78,q79,q80,q81,q82,q83,q84,q85,q86,q87,q88,q89,q90,q91,q92,q93,q94,q95,q96,q97,q98,q99,q100,q101,q102,q103,q104,q105,q106,q107,q108,q109,q110,q111,q112,q113,q114,q115,q116,q117,q118,q119,q120,q121,q122,q123,q124,q125,q126,q127,q128,q129,q130,q131,q132,q133,q134,q135,q136,q137,q138].flatten.mergeSort (· ≤ ·)).toArray
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j0 : JumpBook.Page := ⟨eval% tree ps 10 0 128, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j1 : JumpBook.Page := ⟨eval% tree ps 10 128 256, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j2 : JumpBook.Page := ⟨eval% tree ps 10 256 384, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j3 : JumpBook.Page := ⟨eval% tree ps 10 384 512, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j4 : JumpBook.Page := ⟨eval% tree ps 10 512 640, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j5 : JumpBook.Page := ⟨eval% tree ps 10 640 768, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j6 : JumpBook.Page := ⟨eval% tree ps 10 768 896, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j7 : JumpBook.Page := ⟨eval% tree ps 10 896 1024, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j8 : JumpBook.Page := ⟨eval% tree ps 10 1024 1152, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j9 : JumpBook.Page := ⟨eval% tree ps 10 1152 1280, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j10 : JumpBook.Page := ⟨eval% tree ps 10 1280 1408, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j11 : JumpBook.Page := ⟨eval% tree ps 10 1408 1536, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j12 : JumpBook.Page := ⟨eval% tree ps 10 1536 1664, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j13 : JumpBook.Page := ⟨eval% tree ps 10 1664 1792, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j14 : JumpBook.Page := ⟨eval% tree ps 10 1792 1920, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j15 : JumpBook.Page := ⟨eval% tree ps 10 1920 2048, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j16 : JumpBook.Page := ⟨eval% tree ps 10 2048 2176, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j17 : JumpBook.Page := ⟨eval% tree ps 10 2176 2304, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j18 : JumpBook.Page := ⟨eval% tree ps 10 2304 2432, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j19 : JumpBook.Page := ⟨eval% tree ps 10 2432 2560, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j20 : JumpBook.Page := ⟨eval% tree ps 10 2560 2688, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j21 : JumpBook.Page := ⟨eval% tree ps 10 2688 2816, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j22 : JumpBook.Page := ⟨eval% tree ps 10 2816 2944, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j23 : JumpBook.Page := ⟨eval% tree ps 10 2944 3072, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j24 : JumpBook.Page := ⟨eval% tree ps 10 3072 3200, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j25 : JumpBook.Page := ⟨eval% tree ps 10 3200 3328, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j26 : JumpBook.Page := ⟨eval% tree ps 10 3328 3456, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j27 : JumpBook.Page := ⟨eval% tree ps 10 3456 3584, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j28 : JumpBook.Page := ⟨eval% tree ps 10 3584 3712, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j29 : JumpBook.Page := ⟨eval% tree ps 10 3712 3840, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j30 : JumpBook.Page := ⟨eval% tree ps 10 3840 3968, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j31 : JumpBook.Page := ⟨eval% tree ps 10 3968 4096, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j32 : JumpBook.Page := ⟨eval% tree ps 10 4096 4224, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j33 : JumpBook.Page := ⟨eval% tree ps 10 4224 4352, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j34 : JumpBook.Page := ⟨eval% tree ps 10 4352 4480, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j35 : JumpBook.Page := ⟨eval% tree ps 10 4480 4608, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j36 : JumpBook.Page := ⟨eval% tree ps 10 4608 4736, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j37 : JumpBook.Page := ⟨eval% tree ps 10 4736 4864, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j38 : JumpBook.Page := ⟨eval% tree ps 10 4864 4992, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j39 : JumpBook.Page := ⟨eval% tree ps 10 4992 5120, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j40 : JumpBook.Page := ⟨eval% tree ps 10 5120 5248, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j41 : JumpBook.Page := ⟨eval% tree ps 10 5248 5376, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j42 : JumpBook.Page := ⟨eval% tree ps 10 5376 5504, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j43 : JumpBook.Page := ⟨eval% tree ps 10 5504 5632, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j44 : JumpBook.Page := ⟨eval% tree ps 10 5632 5760, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j45 : JumpBook.Page := ⟨eval% tree ps 10 5760 5888, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j46 : JumpBook.Page := ⟨eval% tree ps 10 5888 6016, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j47 : JumpBook.Page := ⟨eval% tree ps 10 6016 6144, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j48 : JumpBook.Page := ⟨eval% tree ps 10 6144 6272, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j49 : JumpBook.Page := ⟨eval% tree ps 10 6272 6400, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j50 : JumpBook.Page := ⟨eval% tree ps 10 6400 6528, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j51 : JumpBook.Page := ⟨eval% tree ps 10 6528 6656, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j52 : JumpBook.Page := ⟨eval% tree ps 10 6656 6784, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j53 : JumpBook.Page := ⟨eval% tree ps 10 6784 6912, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j54 : JumpBook.Page := ⟨eval% tree ps 10 6912 7040, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j55 : JumpBook.Page := ⟨eval% tree ps 10 7040 7168, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j56 : JumpBook.Page := ⟨eval% tree ps 10 7168 7296, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j57 : JumpBook.Page := ⟨eval% tree ps 10 7296 7424, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j58 : JumpBook.Page := ⟨eval% tree ps 10 7424 7552, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j59 : JumpBook.Page := ⟨eval% tree ps 10 7552 7680, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j60 : JumpBook.Page := ⟨eval% tree ps 10 7680 7808, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j61 : JumpBook.Page := ⟨eval% tree ps 10 7808 7936, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j62 : JumpBook.Page := ⟨eval% tree ps 10 7936 8064, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j63 : JumpBook.Page := ⟨eval% tree ps 10 8064 8192, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j64 : JumpBook.Page := ⟨eval% tree ps 10 8192 8320, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 10000000 in
 def j65 : JumpBook.Page := ⟨eval% tree ps 10 8320 8379, by decide +kernel⟩
 def jumps : JumpBook.Index := (.fork 16640704543 ((.fork 418701463 ((.fork 30295927 ((.fork 2931707 ((.fork 412567 ((.fork 63463 (.leaf j0) (.leaf j1))) ((.fork 1265657 (.leaf j2) (.leaf j3))))) ((.fork 10834591 ((.fork 5852927 (.leaf j4) (.leaf j5))) ((.fork 18301207 (.leaf j6) (.leaf j7))))))) ((.fork 143013601 ((.fork 71614463 ((.fork 48749851 (.leaf j8) (.leaf j9))) ((.fork 100650623 (.leaf j10) (.leaf j11))))) ((.fork 237975377 ((.fork 187281151 (.leaf j12) (.leaf j13))) ((.fork 310359107 (.leaf j14) (.leaf j15))))))))) ((.fork 2734681087 ((.fork 1143384607 ((.fork 677487511 ((.fork 550525663 (.leaf j16) (.leaf j17))) ((.fork 872361967 (.leaf j18) (.leaf j19))))) ((.fork 1779514727 ((.fork 1397399551 (.leaf j20) (.leaf j21))) ((.fork 2291661311 (.leaf j22) (.leaf j23))))))) ((.fork 6241087487 ((.fork 4126679071 ((.fork 3404730367 (.leaf j24) (.leaf j25))) ((.fork 5002425751 (.leaf j26) (.leaf j27))))) ((.fork 9368359423 ((.fork 7390587641 (.leaf j28) (.leaf j29))) ((.fork 10926255103 (.leaf j30) ((.fork 13753777951 (.leaf j31) (.leaf j32))))))))))))) ((.fork 630663675871 ((.fork 96846061111 ((.fork 38185652863 ((.fork 25396248571 ((.fork 20265291391 (.leaf j33) (.leaf j34))) ((.fork 30959792977 (.leaf j35) (.leaf j36))))) ((.fork 59127102967 ((.fork 48419042207 (.leaf j37) (.leaf j38))) ((.fork 75932168497 (.leaf j39) (.leaf j40))))))) ((.fork 236478626863 ((.fork 151170816431 ((.fork 118087737343 (.leaf j41) (.leaf j42))) ((.fork 199604716081 (.leaf j43) (.leaf j44))))) ((.fork 399365374207 ((.fork 302339830763 (.leaf j45) (.leaf j46))) ((.fork 500140444543 (.leaf j47) (.leaf j48))))))))) ((.fork 6459603943447 ((.fork 1653935984671 ((.fork 1022748442591 ((.fork 812081495167 (.leaf j49) (.leaf j50))) ((.fork 1299573073321 (.leaf j51) (.leaf j52))))) ((.fork 3128872626181 ((.fork 2130031542271 (.leaf j53) (.leaf j54))) ((.fork 4260573905023 (.leaf j55) (.leaf j56))))))) ((.fork 51607924637761 ((.fork 15134020861951 ((.fork 9522792888991 (.leaf j57) (.leaf j58))) ((.fork 26384755876607 (.leaf j59) (.leaf j60))))) ((.fork 272525617843207 ((.fork 109661286760351 (.leaf j61) (.leaf j62))) ((.fork 874248914597887 (.leaf j63) ((.fork 9006073438618111 (.leaf j64) (.leaf j65))))))))))))))
 
@@ -1432,8 +1278,6 @@ structure GoodTree where
 
 end BudgetWalk
 
-
-
 deriving instance Lean.ToExpr for BudgetWalk.RowData
 deriving instance Lean.ToExpr for BudgetWalk.RowTree
 
@@ -1484,424 +1328,144 @@ theorem Index.valid (w : ℕ) : ∀ t : Index, (t.seek w).valid = true
   | .fork b l h => by
     simp only [Index.seek]; split <;> first | exact Index.valid w l | exact Index.valid w h
 
-
-
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a0 : GoodTree := ⟨eval% page 128 Seed.v0, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a1 : GoodTree := ⟨eval% page 128 Seed.v1, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a2 : GoodTree := ⟨eval% page 128 Seed.v2, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a3 : GoodTree := ⟨eval% page 128 Seed.v3, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a4 : GoodTree := ⟨eval% page 128 Seed.v4, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a5 : GoodTree := ⟨eval% page 128 Seed.v5, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a6 : GoodTree := ⟨eval% page 128 Seed.v6, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a7 : GoodTree := ⟨eval% page 128 Seed.v7, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a8 : GoodTree := ⟨eval% page 128 Seed.v8, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a9 : GoodTree := ⟨eval% page 128 Seed.v9, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a10 : GoodTree := ⟨eval% page 128 Seed.v10, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a11 : GoodTree := ⟨eval% page 128 Seed.v11, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a12 : GoodTree := ⟨eval% page 128 Seed.v12, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a13 : GoodTree := ⟨eval% page 128 Seed.v13, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a14 : GoodTree := ⟨eval% page 128 Seed.v14, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a15 : GoodTree := ⟨eval% page 128 Seed.v15, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a16 : GoodTree := ⟨eval% page 128 Seed.v16, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a17 : GoodTree := ⟨eval% page 128 Seed.v17, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a18 : GoodTree := ⟨eval% page 128 Seed.v18, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a19 : GoodTree := ⟨eval% page 128 Seed.v19, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a20 : GoodTree := ⟨eval% page 128 Seed.v20, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a21 : GoodTree := ⟨eval% page 128 Seed.v21, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a22 : GoodTree := ⟨eval% page 128 Seed.v22, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a23 : GoodTree := ⟨eval% page 128 Seed.v23, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a24 : GoodTree := ⟨eval% page 128 Seed.v24, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a25 : GoodTree := ⟨eval% page 128 Seed.v25, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a26 : GoodTree := ⟨eval% page 128 Seed.v26, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a27 : GoodTree := ⟨eval% page 128 Seed.v27, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a28 : GoodTree := ⟨eval% page 128 Seed.v28, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a29 : GoodTree := ⟨eval% page 128 Seed.v29, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a30 : GoodTree := ⟨eval% page 128 Seed.v30, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a31 : GoodTree := ⟨eval% page 128 Seed.v31, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a32 : GoodTree := ⟨eval% page 128 Seed.v32, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a33 : GoodTree := ⟨eval% page 128 Seed.v33, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a34 : GoodTree := ⟨eval% page 128 Seed.v34, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a35 : GoodTree := ⟨eval% page 128 Seed.v35, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a36 : GoodTree := ⟨eval% page 128 Seed.v36, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a37 : GoodTree := ⟨eval% page 128 Seed.v37, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a38 : GoodTree := ⟨eval% page 128 Seed.v38, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a39 : GoodTree := ⟨eval% page 128 Seed.v39, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a40 : GoodTree := ⟨eval% page 128 Seed.v40, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a41 : GoodTree := ⟨eval% page 128 Seed.v41, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a42 : GoodTree := ⟨eval% page 128 Seed.v42, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a43 : GoodTree := ⟨eval% page 128 Seed.v43, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a44 : GoodTree := ⟨eval% page 128 Seed.v44, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a45 : GoodTree := ⟨eval% page 128 Seed.v45, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a46 : GoodTree := ⟨eval% page 128 Seed.v46, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a47 : GoodTree := ⟨eval% page 128 Seed.v47, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a48 : GoodTree := ⟨eval% page 128 Seed.v48, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a49 : GoodTree := ⟨eval% page 128 Seed.v49, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a50 : GoodTree := ⟨eval% page 128 Seed.v50, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a51 : GoodTree := ⟨eval% page 128 Seed.v51, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a52 : GoodTree := ⟨eval% page 128 Seed.v52, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a53 : GoodTree := ⟨eval% page 128 Seed.v53, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a54 : GoodTree := ⟨eval% page 128 Seed.v54, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a55 : GoodTree := ⟨eval% page 128 Seed.v55, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a56 : GoodTree := ⟨eval% page 128 Seed.v56, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a57 : GoodTree := ⟨eval% page 128 Seed.v57, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a58 : GoodTree := ⟨eval% page 128 Seed.v58, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a59 : GoodTree := ⟨eval% page 128 Seed.v59, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a60 : GoodTree := ⟨eval% page 128 Seed.v60, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a61 : GoodTree := ⟨eval% page 128 Seed.v61, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a62 : GoodTree := ⟨eval% page 128 Seed.v62, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a63 : GoodTree := ⟨eval% page 128 Seed.v63, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a64 : GoodTree := ⟨eval% page 128 Seed.v64, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a65 : GoodTree := ⟨eval% page 128 Seed.v65, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a66 : GoodTree := ⟨eval% page 128 Seed.v66, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a67 : GoodTree := ⟨eval% page 128 Seed.v67, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a68 : GoodTree := ⟨eval% page 128 Seed.v68, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a69 : GoodTree := ⟨eval% page 128 Seed.v69, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a70 : GoodTree := ⟨eval% page 128 Seed.v70, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a71 : GoodTree := ⟨eval% page 128 Seed.v71, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a72 : GoodTree := ⟨eval% page 128 Seed.v72, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a73 : GoodTree := ⟨eval% page 128 Seed.v73, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a74 : GoodTree := ⟨eval% page 128 Seed.v74, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a75 : GoodTree := ⟨eval% page 128 Seed.v75, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a76 : GoodTree := ⟨eval% page 128 Seed.v76, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a77 : GoodTree := ⟨eval% page 128 Seed.v77, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a78 : GoodTree := ⟨eval% page 128 Seed.v78, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a79 : GoodTree := ⟨eval% page 128 Seed.v79, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a80 : GoodTree := ⟨eval% page 128 Seed.v80, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a81 : GoodTree := ⟨eval% page 128 Seed.v81, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a82 : GoodTree := ⟨eval% page 128 Seed.v82, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a83 : GoodTree := ⟨eval% page 128 Seed.v83, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a84 : GoodTree := ⟨eval% page 128 Seed.v84, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a85 : GoodTree := ⟨eval% page 128 Seed.v85, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a86 : GoodTree := ⟨eval% page 128 Seed.v86, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a87 : GoodTree := ⟨eval% page 128 Seed.v87, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a88 : GoodTree := ⟨eval% page 128 Seed.v88, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a89 : GoodTree := ⟨eval% page 128 Seed.v89, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a90 : GoodTree := ⟨eval% page 128 Seed.v90, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a91 : GoodTree := ⟨eval% page 128 Seed.v91, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a92 : GoodTree := ⟨eval% page 128 Seed.v92, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a93 : GoodTree := ⟨eval% page 128 Seed.v93, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a94 : GoodTree := ⟨eval% page 128 Seed.v94, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a95 : GoodTree := ⟨eval% page 128 Seed.v95, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a96 : GoodTree := ⟨eval% page 128 Seed.v96, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a97 : GoodTree := ⟨eval% page 128 Seed.v97, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a98 : GoodTree := ⟨eval% page 128 Seed.v98, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a99 : GoodTree := ⟨eval% page 128 Seed.v99, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a100 : GoodTree := ⟨eval% page 128 Seed.v100, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a101 : GoodTree := ⟨eval% page 128 Seed.v101, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a102 : GoodTree := ⟨eval% page 128 Seed.v102, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a103 : GoodTree := ⟨eval% page 128 Seed.v103, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a104 : GoodTree := ⟨eval% page 128 Seed.v104, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a105 : GoodTree := ⟨eval% page 128 Seed.v105, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a106 : GoodTree := ⟨eval% page 128 Seed.v106, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a107 : GoodTree := ⟨eval% page 128 Seed.v107, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a108 : GoodTree := ⟨eval% page 128 Seed.v108, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a109 : GoodTree := ⟨eval% page 128 Seed.v109, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a110 : GoodTree := ⟨eval% page 128 Seed.v110, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a111 : GoodTree := ⟨eval% page 128 Seed.v111, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a112 : GoodTree := ⟨eval% page 128 Seed.v112, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a113 : GoodTree := ⟨eval% page 128 Seed.v113, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a114 : GoodTree := ⟨eval% page 128 Seed.v114, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a115 : GoodTree := ⟨eval% page 128 Seed.v115, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a116 : GoodTree := ⟨eval% page 128 Seed.v116, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a117 : GoodTree := ⟨eval% page 128 Seed.v117, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a118 : GoodTree := ⟨eval% page 128 Seed.v118, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a119 : GoodTree := ⟨eval% page 128 Seed.v119, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a120 : GoodTree := ⟨eval% page 128 Seed.v120, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a121 : GoodTree := ⟨eval% page 128 Seed.v121, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a122 : GoodTree := ⟨eval% page 128 Seed.v122, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a123 : GoodTree := ⟨eval% page 128 Seed.v123, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a124 : GoodTree := ⟨eval% page 128 Seed.v124, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a125 : GoodTree := ⟨eval% page 128 Seed.v125, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a126 : GoodTree := ⟨eval% page 128 Seed.v126, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a127 : GoodTree := ⟨eval% page 128 Seed.v127, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a128 : GoodTree := ⟨eval% page 128 Seed.v128, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a129 : GoodTree := ⟨eval% page 128 Seed.v129, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a130 : GoodTree := ⟨eval% page 128 Seed.v130, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a131 : GoodTree := ⟨eval% page 128 Seed.v131, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a132 : GoodTree := ⟨eval% page 128 Seed.v132, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a133 : GoodTree := ⟨eval% page 128 Seed.v133, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a134 : GoodTree := ⟨eval% page 128 Seed.v134, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a135 : GoodTree := ⟨eval% page 128 Seed.v135, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a136 : GoodTree := ⟨eval% page 128 Seed.v136, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a137 : GoodTree := ⟨eval% page 128 Seed.v137, by decide +kernel⟩
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 9999999 in
 def a138 : GoodTree := ⟨eval% page 102 Seed.v138, by decide +kernel⟩
 def ix : Index := (.fork 5189419771 ((.fork 167981287 ((.fork 15265003 ((.fork 1648033 ((.fork 286277 ((.fork 56827 ((.fork 13287 (.leaf a0) (.leaf a1))) ((.fork 149507 (.leaf a2) (.leaf a3))))) ((.fork 761623 ((.fork 488617 (.leaf a4) (.leaf a5))) ((.fork 1117301 (.leaf a6) (.leaf a7))))))) ((.fork 4950101 ((.fork 2956687 ((.fork 2290213 (.leaf a8) (.leaf a9))) ((.fork 3787363 (.leaf a10) (.leaf a11))))) ((.fork 8202379 ((.fork 6601543 (.leaf a12) (.leaf a13))) ((.fork 9995647 (.leaf a14) ((.fork 12415003 (.leaf a15) (.leaf a16))))))))))) ((.fork 54412543 ((.fork 29772761 ((.fork 21669217 ((.fork 18310351 (.leaf a17) (.leaf a18))) ((.fork 26169337 (.leaf a19) (.leaf a20))))) ((.fork 40262599 ((.fork 35135257 (.leaf a21) (.leaf a22))) ((.fork 47316263 (.leaf a23) (.leaf a24))))))) ((.fork 94493323 ((.fork 73225213 ((.fork 62548897 (.leaf a25) (.leaf a26))) ((.fork 80983169 (.leaf a27) (.leaf a28))))) ((.fork 116369537 ((.fork 104588569 (.leaf a29) (.leaf a30))) ((.fork 134208847 (.leaf a31) ((.fork 150338983 (.leaf a32) (.leaf a33))))))))))))) ((.fork 1031724523 ((.fork 416936851 ((.fork 270483007 ((.fork 213120137 ((.fork 193507393 (.leaf a34) (.leaf a35))) ((.fork 237915691 (.leaf a36) (.leaf a37))))) ((.fork 324559803 ((.fork 302905739 (.leaf a38) (.leaf a39))) ((.fork 374608029 (.leaf a40) (.leaf a41))))))) ((.fork 615807571 ((.fork 504044183 ((.fork 458580387 (.leaf a42) (.leaf a43))) ((.fork 567732481 (.leaf a44) (.leaf a45))))) ((.fork 762673543 ((.fork 670973209 (.leaf a46) (.leaf a47))) ((.fork 833742631 (.leaf a48) ((.fork 918516931 (.leaf a49) (.leaf a50))))))))))) ((.fork 2386543897 ((.fork 1525743337 ((.fork 1240999103 ((.fork 1145316761 (.leaf a51) (.leaf a52))) ((.fork 1344432427 (.leaf a53) (.leaf a54))))) ((.fork 1803606033 ((.fork 1615445707 (.leaf a55) (.leaf a56))) ((.fork 1998061531 (.leaf a57) ((.fork 2164254671 (.leaf a58) (.leaf a59))))))))) ((.fork 3411042751 ((.fork 2862770881 ((.fork 2559311443 (.leaf a60) (.leaf a61))) ((.fork 3154092541 (.leaf a62) (.leaf a63))))) ((.fork 4034650111 ((.fork 3695294181 (.leaf a64) (.leaf a65))) ((.fork 4436138939 (.leaf a66) ((.fork 4809654271 (.leaf a67) (.leaf a68))))))))))))))) ((.fork 186047640137 ((.fork 27018393859 ((.fork 10923436969 ((.fork 7672730041 ((.fork 6349029241 ((.fork 5803902107 (.leaf a69) (.leaf a70))) ((.fork 6974700749 (.leaf a71) (.leaf a72))))) ((.fork 9376688269 ((.fork 8386476789 (.leaf a73) (.leaf a74))) ((.fork 10131741007 (.leaf a75) (.leaf a76))))))) ((.fork 16129859401 ((.fork 13344595189 ((.fork 12461179141 (.leaf a77) (.leaf a78))) ((.fork 14566555963 (.leaf a79) (.leaf a80))))) ((.fork 19705607353 ((.fork 18159782059 (.leaf a81) (.leaf a82))) ((.fork 21680170481 (.leaf a83) ((.fork 24959344897 (.leaf a84) (.leaf a85))))))))))) ((.fork 72652676497 ((.fork 40915955127 ((.fork 33545905103 ((.fork 29762200129 (.leaf a86) (.leaf a87))) ((.fork 37782001613 (.leaf a88) (.leaf a89))))) ((.fork 51539607551 ((.fork 46971932599 (.leaf a90) (.leaf a91))) ((.fork 57256638217 (.leaf a92) ((.fork 64551264013 (.leaf a93) (.leaf a94))))))))) ((.fork 110116928959 ((.fork 88734859651 ((.fork 79450416127 (.leaf a95) (.leaf a96))) ((.fork 100913249791 (.leaf a97) (.leaf a98))))) ((.fork 134341695841 ((.fork 119160138511 (.leaf a99) (.leaf a100))) ((.fork 151168569347 (.leaf a101) ((.fork 163767185233 (.leaf a102) (.leaf a103))))))))))))) ((.fork 1849988433067 ((.fork 491010832769 ((.fork 300053238181 ((.fork 224947219971 ((.fork 205161604789 (.leaf a104) (.leaf a105))) ((.fork 266171969563 (.leaf a106) (.leaf a107))))) ((.fork 390666166559 ((.fork 329855925521 (.leaf a108) (.leaf a109))) ((.fork 423744241537 (.leaf a110) (.leaf a111))))))) ((.fork 824531427527 ((.fork 630586636447 ((.fork 549684503041 (.leaf a112) (.leaf a113))) ((.fork 714837327829 (.leaf a114) (.leaf a115))))) ((.fork 1107891766659 ((.fork 932009158929 (.leaf a116) (.leaf a117))) ((.fork 1280929085521 (.leaf a118) ((.fork 1597098688511 (.leaf a119) (.leaf a120))))))))))) ((.fork 14451843475141 ((.fork 4256806147873 ((.fork 2678088462337 ((.fork 2252803476067 (.leaf a121) (.leaf a122))) ((.fork 3415009002367 (.leaf a123) (.leaf a124))))) ((.fork 6614337796903 ((.fork 5045298211207 (.leaf a125) (.leaf a126))) ((.fork 8520132202657 (.leaf a127) ((.fork 11010552335347 (.leaf a128) (.leaf a129))))))))) ((.fork 68168903559331 ((.fork 28583703347233 ((.fork 21265258333171 (.leaf a130) (.leaf a131))) ((.fork 41188326685147 (.leaf a132) (.leaf a133))))) ((.fork 244061006005517 ((.fork 111744022123777 (.leaf a134) (.leaf a135))) ((.fork 614622151573603 (.leaf a136) ((.fork 3025297587306499 (.leaf a137) (.leaf a138))))))))))))))))
 def pool (w : ℕ) := ix.seek w
@@ -1909,11 +1473,6 @@ def pool (w : ℕ) := ix.seek w
 theorem valid (w : ℕ) : (pool w).valid=true := Index.valid w ix
 
 end BudgetWalk.Literal
-
-
-
-
-
 
 /-! Subsets of reserves and their residual lists in the H4 walk. -/
 namespace BudgetWalk.Ambient
@@ -1968,8 +1527,6 @@ theorem rest : ∀ {O F : List ℕ} {w : ℕ},
       simpa [remains,List.filter_cons,Nat.mul_mod_right] using (hfilter.trans (rest ps nd' hv))
 
 end BudgetWalk.Ambient
-
-
 
 /-! Intersecting freely chosen masks bounds the range required of every subproduct. -/
 namespace BudgetWalk.Mask
@@ -2107,8 +1664,6 @@ theorem scan_sound (tag : ℕ → ℕ) (bound : Levels) (test : ℕ → ℕ → 
 
 end BudgetWalk.Mask
 
-
-
 /-! Prune a sorted reserve suffix at the first product above the current bound. -/
 namespace BudgetWalk.Mask
 
@@ -2152,7 +1707,6 @@ theorem fast_eq (tag : ℕ → ℕ) (bound : Levels) (test : ℕ → ℕ → ℕ
 
 end BudgetWalk.Mask
 
-
 namespace BudgetWalk.Ambient
 open Mask
 structure Key where
@@ -2178,8 +1732,6 @@ def products (H : ℕ) (O : List ℕ) : List (ℕ × ℕ) := O.foldl (fun ds q =
   ds ++ ds.filterMap (fun x => if 2*q*x.1 ≤ H then some (q*x.1,x.2+1) else none)) [(1,0)]
 
 end BudgetWalk.Ambient
-
-
 
 /-! Additive integer upper bounds for the deficit of a product. -/
 namespace BudgetWalk.Loss
@@ -2239,8 +1791,6 @@ theorem conclude {Q c b u l f : Nat} (pos : 0<u)
 
 end BudgetWalk.Loss
 
-
-
 /-! The loss certificate uses only integer products and the checked chain bounds. -/
 namespace BudgetWalk.Loss
 
@@ -2278,8 +1828,6 @@ theorem additive {R : Finset ℕ} {O : List ℕ} {N A B H : ℕ}
   simpa only [U,D,up,down,Nat.mul_assoc] using reach
 
 end BudgetWalk.Loss
-
-
 
 /-! A packed prefix sum performs independent, carry-free integer sums in many states. -/
 namespace BudgetWalk.Lanes
@@ -2348,8 +1896,6 @@ theorem extracted : ∀ n i xs, i<n → total xs < base → digit (packed n xs) 
 
 end BudgetWalk.Lanes
 
-
-
 /-! A sparse state mask is already in the correct base for carry-free fee sums. -/
 namespace BudgetWalk.Lanes
 def basis : Nat → Nat
@@ -2399,7 +1945,6 @@ theorem compressedBit : ∀ n m i, i<n → (compress n m).testBit i=m.testBit (8
 
 end BudgetWalk.Lanes
 
-
 namespace BudgetWalk.Lanes
 
 structure Charge where
@@ -2413,8 +1958,6 @@ structure Charge where
 
 def Charge.pair (a : Charge) := (a.mask,a.value)
 end BudgetWalk.Lanes
-
-
 
 /-! Each sparse prefix contains both the number and the cost of the active rows. -/
 namespace BudgetWalk.Prices
@@ -2475,7 +2018,6 @@ theorem splitWindow (l h i : Nat) (lh : l≤h) : ∀ xs,
     all_goals omega
 
 end BudgetWalk.Prices
-
 
 /-! Certified sparse prefix queries over sorted candidate primes. -/
 namespace BudgetWalk.Book
@@ -2580,8 +2122,6 @@ theorem windowValue {n lo hi i l h : Nat} (t : Prefix) (yes : t.ok n lo hi=true)
   omega
 end BudgetWalk.Book
 
-
-
 /-! The two fields of a range certificate give its precise number of entries and its additive cost. -/
 namespace BudgetWalk.Book
 open Lanes Prices Loss
@@ -2622,7 +2162,6 @@ theorem covers_by_count {picks : List Nat} {xs : List Charge} (distinct : picks.
   exact perm.mem_iff.mp (List.mem_map_of_mem hx)
 
 end BudgetWalk.Book
-
 
 /-! Every eligible true prime occurs in the certified price book with the required charge and successor. -/
 namespace BudgetWalk.Market
@@ -2698,7 +2237,6 @@ theorem rowOK_sound {pool : ℕ → RowData} (valid : ∀ w,(pool w).valid=true)
   apply permits_of wp eq
   simpa only [hp,val.2 z hz,not_lt.mpr lo,not_le.mpr hi,nf,and_false,or_self,decide_false,Bool.false_or] using h
 
-
 theorem mask_cover {pool : ℕ → RowData} (valid : ∀ w,(pool w).valid=true)
     {tree : Book.Prefix} {U O F : List ℕ} {w p i low start H b : ℕ} {levels : Levels} {tag : ℕ → ℕ}
     (hm : levels.sorted=true)
@@ -2726,8 +2264,6 @@ theorem mask_cover {pool : ℕ → RowData} (valid : ∀ w,(pool w).valid=true)
   exact permits_sound hit ba
 
 end BudgetWalk.Market
-
-
 
 /-! Joint registration of the price book, the dyadic domain, and the per-state readouts. -/
 namespace BudgetWalk.Mask
@@ -2962,8 +2498,6 @@ theorem read_fields {t : Board} (s : BoardSound t) {i l h : ℕ} (idx : i<t.n) (
 
 end BudgetWalk.Market
 
-
-
 /-! The least prime lies below the certified cutoff and has an explicitly checked successor. -/
 namespace BudgetWalk.Market
 open Mask Ambient Lanes Prices Book Loss
@@ -3028,7 +2562,6 @@ theorem fails_sound {R : Finset ℕ} {O : List ℕ} {N A B H : ℕ} {board : Boa
     change reading board.n c.b c.cutoff H board.book / radix = (xs.map chargeFee).sum at fees
     rw [eqs,←fees] at sub
     exact (not_lt_of_ge (reach.trans (Nat.add_le_add_left (Nat.mul_le_mul_left _ (Nat.add_le_add_left sub _)) _))) (of_decide_eq_true run)
-
 
 def pickedOK (board : Board) (c : Claim) (L t : ℕ) (O : List ℕ)
     (next : ℕ → ℕ → List ℕ → Bool) (p : ℕ) : Bool :=
@@ -3135,7 +2668,6 @@ theorem oneUse {R : Finset ℕ} {O : List ℕ} {N A B : ℕ} (s : Feasible R O N
   split at budget <;> omega
 end BudgetWalk
 
-
 /-! Distinct proposed rebates each certify a different charge which cannot belong to the actual ledger. -/
 namespace BudgetWalk.Market.Rebate
 open Book Prices Lanes Loss
@@ -3202,7 +2734,6 @@ theorem missing {R : Finset ℕ} {O : List ℕ} {N A B H : ℕ} {b : Board} {c :
   · obtain ⟨a,mem,ea,amt⟩ := member ex
     exact ⟨a,mem,ea ▸ x,by simp [ends,ea],amt⟩
 end BudgetWalk.Market.Rebate
-
 
 /-! A packed window includes every small actual root. Incompatible pairs lower its available total. -/
 namespace BudgetWalk.Market.Rebate
@@ -3345,7 +2876,6 @@ theorem accepts_sound {board : Board} (ok : BoardSound board) (c : Claim) (bs : 
 
 end BudgetWalk.Market.Rebate
 
-
 /-! Check small groups independently and compose their actual H4 closures. -/
 namespace BudgetWalk.Market.Rebate
 open Ambient
@@ -3410,7 +2940,6 @@ theorem close (pool : ℕ → RowData) (valid : ∀ w,(pool w).valid=true)
     · exact ihs _ _ _ tail
 
 end BudgetWalk.Market.Rebate
-
 
 /-! Generate numerical price and adjacency data. The subsequent kernel check verifies both independently. -/
 namespace BudgetWalk.Market.Rebate
@@ -3553,1413 +3082,884 @@ theorem verifyParts (cs : List Key) (p : Market.Rebate.Parts) (h : Market.Rebate
   repeat' first | apply Market.Rebate.Checked.group | exact Market.Rebate.Checked.nil
   all_goals decide +kernel) : Market.Rebate.Checked pool (cache cs) p := h
 
-
 def ck0 : Key := ⟨1664,49,[1663, 991, 37, 43, 47, 1523]⟩
 def cl0 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part0 : Market.Rebate.Parts := eval% proposeParts ck0 cl0
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed0 : Market.Rebate.Checked pool (cache cl0) part0 := verifyParts _ _
 theorem done0 : Dead ck0.N ck0.t ck0.O := stitch ck0 cl0 part0 nilClosed passed0
 def ck1 : Key := ⟨1524,42,[1523, 47, 43, 37, 13, 991]⟩
 def cl1 : List Key := [ck0]
-set_option maxRecDepth 131072 in
 noncomputable def part1 : Market.Rebate.Parts := eval% proposeParts ck1 cl1
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed1 : Market.Rebate.Checked pool (cache cl1) part1 := verifyParts _ _
 theorem done1 : Dead ck1.N ck1.t ck1.O := stitch ck1 cl1 part1 (pushClosed done0 nilClosed) passed1
 def ck2 : Key := ⟨1118,41,[1117, 127, 47, 37, 3, 991]⟩
 def cl2 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part2 : Market.Rebate.Parts := eval% proposeParts ck2 cl2
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed2 : Market.Rebate.Checked pool (cache cl2) part2 := verifyParts _ _
 theorem done2 : Dead ck2.N ck2.t ck2.O := stitch ck2 cl2 part2 nilClosed passed2
 def ck3 : Key := ⟨992,40,[991, 3, 13, 37, 43, 47, 127]⟩
 def cl3 : List Key := [ck1,ck2]
-set_option maxRecDepth 131072 in
 noncomputable def part3 : Market.Rebate.Parts := eval% proposeParts ck3 cl3
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed3 : Market.Rebate.Checked pool (cache cl3) part3 := verifyParts _ _
 theorem done3 : Dead ck3.N ck3.t ck3.O := stitch ck3 cl3 part3 (pushClosed done1 (pushClosed done2 nilClosed)) passed3
 def ck4 : Key := ⟨3968,54,[3967, 1663, 127, 47, 43, 3547]⟩
 def cl4 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part4 : Market.Rebate.Parts := eval% proposeParts ck4 cl4
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed4 : Market.Rebate.Checked pool (cache cl4) part4 := verifyParts _ _
 theorem done4 : Dead ck4.N ck4.t ck4.O := stitch ck4 cl4 part4 nilClosed passed4
 def ck5 : Key := ⟨992,43,[991, 127, 47, 43, 13, 887]⟩
 def cl5 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part5 : Market.Rebate.Parts := eval% proposeParts ck5 cl5
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed5 : Market.Rebate.Checked pool (cache cl5) part5 := verifyParts _ _
 theorem done5 : Dead ck5.N ck5.t ck5.O := stitch ck5 cl5 part5 nilClosed passed5
 def ck6 : Key := ⟨262112,76,[262111, 761, 13, 37, 43, 47, 991, 131071]⟩
 def cl6 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part6 : Market.Rebate.Parts := eval% proposeParts ck6 cl6
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed6 : Market.Rebate.Checked pool (cache cl6) part6 := verifyParts _ _
 theorem done6 : Dead ck6.N ck6.t ck6.O := stitch ck6 cl6 part6 nilClosed passed6
 def ck7 : Key := ⟨992,41,[991, 47, 43, 37, 13, 761]⟩
 def cl7 : List Key := [ck6]
-set_option maxRecDepth 131072 in
 noncomputable def part7 : Market.Rebate.Parts := eval% proposeParts ck7 cl7
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed7 : Market.Rebate.Checked pool (cache cl7) part7 := verifyParts _ _
 theorem done7 : Dead ck7.N ck7.t ck7.O := stitch ck7 cl7 part7 (pushClosed done6 nilClosed) passed7
 def ck8 : Key := ⟨762,36,[761, 13, 31, 37, 43, 47]⟩
 def cl8 : List Key := [ck7]
-set_option maxRecDepth 131072 in
 noncomputable def part8 : Market.Rebate.Parts := eval% proposeParts ck8 cl8
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed8 : Market.Rebate.Checked pool (cache cl8) part8 := verifyParts _ _
 theorem done8 : Dead ck8.N ck8.t ck8.O := stitch ck8 cl8 part8 (pushClosed done7 nilClosed) passed8
 def ck9 : Key := ⟨15392,86,[15391, 7933, 6007, 127, 5503, 6143, 8191]⟩
 def cl9 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part9 : Market.Rebate.Parts := eval% proposeParts ck9 cl9
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed9 : Market.Rebate.Checked pool (cache cl9) part9 := verifyParts _ _
 theorem done9 : Dead ck9.N ck9.t ck9.O := stitch ck9 cl9 part9 nilClosed passed9
 def ck10 : Key := ⟨9398,82,[9397, 7933, 6007, 13, 5503, 6143, 8191]⟩
 def cl10 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part10 : Market.Rebate.Parts := eval% proposeParts ck10 cl10
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed10 : Market.Rebate.Checked pool (cache cl10) part10 := verifyParts _ _
 theorem done10 : Dead ck10.N ck10.t ck10.O := stitch ck10 cl10 part10 nilClosed passed10
 def ck11 : Key := ⟨7934,68,[7933, 6007, 127, 37, 13, 5503, 6143]⟩
 def cl11 : List Key := [ck9,ck10]
-set_option maxRecDepth 131072 in
 noncomputable def part11 : Market.Rebate.Parts := eval% proposeParts ck11 cl11
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed11 : Market.Rebate.Checked pool (cache cl11) part11 := verifyParts _ _
 theorem done11 : Dead ck11.N ck11.t ck11.O := stitch ck11 cl11 part11 (pushClosed done9 (pushClosed done10 nilClosed)) passed11
 def ck12 : Key := ⟨3968,46,[3967, 127, 43, 37, 13, 3, 751]⟩
 def cl12 : List Key := [ck11]
-set_option maxRecDepth 131072 in
 noncomputable def part12 : Market.Rebate.Parts := eval% proposeParts ck12 cl12
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed12 : Market.Rebate.Checked pool (cache cl12) part12 := verifyParts _ _
 theorem done12 : Dead ck12.N ck12.t ck12.O := stitch ck12 cl12 part12 (pushClosed done11 nilClosed) passed12
 def ck13 : Key := ⟨6144,65,[6143, 3967, 751, 37, 3301, 5503]⟩
 def cl13 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part13 : Market.Rebate.Parts := eval% proposeParts ck13 cl13
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed13 : Market.Rebate.Checked pool (cache cl13) part13 := verifyParts _ _
 theorem done13 : Dead ck13.N ck13.t ck13.O := stitch ck13 cl13 part13 nilClosed passed13
 def ck14 : Key := ⟨5504,54,[5503, 3301, 37, 3, 751, 3967]⟩
 def cl14 : List Key := [ck13]
-set_option maxRecDepth 131072 in
 noncomputable def part14 : Market.Rebate.Parts := eval% proposeParts ck14 cl14
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed14 : Market.Rebate.Checked pool (cache cl14) part14 := verifyParts _ _
 theorem done14 : Dead ck14.N ck14.t ck14.O := stitch ck14 cl14 part14 (pushClosed done13 nilClosed) passed14
 def ck15 : Key := ⟨3302,40,[3301, 43, 37, 31, 3, 751]⟩
 def cl15 : List Key := [ck14]
-set_option maxRecDepth 131072 in
 noncomputable def part15 : Market.Rebate.Parts := eval% proposeParts ck15 cl15
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed15 : Market.Rebate.Checked pool (cache cl15) part15 := verifyParts _ _
 theorem done15 : Dead ck15.N ck15.t ck15.O := stitch ck15 cl15 part15 (pushClosed done14 nilClosed) passed15
 def ck16 : Key := ⟨16382,75,[16381, 6143, 3967, 13, 127, 3181, 6007]⟩
 def cl16 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part16 : Market.Rebate.Parts := eval% proposeParts ck16 cl16
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed16 : Market.Rebate.Checked pool (cache cl16) part16 := verifyParts _ _
 theorem done16 : Dead ck16.N ck16.t ck16.O := stitch ck16 cl16 part16 nilClosed passed16
 def ck17 : Key := ⟨6144,61,[6143, 3967, 13, 127, 3181, 6007]⟩
 def cl17 : List Key := [ck16]
-set_option maxRecDepth 131072 in
 noncomputable def part17 : Market.Rebate.Parts := eval% proposeParts ck17 cl17
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed17 : Market.Rebate.Checked pool (cache cl17) part17 := verifyParts _ _
 theorem done17 : Dead ck17.N ck17.t ck17.O := stitch ck17 cl17 part17 (pushClosed done16 nilClosed) passed17
 def ck18 : Key := ⟨6008,50,[6007, 3181, 127, 13, 3, 3967]⟩
 def cl18 : List Key := [ck17]
-set_option maxRecDepth 131072 in
 noncomputable def part18 : Market.Rebate.Parts := eval% proposeParts ck18 cl18
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed18 : Market.Rebate.Checked pool (cache cl18) part18 := verifyParts _ _
 theorem done18 : Dead ck18.N ck18.t ck18.O := stitch ck18 cl18 part18 (pushClosed done17 nilClosed) passed18
 def ck19 : Key := ⟨16382,67,[16381, 6361, 3301, 751, 31, 6143]⟩
 def cl19 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part19 : Market.Rebate.Parts := eval% proposeParts ck19 cl19
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed19 : Market.Rebate.Checked pool (cache cl19) part19 := verifyParts _ _
 theorem done19 : Dead ck19.N ck19.t ck19.O := stitch ck19 cl19 part19 nilClosed passed19
 def ck20 : Key := ⟨6362,53,[6361, 3301, 751, 31, 6143]⟩
 def cl20 : List Key := [ck19]
-set_option maxRecDepth 131072 in
 noncomputable def part20 : Market.Rebate.Parts := eval% proposeParts ck20 cl20
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed20 : Market.Rebate.Checked pool (cache cl20) part20 := verifyParts _ _
 theorem done20 : Dead ck20.N ck20.t ck20.O := stitch ck20 cl20 part20 (pushClosed done19 nilClosed) passed20
 def ck21 : Key := ⟨16382,59,[16381, 6361, 3301, 3, 31, 6007]⟩
 def cl21 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part21 : Market.Rebate.Parts := eval% proposeParts ck21 cl21
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed21 : Market.Rebate.Checked pool (cache cl21) part21 := verifyParts _ _
 theorem done21 : Dead ck21.N ck21.t ck21.O := stitch ck21 cl21 part21 nilClosed passed21
 def ck22 : Key := ⟨6144,55,[6143, 3301, 31, 3181, 6007]⟩
 def cl22 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part22 : Market.Rebate.Parts := eval% proposeParts ck22 cl22
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed22 : Market.Rebate.Checked pool (cache cl22) part22 := verifyParts _ _
 theorem done22 : Dead ck22.N ck22.t ck22.O := stitch ck22 cl22 part22 nilClosed passed22
 def ck23 : Key := ⟨6008,44,[6007, 3181, 31, 3, 3301]⟩
 def cl23 : List Key := [ck21,ck22]
-set_option maxRecDepth 131072 in
 noncomputable def part23 : Market.Rebate.Parts := eval% proposeParts ck23 cl23
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed23 : Market.Rebate.Checked pool (cache cl23) part23 := verifyParts _ _
 theorem done23 : Dead ck23.N ck23.t ck23.O := stitch ck23 cl23 part23 (pushClosed done21 (pushClosed done22 nilClosed)) passed23
 def ck24 : Key := ⟨7934,49,[7933, 3301, 751, 3, 3181]⟩
 def cl24 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part24 : Market.Rebate.Parts := eval% proposeParts ck24 cl24
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed24 : Market.Rebate.Checked pool (cache cl24) part24 := verifyParts _ _
 theorem done24 : Dead ck24.N ck24.t ck24.O := stitch ck24 cl24 part24 nilClosed passed24
 def ck25 : Key := ⟨6008,51,[6007, 3301, 3, 3181, 3967]⟩
 def cl25 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part25 : Market.Rebate.Parts := eval% proposeParts ck25 cl25
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed25 : Market.Rebate.Checked pool (cache cl25) part25 := verifyParts _ _
 theorem done25 : Dead ck25.N ck25.t ck25.O := stitch ck25 cl25 part25 nilClosed passed25
 def ck26 : Key := ⟨3968,48,[3967, 3181, 3, 751, 3301]⟩
 def cl26 : List Key := [ck24,ck25]
-set_option maxRecDepth 131072 in
 noncomputable def part26 : Market.Rebate.Parts := eval% proposeParts ck26 cl26
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed26 : Market.Rebate.Checked pool (cache cl26) part26 := verifyParts _ _
 theorem done26 : Dead ck26.N ck26.t ck26.O := stitch ck26 cl26 part26 (pushClosed done24 (pushClosed done25 nilClosed)) passed26
 def ck27 : Key := ⟨3302,41,[3301, 751, 3, 31, 3181]⟩
 def cl27 : List Key := [ck20,ck23,ck26]
-set_option maxRecDepth 131072 in
 noncomputable def part27 : Market.Rebate.Parts := eval% proposeParts ck27 cl27
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed27 : Market.Rebate.Checked pool (cache cl27) part27 := verifyParts _ _
 theorem done27 : Dead ck27.N ck27.t ck27.O := stitch ck27 cl27 part27 (pushClosed done20 (pushClosed done23 (pushClosed done26 nilClosed))) passed27
 def ck28 : Key := ⟨3182,40,[3181, 127, 31, 13, 3, 751]⟩
 def cl28 : List Key := [ck18,ck27]
-set_option maxRecDepth 131072 in
 noncomputable def part28 : Market.Rebate.Parts := eval% proposeParts ck28 cl28
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed28 : Market.Rebate.Checked pool (cache cl28) part28 := verifyParts _ _
 theorem done28 : Dead ck28.N ck28.t ck28.O := stitch ck28 cl28 part28 (pushClosed done18 (pushClosed done27 nilClosed)) passed28
 def ck29 : Key := ⟨2294,40,[2293, 127, 43, 13, 3, 751]⟩
 def cl29 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part29 : Market.Rebate.Parts := eval% proposeParts ck29 cl29
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed29 : Market.Rebate.Checked pool (cache cl29) part29 := verifyParts _ _
 theorem done29 : Dead ck29.N ck29.t ck29.O := stitch ck29 cl29 part29 nilClosed passed29
 def ck30 : Key := ⟨3848,46,[3847, 751, 31, 127, 2063]⟩
 def cl30 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part30 : Market.Rebate.Parts := eval% proposeParts ck30 cl30
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed30 : Market.Rebate.Checked pool (cache cl30) part30 := verifyParts _ _
 theorem done30 : Dead ck30.N ck30.t ck30.O := stitch ck30 cl30 part30 nilClosed passed30
 def ck31 : Key := ⟨3302,44,[3301, 751, 31, 37, 2063]⟩
 def cl31 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part31 : Market.Rebate.Parts := eval% proposeParts ck31 cl31
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed31 : Market.Rebate.Checked pool (cache cl31) part31 := verifyParts _ _
 theorem done31 : Dead ck31.N ck31.t ck31.O := stitch ck31 cl31 part31 nilClosed passed31
 def ck32 : Key := ⟨2294,44,[2293, 751, 13, 127, 2063]⟩
 def cl32 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part32 : Market.Rebate.Parts := eval% proposeParts ck32 cl32
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed32 : Market.Rebate.Checked pool (cache cl32) part32 := verifyParts _ _
 theorem done32 : Dead ck32.N ck32.t ck32.O := stitch ck32 cl32 part32 nilClosed passed32
 def ck33 : Key := ⟨2064,43,[2063, 127, 37, 31, 13, 751]⟩
 def cl33 : List Key := [ck30,ck31,ck32]
-set_option maxRecDepth 131072 in
 noncomputable def part33 : Market.Rebate.Parts := eval% proposeParts ck33 cl33
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed33 : Market.Rebate.Checked pool (cache cl33) part33 := verifyParts _ _
 theorem done33 : Dead ck33.N ck33.t ck33.O := stitch ck33 cl33 part33 (pushClosed done30 (pushClosed done31 (pushClosed done32 nilClosed))) passed33
 def ck34 : Key := ⟨9621944,133,[9621943, 4194271, 524287, 6007, 3, 43, 1663, 16381, 8126431]⟩
 def cl34 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part34 : Market.Rebate.Parts := eval% proposeParts ck34 cl34
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed34 : Market.Rebate.Checked pool (cache cl34) part34 := verifyParts _ _
 theorem done34 : Dead ck34.N ck34.t ck34.O := stitch ck34 cl34 part34 nilClosed passed34
 def ck35 : Key := ⟨3405824,131,[3405823, 524287, 6007, 3, 43, 16381, 131071, 253951, 1202743]⟩
 def cl35 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part35 : Market.Rebate.Parts := eval% proposeParts ck35 cl35
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed35 : Market.Rebate.Checked pool (cache cl35) part35 := verifyParts _ _
 theorem done35 : Dead ck35.N ck35.t ck35.O := stitch ck35 cl35 part35 nilClosed passed35
 def ck36 : Key := ⟨3405824,129,[3405823, 150343, 6007, 3, 43, 16381, 131071, 253951, 1048573]⟩
 def cl36 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part36 : Market.Rebate.Parts := eval% proposeParts ck36 cl36
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed36 : Market.Rebate.Checked pool (cache cl36) part36 := verifyParts _ _
 theorem done36 : Dead ck36.N ck36.t ck36.O := stitch ck36 cl36 part36 nilClosed passed36
 def ck37 : Key := ⟨2288288,123,[2288287, 150343, 6007, 3, 16381, 131071, 253951, 1048573]⟩
 def cl37 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part37 : Market.Rebate.Parts := eval% proposeParts ck37 cl37
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed37 : Market.Rebate.Checked pool (cache cl37) part37 := verifyParts _ _
 theorem done37 : Dead ck37.N ck37.t ck37.O := stitch ck37 cl37 part37 nilClosed passed37
 def ck38 : Key := ⟨1048574,118,[1048573, 253951, 131071, 16381, 1663, 43, 3, 6007, 150343]⟩
 def cl38 : List Key := [ck36,ck37]
-set_option maxRecDepth 131072 in
 noncomputable def part38 : Market.Rebate.Parts := eval% proposeParts ck38 cl38
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed38 : Market.Rebate.Checked pool (cache cl38) part38 := verifyParts _ _
 theorem done38 : Dead ck38.N ck38.t ck38.O := stitch ck38 cl38 part38 (pushClosed done36 (pushClosed done37 nilClosed)) passed38
 def ck39 : Key := ⟨786432,135,[786431, 253951, 131071, 16381, 1663, 43, 6007, 150343, 524287]⟩
 def cl39 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part39 : Market.Rebate.Parts := eval% proposeParts ck39 cl39
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed39 : Market.Rebate.Checked pool (cache cl39) part39 := verifyParts _ _
 theorem done39 : Dead ck39.N ck39.t ck39.O := stitch ck39 cl39 part39 nilClosed passed39
 def ck40 : Key := ⟨524288,117,[524287, 150343, 6007, 3, 43, 1663, 16381, 131071, 253951]⟩
 def cl40 : List Key := [ck34,ck35,ck38,ck39]
-set_option maxRecDepth 131072 in
 noncomputable def part40 : Market.Rebate.Parts := eval% proposeParts ck40 cl40
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed40 : Market.Rebate.Checked pool (cache cl40) part40 := verifyParts _ _
 theorem done40 : Dead ck40.N ck40.t ck40.O := stitch ck40 cl40 part40 (pushClosed done34 (pushClosed done35 (pushClosed done38 (pushClosed done39 nilClosed)))) passed40
 def ck41 : Key := ⟨9398,63,[9397, 6007, 3, 31, 43, 1663, 8191]⟩
 def cl41 : List Key := [ck40]
-set_option maxRecDepth 131072 in
 noncomputable def part41 : Market.Rebate.Parts := eval% proposeParts ck41 cl41
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed41 : Market.Rebate.Checked pool (cache cl41) part41 := verifyParts _ _
 theorem done41 : Dead ck41.N ck41.t ck41.O := stitch ck41 cl41 part41 (pushClosed done40 nilClosed) passed41
 def ck42 : Key := ⟨63488,85,[63487, 6007, 37, 43, 127, 1663, 6143, 16381]⟩
 def cl42 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part42 : Market.Rebate.Parts := eval% proposeParts ck42 cl42
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed42 : Market.Rebate.Checked pool (cache cl42) part42 := verifyParts _ _
 theorem done42 : Dead ck42.N ck42.t ck42.O := stitch ck42 cl42 part42 nilClosed passed42
 def ck43 : Key := ⟨16382,74,[16381, 6143, 1663, 127, 43, 37, 31, 6007]⟩
 def cl43 : List Key := [ck42]
-set_option maxRecDepth 131072 in
 noncomputable def part43 : Market.Rebate.Parts := eval% proposeParts ck43 cl43
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed43 : Market.Rebate.Checked pool (cache cl43) part43 := verifyParts _ _
 theorem done43 : Dead ck43.N ck43.t ck43.O := stitch ck43 cl43 part43 (pushClosed done42 nilClosed) passed43
 def ck44 : Key := ⟨6144,60,[6143, 1663, 127, 43, 37, 31, 6007]⟩
 def cl44 : List Key := [ck43]
-set_option maxRecDepth 131072 in
 noncomputable def part44 : Market.Rebate.Parts := eval% proposeParts ck44 cl44
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed44 : Market.Rebate.Checked pool (cache cl44) part44 := verifyParts _ _
 theorem done44 : Dead ck44.N ck44.t ck44.O := stitch ck44 cl44 part44 (pushClosed done43 nilClosed) passed44
 def ck45 : Key := ⟨7104,59,[7103, 1663, 127, 31, 751, 5503]⟩
 def cl45 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part45 : Market.Rebate.Parts := eval% proposeParts ck45 cl45
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed45 : Market.Rebate.Checked pool (cache cl45) part45 := verifyParts _ _
 theorem done45 : Dead ck45.N ck45.t ck45.O := stitch ck45 cl45 part45 nilClosed passed45
 def ck46 : Key := ⟨186248,99,[186247, 24571, 1663, 127, 37, 5503, 8191, 131071]⟩
 def cl46 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part46 : Market.Rebate.Parts := eval% proposeParts ck46 cl46
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed46 : Market.Rebate.Checked pool (cache cl46) part46 := verifyParts _ _
 theorem done46 : Dead ck46.N ck46.t ck46.O := stitch ck46 cl46 part46 nilClosed passed46
 def ck47 : Key := ⟨63488,90,[63487, 8191, 5503, 751, 37, 127, 1663, 24571]⟩
 def cl47 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part47 : Market.Rebate.Parts := eval% proposeParts ck47 cl47
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed47 : Market.Rebate.Checked pool (cache cl47) part47 := verifyParts _ _
 theorem done47 : Dead ck47.N ck47.t ck47.O := stitch ck47 cl47 part47 nilClosed passed47
 def ck48 : Key := ⟨24572,79,[24571, 1663, 127, 37, 31, 751, 5503, 8191]⟩
 def cl48 : List Key := [ck46,ck47]
-set_option maxRecDepth 131072 in
 noncomputable def part48 : Market.Rebate.Parts := eval% proposeParts ck48 cl48
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed48 : Market.Rebate.Checked pool (cache cl48) part48 := verifyParts _ _
 theorem done48 : Dead ck48.N ck48.t ck48.O := stitch ck48 cl48 part48 (pushClosed done46 (pushClosed done47 nilClosed)) passed48
 def ck49 : Key := ⟨8192,77,[8191, 5503, 751, 31, 37, 127, 1663, 6143]⟩
 def cl49 : List Key := [ck48]
-set_option maxRecDepth 131072 in
 noncomputable def part49 : Market.Rebate.Parts := eval% proposeParts ck49 cl49
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed49 : Market.Rebate.Checked pool (cache cl49) part49 := verifyParts _ _
 theorem done49 : Dead ck49.N ck49.t ck49.O := stitch ck49 cl49 part49 (pushClosed done48 nilClosed) passed49
 def ck50 : Key := ⟨1048574,129,[1048573, 524221, 253951, 75181, 5503, 3, 1663, 6007, 131071]⟩
 def cl50 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part50 : Market.Rebate.Parts := eval% proposeParts ck50 cl50
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed50 : Market.Rebate.Checked pool (cache cl50) part50 := verifyParts _ _
 theorem done50 : Dead ck50.N ck50.t ck50.O := stitch ck50 cl50 part50 nilClosed passed50
 def ck51 : Key := ⟨524222,109,[524221, 253951, 75181, 5503, 3, 1663, 6007, 131071]⟩
 def cl51 : List Key := [ck50]
-set_option maxRecDepth 131072 in
 noncomputable def part51 : Market.Rebate.Parts := eval% proposeParts ck51 cl51
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed51 : Market.Rebate.Checked pool (cache cl51) part51 := verifyParts _ _
 theorem done51 : Dead ck51.N ck51.t ck51.O := stitch ck51 cl51 part51 (pushClosed done50 nilClosed) passed51
 def ck52 : Key := ⟨196584,93,[196583, 75181, 5503, 31, 1663, 6007, 131071]⟩
 def cl52 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part52 : Market.Rebate.Parts := eval% proposeParts ck52 cl52
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed52 : Market.Rebate.Checked pool (cache cl52) part52 := verifyParts _ _
 theorem done52 : Dead ck52.N ck52.t ck52.O := stitch ck52 cl52 part52 nilClosed passed52
 def ck53 : Key := ⟨144168,93,[144167, 75181, 8191, 5503, 31, 1663, 131071]⟩
 def cl53 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part53 : Market.Rebate.Parts := eval% proposeParts ck53 cl53
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed53 : Market.Rebate.Checked pool (cache cl53) part53 := verifyParts _ _
 theorem done53 : Dead ck53.N ck53.t ck53.O := stitch ck53 cl53 part53 nilClosed passed53
 def ck54 : Key := ⟨131072,90,[131071, 6007, 1663, 31, 3, 5503, 8191, 75181]⟩
 def cl54 : List Key := [ck51,ck52,ck53]
-set_option maxRecDepth 131072 in
 noncomputable def part54 : Market.Rebate.Parts := eval% proposeParts ck54 cl54
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed54 : Market.Rebate.Checked pool (cache cl54) part54 := verifyParts _ _
 theorem done54 : Dead ck54.N ck54.t ck54.O := stitch ck54 cl54 part54 (pushClosed done51 (pushClosed done52 (pushClosed done53 nilClosed))) passed54
 def ck55 : Key := ⟨8192,69,[8191, 5503, 3, 31, 37, 127, 1663, 6007]⟩
 def cl55 : List Key := [ck54]
-set_option maxRecDepth 131072 in
 noncomputable def part55 : Market.Rebate.Parts := eval% proposeParts ck55 cl55
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed55 : Market.Rebate.Checked pool (cache cl55) part55 := verifyParts _ _
 theorem done55 : Dead ck55.N ck55.t ck55.O := stitch ck55 cl55 part55 (pushClosed done54 nilClosed) passed55
 def ck56 : Key := ⟨6008,56,[6007, 1663, 127, 37, 31, 3, 5503]⟩
 def cl56 : List Key := [ck55]
-set_option maxRecDepth 131072 in
 noncomputable def part56 : Market.Rebate.Parts := eval% proposeParts ck56 cl56
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed56 : Market.Rebate.Checked pool (cache cl56) part56 := verifyParts _ _
 theorem done56 : Dead ck56.N ck56.t ck56.O := stitch ck56 cl56 part56 (pushClosed done55 nilClosed) passed56
 def ck57 : Key := ⟨5504,53,[5503, 751, 3, 31, 37, 127, 1663]⟩
 def cl57 : List Key := [ck45,ck49,ck56]
-set_option maxRecDepth 131072 in
 noncomputable def part57 : Market.Rebate.Parts := eval% proposeParts ck57 cl57
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed57 : Market.Rebate.Checked pool (cache cl57) part57 := verifyParts _ _
 theorem done57 : Dead ck57.N ck57.t ck57.O := stitch ck57 cl57 part57 (pushClosed done45 (pushClosed done49 (pushClosed done56 nilClosed))) passed57
 def ck58 : Key := ⟨4128,51,[4127, 751, 31, 37, 127, 1663]⟩
 def cl58 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part58 : Market.Rebate.Parts := eval% proposeParts ck58 cl58
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed58 : Market.Rebate.Checked pool (cache cl58) part58 := verifyParts _ _
 theorem done58 : Dead ck58.N ck58.t ck58.O := stitch ck58 cl58 part58 nilClosed passed58
 def ck59 : Key := ⟨9012,68,[9011, 3967, 37, 43, 127, 1663, 8191]⟩
 def cl59 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part59 : Market.Rebate.Parts := eval% proposeParts ck59 cl59
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed59 : Market.Rebate.Checked pool (cache cl59) part59 := verifyParts _ _
 theorem done59 : Dead ck59.N ck59.t ck59.O := stitch ck59 cl59 part59 nilClosed passed59
 def ck60 : Key := ⟨699008,114,[699007, 380777, 1663, 37, 751, 8191, 131071, 524287]⟩
 def cl60 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part60 : Market.Rebate.Parts := eval% proposeParts ck60 cl60
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed60 : Market.Rebate.Checked pool (cache cl60) part60 := verifyParts _ _
 theorem done60 : Dead ck60.N ck60.t ck60.O := stitch ck60 cl60 part60 nilClosed passed60
 def ck61 : Key := ⟨380778,88,[380777, 1663, 127, 43, 37, 751, 8191, 131071]⟩
 def cl61 : List Key := [ck60]
-set_option maxRecDepth 131072 in
 noncomputable def part61 : Market.Rebate.Parts := eval% proposeParts ck61 cl61
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed61 : Market.Rebate.Checked pool (cache cl61) part61 := verifyParts _ _
 theorem done61 : Dead ck61.N ck61.t ck61.O := stitch ck61 cl61 part61 (pushClosed done60 nilClosed) passed61
 def ck62 : Key := ⟨262128,91,[262127, 63463, 1663, 37, 751, 8191, 131071]⟩
 def cl62 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part62 : Market.Rebate.Parts := eval% proposeParts ck62 cl62
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed62 : Market.Rebate.Checked pool (cache cl62) part62 := verifyParts _ _
 theorem done62 : Dead ck62.N ck62.t ck62.O := stitch ck62 cl62 part62 nilClosed passed62
 def ck63 : Key := ⟨33554168,133,[33554167, 3, 37, 43, 127, 1663, 63463, 262111, 1048573, 6152191]⟩
 def cl63 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part63 : Market.Rebate.Parts := eval% proposeParts ck63 cl63
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed63 : Market.Rebate.Checked pool (cache cl63) part63 := verifyParts _ _
 theorem done63 : Dead ck63.N ck63.t ck63.O := stitch ck63 cl63 part63 nilClosed passed63
 def ck64 : Key := ⟨18785048,133,[18785047, 4194271, 3, 43, 127, 1663, 262111, 1048573, 6152191]⟩
 def cl64 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part64 : Market.Rebate.Parts := eval% proposeParts ck64 cl64
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed64 : Market.Rebate.Checked pool (cache cl64) part64 := verifyParts _ _
 theorem done64 : Dead ck64.N ck64.t ck64.O := stitch ck64 cl64 part64 nilClosed passed64
 def ck65 : Key := ⟨4696262,118,[4696261, 1048573, 262111, 1663, 127, 43, 3, 751, 4194271]⟩
 def cl65 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part65 : Market.Rebate.Parts := eval% proposeParts ck65 cl65
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed65 : Market.Rebate.Checked pool (cache cl65) part65 := verifyParts _ _
 theorem done65 : Dead ck65.N ck65.t ck65.O := stitch ck65 cl65 part65 nilClosed passed65
 def ck66 : Key := ⟨4194272,117,[4194271, 751, 3, 37, 43, 127, 1663, 63463, 262111, 1048573]⟩
 def cl66 : List Key := [ck63,ck64,ck65]
-set_option maxRecDepth 131072 in
 noncomputable def part66 : Market.Rebate.Parts := eval% proposeParts ck66 cl66
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed66 : Market.Rebate.Checked pool (cache cl66) part66 := verifyParts _ _
 theorem done66 : Dead ck66.N ck66.t ck66.O := stitch ck66 cl66 part66 (pushClosed done63 (pushClosed done64 (pushClosed done65 nilClosed))) passed66
 def ck67 : Key := ⟨3405824,123,[3405823, 131071, 751, 3, 37, 43, 127, 63463, 262111, 1048573]⟩
 def cl67 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part67 : Market.Rebate.Parts := eval% proposeParts ck67 cl67
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed67 : Market.Rebate.Checked pool (cache cl67) part67 := verifyParts _ _
 theorem done67 : Dead ck67.N ck67.t ck67.O := stitch ck67 cl67 part67 nilClosed passed67
 def ck68 : Key := ⟨2953488,116,[2953487, 131071, 751, 43, 127, 63463, 262111, 1048573]⟩
 def cl68 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part68 : Market.Rebate.Parts := eval% proposeParts ck68 cl68
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed68 : Market.Rebate.Checked pool (cache cl68) part68 := verifyParts _ _
 theorem done68 : Dead ck68.N ck68.t ck68.O := stitch ck68 cl68 part68 nilClosed passed68
 def ck69 : Key := ⟨2288288,117,[2288287, 131071, 751, 3, 37, 127, 63463, 262111, 1048573]⟩
 def cl69 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part69 : Market.Rebate.Parts := eval% proposeParts ck69 cl69
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed69 : Market.Rebate.Checked pool (cache cl69) part69 := verifyParts _ _
 theorem done69 : Dead ck69.N ck69.t ck69.O := stitch ck69 cl69 part69 nilClosed passed69
 def ck70 : Key := ⟨2097024,119,[2097023, 131071, 751, 37, 1663, 63463, 262111, 1048573]⟩
 def cl70 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part70 : Market.Rebate.Parts := eval% proposeParts ck70 cl70
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed70 : Market.Rebate.Checked pool (cache cl70) part70 := verifyParts _ _
 theorem done70 : Dead ck70.N ck70.t ck70.O := stitch ck70 cl70 part70 nilClosed passed70
 def ck71 : Key := ⟨1048574,112,[1048573, 262111, 63463, 1663, 127, 43, 37, 3, 751, 131071]⟩
 def cl71 : List Key := [ck66,ck67,ck68,ck69,ck70]
-set_option maxRecDepth 131072 in
 noncomputable def part71 : Market.Rebate.Parts := eval% proposeParts ck71 cl71
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed71 : Market.Rebate.Checked pool (cache cl71) part71 := verifyParts _ _
 theorem done71 : Dead ck71.N ck71.t ck71.O := stitch ck71 cl71 part71 (pushClosed done66 (pushClosed done67 (pushClosed done68 (pushClosed done69 (pushClosed done70 nilClosed))))) passed71
 def ck72 : Key := ⟨524288,111,[524287, 131071, 751, 3, 37, 43, 127, 1663, 63463, 262111]⟩
 def cl72 : List Key := [ck71]
-set_option maxRecDepth 131072 in
 noncomputable def part72 : Market.Rebate.Parts := eval% proposeParts ck72 cl72
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed72 : Market.Rebate.Checked pool (cache cl72) part72 := verifyParts _ _
 theorem done72 : Dead ck72.N ck72.t ck72.O := stitch ck72 cl72 part72 (pushClosed done71 nilClosed) passed72
 def ck73 : Key := ⟨262112,92,[262111, 63463, 1663, 127, 43, 37, 3, 751, 131071]⟩
 def cl73 : List Key := [ck72]
-set_option maxRecDepth 131072 in
 noncomputable def part73 : Market.Rebate.Parts := eval% proposeParts ck73 cl73
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed73 : Market.Rebate.Checked pool (cache cl73) part73 := verifyParts _ _
 theorem done73 : Dead ck73.N ck73.t ck73.O := stitch ck73 cl73 part73 (pushClosed done72 nilClosed) passed73
 def ck74 : Key := ⟨196584,90,[196583, 63463, 1663, 127, 43, 37, 751, 131071]⟩
 def cl74 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part74 : Market.Rebate.Parts := eval% proposeParts ck74 cl74
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed74 : Market.Rebate.Checked pool (cache cl74) part74 := verifyParts _ _
 theorem done74 : Dead ck74.N ck74.t ck74.O := stitch ck74 cl74 part74 nilClosed passed74
 def ck75 : Key := ⟨195072,96,[195071, 63463, 1663, 43, 37, 751, 8191, 131071]⟩
 def cl75 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part75 : Market.Rebate.Parts := eval% proposeParts ck75 cl75
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed75 : Market.Rebate.Checked pool (cache cl75) part75 := verifyParts _ _
 theorem done75 : Dead ck75.N ck75.t ck75.O := stitch ck75 cl75 part75 nilClosed passed75
 def ck76 : Key := ⟨193758,88,[193757, 63463, 1663, 127, 37, 8191, 131071]⟩
 def cl76 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part76 : Market.Rebate.Parts := eval% proposeParts ck76 cl76
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed76 : Market.Rebate.Checked pool (cache cl76) part76 := verifyParts _ _
 theorem done76 : Dead ck76.N ck76.t ck76.O := stitch ck76 cl76 part76 nilClosed passed76
 def ck77 : Key := ⟨190754,88,[190753, 63463, 1663, 43, 37, 3, 8191, 131071]⟩
 def cl77 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part77 : Market.Rebate.Parts := eval% proposeParts ck77 cl77
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed77 : Market.Rebate.Checked pool (cache cl77) part77 := verifyParts _ _
 theorem done77 : Dead ck77.N ck77.t ck77.O := stitch ck77 cl77 part77 nilClosed passed77
 def ck78 : Key := ⟨131072,87,[131071, 8191, 751, 3, 37, 43, 127, 1663, 63463]⟩
 def cl78 : List Key := [ck61,ck62,ck73,ck74,ck75,ck76,ck77]
-set_option maxRecDepth 131072 in
 noncomputable def part78 : Market.Rebate.Parts := eval% proposeParts ck78 cl78
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed78 : Market.Rebate.Checked pool (cache cl78) part78 := verifyParts _ _
 theorem done78 : Dead ck78.N ck78.t ck78.O := stitch ck78 cl78 part78 (pushClosed done61 (pushClosed done62 (pushClosed done73 (pushClosed done74 (pushClosed done75 (pushClosed done76 (pushClosed done77 nilClosed))))))) passed78
 def ck79 : Key := ⟨48768,74,[48767, 7933, 1663, 43, 37, 751, 8191]⟩
 def cl79 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part79 : Market.Rebate.Parts := eval% proposeParts ck79 cl79
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed79 : Market.Rebate.Checked pool (cache cl79) part79 := verifyParts _ _
 theorem done79 : Dead ck79.N ck79.t ck79.O := stitch ck79 cl79 part79 nilClosed passed79
 def ck80 : Key := ⟨37592,70,[37591, 7933, 1663, 43, 3, 751, 8191]⟩
 def cl80 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part80 : Market.Rebate.Parts := eval% proposeParts ck80 cl80
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed80 : Market.Rebate.Checked pool (cache cl80) part80 := verifyParts _ _
 theorem done80 : Dead ck80.N ck80.t ck80.O := stitch ck80 cl80 part80 nilClosed passed80
 def ck81 : Key := ⟨8192,67,[8191, 751, 3, 37, 43, 127, 1663, 7933]⟩
 def cl81 : List Key := [ck78,ck79,ck80]
-set_option maxRecDepth 131072 in
 noncomputable def part81 : Market.Rebate.Parts := eval% proposeParts ck81 cl81
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed81 : Market.Rebate.Checked pool (cache cl81) part81 := verifyParts _ _
 theorem done81 : Dead ck81.N ck81.t ck81.O := stitch ck81 cl81 part81 (pushClosed done78 (pushClosed done79 (pushClosed done80 nilClosed))) passed81
 def ck82 : Key := ⟨126944,77,[126943, 7103, 1663, 127, 43, 751, 8191]⟩
 def cl82 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part82 : Market.Rebate.Parts := eval% proposeParts ck82 cl82
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed82 : Market.Rebate.Checked pool (cache cl82) part82 := verifyParts _ _
 theorem done82 : Dead ck82.N ck82.t ck82.O := stitch ck82 cl82 part82 nilClosed passed82
 def ck83 : Key := ⟨7934,60,[7933, 751, 43, 127, 1663, 7103]⟩
 def cl83 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part83 : Market.Rebate.Parts := eval% proposeParts ck83 cl83
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed83 : Market.Rebate.Checked pool (cache cl83) part83 := verifyParts _ _
 theorem done83 : Dead ck83.N ck83.t ck83.O := stitch ck83 cl83 part83 nilClosed passed83
 def ck84 : Key := ⟨7104,59,[7103, 1663, 127, 43, 751, 3967]⟩
 def cl84 : List Key := [ck82,ck83]
-set_option maxRecDepth 131072 in
 noncomputable def part84 : Market.Rebate.Parts := eval% proposeParts ck84 cl84
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed84 : Market.Rebate.Checked pool (cache cl84) part84 := verifyParts _ _
 theorem done84 : Dead ck84.N ck84.t ck84.O := stitch ck84 cl84 part84 (pushClosed done82 (pushClosed done83 nilClosed)) passed84
 def ck85 : Key := ⟨5504,60,[5503, 1663, 127, 37, 3, 751, 3967]⟩
 def cl85 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part85 : Market.Rebate.Parts := eval% proposeParts ck85 cl85
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed85 : Market.Rebate.Checked pool (cache cl85) part85 := verifyParts _ _
 theorem done85 : Dead ck85.N ck85.t ck85.O := stitch ck85 cl85 part85 nilClosed passed85
 def ck86 : Key := ⟨4128,58,[4127, 1663, 127, 37, 751, 3967]⟩
 def cl86 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part86 : Market.Rebate.Parts := eval% proposeParts ck86 cl86
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed86 : Market.Rebate.Checked pool (cache cl86) part86 := verifyParts _ _
 theorem done86 : Dead ck86.N ck86.t ck86.O := stitch ck86 cl86 part86 nilClosed passed86
 def ck87 : Key := ⟨3968,53,[3967, 751, 3, 37, 43, 127, 1663]⟩
 def cl87 : List Key := [ck59,ck81,ck84,ck85,ck86]
-set_option maxRecDepth 131072 in
 noncomputable def part87 : Market.Rebate.Parts := eval% proposeParts ck87 cl87
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed87 : Market.Rebate.Checked pool (cache cl87) part87 := verifyParts _ _
 theorem done87 : Dead ck87.N ck87.t ck87.O := stitch ck87 cl87 part87 (pushClosed done59 (pushClosed done81 (pushClosed done84 (pushClosed done85 (pushClosed done86 nilClosed))))) passed87
 def ck88 : Key := ⟨48768,70,[48767, 8191, 1663, 31, 751, 25447]⟩
 def cl88 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part88 : Market.Rebate.Parts := eval% proposeParts ck88 cl88
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed88 : Market.Rebate.Checked pool (cache cl88) part88 := verifyParts _ _
 theorem done88 : Dead ck88.N ck88.t ck88.O := stitch ck88 cl88 part88 nilClosed passed88
 def ck89 : Key := ⟨24572,60,[24571, 3181, 751, 31, 127, 1663]⟩
 def cl89 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part89 : Market.Rebate.Parts := eval% proposeParts ck89 cl89
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed89 : Market.Rebate.Checked pool (cache cl89) part89 := verifyParts _ _
 theorem done89 : Dead ck89.N ck89.t ck89.O := stitch ck89 cl89 part89 nilClosed passed89
 def ck90 : Key := ⟨6144,58,[6143, 1663, 127, 31, 751, 3181]⟩
 def cl90 : List Key := [ck89]
-set_option maxRecDepth 131072 in
 noncomputable def part90 : Market.Rebate.Parts := eval% proposeParts ck90 cl90
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed90 : Market.Rebate.Checked pool (cache cl90) part90 := verifyParts _ _
 theorem done90 : Dead ck90.N ck90.t ck90.O := stitch ck90 cl90 part90 (pushClosed done89 nilClosed) passed90
 def ck91 : Key := ⟨6008,50,[6007, 1663, 127, 31, 3, 3181]⟩
 def cl91 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part91 : Market.Rebate.Parts := eval% proposeParts ck91 cl91
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed91 : Market.Rebate.Checked pool (cache cl91) part91 := verifyParts _ _
 theorem done91 : Dead ck91.N ck91.t ck91.O := stitch ck91 cl91 part91 nilClosed passed91
 def ck92 : Key := ⟨3182,47,[3181, 751, 3, 31, 127, 1663]⟩
 def cl92 : List Key := [ck88,ck90,ck91]
-set_option maxRecDepth 131072 in
 noncomputable def part92 : Market.Rebate.Parts := eval% proposeParts ck92 cl92
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed92 : Market.Rebate.Checked pool (cache cl92) part92 := verifyParts _ _
 theorem done92 : Dead ck92.N ck92.t ck92.O := stitch ck92 cl92 part92 (pushClosed done88 (pushClosed done90 (pushClosed done91 nilClosed))) passed92
 def ck93 : Key := ⟨2064,50,[2063, 751, 31, 37, 127, 1663]⟩
 def cl93 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part93 : Market.Rebate.Parts := eval% proposeParts ck93 cl93
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed93 : Market.Rebate.Checked pool (cache cl93) part93 := verifyParts _ _
 theorem done93 : Dead ck93.N ck93.t ck93.O := stitch ck93 cl93 part93 nilClosed passed93
 def ck94 : Key := ⟨1664,46,[1663, 127, 43, 37, 31, 3, 751]⟩
 def cl94 : List Key := [ck41,ck44,ck57,ck58,ck87,ck92,ck93]
-set_option maxRecDepth 131072 in
 noncomputable def part94 : Market.Rebate.Parts := eval% proposeParts ck94 cl94
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed94 : Market.Rebate.Checked pool (cache cl94) part94 := verifyParts _ _
 theorem done94 : Dead ck94.N ck94.t ck94.O := stitch ck94 cl94 part94 (pushClosed done41 (pushClosed done44 (pushClosed done57 (pushClosed done58 (pushClosed done87 (pushClosed done92 (pushClosed done93 nilClosed))))))) passed94
 def ck95 : Key := ⟨524222,100,[524221, 253951, 131071, 43, 37, 13, 6007, 194911]⟩
 def cl95 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part95 : Market.Rebate.Parts := eval% proposeParts ck95 cl95
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed95 : Market.Rebate.Checked pool (cache cl95) part95 := verifyParts _ _
 theorem done95 : Dead ck95.N ck95.t ck95.O := stitch ck95 cl95 part95 nilClosed passed95
 def ck96 : Key := ⟨507902,100,[507901, 131071, 43, 37, 13, 6007, 194911, 262111]⟩
 def cl96 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part96 : Market.Rebate.Parts := eval% proposeParts ck96 cl96
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed96 : Market.Rebate.Checked pool (cache cl96) part96 := verifyParts _ _
 theorem done96 : Dead ck96.N ck96.t ck96.O := stitch ck96 cl96 part96 nilClosed passed96
 def ck97 : Key := ⟨444518,100,[444517, 253951, 131071, 43, 13, 194911, 262111]⟩
 def cl97 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part97 : Market.Rebate.Parts := eval% proposeParts ck97 cl97
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed97 : Market.Rebate.Checked pool (cache cl97) part97 := verifyParts _ _
 theorem done97 : Dead ck97.N ck97.t ck97.O := stitch ck97 cl97 part97 nilClosed passed97
 def ck98 : Key := ⟨262112,99,[262111, 194911, 6007, 13, 37, 43, 131071, 253951]⟩
 def cl98 : List Key := [ck95,ck96,ck97]
-set_option maxRecDepth 131072 in
 noncomputable def part98 : Market.Rebate.Parts := eval% proposeParts ck98 cl98
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed98 : Market.Rebate.Checked pool (cache cl98) part98 := verifyParts _ _
 theorem done98 : Dead ck98.N ck98.t ck98.O := stitch ck98 cl98 part98 (pushClosed done95 (pushClosed done96 (pushClosed done97 nilClosed))) passed98
 def ck99 : Key := ⟨246272,90,[246271, 131071, 43, 31, 6007, 8191, 194911]⟩
 def cl99 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part99 : Market.Rebate.Parts := eval% proposeParts ck99 cl99
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed99 : Market.Rebate.Checked pool (cache cl99) part99 := verifyParts _ _
 theorem done99 : Dead ck99.N ck99.t ck99.O := stitch ck99 cl99 part99 nilClosed passed99
 def ck100 : Key := ⟨194912,81,[194911, 8191, 6007, 13, 31, 37, 43, 131071]⟩
 def cl100 : List Key := [ck98,ck99]
-set_option maxRecDepth 131072 in
 noncomputable def part100 : Market.Rebate.Parts := eval% proposeParts ck100 cl100
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed100 : Market.Rebate.Checked pool (cache cl100) part100 := verifyParts _ _
 theorem done100 : Dead ck100.N ck100.t ck100.O := stitch ck100 cl100 part100 (pushClosed done98 (pushClosed done99 nilClosed)) passed100
 def ck101 : Key := ⟨6092,46,[6091, 43, 37, 31, 13, 6007]⟩
 def cl101 : List Key := [ck100]
-set_option maxRecDepth 131072 in
 noncomputable def part101 : Market.Rebate.Parts := eval% proposeParts ck101 cl101
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed101 : Market.Rebate.Checked pool (cache cl101) part101 := verifyParts _ _
 theorem done101 : Dead ck101.N ck101.t ck101.O := stitch ck101 cl101 part101 (pushClosed done100 nilClosed) passed101
 def ck102 : Key := ⟨8192,63,[8191, 5503, 751, 13, 31, 37, 6091]⟩
 def cl102 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part102 : Market.Rebate.Parts := eval% proposeParts ck102 cl102
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed102 : Market.Rebate.Checked pool (cache cl102) part102 := verifyParts _ _
 theorem done102 : Dead ck102.N ck102.t ck102.O := stitch ck102 cl102 part102 nilClosed passed102
 def ck103 : Key := ⟨5504,48,[5503, 751, 13, 31, 37, 1523]⟩
 def cl103 : List Key := [ck102]
-set_option maxRecDepth 131072 in
 noncomputable def part103 : Market.Rebate.Parts := eval% proposeParts ck103 cl103
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed103 : Market.Rebate.Checked pool (cache cl103) part103 := verifyParts _ _
 theorem done103 : Dead ck103.N ck103.t ck103.O := stitch ck103 cl103 part103 (pushClosed done102 nilClosed) passed103
 def ck104 : Key := ⟨1524,41,[1523, 43, 37, 31, 13, 751]⟩
 def cl104 : List Key := [ck101,ck103]
-set_option maxRecDepth 131072 in
 noncomputable def part104 : Market.Rebate.Parts := eval% proposeParts ck104 cl104
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed104 : Market.Rebate.Checked pool (cache cl104) part104 := verifyParts _ _
 theorem done104 : Dead ck104.N ck104.t ck104.O := stitch ck104 cl104 part104 (pushClosed done101 (pushClosed done103 nilClosed)) passed104
 def ck105 : Key := ⟨1488,43,[1487, 127, 43, 37, 13, 751]⟩
 def cl105 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part105 : Market.Rebate.Parts := eval% proposeParts ck105 cl105
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed105 : Market.Rebate.Checked pool (cache cl105) part105 := verifyParts _ _
 theorem done105 : Dead ck105.N ck105.t ck105.O := stitch ck105 cl105 part105 nilClosed passed105
 def ck106 : Key := ⟨524288,107,[524287, 131071, 751, 3, 1117, 16381, 75181, 253951]⟩
 def cl106 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part106 : Market.Rebate.Parts := eval% proposeParts ck106 cl106
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed106 : Market.Rebate.Checked pool (cache cl106) part106 := verifyParts _ _
 theorem done106 : Dead ck106.N ck106.t ck106.O := stitch ck106 cl106 part106 nilClosed passed106
 def ck107 : Key := ⟨253952,88,[253951, 75181, 16381, 1117, 3, 751, 131071]⟩
 def cl107 : List Key := [ck106]
-set_option maxRecDepth 131072 in
 noncomputable def part107 : Market.Rebate.Parts := eval% proposeParts ck107 cl107
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed107 : Market.Rebate.Checked pool (cache cl107) part107 := verifyParts _ _
 theorem done107 : Dead ck107.N ck107.t ck107.O := stitch ck107 cl107 part107 (pushClosed done106 nilClosed) passed107
 def ck108 : Key := ⟨63488,68,[63487, 16381, 1117, 3, 751, 37591]⟩
 def cl108 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part108 : Market.Rebate.Parts := eval% proposeParts ck108 cl108
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed108 : Market.Rebate.Checked pool (cache cl108) part108 := verifyParts _ _
 theorem done108 : Dead ck108.N ck108.t ck108.O := stitch ck108 cl108 part108 nilClosed passed108
 def ck109 : Key := ⟨14208,60,[14207, 1117, 127, 31, 751, 8191]⟩
 def cl109 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part109 : Market.Rebate.Parts := eval% proposeParts ck109 cl109
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed109 : Market.Rebate.Checked pool (cache cl109) part109 := verifyParts _ _
 theorem done109 : Dead ck109.N ck109.t ck109.O := stitch ck109 cl109 part109 nilClosed passed109
 def ck110 : Key := ⟨11904,60,[11903, 1117, 127, 37, 751, 8191]⟩
 def cl110 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part110 : Market.Rebate.Parts := eval% proposeParts ck110 cl110
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed110 : Market.Rebate.Checked pool (cache cl110) part110 := verifyParts _ _
 theorem done110 : Dead ck110.N ck110.t ck110.O := stitch ck110 cl110 part110 nilClosed passed110
 def ck111 : Key := ⟨9398,54,[9397, 1117, 31, 3, 751, 8191]⟩
 def cl111 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part111 : Market.Rebate.Parts := eval% proposeParts ck111 cl111
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed111 : Market.Rebate.Checked pool (cache cl111) part111 := verifyParts _ _
 theorem done111 : Dead ck111.N ck111.t ck111.O := stitch ck111 cl111 part111 nilClosed passed111
 def ck112 : Key := ⟨9012,55,[9011, 1117, 127, 37, 31, 8191]⟩
 def cl112 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part112 : Market.Rebate.Parts := eval% proposeParts ck112 cl112
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed112 : Market.Rebate.Checked pool (cache cl112) part112 := verifyParts _ _
 theorem done112 : Dead ck112.N ck112.t ck112.O := stitch ck112 cl112 part112 nilClosed passed112
 def ck113 : Key := ⟨8192,53,[8191, 751, 3, 31, 37, 127, 1117]⟩
 def cl113 : List Key := [ck107,ck108,ck109,ck110,ck111,ck112]
-set_option maxRecDepth 131072 in
 noncomputable def part113 : Market.Rebate.Parts := eval% proposeParts ck113 cl113
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed113 : Market.Rebate.Checked pool (cache cl113) part113 := verifyParts _ _
 theorem done113 : Dead ck113.N ck113.t ck113.O := stitch ck113 cl113 part113 (pushClosed done107 (pushClosed done108 (pushClosed done109 (pushClosed done110 (pushClosed done111 (pushClosed done112 nilClosed)))))) passed113
 def ck114 : Key := ⟨1118,40,[1117, 127, 37, 31, 3, 751]⟩
 def cl114 : List Key := [ck113]
-set_option maxRecDepth 131072 in
 noncomputable def part114 : Market.Rebate.Parts := eval% proposeParts ck114 cl114
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed114 : Market.Rebate.Checked pool (cache cl114) part114 := verifyParts _ _
 theorem done114 : Dead ck114.N ck114.t ck114.O := stitch ck114 cl114 part114 (pushClosed done113 nilClosed) passed114
 def ck115 : Key := ⟨37592,58,[37591, 1031, 31, 13, 751, 8191]⟩
 def cl115 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part115 : Market.Rebate.Parts := eval% proposeParts ck115 cl115
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed115 : Market.Rebate.Checked pool (cache cl115) part115 := verifyParts _ _
 theorem done115 : Dead ck115.N ck115.t ck115.O := stitch ck115 cl115 part115 nilClosed passed115
 def ck116 : Key := ⟨1032,42,[1031, 127, 37, 31, 13, 751]⟩
 def cl116 : List Key := [ck115]
-set_option maxRecDepth 131072 in
 noncomputable def part116 : Market.Rebate.Parts := eval% proposeParts ck116 cl116
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed116 : Market.Rebate.Checked pool (cache cl116) part116 := verifyParts _ _
 theorem done116 : Dead ck116.N ck116.t ck116.O := stitch ck116 cl116 part116 (pushClosed done115 nilClosed) passed116
 def ck117 : Key := ⟨9012,46,[9011, 13, 37, 43, 127, 991]⟩
 def cl117 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part117 : Market.Rebate.Parts := eval% proposeParts ck117 cl117
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed117 : Market.Rebate.Checked pool (cache cl117) part117 := verifyParts _ _
 theorem done117 : Dead ck117.N ck117.t ck117.O := stitch ck117 cl117 part117 nilClosed passed117
 def ck118 : Key := ⟨839618,58,[839617, 991, 127, 37, 3, 8191]⟩
 def cl118 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part118 : Market.Rebate.Parts := eval% proposeParts ck118 cl118
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed118 : Market.Rebate.Checked pool (cache cl118) part118 := verifyParts _ _
 theorem done118 : Dead ck118.N ck118.t ck118.O := stitch ck118 cl118 part118 nilClosed passed118
 def ck119 : Key := ⟨8192,57,[8191, 751, 3, 13, 37, 43, 127, 991]⟩
 def cl119 : List Key := [ck118]
-set_option maxRecDepth 131072 in
 noncomputable def part119 : Market.Rebate.Parts := eval% proposeParts ck119 cl119
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed119 : Market.Rebate.Checked pool (cache cl119) part119 := verifyParts _ _
 theorem done119 : Dead ck119.N ck119.t ck119.O := stitch ck119 cl119 part119 (pushClosed done118 nilClosed) passed119
 def ck120 : Key := ⟨992,44,[991, 127, 43, 37, 13, 3, 751]⟩
 def cl120 : List Key := [ck117,ck119]
-set_option maxRecDepth 131072 in
 noncomputable def part120 : Market.Rebate.Parts := eval% proposeParts ck120 cl120
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed120 : Market.Rebate.Checked pool (cache cl120) part120 := verifyParts _ _
 theorem done120 : Dead ck120.N ck120.t ck120.O := stitch ck120 cl120 part120 (pushClosed done117 (pushClosed done119 nilClosed)) passed120
 def ck121 : Key := ⟨752,39,[751, 3, 13, 31, 37, 43, 127]⟩
 def cl121 : List Key := [ck12,ck15,ck28,ck29,ck33,ck94,ck104,ck105,ck114,ck116,ck120]
-set_option maxRecDepth 131072 in
 noncomputable def part121 : Market.Rebate.Parts := eval% proposeParts ck121 cl121
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed121 : Market.Rebate.Checked pool (cache cl121) part121 := verifyParts _ _
 theorem done121 : Dead ck121.N ck121.t ck121.O := stitch ck121 cl121 part121 (pushClosed done12 (pushClosed done15 (pushClosed done28 (pushClosed done29 (pushClosed done33 (pushClosed done94 (pushClosed done104 (pushClosed done105 (pushClosed done114 (pushClosed done116 (pushClosed done120 nilClosed))))))))))) passed121
 def ck122 : Key := ⟨27824,64,[27823, 2971, 43, 127, 1663, 8191]⟩
 def cl122 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part122 : Market.Rebate.Parts := eval% proposeParts ck122 cl122
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed122 : Market.Rebate.Checked pool (cache cl122) part122 := verifyParts _ _
 theorem done122 : Dead ck122.N ck122.t ck122.O := stitch ck122 cl122 part122 nilClosed passed122
 def ck123 : Key := ⟨23768,63,[23767, 37, 43, 47, 127, 1663, 8191]⟩
 def cl123 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part123 : Market.Rebate.Parts := eval% proposeParts ck123 cl123
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed123 : Market.Rebate.Checked pool (cache cl123) part123 := verifyParts _ _
 theorem done123 : Dead ck123.N ck123.t ck123.O := stitch ck123 cl123 part123 nilClosed passed123
 def ck124 : Key := ⟨2972,47,[2971, 37, 43, 47, 127, 1663]⟩
 def cl124 : List Key := [ck122,ck123]
-set_option maxRecDepth 131072 in
 noncomputable def part124 : Market.Rebate.Parts := eval% proposeParts ck124 cl124
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed124 : Market.Rebate.Checked pool (cache cl124) part124 := verifyParts _ _
 theorem done124 : Dead ck124.N ck124.t ck124.O := stitch ck124 cl124 part124 (pushClosed done122 (pushClosed done123 nilClosed)) passed124
 def ck125 : Key := ⟨1118,39,[1117, 127, 47, 37, 743]⟩
 def cl125 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part125 : Market.Rebate.Parts := eval% proposeParts ck125 cl125
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed125 : Market.Rebate.Checked pool (cache cl125) part125 := verifyParts _ _
 theorem done125 : Dead ck125.N ck125.t ck125.O := stitch ck125 cl125 part125 nilClosed passed125
 def ck126 : Key := ⟨744,38,[743, 13, 37, 43, 47, 127]⟩
 def cl126 : List Key := [ck124,ck125]
-set_option maxRecDepth 131072 in
 noncomputable def part126 : Market.Rebate.Parts := eval% proposeParts ck126 cl126
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed126 : Market.Rebate.Checked pool (cache cl126) part126 := verifyParts _ _
 theorem done126 : Dead ck126.N ck126.t ck126.O := stitch ck126 cl126 part126 (pushClosed done124 (pushClosed done125 nilClosed)) passed126
 def ck127 : Key := ⟨16382,63,[16381, 127, 43, 37, 13, 7933, 9007]⟩
 def cl127 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part127 : Market.Rebate.Parts := eval% proposeParts ck127 cl127
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed127 : Market.Rebate.Checked pool (cache cl127) part127 := verifyParts _ _
 theorem done127 : Dead ck127.N ck127.t ck127.O := stitch ck127 cl127 part127 nilClosed passed127
 def ck128 : Key := ⟨15392,67,[15391, 8191, 127, 43, 7933, 9007]⟩
 def cl128 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part128 : Market.Rebate.Parts := eval% proposeParts ck128 cl128
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed128 : Market.Rebate.Checked pool (cache cl128) part128 := verifyParts _ _
 theorem done128 : Dead ck128.N ck128.t ck128.O := stitch ck128 cl128 part128 nilClosed passed128
 def ck129 : Key := ⟨9008,62,[9007, 7933, 13, 37, 43, 127, 8191]⟩
 def cl129 : List Key := [ck127,ck128]
-set_option maxRecDepth 131072 in
 noncomputable def part129 : Market.Rebate.Parts := eval% proposeParts ck129 cl129
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed129 : Market.Rebate.Checked pool (cache cl129) part129 := verifyParts _ _
 theorem done129 : Dead ck129.N ck129.t ck129.O := stitch ck129 cl129 part129 (pushClosed done127 (pushClosed done128 nilClosed)) passed129
 def ck130 : Key := ⟨7934,45,[7933, 563, 13, 37, 43, 127]⟩
 def cl130 : List Key := [ck129]
-set_option maxRecDepth 131072 in
 noncomputable def part130 : Market.Rebate.Parts := eval% proposeParts ck130 cl130
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed130 : Market.Rebate.Checked pool (cache cl130) part130 := verifyParts _ _
 theorem done130 : Dead ck130.N ck130.t ck130.O := stitch ck130 cl130 part130 (pushClosed done129 nilClosed) passed130
 def ck131 : Key := ⟨234182,91,[234181, 126943, 8191, 127, 37, 5503, 131071]⟩
 def cl131 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part131 : Market.Rebate.Parts := eval% proposeParts ck131 cl131
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed131 : Market.Rebate.Checked pool (cache cl131) part131 := verifyParts _ _
 theorem done131 : Dead ck131.N ck131.t ck131.O := stitch ck131 cl131 part131 nilClosed passed131
 def ck132 : Key := ⟨131072,90,[131071, 9007, 5503, 13, 37, 127, 8191, 126943]⟩
 def cl132 : List Key := [ck131]
-set_option maxRecDepth 131072 in
 noncomputable def part132 : Market.Rebate.Parts := eval% proposeParts ck132 cl132
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed132 : Market.Rebate.Checked pool (cache cl132) part132 := verifyParts _ _
 theorem done132 : Dead ck132.N ck132.t ck132.O := stitch ck132 cl132 part132 (pushClosed done131 nilClosed) passed132
 def ck133 : Key := ⟨9008,68,[9007, 5503, 13, 37, 127, 3967, 8191]⟩
 def cl133 : List Key := [ck132]
-set_option maxRecDepth 131072 in
 noncomputable def part133 : Market.Rebate.Parts := eval% proposeParts ck133 cl133
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed133 : Market.Rebate.Checked pool (cache cl133) part133 := verifyParts _ _
 theorem done133 : Dead ck133.N ck133.t ck133.O := stitch ck133 cl133 part133 (pushClosed done132 nilClosed) passed133
 def ck134 : Key := ⟨7934,52,[7933, 127, 37, 13, 563, 5503]⟩
 def cl134 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part134 : Market.Rebate.Parts := eval% proposeParts ck134 cl134
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed134 : Market.Rebate.Checked pool (cache cl134) part134 := verifyParts _ _
 theorem done134 : Dead ck134.N ck134.t ck134.O := stitch ck134 cl134 part134 nilClosed passed134
 def ck135 : Key := ⟨5504,51,[5503, 563, 13, 37, 127, 3967]⟩
 def cl135 : List Key := [ck133,ck134]
-set_option maxRecDepth 131072 in
 noncomputable def part135 : Market.Rebate.Parts := eval% proposeParts ck135 cl135
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed135 : Market.Rebate.Checked pool (cache cl135) part135 := verifyParts _ _
 theorem done135 : Dead ck135.N ck135.t ck135.O := stitch ck135 cl135 part135 (pushClosed done133 (pushClosed done134 nilClosed)) passed135
 def ck136 : Key := ⟨3968,44,[3967, 127, 43, 37, 13, 563]⟩
 def cl136 : List Key := [ck130,ck135]
-set_option maxRecDepth 131072 in
 noncomputable def part136 : Market.Rebate.Parts := eval% proposeParts ck136 cl136
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed136 : Market.Rebate.Checked pool (cache cl136) part136 := verifyParts _ _
 theorem done136 : Dead ck136.N ck136.t ck136.O := stitch ck136 cl136 part136 (pushClosed done130 (pushClosed done135 nilClosed)) passed136
 def ck137 : Key := ⟨3968,45,[3967, 563, 13, 127, 3181]⟩
 def cl137 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part137 : Market.Rebate.Parts := eval% proposeParts ck137 cl137
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed137 : Market.Rebate.Checked pool (cache cl137) part137 := verifyParts _ _
 theorem done137 : Dead ck137.N ck137.t ck137.O := stitch ck137 cl137 part137 nilClosed passed137
 def ck138 : Key := ⟨3302,39,[3301, 563, 31, 3181]⟩
 def cl138 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part138 : Market.Rebate.Parts := eval% proposeParts ck138 cl138
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed138 : Market.Rebate.Checked pool (cache cl138) part138 := verifyParts _ _
 theorem done138 : Dead ck138.N ck138.t ck138.O := stitch ck138 cl138 part138 nilClosed passed138
 def ck139 : Key := ⟨3182,38,[3181, 127, 31, 13, 563]⟩
 def cl139 : List Key := [ck137,ck138]
-set_option maxRecDepth 131072 in
 noncomputable def part139 : Market.Rebate.Parts := eval% proposeParts ck139 cl139
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed139 : Market.Rebate.Checked pool (cache cl139) part139 := verifyParts _ _
 theorem done139 : Dead ck139.N ck139.t ck139.O := stitch ck139 cl139 part139 (pushClosed done137 (pushClosed done138 nilClosed)) passed139
 def ck140 : Key := ⟨2294,38,[2293, 127, 43, 13, 563]⟩
 def cl140 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part140 : Market.Rebate.Parts := eval% proposeParts ck140 cl140
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed140 : Market.Rebate.Checked pool (cache cl140) part140 := verifyParts _ _
 theorem done140 : Dead ck140.N ck140.t ck140.O := stitch ck140 cl140 part140 nilClosed passed140
 def ck141 : Key := ⟨10664,55,[10663, 2251, 127, 37, 13, 8191]⟩
 def cl141 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part141 : Market.Rebate.Parts := eval% proposeParts ck141 cl141
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed141 : Market.Rebate.Checked pool (cache cl141) part141 := verifyParts _ _
 theorem done141 : Dead ck141.N ck141.t ck141.O := stitch ck141 cl141 part141 nilClosed passed141
 def ck142 : Key := ⟨9398,53,[9397, 2251, 43, 31, 13, 8191]⟩
 def cl142 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part142 : Market.Rebate.Parts := eval% proposeParts ck142 cl142
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed142 : Market.Rebate.Checked pool (cache cl142) part142 := verifyParts _ _
 theorem done142 : Dead ck142.N ck142.t ck142.O := stitch ck142 cl142 part142 nilClosed passed142
 def ck143 : Key := ⟨7874,40,[7873, 13, 37, 43, 2251]⟩
 def cl143 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part143 : Market.Rebate.Parts := eval% proposeParts ck143 cl143
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed143 : Market.Rebate.Checked pool (cache cl143) part143 := verifyParts _ _
 theorem done143 : Dead ck143.N ck143.t ck143.O := stitch ck143 cl143 part143 nilClosed passed143
 def ck144 : Key := ⟨5504,46,[5503, 13, 31, 37, 127, 2251]⟩
 def cl144 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part144 : Market.Rebate.Parts := eval% proposeParts ck144 cl144
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed144 : Market.Rebate.Checked pool (cache cl144) part144 := verifyParts _ _
 theorem done144 : Dead ck144.N ck144.t ck144.O := stitch ck144 cl144 part144 nilClosed passed144
 def ck145 : Key := ⟨2252,39,[2251, 127, 43, 37, 31, 13]⟩
 def cl145 : List Key := [ck141,ck142,ck143,ck144]
-set_option maxRecDepth 131072 in
 noncomputable def part145 : Market.Rebate.Parts := eval% proposeParts ck145 cl145
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed145 : Market.Rebate.Checked pool (cache cl145) part145 := verifyParts _ _
 theorem done145 : Dead ck145.N ck145.t ck145.O := stitch ck145 cl145 part145 (pushClosed done141 (pushClosed done142 (pushClosed done143 (pushClosed done144 nilClosed)))) passed145
 def ck146 : Key := ⟨564,37,[563, 13, 31, 37, 43, 127]⟩
 def cl146 : List Key := [ck136,ck139,ck140,ck145]
-set_option maxRecDepth 131072 in
 noncomputable def part146 : Market.Rebate.Parts := eval% proposeParts ck146 cl146
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed146 : Market.Rebate.Checked pool (cache cl146) part146 := verifyParts _ _
 theorem done146 : Dead ck146.N ck146.t ck146.O := stitch ck146 cl146 part146 (pushClosed done136 (pushClosed done139 (pushClosed done140 (pushClosed done145 nilClosed)))) passed146
 def ck147 : Key := ⟨16382,51,[16381, 443, 13, 31, 43, 47, 127]⟩
 def cl147 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part147 : Market.Rebate.Parts := eval% proposeParts ck147 cl147
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed147 : Market.Rebate.Checked pool (cache cl147) part147 := verifyParts _ _
 theorem done147 : Dead ck147.N ck147.t ck147.O := stitch ck147 cl147 part147 nilClosed passed147
 def ck148 : Key := ⟨5504,44,[5503, 127, 47, 31, 13, 443]⟩
 def cl148 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part148 : Market.Rebate.Parts := eval% proposeParts ck148 cl148
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed148 : Market.Rebate.Checked pool (cache cl148) part148 := verifyParts _ _
 theorem done148 : Dead ck148.N ck148.t ck148.O := stitch ck148 cl148 part148 nilClosed passed148
 def ck149 : Key := ⟨444,37,[443, 13, 31, 43, 47, 127]⟩
 def cl149 : List Key := [ck147,ck148]
-set_option maxRecDepth 131072 in
 noncomputable def part149 : Market.Rebate.Parts := eval% proposeParts ck149 cl149
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed149 : Market.Rebate.Checked pool (cache cl149) part149 := verifyParts _ _
 theorem done149 : Dead ck149.N ck149.t ck149.O := stitch ck149 cl149 part149 (pushClosed done147 (pushClosed done148 nilClosed)) passed149
 def ck150 : Key := ⟨5504,38,[5503, 3, 31, 37, 47, 103]⟩
 def cl150 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part150 : Market.Rebate.Parts := eval% proposeParts ck150 cl150
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed150 : Market.Rebate.Checked pool (cache cl150) part150 := verifyParts _ _
 theorem done150 : Dead ck150.N ck150.t ck150.O := stitch ck150 cl150 part150 nilClosed passed150
 def ck151 : Key := ⟨13184,59,[13183, 7933, 47, 43, 37, 3, 8191]⟩
 def cl151 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part151 : Market.Rebate.Parts := eval% proposeParts ck151 cl151
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed151 : Market.Rebate.Checked pool (cache cl151) part151 := verifyParts _ _
 theorem done151 : Dead ck151.N ck151.t ck151.O := stitch ck151 cl151 part151 nilClosed passed151
 def ck152 : Key := ⟨524288,89,[524287, 8191, 7621, 47, 43, 3, 7933, 131071]⟩
 def cl152 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part152 : Market.Rebate.Parts := eval% proposeParts ck152 cl152
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed152 : Market.Rebate.Checked pool (cache cl152) part152 := verifyParts _ _
 theorem done152 : Dead ck152.N ck152.t ck152.O := stitch ck152 cl152 part152 nilClosed passed152
 def ck153 : Key := ⟨7934,40,[7933, 3, 43, 47, 7621]⟩
 def cl153 : List Key := [ck152]
-set_option maxRecDepth 131072 in
 noncomputable def part153 : Market.Rebate.Parts := eval% proposeParts ck153 cl153
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed153 : Market.Rebate.Checked pool (cache cl153) part153 := verifyParts _ _
 theorem done153 : Dead ck153.N ck153.t ck153.O := stitch ck153 cl153 part153 (pushClosed done152 nilClosed) passed153
 def ck154 : Key := ⟨7622,39,[7621, 47, 43, 3, 3967]⟩
 def cl154 : List Key := [ck153]
-set_option maxRecDepth 131072 in
 noncomputable def part154 : Market.Rebate.Parts := eval% proposeParts ck154 cl154
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed154 : Market.Rebate.Checked pool (cache cl154) part154 := verifyParts _ _
 theorem done154 : Dead ck154.N ck154.t ck154.O := stitch ck154 cl154 part154 (pushClosed done153 nilClosed) passed154
 def ck155 : Key := ⟨7104,44,[7103, 103, 47, 43, 3967]⟩
 def cl155 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part155 : Market.Rebate.Parts := eval% proposeParts ck155 cl155
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed155 : Market.Rebate.Checked pool (cache cl155) part155 := verifyParts _ _
 theorem done155 : Dead ck155.N ck155.t ck155.O := stitch ck155 cl155 part155 nilClosed passed155
 def ck156 : Key := ⟨6144,49,[6143, 103, 47, 43, 37, 3967]⟩
 def cl156 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part156 : Market.Rebate.Parts := eval% proposeParts ck156 cl156
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed156 : Market.Rebate.Checked pool (cache cl156) part156 := verifyParts _ _
 theorem done156 : Dead ck156.N ck156.t ck156.O := stitch ck156 cl156 part156 nilClosed passed156
 def ck157 : Key := ⟨14208,65,[14207, 5503, 103, 47, 3967, 8191]⟩
 def cl157 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part157 : Market.Rebate.Parts := eval% proposeParts ck157 cl157
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed157 : Market.Rebate.Checked pool (cache cl157) part157 := verifyParts _ _
 theorem done157 : Dead ck157.N ck157.t ck157.O := stitch ck157 cl157 part157 nilClosed passed157
 def ck158 : Key := ⟨770048,115,[770047, 131071, 8191, 3967, 3, 37, 5503, 13183, 524287]⟩
 def cl158 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part158 : Market.Rebate.Parts := eval% proposeParts ck158 cl158
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed158 : Market.Rebate.Checked pool (cache cl158) part158 := verifyParts _ _
 theorem done158 : Dead ck158.N ck158.t ck158.O := stitch ck158 cl158 part158 nilClosed passed158
 def ck159 : Key := ⟨262112,87,[262111, 13183, 5503, 47, 37, 3, 3967, 131071]⟩
 def cl159 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part159 : Market.Rebate.Parts := eval% proposeParts ck159 cl159
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed159 : Market.Rebate.Checked pool (cache cl159) part159 := verifyParts _ _
 theorem done159 : Dead ck159.N ck159.t ck159.O := stitch ck159 cl159 part159 nilClosed passed159
 def ck160 : Key := ⟨131072,82,[131071, 8191, 3967, 3, 37, 47, 5503, 13183]⟩
 def cl160 : List Key := [ck158,ck159]
-set_option maxRecDepth 131072 in
 noncomputable def part160 : Market.Rebate.Parts := eval% proposeParts ck160 cl160
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed160 : Market.Rebate.Checked pool (cache cl160) part160 := verifyParts _ _
 theorem done160 : Dead ck160.N ck160.t ck160.O := stitch ck160 cl160 part160 (pushClosed done158 (pushClosed done159 nilClosed)) passed160
 def ck161 : Key := ⟨13184,65,[13183, 5503, 47, 37, 3, 3967, 8191]⟩
 def cl161 : List Key := [ck160]
-set_option maxRecDepth 131072 in
 noncomputable def part161 : Market.Rebate.Parts := eval% proposeParts ck161 cl161
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed161 : Market.Rebate.Checked pool (cache cl161) part161 := verifyParts _ _
 theorem done161 : Dead ck161.N ck161.t ck161.O := stitch ck161 cl161 part161 (pushClosed done160 nilClosed) passed161
 def ck162 : Key := ⟨7934,46,[7933, 3, 37, 47, 103, 5503]⟩
 def cl162 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part162 : Market.Rebate.Parts := eval% proposeParts ck162 cl162
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed162 : Market.Rebate.Checked pool (cache cl162) part162 := verifyParts _ _
 theorem done162 : Dead ck162.N ck162.t ck162.O := stitch ck162 cl162 part162 nilClosed passed162
 def ck163 : Key := ⟨7622,46,[7621, 3967, 3, 47, 5503]⟩
 def cl163 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part163 : Market.Rebate.Parts := eval% proposeParts ck163 cl163
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed163 : Market.Rebate.Checked pool (cache cl163) part163 := verifyParts _ _
 theorem done163 : Dead ck163.N ck163.t ck163.O := stitch ck163 cl163 part163 nilClosed passed163
 def ck164 : Key := ⟨6144,56,[6143, 3967, 37, 47, 103, 5503]⟩
 def cl164 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part164 : Market.Rebate.Parts := eval% proposeParts ck164 cl164
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed164 : Market.Rebate.Checked pool (cache cl164) part164 := verifyParts _ _
 theorem done164 : Dead ck164.N ck164.t ck164.O := stitch ck164 cl164 part164 nilClosed passed164
 def ck165 : Key := ⟨5504,45,[5503, 103, 47, 37, 3, 3967]⟩
 def cl165 : List Key := [ck157,ck161,ck162,ck163,ck164]
-set_option maxRecDepth 131072 in
 noncomputable def part165 : Market.Rebate.Parts := eval% proposeParts ck165 cl165
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed165 : Market.Rebate.Checked pool (cache cl165) part165 := verifyParts _ _
 theorem done165 : Dead ck165.N ck165.t ck165.O := stitch ck165 cl165 part165 (pushClosed done157 (pushClosed done161 (pushClosed done162 (pushClosed done163 (pushClosed done164 nilClosed))))) passed165
 def ck166 : Key := ⟨4128,43,[4127, 103, 47, 37, 3967]⟩
 def cl166 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part166 : Market.Rebate.Parts := eval% proposeParts ck166 cl166
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed166 : Market.Rebate.Checked pool (cache cl166) part166 := verifyParts _ _
 theorem done166 : Dead ck166.N ck166.t ck166.O := stitch ck166 cl166 part166 nilClosed passed166
 def ck167 : Key := ⟨3968,38,[3967, 3, 37, 43, 47, 103]⟩
 def cl167 : List Key := [ck151,ck154,ck155,ck156,ck165,ck166]
-set_option maxRecDepth 131072 in
 noncomputable def part167 : Market.Rebate.Parts := eval% proposeParts ck167 cl167
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed167 : Market.Rebate.Checked pool (cache cl167) part167 := verifyParts _ _
 theorem done167 : Dead ck167.N ck167.t ck167.O := stitch ck167 cl167 part167 (pushClosed done151 (pushClosed done154 (pushClosed done155 (pushClosed done156 (pushClosed done165 (pushClosed done166 nilClosed)))))) passed167
 def ck168 : Key := ⟨6362,33,[6361, 103, 47, 31, 3]⟩
 def cl168 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part168 : Market.Rebate.Parts := eval% proposeParts ck168 cl168
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed168 : Market.Rebate.Checked pool (cache cl168) part168 := verifyParts _ _
 theorem done168 : Dead ck168.N ck168.t ck168.O := stitch ck168 cl168 part168 nilClosed passed168
 def ck169 : Key := ⟨6144,43,[6143, 103, 47, 31, 3181]⟩
 def cl169 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part169 : Market.Rebate.Parts := eval% proposeParts ck169 cl169
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed169 : Market.Rebate.Checked pool (cache cl169) part169 := verifyParts _ _
 theorem done169 : Dead ck169.N ck169.t ck169.O := stitch ck169 cl169 part169 nilClosed passed169
 def ck170 : Key := ⟨4944,36,[4943, 47, 31, 3181]⟩
 def cl170 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part170 : Market.Rebate.Parts := eval% proposeParts ck170 cl170
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed170 : Market.Rebate.Checked pool (cache cl170) part170 := verifyParts _ _
 theorem done170 : Dead ck170.N ck170.t ck170.O := stitch ck170 cl170 part170 nilClosed passed170
 def ck171 : Key := ⟨3968,39,[3967, 103, 47, 3, 3181]⟩
 def cl171 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part171 : Market.Rebate.Parts := eval% proposeParts ck171 cl171
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed171 : Market.Rebate.Checked pool (cache cl171) part171 := verifyParts _ _
 theorem done171 : Dead ck171.N ck171.t ck171.O := stitch ck171 cl171 part171 nilClosed passed171
 def ck172 : Key := ⟨3182,32,[3181, 3, 31, 47, 103]⟩
 def cl172 : List Key := [ck168,ck169,ck170,ck171]
-set_option maxRecDepth 131072 in
 noncomputable def part172 : Market.Rebate.Parts := eval% proposeParts ck172 cl172
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed172 : Market.Rebate.Checked pool (cache cl172) part172 := verifyParts _ _
 theorem done172 : Dead ck172.N ck172.t ck172.O := stitch ck172 cl172 part172 (pushClosed done168 (pushClosed done169 (pushClosed done170 (pushClosed done171 nilClosed)))) passed172
 def ck173 : Key := ⟨2294,32,[2293, 3, 43, 47, 103]⟩
 def cl173 : List Key := []
-set_option maxRecDepth 131072 in
 noncomputable def part173 : Market.Rebate.Parts := eval% proposeParts ck173 cl173
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed173 : Market.Rebate.Checked pool (cache cl173) part173 := verifyParts _ _
 theorem done173 : Dead ck173.N ck173.t ck173.O := stitch ck173 cl173 part173 nilClosed passed173
 def ck174 : Key := ⟨104,31,[103, 47, 43, 37, 31, 3]⟩
 def cl174 : List Key := [ck150,ck167,ck172,ck173]
-set_option maxRecDepth 131072 in
 noncomputable def part174 : Market.Rebate.Parts := eval% proposeParts ck174 cl174
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed174 : Market.Rebate.Checked pool (cache cl174) part174 := verifyParts _ _
 theorem done174 : Dead ck174.N ck174.t ck174.O := stitch ck174 cl174 part174 (pushClosed done150 (pushClosed done167 (pushClosed done172 (pushClosed done173 nilClosed)))) passed174
 def ck175 : Key := ⟨48,28,[3, 13, 31, 37, 43, 47]⟩
 def cl175 : List Key := [ck3,ck4,ck5,ck8,ck121,ck126,ck146,ck149,ck174]
-set_option maxRecDepth 131072 in
 noncomputable def part175 : Market.Rebate.Parts := eval% proposeParts ck175 cl175
-set_option maxRecDepth 131072 in
-set_option maxHeartbeats 150000000 in
 theorem passed175 : Market.Rebate.Checked pool (cache cl175) part175 := verifyParts _ _
 theorem done175 : Dead ck175.N ck175.t ck175.O := stitch ck175 cl175 part175 (pushClosed done3 (pushClosed done4 (pushClosed done5 (pushClosed done8 (pushClosed done121 (pushClosed done126 (pushClosed done146 (pushClosed done149 (pushClosed done174 nilClosed))))))))) passed175
 theorem w99dead : Dead 48 28 [3,13,31,37,43,47] := done175
