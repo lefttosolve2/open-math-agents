@@ -6,8 +6,9 @@ theorem OMA.solution : type_of% @OMA.S_mo_130803.main := by
   classical
   intro p hp
   constructor
-  · have h : Set.range (fun x : ℤ_[p] => (x, (0 : ZMod p))) = Prod.snd ⁻¹' ({0} : Set (ZMod p)) := by ext ⟨x,y⟩; simp [Prod.mk.injEq, eq_comm]
-    rw [h]; exact (isOpen_discrete _).preimage continuous_snd
+  · convert (isOpen_discrete ({0} : Set (ZMod p))).preimage continuous_snd
+    ext ⟨x, y⟩
+    simp [eq_comm]
   · intro ⟨e⟩
     have inj : Function.Injective (fun f : HOne ℤ_[p] p => f 1) := by
       intro f g h
@@ -24,17 +25,9 @@ theorem OMA.solution : type_of% @OMA.S_mo_130803.main := by
         map_zero' := by simp
         map_add' := by intro x y; simp [add_mul]; abel
         continuous_toFun := by fun_prop }
-    have j : Function.Injective (fun t : HOne ℤ_[p] p × ZMod p => mk t.1 t.2) := by
-      intro t u h
-      apply Prod.ext
-      · apply ContinuousAddMonoidHom.ext
-        intro x
-        have hh := congrArg (fun f : HOne (ℤ_[p] × ZMod p) p => f (x,0)) h
-        change t.1 x + 0 * t.2 = u.1 x + 0 * u.2 at hh
-        simpa using hh
-      · have hh := congrArg (fun f : HOne (ℤ_[p] × ZMod p) p => f (0,1)) h
-        change t.1 0 + 1 * t.2 = u.1 0 + 1 * u.2 at hh
-        simpa using hh
+    have j : Function.Injective (fun t : HOne ℤ_[p] p × ZMod p => mk t.1 t.2) := fun t u h =>
+      Prod.ext (ContinuousAddMonoidHom.ext fun x => by simpa using (show t.1 x + 0 * t.2 = u.1 x + 0 * u.2 from congrArg (· (x, 0)) h))
+        (by simpa using (show t.1 0 + 1 * t.2 = u.1 0 + 1 * u.2 from congrArg (· (0, 1)) h))
     have k := Fintype.card_le_of_injective _ (e.symm.injective.comp j)
     simp only [Fintype.card_prod, ZMod.card] at k
     have ht := Fintype.card_pos (α := HOne ℤ_[p] p)
