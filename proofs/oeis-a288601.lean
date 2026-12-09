@@ -1,68 +1,65 @@
 import OMAStatements.S_oeis_a288601
+open Real
 
 namespace OMA.S_oeis_a288601
 
 open Filter Topology
 
-
-
-
-
 /-! ### Generic limit lemma -/
 
 lemma tendsto_log_div (K C : ℝ) :
-    Tendsto (fun n : ℕ => (K * Real.logb 2 (8 * n + 8) + C) / (n : ℝ)) atTop (𝓝 0) := by
-  have hlog : Tendsto (fun x : ℝ => Real.log x / x) atTop (𝓝 0) := by
-    have := Real.tendsto_pow_log_div_mul_add_atTop 1 0 1 one_ne_zero
+    Tendsto (fun n : ℕ => (K * logb 2 (8 * n + 8) + C) / (n : ℝ)) atTop (𝓝 0) := by
+  have hlog : Tendsto (fun x : ℝ => log x / x) atTop (𝓝 0) := by
+    have := tendsto_pow_log_div_mul_add_atTop 1 0 1 one_ne_zero
     simpa using this
-  have h1 : Tendsto (fun n : ℕ => Real.log (n : ℝ) / n) atTop (𝓝 0) :=
+  have h1 : Tendsto (fun n : ℕ => log (n : ℝ) / n) atTop (𝓝 0) :=
     hlog.comp tendsto_natCast_atTop_atTop
   have h2 : Tendsto (fun n : ℕ => (1 : ℝ) / n) atTop (𝓝 0) :=
     tendsto_const_div_atTop_nhds_zero_nat 1
-  have hl2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
-  have hb : ∀ᶠ n : ℕ in atTop, (K * Real.logb 2 (8 * n + 8) + C) / (n : ℝ) =
-      (K / Real.log 2) * (Real.log (n : ℝ) / n) + (K * Real.log 8 / Real.log 2 + C) * (1 / n) +
-      (K * Real.log (1 + 1 / (n : ℝ)) / Real.log 2) * (1 / n) := by
+  have hl2 : 0 < log 2 := log_pos (by norm_num)
+  have hb : ∀ᶠ n : ℕ in atTop, (K * logb 2 (8 * n + 8) + C) / (n : ℝ) =
+      (K / log 2) * (log (n : ℝ) / n) + (K * log 8 / log 2 + C) * (1 / n) +
+      (K * log (1 + 1 / (n : ℝ)) / log 2) * (1 / n) := by
     filter_upwards [eventually_ge_atTop 1] with n hn
-    have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
+    have hn' : (1 : ℝ) ≤ n := mod_cast hn
     have hnpos : (0 : ℝ) < n := by linarith
-    have hsplit : Real.log (8 * n + 8) = Real.log 8 + Real.log n + Real.log (1 + 1 / n) := by
-      rw [← Real.log_mul (by norm_num) (by linarith), ← Real.log_mul (by positivity)
+    have hsplit : log (8 * n + 8) = log 8 + log n + log (1 + 1 / n) := by
+      rw [← log_mul (by norm_num) (by linarith), ← log_mul (by positivity)
         (by positivity)]
       congr 1
       field_simp
-    unfold Real.logb
+    unfold logb
     rw [hsplit]
     field_simp
     ring
-  have h3 : Tendsto (fun n : ℕ => K * Real.log (1 + 1 / (n : ℝ)) / Real.log 2) atTop
-      (𝓝 (K * Real.log (1 + 0) / Real.log 2)) := by
+  have h3 : Tendsto (fun n : ℕ => K * log (1 + 1 / (n : ℝ)) / log 2) atTop
+      (𝓝 (K * log (1 + 0) / log 2)) := by
     apply Tendsto.div_const
     apply Tendsto.const_mul
     apply Tendsto.log _ (by norm_num)
     exact tendsto_const_nhds.add h2
-  have hlim : Tendsto (fun n : ℕ => (K / Real.log 2) * (Real.log (n : ℝ) / n) +
-      (K * Real.log 8 / Real.log 2 + C) * (1 / n) +
-      (K * Real.log (1 + 1 / (n : ℝ)) / Real.log 2) * (1 / n)) atTop (𝓝 0) := by
-    have := ((h1.const_mul (K / Real.log 2)).add
-      (h2.const_mul (K * Real.log 8 / Real.log 2 + C))).add (h3.mul h2)
+  have hlim : Tendsto (fun n : ℕ => (K / log 2) * (log (n : ℝ) / n) +
+      (K * log 8 / log 2 + C) * (1 / n) +
+      (K * log (1 + 1 / (n : ℝ)) / log 2) * (1 / n)) atTop (𝓝 0) := by
+    have := ((h1.const_mul (K / log 2)).add
+      (h2.const_mul (K * log 8 / log 2 + C))).add (h3.mul h2)
     simpa using this
   exact hlim.congr' (hb.mono fun n h => h.symm)
 
 lemma lim_of_bound {f : ℕ → ℕ} {p q K C : ℝ} (hq : 0 < q)
-    (h : ∀ n : ℕ, 1 ≤ n → |q * (f n : ℝ) - p * n| ≤ K * Real.logb 2 (8 * n + 8) + C) :
+    (h : ∀ n : ℕ, 1 ≤ n → |q * (f n : ℝ) - p * n| ≤ K * logb 2 (8 * n + 8) + C) :
     Tendsto (fun n : ℕ => (f n : ℝ) / n) atTop (𝓝 (p / q)) := by
   rw [tendsto_iff_norm_sub_tendsto_zero]
   have hb : ∀ᶠ n : ℕ in atTop, ‖(f n : ℝ) / n - p / q‖ ≤
-      (1 / q) * ((K * Real.logb 2 (8 * n + 8) + C) / (n : ℝ)) := by
+      (1 / q) * ((K * logb 2 (8 * n + 8) + C) / (n : ℝ)) := by
     filter_upwards [eventually_ge_atTop 1] with n hn
-    have hnpos : (0 : ℝ) < n := by exact_mod_cast hn
-    rw [Real.norm_eq_abs, show (f n : ℝ) / n - p / q = (q * f n - p * n) / (q * n) by
+    have hnpos : (0 : ℝ) < n := mod_cast hn
+    rw [norm_eq_abs, show (f n : ℝ) / n - p / q = (q * f n - p * n) / (q * n) by
       field_simp, abs_div, abs_of_pos (by positivity : (0 : ℝ) < q * n),
       div_le_iff₀ (by positivity)]
     have := h n hn
-    calc |q * (f n : ℝ) - p * n| ≤ K * Real.logb 2 (8 * n + 8) + C := this
-      _ = 1 / q * ((K * Real.logb 2 (8 * n + 8) + C) / n) * (q * n) := by field_simp
+    calc |q * (f n : ℝ) - p * n| ≤ K * logb 2 (8 * n + 8) + C := this
+      _ = 1 / q * ((K * logb 2 (8 * n + 8) + C) / n) * (q * n) := by field_simp
   have hlim := (tendsto_log_div K C).const_mul (1 / q)
   rw [mul_zero] at hlim
   exact squeeze_zero' (Eventually.of_forall fun n => norm_nonneg _) hb hlim
@@ -201,14 +198,6 @@ lemma J_prefix {m n : ℕ} (h : m ≤ n) : J m <+: J n := by
   | base => exact List.prefix_refl _
   | succ n _ ih => exact ih.trans (J_prefix_succ n)
 
-/-- Iterate n without its last letter is a prefix of iterate n + 1. -/
-lemma iter_dropLast_prefix (n : ℕ) : (iter n).dropLast <+: iter (n + 1) := by
-  cases n with
-  | zero => exact ⟨[1, 0, 1], rfl⟩
-  | succ n =>
-    rw [iter_succ_eq n, iter_succ_eq (n + 1), List.dropLast_concat]
-    exact (J_prefix_succ n).trans (List.prefix_append _ _)
-
 lemma R_length (n : ℕ) : (R (n + 2)).length + 1 = (R (n + 1)).length + (R n).length + 3 := by
   rw [R_struct]
   simp only [List.length_append, List.length_cons, List.length_nil]
@@ -257,11 +246,6 @@ def dl (L : List ℕ) : ℤ := (L.length : ℤ) - 2 * (L.count 0 : ℤ)
 lemma dl_append (l₁ l₂ : List ℕ) : dl (l₁ ++ l₂) = dl l₁ + dl l₂ := by
   simp only [dl, List.length_append, List.count_append]
   push_cast
-  ring
-
-lemma dl_cons_one (l : List ℕ) : dl (1 :: l) = dl l + 1 := by
-  rw [show 1 :: l = [1] ++ l from rfl, dl_append]
-  norm_num [dl]
   ring
 
 lemma dl_cons_zero (l : List ℕ) : dl (0 :: l) = dl l - 1 := by
@@ -350,18 +334,6 @@ lemma W_eq (m i : ℕ) (hi : i < (J m).length) : W i = (J m).getD i 0 := by
   rcases le_total (i + 1) m with h | h
   · exact getD_prefix (J_prefix h) hi'
   · exact (getD_prefix (J_prefix h) hi).symm
-
-/-- Letter i is the same in every iterate with more than i + 1 letters. -/
-lemma iter_stable (m i : ℕ) (hi : i + 1 < (iter m).length) : (iter m).getD i 0 = W i := by
-  cases m with
-  | zero =>
-    have : i = 0 := by simp [iter] at hi; omega
-    subst this
-    rfl
-  | succ m =>
-    rw [iter_succ_eq m] at hi ⊢
-    simp only [List.length_append, List.length_cons, List.length_nil] at hi
-    rw [List.getD_append _ _ _ _ (by omega), W_eq m i (by omega)]
 
 /-- Z(N): the number of letters 0 among the first N letters of W. -/
 noncomputable def Z (N : ℕ) : ℕ := Nat.count (fun i => W i = 0) N
@@ -466,7 +438,7 @@ lemma a_gt (n : ℕ) (hn : 2 ≤ n) : n < a n := by
 
 /-- |a(n) - 2n| <= 2 log2(8n + 8) + 1. -/
 lemma a_bound {n : ℕ} (hn : 1 ≤ n) :
-    |1 * (a n : ℝ) - 2 * n| ≤ 2 * Real.logb 2 (8 * n + 8) + 1 := by
+    |1 * (a n : ℝ) - 2 * n| ≤ 2 * logb 2 (8 * n + 8) + 1 := by
   set p := Nat.nth (fun i => W i = 0) (n - 1) with hp
   have hinf := zeros_infinite
   have hZp : Z p = n - 1 := Nat.count_nth_of_infinite hinf (n - 1)
@@ -483,10 +455,10 @@ lemma a_bound {n : ℕ} (hn : 1 ≤ n) :
     rw [abs_le]
     push_cast at hb ⊢
     constructor <;> omega
-  have hlogR : (Nat.log 2 (8 * n + 8) : ℝ) ≤ Real.logb 2 (8 * n + 8) := by
-    calc (Nat.log 2 (8 * n + 8) : ℝ) ≤ Real.logb 2 ((8 * n + 8 : ℕ) : ℝ) :=
-          Real.natLog_le_logb _ _
-      _ = Real.logb 2 (8 * n + 8) := by push_cast; ring
+  have hlogR : (Nat.log 2 (8 * n + 8) : ℝ) ≤ logb 2 (8 * n + 8) := by
+    calc (Nat.log 2 (8 * n + 8) : ℝ) ≤ logb 2 ((8 * n + 8 : ℕ) : ℝ) :=
+          natLog_le_logb _ _
+      _ = logb 2 (8 * n + 8) := by push_cast; ring
   rw [abs_le] at hint
   have h1a : -(2 * (Nat.log 2 (8 * n + 8) : ℝ) + 1) ≤ ((p : ℝ) + 1) - 2 * (n : ℝ) := by
     exact_mod_cast hint.1
@@ -507,8 +479,8 @@ theorem conjecture : Tendsto (fun n : ℕ => (a n : ℝ) / n) atTop (𝓝 2) ∧
   · have hle := a_le n (by omega)
     have hgt := a_gt n hn
     have hn' : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by omega)
-    have hle' : (a n : ℝ) ≤ 2 * n := by exact_mod_cast hle
-    have hgt' : (n : ℝ) < a n := by exact_mod_cast hgt
+    have hle' : (a n : ℝ) ≤ 2 * n := mod_cast hle
+    have hgt' : (n : ℝ) < a n := mod_cast hgt
     have h3 : (a n : ℝ) / n < 3 := by
       rw [div_lt_iff₀ hn']
       linarith
