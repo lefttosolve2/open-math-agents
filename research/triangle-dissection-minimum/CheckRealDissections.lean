@@ -1,3 +1,4 @@
+import SeventeenTileDensity
 import DoubleSixfoldSpectrum
 import DoubleSeedExactPoints
 import PerfectSixfoldVertexCount
@@ -252,3 +253,13 @@ import TileCountProgressions
 #print axioms TriLower.double_sixfold_at_every_order
 #print axioms TriLower.double_sixfold_by_parity
 #print axioms TriLower.double_sixfold_density
+#print axioms TriLower.LatticeTable.ShellTable.filled
+#print axioms TriLower.Shell17.shell_table
+#print axioms TriLower.Shell17.prime
+#print axioms TriLower.Shell17.step
+#print axioms TriLower.Shell17.seed30
+#print axioms TriLower.Shell17.Primed.iterate
+#print axioms TriLower.Shell17.seventeen_tile_progression
+#print axioms TriLower.narrow_base_table
+#print axioms TriLower.seventeen_tile_lower
+#print axioms TriLower.seventeen_tile_density
