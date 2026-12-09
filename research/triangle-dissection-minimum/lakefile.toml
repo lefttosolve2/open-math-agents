@@ -84,6 +84,7 @@ roots = [
   "LatticeSeparationConverse",
   "RealMarkedLatticeTable",
   "PerfectRealIncidenceBound",
+  "FullEdgeCounting",
   "RealDissections",
   "CheckRealDissections",
   "Adjacency",

@@ -24,6 +24,8 @@ The number of distinct sixfold vertices in one perfect dissection is unbounded. 
 
 For every nontrivial perfect equilateral dissection with `n` tiles and `k` distinct sixfold vertices, Lean proves `7k + 12 ≤ 2n`. The proof accepts arbitrary positive real side lengths. It transports the marked vertices of the given dissection to one integer lattice table, counts the interior junctions where unequal sides meet, and reserves eighteen tile corners on the outer boundary. [Real-sided theorem](PerfectRealIncidenceBound.lean) · [Lattice theorem](PerfectLatticeIncidenceBound.lean) · [Geometric proof](PerfectSixfoldCount.md)
 
+Counting edges shared in full by two tiles gives the stronger inequality `6k + 12 ≤ n` in a written proof. Lean verifies its final arithmetic and the signed-width lemma that forces two unmatched tiles. [Full-edge argument](FullEdgeSixfoldBound.md) · [Formal counting lemmas](FullEdgeCounting.lean)
+
 ## Reproduce the check
 
 Install the Elan toolchain manager and run these commands from the directory containing `lakefile.toml`. The toolchain file selects Lean 4.33.1. Lake uses the dependency revisions recorded in `lake-manifest.json`. [Elan installation](https://lean-lang.org/install/)

@@ -1,3 +1,4 @@
+import FullEdgeCounting
 import PerfectRealIncidenceBound
 import PerfectLatticeIncidenceBound
 import PerfectJunctionRays
@@ -216,3 +217,5 @@ import TileCountProgressions
 #print axioms TriLower.real_marked_table
 #print axioms TriLower.perfect_real_sixfold_bound
 #print axioms TriLower.HasManySixfoldVertices.perfect_incidence_bound
+#print axioms TriLower.perfect_full_edge_budget
+#print axioms TriLower.two_unmatched_widths
