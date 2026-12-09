@@ -14,16 +14,15 @@ private lemma near (V : Set D) (h : IsOpen V) (hz : (0:D) ∈ V) : ∃ t ∈ V, 
  have hc : Continuous (fun r : ℝ => (fun _ : Fin 1 => r)) := continuous_pi fun _ => continuous_id
  have hn := (h.preimage hc).mem_nhds (show (0:ℝ) ∈ (fun r : ℝ => (fun _ : Fin 1 => r)) ⁻¹' V from hz)
  obtain ⟨e,he,hs⟩ := Metric.mem_nhds_iff.mp hn
- refine ⟨fun _ => e/2, hs ?_, by dsimp; linarith⟩
- simp only [Metric.mem_ball,Real.dist_eq,sub_zero,abs_of_pos (half_pos he)]
- linarith
+ refine ⟨fun _ => e/2, hs ?_, ne_of_gt (half_pos he)⟩
+ simpa only [Metric.mem_ball,Real.dist_eq,sub_zero,abs_of_pos (half_pos he)] using half_lt_self he
 private lemma smooth : SmoothAction := by
  intro g n U p hp a ha
  obtain ⟨V,hV,haV,hVU,hpV⟩ := hp a ha
  refine ⟨V,hV,haV,hVU,?_⟩
  rcases hpV with ⟨x,hx⟩ | ⟨x,f,hf,hx⟩
- · left; exact ⟨act g x, fun t ht => by simp [hx t ht]⟩
- · right; refine ⟨act g x,f,hf,?_⟩
+ · exact Or.inl ⟨act g x, fun t ht => congrArg (act g) (hx t ht)⟩
+ · refine Or.inr ⟨act g x,f,hf,?_⟩
    intro t ht
    change act g (p t) = _
    rw [hx t ht]
@@ -54,16 +53,17 @@ private lemma nosec : ¬ LocalSection := by
      have ev : ∀ᶠ u in 𝓝 (0:D), f u ≠ 0 := (hf.continuousOn.continuousAt (hV.mem_nhds h0)).eventually_ne hz
      obtain ⟨A,hA,ha,hzA⟩ := mem_nhds_iff.mp (Filter.inter_mem (hV.mem_nhds h0) ev)
      obtain ⟨u,hu,hu0⟩ := near A ha hzA
-     have hh := hA hu
-     have hne : f u ≠ 0 := hh.2
-     have l : s b = next x := by simpa [Function.comp_def,p,j,jump,hz] using h 0 h0
-     have r : s (!b) = next x := by simpa [Function.comp_def,p,j,jump,hu0,next,hne] using h u hh.1
+     have l := h 0 h0
+     have r := h u (hA hu).1
+     have hne : f u ≠ 0 := (hA hu).2
+     simp [p,j,jump,hz,hu0,next,hne] at l r
      exact diff (l.trans r.symm)
-    have hx : s b = x := by simpa [Function.comp_def,p,j,jump,z] using h 0 h0
-    have hh := h t ht
-    by_cases he : f t = 0
-    · exact (diff (hx.trans (by simpa [Function.comp_def,p,j,jump,hn,next,he] using hh.symm))).elim
-    · simpa [Function.comp_def,p,j,jump,hn,next,he,hx] using hh
+    have l := h 0 h0
+    have r := h t ht
+    by_cases he : f t = 0 <;> simp [p,j,jump,z,hn,next,he] at l r
+    · exact (diff (l.trans r.symm)).elim
+    · rw [l]
+      exact r
  have a := edge false
  have c := edge true
  simp only [Bool.not_false,Bool.not_true] at a c
@@ -71,5 +71,5 @@ private lemma nosec : ¬ LocalSection := by
  generalize s false = x at c
  obtain ⟨b,k⟩ := x
  cases b <;> cases k <;> contradiction
-theorem OMA.solution : type_of% @OMA.S_mo_499935.main := by
- exact ⟨smooth,free,orbit,fun _ _ _ hp => hp,nosec⟩
+theorem OMA.solution : type_of% @OMA.S_mo_499935.main :=
+ ⟨smooth,free,orbit,fun _ _ _ hp => hp,nosec⟩
