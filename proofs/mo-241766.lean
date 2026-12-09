@@ -1,27 +1,23 @@
 import OMAStatements.S_mo_241766
 
+open OMA.S_mo_241766
+
 theorem OMA.solution : type_of% @OMA.S_mo_241766.main := by
   intro α M k hrank I _
   classical
-  have hpart1 : (∀ B, M.IsBase B → ∃ b, OMA.S_mo_241766.Represents I B b) ↔
-      OMA.S_mo_241766.RankTest M I := by
+  have hpart1 : (∀ B, M.IsBase B → ∃ b, Represents I B b) ↔
+      RankTest M I := by
     constructor
     · intro hrep J A hA hA_sub
       obtain ⟨B, hB, hAB⟩ := hA.exists_isBase_superset
       obtain ⟨b, hb_inj, hb_range, hb_mem⟩ := hrep B hB
       have hsub : A ⊆ b '' ((Jᶜ : Finset (Fin k)) : Set (Fin k)) := by
         intro a ha
-        have haB : a ∈ Set.range b := hb_range.symm ▸ hAB ha
-        rcases haB with ⟨i, rfl⟩
-        refine ⟨i, ?_, rfl⟩
-        rw [Finset.mem_coe, Finset.mem_compl]
-        intro hiJ
-        exact (hA_sub ha).2 (Set.mem_biUnion hiJ (hb_mem i))
-      have hfin : (b '' ((Jᶜ : Finset (Fin k)) : Set (Fin k))).Finite :=
-        (Jᶜ : Finset (Fin k)).finite_toSet.image b
+        obtain ⟨i, rfl⟩ : a ∈ Set.range b := hb_range.symm ▸ hAB ha
+        exact ⟨i, by simpa using fun hi => (hA_sub ha).2 (Set.mem_biUnion hi (hb_mem i)), rfl⟩
       calc
         A.ncard ≤ (b '' ((Jᶜ : Finset (Fin k)) : Set (Fin k))).ncard :=
-          Set.ncard_le_ncard hsub hfin
+          Set.ncard_le_ncard hsub ((Jᶜ : Finset (Fin k)).finite_toSet.image b)
         _ ≤ ((Jᶜ : Finset (Fin k)) : Set (Fin k)).ncard :=
           Set.ncard_image_le (Jᶜ : Finset (Fin k)).finite_toSet
         _ = (Jᶜ : Finset (Fin k)).card := Set.ncard_coe_finset _
@@ -35,36 +31,16 @@ theorem OMA.solution : type_of% @OMA.S_mo_241766.main := by
         simp [t]
       have hhall : ∀ J : Finset (Fin k), J.card ≤ (J.biUnion t).card := by
         intro J
-        let A : Set α := B \ ⋃ i ∈ J, I i
-        have hA_ind : M.Indep A := hB.indep.subset Set.sdiff_subset
-        have hA_sub : A ⊆ M.E \ ⋃ i ∈ J, I i :=
-          Set.sdiff_subset_sdiff_left hB.subset_ground
-        have hA_card : A.ncard ≤ k - J.card := hRT J A hA_ind hA_sub
-        have hJ_le : J.card ≤ k := by
-          simpa using Finset.card_le_univ J
-        have hunion : B = A ∪ (J.biUnion t : Set α) := by
+        let U := ⋃ i ∈ J, I i
+        have hU : (J.biUnion t : Set α) = B ∩ U := by
           ext a
-          simp only [A, Set.mem_union, Set.mem_sdiff, Set.mem_iUnion, Finset.mem_coe,
-            Finset.mem_biUnion, ht_mem]
-          constructor
-          · intro haB
-            by_cases h : ∃ i ∈ J, a ∈ I i
-            · rcases h with ⟨i, hiJ, hai⟩
-              exact Or.inr ⟨i, hiJ, haB, hai⟩
-            · exact Or.inl ⟨haB, fun ⟨i, hiJ, hai⟩ => h ⟨i, hiJ, hai⟩⟩
-          · rintro (⟨haB, _⟩ | ⟨_, _, haB, _⟩)
-            · exact haB
-            · exact haB
-        have hdisj : Disjoint A (J.biUnion t : Set α) := by
-          rw [Set.disjoint_left]
-          intro a haA haU
-          simp only [Finset.mem_coe, Finset.mem_biUnion, ht_mem] at haU
-          rcases haU with ⟨i, hiJ, _, hai⟩
-          exact haA.2 (Set.mem_biUnion hiJ hai)
-        have hA_fin : A.Finite := hB_fin.subset Set.sdiff_subset
-        have hsum : B.ncard = A.ncard + (J.biUnion t : Set α).ncard := by
-          rw [hunion, Set.ncard_union_eq hdisj hA_fin (J.biUnion t).finite_toSet]
-        rw [hB_card, Set.ncard_coe_finset] at hsum
+          simp only [U, Set.mem_inter_iff, Set.mem_iUnion, Finset.mem_coe, Finset.mem_biUnion, ht_mem]
+          aesop
+        have hA := hRT J (B \ U) (hB.indep.subset Set.sdiff_subset)
+          (Set.sdiff_subset_sdiff_left hB.subset_ground)
+        have hJ : J.card ≤ k := by simpa using Finset.card_le_univ J
+        have hsum := Set.ncard_inter_add_ncard_sdiff_eq_ncard B U hB_fin
+        rw [← hU, Set.ncard_coe_finset, hB_card] at hsum
         omega
       obtain ⟨b, hb_inj, hb_t⟩ :=
         (Finset.all_card_le_biUnion_card_iff_exists_injective t).mp hhall
@@ -79,46 +55,31 @@ theorem OMA.solution : type_of% @OMA.S_mo_241766.main := by
       exact ⟨b, hb_inj, hb_range, fun i => ((ht_mem i (b i)).mp (hb_t i)).2⟩
   refine ⟨hpart1, ?_⟩
   have huniq_iff : ∀ (B : Set α) (b : Fin k → α),
-      OMA.S_mo_241766.Represents I B b →
-      ((∀ b', OMA.S_mo_241766.Represents I B b' → b' = b) ↔ OMA.S_mo_241766.Rigid I b) := by
+      Represents I B b →
+      ((∀ b', Represents I B b' → b' = b) ↔ Rigid I b) := by
     intro B b ⟨hb_inj, hb_range, _⟩
     constructor
     · intro huniq p hp
-      have hbp : OMA.S_mo_241766.Represents I B (b ∘ p) := by
+      have hbp : Represents I B (b ∘ p) := by
         refine ⟨hb_inj.comp p.injective, ?_, hp⟩
         rw [Set.range_comp, p.range_eq_univ, Set.image_univ, hb_range]
       have heq : b ∘ p = b := huniq (b ∘ p) hbp
       exact Equiv.ext fun i => hb_inj (congrFun heq i)
     · intro hrig b' ⟨hb'_inj, hb'_range, hb'_mem⟩
-      have hex_i : ∀ i : Fin k, ∃ j : Fin k, b j = b' i := by
-        intro i
-        have : b' i ∈ Set.range b := hb_range.symm ▸ hb'_range ▸ Set.mem_range_self i
-        exact this
-      let f : Fin k → Fin k := fun i => Classical.choose (hex_i i)
-      have hf : ∀ i, b (f i) = b' i := fun i => Classical.choose_spec (hex_i i)
-      have hf_inj : Function.Injective f := by
-        intro i₁ i₂ h
-        apply hb'_inj
-        rw [← hf i₁, ← hf i₂, h]
-      let p : Equiv.Perm (Fin k) := Equiv.ofBijective f (Finite.injective_iff_bijective.mp hf_inj)
-      have hp_mem : ∀ i, b (p i) ∈ I i := by
-        intro i
+      have hex_i (i : Fin k) : ∃ j, b j = b' i :=
+        show b' i ∈ Set.range b from hb_range.symm ▸ hb'_range ▸ Set.mem_range_self i
+      choose f hf using hex_i
+      have hf_inj : Function.Injective f := fun i j h => hb'_inj (by rw [← hf i, ← hf j, h])
+      let p := Equiv.ofBijective f (Finite.injective_iff_bijective.mp hf_inj)
+      have hp : p = 1 := hrig p (fun i => by
         change b (f i) ∈ I i
-        rw [hf i]
-        exact hb'_mem i
-      have hp1 : p = 1 := hrig p hp_mem
+        rw [hf]
+        exact hb'_mem i)
       funext i
-      rw [← hf i]
-      have hfi : f i = i := by
-        change p i = i
-        rw [hp1]
-        rfl
-      rw [hfi]
+      simpa [hp] using (show b (p i) = b' i from hf i).symm
   constructor
   · intro hexu
-    have hRT : OMA.S_mo_241766.RankTest M I :=
-      hpart1.mp fun B hB => (hexu B hB).exists
-    refine ⟨hRT, fun B hB b hb => ?_⟩
+    refine ⟨hpart1.mp (fun B hB => (hexu B hB).exists), fun B hB b hb => ?_⟩
     rcases hexu B hB with ⟨b₀, hb₀, huniq⟩
     have hb_eq : b = b₀ := huniq b hb
     subst hb_eq
