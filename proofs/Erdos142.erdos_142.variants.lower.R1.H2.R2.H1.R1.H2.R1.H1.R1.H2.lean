@@ -27,26 +27,6 @@ open Finset
 
 section General
 
-lemma sum_rot {ι : Type*} [Fintype ι] (G : ι → ι → ι → ι → ℝ) :
-    ∑ x, ∑ h₁, ∑ h₂, ∑ h₃, G x h₁ h₂ h₃ = ∑ h₃, ∑ x, ∑ h₁, ∑ h₂, G x h₁ h₂ h₃ := by
-  calc ∑ x, ∑ h₁, ∑ h₂, ∑ h₃, G x h₁ h₂ h₃ = ∑ x, ∑ h₁, ∑ h₃, ∑ h₂, G x h₁ h₂ h₃ :=
-        Finset.sum_congr rfl (fun x _ => Finset.sum_congr rfl (fun h₁ _ => Finset.sum_comm))
-    _ = ∑ x, ∑ h₃, ∑ h₁, ∑ h₂, G x h₁ h₂ h₃ :=
-        Finset.sum_congr rfl (fun x _ => Finset.sum_comm)
-    _ = ∑ h₃, ∑ x, ∑ h₁, ∑ h₂, G x h₁ h₂ h₃ := Finset.sum_comm
-
-lemma sum_swap4 {ι κ : Type*} (s : Finset ι) (t : Finset κ) (G : ι → ι → κ → κ → ℂ) :
-    ∑ u ∈ s, ∑ y ∈ s, ∑ γ ∈ t, ∑ γ' ∈ t, G u y γ γ'
-      = ∑ γ ∈ t, ∑ γ' ∈ t, ∑ u ∈ s, ∑ y ∈ s, G u y γ γ' := by
-  calc ∑ u ∈ s, ∑ y ∈ s, ∑ γ ∈ t, ∑ γ' ∈ t, G u y γ γ'
-      = ∑ u ∈ s, ∑ γ ∈ t, ∑ y ∈ s, ∑ γ' ∈ t, G u y γ γ' :=
-        Finset.sum_congr rfl (fun u _ => Finset.sum_comm)
-    _ = ∑ γ ∈ t, ∑ u ∈ s, ∑ y ∈ s, ∑ γ' ∈ t, G u y γ γ' := Finset.sum_comm
-    _ = ∑ γ ∈ t, ∑ u ∈ s, ∑ γ' ∈ t, ∑ y ∈ s, G u y γ γ' :=
-        Finset.sum_congr rfl (fun γ _ => Finset.sum_congr rfl (fun u _ => Finset.sum_comm))
-    _ = ∑ γ ∈ t, ∑ γ' ∈ t, ∑ u ∈ s, ∑ y ∈ s, G u y γ γ' :=
-        Finset.sum_congr rfl (fun γ _ => Finset.sum_comm)
-
 lemma sum_card_filter_eq {β : Type*} (A : Finset β) (R : β → β → Prop) [DecidableRel R] :
     ∑ v ∈ A, (A.filter (fun a => R a v)).card = ((A ×ˢ A).filter (fun q => R q.1 q.2)).card := by
   simp_rw [Finset.card_filter]
@@ -300,36 +280,6 @@ lemma u2_le (G : ZMod p → ℝ) (hG : ∀ x, |G x| ≤ 1) :
 
 /-- The `U^5` cube sum, written with iterated multiplicative derivatives, is at most `p` times the sum over three
 shifts of one squared Fourier coefficient of the third derivative. New in this file. -/
-theorem u5_parseval : ∀ (p : ℕ) [Fact p.Prime] (f : ZMod p → ℝ), (∀ x, |f x| ≤ 1) →
-    let g1 : ZMod p → ZMod p → ℝ := fun h₁ x => f x * f (x + h₁)
-    let g2 : ZMod p → ZMod p → ZMod p → ℝ := fun h₁ h₂ x => g1 h₁ x * g1 h₁ (x + h₂)
-    let g3 : ZMod p → ZMod p → ZMod p → ZMod p → ℝ := fun h₁ h₂ h₃ x => g2 h₁ h₂ x * g2 h₁ h₂ (x + h₃)
-    let g4 : ZMod p → ZMod p → ZMod p → ZMod p → ZMod p → ℝ := fun h₁ h₂ h₃ h₄ x => g3 h₁ h₂ h₃ x * g3 h₁ h₂ h₃ (x + h₄)
-    ∃ ξ : ZMod p → ZMod p → ZMod p → ZMod p,
-      ∑ h₁ : ZMod p, ∑ h₂ : ZMod p, ∑ h₃ : ZMod p, ∑ h₄ : ZMod p, ∑ h₅ : ZMod p, ∑ x : ZMod p,
-        g4 h₁ h₂ h₃ h₄ x * g4 h₁ h₂ h₃ h₄ (x + h₅) ≤
-      (p : ℝ) * ∑ h₁ : ZMod p, ∑ h₂ : ZMod p, ∑ h₃ : ZMod p,
-        ‖∑ x : ZMod p, ((g3 h₁ h₂ h₃ x : ℝ) : ℂ) *
-          Complex.exp (2 * Real.pi * Complex.I * (((x * ξ h₁ h₂ h₃).val : ℕ) : ℂ) / (p : ℂ))‖ ^ 2 := by
-  intro p _ f hf g1 g2 g3 g4
-  have hg1 : ∀ h₁ x, |g1 h₁ x| ≤ 1 := fun h₁ x => abs_mul_le_one' (hf x) (hf (x + h₁))
-  have hg2 : ∀ h₁ h₂ x, |g2 h₁ h₂ x| ≤ 1 :=
-    fun h₁ h₂ x => abs_mul_le_one' (hg1 h₁ x) (hg1 h₁ (x + h₂))
-  have hg3 : ∀ h₁ h₂ h₃ x, |g3 h₁ h₂ h₃ x| ≤ 1 :=
-    fun h₁ h₂ h₃ x => abs_mul_le_one' (hg2 h₁ h₂ x) (hg2 h₁ h₂ (x + h₃))
-  choose ξ hξ using fun h₁ h₂ h₃ => u2_le (g3 h₁ h₂ h₃) (hg3 h₁ h₂ h₃)
-  refine ⟨ξ, ?_⟩
-  simp only [exp_eq_stdAddChar]
-  rw [Finset.mul_sum]
-  refine Finset.sum_le_sum (fun h₁ _ => ?_)
-  rw [Finset.mul_sum]
-  refine Finset.sum_le_sum (fun h₂ _ => ?_)
-  rw [Finset.mul_sum]
-  refine Finset.sum_le_sum (fun h₃ _ => ?_)
-  exact hξ h₁ h₂ h₃
-
-/-- The `U^4` cube sum, written out, is at most `p` times the sum over two shifts of one squared Fourier
-coefficient of the second derivative. New in this file. -/
 theorem u4_parseval : ∀ (p : ℕ) [Fact p.Prime] (f : ZMod p → ℝ), (∀ x, |f x| ≤ 1) →
     ∃ ξ : ZMod p → ZMod p → ZMod p,
       ∑ h₁ : ZMod p, ∑ h₂ : ZMod p, ∑ h₃ : ZMod p, ∑ h₄ : ZMod p, ∑ x : ZMod p,
