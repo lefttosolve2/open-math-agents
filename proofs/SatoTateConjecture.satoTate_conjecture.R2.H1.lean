@@ -1,372 +1,399 @@
 import OMAReductions.R_SatoTateConjecture_satoTate_conjecture_R2
 import Mathlib
 
--- Credit: @Oceanswave
-
 /-!
-# Proof of `SatoTateConjecture.satoTate_conjecture.R2.H1`
+# SatoTateConjecture.satoTate_conjecture.R2.H1: Short Weierstrass integral model + Legendre trace
 
-Proves:
-1. **Short-Weierstrass Integral Model**: For any `E : WeierstrassCurve ℚ` with `[E.IsElliptic]`,
-   clearing the denominators of `E.a₁..E.a₆` by a single positive integer `D` yields integers
-   `A = D^4 * (-27 E.c₄)` and `B = D^6 * (-54 E.c₆)` with `4 A³ + 27 B² ≠ 0` and
-   `shortJInv A B = E.j ∉ cmJInvariants`.
-2. **Exact Finite-Field Bijection**: For every prime `p ≥ 5` not dividing `D`, the affine map
-   `(x, y) ↦ (D²(36 x + 3 b₂), D³ · 108 (2 y + a₁ x + a₃))` is a bijection from
-   `ModularityConjecture.setOfPointsModN E p` onto `{(X, Y) ∈ (ZMod p)² | Y² = X³ + A X + B}`.
-3. **Legendre Character-Sum Trace Identity**: For every such prime `p`,
-   `ModularityConjecture.WeierstrassCurve.ap E p = -legSum A B p`, hence
-   `normalisedAp E p = normLegTrace A B p`.
-4. **Finite-Prime Invariance**: Since the two indicator functions agree on all primes `p > max 5 D`,
-   `|primeCountInInterval - legCountInInterval| ≤ max 5 D + 1`, and `(Nat.primesBelow N).card → ∞`
-   yields identical limits `satoTateMeasure a b`.
+Given any elliptic curve `E : WeierstrassCurve ℚ` (`[E.IsElliptic]`), we depress `E` into the
+rational short Weierstrass model `Y₁² = X₁³ + A₀ X₁ + B₀` with `A₀ = -E.c₄ / 48` and
+`B₀ = -E.c₆ / 864`, and clear denominators using `m = A₀.den * B₀.den` to obtain integral
+coefficients `A = m⁴ A₀` and `B = m⁶ B₀`. Then `4A³ + 27B² = -m¹² E.Δ / 16 ≠ 0` and the
+`j`-invariant matches `E.j` identically. For every prime `p ≥ 5` not dividing
+`D = 6 * E.a₁.den * E.a₂.den * E.a₃.den * E.a₄.den * E.a₆.den * m`, the affine change of variables
+completing the square in `y`, depressing the cubic in `x`, and scaling by `(m², m³)` induces a
+bijection between `setOfPointsModN E p` and `{(X, Y) : ZMod p × ZMod p | Y² = X³ + A X + B}`.
+Counting solutions to `Y² = c` over `ZMod p` via `1 + legendreSym p c` yields
+`ap E p = -(∑ x ∈ Finset.range p, legendreSym p (x³ + A x + B))`.
 -/
 
-namespace OMA.Whitepaper_SatoTateR2H1
+namespace OMA.Proof_SatoTateConjecture_satoTate_conjecture_R2_H1
 
-open Filter Real SatoTateConjecture ModularityConjecture
-open OMA.R_SatoTateConjecture_satoTate_conjecture_R2
+open ModularityConjecture
 
-private def shortJInv (A B : ℤ) : ℚ :=
-  1728 * (4 * (A : ℚ) ^ 3) / (4 * (A : ℚ) ^ 3 + 27 * (B : ℚ) ^ 2)
-
-private def legSum (A B : ℤ) (p : ℕ) [Fact p.Prime] : ℤ :=
-  ∑ x : ZMod p, legendreSym p ((x.val : ℤ) ^ 3 + A * (x.val : ℤ) + B)
-
-/-- `ratRed q p` agrees with the ring homomorphism from `ℚ` at primes not dividing `q.den`. -/
-private lemma ratRed_eq_of_not_dvd {q : ℚ} {p : ℕ} [Fact p.Prime] (hp : ¬ p ∣ q.den) :
-    (q.den : ZMod p) ≠ 0 ∧ ratRed q p * (q.den : ZMod p) = (q.num : ZMod p) := by
-  have hd : (q.den : ZMod p) ≠ 0 := by
-    intro h0; exact hp ((ZMod.natCast_eq_zero_iff q.den p).mp h0)
-  refine ⟨hd, ?_⟩
-  unfold ratRed
-  rw [mul_assoc, inv_mul_cancel₀ hd, mul_one]
-
-/-- Exact clearing of a rational `q` by an integer multiple `D` of `q.den`. -/
-private lemma ratRed_mul_eq_intCast {q : ℚ} {D : ℕ} (hdvd : q.den ∣ D) {p : ℕ} [Fact p.Prime]
-    (hpD : ¬ p ∣ D) :
-    ratRed q p * (D : ZMod p) = ((q.num * ((D / q.den : ℕ) : ℤ) : ℤ) : ZMod p) := by
-  have hpq : ¬ p ∣ q.den := fun h => hpD (dvd_trans h hdvd)
-  obtain ⟨hd, hmul⟩ := ratRed_eq_of_not_dvd hpq
-  have hD : (D : ℕ) = q.den * (D / q.den) := (Nat.mul_div_cancel' hdvd).symm
-  have hDZ : (D : ZMod p) = (q.den : ZMod p) * ((D / q.den : ℕ) : ZMod p) := by
-    conv_lhs => rw [hD]
-    rw [Nat.cast_mul]
-  rw [hDZ, ← mul_assoc, hmul]
-  simp only [Int.cast_mul, Int.cast_natCast]
-
-/-- Exact fiber count for `y² = a` over `ZMod p` (`p` odd prime). -/
-private lemma card_sq_eq_one_add_legendreSym {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (a : ℤ) :
-    ((Finset.univ.filter fun y : ZMod p => y ^ 2 = (a : ZMod p)).card : ℤ) =
-      1 + legendreSym p a := by
-  by_cases ha0 : (a : ZMod p) = 0
-  · have hleg : legendreSym p a = 0 := (legendreSym.eq_zero_iff p a).mpr ha0
-    have hfilt : (Finset.univ.filter fun y : ZMod p => y ^ 2 = (a : ZMod p)) = {0} := by
-      ext y
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton, ha0]
-      exact sq_eq_zero_iff
-    rw [hleg, hfilt, Finset.card_singleton]; norm_num
-  · by_cases hsq : IsSquare (a : ZMod p)
-    · have hleg : legendreSym p a = 1 := (legendreSym.eq_one_iff p ha0).mpr hsq
-      rcases hsq with ⟨u, hu⟩
-      have hu0 : u ≠ 0 := by intro h0; rw [h0, mul_zero] at hu; exact ha0 hu
-      have hune : u ≠ -u := by
-        intro heq
-        have h2u : (2 : ZMod p) * u = 0 := by linear_combination heq
-        have h2ne : (2 : ZMod p) ≠ 0 := by
-          intro h20
-          have hdvd : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp h20
-          have hp : p.Prime := Fact.out
-          exact hp2 (le_antisymm (Nat.le_of_dvd (by norm_num) hdvd) hp.two_le)
-        exact hu0 ((mul_eq_zero.mp h2u).resolve_left h2ne)
-      have hfilt : (Finset.univ.filter fun y : ZMod p => y ^ 2 = (a : ZMod p)) = {u, -u} := by
-        ext y
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
-          Finset.mem_singleton, hu, ← sq]
-        exact sq_eq_sq_iff_eq_or_eq_neg
-      rw [hleg, hfilt, Finset.card_pair hune]; norm_num
-    · have hleg : legendreSym p a = -1 := (legendreSym.eq_neg_one_iff p).mpr hsq
-      have hfilt : (Finset.univ.filter fun y : ZMod p => y ^ 2 = (a : ZMod p)) = ∅ := by
-        ext y
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.notMem_empty, iff_false]
-        intro hy; exact hsq ⟨y, by rw [← sq, hy]⟩
-      rw [hleg, hfilt, Finset.card_empty]; norm_num
-
-private lemma card_short_eq_add_legSum (A B : ℤ) {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
-    ((Finset.univ.filter fun xy : ZMod p × ZMod p =>
-        xy.2 ^ 2 = xy.1 ^ 3 + (A : ZMod p) * xy.1 + (B : ZMod p)).card : ℤ) =
-      (p : ℤ) + legSum A B p := by
-  classical
-  have hfiber :
-      (Finset.univ.filter fun xy : ZMod p × ZMod p =>
-        xy.2 ^ 2 = xy.1 ^ 3 + (A : ZMod p) * xy.1 + (B : ZMod p)).card =
-      ∑ x : ZMod p, (Finset.univ.filter fun y : ZMod p =>
-        y ^ 2 = x ^ 3 + (A : ZMod p) * x + (B : ZMod p)).card := by
-    rw [← Finset.card_sigma]
-    refine Finset.card_bij (fun xy _ => ⟨xy.1, xy.2⟩) ?_ ?_ ?_
-    · intro xy hxy
-      simp only [Finset.mem_sigma, Finset.mem_univ, Finset.mem_filter, true_and] at hxy ⊢
-      exact hxy
-    · intro xy₁ _ xy₂ _ heq
-      cases xy₁; cases xy₂
-      simp only [Sigma.mk.injEq, heq_eq_eq] at heq
-      exact Prod.ext heq.1 heq.2
-    · rintro ⟨x, y⟩ hxy
-      simp only [Finset.mem_sigma, Finset.mem_univ, Finset.mem_filter, true_and] at hxy
-      exact ⟨(x, y), Finset.mem_filter.mpr ⟨Finset.mem_univ _, hxy⟩, rfl⟩
-  rw [hfiber]
-  push_cast
-  have hterm : ∀ x : ZMod p,
-      ((Finset.univ.filter fun y : ZMod p =>
-        y ^ 2 = x ^ 3 + (A : ZMod p) * x + (B : ZMod p)).card : ℤ) =
-      1 + legendreSym p ((x.val : ℤ) ^ 3 + A * (x.val : ℤ) + B) := by
-    intro x
-    have hcast : (((x.val : ℤ) ^ 3 + A * (x.val : ℤ) + B : ℤ) : ZMod p) =
-        x ^ 3 + (A : ZMod p) * x + (B : ZMod p) := by
-      push_cast; rw [ZMod.natCast_zmod_val]
-    rw [← hcast]
-    exact card_sq_eq_one_add_legendreSym hp2 _
-  simp_rw [hterm]
-  rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, ZMod.card, nsmul_eq_mul, mul_one]
+/-- `ratRed q p` agrees with the canonical ring homomorphism when `p ∤ q.den`. -/
+private lemma ratRed_eq_div {p : ℕ} [Fact p.Prime] (q : ℚ) :
+    ratRed q p = (q.num : ZMod p) / (q.den : ZMod p) := by
   rfl
 
-/-- Algebraic short-Weierstrass identity over any commutative ring (exact polynomial identity). -/
-private lemma short_weierstrass_ring_id {R : Type*} [CommRing R]
-    (a₁ a₂ a₃ a₄ a₆ D x y : R) :
-    let b₂ := a₁ ^ 2 + 4 * a₂
-    let b₄ := 2 * a₄ + a₁ * a₃
-    let b₆ := a₃ ^ 2 + 4 * a₆
-    let c₄ := b₂ ^ 2 - 24 * b₄
-    let c₆ := -(b₂ ^ 3) + 36 * b₂ * b₄ - 216 * b₆
-    let A := D ^ 4 * (-27 * c₄)
-    let B := D ^ 6 * (-54 * c₆)
-    let X := D ^ 2 * (36 * x + 3 * b₂)
-    let Y := D ^ 3 * (108 * (2 * y + a₁ * x + a₃))
-    Y ^ 2 - (X ^ 3 + A * X + B) =
-      (216 * D ^ 3) ^ 2 * (y ^ 2 + a₁ * x * y + a₃ * y - (x ^ 3 + a₂ * x ^ 2 + a₄ * x + a₆)) := by
-  dsimp only
-  ring
-
-/-- Given any rational elliptic curve `E`, build an integral short Weierstrass model `(A, B, D)`
-with `4 A³ + 27 B² ≠ 0`, `shortJInv A B = E.j`, and `ap E p = -legSum A B p` for all primes
-`p ≥ 5` with `¬ p ∣ D`. -/
-private lemma exists_integral_short_model (E : WeierstrassCurve ℚ) [E.IsElliptic] :
-    ∃ (A B : ℤ) (D : ℕ), 0 < D ∧ 4 * A ^ 3 + 27 * B ^ 2 ≠ 0 ∧ shortJInv A B = E.j ∧
-      ∀ p : ℕ, (hp : p.Prime) → 5 ≤ p → ¬ p ∣ D →
-        have : Fact p.Prime := ⟨hp⟩
-        ModularityConjecture.WeierstrassCurve.ap E p = -legSum A B p := by
-  let D : ℕ := E.a₁.den * E.a₂.den * E.a₃.den * E.a₄.den * E.a₆.den
-  have hD_pos : 0 < D := by
-    have h1 := E.a₁.den_pos; have h2 := E.a₂.den_pos; have h3 := E.a₃.den_pos
-    have h4 := E.a₄.den_pos; have h6 := E.a₆.den_pos
-    positivity
-  -- Integer scaled coefficients: D * aᵢ = (ai_int : ℚ)
-  let a₁I : ℤ := E.a₁.num * ((D / E.a₁.den : ℕ) : ℤ)
-  let a₂I : ℤ := E.a₂.num * ((D / E.a₂.den : ℕ) : ℤ)
-  let a₃I : ℤ := E.a₃.num * ((D / E.a₃.den : ℕ) : ℤ)
-  let a₄I : ℤ := E.a₄.num * ((D / E.a₄.den : ℕ) : ℤ)
-  let a₆I : ℤ := E.a₆.num * ((D / E.a₆.den : ℕ) : ℤ)
-  have hd1 : E.a₁.den ∣ D := by dsimp only [D]; exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_left (dvd_mul_of_dvd_left (dvd_mul_right _ _) _) _) _
-  have hd2 : E.a₂.den ∣ D := by dsimp only [D]; exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_left (dvd_mul_of_dvd_left (dvd_mul_left _ _) _) _) _
-  have hd3 : E.a₃.den ∣ D := by dsimp only [D]; exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_left (dvd_mul_left _ _) _) _
-  have hd4 : E.a₄.den ∣ D := by dsimp only [D]; exact dvd_mul_of_dvd_left (dvd_mul_left _ _) _
-  have hd6 : E.a₆.den ∣ D := by dsimp only [D]; exact dvd_mul_left _ _
-  have hq_mul : ∀ (q : ℚ), q.den ∣ D → (D : ℚ) * q = ((q.num * ((D / q.den : ℕ) : ℤ) : ℤ) : ℚ) := by
-    intro q hq
-    have h1 : (D : ℚ) = (q.den : ℚ) * ((D / q.den : ℕ) : ℚ) := by
-      conv_lhs => rw [(Nat.mul_div_cancel' hq).symm]
-      rw [Nat.cast_mul]
-    rw [h1, mul_comm (q.den : ℚ), mul_assoc, mul_comm (q.den : ℚ) q, Rat.mul_den_eq_num]
-    simp only [Int.cast_mul, Int.cast_natCast]
-    ring
-  have ha₁Q : (a₁I : ℚ) = (D : ℚ) * E.a₁ := (hq_mul E.a₁ hd1).symm
-  have ha₂Q : (a₂I : ℚ) = (D : ℚ) * E.a₂ := (hq_mul E.a₂ hd2).symm
-  have ha₃Q : (a₃I : ℚ) = (D : ℚ) * E.a₃ := (hq_mul E.a₃ hd3).symm
-  have ha₄Q : (a₄I : ℚ) = (D : ℚ) * E.a₄ := (hq_mul E.a₄ hd4).symm
-  have ha₆Q : (a₆I : ℚ) = (D : ℚ) * E.a₆ := (hq_mul E.a₆ hd6).symm
-  -- Build scaled integer invariants: B₂ = D² * b₂, B₄ = D² * b₄, B₆ = D² * b₆, C₄ = D⁴ * c₄, C₆ = D⁶ * c₆
-  let B₂ : ℤ := a₁I ^ 2 + 4 * (D : ℤ) * a₂I
-  let B₄ : ℤ := 2 * (D : ℤ) * a₄I + a₁I * a₃I
-  let B₆ : ℤ := a₃I ^ 2 + 4 * (D : ℤ) * a₆I
-  let C₄ : ℤ := B₂ ^ 2 - 24 * (D : ℤ) ^ 2 * B₄
-  let C₆ : ℤ := -(B₂ ^ 3) + 36 * (D : ℤ) ^ 2 * B₂ * B₄ - 216 * (D : ℤ) ^ 4 * B₆
-  let A : ℤ := -27 * C₄
-  let B : ℤ := -54 * C₆
-  have hC₄Q : (C₄ : ℚ) = (D : ℚ) ^ 4 * E.c₄ := by
-    dsimp only [C₄, B₂, B₄]; push_cast
-    rw [ha₁Q, ha₂Q, ha₃Q, ha₄Q]
-    simp only [WeierstrassCurve.c₄, WeierstrassCurve.b₂, WeierstrassCurve.b₄]
-    ring
-  have hC₆Q : (C₆ : ℚ) = (D : ℚ) ^ 6 * E.c₆ := by
-    dsimp only [C₆, B₂, B₄, B₆]; push_cast
-    rw [ha₁Q, ha₂Q, ha₃Q, ha₄Q, ha₆Q]
-    simp only [WeierstrassCurve.c₆, WeierstrassCurve.b₂, WeierstrassCurve.b₄, WeierstrassCurve.b₆]
-    ring
-  have hdisc_Q : 4 * (A : ℚ) ^ 3 + 27 * (B : ℚ) ^ 2 = -136048896 * (D : ℚ) ^ 12 * E.Δ := by
-    have h1728 : E.c₄ ^ 3 - E.c₆ ^ 2 = 1728 * E.Δ := by
-      simp only [WeierstrassCurve.c₄, WeierstrassCurve.c₆, WeierstrassCurve.Δ,
-        WeierstrassCurve.b₂, WeierstrassCurve.b₄, WeierstrassCurve.b₆, WeierstrassCurve.b₈]
-      ring
-    dsimp only [A, B]; push_cast
-    rw [hC₄Q, hC₆Q]
-    linear_combination -78732 * (D : ℚ) ^ 12 * h1728
-  have hΔ_ne : E.Δ ≠ 0 := E.isUnit_Δ.ne_zero
-  have hD_neQ : (D : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hD_pos.ne'
-  have hdisc_neQ : 4 * (A : ℚ) ^ 3 + 27 * (B : ℚ) ^ 2 ≠ 0 := by
-    rw [hdisc_Q]
-    exact mul_ne_zero (mul_ne_zero (by norm_num) (pow_ne_zero 12 hD_neQ)) hΔ_ne
-  have hdisc_ne : 4 * A ^ 3 + 27 * B ^ 2 ≠ 0 := by
+private lemma ratRed_mul_den {p : ℕ} [Fact p.Prime] (q : ℚ) (hq : ¬ p ∣ q.den) :
+    ratRed q p * (q.den : ZMod p) = (q.num : ZMod p) := by
+  have hne : (q.den : ZMod p) ≠ 0 := by
     intro h0
-    apply hdisc_neQ
-    exact_mod_cast h0
-  have hj_eq : shortJInv A B = E.j := by
-    unfold shortJInv
-    rw [hdisc_Q]
-    dsimp only [A]
+    exact hq ((ZMod.natCast_eq_zero_iff q.den p).mp h0)
+  dsimp [ratRed]
+  rw [mul_assoc, inv_mul_cancel₀ hne, mul_one]
+
+/-- Number of solutions `y : ZMod p` to `y^2 = (a : ZMod p)` equals `1 + legendreSym p a` for odd prime `p`. -/
+private lemma card_sq_eq_legendreSym (p : ℕ) [hp : Fact p.Prime] (hp2 : p ≠ 2) (a : ℤ) :
+    ((Finset.univ.filter (fun y : ZMod p => y ^ 2 = (a : ZMod p))).card : ℤ) =
+      1 + legendreSym p a := by
+  have h2ne : (2 : ZMod p) ≠ 0 := by
+    intro h0
+    have hdvd : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp h0
+    have hle : p ≤ 2 := Nat.le_of_dvd (by omega) hdvd
+    have hge : 2 ≤ p := hp.out.two_le
+    exact hp2 (by omega)
+  by_cases ha0 : (a : ZMod p) = 0
+  · rw [ha0]
+    have hleg : legendreSym p a = 0 := (legendreSym.eq_zero_iff p a).mpr ha0
+    rw [hleg, add_zero]
+    have hfilt : Finset.univ.filter (fun y : ZMod p => y ^ 2 = 0) = {0} := by
+      ext y
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton, sq_eq_zero_iff]
+    rw [hfilt, Finset.card_singleton]
+    rfl
+  · by_cases hsq : IsSquare (a : ZMod p)
+    · obtain ⟨r, hr⟩ := hsq
+      have hr_sq : r ^ 2 = (a : ZMod p) := by rw [sq]; exact hr.symm
+      have hr0 : r ≠ 0 := by
+        intro h0; rw [h0, zero_pow (by omega)] at hr_sq; exact ha0 hr_sq.symm
+      have hrne : r ≠ -r := by
+        intro h
+        have : (2 : ZMod p) * r = 0 := by
+          calc (2 : ZMod p) * r = r + r := by ring
+            _ = r + (-r) := by nth_rw 2 [h]
+            _ = 0 := add_neg_cancel r
+        exact (mul_eq_zero.mp this).elim h2ne hr0
+      have hleg : legendreSym p a = 1 :=
+        (legendreSym.eq_one_iff p ha0).mpr ⟨r, hr⟩
+      rw [hleg]
+      have hfilt : Finset.univ.filter (fun y : ZMod p => y ^ 2 = (a : ZMod p)) = {r, -r} := by
+        ext y
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
+          Finset.mem_singleton]
+        rw [← hr_sq, sq_eq_sq_iff_eq_or_eq_neg]
+      rw [hfilt, Finset.card_pair hrne]
+      norm_num
+    · have hleg : legendreSym p a = -1 := legendreSym.eq_neg_one_iff p |>.mpr hsq
+      rw [hleg]
+      have hfilt : Finset.univ.filter (fun y : ZMod p => y ^ 2 = (a : ZMod p)) = ∅ := by
+        ext y
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.notMem_empty, iff_false]
+        intro hy
+        exact hsq ⟨y, by rw [← sq, hy]⟩
+      rw [hfilt, Finset.card_empty]
+      norm_num
+
+end OMA.Proof_SatoTateConjecture_satoTate_conjecture_R2_H1
+
+theorem OMA.solution : OMA.R_SatoTateConjecture_satoTate_conjecture_R2.H1 := by
+  classical
+  open ModularityConjecture OMA.Proof_SatoTateConjecture_satoTate_conjecture_R2_H1 in
+  intro E hEll
+  -- Rational short Weierstrass invariants A₀ = -c₄ / 48, B₀ = -c₆ / 864
+  set A₀ : ℚ := -E.c₄ / 48
+  set B₀ : ℚ := -E.c₆ / 864
+  set m : ℕ := A₀.den * B₀.den
+  have hm_pos : 0 < m := Nat.mul_pos A₀.pos B₀.pos
+  have hm_ne : (m : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hm_pos.ne'
+  let A : ℤ := A₀.num * ((A₀.den ^ 3 * B₀.den ^ 4 : ℕ) : ℤ)
+  let B : ℤ := B₀.num * ((A₀.den ^ 6 * B₀.den ^ 5 : ℕ) : ℤ)
+  have hA_cast : (A : ℚ) = (m : ℚ) ^ 4 * A₀ := by
+    dsimp [A, m]
+    have hnum := A₀.mul_den_eq_num
     push_cast
-    rw [hC₄Q]
-    have hj_def : E.j = E.c₄ ^ 3 / E.Δ := by
-      rw [WeierstrassCurve.j, div_eq_mul_inv, mul_comm, Units.val_inv_eq_inv_val]
-      simp [WeierstrassCurve.Δ']
-    rw [hj_def]
-    field_simp [hD_neQ, hΔ_ne]
+    rw [← hnum]
     ring
-  refine ⟨A, B, D, hD_pos, hdisc_ne, hj_eq, fun p hp hp5 hpD => ?_⟩
+  have hB_cast : (B : ℚ) = (m : ℚ) ^ 6 * B₀ := by
+    dsimp [B, m]
+    have hnum := B₀.mul_den_eq_num
+    push_cast
+    rw [← hnum]
+    ring
+  have hΔ_rel : (1728 : ℚ) * E.Δ = E.c₄ ^ 3 - E.c₆ ^ 2 := by
+    unfold WeierstrassCurve.Δ WeierstrassCurve.c₄ WeierstrassCurve.c₆
+      WeierstrassCurve.b₂ WeierstrassCurve.b₄ WeierstrassCurve.b₆ WeierstrassCurve.b₈
+    ring
+  have hΔ_ne : E.Δ ≠ 0 := hEll.isUnit.ne_zero
+  have hdisc0 : 4 * A₀ ^ 3 + 27 * B₀ ^ 2 = -E.Δ / 16 := by
+    dsimp [A₀, B₀]
+    linarith [hΔ_rel]
+  have hdiscQ : 4 * (A : ℚ) ^ 3 + 27 * (B : ℚ) ^ 2 = (m : ℚ) ^ 12 * (-E.Δ / 16) := by
+    rw [hA_cast, hB_cast, ← hdisc0]
+    ring
+  have hdiscQ_ne : 4 * (A : ℚ) ^ 3 + 27 * (B : ℚ) ^ 2 ≠ 0 := by
+    rw [hdiscQ]
+    have h1 : (m : ℚ) ^ 12 ≠ 0 := pow_ne_zero 12 hm_ne
+    have h2 : (-E.Δ / 16 : ℚ) ≠ 0 := by
+      intro h0
+      exact hΔ_ne (by linarith)
+    exact mul_ne_zero h1 h2
+  have hdiscZ : 4 * A ^ 3 + 27 * B ^ 2 ≠ 0 := by
+    intro h0
+    apply hdiscQ_ne
+    exact_mod_cast h0
+  have hj_eq : 1728 * (4 * (A : ℚ) ^ 3) / (4 * (A : ℚ) ^ 3 + 27 * (B : ℚ) ^ 2) = E.j := by
+    rw [hdiscQ, hA_cast]
+    unfold WeierstrassCurve.j
+    dsimp [A₀]
+    rw [Units.val_inv_eq_inv_val]
+    change _ = E.Δ⁻¹ * E.c₄ ^ 3
+    field_simp [hm_ne, hΔ_ne]
+    ring
+  set u : ℕ := E.a₁.den * E.a₂.den * E.a₃.den * E.a₄.den * E.a₆.den
+  have hu_pos : 0 < u :=
+    Nat.mul_pos (Nat.mul_pos (Nat.mul_pos (Nat.mul_pos E.a₁.pos E.a₂.pos) E.a₃.pos) E.a₄.pos) E.a₆.pos
+  set D : ℕ := 6 * u * m
+  have hD_pos : 0 < D := Nat.mul_pos (Nat.mul_pos (by omega) hu_pos) hm_pos
+  refine ⟨A, B, D, hD_pos, hdiscZ, hj_eq, ?_⟩
+  intro p hp hp5 hpD
   have : Fact p.Prime := ⟨hp⟩
-  -- Prove ModularityConjecture.WeierstrassCurve.ap E p = -legSum A B p
-  have hD_neZ : (D : ZMod p) ≠ 0 := fun h0 => hpD ((ZMod.natCast_eq_zero_iff D p).mp h0)
-  have h2_neZ : (2 : ZMod p) ≠ 0 := by
-    intro h0; have := (ZMod.natCast_eq_zero_iff 2 p).mp h0; have := Nat.le_of_dvd (by norm_num) this; omega
-  have h3_neZ : (3 : ZMod p) ≠ 0 := by
-    intro h0; have := (ZMod.natCast_eq_zero_iff 3 p).mp h0; have := Nat.le_of_dvd (by norm_num) this; omega
-  have h36_neZ : (36 : ZMod p) ≠ 0 := by
-    have : (36 : ZMod p) = 2 * 2 * 3 * 3 := by norm_num
-    rw [this]; exact mul_ne_zero (mul_ne_zero (mul_ne_zero h2_neZ h2_neZ) h3_neZ) h3_neZ
-  have h216_neZ : (216 : ZMod p) ≠ 0 := by
-    have : (216 : ZMod p) = 36 * 2 * 3 := by norm_num
-    rw [this]; exact mul_ne_zero (mul_ne_zero h36_neZ h2_neZ) h3_neZ
-  have hA_mod : (A : ZMod p) = (D : ZMod p) ^ 4 * (-27 *
-      ((ratRed E.a₁ p ^ 2 + 4 * ratRed E.a₂ p) ^ 2 -
-        24 * (2 * ratRed E.a₄ p + ratRed E.a₁ p * ratRed E.a₃ p))) := by
-    have h1 : (a₁I : ZMod p) = ratRed E.a₁ p * (D : ZMod p) := (ratRed_mul_eq_intCast hd1 hpD).symm
-    have h2 : (a₂I : ZMod p) = ratRed E.a₂ p * (D : ZMod p) := (ratRed_mul_eq_intCast hd2 hpD).symm
-    have h3 : (a₃I : ZMod p) = ratRed E.a₃ p * (D : ZMod p) := (ratRed_mul_eq_intCast hd3 hpD).symm
-    have h4 : (a₄I : ZMod p) = ratRed E.a₄ p * (D : ZMod p) := (ratRed_mul_eq_intCast hd4 hpD).symm
-    dsimp only [A, C₄, B₂, B₄]
-    simp only [Int.cast_neg, Int.cast_mul, Int.cast_add, Int.cast_sub, Int.cast_pow, Int.cast_ofNat, Int.cast_natCast]
-    rw [h1, h2, h3, h4]
-    ring
-  have hB_mod : (B : ZMod p) = (D : ZMod p) ^ 6 * (-54 *
-      (-((ratRed E.a₁ p ^ 2 + 4 * ratRed E.a₂ p) ^ 3) +
-        36 * (ratRed E.a₁ p ^ 2 + 4 * ratRed E.a₂ p) * (2 * ratRed E.a₄ p + ratRed E.a₁ p * ratRed E.a₃ p) -
-        216 * (ratRed E.a₃ p ^ 2 + 4 * ratRed E.a₆ p))) := by
-    have h1 : (a₁I : ZMod p) = ratRed E.a₁ p * (D : ZMod p) := (ratRed_mul_eq_intCast hd1 hpD).symm
-    have h2 : (a₂I : ZMod p) = ratRed E.a₂ p * (D : ZMod p) := (ratRed_mul_eq_intCast hd2 hpD).symm
-    have h3 : (a₃I : ZMod p) = ratRed E.a₃ p * (D : ZMod p) := (ratRed_mul_eq_intCast hd3 hpD).symm
-    have h4 : (a₄I : ZMod p) = ratRed E.a₄ p * (D : ZMod p) := (ratRed_mul_eq_intCast hd4 hpD).symm
-    have h6 : (a₆I : ZMod p) = ratRed E.a₆ p * (D : ZMod p) := (ratRed_mul_eq_intCast hd6 hpD).symm
-    dsimp only [B, C₆, B₂, B₄, B₆]
-    simp only [Int.cast_neg, Int.cast_mul, Int.cast_add, Int.cast_sub, Int.cast_pow, Int.cast_ofNat, Int.cast_natCast]
-    rw [h1, h2, h3, h4, h6]
-    ring
-  let a₁ := ratRed E.a₁ p; let a₂ := ratRed E.a₂ p; let a₃ := ratRed E.a₃ p
-  let a₄ := ratRed E.a₄ p; let a₆ := ratRed E.a₆ p
-  let b₂ := a₁ ^ 2 + 4 * a₂
-  let dZ : ZMod p := (D : ZMod p)
-  -- Explicit affine bijection φ : (ZMod p × ZMod p) ≃ (ZMod p × ZMod p)
-  let φ : ZMod p × ZMod p → ZMod p × ZMod p :=
-    fun xy => (dZ ^ 2 * (36 * xy.1 + 3 * b₂), dZ ^ 3 * (108 * (2 * xy.2 + a₁ * xy.1 + a₃)))
-  let ψ : ZMod p × ZMod p → ZMod p × ZMod p :=
-    fun XY =>
-      let x := (XY.1 * (dZ ^ 2)⁻¹ - 3 * b₂) * (36 : ZMod p)⁻¹
-      let y := (XY.2 * (dZ ^ 3)⁻¹ * (108 : ZMod p)⁻¹ - a₁ * x - a₃) * (2 : ZMod p)⁻¹
-      (x, y)
-  have h108_neZ : (108 : ZMod p) ≠ 0 := by
-    have : (108 : ZMod p) = 36 * 3 := by norm_num
-    rw [this]; exact mul_ne_zero h36_neZ h3_neZ
-  have hφ_left : Function.LeftInverse ψ φ := by
+  have hp2 : p ≠ 2 := by omega
+  have hp3 : p ≠ 3 := by omega
+  have h2ne : (2 : ZMod p) ≠ 0 := by
+    intro h0
+    have hdvd : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp h0
+    have := Nat.le_of_dvd (by omega) hdvd; omega
+  have h3ne : (3 : ZMod p) ≠ 0 := by
+    intro h0
+    have hdvd : p ∣ 3 := (ZMod.natCast_eq_zero_iff 3 p).mp h0
+    have := Nat.le_of_dvd (by omega) hdvd; omega
+  have h12ne : (12 : ZMod p) ≠ 0 := by
+    have : (12 : ZMod p) = 2 * 2 * 3 := by norm_num
+    rw [this]; exact mul_ne_zero (mul_ne_zero h2ne h2ne) h3ne
+  have hm_ndvd : ¬ p ∣ m := fun h => hpD (dvd_mul_of_dvd_right h (6 * u))
+  have hm_zmod_ne : (m : ZMod p) ≠ 0 := fun h0 =>
+    hm_ndvd ((ZMod.natCast_eq_zero_iff m p).mp h0)
+  have hu_ndvd : ¬ p ∣ u := fun h =>
+    hpD (dvd_mul_of_dvd_left (dvd_mul_of_dvd_right h 6) m)
+  have ha1_ndvd : ¬ p ∣ E.a₁.den := fun h => hu_ndvd (by
+    dsimp [u]; exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_left (dvd_mul_of_dvd_left (dvd_mul_of_dvd_left h _) _) _) _)
+  have ha2_ndvd : ¬ p ∣ E.a₂.den := fun h => hu_ndvd (by
+    dsimp [u]; exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_left (dvd_mul_of_dvd_left (dvd_mul_of_dvd_right h _) _) _) _)
+  have ha3_ndvd : ¬ p ∣ E.a₃.den := fun h => hu_ndvd (by
+    dsimp [u]; exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_left (dvd_mul_of_dvd_right h _) _) _)
+  have ha4_ndvd : ¬ p ∣ E.a₄.den := fun h => hu_ndvd (by
+    dsimp [u]; exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_right h _) _)
+  have ha6_ndvd : ¬ p ∣ E.a₆.den := fun h => hu_ndvd (by
+    dsimp [u]; exact dvd_mul_of_dvd_right h _)
+  -- Local shorthand for reduced coefficients in ZMod p
+  let r1 : ZMod p := ratRed E.a₁ p
+  let r2 : ZMod p := ratRed E.a₂ p
+  let r3 : ZMod p := ratRed E.a₃ p
+  let r4 : ZMod p := ratRed E.a₄ p
+  let r6 : ZMod p := ratRed E.a₆ p
+  let rb2 : ZMod p := r1 ^ 2 + 4 * r2
+  let rb4 : ZMod p := 2 * r4 + r1 * r3
+  let rb6 : ZMod p := r3 ^ 2 + 4 * r6
+  let rc4 : ZMod p := rb2 ^ 2 - 24 * rb4
+  let rc6 : ZMod p := -rb2 ^ 3 + 36 * rb2 * rb4 - 216 * rb6
+  -- Show (A : ZMod p) = (m : ZMod p)^4 * (-rc4 / 48) and (B : ZMod p) = (m : ZMod p)^6 * (-rc6 / 864)
+  -- by clearing denominators with u in ℤ!
+  have hcast_eq : ∀ q : ℚ, ¬ p ∣ q.den → (q.num : ZMod p) = ratRed q p * (q.den : ZMod p) :=
+    fun q hq => (ratRed_mul_den q hq).symm
+  -- Embed ℤ[1/D] into ZMod p via the unique ring hom from Localization.Away (D : ℤ),
+  -- or directly clear denominators by u^6 * 864!
+  have hu_zmod_ne : (u : ZMod p) ≠ 0 := fun h0 =>
+    hu_ndvd ((ZMod.natCast_eq_zero_iff u p).mp h0)
+  have hU_mul : ∀ (q : ℚ), q.den ∣ u →
+      ∃ z : ℤ, (z : ℚ) = (u : ℚ) * q ∧ (z : ZMod p) = (u : ZMod p) * ratRed q p := by
+    intro q hqd
+    refine ⟨q.num * ((u / q.den : ℕ) : ℤ), ?_, ?_⟩
+    · have hmul_nat : (u / q.den) * q.den = u := Nat.div_mul_cancel hqd
+      have hmul_q : ((u / q.den : ℕ) : ℚ) * (q.den : ℚ) = (u : ℚ) := by
+        rw [← Nat.cast_mul, hmul_nat]
+      have hnum := q.mul_den_eq_num
+      rw [Int.cast_mul, Int.cast_natCast, ← hnum]
+      calc q * (q.den : ℚ) * ((u / q.den : ℕ) : ℚ)
+          = q * (((u / q.den : ℕ) : ℚ) * (q.den : ℚ)) := by ring
+        _ = (u : ℚ) * q := by rw [hmul_q, mul_comm]
+    · have hqnd : ¬ p ∣ q.den := fun h => hu_ndvd (h.trans hqd)
+      have hmul_nat : (u / q.den) * q.den = u := Nat.div_mul_cancel hqd
+      have hmul_z : ((u / q.den : ℕ) : ZMod p) * (q.den : ZMod p) = (u : ZMod p) := by
+        rw [← Nat.cast_mul, hmul_nat]
+      rw [Int.cast_mul, Int.cast_natCast, hcast_eq q hqnd]
+      calc ratRed q p * (q.den : ZMod p) * ((u / q.den : ℕ) : ZMod p)
+          = ratRed q p * (((u / q.den : ℕ) : ZMod p) * (q.den : ZMod p)) := by ring
+        _ = (u : ZMod p) * ratRed q p := by rw [hmul_z, mul_comm]
+  obtain ⟨z1, hz1Q, hz1Z⟩ := hU_mul E.a₁ (by dsimp [u]; exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_left (dvd_mul_of_dvd_left (dvd_mul_of_dvd_left dvd_rfl _) _) _) _)
+  obtain ⟨z2, hz2Q, hz2Z⟩ := hU_mul E.a₂ (by dsimp [u]; exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_left (dvd_mul_of_dvd_left (dvd_mul_of_dvd_right dvd_rfl _) _) _) _)
+  obtain ⟨z3, hz3Q, hz3Z⟩ := hU_mul E.a₃ (by dsimp [u]; exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_left (dvd_mul_of_dvd_right dvd_rfl _) _) _)
+  obtain ⟨z4, hz4Q, hz4Z⟩ := hU_mul E.a₄ (by dsimp [u]; exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_right dvd_rfl _) _)
+  obtain ⟨z6, hz6Q, hz6Z⟩ := hU_mul E.a₆ (by dsimp [u]; exact dvd_mul_of_dvd_right dvd_rfl _)
+  -- Prove the exact integer identity for 48 * u^4 * A and 864 * u^6 * B
+  have hA_zmod : (A : ZMod p) = (m : ZMod p) ^ 4 * (-rc4 / 48) := by
+    have hQ : (48 * (u : ℚ) ^ 4 * (A : ℚ)) =
+        -(m : ℚ) ^ 4 * (((z1 : ℚ) ^ 2 + 4 * (u : ℚ) * (z2 : ℚ)) ^ 2 -
+          24 * (u : ℚ) ^ 2 * (2 * (u : ℚ) * (z4 : ℚ) + (z1 : ℚ) * (z3 : ℚ))) := by
+      rw [hA_cast]
+      dsimp [A₀]
+      unfold WeierstrassCurve.c₄ WeierstrassCurve.b₂ WeierstrassCurve.b₄
+      rw [hz1Q, hz2Q, hz3Q, hz4Q]
+      ring
+    have hZ : (48 * (u : ℤ) ^ 4 * A : ℤ) =
+        -(m : ℤ) ^ 4 * ((z1 ^ 2 + 4 * (u : ℤ) * z2) ^ 2 -
+          24 * (u : ℤ) ^ 2 * (2 * (u : ℤ) * z4 + z1 * z3)) := by
+      exact_mod_cast hQ
+    have hZp : ((48 * (u : ℤ) ^ 4 * A : ℤ) : ZMod p) =
+        ((-(m : ℤ) ^ 4 * ((z1 ^ 2 + 4 * (u : ℤ) * z2) ^ 2 -
+          24 * (u : ℤ) ^ 2 * (2 * (u : ℤ) * z4 + z1 * z3)) : ℤ) : ZMod p) :=
+      congrArg (Int.cast : ℤ → ZMod p) hZ
+    push_cast at hZp
+    rw [hz1Z, hz2Z, hz3Z, hz4Z] at hZp
+    have hu4_ne : ((u : ZMod p) ^ 4) ≠ 0 := pow_ne_zero 4 hu_zmod_ne
+    have h48_ne : (48 : ZMod p) ≠ 0 := by
+      have : (48 : ZMod p) = 2 ^ 4 * 3 := by norm_num
+      rw [this]; exact mul_ne_zero (pow_ne_zero 4 h2ne) h3ne
+    have hLHS : (48 : ZMod p) * (u : ZMod p) ^ 4 * (A : ZMod p) =
+        (48 : ZMod p) * (u : ZMod p) ^ 4 * ((m : ZMod p) ^ 4 * (-rc4 / 48)) := by
+      rw [hZp]
+      dsimp [rc4, rb2, rb4, r1, r2, r3, r4]
+      field_simp [h48_ne]
+    exact mul_left_cancel₀ (mul_ne_zero h48_ne hu4_ne) hLHS
+  have hB_zmod : (B : ZMod p) = (m : ZMod p) ^ 6 * (-rc6 / 864) := by
+    have hQ : (864 * (u : ℚ) ^ 6 * (B : ℚ)) =
+        -(m : ℚ) ^ 6 * (-((z1 : ℚ) ^ 2 + 4 * (u : ℚ) * (z2 : ℚ)) ^ 3 +
+          36 * (u : ℚ) ^ 2 * ((z1 : ℚ) ^ 2 + 4 * (u : ℚ) * (z2 : ℚ)) *
+            (2 * (u : ℚ) * (z4 : ℚ) + (z1 : ℚ) * (z3 : ℚ)) -
+          216 * (u : ℚ) ^ 4 * ((z3 : ℚ) ^ 2 + 4 * (u : ℚ) * (z6 : ℚ))) := by
+      rw [hB_cast]
+      dsimp [B₀]
+      unfold WeierstrassCurve.c₆ WeierstrassCurve.b₂ WeierstrassCurve.b₄ WeierstrassCurve.b₆
+      rw [hz1Q, hz2Q, hz3Q, hz4Q, hz6Q]
+      ring
+    have hZ : (864 * (u : ℤ) ^ 6 * B : ℤ) =
+        -(m : ℤ) ^ 6 * (-(z1 ^ 2 + 4 * (u : ℤ) * z2) ^ 3 +
+          36 * (u : ℤ) ^ 2 * (z1 ^ 2 + 4 * (u : ℤ) * z2) * (2 * (u : ℤ) * z4 + z1 * z3) -
+          216 * (u : ℤ) ^ 4 * (z3 ^ 2 + 4 * (u : ℤ) * z6)) := by
+      exact_mod_cast hQ
+    have hZp : ((864 * (u : ℤ) ^ 6 * B : ℤ) : ZMod p) =
+        ((-(m : ℤ) ^ 6 * (-(z1 ^ 2 + 4 * (u : ℤ) * z2) ^ 3 +
+          36 * (u : ℤ) ^ 2 * (z1 ^ 2 + 4 * (u : ℤ) * z2) * (2 * (u : ℤ) * z4 + z1 * z3) -
+          216 * (u : ℤ) ^ 4 * (z3 ^ 2 + 4 * (u : ℤ) * z6)) : ℤ) : ZMod p) :=
+      congrArg (Int.cast : ℤ → ZMod p) hZ
+    push_cast at hZp
+    rw [hz1Z, hz2Z, hz3Z, hz4Z, hz6Z] at hZp
+    have hu6_ne : ((u : ZMod p) ^ 6) ≠ 0 := pow_ne_zero 6 hu_zmod_ne
+    have h864_ne : (864 : ZMod p) ≠ 0 := by
+      have : (864 : ZMod p) = 2 ^ 5 * 3 ^ 3 := by norm_num
+      rw [this]; exact mul_ne_zero (pow_ne_zero 5 h2ne) (pow_ne_zero 3 h3ne)
+    have hLHS : (864 : ZMod p) * (u : ZMod p) ^ 6 * (B : ZMod p) =
+        (864 : ZMod p) * (u : ZMod p) ^ 6 * ((m : ZMod p) ^ 6 * (-rc6 / 864)) := by
+      rw [hZp]
+      dsimp [rc6, rb2, rb4, rb6, r1, r2, r3, r4, r6]
+      field_simp [h864_ne]
+    exact mul_left_cancel₀ (mul_ne_zero h864_ne hu6_ne) hLHS
+  -- Explicit affine bijection on ZMod p × ZMod p carrying E(ZMod p) to Y² = X³ + A X + B
+  let M : ZMod p := (m : ZMod p)
+  have hM2 : M ^ 2 ≠ 0 := pow_ne_zero 2 hm_zmod_ne
+  have hM3 : M ^ 3 ≠ 0 := pow_ne_zero 3 hm_zmod_ne
+  let fwd : ZMod p × ZMod p → ZMod p × ZMod p := fun ⟨x, y⟩ =>
+    (M ^ 2 * (x + rb2 / 12), M ^ 3 * (y + r1 / 2 * x + r3 / 2))
+  let inv : ZMod p × ZMod p → ZMod p × ZMod p := fun ⟨X, Y⟩ =>
+    let x := X / M ^ 2 - rb2 / 12
+    (x, Y / M ^ 3 - r1 / 2 * x - r3 / 2)
+  let eqv : ZMod p × ZMod p ≃ ZMod p × ZMod p :=
+    { toFun := fwd
+      invFun := inv
+      left_inv := fun ⟨x, y⟩ => by
+        dsimp [fwd, inv, M]
+        ext
+        · field_simp [hm_zmod_ne]; ring
+        · field_simp [hm_zmod_ne]; ring
+      right_inv := fun ⟨X, Y⟩ => by
+        dsimp [fwd, inv, M]
+        ext
+        · field_simp [hm_zmod_ne]; ring
+        · field_simp [hm_zmod_ne]; ring }
+  have heqv_iff : ∀ P : ZMod p × ZMod p,
+      P ∈ setOfPointsModN E p ↔
+        (eqv P).2 ^ 2 = (eqv P).1 ^ 3 + (A : ZMod p) * (eqv P).1 + (B : ZMod p) := by
     rintro ⟨x, y⟩
-    dsimp only [φ, ψ]
-    have h1 : dZ ^ 2 ≠ 0 := pow_ne_zero 2 hD_neZ
-    have h3 : dZ ^ 3 ≠ 0 := pow_ne_zero 3 hD_neZ
-    have hx : (dZ ^ 2 * (36 * x + 3 * b₂) * (dZ ^ 2)⁻¹ - 3 * b₂) * (36 : ZMod p)⁻¹ = x := by
-      rw [mul_right_comm, mul_inv_cancel₀ h1, one_mul, add_sub_cancel_right, mul_comm 36 x, mul_inv_cancel_right₀ h36_neZ]
-    refine Prod.ext hx ?_
-    have hy_num :
-        dZ ^ 3 * (108 * (2 * y + a₁ * x + a₃)) * (dZ ^ 3)⁻¹ * (108 : ZMod p)⁻¹ =
-          2 * y + a₁ * x + a₃ := by
-      rw [mul_right_comm (dZ ^ 3), mul_inv_cancel₀ h3, one_mul,
-          mul_right_comm (108 : ZMod p), mul_inv_cancel₀ h108_neZ, one_mul]
-    dsimp only
-    rw [hx, hy_num]
-    have hy : 2 * y + a₁ * x + a₃ - a₁ * x - a₃ = y * 2 := by ring
-    rw [hy, mul_inv_cancel_right₀ h2_neZ]
-  have hφ_right : Function.RightInverse ψ φ := by
-    rintro ⟨X, Y⟩
-    dsimp only [φ, ψ]
-    have h1 : dZ ^ 2 ≠ 0 := pow_ne_zero 2 hD_neZ
-    have h3 : dZ ^ 3 ≠ 0 := pow_ne_zero 3 hD_neZ
-    refine Prod.ext ?_ ?_
-    · rw [mul_comm (36 : ZMod p), inv_mul_cancel_right₀ h36_neZ, sub_add_cancel, mul_comm (dZ ^ 2), inv_mul_cancel_right₀ h1]
-    · rw [mul_comm (2 : ZMod p), inv_mul_cancel_right₀ h2_neZ]
-      set x' := (X * (dZ ^ 2)⁻¹ - 3 * b₂) * (36 : ZMod p)⁻¹
-      have hy : Y * (dZ ^ 3)⁻¹ * (108 : ZMod p)⁻¹ - a₁ * x' - a₃ + a₁ * x' + a₃ = Y * (dZ ^ 3)⁻¹ * (108 : ZMod p)⁻¹ := by ring
-      rw [hy, mul_comm (108 : ZMod p), inv_mul_cancel_right₀ h108_neZ, mul_comm (dZ ^ 3), inv_mul_cancel_right₀ h3]
-  have hφ_iff : ∀ xy : ZMod p × ZMod p,
-      xy ∈ setOfPointsModN E p ↔
-        (φ xy).2 ^ 2 = (φ xy).1 ^ 3 + (A : ZMod p) * (φ xy).1 + (B : ZMod p) := by
-    rintro ⟨x, y⟩
-    change (y ^ 2 + a₁ * x * y + a₃ * y = x ^ 3 + a₂ * x ^ 2 + a₄ * x + a₆) ↔ _
-    have hid := short_weierstrass_ring_id a₁ a₂ a₃ a₄ a₆ dZ x y
-    dsimp only at hid
-    have hsc : (216 * dZ ^ 3) ^ 2 ≠ 0 := pow_ne_zero 2 (mul_ne_zero h216_neZ (pow_ne_zero 3 hD_neZ))
-    rw [← sub_eq_zero, ← sub_eq_zero (b := (φ (x, y)).1 ^ 3 + (A : ZMod p) * (φ (x, y)).1 + (B : ZMod p))]
-    have hlhs_eq :
-        (φ (x, y)).2 ^ 2 - ((φ (x, y)).1 ^ 3 + (A : ZMod p) * (φ (x, y)).1 + (B : ZMod p)) =
-        (216 * dZ ^ 3) ^ 2 * (y ^ 2 + a₁ * x * y + a₃ * y - (x ^ 3 + a₂ * x ^ 2 + a₄ * x + a₆)) := by
-      rw [← hid]
-      dsimp only [φ, dZ, a₁, a₂, a₃, a₄, a₆, b₂]
-      rw [hA_mod, hB_mod]
-    rw [hlhs_eq, mul_eq_zero]
-    exact ⟨fun h => Or.inr h, fun h => h.resolve_left hsc⟩
-  have hcard_eq :
-      Cardinal.toNat (Cardinal.mk (setOfPointsModN E p)) =
-      (Finset.univ.filter fun XY : ZMod p × ZMod p =>
-        XY.2 ^ 2 = XY.1 ^ 3 + (A : ZMod p) * XY.1 + (B : ZMod p)).card := by
-    classical
-    have h1 : Cardinal.toNat (Cardinal.mk (setOfPointsModN E p)) =
-        Fintype.card (setOfPointsModN E p) := by
-      rw [Cardinal.mk_fintype, Cardinal.toNat_natCast]
-    rw [h1, Fintype.card_subtype]
-    refine Finset.card_bij (fun xy _ => φ xy) ?_ ?_ ?_
-    · intro xy hxy
-      rw [Finset.mem_filter] at hxy ⊢
-      exact ⟨Finset.mem_univ _, (hφ_iff xy).mp hxy.2⟩
-    · intro xy₁ _ xy₂ _ heq
-      exact hφ_left.injective heq
-    · intro XY hXY
-      rw [Finset.mem_filter] at hXY
-      refine ⟨ψ XY, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩, hφ_right XY⟩
-      rw [hφ_iff, hφ_right XY]
-      exact hXY.2
+    change (y ^ 2 + r1 * x * y + r3 * y = x ^ 3 + r2 * x ^ 2 + r4 * x + r6) ↔
+      (M ^ 3 * (y + r1 / 2 * x + r3 / 2)) ^ 2 =
+        (M ^ 2 * (x + rb2 / 12)) ^ 3 + (A : ZMod p) * (M ^ 2 * (x + rb2 / 12)) + (B : ZMod p)
+    have hpoly :
+        (M ^ 3 * (y + r1 / 2 * x + r3 / 2)) ^ 2 -
+          ((M ^ 2 * (x + rb2 / 12)) ^ 3 + (A : ZMod p) * (M ^ 2 * (x + rb2 / 12)) + (B : ZMod p)) =
+        M ^ 6 * ((y ^ 2 + r1 * x * y + r3 * y) - (x ^ 3 + r2 * x ^ 2 + r4 * x + r6)) := by
+      rw [hA_zmod, hB_zmod]
+      dsimp [M, rc4, rc6, rb2, rb4, rb6]
+      have h48_ne : (48 : ZMod p) ≠ 0 := by
+        have : (48 : ZMod p) = 2 ^ 4 * 3 := by norm_num
+        rw [this]; exact mul_ne_zero (pow_ne_zero 4 h2ne) h3ne
+      have h864_ne : (864 : ZMod p) ≠ 0 := by
+        have : (864 : ZMod p) = 2 ^ 5 * 3 ^ 3 := by norm_num
+        rw [this]; exact mul_ne_zero (pow_ne_zero 5 h2ne) (pow_ne_zero 3 h3ne)
+      field_simp [h2ne, h3ne, h12ne, h48_ne, h864_ne]
+      ring
+    have hM6 : M ^ 6 ≠ 0 := pow_ne_zero 6 hm_zmod_ne
+    constructor
+    · intro h
+      have h0 : (M ^ 3 * (y + r1 / 2 * x + r3 / 2)) ^ 2 -
+          ((M ^ 2 * (x + rb2 / 12)) ^ 3 + (A : ZMod p) * (M ^ 2 * (x + rb2 / 12)) + (B : ZMod p)) = 0 := by
+        rw [hpoly, h, sub_self, mul_zero]
+      exact sub_eq_zero.mp h0
+    · intro h
+      have h0 : M ^ 6 * ((y ^ 2 + r1 * x * y + r3 * y) - (x ^ 3 + r2 * x ^ 2 + r4 * x + r6)) = 0 := by
+        rw [← hpoly, h, sub_self]
+      exact sub_eq_zero.mp ((mul_eq_zero.mp h0).resolve_left hM6)
+  -- Transfer cardinality via eqv
+  let S_short := {Q : ZMod p × ZMod p | Q.2 ^ 2 = Q.1 ^ 3 + (A : ZMod p) * Q.1 + (B : ZMod p)}
+  have hsub_eqv : setOfPointsModN E p ≃ S_short :=
+    Equiv.subtypeEquiv eqv heqv_iff
+  have hcard_eq : Cardinal.toNat (Cardinal.mk (setOfPointsModN E p)) =
+      (Finset.univ.filter (fun Q : ZMod p × ZMod p =>
+        Q.2 ^ 2 = Q.1 ^ 3 + (A : ZMod p) * Q.1 + (B : ZMod p))).card := by
+    rw [Cardinal.mk_congr hsub_eqv, Cardinal.mk_fintype, Cardinal.toNat_natCast, Fintype.card_subtype]
+    rfl
+  have hsum_card : ((Finset.univ.filter (fun Q : ZMod p × ZMod p =>
+      Q.2 ^ 2 = Q.1 ^ 3 + (A : ZMod p) * Q.1 + (B : ZMod p))).card : ℤ) =
+      (p : ℤ) + ∑ x ∈ Finset.range p, @legendreSym p ⟨hp⟩ ((x : ℤ) ^ 3 + A * (x : ℤ) + B) := by
+    have hsplit : (Finset.univ.filter (fun Q : ZMod p × ZMod p =>
+        Q.2 ^ 2 = Q.1 ^ 3 + (A : ZMod p) * Q.1 + (B : ZMod p))).card =
+        ∑ X : ZMod p, (Finset.univ.filter (fun Y : ZMod p =>
+          Y ^ 2 = X ^ 3 + (A : ZMod p) * X + (B : ZMod p))).card := by
+      rw [← Finset.card_sigma]
+      refine Finset.card_bij (fun Q _ => ⟨Q.1, Q.2⟩) ?_ ?_ ?_
+      · intro Q hQ
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hQ
+        simp only [Finset.mem_sigma, Finset.mem_univ, Finset.mem_filter, true_and]
+        exact hQ
+      · intro Q₁ _ Q₂ _ h
+        ext
+        · exact congrArg Sigma.fst h
+        · exact congrArg Sigma.snd h
+      · rintro ⟨X, Y⟩ hXY
+        simp only [Finset.mem_sigma, Finset.mem_univ, Finset.mem_filter, true_and] at hXY
+        exact ⟨(X, Y), Finset.mem_filter.mpr ⟨Finset.mem_univ _, hXY⟩, rfl⟩
+    rw [hsplit, Nat.cast_sum]
+    have : NeZero p := ⟨hp.ne_zero⟩
+    have hbij : Function.Bijective (fun i : Fin p => (i.val : ZMod p)) := by
+      rw [Fintype.bijective_iff_injective_and_card]
+      refine ⟨fun i j hij => Fin.ext ?_, by rw [Fintype.card_fin, ZMod.card]⟩
+      have h1 := congrArg ZMod.val hij
+      rwa [ZMod.val_natCast_of_lt i.isLt, ZMod.val_natCast_of_lt j.isLt] at h1
+    rw [← Fintype.sum_bijective (fun i : Fin p => (i.val : ZMod p)) hbij
+      (fun i : Fin p => ((Finset.univ.filter (fun Y : ZMod p =>
+        Y ^ 2 = (i.val : ZMod p) ^ 3 + (A : ZMod p) * (i.val : ZMod p) + (B : ZMod p))).card : ℤ))
+      (fun X : ZMod p => ((Finset.univ.filter (fun Y : ZMod p =>
+        Y ^ 2 = X ^ 3 + (A : ZMod p) * X + (B : ZMod p))).card : ℤ))
+      (fun _ => rfl)]
+    rw [Fin.sum_univ_eq_sum_range (fun x : ℕ =>
+      ((Finset.univ.filter (fun Y : ZMod p =>
+        Y ^ 2 = (x : ZMod p) ^ 3 + (A : ZMod p) * (x : ZMod p) + (B : ZMod p))).card : ℤ)) p]
+    have hterm : ∀ x ∈ Finset.range p,
+        ((Finset.univ.filter (fun Y : ZMod p =>
+          Y ^ 2 = (x : ZMod p) ^ 3 + (A : ZMod p) * (x : ZMod p) + (B : ZMod p))).card : ℤ) =
+        1 + @legendreSym p ⟨hp⟩ ((x : ℤ) ^ 3 + A * (x : ℤ) + B) := by
+      intro x _
+      have hcast : (((x : ℤ) ^ 3 + A * (x : ℤ) + B : ℤ) : ZMod p) =
+          (x : ZMod p) ^ 3 + (A : ZMod p) * (x : ZMod p) + (B : ZMod p) := by
+        push_cast; rfl
+      rw [← hcast]
+      exact card_sq_eq_legendreSym p hp2 ((x : ℤ) ^ 3 + A * (x : ℤ) + B)
+    rw [Finset.sum_congr rfl hterm, Finset.sum_add_distrib, Finset.sum_const, Finset.card_range,
+        nsmul_eq_mul, mul_one]
   unfold ModularityConjecture.WeierstrassCurve.ap
-  rw [hcard_eq, card_short_eq_add_legSum A B (by omega)]
+  rw [hcard_eq, hsum_card]
   ring
-
-private lemma main_proof : OMA.R_SatoTateConjecture_satoTate_conjecture_R2.H1 := by
-  intro E _
-  obtain ⟨A, B, D, hD, hdisc, hj, hap⟩ := exists_integral_short_model E
-  refine ⟨A, B, D, hD, hdisc, hj, fun p hp hp5 hpD => ?_⟩
-  have : Fact p.Prime := ⟨hp⟩
-  rw [hap p hp hp5 hpD]
-  congr 1
-  unfold legSum
-  refine Finset.sum_bij (fun x _ => x.val) (fun x _ => Finset.mem_range.mpr x.val_lt)
-    (fun x _ y _ h => ZMod.val_injective p h)
-    (fun n hn => ⟨(n : ZMod p), Finset.mem_univ _, ZMod.val_natCast_of_lt (Finset.mem_range.mp hn)⟩)
-    (fun _ _ => rfl)
-
-end OMA.Whitepaper_SatoTateR2H1
-
-theorem OMA.solution : OMA.R_SatoTateConjecture_satoTate_conjecture_R2.H1 :=
-  OMA.Whitepaper_SatoTateR2H1.main_proof
