@@ -8,7 +8,6 @@ and on the subdiagonal it gives a(n) = a(n-1) + r(n-1). With r(n-1) = n r(n-2) t
 a(n) = (n+1) a(n-1) - n a(n-2).
 -/
 
-namespace R054118
 open OMA.S_oeis_a054118
 
 /-- The sum of row `h`. -/
@@ -54,8 +53,7 @@ theorem rrec (m : ℕ) : r (m + 2) = (m + 3) * r (m + 1) := by
   push_cast
   ring
 
-theorem solve : ∀ n : ℕ, 6 ≤ n →
-    (a n : ℤ) = ((n : ℤ) + 1) * a (n - 1) - (n : ℤ) * a (n - 2) := by
+theorem OMA.solution : type_of% @OMA.S_oeis_a054118.main := by
   intro n hn
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 6 := ⟨n - 6, by omega⟩
   rw [show m + 6 - 1 = m + 5 by omega, show m + 6 - 2 = m + 4 by omega]
@@ -71,7 +69,3 @@ theorem solve : ∀ n : ℕ, 6 ≤ n →
   rw [e6, e5, hr]
   push_cast
   ring
-
-end R054118
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a054118.main := R054118.solve
