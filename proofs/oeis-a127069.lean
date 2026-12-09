@@ -3,9 +3,11 @@ import OMAStatements.S_oeis_a127069
 open OMA.S_oeis_a127069 PowerSeries
 
 private theorem ha (n : ℕ) : a n = (2 ^ (n - 1) + 1) * (2 * 2 ^ (n - 1) + 1) := by
-  have : 0 < 2 ^ 2 ^ (n - 1) - 1 := by have := Nat.one_lt_two_pow (n := 2 ^ (n - 1)) (by positivity); omega
-  rw [a, show (2 ^ (n - 1) + 1) * (2 * (2 ^ 2 ^ (n - 1) - 1) * 2 ^ (n - 1) + (2 ^ 2 ^ (n - 1) - 1)) =
-    (2 ^ (n - 1) + 1) * (2 * 2 ^ (n - 1) + 1) * (2 ^ 2 ^ (n - 1) - 1) by ring, Nat.mul_div_cancel _ this]
+  unfold a
+  set t := 2 ^ (n - 1)
+  have h := Nat.one_lt_two_pow (n := t) (by dsimp [t]; positivity)
+  apply Nat.div_eq_of_eq_mul_left (by omega)
+  ring
 
 private theorem H (n : ℕ) : (a (n + 1) : ℤ) = (2 ^ n + 1) * (2 * 2 ^ n + 1) := by
   rw [ha]; simp
@@ -22,6 +24,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a127069.main := by
   · obtain ⟨m, rfl⟩ : ∃ m, n = m + 5 := ⟨n - 5, by omega⟩
     simp [H]; ring
   · obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-    rw [ha, show m + 1 - 1 = m by omega, pow_succ, pow_succ, show 4 = 2 * 2 by rfl, mul_pow,
-      show 2 + 3 * (2 ^ m * 2) + 2 ^ m * 2 ^ m * (2 * 2) = 2 * ((2 ^ m + 1) * (2 * 2 ^ m + 1)) by ring,
-      Nat.mul_div_cancel_left _ (by norm_num)]
+    rw [ha, Nat.add_sub_cancel, show 4 = 2 * 2 by rfl, mul_pow, pow_succ]
+    symm
+    apply Nat.div_eq_of_eq_mul_left (by decide)
+    ring
