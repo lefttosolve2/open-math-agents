@@ -42,6 +42,21 @@ If at most one exterior nonseed exceeds $B$, then $2\ell^t\le B+1$. At $B=2^{\lf
 
 There is also a written size-free count for the 54 reduced indices $u$. Set $T=\sum_u(\tau(u)-1)$, where $\tau$ counts positive divisors. For every $d>1$ dividing one of the $u$, the ranks $d$ and $3d$ each have a primitive Fibonacci prime by the earlier odd-index primitive-divisor argument. These $2T$ ranks are distinct because different $u$ are coprime and all are coprime to 3. Their primes exceed 5, are 1 modulo 4, and divide the corresponding paired residual cofactors. The two largest paired bases miss every residual cofactor, leaving at most 55 repeated primes among these $2T$ primes. Removing the two possible donor children leaves at least $2T-57$ exterior nonseeds. In particular $\ell^t\mid M$ gives at least $51+2(t-1)$ exterior nonseeds if $t\ge1$. This all-divisor count combines the written general odd-rank theorem with the checked source and exclusion arguments. The two-sided congruence and cutoff above have independent complete Lean proofs. [Odd-rank theorem and its proof](SharedFibonacciRanks.md#exact-fibonacci-ranks) · [Counts and exclusions](Research/ResidualPrimeCounts.lean)
 
+## A shared bound for every family size
+
+Let $m$ be the number of reciprocal-square pairs in any selected family, and let $B\ge0$ be an arbitrary cutoff. Take a finite set $D$ of **distinct** powers $d=\ell^e$, with $\ell>5$ prime and $e\ge1$. Each must divide the reduced index of an actual row in the family and satisfy $60d\ge B$. Write $E_B$ for the exterior nonseeds greater than $B$. Then
+
+$$
+  |D|+2m\le55+|E_B|+|K|,\qquad
+  K=\{q\in\{x,y,2x-1,2y-1\}:3d\le q+1\text{ for some }d\in D\}.
+$$
+
+In particular, if at most one exterior nonseed exceeds $B$, **$|D|+2m\le60$**. If every selected power is at least $42{,}315$, the bound is **$|D|+2m\le56$**. At $B=0$, take every prime power dividing the lcm $M$ of the actual reduced indices. This gives the size-free inequality $\Omega(M)+2m\le59+|E_0|$, where $\Omega$ counts prime factors with multiplicity. Each prime power occurs in at least one genuine reduced index, and every prime factor of these indices exceeds five. The result holds for any family size and any index prime $\ell>5$, including directions that the earlier active-prime test did not count. The hypotheses use the three saturated small exponents, the two bounded donors, the square rows, the unitary identity and the cap on repeated bases. [Complete Lean statements](Research/OppositeExteriorLevels.lean)
+
+For each $d$ choose a prime $q$ of exact Fibonacci rank $3d$. Distinct ranks require distinct $q$, and $3d\le q+1$. The paired bases have prime ranks, so none can be $q$. If $q$ is repeated outside the two donors, it uses one of the at most $55-2m$ remaining repeated places. If $q$ is simple, then $60d\mid q-1$. It exceeds $B$ and is either an exterior nonseed or a donor child. Each donor or child used in this way belongs to $K$. The four listed numbers are at most $126{,}943$, which explains the second threshold. A direction shared by multiple rows is counted once.
+
+For arbitrary composite divisors of the reduced indices the same injection applies whenever exact-rank primes exist. The written odd-index primitive-divisor theorem supplies them. The unconditional Lean family budget constructs its witnesses for all prime powers. A bounded number of high levels still permits arbitrarily many exterior primes below a cutoff that grows with the candidate, and the bound gives no cap on recurrence across candidates. [Written odd-index theorem](SharedFibonacciRanks.md#exact-fibonacci-ranks)
+
 ## At 27 pairs, only one large prime can reach a fourth power
 
 **If there are 27 reciprocal-square pairs, at most one prime $\ell>63{,}472$ outside $1,-1\pmod{40}$ has $\ell^4\mid M$.** The exceptional prime can depend on the candidate. This bound includes $29\pmod{40}$.
