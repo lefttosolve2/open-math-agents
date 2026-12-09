@@ -29,18 +29,13 @@ theorem OMA.triang (n : ℕ) : (rMatrix n).BlockTriangular id := by
   apply Finset.sum_eq_zero
   intro k hk
   unfold ladderEntry
-  rcases hO : ofLex out with ⟨i', j'⟩
-  rcases hI : ofLex inp with ⟨i, j⟩
-  have : inp = toLex (i, j) := by rw [← hI]; rfl
-  have : out = toLex (i', j') := by rw [← hO]; rfl
-  subst inp out
-  rw [Prod.Lex.lt_iff] at hlt
   simp only
   rw [if_neg]
   intro ⟨h1, h2⟩
+  rw [Prod.Lex.lt_iff] at hlt
   rcases hlt with h | ⟨h, h'⟩
-  · simp only [ofLex_toLex, Fin.lt_def] at h; omega
-  · simp only [ofLex_toLex, Fin.lt_def, Fin.ext_iff] at h h'; omega
+  · simp only [Fin.lt_def] at h; omega
+  · simp only [Fin.lt_def, Fin.ext_iff] at h h'; omega
 
 theorem OMA.diag (n : ℕ) (x : Index n) :
     rMatrix n x x = rootQ ^ (weight n (ofLex x).1 * weight n (ofLex x).2) := by
