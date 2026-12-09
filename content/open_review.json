@@ -11,6 +11,16 @@
    ],
    "note": "This is a genuine disproof by construction. It uses a Kerdock-set (Kantor-Williams) two-angle configuration in dimension d=3q (q=2^(2t+1)) with n=2q^2 points. All squared norms are b and all inner products are +-a, with b=1/2+a, so the minimum distance is 1. A Gram-sum argument shows that any subset with all pairwise distances >1 has at most k+2 ~ sqrt(2q)+2 points, whereas c*n/d = 2cq/3; this refutes any uniform constant c. gDim faithfully encodes Erdős's g_d(n). The 'constant independent of d and n' reading is the only meaningful one: erdosproblems.com itself calls the upper bound g_d(n) << n/d 'trivial' via widely spaced simplices, and for fixed d the bound holds with a d-dependent constant (kissing number). erdosproblems.com/1066 is open, with 0 proof claims and no forum comment on the higher-dimensional question. No earlier proof was found as of this review; corrections welcome."
   },
+  "mo-415262": {
+   "date": "2026-12-02",
+   "pr": 99002,
+   "routine": true,
+   "evidence": [
+    "https://mathoverflow.net/questions/415262",
+    "https://mathoverflow.net/a/415272"
+   ],
+   "note": "The formal statement is the asker's formula f(A+B) = g(A^2+B^2) + (A+B) h(A^2+B^2) for anticommuting A, B in a complex Banach algebra, with f a power series converging absolutely at ||A+B|| and g, h its even and odd parts; the request for literature is rightly not stated. The asker (2022) already calls the formula not hard to prove, and answer 415272 proves the closely related reordering identity g(y)f(x) = (f(x)+f(-x))g(y)/2 + (f(x)-f(-x))g(-y)/2 by the same parity bookkeeping. Routine: AB+BA = 0 gives (A+B)^2 = A^2+B^2, and the series splits into its even and odd powers."
+  },
   "OeisA110566.conjecture": {
    "date": "2026-11-27",
    "pr": 2986,
