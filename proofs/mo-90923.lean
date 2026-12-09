@@ -36,9 +36,7 @@ theorem OMA.mo90923_liftG {G : Type*} [Group G] {S : Set G} {m n : ℕ} {g h : G
   induction w with
   | nil z => exact Walk.nil _
   | @step n g' h' w s hs ih =>
-    have : ((h' * s, a) : G × Multiplicative (ZMod m)) = (h', a) * (s, 1) := by simp
-    rw [this]
-    exact Walk.step ih (Or.inl ⟨hs, rfl⟩)
+    simpa using Walk.step ih (s := (s, 1)) (Or.inl ⟨hs, rfl⟩)
 
 theorem OMA.mo90923_liftZnat {G : Type*} [Group G] {S : Set G} {m : ℕ} (h : G)
     (a : Multiplicative (ZMod m)) (k : ℕ) :
@@ -50,27 +48,17 @@ theorem OMA.mo90923_liftZnat {G : Type*} [Group G] {S : Set G} {m : ℕ} (h : G)
     exact ⟨Walk.nil _, Walk.nil _⟩
   | succ k ih =>
     constructor
-    · have : ((h, a * Multiplicative.ofAdd ((k + 1 : ℕ) : ZMod m)) : G × Multiplicative (ZMod m)) =
-          (h, a * Multiplicative.ofAdd (k : ZMod m)) * (1, Multiplicative.ofAdd 1) := by
-        simp [mul_assoc, ← ofAdd_add]
-      rw [this]
-      exact Walk.step ih.1 (Or.inr ⟨rfl, Or.inl rfl⟩)
-    · have : ((h, a * Multiplicative.ofAdd (-((k + 1 : ℕ) : ZMod m))) : G × Multiplicative (ZMod m)) =
-          (h, a * Multiplicative.ofAdd (-(k : ZMod m))) * (1, Multiplicative.ofAdd (-1)) := by
-        rw [Prod.mk_mul_mk, mul_one, mul_assoc, ← ofAdd_add]
-        congr 3
-        push_cast; ring
-      rw [this]
-      exact Walk.step ih.2 (Or.inr ⟨rfl, Or.inr rfl⟩)
+    · simpa [Nat.cast_succ, mul_assoc, ← ofAdd_add] using
+        Walk.step ih.1 (s := (1, Multiplicative.ofAdd 1)) (Or.inr ⟨rfl, Or.inl rfl⟩)
+    · simpa only [Prod.mk_mul_mk, mul_one, Nat.cast_succ, neg_add_rev, add_comm, mul_assoc, ← ofAdd_add] using
+        Walk.step ih.2 (s := (1, Multiplicative.ofAdd (-1))) (Or.inr ⟨rfl, Or.inr rfl⟩)
 
 theorem OMA.mo90923_liftZ {G : Type*} [Group G] {S : Set G} {m : ℕ} (h : G)
     (a : Multiplicative (ZMod m)) (j : ℤ) :
     Walk (axes S m) j.natAbs (h, a) (h, a * Multiplicative.ofAdd (j : ZMod m)) := by
   obtain ⟨k, rfl | rfl⟩ := Int.eq_nat_or_neg j
-  · have := (OMA.mo90923_liftZnat (S := S) h a k).1
-    simpa using this
-  · have := (OMA.mo90923_liftZnat (S := S) h a k).2
-    simpa using this
+  · simpa using (OMA.mo90923_liftZnat (S := S) h a k).1
+  · simpa using (OMA.mo90923_liftZnat (S := S) h a k).2
 
 theorem OMA.solution : type_of% @OMA.S_mo_90923.main := by
   intro G _ _ S _ hgen m _ x r
@@ -83,19 +71,12 @@ theorem OMA.solution : type_of% @OMA.S_mo_90923.main := by
     obtain ⟨n1, n2, j, hs, hG, hj, hb⟩ := OMA.mo90923_proj hw
     simp only at hG hb ⊢
     have h1 : dG h ≤ n1 := Nat.find_min' _ hG
-    have h2 : j.natAbs = n2 := by
-      by_contra hne
-      have hw' := OMA.mo90923_append (OMA.mo90923_liftG x.2 hG) (OMA.mo90923_liftZ (S := S) h x.2 j)
-      rw [← hb] at hw'
-      exact hmin _ (by omega) hw'
-    have h3 : n1 = dG h := by
-      by_contra hne
-      have h1' : Nat.find (hgen x.1 h) ≤ n1 := h1
-      have hne' : n1 ≠ Nat.find (hgen x.1 h) := hne
-      have hw' := OMA.mo90923_append (OMA.mo90923_liftG x.2 (Nat.find_spec (hgen x.1 h)))
-        (OMA.mo90923_liftZ (S := S) h x.2 j)
-      rw [← hb] at hw'
-      exact hmin _ (by omega) hw'
+    have hw' := OMA.mo90923_append (OMA.mo90923_liftG x.2 (Nat.find_spec (hgen x.1 h)))
+      (OMA.mo90923_liftZ (S := S) h x.2 j)
+    rw [← hb] at hw'
+    have h2 : r ≤ dG h + j.natAbs := by
+      by_contra! hlt
+      exact hmin _ hlt hw'
     have hr : r - dG h = j.natAbs := by omega
     rw [hr, hb]
     rcases Int.natAbs_eq j with hj' | hj'

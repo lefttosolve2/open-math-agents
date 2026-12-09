@@ -1,83 +1,58 @@
 import OMAStatements.S_mo_483143
 
-namespace Mo483143Proof
+open OMA.S_mo_483143 Finset Real
 
-open OMA.S_mo_483143 (below q report conditionalBits coInformation)
-open Finset Real
-
-theorem main_proof : ∀ (n : ℕ) (F : Finset (Finset (Fin n))),
-    (∀ B ∈ F, ∀ C ∈ F, B ∪ C ∈ F) → ∀ A ∈ F,
-    q F A = (below F A).card * coInformation (below F A) A := by
+theorem OMA.solution : type_of% @OMA.S_mo_483143.main := by
   intro n F _ A hA
-  have hA_mem : A ∈ below F A := mem_filter.mpr ⟨hA, Subset.rfl⟩
   rw [q, coInformation, mul_sum]
   refine sum_congr rfl fun S hS => ?_
-  have hSA : S ⊆ A := mem_powerset.mp hS
-  have hdisj_iff : ∀ b ∈ below F A, Disjoint (A \ S) b ↔ b ⊆ S := by
-    intro b hb
-    rw [disjoint_left]
-    constructor
-    · intro hd x hx
-      by_contra hxS
-      exact hd (mem_sdiff.mpr ⟨(mem_filter.mp hb).2 hx, hxS⟩) hx
-    · intro hbS x hx hx'
-      exact (mem_sdiff.mp hx).2 (hbS hx')
-  have hsum :
-      ∑ b ∈ below F A,
-        logb 2 ((below F A).filter (fun c => report (A \ S) c = report (A \ S) b)).card =
-      ∑ b ∈ below F A,
-        if b ∈ below F S then logb 2 (below F S).card else 0 := by
-    refine sum_congr rfl fun b hb => ?_
-    by_cases hbS : b ⊆ S
-    · have hb_mem : b ∈ below F S := mem_filter.mpr ⟨(mem_filter.mp hb).1, hbS⟩
-      rw [if_pos hb_mem]
-      have hfilt : (below F A).filter (fun c => report (A \ S) c = report (A \ S) b) = below F S := by
-        ext c
-        simp only [mem_filter, below]
-        constructor
-        · rintro ⟨hc, heq⟩
-          have hcA := hc.2
-          have hdisj : Disjoint (A \ S) c := by
-            have hrep_b : report (A \ S) b = none := if_pos ((hdisj_iff b hb).mpr hbS)
-            rw [hrep_b] at heq
-            unfold report at heq
-            split_ifs at heq with hd
-            exact hd
-          exact ⟨hc.1, (hdisj_iff c (mem_filter.mpr ⟨hc.1, hcA⟩)).mp hdisj⟩
-        · rintro ⟨hcF, hcS⟩
-          refine ⟨⟨hcF, hcS.trans hSA⟩, ?_⟩
-          simp [report, (hdisj_iff b hb).mpr hbS,
-            (hdisj_iff c (mem_filter.mpr ⟨hcF, hcS.trans hSA⟩)).mpr hcS]
-      rw [hfilt]
-    · have hb_nmem : b ∉ below F S := fun h => hbS (mem_filter.mp h).2
-      rw [if_neg hb_nmem]
-      have hfilt : (below F A).filter (fun c => report (A \ S) c = report (A \ S) b) = {b} := by
-        ext c
-        simp only [mem_filter, mem_singleton]
-        constructor
-        · rintro ⟨_, heq⟩
-          have hrep_b : report (A \ S) b = some b := if_neg (by rwa [hdisj_iff b hb])
-          rw [hrep_b] at heq
-          unfold report at heq
-          split_ifs at heq
-          exact Option.some.inj heq
-        · rintro rfl
-          exact ⟨hb, rfl⟩
-      rw [hfilt]
-      simp
-  have hterm : ((below F A).card : ℝ) * conditionalBits (below F A) (report (A \ S)) =
-      (below F S).card * logb 2 (below F S).card := by
-    rw [conditionalBits, mul_div_cancel₀ _ (Nat.cast_ne_zero.mpr (card_pos.mpr ⟨A, hA_mem⟩).ne'),
-      hsum, ← sum_filter, filter_mem_eq_inter]
-    have hinter : below F A ∩ below F S = below F S := by
-      ext c
-      simp only [mem_inter, mem_filter, below]
-      exact ⟨fun h => h.2, fun ⟨hcF, hcS⟩ => ⟨⟨hcF, hcS.trans hSA⟩, ⟨hcF, hcS⟩⟩⟩
-    simp [hinter]
+  let B := below F A
+  let T := below F S
+  let f := report (A \ S)
+  have hSA := mem_powerset.mp hS
+  have sub : T ⊆ B := fun c hc => mem_filter.mpr
+    ⟨(mem_filter.mp hc).1, (mem_filter.mp hc).2.trans hSA⟩
+  have rep {b} (hb : b ∈ B) : f b = if b ∈ T then none else some b := by
+    have ⟨hbF, hbA⟩ := mem_filter.mp hb
+    have hd : Disjoint (A \ S) b ↔ b ∈ T := by
+      change _ ↔ b ∈ F.filter (· ⊆ S)
+      rw [mem_filter, disjoint_left]
+      simp only [hbF, true_and, mem_sdiff]
+      exact ⟨fun h x hx => by
+        by_contra hn
+        exact h ⟨hbA hx, hn⟩ hx, fun h _ hx hy => hx.2 (h hy)⟩
+    simp [f, report, hd]
+  have fiber (b) (hb : b ∈ B) :
+      B.filter (fun c => f c = f b) = if b ∈ T then T else {b} := by
+    split_ifs with ht
+    · ext c
+      constructor
+      · intro hc
+        obtain ⟨hc, e⟩ := mem_filter.mp hc
+        rw [rep hc, rep hb, if_pos ht] at e
+        split_ifs at e <;> simp_all
+      · intro hc
+        exact mem_filter.mpr ⟨sub hc, by simp [rep (sub hc), rep hb, hc, ht]⟩
+    · ext c
+      simp only [mem_filter, mem_singleton]
+      constructor
+      · rintro ⟨hc, e⟩
+        rw [rep hc, rep hb, if_neg ht] at e
+        split_ifs at e <;> simp_all
+      · rintro rfl
+        exact ⟨hb, rfl⟩
+  have hAB : A ∈ B := mem_filter.mpr ⟨hA, Subset.rfl⟩
+  have hB : (B.card : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (card_pos.mpr ⟨A, hAB⟩).ne'
+  have hterm : (B.card : ℝ) * conditionalBits B f = T.card * logb 2 T.card := by
+    rw [conditionalBits, mul_div_cancel₀ _ hB]
+    calc
+      _ = ∑ b ∈ B, if b ∈ T then logb 2 T.card else 0 := by
+        refine sum_congr rfl fun b hb => ?_
+        rw [fiber b hb]
+        split_ifs <;> simp
+      _ = _ := by
+        rw [← sum_filter, filter_mem_eq_inter, inter_eq_right.mpr sub]
+        simp
+  change _ * (T.card * logb 2 T.card) = B.card * (_ * conditionalBits B f)
   rw [← hterm]
   ring
-
-end Mo483143Proof
-
-theorem OMA.solution : type_of% @OMA.S_mo_483143.main :=
-  Mo483143Proof.main_proof
