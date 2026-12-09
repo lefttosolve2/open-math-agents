@@ -12,6 +12,14 @@ import Mathlib.Data.Real.Basic
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Data.Fintype.Pi
 import Mathlib.Tactic.Linarith
+set_option maxHeartbeats 12000000 in
+section
+set_option maxRecDepth 30000 in
+section
+set_option synthInstance.maxHeartbeats 800000 in
+section
+set_option synthInstance.maxSize 4096 in
+section
 
 section OMA133_Partial133
 
@@ -141,9 +149,6 @@ private def oma133_PentagonRead133_spokePath (i : Fin 5) (positive : Bool) : Fin
   ![5, i.castSucc, (i + (if positive then 1 else 4)).castSucc,
     (i + (if positive then 2 else 3)).castSucc, (i + (if positive then 3 else 2)).castSucc]
 
-set_option synthInstance.maxSize 4096 in
-set_option synthInstance.maxHeartbeats 800000 in
-set_option maxHeartbeats 1000000 in
 private lemma oma133_PentagonRead133_computed_spokePath : ∀ b : Fin 5 → Bool,
     (∀ i, b i = true → b (i+2) = false) → (∃ i, b i = true) →
     ∃ i pos,
@@ -466,9 +471,6 @@ private def oma133_FiveCycle133_spokePath (i : Fin 5) (positive : Bool) : Fin 5 
   ![5, i.castSucc, (i + (if positive then 1 else 4)).castSucc,
     (i + (if positive then 2 else 3)).castSucc, (i + (if positive then 3 else 2)).castSucc]
 
-set_option synthInstance.maxSize 4096 in
-set_option synthInstance.maxHeartbeats 800000 in
-set_option maxHeartbeats 1000000 in
 private lemma oma133_FiveCycle133_computed_spokePath : ∀ b : Fin 5 → Bool,
     (∀ i, b i = true → b (i+2) = false) → (∃ i, b i = true) →
     ∃ i pos,
@@ -585,9 +587,6 @@ private def oma133_SixCycle133_spokePath (i : Fin 6) (positive : Bool) : Fin 6 �
     (i + (if positive then 2 else 4)).castSucc, (i + 3).castSucc,
     (i + (if positive then 4 else 2)).castSucc]
 
-set_option synthInstance.maxSize 4096 in
-set_option synthInstance.maxHeartbeats 800000 in
-set_option maxHeartbeats 4000000 in
 private lemma oma133_SixCycle133_computed_spokePath : ∀ b : Fin 6 → Bool,
     (∀ i, b i = true → b (i+2) = false ∧ b (i+3) = false) → (∃ i, b i = true) →
     ∃ i pos,
@@ -1498,10 +1497,6 @@ private lemma spoke6 : ∀ b : Fin 6 → Bool,
       (∀ a c : Fin 6, a<c → (SpokeRel b (spokePath6 i pos a) (spokePath6 i pos c) ↔ a.val+1=c.val)) ∧
       (∀ a : Fin 6, 0<a.val → (spokePath6 i pos a).val < 6) := by decide
 
-set_option synthInstance.maxSize 4096 in
-set_option synthInstance.maxHeartbeats 800000 in
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 20000 in
 private lemma spoke7 : ∀ b : Fin 7 → Bool,
     (∀ i, b i = true → b (i+2) = false ∧ b (i+3) = false) → (∃ i, b i = true) →
     ∃ i pos,
@@ -3187,10 +3182,6 @@ def Opp (x : V) (i : Fin 3) : Prop :=
 def Near (x : V) : Prop := Outside F.c x ∧ ∃ i, G.Adj x (F.c i)
 def Far (x : V) : Prop := Outside F.c x ∧ ∀ i, ¬G.Adj x (F.c i)
 
-set_option synthInstance.maxSize 4096 in
-set_option synthInstance.maxHeartbeats 800000 in
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 20000 in
 private lemma allowed6 : ∀ b : Fin 6 → Bool,
     (∀ i, b i = true → b (i+2) = false) → (∃ i, b i = true) →
     (∃ i, ∀ j, b j=true ↔ j=i) ∨ (∃ i, ∀ j, b j=true ↔ j=i ∨ j=i+1) ∨
@@ -3349,10 +3340,6 @@ private def profileMask (b : Fin 7 → Bool) : Fin 128 :=
      have h6 : (if b 6 then 64 else 0) ≤ (64:ℕ) := by split <;> decide
      omega⟩
 
-set_option synthInstance.maxSize 4096 in
-set_option synthInstance.maxHeartbeats 800000 in
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 20000 in
 lemma mask_cover : ∀ b : Fin 7 → Bool, ∀ i, Mask (profileMask b) i ↔ b i = true := by decide
 
 def Rel8 (m : Fin 128) (i j : Fin 8) : Prop :=
@@ -6169,7 +6156,6 @@ theorem radius_three_path_six_bound (G : SimpleGraph V) (hc : G.Connected)
 
 end OMA133Port
 
--- Credit: @vjdad4m
 -- This proof ports the earlier induced-seven theorem from vjdad4m/maths.
 theorem OMA.solution :
     OMA.R_WrittenOnTheWallII_GraphConjecture133_conjecture133_R1_H1_R1_H2_R1_H1_R1.H2 := by

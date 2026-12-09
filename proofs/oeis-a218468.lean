@@ -16,6 +16,10 @@ import Mathlib.Tactic.Ring
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Tactic.FinCases
 import Mathlib.Data.Nat.Bits
+set_option maxHeartbeats 20000000 in
+section
+set_option maxRecDepth 50000 in
+section
 
 /-!
 # OEIS A218468
@@ -1115,7 +1119,6 @@ theorem fiveFixed
     · exact (upper_visit_count hL hqt hfirst hmin).trans_lt (Int.ofNat_lt.mp h)
     · exact (upper_visits_clean_bound hL hqt hfirst hmin).trans_lt (Int.ofNat_lt.mp h)
 
-set_option maxHeartbeats 2000000 in
 theorem sixUp
     (resTable : ∀ T : Finset (Fin 8), (minResidues T.card : ℤ) ≤ residueCount 2520 (digitSet T))
     (suffixMax : ∀ S : Finset ℕ, DigitClosed S → 7 ≤ S.card →
@@ -1197,113 +1200,81 @@ theorem flags_cover (S : Finset (Fin 8)) :
   fin_cases x <;> simp [flags]
 
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 12000000 in
 def residue_flags0000 (e f g h : Bool) :
     (minResidues (flags false false false false e f g h).card : ℤ) ≤
       residueCount 2520 (digitSet (flags false false false false e f g h)) := by
   cases e <;> cases f <;> cases g <;> cases h <;> decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 12000000 in
 def residue_flags0001 (e f g h : Bool) :
     (minResidues (flags false false false true e f g h).card : ℤ) ≤
       residueCount 2520 (digitSet (flags false false false true e f g h)) := by
   cases e <;> cases f <;> cases g <;> cases h <;> decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 12000000 in
 def residue_flags0010 (e f g h : Bool) :
     (minResidues (flags false false true false e f g h).card : ℤ) ≤
       residueCount 2520 (digitSet (flags false false true false e f g h)) := by
   cases e <;> cases f <;> cases g <;> cases h <;> decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 12000000 in
 def residue_flags0011 (e f g h : Bool) :
     (minResidues (flags false false true true e f g h).card : ℤ) ≤
       residueCount 2520 (digitSet (flags false false true true e f g h)) := by
   cases e <;> cases f <;> cases g <;> cases h <;> decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 12000000 in
 def residue_flags0100 (e f g h : Bool) :
     (minResidues (flags false true false false e f g h).card : ℤ) ≤
       residueCount 2520 (digitSet (flags false true false false e f g h)) := by
   cases e <;> cases f <;> cases g <;> cases h <;> decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 12000000 in
 def residue_flags0101 (e f g h : Bool) :
     (minResidues (flags false true false true e f g h).card : ℤ) ≤
       residueCount 2520 (digitSet (flags false true false true e f g h)) := by
   cases e <;> cases f <;> cases g <;> cases h <;> decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 12000000 in
 def residue_flags0110 (e f g h : Bool) :
     (minResidues (flags false true true false e f g h).card : ℤ) ≤
       residueCount 2520 (digitSet (flags false true true false e f g h)) := by
   cases e <;> cases f <;> cases g <;> cases h <;> decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 12000000 in
 def residue_flags0111 (e f g h : Bool) :
     (minResidues (flags false true true true e f g h).card : ℤ) ≤
       residueCount 2520 (digitSet (flags false true true true e f g h)) := by
   cases e <;> cases f <;> cases g <;> cases h <;> decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 12000000 in
 def residue_flags1000 (e f g h : Bool) :
     (minResidues (flags true false false false e f g h).card : ℤ) ≤
       residueCount 2520 (digitSet (flags true false false false e f g h)) := by
   cases e <;> cases f <;> cases g <;> cases h <;> decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 12000000 in
 def residue_flags1001 (e f g h : Bool) :
     (minResidues (flags true false false true e f g h).card : ℤ) ≤
       residueCount 2520 (digitSet (flags true false false true e f g h)) := by
   cases e <;> cases f <;> cases g <;> cases h <;> decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 12000000 in
 def residue_flags1010 (e f g h : Bool) :
     (minResidues (flags true false true false e f g h).card : ℤ) ≤
       residueCount 2520 (digitSet (flags true false true false e f g h)) := by
   cases e <;> cases f <;> cases g <;> cases h <;> decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 12000000 in
 def residue_flags1011 (e f g h : Bool) :
     (minResidues (flags true false true true e f g h).card : ℤ) ≤
       residueCount 2520 (digitSet (flags true false true true e f g h)) := by
   cases e <;> cases f <;> cases g <;> cases h <;> decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 12000000 in
 def residue_flags1100 (e f g h : Bool) :
     (minResidues (flags true true false false e f g h).card : ℤ) ≤
       residueCount 2520 (digitSet (flags true true false false e f g h)) := by
   cases e <;> cases f <;> cases g <;> cases h <;> decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 12000000 in
 def residue_flags1101 (e f g h : Bool) :
     (minResidues (flags true true false true e f g h).card : ℤ) ≤
       residueCount 2520 (digitSet (flags true true false true e f g h)) := by
   cases e <;> cases f <;> cases g <;> cases h <;> decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 12000000 in
 def residue_flags1110 (e f g h : Bool) :
     (minResidues (flags true true true false e f g h).card : ℤ) ≤
       residueCount 2520 (digitSet (flags true true true false e f g h)) := by
   cases e <;> cases f <;> cases g <;> cases h <;> decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 12000000 in
 def residue_flags1111 (e f g h : Bool) :
     (minResidues (flags true true true true e f g h).card : ℤ) ≤
       residueCount 2520 (digitSet (flags true true true true e f g h)) := by
@@ -1344,48 +1315,30 @@ namespace A218468
 
 def dset_85 : Finset ℕ := digitSet (flags true false true false true false true false)
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_85_false_0 :
     suffixCount 1000 dset_85 0 false ≤ 15 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_85_false_1 :
     suffixCount 1000 dset_85 1 false ≤ 16 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_85_false_2 :
     suffixCount 1000 dset_85 2 false ≤ 18 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_85_false_3 :
     suffixCount 1000 dset_85 3 false ≤ 15 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_85_false_4 :
     suffixCount 1000 dset_85 4 false ≤ 16 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_85_false_5 :
     suffixCount 1000 dset_85 5 false ≤ 18 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_85_false_6 :
     suffixCount 1000 dset_85 6 false ≤ 15 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_85_false_7 :
     suffixCount 1000 dset_85 7 false ≤ 16 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_85_false_8 :
     suffixCount 1000 dset_85 8 false ≤ 18 := by decide +kernel
 
@@ -1409,56 +1362,36 @@ theorem certificate_85 :
   · exact check_85_false_7
   · exact check_85_false_8
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def fits_85 : FitsFive dset_85 := by
   apply five_from_prefix dset_85 bounds_85_normal bounds_85_odd false certificate_85
   decide +kernel
 
 def dset_92 : Finset ℕ := digitSet (flags false false true true true false true false)
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_92_false_0 :
     suffixCount 1000 dset_92 0 false ≤ 32 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_92_false_1 :
     suffixCount 1000 dset_92 1 false ≤ 31 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_92_false_2 :
     suffixCount 1000 dset_92 2 false ≤ 34 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_92_false_3 :
     suffixCount 1000 dset_92 3 false ≤ 32 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_92_false_4 :
     suffixCount 1000 dset_92 4 false ≤ 31 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_92_false_5 :
     suffixCount 1000 dset_92 5 false ≤ 34 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_92_false_6 :
     suffixCount 1000 dset_92 6 false ≤ 32 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_92_false_7 :
     suffixCount 1000 dset_92 7 false ≤ 31 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_92_false_8 :
     suffixCount 1000 dset_92 8 false ≤ 34 := by decide +kernel
 
@@ -1482,56 +1415,36 @@ theorem certificate_92 :
   · exact check_92_false_7
   · exact check_92_false_8
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def fits_92 : FitsFive dset_92 := by
   apply five_from_prefix dset_92 bounds_92_normal bounds_92_odd false certificate_92
   decide +kernel
 
 def dset_93 : Finset ℕ := digitSet (flags true false true true true false true false)
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_93_false_0 :
     suffixCount 1000 dset_93 0 false ≤ 32 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_93_false_1 :
     suffixCount 1000 dset_93 1 false ≤ 31 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_93_false_2 :
     suffixCount 1000 dset_93 2 false ≤ 34 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_93_false_3 :
     suffixCount 1000 dset_93 3 false ≤ 32 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_93_false_4 :
     suffixCount 1000 dset_93 4 false ≤ 31 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_93_false_5 :
     suffixCount 1000 dset_93 5 false ≤ 34 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_93_false_6 :
     suffixCount 1000 dset_93 6 false ≤ 32 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_93_false_7 :
     suffixCount 1000 dset_93 7 false ≤ 31 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_93_false_8 :
     suffixCount 1000 dset_93 8 false ≤ 34 := by decide +kernel
 
@@ -1555,56 +1468,36 @@ theorem certificate_93 :
   · exact check_93_false_7
   · exact check_93_false_8
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def fits_93 : FitsFive dset_93 := by
   apply five_from_prefix dset_93 bounds_93_normal bounds_93_odd false certificate_93
   decide +kernel
 
 def dset_108 : Finset ℕ := digitSet (flags false false true true false true true false)
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_108_false_0 :
     suffixCount 1000 dset_108 0 false ≤ 56 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_108_false_1 :
     suffixCount 1000 dset_108 1 false ≤ 56 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_108_false_2 :
     suffixCount 1000 dset_108 2 false ≤ 56 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_108_false_3 :
     suffixCount 1000 dset_108 3 false ≤ 56 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_108_false_4 :
     suffixCount 1000 dset_108 4 false ≤ 56 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_108_false_5 :
     suffixCount 1000 dset_108 5 false ≤ 56 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_108_false_6 :
     suffixCount 1000 dset_108 6 false ≤ 56 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_108_false_7 :
     suffixCount 1000 dset_108 7 false ≤ 56 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_108_false_8 :
     suffixCount 1000 dset_108 8 false ≤ 56 := by decide +kernel
 
@@ -1628,56 +1521,36 @@ theorem certificate_108 :
   · exact check_108_false_7
   · exact check_108_false_8
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def fits_108 : FitsFive dset_108 := by
   apply five_from_prefix dset_108 bounds_108_normal bounds_108_odd false certificate_108
   decide +kernel
 
 def dset_116 : Finset ℕ := digitSet (flags false false true false true true true false)
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_116_false_0 :
     suffixCount 1000 dset_116 0 false ≤ 65 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_116_false_1 :
     suffixCount 1000 dset_116 1 false ≤ 66 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_116_false_2 :
     suffixCount 1000 dset_116 2 false ≤ 65 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_116_false_3 :
     suffixCount 1000 dset_116 3 false ≤ 65 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_116_false_4 :
     suffixCount 1000 dset_116 4 false ≤ 66 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_116_false_5 :
     suffixCount 1000 dset_116 5 false ≤ 65 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_116_false_6 :
     suffixCount 1000 dset_116 6 false ≤ 65 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_116_false_7 :
     suffixCount 1000 dset_116 7 false ≤ 66 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_116_false_8 :
     suffixCount 1000 dset_116 8 false ≤ 65 := by decide +kernel
 
@@ -1701,56 +1574,36 @@ theorem certificate_116 :
   · exact check_116_false_7
   · exact check_116_false_8
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def fits_116 : FitsFive dset_116 := by
   apply five_from_prefix dset_116 bounds_116_normal bounds_116_odd false certificate_116
   decide +kernel
 
 def dset_117 : Finset ℕ := digitSet (flags true false true false true true true false)
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_117_false_0 :
     suffixCount 1000 dset_117 0 false ≤ 76 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_117_false_1 :
     suffixCount 1000 dset_117 1 false ≤ 77 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_117_false_2 :
     suffixCount 1000 dset_117 2 false ≤ 76 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_117_false_3 :
     suffixCount 1000 dset_117 3 false ≤ 76 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_117_false_4 :
     suffixCount 1000 dset_117 4 false ≤ 77 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_117_false_5 :
     suffixCount 1000 dset_117 5 false ≤ 76 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_117_false_6 :
     suffixCount 1000 dset_117 6 false ≤ 76 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_117_false_7 :
     suffixCount 1000 dset_117 7 false ≤ 77 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_117_false_8 :
     suffixCount 1000 dset_117 8 false ≤ 76 := by decide +kernel
 
@@ -1774,56 +1627,36 @@ theorem certificate_117 :
   · exact check_117_false_7
   · exact check_117_false_8
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def fits_117 : FitsFive dset_117 := by
   apply five_from_prefix dset_117 bounds_117_normal bounds_117_odd false certificate_117
   decide +kernel
 
 def dset_120 : Finset ℕ := digitSet (flags false false false true true true true false)
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_120_false_0 :
     suffixCount 1000 dset_120 0 false ≤ 66 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_120_false_1 :
     suffixCount 1000 dset_120 1 false ≤ 66 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_120_false_2 :
     suffixCount 1000 dset_120 2 false ≤ 67 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_120_false_3 :
     suffixCount 1000 dset_120 3 false ≤ 66 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_120_false_4 :
     suffixCount 1000 dset_120 4 false ≤ 66 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_120_false_5 :
     suffixCount 1000 dset_120 5 false ≤ 67 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_120_false_6 :
     suffixCount 1000 dset_120 6 false ≤ 66 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_120_false_7 :
     suffixCount 1000 dset_120 7 false ≤ 66 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_120_false_8 :
     suffixCount 1000 dset_120 8 false ≤ 67 := by decide +kernel
 
@@ -1847,56 +1680,36 @@ theorem certificate_120 :
   · exact check_120_false_7
   · exact check_120_false_8
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def fits_120 : FitsFive dset_120 := by
   apply five_from_prefix dset_120 bounds_120_normal bounds_120_odd false certificate_120
   decide +kernel
 
 def dset_124 : Finset ℕ := digitSet (flags false false true true true true true false)
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_124_false_0 :
     suffixCount 1000 dset_124 0 false ≤ 97 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_124_false_1 :
     suffixCount 1000 dset_124 1 false ≤ 98 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_124_false_2 :
     suffixCount 1000 dset_124 2 false ≤ 98 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_124_false_3 :
     suffixCount 1000 dset_124 3 false ≤ 97 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_124_false_4 :
     suffixCount 1000 dset_124 4 false ≤ 98 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_124_false_5 :
     suffixCount 1000 dset_124 5 false ≤ 98 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_124_false_6 :
     suffixCount 1000 dset_124 6 false ≤ 97 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_124_false_7 :
     suffixCount 1000 dset_124 7 false ≤ 98 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_124_false_8 :
     suffixCount 1000 dset_124 8 false ≤ 98 := by decide +kernel
 
@@ -1920,56 +1733,36 @@ theorem certificate_124 :
   · exact check_124_false_7
   · exact check_124_false_8
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def fits_124 : FitsFive dset_124 := by
   apply five_from_prefix dset_124 bounds_124_normal bounds_124_odd false certificate_124
   decide +kernel
 
 def dset_125 : Finset ℕ := digitSet (flags true false true true true true true false)
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_125_false_0 :
     suffixCount 1000 dset_125 0 false ≤ 110 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_125_false_1 :
     suffixCount 1000 dset_125 1 false ≤ 111 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_125_false_2 :
     suffixCount 1000 dset_125 2 false ≤ 111 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_125_false_3 :
     suffixCount 1000 dset_125 3 false ≤ 110 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_125_false_4 :
     suffixCount 1000 dset_125 4 false ≤ 111 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_125_false_5 :
     suffixCount 1000 dset_125 5 false ≤ 111 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_125_false_6 :
     suffixCount 1000 dset_125 6 false ≤ 110 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_125_false_7 :
     suffixCount 1000 dset_125 7 false ≤ 111 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_125_false_8 :
     suffixCount 1000 dset_125 8 false ≤ 111 := by decide +kernel
 
@@ -1993,56 +1786,36 @@ theorem certificate_125 :
   · exact check_125_false_7
   · exact check_125_false_8
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def fits_125 : FitsFive dset_125 := by
   apply five_from_prefix dset_125 bounds_125_normal bounds_125_odd false certificate_125
   decide +kernel
 
 def dset_154 : Finset ℕ := digitSet (flags false true false true true false false true)
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_154_false_0 :
     suffixCount 1000 dset_154 0 false ≤ 33 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_154_false_1 :
     suffixCount 1000 dset_154 1 false ≤ 73 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_154_false_2 :
     suffixCount 1000 dset_154 2 false ≤ 89 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_154_false_3 :
     suffixCount 1000 dset_154 3 false ≤ 36 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_154_false_4 :
     suffixCount 1000 dset_154 4 false ≤ 69 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_154_false_5 :
     suffixCount 1000 dset_154 5 false ≤ 89 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_154_false_6 :
     suffixCount 1000 dset_154 6 false ≤ 39 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_154_false_7 :
     suffixCount 1000 dset_154 7 false ≤ 71 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_154_false_8 :
     suffixCount 1000 dset_154 8 false ≤ 88 := by decide +kernel
 
@@ -2066,56 +1839,36 @@ theorem certificate_154 :
   · exact check_154_false_7
   · exact check_154_false_8
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def fits_154 : FitsFive dset_154 := by
   apply five_from_prefix dset_154 bounds_154_normal bounds_154_odd false certificate_154
   decide +kernel
 
 def dset_178 : Finset ℕ := digitSet (flags false true false false true true false true)
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_178_false_0 :
     suffixCount 1000 dset_178 0 false ≤ 67 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_178_false_1 :
     suffixCount 1000 dset_178 1 false ≤ 121 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_178_false_2 :
     suffixCount 1000 dset_178 2 false ≤ 87 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_178_false_3 :
     suffixCount 1000 dset_178 3 false ≤ 70 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_178_false_4 :
     suffixCount 1000 dset_178 4 false ≤ 118 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_178_false_5 :
     suffixCount 1000 dset_178 5 false ≤ 92 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_178_false_6 :
     suffixCount 1000 dset_178 6 false ≤ 73 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_178_false_7 :
     suffixCount 1000 dset_178 7 false ≤ 121 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_178_false_8 :
     suffixCount 1000 dset_178 8 false ≤ 96 := by decide +kernel
 
@@ -2139,56 +1892,36 @@ theorem certificate_178 :
   · exact check_178_false_7
   · exact check_178_false_8
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def fits_178 : FitsFive dset_178 := by
   apply five_from_prefix dset_178 bounds_178_normal bounds_178_odd false certificate_178
   decide +kernel
 
 def dset_184 : Finset ℕ := digitSet (flags false false false true true true false true)
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_184_false_0 :
     suffixCount 1000 dset_184 0 false ≤ 68 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_184_false_1 :
     suffixCount 1000 dset_184 1 false ≤ 84 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_184_false_2 :
     suffixCount 1000 dset_184 2 false ≤ 73 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_184_false_3 :
     suffixCount 1000 dset_184 3 false ≤ 71 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_184_false_4 :
     suffixCount 1000 dset_184 4 false ≤ 77 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_184_false_5 :
     suffixCount 1000 dset_184 5 false ≤ 78 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_184_false_6 :
     suffixCount 1000 dset_184 6 false ≤ 70 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_184_false_7 :
     suffixCount 1000 dset_184 7 false ≤ 82 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_184_false_8 :
     suffixCount 1000 dset_184 8 false ≤ 81 := by decide +kernel
 
@@ -2212,56 +1945,36 @@ theorem certificate_184 :
   · exact check_184_false_7
   · exact check_184_false_8
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def fits_184 : FitsFive dset_184 := by
   apply five_from_prefix dset_184 bounds_184_normal bounds_184_odd false certificate_184
   decide +kernel
 
 def dset_186 : Finset ℕ := digitSet (flags false true false true true true false true)
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_186_false_0 :
     suffixCount 1000 dset_186 0 false ≤ 105 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_186_false_1 :
     suffixCount 1000 dset_186 1 false ≤ 147 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_186_false_2 :
     suffixCount 1000 dset_186 2 false ≤ 129 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_186_false_3 :
     suffixCount 1000 dset_186 3 false ≤ 108 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_186_false_4 :
     suffixCount 1000 dset_186 4 false ≤ 140 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_186_false_5 :
     suffixCount 1000 dset_186 5 false ≤ 134 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_186_false_6 :
     suffixCount 1000 dset_186 6 false ≤ 107 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_186_false_7 :
     suffixCount 1000 dset_186 7 false ≤ 145 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_186_false_8 :
     suffixCount 1000 dset_186 8 false ≤ 137 := by decide +kernel
 
@@ -2285,56 +1998,36 @@ theorem certificate_186 :
   · exact check_186_false_7
   · exact check_186_false_8
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def fits_186 : FitsFive dset_186 := by
   apply five_from_prefix dset_186 bounds_186_normal bounds_186_odd false certificate_186
   decide +kernel
 
 def dset_204 : Finset ℕ := digitSet (flags false false true true false false true true)
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_204_false_0 :
     suffixCount 1000 dset_204 0 false ≤ 45 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_204_false_1 :
     suffixCount 1000 dset_204 1 false ≤ 45 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_204_false_2 :
     suffixCount 1000 dset_204 2 false ≤ 53 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_204_false_3 :
     suffixCount 1000 dset_204 3 false ≤ 56 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_204_false_4 :
     suffixCount 1000 dset_204 4 false ≤ 52 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_204_false_5 :
     suffixCount 1000 dset_204 5 false ≤ 45 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_204_false_6 :
     suffixCount 1000 dset_204 6 false ≤ 52 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_204_false_7 :
     suffixCount 1000 dset_204 7 false ≤ 56 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_204_false_8 :
     suffixCount 1000 dset_204 8 false ≤ 55 := by decide +kernel
 
@@ -2358,56 +2051,36 @@ theorem certificate_204 :
   · exact check_204_false_7
   · exact check_204_false_8
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def fits_204 : FitsFive dset_204 := by
   apply five_from_prefix dset_204 bounds_204_normal bounds_204_odd false certificate_204
   decide +kernel
 
 def dset_210 : Finset ℕ := digitSet (flags false true false false true false true true)
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_210_false_0 :
     suffixCount 1000 dset_210 0 false ≤ 54 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_210_false_1 :
     suffixCount 1000 dset_210 1 false ≤ 74 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_210_false_2 :
     suffixCount 1000 dset_210 2 false ≤ 104 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_210_false_3 :
     suffixCount 1000 dset_210 3 false ≤ 57 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_210_false_4 :
     suffixCount 1000 dset_210 4 false ≤ 81 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_210_false_5 :
     suffixCount 1000 dset_210 5 false ≤ 107 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_210_false_6 :
     suffixCount 1000 dset_210 6 false ≤ 60 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_210_false_7 :
     suffixCount 1000 dset_210 7 false ≤ 83 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_210_false_8 :
     suffixCount 1000 dset_210 8 false ≤ 107 := by decide +kernel
 
@@ -2431,56 +2104,36 @@ theorem certificate_210 :
   · exact check_210_false_7
   · exact check_210_false_8
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def fits_210 : FitsFive dset_210 := by
   apply five_from_prefix dset_210 bounds_210_normal bounds_210_odd false certificate_210
   decide +kernel
 
 def dset_212 : Finset ℕ := digitSet (flags false false true false true false true true)
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_212_false_0 :
     suffixCount 1000 dset_212 0 false ≤ 53 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_212_false_1 :
     suffixCount 1000 dset_212 1 false ≤ 55 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_212_false_2 :
     suffixCount 1000 dset_212 2 false ≤ 65 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_212_false_3 :
     suffixCount 1000 dset_212 3 false ≤ 56 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_212_false_4 :
     suffixCount 1000 dset_212 4 false ≤ 64 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_212_false_5 :
     suffixCount 1000 dset_212 5 false ≤ 61 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_212_false_6 :
     suffixCount 1000 dset_212 6 false ≤ 55 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_212_false_7 :
     suffixCount 1000 dset_212 7 false ≤ 66 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_212_false_8 :
     suffixCount 1000 dset_212 8 false ≤ 66 := by decide +kernel
 
@@ -2504,56 +2157,36 @@ theorem certificate_212 :
   · exact check_212_false_7
   · exact check_212_false_8
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def fits_212 : FitsFive dset_212 := by
   apply five_from_prefix dset_212 bounds_212_normal bounds_212_odd false certificate_212
   decide +kernel
 
 def dset_213 : Finset ℕ := digitSet (flags true false true false true false true true)
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_213_false_0 :
     suffixCount 1000 dset_213 0 false ≤ 64 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_213_false_1 :
     suffixCount 1000 dset_213 1 false ≤ 64 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_213_false_2 :
     suffixCount 1000 dset_213 2 false ≤ 76 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_213_false_3 :
     suffixCount 1000 dset_213 3 false ≤ 65 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_213_false_4 :
     suffixCount 1000 dset_213 4 false ≤ 75 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_213_false_5 :
     suffixCount 1000 dset_213 5 false ≤ 71 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_213_false_6 :
     suffixCount 1000 dset_213 6 false ≤ 66 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_213_false_7 :
     suffixCount 1000 dset_213 7 false ≤ 73 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_213_false_8 :
     suffixCount 1000 dset_213 8 false ≤ 75 := by decide +kernel
 
@@ -2577,56 +2210,36 @@ theorem certificate_213 :
   · exact check_213_false_7
   · exact check_213_false_8
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def fits_213 : FitsFive dset_213 := by
   apply five_from_prefix dset_213 bounds_213_normal bounds_213_odd false certificate_213
   decide +kernel
 
 def dset_214 : Finset ℕ := digitSet (flags false true true false true false true true)
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_214_false_0 :
     suffixCount 1000 dset_214 0 false ≤ 95 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_214_false_1 :
     suffixCount 1000 dset_214 1 false ≤ 116 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_214_false_2 :
     suffixCount 1000 dset_214 2 false ≤ 128 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_214_false_3 :
     suffixCount 1000 dset_214 3 false ≤ 98 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_214_false_4 :
     suffixCount 1000 dset_214 4 false ≤ 125 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_214_false_5 :
     suffixCount 1000 dset_214 5 false ≤ 124 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_214_false_6 :
     suffixCount 1000 dset_214 6 false ≤ 97 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_214_false_7 :
     suffixCount 1000 dset_214 7 false ≤ 127 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_214_false_8 :
     suffixCount 1000 dset_214 8 false ≤ 129 := by decide +kernel
 
@@ -2650,56 +2263,36 @@ theorem certificate_214 :
   · exact check_214_false_7
   · exact check_214_false_8
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def fits_214 : FitsFive dset_214 := by
   apply five_from_prefix dset_214 bounds_214_normal bounds_214_odd false certificate_214
   decide +kernel
 
 def dset_215 : Finset ℕ := digitSet (flags true true true false true false true true)
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_215_false_0 :
     suffixCount 1000 dset_215 0 false ≤ 119 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_215_false_1 :
     suffixCount 1000 dset_215 1 false ≤ 130 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_215_false_2 :
     suffixCount 1000 dset_215 2 false ≤ 151 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_215_false_3 :
     suffixCount 1000 dset_215 3 false ≤ 120 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_215_false_4 :
     suffixCount 1000 dset_215 4 false ≤ 141 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_215_false_5 :
     suffixCount 1000 dset_215 5 false ≤ 146 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_215_false_6 :
     suffixCount 1000 dset_215 6 false ≤ 121 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_215_false_7 :
     suffixCount 1000 dset_215 7 false ≤ 139 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_215_false_8 :
     suffixCount 1000 dset_215 8 false ≤ 150 := by decide +kernel
 
@@ -2723,56 +2316,36 @@ theorem certificate_215 :
   · exact check_215_false_7
   · exact check_215_false_8
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def fits_215 : FitsFive dset_215 := by
   apply five_from_prefix dset_215 bounds_215_normal bounds_215_odd false certificate_215
   decide +kernel
 
 def dset_216 : Finset ℕ := digitSet (flags false false false true true false true true)
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_216_false_0 :
     suffixCount 1000 dset_216 0 false ≤ 56 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_216_false_1 :
     suffixCount 1000 dset_216 1 false ≤ 53 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_216_false_2 :
     suffixCount 1000 dset_216 2 false ≤ 69 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_216_false_3 :
     suffixCount 1000 dset_216 3 false ≤ 59 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_216_false_4 :
     suffixCount 1000 dset_216 4 false ≤ 56 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_216_false_5 :
     suffixCount 1000 dset_216 5 false ≤ 68 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_216_false_6 :
     suffixCount 1000 dset_216 6 false ≤ 62 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_216_false_7 :
     suffixCount 1000 dset_216 7 false ≤ 60 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_216_false_8 :
     suffixCount 1000 dset_216 8 false ≤ 71 := by decide +kernel
 
@@ -2796,56 +2369,36 @@ theorem certificate_216 :
   · exact check_216_false_7
   · exact check_216_false_8
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def fits_216 : FitsFive dset_216 := by
   apply five_from_prefix dset_216 bounds_216_normal bounds_216_odd false certificate_216
   decide +kernel
 
 def dset_218 : Finset ℕ := digitSet (flags false true false true true false true true)
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_218_false_0 :
     suffixCount 1000 dset_218 0 false ≤ 96 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_218_false_1 :
     suffixCount 1000 dset_218 1 false ≤ 98 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_218_false_2 :
     suffixCount 1000 dset_218 2 false ≤ 138 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_218_false_3 :
     suffixCount 1000 dset_218 3 false ≤ 99 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_218_false_4 :
     suffixCount 1000 dset_218 4 false ≤ 101 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_218_false_5 :
     suffixCount 1000 dset_218 5 false ≤ 137 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_218_false_6 :
     suffixCount 1000 dset_218 6 false ≤ 102 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_218_false_7 :
     suffixCount 1000 dset_218 7 false ≤ 105 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_218_false_8 :
     suffixCount 1000 dset_218 8 false ≤ 140 := by decide +kernel
 
@@ -2869,56 +2422,36 @@ theorem certificate_218 :
   · exact check_218_false_7
   · exact check_218_false_8
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def fits_218 : FitsFive dset_218 := by
   apply five_from_prefix dset_218 bounds_218_normal bounds_218_odd false certificate_218
   decide +kernel
 
 def dset_220 : Finset ℕ := digitSet (flags false false true true true false true true)
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_220_false_0 :
     suffixCount 1000 dset_220 0 false ≤ 83 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_220_false_1 :
     suffixCount 1000 dset_220 1 false ≤ 85 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_220_false_2 :
     suffixCount 1000 dset_220 2 false ≤ 98 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_220_false_3 :
     suffixCount 1000 dset_220 3 false ≤ 90 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_220_false_4 :
     suffixCount 1000 dset_220 4 false ≤ 90 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_220_false_5 :
     suffixCount 1000 dset_220 5 false ≤ 90 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_220_false_6 :
     suffixCount 1000 dset_220 6 false ≤ 89 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_220_false_7 :
     suffixCount 1000 dset_220 7 false ≤ 94 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_220_false_8 :
     suffixCount 1000 dset_220 8 false ≤ 98 := by decide +kernel
 
@@ -2942,56 +2475,36 @@ theorem certificate_220 :
   · exact check_220_false_7
   · exact check_220_false_8
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def fits_220 : FitsFive dset_220 := by
   apply five_from_prefix dset_220 bounds_220_normal bounds_220_odd false certificate_220
   decide +kernel
 
 def dset_221 : Finset ℕ := digitSet (flags true false true true true false true true)
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_221_false_0 :
     suffixCount 1000 dset_221 0 false ≤ 96 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_221_false_1 :
     suffixCount 1000 dset_221 1 false ≤ 96 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_221_false_2 :
     suffixCount 1000 dset_221 2 false ≤ 109 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_221_false_3 :
     suffixCount 1000 dset_221 3 false ≤ 101 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_221_false_4 :
     suffixCount 1000 dset_221 4 false ≤ 103 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_221_false_5 :
     suffixCount 1000 dset_221 5 false ≤ 102 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_221_false_6 :
     suffixCount 1000 dset_221 6 false ≤ 102 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_221_false_7 :
     suffixCount 1000 dset_221 7 false ≤ 103 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_221_false_8 :
     suffixCount 1000 dset_221 8 false ≤ 109 := by decide +kernel
 
@@ -3015,56 +2528,36 @@ theorem certificate_221 :
   · exact check_221_false_7
   · exact check_221_false_8
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def fits_221 : FitsFive dset_221 := by
   apply five_from_prefix dset_221 bounds_221_normal bounds_221_odd false certificate_221
   decide +kernel
 
 def dset_222 : Finset ℕ := digitSet (flags false true true true true false true true)
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_222_false_0 :
     suffixCount 1000 dset_222 0 false ≤ 142 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_222_false_1 :
     suffixCount 1000 dset_222 1 false ≤ 155 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_222_false_2 :
     suffixCount 1000 dset_222 2 false ≤ 177 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_222_false_3 :
     suffixCount 1000 dset_222 3 false ≤ 149 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_222_false_4 :
     suffixCount 1000 dset_222 4 false ≤ 160 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_222_false_5 :
     suffixCount 1000 dset_222 5 false ≤ 169 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_222_false_6 :
     suffixCount 1000 dset_222 6 false ≤ 148 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_222_false_7 :
     suffixCount 1000 dset_222 7 false ≤ 164 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_222_false_8 :
     suffixCount 1000 dset_222 8 false ≤ 177 := by decide +kernel
 
@@ -3088,56 +2581,36 @@ theorem certificate_222 :
   · exact check_222_false_7
   · exact check_222_false_8
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def fits_222 : FitsFive dset_222 := by
   apply five_from_prefix dset_222 bounds_222_normal bounds_222_odd false certificate_222
   decide +kernel
 
 def dset_223 : Finset ℕ := digitSet (flags true true true true true false true true)
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_223_false_0 :
     suffixCount 1000 dset_223 0 false ≤ 170 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_223_false_1 :
     suffixCount 1000 dset_223 1 false ≤ 173 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_223_false_2 :
     suffixCount 1000 dset_223 2 false ≤ 200 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_223_false_3 :
     suffixCount 1000 dset_223 3 false ≤ 175 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_223_false_4 :
     suffixCount 1000 dset_223 4 false ≤ 180 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_223_false_5 :
     suffixCount 1000 dset_223 5 false ≤ 193 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_223_false_6 :
     suffixCount 1000 dset_223 6 false ≤ 176 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_223_false_7 :
     suffixCount 1000 dset_223 7 false ≤ 180 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_223_false_8 :
     suffixCount 1000 dset_223 8 false ≤ 200 := by decide +kernel
 
@@ -3161,14 +2634,10 @@ theorem certificate_223 :
   · exact check_223_false_7
   · exact check_223_false_8
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def fits_223 : FitsFive dset_223 := by
   apply five_from_prefix dset_223 bounds_223_normal bounds_223_odd false certificate_223
   decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 theorem max_223 : ∀ r < 9,
     (suffixDigits dset_223 r false).card ≤ if dset_223.card=8 then 336 else 292 := by
   intro r hr
@@ -3179,48 +2648,30 @@ theorem max_223 : ∀ r < 9,
 
 def dset_228 : Finset ℕ := digitSet (flags false false true false false true true true)
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_228_false_0 :
     suffixCount 1000 dset_228 0 false ≤ 82 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_228_false_1 :
     suffixCount 1000 dset_228 1 false ≤ 78 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_228_false_2 :
     suffixCount 1000 dset_228 2 false ≤ 77 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_228_false_3 :
     suffixCount 1000 dset_228 3 false ≤ 83 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_228_false_4 :
     suffixCount 1000 dset_228 4 false ≤ 86 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_228_false_5 :
     suffixCount 1000 dset_228 5 false ≤ 82 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_228_false_6 :
     suffixCount 1000 dset_228 6 false ≤ 85 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_228_false_7 :
     suffixCount 1000 dset_228 7 false ≤ 83 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_228_false_8 :
     suffixCount 1000 dset_228 8 false ≤ 89 := by decide +kernel
 
@@ -3244,56 +2695,36 @@ theorem certificate_228 :
   · exact check_228_false_7
   · exact check_228_false_8
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def fits_228 : FitsFive dset_228 := by
   apply five_from_prefix dset_228 bounds_228_normal bounds_228_odd false certificate_228
   decide +kernel
 
 def dset_232 : Finset ℕ := digitSet (flags false false false true false true true true)
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_232_false_0 :
     suffixCount 1000 dset_232 0 false ≤ 77 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_232_false_1 :
     suffixCount 1000 dset_232 1 false ≤ 75 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_232_false_2 :
     suffixCount 1000 dset_232 2 false ≤ 72 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_232_false_3 :
     suffixCount 1000 dset_232 3 false ≤ 78 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_232_false_4 :
     suffixCount 1000 dset_232 4 false ≤ 77 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_232_false_5 :
     suffixCount 1000 dset_232 5 false ≤ 80 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_232_false_6 :
     suffixCount 1000 dset_232 6 false ≤ 80 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_232_false_7 :
     suffixCount 1000 dset_232 7 false ≤ 84 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_232_false_8 :
     suffixCount 1000 dset_232 8 false ≤ 83 := by decide +kernel
 
@@ -3317,56 +2748,36 @@ theorem certificate_232 :
   · exact check_232_false_7
   · exact check_232_false_8
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def fits_232 : FitsFive dset_232 := by
   apply five_from_prefix dset_232 bounds_232_normal bounds_232_odd false certificate_232
   decide +kernel
 
 def dset_236 : Finset ℕ := digitSet (flags false false true true false true true true)
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_236_false_0 :
     suffixCount 1000 dset_236 0 false ≤ 118 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_236_false_1 :
     suffixCount 1000 dset_236 1 false ≤ 118 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_236_false_2 :
     suffixCount 1000 dset_236 2 false ≤ 117 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_236_false_3 :
     suffixCount 1000 dset_236 3 false ≤ 123 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_236_false_4 :
     suffixCount 1000 dset_236 4 false ≤ 122 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_236_false_5 :
     suffixCount 1000 dset_236 5 false ≤ 118 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_236_false_6 :
     suffixCount 1000 dset_236 6 false ≤ 121 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_236_false_7 :
     suffixCount 1000 dset_236 7 false ≤ 123 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_236_false_8 :
     suffixCount 1000 dset_236 8 false ≤ 128 := by decide +kernel
 
@@ -3390,56 +2801,36 @@ theorem certificate_236 :
   · exact check_236_false_7
   · exact check_236_false_8
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def fits_236 : FitsFive dset_236 := by
   apply five_from_prefix dset_236 bounds_236_normal bounds_236_odd false certificate_236
   decide +kernel
 
 def dset_240 : Finset ℕ := digitSet (flags false false false false true true true true)
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_240_false_0 :
     suffixCount 1000 dset_240 0 false ≤ 88 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_240_false_1 :
     suffixCount 1000 dset_240 1 false ≤ 93 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_240_false_2 :
     suffixCount 1000 dset_240 2 false ≤ 90 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_240_false_3 :
     suffixCount 1000 dset_240 3 false ≤ 85 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_240_false_4 :
     suffixCount 1000 dset_240 4 false ≤ 97 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_240_false_5 :
     suffixCount 1000 dset_240 5 false ≤ 98 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_240_false_6 :
     suffixCount 1000 dset_240 6 false ≤ 94 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_240_false_7 :
     suffixCount 1000 dset_240 7 false ≤ 102 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_240_false_8 :
     suffixCount 1000 dset_240 8 false ≤ 102 := by decide +kernel
 
@@ -3463,56 +2854,36 @@ theorem certificate_240 :
   · exact check_240_false_7
   · exact check_240_false_8
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def fits_240 : FitsFive dset_240 := by
   apply five_from_prefix dset_240 bounds_240_normal bounds_240_odd false certificate_240
   decide +kernel
 
 def dset_242 : Finset ℕ := digitSet (flags false true false false true true true true)
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_242_false_0 :
     suffixCount 1000 dset_242 0 false ≤ 135 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_242_false_1 :
     suffixCount 1000 dset_242 1 false ≤ 160 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_242_false_2 :
     suffixCount 1000 dset_242 2 false ≤ 156 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_242_false_3 :
     suffixCount 1000 dset_242 3 false ≤ 132 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_242_false_4 :
     suffixCount 1000 dset_242 4 false ≤ 164 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_242_false_5 :
     suffixCount 1000 dset_242 5 false ≤ 164 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_242_false_6 :
     suffixCount 1000 dset_242 6 false ≤ 141 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_242_false_7 :
     suffixCount 1000 dset_242 7 false ≤ 169 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_242_false_8 :
     suffixCount 1000 dset_242 8 false ≤ 168 := by decide +kernel
 
@@ -3536,56 +2907,36 @@ theorem certificate_242 :
   · exact check_242_false_7
   · exact check_242_false_8
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def fits_242 : FitsFive dset_242 := by
   apply five_from_prefix dset_242 bounds_242_normal bounds_242_odd false certificate_242
   decide +kernel
 
 def dset_244 : Finset ℕ := digitSet (flags false false true false true true true true)
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_244_false_0 :
     suffixCount 1000 dset_244 0 false ≤ 133 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_244_false_1 :
     suffixCount 1000 dset_244 1 false ≤ 135 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_244_false_2 :
     suffixCount 1000 dset_244 2 false ≤ 131 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_244_false_3 :
     suffixCount 1000 dset_244 3 false ≤ 130 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_244_false_4 :
     suffixCount 1000 dset_244 4 false ≤ 141 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_244_false_5 :
     suffixCount 1000 dset_244 5 false ≤ 132 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_244_false_6 :
     suffixCount 1000 dset_244 6 false ≤ 135 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_244_false_7 :
     suffixCount 1000 dset_244 7 false ≤ 140 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_244_false_8 :
     suffixCount 1000 dset_244 8 false ≤ 141 := by decide +kernel
 
@@ -3609,56 +2960,36 @@ theorem certificate_244 :
   · exact check_244_false_7
   · exact check_244_false_8
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def fits_244 : FitsFive dset_244 := by
   apply five_from_prefix dset_244 bounds_244_normal bounds_244_odd false certificate_244
   decide +kernel
 
 def dset_245 : Finset ℕ := digitSet (flags true false true false true true true true)
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_245_false_0 :
     suffixCount 1000 dset_245 0 false ≤ 155 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_245_false_1 :
     suffixCount 1000 dset_245 1 false ≤ 159 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_245_false_2 :
     suffixCount 1000 dset_245 2 false ≤ 157 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_245_false_3 :
     suffixCount 1000 dset_245 3 false ≤ 154 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_245_false_4 :
     suffixCount 1000 dset_245 4 false ≤ 167 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_245_false_5 :
     suffixCount 1000 dset_245 5 false ≤ 157 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_245_false_6 :
     suffixCount 1000 dset_245 6 false ≤ 161 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_245_false_7 :
     suffixCount 1000 dset_245 7 false ≤ 162 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_245_false_8 :
     suffixCount 1000 dset_245 8 false ≤ 165 := by decide +kernel
 
@@ -3682,56 +3013,36 @@ theorem certificate_245 :
   · exact check_245_false_7
   · exact check_245_false_8
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def fits_245 : FitsFive dset_245 := by
   apply five_from_prefix dset_245 bounds_245_normal bounds_245_odd false certificate_245
   decide +kernel
 
 def dset_246 : Finset ℕ := digitSet (flags false true true false true true true true)
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_246_false_0 :
     suffixCount 1000 dset_246 0 false ≤ 205 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_246_false_1 :
     suffixCount 1000 dset_246 1 false ≤ 223 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_246_false_2 :
     suffixCount 1000 dset_246 2 false ≤ 209 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_246_false_3 :
     suffixCount 1000 dset_246 3 false ≤ 202 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_246_false_4 :
     suffixCount 1000 dset_246 4 false ≤ 229 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_246_false_5 :
     suffixCount 1000 dset_246 5 false ≤ 210 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_246_false_6 :
     suffixCount 1000 dset_246 6 false ≤ 207 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_246_false_7 :
     suffixCount 1000 dset_246 7 false ≤ 228 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_246_false_8 :
     suffixCount 1000 dset_246 8 false ≤ 219 := by decide +kernel
 
@@ -3755,56 +3066,36 @@ theorem certificate_246 :
   · exact check_246_false_7
   · exact check_246_false_8
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def fits_246 : FitsFive dset_246 := by
   apply five_from_prefix dset_246 bounds_246_normal bounds_246_odd false certificate_246
   decide +kernel
 
 def dset_247 : Finset ℕ := digitSet (flags true true true false true true true true)
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_247_false_0 :
     suffixCount 1000 dset_247 0 false ≤ 240 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_247_false_1 :
     suffixCount 1000 dset_247 1 false ≤ 256 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_247_false_2 :
     suffixCount 1000 dset_247 2 false ≤ 251 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_247_false_3 :
     suffixCount 1000 dset_247 3 false ≤ 239 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_247_false_4 :
     suffixCount 1000 dset_247 4 false ≤ 264 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_247_false_5 :
     suffixCount 1000 dset_247 5 false ≤ 251 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_247_false_6 :
     suffixCount 1000 dset_247 6 false ≤ 246 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_247_false_7 :
     suffixCount 1000 dset_247 7 false ≤ 259 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_247_false_8 :
     suffixCount 1000 dset_247 8 false ≤ 259 := by decide +kernel
 
@@ -3828,14 +3119,10 @@ theorem certificate_247 :
   · exact check_247_false_7
   · exact check_247_false_8
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def fits_247 : FitsFive dset_247 := by
   apply five_from_prefix dset_247 bounds_247_normal bounds_247_odd false certificate_247
   decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 theorem max_247 : ∀ r < 9,
     (suffixDigits dset_247 r false).card ≤ if dset_247.card=8 then 336 else 292 := by
   intro r hr
@@ -3846,48 +3133,30 @@ theorem max_247 : ∀ r < 9,
 
 def dset_248 : Finset ℕ := digitSet (flags false false false true true true true true)
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_248_false_0 :
     suffixCount 1000 dset_248 0 false ≤ 128 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_248_false_1 :
     suffixCount 1000 dset_248 1 false ≤ 129 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_248_false_2 :
     suffixCount 1000 dset_248 2 false ≤ 129 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_248_false_3 :
     suffixCount 1000 dset_248 3 false ≤ 125 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_248_false_4 :
     suffixCount 1000 dset_248 4 false ≤ 129 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_248_false_5 :
     suffixCount 1000 dset_248 5 false ≤ 133 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_248_false_6 :
     suffixCount 1000 dset_248 6 false ≤ 130 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_248_false_7 :
     suffixCount 1000 dset_248 7 false ≤ 136 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_248_false_8 :
     suffixCount 1000 dset_248 8 false ≤ 140 := by decide +kernel
 
@@ -3911,56 +3180,36 @@ theorem certificate_248 :
   · exact check_248_false_7
   · exact check_248_false_8
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def fits_248 : FitsFive dset_248 := by
   apply five_from_prefix dset_248 bounds_248_normal bounds_248_odd false certificate_248
   decide +kernel
 
 def dset_250 : Finset ℕ := digitSet (flags false true false true true true true true)
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_250_false_0 :
     suffixCount 1000 dset_250 0 false ≤ 192 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_250_false_1 :
     suffixCount 1000 dset_250 1 false ≤ 205 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_250_false_2 :
     suffixCount 1000 dset_250 2 false ≤ 211 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_250_false_3 :
     suffixCount 1000 dset_250 3 false ≤ 189 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_250_false_4 :
     suffixCount 1000 dset_250 4 false ≤ 205 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_250_false_5 :
     suffixCount 1000 dset_250 5 false ≤ 215 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_250_false_6 :
     suffixCount 1000 dset_250 6 false ≤ 194 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_250_false_7 :
     suffixCount 1000 dset_250 7 false ≤ 212 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_250_false_8 :
     suffixCount 1000 dset_250 8 false ≤ 222 := by decide +kernel
 
@@ -3984,56 +3233,36 @@ theorem certificate_250 :
   · exact check_250_false_7
   · exact check_250_false_8
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def fits_250 : FitsFive dset_250 := by
   apply five_from_prefix dset_250 bounds_250_normal bounds_250_odd false certificate_250
   decide +kernel
 
 def dset_252 : Finset ℕ := digitSet (flags false false true true true true true true)
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_252_false_0 :
     suffixCount 1000 dset_252 0 false ≤ 182 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_252_false_1 :
     suffixCount 1000 dset_252 1 false ≤ 186 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_252_false_2 :
     suffixCount 1000 dset_252 2 false ≤ 185 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_252_false_3 :
     suffixCount 1000 dset_252 3 false ≤ 183 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_252_false_4 :
     suffixCount 1000 dset_252 4 false ≤ 188 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_252_false_5 :
     suffixCount 1000 dset_252 5 false ≤ 182 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_252_false_6 :
     suffixCount 1000 dset_252 6 false ≤ 184 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_252_false_7 :
     suffixCount 1000 dset_252 7 false ≤ 189 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_252_false_8 :
     suffixCount 1000 dset_252 8 false ≤ 194 := by decide +kernel
 
@@ -4057,56 +3286,36 @@ theorem certificate_252 :
   · exact check_252_false_7
   · exact check_252_false_8
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def fits_252 : FitsFive dset_252 := by
   apply five_from_prefix dset_252 bounds_252_normal bounds_252_odd false certificate_252
   decide +kernel
 
 def dset_253 : Finset ℕ := digitSet (flags true false true true true true true true)
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_253_false_0 :
     suffixCount 1000 dset_253 0 false ≤ 208 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_253_false_1 :
     suffixCount 1000 dset_253 1 false ≤ 214 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_253_false_2 :
     suffixCount 1000 dset_253 2 false ≤ 213 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_253_false_3 :
     suffixCount 1000 dset_253 3 false ≤ 211 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_253_false_4 :
     suffixCount 1000 dset_253 4 false ≤ 218 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_253_false_5 :
     suffixCount 1000 dset_253 5 false ≤ 211 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_253_false_6 :
     suffixCount 1000 dset_253 6 false ≤ 214 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_253_false_7 :
     suffixCount 1000 dset_253 7 false ≤ 215 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_253_false_8 :
     suffixCount 1000 dset_253 8 false ≤ 222 := by decide +kernel
 
@@ -4130,14 +3339,10 @@ theorem certificate_253 :
   · exact check_253_false_7
   · exact check_253_false_8
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def fits_253 : FitsFive dset_253 := by
   apply five_from_prefix dset_253 bounds_253_normal bounds_253_odd false certificate_253
   decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 theorem max_253 : ∀ r < 9,
     (suffixDigits dset_253 r false).card ≤ if dset_253.card=8 then 336 else 292 := by
   intro r hr
@@ -4148,48 +3353,30 @@ theorem max_253 : ∀ r < 9,
 
 def dset_254 : Finset ℕ := digitSet (flags false true true true true true true true)
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_254_false_0 :
     suffixCount 1000 dset_254 0 false ≤ 271 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_254_false_1 :
     suffixCount 1000 dset_254 1 false ≤ 287 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_254_false_2 :
     suffixCount 1000 dset_254 2 false ≤ 283 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_254_false_3 :
     suffixCount 1000 dset_254 3 false ≤ 272 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_254_false_4 :
     suffixCount 1000 dset_254 4 false ≤ 289 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_254_false_5 :
     suffixCount 1000 dset_254 5 false ≤ 280 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_254_false_6 :
     suffixCount 1000 dset_254 6 false ≤ 273 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_254_false_7 :
     suffixCount 1000 dset_254 7 false ≤ 290 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_254_false_8 :
     suffixCount 1000 dset_254 8 false ≤ 292 := by decide +kernel
 
@@ -4213,14 +3400,10 @@ theorem certificate_254 :
   · exact check_254_false_7
   · exact check_254_false_8
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def fits_254 : FitsFive dset_254 := by
   apply five_from_prefix dset_254 bounds_254_normal bounds_254_odd false certificate_254
   decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 theorem max_254 : ∀ r < 9,
     (suffixDigits dset_254 r false).card ≤ if dset_254.card=8 then 336 else 292 := by
   intro r hr
@@ -4231,93 +3414,57 @@ theorem max_254 : ∀ r < 9,
 
 def dset_255 : Finset ℕ := digitSet (flags true true true true true true true true)
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_255_false_0 :
     suffixCount 1000 dset_255 0 false ≤ 312 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_255_false_1 :
     suffixCount 1000 dset_255 1 false ≤ 326 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_255_false_2 :
     suffixCount 1000 dset_255 2 false ≤ 327 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_255_false_3 :
     suffixCount 1000 dset_255 3 false ≤ 315 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_255_false_4 :
     suffixCount 1000 dset_255 4 false ≤ 330 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_255_false_5 :
     suffixCount 1000 dset_255 5 false ≤ 325 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_255_false_6 :
     suffixCount 1000 dset_255 6 false ≤ 318 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_255_false_7 :
     suffixCount 1000 dset_255 7 false ≤ 327 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_255_false_8 :
     suffixCount 1000 dset_255 8 false ≤ 336 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_255_true_0 :
     suffixCount 1000 dset_255 0 true ≤ 192 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_255_true_1 :
     suffixCount 1000 dset_255 1 true ≤ 198 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_255_true_2 :
     suffixCount 1000 dset_255 2 true ≤ 197 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_255_true_3 :
     suffixCount 1000 dset_255 3 true ≤ 192 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_255_true_4 :
     suffixCount 1000 dset_255 4 true ≤ 196 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_255_true_5 :
     suffixCount 1000 dset_255 5 true ≤ 196 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_255_true_6 :
     suffixCount 1000 dset_255 6 true ≤ 195 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_255_true_7 :
     suffixCount 1000 dset_255 7 true ≤ 195 := by decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def check_255_true_8 :
     suffixCount 1000 dset_255 8 true ≤ 202 := by decide +kernel
 
@@ -4348,14 +3495,10 @@ theorem certificate_255 :
   · exact check_255_false_8
   · exact check_255_true_8
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def fits_255 : FitsFive dset_255 := by
   apply five_from_prefix dset_255 bounds_255_normal bounds_255_odd true certificate_255
   decide +kernel
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 theorem max_255 : ∀ r < 9,
     (suffixDigits dset_255 r false).card ≤ if dset_255.card=8 then 336 else 292 := by
   intro r hr
@@ -4367,8 +3510,6 @@ theorem max_255 : ∀ r < 9,
 def FitsSix (S : Finset ℕ) : Prop :=
   7 ≤ S.card → ∀ r < 9, (suffixDigits S r false).card ≤ if S.card=8 then 336 else 292
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def flags_bounds_0 (e f g h : Bool) :
     let S := digitSet (flags false false false false e f g h)
     DigitClosed S → S.Nonempty → FitsFive S ∧ FitsSix S := by
@@ -4465,8 +3606,6 @@ def flags_bounds_0 (e f g h : Bool) :
     · intro hs
       exact ((by decide : ¬ 7 ≤ (digitSet (flags false false false false true true true true)).card) hs).elim
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def flags_bounds_1 (e f g h : Bool) :
     let S := digitSet (flags true false false false e f g h)
     DigitClosed S → S.Nonempty → FitsFive S ∧ FitsSix S := by
@@ -4504,8 +3643,6 @@ def flags_bounds_1 (e f g h : Bool) :
   · intro h _
     exact ((by decide : ¬ DigitClosed (digitSet (flags true false false false true true true true))) h).elim
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def flags_bounds_2 (e f g h : Bool) :
     let S := digitSet (flags false true false false e f g h)
     DigitClosed S → S.Nonempty → FitsFive S ∧ FitsSix S := by
@@ -4556,8 +3693,6 @@ def flags_bounds_2 (e f g h : Bool) :
     · intro hs
       exact ((by decide : ¬ 7 ≤ (digitSet (flags false true false false true true true true)).card) hs).elim
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def flags_bounds_3 (e f g h : Bool) :
     let S := digitSet (flags true true false false e f g h)
     DigitClosed S → S.Nonempty → FitsFive S ∧ FitsSix S := by
@@ -4595,8 +3730,6 @@ def flags_bounds_3 (e f g h : Bool) :
   · intro h _
     exact ((by decide : ¬ DigitClosed (digitSet (flags true true false false true true true true))) h).elim
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def flags_bounds_4 (e f g h : Bool) :
     let S := digitSet (flags false false true false e f g h)
     DigitClosed S → S.Nonempty → FitsFive S ∧ FitsSix S := by
@@ -4662,8 +3795,6 @@ def flags_bounds_4 (e f g h : Bool) :
     · intro hs
       exact ((by decide : ¬ 7 ≤ (digitSet (flags false false true false true true true true)).card) hs).elim
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def flags_bounds_5 (e f g h : Bool) :
     let S := digitSet (flags true false true false e f g h)
     DigitClosed S → S.Nonempty → FitsFive S ∧ FitsSix S := by
@@ -4713,8 +3844,6 @@ def flags_bounds_5 (e f g h : Bool) :
     · intro hs
       exact ((by decide : ¬ 7 ≤ (digitSet (flags true false true false true true true true)).card) hs).elim
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def flags_bounds_6 (e f g h : Bool) :
     let S := digitSet (flags false true true false e f g h)
     DigitClosed S → S.Nonempty → FitsFive S ∧ FitsSix S := by
@@ -4758,8 +3887,6 @@ def flags_bounds_6 (e f g h : Bool) :
     · intro hs
       exact ((by decide : ¬ 7 ≤ (digitSet (flags false true true false true true true true)).card) hs).elim
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def flags_bounds_7 (e f g h : Bool) :
     let S := digitSet (flags true true true false e f g h)
     DigitClosed S → S.Nonempty → FitsFive S ∧ FitsSix S := by
@@ -4803,8 +3930,6 @@ def flags_bounds_7 (e f g h : Bool) :
     · intro _
       exact max_247
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def flags_bounds_8 (e f g h : Bool) :
     let S := digitSet (flags false false false true e f g h)
     DigitClosed S → S.Nonempty → FitsFive S ∧ FitsSix S := by
@@ -4901,8 +4026,6 @@ def flags_bounds_8 (e f g h : Bool) :
     · intro hs
       exact ((by decide : ¬ 7 ≤ (digitSet (flags false false false true true true true true)).card) hs).elim
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def flags_bounds_9 (e f g h : Bool) :
     let S := digitSet (flags true false false true e f g h)
     DigitClosed S → S.Nonempty → FitsFive S ∧ FitsSix S := by
@@ -4940,8 +4063,6 @@ def flags_bounds_9 (e f g h : Bool) :
   · intro h _
     exact ((by decide : ¬ DigitClosed (digitSet (flags true false false true true true true true))) h).elim
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def flags_bounds_10 (e f g h : Bool) :
     let S := digitSet (flags false true false true e f g h)
     DigitClosed S → S.Nonempty → FitsFive S ∧ FitsSix S := by
@@ -4991,8 +4112,6 @@ def flags_bounds_10 (e f g h : Bool) :
     · intro hs
       exact ((by decide : ¬ 7 ≤ (digitSet (flags false true false true true true true true)).card) hs).elim
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def flags_bounds_11 (e f g h : Bool) :
     let S := digitSet (flags true true false true e f g h)
     DigitClosed S → S.Nonempty → FitsFive S ∧ FitsSix S := by
@@ -5030,8 +4149,6 @@ def flags_bounds_11 (e f g h : Bool) :
   · intro h _
     exact ((by decide : ¬ DigitClosed (digitSet (flags true true false true true true true true))) h).elim
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def flags_bounds_12 (e f g h : Bool) :
     let S := digitSet (flags false false true true e f g h)
     DigitClosed S → S.Nonempty → FitsFive S ∧ FitsSix S := by
@@ -5094,8 +4211,6 @@ def flags_bounds_12 (e f g h : Bool) :
     · intro hs
       exact ((by decide : ¬ 7 ≤ (digitSet (flags false false true true true true true true)).card) hs).elim
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def flags_bounds_13 (e f g h : Bool) :
     let S := digitSet (flags true false true true e f g h)
     DigitClosed S → S.Nonempty → FitsFive S ∧ FitsSix S := by
@@ -5145,8 +4260,6 @@ def flags_bounds_13 (e f g h : Bool) :
     · intro _
       exact max_253
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def flags_bounds_14 (e f g h : Bool) :
     let S := digitSet (flags false true true true e f g h)
     DigitClosed S → S.Nonempty → FitsFive S ∧ FitsSix S := by
@@ -5190,8 +4303,6 @@ def flags_bounds_14 (e f g h : Bool) :
     · intro _
       exact max_254
 
-set_option maxRecDepth 13000 in
-set_option maxHeartbeats 10000000 in
 def flags_bounds_15 (e f g h : Bool) :
     let S := digitSet (flags true true true true e f g h)
     DigitClosed S → S.Nonempty → FitsFive S ∧ FitsSix S := by
@@ -5708,8 +4819,6 @@ theorem run_jump (count index : Nat) :
     omega
 
 def snapshot1 : State := ⟨2, 0x6, [0, 2, 2, 3, 4, 5, 6, 7, 8, 9]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment1 : jump 1 0 initial = snapshot1 := by rfl
 theorem reached1 : fastRun 1 = snapshot1 := by
   rw [← run_jump 1 0]
@@ -5717,8 +4826,6 @@ theorem reached1 : fastRun 1 = snapshot1 := by
 theorem observed1 : (fastRun 1).term = 2 := by rw [reached1]; rfl
 
 def snapshot19 : State := ⟨20, 0x1ffffe, [0, 20, 10, 15, 20, 20, 12, 21, 24, 27]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment19 : jump 18 1 snapshot1 = snapshot19 := by rfl
 theorem reached19 : fastRun 19 = snapshot19 := by
   rw [← run_jump 18 1, reached1]
@@ -5726,16 +4833,12 @@ theorem reached19 : fastRun 19 = snapshot19 := by
 theorem observed19 : (fastRun 19).term = 20 := by rw [reached19]; rfl
 
 def snapshot170 : State := ⟨171, 0xffffffffffffffffffffffffffffffffffffffffffe, [0, 171, 164, 165, 168, 170, 174, 175, 176, 171]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment170 : jump 151 19 snapshot19 = snapshot170 := by rfl
 theorem reached170 : fastRun 170 = snapshot170 := by
   rw [← run_jump 151 19, reached19]
   exact segment170
 
 def snapshot199 : State := ⟨200, 0x1fffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 200, 194, 195, 196, 200, 198, 203, 200, 207]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment199 : jump 29 170 snapshot170 = snapshot199 := by rfl
 theorem reached199 : fastRun 199 = snapshot199 := by
   rw [← run_jump 29 170, reached170]
@@ -5743,88 +4846,66 @@ theorem reached199 : fastRun 199 = snapshot199 := by
 theorem observed199 : (fastRun 199).term = 200 := by rw [reached199]; rfl
 
 def snapshot340 : State := ⟨356, 0x3dd75df7f75d77f7ddfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 283, 356, 360, 356, 360, 354, 329, 352, 360]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment340 : jump 141 199 snapshot199 = snapshot340 := by rfl
 theorem reached340 : fastRun 340 = snapshot340 := by
   rw [← run_jump 141 199, reached199]
   exact segment340
 
 def snapshot510 : State := ⟨526, 0x1975dfdf77d77d7df75df5fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 443, 526, 534, 532, 530, 534, 525, 536, 531]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment510 : jump 170 340 snapshot340 = snapshot510 := by rfl
 theorem reached510 : fastRun 510 = snapshot510 := by
   rw [← run_jump 170 340, reached340]
   exact segment510
 
 def snapshot680 : State := ⟨706, 0x230ddf55f5f7dd77d7dd75ff5ff5d77d7dd77df5f7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 559, 706, 687, 716, 730, 726, 728, 728, 729]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment680 : jump 170 510 snapshot510 = snapshot680 := by rfl
 theorem reached680 : fastRun 680 = snapshot680 := by
   rw [← run_jump 170 510, reached510]
   exact segment680
 
 def snapshot850 : State := ⟨908, 0x4031915f359f5f75d7fd7fd75df5f75df7d7dd7ddf7f75d77f7ddf5df5fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 683, 874, 885, 908, 890, 906, 903, 904, 927]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment850 : jump 170 680 snapshot680 = snapshot850 := by rfl
 theorem reached850 : fastRun 850 = snapshot850 := by
   rw [← run_jump 170 680, reached680]
   exact segment850
 
 def snapshot1020 : State := ⟨1052, 0x111b5937d3dd77df5f75f77dfdfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 949, 1018, 1047, 1052, 1030, 1050, 1050, 1056, 1053]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment1020 : jump 170 850 snapshot850 = snapshot1020 := by rfl
 theorem reached1020 : fastRun 1020 = snapshot1020 := by
   rw [← run_jump 170 850, reached850]
   exact segment1020
 
 def snapshot1190 : State := ⟨1191, 0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 1191, 1184, 1185, 1188, 1190, 1188, 1190, 1192, 1197]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment1190 : jump 170 1020 snapshot1020 = snapshot1190 := by rfl
 theorem reached1190 : fastRun 1190 = snapshot1190 := by
   rw [← run_jump 170 1020, reached1020]
   exact segment1190
 
 def snapshot1360 : State := ⟨1361, 0x3fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 1361, 1354, 1362, 1356, 1360, 1362, 1358, 1360, 1368]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment1360 : jump 170 1190 snapshot1190 = snapshot1360 := by rfl
 theorem reached1360 : fastRun 1360 = snapshot1360 := by
   rw [← run_jump 170 1190, reached1190]
   exact segment1360
 
 def snapshot1530 : State := ⟨1531, 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 1531, 1530, 1533, 1528, 1535, 1530, 1533, 1536, 1530]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment1530 : jump 170 1360 snapshot1360 = snapshot1530 := by rfl
 theorem reached1530 : fastRun 1530 = snapshot1530 := by
   rw [← run_jump 170 1360, reached1360]
   exact segment1530
 
 def snapshot1700 : State := ⟨1701, 0x3ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 1701, 1694, 1695, 1696, 1700, 1704, 1701, 1704, 1701]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment1700 : jump 170 1530 snapshot1530 = snapshot1700 := by rfl
 theorem reached1700 : fastRun 1700 = snapshot1700 := by
   rw [← run_jump 170 1530, reached1530]
   exact segment1700
 
 def snapshot1870 : State := ⟨1871, 0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 1871, 1864, 1866, 1868, 1870, 1872, 1876, 1872, 1872]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment1870 : jump 170 1700 snapshot1700 = snapshot1870 := by rfl
 theorem reached1870 : fastRun 1870 = snapshot1870 := by
   rw [← run_jump 170 1700, reached1700]
   exact segment1870
 
 def snapshot1999 : State := ⟨2000, 0x1fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 2000, 1994, 1995, 1996, 2000, 1998, 2002, 2000, 2007]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment1999 : jump 129 1870 snapshot1870 = snapshot1999 := by rfl
 theorem reached1999 : fastRun 1999 = snapshot1999 := by
   rw [← run_jump 129 1870, reached1870]
@@ -5832,392 +4913,294 @@ theorem reached1999 : fastRun 1999 = snapshot1999 := by
 theorem observed1999 : (fastRun 1999).term = 2000 := by rw [reached1999]; rfl
 
 def snapshot2040 : State := ⟨2035, 0x5557dd7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 2023, 2052, 2040, 2052, 2035, 2052, 2044, 2056, 2025]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment2040 : jump 41 1999 snapshot1999 = snapshot2040 := by rfl
 theorem reached2040 : fastRun 2040 = snapshot2040 := by
   rw [← run_jump 41 1999, reached1999]
   exact segment2040
 
 def snapshot2210 : State := ⟨2214, 0x55fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 2207, 2214, 2205, 2208, 2215, 2208, 2219, 2216, 2205]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment2210 : jump 170 2040 snapshot2040 = snapshot2210 := by rfl
 theorem reached2210 : fastRun 2210 = snapshot2210 := by
   rw [← run_jump 170 2040, reached2040]
   exact segment2210
 
 def snapshot2380 : State := ⟨2406, 0x5575df5df5f7dd77d7dd75ff7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 2309, 2406, 2400, 2408, 2390, 2400, 2401, 2400, 2403]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment2380 : jump 170 2210 snapshot2210 = snapshot2380 := by rfl
 theorem reached2380 : fastRun 2380 = snapshot2380 := by
   rw [← run_jump 170 2210, reached2210]
   exact segment2380
 
 def snapshot2550 : State := ⟨2586, 0x755d7755d5f75d7fd7fd75df5f75df7d7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 2453, 2586, 2547, 2588, 2590, 2580, 2583, 2592, 2574]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment2550 : jump 170 2380 snapshot2380 = snapshot2550 := by rfl
 theorem reached2550 : fastRun 2550 = snapshot2550 := by
   rw [← run_jump 170 2380, reached2380]
   exact segment2550
 
 def snapshot2720 : State := ⟨2758, 0x5dd75ff5ff5d77d7dd77df5f75f77dfdd75dfdf77ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 2593, 2758, 2754, 2756, 2760, 2760, 2758, 2752, 2754]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment2720 : jump 170 2550 snapshot2550 = snapshot2720 := by rfl
 theorem reached2720 : fastRun 2720 = snapshot2720 := by
   rw [← run_jump 170 2550, reached2550]
   exact segment2720
 
 def snapshot2890 : State := ⟨2934, 0x5d75df5f75df7d7dd7ddf7f75d77f7ddf5df5f7dd77d7dfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 2749, 2934, 2934, 2932, 2930, 2928, 2933, 2936, 2934]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment2890 : jump 170 2720 snapshot2720 = snapshot2890 := by rfl
 theorem reached2890 : fastRun 2890 = snapshot2890 := by
   rw [← run_jump 170 2720, reached2720]
   exact segment2890
 
 def snapshot3060 : State := ⟨2893, 0x1577df5f75f77dfdd75dfdf77d77d7df75df5f75d7fd7fd75df5f75fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 2893, 3114, 3111, 3100, 3110, 3114, 3115, 3112, 3114]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment3060 : jump 170 2890 snapshot2890 = snapshot3060 := by rfl
 theorem reached3060 : fastRun 3060 = snapshot3060 := by
   rw [← run_jump 170 2890, reached2890]
   exact segment3060
 
 def snapshot3230 : State := ⟨3234, 0x5d7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 3223, 3234, 3234, 3228, 3230, 3228, 3220, 3232, 3222]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment3230 : jump 170 3060 snapshot3060 = snapshot3230 := by rfl
 theorem reached3230 : fastRun 3230 = snapshot3230 := by
   rw [← run_jump 170 3060, reached3060]
   exact segment3230
 
 def snapshot3400 : State := ⟨3410, 0x135f75df5f75d7fd7fd7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 3343, 3410, 3423, 3424, 3410, 3420, 3423, 3416, 3420]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment3400 : jump 170 3230 snapshot3230 = snapshot3400 := by rfl
 theorem reached3400 : fastRun 3400 = snapshot3400 := by
   rw [← run_jump 170 3230, reached3230]
   exact segment3400
 
 def snapshot3570 : State := ⟨3609, 0x2496dd35ff5ff5d77d7dd77df5f75f77dfddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 3467, 3578, 3609, 3596, 3600, 3612, 3598, 3600, 3600]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment3570 : jump 170 3400 snapshot3400 = snapshot3570 := by rfl
 theorem reached3570 : fastRun 3570 = snapshot3570 := by
   rw [← run_jump 170 3400, reached3400]
   exact segment3570
 
 def snapshot3740 : State := ⟨3786, 0x593fd75df5f75df7d7dd7ddf7f75d77f7ddf5df5f7dd77dfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 3599, 3758, 3786, 3788, 3780, 3786, 3787, 3792, 3780]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment3740 : jump 170 3570 snapshot3570 = snapshot3740 := by rfl
 theorem reached3740 : fastRun 3740 = snapshot3740 := by
   rw [← run_jump 170 3570, reached3570]
   exact segment3740
 
 def snapshot3910 : State := ⟨3960, 0x12dd37df5f75f77dfdd75dfdf77d77d7df75df5f75d7fd7fd75fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 3757, 3938, 3960, 3952, 3960, 3948, 3955, 3960, 3960]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment3910 : jump 170 3740 snapshot3740 = snapshot3910 := by rfl
 theorem reached3910 : fastRun 3910 = snapshot3910 := by
   rw [← run_jump 170 3740, reached3740]
   exact segment3910
 
 def snapshot4080 : State := ⟨4125, 0x3d937b75d77f7ddf5df5f7dd77d7dd75ff5ff5d77d7ddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 3947, 4106, 4125, 4128, 4110, 4122, 4130, 4128, 4131]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment4080 : jump 170 3910 snapshot3910 = snapshot4080 := by rfl
 theorem reached4080 : fastRun 4080 = snapshot4080 := by
   rw [← run_jump 170 3910, reached3910]
   exact segment4080
 
 def snapshot4250 : State := ⟨4264, 0x155d575df5ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 4223, 4264, 4245, 4264, 4260, 4266, 4235, 4264, 4248]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment4250 : jump 170 4080 snapshot4080 = snapshot4250 := by rfl
 theorem reached4250 : fastRun 4250 = snapshot4250 := by
   rw [← run_jump 170 4080, reached4080]
   exact segment4250
 
 def snapshot4420 : State := ⟨4434, 0x5d75ff5ff5d77dffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 4379, 4434, 4434, 4436, 4430, 4428, 4438, 4432, 4437]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment4420 : jump 170 4250 snapshot4250 = snapshot4420 := by rfl
 theorem reached4420 : fastRun 4420 = snapshot4420 := by
   rw [← run_jump 170 4250, reached4250]
   exact segment4420
 
 def snapshot4590 : State := ⟨4594, 0x113dd759f5f75df7d7dd7ddf7f75d77fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 4499, 4594, 4620, 4628, 4625, 4626, 4613, 4624, 4626]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment4590 : jump 170 4420 snapshot4420 = snapshot4590 := by rfl
 theorem reached4590 : fastRun 4590 = snapshot4590 := by
   rw [← run_jump 170 4420, reached4420]
   exact segment4590
 
 def snapshot4760 : State := ⟨4773, 0x11113d5379f5f75f77dfdd75dfdf77d77d7df75df5f75ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 4633, 4778, 4773, 4816, 4800, 4806, 4802, 4816, 4806]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment4760 : jump 170 4590 snapshot4590 = snapshot4760 := by rfl
 theorem reached4760 : fastRun 4760 = snapshot4760 := by
   rw [← run_jump 170 4590, reached4590]
   exact segment4760
 
 def snapshot4930 : State := ⟨4996, 0x195713d53ddd7f75d77f7ddf5df5f7dd77d7dd75ff5ff5d77d7dd77df5f75f7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 4747, 4958, 4947, 4996, 5000, 4998, 4991, 5000, 5004]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment4930 : jump 170 4760 snapshot4760 = snapshot4930 := by rfl
 theorem reached4930 : fastRun 4930 = snapshot4930 := by
   rw [← run_jump 170 4760, reached4760]
   exact segment4930
 
 def snapshot5100 : State := ⟨5139, 0xd3db3797793df75df5f75d7fd7fd75df5f7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 4999, 5098, 5139, 5140, 5135, 5142, 5138, 5144, 5139]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment5100 : jump 170 4930 snapshot4930 = snapshot5100 := by rfl
 theorem reached5100 : fastRun 5100 = snapshot5100 := by
   rw [← run_jump 170 4930, reached4930]
   exact segment5100
 
 def snapshot5270 : State := ⟨5286, 0x755dd757d5ff5ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 5233, 5286, 5247, 5288, 5290, 5280, 5285, 5288, 5238]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment5270 : jump 170 5100 snapshot5100 = snapshot5270 := by rfl
 theorem reached5270 : fastRun 5270 = snapshot5270 := by
   rw [← run_jump 170 5100, reached5100]
   exact segment5270
 
 def snapshot5440 : State := ⟨5446, 0x5711dd75df5f75df7d7dd7ddf7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 5363, 5438, 5454, 5472, 5475, 5472, 5446, 5472, 5445]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment5440 : jump 170 5270 snapshot5270 = snapshot5440 := by rfl
 theorem reached5440 : fastRun 5440 = snapshot5440 := by
   rw [← run_jump 170 5270, reached5270]
   exact segment5440
 
 def snapshot5610 : State := ⟨5634, 0x4d77df5f75f77dfdd75dfdf77fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 5533, 5630, 5634, 5628, 5635, 5634, 5628, 5632, 5625]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment5610 : jump 170 5440 snapshot5440 = snapshot5610 := by rfl
 theorem reached5610 : fastRun 5610 = snapshot5610 := by
   rw [← run_jump 170 5440, reached5440]
   exact segment5610
 
 def snapshot5780 : State := ⟨5820, 0x13dd3ddf7f75d77f7ddf5df5f7dd77d7dd75ff5ff5fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 5653, 5798, 5820, 5816, 5820, 5820, 5824, 5824, 5823]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment5780 : jump 170 5610 snapshot5610 = snapshot5780 := by rfl
 theorem reached5780 : fastRun 5780 = snapshot5780 := by
   rw [← run_jump 170 5610, reached5610]
   exact segment5780
 
 def snapshot5950 : State := ⟨5777, 0x14698dd35dfdf77d77d7df75df5f75d7fd7fd75df5f75df7d7dd7ddf7f77fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 5777, 5986, 5991, 5996, 6015, 6018, 6013, 6000, 6021]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment5950 : jump 170 5780 snapshot5780 = snapshot5950 := by rfl
 theorem reached5950 : fastRun 5950 = snapshot5950 := by
   rw [← run_jump 170 5780, reached5780]
   exact segment5950
 
 def snapshot6120 : State := ⟨6150, 0x5d3d97797dd35ff5ff5d77d7ddfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 6047, 6098, 6150, 6152, 6145, 6150, 6153, 6152, 6147]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment6120 : jump 170 5950 snapshot5950 = snapshot6120 := by rfl
 theorem reached6120 : fastRun 6120 = snapshot6120 := by
   rw [← run_jump 170 5950, reached5950]
   exact segment6120
 
 def snapshot6290 : State := ⟨6304, 0x125d77d75df5f75df7dfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 6239, 6304, 6315, 6296, 6295, 6318, 6307, 6304, 6318]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment6290 : jump 170 6120 snapshot6120 = snapshot6290 := by rfl
 theorem reached6290 : fastRun 6290 = snapshot6290 := by
   rw [← run_jump 170 6120, reached6120]
   exact segment6290
 
 def snapshot6460 : State := ⟨6379, 0x15711dd37df5f75f77dfdd75dfdf7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 6379, 6458, 6459, 6496, 6490, 6498, 6482, 6496, 6471]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment6460 : jump 170 6290 snapshot6290 = snapshot6460 := by rfl
 theorem reached6460 : fastRun 6460 = snapshot6460 := by
   rw [← run_jump 170 6290, reached6290]
   exact segment6460
 
 def snapshot6630 : State := ⟨6668, 0x95713dd3ddf7f75d77f7ddf5df5f7dd77d7dd75ff7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 6509, 6638, 6657, 6668, 6680, 6678, 6664, 6656, 6669]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment6630 : jump 170 6460 snapshot6460 = snapshot6630 := by rfl
 theorem reached6630 : fastRun 6630 = snapshot6630 := by
   rw [← run_jump 170 6460, reached6460]
   exact segment6630
 
 def snapshot6800 : State := ⟨6843, 0x9b5d75dfdf77d77d7df75df5f75d7fd7fd75df5f75ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 6673, 6834, 6843, 6836, 6830, 6846, 6839, 6848, 6840]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment6800 : jump 170 6630 snapshot6630 = snapshot6800 := by rfl
 theorem reached6800 : fastRun 6800 = snapshot6800 := by
   rw [← run_jump 170 6630, reached6630]
   exact segment6800
 
 def snapshot6970 : State := ⟨7017, 0x115375df5df5f7dd77d7dd75ff5ff5d77d7dd77df5f75f77dfdd75dfdf77d7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 6787, 7022, 7017, 7028, 7010, 7032, 7035, 7032, 7029]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment6970 : jump 170 6800 snapshot6800 = snapshot6970 := by rfl
 theorem reached6970 : fastRun 6970 = snapshot6970 := by
   rw [← run_jump 170 6800, reached6800]
   exact segment6970
 
 def snapshot7140 : State := ⟨7168, 0x1934d2d93fd759b5f77fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 7097, 7114, 7167, 7148, 7145, 7170, 7168, 7160, 7173]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment7140 : jump 170 6970 snapshot6970 = snapshot7140 := by rfl
 theorem reached7140 : fastRun 7140 = snapshot7140 := by
   rw [← run_jump 170 6970, reached6970]
   exact segment7140
 
 def snapshot7310 : State := ⟨7318, 0x7dd77df5fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 7283, 7318, 7320, 7312, 7320, 7320, 7322, 7320, 7317]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment7310 : jump 170 7140 snapshot7140 = snapshot7310 := by rfl
 theorem reached7310 : fastRun 7310 = snapshot7310 := by
   rw [← run_jump 170 7140, reached7140]
   exact segment7310
 
 def snapshot7480 : State := ⟨7397, 0xc793dd3d9f7f75d77f7ddf5df5f7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 7397, 7474, 7506, 7508, 7515, 7512, 7518, 7512, 7506]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment7480 : jump 170 7310 snapshot7310 = snapshot7480 := by rfl
 theorem reached7480 : fastRun 7480 = snapshot7480 := by
   rw [← run_jump 170 7310, reached7310]
   exact segment7480
 
 def snapshot7650 : State := ⟨7677, 0x3561bdd75dfdf77d77d7df75df5f75d7fd7fd75df7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 7529, 7678, 7671, 7680, 7690, 7698, 7700, 7696, 7677]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment7650 : jump 170 7480 snapshot7480 = snapshot7650 := by rfl
 theorem reached7650 : fastRun 7650 = snapshot7650 := by
   rw [← run_jump 170 7480, reached7480]
   exact segment7650
 
 def snapshot7820 : State := ⟨7875, 0x91533d5f5df5f7dd77d7dd75ff5ff5d77d7dd77df5f75f77dfdfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 7669, 7846, 7851, 7876, 7865, 7878, 7875, 7880, 7857]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment7820 : jump 170 7650 snapshot7650 = snapshot7820 := by rfl
 theorem reached7820 : fastRun 7820 = snapshot7820 := by
   rw [← run_jump 170 7650, reached7650]
   exact segment7820
 
 def snapshot7990 : State := ⟨8048, 0x11135f75df5f75d7fd7fd75df5f75df7d7dd7ddf7f75d77f7ddf5df5ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 7823, 8036, 8040, 8048, 8035, 8040, 8043, 8048, 8028]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment7990 : jump 170 7820 snapshot7820 = snapshot7990 := by rfl
 theorem reached7990 : fastRun 7990 = snapshot7990 := by
   rw [← run_jump 170 7820, reached7820]
   exact segment7990
 
 def snapshot8160 : State := ⟨8153, 0x14d2ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 8153, 8138, 8169, 8156, 8165, 8172, 8169, 8176, 8172]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment8160 : jump 170 7990 snapshot7990 = snapshot8160 := by rfl
 theorem reached8160 : fastRun 8160 = snapshot8160 := by
   rw [← run_jump 170 7990, reached7990]
   exact segment8160
 
 def snapshot8330 : State := ⟨8344, 0x1935d7ddf7f77fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 8297, 8334, 8346, 8344, 8330, 8340, 8344, 8344, 8334]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment8330 : jump 170 8160 snapshot8160 = snapshot8330 := by rfl
 theorem reached8330 : fastRun 8330 = snapshot8330 := by
   rw [← run_jump 170 8160, reached8160]
   exact segment8330
 
 def snapshot8500 : State := ⟨8437, 0x95dd75dfdf77d77d7df75fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 8437, 8518, 8517, 8524, 8525, 8526, 8519, 8528, 8532]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment8500 : jump 170 8330 snapshot8330 = snapshot8500 := by rfl
 theorem reached8500 : fastRun 8500 = snapshot8500 := by
   rw [← run_jump 170 8330, reached8330]
   exact segment8500
 
 def snapshot8670 : State := ⟨8563, 0x915b1d5b5df5f7dd77d7dd75ff5ff5d77d7dd7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 8563, 8686, 8679, 8708, 8705, 8718, 8722, 8720, 8721]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment8670 : jump 170 8500 snapshot8500 = snapshot8670 := by rfl
 theorem reached8670 : fastRun 8670 = snapshot8670 := by
   rw [← run_jump 170 8500, reached8500]
   exact segment8670
 
 def snapshot8840 : State := ⟨8897, 0x2715691d775df5f75d7fd7fd75df5f75df7d7dd7ddf7f75d77f7ddf5fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 8677, 8866, 8859, 8880, 8890, 8904, 8897, 8904, 8910]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment8840 : jump 170 8670 snapshot8670 = snapshot8840 := by rfl
 theorem reached8840 : fastRun 8840 = snapshot8840 := by
   rw [← run_jump 170 8670, reached8670]
   exact segment8840
 
 def snapshot9010 : State := ⟨9057, 0x10693dd75ff5ff5d77d7dd77df5f75f77dfdd75dfdf77d77d7df75df5f75ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 8833, 9058, 9057, 9056, 9070, 9072, 9058, 9056, 9081]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment9010 : jump 170 8840 snapshot8840 = snapshot9010 := by rfl
 theorem reached9010 : fastRun 9010 = snapshot9010 := by
   rw [← run_jump 170 8840, reached8840]
   exact segment9010
 
 def snapshot9180 : State := ⟨9181, 0x3ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 9181, 9174, 9174, 9176, 9180, 9180, 9184, 9184, 9189]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment9180 : jump 170 9010 snapshot9010 = snapshot9180 := by rfl
 theorem reached9180 : fastRun 9180 = snapshot9180 := by
   rw [← run_jump 170 9010, reached9010]
   exact segment9180
 
 def snapshot9350 : State := ⟨9370, 0x1669bdd75dfdf77d77d7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 9293, 9356, 9375, 9356, 9370, 9378, 9373, 9352, 9378]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment9350 : jump 170 9180 snapshot9180 = snapshot9350 := by rfl
 theorem reached9350 : fastRun 9350 = snapshot9350 := by
   rw [← run_jump 170 9180, reached9180]
   exact segment9350
 
 def snapshot9520 : State := ⟨9549, 0x3313ddf5df5f7dd77d7dd75ff5fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 9439, 9536, 9540, 9552, 9550, 9540, 9541, 9552, 9549]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment9520 : jump 170 9350 snapshot9350 = snapshot9520 := by rfl
 theorem reached9520 : fastRun 9520 = snapshot9520 := by
   rw [← run_jump 170 9350, reached9350]
   exact segment9520
 
 def snapshot9690 : State := ⟨9729, 0x2697df75df5f75d7fd7fd75df5f75df7d7dd7dffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 9577, 9718, 9729, 9716, 9730, 9732, 9730, 9728, 9729]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment9690 : jump 170 9520 snapshot9520 = snapshot9690 := by rfl
 theorem reached9690 : fastRun 9690 = snapshot9690 := by
   rw [← run_jump 170 9520, reached9520]
   exact segment9690
 
 def snapshot9860 : State := ⟨9924, 0x114137155d75ff5ff5d77d7dd77df5f75f77dfdd75dfdf77d77d7df75ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 9697, 9886, 9879, 9908, 9890, 9924, 9919, 9928, 9927]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment9860 : jump 170 9690 snapshot9690 = snapshot9860 := by rfl
 theorem reached9860 : fastRun 9860 = snapshot9860 := by
   rw [← run_jump 170 9690, reached9690]
   exact segment9860
 
 def snapshot10030 : State := ⟨9979, 0x14b359f797dd7ddf7f7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 9979, 10022, 10047, 10048, 10055, 10050, 10052, 10048, 10053]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment10030 : jump 170 9860 snapshot9860 = snapshot10030 := by rfl
 theorem reached10030 : fastRun 10030 = snapshot10030 := by
   rw [← run_jump 170 9860, reached9860]
   exact segment10030
 
 def snapshot10100 : State := ⟨10101, 0x3ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe, [0, 10101, 10094, 10095, 10096, 10100, 10098, 10101, 10104, 10107]⟩
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 50000 in
 def segment10100 : jump 70 10030 snapshot10030 = snapshot10100 := by rfl
 theorem reached10100 : fastRun 10100 = snapshot10100 := by
   rw [← run_jump 70 10030, reached10030]

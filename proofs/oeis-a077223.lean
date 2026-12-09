@@ -1,4 +1,8 @@
 import OMAStatements.S_oeis_a077223
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 30000 in
+section
 
 /-!
 # A077223: infinitely many greedy squarefree eight-term streaks
@@ -238,7 +242,6 @@ lemma seven_squarefree (k : ℕ) (hk : GoodCenter k) :
     omega
   rwa [he] at h
 
-set_option maxRecDepth 4000 in
 /-- Verified implication from the arithmetic-center and synchronization
     subproblems to the exact infinite-streak conjecture. -/
 theorem reduced_main (h1 : H1) (h2 : H2) : Goal := by
@@ -502,7 +505,6 @@ lemma E_dist {k n : ℕ} (hn : n ≤ k) : k-n < 20*E k n := by
   dsimp [E]
   omega
 
-set_option maxHeartbeats 1000000 in
 theorem far_envelope (k : ℕ) (hk : GoodCenter k) : ∀ n ≤ k, EnvelopeAt k n := by
   intro n
   induction n using Nat.strong_induction_on with
@@ -603,7 +605,6 @@ def ValidAt (U L : ℕ→ℕ) (n : ℕ) : Prop :=
         z = x+m ∧ z%2 = 1 ∧ ¬Squarefree z) →
       xs.length ≤ (n-m)/2)
 
-set_option maxHeartbeats 1000000 in
 theorem valid_step (U L : ℕ→ℕ) (n : ℕ) (hn : 2 ≤ n)
     (hprev : ∀ j < n, BoundAt U L j) (hvalid : ValidAt U L n) :
     BoundAt U L n := by
@@ -758,8 +759,6 @@ def traceGood (j : ℕ) : Prop :=
       m.val ∈ trace.take (j+1) ∨
       ((-1276 : ℤ)+(x:ℤ)+(m.val:ℤ)).natAbs.minSqFac ≠ none)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 lemma trace_good : ∀ j : Fin 11, traceGood j.val := by
   unfold traceGood
   decide +kernel
@@ -809,8 +808,6 @@ lemma shift_sf (k x y : ℕ) (hk : GoodCenter k)
   rw [he] at hh
   exact hh.trans Nat.squarefree_iff_minSqFac
 
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 3000000 in
 theorem trace_sound (k : ℕ) (hk : GoodCenter k)
     (hclean : ∀ m, m ∈ terms (k-639) ↔ 1 ≤ m ∧ m ≤ k-638)
     (hlast : (terms (k-639)).getLast! = k-638) :
@@ -936,7 +933,6 @@ end A077223
 
 namespace A077223
 
-set_option maxHeartbeats 1000000 in
 /-- Discrete centered maximal inequality at threshold 1/20000.
 Greedily remove the largest witness interval and the centers within
 twice its radius. No measure theory or asymptotic assumption. -/
@@ -1442,8 +1438,6 @@ end A077223
 
 namespace A077223
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 3000000 in
 /-- The sieve selection theorem. A periodic collection of middle-prime
 bad residues is avoided on a progression, simultaneously with all far
 square divisors in the needed windows. -/
@@ -1605,8 +1599,6 @@ def AlignedSparse (k : ℕ) : Prop :=
     (∀ x ∈ X, 1 ≤ x ∧ 2*k-r ≤ x ∧ x ≤ 2*k+r ∧ LargePrimeBad x) →
     10000*X.card ≤ r)
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 3000000 in
 theorem aligned_sparse_exists (N0 : ℕ) : ∃ k > N0, AlignedSparse k := by
   classical
   let P : ℕ := 100000000
@@ -1867,7 +1859,6 @@ lemma reciprocal_telescoping (j : ℕ) (hj : 1 ≤ j) :
   field_simp
   nlinarith
 
-set_option maxHeartbeats 1000000 in
 lemma prime_reciprocal_sum (S : Finset ℕ)
     (hS : ∀ p ∈ S, Nat.Prime p ∧ 3 ≤ p) :
     (∑ p ∈ S, (1:ℚ)/(p:ℚ)^2) ≤ (21:ℚ)/100 := by
@@ -1976,7 +1967,6 @@ lemma prime_radius_bound (e p : ℕ) (he : 20000 ≤ e) (hp : p*p ≤ 45*e) :
   have he2 := Nat.mul_le_mul_left e he
   nlinarith only [hs,he2,hp]
 
-set_option maxHeartbeats 2000000 in
 /-- Union bound using the reciprocal-square estimate and spacing lemma. -/
 lemma small_union_bound (a b M : ℕ) (X : Finset ℕ)
     (hX : ∀ x ∈ X, a ≤ x ∧ x ≤ b ∧ x%2 = 1 ∧
@@ -2047,8 +2037,6 @@ lemma small_union_bound (a b M : ℕ) (X : Finset ℕ)
   have hmulp := mul_le_mul_of_nonneg_left hprime (show (0:ℚ) ≤ ((b-a:ℕ):ℚ)/2 by linarith)
   linarith
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 3000000 in
 theorem aligned_good (k : ℕ) (hk : AlignedSparse k) : GoodCenter k := by
   classical
   refine ⟨hk.1,fun s hs habs=>aligned_pattern k hk s hs habs,?_⟩
@@ -2240,8 +2228,6 @@ end A077223
 
 namespace A077223
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 3000000 in
 /-- Analytic contraction on the large local window. The U and L bounds may
 be smaller than locU and locL in the preceding history. -/
 theorem local_coarse_valid (k n : ℕ) (hk : GoodCenter k)
@@ -2340,8 +2326,6 @@ instance (i : ℕ) : Decidable (badOdd i) := inferInstanceAs (Decidable (_ ∧ _
 def preCheck (i : ℕ) : Prop :=
   fPref (i+1) = fPref i+(if badOdd i then 1 else 0)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 lemma pre_test : ∀ i : Fin 20, preCheck i.val := by
   unfold preCheck
   decide +kernel
@@ -2385,8 +2369,6 @@ def allCheck (i : ℕ) : Prop :=
 instance (i : ℕ) : Decidable (preCheck i) := by unfold preCheck; infer_instance
 instance (i : ℕ) : Decidable (allCheck i) := by unfold allCheck; infer_instance
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma block_test : ∀ j : Fin 25, allCheck (1975+j.val) := by
   decide +kernel
 
@@ -2538,7 +2520,6 @@ lemma cert_earlier (k n : ℕ) (hk : 2000000 ≤ k) (hn : n < k-2000) :
   · rw [if_neg h,if_neg h]
     exact ⟨le_rfl,le_rfl⟩
 
-set_option maxRecDepth 6000 in
 lemma cert_at_offset (k n d : ℕ) (hk : 2000000 ≤ k) (hnd : n+d = k)
     (hd : 638 ≤ d) (hD : d ≤ 4002) :
     certU k n = fU d ∧ certL k n = fL d := by
@@ -2577,8 +2558,6 @@ lemma fine_lag_arith (k j m x e w u1 l2 A B : ℕ)
     x+m < 2*k ∧ A+w ≤ 2*k-(x+m) ∧ 2*k-(x+m) ≤ B+w := by
   omega
 
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
 theorem fine_valid (hcheck : ∀ i : ℕ, i ≤ 7000 → allCheck i)
     (k n : ℕ) (hk : GoodCenter k) (hnlo : k-2000 ≤ n) (hnhi : n ≤ k-638) :
     ValidAt (certU k) (certL k) n := by
@@ -2672,8 +2651,6 @@ end A077223
 
 namespace A077223
 
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
 theorem all_bounds (hcheck : ∀ i:ℕ, i ≤ 7000 → allCheck i)
     (k : ℕ) (hk : GoodCenter k) :
     ∀ n ≤ k-638, BoundAt (certU k) (certL k) n := by
@@ -2705,8 +2682,6 @@ theorem all_bounds (hcheck : ∀ i:ℕ, i ≤ 7000 → allCheck i)
 
 lemma fU_reset : fU 638 = 0 := by decide +kernel
 
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
 theorem reset_from_checked (hcheck : ∀ i:ℕ, i ≤ 7000 → allCheck i)
     (k : ℕ) (hk : GoodCenter k) :
     (∀ m, m ∈ terms (k-639) ↔ 1 ≤ m ∧ m ≤ k-638) ∧
@@ -2739,7 +2714,6 @@ theorem reset_from_checked (hcheck : ∀ i:ℕ, i ≤ 7000 → allCheck i)
   rw [hnK] at hclean
   exact hclean
 
-set_option maxRecDepth 8000 in
 /-- Full target conditional solely on the finite table checker. The
 arithmetic existence theorem is already unconditionally verified. -/
 theorem solution_from_checked (hcheck : ∀ i:ℕ, i ≤ 7000 → allCheck i) : Goal := by
@@ -2792,1695 +2766,1131 @@ end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_0 : ∀ j : Fin 25, allCheck (0+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_1 : ∀ j : Fin 25, allCheck (25+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_2 : ∀ j : Fin 25, allCheck (50+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_3 : ∀ j : Fin 25, allCheck (75+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_4 : ∀ j : Fin 25, allCheck (100+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_5 : ∀ j : Fin 25, allCheck (125+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_6 : ∀ j : Fin 25, allCheck (150+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_7 : ∀ j : Fin 25, allCheck (175+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_8 : ∀ j : Fin 25, allCheck (200+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_9 : ∀ j : Fin 25, allCheck (225+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_10 : ∀ j : Fin 25, allCheck (250+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_11 : ∀ j : Fin 25, allCheck (275+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_12 : ∀ j : Fin 25, allCheck (300+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_13 : ∀ j : Fin 25, allCheck (325+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_14 : ∀ j : Fin 25, allCheck (350+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_15 : ∀ j : Fin 25, allCheck (375+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_16 : ∀ j : Fin 25, allCheck (400+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_17 : ∀ j : Fin 25, allCheck (425+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_18 : ∀ j : Fin 25, allCheck (450+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_19 : ∀ j : Fin 25, allCheck (475+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_20 : ∀ j : Fin 25, allCheck (500+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_21 : ∀ j : Fin 25, allCheck (525+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_22 : ∀ j : Fin 25, allCheck (550+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_23 : ∀ j : Fin 25, allCheck (575+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_24 : ∀ j : Fin 25, allCheck (600+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_25 : ∀ j : Fin 25, allCheck (625+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_26 : ∀ j : Fin 25, allCheck (650+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_27 : ∀ j : Fin 25, allCheck (675+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_28 : ∀ j : Fin 25, allCheck (700+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_29 : ∀ j : Fin 25, allCheck (725+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_30 : ∀ j : Fin 25, allCheck (750+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_31 : ∀ j : Fin 25, allCheck (775+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_32 : ∀ j : Fin 25, allCheck (800+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_33 : ∀ j : Fin 25, allCheck (825+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_34 : ∀ j : Fin 25, allCheck (850+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_35 : ∀ j : Fin 25, allCheck (875+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_36 : ∀ j : Fin 25, allCheck (900+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_37 : ∀ j : Fin 25, allCheck (925+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_38 : ∀ j : Fin 25, allCheck (950+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_39 : ∀ j : Fin 25, allCheck (975+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_40 : ∀ j : Fin 25, allCheck (1000+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_41 : ∀ j : Fin 25, allCheck (1025+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_42 : ∀ j : Fin 25, allCheck (1050+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_43 : ∀ j : Fin 25, allCheck (1075+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_44 : ∀ j : Fin 25, allCheck (1100+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_45 : ∀ j : Fin 25, allCheck (1125+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_46 : ∀ j : Fin 25, allCheck (1150+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_47 : ∀ j : Fin 25, allCheck (1175+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_48 : ∀ j : Fin 25, allCheck (1200+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_49 : ∀ j : Fin 25, allCheck (1225+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_50 : ∀ j : Fin 25, allCheck (1250+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_51 : ∀ j : Fin 25, allCheck (1275+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_52 : ∀ j : Fin 25, allCheck (1300+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_53 : ∀ j : Fin 25, allCheck (1325+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_54 : ∀ j : Fin 25, allCheck (1350+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_55 : ∀ j : Fin 25, allCheck (1375+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_56 : ∀ j : Fin 25, allCheck (1400+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_57 : ∀ j : Fin 25, allCheck (1425+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_58 : ∀ j : Fin 25, allCheck (1450+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_59 : ∀ j : Fin 25, allCheck (1475+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_60 : ∀ j : Fin 25, allCheck (1500+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_61 : ∀ j : Fin 25, allCheck (1525+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_62 : ∀ j : Fin 25, allCheck (1550+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_63 : ∀ j : Fin 25, allCheck (1575+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_64 : ∀ j : Fin 25, allCheck (1600+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_65 : ∀ j : Fin 25, allCheck (1625+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_66 : ∀ j : Fin 25, allCheck (1650+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_67 : ∀ j : Fin 25, allCheck (1675+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_68 : ∀ j : Fin 25, allCheck (1700+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_69 : ∀ j : Fin 25, allCheck (1725+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_70 : ∀ j : Fin 25, allCheck (1750+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_71 : ∀ j : Fin 25, allCheck (1775+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_72 : ∀ j : Fin 25, allCheck (1800+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_73 : ∀ j : Fin 25, allCheck (1825+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_74 : ∀ j : Fin 25, allCheck (1850+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_75 : ∀ j : Fin 25, allCheck (1875+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_76 : ∀ j : Fin 25, allCheck (1900+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_77 : ∀ j : Fin 25, allCheck (1925+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_78 : ∀ j : Fin 25, allCheck (1950+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_79 : ∀ j : Fin 25, allCheck (1975+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_80 : ∀ j : Fin 25, allCheck (2000+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_81 : ∀ j : Fin 25, allCheck (2025+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_82 : ∀ j : Fin 25, allCheck (2050+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_83 : ∀ j : Fin 25, allCheck (2075+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_84 : ∀ j : Fin 25, allCheck (2100+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_85 : ∀ j : Fin 25, allCheck (2125+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_86 : ∀ j : Fin 25, allCheck (2150+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_87 : ∀ j : Fin 25, allCheck (2175+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_88 : ∀ j : Fin 25, allCheck (2200+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_89 : ∀ j : Fin 25, allCheck (2225+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_90 : ∀ j : Fin 25, allCheck (2250+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_91 : ∀ j : Fin 25, allCheck (2275+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_92 : ∀ j : Fin 25, allCheck (2300+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_93 : ∀ j : Fin 25, allCheck (2325+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_94 : ∀ j : Fin 25, allCheck (2350+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_95 : ∀ j : Fin 25, allCheck (2375+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_96 : ∀ j : Fin 25, allCheck (2400+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_97 : ∀ j : Fin 25, allCheck (2425+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_98 : ∀ j : Fin 25, allCheck (2450+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_99 : ∀ j : Fin 25, allCheck (2475+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_100 : ∀ j : Fin 25, allCheck (2500+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_101 : ∀ j : Fin 25, allCheck (2525+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_102 : ∀ j : Fin 25, allCheck (2550+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_103 : ∀ j : Fin 25, allCheck (2575+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_104 : ∀ j : Fin 25, allCheck (2600+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_105 : ∀ j : Fin 25, allCheck (2625+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_106 : ∀ j : Fin 25, allCheck (2650+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_107 : ∀ j : Fin 25, allCheck (2675+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_108 : ∀ j : Fin 25, allCheck (2700+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_109 : ∀ j : Fin 25, allCheck (2725+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_110 : ∀ j : Fin 25, allCheck (2750+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_111 : ∀ j : Fin 25, allCheck (2775+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_112 : ∀ j : Fin 25, allCheck (2800+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_113 : ∀ j : Fin 25, allCheck (2825+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_114 : ∀ j : Fin 25, allCheck (2850+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_115 : ∀ j : Fin 25, allCheck (2875+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_116 : ∀ j : Fin 25, allCheck (2900+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_117 : ∀ j : Fin 25, allCheck (2925+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_118 : ∀ j : Fin 25, allCheck (2950+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_119 : ∀ j : Fin 25, allCheck (2975+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_120 : ∀ j : Fin 25, allCheck (3000+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_121 : ∀ j : Fin 25, allCheck (3025+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_122 : ∀ j : Fin 25, allCheck (3050+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_123 : ∀ j : Fin 25, allCheck (3075+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_124 : ∀ j : Fin 25, allCheck (3100+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_125 : ∀ j : Fin 25, allCheck (3125+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_126 : ∀ j : Fin 25, allCheck (3150+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_127 : ∀ j : Fin 25, allCheck (3175+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_128 : ∀ j : Fin 25, allCheck (3200+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_129 : ∀ j : Fin 25, allCheck (3225+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_130 : ∀ j : Fin 25, allCheck (3250+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_131 : ∀ j : Fin 25, allCheck (3275+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_132 : ∀ j : Fin 25, allCheck (3300+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_133 : ∀ j : Fin 25, allCheck (3325+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_134 : ∀ j : Fin 25, allCheck (3350+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_135 : ∀ j : Fin 25, allCheck (3375+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_136 : ∀ j : Fin 25, allCheck (3400+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_137 : ∀ j : Fin 25, allCheck (3425+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_138 : ∀ j : Fin 25, allCheck (3450+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_139 : ∀ j : Fin 25, allCheck (3475+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_140 : ∀ j : Fin 25, allCheck (3500+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_141 : ∀ j : Fin 25, allCheck (3525+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_142 : ∀ j : Fin 25, allCheck (3550+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_143 : ∀ j : Fin 25, allCheck (3575+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_144 : ∀ j : Fin 25, allCheck (3600+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_145 : ∀ j : Fin 25, allCheck (3625+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_146 : ∀ j : Fin 25, allCheck (3650+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_147 : ∀ j : Fin 25, allCheck (3675+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_148 : ∀ j : Fin 25, allCheck (3700+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_149 : ∀ j : Fin 25, allCheck (3725+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_150 : ∀ j : Fin 25, allCheck (3750+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_151 : ∀ j : Fin 25, allCheck (3775+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_152 : ∀ j : Fin 25, allCheck (3800+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_153 : ∀ j : Fin 25, allCheck (3825+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_154 : ∀ j : Fin 25, allCheck (3850+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_155 : ∀ j : Fin 25, allCheck (3875+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_156 : ∀ j : Fin 25, allCheck (3900+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_157 : ∀ j : Fin 25, allCheck (3925+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_158 : ∀ j : Fin 25, allCheck (3950+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_159 : ∀ j : Fin 25, allCheck (3975+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_160 : ∀ j : Fin 25, allCheck (4000+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_161 : ∀ j : Fin 25, allCheck (4025+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_162 : ∀ j : Fin 25, allCheck (4050+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_163 : ∀ j : Fin 25, allCheck (4075+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_164 : ∀ j : Fin 25, allCheck (4100+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_165 : ∀ j : Fin 25, allCheck (4125+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_166 : ∀ j : Fin 25, allCheck (4150+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_167 : ∀ j : Fin 25, allCheck (4175+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_168 : ∀ j : Fin 25, allCheck (4200+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_169 : ∀ j : Fin 25, allCheck (4225+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_170 : ∀ j : Fin 25, allCheck (4250+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_171 : ∀ j : Fin 25, allCheck (4275+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_172 : ∀ j : Fin 25, allCheck (4300+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_173 : ∀ j : Fin 25, allCheck (4325+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_174 : ∀ j : Fin 25, allCheck (4350+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_175 : ∀ j : Fin 25, allCheck (4375+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_176 : ∀ j : Fin 25, allCheck (4400+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_177 : ∀ j : Fin 25, allCheck (4425+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_178 : ∀ j : Fin 25, allCheck (4450+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_179 : ∀ j : Fin 25, allCheck (4475+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_180 : ∀ j : Fin 25, allCheck (4500+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_181 : ∀ j : Fin 25, allCheck (4525+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_182 : ∀ j : Fin 25, allCheck (4550+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_183 : ∀ j : Fin 25, allCheck (4575+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_184 : ∀ j : Fin 25, allCheck (4600+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_185 : ∀ j : Fin 25, allCheck (4625+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_186 : ∀ j : Fin 25, allCheck (4650+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_187 : ∀ j : Fin 25, allCheck (4675+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_188 : ∀ j : Fin 25, allCheck (4700+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_189 : ∀ j : Fin 25, allCheck (4725+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_190 : ∀ j : Fin 25, allCheck (4750+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_191 : ∀ j : Fin 25, allCheck (4775+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_192 : ∀ j : Fin 25, allCheck (4800+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_193 : ∀ j : Fin 25, allCheck (4825+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_194 : ∀ j : Fin 25, allCheck (4850+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_195 : ∀ j : Fin 25, allCheck (4875+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_196 : ∀ j : Fin 25, allCheck (4900+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_197 : ∀ j : Fin 25, allCheck (4925+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_198 : ∀ j : Fin 25, allCheck (4950+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_199 : ∀ j : Fin 25, allCheck (4975+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_200 : ∀ j : Fin 25, allCheck (5000+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_201 : ∀ j : Fin 25, allCheck (5025+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_202 : ∀ j : Fin 25, allCheck (5050+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_203 : ∀ j : Fin 25, allCheck (5075+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_204 : ∀ j : Fin 25, allCheck (5100+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_205 : ∀ j : Fin 25, allCheck (5125+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_206 : ∀ j : Fin 25, allCheck (5150+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_207 : ∀ j : Fin 25, allCheck (5175+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_208 : ∀ j : Fin 25, allCheck (5200+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_209 : ∀ j : Fin 25, allCheck (5225+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_210 : ∀ j : Fin 25, allCheck (5250+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_211 : ∀ j : Fin 25, allCheck (5275+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_212 : ∀ j : Fin 25, allCheck (5300+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_213 : ∀ j : Fin 25, allCheck (5325+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_214 : ∀ j : Fin 25, allCheck (5350+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_215 : ∀ j : Fin 25, allCheck (5375+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_216 : ∀ j : Fin 25, allCheck (5400+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_217 : ∀ j : Fin 25, allCheck (5425+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_218 : ∀ j : Fin 25, allCheck (5450+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_219 : ∀ j : Fin 25, allCheck (5475+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_220 : ∀ j : Fin 25, allCheck (5500+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_221 : ∀ j : Fin 25, allCheck (5525+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_222 : ∀ j : Fin 25, allCheck (5550+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_223 : ∀ j : Fin 25, allCheck (5575+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_224 : ∀ j : Fin 25, allCheck (5600+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_225 : ∀ j : Fin 25, allCheck (5625+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_226 : ∀ j : Fin 25, allCheck (5650+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_227 : ∀ j : Fin 25, allCheck (5675+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_228 : ∀ j : Fin 25, allCheck (5700+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_229 : ∀ j : Fin 25, allCheck (5725+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_230 : ∀ j : Fin 25, allCheck (5750+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_231 : ∀ j : Fin 25, allCheck (5775+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_232 : ∀ j : Fin 25, allCheck (5800+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_233 : ∀ j : Fin 25, allCheck (5825+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_234 : ∀ j : Fin 25, allCheck (5850+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_235 : ∀ j : Fin 25, allCheck (5875+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_236 : ∀ j : Fin 25, allCheck (5900+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_237 : ∀ j : Fin 25, allCheck (5925+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_238 : ∀ j : Fin 25, allCheck (5950+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_239 : ∀ j : Fin 25, allCheck (5975+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_240 : ∀ j : Fin 25, allCheck (6000+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_241 : ∀ j : Fin 25, allCheck (6025+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_242 : ∀ j : Fin 25, allCheck (6050+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_243 : ∀ j : Fin 25, allCheck (6075+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_244 : ∀ j : Fin 25, allCheck (6100+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_245 : ∀ j : Fin 25, allCheck (6125+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_246 : ∀ j : Fin 25, allCheck (6150+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_247 : ∀ j : Fin 25, allCheck (6175+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_248 : ∀ j : Fin 25, allCheck (6200+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_249 : ∀ j : Fin 25, allCheck (6225+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_250 : ∀ j : Fin 25, allCheck (6250+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_251 : ∀ j : Fin 25, allCheck (6275+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_252 : ∀ j : Fin 25, allCheck (6300+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_253 : ∀ j : Fin 25, allCheck (6325+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_254 : ∀ j : Fin 25, allCheck (6350+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_255 : ∀ j : Fin 25, allCheck (6375+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_256 : ∀ j : Fin 25, allCheck (6400+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_257 : ∀ j : Fin 25, allCheck (6425+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_258 : ∀ j : Fin 25, allCheck (6450+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_259 : ∀ j : Fin 25, allCheck (6475+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_260 : ∀ j : Fin 25, allCheck (6500+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_261 : ∀ j : Fin 25, allCheck (6525+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_262 : ∀ j : Fin 25, allCheck (6550+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_263 : ∀ j : Fin 25, allCheck (6575+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_264 : ∀ j : Fin 25, allCheck (6600+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_265 : ∀ j : Fin 25, allCheck (6625+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_266 : ∀ j : Fin 25, allCheck (6650+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_267 : ∀ j : Fin 25, allCheck (6675+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_268 : ∀ j : Fin 25, allCheck (6700+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_269 : ∀ j : Fin 25, allCheck (6725+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_270 : ∀ j : Fin 25, allCheck (6750+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_271 : ∀ j : Fin 25, allCheck (6775+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_272 : ∀ j : Fin 25, allCheck (6800+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_273 : ∀ j : Fin 25, allCheck (6825+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_274 : ∀ j : Fin 25, allCheck (6850+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_275 : ∀ j : Fin 25, allCheck (6875+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_276 : ∀ j : Fin 25, allCheck (6900+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_277 : ∀ j : Fin 25, allCheck (6925+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_278 : ∀ j : Fin 25, allCheck (6950+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_279 : ∀ j : Fin 25, allCheck (6975+j.val) := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 lemma cert_block_280 : ∀ j : Fin 25, allCheck (7000+j.val) := by
   decide +kernel
 end A077223
 
 namespace A077223
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 lemma all_checked (i : ℕ) (hi : i ≤ 7000) : allCheck i := by
   have h : ∀ b ≤ 280, ∀ j:Fin 25, allCheck (25*b+j.val) := by
     intro b hb j
