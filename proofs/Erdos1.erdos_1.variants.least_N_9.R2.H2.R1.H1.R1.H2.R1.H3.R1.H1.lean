@@ -3,6 +3,10 @@
 -- rejection tree are regenerated for maximum 153.
 import OMAReductions.R_Erdos1_erdos_1_variants_least_N_9_R2_H2_R1_H1_R1_H2_R1_H3_R1
 import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 100000 in
+section
 
 namespace OMA.Erdos1Max153St152T150_151
 
@@ -615,52 +619,6 @@ private def search : ℕ → ℕ → ℕ → Bool
     if k == 0 then opts != 0 else if k == 2 then tail3 hi d opts else
       pick (fun a => search k a (extend d a)) hi opts
 
-private abbrev Z (k a d : ℕ) := search k a (extend d a) = false
-
-private abbrev P (k a d : ℕ) := PLift (Z k a d)
-
-private def All (k d : ℕ) : List ℕ → Type
-  | [] => PUnit
-  | [a] => P k a d
-  | a :: l => P k a d × All k d l
-
-private theorem all_mem {k d : ℕ} : ∀ {L : List ℕ}, All k d L → ∀ a ∈ L, Z k a d
-  | [], _, _, m => nomatch m
-  | [b], h, a, m => by rw [List.mem_singleton.mp m]; exact PLift.down h
-  | b :: c :: l, h, a, m => by
-    rcases List.mem_cons.mp m with rfl | m
-    · exact PLift.down (Prod.fst h)
-    · exact all_mem (Prod.snd h) a m
-
-private theorem pick_mono {p q : ℕ → Bool} (h : ∀ a, p a → q a) :
-    ∀ n b, pick p n b → pick q n b
-  | 0, _, hb => hb
-  | n+1, b, hb => by
-    unfold pick at hb ⊢
-    split at hb
-    · exact absurd hb (by decide)
-    · rw [if_neg ‹_›]
-      simp only [Bool.or_eq_true] at hb ⊢
-      exact hb.imp (h _) (pick_mono h n _)
-
-private theorem node {k hi d : ℕ} (L : List ℕ)
-    (h' : All (k+3) d L := by repeat' first | exact ⟨by decide +kernel⟩ | refine ⟨?_, ?_⟩)
-    (hL : pick (fun a => !L.contains a) hi (choices (boundM (k+4)) hi d) = false := by decide +kernel) :
-    search (k+4) hi d = false := by
-  have h := all_mem h'
-  have e : search (k+4) hi d =
-      pick (fun a => search (k+3) a (extend d a)) hi (choices (boundM (k+4)) hi d) := rfl
-  rw [e]
-  by_contra hc
-  rw [Bool.not_eq_false] at hc
-  have := pick_mono (q := fun a => !L.contains a) (fun a ha => ?_) hi _ hc
-  · rw [hL] at this; exact absurd this (by decide)
-  · cases hm : L.contains a
-    · rfl
-    · have := h a (by simpa using hm)
-      rw [this] at ha
-      exact absurd ha (by decide)
-
 private def MaskSound (P : Finset ℕ) (d : ℕ) : Prop :=
   ∀ n, d.testBit n = true →
     ∃ S ⊆ P, ∃ T ⊆ P, n + T.sum id = 1450 + S.sum id
@@ -781,11 +739,121 @@ private theorem start_sound : MaskSound (insert 152 (insert 153 ∅)) start := b
     exact ⟨∅,Subset.rfl,∅,Subset.rfl,by simp [hn]⟩
   exact extend_sound (extend_sound h (notMem_empty _)) (by decide)
 
-set_option maxHeartbeats 0 in
-private def r694 : P 6 150 start := ⟨node [124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148] ⟨⟨by decide +kernel⟩, ⟨by decide +kernel⟩, ⟨node [106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122]⟩, ⟨node [106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123]⟩, ⟨node [106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124]⟩, ⟨node [106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125]⟩, ⟨node [106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126]⟩, ⟨node [106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127]⟩, ⟨node [106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128]⟩, ⟨node [106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129]⟩, ⟨node [106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130]⟩, ⟨node [106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131]⟩, ⟨node [106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132]⟩, ⟨node [106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133]⟩, ⟨node [106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134]⟩, ⟨node [106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135]⟩, ⟨node [106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136]⟩, ⟨node [106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137]⟩, ⟨node [106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138]⟩, ⟨node [106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139]⟩, ⟨node [106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140]⟩, ⟨node [106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141]⟩, ⟨node [106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142]⟩, ⟨node [106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143]⟩, ⟨node [106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144]⟩⟩⟩
+private def d1 : ℕ := (extend start 150)
 
-set_option maxHeartbeats 0 in
-private def r1489 : P 6 151 start := ⟨node [124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149] ⟨⟨node [106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121]⟩, ⟨node [106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122]⟩, ⟨node [106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123]⟩, ⟨node [106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124]⟩, ⟨node [106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125]⟩, ⟨node [106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126]⟩, ⟨node [106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127]⟩, ⟨node [106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128]⟩, ⟨node [106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129]⟩, ⟨node [106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130]⟩, ⟨node [106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131]⟩, ⟨node [106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132]⟩, ⟨node [106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133]⟩, ⟨node [106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134]⟩, ⟨node [106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135]⟩, ⟨node [106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136]⟩, ⟨node [106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137]⟩, ⟨node [106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138]⟩, ⟨node [106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139]⟩, ⟨node [106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140]⟩, ⟨node [106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141]⟩, ⟨node [106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142]⟩, ⟨node [106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143]⟩, ⟨node [106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144]⟩, ⟨node [106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145]⟩, ⟨node [106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146]⟩⟩⟩
+private def r2 : PLift (search 5 124 (extend d1 124) = false) := ⟨by decide +kernel⟩
+
+private def r3 : PLift (search 5 125 (extend d1 125) = false) := ⟨by decide +kernel⟩
+
+private def r22 : PLift (search 5 126 (extend d1 126) = false) := ⟨by decide +kernel⟩
+
+private def r42 : PLift (search 5 127 (extend d1 127) = false) := ⟨by decide +kernel⟩
+
+private def r63 : PLift (search 5 128 (extend d1 128) = false) := ⟨by decide +kernel⟩
+
+private def r85 : PLift (search 5 129 (extend d1 129) = false) := ⟨by decide +kernel⟩
+
+private def r108 : PLift (search 5 130 (extend d1 130) = false) := ⟨by decide +kernel⟩
+
+private def r132 : PLift (search 5 131 (extend d1 131) = false) := ⟨by decide +kernel⟩
+
+private def r157 : PLift (search 5 132 (extend d1 132) = false) := ⟨by decide +kernel⟩
+
+private def r183 : PLift (search 5 133 (extend d1 133) = false) := ⟨by decide +kernel⟩
+
+private def r210 : PLift (search 5 134 (extend d1 134) = false) := ⟨by decide +kernel⟩
+
+private def r238 : PLift (search 5 135 (extend d1 135) = false) := ⟨by decide +kernel⟩
+
+private def r267 : PLift (search 5 136 (extend d1 136) = false) := ⟨by decide +kernel⟩
+
+private def r297 : PLift (search 5 137 (extend d1 137) = false) := ⟨by decide +kernel⟩
+
+private def r328 : PLift (search 5 138 (extend d1 138) = false) := ⟨by decide +kernel⟩
+
+private def r360 : PLift (search 5 139 (extend d1 139) = false) := ⟨by decide +kernel⟩
+
+private def r393 : PLift (search 5 140 (extend d1 140) = false) := ⟨by decide +kernel⟩
+
+private def r427 : PLift (search 5 141 (extend d1 141) = false) := ⟨by decide +kernel⟩
+
+private def r462 : PLift (search 5 142 (extend d1 142) = false) := ⟨by decide +kernel⟩
+
+private def r498 : PLift (search 5 143 (extend d1 143) = false) := ⟨by decide +kernel⟩
+
+private def r535 : PLift (search 5 144 (extend d1 144) = false) := ⟨by decide +kernel⟩
+
+private def r573 : PLift (search 5 145 (extend d1 145) = false) := ⟨by decide +kernel⟩
+
+private def r612 : PLift (search 5 146 (extend d1 146) = false) := ⟨by decide +kernel⟩
+
+private def r652 : PLift (search 5 147 (extend d1 147) = false) := ⟨by decide +kernel⟩
+
+private def r693 : PLift (search 5 148 (extend d1 148) = false) := ⟨by decide +kernel⟩
+
+private def r694 : PLift (search 6 150 (extend start 150) = false) := ⟨by
+  change (search 5 124 (extend d1 124) || (search 5 125 (extend d1 125) || (search 5 126 (extend d1 126) || (search 5 127 (extend d1 127) || (search 5 128 (extend d1 128) || (search 5 129 (extend d1 129) || (search 5 130 (extend d1 130) || (search 5 131 (extend d1 131) || (search 5 132 (extend d1 132) || (search 5 133 (extend d1 133) || (search 5 134 (extend d1 134) || (search 5 135 (extend d1 135) || (search 5 136 (extend d1 136) || (search 5 137 (extend d1 137) || (search 5 138 (extend d1 138) || (search 5 139 (extend d1 139) || (search 5 140 (extend d1 140) || (search 5 141 (extend d1 141) || (search 5 142 (extend d1 142) || (search 5 143 (extend d1 143) || (search 5 144 (extend d1 144) || (search 5 145 (extend d1 145) || (search 5 146 (extend d1 146) || (search 5 147 (extend d1 147) || (search 5 148 (extend d1 148) || (false)))))))))))))))))))))))))) = false
+  rw [r2.down, r3.down, r22.down, r42.down, r63.down, r85.down, r108.down, r132.down, r157.down, r183.down, r210.down, r238.down, r267.down, r297.down, r328.down, r360.down, r393.down, r427.down, r462.down, r498.down, r535.down, r573.down, r612.down, r652.down, r693.down]
+  rfl⟩
+
+private def d695 : ℕ := (extend start 151)
+
+private def r713 : PLift (search 5 124 (extend d695 124) = false) := ⟨by decide +kernel⟩
+
+private def r732 : PLift (search 5 125 (extend d695 125) = false) := ⟨by decide +kernel⟩
+
+private def r752 : PLift (search 5 126 (extend d695 126) = false) := ⟨by decide +kernel⟩
+
+private def r773 : PLift (search 5 127 (extend d695 127) = false) := ⟨by decide +kernel⟩
+
+private def r795 : PLift (search 5 128 (extend d695 128) = false) := ⟨by decide +kernel⟩
+
+private def r818 : PLift (search 5 129 (extend d695 129) = false) := ⟨by decide +kernel⟩
+
+private def r842 : PLift (search 5 130 (extend d695 130) = false) := ⟨by decide +kernel⟩
+
+private def r867 : PLift (search 5 131 (extend d695 131) = false) := ⟨by decide +kernel⟩
+
+private def r893 : PLift (search 5 132 (extend d695 132) = false) := ⟨by decide +kernel⟩
+
+private def r920 : PLift (search 5 133 (extend d695 133) = false) := ⟨by decide +kernel⟩
+
+private def r948 : PLift (search 5 134 (extend d695 134) = false) := ⟨by decide +kernel⟩
+
+private def r977 : PLift (search 5 135 (extend d695 135) = false) := ⟨by decide +kernel⟩
+
+private def r1007 : PLift (search 5 136 (extend d695 136) = false) := ⟨by decide +kernel⟩
+
+private def r1038 : PLift (search 5 137 (extend d695 137) = false) := ⟨by decide +kernel⟩
+
+private def r1070 : PLift (search 5 138 (extend d695 138) = false) := ⟨by decide +kernel⟩
+
+private def r1103 : PLift (search 5 139 (extend d695 139) = false) := ⟨by decide +kernel⟩
+
+private def r1137 : PLift (search 5 140 (extend d695 140) = false) := ⟨by decide +kernel⟩
+
+private def r1172 : PLift (search 5 141 (extend d695 141) = false) := ⟨by decide +kernel⟩
+
+private def r1208 : PLift (search 5 142 (extend d695 142) = false) := ⟨by decide +kernel⟩
+
+private def r1245 : PLift (search 5 143 (extend d695 143) = false) := ⟨by decide +kernel⟩
+
+private def r1283 : PLift (search 5 144 (extend d695 144) = false) := ⟨by decide +kernel⟩
+
+private def r1322 : PLift (search 5 145 (extend d695 145) = false) := ⟨by decide +kernel⟩
+
+private def r1362 : PLift (search 5 146 (extend d695 146) = false) := ⟨by decide +kernel⟩
+
+private def r1403 : PLift (search 5 147 (extend d695 147) = false) := ⟨by decide +kernel⟩
+
+private def r1445 : PLift (search 5 148 (extend d695 148) = false) := ⟨by decide +kernel⟩
+
+private def r1488 : PLift (search 5 149 (extend d695 149) = false) := ⟨by decide +kernel⟩
+
+private def r1489 : PLift (search 6 151 (extend start 151) = false) := ⟨by
+  change (search 5 124 (extend d695 124) || (search 5 125 (extend d695 125) || (search 5 126 (extend d695 126) || (search 5 127 (extend d695 127) || (search 5 128 (extend d695 128) || (search 5 129 (extend d695 129) || (search 5 130 (extend d695 130) || (search 5 131 (extend d695 131) || (search 5 132 (extend d695 132) || (search 5 133 (extend d695 133) || (search 5 134 (extend d695 134) || (search 5 135 (extend d695 135) || (search 5 136 (extend d695 136) || (search 5 137 (extend d695 137) || (search 5 138 (extend d695 138) || (search 5 139 (extend d695 139) || (search 5 140 (extend d695 140) || (search 5 141 (extend d695 141) || (search 5 142 (extend d695 142) || (search 5 143 (extend d695 143) || (search 5 144 (extend d695 144) || (search 5 145 (extend d695 145) || (search 5 146 (extend d695 146) || (search 5 147 (extend d695 147) || (search 5 148 (extend d695 148) || (search 5 149 (extend d695 149) || (false))))))))))))))))))))))))))) = false
+  rw [r713.down, r732.down, r752.down, r773.down, r795.down, r818.down, r842.down, r867.down, r893.down, r920.down, r948.down, r977.down, r1007.down, r1038.down, r1070.down, r1103.down, r1137.down, r1172.down, r1208.down, r1245.down, r1283.down, r1322.down, r1362.down, r1403.down, r1445.down, r1488.down]
+  rfl⟩
 
 private theorem rejAll (t : ℕ) (hlo : 150 ≤ t) (hhi : t ≤ 151)
     (hb : start.testBit (1450+t) = false) : search 6 t (extend start t) = false := by

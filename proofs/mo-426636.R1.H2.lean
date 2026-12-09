@@ -59,8 +59,6 @@ import Mathlib.Topology.UniformSpace.HeineCantor
 
 namespace V2MO426636
 
-
-
 open Filter MeasureTheory Set
 open scoped Topology
 
@@ -70,73 +68,6 @@ theorem radial_power_integral {δ u : ℝ} (hu : 0 < u) :
     (∫ r in (0 : ℝ)..δ, r ^ (u - 1)) = δ ^ u / u := by
   rw [integral_rpow (Or.inl (by linarith : -1 < u - 1)), sub_add_cancel,
     Real.zero_rpow hu.ne', sub_zero]
-
-theorem radial_error_bound {δ u α C L : ℝ} {f : ℝ → ℝ}
-    (hδ : 0 < δ) (hu : 0 < u) (hα : 0 < α)
-    (hf : IntervalIntegrable (fun r : ℝ => r ^ (u - 1) * f r) volume 0 δ)
-    (error : ∀ r ∈ Ioo (0 : ℝ) δ, |f r - L| ≤ C * r ^ α) :
-    |u * (∫ r in (0 : ℝ)..δ, r ^ (u - 1) * f r) - δ ^ u * L| ≤
-      u * C * δ ^ (u + α) / (u + α) := by
-  have hg : IntervalIntegrable (fun r : ℝ => r ^ (u - 1) * L) volume 0 δ :=
-    (intervalIntegral.intervalIntegrable_rpow' (a := 0) (b := δ) (by linarith : -1 < u - 1)).mul_const L
-  have hdiff : IntervalIntegrable (fun r : ℝ => r ^ (u - 1) * (f r - L)) volume 0 δ := by
-    simpa only [mul_sub] using hf.sub hg
-  have hupper : IntervalIntegrable (fun r : ℝ => C * r ^ (u + α - 1)) volume 0 δ :=
-    (intervalIntegral.intervalIntegrable_rpow' (a := 0) (b := δ)
-      (by linarith : -1 < u + α - 1)).const_mul C
-  have hmeasure :
-      (∫ r in (0 : ℝ)..δ, |r ^ (u - 1) * (f r - L)|) ≤
-        ∫ r in (0 : ℝ)..δ, C * r ^ (u + α - 1) := by
-    apply intervalIntegral.integral_mono_on_of_le_Ioo hδ.le hdiff.abs hupper
-    intro r hr
-    rw [abs_mul, abs_of_nonneg (Real.rpow_nonneg hr.1.le _)]
-    calc
-      r ^ (u - 1) * |f r - L| ≤ r ^ (u - 1) * (C * r ^ α) :=
-        mul_le_mul_of_nonneg_left (error r hr) (Real.rpow_nonneg hr.1.le _)
-      _ = C * r ^ (u + α - 1) := by
-        rw [show u + α - 1 = u - 1 + α by ring, Real.rpow_add hr.1]
-        ring
-  have hconstant : u * (∫ r in (0 : ℝ)..δ, r ^ (u - 1) * L) = δ ^ u * L := by
-    rw [intervalIntegral.integral_mul_const, radial_power_integral hu]
-    field_simp [hu.ne']
-  rw [← hconstant, ← mul_sub, ← intervalIntegral.integral_sub hf hg, abs_mul,
-    abs_of_pos hu]
-  simp_rw [← mul_sub]
-  calc
-    _ ≤ u * (∫ r in (0 : ℝ)..δ, |r ^ (u - 1) * (f r - L)|) :=
-      mul_le_mul_of_nonneg_left (intervalIntegral.abs_integral_le_integral_abs hδ.le) hu.le
-    _ ≤ u * (∫ r in (0 : ℝ)..δ, C * r ^ (u + α - 1)) :=
-      mul_le_mul_of_nonneg_left hmeasure hu.le
-    _ = _ := by
-      rw [intervalIntegral.integral_const_mul, radial_power_integral (add_pos hu hα)]
-      ring
-
-theorem tendsto_radial_integral {δ α C L : ℝ} {f : ℝ → ℝ}
-    (hδ : 0 < δ) (hα : 0 < α)
-    (hf : ∀ (u : ℝ), 0 < u → IntervalIntegrable (fun r : ℝ => r ^ (u - 1) * f r) volume 0 δ)
-    (error : ∀ r ∈ Ioo (0 : ℝ) δ, |f r - L| ≤ C * r ^ α) :
-    Tendsto (fun u : ℝ => u * (∫ r in (0 : ℝ)..δ, r ^ (u - 1) * f r))
-      (𝓝[>] (0 : ℝ)) (𝓝 L) := by
-  have hpow : Continuous (fun u : ℝ => δ ^ u) := Real.continuous_const_rpow hδ.ne'
-  have hshift : Continuous (fun u : ℝ => u + α) := continuous_id.add continuous_const
-  have herror : ContinuousAt (fun u : ℝ => u * C * δ ^ (u + α) / (u + α)) 0 :=
-    (((continuous_id.mul continuous_const).mul (hpow.comp hshift)).continuousAt).div
-      hshift.continuousAt (by simpa using hα.ne')
-  have hbound : Tendsto (fun u : ℝ => u * C * δ ^ (u + α) / (u + α))
-      (𝓝[>] (0 : ℝ)) (𝓝 0) := by
-    simpa only [zero_mul, zero_div] using
-      herror.tendsto.mono_left (nhdsWithin_le_nhds (s := Ioi (0 : ℝ)))
-  have hdiff : Tendsto (fun u : ℝ => u * (∫ r in (0 : ℝ)..δ, r ^ (u - 1) * f r) - δ ^ u * L)
-      (𝓝[>] (0 : ℝ)) (𝓝 0) := by
-    apply squeeze_zero_norm' _ hbound
-    filter_upwards [self_mem_nhdsWithin] with u hu
-    simpa only [Real.norm_eq_abs] using radial_error_bound hδ hu hα (hf u hu) error
-  have htermContinuous : ContinuousAt (fun u : ℝ => δ ^ u * L) 0 :=
-    (hpow.mul continuous_const).continuousAt
-  have hterm : Tendsto (fun u : ℝ => δ ^ u * L) (𝓝[>] (0 : ℝ)) (𝓝 L) := by
-    simpa only [Real.rpow_zero, one_mul] using
-      htermContinuous.tendsto.mono_left (nhdsWithin_le_nhds (s := Ioi (0 : ℝ)))
-  simpa only [sub_add_cancel, zero_add] using hdiff.add hterm
 
 end SobolevSharp
 
@@ -391,43 +322,6 @@ end
 end SobolevSharp
 open scoped Topology
 
-namespace SobolevSharp
-
-theorem tendsto_integrated_radial {X : Type*} [MeasurableSpace X] (μ : Measure X)
-    [IsFiniteMeasure μ] {δ α C : ℝ} (hδ : 0 < δ) (hα : 0 < α)
-    {F : X → ℝ → ℝ} {L : X → ℝ}
-    (hL : Integrable L μ)
-    (hF : ∀ r ∈ Ioo (0 : ℝ) δ, Integrable (fun x => F x r) μ)
-    (hprod : ∀ u : ℝ, 0 < u →
-      Integrable (fun z : X × ℝ => z.2 ^ (u - 1) * F z.1 z.2)
-        (μ.prod (volume.restrict (Ioc 0 δ))))
-    (herror : ∀ r ∈ Ioo (0 : ℝ) δ, ∀ᵐ x ∂μ, |F x r - L x| ≤ C * r ^ α) :
-    Tendsto (fun u : ℝ => u * (∫ x, (∫ r in (0 : ℝ)..δ, r ^ (u - 1) * F x r) ∂μ))
-      (𝓝[>] (0 : ℝ)) (𝓝 (∫ x, L x ∂μ)) := by
-  let A (r : ℝ) := ∫ x, F x r ∂μ
-  let K (u : ℝ) (z : X × ℝ) := z.2 ^ (u - 1) * F z.1 z.2
-  have hradial (u : ℝ) (hu : 0 < u) :
-      IntervalIntegrable (fun r : ℝ => r ^ (u - 1) * A r) volume 0 δ := by
-    rw [intervalIntegrable_iff, uIoc_of_le hδ.le]
-    simpa only [IntegrableOn, A, ← integral_const_mul] using (hprod u hu).integral_prod_right
-  have hA (r : ℝ) (hr : r ∈ Ioo (0 : ℝ) δ) :
-      |A r - (∫ x, L x ∂μ)| ≤ (C * μ.real univ) * r ^ α := by
-    change |(∫ x, F x r ∂μ) - (∫ x, L x ∂μ)| ≤ _
-    rw [← integral_sub (hF r hr) hL]
-    rw [← Real.norm_eq_abs, mul_right_comm C]
-    apply norm_integral_le_of_norm_le_const
-    simpa only [Real.norm_eq_abs] using herror r hr
-  have hswap (u : ℝ) (hu : 0 < u) :
-      (∫ x, (∫ r in (0 : ℝ)..δ, r ^ (u - 1) * F x r) ∂μ) =
-        ∫ r in (0 : ℝ)..δ, r ^ (u - 1) * A r := by
-    simpa only [K, A, intervalIntegral.integral_of_le hδ.le, integral_const_mul] using
-      (integral_prod (K u) (hprod u hu)).symm.trans (integral_prod_symm (K u) (hprod u hu))
-  refine (tendsto_radial_integral hδ hα hradial hA).congr' ?_
-  filter_upwards [self_mem_nhdsWithin] with u hu
-  rw [hswap u hu]
-
-end SobolevSharp
-
 open Metric Set
 open scoped ContDiff NNReal
 
@@ -526,51 +420,6 @@ end SobolevSharp
 open Filter MeasureTheory Set
 open scoped Topology
 
-namespace SobolevSharp
-
-theorem radial_tail_bound {p u C : ℝ} (hu : 0 < u) (hup : u < p) {A : ℝ → ℝ}
-    (hA : ∀ r ∈ Ioi (1 : ℝ), |A r| ≤ C * r ^ (-p)) :
-    |u * (∫ r in Ioi (1 : ℝ), r ^ (u - 1) * A r)| ≤ u * C / (p - u) := by
-  have hexp : u - 1 - p < -1 := by linarith
-  have hI : IntegrableOn (fun r : ℝ => C * r ^ (u - 1 - p)) (Ioi 1) :=
-    (integrableOn_Ioi_rpow_of_lt hexp (by norm_num : (0 : ℝ) < 1)).const_mul _
-  have hcompare : ∀ᵐ r ∂(volume : Measure ℝ).restrict (Ioi 1),
-      ‖r ^ (u - 1) * A r‖ ≤ C * r ^ (u - 1 - p) := by
-    filter_upwards [ae_restrict_mem measurableSet_Ioi] with r hr
-    have hrpos : 0 < r := zero_lt_one.trans (mem_Ioi.mp hr)
-    rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (Real.rpow_nonneg hrpos.le _)]
-    calc
-      _ ≤ r ^ (u - 1) * (C * r ^ (-p)) :=
-        mul_le_mul_of_nonneg_left (hA r hr) (Real.rpow_nonneg hrpos.le _)
-      _ = _ := by
-        rw [sub_eq_add_neg (u - 1), Real.rpow_add hrpos]
-        ring
-  have hint := norm_integral_le_of_norm_le hI hcompare
-  simp only [Real.norm_eq_abs, integral_const_mul, integral_Ioi_rpow_of_lt hexp
-    (by norm_num : (0 : ℝ) < 1), Real.one_rpow] at hint
-  rw [abs_mul, abs_of_pos hu]
-  calc
-    _ ≤ u * (C * (-1 / (u - 1 - p + 1))) := mul_le_mul_of_nonneg_left hint hu.le
-    _ = _ := by
-      rw [show u - 1 - p + 1 = -(p - u) by ring, div_neg, neg_div, neg_neg]
-      ring
-
-theorem tendsto_radial_tail {p C : ℝ} (hp : 0 < p) {A : ℝ → ℝ}
-    (hA : ∀ r ∈ Ioi (1 : ℝ), |A r| ≤ C * r ^ (-p)) :
-    Tendsto (fun u : ℝ => u * (∫ r in Ioi (1 : ℝ), r ^ (u - 1) * A r))
-      (𝓝[>] (0 : ℝ)) (𝓝 0) := by
-  have hcontinuous : ContinuousAt (fun u : ℝ => u * C / (p - u)) 0 :=
-    (continuous_id.mul continuous_const).continuousAt.div
-      (continuous_const.sub continuous_id).continuousAt (by simpa using hp.ne')
-  have hbound : Tendsto (fun u : ℝ => u * C / (p - u)) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
-    simpa only [zero_mul, zero_div] using
-      hcontinuous.tendsto.mono_left (nhdsWithin_le_nhds (s := Ioi (0 : ℝ)))
-  apply squeeze_zero_norm' _ hbound
-  filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds hp)] with u hu hup
-  simpa only [Real.norm_eq_abs] using radial_tail_bound hu hup hA
-
-end SobolevSharp
-
 open Function MeasureTheory
 
 namespace SobolevSharp
@@ -635,44 +484,6 @@ end SobolevSharp
 open Filter MeasureTheory Set
 open scoped Topology
 
-namespace SobolevSharp
-
-theorem tendsto_full_radial_of_decay {p Cnear Ctail L : ℝ} (hp : 0 < p) {A : ℝ → ℝ}
-    (hnear : ∀ u : ℝ, 0 < u →
-      IntervalIntegrable (fun r : ℝ => r ^ (u - 1) * A r) volume 0 1)
-    (hne : ∀ r ∈ Ioo (0 : ℝ) 1, |A r - L| ≤ Cnear * r)
-    (hfar : ∀ u : ℝ, 0 < u → u < p →
-      IntegrableOn (fun r : ℝ => r ^ (u - 1) * A r) (Ioi 1))
-    (hfe : ∀ r ∈ Ioi (1 : ℝ), |A r| ≤ Ctail * r ^ (-p)) :
-    Tendsto (fun u : ℝ => u * (∫ r in Ioi (0 : ℝ), r ^ (u - 1) * A r))
-      (𝓝[>] (0 : ℝ)) (𝓝 L) := by
-  have hlimNear := tendsto_radial_integral (α := 1) (C := Cnear) zero_lt_one zero_lt_one hnear
-    (fun r hr => by simpa only [Real.rpow_one] using hne r hr)
-  have hlimFar := tendsto_radial_tail hp hfe
-  have hlim : Tendsto (fun u : ℝ =>
-      u * (∫ r in (0 : ℝ)..1, r ^ (u - 1) * A r) +
-        u * (∫ r in Ioi (1 : ℝ), r ^ (u - 1) * A r))
-      (𝓝[>] (0 : ℝ)) (𝓝 L) := by
-    simpa only [add_zero] using hlimNear.add hlimFar
-  have hdisjoint : Disjoint (Ioc (0 : ℝ) 1) (Ioi 1) := by
-    exact Set.disjoint_left.mpr fun _ hr hr' => (not_lt_of_ge hr.2) hr'
-  have hunion : Ioc (0 : ℝ) 1 ∪ Ioi 1 = Ioi 0 := by
-    ext r
-    simp only [mem_union, mem_Ioc, mem_Ioi]
-    constructor
-    · rintro (hr | hr)
-      · exact hr.1
-      · exact zero_lt_one.trans hr
-    · intro hr
-      by_cases hr1 : r ≤ 1
-      · exact Or.inl ⟨hr, hr1⟩
-      · exact Or.inr (lt_of_not_ge hr1)
-  apply hlim.congr'
-  filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds hp)] with u hu hup
-  rw [← hunion, setIntegral_union hdisjoint measurableSet_Ioi (hnear u hu).1 (hfar u hu hup),
-    intervalIntegral.integral_of_le zero_le_one, mul_add]
-
-end SobolevSharp
 open Filter Function MeasureTheory Metric Set
 open scoped Topology
 
@@ -861,130 +672,6 @@ theorem measurable_averagedTestProfile {m : ℕ} {f : TestSpace m → ℝ}
   simpa only [hray] using
     (hg.stronglyMeasurable.integral_prod_right' (ν := directionSurface m)).measurable
 
-theorem tangent_surface_integral {m : ℕ} {f : TestSpace m → ℝ}
-    (hf : ContDiff ℝ ∞ f) (hcs : HasCompactSupport f) {p : ℝ} (hp : 0 < p) :
-    Integrable (fun w : UnitDirections m => rayTangentProfile f p (w : TestSpace m))
-      (directionSurface m) ∧
-    (∫ w : UnitDirections m, rayTangentProfile f p (w : TestSpace m) ∂directionSurface m) =
-      directionalGammaFactor m p * ∫ x, ‖fderiv ℝ f x‖ ^ p := by
-  let σ := directionSurface m
-  have : IsFiniteMeasure σ := by
-    change IsFiniteMeasure (volume : Measure (TestSpace m)).toSphere
-    infer_instance
-  have hD : Continuous (fderiv ℝ f) := hf.continuous_fderiv (by simp)
-  have hpow : Integrable (fun x => ‖fderiv ℝ f x‖ ^ p) := by
-    exact (hD.norm.rpow_const (fun _ => Or.inr hp.le)).integrable_of_hasCompactSupport
-      ((hcs.fderiv ℝ).norm.rpow_const hp.ne')
-  let G (z : UnitDirections m × TestSpace m) := |fderiv ℝ f z.2 (z.1 : TestSpace m)| ^ p
-  have hDapply : Continuous (fun z : UnitDirections m × TestSpace m =>
-      fderiv ℝ f z.2 (z.1 : TestSpace m)) :=
-    (hD.comp continuous_snd).clm_apply (continuous_subtype_val.comp continuous_fst)
-  have hGcont : Continuous G := hDapply.abs.rpow_const (fun _ => Or.inr hp.le)
-  have hdom := (integrable_const (μ := σ) (1 : ℝ)).mul_prod hpow
-  have hint : Integrable G (σ.prod volume) := by
-    refine hdom.mono' hGcont.aestronglyMeasurable (Eventually.of_forall fun z => ?_)
-    have hw : ‖(z.1 : TestSpace m)‖ = 1 := mem_sphere_zero_iff_norm.mp z.1.property
-    have hb : |fderiv ℝ f z.2 (z.1 : TestSpace m)| ≤ ‖fderiv ℝ f z.2‖ := by
-      simpa only [hw, mul_one, Real.norm_eq_abs] using
-        (fderiv ℝ f z.2).le_opNorm (z.1 : TestSpace m)
-    simpa only [G, Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg (abs_nonneg _) _), one_mul]
-      using Real.rpow_le_rpow (abs_nonneg _) hb hp.le
-  refine ⟨hint.integral_prod_left, ?_⟩
-  calc
-    _ = ∫ x, ∫ w : UnitDirections m, |fderiv ℝ f x (w : TestSpace m)| ^ p ∂σ :=
-      integral_integral_swap hint
-    _ = ∫ x, ‖fderiv ℝ f x‖ ^ p * directionalGammaFactor m p := by
-      apply integral_congr_ae
-      exact Eventually.of_forall fun x => angular_directional_moment m hp (fderiv ℝ f x)
-    _ = _ := by rw [integral_mul_const, mul_comm]
-
-private theorem integrable_weighted_radial {A : ℝ → ℝ} (hA : Measurable A)
-    {S : Set ℝ} (hS : MeasurableSet S) (hpos : S ⊆ Ioi 0)
-    {q b C : ℝ} (hbound : ∀ r ∈ S, |A r| ≤ C * r ^ b)
-    (hpow : IntegrableOn (fun r : ℝ => r ^ (q + b)) S) :
-    IntegrableOn (fun r : ℝ => r ^ q * A r) S := by
-  have hkernel : Measurable (fun r : ℝ => r ^ q * A r) :=
-    (measurable_id.pow measurable_const).mul hA
-  refine (hpow.const_mul C).mono' hkernel.aestronglyMeasurable ?_
-  filter_upwards [ae_restrict_mem hS] with r hr
-  have hr0 : 0 < r := hpos hr
-  rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (Real.rpow_nonneg hr0.le q)]
-  calc
-    _ ≤ r ^ q * (C * r ^ b) := mul_le_mul_of_nonneg_left (hbound r hr)
-      (Real.rpow_nonneg hr0.le _)
-    _ = _ := by rw [Real.rpow_add hr0]; ring
-
-set_option maxHeartbeats 500000 in
-theorem tendsto_averaged_test_profile {m : ℕ} {f : TestSpace m → ℝ}
-    (hf : ContDiff ℝ ∞ f) (hcs : HasCompactSupport f) {p : ℝ} (hp : 1 < p) :
-    Tendsto (fun u : ℝ => u * (∫ r in Ioi (0 : ℝ), r ^ (u - 1) * averagedTestProfile f p r))
-      (𝓝[>] (0 : ℝ))
-      (𝓝 (directionalGammaFactor m p * ∫ x, ‖fderiv ℝ f x‖ ^ p)) := by
-  let σ := directionSurface m
-  have : IsFiniteMeasure σ := by
-    change IsFiniteMeasure (volume : Measure (TestSpace m)).toSphere
-    infer_instance
-  have hp0 : 0 < p := zero_lt_one.trans hp
-  obtain ⟨B, C, _, _, hnear⟩ := spatial_test_profile_estimates hf hcs hp
-  obtain ⟨D, _, hfar⟩ := shiftMass_bound hf.continuous hcs hp
-  obtain ⟨hTan, hTanEq⟩ := tangent_surface_integral hf hcs hp0
-  have hmeas := measurable_averagedTestProfile hf.continuous p
-  have hRayMeas (r : ℝ) (hr : 0 < r) :
-      Measurable (fun w : UnitDirections m => rayTestProfile f p (w : TestSpace m) r) := by
-    simp_rw [rayTestProfile_eq_shiftMass_div f p _ hr]
-    have hscale : Measurable (fun w : UnitDirections m => r • (w : TestSpace m)) :=
-      ((continuous_const : Continuous (fun _ : UnitDirections m => r)).smul
-        continuous_subtype_val).measurable
-    exact ((shiftMass_measurable hf.continuous p).comp hscale).div measurable_const
-  have hRayNonneg (v : TestSpace m) (r : ℝ) : 0 ≤ rayTestProfile f p v r :=
-    integral_nonneg (fun _ => Real.rpow_nonneg (abs_nonneg _) _)
-  have hw (w : UnitDirections m) : ‖(w : TestSpace m)‖ ≤ 1 :=
-    (mem_sphere_zero_iff_norm.mp w.property).le
-  have hnearB (r : ℝ) (hr : r ∈ Ioc (0 : ℝ) 1) : |averagedTestProfile f p r| ≤ B * σ.real univ := by
-    change |∫ w : UnitDirections m, rayTestProfile f p (w : TestSpace m) r ∂σ| ≤ _
-    rw [← Real.norm_eq_abs]
-    apply norm_integral_le_of_norm_le_const
-    exact Eventually.of_forall fun w => by
-      rw [Real.norm_eq_abs, abs_of_nonneg (hRayNonneg _ _)]
-      exact (hnear _ _ (hw w) hr.1 hr.2).1
-  have hnearC (r : ℝ) (hr : r ∈ Ioo (0 : ℝ) 1) :
-      |averagedTestProfile f p r -
-        (∫ w : UnitDirections m, rayTangentProfile f p (w : TestSpace m) ∂σ)| ≤ C * σ.real univ * r := by
-    have hI : Integrable (fun w : UnitDirections m => rayTestProfile f p (w : TestSpace m) r) σ :=
-      (integrable_const B).mono' (hRayMeas r hr.1).aestronglyMeasurable
-      (Eventually.of_forall fun w => by
-        rw [Real.norm_eq_abs, abs_of_nonneg (hRayNonneg _ _)]
-        exact (hnear _ _ (hw w) hr.1 hr.2.le).1)
-    change |(∫ w : UnitDirections m, rayTestProfile f p (w : TestSpace m) r ∂σ) - _| ≤ _
-    rw [← integral_sub hI hTan, ← Real.norm_eq_abs, mul_right_comm C]
-    apply norm_integral_le_of_norm_le_const
-    exact Eventually.of_forall fun w => by
-      simpa only [Real.norm_eq_abs] using (hnear _ _ (hw w) hr.1 hr.2.le).2
-  have hfarB (r : ℝ) (hr : r ∈ Ioi (1 : ℝ)) : |averagedTestProfile f p r| ≤ D * σ.real univ * r ^ (-p) := by
-    have hr0 : 0 < r := zero_lt_one.trans hr
-    change |∫ w : UnitDirections m, rayTestProfile f p (w : TestSpace m) r ∂σ| ≤ _
-    rw [← Real.norm_eq_abs, mul_right_comm D]
-    apply norm_integral_le_of_norm_le_const
-    exact Eventually.of_forall fun w => by
-      rw [Real.norm_eq_abs, abs_of_nonneg (hRayNonneg _ _), rayTestProfile_eq_shiftMass_div f p _ hr0,
-        Real.rpow_neg hr0.le, div_eq_mul_inv]
-      exact mul_le_mul_of_nonneg_right (hfar _) (inv_nonneg.mpr (Real.rpow_nonneg hr0.le _))
-  rw [← hTanEq]
-  apply tendsto_full_radial_of_decay hp0 ?_ hnearC ?_ hfarB
-  · intro u hu
-    rw [intervalIntegrable_iff, uIoc_of_le zero_le_one]
-    refine integrable_weighted_radial hmeas measurableSet_Ioc (fun _ hr => hr.1) (b := 0)
-      (fun r hr => by simpa only [Real.rpow_zero, mul_one] using hnearB r hr) ?_
-    simpa only [add_zero] using
-      (intervalIntegral.intervalIntegrable_rpow' (a := 0) (b := 1)
-        (by linarith : -1 < u - 1)).1
-  · intro u hu hup
-    have hpos : Ioi (1 : ℝ) ⊆ Ioi 0 := by
-      intro r hr
-      exact mem_Ioi.mpr (zero_lt_one.trans (mem_Ioi.mp hr))
-    exact integrable_weighted_radial hmeas measurableSet_Ioi hpos
-      hfarB (integrableOn_Ioi_rpow_of_lt (by linarith : u - 1 + (-p) < -1) zero_lt_one)
-
 end SobolevSharp
 open Filter Function MeasureTheory Metric Set
 open scoped ContDiff Topology
@@ -1166,79 +853,6 @@ theorem integral_radius_first {E : Type*} [NormedAddCommGroup E] [NormedSpace �
         refine setIntegral_congr_fun measurableSet_Ioi fun r hr => ?_
         rw [NNReal.smul_def, Real.coe_toNNReal _ (pow_nonneg hr.out.le _), smul_eq_mul]
       · fun_prop
-
-theorem test_energy_eq_radial {m : ℕ} {f : TestSpace m → ℝ}
-    (hf : ContDiff ℝ ∞ f) (hcs : HasCompactSupport f) {p s : ℝ}
-    (hp : 1 < p) (hs : 0 < s) (hs₁ : s < 1) :
-    (∫ x, ∫ y, |f x - f y| ^ p / ‖x - y‖ ^ ((m : ℝ) + 1 + s * p)) =
-      ∫ r in Ioi (0 : ℝ), r ^ (p * (1 - s) - 1) * averagedTestProfile f p r := by
-  let d : ℝ := (m : ℝ) + 1 + s * p
-  let G (x h : TestSpace m) := |f (x + h) - f x| ^ p / ‖h‖ ^ d
-  have hG : Integrable (uncurry G) ((volume : Measure (TestSpace m)).prod volume) :=
-    integrable_ordered_displacement_kernel hf hcs hp hs hs₁
-  have hdim : Module.finrank ℝ (TestSpace m) - 1 = m := by simp [TestSpace]
-  calc
-    _ = ∫ x, ∫ y, G x (y - x) := by
-      apply integral_congr_ae
-      exact Eventually.of_forall fun x => by
-        apply integral_congr_ae
-        exact Eventually.of_forall fun y => by
-          have hxy : x + (y - x) = y := by abel
-          simp only [G, d, hxy, norm_sub_rev y x, abs_sub_comm (f y) (f x)]
-    _ = ∫ h, ∫ x, G x h := integral_pair_sub_swap volume hG
-    _ = ∫ h, displacementKernel f p s h := by
-      simp only [G, d, displacementKernel, shiftMass, integral_div]
-    _ = ∫ r in Ioi (0 : ℝ), r ^ m * (∫ w : UnitDirections m,
-        displacementKernel f p s (r • (w : TestSpace m)) ∂directionSurface m) := by
-      simpa only [hdim, directionSurface] using integral_radius_first volume
-        (integrable_displacement_kernel hf hcs hp hs hs₁)
-    _ = _ := by
-      refine setIntegral_congr_fun measurableSet_Ioi fun r hr => ?_
-      have hr0 : 0 < r := mem_Ioi.mp hr
-      have hray (w : UnitDirections m) :
-          displacementKernel f p s (r • (w : TestSpace m)) =
-            r ^ (p - d) * rayTestProfile f p (w : TestSpace m) r := by
-        have hw : ‖(w : TestSpace m)‖ = 1 := mem_sphere_zero_iff_norm.mp w.property
-        rw [displacementKernel, norm_smul, hw, mul_one, Real.norm_eq_abs, abs_of_pos hr0,
-          rayTestProfile_eq_shiftMass_div f p _ hr0, Real.rpow_sub hr0]
-        change shiftMass f p (r • (w : TestSpace m)) / r ^ d =
-          (r ^ p / r ^ d) * (shiftMass f p (r • (w : TestSpace m)) / r ^ p)
-        field_simp [(Real.rpow_pos_of_pos hr0 p).ne', (Real.rpow_pos_of_pos hr0 d).ne']
-      simp only [hray, integral_const_mul, averagedTestProfile, ← mul_assoc]
-      rw [← Real.rpow_natCast, ← Real.rpow_add hr0,
-        show (m : ℝ) + (p - d) = p * (1 - s) - 1 by dsimp [d]; ring]
-
-/-- Bourgain–Brezis–Mironescu limit for the ordered-pair energy used by the target. -/
-theorem tendsto_fixed_test_energy {m : ℕ} {f : TestSpace m → ℝ}
-    (hf : ContDiff ℝ ∞ f) (hcs : HasCompactSupport f) {p : ℝ} (hp : 1 < p) :
-    Tendsto (fun s : ℝ => (1 - s) *
-        (∫ x, ∫ y, |f x - f y| ^ p / ‖x - y‖ ^ ((m : ℝ) + 1 + s * p)))
-      (𝓝[<] (1 : ℝ))
-      (𝓝 ((directionalGammaFactor m p / p) * ∫ x, ‖fderiv ℝ f x‖ ^ p)) := by
-  have hp0 : 0 < p := zero_lt_one.trans hp
-  have hparam : Tendsto (fun s : ℝ => p * (1 - s)) (𝓝[<] (1 : ℝ)) (𝓝[>] (0 : ℝ)) := by
-    apply tendsto_nhdsWithin_iff.mpr
-    constructor
-    · have hcont : Continuous (fun s : ℝ => p * (1 - s)) :=
-        continuous_const.mul (continuous_const.sub continuous_id)
-      have hcontAt : ContinuousAt (fun s : ℝ => p * (1 - s)) 1 := hcont.continuousAt
-      simpa only [sub_self, mul_zero] using
-        hcontAt.tendsto.mono_left (nhdsWithin_le_nhds (s := Iio (1 : ℝ)))
-    · filter_upwards [self_mem_nhdsWithin] with s hs
-      exact mul_pos hp0 (sub_pos.mpr hs)
-  have hconstT : Tendsto (fun _ : ℝ => p⁻¹) (𝓝[<] (1 : ℝ)) (𝓝 (p⁻¹)) :=
-    tendsto_const_nhds
-  have hlim := hconstT.mul ((tendsto_averaged_test_profile hf hcs hp).comp hparam)
-  have hconst : p⁻¹ * (directionalGammaFactor m p * ∫ x, ‖fderiv ℝ f x‖ ^ p) =
-      (directionalGammaFactor m p / p) * ∫ x, ‖fderiv ℝ f x‖ ^ p := by ring
-  rw [hconst] at hlim
-  apply hlim.congr'
-  filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds zero_lt_one)]
-    with s hs₁ hs
-  change p⁻¹ * (p * (1 - s) *
-      (∫ r in Ioi (0 : ℝ), r ^ (p * (1 - s) - 1) * averagedTestProfile f p r)) = _
-  rw [test_energy_eq_radial hf hcs hp hs hs₁]
-  rw [← mul_assoc, ← mul_assoc, inv_mul_cancel₀ hp0.ne', one_mul]
 
 end SobolevSharp
 open Function MeasureTheory
@@ -8770,7 +8384,6 @@ theorem eventually_normalized_displacement_inf_gt {m : ℕ} {p : ℝ≥0}
 
 end SobolevSharp
 
-
 open Filter Function MeasureTheory Set
 open scoped ENNReal NNReal ContDiff Topology
 
@@ -8855,163 +8468,11 @@ end SobolevSharp
 open Filter Function MeasureTheory Set
 open scoped Topology
 
-namespace SobolevSharp
-
-theorem tendsto_test_normPower_of_exponents {ι E : Type*} {l : Filter ι}
-    [l.IsCountablyGenerated] [TopologicalSpace E] [MeasurableSpace E]
-    [OpensMeasurableSpace E] {μ : Measure E} [IsLocallyFiniteMeasure μ]
-    {q : ι → ℝ} {q₀ p : ℝ} (hq : Tendsto q l (𝓝 q₀)) (hq₀ : 0 < q₀) (hp : 0 < p)
-    {f : E → ℝ} (hf : Continuous f) (hcs : HasCompactSupport f) :
-    Tendsto (fun j => (∫ x, |f x| ^ q j ∂μ) ^ (p / q j)) l
-      (𝓝 ((∫ x, |f x| ^ q₀ ∂μ) ^ (p / q₀))) := by
-  obtain ⟨B, hB⟩ := hcs.exists_bound_of_continuous hf
-  let M := max 1 B
-  let majorant : E → ℝ := (tsupport f).indicator (fun _ => M ^ (q₀ + 1))
-  have hmajorant : Integrable majorant μ := by
-    have hfinite : μ (tsupport f) < ⊤ := IsCompact.measure_lt_top hcs
-    apply (integrable_indicator_iff isClosed_closure.measurableSet).mpr
-    exact integrableOn_const hfinite.ne
-  have hmass : Tendsto (fun j => ∫ x, |f x| ^ q j ∂μ) l (𝓝 (∫ x, |f x| ^ q₀ ∂μ)) := by
-    refine tendsto_integral_filter_of_dominated_convergence majorant ?_ ?_ hmajorant ?_
-    · exact Eventually.of_forall fun j =>
-        ((continuous_abs.measurable.comp hf.measurable).pow measurable_const).aestronglyMeasurable
-    · filter_upwards [hq.eventually (Ioo_mem_nhds hq₀ (lt_add_one q₀))] with j hj
-      refine Eventually.of_forall fun x => ?_
-      by_cases hx : x ∈ tsupport f
-      · rw [show majorant x = M ^ (q₀ + 1) from indicator_of_mem hx _,
-          Real.norm_of_nonneg (Real.rpow_nonneg (abs_nonneg _) _)]
-        have hbound : |f x| ≤ M := by
-          rw [← Real.norm_eq_abs]
-          exact (hB x).trans (le_max_right _ _)
-        exact (Real.rpow_le_rpow (abs_nonneg _) hbound hj.1.le).trans
-          (Real.rpow_le_rpow_of_exponent_le (le_max_left _ _) hj.2.le)
-      · have hz : f x = 0 := by
-          by_contra hn
-          exact hx (subset_closure (mem_support.mpr hn))
-        simp only [majorant, indicator_of_notMem hx, hz, abs_zero, Real.zero_rpow hj.1.ne', norm_zero,
-          le_refl]
-    · exact Eventually.of_forall fun x => tendsto_const_nhds.rpow hq (Or.inr hq₀)
-  exact hmass.rpow (tendsto_const_nhds.div hq hq₀.ne') (Or.inr (div_pos hp hq₀))
-
-end SobolevSharp
-
 open Filter Set
 open scoped Topology
 
-namespace SobolevSharp
-
-theorem eventually_energyInf_lt {ι α : Type*} {l : Filter ι} {P : α → Prop}
-    {N E : ι → α → ℝ} {N₀ E₀ : α → ℝ} {κ c : ℝ}
-    (hκ : 0 < κ) (htest : ∃ x, P x ∧ 0 < N₀ x)
-    (hEnonneg : ∀ᶠ j in l, ∀ x, P x → 0 ≤ E j x)
-    (hN : ∀ x, P x → Tendsto (fun j => N j x) l (𝓝 (N₀ x)))
-    (hE : ∀ x, P x → Tendsto (fun j => E j x) l (𝓝 (κ * E₀ x)))
-    (hc : κ * sInf {r : ℝ | ∃ x, P x ∧ 0 < N₀ x ∧ r = E₀ x / N₀ x} < c) :
-    ∀ᶠ j in l, sInf {r : ℝ | ∃ x, P x ∧ 0 < N j x ∧ r = E j x / N j x} < c := by
-  let R₀ : Set ℝ := {r | ∃ x, P x ∧ 0 < N₀ x ∧ r = E₀ x / N₀ x}
-  have hR₀ : R₀.Nonempty := by
-    obtain ⟨x, hx, hn⟩ := htest
-    exact ⟨E₀ x / N₀ x, x, hx, hn, rfl⟩
-  have hc' : sInf R₀ < c / κ := (lt_div_iff₀ hκ).mpr (by simpa only [mul_comm] using hc)
-  obtain ⟨r, ⟨x, hx, hn, rfl⟩, hr⟩ := exists_lt_of_csInf_lt hR₀ hc'
-  have hratio : (κ * E₀ x) / N₀ x < c := by
-    rw [mul_div_assoc]
-    simpa only [mul_comm] using (lt_div_iff₀ hκ).mp hr
-  have hlim := (hE x hx).div (hN x hx) hn.ne'
-  filter_upwards [hEnonneg, (hN x hx).eventually (Ioi_mem_nhds hn),
-    hlim.eventually (Iio_mem_nhds hratio)] with j hEn hnpos hj
-  have hbelow : BddBelow {r : ℝ | ∃ y, P y ∧ 0 < N j y ∧ r = E j y / N j y} := by
-    refine ⟨0, ?_⟩
-    rintro r ⟨y, hy, hNy, rfl⟩
-    exact div_nonneg (hEn y hy) hNy.le
-  exact (csInf_le hbelow ⟨x, hx, hnpos, rfl⟩).trans_lt hj
-
-end SobolevSharp
-
-
 open Filter MeasureTheory Set
 open scoped ContDiff Topology
-
-namespace SobolevSharp
-
-open OMA.S_mo_426636
-
-theorem bbmFactor_succ (m : ℕ) (p : ℝ) :
-    bbmFactor (m + 1) p = directionalGammaFactor m p / p := by
-  simp only [bbmFactor, directionalGammaFactor, Nat.cast_succ, add_sub_cancel_right, div_div]
-  rw [mul_comm p]
-
-theorem tendsto_canonical_fixed_test_energy {n : ℕ} (hn : 0 < n) {p : ℝ} (hp : 1 < p)
-    {f : Space n → ℝ} (hf : ContDiff ℝ ∞ f) (hcs : HasCompactSupport f) :
-    Tendsto (fun s : ℝ => fractionalEnergy p s f) (𝓝[<] (1 : ℝ))
-      (𝓝 (bbmFactor n p * gradientEnergy p f)) := by
-  cases n with
-  | zero => omega
-  | succ m =>
-    simpa only [fractionalEnergy, gradientEnergy, Nat.cast_succ, bbmFactor_succ] using
-      tendsto_fixed_test_energy (m := m) hf hcs hp
-
-theorem tendsto_canonical_fixed_test_norm {n : ℕ} {p : ℝ} (hp : 0 < p) (hpn : p < n)
-    {f : Space n → ℝ} (hf : Continuous f) (hcs : HasCompactSupport f) :
-    Tendsto (fun s : ℝ => normPower p (critical n p s) f) (𝓝[<] (1 : ℝ))
-      (𝓝 (normPower p (critical n p 1) f)) := by
-  have hden : 0 < (n : ℝ) - 1 * p := by simpa only [one_mul] using sub_pos.mpr hpn
-  have hq₀ : 0 < critical n p 1 := div_pos (mul_pos (hp.trans hpn) hp) hden
-  have hcont : ContinuousAt (critical n p) (1 : ℝ) := by
-    unfold critical
-    exact continuousAt_const.div
-      (continuousAt_const.sub (continuousAt_id.mul continuousAt_const)) hden.ne'
-  exact tendsto_test_normPower_of_exponents
-    (hcont.tendsto.mono_left (nhdsWithin_le_nhds (s := Iio (1 : ℝ)))) hq₀ hp hf hcs
-
-theorem bbmFactor_pos {n : ℕ} (hn : 0 < n) {p : ℝ} (hp : 0 < p) :
-    0 < bbmFactor n p := by
-  have hn' : 0 < (n : ℝ) := Nat.cast_pos.mpr hn
-  unfold bbmFactor
-  exact div_pos
-    (mul_pos (mul_pos (by norm_num) (Real.rpow_pos_of_pos Real.pi_pos _))
-      (Real.Gamma_pos_of_pos (by positivity)))
-    (mul_pos hp (Real.Gamma_pos_of_pos (by positivity)))
-
-theorem exists_positive_test_norm (n : ℕ) (p : ℝ) {q : ℝ} (hq : 0 < q) :
-    ∃ f : Space n → ℝ, (ContDiff ℝ ∞ f ∧ HasCompactSupport f) ∧ 0 < normPower p q f := by
-  let b : ContDiffBump (0 : Space n) := ⟨1, 2, by norm_num, by norm_num⟩
-  have hd : ContDiff ℝ ∞ (b : Space n → ℝ) := b.contDiff
-  have hf := hd.continuous
-  have hb : b 0 = 1 := b.one_of_mem_closedBall (Metric.mem_closedBall_self b.rIn_pos.le)
-  have hcont : Continuous (fun x : Space n => |b x| ^ q) := by
-    simpa only [Real.norm_eq_abs] using hf.norm.rpow_const (fun _ => Or.inr hq.le)
-  have hint := integrable_abs_rpow_of_hasCompactSupport
-    (μ := (volume : Measure (Space n))) hf b.hasCompactSupport hq
-  have hpos : 0 < ∫ x : Space n, |b x| ^ q :=
-    integral_pos_of_integrable_nonneg_nonzero hcont hint
-      (fun x => Real.rpow_nonneg (abs_nonneg (b x)) q) (x := 0) (by simp [hb])
-  exact ⟨b, ⟨hd, b.hasCompactSupport⟩, Real.rpow_pos_of_pos hpos _⟩
-
-/-- The fixed-test limits give the upper bound for the infimum of normalized energies. -/
-theorem eventually_canonical_energyInf_lt {n : ℕ} {p c : ℝ} (hp : 1 < p) (hpn : p < n)
-    (hc : bbmFactor n p * sInf {r : ℝ | ∃ f : Space n → ℝ,
-      (ContDiff ℝ ∞ f ∧ HasCompactSupport f) ∧ 0 < normPower p (critical n p 1) f ∧
-        r = gradientEnergy p f / normPower p (critical n p 1) f} < c) :
-    ∀ᶠ s in 𝓝[<] (1 : ℝ), sInf {r : ℝ | ∃ f : Space n → ℝ,
-      (ContDiff ℝ ∞ f ∧ HasCompactSupport f) ∧ 0 < normPower p (critical n p s) f ∧
-        r = fractionalEnergy p s f / normPower p (critical n p s) f} < c := by
-  have hp₀ : 0 < p := zero_lt_one.trans hp
-  have hn : 0 < n := Nat.cast_pos.mp (hp₀.trans hpn)
-  have hq : 0 < critical n p 1 := by
-    unfold critical
-    rw [one_mul]
-    exact div_pos (mul_pos (hp₀.trans hpn) hp₀) (sub_pos.mpr hpn)
-  apply eventually_energyInf_lt (bbmFactor_pos hn hp₀) (exists_positive_test_norm n p hq) _ _ _ hc
-  · filter_upwards [self_mem_nhdsWithin (s := Iio (1 : ℝ))] with s hs f _
-    exact mul_nonneg (sub_nonneg.mpr (mem_Iio.mp hs).le)
-      (integral_nonneg fun x => integral_nonneg fun y =>
-        div_nonneg (Real.rpow_nonneg (abs_nonneg _) _) (Real.rpow_nonneg (norm_nonneg _) _))
-  · exact fun _ hf => tendsto_canonical_fixed_test_norm hp₀ hpn hf.1.continuous hf.2
-  · exact fun _ hf => tendsto_canonical_fixed_test_energy hn hp hf.1 hf.2
-
-end SobolevSharp
-
 
 open Filter Function MeasureTheory Set
 open scoped ContDiff Topology NNReal
@@ -9019,54 +8480,6 @@ open scoped ContDiff Topology NNReal
 namespace SobolevSharpReduction
 
 open OMA.S_mo_426636
-
-theorem sharp_eq_inv_energyInf {α : Type*} (P : α → Prop) (N E : α → ℝ)
-    (energy_nonneg : ∀ x, P x → 0 ≤ E x)
-    (test : ∃ x, P x ∧ 0 < N x)
-    (positive : 0 < sInf {s : ℝ | ∃ x, P x ∧ 0 < N x ∧ s = E x / N x}) :
-    sInf {c : ℝ | 0 ≤ c ∧ ∀ x, P x → N x ≤ c * E x} =
-      (sInf {s : ℝ | ∃ x, P x ∧ 0 < N x ∧ s = E x / N x})⁻¹ := by
-  let R : Set ℝ := {s | ∃ x, P x ∧ 0 < N x ∧ s = E x / N x}
-  let C : Set ℝ := {c | 0 ≤ c ∧ ∀ x, P x → N x ≤ c * E x}
-  let s := sInf R
-  change 0 < s at positive
-  change sInf C = s⁻¹
-  have R_nonempty : R.Nonempty := by
-    obtain ⟨x, hx, hn⟩ := test
-    exact ⟨E x / N x, x, hx, hn, rfl⟩
-  have R_bdd : BddBelow R := by
-    refine ⟨0, ?_⟩
-    rintro r ⟨x, hx, hn, rfl⟩
-    exact div_nonneg (energy_nonneg x hx) hn.le
-  have inv_member : s⁻¹ ∈ C := by
-    refine ⟨(inv_pos.mpr positive).le, fun x hx => ?_⟩
-    by_cases hn : 0 < N x
-    · have hratio : s ≤ E x / N x := csInf_le R_bdd ⟨x, hx, hn, rfl⟩
-      have henergy : N x * s ≤ E x := by
-        simpa only [mul_comm] using (le_div_iff₀ hn).mp hratio
-      simpa only [div_eq_inv_mul] using (le_div_iff₀ positive).mpr henergy
-    · exact (le_of_not_gt hn).trans (mul_nonneg (inv_nonneg.mpr positive.le) (energy_nonneg x hx))
-  have inv_least : IsLeast C s⁻¹ := by
-    refine ⟨inv_member, ?_⟩
-    intro c hc
-    have hcpos : 0 < c := by
-      refine lt_of_le_of_ne hc.1 ?_
-      intro hc0
-      obtain ⟨x, hx, hn⟩ := test
-      have h := hc.2 x hx
-      rw [← hc0, zero_mul] at h
-      exact hn.not_ge h
-    have hbound : c⁻¹ ≤ s := by
-      apply le_csInf R_nonempty
-      rintro r ⟨x, hx, hn, rfl⟩
-      refine (le_div_iff₀ hn).mpr ?_
-      have h : N x / c ≤ E x :=
-        (div_le_iff₀ hcpos).mpr (by simpa only [mul_comm] using hc.2 x hx)
-      simpa only [div_eq_inv_mul] using h
-    apply (inv_le_iff_one_le_mul₀' positive).mpr
-    have h := mul_le_mul_of_nonneg_right hbound hcpos.le
-    rwa [inv_mul_cancel₀ hcpos.ne'] at h
-  exact inv_least.csInf_eq
 
 theorem integrable_abs_rpow_of_hasCompactSupport {E : Type*} [TopologicalSpace E]
     [MeasurableSpace E] [OpensMeasurableSpace E] {μ : Measure E} [IsLocallyFiniteMeasure μ]
@@ -9076,30 +8489,6 @@ theorem integrable_abs_rpow_of_hasCompactSupport {E : Type*} [TopologicalSpace E
     hg.norm.rpow_const (fun _ => Or.inr hp.le)
   simpa only [Real.norm_eq_abs] using
     hcont.integrable_of_hasCompactSupport (μ := μ) (hs.norm.rpow_const hp.ne')
-
-theorem bbmFactor_pos {n : ℕ} (hn : 0 < n) {p : ℝ} (hp : 0 < p) :
-    0 < bbmFactor n p := by
-  have hn' : 0 < (n : ℝ) := Nat.cast_pos.mpr hn
-  unfold bbmFactor
-  exact div_pos
-    (mul_pos (mul_pos (by norm_num) (Real.rpow_pos_of_pos Real.pi_pos _))
-      (Real.Gamma_pos_of_pos (by positivity)))
-    (mul_pos hp (Real.Gamma_pos_of_pos (by positivity)))
-
-theorem exists_positive_test_norm (n : ℕ) (p : ℝ) {q : ℝ} (hq : 0 < q) :
-    ∃ f : Space n → ℝ, (ContDiff ℝ ∞ f ∧ HasCompactSupport f) ∧ 0 < normPower p q f := by
-  let b : ContDiffBump (0 : Space n) := ⟨1, 2, by norm_num, by norm_num⟩
-  have hd : ContDiff ℝ ∞ (b : Space n → ℝ) := b.contDiff
-  have hf := hd.continuous
-  have hb : b 0 = 1 := b.one_of_mem_closedBall (Metric.mem_closedBall_self b.rIn_pos.le)
-  have hcont : Continuous (fun x : Space n => |b x| ^ q) := by
-    simpa only [Real.norm_eq_abs] using hf.norm.rpow_const (fun _ => Or.inr hq.le)
-  have hint := integrable_abs_rpow_of_hasCompactSupport
-    (μ := (volume : Measure (Space n))) hf b.hasCompactSupport hq
-  have hpos : 0 < ∫ x : Space n, |b x| ^ q :=
-    integral_pos_of_integrable_nonneg_nonzero hcont hint
-      (fun x => Real.rpow_nonneg (abs_nonneg (b x)) q) (x := 0) (by simp [hb])
-  exact ⟨b, ⟨hd, b.hasCompactSupport⟩, Real.rpow_pos_of_pos hpos _⟩
 
 end SobolevSharpReduction
 
@@ -9123,79 +8512,6 @@ theorem toReal_eLpNorm_eq_rpow_integral {E F : Type*} [MeasurableSpace E]
   rw [eLpNorm_nnreal_eq_lintegral hq.ne', hlin, ← ENNReal.toReal_rpow,
     ENNReal.toReal_ofReal (integral_nonneg hnonneg)]
 
-theorem canonical_gradient_coercivity {n : ℕ} {p : ℝ} (hp : 1 < p) (hpn : p < n) :
-    ∃ C > (0 : ℝ), ∀ f : Space n → ℝ, ContDiff ℝ ∞ f → HasCompactSupport f →
-      normPower p (critical n p 1) f ≤ C * gradientEnergy p f := by
-  have hp₀ : 0 < p := zero_lt_one.trans hp
-  have hn : 0 < n := Nat.cast_pos.mp (hp₀.trans hpn)
-  let q := critical n p 1
-  have hq : 0 < q := by
-    dsimp [q, critical]
-    rw [one_mul]
-    exact div_pos (mul_pos (hp₀.trans hpn) hp₀) (sub_pos.mpr hpn)
-  let P : ℝ≥0 := p.toNNReal
-  let Q : ℝ≥0 := q.toNNReal
-  have hP : (P : ℝ) = p := Real.coe_toNNReal _ hp₀.le
-  have hQ : (Q : ℝ) = q := Real.coe_toNNReal _ hq.le
-  have hp' : 0 < P := NNReal.coe_pos.mp (by simpa only [hP] using hp₀)
-  have hq' : 0 < Q := NNReal.coe_pos.mp (by simpa only [hQ] using hq)
-  have hdim : Module.finrank ℝ (Space n) = n := by simp [Space]
-  have hre : (Q : ℝ)⁻¹ = (P : ℝ)⁻¹ - (Module.finrank ℝ (Space n) : ℝ)⁻¹ := by
-    rw [hP, hQ, hdim]
-    dsimp [q, critical]
-    rw [one_mul]
-    field_simp [hp₀.ne', (hp₀.trans hpn).ne', (sub_pos.mpr hpn).ne']
-  let μ : Measure (Space n) := volume
-  let K := SNormLESNormFDerivOfEqConst ℝ μ p
-  refine ⟨max 1 ((K : ℝ) ^ p), zero_lt_one.trans_le (le_max_left _ _), ?_⟩
-  intro f hf hs
-  have hCP : (1 : ℝ) ≤ P := by simpa only [hP] using hp.le
-  have hG := eLpNorm_le_eLpNorm_fderiv_of_eq μ (hf.of_le (by simp)) hs
-    (by exact_mod_cast hCP) (by rwa [hdim]) hre
-  have hdcont := hf.continuous_fderiv (by simp)
-  have hds := hs.fderiv ℝ
-  have hdr : (eLpNorm (fderiv ℝ f) P μ) < ⊤ :=
-    (hdcont.memLp_of_hasCompactSupport hds).eLpNorm_lt_top
-  have hreal := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.coe_ne_top hdr.ne) hG
-  have hfi : Integrable (fun x => ‖f x‖ ^ (Q : ℝ)) μ :=
-    (hf.continuous.norm.rpow_const (fun _ => Or.inr Q.coe_nonneg)).integrable_of_hasCompactSupport
-      (hs.norm.rpow_const (show (Q : ℝ) ≠ 0 from (NNReal.coe_pos.mpr hq').ne'))
-  have hdi : Integrable (fun x => ‖fderiv ℝ f x‖ ^ (P : ℝ)) μ :=
-    (hdcont.norm.rpow_const (fun _ => Or.inr P.coe_nonneg)).integrable_of_hasCompactSupport
-      (hds.norm.rpow_const (show (P : ℝ) ≠ 0 from (NNReal.coe_pos.mpr hp').ne'))
-  rw [ENNReal.toReal_mul, ENNReal.coe_toReal, toReal_eLpNorm_eq_rpow_integral hq' hfi,
-    toReal_eLpNorm_eq_rpow_integral hp' hdi, hP, hQ] at hreal
-  have hn₀ : 0 ≤ ∫ x, ‖f x‖ ^ q ∂μ :=
-    integral_nonneg fun x => Real.rpow_nonneg (norm_nonneg _) _
-  have hd₀ : 0 ≤ gradientEnergy p f :=
-    integral_nonneg fun x => Real.rpow_nonneg (norm_nonneg _) _
-  have hpow := Real.rpow_le_rpow (Real.rpow_nonneg hn₀ _) hreal hp₀.le
-  change ((∫ x, ‖f x‖ ^ q ∂μ) ^ (1 / q)) ^ p ≤
-    ((K : ℝ) * (gradientEnergy p f) ^ (1 / p)) ^ p at hpow
-  rw [← Real.rpow_mul hn₀, Real.mul_rpow K.coe_nonneg (Real.rpow_nonneg hd₀ _),
-    ← Real.rpow_mul hd₀, one_div_mul_cancel hp₀.ne', Real.rpow_one] at hpow
-  have hexp : 1 / q * p = p / q := by ring
-  rw [hexp] at hpow
-  have hbound := mul_le_mul_of_nonneg_right (le_max_right 1 ((K : ℝ) ^ p)) hd₀
-  simpa only [normPower, Real.norm_eq_abs] using hpow.trans hbound
-
-theorem canonical_gradient_inf_pos {n : ℕ} {p : ℝ} (hp : 1 < p) (hpn : p < n) :
-    0 < sInf {r : ℝ | ∃ f : Space n → ℝ,
-      (ContDiff ℝ ∞ f ∧ HasCompactSupport f) ∧ 0 < normPower p (critical n p 1) f ∧
-        r = gradientEnergy p f / normPower p (critical n p 1) f} := by
-  have hp₀ : 0 < p := zero_lt_one.trans hp
-  have hq : 0 < critical n p 1 := by
-    unfold critical
-    rw [one_mul]
-    exact div_pos (mul_pos (hp₀.trans hpn) hp₀) (sub_pos.mpr hpn)
-  obtain ⟨C, hC, hcoerc⟩ := canonical_gradient_coercivity hp hpn
-  obtain ⟨f, hf, hn⟩ := exists_positive_test_norm n p hq
-  refine (inv_pos.mpr hC).trans_le (le_csInf ⟨_, f, hf, hn, rfl⟩ ?_)
-  rintro r ⟨g, hg, hgn, rfl⟩
-  apply (le_div_iff₀ hgn).mpr
-  simpa only [div_eq_inv_mul] using (div_le_iff₀ hC).mpr (by
-    simpa only [mul_comm] using hcoerc g hg.1 hg.2)
-
 end SobolevSharpReduction
 
 open Filter MeasureTheory Set
@@ -9204,16 +8520,6 @@ open scoped ContDiff Topology
 namespace SobolevSharpRootAssembly
 
 open OMA.S_mo_426636
-
-def H1 : Prop := ∀ (n : ℕ) (p : ℝ), 1 < p → p < n →
-  let classicalRatios : Set ℝ := {r | ∃ f : Space n → ℝ,
-    (ContDiff ℝ ∞ f ∧ HasCompactSupport f) ∧ 0 < normPower p (critical n p 1) f ∧
-      r = gradientEnergy p f / normPower p (critical n p 1) f}
-  let fractionalRatios (s : ℝ) : Set ℝ := {r | ∃ f : Space n → ℝ,
-    (ContDiff ℝ ∞ f ∧ HasCompactSupport f) ∧ 0 < normPower p (critical n p s) f ∧
-      r = fractionalEnergy p s f / normPower p (critical n p s) f}
-  ∀ c > bbmFactor n p * sInf classicalRatios,
-    ∀ᶠ s in 𝓝[<] (1 : ℝ), sInf (fractionalRatios s) < c
 
 def H2 : Prop := ∀ (n : ℕ) (p : ℝ), 1 < p → p < n →
   let classicalRatios : Set ℝ := {r | ∃ f : Space n → ℝ,
@@ -9225,68 +8531,11 @@ def H2 : Prop := ∀ (n : ℕ) (p : ℝ), 1 < p → p < n →
   ∀ c < bbmFactor n p * sInf classicalRatios,
     ∀ᶠ s in 𝓝[<] (1 : ℝ), c < sInf (fractionalRatios s)
 
-private theorem canonical_sharp_eq_inv {n : ℕ} (p q : ℝ) (hq : 0 < q)
-    (E : (Space n → ℝ) → ℝ) (hEnonneg : ∀ f, 0 ≤ E f)
-    (hpos : 0 < sInf {r : ℝ | ∃ f : Space n → ℝ,
-      (ContDiff ℝ ∞ f ∧ HasCompactSupport f) ∧ 0 < normPower p q f ∧ r = E f / normPower p q f}) :
-    sharp n p q E = (sInf {r : ℝ | ∃ f : Space n → ℝ,
-      (ContDiff ℝ ∞ f ∧ HasCompactSupport f) ∧ 0 < normPower p q f ∧ r = E f / normPower p q f})⁻¹ := by
-  let IsTest (f : Space n → ℝ) := ContDiff ℝ ∞ f ∧ HasCompactSupport f
-  have hsets : {C : ℝ | 0 ≤ C ∧ ∀ f : Space n → ℝ, ContDiff ℝ ∞ f → HasCompactSupport f →
-      normPower p q f ≤ C * E f} = {C : ℝ | 0 ≤ C ∧ ∀ f, IsTest f → normPower p q f ≤ C * E f} := by
-    ext C
-    exact ⟨fun ⟨hC, h⟩ => ⟨hC, fun f hf => h f hf.1 hf.2⟩,
-      fun ⟨hC, h⟩ => ⟨hC, fun f hf hcs => h f ⟨hf, hcs⟩⟩⟩
-  unfold sharp
-  rw [hsets]
-  exact SobolevSharpReduction.sharp_eq_inv_energyInf IsTest (normPower p q) E
-    (fun f _ => hEnonneg f) (SobolevSharpReduction.exists_positive_test_norm n p hq) hpos
-
-theorem main : H1 → H2 → type_of% @OMA.S_mo_426636.main := by
-  intro upper lower n p hp hpn
-  have hp₀ : 0 < p := zero_lt_one.trans hp
-  have hn : 0 < n := Nat.cast_pos.mp (hp₀.trans hpn)
-  let A := sInf {r : ℝ | ∃ f : Space n → ℝ,
-    (ContDiff ℝ ∞ f ∧ HasCompactSupport f) ∧ 0 < normPower p (critical n p 1) f ∧
-      r = gradientEnergy p f / normPower p (critical n p 1) f}
-  let B (s : ℝ) := sInf {r : ℝ | ∃ f : Space n → ℝ,
-    (ContDiff ℝ ∞ f ∧ HasCompactSupport f) ∧ 0 < normPower p (critical n p s) f ∧
-      r = fractionalEnergy p s f / normPower p (critical n p s) f}
-  have ha : 0 < A := SobolevSharpReduction.canonical_gradient_inf_pos hp hpn
-  have hκ : 0 < bbmFactor n p := SobolevSharpReduction.bbmFactor_pos hn hp₀
-  have htarget : 0 < bbmFactor n p * A := mul_pos hκ ha
-  have hlim : Tendsto B (𝓝[<] (1 : ℝ)) (𝓝 (bbmFactor n p * A)) :=
-    tendsto_order.mpr ⟨lower n p hp hpn, upper n p hp hpn⟩
-  have critical_pos {s : ℝ} (hs : s ≤ 1) : 0 < critical n p s := by
-    have hsp : s * p ≤ p := by simpa only [one_mul] using mul_le_mul_of_nonneg_right hs hp₀.le
-    exact div_pos (mul_pos (hp₀.trans hpn) hp₀) (sub_pos.mpr (hsp.trans_lt hpn))
-  have hclassical : sharp n p (critical n p 1) (gradientEnergy p) = A⁻¹ :=
-    canonical_sharp_eq_inv p (critical n p 1) (critical_pos le_rfl) _
-      (fun _ => integral_nonneg fun _ => Real.rpow_nonneg (norm_nonneg _) _) ha
-  rw [hclassical, div_eq_mul_inv, ← mul_inv_rev]
-  apply (hlim.inv₀ htarget.ne').congr'
-  filter_upwards [self_mem_nhdsWithin (s := Iio (1 : ℝ)), lower n p hp hpn 0 htarget]
-    with s hs hpos
-  refine (canonical_sharp_eq_inv p (critical n p s) (critical_pos hs.le) _ ?_ hpos).symm
-  intro f
-  exact mul_nonneg (sub_nonneg.mpr hs.le) (integral_nonneg fun x => integral_nonneg fun y =>
-    div_nonneg (Real.rpow_nonneg (abs_nonneg _) _) (Real.rpow_nonneg (norm_nonneg _) _))
-
 end SobolevSharpRootAssembly
-
-
-theorem _root_.OMA.anc_solution : type_of% @OMA.S_mo_426636.main := by
-  apply SobolevSharpRootAssembly.main
-  · intro n p hp hpn classicalRatios fractionalRatios c hc
-    exact SobolevSharp.eventually_canonical_energyInf_lt hp hpn hc
-  · intro n p hp hpn classicalRatios fractionalRatios c hc
-    exact SobolevSharp.eventually_canonical_energyInf_gt hp hpn hc
 
 end V2MO426636
 
-
 -- Step mo-426636.R1.H2: hypothesis H2 of reduction mo-426636.R1
--- Credit: @ryoiwata
 -- H2 := ∀ (n : ℕ) (p : ℝ), 1 < p → p < n →   let classicalRatios : Set ℝ := {r | ∃ f : Space n → ℝ,     (ContDiff ℝ ∞ f ∧ HasCompactSupport f) ∧ 0 < normPower p (critical n p 1) f ∧       r = gradientEnergy p f / normPower p (critical n p 1) f}   let fractionalRatios (s : ℝ) : Set ℝ := {r | ∃ f : Space n → ℝ,     (ContDiff ℝ ∞ f ∧ HasCompactSupport f) ∧ 0 < normPower p (critical n p s) f ∧       r = fractionalEnergy p s f / normPower p (critical n p s) f}   ∀ c < bbmFactor n p * sInf classicalRatios,     ∀ᶠ s in 𝓝[<] (1 : ℝ), c < sInf (fractionalRatios s)  private theorem canonical_sharp_eq_inv {n : ℕ} (p q : ℝ) (hq : 0 < q)     (E : (Space n → ℝ) → ℝ) (hEnonneg : ∀ f, 0 ≤ E f)     (hpos : 0 < sInf {r : ℝ | ∃ f : Space n → ℝ,       (ContDiff ℝ ∞ f ∧ HasCompactSupport f) ∧ 0 < normPower p q f ∧ r = E f / normPower p q f}) :     sharp n p q E = (sInf {r : ℝ | ∃ f : Space n → ℝ,       (ContDiff ℝ ∞ f ∧ HasCompactSupport f) ∧ 0 < normPower p q f ∧ r = E f / normPower p q f})⁻¹ := by   let IsTest (f : Space n → ℝ) := ContDiff ℝ ∞ f ∧ HasCompactSupport f   have hsets : {C : ℝ | 0 ≤ C ∧ ∀ f : Space n → ℝ, ContDiff ℝ ∞ f → HasCompactSupport f →       normPower p q f ≤ C * E f} = {C : ℝ | 0 ≤ C ∧ ∀ f, IsTest f → normPower p q f ≤ C * E f} := by     ext C     exact ⟨fun ⟨hC, h⟩ => ⟨hC, fun f hf => h f hf.1 hf.2⟩,       fun ⟨hC, h⟩ => ⟨hC, fun f hf hcs => h f ⟨hf, hcs⟩⟩⟩   unfold sharp   rw [hsets]   exact SobolevSharpReduction.sharp_eq_inv_energyInf IsTest (normPower p q) E     (fun f _ => hEnonneg f) (SobolevSharpReduction.exists_positive_test_norm n p hq) hpos
 
 theorem OMA.solution : OMA.R_mo_426636_R1.H2 := by
