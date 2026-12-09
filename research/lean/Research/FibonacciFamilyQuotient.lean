@@ -7,7 +7,7 @@ namespace FibonacciQuarticDirections
 
 open FibonacciInertPayments FibonacciRecipientPacking
 
-private theorem lcm_level {J : Finset ℕ} (pos : ∀ u ∈ J, 0<u) {l j : ℕ}
+theorem lcm_level {J : Finset ℕ} (pos : ∀ u ∈ J, 0<u) {l j : ℕ}
     (lp : l.Prime) (power : l^(j+1) ∣ J.lcm id) : ∃ u ∈ J, l^(j+1) ∣ u := by
   have nz : J.lcm id ≠ 0 := Finset.lcm_ne_zero_iff.mpr (fun u hu => (pos u hu).ne')
   have ht := (lp.pow_dvd_iff_le_factorization nz).mp power
@@ -16,7 +16,7 @@ private theorem lcm_level {J : Finset ℕ} (pos : ∀ u ∈ J, 0<u) {l j : ℕ}
   obtain ⟨u,hu,lt⟩ := Finset.lt_sup_iff.mp hs
   exact ⟨u,hu,(lp.pow_dvd_iff_le_factorization (pos _ hu).ne').mpr lt⟩
 
-private theorem own_rank {i : ℕ} (big : 5 ≤ i) : PrimitiveAt i.fib i := by
+theorem fibonacci_own_rank {i : ℕ} (big : 5 ≤ i) : PrimitiveAt i.fib i := by
   refine ⟨by omega,dvd_refl _,?_⟩
   intro u pos lt div
   have bound := Nat.le_of_dvd (Nat.fib_pos.mpr pos) div
@@ -47,8 +47,8 @@ theorem family_quotient_bound {n I : ℕ} (hn : 0<n) (bigI : 5≤I) (J : Finset 
   classical
   let p := I.fib
   let t := (I+2).fib
-  have pRank : PrimitiveAt p I := own_rank bigI
-  have tRank : PrimitiveAt t (I+2) := own_rank (i:=I+2) (by omega)
+  have pRank : PrimitiveAt p I := fibonacci_own_rank bigI
+  have tRank : PrimitiveAt t (I+2) := fibonacci_own_rank (i:=I+2) (by omega)
   have pSize : I ≤ p := Nat.le_fib_self bigI
   have tSize : I ≤ t := (show I ≤ I+2 by omega).trans (Nat.le_fib_self (n:=I+2) (by omega))
   have distinct : p≠t := ((Nat.fib_lt_fib (show 2≤I by omega)).mpr (show I<I+2 by omega)).ne

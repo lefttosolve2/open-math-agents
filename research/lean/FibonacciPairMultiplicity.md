@@ -1,0 +1,39 @@
+# How reciprocal-square pairs limit higher Fibonacci ranks
+
+In the full distinct-donor branch of Erdős 1052, let $n$ satisfy the unitary-perfect identity and take any family of $m$ distinct pairs of odd primes $p<t$ with $p^2\parallel n$, $t^2\parallel n$, $p\mid t^2+1$ and $t\mid p^2+1$. The branch has at most 57 repeated odd prime bases. Among them are two distinct donors $x,y$ between 41,249 and 63,472, each congruent to 1 modulo 3, with $2x-1$ and $2y-1$ prime. The branch also prescribes exponent one at 3, 5 and 19 and excludes 17. [Branch hypotheses](https://github.com/lefttosolve2/open-math-agents/blob/ed58dd7dc6865f8c4a094d2b9929d4f5897c4cf8/reductions/Erdos1052.erdos_1052.R1.H2.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.R1.H2.R2.H3.R1.H2.R1.lean#L96-L114)
+
+Write $p=F_i$ and $t=F_{i+2}$. The reciprocal-square descent and the exclusions at 5 and 17 give $i\equiv89\pmod{90}$ and prime indices $i,i+2$. Form $M$ as the least common multiple of the reduced indices $(i-2)/3,(i+4)/3$ from the family. They are odd and coprime to 15. Write $e_\ell=v_\ell(n)$ and $t_\ell=v_\ell(M)$. Let $L$ contain the prime divisors of $M$ outside $1,-1\pmod{40}$. [Descent, cofactor identities and index congruence](FibonacciResidueRecipients.md) · [Prime-power layers and family lcm](FibonacciQuarticDirections.md)
+
+**There are at most 27 reciprocal-square pairs. Across the whole family, the factors of $M$ in $L$ that occur at most once in $n$ satisfy**
+
+$$
+\sum_{\substack{\ell\in L\\ e_\ell\le1}} (t_\ell-1) + 2m \le 55.
+$$
+
+For two pairs this permits at most 51 occurrences beyond the first, summed across those primes. With 27 pairs it permits at most one. At that endpoint, at most two distinct primes in $L$ other than $x,y$ and outside $29\pmod{40}$ can have their squares dividing $M$. Including the two donors raises this last bound to four. These are necessary conditions and do not assert that a candidate with 27 pairs exists. [Lean proof of both inequalities](Research/FibonacciPairMultiplicity.lean)
+
+## Why each pair removes two possible recipients
+
+The two rows in a pair give $(p^2+1)/t=F_{i-2}$ and $(t^2+1)/p=F_{i+4}$. Each prime dividing a Fibonacci number at either reduced index also divides the corresponding square row and hence $n$. Every odd such prime is 1 modulo 4, because $-1$ is a square modulo that prime. [Square-row identities](ReciprocalFibonacciPacking.md#weights-available-to-the-two-square-rows)
+
+For each $\ell\in L$ and each level $2\le j\le t_\ell$, a reduced index is divisible by $\ell^j$. The earlier residue argument gives a prime recipient $q\mid n$ whose Fibonacci rank, the first positive $d$ for which $q\mid F_d$, equals $\ell^j$. If $v_q(n)$ is odd, that argument gives $\ell^j\mid q+1\mid q^{v_q(n)}+1$. By the unitary-perfect identity this forces $e_\ell\ge j$. Consequently, when $e_\ell\le1$, the recipient has even positive exponent. Distinct prime powers give different recipients because each prime has just one rank. [Choice of recipient](Research/FibonacciQuarticDirections.lean) · [Higher-level injection](Research/FibonacciUpperLevels.lean)
+
+The $2m$ paired bases have the prime ranks $i$ and $i+2$. They are all distinct. The first indices in different pairs are distinct, and the two kinds of indices are 89 and 1 modulo 90 respectively. Strict increase of Fibonacci numbers in this range then separates their values. Every paired base exceeds $63{,}472$, since $F_{89}>63{,}472$. Thus the $2m$ paired bases and the two bounded donors already occupy $2m+2$ of the 57 places. In particular $m\le27$. No paired base has rank $\ell^j$ with $j\ge2$. [Pair cardinality and congruences](Research/FibonacciPairReservations.lean) · [Rank exclusion](Research/FibonacciUpperLevels.lean)
+
+## The two bounded donors
+
+For a bounded donor $q$ to be selected, it must divide a square row. This forces $q\equiv1\pmod4$ in addition to the donor condition $q\equiv1\pmod3$. Each possible $q$ therefore appears among $41{,}257+12a$ for $0\le a<1{,}852$. Sieving $q$ and $2q-1$ leaves 116 possibilities. None has Fibonacci rank equal to a prime power of exponent at least two. [Lean sieve and rank certificates](Research/FibonacciDonorRanks.lean)
+
+For each survivor the certificate uses one of two exact checks. Either $q$ divides $F_r$ for a prime $r$, or there are coprime $d,e$ with $q\mid F_{de}$, $q\nmid F_d$ and $q\nmid F_e$. The first case forces the rank to divide a prime. In the second case any prime-power rank dividing $de$ would divide $d$ or $e$, contrary to the two nonzero residues. Lean verifies the sieve coverage and all 116 certificates with integer arithmetic. An independent computation iterating the Fibonacci recurrence to the first zero modulo each eligible prime gave the same list, with ranks between 350 and 30,859.
+
+The selected higher-level recipients therefore lie outside all $2m+2$ reserved places, proving the first inequality. Prime ranks can coincide with *first* levels for other pairs. The subtraction of $2m$ counts only levels above the first.
+
+## Squared index primes
+
+The Fibonacci recurrence modulo 8 and modulo 5 gives $F_i,F_{i+2}\equiv1\pmod{40}$ or $F_i,F_{i+2}\equiv29\pmod{40}$ in every pair. If $\ell\in L$ is outside $29\pmod{40}$ and differs from $x,y$, a repeated $\ell$ in $n$ is therefore outside all $2m+2$ reserved places. There are at most $55-2m$ such repeated primes. Among the remaining $\ell$ with $e_\ell\le1$, each $\ell^2\mid M$ contributes at least one to the first inequality. This gives
+
+$$
+\#\{\ell\in L : \ell^2\mid M,\ \ell\not\equiv29\pmod{40},\ \ell\notin\{x,y\}\}+4m\le110.
+$$
+
+The bounds hold regardless of the number or sizes of exterior nonseeds. The Lean endpoint takes the explicit branch constraints, the prime Fibonacci indices and the square-row membership and congruence conditions as hypotheses. The argument above and the earlier descent supply them for the indicated reciprocal-square pairs. General cycles with other exponents and the absolute bound on $v_2(n)$ remain open. [Checked endpoints](Research/FibonacciPairMultiplicity.lean)
