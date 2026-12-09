@@ -50,6 +50,8 @@ roots = [
   "SixfoldDissectionSpectrum",
   "SmallDisconnectedTables",
   "NonseparatedDissectionSpectrum",
+  "LatticeVertexValence",
+  "ExactSixfoldDissectionSpectrum",
   "RealDissections",
   "CheckRealDissections",
   "Adjacency",

@@ -1,3 +1,4 @@
+import ExactSixfoldDissectionSpectrum
 import NonseparatedDissectionSpectrum
 import SixfoldDissectionSpectrum
 import NonseparatedPerfectDissections
@@ -125,3 +126,8 @@ import TileCountProgressions
 #print axioms NS.disconnected_line32
 #print axioms TriLower.HasNonseparatedPerfectDissection.perfect
 #print axioms TriLower.nonseparated_perfect_dissection_of_ge_thirty
+#print axioms TriLower.DissectionEdges.at_most_six_vertices
+#print axioms TriLower.DissectionEdges.extreme_points_eq_vertices
+#print axioms TriLower.DissectionEdges.extreme_iff_atVertex
+#print axioms TriLower.DissectionEdges.at_most_six_extreme_points
+#print axioms TriLower.TwoTile.exactly_sixfold_dissection_of_ge_thirty_three
