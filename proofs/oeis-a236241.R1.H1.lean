@@ -1,7 +1,11 @@
 import OMAReductions.R_oeis_a236241_R1
+set_option maxHeartbeats 3500000 in
+section
+set_option maxRecDepth 32768 in
+section
+open Nat
+open Finset
 
--- Credit: @lania980
--- Problem by Zhi-Wei Sun, reduction by @goldjoshua81-dev.
 -- Each table entry is a k for n = 20 + i. See note #989446 for an earlier witness-table plan.
 open OMA.S_oeis_a236241
 
@@ -20,45 +24,41 @@ private def witness (i : ℕ) : ℕ :=
 
 private def indices : List ℕ := [5, 7, 8, 12, 13]
 
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 32768 in
 private theorem check_witnesses : ∀ i : Fin 141,
-    let n := 20 + i.val
-    let k := witness i.val
-    0 < k ∧ k < n ∧ 8 ∣ Nat.totient (n-k) ∧
-      Nat.totient k + Nat.totient (n-k)/8 ∈ indices := by
+    let n := 20 + i.1
+    let k := witness i.1
+    0 < k ∧ k < n ∧ 8 ∣ totient (n-k) ∧
+      totient k + totient (n-k)/8 ∈ indices := by
   decide +kernel
 
-private theorem prime_at {j p : ℕ} (hp : p.Prime) (hc : Nat.count Nat.Prime p = j-1) :
+private theorem prime_at {j p : ℕ} (hp : p.Prime) (hc : count Nat.Prime p = j-1) :
     prime j = p := by
   unfold prime
   rw [← hc]
-  exact Nat.nth_count hp
+  exact nth_count hp
 
-set_option maxHeartbeats 3500000 in
-set_option maxRecDepth 32768 in
 private theorem prime_value {j : ℕ} (h : j ∈ indices) :
     ((2*j).choose j + prime j).Prime := by
   simp only [indices, List.mem_cons, List.not_mem_nil, or_false] at h
   rcases h with rfl|rfl|rfl|rfl|rfl
   · rw [prime_at (j:=5) (p:=11) (by decide) (by decide)]
-    rw [Nat.choose_eq_descFactorial_div_factorial]
+    rw [choose_eq_descFactorial_div_factorial]
     change Nat.Prime 263
     norm_num1
   · rw [prime_at (j:=7) (p:=17) (by decide) (by decide)]
-    rw [Nat.choose_eq_descFactorial_div_factorial]
+    rw [choose_eq_descFactorial_div_factorial]
     change Nat.Prime 3449
     norm_num1
   · rw [prime_at (j:=8) (p:=19) (by decide) (by decide)]
-    rw [Nat.choose_eq_descFactorial_div_factorial]
+    rw [choose_eq_descFactorial_div_factorial]
     change Nat.Prime 12889
     norm_num1
   · rw [prime_at (j:=12) (p:=37) (by decide) (by decide)]
-    rw [Nat.choose_eq_descFactorial_div_factorial]
+    rw [choose_eq_descFactorial_div_factorial]
     change Nat.Prime 2704193
     norm_num1
   · rw [prime_at (j:=13) (p:=41) (by decide) (by decide)]
-    rw [Nat.choose_eq_descFactorial_div_factorial]
+    rw [choose_eq_descFactorial_div_factorial]
     change Nat.Prime 10400641
     norm_num1
 
@@ -68,10 +68,10 @@ theorem OMA.solution : OMA.R_oeis_a236241_R1.H1 := by
   classical
   intro n lo hi
   let i : Fin 141 := ⟨n-20, by omega⟩
-  have hn : 20+i.val = n := by dsimp [i]; omega
+  have hn : 20+i.1 = n := by dsimp [i]; omega
   have check := A236241Finite.check_witnesses i
   dsimp only at check
   rw [hn] at check
   obtain ⟨hk,kn,hd,hm⟩ := check
-  exact Finset.card_pos.mpr ⟨A236241Finite.witness i.val, Finset.mem_filter.mpr
-    ⟨Finset.mem_Ioo.mpr ⟨hk,kn⟩,hd,A236241Finite.prime_value hm⟩⟩
+  exact card_pos.2 ⟨A236241Finite.witness i.1, mem_filter.2
+    ⟨mem_Ioo.2 ⟨hk,kn⟩,hd,A236241Finite.prime_value hm⟩⟩

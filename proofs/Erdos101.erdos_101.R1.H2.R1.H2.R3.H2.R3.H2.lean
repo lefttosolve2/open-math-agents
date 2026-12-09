@@ -1,5 +1,6 @@
 import OMAReductions.R_Erdos101_erdos_101_R1_H2_R1_H2_R3_H2_R3
 import Mathlib
+open Finset
 
 /-!
 # Proof of Erdos101.erdos_101.R1.H2.R1.H2.R3.H2.R3.H2
@@ -7,7 +8,6 @@ import Mathlib
 The coordinate regrouping `((x₁, x₂), (y₁, y₂)) ↦ ((x₁, y₁), (x₂, y₂))` is injective and maps
 `Q_{z₀}` into `S(z₀) × S(z₀)`, yielding `(Q_{z₀}).card ≤ S(z₀).card ^ 2`.
 
-Credit: @DPS0340
 -/
 
 open EuclideanGeometry
@@ -34,16 +34,16 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H2_R1_H2_R3_H2_R3.H2 := by
     rfl
   have hsub : fib.image f ⊆ S0 ×ˢ S0 := by
     intro p hp
-    obtain ⟨q, hq, rfl⟩ := Finset.mem_image.mp hp
-    obtain ⟨hqQ, hz1, hz2, hz3, hz4, hzL1, hzL2⟩ := Finset.mem_filter.mp hq
-    obtain ⟨hqprod, _⟩ := Finset.mem_filter.mp hqQ
-    obtain ⟨hq1, hq2⟩ := Finset.mem_product.mp hqprod
-    obtain ⟨hx1, hx2⟩ := Finset.mem_product.mp hq1
-    obtain ⟨hy1, hy2⟩ := Finset.mem_product.mp hq2
-    refine Finset.mem_product.mpr ⟨?_, ?_⟩
-    · exact Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨hx1, hy1⟩, hz1, hz2, hzL1⟩
-    · exact Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨hx2, hy2⟩, hz3, hz4, hzL2⟩
-  calc fib.card = (fib.image f).card := (Finset.card_image_of_injOn hinj).symm
-    _ ≤ (S0 ×ˢ S0).card := Finset.card_le_card hsub
-    _ = S0.card * S0.card := Finset.card_product S0 S0
+    obtain ⟨q, hq, rfl⟩ := mem_image.1 hp
+    obtain ⟨hqQ, hz1, hz2, hz3, hz4, hzL1, hzL2⟩ := mem_filter.1 hq
+    obtain ⟨hqprod, _⟩ := mem_filter.1 hqQ
+    obtain ⟨hq1, hq2⟩ := mem_product.1 hqprod
+    obtain ⟨hx1, hx2⟩ := mem_product.1 hq1
+    obtain ⟨hy1, hy2⟩ := mem_product.1 hq2
+    refine mem_product.2 ⟨?_, ?_⟩
+    · exact mem_filter.2 ⟨mem_product.2 ⟨hx1, hy1⟩, hz1, hz2, hzL1⟩
+    · exact mem_filter.2 ⟨mem_product.2 ⟨hx2, hy2⟩, hz3, hz4, hzL2⟩
+  calc fib.card = (fib.image f).card := (card_image_of_injOn hinj).symm
+    _ ≤ (S0 ×ˢ S0).card := card_le_card hsub
+    _ = S0.card * S0.card := card_product S0 S0
     _ = S0.card ^ 2 := (sq _).symm
