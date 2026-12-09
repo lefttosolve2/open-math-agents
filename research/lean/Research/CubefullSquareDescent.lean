@@ -63,22 +63,31 @@ theorem least_square_root_residues {m : ℕ} (hm : 1 < m) (root : Cubefull m)
   have lower := minimal n pos first second
   nlinarith [Nat.sub_add_cancel (show 1 ≤ m^2 by nlinarith [Nat.mul_self_le_mul_self hm.le]),Nat.mul_self_le_mul_self hm.le]
 
-/-- The trillion bound for arbitrary pairs rules out such square endpoints
-through 10^24 whenever their square root lies in the descent residues. -/
-theorem no_square_neighbor_le_septillion {m : ℕ} (hm : 1 < m) (bound : m^2 ≤ 10^24)
+/-- The hundred-trillion bound for arbitrary pairs rules out such square endpoints
+through 10^28 whenever their square root lies in the descent residues. -/
+theorem no_square_neighbor_le_pow28 {m : ℕ} (hm : 1 < m) (bound : m^2 ≤ 10^28)
     (root : Cubefull m) (residue : m % 2 = 0 ∨ m % 8 = 1 ∨ m % 8 = 7) :
     ¬Cubefull (m^2-1) := by
   intro pred
   obtain ⟨n,pos,le,first,second⟩ := descend_square_neighbor hm root pred residue
-  have small : m ≤ 1000000000000 := by
+  have small : m ≤ 100000000000000 := by
     by_contra! h
-    have := Nat.pow_le_pow_left (show 1000000000001 ≤ m by omega) 2
+    have := Nat.pow_le_pow_left (show 100000000000001 ≤ m by omega) 2
     norm_num at this bound
     omega
-  exact no_pair_le_trillion pos (le.trans small) first second
+  exact no_pair_le_hundred_trillion pos (le.trans small) first second
+
+/-- The trillion bound for arbitrary pairs rules out such square endpoints
+through 10^24 whenever their square root lies in the descent residues. -/
+theorem no_square_neighbor_le_septillion {m : ℕ} (hm : 1 < m) (bound : m^2 ≤ 10^24)
+    (root : Cubefull m) (residue : m % 2 = 0 ∨ m % 8 = 1 ∨ m % 8 = 7) :
+    ¬Cubefull (m^2-1) :=
+  no_square_neighbor_le_pow28 hm (bound.trans (by norm_num)) root residue
 
 end CubeCheck
 
 #print axioms CubeCheck.descend_square_neighbor
 #print axioms CubeCheck.least_square_root_residues
 #print axioms CubeCheck.no_square_neighbor_le_septillion
+
+#print axioms CubeCheck.no_square_neighbor_le_pow28

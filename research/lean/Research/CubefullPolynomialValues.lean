@@ -5,7 +5,9 @@ import Research.CubefullFactorization
 
 Every cubefull neighbor of a cube with base `a ≥ 2` forces either `27(a-1)`
 or `27(a+1)` to be cubefull. Counting cube–fourth-power–fifth-power products
-bounds the number of such cubes up to `T^9` by `80*T` for every positive T.
+bounds the number of such cubes up to `T^9` by `80*T`. Examining cubes modulo
+27 shows that the shifted base is cubefull or nine times a cubefull integer,
+improving the bound to `30*T` for every positive T.
 
 More generally, for a fixed integer polynomial f and a simple root r of
 `f(X)-f(r)`, a cubefull nonzero difference `f(x)-f(r)` forces
@@ -372,6 +374,142 @@ theorem polynomial_cubefull_count_by_support {f : ℤ[X]} {r : ℤ} (hderiv : f.
     exact (cop.pow_left 3 |>.pow_right 3).dvd_of_dvd_mul_left qr
   exact (card_le_card sub).trans (fullOutside_count _ (fun _ hp => (Nat.mem_primeFactors.mp hp).1) _)
 
+private theorem split_nine {u : ℕ} (pos : 0 < u) (scaled : Cubefull (27*u))
+    (high : 3 ∣ u → 9 ∣ u) : Cubefull u ∨ ∃ v, 0 < v ∧ u=9*v ∧ Cubefull v := by
+  have other {p : ℕ} (qp : p.Prime) (different : p ≠ 3) (du : p ∣ u) : p^3 ∣ u := by
+    have all := scaled p (Nat.mem_primeFactors.mpr ⟨qp,dvd_mul_of_dvd_right du _,by positivity⟩)
+    have cop := (Nat.coprime_primes qp Nat.prime_three).mpr different
+    exact (show (p^3).Coprime 27 by simpa using (cop.pow_left 3 |>.pow_right 3)).dvd_of_dvd_mul_left all
+  by_cases ok : 3 ∣ u → 27 ∣ u
+  · left
+    intro p hp
+    obtain ⟨prime,du,-⟩ := Nat.mem_primeFactors.mp hp
+    by_cases e : p=3
+    · subst p; exact ok du
+    exact other prime e du
+  push Not at ok
+  obtain ⟨v,hv⟩ := high ok.1
+  right
+  refine ⟨v,by omega,hv,?_⟩
+  intro p hp
+  obtain ⟨qp,dv,-⟩ := Nat.mem_primeFactors.mp hp
+  have diff : p ≠ 3 := by rintro rfl; omega
+  have du := hv ▸ dvd_mul_of_dvd_right dv 9
+  have all := other qp diff du
+  have cop := (Nat.coprime_primes qp Nat.prime_three).mpr diff
+  exact (show (p^3).Coprime 9 by simpa using (cop.pow_left 3 |>.pow_right 2)).dvd_of_dvd_mul_left (hv ▸ all)
+
+private theorem cube_mod_nine {a : ℕ} (h : a^3 % 27 = 1 ∨ a^3 % 27 = 26) :
+    (a^3 % 27 = 1 → a % 9 = 1) ∧ (a^3 % 27 = 26 → a % 9 = 8) := by
+  rw [Nat.pow_mod] at h ⊢
+  have bound := Nat.mod_lt a (by decide : 0 < 27)
+  have e : a%9 = a%27%9 := by omega
+  rw [e]
+  generalize a % 27 = r at *
+  interval_cases r <;> norm_num at *
+
+/-- A cubefull predecessor of a cube forces the base minus one to be cubefull
+or nine times a positive cubefull integer. -/
+theorem cube_predecessor_base {a : ℕ} (ha : 1<a) (h : Cubefull (a^3-1)) :
+    Cubefull (a-1) ∨ ∃ v, 0<v ∧ a-1=9*v ∧ Cubefull v := by
+  apply split_nine (by omega) (cubefull_below_cube ha h)
+  intro three
+  obtain ⟨k,he⟩ := three
+  have eq : a = 3*k+1 := by omega
+  have form : a^3 = 3*(9*k^3+9*k^2+3*k)+1 := by rw [eq]; ring
+  have d : 3 ∣ a^3-1 := ⟨9*k^3+9*k^2+3*k, by rw [form]; omega⟩
+  have ap : 0 < a^3-1 := by have hle : a ≤ a^3 := Nat.le_self_pow (by decide) a; omega
+  have cube := h 3 (Nat.mem_primeFactors.mpr ⟨Nat.prime_three,d,ap.ne'⟩)
+  norm_num at cube
+  have e : a^3%27 = 1 := by omega
+  have rem := (cube_mod_nine (Or.inl e)).1 e
+  omega
+
+/-- The successor of the base satisfies the same dichotomy when the successor
+of its cube is cubefull. -/
+theorem cube_successor_base {a : ℕ} (ha : 2≤a) (h : Cubefull (a^3+1)) :
+    Cubefull (a+1) ∨ ∃ v, 0<v ∧ a+1=9*v ∧ Cubefull v := by
+  apply split_nine (by omega) (cubefull_above_cube ha h)
+  intro three
+  have eq : a=3*(a/3)+2 := by omega
+  have form : a^3+1 = 3*(9*(a/3)^3+18*(a/3)^2+12*(a/3)+3) := by
+    nth_rw 1 [eq]; ring
+  have d : 3 ∣ a^3+1 := ⟨_,form⟩
+  have cube := h 3 (Nat.mem_primeFactors.mpr ⟨Nat.prime_three,d,by positivity⟩)
+  norm_num at cube
+  have e : a^3%27 = 26 := by omega
+  have rem := (cube_mod_nine (Or.inr e)).2 e
+  omega
+
+
+/-- The number of positive cubefull integers up to X is at most ten times
+the real cube root of X, including when X is not a perfect cube. -/
+theorem cubefull_count_real (X : ℕ) :
+    ((fullOutside ∅ X).card : ℝ) ≤ 10*(X:ℝ)^(1/3:ℝ) := by
+  have b := pseries_bound (show -(4/3:ℝ) < -1 by norm_num)
+  have c := pseries_bound (show -(5/3:ℝ) < -1 by norm_num)
+  norm_num at b c
+  have upper := power_product_count X (fullOutside ∅ X) (by
+    intro n hn
+    obtain ⟨box,good⟩ := mem_filter.mp hn
+    obtain ⟨lo,hi⟩ := mem_Icc.mp box
+    exact ⟨hi,exists_power_product lo (fun q hq => good q hq (by simp))⟩)
+  have pos : 0 ≤ ∑' n : ℕ, (n:ℝ)^(-(5/3):ℝ) := tsum_nonneg fun _ => by positivity
+  have a := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left b
+    (by positivity : 0 ≤ (X:ℝ)^(1/3:ℝ))) pos
+  have e := mul_le_mul_of_nonneg_left c (by positivity : 0 ≤ (X:ℝ)^(1/3:ℝ)*4)
+  linarith
+
+/-- At most thirty times T cubes between 8 and T^9 have a cubefull neighbor. -/
+theorem at_most_thirty_mul_cube_neighbors (T : ℕ) (hT : 0<T) :
+    (cubeNeighborBases (T^3)).card ≤ 30*T := by
+  classical
+  let K := T^3
+  let B := fullOutside ∅ K
+  let C := fullOutside ∅ (K/9)
+  let U := B ∪ C.image (fun x => 9*x)
+  have into {u : ℕ} (pos : 0<u) (bound : u≤K)
+      (full : Cubefull u ∨ ∃ v, 0<v ∧ u=9*v ∧ Cubefull v) : u∈U := by
+    rcases full with yes | ⟨v,hv,rfl,yes⟩
+    · exact mem_union_left _ (mem_filter.mpr ⟨mem_Icc.mpr ⟨pos,bound⟩,fun q hq _ => yes q hq⟩)
+    · exact mem_union_right _ (mem_image.mpr ⟨v,mem_filter.mpr
+        ⟨mem_Icc.mpr ⟨hv,by omega⟩, fun q hq _ => yes q hq⟩,rfl⟩)
+  have contained : cubeNeighborBases K ⊆ (U.image (·+1) ∪ U.image (·-1)) ∪ {K} := by
+    intro a ha
+    obtain ⟨box,side⟩ := mem_filter.mp ha
+    obtain ⟨lo,hi⟩ := mem_Icc.mp box
+    by_cases edge : a=K
+    · exact mem_union_right _ (by simp [edge])
+    apply mem_union_left
+    rcases side with below | above
+    · exact mem_union_left _ (mem_image.mpr ⟨a-1,into (by omega) (by omega)
+        (cube_predecessor_base lo below),by omega⟩)
+    · exact mem_union_right _ (mem_image.mpr ⟨a+1,into (by omega) (by omega)
+        (cube_successor_base lo above),by omega⟩)
+  have b : B.card ≤ 10*T := by simpa [B,K] using fullOutside_count ∅ (by simp) T
+  have small : 8*(K/9) < T^3 := by have pos : 0<K := pow_pos hT 3; change _ < K; omega
+  have hp : ((K/9 : ℕ):ℝ) < ((T:ℝ)/2)^3 := by
+    have hs : 8*((K/9 : ℕ):ℝ) < (T:ℝ)^3 := by exact_mod_cast small
+    linarith
+  have hr := Real.rpow_lt_rpow (by positivity : (0:ℝ) ≤ ((K/9 : ℕ):ℝ)) hp (by norm_num : (0:ℝ)<1/3)
+  rw [← Real.rpow_natCast ((T:ℝ)/2) 3,← Real.rpow_mul (by positivity)] at hr
+  norm_num at hr
+  have c : C.card < 5*T := by
+    have h := cubefull_count_real (K/9)
+    change ((C.card : ℕ):ℝ) ≤ _ at h
+    exact_mod_cast (show (C.card:ℝ) < 5*(T:ℝ) by linarith)
+  have hu := card_union_le B (C.image (fun x => 9*x))
+  have v : (C.image (fun x => 9*x)).card ≤ C.card := card_image_le
+  have sum := card_le_card contained
+  have s1 := card_union_le (U.image (·+1) ∪ U.image (·-1)) {K}
+  have s2 := card_union_le (U.image (·+1)) (U.image (·-1))
+  have s3 : (U.image (·+1)).card ≤ U.card := card_image_le
+  have s4 : (U.image (·-1)).card ≤ U.card := card_image_le
+  change U.card ≤ _ at hu
+  rw [card_singleton] at s1
+  change (cubeNeighborBases K).card ≤ _
+  omega
+
 end CubeCheck
 
 #print axioms CubeCheck.power_product_count
@@ -387,3 +525,8 @@ end CubeCheck
 
 #print axioms CubeCheck.fullOutside_count
 #print axioms CubeCheck.polynomial_cubefull_count_by_support
+
+#print axioms CubeCheck.cube_predecessor_base
+#print axioms CubeCheck.cube_successor_base
+#print axioms CubeCheck.cubefull_count_real
+#print axioms CubeCheck.at_most_thirty_mul_cube_neighbors

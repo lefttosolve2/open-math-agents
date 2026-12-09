@@ -1,154 +1,2384 @@
-import Research.CubefullFactorization
-/-!
-# A certified lower bound for consecutive cubefull integers
-
-Every positive cubefull integer is a cube times a fourth power times a fifth
-power. An even cubefull integer is a multiple of eight. A bit table labels
-its quotient by eight oppositely from the quotients required by either odd
-neighbor. The kernel checks the labels on all generating products in range.
--/
+import Research.CubefullCertificates.Block22
+import Research.CubefullCertificates.Block23
 
 namespace CubeCheck
-open Finset
 
-private def scan (fits pred : ℕ → Bool) : ℕ → ℕ → Bool
-  | 0, lo => !fits lo || pred lo
-  | k+1, lo =>
-    !fits lo || (scan fits pred k lo && scan fits pred k (lo+2^k))
+open Certificate
+set_option maxRecDepth 65536
 
-private theorem scan_spec {fits pred : ℕ → Bool} {depth lo i : ℕ}
-    (ok : scan fits pred depth lo = true)
-    (hlo : lo ≤ i) (hhi : i < lo + 2^depth)
-    (mon : ∀ j ≤ i, fits j = true) : pred i = true := by
-  induction depth generalizing lo with
-  | zero =>
-    have : lo = i := by simp at hhi; omega
-    subst lo
-    simpa [scan,mon i (le_refl _)] using ok
-  | succ k ih =>
-    simp only [scan,mon lo hlo,Bool.not_true,Bool.false_or,Bool.and_eq_true] at ok
-    rw [pow_succ] at hhi
-    by_cases hi : i < lo + 2^k
-    · exact ih ok.1 hlo hi
-    · exact ih ok.2 (by omega) (by omega)
+private theorem row_leaf {c : ℕ} (h : bBlock color c 12 1 = true) : rowBlock 0 c = true := by
+  change (false || bBlock color c 12 1) = true
+  simp only [Bool.false_or, h]
 
-private def limit : ℕ := 1000000000001
 
-private def mark (tag : ℕ → Bool) (x : ℕ) : Bool :=
-  if x%2 = 0 then (x%8 == 0) && tag (x/8)
-  else if x%8 = 1 then !tag (x/8)
-  else if x%8 = 7 then !tag (x/8+1)
-  else true
+private theorem a_1_1_10_1 : aBlock 1 1 10 1 = true := a_join (k := 9) (x := 1) a_1_1_9_1 a_1_1_9_513
 
-private def checkC (tag : ℕ → Bool) (c : ℕ) : Bool :=
-  scan (fun b => decide (b^4*c^5 ≤ limit)) (fun b =>
-    let scale := b^4*c^5
-    scan (fun a => decide (a^3*scale ≤ limit)) (fun a => mark tag (a^3*scale)) 14 1) 10 1
+private theorem a_1_1_10_1025 : aBlock 1 1 10 1025 = true := a_join (k := 9) (x := 1025) a_1_1_9_1025 a_1_1_9_1537
 
-private theorem from_checks (tag : ℕ → Bool) (checks : ∀ c, 0 < c → c ≤ 251 → checkC tag c = true)
-    {a b c : ℕ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (h : a^3*(b^4*c^5) ≤ limit) :
-    mark tag (a^3*(b^4*c^5)) = true := by
-  have A : 1 ≤ a^3 := Nat.one_le_pow _ _ ha
-  have B : 1 ≤ b^4 := Nat.one_le_pow _ _ hb
-  have C : 1 ≤ c^5 := Nat.one_le_pow _ _ hc
-  have hbc : b^4*c^5 ≤ limit := le_trans (Nat.le_mul_of_pos_left _ A) h
-  have cb : c ≤ 251 := by
-    by_contra! H
-    have h' := Nat.pow_le_pow_left (show 252 ≤ c by omega) 5
-    have h'' := Nat.le_mul_of_pos_left (c^5) B
-    norm_num [limit] at h' hbc ⊢
-    omega
-  have bb : b < 1+2^10 := by
-    by_contra! H
-    have h' := Nat.pow_le_pow_left H 4
-    have h'' := Nat.le_mul_of_pos_right (b^4) C
-    norm_num [limit] at h' hbc ⊢
-    omega
-  have ab : a < 1+2^14 := by
-    by_contra! H
-    have h' := Nat.pow_le_pow_left H 3
-    have h'' := Nat.le_mul_of_pos_right (a^3) (Nat.mul_pos B C)
-    norm_num [limit] at h' h ⊢
-    omega
-  have row := scan_spec (i := b) (checks c hc cb) hb bb (fun j hj => decide_eq_true
-    ((Nat.mul_le_mul_right (c^5) (Nat.pow_le_pow_left hj 4)).trans hbc))
-  exact scan_spec (i := a) (pred := fun v => mark tag (v^3*(b^4*c^5))) row ha ab (fun j hj => decide_eq_true
-    ((Nat.mul_le_mul_right (b^4*c^5) (Nat.pow_le_pow_left hj 3)).trans h))
+private theorem a_1_1_11_1 : aBlock 1 1 11 1 = true := a_join (k := 10) (x := 1) a_1_1_10_1 a_1_1_10_1025
 
-private theorem incompatible (tag : ℕ → Bool) (n : ℕ)
-    (h : mark tag n = true) (h' : mark tag (n+1) = true) : False := by
-  by_cases e : n%2 = 0
-  · obtain ⟨h₈,yes⟩ : n%8 = 0 ∧ tag (n/8) = true := by simpa [mark,e] using h
-    have e' : (n+1)%2 ≠ 0 := by omega
-    have h₁ : (n+1)%8 = 1 := by omega
-    simp [mark,e',h₁,show (n+1)/8 = n/8 by omega,yes] at h'
-  · have e' : (n+1)%2 = 0 := by omega
-    obtain ⟨h₈,yes⟩ : (n+1)%8 = 0 ∧ tag ((n+1)/8) = true := by simpa [mark,e'] using h'
-    have h₇ : n%8 = 7 := by omega
-    have eq : n/8+1 = (n+1)/8 := by omega
-    simp [mark,e,h₇,eq,yes] at h
-/-- Three bit tables solve the 34,992 label constraints. Each input selects
-one bit per table and takes their exclusive-or. Only the exact labels checked
-by the nine blocks below enter the proof. -/
-private def color (x : ℕ) : Bool :=
-  let b0 := Nat.testBit 0x318a3a1ab503a5199af99fc801f40814896f14d279084220aa782ba3876dc2e4731a47c383f20b9dd401e8e095368c3a310f1eba8287a8ea10450a28187c98983a74465c104085a2441e16372064db51c103b72a1870c562840eb101901a22088902c41c10700842a86de8949b825a88272265f028a353e1053a93ee0ce28fa0c8af0880e8225f83a80abe43a8e82686991a1d5890ebdd609c29a0500689cb26446c005022e8db0461d125e245c2114cc8411e974234b8125400ba1162a5125f59580935080e41731738f40ec2acc0c0f86a6d3150d3600410db40c9f863487da5264f8aa6e8ac4002c2290ce5210c616f8c3c2877043a9925604286a07800e5f32514b64db333f51ab8201a5ca5d90eb44ba11229830a92009893c8c262d9a178273684081846cf5269d390490016f36304a0272a091525441ac40f628021b29429a408070851b3aae09485a4438a522b125d119043e04c148410e96108c809857190c1008510158620d0659ca2c0c3579748c2c4879518000470412c184433601557215310611b9459571447ec584a010900072b0b8226008461e052db28f6891890d12180401904b00744a14c0806826dd12428b82103445ea0a810120295ecf7c244aa80412c8200ec1352179fe22a298e2d005289e08827a1085a5f00a872b85074422867c54b834d3cb0e1d6c62c7987d03354d29881d51a50fc90689a389af05274c30182291b0c49bcebb79b19fc67714e495882654c9b88f23442469882a0d8c2d725844a40732207d3c1e188031f5fd04c01a548e82314e1b3253c6c447c1e24b32a9064d3f5e2e4c39aea1e33538407600a0e9221907fd1daa607000b00b7252f16b9da7a7facc82fab0873a06cd6e22e9cf008ee8989209ce084a11168b43101608510028054596015e554070c8522512642436d604d3c51034f6d6c317872a19a0610020453346831264a0112c4306d5d04c8c2ae4cd80fb54469196052247b8b095ce0388dd291eb248e010ba1a080348ac350e09804f6983dd33d722206144aa863d899018207144d5f83a2a1282c1bf732bb704a90185368fd5084065ab2c06a3b1f1b40e00831a8778a0067acd856c48da761899ca7ad0e60d28a62de860c780f203d0061350007349ecc942a050e1443b5319c94d0001661c44b7a642b3031211f243449c120050ef8fd56d970681004af9307474c415cba00401d6a7c6181a11703b05c88f293df60a5ba05922847e0472960759a4558e690a31d1dca42a11e6c09b20246eb99ebc2cc564d01c1ca052605b5409aede30f4af549399222e008d809dd2c5e221854d3c37a1de6284542cfa88e872208331defe0ea0513d32b9fd24a4e85158b0cc47fa74b5e245c114815e0628374710080b39aee8197400206a124114d22d30774f0c4eac0c70660fe00228a0e0277780c222a0b811f16d025042000c17bd9cfa2e679fa003e9d24e8a023088200b3ea321229788112ab0108960083a0582e4c2980640d44902861d6ee688a985936ade81e856614283cc24d268d89940809818920955624850379863111d337811060805c94840a8ed340115930cae29964d2a200a130284541ba8ed047125f0720a51363b8a419a271b213b05008a9e291288c20830fe59041c24028801580a65d94016024580120240d884092d239704cc33b3b20420826646931d44e6a3109a0319308dde36da400e4bc9f1245400b104ac3025dec0a445222fb000a2e00185710ea026907615b86202dc184d40fd83001903a410bb3a8f003a9a3e1080ab9c230603993013584910172a3d50e1884740dd5226d631530ad93b2188581a3045081a0418689b65029b70e41d45d095433b12f503d4012dd91447ba5498784fc0b6190c50c149800d88ec6e37150d25584c1a3949b544889405800256d6a6032b66a48280ea9c02c12ac2cb15850e901d0398009334c5a88b30167cc8e79d2f4807c544664430e510000b43d5485547b60d380921b928ad7104103fb823e8881791d14164aba89000cfa00d44864296a0115100521ba319d69661b48c715211d9a8a3902015524635009858ce7401204d21242c3421361340d4e610ad8a8d606704872709e6fbf80111534d2ea2a432b420eca7c9f42c5b6ede3932588a6fb69c4ea841c120d984a8311164fa96c1c31c6f761c5494a934493008c2cecc30ae1dcd65138706c12863a54804cbc01fd52856ab70a30484a1a757445317e21d5494380ea02d9119f14019a338d84bc495bb12811193e897204e136b25a5d48822258148bf80c20a0064118380c72962718c7f0882006a2a01687f88ca411eb32f21c021855493e1525230ad47119216bf1b150452551810dd927082cc7d0408a4a3048c13940d250216d3045b0c40912e90968c35d015a64df412ad9318624378af7300883224197860861043915248261628131d862846c890b548f8728a2ba010e3c3e4a4f6250681a990d82542c9230419326fd7123f052e32d368a32f104201193b16590b08043c004554343211b62dc89121da412b53de0a4020d62752a9a264d8410458b6862a4bab2b3e81406b92b46442a620a6e0040a2824841943420000550873922904153c44111c6d2240aee62f96426492201f0d7825050d1c7bc20943874e2592210919442700e37b14e402144460129ce14c510382c93121436e85a1f924821466b218d9179c812f8d339a7643eab (((1124762496719463835 * x + 1795607391544000458) % 2305843009213693951) % 15514)
-  let b1 := Nat.testBit 0xf1910bb5143ca54693fa936d022080cd6401078e5984a80c110801168e380420120fa240586f8945ca721924448cd351d7254115c12401701010f696ed981d01c0215a3004e1da9c3513b2444bc5906e35091f4f2b252f2d7623a74d1dafc128806fd1382983e5b777c5d05616c0480d0ab0d0c2584ea1d31cc49cc6db0a820e70850c443ea212a8fc894b51120a310b51a0d10300c8d6e300800621c12c0860dbc531c7a82d7cf109b83498ce91060a5fea8b954191a24caa2456a263d2222245ad20b8286040bd1a0bd9dd9ed070a820e22b889a49a304187d801871e48c816a8d9bec91028940887853b0994021925973c641b3a87526a43bc60254415534336c25ab07289a07426fc4b4c5da281d5c1ba048729e4c83e05f9102bf8bf03a109969e6a8444c31a884453f64c32a93d2123c4a36ef86c80bb40386a5253832a32229d494c860c8320f8810104bbca25008b03e5a500c50551edac85043f17687018a8c2160850205b4f0831fb25a96e74250187c9c03e8a01ce5351215455865b349ac1f14c62ad45c2e5a8013cc67053805f808526008abc14d49c044db77c1d9a1a551c0059616b05cacfc1b01048dc0c0a474585c622716432e4d4cd52055596520247813f3424e01e849c694655b3368c4bc90320802d1451510ee84542964774818802203061d40011198682a3418e047c0296ad9d45e20c6f9829ac14483ac463b4e17f8a109dd442b8c8415421120c25105660a23843510f0f24016f34c6211c8980613a6844ea5204a9661a2d4cc9086e9e522a800600ca8027393a0a54866a805f0347347e58e8f95eac4fa330289c511d9843821420c833c162c3131f0069c038e4dbe791d1471e81054c3101419a24e16c0a68121881332a0c516b566149288b14944e311724e524b1e6d0501a089509ea9244e6640c2610008c44848d07868cc12c40512219a80ede9fba6742940b78a154423cb10e3c41624287781e196180804e52000166803f2d507e4264f3caeab1570309c8b200b1000aa20b0091444e7c02402757d5840218029e8778ee2943c240c5a0e031c6b0e04604e8e060374c00e8404004f062449396caacace301f8820c84a64d9a022132e4ca07b630335c9ecbe22cb02632164c62d4951f2d00f938299ac3133ac0168fa1535c88d5452003452c021ad6412b31b033d482600c1868e63bc248a09c3d5029310cf3d829e099a249101600a438a289d69575900603a8645e4c8c08eced2930618196c232c37628e17031d896ae3a8317031a825ca419e2d07a73a64d45638283505421f80b1d59c815341443c4ed06817500210e952a88162bb108691008e87c020ac07740a4e161444344929f05c1fc118659b544170227110f180d516744721fa3579034027d1702c11188089299ca621678c84d307b1771d202592102a29ae6ce0b804c85d80204deaa908e00c2a9e8abbf8c4757ca32b5126511189ace8830040a242f1af024470cc70eaa02540830977a000b220402d0291621e095040b9b8c48e3f8b0d36249c803151840430169a848054ac8164d478b115d2a5d3a1c12c042b9ac10718458a01fc08f6082983202701c0e1b422eccb00852fe5503c9404520322a85086a0c2c122089b1bd4890192c70b4c1426a18a0c0d18d2a27c00a00cb6d9f5132cd601667160231dd1479a38a34c020a901ea083a3a04a4447845525dc1410a582251de33107059ed301502100e4ce8460090101949b6116c914226450aae990c69bd5baf18091c9c9784b1241ea9230492f0d5a954105a89099d07604280d290df10c41ed3060c0401651564508aa06a1a0100818b1334a88c11c14ac2e2b15d5d41e613650d09846928c095b01959d18c1604008002660c448d994078498539821b4210a3c109c91dd7912c321208e2016b0e0402b8035429c31852405f02c1e0071e0e223aab612c00123002009d2b00b3d962281524e6a0e06b20b35968679c0646fed2f048a989c336891283d9a26a00c45ec8aebb5edb248485061539177109078f2d38f18272178520f2345caca138702ac6058d6e660a379a08461d1702c311e15290078b20cd0b2068200b8449432c776f18390041ed65042a5ba89783806978cb27605d1d030c6cb0c8b619139a2828cc646ac66076d72a1006946907904518ab54134f3ca81b226d1d5d1038f447d280c7e231a19ecb32006e261e6353d4529812638816a8841132051212a70c0744050f008f6439e4001c0335c023030020825f15e50a34dd61890a8408000029051810b511a1a6b21c8e8424aaac55e286de1393f60992c6813a8a3c2b4871b9048184cd43748e334405b746507051a492ba5928acbe0902a2429a50ecc2c95cc4c7894053eaebd3701ad0f9decd282b9bf0a2784059512c06c72989f9a064d66c941a11505da9998e41838480748070788d49113ea6913b455c84621a1a5c5006076828b16d230800000a0150802531903a7026a6610900d0881141410645045068090a594020666a20de40900c58d0042178396c410a3079a05c01c307c0025067ffb9a657580846162a6cd0ea02217e3909a123816d9ea0282098a929d9ad00602300d20f08608192b0970734146291833106898456006a14c5c04514c065209672082b959a15e91c5110a2a0eb30f2695200d32369b7c2892700c450aa6459e172c94626c6a0821b0a899d861a12802a41d39197bf6 (((336417745068270177 * x + 884790697189839934) % 2305843009213693951) % 15514)
-  let b2 := Nat.testBit 0x1185b38401a00a364a49c0880493561bf141da88b1034d06cc120542f3b98e30884085010ca1c2e3044f0825da4c0179f02f40190b266a0408f34c48ba587a851830806c455023f96251e498876f11436509b402f3833f61302ea57aa9f29312989ac044c3281dc0e6d19e94200381046b60a99f629704910100aa08e2a7131b00c248d9b41660a1182620a76e43808a470874a21486a42204a1687a30a15830132430380673c6e620011cbbc900aa28a1ae7a16684711f44680069c2a90262dacac89570a200b475cc041b440253660fd6a6710d142c0ed2a6c2180c9d24d20284639010e8410048402b0a8a380599538f10448b8a0307c230c50d2b097d39ba714225410f8be887390a4fc854c942a96008345108c19149b0e4946308048b013a4b038480d00264b0f04f83cea28b175e083da2712d64749021206161c7342020912e41e0a0f3160c7420852788005ec6512935b0d1b823d0da20d40249490894fb480301a58037a601399f2b4a3a84ca5008b40e32d91a3740e901c0a62c1c983378ee08e4128f167314b0818a817364002488180654c86608185f84619e4b0410a0eee032d8d5e4650f01f2fd078013418d043e1e1202e4e642c81a0541a4005f1a4b4a9082d0a1980a30dda391b6d94900c89ea51f49742c078095d8d8e4600ca0a81012d3840f155a8bd44144089d05160006899300d4134c845bd8201cb2a1030648c52f41b0838733542c601f1b208dd5406cc2f4a00a41488faa880902131ac88917134614102c11c0be0c09512420dbd8c0804484022bdb30002904242eaccd1889044ac62158a892fa11aaa1f4ad1444ad4f69070ee00e120502f00b05500c8199289cc103020d987c380b9c4eb3dcc33d58c40212881a885a11b28027a92a50308e6b3dba9fc76ed0c22f2f5baf5349412d9a929034764426212090f8dee880702a02c705c66fa6405dbd1701908505064b5182f03912c951008586a1d5242986040c1e7288edfa840020c1d119dc50657ac519d08b82013a26532ff10634100501a3602b370e24422aacc2804898a34c7409e039ae41a4121a9714902237a19beb187072be3b035862ed1ad418430a9082ce7112248e86f56c651242d46c765ce94a10a42a11914a64997ab1088a1d80dc84d488045d50bc3baa1089d93386015c3e6046242cc5d0181c4149e29adfa2842219529da03424b4066800286000325140a08820622cba4f9a00c5308b6f9202c364a48ca204c2fd4679714706c74a2374414424c5cd307883d4ff50650021967a040e0c8c0b114024bc49401417da344aa28e92813c670a26ca508830a2c6256be62f7381e1c0b1264709097c18d846074f60c55e458c07522893e9e25312599ab1c3060b0915c02848b40d08ec2465271794c8822127c505150fc2f8dd13ce99c088d1d0e6327916ae220c2f102837e01590a4247f41540b03238a49a834e25b9208249454cf1013400b52b92054066115330c403842a1dd4c0545f8ebca5d0a5b9755082bcf88a6d025507f28e6df00c0ec4003947a2a4c370029512c0c20c6448a4131a97e01c9017d6f0853ccc828aca4008792e9100561a08200141433f6f89004895c147a670c12194c96acb43a1114819e8818393543087b124a0139e280523e03c0c09a04360008a62c3cb1411b02d5b098c0ac812d5843be82ac11fb257a442891a3060298616582ac24000c81150136b80e2d8522815649ca4364a0c820d4133030a98700241c0c60c424d48650380620a550cfe0001a42a798c114092e9088c43481b11005788ca100509558ab01d2413869e2ca54693196924a739d009181446392e5ced14020122912c2d482c543700835408647a403461a20a95091a6892a39cae0b0a055382656c4cc46709654ab924d21619d8e2e18a46e31a22881c2ca395bdd0b0994980d41054515441619121a0242394aa1920008a08a0210c6022c16e70d50a126a8822ca883162858c4402852993c891b21b309d01aece64406cbb411b0052dc40c01200a232af1063b81383252331011c40a3965240d802150099b41057639e430a90c75bc2ca28a3216cd20191152c24264c491f30e4e0410aa04cdb74208484542b7d69f0cb066a8896082683cc31402859309c4bea5458a9f098c973d6ca12240808d01463d14e220200bc4a3e1bd073968a1ba95201e0190c0348ba80296646188360223004b304300b5b3092848b0ae581ff29f3e62a88a413c223d4b5489a18da4a9335b15a12218fa139989b059803a03150019d6cd7544906cbfdde02b69ac0a074901c7c51d167e66644a2b83119c74090306c989de9016923402814084b11680dc12e5c9e8a20a4437b4c0430570668750c6d44a43ec510c20e0eae229ef9b4e061266220cb26c702817daf486d043260539658c483095a1d85a082fe91024c9c110c7f0028111116c4262c08ee08700093775909e02e1501ab87481444a4803619493018151290d950209fc9d8e6c40f0eb9c9821835244108b65285222f64061e990129802461008fa12001a68e9345422e608880e2ebc2d3d090c3269c519d75c23def716851162244a1b01ca10d0501a0cf2648004a90b659486c262090c0a00e910257309e518104049a2150b0e051dc0682bf15100162c4d45b021d305044b148d81af7c8d5f813fc62b9616113480a46a2b5846b1b0142b450020918c6fd0c22d64eeb058c7d4c0 (((868486048532546628 * x + 1452141792998233462) % 2305843009213693951) % 15514)
-  xor (xor b0 b1) b2
+private theorem a_1_1_10_2049 : aBlock 1 1 10 2049 = true := a_join (k := 9) (x := 2049) a_1_1_9_2049 a_1_1_9_2561
 
-private def rowBlock (depth first : ℕ) : Bool :=
-  scan (fun _ => true) (checkC color) depth first
+private theorem a_1_1_10_3073 : aBlock 1 1 10 3073 = true := a_join (k := 9) (x := 3073) a_1_1_9_3073 a_1_1_9_3585
 
-private theorem rows_combine {k x : ℕ} (left : rowBlock k x = true)
-    (right : rowBlock k (x+2^k) = true) : rowBlock (k+1) x = true := by
-  change (false || (rowBlock k x && rowBlock k (x+2^k))) = true
-  rw [left,right]
-  rfl
+private theorem a_1_1_11_2049 : aBlock 1 1 11 2049 = true := a_join (k := 10) (x := 2049) a_1_1_10_2049 a_1_1_10_3073
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
-private theorem block0 : rowBlock 0 1 = true := by decide +kernel
+private theorem a_1_1_12_1 : aBlock 1 1 12 1 = true := a_join (k := 11) (x := 1) a_1_1_11_1 a_1_1_11_2049
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
-private theorem block1 : rowBlock 0 2 = true := by decide +kernel
+private theorem a_1_1_10_4097 : aBlock 1 1 10 4097 = true := a_join (k := 9) (x := 4097) a_1_1_9_4097 a_1_1_9_4609
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
-private theorem block2 : rowBlock 1 3 = true := by decide +kernel
+private theorem a_1_1_10_5121 : aBlock 1 1 10 5121 = true := a_join (k := 9) (x := 5121) a_1_1_9_5121 a_1_1_9_5633
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
-private theorem block3 : rowBlock 2 5 = true := by decide +kernel
+private theorem a_1_1_11_4097 : aBlock 1 1 11 4097 = true := a_join (k := 10) (x := 4097) a_1_1_10_4097 a_1_1_10_5121
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
-private theorem block4 : rowBlock 3 9 = true := by decide +kernel
+private theorem a_1_1_10_6145 : aBlock 1 1 10 6145 = true := a_join (k := 9) (x := 6145) a_1_1_9_6145 a_1_1_9_6657
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
-private theorem block5 : rowBlock 4 17 = true := by decide +kernel
+private theorem a_1_1_10_7169 : aBlock 1 1 10 7169 = true := a_join (k := 9) (x := 7169) a_1_1_9_7169 a_1_1_9_7681
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
-private theorem block6 : rowBlock 5 33 = true := by decide +kernel
+private theorem a_1_1_11_6145 : aBlock 1 1 11 6145 = true := a_join (k := 10) (x := 6145) a_1_1_10_6145 a_1_1_10_7169
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
-private theorem block7 : rowBlock 6 65 = true := by decide +kernel
+private theorem a_1_1_12_4097 : aBlock 1 1 12 4097 = true := a_join (k := 11) (x := 4097) a_1_1_11_4097 a_1_1_11_6145
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
-private theorem block8 : rowBlock 7 129 = true := by decide +kernel
+private theorem a_1_1_13_1 : aBlock 1 1 13 1 = true := a_join (k := 12) (x := 1) a_1_1_12_1 a_1_1_12_4097
 
-private theorem allBlocks : rowBlock 8 1 = true := (rows_combine (k := 7) (x := 1) (rows_combine (k := 6) (x := 1) (rows_combine (k := 5) (x := 1) (rows_combine (k := 4) (x := 1) (rows_combine (k := 3) (x := 1) (rows_combine (k := 2) (x := 1) (rows_combine (k := 1) (x := 1) (rows_combine (k := 0) (x := 1) block0 block1) block2) block3) block4) block5) block6) block7) block8)
+private theorem a_1_1_10_8193 : aBlock 1 1 10 8193 = true := a_join (k := 9) (x := 8193) a_1_1_9_8193 a_1_1_9_8705
 
-private theorem checked_row (c : ℕ) (pos : 0 < c) (hi : c ≤ 251) : checkC color c = true :=
-  scan_spec (fits := fun _ => true) (pred := checkC color) (lo := 1) (i := c) (depth := 8)
-    allBlocks pos (by norm_num; omega) (fun _ _ => rfl)
+private theorem a_1_1_10_9217 : aBlock 1 1 10 9217 = true := a_join (k := 9) (x := 9217) a_1_1_9_9217 a_1_1_9_9729
 
-/-- Every pair of positive consecutive cubefull integers starts above one trillion. -/
-theorem no_pair_le_trillion {n : ℕ} (hn : 0 < n) (hle : n ≤ 1000000000000)
+private theorem a_1_1_11_8193 : aBlock 1 1 11 8193 = true := a_join (k := 10) (x := 8193) a_1_1_10_8193 a_1_1_10_9217
+
+private theorem a_1_1_10_10241 : aBlock 1 1 10 10241 = true := a_join (k := 9) (x := 10241) a_1_1_9_10241 a_1_1_9_10753
+
+private theorem a_1_1_10_11265 : aBlock 1 1 10 11265 = true := a_join (k := 9) (x := 11265) a_1_1_9_11265 a_1_1_9_11777
+
+private theorem a_1_1_11_10241 : aBlock 1 1 11 10241 = true := a_join (k := 10) (x := 10241) a_1_1_10_10241 a_1_1_10_11265
+
+private theorem a_1_1_12_8193 : aBlock 1 1 12 8193 = true := a_join (k := 11) (x := 8193) a_1_1_11_8193 a_1_1_11_10241
+
+private theorem a_1_1_10_12289 : aBlock 1 1 10 12289 = true := a_join (k := 9) (x := 12289) a_1_1_9_12289 a_1_1_9_12801
+
+private theorem a_1_1_10_13313 : aBlock 1 1 10 13313 = true := a_join (k := 9) (x := 13313) a_1_1_9_13313 a_1_1_9_13825
+
+private theorem a_1_1_11_12289 : aBlock 1 1 11 12289 = true := a_join (k := 10) (x := 12289) a_1_1_10_12289 a_1_1_10_13313
+
+private theorem a_1_1_10_14337 : aBlock 1 1 10 14337 = true := a_join (k := 9) (x := 14337) a_1_1_9_14337 a_1_1_9_14849
+
+private theorem a_1_1_10_15361 : aBlock 1 1 10 15361 = true := a_join (k := 9) (x := 15361) a_1_1_9_15361 a_1_1_9_15873
+
+private theorem a_1_1_11_14337 : aBlock 1 1 11 14337 = true := a_join (k := 10) (x := 14337) a_1_1_10_14337 a_1_1_10_15361
+
+private theorem a_1_1_12_12289 : aBlock 1 1 12 12289 = true := a_join (k := 11) (x := 12289) a_1_1_11_12289 a_1_1_11_14337
+
+private theorem a_1_1_13_8193 : aBlock 1 1 13 8193 = true := a_join (k := 12) (x := 8193) a_1_1_12_8193 a_1_1_12_12289
+
+private theorem a_1_1_14_1 : aBlock 1 1 14 1 = true := a_join (k := 13) (x := 1) a_1_1_13_1 a_1_1_13_8193
+
+private theorem a_1_1_10_16385 : aBlock 1 1 10 16385 = true := a_join (k := 9) (x := 16385) a_1_1_9_16385 a_1_1_9_16897
+
+private theorem a_1_1_10_17409 : aBlock 1 1 10 17409 = true := a_join (k := 9) (x := 17409) a_1_1_9_17409 a_1_1_9_17921
+
+private theorem a_1_1_11_16385 : aBlock 1 1 11 16385 = true := a_join (k := 10) (x := 16385) a_1_1_10_16385 a_1_1_10_17409
+
+private theorem a_1_1_10_18433 : aBlock 1 1 10 18433 = true := a_join (k := 9) (x := 18433) a_1_1_9_18433 a_1_1_9_18945
+
+private theorem a_1_1_10_19457 : aBlock 1 1 10 19457 = true := a_join (k := 9) (x := 19457) a_1_1_9_19457 a_1_1_9_19969
+
+private theorem a_1_1_11_18433 : aBlock 1 1 11 18433 = true := a_join (k := 10) (x := 18433) a_1_1_10_18433 a_1_1_10_19457
+
+private theorem a_1_1_12_16385 : aBlock 1 1 12 16385 = true := a_join (k := 11) (x := 16385) a_1_1_11_16385 a_1_1_11_18433
+
+private theorem a_1_1_10_20481 : aBlock 1 1 10 20481 = true := a_join (k := 9) (x := 20481) a_1_1_9_20481 a_1_1_9_20993
+
+private theorem a_1_1_10_21505 : aBlock 1 1 10 21505 = true := a_join (k := 9) (x := 21505) a_1_1_9_21505 a_1_1_9_22017
+
+private theorem a_1_1_11_20481 : aBlock 1 1 11 20481 = true := a_join (k := 10) (x := 20481) a_1_1_10_20481 a_1_1_10_21505
+
+private theorem a_1_1_10_22529 : aBlock 1 1 10 22529 = true := a_join (k := 9) (x := 22529) a_1_1_9_22529 a_1_1_9_23041
+
+private theorem a_1_1_10_23553 : aBlock 1 1 10 23553 = true := a_join (k := 9) (x := 23553) a_1_1_9_23553 a_1_1_9_24065
+
+private theorem a_1_1_11_22529 : aBlock 1 1 11 22529 = true := a_join (k := 10) (x := 22529) a_1_1_10_22529 a_1_1_10_23553
+
+private theorem a_1_1_12_20481 : aBlock 1 1 12 20481 = true := a_join (k := 11) (x := 20481) a_1_1_11_20481 a_1_1_11_22529
+
+private theorem a_1_1_13_16385 : aBlock 1 1 13 16385 = true := a_join (k := 12) (x := 16385) a_1_1_12_16385 a_1_1_12_20481
+
+private theorem a_1_1_10_24577 : aBlock 1 1 10 24577 = true := a_join (k := 9) (x := 24577) a_1_1_9_24577 a_1_1_9_25089
+
+private theorem a_1_1_10_25601 : aBlock 1 1 10 25601 = true := a_join (k := 9) (x := 25601) a_1_1_9_25601 a_1_1_9_26113
+
+private theorem a_1_1_11_24577 : aBlock 1 1 11 24577 = true := a_join (k := 10) (x := 24577) a_1_1_10_24577 a_1_1_10_25601
+
+private theorem a_1_1_10_26625 : aBlock 1 1 10 26625 = true := a_join (k := 9) (x := 26625) a_1_1_9_26625 a_1_1_9_27137
+
+private theorem a_1_1_10_27649 : aBlock 1 1 10 27649 = true := a_join (k := 9) (x := 27649) a_1_1_9_27649 a_1_1_9_28161
+
+private theorem a_1_1_11_26625 : aBlock 1 1 11 26625 = true := a_join (k := 10) (x := 26625) a_1_1_10_26625 a_1_1_10_27649
+
+private theorem a_1_1_12_24577 : aBlock 1 1 12 24577 = true := a_join (k := 11) (x := 24577) a_1_1_11_24577 a_1_1_11_26625
+
+private theorem a_1_1_10_28673 : aBlock 1 1 10 28673 = true := a_join (k := 9) (x := 28673) a_1_1_9_28673 a_1_1_9_29185
+
+private theorem a_1_1_10_29697 : aBlock 1 1 10 29697 = true := a_join (k := 9) (x := 29697) a_1_1_9_29697 a_1_1_9_30209
+
+private theorem a_1_1_11_28673 : aBlock 1 1 11 28673 = true := a_join (k := 10) (x := 28673) a_1_1_10_28673 a_1_1_10_29697
+
+private theorem a_1_1_10_30721 : aBlock 1 1 10 30721 = true := a_join (k := 9) (x := 30721) a_1_1_9_30721 a_1_1_9_31233
+
+private theorem a_1_1_10_31745 : aBlock 1 1 10 31745 = true := a_join (k := 9) (x := 31745) a_1_1_9_31745 a_1_1_9_32257
+
+private theorem a_1_1_11_30721 : aBlock 1 1 11 30721 = true := a_join (k := 10) (x := 30721) a_1_1_10_30721 a_1_1_10_31745
+
+private theorem a_1_1_12_28673 : aBlock 1 1 12 28673 = true := a_join (k := 11) (x := 28673) a_1_1_11_28673 a_1_1_11_30721
+
+private theorem a_1_1_13_24577 : aBlock 1 1 13 24577 = true := a_join (k := 12) (x := 24577) a_1_1_12_24577 a_1_1_12_28673
+
+private theorem a_1_1_14_16385 : aBlock 1 1 14 16385 = true := a_join (k := 13) (x := 16385) a_1_1_13_16385 a_1_1_13_24577
+
+private theorem a_1_1_15_1 : aBlock 1 1 15 1 = true := a_join (k := 14) (x := 1) a_1_1_14_1 a_1_1_14_16385
+
+private theorem a_1_1_10_32769 : aBlock 1 1 10 32769 = true := a_join (k := 9) (x := 32769) a_1_1_9_32769 a_1_1_9_33281
+
+private theorem a_1_1_10_33793 : aBlock 1 1 10 33793 = true := a_join (k := 9) (x := 33793) a_1_1_9_33793 a_1_1_9_34305
+
+private theorem a_1_1_11_32769 : aBlock 1 1 11 32769 = true := a_join (k := 10) (x := 32769) a_1_1_10_32769 a_1_1_10_33793
+
+private theorem a_1_1_10_34817 : aBlock 1 1 10 34817 = true := a_join (k := 9) (x := 34817) a_1_1_9_34817 a_1_1_9_35329
+
+private theorem a_1_1_10_35841 : aBlock 1 1 10 35841 = true := a_join (k := 9) (x := 35841) a_1_1_9_35841 a_1_1_9_36353
+
+private theorem a_1_1_11_34817 : aBlock 1 1 11 34817 = true := a_join (k := 10) (x := 34817) a_1_1_10_34817 a_1_1_10_35841
+
+private theorem a_1_1_12_32769 : aBlock 1 1 12 32769 = true := a_join (k := 11) (x := 32769) a_1_1_11_32769 a_1_1_11_34817
+
+private theorem a_1_1_10_36865 : aBlock 1 1 10 36865 = true := a_join (k := 9) (x := 36865) a_1_1_9_36865 a_1_1_9_37377
+
+private theorem a_1_1_10_37889 : aBlock 1 1 10 37889 = true := a_join (k := 9) (x := 37889) a_1_1_9_37889 a_1_1_9_38401
+
+private theorem a_1_1_11_36865 : aBlock 1 1 11 36865 = true := a_join (k := 10) (x := 36865) a_1_1_10_36865 a_1_1_10_37889
+
+private theorem a_1_1_10_38913 : aBlock 1 1 10 38913 = true := a_join (k := 9) (x := 38913) a_1_1_9_38913 a_1_1_9_39425
+
+private theorem a_1_1_10_39937 : aBlock 1 1 10 39937 = true := a_join (k := 9) (x := 39937) a_1_1_9_39937 a_1_1_9_40449
+
+private theorem a_1_1_11_38913 : aBlock 1 1 11 38913 = true := a_join (k := 10) (x := 38913) a_1_1_10_38913 a_1_1_10_39937
+
+private theorem a_1_1_12_36865 : aBlock 1 1 12 36865 = true := a_join (k := 11) (x := 36865) a_1_1_11_36865 a_1_1_11_38913
+
+private theorem a_1_1_13_32769 : aBlock 1 1 13 32769 = true := a_join (k := 12) (x := 32769) a_1_1_12_32769 a_1_1_12_36865
+
+private theorem a_1_1_10_40961 : aBlock 1 1 10 40961 = true := a_join (k := 9) (x := 40961) a_1_1_9_40961 a_1_1_9_41473
+
+private theorem a_1_1_10_41985 : aBlock 1 1 10 41985 = true := a_join (k := 9) (x := 41985) a_1_1_9_41985 a_1_1_9_42497
+
+private theorem a_1_1_11_40961 : aBlock 1 1 11 40961 = true := a_join (k := 10) (x := 40961) a_1_1_10_40961 a_1_1_10_41985
+
+private theorem a_1_1_10_43009 : aBlock 1 1 10 43009 = true := a_join (k := 9) (x := 43009) a_1_1_9_43009 a_1_1_9_43521
+
+private theorem a_1_1_10_44033 : aBlock 1 1 10 44033 = true := a_join (k := 9) (x := 44033) a_1_1_9_44033 a_1_1_9_44545
+
+private theorem a_1_1_11_43009 : aBlock 1 1 11 43009 = true := a_join (k := 10) (x := 43009) a_1_1_10_43009 a_1_1_10_44033
+
+private theorem a_1_1_12_40961 : aBlock 1 1 12 40961 = true := a_join (k := 11) (x := 40961) a_1_1_11_40961 a_1_1_11_43009
+
+private theorem a_1_1_10_45057 : aBlock 1 1 10 45057 = true := a_join (k := 9) (x := 45057) a_1_1_9_45057 a_1_1_9_45569
+
+private theorem a_1_1_11_45057 : aBlock 1 1 11 45057 = true := a_join (k := 10) (x := 45057) a_1_1_10_45057 a_1_1_10_46081
+
+private theorem a_1_1_12_45057 : aBlock 1 1 12 45057 = true := a_join (k := 11) (x := 45057) a_1_1_11_45057 a_1_1_11_47105
+
+private theorem a_1_1_13_40961 : aBlock 1 1 13 40961 = true := a_join (k := 12) (x := 40961) a_1_1_12_40961 a_1_1_12_45057
+
+private theorem a_1_1_14_32769 : aBlock 1 1 14 32769 = true := a_join (k := 13) (x := 32769) a_1_1_13_32769 a_1_1_13_40961
+
+private theorem a_1_1_15_32769 : aBlock 1 1 15 32769 = true := a_join (k := 14) (x := 32769) a_1_1_14_32769 a_1_1_14_49153
+
+private theorem a_1_1_16_1 : aBlock 1 1 16 1 = true := a_join (k := 15) (x := 1) a_1_1_15_1 a_1_1_15_32769
+
+private theorem b_1_0_0_1 : bBlock color 1 0 1 = true := b_leaf a_1_1_16_1
+
+private theorem a_1_2_10_1 : aBlock 1 2 10 1 = true := a_join (k := 9) (x := 1) a_1_2_9_1 a_1_2_9_513
+
+private theorem a_1_2_10_1025 : aBlock 1 2 10 1025 = true := a_join (k := 9) (x := 1025) a_1_2_9_1025 a_1_2_9_1537
+
+private theorem a_1_2_11_1 : aBlock 1 2 11 1 = true := a_join (k := 10) (x := 1) a_1_2_10_1 a_1_2_10_1025
+
+private theorem a_1_2_10_2049 : aBlock 1 2 10 2049 = true := a_join (k := 9) (x := 2049) a_1_2_9_2049 a_1_2_9_2561
+
+private theorem a_1_2_10_3073 : aBlock 1 2 10 3073 = true := a_join (k := 9) (x := 3073) a_1_2_9_3073 a_1_2_9_3585
+
+private theorem a_1_2_11_2049 : aBlock 1 2 11 2049 = true := a_join (k := 10) (x := 2049) a_1_2_10_2049 a_1_2_10_3073
+
+private theorem a_1_2_12_1 : aBlock 1 2 12 1 = true := a_join (k := 11) (x := 1) a_1_2_11_1 a_1_2_11_2049
+
+private theorem a_1_2_10_4097 : aBlock 1 2 10 4097 = true := a_join (k := 9) (x := 4097) a_1_2_9_4097 a_1_2_9_4609
+
+private theorem a_1_2_10_5121 : aBlock 1 2 10 5121 = true := a_join (k := 9) (x := 5121) a_1_2_9_5121 a_1_2_9_5633
+
+private theorem a_1_2_11_4097 : aBlock 1 2 11 4097 = true := a_join (k := 10) (x := 4097) a_1_2_10_4097 a_1_2_10_5121
+
+private theorem a_1_2_10_6145 : aBlock 1 2 10 6145 = true := a_join (k := 9) (x := 6145) a_1_2_9_6145 a_1_2_9_6657
+
+private theorem a_1_2_10_7169 : aBlock 1 2 10 7169 = true := a_join (k := 9) (x := 7169) a_1_2_9_7169 a_1_2_9_7681
+
+private theorem a_1_2_11_6145 : aBlock 1 2 11 6145 = true := a_join (k := 10) (x := 6145) a_1_2_10_6145 a_1_2_10_7169
+
+private theorem a_1_2_12_4097 : aBlock 1 2 12 4097 = true := a_join (k := 11) (x := 4097) a_1_2_11_4097 a_1_2_11_6145
+
+private theorem a_1_2_13_1 : aBlock 1 2 13 1 = true := a_join (k := 12) (x := 1) a_1_2_12_1 a_1_2_12_4097
+
+private theorem a_1_2_10_8193 : aBlock 1 2 10 8193 = true := a_join (k := 9) (x := 8193) a_1_2_9_8193 a_1_2_9_8705
+
+private theorem a_1_2_10_9217 : aBlock 1 2 10 9217 = true := a_join (k := 9) (x := 9217) a_1_2_9_9217 a_1_2_9_9729
+
+private theorem a_1_2_11_8193 : aBlock 1 2 11 8193 = true := a_join (k := 10) (x := 8193) a_1_2_10_8193 a_1_2_10_9217
+
+private theorem a_1_2_10_10241 : aBlock 1 2 10 10241 = true := a_join (k := 9) (x := 10241) a_1_2_9_10241 a_1_2_9_10753
+
+private theorem a_1_2_10_11265 : aBlock 1 2 10 11265 = true := a_join (k := 9) (x := 11265) a_1_2_9_11265 a_1_2_9_11777
+
+private theorem a_1_2_11_10241 : aBlock 1 2 11 10241 = true := a_join (k := 10) (x := 10241) a_1_2_10_10241 a_1_2_10_11265
+
+private theorem a_1_2_12_8193 : aBlock 1 2 12 8193 = true := a_join (k := 11) (x := 8193) a_1_2_11_8193 a_1_2_11_10241
+
+private theorem a_1_2_10_12289 : aBlock 1 2 10 12289 = true := a_join (k := 9) (x := 12289) a_1_2_9_12289 a_1_2_9_12801
+
+private theorem a_1_2_10_13313 : aBlock 1 2 10 13313 = true := a_join (k := 9) (x := 13313) a_1_2_9_13313 a_1_2_9_13825
+
+private theorem a_1_2_11_12289 : aBlock 1 2 11 12289 = true := a_join (k := 10) (x := 12289) a_1_2_10_12289 a_1_2_10_13313
+
+private theorem a_1_2_10_14337 : aBlock 1 2 10 14337 = true := a_join (k := 9) (x := 14337) a_1_2_9_14337 a_1_2_9_14849
+
+private theorem a_1_2_10_15361 : aBlock 1 2 10 15361 = true := a_join (k := 9) (x := 15361) a_1_2_9_15361 a_1_2_9_15873
+
+private theorem a_1_2_11_14337 : aBlock 1 2 11 14337 = true := a_join (k := 10) (x := 14337) a_1_2_10_14337 a_1_2_10_15361
+
+private theorem a_1_2_12_12289 : aBlock 1 2 12 12289 = true := a_join (k := 11) (x := 12289) a_1_2_11_12289 a_1_2_11_14337
+
+private theorem a_1_2_13_8193 : aBlock 1 2 13 8193 = true := a_join (k := 12) (x := 8193) a_1_2_12_8193 a_1_2_12_12289
+
+private theorem a_1_2_14_1 : aBlock 1 2 14 1 = true := a_join (k := 13) (x := 1) a_1_2_13_1 a_1_2_13_8193
+
+private theorem a_1_2_10_16385 : aBlock 1 2 10 16385 = true := a_join (k := 9) (x := 16385) a_1_2_9_16385 a_1_2_9_16897
+
+private theorem a_1_2_10_17409 : aBlock 1 2 10 17409 = true := a_join (k := 9) (x := 17409) a_1_2_9_17409 a_1_2_9_17921
+
+private theorem a_1_2_11_16385 : aBlock 1 2 11 16385 = true := a_join (k := 10) (x := 16385) a_1_2_10_16385 a_1_2_10_17409
+
+private theorem a_1_2_12_16385 : aBlock 1 2 12 16385 = true := a_join (k := 11) (x := 16385) a_1_2_11_16385 a_1_2_11_18433
+
+private theorem a_1_2_13_16385 : aBlock 1 2 13 16385 = true := a_join (k := 12) (x := 16385) a_1_2_12_16385 a_1_2_12_20481
+
+private theorem a_1_2_14_16385 : aBlock 1 2 14 16385 = true := a_join (k := 13) (x := 16385) a_1_2_13_16385 a_1_2_13_24577
+
+private theorem a_1_2_15_1 : aBlock 1 2 15 1 = true := a_join (k := 14) (x := 1) a_1_2_14_1 a_1_2_14_16385
+
+private theorem a_1_2_16_1 : aBlock 1 2 16 1 = true := a_join (k := 15) (x := 1) a_1_2_15_1 a_1_2_15_32769
+
+private theorem b_1_0_0_2 : bBlock color 1 0 2 = true := b_leaf a_1_2_16_1
+
+private theorem b_1_0_1_1 : bBlock color 1 1 1 = true := b_join (k := 0) (x := 1) b_1_0_0_1 b_1_0_0_2
+
+private theorem a_1_3_10_1 : aBlock 1 3 10 1 = true := a_join (k := 9) (x := 1) a_1_3_9_1 a_1_3_9_513
+
+private theorem a_1_3_10_1025 : aBlock 1 3 10 1025 = true := a_join (k := 9) (x := 1025) a_1_3_9_1025 a_1_3_9_1537
+
+private theorem a_1_3_11_1 : aBlock 1 3 11 1 = true := a_join (k := 10) (x := 1) a_1_3_10_1 a_1_3_10_1025
+
+private theorem a_1_3_10_2049 : aBlock 1 3 10 2049 = true := a_join (k := 9) (x := 2049) a_1_3_9_2049 a_1_3_9_2561
+
+private theorem a_1_3_10_3073 : aBlock 1 3 10 3073 = true := a_join (k := 9) (x := 3073) a_1_3_9_3073 a_1_3_9_3585
+
+private theorem a_1_3_11_2049 : aBlock 1 3 11 2049 = true := a_join (k := 10) (x := 2049) a_1_3_10_2049 a_1_3_10_3073
+
+private theorem a_1_3_12_1 : aBlock 1 3 12 1 = true := a_join (k := 11) (x := 1) a_1_3_11_1 a_1_3_11_2049
+
+private theorem a_1_3_10_4097 : aBlock 1 3 10 4097 = true := a_join (k := 9) (x := 4097) a_1_3_9_4097 a_1_3_9_4609
+
+private theorem a_1_3_10_5121 : aBlock 1 3 10 5121 = true := a_join (k := 9) (x := 5121) a_1_3_9_5121 a_1_3_9_5633
+
+private theorem a_1_3_11_4097 : aBlock 1 3 11 4097 = true := a_join (k := 10) (x := 4097) a_1_3_10_4097 a_1_3_10_5121
+
+private theorem a_1_3_10_6145 : aBlock 1 3 10 6145 = true := a_join (k := 9) (x := 6145) a_1_3_9_6145 a_1_3_9_6657
+
+private theorem a_1_3_10_7169 : aBlock 1 3 10 7169 = true := a_join (k := 9) (x := 7169) a_1_3_9_7169 a_1_3_9_7681
+
+private theorem a_1_3_11_6145 : aBlock 1 3 11 6145 = true := a_join (k := 10) (x := 6145) a_1_3_10_6145 a_1_3_10_7169
+
+private theorem a_1_3_12_4097 : aBlock 1 3 12 4097 = true := a_join (k := 11) (x := 4097) a_1_3_11_4097 a_1_3_11_6145
+
+private theorem a_1_3_13_1 : aBlock 1 3 13 1 = true := a_join (k := 12) (x := 1) a_1_3_12_1 a_1_3_12_4097
+
+private theorem a_1_3_10_8193 : aBlock 1 3 10 8193 = true := a_join (k := 9) (x := 8193) a_1_3_9_8193 a_1_3_9_8705
+
+private theorem a_1_3_10_9217 : aBlock 1 3 10 9217 = true := a_join (k := 9) (x := 9217) a_1_3_9_9217 a_1_3_9_9729
+
+private theorem a_1_3_11_8193 : aBlock 1 3 11 8193 = true := a_join (k := 10) (x := 8193) a_1_3_10_8193 a_1_3_10_9217
+
+private theorem a_1_3_12_8193 : aBlock 1 3 12 8193 = true := a_join (k := 11) (x := 8193) a_1_3_11_8193 a_1_3_11_10241
+
+private theorem a_1_3_13_8193 : aBlock 1 3 13 8193 = true := a_join (k := 12) (x := 8193) a_1_3_12_8193 a_1_3_12_12289
+
+private theorem a_1_3_14_1 : aBlock 1 3 14 1 = true := a_join (k := 13) (x := 1) a_1_3_13_1 a_1_3_13_8193
+
+private theorem a_1_3_15_1 : aBlock 1 3 15 1 = true := a_join (k := 14) (x := 1) a_1_3_14_1 a_1_3_14_16385
+
+private theorem a_1_3_16_1 : aBlock 1 3 16 1 = true := a_join (k := 15) (x := 1) a_1_3_15_1 a_1_3_15_32769
+
+private theorem b_1_0_0_3 : bBlock color 1 0 3 = true := b_leaf a_1_3_16_1
+
+private theorem a_1_4_10_1 : aBlock 1 4 10 1 = true := a_join (k := 9) (x := 1) a_1_4_9_1 a_1_4_9_513
+
+private theorem a_1_4_10_1025 : aBlock 1 4 10 1025 = true := a_join (k := 9) (x := 1025) a_1_4_9_1025 a_1_4_9_1537
+
+private theorem a_1_4_11_1 : aBlock 1 4 11 1 = true := a_join (k := 10) (x := 1) a_1_4_10_1 a_1_4_10_1025
+
+private theorem a_1_4_10_2049 : aBlock 1 4 10 2049 = true := a_join (k := 9) (x := 2049) a_1_4_9_2049 a_1_4_9_2561
+
+private theorem a_1_4_10_3073 : aBlock 1 4 10 3073 = true := a_join (k := 9) (x := 3073) a_1_4_9_3073 a_1_4_9_3585
+
+private theorem a_1_4_11_2049 : aBlock 1 4 11 2049 = true := a_join (k := 10) (x := 2049) a_1_4_10_2049 a_1_4_10_3073
+
+private theorem a_1_4_12_1 : aBlock 1 4 12 1 = true := a_join (k := 11) (x := 1) a_1_4_11_1 a_1_4_11_2049
+
+private theorem a_1_4_10_4097 : aBlock 1 4 10 4097 = true := a_join (k := 9) (x := 4097) a_1_4_9_4097 a_1_4_9_4609
+
+private theorem a_1_4_10_5121 : aBlock 1 4 10 5121 = true := a_join (k := 9) (x := 5121) a_1_4_9_5121 a_1_4_9_5633
+
+private theorem a_1_4_11_4097 : aBlock 1 4 11 4097 = true := a_join (k := 10) (x := 4097) a_1_4_10_4097 a_1_4_10_5121
+
+private theorem a_1_4_10_6145 : aBlock 1 4 10 6145 = true := a_join (k := 9) (x := 6145) a_1_4_9_6145 a_1_4_9_6657
+
+private theorem a_1_4_11_6145 : aBlock 1 4 11 6145 = true := a_join (k := 10) (x := 6145) a_1_4_10_6145 a_1_4_10_7169
+
+private theorem a_1_4_12_4097 : aBlock 1 4 12 4097 = true := a_join (k := 11) (x := 4097) a_1_4_11_4097 a_1_4_11_6145
+
+private theorem a_1_4_13_1 : aBlock 1 4 13 1 = true := a_join (k := 12) (x := 1) a_1_4_12_1 a_1_4_12_4097
+
+private theorem a_1_4_14_1 : aBlock 1 4 14 1 = true := a_join (k := 13) (x := 1) a_1_4_13_1 a_1_4_13_8193
+
+private theorem a_1_4_15_1 : aBlock 1 4 15 1 = true := a_join (k := 14) (x := 1) a_1_4_14_1 a_1_4_14_16385
+
+private theorem a_1_4_16_1 : aBlock 1 4 16 1 = true := a_join (k := 15) (x := 1) a_1_4_15_1 a_1_4_15_32769
+
+private theorem b_1_0_0_4 : bBlock color 1 0 4 = true := b_leaf a_1_4_16_1
+
+private theorem b_1_0_1_3 : bBlock color 1 1 3 = true := b_join (k := 0) (x := 3) b_1_0_0_3 b_1_0_0_4
+
+private theorem b_1_0_2_1 : bBlock color 1 2 1 = true := b_join (k := 1) (x := 1) b_1_0_1_1 b_1_0_1_3
+
+private theorem a_1_5_10_1 : aBlock 1 5 10 1 = true := a_join (k := 9) (x := 1) a_1_5_9_1 a_1_5_9_513
+
+private theorem a_1_5_10_1025 : aBlock 1 5 10 1025 = true := a_join (k := 9) (x := 1025) a_1_5_9_1025 a_1_5_9_1537
+
+private theorem a_1_5_11_1 : aBlock 1 5 11 1 = true := a_join (k := 10) (x := 1) a_1_5_10_1 a_1_5_10_1025
+
+private theorem a_1_5_10_2049 : aBlock 1 5 10 2049 = true := a_join (k := 9) (x := 2049) a_1_5_9_2049 a_1_5_9_2561
+
+private theorem a_1_5_10_3073 : aBlock 1 5 10 3073 = true := a_join (k := 9) (x := 3073) a_1_5_9_3073 a_1_5_9_3585
+
+private theorem a_1_5_11_2049 : aBlock 1 5 11 2049 = true := a_join (k := 10) (x := 2049) a_1_5_10_2049 a_1_5_10_3073
+
+private theorem a_1_5_12_1 : aBlock 1 5 12 1 = true := a_join (k := 11) (x := 1) a_1_5_11_1 a_1_5_11_2049
+
+private theorem a_1_5_10_4097 : aBlock 1 5 10 4097 = true := a_join (k := 9) (x := 4097) a_1_5_9_4097 a_1_5_9_4609
+
+private theorem a_1_5_11_4097 : aBlock 1 5 11 4097 = true := a_join (k := 10) (x := 4097) a_1_5_10_4097 a_1_5_10_5121
+
+private theorem a_1_5_12_4097 : aBlock 1 5 12 4097 = true := a_join (k := 11) (x := 4097) a_1_5_11_4097 a_1_5_11_6145
+
+private theorem a_1_5_13_1 : aBlock 1 5 13 1 = true := a_join (k := 12) (x := 1) a_1_5_12_1 a_1_5_12_4097
+
+private theorem a_1_5_14_1 : aBlock 1 5 14 1 = true := a_join (k := 13) (x := 1) a_1_5_13_1 a_1_5_13_8193
+
+private theorem a_1_5_15_1 : aBlock 1 5 15 1 = true := a_join (k := 14) (x := 1) a_1_5_14_1 a_1_5_14_16385
+
+private theorem a_1_5_16_1 : aBlock 1 5 16 1 = true := a_join (k := 15) (x := 1) a_1_5_15_1 a_1_5_15_32769
+
+private theorem b_1_0_0_5 : bBlock color 1 0 5 = true := b_leaf a_1_5_16_1
+
+private theorem a_1_6_10_1 : aBlock 1 6 10 1 = true := a_join (k := 9) (x := 1) a_1_6_9_1 a_1_6_9_513
+
+private theorem a_1_6_10_1025 : aBlock 1 6 10 1025 = true := a_join (k := 9) (x := 1025) a_1_6_9_1025 a_1_6_9_1537
+
+private theorem a_1_6_11_1 : aBlock 1 6 11 1 = true := a_join (k := 10) (x := 1) a_1_6_10_1 a_1_6_10_1025
+
+private theorem a_1_6_10_2049 : aBlock 1 6 10 2049 = true := a_join (k := 9) (x := 2049) a_1_6_9_2049 a_1_6_9_2561
+
+private theorem a_1_6_10_3073 : aBlock 1 6 10 3073 = true := a_join (k := 9) (x := 3073) a_1_6_9_3073 a_1_6_9_3585
+
+private theorem a_1_6_11_2049 : aBlock 1 6 11 2049 = true := a_join (k := 10) (x := 2049) a_1_6_10_2049 a_1_6_10_3073
+
+private theorem a_1_6_12_1 : aBlock 1 6 12 1 = true := a_join (k := 11) (x := 1) a_1_6_11_1 a_1_6_11_2049
+
+private theorem a_1_6_13_1 : aBlock 1 6 13 1 = true := a_join (k := 12) (x := 1) a_1_6_12_1 a_1_6_12_4097
+
+private theorem a_1_6_14_1 : aBlock 1 6 14 1 = true := a_join (k := 13) (x := 1) a_1_6_13_1 a_1_6_13_8193
+
+private theorem a_1_6_15_1 : aBlock 1 6 15 1 = true := a_join (k := 14) (x := 1) a_1_6_14_1 a_1_6_14_16385
+
+private theorem a_1_6_16_1 : aBlock 1 6 16 1 = true := a_join (k := 15) (x := 1) a_1_6_15_1 a_1_6_15_32769
+
+private theorem b_1_0_0_6 : bBlock color 1 0 6 = true := b_leaf a_1_6_16_1
+
+private theorem b_1_0_1_5 : bBlock color 1 1 5 = true := b_join (k := 0) (x := 5) b_1_0_0_5 b_1_0_0_6
+
+private theorem a_1_7_10_1 : aBlock 1 7 10 1 = true := a_join (k := 9) (x := 1) a_1_7_9_1 a_1_7_9_513
+
+private theorem a_1_7_10_1025 : aBlock 1 7 10 1025 = true := a_join (k := 9) (x := 1025) a_1_7_9_1025 a_1_7_9_1537
+
+private theorem a_1_7_11_1 : aBlock 1 7 11 1 = true := a_join (k := 10) (x := 1) a_1_7_10_1 a_1_7_10_1025
+
+private theorem a_1_7_10_2049 : aBlock 1 7 10 2049 = true := a_join (k := 9) (x := 2049) a_1_7_9_2049 a_1_7_9_2561
+
+private theorem a_1_7_11_2049 : aBlock 1 7 11 2049 = true := a_join (k := 10) (x := 2049) a_1_7_10_2049 a_1_7_10_3073
+
+private theorem a_1_7_12_1 : aBlock 1 7 12 1 = true := a_join (k := 11) (x := 1) a_1_7_11_1 a_1_7_11_2049
+
+private theorem a_1_7_13_1 : aBlock 1 7 13 1 = true := a_join (k := 12) (x := 1) a_1_7_12_1 a_1_7_12_4097
+
+private theorem a_1_7_14_1 : aBlock 1 7 14 1 = true := a_join (k := 13) (x := 1) a_1_7_13_1 a_1_7_13_8193
+
+private theorem a_1_7_15_1 : aBlock 1 7 15 1 = true := a_join (k := 14) (x := 1) a_1_7_14_1 a_1_7_14_16385
+
+private theorem a_1_7_16_1 : aBlock 1 7 16 1 = true := a_join (k := 15) (x := 1) a_1_7_15_1 a_1_7_15_32769
+
+private theorem b_1_0_0_7 : bBlock color 1 0 7 = true := b_leaf a_1_7_16_1
+
+private theorem a_1_8_10_1 : aBlock 1 8 10 1 = true := a_join (k := 9) (x := 1) a_1_8_9_1 a_1_8_9_513
+
+private theorem a_1_8_10_1025 : aBlock 1 8 10 1025 = true := a_join (k := 9) (x := 1025) a_1_8_9_1025 a_1_8_9_1537
+
+private theorem a_1_8_11_1 : aBlock 1 8 11 1 = true := a_join (k := 10) (x := 1) a_1_8_10_1 a_1_8_10_1025
+
+private theorem a_1_8_10_2049 : aBlock 1 8 10 2049 = true := a_join (k := 9) (x := 2049) a_1_8_9_2049 a_1_8_9_2561
+
+private theorem a_1_8_11_2049 : aBlock 1 8 11 2049 = true := a_join (k := 10) (x := 2049) a_1_8_10_2049 a_1_8_10_3073
+
+private theorem a_1_8_12_1 : aBlock 1 8 12 1 = true := a_join (k := 11) (x := 1) a_1_8_11_1 a_1_8_11_2049
+
+private theorem a_1_8_13_1 : aBlock 1 8 13 1 = true := a_join (k := 12) (x := 1) a_1_8_12_1 a_1_8_12_4097
+
+private theorem a_1_8_14_1 : aBlock 1 8 14 1 = true := a_join (k := 13) (x := 1) a_1_8_13_1 a_1_8_13_8193
+
+private theorem a_1_8_15_1 : aBlock 1 8 15 1 = true := a_join (k := 14) (x := 1) a_1_8_14_1 a_1_8_14_16385
+
+private theorem a_1_8_16_1 : aBlock 1 8 16 1 = true := a_join (k := 15) (x := 1) a_1_8_15_1 a_1_8_15_32769
+
+private theorem b_1_0_0_8 : bBlock color 1 0 8 = true := b_leaf a_1_8_16_1
+
+private theorem b_1_0_1_7 : bBlock color 1 1 7 = true := b_join (k := 0) (x := 7) b_1_0_0_7 b_1_0_0_8
+
+private theorem b_1_0_2_5 : bBlock color 1 2 5 = true := b_join (k := 1) (x := 5) b_1_0_1_5 b_1_0_1_7
+
+private theorem b_1_0_3_1 : bBlock color 1 3 1 = true := b_join (k := 2) (x := 1) b_1_0_2_1 b_1_0_2_5
+
+private theorem a_1_9_10_1 : aBlock 1 9 10 1 = true := a_join (k := 9) (x := 1) a_1_9_9_1 a_1_9_9_513
+
+private theorem a_1_9_10_1025 : aBlock 1 9 10 1025 = true := a_join (k := 9) (x := 1025) a_1_9_9_1025 a_1_9_9_1537
+
+private theorem a_1_9_11_1 : aBlock 1 9 11 1 = true := a_join (k := 10) (x := 1) a_1_9_10_1 a_1_9_10_1025
+
+private theorem a_1_9_12_1 : aBlock 1 9 12 1 = true := a_join (k := 11) (x := 1) a_1_9_11_1 a_1_9_11_2049
+
+private theorem a_1_9_13_1 : aBlock 1 9 13 1 = true := a_join (k := 12) (x := 1) a_1_9_12_1 a_1_9_12_4097
+
+private theorem a_1_9_14_1 : aBlock 1 9 14 1 = true := a_join (k := 13) (x := 1) a_1_9_13_1 a_1_9_13_8193
+
+private theorem a_1_9_15_1 : aBlock 1 9 15 1 = true := a_join (k := 14) (x := 1) a_1_9_14_1 a_1_9_14_16385
+
+private theorem a_1_9_16_1 : aBlock 1 9 16 1 = true := a_join (k := 15) (x := 1) a_1_9_15_1 a_1_9_15_32769
+
+private theorem b_1_0_0_9 : bBlock color 1 0 9 = true := b_leaf a_1_9_16_1
+
+private theorem a_1_10_10_1 : aBlock 1 10 10 1 = true := a_join (k := 9) (x := 1) a_1_10_9_1 a_1_10_9_513
+
+private theorem a_1_10_10_1025 : aBlock 1 10 10 1025 = true := a_join (k := 9) (x := 1025) a_1_10_9_1025 a_1_10_9_1537
+
+private theorem a_1_10_11_1 : aBlock 1 10 11 1 = true := a_join (k := 10) (x := 1) a_1_10_10_1 a_1_10_10_1025
+
+private theorem a_1_10_12_1 : aBlock 1 10 12 1 = true := a_join (k := 11) (x := 1) a_1_10_11_1 a_1_10_11_2049
+
+private theorem a_1_10_13_1 : aBlock 1 10 13 1 = true := a_join (k := 12) (x := 1) a_1_10_12_1 a_1_10_12_4097
+
+private theorem a_1_10_14_1 : aBlock 1 10 14 1 = true := a_join (k := 13) (x := 1) a_1_10_13_1 a_1_10_13_8193
+
+private theorem a_1_10_15_1 : aBlock 1 10 15 1 = true := a_join (k := 14) (x := 1) a_1_10_14_1 a_1_10_14_16385
+
+private theorem a_1_10_16_1 : aBlock 1 10 16 1 = true := a_join (k := 15) (x := 1) a_1_10_15_1 a_1_10_15_32769
+
+private theorem b_1_0_0_10 : bBlock color 1 0 10 = true := b_leaf a_1_10_16_1
+
+private theorem b_1_0_1_9 : bBlock color 1 1 9 = true := b_join (k := 0) (x := 9) b_1_0_0_9 b_1_0_0_10
+
+private theorem a_1_11_10_1 : aBlock 1 11 10 1 = true := a_join (k := 9) (x := 1) a_1_11_9_1 a_1_11_9_513
+
+private theorem a_1_11_10_1025 : aBlock 1 11 10 1025 = true := a_join (k := 9) (x := 1025) a_1_11_9_1025 a_1_11_9_1537
+
+private theorem a_1_11_11_1 : aBlock 1 11 11 1 = true := a_join (k := 10) (x := 1) a_1_11_10_1 a_1_11_10_1025
+
+private theorem a_1_11_12_1 : aBlock 1 11 12 1 = true := a_join (k := 11) (x := 1) a_1_11_11_1 a_1_11_11_2049
+
+private theorem a_1_11_13_1 : aBlock 1 11 13 1 = true := a_join (k := 12) (x := 1) a_1_11_12_1 a_1_11_12_4097
+
+private theorem a_1_11_14_1 : aBlock 1 11 14 1 = true := a_join (k := 13) (x := 1) a_1_11_13_1 a_1_11_13_8193
+
+private theorem a_1_11_15_1 : aBlock 1 11 15 1 = true := a_join (k := 14) (x := 1) a_1_11_14_1 a_1_11_14_16385
+
+private theorem a_1_11_16_1 : aBlock 1 11 16 1 = true := a_join (k := 15) (x := 1) a_1_11_15_1 a_1_11_15_32769
+
+private theorem b_1_0_0_11 : bBlock color 1 0 11 = true := b_leaf a_1_11_16_1
+
+private theorem a_1_12_10_1 : aBlock 1 12 10 1 = true := a_join (k := 9) (x := 1) a_1_12_9_1 a_1_12_9_513
+
+private theorem a_1_12_10_1025 : aBlock 1 12 10 1025 = true := a_join (k := 9) (x := 1025) a_1_12_9_1025 a_1_12_9_1537
+
+private theorem a_1_12_11_1 : aBlock 1 12 11 1 = true := a_join (k := 10) (x := 1) a_1_12_10_1 a_1_12_10_1025
+
+private theorem a_1_12_12_1 : aBlock 1 12 12 1 = true := a_join (k := 11) (x := 1) a_1_12_11_1 a_1_12_11_2049
+
+private theorem a_1_12_13_1 : aBlock 1 12 13 1 = true := a_join (k := 12) (x := 1) a_1_12_12_1 a_1_12_12_4097
+
+private theorem a_1_12_14_1 : aBlock 1 12 14 1 = true := a_join (k := 13) (x := 1) a_1_12_13_1 a_1_12_13_8193
+
+private theorem a_1_12_15_1 : aBlock 1 12 15 1 = true := a_join (k := 14) (x := 1) a_1_12_14_1 a_1_12_14_16385
+
+private theorem a_1_12_16_1 : aBlock 1 12 16 1 = true := a_join (k := 15) (x := 1) a_1_12_15_1 a_1_12_15_32769
+
+private theorem b_1_0_0_12 : bBlock color 1 0 12 = true := b_leaf a_1_12_16_1
+
+private theorem b_1_0_1_11 : bBlock color 1 1 11 = true := b_join (k := 0) (x := 11) b_1_0_0_11 b_1_0_0_12
+
+private theorem b_1_0_2_9 : bBlock color 1 2 9 = true := b_join (k := 1) (x := 9) b_1_0_1_9 b_1_0_1_11
+
+private theorem a_1_13_10_1 : aBlock 1 13 10 1 = true := a_join (k := 9) (x := 1) a_1_13_9_1 a_1_13_9_513
+
+private theorem a_1_13_11_1 : aBlock 1 13 11 1 = true := a_join (k := 10) (x := 1) a_1_13_10_1 a_1_13_10_1025
+
+private theorem a_1_13_12_1 : aBlock 1 13 12 1 = true := a_join (k := 11) (x := 1) a_1_13_11_1 a_1_13_11_2049
+
+private theorem a_1_13_13_1 : aBlock 1 13 13 1 = true := a_join (k := 12) (x := 1) a_1_13_12_1 a_1_13_12_4097
+
+private theorem a_1_13_14_1 : aBlock 1 13 14 1 = true := a_join (k := 13) (x := 1) a_1_13_13_1 a_1_13_13_8193
+
+private theorem a_1_13_15_1 : aBlock 1 13 15 1 = true := a_join (k := 14) (x := 1) a_1_13_14_1 a_1_13_14_16385
+
+private theorem a_1_13_16_1 : aBlock 1 13 16 1 = true := a_join (k := 15) (x := 1) a_1_13_15_1 a_1_13_15_32769
+
+private theorem b_1_0_0_13 : bBlock color 1 0 13 = true := b_leaf a_1_13_16_1
+
+private theorem a_1_14_10_1 : aBlock 1 14 10 1 = true := a_join (k := 9) (x := 1) a_1_14_9_1 a_1_14_9_513
+
+private theorem a_1_14_11_1 : aBlock 1 14 11 1 = true := a_join (k := 10) (x := 1) a_1_14_10_1 a_1_14_10_1025
+
+private theorem a_1_14_12_1 : aBlock 1 14 12 1 = true := a_join (k := 11) (x := 1) a_1_14_11_1 a_1_14_11_2049
+
+private theorem a_1_14_13_1 : aBlock 1 14 13 1 = true := a_join (k := 12) (x := 1) a_1_14_12_1 a_1_14_12_4097
+
+private theorem a_1_14_14_1 : aBlock 1 14 14 1 = true := a_join (k := 13) (x := 1) a_1_14_13_1 a_1_14_13_8193
+
+private theorem a_1_14_15_1 : aBlock 1 14 15 1 = true := a_join (k := 14) (x := 1) a_1_14_14_1 a_1_14_14_16385
+
+private theorem a_1_14_16_1 : aBlock 1 14 16 1 = true := a_join (k := 15) (x := 1) a_1_14_15_1 a_1_14_15_32769
+
+private theorem b_1_0_0_14 : bBlock color 1 0 14 = true := b_leaf a_1_14_16_1
+
+private theorem b_1_0_1_13 : bBlock color 1 1 13 = true := b_join (k := 0) (x := 13) b_1_0_0_13 b_1_0_0_14
+
+private theorem a_1_15_10_1 : aBlock 1 15 10 1 = true := a_join (k := 9) (x := 1) a_1_15_9_1 a_1_15_9_513
+
+private theorem a_1_15_11_1 : aBlock 1 15 11 1 = true := a_join (k := 10) (x := 1) a_1_15_10_1 a_1_15_10_1025
+
+private theorem a_1_15_12_1 : aBlock 1 15 12 1 = true := a_join (k := 11) (x := 1) a_1_15_11_1 a_1_15_11_2049
+
+private theorem a_1_15_13_1 : aBlock 1 15 13 1 = true := a_join (k := 12) (x := 1) a_1_15_12_1 a_1_15_12_4097
+
+private theorem a_1_15_14_1 : aBlock 1 15 14 1 = true := a_join (k := 13) (x := 1) a_1_15_13_1 a_1_15_13_8193
+
+private theorem a_1_15_15_1 : aBlock 1 15 15 1 = true := a_join (k := 14) (x := 1) a_1_15_14_1 a_1_15_14_16385
+
+private theorem a_1_15_16_1 : aBlock 1 15 16 1 = true := a_join (k := 15) (x := 1) a_1_15_15_1 a_1_15_15_32769
+
+private theorem b_1_0_0_15 : bBlock color 1 0 15 = true := b_leaf a_1_15_16_1
+
+private theorem a_1_16_10_1 : aBlock 1 16 10 1 = true := a_join (k := 9) (x := 1) a_1_16_9_1 a_1_16_9_513
+
+private theorem a_1_16_11_1 : aBlock 1 16 11 1 = true := a_join (k := 10) (x := 1) a_1_16_10_1 a_1_16_10_1025
+
+private theorem a_1_16_12_1 : aBlock 1 16 12 1 = true := a_join (k := 11) (x := 1) a_1_16_11_1 a_1_16_11_2049
+
+private theorem a_1_16_13_1 : aBlock 1 16 13 1 = true := a_join (k := 12) (x := 1) a_1_16_12_1 a_1_16_12_4097
+
+private theorem a_1_16_14_1 : aBlock 1 16 14 1 = true := a_join (k := 13) (x := 1) a_1_16_13_1 a_1_16_13_8193
+
+private theorem a_1_16_15_1 : aBlock 1 16 15 1 = true := a_join (k := 14) (x := 1) a_1_16_14_1 a_1_16_14_16385
+
+private theorem a_1_16_16_1 : aBlock 1 16 16 1 = true := a_join (k := 15) (x := 1) a_1_16_15_1 a_1_16_15_32769
+
+private theorem b_1_0_0_16 : bBlock color 1 0 16 = true := b_leaf a_1_16_16_1
+
+private theorem b_1_0_1_15 : bBlock color 1 1 15 = true := b_join (k := 0) (x := 15) b_1_0_0_15 b_1_0_0_16
+
+private theorem b_1_0_2_13 : bBlock color 1 2 13 = true := b_join (k := 1) (x := 13) b_1_0_1_13 b_1_0_1_15
+
+private theorem b_1_0_3_9 : bBlock color 1 3 9 = true := b_join (k := 2) (x := 9) b_1_0_2_9 b_1_0_2_13
+
+private theorem b_1_0_4_1 : bBlock color 1 4 1 = true := b_join (k := 3) (x := 1) b_1_0_3_1 b_1_0_3_9
+
+private theorem a_1_17_10_1 : aBlock 1 17 10 1 = true := a_join (k := 9) (x := 1) a_1_17_9_1 a_1_17_9_513
+
+private theorem a_1_17_11_1 : aBlock 1 17 11 1 = true := a_join (k := 10) (x := 1) a_1_17_10_1 a_1_17_10_1025
+
+private theorem a_1_17_12_1 : aBlock 1 17 12 1 = true := a_join (k := 11) (x := 1) a_1_17_11_1 a_1_17_11_2049
+
+private theorem a_1_17_13_1 : aBlock 1 17 13 1 = true := a_join (k := 12) (x := 1) a_1_17_12_1 a_1_17_12_4097
+
+private theorem a_1_17_14_1 : aBlock 1 17 14 1 = true := a_join (k := 13) (x := 1) a_1_17_13_1 a_1_17_13_8193
+
+private theorem a_1_17_15_1 : aBlock 1 17 15 1 = true := a_join (k := 14) (x := 1) a_1_17_14_1 a_1_17_14_16385
+
+private theorem a_1_17_16_1 : aBlock 1 17 16 1 = true := a_join (k := 15) (x := 1) a_1_17_15_1 a_1_17_15_32769
+
+private theorem b_1_0_0_17 : bBlock color 1 0 17 = true := b_leaf a_1_17_16_1
+
+private theorem a_1_18_10_1 : aBlock 1 18 10 1 = true := a_join (k := 9) (x := 1) a_1_18_9_1 a_1_18_9_513
+
+private theorem a_1_18_11_1 : aBlock 1 18 11 1 = true := a_join (k := 10) (x := 1) a_1_18_10_1 a_1_18_10_1025
+
+private theorem a_1_18_12_1 : aBlock 1 18 12 1 = true := a_join (k := 11) (x := 1) a_1_18_11_1 a_1_18_11_2049
+
+private theorem a_1_18_13_1 : aBlock 1 18 13 1 = true := a_join (k := 12) (x := 1) a_1_18_12_1 a_1_18_12_4097
+
+private theorem a_1_18_14_1 : aBlock 1 18 14 1 = true := a_join (k := 13) (x := 1) a_1_18_13_1 a_1_18_13_8193
+
+private theorem a_1_18_15_1 : aBlock 1 18 15 1 = true := a_join (k := 14) (x := 1) a_1_18_14_1 a_1_18_14_16385
+
+private theorem a_1_18_16_1 : aBlock 1 18 16 1 = true := a_join (k := 15) (x := 1) a_1_18_15_1 a_1_18_15_32769
+
+private theorem b_1_0_0_18 : bBlock color 1 0 18 = true := b_leaf a_1_18_16_1
+
+private theorem b_1_0_1_17 : bBlock color 1 1 17 = true := b_join (k := 0) (x := 17) b_1_0_0_17 b_1_0_0_18
+
+private theorem a_1_19_10_1 : aBlock 1 19 10 1 = true := a_join (k := 9) (x := 1) a_1_19_9_1 a_1_19_9_513
+
+private theorem a_1_19_11_1 : aBlock 1 19 11 1 = true := a_join (k := 10) (x := 1) a_1_19_10_1 a_1_19_10_1025
+
+private theorem a_1_19_12_1 : aBlock 1 19 12 1 = true := a_join (k := 11) (x := 1) a_1_19_11_1 a_1_19_11_2049
+
+private theorem a_1_19_13_1 : aBlock 1 19 13 1 = true := a_join (k := 12) (x := 1) a_1_19_12_1 a_1_19_12_4097
+
+private theorem a_1_19_14_1 : aBlock 1 19 14 1 = true := a_join (k := 13) (x := 1) a_1_19_13_1 a_1_19_13_8193
+
+private theorem a_1_19_15_1 : aBlock 1 19 15 1 = true := a_join (k := 14) (x := 1) a_1_19_14_1 a_1_19_14_16385
+
+private theorem a_1_19_16_1 : aBlock 1 19 16 1 = true := a_join (k := 15) (x := 1) a_1_19_15_1 a_1_19_15_32769
+
+private theorem b_1_0_0_19 : bBlock color 1 0 19 = true := b_leaf a_1_19_16_1
+
+private theorem a_1_20_10_1 : aBlock 1 20 10 1 = true := a_join (k := 9) (x := 1) a_1_20_9_1 a_1_20_9_513
+
+private theorem a_1_20_11_1 : aBlock 1 20 11 1 = true := a_join (k := 10) (x := 1) a_1_20_10_1 a_1_20_10_1025
+
+private theorem a_1_20_12_1 : aBlock 1 20 12 1 = true := a_join (k := 11) (x := 1) a_1_20_11_1 a_1_20_11_2049
+
+private theorem a_1_20_13_1 : aBlock 1 20 13 1 = true := a_join (k := 12) (x := 1) a_1_20_12_1 a_1_20_12_4097
+
+private theorem a_1_20_14_1 : aBlock 1 20 14 1 = true := a_join (k := 13) (x := 1) a_1_20_13_1 a_1_20_13_8193
+
+private theorem a_1_20_15_1 : aBlock 1 20 15 1 = true := a_join (k := 14) (x := 1) a_1_20_14_1 a_1_20_14_16385
+
+private theorem a_1_20_16_1 : aBlock 1 20 16 1 = true := a_join (k := 15) (x := 1) a_1_20_15_1 a_1_20_15_32769
+
+private theorem b_1_0_0_20 : bBlock color 1 0 20 = true := b_leaf a_1_20_16_1
+
+private theorem b_1_0_1_19 : bBlock color 1 1 19 = true := b_join (k := 0) (x := 19) b_1_0_0_19 b_1_0_0_20
+
+private theorem b_1_0_2_17 : bBlock color 1 2 17 = true := b_join (k := 1) (x := 17) b_1_0_1_17 b_1_0_1_19
+
+private theorem a_1_21_10_1 : aBlock 1 21 10 1 = true := a_join (k := 9) (x := 1) a_1_21_9_1 a_1_21_9_513
+
+private theorem a_1_21_11_1 : aBlock 1 21 11 1 = true := a_join (k := 10) (x := 1) a_1_21_10_1 a_1_21_10_1025
+
+private theorem a_1_21_12_1 : aBlock 1 21 12 1 = true := a_join (k := 11) (x := 1) a_1_21_11_1 a_1_21_11_2049
+
+private theorem a_1_21_13_1 : aBlock 1 21 13 1 = true := a_join (k := 12) (x := 1) a_1_21_12_1 a_1_21_12_4097
+
+private theorem a_1_21_14_1 : aBlock 1 21 14 1 = true := a_join (k := 13) (x := 1) a_1_21_13_1 a_1_21_13_8193
+
+private theorem a_1_21_15_1 : aBlock 1 21 15 1 = true := a_join (k := 14) (x := 1) a_1_21_14_1 a_1_21_14_16385
+
+private theorem a_1_21_16_1 : aBlock 1 21 16 1 = true := a_join (k := 15) (x := 1) a_1_21_15_1 a_1_21_15_32769
+
+private theorem b_1_0_0_21 : bBlock color 1 0 21 = true := b_leaf a_1_21_16_1
+
+private theorem a_1_22_10_1 : aBlock 1 22 10 1 = true := a_join (k := 9) (x := 1) a_1_22_9_1 a_1_22_9_513
+
+private theorem a_1_22_11_1 : aBlock 1 22 11 1 = true := a_join (k := 10) (x := 1) a_1_22_10_1 a_1_22_10_1025
+
+private theorem a_1_22_12_1 : aBlock 1 22 12 1 = true := a_join (k := 11) (x := 1) a_1_22_11_1 a_1_22_11_2049
+
+private theorem a_1_22_13_1 : aBlock 1 22 13 1 = true := a_join (k := 12) (x := 1) a_1_22_12_1 a_1_22_12_4097
+
+private theorem a_1_22_14_1 : aBlock 1 22 14 1 = true := a_join (k := 13) (x := 1) a_1_22_13_1 a_1_22_13_8193
+
+private theorem a_1_22_15_1 : aBlock 1 22 15 1 = true := a_join (k := 14) (x := 1) a_1_22_14_1 a_1_22_14_16385
+
+private theorem a_1_22_16_1 : aBlock 1 22 16 1 = true := a_join (k := 15) (x := 1) a_1_22_15_1 a_1_22_15_32769
+
+private theorem b_1_0_0_22 : bBlock color 1 0 22 = true := b_leaf a_1_22_16_1
+
+private theorem b_1_0_1_21 : bBlock color 1 1 21 = true := b_join (k := 0) (x := 21) b_1_0_0_21 b_1_0_0_22
+
+private theorem a_1_23_10_1 : aBlock 1 23 10 1 = true := a_join (k := 9) (x := 1) a_1_23_9_1 a_1_23_9_513
+
+private theorem a_1_23_11_1 : aBlock 1 23 11 1 = true := a_join (k := 10) (x := 1) a_1_23_10_1 a_1_23_10_1025
+
+private theorem a_1_23_12_1 : aBlock 1 23 12 1 = true := a_join (k := 11) (x := 1) a_1_23_11_1 a_1_23_11_2049
+
+private theorem a_1_23_13_1 : aBlock 1 23 13 1 = true := a_join (k := 12) (x := 1) a_1_23_12_1 a_1_23_12_4097
+
+private theorem a_1_23_14_1 : aBlock 1 23 14 1 = true := a_join (k := 13) (x := 1) a_1_23_13_1 a_1_23_13_8193
+
+private theorem a_1_23_15_1 : aBlock 1 23 15 1 = true := a_join (k := 14) (x := 1) a_1_23_14_1 a_1_23_14_16385
+
+private theorem a_1_23_16_1 : aBlock 1 23 16 1 = true := a_join (k := 15) (x := 1) a_1_23_15_1 a_1_23_15_32769
+
+private theorem b_1_0_0_23 : bBlock color 1 0 23 = true := b_leaf a_1_23_16_1
+
+private theorem a_1_24_10_1 : aBlock 1 24 10 1 = true := a_join (k := 9) (x := 1) a_1_24_9_1 a_1_24_9_513
+
+private theorem a_1_24_11_1 : aBlock 1 24 11 1 = true := a_join (k := 10) (x := 1) a_1_24_10_1 a_1_24_10_1025
+
+private theorem a_1_24_12_1 : aBlock 1 24 12 1 = true := a_join (k := 11) (x := 1) a_1_24_11_1 a_1_24_11_2049
+
+private theorem a_1_24_13_1 : aBlock 1 24 13 1 = true := a_join (k := 12) (x := 1) a_1_24_12_1 a_1_24_12_4097
+
+private theorem a_1_24_14_1 : aBlock 1 24 14 1 = true := a_join (k := 13) (x := 1) a_1_24_13_1 a_1_24_13_8193
+
+private theorem a_1_24_15_1 : aBlock 1 24 15 1 = true := a_join (k := 14) (x := 1) a_1_24_14_1 a_1_24_14_16385
+
+private theorem a_1_24_16_1 : aBlock 1 24 16 1 = true := a_join (k := 15) (x := 1) a_1_24_15_1 a_1_24_15_32769
+
+private theorem b_1_0_0_24 : bBlock color 1 0 24 = true := b_leaf a_1_24_16_1
+
+private theorem b_1_0_1_23 : bBlock color 1 1 23 = true := b_join (k := 0) (x := 23) b_1_0_0_23 b_1_0_0_24
+
+private theorem b_1_0_2_21 : bBlock color 1 2 21 = true := b_join (k := 1) (x := 21) b_1_0_1_21 b_1_0_1_23
+
+private theorem b_1_0_3_17 : bBlock color 1 3 17 = true := b_join (k := 2) (x := 17) b_1_0_2_17 b_1_0_2_21
+
+private theorem b_1_0_1_25 : bBlock color 1 1 25 = true := b_join (k := 0) (x := 25) b_1_0_0_25 b_1_0_0_26
+
+private theorem b_1_0_1_27 : bBlock color 1 1 27 = true := b_join (k := 0) (x := 27) b_1_0_0_27 b_1_0_0_28
+
+private theorem b_1_0_2_25 : bBlock color 1 2 25 = true := b_join (k := 1) (x := 25) b_1_0_1_25 b_1_0_1_27
+
+private theorem b_1_0_1_29 : bBlock color 1 1 29 = true := b_join (k := 0) (x := 29) b_1_0_0_29 b_1_0_0_30
+
+private theorem b_1_0_1_31 : bBlock color 1 1 31 = true := b_join (k := 0) (x := 31) b_1_0_0_31 b_1_0_0_32
+
+private theorem b_1_0_2_29 : bBlock color 1 2 29 = true := b_join (k := 1) (x := 29) b_1_0_1_29 b_1_0_1_31
+
+private theorem b_1_0_3_25 : bBlock color 1 3 25 = true := b_join (k := 2) (x := 25) b_1_0_2_25 b_1_0_2_29
+
+private theorem b_1_0_4_17 : bBlock color 1 4 17 = true := b_join (k := 3) (x := 17) b_1_0_3_17 b_1_0_3_25
+
+private theorem b_1_0_5_1 : bBlock color 1 5 1 = true := b_join (k := 4) (x := 1) b_1_0_4_1 b_1_0_4_17
+
+private theorem b_1_0_1_33 : bBlock color 1 1 33 = true := b_join (k := 0) (x := 33) b_1_0_0_33 b_1_0_0_34
+
+private theorem b_1_0_1_35 : bBlock color 1 1 35 = true := b_join (k := 0) (x := 35) b_1_0_0_35 b_1_0_0_36
+
+private theorem b_1_0_2_33 : bBlock color 1 2 33 = true := b_join (k := 1) (x := 33) b_1_0_1_33 b_1_0_1_35
+
+private theorem b_1_0_1_37 : bBlock color 1 1 37 = true := b_join (k := 0) (x := 37) b_1_0_0_37 b_1_0_0_38
+
+private theorem b_1_0_1_39 : bBlock color 1 1 39 = true := b_join (k := 0) (x := 39) b_1_0_0_39 b_1_0_0_40
+
+private theorem b_1_0_2_37 : bBlock color 1 2 37 = true := b_join (k := 1) (x := 37) b_1_0_1_37 b_1_0_1_39
+
+private theorem b_1_0_3_33 : bBlock color 1 3 33 = true := b_join (k := 2) (x := 33) b_1_0_2_33 b_1_0_2_37
+
+private theorem b_1_0_1_41 : bBlock color 1 1 41 = true := b_join (k := 0) (x := 41) b_1_0_0_41 b_1_0_0_42
+
+private theorem b_1_0_2_41 : bBlock color 1 2 41 = true := b_join (k := 1) (x := 41) b_1_0_1_41 b_1_0_1_43
+
+private theorem b_1_0_2_45 : bBlock color 1 2 45 = true := b_join (k := 1) (x := 45) b_1_0_1_45 b_1_0_1_47
+
+private theorem b_1_0_3_41 : bBlock color 1 3 41 = true := b_join (k := 2) (x := 41) b_1_0_2_41 b_1_0_2_45
+
+private theorem b_1_0_4_33 : bBlock color 1 4 33 = true := b_join (k := 3) (x := 33) b_1_0_3_33 b_1_0_3_41
+
+private theorem b_1_0_2_49 : bBlock color 1 2 49 = true := b_join (k := 1) (x := 49) b_1_0_1_49 b_1_0_1_51
+
+private theorem b_1_0_2_53 : bBlock color 1 2 53 = true := b_join (k := 1) (x := 53) b_1_0_1_53 b_1_0_1_55
+
+private theorem b_1_0_3_49 : bBlock color 1 3 49 = true := b_join (k := 2) (x := 49) b_1_0_2_49 b_1_0_2_53
+
+private theorem b_1_0_2_57 : bBlock color 1 2 57 = true := b_join (k := 1) (x := 57) b_1_0_1_57 b_1_0_1_59
+
+private theorem b_1_0_2_61 : bBlock color 1 2 61 = true := b_join (k := 1) (x := 61) b_1_0_1_61 b_1_0_1_63
+
+private theorem b_1_0_3_57 : bBlock color 1 3 57 = true := b_join (k := 2) (x := 57) b_1_0_2_57 b_1_0_2_61
+
+private theorem b_1_0_4_49 : bBlock color 1 4 49 = true := b_join (k := 3) (x := 49) b_1_0_3_49 b_1_0_3_57
+
+private theorem b_1_0_5_33 : bBlock color 1 5 33 = true := b_join (k := 4) (x := 33) b_1_0_4_33 b_1_0_4_49
+
+private theorem b_1_0_6_1 : bBlock color 1 6 1 = true := b_join (k := 5) (x := 1) b_1_0_5_1 b_1_0_5_33
+
+private theorem b_1_0_2_65 : bBlock color 1 2 65 = true := b_join (k := 1) (x := 65) b_1_0_1_65 b_1_0_1_67
+
+private theorem b_1_0_3_65 : bBlock color 1 3 65 = true := b_join (k := 2) (x := 65) b_1_0_2_65 b_1_0_2_69
+
+private theorem b_1_0_3_73 : bBlock color 1 3 73 = true := b_join (k := 2) (x := 73) b_1_0_2_73 b_1_0_2_77
+
+private theorem b_1_0_4_65 : bBlock color 1 4 65 = true := b_join (k := 3) (x := 65) b_1_0_3_65 b_1_0_3_73
+
+private theorem b_1_0_3_81 : bBlock color 1 3 81 = true := b_join (k := 2) (x := 81) b_1_0_2_81 b_1_0_2_85
+
+private theorem b_1_0_3_89 : bBlock color 1 3 89 = true := b_join (k := 2) (x := 89) b_1_0_2_89 b_1_0_2_93
+
+private theorem b_1_0_4_81 : bBlock color 1 4 81 = true := b_join (k := 3) (x := 81) b_1_0_3_81 b_1_0_3_89
+
+private theorem b_1_0_5_65 : bBlock color 1 5 65 = true := b_join (k := 4) (x := 65) b_1_0_4_65 b_1_0_4_81
+
+private theorem b_1_0_3_97 : bBlock color 1 3 97 = true := b_join (k := 2) (x := 97) b_1_0_2_97 b_1_0_2_101
+
+private theorem b_1_0_3_105 : bBlock color 1 3 105 = true := b_join (k := 2) (x := 105) b_1_0_2_105 b_1_0_2_109
+
+private theorem b_1_0_4_97 : bBlock color 1 4 97 = true := b_join (k := 3) (x := 97) b_1_0_3_97 b_1_0_3_105
+
+private theorem b_1_0_3_113 : bBlock color 1 3 113 = true := b_join (k := 2) (x := 113) b_1_0_2_113 b_1_0_2_117
+
+private theorem b_1_0_4_113 : bBlock color 1 4 113 = true := b_join (k := 3) (x := 113) b_1_0_3_113 b_1_0_3_121
+
+private theorem b_1_0_5_97 : bBlock color 1 5 97 = true := b_join (k := 4) (x := 97) b_1_0_4_97 b_1_0_4_113
+
+private theorem b_1_0_6_65 : bBlock color 1 6 65 = true := b_join (k := 5) (x := 65) b_1_0_5_65 b_1_0_5_97
+
+private theorem b_1_0_7_1 : bBlock color 1 7 1 = true := b_join (k := 6) (x := 1) b_1_0_6_1 b_1_0_6_65
+
+private theorem b_1_0_4_129 : bBlock color 1 4 129 = true := b_join (k := 3) (x := 129) b_1_0_3_129 b_1_0_3_137
+
+private theorem b_1_0_4_145 : bBlock color 1 4 145 = true := b_join (k := 3) (x := 145) b_1_0_3_145 b_1_0_3_153
+
+private theorem b_1_0_5_129 : bBlock color 1 5 129 = true := b_join (k := 4) (x := 129) b_1_0_4_129 b_1_0_4_145
+
+private theorem b_1_0_4_161 : bBlock color 1 4 161 = true := b_join (k := 3) (x := 161) b_1_0_3_161 b_1_0_3_169
+
+private theorem b_1_0_4_177 : bBlock color 1 4 177 = true := b_join (k := 3) (x := 177) b_1_0_3_177 b_1_0_3_185
+
+private theorem b_1_0_5_161 : bBlock color 1 5 161 = true := b_join (k := 4) (x := 161) b_1_0_4_161 b_1_0_4_177
+
+private theorem b_1_0_6_129 : bBlock color 1 6 129 = true := b_join (k := 5) (x := 129) b_1_0_5_129 b_1_0_5_161
+
+private theorem b_1_0_5_193 : bBlock color 1 5 193 = true := b_join (k := 4) (x := 193) b_1_0_4_193 b_1_0_4_209
+
+private theorem b_1_0_5_225 : bBlock color 1 5 225 = true := b_join (k := 4) (x := 225) b_1_0_4_225 b_1_0_4_241
+
+private theorem b_1_0_6_193 : bBlock color 1 6 193 = true := b_join (k := 5) (x := 193) b_1_0_5_193 b_1_0_5_225
+
+private theorem b_1_0_7_129 : bBlock color 1 7 129 = true := b_join (k := 6) (x := 129) b_1_0_6_129 b_1_0_6_193
+
+private theorem b_1_0_8_1 : bBlock color 1 8 1 = true := b_join (k := 7) (x := 1) b_1_0_7_1 b_1_0_7_129
+
+private theorem b_1_0_5_257 : bBlock color 1 5 257 = true := b_join (k := 4) (x := 257) b_1_0_4_257 b_1_0_4_273
+
+private theorem b_1_0_5_289 : bBlock color 1 5 289 = true := b_join (k := 4) (x := 289) b_1_0_4_289 b_1_0_4_305
+
+private theorem b_1_0_6_257 : bBlock color 1 6 257 = true := b_join (k := 5) (x := 257) b_1_0_5_257 b_1_0_5_289
+
+private theorem b_1_0_6_321 : bBlock color 1 6 321 = true := b_join (k := 5) (x := 321) b_1_0_5_321 b_1_0_5_353
+
+private theorem b_1_0_7_257 : bBlock color 1 7 257 = true := b_join (k := 6) (x := 257) b_1_0_6_257 b_1_0_6_321
+
+private theorem b_1_0_6_385 : bBlock color 1 6 385 = true := b_join (k := 5) (x := 385) b_1_0_5_385 b_1_0_5_417
+
+private theorem b_1_0_6_449 : bBlock color 1 6 449 = true := b_join (k := 5) (x := 449) b_1_0_5_449 b_1_0_5_481
+
+private theorem b_1_0_7_385 : bBlock color 1 7 385 = true := b_join (k := 6) (x := 385) b_1_0_6_385 b_1_0_6_449
+
+private theorem b_1_0_8_257 : bBlock color 1 8 257 = true := b_join (k := 7) (x := 257) b_1_0_7_257 b_1_0_7_385
+
+private theorem b_1_0_9_1 : bBlock color 1 9 1 = true := b_join (k := 8) (x := 1) b_1_0_8_1 b_1_0_8_257
+
+private theorem b_1_0_7_513 : bBlock color 1 7 513 = true := b_join (k := 6) (x := 513) b_1_0_6_513 b_1_0_6_577
+
+private theorem b_1_0_7_641 : bBlock color 1 7 641 = true := b_join (k := 6) (x := 641) b_1_0_6_641 b_1_0_6_705
+
+private theorem b_1_0_8_513 : bBlock color 1 8 513 = true := b_join (k := 7) (x := 513) b_1_0_7_513 b_1_0_7_641
+
+private theorem b_1_0_7_769 : bBlock color 1 7 769 = true := b_join (k := 6) (x := 769) b_1_0_6_769 b_1_0_6_833
+
+private theorem b_1_0_8_769 : bBlock color 1 8 769 = true := b_join (k := 7) (x := 769) b_1_0_7_769 b_1_0_7_897
+
+private theorem b_1_0_9_513 : bBlock color 1 9 513 = true := b_join (k := 8) (x := 513) b_1_0_8_513 b_1_0_8_769
+
+private theorem b_1_0_10_1 : bBlock color 1 10 1 = true := b_join (k := 9) (x := 1) b_1_0_9_1 b_1_0_9_513
+
+private theorem b_1_0_8_1025 : bBlock color 1 8 1025 = true := b_join (k := 7) (x := 1025) b_1_0_7_1025 b_1_0_7_1153
+
+private theorem b_1_0_9_1025 : bBlock color 1 9 1025 = true := b_join (k := 8) (x := 1025) b_1_0_8_1025 b_1_0_8_1281
+
+private theorem b_1_0_9_1537 : bBlock color 1 9 1537 = true := b_join (k := 8) (x := 1537) b_1_0_8_1537 b_1_0_8_1793
+
+private theorem b_1_0_10_1025 : bBlock color 1 10 1025 = true := b_join (k := 9) (x := 1025) b_1_0_9_1025 b_1_0_9_1537
+
+private theorem b_1_0_11_1 : bBlock color 1 11 1 = true := b_join (k := 10) (x := 1) b_1_0_10_1 b_1_0_10_1025
+
+private theorem b_1_0_10_2049 : bBlock color 1 10 2049 = true := b_join (k := 9) (x := 2049) b_1_0_9_2049 b_1_0_9_2561
+
+private theorem b_1_0_11_2049 : bBlock color 1 11 2049 = true := b_join (k := 10) (x := 2049) b_1_0_10_2049 b_1_0_10_3073
+
+private theorem b_1_0_12_1 : bBlock color 1 12 1 = true := b_join (k := 11) (x := 1) b_1_0_11_1 b_1_0_11_2049
+
+private theorem c_0_0_0_1 : rowBlock 0 1 = true := row_leaf (c := 1) b_1_0_12_1
+
+private theorem a_2_1_10_1 : aBlock 2 1 10 1 = true := a_join (k := 9) (x := 1) a_2_1_9_1 a_2_1_9_513
+
+private theorem a_2_1_10_1025 : aBlock 2 1 10 1025 = true := a_join (k := 9) (x := 1025) a_2_1_9_1025 a_2_1_9_1537
+
+private theorem a_2_1_11_1 : aBlock 2 1 11 1 = true := a_join (k := 10) (x := 1) a_2_1_10_1 a_2_1_10_1025
+
+private theorem a_2_1_10_2049 : aBlock 2 1 10 2049 = true := a_join (k := 9) (x := 2049) a_2_1_9_2049 a_2_1_9_2561
+
+private theorem a_2_1_10_3073 : aBlock 2 1 10 3073 = true := a_join (k := 9) (x := 3073) a_2_1_9_3073 a_2_1_9_3585
+
+private theorem a_2_1_11_2049 : aBlock 2 1 11 2049 = true := a_join (k := 10) (x := 2049) a_2_1_10_2049 a_2_1_10_3073
+
+private theorem a_2_1_12_1 : aBlock 2 1 12 1 = true := a_join (k := 11) (x := 1) a_2_1_11_1 a_2_1_11_2049
+
+private theorem a_2_1_10_4097 : aBlock 2 1 10 4097 = true := a_join (k := 9) (x := 4097) a_2_1_9_4097 a_2_1_9_4609
+
+private theorem a_2_1_10_5121 : aBlock 2 1 10 5121 = true := a_join (k := 9) (x := 5121) a_2_1_9_5121 a_2_1_9_5633
+
+private theorem a_2_1_11_4097 : aBlock 2 1 11 4097 = true := a_join (k := 10) (x := 4097) a_2_1_10_4097 a_2_1_10_5121
+
+private theorem a_2_1_10_6145 : aBlock 2 1 10 6145 = true := a_join (k := 9) (x := 6145) a_2_1_9_6145 a_2_1_9_6657
+
+private theorem a_2_1_10_7169 : aBlock 2 1 10 7169 = true := a_join (k := 9) (x := 7169) a_2_1_9_7169 a_2_1_9_7681
+
+private theorem a_2_1_11_6145 : aBlock 2 1 11 6145 = true := a_join (k := 10) (x := 6145) a_2_1_10_6145 a_2_1_10_7169
+
+private theorem a_2_1_12_4097 : aBlock 2 1 12 4097 = true := a_join (k := 11) (x := 4097) a_2_1_11_4097 a_2_1_11_6145
+
+private theorem a_2_1_13_1 : aBlock 2 1 13 1 = true := a_join (k := 12) (x := 1) a_2_1_12_1 a_2_1_12_4097
+
+private theorem a_2_1_10_8193 : aBlock 2 1 10 8193 = true := a_join (k := 9) (x := 8193) a_2_1_9_8193 a_2_1_9_8705
+
+private theorem a_2_1_10_9217 : aBlock 2 1 10 9217 = true := a_join (k := 9) (x := 9217) a_2_1_9_9217 a_2_1_9_9729
+
+private theorem a_2_1_11_8193 : aBlock 2 1 11 8193 = true := a_join (k := 10) (x := 8193) a_2_1_10_8193 a_2_1_10_9217
+
+private theorem a_2_1_10_10241 : aBlock 2 1 10 10241 = true := a_join (k := 9) (x := 10241) a_2_1_9_10241 a_2_1_9_10753
+
+private theorem a_2_1_10_11265 : aBlock 2 1 10 11265 = true := a_join (k := 9) (x := 11265) a_2_1_9_11265 a_2_1_9_11777
+
+private theorem a_2_1_11_10241 : aBlock 2 1 11 10241 = true := a_join (k := 10) (x := 10241) a_2_1_10_10241 a_2_1_10_11265
+
+private theorem a_2_1_12_8193 : aBlock 2 1 12 8193 = true := a_join (k := 11) (x := 8193) a_2_1_11_8193 a_2_1_11_10241
+
+private theorem a_2_1_10_12289 : aBlock 2 1 10 12289 = true := a_join (k := 9) (x := 12289) a_2_1_9_12289 a_2_1_9_12801
+
+private theorem a_2_1_10_13313 : aBlock 2 1 10 13313 = true := a_join (k := 9) (x := 13313) a_2_1_9_13313 a_2_1_9_13825
+
+private theorem a_2_1_11_12289 : aBlock 2 1 11 12289 = true := a_join (k := 10) (x := 12289) a_2_1_10_12289 a_2_1_10_13313
+
+private theorem a_2_1_12_12289 : aBlock 2 1 12 12289 = true := a_join (k := 11) (x := 12289) a_2_1_11_12289 a_2_1_11_14337
+
+private theorem a_2_1_13_8193 : aBlock 2 1 13 8193 = true := a_join (k := 12) (x := 8193) a_2_1_12_8193 a_2_1_12_12289
+
+private theorem a_2_1_14_1 : aBlock 2 1 14 1 = true := a_join (k := 13) (x := 1) a_2_1_13_1 a_2_1_13_8193
+
+private theorem a_2_1_15_1 : aBlock 2 1 15 1 = true := a_join (k := 14) (x := 1) a_2_1_14_1 a_2_1_14_16385
+
+private theorem a_2_1_16_1 : aBlock 2 1 16 1 = true := a_join (k := 15) (x := 1) a_2_1_15_1 a_2_1_15_32769
+
+private theorem b_2_0_0_1 : bBlock color 2 0 1 = true := b_leaf a_2_1_16_1
+
+private theorem a_2_2_10_1 : aBlock 2 2 10 1 = true := a_join (k := 9) (x := 1) a_2_2_9_1 a_2_2_9_513
+
+private theorem a_2_2_10_1025 : aBlock 2 2 10 1025 = true := a_join (k := 9) (x := 1025) a_2_2_9_1025 a_2_2_9_1537
+
+private theorem a_2_2_11_1 : aBlock 2 2 11 1 = true := a_join (k := 10) (x := 1) a_2_2_10_1 a_2_2_10_1025
+
+private theorem a_2_2_10_2049 : aBlock 2 2 10 2049 = true := a_join (k := 9) (x := 2049) a_2_2_9_2049 a_2_2_9_2561
+
+private theorem a_2_2_10_3073 : aBlock 2 2 10 3073 = true := a_join (k := 9) (x := 3073) a_2_2_9_3073 a_2_2_9_3585
+
+private theorem a_2_2_11_2049 : aBlock 2 2 11 2049 = true := a_join (k := 10) (x := 2049) a_2_2_10_2049 a_2_2_10_3073
+
+private theorem a_2_2_12_1 : aBlock 2 2 12 1 = true := a_join (k := 11) (x := 1) a_2_2_11_1 a_2_2_11_2049
+
+private theorem a_2_2_10_4097 : aBlock 2 2 10 4097 = true := a_join (k := 9) (x := 4097) a_2_2_9_4097 a_2_2_9_4609
+
+private theorem a_2_2_10_5121 : aBlock 2 2 10 5121 = true := a_join (k := 9) (x := 5121) a_2_2_9_5121 a_2_2_9_5633
+
+private theorem a_2_2_11_4097 : aBlock 2 2 11 4097 = true := a_join (k := 10) (x := 4097) a_2_2_10_4097 a_2_2_10_5121
+
+private theorem a_2_2_12_4097 : aBlock 2 2 12 4097 = true := a_join (k := 11) (x := 4097) a_2_2_11_4097 a_2_2_11_6145
+
+private theorem a_2_2_13_1 : aBlock 2 2 13 1 = true := a_join (k := 12) (x := 1) a_2_2_12_1 a_2_2_12_4097
+
+private theorem a_2_2_14_1 : aBlock 2 2 14 1 = true := a_join (k := 13) (x := 1) a_2_2_13_1 a_2_2_13_8193
+
+private theorem a_2_2_15_1 : aBlock 2 2 15 1 = true := a_join (k := 14) (x := 1) a_2_2_14_1 a_2_2_14_16385
+
+private theorem a_2_2_16_1 : aBlock 2 2 16 1 = true := a_join (k := 15) (x := 1) a_2_2_15_1 a_2_2_15_32769
+
+private theorem b_2_0_0_2 : bBlock color 2 0 2 = true := b_leaf a_2_2_16_1
+
+private theorem b_2_0_1_1 : bBlock color 2 1 1 = true := b_join (k := 0) (x := 1) b_2_0_0_1 b_2_0_0_2
+
+private theorem a_2_3_10_1 : aBlock 2 3 10 1 = true := a_join (k := 9) (x := 1) a_2_3_9_1 a_2_3_9_513
+
+private theorem a_2_3_10_1025 : aBlock 2 3 10 1025 = true := a_join (k := 9) (x := 1025) a_2_3_9_1025 a_2_3_9_1537
+
+private theorem a_2_3_11_1 : aBlock 2 3 11 1 = true := a_join (k := 10) (x := 1) a_2_3_10_1 a_2_3_10_1025
+
+private theorem a_2_3_10_2049 : aBlock 2 3 10 2049 = true := a_join (k := 9) (x := 2049) a_2_3_9_2049 a_2_3_9_2561
+
+private theorem a_2_3_11_2049 : aBlock 2 3 11 2049 = true := a_join (k := 10) (x := 2049) a_2_3_10_2049 a_2_3_10_3073
+
+private theorem a_2_3_12_1 : aBlock 2 3 12 1 = true := a_join (k := 11) (x := 1) a_2_3_11_1 a_2_3_11_2049
+
+private theorem a_2_3_13_1 : aBlock 2 3 13 1 = true := a_join (k := 12) (x := 1) a_2_3_12_1 a_2_3_12_4097
+
+private theorem a_2_3_14_1 : aBlock 2 3 14 1 = true := a_join (k := 13) (x := 1) a_2_3_13_1 a_2_3_13_8193
+
+private theorem a_2_3_15_1 : aBlock 2 3 15 1 = true := a_join (k := 14) (x := 1) a_2_3_14_1 a_2_3_14_16385
+
+private theorem a_2_3_16_1 : aBlock 2 3 16 1 = true := a_join (k := 15) (x := 1) a_2_3_15_1 a_2_3_15_32769
+
+private theorem b_2_0_0_3 : bBlock color 2 0 3 = true := b_leaf a_2_3_16_1
+
+private theorem a_2_4_10_1 : aBlock 2 4 10 1 = true := a_join (k := 9) (x := 1) a_2_4_9_1 a_2_4_9_513
+
+private theorem a_2_4_10_1025 : aBlock 2 4 10 1025 = true := a_join (k := 9) (x := 1025) a_2_4_9_1025 a_2_4_9_1537
+
+private theorem a_2_4_11_1 : aBlock 2 4 11 1 = true := a_join (k := 10) (x := 1) a_2_4_10_1 a_2_4_10_1025
+
+private theorem a_2_4_12_1 : aBlock 2 4 12 1 = true := a_join (k := 11) (x := 1) a_2_4_11_1 a_2_4_11_2049
+
+private theorem a_2_4_13_1 : aBlock 2 4 13 1 = true := a_join (k := 12) (x := 1) a_2_4_12_1 a_2_4_12_4097
+
+private theorem a_2_4_14_1 : aBlock 2 4 14 1 = true := a_join (k := 13) (x := 1) a_2_4_13_1 a_2_4_13_8193
+
+private theorem a_2_4_15_1 : aBlock 2 4 15 1 = true := a_join (k := 14) (x := 1) a_2_4_14_1 a_2_4_14_16385
+
+private theorem a_2_4_16_1 : aBlock 2 4 16 1 = true := a_join (k := 15) (x := 1) a_2_4_15_1 a_2_4_15_32769
+
+private theorem b_2_0_0_4 : bBlock color 2 0 4 = true := b_leaf a_2_4_16_1
+
+private theorem b_2_0_1_3 : bBlock color 2 1 3 = true := b_join (k := 0) (x := 3) b_2_0_0_3 b_2_0_0_4
+
+private theorem b_2_0_2_1 : bBlock color 2 2 1 = true := b_join (k := 1) (x := 1) b_2_0_1_1 b_2_0_1_3
+
+private theorem a_2_5_10_1 : aBlock 2 5 10 1 = true := a_join (k := 9) (x := 1) a_2_5_9_1 a_2_5_9_513
+
+private theorem a_2_5_10_1025 : aBlock 2 5 10 1025 = true := a_join (k := 9) (x := 1025) a_2_5_9_1025 a_2_5_9_1537
+
+private theorem a_2_5_11_1 : aBlock 2 5 11 1 = true := a_join (k := 10) (x := 1) a_2_5_10_1 a_2_5_10_1025
+
+private theorem a_2_5_12_1 : aBlock 2 5 12 1 = true := a_join (k := 11) (x := 1) a_2_5_11_1 a_2_5_11_2049
+
+private theorem a_2_5_13_1 : aBlock 2 5 13 1 = true := a_join (k := 12) (x := 1) a_2_5_12_1 a_2_5_12_4097
+
+private theorem a_2_5_14_1 : aBlock 2 5 14 1 = true := a_join (k := 13) (x := 1) a_2_5_13_1 a_2_5_13_8193
+
+private theorem a_2_5_15_1 : aBlock 2 5 15 1 = true := a_join (k := 14) (x := 1) a_2_5_14_1 a_2_5_14_16385
+
+private theorem a_2_5_16_1 : aBlock 2 5 16 1 = true := a_join (k := 15) (x := 1) a_2_5_15_1 a_2_5_15_32769
+
+private theorem b_2_0_0_5 : bBlock color 2 0 5 = true := b_leaf a_2_5_16_1
+
+private theorem a_2_6_10_1 : aBlock 2 6 10 1 = true := a_join (k := 9) (x := 1) a_2_6_9_1 a_2_6_9_513
+
+private theorem a_2_6_11_1 : aBlock 2 6 11 1 = true := a_join (k := 10) (x := 1) a_2_6_10_1 a_2_6_10_1025
+
+private theorem a_2_6_12_1 : aBlock 2 6 12 1 = true := a_join (k := 11) (x := 1) a_2_6_11_1 a_2_6_11_2049
+
+private theorem a_2_6_13_1 : aBlock 2 6 13 1 = true := a_join (k := 12) (x := 1) a_2_6_12_1 a_2_6_12_4097
+
+private theorem a_2_6_14_1 : aBlock 2 6 14 1 = true := a_join (k := 13) (x := 1) a_2_6_13_1 a_2_6_13_8193
+
+private theorem a_2_6_15_1 : aBlock 2 6 15 1 = true := a_join (k := 14) (x := 1) a_2_6_14_1 a_2_6_14_16385
+
+private theorem a_2_6_16_1 : aBlock 2 6 16 1 = true := a_join (k := 15) (x := 1) a_2_6_15_1 a_2_6_15_32769
+
+private theorem b_2_0_0_6 : bBlock color 2 0 6 = true := b_leaf a_2_6_16_1
+
+private theorem b_2_0_1_5 : bBlock color 2 1 5 = true := b_join (k := 0) (x := 5) b_2_0_0_5 b_2_0_0_6
+
+private theorem a_2_7_10_1 : aBlock 2 7 10 1 = true := a_join (k := 9) (x := 1) a_2_7_9_1 a_2_7_9_513
+
+private theorem a_2_7_11_1 : aBlock 2 7 11 1 = true := a_join (k := 10) (x := 1) a_2_7_10_1 a_2_7_10_1025
+
+private theorem a_2_7_12_1 : aBlock 2 7 12 1 = true := a_join (k := 11) (x := 1) a_2_7_11_1 a_2_7_11_2049
+
+private theorem a_2_7_13_1 : aBlock 2 7 13 1 = true := a_join (k := 12) (x := 1) a_2_7_12_1 a_2_7_12_4097
+
+private theorem a_2_7_14_1 : aBlock 2 7 14 1 = true := a_join (k := 13) (x := 1) a_2_7_13_1 a_2_7_13_8193
+
+private theorem a_2_7_15_1 : aBlock 2 7 15 1 = true := a_join (k := 14) (x := 1) a_2_7_14_1 a_2_7_14_16385
+
+private theorem a_2_7_16_1 : aBlock 2 7 16 1 = true := a_join (k := 15) (x := 1) a_2_7_15_1 a_2_7_15_32769
+
+private theorem b_2_0_0_7 : bBlock color 2 0 7 = true := b_leaf a_2_7_16_1
+
+private theorem a_2_8_10_1 : aBlock 2 8 10 1 = true := a_join (k := 9) (x := 1) a_2_8_9_1 a_2_8_9_513
+
+private theorem a_2_8_11_1 : aBlock 2 8 11 1 = true := a_join (k := 10) (x := 1) a_2_8_10_1 a_2_8_10_1025
+
+private theorem a_2_8_12_1 : aBlock 2 8 12 1 = true := a_join (k := 11) (x := 1) a_2_8_11_1 a_2_8_11_2049
+
+private theorem a_2_8_13_1 : aBlock 2 8 13 1 = true := a_join (k := 12) (x := 1) a_2_8_12_1 a_2_8_12_4097
+
+private theorem a_2_8_14_1 : aBlock 2 8 14 1 = true := a_join (k := 13) (x := 1) a_2_8_13_1 a_2_8_13_8193
+
+private theorem a_2_8_15_1 : aBlock 2 8 15 1 = true := a_join (k := 14) (x := 1) a_2_8_14_1 a_2_8_14_16385
+
+private theorem a_2_8_16_1 : aBlock 2 8 16 1 = true := a_join (k := 15) (x := 1) a_2_8_15_1 a_2_8_15_32769
+
+private theorem b_2_0_0_8 : bBlock color 2 0 8 = true := b_leaf a_2_8_16_1
+
+private theorem b_2_0_1_7 : bBlock color 2 1 7 = true := b_join (k := 0) (x := 7) b_2_0_0_7 b_2_0_0_8
+
+private theorem b_2_0_2_5 : bBlock color 2 2 5 = true := b_join (k := 1) (x := 5) b_2_0_1_5 b_2_0_1_7
+
+private theorem b_2_0_3_1 : bBlock color 2 3 1 = true := b_join (k := 2) (x := 1) b_2_0_2_1 b_2_0_2_5
+
+private theorem a_2_9_10_1 : aBlock 2 9 10 1 = true := a_join (k := 9) (x := 1) a_2_9_9_1 a_2_9_9_513
+
+private theorem a_2_9_11_1 : aBlock 2 9 11 1 = true := a_join (k := 10) (x := 1) a_2_9_10_1 a_2_9_10_1025
+
+private theorem a_2_9_12_1 : aBlock 2 9 12 1 = true := a_join (k := 11) (x := 1) a_2_9_11_1 a_2_9_11_2049
+
+private theorem a_2_9_13_1 : aBlock 2 9 13 1 = true := a_join (k := 12) (x := 1) a_2_9_12_1 a_2_9_12_4097
+
+private theorem a_2_9_14_1 : aBlock 2 9 14 1 = true := a_join (k := 13) (x := 1) a_2_9_13_1 a_2_9_13_8193
+
+private theorem a_2_9_15_1 : aBlock 2 9 15 1 = true := a_join (k := 14) (x := 1) a_2_9_14_1 a_2_9_14_16385
+
+private theorem a_2_9_16_1 : aBlock 2 9 16 1 = true := a_join (k := 15) (x := 1) a_2_9_15_1 a_2_9_15_32769
+
+private theorem b_2_0_0_9 : bBlock color 2 0 9 = true := b_leaf a_2_9_16_1
+
+private theorem a_2_10_10_1 : aBlock 2 10 10 1 = true := a_join (k := 9) (x := 1) a_2_10_9_1 a_2_10_9_513
+
+private theorem a_2_10_11_1 : aBlock 2 10 11 1 = true := a_join (k := 10) (x := 1) a_2_10_10_1 a_2_10_10_1025
+
+private theorem a_2_10_12_1 : aBlock 2 10 12 1 = true := a_join (k := 11) (x := 1) a_2_10_11_1 a_2_10_11_2049
+
+private theorem a_2_10_13_1 : aBlock 2 10 13 1 = true := a_join (k := 12) (x := 1) a_2_10_12_1 a_2_10_12_4097
+
+private theorem a_2_10_14_1 : aBlock 2 10 14 1 = true := a_join (k := 13) (x := 1) a_2_10_13_1 a_2_10_13_8193
+
+private theorem a_2_10_15_1 : aBlock 2 10 15 1 = true := a_join (k := 14) (x := 1) a_2_10_14_1 a_2_10_14_16385
+
+private theorem a_2_10_16_1 : aBlock 2 10 16 1 = true := a_join (k := 15) (x := 1) a_2_10_15_1 a_2_10_15_32769
+
+private theorem b_2_0_0_10 : bBlock color 2 0 10 = true := b_leaf a_2_10_16_1
+
+private theorem b_2_0_1_9 : bBlock color 2 1 9 = true := b_join (k := 0) (x := 9) b_2_0_0_9 b_2_0_0_10
+
+private theorem b_2_0_1_11 : bBlock color 2 1 11 = true := b_join (k := 0) (x := 11) b_2_0_0_11 b_2_0_0_12
+
+private theorem b_2_0_2_9 : bBlock color 2 2 9 = true := b_join (k := 1) (x := 9) b_2_0_1_9 b_2_0_1_11
+
+private theorem b_2_0_1_13 : bBlock color 2 1 13 = true := b_join (k := 0) (x := 13) b_2_0_0_13 b_2_0_0_14
+
+private theorem b_2_0_1_15 : bBlock color 2 1 15 = true := b_join (k := 0) (x := 15) b_2_0_0_15 b_2_0_0_16
+
+private theorem b_2_0_2_13 : bBlock color 2 2 13 = true := b_join (k := 1) (x := 13) b_2_0_1_13 b_2_0_1_15
+
+private theorem b_2_0_3_9 : bBlock color 2 3 9 = true := b_join (k := 2) (x := 9) b_2_0_2_9 b_2_0_2_13
+
+private theorem b_2_0_4_1 : bBlock color 2 4 1 = true := b_join (k := 3) (x := 1) b_2_0_3_1 b_2_0_3_9
+
+private theorem b_2_0_1_17 : bBlock color 2 1 17 = true := b_join (k := 0) (x := 17) b_2_0_0_17 b_2_0_0_18
+
+private theorem b_2_0_2_17 : bBlock color 2 2 17 = true := b_join (k := 1) (x := 17) b_2_0_1_17 b_2_0_1_19
+
+private theorem b_2_0_2_21 : bBlock color 2 2 21 = true := b_join (k := 1) (x := 21) b_2_0_1_21 b_2_0_1_23
+
+private theorem b_2_0_3_17 : bBlock color 2 3 17 = true := b_join (k := 2) (x := 17) b_2_0_2_17 b_2_0_2_21
+
+private theorem b_2_0_2_25 : bBlock color 2 2 25 = true := b_join (k := 1) (x := 25) b_2_0_1_25 b_2_0_1_27
+
+private theorem b_2_0_3_25 : bBlock color 2 3 25 = true := b_join (k := 2) (x := 25) b_2_0_2_25 b_2_0_2_29
+
+private theorem b_2_0_4_17 : bBlock color 2 4 17 = true := b_join (k := 3) (x := 17) b_2_0_3_17 b_2_0_3_25
+
+private theorem b_2_0_5_1 : bBlock color 2 5 1 = true := b_join (k := 4) (x := 1) b_2_0_4_1 b_2_0_4_17
+
+private theorem b_2_0_3_33 : bBlock color 2 3 33 = true := b_join (k := 2) (x := 33) b_2_0_2_33 b_2_0_2_37
+
+private theorem b_2_0_3_41 : bBlock color 2 3 41 = true := b_join (k := 2) (x := 41) b_2_0_2_41 b_2_0_2_45
+
+private theorem b_2_0_4_33 : bBlock color 2 4 33 = true := b_join (k := 3) (x := 33) b_2_0_3_33 b_2_0_3_41
+
+private theorem b_2_0_4_49 : bBlock color 2 4 49 = true := b_join (k := 3) (x := 49) b_2_0_3_49 b_2_0_3_57
+
+private theorem b_2_0_5_33 : bBlock color 2 5 33 = true := b_join (k := 4) (x := 33) b_2_0_4_33 b_2_0_4_49
+
+private theorem b_2_0_6_1 : bBlock color 2 6 1 = true := b_join (k := 5) (x := 1) b_2_0_5_1 b_2_0_5_33
+
+private theorem b_2_0_4_65 : bBlock color 2 4 65 = true := b_join (k := 3) (x := 65) b_2_0_3_65 b_2_0_3_73
+
+private theorem b_2_0_5_65 : bBlock color 2 5 65 = true := b_join (k := 4) (x := 65) b_2_0_4_65 b_2_0_4_81
+
+private theorem b_2_0_5_97 : bBlock color 2 5 97 = true := b_join (k := 4) (x := 97) b_2_0_4_97 b_2_0_4_113
+
+private theorem b_2_0_6_65 : bBlock color 2 6 65 = true := b_join (k := 5) (x := 65) b_2_0_5_65 b_2_0_5_97
+
+private theorem b_2_0_7_1 : bBlock color 2 7 1 = true := b_join (k := 6) (x := 1) b_2_0_6_1 b_2_0_6_65
+
+private theorem b_2_0_6_129 : bBlock color 2 6 129 = true := b_join (k := 5) (x := 129) b_2_0_5_129 b_2_0_5_161
+
+private theorem b_2_0_6_193 : bBlock color 2 6 193 = true := b_join (k := 5) (x := 193) b_2_0_5_193 b_2_0_5_225
+
+private theorem b_2_0_7_129 : bBlock color 2 7 129 = true := b_join (k := 6) (x := 129) b_2_0_6_129 b_2_0_6_193
+
+private theorem b_2_0_8_1 : bBlock color 2 8 1 = true := b_join (k := 7) (x := 1) b_2_0_7_1 b_2_0_7_129
+
+private theorem b_2_0_7_257 : bBlock color 2 7 257 = true := b_join (k := 6) (x := 257) b_2_0_6_257 b_2_0_6_321
+
+private theorem b_2_0_8_257 : bBlock color 2 8 257 = true := b_join (k := 7) (x := 257) b_2_0_7_257 b_2_0_7_385
+
+private theorem b_2_0_9_1 : bBlock color 2 9 1 = true := b_join (k := 8) (x := 1) b_2_0_8_1 b_2_0_8_257
+
+private theorem b_2_0_9_513 : bBlock color 2 9 513 = true := b_join (k := 8) (x := 513) b_2_0_8_513 b_2_0_8_769
+
+private theorem b_2_0_10_1 : bBlock color 2 10 1 = true := b_join (k := 9) (x := 1) b_2_0_9_1 b_2_0_9_513
+
+private theorem b_2_0_11_1 : bBlock color 2 11 1 = true := b_join (k := 10) (x := 1) b_2_0_10_1 b_2_0_10_1025
+
+private theorem b_2_0_12_1 : bBlock color 2 12 1 = true := b_join (k := 11) (x := 1) b_2_0_11_1 b_2_0_11_2049
+
+private theorem c_0_0_0_2 : rowBlock 0 2 = true := row_leaf (c := 2) b_2_0_12_1
+
+private theorem c_0_0_1_1 : rowBlock 1 1 = true := rows_combine (k := 0) (x := 1) c_0_0_0_1 c_0_0_0_2
+
+private theorem a_3_1_10_1 : aBlock 3 1 10 1 = true := a_join (k := 9) (x := 1) a_3_1_9_1 a_3_1_9_513
+
+private theorem a_3_1_10_1025 : aBlock 3 1 10 1025 = true := a_join (k := 9) (x := 1025) a_3_1_9_1025 a_3_1_9_1537
+
+private theorem a_3_1_11_1 : aBlock 3 1 11 1 = true := a_join (k := 10) (x := 1) a_3_1_10_1 a_3_1_10_1025
+
+private theorem a_3_1_10_2049 : aBlock 3 1 10 2049 = true := a_join (k := 9) (x := 2049) a_3_1_9_2049 a_3_1_9_2561
+
+private theorem a_3_1_10_3073 : aBlock 3 1 10 3073 = true := a_join (k := 9) (x := 3073) a_3_1_9_3073 a_3_1_9_3585
+
+private theorem a_3_1_11_2049 : aBlock 3 1 11 2049 = true := a_join (k := 10) (x := 2049) a_3_1_10_2049 a_3_1_10_3073
+
+private theorem a_3_1_12_1 : aBlock 3 1 12 1 = true := a_join (k := 11) (x := 1) a_3_1_11_1 a_3_1_11_2049
+
+private theorem a_3_1_10_4097 : aBlock 3 1 10 4097 = true := a_join (k := 9) (x := 4097) a_3_1_9_4097 a_3_1_9_4609
+
+private theorem a_3_1_10_5121 : aBlock 3 1 10 5121 = true := a_join (k := 9) (x := 5121) a_3_1_9_5121 a_3_1_9_5633
+
+private theorem a_3_1_11_4097 : aBlock 3 1 11 4097 = true := a_join (k := 10) (x := 4097) a_3_1_10_4097 a_3_1_10_5121
+
+private theorem a_3_1_10_6145 : aBlock 3 1 10 6145 = true := a_join (k := 9) (x := 6145) a_3_1_9_6145 a_3_1_9_6657
+
+private theorem a_3_1_11_6145 : aBlock 3 1 11 6145 = true := a_join (k := 10) (x := 6145) a_3_1_10_6145 a_3_1_10_7169
+
+private theorem a_3_1_12_4097 : aBlock 3 1 12 4097 = true := a_join (k := 11) (x := 4097) a_3_1_11_4097 a_3_1_11_6145
+
+private theorem a_3_1_13_1 : aBlock 3 1 13 1 = true := a_join (k := 12) (x := 1) a_3_1_12_1 a_3_1_12_4097
+
+private theorem a_3_1_14_1 : aBlock 3 1 14 1 = true := a_join (k := 13) (x := 1) a_3_1_13_1 a_3_1_13_8193
+
+private theorem a_3_1_15_1 : aBlock 3 1 15 1 = true := a_join (k := 14) (x := 1) a_3_1_14_1 a_3_1_14_16385
+
+private theorem a_3_1_16_1 : aBlock 3 1 16 1 = true := a_join (k := 15) (x := 1) a_3_1_15_1 a_3_1_15_32769
+
+private theorem b_3_0_0_1 : bBlock color 3 0 1 = true := b_leaf a_3_1_16_1
+
+private theorem a_3_2_10_1 : aBlock 3 2 10 1 = true := a_join (k := 9) (x := 1) a_3_2_9_1 a_3_2_9_513
+
+private theorem a_3_2_10_1025 : aBlock 3 2 10 1025 = true := a_join (k := 9) (x := 1025) a_3_2_9_1025 a_3_2_9_1537
+
+private theorem a_3_2_11_1 : aBlock 3 2 11 1 = true := a_join (k := 10) (x := 1) a_3_2_10_1 a_3_2_10_1025
+
+private theorem a_3_2_10_2049 : aBlock 3 2 10 2049 = true := a_join (k := 9) (x := 2049) a_3_2_9_2049 a_3_2_9_2561
+
+private theorem a_3_2_11_2049 : aBlock 3 2 11 2049 = true := a_join (k := 10) (x := 2049) a_3_2_10_2049 a_3_2_10_3073
+
+private theorem a_3_2_12_1 : aBlock 3 2 12 1 = true := a_join (k := 11) (x := 1) a_3_2_11_1 a_3_2_11_2049
+
+private theorem a_3_2_13_1 : aBlock 3 2 13 1 = true := a_join (k := 12) (x := 1) a_3_2_12_1 a_3_2_12_4097
+
+private theorem a_3_2_14_1 : aBlock 3 2 14 1 = true := a_join (k := 13) (x := 1) a_3_2_13_1 a_3_2_13_8193
+
+private theorem a_3_2_15_1 : aBlock 3 2 15 1 = true := a_join (k := 14) (x := 1) a_3_2_14_1 a_3_2_14_16385
+
+private theorem a_3_2_16_1 : aBlock 3 2 16 1 = true := a_join (k := 15) (x := 1) a_3_2_15_1 a_3_2_15_32769
+
+private theorem b_3_0_0_2 : bBlock color 3 0 2 = true := b_leaf a_3_2_16_1
+
+private theorem b_3_0_1_1 : bBlock color 3 1 1 = true := b_join (k := 0) (x := 1) b_3_0_0_1 b_3_0_0_2
+
+private theorem a_3_3_10_1 : aBlock 3 3 10 1 = true := a_join (k := 9) (x := 1) a_3_3_9_1 a_3_3_9_513
+
+private theorem a_3_3_10_1025 : aBlock 3 3 10 1025 = true := a_join (k := 9) (x := 1025) a_3_3_9_1025 a_3_3_9_1537
+
+private theorem a_3_3_11_1 : aBlock 3 3 11 1 = true := a_join (k := 10) (x := 1) a_3_3_10_1 a_3_3_10_1025
+
+private theorem a_3_3_12_1 : aBlock 3 3 12 1 = true := a_join (k := 11) (x := 1) a_3_3_11_1 a_3_3_11_2049
+
+private theorem a_3_3_13_1 : aBlock 3 3 13 1 = true := a_join (k := 12) (x := 1) a_3_3_12_1 a_3_3_12_4097
+
+private theorem a_3_3_14_1 : aBlock 3 3 14 1 = true := a_join (k := 13) (x := 1) a_3_3_13_1 a_3_3_13_8193
+
+private theorem a_3_3_15_1 : aBlock 3 3 15 1 = true := a_join (k := 14) (x := 1) a_3_3_14_1 a_3_3_14_16385
+
+private theorem a_3_3_16_1 : aBlock 3 3 16 1 = true := a_join (k := 15) (x := 1) a_3_3_15_1 a_3_3_15_32769
+
+private theorem b_3_0_0_3 : bBlock color 3 0 3 = true := b_leaf a_3_3_16_1
+
+private theorem a_3_4_10_1 : aBlock 3 4 10 1 = true := a_join (k := 9) (x := 1) a_3_4_9_1 a_3_4_9_513
+
+private theorem a_3_4_11_1 : aBlock 3 4 11 1 = true := a_join (k := 10) (x := 1) a_3_4_10_1 a_3_4_10_1025
+
+private theorem a_3_4_12_1 : aBlock 3 4 12 1 = true := a_join (k := 11) (x := 1) a_3_4_11_1 a_3_4_11_2049
+
+private theorem a_3_4_13_1 : aBlock 3 4 13 1 = true := a_join (k := 12) (x := 1) a_3_4_12_1 a_3_4_12_4097
+
+private theorem a_3_4_14_1 : aBlock 3 4 14 1 = true := a_join (k := 13) (x := 1) a_3_4_13_1 a_3_4_13_8193
+
+private theorem a_3_4_15_1 : aBlock 3 4 15 1 = true := a_join (k := 14) (x := 1) a_3_4_14_1 a_3_4_14_16385
+
+private theorem a_3_4_16_1 : aBlock 3 4 16 1 = true := a_join (k := 15) (x := 1) a_3_4_15_1 a_3_4_15_32769
+
+private theorem b_3_0_0_4 : bBlock color 3 0 4 = true := b_leaf a_3_4_16_1
+
+private theorem b_3_0_1_3 : bBlock color 3 1 3 = true := b_join (k := 0) (x := 3) b_3_0_0_3 b_3_0_0_4
+
+private theorem b_3_0_2_1 : bBlock color 3 2 1 = true := b_join (k := 1) (x := 1) b_3_0_1_1 b_3_0_1_3
+
+private theorem a_3_5_10_1 : aBlock 3 5 10 1 = true := a_join (k := 9) (x := 1) a_3_5_9_1 a_3_5_9_513
+
+private theorem a_3_5_11_1 : aBlock 3 5 11 1 = true := a_join (k := 10) (x := 1) a_3_5_10_1 a_3_5_10_1025
+
+private theorem a_3_5_12_1 : aBlock 3 5 12 1 = true := a_join (k := 11) (x := 1) a_3_5_11_1 a_3_5_11_2049
+
+private theorem a_3_5_13_1 : aBlock 3 5 13 1 = true := a_join (k := 12) (x := 1) a_3_5_12_1 a_3_5_12_4097
+
+private theorem a_3_5_14_1 : aBlock 3 5 14 1 = true := a_join (k := 13) (x := 1) a_3_5_13_1 a_3_5_13_8193
+
+private theorem a_3_5_15_1 : aBlock 3 5 15 1 = true := a_join (k := 14) (x := 1) a_3_5_14_1 a_3_5_14_16385
+
+private theorem a_3_5_16_1 : aBlock 3 5 16 1 = true := a_join (k := 15) (x := 1) a_3_5_15_1 a_3_5_15_32769
+
+private theorem b_3_0_0_5 : bBlock color 3 0 5 = true := b_leaf a_3_5_16_1
+
+private theorem a_3_6_10_1 : aBlock 3 6 10 1 = true := a_join (k := 9) (x := 1) a_3_6_9_1 a_3_6_9_513
+
+private theorem a_3_6_11_1 : aBlock 3 6 11 1 = true := a_join (k := 10) (x := 1) a_3_6_10_1 a_3_6_10_1025
+
+private theorem a_3_6_12_1 : aBlock 3 6 12 1 = true := a_join (k := 11) (x := 1) a_3_6_11_1 a_3_6_11_2049
+
+private theorem a_3_6_13_1 : aBlock 3 6 13 1 = true := a_join (k := 12) (x := 1) a_3_6_12_1 a_3_6_12_4097
+
+private theorem a_3_6_14_1 : aBlock 3 6 14 1 = true := a_join (k := 13) (x := 1) a_3_6_13_1 a_3_6_13_8193
+
+private theorem a_3_6_15_1 : aBlock 3 6 15 1 = true := a_join (k := 14) (x := 1) a_3_6_14_1 a_3_6_14_16385
+
+private theorem a_3_6_16_1 : aBlock 3 6 16 1 = true := a_join (k := 15) (x := 1) a_3_6_15_1 a_3_6_15_32769
+
+private theorem b_3_0_0_6 : bBlock color 3 0 6 = true := b_leaf a_3_6_16_1
+
+private theorem b_3_0_1_5 : bBlock color 3 1 5 = true := b_join (k := 0) (x := 5) b_3_0_0_5 b_3_0_0_6
+
+private theorem b_3_0_1_7 : bBlock color 3 1 7 = true := b_join (k := 0) (x := 7) b_3_0_0_7 b_3_0_0_8
+
+private theorem b_3_0_2_5 : bBlock color 3 2 5 = true := b_join (k := 1) (x := 5) b_3_0_1_5 b_3_0_1_7
+
+private theorem b_3_0_3_1 : bBlock color 3 3 1 = true := b_join (k := 2) (x := 1) b_3_0_2_1 b_3_0_2_5
+
+private theorem b_3_0_1_9 : bBlock color 3 1 9 = true := b_join (k := 0) (x := 9) b_3_0_0_9 b_3_0_0_10
+
+private theorem b_3_0_2_9 : bBlock color 3 2 9 = true := b_join (k := 1) (x := 9) b_3_0_1_9 b_3_0_1_11
+
+private theorem b_3_0_2_13 : bBlock color 3 2 13 = true := b_join (k := 1) (x := 13) b_3_0_1_13 b_3_0_1_15
+
+private theorem b_3_0_3_9 : bBlock color 3 3 9 = true := b_join (k := 2) (x := 9) b_3_0_2_9 b_3_0_2_13
+
+private theorem b_3_0_4_1 : bBlock color 3 4 1 = true := b_join (k := 3) (x := 1) b_3_0_3_1 b_3_0_3_9
+
+private theorem b_3_0_3_17 : bBlock color 3 3 17 = true := b_join (k := 2) (x := 17) b_3_0_2_17 b_3_0_2_21
+
+private theorem b_3_0_3_25 : bBlock color 3 3 25 = true := b_join (k := 2) (x := 25) b_3_0_2_25 b_3_0_2_29
+
+private theorem b_3_0_4_17 : bBlock color 3 4 17 = true := b_join (k := 3) (x := 17) b_3_0_3_17 b_3_0_3_25
+
+private theorem b_3_0_5_1 : bBlock color 3 5 1 = true := b_join (k := 4) (x := 1) b_3_0_4_1 b_3_0_4_17
+
+private theorem b_3_0_4_33 : bBlock color 3 4 33 = true := b_join (k := 3) (x := 33) b_3_0_3_33 b_3_0_3_41
+
+private theorem b_3_0_5_33 : bBlock color 3 5 33 = true := b_join (k := 4) (x := 33) b_3_0_4_33 b_3_0_4_49
+
+private theorem b_3_0_6_1 : bBlock color 3 6 1 = true := b_join (k := 5) (x := 1) b_3_0_5_1 b_3_0_5_33
+
+private theorem b_3_0_5_65 : bBlock color 3 5 65 = true := b_join (k := 4) (x := 65) b_3_0_4_65 b_3_0_4_81
+
+private theorem b_3_0_6_65 : bBlock color 3 6 65 = true := b_join (k := 5) (x := 65) b_3_0_5_65 b_3_0_5_97
+
+private theorem b_3_0_7_1 : bBlock color 3 7 1 = true := b_join (k := 6) (x := 1) b_3_0_6_1 b_3_0_6_65
+
+private theorem b_3_0_7_129 : bBlock color 3 7 129 = true := b_join (k := 6) (x := 129) b_3_0_6_129 b_3_0_6_193
+
+private theorem b_3_0_8_1 : bBlock color 3 8 1 = true := b_join (k := 7) (x := 1) b_3_0_7_1 b_3_0_7_129
+
+private theorem b_3_0_9_1 : bBlock color 3 9 1 = true := b_join (k := 8) (x := 1) b_3_0_8_1 b_3_0_8_257
+
+private theorem b_3_0_10_1 : bBlock color 3 10 1 = true := b_join (k := 9) (x := 1) b_3_0_9_1 b_3_0_9_513
+
+private theorem b_3_0_11_1 : bBlock color 3 11 1 = true := b_join (k := 10) (x := 1) b_3_0_10_1 b_3_0_10_1025
+
+private theorem b_3_0_12_1 : bBlock color 3 12 1 = true := b_join (k := 11) (x := 1) b_3_0_11_1 b_3_0_11_2049
+
+private theorem c_0_0_0_3 : rowBlock 0 3 = true := row_leaf (c := 3) b_3_0_12_1
+
+private theorem a_4_1_10_1 : aBlock 4 1 10 1 = true := a_join (k := 9) (x := 1) a_4_1_9_1 a_4_1_9_513
+
+private theorem a_4_1_10_1025 : aBlock 4 1 10 1025 = true := a_join (k := 9) (x := 1025) a_4_1_9_1025 a_4_1_9_1537
+
+private theorem a_4_1_11_1 : aBlock 4 1 11 1 = true := a_join (k := 10) (x := 1) a_4_1_10_1 a_4_1_10_1025
+
+private theorem a_4_1_10_2049 : aBlock 4 1 10 2049 = true := a_join (k := 9) (x := 2049) a_4_1_9_2049 a_4_1_9_2561
+
+private theorem a_4_1_10_3073 : aBlock 4 1 10 3073 = true := a_join (k := 9) (x := 3073) a_4_1_9_3073 a_4_1_9_3585
+
+private theorem a_4_1_11_2049 : aBlock 4 1 11 2049 = true := a_join (k := 10) (x := 2049) a_4_1_10_2049 a_4_1_10_3073
+
+private theorem a_4_1_12_1 : aBlock 4 1 12 1 = true := a_join (k := 11) (x := 1) a_4_1_11_1 a_4_1_11_2049
+
+private theorem a_4_1_13_1 : aBlock 4 1 13 1 = true := a_join (k := 12) (x := 1) a_4_1_12_1 a_4_1_12_4097
+
+private theorem a_4_1_14_1 : aBlock 4 1 14 1 = true := a_join (k := 13) (x := 1) a_4_1_13_1 a_4_1_13_8193
+
+private theorem a_4_1_15_1 : aBlock 4 1 15 1 = true := a_join (k := 14) (x := 1) a_4_1_14_1 a_4_1_14_16385
+
+private theorem a_4_1_16_1 : aBlock 4 1 16 1 = true := a_join (k := 15) (x := 1) a_4_1_15_1 a_4_1_15_32769
+
+private theorem b_4_0_0_1 : bBlock color 4 0 1 = true := b_leaf a_4_1_16_1
+
+private theorem a_4_2_10_1 : aBlock 4 2 10 1 = true := a_join (k := 9) (x := 1) a_4_2_9_1 a_4_2_9_513
+
+private theorem a_4_2_10_1025 : aBlock 4 2 10 1025 = true := a_join (k := 9) (x := 1025) a_4_2_9_1025 a_4_2_9_1537
+
+private theorem a_4_2_11_1 : aBlock 4 2 11 1 = true := a_join (k := 10) (x := 1) a_4_2_10_1 a_4_2_10_1025
+
+private theorem a_4_2_12_1 : aBlock 4 2 12 1 = true := a_join (k := 11) (x := 1) a_4_2_11_1 a_4_2_11_2049
+
+private theorem a_4_2_13_1 : aBlock 4 2 13 1 = true := a_join (k := 12) (x := 1) a_4_2_12_1 a_4_2_12_4097
+
+private theorem a_4_2_14_1 : aBlock 4 2 14 1 = true := a_join (k := 13) (x := 1) a_4_2_13_1 a_4_2_13_8193
+
+private theorem a_4_2_15_1 : aBlock 4 2 15 1 = true := a_join (k := 14) (x := 1) a_4_2_14_1 a_4_2_14_16385
+
+private theorem a_4_2_16_1 : aBlock 4 2 16 1 = true := a_join (k := 15) (x := 1) a_4_2_15_1 a_4_2_15_32769
+
+private theorem b_4_0_0_2 : bBlock color 4 0 2 = true := b_leaf a_4_2_16_1
+
+private theorem b_4_0_1_1 : bBlock color 4 1 1 = true := b_join (k := 0) (x := 1) b_4_0_0_1 b_4_0_0_2
+
+private theorem a_4_3_10_1 : aBlock 4 3 10 1 = true := a_join (k := 9) (x := 1) a_4_3_9_1 a_4_3_9_513
+
+private theorem a_4_3_11_1 : aBlock 4 3 11 1 = true := a_join (k := 10) (x := 1) a_4_3_10_1 a_4_3_10_1025
+
+private theorem a_4_3_12_1 : aBlock 4 3 12 1 = true := a_join (k := 11) (x := 1) a_4_3_11_1 a_4_3_11_2049
+
+private theorem a_4_3_13_1 : aBlock 4 3 13 1 = true := a_join (k := 12) (x := 1) a_4_3_12_1 a_4_3_12_4097
+
+private theorem a_4_3_14_1 : aBlock 4 3 14 1 = true := a_join (k := 13) (x := 1) a_4_3_13_1 a_4_3_13_8193
+
+private theorem a_4_3_15_1 : aBlock 4 3 15 1 = true := a_join (k := 14) (x := 1) a_4_3_14_1 a_4_3_14_16385
+
+private theorem a_4_3_16_1 : aBlock 4 3 16 1 = true := a_join (k := 15) (x := 1) a_4_3_15_1 a_4_3_15_32769
+
+private theorem b_4_0_0_3 : bBlock color 4 0 3 = true := b_leaf a_4_3_16_1
+
+private theorem a_4_4_10_1 : aBlock 4 4 10 1 = true := a_join (k := 9) (x := 1) a_4_4_9_1 a_4_4_9_513
+
+private theorem a_4_4_11_1 : aBlock 4 4 11 1 = true := a_join (k := 10) (x := 1) a_4_4_10_1 a_4_4_10_1025
+
+private theorem a_4_4_12_1 : aBlock 4 4 12 1 = true := a_join (k := 11) (x := 1) a_4_4_11_1 a_4_4_11_2049
+
+private theorem a_4_4_13_1 : aBlock 4 4 13 1 = true := a_join (k := 12) (x := 1) a_4_4_12_1 a_4_4_12_4097
+
+private theorem a_4_4_14_1 : aBlock 4 4 14 1 = true := a_join (k := 13) (x := 1) a_4_4_13_1 a_4_4_13_8193
+
+private theorem a_4_4_15_1 : aBlock 4 4 15 1 = true := a_join (k := 14) (x := 1) a_4_4_14_1 a_4_4_14_16385
+
+private theorem a_4_4_16_1 : aBlock 4 4 16 1 = true := a_join (k := 15) (x := 1) a_4_4_15_1 a_4_4_15_32769
+
+private theorem b_4_0_0_4 : bBlock color 4 0 4 = true := b_leaf a_4_4_16_1
+
+private theorem b_4_0_1_3 : bBlock color 4 1 3 = true := b_join (k := 0) (x := 3) b_4_0_0_3 b_4_0_0_4
+
+private theorem b_4_0_2_1 : bBlock color 4 2 1 = true := b_join (k := 1) (x := 1) b_4_0_1_1 b_4_0_1_3
+
+private theorem b_4_0_1_5 : bBlock color 4 1 5 = true := b_join (k := 0) (x := 5) b_4_0_0_5 b_4_0_0_6
+
+private theorem b_4_0_2_5 : bBlock color 4 2 5 = true := b_join (k := 1) (x := 5) b_4_0_1_5 b_4_0_1_7
+
+private theorem b_4_0_3_1 : bBlock color 4 3 1 = true := b_join (k := 2) (x := 1) b_4_0_2_1 b_4_0_2_5
+
+private theorem b_4_0_2_9 : bBlock color 4 2 9 = true := b_join (k := 1) (x := 9) b_4_0_1_9 b_4_0_1_11
+
+private theorem b_4_0_3_9 : bBlock color 4 3 9 = true := b_join (k := 2) (x := 9) b_4_0_2_9 b_4_0_2_13
+
+private theorem b_4_0_4_1 : bBlock color 4 4 1 = true := b_join (k := 3) (x := 1) b_4_0_3_1 b_4_0_3_9
+
+private theorem b_4_0_3_17 : bBlock color 4 3 17 = true := b_join (k := 2) (x := 17) b_4_0_2_17 b_4_0_2_21
+
+private theorem b_4_0_4_17 : bBlock color 4 4 17 = true := b_join (k := 3) (x := 17) b_4_0_3_17 b_4_0_3_25
+
+private theorem b_4_0_5_1 : bBlock color 4 5 1 = true := b_join (k := 4) (x := 1) b_4_0_4_1 b_4_0_4_17
+
+private theorem b_4_0_5_33 : bBlock color 4 5 33 = true := b_join (k := 4) (x := 33) b_4_0_4_33 b_4_0_4_49
+
+private theorem b_4_0_6_1 : bBlock color 4 6 1 = true := b_join (k := 5) (x := 1) b_4_0_5_1 b_4_0_5_33
+
+private theorem b_4_0_6_65 : bBlock color 4 6 65 = true := b_join (k := 5) (x := 65) b_4_0_5_65 b_4_0_5_97
+
+private theorem b_4_0_7_1 : bBlock color 4 7 1 = true := b_join (k := 6) (x := 1) b_4_0_6_1 b_4_0_6_65
+
+private theorem b_4_0_8_1 : bBlock color 4 8 1 = true := b_join (k := 7) (x := 1) b_4_0_7_1 b_4_0_7_129
+
+private theorem b_4_0_9_1 : bBlock color 4 9 1 = true := b_join (k := 8) (x := 1) b_4_0_8_1 b_4_0_8_257
+
+private theorem b_4_0_10_1 : bBlock color 4 10 1 = true := b_join (k := 9) (x := 1) b_4_0_9_1 b_4_0_9_513
+
+private theorem b_4_0_11_1 : bBlock color 4 11 1 = true := b_join (k := 10) (x := 1) b_4_0_10_1 b_4_0_10_1025
+
+private theorem b_4_0_12_1 : bBlock color 4 12 1 = true := b_join (k := 11) (x := 1) b_4_0_11_1 b_4_0_11_2049
+
+private theorem c_0_0_0_4 : rowBlock 0 4 = true := row_leaf (c := 4) b_4_0_12_1
+
+private theorem c_0_0_1_3 : rowBlock 1 3 = true := rows_combine (k := 0) (x := 3) c_0_0_0_3 c_0_0_0_4
+
+private theorem c_0_0_2_1 : rowBlock 2 1 = true := rows_combine (k := 1) (x := 1) c_0_0_1_1 c_0_0_1_3
+
+private theorem a_5_1_10_1 : aBlock 5 1 10 1 = true := a_join (k := 9) (x := 1) a_5_1_9_1 a_5_1_9_513
+
+private theorem a_5_1_10_1025 : aBlock 5 1 10 1025 = true := a_join (k := 9) (x := 1025) a_5_1_9_1025 a_5_1_9_1537
+
+private theorem a_5_1_11_1 : aBlock 5 1 11 1 = true := a_join (k := 10) (x := 1) a_5_1_10_1 a_5_1_10_1025
+
+private theorem a_5_1_10_2049 : aBlock 5 1 10 2049 = true := a_join (k := 9) (x := 2049) a_5_1_9_2049 a_5_1_9_2561
+
+private theorem a_5_1_11_2049 : aBlock 5 1 11 2049 = true := a_join (k := 10) (x := 2049) a_5_1_10_2049 a_5_1_10_3073
+
+private theorem a_5_1_12_1 : aBlock 5 1 12 1 = true := a_join (k := 11) (x := 1) a_5_1_11_1 a_5_1_11_2049
+
+private theorem a_5_1_13_1 : aBlock 5 1 13 1 = true := a_join (k := 12) (x := 1) a_5_1_12_1 a_5_1_12_4097
+
+private theorem a_5_1_14_1 : aBlock 5 1 14 1 = true := a_join (k := 13) (x := 1) a_5_1_13_1 a_5_1_13_8193
+
+private theorem a_5_1_15_1 : aBlock 5 1 15 1 = true := a_join (k := 14) (x := 1) a_5_1_14_1 a_5_1_14_16385
+
+private theorem a_5_1_16_1 : aBlock 5 1 16 1 = true := a_join (k := 15) (x := 1) a_5_1_15_1 a_5_1_15_32769
+
+private theorem b_5_0_0_1 : bBlock color 5 0 1 = true := b_leaf a_5_1_16_1
+
+private theorem a_5_2_10_1 : aBlock 5 2 10 1 = true := a_join (k := 9) (x := 1) a_5_2_9_1 a_5_2_9_513
+
+private theorem a_5_2_11_1 : aBlock 5 2 11 1 = true := a_join (k := 10) (x := 1) a_5_2_10_1 a_5_2_10_1025
+
+private theorem a_5_2_12_1 : aBlock 5 2 12 1 = true := a_join (k := 11) (x := 1) a_5_2_11_1 a_5_2_11_2049
+
+private theorem a_5_2_13_1 : aBlock 5 2 13 1 = true := a_join (k := 12) (x := 1) a_5_2_12_1 a_5_2_12_4097
+
+private theorem a_5_2_14_1 : aBlock 5 2 14 1 = true := a_join (k := 13) (x := 1) a_5_2_13_1 a_5_2_13_8193
+
+private theorem a_5_2_15_1 : aBlock 5 2 15 1 = true := a_join (k := 14) (x := 1) a_5_2_14_1 a_5_2_14_16385
+
+private theorem a_5_2_16_1 : aBlock 5 2 16 1 = true := a_join (k := 15) (x := 1) a_5_2_15_1 a_5_2_15_32769
+
+private theorem b_5_0_0_2 : bBlock color 5 0 2 = true := b_leaf a_5_2_16_1
+
+private theorem b_5_0_1_1 : bBlock color 5 1 1 = true := b_join (k := 0) (x := 1) b_5_0_0_1 b_5_0_0_2
+
+private theorem a_5_3_10_1 : aBlock 5 3 10 1 = true := a_join (k := 9) (x := 1) a_5_3_9_1 a_5_3_9_513
+
+private theorem a_5_3_11_1 : aBlock 5 3 11 1 = true := a_join (k := 10) (x := 1) a_5_3_10_1 a_5_3_10_1025
+
+private theorem a_5_3_12_1 : aBlock 5 3 12 1 = true := a_join (k := 11) (x := 1) a_5_3_11_1 a_5_3_11_2049
+
+private theorem a_5_3_13_1 : aBlock 5 3 13 1 = true := a_join (k := 12) (x := 1) a_5_3_12_1 a_5_3_12_4097
+
+private theorem a_5_3_14_1 : aBlock 5 3 14 1 = true := a_join (k := 13) (x := 1) a_5_3_13_1 a_5_3_13_8193
+
+private theorem a_5_3_15_1 : aBlock 5 3 15 1 = true := a_join (k := 14) (x := 1) a_5_3_14_1 a_5_3_14_16385
+
+private theorem a_5_3_16_1 : aBlock 5 3 16 1 = true := a_join (k := 15) (x := 1) a_5_3_15_1 a_5_3_15_32769
+
+private theorem b_5_0_0_3 : bBlock color 5 0 3 = true := b_leaf a_5_3_16_1
+
+private theorem b_5_0_1_3 : bBlock color 5 1 3 = true := b_join (k := 0) (x := 3) b_5_0_0_3 b_5_0_0_4
+
+private theorem b_5_0_2_1 : bBlock color 5 2 1 = true := b_join (k := 1) (x := 1) b_5_0_1_1 b_5_0_1_3
+
+private theorem b_5_0_1_5 : bBlock color 5 1 5 = true := b_join (k := 0) (x := 5) b_5_0_0_5 b_5_0_0_6
+
+private theorem b_5_0_2_5 : bBlock color 5 2 5 = true := b_join (k := 1) (x := 5) b_5_0_1_5 b_5_0_1_7
+
+private theorem b_5_0_3_1 : bBlock color 5 3 1 = true := b_join (k := 2) (x := 1) b_5_0_2_1 b_5_0_2_5
+
+private theorem b_5_0_3_9 : bBlock color 5 3 9 = true := b_join (k := 2) (x := 9) b_5_0_2_9 b_5_0_2_13
+
+private theorem b_5_0_4_1 : bBlock color 5 4 1 = true := b_join (k := 3) (x := 1) b_5_0_3_1 b_5_0_3_9
+
+private theorem b_5_0_4_17 : bBlock color 5 4 17 = true := b_join (k := 3) (x := 17) b_5_0_3_17 b_5_0_3_25
+
+private theorem b_5_0_5_1 : bBlock color 5 5 1 = true := b_join (k := 4) (x := 1) b_5_0_4_1 b_5_0_4_17
+
+private theorem b_5_0_6_1 : bBlock color 5 6 1 = true := b_join (k := 5) (x := 1) b_5_0_5_1 b_5_0_5_33
+
+private theorem b_5_0_7_1 : bBlock color 5 7 1 = true := b_join (k := 6) (x := 1) b_5_0_6_1 b_5_0_6_65
+
+private theorem b_5_0_8_1 : bBlock color 5 8 1 = true := b_join (k := 7) (x := 1) b_5_0_7_1 b_5_0_7_129
+
+private theorem b_5_0_9_1 : bBlock color 5 9 1 = true := b_join (k := 8) (x := 1) b_5_0_8_1 b_5_0_8_257
+
+private theorem b_5_0_10_1 : bBlock color 5 10 1 = true := b_join (k := 9) (x := 1) b_5_0_9_1 b_5_0_9_513
+
+private theorem b_5_0_11_1 : bBlock color 5 11 1 = true := b_join (k := 10) (x := 1) b_5_0_10_1 b_5_0_10_1025
+
+private theorem b_5_0_12_1 : bBlock color 5 12 1 = true := b_join (k := 11) (x := 1) b_5_0_11_1 b_5_0_11_2049
+
+private theorem c_0_0_0_5 : rowBlock 0 5 = true := row_leaf (c := 5) b_5_0_12_1
+
+private theorem a_6_1_10_1 : aBlock 6 1 10 1 = true := a_join (k := 9) (x := 1) a_6_1_9_1 a_6_1_9_513
+
+private theorem a_6_1_10_1025 : aBlock 6 1 10 1025 = true := a_join (k := 9) (x := 1025) a_6_1_9_1025 a_6_1_9_1537
+
+private theorem a_6_1_11_1 : aBlock 6 1 11 1 = true := a_join (k := 10) (x := 1) a_6_1_10_1 a_6_1_10_1025
+
+private theorem a_6_1_12_1 : aBlock 6 1 12 1 = true := a_join (k := 11) (x := 1) a_6_1_11_1 a_6_1_11_2049
+
+private theorem a_6_1_13_1 : aBlock 6 1 13 1 = true := a_join (k := 12) (x := 1) a_6_1_12_1 a_6_1_12_4097
+
+private theorem a_6_1_14_1 : aBlock 6 1 14 1 = true := a_join (k := 13) (x := 1) a_6_1_13_1 a_6_1_13_8193
+
+private theorem a_6_1_15_1 : aBlock 6 1 15 1 = true := a_join (k := 14) (x := 1) a_6_1_14_1 a_6_1_14_16385
+
+private theorem a_6_1_16_1 : aBlock 6 1 16 1 = true := a_join (k := 15) (x := 1) a_6_1_15_1 a_6_1_15_32769
+
+private theorem b_6_0_0_1 : bBlock color 6 0 1 = true := b_leaf a_6_1_16_1
+
+private theorem a_6_2_10_1 : aBlock 6 2 10 1 = true := a_join (k := 9) (x := 1) a_6_2_9_1 a_6_2_9_513
+
+private theorem a_6_2_11_1 : aBlock 6 2 11 1 = true := a_join (k := 10) (x := 1) a_6_2_10_1 a_6_2_10_1025
+
+private theorem a_6_2_12_1 : aBlock 6 2 12 1 = true := a_join (k := 11) (x := 1) a_6_2_11_1 a_6_2_11_2049
+
+private theorem a_6_2_13_1 : aBlock 6 2 13 1 = true := a_join (k := 12) (x := 1) a_6_2_12_1 a_6_2_12_4097
+
+private theorem a_6_2_14_1 : aBlock 6 2 14 1 = true := a_join (k := 13) (x := 1) a_6_2_13_1 a_6_2_13_8193
+
+private theorem a_6_2_15_1 : aBlock 6 2 15 1 = true := a_join (k := 14) (x := 1) a_6_2_14_1 a_6_2_14_16385
+
+private theorem a_6_2_16_1 : aBlock 6 2 16 1 = true := a_join (k := 15) (x := 1) a_6_2_15_1 a_6_2_15_32769
+
+private theorem b_6_0_0_2 : bBlock color 6 0 2 = true := b_leaf a_6_2_16_1
+
+private theorem b_6_0_1_1 : bBlock color 6 1 1 = true := b_join (k := 0) (x := 1) b_6_0_0_1 b_6_0_0_2
+
+private theorem b_6_0_1_3 : bBlock color 6 1 3 = true := b_join (k := 0) (x := 3) b_6_0_0_3 b_6_0_0_4
+
+private theorem b_6_0_2_1 : bBlock color 6 2 1 = true := b_join (k := 1) (x := 1) b_6_0_1_1 b_6_0_1_3
+
+private theorem b_6_0_2_5 : bBlock color 6 2 5 = true := b_join (k := 1) (x := 5) b_6_0_1_5 b_6_0_1_7
+
+private theorem b_6_0_3_1 : bBlock color 6 3 1 = true := b_join (k := 2) (x := 1) b_6_0_2_1 b_6_0_2_5
+
+private theorem b_6_0_3_9 : bBlock color 6 3 9 = true := b_join (k := 2) (x := 9) b_6_0_2_9 b_6_0_2_13
+
+private theorem b_6_0_4_1 : bBlock color 6 4 1 = true := b_join (k := 3) (x := 1) b_6_0_3_1 b_6_0_3_9
+
+private theorem b_6_0_5_1 : bBlock color 6 5 1 = true := b_join (k := 4) (x := 1) b_6_0_4_1 b_6_0_4_17
+
+private theorem b_6_0_6_1 : bBlock color 6 6 1 = true := b_join (k := 5) (x := 1) b_6_0_5_1 b_6_0_5_33
+
+private theorem b_6_0_7_1 : bBlock color 6 7 1 = true := b_join (k := 6) (x := 1) b_6_0_6_1 b_6_0_6_65
+
+private theorem b_6_0_8_1 : bBlock color 6 8 1 = true := b_join (k := 7) (x := 1) b_6_0_7_1 b_6_0_7_129
+
+private theorem b_6_0_9_1 : bBlock color 6 9 1 = true := b_join (k := 8) (x := 1) b_6_0_8_1 b_6_0_8_257
+
+private theorem b_6_0_10_1 : bBlock color 6 10 1 = true := b_join (k := 9) (x := 1) b_6_0_9_1 b_6_0_9_513
+
+private theorem b_6_0_11_1 : bBlock color 6 11 1 = true := b_join (k := 10) (x := 1) b_6_0_10_1 b_6_0_10_1025
+
+private theorem b_6_0_12_1 : bBlock color 6 12 1 = true := b_join (k := 11) (x := 1) b_6_0_11_1 b_6_0_11_2049
+
+private theorem c_0_0_0_6 : rowBlock 0 6 = true := row_leaf (c := 6) b_6_0_12_1
+
+private theorem c_0_0_1_5 : rowBlock 1 5 = true := rows_combine (k := 0) (x := 5) c_0_0_0_5 c_0_0_0_6
+
+private theorem a_7_1_10_1 : aBlock 7 1 10 1 = true := a_join (k := 9) (x := 1) a_7_1_9_1 a_7_1_9_513
+
+private theorem a_7_1_10_1025 : aBlock 7 1 10 1025 = true := a_join (k := 9) (x := 1025) a_7_1_9_1025 a_7_1_9_1537
+
+private theorem a_7_1_11_1 : aBlock 7 1 11 1 = true := a_join (k := 10) (x := 1) a_7_1_10_1 a_7_1_10_1025
+
+private theorem a_7_1_12_1 : aBlock 7 1 12 1 = true := a_join (k := 11) (x := 1) a_7_1_11_1 a_7_1_11_2049
+
+private theorem a_7_1_13_1 : aBlock 7 1 13 1 = true := a_join (k := 12) (x := 1) a_7_1_12_1 a_7_1_12_4097
+
+private theorem a_7_1_14_1 : aBlock 7 1 14 1 = true := a_join (k := 13) (x := 1) a_7_1_13_1 a_7_1_13_8193
+
+private theorem a_7_1_15_1 : aBlock 7 1 15 1 = true := a_join (k := 14) (x := 1) a_7_1_14_1 a_7_1_14_16385
+
+private theorem a_7_1_16_1 : aBlock 7 1 16 1 = true := a_join (k := 15) (x := 1) a_7_1_15_1 a_7_1_15_32769
+
+private theorem b_7_0_0_1 : bBlock color 7 0 1 = true := b_leaf a_7_1_16_1
+
+private theorem a_7_2_10_1 : aBlock 7 2 10 1 = true := a_join (k := 9) (x := 1) a_7_2_9_1 a_7_2_9_513
+
+private theorem a_7_2_11_1 : aBlock 7 2 11 1 = true := a_join (k := 10) (x := 1) a_7_2_10_1 a_7_2_10_1025
+
+private theorem a_7_2_12_1 : aBlock 7 2 12 1 = true := a_join (k := 11) (x := 1) a_7_2_11_1 a_7_2_11_2049
+
+private theorem a_7_2_13_1 : aBlock 7 2 13 1 = true := a_join (k := 12) (x := 1) a_7_2_12_1 a_7_2_12_4097
+
+private theorem a_7_2_14_1 : aBlock 7 2 14 1 = true := a_join (k := 13) (x := 1) a_7_2_13_1 a_7_2_13_8193
+
+private theorem a_7_2_15_1 : aBlock 7 2 15 1 = true := a_join (k := 14) (x := 1) a_7_2_14_1 a_7_2_14_16385
+
+private theorem a_7_2_16_1 : aBlock 7 2 16 1 = true := a_join (k := 15) (x := 1) a_7_2_15_1 a_7_2_15_32769
+
+private theorem b_7_0_0_2 : bBlock color 7 0 2 = true := b_leaf a_7_2_16_1
+
+private theorem b_7_0_1_1 : bBlock color 7 1 1 = true := b_join (k := 0) (x := 1) b_7_0_0_1 b_7_0_0_2
+
+private theorem b_7_0_1_3 : bBlock color 7 1 3 = true := b_join (k := 0) (x := 3) b_7_0_0_3 b_7_0_0_4
+
+private theorem b_7_0_2_1 : bBlock color 7 2 1 = true := b_join (k := 1) (x := 1) b_7_0_1_1 b_7_0_1_3
+
+private theorem b_7_0_3_1 : bBlock color 7 3 1 = true := b_join (k := 2) (x := 1) b_7_0_2_1 b_7_0_2_5
+
+private theorem b_7_0_4_1 : bBlock color 7 4 1 = true := b_join (k := 3) (x := 1) b_7_0_3_1 b_7_0_3_9
+
+private theorem b_7_0_5_1 : bBlock color 7 5 1 = true := b_join (k := 4) (x := 1) b_7_0_4_1 b_7_0_4_17
+
+private theorem b_7_0_6_1 : bBlock color 7 6 1 = true := b_join (k := 5) (x := 1) b_7_0_5_1 b_7_0_5_33
+
+private theorem b_7_0_7_1 : bBlock color 7 7 1 = true := b_join (k := 6) (x := 1) b_7_0_6_1 b_7_0_6_65
+
+private theorem b_7_0_8_1 : bBlock color 7 8 1 = true := b_join (k := 7) (x := 1) b_7_0_7_1 b_7_0_7_129
+
+private theorem b_7_0_9_1 : bBlock color 7 9 1 = true := b_join (k := 8) (x := 1) b_7_0_8_1 b_7_0_8_257
+
+private theorem b_7_0_10_1 : bBlock color 7 10 1 = true := b_join (k := 9) (x := 1) b_7_0_9_1 b_7_0_9_513
+
+private theorem b_7_0_11_1 : bBlock color 7 11 1 = true := b_join (k := 10) (x := 1) b_7_0_10_1 b_7_0_10_1025
+
+private theorem b_7_0_12_1 : bBlock color 7 12 1 = true := b_join (k := 11) (x := 1) b_7_0_11_1 b_7_0_11_2049
+
+private theorem c_0_0_0_7 : rowBlock 0 7 = true := row_leaf (c := 7) b_7_0_12_1
+
+private theorem a_8_1_10_1 : aBlock 8 1 10 1 = true := a_join (k := 9) (x := 1) a_8_1_9_1 a_8_1_9_513
+
+private theorem a_8_1_11_1 : aBlock 8 1 11 1 = true := a_join (k := 10) (x := 1) a_8_1_10_1 a_8_1_10_1025
+
+private theorem a_8_1_12_1 : aBlock 8 1 12 1 = true := a_join (k := 11) (x := 1) a_8_1_11_1 a_8_1_11_2049
+
+private theorem a_8_1_13_1 : aBlock 8 1 13 1 = true := a_join (k := 12) (x := 1) a_8_1_12_1 a_8_1_12_4097
+
+private theorem a_8_1_14_1 : aBlock 8 1 14 1 = true := a_join (k := 13) (x := 1) a_8_1_13_1 a_8_1_13_8193
+
+private theorem a_8_1_15_1 : aBlock 8 1 15 1 = true := a_join (k := 14) (x := 1) a_8_1_14_1 a_8_1_14_16385
+
+private theorem a_8_1_16_1 : aBlock 8 1 16 1 = true := a_join (k := 15) (x := 1) a_8_1_15_1 a_8_1_15_32769
+
+private theorem b_8_0_0_1 : bBlock color 8 0 1 = true := b_leaf a_8_1_16_1
+
+private theorem b_8_0_1_1 : bBlock color 8 1 1 = true := b_join (k := 0) (x := 1) b_8_0_0_1 b_8_0_0_2
+
+private theorem b_8_0_2_1 : bBlock color 8 2 1 = true := b_join (k := 1) (x := 1) b_8_0_1_1 b_8_0_1_3
+
+private theorem b_8_0_3_1 : bBlock color 8 3 1 = true := b_join (k := 2) (x := 1) b_8_0_2_1 b_8_0_2_5
+
+private theorem b_8_0_4_1 : bBlock color 8 4 1 = true := b_join (k := 3) (x := 1) b_8_0_3_1 b_8_0_3_9
+
+private theorem b_8_0_5_1 : bBlock color 8 5 1 = true := b_join (k := 4) (x := 1) b_8_0_4_1 b_8_0_4_17
+
+private theorem b_8_0_6_1 : bBlock color 8 6 1 = true := b_join (k := 5) (x := 1) b_8_0_5_1 b_8_0_5_33
+
+private theorem b_8_0_7_1 : bBlock color 8 7 1 = true := b_join (k := 6) (x := 1) b_8_0_6_1 b_8_0_6_65
+
+private theorem b_8_0_8_1 : bBlock color 8 8 1 = true := b_join (k := 7) (x := 1) b_8_0_7_1 b_8_0_7_129
+
+private theorem b_8_0_9_1 : bBlock color 8 9 1 = true := b_join (k := 8) (x := 1) b_8_0_8_1 b_8_0_8_257
+
+private theorem b_8_0_10_1 : bBlock color 8 10 1 = true := b_join (k := 9) (x := 1) b_8_0_9_1 b_8_0_9_513
+
+private theorem b_8_0_11_1 : bBlock color 8 11 1 = true := b_join (k := 10) (x := 1) b_8_0_10_1 b_8_0_10_1025
+
+private theorem b_8_0_12_1 : bBlock color 8 12 1 = true := b_join (k := 11) (x := 1) b_8_0_11_1 b_8_0_11_2049
+
+private theorem c_0_0_0_8 : rowBlock 0 8 = true := row_leaf (c := 8) b_8_0_12_1
+
+private theorem c_0_0_1_7 : rowBlock 1 7 = true := rows_combine (k := 0) (x := 7) c_0_0_0_7 c_0_0_0_8
+
+private theorem c_0_0_2_5 : rowBlock 2 5 = true := rows_combine (k := 1) (x := 5) c_0_0_1_5 c_0_0_1_7
+
+private theorem c_0_0_3_1 : rowBlock 3 1 = true := rows_combine (k := 2) (x := 1) c_0_0_2_1 c_0_0_2_5
+
+private theorem a_9_1_10_1 : aBlock 9 1 10 1 = true := a_join (k := 9) (x := 1) a_9_1_9_1 a_9_1_9_513
+
+private theorem a_9_1_11_1 : aBlock 9 1 11 1 = true := a_join (k := 10) (x := 1) a_9_1_10_1 a_9_1_10_1025
+
+private theorem a_9_1_12_1 : aBlock 9 1 12 1 = true := a_join (k := 11) (x := 1) a_9_1_11_1 a_9_1_11_2049
+
+private theorem a_9_1_13_1 : aBlock 9 1 13 1 = true := a_join (k := 12) (x := 1) a_9_1_12_1 a_9_1_12_4097
+
+private theorem a_9_1_14_1 : aBlock 9 1 14 1 = true := a_join (k := 13) (x := 1) a_9_1_13_1 a_9_1_13_8193
+
+private theorem a_9_1_15_1 : aBlock 9 1 15 1 = true := a_join (k := 14) (x := 1) a_9_1_14_1 a_9_1_14_16385
+
+private theorem a_9_1_16_1 : aBlock 9 1 16 1 = true := a_join (k := 15) (x := 1) a_9_1_15_1 a_9_1_15_32769
+
+private theorem b_9_0_0_1 : bBlock color 9 0 1 = true := b_leaf a_9_1_16_1
+
+private theorem b_9_0_1_1 : bBlock color 9 1 1 = true := b_join (k := 0) (x := 1) b_9_0_0_1 b_9_0_0_2
+
+private theorem b_9_0_2_1 : bBlock color 9 2 1 = true := b_join (k := 1) (x := 1) b_9_0_1_1 b_9_0_1_3
+
+private theorem b_9_0_3_1 : bBlock color 9 3 1 = true := b_join (k := 2) (x := 1) b_9_0_2_1 b_9_0_2_5
+
+private theorem b_9_0_4_1 : bBlock color 9 4 1 = true := b_join (k := 3) (x := 1) b_9_0_3_1 b_9_0_3_9
+
+private theorem b_9_0_5_1 : bBlock color 9 5 1 = true := b_join (k := 4) (x := 1) b_9_0_4_1 b_9_0_4_17
+
+private theorem b_9_0_6_1 : bBlock color 9 6 1 = true := b_join (k := 5) (x := 1) b_9_0_5_1 b_9_0_5_33
+
+private theorem b_9_0_7_1 : bBlock color 9 7 1 = true := b_join (k := 6) (x := 1) b_9_0_6_1 b_9_0_6_65
+
+private theorem b_9_0_8_1 : bBlock color 9 8 1 = true := b_join (k := 7) (x := 1) b_9_0_7_1 b_9_0_7_129
+
+private theorem b_9_0_9_1 : bBlock color 9 9 1 = true := b_join (k := 8) (x := 1) b_9_0_8_1 b_9_0_8_257
+
+private theorem b_9_0_10_1 : bBlock color 9 10 1 = true := b_join (k := 9) (x := 1) b_9_0_9_1 b_9_0_9_513
+
+private theorem b_9_0_11_1 : bBlock color 9 11 1 = true := b_join (k := 10) (x := 1) b_9_0_10_1 b_9_0_10_1025
+
+private theorem b_9_0_12_1 : bBlock color 9 12 1 = true := b_join (k := 11) (x := 1) b_9_0_11_1 b_9_0_11_2049
+
+private theorem c_0_0_0_9 : rowBlock 0 9 = true := row_leaf (c := 9) b_9_0_12_1
+
+private theorem a_10_1_10_1 : aBlock 10 1 10 1 = true := a_join (k := 9) (x := 1) a_10_1_9_1 a_10_1_9_513
+
+private theorem a_10_1_11_1 : aBlock 10 1 11 1 = true := a_join (k := 10) (x := 1) a_10_1_10_1 a_10_1_10_1025
+
+private theorem a_10_1_12_1 : aBlock 10 1 12 1 = true := a_join (k := 11) (x := 1) a_10_1_11_1 a_10_1_11_2049
+
+private theorem a_10_1_13_1 : aBlock 10 1 13 1 = true := a_join (k := 12) (x := 1) a_10_1_12_1 a_10_1_12_4097
+
+private theorem a_10_1_14_1 : aBlock 10 1 14 1 = true := a_join (k := 13) (x := 1) a_10_1_13_1 a_10_1_13_8193
+
+private theorem a_10_1_15_1 : aBlock 10 1 15 1 = true := a_join (k := 14) (x := 1) a_10_1_14_1 a_10_1_14_16385
+
+private theorem a_10_1_16_1 : aBlock 10 1 16 1 = true := a_join (k := 15) (x := 1) a_10_1_15_1 a_10_1_15_32769
+
+private theorem b_10_0_0_1 : bBlock color 10 0 1 = true := b_leaf a_10_1_16_1
+
+private theorem b_10_0_1_1 : bBlock color 10 1 1 = true := b_join (k := 0) (x := 1) b_10_0_0_1 b_10_0_0_2
+
+private theorem b_10_0_2_1 : bBlock color 10 2 1 = true := b_join (k := 1) (x := 1) b_10_0_1_1 b_10_0_1_3
+
+private theorem b_10_0_3_1 : bBlock color 10 3 1 = true := b_join (k := 2) (x := 1) b_10_0_2_1 b_10_0_2_5
+
+private theorem b_10_0_4_1 : bBlock color 10 4 1 = true := b_join (k := 3) (x := 1) b_10_0_3_1 b_10_0_3_9
+
+private theorem b_10_0_5_1 : bBlock color 10 5 1 = true := b_join (k := 4) (x := 1) b_10_0_4_1 b_10_0_4_17
+
+private theorem b_10_0_6_1 : bBlock color 10 6 1 = true := b_join (k := 5) (x := 1) b_10_0_5_1 b_10_0_5_33
+
+private theorem b_10_0_7_1 : bBlock color 10 7 1 = true := b_join (k := 6) (x := 1) b_10_0_6_1 b_10_0_6_65
+
+private theorem b_10_0_8_1 : bBlock color 10 8 1 = true := b_join (k := 7) (x := 1) b_10_0_7_1 b_10_0_7_129
+
+private theorem b_10_0_9_1 : bBlock color 10 9 1 = true := b_join (k := 8) (x := 1) b_10_0_8_1 b_10_0_8_257
+
+private theorem b_10_0_10_1 : bBlock color 10 10 1 = true := b_join (k := 9) (x := 1) b_10_0_9_1 b_10_0_9_513
+
+private theorem b_10_0_11_1 : bBlock color 10 11 1 = true := b_join (k := 10) (x := 1) b_10_0_10_1 b_10_0_10_1025
+
+private theorem b_10_0_12_1 : bBlock color 10 12 1 = true := b_join (k := 11) (x := 1) b_10_0_11_1 b_10_0_11_2049
+
+private theorem c_0_0_0_10 : rowBlock 0 10 = true := row_leaf (c := 10) b_10_0_12_1
+
+private theorem c_0_0_1_9 : rowBlock 1 9 = true := rows_combine (k := 0) (x := 9) c_0_0_0_9 c_0_0_0_10
+
+private theorem a_11_1_10_1 : aBlock 11 1 10 1 = true := a_join (k := 9) (x := 1) a_11_1_9_1 a_11_1_9_513
+
+private theorem a_11_1_11_1 : aBlock 11 1 11 1 = true := a_join (k := 10) (x := 1) a_11_1_10_1 a_11_1_10_1025
+
+private theorem a_11_1_12_1 : aBlock 11 1 12 1 = true := a_join (k := 11) (x := 1) a_11_1_11_1 a_11_1_11_2049
+
+private theorem a_11_1_13_1 : aBlock 11 1 13 1 = true := a_join (k := 12) (x := 1) a_11_1_12_1 a_11_1_12_4097
+
+private theorem a_11_1_14_1 : aBlock 11 1 14 1 = true := a_join (k := 13) (x := 1) a_11_1_13_1 a_11_1_13_8193
+
+private theorem a_11_1_15_1 : aBlock 11 1 15 1 = true := a_join (k := 14) (x := 1) a_11_1_14_1 a_11_1_14_16385
+
+private theorem a_11_1_16_1 : aBlock 11 1 16 1 = true := a_join (k := 15) (x := 1) a_11_1_15_1 a_11_1_15_32769
+
+private theorem b_11_0_0_1 : bBlock color 11 0 1 = true := b_leaf a_11_1_16_1
+
+private theorem b_11_0_1_1 : bBlock color 11 1 1 = true := b_join (k := 0) (x := 1) b_11_0_0_1 b_11_0_0_2
+
+private theorem b_11_0_2_1 : bBlock color 11 2 1 = true := b_join (k := 1) (x := 1) b_11_0_1_1 b_11_0_1_3
+
+private theorem b_11_0_3_1 : bBlock color 11 3 1 = true := b_join (k := 2) (x := 1) b_11_0_2_1 b_11_0_2_5
+
+private theorem b_11_0_4_1 : bBlock color 11 4 1 = true := b_join (k := 3) (x := 1) b_11_0_3_1 b_11_0_3_9
+
+private theorem b_11_0_5_1 : bBlock color 11 5 1 = true := b_join (k := 4) (x := 1) b_11_0_4_1 b_11_0_4_17
+
+private theorem b_11_0_6_1 : bBlock color 11 6 1 = true := b_join (k := 5) (x := 1) b_11_0_5_1 b_11_0_5_33
+
+private theorem b_11_0_7_1 : bBlock color 11 7 1 = true := b_join (k := 6) (x := 1) b_11_0_6_1 b_11_0_6_65
+
+private theorem b_11_0_8_1 : bBlock color 11 8 1 = true := b_join (k := 7) (x := 1) b_11_0_7_1 b_11_0_7_129
+
+private theorem b_11_0_9_1 : bBlock color 11 9 1 = true := b_join (k := 8) (x := 1) b_11_0_8_1 b_11_0_8_257
+
+private theorem b_11_0_10_1 : bBlock color 11 10 1 = true := b_join (k := 9) (x := 1) b_11_0_9_1 b_11_0_9_513
+
+private theorem b_11_0_11_1 : bBlock color 11 11 1 = true := b_join (k := 10) (x := 1) b_11_0_10_1 b_11_0_10_1025
+
+private theorem b_11_0_12_1 : bBlock color 11 12 1 = true := b_join (k := 11) (x := 1) b_11_0_11_1 b_11_0_11_2049
+
+private theorem c_0_0_0_11 : rowBlock 0 11 = true := row_leaf (c := 11) b_11_0_12_1
+
+private theorem a_12_1_10_1 : aBlock 12 1 10 1 = true := a_join (k := 9) (x := 1) a_12_1_9_1 a_12_1_9_513
+
+private theorem a_12_1_11_1 : aBlock 12 1 11 1 = true := a_join (k := 10) (x := 1) a_12_1_10_1 a_12_1_10_1025
+
+private theorem a_12_1_12_1 : aBlock 12 1 12 1 = true := a_join (k := 11) (x := 1) a_12_1_11_1 a_12_1_11_2049
+
+private theorem a_12_1_13_1 : aBlock 12 1 13 1 = true := a_join (k := 12) (x := 1) a_12_1_12_1 a_12_1_12_4097
+
+private theorem a_12_1_14_1 : aBlock 12 1 14 1 = true := a_join (k := 13) (x := 1) a_12_1_13_1 a_12_1_13_8193
+
+private theorem a_12_1_15_1 : aBlock 12 1 15 1 = true := a_join (k := 14) (x := 1) a_12_1_14_1 a_12_1_14_16385
+
+private theorem a_12_1_16_1 : aBlock 12 1 16 1 = true := a_join (k := 15) (x := 1) a_12_1_15_1 a_12_1_15_32769
+
+private theorem b_12_0_0_1 : bBlock color 12 0 1 = true := b_leaf a_12_1_16_1
+
+private theorem b_12_0_1_1 : bBlock color 12 1 1 = true := b_join (k := 0) (x := 1) b_12_0_0_1 b_12_0_0_2
+
+private theorem b_12_0_2_1 : bBlock color 12 2 1 = true := b_join (k := 1) (x := 1) b_12_0_1_1 b_12_0_1_3
+
+private theorem b_12_0_3_1 : bBlock color 12 3 1 = true := b_join (k := 2) (x := 1) b_12_0_2_1 b_12_0_2_5
+
+private theorem b_12_0_4_1 : bBlock color 12 4 1 = true := b_join (k := 3) (x := 1) b_12_0_3_1 b_12_0_3_9
+
+private theorem b_12_0_5_1 : bBlock color 12 5 1 = true := b_join (k := 4) (x := 1) b_12_0_4_1 b_12_0_4_17
+
+private theorem b_12_0_6_1 : bBlock color 12 6 1 = true := b_join (k := 5) (x := 1) b_12_0_5_1 b_12_0_5_33
+
+private theorem b_12_0_7_1 : bBlock color 12 7 1 = true := b_join (k := 6) (x := 1) b_12_0_6_1 b_12_0_6_65
+
+private theorem b_12_0_8_1 : bBlock color 12 8 1 = true := b_join (k := 7) (x := 1) b_12_0_7_1 b_12_0_7_129
+
+private theorem b_12_0_9_1 : bBlock color 12 9 1 = true := b_join (k := 8) (x := 1) b_12_0_8_1 b_12_0_8_257
+
+private theorem b_12_0_10_1 : bBlock color 12 10 1 = true := b_join (k := 9) (x := 1) b_12_0_9_1 b_12_0_9_513
+
+private theorem b_12_0_11_1 : bBlock color 12 11 1 = true := b_join (k := 10) (x := 1) b_12_0_10_1 b_12_0_10_1025
+
+private theorem b_12_0_12_1 : bBlock color 12 12 1 = true := b_join (k := 11) (x := 1) b_12_0_11_1 b_12_0_11_2049
+
+private theorem c_0_0_0_12 : rowBlock 0 12 = true := row_leaf (c := 12) b_12_0_12_1
+
+private theorem c_0_0_1_11 : rowBlock 1 11 = true := rows_combine (k := 0) (x := 11) c_0_0_0_11 c_0_0_0_12
+
+private theorem c_0_0_2_9 : rowBlock 2 9 = true := rows_combine (k := 1) (x := 9) c_0_0_1_9 c_0_0_1_11
+
+private theorem a_13_1_10_1 : aBlock 13 1 10 1 = true := a_join (k := 9) (x := 1) a_13_1_9_1 a_13_1_9_513
+
+private theorem a_13_1_11_1 : aBlock 13 1 11 1 = true := a_join (k := 10) (x := 1) a_13_1_10_1 a_13_1_10_1025
+
+private theorem a_13_1_12_1 : aBlock 13 1 12 1 = true := a_join (k := 11) (x := 1) a_13_1_11_1 a_13_1_11_2049
+
+private theorem a_13_1_13_1 : aBlock 13 1 13 1 = true := a_join (k := 12) (x := 1) a_13_1_12_1 a_13_1_12_4097
+
+private theorem a_13_1_14_1 : aBlock 13 1 14 1 = true := a_join (k := 13) (x := 1) a_13_1_13_1 a_13_1_13_8193
+
+private theorem a_13_1_15_1 : aBlock 13 1 15 1 = true := a_join (k := 14) (x := 1) a_13_1_14_1 a_13_1_14_16385
+
+private theorem a_13_1_16_1 : aBlock 13 1 16 1 = true := a_join (k := 15) (x := 1) a_13_1_15_1 a_13_1_15_32769
+
+private theorem b_13_0_0_1 : bBlock color 13 0 1 = true := b_leaf a_13_1_16_1
+
+private theorem b_13_0_1_1 : bBlock color 13 1 1 = true := b_join (k := 0) (x := 1) b_13_0_0_1 b_13_0_0_2
+
+private theorem b_13_0_2_1 : bBlock color 13 2 1 = true := b_join (k := 1) (x := 1) b_13_0_1_1 b_13_0_1_3
+
+private theorem b_13_0_3_1 : bBlock color 13 3 1 = true := b_join (k := 2) (x := 1) b_13_0_2_1 b_13_0_2_5
+
+private theorem b_13_0_4_1 : bBlock color 13 4 1 = true := b_join (k := 3) (x := 1) b_13_0_3_1 b_13_0_3_9
+
+private theorem b_13_0_5_1 : bBlock color 13 5 1 = true := b_join (k := 4) (x := 1) b_13_0_4_1 b_13_0_4_17
+
+private theorem b_13_0_6_1 : bBlock color 13 6 1 = true := b_join (k := 5) (x := 1) b_13_0_5_1 b_13_0_5_33
+
+private theorem b_13_0_7_1 : bBlock color 13 7 1 = true := b_join (k := 6) (x := 1) b_13_0_6_1 b_13_0_6_65
+
+private theorem b_13_0_8_1 : bBlock color 13 8 1 = true := b_join (k := 7) (x := 1) b_13_0_7_1 b_13_0_7_129
+
+private theorem b_13_0_9_1 : bBlock color 13 9 1 = true := b_join (k := 8) (x := 1) b_13_0_8_1 b_13_0_8_257
+
+private theorem b_13_0_10_1 : bBlock color 13 10 1 = true := b_join (k := 9) (x := 1) b_13_0_9_1 b_13_0_9_513
+
+private theorem b_13_0_11_1 : bBlock color 13 11 1 = true := b_join (k := 10) (x := 1) b_13_0_10_1 b_13_0_10_1025
+
+private theorem b_13_0_12_1 : bBlock color 13 12 1 = true := b_join (k := 11) (x := 1) b_13_0_11_1 b_13_0_11_2049
+
+private theorem c_0_0_0_13 : rowBlock 0 13 = true := row_leaf (c := 13) b_13_0_12_1
+
+private theorem b_14_0_1_1 : bBlock color 14 1 1 = true := b_join (k := 0) (x := 1) b_14_0_0_1 b_14_0_0_2
+
+private theorem b_14_0_2_1 : bBlock color 14 2 1 = true := b_join (k := 1) (x := 1) b_14_0_1_1 b_14_0_1_3
+
+private theorem b_14_0_3_1 : bBlock color 14 3 1 = true := b_join (k := 2) (x := 1) b_14_0_2_1 b_14_0_2_5
+
+private theorem b_14_0_4_1 : bBlock color 14 4 1 = true := b_join (k := 3) (x := 1) b_14_0_3_1 b_14_0_3_9
+
+private theorem b_14_0_5_1 : bBlock color 14 5 1 = true := b_join (k := 4) (x := 1) b_14_0_4_1 b_14_0_4_17
+
+private theorem b_14_0_6_1 : bBlock color 14 6 1 = true := b_join (k := 5) (x := 1) b_14_0_5_1 b_14_0_5_33
+
+private theorem b_14_0_7_1 : bBlock color 14 7 1 = true := b_join (k := 6) (x := 1) b_14_0_6_1 b_14_0_6_65
+
+private theorem b_14_0_8_1 : bBlock color 14 8 1 = true := b_join (k := 7) (x := 1) b_14_0_7_1 b_14_0_7_129
+
+private theorem b_14_0_9_1 : bBlock color 14 9 1 = true := b_join (k := 8) (x := 1) b_14_0_8_1 b_14_0_8_257
+
+private theorem b_14_0_10_1 : bBlock color 14 10 1 = true := b_join (k := 9) (x := 1) b_14_0_9_1 b_14_0_9_513
+
+private theorem b_14_0_11_1 : bBlock color 14 11 1 = true := b_join (k := 10) (x := 1) b_14_0_10_1 b_14_0_10_1025
+
+private theorem b_14_0_12_1 : bBlock color 14 12 1 = true := b_join (k := 11) (x := 1) b_14_0_11_1 b_14_0_11_2049
+
+private theorem c_0_0_0_14 : rowBlock 0 14 = true := row_leaf (c := 14) b_14_0_12_1
+
+private theorem c_0_0_1_13 : rowBlock 1 13 = true := rows_combine (k := 0) (x := 13) c_0_0_0_13 c_0_0_0_14
+
+private theorem b_15_0_1_1 : bBlock color 15 1 1 = true := b_join (k := 0) (x := 1) b_15_0_0_1 b_15_0_0_2
+
+private theorem b_15_0_2_1 : bBlock color 15 2 1 = true := b_join (k := 1) (x := 1) b_15_0_1_1 b_15_0_1_3
+
+private theorem b_15_0_3_1 : bBlock color 15 3 1 = true := b_join (k := 2) (x := 1) b_15_0_2_1 b_15_0_2_5
+
+private theorem b_15_0_4_1 : bBlock color 15 4 1 = true := b_join (k := 3) (x := 1) b_15_0_3_1 b_15_0_3_9
+
+private theorem b_15_0_5_1 : bBlock color 15 5 1 = true := b_join (k := 4) (x := 1) b_15_0_4_1 b_15_0_4_17
+
+private theorem b_15_0_6_1 : bBlock color 15 6 1 = true := b_join (k := 5) (x := 1) b_15_0_5_1 b_15_0_5_33
+
+private theorem b_15_0_7_1 : bBlock color 15 7 1 = true := b_join (k := 6) (x := 1) b_15_0_6_1 b_15_0_6_65
+
+private theorem b_15_0_8_1 : bBlock color 15 8 1 = true := b_join (k := 7) (x := 1) b_15_0_7_1 b_15_0_7_129
+
+private theorem b_15_0_9_1 : bBlock color 15 9 1 = true := b_join (k := 8) (x := 1) b_15_0_8_1 b_15_0_8_257
+
+private theorem b_15_0_10_1 : bBlock color 15 10 1 = true := b_join (k := 9) (x := 1) b_15_0_9_1 b_15_0_9_513
+
+private theorem b_15_0_11_1 : bBlock color 15 11 1 = true := b_join (k := 10) (x := 1) b_15_0_10_1 b_15_0_10_1025
+
+private theorem b_15_0_12_1 : bBlock color 15 12 1 = true := b_join (k := 11) (x := 1) b_15_0_11_1 b_15_0_11_2049
+
+private theorem c_0_0_0_15 : rowBlock 0 15 = true := row_leaf (c := 15) b_15_0_12_1
+
+private theorem b_16_0_2_1 : bBlock color 16 2 1 = true := b_join (k := 1) (x := 1) b_16_0_1_1 b_16_0_1_3
+
+private theorem b_16_0_3_1 : bBlock color 16 3 1 = true := b_join (k := 2) (x := 1) b_16_0_2_1 b_16_0_2_5
+
+private theorem b_16_0_4_1 : bBlock color 16 4 1 = true := b_join (k := 3) (x := 1) b_16_0_3_1 b_16_0_3_9
+
+private theorem b_16_0_5_1 : bBlock color 16 5 1 = true := b_join (k := 4) (x := 1) b_16_0_4_1 b_16_0_4_17
+
+private theorem b_16_0_6_1 : bBlock color 16 6 1 = true := b_join (k := 5) (x := 1) b_16_0_5_1 b_16_0_5_33
+
+private theorem b_16_0_7_1 : bBlock color 16 7 1 = true := b_join (k := 6) (x := 1) b_16_0_6_1 b_16_0_6_65
+
+private theorem b_16_0_8_1 : bBlock color 16 8 1 = true := b_join (k := 7) (x := 1) b_16_0_7_1 b_16_0_7_129
+
+private theorem b_16_0_9_1 : bBlock color 16 9 1 = true := b_join (k := 8) (x := 1) b_16_0_8_1 b_16_0_8_257
+
+private theorem b_16_0_10_1 : bBlock color 16 10 1 = true := b_join (k := 9) (x := 1) b_16_0_9_1 b_16_0_9_513
+
+private theorem b_16_0_11_1 : bBlock color 16 11 1 = true := b_join (k := 10) (x := 1) b_16_0_10_1 b_16_0_10_1025
+
+private theorem b_16_0_12_1 : bBlock color 16 12 1 = true := b_join (k := 11) (x := 1) b_16_0_11_1 b_16_0_11_2049
+
+private theorem c_0_0_0_16 : rowBlock 0 16 = true := row_leaf (c := 16) b_16_0_12_1
+
+private theorem c_0_0_1_15 : rowBlock 1 15 = true := rows_combine (k := 0) (x := 15) c_0_0_0_15 c_0_0_0_16
+
+private theorem c_0_0_2_13 : rowBlock 2 13 = true := rows_combine (k := 1) (x := 13) c_0_0_1_13 c_0_0_1_15
+
+private theorem c_0_0_3_9 : rowBlock 3 9 = true := rows_combine (k := 2) (x := 9) c_0_0_2_9 c_0_0_2_13
+
+private theorem c_0_0_4_1 : rowBlock 4 1 = true := rows_combine (k := 3) (x := 1) c_0_0_3_1 c_0_0_3_9
+
+private theorem b_17_0_2_1 : bBlock color 17 2 1 = true := b_join (k := 1) (x := 1) b_17_0_1_1 b_17_0_1_3
+
+private theorem b_17_0_3_1 : bBlock color 17 3 1 = true := b_join (k := 2) (x := 1) b_17_0_2_1 b_17_0_2_5
+
+private theorem b_17_0_4_1 : bBlock color 17 4 1 = true := b_join (k := 3) (x := 1) b_17_0_3_1 b_17_0_3_9
+
+private theorem b_17_0_5_1 : bBlock color 17 5 1 = true := b_join (k := 4) (x := 1) b_17_0_4_1 b_17_0_4_17
+
+private theorem b_17_0_6_1 : bBlock color 17 6 1 = true := b_join (k := 5) (x := 1) b_17_0_5_1 b_17_0_5_33
+
+private theorem b_17_0_7_1 : bBlock color 17 7 1 = true := b_join (k := 6) (x := 1) b_17_0_6_1 b_17_0_6_65
+
+private theorem b_17_0_8_1 : bBlock color 17 8 1 = true := b_join (k := 7) (x := 1) b_17_0_7_1 b_17_0_7_129
+
+private theorem b_17_0_9_1 : bBlock color 17 9 1 = true := b_join (k := 8) (x := 1) b_17_0_8_1 b_17_0_8_257
+
+private theorem b_17_0_10_1 : bBlock color 17 10 1 = true := b_join (k := 9) (x := 1) b_17_0_9_1 b_17_0_9_513
+
+private theorem b_17_0_11_1 : bBlock color 17 11 1 = true := b_join (k := 10) (x := 1) b_17_0_10_1 b_17_0_10_1025
+
+private theorem b_17_0_12_1 : bBlock color 17 12 1 = true := b_join (k := 11) (x := 1) b_17_0_11_1 b_17_0_11_2049
+
+private theorem c_0_0_0_17 : rowBlock 0 17 = true := row_leaf (c := 17) b_17_0_12_1
+
+private theorem b_18_0_2_1 : bBlock color 18 2 1 = true := b_join (k := 1) (x := 1) b_18_0_1_1 b_18_0_1_3
+
+private theorem b_18_0_3_1 : bBlock color 18 3 1 = true := b_join (k := 2) (x := 1) b_18_0_2_1 b_18_0_2_5
+
+private theorem b_18_0_4_1 : bBlock color 18 4 1 = true := b_join (k := 3) (x := 1) b_18_0_3_1 b_18_0_3_9
+
+private theorem b_18_0_5_1 : bBlock color 18 5 1 = true := b_join (k := 4) (x := 1) b_18_0_4_1 b_18_0_4_17
+
+private theorem b_18_0_6_1 : bBlock color 18 6 1 = true := b_join (k := 5) (x := 1) b_18_0_5_1 b_18_0_5_33
+
+private theorem b_18_0_7_1 : bBlock color 18 7 1 = true := b_join (k := 6) (x := 1) b_18_0_6_1 b_18_0_6_65
+
+private theorem b_18_0_8_1 : bBlock color 18 8 1 = true := b_join (k := 7) (x := 1) b_18_0_7_1 b_18_0_7_129
+
+private theorem b_18_0_9_1 : bBlock color 18 9 1 = true := b_join (k := 8) (x := 1) b_18_0_8_1 b_18_0_8_257
+
+private theorem b_18_0_10_1 : bBlock color 18 10 1 = true := b_join (k := 9) (x := 1) b_18_0_9_1 b_18_0_9_513
+
+private theorem b_18_0_11_1 : bBlock color 18 11 1 = true := b_join (k := 10) (x := 1) b_18_0_10_1 b_18_0_10_1025
+
+private theorem b_18_0_12_1 : bBlock color 18 12 1 = true := b_join (k := 11) (x := 1) b_18_0_11_1 b_18_0_11_2049
+
+private theorem c_0_0_0_18 : rowBlock 0 18 = true := row_leaf (c := 18) b_18_0_12_1
+
+private theorem c_0_0_1_17 : rowBlock 1 17 = true := rows_combine (k := 0) (x := 17) c_0_0_0_17 c_0_0_0_18
+
+private theorem b_19_0_3_1 : bBlock color 19 3 1 = true := b_join (k := 2) (x := 1) b_19_0_2_1 b_19_0_2_5
+
+private theorem b_19_0_4_1 : bBlock color 19 4 1 = true := b_join (k := 3) (x := 1) b_19_0_3_1 b_19_0_3_9
+
+private theorem b_19_0_5_1 : bBlock color 19 5 1 = true := b_join (k := 4) (x := 1) b_19_0_4_1 b_19_0_4_17
+
+private theorem b_19_0_6_1 : bBlock color 19 6 1 = true := b_join (k := 5) (x := 1) b_19_0_5_1 b_19_0_5_33
+
+private theorem b_19_0_7_1 : bBlock color 19 7 1 = true := b_join (k := 6) (x := 1) b_19_0_6_1 b_19_0_6_65
+
+private theorem b_19_0_8_1 : bBlock color 19 8 1 = true := b_join (k := 7) (x := 1) b_19_0_7_1 b_19_0_7_129
+
+private theorem b_19_0_9_1 : bBlock color 19 9 1 = true := b_join (k := 8) (x := 1) b_19_0_8_1 b_19_0_8_257
+
+private theorem b_19_0_10_1 : bBlock color 19 10 1 = true := b_join (k := 9) (x := 1) b_19_0_9_1 b_19_0_9_513
+
+private theorem b_19_0_11_1 : bBlock color 19 11 1 = true := b_join (k := 10) (x := 1) b_19_0_10_1 b_19_0_10_1025
+
+private theorem b_19_0_12_1 : bBlock color 19 12 1 = true := b_join (k := 11) (x := 1) b_19_0_11_1 b_19_0_11_2049
+
+private theorem c_0_0_0_19 : rowBlock 0 19 = true := row_leaf (c := 19) b_19_0_12_1
+
+private theorem b_20_0_3_1 : bBlock color 20 3 1 = true := b_join (k := 2) (x := 1) b_20_0_2_1 b_20_0_2_5
+
+private theorem b_20_0_4_1 : bBlock color 20 4 1 = true := b_join (k := 3) (x := 1) b_20_0_3_1 b_20_0_3_9
+
+private theorem b_20_0_5_1 : bBlock color 20 5 1 = true := b_join (k := 4) (x := 1) b_20_0_4_1 b_20_0_4_17
+
+private theorem b_20_0_6_1 : bBlock color 20 6 1 = true := b_join (k := 5) (x := 1) b_20_0_5_1 b_20_0_5_33
+
+private theorem b_20_0_7_1 : bBlock color 20 7 1 = true := b_join (k := 6) (x := 1) b_20_0_6_1 b_20_0_6_65
+
+private theorem b_20_0_8_1 : bBlock color 20 8 1 = true := b_join (k := 7) (x := 1) b_20_0_7_1 b_20_0_7_129
+
+private theorem b_20_0_9_1 : bBlock color 20 9 1 = true := b_join (k := 8) (x := 1) b_20_0_8_1 b_20_0_8_257
+
+private theorem b_20_0_10_1 : bBlock color 20 10 1 = true := b_join (k := 9) (x := 1) b_20_0_9_1 b_20_0_9_513
+
+private theorem b_20_0_11_1 : bBlock color 20 11 1 = true := b_join (k := 10) (x := 1) b_20_0_10_1 b_20_0_10_1025
+
+private theorem b_20_0_12_1 : bBlock color 20 12 1 = true := b_join (k := 11) (x := 1) b_20_0_11_1 b_20_0_11_2049
+
+private theorem c_0_0_0_20 : rowBlock 0 20 = true := row_leaf (c := 20) b_20_0_12_1
+
+private theorem c_0_0_1_19 : rowBlock 1 19 = true := rows_combine (k := 0) (x := 19) c_0_0_0_19 c_0_0_0_20
+
+private theorem c_0_0_2_17 : rowBlock 2 17 = true := rows_combine (k := 1) (x := 17) c_0_0_1_17 c_0_0_1_19
+
+private theorem b_21_0_4_1 : bBlock color 21 4 1 = true := b_join (k := 3) (x := 1) b_21_0_3_1 b_21_0_3_9
+
+private theorem b_21_0_5_1 : bBlock color 21 5 1 = true := b_join (k := 4) (x := 1) b_21_0_4_1 b_21_0_4_17
+
+private theorem b_21_0_6_1 : bBlock color 21 6 1 = true := b_join (k := 5) (x := 1) b_21_0_5_1 b_21_0_5_33
+
+private theorem b_21_0_7_1 : bBlock color 21 7 1 = true := b_join (k := 6) (x := 1) b_21_0_6_1 b_21_0_6_65
+
+private theorem b_21_0_8_1 : bBlock color 21 8 1 = true := b_join (k := 7) (x := 1) b_21_0_7_1 b_21_0_7_129
+
+private theorem b_21_0_9_1 : bBlock color 21 9 1 = true := b_join (k := 8) (x := 1) b_21_0_8_1 b_21_0_8_257
+
+private theorem b_21_0_10_1 : bBlock color 21 10 1 = true := b_join (k := 9) (x := 1) b_21_0_9_1 b_21_0_9_513
+
+private theorem b_21_0_11_1 : bBlock color 21 11 1 = true := b_join (k := 10) (x := 1) b_21_0_10_1 b_21_0_10_1025
+
+private theorem b_21_0_12_1 : bBlock color 21 12 1 = true := b_join (k := 11) (x := 1) b_21_0_11_1 b_21_0_11_2049
+
+private theorem c_0_0_0_21 : rowBlock 0 21 = true := row_leaf (c := 21) b_21_0_12_1
+
+private theorem b_22_0_4_1 : bBlock color 22 4 1 = true := b_join (k := 3) (x := 1) b_22_0_3_1 b_22_0_3_9
+
+private theorem b_22_0_5_1 : bBlock color 22 5 1 = true := b_join (k := 4) (x := 1) b_22_0_4_1 b_22_0_4_17
+
+private theorem b_22_0_6_1 : bBlock color 22 6 1 = true := b_join (k := 5) (x := 1) b_22_0_5_1 b_22_0_5_33
+
+private theorem b_22_0_7_1 : bBlock color 22 7 1 = true := b_join (k := 6) (x := 1) b_22_0_6_1 b_22_0_6_65
+
+private theorem b_22_0_8_1 : bBlock color 22 8 1 = true := b_join (k := 7) (x := 1) b_22_0_7_1 b_22_0_7_129
+
+private theorem b_22_0_9_1 : bBlock color 22 9 1 = true := b_join (k := 8) (x := 1) b_22_0_8_1 b_22_0_8_257
+
+private theorem b_22_0_10_1 : bBlock color 22 10 1 = true := b_join (k := 9) (x := 1) b_22_0_9_1 b_22_0_9_513
+
+private theorem b_22_0_11_1 : bBlock color 22 11 1 = true := b_join (k := 10) (x := 1) b_22_0_10_1 b_22_0_10_1025
+
+private theorem b_22_0_12_1 : bBlock color 22 12 1 = true := b_join (k := 11) (x := 1) b_22_0_11_1 b_22_0_11_2049
+
+private theorem c_0_0_0_22 : rowBlock 0 22 = true := row_leaf (c := 22) b_22_0_12_1
+
+private theorem c_0_0_1_21 : rowBlock 1 21 = true := rows_combine (k := 0) (x := 21) c_0_0_0_21 c_0_0_0_22
+
+private theorem b_23_0_5_1 : bBlock color 23 5 1 = true := b_join (k := 4) (x := 1) b_23_0_4_1 b_23_0_4_17
+
+private theorem b_23_0_6_1 : bBlock color 23 6 1 = true := b_join (k := 5) (x := 1) b_23_0_5_1 b_23_0_5_33
+
+private theorem b_23_0_7_1 : bBlock color 23 7 1 = true := b_join (k := 6) (x := 1) b_23_0_6_1 b_23_0_6_65
+
+private theorem b_23_0_8_1 : bBlock color 23 8 1 = true := b_join (k := 7) (x := 1) b_23_0_7_1 b_23_0_7_129
+
+private theorem b_23_0_9_1 : bBlock color 23 9 1 = true := b_join (k := 8) (x := 1) b_23_0_8_1 b_23_0_8_257
+
+private theorem b_23_0_10_1 : bBlock color 23 10 1 = true := b_join (k := 9) (x := 1) b_23_0_9_1 b_23_0_9_513
+
+private theorem b_23_0_11_1 : bBlock color 23 11 1 = true := b_join (k := 10) (x := 1) b_23_0_10_1 b_23_0_10_1025
+
+private theorem b_23_0_12_1 : bBlock color 23 12 1 = true := b_join (k := 11) (x := 1) b_23_0_11_1 b_23_0_11_2049
+
+private theorem c_0_0_0_23 : rowBlock 0 23 = true := row_leaf (c := 23) b_23_0_12_1
+
+private theorem c_0_0_1_23 : rowBlock 1 23 = true := rows_combine (k := 0) (x := 23) c_0_0_0_23 c_0_0_0_24
+
+private theorem c_0_0_2_21 : rowBlock 2 21 = true := rows_combine (k := 1) (x := 21) c_0_0_1_21 c_0_0_1_23
+
+private theorem c_0_0_3_17 : rowBlock 3 17 = true := rows_combine (k := 2) (x := 17) c_0_0_2_17 c_0_0_2_21
+
+private theorem c_0_0_1_25 : rowBlock 1 25 = true := rows_combine (k := 0) (x := 25) c_0_0_0_25 c_0_0_0_26
+
+private theorem c_0_0_1_27 : rowBlock 1 27 = true := rows_combine (k := 0) (x := 27) c_0_0_0_27 c_0_0_0_28
+
+private theorem c_0_0_2_25 : rowBlock 2 25 = true := rows_combine (k := 1) (x := 25) c_0_0_1_25 c_0_0_1_27
+
+private theorem c_0_0_1_29 : rowBlock 1 29 = true := rows_combine (k := 0) (x := 29) c_0_0_0_29 c_0_0_0_30
+
+private theorem c_0_0_1_31 : rowBlock 1 31 = true := rows_combine (k := 0) (x := 31) c_0_0_0_31 c_0_0_0_32
+
+private theorem c_0_0_2_29 : rowBlock 2 29 = true := rows_combine (k := 1) (x := 29) c_0_0_1_29 c_0_0_1_31
+
+private theorem c_0_0_3_25 : rowBlock 3 25 = true := rows_combine (k := 2) (x := 25) c_0_0_2_25 c_0_0_2_29
+
+private theorem c_0_0_4_17 : rowBlock 4 17 = true := rows_combine (k := 3) (x := 17) c_0_0_3_17 c_0_0_3_25
+
+private theorem c_0_0_5_1 : rowBlock 5 1 = true := rows_combine (k := 4) (x := 1) c_0_0_4_1 c_0_0_4_17
+
+private theorem c_0_0_1_33 : rowBlock 1 33 = true := rows_combine (k := 0) (x := 33) c_0_0_0_33 c_0_0_0_34
+
+private theorem c_0_0_2_33 : rowBlock 2 33 = true := rows_combine (k := 1) (x := 33) c_0_0_1_33 c_0_0_1_35
+
+private theorem c_0_0_2_37 : rowBlock 2 37 = true := rows_combine (k := 1) (x := 37) c_0_0_1_37 c_0_0_1_39
+
+private theorem c_0_0_3_33 : rowBlock 3 33 = true := rows_combine (k := 2) (x := 33) c_0_0_2_33 c_0_0_2_37
+
+private theorem c_0_0_2_41 : rowBlock 2 41 = true := rows_combine (k := 1) (x := 41) c_0_0_1_41 c_0_0_1_43
+
+private theorem c_0_0_2_45 : rowBlock 2 45 = true := rows_combine (k := 1) (x := 45) c_0_0_1_45 c_0_0_1_47
+
+private theorem c_0_0_3_41 : rowBlock 3 41 = true := rows_combine (k := 2) (x := 41) c_0_0_2_41 c_0_0_2_45
+
+private theorem c_0_0_4_33 : rowBlock 4 33 = true := rows_combine (k := 3) (x := 33) c_0_0_3_33 c_0_0_3_41
+
+private theorem c_0_0_2_49 : rowBlock 2 49 = true := rows_combine (k := 1) (x := 49) c_0_0_1_49 c_0_0_1_51
+
+private theorem c_0_0_3_49 : rowBlock 3 49 = true := rows_combine (k := 2) (x := 49) c_0_0_2_49 c_0_0_2_53
+
+private theorem c_0_0_3_57 : rowBlock 3 57 = true := rows_combine (k := 2) (x := 57) c_0_0_2_57 c_0_0_2_61
+
+private theorem c_0_0_4_49 : rowBlock 4 49 = true := rows_combine (k := 3) (x := 49) c_0_0_3_49 c_0_0_3_57
+
+private theorem c_0_0_5_33 : rowBlock 5 33 = true := rows_combine (k := 4) (x := 33) c_0_0_4_33 c_0_0_4_49
+
+private theorem c_0_0_6_1 : rowBlock 6 1 = true := rows_combine (k := 5) (x := 1) c_0_0_5_1 c_0_0_5_33
+
+private theorem c_0_0_3_65 : rowBlock 3 65 = true := rows_combine (k := 2) (x := 65) c_0_0_2_65 c_0_0_2_69
+
+private theorem c_0_0_4_65 : rowBlock 4 65 = true := rows_combine (k := 3) (x := 65) c_0_0_3_65 c_0_0_3_73
+
+private theorem c_0_0_4_81 : rowBlock 4 81 = true := rows_combine (k := 3) (x := 81) c_0_0_3_81 c_0_0_3_89
+
+private theorem c_0_0_5_65 : rowBlock 5 65 = true := rows_combine (k := 4) (x := 65) c_0_0_4_65 c_0_0_4_81
+
+private theorem c_0_0_4_97 : rowBlock 4 97 = true := rows_combine (k := 3) (x := 97) c_0_0_3_97 c_0_0_3_105
+
+private theorem c_0_0_5_97 : rowBlock 5 97 = true := rows_combine (k := 4) (x := 97) c_0_0_4_97 c_0_0_4_113
+
+private theorem c_0_0_6_65 : rowBlock 6 65 = true := rows_combine (k := 5) (x := 65) c_0_0_5_65 c_0_0_5_97
+
+private theorem c_0_0_7_1 : rowBlock 7 1 = true := rows_combine (k := 6) (x := 1) c_0_0_6_1 c_0_0_6_65
+
+private theorem c_0_0_5_129 : rowBlock 5 129 = true := rows_combine (k := 4) (x := 129) c_0_0_4_129 c_0_0_4_145
+
+private theorem c_0_0_6_129 : rowBlock 6 129 = true := rows_combine (k := 5) (x := 129) c_0_0_5_129 c_0_0_5_161
+
+private theorem c_0_0_7_129 : rowBlock 7 129 = true := rows_combine (k := 6) (x := 129) c_0_0_6_129 c_0_0_6_193
+
+private theorem c_0_0_8_1 : rowBlock 8 1 = true := rows_combine (k := 7) (x := 1) c_0_0_7_1 c_0_0_7_129
+
+private theorem c_0_0_9_1 : rowBlock 9 1 = true := rows_combine (k := 8) (x := 1) c_0_0_8_1 c_0_0_8_257
+
+private theorem c_0_0_10_1 : rowBlock 10 1 = true := rows_combine (k := 9) (x := 1) c_0_0_9_1 c_0_0_9_513
+
+private theorem checked_row (c : ℕ) (pos : 0 < c) (hi : c ≤ 630) : checkC color c = true :=
+  scan_spec (fits := fun _ => true) (pred := checkC color) (lo := 1) (i := c) (depth := 10)
+    c_0_0_10_1 pos (by norm_num; omega) (fun _ _ => rfl)
+
+/-- Every pair of positive consecutive cubefull integers starts above one hundred trillion. -/
+theorem no_pair_le_hundred_trillion {n : ℕ} (hn : 0 < n) (hle : n ≤ 100000000000000)
     (f : Cubefull n) (g : Cubefull (n+1)) : False := by
   have table {v : ℕ} (pos : 0 < v) (le : v ≤ limit) (full : Cubefull v) : mark color v = true := by
     obtain ⟨a,b,c,ha,hb,hc,rfl⟩ := exists_power_product pos full
@@ -158,6 +2388,11 @@ theorem no_pair_le_trillion {n : ℕ} (hn : 0 < n) (hle : n ≤ 1000000000000)
   · exact table hn (by dsimp [limit]; omega) f
   · exact table (by omega) (by dsimp [limit]; omega) g
 
+/-- The former trillion bound follows from the larger checked interval. -/
+theorem no_pair_le_trillion {n : ℕ} (hn : 0 < n) (hle : n ≤ 1000000000000)
+    (f : Cubefull n) (g : Cubefull (n+1)) : False :=
+  no_pair_le_hundred_trillion hn (by omega) f g
+
 end CubeCheck
 
-#print axioms CubeCheck.no_pair_le_trillion
+#print axioms CubeCheck.no_pair_le_hundred_trillion
