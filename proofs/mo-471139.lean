@@ -14,21 +14,14 @@ private lemma countExcedance_three_le_one : countExcedance 3 ≤ 1 := by
       (Finset.univ.filter fun z : Fin 3 => z < σ z).image (fun z => z.val + 1) = ({1, 2} : Finset ℕ) →
       σ 0 = 1 ∧ σ 1 = 2 ∧ σ 2 = 0 := by
     intro σ hσ
-    have h1 : (1 : ℕ) ∈ (Finset.univ.filter fun z : Fin 3 => z < σ z).image (fun z => z.val + 1) := by
-      rw [hσ]; simp
-    have h2 : (2 : ℕ) ∈ (Finset.univ.filter fun z : Fin 3 => z < σ z).image (fun z => z.val + 1) := by
-      rw [hσ]; simp
-    rw [Finset.mem_image] at h1 h2
-    rcases h1 with ⟨z₁, hz₁, hz₁eq⟩
-    rcases h2 with ⟨z₂, hz₂, hz₂eq⟩
-    rw [Finset.mem_filter] at hz₁ hz₂
-    have hz₁0 : z₁ = 0 := by
-      fin_cases z₁ <;> simp at hz₁eq ⊢
-    have hz₂1 : z₂ = 1 := by
-      fin_cases z₂ <;> simp at hz₂eq ⊢
-    subst hz₁0 hz₂1
-    have h0lt : (0 : Fin 3) < σ 0 := hz₁.2
-    have h1lt : (1 : Fin 3) < σ 1 := hz₂.2
+    have exc (z : Fin 3) (hz : z.val + 1 ∈ ({1,2} : Finset ℕ)) : z < σ z := by
+      rw [← hσ, Finset.mem_image] at hz
+      obtain ⟨w, hw, he⟩ := hz
+      have : w = z := Fin.ext (by omega)
+      subst w
+      exact (Finset.mem_filter.mp hw).2
+    have h0lt := exc 0 (by decide)
+    have h1lt := exc 1 (by decide)
     have hs1 : σ 1 = 2 := by omega
     have hs0 : σ 0 = 1 := by
       have hne : σ 0 ≠ σ 1 := σ.injective.ne (by decide)
@@ -71,21 +64,7 @@ private lemma countExcedance_two_pos : 0 < countExcedance 2 := by
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_471139.main) := by
   intro hmain
   have h := hmain 0 1 1 1 0 (by decide) (by decide)
-  have hw1 : weight 1 1 1 = 0 := by simp [weight]
-  have hw2 : weight 2 0 0 = 1 := by simp [weight]
-  have hw3 : weight 1 1 0 = 1 := by simp [weight]
-  have hb0 : block 0 0 0 = 0 := by decide
-  have hb1 : block 1 0 0 = 1 := by decide
-  have hb2 : block 1 1 0 = 2 := by decide
-  simp only [shifted, proposal, rowSum, coefficient, hb0, hb1, hb2,
-    Finset.sum_range_succ, Finset.sum_range_zero, zero_add] at h
-  simp only [Nat.sub_self, Nat.sub_zero, Nat.sub_one, Nat.factorial_zero, Nat.factorial_one,
-    Nat.cast_one, Nat.cast_zero, zero_add, sub_zero, pow_one, pow_zero, mul_one, one_mul,
-    div_one, Nat.choose_self, Nat.choose_zero_right, Nat.choose_one_right,
-    Int.cast_zero, Int.cast_one, hw1, hw2, hw3] at h
-  norm_num at h
-  rw [hw2] at h
-  norm_num at h
+  norm_num [shifted, proposal, rowSum, coefficient, block, weight, Finset.sum_range_succ] at h
   have h3 : (countExcedance 3 : ℚ) ≤ 1 := by exact_mod_cast countExcedance_three_le_one
   have h2 : (1 : ℚ) ≤ countExcedance 2 := by exact_mod_cast countExcedance_two_pos
   have h1 : (0 : ℚ) ≤ countExcedance 1 := Nat.cast_nonneg _

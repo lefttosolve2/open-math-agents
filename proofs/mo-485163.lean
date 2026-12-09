@@ -116,10 +116,12 @@ private lemma cells {ι κ : Type*} (F : ι → Branch q) (G : κ → Branch p) 
     dsimp
     rw [norm_sub_rev, (F i).radial r hr, (G j).radial r hs]
 
-private theorem graph (n m : ℕ) (p q : ℂ) (F : Fin n → Branch q) (G : Fin m → Branch p)
-    (a b : Pair) (i j : Fin n × Fin m) (ha : a ∈ cell F G i) (hb : b ∈ cell F G j) :
-    JoinedIn (legal p q (groove F) (groove G)) (pose p q a) (pose p q b) ↔
-    Relation.ReflTransGen (fun h k ↦ (cell F G h ∩ cell F G k).Nonempty) i j := by
+end DoubleMaze
+
+open DoubleMaze in
+theorem OMA.solution : type_of% @OMA.S_mo_485163.main := by
+  refine ⟨geometric, ?_⟩
+  intro n m p q F G a b i j ha hb
   have mem {z k} (hz : z ∈ cell F G k) : z ∈ matching p q (groove F) (groove G) := by
     rw [cells]; exact mem_iUnion.mpr ⟨k,hz⟩
   rw [geometric _ _ _ _ _ _ (off G) (off F) (mem ha) (mem hb), cells]
@@ -133,7 +135,3 @@ private theorem graph (n m : ℕ) (p q : ℂ) (F : Fin n → Branch q) (G : Fin 
     have convex : Convex ℝ (dom k) := (convex_Icc _ _).inter (convex_Icc _ _)
     exact ((convex.isPathConnected ⟨r,hr⟩).joinedIn r hr s hs).map_continuousOn (ct k)
 
-end DoubleMaze
-
-theorem OMA.solution : type_of% @OMA.S_mo_485163.main :=
-  ⟨DoubleMaze.geometric, DoubleMaze.graph⟩
