@@ -1,5 +1,6 @@
 import Research.CubefullVaryingExponents
 import Research.UniformDensityNeighbors
+import Research.WeightedPrimeSieve
 
 /-!
 # Sparse cubefull neighbors with varying prime support
@@ -18,43 +19,6 @@ makes the product of local averages arbitrarily small.
 
 open Finset
 open scoped BigOperators Function
-namespace PrimeProductDecay
-
-/-- An exponential bound in terms of the reciprocal mass of any finite prime set. -/
-theorem weighted_product_le_exp (B : Finset Nat.Primes) :
-    (∏ q ∈ B, (1 - ((q:ℝ)-1)/(2*(q:ℝ)^2))) ≤
-      Real.exp (-(∑ q ∈ B, (1:ℝ)/q)/4) := by
-  have term (q : Nat.Primes) :
-      0 ≤ 1 - ((q:ℝ)-1)/(2*(q:ℝ)^2) ∧
-      1 - ((q:ℝ)-1)/(2*(q:ℝ)^2) ≤ Real.exp (-(1/(q:ℝ))/4) := by
-    have hq : (2:ℝ) ≤ q := by exact_mod_cast q.property.two_le
-    have hp : 0 < (q:ℝ) := by linarith
-    constructor
-    · apply sub_nonneg.mpr
-      apply (div_le_iff₀ (by positivity)).mpr
-      nlinarith [sq_nonneg ((q:ℝ)-1)]
-    · apply le_trans _ (Real.add_one_le_exp (-(1/(q:ℝ))/4))
-      field_simp
-      nlinarith only [hq]
-  calc
-    _ ≤ ∏ q ∈ B, Real.exp (-(1/(q:ℝ))/4) :=
-      Finset.prod_le_prod (fun q _ => (term q).1) fun q _ => (term q).2
-    _ = _ := by rw [← Real.exp_sum, ← Finset.sum_div, Finset.sum_neg_distrib]
-
-/-- The finite weighted product can be made smaller than any prescribed positive real. -/
-theorem exists_weighted_product_lt {ε : ℝ} (hε : 0 < ε) :
-    ∃ B : Finset Nat.Primes, (∏ q ∈ B, (1 - ((q:ℝ)-1)/(2*(q:ℝ)^2))) < ε := by
-  have big : ∃ B : Finset Nat.Primes, -4*Real.log ε < ∑ q ∈ B, (1:ℝ)/q := by
-    by_contra! bound
-    exact Nat.Primes.not_summable_one_div (summable_of_sum_le (fun _ => by positivity) bound)
-  obtain ⟨B,hB⟩ := big
-  refine ⟨B, (weighted_product_le_exp B).trans_lt ?_⟩
-  rw [← Real.exp_log hε]
-  apply Real.exp_lt_exp.mpr
-  linarith
-
-end PrimeProductDecay
-
 namespace CubeCheck.Density
 
 private def hits (p : ℕ) : Finset (ZMod (p^2)) :=
@@ -84,132 +48,22 @@ private theorem simple_of_hit {p n : ℕ} (prime : p.Prime) (hit : (n : ZMod (p^
   have low := Nat.mul_lt_mul_of_pos_left small prime.pos
   exact (not_le_of_gt low) (by simpa only [pow_two] using high)
 
-private noncomputable def weight (p : ℕ) (x : ZMod (p^2)) : ℝ :=
-  if x∈hits p then 1/2 else 1
-
-private theorem weight_nonneg (p : ℕ) (x : ZMod (p^2)) : 0 ≤ weight p x := by
-  unfold weight; split <;> norm_num
-
-private theorem weight_total {p : ℕ} (prime : p.Prime) [NeZero (p^2)] :
-    (∑ x : ZMod (p^2), weight p x) = (p^2:ℕ) - ((p-1:ℕ):ℝ)/2 := by
-  classical
-  have w (x : ZMod (p^2)) : weight p x = 1-(if x∈hits p then (1/2:ℝ) else 0) := by
-    unfold weight; split <;> norm_num
-  simp_rw [w]
-  rw [sum_sub_distrib, sum_ite_mem]
-  simp [hits_card prime, div_eq_mul_inv]
-
-private theorem few_weight (B : Finset Nat.Primes) (P : Finset ℕ) {n : ℕ}
-    (away : SquarefullAway P n) :
-    (1/2:ℝ)^P.card ≤ ∏ i : ↥B, weight i.val.val (n:ZMod (i.val.val^2)) := by
-  classical
-  let H := univ.filter (fun i : ↥B => (n:ZMod (i.val.val^2)) ∈ hits i.val.val)
-  have into (i : ↥H) : i.val.val.val ∈ P := by
-    have h := (mem_filter.mp i.property).2
-    obtain ⟨d,nd⟩ := simple_of_hit i.val.val.property h
-    by_contra absent
-    have nz : n≠0 := by rintro rfl; exact nd (dvd_zero _)
-    exact nd (away _ (Nat.mem_primeFactors.mpr ⟨i.val.val.property,d,nz⟩) absent)
-  have scale : H.card ≤ P.card := by
-    let f (i : ↥H) : ↥P := ⟨i.val.val.val,into i⟩
-    have inj : Function.Injective f := by
-      intro a b eq
-      apply Subtype.ext
-      apply Subtype.ext
-      apply Subtype.ext
-      exact congrArg (fun v : ↥P => v.val) eq
-    simpa using Fintype.card_le_of_injective f inj
-  have product : (∏ i : ↥B, weight i.val.val (n:ZMod (i.val.val^2))) = (1/2:ℝ)^H.card := by
-    simp [weight,prod_ite,H]
-  rw [product]
-  exact pow_le_pow_of_le_one (by norm_num) (by norm_num) scale
-
-
 /-- Integers whose prime divisors all occur at least twice, apart from at most
 k exceptions. The exceptional primes may vary with the integer. -/
 def FewSimple (k : ℕ) : Set ℕ := {n | ∃ P : Finset ℕ, P.card ≤ k ∧ SquarefullAway P n}
 
-private theorem block (B : Finset Nat.Primes) (k b : ℕ) :
-    (1/2:ℝ)^k * UniformBlockDensity.count (FewSimple k) b (∏ p ∈ B, p.val^2) ≤
-      ∏ p ∈ B, (((p.val^2:ℕ):ℝ) - ((p.val-1:ℕ):ℝ)/2) := by
-  classical
-  let q := fun i : ↥B => i.val.val^2
-  have qi (i : ↥B) : 0<q i := pow_pos i.val.property.pos _
-  let (i : ↥B) : NeZero (q i) := ⟨(qi i).ne'⟩
-  have cop : Pairwise (Nat.Coprime on q) := by
-    intro i j diff
-    have distinct : i.val.val≠j.val.val := fun h => diff (Subtype.ext (Subtype.ext h))
-    exact (((Nat.coprime_primes i.val.property j.val.property).mpr distinct).pow_left 2).pow_right 2
-  let L := ∏ i, q i
-  have product : L=∏ p ∈ B, p.val^2 := prod_coe_sort B (fun p : Nat.Primes => p.val^2)
-  rw [←product]
-  let A := (range L).filter fun j => b+j∈FewSimple k
-  let f := fun (a : ↥A) (i : ↥B) => ((b+a.val:ℕ):ZMod (q i))
-  have inj : Function.Injective f := by
-    intro a v h
-    have hL : ((b+a.val:ℕ):ZMod L)=((b+v.val:ℕ):ZMod L) := by
-      apply (ZMod.prodEquivPi q cop).injective
-      funext i
-      simpa only [ZMod.prodEquivPi_apply,map_natCast] using congrFun h i
-    simp only [Nat.cast_add,add_right_inj] at hL
-    apply Subtype.ext
-    simpa only [ZMod.natCast_eq_natCast_iff',Nat.mod_eq_of_lt (mem_range.mp (mem_filter.mp a.property).1),
-      Nat.mod_eq_of_lt (mem_range.mp (mem_filter.mp v.property).1)] using hL
-  let W := fun x : (∀ i, ZMod (q i)) => ∏ i, weight i.val.val (x i)
-  have bound (a : ↥A) : (1/2:ℝ)^k ≤ W (f a) := by
-    obtain ⟨P,size,away⟩ := (mem_filter.mp a.property).2
-    exact (pow_le_pow_of_le_one (by norm_num) (by norm_num) size).trans (few_weight B P away)
-  have proj : ∑ a : ↥A, W (f a) ≤ ∑ x, W x := calc
-    _ = ∑ x ∈ univ.image f, W x := (sum_image (fun a _ b _ h => inj h)).symm
-    _ ≤ _ := sum_le_sum_of_subset_of_nonneg (subset_univ _) (fun x _ _ => prod_nonneg (fun i _ => weight_nonneg _ _))
-  have all : ∑ x, W x = ∏ i : ↥B, ∑ t : ZMod (q i), weight i.val.val t := by
-    simpa only [W,Fintype.piFinset_univ] using (prod_univ_sum (fun i : ↥B => (univ : Finset (ZMod (q i))))
-      (fun i t => weight i.val.val t)).symm
-  change (1/2:ℝ)^k * (A.card:ℝ) ≤ _
-  calc
-    _ = ∑ _ : ↥A, (1/2:ℝ)^k := by simp [mul_comm]
-    _ ≤ ∑ a : ↥A, W (f a) := sum_le_sum (fun a _ => bound a)
-    _ ≤ ∑ x, W x := proj
-    _ = _ := by
-      rw [all, ← prod_coe_sort B]
-      exact prod_congr rfl (fun i _ => weight_total i.val.property)
-
-
-/-- A bounded number of exceptional primes gives uniform zero density, even
-when the exceptional set changes at every integer. -/
+/-- The exceptional prime set can change at every integer. -/
 theorem few_simple_zero_density (k : ℕ) : UniformBlockDensity.ZeroDensity (FewSimple k) := by
-  intro ε ep
-  let u := (1/2:ℝ)^k
-  have up : 0<u := by dsimp [u]; positivity
-  obtain ⟨B,small⟩ := PrimeProductDecay.exists_weighted_product_lt
-    (show 0 < ε/2*u by positivity)
-  let L := ∏ p ∈ B, p.val^2
-  have lp : 0<L := prod_pos (fun p _ => pow_pos p.property.pos _)
-  have realpos : (0:ℝ)<L := by exact_mod_cast lp
-  have normal : ((L:ℕ):ℝ)*(∏ p ∈ B, (1-((p:ℝ)-1)/(2*(p:ℝ)^2))) =
-      ∏ p ∈ B, (((p.val^2:ℕ):ℝ) - ((p.val-1:ℕ):ℝ)/2) := by
-    dsimp [L]; push_cast
-    rw [← prod_mul_distrib]
-    apply prod_congr rfl
-    intro p hp
-    rw [Nat.cast_sub p.property.one_lt.le,Nat.cast_one]
-    have nz : (p:ℝ) ≠ 0 := by exact_mod_cast p.property.ne_zero
-    change (p:ℝ)^2*(1-((p:ℝ)-1)/(2*(p:ℝ)^2)) = (p:ℝ)^2 - ((p:ℝ)-1)/2
-    field_simp
-  have bound (b : ℕ) : (UniformBlockDensity.count (FewSimple k) b L : ℝ) ≤ ε/2*L := by
-    have h := block B k b
-    rw [←normal] at h
-    change u*_≤_ at h
-    by_contra! bad
-    have a := mul_lt_mul_of_pos_left bad up
-    have c := mul_lt_mul_of_pos_left small realpos
-    nlinarith only [a,c,h]
-  let C := ⌊ε/2*(L:ℝ)⌋₊
-  have cb (b : ℕ) : UniformBlockDensity.count (FewSimple k) b L ≤ C := Nat.le_floor (bound b)
-  refine ⟨L,fun b N long => (UniformBlockDensity.from_one_block lp cb b N long).trans ?_⟩
-  have ratio : (C:ℝ)/L ≤ ε/2 := (div_le_iff₀ realpos).mpr (Nat.floor_le (by positivity))
-  have z := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left ratio (zero_le_two)) (Nat.cast_nonneg N)
-  linarith only [z]
+  apply WeightedPrimeSieve.zero_density (FewSimple k) (fun p => hits p.val) k
+  · intro δ pos
+    obtain ⟨B,small⟩ := PrimeProductDecay.exists_weighted_product_lt pos
+    exact ⟨B,fun p _ => (hits_card p.property).ge,small⟩
+  · rintro n ⟨P,size,away⟩
+    refine ⟨P,size,fun p hit => ?_⟩
+    obtain ⟨dvd,nd⟩ := simple_of_hit p.property hit
+    by_contra absent
+    have nz : n≠0 := by rintro rfl; exact nd (dvd_zero _)
+    exact nd (away _ (Nat.mem_primeFactors.mpr ⟨p.property,dvd,nz⟩) absent)
 
 /-- The exceptional primes here are precisely the prime squares dividing the exponent. -/
 def repeatedPrimes (m : ℕ) : Finset ℕ := m.primeFactors.filter fun p => p^2∣m
