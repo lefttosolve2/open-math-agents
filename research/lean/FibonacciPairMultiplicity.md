@@ -12,6 +12,26 @@ $$
 
 For two pairs this permits at most 51 occurrences beyond the first, summed across those primes. With 27 pairs it permits at most one. At that endpoint, at most two distinct primes in $L$ other than $x,y$ and outside $29\pmod{40}$ can have their squares dividing $M$. Including the two donors raises this last bound to four. These are necessary conditions and do not assert that a candidate with 27 pairs exists. [Lean proof of both inequalities](Research/FibonacciPairMultiplicity.lean)
 
+## At 27 pairs, only one large prime can reach a fourth power
+
+**If there are 27 reciprocal-square pairs, at most one prime $\ell>63{,}472$ outside $1,-1\pmod{40}$ has $\ell^4\mid M$.** The exceptional prime can depend on the candidate. This bound includes $29\pmod{40}$.
+
+More generally, for every family size $m$ and all the primes in $L$ together,
+
+$$
+\sum_{\ell\in L} \max\{t_\ell-\max(1,e_\ell),0\}+2m\le55.
+$$
+
+Indeed, a level $j>\max(1,e_\ell)$ cannot be supplied by an odd-exponent recipient. It would force $\ell^j\mid2n$ even though $v_\ell(2n)=e_\ell$. The even-exponent recipients for these levels are distinct and avoid both bounded donors and every paired base by the same rank argument. This single sum also controls the excess over the candidate valuation at primes that are repeated in $n$. [General excess bound](Research/FibonacciUpperLevels.lean)
+
+To see the consequence at 27 pairs, fix the candidate, its two donors $x,y$ and the family. Delete the 54 paired bases and the two donors from the set of repeated odd prime bases, leaving a set $E$ of at most one prime. The primes in $E$ and the two donors are the only ones that might have exponent above two, since every paired base has exponent exactly two. Consequently
+
+$$
+\sum_{\ell\in L\setminus(E\cup\{x,y\})}\max(t_\ell-2,0)\le1.
+$$
+
+The omissions apply only to this last sum. The preceding excess bound includes every prime in $L$. Above $63{,}472$ the donors are absent automatically, so removal of $E$ alone leaves at most one occurrence beyond the second level. Any remaining prime whose fourth power divides $M$ would contribute at least two, which proves the headline. [Concentration and fourth-power count](Research/FibonacciPairMultiplicity.lean)
+
 ## Why each pair removes two possible recipients
 
 The two rows in a pair give $(p^2+1)/t=F_{i-2}$ and $(t^2+1)/p=F_{i+4}$. Each prime dividing a Fibonacci number at either reduced index also divides the corresponding square row and hence $n$. Every odd such prime is 1 modulo 4, because $-1$ is a square modulo that prime. [Square-row identities](ReciprocalFibonacciPacking.md#weights-available-to-the-two-square-rows)
