@@ -1,13 +1,11 @@
 import OMAReductions.R_oeis_a085265_R1
 import Mathlib
 
-/-! A085265, finite range 14 ≤ n < 10^6: every such n is a positive squarefree number plus a
-positive square. Proof by a kernel-evaluated bitset sieve (no native evaluation): `mask` is a
-natural number whose bit s is set whenever s = 0 or s < 10^6 is not squarefree (an OR of the
-repunits (2^(m c) - 1)/(2^m - 1), m = d^2, 2 ≤ d ≤ 999, whose bits are the multiples of m);
-`badk k` marks the n for which n - k^2 is not a usable squarefree part; the AND over k = 1..14
-has no bit set in [14, 10^6), which the kernel checks with GMP-accelerated arithmetic. The
-soundness lemmas (bits of a geometric sum, bits of folded OR/AND) are proved in general. -/
+/-! Verify that each integer in the finite range is a positive square plus a positive
+squarefree number. The bit sieve marks zero and multiples of squares of primes below
+one thousand. Intersecting the shifted masks for the first fourteen positive squares
+leaves no uncovered integer in the range. The kernel checks the resulting bit mask.
+This builds on the proof by @MartinFoxy in pull request 66275. -/
 
 namespace A085265H1
 
@@ -16,8 +14,8 @@ def rep (m c : ℕ) : ℕ := (2 ^ (m * c) - 1) / (2 ^ m - 1)
 def N : ℕ := 10 ^ 6
 
 def mask : ℕ :=
-  (List.range 998).foldl
-    (fun acc d => acc ||| rep ((d+2)*(d+2)) ((N + (d+2)*(d+2) - 1) / ((d+2)*(d+2)))) 0
+  ((List.range 1000).filter fun p => decide p.Prime).foldl
+    (fun acc p => acc ||| rep (p * p) (N / (p * p) + 1)) 1
 
 def badk (k : ℕ) : ℕ := (mask <<< (k*k)) ||| (2 ^ (k*k) - 1)
 
@@ -26,21 +24,11 @@ def allBad : ℕ := (List.range 14).foldl (fun acc k => acc &&& badk (k+1)) (2 ^
 set_option maxRecDepth 100000 in
 theorem allBad_eq : allBad >>> 14 = 0 := by decide +kernel
 
-theorem rep_eq_sum (m c : ℕ) (hm : 1 ≤ m) : rep m c = ∑ k ∈ Finset.range c, (2 ^ m) ^ k := by
-  have h2 : 2 ≤ 2 ^ m := by
-    calc 2 = 2 ^ 1 := by norm_num
-      _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
-  rw [Nat.geomSum_eq h2, rep, pow_mul]
+lemma two_le_pow (m : ℕ) (hm : 1 ≤ m) : 2 ≤ 2 ^ m := by
+  simpa using Nat.pow_le_pow_right (by decide : 0 < (2 : ℕ)) hm
 
-theorem sum_lt (m c : ℕ) (hm : 1 ≤ m) : ∑ k ∈ Finset.range c, (2 ^ m) ^ k < (2 ^ m) ^ c := by
-  have h2 : 2 ≤ 2 ^ m := by
-    calc 2 = 2 ^ 1 := by norm_num
-      _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
-  induction c with
-  | zero => simp
-  | succ c ih =>
-    rw [Finset.sum_range_succ, pow_succ]
-    nlinarith [Nat.pos_of_ne_zero (pow_ne_zero c (by positivity : (2 ^ m) ≠ 0))]
+theorem rep_eq_sum (m c : ℕ) (hm : 1 ≤ m) : rep m c = ∑ k ∈ Finset.range c, (2 ^ m) ^ k := by
+  rw [Nat.geomSum_eq (two_le_pow m hm), rep, pow_mul]
 
 theorem testBit_sum (m : ℕ) (hm : 1 ≤ m) (c j : ℕ) (hj : j < c) :
     (∑ k ∈ Finset.range c, (2 ^ m) ^ k).testBit (m * j) = true := by
@@ -53,9 +41,10 @@ theorem testBit_sum (m : ℕ) (hm : 1 ≤ m) (c j : ℕ) (hj : j < c) :
       exact ih h
     · subst h
       rw [Nat.testBit_two_pow_add_eq]
-      have := sum_lt m j hm
-      rw [← pow_mul] at this
-      rw [Nat.testBit_lt_two_pow this]
+      have hsum := Nat.geomSum_lt (m := 2 ^ m) (s := Finset.range j)
+        (two_le_pow m hm) (fun _ hk => Finset.mem_range.mp hk)
+      rw [← pow_mul] at hsum
+      rw [Nat.testBit_lt_two_pow hsum]
       rfl
 
 theorem testBit_rep (m c s : ℕ) (hm : 1 ≤ m) (hd : m ∣ s) (hs : s < m * c) :
@@ -76,47 +65,27 @@ theorem testBit_foldl_and {α : Type} (f : α → ℕ) (L : List α) (a s : ℕ)
   | nil => simp
   | cons x L ih => simp [ih, Bool.and_assoc]
 
-theorem mask_spec (s : ℕ) (hs : s < N) (h : s = 0 ∨ ¬ Squarefree s) : mask.testBit s = true := by
-  have key : ∃ d, 2 ≤ d ∧ d * d ∣ s := by
-    rcases h with h | h
-    · exact ⟨2, le_rfl, by subst h; exact dvd_zero _⟩
-    · by_cases h0 : s = 0
-      · exact ⟨2, le_rfl, by subst h0; exact dvd_zero _⟩
-      · rw [Squarefree] at h
-        push Not at h
-        obtain ⟨x, hx, hu⟩ := h
-        rw [Nat.isUnit_iff] at hu
-        have : x ≠ 0 := by
-          rintro rfl
-          simp at hx
-          exact h0 hx
-        exact ⟨x, by omega, hx⟩
-  obtain ⟨d, hd2, hdvd⟩ := key
-  by_cases h0 : s = 0
-  · subst h0
+theorem mask_spec (s : ℕ) (hs : s < N) (h : ¬ Squarefree s) : mask.testBit s = true := by
+  by_cases hz : s = 0
+  · subst s
     rw [mask, testBit_foldl_or]
-    simp only [Bool.or_eq_true, List.any_eq_true]
-    right
-    refine ⟨0, by simp, ?_⟩
-    apply testBit_rep _ _ _ (by norm_num) (dvd_zero _)
-    norm_num [N]
-  have hle : d * d ≤ s := Nat.le_of_dvd (Nat.pos_of_ne_zero h0) hdvd
-  have hd : d < 1000 := by
-    by_contra hc
-    push Not at hc
-    have : 1000 * 1000 ≤ d * d := Nat.mul_le_mul hc hc
-    have hN : N = 1000 * 1000 := by norm_num [N]
+    simp
+  rw [Nat.squarefree_iff_prime_squarefree] at h
+  push Not at h
+  obtain ⟨p, hp, hdvd⟩ := h
+  have hle := Nat.le_of_dvd (Nat.pos_of_ne_zero hz) hdvd
+  have hpN : p < 1000 := by
+    by_contra! h
+    have := Nat.mul_le_mul h h
+    norm_num [N] at hs
     omega
-  rw [mask, testBit_foldl_or]
-  simp only [Bool.or_eq_true, List.any_eq_true]
-  right
-  refine ⟨d - 2, by simp; omega, ?_⟩
-  have e : d - 2 + 2 = d := by omega
-  rw [e]
-  have hpos : 1 ≤ d * d := by nlinarith
+  rw [mask, testBit_foldl_or, Bool.or_eq_true, List.any_eq_true]
+  refine Or.inr ⟨p, by simp [hp, hpN], ?_⟩
+  have hpos := Nat.mul_pos hp.pos hp.pos
   apply testBit_rep _ _ _ hpos hdvd
-  have h1 := Nat.div_add_mod (N + d * d - 1) (d * d)
-  have h2 := Nat.mod_lt (N + d * d - 1) (show 0 < d * d by omega)
+  have hdiv := Nat.div_add_mod N (p * p)
+  have hmod := Nat.mod_lt N hpos
+  rw [Nat.mul_add, mul_one]
   omega
 
 theorem cover_lemma (f : ℕ → ℕ) (L : List ℕ) (M n : ℕ) (hn : n < M)
@@ -148,15 +117,12 @@ theorem H1' : ∀ n : ℕ, 14 ≤ n → n < 10 ^ 6 →
   obtain ⟨k, -, hk⟩ := cover_lemma (fun k => badk (k+1)) (List.range 14) N n hnN h0
   obtain ⟨hge, h1⟩ := bad_lemma mask ((k+1)*(k+1)) n hk
   have hsN : n - (k+1)*(k+1) < N := by omega
-  refine ⟨n - (k+1)*(k+1), k+1, ?_, ?_, by omega, ?_⟩
-  · by_contra hc
-    have : n - (k+1)*(k+1) = 0 := by omega
-    rw [mask_spec _ hsN (Or.inl this)] at h1
-    exact absurd h1 (by simp)
-  · by_contra hc
-    rw [mask_spec _ hsN (Or.inr hc)] at h1
-    exact absurd h1 (by simp)
-  · rw [pow_two]; omega
+  have hsf : Squarefree (n - (k+1)*(k+1)) := by
+    by_contra h
+    simp [mask_spec _ hsN h] at h1
+  exact ⟨n - (k+1)*(k+1), k+1, Nat.pos_of_ne_zero hsf.ne_zero, hsf, by omega,
+    by rw [pow_two]; omega⟩
+
 
 end A085265H1
 
