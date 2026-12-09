@@ -59,7 +59,8 @@ private theorem split_certificate (q d e : ℕ) (cop : d.Coprime e)
   · have only := (lp.coprime_pow_of_not_dvd (m:=j+2) dl).symm.dvd_mul_left.mp rank
     exact no2 (pr.2.1.trans (Nat.fib_dvd _ _ only))
 
-private def candidates : List ℕ :=
+/-- Bounded donors left by the elementary two-prime sieve in residue class one modulo twelve. -/
+def candidates : List ℕ :=
   [41281, 41617, 41809, 42061, 42157, 42337, 42349, 42397, 42457, 42649, 43177, 43669,
    43717, 43777, 44089, 44257, 44449, 44497, 44917, 45061, 45541, 45697, 45757, 46021,
    46381, 46549, 46957, 47017, 47137, 47161, 47221, 47389, 47497, 47629, 47701, 47809,
@@ -564,16 +565,21 @@ private theorem all_rows : ∀ q ∈ candidates, NoUpper q := by
     q59149, q59341, q59617, q59809, q60289, q60661, q60961, q61381, q61417, q61561,
     q61609, q61717, q61729, q61909, q62869, q63241⟩
 
+/-- Every bounded donor that divides a square plus one occurs in the sieve list. -/
+theorem mem_candidates {q : ℕ} (qp : q.Prime) (other : (2*q-1).Prime)
+    (lo : 41249≤q) (hi : q≤63472) (three : q%3=1) (four : q%4=1) : q ∈ candidates := by
+  let a : Fin 1852 := ⟨(q-41257)/12,by omega⟩
+  have eq : 41257+12*a.val=q := by dsimp [a]; omega
+  have pass := covered a
+  rw [eq] at pass
+  exact pass (survives_primes lo qp other)
+
 /-- Neither bounded donor in the full branch can occupy a prime-power rank
 above level one in a square row. -/
 theorem donor_not_upper_rank {q l j : ℕ} (qp : q.Prime) (lp : l.Prime) (other : (2*q-1).Prime)
     (lo : 41249≤q) (hi : q≤63472) (three : q%3=1) (four : q%4=1) :
     ¬PrimitiveAt q (l^(j+2)) := by
-  let a : Fin 1852 := ⟨(q-41257)/12,by omega⟩
-  have eq : 41257+12*a.val=q := by dsimp [a]; omega
-  have pass := covered a
-  rw [eq] at pass
-  exact all_rows q (pass (survives_primes lo qp other)) l j lp
+  exact all_rows q (mem_candidates qp other lo hi three four) l j lp
 
 end FibonacciDonorRanks
 #print axioms FibonacciDonorRanks.donor_not_upper_rank
