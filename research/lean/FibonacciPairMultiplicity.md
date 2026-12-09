@@ -32,6 +32,24 @@ $$
 
 The omissions apply only to this last sum. The preceding excess bound includes every prime in $L$. Above $63{,}472$ the donors are absent automatically, so removal of $E$ alone leaves at most one occurrence beyond the second level. Any remaining prime whose fourth power divides $M$ would contribute at least two, which proves the headline. [Concentration and fourth-power count](Research/FibonacciPairMultiplicity.lean)
 
+## What the exceptional fourth power forces in the candidate
+
+Suppose the candidate has 27 reciprocal-square pairs. If a prime $\ell>63{,}472$ outside $\pm1\pmod{40}$ has $t=v_\ell(M)\ge4$, then
+
+$$
+v_\ell(n)\ \ge\ 2+3+\cdots+t\ =\ \frac{t(t+1)}2-1.
+$$
+
+In particular, $\ell^4\mid M$ forces $\ell^9\mid n$. If $\ell\equiv2\pmod3$ or $\ell\equiv4\pmod5$, its exponent in $n$ is even, so already $\ell^{10}\mid n$. In these cases an odd exponent would make $\ell+1$ pay a simple prime already supplied by $5+1$ or $19+1$. [Lean valuation and parity theorems](Research/FibonacciSelfPayments.lean)
+
+The exceptional prime occupies the sole repeated slot outside the 54 paired bases and the two donors. Fix $2\le j\le t$. The paired bases have prime Fibonacci ranks, and the bounded-donor rank certificates exclude rank $\ell^j$. The exceptional prime itself cannot divide $F_{\ell^j}$. Thus every primitive prime of this upper layer occurs exactly once in $n$. The residue test then gives a simple prime $q_j$ of rank $\ell^j$ with $\ell^j\mid q_j+1$. Different ranks give distinct rows in the unitary product, so their contributions to $v_\ell(n)$ add. [Simple upper rows and their payments](Research/FibonacciSelfPayments.lean)
+
+**No prime $\ell>5$ congruent to 3 or 5 modulo 8 can have $\ell^3\mid M$, at any size. At most one such prime can have $\ell^2\mid M$.** In these two classes every level requires an even-exponent recipient congruent to 2 modulo 3. Only a first level at an actual paired rank can use a paired base, and both donors are 1 modulo 3. Thus all occurrences beyond those first levels share the one remaining slot. Even including first levels, primes in these classes outside the actual paired ranks contribute at most one occurrence in total. In particular the only active residues modulo 40 for a fourth power are $7,9,17,23,31,33$. [Negative-class count](Research/FibonacciNegativeUpperLevels.lean) · [27-pair consequences](Research/FibonacciSelfPayments.lean)
+
+For $\ell\equiv9$ or $31\pmod{40}$ the stronger bound is $v_\ell(n)\ge t(t+1)-2$. In particular, $\ell^{18}\mid n$ when $\ell^4\mid M$. Each upper Fibonacci quotient is 4 modulo 5. It divides a reduced Fibonacci row, and that entire row divides $2n$ by the reciprocal cofactor identities. Its primitive factors are simple in $n$, so the quotient is squarefree. The simple row at 19 precludes a factor congruent to 4 modulo 5. A squarefree product equal to 4 modulo 5 then has at least two distinct factors congruent to 2 or 3 modulo 5. Each gives a simple row paying the full $\ell^j$. [Two payments per level and cofactor bridge](Research/FibonacciDoublePayments.lean)
+
+The test at 3 alone does permit a single payer. For example, $F_{49}/F_7=97\cdot6{,}168{,}709$. Both factors are prime and are 1 modulo 3. Only $97$ has $49\mid97+1$. The second prime is 4 modulo 5, where the additional row test applies. The existence of a candidate realizing any surviving exceptional prime and the uniform bound on $v_2(n)$ remain open. [Verified local example](Research/FibonacciLayerSeven.lean)
+
 ## Why each pair removes two possible recipients
 
 The two rows in a pair give $(p^2+1)/t=F_{i-2}$ and $(t^2+1)/p=F_{i+4}$. Each prime dividing a Fibonacci number at either reduced index also divides the corresponding square row and hence $n$. Every odd such prime is 1 modulo 4, because $-1$ is a square modulo that prime. [Square-row identities](ReciprocalFibonacciPacking.md#weights-available-to-the-two-square-rows)
