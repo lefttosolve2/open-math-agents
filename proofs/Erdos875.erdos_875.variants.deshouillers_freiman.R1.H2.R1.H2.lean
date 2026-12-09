@@ -1,5 +1,7 @@
 import OMAReductions.R_Erdos875_erdos_875_variants_deshouillers_freiman_R1_H2_R1
 import Mathlib
+-- Erdos875.erdos_875.variants.deshouillers_freiman.R1.H2.R1.H2: shorter proof (unused auxiliary lemmas removed)
+-- Credit: @yongukpark
 
 -- Step H2 of reduction Erdos875.erdos_875.variants.deshouillers_freiman.R1.H2.R1 (Erdos Problem 875):
 -- the fill lemma for sums of s terms of a dense increasing sequence.
