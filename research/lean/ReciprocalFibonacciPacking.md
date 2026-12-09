@@ -1,0 +1,72 @@
+# Fibonacci divisors in reciprocal square rows
+
+A unitary-perfect candidate is a positive integer $N$ satisfying $\prod_{\ell^e\parallel N}(\ell^e+1)=2N$. Write $a=v_2(N)$. A prime $\ell$ *supplies* an odd prime $q$ when $q\mid\ell^{v_\ell(N)}+1$. A prime of exponent one in $N$ is *simple*, and one of exponent at least two is *repeated*. An odd prime divisor of $2^a+1$ is a *binary seed*.
+
+Erdős problem 1052 asks whether there are only finitely many unitary-perfect numbers. The full distinct-donor branch has at most 57 repeated odd prime bases, including two distinct bounded primes $x<y$ called donors. The named simple primes are $3,5,7,19,31,223,607,3967,8191,19423,2x-1,2y-1$. The other simple odd primes that are not binary seeds are the *exterior nonseeds*. Assume that exactly one such prime $q$ exceeds $2^{\lfloor a^{1/59}\rfloor}$. [Problem statement](https://www.erdosproblems.com/1052)
+
+The estimate uses two inputs from the prior branch reductions, which can equivalently be taken as explicit hypotheses here. For sufficiently large $a$, the exceptional prime satisfies $q\equiv3\pmod4$, and the logarithms of the repeated prime powers under consideration are bounded above by $Ca$ for a fixed $C$. The arguments below only use this height bound for the two specified square rows. The donor and cardinality hypotheses are also inputs.
+
+Fix $\kappa>0$. Suppose two distinct repeated primes $p<t$ both have exponent two in $N$, satisfy $t\mid p^2+1$ and $p\mid t^2+1$, and obey $\log_2 p\ge\kappa a$. They have the form $p=F_i,\ t=F_{i+2}$. Set $m=i-2,\ n'=i+4$ and let $D_Y(h)$ count positive divisors of $h$ at most $Y$. For every fixed $0<\delta<2/59$ and all sufficiently large $a$,
+
+$$
+D_{a^\delta}(m)+D_{a^\delta}(n')\le53. \tag{1}
+$$
+
+The same divisor count holds with the larger cutoff $Y=a^{2/59}(\log a)^3$. In particular $\Omega(m)+\Omega(n^\prime)\le781$, where $\Omega$ counts prime factors with multiplicity. Each counted divisor $k$ forces a different odd repeated prime with Fibonacci rank of apparition $j=m/k$ or $j=n'/k$. That prime is at least $j-1$ and is 1 modulo 4. The large-$a$ threshold can depend on $\kappa,\delta$ and the fixed bounds in the assumptions. The unrestricted exponent bound remains open.
+
+## Weights available to the two square rows
+
+For coprime positive integers $x<y$ with $x\mid y^2+1$ and $y\mid x^2+1$, replace $(x,y)$ by $((x^2+1)/y,x)$. The two divisibilities persist because $y$ is invertible modulo $x$. For $x>1$ the new first entry is smaller than $x$. The integer $(x^2+y^2+1)/(xy)$ is invariant, and at $x=1$ one has $y=1$ or $2$, giving invariant 3. Reversing the descent gives the recurrence $x_{j+1}=3x_j-x_{j-1}$ starting from $1,1$. These are the Fibonacci numbers at successive odd indices beginning with $F_{-1}=F_1=1$. Consequently $p=F_i$ and $t=F_{i+2}$. For large $a$ both positive indices are prime. Any composite odd index has a proper divisor at least 3 and the corresponding smaller Fibonacci number is a nontrivial divisor. Thus $i\equiv5\pmod6$, and the recurrence gives
+
+$$
+      (p^2+1)/t=F_m,\qquad (t^2+1)/p=F_{n'} .
+$$
+
+The assumed component-height bound and Binet’s formula give $m,n^\prime\asymp a$, with constants depending on the fixed height bounds. The Fibonacci gcd identity gives $\gcd(F_m,F_{n^\prime})=F_{\gcd(m,n^\prime)}=F_3=2$. Neither p nor t divides either cofactor, because each of i and i+2 is coprime to each of m and n′. Every odd prime divisor of either cofactor is 1 modulo 4 because the corresponding square is $-1$ in its residue field. The exceptional nonseed is 3 modulo 4 for sufficiently large a, by hypothesis.
+
+Put $L=\lfloor a^{1/59}\rfloor$. The unitary-perfect identity implies that each simple odd prime has exactly one supplier and occurs to the first power in that numerator. A simple odd prime directly supplied by either square row cannot be a binary seed. It is bounded by $2^L$ for large a, since the bounded named primes are below that cutoff and the exceptional nonseed does not divide these rows. Start a descending chain at each such direct child x. At a current vertex h, choose any simple odd divisor of h+1 if one exists. It is smaller than h. Distinct roots give distinct terminal vertices, because each simple vertex has one supplier and the starting vertices have repeated suppliers. Every terminal z has z+1 supported on 2 and the at most 57 odd repeated primes. The two bases p,t exceed $2^L+1$, so neither can occur. With at most 56 available exponents, including the exponent of 2, there are $O((1+L)^{56})$ possible z. A root costs at most $L\log 2$. Thus the total log weight of all simple odd factors in both square rows is
+
+$$
+                          W=O((1+L)^{57})=O(a^{57/59}).                       \tag{2}
+$$
+This count is uniform over the other repeated primes. The exceptional nonseed is absent by its residue. The factor 2 cannot appear in the large primitive directions, and the two named donors are bounded repeated bases.
+
+## A distinct recipient for every large complementary index
+
+Let $\alpha=(1+\sqrt5)/2$ and $\beta=(1-\sqrt5)/2$. For $j>2$ the homogeneous cyclotomic factor $H_j=\Phi_j(\alpha,\beta)$ is an integer and divides $F_j$. The roots are algebraic units and α−β = √5. For any j dividing m or n′, factorization of $\alpha^m-\beta^m$ or $\alpha^{n^\prime}-\beta^{n^\prime}$ shows that $H_j$ divides the corresponding cofactor. For large j, $\log|H_j|\ge\frac12\varphi(j)\log\alpha$, and $\varphi(j)\gg j/\log\log j$. The part of $H_j$ supported on primes dividing j has log weight at most $\log j$. Only the largest prime factor of $j/\gcd(j,3)$ can occur, and its exponent is at most one. These statements apply because (α+β)² = 1 and αβ = −1. [Stewart, Lemmas 2.1 and 4.2 and equation (5.5)](https://uwaterloo.ca/pure-mathematics/sites/default/files/uploads/documents/s11511-013-0105-y.pdf)
+
+For each k in (1) take j = m/k or n′/k. Then $j\gg a^{1-\delta}$. Its cyclotomic factor has log weight $\gg a^{1-\delta}/\log\log a$, which exceeds (2) plus $O(\log a)$, uniformly in k. Thus $H_j$ has an odd repeated prime factor b coprime to j. Stewart’s Lemma 2.1 gives b ≡ ±1 (mod j), hence b ≥ $j-1$. In particular b > 5 for large a. In the residue field of any prime of ℚ(√5) above b, α/β is a root of $\Phi_j$. Its order is exactly j, since b does not divide j and Xʲ−1 has no repeated roots in this characteristic. Also b divides $F_h$ exactly when this element raised to h is 1, because β and √5 are units there. The rank j is therefore uniquely determined by b.
+
+Consequently different k on the same side cannot use the same b. A common prime on opposite sides would divide 2 by the exact Fibonacci gcd. Of at most 57 odd repeated bases, the two bounded donors are too small, and p,t divide neither cofactor. This leaves at most 53 possible recipients across both sides combined. This proves (1). All odd recipients divide one of the original square-plus-one rows and so are 1 modulo 4.
+
+The cutoff can be increased at the endpoint. Both indices are multiples of 3, so the preceding result with any fixed $\delta\in(0,2/59)$ supplies four different additional repeated bases by taking $k=1,3$ on both sides. Each base is at least $ca$ for a fixed $c>0$ because its rank is either a whole index or a third of one. In the terminal count each of those four bases allows at most $O(1+L/\log a)=O(L/\log a)$ exponent choices, including zero. This estimate also holds when the base is too large to appear. Thus $W=O(a^{57/59}/(\log a)^4)$. With $Y=a^{2/59}(\log a)^3$, all the complementary indices satisfy $j\gg a^{57/59}/(\log a)^3$. The lower bound for $\log|H_j|$ exceeds the sharpened $W$ by a factor tending to infinity, since $\log a/\log\log a\to\infty$. The same assignment gives $D_Y(m)+D_Y(n^\prime)\le53$ for this $Y$.
+
+## Bounded prime-factor multiplicity
+
+For positive integers $M,B$ with $M\le Y^B$, one has $\Omega(M)<B D_Y(M)$. In any block of $D_Y(M)$ prime factors from a factorization of M, the block product must exceed Y. Otherwise its successive partial products from 1 through the full product give $D_Y(M)+1$ different divisors of M below or equal to Y. If there were B disjoint such blocks, multiplying their products would exceed $Y^B\ge M$. The argument includes repeated primes and $M=1$.
+
+Choose $1/30<\delta<2/59$ and $Y=\lfloor a^\delta\rfloor$. Since $m,n^\prime=O(a)$, both are at most $Y^{30}$ eventually. Apply the strict block bound to m and n′ and add. Equation (1) yields $\Omega(m)+\Omega(n^\prime)\le30\cdot53-2=1588$.
+
+Both indices are odd multiples of 3, which improves 1,588 to **781**. Write the two indices as $3^{e_j}h_j$ with $3\nmid h_j$ and $e_j\ge1$. Eventually $Y\ge3^{52}$. If either $e_j\ge51$, the 52 divisors $1,3,\ldots,3^{51}$ on that side and $1,3$ on the other contradict (1). Thus $e_j\le50$. Let $Z=\lfloor Y/3^{50}\rfloor$ and put $t_j=D_Z(h_j)\ge1$. All $(e_j+1)t_j$ products $3^u d$, with $0\le u\le e_j$ and $d\mid h_j,\ d\le Z$, are distinct divisors at most $Y$. Consequently
+
+$$
+(e_1+1)t_1+(e_2+1)t_2\le53.
+$$
+
+For $T=t_1+t_2$, this gives $T\le26$ and $(e_1-1)+(e_2-1)\le53-2T$. Both $h_j\le Z^{30}$ eventually, so the block inequality gives $\Omega(h_j)\le 30t_j-1$. Adding the 3-adic factors proves $\Omega(m)+\Omega(n')\le 28T+53\le781$.
+
+Put $z=a^{\delta/6}$. Six different primes $\le z$ dividing either index would give 64 divisors $\le a^\delta$. If both indices had at least five such primes, they would give at least 32+32 divisors. Therefore the two lists have at most nine entries in total. They both contain 3, and their indices have gcd 3. At most seven distinct primes different from 3 and at most z divide their product.
+
+## A stronger prime bound in a smaller window
+
+Put $G=\log a/\log\log a$. For every $k\le\exp(G/4000)$ counted from either cofactor, its repeated recipient may be chosen above $a\exp(G/53)$. Indeed, for each of at most 57 repeated primes $b\le T=a\exp(G/53)$, Stewart’s Lemma 4.3 bounds its log contribution to $F_m$ or $F_{n^\prime}$ by
+
+$$
+ O\bigl(a\exp[-(1/51.9-1/53-o(1))G]\bigr).
+$$
+
+For the finitely many primes below the effective threshold in the lemma, lifting at a fixed prime gives $O(1+\log a)$ instead. For the others apply Lemma 4.3 to the unramified primes above b in ℚ(√5), using $m,n^\prime=O(a)$. The function $x\exp[-\log x/(51.9\log\log x)]$ is increasing for large x, and the extra log factors and evaluation at T contribute $\exp(o(G))$. The strict inequality $1/51.9-1/53>1/4000$ absorbs these losses and the factor log log a in the cyclotomic lower bound. Equation (2) gives the same comparison for the simple primes. Thus for every such j the repeated primes up through T, the simple primes, and the imprimitive factor together fail to account for $H_j$. [Stewart, Lemma 4.3](https://uwaterloo.ca/pure-mathematics/sites/default/files/uploads/documents/s11511-013-0105-y.pdf#page=14)
+
+## Scope of the Lean proof
+
+The Lean module proves the exact gcd of the two Fibonacci cofactors, separation of primitive recipients, the 53-slot count from explicit recipient witnesses, the congruence for square rows, and both the prime-factor block inequality and the 781 bound from the stated finite hypotheses. The construction of the primitive witnesses, its asymptotic threshold, and its application to the branch use the analytic argument above. [Lean source](Research/ReciprocalFibonacciPacking.lean)
