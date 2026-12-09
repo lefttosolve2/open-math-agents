@@ -19,7 +19,7 @@ private theorem fib_twenty_mul (k r : ℕ) : (20*k+r).fib % 5 = r.fib % 5 := by
   | zero => simp
   | succ k ih => rw [show 20*(k+1)+r=(20*k+r)+20 by omega, fib_twenty, ih]
 
-private theorem fib_period (n : ℕ) : n.fib % 5 = (n%20).fib % 5 := by
+theorem fibonacci_mod_five (n : ℕ) : n.fib % 5 = (n%20).fib % 5 := by
   conv_lhs => rw [show n=20*(n/20)+n%20 by omega]
   exact fib_twenty_mul ..
 
@@ -30,7 +30,7 @@ theorem inert_layer_mod_five {d l : ℕ} (od : d%2=1) (ol : l%2=1)
   let c := (d*l).fib / d.fib
   have eqn : c*d.fib = (d*l).fib := Nat.div_mul_cancel (Nat.fib_dvd d _ (dvd_mul_right ..))
   have cmp := congrArg (·%5) eqn
-  rw [Nat.mul_mod,fib_period d,fib_period (d*l),Nat.mul_mod d l 20] at cmp
+  rw [Nat.mul_mod,fibonacci_mod_five d,fibonacci_mod_five (d*l),Nat.mul_mod d l 20] at cmp
   have table : ∀ a b : Fin 20, ∀ z : Fin 5,
       (a.val%2=1 ∧ b.val%2=1 ∧ a.val%5≠0 ∧ (b.val%5=2 ∨ b.val%5=3) ∧
        (z.val*(a.val.fib%5))%5=((a.val*b.val)%20).fib%5) → z.val=2 ∨ z.val=3 := by
@@ -59,7 +59,7 @@ private theorem inert_prime_factor {c : ℕ} (neg : c%5=2 ∨ c%5=3) :
       obtain ⟨b,bp,bd,bn⟩ := ih y yl hy
       exact ⟨b,bp,bd.trans (dvd_mul_left ..),bn⟩
 
-private theorem rank_dvd_index {b j n : ℕ} (pr : PrimitiveAt b j) (bn : b ∣ n.fib)
+theorem rank_dvd_index {b j n : ℕ} (pr : PrimitiveAt b j) (bn : b ∣ n.fib)
     (np : 0<n) : j ∣ n := by
   let g := n.gcd j
   have gp := Nat.gcd_pos_of_pos_left j np
@@ -140,37 +140,31 @@ private theorem prime_power_side {l h k : ℕ} (lp : l.Prime) (cop : h.Coprime k
     exact Or.inl ((lp.coprime_pow_of_not_dvd (m:=j) dk).symm.dvd_mul_right.mp dvd)
   · exact Or.inr ((lp.coprime_pow_of_not_dvd (m:=j) dl).symm.dvd_mul_left.mp dvd)
 
-/-- Every eligible index prime has a triangular cost for its odd-exponent
-recipients. Across all such primes, missing levels consume distinct members of
-the single set of available even-exponent recipients. -/
-theorem joint_inert_budget {n h k : ℕ} (hn : 0<n) (hp : 0<h) (kp : 0<k)
-    (cop : h.Coprime k)
+/-- Exact-rank witnesses across a finite set of index primes share a single
+exceptional budget, provided every odd-exponent row transfers its level. -/
+theorem joint_index_budget {n M : ℕ} (hn : 0<n) (hm : 0 < M) (signal : ℕ → Prop)
     (balance : (∏ b ∈ n.primeFactors, (b^(n.factorization b)+1)) = 2*n)
-    (rows : ∀ b : ℕ, b.Prime → (b ∣ h.fib ∨ b ∣ k.fib) → b ∈ n.primeFactors)
-    (S : Finset ℕ) (exceptional : ∀ b : ℕ, b.Prime → 2<b → (b%5=2 ∨ b%5=3) →
-      (b ∣ h.fib ∨ b ∣ k.fib) → Even (n.factorization b) → b ∈ S) :
-    ∃ deficit : ℕ → ℕ, (∑ l ∈ inertIndexPrimes (h*k), deficit l) ≤ S.card ∧
-      ∀ l ∈ inertIndexPrimes (h*k), deficit l ≤ (h*k).factorization l ∧
-        ((h*k).factorization l - deficit l)*((h*k).factorization l - deficit l+1)
+    (rows : ∀ b : ℕ, b.Prime → (signal b) → b ∈ n.primeFactors)
+    (L S : Finset ℕ) (kind : ℕ → Prop)
+    (data : ∀ l ∈ L, l.Prime ∧ 2<l)
+    (transfer : ∀ l ∈ L, ∀ j b : ℕ, l^(j+1) ∣ M → PrimitiveAt b (l^(j+1)) → signal b)
+    (witness : ∀ l ∈ L, ∀ j : ℕ, ∃ b : ℕ, b.Prime ∧ 2<b ∧ kind b ∧
+      PrimitiveAt b (l^(j+1)) ∧ ((signal b) → Odd (n.factorization b) → l^(j+1) ∣ b+1))
+    (exceptional : ∀ b : ℕ, b.Prime → 2<b → kind b → (signal b) →
+      Even (n.factorization b) → b ∈ S) :
+    ∃ deficit : ℕ → ℕ, (∑ l ∈ L, deficit l) ≤ S.card ∧
+      ∀ l ∈ L, deficit l ≤ M.factorization l ∧
+        (M.factorization l - deficit l)*(M.factorization l - deficit l+1)
             ≤ 2*n.factorization l := by
   classical
-  let L := inertIndexPrimes (h*k)
-  let T (l : ℕ) := (h*k).factorization l
-  have data (l : ℕ) (hl : l∈L) : l.Prime ∧ 5<l ∧ (l%5=2 ∨ l%5=3) := by
-    obtain ⟨mem,big,res⟩ := Finset.mem_filter.mp hl
-    exact ⟨Nat.prime_of_mem_primeFactors mem,big,res⟩
-  let f (l j : ℕ) := if hL : l∈L then
-    (inert_primitive (data l hL).1 (data l hL).2.1 (data l hL).2.2 j).choose else 0
-  have facts {l : ℕ} (hl : l∈L) (j : ℕ) : (f l j).Prime ∧ 2<f l j ∧
-      (f l j%5=2 ∨ f l j%5=3) ∧ PrimitiveAt (f l j) (l^(j+1)) ∧ l^(j+1) ∣ f l j+1 := by
-    simpa only [f,dif_pos hl] using
-      (inert_primitive (data l hl).1 (data l hl).2.1 (data l hl).2.2 j).choose_spec
-  have infib {l j : ℕ} (hl : l∈L) (hj : j<T l) : f l j ∣ h.fib ∨ f l j ∣ k.fib := by
-    have power := ((data l hl).1.pow_dvd_iff_le_factorization (n:=h*k) (by positivity)).mpr hj
-    have pr := (facts hl j).2.2.2.1
-    rcases prime_power_side (data l hl).1 cop power with left|right
-    · exact Or.inl (pr.2.1.trans (Nat.fib_dvd _ _ left))
-    · exact Or.inr (pr.2.1.trans (Nat.fib_dvd _ _ right))
+  let T (l : ℕ) := M.factorization l
+  let f (l j : ℕ) := if hl : l∈L then (witness l hl j).choose else 0
+  have facts {l : ℕ} (hl : l∈L) (j : ℕ) : (f l j).Prime ∧ 2<f l j ∧ kind (f l j) ∧
+      PrimitiveAt (f l j) (l^(j+1)) ∧ ((signal (f l j)) →
+        Odd (n.factorization (f l j)) → l^(j+1) ∣ f l j+1) := by
+    simpa only [f,dif_pos hl] using (witness l hl j).choose_spec
+  have infib {l j : ℕ} (hl : l∈L) (hj : j<T l) : signal (f l j) :=
+    transfer l hl j _ (((data l hl).1.pow_dvd_iff_le_factorization hm.ne').mpr hj) (facts hl j).2.2.2.1
   have unique {l m j v : ℕ} (hl : l∈L) (hm : m∈L) (eq : f l j=f m v) : l=m ∧ j=v := by
     have one := (facts hl j).2.2.2.1
     rw [eq] at one
@@ -191,19 +185,66 @@ theorem joint_inert_budget {n h k : ℕ} (hn : 0<n) (hp : 0<h) (kp : 0<k)
     have ids := unique (Finset.mem_sigma.mp a.property).1 (Finset.mem_sigma.mp b.property).1 same
     exact Subtype.ext (Sigma.ext ids.1 (heq_of_eq ids.2))
   refine ⟨fun l => (U l).card,?_,?_⟩
-  · simpa [A,L,Finset.card_sigma] using Fintype.card_le_of_injective embed injective
+  · simpa [A,Finset.card_sigma] using Fintype.card_le_of_injective embed injective
   · intro l hl
     have count : (P l).card + (U l).card = T l := by
       simpa [P,U] using (Finset.range (T l)).card_filter_add_card_filter_not
         (fun j => Odd (n.factorization (f l j)))
-    have pay := paid_valuation hn (data l hl).1 (by have := (data l hl).2.1; omega) balance
+    have pay := paid_valuation hn (data l hl).1 (data l hl).2 balance
       (P l) (f l) (fun _ _ _ _ eq => (unique hl hl eq).2)
       (fun j hj => rows _ (facts hl j).1 (infib hl (Finset.mem_range.mp (Finset.mem_filter.mp hj).1)))
-      (fun _ hj => (Finset.mem_filter.mp hj).2) (fun j _ => (facts hl j).2.2.2.2)
+      (fun _ hj => (Finset.mem_filter.mp hj).2) (fun j hj => (facts hl j).2.2.2.2 (infib hl (Finset.mem_range.mp (Finset.mem_filter.mp hj).1))
+        (Finset.mem_filter.mp hj).2)
     have tri := triangular_sum (P l)
     change (U l).card ≤ T l ∧ (T l-(U l).card)*(T l-(U l).card+1) ≤ 2*n.factorization l
     rw [show T l-(U l).card=(P l).card by omega]
     omega
+
+/-- Exact-rank witnesses across a finite set of index primes share a single
+exceptional budget, provided every odd-exponent row transfers its level. -/
+theorem joint_layer_budget {n h k : ℕ} (hn : 0<n) (hp : 0<h) (kp : 0<k)
+    (cop : h.Coprime k)
+    (balance : (∏ b ∈ n.primeFactors, (b^(n.factorization b)+1)) = 2*n)
+    (rows : ∀ b : ℕ, b.Prime → (b ∣ h.fib ∨ b ∣ k.fib) → b ∈ n.primeFactors)
+    (L S : Finset ℕ) (kind : ℕ → Prop)
+    (data : ∀ l ∈ L, l.Prime ∧ 2<l)
+    (witness : ∀ l ∈ L, ∀ j : ℕ, ∃ b : ℕ, b.Prime ∧ 2<b ∧ kind b ∧
+      PrimitiveAt b (l^(j+1)) ∧ ((b ∣ h.fib ∨ b ∣ k.fib) → Odd (n.factorization b) → l^(j+1) ∣ b+1))
+    (exceptional : ∀ b : ℕ, b.Prime → 2<b → kind b → (b ∣ h.fib ∨ b ∣ k.fib) →
+      Even (n.factorization b) → b ∈ S) :
+    ∃ deficit : ℕ → ℕ, (∑ l ∈ L, deficit l) ≤ S.card ∧
+      ∀ l ∈ L, deficit l ≤ (h*k).factorization l ∧
+        ((h*k).factorization l - deficit l)*((h*k).factorization l - deficit l+1)
+            ≤ 2*n.factorization l := by
+  apply joint_index_budget (M:=h*k) hn (by positivity) (fun b => b ∣ h.fib ∨ b ∣ k.fib)
+    balance rows L S kind data _ witness exceptional
+  intro l hl j b power pr
+  rcases prime_power_side (data l hl).1 cop power with left|right
+  · exact Or.inl (pr.2.1.trans (Nat.fib_dvd _ _ left))
+  · exact Or.inr (pr.2.1.trans (Nat.fib_dvd _ _ right))
+
+/-- Every eligible index prime has a triangular cost for its odd-exponent
+recipients. Across all such primes, missing levels consume distinct members of
+the single set of available even-exponent recipients. -/
+theorem joint_inert_budget {n h k : ℕ} (hn : 0<n) (hp : 0<h) (kp : 0<k)
+    (cop : h.Coprime k)
+    (balance : (∏ b ∈ n.primeFactors, (b^(n.factorization b)+1)) = 2*n)
+    (rows : ∀ b : ℕ, b.Prime → (b ∣ h.fib ∨ b ∣ k.fib) → b ∈ n.primeFactors)
+    (S : Finset ℕ) (exceptional : ∀ b : ℕ, b.Prime → 2<b → (b%5=2 ∨ b%5=3) →
+      (b ∣ h.fib ∨ b ∣ k.fib) → Even (n.factorization b) → b ∈ S) :
+    ∃ deficit : ℕ → ℕ, (∑ l ∈ inertIndexPrimes (h*k), deficit l) ≤ S.card ∧
+      ∀ l ∈ inertIndexPrimes (h*k), deficit l ≤ (h*k).factorization l ∧
+        ((h*k).factorization l - deficit l)*((h*k).factorization l - deficit l+1)
+            ≤ 2*n.factorization l := by
+  have data {l : ℕ} (hl : l ∈ inertIndexPrimes (h*k)) :
+      l.Prime ∧ 5<l ∧ (l%5=2 ∨ l%5=3) := by
+    obtain ⟨mem,big,res⟩ := Finset.mem_filter.mp hl
+    exact ⟨Nat.prime_of_mem_primeFactors mem,big,res⟩
+  apply joint_layer_budget hn hp kp cop balance rows _ S (fun b => b%5=2 ∨ b%5=3)
+    (fun l hl => ⟨(data hl).1,by have := (data hl).2.1; omega⟩) _ exceptional
+  intro l hl j
+  obtain ⟨b,bp,big,res,pr,next⟩ := inert_primitive (data hl).1 (data hl).2.1 (data hl).2.2 j
+  exact ⟨b,bp,big,res,pr,fun _ _ => next⟩
 
 /-- Absent index primes contribute their full multiplicity to the recipient
 budget, while present bases use the separate set of allowable index bases. -/
