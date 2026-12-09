@@ -825,7 +825,7 @@
       "id": "wpc-3sum-conjecture",
       "status": "claimed",
       "title": "3SUM conjecture",
-      "summary": "A preprint by an internal Anthropic model (arXiv:2610.06783, Oct 2026) claims a deterministic O(n^1.9992) algorithm for 3SUM, refuting the conjecture; its Lean development is unaudited and no independent check is known.",
+      "summary": "A preprint by Josh Alman and Virginia Vassilevska Williams (arXiv:2610.06783, Oct 2026), whose algorithm the paper says was discovered by Claude (Anthropic), claims a deterministic O(n^1.9992) algorithm for 3SUM, refuting the conjecture; its Lean development is unaudited and no independent check is known.",
       "date": "2026-10-05",
       "sources": [
         "https://arxiv.org/abs/2610.06783",
