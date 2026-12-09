@@ -1,8 +1,7 @@
 import FormalConjectures.ErdosProblems.«91»
 
 /-! A regular heptagon and a centered hexagonal wheel are not similar.
-First proof: amp2600 (#455); earlier revisions: joshuadc11 and MMexicann.
-This version only opens Real to shorten the names. -/
+Shortened from the merged proof of Erdos91.erdos_91.test.dissimilar_circleSeven_wheelSeven on main. -/
 
 open Erdos91 EuclideanGeometry Dilation Real
 
