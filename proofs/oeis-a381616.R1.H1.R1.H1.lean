@@ -98,10 +98,6 @@ An expired deadline remains a valid record but cannot justify skipping a candida
 def Covered (history : List ℕ) (frontier : ℕ) (due : ℕ → ℕ) : Prop :=
   ∀ k, 0 < k → k < frontier → k ∈ history ∨ BlockedUntil history k (due k)
 
-theorem covered_one (history : List ℕ) (due : ℕ → ℕ) : Covered history 1 due := by
-  intro k hk hf
-  omega
-
 theorem Covered.defer {history : List ℕ} {frontier m deadline : ℕ} {due : ℕ → ℕ}
     (h : Covered history frontier due) (hm : m ≤ frontier)
     (blocked : BlockedUntil history m deadline) :
@@ -1157,104 +1153,6 @@ theorem LaneReplayState.run_sound {depth limit : ℕ} {factor : ℕ → List ℕ
       · exact ih _ _ (step_sound sound ht hf (by assumption))
     · exact sound
 
-/-- Verify a saved tree's minima and check every nonzero leaf. -/
-def DeadlineTree.checkLeaves (check : ℕ → ℕ → Bool) : ℕ → ℕ → DeadlineTree → Bool
-  | depth, start, .uniform due =>
-      due == 0 || (depth == 0 && check start due)
-  | 0, _, .split _ _ _ => false
-  | depth + 1, start, .split due left right =>
-      due == min left.least right.least && left.checkLeaves check depth start &&
-        right.checkLeaves check depth (start + 2 ^ depth)
-
-theorem DeadlineTree.checkLeaves_sound {check : ℕ → ℕ → Bool} {depth start : ℕ}
-    {tree : DeadlineTree} (checked : tree.checkLeaves check depth start = true) :
-    tree.Valid depth ∧
-      ∀ i < 2 ^ depth, tree.lookup depth i = 0 ∨ check (start + i) (tree.lookup depth i) = true := by
-  induction depth generalizing start tree with
-  | zero =>
-    cases tree with
-    | uniform due =>
-      have h : due = 0 ∨ check start due = true := by simpa [checkLeaves] using checked
-      refine ⟨trivial, fun i hi => ?_⟩
-      have hz : i = 0 := by simpa using hi
-      simpa [hz, lookup] using h
-    | split => simp [checkLeaves] at checked
-  | succ depth ih =>
-    cases tree with
-    | uniform due =>
-      have hz : due = 0 := by simpa [checkLeaves] using checked
-      exact ⟨trivial, fun i _ => Or.inl (by simpa [lookup] using hz)⟩
-    | split due left right =>
-      simp only [checkLeaves, Bool.and_eq_true, beq_iff_eq] at checked
-      obtain ⟨⟨minimum, hl⟩, hr⟩ := checked
-      obtain ⟨vl, fl⟩ := ih hl
-      obtain ⟨vr, fr⟩ := ih hr
-      refine ⟨⟨minimum, vl, vr⟩, fun i hi => ?_⟩
-      by_cases h : i < 2 ^ depth
-      · simpa only [lookup, if_pos h] using fl i h
-      · rw [lookup, if_neg h]
-        have inside : i - 2 ^ depth < 2 ^ depth := by rw [pow_succ] at hi; omega
-        have offset : start + 2 ^ depth + (i - 2 ^ depth) = start + i := by omega
-        simpa only [offset] using fr (i - 2 ^ depth) inside
-
-def checkSavedDeadline (time : ℕ) (used : ℕ → Bool) (last : ℕ → ℕ)
-    (factor : ℕ → List ℕ) (m due : ℕ) : Bool :=
-  decide (due ≤ time) || used m ||
-    (factor m).any (fun p => last p != 0 && due ≤ last p + m)
-
-theorem savedDeadline_sound {history : List ℕ} {used : ℕ → Bool} {last : ℕ → ℕ}
-    {factor : ℕ → List ℕ} {m due : ℕ}
-    (usedSound : ∀ k, used k = true → k ∈ history) (lastValid : LastFactors history last)
-    (factors : Factors m (factor m))
-    (checked : checkSavedDeadline history.length used last factor m due = true) :
-    m ∈ history ∨ BlockedUntil history m due := by
-  simp only [checkSavedDeadline, Bool.or_eq_true, decide_eq_true_eq, List.any_eq_true] at checked
-  rcases checked with (expired | usedYes) | ⟨p, mem, ready⟩
-  · right
-    intro newer ht
-    simp only [List.length_append] at ht
-    omega
-  · exact Or.inl (usedSound _ usedYes)
-  · have hp := factors.2 p mem
-    have includes := (factors.mem_iff hp).mp mem
-    have hs : last p ≠ 0 ∧ due ≤ last p + m := by simpa using ready
-    right
-    intro newer ht
-    exact blockedUntil_of_lastFactor lastValid hp includes hs.1 newer (ht.trans_le hs.2)
-
-def savedQueuesProtected (depth limit : ℕ) (history : List ℕ) (trees : LaneTrees) : Bool :=
-  history.all fun m =>
-    let lane := ResidueLane.ofCandidate m
-    let i := lane.index m
-    i < 2 ^ depth && limit ≤ (trees.get lane).lookup depth i
-
-theorem savedQueuesProtected_append (depth limit : ℕ) (left right : List ℕ)
-    (trees : LaneTrees) :
-    savedQueuesProtected depth limit (left ++ right) trees =
-      (savedQueuesProtected depth limit left trees && savedQueuesProtected depth limit right trees) := by
-  simp only [savedQueuesProtected, List.all_append]
-
-theorem LaneValid.of_saved {depth limit : ℕ} {history : List ℕ} {trees : LaneTrees}
-    {used : ℕ → Bool} {last : ℕ → ℕ} {factor : ℕ → List ℕ}
-    (usedSound : ∀ k, used k = true → k ∈ history) (lastValid : LastFactors history last)
-    (factors : ∀ m, 0 < m → Factors m (factor m))
-    (checks : ∀ lane, (trees.get lane).checkLeaves
-      (fun i d => checkSavedDeadline history.length used last factor (lane.value i) d) depth 0 = true)
-    (checkedUsed : savedQueuesProtected depth limit history trees = true) :
-    LaneValid depth limit history trees := by
-  have sound := fun lane => DeadlineTree.checkLeaves_sound (checks lane)
-  refine ⟨fun lane => (sound lane).1, ?_, ?_⟩
-  · intro lane i hi
-    rcases (sound lane).2 i hi with zero | checked
-    · exact Or.inr (fun newer ht => by rw [zero] at ht; omega)
-    · apply savedDeadline_sound usedSound lastValid (factors _ ?_) (by simpa using checked)
-      cases lane <;> simp [ResidueLane.value]
-  · intro lane i hi used
-    have h := List.all_eq_true.mp checkedUsed (lane.value i) used
-    simp only [ResidueLane.ofCandidate_value, ResidueLane.index_value,
-      Bool.and_eq_true, decide_eq_true_eq] at h
-    exact h.2
-
 structure HistoryIndex where
   size : ℕ
   lastPositions : DeadlineTree
@@ -1262,120 +1160,6 @@ structure HistoryIndex where
 
 def HistoryIndex.contains (depth : ℕ) (index : HistoryIndex) (m : ℕ) : Bool :=
   lastAt depth index.used m != 0
-
-def HistoryIndex.extend (depth : ℕ) (factor : ℕ → List ℕ) :
-    List ℕ → HistoryIndex → HistoryIndex
-  | [], index => index
-  | m :: history, index =>
-    let tail := extend depth factor history index
-    ⟨tail.size + 1, writeFactors depth (tail.size + 1) (factor m) tail.lastPositions,
-      writeFactors depth 1 [m] tail.used⟩
-
-def indexHistory (depth : ℕ) (factor : ℕ → List ℕ) (history : List ℕ) : HistoryIndex :=
-  HistoryIndex.extend depth factor history ⟨0, .uniform 0, .uniform 0⟩
-
-theorem HistoryIndex.extend_append (depth : ℕ) (factor : ℕ → List ℕ)
-    (newer older : List ℕ) (index : HistoryIndex) :
-    HistoryIndex.extend depth factor (newer ++ older) index =
-      HistoryIndex.extend depth factor newer (HistoryIndex.extend depth factor older index) := by
-  induction newer with
-  | nil => rfl
-  | cons m newer ih => simp only [List.cons_append, HistoryIndex.extend, ih]
-
-theorem indexHistory_append (depth : ℕ) (factor : ℕ → List ℕ)
-    (newer older : List ℕ) :
-    indexHistory depth factor (newer ++ older) =
-      HistoryIndex.extend depth factor newer (indexHistory depth factor older) :=
-  HistoryIndex.extend_append depth factor newer older _
-
-def ComputedHistoryIndex (depth : ℕ) (factor : ℕ → List ℕ)
-    (terms : List ℕ) (previous : HistoryIndex) :=
-  { next : HistoryIndex // HistoryIndex.extend depth factor terms previous = next }
-
-theorem ComputedHistoryIndex.index_eq {depth : ℕ} {factor : ℕ → List ℕ}
-    {terms older : List ℕ} {previous : HistoryIndex}
-    (checked : ComputedHistoryIndex depth factor terms previous)
-    (olderEq : indexHistory depth factor older = previous) :
-    indexHistory depth factor (terms ++ older) = checked.val := by
-  rw [indexHistory_append, olderEq]
-  exact checked.property
-
-theorem indexHistory_sound {depth : ℕ} {factor : ℕ → List ℕ} {history : List ℕ}
-    (bounds : ∀ m ∈ history, 0 < m ∧ m ≤ 2 ^ depth)
-    (factors : ∀ m ∈ history, 0 < m → Factors m (factor m)) :
-    let index := indexHistory depth factor history
-    index.size = history.length ∧ LastFactors history (lastAt depth index.lastPositions) ∧
-      ∀ m, index.contains depth m = true ↔ m ∈ history := by
-  induction history with
-  | nil =>
-    refine ⟨rfl, (initial_sound depth 1).2.2, fun m => ?_⟩
-    cases depth <;> simp [HistoryIndex.contains, indexHistory, HistoryIndex.extend, lastAt, DeadlineTree.lookup]
-  | cons m history ih =>
-    have head := bounds m List.mem_cons_self
-    have tailBounds : ∀ a ∈ history, 0 < a ∧ a ≤ 2 ^ depth :=
-      fun a ha => bounds a (List.mem_cons_of_mem _ ha)
-    have tailFactors : ∀ a ∈ history, 0 < a → Factors a (factor a) :=
-      fun a ha => factors a (List.mem_cons_of_mem _ ha)
-    obtain ⟨size, lastValid, usedValid⟩ := ih tailBounds tailFactors
-    have mFactors := factors m List.mem_cons_self head.1
-    have factorBounds : ∀ p ∈ factor m, 0 < p ∧ p ≤ 2 ^ depth := by
-      intro p hp
-      have prime := mFactors.2 p hp
-      exact ⟨prime.pos, (Nat.le_of_dvd head.1 ((mFactors.mem_iff prime).mp hp)).trans head.2⟩
-    change ((indexHistory depth factor history).size + 1 = history.length + 1) ∧ _
-    simp only [size, true_and]
-    refine ⟨?_, ?_⟩
-    · change LastFactors (m :: history) (lastAt depth (writeFactors depth
-        ((indexHistory depth factor history).size + 1) (factor m)
-        (indexHistory depth factor history).lastPositions))
-      rw [size]
-      have eq := funext (lastAt_writeFactors
-        (position := history.length + 1) (indexHistory depth factor history).lastPositions factorBounds)
-      exact eq ▸ lastFactors_mark lastValid mFactors
-    · intro a
-      change (lastAt depth (writeFactors depth 1 [m] (indexHistory depth factor history).used) a != 0) = true ↔ _
-      rw [lastAt_writeFactors _ (ps := [m]) (by simpa using head)]
-      by_cases eq : a = m
-      · subst a
-        simp [markFactors]
-      · simpa only [markFactors, List.contains_iff_mem, List.mem_singleton, if_neg eq,
-          List.mem_cons, or_iff_right eq, List.not_mem_nil, if_false, HistoryIndex.contains] using usedValid a
-
-theorem LaneReplayState.sound_of_saved_index {depth limit n : ℕ} {state : LaneReplayState}
-    {factor historyFactor : ℕ → List ℕ} {index : HistoryIndex}
-    (history : state.history = build n)
-    (bounds : ∀ m ∈ state.history, 0 < m ∧ m ≤ 2 ^ (depth + 1))
-    (factors : ∀ m, 0 < m → Factors m (factor m))
-    (historyFactors : ∀ m ∈ state.history, 0 < m → Factors m (historyFactor m))
-    (indexEq : indexHistory (depth + 1) historyFactor state.history = index)
-    (lastEq : state.lastPositions = index.lastPositions)
-    (checks : ∀ lane, (state.queues.get lane).checkLeaves
-      (fun i d => checkSavedDeadline state.history.length
-        (index.contains (depth + 1))
-        (lastAt (depth + 1) state.lastPositions) factor (lane.value i) d) depth 0 = true)
-    (checkedUsed : savedQueuesProtected depth limit state.history state.queues = true) :
-    state.Sound depth limit n := by
-  have indexSound := indexHistory_sound bounds historyFactors
-  rw [indexEq] at indexSound
-  obtain ⟨_, lastValid, usedValid⟩ := indexSound
-  have indexed : LastFactors state.history (lastAt (depth + 1) state.lastPositions) := by
-    simpa only [lastEq] using lastValid
-  exact ⟨history, LaneValid.of_saved (fun k => (usedValid k).mp) indexed factors checks checkedUsed,
-    indexed⟩
-
-theorem LaneReplayState.sound_of_saved {depth limit n : ℕ} {state : LaneReplayState}
-    {factor : ℕ → List ℕ}
-    (history : state.history = build n)
-    (bounds : ∀ m ∈ state.history, 0 < m ∧ m ≤ 2 ^ (depth + 1))
-    (factors : ∀ m, 0 < m → Factors m (factor m))
-    (lastEq : state.lastPositions = (indexHistory (depth + 1) factor state.history).lastPositions)
-    (checks : ∀ lane, (state.queues.get lane).checkLeaves
-      (fun i d => checkSavedDeadline state.history.length
-        ((indexHistory (depth + 1) factor state.history).contains (depth + 1))
-        (lastAt (depth + 1) state.lastPositions) factor (lane.value i) d) depth 0 = true)
-    (checkedUsed : savedQueuesProtected depth limit state.history state.queues = true) :
-    state.Sound depth limit n :=
-  sound_of_saved_index history bounds factors (fun m _ => factors m) rfl lastEq checks checkedUsed
 
 theorem factors_primeFactorsList {m : ℕ} (hm : 0 < m) : Factors m m.primeFactorsList :=
   ⟨Nat.prod_primeFactorsList hm.ne', fun _ => Nat.prime_of_mem_primeFactorsList⟩
@@ -1405,32 +1189,6 @@ theorem ReplayState.run_sound {depth limit : ℕ} {factor : ℕ → List ℕ}
       · exact sound
       · exact ih _ _ (step_sound sound ht hf (by assumption))
     · exact sound
-
-/-- Run from a checkpoint without separately passing its index and state. -/
-def advance (depth limit : ℕ) (factor : ℕ → List ℕ) (fuel : ℕ)
-    (prior : ℕ × ReplayState) : ℕ × ReplayState :=
-  prior.2.run depth limit factor fuel prior.1
-
-theorem advance_add (depth limit : ℕ) (factor : ℕ → List ℕ) (a b : ℕ)
-    (prior : ℕ × ReplayState) :
-    advance depth limit factor (a + b) prior =
-      advance depth limit factor b (advance depth limit factor a prior) := by
-  induction a generalizing prior with
-  | zero =>
-    cases prior
-    simp [advance, ReplayState.run]
-  | succ a ih =>
-    rcases prior with ⟨index, state⟩
-    simp only [advance, Nat.succ_add, ReplayState.run]
-    split
-    · rename_i h
-      split
-      · rename_i hn
-        cases b <;> simp [ReplayState.run, h, hn]
-      · rename_i taken next hs
-        exact ih (if taken then index + 1 else index, next)
-    · rename_i ht
-      cases b <;> simp [ReplayState.run, ht]
 
 theorem ReplayState.checkpoint {depth limit fuel n nextIndex : ℕ} {factor : ℕ → List ℕ}
     {state next : ReplayState}
@@ -1582,19 +1340,6 @@ private theorem unused_prime_eligible {n p : ℕ} (prime : p.Prime) (unused : p 
     exact prime.coprime_iff_not_dvd.mpr fun divides =>
       unused ((next_eligible_and_closed n).2.2 _ (List.getElem_mem hi') _ divides)
 
-/-- A position known to be prime is determined by the unused primes in the prefix. -/
-theorem prime_step_of_least_unused {n p : ℕ} (chosenPrime : (A (n + 1)).Prime)
-    (prime : p.Prime) (unused : p ∉ build n)
-    (least : ∀ q : ℕ, q.Prime → q ∉ build n → p ≤ q) :
-    build (n + 1) = p :: build n := by
-  rw [build_cons]
-  congr 1
-  apply le_antisymm
-  · exact Nat.sInf_le (s := {m | Eligible (build n) m}) (unused_prime_eligible prime unused)
-  · exact least _ chosenPrime (next_eligible_and_closed n).1.2.1
-
-/-- The nonprime table specifies a value at each marked position. Unmarked
-positions must contain primes. -/
 def PrefixProfile (label : ℕ → Option ℕ) (n : ℕ) : Prop :=
   ∀ i, 1 ≤ i → i ≤ n →
     match label i with
@@ -1611,22 +1356,6 @@ inductive PrefixTrace (label : ℕ → Option ℕ) : ℕ → List ℕ → Prop w
       PrefixTrace label n history → label (n + 1) = none →
       p.Prime → p ∉ history → (∀ q : ℕ, q.Prime → q ∉ history → p ≤ q) →
       PrefixTrace label (n + 1) (p :: history)
-
-theorem PrefixTrace.build_eq {label : ℕ → Option ℕ} {n : ℕ} {history : List ℕ}
-    (trace : PrefixTrace label n history) (profile : PrefixProfile label n) :
-    build n = history := by
-  induction trace with
-  | empty => rfl
-  | @marked n m _ step mark ih =>
-    have old := ih (fun i hi hn => profile i hi (by omega))
-    have value := profile (n + 1) (by omega) le_rfl
-    rw [mark] at value
-    rw [build_cons, value, old]
-  | @prime n p _ step mark prime unused least ih =>
-    have old := ih (fun i hi hn => profile i hi (by omega))
-    have value := profile (n + 1) (by omega) le_rfl
-    rw [mark] at value
-    rw [prime_step_of_least_unused value prime (old ▸ unused) (old ▸ least), old]
 
 theorem PrefixTrace.profile {label : ℕ → Option ℕ} {n : ℕ} {history : List ℕ}
     (trace : PrefixTrace label n history) (correct : build n = history) :
@@ -1649,42 +1378,6 @@ theorem PrefixTrace.profile {label : ℕ → Option ℕ} {n : ℕ} {history : Li
     · subst i
       simpa only [mark, this] using prime
     · exact ih old i hi (by omega)
-
-theorem PrefixTrace.large_prime {label : ℕ → Option ℕ} {n cut : ℕ} {history : List ℕ}
-    (trace : PrefixTrace label n history) (small : ∀ i m, label i = some m → m ≤ cut) :
-    ∀ x ∈ history, cut < x → x.Prime := by
-  induction trace with
-  | empty => simp
-  | @marked n m _ step mark ih =>
-    intro x hx larger
-    rcases List.mem_cons.mp hx with rfl | old
-    · exact (not_lt_of_ge (small _ _ mark) larger).elim
-    · exact ih x old larger
-  | @prime n p _ step mark prime unused least ih =>
-    intro x hx larger
-    rcases List.mem_cons.mp hx with rfl | old
-    · exact prime
-    · exact ih x old larger
-
-/-- Only marked nonprime values need to be factored when indexing a known prefix. -/
-def historyFactors (cut m : ℕ) : List ℕ :=
-  if cut < m then [m] else m.primeFactorsList
-
-theorem historyFactors_spec {cut m : ℕ} (positive : 0 < m) (large : cut < m → m.Prime) :
-    Factors m (historyFactors cut m) := by
-  unfold historyFactors
-  split
-  · rename_i h
-    exact ⟨by simp, by simpa using large h⟩
-  · exact factors_primeFactorsList positive
-
-theorem PrefixTrace.historyIndex {label : ℕ → Option ℕ} {n depth cut : ℕ} {history : List ℕ}
-    (trace : PrefixTrace label n history) (small : ∀ i m, label i = some m → m ≤ cut)
-    (bounds : ∀ m ∈ history, 0 < m ∧ m ≤ 2 ^ depth) :
-    let index := indexHistory depth (historyFactors cut) history
-    index.size = history.length ∧ LastFactors history (lastAt depth index.lastPositions) ∧
-      ∀ m, index.contains depth m = true ↔ m ∈ history :=
-  indexHistory_sound bounds (fun m mem pos => historyFactors_spec pos (trace.large_prime small m mem))
 
 def PrimePool (bound : ℕ) (history primes : List ℕ) : Prop :=
   primes.Pairwise (· < ·) ∧
@@ -1813,47 +1506,6 @@ private theorem PrimePool.take {bound p : ℕ} {history rest : List ℕ}
       · exact (unused (List.mem_cons.mpr (.inl eq))).elim
       · exact inRest
 
-/-- Append the requested prefix positions, using the next unused prime at
-every unmarked position. A marked prime or exhausted pool is rejected. -/
-def reconstructPrefix (label : ℕ → Option ℕ) :
-    ℕ → ℕ → List ℕ → List ℕ → Option (List ℕ × List ℕ)
-  | 0, _, history, primes => some (history, primes)
-  | fuel + 1, n, history, primes =>
-    match label (n + 1) with
-    | some m =>
-      if primeTest m then none else reconstructPrefix label fuel (n + 1) (m :: history) primes
-    | none =>
-      match primes with
-      | [] => none
-      | p :: rest => reconstructPrefix label fuel (n + 1) (p :: history) rest
-
-theorem reconstructPrefix_sound {label : ℕ → Option ℕ} {bound fuel n : ℕ}
-    {history primes next rest : List ℕ} (trace : PrefixTrace label n history)
-    (pool : PrimePool bound history primes)
-    (result : reconstructPrefix label fuel n history primes = some (next, rest)) :
-    PrefixTrace label (n + fuel) next ∧ PrimePool bound next rest := by
-  induction fuel generalizing n history primes with
-  | zero =>
-    simp only [reconstructPrefix, Option.some.injEq, Prod.mk.injEq] at result
-    obtain ⟨rfl, rfl⟩ := result
-    exact ⟨trace, pool⟩
-  | succ fuel ih =>
-    simp only [reconstructPrefix] at result
-    rw [show n + (fuel + 1) = n + 1 + fuel by omega]
-    split at result
-    · rename_i m mark
-      split at result
-      · contradiction
-      · rename_i hn
-        have hcomposite : ¬ m.Prime := fun hp => hn ((primeTest_spec m).mpr hp)
-        exact ih (trace.marked mark) (pool.marked hcomposite) result
-    · rename_i mark
-      split at result
-      · contradiction
-      · obtain ⟨prime, unused, least, more⟩ := pool.take
-        exact ih (trace.prime mark prime unused least) more result
-
-/-- The scan retains precisely the future part of the ordered nonprime table. -/
 def MarkCursor (label : ℕ → Option ℕ) (n : ℕ) (marks : List (ℕ × ℕ)) : Prop :=
   marks.Pairwise (fun a b => a.1 < b.1) ∧
   (∀ entry ∈ marks, n < entry.1) ∧
@@ -1920,29 +1572,6 @@ def verifyPrefix : ℕ → List ℕ → List (ℕ × ℕ) → List ℕ →
       match primes with
       | [] => none
       | p :: rest => if m == p then verifyPrefix (n + 1) terms more rest else none
-
-theorem verifyPrefix_append (n : ℕ) (front back : List ℕ)
-    (marks : List (ℕ × ℕ)) (primes : List ℕ) :
-    verifyPrefix n (front ++ back) marks primes =
-      (verifyPrefix n front marks primes).bind
-        (fun (more, rest) => verifyPrefix (n + front.length) back more rest) := by
-  induction front generalizing n marks primes with
-  | nil => simp [verifyPrefix]
-  | cons m front ih =>
-    simp only [List.cons_append, List.length_cons, verifyPrefix]
-    rw [show n + (front.length + 1) = n + 1 + front.length by omega]
-    cases (nextMark (n + 1) marks).1 with
-    | some expected =>
-      by_cases good : (m == expected && !primeTest m) = true
-      · simp [good, ih]
-      · simp [good]
-    | none =>
-      cases primes with
-      | nil => simp
-      | cons p rest =>
-        by_cases good : (m == p) = true
-        · simp [good, ih]
-        · simp [good]
 
 theorem verifyPrefix_sound {label : ℕ → Option ℕ} {bound n : ℕ}
     {terms history primes remaining : List ℕ} {marks unmarked : List (ℕ × ℕ)}
@@ -3556,11 +3185,6 @@ theorem prefixTrace : PrefixTrace (fun i => prefixTable.lookup i) 2000 proposedT
       (show prefixTable.all (fun e => 0 < e.1) = true by decide) e he)) checkedPrefix
   rw [show proposedTerms0.length = 2000 by decide +kernel] at ht
   exact ht
-
-theorem fromPackedProfile (known : PrefixProfile (fun i => packedTable.lookup i) 2000) :
-    build 2000 = proposedTerms0.reverse := by
-  rw [marksEq] at known
-  exact prefixTrace.build_eq known
 
 def replayBoundary := checkpointState130
 set_option maxHeartbeats 0 in
