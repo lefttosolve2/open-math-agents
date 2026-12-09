@@ -51,23 +51,16 @@ theorem OMA.solution : type_of% @OMA.S_mo_263200.main := by
     rw [hfilt] at this
     rw [hE, hO, this, card_univ, Fintype.card_prod, Fintype.card_fun, ZMod.card,
       Fintype.card_fin]
+  have h2 : (E : ℤ) + O = 2 ^ g * 2 ^ g := by exact_mod_cast hsum
   have hEn : 2 * E = (2 ^ g + 1) * 2 ^ g := by
-    have : (2 * E : ℤ) = (2 ^ g + 1) * 2 ^ g := by
-      have h2 : ((E + O : ℕ) : ℤ) = 2 ^ g * 2 ^ g := by rw [hsum]; push_cast; ring
-      push_cast at h2
-      linear_combination h2 + hEO
-    exact_mod_cast this
+    exact_mod_cast (show (2 * E : ℤ) = (2 ^ g + 1) * 2 ^ g by
+      linear_combination h2 + hEO)
   have hOn : 2 * O = 2 ^ g * (2 ^ g - 1) := by
     have hp : 1 ≤ 2 ^ g := Nat.one_le_two_pow
-    have : (2 * O : ℤ) = 2 ^ g * (2 ^ g - 1) := by
-      have h2 : ((E + O : ℕ) : ℤ) = 2 ^ g * 2 ^ g := by rw [hsum]; push_cast; ring
-      push_cast at h2
-      linear_combination h2 - hEO
-    have hc : ((2 ^ g * (2 ^ g - 1) : ℕ) : ℤ) = 2 ^ g * (2 ^ g - 1) := by
+    have h : (2 * O : ℤ) = ((2 ^ g * (2 ^ g - 1) : ℕ) : ℤ) := by
       push_cast [Nat.cast_sub hp]
-      ring
-    rw [← hc] at this
-    exact_mod_cast this
+      linear_combination h2 - hEO
+    exact_mod_cast h
   constructor
   · apply Fintype.card_eq.mp
     rw [Fintype.card_subtype, Fintype.card_finset_len, Fintype.card_option, Fintype.card_fun,
