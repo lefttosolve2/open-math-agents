@@ -16,46 +16,25 @@ theorem positive_perturbation {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     ∃ t : ℝ, 0 < t ∧ ∃ T : Matrix (Fin n) (Fin n) ℝ, Tᵀ * T = 1 + t • A := by
   let M := Matrix (Fin n) (Fin n) ℝ
   have hHerm : A.IsHermitian := hA
-  let c : ℝ := (∑ i : Fin n, |hHerm.eigenvalues i|) + 1
-  let t : ℝ := c⁻¹
-  have hc : 0 < c := by
-    dsimp [c]
-    exact add_pos_of_nonneg_of_pos (Finset.sum_nonneg fun _ _ => abs_nonneg _) zero_lt_one
-  have ht : 0 < t := inv_pos.mpr hc
-  let D : M := diagonal hHerm.eigenvalues
-  let F := Unitary.conjStarAlgAut ℝ M hHerm.eigenvectorUnitary
-  have hSpec : A = F D := by
-    simpa [F, D, RCLike.ofReal_real_eq_id] using hHerm.spectral_theorem
-  have hDiag : (algebraMap ℝ M c + D).PosSemidef := by
-    change (algebraMap ℝ (Matrix (Fin n) (Fin n) ℝ) c +
-      diagonal hHerm.eigenvalues).PosSemidef
-    rw [Matrix.algebraMap_eq_diagonal, Matrix.diagonal_add, Matrix.posSemidef_diagonal_iff]
-    intro i
-    change 0 ≤ c + hHerm.eigenvalues i
-    have hi : |hHerm.eigenvalues i| ≤ ∑ j : Fin n, |hHerm.eigenvalues j| :=
-      Finset.single_le_sum (f := fun j : Fin n => |hHerm.eigenvalues j|)
-        (fun j _ => abs_nonneg _) (Finset.mem_univ i)
+  let c := (∑ i, |hHerm.eigenvalues i|) + 1
+  have hc : 0 < c := by dsimp [c]; positivity
+  have hA' : algebraMap ℝ M (-c) ≤ A := by
+    refine algebraMap_le_of_le_spectrum (p := IsSelfAdjoint) ?_ hA
+    intro x hx
+    obtain ⟨i, rfl⟩ := hHerm.spectrum_real_eq_range_eigenvalues ▸ hx
+    have hi := Finset.single_le_sum (f := fun j => |hHerm.eigenvalues j|)
+      (fun j _ => abs_nonneg _) (Finset.mem_univ i)
     dsimp [c]
     linarith [neg_abs_le (hHerm.eigenvalues i)]
-  have hB : 0 ≤ algebraMap ℝ M c + A := by
-    have hScalar : F (algebraMap ℝ M c) = algebraMap ℝ M c := by
-      rw [Algebra.algebraMap_eq_smul_one, map_smul, map_one]
-    have heq : F (algebraMap ℝ M c + D) = algebraMap ℝ M c + A := by
-      rw [map_add, hScalar, ← hSpec]
-    rw [← heq]
-    exact (hDiag.mul_mul_conjTranspose_same (↑hHerm.eigenvectorUnitary : M)).nonneg
-  have hC : 0 ≤ t • (algebraMap ℝ M c + A) := (hB.posSemidef.smul ht.le).nonneg
-  have he : t • (algebraMap ℝ M c + A) = (1 : M) + t • A := by
-    rw [smul_add, Algebra.smul_def t (algebraMap ℝ M c), ← map_mul]
-    dsimp only [t]
-    rw [inv_mul_cancel₀ hc.ne', map_one]
-  rw [he] at hC
-  obtain ⟨T, hT⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp hC
-  have hs : star T = Tᵀ := by
-    ext i j
-    change star (T j i) = T j i
-    exact star_trivial _
-  exact ⟨t, ht, T, hs ▸ hT.symm⟩
+  rw [map_neg] at hA'
+  have h := neg_le_iff_add_nonneg'.mp hA'
+  have ht := inv_pos.mpr hc
+  have h' := (h.posSemidef.smul ht.le).nonneg
+  rw [smul_add, Algebra.smul_def c⁻¹ (algebraMap ℝ M c), ← map_mul,
+    inv_mul_cancel₀ hc.ne', map_one] at h'
+  obtain ⟨T, hT⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp h'
+  exact ⟨c⁻¹, ht, T, by
+    simpa only [star_eq_conjTranspose, conjTranspose_eq_transpose_of_trivial] using hT.symm⟩
 
 theorem minimum_lower {n : ℕ} (W : Finset (Fin n → ℝ)) (hW : DetectsOrthogonality n W) :
     Fintype.card (Sym2 (Fin n)) ≤ W.card := by
