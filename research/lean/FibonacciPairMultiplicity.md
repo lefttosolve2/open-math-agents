@@ -50,6 +50,12 @@ For $\ell\equiv9$ or $31\pmod{40}$ the stronger bound is $v_\ell(n)\ge t(t+1)-2$
 
 The test at 3 alone does permit a single payer. For example, $F_{49}/F_7=97\cdot6{,}168{,}709$. Both factors are prime and are 1 modulo 3. Only $97$ has $49\mid97+1$. The second prime is 4 modulo 5, where the additional row test applies. The existence of a candidate realizing any surviving exceptional prime and the uniform bound on $v_2(n)$ remain open. [Verified local example](Research/FibonacciLayerSeven.lean)
 
+## Which index can use the remaining repeated prime?
+
+Keep the 27-pair hypotheses and suppose a large exceptional prime $\ell$ exists. Let $q>5$ be a prime congruent to 3 or 5 modulo 8, and let $q^j\mid M$ with $j\ge1$. Call this occurrence unreserved if $j\ge2$ or if $q$ is outside the paired Fibonacci ranks $\{i,i+2:i\in I\}$. For an unreserved occurrence, $q^j$ is **the exact Fibonacci rank of $\ell$**, the least positive $r$ such that $\ell\mid F_r$. Its primitive recipient has even exponent, exceeds two, is 2 modulo 3 and belongs to a square row, so is 1 modulo 4. Once the pairs and donors are excluded, $\ell$ is the only available repeated recipient. Hence $\ell\equiv5\pmod{12}$ and $v_\ell(n)$ is even. For $\ell\equiv2,3\pmod5$ the rank also divides $\ell+1$. [Exact-rank identification](Research/FibonacciExceptionalCrossRank.lean)
+
+In particular, if $\ell\not\equiv5\pmod{12}$, every prime $q>5$ congruent to 3 or 5 modulo 8 that divides $M$ occurs exactly once and is itself a paired rank. This condition applies even to the formerly possible single exception. [Squarefree paired-rank conclusion](Research/FibonacciExceptionalCrossRank.lean)
+
 ## Why each pair removes two possible recipients
 
 The two rows in a pair give $(p^2+1)/t=F_{i-2}$ and $(t^2+1)/p=F_{i+4}$. Each prime dividing a Fibonacci number at either reduced index also divides the corresponding square row and hence $n$. Every odd such prime is 1 modulo 4, because $-1$ is a square modulo that prime. [Square-row identities](ReciprocalFibonacciPacking.md#weights-available-to-the-two-square-rows)
