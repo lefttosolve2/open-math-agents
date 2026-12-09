@@ -123,22 +123,15 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Zify
-
+namespace SylowActions
+end SylowActions
 
 /-
 Class-two moment research dependencies.
-Reused proof text: @kamaleshanantha, open-math-agents PR2379.
 This file is an attributed extraction, not a new proof of that author's lemmas.
 This submission uses the upstream g from the required target import.
 The modular research replay instead uses its explicit copied definition.
 -/
-
-
-
-namespace Erdos1160.CentralLifts
-end Erdos1160.CentralLifts
-namespace Erdos1160.SylowActions
-end Erdos1160.SylowActions
 
 /- BinaryFactor -/
 section
@@ -179,10 +172,6 @@ end
 
 /- BinaryDescent -/
 section
-namespace BinaryFactor.Cocycle
-open BinaryFactor
-variable {G : Type*} [Group G] (c : Cocycle G)
-end BinaryFactor.Cocycle
 end
 
 /- BinaryInflation -/
@@ -286,18 +275,10 @@ end
 
 /- BinaryMarks -/
 section
-namespace BinaryFactor.Cocycle
-open BinaryFactor
-variable {G : Type*} [Group G] (c : Cocycle G)
-end BinaryFactor.Cocycle
 end
 
 /- BinaryGauges -/
 section
-namespace BinaryFactor.Cocycle
-open BinaryFactor
-variable {G : Type*} [Group G] (c : Cocycle G)
-end BinaryFactor.Cocycle
 end
 
 /- BinaryBetti -/
@@ -369,8 +350,6 @@ end
 
 /- SharpSlots -/
 section
-namespace Erdos1160Growth.SharpFamily
-end Erdos1160Growth.SharpFamily
 end
 
 /- LowerTriangularUpper -/
@@ -917,18 +896,10 @@ end
 
 /- BinaryRecurrence -/
 section
-namespace BinaryFactor
-open Cocycle
-variable {G : Type*} [Group G] (c : Cocycle G)
-end BinaryFactor
 end
 
 /- InflationMap -/
 section
-namespace BinaryFactor
-open Cocycle
-variable {G H J : Type*} [Group G] [Group H] [Group J]
-end BinaryFactor
 end
 
 /- CochainAlternation -/
@@ -943,17 +914,10 @@ end
 
 /- TwistRealization -/
 section
-namespace BinaryFactor
-variable {E G : Type*} [Group E] [Group G]
-end BinaryFactor
 end
 
 /- GenuineInflation -/
 section
-namespace BinaryFactor
-open Cocycle
-variable {E G H : Type*} [Group E] [Group G] [Group H]
-end BinaryFactor
 end
 
 /- CupFunctor -/
@@ -1182,23 +1146,14 @@ end
 
 /- ElementaryDimension -/
 section
-namespace BinaryFactor.Elementary
-open Erdos1160Growth.LowerTriangularUpper
-end BinaryFactor.Elementary
 end
 
 /- CharacterBasis -/
 section
-namespace BinaryFactor.Elementary
-open Erdos1160Growth.LowerTriangularUpper
-end BinaryFactor.Elementary
 end
 
 /- AdaptedCoordinates -/
 section
-namespace BinaryFactor.Elementary
-open Erdos1160Growth.LowerTriangularUpper
-end BinaryFactor.Elementary
 end
 
 /- OrbitUp -/
@@ -1442,20 +1397,14 @@ end
 
 /- RectangleRank -/
 section
-namespace OrbitUp
-end OrbitUp
 end
 
 /- RankMinor -/
 section
-namespace OrbitUp
-end OrbitUp
 end
 
 /- CoordinateSupport -/
 section
-namespace OrbitUp
-end OrbitUp
 end
 
 /- ExteriorSupport -/
@@ -1482,39 +1431,22 @@ end
 
 /- FixedCupDirections -/
 section
-namespace BinaryFactor.Elementary
-open OrbitUp Cocycle
-variable {Y : Type} [Group Y] [Finite Y] {d r : ℕ}
-end BinaryFactor.Elementary
 end
 
 /- FixedAffineCup -/
 section
-namespace BinaryFactor.Elementary
-open Cocycle
-variable {Y : Type} [Group Y] [Finite Y] {d r : ℕ}
-end BinaryFactor.Elementary
 end
 
 /- CupRegular -/
 section
-namespace BinaryFactor.Elementary
-open Cocycle Erdos1160Growth.LowerTriangularUpper
-end BinaryFactor.Elementary
 end
 
 /- AdmissibleAffine -/
 section
-namespace BinaryFactor.Elementary
-open Cocycle
-end BinaryFactor.Elementary
 end
 
 /- CupSingle -/
 section
-namespace BinaryFactor.Elementary
-open Cocycle
-end BinaryFactor.Elementary
 end
 
 /- Erdos1160Tables -/
@@ -1643,9 +1575,6 @@ end
 
 /- PrimePowerUpper -/
 section
-namespace Erdos1160.CentralLifts
-open CategoryTheory
-end Erdos1160.CentralLifts
 end
 
 /- QuotientFiber -/
@@ -1688,29 +1617,18 @@ end
 
 /- InflationTower -/
 section
-namespace BinaryFactor
-open Erdos1160.CentralLifts
-end BinaryFactor
 end
 
 /- FixedFrattiniCup -/
 section
-namespace BinaryFactor.Elementary
-open Cocycle
-end BinaryFactor.Elementary
 end
 
 /- IndependentFrames -/
 section
-namespace BinaryFactor
-end BinaryFactor
 end
 
 /- FrameIncidence -/
 section
-namespace BinaryFactor
-open Finset
-end BinaryFactor
 end
 
 /- CupAnnihilator -/
@@ -1740,9 +1658,6 @@ end
 
 /- CupUnion -/
 section
-namespace BinaryFactor.Elementary
-open Cocycle
-end BinaryFactor.Elementary
 end
 
 /- SuXia55 -/
@@ -1756,9 +1671,6 @@ end
 
 /- CollapseLift -/
 section
-namespace Erdos1160.CentralLifts
-variable {I J : Type} {p : ℕ}
-end Erdos1160.CentralLifts
 end
 
 /- TrimRelators -/
@@ -1770,18 +1682,10 @@ end
 
 /- ScalarChild -/
 section
-namespace Erdos1160.CentralLifts.Survival
-open scoped commutatorElement
-variable {G H : Type} [Group G] [Group H] [Finite G] [Finite H] {d r : ℕ}
-end Erdos1160.CentralLifts.Survival
 end
 
 /- DescendantCount -/
 section
-namespace Erdos1160.CentralLifts.Survival
-open CategoryTheory
-variable {d r m : ℕ} {Q G : Type} [Group Q] [Group G] [Finite Q] [Finite G]
-end Erdos1160.CentralLifts.Survival
 end
 
 /- JacobiCount -/
@@ -1830,18 +1734,10 @@ end
 
 /- ClassThreeJacobi -/
 section
-namespace Erdos1160.DeepJacobi
-open scoped commutatorElement
-variable {G : Type*} [Group G]
-end Erdos1160.DeepJacobi
 end
 
 /- DetectedTriple -/
 section
-namespace Erdos1160.DeepJacobi
-open scoped commutatorElement
-variable {G : Type*} [Group G]
-end Erdos1160.DeepJacobi
 end
 
 /- IntrinsicTensor -/
@@ -1857,9 +1753,6 @@ end
 
 /- TerminalAlgebra -/
 section
-namespace FrattiniSurvival
-open scoped commutatorElement
-end FrattiniSurvival
 end
 
 /- JacobiTerminal -/
@@ -1873,15 +1766,10 @@ end
 
 /- DerivedThird -/
 section
-namespace ThirdLowerCentral
-end ThirdLowerCentral
 end
 
 /- CentralCode -/
 section
-namespace CentralKernelCount
-open scoped commutatorElement
-end CentralKernelCount
 end
 
 /- CentralCoordinates -/
@@ -1895,9 +1783,6 @@ end
 
 /- PresentationCount -/
 section
-namespace Erdos1160.PresentationCount
-open CategoryTheory
-end Erdos1160.PresentationCount
 end
 
 /- CentralQuotient -/
@@ -2005,10 +1890,6 @@ end
 
 /- MultiplicatorCount -/
 section
-namespace Erdos1160.CentralLifts.Survival
-open Erdos1160.DeepJacobi (C₂)
-variable {d m : ℕ} {Q : Type} [Group Q] [Finite Q]
-end Erdos1160.CentralLifts.Survival
 end
 
 /- UniversalTwoCover -/
@@ -2116,15 +1997,10 @@ end
 
 /- ExtensionClasses -/
 section
-namespace BinaryFactor
-open CategoryTheory
-end BinaryFactor
 end
 
 /- TreeMoments -/
 section
-namespace Erdos1160.DescendantTree
-end Erdos1160.DescendantTree
 end
 
 /- ActualTree -/
@@ -2147,20 +2023,10 @@ end
 
 /- MinimalCharacters -/
 section
-namespace Erdos1160.CentralLifts.Survival
-open Erdos1160Growth.LowerTriangularUpper
-end Erdos1160.CentralLifts.Survival
 end
 
 /- FrattiniTransgression -/
 section
-namespace Erdos1160.CentralLifts.Survival
-open Erdos1160.DeepJacobi (C₂ binaryThird)
-open Erdos1160Growth.LowerTriangularUpper
-open BinaryFactor
-open scoped commutatorElement
-variable {Y V : Type} [Group Y] [Group V] (p : Y →* V) (hk : p.ker = squareCore Y)
-end Erdos1160.CentralLifts.Survival
 end
 
 /- InflationTransgression -/
@@ -2200,18 +2066,10 @@ end
 
 /- AllowableDimension -/
 section
-namespace Erdos1160.CentralLifts.Survival
-open BinaryFactor Erdos1160Growth.LowerTriangularUpper
-open Erdos1160.DeepJacobi (binaryThird)
-end Erdos1160.CentralLifts.Survival
 end
 
 /- SuXia53 -/
 section
-namespace BinaryFactor.Elementary
-open Cocycle
-variable {Y : Type} [Group Y] [Finite Y]
-end BinaryFactor.Elementary
 end
 
 /- ActualNodes -/
@@ -2229,31 +2087,14 @@ end
 
 /- BitLifts -/
 section
-namespace Erdos1160.CentralLifts.Survival
-open BinaryFactor BinaryFactor.Cocycle
-open Erdos1160Growth.LowerTriangularUpper
-open Erdos1160.DeepJacobi (binaryThird)
-variable {Y V : Type} [Group Y] [Group V] (p : Y→*V) (c : Cocycle Y)
-end Erdos1160.CentralLifts.Survival
 end
 
 /- BitKeyDetection -/
 section
-namespace Erdos1160.CentralLifts.Survival
-open BinaryFactor Erdos1160Growth.LowerTriangularUpper
-open Erdos1160.DeepJacobi (binaryThird)
-variable {E Y V : Type} [Group E] [Group Y] [Group V]
-end Erdos1160.CentralLifts.Survival
 end
 
 /- AllowableBit -/
 section
-namespace Erdos1160.CentralLifts.Survival
-open BinaryFactor BinaryFactor.Cocycle
-open Erdos1160Growth.LowerTriangularUpper
-open Erdos1160.DeepJacobi (binaryThird)
-variable {Y V : Type} [Group Y] [Group V] [Finite Y]
-end Erdos1160.CentralLifts.Survival
 end
 
 /- TreeTails -/
@@ -2265,14 +2106,10 @@ end
 
 /- GaussianTails -/
 section
-namespace Erdos1160.DescendantTree
-end Erdos1160.DescendantTree
 end
 
 /- DescendantTreeBound -/
 section
-namespace Erdos1160.DescendantTree
-end Erdos1160.DescendantTree
 end
 
 /- ActualTails -/
@@ -2295,67 +2132,34 @@ end
 
 /- SubgroupCriterion -/
 section
-namespace BinaryCapacity
-open Erdos1160.DeepJacobi Erdos1160.CentralLifts Erdos1160.CentralLifts.Survival
-open Erdos1160Growth.LowerTriangularUpper CentralKernelCount
-open scoped commutatorElement
-end BinaryCapacity
 end
 
 /- ThirdCriterion -/
 section
-namespace BinaryCapacity
-open Erdos1160.DeepJacobi Erdos1160.CentralLifts Erdos1160.CentralLifts.Survival
-open Erdos1160Growth.LowerTriangularUpper
-open scoped commutatorElement
-end BinaryCapacity
 end
 
 /- PullThird -/
 section
-namespace BinaryCapacity
-open Erdos1160.DeepJacobi Erdos1160.CentralLifts.Survival Erdos1160Growth.LowerTriangularUpper CentralKernelCount
-open BinaryFactor BinaryFactor.Cocycle
-end BinaryCapacity
 end
 
 /- BracketGenerators -/
 section
-namespace Erdos1160.DeepJacobi
-open scoped commutatorElement
-end Erdos1160.DeepJacobi
 end
 
 /- ElementaryKernel -/
 section
-namespace Erdos1160.ChiefFactors
-end Erdos1160.ChiefFactors
 end
 
 /- SmallSubgroup -/
 section
-namespace Erdos1160.CohomCapacity
-open Erdos1160.DeepJacobi Erdos1160Growth.LowerTriangularUpper
-end Erdos1160.CohomCapacity
 end
 
 /- RestrictDimension -/
 section
-namespace BinaryCapacity
-open Erdos1160.DeepJacobi (binaryThird)
-open Erdos1160.CentralLifts.Survival Erdos1160Growth.LowerTriangularUpper
-open BinaryFactor BinaryFactor.Cocycle BinaryFactor.Elementary
-open CentralKernelCount
-end BinaryCapacity
 end
 
 /- UnrestrictedCapacity -/
 section
-namespace BinaryCapacity
-open Erdos1160.DeepJacobi (binaryThird)
-open Erdos1160.CentralLifts.Survival Erdos1160Growth.LowerTriangularUpper
-open BinaryFactor BinaryFactor.Elementary
-end BinaryCapacity
 end
 
 /- ChartSize -/
@@ -2445,34 +2249,18 @@ end
 
 /- ClassTwoCoverSize -/
 section
-namespace Erdos1160.DeepJacobi
-open scoped commutatorElement
-end Erdos1160.DeepJacobi
 end
 
 /- SpecialCoverSize -/
 section
-namespace Erdos1160.DeepJacobi
-open scoped commutatorElement
-end Erdos1160.DeepJacobi
 end
 
 /- CohomologyMultiplicator -/
 section
-namespace Erdos1160.CentralLifts.Survival
-open BinaryFactor
-open Erdos1160.DeepJacobi (C₂)
-variable {d : ℕ} {Q : Type} [Group Q]
-variable (π : FreeGroup (Fin d) →* Q)
-end Erdos1160.CentralLifts.Survival
 end
 
 /- ExactRootInequality -/
 section
-namespace Erdos1160.CentralLifts.Survival
-open Erdos1160.DeepJacobi Erdos1160Growth.LowerTriangularUpper
-variable {d s m : ℕ} {Q : Type} [Group Q] [Finite Q]
-end Erdos1160.CentralLifts.Survival
 end
 
 /- MultiplicatorGrowth -/
@@ -2491,55 +2279,26 @@ end
 
 /- TransgressionEquality -/
 section
-namespace Erdos1160.CentralLifts.Survival
-open BinaryFactor
-open Erdos1160.DeepJacobi (C₂)
-variable {d m : ℕ} {Q : Type} [Group Q] [Finite Q]
-end Erdos1160.CentralLifts.Survival
 end
 
 /- FreeRootQuotient -/
 section
-namespace Erdos1160.CentralLifts.Survival
-open Erdos1160Growth Erdos1160Growth.LowerTriangularUpper Erdos1160.DeepJacobi
-variable {d m : ℕ} {Q : Type} [Group Q] [Finite Q]
-end Erdos1160.CentralLifts.Survival
 end
 
 /- StripOptimization -/
 section
-namespace Erdos1160.DescendantTree
-end Erdos1160.DescendantTree
 end
 
 /- Actual56 -/
 section
-namespace Erdos1160.DescendantTree.Actual
-open BinaryFactor BinaryFactor.Cocycle BinaryFactor.Elementary CategoryTheory
-open Erdos1160.DeepJacobi (binaryThird binaryThird_map)
-open Erdos1160.CentralLifts Erdos1160.CentralLifts.Survival Erdos1160Growth.LowerTriangularUpper
-variable {d s : ℕ} (R : Root d s)
-end Erdos1160.DescendantTree.Actual
 end
 
 /- ActualSmall -/
 section
-namespace Erdos1160.DescendantTree.Actual
-open BinaryFactor BinaryFactor.Cocycle BinaryFactor.Elementary CategoryTheory
-open Erdos1160.DeepJacobi (binaryThird)
-open Erdos1160.CentralLifts Erdos1160.CentralLifts.Survival Erdos1160Growth.LowerTriangularUpper
-open scoped commutatorElement
-end Erdos1160.DescendantTree.Actual
 end
 
 /- BoundedWidthPopulation -/
 section
-namespace Erdos1160.DescendantTree.Actual
-open CategoryTheory
-open Erdos1160.DeepJacobi (binaryThird)
-open Erdos1160Growth.LowerTriangularUpper (squareCore)
-open Erdos1160.CentralLifts.Survival (binaryThird_le_squares)
-end Erdos1160.DescendantTree.Actual
 end
 
 /- KernelAutomorphisms -/
@@ -3520,9 +3279,6 @@ end
 
 /- MomentAsymptotics89 -/
 section
-namespace Erdos1160.Paper89
-open Filter
-end Erdos1160.Paper89
 end
 
 /- NonrootProfiles85 -/
@@ -3549,8 +3305,6 @@ end
 
 /- WeightedRanks -/
 section
-namespace Erdos1160.DescendantTree
-end Erdos1160.DescendantTree
 end
 
 /- ThirdChart -/
@@ -3579,22 +3333,14 @@ end
 
 /- PolarChart -/
 section
-namespace OrbitUp
-open Erdos1160.DeepJacobi (W Array Pair Old low coreMark outMark)
-end OrbitUp
 end
 
 /- FixedJacobi -/
 section
-namespace OrbitUp
-open Erdos1160.DeepJacobi (W Array compatible coreMark outMark low)
-end OrbitUp
 end
 
 /- RareJacobiBudget -/
 section
-namespace OrbitUp
-end OrbitUp
 end
 
 /- WeightedOrbits19 -/
@@ -3626,49 +3372,30 @@ end
 
 /- LabelledRanks -/
 section
-namespace Erdos1160.DescendantTree
-open OrbitUp MulAction
-open scoped Classical
-end Erdos1160.DescendantTree
 end
 
 /- LabelledMargin -/
 section
-namespace Erdos1160.DescendantTree
-end Erdos1160.DescendantTree
 end
 
 /- RankSensitivePolar -/
 section
-namespace OrbitUp
-end OrbitUp
 end
 
 /- UniformPolarLoss -/
 section
-namespace OrbitUp
-end OrbitUp
 end
 
 /- SmallInputMoment -/
 section
-namespace OrbitUp.Moment
-open Erdos1160.Paper85 Finset
-open scoped Classical
-end OrbitUp.Moment
 end
 
 /- SmallJointMoment -/
 section
-namespace OrbitUp.Moment
-end OrbitUp.Moment
 end
 
 /- SmallOutput83 -/
 section
-namespace OrbitUp.Moment
-open Erdos1160.Paper85
-end OrbitUp.Moment
 end
 
 /- JacobiNaturality -/
@@ -3699,21 +3426,10 @@ end
 
 /- RootPairing -/
 section
-namespace OrbitUp
-open scoped Matrix
-open Erdos1160.DeepJacobi (C₂)
-variable {d t : ℕ}
-end OrbitUp
 end
 
 /- RootDetection -/
 section
-namespace OrbitUp
-open Erdos1160Growth Erdos1160Growth.LowerTriangularUpper
-open Erdos1160.DeepJacobi
-open scoped commutatorElement
-variable {d t : ℕ} (B : V d →+ V d →+ V t)
-end OrbitUp
 end
 
 /- JacobiRankDimension -/
@@ -3855,8 +3571,6 @@ theorem orbit_weight {m d s : ℕ} (x : ProfileClasses m d s) (k : ℕ) :
 end Erdos1160.Paper85
 end
 
-
-
 namespace Erdos1160.ClassTwoMoments
 
 /-- The cubic maximum and a quadratic saving absorb every fixed automorphism moment. -/
@@ -3912,8 +3626,6 @@ theorem root_nat_budget (d s k a : ℕ) (ha : 2*a = d^2+d) :
   exact_mod_cast hz
 
 end Erdos1160.ClassTwoMoments
-
-
 
 namespace Erdos1160.ClassTwoMoments
 
@@ -4015,8 +3727,6 @@ theorem root_profile_power_bound (d s k : ℕ) (hds : d ≤ 3*s) (hsd : s ≤ d)
     _ = _ := by rw [Nat.pow_add]; ring
 
 end Erdos1160.ClassTwoMoments
-
-
 
 namespace Erdos1160.ClassTwoMoments
 
@@ -4151,8 +3861,6 @@ theorem root_actor_moment_bound : ∀ k : ℕ, ∃ C : ℕ, ∀ m : ℕ,
 
 end Erdos1160.ClassTwoMoments
 
-
-
 namespace Erdos1160.ClassTwoMoments.Nine
 
 /-- The cubic maximum and a quadratic saving absorb every fixed automorphism moment. -/
@@ -4209,8 +3917,6 @@ theorem root_nat_budget (d s k a : ℕ) (ha : 2*a = d^2+d) :
 
 end Erdos1160.ClassTwoMoments.Nine
 
-
-
 namespace Erdos1160.ClassTwoMoments.Nine
 open CategoryTheory
 open Erdos1160.OuterExtensions Erdos1160.Paper85
@@ -4243,7 +3949,6 @@ theorem root_profile_power_bound (d s k : ℕ) (hds : d ≤ 3*s) (hsd : s ≤ d)
     _ ≤ 2^(27*A+(2*(d+s)^3+6*k*(d+s)^2+100*(k+1)^2*(d+s+1))) :=
       Nat.pow_le_pow_right (by decide) (by simpa only [A,B,Nat.add_assoc] using budget)
     _ = _ := by rw [Nat.pow_add]; ring
-
 
 theorem large_root_actor_bound (m k : ℕ)
     (hm : 2 * max (OrbitUp.Moment.threshold 3 1 (k+1)) (32*3) ≤ m) :
@@ -4307,9 +4012,7 @@ theorem root_actor_moment_bound : ∀ k : ℕ, ∃ C : ℕ, ∀ m : ℕ,
     have hC : C ≤ 2*m^3+6*k*m^2+C*(m+1) := by nlinarith
     exact hfC.trans (Nat.lt_two_pow_self.le.trans (Nat.pow_le_pow_right (by decide) hC))
 
-
 end Erdos1160.ClassTwoMoments.Nine
-
 
 namespace Erdos1160.ClassTwoMoments.Nine
 open CategoryTheory
