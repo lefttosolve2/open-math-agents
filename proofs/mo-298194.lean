@@ -37,10 +37,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_298194.main := by
   have hμc : μ ({⊤} : Set L)ᶜ = 0 := by
     rw [hcompl]
     exact (measure_biUnion_null_iff (Set.to_countable J)).2 hnull
-  have h1 : (1 : ENNReal) ≤ 0 := by
-    calc
-      (1 : ENNReal) = μ Set.univ := measure_univ.symm
-      _ = μ ({⊤} ∪ ({⊤} : Set L)ᶜ) := by rw [Set.union_compl_self]
-      _ ≤ μ ({⊤} : Set L) + μ ({⊤} : Set L)ᶜ := measure_union_le _ _
-      _ = 0 := by rw [hTop, hμc, add_zero]
+  have h1 := measure_union_le (μ := μ) ({⊤} : Set L) ({⊤} : Set L)ᶜ
+  rw [Set.union_compl_self, measure_univ, hTop, hμc, add_zero] at h1
   exact not_le.2 zero_lt_one h1
