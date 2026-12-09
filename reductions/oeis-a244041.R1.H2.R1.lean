@@ -27,7 +27,7 @@ def H2 : Prop :=
     ((Finset.range (4^k)).filter fun m => nz m ≤ nz n).card * 2^k ≤ 7^k →
     c * (((Finset.range n).filter fun i => f^[i] n ≠ 0).card : ℝ) ≤ nz n
 
-private theorem sum_blocks (f : ℕ → ℕ) (m : ℕ) :
+private theorem sum_blocks {M : Type*} [AddCommMonoid M] (f : ℕ → M) (m : ℕ) :
     ∑ n ∈ Finset.range (m * 4), f n =
       ∑ r ∈ Finset.range 4, ∑ q ∈ Finset.range m, f (4*q+r) := by
   induction m with
@@ -315,6 +315,131 @@ theorem small_digit_sum_density_zero :
   obtain ⟨hN, h⟩ := Finset.mem_filter.mp hn
   have := nonzero_le_a n
   exact Finset.mem_filter.mpr ⟨hN, (Nat.mul_le_mul_left 2 this).trans h⟩
+
+private theorem four_digit_balances (a b : ℕ) (ha : a%2 = 1) :
+    let w := fun r : ℕ => 2*(((a*r+b)%4 : ℕ) : ℤ)-3
+    (∑ r ∈ Finset.range 4, w r) = 0 ∧ (∑ r ∈ Finset.range 4, w r ^ 2) = 20 := by
+  let c := a%4
+  let d := b%4
+  have hc : c = 1 ∨ c = 3 := by dsimp [c]; omega
+  have hd : d ≤ 3 := by dsimp [d]; omega
+  have hr (r : ℕ) : (a*r+b)%4 = (c*r+d)%4 := by dsimp [c,d]; simp [Nat.add_mod, Nat.mul_mod]
+  dsimp only
+  simp_rw [hr]
+  rcases hc with h | h <;> rw [h] <;> interval_cases d <;> decide
+
+/-- Twice the sum of the first k digits minus 3k has mean zero and mean
+square 5k on every odd-step arithmetic progression of length 4^k. -/
+theorem centered_moments (s : ℕ → ℕ → ℤ) (hz : ∀ n, s 0 n = 0)
+    (hs : ∀ k n, s (k+1) n = (2*((n%4 : ℕ):ℤ)-3) + s k (3*(n/4)))
+    (k a b : ℕ) (ha : a%2 = 1) :
+    (∑ n ∈ Finset.range (4^k), s k (a*n+b)) = 0 ∧
+      (∑ n ∈ Finset.range (4^k), (s k (a*n+b))^2) = 5*(k:ℤ)*4^k := by
+  induction k generalizing a b with
+  | zero => simp [hz]
+  | succ k ih =>
+    let w := fun r : ℕ => 2*(((a*r+b)%4:ℕ):ℤ)-3
+    let t := fun r q : ℕ => s k ((3*a)*q + 3*((a*r+b)/4))
+    have hv (r q : ℕ) : s (k+1) (a*(4*q+r)+b) = w r + t r q := by
+      have rearr : a*(4*q+r)+b = a*r+b + 4*(a*q) := by ring
+      rw [hs, rearr]
+      dsimp [w,t]
+      rw [Nat.add_mul_div_left _ _ (by decide : 0 < 4)]
+      simp [Nat.mul_add, mul_assoc, Nat.add_comm]
+    have hti (r : ℕ) := ih (3*a) (3*((a*r+b)/4)) (by omega)
+    have h1 (r : ℕ) : (∑ q ∈ Finset.range (4^k), (w r + t r q)) = w r*4^k := by
+      rw [Finset.sum_add_distrib, show (∑ q ∈ Finset.range (4^k), t r q) = 0 from (hti r).1]
+      simp [mul_comm]
+    have h2 (r : ℕ) : (∑ q ∈ Finset.range (4^k), (w r + t r q)^2) =
+        w r^2*4^k + 5*(k:ℤ)*4^k := by
+      simp_rw [add_sq, Finset.sum_add_distrib]
+      rw [← Finset.mul_sum, show (∑ q ∈ Finset.range (4^k), t r q) = 0 from (hti r).1,
+        show (∑ q ∈ Finset.range (4^k), t r q^2) = _ from (hti r).2]
+      simp [mul_comm]
+    obtain ⟨hw1,hw2⟩ := four_digit_balances a b ha
+    change (∑ r ∈ Finset.range 4, w r) = 0 at hw1
+    change (∑ r ∈ Finset.range 4, w r^2) = 20 at hw2
+    rw [pow_succ (4:ℕ), sum_blocks, sum_blocks]
+    simp_rw [hv, h1, h2]
+    rw [Finset.sum_add_distrib, ← Finset.sum_mul, ← Finset.sum_mul, hw1, hw2]
+    simp [pow_succ]
+    ring
+
+/-- For every nonnegative rational slope u/v strictly below 3/2, the
+base-4/3 digit sum exceeds (u/v) times the base-four scale index outside
+a set of natural density zero. -/
+theorem digit_sum_density_below_mean (u v : ℕ) (hu : 2*u < 3*v) :
+    Tendsto (fun N : ℕ => (((Finset.range N).filter fun n =>
+      v * OMA.S_oeis_a244041.a n ≤ u * (Nat.log 4 n + 1)).card : ℝ) / N) atTop (nhds 0) := by
+  let f := fun n : ℕ => 3*(n/4)
+  let p := fun k n : ℕ => ∑ i ∈ Finset.range k, f^[i] n % 4
+  let q := fun k n : ℕ => 2*(p k n : ℤ)-3*(k:ℤ)
+  let K := fun N => Nat.log 4 N + 1
+  let E := fun N => (Finset.range N).filter fun n => v*OMA.S_oeis_a244041.a n ≤ u*K n
+  have pstep (k n : ℕ) : p (k+1) n = n%4 + p k (f n) := by
+    simp only [p, Finset.sum_range_succ', Function.iterate_succ_apply, Function.iterate_zero_apply]
+    exact Nat.add_comm _ _
+  have ple (k n : ℕ) : p k n ≤ OMA.S_oeis_a244041.a n := by
+    induction k generalizing n with
+    | zero => simp [p]
+    | succ k ih =>
+      rw [pstep, a_step n]
+      exact Nat.add_le_add_left (ih (f n)) _
+  have qzero (n : ℕ) : q 0 n = 0 := by simp [q,p]
+  have qstep (k n : ℕ) : q (k+1) n = (2*((n%4 : ℕ):ℤ)-3) + q k (3*(n/4)) := by
+    simp only [q, pstep, Nat.cast_add, Nat.cast_succ]
+    dsimp [f]
+    ring
+  have count (N : ℕ) :
+      ((E N).card : ℤ)*(K N:ℤ)^2 ≤ (v:ℤ)^2*(5*(K N:ℤ)*4^(K N)) := by
+    let k := K N
+    have each (n : ℕ) (hn : n ∈ E N) : (k:ℤ)^2 ≤ (v:ℤ)^2 * (q k n)^2 := by
+      obtain ⟨hb, hd⟩ := Finset.mem_filter.mp hn
+      have hK : K n ≤ k := Nat.succ_le_succ (Nat.log_mono_right (Finset.mem_range.mp hb).le)
+      have ht := (Nat.mul_le_mul_left v (ple k n)).trans (hd.trans (Nat.mul_le_mul_left u hK))
+      have hn' : 2*(v*p k n)+k ≤ (3*v)*k := by
+        calc 2*(v*p k n)+k ≤ 2*(u*k)+k := by omega
+             _ = (2*u+1)*k := by ring
+             _ ≤ (3*v)*k := Nat.mul_le_mul_right k hu
+      have hc : (2:ℤ)*((v:ℤ)*(p k n:ℤ))+(k:ℤ) ≤ (3*v)*k := by exact_mod_cast hn'
+      have hg : (k:ℤ) ≤ -((v:ℤ)*q k n) := by dsimp [q]; linarith
+      have := mul_self_le_mul_self (by positivity : 0 ≤ (k:ℤ)) hg
+      nlinarith only [this]
+    have sub : E N ⊆ Finset.range (4^k) := by
+      intro n hn
+      exact Finset.mem_range.mpr ((Finset.mem_range.mp (Finset.mem_filter.mp hn).1).trans
+        (Nat.lt_pow_succ_log_self (by decide : 1 < 4) N))
+    have hv := (centered_moments q qzero qstep k 1 0 (by decide)).2
+    simp only [one_mul,add_zero] at hv
+    calc ((E N).card : ℤ)*(k:ℤ)^2 = ∑ _n ∈ E N, (k:ℤ)^2 := by simp
+         _ ≤ ∑ n ∈ E N, (v:ℤ)^2*(q k n)^2 := Finset.sum_le_sum each
+         _ ≤ ∑ n ∈ Finset.range (4^k), (v:ℤ)^2*(q k n)^2 :=
+           Finset.sum_le_sum_of_subset_of_nonneg sub (by intros; positivity)
+         _ = _ := by rw [← Finset.mul_sum, hv]
+  have hk : Tendsto K atTop atTop := by
+    apply tendsto_atTop.mpr
+    intro b
+    filter_upwards [eventually_ge_atTop (4^b)] with N h
+    exact (Nat.le_log_of_pow_le (by decide : 1 < 4) h).trans (Nat.le_succ _)
+  have hlim : Tendsto (fun N => (20:ℝ)*(v:ℝ)^2/(K N:ℝ)) atTop (nhds 0) :=
+    tendsto_const_nhds.div_atTop (tendsto_natCast_atTop_atTop.comp hk)
+  apply squeeze_zero' (Eventually.of_forall fun _ => by positivity) _ hlim
+  filter_upwards [eventually_ge_atTop 1] with N hn
+  change ((E N).card : ℝ) / N ≤ 20*(v:ℝ)^2/(K N:ℝ)
+  have hcnt : ((E N).card : ℝ)*(K N:ℝ)^2 ≤ (v:ℝ)^2*(5*(K N:ℝ)*4^(K N)) := by
+    exact_mod_cast count N
+  have hscale : (4:ℝ)^(K N) ≤ 4*N := by
+    dsimp [K]
+    rw [pow_succ, mul_comm]
+    gcongr
+    exact_mod_cast Nat.pow_log_le_self 4 (by omega : N ≠ 0)
+  have hN : 0 < (N:ℝ) := by exact_mod_cast (show 0 < N by omega)
+  have hK : 0 < (K N:ℝ) := by exact_mod_cast (show 0 < K N by dsimp [K]; omega)
+  rw [div_le_div_iff₀ hN hK]
+  apply le_of_mul_le_mul_right _ hK
+  calc ((E N).card * (K N:ℝ)) * (K N:ℝ) ≤ (v:ℝ)^2*(5*(K N:ℝ)*4^(K N)) := by nlinarith only [hcnt]
+       _ ≤ (v:ℝ)^2*(5*(K N:ℝ)*(4*N)) := by gcongr
+       _ = _ := by ring
 
 theorem main : H1 → H2 → OMA.R_oeis_a244041_R1.H2 := by
   let f := fun m : ℕ => 3 * (m / 4)
