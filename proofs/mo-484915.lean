@@ -39,24 +39,14 @@ theorem scalar_fixed (k : ℝ) :
 
 /-- A `2 × 2` idempotent fixed by the adjugate is `0` or `1`. -/
 theorem idem_adj (X : M2) (h1 : adjugate X = X) (h2 : X * X = X) : X = 0 ∨ X = 1 := by
-  rw [adjugate_fin_two] at h1
-  have e00 := congrFun (congrFun h1 0) 0
-  have e01 := congrFun (congrFun h1 0) 1
-  have e10 := congrFun (congrFun h1 1) 0
-  have f00 := congrFun (congrFun h2 0) 0
-  simp at e00 e01 e10
-  simp [Matrix.mul_apply, Fin.sum_univ_two] at f00
-  have hb : X 0 1 = 0 := by linear_combination -e01 / 2
-  have hc : X 1 0 = 0 := by linear_combination -e10 / 2
-  have hd : X 1 1 = X 0 0 := e00
-  rw [hb] at f00
-  have ha : X 0 0 * (X 0 0 - 1) = 0 := by linear_combination f00
-  rcases mul_eq_zero.1 ha with h | h
-  · left
-    ext i j; fin_cases i <;> fin_cases j <;> simp [hb, hc, hd, h]
-  · right
-    have h' : X 0 0 = 1 := by linear_combination h
-    ext i j; fin_cases i <;> fin_cases j <;> simp [hb, hc, hd, h']
+  have hx : X = X.det • (1 : M2) := by rw [← Matrix.mul_adjugate, h1, h2]
+  have hh := congrFun (congrFun h2 0) 0
+  rw [hx] at hh
+  simp [Matrix.mul_apply, Fin.sum_univ_two] at hh
+  have ha : X.det * (X.det - 1) = 0 := by linear_combination hh
+  rcases mul_eq_zero.mp ha with h | h
+  · left; rw [hx, h]; simp
+  · right; rw [hx, sub_eq_zero.mp h]; simp
 
 end OMA.P484915
 
