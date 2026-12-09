@@ -133,6 +133,45 @@ lemma arbitrarily_large_twins_of_target (target : OMA.R_oeis_a079390_R1.H2) (N:�
   have lower := Nat.mul_le_mul_left p lp
   nlinarith only [le,upper,lower,lb]
 
+/-- Either mixed threshold alone gives a twin pair in an explicit interval
+above every B ≥ 3. -/
+lemma bounded_twins_of_either_mixed (h : H1 ∨ H2) (B : ℕ) (large : 3 ≤ B) :
+    ∃ r : ℕ, B < r ∧ r ≤ 2*(B*(B+2)/3+1) ∧ r.Prime ∧ (r+2).Prime := by
+  let k := B*(B+2)/3+1
+  have room : B+2 ≤ k := by
+    have pos : 3*(B+1) ≤ B*(B+2) := by nlinarith [Nat.mul_le_mul_right B large]
+    dsimp [k]; omega
+  have hwide : B*(B+2) < 3*k := by dsimp [k]; omega
+  obtain ⟨p,pp,lo,hi⟩ := Nat.exists_prime_lt_and_le_two_mul k (by omega)
+  have odd := pp.eq_two_or_odd.resolve_left (by omega : p ≠ 2)
+  have min_three {v : ℕ} (big : 2 < v) (oddv : v % 2 = 1) : 3 ≤ v.minFac := by
+    have lb := (Nat.minFac_prime (by omega : v ≠ 1)).two_le
+    have nd : ¬2 ∣ v := by omega
+    have ne : v.minFac ≠ 2 := fun e => nd (e ▸ Nat.minFac_dvd v)
+    omega
+  have deliver {r : ℕ} (less : r ≤ p) (rp : r.Prime) (rq : (r+2).Prime)
+      (value : 3*p ≤ r*(r+2)) : ∃ r : ℕ, B < r ∧ r ≤ 2*k ∧ r.Prime ∧ (r+2).Prime := by
+    refine ⟨r,?_,less.trans hi,rp,rq⟩
+    by_contra! hb
+    have upper := Nat.mul_le_mul hb (Nat.add_le_add_right hb 2)
+    omega
+  rcases h with left | right
+  · by_cases twin : (p+2).Prime
+    · exact ⟨p,by omega,hi,pp,twin⟩
+    obtain ⟨r,_,lr,rp,rq,w⟩ := left p (by omega) odd pp twin
+    apply deliver lr.le rp rq
+    calc 3*p = p*3 := Nat.mul_comm ..
+         _ ≤ p*(p+2).minFac := Nat.mul_le_mul_left _ (min_three (by omega) (by omega))
+         _ ≤ _ := w
+  · let n := p-2
+    have eq : n+2=p := by dsimp [n]; omega
+    have hn : 2 < n := by dsimp [n]; omega
+    by_cases twin : n.Prime
+    · exact ⟨n,by dsimp [n]; omega,by dsimp [n]; omega,twin,eq.symm ▸ pp⟩
+    obtain ⟨r,_,lr,rp,rq,w⟩ := right n hn (by dsimp [n]; omega) twin (eq.symm ▸ pp)
+    rw [eq] at w
+    exact deliver (by omega) rp rq ((Nat.mul_le_mul_right p (min_three hn (by dsimp [n]; omega))).trans w)
+
 theorem main : H1 → H2 → OMA.R_oeis_a079390_R1.H2 := by
   intro left right n hn odd record
   rcases at_least_one_prime hn odd record with pn|qn
