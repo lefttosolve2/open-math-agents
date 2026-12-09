@@ -71,9 +71,38 @@ $$
 
 Equality forces $T=26$ and $e_1+e_2=3$. The cofactor whose index has 3-adic valuation two has $t=1$, by the weighted allocation. The other has $t=25$. The strict factor-count estimates force the two 3-free cofactors to have 29 and 737 prime factors respectively.
 
-Write $H$ for the 737-factor cofactor. Every prime factor $q$ of $H$ is at most $Z$. Otherwise $(H/q)^2\le Z^{57}$, $D_Z(H/q)\le25$, and the same geometric-mean argument gives $2\cdot736<57\cdot25$, a contradiction. Let $B$ be the product of the first 24 factors of $H$ in increasing order. Then $B^{737}\le H^{24}\le Z^{708}$, so $B\le Z$. Its 25 successive partial products include 1 and the first prime and exhaust all divisors of $H$ through $Z$. Every prime dividing $H$ lies among them, and all partial products after the first prime are composite. Hence $H=p^{737}$ for a prime $p$.
+Write $H$ for the 737-factor cofactor. Every prime factor $q$ of $H$ is at most $Z$. Otherwise $(H/q)^2\le Z^{57}$, $D_Z(H/q)\le25$, and the same geometric-mean argument gives $2\cdot736<57\cdot25$, a contradiction. Let $B$ be the product of the first 24 factors of $H$ in increasing order. Then $B^{737}\le H^{24}\le Z^{708}$, so $B\le Z$. Its 25 successive partial products include 1 and the first prime and exhaust all divisors of $H$ through $Z$. Every prime dividing $H$ lies among them, and all partial products after the first prime are composite. Hence $H=\ell^{737}$ for a prime $\ell$.
 
-Consequently, if the bound 769 is attained, the two indices are $3p^{737}$ and $9h$ in some order, where $\Omega(h)=29$ and $h$ has no prime factor at most $Z$. In particular $i=3p^{737}+2$ or $i=3p^{737}-4$. For $i\le X$ this gives at most $2\lfloor((X+4)/3)^{1/737}\rfloor$ possible indices attaining 769. Existence of an equality case remains open.
+Consequently, if the bound 769 is attained, the two indices are $3\ell^{737}$ and $9h$ in some order, where $\Omega(h)=29$ and $h$ has no prime factor at most $Z$. In particular $i=3\ell^{737}+2$ or $i=3\ell^{737}-4$. For $i\le X$ this gives at most $2\lfloor((X+4)/3)^{1/737}\rfloor$ possible indices attaining 769. Existence of an equality case remains open.
+
+The equality case also prescribes a common modulus for 50 different repeated primes of $N$. Since $D_Z(\ell^{737})=25$, the powers $1,\ell,\ldots,\ell^{24}$ lie below or at $Z$. Taking these powers and their triples as divisors of $3\ell^{737}$ gives 50 distinct ranks, each divisible by $\ell^{713}$. Every one of their repeated recipients $b$ therefore satisfies $b\equiv\pm1\pmod{\ell^{713}}$. The divisors $1,3,9$ of $9h$ require three further distinct recipients. This fills all 53 unreserved places. The 50 recipients have size at least $\ell^{713}-1$, and the other three have size at least $h-1$. As $a$ grows, $\ell\asymp a^{1/737}$ and $h\asymp a$. Hence the index prime $\ell$ is smaller than every recipient, larger than the two bounded donors, and smaller than either original square-row base. It can occur in $N$ at most to the first power.
+
+In particular every recipient with $b\equiv-1\pmod{\ell^{713}}$ must have even exponent $e$ in $N$. For odd $e$, the divisibilities $\ell^{713}\mid b+1\mid b^e+1\mid2N$ would give $\ell^2\mid N$, since $\ell$ is odd. The Lean module verifies this last row implication for every modulus $\ell^k$ with $k\ge2$.
+
+### All 53 recipients have high Fibonacci valuations
+
+Write $S$ for the 53 recipients. The next rank $j=3\ell^{712}$ divides $3\ell^{737}$ and differs from every assigned rank. The ranks on the other side divide an index with gcd 3 with $3\ell^{737}$. Neither original square-row base divides either cofactor, and a bounded donor cannot be primitive at such a large rank. Thus every primitive divisor of $H_j$ is simple. Stewart’s imprimitive bound and $\varphi(j)=2(\ell-1)\ell^{711}$ give
+$$
+W+O(\log a)\ge\log|H_j|\gg a^{712/737}.
+$$
+
+If some $b\in S$ exceeded $2^L+1$, its exponent would be zero at every terminal. The forest argument would give $W=O(L^{56})$, contradicting the last display because $56/59<712/737$. Hence every $b\in S$ is at most $2^L+1$, and its number of available exponents is $O(L/\log b)$. The other three terminal coordinates come from 2 and the two bounded donors. Counting roots and multiplying by their maximal log weight now gives
+$$
+W\ll \frac{L^{57}}{\prod_{b\in S}\log b},
+\qquad
+\prod_{b\in S}\log b\ll a^{1/43483}.
+$$
+Here $57/59-712/737=1/43483$. All 53 recipients have $\log b\gg\log a$, so each satisfies $\log b\ll a^{1/43483}/(\log a)^{52}$.
+
+Fix any assigned rank $z$, with repeated recipient $b$. Every repeated primitive divisor of $H_z$ must equal $b$, since all unreserved bases have already been assigned distinct ranks. The imprimitive part has log weight at most $\log z$. The indices on the prime-power side have $\varphi(z)\gg z$ directly. On the other side the ranks are $h,3h,9h$ with $\Omega(h)=29$, so the same estimate follows from $\varphi(z)/z\ge 2^{-31}$. Every rank is at least a constant times $a^{713/737}$, and $713/737>57/59$. Consequently the simple contribution $W=O(a^{57/59})$ is $o(z)$, uniformly over all ranks. Stewart’s cyclotomic size bound then gives
+$$
+v_b(F_z)\log b\ \ge\ v_b(H_z)\log b\gg z,
+\qquad
+v_b(F_z)\gg \frac{z(\log a)^{52}}{a^{1/43483}}.
+$$
+The five ranks $\ell^{737},3\ell^{737},h,3h,9h$ are comparable to $a$. Their valuations are at least a constant times $a^{43482/43483}(\log a)^{52}$.
+
+Each $z$ is the Fibonacci rank of apparition of $b$. In particular $b^2\mid F_z$ for all sufficiently large extremal candidates. For $b>5$, $z$ divides $b-(5/b)$, where $(5/b)$ is the Legendre symbol. Indeed Frobenius fixes $\alpha/\beta$ when 5 is a square modulo $b$ and sends it to its inverse otherwise. The quotient $(b-(5/b))/z$ is coprime to $b$, so the valuation at the rank equals the valuation at $b-(5/b)$. Thus all 53 recipients are distinct Fibonacci–Wieferich (Wall–Sun–Sun) primes. Their sizes tend to infinity with $a$. An unbounded family attaining 769 would therefore require infinitely many such primes. [Lengyel, equation (2)](https://www.fq.math.ca/Scanned/33-3/lengyel.pdf#page=3) · [McIntosh and Roettger, definition on p. 2087](https://doi.org/10.1090/S0025-5718-07-01955-2)
 
 ## A stronger prime bound in a smaller window
 
@@ -87,4 +116,4 @@ For the finitely many primes below the effective threshold in the lemma, lifting
 
 ## Scope of the Lean proof
 
-The Lean module proves the exact gcd of the two Fibonacci cofactors, separation of primitive recipients, the 53-slot count from explicit recipient witnesses, the congruence for square rows, the prime-factor block and geometric-mean inequalities, and the 769 bound and prime-power equality classification from the stated finite hypotheses. The construction of the primitive witnesses, its asymptotic threshold, and its application to the branch use the analytic argument above. [Lean source](Research/ReciprocalFibonacciPacking.lean)
+The Lean module proves the exact gcd of the two Fibonacci cofactors, separation of primitive recipients, the 53-slot count from explicit recipient witnesses, the congruence for square rows, the prime-factor block and geometric-mean inequalities, and the 769 bound and prime-power equality classification from the stated finite hypotheses. The construction of the primitive witnesses, the asymptotic estimates, and the resulting Wall–Sun–Sun condition use the written argument above. [Lean source](Research/ReciprocalFibonacciPacking.lean)

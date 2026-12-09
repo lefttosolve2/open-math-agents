@@ -479,6 +479,16 @@ theorem two_multiplicities_le_769_and_equality {v w h k Y Z : ℕ}
     obtain ⟨p,pp,power⟩ := extremal_cofactor_is_prime_power hk hZ ksize long ds.2.le
     exact ⟨p,pp,Or.inr ⟨w1,v2,power,by omega,ds.1⟩⟩
 
+
+/-- A square divisor of a minus residue would pass to its odd unitary row, and then to N. -/
+theorem even_unitary_row_of_congruence {p b e N k : ℕ} (cp : p.Coprime 2) (room : 2 ≤ k)
+    (minus : p^k ∣ b+1) (row : b^e+1 ∣ 2*N) (simple : ¬p^2 ∣ N) : Even e := by
+  by_contra ne
+  have odd : Odd e := Nat.not_even_iff_odd.mp ne
+  have step : b+1 ∣ b^e+1 := by simpa only [one_pow] using odd.nat_add_dvd_pow_add_pow b 1
+  exact simple (((cp.pow_left 2).dvd_mul_left).mp
+    (((pow_dvd_pow p room).trans minus).trans (step.trans row)))
+
 end FibonacciRecipientPacking
 #print axioms FibonacciRecipientPacking.fibonacci_cofactors_gcd
 #print axioms FibonacciRecipientPacking.square_row_mod_four
@@ -489,3 +499,4 @@ end FibonacciRecipientPacking
 #print axioms FibonacciRecipientPacking.primeFactorMultiplicity_fraction
 #print axioms FibonacciRecipientPacking.extremal_cofactor_is_prime_power
 #print axioms FibonacciRecipientPacking.two_multiplicities_le_769_and_equality
+#print axioms FibonacciRecipientPacking.even_unitary_row_of_congruence
