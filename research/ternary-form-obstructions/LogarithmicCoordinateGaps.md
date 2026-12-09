@@ -11,6 +11,8 @@ $$
 
 The logarithms are natural. Moroz's theorem gives a representation for all sufficiently large primes in this residue class. The bounds concern the largest least coordinates along subsequences. [Lean construction](LogCoordinateGaps.lean) · [Moroz, Theorem 2 and Remark 2](https://www.numdam.org/item/AST_1992__209__275_0.pdf#page=3)
 
+Choosing only one inert prime per coordinate gives unbounded limit superiors in both cases. [Smaller modulus and superlogarithmic bounds](SparseCoordinateGaps.md)
+
 ## A progression that rules out a whole interval
 
 Given an integer $B\ge1$, let $a$ be the first power of two strictly above $B$ and put $K=a+B$. Let $H$ be the part of $\mathrm{lcm}(1,\ldots,K)$ supported on primes congruent to $3\bmod4$, and put $D=H^2$. Impose the two congruences

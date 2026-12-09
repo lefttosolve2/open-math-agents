@@ -6,6 +6,9 @@ import TernaryFormObstructions
 #print axioms TernaryObstructions.BoundedCoordinate.finite_shifted_two_squares
 #print axioms TernaryObstructions.BoundedCoordinate.bounded_coordinate_uniform_zero_density
 #print axioms TernaryObstructions.BoundedCoordinate.bounded_coordinate_density_limit
+#print axioms TernaryObstructions.CompanionSieve.local_classes
+#print axioms TernaryObstructions.CompanionSieve.finite_classes
+#print axioms TernaryObstructions.CompanionSieve.representable_cofactor
 #print axioms TernaryObstructions.progression_cap
 #print axioms TernaryObstructions.interval_incidence
 #print axioms TernaryObstructions.adaptive_size
@@ -83,6 +86,13 @@ import TernaryFormObstructions
 #print axioms TernaryObstructions.smooth_square_lower
 #print axioms TernaryObstructions.large_prime_floor_sum_add_smooth
 #print axioms TernaryObstructions.smooth_floor_gap
+#print axioms TernaryObstructions.SparseCoordinateCover.exists_obstruction
+#print axioms TernaryObstructions.SparseCoordinateCover.leastPrime_le
+#print axioms TernaryObstructions.SparseCoordinateCover.selected_covers
+#print axioms TernaryObstructions.SparseCoordinateCover.ternary_exclusion
+#print axioms TernaryObstructions.SparseCoordinateCover.positive_square_shifts
+#print axioms TernaryObstructions.SparseCoordinateCover.shift_witness
+#print axioms TernaryObstructions.SparseCoordinateCover.represented_witness
 #print axioms TernaryObstructions.large_prime_one_row
 #print axioms TernaryObstructions.two_cover_lower_bounds
 #print axioms TernaryObstructions.prime_three_valuation_rows

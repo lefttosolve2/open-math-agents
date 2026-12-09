@@ -1,5 +1,6 @@
 import ActualSemiprimeMinimum
 import BoundedCoordinateDensity
+import CompanionSieve
 import DyadicObstructionSieve
 import LogCoordinateGaps
 import NamedExceptions
@@ -9,6 +10,6 @@ import PrescribedTernaryMinimum
 import PrimeCoordinate165
 import PrimeCoordinateGaps
 import PrimeCovers
-import PrimeUnitObstructions
 import QuadraticObstruction
 import ResidualPrimeCount
+import SparseCoordinateCover
