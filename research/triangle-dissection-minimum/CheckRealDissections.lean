@@ -1,3 +1,4 @@
+import NonseparatedFromTwentyEight
 import SixfoldIncidenceBound
 import ManySixfoldVertices
 import OneMarkedDissection
@@ -156,3 +157,8 @@ import TileCountProgressions
 #print axioms TriLower.many_sixfold_vertices_at_every_order
 #print axioms TriLower.sixfold_incidence_bound
 #print axioms TriLower.HasManySixfoldVertices.incidence_bound
+#print axioms NS.certificate28
+#print axioms NS.certificate29
+#print axioms NS.split_line_exact28
+#print axioms NS.split_line_exact29
+#print axioms TriLower.nonseparated_perfect_dissection_of_ge_twenty_eight

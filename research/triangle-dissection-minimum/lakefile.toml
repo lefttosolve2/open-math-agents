@@ -59,6 +59,7 @@ roots = [
   "UnitSlotRefinement",
   "ManySixfoldVertices",
   "SixfoldIncidenceBound",
+  "NonseparatedFromTwentyEight",
   "RealDissections",
   "CheckRealDissections",
   "Adjacency",
