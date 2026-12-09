@@ -16,4 +16,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_397027.main := by
     have hp : (0 : ℝ) < N := by exact_mod_cast hN
     have hs : Real.exp (b - 1) < Real.exp b := Real.exp_lt_exp.mpr (by linarith)
     have hsq : Real.exp (b - 1)^2 < Real.exp b^2 := by nlinarith [Real.exp_pos (b - 1), Real.exp_pos b, sq_nonneg (Real.exp b - Real.exp (b - 1))]
-    exact (not_le_of_gt (mul_lt_mul_of_pos_left hsq hp)) h
+    nlinarith

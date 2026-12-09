@@ -2,35 +2,22 @@ import OMAStatements.S_mo_270075
 import Mathlib
 open Finset OMA.S_mo_270075
 private theorem stepH {n r} (a : Shape n) (T : Filling n r) (h : Fin r) (i : Fin n) : height a T (h.val+1) i = height a T h i + bit T h i := by
- classical
  unfold height bit
  by_cases hm : h ∈ T i
  · have e : (T i).filter (fun x => x.val < h.val+1) = insert h ((T i).filter (fun x => x.val < h.val)) := by
     ext x
-    simp only [mem_filter, mem_insert]
     constructor
-    · rintro ⟨hx, hl⟩
-      by_cases he : x.val = h.val
-      · exact Or.inl (Fin.ext he)
-      · exact Or.inr ⟨hx, by omega⟩
-    · rintro (rfl | ⟨hx, hl⟩)
-      · exact ⟨hm, by omega⟩
-      · exact ⟨hx, by omega⟩
-   rw [e]
-   simp [hm, Nat.add_assoc]
+    · grind
+    · grind
+   grind
  · have e : (T i).filter (fun x => x.val < h.val+1) = (T i).filter (fun x => x.val < h.val) := by
     ext x
-    simp only [mem_filter]
     constructor
-    · rintro ⟨hx, hl⟩
-      have hn : x.val ≠ h.val := fun he => hm (Fin.ext he ▸ hx)
-      exact ⟨hx, by omega⟩
-    · rintro ⟨hx, hl⟩
-      exact ⟨hx, by omega⟩
+    · grind
+    · grind
    rw [e]
    simp [hm]
 theorem OMA.solution : type_of% @OMA.S_mo_270075.main := by
- classical
  intro n r a b l _ _ _ _
  simp only [coeff, ne_eq, card_eq_zero, ← Finset.nonempty_iff_ne_empty, Finset.Nonempty, mem_filter, mem_univ, true_and]
  constructor
@@ -58,5 +45,5 @@ theorem OMA.solution : type_of% @OMA.S_mo_270075.main := by
    refine ⟨height a T, ?_, hl, hm, ?_, ?_, ?_⟩
    · funext i; simp [height]
    · intro h i; rw [stepH]; unfold bit; split <;> omega
-   · simpa only [d] using hw
+   · grind
    · simpa only [d] using ht

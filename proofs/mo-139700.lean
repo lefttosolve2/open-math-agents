@@ -9,10 +9,9 @@ theorem OMA.solution : type_of% @OMA.S_mo_139700.main := by
       constructor
       · intro h
         nlinarith [Real.cos_le_one x, Real.neg_one_le_cos x]
-      · intro h
-        norm_num [h]
+      · grind
     rw [h, Real.cos_eq_one_iff]
-    simp [mul_comm (2 * Real.pi), eq_comm]
+    grind
   have bound (p : Fin n × Fin n) : (1 + Real.cos (θ p.1 - θ p.2)) ^ 2 ≤ 4 := by
     nlinarith [Real.cos_le_one (θ p.1 - θ p.2), Real.neg_one_le_cos (θ p.1 - θ p.2)]
   unfold P
@@ -26,4 +25,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_139700.main := by
     · norm_num
     · rw [← neg_sub, Real.cos_neg]
       exact h (j, i) (by simp [hij])
-  · exact fun h p _ => (equality _).mpr (h _ _)
+  · simp_all

@@ -3,20 +3,15 @@ import Mathlib
 open OMA.S_mo_491712
 
 private lemma vanish {a b : ℝ} (h : a*a+b*b=0) : a=0 ∧ b=0 := by
-  have ha : a*a=0 := by nlinarith [sq_nonneg a,sq_nonneg b]
   have hb : b*b=0 := by nlinarith [sq_nonneg a,sq_nonneg b]
-  simpa using And.intro ha hb
+  grind
 
 theorem OMA.solution : type_of% @OMA.S_mo_491712.main := by
-  classical
   refine ⟨by ext <;> norm_num [gen], ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rintro ⟨x,y⟩
     refine ⟨(x+y)/2,(x-y)/2, ?_⟩
     ext <;> simp [gen] <;> ring
-  · rintro ⟨x,y⟩ h
-    have hx := congrArg Prod.fst h
-    have hy := congrArg Prod.snd h
-    simp_all
+  · simp
   · ext i j; fin_cases i <;> fin_cases j <;> rfl
   · norm_num [gram, Matrix.det_fin_two]
   · simp [action, gen]
