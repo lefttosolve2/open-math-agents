@@ -431,12 +431,172 @@ private theorem base_and_factor_mod_three {p a : ℕ} (hp : p.Prime) (hp8 : p % 
   have hbig := hlarge q hprime hdiv
   exact ⟨q,hprime,hbig,hdiv,by omega⟩
 
+-- The power-block transfer follows @samuelmichelich, project desk note 1594205.
+theorem base_lt_prime_divisor_of_power_block {p q s k : ℕ} (hp : p.Prime)
+    (hp8 : p % 8 = 7) (hs : 1 ≤ s) (hk : Odd k) (ha : 3 ≤ 2 ^ s * k)
+    (hq : q.Prime) (hq2 : 2 < q) (hd : q ∣ p ^ (2 ^ s) + 1)
+    (ht : IsTerm (p ^ (2 ^ s * k))) : p < q := by
+  let a := 2 ^ s * k
+  let m := (p ^ a + 1) / 2
+  let P := p ^ (a - 1)
+  have hlarge : 7 ≤ p := by omega
+  have he : Even a := by
+    apply even_iff_two_dvd.mpr
+    have h : 2 ∣ (2 : ℕ) ^ s := by simpa using pow_dvd_pow (2 : ℕ) hs
+    exact h.trans (dvd_mul_right _ k)
+  obtain ⟨j, hj⟩ := he
+  have hp2 : p ^ 2 % 4 = 1 := by
+    have hp4 : p % 4 = 3 := by omega
+    rw [Nat.pow_mod, hp4]
+  have hmod : p ^ a % 4 = 1 := by
+    rw [show a = 2 * j by omega, pow_mul, Nat.pow_mod, hp2, one_pow]
+    decide
+  have hm : 2 * m = p ^ a + 1 := by dsimp [m]; omega
+  have hmOdd : Odd m := Nat.odd_iff.mpr (by omega)
+  have hP : p ^ 2 ≤ P := Nat.pow_le_pow_right hp.one_le (by omega)
+  have hsplit : p ^ a = p * P := by
+    change p ^ a = p * p ^ (a - 1)
+    nth_rw 1 [show a = a - 1 + 1 by omega]
+    rw [pow_succ']
+  have htot : (p ^ a + 1).totient = m.totient := by
+    rw [← hm, Nat.totient_two_mul_of_odd hmOdd]
+  have heq : P * (p - 1) = 2 * m.totient + 2 := by
+    have h := ht.2
+    change (↑(p ^ a).totient : ℚ) / 2 - 1 = ↑(p ^ a + 1).totient at h
+    rw [Nat.totient_prime_pow hp (by omega : 0 < a), htot] at h
+    have h' : ((P * (p - 1) : ℕ) : ℚ) = 2 * (m.totient : ℚ) + 2 := by
+      dsimp [P]
+      linarith only [h]
+    exact_mod_cast h'
+  have hqd : q ∣ 2 * m := by
+    rw [hm, show a = 2 ^ s * k by rfl, pow_mul]
+    exact hd.trans (by simpa only [one_pow] using hk.nat_add_dvd_pow_add_pow (p ^ (2 ^ s)) 1)
+  have hqdm : q ∣ m := by
+    rcases hq.dvd_mul.mp hqd with h | h
+    · have := Nat.le_of_dvd (by decide : 0 < 2) h
+      omega
+    · exact h
+  exact base_lt_prime_divisor hlarge hP (by rwa [hsplit] at hm) heq hq hqdm
+
+
+private theorem factor_certificate (k : Fin 40) :
+    let p := 24576 * k.val + 24575
+    ¬p.Prime ∨ ∃ q ∈ [17, 257, 43457], q ≤ p ∧ q ∣ p^8+1 := by
+  fin_cases k
+  · left; exact Nat.not_prime_of_dvd_of_lt (m := 5) (by decide) (by decide) (by decide)
+  · left; exact Nat.not_prime_of_dvd_of_lt (m := 23) (by decide) (by decide) (by decide)
+  · right; exact ⟨257, by decide, by decide, by decide⟩
+  · left; exact Nat.not_prime_of_dvd_of_lt (m := 197) (by decide) (by decide) (by decide)
+  · left; exact Nat.not_prime_of_dvd_of_lt (m := 103) (by decide) (by decide) (by decide)
+  · left; exact Nat.not_prime_of_dvd_of_lt (m := 5) (by decide) (by decide) (by decide)
+  · right; exact ⟨43457, by decide, by decide, by decide⟩
+  · left; exact Nat.not_prime_of_dvd_of_lt (m := 421) (by decide) (by decide) (by decide)
+  · left; exact Nat.not_prime_of_dvd_of_lt (m := 29) (by decide) (by decide) (by decide)
+  · right; exact ⟨17, by decide, by decide, by decide⟩
+  · left; exact Nat.not_prime_of_dvd_of_lt (m := 5) (by decide) (by decide) (by decide)
+  · right; exact ⟨17, by decide, by decide, by decide⟩
+  · left; exact Nat.not_prime_of_dvd_of_lt (m := 7) (by decide) (by decide) (by decide)
+  · left; exact Nat.not_prime_of_dvd_of_lt (m := 17) (by decide) (by decide) (by decide)
+  · left; exact Nat.not_prime_of_dvd_of_lt (m := 43) (by decide) (by decide) (by decide)
+  · left; exact Nat.not_prime_of_dvd_of_lt (m := 5) (by decide) (by decide) (by decide)
+  · left; exact Nat.not_prime_of_dvd_of_lt (m := 11) (by decide) (by decide) (by decide)
+  · right; exact ⟨17, by decide, by decide, by decide⟩
+  · left; exact Nat.not_prime_of_dvd_of_lt (m := 211) (by decide) (by decide) (by decide)
+  · left; exact Nat.not_prime_of_dvd_of_lt (m := 7) (by decide) (by decide) (by decide)
+  · left; exact Nat.not_prime_of_dvd_of_lt (m := 5) (by decide) (by decide) (by decide)
+  · left; exact Nat.not_prime_of_dvd_of_lt (m := 31) (by decide) (by decide) (by decide)
+  · right; exact ⟨17, by decide, by decide, by decide⟩
+  · left; exact Nat.not_prime_of_dvd_of_lt (m := 13) (by decide) (by decide) (by decide)
+  · left; exact Nat.not_prime_of_dvd_of_lt (m := 23) (by decide) (by decide) (by decide)
+  · left; exact Nat.not_prime_of_dvd_of_lt (m := 5) (by decide) (by decide) (by decide)
+  · left; exact Nat.not_prime_of_dvd_of_lt (m := 7) (by decide) (by decide) (by decide)
+  · left; exact Nat.not_prime_of_dvd_of_lt (m := 11) (by decide) (by decide) (by decide)
+  · left; exact Nat.not_prime_of_dvd_of_lt (m := 41) (by decide) (by decide) (by decide)
+  · right; exact ⟨17, by decide, by decide, by decide⟩
+  · left; exact Nat.not_prime_of_dvd_of_lt (m := 5) (by decide) (by decide) (by decide)
+  · right; exact ⟨17, by decide, by decide, by decide⟩
+  · left; exact Nat.not_prime_of_dvd_of_lt (m := 149) (by decide) (by decide) (by decide)
+  · left; exact Nat.not_prime_of_dvd_of_lt (m := 7) (by decide) (by decide) (by decide)
+  · left; exact Nat.not_prime_of_dvd_of_lt (m := 73) (by decide) (by decide) (by decide)
+  · left; exact Nat.not_prime_of_dvd_of_lt (m := 5) (by decide) (by decide) (by decide)
+  · left; exact Nat.not_prime_of_dvd_of_lt (m := 13) (by decide) (by decide) (by decide)
+  · left; exact Nat.not_prime_of_dvd_of_lt (m := 29) (by decide) (by decide) (by decide)
+  · left; exact Nat.not_prime_of_dvd_of_lt (m := 11) (by decide) (by decide) (by decide)
+  · left; exact Nat.not_prime_of_dvd_of_lt (m := 241) (by decide) (by decide) (by decide)
+
+/-- In the allowed base class, every exponent of valuation three is excluded through one million. -/
+theorem no_small_valuation_three {p a : ℕ} (hp : p.Prime) (hb : p % 24576 = 24575)
+    (hlim : p ≤ 1000000) (ha : a % 16 = 8) : ¬ IsTerm (p ^ a) := by
+  let k : Fin 40 := ⟨p / 24576, by omega⟩
+  have heq : 24576 * k.val + 24575 = p := by dsimp [k]; omega
+  have hc := factor_certificate k
+  dsimp only at hc
+  rw [heq] at hc
+  obtain ⟨q, hq, hle, hd⟩ := hc.resolve_left (not_not.mpr hp)
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  have hprime : q.Prime := by rcases hq with rfl | rfl | rfl <;> norm_num
+  have hq2 : 2 < q := by rcases hq with rfl | rfl | rfl <;> decide
+  let j := a / 8
+  have hj : Odd j := Nat.odd_iff.mpr (by dsimp [j]; omega)
+  have haj : a = 2^3 * j := by dsimp [j]; omega
+  intro ht
+  have hlt := base_lt_prime_divisor_of_power_block (s := 3) (k := j) hp
+    (by omega) (by decide) hj (by omega) hprime hq2 hd (haj ▸ ht)
+  omega
+
+private theorem unique_small_prime {p : ℕ} (hp : p.Prime) (hlim : p ≤ 1000000)
+    (hd : 196608 ∣ p+1) : p = 786431 := by
+  obtain ⟨i,hi⟩ := hd
+  have hi1 : 1 ≤ i := by omega
+  have hi5 : i ≤ 5 := by omega
+  interval_cases i
+  · obtain rfl : p = 196607 := by omega
+    exact (Nat.not_prime_of_dvd_of_lt (m := 421) (by decide) (by decide) (by decide) hp).elim
+  · obtain rfl : p = 393215 := by omega
+    exact (Nat.not_prime_of_dvd_of_lt (m := 5) (by decide) (by decide) (by decide) hp).elim
+  · obtain rfl : p = 589823 := by omega
+    exact (Nat.not_prime_of_dvd_of_lt (m := 13) (by decide) (by decide) (by decide) hp).elim
+  · omega
+  · obtain rfl : p = 983039 := by omega
+    exact (Nat.not_prime_of_dvd_of_lt (m := 241) (by decide) (by decide) (by decide) hp).elim
+
+set_option maxHeartbeats 800000 in
+/-- In the eight-divisible branch higher valuations either force a very large
+base directly or leave a single prime base with a small factor obstruction. -/
+private theorem million_lt_base {p a : ℕ} (hp : p.Prime) (hp8 : p % 8 = 7)
+    (ha : 3 ≤ a) (h8 : 8 ∣ a) (h3 : p % 3 = 2) (ht : IsTerm (p ^ a)) : 1000000 < p := by
+  by_contra hlim
+  by_cases h16 : 16 ∣ a
+  · by_cases h32 : 32 ∣ a
+    · have hd := stronger_base_add_one_dvd hp hp8 ha (s := 5) (by decide) h32 ht
+      norm_num at hd
+      have hb := (show Nat.Coprime 3 524288 by decide).mul_dvd_of_dvd_of_dvd
+        (show 3 ∣ p+1 by omega) hd
+      change 1572864 ∣ p+1 at hb
+      omega
+    · have hd := stronger_base_add_one_dvd hp hp8 ha (s := 4) (by decide) h16 ht
+      norm_num at hd
+      have hb := (show Nat.Coprime 3 65536 by decide).mul_dvd_of_dvd_of_dvd
+        (show 3 ∣ p+1 by omega) hd
+      change 196608 ∣ p+1 at hb
+      have base := unique_small_prime hp (by omega : p ≤ 1000000) hb
+      let j := a / 16
+      have hj : Odd j := Nat.odd_iff.mpr (by dsimp [j]; omega)
+      have haj : a = 2^4 * j := by dsimp [j]; omega
+      have hlt := base_lt_prime_divisor_of_power_block (s := 4) (k := j) hp hp8
+        (by decide) hj (by omega) (show Nat.Prime 97 by decide) (by decide)
+        (show 97 ∣ p^(2^4)+1 by rw [base]; decide) (haj ▸ ht)
+      omega
+  · have hd := stronger_base_add_one_dvd hp hp8 ha (s := 3) (by decide) h8 ht
+    norm_num at hd
+    exact no_small_valuation_three hp (by omega) (by omega) (by omega) ht
+
 /-- Exponents of valuation two and their necessary base and factor residues. -/
 def H1 : Prop := ∀ p a : ℕ, p.Prime → p % 3072 = 3071 → 3 ≤ a → a % 8 = 4 →
     (∃ q : ℕ, q.Prime ∧ p < q ∧ q ∣ (p ^ a + 1) / 2 ∧ q % 3 = 1) → ¬ IsTerm (p ^ a)
 
 /-- Exponents divisible by eight require the stronger base congruence. -/
-def H2 : Prop := ∀ p a : ℕ, p.Prime → p % 24576 = 24575 → 3 ≤ a → 8 ∣ a →
+def H2 : Prop := ∀ p a : ℕ, p.Prime → p % 24576 = 24575 → 1000000 < p → 3 ≤ a → 8 ∣ a →
     (∃ q : ℕ, q.Prime ∧ p < q ∧ q ∣ (p ^ a + 1) / 2 ∧ q % 3 = 1) → ¬ IsTerm (p ^ a)
 
 theorem main : H1 → H2 → OMA.R_oeis_a376338_R1_H2_R4_H1_R1.H2 := by
@@ -446,7 +606,7 @@ theorem main : H1 → H2 → OMA.R_oeis_a376338_R1_H2_R4_H1_R1.H2 := by
   · by_cases h8 : 8 ∣ a
     · have h := stronger_base_add_one_dvd hp hp8 ha (s := 3) (by decide) h8 ht
       norm_num at h
-      exact h2 p a hp (by omega) ha h8 hw ht
+      exact h2 p a hp (by omega) (million_lt_base hp hp8 ha h8 h3 ht) ha h8 hw ht
     · have h := stronger_base_add_one_dvd hp hp8 ha (s := 2) (by decide) h4 ht
       norm_num at h
       exact h1 p a hp (by omega) ha (by omega) hw ht
