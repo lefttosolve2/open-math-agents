@@ -8,7 +8,6 @@ namespace OMA.P_arxiv_2007_08869
 open MvPolynomial
 open OMA.S_arxiv_2007_08869
 
-/-- Exponent vectors of the edge monomials of the induced subgraph on U. -/
 def edgeExps {V : Type*} (G : SimpleGraph V) (U : Set V) : Set (V →₀ ℕ) :=
   {a | ∃ i j, (G.Adj i j ∧ i ∈ U ∧ j ∈ U) ∧ a = Finsupp.single i 1 + Finsupp.single j 1}
 
@@ -40,34 +39,22 @@ lemma comb {V : Type*} (G : SimpleGraph V) (x : V) (m : V →₀ ℕ) :
   · rintro ⟨a, ⟨i, j, ⟨hij, -, -⟩, rfl⟩, hle⟩
     rw [Finsupp.le_def] at hle
     have hne : i ≠ j := hij.ne
+    have key : ∀ y, (y = i ∨ y = j) → y ≠ x → Finsupp.single y 1 ≤ m := fun y hy hyx => by
+      rw [Finsupp.single_le_iff]
+      have := hle y
+      rcases hy with rfl | rfl <;>
+        simp [Finsupp.single_apply, hne, Ne.symm hne, Ne.symm hyx] at this <;> omega
     by_cases hix : i = x
     · subst hix
-      refine ⟨Finsupp.single j 1, Or.inr ⟨j, hij, rfl⟩, ?_⟩
-      rw [Finsupp.single_le_iff]
-      have := hle j
-      simp [Finsupp.single_apply, hne, Ne.symm hne] at this
-      omega
+      exact ⟨_, Or.inr ⟨j, hij, rfl⟩, key j (Or.inr rfl) hne.symm⟩
     by_cases hjx : j = x
     · subst hjx
-      refine ⟨Finsupp.single i 1, Or.inr ⟨i, hij.symm, rfl⟩, ?_⟩
-      rw [Finsupp.single_le_iff]
-      have := hle i
-      simp [Finsupp.single_apply, hne, Ne.symm hne] at this
-      omega
+      exact ⟨_, Or.inr ⟨i, hij.symm, rfl⟩, key i (Or.inl rfl) hne⟩
     by_cases hin : G.Adj x i
-    · refine ⟨Finsupp.single i 1, Or.inr ⟨i, hin, rfl⟩, ?_⟩
-      rw [Finsupp.single_le_iff]
-      have := hle i
-      simp [Finsupp.single_apply, hne, Ne.symm hne, Ne.symm hix] at this
-      omega
+    · exact ⟨_, Or.inr ⟨i, hin, rfl⟩, key i (Or.inl rfl) hix⟩
     by_cases hjn : G.Adj x j
-    · refine ⟨Finsupp.single j 1, Or.inr ⟨j, hjn, rfl⟩, ?_⟩
-      rw [Finsupp.single_le_iff]
-      have := hle j
-      simp [Finsupp.single_apply, hne, Ne.symm hne, Ne.symm hjx] at this
-      omega
-    refine ⟨Finsupp.single i 1 + Finsupp.single j 1,
-      Or.inl ⟨i, j, ⟨hij, ?_, ?_⟩, rfl⟩, ?_⟩
+    · exact ⟨_, Or.inr ⟨j, hjn, rfl⟩, key j (Or.inr rfl) hjx⟩
+    refine ⟨_, Or.inl ⟨i, j, ⟨hij, ?_, ?_⟩, rfl⟩, ?_⟩
     · simp [hix, hin]
     · simp [hjx, hjn]
     · rw [Finsupp.le_def]
@@ -81,8 +68,7 @@ lemma comb {V : Type*} (G : SimpleGraph V) (x : V) (m : V →₀ ℕ) :
   · rintro ⟨a, ha | ⟨y, hy, rfl⟩, hle⟩
     · obtain ⟨i, j, ⟨hij, -, -⟩, rfl⟩ := ha
       exact ⟨_, ⟨i, j, ⟨hij, trivial, trivial⟩, rfl⟩, le_trans hle le_self_add⟩
-    · exact ⟨Finsupp.single y 1 + Finsupp.single x 1,
-        ⟨y, x, ⟨hy.symm, trivial, trivial⟩, rfl⟩, add_le_add_left hle _⟩
+    · exact ⟨_, ⟨y, x, ⟨hy.symm, trivial, trivial⟩, rfl⟩, add_le_add_left hle _⟩
 
 theorem solution_main : type_of% @OMA.S_arxiv_2007_08869.main := by
   intro V K _ G x b
