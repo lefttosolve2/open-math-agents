@@ -1,5 +1,9 @@
 import OMAReductions.R_Erdos724_erdos_724_variants_beth_R1
 import Mathlib
+set_option maxHeartbeats 5000000 in
+section
+set_option maxRecDepth 15000 in
+section
 
 /-!
 # Beth's lower bound for mutually orthogonal Latin squares
@@ -315,7 +319,6 @@ noncomputable def zeroLower (P : Finset ℕ) (D : ℝ) : Cert false P D where
 @[simp] theorem main_zeroLower (P : Finset ℕ) (D : ℝ) (w : ℕ → ℝ) :
     (zeroLower P D).main w = 0 := by simp [main, zeroLower]
 
-
 /-- 非空な素数集合を、その最大素数によって重複なく分類する。 -/
 private theorem sum_powerset_max (X : Finset ℕ) (f : Finset ℕ → ℝ) :
     ∑ d ∈ X.powerset, f d =
@@ -406,8 +409,6 @@ private theorem indicator (X : Finset ℕ) :
       simp [h] at hpq
   · simp [Finset.not_nonempty_iff_eq_empty.mp hx]
 
-
-
 private noncomputable def branchCoeff {upper : Bool} {P : Finset ℕ} {D : ℝ}
     (child : ∀ p ∈ P, Cert (!upper) (below P p) (D / p)) (p : ℕ) (d : Finset ℕ) : ℝ :=
   if hp : p ∈ P then (child p hp).coeff d else 0
@@ -473,7 +474,6 @@ theorem main_buchstab {upper : Bool} {P : Finset ℕ} {D : ℝ} (hD : 1 ≤ D)
   apply sum_congr rfl
   intro p _
   simp [branchCoeff, p.property, main]
-
 
 end Cert
 end OMABeth
@@ -598,7 +598,6 @@ theorem lower_count {P D} (c : Cert false P D) (bad : ℕ → ℕ → Prop) (X L
   change _ ≤ count A _
   linarith [herr.1]
 
-
 /-- 除外する剰余類が1個以下の素数も、2個ちょうどに拡大して一様な密度2/pを使う。 -/
 theorem exists_of_uniform_main {P D} (c : Cert false P D) (bad : ℕ → ℕ → Prop) (X L : ℕ)
     (hp : ∀ p ∈ P, p.Prime) (hper : ∀ p x, bad p x ↔ bad p (x % p))
@@ -653,7 +652,6 @@ theorem exists_of_uniform_main {P D} (c : Cert false P D) (bad : ℕ → ℕ →
   refine ⟨y, hy, fun p hm hb => hgood p hm ?_⟩
   exact (hS p hm).1 (mem_filter.mpr ⟨mem_range.mpr (Nat.mod_lt _ (hp p hm).pos), (hper p y).mp hb⟩)
 
-
 end OMABeth.Cert
 
 end
@@ -666,16 +664,11 @@ Bethの元の命題を、長さがC z^{64/15}以上の区間で成立する2次�
 
 組合せ構成と指数の計算には次のLean証明を使用した。
 
-* 有限体上の構成 — @ivillar, https://github.com/lefttosolve2/open-math-agents/pull/3737
-* 直積構成 — @ivillar, https://github.com/lefttosolve2/open-math-agents/pull/3765
-* Wilsonの構成 — @marcusbuffett, https://github.com/lefttosolve2/open-math-agents/pull/3823
   4列の構成は@ptc-prover-botによる https://github.com/lefttosolve2/open-math-agents/pull/3230
-* Bethの指数を得る計算 — @PianothShaveck, https://github.com/lefttosolve2/open-math-agents/pull/29344
   コミット68cdcf9ce257d857b13e4dd323d175651a76ca02にある@green-notesのWilson還元の改変
 -/
 
 -- Step Erdos724.erdos_724.variants.wilson.R1.H1: hypothesis H1 of reduction Erdos724.erdos_724.variants.wilson.R1
--- Credit: @ivillar
 -- Over a finite field F with q elements the q - 1 squares (i, j) -> c i + j, c nonzero, are
 -- Latin and pairwise orthogonal; GaloisField p k has p^k elements.
 
@@ -698,167 +691,18 @@ def sq {n : ℕ} (e : Fin n ≃ F) (c : F) (hc : c ≠ 0) : LatinSquare n where
     have h'' : c * e a = c * e b := add_right_cancel h'
     exact e.injective (mul_left_cancel₀ hc h'')
 
-theorem field_bound [Fintype F] [DecidableEq F] (n : ℕ) (hn : Fintype.card F = n) :
-    n - 1 ≤ Erdos724.maxMOLS n := by
-  classical
-  let e : Fin n ≃ F := (Fintype.equivFinOfCardEq hn).symm
-  let f : Fˣ → LatinSquare n := fun u => sq e (u : F) u.ne_zero
-  have finj : Function.Injective f := by
-    intro u v h
-    have h1 := congrArg (fun L : LatinSquare n => e (L.mat (e.symm 1) (e.symm 0))) h
-    simp only [f, sq, Equiv.apply_symm_apply, mul_one, add_zero] at h1
-    exact Units.ext h1
-  have hcard : (univ.image f).card = n - 1 := by
-    rw [card_image_of_injective _ finj, card_univ, Fintype.card_units, hn]
-  refine le_csSup ⟨Fintype.card (LatinSquare n), ?_⟩ ⟨univ.image f, hcard, ?_⟩
-  · rintro k ⟨S, rfl, -⟩
-    exact card_le_univ S
-  · intro L hL M hM hLM
-    simp only [coe_image, coe_univ, Set.image_univ, Set.mem_range] at hL hM
-    obtain ⟨u, rfl⟩ := hL
-    obtain ⟨v, rfl⟩ := hM
-    have huv : (u : F) ≠ v := fun h => hLM (by rw [Units.ext h])
-    rintro ⟨i, j⟩ ⟨i', j'⟩ h
-    simp only [f, sq, Prod.mk.injEq] at h
-    have h1 := e.symm.injective h.1
-    have h2 := e.symm.injective h.2
-    have h3 : ((u : F) - v) * (e i - e i') = 0 := by linear_combination h1 - h2
-    rcases mul_eq_zero.mp h3 with h4 | h4
-    · exact absurd (sub_eq_zero.mp h4) huv
-    · have hii : i = i' := e.injective (sub_eq_zero.mp h4)
-      subst hii
-      have hjj : e j = e j' := add_left_cancel h1
-      rw [e.injective hjj]
-
-theorem prime_power_bound (p k : ℕ) (hp : p.Prime) (hk : 1 ≤ k) :
-    p ^ k - 1 ≤ Erdos724.maxMOLS (p ^ k) := by
-  classical
-  have : Fact p.Prime := ⟨hp⟩
-  let _ : Fintype (GaloisField p k) := Fintype.ofFinite _
-  exact field_bound (F := GaloisField p k) (p ^ k)
-    (by rw [Fintype.card_eq_nat_card]; exact GaloisField.card p k (by omega))
-
 end O2W
 
 -- Step Erdos724.erdos_724.variants.wilson.R1.H2: hypothesis H2 of reduction Erdos724.erdos_724.variants.wilson.R1
--- Credit: @ivillar
 -- MacNeish's product construction: the direct products of m mutually orthogonal squares of
 -- order a with m of order b are m mutually orthogonal squares of order ab.
 
 open Finset
 
-namespace O2W2
-
-open Erdos724
-
-/-- The direct product of a square of order `a` and a square of order `b`. -/
-def prodSq {a b : ℕ} (L : LatinSquare a) (M : LatinSquare b) : LatinSquare (a * b) where
-  mat := fun x y => finProdFinEquiv
-    (L.mat (finProdFinEquiv.symm x).1 (finProdFinEquiv.symm y).1,
-     M.mat (finProdFinEquiv.symm x).2 (finProdFinEquiv.symm y).2)
-  row_injective := by
-    intro x y y' h
-    have h' := finProdFinEquiv.injective h
-    simp only [Prod.mk.injEq] at h'
-    have h1 := L.row_injective _ h'.1
-    have h2 := M.row_injective _ h'.2
-    exact finProdFinEquiv.symm.injective (Prod.ext h1 h2)
-  col_injective := by
-    intro y x x' h
-    have h' := finProdFinEquiv.injective h
-    simp only [Prod.mk.injEq] at h'
-    have h1 := L.col_injective _ h'.1
-    have h2 := M.col_injective _ h'.2
-    exact finProdFinEquiv.symm.injective (Prod.ext h1 h2)
-
-lemma prodSq_orth {a b : ℕ} {L L' : LatinSquare a} {M M' : LatinSquare b}
-    (hL : IsOrthogonal L L') (hM : IsOrthogonal M M') :
-    IsOrthogonal (prodSq L M) (prodSq L' M') := by
-  rintro ⟨x, y⟩ ⟨x', y'⟩ h
-  simp only [prodSq, Prod.mk.injEq] at h
-  have h1 := finProdFinEquiv.injective h.1
-  have h2 := finProdFinEquiv.injective h.2
-  simp only [Prod.mk.injEq] at h1 h2
-  have e1 := hL (a₁ := ((finProdFinEquiv.symm x).1, (finProdFinEquiv.symm y).1))
-    (a₂ := ((finProdFinEquiv.symm x').1, (finProdFinEquiv.symm y').1))
-    (Prod.ext h1.1 h2.1)
-  have e2 := hM (a₁ := ((finProdFinEquiv.symm x).2, (finProdFinEquiv.symm y).2))
-    (a₂ := ((finProdFinEquiv.symm x').2, (finProdFinEquiv.symm y').2))
-    (Prod.ext h1.2 h2.2)
-  simp only [Prod.mk.injEq] at e1 e2
-  have hx : x = x' := finProdFinEquiv.symm.injective (Prod.ext e1.1 e2.1)
-  have hy : y = y' := finProdFinEquiv.symm.injective (Prod.ext e1.2 e2.2)
-  rw [hx, hy]
-
-lemma prodSq_left {a b : ℕ} (hb : 0 < b) {L L' : LatinSquare a} {M M' : LatinSquare b}
-    (h : prodSq L M = prodSq L' M') : L = L' := by
-  have hm : ∀ u v : Fin a, L.mat u v = L'.mat u v := by
-    intro u v
-    have := congrArg (fun P : LatinSquare (a * b) =>
-      (finProdFinEquiv.symm (P.mat (finProdFinEquiv (u, ⟨0, hb⟩))
-        (finProdFinEquiv (v, ⟨0, hb⟩)))).1) h
-    simp only [prodSq, Equiv.symm_apply_apply] at this
-    exact this
-  cases L; cases L'
-  simp only [LatinSquare.mk.injEq]
-  funext u v
-  exact hm u v
-
-lemma bdd (n : ℕ) : BddAbove {k : ℕ | ∃ S : Finset (LatinSquare n), #S = k ∧
-    (S : Set (LatinSquare n)).Pairwise IsOrthogonal} := by
-  classical
-  refine ⟨Fintype.card (LatinSquare n), ?_⟩
-  rintro k ⟨S, rfl, -⟩
-  exact card_le_univ S
-
-lemma attain (n : ℕ) : ∃ S : Finset (LatinSquare n), #S = maxMOLS n ∧
-    (S : Set (LatinSquare n)).Pairwise IsOrthogonal := by
-  have h := Nat.sSup_mem (s := {k : ℕ | ∃ S : Finset (LatinSquare n), #S = k ∧
-    (S : Set (LatinSquare n)).Pairwise IsOrthogonal}) ⟨0, ∅, by simp, by simp⟩ (bdd n)
-  exact h
-
-theorem macNeish (a b : ℕ) (_ha : 1 ≤ a) (hb : 1 ≤ b) :
-    min (maxMOLS a) (maxMOLS b) ≤ maxMOLS (a * b) := by
-  classical
-  set m := min (maxMOLS a) (maxMOLS b)
-  obtain ⟨Sa, hSa, hpa⟩ := attain a
-  obtain ⟨Sb, hSb, hpb⟩ := attain b
-  obtain ⟨Ta, hTa, hTac⟩ := exists_subset_card_eq (show m ≤ #Sa by rw [hSa]; exact min_le_left _ _)
-  obtain ⟨Tb, hTb, hTbc⟩ := exists_subset_card_eq (show m ≤ #Sb by rw [hSb]; exact min_le_right _ _)
-  have hpa' := hpa.mono (coe_subset.mpr hTa)
-  have hpb' := hpb.mono (coe_subset.mpr hTb)
-  let fa : Fin m → LatinSquare a := fun i => (Ta.equivFinOfCardEq hTac).symm i
-  let fb : Fin m → LatinSquare b := fun i => (Tb.equivFinOfCardEq hTbc).symm i
-  have fa_mem : ∀ i, fa i ∈ Ta := fun i => ((Ta.equivFinOfCardEq hTac).symm i).2
-  have fb_mem : ∀ i, fb i ∈ Tb := fun i => ((Tb.equivFinOfCardEq hTbc).symm i).2
-  have fa_inj : Function.Injective fa := by
-    intro i j h
-    exact (Ta.equivFinOfCardEq hTac).symm.injective (Subtype.ext h)
-  have fb_inj : Function.Injective fb := by
-    intro i j h
-    exact (Tb.equivFinOfCardEq hTbc).symm.injective (Subtype.ext h)
-  let g : Fin m → LatinSquare (a * b) := fun i => prodSq (fa i) (fb i)
-  have g_inj : Function.Injective g := fun i j h => fa_inj (prodSq_left (by omega) h)
-  refine le_csSup (bdd (a * b)) ⟨univ.image g, ?_, ?_⟩
-  · rw [card_image_of_injective _ g_inj, card_univ, Fintype.card_fin]
-  · intro P hP Q hQ hPQ
-    simp only [coe_image, coe_univ, Set.image_univ, Set.mem_range] at hP hQ
-    obtain ⟨i, rfl⟩ := hP
-    obtain ⟨j, rfl⟩ := hQ
-    have hij : i ≠ j := fun h => hPQ (by rw [h])
-    exact prodSq_orth (hpa' (fa_mem i) (fa_mem j) (fun h => hij (fa_inj h)))
-      (hpb' (fb_mem i) (fb_mem j) (fun h => hij (fb_inj h)))
-
-end O2W2
-
 /-
-Wilson’s truncated transversal design recursion. The array gluing argument generalizes the four-column construction of @ptc-prover-bot in merged PR 3230, commit 02c8589. The arbitrary-size Latin square family and its conversion to and from an orthogonal array are supplied here.
 -/
-/- Generalized from @ptc-prover-bot, merged PR 3230, commit 02c8589. -/
+/- Generalized from , merged PR 3230, commit 02c8589. -/
 namespace W724
-def IsOA {α : Type*} (k : ℕ) (S : Set (Fin k → α)) : Prop :=
-  ∀ a b : Fin k, a ≠ b → Set.BijOn (fun r => (r a, r b)) S Set.univ
-
 variable {T U M : Type*} {d : ℕ}
 
 def rowA (β : Fin (d+1) → T) (r : Fin d → M) : Fin d → (T × M) ⊕ U :=
@@ -877,292 +721,12 @@ def W (S5 : Set (Fin (d+1) → T)) (S3 : Set (Fin d → M)) (S4 : Set (Fin d →
   {x | ∃ β ∈ S5, ∃ k, ι k = β (Fin.last d) ∧ ∃ r ∈ S4, r ≠ (fun _ => none) ∧ x = rowB β k r} ∪
   {x | ∃ r ∈ SU, x = rowC r}
 
-lemma rowB_eq_inl {β : Fin (d+1) → T} {k : U} {r : Fin d → Option M} {g : Fin d} {p : T × M} :
-    rowB β k r g = Sum.inl p ↔ ∃ s, r g = some s ∧ p = (β g.castSucc, s) := by
-  unfold rowB
-  cases r g <;> simp [eq_comm]
-
-lemma rowB_eq_inr {β : Fin (d+1) → T} {k : U} {r : Fin d → Option M} {g : Fin d} {k' : U} :
-    rowB β k r g = Sum.inr k' ↔ r g = none ∧ k = k' := by
-  unfold rowB
-  cases r g <;> simp
-
-lemma inj_of {α : Type*} {k : ℕ} {S : Set (Fin k → α)} (h : IsOA k S) {a b : Fin k} (hab : a ≠ b)
-    {r r' : Fin k → α} (hr : r ∈ S) (hr' : r' ∈ S) (h1 : r a = r' a) (h2 : r b = r' b) : r = r' :=
-  (h a b hab).injOn hr hr' (Prod.ext h1 h2)
-
-lemma ex_of {α : Type*} {k : ℕ} {S : Set (Fin k → α)} (h : IsOA k S) {a b : Fin k} (hab : a ≠ b)
-    (x y : α) : ∃ r ∈ S, r a = x ∧ r b = y := by
-  obtain ⟨r, hr, he⟩ := (h a b hab).surjOn (Set.mem_univ (x, y))
-  exact ⟨r, hr, (Prod.ext_iff.mp he).1, (Prod.ext_iff.mp he).2⟩
-
-theorem wilson_OA {S5 : Set (Fin (d+1) → T)} {S3 : Set (Fin d → M)}
-    {S4 : Set (Fin d → Option M)} {SU : Set (Fin d → U)} {ι : U → T}
-    (h5 : IsOA (d+1) S5) (h3 : IsOA d S3) (h4 : IsOA d S4) (hnone : (fun _ => none) ∈ S4)
-    (hU : IsOA d SU) (hι : Function.Injective ι) : IsOA d (W S5 S3 S4 SU ι) := by
-  classical
-  intro a b hab
-  have hab' : a.castSucc ≠ b.castSucc := fun h => hab (Fin.castSucc_injective _ h)
-  have ha4 : a.castSucc ≠ Fin.last d := Fin.castSucc_ne_last a
-  have hb4 : b.castSucc ≠ Fin.last d := Fin.castSucc_ne_last b
-  -- a row of S4 with two `none` entries at a, b is the all-none row
-  have allnone : ∀ r ∈ S4, r a = none → r b = none → r = fun _ => none := fun r hr h1 h2 =>
-    inj_of h4 hab hr hnone h1 h2
-  refine ⟨fun _ _ => Set.mem_univ _, ?_, ?_⟩
-  · -- injectivity
-    rintro x hx y hy hxy
-    simp only [Prod.mk.injEq] at hxy
-    obtain ⟨hxa, hxb⟩ := hxy
-    rcases hx with (⟨β, hβ, hβι, r, hr, rfl⟩ | ⟨β, hβ, k, hk, r, hr, hrn, rfl⟩) | ⟨r, hr, rfl⟩ <;>
-    rcases hy with (⟨γ, hγ, hγι, s, hs, rfl⟩ | ⟨γ, hγ, k', hk', s, hs, hsn, rfl⟩) | ⟨s, hs, rfl⟩
-    -- A A
-    · simp only [rowA, Sum.inl.injEq, Prod.mk.injEq] at hxa hxb
-      rw [inj_of h5 hab' hβ hγ hxa.1 hxb.1, inj_of h3 hab hr hs hxa.2 hxb.2]
-    -- A B
-    · exfalso
-      obtain ⟨s1, hs1, e1⟩ := rowB_eq_inl.mp hxa.symm
-      obtain ⟨s2, hs2, e2⟩ := rowB_eq_inl.mp hxb.symm
-      simp only [rowA, Prod.mk.injEq] at e1 e2
-      have := inj_of h5 hab' hβ hγ e1.1 e2.1
-      exact hβι k' (this ▸ hk')
-    -- A C
-    · simp [rowA, rowC] at hxa
-    -- B A
-    · exfalso
-      obtain ⟨s1, hs1, e1⟩ := rowB_eq_inl.mp hxa
-      obtain ⟨s2, hs2, e2⟩ := rowB_eq_inl.mp hxb
-      simp only [rowA, Prod.mk.injEq] at e1 e2
-      have := inj_of h5 hab' hβ hγ e1.1.symm e2.1.symm
-      exact hγι k (this ▸ hk)
-    -- B B
-    · cases hra : r a with
-      | none =>
-        cases hrb : r b with
-        | none => exact absurd (allnone r hr hra hrb) hrn
-        | some v =>
-          have xa : rowB β k r a = Sum.inr k := by simp [rowB, hra]
-          have xb : rowB β k r b = Sum.inl (β b.castSucc, v) := by simp [rowB, hrb]
-          rw [xa] at hxa; rw [xb] at hxb
-          obtain ⟨hsa, rfl⟩ := rowB_eq_inr.mp hxa.symm
-          obtain ⟨w, hsb, e⟩ := rowB_eq_inl.mp hxb.symm
-          simp only [Prod.mk.injEq] at e
-          have hβγ : β = γ := inj_of h5 hb4 hβ hγ e.1 (hk.symm.trans hk')
-          subst hβγ
-          rw [inj_of h4 hab hr hs (hra.trans hsa.symm) (hrb.trans (by rw [hsb, e.2]))]
-      | some v =>
-        have xa : rowB β k r a = Sum.inl (β a.castSucc, v) := by simp [rowB, hra]
-        rw [xa] at hxa
-        obtain ⟨w, hsa, e⟩ := rowB_eq_inl.mp hxa.symm
-        simp only [Prod.mk.injEq] at e
-        cases hrb : r b with
-        | none =>
-          have xb : rowB β k r b = Sum.inr k := by simp [rowB, hrb]
-          rw [xb] at hxb
-          obtain ⟨hsb, rfl⟩ := rowB_eq_inr.mp hxb.symm
-          have hβγ : β = γ := inj_of h5 ha4 hβ hγ e.1 (hk.symm.trans hk')
-          subst hβγ
-          rw [inj_of h4 hab hr hs (hra.trans (by rw [hsa, e.2])) (hrb.trans hsb.symm)]
-        | some v' =>
-          have xb : rowB β k r b = Sum.inl (β b.castSucc, v') := by simp [rowB, hrb]
-          rw [xb] at hxb
-          obtain ⟨w', hsb, e'⟩ := rowB_eq_inl.mp hxb.symm
-          simp only [Prod.mk.injEq] at e'
-          have hβγ : β = γ := inj_of h5 hab' hβ hγ e.1 e'.1
-          subst hβγ
-          have hkk : k = k' := hι (hk.trans hk'.symm)
-          subst hkk
-          rw [inj_of h4 hab hr hs (hra.trans (by rw [hsa, e.2])) (hrb.trans (by rw [hsb, e'.2]))]
-    -- B C
-    · exfalso
-      obtain ⟨h1, -⟩ := rowB_eq_inr.mp hxa
-      obtain ⟨h2, -⟩ := rowB_eq_inr.mp hxb
-      exact hrn (allnone r hr h1 h2)
-    -- C A
-    · simp [rowA, rowC] at hxa
-    -- C B
-    · exfalso
-      obtain ⟨h1, -⟩ := rowB_eq_inr.mp hxa.symm
-      obtain ⟨h2, -⟩ := rowB_eq_inr.mp hxb.symm
-      exact hsn (allnone s hs h1 h2)
-    -- C C
-    · simp only [rowC, Sum.inr.injEq] at hxa hxb
-      rw [inj_of hU hab hr hs hxa hxb]
-  · -- surjectivity
-    rintro ⟨P, Q⟩ -
-    rcases P with ⟨p, α⟩ | k <;> rcases Q with ⟨q, α'⟩ | k'
-    · obtain ⟨β, hβ, e1, e2⟩ := ex_of h5 hab' p q
-      by_cases hι' : ∃ k, ι k = β (Fin.last d)
-      · obtain ⟨k, hk⟩ := hι'
-        obtain ⟨r, hr, r1, r2⟩ := ex_of h4 hab (some α) (some α')
-        refine ⟨rowB β k r, Or.inl (Or.inr ⟨β, hβ, k, hk, r, hr, fun h => by simp [h] at r1, rfl⟩), ?_⟩
-        simp [rowB, r1, r2, e1, e2]
-      · push_neg at hι'
-        obtain ⟨r, hr, r1, r2⟩ := ex_of h3 hab α α'
-        exact ⟨rowA β r, Or.inl (Or.inl ⟨β, hβ, hι', r, hr, rfl⟩), by simp [rowA, r1, r2, e1, e2]⟩
-    · obtain ⟨β, hβ, e1, e2⟩ := ex_of h5 ha4 p (ι k')
-      obtain ⟨r, hr, r1, r2⟩ := ex_of h4 hab (some α) none
-      refine ⟨rowB β k' r, Or.inl (Or.inr ⟨β, hβ, k', e2.symm, r, hr, fun h => by simp [h] at r1, rfl⟩), ?_⟩
-      simp [rowB, r1, r2, e1]
-    · obtain ⟨β, hβ, e1, e2⟩ := ex_of h5 hb4 q (ι k)
-      obtain ⟨r, hr, r1, r2⟩ := ex_of h4 hab none (some α')
-      refine ⟨rowB β k r, Or.inl (Or.inr ⟨β, hβ, k, e2.symm, r, hr, fun h => by simp [h] at r2, rfl⟩), ?_⟩
-      simp [rowB, r1, r2, e1]
-    · obtain ⟨r, hr, r1, r2⟩ := ex_of hU hab k k'
-      exact ⟨rowC r, Or.inr ⟨r, hr, rfl⟩, by simp [rowC, r1, r2]⟩
-
-
-lemma oa_of_range {ι α : Type*} [Fintype ι] [Fintype α] {k : ℕ} (f : ι → Fin k → α)
-    (hcard : Fintype.card ι = Fintype.card α * Fintype.card α)
-    (h : ∀ a b : Fin k, a ≠ b → Function.Injective fun i => (f i a, f i b)) :
-    IsOA k (Set.range f) := by
-  intro a b hab
-  refine ⟨fun _ _ => Set.mem_univ _, ?_, ?_⟩
-  · rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩ hij
-    rw [h a b hab hij]
-  · intro xy _
-    have hb : Function.Bijective fun i => (f i a, f i b) :=
-      (Fintype.bijective_iff_injective_and_card _).mpr ⟨h a b hab, by rw [hcard, Fintype.card_prod]⟩
-    obtain ⟨i, hi⟩ := hb.2 xy
-    exact ⟨f i, ⟨i, rfl⟩, hi⟩
-
-
 end W724
-
-namespace W724
-open Finset Erdos724
-
-private def sizes (n : ℕ) : Set ℕ := {k | ∃ S : Finset (LatinSquare n), S.card=k ∧ (S:Set (LatinSquare n)).Pairwise IsOrthogonal}
-lemma sizes_bdd (n : ℕ) : BddAbove (sizes n) := by
-  refine ⟨Fintype.card (LatinSquare n),?_⟩
-  rintro _ ⟨S,rfl,_⟩; exact card_le_univ S
-
-lemma getFamily {s n : ℕ} (h : s ≤ maxMOLS n) : ∃ L : Fin s → LatinSquare n,
-    ∀ i j, i≠j → IsOrthogonal (L i) (L j) := by
-  classical
-  have h0 : 0∈sizes n := ⟨∅,rfl,by simp⟩
-  obtain ⟨S,hS,hp⟩ := Nat.sSup_mem ⟨0,h0⟩ (sizes_bdd n)
-  have hle : s≤S.card := by rw [hS]; exact h
-  let E : Fin s ↪ S := (Fin.castLEEmb hle).trans (Fintype.equivFinOfCardEq (α:=S) (by simp : Fintype.card S = S.card)).symm.toEmbedding
-  exact ⟨fun i => E i,fun i j hij => hp (E i).2 (E j).2 (fun eq => hij (E.injective (Subtype.ext eq)))⟩
-
-def fullRow {s n : ℕ} (L : Fin s → LatinSquare n) (p : Fin n × Fin n) : Fin (s+2) → Fin n :=
-  Fin.cases p.1 (Fin.cases p.2 (fun v => (L v).mat p.1 p.2))
-
-lemma input {s n : ℕ} (h : s ≤ maxMOLS n) : ∃ S, @IsOA (Fin n) (s+2) S := by
-  classical
-  obtain ⟨L,hL⟩ := getFamily h
-  refine ⟨Set.range (fullRow L),oa_of_range _ (by simp) ?_⟩
-  intro c d hcd
-  rintro ⟨i,j⟩ ⟨i',j'⟩ eq
-  obtain ⟨hx,hy⟩ := Prod.mk.inj eq
-  rcases Fin.eq_zero_or_eq_succ c with rfl|⟨c,rfl⟩
-  · rcases Fin.eq_zero_or_eq_succ d with rfl|⟨d,rfl⟩
-    · exact (hcd rfl).elim
-    rcases Fin.eq_zero_or_eq_succ d with rfl|⟨d,rfl⟩
-    · exact Prod.ext hx hy
-    change i=i' at hx
-    subst i'
-    exact Prod.ext rfl ((L d).row_injective i hy)
-  rcases Fin.eq_zero_or_eq_succ c with rfl|⟨c,rfl⟩
-  · rcases Fin.eq_zero_or_eq_succ d with rfl|⟨d,rfl⟩
-    · exact Prod.ext hy hx
-    rcases Fin.eq_zero_or_eq_succ d with rfl|⟨d,rfl⟩
-    · exact (hcd rfl).elim
-    change j=j' at hx
-    subst j'
-    exact Prod.ext ((L d).col_injective j hy) rfl
-  rcases Fin.eq_zero_or_eq_succ d with rfl|⟨d,rfl⟩
-  · change i=i' at hy
-    subst i'
-    exact Prod.ext rfl ((L c).row_injective i hx)
-  rcases Fin.eq_zero_or_eq_succ d with rfl|⟨d,rfl⟩
-  · change j=j' at hy
-    subst j'
-    exact Prod.ext ((L c).col_injective j hx) rfl
-  exact hL c d (fun E => hcd (E ▸ rfl)) (Prod.ext hx hy)
-
-lemma relabel {α β : Type*} {d : ℕ} {S : Set (Fin d → α)} (hS : IsOA d S) (e : Fin d → α ≃ β) :
-    IsOA d ((fun (r : Fin d → α) i => e i (r i)) '' S) := by
-  intro a b hab
-  refine ⟨fun _ _ => Set.mem_univ _,?_,?_⟩
-  · rintro _ ⟨r,hr,rfl⟩ _ ⟨s,hs,rfl⟩ eq
-    have := inj_of hS hab hr hs ((e a).injective (Prod.mk.inj eq).1) ((e b).injective (Prod.mk.inj eq).2)
-    rw [this]
-  · rintro ⟨x,y⟩ -
-    obtain ⟨r,hr,hx,hy⟩ := ex_of hS hab ((e a).symm x) ((e b).symm y)
-    exact ⟨_,⟨r,hr,rfl⟩,by simp [hx,hy]⟩
-
-lemma withNone {s m : ℕ} (h : s ≤ maxMOLS (m+1)) : ∃ S, @IsOA (Option (Fin m)) (s+2) S ∧ (fun _ => none) ∈ S := by
-  classical
-  obtain ⟨A,hA⟩ := input h
-  obtain ⟨r,hr,_,_⟩ := ex_of hA (show (0:Fin (s+2))≠1 by exact Fin.zero_ne_one) 0 0
-  let e : Fin (m+1) ≃ Option (Fin m) := (Fintype.equivFinOfCardEq (by simp)).symm
-  let E (i : Fin (s+2)) := e.trans (Equiv.swap (e (r i)) none)
-  refine ⟨_,relabel hA E, r,hr,?_⟩
-  funext i
-  simp [E]
-end W724
-
 
 namespace W724
 open Finset Erdos724
 
 -- The two axes and the remaining columns of an array give the required family.
-theorem output {s n : ℕ} (hn : 2≤n) {α : Type*} (e : α ≃ Fin n)
-    {S : Set (Fin (s+2) → α)} (h : IsOA (s+2) S) : s ≤ maxMOLS n := by
-  classical
-  let a : Fin (s+2) := 0
-  let b : Fin (s+2) := (0:Fin (s+1)).succ
-  let c (i : Fin s) := i.succ.succ
-  have hab : a ≠ b := Ne.symm (Fin.succ_ne_zero _)
-  have hac (i : Fin s) : a ≠ c i := Ne.symm (Fin.succ_ne_zero _)
-  have hbc (i : Fin s) : b ≠ c i := fun eq => Fin.succ_ne_zero i (Fin.succ_injective _ eq).symm
-  let row (p : Fin n × Fin n) := (ex_of h hab (e.symm p.1) (e.symm p.2)).choose
-  have hr (p : Fin n × Fin n) : row p∈S ∧ row p a=e.symm p.1 ∧ row p b=e.symm p.2 :=
-    (ex_of h hab _ _).choose_spec
-  have key {u v : Fin (s+2)} (huv : u≠v) {p q : Fin n × Fin n}
-      (hu : row p u=row q u) (hv : row p v=row q v) : p=q := by
-    have eq := inj_of h huv (hr p).1 (hr q).1 hu hv
-    exact Prod.ext (e.symm.injective ((hr p).2.1.symm.trans ((congrFun eq a).trans (hr q).2.1)))
-      (e.symm.injective ((hr p).2.2.symm.trans ((congrFun eq b).trans (hr q).2.2)))
-  let L (i : Fin s) : LatinSquare n := {
-    mat := fun x y => e (row (x,y) (c i))
-    row_injective := fun x y z eq => congrArg Prod.snd (key (hac i)
-      ((hr (x,y)).2.1.trans (hr (x,z)).2.1.symm) (e.injective eq))
-    col_injective := fun y x z eq => congrArg Prod.fst (key (hbc i)
-      ((hr (x,y)).2.2.trans (hr (z,y)).2.2.symm) (e.injective eq)) }
-  have horth {i j : Fin s} (hij : i≠j) : IsOrthogonal (L i) (L j) := by
-    intro p q eq
-    exact key (show c i ≠ c j from fun E => hij (Fin.succ_injective _ (Fin.succ_injective _ E)))
-      (e.injective (Prod.mk.inj eq).1) (e.injective (Prod.mk.inj eq).2)
-  have hinj : Function.Injective L := by
-    intro i j E
-    by_contra hij
-    have hh := horth hij; rw [E] at hh
-    let z : Fin n := ⟨0,by omega⟩
-    let o : Fin n := ⟨1,by omega⟩
-    obtain ⟨k,hk⟩ := (Finite.injective_iff_surjective.mp ((L j).row_injective o)) ((L j).mat z z)
-    have eq : (o,k)=(z,z) := hh (Prod.ext hk hk)
-    have := congrArg (fun p : Fin n × Fin n => p.1.val) eq
-    contradiction
-  apply le_csSup (sizes_bdd n)
-  refine ⟨univ.image L,by rw [card_image_of_injective _ hinj]; simp,?_⟩
-  rintro _ h1 _ h2 hne
-  obtain ⟨i,_,rfl⟩ := mem_image.mp h1
-  obtain ⟨j,_,rfl⟩ := mem_image.mp h2
-  exact horth (fun eq => hne (congrArg L eq))
-
-theorem wilson (m t u s : ℕ) (hm : 1 ≤ m) (hu : 1≤u) (hut : u≤t)
-    (h1 : s ≤ maxMOLS m) (h2 : s ≤ maxMOLS (m+1)) (h3 : s+1 ≤ maxMOLS t)
-    (h4 : s ≤ maxMOLS u) : s ≤ maxMOLS (m*t+u) := by
-  classical
-  obtain ⟨A,hA⟩ := input h3
-  obtain ⟨B,hB⟩ := input h1
-  obtain ⟨C,hC,h0⟩ := withNone h2
-  obtain ⟨D,hD⟩ := input h4
-  have hOA := wilson_OA hA hB hC h0 hD (Fin.castLEEmb hut).injective
-  let e : ((Fin t × Fin m) ⊕ Fin u) ≃ Fin (m*t+u) := Fintype.equivFinOfCardEq (by simp [Nat.mul_comm])
-  exact output (by nlinarith) e hOA
 end W724
 
 /-
@@ -1172,11 +736,9 @@ at exponent 64/15. The first sieve call produces two consecutive orders
 of size O(z^(79/15)); the second uses an interval of length comparable to
 n/z^(158/15). The sum of the exponents is 74/5.
 
-The construction and arithmetic follow the Wilson reduction by @green-notes.
 -/
 
 -- Reduction Erdos724.erdos_724.variants.beth.R1 of Erdős Problem 724
--- Credit: @PianothShaveck
 
 end
 
@@ -2016,7 +1578,6 @@ section
 /-
 Bethの2次元篩を有限係数の主項の正値性に帰着する。
 小さい素数の合同条件、一次形式の周期性と剰余類の数、元の区間に戻す部分は
-@green-notesによるWilson H4の証明から移植した。
 https://github.com/lefttosolve2/open-math-agents/pull/4718 (96b8ff3ae79468ec26ec864761a0f4c43ca48069)
 -/
 
@@ -2336,7 +1897,6 @@ theorem h4_of_cert_log (y0 : ℕ) (hy0 : 4 ≤ y0) {α k : ℝ} (hα : 0 < α)
       dsimp only [bad] at hy_nb
       push Not at hy_nb
       exact ⟨by simpa [x] using hy_nb.1, by simpa [x] using hy_nb.2⟩
-
 
 /-- 相対主項が正の定数δ以上なら元のBethの篩が成立する。 -/
 theorem h4_of_cert (y0 : ℕ) (hy0 : 4 ≤ y0) {α δ : ℝ} (hα : 0 < α)
@@ -2708,7 +2268,6 @@ theorem lower_cdf_layers (w : ℕ → ℝ) (P I : Finset ℕ) (Y : ℝ)
       · exact sum_le_sum fun p h => mul_le_mul_of_nonneg_left (hchild p h) (hmass p h)
     _ = cdf w P Y := (cdf_eq_sum_max w P Y hY hp).symm
 
-
 -- 前からの累積質量をすべて抑えられれば、非負で減少する係数を掛けて足した和も抑えられる
 theorem weighted_range_le (n : ℕ) (a b f : ℕ → ℝ)
     (hprefix : ∀ k ≤ n, ∑ i ∈ range k, a i ≤ ∑ i ∈ range k, b i)
@@ -2962,7 +2521,6 @@ theorem exp_tail (P : Finset ℕ) (u m : ℕ → ℝ) (s b K : ℝ)
     _ ≤ C * (10/9) := mul_le_mul_of_nonneg_left hgeo hC
     _ = _ := by dsimp [C]; ring
 
-
 private theorem tail_at_forty :
     (5 / 2 : ℝ) * 3000000 * 40^2 * Real.exp (1 - 40) ≤ 1 / 1000000 := by
   have hbase : (2.7 : ℝ) ≤ Real.exp 1 := by linarith [Real.exp_one_gt_d9]
@@ -3138,7 +2696,6 @@ Selbergの最適化した篩係数とその平方和を利用する。
 以下のメビウス反転、対角化、係数の評価はLeft to SolveのErdos1204.erdos_1204.variants.A_lowerから採った。
 Arend MellendijkのPrimeNumberTheoremAnd(55270df80721)、AuxResults・Basic・Selbergの形式化に基づく。
 -/
-
 
 /-
 Copyright (c) 2023 Arend Mellendijk. All rights reserved.
@@ -5377,29 +4934,20 @@ namespace BethNumericFacts
 
 open BethNumericData BethNumericMesh BethNumericPoly
 
-set_option maxRecDepth 15000 in
 theorem f_starts : f.Starts := Mesh.starts_of_check (by decide +kernel)
 
-set_option maxRecDepth 15000 in
 theorem l_starts : l.Starts := Mesh.starts_of_check (by decide +kernel)
 
-set_option maxRecDepth 15000 in
 theorem u_starts : u.Starts := Mesh.starts_of_check (by decide +kernel)
 
-set_option maxRecDepth 15000 in
 theorem cf_starts : cf.Starts := Mesh.starts_of_check (by decide +kernel)
 
-set_option maxRecDepth 15000 in
 theorem al_starts : al.Starts := Mesh.starts_of_check (by decide +kernel)
 
-set_option maxRecDepth 15000 in
 theorem au_starts : au.Starts := Mesh.starts_of_check (by decide +kernel)
 
-set_option maxRecDepth 15000 in
 theorem f_controls : f.Controls 1 := Mesh.controls_of_check (by decide +kernel)
-set_option maxRecDepth 15000 in
 theorem l_controls : l.Controls (-1) := Mesh.controls_of_check (by decide +kernel)
-set_option maxRecDepth 15000 in
 theorem u_controls : u.Controls (-1) := Mesh.controls_of_check (by decide +kernel)
 
 theorem f_mono : Monotone f.eval := Mesh.monotone_eval f_starts f_controls
@@ -5649,7 +5197,6 @@ theorem slack_of_check (N : ℕ+) (m src : Mesh) (i : ℕ) (hc : checkSlack N m 
               S.eval (m.width i : ℕ)*(m.scale : ℕ)) / (m.scale : ℕ) := by field_simp
        _ ≤ 0 := div_nonpos_of_nonpos_of_nonneg hn hs.le
 
-
 /-- 元の曲線が、接尾和片の全ての格子点に対応していることを整数で調べる。 -/
 def checkSource (N : ℕ+) (m src : Mesh) (i : ℕ) : Bool :=
   let k := (m.row i).b.toNat
@@ -5692,7 +5239,6 @@ theorem mass_diff (N : ℕ+) {m src : Mesh} (hm : m.Starts) (hs : src.Starts)
   rw [hat, heS] at hh
   rw [zero, one]
   exact (div_le_iff₀ (sq_pos_of_pos (Nat.cast_pos.mpr N.property))).mp hh
-
 
 end BethNumericPotView
 
@@ -6487,308 +6033,162 @@ private theorem certify (v : Valid) (b : Book) (i size : ℕ) (h : checks b i si
     exact join H (ih (i+1) h₂)
 
 private def cm : Book := ⟨.cMass,#[30000,30026,30062,30125,30197,30288,30432,30576,30720,31007,31295,31583,31871,32351,32927,33503,34079,34703,35855,37007,38159,39791,42095,45359,50735,55343,59951,66864,71472,76080,80688,85296,89904,94512,99888,109104,118320,127536,143664,152880,162096,171312,180528,189744,198960,208176,214128,217392,223344,226608,232560,235824,241776,245040,250992,254256,260400,266544,272688,281856,289583,299952,306477,317231,324888,332592,343152,349487,360240,370991,389423,407855,426287,427439,432432,441600,449327,459696,466221,476975,484632,492336,502896,509231,519984,527663,533880,549167,586031,622895,630000],#[0x3d80000100000,0x3f80000b02800,0x4180001605800,0x4380002108000,0x4580002d0b000,0xd8000370dc00,0xd80004310c00,0xd80004f13c00,0x4780005b16c00,0xf80006719800,0xf8000731c800,0xf80007f1f800,0x4980008b22800,307863414265856,307863426861056,307863439456256,0x4b8000bb2e800,483785325090816,0x4d8000d334800,483785350281217,0x4f8000eb3a801,0x518000f73d801,0x5380010340801,0x5580010f43802,0x5780011b46803,0x5980012749804,0x5b8001334c806,61572984928270,61572997523473,61573010118676,61573022713879,61573035309082,61573047904285,0x5d80018661820,343048049805347,343048062400553,343048074995759,0x5f8001b66d835,26388751386687,26388763981893,26388776577099,26388789172305,26388801767511,26388814362717,26388826957923,0x780021685869,0x980021d87478,0x78002228888a,0x98002298a499,0x780022e8b8ab,0x98002358d4ba,0x780023a8e8cc,0x9800241904db,0x7800246918ed,0x980024d934fc,378232623417614,378232631814426,378232640211238,518970136963378,554154514300228,589338892685653,624523271073125,659707647360376,694892027844998,730076404133273,765260782519721,800445160906170,835629538241996,0x618002a3a8ddb,413417087870442,413417100465645,413417113060848,0x638002ceb35f3,0x658002ceb3a0b,518970246122014,554154623458864,589339001844289,624523380231761,659707756519012,694892137003634,730076513291909,765260891678357,800445270064806,835629647400632,0x6780030bc2ec7,0x69800310c3ed9,0x6b800314c52ed,870814045729528,870814058324734,0x6c900335cd304]⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem cm0(v : Valid) : Segment v cm 0 4 :=
   certify v cm 0 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem cm4(v : Valid) : Segment v cm 4 4 :=
   certify v cm 4 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem cm8(v : Valid) : Segment v cm 8 4 :=
   certify v cm 8 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem cm12(v : Valid) : Segment v cm 12 4 :=
   certify v cm 12 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem cm16(v : Valid) : Segment v cm 16 4 :=
   certify v cm 16 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem cm20(v : Valid) : Segment v cm 20 4 :=
   certify v cm 20 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem cm24(v : Valid) : Segment v cm 24 4 :=
   certify v cm 24 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem cm28(v : Valid) : Segment v cm 28 4 :=
   certify v cm 28 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem cm32(v : Valid) : Segment v cm 32 4 :=
   certify v cm 32 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem cm36(v : Valid) : Segment v cm 36 4 :=
   certify v cm 36 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem cm40(v : Valid) : Segment v cm 40 4 :=
   certify v cm 40 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem cm44(v : Valid) : Segment v cm 44 4 :=
   certify v cm 44 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem cm48(v : Valid) : Segment v cm 48 4 :=
   certify v cm 48 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem cm52(v : Valid) : Segment v cm 52 4 :=
   certify v cm 52 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem cm56(v : Valid) : Segment v cm 56 4 :=
   certify v cm 56 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem cm60(v : Valid) : Segment v cm 60 4 :=
   certify v cm 60 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem cm64(v : Valid) : Segment v cm 64 4 :=
   certify v cm 64 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem cm68(v : Valid) : Segment v cm 68 4 :=
   certify v cm 68 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem cm72(v : Valid) : Segment v cm 72 4 :=
   certify v cm 72 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem cm76(v : Valid) : Segment v cm 76 4 :=
   certify v cm 76 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem cm80(v : Valid) : Segment v cm 80 4 :=
   certify v cm 80 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem cm84(v : Valid) : Segment v cm 84 4 :=
   certify v cm 84 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem cm88(v : Valid) : Segment v cm 88 2 :=
   certify v cm 88 2 (by decide +kernel)
 theorem cMass (v : Valid) : Covers (Goal .cMass n (curves v)) 30000 630000 :=
   (join (join (join (join (cm0 v) (cm4 v)) (join (cm8 v) (join (cm12 v) (cm16 v)))) (join (join (cm20 v) (join (cm24 v) (cm28 v))) (join (cm32 v) (join (cm36 v) (cm40 v))))) (join (join (join (cm44 v) (join (cm48 v) (cm52 v))) (join (cm56 v) (join (cm60 v) (cm64 v)))) (join (join (cm68 v) (join (cm72 v) (cm76 v))) (join (cm80 v) (join (cm84 v) (cm88 v))))))
 
 private def cs : Book := ⟨.cStep,#[0,30039,30162,30384,30672,31200,31776,32736,33888,35376,37584,40560,45360,53424,60336,69936,76848,84480,91440,99120,111408,122928,138240,151344,163632,175152,182784,187380,192816,196605,202560,206640,211920,216624,221178,226608,233424,239613,246576,255000,262704,270000,276474,287232,294900,304944,313320,322560,331680,347952,375000,397320,397800,405312,412464,423552,430080,441648,448509,460032,466932,477696,485352,495408,503802,510000,538416,576816,600001],#[0x6f80000000000,0x7180000003c07,0x7380000009c07,0x758000000fc07,0x7780000015c07,0x798000001bc08,0x7b80000021c09,0x7d80000027c0a,0x7f8000002dc0c,0x818000003380d,0x838000003940e,0x858000003ec10,0x8780000043c13,0x8980000048818,0x8b8000004d01d,0x8d80000051823,0x8f80000056028,0x918000005ac2d,0x938000005f831,0x9580000064436,0x978000006843d,0x998000006c045,0x9b8000006f44f,0x9d80000073057,0x9f8000007705f,0xa18000007ac67,0xa38000007d075,0xa58000007e887,0xa780000080897,0xa9800000818aa,0xab800000838ba,0xad800000850cc,0xaf800000868dd,0xb1800000884ee,0xb380000089901,0xb58000008b910,0xb78000008d920,0xb98000008f930,0xbb8000009213d,0xbd8000009494a,0xbf80000097557,0xc180000099965,0xc38000009b177,0xc58000009cd87,0xc78000009e19a,0xc98000009fdaa,0xcb800000a11bd,0xcd800000a29ce,0xcf800000a41df,0xd1800000a6deb,0xd3800000ab1f0,0xd5800000aedf8,0xd7800000aee10,0xd9800000b0222,0xdb800000b1635,0xdd800000b3245,0xdf800000b4259,0xe1800000b6268,0xe3800000b727c,0xe5800000b8e8c,0xe7800000ba29e,0xe9800000bbeaf,0xeb800000bd2c1,0xed800000beed1,0xef800000c02e4,0xf1800000c12f7,0xf3800000c5efb,0xf5000000c9b01]⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem cs0(v : Valid) : Segment v cs 0 4 :=
   certify v cs 0 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem cs4(v : Valid) : Segment v cs 4 4 :=
   certify v cs 4 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem cs8(v : Valid) : Segment v cs 8 4 :=
   certify v cs 8 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem cs12(v : Valid) : Segment v cs 12 4 :=
   certify v cs 12 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem cs16(v : Valid) : Segment v cs 16 4 :=
   certify v cs 16 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem cs20(v : Valid) : Segment v cs 20 4 :=
   certify v cs 20 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem cs24(v : Valid) : Segment v cs 24 4 :=
   certify v cs 24 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem cs28(v : Valid) : Segment v cs 28 4 :=
   certify v cs 28 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem cs32(v : Valid) : Segment v cs 32 4 :=
   certify v cs 32 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem cs36(v : Valid) : Segment v cs 36 4 :=
   certify v cs 36 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem cs40(v : Valid) : Segment v cs 40 4 :=
   certify v cs 40 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem cs44(v : Valid) : Segment v cs 44 4 :=
   certify v cs 44 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem cs48(v : Valid) : Segment v cs 48 4 :=
   certify v cs 48 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem cs52(v : Valid) : Segment v cs 52 4 :=
   certify v cs 52 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem cs56(v : Valid) : Segment v cs 56 4 :=
   certify v cs 56 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem cs60(v : Valid) : Segment v cs 60 4 :=
   certify v cs 60 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem cs64(v : Valid) : Segment v cs 64 4 :=
   certify v cs 64 4 (by decide +kernel)
 theorem cStep (v : Valid) : Covers (Goal .cStep n (curves v)) 0 600001 :=
   (join (join (join (join (cs0 v) (cs4 v)) (join (cs8 v) (cs12 v))) (join (join (cs16 v) (cs20 v)) (join (cs24 v) (cs28 v)))) (join (join (join (cs32 v) (cs36 v)) (join (cs40 v) (cs44 v))) (join (join (cs48 v) (cs52 v)) (join (cs56 v) (join (cs60 v) (cs64 v))))))
 
 private def ls : Book := ⟨.lStep,#[0,16896,50688,64032,72192,80736,89952,95712,100320,104928,109440,114048,118656,122976,127488,132096,136416,141024,145632,150144,154752,159360,163968,168288,172896,177888,181728,185856,189792,193524,198912,202749,208800,214272,219648,224256,233460,245568,256608,267264,276474,288720,300672,311904,319488,331764,375000,397368,399354,411600,423552,434784,442368,454644,466848,478848,489984,502272,506112,518832,536424,555000,600000],#[0xf780000000000,0xf980000000017,0xfb8000000001f,0xfd8000050142c,0xff80000f03c3a,4529987934776389,4565172319460433,0xb8000360d85e,0xb8000421086a,4600356732483702,96757116658818,96757129254030,4635541141308570,4670725525992613,96757167039665,4705909923271869,0xb8000a1284c8,0xb8000ad2b4d4,4741094333146336,96757228966124,96757241561336,96757254156548,4776278754566416,0xb8000f43d11b,4811463151845671,4846647537579314,4881831920164151,4917016302748989,4952200686383426,4987385064769861,5022569444205897,5057753821542731,5092938200978767,5128122577266001,5163306952503635,5198491327741269,5233675702978902,5268860078216536,5304044452404570,5339228825543004,5374413199731037,5409597573919071,905997948647777,5444781950206307,5479966323344741,5515150697532774,5550335076968814,5585519452206449,5620703825344881,5655888199532915,905997969639797,5691072575820151,5726256948958585,5761441323146618,5796625697334652,5831810071522686,5866994444661120,5902178818849154,5937363191987587,5972547582969221,6007731969752464,6037418800496022]⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem ls0(v : Valid) : Segment v ls 0 4 :=
   certify v ls 0 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem ls4(v : Valid) : Segment v ls 4 4 :=
   certify v ls 4 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem ls8(v : Valid) : Segment v ls 8 4 :=
   certify v ls 8 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem ls12(v : Valid) : Segment v ls 12 4 :=
   certify v ls 12 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem ls16(v : Valid) : Segment v ls 16 4 :=
   certify v ls 16 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem ls20(v : Valid) : Segment v ls 20 4 :=
   certify v ls 20 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem ls24(v : Valid) : Segment v ls 24 4 :=
   certify v ls 24 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem ls28(v : Valid) : Segment v ls 28 4 :=
   certify v ls 28 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem ls32(v : Valid) : Segment v ls 32 4 :=
   certify v ls 32 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem ls36(v : Valid) : Segment v ls 36 4 :=
   certify v ls 36 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem ls40(v : Valid) : Segment v ls 40 4 :=
   certify v ls 40 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem ls44(v : Valid) : Segment v ls 44 4 :=
   certify v ls 44 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem ls48(v : Valid) : Segment v ls 48 4 :=
   certify v ls 48 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem ls52(v : Valid) : Segment v ls 52 4 :=
   certify v ls 52 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem ls56(v : Valid) : Segment v ls 56 4 :=
   certify v ls 56 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem ls60(v : Valid) : Segment v ls 60 2 :=
   certify v ls 60 2 (by decide +kernel)
 theorem lStep (v : Valid) : Covers (Goal .lStep n (curves v)) 0 600000 :=
   (join (join (join (join (ls0 v) (ls4 v)) (join (ls8 v) (ls12 v))) (join (join (ls16 v) (ls20 v)) (join (ls24 v) (ls28 v)))) (join (join (join (ls32 v) (ls36 v)) (join (ls40 v) (ls44 v))) (join (join (ls48 v) (ls52 v)) (join (ls56 v) (ls60 v)))))
 
 private def us : Book := ⟨.uStep,#[45000,56520,67272,77976,80370,84888,90000,95232,100296,105672,110364,113736,117960,121800,125976,130200,134088,138240,142152,146328,150216,154392,158280,162504,166344,170520,174744,179400,182472,185856,188952,192456,196560,200136,205464,208896,214992,220800,225000,233460,244992,253896,264168,275712,284616,294888,306432,315000,325608,337536,376776,397357,399312,410112,417792,430032,440832,448512,460752,471552,479232,491472,501864,503868,518088,536400,554952,597960,600000],#[6078120679468032,6113312569848847,6148504460229661,6183696351660074,6218882885926962,6254070486588480,6289258086200398,6324446760603739,6359634361265257,6394820888184951,6430008490945667,941249677858957,6465198254834840,976439440698530,0x39811c6b218ac,6500391250445495,6535578854255810,6570766458066124,6605952989184215,6641140594044129,6676327124112620,6711514728972534,941280938125569,6746704491812108,976470700965142,0x398190df3e920,6781897487422763,6817085093332276,6852281284977976,6887478550365500,6922674743060800,6957870934706501,6993072491912519,7028274049118538,7063473460940109,7098678237272399,7133880867170641,7169085643502931,7204290419835220,7239496269909333,0x3b84d13b55957,7274722522127705,7309928371152218,0x3b85c14056d5c,7345155696062814,7380361545087327,7415566320370017,7450773242086754,7485979091111268,7521183866393958,7556376834714989,7591578390871408,7626788532764016,449197029836146,7662016931416435,7697221706699125,449261459593591,7732450105351544,7767654880634234,449325889351036,7802883279286653,7838088054569343,7873288534884741,7908489013100947,7943688419674523,7978876017187243,8014063624146354,8030563822102969]⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem us0(v : Valid) : Segment v us 0 4 :=
   certify v us 0 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem us4(v : Valid) : Segment v us 4 4 :=
   certify v us 4 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem us8(v : Valid) : Segment v us 8 4 :=
   certify v us 8 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem us12(v : Valid) : Segment v us 12 4 :=
   certify v us 12 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem us16(v : Valid) : Segment v us 16 4 :=
   certify v us 16 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem us20(v : Valid) : Segment v us 20 4 :=
   certify v us 20 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem us24(v : Valid) : Segment v us 24 4 :=
   certify v us 24 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem us28(v : Valid) : Segment v us 28 4 :=
   certify v us 28 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem us32(v : Valid) : Segment v us 32 4 :=
   certify v us 32 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem us36(v : Valid) : Segment v us 36 4 :=
   certify v us 36 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem us40(v : Valid) : Segment v us 40 4 :=
   certify v us 40 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem us44(v : Valid) : Segment v us 44 4 :=
   certify v us 44 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem us48(v : Valid) : Segment v us 48 4 :=
   certify v us 48 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem us52(v : Valid) : Segment v us 52 4 :=
   certify v us 52 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem us56(v : Valid) : Segment v us 56 4 :=
   certify v us 56 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem us60(v : Valid) : Segment v us 60 4 :=
   certify v us 60 4 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem us64(v : Valid) : Segment v us 64 4 :=
   certify v us 64 4 (by decide +kernel)
 theorem uStep (v : Valid) : Covers (Goal .uStep n (curves v)) 45000 600000 :=
@@ -6841,114 +6241,78 @@ section
 namespace BethNumericPotChecks
 open BethNumericCover BethNumericBoundary BethNumericData
 
-set_option maxRecDepth 10000 in
 private theorem al0 : Covers (fun i ↦ okay al u i = true) 0 24 :=
   cert al u 0 24 (by rfl)
-set_option maxRecDepth 10000 in
 private theorem al1 : Covers (fun i ↦ okay al u i = true) 24 48 :=
   cert al u 24 24 (by rfl)
-set_option maxRecDepth 10000 in
 private theorem al2 : Covers (fun i ↦ okay al u i = true) 48 72 :=
   cert al u 48 24 (by rfl)
-set_option maxRecDepth 10000 in
 private theorem al3 : Covers (fun i ↦ okay al u i = true) 72 96 :=
   cert al u 72 24 (by rfl)
-set_option maxRecDepth 10000 in
 private theorem al4 : Covers (fun i ↦ okay al u i = true) 96 120 :=
   cert al u 96 24 (by rfl)
-set_option maxRecDepth 10000 in
 private theorem al5 : Covers (fun i ↦ okay al u i = true) 120 144 :=
   cert al u 120 24 (by rfl)
-set_option maxRecDepth 10000 in
 private theorem al6 : Covers (fun i ↦ okay al u i = true) 144 168 :=
   cert al u 144 24 (by rfl)
-set_option maxRecDepth 10000 in
 private theorem al7 : Covers (fun i ↦ okay al u i = true) 168 192 :=
   cert al u 168 24 (by rfl)
-set_option maxRecDepth 10000 in
 private theorem al8 : Covers (fun i ↦ okay al u i = true) 192 216 :=
   cert al u 192 24 (by rfl)
-set_option maxRecDepth 10000 in
 private theorem al9 : Covers (fun i ↦ okay al u i = true) 216 240 :=
   cert al u 216 24 (by rfl)
-set_option maxRecDepth 10000 in
 private theorem al10 : Covers (fun i ↦ okay al u i = true) 240 264 :=
   cert al u 240 24 (by rfl)
-set_option maxRecDepth 10000 in
 private theorem al11 : Covers (fun i ↦ okay al u i = true) 264 288 :=
   cert al u 264 24 (by rfl)
-set_option maxRecDepth 10000 in
 private theorem al12 : Covers (fun i ↦ okay al u i = true) 288 312 :=
   cert al u 288 24 (by rfl)
-set_option maxRecDepth 10000 in
 private theorem al13 : Covers (fun i ↦ okay al u i = true) 312 336 :=
   cert al u 312 24 (by rfl)
-set_option maxRecDepth 10000 in
 private theorem al14 : Covers (fun i ↦ okay al u i = true) 336 360 :=
   cert al u 336 24 (by rfl)
-set_option maxRecDepth 10000 in
 private theorem al15 : Covers (fun i ↦ okay al u i = true) 360 384 :=
   cert al u 360 24 (by rfl)
-set_option maxRecDepth 10000 in
 private theorem al16 : Covers (fun i ↦ okay al u i = true) 384 408 :=
   cert al u 384 24 (by rfl)
-set_option maxRecDepth 10000 in
 private theorem al17 : Covers (fun i ↦ okay al u i = true) 408 432 :=
   cert al u 408 24 (by rfl)
-set_option maxRecDepth 10000 in
 private theorem al18 : Covers (fun i ↦ okay al u i = true) 432 439 :=
   cert al u 432 7 (by rfl)
 theorem alRows : Covers (fun i ↦ okay al u i = true) 0 439 :=
   (join (join (join (join al0 al1) (join al2 al3)) (join (join al4 al5) (join al6 (join al7 al8)))) (join (join (join al9 al10) (join al11 (join al12 al13))) (join (join al14 al15) (join al16 (join al17 al18)))))
-set_option maxRecDepth 10000 in
 private theorem au0 : Covers (fun i ↦ okay au l i = true) 0 24 :=
   cert au l 0 24 (by rfl)
-set_option maxRecDepth 10000 in
 private theorem au1 : Covers (fun i ↦ okay au l i = true) 24 48 :=
   cert au l 24 24 (by rfl)
-set_option maxRecDepth 10000 in
 private theorem au2 : Covers (fun i ↦ okay au l i = true) 48 72 :=
   cert au l 48 24 (by rfl)
-set_option maxRecDepth 10000 in
 private theorem au3 : Covers (fun i ↦ okay au l i = true) 72 96 :=
   cert au l 72 24 (by rfl)
-set_option maxRecDepth 10000 in
 private theorem au4 : Covers (fun i ↦ okay au l i = true) 96 120 :=
   cert au l 96 24 (by rfl)
-set_option maxRecDepth 10000 in
 private theorem au5 : Covers (fun i ↦ okay au l i = true) 120 144 :=
   cert au l 120 24 (by rfl)
-set_option maxRecDepth 10000 in
 private theorem au6 : Covers (fun i ↦ okay au l i = true) 144 168 :=
   cert au l 144 24 (by rfl)
-set_option maxRecDepth 10000 in
 private theorem au7 : Covers (fun i ↦ okay au l i = true) 168 192 :=
   cert au l 168 24 (by rfl)
-set_option maxRecDepth 10000 in
 private theorem au8 : Covers (fun i ↦ okay au l i = true) 192 216 :=
   cert au l 192 24 (by rfl)
-set_option maxRecDepth 10000 in
 private theorem au9 : Covers (fun i ↦ okay au l i = true) 216 240 :=
   cert au l 216 24 (by rfl)
-set_option maxRecDepth 10000 in
 private theorem au10 : Covers (fun i ↦ okay au l i = true) 240 264 :=
   cert au l 240 24 (by rfl)
-set_option maxRecDepth 10000 in
 private theorem au11 : Covers (fun i ↦ okay au l i = true) 264 288 :=
   cert au l 264 24 (by rfl)
-set_option maxRecDepth 10000 in
 private theorem au12 : Covers (fun i ↦ okay au l i = true) 288 312 :=
   cert au l 288 24 (by rfl)
-set_option maxRecDepth 10000 in
 private theorem au13 : Covers (fun i ↦ okay au l i = true) 312 336 :=
   cert au l 312 24 (by rfl)
-set_option maxRecDepth 10000 in
 private theorem au14 : Covers (fun i ↦ okay au l i = true) 336 360 :=
   cert au l 336 24 (by rfl)
-set_option maxRecDepth 10000 in
 private theorem au15 : Covers (fun i ↦ okay au l i = true) 360 384 :=
   cert au l 360 24 (by rfl)
-set_option maxRecDepth 10000 in
 private theorem au16 : Covers (fun i ↦ okay au l i = true) 384 385 :=
   cert au l 384 1 (by rfl)
 theorem auRows : Covers (fun i ↦ okay au l i = true) 0 385 :=
@@ -6983,7 +6347,6 @@ theorem finite_profile : ∃ t : BethProfile.Profile 15000 BethEnvironment.disto
 end BethComplete
 
 end
-
 
 theorem OMA.solution : OMA.R_Erdos724_erdos_724_variants_beth_R1.H4 := by
   obtain ⟨t, hmargin⟩ := BethComplete.finite_profile

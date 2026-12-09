@@ -1,5 +1,9 @@
 import OMAStatements.S_oeis_a079411
 import Mathlib
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 100000 in
+section
 
 -- RootDisk
 section
@@ -124,14 +128,6 @@ theorem characteristic_root_of_disk_bounds {a : ℝ} {w : ℂ} {r : ℝ}
     hr (by norm_num) (fun z _ => characteristic_deriv a z) (fun z _ => characteristicD_deriv a z)
     (fun z hz => characteristicDD_bound ha ha' (by linarith [realLower z hz])) hne (by linarith) he
   exact ⟨z,h,by simpa [mem_closedBall,dist_eq_norm] using hz,realLower z hz⟩
-
-theorem characteristic_root_of_center_bounds {a : ℝ} (ha : 1/2 ≤ a) (ha' : a ≤ 1)
-    (hslope : 85/100 ≤ (characteristicD a center).re)
-    (hres : ‖characteristic a center / characteristicD a center‖ ≤ 1/2000000) :
-    ∃ z : ℂ, characteristic a z = 0 ∧ ‖z-center‖ ≤ 1/1000000 ∧ 63224/100000 ≤ z.re := by
-  obtain ⟨z,h,hd,hr⟩ := characteristic_root_of_disk_bounds (w := center) (r := 1/1000000)
-    ha ha' (by norm_num) (by norm_num [center]) (by linarith) (by linarith) (by linarith)
-  exact ⟨z,h,hd,(by norm_num [center] : (63224:ℝ)/100000 ≤ center.re - 1/1000000).trans hr⟩
 
 end OMA.A079411
 end
@@ -305,37 +301,6 @@ end
 section
 namespace OMA.A079411.CenterCert
 
-private abbrev centQ : Pair := (6322485/10000000,4069473/100000)
-private abbrev smallU : Pair := (898263718785394/10^15,-423698716541436/10^15)
-private abbrev smallV : Pair := (794722155016364/10^15,-590554796114508/10^15)
-private abbrev fullU : Pair := (-643727030621/10^12,-43127450694/10^12)
-private abbrev fullV : Pair := (-528759113327/10^12,31571152210/10^12)
-
-private theorem centerQ_eq : val centQ = center := by apply Complex.ext <;> norm_num [val,centQ,center]
-
-private theorem phase_argument (q : ℚ) : 64 * val (scale (q/64) centQ) = (q:ℂ)*center := by
-  rw [val_scale,centerQ_eq];push_cast;ring
-
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 500000 in
-private theorem exact_u : ‖phase (qu : ℝ) center - val fullU‖ ≤ 1/100000000000 := by
-  have h := certify_phase (scale (qu/64) centQ) smallU fullU (by decide +kernel)
-      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  rw [phase_argument] at h
-  unfold phase
-  rw [show (((qu : ℝ) : ℂ)) = (qu : ℂ) by norm_num [qu]]
-  exact h
-
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 500000 in
-private theorem exact_v : ‖phase (qv : ℝ) center - val fullV‖ ≤ 1/100000000000 := by
-  have h := certify_phase (scale (qv/64) centQ) smallV fullV (by decide +kernel)
-      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  rw [phase_argument] at h
-  unfold phase
-  rw [show (((qv : ℝ) : ℂ)) = (qv : ℂ) by norm_num [qv]]
-  exact h
-
 theorem phase_stability_at {z : ℂ} {u v : ℝ} (hz : 0 ≤ z.re) (hu : u ≤ 0) (hv : v ≤ 0) :
     ‖phase u z - phase v z‖ ≤ ‖z‖ * |u-v| := by
   let S := {z : ℂ | z.re ≤ 0}
@@ -351,24 +316,6 @@ theorem phase_stability_at {z : ℂ} {u v : ℝ} (hz : 0 ≤ z.re) (hu : u ≤ 0
   rw [one_mul,←sub_mul,←Complex.ofReal_sub,norm_mul,Complex.norm_real,Real.norm_eq_abs] at hd
   exact hd.trans_eq (mul_comm _ _)
 
-private theorem phase_stability {u v : ℝ} (hu : u ≤ 0) (hv : v ≤ 0) :
-    ‖phase u center - phase v center‖ ≤ 42 * |u-v| := by
-  have hc : ‖center‖ ≤ 42 := (Complex.norm_le_abs_re_add_abs_im _).trans (by norm_num [center])
-  exact (phase_stability_at (by norm_num [center]) hu hv).trans (mul_le_mul_of_nonneg_right hc (abs_nonneg _))
-
-private theorem phase_u : ‖phase (-Real.log 2) center - val fullU‖ ≤ 9/1000000000 := by
-  have h := phase_stability (neg_nonpos.mpr (Real.log_nonneg (by norm_num : (1:ℝ) ≤ 2)))
-    (by norm_num [qu] : (qu:ℝ) ≤ 0)
-  refine (tri _ (phase (qu:ℝ) center) _).trans ((add_le_add (h.trans (mul_le_mul_of_nonneg_left u_bounds (by norm_num))) exact_u).trans ?_)
-  norm_num
-
-private theorem phase_v : ‖phase (Real.log (alpha/2)) center - val fullV‖ ≤ 13/1000000000 := by
-  obtain ⟨ha,hb⟩ := alpha_bounds
-  have h := phase_stability (Real.log_nonpos (by linarith : 0 ≤ alpha/2) (by linarith))
-    (by norm_num [qv] : (qv:ℝ) ≤ 0)
-  refine (tri _ (phase (qv:ℝ) center) _).trans ((add_le_add (h.trans (mul_le_mul_of_nonneg_left v_bounds (by norm_num))) exact_v).trans ?_)
-  norm_num
-
 theorem weighted_perturb {a b u v x y : ℂ} (ha : ‖a‖ ≤ 1) (hx : ‖x‖ ≤ 1) :
     ‖(1+a*u+v)-(1+b*x+y)‖ ≤ ‖a-b‖ + ‖u-x‖ + ‖v-y‖ := by
   have he : (1+a*u+v)-(1+b*x+y) = (a-b)*x + a*(u-x) + (v-y) := by ring
@@ -379,77 +326,8 @@ theorem weighted_perturb {a b u v x y : ℂ} (ha : ‖a‖ ≤ 1) (hx : ‖x‖ 
   exact add_le_add (by simpa using mul_le_mul_of_nonneg_left hx (norm_nonneg (a-b)))
     (by simpa using mul_le_mul_of_nonneg_right ha (norm_nonneg (u-x)))
 
-private theorem small_residual : ‖characteristic alpha center‖ ≤ 4/10000000 := by
-  have ha := alpha_bounds
-  have han : ‖(alpha:ℂ)‖ ≤ 1 := by rw [Complex.norm_real,Real.norm_of_nonneg (by linarith [ha.1])]; linarith [ha.2]
-  have haf : ‖(alpha:ℂ)-(qa:ℂ)‖ ≤ 1/10000000000000 := by
-    have he : (qa:ℂ) = ((qa:ℝ):ℂ) := by norm_num [qa]
-    rw [he,←Complex.ofReal_sub,Complex.norm_real, Real.norm_eq_abs]
-    apply abs_le.mpr
-    norm_num [qa]
-    constructor <;> linarith [ha.1,ha.2]
-  let W : Pair := add (add (1,0) (scale qa fullU)) fullV
-  have hW : ‖val W‖ ≤ 34/100000000 := by
-    have b := norm_le_l1 W (34/100000000) (by decide +kernel)
-    norm_num at b ⊢
-    exact b
-  have hw : val W = 1 + (qa:ℂ) * val fullU + val fullV := by
-    change val (add (add (1,0) (scale qa fullU)) fullV) = _
-    rw [val_add,val_add,val_scale];congr 2;apply Complex.ext <;> norm_num [val]
-  have hu : ‖val fullU‖ ≤ 1 := norm_le_one _ (by decide +kernel)
-  have hd := weighted_perturb (b := (qa:ℂ)) (u := phase (-Real.log 2) center)
-    (v := phase (Real.log (alpha/2)) center) (y := val fullV) han hu
-  change ‖(characteristic alpha center) - (1 + (qa:ℂ)*val fullU + val fullV)‖ ≤ _ at hd
-  rw [←hw] at hd
-  have htriangle : ‖characteristic alpha center‖ ≤ ‖characteristic alpha center-val W‖ + ‖val W‖ := by
-    simpa using tri (characteristic alpha center) (val W) 0
-  linarith [phase_u,phase_v]
-
 theorem real_part_error {w : ℂ} {q : Pair} {e : ℝ} (h : ‖w-val q‖ ≤ e) :
     |w.re-(q.1:ℝ)| ≤ e := (Complex.abs_re_le_norm _).trans h
-
-theorem center_slope : 85/100 ≤ (characteristicD alpha center).re := by
-  have hure := (abs_le.mp (real_part_error phase_u)).2
-  have hvre := (abs_le.mp (real_part_error phase_v)).2
-  have hu := (abs_le.mp u_bounds).2
-  have hv := (abs_le.mp v_bounds).2
-  norm_num [fullU,fullV,qu,qv] at hure hvre hu hv
-  have ha := alpha_bounds.1
-  have ha' : (732:ℝ)/1000 ≤ alpha := by linarith
-  have hur : (6437:ℝ)/10000 ≤ -(phase (-Real.log 2) center).re := by linarith
-  have hvr : (5287:ℝ)/10000 ≤ -(phase (Real.log (alpha/2)) center).re := by linarith
-  have hul : (693:ℝ)/1000 ≤ Real.log 2 := by linarith
-  have hvl : (1005:ℝ)/1000 ≤ -Real.log (alpha/2) := by linarith
-  have hprod : (732:ℝ)/1000 * ((6437/10000) * (693/1000)) + (5287/10000) * (1005/1000) ≤
-      alpha * (-(phase (-Real.log 2) center).re * Real.log 2) +
-       -(phase (Real.log (alpha/2)) center).re * (-Real.log (alpha/2)) := by gcongr
-  unfold characteristicD
-  simp only [Complex.add_re,Complex.mul_re,Complex.mul_im,Complex.ofReal_re,Complex.ofReal_im,
-    mul_zero,zero_mul,sub_zero,zero_add]
-  linarith only [hprod]
-
-theorem center_correction : ‖characteristic alpha center / characteristicD alpha center‖ ≤ 1/2000000 := by
-  have hb := center_slope.trans (Complex.re_le_norm _)
-  rw [norm_div]
-  apply (div_le_iff₀ (by linarith : 0 < ‖characteristicD alpha center‖)).mpr
-  linarith [small_residual]
-
-theorem root_exists : ∃ z : ℂ, characteristic alpha z = 0 ∧ ‖z-center‖ ≤ 1/1000000 ∧
-    63224/100000 ≤ z.re := by
-  have a := alpha_bounds
-  exact characteristic_root_of_center_bounds (by linarith [a.1]) (by linarith [a.2])
-    center_slope center_correction
-
-theorem root_exists_cpow : ∃ z : ℂ,
-    1 + (alpha:ℂ) * (2:ℂ)^(-z) + ((alpha/2:ℝ):ℂ)^z = 0 ∧
-    ‖z-center‖ ≤ 1/1000000 ∧ 63224/100000 ≤ z.re := by
-  obtain ⟨z,hz,hd,hr⟩ := root_exists
-  refine ⟨z,?_,hd,hr⟩
-  have ha : 0 < alpha/2 := by linarith [alpha_bounds.1]
-  have hne : ((alpha/2:ℝ):ℂ) ≠ 0 := by exact_mod_cast ha.ne'
-  rw [Complex.cpow_def_of_ne_zero (by norm_num : (2:ℂ) ≠ 0),Complex.cpow_def_of_ne_zero hne,
-    ←Complex.ofReal_log ha.le]
-  simpa [characteristic,phase] using hz
 
 end OMA.A079411.CenterCert
 end
@@ -572,8 +450,6 @@ private abbrev tableau : Fin 3 → RootData := ![
    ⟨(796016810336086/10^15,-594271492188229/10^15),(-640357874843/10^12,131198088553/10^12)⟩,
    ⟨(592209579247720/10^15,-793855765011982/10^15),(-531225628851/10^12,-96040441697/10^12)⟩⟩]
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 1200000 in
 private theorem tableau_ok (i : Fin 3) : rootOK (tableau i) := by fin_cases i <;> decide +kernel
 
 def compactCenter (i : Fin 3) : ℂ := val (tableau i).w
@@ -663,23 +539,6 @@ theorem compact_coefficient_bounds (i : Fin 3) :
   change ‖(alpha:ℂ)‖ * ‖u-v‖ ≤ _ at hL
   change ‖(alpha:ℂ)-(qa:ℂ)‖ * ‖v‖ ≤ _ at hR
   linarith
-
-private theorem centers_apart {i j : Fin 3} (h : i ≠ j) : 1 ≤ ‖compactCenter i-compactCenter j‖ := by
-  refine le_trans ?_ (Complex.abs_im_le_norm _)
-  have H : ∀ i j : Fin 3, i ≠ j → (1:ℚ) ≤ |(tableau i).w.2 - (tableau j).w.2| := by decide +kernel
-  change (1:ℝ) ≤ |((tableau i).w.2:ℝ) - ((tableau j).w.2:ℝ)|
-  exact_mod_cast H i j h
-
-theorem compact_disks_injective {s : Fin 3 → ℂ} (h : ∀ i, ‖s i-compactCenter i‖ ≤ 1/100000) :
-    Function.Injective s := by
-  intro i j he
-  by_contra hij
-  have hi := h i
-  have hj := h j
-  rw [he] at hi
-  have ht := tri (compactCenter i) (s j) (compactCenter j)
-  rw [norm_sub_rev (compactCenter i) (s j)] at ht
-  linarith [centers_apart hij]
 
 end OMA.A079411.CenterCert
 end
@@ -972,8 +831,6 @@ private theorem phase_bound (a : Pair) (q : G)
   rw [norm_sub_rev]
   linarith [tri (Complex.exp (val a)) (val (expSum a 17)) (value q)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 theorem near_exp (k : Bool) (i : Fin 3) :
     ‖value (entry (phaseInts k) i) - Complex.exp (val (arg k i))‖ ≤ 2/10^12 := by
   cases k <;> fin_cases i <;> apply phase_bound <;> decide +kernel
@@ -1065,13 +922,9 @@ end
 -- NodeTotals
 section
 namespace A079411.KernelNodes
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 1000000 in
 theorem node_total_zero : (integrate q0 8193 (start,0)).2 = 251892716231737647916 := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 1000000 in
 theorem node_total_growth : (integrate q1 8193 (start,0)).2 = 799343933927281941834 := by
   decide +kernel
 end A079411.KernelNodes
@@ -1462,40 +1315,6 @@ end
 section
 open MeasureTheory Set
 
-namespace A079411
-
-theorem residual_tail (r : ℝ → ℂ) (s : ℂ) (N A B p : ℝ)
-    (hN : 0 < N) (hs : 0 < s.re) (hp : p < s.re)
-    (hr : Measurable r) (bound : ∀ x ∈ Ioi N, ‖r x‖ ≤ A+B*x^p) :
-    ‖∫ t in Ioi N, r t * (t:ℂ)^(-s-1)‖ ≤
-      A*N^(-s.re)/s.re + B*N^(p-s.re)/(s.re-p) := by
-  have he : -s.re-1 < -1 := by linarith
-  have he' : p-s.re-1 < -1 := by linarith
-  have i1 := (integrableOn_Ioi_rpow_of_lt he hN).const_mul A
-  have i2 := (integrableOn_Ioi_rpow_of_lt he' hN).const_mul B
-  have major : IntegrableOn (fun x : ℝ => A*x^(-s.re-1)+B*x^(p-s.re-1)) (Ioi N) := i1.add i2
-  have ae : ∀ᵐ t ∂volume.restrict (Ioi N), ‖r t*(t:ℂ)^(-s-1)‖ ≤ A*t^(-s.re-1)+B*t^(p-s.re-1) := by
-    filter_upwards [ae_restrict_mem (μ := volume) (s := Ioi N) measurableSet_Ioi] with t ht
-    have hu := hN.trans (mem_Ioi.mp ht)
-    rw [norm_mul, Complex.norm_cpow_eq_rpow_re_of_pos hu]
-    simp only [Complex.sub_re, Complex.neg_re, Complex.one_re]
-    calc
-      _ ≤ (A+B*t^p)*t^(-s.re-1) := mul_le_mul_of_nonneg_right (bound t ht) (by positivity)
-      _ = _ := by rw [add_mul, mul_assoc B, ← Real.rpow_add hu]; congr 3 <;> ring
-  have hi : IntegrableOn (fun t : ℝ => r t*(t:ℂ)^(-s-1)) (Ioi N) :=
-    major.mono' (hr.mul (Complex.measurable_ofReal.pow_const _)).aestronglyMeasurable ae
-  calc
-    _ ≤ ∫ t in Ioi N, ‖r t*(t:ℂ)^(-s-1)‖ := norm_integral_le_integral_norm _
-    _ ≤ ∫ t in Ioi N, A*t^(-s.re-1)+B*t^(p-s.re-1) := integral_mono_ae hi.norm major ae
-    _ = _ := by
-      rw [integral_add i1 i2,integral_const_mul,integral_const_mul,integral_Ioi_rpow_of_lt he hN,
-        integral_Ioi_rpow_of_lt he' hN,show -s.re-1+1 = -s.re by ring,show p-s.re-1+1 = p-s.re by ring]
-      have hdiff : p-s.re ≠ 0 := sub_ne_zero.mpr hp.ne
-      have hdiff' : s.re-p ≠ 0 := sub_ne_zero.mpr hp.ne'
-      field_simp [hdiff, hdiff', hs.ne']
-      ring
-
-end A079411
 end
 
 -- Obstruction
@@ -1509,48 +1328,9 @@ noncomputable def signal (x : ℝ) : ℂ := interpolate err x
 theorem measurable_signal : Measurable signal :=
   Complex.measurable_ofReal.comp (measurable_interpolate err)
 
-private theorem scaled_integrability (C c N : ℝ) (s : ℂ) (hC : 0 ≤ C)
-    (hc : 0 < c) (hc1 : c ≤ 1) (hN : 1 ≤ N) (hcN : 3 ≤ c*N) (hs : 0 < s.re)
-    (hyp : ∀ n : ℕ, 2 ≤ n → |err n / Real.log n| ≤ C) :
-    IntegrableOn (fun x : ℝ => signal (c*x)*(x:ℂ)^(-s-1)) (Ioi N) := by
-  apply integrable_moment_of_log_bound _ _ C N hs hN hC
-  · exact measurable_signal.comp (measurable_const.mul measurable_id)
-  · intro x hx
-    have hx' : 0 < x := by have := mem_Ioi.mp hx; linarith
-    have hcx := hcN.trans (mul_le_mul_of_nonneg_left (le_of_lt hx) hc.le)
-    have hle : c*x ≤ x := mul_le_of_le_one_left hx'.le hc1
-    have H := interpolated_log_bound err C hC hyp (c*x) hcx
-    rw [signal, Complex.norm_real, Real.norm_eq_abs]
-    exact H.trans (mul_le_mul_of_nonneg_left (by linarith [Real.log_le_log (mul_pos hc hx') hle]) hC)
-
 noncomputable def window (s : ℂ) (N c d : ℝ) (k : ℂ) : ℂ :=
   k*(c:ℂ)^s * (∫ x in (c*N)..N, signal x*(x:ℂ)^(-s-1)) +
     (d:ℂ)^s * (∫ x in (d*N)..N, signal x*(x:ℂ)^(-s-1))
-
-theorem unbounded_of_window (s k : ℂ) (N c d A B p : ℝ)
-    (hs : 0 < s.re) (hp : p < s.re) (hN : 1 ≤ N)
-    (hc : 0 < c) (hc1 : c ≤ 1) (hcN : 3 ≤ c*N)
-    (hd : 0 < d) (hd1 : d ≤ 1) (hdN : 3 ≤ d*N)
-    (root : 1+k*(c:ℂ)^s+(d:ℂ)^s = 0)
-    (residual : ∀ x ∈ Ioi N, ‖signal x + k*signal (c*x) + signal (d*x)‖ ≤ A+B*x^p)
-    (lower : A*N^(-s.re)/s.re + B*N^(p-s.re)/(s.re-p) < ‖window s N c d k‖) :
-    ¬∃ C : ℝ, ∀ n : ℕ, 2 ≤ n → |err n / Real.log n| ≤ C := by
-  rintro ⟨C,H⟩
-  have hC := (abs_nonneg _).trans (H 2 (by decide))
-  have unscaled (L : ℝ) (hL : 3 ≤ L) :
-      IntegrableOn (fun x : ℝ => signal x*(x:ℂ)^(-s-1)) (Ioi L) := by
-    simpa only [one_mul] using scaled_integrability C 1 L s hC zero_lt_one le_rfl
-      (by linarith) (by simpa using hL) hs H
-  have eq := moment_identity signal s k N c d (by linarith) hc hc1 hd hd1 root
-    (unscaled _ hcN) (unscaled _ hdN)
-    (scaled_integrability C c N s hC hc hc1 hN hcN hs H)
-    (scaled_integrability C d N s hC hd hd1 hN hdN hs H)
-  have hr : Measurable (fun x => signal x+k*signal (c*x)+signal (d*x)) :=
-    (measurable_signal.add (measurable_const.mul (measurable_signal.comp (measurable_const.mul measurable_id)))).add
-      (measurable_signal.comp (measurable_const.mul measurable_id))
-  have up := residual_tail _ s N A B p (by linarith) hs hp hr residual
-  rw [eq] at up
-  exact (not_lt_of_ge up) lower
 
 end A079411
 end
@@ -2971,10 +2751,6 @@ def binRow (k : ℕ) : BinRow :=
   | some word => makeBin k word
   | none => ⟨0,0,FiniteMoment.Totals.zero⟩
 
-def binRows : Array BinRow := (Array.range 311).map binRow
-
-theorem binRows_size : binRows.size = 311 := by simp [binRows]
-
 end OMA.A079411.CenterCert
 end
 
@@ -3033,178 +2809,13 @@ end
 section
 namespace OMA.A079411.CenterCert
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def groupBoundData : Array ℤ := #[27930304,52902346,2804824,2096384,41149399,62927434,37842870,9015896,-4254736,-2417571,-645149,-1310295,6401056,33602342,36267968,1404002,29727843,74424215,2317956,70176835,110829127,31408624,-7057224,-939580,660109,-466952,1495344,1824716,101638891,86799677,17650919,42248771,6311208,24397667,4206463,-1662068,1146246,86448856,10654536]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def groupBound (j : ℕ) : ℚ := (groupBoundData[j]?.getD 0 : ℤ)/10^9
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem signal_group_0 : groupBound 0 ≤ groupLowerQ 0 := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem signal_group_1 : groupBound 1 ≤ groupLowerQ 1 := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem signal_group_2 : groupBound 2 ≤ groupLowerQ 2 := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem signal_group_3 : groupBound 3 ≤ groupLowerQ 3 := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem signal_group_4 : groupBound 4 ≤ groupLowerQ 4 := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem signal_group_5 : groupBound 5 ≤ groupLowerQ 5 := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem signal_group_6 : groupBound 6 ≤ groupLowerQ 6 := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem signal_group_7 : groupBound 7 ≤ groupLowerQ 7 := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem signal_group_8 : groupBound 8 ≤ groupLowerQ 8 := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem signal_group_9 : groupBound 9 ≤ groupLowerQ 9 := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem signal_group_10 : groupBound 10 ≤ groupLowerQ 10 := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem signal_group_11 : groupBound 11 ≤ groupLowerQ 11 := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem signal_group_12 : groupBound 12 ≤ groupLowerQ 12 := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem signal_group_13 : groupBound 13 ≤ groupLowerQ 13 := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem signal_group_14 : groupBound 14 ≤ groupLowerQ 14 := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem signal_group_15 : groupBound 15 ≤ groupLowerQ 15 := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem signal_group_16 : groupBound 16 ≤ groupLowerQ 16 := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem signal_group_17 : groupBound 17 ≤ groupLowerQ 17 := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem signal_group_18 : groupBound 18 ≤ groupLowerQ 18 := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem signal_group_19 : groupBound 19 ≤ groupLowerQ 19 := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem signal_group_20 : groupBound 20 ≤ groupLowerQ 20 := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem signal_group_21 : groupBound 21 ≤ groupLowerQ 21 := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem signal_group_22 : groupBound 22 ≤ groupLowerQ 22 := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem signal_group_23 : groupBound 23 ≤ groupLowerQ 23 := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem signal_group_24 : groupBound 24 ≤ groupLowerQ 24 := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem signal_group_25 : groupBound 25 ≤ groupLowerQ 25 := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem signal_group_26 : groupBound 26 ≤ groupLowerQ 26 := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem signal_group_27 : groupBound 27 ≤ groupLowerQ 27 := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem signal_group_28 : groupBound 28 ≤ groupLowerQ 28 := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem signal_group_29 : groupBound 29 ≤ groupLowerQ 29 := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem signal_group_30 : groupBound 30 ≤ groupLowerQ 30 := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem signal_group_31 : groupBound 31 ≤ groupLowerQ 31 := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem signal_group_32 : groupBound 32 ≤ groupLowerQ 32 := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem signal_group_33 : groupBound 33 ≤ groupLowerQ 33 := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem signal_group_34 : groupBound 34 ≤ groupLowerQ 34 := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem signal_group_35 : groupBound 35 ≤ groupLowerQ 35 := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem signal_group_36 : groupBound 36 ≤ groupLowerQ 36 := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem signal_group_37 : groupBound 37 ≤ groupLowerQ 37 := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem signal_group_38 : groupBound 38 ≤ groupLowerQ 38 := by decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem all_group_bounds (j : Fin 39) : groupBound j.val ≤ groupLowerQ j.val := by
-  fin_cases j
-  · exact signal_group_0
-  · exact signal_group_1
-  · exact signal_group_2
-  · exact signal_group_3
-  · exact signal_group_4
-  · exact signal_group_5
-  · exact signal_group_6
-  · exact signal_group_7
-  · exact signal_group_8
-  · exact signal_group_9
-  · exact signal_group_10
-  · exact signal_group_11
-  · exact signal_group_12
-  · exact signal_group_13
-  · exact signal_group_14
-  · exact signal_group_15
-  · exact signal_group_16
-  · exact signal_group_17
-  · exact signal_group_18
-  · exact signal_group_19
-  · exact signal_group_20
-  · exact signal_group_21
-  · exact signal_group_22
-  · exact signal_group_23
-  · exact signal_group_24
-  · exact signal_group_25
-  · exact signal_group_26
-  · exact signal_group_27
-  · exact signal_group_28
-  · exact signal_group_29
-  · exact signal_group_30
-  · exact signal_group_31
-  · exact signal_group_32
-  · exact signal_group_33
-  · exact signal_group_34
-  · exact signal_group_35
-  · exact signal_group_36
-  · exact signal_group_37
-  · exact signal_group_38
+  fin_cases j <;> decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem total_group_bound : 99995/100000 ≤ ∑ j ∈ Finset.range 39, groupBound j := by decide +kernel
 
 end OMA.A079411.CenterCert
@@ -3560,24 +3171,6 @@ theorem envelopeTable_bounds {f : ℕ → ℕ} (hf0 : f 0 = 0) (hf1 : f 1 = 1)
     rw [tableValue_of_le f (le_trans hij hj), tableValue_of_le f hj]
     exact mono_below (h := j) (fun m _ => (envelope_steps hf0 hf1 hfMono hlip m).2.1) hij le_rfl
 
-theorem finite_increment_error {f : ℕ → ℕ} (hf0 : f 0 = 0) (hf1 : f 1 = 1)
-    (hfMono : Monotone f) (hlip : ∀ x t, inc f x t ≤ t)
-    (hrec : ∀ n, 2 ≤ n → f n = n - f (f ((n + 1) / 2)))
-    (H : ℕ) (a : ℝ) (B : ℕ → ℝ)
-    (lo : ∀ h ≤ H, a*h - B h ≤ ((tableValue f H h).1 : ℝ))
-    (hi : ∀ h ≤ H, ((tableValue f H h).2 : ℝ) ≤ a*h + B h)
-    (h : ℕ) (hh : h ≤ H) (x : ℕ) :
-    |((f (x+h) : ℝ) - a*(x+h)) - ((f x : ℝ) - a*x)| ≤ B h := by
-  obtain ⟨hl, hu⟩ := envelopeTable_bounds hf0 hf1 hfMono hlip hrec H h hh x
-  have hmono := hfMono (show x ≤ x+h by omega)
-  have hl' : ((tableValue f H h).1 : ℝ) ≤ (inc f x h : ℝ) := by exact_mod_cast hl
-  have hu' : (inc f x h : ℝ) ≤ ((tableValue f H h).2 : ℝ) := by exact_mod_cast hu
-  have l' := le_trans (lo h hh) hl'
-  have u' := le_trans hu' (hi h hh)
-  simp only [inc, Nat.cast_sub hmono] at l' u'
-  rw [abs_le]
-  constructor <;> linarith
-
 end OMA.A079411
 
 namespace OMA.A079411
@@ -3669,9 +3262,6 @@ theorem prefixRank_zero (k : ℕ) : prefixRank k 0 = 0 := by
   induction k with
   | zero => rfl
   | succ k ih => simp [prefixRank, ih]
-
-theorem prefixRank_succ (k x : ℕ) : prefixRank (k+1) x = prefixRank k x + (x/2^k)%2 := by
-  rw [prefixRank_add, prefixRank, prefixRank, Nat.add_zero]
 
 def rankByteDigits : ℕ := 0x8776766576656554766565546554544376656554655454436554544354434332766565546554544365545443544343326554544354434332544343324332322176656554655454436554544354434332655454435443433254434332433232216554544354434332544343324332322154434332433232214332322132212110
 def rankByte (x : ℕ) := (rankByteDigits >>> (4*(x%256))) &&& 15
@@ -3770,29 +3360,6 @@ theorem word_prefix {c i : ℕ} (h : goodRanks c = true) (m : mode c = 0) (exc :
   simp only [ite_self, Nat.sub_zero,baseValue,rawBits]
   omega
 
-theorem field_odd_succ {c j : ℕ} (h : goodRanks c = true) (m : mode c = 0) (hj : j<512) :
-    compactField c (2*j+1) = compactField c (2*j) + ((rawBits c >>> j)%2) := by
-  rw [field_rank h m (by omega), field_rank h m (by omega),
-      show (2*j+1+1)/2=j+1 by omega, show (2*j+1)/2=j by omega,
-      prefixRank_succ, Nat.shiftRight_eq_div_pow]
-  have hx : except c ≤ 1 := Nat.and_le_right
-  split_ifs <;> omega
-
-theorem field_even_succ {c j : ℕ} (h : goodRanks c = true) (m : mode c = 0) (hj : j<512) :
-    compactField c (2*j+2) = compactField c (2*j+1)+1 - (if j=0 then except c else 0) := by
-  rw [field_rank h m (by omega), field_rank h m (by omega),
-      show (2*j+2+1)/2=j+1 by omega, show (2*j+1+1)/2=j+1 by omega]
-  have hx : except c ≤ 1 := Nat.and_le_right
-  split_ifs <;> omega
-
-theorem compact_even_step {c r : ℕ} (he : (c >>> 20) &&& 1 = 0)
-    (hr : 3 ≤ r) (ho : r%2=1) : compactField c (r+1) = compactField c r + 1 := by
-  have hv : (r+1+1)/2 = (r+1)/2 := by omega
-  have hr' : 2 ≤ r+1 := by omega
-  have hx : (c >>> 21) &&& 1 ≤ 1 := Nat.and_le_right
-  simp only [compactField, he, Nat.sub_zero, hv, if_pos hr', if_pos (show 2 ≤ r by omega)]
-  omega
-
 class Codec where
   field : ℕ → ℕ → ℕ
 
@@ -3810,118 +3377,6 @@ theorem fromPair_eq {B : ℕ → ℕ} {b x : ℕ} (hx : x/1024 = b ∨ x/1024 = 
   rcases hx with hx | hx
   · simp [fromPair, value, hx]
   · simp [fromPair, value, hx]
-
-def blockRow (k jb yb out j0 j1 y0 y1 r : ℕ) : Bool :=
-  let n := k*1024+r
-  if n ≤ 1 then decide (field out r = n) else
-    let j := (n+1)/2
-    let y := fromPair jb j0 j1 j
-    let z := fromPair yb y0 y1 y
-    decide ((j/1024 = jb ∨ j/1024 = jb+1) ∧ (y/1024 = yb ∨ y/1024 = yb+1) ∧
-      field out r = n-z)
-
-def blockChecks (k jb yb out j0 j1 y0 y1 : ℕ) : ℕ → Bool
-  | 0 => true
-  | r+1 => blockRow k jb yb out j0 j1 y0 y1 (2*r+1) && blockChecks k jb yb out j0 j1 y0 y1 r
-
-def checkedWord (B : ℕ → ℕ) (k len : ℕ) : Bool :=
-  let first := (k*1024+1)/2
-  let jb := first/1024
-  let yb := value B first/1024
-  let row := blockRow k jb yb (B k) (B jb) (B (jb+1)) (B yb) (B (yb+1))
-  decide (((B k >>> 20) &&& 1) = 0) && row 0 && (if 2 < len then row 2 else true) &&
-    blockChecks k jb yb (B k) (B jb) (B (jb+1)) (B yb) (B (yb+1)) (len/2)
-
-private theorem eachRow {k jb yb o j0 j1 y0 y1 len r : ℕ}
-    (hc : blockChecks k jb yb o j0 j1 y0 y1 len = true) (hr : r < len) :
-    blockRow k jb yb o j0 j1 y0 y1 (2*r+1) = true := by
-  induction len with
-  | zero => omega
-  | succ n ih =>
-    obtain ⟨hl, he⟩ := Bool.and_eq_true_iff.mp hc
-    by_cases eq : r = n
-    · exact eq ▸ hl
-    · exact ih he (by omega)
-
-theorem checkedWord_eq {B : ℕ → ℕ} {k len r : ℕ} (hc : checkedWord B k len = true)
-    (hr : r < len) (hlen : len ≤ 1024) (hdir : r=0 ∨ r=2 ∨ r%2=1) :
-    let n := k*1024+r
-    value B n = if n ≤ 1 then n else n - value B (value B ((n+1)/2)) := by
-  let n := k*1024+r
-  let j := (n+1)/2
-  let first := (k*1024+1)/2
-  let jb := first/1024
-  let yb := value B first/1024
-  let row := blockRow k jb yb (B k) (B jb) (B (jb+1)) (B yb) (B (yb+1))
-  change (_ && row 0 && (if 2 < len then row 2 else true) && _) = true at hc
-  obtain ⟨hbase, ho⟩ := Bool.and_eq_true_iff.mp hc
-  obtain ⟨hbase, h2⟩ := Bool.and_eq_true_iff.mp hbase
-  have hv : row r = true := by
-    rcases hdir with rfl | rfl | hodd
-    · exact (Bool.and_eq_true_iff.mp hbase).2
-    · simpa [hr] using h2
-    · have he : 2*(r/2)+1=r := by omega
-      have hx := eachRow (r:=r/2) ho (by omega)
-      rwa [he] at hx
-  dsimp only [row] at hv
-  have hvout : value B n = field (B k) r := by
-    simp only [value, n, show (k*1024+r)/1024 = k by omega, show (k*1024+r)%1024 = r by omega]
-  change value B n = if n ≤ 1 then n else n - value B (value B j)
-  rw [hvout]
-  unfold blockRow at hv
-  change (if n ≤ 1 then decide (_ = n) else decide _) = true at hv
-  by_cases hn : n ≤ 1
-  · simpa [hn] using hv
-  · rw [if_neg hn] at hv ⊢
-    obtain ⟨hj, hy, hz⟩ := of_decide_eq_true hv
-    change j/1024 = jb ∨ j/1024 = jb+1 at hj
-    have eqj := fromPair_eq (B := B) hj
-    change fromPair jb (B jb) (B (jb+1)) j / 1024 = yb ∨ _ at hy
-    rw [eqj] at hy
-    have eqy := fromPair_eq (B := B) hy
-    change field (B k) r =
-      n - fromPair yb (B yb) (B (yb+1)) (fromPair jb (B jb) (B (jb+1)) j) at hz
-    simpa only [eqj, eqy] using hz
-
-theorem certified_values {B f : ℕ → ℕ} {N : ℕ}
-    (hf0 : f 0 = 0) (hf1 : f 1 = 1) (hfLe : ∀ n, f n ≤ n)
-    (hrec : ∀ n, 2 ≤ n → f n = n - f (f ((n+1)/2)))
-    (paired : ∀ {c r : ℕ}, (c >>> 20) &&& 1 = 0 → 3 ≤ r → r%2=1 →
-      field c (r+1) = field c r+1)
-    (hc : ∀ k ≤ N / 1024, checkedWord B k (min 1024 (N+1-k*1024)) = true) :
-    ∀ n ≤ N, value B n = f n := by
-  intro n
-  induction n using Nat.strong_induction_on with
-  | h n ih =>
-    intro hn
-    have hword := hc (n/1024) (by omega)
-    by_cases direct : n%1024=0 ∨ n%1024=2 ∨ n%1024%2=1
-    swap
-    · have hlarge : 4 ≤ n := by omega
-      have w := hword
-      unfold checkedWord at w
-      have mode := of_decide_eq_true (Bool.and_eq_true_iff.mp
-        (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp w).1).1).1
-      have eq := paired (r := n%1024-1) mode (by omega) (by omega)
-      rw [show n%1024-1+1=n%1024 by omega] at eq
-      have v : value B n = value B (n-1)+1 := by
-        simpa only [value, show (n-1)/1024=n/1024 by omega, show (n-1)%1024=n%1024-1 by omega] using eq
-      rw [v, ih (n-1) (by omega) (by omega), hrec n (by omega), hrec (n-1) (by omega)]
-      rw [show (n-1+1)/2=(n+1)/2 by omega]
-      have ht := hfLe ((n+1)/2); have hu := hfLe (f ((n+1)/2)); omega
-    have hv := checkedWord_eq (r := n%1024) hword (by omega) (min_le_left _ _) direct
-    dsimp only at hv
-    rw [show n/1024*1024+n%1024 = n by omega] at hv
-    rw [hv]
-    by_cases hs : n ≤ 1
-    · rw [if_pos hs]
-      rcases show n = 0 ∨ n = 1 by omega with rfl|rfl
-      · exact hf0.symm
-      · exact hf1.symm
-    · rw [if_neg hs]
-      have hj : (n+1)/2 < n := by omega
-      rw [ih _ hj (by omega), ih _ (by have := hfLe ((n+1)/2); omega) (by have := hfLe ((n+1)/2); omega)]
-      exact (hrec n (by omega)).symm
 
 end OMA.A079411.Compact
 
@@ -4076,9 +3531,6 @@ theorem allFrom_sound {p : ℕ → Bool} {a len i : ℕ}
     · exact hx ▸ hl
     · exact ih he (by omega)
 
-def fRow (k : ℕ) := checkedWord fword k (min 1024 (1000005-k*1024))
-def eRow (k : ℕ) := verifiedEnvelopeWord fword lword uword k (min 1024 (65537-k*1024))
-
 end OMA.A079411.Compact
 
 namespace OMA.A079411.Compact
@@ -4232,7 +3684,6 @@ private theorem rank_mod_four (i x : ℕ) (hi : i ≤ 4) : rank i (x%16)=rank i 
 private theorem rank_mod_eight (i x : ℕ) (hi : i ≤ 8) : rank i (x%256)=rank i x := by
   interval_cases i <;> simp [rank, Nat.div_div_eq_div_mul] <;> omega
 
-set_option maxRecDepth 2000 in
 private theorem nibble_check : ∀ x y : Fin 16, ∀ i : Fin 9,
     rank i.val (lay (15-dep4 x y)) + rank (rank ((i.val+1)/2) x) y = i.val := by decide +kernel
 
@@ -4481,67 +3932,36 @@ end Stream
 namespace Stream
 open OMA.A079411.Compact
 
-set_option maxRecDepth 12000 in
 private theorem words1 : rangeCheck row 1 32 = true := by decide +kernel
-set_option maxRecDepth 12000 in
 private theorem words33 : rangeCheck row 33 32 = true := by decide +kernel
-set_option maxRecDepth 12000 in
 private theorem words65 : rangeCheck row 65 32 = true := by decide +kernel
-set_option maxRecDepth 12000 in
 private theorem words97 : rangeCheck row 97 32 = true := by decide +kernel
-set_option maxRecDepth 12000 in
 private theorem words129 : rangeCheck row 129 32 = true := by decide +kernel
-set_option maxRecDepth 12000 in
 private theorem words161 : rangeCheck row 161 32 = true := by decide +kernel
-set_option maxRecDepth 12000 in
 private theorem words193 : rangeCheck row 193 32 = true := by decide +kernel
-set_option maxRecDepth 12000 in
 private theorem words225 : rangeCheck row 225 32 = true := by decide +kernel
-set_option maxRecDepth 12000 in
 private theorem words257 : rangeCheck row 257 32 = true := by decide +kernel
-set_option maxRecDepth 12000 in
 private theorem words289 : rangeCheck row 289 32 = true := by decide +kernel
-set_option maxRecDepth 12000 in
 private theorem words321 : rangeCheck row 321 32 = true := by decide +kernel
-set_option maxRecDepth 12000 in
 private theorem words353 : rangeCheck row 353 32 = true := by decide +kernel
-set_option maxRecDepth 12000 in
 private theorem words385 : rangeCheck row 385 32 = true := by decide +kernel
-set_option maxRecDepth 12000 in
 private theorem words417 : rangeCheck row 417 32 = true := by decide +kernel
-set_option maxRecDepth 12000 in
 private theorem words449 : rangeCheck row 449 32 = true := by decide +kernel
-set_option maxRecDepth 12000 in
 private theorem words481 : rangeCheck row 481 32 = true := by decide +kernel
-set_option maxRecDepth 12000 in
 private theorem words513 : rangeCheck row 513 32 = true := by decide +kernel
-set_option maxRecDepth 12000 in
 private theorem words545 : rangeCheck row 545 32 = true := by decide +kernel
-set_option maxRecDepth 12000 in
 private theorem words577 : rangeCheck row 577 32 = true := by decide +kernel
-set_option maxRecDepth 12000 in
 private theorem words609 : rangeCheck row 609 32 = true := by decide +kernel
-set_option maxRecDepth 12000 in
 private theorem words641 : rangeCheck row 641 32 = true := by decide +kernel
-set_option maxRecDepth 12000 in
 private theorem words673 : rangeCheck row 673 32 = true := by decide +kernel
-set_option maxRecDepth 12000 in
 private theorem words705 : rangeCheck row 705 32 = true := by decide +kernel
-set_option maxRecDepth 12000 in
 private theorem words737 : rangeCheck row 737 32 = true := by decide +kernel
-set_option maxRecDepth 12000 in
 private theorem words769 : rangeCheck row 769 32 = true := by decide +kernel
-set_option maxRecDepth 12000 in
 private theorem words801 : rangeCheck row 801 32 = true := by decide +kernel
-set_option maxRecDepth 12000 in
 private theorem words833 : rangeCheck row 833 32 = true := by decide +kernel
-set_option maxRecDepth 12000 in
 private theorem words865 : rangeCheck row 865 32 = true := by decide +kernel
-set_option maxRecDepth 12000 in
 private theorem words897 : rangeCheck row 897 32 = true := by decide +kernel
-set_option maxRecDepth 12000 in
 private theorem words929 : rangeCheck row 929 32 = true := by decide +kernel
-set_option maxRecDepth 12000 in
 private theorem words961 : rangeCheck row 961 16 = true := by decide +kernel
 
 theorem allRows {k : ℕ} (hk : 0 < k) (hm : k ≤ 976) : row k = true := by
@@ -4673,7 +4093,6 @@ open OMA.A079411.Compact
 
 def firstRank (i : ℕ) := decide (fval i = fval 0 + rank i (D 0))
 
-set_option maxRecDepth 12000 in
 private theorem firstRanks : rangeCheck firstRank 0 1025 = true := by decide +kernel
 
 theorem initial_word (i : ℕ) (hi : i ≤ 1024) : fval i = fval 0 + rank i (D 0) :=
@@ -4681,9 +4100,7 @@ theorem initial_word (i : ℕ) (hi : i ≤ 1024) : fval i = fval 0 + rank i (D 0
 
 def rawRow (n : ℕ) := decide (fval n = if n ≤ 1 then n else n-fval (fval ((n+1)/2)))
 
-set_option maxRecDepth 12000 in
 theorem start_regular : rangeCheck rawRow 0 1024 = true := by decide +kernel
-set_option maxRecDepth 12000 in
 theorem end_regular : rangeCheck rawRow 999424 581 = true := by decide +kernel
 
 end Stream
@@ -4732,9 +4149,6 @@ theorem agrees {f : ℕ → ℕ} (hz : f 0=0) (ho : f 1=1) (bound : ∀ n, f n �
       exact (recur n (by omega)).symm
 
 end Stream
-
-namespace OMA.A079411.Compact
-end OMA.A079411.Compact
 
 namespace OMA.A079411.Compact
 theorem fval_agrees {f : ℕ → ℕ} (h0 : f 0 = 0) (h1 : f 1 = 1) (hle : ∀ n, f n ≤ n)
@@ -5591,10 +5005,6 @@ def pairCheck (k : ℕ) : Bool :=
   let f := pCached b (fword b) (fword (b+1)) (fword (b+2))
   decide (pairTail f r ((r-l)/2) l (f l) Totals.zero = row.totals)
 
-def pairBatch (k : ℕ) : ℕ → Bool
-  | 0 => true
-  | n+1 => pairCheck (k+n) && pairBatch k n
-
 end OMA.A079411.CenterCert
 end
 
@@ -5693,7 +5103,6 @@ def localSpec (m : ℕ) : Four :=
   let v := fun i => Stream.rank i m + Stream.rank (i+1) m
   ⟨1*v 0+1*v 1+1*v 2+1*v 3+1*v 4+1*v 5+1*v 6+1*v 7,8*v 0+7*v 1+6*v 2+5*v 3+4*v 4+3*v 5+2*v 6+1*v 7,64*v 0+49*v 1+36*v 2+25*v 3+16*v 4+9*v 5+4*v 6+1*v 7,512*v 0+343*v 1+216*v 2+125*v 3+64*v 4+27*v 5+8*v 6+1*v 7⟩
 
-set_option maxRecDepth 10000 in
 private theorem checkedTable : ∀ m : Fin 256, readByte m.val = localSpec m.val := by decide +kernel
 
 def shift (z : Four) (w : ℕ) : Four := ⟨z.c0,z.c1+w*z.c0,z.c2+w*(2*z.c1+w*z.c0),
@@ -5716,8 +5125,6 @@ def plainBlock (t : Totals) (v n w m : ℕ) : Totals :=
   let t := t.addRow ((v+Stream.rank 7 m)+(v+Stream.rank 8 m)) (2*(n+7)+1) (w+1)
   t
 
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 4000000 in
 theorem block_correct (t : Totals) (v n w m : ℕ) (hm : m<256) :
     addBlock t v n w m = plainBlock t v n w m := by
   have h := checkedTable ⟨m,hm⟩
@@ -5755,10 +5162,6 @@ def byteCheck (k : ℕ) : Bool :=
   let get := getMask b (Stream.diffWord (fword b)) (Stream.diffWord (fword (b+1)))
     (Stream.diffWord (fword (b+2)))
   decide (byteLoop get r ((r-l)/8) l (fval l) Totals.zero = row.totals)
-
-def byteBatch (k : ℕ) : ℕ → Bool
-  | 0 => true
-  | n+1 => byteCheck (k+n) && byteBatch k n
 
 end OMA.A079411.ByteMoments
 end
@@ -5886,7 +5289,6 @@ private def optRow (k : ℕ) : Bool :=
     if 1 ≤ k ∧ k < 310 then byteCheck k else pairCheck k
   else rowCheck k
 
-set_option maxRecDepth 20000 in
 private theorem optRow_sound (word : WordMatch) {k : ℕ} (h : optRow k = true) : rowCheck k = true := by
   unfold optRow at h
   split_ifs at h with hl hmid
@@ -5932,35 +5334,15 @@ end
 -- BinAgreement0
 section
 namespace OMA.A079411.CenterCert
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem rowGroup0 : rowBatch 0 8 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem rowGroup8 : rowBatch 8 8 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem rowGroup16 : rowBatch 16 8 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem rowGroup24 : rowBatch 24 8 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem rowGroup32 : rowBatch 32 8 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem rowGroup40 : rowBatch 40 8 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem rowGroup48 : rowBatch 48 8 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem rowGroup56 : rowBatch 56 8 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem rowGroup64 : rowBatch 64 8 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem rowGroup72 : rowBatch 72 8 = true := by decide +kernel
 end OMA.A079411.CenterCert
 end
@@ -5968,35 +5350,15 @@ end
 -- BinAgreement1
 section
 namespace OMA.A079411.CenterCert
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem rowGroup80 : rowBatch 80 8 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem rowGroup88 : rowBatch 88 8 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem rowGroup96 : rowBatch 96 8 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem rowGroup104 : rowBatch 104 8 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem rowGroup112 : rowBatch 112 8 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem rowGroup120 : rowBatch 120 8 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem rowGroup128 : rowBatch 128 8 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem rowGroup136 : rowBatch 136 8 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem rowGroup144 : rowBatch 144 8 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem rowGroup152 : rowBatch 152 8 = true := by decide +kernel
 end OMA.A079411.CenterCert
 end
@@ -6004,35 +5366,15 @@ end
 -- BinAgreement2
 section
 namespace OMA.A079411.CenterCert
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem rowGroup160 : rowBatch 160 8 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem rowGroup168 : rowBatch 168 8 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem rowGroup176 : rowBatch 176 8 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem rowGroup184 : rowBatch 184 8 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem rowGroup192 : rowBatch 192 8 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem rowGroup200 : rowBatch 200 8 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem rowGroup208 : rowBatch 208 8 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem rowGroup216 : rowBatch 216 8 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem rowGroup224 : rowBatch 224 8 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem rowGroup232 : rowBatch 232 8 = true := by decide +kernel
 end OMA.A079411.CenterCert
 end
@@ -6040,32 +5382,14 @@ end
 -- BinAgreement3
 section
 namespace OMA.A079411.CenterCert
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem rowGroup240 : rowBatch 240 8 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem rowGroup248 : rowBatch 248 8 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem rowGroup256 : rowBatch 256 8 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem rowGroup264 : rowBatch 264 8 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem rowGroup272 : rowBatch 272 8 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem rowGroup280 : rowBatch 280 8 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem rowGroup288 : rowBatch 288 8 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem rowGroup296 : rowBatch 296 8 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem rowGroup304 : rowBatch 304 7 = true := by decide +kernel
 end OMA.A079411.CenterCert
 end
@@ -6189,14 +5513,6 @@ theorem realBlock_actual (i : Fin 3) (k : ℕ) (hk : k<311) :
   change _ = (((err n+err (n+1):ℝ):ℂ)/(2*1000000)) * _
   simp only [err,show alpha=_root_.A079411.alpha from rfl]
   push_cast;ring
-
-theorem actual_signal_lower :
-    99995/100000 ≤ (∑ i : Fin 3, _root_.A079411.KernelNodes.cfun i *
-      ∑ k ∈ Finset.range 311, actualCubicBlock (compactCenter i) (binRow k).left (binRow k).right).re := by
-  have he (i : Fin 3) : (∑ k ∈ Finset.range 311, realBlock i (binRow k).left (binRow k).right (binRow k).totals.atIndex)
-      = (∑ k ∈ Finset.range 311, actualCubicBlock (compactCenter i) (binRow k).left (binRow k).right) :=
-    Finset.sum_congr rfl (fun k hk => realBlock_actual i k (Finset.mem_range.mp hk))
-  simpa only [he] using signal_lower_complex
 
 end OMA.A079411.CenterCert
 end
