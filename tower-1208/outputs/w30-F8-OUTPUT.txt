@@ -1,0 +1,7 @@
+windows 1907 loaded 5.7s
+F8 twin-side ledger: exact walk identity + front bound 12Sa+2Sb<=12c over all 1839
+   twins 1839   exact identity e-2E = S(M): 1839/1839
+   front bound 12Sa+2Sb <= 12c : 1839/1839   Sc>0 windows: 0
+   census (|C|, bound ok): {(1, True): 8, (2, True): 8, (3, True): 16, (4, True): 40, (5, True): 128, (6, True): 280, (7, True): 1359}
+   --- tightest slack 12c-(12Sa+2Sb): [(0, 1, 'xxx', 1, 1, 0, 12), (0, 1, 'xxx', 1, 1, 0, 12), (0, 2, 'xxx', 1, 1, 0, 12), (0, 2, 'xxx', 1, 1, 0, 12), (0, 4, 'xxx', 1, 1, 0, 12), (0, 4, 'xxx', 1, 1, 0, 12), (0, 5, 'xxx', 2, 1, 0, 12), (0, 5, 'xxx', 2, 1, 0, 12), (0, 6, 'xxx', 2, 1, 0, 12), (0, 6, 'xxx', 2, 1, 0, 12)]
+done 6.8s

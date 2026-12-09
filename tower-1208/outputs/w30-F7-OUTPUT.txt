@@ -1,0 +1,14 @@
+F7 MEASURE Q(y)=e(P\{a,y})/q(y) at REAL Cp windows (ac-twin, Min(C)&Cp<>empty)
+   ac-twin windows with Min(C)&Cp<>empty: 1169
+   Q(y) >= 4 face: 575 ok / 124 fail ; first fails [(4, (0, 0, 9, 0), (0, 1, 3), 2, 2, 1, 2), (5, (0, 0, 9, 0, 2), (0, 1, 3), 2, 3, 1, 3), (6, (60, 36, 0, 0, 36, 0), (2, 3, 5), 1, 3, 1, 3), (6, (60, 36, 0, 0, 8, 0), (2, 3, 5), 1, 3, 1, 3), (6, (0, 0, 9, 0, 2, 9), (0, 1, 3), 2, 6, 2, 3), (6, (0, 0, 9, 0, 2, 9), (0, 1, 3), 5, 6, 2, 3)]
+   L-R3 at real Cp windows: 966 ok / 0 fail
+   --- minQ / maxQ by |C|:
+      |C|=1   minQ=2    maxQ=2
+      |C|=2   minQ=3    maxQ=6
+      |C|=3   minQ=2    maxQ=12
+      |C|=4   minQ=2    maxQ=20
+      |C|=5   minQ=2    maxQ=30
+   --- C1 Cp windows (none expected): max feasible K in 12c>=16Sa+2Sb+2K*Sc: {}
+   tightest (|C|,Kfeas,budget,Sc,minQ,rows,tri): []
+windows 1907 loaded 8.3s
+done 8.3s

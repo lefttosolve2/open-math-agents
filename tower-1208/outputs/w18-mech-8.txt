@@ -1,0 +1,3 @@
+F4c  mechanism: is the (a,b)-swap of the triple multiset induced by an automorphism?
+   C1 windows 106   twins 102   non-twin 4   pointwise induced 4
+   failures 0

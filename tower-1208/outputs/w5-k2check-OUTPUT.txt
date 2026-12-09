@@ -1,0 +1,9 @@
+n=3 done {'posets': 5, 'two_min': 2, 'A_empty': 1, 'B_empty': 2, 'both_single': 0} bad={'K1': 0, 'K2': 0, 'K3': 0, 'K4': 0}
+n=4 done {'posets': 21, 'two_min': 9, 'A_empty': 3, 'B_empty': 8, 'both_single': 1} bad={'K1': 0, 'K2': 0, 'K3': 0, 'K4': 0}
+n=5 done {'posets': 84, 'two_min': 36, 'A_empty': 11, 'B_empty': 27, 'both_single': 5} bad={'K1': 0, 'K2': 0, 'K3': 0, 'K4': 0}
+n=6 done {'posets': 402, 'two_min': 170, 'A_empty': 42, 'B_empty': 113, 'both_single': 27} bad={'K1': 0, 'K2': 0, 'K3': 0, 'K4': 0}
+n=7 done {'posets': 2447, 'two_min': 984, 'A_empty': 245, 'B_empty': 549, 'both_single': 161} bad={'K1': 0, 'K2': 0, 'K3': 0, 'K4': 0}
+n=8 done {'posets': 19446, 'two_min': 7242, 'A_empty': 1806, 'B_empty': 3468, 'both_single': 1160} bad={'K1': 0, 'K2': 0, 'K3': 0, 'K4': 0}
+n=9 done {'posets': 202677, 'two_min': 68119, 'A_empty': 16563, 'B_empty': 29036, 'both_single': 10224} bad={'K1': 0, 'K2': 0, 'K3': 0, 'K4': 0}
+STATS {'posets': 202677, 'two_min': 68119, 'A_empty': 16563, 'B_empty': 29036, 'both_single': 10224}
+FAILURES {'K1': 0, 'K2': 0, 'K3': 0, 'K4': 0}

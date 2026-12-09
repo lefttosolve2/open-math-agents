@@ -1,0 +1,6 @@
+windows 1907 loaded in 4.2s
+S6 mass identity (M') in the Min(C)&A form + the front-placement bound (all legs)
+   (M') identity: 1839/1839 exact, 0 failures
+   front-placement bound 6Sa + Sb <= 6c (a,c-twin C1): 1839/1839
+   (M') mirror at b,c-twin C1 windows: 1/1 exact
+done 5.1s

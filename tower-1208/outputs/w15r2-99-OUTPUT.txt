@@ -1,0 +1,31 @@
+S0 brute-vs-DP: posets 405  e/pair mismatches 0
+S1 star-formula vs direct Q pairs: windows 851  mismatches 0
+
+=== F3/QM: poset spectrum census (band-clean vs all-on-grid) ===
+n  reps  A000112  towers  A000930  grid  band  band&notgrid  |Min|>=3
+1  1  1  1  1  1  1  0  0   t=0.3
+2  2  2  1  1  1  1  0  0   t=0.3
+3  5  5  2  2  2  2  0  1   t=0.3
+4  16  16  3  3  3  3  0  4   t=0.3
+5  63  63  4  4  4  4  0  20   t=0.3
+6  318  318  6  6  6  6  0  121   t=0.3
+7  2045  2045  9  9  9  9  0  913   t=0.5
+8  16999  16999  13  13  13  13  0  8696   t=2.1
+9  183231  183231  19  19  19  19  0  105355   t=36.3
+
+=== F1/F2/F4: window census |P| <= 9 ===
+  |P|=1 done t=36.3  {"L1fail": 0, "L1scope": 0, "band_anti": 0, "band_dge3": 0, "bandwin": 1, "dge3": 0, "grid_anti": 0, "grid_dge3": 0, "gridwin": 1, "naiveNontower": 0, "sigbig": 0, "sigquant": 0, "starclean": 1, "win": 1}
+  |P|=2 done t=36.3  {"L1fail": 0, "L1scope": 0, "band_anti": 0, "band_dge3": 0, "bandwin": 4, "dge3": 0, "grid_anti": 0, "grid_dge3": 0, "gridwin": 4, "naiveNontower": 0, "sigbig": 0, "sigquant": 0, "starclean": 5, "win": 6}
+  |P|=3 done t=36.3  {"L1fail": 0, "L1scope": 0, "band_anti": 0, "band_dge3": 0, "bandwin": 9, "dge3": 0, "grid_anti": 0, "grid_dge3": 0, "gridwin": 9, "naiveNontower": 0, "sigbig": 0, "sigquant": 4, "starclean": 20, "win": 29}
+  |P|=4 done t=36.3  {"L1fail": 0, "L1scope": 0, "band_anti": 0, "band_dge3": 0, "bandwin": 15, "dge3": 0, "grid_anti": 0, "grid_dge3": 0, "gridwin": 15, "naiveNontower": 0, "sigbig": 13, "sigquant": 13, "starclean": 81, "win": 148}
+  |P|=5 done t=36.4  {"L1fail": 0, "L1scope": 0, "band_anti": 0, "band_dge3": 0, "bandwin": 25, "dge3": 0, "grid_anti": 0, "grid_dge3": 0, "gridwin": 25, "naiveNontower": 0, "sigbig": 109, "sigquant": 36, "starclean": 360, "win": 851}
+  |P|=6 done t=36.5  {"L1fail": 0, "L1scope": 0, "band_anti": 0, "band_dge3": 0, "bandwin": 40, "dge3": 0, "grid_anti": 0, "grid_dge3": 0, "gridwin": 40, "naiveNontower": 0, "sigbig": 803, "sigquant": 95, "starclean": 1974, "win": 5972}
+  |P|=7 done t=38.4  {"L1fail": 0, "L1scope": 0, "band_anti": 0, "band_dge3": 0, "bandwin": 61, "dge3": 0, "grid_anti": 0, "grid_dge3": 0, "gridwin": 61, "naiveNontower": 0, "sigbig": 6461, "sigquant": 271, "starclean": 13609, "win": 52273}
+  |P|=8 done t=64.6  {"L1fail": 0, "L1scope": 0, "band_anti": 0, "band_dge3": 0, "bandwin": 92, "dge3": 0, "grid_anti": 0, "grid_dge3": 0, "gridwin": 92, "naiveNontower": 0, "sigbig": 65599, "sigquant": 1007, "starclean": 124437, "win": 585612}
+  |P|=9 done t=631.6  {"L1fail": 0, "L1scope": 0, "band_anti": 0, "band_dge3": 0, "bandwin": 138, "dge3": 0, "grid_anti": 0, "grid_dge3": 0, "gridwin": 138, "naiveNontower": 0, "sigbig": 872944, "sigquant": 4805, "starclean": 1515599, "win": 8472905}
+
+FACES {"L1fail": 0, "L1scope": 0, "band_anti": 0, "band_dge3": 0, "bandwin": 138, "dge3": 0, "grid_anti": 0, "grid_dge3": 0, "gridwin": 138, "naiveNontower": 0, "sigbig": 872944, "sigquant": 4805, "starclean": 1515599, "win": 8472905}
+KILLERS {"CC": 3505589, "CD": 3529620, "DD": 1550430}
+SHAPES(star-clean,|D|>=2) {"antichain2": 340092, "antichain3": 129351, "antichain4": 28406, "antichain5": 4403, "antichain6": 611, "antichain7": 80, "antichain8": 9, "chain2": 82952, "d3-rel1": 60627, "d3-rel2": 43581, "d3-rel3": 2921, "d4-rel1": 13466, "d4-rel2": 23466, "d4-rel3": 23435, "d4-rel4": 15469, "d4-rel5": 7451, "d4-rel6": 211, "d5-rel1": 1179, "d5-rel10": 20, "d5-rel2": 3871, "d5-rel3": 7968, "d5-rel4": 12280, "d5-rel5": 11393, "d5-rel6": 11234, "d5-rel7": 6444, "d5-rel8": 2555, "d5-rel9": 903, "d6-rel1": 63, "d6-rel10": 2480, "d6-rel11": 1454, "d6-rel12": 614, "d6-rel13": 238, "d6-rel14": 50, "d6-rel2": 297, "d6-rel3": 926, "d6-rel4": 2268, "d6-rel5": 3271, "d6-rel6": 4321, "d6-rel7": 4704, "d6-rel8": 4522, "d6-rel9": 3780, "d7-rel1": 2, "d7-rel10": 1612, "d7-rel11": 1575, "d7-rel12": 1342, "d7-rel13": 979, "d7-rel14": 714, "d7-rel15": 393, "d7-rel16": 201, "d7-rel17": 98, "d7-rel18": 32, "d7-rel19": 8, "d7-rel2": 6, "d7-rel3": 67, "d7-rel4": 162, "d7-rel5": 318, "d7-rel6": 607, "d7-rel7": 877, "d7-rel8": 1369, "d7-rel9": 1474, "d8-rel10": 234, "d8-rel11": 240, "d8-rel12": 283, "d8-rel13": 286, "d8-rel14": 292, "d8-rel15": 267, "d8-rel16": 216, "d8-rel17": 170, "d8-rel18": 111, "d8-rel19": 83, "d8-rel20": 40, "d8-rel21": 22, "d8-rel22": 11, "d8-rel23": 5, "d8-rel24": 2, "d8-rel3": 5, "d8-rel4": 10, "d8-rel5": 13, "d8-rel6": 25, "d8-rel7": 55, "d8-rel8": 107, "d8-rel9": 175}
+t=631.6
+DONE99

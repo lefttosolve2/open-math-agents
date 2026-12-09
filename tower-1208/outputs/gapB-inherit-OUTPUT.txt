@@ -1,0 +1,10 @@
+n=3: cumulative |Min|=2 posets 2, implications ok 0, counterexamples 0
+n=4: cumulative |Min|=2 posets 9, implications ok 4, counterexamples 0
+n=5: cumulative |Min|=2 posets 36, implications ok 19, counterexamples 0
+n=6: cumulative |Min|=2 posets 170, implications ok 132, counterexamples 0
+n=7: cumulative |Min|=2 posets 984, implications ok 914, counterexamples 0
+n=8: cumulative |Min|=2 posets 7242, implications ok 7114, counterexamples 0
+n=9: cumulative |Min|=2 posets 68119, implications ok 67891, counterexamples 0
+
+counterexamples: []
+total 68119 R-interior 67891 ok 67891

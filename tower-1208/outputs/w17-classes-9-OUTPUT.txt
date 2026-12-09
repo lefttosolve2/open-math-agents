@@ -1,0 +1,10 @@
+  n= 2 windows=3 A=2 grid=2 grid_A=2 A_s2=2  [0.0s]
+  n= 3 windows=9 A=2 B=1 B0=1 C=4 grid=2 grid_A=2 A_s2=2 B_e_identity_ok=1 B_e_lt_2eC_ok=1 B_U_ok=1  [0.0s]
+  n= 4 windows=32 A=4 B=4 B0=3 C=19 grid=2 grid_A=2 A_s2=4 B_e_identity_ok=4 B_e_lt_2eC_ok=4 B_U_ok=4  [0.0s]
+  n= 5 windows=136 A=10 B=17 B0=11 C=93 grid=4 grid_A=4 A_s2=10 B_e_identity_ok=17 B_e_lt_2eC_ok=17 B_U_ok=17  [0.0s]
+  n= 6 windows=734 A=32 B=85 B0=47 C=554 grid=6 grid_A=6 A_s2=32 B_e_identity_ok=85 B_e_lt_2eC_ok=85 B_U_ok=85  [0.1s]
+  n= 7 windows=5014 A=126 B=513 B0=255 C=4057 grid=8 grid_A=8 A_s2=126 B_e_identity_ok=513 B_e_lt_2eC_ok=513 B_U_ok=513  [1.1s]
+  n= 8 windows=44147 A=636 B=3844 B0=1727 C=37622 grid=12 grid_A=12 A_s2=636 B_e_identity_ok=3844 B_e_lt_2eC_ok=3844 B_U_ok=3844  [3.0s]
+  n= 9 windows=502745 A=4090 B=36235 B0=14954 C=445421 grid=18 grid_A=18 A_s2=4090 B_e_identity_ok=36235 B_e_lt_2eC_ok=36235 B_U_ok=36235  [43.6s]
+  TOTALS: {'windows': 552820, 'A': 4902, 'A_s2': 4902, 'grid': 54, 'grid_A': 54, 'A0': 2451, 'C': 487770, 'B0': 16998, 'B': 40699, 'B_e_identity_ok': 40699, 'B_e_lt_2eC_ok': 40699, 'B_U_ok': 40699}
+  non-A grid witnesses (must be empty): []

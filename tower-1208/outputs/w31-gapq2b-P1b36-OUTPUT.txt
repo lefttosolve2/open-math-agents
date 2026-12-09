@@ -1,0 +1,37 @@
+loaded 1907 windows in 4.3s
+
+P1b per-window roster of tau_S at the 110 ac-twin |A|>=2 windows
+   dep  C     cls |A|  |B| |C'| | nS pairs fixed notLE fpPres fpSwap | chains |LE(C)| lev2
+   10   254   xxx 2    0   0    |   0     0     0     0      0      0 | 0 144 [(2, 2, 2)]
+   10   254   xxx 2    0   0    |   0     0     0     0      0      0 | 0 24 [(2, 2, 2)]
+   10   254   xxx 2    0   0    |   0     0     0     0      0      0 | 0 17 [(2, 2, 2)]
+   9    374   xxx 2    0   0    |   0     2     0     0      4      4 | 24 24 [(2, 2, 2)]
+   9    374   xxx 2    0   0    |   0     0     0     0      0      0 | 0 60 [(2, 2, 2)]
+   9    374   xxx 2    0   0    |   0     0     0     0      0      0 | 0 40 [(2, 2, 2)]
+   9    374   xxx 2    0   0    |   0     0     0     0      0      0 | 0 40 [(2, 2, 2)]
+   9    374   xxx 2    0   0    |   0     0     0     0      0      0 | 0 20 [(2, 2, 2)]
+   9    455   xxx 2    0   0    |   0     0     0     0      0      0 | 0 12 [(2, 2, 2)]
+   9    462   xxx 2    0   0    |   0     1     0     0      2      2 | 12 12 [(2, 2, 2)]
+   windows violating (fixed=0, all swaps are LEs, fp preserved AND fp-swapped): 62/110
+   (fp_preserved == fp_swapped == pairs: at these windows fp(L) is DIAGONAL, so
+    swap(fp(L)) = fp(L); the involution pairs equal signatures, pairing is vacuous)
+
+P3 mass ledger S5: C1a + minima walk, front-placement slack vs (3-k) deficit
+   ledger slack == 2*Sum(3-k(y))e(C\{y}) : 1724/1907 windows, failures 183 {'xyz': 45, 'xxy': 22, 'xxx': 110, 'xyx': 5, 'yzz': 1}
+   minima above at least one of a,b,c, by class: {'xxx': 147, 'xyz': 45, 'xxy': 23, 'xyx': 5, 'yzz': 1}
+   six C=847   cls=xyx  Min(C)=[1, 4] k(y)=[0, 3] |A|=1 |B|=1 |C'|=1 |OUT|=4 lev2=[]
+   six C=815   cls=xyx  Min(C)=[2, 4] k(y)=[0, 3] |A|=1 |B|=1 |C'|=1 |OUT|=4 lev2=[]
+   six C=923   cls=yzz  Min(C)=[4, 5] k(y)=[3, 0] |A|=1 |B|=1 |C'|=1 |OUT|=4 lev2=[]
+   six C=942   cls=xyx  Min(C)=[4, 6] k(y)=[0, 3] |A|=1 |B|=1 |C'|=1 |OUT|=4 lev2=[]
+   six C=750   cls=xyx  Min(C)=[3, 4] k(y)=[0, 3] |A|=1 |B|=1 |C'|=1 |OUT|=4 lev2=[]
+   six C=702   cls=xyx  Min(C)=[1, 3] k(y)=[0, 3] |A|=1 |B|=1 |C'|=1 |OUT|=4 lev2=[]
+
+P6 equivalence legs, each counted
+   leg A  [alpha=beta pointwise] <=> [class xxx or xxy, i.e. Us[0]=Us[1]]: 1907/1907
+   leg B  ac-twin & |A|>=2 => swapinv: 1839/1839
+   leg C  ac-twin & (B or C' nonempty) => |A|=1: 1839/1839
+   leg D  tau_S is signature-preserving at ac-twins: see P1 (%d pairs, all preserved)
+   leg E  GAP-Q2 violations at ac-twins: 0
+   leg F  |A|>=2 total 133 ; ac-twin share 110
+
+done 4.6s

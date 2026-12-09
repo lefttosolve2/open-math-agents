@@ -1,0 +1,12 @@
+windows 1907 loaded 6.0s
+F11 closing identity at all 1839 a,c-twin C1 windows (census over the 1907 corpus)
+   (*) exact at twins: 1839/1839
+   --- the six: C nC c Sa Sb Sc So | 12c-12Sa-2Sb | 3(E_ac-E_bc) lhs rhs
+      C=847   nC=7 c=52    Sa=40   Sb=0  Sc=0  So=12  | 144 | 0 = 0
+      C=815   nC=7 c=52    Sa=40   Sb=0  Sc=0  So=12  | 144 | 0 = 0
+      C=942   nC=7 c=22    Sa=16   Sb=0  Sc=0  So=6   | 72 | 0 = 0
+      C=750   nC=7 c=66    Sa=48   Sb=0  Sc=0  So=18  | 216 | 0 = 0
+      C=702   nC=7 c=66    Sa=48   Sb=0  Sc=0  So=18  | 216 | 0 = 0
+   --- tightest front slacks 12c-(12Sa+2Sb): [(0, 1, 'xxx', 1, 1, 0, 0, 0, 0, 1), (0, 1, 'xxx', 1, 1, 0, 0, 0, 0, 1), (0, 2, 'xxx', 1, 1, 0, 0, 0, 0, 1), (0, 2, 'xxx', 1, 1, 0, 0, 0, 0, 1), (0, 4, 'xxx', 1, 1, 0, 0, 0, 0, 1), (0, 4, 'xxx', 1, 1, 0, 0, 0, 0, 1)]
+   min slack over twins: 0 ; windows with slack<12 (a Cp element of mass>=12 is impossible): 1724
+done 7.2s

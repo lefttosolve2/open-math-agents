@@ -1,0 +1,50 @@
+== Q1  d3 / T / dk / G definition audit (own derivation) ==
+box 0..12: 2197 triples | d3(direct) vs memo P-formula mismatches 0
+           T = dk + G failures 0 | G antisymmetry failures 0 | G!=0 at min(a,b)=0 0
+           values: G(1,2,1)=4 G(2,1,2)=-6 G(1,2,2)=6 G(2,1,1)=-4 G(1,3,1)=8 G(2,3,2)=10
+           NOTE the identity T=dk+G is an algebraic tautology of the two formulas (coefficients of (beta-alpha) sum to min(a,b)+1); the audit weight rests on the SUM identities below, not on the pointwise rearrangement.
+[n=10 dump] recs 1403 | Z3-vs-dump (e,A,E,c) mismatches 0 | mu 0 | sum dk = kappa_a-kappa_b (my Z3) 0 bad | (dump A,E) 0 bad | sumG!=0 on 0
+[|P|<=9 dump] recs 398 | Z3-vs-dump (e,A,E,c) mismatches 0 | mu 0 | sum dk = kappa_a-kappa_b (my Z3) 0 bad | (dump A,E) 0 bad | sumG!=0 on 0
+== Q3  rank of the C1 functional span vs C1+T (own elimination over Q) ==
+box 0..8 :   729 triples | rank(C1 6 rows) = 3 | rank(dk rows 1..3 only)=3 | rank(C1,T) = 4 | rank(C1,G) = 4 | rank(C1,dk) = 3
+box 0..10:  1331 triples | rank(C1 6 rows) = 3 | rank(dk rows 1..3 only)=3 | rank(C1,T) = 4 | rank(C1,G) = 4 | rank(C1,dk) = 3
+box 0..12:  2197 triples | rank(C1 6 rows) = 3 | rank(dk rows 1..3 only)=3 | rank(C1,T) = 4 | rank(C1,G) = 4 | rank(C1,dk) = 3
+box 0..14:  3375 triples | rank(C1 6 rows) = 3 | rank(dk rows 1..3 only)=3 | rank(C1,T) = 4 | rank(C1,G) = 4 | rank(C1,dk) = 3
+(T not in span iff rank goes 3 -> 4, printed above; a direct solve of the 6x2197 system for T is rank-deficient by construction)
+== Q4  L7 free witnesses: every printed C1 quantity recomputed ==
+((0,2,0),(2,1,2))            e=50 A=(12, 14, 12) E=(4, 5, 4) c=2 kappa=(4, 4, 4) mu=126 sigma=('2/3', '2/3', '2/3') C1all=True sumG=-6 sumT=-6 RcorrLHS=-3
+      C1a e=2E+12c: 50 == 50 True | C1b kappa equal: True | C1c sigma=2/3: True
+mirror ((1,2,2),(2,0,0))     e=50 A=(14, 12, 12) E=(4, 4, 5) c=2 kappa=(4, 4, 4) mu=126 sigma=('2/3', '2/3', '2/3') C1all=True sumG=6 sumT=6 RcorrLHS=3
+      C1a e=2E+12c: 50 == 50 True | C1b kappa equal: True | C1c sigma=2/3: True
+((0,2,0),(1,1,1),(2,1,2))    e=74 A=(18, 20, 18) E=(6, 7, 6) c=3 kappa=(6, 6, 6) mu=186 sigma=('2/3', '2/3', '2/3') C1all=True sumG=-6 sumT=-6 RcorrLHS=-3
+      C1a e=2E+12c: 74 == 74 True | C1b kappa equal: True | C1c sigma=2/3: True
+((0,3,0),(1,4,1),(3,0,3))    e=84 A=(22, 28, 22) E=(7, 10, 7) c=3 kappa=(8, 8, 8) mu=222 sigma=('2/3', '2/3', '2/3') C1all=True sumG=12 sumT=12 RcorrLHS=6
+      C1a e=2E+12c: 84 == 84 True | C1b kappa equal: True | C1c sigma=2/3: True
+== Q5  realization scans, dumps (|P| <= 9 and n = 10) ==
+[|P|<=9] 398 recs | C1 398 | sumG!=0 0 | witness multiset hits 0 | profile hits 0
+[n=10] 1403 recs | C1 1403 | sumG!=0 0 | witness multiset hits 0 | profile hits 0
+== Q6  L2 closed forms (dumps) ==
+[L2 n=10] 1403 recs | p closed-form != DP 0 | q 0 | u_< non-integer 0 | v_< non-integer 0 | sum u_< != N_P(a<b) 0 | sum v_< != N_(P-c)(a<b) 0
+[L2 |P|<=9] 398 recs | p closed-form != DP 0 | q 0 | u_< non-integer 0 | v_< non-integer 0 | sum u_< != N_P(a<b) 0 | sum v_< != N_(P-c)(a<b) 0
+== Q6  taxonomy (Q1/Q16 claim) ==
+[taxonomy C:\Users\user\shop4\data\tower-lemma-1206\w20-c1-dump-10.jsonl] forms: {'T=0': 1368, '3:2 +4/-6': 5, '1:1': 29, '2:3 +6/-4': 1}
+   form T=0       swap=True twin=True Us=xxx : 1354
+   form 1:1       swap=True twin=False Us=xyz : 29
+   form T=0       swap=True twin=True Us=xxz : 14
+   form 3:2 +4/-6 swap=False twin=False Us=xyx : 5
+   form 2:3 +6/-4 swap=False twin=False Us=xyy : 1
+   3:2 roster C=847 rows=(240, 176, 208, 96, 0, 0, 0, 0, 767, 246) tri=(4, 5, 7) Us=(103, 107, 103) form=3:2 +4/-6 T={-12: 8, 0: 32, 8: 12} k=4 swap=False
+   3:2 roster C=815 rows=(240, 176, 208, 96, 0, 0, 0, 0, 767, 246) tri=(4, 6, 7) Us=(103, 109, 103) form=3:2 +4/-6 T={-12: 8, 0: 32, 8: 12} k=4 swap=False
+   3:2 roster C=923 rows=(252, 356, 0, 224, 132, 0, 0, 0, 100, 236) tri=(2, 5, 6) Us=(107, 103, 103) form=2:3 +6/-4 T={-8: 30, 0: 55, 12: 20} k=10 swap=False
+   3:2 roster C=942 rows=(0, 1013, 577, 1013, 0, 528, 0, 81, 725, 0) tri=(0, 4, 6) Us=(55, 61, 55) form=3:2 +4/-6 T={-12: 4, 0: 12, 8: 6} k=2 swap=False
+   3:2 roster C=750 rows=(0, 373, 321, 373, 0, 273, 0, 80, 0, 501) tri=(0, 4, 8) Us=(79, 109, 79) form=3:2 +4/-6 T={-12: 12, 0: 36, 8: 18} k=6 swap=False
+   3:2 roster C=702 rows=(0, 373, 321, 373, 0, 273, 0, 80, 0, 501) tri=(0, 6, 8) Us=(87, 103, 87) form=3:2 +4/-6 T={-12: 12, 0: 36, 8: 18} k=6 swap=False
+[rebuild n=10] 1403 recs | fp mismatches 0 | e 0 | A 0 | mu 0 | sum dk 0 | LHS!=0 or 2LHS!=sumT 0 | two engines 0 | sumG!=0 0 | not-C1 0 | R1 0
+[rebuild |P|<=9] 398 recs | fp mismatches 0 | e 0 | A 0 | mu 0 | sum dk 0 | LHS!=0 or 2LHS!=sumT 0 | two engines 0 | sumG!=0 0 | not-C1 0 | R1 0
+== Q2/Q6  fence sweep |P| <= 8 (all |D|=3 antichain windows) ==
+windows 23880 | Z3-vs-DP mismatches 0 | mu mismatches 0 | sum dk vs kappa 0 | 2*LHS vs sumT 0 | w18-pair engine 0
+C1 windows 106 | balance failures 0 | R1 failures (ALL windows) 0 | sumG!=0 0
+L2: p closed-form != DP 0 | q 0 | sum u_< != N_P 0 | sum v_< != N_(P-c) 0 | non-C1 windows with sumT=0 10233
+sigma census: quantized 106 | all-2/3 106 | C1-vs-quantized disagreement 0 | windows with sumT=0 6043 of 23880
+|P|<=8 realization scan: multiset hits 0 of 4 witnesses | profile hits 0
+elapsed 59.6s

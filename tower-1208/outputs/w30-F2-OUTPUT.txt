@@ -1,0 +1,24 @@
+windows 1907 loaded 5.7s
+F2 MEASURE Q(y)=e(P\{a,y})/q(y) for y in Min(C)&Wb at all a,c-twin C1 windows
+   pairs (y in Min&Wb, region<>OUT) at twins: 1901 ;  brute-LE check on e(P\{a,y}) at |C|<=7: 1901 ok / 0 bad
+   front placement (2q,2q,2q,6q): 1901/1901  violations 0
+   binom-shuffle K=2*binom(nC+1,2) (desk Q says NOT valid in general): 8 ok / 1893 fail
+   L-R3  e(P\{a,y}) >= 2q(y) + 4*sum_{m in Min&A}e(C\y\m):  0 ok / 0 fail  []
+   non-integral e(P\{a,y})/q(y): 161
+   --- (region,|C|,Q,integral) census:
+      reg=A    nC=1  Q=2    integral=True  : 8
+      reg=A    nC=2  Q=2    integral=True  : 8
+      reg=A    nC=3  Q=2    integral=True  : 16
+      reg=A    nC=4  Q=2    integral=True  : 40
+      reg=A    nC=5  Q=2    integral=True  : 128
+      reg=A    nC=6  Q=2    integral=False : 12
+      reg=A    nC=6  Q=2    integral=True  : 252
+      reg=A    nC=6  Q=3    integral=False : 25
+      reg=A    nC=6  Q=4    integral=True  : 8
+      reg=A    nC=7  Q=2    integral=False : 31
+      reg=A    nC=7  Q=2    integral=True  : 1272
+      reg=A    nC=7  Q=3    integral=False : 92
+      reg=A    nC=7  Q=4    integral=False : 1
+      reg=A    nC=7  Q=4    integral=True  : 8
+   --- minQ by (region,|C|): {('A', 1): 2, ('A', 2): 2, ('A', 3): 2, ('A', 4): 2, ('A', 5): 2, ('A', 6): 2, ('A', 7): 2}
+done 7.2s

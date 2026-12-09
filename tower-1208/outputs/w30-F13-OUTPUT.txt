@@ -1,0 +1,16 @@
+windows 1907 loaded 5.5s
+F13 residual (R-mass) squeeze: sum R_x = 3e-sumA-2E-6c and the sharp budget
+   twins 1839 ;  identity sum R_x = 3e-sumA-2E-6c = 2E+30c-3kappa: 1839/1839
+   CLOSURE by S-r3 (sum R < 18Sa+12Sb+6So+8*minCp mass): 0/1839 twins
+   closure by (|C|, closed): {(1, False): 8, (2, False): 8, (3, False): 16, (4, False): 40, (5, False): 128, (6, False): 280, (7, False): 1359}
+   --- tightest headroom  sumR - (18Sa+12Sb+6So)  (needs < 8*Sc to close):
+      C=1     cls=xxx  nC=1 c=1     kap=2     | sumR=36      rhs=18      headroom=18     Sc=0
+      C=1     cls=xxx  nC=1 c=1     kap=2     | sumR=36      rhs=18      headroom=18     Sc=0
+      C=2     cls=xxx  nC=1 c=1     kap=2     | sumR=36      rhs=18      headroom=18     Sc=0
+      C=2     cls=xxx  nC=1 c=1     kap=2     | sumR=36      rhs=18      headroom=18     Sc=0
+      C=4     cls=xxx  nC=1 c=1     kap=2     | sumR=36      rhs=18      headroom=18     Sc=0
+      C=4     cls=xxx  nC=1 c=1     kap=2     | sumR=36      rhs=18      headroom=18     Sc=0
+      C=5     cls=xxx  nC=2 c=1     kap=2     | sumR=36      rhs=18      headroom=18     Sc=0
+      C=5     cls=xxx  nC=2 c=1     kap=2     | sumR=36      rhs=18      headroom=18     Sc=0
+   the six (headroom ascending): [(942, 460, 784, 324), (815, 1064, 1856, 792), (847, 1064, 1856, 792), (702, 1380, 2352, 972), (750, 1380, 2352, 972)]
+done 6.4s

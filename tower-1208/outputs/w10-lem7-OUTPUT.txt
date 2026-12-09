@@ -1,0 +1,21 @@
+level 2 done: 0.0 s
+level 3 done: 0.0 s
+level 4 done: 0.0 s
+level 5 done: 0.0 s
+level 6 done: 0.1 s
+level 7 done: 0.6 s
+{
+ "anti2_pairs": 18803,
+ "chain_pairs": 228,
+ "chain_pair_levels": 410,
+ "twins": 2370,
+ "twin_band": 2370,
+ "twin_half": 2370,
+ "anti2_windows": 2934,
+ "chain_windows": 58
+}
+l101_fail: []
+l102_fail: []
+l103_fail: []
+twin_fail: []
+elapsed 0.6 s

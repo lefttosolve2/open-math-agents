@@ -1,0 +1,1 @@
+n=10 posets 20000/2567284 pairs=2406350 star=563714 naive=0 hyp=0 hyp_ok=0  363s (18.15 ms/poset)

@@ -1,0 +1,6 @@
+windows 1907 loaded 4.2s
+G5 twin automorphism face (Q-KAPPA machine check)
+   a,c-twin C1 windows 1839 ; A_a<>A_c on 0 ; E_ab<>E_bc on 0 ; a<->c relabel moves the poset on 0
+   b,c-twin C1 windows 1835 ; A_b<>A_c on 0 ; E_ab<>E_ac on 0 ; b<->c relabel moves the poset on 0
+   kappa_a - kappa_c nonzero at a,c-twin windows: 0/1839
+done 4.2s

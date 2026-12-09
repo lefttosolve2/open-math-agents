@@ -1,0 +1,19 @@
+loaded 1907 C1 windows in 5.6s
+U9 level-2 asymmetry book at twins (exact recursions + the coefficient book)
+   exact recursion e(a,c,m)/e(b,c,m) at level 2: failures 0 (over all m of all twins)
+   book identity d1sum = 3*(MC2 - MB2 + pairsum): failures 0 / 1839 twins
+   (a c) automorphism face e(a,S)=e(c,S) and E_ab=E_bc: failures 0 / 1839 twins
+   rows with B<>0 or Cp<>0 (proper twins): C cls |A| |B| |Cp| d1 d2 MB1 MC1 MB2 MC2 pair 12m3
+      C=702   xyx 1 1 1  d1=18    d2=-6    MB1=12   MC1=18   MB2=12   MC2=18   pair=0     12m3=216
+      C=750   xyx 1 1 1  d1=18    d2=-6    MB1=12   MC1=18   MB2=12   MC2=18   pair=0     12m3=216
+      C=815   xyx 1 1 1  d1=12    d2=-4    MB1=8    MC1=12   MB2=8    MC2=12   pair=0     12m3=144
+      C=847   xyx 1 1 1  d1=12    d2=-4    MB1=8    MC1=12   MB2=8    MC2=12   pair=0     12m3=144
+      C=942   xyx 1 1 1  d1=6     d2=-2    MB1=4    MC1=6    MB2=4    MC2=6    pair=0     12m3=72
+   twins with any nonzero boundary mass (MB1,MC1,MB2,MC2): 5 [847, 815, 942, 750, 702]
+   boundary-mass ratio face at proper twins: 2*MC1 vs 3*MB1 and 2*MC2 vs 3*MB2
+      C=702   MB1=12   MC1=18    2MC1-3MB1=0    | MB2=12   MC2=18   2MC2-3MB2=0   
+      C=750   MB1=12   MC1=18    2MC1-3MB1=0    | MB2=12   MC2=18   2MC2-3MB2=0   
+      C=815   MB1=8    MC1=12    2MC1-3MB1=0    | MB2=8    MC2=12   2MC2-3MB2=0   
+      C=847   MB1=8    MC1=12    2MC1-3MB1=0    | MB2=8    MC2=12   2MC2-3MB2=0   
+      C=942   MB1=4    MC1=6     2MC1-3MB1=0    | MB2=4    MC2=6    2MC2-3MB2=0   
+done 5.9s

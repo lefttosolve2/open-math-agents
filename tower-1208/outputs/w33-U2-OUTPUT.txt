@@ -1,0 +1,18 @@
+loaded 1907 C1 windows in 4.2s
+U2 LEMMA T1 sign faces + LEMMA T2 antipodality face (twins)
+   cells (B empty, Cp empty) x (Min&A nonempty) x (T1 predictions hold): count
+      B=False Cp=False MinA>0=True T1ok=True : 5
+      B=True Cp=True MinA>0=True T1ok=True : 1834
+   T1 violations: 0
+   sign census (Bempty, Cpempty, sign d1, sign d2): count
+      False False d1=1  d2=-1 : 5
+      True  True  d1=0  d2=0  : 1896
+   T2 FACE: ac-twin windows with EXACTLY ONE of B,Cp nonempty: 0 []
+   ac-twin windows with BOTH B,Cp nonempty: 5 roster [702, 750, 815, 847, 942]
+   ... of those, |A|>=2 (SHAPE-Q2 counterexample class): 0 []
+      C=847   cls=xyx |A|=1 |B|=1 |Cp|=1 |MinA|=1 sum_d1=12 sum_d2=-4 d1=[12] d2=[-4]  (star: sum_d1 == -3*sum_d2 -> True)
+      C=815   cls=xyx |A|=1 |B|=1 |Cp|=1 |MinA|=1 sum_d1=12 sum_d2=-4 d1=[12] d2=[-4]  (star: sum_d1 == -3*sum_d2 -> True)
+      C=942   cls=xyx |A|=1 |B|=1 |Cp|=1 |MinA|=1 sum_d1=6 sum_d2=-2 d1=[6] d2=[-2]  (star: sum_d1 == -3*sum_d2 -> True)
+      C=750   cls=xyx |A|=1 |B|=1 |Cp|=1 |MinA|=1 sum_d1=18 sum_d2=-6 d1=[18] d2=[-6]  (star: sum_d1 == -3*sum_d2 -> True)
+      C=702   cls=xyx |A|=1 |B|=1 |Cp|=1 |MinA|=1 sum_d1=18 sum_d2=-6 d1=[18] d2=[-6]  (star: sum_d1 == -3*sum_d2 -> True)
+done 4.5s

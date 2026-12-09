@@ -1,0 +1,40 @@
+G0  window enumeration (Min-triples) vs w18_rgamma.win_iter; C1 counts
+   n=1  mine 0   w18 0   OK
+   n=2  mine 0   w18 0   OK
+   n=3  mine 0   w18 0   OK
+   n=4  mine 7   w18 7   OK
+   n=5  mine 41   w18 41   OK
+   n=6  mine 266   w18 266   OK
+   n=7  mine 2111   w18 2111   OK
+G1  census: C1 windows, twins, automorphisms, balance
+   n=1  windows 0  C1 0  (0.0 s)
+   n=2  windows 0  C1 0  (0.0 s)
+   n=3  windows 0  C1 0  (0.0 s)
+   n=4  windows 7  C1 4  (0.0 s)
+   n=5  windows 41  C1 4  (0.0 s)
+   n=6  windows 266  C1 8  (0.0 s)
+   n=7  windows 2111  C1 20  (0.1 s)
+   n=8  windows 21455  C1 70  (1.8 s)
+   n=9  windows 281856  C1 292  (51.3 s)
+   n=10  windows 4797579  C1 1403  (1539.2 s)
+   TOTAL windows 5103315   C1 1801   twins 1754   automorphic 1793   balance 1801
+   non-automorphic C1 windows: 8
+      n=10 rows=(240, 176, 208, 96, 0, 0, 0, 0, 767, 246) C=847 tri=(4, 5, 7) U=(103, 107, 103) |LE(C)|=52
+      n=10 rows=(240, 176, 208, 96, 0, 0, 0, 0, 767, 246) C=815 tri=(4, 6, 7) U=(103, 109, 103) |LE(C)|=52
+      n=10 rows=(252, 356, 0, 224, 132, 0, 0, 0, 100, 236) C=923 tri=(2, 5, 6) U=(107, 103, 103) |LE(C)|=105
+      n=10 rows=(636, 100, 0, 608, 580, 0, 0, 548, 742, 0) C=443 tri=(2, 6, 9) U=(107, 79, 109) |LE(C)|=100
+      n=10 rows=(636, 100, 0, 608, 580, 0, 0, 548, 742, 0) C=415 tri=(5, 6, 9) U=(107, 91, 121) |LE(C)|=100
+      n=10 rows=(0, 1013, 577, 1013, 0, 528, 0, 81, 725, 0) C=942 tri=(0, 4, 6) U=(55, 61, 55) |LE(C)|=22
+      n=10 rows=(0, 373, 321, 373, 0, 273, 0, 80, 0, 501) C=750 tri=(0, 4, 8) U=(79, 109, 79) |LE(C)|=66
+      n=10 rows=(0, 373, 321, 373, 0, 273, 0, 80, 0, 501) C=702 tri=(0, 6, 8) U=(87, 103, 87) |LE(C)|=66
+G2  structure of the C1 family
+   n=1 windows 0  C1 0  (0.0 s)
+   n=2 windows 0  C1 0  (0.0 s)
+   n=3 windows 0  C1 0  (0.0 s)
+   n=4 windows 7  C1 4  (0.0 s)
+   n=5 windows 41  C1 4  (0.0 s)
+   n=6 windows 266  C1 8  (0.0 s)
+   n=7 windows 2111  C1 20  (0.1 s)
+   n=8 windows 21455  C1 70  (1.8 s)
+   n=9 windows 281856  C1 292  (44.2 s)
+RC=124

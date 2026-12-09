@@ -1,0 +1,77 @@
+windows 1907 loaded 4.3s
+G0 windows_fence generator verification
+   windows at |P|<=8: 23880   by depth {4: 7, 5: 41, 6: 266, 7: 2111, 8: 21455}
+   own C1 test count 106  (desk O face 106; w29_census own test 106)
+   fp multiset mismatches generator.firstpos vs w18.firstpos: 0
+   sum_t M(t) F(t) = e(P) failures at the C1 windows: 0
+G1 DELTA: symbolic region closed forms (u=min(a,b) <= v), antisymmetry for v<u
+   R1a: g <= u-1
+      P(u,v,g) = u+v+g + -1/2*u^2+g + 2*v+g + -1/2*u+g + u+v + -1/2*u^2 + 2*v + -1/2*u
+      P(v,u,g) = 1/2*u^2+g + 3/2*u+g + 1/2*u^2 + 3/2*u
+      DELTA    = u+v+g + -u^2+g + 2*u+v + -2*u^2 + -3*v + 3*u
+      region box 0..40: 11480 triples, 0 polynomial mismatches
+      linear factors found: ['-v + u'] ; cofactor: -u+g + -2*u + 3*1
+      zero pattern (u==v, u==1, g==0, u>=2) counts: {(True, True, True, False): 1, (True, False, True, True): 39, (True, False, False, True): 780}
+   R1b: g = u
+      P(u,v,g) = u+v+g + -1/2*u^2+g + v+g + -1/2*u+g + 2*u+v + -1/2*u^2 + 2*v + -1/2*u
+      P(v,u,g) = 1/2*u^2+g + 1/2*u+g + 3/2*u^2 + 3/2*u
+      DELTA    = u+v+g + -u^2+g + -v+g + u+g + 3*u+v + -3*u^2 + -3*v + 3*u
+      region box 0..40: 861 triples, 0 polynomial mismatches
+      linear factors found: ['-v + u', 'u + -1'] ; cofactor: -g + -3*1
+      zero pattern (u==v, u==1, g==0, u>=2) counts: {(True, False, True, False): 1, (True, True, False, False): 1, (False, True, False, False): 39, (True, False, False, True): 39}
+   R2: u < g <= v
+      P(u,v,g) = u+v+g + -1/2*u^2+g + v+g + 1/2*u+g + 2*u+v + -3/2*u^2 + g + 2*v + -3/2*u
+      P(v,u,g) = 1/2*u^2+g + 1/2*u+g + 3/2*u^2 + 3/2*u
+      DELTA    = u+v+g + -u^2+g + -v+g + 2*u+g + 3*u+v + -4*u^2 + -g + -3*v + 4*u
+      region box 0..40: 11480 triples, 0 polynomial mismatches
+      linear factors found: ['u + -1'] ; cofactor: v+g + -u+g + g + 3*v + -4*u
+      zero pattern (u==v, u==1, g==0, u>=2) counts: {(False, True, False, False): 780}
+   R3: v < g
+      P(u,v,g) = u+v+g + -1/2*u^2+g + v+g + -1/2*u+g + 3*u+v + -3/2*u^2 + 3*v + -3/2*u
+      P(v,u,g) = 1/2*u^2+g + 1/2*u+g + 3/2*u^2 + 3/2*u
+      DELTA    = u+v+g + -u^2+g + -v+g + u+g + 4*u+v + -4*u^2 + -4*v + 4*u
+      region box 0..40: 11480 triples, 0 polynomial mismatches
+      linear factors found: ['-v + u', 'u + -1', 'g + 4*1'] ; cofactor: -1
+      zero pattern (u==v, u==1, g==0, u>=2) counts: {(True, False, False, False): 40, (True, True, False, False): 39, (False, True, False, False): 741, (True, False, False, True): 741}
+   TOTAL region-polynomial mismatches on box 0..40: 0
+   zero-set equivalence DELTA<>0 <=> (a<>b and (g=0 or min(a,b)>=2)), box 0..30, min(a,b)>=1: 27900 triples 0 failures
+   antisymmetry DELTA(a,b,g)=-DELTA(b,a,g) box 0..30: True
+   selfish twin carriers DELTA(a,b,a), a=2..5, b=1..6:
+      a=2: [0, 0, 5, 10, 15, 20]
+      a=3: [0, -7, 0, 12, 24, 36]
+      a=4: [0, -16, -16, 0, 21, 42]
+      a=5: [0, -27, -36, -27, 0, 32]
+   gamma=0 twin carriers DELTA(0,b,0) b=1..6: [-3, -6, -9, -12, -15, -18]
+   level-1 gamma>=1: DELTA(1,b,g) g=1..3, b=2..4: [[0, 0, 0], [0, 0, 0], [0, 0, 0]]
+   TWIN closed form DELTA(alpha,beta,alpha): 930 triples, 0 failures
+   nonzero twin carriers in box alpha 0..8, beta 1..8: [(0, 1, -3), (0, 2, -6), (0, 3, -9), (0, 4, -12), (0, 5, -15), (0, 6, -18), (0, 7, -21), (0, 8, -24), (2, 3, 5), (2, 4, 10), (2, 5, 15), (2, 6, 20), (2, 7, 25), (2, 8, 30), (3, 2, -7), (3, 4, 12), (3, 5, 24), (3, 6, 36), (3, 7, 48), (3, 8, 60), (4, 2, -16), (4, 3, -16), (4, 5, 21), (4, 6, 42), (4, 7, 63), (4, 8, 84), (5, 2, -27), (5, 3, -36), (5, 4, -27), (5, 6, 32), (5, 7, 64), (5, 8, 96), (6, 2, -40), (6, 3, -60), (6, 4, -60), (6, 5, -40), (6, 7, 45), (6, 8, 90), (7, 2, -55), (7, 3, -88), (7, 4, -99), (7, 5, -88), (7, 6, -55), (7, 8, 60), (8, 2, -72), (8, 3, -120), (8, 4, -144), (8, 5, -144), (8, 6, -120), (8, 7, -72)]
+   => nonzero <=> (alpha=0 and beta>=1) or (alpha>=2 and beta<>alpha): True
+G2 twin support faces (a,c-twin C1 windows of the 1907)
+   a,c-twin windows 1839 ; with a (0,beta,0) beta>=1 carrier: 0  []
+   a,c-twin windows with a level>=2 triple with alpha<>beta: 0  []
+   a,c-twin windows with any level>=2 triple: 110 ; all of them alpha=beta? True
+   sample level>=2 supports: [(399, 'xxx', [(2, 2, 2)]), (399, 'xxx', [(2, 2, 2)]), (399, 'xxx', [(2, 2, 2)])]
+   G-carrier types at a,c-twin windows: {('xyx', (1, 2, 1)): 5, ('xyx', (2, 1, 2)): 5}
+   DELTA-carrier types at a,c-twin windows: {}
+   a,c-twin maxexit<=2: 1837/1839 ; maxexit>=3 list: [(862, 'xxx', 3), (862, 'xxx', 3)]
+   a,c-twin windows with Max(C)&C' nonempty: 0 ; with 2-ideal in A: 110
+G3 sufficiency chain
+   (no 2-ideal in A) => (no level>=2 carrier): 1774/1774 windows, 0 violations
+   (Min(C)&(Wb\Wa)=empty) => (no (0,beta,0) carrier): 1907/1907 windows, 0 violations
+   a,c-twin + both shape conditions => DELTA==0 on support: 1729/1729 windows, 0 violations
+   the six under the chain (C, cls, |A|, MinCp, 2ideal, maxexit, swapinv): [(702, 'xyx', 1, False, False, 2, False), (750, 'xyx', 1, False, False, 2, False), (815, 'xyx', 1, False, False, 2, False), (847, 'xyx', 1, False, False, 2, False), (923, 'yzz', 1, False, False, 2, False), (942, 'xyx', 1, False, False, 2, False)]
+   NON-swap-invariant C1 windows: 6 ; all of them satisfy both shape conditions: True
+   (C, cls, |A|, MaxCp, 2ideal) for the non-swap-invariant set: [(702, 'xyx', 1, False, False), (750, 'xyx', 1, False, False), (815, 'xyx', 1, False, False), (847, 'xyx', 1, False, False), (923, 'yzz', 1, False, False), (942, 'xyx', 1, False, False)]
+G4 class C1 + |Min(C)|=2 + maxexit<=2
+   size 104  by class {'xyz': 44, 'xxy': 19, 'xxx': 35, 'xyx': 5, 'yzz': 1}
+   by depth {'10': 74, '8': 6, '9': 24}
+   depth-10 (the 1,403) by class {'xyx': 5, 'xyz': 28, 'yzz': 1, 'xxx': 29, 'xxy': 11}  total 74
+   a,c- or b,c-twin inside the class: 41
+   non-swap-invariant inside the class: [('xyx', 702), ('xyx', 750), ('xyx', 815), ('xyx', 847), ('xyx', 942), ('yzz', 923)]
+   named boundary excluded by maxexit<=2: [('10', 'xxx', 862, 3, 4), ('10', 'xxx', 862, 3, 5), ('10', 'xxy', 799, 3, 2), ('10', 'xxy', 979, 3, 2), ('10', 'xyz', 1004, 3, 2)]
+   twin-side windows with maxexit>2 among the 1,403 (the 2 `xxy` + `1004`): [('xxx', 862, 3), ('xxx', 862, 3), ('xxy', 799, 3), ('xxy', 979, 3), ('xyz', 1004, 3)]
+G5 twin automorphism face (Q-KAPPA machine check)
+   a,c-twin C1 windows 1839 ; A_a<>A_c on 0 ; E_ab<>E_bc on 0 ; a<->c relabel moves the poset on 0
+   b,c-twin C1 windows 1835 ; A_b<>A_c on 0 ; E_ab<>E_ac on 0 ; b<->c relabel moves the poset on 0
+   kappa_a - kappa_c nonzero at a,c-twin windows: 0/1839
+done 12.8s

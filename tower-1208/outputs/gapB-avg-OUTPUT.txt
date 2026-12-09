@@ -1,0 +1,1 @@
+Case-beta tower pairs |P|<=9: 557; identity failures 0; average range [6/11, 6/7] = [0.5455, 0.8571]

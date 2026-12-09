@@ -1,0 +1,31 @@
+Desk A0K  |P| <= 6   door date -u +%s = 1796682189
+Z0  primitives door: mask-DP e() + scatter N vs brute DFS-LE enumeration
+   posets n<=6: 405 checked, 0 mismatches
+   sampled windows |P| = 8 (|Q| = 9): 18 windows, 0 mismatches
+Z0 total mismatches: 0
+   ... n=3 windows=0  0.0s
+   ... n=4 windows=7  0.0s
+   ... n=5 windows=50  0.0s
+   ... n=6 windows=344  0.1s
+
+Z1  mu (mass table) = e(Q): 401 windows, 0 failures
+Z2  sigma mass-form vs direct pair counts: 401 windows, 0 failures
+Z3  per (window,x): 1301 pairs ; mu-identity 0 ; walk e(P)=P_x+R_x failures 0 ; S'_x bound failures 0 ; chain-bound failures 0 ; 2S_x<=S'_x failures 0 ; sigma<1/2 failures 0
+    min margin 2S_x-S'_x = 12 ; sum margin 619881 ; min sigma = 1/2 at (4, (0, 0, 1, 0), 4, 0)
+
+Z4  A0-k census, |P| <= 6
+  |D|=3: windows 314        sigma<=1/3 0     sigma<=1/2 82    (all-1/2 8   ) quantized 16    all-2/3 16    quantized-with-1/3 0     survivors 0  min sigma 1/2
+     min-sigma witness: n=4 P=(0, 0, 1, 0) C=4 sigma=('1/2', '5/8', '5/8')
+     D-pair hist (all-2/3): 16 windows, all-1/2 16 ; top: [(('1/2', '1/2', '1/2'), 16)]
+     quantized patterns: [(('2/3', '2/3', '2/3'), 16)]
+  |D|=4: windows 76         sigma<=1/3 0     sigma<=1/2 27    (all-1/2 3   ) quantized 10    all-2/3 10    quantized-with-1/3 0     survivors 0  min sigma 1/2
+     min-sigma witness: n=5 P=(0, 0, 0, 0, 1) C=16 sigma=('1/2', '5/8', '5/8', '5/8')
+     D-pair hist (all-2/3): 10 windows, all-1/2 10 ; top: [(('1/2', '1/2', '1/2', '1/2', '1/2', '1/2'), 10)]
+     quantized patterns: [(('2/3', '2/3', '2/3', '2/3'), 10)]
+  |D|=5: windows 11         sigma<=1/3 0     sigma<=1/2 5     (all-1/2 1   ) quantized 6     all-2/3 6     quantized-with-1/3 0     survivors 0  min sigma 1/2
+     min-sigma witness: n=6 P=(0, 0, 0, 0, 1, 0) C=16 sigma=('1/2', '5/8', '5/8', '5/8', '5/8')
+     D-pair hist (all-2/3): 6 windows, all-1/2 6 ; top: [(('1/2', '1/2', '1/2', '1/2', '1/2', '1/2', '1/2', '1/2', '1/2', '1/2'), 6)]
+     quantized patterns: [(('2/3', '2/3', '2/3', '2/3', '2/3'), 6)]
+  |D|=6: windows 0          sigma<=1/3 0     sigma<=1/2 0     (all-1/2 0   ) quantized 0     all-2/3 0     quantized-with-1/3 0     survivors 0  min sigma 1
+  TOTALS (k=3..6): {'nwin': 401, 'le13': 0, 'le12': 114, 'q': 32, 'a23': 32, 'surv': 0, 'allhalf': 32, 'half2': 12}
+wall 0.2s

@@ -1,0 +1,36 @@
+Desk A0K  |P| <= 7   door date -u +%s = 1796682397
+Z0  primitives door: mask-DP e() + scatter N vs brute DFS-LE enumeration
+   posets n<=6: 405 checked, 0 mismatches
+   sampled windows |P| = 8 (|Q| = 9): 18 windows, 0 mismatches
+Z0 total mismatches: 0
+   ... n=3 windows=0  0.0s
+   ... n=4 windows=7  0.0s
+   ... n=5 windows=50  0.0s
+   ... n=6 windows=344  0.1s
+   ... n=7 windows=2785  1.2s
+
+Z1  mu (mass table) = e(Q): 3186 windows, 0 failures
+Z2  sigma mass-form vs direct pair counts: 3186 windows, 0 failures
+Z3  per (window,x): 10456 pairs ; mu-identity 0 ; walk e(P)=P_x+R_x failures 0 ; S'_x bound failures 0 ; chain-bound failures 0 ; 2S_x<=S'_x failures 0 ; sigma<1/2 failures 0
+    min margin 2S_x-S'_x = 12 ; sum margin 16008975 ; min sigma = 1/2 at (4, (0, 0, 1, 0), 4, 0)
+
+Z4  A0-k census, |P| <= 7
+  |D|=3: windows 2425       sigma<=1/3 0     sigma<=1/2 504   (all-1/2 24  ) quantized 36    all-2/3 36    quantized-with-1/3 0     survivors 0  min sigma 1/2
+     min-sigma witness: n=4 P=(0, 0, 1, 0) C=4 sigma=('1/2', '5/8', '5/8')
+     D-pair hist (all-2/3): 36 windows, all-1/2 36 ; top: [(('1/2', '1/2', '1/2'), 36)]
+     quantized patterns: [(('2/3', '2/3', '2/3'), 36)]
+  |D|=4: windows 637        sigma<=1/3 0     sigma<=1/2 187   (all-1/2 8   ) quantized 20    all-2/3 20    quantized-with-1/3 0     survivors 0  min sigma 1/2
+     min-sigma witness: n=5 P=(0, 0, 0, 0, 1) C=16 sigma=('1/2', '5/8', '5/8', '5/8')
+     D-pair hist (all-2/3): 20 windows, all-1/2 20 ; top: [(('1/2', '1/2', '1/2', '1/2', '1/2', '1/2'), 20)]
+     quantized patterns: [(('2/3', '2/3', '2/3', '2/3'), 20)]
+  |D|=5: windows 111        sigma<=1/3 0     sigma<=1/2 42    (all-1/2 3   ) quantized 12    all-2/3 12    quantized-with-1/3 0     survivors 0  min sigma 1/2
+     min-sigma witness: n=6 P=(0, 0, 0, 0, 1, 0) C=16 sigma=('1/2', '5/8', '5/8', '5/8', '5/8')
+     D-pair hist (all-2/3): 12 windows, all-1/2 12 ; top: [(('1/2', '1/2', '1/2', '1/2', '1/2', '1/2', '1/2', '1/2', '1/2', '1/2'), 12)]
+     quantized patterns: [(('2/3', '2/3', '2/3', '2/3', '2/3'), 12)]
+  |D|=6: windows 13         sigma<=1/3 0     sigma<=1/2 6     (all-1/2 1   ) quantized 7     all-2/3 7     quantized-with-1/3 0     survivors 0  min sigma 1/2
+     min-sigma witness: n=7 P=(0, 0, 0, 0, 0, 0, 31) C=64 sigma=('1/2', '1/2', '1/2', '1/2', '1/2', '9/16')
+     D-pair hist (all-2/3): 7 windows, all-1/2 7 ; top: [(('1/2', '1/2', '1/2', '1/2', '1/2', '1/2', '1/2', '1/2', '1/2', '1/2', '1/2', '1/2', '1/2', '1/2', '1/2'), 7)]
+     quantized patterns: [(('2/3', '2/3', '2/3', '2/3', '2/3', '2/3'), 7)]
+  |D|=7: windows 0          sigma<=1/3 0     sigma<=1/2 0     (all-1/2 0   ) quantized 0     all-2/3 0     quantized-with-1/3 0     survivors 0  min sigma 1
+  TOTALS (k=3..7): {'nwin': 3186, 'le13': 0, 'le12': 739, 'q': 75, 'a23': 75, 'surv': 0, 'allhalf': 75, 'half2': 36}
+wall 1.4s

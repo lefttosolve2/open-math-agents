@@ -1,0 +1,10 @@
+windows 1907 loaded 4.2s
+G4 class C1 + |Min(C)|=2 + maxexit<=2
+   size 104  by class {'xyz': 44, 'xxy': 19, 'xxx': 35, 'xyx': 5, 'yzz': 1}
+   by depth {'10': 74, '8': 6, '9': 24}
+   depth-10 (the 1,403) by class {'xyx': 5, 'xyz': 28, 'yzz': 1, 'xxx': 29, 'xxy': 11}  total 74
+   a,c- or b,c-twin inside the class: 41
+   non-swap-invariant inside the class: [('xyx', 702), ('xyx', 750), ('xyx', 815), ('xyx', 847), ('xyx', 942), ('yzz', 923)]
+   named boundary excluded by maxexit<=2: [('10', 'xxx', 862, 3, 4), ('10', 'xxx', 862, 3, 5), ('10', 'xxy', 799, 3, 2), ('10', 'xxy', 979, 3, 2), ('10', 'xyz', 1004, 3, 2)]
+   twin-side windows with maxexit>2 among the 1,403 (the 2 `xxy` + `1004`): [('xxx', 862, 3), ('xxx', 862, 3), ('xxy', 799, 3), ('xxy', 979, 3), ('xyz', 1004, 3)]
+done 4.2s

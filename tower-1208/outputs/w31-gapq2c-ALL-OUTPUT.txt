@@ -1,0 +1,46 @@
+loaded 1907 windows in 5.3s
+
+Q0 autos_fast vs w20_c1.autos (cross-check of my pruned search)
+   probes 18  roster mismatches 0
+
+Q1 per-depth AUT-3 face (own search)
+   depth 8    windows 106   automorphic 106   pointwise-fp-swap 106   swapinv(fp) 106  
+              non-automorphic roster []
+   depth 9    windows 398   automorphic 398   pointwise-fp-swap 398   swapinv(fp) 398  
+              non-automorphic roster []
+   depth 10   windows 1403  automorphic 1395  pointwise-fp-swap 1395  swapinv(fp) 1397 
+              non-automorphic roster [('xyx', 702), ('xyx', 750), ('xyx', 815), ('xyx', 847), ('xyx', 942), ('xyz', 415), ('xyz', 443), ('yzz', 923)]
+   ALL        windows 1907  automorphic 1899  pointwise-fp-swap 1899  swapinv(fp) 1901 
+              non-automorphic roster [('xyx', 702), ('xyx', 750), ('xyx', 815), ('xyx', 847), ('xyx', 942), ('xyz', 415), ('xyz', 443), ('yzz', 923)]
+   --- twins only
+   twin 8     windows 100   automorphic 100   pointwise-fp-swap 100   swapinv(fp) 100  
+              non-automorphic roster []
+   twin 9     windows 380   automorphic 380   pointwise-fp-swap 380   swapinv(fp) 380  
+              non-automorphic roster []
+   twin 10    windows 1359  automorphic 1354  pointwise-fp-swap 1354  swapinv(fp) 1354 
+              non-automorphic roster [('xyx', 702), ('xyx', 750), ('xyx', 815), ('xyx', 847), ('xyx', 942)]
+   --- the 110 (ac-twin |A|>=2) and the 133 (|A|>=2)
+   the 110    windows 110   automorphic 110   pointwise-fp-swap 110   swapinv(fp) 110  
+              non-automorphic roster []
+   the 133    windows 133   automorphic 133   pointwise-fp-swap 133   swapinv(fp) 133  
+              non-automorphic roster []
+   --- proper twins (xyx + yzz)
+   proper     windows 6     automorphic 0     pointwise-fp-swap 0     swapinv(fp) 0    
+              non-automorphic roster [('xyx', 702), ('xyx', 750), ('xyx', 815), ('xyx', 847), ('xyx', 942), ('yzz', 923)]
+
+Q2 automorphism counts at the 110 and the six
+   (#a~b autos, some inducing pointwise fp-swap) -> windows: {(1, True): 47, (2, True): 43, (4, True): 11, (6, True): 6, (8, True): 1, (12, True): 2}
+   the 110 with ZERO a~b automorphism: 0
+   six C=702   cls=xyx  |A|=1 a~b autos 0  b~c autos 0  a~c autos 2
+   six C=750   cls=xyx  |A|=1 a~b autos 0  b~c autos 0  a~c autos 2
+   six C=815   cls=xyx  |A|=1 a~b autos 0  b~c autos 0  a~c autos 1
+   six C=847   cls=xyx  |A|=1 a~b autos 0  b~c autos 0  a~c autos 1
+   six C=923   cls=yzz  |A|=1 a~b autos 0  b~c autos 1  a~c autos 0
+   six C=942   cls=xyx  |A|=1 a~b autos 0  b~c autos 0  a~c autos 2
+
+Q3 validation against the dump fields auto/nauto/pointwise/swap (desk K's own)
+   dump records checked 1801  field mismatches {}
+   my face: automorphic-and-pointwise 1899/1907 ; roster of windows with NO such automorphism: [('xyx', 702), ('xyx', 750), ('xyx', 815), ('xyx', 847), ('xyx', 942), ('xyz', 415), ('xyz', 443), ('yzz', 923)]
+
+done 8.1s
+EXITQ 0

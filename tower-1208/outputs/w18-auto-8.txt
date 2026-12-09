@@ -1,0 +1,4 @@
+F4b  C1 windows: twins, and automorphisms of P swapping a,b
+   C1 windows 106   twins(a,b) 102   triple-twins 100
+   automorphism of P swapping a,b : 106 / 106
+   non-automorphic C1 windows: 0

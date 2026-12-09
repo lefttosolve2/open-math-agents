@@ -1,0 +1,11 @@
+loaded 1907 windows in 5.7s
+
+T1 SHAPE-Q2 counterexample search: ac-twin & |A|>=2 & (B != 0 or C' != 0)
+   counterexamples: 0  []
+   the 110: classes {'xxx': 110} ; B=C'=0 at 110/110 ; pointwise-diagonal 110/110
+   contrapositive face (proper ac-twin => |A|=1): 1839/1839
+   mirror at b,c-twins (proper => |W_b ∩ W_a| = 1, the W_b∩W_a region): 1835/1835
+   (the bc-twin's own twin-ideal W_b = W_c has size |W_b| = |A| + |C'|: at the six |W_b| = 2)
+   bc-twins with |W_b ∩ W_a| >= 2: 110 ; classes {'xxx': 110}
+
+done 5.7s

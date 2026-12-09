@@ -1,0 +1,12 @@
+windows 1907 loaded 5.6s
+F16 triple-closure census at a,c-twin C1 windows
+   twins 1839   closed by B1(12c front): 1724   by B2(C1b pair): 8   by B3(residual): 0   by ANY: 1724 (93.7%)
+   census (|C|, closed-by-any): {(1, True): 8, (2, True): 8, (3, True): 16, (4, True): 40, (5, True): 128, (6, False): 28, (6, True): 252, (7, False): 87, (7, True): 1272}
+   --- the six: C nC c Sa Sb So minq | slack1 slack3 cap2 | B1 B2 B3
+      C=847   nC=7 c=52    Sa=40   Sb=0  So=12  q*=12  | 144    1064    3000   | False False False
+      C=815   nC=7 c=52    Sa=40   Sb=0  So=12  q*=12  | 144    1064    3000   | False False False
+      C=942   nC=7 c=22    Sa=16   Sb=0  So=6   q*=6   | 72     460     1200   | False False False
+      C=750   nC=7 c=66    Sa=48   Sb=0  So=18  q*=18  | 216    1380    3600   | False False False
+      C=702   nC=7 c=66    Sa=48   Sb=0  So=18  q*=18  | 216    1380    3600   | False False False
+   survivors (no budget closes): 115 ; sample: [(399, 'xxx', 6, 240, 120, 0, 120, 40, 1440, 5472, 6960), (399, 'xxx', 6, 72, 42, 0, 30, 12, 360, 1584, 2436), (399, 'xxx', 6, 90, 60, 0, 30, 15, 360, 1908, 3480), (207, 'xxx', 6, 120, 60, 0, 60, 20, 720, 2736, 3480), (207, 'xxx', 6, 72, 42, 0, 30, 12, 360, 1584, 2436), (335, 'xxx', 6, 90, 50, 0, 40, 20, 480, 2004, 2900)]
+done 6.7s

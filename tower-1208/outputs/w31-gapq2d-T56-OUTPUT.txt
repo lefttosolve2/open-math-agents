@@ -1,0 +1,12 @@
+loaded 1907 windows in 5.9s
+
+T6 machine check of the two ledger corollaries' internal steps
+   slack==0 windows: pairs (y,z), z in Min(C\{y}): 3840 ; z above b OR c (the front-placement-surjectivity condition of S5a): 3840 (violations 0)
+   all windows: 5050 such pairs ; z above b or c: 4569 (violations 481)
+   the 110: windows with a minimum in OUT (above a and b, i.e. j=3): 110/110 ; violating S5b's conclusion: 0
+
+T5 the DELTA/dk mass at the lev2 carriers (is any real mass exposed?)
+   Sum dk*M = kappa_a - kappa_b : failures 0/1907
+   windows with nonzero DELTA mass: 0  (desk Q face: only C=1004, and its sum is 0)
+
+done 6.3s

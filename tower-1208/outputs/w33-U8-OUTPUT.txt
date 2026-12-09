@@ -1,0 +1,34 @@
+n=4   tw=6        c1=4      a2=0     SHAPEviol=0   one=0    oneX=0   t1w=4      t1viol=0   balfail=0   ledviol=0   Gmin=0      Gzero=4      s4twin=4      s4viol=0   s4proper=0    s4propera2=0   ratio=-  (0.0s)
+      t1signs_False_False_0_0 : 4
+n=5   tw=21       c1=4      a2=0     SHAPEviol=0   one=0    oneX=0   t1w=4      t1viol=0   balfail=0   ledviol=0   Gmin=0      Gzero=4      s4twin=4      s4viol=0   s4proper=0    s4propera2=0   ratio=-  (0.0s)
+      t1signs_False_False_0_0 : 4
+n=6   tw=95       c1=8      a2=0     SHAPEviol=0   one=0    oneX=0   t1w=8      t1viol=0   balfail=0   ledviol=0   Gmin=0      Gzero=8      s4twin=8      s4viol=0   s4proper=0    s4propera2=0   ratio=-  (0.0s)
+      t1signs_False_False_0_0 : 8
+n=7   tw=499      c1=20     a2=0     SHAPEviol=0   one=0    oneX=0   t1w=20     t1viol=0   balfail=0   ledviol=0   Gmin=0      Gzero=20     s4twin=20     s4viol=0   s4proper=0    s4propera2=0   ratio=-  (0.1s)
+      t1signs_False_False_0_0 : 20
+n=8   tw=3073     c1=64     a2=0     SHAPEviol=0   one=0    oneX=0   t1w=64     t1viol=0   balfail=0   ledviol=0   Gmin=0      Gzero=64     s4twin=64     s4viol=0   s4proper=0    s4propera2=0   ratio=-  (2.1s)
+      t1signs_False_False_0_0 : 64
+n=9   tw=26272    c1=280    a2=28    SHAPEviol=0   one=0    oneX=0   t1w=280    t1viol=0   balfail=0   ledviol=0   Gmin=0      Gzero=280    s4twin=280    s4viol=28  s4proper=0    s4propera2=0   ratio=5/2  (61.6s)
+      t1signs_False_False_0_0 : 297
+      EX ('S4', 9, (112, 112, 112, 0, 0, 0, 0, 0, 248), (4, 5, 6), 120, 48, 144)
+      EX ('S4', 9, (496, 496, 496, 0, 0, 0, 0, 0, 112), (4, 5, 6), 30, 12, 36)
+      EX ('S4', 9, (496, 112, 112, 128, 0, 0, 0, 0, 240), (4, 5, 6), 30, 12, 36)
+      EX ('S4', 9, (304, 304, 304, 0, 0, 0, 8, 376, 0), (4, 5, 8), 60, 24, 72)
+      EX ('S4', 9, (432, 304, 304, 0, 0, 0, 439, 0, 0), (4, 5, 8), 30, 12, 36)
+      EX ('S4', 9, (176, 176, 432, 0, 0, 0, 187, 0, 0), (4, 5, 7), 40, 16, 48)
+      EX ('S4', 9, (240, 240, 112, 112, 0, 0, 0, 0, 128), (4, 5, 6), 60, 24, 72)
+      EX ('S4', 9, (220, 4, 0, 0, 200, 216, 0, 0, 222), (3, 6, 7), 15, 6, 18)
+n=10  tw=300445   c1=1359   a2=82    SHAPEviol=0   one=0    oneX=0   t1w=1359   t1viol=0   balfail=0   ledviol=0   Gmin=0      Gzero=1352   s4twin=1359   s4viol=82  s4proper=5    s4propera2=0   ratio=5/2  (1891.6s)
+      t1signs_False_False_0_0 : 1399
+      t1signs_True_True_1_-1 : 5
+      EX ('S4', 10, (112, 112, 112, 0, 0, 0, 0, 0, 767, 248), (4, 5, 6), 120, 48, 144)
+      EX ('S4', 10, (496, 496, 496, 0, 0, 0, 0, 0, 112, 511), (4, 5, 6), 30, 12, 36)
+      EX ('S4', 10, (572, 548, 0, 0, 8, 0, 959, 548, 678, 0), (2, 5, 9), 20, 8, 24)
+      EX ('S4', 10, (252, 228, 0, 0, 8, 196, 0, 0, 228, 252), (2, 6, 7), 60, 24, 72)
+      EX ('S4', 10, (764, 228, 0, 0, 8, 196, 0, 0, 228, 252), (2, 6, 7), 30, 12, 36)
+      EX ('S4', 10, (220, 4, 0, 0, 200, 216, 0, 0, 222, 223), (3, 6, 7), 30, 12, 36)
+      EX ('S4', 10, (380, 188, 0, 0, 0, 0, 0, 28, 28, 381), (2, 3, 4), 50, 20, 60)
+      EX ('S4', 10, (508, 444, 0, 0, 0, 0, 268, 268, 0, 380), (2, 3, 8), 80, 32, 96)
+TOTAL |P|<=10: tw=330411 c1=1739 a2=110 SHAPEviol=0 one=0 oneX=0 t1w=1739 t1viol=0 balfail=0 ledviol=0 Gzero=1732 s4twin=1739 s4viol=110 s4proper=5 s4propera2=0
+   t1signs_False_False_0_0 : 1796
+   t1signs_True_True_1_-1 : 5

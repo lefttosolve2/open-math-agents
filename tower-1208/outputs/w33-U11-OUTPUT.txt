@@ -1,0 +1,32 @@
+loaded 1907 C1 windows in 4.3s
+U11 the level-2 boundary book in ALL THREE conventions (the union of proper twins)
+      ab  C=214   cls=xyx |A|=1 |B|=1 |Cp|=1 m3=3    MB1=2    MC1=3    MB2=2    MC2=3    d1=3     d2=-1    2MC1-3MB1=0    3MB1-2m3=0    bal=True
+      ab  C=230   cls=xyx |A|=1 |B|=1 |Cp|=1 m3=3    MB1=2    MC1=3    MB2=2    MC2=3    d1=3     d2=-1    2MC1-3MB1=0    3MB1-2m3=0    bal=True
+      ab  C=230   cls=xyx |A|=1 |B|=1 |Cp|=1 m3=3    MB1=2    MC1=3    MB2=2    MC2=3    d1=3     d2=-1    2MC1-3MB1=0    3MB1-2m3=0    bal=True
+      ab  C=214   cls=xyx |A|=1 |B|=1 |Cp|=1 m3=3    MB1=2    MC1=3    MB2=2    MC2=3    d1=3     d2=-1    2MC1-3MB1=0    3MB1-2m3=0    bal=True
+      ab  C=483   cls=xyx |A|=1 |B|=1 |Cp|=1 m3=12   MB1=8    MC1=12   MB2=8    MC2=12   d1=12    d2=-4    2MC1-3MB1=0    3MB1-2m3=0    bal=True
+      ab  C=371   cls=xyx |A|=1 |B|=1 |Cp|=1 m3=12   MB1=8    MC1=12   MB2=8    MC2=12   d1=12    d2=-4    2MC1-3MB1=0    3MB1-2m3=0    bal=True
+      ab  C=486   cls=xyx |A|=1 |B|=1 |Cp|=1 m3=3    MB1=2    MC1=3    MB2=2    MC2=3    d1=3     d2=-1    2MC1-3MB1=0    3MB1-2m3=0    bal=True
+      ab  C=470   cls=xyx |A|=1 |B|=1 |Cp|=1 m3=3    MB1=2    MC1=3    MB2=2    MC2=3    d1=3     d2=-1    2MC1-3MB1=0    3MB1-2m3=0    bal=True
+      ab  C=799   cls=xyx |A|=1 |B|=1 |Cp|=2 m3=30   MB1=20   MC1=25   MB2=20   MC2=30   d1=30    d2=-10   2MC1-3MB1=-10  3MB1-2m3=0    bal=True
+      ab  C=995   cls=xyx |A|=1 |B|=1 |Cp|=1 m3=15   MB1=10   MC1=15   MB2=10   MC2=15   d1=15    d2=-5    2MC1-3MB1=0    3MB1-2m3=0    bal=True
+      ab  C=883   cls=xyx |A|=1 |B|=1 |Cp|=1 m3=15   MB1=10   MC1=15   MB2=10   MC2=15   d1=15    d2=-5    2MC1-3MB1=0    3MB1-2m3=0    bal=True
+      ab  C=995   cls=xyx |A|=1 |B|=1 |Cp|=1 m3=30   MB1=20   MC1=30   MB2=20   MC2=30   d1=30    d2=-10   2MC1-3MB1=0    3MB1-2m3=0    bal=True
+      ab  C=883   cls=xyx |A|=1 |B|=1 |Cp|=1 m3=30   MB1=20   MC1=30   MB2=20   MC2=30   d1=30    d2=-10   2MC1-3MB1=0    3MB1-2m3=0    bal=True
+      ab  C=979   cls=xyx |A|=1 |B|=1 |Cp|=2 m3=60   MB1=40   MC1=50   MB2=40   MC2=60   d1=60    d2=-20   2MC1-3MB1=-20  3MB1-2m3=0    bal=True
+      ab  C=883   cls=xyx |A|=1 |B|=1 |Cp|=1 m3=60   MB1=40   MC1=60   MB2=40   MC2=60   d1=60    d2=-20   2MC1-3MB1=0    3MB1-2m3=0    bal=True
+      ab  C=998   cls=xyx |A|=1 |B|=1 |Cp|=1 m3=3    MB1=2    MC1=3    MB2=2    MC2=3    d1=3     d2=-1    2MC1-3MB1=0    3MB1-2m3=0    bal=True
+      ab  C=982   cls=xyx |A|=1 |B|=1 |Cp|=1 m3=3    MB1=2    MC1=3    MB2=2    MC2=3    d1=3     d2=-1    2MC1-3MB1=0    3MB1-2m3=0    bal=True
+      ab  C=926   cls=xyx |A|=1 |B|=1 |Cp|=1 m3=60   MB1=40   MC1=60   MB2=40   MC2=60   d1=60    d2=-20   2MC1-3MB1=0    3MB1-2m3=0    bal=True
+      ab  C=734   cls=xyx |A|=1 |B|=1 |Cp|=1 m3=60   MB1=40   MC1=60   MB2=40   MC2=60   d1=60    d2=-20   2MC1-3MB1=0    3MB1-2m3=0    bal=True
+      ab  C=446   cls=xyx |A|=1 |B|=1 |Cp|=1 m3=6    MB1=4    MC1=6    MB2=4    MC2=6    d1=6     d2=-2    2MC1-3MB1=0    3MB1-2m3=0    bal=True
+      ab  C=734   cls=xyx |A|=1 |B|=1 |Cp|=1 m3=9    MB1=6    MC1=9    MB2=6    MC2=9    d1=9     d2=-3    2MC1-3MB1=0    3MB1-2m3=0    bal=True
+      ab  C=478   cls=xyx |A|=1 |B|=1 |Cp|=1 m3=9    MB1=6    MC1=9    MB2=6    MC2=9    d1=9     d2=-3    2MC1-3MB1=0    3MB1-2m3=0    bal=True
+      ac  C=847   cls=xyx |A|=1 |B|=1 |Cp|=1 m3=12   MB1=8    MC1=12   MB2=8    MC2=12   d1=12    d2=-4    2MC1-3MB1=0    3MB1-2m3=0    bal=True
+      ac  C=815   cls=xyx |A|=1 |B|=1 |Cp|=1 m3=12   MB1=8    MC1=12   MB2=8    MC2=12   d1=12    d2=-4    2MC1-3MB1=0    3MB1-2m3=0    bal=True
+      ac  C=942   cls=xyx |A|=1 |B|=1 |Cp|=1 m3=6    MB1=4    MC1=6    MB2=4    MC2=6    d1=6     d2=-2    2MC1-3MB1=0    3MB1-2m3=0    bal=True
+      ac  C=750   cls=xyx |A|=1 |B|=1 |Cp|=1 m3=18   MB1=12   MC1=18   MB2=12   MC2=18   d1=18    d2=-6    2MC1-3MB1=0    3MB1-2m3=0    bal=True
+      ac  C=702   cls=xyx |A|=1 |B|=1 |Cp|=1 m3=18   MB1=12   MC1=18   MB2=12   MC2=18   d1=18    d2=-6    2MC1-3MB1=0    3MB1-2m3=0    bal=True
+      bc  C=923   cls=xyx |A|=1 |B|=1 |Cp|=1 m3=30   MB1=20   MC1=30   MB2=20   MC2=30   d1=30    d2=-10   2MC1-3MB1=0    3MB1-2m3=0    bal=True
+   totals: {'bal_ok': 5530, 'law_nonzero_ab (pair a,b, middle c)': 288, 'law_nonzero_ac (pair a,c, middle b)': 44, 'law_nonzero_bc (pair b,c, middle a)': 20, 'law_ok_ab (pair a,b, middle c)': 1854, 'law_ok_ac (pair a,c, middle b)': 1839, 'law_ok_bc (pair b,c, middle a)': 1835, 'prop_G_pos_ab (pair a,b, middle c)': 22, 'prop_G_pos_ac (pair a,c, middle b)': 5, 'prop_G_pos_bc (pair b,c, middle a)': 1, 'prop_MB_eq_23m3_ab (pair a,b, middle c)': 22, 'prop_MB_eq_23m3_ac (pair a,c, middle b)': 5, 'prop_MB_eq_23m3_bc (pair b,c, middle a)': 1, 'prop_ab (pair a,b, middle c)': 22, 'prop_ac (pair a,c, middle b)': 5, 'prop_bc (pair b,c, middle a)': 1, 'prop_d1_eq_m3_ab (pair a,b, middle c)': 22, 'prop_d1_eq_m3_ac (pair a,c, middle b)': 5, 'prop_d1_eq_m3_bc (pair b,c, middle a)': 1, 'twins_ab (pair a,b, middle c)': 1856, 'twins_ac (pair a,c, middle b)': 1839, 'twins_bc (pair b,c, middle a)': 1835}
+done 4.7s

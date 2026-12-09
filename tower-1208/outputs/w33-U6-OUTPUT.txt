@@ -1,0 +1,19 @@
+loaded 1907 C1 windows in 4.5s
+U6 full augmented ledger: 12c >= F  (F = front + m-augmented floors, full m-sets)
+   violations of 12c >= F: 0
+   ALL 1,907                          n=1907  minG=0       maxG=1440     #G=0: 1832
+   ac-twins 1,839                     n=1839  minG=0       maxG=1296     #G=0: 1832
+   ac-twin |A|>=2 (the 110)           n=110   minG=0       maxG=1296     #G=0: 108
+   ac-twin |A|=1 B=Cp=empty           n=1724  minG=0       maxG=0        #G=0: 1724
+   the six                            n=171   minG=0       maxG=280      #G=0: 164
+   --- the six: full book (m, A-layer, B-layer, Cp-layer, T', G)
+      C=702   xyx m=(48, 0, 0, 18) A=0    B=0    Cp=0    T=12   G=168    12c=792 F=624
+      C=750   xyx m=(48, 0, 0, 18) A=0    B=0    Cp=0    T=12   G=168    12c=792 F=624
+      C=815   xyx m=(40, 0, 0, 12) A=0    B=0    Cp=0    T=8    G=112    12c=624 F=512
+      C=847   xyx m=(40, 0, 0, 12) A=0    B=0    Cp=0    T=8    G=112    12c=624 F=512
+      C=923   yzz m=(75, 0, 0, 30) A=0    B=0    Cp=0    T=20   G=280    12c=1260 F=980
+      C=942   xyx m=(16, 0, 0, 6) A=0    B=0    Cp=0    T=4    G=56     12c=264 F=208
+   --- the 110: full book (all have B=Cp=0 so Bsum=Cpsum=0 expected)
+      110 with nonzero B-layer or Cp-layer mass: 0/110
+      G at the 110: min 0 max 1296 #0 108 roster(nonzero) [(862, 648), (862, 1296)]
+done 4.8s

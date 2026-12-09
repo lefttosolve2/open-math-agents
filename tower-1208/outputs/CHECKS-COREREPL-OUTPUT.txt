@@ -1,0 +1,7 @@
+n 3 compared 5 0.0s
+n 4 compared 21 0.0s
+n 5 compared 84 0.0s
+n 6 compared 402 0.0s
+n 7 compared 2447 0.4s
+n 8 compared 19446 6.0s
+total compared: 19446; disagreements: 0; tight: 31

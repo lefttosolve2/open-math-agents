@@ -1,0 +1,7 @@
+windows 1907 loaded 5.5s
+F10 the closing inequality (*) exact + (**) closure census, ac-twin windows |P|<=8
+   ac-twin windows 3694 ;  identity (*) exact: 1452/3694 ;  among kappa_a=kappa_b windows: 1452/1452 (C1b is the hypothesis of (*))
+   windows with S_Cp>0: 1169 ;  excluded from C1+C1b by (**): 162 (13.9%)
+   kappa_a=kappa_b among them: 6 ;  of those excluded by (**): 0
+   survivors (Cp present, (**) does NOT exclude): 1007  first: [(5, (0, 0, 9, 0, 0), (0, 1, 3), 2, 1, 0, 1, 6, 10), (5, (0, 0, 9, 0, 2), (0, 1, 3), 2, 0, 1, 1, 6, 12), (6, (0, 0, 0, 0, 33, 0), (0, 1, 5), 3, 4, 0, 2, 12, 76), (6, (0, 0, 0, 0, 33, 0), (0, 2, 5), 3, 4, 0, 2, 12, 76), (6, (0, 0, 0, 0, 33, 0), (0, 3, 5), 3, 4, 0, 2, 12, 76)]
+done 8.5s

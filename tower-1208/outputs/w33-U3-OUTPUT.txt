@@ -1,0 +1,13 @@
+loaded 1907 C1 windows in 4.3s
+U3 strengthened ledger: 12c >= 12 m0 + 30 P2 + 2 m1 + 4 T1'  (headroom H)
+   windows 1907   violations (H<0): 0
+   ALL 1,907 windows                  n=1907   minH=0        maxH=1728      at0=1832 atMin=1832
+   ac-twins 1,839                     n=1839   minH=0        maxH=1296      at0=1832 atMin=1832
+   ac-twin |A|>=2 (the 110)           n=110    minH=0        maxH=1296      at0=108 atMin=108
+   non-twin |A|>=2 (xxy/xyz)          n=23     minH=36       maxH=1728      at0=0 atMin=8
+   the six (non-swap-invariant)       n=6      minH=72       maxH=360       at0=0 atMin=1
+   at the 110 the headroom face is 12 m3 - 30 P2 - 4 T1' (m1=m2=0):
+   min ratio m3/P2 over twins with P2>0: 2.5
+   the inequality at twins is 12 m3 >= 30 P2 + 4 T1', i.e. m3 >= (5/2) P2 + T1'/3
+   so 2*m3 >= 5*P2 (dropping T1'): violations: 0
+done 4.4s

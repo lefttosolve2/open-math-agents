@@ -1,0 +1,23 @@
+V1 brute-vs-DP: posets 405  e/pair mismatches 0  t=0.2
+  V2/V3 n=3  pairs 5  mism 0  eqZ 1  belowC 1  t=0.0
+  V2/V3 n=4  pairs 27  mism 0  eqZ 3  belowC 3  t=0.0
+  V2/V3 n=5  pairs 133  mism 0  eqZ 11  belowC 11  t=0.0
+  V2/V3 n=6  pairs 758  mism 0  eqZ 42  belowC 42  t=0.0
+  V2/V3 n=7  pairs 5365  mism 0  eqZ 245  belowC 245  t=0.4
+V2 Lemma Z: minimal-pair windows 5365  value mismatches 0
+V3 equality: N==e(C) count 245 ;  y<C count 245 ;  equivalence violations 0 ;  both-below 87
+V2/V3 prism: A==B pairs 1349 ; corners (A==B and e==A+4c) 84  t=0.4
+V5 2-antichain windows |P|<=7: 5365 ; lam_ab=1/3 14 ; =2/3 52 ; other 5299
+V5 corners 84 ; corners with lam!=1/3 84 ; lam=1/3 windows that are corners 0 ; lam=1/3 with b<C 5   t=0.3
+  V4 n=3 corners 3  t=0.0
+  V4 n=4 corners 3  t=0.0
+  V4 n=5 corners 6  t=0.0
+  V4 n=6 corners 18  t=0.0
+  V4 n=7 corners 54  t=0.1
+  V4 n=8 corners 227  t=3.0
+V4 CORNER CENSUS |P|<=8: 2-antichain windows 81074 (antichain D 48926)
+V4 corners 311 ; lam_Q(a,b) hist {'1/2': 311}
+V4 step(i) N>=c fires 311/311 ; step(ii) lam=1/3 (down-exit) 0 ; lam=2/3 (up-exit) 0
+V4 strict c < N < A+3c : 311/311 ; b<C 0 ; a<C 0 ; naive corners 0 ; mixture identity 311/311 ; literal twins 282
+V4 per level {"3": 3, "4": 3, "5": 6, "6": 18, "7": 54, "8": 227}
+JSON w16-alpha1-8.json ; total t=4.0

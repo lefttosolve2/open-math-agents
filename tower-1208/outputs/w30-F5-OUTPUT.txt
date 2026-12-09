@@ -1,0 +1,10 @@
+F5 counterexample hunt: ALL ac-twin windows at |P|<=10 (own enumeration, fence bins)
+   n=4  windows 7         ac-twin 6        C1 4      MinCp 1      C1&MinCp 0   (0.0s)
+   n=5  windows 41        ac-twin 21       C1 4      MinCp 2      C1&MinCp 0   (0.0s)
+   n=6  windows 266       ac-twin 95       C1 8      MinCp 20     C1&MinCp 0   (0.0s)
+   n=7  windows 2111      ac-twin 499      C1 20     MinCp 133    C1&MinCp 0   (0.1s)
+   n=8  windows 21455     ac-twin 3073     C1 64     MinCp 1013   C1&MinCp 0   (2.2s)
+   n=9  windows 281856    ac-twin 26272    C1 280    MinCp 9839   C1&MinCp 0   (60.2s)
+   n=10 windows 4797579   ac-twin 300445   C1 1359   MinCp 121731 C1&MinCp 0   (1932.4s)
+   TOTAL |P|<=10: windows 5103315  ac-twin 330411  C1 1739  MinCp 132739  C1&MinCp 0
+done 1994.9s

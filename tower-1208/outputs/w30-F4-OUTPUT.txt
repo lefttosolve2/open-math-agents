@@ -1,0 +1,20 @@
+windows 1907 loaded 5.9s
+F4 SHARP CLOSURE TEST on REAL Cp windows (ac-twin, Min(C)&Cp<>empty, |P|<=8)
+   exact walk identity at every ac-twin window:  e - 2E = S(M)  (PROVED, legs F1)
+   C1a demands e-2E = 12c, so  S(M) > 12c  =>  window is NOT C1.
+   front bound  S(M) >= 12Sa + 2Sb + 4Sc ;  SHARP (L-R3) adds 8T,
+   T = sum_{y in Min&Cp} sum_{m in Min&A} e(C\{y,m}).
+   real Cp windows scanned: 1169   exact identity e-2E = S(M'): 1169/1169
+   budget test  12c - (12Sa+2Sb)  vs  CpMass (measured):  CpMass > budget: 521/1169
+   excluded from C1 by FRONT placement (12Sa+2Sb+4Sc > 12c): 0/1169
+   excluded from C1 by SHARP bound (adds 8T):                0/1169
+   --- tightest (12c - sharp bound), ascending:
+      n=5 nC=2 c=2     Sa=1    Sb=0   Sc=1   T=1    S(M')=16      CpMass=12     12c=24     gap=0       front=False sharp=False
+      n=6 nC=3 c=6     Sa=4    Sb=0   Sc=2   T=2    S(M')=144     CpMass=48     12c=72     gap=0       front=False sharp=False
+      n=6 nC=3 c=6     Sa=4    Sb=0   Sc=2   T=2    S(M')=144     CpMass=48     12c=72     gap=0       front=False sharp=False
+      n=6 nC=3 c=6     Sa=4    Sb=0   Sc=2   T=2    S(M')=144     CpMass=48     12c=72     gap=0       front=False sharp=False
+      n=6 nC=3 c=2     Sa=1    Sb=0   Sc=1   T=1    S(M')=20      CpMass=16     12c=24     gap=0       front=False sharp=False
+      n=6 nC=3 c=3     Sa=2    Sb=0   Sc=1   T=1    S(M')=40      CpMass=16     12c=36     gap=0       front=False sharp=False
+      n=6 nC=3 c=3     Sa=2    Sb=0   Sc=1   T=1    S(M')=40      CpMass=16     12c=36     gap=0       front=False sharp=False
+      n=6 nC=3 c=3     Sa=2    Sb=0   Sc=1   T=1    S(M')=72      CpMass=24     12c=36     gap=0       front=False sharp=False
+done 8.7s

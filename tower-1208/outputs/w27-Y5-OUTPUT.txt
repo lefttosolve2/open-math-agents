@@ -1,0 +1,21 @@
+Y5  the DELTA = G - dk refinement
+   box 0..12: antisymmetry failures 0 ; DELTA != 0 on 1764 of 2197 types
+   DELTA support inside 0..3 box: [(0, 1, 0), (0, 1, 1), (0, 1, 2), (0, 1, 3), (0, 2, 0), (0, 2, 1), (0, 2, 2), (0, 2, 3), (0, 3, 0), (0, 3, 1), (0, 3, 2), (0, 3, 3), (1, 0, 0), (1, 0, 1), (1, 0, 2), (1, 0, 3), (1, 2, 0), (1, 3, 0), (2, 0, 0), (2, 0, 1), (2, 0, 2), (2, 0, 3), (2, 1, 0), (2, 3, 0), (2, 3, 1), (2, 3, 2), (2, 3, 3), (3, 0, 0), (3, 0, 1), (3, 0, 2), (3, 0, 3), (3, 1, 0), (3, 2, 0), (3, 2, 1), (3, 2, 2), (3, 2, 3)]
+   DELTA(1,2,g) = [-1, 0, 0, 0, 0, 0] (g=0..5)   DELTA(2,3,g) = [1, 3, 5, 7, 8, 9]
+   DELTA(1,3,g) = [-2, 0, 0, 0, 0, 0] ; DELTA(2,4,g) = [2, 6, 10, 13, 16, 18] ; DELTA(3,4,g) = [3, 6, 9, 12, 16, 18]
+   sum dk = kappa_a-kappa_b: 0 failures over 1907 windows ; sum dk_ac = kappa_a-kappa_c: 0 failures
+      10   xxx  swapinv    DELTA=0 on support       sumG=0    : 1354
+      10   xxy  swapinv    DELTA=0 on support       sumG=0    : 14
+      10   xyx  non-swap   DELTA=0 on support       sumG=0    : 5
+      10   xyz  swapinv    DELTA-support nonempty   sumG=0    : 1
+      10   xyz  swapinv    DELTA=0 on support       sumG=0    : 28
+      10   yzz  non-swap   DELTA=0 on support       sumG=0    : 1
+      8    xxx  swapinv    DELTA=0 on support       sumG=0    : 100
+      8    xxy  swapinv    DELTA=0 on support       sumG=0    : 2
+      8    xyz  swapinv    DELTA=0 on support       sumG=0    : 4
+      9    xxx  swapinv    DELTA=0 on support       sumG=0    : 380
+      9    xxy  swapinv    DELTA=0 on support       sumG=0    : 6
+      9    xyz  swapinv    DELTA=0 on support       sumG=0    : 12
+   COVERAGE: windows with (swap-invariant multiset) OR (DELTA=0 on support):
+      1907 / 1907  (non-covered: {})
+(5.6 s)

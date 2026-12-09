@@ -1,0 +1,13 @@
+m=1: pairs=3 naive=2 normal=2
+m=2: pairs=8 naive=4 normal=4
+m=3: pairs=30 naive=6 normal=6
+m=4: pairs=69 naive=10 normal=10
+m=5: pairs=129 naive=16 normal=16
+m=6: pairs=239 naive=24 normal=24
+m=7: pairs=430 naive=36 normal=36
+m=8: pairs=739 naive=54 normal=54
+m=9: pairs=1244 naive=80 normal=80
+
+TOTAL tower pairs 1244; naive-tight 80; normal form 80; F1 failures 0; F2 failures 0
+naive by m: {1: 2, 2: 2, 3: 2, 4: 4, 5: 6, 6: 8, 7: 12, 8: 18, 9: 26}
+|Min(R)|>=2 naive: 0 []

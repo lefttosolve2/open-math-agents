@@ -1,0 +1,7 @@
+part1 n=3 cases=2 bad=0
+part1 n=4 cases=9 bad=0
+part1 n=5 cases=36 bad=0
+part1 n=6 cases=170 bad=0
+part1 n=7 cases=984 bad=0
+part1 n=8 cases=7242 bad=0
+PART1: 7242 posets checked, 0 failures

@@ -1,0 +1,56 @@
+loaded 1907 windows in 4.3s
+
+G0 census rebuild
+   windows 1907  |LE(C)| sum 72974
+   by depth {'8': 106, '9': 398, '10': 1403}
+   by class {'xxx': 1834, 'xxy': 22, 'xyx': 5, 'xyz': 45, 'yzz': 1}
+   non-swap-invariant: 6  [('xyx', 702), ('xyx', 750), ('xyx', 815), ('xyx', 847), ('xyx', 942), ('yzz', 923)]
+   ac-twin windows 1839 ;  of these |A|>=2: 110 ; |A|>=2 overall: 133
+   ac-twins realizing min(alpha,beta)>=2: 110
+   ac-twins realizing a NON-diagonal triple with min>=2: 0  []
+
+G1 joint table: (ac-twin) x (swap-invariant) x |A|   [all 1907 windows]
+   ac-twin  swapinv |A|    windows
+   False    False  1      1
+   False    True   1      44
+   False    True   2      23
+   True     False  1      5
+   True     True   1      1724
+   True     True   2      108
+   True     True   3      2
+   --- marginals
+      non-swap-invariant, by (ac-twin, |A|): {(False, 1): 1, (True, 1): 5}
+      ac-twin |A|>=2: swapinv roster {True: 110}
+      the six: [('xyx', 847, 1, 0, False), ('xyx', 815, 1, 0, False), ('yzz', 923, 1, 0, False), ('xyx', 942, 1, 0, False), ('xyx', 750, 1, 0, False), ('xyx', 702, 1, 0, False)]
+
+G2 the 110 |A|>=2 ac-twin windows
+   count 110   swapinv {True: 110}
+   2-ideal-in-A structure: {('min2', 'min2'): 60, ('chain',): 48, ('chain', 'min2', 'min2'): 2}
+   (#2ideals, all-min2, #level>=2 sigs, #non-diagonal level>=2 sigs) -> windows: {(1, False, 1, 0): 48, (2, True, 1, 0): 60, (3, False, 2, 0): 2}
+   --- the six smallest (by |LE(C)|): full roster
+      C=455 cls=xxx n=9 |C|=6 |LE(C)|=12 |A|=2 2ideal=[('chain', 2, 4)] |Min(C)|=2
+        support=[(0, 0, 0), (1, 1, 1), (2, 2, 2)]
+        DELTA-mass={} sumDELTA=0 swapinv=True
+        M(t) roster={(0, 0, 0): 5, (1, 1, 1): 5, (2, 2, 2): 2}
+      C=462 cls=xxx n=9 |C|=6 |LE(C)|=12 |A|=2 2ideal=[('min2', 3, 4), ('min2', 3, 4)] |Min(C)|=3
+        support=[(0, 0, 0), (1, 1, 1), (2, 2, 2)]
+        DELTA-mass={} sumDELTA=0 swapinv=True
+        M(t) roster={(0, 0, 0): 5, (1, 1, 1): 5, (2, 2, 2): 2}
+      C=502 cls=xxx n=10 |C|=7 |LE(C)|=12 |A|=2 2ideal=[('chain', 2, 5)] |Min(C)|=2
+        support=[(0, 0, 0), (1, 1, 1), (2, 2, 2)]
+        DELTA-mass={} sumDELTA=0 swapinv=True
+        M(t) roster={(0, 0, 0): 5, (1, 1, 1): 5, (2, 2, 2): 2}
+      C=382 cls=xxx n=10 |C|=7 |LE(C)|=12 |A|=2 2ideal=[('min2', 5, 6), ('min2', 5, 6)] |Min(C)|=3
+        support=[(0, 0, 0), (1, 1, 1), (2, 2, 2)]
+        DELTA-mass={} sumDELTA=0 swapinv=True
+        M(t) roster={(0, 0, 0): 5, (1, 1, 1): 5, (2, 2, 2): 2}
+      C=254 cls=xxx n=10 |C|=7 |LE(C)|=17 |A|=2 2ideal=[('chain', 4, 6)] |Min(C)|=2
+        support=[(0, 0, 0), (1, 1, 1), (2, 2, 2)]
+        DELTA-mass={} sumDELTA=0 swapinv=True
+        M(t) roster={(0, 0, 0): 5, (1, 1, 1): 10, (2, 2, 2): 2}
+      C=374 cls=xxx n=9 |C|=6 |LE(C)|=20 |A|=2 2ideal=[('chain', 3, 4)] |Min(C)|=2
+        support=[(0, 0, 0), (1, 1, 1), (2, 2, 2)]
+        DELTA-mass={} sumDELTA=0 swapinv=True
+        M(t) roster={(0, 0, 0): 10, (1, 1, 1): 6, (2, 2, 2): 4}
+
+done 4.3s

@@ -1,0 +1,44 @@
+{
+ "naive_windows": 34,
+ "quant_xperp_windows": 1476,
+ "checked_windows": 1510,
+ "S1_fail": [],
+ "S2_fail": [],
+ "S3_fail": [],
+ "S4_fail": [],
+ "S5_fail": [],
+ "S6_fail": [],
+ "S7_fail": [],
+ "S8_fail": [],
+ "naive_s_hist": {
+  "(2,)": 34
+ },
+ "s1_count": 0,
+ "sum_s_fail": 0,
+ "sum_min_check": 10145,
+ "pairs_checked": 10145,
+ "s8_checked": 1262
+}
+elapsed 10.9 s  door 1796622672
+{
+ "naive_windows": 22,
+ "quant_xperp_windows": 378,
+ "checked_windows": 400,
+ "S1_fail": [],
+ "S2_fail": [],
+ "S3_fail": [],
+ "S4_fail": [],
+ "S5_fail": [],
+ "S6_fail": [],
+ "S7_fail": [],
+ "S8_fail": [],
+ "naive_s_hist": {
+  "(2,)": 22
+ },
+ "s1_count": 0,
+ "sum_s_fail": 0,
+ "sum_min_check": 2375,
+ "pairs_checked": 2375,
+ "s8_checked": 316
+}
+elapsed 157.3 s  door 1796622829

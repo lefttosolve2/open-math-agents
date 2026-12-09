@@ -1,0 +1,26 @@
+n=3: posets=5 |Min|=2:2 naive:1 normal-form-ok:1 (time 0.0s)
+n=4: posets=16 |Min|=2:7 naive:1 normal-form-ok:1 (time 0.0s)
+n=5: posets=63 |Min|=2:27 naive:1 normal-form-ok:1 (time 0.0s)
+n=6: posets=318 |Min|=2:134 naive:2 normal-form-ok:2 (time 0.0s)
+n=7: posets=2045 |Min|=2:814 naive:3 normal-form-ok:3 (time 0.2s)
+n=8: posets=16999 |Min|=2:6258 naive:4 normal-form-ok:4 (time 2.0s)
+n=9: posets=183231 |Min|=2:60877 naive:6 normal-form-ok:6 (time 29.7s)
+
+multR stats (|Min|=2, NOT naive, |Min(R)|>=2), by n: {4: 4, 5: 19, 6: 107, 7: 697, 8: 5619, 9: 56397}
+
+naive |Min|=2 anatomy (n, |Min R|, |Ma|, |Mb|, T, N_ab): count
+   (3, 1, 0, 1, 3, 1) 1
+   (4, 1, 0, 1, 3, 1) 1
+   (5, 1, 0, 1, 3, 1) 1
+   (6, 1, 0, 1, 3, 1) 1
+   (6, 1, 0, 1, 9, 3) 1
+   (7, 1, 0, 1, 3, 1) 1
+   (7, 1, 0, 1, 9, 3) 2
+   (8, 1, 0, 1, 3, 1) 1
+   (8, 1, 0, 1, 9, 3) 3
+   (9, 1, 0, 1, 3, 1) 1
+   (9, 1, 0, 1, 9, 3) 4
+   (9, 1, 0, 1, 27, 9) 1
+
+failures: 0
+total time 29.7s

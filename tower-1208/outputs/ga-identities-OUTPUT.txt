@@ -1,0 +1,7 @@
+n=4: 3-minima posets = 3
+n=5: 3-minima posets = 15
+n=6: 3-minima posets = 88
+n=7: 3-minima posets = 642
+n=8: 3-minima posets = 5828
+identity failures: 0 []
+X>0: 5536  X=0: 1040  all Zm>0: 132  some Zm=0: 6444  all Zm=0: 1040

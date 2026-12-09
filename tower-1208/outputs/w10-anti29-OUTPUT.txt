@@ -1,0 +1,96 @@
+level 2 done: 0.0 s  {"win": 0, "deep": 0, "killed": 0, "unjust": 0, "cc_only": 0}
+level 3 done: 0.0 s  {"win": 3, "deep": 3, "killed": 3, "unjust": 0, "cc_only": 0}
+level 4 done: 0.0 s  {"win": 12, "deep": 12, "killed": 12, "unjust": 0, "cc_only": 0}
+level 5 done: 0.0 s  {"win": 58, "deep": 58, "killed": 58, "unjust": 0, "cc_only": 0}
+level 6 done: 0.1 s  {"win": 339, "deep": 339, "killed": 339, "unjust": 0, "cc_only": 0}
+level 7 done: 0.8 s  {"win": 2522, "deep": 2522, "killed": 2522, "unjust": 0, "cc_only": 2}
+level 8 done: 5.2 s  {"win": 24592, "deep": 6000, "killed": 6000, "unjust": 0, "cc_only": 4}
+level 9 done: 50.9 s  {"win": 312566, "deep": 6000, "killed": 6000, "unjust": 0, "cc_only": 1}
+{
+ "windows": 340092,
+ "deep": 14934,
+ "killed": 14934,
+ "no_killer": 0,
+ "just_dd": 12170,
+ "just_z": 0,
+ "just_pl1": 14487,
+ "just_pl2": 0,
+ "cc_only": 7,
+ "cc_twinwin": 9491,
+ "cc_only_nontwin": 0,
+ "windows_unjust_killer": 0,
+ "pl2_chain_fail": 0,
+ "bandpairs": 167107,
+ "cd_killers": 70126,
+ "cd_pl1": 70126,
+ "cd_pl2": 0,
+ "cd_unjust": 0,
+ "per_level": {
+  "2": {
+   "win": 0,
+   "deep": 0,
+   "killed": 0,
+   "unjust": 0,
+   "cc_only": 0
+  },
+  "3": {
+   "win": 3,
+   "deep": 3,
+   "killed": 3,
+   "unjust": 0,
+   "cc_only": 0
+  },
+  "4": {
+   "win": 12,
+   "deep": 12,
+   "killed": 12,
+   "unjust": 0,
+   "cc_only": 0
+  },
+  "5": {
+   "win": 58,
+   "deep": 58,
+   "killed": 58,
+   "unjust": 0,
+   "cc_only": 0
+  },
+  "6": {
+   "win": 339,
+   "deep": 339,
+   "killed": 339,
+   "unjust": 0,
+   "cc_only": 0
+  },
+  "7": {
+   "win": 2522,
+   "deep": 2522,
+   "killed": 2522,
+   "unjust": 0,
+   "cc_only": 2
+  },
+  "8": {
+   "win": 24592,
+   "deep": 6000,
+   "killed": 6000,
+   "unjust": 0,
+   "cc_only": 4
+  },
+  "9": {
+   "win": 312566,
+   "deep": 6000,
+   "killed": 6000,
+   "unjust": 0,
+   "cc_only": 1
+  }
+ },
+ "iso_killer_hist": {
+  "2": 1009,
+  "1": 3456,
+  "0": 10469
+ }
+}
+unjust_windows: []
+pl2_fail: []
+iso_killer_hist: {"2": 1009, "1": 3456, "0": 10469}
+per_level: {"2": {"win": 0, "deep": 0, "killed": 0, "unjust": 0, "cc_only": 0}, "3": {"win": 3, "deep": 3, "killed": 3, "unjust": 0, "cc_only": 0}, "4": {"win": 12, "deep": 12, "killed": 12, "unjust": 0, "cc_only": 0}, "5": {"win": 58, "deep": 58, "killed": 58, "unjust": 0, "cc_only": 0}, "6": {"win": 339, "deep": 339, "killed": 339, "unjust": 0, "cc_only": 0}, "7": {"win": 2522, "deep": 2522, "killed": 2522, "unjust": 0, "cc_only": 2}, "8": {"win": 24592, "deep": 6000, "killed": 6000, "unjust": 0, "cc_only": 4}, "9": {"win": 312566, "deep": 6000, "killed": 6000, "unjust": 0, "cc_only": 1}}
+elapsed 50.9 s

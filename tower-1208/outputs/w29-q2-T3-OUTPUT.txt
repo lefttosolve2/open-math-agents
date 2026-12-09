@@ -1,0 +1,5 @@
+windows 1907  K=3
+T3 atom<->mass bridge over all 1907 windows (M(t) from own CUT FORMULA chain sums)
+   windows 1907   failure counter {'dkac->kac': 50, 'cutsum-vs-fp': 5, 'F->e': 5, 'A_x': 5, 'E_xy': 5, 'C1a->mass': 5}
+   bridge exact on 1853/1902 windows with maxexit <= 2 (all atoms covered by K=3)
+done 4.4s

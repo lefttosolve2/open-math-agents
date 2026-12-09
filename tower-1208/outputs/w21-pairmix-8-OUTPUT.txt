@@ -1,0 +1,9 @@
+   ... n=3  0.0s
+   ... n=4  0.0s
+   ... n=5  0.0s
+   ... n=6  0.1s
+   ... n=7  1.5s
+   ... n=8  23.4s
+
+Z5  general-k pair mixture vs direct Q pair counts: 31840 windows, 125711 D-pairs, 0 mismatches  (windows by k: [(3, 23880), (4, 6616), (5, 1175), (6, 154), (7, 15)])
+wall 23.4s

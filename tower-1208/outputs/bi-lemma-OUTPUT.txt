@@ -1,0 +1,11 @@
+n=3: {'L3_total': 2, 'L1_cases': 1, 'L1_ok': 1}
+n=4: {'L3_total': 9, 'L1_cases': 4, 'L1_ok': 4}
+n=5: {'L3_total': 36, 'L1_cases': 11, 'L1_ok': 11}
+L2 FAIL 6 (48, 0, 57, 48, 0, 16) 2/3 1/6
+n=6: {'L3_total': 170, 'L1_cases': 35, 'L1_ok': 35, 'L2_cases': 1, 'L2_FAIL': 1, 'L2_tie_cases': 1, 'L4_cases': 1, 'L4_ok': 1}
+L2 FAIL 7 (80, 80, 80, 0, 64, 80, 0) 5/7 1/7
+L2 FAIL 7 (124, 68, 64, 0, 68, 76, 0) 15/31 8/31
+n=7: {'L3_total': 984, 'L1_cases': 124, 'L1_ok': 124, 'L2_cases': 20, 'L2_FAIL': 19, 'L2_tie_cases': 20, 'L4_cases': 20, 'L4_ok': 20, 'L2_ok': 1}
+n=8: {'L3_total': 7242, 'L1_cases': 552, 'L1_ok': 552, 'L2_cases': 131, 'L2_FAIL': 117, 'L2_tie_cases': 131, 'L4_cases': 131, 'L4_ok': 131, 'L2_ok': 14}
+
+FINAL {'L3_total': 7242, 'L1_cases': 552, 'L1_ok': 552, 'L2_cases': 131, 'L2_FAIL': 117, 'L2_tie_cases': 131, 'L4_cases': 131, 'L4_ok': 131, 'L2_ok': 14}

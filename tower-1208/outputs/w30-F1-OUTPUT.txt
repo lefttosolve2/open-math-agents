@@ -1,0 +1,7 @@
+windows 1907 loaded 5.4s
+F1 minima walk (A0K 2.4 item 4) + legs + (M),(M') at a,c-twin C1 windows
+   a,c-twin C1 windows 1839
+   e = P_x + R_x:  x=a 1839/1839  x=b 1839/1839  x=c 1839/1839  first bad []
+   legs  A_a=E_ab+E_ac+sum_{Min&Wb}e(a,y): 1839/1839   A_b: 1839/1839   A_c: 1839/1839
+   identity (M) Min&Wb form = 12c: 1839/1839     (M') Min&A form = 12c: 1839/1839
+done 6.5s

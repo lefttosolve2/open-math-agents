@@ -1,0 +1,20 @@
+  n         source    posets  |Min|=2  naive  normal
+  3     exhaustive         5        2      1       1
+  4     exhaustive        16        7      1       1
+  5     exhaustive        63       27      1       1
+  6     exhaustive       318      134      2       2
+  7     exhaustive      2045      814      3       3
+  8     exhaustive     16999     6258      4       4
+  9     exhaustive    183231    60877      6       6
+ 10   core-witness        27        9      9       9
+ 11   core-witness        40       13     13      13
+ 13   core-witness        87       28     28      28
+
+tower-pair census (R tower, A u B = R, Q={a,b} u R):
+  pairs total 14028, naive-tight 552, normal form 552, F1 failures 0, F2 failures 0
+  naive pairs by m=|R|: {1: 2, 2: 2, 3: 2, 4: 4, 5: 6, 6: 8, 7: 12, 8: 18, 9: 26, 10: 38, 11: 56, 12: 82, 13: 120, 14: 176}
+  naive pairs with |Min(R)|>=2: 0
+
+extra counters: {'formula_posets_n_le_8': 7242, 'formula_failures': 0, 'inherit_twomin_n_le_9': 68119, 'inherit_R_interior': 67891, 'inherit_violations': 0, 'casebeta_pairs_m_le_7': 6378, 'casebeta_naive': 18, 'casebeta_normal': 18, 'onestep_pairs_n_le_7': None, 'onestep_washouts_all_towers': True, 'epoch': 1796565986.837032}
+
+wrote faces-gapB-1206.json

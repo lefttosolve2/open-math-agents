@@ -1,0 +1,1 @@
+CENSUS 9 STATS {'posets': 183231, 'naive': 19, 'naive_tower': 19, 'naive_nontower': 0, 'W_inst': 6, 'W_inst_tower': 6, 'W_bad': 0, 'chains': 0}

@@ -1,0 +1,36 @@
+n=2: cumulative 4 (P,A) pairs, wash-outs 2
+n=3: cumulative 22 (P,A) pairs, wash-outs 4
+n=4: cumulative 138 (P,A) pairs, wash-outs 6
+n=5: cumulative 874 (P,A) pairs, wash-outs 10
+n=6: cumulative 6259 (P,A) pairs, wash-outs 16
+n=7: cumulative 54511 (P,A) pairs, wash-outs 24
+
+wash-outs:
+   {'n': 2, 'rows': [0, 0], 'A': '0b1', 'T': 2, 'TQ': 3, 'Q_tower': True, 'Q_T': 3, 'minQ': 2, 'antichain': True}
+   {'n': 2, 'rows': [0, 0], 'A': '0b10', 'T': 2, 'TQ': 3, 'Q_tower': True, 'Q_T': 3, 'minQ': 2, 'antichain': True}
+   {'n': 3, 'rows': [0, 0, 3], 'A': '0b101', 'T': 2, 'TQ': 3, 'Q_tower': True, 'Q_T': 3, 'minQ': 2, 'antichain': False}
+   {'n': 3, 'rows': [0, 0, 3], 'A': '0b110', 'T': 2, 'TQ': 3, 'Q_tower': True, 'Q_T': 3, 'minQ': 2, 'antichain': False}
+   {'n': 4, 'rows': [0, 13, 9, 0], 'A': '0b111', 'T': 2, 'TQ': 3, 'Q_tower': True, 'Q_T': 3, 'minQ': 2, 'antichain': False}
+   {'n': 4, 'rows': [0, 13, 9, 0], 'A': '0b1110', 'T': 2, 'TQ': 3, 'Q_tower': True, 'Q_T': 3, 'minQ': 2, 'antichain': False}
+   {'n': 5, 'rows': [0, 13, 9, 0, 9], 'A': '0b10111', 'T': 6, 'TQ': 9, 'Q_tower': True, 'Q_T': 9, 'minQ': 2, 'antichain': False}
+   {'n': 5, 'rows': [0, 13, 9, 0, 9], 'A': '0b11110', 'T': 6, 'TQ': 9, 'Q_tower': True, 'Q_T': 9, 'minQ': 2, 'antichain': False}
+   {'n': 5, 'rows': [0, 21, 17, 23, 0], 'A': '0b1111', 'T': 2, 'TQ': 3, 'Q_tower': True, 'Q_T': 3, 'minQ': 2, 'antichain': False}
+   {'n': 5, 'rows': [0, 21, 17, 23, 0], 'A': '0b11110', 'T': 2, 'TQ': 3, 'Q_tower': True, 'Q_T': 3, 'minQ': 2, 'antichain': False}
+   {'n': 6, 'rows': [0, 13, 9, 0, 9, 31], 'A': '0b110111', 'T': 6, 'TQ': 9, 'Q_tower': True, 'Q_T': 9, 'minQ': 2, 'antichain': False}
+   {'n': 6, 'rows': [0, 13, 9, 0, 9, 31], 'A': '0b111110', 'T': 6, 'TQ': 9, 'Q_tower': True, 'Q_T': 9, 'minQ': 2, 'antichain': False}
+   {'n': 6, 'rows': [0, 37, 33, 39, 37, 0], 'A': '0b11111', 'T': 6, 'TQ': 9, 'Q_tower': True, 'Q_T': 9, 'minQ': 2, 'antichain': False}
+   {'n': 6, 'rows': [0, 37, 33, 39, 37, 0], 'A': '0b111110', 'T': 6, 'TQ': 9, 'Q_tower': True, 'Q_T': 9, 'minQ': 2, 'antichain': False}
+   {'n': 6, 'rows': [0, 37, 33, 55, 39, 0], 'A': '0b11111', 'T': 2, 'TQ': 3, 'Q_tower': True, 'Q_T': 3, 'minQ': 2, 'antichain': False}
+   {'n': 6, 'rows': [0, 37, 33, 55, 39, 0], 'A': '0b111110', 'T': 2, 'TQ': 3, 'Q_tower': True, 'Q_T': 3, 'minQ': 2, 'antichain': False}
+   {'n': 7, 'rows': [0, 13, 9, 0, 9, 95, 31], 'A': '0b1110111', 'T': 6, 'TQ': 9, 'Q_tower': True, 'Q_T': 9, 'minQ': 2, 'antichain': False}
+   {'n': 7, 'rows': [0, 13, 9, 0, 9, 95, 31], 'A': '0b1111110', 'T': 6, 'TQ': 9, 'Q_tower': True, 'Q_T': 9, 'minQ': 2, 'antichain': False}
+   {'n': 7, 'rows': [0, 69, 65, 71, 69, 95, 0], 'A': '0b111111', 'T': 6, 'TQ': 9, 'Q_tower': True, 'Q_T': 9, 'minQ': 2, 'antichain': False}
+   {'n': 7, 'rows': [0, 69, 65, 71, 69, 95, 0], 'A': '0b1111110', 'T': 6, 'TQ': 9, 'Q_tower': True, 'Q_T': 9, 'minQ': 2, 'antichain': False}
+   {'n': 7, 'rows': [0, 37, 33, 55, 39, 0, 39], 'A': '0b1011111', 'T': 6, 'TQ': 9, 'Q_tower': True, 'Q_T': 9, 'minQ': 2, 'antichain': False}
+   {'n': 7, 'rows': [0, 37, 33, 55, 39, 0, 39], 'A': '0b1111110', 'T': 6, 'TQ': 9, 'Q_tower': True, 'Q_T': 9, 'minQ': 2, 'antichain': False}
+   {'n': 7, 'rows': [0, 101, 97, 119, 103, 65, 0], 'A': '0b111111', 'T': 2, 'TQ': 3, 'Q_tower': True, 'Q_T': 3, 'minQ': 2, 'antichain': False}
+   {'n': 7, 'rows': [0, 101, 97, 119, 103, 65, 0], 'A': '0b1111110', 'T': 2, 'TQ': 3, 'Q_tower': True, 'Q_T': 3, 'minQ': 2, 'antichain': False}
+
+by n: Counter({7: 8, 6: 6, 5: 4, 2: 2, 3: 2, 4: 2})
+all antichain P? False
+all Q towers? True

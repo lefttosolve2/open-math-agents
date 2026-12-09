@@ -1,0 +1,5 @@
+windows 1907 loaded 4.3s
+F1 exact walk legs + full minima walk at a,c-twin C1 windows
+   twins 1907  leg A_a identity 1839/1907   A_b 1839/1907   A_c 1839/1907
+   full minima walk e = P_a + R_a (A0K Lemma 4): 1724/1907  bad [(399, 'xxx'), (399, 'xxx'), (399, 'xxx'), (207, 'xxx')]
+done 5.1s

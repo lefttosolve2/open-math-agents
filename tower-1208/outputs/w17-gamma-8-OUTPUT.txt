@@ -1,0 +1,103 @@
+G0  brute(permutations) vs ideal DP, all posets n<=6: 405 posets, 0 mismatches  (0.2s)
+G5  Lemma T: all posets n<=7, antichain triples with all three values in {1/3,2/3}: 0 ; NON-uniform: 0
+G3  Lemma M3 (8-ideal mixture, 3-antichain D) vs direct pair counts of Q, |P| <= 6 : 314 windows, 0 mismatches
+   ... n=1 done  0.0s  (windows 0, |D|>=3 w/ antichain 0)
+   ... n=2 done  0.0s  (windows 0, |D|>=3 w/ antichain 0)
+   ... n=3 done  0.0s  (windows 0, |D|>=3 w/ antichain 0)
+   ... n=4 done  0.0s  (windows 32, |D|>=3 w/ antichain 27)
+   ... n=5 done  0.0s  (windows 352, |D|>=3 w/ antichain 315)
+   ... n=6 done  0.1s  (windows 3351, |D|>=3 w/ antichain 3119)
+   ... n=7 done  0.8s  (windows 34835, |D|>=3 w/ antichain 33215)
+   ... n=8 done  10.8s  (windows 435014, |D|>=3 w/ antichain 421191)
+
+G1  CENSUS  |P| <= 8 : windows with |D| >= 3 and a D-antichain pair : 421191
+    by |D| : {3: 92217, 4: 107629, 5: 100252, 6: 76955, 7: 44138}
+    by shape:
+       d3-rel1        41039
+       d4-rel2        30121
+       d4-rel3        27591
+       d3-rel2        27298
+       antichain3     23880
+       d5-rel4        20394
+       d5-rel5        18502
+       d4-rel1        18087
+       d5-rel3        17080
+       d4-rel4        16650
+       d5-rel6        14604
+       d6-rel7        12082
+       d6-rel6        11697
+       d6-rel8        10803
+       d5-rel2        9877
+       d6-rel5        9483
+       d5-rel7        8597
+       d4-rel5        8564
+       d6-rel9        8541
+       antichain4     6616
+       d6-rel4        6459
+       d6-rel10       5865
+       d7-rel10       5662
+       d7-rel11       5381
+       d7-rel9        5357
+       d7-rel12       4674
+       d7-rel8        4592
+       d5-rel8        4397
+       d7-rel13       3690
+       d6-rel11       3661
+       d5-rel1        3632
+       d7-rel7        3425
+       d6-rel3        3274
+       d7-rel14       2735
+       d7-rel6        2274
+       d5-rel9        1994
+       d6-rel12       1929
+       d7-rel15       1831
+       d6-rel2        1309
+       d7-rel5        1264
+       antichain5     1175
+       d7-rel16       1125
+       d6-rel13       930
+       d7-rel17       652
+       d7-rel4        592
+       d6-rel1        389
+       d6-rel14       379
+       d7-rel18       326
+       d7-rel3        229
+       antichain6     154
+       d7-rel19       151
+       d7-rel2        83
+       d7-rel20       55
+       d7-rel1        25
+       antichain7     15
+    sigma-quantized (every sigma in {1/3,2/3})   291
+    every sigma = 2/3                            197
+    GRID-TIGHT SURVIVORS  (grid Q + a pair at a third)   0
+    killer-type histogram (sigma / DD / CC / DC; sets):
+       CC+DD        112
+       DD           106
+       CC+DC+DD     60
+       DC+DD        13
+G4  A0 face  (sigma <= 1/3 occurrences): {(3, 'antichain'): [23880, 0], (3, 'mixed'): [68337, 2940], (4, 'antichain'): [6616, 0], (4, 'mixed'): [101013, 17241], (5, 'antichain'): [1175, 0], (5, 'mixed'): [99077, 39065], (6, 'antichain'): [154, 0], (6, 'mixed'): [76801, 51421], (7, 'antichain'): [15, 0], (7, 'mixed'): [44123, 39531]}
+
+G2  |D| = 3 detail
+    shape d3-rel1      windows 41039   quantized 47     all-2/3 0      survivors 0
+       killers: {'sigma': 40992, 'CC+DC+DD': 42, 'DC+DD': 5}
+       sigma hist (top): [(('3/4', '6/7', '27/28'), 67), (('1/3', '2/3', '1/2'), 59), (('12/13', '32/39', '6/13'), 49), (('3/4', '35/48', '23/24'), 44), (('20/21', '160/189', '2/3'), 41), (('1/2', '5/6', '2/3'), 37)]
+       D-pair val hist (top): [(('7/9', '5/9'), 16), (('5/9', '2/9'), 11), (('7/9', '4/9'), 10), (('2/9', '4/9'), 4), (('4/9', '2/9'), 3), (('5/9', '7/9'), 3)]
+    shape d3-rel2      windows 27298   quantized 0      all-2/3 0      survivors 0
+       killers: {'sigma': 27298}
+       sigma hist (top): [(('45/49', '45/49', '3/7'), 82), (('1/4', '5/8', '5/8'), 70), (('3/7', '6/7', '3/7'), 65), (('3/8', '3/4', '3/8'), 57), (('19/24', '83/84', '19/24'), 55), (('27/32', '27/32', '3/8'), 53)]
+    shape antichain3   windows 23880   quantized 106    all-2/3 106    survivors 0
+       killers: {'sigma': 23774, 'CC+DD': 68, 'DD': 32, 'CC+DC+DD': 6}
+       sigma hist (top): [(('6/7', '6/7', '6/7'), 197), (('5/6', '5/6', '5/6'), 136), (('4/5', '4/5', '4/5'), 108), (('2/3', '2/3', '2/3'), 106), (('3/4', '3/4', '3/4'), 99), (('1/2', '1/2', '1/2'), 87)]
+       D-pair val hist (top): [(('1/2', '1/2', '1/2'), 106)]
+
+    examples with every sigma = 2/3:
+       n=4 P=(0, 0, 0, 0) C=1 D=14 shape=antichain3 sigma=('2/3', '2/3', '2/3') killers=[('DD', 1, 2, '1/2'), ('DD', 1, 3, '1/2'), ('DD', 2, 3, '1/2')]
+       n=4 P=(0, 0, 0, 0) C=2 D=13 shape=antichain3 sigma=('2/3', '2/3', '2/3') killers=[('DD', 0, 2, '1/2'), ('DD', 0, 3, '1/2'), ('DD', 2, 3, '1/2')]
+       n=4 P=(0, 0, 0, 0) C=4 D=11 shape=antichain3 sigma=('2/3', '2/3', '2/3') killers=[('DD', 0, 1, '1/2'), ('DD', 0, 3, '1/2'), ('DD', 1, 3, '1/2')]
+       n=4 P=(0, 0, 0, 0) C=8 D=7 shape=antichain3 sigma=('2/3', '2/3', '2/3') killers=[('DD', 0, 1, '1/2'), ('DD', 0, 2, '1/2'), ('DD', 1, 2, '1/2')]
+       n=5 P=(0, 0, 27, 0, 0) C=5 D=26 shape=antichain3 sigma=('2/3', '2/3', '2/3') killers=[('DD', 1, 3, '1/2'), ('DD', 1, 4, '1/2'), ('DD', 3, 4, '1/2')]
+       n=5 P=(0, 0, 27, 0, 0) C=6 D=25 shape=antichain3 sigma=('2/3', '2/3', '2/3') killers=[('DD', 0, 3, '1/2'), ('DD', 0, 4, '1/2'), ('DD', 3, 4, '1/2')]
+       n=5 P=(0, 0, 27, 0, 0) C=12 D=19 shape=antichain3 sigma=('2/3', '2/3', '2/3') killers=[('DD', 0, 1, '1/2'), ('DD', 0, 4, '1/2'), ('DD', 1, 4, '1/2')]
+       n=5 P=(0, 0, 27, 0, 0) C=20 D=11 shape=antichain3 sigma=('2/3', '2/3', '2/3') killers=[('DD', 0, 1, '1/2'), ('DD', 0, 3, '1/2'), ('DD', 1, 3, '1/2')]
+    census wall 10.8s

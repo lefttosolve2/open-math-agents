@@ -1,0 +1,80 @@
+windows 1907 loaded in 6.0s
+S0 reuse validation + own CUT FORMULA (tail clause, r = max{t+1: t<|C|})
+   windows 1907   cut-formula mismatches 0   zero-length-chain windows 8
+   chain-sum = |LE(C)|: 1907/1907 windows
+   own swap-invariance of fp-multiset: {True: 1901, False: 6}
+   non-swap-invariant windows: [('10', 'xyx', 702), ('10', 'xyx', 750), ('10', 'xyx', 815), ('10', 'xyx', 847), ('10', 'xyx', 942), ('10', 'yzz', 923)]
+S1 measure-first: class x |Min(C)| x maxexit  and  class x |A| x 2-ideal-in-A x Min&CP
+   --- joint class x |Min(C)| x maxexit
+      xxx  |MinC|=1  mxex=1 : 1724
+      xxx  |MinC|=2  mxex=2 : 35
+      xxx  |MinC|=3  mxex=2 : 54
+      xxx  |MinC|=4  mxex=2 : 17
+      xxx  |MinC|=4  mxex=3 : 1
+      xxx  |MinC|=5  mxex=2 : 2
+      xxx  |MinC|=5  mxex=3 : 1
+      xxy  |MinC|=2  mxex=2 : 19
+      xxy  |MinC|=2  mxex=3 : 2
+      xxy  |MinC|=3  mxex=2 : 1
+      xyx  |MinC|=2  mxex=2 : 5
+      xyz  |MinC|=2  mxex=2 : 44
+      xyz  |MinC|=2  mxex=3 : 1
+      yzz  |MinC|=2  mxex=2 : 1
+   --- joint class x |A| x 2-ideal-in-A x Min(C)&C' nonempty x swapinv
+      xxx  |A|=1  2ideal=False MinCp=False swapinv=True  : 1724
+      xxx  |A|=2  2ideal=True  MinCp=False swapinv=True  : 108
+      xxx  |A|=3  2ideal=True  MinCp=False swapinv=True  : 2
+      xxy  |A|=2  2ideal=True  MinCp=False swapinv=True  : 22
+      xyx  |A|=1  2ideal=False MinCp=False swapinv=False : 5
+      xyz  |A|=1  2ideal=False MinCp=False swapinv=True  : 44
+      xyz  |A|=2  2ideal=True  MinCp=False swapinv=True  : 1
+      yzz  |A|=1  2ideal=False MinCp=False swapinv=False : 1
+   --- joint class x |Min(C)| x |A|
+      xxx  |MinC|=1  |A|=1  : 1724
+      xxx  |MinC|=2  |A|=2  : 35
+      xxx  |MinC|=3  |A|=2  : 54
+      xxx  |MinC|=4  |A|=2  : 17
+      xxx  |MinC|=4  |A|=3  : 1
+      xxx  |MinC|=5  |A|=2  : 2
+      xxx  |MinC|=5  |A|=3  : 1
+      xxy  |MinC|=2  |A|=2  : 21
+      xxy  |MinC|=3  |A|=2  : 1
+      xyx  |MinC|=2  |A|=1  : 5
+      xyz  |MinC|=2  |A|=1  : 44
+      xyz  |MinC|=2  |A|=2  : 1
+      yzz  |MinC|=2  |A|=1  : 1
+S2 the two brief questions
+   Q1  |Min(C)|=2 forced at every xyx/yzz?  faces: [('xyx', 702, 2), ('xyx', 750, 2), ('xyx', 815, 2), ('xyx', 847, 2), ('xyx', 942, 2), ('yzz', 923, 2)]
+   Q1 verdict: YES (all 6)
+   Q2  max-exit>=3 windows: [('xxx', 862, 3, True), ('xxx', 862, 3, True), ('xxy', 799, 3, True), ('xxy', 979, 3, True), ('xyz', 1004, 3, True)]
+   Q2 verdict: any NON-swap-invariant C1 window with maxexit>=3? NONE (all 5 are swap-invariant)
+   Q3  the six: |A| and 2-ideal-in-A: [('xyx', 702, 1, False), ('xyx', 750, 1, False), ('xyx', 815, 1, False), ('xyx', 847, 1, False), ('xyx', 942, 1, False), ('yzz', 923, 1, False)]
+   Q4  |A| marginal by class: {('xxx', 1): 1724, ('xxx', 2): 108, ('xxx', 3): 2, ('xxy', 2): 22, ('xyx', 1): 5, ('xyz', 1): 44, ('xyz', 2): 1, ('yzz', 1): 1}
+S3 structural equivalences (L-Q1 / L-Q2 / L-Q3), machine over all 1907
+   L-Q1  (0,beta,0)-carrier <=> Min(C)&(Wb\Wa)<>empty at a,c-twin: 1839/1839  exceptions []
+   L-Q2  min(alpha,beta)>=2 realized <=> 2-ideal in A=Wa&Wb: 1907/1907  exceptions(|C|>=3) []
+   L-Q3  DELTA-carriers at a,c-twin are exactly the (L-Q1 or level>=2) sources: 1839/1839
+   twin windows with Min(C)&C'=empty AND no 2-ideal in A: 1729  of which DELTA<>0 somewhere on support: 0
+   a,c-twin C1 windows total 1839 ; of these with |A|>=2: 110 ; with Min(C)&C'<>empty: 0
+   NON-swap-invariant windows (the six): all a,c-twin? False
+S4 mass squeeze at a,c-twin C1 windows (identity M + front-placement bound)
+   identity (M): 1839/1839 exact, 0 failures
+   front-placement bound 6Sa+2Scp+Sb <= 6c: 1839/1839
+   the six (a,c-twin side): C  c  Sa  Sb  Scp  Sout  lhs(M) 12c  bound 6c
+      C=847   c=52    Sa=40   Sb=0    Sc=0    So=12   | 624=624 | 240<=312
+      C=815   c=52    Sa=40   Sb=0    Sc=0    So=12   | 624=624 | 240<=312
+      C=942   c=22    Sa=16   Sb=0    Sc=0    So=6    | 264=264 | 96<=132
+      C=750   c=66    Sa=48   Sb=0    Sc=0    So=18   | 792=792 | 288<=396
+      C=702   c=66    Sa=48   Sb=0    Sc=0    So=18   | 792=792 | 288<=396
+   identity (M) mirror at b,c-twin C1 windows: 1/1 exact
+S5 R-EXIT-DELTA global face
+   windows with unpaired DELTA carrier of nonzero net mass: 0  []
+   windows with ANY DELTA carrier: 1  [(1004, 'xyz', True, {(2, 3, 1): 8, (3, 2, 1): 8})]
+   DELTA==0 on support: 1906/1907
+   by class: {'xxx': 1834, 'xxy': 22, 'xyx': 5, 'xyz': 44, 'yzz': 1}
+   coverage (swapinv OR DELTA==0 on support): 1907/1907
+S6 mass identity (M') in the Min(C)&A form + the front-placement bound (all legs)
+   (M') identity: 1839/1839 exact, 0 failures
+   front-placement bound 6Sa + Sb <= 6c (a,c-twin C1): 1839/1839
+   (M') mirror at b,c-twin C1 windows: 1/1 exact
+done 7.1s

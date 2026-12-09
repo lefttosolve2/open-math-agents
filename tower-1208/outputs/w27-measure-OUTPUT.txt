@@ -1,0 +1,165 @@
+X0  validation: own Us/fp vs dumps; |P|<=8 C1 census
+   dump records 1801  mismatches {}  (expect {})
+   |P|<=8 C1 windows (own test): 106  (expect 106)
+   |LE(C)| ranges: 8:106  9:398  10:1403 windows
+X1  U-pattern classification (exit-time ideals W_x = C\U_x)
+   |P|<=8 : {'xxx': 100, 'xxy': 2, 'xyz': 4}
+   |P|<=9 : {'xxx': 380, 'xxy': 6, 'xyz': 12}
+   |P|<=10 : {'xxx': 1354, 'xxy': 14, 'xyx': 5, 'xyz': 29, 'yzz': 1}
+   depth-10 class x swap-field: [("('xxx', True)", 1354), ("('xxy', True)", 14), ("('xyx', False)", 5), ("('xyz', True)", 29), ("('yzz', False)", 1)]
+X2  per-window G-carrier face: sign counts, mass balance, ratio
+   depth 10 cls xxx  sum(G)==0: True
+   depth 10 cls xxy  sum(G)==0: True
+   depth 10 cls xyx  sum(G)==0: True
+   depth 10 cls xyz  sum(G)==0: True
+   depth 10 cls yzz  sum(G)==0: True
+   depth 8 cls xxx  sum(G)==0: True
+   depth 8 cls xxy  sum(G)==0: True
+   depth 8 cls xyz  sum(G)==0: True
+   depth 9 cls xxx  sum(G)==0: True
+   depth 9 cls xxy  sum(G)==0: True
+   depth 9 cls xyz  sum(G)==0: True
+   carrier-ratio tally by (depth, class):
+      10   xxx  carrier-free                   : 1354
+      10   xxy  carrier-free                   : 14
+      10   xyx  counts 3:2 mass balance        : 5
+      10   xyz  counts 1:1 mass balance        : 29
+      10   yzz  counts 2:3 mass balance        : 1
+      8    xxx  carrier-free                   : 100
+      8    xxy  carrier-free                   : 2
+      8    xyz  counts 1:1 mass balance        : 4
+      9    xxx  carrier-free                   : 380
+      9    xxy  carrier-free                   : 6
+      9    xyz  counts 1:1 mass balance        : 12
+X3  SHARP LAW per class
+   depth 8  class xyz : 4 windows
+      C=167   |LE C|=30   carriers {(1, 2, 1): 6, (2, 1, 1): 6}  ALL 1:1
+      C=171   |LE C|=30   carriers {(1, 2, 1): 6, (2, 1, 1): 6}  ALL 1:1
+      C=179   |LE C|=30   carriers {(1, 2, 1): 6, (2, 1, 1): 6}  ALL 1:1
+      C=227   |LE C|=30   carriers {(1, 2, 1): 6, (2, 1, 1): 6}  ALL 1:1
+   depth 8  class xxy : 2 windows
+   depth 8  class xxx : 100 windows
+   depth 9  class xyz : 12 windows
+      C=227   |LE C|=30   carriers {(1, 2, 1): 6, (2, 1, 1): 6}  ALL 1:1
+      C=179   |LE C|=30   carriers {(1, 2, 1): 6, (2, 1, 1): 6}  ALL 1:1
+      C=171   |LE C|=30   carriers {(1, 2, 1): 6, (2, 1, 1): 6}  ALL 1:1
+      C=167   |LE C|=30   carriers {(1, 2, 1): 6, (2, 1, 1): 6}  ALL 1:1
+      C=483   |LE C|=144  carriers {(1, 2, 1): 24, (2, 1, 1): 24}  ALL 1:1
+      C=435   |LE C|=144  carriers {(1, 2, 1): 24, (2, 1, 1): 24}  ALL 1:1
+      C=427   |LE C|=144  carriers {(1, 2, 1): 24, (2, 1, 1): 24}  ALL 1:1
+      C=423   |LE C|=144  carriers {(1, 2, 1): 24, (2, 1, 1): 24}  ALL 1:1
+      C=483   |LE C|=30   carriers {(1, 2, 1): 6, (2, 1, 1): 6}  ALL 1:1
+      C=243   |LE C|=30   carriers {(1, 2, 1): 6, (2, 1, 1): 6}  ALL 1:1
+      C=235   |LE C|=30   carriers {(1, 2, 1): 6, (2, 1, 1): 6}  ALL 1:1
+      C=231   |LE C|=30   carriers {(1, 2, 1): 6, (2, 1, 1): 6}  ALL 1:1
+   depth 9  class xxy : 6 windows
+   depth 9  class xxx : 380 windows
+   depth 10  class xyx : 5 windows
+      C=847   k=3:2 M(1,2,1)=12   M(2,1,2)=8     ratio 3:2  |LE C|=52   
+      C=815   k=3:2 M(1,2,1)=12   M(2,1,2)=8     ratio 3:2  |LE C|=52   
+      C=942   k=3:2 M(1,2,1)=6    M(2,1,2)=4     ratio 3:2  |LE C|=22   
+      C=750   k=3:2 M(1,2,1)=18   M(2,1,2)=12    ratio 3:2  |LE C|=66   
+      C=702   k=3:2 M(1,2,1)=18   M(2,1,2)=12    ratio 3:2  |LE C|=66   
+   depth 10  class yzz : 1 windows
+      C=923   M(1,2,2)=20   M(2,1,1)=30    ratio 2:3  |LE C|=105  
+   depth 10  class xyz : 29 windows
+      C=911   |LE C|=420  carriers {(1, 2, 1): 60, (2, 1, 1): 60}  ALL 1:1
+      C=463   |LE C|=420  carriers {(1, 2, 1): 60, (2, 1, 1): 60}  ALL 1:1
+      C=431   |LE C|=420  carriers {(1, 2, 1): 60, (2, 1, 1): 60}  ALL 1:1
+      C=415   |LE C|=420  carriers {(1, 2, 1): 60, (2, 1, 1): 60}  ALL 1:1
+      C=687   |LE C|=174  carriers {(1, 2, 1): 30, (2, 1, 1): 30}  ALL 1:1
+      C=431   |LE C|=174  carriers {(1, 2, 1): 30, (2, 1, 1): 30}  ALL 1:1
+      C=239   |LE C|=174  carriers {(1, 2, 1): 30, (2, 1, 1): 30}  ALL 1:1
+      C=191   |LE C|=174  carriers {(1, 2, 1): 30, (2, 1, 1): 30}  ALL 1:1
+      C=995   |LE C|=840  carriers {(1, 2, 1): 120, (2, 1, 1): 120}  ALL 1:1
+      C=947   |LE C|=840  carriers {(1, 2, 1): 120, (2, 1, 1): 120}  ALL 1:1
+      C=939   |LE C|=840  carriers {(1, 2, 1): 120, (2, 1, 1): 120}  ALL 1:1
+      C=935   |LE C|=840  carriers {(1, 2, 1): 120, (2, 1, 1): 120}  ALL 1:1
+      C=995   |LE C|=144  carriers {(1, 2, 1): 24, (2, 1, 1): 24}  ALL 1:1
+      C=755   |LE C|=144  carriers {(1, 2, 1): 24, (2, 1, 1): 24}  ALL 1:1
+      C=747   |LE C|=144  carriers {(1, 2, 1): 24, (2, 1, 1): 24}  ALL 1:1
+      C=743   |LE C|=144  carriers {(1, 2, 1): 24, (2, 1, 1): 24}  ALL 1:1
+      C=995   |LE C|=60   carriers {(1, 2, 1): 12, (2, 1, 1): 12}  ALL 1:1
+      C=755   |LE C|=60   carriers {(1, 2, 1): 12, (2, 1, 1): 12}  ALL 1:1
+      C=747   |LE C|=60   carriers {(1, 2, 1): 12, (2, 1, 1): 12}  ALL 1:1
+      C=743   |LE C|=60   carriers {(1, 2, 1): 12, (2, 1, 1): 12}  ALL 1:1
+      C=995   |LE C|=30   carriers {(1, 2, 1): 6, (2, 1, 1): 6}  ALL 1:1
+      C=755   |LE C|=30   carriers {(1, 2, 1): 6, (2, 1, 1): 6}  ALL 1:1
+      C=747   |LE C|=30   carriers {(1, 2, 1): 6, (2, 1, 1): 6}  ALL 1:1
+      C=743   |LE C|=30   carriers {(1, 2, 1): 6, (2, 1, 1): 6}  ALL 1:1
+      C=923   |LE C|=100  carriers {(1, 2, 1): 20, (2, 1, 1): 20}  ALL 1:1
+      C=475   |LE C|=100  carriers {(1, 2, 1): 20, (2, 1, 1): 20}  ALL 1:1
+      C=443   |LE C|=100  carriers {(1, 2, 1): 20, (2, 1, 1): 20}  ALL 1:1
+      C=415   |LE C|=100  carriers {(1, 2, 1): 20, (2, 1, 1): 20}  ALL 1:1
+      C=1004  |LE C|=384  carriers {(1, 2, 2): 24, (1, 2, 3): 8, (1, 3, 2): 8, (2, 1, 2): 24, (2, 1, 3): 8, (2, 3, 1): 8, (3, 1, 2): 8, (3, 2, 1): 8}  ALL 1:1
+   depth 10  class xxy : 14 windows
+   depth 10  class xxx : 1354 windows
+   twin-class aggregate ('10', 'xxx'): 1354 windows
+   twin-class aggregate ('10', 'xxy'): 14 windows
+   twin-class aggregate ('8', 'xxx'): 100 windows
+   twin-class aggregate ('8', 'xxy'): 2 windows
+   twin-class aggregate ('9', 'xxx'): 380 windows
+   twin-class aggregate ('9', 'xxy'): 6 windows
+X4  windows whose carrier ratio is NOT 3:2 / 2:3 / 1:1
+   violating windows: 0  (by depth/class: {})
+   carrier count-ratio histogram by (depth, class, ratio, |G| mags):
+      10   xyx  ratio 3:2   mags (4, 6)         : 5
+      10   xyz  ratio 1:1   mags (4,)           : 28
+      10   xyz  ratio 1:1   mags (6, 7, 11)     : 1
+      10   yzz  ratio 2:3   mags (4, 6)         : 1
+      8    xyz  ratio 1:1   mags (4,)           : 4
+      9    xyz  ratio 1:1   mags (4,)           : 12
+X5  the six swap-false windows: exit-time structure
+   swap==false records: 6 (expect 6)
+   C=702 rows=(0, 373, 321, 373, 0, 273, 0, 80, 0, 501) tri=(0, 6, 8) cls=xyx  |LE(C)|=66  Min(C)=[2, 4]
+      W_a=[4, 7] W_b=[4, 5] W_c=[4, 7]  |  A=Wa&Wb=[4]  B=Wa-Wb=[7]  C'=Wb-Wa=[5]  D=[1, 2, 3, 9]
+      M: {(0, 0, 0): 18, (1, 1, 1): 18, (1, 2, 1): 18, (2, 1, 2): 12}
+      carriers: {-6: 12, 4: 18}  (G-values, count)
+      masses e=1560 A=[384, 396, 384] E=[126, 132, 126] c=66 mu=3888 kappa=[132, 132, 132]
+      Min(C) cap A = [4] ;  Min(C\x) cap B / cap C' generator sets:
+         x=4: Min(C\x)=[2, 5, 7]  B-part=[7]  C'-part=[5]
+   C=750 rows=(0, 373, 321, 373, 0, 273, 0, 80, 0, 501) tri=(0, 4, 8) cls=xyx  |LE(C)|=66  Min(C)=[5, 6]
+      W_a=[6, 7] W_b=[2, 6] W_c=[6, 7]  |  A=Wa&Wb=[6]  B=Wa-Wb=[7]  C'=Wb-Wa=[2]  D=[1, 3, 5, 9]
+      M: {(0, 0, 0): 18, (1, 1, 1): 18, (1, 2, 1): 18, (2, 1, 2): 12}
+      carriers: {-6: 12, 4: 18}  (G-values, count)
+      masses e=1560 A=[384, 396, 384] E=[126, 132, 126] c=66 mu=3888 kappa=[132, 132, 132]
+      Min(C) cap A = [6] ;  Min(C\x) cap B / cap C' generator sets:
+         x=6: Min(C\x)=[2, 5, 7]  B-part=[7]  C'-part=[2]
+   C=815 rows=(240, 176, 208, 96, 0, 0, 0, 0, 767, 246) tri=(4, 6, 7) cls=xyx  |LE(C)|=52  Min(C)=[2, 5]
+      W_a=[3, 5] W_b=[1, 5] W_c=[3, 5]  |  A=Wa&Wb=[5]  B=Wa-Wb=[3]  C'=Wb-Wa=[1]  D=[0, 2, 8, 9]
+      M: {(0, 0, 0): 12, (1, 1, 1): 20, (1, 2, 1): 12, (2, 1, 2): 8}
+      carriers: {-6: 8, 4: 12}  (G-values, count)
+      masses e=1232 A=[304, 312, 304] E=[100, 104, 100] c=52 mu=3072 kappa=[104, 104, 104]
+      Min(C) cap A = [5] ;  Min(C\x) cap B / cap C' generator sets:
+         x=5: Min(C\x)=[0, 1, 2, 3]  B-part=[3]  C'-part=[1]
+   C=847 rows=(240, 176, 208, 96, 0, 0, 0, 0, 767, 246) tri=(4, 5, 7) cls=xyx  |LE(C)|=52  Min(C)=[1, 6]
+      W_a=[3, 6] W_b=[2, 6] W_c=[3, 6]  |  A=Wa&Wb=[6]  B=Wa-Wb=[3]  C'=Wb-Wa=[2]  D=[0, 1, 8, 9]
+      M: {(0, 0, 0): 12, (1, 1, 1): 20, (1, 2, 1): 12, (2, 1, 2): 8}
+      carriers: {-6: 8, 4: 12}  (G-values, count)
+      masses e=1232 A=[304, 312, 304] E=[100, 104, 100] c=52 mu=3072 kappa=[104, 104, 104]
+      Min(C) cap A = [6] ;  Min(C\x) cap B / cap C' generator sets:
+         x=6: Min(C\x)=[0, 1, 2, 3]  B-part=[3]  C'-part=[2]
+   C=923 rows=(252, 356, 0, 224, 132, 0, 0, 0, 100, 236) tri=(2, 5, 6) cls=yzz  |LE(C)|=105  Min(C)=[7, 8]
+      W_a=[3, 7] W_b=[4, 7] W_c=[4, 7]  |  A=Wa&Wb=[7]  B=Wa-Wb=[3]  C'=Wb-Wa=[4]  D=[0, 1, 8, 9]
+      M: {(0, 0, 0): 30, (1, 1, 1): 25, (1, 2, 2): 20, (2, 1, 1): 30}
+      carriers: {-4: 30, 6: 20}  (G-values, count)
+      masses e=2480 A=[630, 610, 610] E=[200, 200, 210] c=105 mu=6180 kappa=[210, 210, 210]
+      Min(C) cap A = [7] ;  Min(C\x) cap B / cap C' generator sets:
+         x=7: Min(C\x)=[3, 4, 8]  B-part=[3]  C'-part=[4]
+   C=942 rows=(0, 1013, 577, 1013, 0, 528, 0, 81, 725, 0) tri=(0, 4, 6) cls=xyx  |LE(C)|=22  Min(C)=[7, 9]
+      W_a=[5, 9] W_b=[2, 9] W_c=[5, 9]  |  A=Wa&Wb=[9]  B=Wa-Wb=[5]  C'=Wb-Wa=[2]  D=[1, 3, 7, 8]
+      M: {(0, 0, 0): 6, (1, 1, 1): 6, (1, 2, 1): 6, (2, 1, 2): 4}
+      carriers: {-6: 4, 4: 6}  (G-values, count)
+      masses e=520 A=[128, 132, 128] E=[42, 44, 42] c=22 mu=1296 kappa=[44, 44, 44]
+      Min(C) cap A = [9] ;  Min(C\x) cap B / cap C' generator sets:
+         x=9: Min(C\x)=[2, 5, 7]  B-part=[5]  C'-part=[2]
+X6  twin-box algebra: law functional vs C1 rows restricted to alpha=gamma
+   twin box 0..8: 81 types; rank(C1 rows + const) = 3
+   rank(C1 + law 2x(1,2,1)-3x(2,1,2)) = 4  =>  in span: False
+   rank(C1 + sum G) = 4  =>  in span: False
+   twin-box C1 witnesses with sum(G) != 0 (desk M L7 family):
+      [(0, 2, 0), (2, 1, 2)] : e=50 A=[12, 14, 12] E=[4, 5, 4] c=2 kap=[4, 4, 4] sigma=['2/3', '2/3', '2/3']  sum(G)=-6  M(1,2,1)=0 M(2,1,2)=1
+      [(1, 2, 2), (2, 0, 0)] : e=50 A=[14, 12, 12] E=[4, 4, 5] c=2 kap=[4, 4, 4] sigma=['2/3', '2/3', '2/3']  sum(G)=6  M(1,2,1)=0 M(2,1,2)=0
+      [(0, 2, 0), (1, 1, 1), (2, 1, 2)] : e=74 A=[18, 20, 18] E=[6, 7, 6] c=3 kap=[6, 6, 6] sigma=['2/3', '2/3', '2/3']  sum(G)=-6  M(1,2,1)=0 M(2,1,2)=1
+      [(0, 3, 0), (1, 4, 1), (3, 0, 3)] : e=84 A=[22, 28, 22] E=[7, 10, 7] c=3 kap=[8, 8, 8] sigma=['2/3', '2/3', '2/3']  sum(G)=12  M(1,2,1)=0 M(2,1,2)=0
+(4.9 s)

@@ -1,0 +1,26 @@
+n=3: {}
+n=4: {'R_int': 4, 'ok': 4}
+n=5: {'R_int': 19, 'ok': 19}
+n=6: {'R_int': 132, 'ok': 132}
+n=7: {'R_int': 914, 'ok': 914}
+n=8: {'R_int': 7114, 'ok': 7114}
+n=9: {'R_int': 67891, 'ok': 67891}
+
+records (R interior, Q interior): 67891
+min delta_Q = 1/51 = 0.019608 at n=9
+   rows (12, 276, 0, 0, 260, 13, 319, 45, 4)  delta_R=2/15 (0.1333)  pairQ=(0, 4, Fraction(6, 17)) pairR=(0, 6, Fraction(7, 15))
+min delta_Q/delta_R = 5/34 = 0.1471 at n=9
+   rows (12, 276, 0, 0, 260, 13, 319, 45, 4) delta_R=2/15 delta_Q=1/51
+
+by n:  min delta_Q      min ratio       count
+  4:          1/15 (0.06667)           2/5 (0.4000)   4
+  5:          1/15 (0.06667)           2/5 (0.4000)   15
+  6:          1/42 (0.02381)          4/13 (0.3077)   113
+  7:          1/42 (0.02381)          6/25 (0.2400)   782
+  8:          1/45 (0.02222)         16/75 (0.2133)   6200
+  9:          1/51 (0.01961)          5/34 (0.1471)   60777
+
+bucket of delta_R -> min delta_Q
+  delta_R in [0,1/12): min delta_Q      4/195 = 0.02051  (n=9)
+  delta_R in [1/12,1/6): min delta_Q       1/51 = 0.01961  (n=9)
+  delta_R in [1/6,1/4): min delta_Q       4/81 = 0.04938  (n=9)

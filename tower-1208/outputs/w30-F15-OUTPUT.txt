@@ -1,0 +1,7 @@
+windows 1907 loaded 4.4s
+F15 exact R-mass coefficient census by region at REAL Cp windows
+   real Cp windows 1169
+   measured min K per region (contrib(y)/q(y)): {'A': 19, 'B': 12, 'Cp': 8, 'OUT': 6}
+   closure with the measured K_Cp (budget < nonCp mass + K_Cp*S_Cp): 171/1169
+   survivors (mass route does NOT close): 998 ; tightest: [(8, (0, 0, 9, 0, 2, 2, 9, 11), (0, 1, 3), 3864, 384, 48), (8, (144, 144, 64, 64, 0, 64, 0, 0), (4, 6, 7), 3828, 384, 48), (8, (208, 144, 144, 64, 0, 144, 0, 0), (4, 6, 7), 3936, 576, 72), (8, (0, 0, 33, 2, 0, 0, 35, 35), (0, 1, 5), 3360, 192, 24), (8, (0, 0, 33, 2, 0, 0, 35, 2), (0, 1, 5), 3274, 192, 24), (8, (208, 208, 144, 0, 0, 144, 0, 0), (4, 6, 7), 3392, 384, 48)]
+done 6.6s

@@ -1,0 +1,25 @@
+loaded 1907 C1 windows in 4.3s
+U10 the suite under ALL THREE twin conventions (the union the stroke must cover)
+  --- convention ab (pair a,b, middle c)
+      twins 1856  |A|>=2 110  SHAPE-Q2 counterexamples (|A|>=2 & B|Cp) 0
+      exactly one of B,Cp nonempty: 0   of these with (X1)(X2)+MinA: 0
+      windows with (X1)(X2) and Min&A nonempty: 1856   T1 violations 0/0/0   balance failures 0   ledger G<0: 0   (a c)-automorphism failures 0
+      sign census (B,Cp emptiness; sgn d1; sgn d2): {((False, False), 0, 0): 1896, ((True, True), 1, -1): 22}
+      ledger G==0 count 1832/1856  minG 0  (G==0 & |A|>=2: 108 ; G==0 & proper: 0)
+  --- convention ac (pair a,c, middle b)
+      twins 1839  |A|>=2 110  SHAPE-Q2 counterexamples (|A|>=2 & B|Cp) 0
+      exactly one of B,Cp nonempty: 0   of these with (X1)(X2)+MinA: 0
+      windows with (X1)(X2) and Min&A nonempty: 1839   T1 violations 0/0/0   balance failures 0   ledger G<0: 0   (a c)-automorphism failures 0
+      sign census (B,Cp emptiness; sgn d1; sgn d2): {((False, False), 0, 0): 1896, ((True, True), 1, -1): 5}
+      ledger G==0 count 1832/1839  minG 0  (G==0 & |A|>=2: 108 ; G==0 & proper: 0)
+  --- convention bc (pair b,c, middle a)
+      twins 1835  |A|>=2 110  SHAPE-Q2 counterexamples (|A|>=2 & B|Cp) 0
+      exactly one of B,Cp nonempty: 0   of these with (X1)(X2)+MinA: 0
+      windows with (X1)(X2) and Min&A nonempty: 1835   T1 violations 0/0/0   balance failures 0   ledger G<0: 0   (a c)-automorphism failures 0
+      sign census (B,Cp emptiness; sgn d1; sgn d2): {((False, False), 0, 0): 1896, ((True, True), 1, -1): 1}
+      ledger G==0 count 1832/1835  minG 0  (G==0 & |A|>=2: 108 ; G==0 & proper: 0)
+   swap-invariance / diagonality face per convention (alpha=beta pointwise at ab-twins):
+      ab (pair a,b, middle c)      twins 1856  pointwise alpha=gamma(new labels) 1856/1856
+      ac (pair a,c, middle b)      twins 1839  pointwise alpha=gamma(new labels) 1839/1839
+      bc (pair b,c, middle a)      twins 1835  pointwise alpha=gamma(new labels) 1835/1835
+done 4.9s

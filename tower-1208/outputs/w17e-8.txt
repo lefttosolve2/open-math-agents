@@ -1,0 +1,18 @@
+   ... n=1  0 windows  0.0s
+   ... n=2  0 windows  0.0s
+   ... n=3  0 windows  0.0s
+   ... n=4  7 windows  0.0s
+   ... n=5  48 windows  0.0s
+   ... n=6  314 windows  0.1s
+   ... n=7  2425 windows  1.1s
+   ... n=8  23880 windows  16.9s
+
+I-CENSUS 3-antichain windows |P| <= 8 : 23880
+    I1 mu = e(Q)                        failures 0
+    I2 sigma(a) = 3-ideal sum = lam_Q    failures 0
+    I3 Lemma M3 mixture identity        failures 0
+    I4 sigma(a)=2/3 <=> the A-equation  failures 0
+    I5 sigma symmetric <=> kappa equal  failures 0
+    I6 A0-3  sigma(x) <= 1/3            occurrences 0
+    quantized sigma 106 ; sigma=(2/3)^3 106 ; of those D-pair at 1/2 106
+wall 16.9s

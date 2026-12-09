@@ -1,0 +1,6 @@
+G0 windows_fence generator verification
+   windows at |P|<=8: 23880   by depth {4: 7, 5: 41, 6: 266, 7: 2111, 8: 21455}
+   own C1 test count 106  (desk O face 106; w29_census own test 106)
+   fp multiset mismatches generator.firstpos vs w18.firstpos: 0
+   sum_t M(t) F(t) = e(P) failures at the C1 windows: 0
+done 3.6s

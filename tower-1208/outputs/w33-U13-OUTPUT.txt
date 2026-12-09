@@ -1,0 +1,12 @@
+loaded 1907 C1 windows in 4.3s
+U13 INVENTORY: record-check counts vs DISTINCT windows (dump9 is cumulative)
+   records 1907   distinct (rows,C,tri) 1801   duplicates dropped 106
+   per depth records {'10': 1403, '8': 106, '9': 398}
+   per depth distinct {'10': 1403, '8': 106, '9': 292}
+   win8 records that also occur in a dump (rows,C,tri match): 106
+   conv ab                           DISTINCT twins 1754  |A|>=2 110  shapeviol 0   proper 20  exactly-one 0   s5fail 0   ledviol 0   G=0 1732  lawviol 0   coexist 0   MinA-empty 0   X1fail 0 X2fail 0  minratio 5/2
+   conv ac                           DISTINCT twins 1739  |A|>=2 110  shapeviol 0   proper 5   exactly-one 0   s5fail 0   ledviol 0   G=0 1732  lawviol 0   coexist 0   MinA-empty 0   X1fail 0 X2fail 0  minratio 5/2
+   conv bc                           DISTINCT twins 1735  |A|>=2 110  shapeviol 0   proper 1   exactly-one 0   s5fail 0   ledviol 0   G=0 1732  lawviol 0   coexist 0   MinA-empty 0   X1fail 0 X2fail 0  minratio 5/2
+   distinct non-swap-invariant windows: 6 roster(rows,C,tri) [(702, (0, 6, 8)), (750, (0, 4, 8)), (815, (4, 6, 7)), (847, (4, 5, 7)), (923, (2, 5, 6)), (942, (0, 4, 6))]
+   DISTINCT ac-twins 1739 ; ac-twin |A|>=2 110 ; ac-twin proper 5
+done 4.7s

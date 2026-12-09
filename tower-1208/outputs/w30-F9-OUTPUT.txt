@@ -1,0 +1,7 @@
+windows 1907 loaded 5.7s
+F9 WHERE THE Cp MASS ENTERS: the pair-shell identity  E_ac = c + sum_{Min&Wb}e(a,c,y)
+   (the M' minima walk is BLIND to Cp; the pair shell E_ac is not.)
+   ac-twin windows scanned 3694 ; pair-shell identity E_ac = c + sum_{Min&Wb}e(a,c,y): 3694/3694
+   windows with Min(C)&Cp <> empty: 134 ;  kappa_a=kappa_b face: 1452 ok / 2242 not
+   C1b-satisfying Cp windows (the hard class): 13 ; first: [(8, (16, 16, 0, 0, 0, 0, 60, 44), (2, 3, 5), 30, 70, 70, 18, [18], 0, 0), (8, (16, 16, 0, 0, 0, 0, 63, 44), (2, 3, 5), 10, 28, 28, 8, [8], 0, 0), (8, (0, 0, 0, 0, 1, 0, 31, 14), (1, 2, 3), 20, 54, 54, 15, [15], 0, 0), (8, (0, 0, 0, 0, 1, 0, 47, 14), (1, 2, 3), 25, 66, 66, 18, [18], 0, 0)]
+done 8.6s

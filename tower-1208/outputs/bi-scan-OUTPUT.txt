@@ -1,0 +1,24 @@
+  [n=3] R 0/1  pairs=0  full=0  naive=0  0s
+n=3: {'pairs': 2, 'full_checked': 1, 'naive_two_min': 1, 'NO_INTERIOR_Q': 1, 'R_also_naive': 1, 'star_pruned': 1, 'Rs': 1, 'sec': 0.0}
+  [n=4] R 0/2  pairs=0  full=0  naive=0  0s
+n=4: {'pairs': 8, 'star_pruned': 7, 'full_checked': 1, 'naive_two_min': 1, 'NO_INTERIOR_Q': 1, 'R_also_naive': 1, 'Rs': 2, 'sec': 0.0}
+  [n=5] R 0/5  pairs=0  full=0  naive=0  0s
+n=5: {'pairs': 37, 'star_pruned': 31, 'full_checked': 6, 'naive_two_min': 1, 'NO_INTERIOR_Q': 1, 'R_also_naive': 1, 'Rs': 5, 'sec': 0.0}
+  [n=6] R 0/16  pairs=0  full=0  naive=0  0s
+n=6: {'pairs': 201, 'star_pruned': 173, 'full_checked': 28, 'naive_two_min': 2, 'NO_INTERIOR_Q': 2, 'R_also_naive': 2, 'Rs': 16, 'sec': 0.0}
+  [n=7] R 0/63  pairs=0  full=0  naive=0  0s
+n=7: {'pairs': 1241, 'star_pruned': 1093, 'full_checked': 148, 'naive_two_min': 3, 'NO_INTERIOR_Q': 3, 'R_also_naive': 3, 'Rs': 63, 'sec': 0.0}
+  [n=8] R 0/318  pairs=0  full=0  naive=0  0s
+n=8: {'pairs': 9329, 'star_pruned': 8382, 'full_checked': 947, 'naive_two_min': 4, 'NO_INTERIOR_Q': 4, 'R_also_naive': 4, 'Rs': 318, 'sec': 0.3}
+  [n=9] R 0/2045  pairs=0  full=0  naive=0  0s
+  [n=9] R 1500/2045  pairs=74682  full=7529  naive=0  3s
+n=9: {'pairs': 86116, 'star_pruned': 77952, 'full_checked': 8164, 'naive_two_min': 6, 'NO_INTERIOR_Q': 6, 'R_also_naive': 6, 'Rs': 2045, 'sec': 3.5}
+
+SUMMARY
+  n= 3: |Min|=2 pairs=        2  naive=   1  star_pruned=       1  full=       1  COUNTEREX=0  starFP=0  0.0s
+  n= 4: |Min|=2 pairs=        8  naive=   1  star_pruned=       7  full=       1  COUNTEREX=0  starFP=0  0.0s
+  n= 5: |Min|=2 pairs=       37  naive=   1  star_pruned=      31  full=       6  COUNTEREX=0  starFP=0  0.0s
+  n= 6: |Min|=2 pairs=      201  naive=   2  star_pruned=     173  full=      28  COUNTEREX=0  starFP=0  0.0s
+  n= 7: |Min|=2 pairs=     1241  naive=   3  star_pruned=    1093  full=     148  COUNTEREX=0  starFP=0  0.0s
+  n= 8: |Min|=2 pairs=     9329  naive=   4  star_pruned=    8382  full=     947  COUNTEREX=0  starFP=0  0.3s
+  n= 9: |Min|=2 pairs=    86116  naive=   6  star_pruned=   77952  full=    8164  COUNTEREX=0  starFP=0  3.5s

@@ -1,0 +1,111 @@
+# Desk 13 Lean plan — Tower/PT.lean + Tower/Main.lean (0 axioms, 0 sorries)
+
+Companion to TOWER-PTDRIFT-20261206.md §8. Transcription targets with their
+proof routes. Names follow the desk 11/12 list (Tower/CT.lean) unchanged.
+
+## Tower/PT.lean  (NEW — desk 13; all theorems, 0 sorries)
+
+```
+import Tower.CT   -- weightAvg (12.8), peelWeights (12.11a), weightQuantization
+                  -- (12.11), ctDriftChain (12.12), twinLaw (12.2)
+import Tower.GapB -- star formula, prefix mass (desk 5 Thm 2.2 / Cor 2.4)
+import Tower.Descent  -- factor locality (Prop 1), gap sums (desk 9 Thm 4.1)
+
+variables {P Q : Poset} {x y c c' : Element}
+
+/-- Point-window mixture (desk 5 Cor 2.8 at the quantization point):
+    λ_Q = (2λ_P + λ_C)/3 for pairs of C. -/
+theorem ptMixture (hD : Window Q z = [x]) (he : 3 * e P = 2 * e Q) :
+    ∀ ⦃a b⦄, a ∈ C → b ∈ C → a ⟂ b →
+      3 * N Q a b = 2 * N P a b + N C a b
+
+/-- Lemma 13.1a: the x-pairs against Min(C) (two-ideal mixture, weights
+    e : e(C)). x ⟂ m, m minimal in C ⇒ λ_P(x,m) = λ_P(m,x) = 1/2 and
+    λ_Q(x,m) = 2/3, λ_Q(m,x) = 1/3 at the quantized point window. -/
+theorem ptXLaw (hQ : NaiveTight Q) (hD : Window Q z = [x])
+    (hm : m ∈ Min C) (hx : ¬ x < m) :
+    λ P x m = 1/2 ∧ λ P m x = 1/2 ∧ λ Q x m = 2/3 ∧ λ Q m x = 1/3
+
+/-- Lemma 13.1b: Min(C) is a singleton. Uses: ptXLaw + the pair sieve +
+    the x-legal-ideal counting (legal prefixes = ideals of C whose minima
+    are x-comparable) + weightQuantization's pos₁-mean = 2 (Lemma 12.11c).
+    The isolated-x branch (x ⟂ all of C) forces |C| = 1 via e = 2e(C)
+    (the T2 bullet corner: no C-pairs, vacuous for CTdrift-pt). -/
+theorem ptMinCSingleton (hQ : NaiveTight Q) (hD : Window Q z = [x]) :
+    ∃! y, y ∈ Min C
+
+/-- Lemma 13.1c (the census-sealed step): x below the tail.
+    Route: pos₁ dichotomy (Σ_{L∈LE(C)} pos₁(x,L) = 2·e(C), pos₁ ∈ {1} ∪ [3,∞):
+    pos₁ = 1 extensions are exactly the x-legal-first ones) + pair sieve on
+    (x,c): λ_Q(x,c) = (2λ_P(x,c)+1)/3 with λ_P(x,c) = 1/2 + A_c/(2e)
+    (A_c = c-first extensions), λ_Q(c,x) = 2λ_P(c,x)/3; sieve forces
+    A_c ∈ [e(C), 2e(C)/3], the pos₁-count forces the strict band hit.
+    Census: |P| ≤ 9 exhaustive, |P| = 10 slice, family |C| ≤ 8 (§6). -/
+theorem ptTailLaw (hQ : NaiveTight Q) (hD : Window Q z = [x]) (hy : y = ptMinC hQ hD)
+    (c : C) (hcy : y < c) : x < c
+
+/-- T1-form: P = {x ⟂ y} ⊕ R′, C = {y} ⊕ R′, Q = V₃ ⊕ R′ (z chain bottom). -/
+theorem ptT1Form (hQ : NaiveTight Q) (hD : Window Q z = [x]) : T1Form P x y
+
+/-- Lemma 13.2 (locality): pairs of R′ are ordinal-sum-local in P, C, Q. -/
+theorem ptLocality (hT1 : T1Form P x y) (hc : y < c) (hc' : y < c') (hb : c ⟂ c') :
+    λ P c c' = λ C c c' ∧ λ Q c c' = λ P c c'
+
+/-- Theorem 13.3 (CTdrift-pt): the point-window faces are impossible. -/
+theorem ptFacesClosed (hQ : NaiveTight Q) (hD : Window Q z = [x])
+    (hc : c ∈ C) (hc' : c' ∈ C) (hb : c ⟂ c')
+    (hI : 1/3 < λ P c c' ∧ λ P c c' < 2/3) :
+    λ P c c' + λ C c c' ≠ 1/2 ∧ λ P c c' + λ C c c' ≠ 1
+-- proof: ptT1Form, ptLocality ⇒ λ_P = λ_C = λ_Q = t;
+--  near: 2t = 1/2 ⇒ t = 1/4 ∉ (1/3,2/3)  (contradicts hI);
+--  far : 2t = 1   ⇒ t = 1/2 ⇒ λ_Q = 1/2 ∈ (1/3,2/3)  (contradicts NaiveTight).
+
+/-- (W)-context variant (C a tower — the assembly branch, needs no locality):
+    faces land at 1/4 and 1/2 of the tower R′, off the tower value set. -/
+theorem ptFacesClosedW (hQ : NaiveTight Q) (hC : Tower C) :
+    ∀ ⦃c c'⦄, c ∈ C → c' ∈ C → c ⟂ c' → 1/3 < λ P c c' → λ P c c' < 2/3 →
+      λ P c c' + λ C c c' ∉ ({1/2, 1} : Set ℚ)
+```
+
+## Tower/Main.lean  (FINAL — 0 axioms, 0 sorries)
+
+```
+import Tower.Insertion
+import Tower.GapA
+import Tower.GapB
+import Tower.Descent
+import Tower.CT       -- desk 11 + desk 12 (weightAvg ... ctDriftChain)
+import Tower.PT       -- desk 13 (this file)
+import Tower.R2Anti2  -- Thm 11.6 (shape law: anti2 windows closed)
+import Tower.ShapeLaw -- S1..S7 sieves
+
+/-- THE TOWER THEOREM (Theorem 13, unconditional). -/
+theorem tight_iff_tower {Q : Poset} :
+    ZTight Q ↔ Tower Q := by
+  constructor
+  · intro hQ
+    -- induction on |Q| (Descent): minimal z-cut, window D
+    -- (1) D = ∅          : IH + Q = z ⊕ P            (Descent.leaf)
+    -- (2) D chain        : |D| ≤ 2  (weightQuantization, 12.11b)
+    --     |D| = 2        : ctDriftChain (12.12ii): λ_P = λ_C, no interior pair
+    --     |D| = 1        : ptFacesClosed (13.3)  +  pairSieveClosure (12.10)
+    --                      + singleton branch (GapB.3.1/3.5)
+    -- (3) D anti2/mixed  : R2Anti2 (11.6) + ShapeLaw S6/S7
+    -- pair-sieve dichotomy (Descent.sieve): non-tower shape ⇒ killer pair ⇒
+    -- some λ_Q ∈ (1/3,2/3)  — contradicts ZTight.
+    exact towerInduction hQ weightQuantization ctDriftChain ptFacesClosed
+      pairSieveClosure r2Anti2 shapeLaw
+  · intro hT
+    exact towerIsNaiveTight hT   -- TOWER-LEMMA-ATTEMPT Thm A (proved)
+
+/-- The count law. -/
+theorem count_zTight (n : ℕ) (hn : 3 ≤ n) :
+    (zTights n).card = towerNumber n - 1   -- A000930(n) − 1
+```
+
+Axiom list of the whole assembly: EMPTY.
+(`axiom CTdrift` — deleted desk 12; `axiom CTdrift_pt` — discharged this desk.)
+
+Gate: `lake build` 0 warnings expected; `#print axioms tight_iff_tower` must
+report `No axioms.` (the `pos₁`-counting facts and the gap bijection are
+theorems of desk 5/9 already transcribed in `Tower/Descent`/`Tower/CT`).

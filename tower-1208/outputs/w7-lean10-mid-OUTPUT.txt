@@ -1,0 +1,25 @@
+n=10 posets 400000 pairs=1242904 starpassbig=129673 naive=0 shapes={} 86s
+n=10 posets 500000 pairs=6661849 starpassbig=647388 naive=0 shapes={} 421s
+n=10 posets 600000 pairs=11839719 starpassbig=1184048 naive=0 shapes={} 761s
+n=10 posets 700000 pairs=17600376 starpassbig=2047510 naive=0 shapes={} 1243s
+n=10 posets 800000 pairs=23286048 starpassbig=2991977 naive=0 shapes={} 1725s
+n=10 posets 900000 pairs=30012221 starpassbig=3826021 naive=0 shapes={} 2180s
+n=10 posets 1000000 pairs=36706397 starpassbig=4867222 naive=0 shapes={} 2735s
+n=10 posets 1100000 pairs=43746222 starpassbig=6059804 naive=0 shapes={} 3315s
+n=10 posets 1200000 pairs=50432036 starpassbig=6802344 naive=0 shapes={} 3719s
+n=10 posets 1300000 pairs=57157185 starpassbig=7711346 naive=0 shapes={} 4220s
+n=10 posets 1400000 pairs=63012536 starpassbig=8437564 naive=0 shapes={} 4637s
+n=10 posets 1500000 pairs=68875999 starpassbig=9304575 naive=0 shapes={} 5092s
+n=10 posets 1600000 pairs=74611643 starpassbig=10119231 naive=0 shapes={} 5457s
+n=10 posets 1700000 pairs=79276394 starpassbig=10840512 naive=0 shapes={} 5734s
+n=10 posets 1800000 pairs=85427506 starpassbig=11793622 naive=4 shapes={'pt': 4} 6154s
+n=10 posets 1900000 pairs=90796534 starpassbig=12344195 naive=4 shapes={'pt': 4} 6421s
+n=10 posets 2000000 pairs=96870051 starpassbig=12811671 naive=4 shapes={'pt': 4} 6692s
+n=10 posets 2100000 pairs=101419230 starpassbig=13272117 naive=4 shapes={'pt': 4} 6910s
+n=10 posets 2200000 pairs=105595241 starpassbig=13666431 naive=4 shapes={'pt': 4} 7095s
+n=10 posets 2300000 pairs=109801185 starpassbig=14059479 naive=4 shapes={'pt': 4} 7287s
+n=10 posets 2400000 pairs=113886436 starpassbig=14533746 naive=4 shapes={'pt': 4} 7489s
+n=10 posets 2500000 pairs=117860811 starpassbig=14814107 naive=13 shapes={'pt': 10, 'chain2': 3} 7646s
+DONE {"c2_bad": 0, "c3_bad": 0, "counter": 0, "done": 1, "hyp": 0, "naive": 39, "naive_Pinterior": 26, "naive_nontower": 0, "pairs": 120495950, "posets": 2567284, "star_pass": 0, "starpass_anti2": 4049657, "starpass_big": 10912615, "starpass_chain3": 44270}
+SHAPES naive: {'pt': 26, 'chain2': 13}
+SHAPES starpass: {'pt': 4937040, 'V3': 537567, 'd45': 81889, 'antichain2': 4049657, 'd64': 29292, 'd63': 13624, 'd52': 65647, 'd53': 116103, 'd67': 76418, 'd68': 73367, 'pt+pair': 875837, 'd65': 45160, 'd66': 66977, 'd711': 27395, 'antichain3': 1576534, 'd57': 81454, 'd44': 181473, 'd75': 3540, 'antichain4': 323019, 'd43': 286311, 'd42': 356191, 'd819': 2257, 'd712': 23532, 'd713': 16951, 'd820': 1283, 'd59': 10596, 'd41': 213130, 'd79': 25864, 'd710': 28519, 'd54': 153511, 'd55': 161931, 'd56': 149261, 'd69': 57449, 'd610': 36663, 'd58': 28980, 'd612': 8133, 'd715': 6442, 'd716': 3174, 'd611': 19538, 'd76': 7946, 'd77': 13596, 'chain3': 43199, 'd51': 19537, 'd816': 6459, 'd614': 857, 'd810': 4720, 'd78': 20686, 'd88': 1654, 'd813': 8344, 'd811': 6011, 'd812': 7427, 'd919': 1449, 'd814': 8679, 'd815': 7874, 'd818': 3509, 'd74': 1697, 'd714': 11460, 'd817': 4999, 'd62': 4259, 'd613': 2992, 'd87': 733, 'd50': 39246, 'd717': 1518, 'd89': 3154, 'd918': 1605, 'd917': 1631, 'd920': 1229, 'd921': 981, 'd910': 313, 'd913': 905, 'd912': 694, 'd911': 553, 'd99': 89, 'd914': 1054, 'd86': 260, 'd916': 1495, 'd915': 1228, 'd922': 707, 'chain4': 955, 'd98': 28, 'd923': 492, 'd925': 212, 'd1020': 41, 'd1021': 37, 'd510': 100, 'd821': 739, 'd924': 326, 'd718': 563, 'd719': 186, 'd926': 123, 'd822': 340, 'd823': 171, 'd825': 26, 'd85': 93, 'd60': 3209, 'd70': 202, 'd72': 88, 'd73': 576, 'd61': 622, 'd1013': 70, 'd1012': 33, 'd1014': 90, 'd1010': 1, 'd1011': 11, 'd1015': 89, 'd1017': 69, 'd1018': 53, 'd1024': 14, 'd1019': 43, 'd1022': 20, 'd1025': 11, 'd1027': 8, 'd1023': 24, 'd1026': 8, 'd1028': 6, 'd927': 70, 'd1030': 3, 'd1031': 3, 'd1029': 2, 'd1032': 1, 'd928': 31, 'd929': 20, 'd1016': 68, 'd824': 70, 'd84': 46, 'd615': 16, 'd83': 22, 'd97': 8, 'd96': 3, 'd720': 19, 'd80': 7, 'd82': 3, 'd826': 8, 'd930': 5}
