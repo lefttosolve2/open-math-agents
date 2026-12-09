@@ -14,13 +14,12 @@ open OMA.S_oeis_a308149
 noncomputable def inP (x : ℕ) : Prop := x = 1 ∨ x = 2 ∨ x = 4 ∨ x = 8 ∨ x = 16
 
 theorem T_inP (x : ℕ) (h : inP x) : inP (T x) := by
-  unfold inP at h
   rcases h with rfl | rfl | rfl | rfl | rfl
-  · unfold inP; decide
-  · unfold inP; decide
-  · unfold inP; decide
-  · unfold inP; decide
-  · unfold inP; decide
+  · tauto
+  · tauto
+  · tauto
+  · tauto
+  · tauto
 
 theorem iter_inP (x : ℕ) (h : inP x) (k : ℕ) : inP (T^[k] x) := by
   induction k with
@@ -30,20 +29,16 @@ theorem iter_inP (x : ℕ) (h : inP x) (k : ℕ) : inP (T^[k] x) := by
     exact T_inP _ ih
 
 theorem notTraj_of_inP (x y : ℕ) (h : inP x) (hy : ¬ inP y) : ¬ InTraj x y := by
-  unfold InTraj
   rintro ⟨k, hk⟩
   have h2 := iter_inP x h k
-  rw [hk] at h2
-  exact hy h2
+  grind
 
 theorem orbit5 (k : ℕ) : T^[k] 5 ≠ 32 := by
   cases k with
   | zero => decide
   | succ k =>
     rw [Function.iterate_succ_apply]
-    intro h32
     have h := iter_inP (T 5) (by unfold inP; decide) k
-    rw [h32] at h
     unfold inP at h
     omega
 
@@ -52,14 +47,11 @@ theorem orbit32 (k : ℕ) : T^[k] 32 ≠ 5 := by
   | zero => decide
   | succ k =>
     rw [Function.iterate_succ_apply]
-    intro h5
     have h := iter_inP (T 32) (by unfold inP; decide) k
-    rw [h5] at h
     unfold inP at h
     omega
 
 theorem excl (n : ℕ) (h32 : InTraj n 32) : ¬ InTraj n 5 := by
-  unfold InTraj at h32 ⊢
   rintro ⟨j, hj⟩
   obtain ⟨i, hi⟩ := h32
   rcases Nat.le_total i j with hij | hij
@@ -74,14 +66,9 @@ theorem excl (n : ℕ) (h32 : InTraj n 32) : ¬ InTraj n 5 := by
 
 theorem reach (k : ℕ) : ∀ n, T^[k] n = 1 → ¬ inP n → InTraj n 5 ∨ InTraj n 32 := by
   induction k with
-  | zero =>
-    intro n hn hP
-    unfold inP at hP
-    exact (hP (Or.inl hn)).elim
+  | zero => tauto
   | succ k ih =>
-    unfold InTraj at ih ⊢
     intro n hn hP
-    rw [Function.iterate_succ_apply] at hn
     by_cases hT : inP (T n)
     · unfold inP at hT hP
       unfold T at hT
@@ -101,14 +88,14 @@ theorem reach (k : ℕ) : ∀ n, T^[k] n = 1 → ¬ inP n → InTraj n 5 ∨ InT
 theorem small (n : ℕ) (h1 : 1 ≤ n) (h16 : n ≤ 16) : inP n ∨ InTraj n 5 := by
   unfold inP InTraj
   interval_cases n
-  · left; decide
-  · left; decide
+  · simp
+  · simp
   · right; exact ⟨2, by decide⟩
-  · left; decide
-  · right; exact ⟨0, by decide⟩
+  · simp
+  · tauto
   · right; exact ⟨3, by decide⟩
   · right; exact ⟨11, by decide⟩
-  · left; decide
+  · simp
   · right; exact ⟨14, by decide⟩
   · right; exact ⟨1, by decide⟩
   · right; exact ⟨9, by decide⟩
@@ -116,7 +103,7 @@ theorem small (n : ℕ) (h1 : 1 ≤ n) (h16 : n ≤ 16) : inP n ∨ InTraj n 5 :
   · right; exact ⟨4, by decide⟩
   · right; exact ⟨12, by decide⟩
   · right; exact ⟨12, by decide⟩
-  · left; decide
+  · simp
 
 open OMA.S_oeis_a308149 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a308149.main := by
@@ -126,33 +113,26 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a308149.main := by
   · ext n
     constructor
     · rintro ⟨h1, hn5, h16⟩
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
       rcases small n h1 h16 with h | h
-      · unfold inP at h
-        exact h
-      · exact absurd h hn5
+      · tauto
+      · grind
     · intro hn
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hn
-      have hP : inP n := by
-        unfold inP
-        exact hn
-      show 1 ≤ n ∧ ¬ InTraj n 5 ∧ n ≤ 16
+      have hP : inP n := by tauto
       exact ⟨by omega, notTraj_of_inP n 5 hP h5, by omega⟩
   · intro hC
     ext n
     constructor
     · rintro ⟨h1, hn5, h16⟩
-      show 1 ≤ n ∧ InTraj n 32
       refine ⟨h1, ?_⟩
       obtain ⟨k, hk⟩ := hC n h1
       have hnP : ¬ inP n := by
         unfold inP
         omega
       rcases reach k n hk hnP with h | h
-      · exact absurd h hn5
+      · grind
       · exact h
     · rintro ⟨h1, hn32⟩
-      show 1 ≤ n ∧ ¬ InTraj n 5 ∧ 16 < n
       refine ⟨h1, excl n hn32, ?_⟩
       by_contra hle
       rcases small n h1 (by omega) with h | h
