@@ -1,74 +1,72 @@
 import OMAReductions.R_Erdos396_erdos_396_R2_H2_R3_H2_R4_H2_R41
 import Mathlib
 
--- Step Erdos396.erdos_396.R2.H2.R3.H2.R4.H2.R41.H2 (reduction head 355c5362d5): the digit box, the
--- residues c below p ^ (R + 1) with c % p = i and the next R base-p digits all below p / 2, has at most
--- ((p + 1) / 2) ^ R elements.
--- c maps injectively to c / p (its lowest digit is fixed to i), and c / p lies below p ^ R with all its
--- R lowest digits below p / 2. Those numbers are counted by induction on R: d maps injectively to the
--- pair (d % p, d / p) in range ((p + 1) / 2) times the same set for R - 1.
+-- Step Erdos396.erdos_396.R5.H2: hypothesis H2 of reduction Erdos396.erdos_396.R5
+-- Credit: @Hankyone
 
 open Finset
 
-namespace OMA.Desk1R41Digits
+namespace OMA.E396R5H2
 
-theorem lowDigitsCount (p : ℕ) (hp : 0 < p) : ∀ R : ℕ,
-    ((range (p ^ R)).filter fun d => ∀ r ∈ range R, 2 * ((d / p ^ r) % p) < p).card ≤
-      ((p + 1) / 2) ^ R := by
-  intro R
+/-- Digits below position `R + 1` are not changed by reducing modulo `p ^ (R + 1)`. -/
+lemma digit_mod (p c R r : ℕ) (hr : r ≤ R) :
+    (c % p ^ (R + 1) / p ^ r) % p = (c / p ^ r) % p := by
+  have hsplit : p ^ (R + 1) = p ^ r * p ^ (R + 1 - r) := by
+    rw [← pow_add]
+    congr 1
+    omega
+  rw [hsplit, Nat.mod_mul_right_div_self]
+  exact Nat.mod_mod_of_dvd _ (dvd_pow_self p (by omega))
+
+/-- The digit box has at most `((p + 1) / 2) ^ R` elements: peel off the top digit. -/
+theorem box_card (p i : ℕ) (hp : 0 < p) (R : ℕ) :
+    ((range (p ^ (R + 1))).filter fun c =>
+        c % p = i ∧ ∀ r ∈ Finset.range R, 2 * ((c / p ^ (r + 1)) % p) < p).card ≤ ((p + 1) / 2) ^ R := by
   induction R with
   | zero =>
-    calc _ ≤ (range (p ^ 0)).card := card_filter_le _ _
-      _ = ((p + 1) / 2) ^ 0 := by simp
+    rw [pow_zero]
+    apply card_le_one.mpr
+    intro a ha b hb
+    obtain ⟨ha1, ha2, -⟩ := mem_filter.mp ha
+    obtain ⟨hb1, hb2, -⟩ := mem_filter.mp hb
+    rw [mem_range, zero_add, pow_one] at ha1 hb1
+    rw [Nat.mod_eq_of_lt ha1] at ha2
+    rw [Nat.mod_eq_of_lt hb1] at hb2
+    omega
   | succ R ih =>
-    calc _ ≤ ((range ((p + 1) / 2)) ×ˢ
-          ((range (p ^ R)).filter fun d => ∀ r ∈ range R, 2 * ((d / p ^ r) % p) < p)).card := by
-          apply card_le_card_of_injOn (fun d => (d % p, d / p))
-          · intro d hd
-            rw [coe_filter, Set.mem_ofPred_eq, mem_range] at hd
-            obtain ⟨hdlt, hdig⟩ := hd
-            rw [coe_product, Set.mem_prod, coe_range, Set.mem_Iio, coe_filter, Set.mem_ofPred_eq,
-              mem_range]
-            refine ⟨?_, ?_, ?_⟩
-            · have h0 := hdig 0 (by simp)
-              rw [pow_zero, Nat.div_one] at h0
-              show d % p < (p + 1) / 2
-              omega
-            · show d / p < p ^ R
-              rw [Nat.div_lt_iff_lt_mul hp, ← pow_succ]
-              exact hdlt
-            · intro r hr
-              have h1 := hdig (r + 1) (by rw [mem_range] at hr ⊢; omega)
-              show 2 * ((d / p / p ^ r) % p) < p
-              rwa [Nat.div_div_eq_div_mul, ← pow_succ']
-          · intro a _ b _ hab
-            simp only [Prod.mk.injEq] at hab
-            rw [← Nat.mod_add_div a p, ← Nat.mod_add_div b p, hab.1, hab.2]
-      _ ≤ ((p + 1) / 2) ^ (R + 1) := by
-          rw [card_product, card_range, pow_succ']
-          exact Nat.mul_le_mul_left _ ih
+    have hq : 0 < p ^ (R + 1) := pow_pos hp _
+    refine le_trans (card_le_card_of_injOn
+      (t := ((range (p ^ (R + 1))).filter fun c =>
+        c % p = i ∧ ∀ r ∈ Finset.range R, 2 * ((c / p ^ (r + 1)) % p) < p) ×ˢ
+          range ((p + 1) / 2))
+      (fun c => (c % p ^ (R + 1), c / p ^ (R + 1))) ?_ ?_) ?_
+    · intro c hc
+      obtain ⟨hc1, hc2, hc3⟩ := mem_filter.mp hc
+      rw [mem_range] at hc1
+      have hdlt : c / p ^ (R + 1) < p := by
+        apply Nat.div_lt_of_lt_mul
+        rw [← pow_succ]
+        exact hc1
+      have htop := hc3 R (mem_range.mpr (Nat.lt_succ_self R))
+      rw [Nat.mod_eq_of_lt hdlt] at htop
+      refine mem_product.mpr ⟨mem_filter.mpr ⟨mem_range.mpr (Nat.mod_lt _ hq), ?_, ?_⟩,
+        mem_range.mpr (show c / p ^ (R + 1) < (p + 1) / 2 by omega)⟩
+      · rw [Nat.mod_mod_of_dvd _ (dvd_pow_self p (Nat.succ_ne_zero R))]
+        exact hc2
+      · intro r hr
+        rw [mem_range] at hr
+        rw [digit_mod p c R (r + 1) (by omega)]
+        exact hc3 r (mem_range.mpr (by omega))
+    · intro a _ b _ hab
+      have h1 : a % p ^ (R + 1) = b % p ^ (R + 1) := congrArg Prod.fst hab
+      have h2 : a / p ^ (R + 1) = b / p ^ (R + 1) := congrArg Prod.snd hab
+      rw [← Nat.mod_add_div a (p ^ (R + 1)), ← Nat.mod_add_div b (p ^ (R + 1)), h1, h2]
+    · rw [card_product, card_range, pow_succ]
+      exact Nat.mul_le_mul_right _ ih
 
-end OMA.Desk1R41Digits
+end OMA.E396R5H2
 
 theorem OMA.solution : OMA.R_Erdos396_erdos_396_R2_H2_R3_H2_R4_H2_R41.H2 := by
   intro p R i hp
-  have hp0 : 0 < p := hp.pos
-  calc _ ≤ ((range (p ^ R)).filter fun d => ∀ r ∈ range R, 2 * ((d / p ^ r) % p) < p).card := by
-        apply card_le_card_of_injOn (fun c => c / p)
-        · intro c hc
-          rw [coe_filter, Set.mem_ofPred_eq, mem_range] at hc
-          obtain ⟨hclt, _, hdig⟩ := hc
-          rw [coe_filter, Set.mem_ofPred_eq, mem_range]
-          refine ⟨?_, ?_⟩
-          · rw [Nat.div_lt_iff_lt_mul hp0, ← pow_succ]
-            exact hclt
-          · intro r hr
-            have h1 := hdig r hr
-            show 2 * ((c / p / p ^ r) % p) < p
-            rwa [Nat.div_div_eq_div_mul, ← pow_succ']
-        · intro a ha b hb hab
-          rw [coe_filter, Set.mem_ofPred_eq] at ha hb
-          have hab' : a / p = b / p := hab
-          rw [← Nat.mod_add_div a p, ← Nat.mod_add_div b p, ha.2.1, hb.2.1, hab']
-    _ ≤ ((p + 1) / 2) ^ R := OMA.Desk1R41Digits.lowDigitsCount p hp0 R
+  exact OMA.E396R5H2.box_card p i hp.pos R
 
