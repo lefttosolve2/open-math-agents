@@ -5,6 +5,7 @@ open MeasureTheory Set Filter
 
 namespace OMA.Disproof
 open OMA.S_arxiv_2504_15864
+open OMA.S_arxiv_2504_15864 renaming frobenius → fr
 
 lemma sq_sub_ball (x : Plane) (hx : x ∈ square) : x ∈ Metric.ball (0 : Plane) 2 := by
   obtain ⟨⟨h1, h2⟩, ⟨h3, h4⟩⟩ := hx
@@ -32,12 +33,9 @@ lemma grad_int_zero (u : Variation) (i : Fin 3) (j : Fin 2) :
   rw [hL, hR] at h
   simpa using h
 
-lemma squareVolume_univ : squareVolume univ = 1 := by
-  rw [squareVolume, Measure.restrict_apply_univ, square, Measure.volume_eq_prod,
-    Measure.prod_prod]
-  simp
-
-instance : IsProbabilityMeasure squareVolume := ⟨squareVolume_univ⟩
+instance : IsProbabilityMeasure squareVolume :=
+  ⟨by rw [squareVolume, Measure.restrict_apply_univ, square, Measure.volume_eq_prod,
+    Measure.prod_prod]; simp⟩
 
 lemma extInt_real (h : Plane → ℝ) (hi : Integrable h squareVolume) :
     extendedIntegral (fun x => (h x : EReal)) = ((∫ x, h x ∂squareVolume : ℝ) : EReal) := by
@@ -98,10 +96,10 @@ lemma env_le (W : BulkMatrix → EReal) (ξ : Strain) (a : Fin 3 → ℝ) :
   exact (hg ξ).trans (iInf_le _ a)
 
 noncomputable def Wf (F : BulkMatrix) : EReal :=
-  ((OMA.S_arxiv_2504_15864.frobenius F ^ 4 : ℝ) : EReal) + (((ENNReal.ofReal F.det)⁻¹ : ℝ≥0∞) : EReal)
+  ((fr F ^ 4 : ℝ) : EReal) + (((ENNReal.ofReal F.det)⁻¹ : ℝ≥0∞) : EReal)
 
 lemma Wf_pos (F : BulkMatrix) (h : 0 < F.det) :
-    Wf F = ((OMA.S_arxiv_2504_15864.frobenius F ^ 4 + F.det⁻¹ : ℝ) : EReal) := by
+    Wf F = ((fr F ^ 4 + F.det⁻¹ : ℝ) : EReal) := by
   rw [Wf, ← ENNReal.ofReal_inv_of_pos h, EReal.coe_ennreal_ofReal,
     max_eq_left (inv_nonneg.mpr h.le), EReal.coe_add]
 
@@ -109,21 +107,17 @@ lemma Wf_nonpos (F : BulkMatrix) (h : F.det ≤ 0) : Wf F = ⊤ := by
   rw [Wf, ENNReal.ofReal_of_nonpos h, ENNReal.inv_zero, EReal.coe_ennreal_top,
     EReal.coe_add_top]
 
-lemma frob4 (F : BulkMatrix) : OMA.S_arxiv_2504_15864.frobenius F ^ 4 = (∑ j, ∑ i, F i j ^ 2) ^ 2 := by
-  rw [OMA.S_arxiv_2504_15864.frobenius, show (4:ℕ) = 2 * 2 from rfl, pow_mul, Real.sq_sqrt (by positivity)]
+lemma frob4 (F : BulkMatrix) : fr F ^ 4 = (∑ j, ∑ i, F i j ^ 2) ^ 2 := by
+  rw [fr, show (4:ℕ) = 2 * 2 from rfl, pow_mul, Real.sq_sqrt (by positivity)]
 
 lemma frob_ge (F : BulkMatrix) : F 0 0 ^ 2 + F 1 1 ^ 2 ≤ ∑ j, ∑ i, F i j ^ 2 := by
   simp only [Fin.sum_univ_three]
   nlinarith [sq_nonneg (F 0 1), sq_nonneg (F 0 2), sq_nonneg (F 1 0), sq_nonneg (F 1 2),
     sq_nonneg (F 2 0), sq_nonneg (F 2 1), sq_nonneg (F 2 2)]
 
-lemma app_cs (ξ : Strain) (a : Fin 3 → ℝ) (i : Fin 3) (k : Fin 2) :
-    appendColumn ξ a i (Fin.castSucc k) = ξ i k := by
-  simp [appendColumn]
-
 lemma Wf_cont : Continuous Wf := by
-  have h1 : Continuous fun F : BulkMatrix => OMA.S_arxiv_2504_15864.frobenius F ^ 4 := by
-    unfold OMA.S_arxiv_2504_15864.frobenius; fun_prop
+  have h1 : Continuous fun F : BulkMatrix => fr F ^ 4 := by
+    unfold fr; fun_prop
   have h2 : Continuous fun F : BulkMatrix => F.det := by fun_prop
   have h3 : Continuous fun F : BulkMatrix => (((ENNReal.ofReal F.det)⁻¹ : ℝ≥0∞) : EReal) :=
     continuous_coe_ennreal_ereal.comp ((continuous_inv (G := ℝ≥0∞)).comp
@@ -131,13 +125,14 @@ lemma Wf_cont : Continuous Wf := by
   rw [continuous_iff_continuousAt]
   intro F
   have hp : Continuous fun F : BulkMatrix =>
-      ((((OMA.S_arxiv_2504_15864.frobenius F ^ 4 : ℝ) : EReal)), (((ENNReal.ofReal F.det)⁻¹ : ℝ≥0∞) : EReal)) :=
+      ((((fr F ^ 4 : ℝ) : EReal)), (((ENNReal.ofReal F.det)⁻¹ : ℝ≥0∞) : EReal)) :=
     (continuous_coe_real_ereal.comp h1).prodMk h3
   exact (EReal.continuousAt_add (Or.inl (EReal.coe_ne_top _))
     (Or.inl (EReal.coe_ne_bot _))).comp hp.continuousAt
 
 end OMA.Disproof
 
+open OMA.S_arxiv_2504_15864 renaming frobenius → fr in
 open OMA.Disproof OMA.S_arxiv_2504_15864 in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_arxiv_2504_15864.main) := by
   intro hmain
@@ -149,15 +144,13 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_arxiv_2504_15864.main) := by
       exact EReal.coe_ne_top _ h
     · rcases le_or_gt F.det 0 with h | h
       · rw [Wf_nonpos F h]; exact le_top
-      · rw [Wf_pos F h, EReal.coe_le_coe_iff, show (4:ℝ) = ((4:ℕ):ℝ) by norm_num,
-          Real.rpow_natCast]
+      · rw [Wf_pos F h, EReal.coe_le_coe_iff, Real.rpow_ofNat]
         have := inv_pos.mpr h
         nlinarith
     · have h : 0 < F.det := lt_of_lt_of_le hδ hF
-      rw [Wf_pos F h, EReal.coe_le_coe_iff, show (4:ℝ) = ((4:ℕ):ℝ) by norm_num,
-        Real.rpow_natCast]
+      rw [Wf_pos F h, EReal.coe_le_coe_iff, Real.rpow_ofNat]
       have h1 : F.det⁻¹ ≤ δ⁻¹ := inv_anti₀ hδ hF
-      have h2 : 0 ≤ OMA.S_arxiv_2504_15864.frobenius F ^ 4 := by positivity
+      have h2 : 0 ≤ fr F ^ 4 := by positivity
       have h3 : 0 ≤ δ⁻¹ := by positivity
       nlinarith
   obtain ⟨c, hc⟩ := hmain Wf (-8) hadm
@@ -176,10 +169,8 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_arxiv_2504_15864.main) := by
     rcases le_or_gt (appendColumn η b).det 0 with h | h
     · rw [Wf_nonpos _ h]; exact le_top
     · rw [Wf_pos _ h, EReal.coe_le_coe_iff, frob4]
-      have hg := frob_ge (appendColumn η b)
-      have e0 : appendColumn η b 0 0 = η 0 0 := app_cs η b 0 0
-      have e1 : appendColumn η b 1 1 = η 1 1 := app_cs η b 1 1
-      rw [e0, e1] at hg
+      have hg : η 0 0 ^ 2 + η 1 1 ^ 2 ≤ ∑ j, ∑ i, appendColumn η b i j ^ 2 :=
+        frob_ge (appendColumn η b)
       have := inv_pos.mpr h
       unfold Lf
       set S := ∑ j, ∑ i, appendColumn η b i j ^ 2
@@ -194,7 +185,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_arxiv_2504_15864.main) := by
   have hB := env_le (loaded Wf (-8)) ξ a
   have hdet : (!![l, 0, 0; 0, l, 0; 0, 0, 1] : BulkMatrix).det = l ^ 2 := by
     rw [Matrix.det_fin_three]; simp; ring
-  have hfr : OMA.S_arxiv_2504_15864.frobenius (!![l, 0, 0; 0, l, 0; 0, 0, 1] : BulkMatrix) ^ 4
+  have hfr : fr (!![l, 0, 0; 0, l, 0; 0, 0, 1] : BulkMatrix) ^ 4
       = (2 * l ^ 2 + 1) ^ 2 := by
     rw [frob4]; simp [Fin.sum_univ_three]; ring
   have hl2 : 0 < l ^ 2 := by positivity

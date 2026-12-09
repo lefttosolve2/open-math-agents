@@ -47,19 +47,8 @@ theorem impute_lin {Ω : Type*} (T : Finset Ω) (c : Ω → Cell) (f g : ℝ →
     · rw [h] at hs
       simp at hs
   funext ω
-  have ef : impute T (fun ω => numericMap f (c ω)) ω = (numericMap f (c ω)).elim id (fun _ =>
-      (∑ s ∈ observed T c, (numericMap f (c s)).elim id (fun _ => (0:ℝ)))
-        / (observed T c).card) := by
-    unfold impute; rw [observed_map]
-  have eg : impute T (fun ω => numericMap g (c ω)) ω = (numericMap g (c ω)).elim id (fun _ =>
-      (∑ s ∈ observed T c, (numericMap g (c s)).elim id (fun _ => (0:ℝ)))
-        / (observed T c).card) := by
-    unfold impute; rw [observed_map]
-  have ec : impute T c ω = (c ω).elim id (fun _ =>
-      (∑ s ∈ observed T c, (c s).elim id (fun _ => (0:ℝ)))
-        / (observed T c).card) := rfl
-  simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.one_apply, mul_one]
-  rw [ef, eg, ec, hsum]
+  simp only [impute, observed_map, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
+    Pi.one_apply, mul_one, hsum]
   generalize (∑ s ∈ observed T c, (numericMap g (c s)).elim id (fun _ => (0:ℝ))) = A
   generalize (∑ s ∈ observed T c, (c s).elim id (fun _ => (0:ℝ))) = B
   generalize c ω = z
@@ -68,6 +57,24 @@ theorem impute_lin {Ω : Type*} (T : Finset Ω) (c : Ω → Cell) (f g : ℝ →
   | inr u =>
     simp only [numericMap, Sum.elim_inr]
     field_simp
+
+theorem span_shift {Ω ι J : Type*} (b : ι → Ω → ℝ) (f g : J → Ω → ℝ)
+    (p : J → ι) (a d : ℝ) (h : ∀ j, f j = g j + a • b (p j) + d • 1) :
+    affineSpan (Set.range b ∪ Set.range f) = affineSpan (Set.range b ∪ Set.range g) := by
+  have common (u : J → Ω → ℝ) (j : J) :
+      a • b (p j) + d • 1 ∈ affineSpan (Set.range b ∪ Set.range u) :=
+    Submodule.add_mem _ (Submodule.smul_mem _ _ (mem_aff _ _ (Or.inl ⟨p j, rfl⟩)))
+      (Submodule.smul_mem _ _ (one_mem_aff _))
+  apply aff_eq
+  · rintro _ (⟨i, rfl⟩ | ⟨j, rfl⟩)
+    · exact mem_aff _ _ (Or.inl ⟨i, rfl⟩)
+    · rw [h, add_assoc]
+      exact Submodule.add_mem _ (mem_aff _ _ (Or.inr ⟨j, rfl⟩)) (common g j)
+  · rintro _ (⟨i, rfl⟩ | ⟨j, rfl⟩)
+    · exact mem_aff _ _ (Or.inl ⟨i, rfl⟩)
+    · have e : g j = f j - (a • b (p j) + d • 1) := by rw [h]; abel
+      rw [e]
+      exact Submodule.sub_mem _ (mem_aff _ _ (Or.inr ⟨j, rfl⟩)) (common f j)
 
 theorem measurable_numericMap (f : ℝ → ℝ) (hf : Measurable f) : Measurable (numericMap f) := by
   unfold numericMap
@@ -94,54 +101,14 @@ theorem solution_main : type_of% @OMA.S_arxiv_2609_00777.main := by
       conv_lhs => rw [hcomp]
       rw [← MeasurableSpace.comap_comp]
       exact MeasurableSpace.comap_mono measurable_fst.comap_le
-  · have key : ∀ j, h₂ j = impute T (fun ω => numericMap (fun x => x ^ 2) (X ω (p₂ j)))
-        + (0:ℝ) • base (p₂ j) + (-1:ℝ) • (1 : Ω → ℝ) := by
-      intro j
-      exact impute_lin T (fun ω => X ω (p₂ j)) H₂ (fun x => x ^ 2) 0 (-1)
-        (fun x => by unfold H₂; ring) (hobs _)
-    apply aff_eq
-    · rintro a (⟨i, rfl⟩ | ⟨j, rfl⟩)
-      · exact mem_aff _ _ (Or.inl ⟨i, rfl⟩)
-      · rw [key j]
-        refine Submodule.add_mem _ (Submodule.add_mem _ ?_ ?_) ?_
-        · exact mem_aff _ _ (Or.inr ⟨j, rfl⟩)
-        · exact Submodule.smul_mem _ _ (mem_aff _ _ (Or.inl ⟨p₂ j, rfl⟩))
-        · exact Submodule.smul_mem _ _ (one_mem_aff _)
-    · rintro a (⟨i, rfl⟩ | ⟨j, rfl⟩)
-      · exact mem_aff _ _ (Or.inl ⟨i, rfl⟩)
-      · have e : impute T (fun ω => numericMap (fun x => x ^ 2) (X ω (p₂ j))) =
-            h₂ j - (0:ℝ) • base (p₂ j) - (-1:ℝ) • (1 : Ω → ℝ) := by
-          rw [key j]; abel
-        beta_reduce
-        rw [e]
-        refine Submodule.sub_mem _ (Submodule.sub_mem _ ?_ ?_) ?_
-        · exact mem_aff _ _ (Or.inr ⟨j, rfl⟩)
-        · exact Submodule.smul_mem _ _ (mem_aff _ _ (Or.inl ⟨p₂ j, rfl⟩))
-        · exact Submodule.smul_mem _ _ (one_mem_aff _)
-  · have key : ∀ j, h₃ j = impute T (fun ω => numericMap (fun x => x ^ 3) (X ω (p₃ j)))
-        + (-2:ℝ) • base (p₃ j) + (0:ℝ) • (1 : Ω → ℝ) := by
-      intro j
-      exact impute_lin T (fun ω => X ω (p₃ j)) H₃ (fun x => x ^ 3) (-2) 0
-        (fun x => by unfold H₃; ring) (hobs _)
-    apply aff_eq
-    · rintro a (⟨i, rfl⟩ | ⟨j, rfl⟩)
-      · exact mem_aff _ _ (Or.inl ⟨i, rfl⟩)
-      · rw [key j]
-        refine Submodule.add_mem _ (Submodule.add_mem _ ?_ ?_) ?_
-        · exact mem_aff _ _ (Or.inr ⟨j, rfl⟩)
-        · exact Submodule.smul_mem _ _ (mem_aff _ _ (Or.inl ⟨p₃ j, rfl⟩))
-        · exact Submodule.smul_mem _ _ (one_mem_aff _)
-    · rintro a (⟨i, rfl⟩ | ⟨j, rfl⟩)
-      · exact mem_aff _ _ (Or.inl ⟨i, rfl⟩)
-      · have e : impute T (fun ω => numericMap (fun x => x ^ 3) (X ω (p₃ j))) =
-            h₃ j - (-2:ℝ) • base (p₃ j) - (0:ℝ) • (1 : Ω → ℝ) := by
-          rw [key j]; abel
-        beta_reduce
-        rw [e]
-        refine Submodule.sub_mem _ (Submodule.sub_mem _ ?_ ?_) ?_
-        · exact mem_aff _ _ (Or.inr ⟨j, rfl⟩)
-        · exact Submodule.smul_mem _ _ (mem_aff _ _ (Or.inl ⟨p₃ j, rfl⟩))
-        · exact Submodule.smul_mem _ _ (one_mem_aff _)
+  · apply span_shift _ _ _ p₂ 0 (-1)
+    intro j
+    exact impute_lin T (fun ω => X ω (p₂ j)) H₂ (fun x => x ^ 2) 0 (-1)
+      (fun x => by unfold H₂; ring) (hobs _)
+  · apply span_shift _ _ _ p₃ (-2) 0
+    intro j
+    exact impute_lin T (fun ω => X ω (p₃ j)) H₃ (fun x => x ^ 3) (-2) 0
+      (fun x => by unfold H₃; ring) (hobs _)
   · intro C m s hs
     apply aff_eq
     · rintro a ⟨j, rfl⟩
