@@ -68,20 +68,18 @@ private lemma scale_ways {p N : ℕ} (hp : 0 < p) (s : Finset ℕ) :
     simp [Finset.mem_Icc, Nat.one_le_iff_ne_zero, Nat.mul_le_mul_left_iff hp, hp.ne']
   simp [hs, hp.ne']
 
-/-- Removing a factor 2, 3, or 7 preserves the exact count. -/
-theorem reps_scale (p N : ℕ) (hp : p = 2 ∨ p = 3 ∨ p = 7) :
+/-- If each representation has all its bases divisible by p, division by p is onto. -/
+private theorem reps_scale_of_common {p N : ℕ} (hpos : 0 < p)
+    (all : ∀ s ∈ ((Finset.Icc 1 (p*N)).powersetCard 6).filter
+      (fun a => ∑ x ∈ a, x^6 = (p*N)^6), ∀ x ∈ s, p ∣ x) :
     reps (p*N) = reps N := by
-  have hpos : 0 < p := by omega
   let ways (N : ℕ) := ((Finset.Icc 1 N).powersetCard 6).filter (fun a => ∑ x ∈ a, x ^ 6 = N ^ 6)
   change (ways (p*N)).card = (ways N).card
   have hw : ways (p*N) = (ways N).image (fun s => s.image (fun x => p*x)) := by
     ext s
     constructor
     · intro hs
-      obtain ⟨_, hc, he⟩ := mem_ways.mp hs
-      have h := sixth_unit_count hc he hp
-      simp only [dvd_mul_right, if_true, Finset.card_eq_zero,
-        Finset.filter_eq_empty_iff, not_not] at h
+      have h {x : ℕ} (hx : x ∈ s) := all s hs x hx
       let u := s.image (fun x => x/p)
       have hinv : u.image (fun x => p*x) = s := by
         ext x
@@ -96,6 +94,17 @@ theorem reps_scale (p N : ℕ) (hp : p = 2 ∨ p = 3 ∨ p = 7) :
       obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp h
       exact (scale_ways hpos u).mpr hu
   rw [hw, Finset.card_image_of_injective _ (Finset.image_injective (dilation p hpos))]
+
+/-- Removing a factor 2, 3, or 7 preserves the exact count. -/
+theorem reps_scale (p N : ℕ) (hp : p = 2 ∨ p = 3 ∨ p = 7) :
+    reps (p*N) = reps N := by
+  apply reps_scale_of_common (by omega)
+  intro s hs x hx
+  obtain ⟨_, hc, he⟩ := mem_ways.mp hs
+  have h := sixth_unit_count hc he hp
+  simp only [dvd_mul_right, if_true, Finset.card_eq_zero,
+    Finset.filter_eq_empty_iff, not_not] at h
+  exact h hx
 
 /-- Scaling the six summands always gives distinct representations of the larger base. -/
 theorem reps_dvd_le {d N : ℕ} (hN : 0 < N) (hd : d ∣ N) : reps d ≤ reps N := by
@@ -191,6 +200,141 @@ theorem pearson_representation : 0 < reps 32673727 := by
   · decide
   · decide
 
+/-- The least common denominator of the normalized summands of all representations
+divides N and preserves the exact number of representations. -/
+theorem denominator_lcm (N : ℕ) (hN : 0 < N) :
+    let W := ((Finset.Icc 1 N).powersetCard 6).filter (fun s => ∑ x ∈ s, x^6 = N^6)
+    let L := W.lcm (fun s => s.lcm (fun x => N / N.gcd x))
+    L ∣ N ∧ reps L = reps N := by
+  dsimp only
+  let W := ((Finset.Icc 1 N).powersetCard 6).filter (fun s => ∑ x ∈ s, x^6 = N^6)
+  let L := W.lcm (fun s => s.lcm (fun x => N / N.gcd x))
+  have hL : L ∣ N := Finset.lcm_dvd (fun s _ => Finset.lcm_dvd fun x _ =>
+    Nat.div_dvd_of_dvd (Nat.gcd_dvd_left N x))
+  have hpL : 0 < L := Nat.pos_of_dvd_of_pos hL hN
+  let p := N / L
+  have eq : p*L = N := Nat.div_mul_cancel hL
+  have hp : 0 < p := by
+    apply Nat.pos_of_mul_pos_right (eq ▸ hN)
+  refine ⟨hL, ?_⟩
+  change reps L = reps N
+  rw [←eq]
+  apply (reps_scale_of_common hp ?_).symm
+  intro s hs x hx
+  rw [eq] at hs
+  have dsum : N / N.gcd x ∣ s.lcm (fun y => N / N.gcd y) :=
+    Finset.dvd_lcm (f := fun y => N / N.gcd y) hx
+  have drep : s.lcm (fun y => N / N.gcd y) ∣ L :=
+    Finset.dvd_lcm (f := fun t : Finset ℕ => t.lcm (fun y => N / N.gcd y)) (show s ∈ W from hs)
+  have dx := dsum.trans drep
+  have gn := Nat.gcd_dvd_left N x
+  have gp := Nat.pos_of_dvd_of_pos gn hN
+  have d1 := (Nat.div_dvd_iff_dvd_mul gn gp).mp dx
+  have d2 : p ∣ N.gcd x := by
+    apply (Nat.div_dvd_iff_dvd_mul hL hpL).mpr
+    simpa [Nat.mul_comm] using d1
+  exact d2.trans (Nat.gcd_dvd_right N x)
+
+/-- In particular, any minimum for a prescribed representation count is the LCM of
+the denominators of its representations, each already in lowest terms. -/
+theorem lcm_of_least {c N : ℕ} (hN : 0 < N) (least : IsLeast {m : ℕ | reps m = c} N) :
+    let W := ((Finset.Icc 1 N).powersetCard 6).filter (fun s => ∑ x ∈ s, x^6 = N^6)
+    W.lcm (fun s => s.lcm (fun x => N / N.gcd x)) = N := by
+  dsimp only
+  obtain ⟨hd, he⟩ := denominator_lcm N hN
+  exact Nat.le_antisymm (Nat.le_of_dvd hN hd) (least.2 (he.trans least.1))
+
+/-- The LCM attached to one representation is its base after dividing by the
+common factor of the base and its summands. -/
+theorem primitive_base (N : ℕ) (hN : 0 < N) (s : Finset ℕ) :
+    s.lcm (fun x => N / N.gcd x) = N / N.gcd (s.gcd id) := by
+  induction s using Finset.induction_on with
+  | empty => simp [Nat.div_self hN]
+  | @insert x s hx ih =>
+    rw [Finset.lcm_insert, Finset.gcd_insert, ih]
+    change (N / N.gcd x).lcm (N / N.gcd (s.gcd id)) = N / N.gcd (x.gcd (s.gcd id))
+    rw [Nat.div_lcm_eq_div_gcd (Nat.gcd_dvd_left N x) (Nat.gcd_dvd_left N _)]
+    simp [Nat.gcd_left_comm, Nat.gcd_comm]
+
+/-- The least base with exactly six representations is the LCM of their six
+primitive bases. -/
+theorem six_primitive_bases {N : ℕ} (hN : 0 < N) (least : IsLeast {m : ℕ | reps m = 6} N) :
+    let W := ((Finset.Icc 1 N).powersetCard 6).filter (fun s => ∑ x ∈ s, x^6 = N^6)
+    W.card = 6 ∧ W.lcm (fun s => N / N.gcd (s.gcd id)) = N := by
+  dsimp only
+  refine ⟨least.1, ?_⟩
+  simpa only [primitive_base N hN] using lcm_of_least hN least
+
+private theorem gcd_scale (p : ℕ) (s : Finset ℕ) :
+    (s.image (fun x => p*x)).gcd id = p * s.gcd id := by
+  induction s using Finset.induction_on with
+  | empty => simp
+  | @insert x s _ ih =>
+    rw [Finset.image_insert, Finset.gcd_insert, ih, Finset.gcd_insert]
+    exact Nat.gcd_mul_left p x (s.gcd id)
+
+private theorem primitive_fiber (p n : ℕ) (hp : 0 < p) :
+    let W (N : ℕ) := ((Finset.Icc 1 N).powersetCard 6).filter
+      (fun u => ∑ x ∈ u, x ^ 6 = N ^ 6)
+    ((W (p*n)).filter (fun s => (p*n).gcd (s.gcd id) = p)) =
+      ((W n).filter (fun s => n.gcd (s.gcd id) = 1)).image
+        (fun s => s.image (fun x => p*x)) := by
+  dsimp only
+  ext s
+  constructor
+  · intro hs
+    obtain ⟨hrep, hcommon⟩ := Finset.mem_filter.mp hs
+    have all {x : ℕ} (hx : x ∈ s) : p ∣ x := by
+      have h := Nat.gcd_dvd_right (p*n) (s.gcd id)
+      rw [hcommon] at h
+      exact h.trans (Finset.gcd_dvd (f := id) hx)
+    let u := s.image (fun x => x/p)
+    have hinv : u.image (fun x => p*x) = s := by
+      ext x
+      simp only [u, Finset.mem_image]
+      constructor
+      · rintro ⟨y, ⟨z, hz, rfl⟩, rfl⟩
+        rwa [Nat.mul_div_cancel' (all hz)]
+      · intro hx
+        exact ⟨x/p, ⟨x,hx,rfl⟩, Nat.mul_div_cancel' (all hx)⟩
+    have h := gcd_scale p u
+    rw [hinv] at h
+    rw [h, Nat.gcd_mul_left] at hcommon
+    have h1 : n.gcd (u.gcd id) = 1 :=
+      Nat.eq_of_mul_eq_mul_left hp (by simpa using hcommon)
+    exact Finset.mem_image.mpr ⟨u,
+      Finset.mem_filter.mpr ⟨(scale_ways hp u).mp (hinv ▸ hrep), h1⟩, hinv⟩
+  · intro hs
+    obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hs
+    obtain ⟨hrep, hgcd⟩ := Finset.mem_filter.mp hu
+    refine Finset.mem_filter.mpr ⟨(scale_ways hp u).mpr hrep, ?_⟩
+    rw [gcd_scale, Nat.gcd_mul_left, hgcd, mul_one]
+
+/-- Each representation has a unique primitive representation at a divisor of N. -/
+theorem reps_primitive_divisor_sum (N : ℕ) (hN : 0 < N) :
+    let W (n : ℕ) := ((Finset.Icc 1 n).powersetCard 6).filter
+      (fun s => ∑ x ∈ s, x^6 = n^6)
+    reps N = ∑ d ∈ N.divisors, ((W d).filter (fun s => d.gcd (s.gcd id) = 1)).card := by
+  let W (n : ℕ) := ((Finset.Icc 1 n).powersetCard 6).filter
+    (fun s => ∑ x ∈ s, x^6 = n^6)
+  let prim (d : ℕ) := ((W d).filter (fun s => d.gcd (s.gcd id) = 1)).card
+  change (W N).card = ∑ d ∈ N.divisors, prim d
+  have maps : (W N : Set (Finset ℕ)).MapsTo (fun s => N.gcd (s.gcd id)) (↑N.divisors) :=
+    fun s _ => Nat.mem_divisors.mpr ⟨Nat.gcd_dvd_left _ _, hN.ne'⟩
+  rw [Finset.card_eq_sum_card_fiberwise maps, ← Nat.sum_div_divisors N prim]
+  apply Finset.sum_congr rfl
+  intro p hpd
+  obtain ⟨hpN,_⟩ := Nat.mem_divisors.mp hpd
+  have hp := Nat.pos_of_dvd_of_pos hpN hN
+  have e : p*(N/p) = N := Nat.mul_div_cancel' hpN
+  have hf := primitive_fiber p (N/p) hp
+  dsimp only at hf
+  rw [e] at hf
+  change ((W N).filter (fun s => N.gcd (s.gcd id) = p)) =
+    (((W (N/p)).filter (fun s => (N/p).gcd (s.gcd id) = 1)).image
+      (fun s => s.image (fun x => p*x))) at hf
+  rw [hf, Finset.card_image_of_injective _ (Finset.image_injective (dilation p hp))]
+
 /-- The least base with exactly six representations has a coprime core equal to
 itself. Every proper divisor has at most five representations. -/
 theorem least_counterexample (h : ∃ N : ℕ, reps N = 6) :
@@ -247,8 +391,6 @@ theorem unit_lift {n p x : ℕ} {s : Finset ℕ} (sum : ∑ t ∈ s, t^6 = n^6)
   rwa [Nat.zero_add, Finset.sum_erase_add _ _ mem, sum] at h
 
 
-open Std
-
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 0 in
 /-- No base coprime to 42 below 1837 can carry a six-term representation. -/
@@ -258,7 +400,7 @@ theorem finite_cutoff {s : Finset ℕ} {n : ℕ}
     (units : ∀ p : ℕ, p=2 ∨ p=3 ∨ p=7 → (s.filter fun t => ¬p∣t).card=1) :
     1837 ≤ n := by
   let sixthKey (x : ℕ) := x^6 % 117649
-  let buckets : TreeMap ℕ (List ℕ) :=
+  let buckets : Std.TreeMap ℕ (List ℕ) :=
     (List.range 1837).foldl (fun acc x => acc.insert (sixthKey x) (x :: acc.getD (sixthKey x) [])) {}
 
 
@@ -350,25 +492,51 @@ theorem small_core_zero (a b c u : ℕ) (hcop : u.Coprime 42) (hu : u < 1837) :
   have := lower_bound_of_rep hcop (by omega : 0 < reps u)
   omega
 
-/-- First represented bases under divisibility. Every representation here is primitive. -/
+/-- At a first represented base under divisibility, only primitive solutions count. -/
 def H1 : Prop := ∀ N : ℕ, 1837 ≤ N → N.Coprime 42 →
-  (∀ d : ℕ, d ∣ N → d < N → reps d = 0) → reps N ≠ 6
+  (∀ d : ℕ, d ∣ N → d < N → reps d = 0) →
+  let W := ((Finset.Icc 1 N).powersetCard 6).filter (fun s => ∑ x ∈ s, x^6 = N^6)
+  (W.filter (fun s => N.gcd (s.gcd id) = 1)).card ≠ 6
 
-/-- Bases that inherit at least one representation. At the first counterexample,
-all proper divisors have at most five ways. -/
+/-- With inherited representations, the primitive counts over divisors must
+avoid six at a least counterexample whose primitive bases have LCM equal to N. -/
 def H2 : Prop := ∀ N : ℕ, 1837 ≤ N → N.Coprime 42 →
   (∀ d : ℕ, d ∣ N → d < N → reps d ≤ 5) →
-  (∃ d : ℕ, d ∣ N ∧ d < N ∧ 0 < reps d) → reps N ≠ 6
+  (∃ d : ℕ, d ∣ N ∧ d < N ∧ 0 < reps d) →
+  let W (d : ℕ) := ((Finset.Icc 1 d).powersetCard 6).filter (fun s => ∑ x ∈ s, x^6 = d^6)
+  (W N).lcm (fun s => N / N.gcd (s.gcd id)) = N →
+  (∑ d ∈ N.divisors, ((W d).filter (fun s => d.gcd (s.gcd id) = 1)).card) ≠ 6
 
 theorem main : H1 → H2 → OMA.R_oeis_a350430_R1.H2 := by
   intro h1 h2 N _ he
-  obtain ⟨n, _, hn, eq, hsmall⟩ := least_counterexample ⟨N, he⟩
+  obtain ⟨n, hpos, hn, eq, hsmall⟩ := least_counterexample ⟨N, he⟩
   have hi := lower_bound_of_rep hn (by omega : 0 < reps n)
+  let W (d : ℕ) := ((Finset.Icc 1 d).powersetCard 6).filter (fun s => ∑ x ∈ s, x^6 = d^6)
+  let prim (d : ℕ) := ((W d).filter (fun s => d.gcd (s.gcd id) = 1)).card
+  have total : (∑ d ∈ n.divisors, prim d) = 6 :=
+    (reps_primitive_divisor_sum n hpos).symm.trans eq
   by_cases hd : ∃ d : ℕ, d ∣ n ∧ d < n ∧ 0 < reps d
-  · exact h2 n hi hn hsmall hd eq
-  · apply h1 n hi hn _ eq
-    intro d hdv hlt
-    by_contra! h
-    exact hd ⟨d,hdv,hlt,by omega⟩
+  · let L := (W n).lcm (fun s => n / n.gcd (s.gcd id))
+    have ⟨hdiv, hcount⟩ : L ∣ n ∧ reps L = reps n := by
+      simpa only [primitive_base n hpos] using denominator_lcm n hpos
+    have hL : L = n := by
+      have hle := Nat.le_of_dvd hpos hdiv
+      by_contra! hh
+      have := hsmall L hdiv (by omega)
+      omega
+    exact h2 n hi hn hsmall hd hL total
+  · have zero (d : ℕ) (hv : d ∣ n) (hlt : d < n) : reps d = 0 := by
+      by_contra! h
+      exact hd ⟨d, hv, hlt, by omega⟩
+    have only : (∑ d ∈ n.divisors, prim d) = prim n := by
+      apply Finset.sum_eq_single n
+      · intro d hd' hdn
+        obtain ⟨hv,_⟩ := Nat.mem_divisors.mp hd'
+        have hz := zero d hv (_root_.lt_of_le_of_ne (Nat.le_of_dvd hpos hv) hdn)
+        have hle : prim d ≤ reps d := Finset.card_filter_le _ _
+        omega
+      · intro h
+        exact (h (Nat.mem_divisors.mpr ⟨dvd_rfl, hpos.ne'⟩)).elim
+    exact h1 n hi hn zero (only.symm.trans total)
 
 end OMA.R_oeis_a350430_R1_H2_R1
