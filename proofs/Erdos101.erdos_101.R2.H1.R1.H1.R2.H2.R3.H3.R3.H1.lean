@@ -8,11 +8,10 @@ lemma four_points {S : Finset ℝ²} {L : AffineSubspace ℝ ℝ²}
     [DecidablePred fun p : ℝ² => p ∈ L]
     (hL : L ∈ linesWithPointsFor 4 (S : Set ℝ²)) :
     (S.filter (fun p => p ∈ L)).card = 4 := by
-  have he : ((S.filter (fun p => p ∈ L) : Finset ℝ²) : Set ℝ²) = (L : Set ℝ²) ∩ S := by
-    ext p
-    simp [and_comm]
-  rw [← Set.ncard_coe_finset, he]
-  exact hL.2
+  rw [← Set.ncard_coe_finset]
+  convert hL.2 using 2
+  ext p
+  simp [and_comm]
 
 end OMA.S101fp
 
