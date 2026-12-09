@@ -1,3 +1,4 @@
+import ManySixfoldFromThirty
 import NonseparatedFromTwentyEight
 import SixfoldIncidenceBound
 import ManySixfoldVertices
@@ -162,3 +163,14 @@ import TileCountProgressions
 #print axioms NS.split_line_exact28
 #print axioms NS.split_line_exact29
 #print axioms TriLower.nonseparated_perfect_dissection_of_ge_twenty_eight
+#print axioms TriLower.TwoTile.SixBoard.one_marked
+#print axioms TriLower.ShortCross.certificate30
+#print axioms TriLower.ShortCross.certificate31
+#print axioms TriLower.TwoTile.sixfold_board_30
+#print axioms TriLower.TwoTile.sixfold_board_31
+#print axioms TriLower.TwoTile.sixfold_board_of_ge_thirty
+#print axioms TriLower.TwoTile.sixfold_vertex_of_ge_thirty
+#print axioms TriLower.LatticeTable.CertifiedTable.sizedPatch
+#print axioms TriLower.MarkedTable.add_twenty_nine
+#print axioms TriLower.many_sixfold_vertices_from_thirty
+#print axioms TriLower.many_sixfold_vertices_at_order

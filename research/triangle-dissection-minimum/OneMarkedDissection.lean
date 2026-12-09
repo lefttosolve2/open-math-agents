@@ -6,9 +6,10 @@ import SixfoldDissectionSpectrum
 open Fig8 TriLower.LatticeTable TriLower.DissectionEdges
 namespace TriLower
 
-theorem one_marked_table {n : ℕ} (hn : 33 ≤ n) : Nonempty (MarkedTable n 1) := by
+/-- Turn the six incident rows of a board into a marked lattice certificate. -/
+theorem TwoTile.SixBoard.one_marked {n : ℕ} (h : TwoTile.SixBoard n) : Nonempty (MarkedTable n 1) := by
   classical
-  obtain ⟨D,t,u,rest,len,b,x,y,f,member,inj,vertex⟩ := TwoTile.sixfold_board_of_ge_thirty_three hn
+  obtain ⟨D,t,u,rest,len,b,x,y,f,member,inj,vertex⟩ := h
   let L := TwoTile.rows D t u rest
   have dim : L.length = n := by simpa [L,TwoTile.rows] using len
   rw [←dim]
@@ -32,6 +33,9 @@ theorem one_marked_table {n : ℕ} (hn : 33 ≤ n) : Nonempty (MarkedTable n 1) 
     change atVertex (L.get (J i)) x y
     rw [eq i]
     exact vertex i
+
+theorem one_marked_table {n : ℕ} (hn : 33 ≤ n) : Nonempty (MarkedTable n 1) :=
+  (TwoTile.sixfold_board_of_ge_thirty_three hn).one_marked
 
 end TriLower
 #print axioms TriLower.one_marked_table
