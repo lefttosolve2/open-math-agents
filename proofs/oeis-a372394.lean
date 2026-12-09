@@ -95,20 +95,20 @@ private theorem coeff_pullback (p B N : ℕ) [Fact p.Prime] (P : (ZMod p)[X])
     rw [notMem_support_iff.mp h]
     simp
 
-noncomputable def jacobiQuadratic : R[X] := X ^ 2 + C 5 * X + C 5
+noncomputable def q0 : R[X] := X ^ 2 + C 5 * X + C 5
 
 private noncomputable def dickson5 : R[X] := X ^ 5 + C 5 * X ^ 3 + C 5 * X
 
-private theorem jacobiQuadratic_degree : (jacobiQuadratic (R := R)).natDegree ≤ 2 := by
-  unfold jacobiQuadratic
+private theorem jacobiQuadratic_degree : (q0 (R := R)).natDegree ≤ 2 := by
+  unfold q0
   compute_degree
 
-private theorem dickson5_degree : (dickson5 (R := R)).natDegree ≤ 5 := by
+private theorem q19 : (dickson5 (R := R)).natDegree ≤ 5 := by
   unfold dickson5
   compute_degree
 
-private theorem dickson5_expand : dickson5 (R := R) = X * expand R 2 jacobiQuadratic := by
-  simp only [dickson5, jacobiQuadratic, map_add, map_mul, map_pow, expand_X, expand_C]
+private theorem dickson5_expand : dickson5 (R := R) = X * expand R 2 q0 := by
+  simp only [dickson5, q0, map_add, map_mul, map_pow, expand_X, expand_C]
   ring
 
 private theorem homogenize_pow_le (P : R[X]) (D M : ℕ) (hD : P.natDegree ≤ D) :
@@ -128,31 +128,31 @@ private theorem dickson5_pullback :
   simp [Polynomial.C_ofNat]
   ring
 
-private noncomputable def gatePolynomial (M t : ℕ) : R[X] := X ^ t * dickson5 ^ M
+private noncomputable def q1 (M t : ℕ) : R[X] := X ^ t * dickson5 ^ M
 
-private theorem gate_degree (M t : ℕ) : (gatePolynomial (R := R) M t).natDegree ≤ t + 5 * M := by
-  unfold gatePolynomial
+private theorem gate_degree (M t : ℕ) : (q1 (R := R) M t).natDegree ≤ t + 5 * M := by
+  unfold q1
   apply natDegree_mul_le.trans
   exact Nat.add_le_add (natDegree_X_pow_le t) 
-    (by simpa [mul_comm] using natDegree_pow_le_of_le M (dickson5_degree (R := R)))
+    (by simpa [mul_comm] using natDegree_pow_le_of_le M (q19 (R := R)))
 
 private theorem gate_expand (M t : ℕ) :
-    gatePolynomial (R := R) M t = X ^ (t + M) * expand R 2 (jacobiQuadratic ^ M) := by
-  rw [gatePolynomial, dickson5_expand, mul_pow, map_pow, pow_add, mul_assoc]
+    q1 (R := R) M t = X ^ (t + M) * expand R 2 (q0 ^ M) := by
+  rw [q1, dickson5_expand, mul_pow, map_pow, pow_add, mul_assoc]
 
-private theorem coeff_gatePolynomial (M t d : ℕ) :
-    (gatePolynomial (R := R) M t).coeff d =
+private theorem q11 (M t d : ℕ) :
+    (q1 (R := R) M t).coeff d =
       if t + M ≤ d then
-        if 2 ∣ d - (t + M) then (jacobiQuadratic (R := R) ^ M).coeff ((d - (t + M)) / 2) else 0
+        if 2 ∣ d - (t + M) then (q0 (R := R) ^ M).coeff ((d - (t + M)) / 2) else 0
       else 0 := by
   rw [gate_expand, coeff_X_pow_mul', coeff_expand (by decide : 0 < 2)]
 
 private theorem gate_pullback (M t : ℕ) :
-    pullback (gatePolynomial (R := R) M t) (t + 5 * M) =
+    pullback (q1 (R := R) M t) (t + 5 * M) =
       ((1 + X ^ 2) * (1 - X ^ 2) ^ t) * (1 - X ^ 10) ^ M := by
-  rw [pullback, gatePolynomial, homogenize_mul _ _ (natDegree_X_pow_le t) 
-    (by simpa [mul_comm] using natDegree_pow_le_of_le M (dickson5_degree (R := R))),
-    homogenize_X_pow le_rfl, homogenize_pow_le _ _ _ dickson5_degree]
+  rw [pullback, q1, homogenize_mul _ _ (natDegree_X_pow_le t) 
+    (by simpa [mul_comm] using natDegree_pow_le_of_le M (q19 (R := R))),
+    homogenize_X_pow le_rfl, homogenize_pow_le _ _ _ q19]
   simp only [Nat.sub_self, pow_zero, mul_one, map_mul, map_pow,
     MvPolynomial.aeval_X, Matrix.cons_val_zero, dickson5_pullback, mul_assoc]
 
@@ -162,9 +162,9 @@ private theorem coeff_sparse (M d : ℕ) (h : ¬10 ∣ d) :
     simp [expand_X]
   rw [he, coeff_expand (by decide : 0 < 10), if_neg h]
 
-private theorem coeff_pullback_zero (M t d : ℕ) (ht : t ≤ 1)
+private theorem q20 (M t d : ℕ) (ht : t ≤ 1)
     (h0 : ¬10 ∣ d) (h1 : ¬10 ∣ d - (2 + 2 * t)) :
-    (pullback (gatePolynomial (R := R) M t) (t + 5 * M)).coeff d = 0 := by
+    (pullback (q1 (R := R) M t) (t + 5 * M)).coeff d = 0 := by
   rw [gate_pullback]
   obtain rfl | rfl : t = 0 ∨ t = 1 := by omega
   · simp only [pow_zero, mul_one, add_mul, one_mul, coeff_add,
@@ -179,8 +179,8 @@ private theorem coeff_pullback_zero (M t d : ℕ) (ht : t ≤ 1)
     · simp
 
 private theorem gate_at_odd_index_zero (M t d : ℕ) (h : (M + t) % 2 = 0)
-    (hd : d % 2 = 1) : (gatePolynomial (R := R) M t).coeff d = 0 := by
-  rw [coeff_gatePolynomial]
+    (hd : d % 2 = 1) : (q1 (R := R) M t).coeff d = 0 := by
+  rw [q11]
   split_ifs with hle hdiv
   · obtain ⟨k,hk⟩ := hdiv
     omega
@@ -189,12 +189,12 @@ private theorem gate_at_odd_index_zero (M t d : ℕ) (h : (M + t) % 2 = 0)
 
 private theorem coeff_gate_one (p : ℕ) [Fact p.Prime] (hp : 5 < p)
     (hc : p % 20 = 11 ∨ p % 20 = 13 ∨ p % 20 = 17 ∨ p % 20 = 19) :
-    (jacobiQuadratic (R := ZMod p) ^ ((p - 1) / 2)).coeff (p / 4) = 0 := by
+    (q0 (R := ZMod p) ^ ((p - 1) / 2)).coeff (p / 4) = 0 := by
   let M := (p - 1) / 2
   let t := M % 2
   let B := t + 5 * M
   let N := p - 1
-  let P := gatePolynomial (R := ZMod p) M t
+  let P := q1 (R := ZMod p) M t
   have hM : 2 * M + 1 = p := by dsimp [M]; omega
   have ht : t ≤ 1 := by dsimp [t]; omega
   have hB : P.natDegree ≤ B := gate_degree M t
@@ -230,21 +230,21 @@ private theorem coeff_gate_one (p : ℕ) [Fact p.Prime] (hp : 5 < p)
     dsimp [B,N,t,M] at hk
     omega
   have hz := (coeff_pullback p B N P hB hN hmod hu).symm.trans
-    (coeff_pullback_zero (R := ZMod p) M t (B - N) ht he0 he1)
-  change (gatePolynomial M t).coeff N = 0 at hz
-  rw [coeff_gatePolynomial, if_pos (by dsimp [N,t]; omega), 
+    (q20 (R := ZMod p) M t (B - N) ht he0 he1)
+  change (q1 M t).coeff N = 0 at hz
+  rw [q11, if_pos (by dsimp [N,t]; omega), 
     if_pos (by exact ⟨p / 4, by dsimp [N,t,M]; omega⟩)] at hz
   have he : (N - (t + M)) / 2 = p / 4 := by dsimp [N,t,M]; omega
   rwa [he] at hz
 
 private theorem coeff_gate_two (p : ℕ) [Fact p.Prime] (hp : 5 < p)
     (hc : p % 20 = 11 ∨ p % 20 = 13 ∨ p % 20 = 17 ∨ p % 20 = 19) :
-    (jacobiQuadratic (R := ZMod p) ^ ((p - 1) / 2)).coeff (p - 1 - p / 4) = 0 := by
+    (q0 (R := ZMod p) ^ ((p - 1) / 2)).coeff (p - 1 - p / 4) = 0 := by
   let M := (p - 1) / 2
   let t := 1 - M % 2
   let B := t + 5 * M
   let N := 2 * p - 1
-  let P := gatePolynomial (R := ZMod p) M t
+  let P := q1 (R := ZMod p) M t
   have hM : 2 * M + 1 = p := by dsimp [M]; omega
   have ht : t ≤ 1 := by dsimp [t]; omega
   have hB : P.natDegree ≤ B := gate_degree M t
@@ -273,9 +273,9 @@ private theorem coeff_gate_two (p : ℕ) [Fact p.Prime] (hp : 5 < p)
     dsimp [B,N,t,M] at hk
     omega
   have hz := (coeff_pullback p B N P hB hN hmod hu).symm.trans
-    (coeff_pullback_zero (R := ZMod p) M t (B - N) ht he0 he1)
-  change (gatePolynomial M t).coeff N = 0 at hz
-  rw [coeff_gatePolynomial, if_pos (by dsimp [N,t]; omega),
+    (q20 (R := ZMod p) M t (B - N) ht he0 he1)
+  change (q1 M t).coeff N = 0 at hz
+  rw [q11, if_pos (by dsimp [N,t]; omega),
     if_pos (by exact ⟨p - 1 - p / 4, by dsimp [N,t,M]; omega⟩)] at hz
   have he : (N - (t + M)) / 2 = p - 1 - p / 4 := by dsimp [N,t,M]; omega
   rwa [he] at hz
@@ -283,8 +283,8 @@ private theorem coeff_gate_two (p : ℕ) [Fact p.Prime] (hp : 5 < p)
 /-- The two quarter coefficients vanish in the four inert congruence classes. -/
 theorem quarter_coefficients_zero (p : ℕ) [Fact p.Prime] (hp : 5 < p)
     (h : p % 20 = 11 ∨ p % 20 = 13 ∨ p % 20 = 17 ∨ p % 20 = 19) :
-    (jacobiQuadratic (R := ZMod p) ^ ((p - 1) / 2)).coeff (p / 4) = 0 ∧
-      (jacobiQuadratic (R := ZMod p) ^ ((p - 1) / 2)).coeff (p - 1 - p / 4) = 0 :=
+    (q0 (R := ZMod p) ^ ((p - 1) / 2)).coeff (p / 4) = 0 ∧
+      (q0 (R := ZMod p) ^ ((p - 1) / 2)).coeff (p - 1 - p / 4) = 0 :=
   ⟨coeff_gate_one p hp h, coeff_gate_two p hp h⟩
 
 end TruncatedJacobi
@@ -297,17 +297,17 @@ namespace TruncatedJacobi
 
 open Finset Polynomial Matrix
 
-def primeFull (p : ℕ) : Matrix (ZMod p) (ZMod p) ℤ := fun i j =>
+def q8 (p : ℕ) : Matrix (ZMod p) (ZMod p) ℤ := fun i j =>
   jacobiSym (((i.val : ℤ) ^ 2 + 5 * (i.val : ℤ) * (j.val : ℤ) + 5 * (j.val : ℤ) ^ 2)) p
 
 private theorem q_degree {R : Type*} [CommRing R] :
-    (jacobiQuadratic (R := R)).natDegree ≤ 2 := by
-  unfold jacobiQuadratic
+    (q0 (R := R)).natDegree ≤ 2 := by
+  unfold q0
   compute_degree
 
 private theorem homogenize_quad_power {R : Type*} [CommRing R] (M : ℕ) :
-    ((jacobiQuadratic (R := R)) ^ M).homogenize (2 * M) =
-      (jacobiQuadratic.homogenize 2) ^ M := by
+    ((q0 (R := R)) ^ M).homogenize (2 * M) =
+      (q0.homogenize 2) ^ M := by
   induction M with
   | zero => simp
   | succ M ih =>
@@ -316,16 +316,16 @@ private theorem homogenize_quad_power {R : Type*} [CommRing R] (M : ℕ) :
 
 private theorem quadratic_power_expansion {R : Type*} [CommRing R] (M : ℕ) (x y : R) :
     (x ^ 2 + 5 * x * y + 5 * y ^ 2) ^ M =
-      ∑ u ∈ (jacobiQuadratic ^ M : R[X]).support,
-        (jacobiQuadratic ^ M : R[X]).coeff u * x ^ u * y ^ (2 * M - u) := by
-  let P := (jacobiQuadratic (R := R)) ^ M
+      ∑ u ∈ (q0 ^ M : R[X]).support,
+        (q0 ^ M : R[X]).coeff u * x ^ u * y ^ (2 * M - u) := by
+  let P := (q0 (R := R)) ^ M
   have hdeg : P.natDegree ≤ 2 * M := by
     dsimp [P]
     simpa [mul_comm] using natDegree_pow_le_of_le M (q_degree (R := R))
-  have hpoly : (jacobiQuadratic (R := R)).homogenize 2 =
+  have hpoly : (q0 (R := R)).homogenize 2 =
       (MvPolynomial.X 0)^2 + MvPolynomial.C 5 * MvPolynomial.X 0 * MvPolynomial.X 1 +
         MvPolynomial.C 5 * (MvPolynomial.X 1)^2 := by
-    unfold jacobiQuadratic
+    unfold q0
     simp only [homogenize_add, homogenize_C_mul, homogenize_X_pow (le_refl 2),
       homogenize_X (by decide : 2 ≠ 0), homogenize_C]
     norm_num
@@ -361,25 +361,25 @@ private theorem field_sum_pow (p e : ℕ) [Fact p.Prime] (he : e ≠ 0) :
     _ = _ := by rw [FiniteField.sum_pow_units, ZMod.card]
 
 private theorem primeFull_entry (p : ℕ) [Fact p.Prime] (i j : ZMod p) :
-    (primeFull p i j : ZMod p) = (i ^ 2 + 5 * i * j + 5 * j ^ 2) ^ (p / 2) := by
-  rw [primeFull, ← jacobiSym.legendreSym.to_jacobiSym, legendreSym.eq_pow]
+    (q8 p i j : ZMod p) = (i ^ 2 + 5 * i * j + 5 * j ^ 2) ^ (p / 2) := by
+  rw [q8, ← jacobiSym.legendreSym.to_jacobiSym, legendreSym.eq_pow]
   push_cast
   simp
 
 private theorem pow_mem_kernel (p s : ℕ) [Fact p.Prime]
     (hodd : p % 2 = 1) (hs : 0 < s) (hs' : s < p - 1)
-    (hcoeff : ((jacobiQuadratic (R := ZMod p)) ^ ((p - 1)/2)).coeff s = 0) :
-    (primeFull p).map (Int.castRingHom (ZMod p)) *ᵥ (fun x => x ^ s) = 0 := by
+    (hcoeff : ((q0 (R := ZMod p)) ^ ((p - 1)/2)).coeff s = 0) :
+    (q8 p).map (Int.castRingHom (ZMod p)) *ᵥ (fun x => x ^ s) = 0 := by
   classical
   let M := (p - 1) / 2
-  let P := (jacobiQuadratic (R := ZMod p)) ^ M
+  let P := (q0 (R := ZMod p)) ^ M
   have hpM : p / 2 = M := by dsimp [M]; omega
   have hm : 2 * M = p - 1 := by dsimp [M]; omega
   have hdeg : P.natDegree ≤ 2 * M := by
     dsimp [P]
     simpa [mul_comm] using natDegree_pow_le_of_le M (q_degree (R := ZMod p))
   ext x
-  change (∑ y : ZMod p, (primeFull p x y : ZMod p) * y ^ s) = 0
+  change (∑ y : ZMod p, (q8 p x y : ZMod p) * y ^ s) = 0
   simp only [primeFull_entry, hpM]
   simp_rw [quadratic_power_expansion, Finset.sum_mul]
   rw [Finset.sum_comm]
@@ -428,14 +428,14 @@ private theorem powDiff_ne_zero (p s t : ℕ) [Fact p.Prime] (hst : s < t) (htp 
     exact max_le (le_trans (natDegree_X_pow_le s) hst.le) (natDegree_X_pow_le t)
   omega
 
-def quarterVector (p : ℕ) (x : ZMod p) : ZMod p := x ^ (p / 4) - x ^ (p - 1 - p / 4)
+def q7 (p : ℕ) (x : ZMod p) : ZMod p := x ^ (p / 4) - x ^ (p - 1 - p / 4)
 
-theorem quarterVector_kernel (p : ℕ) [Fact p.Prime] (hp : 5 < p)
+theorem q17 (p : ℕ) [Fact p.Prime] (hp : 5 < p)
     (hc : p % 20 = 11 ∨ p % 20 = 13 ∨ p % 20 = 17 ∨ p % 20 = 19) :
-    quarterVector p ≠ 0 ∧ quarterVector p 0 = 0 ∧ quarterVector p 1 = 0 ∧
-      quarterVector p (-1) = 0 ∧
-      (primeFull p).map (Int.castRingHom (ZMod p)) *ᵥ quarterVector p = 0 := by
-  unfold quarterVector
+    q7 p ≠ 0 ∧ q7 p 0 = 0 ∧ q7 p 1 = 0 ∧
+      q7 p (-1) = 0 ∧
+      (q8 p).map (Int.castRingHom (ZMod p)) *ᵥ q7 p = 0 := by
+  unfold q7
   let s := p / 4
   let t := p - 1 - s
   have hspos : 0 < s := by dsimp [s]; omega
@@ -458,8 +458,8 @@ theorem quarterVector_kernel (p : ℕ) [Fact p.Prime] (hp : 5 < p)
 theorem prime_modular_kernel (p : ℕ) [Fact p.Prime] (hp : 5 < p)
     (hc : p % 20 = 11 ∨ p % 20 = 13 ∨ p % 20 = 17 ∨ p % 20 = 19) :
     ∃ v : ZMod p → ZMod p, v ≠ 0 ∧ v 0 = 0 ∧ v 1 = 0 ∧ v (-1) = 0 ∧
-      (primeFull p).map (Int.castRingHom (ZMod p)) *ᵥ v = 0 :=
-  ⟨quarterVector p, quarterVector_kernel p hp hc⟩
+      (q8 p).map (Int.castRingHom (ZMod p)) *ᵥ v = 0 :=
+  ⟨q7 p, q17 p hp hc⟩
 
 end TruncatedJacobi
 
@@ -471,12 +471,12 @@ namespace TruncatedJacobi
 
 open Finset Matrix
 
-private def signedLift {p : ℕ} (c z : ZMod p) : ℤ :=
+private def q9 {p : ℕ} (c z : ZMod p) : ℤ :=
   if z = c then 1 else if z = -c then -1 else 0
 
 private theorem quartic_lift (p : ℕ) [Fact p.Prime] (c z : ZMod p)
     (hz : z = 0 ∨ z ^ 4 = 1) (hc : c ^ 2 = -1) (h2 : (2 : ZMod p) ≠ 0) :
-    (2*c) * (signedLift c z : ZMod p) = z - z ^ 3 := by
+    (2*c) * (q9 c z : ZMod p) = z - z ^ 3 := by
   have hc0 : c ≠ 0 := by
     intro h
     rw [h] at hc
@@ -498,7 +498,7 @@ private theorem quartic_lift (p : ℕ) [Fact p.Prime] (c z : ZMod p)
   have hc3 : c ^ 3 = -c := by
     rw [show 3 = 2 + 1 by decide, pow_add, hc, pow_one, neg_one_mul]
   rcases hz with rfl | hz
-  · simp [signedLift, hc0, hc0.symm]
+  · simp [q9, hc0, hc0.symm]
   have hprod : ((z-1)*(z+1))*((z-c)*(z+c)) = 0 := by
     calc
       _ = z ^ 4 - 1 - (z^2-1)*(c^2+1) := by ring
@@ -507,23 +507,23 @@ private theorem quartic_lift (p : ℕ) [Fact p.Prime] (c z : ZMod p)
   · rcases mul_eq_zero.mp hz01 with hz1 | hzn1
     · have h : z = 1 := sub_eq_zero.mp hz1
       subst z
-      simp [signedLift, hc1.symm, show (1 : ZMod p) ≠ -c by
+      simp [q9, hc1.symm, show (1 : ZMod p) ≠ -c by
         intro h; exact hcn1 (by linear_combination h)]
     · have h : z = -1 := by linear_combination hzn1
       subst z
-      simp [signedLift, hcn1.symm, show (-1 : ZMod p) ≠ -c by
+      simp [q9, hcn1.symm, show (-1 : ZMod p) ≠ -c by
         intro h; exact hc1 (by linear_combination h)] <;> norm_num
   · rcases mul_eq_zero.mp hzoc with hzc | hznc
     · have h : z = c := sub_eq_zero.mp hzc
       subst z
-      simp [signedLift, hc3] <;> ring
+      simp [q9, hc3] <;> ring
     · have h : z = -c := by linear_combination hznc
       subst z
       have hnegcube : (-c)^3 = c := by
         calc
           (-c)^3 = -(c^3) := by ring
           _ = c := by rw [hc3, neg_neg]
-      simp only [signedLift, if_neg hnc, if_true, Int.cast_neg, Int.cast_one, hnegcube]
+      simp only [q9, if_neg hnc, if_true, Int.cast_neg, Int.cast_one, hnegcube]
       ring
 
 private theorem cast_zero_small (p : ℕ) (a : ℤ) (hz : (a : ZMod p) = 0)
@@ -536,7 +536,7 @@ private theorem jacobi_abs_le_one (x : ℤ) (p : ℕ) :
 theorem prime_integral_kernel (p : ℕ) [Fact p.Prime] (hp : 5 < p)
     (hc : p % 20 = 13 ∨ p % 20 = 17) :
     ∃ v : ZMod p → ℤ, v ≠ 0 ∧ v 0 = 0 ∧ v 1 = 0 ∧ v (-1) = 0 ∧
-      primeFull p *ᵥ v = 0 := by
+      q8 p *ᵥ v = 0 := by
   classical
   let s := p / 4
   have hs : 0 < s := by dsimp [s]; omega
@@ -556,11 +556,11 @@ theorem prime_integral_kernel (p : ℕ) [Fact p.Prime] (hp : 5 < p)
     intro he
     rw [he] at hc2
     simpa using hc2
-  let v : ZMod p → ℤ := fun x => signedLift c (x^s)
-  have hcast (x : ZMod p) : (2*c) * (v x : ZMod p) = quarterVector p x := by
+  let v : ZMod p → ℤ := fun x => q9 c (x^s)
+  have hcast (x : ZMod p) : (2*c) * (v x : ZMod p) = q7 p x := by
     have hpow : x^(p-1-p/4) = (x^s)^3 := by
       rw [← h3, Nat.mul_comm 3 s, pow_mul]
-    change (2*c) * (signedLift c (x^s) : ZMod p) = x^s - x^(p-1-p/4)
+    change (2*c) * (q9 c (x^s) : ZMod p) = x^s - x^(p-1-p/4)
     rw [hpow]
     apply quartic_lift p c (x^s) _ hc2 h2
     by_cases hx : x = 0
@@ -570,11 +570,11 @@ theorem prime_integral_kernel (p : ℕ) [Fact p.Prime] (hp : 5 < p)
       rw [← pow_mul, Nat.mul_comm, h4]
       exact ZMod.pow_card_sub_one_eq_one hx
   have habs (x : ZMod p) : |v x| ≤ 1 := by
-    dsimp [v, signedLift]
+    dsimp [v, q9]
     split_ifs <;> norm_num
   have hinert : p % 20 = 11 ∨ p % 20 = 13 ∨ p % 20 = 17 ∨ p % 20 = 19 := by omega
-  obtain ⟨hnz,hw0,hw1,hwn1,hkw⟩ := quarterVector_kernel p hp hinert
-  have hvzero (x : ZMod p) (hx : quarterVector p x = 0) : v x = 0 := by
+  obtain ⟨hnz,hw0,hw1,hwn1,hkw⟩ := q17 p hp hinert
+  have hvzero (x : ZMod p) (hx : q7 p x = 0) : v x = 0 := by
     have hz := (hcast x).trans hx
     refine cast_zero_small p _ ((mul_eq_zero.mp hz).resolve_left hscale) ?_
     exact lt_of_le_of_lt (habs x) (by exact_mod_cast (show 1 < p by omega))
@@ -586,8 +586,8 @@ theorem prime_integral_kernel (p : ℕ) [Fact p.Prime] (hp : 5 < p)
     rw [← hcast, he]
     simp
   · ext i
-    change (∑ j : ZMod p, primeFull p i j * v j) = 0
-    let a := ∑ j : ZMod p, primeFull p i j * v j
+    change (∑ j : ZMod p, q8 p i j * v j) = 0
+    let a := ∑ j : ZMod p, q8 p i j * v j
     have hz : (a : ZMod p) = 0 := by
       apply (mul_eq_zero.mp ?_).resolve_left hscale
       dsimp [a]
@@ -596,13 +596,13 @@ theorem prime_integral_kernel (p : ℕ) [Fact p.Prime] (hp : 5 < p)
       simp_rw [mul_left_comm (2*c), hcast]
       exact congrFun hkw i
     have hb : |a| < (p : ℤ) := by
-      have he : (∑ j ∈ univ.erase (0 : ZMod p), primeFull p i j * v j) = a := by
+      have he : (∑ j ∈ univ.erase (0 : ZMod p), q8 p i j * v j) = a := by
         dsimp [a]
         simpa [hv0] using (Finset.sum_erase_add (univ : Finset (ZMod p))
-          (fun j : ZMod p => primeFull p i j * v j) (Finset.mem_univ (0 : ZMod p)))
+          (fun j : ZMod p => q8 p i j * v j) (Finset.mem_univ (0 : ZMod p)))
       calc
-        |a| = |∑ j ∈ univ.erase (0 : ZMod p), primeFull p i j * v j| := congrArg abs he.symm
-        _ ≤ ∑ j ∈ univ.erase (0 : ZMod p), |primeFull p i j * v j| :=
+        |a| = |∑ j ∈ univ.erase (0 : ZMod p), q8 p i j * v j| := congrArg abs he.symm
+        _ ≤ ∑ j ∈ univ.erase (0 : ZMod p), |q8 p i j * v j| :=
           Finset.abs_sum_le_sum_abs _ _
         _ ≤ ∑ j ∈ univ.erase (0 : ZMod p), (1 : ℤ) := by
           apply Finset.sum_le_sum
@@ -624,7 +624,7 @@ section
 
 namespace TruncatedJacobi
 
-def InertProgression (p : ℕ) : Prop :=
+def q2 (p : ℕ) : Prop :=
   p % 20 = 11 ∨ p % 20 = 13 ∨ p % 20 = 17 ∨ p % 20 = 19
 
 private theorem jacobi_five_value (r : ℕ) (hr : r < 5) :
@@ -645,10 +645,10 @@ private theorem jacobi_neg_five_formula (m : ℕ) (hodd : Odd m) :
     jacobiSym.at_neg_one hodd, ZMod.χ₄_nat_eq_if_mod_four, if_neg (by omega), hrec, hmod5]
 
 theorem jacobi_neg_five_iff (m : ℕ) (hodd : Odd m) :
-    jacobiSym (-5) m = -1 ↔ InertProgression m := by
+    jacobiSym (-5) m = -1 ↔ q2 m := by
   rw [jacobi_neg_five_formula m hodd, jacobi_five_value _ (Nat.mod_lt _ (by decide))]
   have hodd2 := Nat.odd_iff.mp hodd
-  unfold InertProgression
+  unfold q2
   have h5lt : m % 5 < 5 := Nat.mod_lt _ (by decide)
   have htable : m % 5 = 0 ∨ m % 5 = 1 ∨ m % 5 = 2 ∨ m % 5 = 3 ∨ m % 5 = 4 := by omega
   by_cases h4 : m % 4 = 1
@@ -663,19 +663,19 @@ theorem odd_prime_divisor {p m : ℕ} (hpp : p.Prime) (hpm : p ∣ m)
   · exact False.elim ((Nat.not_even_iff_odd.2 hmodd) (even_iff_two_dvd.2 hpm))
   · exact hpodd
 
-theorem inert_prime_divisor {m : ℕ} (hyp : InertProgression m) :
-    ∃ p : ℕ, p.Prime ∧ p ∣ m ∧ 5 < p ∧ InertProgression p := by
+theorem inert_prime_divisor {m : ℕ} (hyp : q2 m) :
+    ∃ p : ℕ, p.Prime ∧ p ∣ m ∧ 5 < p ∧ q2 p := by
   have hmodd : Odd m := by
     rw [Nat.odd_iff]
-    unfold InertProgression at hyp
+    unfold q2 at hyp
     omega
   obtain ⟨p,hpp,hpm,hJ⟩ :=
     jacobiSym.eq_neg_one_at_prime_divisor_of_eq_neg_one ((jacobi_neg_five_iff m hmodd).2 hyp)
   have hpProg := (jacobi_neg_five_iff p (odd_prime_divisor hpp hpm hmodd)).1 hJ
-  have hlarge : 5 < p := by unfold InertProgression at hpProg; omega
+  have hlarge : 5 < p := by unfold q2 at hpProg; omega
   exact ⟨p,hpp,hpm,hlarge,hpProg⟩
 
-theorem prime_mod4_one_of_sum_squares {p m : ℕ} [Fact p.Prime]
+theorem q18 {p m : ℕ} [Fact p.Prime]
     (hpodd : Odd p) (hpm : p ∣ m) (hsq : ∃ x y : ℕ, m = x^2 + y^2)
     (hnsq : ¬p*p ∣ m) : p % 4 = 1 := by
   by_contra h4
@@ -705,14 +705,14 @@ open Finset Matrix
 
 namespace TruncatedJacobi
 
-def numerator (i j : ℕ) : ℤ :=
+def q3 (i j : ℕ) : ℤ :=
   (i : ℤ)^2 + 5*(i : ℤ)*(j : ℤ) + 5*(j : ℤ)^2
 
 def full (m : ℕ) : Matrix (ZMod m) (ZMod m) ℤ :=
-  fun i j => jacobiSym (numerator i.val j.val) m
+  fun i j => jacobiSym (q3 i.val j.val) m
 
-def truncated (m : ℕ) : Matrix (Fin (m-3)) (Fin (m-3)) ℤ :=
-  fun i j => jacobiSym (numerator (i.val+2) (j.val+2)) m
+def q4 (m : ℕ) : Matrix (Fin (m-3)) (Fin (m-3)) ℤ :=
+  fun i j => jacobiSym (q3 (i.val+2) (j.val+2)) m
 
 private theorem shift_val {m : ℕ} (hm : 3 ≤ m) (i : Fin (m-3)) :
     (((i.val+2 : ℕ) : ZMod m)).val = i.val+2 := by
@@ -759,11 +759,11 @@ private theorem exists_shift_eq {m : ℕ} [NeZero m] (hm : 3 ≤ m) (j : ZMod m)
 
 /-- A full kernel vector vanishing at the three removed coordinates
 certifies singularity of the truncated matrix over an integral domain. -/
-theorem det_map_truncated_eq_zero_of_full_kernel {m : ℕ} [NeZero m] (hm : 3 ≤ m)
+theorem q6 {m : ℕ} [NeZero m] (hm : 3 ≤ m)
     {R : Type*} [CommRing R] [IsDomain R] (v : ZMod m → R) (hv : v ≠ 0)
     (hzero : v 0 = 0) (hone : v 1 = 0) (hneg : v (-1) = 0)
     (hker : (full m).map (Int.castRingHom R) *ᵥ v = 0) :
-    ((truncated m).map (Int.castRingHom R)).det = 0 := by
+    ((q4 m).map (Int.castRingHom R)).det = 0 := by
   classical
   let e := shift hm
   let u (i : Fin (m-3)) := v (e i)
@@ -785,16 +785,16 @@ theorem det_map_truncated_eq_zero_of_full_kernel {m : ℕ} [NeZero m] (hm : 3 �
     · obtain ⟨i,_,rfl⟩ := mem_map.mp hj
       exact congrFun h i
     · exact hz j hj
-  have hMat (i j : Fin (m-3)) : truncated m i j = full m (e i) (e j) := by
-    change jacobiSym (numerator (i.val+2) (j.val+2)) m =
-      jacobiSym (numerator (((i.val+2 : ℕ) : ZMod m).val)
+  have hMat (i j : Fin (m-3)) : q4 m i j = full m (e i) (e j) := by
+    change jacobiSym (q3 (i.val+2) (j.val+2)) m =
+      jacobiSym (q3 (((i.val+2 : ℕ) : ZMod m).val)
         (((j.val+2 : ℕ) : ZMod m).val)) m
     rw [shift_val hm i,shift_val hm j]
-  have hk : (truncated m).map (Int.castRingHom R) *ᵥ u = 0 := by
+  have hk : (q4 m).map (Int.castRingHom R) *ᵥ u = 0 := by
     funext i
     let f (j : ZMod m) := (full m (e i) j : R) * v j
     have hr : (∑ j, f j) = 0 := congrFun hker (e i)
-    change (∑ j : Fin (m-3), (truncated m i j : R) * u j) = 0
+    change (∑ j : Fin (m-3), (q4 m i j : R) * u j) = 0
     simp_rw [hMat]
     change (∑ j : Fin (m-3), f (e j)) = 0
     rw [← Finset.sum_map, Finset.sum_subset (Finset.subset_univ _) (fun j _ hj => by
@@ -804,10 +804,10 @@ theorem det_map_truncated_eq_zero_of_full_kernel {m : ℕ} [NeZero m] (hm : 3 �
   by_contra hd
   exact hu (Matrix.eq_zero_of_mulVec_eq_zero hd hk)
 
-private theorem cast_numerator (p i j : ℕ) :
-    (numerator i j : ZMod p) =
+private theorem q15 (p i j : ℕ) :
+    (q3 i j : ZMod p) =
       (i : ZMod p)^2 + 5*(i : ZMod p)*(j : ZMod p) + 5*(j : ZMod p)^2 := by
-  simp [numerator]
+  simp [q3]
 
 /-- The full Jacobi matrix factors entrywise in the CRT indices. -/
 theorem full_crt {p b : ℕ} [NeZero p] [NeZero b] [NeZero (p*b)]
@@ -827,24 +827,24 @@ theorem full_crt {p b : ℕ} [NeZero p] [NeZero b] [NeZero (p*b)]
       (e a).2 = eb a := rfl
       _ = eb (a.val : ZMod (p*b)) := congrArg eb (ZMod.natCast_zmod_val a).symm
       _ = _ := map_natCast eb a.val
-  have hp' : jacobiSym (numerator i.val j.val) p =
-      jacobiSym (numerator (e i).1.val (e j).1.val) p := by
+  have hp' : jacobiSym (q3 i.val j.val) p =
+      jacobiSym (q3 (e i).1.val (e j).1.val) p := by
     apply jacobiSym.mod_left'
     apply (ZMod.intCast_eq_intCast_iff' _ _ p).mp
-    rw [cast_numerator,cast_numerator,ZMod.natCast_zmod_val,ZMod.natCast_zmod_val,hp,hp]
-  have hb' : jacobiSym (numerator i.val j.val) b =
-      jacobiSym (numerator (e i).2.val (e j).2.val) b := by
+    rw [q15,q15,ZMod.natCast_zmod_val,ZMod.natCast_zmod_val,hp,hp]
+  have hb' : jacobiSym (q3 i.val j.val) b =
+      jacobiSym (q3 (e i).2.val (e j).2.val) b := by
     apply jacobiSym.mod_left'
     apply (ZMod.intCast_eq_intCast_iff' _ _ b).mp
-    rw [cast_numerator,cast_numerator,ZMod.natCast_zmod_val,ZMod.natCast_zmod_val,hb,hb]
-  change jacobiSym (numerator i.val j.val) (p*b) =
-    jacobiSym (numerator (e i).1.val (e j).1.val) p *
-      jacobiSym (numerator (e i).2.val (e j).2.val) b
+    rw [q15,q15,ZMod.natCast_zmod_val,ZMod.natCast_zmod_val,hb,hb]
+  change jacobiSym (q3 i.val j.val) (p*b) =
+    jacobiSym (q3 (e i).1.val (e j).1.val) p *
+      jacobiSym (q3 (e i).2.val (e j).2.val) b
   rw [jacobiSym.mul_right,hp',hb']
 
 /-- Extend a nonzero full kernel vector on the first CRT factor by zero
 off the second-coordinate zero fiber. The three removed entries vanish. -/
-theorem exists_full_mul_kernel_of_left {p b : ℕ} [NeZero p] [NeZero b] [NeZero (p*b)]
+theorem q16 {p b : ℕ} [NeZero p] [NeZero b] [NeZero (p*b)]
     (hc : p.Coprime b) (hb : 1 < b) {R : Type*} [CommRing R]
     (v : ZMod p → R) (hv : v ≠ 0) (hv0 : v 0 = 0)
     (hker : (full p).map (Int.castRingHom R) *ᵥ v = 0) :
@@ -900,9 +900,9 @@ open Finset Matrix
 
 /-- The periodically repeated rows force singularity when a square divides
 the denominator. The period can be taken to be p times the remaining factor. -/
-theorem det_truncated_eq_zero_of_square_factor (p c : ℕ)
+theorem q12 (p c : ℕ)
     (hp : 2 ≤ p) (hc : 0 < c) (hm : 7 ≤ p*p*c) :
-    (truncated (p*p*c)).det = 0 := by
+    (q4 (p*p*c)).det = 0 := by
   let d := p*c
   let m := p*p*c
   have hd0 : 0 < d := Nat.mul_pos (by omega) hc
@@ -920,22 +920,22 @@ theorem det_truncated_eq_zero_of_square_factor (p c : ℕ)
   apply Matrix.det_zero_of_row_eq hij
   funext k
   let x := k.val+2
-  change jacobiSym (numerator 2 x) m = jacobiSym (numerator (d+2) x) m
-  have hdiff : numerator (d+2) x - numerator 2 x =
+  change jacobiSym (q3 2 x) m = jacobiSym (q3 (d+2) x) m
+  have hdiff : q3 (d+2) x - q3 2 x =
       (d : ℤ) * ((d : ℤ) + 4 + 5 * (x : ℤ)) := by
-    unfold numerator
+    unfold q3
     push_cast
     ring
   have hval (q : ℕ) (hq : q ∣ d) :
-      jacobiSym (numerator 2 x) q = jacobiSym (numerator (d+2) x) q := by
+      jacobiSym (q3 2 x) q = jacobiSym (q3 (d+2) x) q := by
     apply jacobiSym.mod_left'
     apply Int.modEq_iff_dvd.mpr
     rw [hdiff]
     exact (Int.natCast_dvd_natCast.mpr hq).trans (dvd_mul_right _ _)
   have hpdiv : p ∣ d := dvd_mul_right p c
   have hcdiv : c ∣ d := dvd_mul_left c p
-  change jacobiSym (numerator 2 x) (p*p*c) =
-    jacobiSym (numerator (d+2) x) (p*p*c)
+  change jacobiSym (q3 2 x) (p*p*c) =
+    jacobiSym (q3 (d+2) x) (p*p*c)
   have hpp : p*p ≠ 0 := Nat.mul_ne_zero (by omega) (by omega)
   have hp0 : p ≠ 0 := by omega
   rw [jacobiSym.mul_right' _ hpp hc.ne',jacobiSym.mul_right' _ hpp hc.ne',
@@ -943,53 +943,53 @@ theorem det_truncated_eq_zero_of_square_factor (p c : ℕ)
 
 /-- A kernel at a coprime factor produces a zero determinant after truncation
 even when the remaining factor is one. -/
-theorem det_map_truncated_eq_zero_of_coprime_factor {p b : ℕ} [NeZero p]
+theorem q5 {p b : ℕ} [NeZero p]
     (hp : 3 ≤ p) (hb : 0 < b) (hc : p.Coprime b)
     {R : Type*} [CommRing R] [IsDomain R] (v : ZMod p → R) (hv : v ≠ 0)
     (hv0 : v 0 = 0) (hv1 : v 1 = 0) (hvn : v (-1) = 0)
     (hker : (full p).map (Int.castRingHom R) *ᵥ v = 0) :
-    ((truncated (p*b)).map (Int.castRingHom R)).det = 0 := by
+    ((q4 (p*b)).map (Int.castRingHom R)).det = 0 := by
   letI : NeZero b := ⟨hb.ne'⟩
   letI : NeZero (p*b) := ⟨Nat.mul_ne_zero (NeZero.ne p) (NeZero.ne b)⟩
   by_cases h1 : b = 1
   · subst b
     rw [Nat.mul_one]
-    exact det_map_truncated_eq_zero_of_full_kernel hp v hv hv0 hv1 hvn hker
+    exact q6 hp v hv hv0 hv1 hvn hker
   · obtain ⟨w,hw,w0,w1,wn,wker⟩ :=
-      exists_full_mul_kernel_of_left hc (by omega) v hv hv0 hker
+      q16 hc (by omega) v hv hv0 hker
     have hm : 3 ≤ p*b := by
       have h := Nat.mul_le_mul_left p (show 1 ≤ b by omega)
       omega
-    exact det_map_truncated_eq_zero_of_full_kernel hm w hw w0 w1 wn wker
+    exact q6 hm w hw w0 w1 wn wker
 
-theorem det_truncated_eq_zero_of_coprime_factor {p b : ℕ} [NeZero p]
+theorem q10 {p b : ℕ} [NeZero p]
     (hp : 3 ≤ p) (hb : 0 < b) (hc : p.Coprime b) (v : ZMod p → ℤ) (hv : v ≠ 0)
     (hv0 : v 0 = 0) (hv1 : v 1 = 0) (hvn : v (-1) = 0)
     (hker : full p *ᵥ v = 0) :
-    (truncated (p*b)).det = 0 := by
+    (q4 (p*b)).det = 0 := by
   have hpmap : (full p).map (Int.castRingHom ℤ) = full p := by
     ext i j
     simp
-  have htmap : (truncated (p*b)).map (Int.castRingHom ℤ) = truncated (p*b) := by
+  have htmap : (q4 (p*b)).map (Int.castRingHom ℤ) = q4 (p*b) := by
     ext i j
     simp
   have hk : (full p).map (Int.castRingHom ℤ) *ᵥ v = 0 := by
     rw [hpmap]
     exact hker
-  have h := det_map_truncated_eq_zero_of_coprime_factor hp hb hc v hv hv0 hv1 hvn hk
+  have h := q5 hp hb hc v hv hv0 hv1 hvn hk
   rw [htmap] at h
   exact h
 
-theorem gcd_truncated_ne_one_of_coprime_factor {p b : ℕ} [Fact p.Prime]
+theorem q13 {p b : ℕ} [Fact p.Prime]
     (hp : 3 ≤ p) (hb : 0 < b) (hc : p.Coprime b) (v : ZMod p → ZMod p) (hv : v ≠ 0)
     (hv0 : v 0 = 0) (hv1 : v 1 = 0) (hvn : v (-1) = 0)
     (hker : (full p).map (Int.castRingHom (ZMod p)) *ᵥ v = 0) :
-    Int.gcd (truncated (p*b)).det (p*b : ℕ) ≠ 1 := by
-  have hz := det_map_truncated_eq_zero_of_coprime_factor hp hb hc v hv hv0 hv1 hvn hker
-  change ((Int.castRingHom (ZMod p)).mapMatrix (truncated (p*b))).det = 0 at hz
+    Int.gcd (q4 (p*b)).det (p*b : ℕ) ≠ 1 := by
+  have hz := q5 hp hb hc v hv hv0 hv1 hvn hker
+  change ((Int.castRingHom (ZMod p)).mapMatrix (q4 (p*b))).det = 0 at hz
   rw [← RingHom.map_det] at hz
-  have hpD := (ZMod.intCast_zmod_eq_zero_iff_dvd (truncated (p*b)).det p).mp hz
-  have hg : p ∣ Int.gcd (truncated (p*b)).det (p*b : ℕ) := by
+  have hpD := (ZMod.intCast_zmod_eq_zero_iff_dvd (q4 (p*b)).det p).mp hz
+  have hg : p ∣ Int.gcd (q4 (p*b)).det (p*b : ℕ) := by
     apply Nat.dvd_gcd (Int.natCast_dvd.mp hpD)
     change p ∣ ((p*b : ℕ) : ℤ).natAbs
     rw [Int.natAbs_natCast]
@@ -1000,18 +1000,18 @@ theorem gcd_truncated_ne_one_of_coprime_factor {p b : ℕ} [Fact p.Prime]
 
 /-- Exact reindexing to the catalogue's integer-entry expression. -/
 theorem det_truncated_odd (n : ℕ) :
-    (truncated (2*n+1)).det =
+    (q4 (2*n+1)).det =
       (Matrix.of fun i j : Fin (2*n-2) =>
         jacobiSym (((i : ℤ)+2)^2 + 5*((i : ℤ)+2)*((j : ℤ)+2) + 5*((j : ℤ)+2)^2)
           (2*n+1)).det := by
   let h : 2*n-2 = (2*n+1)-3 := by omega
   let e := finCongr h
-  have he : (truncated (2*n+1)).submatrix e e =
+  have he : (q4 (2*n+1)).submatrix e e =
       Matrix.of (fun i j : Fin (2*n-2) =>
         jacobiSym (((i : ℤ)+2)^2 + 5*((i : ℤ)+2)*((j : ℤ)+2) + 5*((j : ℤ)+2)^2)
           (2*n+1)) := by
     ext i j
-    simp [truncated,numerator,e]
+    simp [q4,q3,e]
   rw [← he, Matrix.det_submatrix_equiv_self]
 
 end TruncatedJacobi
@@ -1024,16 +1024,16 @@ namespace TruncatedJacobi
 
 open Matrix
 
-private theorem primeFull_eq_full (p : ℕ) : primeFull p = full p := rfl
+private theorem primeFull_eq_full (p : ℕ) : q8 p = full p := rfl
 
-private theorem det_zero_of_repeated_prime {m : ℕ} (hm : 7 ≤ m)
-    (h : ∃ p : ℕ, p.Prime ∧ p*p ∣ m) : (truncated m).det = 0 := by
+private theorem q14 {m : ℕ} (hm : 7 ≤ m)
+    (h : ∃ p : ℕ, p.Prime ∧ p*p ∣ m) : (q4 m).det = 0 := by
   obtain ⟨p,hp,b,rfl⟩ := h
   have hb : 0 < b := by
     by_contra! h
     have he : b = 0 := by omega
     simp [he] at hm
-  exact det_truncated_eq_zero_of_square_factor p b hp.two_le hb hm
+  exact q12 p b hp.two_le hb hm
 
 private theorem cofactor_properties {p b m : ℕ} (hpp : p.Prime) (hm : 0 < m)
     (hmb : m = p*b) (hnsq : ¬∃ q : ℕ, q.Prime ∧ q*q ∣ m) :
@@ -1052,32 +1052,32 @@ private theorem cofactor_properties {p b m : ℕ} (hpp : p.Prime) (hm : 0 < m)
 
 theorem determinant_eq_zero_in_sum_of_squares_case (m : ℕ)
     (hh : m % 20 = 13 ∨ m % 20 = 17) (hs : ∃ x y : ℕ, m = x^2+y^2) :
-    (truncated m).det = 0 := by
+    (q4 m).det = 0 := by
   have hm : 7 ≤ m := by omega
   by_cases hsq : ∃ p : ℕ, p.Prime ∧ p*p ∣ m
-  · exact det_zero_of_repeated_prime hm hsq
-  · have hmProg : InertProgression m := by unfold InertProgression; omega
+  · exact q14 hm hsq
+  · have hmProg : q2 m := by unfold q2; omega
     have hmOdd : Odd m := Nat.odd_iff.2 (by omega)
     obtain ⟨p,hpp,hpm,hp,hhp⟩ := inert_prime_divisor hmProg
     letI : Fact p.Prime := ⟨hpp⟩
     have hpodd := odd_prime_divisor hpp hpm hmOdd
-    have hp4 := prime_mod4_one_of_sum_squares hpodd hpm hs (fun h => hsq ⟨p,hpp,h⟩)
-    have hprog : p % 20 = 13 ∨ p % 20 = 17 := by unfold InertProgression at hhp; omega
+    have hp4 := q18 hpodd hpm hs (fun h => hsq ⟨p,hpp,h⟩)
+    have hprog : p % 20 = 13 ∨ p % 20 = 17 := by unfold q2 at hhp; omega
     obtain ⟨v,hv,hv0,hv1,hvn,hker⟩ := prime_integral_kernel p hp hprog
     rw [primeFull_eq_full] at hker
     obtain ⟨b,hb⟩ := hpm
     obtain ⟨hb0,hbc⟩ := cofactor_properties hpp (by omega) hb hsq
     rw [hb]
-    exact det_truncated_eq_zero_of_coprime_factor (by omega) hb0 hbc v hv hv0 hv1 hvn hker
+    exact q10 (by omega) hb0 hbc v hv hv0 hv1 hvn hker
 
 theorem determinant_gcd_ne_one_in_other_case (m : ℕ)
     (hh : m % 20 = 11 ∨ m % 20 = 19) :
-    Int.gcd (truncated m).det (m : ℤ) ≠ 1 := by
+    Int.gcd (q4 m).det (m : ℤ) ≠ 1 := by
   have hm : 7 ≤ m := by omega
   by_cases hsq : ∃ p : ℕ, p.Prime ∧ p*p ∣ m
-  · rw [det_zero_of_repeated_prime hm hsq, Int.gcd_zero_left, Int.natAbs_natCast]
+  · rw [q14 hm hsq, Int.gcd_zero_left, Int.natAbs_natCast]
     omega
-  · have hmProg : InertProgression m := by unfold InertProgression; omega
+  · have hmProg : q2 m := by unfold q2; omega
     obtain ⟨p,hpp,hpm,hp,hprog⟩ := inert_prime_divisor hmProg
     letI : Fact p.Prime := ⟨hpp⟩
     obtain ⟨v,hv,hv0,hv1,hvn,hker⟩ := prime_modular_kernel p hp hprog
@@ -1085,9 +1085,9 @@ theorem determinant_gcd_ne_one_in_other_case (m : ℕ)
     obtain ⟨b,hb⟩ := hpm
     obtain ⟨hb0,hbc⟩ := cofactor_properties hpp (by omega) hb hsq
     rw [hb]
-    exact gcd_truncated_ne_one_of_coprime_factor (by omega) hb0 hbc v hv hv0 hv1 hvn hker
+    exact q13 (by omega) hb0 hbc v hv hv0 hv1 hvn hker
 
-private theorem catalogue_det (n : ℕ) : (truncated (2*n+1)).det = OMA.S_oeis_a372394.a n :=
+private theorem catalogue_det (n : ℕ) : (q4 (2*n+1)).det = OMA.S_oeis_a372394.a n :=
   det_truncated_odd n
 
 end TruncatedJacobi
