@@ -28,4 +28,6 @@ The $k$ marked points, the $j$ recorded points and the outer boundary are disjoi
 
 ### Formal scope
 
-[PerfectJunctionRays.lean](PerfectJunctionRays.lean) proves the local unequal-width selection for the three upright sectors of a sixfold point and the finite counting inequality when supplied with the charge injection and corner budget. The geometric construction of that injection and the boundary budget are proved above.
+Lean verifies the inequality for every certified perfect triangular lattice dissection with at least two tiles. The theorem accepts any collection of distinct marked lattice points and any six incident tiles at each point. It counts the targets of unequal rays, their three corner incidences apiece, and at least eighteen separate corner incidences on the outer boundary. [Lattice theorem](PerfectLatticeIncidenceBound.lean) · [Counting the junctions](JunctionChargeCount.lean) · [Counting the boundary corners](LatticeBoundaryBudget.lean)
+
+The written argument above also applies to arbitrary real-sided perfect dissections. Extending this Lean theorem to that formulation requires transporting the marked points of a given geometric dissection to its certified lattice table.

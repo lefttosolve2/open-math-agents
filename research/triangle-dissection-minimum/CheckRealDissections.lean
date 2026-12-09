@@ -1,3 +1,4 @@
+import PerfectLatticeIncidenceBound
 import PerfectJunctionRays
 import RegularGridDensity
 import RegularGridSixfold
@@ -194,3 +195,19 @@ import TileCountProgressions
 #print axioms TriLower.RegularGrid.sixfold_density_tendsto
 #print axioms TriLower.sixfold_mismatched_rays
 #print axioms TriLower.sixfold_junction_count
+#print axioms TriLower.JunctionRay.charge_embedding
+#print axioms TriLower.JunctionRay.mismatch_trace
+#print axioms TriLower.JunctionRay.three_lattice_mismatches
+#print axioms TriLower.JunctionRay.mismatch_target
+#print axioms TriLower.JunctionRay.charge_count_with_boundary
+#print axioms TriLower.perfect_lattice_sixfold_bound
+#print axioms TriLower.MarkedTable.perfect_incidence_bound
+#print axioms TriLower.JunctionValence.interior_junction_valence
+#print axioms TriLower.JunctionValence.outer_side_corner_valence_of_pos
+#print axioms TriLower.JunctionValence.interior_angle_budget
+#print axioms TriLower.JunctionValence.outer_side_angle_budget
+#print axioms TriLower.LatticeBoundary.corner_rows
+#print axioms TriLower.LatticeBoundary.five_boundary_breaks
+#print axioms TriLower.LatticeBoundary.budget_of_local_valence
+#print axioms TriLower.LatticeBoundary.boundary_incidences
+#print axioms TriLower.LatticeBoundary.boundary_corner_count
