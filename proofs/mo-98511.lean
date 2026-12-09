@@ -2,18 +2,17 @@ import OMAStatements.S_mo_98511
 import Mathlib
 open OMA.S_mo_98511
 private def H (v : V) : ℤ := if v.2.2 < 0 then 0 else -3*(1+v.2.2)
-private theorem witness (s : List V) (m : V) (e : ∀ v ∈ s, ev m v = H v) : linearOn H s := ⟨m,e⟩
 theorem OMA.solution : type_of% @OMA.S_mo_98511.main := by
   constructor
   · refine ⟨H, ?_, ?_⟩
     · intro s hs
       simp [unchanged] at hs
       rcases hs with rfl|rfl|rfl|rfl|rfl
-      · exact witness _ (0,0,0) (by decide)
-      · exact witness _ (0,-3,-3) (by decide)
-      · exact witness _ (3,0,-3) (by decide)
-      · exact witness _ (0,3,-3) (by decide)
-      · exact witness _ (-3,0,-3) (by decide)
+      · exact ⟨(0,0,0), by decide⟩
+      · exact ⟨(0,-3,-3), by decide⟩
+      · exact ⟨(3,0,-3), by decide⟩
+      · exact ⟨(0,3,-3), by decide⟩
+      · exact ⟨(-3,0,-3), by decide⟩
     · refine ⟨(1,0,-5), (0,1,-5), ?_⟩
       decide
   · rintro ⟨h, hs, ht⟩
@@ -53,4 +52,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_98511.main := by
     obtain ⟨h31,h32,h33,h34⟩ := h3
     obtain ⟨h41,h42,h43,h44⟩ := h4
     obtain ⟨e1,e2,e3⟩ := e
-    linarith only [strict,pos,pos',ea,h01,h02,h03,h04,h11,h12,h13,h14,h21,h22,h23,h24,h31,h32,h33,h34,h41,h42,h43,h44,e1,e2,e3]
+    linarith

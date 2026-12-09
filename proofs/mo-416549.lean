@@ -8,9 +8,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_416549.main := by
     have hiff : IsOpen ({x} : Set X) ↔ IsOpen ({e x} : Set (OnePoint ℕ)) := by
       rw [← e.isOpen_image, Set.image_singleton]
     have hne : x ≠ e.symm OnePoint.infty ↔ e x ≠ OnePoint.infty := by
-      constructor
-      · intro h h'; exact h (by rw [← h', e.symm_apply_apply])
-      · intro h h'; exact h (by rw [h', e.apply_symm_apply])
+      rw [ne_eq, e.eq_symm_apply]
     rw [hiff, hne]
     generalize e x = y
     induction y using OnePoint.rec with
@@ -22,9 +20,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_416549.main := by
       rw [← Set.image_singleton, OnePoint.isOpen_image_coe]
       exact isOpen_discrete _
   · rintro ⟨p, hp⟩
-    have hinf : ({p}ᶜ : Set X).Infinite := Set.infinite_univ.diff (Set.finite_singleton p) |>.mono
-      (by intro x hx; exact hx.2)
-    haveI : Infinite ({p}ᶜ : Set X) := hinf.to_subtype
+    haveI : Infinite ({p}ᶜ : Set X) := (Set.finite_singleton p).infinite_compl.to_subtype
     haveI : DiscreteTopology ({p}ᶜ : Set X) := by
       rw [discreteTopology_iff_isOpen_singleton]
       intro y

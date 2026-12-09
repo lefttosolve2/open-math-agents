@@ -27,16 +27,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_442830.main := by
       simp [Matrix.conjTranspose_apply])
     (by
       intro t _
-      constructor
-      · ext i j
-        simp only [Matrix.mul_apply, Fin.sum_univ_one, Matrix.conjTranspose_apply, Matrix.of_apply]
-        rw [Subsingleton.elim i 0, Subsingleton.elim j 0]
-        simpa using key t
-      · ext i j
-        simp only [Matrix.mul_apply, Fin.sum_univ_one, Matrix.conjTranspose_apply, Matrix.of_apply]
-        rw [Subsingleton.elim i 0, Subsingleton.elim j 0]
-        rw [mul_comm]
-        simpa using key t)
+      constructor <;> ext i j <;>
+        simp only [Matrix.mul_apply, Fin.sum_univ_one, Matrix.conjTranspose_apply, Matrix.of_apply] <;>
+        rw [Subsingleton.elim i 0, Subsingleton.elim j 0] <;>
+        simpa [mul_comm] using key t)
     (by
       ext i j
       rw [Subsingleton.elim i 0, Subsingleton.elim j 0]

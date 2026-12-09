@@ -7,7 +7,6 @@ import Mathlib
 -- Credit: @t1c1
 -- Author: Thomas Ciszek
 
-namespace OMA.P_mo_441965
 open OMA.S_mo_441965
 open MeasureTheory Set
 
@@ -63,9 +62,7 @@ lemma sol_le_adm {h : ℝ → ℝ} {a : ℝ} {u p : ℝ → ℝ} (hu : IsSol h a
     have hdu := hx5 hxI
     have hux : 0 < u x := lt_of_le_of_lt (hpnn x (le_of_lt (hIoc hx3))) (hgt x hx3)
     have heq : deriv u x = h x := by
-      rcases mul_eq_zero.mp hx1 with h1 | h1
-      · linarith
-      · linarith
+      rcases mul_eq_zero.mp hx1 with h1 | h1 <;> linarith
     have hfun : (fun x => p x - u x) = p - u := rfl
     rw [hfun, (hdp.hasDerivAt.sub hdu.hasDerivAt).deriv]
     linarith
@@ -73,19 +70,11 @@ lemma sol_le_adm {h : ℝ → ℝ} {a : ℝ} {u p : ℝ → ℝ} (hu : IsSol h a
     rw [intervalIntegral.integral_of_le hsT]
     exact setIntegral_nonneg_of_ae_restrict hnn
   rw [hftc] at hint
-  have := hsS.2
-  linarith
+  linarith [hsS.2]
 
-theorem solution : ∀ (h : ℝ → ℝ), Measurable h → (∃ M, ∀ t, 0 ≤ t → |h t| ≤ M) →
-    ∀ (a : ℝ), 0 ≤ a →
-      (∀ u v, IsSol h a u → IsSol h a v → ∀ t, 0 ≤ t → u t = v t) ∧
-      (∀ u, IsSol h a u → ∀ T, 0 ≤ T → IsLeast {y | ∃ p, IsAdm h a p ∧ y = p T} (u T)) := by
+theorem OMA.solution : type_of% @OMA.S_mo_441965.main := by
   intro h _ _ a _
   refine ⟨fun u v hu hv t ht => le_antisymm (sol_le_adm hu (sol_adm hv) t ht)
     (sol_le_adm hv (sol_adm hu) t ht), fun u hu T hT => ⟨⟨u, sol_adm hu, rfl⟩, ?_⟩⟩
   rintro y ⟨p, hp, rfl⟩
   exact sol_le_adm hu hp T hT
-
-end OMA.P_mo_441965
-
-theorem OMA.solution : type_of% @OMA.S_mo_441965.main := OMA.P_mo_441965.solution

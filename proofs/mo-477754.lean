@@ -16,20 +16,20 @@ yet `G6` and `H6` are not isomorphic because `G6` is commutative and `H6` is not
 namespace OMA.P_mo_477754
 
 private def permFun : Fin 6 → Fin 6
-  | ⟨0, _⟩ => ⟨5, by decide⟩
-  | ⟨1, _⟩ => ⟨2, by decide⟩
-  | ⟨2, _⟩ => ⟨4, by decide⟩
-  | ⟨3, _⟩ => ⟨0, by decide⟩
-  | ⟨4, _⟩ => ⟨3, by decide⟩
-  | ⟨5, _⟩ => ⟨1, by decide⟩
+  | ⟨0, _⟩ => 5
+  | ⟨1, _⟩ => 2
+  | ⟨2, _⟩ => 4
+  | ⟨3, _⟩ => 0
+  | ⟨4, _⟩ => 3
+  | ⟨5, _⟩ => 1
 
 private def invPermFun : Fin 6 → Fin 6
-  | ⟨0, _⟩ => ⟨3, by decide⟩
-  | ⟨1, _⟩ => ⟨5, by decide⟩
-  | ⟨2, _⟩ => ⟨1, by decide⟩
-  | ⟨3, _⟩ => ⟨4, by decide⟩
-  | ⟨4, _⟩ => ⟨2, by decide⟩
-  | ⟨5, _⟩ => ⟨0, by decide⟩
+  | ⟨0, _⟩ => 3
+  | ⟨1, _⟩ => 5
+  | ⟨2, _⟩ => 1
+  | ⟨3, _⟩ => 4
+  | ⟨4, _⟩ => 2
+  | ⟨5, _⟩ => 0
 
 private def gMul (a b : Fin 6) : Fin 6 :=
   permFun ⟨((invPermFun a).val + (invPermFun b).val) % 6, Nat.mod_lt _ (by decide)⟩
@@ -40,17 +40,17 @@ private def gInv (a : Fin 6) : Fin 6 :=
 private def G6 : Group (Fin 6) where
   mul := gMul
   mul_assoc := by decide
-  one := ⟨5, by decide⟩
+  one := 5
   one_mul := by decide
   mul_one := by decide
   inv := gInv
   div := fun a b => gMul a (gInv b)
   div_eq_mul_inv := fun _ _ => rfl
-  npow := @npowRec (Fin 6) ⟨⟨5, by decide⟩⟩ ⟨gMul⟩
+  npow := @npowRec (Fin 6) ⟨5⟩ ⟨gMul⟩
   npow_zero := fun _ => rfl
   npow_succ := fun _ _ => rfl
-  zpow := @zpowRec (Fin 6) ⟨⟨5, by decide⟩⟩ ⟨gMul⟩ ⟨gInv⟩
-    (@npowRec (Fin 6) ⟨⟨5, by decide⟩⟩ ⟨gMul⟩)
+  zpow := @zpowRec (Fin 6) ⟨5⟩ ⟨gMul⟩ ⟨gInv⟩
+    (@npowRec (Fin 6) ⟨5⟩ ⟨gMul⟩)
   zpow_zero' := fun _ => rfl
   zpow_succ' := fun _ _ => rfl
   zpow_neg' := fun _ _ => rfl
@@ -78,17 +78,17 @@ private def hInv (x : Fin 6) : Fin 6 :=
 private def H6 : Group (Fin 6) where
   mul := hMul
   mul_assoc := by decide
-  one := ⟨0, by decide⟩
+  one := 0
   one_mul := by decide
   mul_one := by decide
   inv := hInv
   div := fun a b => hMul a (hInv b)
   div_eq_mul_inv := fun _ _ => rfl
-  npow := @npowRec (Fin 6) ⟨⟨0, by decide⟩⟩ ⟨hMul⟩
+  npow := @npowRec (Fin 6) ⟨0⟩ ⟨hMul⟩
   npow_zero := fun _ => rfl
   npow_succ := fun _ _ => rfl
-  zpow := @zpowRec (Fin 6) ⟨⟨0, by decide⟩⟩ ⟨hMul⟩ ⟨hInv⟩
-    (@npowRec (Fin 6) ⟨⟨0, by decide⟩⟩ ⟨hMul⟩)
+  zpow := @zpowRec (Fin 6) ⟨0⟩ ⟨hMul⟩ ⟨hInv⟩
+    (@npowRec (Fin 6) ⟨0⟩ ⟨hMul⟩)
   zpow_zero' := fun _ => rfl
   zpow_succ' := fun _ _ => rfl
   zpow_neg' := fun _ _ => rfl
@@ -111,7 +111,7 @@ private lemma gram_eq_intGram (G : Group (Fin 6)) (a b : Fin 6) :
 
 private lemma gram_eq (a b : Fin 6) :
     OMA.S_mo_477754.gram G6 a b = OMA.S_mo_477754.gram H6 a b := by
-  rw [gram_eq_intGram G6, gram_eq_intGram H6, intGram_eq a b]
+  rw [gram_eq_intGram, gram_eq_intGram, intGram_eq]
 
 private lemma gMul_comm : ∀ a b : Fin 6, G6.mul a b = G6.mul b a := by
   decide
@@ -124,15 +124,11 @@ private lemma not_iso : ¬ OMA.S_mo_477754.Isomorphic G6 H6 := by
     have h2 := he (e.symm y) (e.symm x)
     simp only [Equiv.apply_symm_apply] at h1 h2
     rw [← h1, ← h2, gMul_comm]
-  have hbad : H6.mul ⟨1, by decide⟩ ⟨3, by decide⟩ = H6.mul ⟨3, by decide⟩ ⟨1, by decide⟩ :=
-    hcomm ⟨1, by decide⟩ ⟨3, by decide⟩
-  revert hbad
-  decide
+  exact absurd (hcomm 1 3) (by decide)
 
 end OMA.P_mo_477754
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_477754.main) := by
   intro h
-  have hiso := h 6 OMA.P_mo_477754.G6 OMA.P_mo_477754.H6 (by decide)
-    ⟨Equiv.refl (Fin 6), fun a b => OMA.P_mo_477754.gram_eq a b⟩
-  exact OMA.P_mo_477754.not_iso hiso
+  exact OMA.P_mo_477754.not_iso (h 6 OMA.P_mo_477754.G6 OMA.P_mo_477754.H6 (by decide)
+    ⟨Equiv.refl (Fin 6), fun a b => OMA.P_mo_477754.gram_eq a b⟩)

@@ -11,8 +11,6 @@ On the other hand, since `K = AlgebraicClosure (ZMod 2)` is algebraically closed
 with `diag α`, so `g ∉ ZGSk`.
 -/
 
-namespace OMA.P_mo_422031
-
 open OMA.S_mo_422031
 
 private def gMat : Matrix (Fin 2) (Fin 2) (ZMod 2) := !![1, 1; 0, 1]
@@ -43,14 +41,7 @@ private lemma exists_nontrivial_unit : ∃ t : Kˣ, (t : K) ≠ ((t⁻¹ : Kˣ) 
   rcases IsAlgClosed.exists_root p hne with ⟨α, hα⟩
   have hα_eq : α ^ 2 + α + 1 = 0 := by
     simpa [p] using hα
-  have hα0 : α ≠ 0 := by
-    intro h0
-    rw [h0] at hα_eq
-    norm_num at hα_eq
-  have hchar : (2 : K) = 0 := by
-    change ((2 : ℕ) : K) = 0
-    norm_cast
-    exact CharP.cast_eq_zero_iff K 2 2 |>.2 dvd_rfl
+  have hchar : (2 : K) = 0 := by simpa using CharP.cast_eq_zero K 2
   have hmul : α * (α + 1) = 1 := by
     have : α * (α + 1) - 1 = α ^ 2 + α + 1 - 2 := by ring
     rw [hα_eq, hchar] at this
@@ -59,27 +50,17 @@ private lemma exists_nontrivial_unit : ∃ t : Kˣ, (t : K) ≠ ((t⁻¹ : Kˣ) 
   refine ⟨t, ?_⟩
   change α ≠ α + 1
   intro heq
-  have h10 : (1 : K) = 0 := by
-    have hsub : α + 1 - α = α - α := congrArg (· - α) heq.symm
-    simp at hsub
-  exact one_ne_zero h10
+  simpa using congrArg (· - α) heq.symm
 
 private lemma gElem_not_mem_ZGSk : gElem ∉ ZGSk := by
   intro hg
   rcases exists_nontrivial_unit with ⟨t, ht⟩
-  have hcomm := hg t
-  have h01 := congrArg (fun M : Matrix (Fin 2) (Fin 2) K => M 0 1) hcomm
+  have h01 := congrArg (fun M : Matrix (Fin 2) (Fin 2) K => M 0 1) (hg t)
   simp only [gElem, gMat, diag, Matrix.mul_apply, Fin.sum_univ_two, Matrix.map_apply,
     Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Fin.isValue,
     map_one, one_mul, add_zero, mul_one, zero_add] at h01
   exact ht h01.symm
 
-private lemma main_proof : ZGSk ≠ {g | ∀ s ∈ Sk, g * s = s * g} := by
-  intro h
-  have h1 : gElem ∈ ZGSk := h ▸ gElem_mem_rhs
-  exact gElem_not_mem_ZGSk h1
-
-end OMA.P_mo_422031
 
 /-- Affirmative proof of `OMA.S_mo_422031.main`. -/
-theorem OMA.solution : type_of% @OMA.S_mo_422031.main := OMA.P_mo_422031.main_proof
+theorem OMA.solution : type_of% @OMA.S_mo_422031.main := fun h => gElem_not_mem_ZGSk (h ▸ gElem_mem_rhs)

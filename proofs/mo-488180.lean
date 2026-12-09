@@ -39,13 +39,10 @@ theorem step {𝕜 X : Type} [RCLike 𝕜] [NormedAddCommGroup X] [NormedSpace �
       rw [← hc1', map_smul, ← hc', smul_comm]
     have hkey : P (A x - z • x) = (c - z) • P x := by
       rw [map_sub, map_smul, ← hcomm, hAPx, sub_smul]
-    have h1 : ‖c - z‖ * ‖P x‖ ≤ K * ‖A x - z • x‖ := by
-      calc ‖c - z‖ * ‖P x‖ = ‖P (A x - z • x)‖ := by rw [hkey, norm_smul]
-        _ ≤ ‖P‖ * ‖A x - z • x‖ := P.le_opNorm _
-        _ ≤ K * ‖A x - z • x‖ := mul_le_mul_of_nonneg_right hK (norm_nonneg _)
-    have h2 : ‖c - z‖ * δ ≤ ‖c - z‖ * ‖P x‖ := mul_le_mul_of_nonneg_left hx (norm_nonneg _)
     rw [div_mul_eq_mul_div, le_div_iff₀ hδ]
-    linarith
+    calc ‖c - z‖ * δ ≤ ‖c - z‖ * ‖P x‖ := by gcongr
+      _ = ‖P (A x - z • x)‖ := by rw [hkey, norm_smul]
+      _ ≤ K * _ := (P.le_opNorm _).trans (by gcongr)
 
 end OMA.Proof488180
 
@@ -58,5 +55,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_488180.main := by
   refine ⟨η, fun n => (hη n).1, fun n => (hη n).2, ?_⟩
   rw [tendsto_iff_norm_sub_tendsto_zero]
   refine squeeze_zero (fun n => norm_nonneg _) (fun n => (hη n).2) ?_
-  have h := hE.const_mul (K / δ)
-  simpa using h
+  simpa using hE.const_mul (K / δ)

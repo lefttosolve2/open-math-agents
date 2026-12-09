@@ -3,84 +3,12 @@ import Mathlib.Tactic
 
 theorem OMA.solution : OMA.R_oeis_a038664_R1.H1 := by
   intro n h1 h40
-  interval_cases n
-  · refine ⟨3, by norm_num, by norm_num, fun q hq1 hq2 => ?_⟩
-    interval_cases q <;> norm_num
-  · refine ⟨7, by norm_num, by norm_num, fun q hq1 hq2 => ?_⟩
-    interval_cases q <;> norm_num
-  · refine ⟨23, by norm_num, by norm_num, fun q hq1 hq2 => ?_⟩
-    interval_cases q <;> norm_num
-  · refine ⟨89, by norm_num, by norm_num, fun q hq1 hq2 => ?_⟩
-    interval_cases q <;> norm_num
-  · refine ⟨139, by norm_num, by norm_num, fun q hq1 hq2 => ?_⟩
-    interval_cases q <;> norm_num
-  · refine ⟨199, by norm_num, by norm_num, fun q hq1 hq2 => ?_⟩
-    interval_cases q <;> norm_num
-  · refine ⟨113, by norm_num, by norm_num, fun q hq1 hq2 => ?_⟩
-    interval_cases q <;> norm_num
-  · refine ⟨1831, by norm_num, by norm_num, fun q hq1 hq2 => ?_⟩
-    interval_cases q <;> norm_num
-  · refine ⟨523, by norm_num, by norm_num, fun q hq1 hq2 => ?_⟩
-    interval_cases q <;> norm_num
-  · refine ⟨887, by norm_num, by norm_num, fun q hq1 hq2 => ?_⟩
-    interval_cases q <;> norm_num
-  · refine ⟨1129, by norm_num, by norm_num, fun q hq1 hq2 => ?_⟩
-    interval_cases q <;> norm_num
-  · refine ⟨1669, by norm_num, by norm_num, fun q hq1 hq2 => ?_⟩
-    interval_cases q <;> norm_num
-  · refine ⟨2477, by norm_num, by norm_num, fun q hq1 hq2 => ?_⟩
-    interval_cases q <;> norm_num
-  · refine ⟨2971, by norm_num, by norm_num, fun q hq1 hq2 => ?_⟩
-    interval_cases q <;> norm_num
-  · refine ⟨4297, by norm_num, by norm_num, fun q hq1 hq2 => ?_⟩
-    interval_cases q <;> norm_num
-  · refine ⟨5591, by norm_num, by norm_num, fun q hq1 hq2 => ?_⟩
-    interval_cases q <;> norm_num
-  · refine ⟨1327, by norm_num, by norm_num, fun q hq1 hq2 => ?_⟩
-    interval_cases q <;> norm_num
-  · refine ⟨9551, by norm_num, by norm_num, fun q hq1 hq2 => ?_⟩
-    interval_cases q <;> norm_num
-  · refine ⟨30593, by norm_num, by norm_num, fun q hq1 hq2 => ?_⟩
-    interval_cases q <;> norm_num
-  · refine ⟨19333, by norm_num, by norm_num, fun q hq1 hq2 => ?_⟩
-    interval_cases q <;> norm_num
-  · refine ⟨16141, by norm_num, by norm_num, fun q hq1 hq2 => ?_⟩
-    interval_cases q <;> norm_num
-  · refine ⟨15683, by norm_num, by norm_num, fun q hq1 hq2 => ?_⟩
-    interval_cases q <;> norm_num
-  · refine ⟨81463, by norm_num, by norm_num, fun q hq1 hq2 => ?_⟩
-    interval_cases q <;> norm_num
-  · refine ⟨28229, by norm_num, by norm_num, fun q hq1 hq2 => ?_⟩
-    interval_cases q <;> norm_num
-  · refine ⟨31907, by norm_num, by norm_num, fun q hq1 hq2 => ?_⟩
-    interval_cases q <;> norm_num
-  · refine ⟨19609, by norm_num, by norm_num, fun q hq1 hq2 => ?_⟩
-    interval_cases q <;> norm_num
-  · refine ⟨35617, by norm_num, by norm_num, fun q hq1 hq2 => ?_⟩
-    interval_cases q <;> norm_num
-  · refine ⟨82073, by norm_num, by norm_num, fun q hq1 hq2 => ?_⟩
-    interval_cases q <;> norm_num
-  · refine ⟨44293, by norm_num, by norm_num, fun q hq1 hq2 => ?_⟩
-    interval_cases q <;> norm_num
-  · refine ⟨43331, by norm_num, by norm_num, fun q hq1 hq2 => ?_⟩
-    interval_cases q <;> norm_num
-  · refine ⟨34061, by norm_num, by norm_num, fun q hq1 hq2 => ?_⟩
-    interval_cases q <;> norm_num
-  · refine ⟨89689, by norm_num, by norm_num, fun q hq1 hq2 => ?_⟩
-    interval_cases q <;> norm_num
-  · refine ⟨162143, by norm_num, by norm_num, fun q hq1 hq2 => ?_⟩
-    interval_cases q <;> norm_num
-  · refine ⟨134513, by norm_num, by norm_num, fun q hq1 hq2 => ?_⟩
-    interval_cases q <;> norm_num
-  · refine ⟨173359, by norm_num, by norm_num, fun q hq1 hq2 => ?_⟩
-    interval_cases q <;> norm_num
-  · refine ⟨31397, by norm_num, by norm_num, fun q hq1 hq2 => ?_⟩
-    interval_cases q <;> norm_num
-  · refine ⟨404597, by norm_num, by norm_num, fun q hq1 hq2 => ?_⟩
-    interval_cases q <;> norm_num
-  · refine ⟨212701, by norm_num, by norm_num, fun q hq1 hq2 => ?_⟩
-    interval_cases q <;> norm_num
-  · refine ⟨188029, by norm_num, by norm_num, fun q hq1 hq2 => ?_⟩
-    interval_cases q <;> norm_num
-  · refine ⟨542603, by norm_num, by norm_num, fun q hq1 hq2 => ?_⟩
-    interval_cases q <;> norm_num
+  interval_cases n <;> [refine ⟨3, ?_⟩; refine ⟨7, ?_⟩; refine ⟨23, ?_⟩; refine ⟨89, ?_⟩; refine ⟨139, ?_⟩;
+    refine ⟨199, ?_⟩; refine ⟨113, ?_⟩; refine ⟨1831, ?_⟩; refine ⟨523, ?_⟩; refine ⟨887, ?_⟩;
+    refine ⟨1129, ?_⟩; refine ⟨1669, ?_⟩; refine ⟨2477, ?_⟩; refine ⟨2971, ?_⟩; refine ⟨4297, ?_⟩;
+    refine ⟨5591, ?_⟩; refine ⟨1327, ?_⟩; refine ⟨9551, ?_⟩; refine ⟨30593, ?_⟩; refine ⟨19333, ?_⟩;
+    refine ⟨16141, ?_⟩; refine ⟨15683, ?_⟩; refine ⟨81463, ?_⟩; refine ⟨28229, ?_⟩; refine ⟨31907, ?_⟩;
+    refine ⟨19609, ?_⟩; refine ⟨35617, ?_⟩; refine ⟨82073, ?_⟩; refine ⟨44293, ?_⟩; refine ⟨43331, ?_⟩;
+    refine ⟨34061, ?_⟩; refine ⟨89689, ?_⟩; refine ⟨162143, ?_⟩; refine ⟨134513, ?_⟩; refine ⟨173359, ?_⟩;
+    refine ⟨31397, ?_⟩; refine ⟨404597, ?_⟩; refine ⟨212701, ?_⟩; refine ⟨188029, ?_⟩; refine ⟨542603, ?_⟩] <;>
+    refine ⟨by norm_num, by norm_num, fun q hq1 hq2 => ?_⟩ <;> interval_cases q <;> norm_num

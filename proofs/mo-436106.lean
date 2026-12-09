@@ -21,17 +21,9 @@ theorem gen (K : Type*) [Field K] [NumberField K] :
     exact NumberField.classNumber_ne_zero K
   unfold narrowClassNumber
   rw [hcl, ← Subgroup.relIndex_mul_index hle]
-  have h1 : ((positiveElements K).map (toPrincipalIdeal (𝓞 K) K)).relIndex
-        (toPrincipalIdeal (𝓞 K) K).range * (toPrincipalIdeal (𝓞 K) K).range.index =
-        (toPrincipalIdeal (𝓞 K) K).range.index ↔
-      ((positiveElements K).map (toPrincipalIdeal (𝓞 K) K)).relIndex
-        (toPrincipalIdeal (𝓞 K) K).range = 1 := by
-    constructor
-    · intro h
-      exact Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero hne) (by rw [h, one_mul])
-    · intro h
-      rw [h, one_mul]
-  rw [h1, Subgroup.relIndex_eq_one]
+  have h1 : ∀ a b : ℕ, b ≠ 0 → (a * b = b ↔ a = 1) := fun a b hb =>
+    ⟨fun h => Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero hb) (by rw [h, one_mul]), fun h => by rw [h, one_mul]⟩
+  rw [h1 _ _ hne, Subgroup.relIndex_eq_one]
   constructor
   · intro h x
     obtain ⟨y, hy, hyx⟩ := h ⟨x, rfl⟩
