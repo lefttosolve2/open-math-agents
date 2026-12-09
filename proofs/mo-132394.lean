@@ -10,8 +10,6 @@ import Mathlib
 `ρ = 1/2`. Deleting the first row and column leaves `B = diag(1/2,1/2)`, whose only eigenvalue is
 `1/2`; and `1/2` is an eigenvalue of `A` (eigenvector `(0,1,-1)`, two equal rows of `A - I/2`). -/
 
-namespace MO132394Aux
-
 open OMA.S_mo_132394
 
 noncomputable def A : Matrix (Fin 3) (Fin 3) ℝ := !![0, 1/2, 1/2; 1/2, 1/2, 0; 1/2, 0, 1/2]
@@ -20,28 +18,22 @@ theorem hdet (z : ℂ) :
     (z • (1 : Matrix (Fin 2) (Fin 2) ℂ) -
       (A.submatrix Fin.succ Fin.succ).map (fun t => (t : ℂ))).det = (z - 1 / 2) ^ 2 := by
   rw [Matrix.one_fin_two, Matrix.det_fin_two]
-  first
-    | (simp [A, Matrix.submatrix, Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons]; ring)
-    | simp [A, Matrix.submatrix, Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons]
+  simp [A, Matrix.submatrix]; ring
 
-theorem solve : ∃ (n : ℕ) (A : Matrix (Fin (n+1)) (Fin (n+1)) ℝ) (rho : ℝ),
-    A.IsPrimitive ∧ (∀ i, ∑ j, A i j = 1) ∧
-    0 ≤ rho ∧ rho < 1 ∧ eigen A rho ∧
-    eigen (A.submatrix Fin.succ Fin.succ) rho ∧
-    ∀ z, eigen (A.submatrix Fin.succ Fin.succ) z → ‖z‖ ≤ rho := by
+theorem OMA.solution : type_of% @OMA.S_mo_132394.main := by
   refine ⟨2, A, 1 / 2, ⟨?_, ?_⟩, ?_, by norm_num, by norm_num, ?_, ?_, ?_⟩
   · intro i j
-    fin_cases i <;> fin_cases j <;> norm_num [A, Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons]
+    fin_cases i <;> fin_cases j <;> norm_num [A, Matrix.cons_val_two]
   · refine ⟨2, by norm_num, ?_⟩
     intro i j
     rw [pow_two, Matrix.mul_apply, Fin.sum_univ_three]
-    fin_cases i <;> fin_cases j <;> norm_num [A, Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons]
+    fin_cases i <;> fin_cases j <;> norm_num [A, Matrix.cons_val_two]
   · intro i
     rw [Fin.sum_univ_three]
-    fin_cases i <;> norm_num [A, Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons]
+    fin_cases i <;> norm_num [A, Matrix.cons_val_two]
   · unfold eigen
     rw [Matrix.one_fin_three, Matrix.det_fin_three]
-    norm_num [A, Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons]
+    norm_num [A, Matrix.cons_val_two]
   · unfold eigen
     rw [hdet]
     norm_num
@@ -53,7 +45,3 @@ theorem solve : ∃ (n : ℕ) (A : Matrix (Fin (n+1)) (Fin (n+1)) ℝ) (rho : �
       linear_combination this
     rw [hz2]
     norm_num
-
-end MO132394Aux
-
-theorem OMA.solution : type_of% @OMA.S_mo_132394.main := MO132394Aux.solve
