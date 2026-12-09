@@ -706,11 +706,6 @@
    "source": "https://arxiv.org/abs/1009.4062",
    "date": "2010"
   },
-  "opg-seymours-self-minor-conjecture": {
-   "reason": "Disproved as stated (every infinite graph): Oporowski gave an uncountable graph that is not a proper minor of itself (J. Graph Theory 14 (1990) 521-524); the countable case is a different, still open question.",
-   "source": "https://doi.org/10.1002/jgt.3190140502",
-   "date": "1990"
-  },
   "opg-shuffle-exchange-conjecture": {
    "reason": "Disproved as stated (for all k, n >= 2): d(k,3) = 6 > 2n-1 = 5 for every k >= 3; the binary case k = 2 is not decided by this.",
    "source": "https://arxiv.org/abs/2607.15296",
