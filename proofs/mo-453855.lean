@@ -89,16 +89,6 @@ theorem survival_empty {n : ℕ} (t : ℕ) : survival t (∅ : Tasks n) = 0 := b
 theorem meanSteps_empty {n : ℕ} (fuel : ℕ) : meanSteps fuel (∅ : Tasks n) = 0 := by
   cases fuel <;> simp [meanSteps]
 
-theorem finite_hasSum {ι : Type} (s : Finset ι) (f : ι → ℕ → ℝ) (c : ι → ℝ)
-    (h : ∀ i ∈ s, HasSum (f i) (c i)) :
-    HasSum (fun t => ∑ i ∈ s, f i t) (∑ i ∈ s, c i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp [hasSum_zero]
-  | insert i s hi ih =>
-      simp only [sum_insert hi]
-      exact (h i (mem_insert_self _ _)).add (ih fun j hj => h j (mem_insert_of_mem hj))
-
 theorem mean_exact {n : ℕ} (fuel : ℕ) (s : Tasks n) (hfuel : s.card ≤ fuel) :
     HasSum (fun t => survival t s) (meanSteps fuel s : ℝ) := by
   induction fuel generalizing s with
@@ -122,7 +112,7 @@ theorem mean_exact {n : ℕ} (fuel : ℕ) (s : Tasks n) (hfuel : s.card ≤ fuel
         exact ih (s \ u) (by have := moves_card_decrease hu; omega)
       have hSum : HasSum (fun t => ∑ u ∈ moves s, survival t (s \ u))
           (∑ u ∈ moves s, (meanSteps fuel (s \ u) : ℝ)) := by
-        exact finite_hasSum _ _ _ hMove
+        exact hasSum_sum hMove
       have hResult := recurrence_sum (fun t => survival t s)
         (fun t => ∑ u ∈ moves s, survival t (s \ u)) ((2 : ℝ) ^ (ready s).card)
         (∑ u ∈ moves s, (meanSteps fuel (s \ u) : ℝ))
