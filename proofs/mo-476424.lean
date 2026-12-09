@@ -13,10 +13,6 @@ private def H36 : Matrix (Fin 36) (Fin 36) ℤ := fun i j =>
   if (i ≠ j && (i.1 / 6 == j.1 / 6 || i.1 % 6 == j.1 % 6 ||
     (f6 (i.1 / 6) + f6 (i.1 % 6)) % 6 == (f6 (j.1 / 6) + f6 (j.1 % 6)) % 6)) then 1 else -1
 
-private lemma orth36 : H36 * H36.transpose = (36 : ℤ) • 1 := by decide +kernel
-private lemma sym36 : H36.transpose = H36 := by decide +kernel
-private lemma anti36 : H36.transpose.submatrix Fin.rev Fin.rev = H36 := by decide +kernel
-
 private lemma rev_e {m n : ℕ} (i : Fin (m * n)) :
     finProdFinEquiv.symm (Fin.rev i) =
       (Fin.rev (finProdFinEquiv.symm i).1, Fin.rev (finProdFinEquiv.symm i).2) := by
@@ -44,7 +40,7 @@ private lemma p_mul {m n : ℕ} (hm : P m) (hn : P n) : P (m * n) := by
     split_ifs <;> push_cast <;> ring
 
 private lemma p1 : P 1 :=
-  ⟨fun _ _ => 1, ⟨fun _ _ => Or.inl rfl, by decide +kernel⟩, fun _ _ => rfl, fun _ _ => rfl⟩
+  ⟨fun _ _ => 1, by unfold IsHadamard IsBisymmetric; decide +kernel⟩
 
 private lemma p_pow {n : ℕ} (hn : P n) : ∀ k, P (n ^ k)
   | 0 => p1
@@ -56,12 +52,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_476424.main := by
     have e1 : H 0 0 = H 1 1 := hanti 0 0
     have e2 : H 1 0 = H 0 1 := hsym 1 0
     have h := congrFun (congrFun horth 0) 1
-    simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.transpose_apply, Matrix.smul_apply,
-      Matrix.one_apply] at h
-    norm_num at h; rw [← e1, e2] at h
+    norm_num [Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply, ← e1, e2] at h
     rcases hpm 0 0 with h0 | h0 <;> rcases hpm 0 1 with h1 | h1 <;> rw [h0, h1] at h <;> norm_num at h
-  · exact ⟨fun i j => if i = j then -1 else 1,
-      ⟨fun i j => by dsimp only; split_ifs <;> simp, by decide +kernel⟩,
-      fun i j => by simp [eq_comm], fun i j => by simp [Fin.rev_inj, eq_comm]⟩
-  · exact ⟨H36, ⟨fun i j => by unfold H36; split_ifs <;> simp, orth36⟩,
-      fun i j => congrFun (congrFun sym36 j) i, fun i j => (congrFun (congrFun anti36 i) j).symm⟩
+  · exact ⟨fun i j => if i = j then -1 else 1, by unfold IsHadamard IsBisymmetric; decide +kernel⟩
+  · have hs : H36.transpose = H36 := by decide +kernel
+    have ha : H36.transpose.submatrix Fin.rev Fin.rev = H36 := by decide +kernel
+    exact ⟨H36, ⟨fun i j => by unfold H36; split_ifs <;> simp, by decide +kernel⟩,
+      fun i j => congrFun (congrFun hs j) i, fun i j => (congrFun (congrFun ha i) j).symm⟩
