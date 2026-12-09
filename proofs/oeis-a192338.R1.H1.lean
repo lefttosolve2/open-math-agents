@@ -1,13 +1,13 @@
 import OMAReductions.R_oeis_a192338_R1
 
--- Reused from the merged proof file proofs/oeis-a192338.lean of this repository (Apache 2.0), adapted to this step.
-import Mathlib
+-- Reused from the merged proof file proofs/oeis-a192338.lean of this repository (Apache 2.0), adapted to this step:
+-- only the recurrence is needed here, so the generating-function part is left out.
 
 -- Proof of Colin Barker's conjecture in OEIS A192338 (statement by @ivillar).
 -- Idea: x^2 - x - 2 = (x - 2)(x + 1), so three times the constant term of the reduction of F is
 -- F(2) + 2F(-1). The values u(n) = F(n,2) and t(n) = F(n,-1) satisfy u(n+2) = 2u(n+1) + 4u(n)
 -- and t(n+2) = 2t(n+1) + t(n), so u + 2t is annihilated by (T^2-2T-4)(T^2-2T-1)
--- = T^4 - 4T^3 - T^2 + 10T + 4, which is the recurrence; the g.f. follows.
+-- = T^4 - 4T^3 - T^2 + 10T + 4, which is the recurrence.
 
 namespace OMAA192338Helpers
 
@@ -65,62 +65,18 @@ theorem a_eq (n : ℕ) : 3 * a (n + 1) = A n := by
   unfold a A reduce
   rw [Nat.add_sub_cancel, coeff0_eq]
 
-theorem key : PowerSeries.mk (fun n => ((A n : ℚ) / 3)) *
-    ((PowerSeries.X ^ 2 + 2 * PowerSeries.X - 1) * (4 * PowerSeries.X ^ 2 + 2 * PowerSeries.X - 1)) =
-    2 * PowerSeries.X ^ 3 - 3 * PowerSeries.X ^ 2 - 2 * PowerSeries.X + 1 := by
-  set B := PowerSeries.mk (fun n => ((A n : ℚ) / 3))
-  have e1 : B * ((PowerSeries.X ^ 2 + 2 * PowerSeries.X - 1) *
-      (4 * PowerSeries.X ^ 2 + 2 * PowerSeries.X - 1)) =
-      B - PowerSeries.C (4 : ℚ) * (PowerSeries.X ^ 1 * B) - PowerSeries.X ^ 2 * B +
-        PowerSeries.C (10 : ℚ) * (PowerSeries.X ^ 3 * B) +
-        PowerSeries.C (4 : ℚ) * (PowerSeries.X ^ 4 * B) := by
-    simp only [map_ofNat]
-    ring
-  have e2 : (2 * PowerSeries.X ^ 3 - 3 * PowerSeries.X ^ 2 - 2 * PowerSeries.X + 1 : PowerSeries ℚ) =
-      PowerSeries.X ^ 0 - PowerSeries.C (2 : ℚ) * PowerSeries.X ^ 1 -
-        PowerSeries.C (3 : ℚ) * PowerSeries.X ^ 2 + PowerSeries.C (2 : ℚ) * PowerSeries.X ^ 3 := by
-    simp only [map_ofNat]
-    ring
-  rw [e1, e2]
-  ext n
-  simp only [B, map_add, map_sub, PowerSeries.coeff_C_mul, PowerSeries.coeff_mk,
-    PowerSeries.coeff_X_pow_mul', PowerSeries.coeff_X_pow]
-  by_cases hn : n ≤ 3
-  · interval_cases n <;> norm_num [A, F, eval_comp]
-  · obtain ⟨j, rfl⟩ : ∃ j, n = j + 4 := ⟨n - 4, by omega⟩
-    have h := A_rec j
-    have q : ((A (j + 4) : ℤ) : ℚ) = ((4 * A (j + 3) + A (j + 2) - 10 * A (j + 1) - 4 * A j : ℤ) : ℚ) := by
-      rw [h]
-    push_cast at q
-    simp
-    linear_combination q / 3
-
 end OMAA192338Helpers
 
 open Polynomial OMA.S_oeis_a192338 OMAA192338Helpers
 
-theorem OMA.tgt_full : type_of% @OMA.S_oeis_a192338.main := by
-  refine ⟨fun n hn => ?_, ?_⟩
-  · obtain ⟨j, rfl⟩ : ∃ j, n = j + 5 := ⟨n - 5, by omega⟩
-    have h4 := a_eq (j + 4)
-    have h3 := a_eq (j + 3)
-    have h2 := a_eq (j + 2)
-    have h1 := a_eq (j + 1)
-    have h0 := a_eq j
-    have hr := A_rec j
-    simp only [Nat.reduceSubDiff, Nat.reduceAdd, add_assoc] at *
-    linarith
-  · have hX : PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else a n) =
-        PowerSeries.X * PowerSeries.mk (fun n => ((A n : ℚ) / 3)) := by
-      ext n
-      rcases n with _ | n
-      · simp
-      · rw [PowerSeries.coeff_succ_X_mul]
-        simp only [PowerSeries.coeff_mk, Nat.succ_ne_zero, if_false]
-        have h := a_eq n
-        have h' : ((3 * a (n + 1) : ℤ) : ℚ) = ((A n : ℤ) : ℚ) := by rw [h]
-        push_cast at h'
-        linarith
-    rw [hX, G, PowerSeries.eq_mul_inv_iff_mul_eq (by simp), mul_assoc, key]
-
-theorem OMA.solution : OMA.R_oeis_a192338_R1.H1 := OMA.tgt_full.1
+theorem OMA.solution : OMA.R_oeis_a192338_R1.H1 := by
+  intro n hn
+  obtain ⟨j, rfl⟩ : ∃ j, n = j + 5 := ⟨n - 5, by omega⟩
+  have h4 := a_eq (j + 4)
+  have h3 := a_eq (j + 3)
+  have h2 := a_eq (j + 2)
+  have h1 := a_eq (j + 1)
+  have h0 := a_eq j
+  have hr := A_rec j
+  simp only [Nat.reduceSubDiff, Nat.reduceAdd, add_assoc] at *
+  linarith

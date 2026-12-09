@@ -6,8 +6,8 @@ import OMAReductions.R_oeis_a306589_R1
 The reduction `oeis-a306589.R1` splits the merged problem `oeis-a306589` into its two
 conjuncts. This file reuses the merged proof of the whole problem
 (`proofs/oeis-a306589.lean`, by @my-other-github-account; replay at
-https://github.com/my-other-github-account/oeis-a306589-proof) verbatim, and takes the
-conjunct `a 5 = 2581`.
+https://github.com/my-other-github-account/oeis-a306589-proof), keeping only the part that
+proves the conjunct `a 5 = 2581` (the `a 6` certificate is left out).
 -/
 -- Credit: @my-other-github-account. Conjecture: Eric Rowland. Statement: @max-otc.
 -- Proof and replay: https://github.com/my-other-github-account/oeis-a306589-proof
@@ -55,8 +55,6 @@ private theorem interval {k n : ℕ} (hc : ((up k >>> 65536) &&& mask n) = mask 
   simpa using up_ok k _ hh
 set_option maxRecDepth 12000 in
 private theorem upper4 {i : ℕ} (hi : i < 2581) : ∃ j ≤ 4, Reach j i := interval (k := 4) (n := 2581) (by rfl) hi
-set_option maxRecDepth 12000 in
-private theorem upper5 {i : ℕ} (hi : i < 27438) : ∃ j ≤ 5, Reach j i := interval (k := 5) (n := 27438) (by rfl) hi
 private def M : ℤ := 10087262640
 private def orb (b : ℤ) := (List.range 42).map (fun i => b^i % M)
 private theorem inOrb (b : ℤ) (h : (orb b).all (fun x => decide ((x*b%M) ∈ orb b)) = true) (e : ℕ) : b^e % M ∈ orb b := by
@@ -116,27 +114,6 @@ private theorem bitsOk {m : ℕ} (hm : 0 < m) (hd : (m:ℤ) ∣ M) (k : ℕ) {j 
     | zero => simpa using go (x:=z) (t:=0) (by simp [rs]) (ih (by omega : 0 ≤ k) hz)
     | succ j => obtain ⟨t,ht,hr⟩ := hz; simpa using go (inRs ht) (ih (by omega : j ≤ k) hr)
 
-private def mods : List ℕ := [32760,24528,21840,55188,177156,65520,199290,58254,75924,49932,8208,106288,132867]
-private def okrow (x : ℤ) := rs.all fun y => mods.any (fun m => !(bits m 3).testBit (ix m (27438-x-y)))
-private theorem peel {k j : ℕ} {z : ℤ} (hj : j ≤ k+1) (h : Reach j z) : ∃ t : ℤ, t%M ∈ rs ∧ ∃ l ≤ k, Reach l (z-t) := by
-  cases j with
-  | zero => exact ⟨0,by simp [rs],0,by omega,by simpa using h⟩
-  | succ j => obtain ⟨t,ht,hr⟩ := h; exact ⟨t,inRs ht,j,by omega,hr⟩
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 4000000 in
-private theorem lower5 (j : ℕ) (hj : j < 6) (h : Reach j 27438) : False := by
-  obtain ⟨x,hx,l,hl,hr⟩ := peel (k:=4) (by omega) h
-  obtain ⟨y,hy,l',hl',hr'⟩ := peel (k:=3) hl hr
-  have hrows : rs.all okrow = true := by rfl
-  obtain ⟨m,hm,hno⟩ := List.any_eq_true.mp (List.all_eq_true.mp (List.all_eq_true.mp hrows _ hx) _ hy)
-  have hdv : mods.all (fun m => decide (0 < m ∧ M % (m:ℤ) = 0)) = true := by decide_cbv
-  obtain ⟨hp,hd⟩ := of_decide_eq_true (List.all_eq_true.mp hdv _ hm)
-  have hd' := Int.dvd_of_emod_eq_zero hd
-  have he (n : ℤ) : n ≡ n%M [ZMOD (m:ℤ)] := (show n ≡ n%M [ZMOD M] by simp [Int.ModEq]).of_dvd hd'
-  have hh := bitsOk hp hd' 3 hl' hr'
-  have he' := ((Int.ModEq.refl (n:=(m:ℤ)) (27438:ℤ)).sub (he x)).sub (he y)
-  change (!((bits m 3).testBit (ix m (27438-x%M-y%M)))) = true at hno
-  unfold ix at hh hno; rw [he'.eq] at hh; simp [hh] at hno
 set_option maxRecDepth 30000 in
 private theorem lower4 (j : ℕ) (hj : j < 5) (h : Reach j 2581) : False := by
   have hh := bitsOk (m:=531440) (by decide) (by exact ⟨18981,rfl⟩) 4 (by omega : j ≤ 4) h
@@ -154,12 +131,9 @@ private theorem least {n v : ℕ} (hv : 0 < v) (lo : ∀ j < n, ¬ Reach j v) (h
   obtain ⟨q,hq,hrq⟩ := small (a n) (by omega)
   exact (Nat.sInf_mem ⟨_, hmem⟩).2.2 q hq hrq
 set_option maxRecDepth 30000 in
- theorem answer : a 5 = 2581 ∧ a 6 = 27438 := by
-  constructor
-  · apply least (by decide) lower4 (interval (k:=5) (n:=2582) (by rfl) (by decide))
-    intro i hi; obtain ⟨j,hj,h⟩ := upper4 hi; exact ⟨j,by omega,h⟩
-  · apply least (by decide) lower5 (interval (k:=6) (n:=27439) (by rfl) (by decide))
-    intro i hi; obtain ⟨j,hj,h⟩ := upper5 hi; exact ⟨j,by omega,h⟩
+theorem answer : a 5 = 2581 := by
+  apply least (by decide) lower4 (interval (k:=5) (n:=2582) (by rfl) (by decide))
+  intro i hi; obtain ⟨j,hj,h⟩ := upper4 hi; exact ⟨j,by omega,h⟩
 end A306
 
-theorem OMA.solution : OMA.R_oeis_a306589_R1.H1 := A306.answer.1
+theorem OMA.solution : OMA.R_oeis_a306589_R1.H1 := A306.answer
