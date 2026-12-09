@@ -10,7 +10,6 @@ namespace OMA.Aux408968
 
 open MeasureTheory Set Filter Topology OMA.S_mo_408968
 
-local notation "E" => EuclideanSpace ℝ (Fin 2)
 
 lemma cut_real (ν : Measure ℝ) [IsFiniteMeasure ν] (h0 : ∀ t, ν {t} = 0) (c : ENNReal)
     (hc0 : 0 < c) (hc : c < ν univ) : ∃ t, ν (Iic t) = c := by
@@ -98,30 +97,30 @@ lemma cut_real (ν : Measure ℝ) [IsFiniteMeasure ν] (h0 : ∀ t, ν {t} = 0) 
       simpa [hS] using hnot
     exact this.le
 
-lemma vol_line (t : ℝ) : volume {x : E | x 0 = t} = 0 := by
-  let L : E →ₗ[ℝ] ℝ := (EuclideanSpace.proj (0 : Fin 2) : E →L[ℝ] ℝ).toLinearMap
+lemma vol_line (t : ℝ) : volume {x : (EuclideanSpace ℝ (Fin 2)) | x 0 = t} = 0 := by
+  let L : (EuclideanSpace ℝ (Fin 2)) →ₗ[ℝ] ℝ := (EuclideanSpace.proj (0 : Fin 2) : (EuclideanSpace ℝ (Fin 2)) →L[ℝ] ℝ).toLinearMap
   have hne : LinearMap.ker L ≠ ⊤ := by
     intro h
     have : EuclideanSpace.single (0 : Fin 2) (1:ℝ) ∈ LinearMap.ker L := h ▸ Submodule.mem_top
     simp [L] at this
   have h := Measure.addHaar_submodule volume (LinearMap.ker L) hne
-  have he : {x : E | x 0 = t} =
-      (fun x => x + (-(EuclideanSpace.single (0 : Fin 2) t))) ⁻¹' (LinearMap.ker L : Set E) := by
+  have he : {x : (EuclideanSpace ℝ (Fin 2)) | x 0 = t} =
+      (fun x => x + (-(EuclideanSpace.single (0 : Fin 2) t))) ⁻¹' (LinearMap.ker L : Set (EuclideanSpace ℝ (Fin 2))) := by
     ext x; simp [L, add_neg_eq_zero]
   rw [he, measure_preimage_add_right]
   exact h
 
-lemma meas_coord : Measurable (fun x : E => x 0) :=
-  (EuclideanSpace.proj (0 : Fin 2) : E →L[ℝ] ℝ).continuous.measurable
+lemma meas_coord : Measurable (fun x : (EuclideanSpace ℝ (Fin 2)) => x 0) :=
+  (EuclideanSpace.proj (0 : Fin 2) : (EuclideanSpace ℝ (Fin 2)) →L[ℝ] ℝ).continuous.measurable
 
-lemma cut (D : Set E) (hfin : volume D ≠ ⊤) (c : ℝ) (hc0 : 0 < c)
-    (hc : c < (volume D).toReal) : ∃ t, (volume (D ∩ {x : E | x 0 ≤ t})).toReal = c := by
+lemma cut (D : Set (EuclideanSpace ℝ (Fin 2))) (hfin : volume D ≠ ⊤) (c : ℝ) (hc0 : 0 < c)
+    (hc : c < (volume D).toReal) : ∃ t, (volume (D ∩ {x : (EuclideanSpace ℝ (Fin 2)) | x 0 ≤ t})).toReal = c := by
   have : IsFiniteMeasure (volume.restrict D) := ⟨by simpa using hfin.lt_top⟩
   have key : ∀ s : Set ℝ, MeasurableSet s →
-      ((volume.restrict D).map (fun x : E => x 0)) s = volume ((fun x : E => x 0) ⁻¹' s ∩ D) := by
+      ((volume.restrict D).map (fun x : (EuclideanSpace ℝ (Fin 2)) => x 0)) s = volume ((fun x : (EuclideanSpace ℝ (Fin 2)) => x 0) ⁻¹' s ∩ D) := by
     intro s hs
     rw [Measure.map_apply meas_coord hs, Measure.restrict_apply (meas_coord hs)]
-  obtain ⟨t, ht⟩ := cut_real ((volume.restrict D).map (fun x : E => x 0))
+  obtain ⟨t, ht⟩ := cut_real ((volume.restrict D).map (fun x : (EuclideanSpace ℝ (Fin 2)) => x 0))
     (fun t => by
       rw [key _ (measurableSet_singleton t)]
       exact measure_mono_null inter_subset_left (vol_line t))
@@ -132,19 +131,19 @@ lemma cut (D : Set E) (hfin : volume D ≠ ⊤) (c : ℝ) (hc0 : 0 < c)
   refine ⟨t, ?_⟩
   rw [key _ measurableSet_Iic] at ht
   rw [inter_comm]
-  have : (fun x : E => x 0) ⁻¹' Iic t = {x : E | x 0 ≤ t} := rfl
+  have : (fun x : (EuclideanSpace ℝ (Fin 2)) => x 0) ⁻¹' Iic t = {x : (EuclideanSpace ℝ (Fin 2)) | x 0 ≤ t} := rfl
   rw [← this, ht, ENNReal.toReal_ofReal hc0.le]
 
-lemma convex_half (t : ℝ) : Convex ℝ {x : E | x 0 ≤ t} :=
-  convex_halfSpace_le (f := fun x : E => x 0)
-    (EuclideanSpace.proj (0 : Fin 2) : E →L[ℝ] ℝ).toLinearMap.isLinear t
+lemma convex_half (t : ℝ) : Convex ℝ {x : (EuclideanSpace ℝ (Fin 2)) | x 0 ≤ t} :=
+  convex_halfSpace_le (f := fun x : (EuclideanSpace ℝ (Fin 2)) => x 0)
+    (EuclideanSpace.proj (0 : Fin 2) : (EuclideanSpace ℝ (Fin 2)) →L[ℝ] ℝ).toLinearMap.isLinear t
 
-lemma convex_half' (t : ℝ) : Convex ℝ {x : E | t ≤ x 0} :=
-  convex_halfSpace_ge (f := fun x : E => x 0)
-    (EuclideanSpace.proj (0 : Fin 2) : E →L[ℝ] ℝ).toLinearMap.isLinear t
+lemma convex_half' (t : ℝ) : Convex ℝ {x : (EuclideanSpace ℝ (Fin 2)) | t ≤ x 0} :=
+  convex_halfSpace_ge (f := fun x : (EuclideanSpace ℝ (Fin 2)) => x 0)
+    (EuclideanSpace.proj (0 : Fin 2) : (EuclideanSpace ℝ (Fin 2)) →L[ℝ] ℝ).toLinearMap.isLinear t
 
-lemma equi : ∀ k : ℕ, ∀ D : Set E, Convex ℝ D → volume D ≠ ⊤ →
-    ∃ P : Fin (k + 1) → Set E, IsDivision D (k + 1) P ∧
+lemma equi : ∀ k : ℕ, ∀ D : Set (EuclideanSpace ℝ (Fin 2)), Convex ℝ D → volume D ≠ ⊤ →
+    ∃ P : Fin (k + 1) → Set (EuclideanSpace ℝ (Fin 2)), IsDivision D (k + 1) P ∧
       ∀ i, (volume (P i)).toReal = (volume D).toReal / ((k:ℝ) + 1) := by
   intro k
   induction k with
@@ -170,39 +169,39 @@ lemma equi : ∀ k : ℕ, ∀ D : Set E, Convex ℝ D → volume D ≠ ⊤ →
           rw [div_lt_iff₀ (by positivity)]
           push_cast
           nlinarith)
-      set D' : Set E := D ∩ {x : E | t ≤ x 0} with hD'
+      set D' : Set (EuclideanSpace ℝ (Fin 2)) := D ∩ {x : (EuclideanSpace ℝ (Fin 2)) | t ≤ x 0} with hD'
       have hfin' : volume D' ≠ ⊤ := ne_top_of_le_ne_top hfin (measure_mono inter_subset_left)
-      have hmeas : MeasurableSet {x : E | x 0 ≤ t} := meas_coord measurableSet_Iic
+      have hmeas : MeasurableSet {x : (EuclideanSpace ℝ (Fin 2)) | x 0 ≤ t} := meas_coord measurableSet_Iic
       have hsplit := measure_inter_add_sdiff (μ := volume) D hmeas
-      have hdiff : volume (D \ {x : E | x 0 ≤ t}) = volume D' := by
+      have hdiff : volume (D \ {x : (EuclideanSpace ℝ (Fin 2)) | x 0 ≤ t}) = volume D' := by
         apply le_antisymm
         · apply measure_mono
           rintro x ⟨hx, hx'⟩
           simp only [mem_ofPred_eq, not_le] at hx'
           exact ⟨hx, hx'.le⟩
-        · calc volume D' ≤ volume ((D \ {x : E | x 0 ≤ t}) ∪ {x : E | x 0 = t}) := by
+        · calc volume D' ≤ volume ((D \ {x : (EuclideanSpace ℝ (Fin 2)) | x 0 ≤ t}) ∪ {x : (EuclideanSpace ℝ (Fin 2)) | x 0 = t}) := by
                 apply measure_mono
                 rintro x ⟨hx, hx'⟩
                 simp only [mem_ofPred_eq] at hx'
                 rcases hx'.lt_or_eq with h | h
                 · left; exact ⟨hx, by simpa using h⟩
                 · right; exact h.symm
-            _ ≤ volume (D \ {x : E | x 0 ≤ t}) + volume {x : E | x 0 = t} := measure_union_le _ _
-            _ = volume (D \ {x : E | x 0 ≤ t}) := by rw [vol_line, add_zero]
+            _ ≤ volume (D \ {x : (EuclideanSpace ℝ (Fin 2)) | x 0 ≤ t}) + volume {x : (EuclideanSpace ℝ (Fin 2)) | x 0 = t} := measure_union_le _ _
+            _ = volume (D \ {x : (EuclideanSpace ℝ (Fin 2)) | x 0 ≤ t}) := by rw [vol_line, add_zero]
       rw [hdiff] at hsplit
-      have hreal : (volume (D ∩ {x : E | x 0 ≤ t})).toReal + (volume D').toReal
+      have hreal : (volume (D ∩ {x : (EuclideanSpace ℝ (Fin 2)) | x 0 ≤ t})).toReal + (volume D').toReal
           = (volume D).toReal := by
         rw [← ENNReal.toReal_add (ne_top_of_le_ne_top hfin (measure_mono inter_subset_left)) hfin',
           hsplit]
       obtain ⟨P', hP', hvol'⟩ := ih D' (hD.inter (convex_half' t)) hfin'
-      refine ⟨Fin.cons (D ∩ {x : E | x 0 ≤ t}) P', ⟨?_, ?_, ?_⟩, ?_⟩
+      refine ⟨Fin.cons (D ∩ {x : (EuclideanSpace ℝ (Fin 2)) | x 0 ≤ t}) P', ⟨?_, ?_, ?_⟩, ?_⟩
       · intro i
         refine Fin.cases ?_ (fun j => ?_) i
         · simpa using hD.inter (convex_half t)
         · simpa using hP'.1 j
       · ext x
-        have hu : (∃ i, x ∈ (Fin.cons (D ∩ {x : E | x 0 ≤ t}) P' : Fin (k + 2) → Set E) i) ↔
-            x ∈ D ∩ {x : E | x 0 ≤ t} ∨ ∃ j, x ∈ P' j := by
+        have hu : (∃ i, x ∈ (Fin.cons (D ∩ {x : (EuclideanSpace ℝ (Fin 2)) | x 0 ≤ t}) P' : Fin (k + 2) → Set (EuclideanSpace ℝ (Fin 2))) i) ↔
+            x ∈ D ∩ {x : (EuclideanSpace ℝ (Fin 2)) | x 0 ≤ t} ∨ ∃ j, x ∈ P' j := by
           rw [Fin.exists_fin_succ]; simp
         have hx' : (∃ j, x ∈ P' j) ↔ x ∈ D' := by rw [← hP'.2.1]; simp
         rw [mem_iUnion, hu, hx', hD']
@@ -215,7 +214,7 @@ lemma equi : ∀ k : ℕ, ∀ D : Set E, Convex ℝ D → volume D ≠ ⊤ →
           · exact Or.inr ⟨h, h'⟩
       · have hsub : ∀ j, P' j ⊆ D' := fun j => by
           rw [← hP'.2.1]; exact subset_iUnion P' j
-        have hz0 : ∀ j, volume ((D ∩ {x : E | x 0 ≤ t}) ∩ P' j) = 0 := fun j => by
+        have hz0 : ∀ j, volume ((D ∩ {x : (EuclideanSpace ℝ (Fin 2)) | x 0 ≤ t}) ∩ P' j) = 0 := fun j => by
           refine measure_mono_null ?_ (vol_line t)
           rintro x ⟨⟨_, hx1⟩, hx2⟩
           have := (hsub j hx2).2
@@ -242,7 +241,7 @@ lemma equi : ∀ k : ℕ, ∀ D : Set E, Convex ℝ D → volume D ≠ ⊤ →
           field_simp
           ring
 
-lemma sum_area {n : ℕ} (C : Set E) (hC : volume C ≠ ⊤) (P : Fin n → Set E)
+lemma sum_area {n : ℕ} (C : Set (EuclideanSpace ℝ (Fin 2))) (hC : volume C ≠ ⊤) (P : Fin n → Set (EuclideanSpace ℝ (Fin 2)))
     (hP : IsDivision C n P) : ∑ i, (volume (P i)).toReal = (volume C).toReal := by
   obtain ⟨hc, rfl, hd⟩ := hP
   rw [measure_iUnion₀ (fun i j h => hd h) (fun i => (hc i).nullMeasurableSet volume), tsum_fintype,
