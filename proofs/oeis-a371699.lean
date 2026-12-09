@@ -15,4 +15,4 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a371699.main) := by
     decide +kernel
   have upper := (h 136 (by decide)).trans hb
   exact (show ∀ n < 106, ¬ descending n by decide +kernel) (a 136) (by omega)
-    (Nat.sInf_mem ⟨342, (by decide +kernel : descending 342)⟩)
+    (Nat.sInf_mem (show {n | descending n}.Nonempty from ⟨342, by decide +kernel⟩))
