@@ -1,8 +1,9 @@
 import OMAStatements.S_mo_180160
 import Mathlib
 
-open MeasureTheory ProbabilityTheory in
-open scoped ENNReal unitInterval in
+open MeasureTheory ProbabilityTheory OMA.S_mo_180160
+open scoped ENNReal unitInterval
+
 theorem mo180160_inner (N : ℕ) (p : unitInterval) (s : ℝ) (hs : 0 ≤ s) :
     ∫⁻ j, ENNReal.ofReal (s ^ j) ∂(binomial N p) = ENNReal.ofReal ((1 - (p : ℝ) + (p : ℝ) * s) ^ N) := by
   rw [← ofReal_integral_eq_lintegral_ofReal (integrable_binomial _)
@@ -17,20 +18,15 @@ theorem mo180160_inner (N : ℕ) (p : unitInterval) (s : ℝ) (hs : 0 ≤ s) :
   rw [smul_eq_mul]
   ring
 
-open MeasureTheory ProbabilityTheory in
-open scoped ENNReal unitInterval in
 theorem OMA.solution : type_of% @OMA.S_mo_180160.main := by
   intro n p μ h0 hstep
   have hp0 : (0 : ℝ) ≤ p := unitInterval.nonneg p
   have hp1 : (p : ℝ) ≤ 1 := unitInterval.le_one p
-  have hoff : ∀ s : ℝ, 0 ≤ s → 0 ≤ OMA.S_mo_180160.offspring n p s := by
-    intro s hs
-    unfold OMA.S_mo_180160.offspring
-    apply pow_nonneg
-    nlinarith
+  have hoff (s : ℝ) (hs : 0 ≤ s) : 0 ≤ offspring n p s := by
+    exact pow_nonneg (add_nonneg (sub_nonneg.mpr hp1) (mul_nonneg hp0 hs)) _
   have key : ∀ i : ℕ, ∀ s : ℝ, 0 ≤ s →
       ∫⁻ k, ENNReal.ofReal (s ^ k) ∂(μ i) =
-        ENNReal.ofReal ((OMA.S_mo_180160.offspring n p)^[i] s) := by
+        ENNReal.ofReal ((offspring n p)^[i] s) := by
     intro i
     induction i with
     | zero =>
@@ -41,11 +37,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_180160.main := by
       intro s hs
       rw [hstep, Measure.lintegral_bind (measurable_of_countable _).aemeasurable
         (measurable_of_countable _).aemeasurable]
-      have e : ∀ k : ℕ, ∫⁻ j, ENNReal.ofReal (s ^ j) ∂(binomial (n * k) p) =
-          ENNReal.ofReal ((OMA.S_mo_180160.offspring n p s) ^ k) := by
-        intro k
-        rw [mo180160_inner _ p s hs, OMA.S_mo_180160.offspring, ← pow_mul]
-      simp_rw [e]
+      simp_rw [mo180160_inner _ p s hs, pow_mul]
+      change (∫⁻ k, ENNReal.ofReal (offspring n p s ^ k) ∂μ i) = _
       rw [ih _ (hoff s hs), Function.iterate_succ_apply]
   intro i m s hs
   have hs0 : 0 ≤ s := by linarith
@@ -57,9 +50,5 @@ theorem OMA.solution : type_of% @OMA.S_mo_180160.main := by
     intro k hk
     exact ENNReal.ofReal_le_ofReal (pow_le_pow_right₀ hs.le hk)
   rw [ENNReal.le_div_iff_mul_le (Or.inl (by simp [hsm])) (Or.inl ENNReal.ofReal_ne_top)]
-  calc μ i {k | m ≤ k} * ENNReal.ofReal (s ^ m)
-      = ENNReal.ofReal (s ^ m) * μ i {k | m ≤ k} := mul_comm _ _
-    _ ≤ ENNReal.ofReal (s ^ m) *
-        μ i {k : ℕ | ENNReal.ofReal (s ^ m) ≤ ENNReal.ofReal (s ^ k)} := by
-      gcongr
-    _ ≤ _ := hmk
+  rw [mul_comm]
+  exact le_trans (by gcongr) hmk
