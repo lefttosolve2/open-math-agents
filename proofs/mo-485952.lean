@@ -3,9 +3,7 @@ import Mathlib
 open MeasureTheory Set Filter OMA.S_mo_485952
 private theorem splitL (l : ℝ × ℝ →L[ℝ] ℝ) (u v : ℝ) : l (u,v) = u * l (1,0) + v * l (0,1) := by
  have h : (u,v) = u • ((1,0) : ℝ × ℝ) + v • ((0,1) : ℝ × ℝ) := by ext <;> simp
- calc
-  l (u,v) = l (u • ((1,0) : ℝ × ℝ) + v • ((0,1) : ℝ × ℝ)) := congrArg l h
-  _ = _ := by simp only [map_add, map_smul, smul_eq_mul]
+ simpa only [map_add, map_smul, smul_eq_mul] using congrArg l h
 
 theorem OMA.solution : type_of% @OMA.S_mo_485952.main := by
  intro a b T L B D hB hi hD hn ha hb cB cD ci cA v j w F ⟨M,hM⟩
@@ -21,19 +19,20 @@ theorem OMA.solution : type_of% @OMA.S_mo_485952.main := by
   simp only [Equiv.apply_symm_apply] at h
   have he := h.unique (hasDerivAt_const s y)
   rw [splitL] at he
-  have eq : k = w s y := by
-   apply (eq_div_iff (hn s _)).2
-   dsimp [v]; simp only [one_mul] at he; linarith
-  rwa [← eq]
+  convert hk using 1
+  symm
+  apply (eq_div_iff (hn s _)).2
+  dsimp [v, j]
+  simp only [one_mul] at he
+  linarith
  refine ⟨hw, ?_⟩
- have hF (s x : ℝ) : HasDerivAt (fun t => A L T t x) (F s x) s := by
-  have h := (hD s x).comp_hasDerivAt s ((ht s x).prodMk (hw s x))
-  exact h
  have cv : Continuous (v 0) := cB.clm_apply continuous_const
  have cj : Continuous (j 0) := cB.clm_apply continuous_const
  have cw : Continuous (w 0) := (cv.comp ci).neg.div (cj.comp ci) (fun x => hn 0 _)
  have cf : Continuous (F 0) := cD.clm_apply (cv.prodMk cw)
- have hd := (intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := volume) (Ioo_mem_nhds (by norm_num : (-1:ℝ)<0) (by norm_num : (0:ℝ)<1)) (Eventually.of_forall fun s => (cA s).aestronglyMeasurable) ((cA 0).intervalIntegrable a b) cf.aestronglyMeasurable (ae_of_all _ fun x hx s hs => by simpa [Real.norm_eq_abs] using hM s hs x (uIoc_subset_uIcc hx)) (intervalIntegrable_const) (ae_of_all _ fun x _ s _ => hF s x)).2
+ have hd := (intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := volume) (Ioo_mem_nhds (by norm_num : (-1:ℝ)<0) (by norm_num : (0:ℝ)<1)) (Eventually.of_forall fun s => (cA s).aestronglyMeasurable) ((cA 0).intervalIntegrable a b) cf.aestronglyMeasurable (ae_of_all _ fun x hx s hs => by simpa [Real.norm_eq_abs] using hM s hs x (uIoc_subset_uIcc hx)) (intervalIntegrable_const) (ae_of_all _ fun x _ s _ => by
+  have h := (hD s x).comp_hasDerivAt s ((ht s x).prodMk (hw s x))
+  exact h)).2
  let g := fun x => w 0 x * D 0 x (0,1)
  have cg : Continuous g := cw.mul (cD.clm_apply continuous_const)
  have ch := intervalIntegral.integral_comp_mul_deriv' (a:=a) (b:=b) (fun x _ => hx x) cj.continuousOn cg.continuousOn
@@ -49,9 +48,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_485952.main := by
  have heq : (∫ x in a..b, (D 0 x (1,0) - D 0 (T 0 x) (0,1)) * v 0 x) = ∫ x in a..b, F 0 x := by
   calc
    _ = ∫ x in a..b, f x + q x := by apply intervalIntegral.integral_congr; intro x _; dsimp [f,q]; ring
-   _ = (∫ x in a..b, f x) + ∫ x in a..b, q x := intervalIntegral.integral_add (cf'.intervalIntegrable ..) (cq.intervalIntegrable ..)
-   _ = (∫ x in a..b, f x) + ∫ x in a..b, g x := by rw [← ch]
-   _ = ∫ x in a..b, f x + g x := (intervalIntegral.integral_add (cf'.intervalIntegrable ..) (cg.intervalIntegrable ..)).symm
+   _ = ∫ x in a..b, f x + g x := by
+    rw [intervalIntegral.integral_add (cf'.intervalIntegrable ..) (cq.intervalIntegrable ..),
+      intervalIntegral.integral_add (cf'.intervalIntegrable ..) (cg.intervalIntegrable ..), ch]
    _ = _ := by apply intervalIntegral.integral_congr; intro x _; exact (splitL _ _ _).symm
- rw [heq]
- exact hd
+ rwa [heq]
