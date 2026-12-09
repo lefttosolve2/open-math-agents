@@ -153,6 +153,17 @@ lint(SF, GOOD_ST + "theorem extra : 1 = 1 := rfl\n", False, "only `theorem main`
 lint(SF, GOOD_ST.replace(f"namespace {SNS}", "namespace Wrong"), False, "namespace", "statement: wrong namespace")
 lint(SF, GOOD_ST.replace("import Mathlib", f"import {P['module']}"), False, "Mathlib only", "statement: non-Mathlib import")
 lint(f"statements/{P['id']}.lean", GOOD_ST, False, "not a problem waiting", "statement: for a problem that already has one")
+# the same formal statement already on main under another id: one proof would be credited once per copy
+U2 = EXTRA["problems"][1]["id"]
+SNS2 = f"OMA.S_{SAN(U2)}"
+twin = Path(tmp, "statements", U2 + ".lean")
+twin.write_text(GOOD_ST.replace(SNS, SNS2).replace("import Mathlib\n", "import Mathlib\n/-! the other entry -/\n"))
+lint(SF, GOOD_ST, False, f"statements/{U2}.lean", "statement: same statement as one on main under another id")
+lint(SF, GOOD_ST.replace("theorem main : ∀ n : ℕ,", "theorem main : ∀ n : ℕ, -- same\n  "), False,
+     f"statements/{U2}.lean", "statement: same statement, comment and line break inside main")
+lint(SF, GOOD_ST.replace("Good n := by", "Good (n + 1) := by"), True, name="statement: a different statement next to one on main")
+lint(SF, GOOD_ST.replace("n = n", "n + 0 = n"), True, name="statement: same main, different definition")
+twin.unlink()
 
 # ---- reductions -------------------------------------------------------------------------------
 RF = f"reductions/{RED}.lean"
@@ -240,7 +251,7 @@ for good in ("∀ n : ℕ, n ≤ n + 1", "∀ n : ℕ, (n ≤ n + 1) → 0 < n +
 cache = Path(tmp, "lint-ids")
 long_id = "mo-12345"
 statement = Path(tmp, "statements", long_id + ".lean")
-statement.write_text(GOOD_ST.replace(SNS, "OMA.S_" + SAN(long_id)))
+statement.write_text(GOOD_ST.replace(SNS, "OMA.S_" + SAN(long_id)).replace("Good n := by", "Good (n + 2) := by"))  # (not a copy of the statement above)
 command = [sys.executable, "-I", os.path.join(ROOT, "tools", "lint.py"),
            str(statement.relative_to(tmp)), "data/catalog.json"]
 
@@ -279,7 +290,7 @@ proposals.mkdir(parents=True)
 compare_cached(True)
 secondary = "from-secondary"
 extra2.write_text(json.dumps({"rows": [[secondary]]}))
-lint(f"statements/{secondary}.lean", GOOD_ST.replace(SNS, "OMA.S_" + SAN(secondary)),
+lint(f"statements/{secondary}.lean", GOOD_ST.replace(SNS, "OMA.S_" + SAN(secondary)).replace("Good n := by", "Good (n + 3) := by"),
      True, name="statement from the secondary catalog")
 
 shutil.rmtree(tmp)

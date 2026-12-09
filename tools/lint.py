@@ -476,6 +476,42 @@ elif ftype == "statement":
         errors.append("exactly one sorry is allowed: the body of main (definitions must be complete)")
     if re.search(r"\b(theorem|lemma)\s+(?!main\b)\S+", code):
         errors.append("only `theorem main` may be declared as a theorem (put no proofs in a statement file)")
+    # The same formal statement under another id (one theorem stated again for each member of an OEIS family, or for
+    # a duplicate question) would let one proof be credited once per copy (Dec 2026: 116 groups of identical statements
+    # on main, 105 extra proofs). Compared with the statements on main when they are present (the trusted re-lint and
+    # the batch checks have them; the untrusted check does not): comments, the file's own namespace and whitespace are
+    # ignored. A cheap pass on the text of `theorem main` picks the candidates; only those are compared in full.
+    if mains and os.path.isdir("statements"):
+        def _same_text(c, own_ns):
+            return " ".join(re.sub(r"(?<![\w.])" + re.escape(own_ns) + r"(?![\w])", "NS", c).split())
+        main_re = re.compile(r"\btheorem\s+main\s*:(.*?):=", re.S)
+        def _main_texts(c):   # every `theorem main : ... :=` span (one may sit in a comment), comments dropped
+            return {" ".join((re.sub(r"/-.*?-/|--[^\n]*", " ", t, flags=re.S) if "-" in t else t).split())
+                    for t in main_re.findall(c)}
+        mine = _same_text(code, ns)
+        mine_main = " ".join(main_re.search(code).group(1).split())
+        # its longest word must appear in a copy (a plain byte search, so the 40,000 files take well under a second)
+        probe = max(mine_main.split() or [""], key=len).encode("utf-8")
+        for f in sorted(Path("statements").glob("*.lean")):
+            other = f.stem
+            if other == pid or not re.fullmatch(r"[A-Za-z0-9_.'\-]+", other):
+                continue
+            try:
+                raw_bytes = f.read_bytes()
+                if probe not in raw_bytes:
+                    continue
+                raw_other = raw_bytes.decode("utf-8")
+            except (OSError, UnicodeDecodeError):
+                continue
+            if mine_main not in _main_texts(raw_other):
+                continue
+            saved = list(errors)
+            other_code = strip_comments(raw_other)
+            del errors[:]; errors.extend(saved)   # (an odd file on main is not this file's error)
+            if _same_text(other_code, f"OMA.{ssan(other)}") == mine:
+                errors.append(f"the same statement is already on main as statements/{other}.lean: prove that one, or state "
+                              "what this problem asks that the other does not")
+                break
     theorem = f"{ns}.main"
     out["module"] = f"OMAStatements.{ssan(pid)}"
 else:  # reduction

@@ -46,8 +46,12 @@ function reductionHypotheses(src) {
 }
 const FILE_RE = /^(proofs|reductions|statements)\/([A-Za-z0-9_.'\-]+)\.lean$/;
 
-// 1. Squash commits of main: "<title> (#N)" with exactly one file.
-const log = run("git", ["log", ref, "--no-renames", "--format=@@%H%x09%s", "--name-status"]);
+// 1. The commits of main itself: "<title> (#N)" with exactly one file. Only the first-parent chain is main's own
+// history (squash commits, and the merger's two-parent merges, tools/git_merge.sh, compared with their first parent):
+// a commit reached through a second parent is a contributor's branch commit, whose subject the contributor chose, so
+// it must never name a pull request here.
+const log = run("git", ["log", ref, "--first-parent", "--diff-merges=first-parent", "--no-renames", "--format=@@%H%x09%s",
+  "--name-status"]);
 const commits = [];
 for (const line of log.split("\n")) {
   if (line.startsWith("@@")) { const [sha, subj] = line.slice(2).split("\t"); commits.push({ sha, subj, files: [] }); }

@@ -134,7 +134,7 @@ class CheckStagingTest(unittest.TestCase):
         stmt_body = (
             "import Mathlib\n"
             "namespace OMA.S_proposal_fixture\n"
-            "theorem main : ∀ n : Nat, (0 + n) + 0 = n := by sorry\n"
+            "theorem main : ∀ n : Nat, 0 + (n + 0) = n := by sorry\n"
             "end OMA.S_proposal_fixture\n"
         )
         (self.repo / "content/proposals").mkdir(parents=True)
