@@ -4,12 +4,13 @@ import Mathlib
 # OEIS A187810: Smallest prime(m) with exactly three primes in (prime(m)*n, prime(m+1)*n)
 
 Source: https://oeis.org/A187810
+OEIS authors: Vladimir Shevelev and Peter J. C. Moses
 Credit: Sudharsan Rajendiran
 
-A187810(n), offset 2, is the smallest prime `prime(m)` such that the open interval
-`(prime(m) * n, prime(m+1) * n)` contains exactly three primes. The entry conjectures that, in the
-supposition that there are infinitely many twin primes, every term beginning with the fourth (n = 5) is `2` or a lesser twin
-prime (A001359). We state this implication for all `n ≥ 5`.
+The OEIS conjecture assumes infinitely many twin primes and starts at the
+fourth term (`n = 5`). When a qualifying interval exists, `a n` is its
+least starting prime. Otherwise `sInf ∅ = 0` in `ℕ`, so `a n = 2` and the
+first disjunct of `main` holds. The OEIS definition presupposes existence.
 
 Conventions: primes are indexed from `0` by `Nat.nth Nat.Prime`; the index `m` is an `sInf`; the
 number of primes in the open interval is a `Finset.Ioo` count. A lesser twin prime is a prime `p`
