@@ -94,14 +94,16 @@ private theorem high_at_odd {q u z m : ℕ} (qp : q.Prime) (simple : ¬q^2 ∣ m
   exact (padicValNat_dvd_iff_le up.ne').mpr (by omega)
 
 /-- The predecessor of the base is squarefull outside primes that occur twice in the exponent. -/
-theorem squarefull_away_below (P : Finset ℕ) {a m : ℕ} (ha : 1<a) (om : Odd m)
+theorem squarefull_away_below_of_positive (P : Finset ℕ) {a m : ℕ} (ha : 1<a) (mp : 0 < m) (atTwo : 2∈P ∨ Odd m)
     (support : ∀ q, q.Prime → q^2 ∣ m → q∈P) (full : Cubefull (a^m-1)) : SquarefullAway P (a-1) := by
-  have greater : 1<a^m := one_lt_pow₀ ha om.pos.ne'
+  have greater : 1<a^m := one_lt_pow₀ ha mp.ne'
   intro q hq away
   obtain ⟨qp,du,-⟩ := Nat.mem_primeFactors.mp hq
   have dvd := du.trans (Nat.sub_one_dvd_pow_sub_one a m)
   by_cases eq : q=2
   · subst q
+    obtain incl | om := atTwo
+    · exact (away incl).elim
     have high := full 2 (Nat.mem_primeFactors.mpr ⟨Nat.prime_two,dvd,by omega⟩)
     have rem := odd_power_mod_four (a:=a) (by omega) om
     norm_num at high ⊢
@@ -111,8 +113,13 @@ theorem squarefull_away_below (P : Finset ℕ) {a m : ℕ} (ha : 1<a) (om : Odd 
     intro bad
     have one : a-(a-1)=1 := by omega
     exact qp.not_dvd_one (one ▸ Nat.dvd_sub bad du)
-  have lift := padicValNat.pow_sub_pow (qp.odd_of_ne_two eq) (y:=1) ha du nc (n:=m) om.pos.ne'
-  exact high_at_odd qp (fun d => away (support q qp d)) om.pos.ne' (by omega) (by omega) full dvd (by simpa using lift)
+  have lift := padicValNat.pow_sub_pow (qp.odd_of_ne_two eq) (y:=1) ha du nc (n:=m) mp.ne'
+  exact high_at_odd qp (fun d => away (support q qp d)) mp.ne' (by omega) (by omega) full dvd (by simpa using lift)
+
+/-- The original odd-exponent predecessor test. -/
+theorem squarefull_away_below (P : Finset ℕ) {a m : ℕ} (ha : 1<a) (om : Odd m)
+    (support : ∀ q, q.Prime → q^2 ∣ m → q∈P) (full : Cubefull (a^m-1)) : SquarefullAway P (a-1) :=
+  squarefull_away_below_of_positive P ha om.pos (Or.inr om) support full
 
 /-- The analogous squarefull condition holds above the power. -/
 theorem squarefull_away_above (P : Finset ℕ) {a m : ℕ} (ha : 1<a) (om : Odd m)
