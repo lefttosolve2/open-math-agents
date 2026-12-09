@@ -12,7 +12,7 @@ $$
 D_{a^\delta}(m)+D_{a^\delta}(n')\le53. \tag{1}
 $$
 
-The same divisor count holds with the larger cutoff $Y=a^{2/59}(\log a)^3$. In particular $\Omega(m)+\Omega(n^\prime)\le781$, where $\Omega$ counts prime factors with multiplicity. Each counted divisor $k$ forces a different odd repeated prime with Fibonacci rank of apparition $j=m/k$ or $j=n'/k$. That prime is at least $j-1$ and is 1 modulo 4. The large-$a$ threshold can depend on $\kappa,\delta$ and the fixed bounds in the assumptions. The unrestricted exponent bound remains open.
+The same divisor count holds with the larger cutoff $Y=a^{2/59}(\log a)^3$. In particular $\Omega(m)+\Omega(n^\prime)\le769$, where $\Omega$ counts prime factors with multiplicity. Each counted divisor $k$ forces a different odd repeated prime with Fibonacci rank of apparition $j=m/k$ or $j=n'/k$. That prime is at least $j-1$ and is 1 modulo 4. The large-$a$ threshold can depend on $\kappa,\delta$ and the fixed bounds in the assumptions. The unrestricted exponent bound remains open.
 
 ## Weights available to the two square rows
 
@@ -57,6 +57,24 @@ For $T=t_1+t_2$, this gives $T\le26$ and $(e_1-1)+(e_2-1)\le53-2T$. Both $h_j\le
 
 Put $z=a^{\delta/6}$. Six different primes $\le z$ dividing either index would give 64 divisors $\le a^\delta$. If both indices had at least five such primes, they would give at least 32+32 divisors. Therefore the two lists have at most nine entries in total. They both contain 3, and their indices have gcd 3. At most seven distinct primes different from 3 and at most z divide their product.
 
+## The endpoint bound and its equality case
+
+Use the endpoint window $Y=\lfloor a^{2/59}(\log a)^3\rfloor$, with $Z=\lfloor Y/3^{50}\rfloor$. The valuation bounds and weighted allocation still apply. Both $h_j=O(a)$ satisfy $h_j^2\le Z^{59}$ eventually, since $Z^{59}/a^2$ tends to infinity.
+
+For $M,Z>0$, put $r=\Omega(M)$ and $t=D_Z(M)$. When $t\le r$, let $A$ be the product of its $t$ smallest prime factors with multiplicity. The partial products from 1 through $A$ would give $t+1$ divisors at most $Z$ if $A\le Z$. Therefore $A>Z$. Every remaining prime factor is at least every one of the first $t$, so $A^r\le M^t$. It follows that $M^2\le Z^{59}$ implies $2r<59t$. When $r<t$ the same inequality follows directly.
+
+Thus $2\Omega(h_1)+2\Omega(h_2)\le59T-2$. The weighted allocation gives $e_1+e_2\le55-2T$ and $T\le26$. Adding these estimates gives
+
+$$
+2\bigl(\Omega(m)+\Omega(n')\bigr)\le55T+108\le1538.
+$$
+
+Equality forces $T=26$ and $e_1+e_2=3$. The cofactor whose index has 3-adic valuation two has $t=1$, by the weighted allocation. The other has $t=25$. The strict factor-count estimates force the two 3-free cofactors to have 29 and 737 prime factors respectively.
+
+Write $H$ for the 737-factor cofactor. Every prime factor $q$ of $H$ is at most $Z$. Otherwise $(H/q)^2\le Z^{57}$, $D_Z(H/q)\le25$, and the same geometric-mean argument gives $2\cdot736<57\cdot25$, a contradiction. Let $B$ be the product of the first 24 factors of $H$ in increasing order. Then $B^{737}\le H^{24}\le Z^{708}$, so $B\le Z$. Its 25 successive partial products include 1 and the first prime and exhaust all divisors of $H$ through $Z$. Every prime dividing $H$ lies among them, and all partial products after the first prime are composite. Hence $H=p^{737}$ for a prime $p$.
+
+Consequently, if the bound 769 is attained, the two indices are $3p^{737}$ and $9h$ in some order, where $\Omega(h)=29$ and $h$ has no prime factor at most $Z$. In particular $i=3p^{737}+2$ or $i=3p^{737}-4$. For $i\le X$ this gives at most $2\lfloor((X+4)/3)^{1/737}\rfloor$ possible indices attaining 769. Existence of an equality case remains open.
+
 ## A stronger prime bound in a smaller window
 
 Put $G=\log a/\log\log a$. For every $k\le\exp(G/4000)$ counted from either cofactor, its repeated recipient may be chosen above $a\exp(G/53)$. Indeed, for each of at most 57 repeated primes $b\le T=a\exp(G/53)$, Stewart’s Lemma 4.3 bounds its log contribution to $F_m$ or $F_{n^\prime}$ by
@@ -69,4 +87,4 @@ For the finitely many primes below the effective threshold in the lemma, lifting
 
 ## Scope of the Lean proof
 
-The Lean module proves the exact gcd of the two Fibonacci cofactors, separation of primitive recipients, the 53-slot count from explicit recipient witnesses, the congruence for square rows, and both the prime-factor block inequality and the 781 bound from the stated finite hypotheses. The construction of the primitive witnesses, its asymptotic threshold, and its application to the branch use the analytic argument above. [Lean source](Research/ReciprocalFibonacciPacking.lean)
+The Lean module proves the exact gcd of the two Fibonacci cofactors, separation of primitive recipients, the 53-slot count from explicit recipient witnesses, the congruence for square rows, the prime-factor block and geometric-mean inequalities, and the 769 bound and prime-power equality classification from the stated finite hypotheses. The construction of the primitive witnesses, its asymptotic threshold, and its application to the branch use the analytic argument above. [Lean source](Research/ReciprocalFibonacciPacking.lean)

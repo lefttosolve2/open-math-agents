@@ -272,6 +272,213 @@ theorem two_multiplicities_le_781 {v w h k Y Z : ℕ}
   simp only [Nat.add_mul,one_mul] at alloc
   omega
 
+
+private theorem prod_le_common_power (l : List ℕ) (q : ℕ) (le : ∀ p∈l, p ≤ q) :
+    l.prod ≤ q^l.length := by
+  induction l with
+  | nil => simp
+  | cons p l ih =>
+    simp only [List.prod_cons,List.length_cons,pow_succ']
+    exact Nat.mul_le_mul (le p (by simp)) (ih (fun z hz => le z (by simp [hz])))
+
+private theorem sorted_cross_power (l r : List ℕ) (le : ∀ p∈l, ∀ q∈r, p ≤ q) :
+    l.prod^r.length ≤ r.prod^l.length := by
+  induction r with
+  | nil => simp
+  | cons q r ih =>
+    simp only [List.length_cons,pow_succ',List.prod_cons,mul_pow]
+    exact Nat.mul_le_mul (prod_le_common_power l q (fun p hp => le p hp q (by simp)))
+      (ih (fun p hp z hz => le p hp z (by simp [hz])))
+
+private theorem prefix_geometric_mean (f : List ℕ) (sorted : f.Pairwise (· ≤ ·)) (k : ℕ) :
+    (f.take k).prod^f.length ≤ f.prod^(f.take k).length := by
+  let l := f.take k
+  let r := f.drop k
+  have parts : l ++ r = f := List.take_append_drop _ _
+  have pair : (l ++ r).Pairwise (· ≤ ·) := parts ▸ sorted
+  have cross := sorted_cross_power l r (List.pairwise_append.mp pair).2.2
+  change l.prod^f.length ≤ f.prod^l.length
+  rw [←parts,List.length_append,List.prod_append,pow_add,mul_pow]
+  exact Nat.mul_le_mul_left _ cross
+
+/-- Fractional cutoff exponents via the geometric mean of the smallest prime factors. -/
+theorem primeFactorMultiplicity_fraction {m Y b d : ℕ} (hm : 0 < m) (hY : 0 < Y)
+    (hd : 0 < d) (db : d ≤ b) (size : m^d ≤ Y^b) :
+    d * m.primeFactorsList.length < b * smallDivisorCount m Y := by
+  let f := m.primeFactorsList
+  let k := smallDivisorCount m Y
+  have hk : 0 < k := smallDivisorCount_pos hm hY
+  by_cases short : f.length < k
+  · exact (Nat.mul_lt_mul_of_pos_left short hd).trans_le (Nat.mul_le_mul_right k db)
+  have fits : k ≤ f.length := by omega
+  let l := f.take k
+  let r := f.drop k
+  have len : l.length = k := by simp [l,Nat.min_eq_left fits]
+  have ident : l++r=f := by simp [l,r]
+  have fg : f.prod=m := Nat.prod_primeFactorsList hm.ne'
+  have lr : l.prod*r.prod = m := by rw [←List.prod_append,ident,fg]
+  have low : Y < l.prod := block_large hm l
+    (fun p hp => (Nat.prime_of_mem_primeFactorsList (List.mem_of_mem_take hp)).two_le)
+    ⟨r.prod,lr.symm⟩ len.ge
+  have pow_bound : (Y+1)^f.length ≤ m^k := by
+    calc (Y+1)^f.length ≤ l.prod^f.length := Nat.pow_le_pow_left low _
+         _ ≤ _ := by
+           rw [←fg,←len]
+           exact prefix_geometric_mean f (Nat.primeFactorsList_sorted m).pairwise k
+  have bound : ((Y+1)^f.length)^d ≤ (Y^b)^k := (Nat.pow_le_pow_left pow_bound d).trans (by
+    rw [←pow_mul,Nat.mul_comm k d,pow_mul]
+    exact Nat.pow_le_pow_left size k)
+  change d*f.length < b*k
+  by_contra! many
+  have pos : 0 < d*f.length := Nat.mul_pos hd (hk.trans_le fits)
+  have lower := Nat.pow_le_pow_right hY many
+  have strict := Nat.pow_lt_pow_left (show Y < Y+1 by omega) pos.ne'
+  rw [←pow_mul,Nat.mul_comm f.length d,←pow_mul] at bound
+  omega
+
+private theorem smallDivisorCount_mono {g h Z : ℕ} (hh : 0 < h) (dvd : g ∣ h) :
+    smallDivisorCount g Z ≤ smallDivisorCount h Z := by
+  apply Finset.card_le_card
+  intro x hx
+  obtain ⟨hd,le⟩ := Finset.mem_filter.mp hx
+  exact Finset.mem_filter.mpr ⟨Nat.mem_divisors.mpr ⟨(Nat.mem_divisors.mp hd).1.trans dvd,hh.ne'⟩,le⟩
+
+set_option exponentiation.threshold 800 in
+/-- At the extremal allocation, the cofactor with 737 prime factors is a prime power. -/
+theorem extremal_cofactor_is_prime_power {h Z : ℕ} (hh : 0 < h) (hZ : 0 < Z)
+    (size : h^2 ≤ Z^59) (len : h.primeFactorsList.length = 737)
+    (card : smallDivisorCount h Z ≤ 25) : ∃ p : ℕ, p.Prime ∧ h = p^737 := by
+  let f := h.primeFactorsList
+  have fg : f.prod = h := Nat.prod_primeFactorsList hh.ne'
+  have allPrime (q) (hq : q ∈ f) : q.Prime := Nat.prime_of_mem_primeFactorsList hq
+  have allSmall (q) (hq : q ∈ f) : q ≤ Z := by
+    by_contra! big
+    have prime := allPrime q hq
+    have dvd := Nat.dvd_of_mem_primeFactorsList hq
+    obtain ⟨g,eq⟩ := dvd
+    have hg : 0 < g := by by_contra! z; simp [show g=0 by omega] at eq; omega
+    have gd : g ∣ h := eq ▸ dvd_mul_left _ _
+    have gsize : g^2 ≤ Z^57 := by
+      by_contra! large
+      have a : Z^2*Z^57 < q^2*g^2 :=
+        (Nat.mul_lt_mul_of_pos_left large (by positivity : 0<Z^2)).trans_le
+          (Nat.mul_le_mul_right _ (Nat.pow_le_pow_left big.le _))
+      rw [←mul_pow,←eq,←pow_add] at a
+      exact (not_lt_of_ge size) a
+    have bound := primeFactorMultiplicity_fraction hg hZ (by decide : 0<2) (by decide : 2≤57) gsize
+    have caps := (smallDivisorCount_mono hh gd (Z:=Z)).trans card
+    have perm := Nat.perm_primeFactorsList_mul (a:=q) (b:=g) prime.ne_zero hg.ne'
+    have lengths := perm.length_eq
+    rw [←eq, len, List.length_append,Nat.primeFactorsList_prime prime] at lengths
+    simp only [List.length_singleton] at lengths
+    omega
+  have len24 : (f.take 24).length=24 := by simp [f,len]
+  have cut := prefix_geometric_mean f (Nat.primeFactorsList_sorted h).pairwise 24
+  rw [fg,len24,show f.length=737 from len] at cut
+  have small : (f.take 24).prod ≤ Z := by
+    by_contra! big
+    have aa : Z^737 < (f.take 24).prod^737 := Nat.pow_lt_pow_left big (Nat.succ_ne_zero 736)
+    have a : Z^737 < h^24 := aa.trans_le cut
+    have b := Nat.pow_le_pow_left size 12
+    rw [←pow_mul,←pow_mul] at b
+    have c : Z^708 ≤ Z^737 := Nat.pow_le_pow_right hZ (by decide)
+    exact (a.trans_le (b.trans c)).false
+  obtain ⟨p,r,eqr⟩ := List.exists_cons_of_length_pos (by omega : 0 < (f.take 24).length)
+  have hp : p ∈ f := List.mem_of_mem_take (by rw [eqr]; simp)
+  have pp := allPrime p hp
+  have rp (q) (hq : q ∈ r) : 2 ≤ q := (allPrime q (List.mem_of_mem_take (by rw [eqr]; simp [hq]))).two_le
+  have rr : 0 < r.prod := prod_pos_of_two_le r rp
+  have product : p*r.prod ∣ h := by
+    rw [←fg,←List.take_append_drop 24 f,List.prod_append,eqr,List.prod_cons]
+    exact dvd_mul_right _ _
+  rw [eqr,List.prod_cons] at small
+  have allEq (q) (hq : q∈f) : q=p := by
+    by_contra neq
+    let V := (r.prod.divisors).image (p*·)
+    have rangeV {v} (hv : v∈V) : v∈SmallDivisors h Z ∧ p∣v := by
+      obtain ⟨d,hd,rfl⟩ := Finset.mem_image.mp hv
+      have dv := (Nat.mem_divisors.mp hd).1
+      exact ⟨Finset.mem_filter.mpr ⟨Nat.mem_divisors.mpr ⟨(Nat.mul_dvd_mul_left p dv).trans product,hh.ne'⟩,
+        (Nat.mul_le_mul_left p (Nat.le_of_dvd rr dv)).trans small⟩,dvd_mul_right _ _⟩
+    have qp := allPrime q hq
+    have noQ : q ∉ V := fun hqv => neq ((Nat.prime_dvd_prime_iff_eq pp qp).mp (rangeV hqv).2).symm
+    have noOne : 1 ∉ insert q V := by
+      intro h1
+      rcases Finset.mem_insert.mp h1 with eq | h1
+      · exact qp.ne_one eq.symm
+      · exact pp.not_dvd_one (rangeV h1).2
+    have sub : insert 1 (insert q V) ⊆ SmallDivisors h Z := by
+      intro w hw
+      rcases Finset.mem_insert.mp hw with rfl|hw
+      · exact Finset.mem_filter.mpr ⟨Nat.mem_divisors.mpr ⟨one_dvd _,hh.ne'⟩,hZ⟩
+      rcases Finset.mem_insert.mp hw with rfl|hw
+      · exact Finset.mem_filter.mpr ⟨Nat.mem_divisors.mpr ⟨Nat.dvd_of_mem_primeFactorsList hq,hh.ne'⟩,allSmall _ hq⟩
+      exact (rangeV hw).1
+    have bound := Finset.card_le_card sub
+    rw [Finset.card_insert_of_notMem noOne,Finset.card_insert_of_notMem noQ] at bound
+    have vcard : V.card = r.prod.divisors.card := Finset.card_image_of_injective _
+      (fun _ _ h => Nat.eq_of_mul_eq_mul_left pp.pos h)
+    rw [vcard] at bound
+    have rc := length_lt_divisors r rp
+    rw [eqr,List.length_cons] at len24
+    change (SmallDivisors h Z).card ≤ 25 at card
+    omega
+  refine ⟨p,pp,?_⟩
+  have rep : f = List.replicate 737 p := (List.eq_replicate_of_mem allEq).trans (by rw [show f.length=737 from len])
+  rw [←fg,rep,List.prod_replicate]
+
+/-- At the endpoint cutoff, the two cofactors have at most 769 prime factors.
+Equality forces the cofactor with single 3-part to be three times a 737th power of a prime. -/
+theorem two_multiplicities_le_769_and_equality {v w h k Y Z : ℕ}
+    (hv : 1 ≤ v) (hw : 1 ≤ w) (hh : 0 < h) (hk : 0 < k) (hZ : 0 < Z)
+    (fh : ¬3 ∣ h) (fk : ¬3 ∣ k) (vZ : 3^v*Z ≤ Y) (wZ : 3^w*Z ≤ Y)
+    (hsize : h^2 ≤ Z^59) (ksize : k^2 ≤ Z^59)
+    (budget : smallDivisorCount (3^v*h) Y + smallDivisorCount (3^w*k) Y ≤ 53) :
+    (3^v*h).primeFactorsList.length+(3^w*k).primeFactorsList.length ≤ 769 ∧
+    ((3^v*h).primeFactorsList.length+(3^w*k).primeFactorsList.length = 769 →
+      ∃ p : ℕ, p.Prime ∧
+        (v=1 ∧ w=2 ∧ h=p^737 ∧ k.primeFactorsList.length=29 ∧ smallDivisorCount k Z=1 ∨
+         w=1 ∧ v=2 ∧ k=p^737 ∧ h.primeFactorsList.length=29 ∧ smallDivisorCount h Z=1)) := by
+  let d := smallDivisorCount h Z
+  let e := smallDivisorCount k Z
+  have hd : 1 ≤ d := smallDivisorCount_pos hh hZ
+  have he : 1 ≤ e := smallDivisorCount_pos hk hZ
+  have alloc : (v+1)*d + (w+1)*e ≤ 53 :=
+    (Nat.add_le_add (three_part_divisor_count hh fh vZ) (three_part_divisor_count hk fk wZ)).trans budget
+  have sum : 2*(d+e) ≤ 53 := by
+    calc 2*(d+e) = 2*d+2*e := by ring
+         _ ≤ _ := (Nat.add_le_add (Nat.mul_le_mul_right d (by omega : 2 ≤ v+1))
+           (Nat.mul_le_mul_right e (by omega : 2 ≤ w+1))).trans alloc
+  have add_bound (x y : ℕ) (hx : 1 ≤ x) (hy : 1 ≤ y) : x+y-1 ≤ x*y := by
+    cases x with
+    | zero => omega
+    | succ x =>
+      cases y with
+      | zero => omega
+      | succ y => simp only [Nat.succ_mul,Nat.mul_succ]; omega
+  have a := add_bound v d hv hd
+  have b := add_bound w e hw he
+  have ah : 2*h.primeFactorsList.length < 59*d :=
+    primeFactorMultiplicity_fraction hh hZ (by decide) (by decide) hsize
+  have ak : 2*k.primeFactorsList.length < 59*e :=
+    primeFactorMultiplicity_fraction hk hZ (by decide) (by decide) ksize
+  rw [three_mul_length hh,three_mul_length hk]
+  have reserve := alloc
+  simp only [Nat.add_mul,one_mul] at reserve
+  refine ⟨by omega,fun equality => ?_⟩
+  have valuations : (v = 1 ∧ w = 2) ∨ (v = 2 ∧ w = 1) := by omega
+  rcases valuations with ⟨v1,w2⟩ | ⟨v2,w1⟩
+  · rw [v1,w2] at alloc
+    have ds : d=25 ∧ e=1 := by omega
+    have long : h.primeFactorsList.length=737 := by omega
+    obtain ⟨p,pp,power⟩ := extremal_cofactor_is_prime_power hh hZ hsize long ds.1.le
+    exact ⟨p,pp,Or.inl ⟨v1,w2,power,by omega,ds.2⟩⟩
+  · rw [v2,w1] at alloc
+    have ds : d=1 ∧ e=25 := by omega
+    have long : k.primeFactorsList.length=737 := by omega
+    obtain ⟨p,pp,power⟩ := extremal_cofactor_is_prime_power hk hZ ksize long ds.2.le
+    exact ⟨p,pp,Or.inr ⟨w1,v2,power,by omega,ds.1⟩⟩
+
 end FibonacciRecipientPacking
 #print axioms FibonacciRecipientPacking.fibonacci_cofactors_gcd
 #print axioms FibonacciRecipientPacking.square_row_mod_four
@@ -279,3 +486,6 @@ end FibonacciRecipientPacking
 #print axioms FibonacciRecipientPacking.primeFactorMultiplicity_lt
 #print axioms FibonacciRecipientPacking.two_multiplicities_le_1588
 #print axioms FibonacciRecipientPacking.two_multiplicities_le_781
+#print axioms FibonacciRecipientPacking.primeFactorMultiplicity_fraction
+#print axioms FibonacciRecipientPacking.extremal_cofactor_is_prime_power
+#print axioms FibonacciRecipientPacking.two_multiplicities_le_769_and_equality
