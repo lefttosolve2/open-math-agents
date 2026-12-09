@@ -2,6 +2,10 @@ import TernaryFormObstructions
 
 #print axioms TernaryObstructions.actual_prime_count_semiprime
 #print axioms TernaryObstructions.actual_prime_count_semiprime_uniform
+#print axioms TernaryObstructions.BoundedCoordinate.two_squares_uniform_zero_density
+#print axioms TernaryObstructions.BoundedCoordinate.finite_shifted_two_squares
+#print axioms TernaryObstructions.BoundedCoordinate.bounded_coordinate_uniform_zero_density
+#print axioms TernaryObstructions.BoundedCoordinate.bounded_coordinate_density_limit
 #print axioms TernaryObstructions.progression_cap
 #print axioms TernaryObstructions.interval_incidence
 #print axioms TernaryObstructions.adaptive_size
@@ -16,6 +20,8 @@ import TernaryFormObstructions
 #print axioms TernaryObstructions.dyadic_sieve_card_lower
 #print axioms TernaryObstructions.dyadic_sieve_eight_fifths
 #print axioms TernaryObstructions.dyadic_sieve_eight_fifths_lower
+#print axioms TernaryObstructions.BoundedCoordinate.prime_reciprocals_in_progression
+#print axioms TernaryObstructions.BoundedCoordinate.inert_mass
 #print axioms TernaryObstructions.lower_prime_window
 #print axioms TernaryObstructions.named_exception_spec
 #print axioms TernaryObstructions.named_exceptions_length
@@ -59,6 +65,8 @@ import TernaryFormObstructions
 #print axioms TernaryObstructions.semiprime_gap_count_lower
 #print axioms TernaryObstructions.semiprime_gap_uniform_lower
 #print axioms TernaryObstructions.semiprime_cutoff
+#print axioms TernaryObstructions.CoordinateCount.odd_two_square_count
+#print axioms TernaryObstructions.CoordinateCount.small_coordinate_count
 #print axioms TernaryObstructions.smooth_square_lower
 #print axioms TernaryObstructions.large_prime_floor_sum_add_smooth
 #print axioms TernaryObstructions.smooth_floor_gap
@@ -72,5 +80,9 @@ import TernaryFormObstructions
 #print axioms TernaryObstructions.SharpCovers.progression_coordinate_bound
 #print axioms TernaryObstructions.SharpCovers.unbounded_minimum_forty_three
 #print axioms TernaryObstructions.one_cover_lower_bound
+#print axioms TernaryObstructions.BoundedCoordinate.from_one_block
+#print axioms TernaryObstructions.BoundedCoordinate.crt_block_bound
+#print axioms TernaryObstructions.BoundedCoordinate.ZeroDensity.union
+#print axioms TernaryObstructions.BoundedCoordinate.ZeroDensity.translate
 #print axioms TernaryObstructions.Prescribed.isolating_coordinate_classes
 #print axioms TernaryObstructions.Prescribed.arbitrary_unique_coordinate

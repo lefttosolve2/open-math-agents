@@ -51,6 +51,10 @@ For any positive odd $T$ and any $B\ge T$, there are arbitrarily large represent
 
 For prime inputs one can force every coordinate through any prescribed $B$ to fail. More generally, every reduced residue class contains a reduced subprogression on which none of finitely many prescribed positive shifts leaves a sum of two squares. Dirichlet’s theorem supplies arbitrarily large primes in this subprogression. Together with Moroz’s eventual representation theorem, this implies that even among represented primes the least third coordinate is unbounded. [Lean proof for prime inputs](PrimeCoordinateGaps.lean) · [Moroz, Theorem 2 and Remark 2](https://www.numdam.org/item/AST_1992__209__275_0.pdf#page=3)
 
+## Frequency of small coordinates
+
+For every fixed $B$, the fraction of inputs representable with $z\le B$ tends to zero, uniformly in the starting point of the counting interval. In the progression $n\equiv7\pmod8$, a growing search through $o(\sqrt{\log X})$ coordinates still covers a fraction tending to zero up to $X$. The first assertion is proved in Lean. The growing-bound estimate combines finite counting lemmas in Lean with Landau’s classical asymptotic for sums of two squares. [Uniform density proof](BoundedCoordinateDensity.lean) · [Growing search bounds](CoordinateFrequency.md)
+
 ## The 147 exceptions in the finite interval
 
 The catalog's finite-coverage theorem supplies a representation for each eligible integer outside its list. The certificate here proves the missing direction, checking every admissible odd coordinate for all 147 listed numbers. At the endpoint $n=211055$, the 21 possible coordinates yield exactly 23 distinct obstruction primes in total. The theorem `last_odd_valuation_primes` identifies the full set. [Named exceptions](NamedExceptions.lean) · [Finite-coverage PR](https://github.com/lefttosolve2/open-math-agents/pull/234684)
