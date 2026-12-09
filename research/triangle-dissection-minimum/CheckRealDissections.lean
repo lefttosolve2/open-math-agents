@@ -1,3 +1,4 @@
+import PerfectJunctionRays
 import RegularGridDensity
 import RegularGridSixfold
 import SixfoldBoundaryIncidence
@@ -191,3 +192,5 @@ import TileCountProgressions
 #print axioms TriLower.RegularGrid.four_tile_equality
 #print axioms TriLower.RegularGrid.sixfold_density_error
 #print axioms TriLower.RegularGrid.sixfold_density_tendsto
+#print axioms TriLower.sixfold_mismatched_rays
+#print axioms TriLower.sixfold_junction_count

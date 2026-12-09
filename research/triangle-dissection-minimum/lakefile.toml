@@ -71,6 +71,7 @@ roots = [
   "RegularTriangularGrid",
   "RegularGridSixfold",
   "RegularGridDensity",
+  "PerfectJunctionRays",
   "RealDissections",
   "CheckRealDissections",
   "Adjacency",

@@ -22,6 +22,8 @@ A nonseparated perfect dissection exists for every tile count of at least 28. Wi
 
 The number of distinct sixfold vertices in one perfect dissection is unbounded. For every `n ≥ 15`, a single dissection has at least `floor((n−1)/29)` distinct points at which exactly six tiles have a vertex. Thus 30 tiles can have one such point, 59 tiles can have two, and 88 tiles can have three. Each insertion into a tile of side 2 in the 30-tile layout preserves the old points, adds 29 tiles and introduces another sixfold vertex outside the inserted region. The 30- and 31-tile layouts start two parity families giving an exact sixfold vertex at every order from 30 onward. Conversely, in a real-sided equilateral dissection with `k ≥ 1` distinct points that are each vertices of at least six tiles, the boundary forces `2k + 7 ≤ n`. For nontrivial perfect dissections the inequality also holds when `k = 0`. Thus the maximum sixfold-vertex count for a perfect order-`n` dissection lies between `floor((n−1)/29)` and `floor((n−7)/2)` for `n ≥ 15`.
 
+A separate written proof uses the no-translates condition to give `7k + 12 ≤ 2n` for every nontrivial perfect dissection. Lean verifies the unequal side lengths at a sixfold vertex and the final counting implication. The note gives the geometric charging and boundary arguments. [Proof and formal scope](PerfectSixfoldCount.md)
+
 ## Reproduce the check
 
 Install the Elan toolchain manager and run these commands from the directory containing `lakefile.toml`. The toolchain file selects Lean 4.33.1. Lake uses the dependency revisions recorded in `lake-manifest.json`. [Elan installation](https://lean-lang.org/install/)
