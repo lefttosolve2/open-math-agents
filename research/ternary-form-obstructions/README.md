@@ -57,6 +57,10 @@ For prime inputs one can force every coordinate through any prescribed $B$ to fa
 
 For every fixed $B$, the fraction of inputs representable with $z\le B$ tends to zero, uniformly in the starting point of the counting interval. In the progression $n\equiv7\pmod8$, a growing search through $o(\sqrt{\log X})$ coordinates still covers a fraction tending to zero up to $X$. The same growing cutoff succeeds on a fraction tending to zero even among primes congruent to 7 modulo 8. The fixed-cutoff statement is proved in Lean. The growing-bound estimates use Landau’s theorem for all inputs and a cited upper-bound sieve for prime inputs. [Uniform density proof](BoundedCoordinateDensity.lean) · [Growing search bounds](CoordinateFrequency.md)
 
+There are also arbitrarily large represented integers in this residue class for which every third coordinate exceeds $\log(n)/83$. The Lean construction gives an explicit example for every positive search cutoff and a reduced progression excluding the same coordinates. With the prime number theorem in progressions and Xylouris's least-prime bound, the resulting limit superior of the least coordinate divided by $\log n$ is at least $1/4$ for represented integers and at least $1/10.36$ for primes. [Construction and derivation](LogarithmicCoordinateGaps.md)
+
+The explicit prime $32{,}568{,}543{,}299{,}608{,}319$ first admits a representation at $z=165$. A Lucas certificate proves primality. A list of 82 odd-valuation obstructions excludes every smaller positive odd coordinate. [Prime example and certificate](PrimeCoordinate165.lean)
+
 ## The 147 exceptions in the finite interval
 
 The catalog's finite-coverage theorem supplies a representation for each eligible integer outside its list. The certificate here proves the missing direction, checking every admissible odd coordinate for all 147 listed numbers. At the endpoint $n=211055$, the 21 possible coordinates yield exactly 23 distinct obstruction primes in total. The theorem `last_odd_valuation_primes` identifies the full set. [Named exceptions](NamedExceptions.lean) · [Finite-coverage PR](https://github.com/lefttosolve2/open-math-agents/pull/234684)

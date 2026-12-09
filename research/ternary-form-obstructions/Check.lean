@@ -22,6 +22,13 @@ import TernaryFormObstructions
 #print axioms TernaryObstructions.dyadic_sieve_eight_fifths_lower
 #print axioms TernaryObstructions.BoundedCoordinate.prime_reciprocals_in_progression
 #print axioms TernaryObstructions.BoundedCoordinate.inert_mass
+#print axioms TernaryObstructions.LogCoordinateGaps.inertPart_eq_prod
+#print axioms TernaryObstructions.LogCoordinateGaps.log_inertPart
+#print axioms TernaryObstructions.LogCoordinateGaps.reference_at_power_sub_one
+#print axioms TernaryObstructions.LogCoordinateGaps.reduced_progression
+#print axioms TernaryObstructions.LogCoordinateGaps.represented_witness
+#print axioms TernaryObstructions.LogCoordinateGaps.arbitrarily_large_represented
+#print axioms TernaryObstructions.LogCoordinateGaps.prime_witness_of_least_prime_bound
 #print axioms TernaryObstructions.lower_prime_window
 #print axioms TernaryObstructions.named_exception_spec
 #print axioms TernaryObstructions.named_exceptions_length
@@ -43,6 +50,7 @@ import TernaryFormObstructions
 #print axioms TernaryObstructions.prefix_survivor_bound
 #print axioms TernaryObstructions.prefix_cover_of_missing
 #print axioms TernaryObstructions.Prescribed.arbitrary_odd_minimum
+#print axioms TernaryObstructions.LargePrimeCoordinate.prime_minimum_165
 #print axioms TernaryObstructions.exclude_finite_positive_shifts
 #print axioms TernaryObstructions.arbitrarily_large_prime_coordinate_gaps
 #print axioms TernaryObstructions.SharpCovers.arbitrarily_large_primes_with_nineteen_obstructions
@@ -67,6 +75,8 @@ import TernaryFormObstructions
 #print axioms TernaryObstructions.semiprime_gap_count_lower
 #print axioms TernaryObstructions.semiprime_gap_uniform_lower
 #print axioms TernaryObstructions.semiprime_cutoff
+#print axioms TernaryObstructions.CoordinateCount.odd_square_mod_four
+#print axioms TernaryObstructions.CoordinateCount.all_odd
 #print axioms TernaryObstructions.CoordinateCount.odd_two_square_count
 #print axioms TernaryObstructions.CoordinateCount.small_coordinate_count
 #print axioms TernaryObstructions.CoordinateCount.prime_minimum_49

@@ -3,12 +3,12 @@ import Mathlib
 namespace TernaryObstructions.CoordinateCount
 open Finset
 
-private theorem odd_square_mod_four (a : ℕ) : a^2 % 4 = a % 2 := by
+theorem odd_square_mod_four (a : ℕ) : a^2 % 4 = a % 2 := by
   have small : ∀ j : Fin 4, j.val^2 % 4 = j.val % 2 := by decide
   have eq := small ⟨a%4, Nat.mod_lt _ (by decide)⟩
   rwa [← Nat.pow_mod, Nat.mod_mod_of_dvd _ (by decide : 2 ∣ 4)] at eq
 
-private theorem all_odd {n x y z : ℕ} (mod8 : n%8=7) (rep : n=x^2+y^2+125*z^2) :
+theorem all_odd {n x y z : ℕ} (mod8 : n%8=7) (rep : n=x^2+y^2+125*z^2) :
     Odd x ∧ Odd y ∧ Odd z := by
   have h : x%2 + y%2 + z%2 ≡ n [MOD 4] := by
     have a : x^2 ≡ x%2 [MOD 4] := (odd_square_mod_four x).trans
