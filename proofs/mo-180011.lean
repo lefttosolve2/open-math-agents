@@ -49,18 +49,20 @@ theorem center_le : Subgroup.center SL3 ≤ K := by
 
 def a : SL3 := ⟨!![0,1;2,0], by rw [Matrix.det_fin_two_of]; decide⟩
 def b : SL3 := ⟨!![1,1;0,1], by rw [Matrix.det_fin_two_of]; decide⟩
-def bi : SL3 := ⟨!![1,2;0,1], by rw [Matrix.det_fin_two_of]; decide⟩
+theorem b3 : b ^ 3 = 1 := Subtype.ext (by decide +kernel)
 
-theorem b_inv : b⁻¹ = bi :=
-  (inv_eq_of_mul_eq_one_right (Subtype.ext (by
-    rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_one]; decide +kernel)))
+theorem b_inv : b⁻¹ = b ^ 2 := by
+  symm
+  apply eq_inv_of_mul_eq_one_left
+  rw [← pow_succ]
+  exact b3
 
 theorem a_K : a ∈ K := by show (a : M3) ∈ Q8; decide +kernel
 theorem bab_K : b * a * b⁻¹ ∈ K := by
-  rw [b_inv]; show ((b * a * bi : SL3) : M3) ∈ Q8
+  rw [b_inv]; show ((b * a * b ^ 2 : SL3) : M3) ∈ Q8
   decide +kernel
 theorem bab'_K : b⁻¹ * a * b ∈ K := by
-  rw [b_inv]; show ((bi * a * b : SL3) : M3) ∈ Q8
+  rw [b_inv]; show ((b ^ 2 * a * b : SL3) : M3) ∈ Q8
   decide +kernel
 theorem b_notK : b ∉ K := by
   show ¬ ((b : M3) ∈ Q8); decide +kernel
@@ -73,55 +75,23 @@ theorem a2_C : a ^ 2 ∈ Subgroup.center SL3 := by
   rw [Matrix.SpecialLinearGroup.mem_center_iff]
   refine ⟨2, by decide, ?_⟩
   decide +kernel
-theorem b3 : b ^ 3 = 1 := Subtype.ext (by decide +kernel)
+def elt (i j k : ℕ) : SL3 := a ^ i * (b * a * b ^ 2) ^ j * b ^ k
 
-def words : List (List Bool) :=
-  [[], [true], [false], [true, true], [true, false], [false, true], [false, false],
-    [true, true, true], [true, true, false], [true, false, true], [true, false, false],
-    [false, true, false], [false, false, true], [true, true, true, false], [true, true, false, true],
-    [true, true, false, false], [true, false, true, false], [false, true, false, true],
-    [false, true, false, false], [false, false, true, false], [true, true, true, false, true],
-    [true, true, false, true, false], [true, false, true, false, false],
-    [false, false, true, false, true]]
-
-def prodM (w : List Bool) : M3 := (w.map (fun t => if t then !![0,1;2,0] else !![1,1;0,1])).prod
-def prodS (w : List Bool) : SL3 := (w.map (fun t => if t then a else b)).prod
-
-theorem all_words : ∀ x y z u : ZMod 3, x * u - y * z = 1 → !![x, y; z, u] ∈ words.map prodM := by
+theorem all_elt : ∀ x y z u : ZMod 3, x * u - y * z = 1 →
+    ∃ i : Fin 4, ∃ j : Fin 2, ∃ k : Fin 3, !![x,y;z,u] = (elt i.val j.val k.val : M3) := by
   decide +kernel
-
-theorem prodS_coe (w : List Bool) : ((prodS w : SL3) : M3) = prodM w := by
-  induction w with
-  | nil => simp [prodS, prodM]
-  | cons t w ih =>
-    have e : prodS (t :: w) = (if t then a else b) * prodS w := by simp [prodS]
-    have e2 : prodM (t :: w) = (if t then !![0,1;2,0] else !![1,1;0,1]) * prodM w := by
-      simp [prodM]
-    rw [e, e2]
-    change ((if t then a else b : SL3) : M3) * ((prodS w : SL3) : M3) = _
-    rw [ih]
-    cases t <;> rfl
-
-theorem prodS_mem (w : List Bool) : prodS w ∈ Subgroup.closure ({a, b} : Set SL3) := by
-  induction w with
-  | nil => simp [prodS]
-  | cons t w ih =>
-    have e : prodS (t :: w) = (if t then a else b) * prodS w := by simp [prodS]
-    rw [e]
-    refine Subgroup.mul_mem _ ?_ ih
-    cases t
-    · exact Subgroup.subset_closure (by simp)
-    · exact Subgroup.subset_closure (by simp)
 
 theorem gen_SL : Subgroup.closure ({a, b} : Set SL3) = ⊤ := by
   rw [eq_top_iff]
   intro g _
-  have hdet : (g : M3) 0 0 * (g : M3) 1 1 - (g : M3) 0 1 * (g : M3) 1 0 = 1 := by
-    rw [← Matrix.det_fin_two]; exact g.2
-  obtain ⟨w, -, hw⟩ := List.mem_map.mp (all_words _ _ _ _ hdet)
-  have : g = prodS w := Subtype.ext (by rw [prodS_coe, hw, ← Matrix.eta_fin_two])
-  rw [this]
-  exact prodS_mem w
+  have hdet := g.2
+  rw [Matrix.det_fin_two] at hdet
+  obtain ⟨i, j, k, he⟩ := all_elt _ _ _ _ hdet
+  rw [show g = elt i.val j.val k.val from Subtype.ext ((Matrix.eta_fin_two (g : M3)).trans he)]
+  have ha : a ∈ Subgroup.closure ({a,b} : Set SL3) := Subgroup.subset_closure (by simp)
+  have hb : b ∈ Subgroup.closure ({a,b} : Set SL3) := Subgroup.subset_closure (by simp)
+  unfold elt
+  apply_rules [Subgroup.mul_mem, Subgroup.pow_mem, ha, hb]
 
 end P180011
 
