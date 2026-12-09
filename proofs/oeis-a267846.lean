@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a267846
 import Mathlib
+-- oeis-a267846: shorter proof (unused auxiliary lemmas removed)
+-- Credit: @yongukpark
 
 /-!
 # oeis-a267846
