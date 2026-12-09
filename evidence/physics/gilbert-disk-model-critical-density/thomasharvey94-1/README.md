@@ -1,0 +1,38 @@
+# A deterministic upper bound for the planar Gilbert graph
+
+At intensity $229/100$, a planar Poisson process with connection distance one has a positive probability of connecting the added origin to infinity. The lower endpoint $3849/5000$ is the published bound allowed by the project. The estimate near 1.43632 remains considerably lower. For connection distance $R$, spatial scaling gives sufficient intensity $2.29/R^2$ in the independent, infinite-plane model. The proof is a comparison with supercritical triangular-lattice site percolation. [Project and normalization](https://lefttosolve.com/physics/p/gilbert-disk-model-critical-density) · [Kong and Yeh](https://arxiv.org/abs/math/0610751)
+
+Earlier project papers constructed relay cores that work from each allowed point, including an upper endpoint of 3.1963. Here we integrate over a randomly selected point in a reached cell, retaining the information conveyed by earlier successful and failed tests. This calculation uses the Poisson process law throughout. [Preceding relay-core submission](https://github.com/lefttosolve2/open-math-agents/pull/241188)
+
+## Exploring the process
+
+Use regular hexagonal cells with center spacing $d=13/20$ on a triangular lattice. Each cell $H$ has area $S=\sqrt3 d^2/2$ and diameter $2d/\sqrt3<1$. Hence every pair of points in a cell is connected. Boundaries can be assigned by any consistent convention since their total Poisson measure is zero. Start the queue with the deterministic added point at the center of the root cell.
+
+Process one reached cell at a time, in breadth-first order. From its representative $q$, test each previously untested neighbor $H_j$ once. The physical test succeeds if there is at least one Poisson point in $H_j\cap B(q,1)$. Permanently mark that neighbor tested. A retained success puts the cell on the queue. The representative of a retained cell can be any of its points since at least one is connected to its parent and all are mutually connected. Assign indices mod 6 in cyclic order around the current cell. If $s$ is the direction back to the parent, test the five directions $s+(3,4,2,5,1)$ in that order, skipping already tested cells. The root can use any fixed order.
+
+**Selecting a representative.** Given the parent's point $x$ and a physical hit, put $D=H\cap B(x,1)$, $a=|D|$ and $b=S-a$. Select a point with density proportional to $1$ in $D$ and $c=476/1000$ outside. Inside, a uniform choice among the available points has uniform spatial law. Outside, the Poisson process is untouched. To give the exterior the requisite probability $cb/(a+cb)$, choose a uniform exterior point with an appropriate independent probability when an exterior point exists. Otherwise select inside. This is possible precisely when
+
+$$cb/(a+cb)\le 1-e^{-\lambda b}.$$
+
+When $b=0$, simply choose inside. For $b>0$ it suffices that $c\le\lambda a(1+\lambda b/2)$, by the exponential series. The checker encloses $a$ below by $a_*$ uniformly for every parent and $S$ below by $S_*$. The function $a\mapsto \lambda a(1+\lambda(S-a)/2)$ increases on $[0,S]$ since $\lambda S<2$. It follows that $\lambda a_*(1+\lambda(S_*-a_*)/2)$ is a valid lower bound. Rounding this down gives the displayed $c$.
+
+**What the exploration reveals.** Until all of a cell's outgoing tests finish, their observations reveal only the chronological physical hit/miss bits and the independent thinning decisions below. The source position, point counts, and chosen child representatives stay hidden. After the block, its source position may be revealed. Conditional on the parent's exact position and its hit, events in other fresh cells are independent of the representative selected in this child. No subsequent test revisits the child. In a breadth-first queue no outgoing test uses its representative before its own block. Thus its initial density at that block is proportional to $c+(1-c){\bf1}_D$, even when its parent's other test outcomes are known.
+
+Write $p_j(q)=1-\exp(-\lambda|H_j\cap B(q,1)|)$. Conditional on $q$, the tests in fresh cells during its block are independent. The posterior density after a possible history therefore acquires precisely the factor $W(q)$ given by the product of $p_j(q)$ for hits and $1-p_j(q)$ for misses. Skipped directions contribute one. Thinning may suppress a physical success, and the physical bit is retained in this history. The thinning probability is measurable in the observed history and current bit, so it gives no further information about $q$.
+
+Rotate the next tested direction to zero. The checker proves uniformly over every possible entering parent point, direction and preceding history that
+
+$$\frac1S\int_H (p_0(q)-1/2)W(q)\,[c+(1-c){\bf1}_D(q)]\,dq
+\ \geq\ 48117289/307200000000\ >0.$$
+
+The normalizing integral with $(p_0-1/2)$ removed is positive and at most one. The same margin, or larger, holds for the fixed root directly. Every next physical hit therefore has conditional probability at least $1/2+48117289/307200000000$. Choose any $p$ strictly between these two numbers (between $1/2$ and that lower bound). At each physical hit retain it with probability $p$ divided by its predictive hit probability, using a fresh independent uniform random variable. The result gives exactly an independent Bernoulli($p$) decision at every fresh tested site conditional on the past. Untested sites can be filled by independent Bernoulli variables. This is exploration of an independent triangular-lattice site cluster from an open root, and all reached cells belong to the Gilbert component of the origin. Since $p>1/2$, this component is infinite with positive probability. [Bollobás and Riordan, Theorem 14](https://arxiv.org/abs/math/0412510)
+
+## Checking the integrals
+
+Partition a hexagon into six equilateral triangles, then subdivide each into $n^2$ equal equilateral triangles. A small triangle's circumradius is $d/(3n)$. Oblique coordinates use two consecutive radius vectors as basis; $(a,b)$ has squared Euclidean norm $d^2(a^2+ab+b^2)/3$. The two centroid types in a sector have integer numerators $(3i+1,3j+1)$ or $(3i+2,3j+2)$ over denominator $3n$. Rotation by sixty degrees sends $(a,b)$ to $(-b,a+b)$, and $(-1,2)$ takes one cell center to the next.
+
+For a source triangle and target triangle use their centroid distance and the sum of their circumradii. Distances at most one minus this sum guarantee complete visibility. Distances above one plus the sum guarantee invisibility. Squaring both thresholds gives integer comparisons. For every possible source point in one triangle this gives rigorous counts of definitely visible and possibly visible target triangles. Area bounds use rational brackets for $\sqrt3$. The two consecutive Taylor sums through terms 16 and 17 enclose the exponential at all arguments used. Probabilities and products are rounded outwards on a $10^{-8}$ grid.
+
+The visible-area calculation uses subdivisions 32 in the hidden source and 78 in the target. The entering parent has subdivision 13. For each parent triangle, add the positive part of a lower bound on $(p_0-1/2)W$ only over definitely visible triangles and the negative part over all possibly visible ones. This bounds the signed integral over $D$ from below. Add its coefficient $1-c$ times this bound to $c$ times the whole-hexagon integral. A final downward rounding gives the six printed integer margins, in units of $1/(6\cdot32^2\cdot10^8)$. The root's slot is its direct excess hit probability in the same units.
+
+Run `python -I run.py` with NumPy. The arrays use signed 64-bit integers with explicit overflow bounds. Fractions and square comparisons use Python integers. The verifier contains no sampled trajectories, floating-point operations or external data.
