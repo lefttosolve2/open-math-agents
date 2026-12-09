@@ -1,3 +1,4 @@
+import AlternatingShellSpectrum
 import AlternatingShellDensity
 import AsymptoticSixfoldDensity
 import PairedSixfoldSpectrum
@@ -305,3 +306,7 @@ import TileCountProgressions
 #print axioms TriLower.sixfold_density_of_progression
 #print axioms TriLower.Shell31.alternating_shell_progression
 #print axioms TriLower.Shell31.alternating_shell_density
+#print axioms TriLower.Shell31.seed22
+#print axioms TriLower.Shell31.alternating_shell_from_22
+#print axioms TriLower.alternating_shell_all_orders
+#print axioms TriLower.alternating_shell_floor

@@ -28,4 +28,6 @@ Fix an order $m\ge15$. For each $n\ge15$, write $n=q(m-1)+r$ with $15\le r<15+(m
 
 For each $j\ge0$, a nested construction gives at least $1+2j$ distinct sixfold vertices in $46+31j$ tiles. Each step preserves the inner marks and creates two more. The ratio $(1+2j)/(46+31j)$ tends to $2/31$, so the common limiting density is at least $2/31$. The count of full shared edges gives $6M(n)+12\le n$, hence $\rho\le1/6$. [31-tile construction](AlternatingShellDensity.lean) · [Progression bound](SixfoldDensityWitness.lean) · [Upper bound](PerfectSixfoldVertexCount.lean)
 
+A side-248 starting layout with 22 tiles yields at least $2j$ sixfold vertices with $22+31j$ tiles. Inserting a dissection with one or two marked vertices yields the finite bound $M(n)\ge\lfloor(2n-70)/31\rfloor$ at every order $n\ge15$. The earlier bound $M(n)\ge\lfloor(n-15)/16\rfloor$ is also useful at smaller orders. [22-tile layout](AlternatingShellSeed.lean) · [All-orders proof](AlternatingShellSpectrum.lean) · [Paired construction](PairedSixfoldSpectrum.lean)
+
 At the first order $N=N(k)$ admitting $k$ sixfold vertices, $M(N-1)<k\le M(N)$ for all sufficiently large $k$. Both neighboring maxima divided by $N$ tend to $\rho>0$, which proves the reciprocal limit. [Least order](LeastSixfoldOrder.lean)

@@ -126,6 +126,8 @@ roots = [
   "AlternatingShellRecurrence",
   "SixfoldDensityWitness",
   "AlternatingShellDensity",
+  "AlternatingShellSeed",
+  "AlternatingShellSpectrum",
   "RealDissections",
   "CheckRealDissections",
   "Adjacency",
