@@ -1,693 +1,452 @@
 import OMAStatements.S_mo_142561
-import Mathlib
+import Mathlib.Algebra.Group.Fin.Basic
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 
-namespace Mo142561Proof
+/-!
+The aligned rows come from a product of two-sign laws. Averaging the second
+row over cyclic shifts makes the cross-row covariances uniform and preserves
+its sum. A mixture of the aligned laws at correlations 1 and -1 supplies the
+counterexample. All limits below are proved directly for the characteristic
+functions used in the statement.
+-/
 
-open Filter BigOperators OMA.S_mo_142561
-open scoped Topology
+/-!
+Submission history. @bacabyz opened the formal statement PR (#139826).
+Our local Lean checker accepted this proof on 2026-11-30 at approximately
+14:04 (UTC+08:00). The earliest other public proof PR we found (#142379)
+was opened at 15:07 that day. The statement merged on 2026-12-03.
+GitHub created our proof PR (#189812) on 2026-12-04 after earlier PR
+creation attempts returned server errors.
+-/
+
+open Filter
+open scoped BigOperators Topology
+
+namespace OMA
+
+open S_mo_142561
 
 noncomputable section
 
-/-- Single-coordinate joint probability mass `(1 + c * signValue a * signValue b) / 4`. -/
-private def pairLaw (c : ℝ) (a b : Bool) : ℝ :=
-  (1 + c * signValue a * signValue b) / 4
+private def pair (c : ℝ) (u v : Bool) : ℝ :=
+  (1 + c * signValue u * signValue v) / 4
 
-/-- Product of `n` i.i.d. single-coordinate pair laws. -/
-private def prodLaw {n : ℕ} (c : ℝ) (x z : Signs n) : ℝ :=
-  ∏ i : Fin n, pairLaw c (x i) (z i)
+private def paired (c : ℝ) (n : ℕ) : RowLaw n :=
+  fun x z => ∏ k, pair c (x k) (z k)
 
-private lemma pairLaw_nonneg {c : ℝ} (hc0 : 0 ≤ c) (hc1 : c ≤ 1) (a b : Bool) :
-    0 ≤ pairLaw c a b := by
-  cases a <;> cases b <;> simp [pairLaw, signValue] <;> linarith
+private theorem pair_nonneg (c : ℝ) (hc : -1 ≤ c) (hc' : c ≤ 1) (u v : Bool) :
+    0 ≤ pair c u v := by
+  cases u <;> cases v <;> simp [pair, signValue] <;> linarith
 
-private lemma prodLaw_nonneg {n : ℕ} {c : ℝ} (hc0 : 0 ≤ c) (hc1 : c ≤ 1) (x z : Signs n) :
-    0 ≤ prodLaw c x z :=
-  Finset.prod_nonneg (fun i _ => pairLaw_nonneg hc0 hc1 (x i) (z i))
+private theorem pair_left (c : ℝ) (u : Bool) : ∑ v, pair c u v = 1 / 2 := by
+  cases u <;> simp [pair, signValue] <;> ring
 
-private lemma sum_pairLaw_right (c : ℝ) (a : Bool) :
-    (∑ b : Bool, pairLaw c a b) = 1 / 2 := by
-  cases a <;> simp [pairLaw, signValue] <;> ring
+private theorem pair_right (c : ℝ) (v : Bool) : ∑ u, pair c u v = 1 / 2 := by
+  cases v <;> simp [pair, signValue] <;> ring
 
-private lemma sum_pairLaw_left (c : ℝ) (b : Bool) :
-    (∑ a : Bool, pairLaw c a b) = 1 / 2 := by
-  cases b <;> simp [pairLaw, signValue] <;> ring
+private theorem paired_nonneg (c : ℝ) (hc : -1 ≤ c) (hc' : c ≤ 1) (n : ℕ)
+    (x z : Signs n) : 0 ≤ paired c n x z :=
+  Finset.prod_nonneg fun k _ => pair_nonneg c hc hc' (x k) (z k)
 
-private lemma sum_pairLaw_total (c : ℝ) :
-    (∑ a : Bool, ∑ b : Bool, pairLaw c a b) = 1 := by
-  simp [pairLaw, signValue]
-  ring
-
-private lemma sum_pairLaw_sign_left (c : ℝ) :
-    (∑ a : Bool, ∑ b : Bool, pairLaw c a b * signValue a) = 0 := by
-  simp [pairLaw, signValue]
-  ring
-
-private lemma sum_pairLaw_sign_right (c : ℝ) :
-    (∑ a : Bool, ∑ b : Bool, pairLaw c a b * signValue b) = 0 := by
-  simp [pairLaw, signValue]
-
-private lemma sum_pairLaw_sign_prod (c : ℝ) :
-    (∑ a : Bool, ∑ b : Bool, pairLaw c a b * signValue a * signValue b) = c := by
-  simp [pairLaw, signValue]
-  ring
-
-private lemma sum_prodLaw_right {n : ℕ} (c : ℝ) (x : Signs n) :
-    (∑ z : Signs n, prodLaw c x z) = (1 / 2 : ℝ) ^ n := by
-  unfold prodLaw
-  rw [← Fintype.prod_sum (fun i b => pairLaw c (x i) b)]
-  simp only [sum_pairLaw_right, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
-
-private lemma sum_prodLaw_left {n : ℕ} (c : ℝ) (z : Signs n) :
-    (∑ x : Signs n, prodLaw c x z) = (1 / 2 : ℝ) ^ n := by
-  unfold prodLaw
-  rw [← Fintype.prod_sum (fun i a => pairLaw c a (z i))]
-  simp only [sum_pairLaw_left, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
-
-/-- Factor a double sum over `Signs n × Signs n` of a coordinatewise product into a product of
-single-coordinate double sums. -/
-private lemma sum_signs_prod {n : ℕ} {α : Type*} [CommSemiring α]
-    (g : Fin n → Bool → Bool → α) :
-    (∑ x : Signs n, ∑ z : Signs n, ∏ i : Fin n, g i (x i) (z i)) =
-      ∏ i : Fin n, ∑ a : Bool, ∑ b : Bool, g i a b := by
-  rw [← Fintype.sum_prod_type']
-  let e : (Fin n → Bool × Bool) ≃ (Signs n × Signs n) :=
-    { toFun := fun f => (fun i => (f i).1, fun i => (f i).2)
-      invFun := fun p i => (p.1 i, p.2 i)
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl }
-  rw [← Equiv.sum_comp e]
-  have h1 : (∑ f : Fin n → Bool × Bool, ∏ i : Fin n, g i (f i).1 (f i).2) =
-      ∏ i : Fin n, ∑ p : Bool × Bool, g i p.1 p.2 :=
-    (Fintype.prod_sum (fun i (p : Bool × Bool) => g i p.1 p.2)).symm
-  rw [show (∑ f : Fin n → Bool × Bool, ∏ i : Fin n, g i ((e f).1 i) ((e f).2 i)) =
-      ∑ f : Fin n → Bool × Bool, ∏ i : Fin n, g i (f i).1 (f i).2 from rfl]
-  rw [h1]
-  refine Finset.prod_congr rfl (fun i _ => ?_)
-  exact Fintype.sum_prod_type (fun p : Bool × Bool => g i p.1 p.2)
-
-/-- Covariance of `x i` and `z j` under `prodLaw c` is `c` if `i = j` and `0` otherwise. -/
-private lemma sum_prodLaw_cov {n : ℕ} (c : ℝ) (i j : Fin n) :
-    (∑ x : Signs n, ∑ z : Signs n, prodLaw c x z * signValue (x i) * signValue (z j)) =
-      if i = j then c else 0 := by
-  by_cases hij : i = j
-  · subst hij
-    rw [if_pos rfl]
-    let g : Fin n → Bool → Bool → ℝ :=
-      fun k a b => if k = i then pairLaw c a b * signValue a * signValue b else pairLaw c a b
-    have hprod : ∀ x z : Signs n,
-        prodLaw c x z * signValue (x i) * signValue (z i) = ∏ k : Fin n, g k (x k) (z k) := by
-      intro x z
-      unfold prodLaw
-      rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ i),
-          ← Finset.mul_prod_erase _ _ (Finset.mem_univ i)]
-      have h1 : g i (x i) (z i) = pairLaw c (x i) (z i) * signValue (x i) * signValue (z i) := by
-        simp [g]
-      have h2 : ∏ k ∈ Finset.univ.erase i, g k (x k) (z k) =
-          ∏ k ∈ Finset.univ.erase i, pairLaw c (x k) (z k) :=
-        Finset.prod_congr rfl (fun k hk => by simp [g, Finset.ne_of_mem_erase hk])
-      rw [h1, h2]
-      ring
-    simp_rw [hprod]
-    rw [sum_signs_prod]
-    rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ i)]
-    have hgi : (∑ a : Bool, ∑ b : Bool, g i a b) = c := by
-      simp only [g, if_pos rfl]
-      exact sum_pairLaw_sign_prod c
-    have hrest : ∏ k ∈ Finset.univ.erase i, (∑ a : Bool, ∑ b : Bool, g k a b) = 1 := by
-      refine Finset.prod_eq_one (fun k hk => ?_)
-      simp only [g, if_neg (Finset.ne_of_mem_erase hk)]
-      exact sum_pairLaw_total c
-    rw [hgi, hrest, mul_one]
-  · rw [if_neg hij]
-    let g : Fin n → Bool → Bool → ℝ := fun k a b =>
-      if k = i then pairLaw c a b * signValue a
-      else if k = j then pairLaw c a b * signValue b
-      else pairLaw c a b
-    have hprod : ∀ x z : Signs n,
-        prodLaw c x z * signValue (x i) * signValue (z j) = ∏ k : Fin n, g k (x k) (z k) := by
-      intro x z
-      unfold prodLaw
-      have hj_mem : j ∈ Finset.univ.erase i := Finset.mem_erase.mpr ⟨Ne.symm hij, Finset.mem_univ j⟩
-      rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ i),
-          ← Finset.mul_prod_erase _ _ (Finset.mem_univ i),
-          ← Finset.mul_prod_erase _ _ hj_mem,
-          ← Finset.mul_prod_erase _ _ hj_mem]
-      have hgi : g i (x i) (z i) = pairLaw c (x i) (z i) * signValue (x i) := by simp [g]
-      have hgj : g j (x j) (z j) = pairLaw c (x j) (z j) * signValue (z j) := by
-        simp [g, Ne.symm hij]
-      have hrest : ∏ k ∈ (Finset.univ.erase i).erase j, g k (x k) (z k) =
-          ∏ k ∈ (Finset.univ.erase i).erase j, pairLaw c (x k) (z k) := by
-        refine Finset.prod_congr rfl (fun k hk => ?_)
-        have hkj : k ≠ j := (Finset.mem_erase.mp hk).1
-        have hki : k ≠ i := (Finset.mem_erase.mp (Finset.mem_erase.mp hk).2).1
-        simp [g, hki, hkj]
-      rw [hgi, hgj, hrest]
-      ring
-    simp_rw [hprod]
-    rw [sum_signs_prod]
-    rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ i)]
-    have hgi : (∑ a : Bool, ∑ b : Bool, g i a b) = 0 := by
-      simp only [g, if_pos rfl]
-      exact sum_pairLaw_sign_left c
-    rw [hgi, zero_mul]
-
-/-- The random-permutation coupling for parameter `c ∈ [0, 1]`. -/
-private def permCoupling (c : ℝ) (n : ℕ) (x y z : Signs n) : ℝ :=
-  (1 / (Nat.factorial n : ℝ)) *
-    ∑ σ : Equiv.Perm (Fin n), if z = fun i => y (σ i) then prodLaw c x z else 0
-
-/-- The marginal row law `(x, y)` obtained from `permCoupling`. -/
-private def permModel (c : ℝ) : Laws :=
-  fun n x y => ∑ z : Signs n, permCoupling c n x y z
-
-private lemma permModel_eq_perm_sum (c : ℝ) (n : ℕ) (x y : Signs n) :
-    permModel c n x y =
-      (1 / (Nat.factorial n : ℝ)) *
-        ∑ σ : Equiv.Perm (Fin n), prodLaw c x (fun i => y (σ i)) := by
-  unfold permModel permCoupling
-  rw [← Finset.mul_sum, Finset.sum_comm]
-  congr 1
-  refine Finset.sum_congr rfl (fun σ _ => ?_)
+private theorem paired_left (c : ℝ) (n : ℕ) (x : Signs n) :
+    ∑ z, paired c n x z = (1 / 2 : ℝ) ^ n := by
+  unfold paired
+  rw [← Fintype.prod_sum (fun k b => pair c (x k) b)]
+  simp_rw [pair_left]
   simp
 
-private lemma permModel_admitsIndependentPairing {c : ℝ} (hc0 : 0 ≤ c) (hc1 : c ≤ 1)
-    {n : ℕ} (_hn : 0 < n) : AdmitsIndependentPairing c (permModel c n) := by
-  refine ⟨permCoupling c n, ?_, ?_, ?_, ?_⟩
+private theorem paired_right (c : ℝ) (n : ℕ) (z : Signs n) :
+    ∑ x, paired c n x z = (1 / 2 : ℝ) ^ n := by
+  unfold paired
+  rw [← Fintype.prod_sum (fun k b => pair c b (z k))]
+  simp_rw [pair_right]
+  simp
+
+private theorem sum_joint {R : Type*} [CommSemiring R] {n : ℕ}
+    (f : Fin n → Bool → Bool → R) :
+    (∑ x : Signs n, ∑ z : Signs n, ∏ k, f k (x k) (z k)) =
+      ∏ k, ∑ u, ∑ v, f k u v := by
+  calc
+    _ = ∑ x : Signs n, ∏ k, ∑ v, f k (x k) v := by
+      apply Finset.sum_congr rfl
+      intro x _
+      exact (Fintype.prod_sum (fun k v => f k (x k) v)).symm
+    _ = _ := (Fintype.prod_sum (fun k u => ∑ v, f k u v)).symm
+
+private theorem paired_cross {n : ℕ} (c : ℝ) (i j : Fin n) :
+    ∑ x, ∑ z, paired c n x z * signValue (x i) * signValue (z j) =
+      if i = j then c else 0 := by
+  classical
+  let f (k : Fin n) (u v : Bool) :=
+    pair c u v * (if k = i then signValue u else 1) *
+      (if k = j then signValue v else 1)
+  have factor (x z : Signs n) :
+      paired c n x z * signValue (x i) * signValue (z j) = ∏ k, f k (x k) (z k) := by
+    simp only [f, Finset.prod_mul_distrib, Finset.prod_ite_eq', Finset.mem_univ, if_true]
+    rfl
+  have moments (k : Fin n) :
+      (∑ u, ∑ v, f k u v) =
+        if k = i then (if k = j then c else 0) else (if k = j then 0 else 1) := by
+    simp only [f, Fintype.sum_bool]
+    split_ifs <;> norm_num [pair, signValue] <;> ring
+  simp_rw [factor]
+  rw [sum_joint]
+  simp_rw [moments]
+  by_cases hij : i = j
+  · subst j
+    have h (k : Fin n) :
+        (if k = i then (if k = i then c else 0) else (if k = i then 0 else 1)) =
+          if k = i then c else 1 := by split <;> simp_all
+    simp_rw [h]
+    exact Fintype.prod_ite_eq' i (fun _ => c)
+  · rw [if_neg hij]
+    exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp [hij])
+
+private def shift {n : ℕ} [NeZero n] (k : Fin n) : Signs n ≃ Signs n :=
+  Equiv.arrowCongr (Equiv.addRight k).symm (Equiv.refl Bool)
+
+private theorem shift_apply {n : ℕ} [NeZero n] (k : Fin n) (y : Signs n) (j : Fin n) :
+    shift k y j = y (j + k) := rfl
+
+private theorem shift_symm_apply {n : ℕ} [NeZero n] (k : Fin n) (z : Signs n) (j : Fin n) :
+    (shift k).symm z j = z (j - k) := by
+  simp [shift, sub_eq_add_neg]
+
+private theorem shift_sum {n : ℕ} [NeZero n] (k : Fin n) (y : Signs n) :
+    rowSum (shift k y) = rowSum y := by
+  simpa only [rowSum, shift_apply, Equiv.coe_addRight, Function.comp_def]
+    using Equiv.sum_comp (Equiv.addRight k) (fun j => signValue (y j))
+
+private def average {R : Type*} [DivisionSemiring R] {n : ℕ} [NeZero n]
+    (r : Signs n → Signs n → R) (x y : Signs n) : R :=
+  (n : R)⁻¹ * ∑ k : Fin n, r x (shift k y)
+
+private theorem average_nonneg {n : ℕ} [NeZero n] {r : RowLaw n}
+    (hr : ∀ x z, 0 ≤ r x z) (x y : Signs n) :
+    0 ≤ average r x y :=
+  mul_nonneg (by positivity) (Finset.sum_nonneg fun _ _ => hr _ _)
+
+/-- Average over all cyclic shifts, moving the shift from the law to the observable. -/
+private theorem average_transfer {R : Type*} [DivisionRing R] {n : ℕ} [NeZero n]
+    (r f : Signs n → Signs n → R) (x : Signs n) :
+    (∑ y, average r x y * f x y) =
+      (n : R)⁻¹ * ∑ k : Fin n, ∑ z, r x z * f x ((shift k).symm z) := by
+  unfold average
+  simp_rw [mul_assoc, Finset.sum_mul, ← Finset.mul_sum]
+  congr 1
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro k _
+  simpa using (shift k).sum_comp (fun z => r x z * f x ((shift k).symm z))
+
+private theorem average_left {n : ℕ} [NeZero n] {r : RowLaw n}
+    (hr : ∀ x, ∑ z, r x z = (1 / 2 : ℝ) ^ n) (x : Signs n) :
+    ∑ y, average r x y = (1 / 2 : ℝ) ^ n := by
+  have hn : (n : ℝ) ≠ 0 := by exact_mod_cast (NeZero.ne n)
+  simpa [hr, nsmul_eq_mul, ← mul_assoc, inv_mul_cancel₀ hn]
+    using average_transfer r (fun _ _ => 1) x
+
+private theorem average_right {n : ℕ} [NeZero n] {r : RowLaw n}
+    (hr : ∀ z, ∑ x, r x z = (1 / 2 : ℝ) ^ n) (y : Signs n) :
+    ∑ x, average r x y = (1 / 2 : ℝ) ^ n := by
+  have hn : (n : ℝ) ≠ 0 := by exact_mod_cast (NeZero.ne n)
+  unfold average
+  rw [← Finset.mul_sum, Finset.sum_comm]
+  simp [hr, nsmul_eq_mul, ← mul_assoc, inv_mul_cancel₀ hn]
+
+private theorem average_cross {n : ℕ} [NeZero n] {c : ℝ} {r : RowLaw n}
+    (hr : ∀ i j : Fin n, ∑ x, ∑ z, r x z * signValue (x i) * signValue (z j) =
+      if i = j then c else 0) (i j : Fin n) :
+    ∑ x, ∑ y, average r x y * signValue (x i) * signValue (y j) = c / (n : ℝ) := by
+  simp_rw [mul_assoc (average _ _ _), average_transfer r
+    (fun x y => signValue (x i) * signValue (y j)), shift_symm_apply, ← mul_assoc (r _ _)]
+  rw [← Finset.mul_sum, Finset.sum_comm]
+  simp_rw [hr]
+  have hs : (∑ k : Fin n, if i = j - k then c else 0) = c := by
+    have h := Equiv.sum_comp (Equiv.subLeft j) (fun k : Fin n => if i = k then c else 0)
+    simpa using h
+  rw [hs, div_eq_mul_inv, mul_comm]
+
+private theorem average_pairing {n : ℕ} [NeZero n] (c : ℝ)
+    (hc : -1 ≤ c) (hc' : c ≤ 1) :
+    AdmitsIndependentPairing c (average (paired c n)) := by
+  classical
+  let w (x y z : Signs n) := (n : ℝ)⁻¹ *
+    ∑ k : Fin n, if z = shift k y then paired c n x z else 0
+  have hn : (n : ℝ) ≠ 0 := by exact_mod_cast (NeZero.ne n)
+  refine ⟨w, ?_, ?_, ?_, ?_⟩
   · intro x y z
-    unfold permCoupling
-    refine mul_nonneg (by positivity) (Finset.sum_nonneg (fun σ _ => ?_))
+    refine mul_nonneg (by positivity) (Finset.sum_nonneg fun k _ => ?_)
     split_ifs
-    · exact prodLaw_nonneg hc0 hc1 x z
+    · exact paired_nonneg c hc hc' n x z
     · exact le_rfl
   · intro x y
-    rfl
+    dsimp [w, average]
+    rw [← Finset.mul_sum, Finset.sum_comm]
+    simp
   · intro x z
-    unfold permCoupling
+    dsimp [w]
     rw [← Finset.mul_sum, Finset.sum_comm]
-    have hinner : ∀ σ : Equiv.Perm (Fin n),
-        (∑ y : Signs n, if z = fun i => y (σ i) then prodLaw c x z else 0) = prodLaw c x z := by
-      intro σ
-      rw [Finset.sum_eq_single (fun i => z (σ.symm i))]
-      · have hfun : z = fun i => z (σ.symm (σ i)) := by
-          funext i; simp
-        rw [if_pos hfun]
-      · intro y _ hy
-        rw [if_neg]
-        intro heq
-        apply hy
-        funext i
-        have := congr_fun heq (σ.symm i)
-        simpa using this.symm
-      · intro h; exact absurd (Finset.mem_univ _) h
-    simp_rw [hinner]
-    rw [Finset.sum_const, Finset.card_univ, Fintype.card_perm, Fintype.card_fin, nsmul_eq_mul]
-    have hfac : (Nat.factorial n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)
-    field_simp [hfac]
-    rfl
-  · intro x y z hpos
-    unfold permCoupling at hpos
-    have hsum_pos : 0 < ∑ σ : Equiv.Perm (Fin n), if z = fun i => y (σ i) then prodLaw c x z else 0 := by
-      by_contra hle
-      push Not at hle
-      have : (1 / (Nat.factorial n : ℝ)) *
-          (∑ σ : Equiv.Perm (Fin n), if z = fun i => y (σ i) then prodLaw c x z else 0) ≤ 0 :=
-        mul_nonpos_of_nonneg_of_nonpos (by positivity) hle
-      linarith
-    obtain ⟨σ, _, hσ⟩ := Finset.exists_ne_zero_of_sum_ne_zero (ne_of_gt hsum_pos)
-    by_cases heq : z = fun i => y (σ i)
-    · exact ⟨σ, fun i => congr_fun heq i⟩
-    · simp [heq] at hσ
+    have hs (k : Fin n) :
+        (∑ y : Signs n, if z = shift k y then paired c n x z else 0) = paired c n x z := by
+      have h (y : Signs n) : (z = shift k y) ↔ ((shift k).symm z = y) := by
+        rw [Equiv.symm_apply_eq]
+      simp_rw [h]
+      simp
+    simp_rw [hs]
+    change (n : ℝ)⁻¹ * ∑ _ : Fin n, paired c n x z = paired c n x z
+    simp [nsmul_eq_mul, ← mul_assoc, inv_mul_cancel₀ hn]
+  · intro x y z hp
+    by_contra h
+    have hk (k : Fin n) : z ≠ shift k y := by
+      intro hz
+      exact h ⟨Equiv.addRight k, fun i => congrFun hz i⟩
+    simp [w, hk] at hp
 
-private lemma card_perm_apply_eq : ∀ (n : ℕ), 0 < n → ∀ (i j : Fin n),
-    (Finset.univ.filter (fun σ : Equiv.Perm (Fin n) => σ i = j)).card =
-      Nat.factorial (n - 1) := by
-  intro n hn
-  cases n with
-  | zero => omega
-  | succ m =>
-    intro i j
-    simp only [Nat.add_sub_cancel]
-    let sw1 : Equiv.Perm (Fin (m + 1)) := Equiv.swap i 0
-    let sw2 : Equiv.Perm (Fin (m + 1)) := Equiv.swap j 0
-    let e1 : {σ : Equiv.Perm (Fin (m + 1)) // σ i = j} ≃
-        {τ : Equiv.Perm (Fin (m + 1)) // τ 0 = 0} :=
-      { toFun := fun ⟨σ, hσ⟩ => ⟨sw2 * σ * sw1, by simp [sw1, sw2, hσ]⟩
-        invFun := fun ⟨τ, hτ⟩ => ⟨sw2 * τ * sw1, by simp [sw1, sw2, hτ]⟩
-        left_inv := fun ⟨σ, _⟩ => by ext x; simp [sw1, sw2]
-        right_inv := fun ⟨τ, _⟩ => by ext x; simp [sw1, sw2] }
-    let e2 : {τ : Equiv.Perm (Fin (m + 1)) // τ 0 = 0} ≃ Equiv.Perm (Fin m) :=
-      { toFun := fun ⟨τ, _⟩ => (Equiv.Perm.decomposeFin τ).2
-        invFun := fun ρ => ⟨Equiv.Perm.decomposeFin.symm (0, ρ), by
-          simp [Equiv.Perm.decomposeFin_symm_apply_zero]⟩
-        left_inv := fun ⟨τ, hτ⟩ => by
-          apply Subtype.ext
-          dsimp only
-          have hfst : (Equiv.Perm.decomposeFin τ).1 = 0 := by
-            simpa [Equiv.Perm.decomposeFin] using hτ
-          have hpair : (0, (Equiv.Perm.decomposeFin τ).2) = Equiv.Perm.decomposeFin τ :=
-            Prod.ext hfst.symm rfl
-          rw [hpair, Equiv.symm_apply_apply]
-        right_inv := fun ρ => by
-          simp }
-    have hcard_eq : (Finset.univ.filter (fun σ : Equiv.Perm (Fin (m + 1)) => σ i = j)).card =
-        Fintype.card (Equiv.Perm (Fin m)) := by
-      rw [← Fintype.card_subtype]
-      exact Fintype.card_congr (e1.trans e2)
-    rw [hcard_eq, Fintype.card_perm, Fintype.card_fin]
+private def phase (a : ℝ) : ℂ := Complex.exp ((a : ℂ) * Complex.I)
 
-private lemma permModel_sourceHypotheses {c : ℝ} (hc0 : 0 ≤ c) (hc1 : c ≤ 1) :
-    SourceHypotheses c (permModel c) := by
-  intro n hn
-  have hfac : (Nat.factorial n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · intro x y
-    rw [permModel_eq_perm_sum]
-    exact mul_nonneg (by positivity) (Finset.sum_nonneg (fun σ _ => prodLaw_nonneg hc0 hc1 _ _))
-  · intro x
-    simp_rw [permModel_eq_perm_sum]
-    rw [← Finset.mul_sum, Finset.sum_comm]
-    have hinner : ∀ σ : Equiv.Perm (Fin n),
-        (∑ y : Signs n, prodLaw c x (fun i => y (σ i))) = (1 / 2 : ℝ) ^ n := by
-      intro σ
-      let e : Signs n ≃ Signs n := Equiv.arrowCongr σ (Equiv.refl Bool)
-      have he : ∀ y : Signs n, (fun i => y (σ i)) = e.symm y := fun _ => rfl
-      simp_rw [he]
-      rw [Equiv.sum_comp e.symm]
-      exact sum_prodLaw_right c x
-    simp_rw [hinner]
-    rw [Finset.sum_const, Finset.card_univ, Fintype.card_perm, Fintype.card_fin, nsmul_eq_mul]
-    field_simp [hfac]
-  · intro y
-    simp_rw [permModel_eq_perm_sum]
-    rw [← Finset.mul_sum, Finset.sum_comm]
-    have hinner : ∀ σ : Equiv.Perm (Fin n),
-        (∑ x : Signs n, prodLaw c x (fun i => y (σ i))) = (1 / 2 : ℝ) ^ n :=
-      fun σ => sum_prodLaw_left c _
-    simp_rw [hinner]
-    rw [Finset.sum_const, Finset.card_univ, Fintype.card_perm, Fintype.card_fin, nsmul_eq_mul]
-    field_simp [hfac]
-  · intro i j
-    simp_rw [permModel_eq_perm_sum]
-    have hrewrite : ∀ x y : Signs n,
-        ((1 / (Nat.factorial n : ℝ)) *
-          ∑ σ : Equiv.Perm (Fin n), prodLaw c x (fun k => y (σ k))) *
-          signValue (x i) * signValue (y j) =
-        (1 / (Nat.factorial n : ℝ)) *
-          ∑ σ : Equiv.Perm (Fin n), prodLaw c x (fun k => y (σ k)) *
-            signValue (x i) * signValue (y j) := by
-      intro x y
-      rw [mul_assoc, mul_assoc, Finset.sum_mul]
-      congr 1
-      refine Finset.sum_congr rfl (fun σ _ => by ring)
-    simp_rw [hrewrite, ← Finset.mul_sum]
-    rw [Finset.sum_comm]
-    have hswap : (∑ y : Signs n, ∑ x : Signs n, ∑ σ : Equiv.Perm (Fin n),
-          prodLaw c x (fun k => y (σ k)) * signValue (x i) * signValue (y j)) =
-        ∑ σ : Equiv.Perm (Fin n), ∑ x : Signs n, ∑ y : Signs n,
-          prodLaw c x (fun k => y (σ k)) * signValue (x i) * signValue (y j) := by
-      calc (∑ y : Signs n, ∑ x : Signs n, ∑ σ : Equiv.Perm (Fin n),
-              prodLaw c x (fun k => y (σ k)) * signValue (x i) * signValue (y j))
-          = ∑ y : Signs n, ∑ σ : Equiv.Perm (Fin n), ∑ x : Signs n,
-              prodLaw c x (fun k => y (σ k)) * signValue (x i) * signValue (y j) :=
-            Finset.sum_congr rfl (fun _ _ => Finset.sum_comm)
-        _ = ∑ σ : Equiv.Perm (Fin n), ∑ y : Signs n, ∑ x : Signs n,
-              prodLaw c x (fun k => y (σ k)) * signValue (x i) * signValue (y j) :=
-            Finset.sum_comm
-        _ = ∑ σ : Equiv.Perm (Fin n), ∑ x : Signs n, ∑ y : Signs n,
-              prodLaw c x (fun k => y (σ k)) * signValue (x i) * signValue (y j) :=
-            Finset.sum_congr rfl (fun _ _ => Finset.sum_comm)
-    rw [hswap]
-    have hterm : ∀ σ : Equiv.Perm (Fin n),
-        (∑ x : Signs n, ∑ y : Signs n,
-          prodLaw c x (fun k => y (σ k)) * signValue (x i) * signValue (y j)) =
-        if σ i = j then c else 0 := by
-      intro σ
-      let e : Signs n ≃ Signs n :=
-        { toFun := fun y k => y (σ k)
-          invFun := fun z k => z (σ.symm k)
-          left_inv := fun y => by funext k; simp
-          right_inv := fun z => by funext k; simp }
-      have hinner : ∀ x : Signs n,
-          (∑ y : Signs n, prodLaw c x (fun k => y (σ k)) * signValue (x i) * signValue (y j)) =
-          ∑ z : Signs n, prodLaw c x z * signValue (x i) * signValue (z (σ.symm j)) := by
-        intro x
-        symm
-        rw [← Equiv.sum_comp e]
-        refine Finset.sum_congr rfl (fun y _ => ?_)
-        have hy : e y (σ.symm j) = y j := by
-          change y (σ (σ.symm j)) = y j
-          simp
-        rw [hy]
-        rfl
-      simp_rw [hinner]
-      rw [sum_prodLaw_cov c i (σ.symm j)]
-      by_cases hσ : σ i = j
-      · have h1 : i = σ.symm j := by rw [← hσ, Equiv.symm_apply_apply]
-        simp [h1]
-      · have h1 : i ≠ σ.symm j := fun h => hσ (by rw [h, Equiv.apply_symm_apply])
-        simp [hσ, h1]
-    simp_rw [hterm]
-    rw [Finset.sum_ite, Finset.sum_const_zero, add_zero, Finset.sum_const, nsmul_eq_mul]
-    rw [card_perm_apply_eq n hn i j]
-    have hfac_split : Nat.factorial n = n * Nat.factorial (n - 1) := by
-      cases n with
-      | zero => omega
-      | succ m => simp [Nat.factorial_succ]
-    have hfac_sub : (Nat.factorial (n - 1) : ℝ) ≠ 0 :=
-      Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-    have hn_ne : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.pos_iff_ne_zero.mp hn)
-    rw [hfac_split, Nat.cast_mul]
-    field_simp [hn_ne, hfac_sub]
+private def kernel {n : ℕ} (s t : ℝ) (x z : Signs n) : ℂ :=
+  phase ((s * rowSum x + t * rowSum z) / Real.sqrt (n : ℝ))
 
-/-- Single-coordinate characteristic function identity. -/
-private lemma sum_pairLaw_exp (c u v : ℝ) :
-    (∑ a : Bool, ∑ b : Bool,
-      (pairLaw c a b : ℂ) *
-        Complex.exp (Complex.I * ((u * signValue a + v * signValue b : ℝ) : ℂ))) =
-      (((1 + c) / 2 * Real.cos (u + v) + (1 - c) / 2 * Real.cos (u - v) : ℝ) : ℂ) := by
-  have hcos : ∀ θ : ℝ,
-      Complex.exp (Complex.I * (θ : ℂ)) + Complex.exp (Complex.I * ((-θ : ℝ) : ℂ)) =
-        2 * ((Real.cos θ : ℝ) : ℂ) := by
-    intro θ
-    rw [Complex.ofReal_cos, Complex.cos]
-    push_cast
-    have h1 : Complex.I * (θ : ℂ) = (θ : ℂ) * Complex.I := mul_comm _ _
-    have h2 : Complex.I * -(θ : ℂ) = -((θ : ℂ) * Complex.I) := by ring
-    rw [h1, h2]
+private theorem sumsChar_eq {n : ℕ} (r : RowLaw n) (s t : ℝ) :
+    sumsChar r s t = ∑ x, ∑ z, (r x z : ℂ) * kernel s t x z := by
+  unfold sumsChar kernel phase
+  simp only [mul_comm Complex.I]
+
+private theorem kernel_prod {n : ℕ} (s t : ℝ) (x z : Signs n) :
+    kernel s t x z =
+      ∏ k, phase ((s * signValue (x k) + t * signValue (z k)) / Real.sqrt (n : ℝ)) := by
+  simp only [kernel, phase, ← Complex.exp_sum, ← Finset.sum_mul, ← Complex.ofReal_sum,
+    ← Finset.sum_div, Finset.sum_add_distrib, ← Finset.mul_sum, rowSum]
+
+private def cosPair (c u v : ℝ) : ℝ :=
+  (1 + c) / 2 * Real.cos (u + v) + (1 - c) / 2 * Real.cos (u - v)
+
+private theorem pair_char (c s t d : ℝ) :
+    (∑ u, ∑ v, (pair c u v : ℂ) * phase ((s * signValue u + t * signValue v) / d)) =
+      (cosPair c (s / d) (t / d) : ℂ) := by
+  have hp (u v : Bool) :
+      (s * signValue u + t * signValue v) / d = s / d * signValue u + t / d * signValue v := by
+    simp only [add_div]
     ring
-  simp only [Fintype.sum_bool, pairLaw, signValue, ite_true, Bool.false_eq_true, ite_false]
-  have h1 : Complex.I * ((u * 1 + v * 1 : ℝ) : ℂ) = Complex.I * ((u + v : ℝ) : ℂ) := by
-    push_cast; ring
-  have h2 : Complex.I * ((u * (-1) + v * (-1) : ℝ) : ℂ) = Complex.I * ((-(u + v) : ℝ) : ℂ) := by
-    push_cast; ring
-  have h3 : Complex.I * ((u * 1 + v * (-1) : ℝ) : ℂ) = Complex.I * ((u - v : ℝ) : ℂ) := by
-    push_cast; ring
-  have h4 : Complex.I * ((u * (-1) + v * 1 : ℝ) : ℂ) = Complex.I * ((-(u - v) : ℝ) : ℂ) := by
-    push_cast; ring
-  rw [h1, h2, h3, h4]
-  have hp := hcos (u + v)
-  have hm := hcos (u - v)
-  simp only [Complex.ofReal_div, Complex.ofReal_add, Complex.ofReal_sub, Complex.ofReal_mul,
-    Complex.ofReal_one, Complex.ofReal_neg, Complex.ofReal_ofNat] at hp hm ⊢
-  linear_combination ((1 + (c : ℂ)) / 4) * hp + ((1 - (c : ℂ)) / 4) * hm
+  simp_rw [hp]
+  generalize s / d = a
+  generalize t / d = b
+  simp only [Fintype.sum_bool, pair, signValue, if_true, Bool.false_eq_true, if_false,
+    mul_one, mul_neg]
+  rw [show a + -b = a - b by ring, show -a + b = -(a - b) by ring,
+    show -a + -b = -(a + b) by ring]
+  simp only [phase, Complex.exp_mul_I, Complex.ofReal_neg, Complex.cos_neg,
+    Complex.sin_neg, cosPair, Complex.ofReal_add, Complex.ofReal_sub, Complex.ofReal_div,
+    Complex.ofReal_one, Complex.ofReal_ofNat, Complex.ofReal_mul, Complex.ofReal_cos]
+  ring
 
-/-- If `p` admits an independent pairing with parameter `c`, its joint characteristic function
-equals the `n`-th power of the single-coordinate characteristic function. -/
-private lemma sumsChar_eq_pow_of_admitsIndependentPairing {n : ℕ} {c : ℝ} {p : RowLaw n}
-    (h : AdmitsIndependentPairing c p) (s t : ℝ) :
-    sumsChar p s t =
-      ((((1 + c) / 2 * Real.cos ((s + t) / Real.sqrt n) +
-        (1 - c) / 2 * Real.cos ((s - t) / Real.sqrt n) : ℝ) : ℂ)) ^ n := by
-  obtain ⟨w, hw_nonneg, hw_xy, hw_xz, hw_perm⟩ := h
-  unfold sumsChar
-  have h1 : (∑ x : Signs n, ∑ y : Signs n,
-        (p x y : ℂ) * Complex.exp (Complex.I * (((s * rowSum x + t * rowSum y) / Real.sqrt n : ℝ) : ℂ))) =
-      ∑ x : Signs n, ∑ z : Signs n,
-        (prodLaw c x z : ℂ) *
-          Complex.exp (Complex.I * (((s * rowSum x + t * rowSum z) / Real.sqrt n : ℝ) : ℂ)) := by
-    calc (∑ x : Signs n, ∑ y : Signs n,
-            (p x y : ℂ) * Complex.exp (Complex.I * (((s * rowSum x + t * rowSum y) / Real.sqrt n : ℝ) : ℂ)))
-        = ∑ x : Signs n, ∑ y : Signs n, ∑ z : Signs n,
-            (w x y z : ℂ) * Complex.exp (Complex.I * (((s * rowSum x + t * rowSum y) / Real.sqrt n : ℝ) : ℂ)) := by
-          refine Finset.sum_congr rfl (fun x _ => Finset.sum_congr rfl (fun y _ => ?_))
-          rw [← hw_xy x y, Complex.ofReal_sum, Finset.sum_mul]
-      _ = ∑ x : Signs n, ∑ y : Signs n, ∑ z : Signs n,
-            (w x y z : ℂ) * Complex.exp (Complex.I * (((s * rowSum x + t * rowSum z) / Real.sqrt n : ℝ) : ℂ)) := by
-          refine Finset.sum_congr rfl (fun x _ => Finset.sum_congr rfl (fun y _ =>
-            Finset.sum_congr rfl (fun z _ => ?_)))
-          by_cases hpos : 0 < w x y z
-          · obtain ⟨σ, hσ⟩ := hw_perm x y z hpos
-            have hrow : rowSum z = rowSum y := by
-              unfold rowSum
-              simp_rw [hσ]
-              exact Equiv.sum_comp σ (fun i => signValue (y i))
-            rw [hrow]
-          · have hzero : w x y z = 0 := le_antisymm (not_lt.mp hpos) (hw_nonneg x y z)
-            simp [hzero]
-      _ = ∑ x : Signs n, ∑ z : Signs n, ∑ y : Signs n,
-            (w x y z : ℂ) * Complex.exp (Complex.I * (((s * rowSum x + t * rowSum z) / Real.sqrt n : ℝ) : ℂ)) := by
-          refine Finset.sum_congr rfl (fun _ _ => Finset.sum_comm)
-      _ = ∑ x : Signs n, ∑ z : Signs n,
-            (prodLaw c x z : ℂ) *
-              Complex.exp (Complex.I * (((s * rowSum x + t * rowSum z) / Real.sqrt n : ℝ) : ℂ)) := by
-          refine Finset.sum_congr rfl (fun x _ => Finset.sum_congr rfl (fun z _ => ?_))
-          rw [← Finset.sum_mul, ← Complex.ofReal_sum, hw_xz x z]
-          rfl
-  rw [h1]
-  have hfactor : ∀ x z : Signs n,
-      (prodLaw c x z : ℂ) *
-        Complex.exp (Complex.I * (((s * rowSum x + t * rowSum z) / Real.sqrt n : ℝ) : ℂ)) =
-      ∏ i : Fin n, ((pairLaw c (x i) (z i) : ℂ) *
-        Complex.exp (Complex.I *
-          (((s / Real.sqrt n) * signValue (x i) + (t / Real.sqrt n) * signValue (z i) : ℝ) : ℂ))) := by
-    intro x z
-    unfold prodLaw
-    rw [Complex.ofReal_prod, Finset.prod_mul_distrib, ← Complex.exp_sum]
-    congr 2
-    unfold rowSum
-    rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib, Finset.sum_div]
-    rw [Complex.ofReal_sum, Finset.mul_sum]
-    refine Finset.sum_congr rfl (fun i _ => ?_)
-    push_cast
-    ring
-  simp_rw [hfactor]
-  rw [sum_signs_prod (fun _ a b => (pairLaw c a b : ℂ) *
-    Complex.exp (Complex.I *
-      (((s / Real.sqrt n) * signValue a + (t / Real.sqrt n) * signValue b : ℝ) : ℂ)))]
-  have hcoord :
-      (∑ a : Bool, ∑ b : Bool, (pairLaw c a b : ℂ) *
-        Complex.exp (Complex.I *
-          (((s / Real.sqrt n) * signValue a + (t / Real.sqrt n) * signValue b : ℝ) : ℂ))) =
-      (((1 + c) / 2 * Real.cos ((s + t) / Real.sqrt n) +
-        (1 - c) / 2 * Real.cos ((s - t) / Real.sqrt n) : ℝ) : ℂ) := by
-    rw [sum_pairLaw_exp c (s / Real.sqrt n) (t / Real.sqrt n)]
-    have h1' : s / Real.sqrt n + t / Real.sqrt n = (s + t) / Real.sqrt n := by ring
-    have h2' : s / Real.sqrt n - t / Real.sqrt n = (s - t) / Real.sqrt n := by ring
-    rw [h1', h2']
-  rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin, hcoord]
+private theorem paired_char {n : ℕ} (c s t : ℝ) :
+    sumsChar (paired c n) s t =
+      ((cosPair c (s / Real.sqrt (n : ℝ)) (t / Real.sqrt (n : ℝ))) ^ n : ℝ) := by
+  rw [sumsChar_eq]
+  simp only [paired, Complex.ofReal_prod, kernel_prod, ← Finset.prod_mul_distrib]
+  rw [sum_joint (fun _ u v =>
+    (pair c u v : ℂ) * phase ((s * signValue u + t * signValue v) / Real.sqrt (n : ℝ)))]
+  simp_rw [pair_char]
+  simp
 
-/-- Elementary limit: `n * (cos (u / √n) - 1) → -u² / 2` as `n → ∞`. -/
-private lemma tendsto_nat_mul_cos_sub_one (u : ℝ) :
-    Tendsto (fun n : ℕ => (n : ℝ) * (Real.cos (u / Real.sqrt (n : ℝ)) - 1)) atTop
-      (𝓝 (-(u ^ 2 / 2))) := by
-  by_cases hu : u = 0
-  · subst hu
-    have h0 : (fun n : ℕ => (n : ℝ) * (Real.cos (0 / Real.sqrt (n : ℝ)) - 1)) = fun _ => 0 := by
-      funext n; simp [Real.cos_zero]
-    rw [h0]
-    norm_num
-  · have hsin : Tendsto (fun x : ℝ => Real.sin x / x) (𝓝[≠] 0) (𝓝 1) := by
-      have hd := Real.hasDerivAt_sin 0
-      rw [hasDerivAt_iff_tendsto_slope_zero] at hd
-      simpa [Real.sin_zero, Real.cos_zero, div_eq_inv_mul] using hd
-    have harg : Tendsto (fun n : ℕ => u / (2 * Real.sqrt (n : ℝ))) atTop (𝓝[≠] 0) := by
-      rw [tendsto_nhdsWithin_iff]
-      refine ⟨?_, ?_⟩
-      · have hsq : Tendsto (fun n : ℕ => 2 * Real.sqrt (n : ℝ)) atTop atTop :=
-          (Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop).const_mul_atTop (by norm_num)
-        exact tendsto_const_nhds.div_atTop hsq
-      · filter_upwards [eventually_gt_atTop 0] with n hn
-        have hsq : Real.sqrt (n : ℝ) ≠ 0 := by positivity
-        exact div_ne_zero hu (mul_ne_zero (by norm_num) hsq)
-    have hcomp : Tendsto (fun n : ℕ => (Real.sin (u / (2 * Real.sqrt (n : ℝ))) /
-        (u / (2 * Real.sqrt (n : ℝ)))) ^ 2) atTop (𝓝 1) := by
-      have h1 := (hsin.comp harg).pow 2
-      simpa using h1
-    have hlim := hcomp.const_mul (-(u ^ 2 / 2))
-    rw [mul_one] at hlim
-    refine hlim.congr' ?_
-    filter_upwards [eventually_gt_atTop 0] with n hn
-    have hsq_pos : 0 < Real.sqrt (n : ℝ) := by positivity
-    have hsq_sq : (Real.sqrt (n : ℝ)) ^ 2 = (n : ℝ) := Real.sq_sqrt (Nat.cast_nonneg n)
-    have hcos : Real.cos (u / Real.sqrt (n : ℝ)) - 1 =
-        -2 * (Real.sin (u / (2 * Real.sqrt (n : ℝ)))) ^ 2 := by
-      have hhalf : u / Real.sqrt (n : ℝ) = 2 * (u / (2 * Real.sqrt (n : ℝ))) := by ring
-      rw [hhalf, Real.cos_two_mul']
-      have := Real.sin_sq_add_cos_sq (u / (2 * Real.sqrt (n : ℝ)))
-      linarith
-    rw [hcos]
-    field_simp [hu, ne_of_gt hsq_pos]
-    rw [hsq_sq]
-    ring
+private theorem pairing_char {n : ℕ} {c : ℝ} {p : RowLaw n}
+    (hp : AdmitsIndependentPairing c p) (s t : ℝ) :
+    sumsChar p s t = sumsChar (paired c n) s t := by
+  obtain ⟨w, hw, hxy, hxz, hperm⟩ := hp
+  simp only [sumsChar_eq]
+  apply Finset.sum_congr rfl
+  intro x _
+  simp only [← hxy, show ∀ z, paired c n x z = ∑ y, w x y z from fun z => (hxz x z).symm,
+    Complex.ofReal_sum, Finset.sum_mul]
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro z _
+  apply Finset.sum_congr rfl
+  intro y _
+  by_cases hz : w x y z = 0
+  · simp [hz]
+  have hpos : 0 < w x y z := lt_of_le_of_ne (hw x y z) (Ne.symm hz)
+  obtain ⟨σ, hσ⟩ := hperm x y z hpos
+  have hs : rowSum z = rowSum y := by
+    simp only [rowSum, hσ]
+    exact Equiv.sum_comp σ (fun j => signValue (y j))
+  simp [kernel, hs]
 
-/-- Power limit: `((1+c)/2 cos((s+t)/√n) + (1-c)/2 cos((s-t)/√n))^n → exp(-(s² + 2cst + t²)/2)`. -/
-private lemma tendsto_bivar_cos_pow (c s t : ℝ) :
-    Tendsto
-      (fun n : ℕ =>
-        ((1 + c) / 2 * Real.cos ((s + t) / Real.sqrt (n : ℝ)) +
-         (1 - c) / 2 * Real.cos ((s - t) / Real.sqrt (n : ℝ))) ^ n)
+private theorem cosine_limit (a : ℝ) :
+    Tendsto (fun n : ℕ => (n : ℝ) * (Real.cos (a / Real.sqrt (n : ℝ)) - 1))
+      atTop (𝓝 (-(a ^ 2) / 2)) := by
+  by_cases ha : a = 0
+  · subst a
+    simp
+  let u (n : ℕ) := a / (2 * Real.sqrt (n : ℝ))
+  have ht : Tendsto u atTop (𝓝 0) := by
+    have h := tendsto_inv_atTop_zero.comp
+      (Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop)
+    simpa [u, div_eq_mul_inv, mul_inv_rev, mul_comm, mul_left_comm, mul_assoc]
+      using h.const_mul (a * (2 : ℝ)⁻¹)
+  have hp : ∀ᶠ n : ℕ in atTop, 0 < n := eventually_gt_atTop 0
+  have hne : ∀ᶠ n in atTop, u n ∈ ({0}ᶜ : Set ℝ) := hp.mono fun n hn => by
+    have hs : 0 < Real.sqrt (n : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast hn)
+    simp [u, ha, ne_of_gt hs]
+  have hslope : Tendsto (fun x : ℝ => Real.sin x / x) (𝓝[≠] (0 : ℝ)) (𝓝 1) := by
+    have he : slope Real.sin 0 = (fun x => Real.sin x / x) := by
+      funext x
+      simp [slope_def_field]
+    simpa [he] using (Real.hasDerivAt_sin 0).tendsto_slope
+  have hlim := ((hslope.comp (tendsto_nhdsWithin_iff.2 ⟨ht, hne⟩)).pow 2).const_mul
+    (-(a ^ 2) / 2)
+  refine (show Tendsto (fun n => -(a ^ 2) / 2 * (Real.sin (u n) / u n) ^ 2)
+      atTop (𝓝 (-(a ^ 2) / 2)) from by simpa using hlim).congr' ?_
+  filter_upwards [hp] with n hn
+  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
+  have hs : 0 < Real.sqrt (n : ℝ) := Real.sqrt_pos.2 hn'
+  have hsq := Real.sq_sqrt hn'.le
+  have harg : a / Real.sqrt (n : ℝ) = 2 * u n := by
+    dsimp [u]
+    field_simp
+  rw [harg, Real.cos_two_mul_eq_one_sub]
+  dsimp [u]
+  field_simp [ha, ne_of_gt hs]
+  nlinarith only [hsq]
+
+private theorem cosPair_limit (c s t : ℝ) :
+    Tendsto (fun n : ℕ =>
+      cosPair c (s / Real.sqrt (n : ℝ)) (t / Real.sqrt (n : ℝ)) ^ n)
       atTop (𝓝 (Real.exp (-(s ^ 2 + 2 * c * s * t + t ^ 2) / 2))) := by
-  let f : ℕ → ℝ := fun n =>
-    (1 + c) / 2 * Real.cos ((s + t) / Real.sqrt (n : ℝ)) +
-    (1 - c) / 2 * Real.cos ((s - t) / Real.sqrt (n : ℝ))
-  let L : ℝ := -(s ^ 2 + 2 * c * s * t + t ^ 2) / 2
-  have hnf : Tendsto (fun n : ℕ => (n : ℝ) * (f n - 1)) atTop (𝓝 L) := by
-    have h1 := (tendsto_nat_mul_cos_sub_one (s + t)).const_mul ((1 + c) / 2)
-    have h2 := (tendsto_nat_mul_cos_sub_one (s - t)).const_mul ((1 - c) / 2)
-    have hsum := h1.add h2
-    have hL : (1 + c) / 2 * -((s + t) ^ 2 / 2) + (1 - c) / 2 * -((s - t) ^ 2 / 2) = L := by
-      dsimp only [L]; ring
-    rw [hL] at hsum
-    refine hsum.congr (fun n => ?_)
-    dsimp only [f]
-    ring
-  have hf_sub : Tendsto (fun n : ℕ => f n - 1) atTop (𝓝 0) := by
-    have hinv : Tendsto (fun n : ℕ => ((n : ℝ))⁻¹) atTop (𝓝 0) :=
-      tendsto_inv_atTop_zero.comp tendsto_natCast_atTop_atTop
-    have hmul := hinv.mul hnf
-    rw [zero_mul] at hmul
-    refine hmul.congr' ?_
-    filter_upwards [eventually_gt_atTop 0] with n hn
-    have hn' : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.pos_iff_ne_zero.mp hn)
-    field_simp [hn']
-  have hf_one : Tendsto f atTop (𝓝 1) := by
-    have := hf_sub.add_const (1 : ℝ)
-    simpa using this
-  have hf_pos : ∀ᶠ n : ℕ in atTop, 0 < f n :=
-    hf_one.eventually (Ioi_mem_nhds (by norm_num : (0 : ℝ) < 1))
-  have hlog : Tendsto (fun n : ℕ => (n : ℝ) * Real.log (f n)) atTop (𝓝 L) := by
-    have hderiv : HasDerivAt (fun x : ℝ => Real.log (1 + x)) 1 0 := by
-      have h1 : HasDerivAt (fun x : ℝ => 1 + x) 1 0 := (hasDerivAt_id 0).const_add 1
-      have h2 := h1.log (by norm_num : (1 : ℝ) + 0 ≠ 0)
-      simpa using h2
-    have hslope : Tendsto (fun x : ℝ => Real.log (1 + x) / x) (𝓝[≠] 0) (𝓝 1) := by
-      rw [hasDerivAt_iff_tendsto_slope_zero] at hderiv
-      simpa [Real.log_one, div_eq_inv_mul] using hderiv
-    have hq : Tendsto (fun n : ℕ => if f n = 1 then (1 : ℝ) else Real.log (f n) / (f n - 1))
-        atTop (𝓝 1) := by
-      rw [Metric.tendsto_nhds]
-      intro ε hε
-      rw [Metric.tendsto_nhdsWithin_nhds] at hslope
-      obtain ⟨δ, hδ, hslope_bound⟩ := hslope ε hε
-      rw [Metric.tendsto_nhds] at hf_sub
-      filter_upwards [hf_sub δ hδ] with n hn
-      by_cases h1 : f n = 1
-      · simp [h1, hε]
-      · simp only [if_neg h1]
-        have hne : f n - 1 ≠ 0 := sub_ne_zero.mpr h1
-        have hdist : dist (f n - 1) 0 < δ := hn
-        have hres := hslope_bound hne hdist
-        simpa [add_sub_cancel] using hres
-    have hprod := hq.mul hnf
-    rw [one_mul] at hprod
-    refine hprod.congr (fun n => ?_)
-    by_cases h1 : f n = 1
-    · simp [h1, Real.log_one]
-    · simp only [if_neg h1]
-      have hne : f n - 1 ≠ 0 := sub_ne_zero.mpr h1
-      field_simp [hne]
-  have hexp := Real.continuous_exp.continuousAt.tendsto.comp hlog
-  refine hexp.congr' ?_
-  filter_upwards [hf_pos] with n hn
-  change Real.exp ((n : ℝ) * Real.log (f n)) = f n ^ n
-  rw [← Real.rpow_natCast (f n) n, Real.rpow_def_of_pos hn, mul_comm]
+  let g (n : ℕ) := cosPair c (s / Real.sqrt (n : ℝ)) (t / Real.sqrt (n : ℝ)) - 1
+  have h := ((cosine_limit (s + t)).const_mul ((1 + c) / 2)).add
+    ((cosine_limit (s - t)).const_mul ((1 - c) / 2))
+  have htarget : (1 + c) / 2 * (-((s + t) ^ 2) / 2) +
+      (1 - c) / 2 * (-((s - t) ^ 2) / 2) = -(s ^ 2 + 2 * c * s * t + t ^ 2) / 2 := by ring
+  rw [htarget] at h
+  have hg : Tendsto (fun n : ℕ => (n : ℝ) * g n) atTop
+      (𝓝 (-(s ^ 2 + 2 * c * s * t + t ^ 2) / 2)) := by
+    refine h.congr (fun n => ?_)
+    dsimp [g, cosPair]
+    rw [add_div, sub_div]
+    ring_nf
+  exact (Real.tendsto_one_add_pow_exp_of_tendsto hg).congr (fun n => by simp [g])
 
-/-- Part 2: Every law admitting independent pairings for all `n > 0` has the bivariate Gaussian
-limit with covariance `c`. -/
-private lemma gaussianLimit_of_admitsIndependentPairing {c : ℝ} {p : Laws}
-    (hp : ∀ n : ℕ, 0 < n → AdmitsIndependentPairing c (p n)) :
-    GaussianLimit c p := by
-  intro s t
-  have hreal := tendsto_bivar_cos_pow c s t
-  have hcomplex := Complex.continuous_ofReal.continuousAt.tendsto.comp hreal
-  refine hcomplex.congr' ?_
-  filter_upwards [eventually_gt_atTop 0] with n hn
-  change (((((1 + c) / 2 * Real.cos ((s + t) / Real.sqrt (n : ℝ)) +
-    (1 - c) / 2 * Real.cos ((s - t) / Real.sqrt (n : ℝ))) ^ n : ℝ) : ℂ)) = sumsChar (p n) s t
-  rw [sumsChar_eq_pow_of_admitsIndependentPairing (hp n hn) s t]
-  push_cast
-  rfl
+private theorem paired_limit (c s t : ℝ) :
+    Tendsto (fun n : ℕ => sumsChar (paired c n) s t) atTop
+      (𝓝 ((Real.exp (-(s ^ 2 + 2 * c * s * t + t ^ 2) / 2) : ℝ) : ℂ)) := by
+  simp_rw [paired_char]
+  exact (Complex.continuous_ofReal.tendsto _).comp (cosPair_limit c s t)
 
-/-- Mixture model `c * permModel 1 + (1 - c) * permModel 0` for the counterexample when `0 < c < 1`. -/
-private def mixModel (c : ℝ) : Laws :=
-  fun n x y => c * permModel 1 n x y + (1 - c) * permModel 0 n x y
+private theorem average_char {n : ℕ} [NeZero n] (r : RowLaw n) (s t : ℝ) :
+    sumsChar (average r) s t = sumsChar r s t := by
+  let rc (x y : Signs n) : ℂ := r x y
+  have hcast (x y : Signs n) : ((average r x y : ℝ) : ℂ) = average rc x y := by
+    simp [average, rc]
+  have hshift (k : Fin n) (z : Signs n) : rowSum ((shift k).symm z) = rowSum z := by
+    simpa using (shift_sum k ((shift k).symm z)).symm
+  have hn : (n : ℂ) ≠ 0 := by exact_mod_cast (NeZero.ne n)
+  simp_rw [sumsChar_eq, hcast, average_transfer rc (kernel s t)]
+  apply Finset.sum_congr rfl
+  intro x _
+  simp_rw [kernel, hshift]
+  simp [rc, nsmul_eq_mul, ← mul_assoc, inv_mul_cancel₀ hn]
 
-private lemma mixModel_sourceHypotheses {c : ℝ} (hc0 : 0 ≤ c) (hc1 : c ≤ 1) :
-    SourceHypotheses c (mixModel c) := by
-  have h1 := permModel_sourceHypotheses (c := 1) (by norm_num) le_rfl
-  have h0 := permModel_sourceHypotheses (c := 0) le_rfl (by norm_num)
+private def symmetrized (r : Laws) (n : ℕ) : RowLaw n :=
+  if h : 0 < n then
+    haveI : NeZero n := ⟨ne_of_gt h⟩
+    average (r n)
+  else 0
+
+private theorem symmetrized_source (c : ℝ) (r : Laws)
+    (hpos : ∀ n x z, 0 ≤ r n x z)
+    (hl : ∀ n x, ∑ z, r n x z = (1 / 2 : ℝ) ^ n)
+    (hr : ∀ n z, ∑ x, r n x z = (1 / 2 : ℝ) ^ n)
+    (hc : ∀ n (i j : Fin n), ∑ x, ∑ z, r n x z * signValue (x i) * signValue (z j) =
+      if i = j then c else 0) :
+    SourceHypotheses c (symmetrized r) := by
   intro n hn
-  obtain ⟨h1_nn, h1_x, h1_y, h1_cov⟩ := h1 n hn
-  obtain ⟨h0_nn, h0_x, h0_y, h0_cov⟩ := h0 n hn
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · intro x y
-    exact add_nonneg (mul_nonneg hc0 (h1_nn x y)) (mul_nonneg (by linarith) (h0_nn x y))
-  · intro x
-    simp only [mixModel, Finset.sum_add_distrib, ← Finset.mul_sum, h1_x x, h0_x x]
-    ring
-  · intro y
-    simp only [mixModel, Finset.sum_add_distrib, ← Finset.mul_sum, h1_y y, h0_y y]
-    ring
-  · intro i j
-    have hsplit : ∀ x y : Signs n,
-        mixModel c n x y * signValue (x i) * signValue (y j) =
-        c * (permModel 1 n x y * signValue (x i) * signValue (y j)) +
-        (1 - c) * (permModel 0 n x y * signValue (x i) * signValue (y j)) := by
-      intro x y; unfold mixModel; ring
-    simp_rw [hsplit, Finset.sum_add_distrib, ← Finset.mul_sum]
-    rw [h1_cov i j, h0_cov i j]
-    ring
+  let : NeZero n := ⟨ne_of_gt hn⟩
+  rw [symmetrized, dif_pos hn]
+  exact ⟨average_nonneg (hpos n), average_left (hl n), average_right (hr n),
+    average_cross (hc n)⟩
 
-private lemma mixModel_not_gaussianLimit {c : ℝ} (hc0 : 0 < c) (hc1 : c < 1) :
-    ¬ GaussianLimit c (mixModel c) := by
-  intro hgauss
-  have hlim_mix := hgauss 1 1
-  have hlim1 : Tendsto (fun n : ℕ => sumsChar (permModel 1 n) 1 1) atTop
-      (𝓝 ((Real.exp (-2) : ℝ) : ℂ)) := by
-    have h := gaussianLimit_of_admitsIndependentPairing (c := 1) (p := permModel 1)
-      (fun n hn => permModel_admitsIndependentPairing (by norm_num) le_rfl hn) 1 1
-    have hval : -((1 : ℝ) ^ 2 + 2 * 1 * 1 * 1 + 1 ^ 2) / 2 = -2 := by ring
-    rwa [hval] at h
-  have hlim0 : Tendsto (fun n : ℕ => sumsChar (permModel 0 n) 1 1) atTop
-      (𝓝 ((Real.exp (-1) : ℝ) : ℂ)) := by
-    have h := gaussianLimit_of_admitsIndependentPairing (c := 0) (p := permModel 0)
-      (fun n hn => permModel_admitsIndependentPairing le_rfl (by norm_num) hn) 1 1
-    have hval : -((1 : ℝ) ^ 2 + 2 * 0 * 1 * 1 + 1 ^ 2) / 2 = -1 := by ring
-    rwa [hval] at h
-  have hlim_actual : Tendsto (fun n : ℕ => sumsChar (mixModel c n) 1 1) atTop
-      (𝓝 (((c * Real.exp (-2) + (1 - c) * Real.exp (-1) : ℝ) : ℂ))) := by
-    have hcomb := (hlim1.const_mul (c : ℂ)).add (hlim0.const_mul ((1 - c : ℝ) : ℂ))
-    have htarget : (c : ℂ) * ((Real.exp (-2) : ℝ) : ℂ) +
-        ((1 - c : ℝ) : ℂ) * ((Real.exp (-1) : ℝ) : ℂ) =
-        ((c * Real.exp (-2) + (1 - c) * Real.exp (-1) : ℝ) : ℂ) := by
-      push_cast; ring
-    rw [htarget] at hcomb
-    refine hcomb.congr (fun n => ?_)
-    unfold sumsChar mixModel
-    simp only [Complex.ofReal_add, Complex.ofReal_mul, add_mul, Finset.sum_add_distrib,
-      mul_assoc, ← Finset.mul_sum]
-  have heq := tendsto_nhds_unique hlim_mix hlim_actual
-  have heq_real : Real.exp (-((1 : ℝ) ^ 2 + 2 * c * 1 * 1 + 1 ^ 2) / 2) =
-      c * Real.exp (-2) + (1 - c) * Real.exp (-1) :=
-    Complex.ofReal_injective heq
-  have hstrict := strictConvexOn_exp.2 (Set.mem_univ (-2 : ℝ)) (Set.mem_univ (-1 : ℝ))
-    (by norm_num : (-2 : ℝ) ≠ -1) hc0 (by linarith : 0 < 1 - c) (by ring : c + (1 - c) = 1)
-  have harg : c • (-2 : ℝ) + (1 - c) • (-1 : ℝ) = -((1 : ℝ) ^ 2 + 2 * c * 1 * 1 + 1 ^ 2) / 2 := by
-    simp only [smul_eq_mul]; ring
-  rw [harg] at hstrict
-  simp only [smul_eq_mul] at hstrict
-  linarith
+private def mixture (c : ℝ) (n : ℕ) : RowLaw n :=
+  fun x z => (1 + c) / 2 * paired 1 n x z + (1 - c) / 2 * paired (-1) n x z
 
-private lemma main_proof :
-    ∀ c : ℝ, 0 < c → c ≤ 1 →
-      (∃ p : Laws, SourceHypotheses c p ∧
-        ∀ n : ℕ, 0 < n → AdmitsIndependentPairing c (p n)) ∧
-      (∀ p : Laws, SourceHypotheses c p →
-        (∀ n : ℕ, 0 < n → AdmitsIndependentPairing c (p n)) → GaussianLimit c p) ∧
-      (c < 1 → ∃ p : Laws, SourceHypotheses c p ∧ ¬ GaussianLimit c p) := by
-  intro c hc0 hc1
-  refine ⟨?_, ?_, ?_⟩
-  · exact ⟨permModel c, permModel_sourceHypotheses (le_of_lt hc0) hc1,
-      fun n hn => permModel_admitsIndependentPairing (le_of_lt hc0) hc1 hn⟩
-  · intro p _ hp
-    exact gaussianLimit_of_admitsIndependentPairing hp
-  · intro hlt
-    exact ⟨mixModel c, mixModel_sourceHypotheses (le_of_lt hc0) hc1,
-      mixModel_not_gaussianLimit hc0 hlt⟩
+private theorem mixture_source (c : ℝ) (hc : 0 < c) (hc' : c < 1) :
+    SourceHypotheses c (symmetrized (mixture c)) := by
+  apply symmetrized_source
+  · intro n x z
+    exact add_nonneg
+      (mul_nonneg (by positivity) (paired_nonneg 1 (by norm_num) le_rfl n x z))
+      (mul_nonneg (by linarith) (paired_nonneg (-1) le_rfl (by norm_num) n x z))
+  · intro n x
+    simp only [mixture, Finset.sum_add_distrib, ← Finset.mul_sum, paired_left]
+    ring
+  · intro n z
+    simp only [mixture, Finset.sum_add_distrib, ← Finset.mul_sum, paired_right]
+    ring
+  · intro n i j
+    simp only [mixture, add_mul, mul_assoc, Finset.sum_add_distrib, ← Finset.mul_sum]
+    simp_rw [← mul_assoc (paired _ _ _ _), paired_cross]
+    split <;> ring
+
+private theorem mixture_char (c : ℝ) (n : ℕ) (s t : ℝ) :
+    sumsChar (mixture c n) s t =
+      (↑((1 + c) / 2 : ℝ) : ℂ) * sumsChar (paired 1 n) s t +
+        ↑((1 - c) / 2 : ℝ) * sumsChar (paired (-1) n) s t := by
+  simp only [sumsChar_eq, mixture, Complex.ofReal_add, Complex.ofReal_mul, add_mul,
+    mul_assoc, Finset.sum_add_distrib, ← Finset.mul_sum]
+
+private theorem mixture_limits_apart (c : ℝ) (hc : 0 < c) (hc' : c < 1) :
+    Real.exp (-(1 ^ 2 + 2 * c * 1 * 1 + 1 ^ 2) / 2) <
+      (1 + c) / 2 * Real.exp (-2) + (1 - c) / 2 := by
+  have hp : 0 < (1 + c) / 2 := by positivity
+  have hq : 0 < (1 - c) / 2 := by linarith
+  have h := strictConvexOn_exp.2 (Set.mem_univ (-2 : ℝ)) (Set.mem_univ (0 : ℝ))
+    (by norm_num : (-2 : ℝ) ≠ 0) hp hq (by ring)
+  rw [smul_eq_mul, smul_eq_mul, smul_eq_mul, smul_eq_mul] at h
+  rw [Real.exp_zero, mul_one] at h
+  have he : -(1 ^ 2 + 2 * c * 1 * 1 + 1 ^ 2) / 2 =
+      (1 + c) / 2 * (-2) + (1 - c) / 2 * 0 := by ring
+  rwa [he]
+
+private theorem mixture_not_gaussian (c : ℝ) (hc : 0 < c) (hc' : c < 1) :
+    ¬ GaussianLimit c (symmetrized (mixture c)) := by
+  intro h
+  have htrue : Tendsto (fun n : ℕ => sumsChar (symmetrized (mixture c) n) 1 1)
+      atTop (𝓝 ((↑((1 + c) / 2 * Real.exp (-2) + (1 - c) / 2 : ℝ)) : ℂ)) := by
+    have h₁ := (paired_limit 1 1 1).const_mul (↑((1 + c) / 2 : ℝ) : ℂ)
+    have h₂ := (paired_limit (-1) 1 1).const_mul (↑((1 - c) / 2 : ℝ) : ℂ)
+    refine (show Tendsto _ atTop (𝓝 ((↑((1 + c) / 2 * Real.exp (-2) + (1 - c) / 2 : ℝ)) : ℂ))
+        from by convert h₁.add h₂ using 2; norm_num).congr' ?_
+    filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn
+    have : NeZero n := ⟨ne_of_gt hn⟩
+    rw [symmetrized, dif_pos hn, average_char, mixture_char]
+  exact (ne_of_lt (mixture_limits_apart c hc hc'))
+    (Complex.ofReal_injective (tendsto_nhds_unique (h 1 1) htrue))
 
 end
 
-end Mo142561Proof
+end OMA
 
-theorem OMA.solution : type_of% @OMA.S_mo_142561.main :=
-  Mo142561Proof.main_proof
+open OMA.S_mo_142561
+
+theorem OMA.solution : type_of% @OMA.S_mo_142561.main := by
+  intro c hc hc'
+  have hc0 : -1 ≤ c := by linarith
+  refine ⟨⟨OMA.symmetrized (OMA.paired c), ?_, ?_⟩, ?_, ?_⟩
+  · exact OMA.symmetrized_source c (OMA.paired c) (OMA.paired_nonneg c hc0 hc')
+      (OMA.paired_left c) (OMA.paired_right c) (fun _ => OMA.paired_cross c)
+  · intro n hn
+    have : NeZero n := ⟨ne_of_gt hn⟩
+    rw [OMA.symmetrized, dif_pos hn]
+    exact OMA.average_pairing c hc0 hc'
+  · intro p _ hpair s t
+    refine (OMA.paired_limit c s t).congr' ?_
+    filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn
+    exact (OMA.pairing_char (hpair n hn) s t).symm
+  · intro h
+    exact ⟨OMA.symmetrized (OMA.mixture c), OMA.mixture_source c hc h,
+      OMA.mixture_not_gaussian c hc h⟩
