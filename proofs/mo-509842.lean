@@ -13,8 +13,7 @@ private theorem blocks (g : ℕ → ℂ) (d : ℕ) (h : ∀ i, g (d+i) = g i) (q
 
 private theorem small (g : ℕ → ℂ) (k : ℕ) (b : ℝ) (h : ∀ i, ‖g i‖ ≤ b) :
     ‖∑ i ∈ range k, g i‖ ≤ k*b := by
-  refine (norm_sum_le _ _).trans ?_
-  simpa using sum_le_sum (s := range k) (fun i _ => h i)
+  simpa using norm_sum_le_of_le (range k) (fun i _ => h i)
 
 theorem OMA.solution : type_of% @OMA.S_mo_509842.main := by
   intro P D M N hD
@@ -23,8 +22,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_509842.main := by
   let z (n : ℕ) := Complex.exp ((((P.eval (n:ℤ) : ℤ) : ℂ) / (D : ℂ)) * t)
   have hd : (D:ℂ) ≠ 0 := by exact_mod_cast hD.ne'
   have hn (n : ℕ) : ‖z n‖ = 1 := by
-    unfold z t
-    convert Complex.norm_exp_ofReal_mul_I (((P.eval (n:ℤ):ℤ):ℝ) / D * (2 * Real.pi)) using 2 <;> push_cast <;> ring_nf
+    simp [z, t, Complex.norm_exp, Complex.mul_re, Complex.mul_im, Complex.div_im]
   have hz (n : ℕ) : z n ^ D = 1 := by
     unfold z; rw [← Complex.exp_nat_mul]; convert Complex.exp_int_mul_two_pi_mul_I (P.eval (n:ℤ)) using 2; unfold t; field_simp
   have hone (n : ℕ) : z n = 1 ↔ (D:ℤ) ∣ P.eval (n:ℤ) := by
@@ -48,12 +46,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_509842.main := by
     have hx := P.sub_dvd_eval_sub ((D+n:ℕ):ℤ) (n:ℤ)
     push_cast at hx
     simp at hx
-    have he : (D:ℤ) ∣ P.eval ((D+n:ℕ):ℤ) ↔ (D:ℤ) ∣ P.eval (n:ℤ) := by
-      push_cast
-      constructor
-      · intro h; simpa using dvd_sub h hx
-      · intro h; simpa using dvd_add hx h
-    simp only [A,he]
+    simp [A, Nat.cast_add, dvd_iff_dvd_of_dvd_sub hx]
   let R := ((range D).filter (fun n : ℕ => (D:ℤ) ∣ P.eval (n:ℤ))).card
   have hcount : ∑ n ∈ range D, A n = (D:ℂ)*R := by
     simp [A,R, ← sum_filter, mul_comm]
@@ -71,5 +64,12 @@ theorem OMA.solution : type_of% @OMA.S_mo_509842.main := by
   have hx : ‖X‖ ≤ (N%D:ℕ)* (D:ℝ) := small _ _ _ (by intro i; simp only [A]; split <;> simp)
   have hy : ‖Y‖ ≤ (M%D:ℕ)*(N:ℝ) := small _ _ _ (by intro i; unfold F; simpa using small (fun n => z n ^ (D*(M/D)+i)) N 1 (by intro n; simp [norm_pow,hn]))
   change ‖((M/D:ℕ):ℂ) * (((N/D:ℕ):ℂ) * (D* (R:ℂ)) + X) + Y - _‖ ≤ _
-  have eqn : ((M/D:ℕ):ℂ) * (((N/D:ℕ):ℂ) * (D* (R:ℂ)) + X) + Y - (M/D:ℕ) * ((N/D:ℕ):ℂ) * D * R = Y + (M/D:ℕ)*X := by ring
-  rw [eqn]; refine (norm_add_le _ _).trans ?_; rw [norm_mul, Complex.norm_natCast]; nlinarith [mul_le_mul_of_nonneg_left hx (show (0:ℝ) ≤ (M/D:ℕ) by positivity)]
+  calc
+    _ ≤ ‖Y + (M/D:ℕ)*X‖ := by
+      apply le_of_eq
+      congr 1
+      ring
+    _ ≤ _ := by
+      refine (norm_add_le _ _).trans ?_
+      rw [norm_mul, Complex.norm_natCast]
+      nlinarith [mul_le_mul_of_nonneg_left hx (by positivity : (0:ℝ) ≤ (M/D:ℕ))]
