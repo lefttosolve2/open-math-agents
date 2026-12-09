@@ -1,27 +1,16 @@
 import OMAStatements.S_mo_448993
-import Mathlib
-
-namespace OMA.P_mo_448993
 
 open OMA.S_mo_448993
 
-lemma no_module : IsEmpty (Module Aᵐᵒᵖ K) := by
-  refine ⟨fun inst => ?_⟩
-  let _ : Module Aᵐᵒᵖ K := inst
+theorem OMA.solution : type_of% @OMA.S_mo_448993.main :=
+  ⟨0, fun _ _ => by simp, ⟨fun inst => by
+  letI := inst
   let e01 : A := !![0, 1; 0, 0]
   let e10 : A := !![0, 0; 1, 0]
   let a : Aᵐᵒᵖ := MulOpposite.op e01
   let b : Aᵐᵒᵖ := MulOpposite.op e10
-  have haa : a * a = 0 := by
-    change MulOpposite.op (e01 * e01) = 0
-    have h : e01 * e01 = 0 := by
-      ext i j; fin_cases i <;> fin_cases j <;> decide
-    rw [h, MulOpposite.op_zero]
-  have hab : a * b + b * a = 1 := by
-    change MulOpposite.op (e10 * e01) + MulOpposite.op (e01 * e10) = MulOpposite.op 1
-    rw [← MulOpposite.op_add]
-    congr 1
-    ext i j; fin_cases i <;> fin_cases j <;> decide
+  have haa : a * a = 0 := by decide
+  have hab : a * b + b * a = 1 := by decide
   have ha1 : a • (1 : K) = 0 ∨ a • (1 : K) = 1 := by
     generalize a • (1 : K) = x
     fin_cases x
@@ -54,8 +43,4 @@ lemma no_module : IsEmpty (Module Aᵐᵒᵖ K) := by
         _ = 0 := zero_smul _ _
     exact one_ne_zero h10
 
-end OMA.P_mo_448993
-
-/-- Complete solution to MathOverflow 448993. -/
-theorem OMA.solution : type_of% @OMA.S_mo_448993.main :=
-  ⟨0, fun _ _ => by simp, OMA.P_mo_448993.no_module⟩
+⟩⟩
