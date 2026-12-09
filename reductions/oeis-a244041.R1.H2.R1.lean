@@ -605,10 +605,11 @@ theorem preimage_card (N t : ℕ) (B : Finset ℕ) :
     exact Prod.ext rfl (by omega)
   simpa [A] using Finset.card_le_card_of_injOn g valid inj
 
-private theorem weight_sum (N t M : ℕ) (w : ℕ → ℤ) (hw : ∀ n, 0 ≤ w n)
+private theorem weight_sum {R : Type*} [CommRing R] [LinearOrder R] [IsStrictOrderedRing R]
+    (N t M : ℕ) (w : ℕ → R) (hw : ∀ n, 0 ≤ w n)
     (hM : 3^t*N ≤ 4^t*M) :
-    (∑ n ∈ Finset.range N, w ((fun n : ℕ => 3 * (n / 4))^[t] n)) * (3:ℤ)^t ≤
-      (10 * (4:ℤ)^t) * ∑ m ∈ Finset.range M, w m := by
+    (∑ n ∈ Finset.range N, w ((fun n : ℕ => 3 * (n / 4))^[t] n)) * (3:R)^t ≤
+      (10 * (4:R)^t) * ∑ m ∈ Finset.range M, w m := by
   have hmaps : (↑(Finset.range N) : Set ℕ).MapsTo ((fun n : ℕ => 3 * (n / 4))^[t]) (Finset.range M) := by
     intro n hn
     have hn' := Finset.mem_range.mp hn
@@ -620,7 +621,7 @@ private theorem weight_sum (N t M : ℕ) (w : ℕ → ℤ) (hw : ∀ n, 0 ≤ w 
   intro m hm
   have hf : ((Finset.range N).filter (fun n => (fun n : ℕ => 3 * (n / 4))^[t] n = m)).card * 3^t ≤ 10*4^t := by
     simpa using preimage_card N t {m}
-  have hf' : ((((Finset.range N).filter (fun n => (fun n : ℕ => 3 * (n / 4))^[t] n = m)).card : ℤ) * 3^t) ≤ 10*4^t := by exact_mod_cast hf
+  have hf' : ((((Finset.range N).filter (fun n => (fun n : ℕ => 3 * (n / 4))^[t] n = m)).card : R) * 3^t) ≤ 10*4^t := by exact_mod_cast hf
   simp only [Finset.sum_const, nsmul_eq_mul]
   nlinarith only [mul_le_mul_of_nonneg_right hf' (hw m)]
 
@@ -1080,13 +1081,12 @@ theorem full_log_variance_bound (N : ℕ) (hN : 4 ≤ N) :
 open Filter
 open OMA.S_oeis_a244041 (a)
 
-private theorem individual_cutoff_bound (ε : ℝ) (hε : 0 < ε) (N : ℕ) (hN2 : 2 ≤ N) :
+private theorem individual_cutoff_card (ε : ℝ) (hε : 0 < ε) (N : ℕ) (hN2 : 2 ≤ N) :
     let L := fun n : ℕ => Real.log n / Real.log (4/3)
     let c := min 1 ε
     (((Finset.range N).filter fun n => ε ≤ |(a n:ℝ)/L n-3/2|).card:ℝ)/N ≤
-      ((N:ℝ)^(-(c/12))+1/N) + (∑ n ∈ Finset.range N, (2*(a n:ℝ)-3*L N)^2) / ((N:ℝ)*(L N)^2) / c^2 := by
+      ((N:ℝ)^(-(c/12))+1/N) + (((Finset.range N).filter fun n => c*L N ≤ |2*(a n:ℝ)-3*L N|).card:ℝ)/N := by
   let L := fun n : ℕ => Real.log n / Real.log (4/3)
-  let S := fun N : ℕ => ∑ n ∈ Finset.range N, (2*(a n : ℝ)-3*L N)^2
   let c := min 1 ε
   let d := c / 12
   have hc : 0 < c := lt_min (by norm_num) hε
@@ -1095,7 +1095,7 @@ private theorem individual_cutoff_bound (ε : ℝ) (hε : 0 < ε) (N : ℕ) (hN2
   have hg : 0 < Real.log (4/3 : ℝ) := Real.log_pos (by norm_num)
   let B := fun N => (Finset.range N).filter (fun n => c*L N ≤ |2*(a n:ℝ)-3*L N|)
   let E := fun N => (Finset.range N).filter (fun n => ε ≤ |(a n:ℝ)/L n-3/2|)
-  change ((E N).card:ℝ)/N ≤ ((N:ℝ)^(-d)+1/N) + S N / ((N:ℝ)*(L N)^2) / c^2
+  change ((E N).card:ℝ)/N ≤ ((N:ℝ)^(-d)+1/N) + ((B N).card:ℝ)/N
   have hN : 0 < (N:ℝ) := by exact_mod_cast (by omega : 0 < N)
   have hL : 0 < L N := div_pos (Real.log_pos (by exact_mod_cast (by omega : 1 < N))) hg
   let X := (N:ℝ)^(1-d)
@@ -1137,6 +1137,30 @@ private theorem individual_cutoff_bound (ε : ℝ) (hε : 0 < ε) (N : ℕ) (hN2
     exact (not_lt_of_ge bad) (actual.trans_le hce)
   have count : ((E N).card:ℝ) ≤ (⌈X⌉₊:ℕ) + ((B N).card:ℝ) := by
     exact_mod_cast (Finset.card_le_card sub).trans (by simpa using Finset.card_union_le (Finset.range ⌈X⌉₊) (B N))
+  have power : X / N = (N:ℝ)^(-d) := by
+    dsimp [X]
+    rw [show 1-d = -d+1 by ring, Real.rpow_add hN, Real.rpow_one, mul_div_cancel_right₀ _ hN.ne']
+  have cutoff : (⌈X⌉₊:ℝ)/N ≤ (N:ℝ)^(-d) + 1/N := by
+    rw [← power, ← add_div]
+    exact div_le_div_of_nonneg_right (Nat.ceil_lt_add_one hx.le).le hN.le
+  calc ((E N).card:ℝ)/N ≤ ((⌈X⌉₊:ℕ)+((B N).card:ℝ))/N := div_le_div_of_nonneg_right count hN.le
+       _ ≤ _ := by rw [add_div]; exact add_le_add cutoff le_rfl
+
+private theorem individual_cutoff_bound (ε : ℝ) (hε : 0 < ε) (N : ℕ) (hN2 : 2 ≤ N) :
+    let L := fun n : ℕ => Real.log n / Real.log (4/3)
+    let c := min 1 ε
+    (((Finset.range N).filter fun n => ε ≤ |(a n:ℝ)/L n-3/2|).card:ℝ)/N ≤
+      ((N:ℝ)^(-(c/12))+1/N) + (∑ n ∈ Finset.range N, (2*(a n:ℝ)-3*L N)^2) / ((N:ℝ)*(L N)^2) / c^2 := by
+  let L := fun n : ℕ => Real.log n / Real.log (4/3)
+  let S := fun N : ℕ => ∑ n ∈ Finset.range N, (2*(a n : ℝ)-3*L N)^2
+  let c := min 1 ε
+  have hc : 0 < c := lt_min (by norm_num) hε
+  have hg : 0 < Real.log (4/3 : ℝ) := Real.log_pos (by norm_num)
+  let B := fun N => (Finset.range N).filter (fun n => c*L N ≤ |2*(a n:ℝ)-3*L N|)
+  let E := fun N => (Finset.range N).filter (fun n => ε ≤ |(a n:ℝ)/L n-3/2|)
+  change ((E N).card:ℝ)/N ≤ ((N:ℝ)^(-(c/12))+1/N) + S N / ((N:ℝ)*(L N)^2) / c^2
+  have hN : 0 < (N:ℝ) := by exact_mod_cast (by omega : 0 < N)
+  have hL : 0 < L N := div_pos (Real.log_pos (by exact_mod_cast (by omega : 1 < N))) hg
   have weight : ((B N).card:ℝ) * (c*L N)^2 ≤ S N := by
     calc _ = ∑ _n ∈ B N, (c*L N)^2 := by simp
          _ ≤ ∑ n ∈ B N, (2*(a n:ℝ)-3*L N)^2 := by
@@ -1147,14 +1171,7 @@ private theorem individual_cutoff_bound (ε : ℝ) (hε : 0 < ε) (N : ℕ) (hN2
   have prob : ((B N).card:ℝ)/N ≤ S N / ((N:ℝ)*(L N)^2) / c^2 := by
     rw [div_div, div_le_div_iff₀ hN (by positivity)]
     nlinarith only [mul_le_mul_of_nonneg_left weight hN.le]
-  have power : X / N = (N:ℝ)^(-d) := by
-    dsimp [X]
-    rw [show 1-d = -d+1 by ring, Real.rpow_add hN, Real.rpow_one, mul_div_cancel_right₀ _ hN.ne']
-  have cutoff : (⌈X⌉₊:ℝ)/N ≤ (N:ℝ)^(-d) + 1/N := by
-    rw [← power, ← add_div]
-    exact div_le_div_of_nonneg_right (Nat.ceil_lt_add_one hx.le).le hN.le
-  calc ((E N).card:ℝ)/N ≤ ((⌈X⌉₊:ℕ)+((B N).card:ℝ))/N := div_le_div_of_nonneg_right count hN.le
-       _ ≤ _ := by rw [add_div]; exact add_le_add cutoff prob
+  exact (individual_cutoff_card ε hε N hN2).trans (add_le_add le_rfl prob)
 
 /-- Effective exceptional fraction for each individual relative digit sum. -/
 theorem full_sum_individual_rate (ε : ℝ) (hε : 0 < ε) (N : ℕ) (hN : 4 ≤ N) :
@@ -1197,6 +1214,311 @@ theorem full_sum_individual_concentration (ε : ℝ) (hε : 0 < ε) :
   apply squeeze_zero' (Eventually.of_forall fun _ => by positivity) _ (by simpa using hsmall.add hbig)
   filter_upwards [eventually_ge_atTop 2] with N hN2
   simpa [one_div] using individual_cutoff_bound ε hε N hN2
+
+private theorem residue_average (g : ℕ → ℝ) (a b : ℕ) (ha : a%2 = 1) :
+    (∑ r ∈ Finset.range 4, g ((a*r+b)%4)) = g 0 + g 1 + g 2 + g 3 := by
+  let c := a%4
+  let d := b%4
+  have hc : c = 1 ∨ c = 3 := by dsimp [c]; omega
+  have hd : d ≤ 3 := by dsimp [d]; omega
+  have hr (r : ℕ) : (a*r+b)%4 = (c*r+d)%4 := by dsimp [c,d]; simp [Nat.add_mod, Nat.mul_mod]
+  simp_rw [hr]
+  rcases hc with h | h <;> rw [h] <;> interval_cases d <;> norm_num [Finset.sum_range_succ] <;> ring
+private theorem tail_sum_cap {r n : ℕ} (h : (fun z : ℕ => 3*(z/4))^[r] n = 0) : a n ≤ 3*r := by
+  induction r generalizing n with
+  | zero => simpa [a_zero] using congrArg a h |>.le
+  | succ r ih =>
+    rw [Function.iterate_succ_apply] at h
+    have h1 := ih h
+    rw [a_step]
+    change a (3*(n/4)) ≤ _ at h1
+    omega
+
+section
+variable (centered : ℕ → ℕ → ℤ)
+    (hz : ∀ n, centered 0 n = 0)
+    (hs : ∀ k n, centered (k+1) n = (2*((n%4:ℕ):ℤ)-3) + centered k (3*(n/4)))
+include hz hs
+
+theorem centered_exp_moment (u : ℝ) (k a b : ℕ) (ha : a%2 = 1) :
+    (∑ n ∈ Finset.range (4^k), Real.exp (u * (centered k (a*n+b):ℝ))) =
+      (4 * Real.cosh u * Real.cosh (2*u)) ^ k := by
+  induction k generalizing a b with
+  | zero => simp [hz]
+  | succ k ih =>
+    let g := fun r : ℕ => Real.exp (u*(2*(r:ℝ)-3))
+    let C := 4 * Real.cosh u * Real.cosh (2*u)
+    rw [pow_succ,sum_blocks]
+    have factor (r : ℕ) : (∑ q ∈ Finset.range (4^k),
+        Real.exp (u*(centered (k+1) (a*(4*q+r)+b):ℝ))) = g ((a*r+b)%4)*C^k := by
+      have rearr (q : ℕ) : a*(4*q+r)+b = a*r+b+4*(a*q) := by ring
+      have digit (q : ℕ) : (a*(4*q+r)+b)%4 = (a*r+b)%4 := by rw [rearr]; omega
+      have next (q : ℕ) : 3*((a*(4*q+r)+b)/4) = (3*a)*q+3*((a*r+b)/4) := by
+        rw [rearr,Nat.add_mul_div_left _ _ (by decide : 0 < 4)]
+        ring
+      simp only [hs, digit, next]
+      simp only [Int.cast_add, Int.cast_sub, Int.cast_mul,
+        Int.cast_ofNat, Int.cast_natCast, mul_add, Real.exp_add]
+      rw [← Finset.mul_sum, ih (3*a) (3*((a*r+b)/4)) (by omega)]
+    simp_rw [factor]
+    rw [← Finset.sum_mul, residue_average g _ _ ha, pow_succ]
+    have hg : g 0 + g 1 + g 2 + g 3 = C := by
+      dsimp [g,C]
+      simp only [Nat.cast_zero,Real.cosh_eq]
+      ring_nf
+      simp only [← Real.exp_add]
+      ring_nf
+    rw [hg]
+    ring
+
+/-- A full period satisfies a two-sided exponential moment bound for every real tilt. -/
+theorem centered_exp_bound (u : ℝ) (k a b : ℕ) (ha : a%2 = 1) :
+    (∑ n ∈ Finset.range (4^k), Real.exp (u * (centered k (a*n+b):ℝ))) ≤
+      (4:ℝ)^k * Real.exp (5*u^2*k/2) := by
+  rw [centered_exp_moment centered hz hs _ _ _ _ ha]
+  have h : 4*Real.cosh u * Real.cosh (2*u) ≤ 4*Real.exp (5*u^2/2) := by
+    calc _ ≤ 4 * Real.exp (u^2/2) * Real.exp ((2*u)^2/2) := by
+              gcongr <;> apply Real.cosh_le_exp_half_sq
+         _ = _ := by rw [mul_assoc,← Real.exp_add]; congr 2; ring
+  calc _ ≤ (4*Real.exp (5*u^2/2))^k := pow_le_pow_left₀ (by positivity) h _
+       _ = _ := by rw [mul_pow,← Real.exp_nat_mul]; congr 2; ring
+private theorem exponential_blocks (u : ℝ) (k Q : ℕ) :
+    ∑ n ∈ Finset.range (Q*4^k), Real.exp (u*(centered k n:ℝ)) ≤
+      (Q:ℝ)*4^k*Real.exp (5*u^2*k/2) := by
+  induction Q with
+  | zero => simp
+  | succ Q ih =>
+    rw [Nat.succ_mul, Finset.sum_range_add]
+    have b := centered_exp_bound centered hz hs u k 1 (Q*4^k) (by decide)
+    simp only [Nat.one_mul] at b
+    simp_rw [Nat.add_comm (Q*4^k)]
+    push_cast
+    nlinarith only [ih,b]
+
+/-- The exponential moment transports to an arbitrary admissible quotient depth. -/
+theorem window_exponential (N t k : ℕ) (h : 4^t*4^k ≤ 3^t*N) (u : ℝ) :
+    ∑ n ∈ Finset.range N, Real.exp (u*(centered k ((fun z : ℕ => 3*(z/4))^[t] n):ℝ)) ≤
+      20*N*Real.exp (5*u^2*k/2) := by
+  let A := 3^t*N
+  let B := 4^t*4^k
+  let Q := A / B + 1
+  have hB : 0 < B := by dsimp [B]; positivity
+  have lower : A ≤ B*Q := by
+    dsimp [Q]
+    have := Nat.lt_mul_div_succ A hB
+    simpa [Nat.mul_comm] using this.le
+  have upper : B*Q ≤ 2*A := by
+    have hq := Nat.mul_div_le A B
+    dsimp [Q]
+    rw [Nat.mul_add, Nat.mul_one]
+    change B ≤ A at h
+    omega
+  have hM : 3^t * N ≤ 4^t * (Q * 4^k) := by simpa [A,B,Nat.mul_assoc,Nat.mul_left_comm,Nat.mul_comm] using lower
+
+  have wt := weight_sum N t (Q*4^k) (fun m => Real.exp (u*(centered k m:ℝ)))
+    (fun _ => (Real.exp_pos _).le) hM
+  have B := exponential_blocks centered hz hs u k Q
+  have hu : (4:ℝ)^t*4^k*(Q:ℝ) ≤ 2*(3^t*(N:ℝ)) := by exact_mod_cast upper
+  apply le_of_mul_le_mul_right _ (by positivity : 0 < (3:ℝ)^t)
+  nlinarith only [wt,mul_le_mul_of_nonneg_left B (by positivity : 0 ≤ 10*(4:ℝ)^t),
+    mul_le_mul_of_nonneg_right hu (by positivity : 0 ≤ 10*Real.exp (5*u^2*k/2))]
+
+/-- A two-sided Chernoff bound for every window that fits in the contracted range. -/
+theorem window_tail (N t k : ℕ) (h : 4^t*4^k ≤ 3^t*N) (η : ℝ) (he : 0 < η) :
+    (((Finset.range N).filter fun n => η*k ≤ |(centered k ((fun z : ℕ => 3*(z/4))^[t] n):ℝ)|).card : ℝ)
+      ≤ 40*N*Real.exp (-(η^2*k/10)) := by
+  let w := fun n : ℕ => (centered k ((fun z : ℕ => 3*(z/4))^[t] n):ℝ)
+  let B := (Finset.range N).filter fun n => η*k ≤ |w n|
+  let u := η/5
+  have hu : 0 ≤ u := by dsimp [u]; positivity
+  have term (n : ℕ) (hn : n ∈ B) : Real.exp (u*(η*k)) ≤
+      Real.exp (u*w n) + Real.exp ((-u)*w n) := by
+    have hb := (Finset.mem_filter.mp hn).2
+    rcases le_or_gt 0 (w n) with hw | hw
+    · rw [abs_of_nonneg hw] at hb
+      exact (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left hb hu)).trans (le_add_of_nonneg_right (Real.exp_pos _).le)
+    · rw [abs_of_neg hw] at hb
+      have ht := Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left hb hu)
+      rw [mul_neg,←neg_mul] at ht
+      exact ht.trans (le_add_of_nonneg_left (Real.exp_pos _).le)
+  have count : (B.card:ℝ)*Real.exp (u*(η*k)) ≤ 40*N*Real.exp (5*u^2*k/2) := by
+    calc _ = ∑ _n ∈ B, Real.exp (u*(η*k)) := by simp
+         _ ≤ ∑ n ∈ B, (Real.exp (u*w n) + Real.exp ((-u)*w n)) := Finset.sum_le_sum term
+         _ ≤ ∑ n ∈ Finset.range N, (Real.exp (u*w n) + Real.exp ((-u)*w n)) :=
+           Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) (by intros; positivity)
+         _ ≤ _ := by
+           rw [Finset.sum_add_distrib]
+           have A := window_exponential centered hz hs N t k h u
+           have C := window_exponential centered hz hs N t k h (-u)
+           dsimp [w]
+           rw [neg_sq] at C
+           linarith
+  change (B.card:ℝ) ≤ _
+  apply le_of_mul_le_mul_right _ (Real.exp_pos (u*(η*k)))
+  rw [mul_assoc,← Real.exp_add]
+  have eqn : -(η^2*k/10)+u*(η*k) = 5*u^2*k/2 := by dsimp [u]; ring
+  rw [eqn]
+  exact count
+theorem full_digit_tail_finite (N k J : ℕ) (L η : ℝ) (hη : 0 < η) (hL : 0 < L)
+    (prev : 4^((J-1)*k)*4^k ≤ 3^((J-1)*k)*N)
+    (last : 3^(J*k)*N ≤ 4^(J*k)*4^k) (lo : ((J*k:ℕ):ℝ) ≤ L) (hi : L ≤ ((J*k:ℕ):ℝ)+5*k)
+    (small : 120*(k:ℝ) ≤ η*L) :
+    (((Finset.range N).filter fun n => η*L ≤ |2*(a n:ℝ)-3*L|).card : ℝ) ≤
+      40*J*N*Real.exp (-(η^2*k/40)) := by
+  let W := fun j => (Finset.range N).filter fun n => (η/2)*k ≤ |(centered k ((fun z : ℕ => 3*(z/4))^[j*k] n):ℝ)|
+  let E := (Finset.range N).filter fun n => η*L ≤ |2*(a n:ℝ)-3*L|
+  have window (j : ℕ) (hj : j ∈ Finset.range J) :
+      ((W j).card:ℝ) ≤ 40*N*Real.exp (-(η^2*k/40)) := by
+    have elig := earlier_scale (Nat.mul_le_mul_right k (by have := Finset.mem_range.mp hj; omega : j ≤ J-1)) prev
+    convert window_tail centered hz hs N (j*k) k elig (η/2) (by positivity) using 3
+    ring
+  have sub : E ⊆ (Finset.range J).biUnion W := by
+    intro n hn
+    obtain ⟨hnN,bad⟩ := Finset.mem_filter.mp hn
+    by_contra! no
+    have low (j : ℕ) (hj : j ∈ Finset.range J) :
+        |(centered k ((fun z : ℕ => 3*(z/4))^[j*k] n):ℝ)| ≤ (η/2)*k := by
+      by_contra! exceed
+      exact no (Finset.mem_biUnion.mpr ⟨j,hj,Finset.mem_filter.mpr ⟨hnN, exceed.le⟩⟩)
+    have blocks : |(centered (J*k) n:ℝ)| ≤ (η/2)*L := by
+      rw [centered_blocks centered hz hs, Int.cast_sum]
+      calc _ ≤ ∑ j ∈ Finset.range J, |(centered k ((fun z : ℕ => 3*(z/4))^[j*k] n):ℝ)| := Finset.abs_sum_le_sum_abs _ _
+           _ ≤ ∑ _j ∈ Finset.range J, (η/2)*k := Finset.sum_le_sum low
+           _ ≤ _ := by
+             simp only [Finset.sum_const, Finset.card_range,nsmul_eq_mul]
+             push_cast at lo
+             nlinarith only [mul_le_mul_of_nonneg_left lo (by positivity : 0 ≤ η/2)]
+    let m := (fun z : ℕ => 3*(z/4))^[J*k] n
+    have l2 := Nat.mul_lt_mul_of_pos_left (Finset.mem_range.mp hnN) (by positivity : 0 < 3^(J*k))
+    have ml : m < 4^k := Nat.lt_of_mul_lt_mul_left ((iterate_sandwich (J*k) n).1.trans_lt (l2.trans_le last))
+    have cap : (a m:ℝ) ≤ 3*(5*k:ℕ) := by exact_mod_cast tail_sum_cap (tail_cutoff ml)
+    push_cast at cap
+    have tel : 2*(a n:ℝ) - 3*(J*k:ℕ) = (centered (J*k) n:ℝ) + 2*(a m:ℝ) := by
+      exact_mod_cast centered_telescope centered hz hs (J*k) n
+    have hb := abs_le.mp blocks
+    apply (not_lt_of_ge bad)
+    apply abs_lt.mpr
+    constructor <;> nlinarith only [hb.1,hb.2,tel,cap,lo,hi,small,
+      mul_pos hη hL, (by positivity : 0 ≤ (a m:ℝ))]
+  have uni : (E.card:ℝ) ≤ ∑ j ∈ Finset.range J, ((W j).card:ℝ) := by
+    exact_mod_cast (Finset.card_le_card sub).trans Finset.card_biUnion_le
+  apply uni.trans
+  calc _ ≤ ∑ _j ∈ Finset.range J, 40*N*Real.exp (-(η^2*k/40)) := Finset.sum_le_sum window
+       _ = _ := by simp; ring
+private theorem cutoff_polynomial_tail_aux (η : ℝ) (he : 0 < η) (he1 : η ≤ 1) (N : ℕ) (hN : 2 ≤ N)
+    (large : 240 ≤ η*(Real.log N/Real.log (4/3))) :
+    let L := Real.log N / Real.log (4/3)
+    (((Finset.range N).filter fun n => η*L ≤ |2*(a n:ℝ)-3*L|).card:ℝ) / N ≤
+      (9600/η)*(N:ℝ)^(-(η^3/(9600*Real.log (4/3)))) := by
+  intro L
+  let g := Real.log (4/3 : ℝ)
+  have hg : 0 < g := Real.log_pos (by norm_num)
+  have hNr : 0 < (N:ℝ) := by exact_mod_cast (by omega : 0 < N)
+  have hL : 0 < L := div_pos (Real.log_pos (by exact_mod_cast (by omega : 1 < N))) hg
+  have loge : L*g = Real.log N := div_mul_cancel₀ _ hg.ne'
+  let k := ⌊η*L/120⌋₊
+  have h1 : (k:ℝ) ≤ η*L/120 := Nat.floor_le (by positivity)
+  have h2 : η*L/120 < (k:ℝ)+1 := Nat.lt_floor_add_one _
+  change 240 ≤ η*L at large
+  have small : 120*(k:ℝ) ≤ η*L := by linarith
+  have lower : η*L ≤ 240*(k:ℝ) := by linarith
+  have kpos : 0 < k := by exact_mod_cast (by linarith : (0:ℝ) < (k:ℝ))
+  have span : 4^k ≤ N := by
+    have h5 : Real.log 4 ≤ 5*g := by
+      have h := Real.log_le_log (by norm_num : (0:ℝ)<4) (by norm_num : (4:ℝ) ≤ (4/3:ℝ)^5)
+      simpa [Real.log_pow,g] using h
+    have bound : 5*(k:ℝ) ≤ L := by nlinarith only [small, mul_le_mul_of_nonneg_right he1 hL.le, (by positivity : 0 ≤ (k:ℝ))]
+    have hlog : Real.log ((4:ℝ)^k) ≤ Real.log N := by
+      rw [Real.log_pow,←loge]
+      nlinarith only [mul_le_mul_of_nonneg_left h5 (by positivity : 0 ≤ (k:ℝ)),mul_le_mul_of_nonneg_right bound hg.le]
+    exact_mod_cast (Real.log_le_log_iff (by positivity) hNr).mp hlog
+  obtain ⟨J,prev,last,lo,hi⟩ := choose_scale N k kpos span
+  have cnt := full_digit_tail_finite centered hz hs N k J L η he hL prev last lo hi small
+  have jm : (J:ℝ) ≤ 240/η := by
+    rw [le_div_iff₀ he]
+    apply le_of_mul_le_mul_right _ hL
+    push_cast at lo
+    nlinarith only [mul_le_mul_of_nonneg_right lower (by positivity : 0 ≤ (J:ℝ)),lo]
+  have expo : Real.exp (-(η^2*k/40)) ≤ (N:ℝ)^(-(η^3/(9600*g))) := by
+    rw [Real.rpow_def_of_pos hNr,←loge]
+    apply Real.exp_le_exp.mpr
+    have eqn : L*g*-(η^3/(9600*g)) = -(η^3*L/9600) := by field_simp
+    rw [eqn]
+    nlinarith only [mul_le_mul_of_nonneg_left lower (sq_nonneg η)]
+  apply (div_le_iff₀ hNr).mpr
+  apply cnt.trans
+  calc _ ≤ 40*(240/η)*(N:ℝ)*(N:ℝ)^(-(η^3/(9600*g))) := by gcongr
+       _ = _ := by dsimp [g]; ring
+
+end
+
+theorem cutoff_polynomial_tail (η : ℝ) (he : 0 < η) (he1 : η ≤ 1) (N : ℕ) (hN : 2 ≤ N)
+    (large : 240 ≤ η*(Real.log N/Real.log (4/3))) :
+    let L := Real.log N / Real.log (4/3)
+    (((Finset.range N).filter fun n => η*L ≤ |2*(a n:ℝ)-3*L|).card:ℝ) / N ≤
+      (9600/η)*(N:ℝ)^(-(η^3/(9600*Real.log (4/3)))) := by
+  let f := fun n : ℕ => 3*(n/4)
+  let centered := fun (r n : ℕ) =>
+    2*(OMA.S_oeis_a244041.a n : ℤ) - 3*r - 2*(OMA.S_oeis_a244041.a (f^[r] n) : ℤ)
+  have zero (n : ℕ) : centered 0 n = 0 := by simp [centered]
+  have next (r n : ℕ) : centered (r+1) n =
+      (2*((n%4:ℕ):ℤ)-3) + centered r (3*(n/4)) := by
+    have h : (OMA.S_oeis_a244041.a n : ℤ) =
+        (n%4:ℕ) + (OMA.S_oeis_a244041.a (3*(n/4)) : ℤ) := by
+      exact_mod_cast OMA.R_oeis_a244041_R1.a_step n
+    simp only [centered, Function.iterate_succ_apply, Nat.cast_add, Nat.cast_one]
+    change 2 * _ - 3 * ((r:ℤ) + 1) - 2 * (OMA.S_oeis_a244041.a (f^[r] (3*(n/4))):ℤ) = _
+    omega
+  exact cutoff_polynomial_tail_aux centered zero next η he he1 N hN large
+
+/-- Polynomial decay in N for deviations of the full digit sum divided by each
+input's own logarithmic length. All constants and the cutoff are explicit. -/
+theorem full_sum_individual_power_saving (ε : ℝ) (he : 0 < ε) (N : ℕ) (hN : 2 ≤ N)
+    (large : 240 ≤ min 1 ε * (Real.log N / Real.log (4/3))) :
+    let L := fun n : ℕ => Real.log n / Real.log (4/3)
+    let c := min 1 ε
+    let δ := min (c/12) (c^3/(9600*Real.log (4/3)))
+    (((Finset.range N).filter fun n => ε ≤ |(a n:ℝ)/L n-3/2|).card:ℝ) ≤
+      (2+9600/c)*(N:ℝ)^(1-δ) := by
+  intro L c δ
+  have hc : 0 < c := lt_min (by norm_num) he
+  have hc1 : c ≤ 1 := min_le_left _ _
+  have hn : 1 ≤ (N:ℝ) := by exact_mod_cast (by omega : 1 ≤ N)
+  have hn' : 0 < (N:ℝ) := by positivity
+  have h₁ := individual_cutoff_card ε he N hN
+  have h₂ := cutoff_polynomial_tail c hc hc1 N hN large
+  have hd1 : δ ≤ c/12 := min_le_left _ _
+  have hd2 : δ ≤ c^3/(9600*Real.log (4/3)) := min_le_right _ _
+  have hpow {e : ℝ} (h : δ ≤ e) : (N:ℝ)^(-e) ≤ (N:ℝ)^(-δ) :=
+    Real.rpow_le_rpow_of_exponent_le hn (neg_le_neg h)
+  have lone : (1:ℝ)/N ≤ (N:ℝ)^(-δ) := by
+    have ht : δ ≤ 1 := by linarith
+    simpa [Real.rpow_neg_one,one_div] using hpow ht
+  have frac : (((Finset.range N).filter fun n => ε ≤ |(a n:ℝ)/L n-3/2|).card:ℝ)/N ≤
+      (2+9600/c)*(N:ℝ)^(-δ) := by
+    apply h₁.trans
+    calc _ ≤ ((N:ℝ)^(-δ)+(N:ℝ)^(-δ)) + (9600/c)*(N:ℝ)^(-(c^3/(9600*Real.log (4/3)))) :=
+             add_le_add (add_le_add (hpow hd1) lone) h₂
+         _ ≤ _ := by nlinarith only [mul_le_mul_of_nonneg_left (hpow hd2) (by positivity : 0 ≤ 9600/c)]
+  have ret := (div_le_iff₀ hn').mp frac
+  rwa [show 1-δ = -δ+1 by ring, Real.rpow_add hn',Real.rpow_one,←mul_assoc]
+
+/-- Every fixed deviation from the full mean has a polynomially sparse set of inputs. -/
+theorem polynomially_few_digit_deviations (ε : ℝ) (he : 0 < ε) :
+    ∃ δ > (0:ℝ), ∃ C > (0:ℝ), ∀ᶠ N : ℕ in atTop,
+      (((Finset.range N).filter fun n =>
+        ε ≤ |(a n:ℝ)/(Real.log n / Real.log (4/3))-3/2|).card:ℝ) ≤ C*(N:ℝ)^(1-δ) := by
+  let c := min 1 ε
+  have hc : 0 < c := lt_min (by norm_num) he
+  have hg : 0 < Real.log (4/3:ℝ) := Real.log_pos (by norm_num)
+  refine ⟨min (c/12) (c^3/(9600*Real.log (4/3))), lt_min (by positivity) (by positivity),
+    2+9600/c, by positivity, ?_⟩
+  have h : Tendsto (fun N : ℕ => Real.log N / Real.log (4/3)) atTop atTop :=
+    (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).atTop_div_const hg
+  filter_upwards [eventually_ge_atTop 2,(tendsto_atTop.mp h) (240/c)] with N hN hcut
+  exact full_sum_individual_power_saving ε he N hN (by
+    have b := (div_le_iff₀ hc).mp hcut
+    simpa [c,mul_comm] using b)
 
 theorem main : H1 → H2 → OMA.R_oeis_a244041_R1.H2 := by
   let f := fun m : ℕ => 3 * (m / 4)
