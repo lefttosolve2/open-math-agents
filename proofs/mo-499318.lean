@@ -21,11 +21,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_499318.main := by
     have s := h 1 1 1
     have t := h 0 0 0
     norm_num [act, F, Fin.sum_univ_two, hu, hv, hw, a,b,c] at p q r s t
-    have e : (U 0 0 * V 0 0 * W 0 0)^2 = 1 := by
-      calc
-        _ = (U 0 0 * V 0 0 * W 0 0)^2 * (U 1 1 * V 1 1 * W 1 1) := by rw [s, mul_one]
-        _ = (U 1 1 * V 0 0 * W 0 0)*(U 0 0 * V 1 1 * W 0 0)*(U 0 0 * V 0 0 * W 1 1) := by ring
-        _ = 1 := by rw [p,q,r]; norm_num
+    have e : (U 0 0 * V 0 0 * W 0 0)^2 = 1 := by grind
     have ht : (n : ℝ)^2 = (m : ℝ)^2 := by
       rw [← t, mul_pow, e, one_mul]
-    exact_mod_cast (by nlinarith [Nat.cast_nonneg (α := ℝ) n, Nat.cast_nonneg (α := ℝ) m] : (n : ℝ) = m)
+    simp_all

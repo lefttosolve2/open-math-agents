@@ -20,10 +20,7 @@ private lemma exists_finite_pi_lt {f : SpaceX → unitInterval} (hf : Continuous
     ∃ I : Set ℝ, I.Finite ∧
       ∀ z : K, (∀ r ∈ I, z r = false) → (f ⟨(z, s, t), Or.inr hs⟩ : ℝ) < 1 / 3 := by
   let g : K → ℝ := fun z => (f ⟨(z, s, t), Or.inr hs⟩ : ℝ)
-  have hg : Continuous g := by
-    refine (continuous_to_unitInterval_val hf).comp ?_
-    refine Continuous.subtype_mk ?_ _
-    exact continuous_id.prodMk (continuous_const.prodMk continuous_const)
+  have hg : Continuous g := by fun_prop
   have hmem : g ⁻¹' Iio (1 / 3 : ℝ) ∈ 𝓝 (fun _ : ℝ => false) :=
     hg.continuousAt.preimage_mem_nhds (isOpen_Iio.mem_nhds h0)
   rw [nhds_pi, Filter.mem_pi] at hmem
@@ -39,10 +36,7 @@ private lemma exists_finite_pi_gt {f : SpaceX → unitInterval} (hf : Continuous
     ∃ I : Set ℝ, I.Finite ∧
       ∀ z : K, (∀ r ∈ I, z r = false) → (2 / 3 : ℝ) < (f ⟨(z, s, t), Or.inr hs⟩ : ℝ) := by
   let g : K → ℝ := fun z => (f ⟨(z, s, t), Or.inr hs⟩ : ℝ)
-  have hg : Continuous g := by
-    refine (continuous_to_unitInterval_val hf).comp ?_
-    refine Continuous.subtype_mk ?_ _
-    exact continuous_id.prodMk (continuous_const.prodMk continuous_const)
+  have hg : Continuous g := by fun_prop
   have hmem : g ⁻¹' Ioi (2 / 3 : ℝ) ∈ 𝓝 (fun _ : ℝ => false) :=
     hg.continuousAt.preimage_mem_nhds (isOpen_Ioi.mem_nhds h1)
   rw [nhds_pi, Filter.mem_pi] at hmem
@@ -88,7 +82,7 @@ private theorem main_proof :
     have hpos : ((m + n + 1 : ℕ) : ℚ) ≠ 0 := by positivity
     have hdiv : Irrational (Real.sqrt 2 / (((m + n + 1 : ℕ) : ℚ) : ℝ)) :=
       irrational_sqrt_two.div_ratCast hpos
-    simpa [s] using hdiv.ratCast_add q
+    aesop
   have hs_gt_q : ∀ n : ℕ, (q : ℝ) < s n := by
     intro n
     dsimp [s]
@@ -99,9 +93,7 @@ private theorem main_proof :
     intro n
     dsimp [s]
     have hdiff : (0 : ℝ) < Real.sqrt 2 - (q : ℝ) := by linarith
-    have hm' : Real.sqrt 2 / (Real.sqrt 2 - (q : ℝ)) < ((m + n + 1 : ℕ) : ℝ) := by
-      have hmn : (m : ℝ) ≤ ((m + n + 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : m ≤ m + n + 1)
-      linarith
+    have hm' : Real.sqrt 2 / (Real.sqrt 2 - (q : ℝ)) < ((m + n + 1 : ℕ) : ℝ) := by grind
     have hmn_pos : (0 : ℝ) < ((m + n + 1 : ℕ) : ℝ) := by positivity
     have hdiv : Real.sqrt 2 / ((m + n + 1 : ℕ) : ℝ) < Real.sqrt 2 - (q : ℝ) := by
       rw [div_lt_iff₀ hmn_pos]
@@ -113,7 +105,7 @@ private theorem main_proof :
     rw [← hV_eq]
     apply hε_sub
     rw [Metric.mem_ball, Real.dist_eq, abs_lt]
-    constructor <;> linarith [hs_gt_q n, hs_lt_sqrt n]
+    grind
   have hs_tendsto : Tendsto s atTop (𝓝 (q : ℝ)) := by
     have h1 : Tendsto (fun n : ℕ => ((m + n + 1 : ℕ) : ℝ)) atTop atTop := by
       have : (fun n : ℕ => ((m + n + 1 : ℕ) : ℝ)) = fun n : ℕ => (n : ℝ) + ((m + 1 : ℕ) : ℝ) := by
@@ -128,13 +120,11 @@ private theorem main_proof :
       isClosed_le (continuous_snd.comp (continuous_snd.comp continuous_subtype_val)) continuous_const
     have hsub : U ⊆ { x : SpaceX | x.1.2.2 ≤ 1 } := fun x hx =>
       le_of_lt (show x.1.2.2 < 1 from hU_sub hx)
-    exact closure_minimal hsub hclosed
+    tauto
   let S : ℕ → Set ℝ := fun n => { t : ℝ | (⟨(z0, s n, t), Or.inr (hs_irr n)⟩ : SpaceX) ∈ closure U }
   have hS_closed : ∀ n, IsClosed (S n) := by
     intro n
-    have hcont : Continuous (fun t : ℝ => (⟨(z0, s n, t), Or.inr (hs_irr n)⟩ : SpaceX)) := by
-      refine Continuous.subtype_mk ?_ _
-      exact continuous_const.prodMk (continuous_const.prodMk continuous_id)
+    have hcont : Continuous (fun t : ℝ => (⟨(z0, s n, t), Or.inr (hs_irr n)⟩ : SpaceX)) := by fun_prop
     exact isClosed_closure.preimage hcont
   have hS_nonempty : ∀ n, (S n).Nonempty := fun n => ⟨0, subset_closure (hs_in_U n)⟩
   have hS_bdd : ∀ n, BddAbove (S n) := fun n => ⟨1, fun t ht => hcl_le_one _ ht⟩
@@ -151,9 +141,7 @@ private theorem main_proof :
     · have hx_irr : Irrational x.1.2.1 := x.2.resolve_left (not_not.mpr hxz)
       have hx_ne_q : x.1.2.1 ≠ (q : ℝ) := hx_irr.ne_rat q
       set δ : ℝ := |x.1.2.1 - (q : ℝ)| / 2 with hδ
-      have hδ_pos : 0 < δ := by
-        have : 0 < |x.1.2.1 - (q : ℝ)| := abs_pos.mpr (sub_ne_zero.mpr hx_ne_q)
-        linarith
+      have hδ_pos : 0 < δ := by grind
       have hev : ∀ᶠ n in atTop, |s n - (q : ℝ)| < δ := by
         have := Metric.tendsto_atTop.mp hs_tendsto δ hδ_pos
         rcases this with ⟨N, hN⟩
@@ -169,11 +157,8 @@ private theorem main_proof :
         exact isOpen_lt hcont continuous_const
       have hx_O : x ∈ O := by
         refine ⟨?_, ?_⟩
-        · show |x.1.2.1 - x.1.2.1| < δ
-          simpa using hδ_pos
-        · intro hxE
-          rcases hxE with ⟨n, _, rfl⟩
-          exact hx ⟨n, rfl⟩
+        · grind
+        · grind
       refine Filter.mem_of_superset (hO_open.mem_nhds hx_O) ?_
       rintro y ⟨hy1, hy2⟩ ⟨n, rfl⟩
       have hn_ge : N ≤ n := by

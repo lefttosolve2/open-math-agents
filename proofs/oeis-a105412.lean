@@ -35,16 +35,9 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a105412.main) := by
       have hle : p (k + 2) - 2 ≤ p (k + 1) :=
         Nat.le_nth_of_lt_nth_succ (k := k + 1) hlt hk.2
       omega
-    have multiple : 3 ∣ p k ∨ 3 ∣ p (k + 1) ∨ 3 ∣ p (k + 2) := by
-      have remainder : p k % 3 < 3 := Nat.mod_lt _ (by decide)
-      have division := Nat.mod_add_div (p k) 3
-      by_cases zero : p k % 3 = 0
-      · exact Or.inl ⟨p k / 3, by omega⟩
-      by_cases one : p k % 3 = 1
-      · exact Or.inr (Or.inl ⟨p k / 3 + 1, by omega⟩)
-      · exact Or.inr (Or.inr ⟨p k / 3 + 2, by omega⟩)
+    have multiple : 3 ∣ p k ∨ 3 ∣ p (k + 1) ∨ 3 ∣ p (k + 2) := by grind
     rcases multiple with ha | hb | hc
     · exact Nat.not_prime_of_dvd_of_lt ha (by decide) ha3 (hp k)
     · exact Nat.not_prime_of_dvd_of_lt hb (by decide) (by omega) (hp (k + 1))
     · exact Nat.not_prime_of_dvd_of_lt hc (by decide) (by omega) (hp (k + 2))
-  exact conjecture 2 (by decide) finite
+  tauto

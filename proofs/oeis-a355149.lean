@@ -17,8 +17,7 @@ private theorem divisor_certificate {c w v e : ℕ} (hc : 0 < c) (hw : 0 < w)
     obtain ⟨hm, hdv⟩ := Finset.mem_filter.mp hd
     have hdc := (hdv.pow_right e).coprime_dvd_right hdiv
     exact Nat.le_of_dvd hw (hdc.dvd_of_dvd_mul_left (Nat.mem_divisors.mp hm).1)
-  · apply Finset.le_sup (f := id)
-    exact Finset.mem_filter.mpr ⟨Nat.mem_divisors.mpr ⟨dvd_mul_left _ _, by positivity⟩, hcop⟩
+  · aesop
 
 private theorem state_succ {n : ℕ} (hn : 1 ≤ n) : state (n + 1) = step (state n) := by
   cases n with
@@ -77,13 +76,6 @@ private theorem initial_states (n : ℕ) (hp : 1 ≤ n) (hn : n ≤ 139) : state
       change ((initial n).1 + greatestCoprimeDivisor (initial n).1 (initial n).2,
         greatestCoprimeDivisor (initial n).1 (initial n).2) = initial (n + 1)
       rw [hd, ← h5]
-
-private theorem initialValues :
-    a 1 = 1 ∧ a 2 = 2 ∧ a 3 = 4 ∧ a 4 = 5 ∧ a 5 = 10 ∧
-    a 6 = 12 ∧ a 7 = 15 ∧ a 8 = 20 ∧ a 9 = 24 ∧ a 10 = 27 := by
-  have h (n : ℕ) (hn : 1 ≤ n) (hm : n ≤ 139) : a n = (initial n).1 :=
-    congrArg Prod.fst (initial_states n hn hm)
-  repeat' constructor <;> rw [h _ (by decide) (by decide)] <;> decide
 
 /-- One row describes two successive increments. At the odd index the sum
 is k times the affine quantity w + d*x, and the increment is p. -/
@@ -160,11 +152,7 @@ private theorem phase_steps (i : Fin 21) (x : ℕ) :
   let b := (u.k + 1) / v.p
   change u.k + 1 = b * v.p at h11
   change b ∣ (u.w.gcd u.d) ^ 2 at h12
-  have hb : 0 < b := by
-    apply Nat.pos_of_ne_zero
-    intro hb0
-    rw [hb0] at h11
-    simp at h11
+  have hb : 0 < b := by grind
   have gz : u.w.gcd u.d ∣ z :=
     Nat.dvd_add (Nat.gcd_dvd_left _ _) (dvd_mul_of_dvd_left (Nat.gcd_dvd_right _ _) _)
   have zb : b * z ∣ z ^ 3 := by
@@ -186,11 +174,7 @@ private theorem phase_steps (i : Fin 21) (x : ℕ) :
         (v.k * (v.w + v.d * (intercept i + factor i * x)), v.p)
     rw [second]
     congr 1
-    calc
-      (u.k + 1) * z + v.p = ((u.k + 1) * u.w + v.p) + ((u.k + 1) * u.d) * x := by
-        dsimp [z]
-        ring
-      _ = _ := by rw [h13, h14]; ring
+    grind
 
 
 private def scale : ℕ → ℕ
@@ -294,7 +278,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a355149.main := by
   refine ⟨b, ?_, ?_⟩
   · intro n
     change errorTerm (138 + ((n + 42) + 30) % 42) = errorTerm (138 + (n + 30) % 42)
-    rw [show (n + 42 + 30) % 42 = (n + 30) % 42 by omega]
+    grind
   · intro n hn
     obtain ⟨m, rfl⟩ : ∃ m, n = 138 + m := ⟨n - 138, by omega⟩
     have he := error_reduce m

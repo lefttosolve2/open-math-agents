@@ -41,7 +41,7 @@ lemma finite_bochner {G : Type} [Fintype G] [AddCommGroup G] (f : G → ℂ) :
          _ = _ := by
               rw [AddChar.sum_apply_eq_ite, Matrix.smul_apply, Matrix.one_apply]
               by_cases h : x=y <;> simp [h,sub_eq_zero,Complex.real_smul]
-  have hcard : (Fintype.card G : ℝ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
+  have hcard : (Fintype.card G : ℝ) ≠ 0 := by simp
   change M.PosSemidef ↔ ∀ χ, 0 ≤ w χ
   constructor
   · intro h χ
@@ -51,7 +51,7 @@ lemma finite_bochner {G : Type} [Fintype G] [AddCommGroup G] (f : G → ℂ) :
       simp_rw [he, ← mul_assoc]
       have hnorm (x : G) : star (χ x)*χ x = 1 := by
         rw [mul_comm, ← hsub χ x x, sub_self, χ.map_zero_eq_one]
-      simp only [hnorm, one_mul, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+      simp_all
     rw [hv] at hp
     have hinv : 0 ≤ (Fintype.card G : ℂ)⁻¹ := by
       change 0 ≤ ((Fintype.card G : ℝ) : ℂ)⁻¹
@@ -182,10 +182,10 @@ lemma dual_margins {G : Type} [Fintype G] [AddCommGroup G] [DecidableEq G] (M : 
     constructor
     · intro χ
       rw [dual_row]
-      exact (invert_sums (fun a => M a 0)).mpr h.1 (-χ)
+      simp_all
     · intro ψ
       rw [dual_col]
-      exact (invert_sums (fun b => M 0 b)).mpr h.2 ψ
+      simp_all
 
 end OMA.S_mo_443664
 
@@ -194,26 +194,12 @@ namespace OMA.S_mo_443664
 open Matrix Finset
 open scoped ComplexOrder
 
-private lemma perm_doubly {G : Type} [Fintype G] [DecidableEq G] (σ : Equiv.Perm G) :
-    Doubly (permMatrix σ) := by
-  classical
-  refine ⟨⟨fun i => ?_,fun j => ?_⟩,?_⟩
-  · simp only [permMatrix,←σ.symm_apply_eq]
-    simp
-  · simp [permMatrix]
-  · intro i j
-    simp only [permMatrix]
-    split <;> norm_num
-
 private lemma equal_columns {ι : Type} [Fintype ι] [DecidableEq ι] (K : Matrix ι ι ℂ)
     (h : K.PosSemidef) (p q : ι) (hpp : K p p=1) (hqq : K q q=1)
     (hpq : K p q=1) (i : ι) : K i p=K i q := by
   have hqp : K q p=1 := by rw [←h.1.apply q p,hpq,star_one]
   let v : ι → ℂ := Pi.single p 1 - Pi.single q 1
-  have hstar : star v = v := by
-    ext j
-    simp only [v,Pi.star_apply,Pi.sub_apply,star_sub]
-    by_cases hp : j=p <;> by_cases hq : j=q <;> simp [Pi.single_apply,hp,hq]
+  have hstar : star v = v := by aesop
   have h0 : star v ⬝ᵥ K *ᵥ v = 0 := by
     rw [hstar]
     simp only [v,Matrix.mulVec_sub,Matrix.mulVec_single_one,sub_dotProduct,
@@ -259,13 +245,7 @@ lemma perm_class {G : Type} [Fintype G] [AddCommGroup G] [DecidableEq G] (σ : E
         simp_rw [hs]
         rw [Finset.sum_ite_eq]
         simp only [mem_univ,if_true,Matrix.conjTranspose_apply,B,Matrix.of_apply,liftMatrix,permMatrix]
-        have hi : i.1-e i.2 = j.1-e j.2 ↔ i.1-j.1=e (i.2-j.2) := by
-          rw [map_sub]
-          constructor <;> intro h
-          · calc i.1 - j.1 = (i.1 - e i.2) - j.1 + e i.2 := by abel
-                 _ = _ := by rw [h]; abel
-          · calc i.1 - e i.2 = (i.1 - j.1) - e i.2 + j.1 := by abel
-                 _ = _ := by rw [h]; abel
+        have hi : i.1-e i.2 = j.1-e j.2 ↔ i.1-j.1=e (i.2-j.2) := by grind
         change star (if j.1-e j.2=i.1-e i.2 then (1:ℂ) else 0) = (if i.1-j.1=e (i.2-j.2) then 1 else 0)
         by_cases h : i.1-e i.2 = j.1-e j.2
         · simp [h.symm,hi.mp h]
@@ -290,4 +270,3 @@ open OMA.S_mo_443664
 theorem OMA.solution : type_of% @OMA.S_mo_443664.main := by
   intro G _ _ _
   exact ⟨fun M _ => class_iff M, fun σ => (class_iff (permMatrix σ)).trans (perm_class σ)⟩
-
