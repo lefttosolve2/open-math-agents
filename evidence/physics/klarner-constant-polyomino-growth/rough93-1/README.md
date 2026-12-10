@@ -1,4 +1,4 @@
-# Exact improvement of the width-27 polyomino lower bound
+# Exact bounds on the square-polyomino growth constant
 
 The verifier proves a rational lower bound strictly greater than 4.00253176, the certified width-27 calculation after its floating-point error allowance. The lower endpoint is 4.002531760000000000000761806, an increase of 7.61806×10⁻²² over the published certified endpoint. The argument uses the published cylinder bound as a premise and checks the new arithmetic exactly. It requires no replay of the published transfer vector. [Barequet, Rote and Shalah, sections 2, 3 and 6](https://page.mi.fu-berlin.de/rote/Papers/pdf/Lambda-4.pdf)
 
@@ -23,8 +23,12 @@ For an input P and chosen J, put weight z^|B| times the product over tiles R in 
 Hence the rooted ordinary generating function at z is at least the rooted pair-avoiding series evaluated at z*(1+beta(z))^(1/29). The latter diverges whenever this argument exceeds the reciprocal of the rigorous published cylinder lower bound L0. If L is a candidate improved lower, take z=1/L. The sufficient test is exactly (L0*z)^29*(1+beta(z))>1. The program checks only rational additions, multiplications, divisions and comparisons. Because the inequality is strict and continuous in z, it also proves the strict lower bound lambda>L.
 
 
-## Enclosure and replay
+## Upper bound 4.2419
 
-The upper endpoint 4.5252 is the refereed bound from [Barequet and Shalah](https://arxiv.org/abs/1906.11447). The new contribution is the exact lower endpoint.
+The upper verifier adapts [laurilehtinen's 4.242 recurrence](https://github.com/lefttosolve2/open-math-agents/pull/232458) at commit d6a232de1cbc5e416f1a9d6bb6681a8239d9ce06. A state specifies marked, forbidden and free sites. It counts finite subsets of free sites whose occupied components all reach a mark. Pivot deletion branches over occupied neighbors. Dropping forbiddens increases the count. Splitting marked groups majorizes it by assigning each occupied component to a group it touches.
 
-Run the standard-library verifier in the project sandbox with `python3 -I run.py`. It checks the hook's residue classes and marker pair, and uses exact rational comparisons to find and verify the claimed lower endpoint on a decimal grid.
+A free site is seeded if it touches a mark. Edges between seeds can be deleted because each occupied seed already reaches a mark. A complete component of the modified free graph away from the bitboard boundary factors independently. For components up to eight sites the verifier counts a subset if all its occupied sites can be reached from occupied seeds. Isolated seeds give factors 1+z. A bitboard guard ensures the neighborhoods used in these tests are represented.
+
+At x = 10000/42419 an integer-scaled vector dominates every polynomial right side. The verifier rounds powers and products upward by integer division and checks every inequality. Iteration from zero stays bounded and counts all finite continuations in the limit because every term increases degree. The root majorizes the series anchored at the lexicographically first occupied site of each fixed polyomino. Convergence gives the upper bound.
+
+Run the combined checker with python3 -I run.py in the project sandbox. It uses exact arithmetic to check both endpoints. Floating-point choices guide selection of valid states and propose the vector.
