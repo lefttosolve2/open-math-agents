@@ -18,11 +18,7 @@ private theorem even_product_length {p q : ℕ} (hp : 0 < p) (hq : 0 < q)
     (hpd : ∀ x ∈ Nat.digits 10 p, 4 ≤ x) (hqd : ∀ x ∈ Nat.digits 10 q, 4 ≤ x) :
     Even (Nat.digits 10 (p * q)).length := by
   let k := (Nat.digits 10 p).length - 1
-  have hlenp : (Nat.digits 10 p).length = k + 1 := by
-    have hne : Nat.digits 10 p ≠ [] := Nat.digits_ne_nil_iff_ne_zero.mpr hp.ne'
-    have hl := List.length_pos_iff.mpr hne
-    dsimp [k]
-    omega
+  have hlenp : (Nat.digits 10 p).length = k + 1 := by aesop
   have hpLower : 4 * 10 ^ k ≤ p := leading_digit_bound hp.ne' hpd
   have hqLower : 4 * 10 ^ k ≤ q := by
     rw [show k = (Nat.digits 10 q).length - 1 from congrArg (· - 1) hlen]
@@ -34,13 +30,13 @@ private theorem even_product_length {p q : ℕ} (hp : 0 < p) (hq : 0 < q)
     rw [← hlenp, hlen]
     exact Nat.lt_base_pow_length_digits (by decide)
   have hlo : 10 ^ (k + k + 1) ≤ p * q := calc
-    _ = 10 * 10 ^ k * 10 ^ k := by rw [pow_succ, pow_add]; ring
-    _ ≤ (4 * 10 ^ k) * (4 * 10 ^ k) := by nlinarith [sq_nonneg (10 ^ k : ℤ)]
+    _ = 10 * 10 ^ k * 10 ^ k := by ring
+    _ ≤ (4 * 10 ^ k) * (4 * 10 ^ k) := by grind
     _ ≤ _ := Nat.mul_le_mul hpLower hqLower
   have hhi : p * q < 10 ^ (k + k + 1 + 1) := calc
     _ < 10 ^ (k + 1) * q := Nat.mul_lt_mul_of_pos_right hpUpper hq
     _ ≤ 10 ^ (k + 1) * 10 ^ (k + 1) := Nat.mul_le_mul_left _ hqUpper.le
-    _ = _ := by rw [← pow_add]; congr 1; omega
+    _ = _ := by ring
   refine ⟨k + 1, ?_⟩
   rw [Nat.length_digits 10 (p * q) (by decide) (mul_ne_zero hp.ne' hq.ne'),
     Nat.log_eq_of_pow_le_of_lt_pow hlo hhi]

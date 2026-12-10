@@ -92,13 +92,10 @@ theorem sum_ind (X e c n : ℕ) (h : e + c ≤ n) :
     intro t _
     unfold ind
     by_cases ht : e ≤ t ∧ t < e + c
-    · rw [if_pos ht, if_pos (Finset.mem_Ico.mpr ht), one_mul]
-    · rw [if_neg ht, if_neg (fun h' => ht (Finset.mem_Ico.mp h')), zero_mul]
+    · simp
+    · simp
   rw [sum_congr rfl h1, ← sum_filter]
-  have h2 : (range n).filter (fun t => t ∈ Ico e (e + c)) = Ico e (e + c) := by
-    ext t
-    simp only [mem_filter, mem_range, mem_Ico]
-    omega
+  have h2 : (range n).filter (fun t => t ∈ Ico e (e + c)) = Ico e (e + c) := by grind
   rw [h2, sum_Ico_eq_sum_range, Nat.add_sub_cancel_left, mul_sum]
   simp only [pow_add]
 
@@ -163,11 +160,7 @@ theorem map_range_reverse (f : ℕ → ℕ) (n : ℕ) (h : ∀ t, t < n → f (n
     ((List.range n).map f).reverse = (List.range n).map f := by
   apply List.ext_getElem
   · simp
-  · intro k h1 h2
-    have hk : k < n := by simpa using h2
-    rw [List.getElem_reverse]
-    simp only [List.getElem_map, List.getElem_range, List.length_map, List.length_range]
-    exact h k hk
+  · grind
 
 theorem palin (i j c : ℕ) (hc : 1 ≤ c) :
     ((List.range (2 * i + 2 * j + c)).map (coef i j c)).reverse =

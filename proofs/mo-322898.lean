@@ -11,14 +11,8 @@ theorem und_fst {n : ℕ} (a : Exp n) (l : List (Exp n)) :
   | cons b bs ih =>
     simp only [undominated]
     split_ifs with h
-    · constructor
-      · intro H
-        exact absurd H (by simp)
-      · intro H
-        exact absurd h (H b List.mem_cons_self)
-    · simp only [List.mem_cons, forall_eq_or_imp]
-      rw [ih]
-      exact ⟨fun H => ⟨h, H⟩, fun H => H.2⟩
+    · grind
+    · grind
 
 theorem und_snd {n : ℕ} (a : Exp n) (l : List (Exp n)) :
     (undominated a l).2 ≤ l.length := by
@@ -38,21 +32,8 @@ theorem scan_fst {n : ℕ} (pool : List (Exp n)) (l : List (Exp n)) (a : Exp n) 
   | cons c cs ih =>
     simp only [scan]
     split_ifs with h
-    · rw [List.mem_cons, List.mem_cons, ih]
-      constructor
-      · rintro (rfl | ⟨h1, h2⟩)
-        · exact ⟨Or.inl rfl, h⟩
-        · exact ⟨Or.inr h1, h2⟩
-      · rintro ⟨rfl | h1, h2⟩
-        · exact Or.inl rfl
-        · exact Or.inr ⟨h1, h2⟩
-    · rw [ih, List.mem_cons]
-      constructor
-      · rintro ⟨h1, h2⟩
-        exact ⟨Or.inr h1, h2⟩
-      · rintro ⟨rfl | h1, h2⟩
-        · exact absurd h2 h
-        · exact ⟨h1, h2⟩
+    · grind
+    · grind
 
 theorem scan_snd {n : ℕ} (pool : List (Exp n)) (l : List (Exp n)) :
     (scan pool l).2 ≤ l.length * pool.length := by
@@ -75,10 +56,7 @@ theorem key {n : ℕ} (s : List (Exp n)) :
     intro ha
     by_cases h : ∀ c ∈ s, ¬ c < a
     · exact ⟨a, ⟨ha, h⟩, le_rfl⟩
-    · push_neg at h
-      obtain ⟨c, hc, hca⟩ := h
-      obtain ⟨b, hb, hbc⟩ := ih c hca hc
-      exact ⟨b, hb, hbc.trans hca.le⟩
+    · grind
 
 end OMA.P_mo_322898
 
@@ -93,8 +71,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_322898.main := by
     rfl
   refine ⟨{a | a ∈ s ∧ ∀ b ∈ s, ¬ b < a}, ?_, ?_, ?_, ?_, ?_⟩
   · exact (s.finite_toSet).subset (fun a ha => ha.1)
-  · intro a ha
-    exact Ideal.subset_span ⟨a, ha.1, rfl⟩
+  · aesop
   · intro f hf hf0
     obtain ⟨a, ha, hle⟩ := (MvPolynomial.mem_ideal_span_monomial_image).1 hf (m.degree f)
       ((m.degree_mem_support_iff f).2 hf0)
@@ -110,7 +87,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_322898.main := by
     · simp only [low]
       refine (OMA.P_mo_322898.scan_snd _ _).trans ?_
       have := List.length_filter_le (fun a : Exp n => decide ((∑ i, a i) ≤ d)) s
-      exact Nat.mul_le_mul this this
+      nlinarith
     · intro a
       simp only [low]
       rw [OMA.P_mo_322898.scan_fst, List.mem_filter, OMA.P_mo_322898.und_fst, hdeg]
@@ -119,5 +96,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_322898.main := by
       · rintro ⟨⟨has, had⟩, H⟩
         refine ⟨⟨has, fun b hb hba => H b ⟨hb, ?_⟩ hba⟩, had⟩
         exact (OMA.P_mo_322898.sum_mono hba.le).trans had
-      · rintro ⟨⟨has, H⟩, had⟩
-        exact ⟨⟨has, had⟩, fun b hb => H b hb.1⟩
+      · grind

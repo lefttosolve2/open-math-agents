@@ -12,10 +12,7 @@ private theorem centralLower (n d : ℕ) (hd : 1 ≤ d) (hnd : d < n) : n ≤ n.
     | succ d =>
       by_cases h : d = 0
       · subst d; simp
-      · rw [Nat.choose_succ_succ]
-        have hl := ih d (by omega) (by omega)
-        have hr := Nat.choose_pos (n := n) (k := d.succ) (by omega)
-        omega
+      · grind
 
 private theorem plFamily (F : Type) [Field F] (n d : ℕ) :
     ∃ U : Fin (n.choose d) → Gr F n d, Function.Injective U ∧ Plucker U := by
@@ -34,9 +31,7 @@ private theorem plFamily (F : Type) [Field F] (n d : ℕ) :
     exact mem_range_ofFinEmbEquiv_symm_iff_mem s i
   have hinj : Function.Injective U := by
     intro s t hst
-    have hu : Submodule.span F (b '' (s : Set (Fin n))) = Submodule.span F (b '' (t : Set (Fin n))) := by
-      rw [← hspan s, ← hspan t]
-      exact congrArg Subtype.val hst
+    have hu : Submodule.span F (b '' (s : Set (Fin n))) = Submodule.span F (b '' (t : Set (Fin n))) := by grind
     have hl (s t : powersetCard (Fin n) d)
         (he : Submodule.span F (b '' (s : Set (Fin n))) = Submodule.span F (b '' (t : Set (Fin n))))
         (i : Fin n) (hi : i ∈ s) : i ∈ t := by
@@ -46,7 +41,7 @@ private theorem plFamily (F : Type) [Field F] (n d : ℕ) :
       exact Submodule.subset_span ⟨i, hi, rfl⟩
     apply Subtype.ext
     ext i
-    exact ⟨hl s t hu i, hl t s hu.symm i⟩
+    tauto
   let E : powersetCard (Fin n) d ≃ Fin (n.choose d) := Fintype.equivFinOfCardEq (by
     rw [Fintype.card_eq_nat_card, Set.powersetCard.card]
     simp)

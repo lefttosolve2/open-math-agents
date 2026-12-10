@@ -10,8 +10,7 @@ private theorem noUnique (f : ℝ → ℝ) : ¬ UniqueFactor f := by
   rintro ⟨A,p,⟨ha,hp,hf⟩,hu⟩
   have hr : Factors f A (fun x => π - p x) := ⟨ha,reflReg hp,by simpa only [sin_pi_sub] using hf⟩
   obtain ⟨m,hm⟩ := (hu _ _ hr).2
-  have hc (x : ℝ) (hx : 0 < x) : p x = p 1 := by
-    have h := hm x hx; have h' := hm 1 (by norm_num); linarith
+  have hc (x : ℝ) (hx : 0 < x) : p x = p 1 := by grind
   let c := arcsin (sin (p 1) / 2)
   have hs : sin c = sin (p 1)/2 := sin_arcsin (by linarith [neg_one_le_sin (p 1)]) (by linarith [sin_le_one (p 1)])
   have hb : Regular (fun x => A x + A x) := by
@@ -23,10 +22,9 @@ private theorem noUnique (f : ℝ → ℝ) : ¬ UniqueFactor f := by
     intro x hx y hy hxy; simp only [iteratedDeriv_const]; exact le_rfl
   have hnew : Factors f (fun x => A x + A x) (fun _ => c) := by
     refine ⟨hb,hq,fun x hx => ⟨add_pos (hf x hx).1 (hf x hx).1, ?_⟩⟩
-    rw [(hf x hx).2,hc x hx,hs]; ring
+    grind
   have he := (hu _ _ hnew).1 (show (1:ℝ) ∈ Ioi 0 by norm_num)
-  dsimp at he; linarith [(hf 1 (by norm_num)).1]
+  grind
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_238418.main) := by
   intro h
   exact noUnique _ (h.1 1 (by norm_num))
-
