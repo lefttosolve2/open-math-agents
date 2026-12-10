@@ -1,4 +1,6 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H3_R1_H4_R1_H1_R1_H1_R1_H4_R2
+set_option maxRecDepth 8192 in
+section
 
 /-!
 # Exactly six repeated odd primes in the branch containing 5 and 41
@@ -183,8 +185,6 @@ theorem weight_edge {a b d : ℕ} (ha : 2 ≤ a) (hb : b.Prime)
               calc
                 inv a + w b ≤ 1/((a:ℚ)-1)+1/((a:ℚ)-1) := add_le_add g2 (hbgeo.trans g1)
                 _ = geo a := by unfold geo; ring
-
-
 
 end FreiMass
 
@@ -506,9 +506,7 @@ theorem binary_spends_fives {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
   have val := ((by decide : Nat.Prime 5).pow_dvd_iff_le_factorization (by positivity)).mp hd
   omega
 
-
 end FreiLabels
-
 
 namespace FreiMass
 
@@ -541,7 +539,6 @@ theorem six_mono {C S : Finset ℕ} (sub : C⊆S) (q : ℕ) : sixWeight S q ≤ 
     · simpa [sixWeight,hC] using six_le S 7
   · simp [sixWeight,h]
 
-set_option maxRecDepth 4096 in
 theorem six_edge (S : Finset ℕ) {a b d : ℕ} (ha : 2≤a) (hb : b.Prime)
     (out : b∉S) (hd : d%6=2) (eq : d*a=b+1) :
     inv a+sixWeight S b ≤ sixWeight S a := by
@@ -651,7 +648,6 @@ theorem refined_fiber (T C : Finset ℕ) {b : ℕ} (hb : 5≤b)
   rcases le_total (5/3*(1/(b:ℚ))-((∑q∈lowRoots b C,sixWeight C q)+(2/((64*firstShift b:ℕ)-(2:ℚ)))*(4/3))) 0 with h|h
   · rw [max_eq_left h]; linarith
   · rw [max_eq_right h]; linarith
-set_option maxRecDepth 4096 in
 theorem deep_pure_tail (T : Finset ℕ)
     (ht : ∀ q∈T, q.Prime ∧ q%3=1 ∧ oddpart q=1 ∧ q≠7 ∧ q≠31 ∧ q≠127) :
     ∑ q∈T,w q ≤ 8/24570 := by
@@ -808,7 +804,6 @@ theorem six_forest (P S : Finset ℕ)
   have dv := hd.trans (Nat.ordCompl_dvd (q+1) 2)
   exact (hdiv q hm p hp hn dv).resolve_right fun h => hout (gs q ⟨p,h,dv⟩).1
 
-
 end FreiMass
 
 namespace FreiMass
@@ -915,7 +910,6 @@ theorem six_evidence (n : ℕ) (S : Finset ℕ) (hn : Erdos1052.IsUnitaryPerfect
   by_contra! small
   exact impossible (69/100) (by norm_num) (mass.trans small) (by norm_num)
 
-
 end FreiMass
 
 namespace FreiMass
@@ -934,9 +928,9 @@ structure SixData (S : Finset ℕ) (sat : Bool) : Prop where
 
 theorem six_box {S C : Finset ℕ} {sat : Bool} {low : ℕ} (F : Finset ℕ) (t k : ℕ)
     (h : SixData S sat)
-    (cert : 5∈C ∧ C.card+k=6 ∧ 2≤t ∧ (∀b∈F,5≤b ∧ b.primeFactors⊆active sat C) ∧
-      numericCap C F sat t k ≤ 69/100)
-    (sub : C⊆S) (lower : ∀r∈S \ C,low≤r) :
+    
+    (sub : C⊆S) (lower : ∀r∈S \ C,low≤r) (cert : 5∈C ∧ C.card+k=6 ∧ 2≤t ∧ (∀b∈F,5≤b ∧ b.primeFactors⊆active sat C) ∧
+      numericCap C F sat t k ≤ 69/100 := by decide +kernel) :
     ∃p : ℕ, p<t ∧ low≤p ∧ p.Prime ∧ p∉C ∧ insert p C⊆S ∧
       ∀r∈S \ insert p C,p+1≤r := by
   classical
@@ -1012,91 +1006,80 @@ theorem six_box {S C : Finset ℕ} {sat : Bool} {low : ℕ} (F : Finset ℕ) (t 
 end FreiMass
 
 namespace FreiMass
-set_option maxRecDepth 8192 in
 private theorem low_7_11_13 {S : Finset ℕ} (data : SixData S true)
     (sub : (insert 13 (insert 11 (insert 7 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 13 (insert 11 (insert 7 ({5,41}:Finset ℕ)))),14≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {7,11,13} 14 1
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem low_11_17_19 {S : Finset ℕ} (data : SixData S true)
     (sub : (insert 19 (insert 17 (insert 11 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 19 (insert 17 (insert 11 ({5,41}:Finset ℕ)))),20≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {11,17,19,41,209} 20 1
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem low_7_11 {S : Finset ℕ} (data : SixData S true)
     (sub : (insert 11 (insert 7 ({5,41}:Finset ℕ)))⊆S) (lower : ∀r∈S \ (insert 11 (insert 7 ({5,41}:Finset ℕ))),12≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {7,11,41,49,77,121,287,343,451} 15 2
-    data (by decide +kernel) sub lower
+    data sub lower
   have table : ∀i : Fin 15, 12 ≤ i.val → i.val.Prime → i.val∉(insert 11 (insert 7 ({5,41}:Finset ℕ))) → i.val=13 := by decide +kernel
   have choices := table ⟨p,lt⟩ lo pr out
   change p=13 at choices
   rcases choices with rfl
   · exact low_7_11_13 data ins remaining
 
-set_option maxRecDepth 8192 in
 private theorem low_7_13 {S : Finset ℕ} (data : SixData S true)
     (sub : (insert 13 (insert 7 ({5,41}:Finset ℕ)))⊆S) (lower : ∀r∈S \ (insert 13 (insert 7 ({5,41}:Finset ℕ))),14≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {7,13} 14 2
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem low_11_13 {S : Finset ℕ} (data : SixData S true)
     (sub : (insert 13 (insert 11 ({5,41}:Finset ℕ)))⊆S) (lower : ∀r∈S \ (insert 13 (insert 11 ({5,41}:Finset ℕ))),14≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {11,13,41,143,169} 17 2
-    data (by decide +kernel) sub lower
+    data sub lower
   have table : ∀i : Fin 17, 14 ≤ i.val → i.val.Prime → i.val∉(insert 13 (insert 11 ({5,41}:Finset ℕ))) → False := by decide +kernel
   exact table ⟨p,lt⟩ lo pr out
 
-set_option maxRecDepth 8192 in
 private theorem low_11_17 {S : Finset ℕ} (data : SixData S true)
     (sub : (insert 17 (insert 11 ({5,41}:Finset ℕ)))⊆S) (lower : ∀r∈S \ (insert 17 (insert 11 ({5,41}:Finset ℕ))),18≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {11,17,41,121,187} 22 2
-    data (by decide +kernel) sub lower
+    data sub lower
   have table : ∀i : Fin 22, 18 ≤ i.val → i.val.Prime → i.val∉(insert 17 (insert 11 ({5,41}:Finset ℕ))) → i.val=19 := by decide +kernel
   have choices := table ⟨p,lt⟩ lo pr out
   change p=19 at choices
   rcases choices with rfl
   · exact low_11_17_19 data ins remaining
 
-set_option maxRecDepth 8192 in
 private theorem low_11_19 {S : Finset ℕ} (data : SixData S true)
     (sub : (insert 19 (insert 11 ({5,41}:Finset ℕ)))⊆S) (lower : ∀r∈S \ (insert 19 (insert 11 ({5,41}:Finset ℕ))),20≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {11,19,41,121,209,361,451,779,1331} 22 2
-    data (by decide +kernel) sub lower
+    data sub lower
   have table : ∀i : Fin 22, 20 ≤ i.val → i.val.Prime → i.val∉(insert 19 (insert 11 ({5,41}:Finset ℕ))) → False := by decide +kernel
   exact table ⟨p,lt⟩ lo pr out
 
-set_option maxRecDepth 8192 in
 private theorem low_11_23 {S : Finset ℕ} (data : SixData S true)
     (sub : (insert 23 (insert 11 ({5,41}:Finset ℕ)))⊆S) (lower : ∀r∈S \ (insert 23 (insert 11 ({5,41}:Finset ℕ))),24≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {11,23} 24 2
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem low_13_17 {S : Finset ℕ} (data : SixData S true)
     (sub : (insert 17 (insert 13 ({5,41}:Finset ℕ)))⊆S) (lower : ∀r∈S \ (insert 17 (insert 13 ({5,41}:Finset ℕ))),18≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {13,17} 18 2
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem low_17_19 {S : Finset ℕ} (data : SixData S true)
     (sub : (insert 19 (insert 17 ({5,41}:Finset ℕ)))⊆S) (lower : ∀r∈S \ (insert 19 (insert 17 ({5,41}:Finset ℕ))),20≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {17,19,41,323,361,697} 20 2
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem low_7 {S : Finset ℕ} (data : SixData S true)
     (sub : (insert 7 ({5,41}:Finset ℕ))⊆S) (lower : ∀r∈S \ (insert 7 ({5,41}:Finset ℕ)),8≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {7,41,49} 17 3
-    data (by decide +kernel) sub lower
+    data sub lower
   have table : ∀i : Fin 17, 8 ≤ i.val → i.val.Prime → i.val∉(insert 7 ({5,41}:Finset ℕ)) → i.val=11 ∨ i.val=13 := by decide +kernel
   have choices := table ⟨p,lt⟩ lo pr out
   change p=11 ∨ p=13 at choices
@@ -1104,11 +1087,10 @@ private theorem low_7 {S : Finset ℕ} (data : SixData S true)
   · exact low_7_11 data ins remaining
   · exact low_7_13 data ins remaining
 
-set_option maxRecDepth 8192 in
 private theorem low_11 {S : Finset ℕ} (data : SixData S true)
     (sub : (insert 11 ({5,41}:Finset ℕ))⊆S) (lower : ∀r∈S \ (insert 11 ({5,41}:Finset ℕ)),12≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {11,41,121,451} 24 3
-    data (by decide +kernel) sub lower
+    data sub lower
   have table : ∀i : Fin 24, 12 ≤ i.val → i.val.Prime → i.val∉(insert 11 ({5,41}:Finset ℕ)) → i.val=13 ∨ i.val=17 ∨ i.val=19 ∨ i.val=23 := by decide +kernel
   have choices := table ⟨p,lt⟩ lo pr out
   change p=13 ∨ p=17 ∨ p=19 ∨ p=23 at choices
@@ -1118,48 +1100,43 @@ private theorem low_11 {S : Finset ℕ} (data : SixData S true)
   · exact low_11_19 data ins remaining
   · exact low_11_23 data ins remaining
 
-set_option maxRecDepth 8192 in
 private theorem low_13 {S : Finset ℕ} (data : SixData S true)
     (sub : (insert 13 ({5,41}:Finset ℕ))⊆S) (lower : ∀r∈S \ (insert 13 ({5,41}:Finset ℕ)),14≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {13,41,169,533} 18 3
-    data (by decide +kernel) sub lower
+    data sub lower
   have table : ∀i : Fin 18, 14 ≤ i.val → i.val.Prime → i.val∉(insert 13 ({5,41}:Finset ℕ)) → i.val=17 := by decide +kernel
   have choices := table ⟨p,lt⟩ lo pr out
   change p=17 at choices
   rcases choices with rfl
   · exact low_13_17 data ins remaining
 
-set_option maxRecDepth 8192 in
 private theorem low_17 {S : Finset ℕ} (data : SixData S true)
     (sub : (insert 17 ({5,41}:Finset ℕ))⊆S) (lower : ∀r∈S \ (insert 17 ({5,41}:Finset ℕ)),18≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {17,41} 22 3
-    data (by decide +kernel) sub lower
+    data sub lower
   have table : ∀i : Fin 22, 18 ≤ i.val → i.val.Prime → i.val∉(insert 17 ({5,41}:Finset ℕ)) → i.val=19 := by decide +kernel
   have choices := table ⟨p,lt⟩ lo pr out
   change p=19 at choices
   rcases choices with rfl
   · exact low_17_19 data ins remaining
 
-set_option maxRecDepth 8192 in
 private theorem low_19 {S : Finset ℕ} (data : SixData S true)
     (sub : (insert 19 ({5,41}:Finset ℕ))⊆S) (lower : ∀r∈S \ (insert 19 ({5,41}:Finset ℕ)),20≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {19,41} 23 3
-    data (by decide +kernel) sub lower
+    data sub lower
   have table : ∀i : Fin 23, 20 ≤ i.val → i.val.Prime → i.val∉(insert 19 ({5,41}:Finset ℕ)) → False := by decide +kernel
   exact table ⟨p,lt⟩ lo pr out
 
-set_option maxRecDepth 8192 in
 private theorem low_23 {S : Finset ℕ} (data : SixData S true)
     (sub : (insert 23 ({5,41}:Finset ℕ))⊆S) (lower : ∀r∈S \ (insert 23 ({5,41}:Finset ℕ)),24≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {23} 24 3
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 theorem low {S : Finset ℕ} (data : SixData S true)
     (sub : ({5,41}:Finset ℕ)⊆S) (lower : ∀r∈S \ ({5,41}:Finset ℕ),7≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {41} 24 4
-    data (by decide +kernel) sub lower
+    data sub lower
   have table : ∀i : Fin 24, 7 ≤ i.val → i.val.Prime → i.val∉({5,41}:Finset ℕ) → i.val=7 ∨ i.val=11 ∨ i.val=13 ∨ i.val=17 ∨ i.val=19 ∨ i.val=23 := by decide +kernel
   have choices := table ⟨p,lt⟩ lo pr out
   change p=7 ∨ p=11 ∨ p=13 ∨ p=17 ∨ p=19 ∨ p=23 at choices
@@ -1171,243 +1148,209 @@ theorem low {S : Finset ℕ} (data : SixData S true)
   · exact low_19 data ins remaining
   · exact low_23 data ins remaining
 
-set_option maxRecDepth 8192 in
 private theorem high_7_11_17_19 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 19 (insert 17 (insert 11 (insert 7 ({5,41}:Finset ℕ)))))⊆S) (lower : ∀r∈S \ (insert 19 (insert 17 (insert 11 (insert 7 ({5,41}:Finset ℕ))))),20≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,7,11,17,19,25,35,41,49,77,85,95,119,133} 20 0
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_7_11_17_23 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 23 (insert 17 (insert 11 (insert 7 ({5,41}:Finset ℕ)))))⊆S) (lower : ∀r∈S \ (insert 23 (insert 17 (insert 11 (insert 7 ({5,41}:Finset ℕ))))),24≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,7,11,17,23,25,35,41,49,55,77,85,119,125,161,245,253,275,287,343} 24 0
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_7_11_17_29 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 29 (insert 17 (insert 11 (insert 7 ({5,41}:Finset ℕ)))))⊆S) (lower : ∀r∈S \ (insert 29 (insert 17 (insert 11 (insert 7 ({5,41}:Finset ℕ))))),30≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,7,11,17,25,29,35,41,49,77,85,119,125,145,245,275} 30 0
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_13_17_19 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 19 (insert 17 (insert 13 (insert 11 ({5,41}:Finset ℕ)))))⊆S) (lower : ∀r∈S \ (insert 19 (insert 17 (insert 13 (insert 11 ({5,41}:Finset ℕ))))),20≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,13,17,19,25,41,65,85,95,125,143,209,247} 20 0
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_13_17_23 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 23 (insert 17 (insert 13 (insert 11 ({5,41}:Finset ℕ)))))⊆S) (lower : ∀r∈S \ (insert 23 (insert 17 (insert 13 (insert 11 ({5,41}:Finset ℕ))))),24≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,13,17,23,25,41,55,65,85,115,121,125,143,169,187,221,253,275,299,325,391} 24 0
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_13_17_29 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 29 (insert 17 (insert 13 (insert 11 ({5,41}:Finset ℕ)))))⊆S) (lower : ∀r∈S \ (insert 29 (insert 17 (insert 13 (insert 11 ({5,41}:Finset ℕ))))),30≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,13,17,25,29,41,55,65,85,125,143,145,221,275,325,377} 30 0
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_13_17_31 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 31 (insert 17 (insert 13 (insert 11 ({5,41}:Finset ℕ)))))⊆S) (lower : ∀r∈S \ (insert 31 (insert 17 (insert 13 (insert 11 ({5,41}:Finset ℕ))))),32≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,13,17,25,31,41,65,85,125,155} 32 0
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_13_17_37 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 37 (insert 17 (insert 13 (insert 11 ({5,41}:Finset ℕ)))))⊆S) (lower : ∀r∈S \ (insert 37 (insert 17 (insert 13 (insert 11 ({5,41}:Finset ℕ))))),38≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,13,17,25,37,41,55,65,85,121,125,143,169,185,187,205,221,275,325} 38 0
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_17_19_23 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 23 (insert 19 (insert 17 (insert 11 ({5,41}:Finset ℕ)))))⊆S) (lower : ∀r∈S \ (insert 23 (insert 19 (insert 17 (insert 11 ({5,41}:Finset ℕ))))),24≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,17,19,23,25,41,55,85,95,115,125,187,209,253,275,361,391} 24 0
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_17_19_29 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 29 (insert 19 (insert 17 (insert 11 ({5,41}:Finset ℕ)))))⊆S) (lower : ∀r∈S \ (insert 29 (insert 19 (insert 17 (insert 11 ({5,41}:Finset ℕ))))),30≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,17,19,25,29,41,85,95,125,145,209,275} 30 0
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_17_19_31 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 31 (insert 19 (insert 17 (insert 11 ({5,41}:Finset ℕ)))))⊆S) (lower : ∀r∈S \ (insert 31 (insert 19 (insert 17 (insert 11 ({5,41}:Finset ℕ))))),32≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,17,19,25,31,41,85,95} 32 0
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_17_23_29 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 29 (insert 23 (insert 17 (insert 11 ({5,41}:Finset ℕ)))))⊆S) (lower : ∀r∈S \ (insert 29 (insert 23 (insert 17 (insert 11 ({5,41}:Finset ℕ))))),30≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,17,23,25,29,41,55,85,115,121,125,145,187,205,253,275,319,391,425,451,493,529,575,605} 30 0
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_17_23_31 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 31 (insert 23 (insert 17 (insert 11 ({5,41}:Finset ℕ)))))⊆S) (lower : ∀r∈S \ (insert 31 (insert 23 (insert 17 (insert 11 ({5,41}:Finset ℕ))))),32≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,17,23,25,31,41,55,85,125,155,253,275,341} 32 0
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_17_23_37 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 37 (insert 23 (insert 17 (insert 11 ({5,41}:Finset ℕ)))))⊆S) (lower : ∀r∈S \ (insert 37 (insert 23 (insert 17 (insert 11 ({5,41}:Finset ℕ))))),38≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,17,23,25,37,41,55,85,115,121,125,185,187,205,253,275,289,391,407,425,451,529,575,605,629,697,851,925,943} 38 0
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_17_23_43 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 43 (insert 23 (insert 17 (insert 11 ({5,41}:Finset ℕ)))))⊆S) (lower : ∀r∈S \ (insert 43 (insert 23 (insert 17 (insert 11 ({5,41}:Finset ℕ))))),44≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,17,23,25,41,43,85,125,253} 44 0
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_17_23_47 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 47 (insert 23 (insert 17 (insert 11 ({5,41}:Finset ℕ)))))⊆S) (lower : ∀r∈S \ (insert 47 (insert 23 (insert 17 (insert 11 ({5,41}:Finset ℕ))))),48≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,17,23,25,41,47,55,85,115,121,125,187,205,235,253,275,391,425,451,575} 48 0
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_17_23_53 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 53 (insert 23 (insert 17 (insert 11 ({5,41}:Finset ℕ)))))⊆S) (lower : ∀r∈S \ (insert 53 (insert 23 (insert 17 (insert 11 ({5,41}:Finset ℕ))))),54≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,17,23,25,41,53,55,85,115,121,125,187,205,253,265,275,391,425,451,529,575,605} 54 0
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_17_23_59 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 59 (insert 23 (insert 17 (insert 11 ({5,41}:Finset ℕ)))))⊆S) (lower : ∀r∈S \ (insert 59 (insert 23 (insert 17 (insert 11 ({5,41}:Finset ℕ))))),60≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,17,23,25,41,55,59,85,115,121,125,187,205,253,275,295,391,451} 60 0
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_17_23_61 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 61 (insert 23 (insert 17 (insert 11 ({5,41}:Finset ℕ)))))⊆S) (lower : ∀r∈S \ (insert 61 (insert 23 (insert 17 (insert 11 ({5,41}:Finset ℕ))))),62≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,17,23,25,41,55,61,85,115,121,125,187,205,253,275,305,391,425,451} 62 0
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_17_23_67 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 67 (insert 23 (insert 17 (insert 11 ({5,41}:Finset ℕ)))))⊆S) (lower : ∀r∈S \ (insert 67 (insert 23 (insert 17 (insert 11 ({5,41}:Finset ℕ))))),68≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,17,23,25,41,67,85,125,253,275} 68 0
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_17_23_71 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 71 (insert 23 (insert 17 (insert 11 ({5,41}:Finset ℕ)))))⊆S) (lower : ∀r∈S \ (insert 71 (insert 23 (insert 17 (insert 11 ({5,41}:Finset ℕ))))),72≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,17,23,25,41,55,71,85,115,121,125,187,205,253,275,391,425,451,575,605} 72 0
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_17_23_73 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 73 (insert 23 (insert 17 (insert 11 ({5,41}:Finset ℕ)))))⊆S) (lower : ∀r∈S \ (insert 73 (insert 23 (insert 17 (insert 11 ({5,41}:Finset ℕ))))),74≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,17,23,25,41,55,73,85,115,121,125,187,205,253,275,391,451} 74 0
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_17_29_31 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 31 (insert 29 (insert 17 (insert 11 ({5,41}:Finset ℕ)))))⊆S) (lower : ∀r∈S \ (insert 31 (insert 29 (insert 17 (insert 11 ({5,41}:Finset ℕ))))),32≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,17,25,29,31,41,85,125,145,155} 32 0
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_17_29_37 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 37 (insert 29 (insert 17 (insert 11 ({5,41}:Finset ℕ)))))⊆S) (lower : ∀r∈S \ (insert 37 (insert 29 (insert 17 (insert 11 ({5,41}:Finset ℕ))))),38≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,17,25,29,37,41,55,85,121,125,145,185,187,205,275,319,407,425,451,493,629} 38 0
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_17_29_43 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 43 (insert 29 (insert 17 (insert 11 ({5,41}:Finset ℕ)))))⊆S) (lower : ∀r∈S \ (insert 43 (insert 29 (insert 17 (insert 11 ({5,41}:Finset ℕ))))),44≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,17,25,29,41,43,85} 44 0
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_17_29_47 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 47 (insert 29 (insert 17 (insert 11 ({5,41}:Finset ℕ)))))⊆S) (lower : ∀r∈S \ (insert 47 (insert 29 (insert 17 (insert 11 ({5,41}:Finset ℕ))))),48≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,17,25,29,41,47,55,85,125,145,187,235,275,319} 48 0
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_17_37_43 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 43 (insert 37 (insert 17 (insert 11 ({5,41}:Finset ℕ)))))⊆S) (lower : ∀r∈S \ (insert 43 (insert 37 (insert 17 (insert 11 ({5,41}:Finset ℕ))))),44≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,17,25,37,41,43,85} 44 0
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_17_37_47 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 47 (insert 37 (insert 17 (insert 11 ({5,41}:Finset ℕ)))))⊆S) (lower : ∀r∈S \ (insert 47 (insert 37 (insert 17 (insert 11 ({5,41}:Finset ℕ))))),48≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,17,25,37,41,47,55,85,121,125,185,187,205,235,275,407,451} 48 0
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_17_37_53 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 53 (insert 37 (insert 17 (insert 11 ({5,41}:Finset ℕ)))))⊆S) (lower : ∀r∈S \ (insert 53 (insert 37 (insert 17 (insert 11 ({5,41}:Finset ℕ))))),54≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,17,25,37,41,53,55,85,121,125,185,187,205,265,275,407,425,451,629} 54 0
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_17_37_59 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 59 (insert 37 (insert 17 (insert 11 ({5,41}:Finset ℕ)))))⊆S) (lower : ∀r∈S \ (insert 59 (insert 37 (insert 17 (insert 11 ({5,41}:Finset ℕ))))),60≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,17,25,37,41,55,59,85,121,125,185,187,205,275,295} 60 0
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_17_37_61 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 61 (insert 37 (insert 17 (insert 11 ({5,41}:Finset ℕ)))))⊆S) (lower : ∀r∈S \ (insert 61 (insert 37 (insert 17 (insert 11 ({5,41}:Finset ℕ))))),62≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,17,25,37,41,55,61,85,121,125,185,187,205,275,305,407,451} 62 0
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_17_37_67 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 67 (insert 37 (insert 17 (insert 11 ({5,41}:Finset ℕ)))))⊆S) (lower : ∀r∈S \ (insert 67 (insert 37 (insert 17 (insert 11 ({5,41}:Finset ℕ))))),68≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,17,25,37,41,67,85,125,185} 68 0
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_7_11_13 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 13 (insert 11 (insert 7 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 13 (insert 11 (insert 7 ({5,41}:Finset ℕ)))),14≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,7,11,13,25,35,41,49,55,65,77,91,121,125,143,169,175,205,245,275,287,325,343,385,451,455,533,539,605,637,715,845,875,1001,1025,1183,1225,1435} 17 1
-    data (by decide +kernel) sub lower
+    data sub lower
   have table : ∀i : Fin 17, 14 ≤ i.val → i.val.Prime → i.val∉(insert 13 (insert 11 (insert 7 ({5,41}:Finset ℕ)))) → False := by decide +kernel
   exact table ⟨p,lt⟩ lo pr out
 
-set_option maxRecDepth 8192 in
 private theorem high_7_11_17 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 17 (insert 11 (insert 7 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 17 (insert 11 (insert 7 ({5,41}:Finset ℕ)))),18≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,7,11,17,25,35,41,49,55,77,85,119,121,125,175,187,205,245,275,287,289,343,385,425,451,539,595,605,625,697,833,847,875,935,1025,1225,1309,1331,1375,1435,1445} 31 1
-    data (by decide +kernel) sub lower
+    data sub lower
   have table : ∀i : Fin 31, 18 ≤ i.val → i.val.Prime → i.val∉(insert 17 (insert 11 (insert 7 ({5,41}:Finset ℕ)))) → i.val=19 ∨ i.val=23 ∨ i.val=29 := by decide +kernel
   have choices := table ⟨p,lt⟩ lo pr out
   change p=19 ∨ p=23 ∨ p=29 at choices
@@ -1416,60 +1359,52 @@ private theorem high_7_11_17 {S : Finset ℕ} (data : SixData S false)
   · exact high_7_11_17_23 data ins remaining
   · exact high_7_11_17_29 data ins remaining
 
-set_option maxRecDepth 8192 in
 private theorem high_7_11_19 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 19 (insert 11 (insert 7 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 19 (insert 11 (insert 7 ({5,41}:Finset ℕ)))),20≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,7,11,19,25,35,41,49,55,77,95,121,125,133,205,209,245,275,287,343,361,451,475} 20 1
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_7_11_23 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 23 (insert 11 (insert 7 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 23 (insert 11 (insert 7 ({5,41}:Finset ℕ)))),24≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,7,11,23,25,35,41,49,55,77,115,121,125,161,175,205,245,253,275,287,343,451,529,539,575,605,875,943,1025,1127,1225,1435} 24 1
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_7_11_29 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 29 (insert 11 (insert 7 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 29 (insert 11 (insert 7 ({5,41}:Finset ℕ)))),30≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,7,11,25,29,35,41,49,55,77,125,145,203,245,275} 30 1
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_7_11_31 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 31 (insert 11 (insert 7 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 31 (insert 11 (insert 7 ({5,41}:Finset ℕ)))),32≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,7,11,25,31,35,41,49,77} 32 1
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_7_13_17 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 17 (insert 13 (insert 7 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 17 (insert 13 (insert 7 ({5,41}:Finset ℕ)))),18≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,7,13,17,25,35,41,49,65,85,119} 18 1
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_7_17_19 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 19 (insert 17 (insert 7 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 19 (insert 17 (insert 7 ({5,41}:Finset ℕ)))),20≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,7,17,19,25,35,41,85,95,119} 20 1
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_7_17_23 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 23 (insert 17 (insert 7 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 23 (insert 17 (insert 7 ({5,41}:Finset ℕ)))),24≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,7,17,23,25,35,41,49,85,119,125} 24 1
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_13_17 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 17 (insert 13 (insert 11 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 17 (insert 13 (insert 11 ({5,41}:Finset ℕ)))),18≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,13,17,25,41,55,65,85,121,125,143,169,187,205,221,275,289,325,425,451,533,605,697,715,845,935,1025,1105,1331,1445,1573} 42 1
-    data (by decide +kernel) sub lower
+    data sub lower
   have table : ∀i : Fin 42, 18 ≤ i.val → i.val.Prime → i.val∉(insert 17 (insert 13 (insert 11 ({5,41}:Finset ℕ)))) → i.val=19 ∨ i.val=23 ∨ i.val=29 ∨ i.val=31 ∨ i.val=37 := by decide +kernel
   have choices := table ⟨p,lt⟩ lo pr out
   change p=19 ∨ p=23 ∨ p=29 ∨ p=31 ∨ p=37 at choices
@@ -1480,47 +1415,41 @@ private theorem high_11_13_17 {S : Finset ℕ} (data : SixData S false)
   · exact high_11_13_17_31 data ins remaining
   · exact high_11_13_17_37 data ins remaining
 
-set_option maxRecDepth 8192 in
 private theorem high_11_13_19 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 19 (insert 13 (insert 11 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 19 (insert 13 (insert 11 ({5,41}:Finset ℕ)))),20≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,13,19,25,41,55,65,95,121,125,143,169,205,209,247,275,325,361,451,475,533,605,779,845} 20 1
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_13_23 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 23 (insert 13 (insert 11 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 23 (insert 13 (insert 11 ({5,41}:Finset ℕ)))),24≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,13,23,25,41,55,65,115,121,125,143,169,205,253,275,299,325,451,529,533,575,605,715,845,943,1025,1265,1495} 27 1
-    data (by decide +kernel) sub lower
+    data sub lower
   have table : ∀i : Fin 27, 24 ≤ i.val → i.val.Prime → i.val∉(insert 23 (insert 13 (insert 11 ({5,41}:Finset ℕ)))) → False := by decide +kernel
   exact table ⟨p,lt⟩ lo pr out
 
-set_option maxRecDepth 8192 in
 private theorem high_11_13_29 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 29 (insert 13 (insert 11 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 29 (insert 13 (insert 11 ({5,41}:Finset ℕ)))),30≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,13,25,29,41,55,65,125,143,145,169,275,319,325,377} 30 1
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_13_31 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 31 (insert 13 (insert 11 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 31 (insert 13 (insert 11 ({5,41}:Finset ℕ)))),32≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,13,25,31,41,65,125,155} 32 1
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_13_37 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 37 (insert 13 (insert 11 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 37 (insert 13 (insert 11 ({5,41}:Finset ℕ)))),38≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,13,25,37,41,55,65,125,143,185,275,325} 38 1
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_17_19 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 19 (insert 17 (insert 11 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 19 (insert 17 (insert 11 ({5,41}:Finset ℕ)))),20≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,17,19,25,41,55,85,95,121,125,187,205,209,275,289,323,361,425,451,475,605,697,779,935,1025,1331,1445} 36 1
-    data (by decide +kernel) sub lower
+    data sub lower
   have table : ∀i : Fin 36, 20 ≤ i.val → i.val.Prime → i.val∉(insert 19 (insert 17 (insert 11 ({5,41}:Finset ℕ)))) → i.val=23 ∨ i.val=29 ∨ i.val=31 := by decide +kernel
   have choices := table ⟨p,lt⟩ lo pr out
   change p=23 ∨ p=29 ∨ p=31 at choices
@@ -1529,11 +1458,10 @@ private theorem high_11_17_19 {S : Finset ℕ} (data : SixData S false)
   · exact high_11_17_19_29 data ins remaining
   · exact high_11_17_19_31 data ins remaining
 
-set_option maxRecDepth 8192 in
 private theorem high_11_17_23 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 23 (insert 17 (insert 11 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 23 (insert 17 (insert 11 ({5,41}:Finset ℕ)))),24≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,17,23,25,41,55,85,115,121,125,187,205,253,275,289,391,425,451,529,575,605,625,697,935,943,1025,1265,1331,1375,1445} 74 1
-    data (by decide +kernel) sub lower
+    data sub lower
   have table : ∀i : Fin 74, 24 ≤ i.val → i.val.Prime → i.val∉(insert 23 (insert 17 (insert 11 ({5,41}:Finset ℕ)))) → i.val=29 ∨ i.val=31 ∨ i.val=37 ∨ i.val=43 ∨ i.val=47 ∨ i.val=53 ∨ i.val=59 ∨ i.val=61 ∨ i.val=67 ∨ i.val=71 ∨ i.val=73 := by decide +kernel
   have choices := table ⟨p,lt⟩ lo pr out
   change p=29 ∨ p=31 ∨ p=37 ∨ p=43 ∨ p=47 ∨ p=53 ∨ p=59 ∨ p=61 ∨ p=67 ∨ p=71 ∨ p=73 at choices
@@ -1550,11 +1478,10 @@ private theorem high_11_17_23 {S : Finset ℕ} (data : SixData S false)
   · exact high_11_17_23_71 data ins remaining
   · exact high_11_17_23_73 data ins remaining
 
-set_option maxRecDepth 8192 in
 private theorem high_11_17_29 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 29 (insert 17 (insert 11 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 29 (insert 17 (insert 11 ({5,41}:Finset ℕ)))),30≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,17,25,29,41,55,85,121,125,145,187,205,275,289,319,425,451,493,605,625,697,725,841,935,1025,1331,1375,1445,1595} 53 1
-    data (by decide +kernel) sub lower
+    data sub lower
   have table : ∀i : Fin 53, 30 ≤ i.val → i.val.Prime → i.val∉(insert 29 (insert 17 (insert 11 ({5,41}:Finset ℕ)))) → i.val=31 ∨ i.val=37 ∨ i.val=43 ∨ i.val=47 := by decide +kernel
   have choices := table ⟨p,lt⟩ lo pr out
   change p=31 ∨ p=37 ∨ p=43 ∨ p=47 at choices
@@ -1564,19 +1491,17 @@ private theorem high_11_17_29 {S : Finset ℕ} (data : SixData S false)
   · exact high_11_17_29_43 data ins remaining
   · exact high_11_17_29_47 data ins remaining
 
-set_option maxRecDepth 8192 in
 private theorem high_11_17_31 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 31 (insert 17 (insert 11 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 31 (insert 17 (insert 11 ({5,41}:Finset ℕ)))),32≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,17,25,31,41,55,85,121,125,155,187,205,275,289,341,425,451,527,605,625,697,935,961,1025,1271,1331,1375,1445} 33 1
-    data (by decide +kernel) sub lower
+    data sub lower
   have table : ∀i : Fin 33, 32 ≤ i.val → i.val.Prime → i.val∉(insert 31 (insert 17 (insert 11 ({5,41}:Finset ℕ)))) → False := by decide +kernel
   exact table ⟨p,lt⟩ lo pr out
 
-set_option maxRecDepth 8192 in
 private theorem high_11_17_37 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 37 (insert 17 (insert 11 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 37 (insert 17 (insert 11 ({5,41}:Finset ℕ)))),38≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,17,25,37,41,55,85,121,125,185,187,205,275,289,407,425,451,605,625,629,697,925,935,1025,1331,1369,1375,1445,1517} 68 1
-    data (by decide +kernel) sub lower
+    data sub lower
   have table : ∀i : Fin 68, 38 ≤ i.val → i.val.Prime → i.val∉(insert 37 (insert 17 (insert 11 ({5,41}:Finset ℕ)))) → i.val=43 ∨ i.val=47 ∨ i.val=53 ∨ i.val=59 ∨ i.val=61 ∨ i.val=67 := by decide +kernel
   have choices := table ⟨p,lt⟩ lo pr out
   change p=43 ∨ p=47 ∨ p=53 ∨ p=59 ∨ p=61 ∨ p=67 at choices
@@ -1588,210 +1513,181 @@ private theorem high_11_17_37 {S : Finset ℕ} (data : SixData S false)
   · exact high_11_17_37_61 data ins remaining
   · exact high_11_17_37_67 data ins remaining
 
-set_option maxRecDepth 8192 in
 private theorem high_11_17_43 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 43 (insert 17 (insert 11 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 43 (insert 17 (insert 11 ({5,41}:Finset ℕ)))),44≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,17,25,41,43,55,85,125,275} 44 1
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_17_47 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 47 (insert 17 (insert 11 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 47 (insert 17 (insert 11 ({5,41}:Finset ℕ)))),48≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,17,25,41,47,55,85,121,125,187,205,235,275,289,425,451,517,605,625,697,799,935,1025,1175,1331,1445} 51 1
-    data (by decide +kernel) sub lower
+    data sub lower
   have table : ∀i : Fin 51, 48 ≤ i.val → i.val.Prime → i.val∉(insert 47 (insert 17 (insert 11 ({5,41}:Finset ℕ)))) → False := by decide +kernel
   exact table ⟨p,lt⟩ lo pr out
 
-set_option maxRecDepth 8192 in
 private theorem high_11_17_53 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 53 (insert 17 (insert 11 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 53 (insert 17 (insert 11 ({5,41}:Finset ℕ)))),54≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,17,25,41,53,55,85,121,125,187,205,265,275,289,425,451,583,605,625,697,901,935,1025,1325,1331,1375,1445} 55 1
-    data (by decide +kernel) sub lower
+    data sub lower
   have table : ∀i : Fin 55, 54 ≤ i.val → i.val.Prime → i.val∉(insert 53 (insert 17 (insert 11 ({5,41}:Finset ℕ)))) → False := by decide +kernel
   exact table ⟨p,lt⟩ lo pr out
 
-set_option maxRecDepth 8192 in
 private theorem high_11_17_59 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 59 (insert 17 (insert 11 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 59 (insert 17 (insert 11 ({5,41}:Finset ℕ)))),60≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,17,25,41,55,59,85,121,125,187,205,275,295,425,451} 60 1
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_17_61 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 61 (insert 17 (insert 11 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 61 (insert 17 (insert 11 ({5,41}:Finset ℕ)))),62≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,17,25,41,55,61,85,121,125,187,205,275,305,425,451,605,697} 62 1
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_17_67 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 67 (insert 17 (insert 11 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 67 (insert 17 (insert 11 ({5,41}:Finset ℕ)))),68≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,17,25,41,67,85,125} 68 1
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_17_71 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 71 (insert 17 (insert 11 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 71 (insert 17 (insert 11 ({5,41}:Finset ℕ)))),72≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,17,25,41,55,71,85,121,125,187,205,275,425,451,605} 72 1
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_17_73 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 73 (insert 17 (insert 11 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 73 (insert 17 (insert 11 ({5,41}:Finset ℕ)))),74≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,17,25,41,55,73,85,121,125,187,205,275} 74 1
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_17_79 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 79 (insert 17 (insert 11 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 79 (insert 17 (insert 11 ({5,41}:Finset ℕ)))),80≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,17,25,41,55,79,85,125,275} 80 1
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_19_23 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 23 (insert 19 (insert 11 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 23 (insert 19 (insert 11 ({5,41}:Finset ℕ)))),24≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,19,23,25,41,55,95,115,121,125,205,209,253,275,361,437,451,475,529,575,605,625,779,943,1025,1045,1265,1331} 24 1
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_19_29 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 29 (insert 19 (insert 11 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 29 (insert 19 (insert 11 ({5,41}:Finset ℕ)))),30≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,19,25,29,41,55,95,125,145,209,275} 30 1
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_19_31 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 31 (insert 19 (insert 11 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 31 (insert 19 (insert 11 ({5,41}:Finset ℕ)))),32≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,19,25,31,41,95} 32 1
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_23_29 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 29 (insert 23 (insert 11 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 29 (insert 23 (insert 11 ({5,41}:Finset ℕ)))),30≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,23,25,29,41,55,115,121,125,145,205,253,275,319,451,529,575,605,667,725,841,943,1025,1265,1331,1595} 31 1
-    data (by decide +kernel) sub lower
+    data sub lower
   have table : ∀i : Fin 31, 30 ≤ i.val → i.val.Prime → i.val∉(insert 29 (insert 23 (insert 11 ({5,41}:Finset ℕ)))) → False := by decide +kernel
   exact table ⟨p,lt⟩ lo pr out
 
-set_option maxRecDepth 8192 in
 private theorem high_11_23_31 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 31 (insert 23 (insert 11 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 31 (insert 23 (insert 11 ({5,41}:Finset ℕ)))),32≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,23,25,31,41,55,125,155,253,275,341} 32 1
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_23_37 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 37 (insert 23 (insert 11 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 37 (insert 23 (insert 11 ({5,41}:Finset ℕ)))),38≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,23,25,37,41,55,115,121,125,185,205,253,275,407,451,529,575,605,851,925,943} 38 1
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_23_43 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 43 (insert 23 (insert 11 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 43 (insert 23 (insert 11 ({5,41}:Finset ℕ)))),44≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,23,25,41,43} 44 1
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_23_47 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 47 (insert 23 (insert 11 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 47 (insert 23 (insert 11 ({5,41}:Finset ℕ)))),48≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,23,25,41,47,55,125,235,253,275} 48 1
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_29_31 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 31 (insert 29 (insert 11 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 31 (insert 29 (insert 11 ({5,41}:Finset ℕ)))),32≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,25,29,31,41,125,145,155} 32 1
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_29_37 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 37 (insert 29 (insert 11 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 37 (insert 29 (insert 11 ({5,41}:Finset ℕ)))),38≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,25,29,37,41,55,121,125,145,185,205,275,319,451} 38 1
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_29_43 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 43 (insert 29 (insert 11 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 43 (insert 29 (insert 11 ({5,41}:Finset ℕ)))),44≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,25,29,43} 44 1
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_37_43 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 43 (insert 37 (insert 11 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 43 (insert 37 (insert 11 ({5,41}:Finset ℕ)))),44≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,25,37,41,43} 44 1
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_37_47 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 47 (insert 37 (insert 11 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 47 (insert 37 (insert 11 ({5,41}:Finset ℕ)))),48≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,25,37,41,47,125,185,235} 48 1
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_13_17_19 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 19 (insert 17 (insert 13 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 19 (insert 17 (insert 13 ({5,41}:Finset ℕ)))),20≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,13,17,19,25,41,65,85,95} 20 1
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_13_17_23 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 23 (insert 17 (insert 13 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 23 (insert 17 (insert 13 ({5,41}:Finset ℕ)))),24≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,13,17,23,25,41,65,85,125,221,299} 24 1
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_17_19_23 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 23 (insert 19 (insert 17 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 23 (insert 19 (insert 17 ({5,41}:Finset ℕ)))),24≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,17,19,23,25,41,85,95,125} 24 1
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_17_23_29 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 29 (insert 23 (insert 17 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 29 (insert 23 (insert 17 ({5,41}:Finset ℕ)))),30≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,17,23,25,29,41,85,145} 30 1
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_17_23_31 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 31 (insert 23 (insert 17 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 31 (insert 23 (insert 17 ({5,41}:Finset ℕ)))),32≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,17,23,25,31,41} 32 1
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_17_29_31 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 31 (insert 29 (insert 17 ({5,41}:Finset ℕ))))⊆S) (lower : ∀r∈S \ (insert 31 (insert 29 (insert 17 ({5,41}:Finset ℕ)))),32≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,17,25,29,31,41} 32 1
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_7_11 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 11 (insert 7 ({5,41}:Finset ℕ)))⊆S) (lower : ∀r∈S \ (insert 11 (insert 7 ({5,41}:Finset ℕ))),12≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,7,11,25,35,41,49,55,77,121,125,175,205,245,275,287,343,385,451,539,605,875,1025,1225,1331,1435} 35 2
-    data (by decide +kernel) sub lower
+    data sub lower
   have table : ∀i : Fin 35, 12 ≤ i.val → i.val.Prime → i.val∉(insert 11 (insert 7 ({5,41}:Finset ℕ))) → i.val=13 ∨ i.val=17 ∨ i.val=19 ∨ i.val=23 ∨ i.val=29 ∨ i.val=31 := by decide +kernel
   have choices := table ⟨p,lt⟩ lo pr out
   change p=13 ∨ p=17 ∨ p=19 ∨ p=23 ∨ p=29 ∨ p=31 at choices
@@ -1803,22 +1699,20 @@ private theorem high_7_11 {S : Finset ℕ} (data : SixData S false)
   · exact high_7_11_29 data ins remaining
   · exact high_7_11_31 data ins remaining
 
-set_option maxRecDepth 8192 in
 private theorem high_7_13 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 13 (insert 7 ({5,41}:Finset ℕ)))⊆S) (lower : ∀r∈S \ (insert 13 (insert 7 ({5,41}:Finset ℕ))),14≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,7,13,25,35,41,49,65,91,125,169,175,205,245,287,325,343,455,533,637,845,1183,1225} 19 2
-    data (by decide +kernel) sub lower
+    data sub lower
   have table : ∀i : Fin 19, 14 ≤ i.val → i.val.Prime → i.val∉(insert 13 (insert 7 ({5,41}:Finset ℕ))) → i.val=17 := by decide +kernel
   have choices := table ⟨p,lt⟩ lo pr out
   change p=17 at choices
   rcases choices with rfl
   · exact high_7_13_17 data ins remaining
 
-set_option maxRecDepth 8192 in
 private theorem high_7_17 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 17 (insert 7 ({5,41}:Finset ℕ)))⊆S) (lower : ∀r∈S \ (insert 17 (insert 7 ({5,41}:Finset ℕ))),18≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,7,17,25,35,41,49,85,119,125,175,205,245,287,289,343,425,595,697,833,1225} 26 2
-    data (by decide +kernel) sub lower
+    data sub lower
   have table : ∀i : Fin 26, 18 ≤ i.val → i.val.Prime → i.val∉(insert 17 (insert 7 ({5,41}:Finset ℕ))) → i.val=19 ∨ i.val=23 := by decide +kernel
   have choices := table ⟨p,lt⟩ lo pr out
   change p=19 ∨ p=23 at choices
@@ -1826,25 +1720,22 @@ private theorem high_7_17 {S : Finset ℕ} (data : SixData S false)
   · exact high_7_17_19 data ins remaining
   · exact high_7_17_23 data ins remaining
 
-set_option maxRecDepth 8192 in
 private theorem high_7_19 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 19 (insert 7 ({5,41}:Finset ℕ)))⊆S) (lower : ∀r∈S \ (insert 19 (insert 7 ({5,41}:Finset ℕ))),20≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,7,19,25,35,41,49,95,125,133,175,205,245,287,343,361,475,779} 20 2
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_7_23 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 23 (insert 7 ({5,41}:Finset ℕ)))⊆S) (lower : ∀r∈S \ (insert 23 (insert 7 ({5,41}:Finset ℕ))),24≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,7,23,25,35,41,49,115,125,161,205,245,287,343,575} 24 2
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_13 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 13 (insert 11 ({5,41}:Finset ℕ)))⊆S) (lower : ∀r∈S \ (insert 13 (insert 11 ({5,41}:Finset ℕ))),14≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,13,25,41,55,65,121,125,143,169,205,275,325,451,533,605,715,845,1025,1573} 40 2
-    data (by decide +kernel) sub lower
+    data sub lower
   have table : ∀i : Fin 40, 14 ≤ i.val → i.val.Prime → i.val∉(insert 13 (insert 11 ({5,41}:Finset ℕ))) → i.val=17 ∨ i.val=19 ∨ i.val=23 ∨ i.val=29 ∨ i.val=31 ∨ i.val=37 := by decide +kernel
   have choices := table ⟨p,lt⟩ lo pr out
   change p=17 ∨ p=19 ∨ p=23 ∨ p=29 ∨ p=31 ∨ p=37 at choices
@@ -1856,11 +1747,10 @@ private theorem high_11_13 {S : Finset ℕ} (data : SixData S false)
   · exact high_11_13_31 data ins remaining
   · exact high_11_13_37 data ins remaining
 
-set_option maxRecDepth 8192 in
 private theorem high_11_17 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 17 (insert 11 ({5,41}:Finset ℕ)))⊆S) (lower : ∀r∈S \ (insert 17 (insert 11 ({5,41}:Finset ℕ))),18≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,17,25,41,55,85,121,125,187,205,275,289,425,451,605,625,697,935,1025,1331,1445} 80 2
-    data (by decide +kernel) sub lower
+    data sub lower
   have table : ∀i : Fin 80, 18 ≤ i.val → i.val.Prime → i.val∉(insert 17 (insert 11 ({5,41}:Finset ℕ))) → i.val=19 ∨ i.val=23 ∨ i.val=29 ∨ i.val=31 ∨ i.val=37 ∨ i.val=43 ∨ i.val=47 ∨ i.val=53 ∨ i.val=59 ∨ i.val=61 ∨ i.val=67 ∨ i.val=71 ∨ i.val=73 ∨ i.val=79 := by decide +kernel
   have choices := table ⟨p,lt⟩ lo pr out
   change p=19 ∨ p=23 ∨ p=29 ∨ p=31 ∨ p=37 ∨ p=43 ∨ p=47 ∨ p=53 ∨ p=59 ∨ p=61 ∨ p=67 ∨ p=71 ∨ p=73 ∨ p=79 at choices
@@ -1880,11 +1770,10 @@ private theorem high_11_17 {S : Finset ℕ} (data : SixData S false)
   · exact high_11_17_73 data ins remaining
   · exact high_11_17_79 data ins remaining
 
-set_option maxRecDepth 8192 in
 private theorem high_11_19 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 19 (insert 11 ({5,41}:Finset ℕ)))⊆S) (lower : ∀r∈S \ (insert 19 (insert 11 ({5,41}:Finset ℕ))),20≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,19,25,41,55,95,121,125,205,209,275,361,451,475,605,779} 37 2
-    data (by decide +kernel) sub lower
+    data sub lower
   have table : ∀i : Fin 37, 20 ≤ i.val → i.val.Prime → i.val∉(insert 19 (insert 11 ({5,41}:Finset ℕ))) → i.val=23 ∨ i.val=29 ∨ i.val=31 := by decide +kernel
   have choices := table ⟨p,lt⟩ lo pr out
   change p=23 ∨ p=29 ∨ p=31 at choices
@@ -1893,11 +1782,10 @@ private theorem high_11_19 {S : Finset ℕ} (data : SixData S false)
   · exact high_11_19_29 data ins remaining
   · exact high_11_19_31 data ins remaining
 
-set_option maxRecDepth 8192 in
 private theorem high_11_23 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 23 (insert 11 ({5,41}:Finset ℕ)))⊆S) (lower : ∀r∈S \ (insert 23 (insert 11 ({5,41}:Finset ℕ))),24≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,23,25,41,55,115,121,125,205,253,275,451,529,575,605,625,943,1025,1265,1331} 51 2
-    data (by decide +kernel) sub lower
+    data sub lower
   have table : ∀i : Fin 51, 24 ≤ i.val → i.val.Prime → i.val∉(insert 23 (insert 11 ({5,41}:Finset ℕ))) → i.val=29 ∨ i.val=31 ∨ i.val=37 ∨ i.val=43 ∨ i.val=47 := by decide +kernel
   have choices := table ⟨p,lt⟩ lo pr out
   change p=29 ∨ p=31 ∨ p=37 ∨ p=43 ∨ p=47 at choices
@@ -1908,11 +1796,10 @@ private theorem high_11_23 {S : Finset ℕ} (data : SixData S false)
   · exact high_11_23_43 data ins remaining
   · exact high_11_23_47 data ins remaining
 
-set_option maxRecDepth 8192 in
 private theorem high_11_29 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 29 (insert 11 ({5,41}:Finset ℕ)))⊆S) (lower : ∀r∈S \ (insert 29 (insert 11 ({5,41}:Finset ℕ))),30≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,25,29,41,55,121,125,145,205,275,319,451,605,725,841,1025,1331,1595} 45 2
-    data (by decide +kernel) sub lower
+    data sub lower
   have table : ∀i : Fin 45, 30 ≤ i.val → i.val.Prime → i.val∉(insert 29 (insert 11 ({5,41}:Finset ℕ))) → i.val=31 ∨ i.val=37 ∨ i.val=43 := by decide +kernel
   have choices := table ⟨p,lt⟩ lo pr out
   change p=31 ∨ p=37 ∨ p=43 at choices
@@ -1921,19 +1808,17 @@ private theorem high_11_29 {S : Finset ℕ} (data : SixData S false)
   · exact high_11_29_37 data ins remaining
   · exact high_11_29_43 data ins remaining
 
-set_option maxRecDepth 8192 in
 private theorem high_11_31 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 31 (insert 11 ({5,41}:Finset ℕ)))⊆S) (lower : ∀r∈S \ (insert 31 (insert 11 ({5,41}:Finset ℕ))),32≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,25,31,41,55,121,125,155,205,275,341,451,605,961,1271} 36 2
-    data (by decide +kernel) sub lower
+    data sub lower
   have table : ∀i : Fin 36, 32 ≤ i.val → i.val.Prime → i.val∉(insert 31 (insert 11 ({5,41}:Finset ℕ))) → False := by decide +kernel
   exact table ⟨p,lt⟩ lo pr out
 
-set_option maxRecDepth 8192 in
 private theorem high_11_37 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 37 (insert 11 ({5,41}:Finset ℕ)))⊆S) (lower : ∀r∈S \ (insert 37 (insert 11 ({5,41}:Finset ℕ))),38≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,25,37,41,55,121,125,185,205,275,407,451,605,925,1025,1331,1369,1517} 50 2
-    data (by decide +kernel) sub lower
+    data sub lower
   have table : ∀i : Fin 50, 38 ≤ i.val → i.val.Prime → i.val∉(insert 37 (insert 11 ({5,41}:Finset ℕ))) → i.val=43 ∨ i.val=47 := by decide +kernel
   have choices := table ⟨p,lt⟩ lo pr out
   change p=43 ∨ p=47 at choices
@@ -1941,32 +1826,28 @@ private theorem high_11_37 {S : Finset ℕ} (data : SixData S false)
   · exact high_11_37_43 data ins remaining
   · exact high_11_37_47 data ins remaining
 
-set_option maxRecDepth 8192 in
 private theorem high_11_43 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 43 (insert 11 ({5,41}:Finset ℕ)))⊆S) (lower : ∀r∈S \ (insert 43 (insert 11 ({5,41}:Finset ℕ))),44≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,25,41,43} 44 2
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_47 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 47 (insert 11 ({5,41}:Finset ℕ)))⊆S) (lower : ∀r∈S \ (insert 47 (insert 11 ({5,41}:Finset ℕ))),48≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,25,41,47,55,121,125,205,235,275} 48 2
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_11_53 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 53 (insert 11 ({5,41}:Finset ℕ)))⊆S) (lower : ∀r∈S \ (insert 53 (insert 11 ({5,41}:Finset ℕ))),54≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,25,41,53,55,125,265,275} 54 2
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_13_17 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 17 (insert 13 ({5,41}:Finset ℕ)))⊆S) (lower : ∀r∈S \ (insert 17 (insert 13 ({5,41}:Finset ℕ))),18≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,13,17,25,41,65,85,125,169,205,221,289,325,425,533,697,845,1105} 29 2
-    data (by decide +kernel) sub lower
+    data sub lower
   have table : ∀i : Fin 29, 18 ≤ i.val → i.val.Prime → i.val∉(insert 17 (insert 13 ({5,41}:Finset ℕ))) → i.val=19 ∨ i.val=23 := by decide +kernel
   have choices := table ⟨p,lt⟩ lo pr out
   change p=19 ∨ p=23 at choices
@@ -1974,52 +1855,46 @@ private theorem high_13_17 {S : Finset ℕ} (data : SixData S false)
   · exact high_13_17_19 data ins remaining
   · exact high_13_17_23 data ins remaining
 
-set_option maxRecDepth 8192 in
 private theorem high_13_19 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 19 (insert 13 ({5,41}:Finset ℕ)))⊆S) (lower : ∀r∈S \ (insert 19 (insert 13 ({5,41}:Finset ℕ))),20≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,13,19,25,41,65,95,125,169,205,247,325,361,475,779} 21 2
-    data (by decide +kernel) sub lower
+    data sub lower
   have table : ∀i : Fin 21, 20 ≤ i.val → i.val.Prime → i.val∉(insert 19 (insert 13 ({5,41}:Finset ℕ))) → False := by decide +kernel
   exact table ⟨p,lt⟩ lo pr out
 
-set_option maxRecDepth 8192 in
 private theorem high_13_23 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 23 (insert 13 ({5,41}:Finset ℕ)))⊆S) (lower : ∀r∈S \ (insert 23 (insert 13 ({5,41}:Finset ℕ))),24≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,13,23,25,41,65,115,125,169,205,299,325,529,575,845} 25 2
-    data (by decide +kernel) sub lower
+    data sub lower
   have table : ∀i : Fin 25, 24 ≤ i.val → i.val.Prime → i.val∉(insert 23 (insert 13 ({5,41}:Finset ℕ))) → False := by decide +kernel
   exact table ⟨p,lt⟩ lo pr out
 
-set_option maxRecDepth 8192 in
 private theorem high_13_29 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 29 (insert 13 ({5,41}:Finset ℕ)))⊆S) (lower : ∀r∈S \ (insert 29 (insert 13 ({5,41}:Finset ℕ))),30≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,13,25,29,41,65} 30 2
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_13_31 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 31 (insert 13 ({5,41}:Finset ℕ)))⊆S) (lower : ∀r∈S \ (insert 31 (insert 13 ({5,41}:Finset ℕ))),32≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,13,25,31} 32 2
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_17_19 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 19 (insert 17 ({5,41}:Finset ℕ)))⊆S) (lower : ∀r∈S \ (insert 19 (insert 17 ({5,41}:Finset ℕ))),20≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,17,19,25,41,85,95,125,205,323,361,425,475,697,779} 28 2
-    data (by decide +kernel) sub lower
+    data sub lower
   have table : ∀i : Fin 28, 20 ≤ i.val → i.val.Prime → i.val∉(insert 19 (insert 17 ({5,41}:Finset ℕ))) → i.val=23 := by decide +kernel
   have choices := table ⟨p,lt⟩ lo pr out
   change p=23 at choices
   rcases choices with rfl
   · exact high_17_19_23 data ins remaining
 
-set_option maxRecDepth 8192 in
 private theorem high_17_23 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 23 (insert 17 ({5,41}:Finset ℕ)))⊆S) (lower : ∀r∈S \ (insert 23 (insert 17 ({5,41}:Finset ℕ))),24≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,17,23,25,41,85,115,125,205,289,391,425,529,575,697,943,1025} 35 2
-    data (by decide +kernel) sub lower
+    data sub lower
   have table : ∀i : Fin 35, 24 ≤ i.val → i.val.Prime → i.val∉(insert 23 (insert 17 ({5,41}:Finset ℕ))) → i.val=29 ∨ i.val=31 := by decide +kernel
   have choices := table ⟨p,lt⟩ lo pr out
   change p=29 ∨ p=31 at choices
@@ -2027,71 +1902,62 @@ private theorem high_17_23 {S : Finset ℕ} (data : SixData S false)
   · exact high_17_23_29 data ins remaining
   · exact high_17_23_31 data ins remaining
 
-set_option maxRecDepth 8192 in
 private theorem high_17_29 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 29 (insert 17 ({5,41}:Finset ℕ)))⊆S) (lower : ∀r∈S \ (insert 29 (insert 17 ({5,41}:Finset ℕ))),30≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,17,25,29,41,85,125,145,205,289,425,493,697,725,841} 32 2
-    data (by decide +kernel) sub lower
+    data sub lower
   have table : ∀i : Fin 32, 30 ≤ i.val → i.val.Prime → i.val∉(insert 29 (insert 17 ({5,41}:Finset ℕ))) → i.val=31 := by decide +kernel
   have choices := table ⟨p,lt⟩ lo pr out
   change p=31 at choices
   rcases choices with rfl
   · exact high_17_29_31 data ins remaining
 
-set_option maxRecDepth 8192 in
 private theorem high_17_31 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 31 (insert 17 ({5,41}:Finset ℕ)))⊆S) (lower : ∀r∈S \ (insert 31 (insert 17 ({5,41}:Finset ℕ))),32≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,17,25,31,41,85} 32 2
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_17_37 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 37 (insert 17 ({5,41}:Finset ℕ)))⊆S) (lower : ∀r∈S \ (insert 37 (insert 17 ({5,41}:Finset ℕ))),38≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,17,25,37,41,85,125,185} 38 2
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_19_23 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 23 (insert 19 ({5,41}:Finset ℕ)))⊆S) (lower : ∀r∈S \ (insert 23 (insert 19 ({5,41}:Finset ℕ))),24≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,19,23,25,41,95,115,125,205,361,437,475,529,575} 24 2
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_19_29 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 29 (insert 19 ({5,41}:Finset ℕ)))⊆S) (lower : ∀r∈S \ (insert 29 (insert 19 ({5,41}:Finset ℕ))),30≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,19,25,29,41} 30 2
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_23_29 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 29 (insert 23 ({5,41}:Finset ℕ)))⊆S) (lower : ∀r∈S \ (insert 29 (insert 23 ({5,41}:Finset ℕ))),30≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,23,25,29,41,125,145} 30 2
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_23_31 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 31 (insert 23 ({5,41}:Finset ℕ)))⊆S) (lower : ∀r∈S \ (insert 31 (insert 23 ({5,41}:Finset ℕ))),32≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,23,25,31} 32 2
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_29_31 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 31 (insert 29 ({5,41}:Finset ℕ)))⊆S) (lower : ∀r∈S \ (insert 31 (insert 29 ({5,41}:Finset ℕ))),32≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,25,29,31} 32 2
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_7 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 7 ({5,41}:Finset ℕ))⊆S) (lower : ∀r∈S \ (insert 7 ({5,41}:Finset ℕ)),8≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,7,25,35,41,49,125,175,205,245,287,343,875,1225,1435} 29 3
-    data (by decide +kernel) sub lower
+    data sub lower
   have table : ∀i : Fin 29, 8 ≤ i.val → i.val.Prime → i.val∉(insert 7 ({5,41}:Finset ℕ)) → i.val=11 ∨ i.val=13 ∨ i.val=17 ∨ i.val=19 ∨ i.val=23 := by decide +kernel
   have choices := table ⟨p,lt⟩ lo pr out
   change p=11 ∨ p=13 ∨ p=17 ∨ p=19 ∨ p=23 at choices
@@ -2102,11 +1968,10 @@ private theorem high_7 {S : Finset ℕ} (data : SixData S false)
   · exact high_7_19 data ins remaining
   · exact high_7_23 data ins remaining
 
-set_option maxRecDepth 8192 in
 private theorem high_11 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 11 ({5,41}:Finset ℕ))⊆S) (lower : ∀r∈S \ (insert 11 ({5,41}:Finset ℕ)),12≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,11,25,41,55,121,125,205,275,451,605,1025} 59 3
-    data (by decide +kernel) sub lower
+    data sub lower
   have table : ∀i : Fin 59, 12 ≤ i.val → i.val.Prime → i.val∉(insert 11 ({5,41}:Finset ℕ)) → i.val=13 ∨ i.val=17 ∨ i.val=19 ∨ i.val=23 ∨ i.val=29 ∨ i.val=31 ∨ i.val=37 ∨ i.val=43 ∨ i.val=47 ∨ i.val=53 := by decide +kernel
   have choices := table ⟨p,lt⟩ lo pr out
   change p=13 ∨ p=17 ∨ p=19 ∨ p=23 ∨ p=29 ∨ p=31 ∨ p=37 ∨ p=43 ∨ p=47 ∨ p=53 at choices
@@ -2122,11 +1987,10 @@ private theorem high_11 {S : Finset ℕ} (data : SixData S false)
   · exact high_11_47 data ins remaining
   · exact high_11_53 data ins remaining
 
-set_option maxRecDepth 8192 in
 private theorem high_13 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 13 ({5,41}:Finset ℕ))⊆S) (lower : ∀r∈S \ (insert 13 ({5,41}:Finset ℕ)),14≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,13,25,41,65,125,169,205,325} 32 3
-    data (by decide +kernel) sub lower
+    data sub lower
   have table : ∀i : Fin 32, 14 ≤ i.val → i.val.Prime → i.val∉(insert 13 ({5,41}:Finset ℕ)) → i.val=17 ∨ i.val=19 ∨ i.val=23 ∨ i.val=29 ∨ i.val=31 := by decide +kernel
   have choices := table ⟨p,lt⟩ lo pr out
   change p=17 ∨ p=19 ∨ p=23 ∨ p=29 ∨ p=31 at choices
@@ -2137,11 +2001,10 @@ private theorem high_13 {S : Finset ℕ} (data : SixData S false)
   · exact high_13_29 data ins remaining
   · exact high_13_31 data ins remaining
 
-set_option maxRecDepth 8192 in
 private theorem high_17 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 17 ({5,41}:Finset ℕ))⊆S) (lower : ∀r∈S \ (insert 17 ({5,41}:Finset ℕ)),18≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,17,25,41,85,125,205,289,425,697} 43 3
-    data (by decide +kernel) sub lower
+    data sub lower
   have table : ∀i : Fin 43, 18 ≤ i.val → i.val.Prime → i.val∉(insert 17 ({5,41}:Finset ℕ)) → i.val=19 ∨ i.val=23 ∨ i.val=29 ∨ i.val=31 ∨ i.val=37 := by decide +kernel
   have choices := table ⟨p,lt⟩ lo pr out
   change p=19 ∨ p=23 ∨ p=29 ∨ p=31 ∨ p=37 at choices
@@ -2152,11 +2015,10 @@ private theorem high_17 {S : Finset ℕ} (data : SixData S false)
   · exact high_17_31 data ins remaining
   · exact high_17_37 data ins remaining
 
-set_option maxRecDepth 8192 in
 private theorem high_19 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 19 ({5,41}:Finset ℕ))⊆S) (lower : ∀r∈S \ (insert 19 ({5,41}:Finset ℕ)),20≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,19,25,41,95,125,205,361,475,779,1025} 30 3
-    data (by decide +kernel) sub lower
+    data sub lower
   have table : ∀i : Fin 30, 20 ≤ i.val → i.val.Prime → i.val∉(insert 19 ({5,41}:Finset ℕ)) → i.val=23 ∨ i.val=29 := by decide +kernel
   have choices := table ⟨p,lt⟩ lo pr out
   change p=23 ∨ p=29 at choices
@@ -2164,11 +2026,10 @@ private theorem high_19 {S : Finset ℕ} (data : SixData S false)
   · exact high_19_23 data ins remaining
   · exact high_19_29 data ins remaining
 
-set_option maxRecDepth 8192 in
 private theorem high_23 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 23 ({5,41}:Finset ℕ))⊆S) (lower : ∀r∈S \ (insert 23 ({5,41}:Finset ℕ)),24≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,23,25,41,115,125,205,529,575,943,1025} 36 3
-    data (by decide +kernel) sub lower
+    data sub lower
   have table : ∀i : Fin 36, 24 ≤ i.val → i.val.Prime → i.val∉(insert 23 ({5,41}:Finset ℕ)) → i.val=29 ∨ i.val=31 := by decide +kernel
   have choices := table ⟨p,lt⟩ lo pr out
   change p=29 ∨ p=31 at choices
@@ -2176,36 +2037,32 @@ private theorem high_23 {S : Finset ℕ} (data : SixData S false)
   · exact high_23_29 data ins remaining
   · exact high_23_31 data ins remaining
 
-set_option maxRecDepth 8192 in
 private theorem high_29 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 29 ({5,41}:Finset ℕ))⊆S) (lower : ∀r∈S \ (insert 29 ({5,41}:Finset ℕ)),30≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,25,29,41,125,145,205,725} 34 3
-    data (by decide +kernel) sub lower
+    data sub lower
   have table : ∀i : Fin 34, 30 ≤ i.val → i.val.Prime → i.val∉(insert 29 ({5,41}:Finset ℕ)) → i.val=31 := by decide +kernel
   have choices := table ⟨p,lt⟩ lo pr out
   change p=31 at choices
   rcases choices with rfl
   · exact high_29_31 data ins remaining
 
-set_option maxRecDepth 8192 in
 private theorem high_31 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 31 ({5,41}:Finset ℕ))⊆S) (lower : ∀r∈S \ (insert 31 ({5,41}:Finset ℕ)),32≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,25,31,41,125} 32 3
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 private theorem high_37 {S : Finset ℕ} (data : SixData S false)
     (sub : (insert 37 ({5,41}:Finset ℕ))⊆S) (lower : ∀r∈S \ (insert 37 ({5,41}:Finset ℕ)),38≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,25,37,41,125} 38 3
-    data (by decide +kernel) sub lower
+    data sub lower
   omega
 
-set_option maxRecDepth 8192 in
 theorem high {S : Finset ℕ} (data : SixData S false)
     (sub : ({5,41}:Finset ℕ)⊆S) (lower : ∀r∈S \ ({5,41}:Finset ℕ),7≤r) : False := by
   obtain ⟨p,lt,lo,pr,out,ins,remaining⟩ := six_box {5,25,41,125} 42 4
-    data (by decide +kernel) sub lower
+    data sub lower
   have table : ∀i : Fin 42, 7 ≤ i.val → i.val.Prime → i.val∉({5,41}:Finset ℕ) → i.val=7 ∨ i.val=11 ∨ i.val=13 ∨ i.val=17 ∨ i.val=19 ∨ i.val=23 ∨ i.val=29 ∨ i.val=31 ∨ i.val=37 := by decide +kernel
   have choices := table ⟨p,lt⟩ lo pr out
   change p=7 ∨ p=11 ∨ p=13 ∨ p=17 ∨ p=19 ∨ p=23 ∨ p=29 ∨ p=31 ∨ p=37 at choices

@@ -1,4 +1,6 @@
 import OMAReductions.R_Erdos402_erdos_402_variants_equality_R1_H1_R1
+set_option maxRecDepth 4096 in
+section
 
 /-!
 # Finite prime corridors for Graham's equality conjecture
@@ -265,7 +267,7 @@ private def checkSpans (lo hi : ℕ) : List (ℕ × ℕ × ℕ) → Bool
       checkSpans (endAt+1) hi rest
 
 private theorem checkSpans_sound {lo hi n : ℕ} {entries : List (ℕ × ℕ × ℕ)}
-    (h : checkSpans lo hi entries = true) (hlo : lo ≤ n) (hhi : n ≤ hi) :
+    (h : checkSpans lo hi entries = true) (hhi : n ≤ hi) (hlo : lo ≤ n := by omega) :
     ∃ p : ℕ, WindowCertificate n p := by
   induction entries generalizing lo with
   | nil =>
@@ -285,7 +287,6 @@ private theorem checkSpans_sound {lo hi n : ℕ} {entries : List (ℕ × ℕ × 
         exact checkSpan_sound h.1.2 hlo hm
     · exact ih h.2 (by omega)
 
-set_option maxRecDepth 4096 in
 private def chunk0 : {L : List (ℕ × ℕ × ℕ) // checkSpans 10 23 L = true} :=
   ⟨[
     (10, 17, 7),
@@ -302,7 +303,6 @@ private def chunk0 : {L : List (ℕ × ℕ × ℕ) // checkSpans 10 23 L = true}
     (23, 43, 23)
   ], by decide +kernel⟩
 
-set_option maxRecDepth 4096 in
 private def chunk1 : {L : List (ℕ × ℕ × ℕ) // checkSpans 24 40 L = true} :=
   ⟨[
     (25, 47, 23),
@@ -319,7 +319,6 @@ private def chunk1 : {L : List (ℕ × ℕ × ℕ) // checkSpans 24 40 L = true}
     (40, 73, 0)
   ], by decide +kernel⟩
 
-set_option maxRecDepth 4096 in
 private def chunk2 : {L : List (ℕ × ℕ × ℕ) // checkSpans 41 62 L = true} :=
   ⟨[
     (42, 79, 41),
@@ -336,7 +335,6 @@ private def chunk2 : {L : List (ℕ × ℕ × ℕ) // checkSpans 41 62 L = true}
     (62, 113, 0)
   ], by decide +kernel⟩
 
-set_option maxRecDepth 4096 in
 private def chunk3 : {L : List (ℕ × ℕ × ℕ) // checkSpans 63 86 L = true} :=
   ⟨[
     (63, 113, 0),
@@ -353,7 +351,6 @@ private def chunk3 : {L : List (ℕ × ℕ × ℕ) // checkSpans 63 86 L = true}
     (86, 163, 83)
   ], by decide +kernel⟩
 
-set_option maxRecDepth 4096 in
 private def chunk4 : {L : List (ℕ × ℕ × ℕ) // checkSpans 87 116 L = true} :=
   ⟨[
     (88, 167, 83),
@@ -370,7 +367,6 @@ private def chunk4 : {L : List (ℕ × ℕ × ℕ) // checkSpans 87 116 L = true
     (116, 223, 113)
   ], by decide +kernel⟩
 
-set_option maxRecDepth 4096 in
 private def chunk5 : {L : List (ℕ × ℕ × ℕ) // checkSpans 117 147 L = true} :=
   ⟨[
     (119, 229, 113),
@@ -387,7 +383,6 @@ private def chunk5 : {L : List (ℕ × ℕ × ℕ) // checkSpans 117 147 L = tru
     (147, 283, 139)
   ], by decide +kernel⟩
 
-set_option maxRecDepth 4096 in
 private def chunk6 : {L : List (ℕ × ℕ × ℕ) // checkSpans 148 181 L = true} :=
   ⟨[
     (148, 283, 0),
@@ -404,7 +399,6 @@ private def chunk6 : {L : List (ℕ × ℕ × ℕ) // checkSpans 148 181 L = tru
     (181, 349, 173)
   ], by decide +kernel⟩
 
-set_option maxRecDepth 4096 in
 private def chunk7 : {L : List (ℕ × ℕ × ℕ) // checkSpans 182 222 L = true} :=
   ⟨[
     (186, 359, 181),
@@ -421,7 +415,6 @@ private def chunk7 : {L : List (ℕ × ℕ × ℕ) // checkSpans 182 222 L = tru
     (222, 431, 211)
   ], by decide +kernel⟩
 
-set_option maxRecDepth 4096 in
 private def chunk8 : {L : List (ℕ × ℕ × ℕ) // checkSpans 223 289 L = true} :=
   ⟨[
     (228, 443, 223),
@@ -438,7 +431,6 @@ private def chunk8 : {L : List (ℕ × ℕ × ℕ) // checkSpans 223 289 L = tru
     (289, 563, 281)
   ], by decide +kernel⟩
 
-set_option maxRecDepth 4096 in
 private def chunk9 : {L : List (ℕ × ℕ × ℕ) // checkSpans 290 354 L = true} :=
   ⟨[
     (294, 571, 283),
@@ -455,7 +447,6 @@ private def chunk9 : {L : List (ℕ × ℕ × ℕ) // checkSpans 290 354 L = tru
     (354, 691, 347)
   ], by decide +kernel⟩
 
-set_option maxRecDepth 4096 in
 private def chunk10 : {L : List (ℕ × ℕ × ℕ) // checkSpans 355 430 L = true} :=
   ⟨[
     (359, 701, 353),
@@ -472,7 +463,6 @@ private def chunk10 : {L : List (ℕ × ℕ × ℕ) // checkSpans 355 430 L = tr
     (430, 839, 0)
   ], by decide +kernel⟩
 
-set_option maxRecDepth 4096 in
 private def chunk11 : {L : List (ℕ × ℕ × ℕ) // checkSpans 431 509 L = true} :=
   ⟨[
     (439, 859, 431),
@@ -489,7 +479,6 @@ private def chunk11 : {L : List (ℕ × ℕ × ℕ) // checkSpans 431 509 L = tr
     (509, 997, 503)
   ], by decide +kernel⟩
 
-set_option maxRecDepth 4096 in
 private def chunk12 : {L : List (ℕ × ℕ × ℕ) // checkSpans 510 612 L = true} :=
   ⟨[
     (520, 1019, 509),
@@ -506,7 +495,6 @@ private def chunk12 : {L : List (ℕ × ℕ × ℕ) // checkSpans 510 612 L = tr
     (612, 1201, 601)
   ], by decide +kernel⟩
 
-set_option maxRecDepth 4096 in
 private def chunk13 : {L : List (ℕ × ℕ × ℕ) // checkSpans 613 682 L = true} :=
   ⟨[
     (623, 1223, 613),
@@ -523,7 +511,6 @@ private def chunk13 : {L : List (ℕ × ℕ × ℕ) // checkSpans 613 682 L = tr
     (682, 1327, 0)
   ], by decide +kernel⟩
 
-set_option maxRecDepth 4096 in
 private def chunk14 : {L : List (ℕ × ℕ × ℕ) // checkSpans 683 799 L = true} :=
   ⟨[
     (693, 1361, 683),
@@ -540,7 +527,6 @@ private def chunk14 : {L : List (ℕ × ℕ × ℕ) // checkSpans 683 799 L = tr
     (799, 1571, 787)
   ], by decide +kernel⟩
 
-set_option maxRecDepth 4096 in
 private def chunk15 : {L : List (ℕ × ℕ × ℕ) // checkSpans 800 903 L = true} :=
   ⟨[
     (812, 1597, 797),
@@ -557,7 +543,6 @@ private def chunk15 : {L : List (ℕ × ℕ × ℕ) // checkSpans 800 903 L = tr
     (903, 1777, 887)
   ], by decide +kernel⟩
 
-set_option maxRecDepth 4096 in
 private def chunk16 : {L : List (ℕ × ℕ × ℕ) // checkSpans 904 1030 L = true} :=
   ⟨[
     (909, 1789, 887),
@@ -574,7 +559,6 @@ private def chunk16 : {L : List (ℕ × ℕ × ℕ) // checkSpans 904 1030 L = t
     (1030, 2029, 1013)
   ], by decide +kernel⟩
 
-set_option maxRecDepth 4096 in
 private def chunk17 : {L : List (ℕ × ℕ × ℕ) // checkSpans 1031 1165 L = true} :=
   ⟨[
     (1042, 2053, 1031),
@@ -591,7 +575,6 @@ private def chunk17 : {L : List (ℕ × ℕ × ℕ) // checkSpans 1031 1165 L = 
     (1165, 2297, 1151)
   ], by decide +kernel⟩
 
-set_option maxRecDepth 4096 in
 private def chunk18 : {L : List (ℕ × ℕ × ℕ) // checkSpans 1166 1328 L = true} :=
   ⟨[
     (1172, 2311, 1163),
@@ -608,7 +591,6 @@ private def chunk18 : {L : List (ℕ × ℕ × ℕ) // checkSpans 1166 1328 L = 
     (1328, 2621, 1307)
   ], by decide +kernel⟩
 
-set_option maxRecDepth 4096 in
 private def chunk19 : {L : List (ℕ × ℕ × ℕ) // checkSpans 1329 1462 L = true} :=
   ⟨[
     (1341, 2647, 1327),
@@ -625,7 +607,6 @@ private def chunk19 : {L : List (ℕ × ℕ × ℕ) // checkSpans 1329 1462 L = 
     (1462, 2887, 1447)
   ], by decide +kernel⟩
 
-set_option maxRecDepth 4096 in
 private def chunk20 : {L : List (ℕ × ℕ × ℕ) // checkSpans 1463 1634 L = true} :=
   ⟨[
     (1477, 2917, 1459),
@@ -642,7 +623,6 @@ private def chunk20 : {L : List (ℕ × ℕ × ℕ) // checkSpans 1463 1634 L = 
     (1634, 3229, 1621)
   ], by decide +kernel⟩
 
-set_option maxRecDepth 4096 in
 private def chunk21 : {L : List (ℕ × ℕ × ℕ) // checkSpans 1635 1785 L = true} :=
   ⟨[
     (1649, 3259, 1627),
@@ -659,7 +639,6 @@ private def chunk21 : {L : List (ℕ × ℕ × ℕ) // checkSpans 1635 1785 L = 
     (1785, 3529, 1759)
   ], by decide +kernel⟩
 
-set_option maxRecDepth 4096 in
 private def chunk22 : {L : List (ℕ × ℕ × ℕ) // checkSpans 1786 1980 L = true} :=
   ⟨[
     (1800, 3559, 1783),
@@ -676,7 +655,6 @@ private def chunk22 : {L : List (ℕ × ℕ × ℕ) // checkSpans 1786 1980 L = 
     (1980, 3917, 1951)
   ], by decide +kernel⟩
 
-set_option maxRecDepth 4096 in
 private def chunk23 : {L : List (ℕ × ℕ × ℕ) // checkSpans 1981 2204 L = true} :=
   ⟨[
     (1995, 3947, 1979),
@@ -693,7 +671,6 @@ private def chunk23 : {L : List (ℕ × ℕ × ℕ) // checkSpans 1981 2204 L = 
     (2204, 4363, 2179)
   ], by decide +kernel⟩
 
-set_option maxRecDepth 4096 in
 private def chunk24 : {L : List (ℕ × ℕ × ℕ) // checkSpans 2205 2425 L = true} :=
   ⟨[
     (2221, 4397, 2203),
@@ -710,7 +687,6 @@ private def chunk24 : {L : List (ℕ × ℕ × ℕ) // checkSpans 2205 2425 L = 
     (2425, 4801, 2399)
   ], by decide +kernel⟩
 
-set_option maxRecDepth 4096 in
 private def chunk25 : {L : List (ℕ × ℕ × ℕ) // checkSpans 2426 2662 L = true} :=
   ⟨[
     (2440, 4831, 2423),
@@ -727,7 +703,6 @@ private def chunk25 : {L : List (ℕ × ℕ × ℕ) // checkSpans 2426 2662 L = 
     (2662, 5273, 2633)
   ], by decide +kernel⟩
 
-set_option maxRecDepth 4096 in
 private def chunk26 : {L : List (ℕ × ℕ × ℕ) // checkSpans 2663 2901 L = true} :=
   ⟨[
     (2687, 5323, 2663),
@@ -744,7 +719,6 @@ private def chunk26 : {L : List (ℕ × ℕ × ℕ) // checkSpans 2663 2901 L = 
     (2901, 5749, 2879)
   ], by decide +kernel⟩
 
-set_option maxRecDepth 4096 in
 private def chunk27 : {L : List (ℕ × ℕ × ℕ) // checkSpans 2902 3163 L = true} :=
   ⟨[
     (2922, 5791, 2897),
@@ -761,7 +735,6 @@ private def chunk27 : {L : List (ℕ × ℕ × ℕ) // checkSpans 2902 3163 L = 
     (3163, 6271, 3137)
   ], by decide +kernel⟩
 
-set_option maxRecDepth 4096 in
 private def chunk28 : {L : List (ℕ × ℕ × ℕ) // checkSpans 3164 3430 L = true} :=
   ⟨[
     (3189, 6323, 3163),
@@ -778,7 +751,6 @@ private def chunk28 : {L : List (ℕ × ℕ × ℕ) // checkSpans 3164 3430 L = 
     (3430, 6803, 3407)
   ], by decide +kernel⟩
 
-set_option maxRecDepth 4096 in
 private def chunk29 : {L : List (ℕ × ℕ × ℕ) // checkSpans 3431 3726 L = true} :=
   ⟨[
     (3449, 6841, 3413),
@@ -795,7 +767,6 @@ private def chunk29 : {L : List (ℕ × ℕ × ℕ) // checkSpans 3431 3726 L = 
     (3726, 7393, 3701)
   ], by decide +kernel⟩
 
-set_option maxRecDepth 4096 in
 private def chunk30 : {L : List (ℕ × ℕ × ℕ) // checkSpans 3727 4037 L = true} :=
   ⟨[
     (3756, 7451, 3727),
@@ -812,7 +783,6 @@ private def chunk30 : {L : List (ℕ × ℕ × ℕ) // checkSpans 3727 4037 L = 
     (4037, 8011, 4007)
   ], by decide +kernel⟩
 
-set_option maxRecDepth 4096 in
 private def chunk31 : {L : List (ℕ × ℕ × ℕ) // checkSpans 4038 4337 L = true} :=
   ⟨[
     (4061, 8059, 4027),
@@ -829,7 +799,6 @@ private def chunk31 : {L : List (ℕ × ℕ × ℕ) // checkSpans 4038 4337 L = 
     (4337, 8609, 4297)
   ], by decide +kernel⟩
 
-set_option maxRecDepth 4096 in
 private def chunk32 : {L : List (ℕ × ℕ × ℕ) // checkSpans 4338 4662 L = true} :=
   ⟨[
     (4367, 8669, 4337),
@@ -846,7 +815,6 @@ private def chunk32 : {L : List (ℕ × ℕ × ℕ) // checkSpans 4338 4662 L = 
     (4662, 9257, 4621)
   ], by decide +kernel⟩
 
-set_option maxRecDepth 4096 in
 private def chunk33 : {L : List (ℕ × ℕ × ℕ) // checkSpans 4663 5009 L = true} :=
   ⟨[
     (4695, 9323, 4663),
@@ -863,7 +831,6 @@ private def chunk33 : {L : List (ℕ × ℕ × ℕ) // checkSpans 4663 5009 L = 
     (5009, 9949, 4973)
   ], by decide +kernel⟩
 
-set_option maxRecDepth 4096 in
 private def chunk34 : {L : List (ℕ × ℕ × ℕ) // checkSpans 5010 5370 L = true} :=
   ⟨[
     (5039, 10009, 5009),
@@ -880,7 +847,6 @@ private def chunk34 : {L : List (ℕ × ℕ × ℕ) // checkSpans 5010 5370 L = 
     (5370, 10667, 5333)
   ], by decide +kernel⟩
 
-set_option maxRecDepth 4096 in
 private def chunk35 : {L : List (ℕ × ℕ × ℕ) // checkSpans 5371 5729 L = true} :=
   ⟨[
     (5392, 10711, 5351),
@@ -897,7 +863,6 @@ private def chunk35 : {L : List (ℕ × ℕ × ℕ) // checkSpans 5371 5729 L = 
     (5729, 11383, 5693)
   ], by decide +kernel⟩
 
-set_option maxRecDepth 4096 in
 private def chunk36 : {L : List (ℕ × ℕ × ℕ) // checkSpans 5730 6095 L = true} :=
   ⟨[
     (5761, 11447, 5717),
@@ -914,7 +879,6 @@ private def chunk36 : {L : List (ℕ × ℕ × ℕ) // checkSpans 5730 6095 L = 
     (6095, 12113, 6053)
   ], by decide +kernel⟩
 
-set_option maxRecDepth 4096 in
 private def chunk37 : {L : List (ℕ × ℕ × ℕ) // checkSpans 6096 6498 L = true} :=
   ⟨[
     (6120, 12163, 6091),
@@ -931,7 +895,6 @@ private def chunk37 : {L : List (ℕ × ℕ × ℕ) // checkSpans 6096 6498 L = 
     (6498, 12917, 6451)
   ], by decide +kernel⟩
 
-set_option maxRecDepth 4096 in
 private def chunk38 : {L : List (ℕ × ℕ × ℕ) // checkSpans 6499 6922 L = true} :=
   ⟨[
     (6531, 12983, 6491),
@@ -948,7 +911,6 @@ private def chunk38 : {L : List (ℕ × ℕ × ℕ) // checkSpans 6499 6922 L = 
     (6922, 13763, 6883)
   ], by decide +kernel⟩
 
-set_option maxRecDepth 4096 in
 private def chunk39 : {L : List (ℕ × ℕ × ℕ) // checkSpans 6923 7000 L = true} :=
   ⟨[
     (6957, 13831, 6917),
@@ -961,84 +923,84 @@ on contiguous subintervals, including the exceptional p = 43 and p = 113. -/
 theorem small_range (n : ℕ) (hlo : 10 ≤ n) (hhi : n ≤ 7000) :
     ∃ p : ℕ, WindowCertificate n p := by
   by_cases h0 : n ≤ 23
-  · exact checkSpans_sound chunk0.2 (by omega) h0
+  · exact checkSpans_sound chunk0.2 h0
   by_cases h1 : n ≤ 40
-  · exact checkSpans_sound chunk1.2 (by omega) h1
+  · exact checkSpans_sound chunk1.2 h1
   by_cases h2 : n ≤ 62
-  · exact checkSpans_sound chunk2.2 (by omega) h2
+  · exact checkSpans_sound chunk2.2 h2
   by_cases h3 : n ≤ 86
-  · exact checkSpans_sound chunk3.2 (by omega) h3
+  · exact checkSpans_sound chunk3.2 h3
   by_cases h4 : n ≤ 116
-  · exact checkSpans_sound chunk4.2 (by omega) h4
+  · exact checkSpans_sound chunk4.2 h4
   by_cases h5 : n ≤ 147
-  · exact checkSpans_sound chunk5.2 (by omega) h5
+  · exact checkSpans_sound chunk5.2 h5
   by_cases h6 : n ≤ 181
-  · exact checkSpans_sound chunk6.2 (by omega) h6
+  · exact checkSpans_sound chunk6.2 h6
   by_cases h7 : n ≤ 222
-  · exact checkSpans_sound chunk7.2 (by omega) h7
+  · exact checkSpans_sound chunk7.2 h7
   by_cases h8 : n ≤ 289
-  · exact checkSpans_sound chunk8.2 (by omega) h8
+  · exact checkSpans_sound chunk8.2 h8
   by_cases h9 : n ≤ 354
-  · exact checkSpans_sound chunk9.2 (by omega) h9
+  · exact checkSpans_sound chunk9.2 h9
   by_cases h10 : n ≤ 430
-  · exact checkSpans_sound chunk10.2 (by omega) h10
+  · exact checkSpans_sound chunk10.2 h10
   by_cases h11 : n ≤ 509
-  · exact checkSpans_sound chunk11.2 (by omega) h11
+  · exact checkSpans_sound chunk11.2 h11
   by_cases h12 : n ≤ 612
-  · exact checkSpans_sound chunk12.2 (by omega) h12
+  · exact checkSpans_sound chunk12.2 h12
   by_cases h13 : n ≤ 682
-  · exact checkSpans_sound chunk13.2 (by omega) h13
+  · exact checkSpans_sound chunk13.2 h13
   by_cases h14 : n ≤ 799
-  · exact checkSpans_sound chunk14.2 (by omega) h14
+  · exact checkSpans_sound chunk14.2 h14
   by_cases h15 : n ≤ 903
-  · exact checkSpans_sound chunk15.2 (by omega) h15
+  · exact checkSpans_sound chunk15.2 h15
   by_cases h16 : n ≤ 1030
-  · exact checkSpans_sound chunk16.2 (by omega) h16
+  · exact checkSpans_sound chunk16.2 h16
   by_cases h17 : n ≤ 1165
-  · exact checkSpans_sound chunk17.2 (by omega) h17
+  · exact checkSpans_sound chunk17.2 h17
   by_cases h18 : n ≤ 1328
-  · exact checkSpans_sound chunk18.2 (by omega) h18
+  · exact checkSpans_sound chunk18.2 h18
   by_cases h19 : n ≤ 1462
-  · exact checkSpans_sound chunk19.2 (by omega) h19
+  · exact checkSpans_sound chunk19.2 h19
   by_cases h20 : n ≤ 1634
-  · exact checkSpans_sound chunk20.2 (by omega) h20
+  · exact checkSpans_sound chunk20.2 h20
   by_cases h21 : n ≤ 1785
-  · exact checkSpans_sound chunk21.2 (by omega) h21
+  · exact checkSpans_sound chunk21.2 h21
   by_cases h22 : n ≤ 1980
-  · exact checkSpans_sound chunk22.2 (by omega) h22
+  · exact checkSpans_sound chunk22.2 h22
   by_cases h23 : n ≤ 2204
-  · exact checkSpans_sound chunk23.2 (by omega) h23
+  · exact checkSpans_sound chunk23.2 h23
   by_cases h24 : n ≤ 2425
-  · exact checkSpans_sound chunk24.2 (by omega) h24
+  · exact checkSpans_sound chunk24.2 h24
   by_cases h25 : n ≤ 2662
-  · exact checkSpans_sound chunk25.2 (by omega) h25
+  · exact checkSpans_sound chunk25.2 h25
   by_cases h26 : n ≤ 2901
-  · exact checkSpans_sound chunk26.2 (by omega) h26
+  · exact checkSpans_sound chunk26.2 h26
   by_cases h27 : n ≤ 3163
-  · exact checkSpans_sound chunk27.2 (by omega) h27
+  · exact checkSpans_sound chunk27.2 h27
   by_cases h28 : n ≤ 3430
-  · exact checkSpans_sound chunk28.2 (by omega) h28
+  · exact checkSpans_sound chunk28.2 h28
   by_cases h29 : n ≤ 3726
-  · exact checkSpans_sound chunk29.2 (by omega) h29
+  · exact checkSpans_sound chunk29.2 h29
   by_cases h30 : n ≤ 4037
-  · exact checkSpans_sound chunk30.2 (by omega) h30
+  · exact checkSpans_sound chunk30.2 h30
   by_cases h31 : n ≤ 4337
-  · exact checkSpans_sound chunk31.2 (by omega) h31
+  · exact checkSpans_sound chunk31.2 h31
   by_cases h32 : n ≤ 4662
-  · exact checkSpans_sound chunk32.2 (by omega) h32
+  · exact checkSpans_sound chunk32.2 h32
   by_cases h33 : n ≤ 5009
-  · exact checkSpans_sound chunk33.2 (by omega) h33
+  · exact checkSpans_sound chunk33.2 h33
   by_cases h34 : n ≤ 5370
-  · exact checkSpans_sound chunk34.2 (by omega) h34
+  · exact checkSpans_sound chunk34.2 h34
   by_cases h35 : n ≤ 5729
-  · exact checkSpans_sound chunk35.2 (by omega) h35
+  · exact checkSpans_sound chunk35.2 h35
   by_cases h36 : n ≤ 6095
-  · exact checkSpans_sound chunk36.2 (by omega) h36
+  · exact checkSpans_sound chunk36.2 h36
   by_cases h37 : n ≤ 6498
-  · exact checkSpans_sound chunk37.2 (by omega) h37
+  · exact checkSpans_sound chunk37.2 h37
   by_cases h38 : n ≤ 6922
-  · exact checkSpans_sound chunk38.2 (by omega) h38
-  exact checkSpans_sound chunk39.2 (by omega) hhi
+  · exact checkSpans_sound chunk38.2 h38
+  exact checkSpans_sound chunk39.2 hhi
 
 end OMA.Erdos402Window
 

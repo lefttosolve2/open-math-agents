@@ -1,8 +1,9 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1_H3_R1_H1_R1_H2_R1_H2_R2_H4_R1_H4_R2
 import Mathlib
+set_option maxRecDepth 16384 in
+section
 
 -- Step Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.R1.H3.R1.H1.R1.H2.R1.H2.R2.H4.R1.H4.R2.H2: hypothesis H2 of reduction Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.R1.H3.R1.H1.R1.H2.R1.H2.R2.H4.R1.H4.R2
--- Credit: @ReSparkOS
 -- The class is empty, so A = 0 works: a is an odd multiple of 1192, so 2^1192 + 1 divides 2^a + 1.
 -- Forced simple primes of n: 4911038083507045127173 <- 127686990171183173306497 <- 255373980342366346612993 (prime factor of 2^1192 + 1).
 -- Contradiction: 29 ^ 2 divides 4911038083507045127173 + 1, while every odd prime other than 3 occurs
@@ -20,9 +21,9 @@ theorem pratt_bin {M : Type*} [Monoid M] (n : ℕ) (a : M) : npowBinRec n a = a 
 
 /-- Lucas primality test with the modular powers computed by repeated squaring. -/
 theorem pratt (p w : ℕ) (f : List ({q : ℕ // q.Prime} × ℕ))
-    (hf : (f.map fun x => (x.1 : ℕ) ^ x.2).prod = p - 1)
+    (hf : (f.map fun x => (x.1 : ℕ) ^ x.2).prod = p - 1 := by decide)
     (h : npowBinRec (p - 1) (w : ZMod p) = 1 ∧
-      f.all (fun x => decide (npowBinRec ((p - 1) / x.1) (w : ZMod p) ≠ 1)) = true) : p.Prime := by
+      f.all (fun x => decide (npowBinRec ((p - 1) / x.1) (w : ZMod p) ≠ 1)) = true := by decide) : p.Prime := by
   refine lucas_primality p w (by rw [← pratt_bin]; exact h.1) fun q hq hd => ?_
   rw [← hf] at hd
   obtain ⟨b, hb, hdiv⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
@@ -31,32 +32,23 @@ theorem pratt (p w : ℕ) (f : List ({q : ℕ // q.Prime} × ℕ))
   rw [← pratt_bin]
   exact of_decide_eq_true (List.all_eq_true.mp h.2 _ hme)
 
-set_option maxRecDepth 16384 in
-theorem prime_286314449 : Nat.Prime 286314449 := pratt _ 3 [(⟨2, by norm_num⟩, 4), (⟨7, by norm_num⟩, 4), (⟨29, by norm_num⟩, 1), (⟨257, by norm_num⟩, 1)] (by decide) (by decide)
+theorem prime_286314449 : Nat.Prime 286314449 := pratt _ 3 [(⟨2, by norm_num⟩, 4), (⟨7, by norm_num⟩, 4), (⟨29, by norm_num⟩, 1), (⟨257, by norm_num⟩, 1)]
 
-set_option maxRecDepth 16384 in
-theorem prime_17599749180031 : Nat.Prime 17599749180031 := pratt _ 3 [(⟨2, by norm_num⟩, 1), (⟨3, by norm_num⟩, 2), (⟨5, by norm_num⟩, 1), (⟨683, by norm_num⟩, 1), (⟨_, prime_286314449⟩, 1)] (by decide) (by decide)
+theorem prime_17599749180031 : Nat.Prime 17599749180031 := pratt _ 3 [(⟨2, by norm_num⟩, 1), (⟨3, by norm_num⟩, 2), (⟨5, by norm_num⟩, 1), (⟨683, by norm_num⟩, 1), (⟨_, prime_286314449⟩, 1)]
 
-set_option maxRecDepth 16384 in
-theorem prime_255373980342366346612993 : Nat.Prime 255373980342366346612993 := pratt _ 5 [(⟨2, by norm_num⟩, 8), (⟨3, by norm_num⟩, 3), (⟨73, by norm_num⟩, 1), (⟨149, by norm_num⟩, 1), (⟨193, by norm_num⟩, 1), (⟨_, prime_17599749180031⟩, 1)] (by decide) (by decide)
+theorem prime_255373980342366346612993 : Nat.Prime 255373980342366346612993 := pratt _ 5 [(⟨2, by norm_num⟩, 8), (⟨3, by norm_num⟩, 3), (⟨73, by norm_num⟩, 1), (⟨149, by norm_num⟩, 1), (⟨193, by norm_num⟩, 1), (⟨_, prime_17599749180031⟩, 1)]
 
-set_option maxRecDepth 16384 in
-theorem prime_127686990171183173306497 : Nat.Prime 127686990171183173306497 := pratt _ 5 [(⟨2, by norm_num⟩, 7), (⟨3, by norm_num⟩, 3), (⟨73, by norm_num⟩, 1), (⟨149, by norm_num⟩, 1), (⟨193, by norm_num⟩, 1), (⟨_, prime_17599749180031⟩, 1)] (by decide) (by decide)
+theorem prime_127686990171183173306497 : Nat.Prime 127686990171183173306497 := pratt _ 5 [(⟨2, by norm_num⟩, 7), (⟨3, by norm_num⟩, 3), (⟨73, by norm_num⟩, 1), (⟨149, by norm_num⟩, 1), (⟨193, by norm_num⟩, 1), (⟨_, prime_17599749180031⟩, 1)]
 
-set_option maxRecDepth 16384 in
-theorem prime_222830857 : Nat.Prime 222830857 := pratt _ 5 [(⟨2, by norm_num⟩, 3), (⟨3, by norm_num⟩, 2), (⟨3094873, by norm_num⟩, 1)] (by decide) (by decide)
+theorem prime_222830857 : Nat.Prime 222830857 := pratt _ 5 [(⟨2, by norm_num⟩, 3), (⟨3, by norm_num⟩, 2), (⟨3094873, by norm_num⟩, 1)]
 
-set_option maxRecDepth 16384 in
-theorem prime_13369851421 : Nat.Prime 13369851421 := pratt _ 6 [(⟨2, by norm_num⟩, 2), (⟨3, by norm_num⟩, 1), (⟨5, by norm_num⟩, 1), (⟨_, prime_222830857⟩, 1)] (by decide) (by decide)
+theorem prime_13369851421 : Nat.Prime 13369851421 := pratt _ 6 [(⟨2, by norm_num⟩, 2), (⟨3, by norm_num⟩, 1), (⟨5, by norm_num⟩, 1), (⟨_, prime_222830857⟩, 1)]
 
-set_option maxRecDepth 16384 in
-theorem prime_1443943953469 : Nat.Prime 1443943953469 := pratt _ 2 [(⟨2, by norm_num⟩, 2), (⟨3, by norm_num⟩, 3), (⟨_, prime_13369851421⟩, 1)] (by decide) (by decide)
+theorem prime_1443943953469 : Nat.Prime 1443943953469 := pratt _ 2 [(⟨2, by norm_num⟩, 2), (⟨3, by norm_num⟩, 3), (⟨_, prime_13369851421⟩, 1)]
 
-set_option maxRecDepth 16384 in
-theorem prime_11060896584475326863 : Nat.Prime 11060896584475326863 := pratt _ 5 [(⟨2, by norm_num⟩, 1), (⟨7, by norm_num⟩, 1), (⟨13, by norm_num⟩, 1), (⟨42089, by norm_num⟩, 1), (⟨_, prime_1443943953469⟩, 1)] (by decide) (by decide)
+theorem prime_11060896584475326863 : Nat.Prime 11060896584475326863 := pratt _ 5 [(⟨2, by norm_num⟩, 1), (⟨7, by norm_num⟩, 1), (⟨13, by norm_num⟩, 1), (⟨42089, by norm_num⟩, 1), (⟨_, prime_1443943953469⟩, 1)]
 
-set_option maxRecDepth 16384 in
-theorem prime_4911038083507045127173 : Nat.Prime 4911038083507045127173 := pratt _ 2 [(⟨2, by norm_num⟩, 2), (⟨3, by norm_num⟩, 1), (⟨37, by norm_num⟩, 1), (⟨_, prime_11060896584475326863⟩, 1)] (by decide) (by decide)
+theorem prime_4911038083507045127173 : Nat.Prime 4911038083507045127173 := pratt _ 2 [(⟨2, by norm_num⟩, 2), (⟨3, by norm_num⟩, 1), (⟨37, by norm_num⟩, 1), (⟨_, prime_11060896584475326863⟩, 1)]
 
 /-- `a` is not an odd multiple of `1192` when a power of `3` is the only repeated odd prime power. -/
 theorem k_d1192 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)

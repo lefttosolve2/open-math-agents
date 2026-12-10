@@ -13,7 +13,7 @@ theorem base {p e : ℕ} (hp : p.Prime) (he : p - 1 ∣ e) : P p e := by
   obtain ⟨t, rfl⟩ := he
   simpa [pow_mul, Nat.totient_prime hp] using (Nat.ModEq.pow_totient hb).pow t
 
-theorem mul {m k e : ℕ} (h1 : P m e) (h2 : P k e) (c : Nat.Coprime m k) : P (m * k) e :=
+theorem mul {m k e : ℕ} (h1 : P m e) (h2 : P k e) (c : Nat.Coprime m k := by norm_num) : P (m * k) e :=
   fun b hb => (Nat.modEq_and_modEq_iff_modEq_mul c).1
     ⟨h1 b (hb.coprime_dvd_right (Dvd.intro _ rfl)), h2 b (hb.coprime_dvd_right (Dvd.intro_left _ rfl))⟩
 
@@ -27,14 +27,14 @@ open OMA.P_oeis_a214758 in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a214758.main) := by
   intro h
   have k1 : IsCarmichael 46657 := car (n := 13 * 37 * 97)
-    (mul (mul (base (by norm_num) (by norm_num)) (base (by norm_num) (by norm_num)) (by norm_num))
-      (base (by norm_num) (by norm_num)) (by norm_num)) (by norm_num) (by norm_num)
+    (mul (mul (base (by norm_num) (by norm_num)) (base (by norm_num) (by norm_num)))
+      (base (by norm_num) (by norm_num))) (by norm_num) (by norm_num)
   have k2 : IsCarmichael 29341 := car (n := 13 * 37 * 61)
-    (mul (mul (base (by norm_num) (by norm_num)) (base (by norm_num) (by norm_num)) (by norm_num))
-      (base (by norm_num) (by norm_num)) (by norm_num)) (by norm_num) (by norm_num)
+    (mul (mul (base (by norm_num) (by norm_num)) (base (by norm_num) (by norm_num)))
+      (base (by norm_num) (by norm_num))) (by norm_num) (by norm_num)
   have k3 : IsCarmichael 63973 := car (n := 7 * 13 * 19 * 37)
     (mul (mul (mul (base (by norm_num) (by norm_num)) (base (by norm_num) (by norm_num))
-      (by norm_num)) (base (by norm_num) (by norm_num)) (by norm_num))
-      (base (by norm_num) (by norm_num)) (by norm_num)) (by norm_num) (by norm_num)
+      ) (base (by norm_num) (by norm_num)))
+      (base (by norm_num) (by norm_num))) (by norm_num) (by norm_num)
   have := (h 46657 29341 63973 k1 k2 k3 (by norm_num) (by norm_num) (by norm_num)).1
   norm_num at this

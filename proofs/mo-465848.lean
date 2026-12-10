@@ -11,9 +11,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_465848.main) := by
   have hrel : ∀ r ∈ OMA.S_mo_465848.rels 2,
       FreeGroup.lift (fun _ : Fin (2 - 1) => Multiplicative.ofAdd (1 : ℤ)) r = 1 := by
     intro r hr
-    rcases hr with ⟨i, j, hij, -⟩ | ⟨i, j, hij, -⟩
-    · exact absurd hij (by have := i.isLt; have := j.isLt; omega)
-    · exact absurd hij (by have := i.isLt; have := j.isLt; omega)
+    rcases hr with ⟨i, j, hij, -⟩ | ⟨i, j, hij, -⟩ <;> (exact absurd hij (by have := i.isLt; have := j.isLt; omega))
   obtain ⟨i0⟩ : Nonempty (Fin (2 - 1)) := ⟨⟨0, by norm_num⟩⟩
   have hmin : OMA.S_mo_465848.Minimal (n := 2) ([] ++ [(i0, false)]) := by
     intro v hv

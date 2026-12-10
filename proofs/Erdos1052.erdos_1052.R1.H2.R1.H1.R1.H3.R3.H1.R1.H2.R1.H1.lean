@@ -64,8 +64,8 @@ private lemma powMod_eq_zmod (b e m : ℕ) (he : e < 2 ^ 64) :
     ((powMod b e m : ℕ) : ZMod m) = (b : ZMod m) ^ e :=
   powModAux_eq_zmod 64 b e m he
 
-private lemma dvd_two_pow_add_one_of_powMod {m e : ℕ} (hm : 0 < m) (he : e < 2 ^ 64)
-    (h : powMod 2 e m = m - 1) : m ∣ 2 ^ e + 1 := by
+private lemma dvd_two_pow_add_one_of_powMod {m e : ℕ}
+    (h : powMod 2 e m = m - 1 := by decide) (hm : 0 < m := by decide) (he : e < 2 ^ 64 := by decide) : m ∣ 2 ^ e + 1 := by
   apply (ZMod.natCast_eq_zero_iff (2 ^ e + 1) m).mp
   push_cast
   have hcast : ((2 : ℕ) : ZMod m) ^ e = (2 : ZMod m) ^ e := by norm_cast
@@ -89,11 +89,11 @@ private lemma dvd_list_prod_mem {q : ℕ} (hq : q.Prime) :
     · right
       exact dvd_list_prod_mem hq xs (fun x hx => hpr x (List.mem_cons_of_mem _ hx)) h2
 
-private lemma prime_by_lucas (p g : ℕ) (L : List (ℕ × ℕ)) (h1 : 1 < p) (hbound : p < 2 ^ 64)
+private lemma prime_by_lucas (p g : ℕ) (L : List (ℕ × ℕ))
     (hLpr : ∀ x ∈ L, x.1.Prime)
-    (hprod_eq : p - 1 = (L.map fun x => x.1 ^ x.2).prod)
+    
     (hp1 : powMod g (p - 1) p = 1)
-    (hcheck : (L.map Prod.fst).all (fun q => powMod g ((p - 1) / q) p != 1) = true) : p.Prime := by
+    (hcheck : (L.map Prod.fst).all (fun q => powMod g ((p - 1) / q) p != 1) = true := by decide) (h1 : 1 < p := by decide) (hbound : p < 2 ^ 64 := by decide) (hprod_eq : p - 1 = (L.map fun x => x.1 ^ x.2).prod := by decide) : p.Prime := by
   apply lucas_primality p (g : ZMod p)
   · rw [← powMod_eq_zmod g (p - 1) p (by omega), hp1]; simp
   · intro q hq hqd hpow
@@ -109,9 +109,7 @@ private lemma prime_by_lucas (p g : ℕ) (L : List (ℕ × ℕ)) (h1 : 1 < p) (h
     exact hne hmod
 
 -- Small and Pratt-certified primes needed for the < 61 elimination
-private lemma p_5 : Nat.Prime 5 := by norm_num
 private lemma p_11 : Nat.Prime 11 := by norm_num
-private lemma p_23 : Nat.Prime 23 := by norm_num
 private lemma p_43 : Nat.Prime 43 := by norm_num
 private lemma p_59 : Nat.Prime 59 := by norm_num
 private lemma p_71 : Nat.Prime 71 := by norm_num
@@ -126,81 +124,81 @@ private lemma p_9293 : Nat.Prime 9293 := by norm_num
 private lemma p_37171 : Nat.Prime 37171 := by norm_num
 
 private lemma p_43691 : Nat.Prime 43691 :=
-  prime_by_lucas 43691 6 [(2, 1), (5, 1), (17, 1), (257, 1)] (by decide) (by decide)
+  prime_by_lucas 43691 6 [(2, 1), (5, 1), (17, 1), (257, 1)]
     (by intro x hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
         rcases hx with rfl | rfl | rfl | rfl <;> norm_num)
-    (by decide) (by decide) (by decide)
+    (by decide)
 
 private lemma p_116131 : Nat.Prime 116131 :=
-  prime_by_lucas 116131 2 [(2, 1), (3, 1), (5, 1), (7, 2), (79, 1)] (by decide) (by decide)
+  prime_by_lucas 116131 2 [(2, 1), (3, 1), (5, 1), (7, 2), (79, 1)]
     (by intro x hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
         rcases hx with rfl | rfl | rfl | rfl | rfl <;> norm_num)
-    (by decide) (by decide) (by decide)
+    (by decide)
 
 private lemma p_174763 : Nat.Prime 174763 :=
-  prime_by_lucas 174763 17 [(2, 1), (3, 2), (7, 1), (19, 1), (73, 1)] (by decide) (by decide)
+  prime_by_lucas 174763 17 [(2, 1), (3, 2), (7, 1), (19, 1), (73, 1)]
     (by intro x hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
         rcases hx with rfl | rfl | rfl | rfl | rfl <;> norm_num)
-    (by decide) (by decide) (by decide)
+    (by decide)
 
 private lemma p_2796203 : Nat.Prime 2796203 :=
-  prime_by_lucas 2796203 5 [(2, 1), (23, 1), (89, 1), (683, 1)] (by decide) (by decide)
+  prime_by_lucas 2796203 5 [(2, 1), (23, 1), (89, 1), (683, 1)]
     (by intro x hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
         rcases hx with rfl | rfl | rfl | rfl <;> norm_num)
-    (by decide) (by decide) (by decide)
+    (by decide)
 
 private lemma p_2991673 : Nat.Prime 2991673 :=
-  prime_by_lucas 2991673 7 [(2, 3), (3, 2), (37, 1), (1123, 1)] (by decide) (by decide)
+  prime_by_lucas 2991673 7 [(2, 3), (3, 2), (37, 1), (1123, 1)]
     (by intro x hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
         rcases hx with rfl | rfl | rfl | rfl <;> norm_num)
-    (by decide) (by decide) (by decide)
+    (by decide)
 
 private lemma p_3033169 : Nat.Prime 3033169 :=
-  prime_by_lucas 3033169 7 [(2, 4), (3, 1), (29, 1), (2179, 1)] (by decide) (by decide)
+  prime_by_lucas 3033169 7 [(2, 4), (3, 1), (29, 1), (2179, 1)]
     (by intro x hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
         rcases hx with rfl | rfl | rfl | rfl <;> norm_num)
-    (by decide) (by decide) (by decide)
+    (by decide)
 
 private lemma p_25781083 : Nat.Prime 25781083 :=
-  prime_by_lucas 25781083 5 [(2, 1), (3, 1), (37, 1), (116131, 1)] (by decide) (by decide)
+  prime_by_lucas 25781083 5 [(2, 1), (3, 1), (37, 1), (116131, 1)]
     (by intro x hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
         rcases hx with rfl | rfl | rfl | rfl
         · norm_num
         · norm_num
         · norm_num
         · exact p_116131)
-    (by decide) (by decide) (by decide)
+    (by decide)
 
 private lemma p_67254877 : Nat.Prime 67254877 :=
-  prime_by_lucas 67254877 2 [(2, 2), (3, 2), (13, 1), (131, 1), (1097, 1)] (by decide) (by decide)
+  prime_by_lucas 67254877 2 [(2, 2), (3, 2), (13, 1), (131, 1), (1097, 1)]
     (by intro x hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
         rcases hx with rfl | rfl | rfl | rfl | rfl <;> norm_num)
-    (by decide) (by decide) (by decide)
+    (by decide)
 
 private lemma p_715827883 : Nat.Prime 715827883 :=
-  prime_by_lucas 715827883 5 [(2, 1), (3, 1), (7, 1), (11, 1), (31, 1), (151, 1), (331, 1)] (by decide) (by decide)
+  prime_by_lucas 715827883 5 [(2, 1), (3, 1), (7, 1), (11, 1), (31, 1), (151, 1), (331, 1)]
     (by intro x hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
         rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num)
-    (by decide) (by decide) (by decide)
+    (by decide)
 
 private lemma p_8831418697 : Nat.Prime 8831418697 :=
-  prime_by_lucas 8831418697 15 [(2, 3), (3, 2), (41, 1), (2991673, 1)] (by decide) (by decide)
+  prime_by_lucas 8831418697 15 [(2, 3), (3, 2), (41, 1), (2991673, 1)]
     (by intro x hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
         rcases hx with rfl | rfl | rfl | rfl
         · norm_num
         · norm_num
         · norm_num
         · exact p_2991673)
-    (by decide) (by decide) (by decide)
+    (by decide)
 
 private lemma p_2932031007403 : Nat.Prime 2932031007403 :=
-  prime_by_lucas 2932031007403 3 [(2, 1), (3, 1), (7, 2), (43, 1), (127, 1), (337, 1), (5419, 1)] (by decide) (by decide)
+  prime_by_lucas 2932031007403 3 [(2, 1), (3, 1), (7, 2), (43, 1), (127, 1), (337, 1), (5419, 1)]
     (by intro x hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
         rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num)
-    (by decide) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel)
 
 private lemma p_28059810762433 : Nat.Prime 28059810762433 :=
-  prime_by_lucas 28059810762433 5 [(2, 6), (3, 1), (41, 1), (53, 1), (67254877, 1)] (by decide) (by decide)
+  prime_by_lucas 28059810762433 5 [(2, 6), (3, 1), (41, 1), (53, 1), (67254877, 1)]
     (by intro x hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
         rcases hx with rfl | rfl | rfl | rfl | rfl
         · norm_num
@@ -208,7 +206,7 @@ private lemma p_28059810762433 : Nat.Prime 28059810762433 :=
         · norm_num
         · norm_num
         · exact p_67254877)
-    (by decide) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel)
 
 private lemma dvd_two_pow_of_odd_dvd {d a : ℕ} (ha : Odd a) (hd : d ∣ a) :
     2 ^ d + 1 ∣ 2 ^ a + 1 := by
@@ -361,21 +359,21 @@ theorem main_proof :
         ((by decide : 2796203 ∣ 2 ^ 23 + 1).trans h2p_dvd)).symm⟩))
     · -- p = 29: r = 59, q = 3033169 simple, 303317 ∣ 3033169 + 1 => 59 ∣ 303317!
       have hr59 : r = 59 := (dvd_pow_eq_r 59 p_59 (by decide)
-        ((dvd_two_pow_add_one_of_powMod (by decide) (by decide) (by decide)).trans h2p_dvd)).symm
+        ((dvd_two_pow_add_one_of_powMod).trans h2p_dvd)).symm
       have hdvd := chase_simple 3033169 303317 p_3033169 (by decide)
-        ((dvd_two_pow_add_one_of_powMod (by decide) (by decide) (by decide)).trans h2p_dvd)
+        ((dvd_two_pow_add_one_of_powMod).trans h2p_dvd)
         (by decide) (by decide) (by decide) (by decide)
       rw [hr59] at hdvd; exact absurd hdvd (by decide)
     · -- p = 41: r = 83, q = 8831418697 simple, 23 ∣ q + 1 => 83 ∣ 23!
       have hr83 : r = 83 := (dvd_pow_eq_r 83 p_83 (by decide)
-        ((dvd_two_pow_add_one_of_powMod (by decide) (by decide) (by decide)).trans h2p_dvd)).symm
+        ((dvd_two_pow_add_one_of_powMod).trans h2p_dvd)).symm
       have hdvd := chase_simple 8831418697 23 p_8831418697 (by decide)
-        ((dvd_two_pow_add_one_of_powMod (by decide) (by decide) (by decide)).trans h2p_dvd)
+        ((dvd_two_pow_add_one_of_powMod).trans h2p_dvd)
         (by decide) (by decide) (by decide) (by decide)
       rw [hr83] at hdvd; exact absurd hdvd (by decide)
     · -- p = 47: q = 283 simple, 71 ∣ 283 + 1 => r ∣ 71 => r = 71, contradicting ord(-2 mod 71) = 47!
       have hdvd := chase_simple 283 71 p_283 (by decide)
-        ((dvd_two_pow_add_one_of_powMod (by decide) (by decide) (by decide)).trans h2p_dvd)
+        ((dvd_two_pow_add_one_of_powMod).trans h2p_dvd)
         (by decide) (by decide) (by decide) (by decide)
       have hr71 : r = 71 := (Nat.prime_dvd_prime_iff_eq hrp p_71).mp hdvd
       rw [hr71] at hr_ord
@@ -384,14 +382,14 @@ theorem main_proof :
       exact absurd hbad (by decide)
     · -- p = 53: r = 107, q = 28059810762433 simple, 11 ∣ q + 1 => 107 ∣ 11!
       have hr107 : r = 107 := (dvd_pow_eq_r 107 p_107 (by decide)
-        ((dvd_two_pow_add_one_of_powMod (by decide) (by decide) (by decide)).trans h2p_dvd)).symm
+        ((dvd_two_pow_add_one_of_powMod).trans h2p_dvd)).symm
       have hdvd := chase_simple 28059810762433 11 p_28059810762433 (by decide)
-        ((dvd_two_pow_add_one_of_powMod (by decide) (by decide) (by decide +kernel)).trans h2p_dvd)
+        ((dvd_two_pow_add_one_of_powMod (by decide +kernel)).trans h2p_dvd)
         (by decide) (by decide) (by decide) (by decide)
       rw [hr107] at hdvd; exact absurd hdvd (by decide)
     · -- p = 59: q = 37171 simple, 9293 ∣ 37171 + 1 => r = 9293, contradicting ord(-2 mod 9293) = 59!
       have hdvd := chase_simple 37171 9293 p_37171 (by decide)
-        ((dvd_two_pow_add_one_of_powMod (by decide) (by decide) (by decide)).trans h2p_dvd)
+        ((dvd_two_pow_add_one_of_powMod).trans h2p_dvd)
         (by decide) (by decide) (by decide) (by decide)
       have hr9293 : r = 9293 := (Nat.prime_dvd_prime_iff_eq hrp p_9293).mp hdvd
       rw [hr9293] at hr_ord
@@ -433,7 +431,7 @@ theorem main_proof :
         all_goals omega
       rw [hp5] at hpd_dvd
       have h281 := dvd_pow_eq_r 281 p_281 (by decide)
-        ((dvd_two_pow_add_one_of_powMod (by decide) (by decide) (by decide)).trans
+        ((dvd_two_pow_add_one_of_powMod).trans
           (dvd_two_pow_of_odd_dvd ha_odd hpd_dvd))
       omega
     · -- d = 13: 2731 ∣ 2^13 + 1 => r ∣ 683 => r = 683 => p = 11 => 143 ∣ a => 2003 ∣ 2^143 + 1 => r = 2003!
@@ -447,13 +445,13 @@ theorem main_proof :
         all_goals omega
       rw [hp11] at hpd_dvd
       have h2003 := dvd_pow_eq_r 2003 p_2003 (by decide)
-        ((dvd_two_pow_add_one_of_powMod (by decide) (by decide) (by decide)).trans
+        ((dvd_two_pow_add_one_of_powMod).trans
           (dvd_two_pow_of_odd_dvd ha_odd hpd_dvd))
       omega
     · -- d = 19: 174763 ∣ 2^19 + 1 => r = 43691 => p = 17 => 323 ∣ a => 17795830908608814443 ∣ 2^323 + 1!
       have hr43691 : r = 43691 := (Nat.prime_dvd_prime_iff_eq hrp p_43691).mp
         (chase_simple 174763 43691 p_174763 (by decide)
-          ((dvd_two_pow_add_one_of_powMod (by decide) (by decide) (by decide)).trans h2d_dvd)
+          ((dvd_two_pow_add_one_of_powMod).trans h2d_dvd)
           (by decide) (by decide) (by decide) (by decide))
       have hp17 : p = 17 := by
         rcases hpr_four with ⟨_, hr'⟩ | ⟨_, hr'⟩ | ⟨hp17, _⟩ | ⟨_, hr'⟩
@@ -463,22 +461,22 @@ theorem main_proof :
         · omega
       rw [hp17] at hpd_dvd
       have hM := mod3_dvd_pow_r_dvd 17795830908608814443 (by decide) (by decide)
-        ((dvd_two_pow_add_one_of_powMod (by decide) (by decide) (by decide +kernel)).trans
+        ((dvd_two_pow_add_one_of_powMod (by decide +kernel)).trans
           (dvd_two_pow_of_odd_dvd ha_odd hpd_dvd))
       rw [hr43691] at hM; exact absurd hM (by decide)
     · -- d = 31: 715827883 ∣ 2^31 + 1 => r ∣ 59, contradicting r ∈ {11, 683, 43691, 2796203}!
       have hdvd := chase_simple 715827883 59 p_715827883 (by decide)
-        ((dvd_two_pow_add_one_of_powMod (by decide) (by decide) (by decide)).trans h2d_dvd)
+        ((dvd_two_pow_add_one_of_powMod).trans h2d_dvd)
         (by decide) (by decide) (by decide) (by decide)
       rcases hpr_four with ⟨_, rfl⟩ | ⟨_, rfl⟩ | ⟨_, rfl⟩ | ⟨_, rfl⟩ <;> exact absurd hdvd (by decide)
     · -- d = 37: 25781083 ∣ 2^37 + 1 => r ∣ 920753, contradicting r ∈ {11, 683, 43691, 2796203}!
       have hdvd := chase_simple 25781083 920753 p_25781083 (by decide)
-        ((dvd_two_pow_add_one_of_powMod (by decide) (by decide) (by decide)).trans h2d_dvd)
+        ((dvd_two_pow_add_one_of_powMod).trans h2d_dvd)
         (by decide) (by decide) (by decide) (by decide)
       rcases hpr_four with ⟨_, rfl⟩ | ⟨_, rfl⟩ | ⟨_, rfl⟩ | ⟨_, rfl⟩ <;> exact absurd hdvd (by decide)
     · -- d = 43: 2932031007403 ∣ 2^43 + 1 => r ∣ 83, contradicting r ∈ {11, 683, 43691, 2796203}!
       have hdvd := chase_simple 2932031007403 83 p_2932031007403 (by decide)
-        ((dvd_two_pow_add_one_of_powMod (by decide) (by decide) (by decide +kernel)).trans h2d_dvd)
+        ((dvd_two_pow_add_one_of_powMod (by decide +kernel)).trans h2d_dvd)
         (by decide) (by decide) (by decide) (by decide)
       rcases hpr_four with ⟨_, rfl⟩ | ⟨_, rfl⟩ | ⟨_, rfl⟩ | ⟨_, rfl⟩ <;> exact absurd hdvd (by decide)
   rw [hu1, mul_one] at hu_eq

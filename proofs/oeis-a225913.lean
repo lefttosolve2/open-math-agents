@@ -1,24 +1,21 @@
 import OMAStatements.S_oeis_a225913
 import Mathlib.Tactic
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 100000 in
+section
 
 open OMA.S_oeis_a225913
 
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem noearly : ∀ k : Fin 129, 1 ≤ k.val →
     (step 1033)^[k.val] 1 ≠ 1 := by
   decide
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem nocandidate : ∀ n : Fin 517, n.val ≠ 169 →
     1 < n.val → ¬ n.val.Prime → Nat.Coprime n.val 6 →
     (step (2 * n.val - 1))^[oddPart (n.val - 1)] 1 ≠ 1 := by
   decide
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a225913.main := by
   constructor
   · refine ⟨by decide, by decide, by decide, ?_⟩
