@@ -20,8 +20,7 @@ theorem exists_sign_automorphism (n : ℕ) [NeZero (4 * n)] (K : Type*)
     simp
   have hcop : (2 * n + 1).Coprime (4 * n) := by
     rw [show 4 * n = 2 * (2 * n) by omega, Nat.coprime_mul_iff_right]
-    exact ⟨(show Odd (2 * n + 1) from ⟨n, rfl⟩).coprime_two_right,
-      by rw [Nat.coprime_self_add_left]; simp⟩
+    simp
   have hneg : IsPrimitiveRoot (-z) (4 * n) := hpower ▸ hz.pow_of_coprime _ hcop
   have hirr := Polynomial.cyclotomic.irreducible_rat (NeZero.pos (4 * n))
   let s := IsCyclotomicExtension.fromZetaAut hz hirr
@@ -59,23 +58,12 @@ theorem eq_pair_of_concurrence {K : Type*} [Field K] [CharZero K]
   have hk : k * (a*b-c*d) = a*b-e*f := by
     dsimp [k]
     field_simp
-  have hx : e = a + k*(c-a) := by
-    apply (mul_right_cancel₀ den)
-    linear_combination (c-a) * (-hk) - h / 2 + h' / 2
-  have hy : f = b + k*(d-b) := by
-    apply (mul_right_cancel₀ den)
-    linear_combination (d-b) * (-hk) - h / 2 - h' / 2
-  have product : k * (k-1) * (c-a) * (d-b) = 0 := by
-    rw [hx, hy] at hk
-    linear_combination hk
+  have hx : e = a + k*(c-a) := by grind
+  have hy : f = b + k*(d-b) := by grind
+  have product : k * (k-1) * (c-a) * (d-b) = 0 := by grind
   rcases mul_eq_zero.mp product with hleft | hdb
-  · rcases mul_eq_zero.mp hleft with hleft | hca
-    · rcases mul_eq_zero.mp hleft with hzero | hone
-      · exact Or.inl ⟨by simpa [hzero] using hx, by simpa [hzero] using hy⟩
-      · have hkone : k = 1 := sub_eq_zero.mp hone
-        exact Or.inr ⟨by simpa [hkone] using hx, by simpa [hkone] using hy⟩
-    · exact False.elim (hac (sub_eq_zero.mp hca).symm)
-  · exact False.elim (hbd (sub_eq_zero.mp hdb).symm)
+  · grind
+  · grind
 
 theorem no_concurrence {K : Type*} [Field K] [CharZero K]
     {a b c d e f : K}
@@ -134,7 +122,7 @@ theorem multiplicity_two (n : ℕ) (hn : 2 ≤ n) (k u v : ℕ) : mult (2*n) k u
   let : NeZero ((2*(2*n) : ℕ) : ℚ) := ⟨Nat.cast_ne_zero.mpr (by omega)⟩
   let : IsCyclotomicExtension {2*(2*n)} ℚ (K (2*n)) :=
     CyclotomicField.isCyclotomicExtension _ _
-  let : IsCyclotomicExtension {4*n} ℚ (K (2*n)) := by rw [horder]; infer_instance
+  let : IsCyclotomicExtension {4*n} ℚ (K (2*n)) := by grind
   have hz : IsPrimitiveRoot (root (2*n)) (4*n) := by
     rw [horder]
     simp only [root, dif_neg (show 2*n ≠ 0 by omega)]

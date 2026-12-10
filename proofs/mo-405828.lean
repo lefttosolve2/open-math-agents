@@ -25,8 +25,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_405828.main := by
     have h := congrArg (fun x : φ.range => ((x : ℚˣ) : ℚ)) hab
     simp only [hf] at h
     have := Nat.pow_right_injective (le_refl 2) (by exact_mod_cast h : 2 ^ (a * (2 * n)) = 2 ^ (b * (2 * n)))
-    exact Nat.eq_of_mul_eq_mul_right (by omega) this
+    aesop
   have : Infinite φ.range := Infinite.of_injective f hinj
   have : Countable (Lˣ ⧸ normOne L) := Function.Injective.countable e.injective
   have : Infinite (Lˣ ⧸ normOne L) := Infinite.of_injective e.symm e.symm.injective
-  exact Cardinal.mk_eq_aleph0 _
+  simp

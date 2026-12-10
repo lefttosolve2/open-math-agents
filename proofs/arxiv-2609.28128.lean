@@ -114,18 +114,15 @@ private theorem impossible : ¬ FWC wide narrow := by
     have hAZ : A ⊆ Z := hA.trans Finset.inter_subset_right
     have hle : (∑ i ∈ A, size i) ≤ (∑ i ∈ Z, size i) :=
       Finset.sum_le_sum_of_subset_of_nonneg hAZ (fun i _ _ => (nonneg i).1.le)
-    exact (not_lt_of_ge (hle.trans sizeZ)) (pairNotFit A hAX hcard)
-  have available : 2 ≤ (X \ Z).card := by
-    have hh := Finset.card_sdiff_add_card_inter X Z
-    omega
+    grind
+  have available : 2 ≤ (X \ Z).card := by grind
   obtain ⟨Y, hY, hYcard⟩ := Finset.exists_subset_card_eq available
   have hYX : Y ⊆ X := hY.trans Finset.sdiff_subset
   have hYZ : Disjoint Y Z := by
     apply Finset.disjoint_left.mpr
     intro i hi hz
-    exact (Finset.mem_sdiff.mp (hY hi)).2 hz
-  have removedCard : (X \ Y).card = 2 := by
-    rw [Finset.card_sdiff_of_subset hYX, hX, hYcard]
+    grind
+  have removedCard : (X \ Y).card = 2 := by grind
   have removedSize := pairNotFit (X \ Y) Finset.sdiff_subset removedCard
   have splitSize := Finset.sum_sdiff (f := size) hYX
   have newFit : (∑ i ∈ Y ∪ Z, size i) ≤ d := by
@@ -138,9 +135,9 @@ private theorem impossible : ¬ FWC wide narrow := by
   have hlarge := large.1 (Y ∪ Z) newFit
   have ceiling (k : ℕ) : wide.bound k ≤ 16 := by
     change 4 * ((min k 4 : ℕ) : ℚ) ≤ 16
-    have h' : ((min k 4 : ℕ) : ℚ) ≤ 4 := by exact_mod_cast min_le_right k 4
+    have h' : ((min k 4 : ℕ) : ℚ) ≤ 4 := by simp
     linarith
-  linarith [hlarge.trans (ceiling (Y ∪ Z).card)]
+  grind
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_arxiv_2609_28128.main) := by
   intro h

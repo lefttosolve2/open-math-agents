@@ -58,7 +58,7 @@ private theorem forcingSeries : (1-X)^2 * E = 1 - 2*X + 2*X^2 := by
   have hs : (1-X)*E = 1 + C (-1)*X + C (1)*(X^2*ones) := by
     ext n
     rcases n with _ | (_ | n)
-    · norm_num [E, ones, sub_mul, coeff_zero_eq_constantCoeff_apply]
+    · aesop
     · simp only [sub_mul, one_mul, map_sub, map_add, coeff_C_mul, coeff_X, coeff_succ_X_mul,
         coeff_X_pow_mul', E, coeff_mk, coeff_one]
       norm_num
@@ -68,18 +68,17 @@ private theorem forcingSeries : (1-X)^2 * E = 1 - 2*X + 2*X^2 := by
       simp only [if_neg h1, Nat.succ_ne_zero, if_pos (by omega : 2 ≤ n+2), Nat.cast_succ, mul_zero, add_zero]
       simp <;> ring
   rw [show C (-1) = (-1 : ℤ⟦X⟧) by simp, show C (1) = (1 : ℤ⟦X⟧) by simp] at hs
-  linear_combination (1-X)*hs + (1 : ℤ⟦X⟧)*X^2*hone
+  grind
 
 private theorem series_eq : A = (-1 : ℤ⟦X⟧)*X + X*A^2 + E := by
   ext n
   rcases n with _ | (_ | n)
-  · have ha : a 0 = 1 := by decide
-    norm_num [A, E, ha, coeff_zero_eq_constantCoeff_apply]
+  · aesop
   · have ha : a 1 = 0 := by decide
     have h0 : a 0 = 1 := by decide
     rw [show (-1 : ℤ⟦X⟧) = C (-1) by simp]
     simp only [map_add, coeff_C_mul, coeff_X, coeff_succ_X_mul, A, E, coeff_mk, ha]
-    norm_num [coeff_zero_eq_constantCoeff_apply, h0]
+    simp_all
   · have hno : n + 2 ≠ 1 := by omega
     simp only [map_add, A, E, coeff_mk]
     rw [show (-1 : ℤ⟦X⟧) = C (-1) by simp, coeff_C_mul, coeff_X, if_neg hno, mul_zero, zero_add,
@@ -98,10 +97,7 @@ private theorem differential :
   have hAE : P^2*A = (1 - 2*X + 2*X^2)+(-1 : ℤ⟦X⟧)*X*P^2+X*P^2*A^2 := by
     dsimp [P]
     linear_combination (1-X)^2*series_eq + forcingSeries
-  have hD : P^2*B^2 = D := by
-    calc
-      P^2*B^2 = P^2 - 4*X*(P^2*A) + 4*X^2*P^2*A^2 := by dsimp [B]; ring
-      _ = D := by rw [hAE]; dsimp [P,D]; ring
+  have hD : P^2*B^2 = D := by grind
   have hb : d⁄dX ℤ B = -2*F := by
     dsimp [B,F]
     rw [show 2*X*A = 2*(X*A) by ring, map_sub, derivative_one, Derivation.leibniz]

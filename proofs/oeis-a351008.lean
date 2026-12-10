@@ -47,22 +47,21 @@ theorem card_Aset_succ (j m : ℕ) :
       refine ⟨?_, ?_⟩
       · rw [Fin.sum_univ_castSucc, h0, add_zero] at hs
         simpa [Fin.init] using hs
-      · intro a b hab
-        exact ha (Fin.castSucc_le_castSucc_iff.mpr hab)
+      · tauto
     · intro v hv
       simp only [mem_coe, mem_Aset] at hv
       obtain ⟨hs, ha⟩ := hv
       simp only [coe_filter, Set.mem_ofPred_eq, mem_Aset, Fin.snoc_last, and_true]
       refine ⟨?_, ?_⟩
-      · rw [Fin.sum_univ_castSucc]; simpa using hs
+      · simp_all
       · rw [Fin.antitone_iff_succ_le]
         intro i
         by_cases hi : (i : ℕ) + 1 < j
         · have e : i.succ = Fin.castSucc ⟨i + 1, hi⟩ := Fin.ext (by simp)
           rw [e, Fin.snoc_castSucc, Fin.snoc_castSucc]
-          exact ha (show i ≤ ⟨i + 1, hi⟩ by rw [Fin.le_def]; exact Nat.le_succ _)
+          tauto
         · have e : i.succ = Fin.last j := Fin.ext (by simp; omega)
-          rw [e, Fin.snoc_last]; exact Nat.zero_le _
+          simp_all
     · intro w hw
       simp only [coe_filter, Set.mem_ofPred_eq] at hw
       have h0 := hw.2
@@ -81,7 +80,7 @@ theorem card_Aset_succ (j m : ℕ) :
         refine ⟨?_, fun a b hab => Nat.sub_le_sub_right (ha hab) 1⟩
         have : ∑ i, (w i - 1) + ∑ _i : Fin (j + 1), 1 = ∑ i, w i := by
           rw [← sum_add_distrib]
-          exact sum_congr rfl fun i _ => Nat.sub_add_cancel (hpos i)
+          grind
         simp only [sum_const, card_univ, Fintype.card_fin, smul_eq_mul, mul_one] at this
         omega
       · intro v hv
@@ -114,10 +113,8 @@ theorem card_Aset_succ (j m : ℕ) :
 
 theorem card_Aset_zero (m : ℕ) : (Aset 0 m).card = if m = 0 then 1 else 0 := by
   rcases m with _ | m
-  · simp [Aset, Finset.Nat.antidiagonalTuple_zero_zero]
-    rw [Finset.filter_singleton, if_pos (show Antitone (![] : Fin 0 → ℕ) from fun a => a.elim0)]
-    rfl
-  · simp [Aset, Finset.Nat.antidiagonalTuple_zero_succ]
+  · rfl
+  · rfl
 
 /-- The partial products. -/
 noncomputable def P (j : ℕ) : PowerSeries ℚ := ∏ i ∈ range j, (1 - X ^ (i + 1))⁻¹
@@ -138,7 +135,7 @@ theorem coeff_P (j m : ℕ) : coeff m (P j) = ((Aset j m).card : ℚ) := by
     | _ m ihm =>
       rw [P_succ, map_add, coeff_X_pow_mul', card_Aset_succ, ih]
       split_ifs with h
-      · rw [ihm (m - (j + 1)) (by omega)]; push_cast; ring
+      · grind
       · simp
 
 theorem mem_strictSet {n k : ℕ} {y : Fin (2 * k) → ℕ} : y ∈ strictSet n k ↔
@@ -154,7 +151,7 @@ theorem sum_shift (k : ℕ) : ∑ j : Fin (2 * k), (k + 1 - ((j : ℕ) + 1) / 2)
     rw [show 2 * (k + 1) = 2 * k + 1 + 1 by ring, sum_range_succ, sum_range_succ]
     have : ∑ x ∈ range (2 * k), (k + 1 + 1 - (x + 1) / 2) =
         ∑ x ∈ range (2 * k), ((k + 1 - (x + 1) / 2) + 1) :=
-      sum_congr rfl fun x hx => by have := mem_range.mp hx; omega
+      sum_congr rfl fun x hx => by grind
     rw [this, sum_add_distrib, ih]
     simp only [sum_const, card_range, smul_eq_mul, mul_one]
     have h1 : (2 * k + 1) / 2 = k := by omega
@@ -181,10 +178,7 @@ theorem lower_bound {n k : ℕ} {y : Fin (2 * k) → ℕ} (hy : y ∈ strictSet 
     have h1 := ih (j + 1) (by omega) (by omega)
     have h2 : y ⟨j + 1, by omega⟩ ≤ y ⟨j, hj⟩ := ha (Fin.mk_le_mk.mpr (Nat.le_succ j))
     rcases Nat.even_or_odd j with he' | ho
-    · have h3 := hne ⟨j, hj⟩ (by simp; omega) he'
-      simp only at h3
-      obtain ⟨t, rfl⟩ := he'
-      omega
+    · grind
     · obtain ⟨t, rfl⟩ := ho
       omega
 
@@ -212,10 +206,7 @@ theorem card_strict (n k : ℕ) (h : k * (k + 2) ≤ n) :
       have h3 : y ⟨i + 1, hi⟩ ≤ y ⟨i, by omega⟩ := ha (Fin.mk_le_mk.mpr (Nat.le_succ i))
       simp only at h1 h2 ⊢
       rcases Nat.even_or_odd i with he' | ho
-      · have h4 := hne ⟨i, by omega⟩ hi he'
-        simp only at h4
-        obtain ⟨t, rfl⟩ := he'
-        omega
+      · grind
       · obtain ⟨t, rfl⟩ := ho
         omega
   · intro w hw
@@ -243,7 +234,7 @@ theorem card_strict (n k : ℕ) (h : k * (k + 2) ≤ n) :
     have hlb := lower_bound hy
     funext j
     simp only
-    exact Nat.sub_add_cancel (hlb j)
+    grind
   · intro w _
     funext j
     simp

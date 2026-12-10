@@ -12,7 +12,7 @@ private theorem localId {K : Type*} [Field K] (q t : K) (ht : t ≠ 0) (i : ℕ)
 private theorem algebraStep {K : Type*} [Field K] (C W A B D F J L : K) (a b r : ℕ) (h : C*A=W*D) (k : W*B=C*F) : C^(r+a)*(W^(r+b)*(J*A^a*(B^b*L))) = C^(r+b)*(W^(r+a)*(J*D^a*(F^b*L))) := by
   simp only [pow_add]
   calc
-    _ = (C*A)^a*(W*B)^b*(C^r*W^r*J*L) := by rw [mul_pow,mul_pow]; ring
+    _ = (C*A)^a*(W*B)^b*(C^r*W^r*J*L) := by ring
     _ = _ := by rw [h,k,mul_pow,mul_pow]; ring
 private theorem prodId {K : Type*} [Field K] {n : ℕ} (q t : K) (ht : t ≠ 0) (htp : ∀ s : ℕ, 0<s → t^s ≠ 1) (x y : Basis n) (r : Counts n) (hr : ∀ i, r i ≤ x.val i ∧ r i ≤ y.val i) :
   diag (fun i => w q t (i.val+1)) y.val * term q t x.val y.val r = diag (fun i => w q t (i.val+1)) x.val * term t⁻¹ q⁻¹ x.val y.val r := by
@@ -32,8 +32,8 @@ private theorem prodId {K : Type*} [Field K] {n : ℕ} (q t : K) (ht : t ≠ 0) 
   obtain ⟨hA,hB⟩ := localId q t ht i.val (htp _ (by omega))
   let a := (x.val i).val-(r i).val
   let b := (y.val i).val-(r i).val
-  have hx : (x.val i).val = (r i).val+a := by dsimp [a]; have := (hr i).1; omega
-  have hy : (y.val i).val = (r i).val+b := by dsimp [b]; have := (hr i).2; omega
+  have hx : (x.val i).val = (r i).val+a := by grind
+  have hy : (y.val i).val = (r i).val+b := by grind
   simp only [div_eq_mul_inv]
   have H := algebraStep (c^(i.val+1)) (w q t (i.val+1)) _ _ _ _ (((x.val i).val.choose (r i).val : ℕ):K) ((((i.val+1:ℕ):K)^b)⁻¹ * (b.factorial:K)⁻¹) a b (r i).val hB hA
   rw [← hx, ← hy] at H
@@ -69,5 +69,5 @@ theorem OMA.solution : type_of% @OMA.S_mo_385215.main := by
   intro r hr
   split_ifs with h
   · rw [← mul_assoc, prodId q t ht htp x y r h]
-    linear_combination (norm := ring_nf) term t⁻¹ q⁻¹ x.val y.val r * f x * (invd x)
+    grind
   · simp

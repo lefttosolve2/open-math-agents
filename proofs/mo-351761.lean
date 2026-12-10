@@ -35,24 +35,14 @@ theorem OMA.solution : type_of% @OMA.S_mo_351761.main := by
       · refine ⟨![a,v,h], ![A,w,H], ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
           simp [sphere,dot] <;> nlinarith
       · rintro d ⟨p,q,hp,hq,hpa,hpb,hqA,hqB,rfl⟩
-        have pv : p 1=v := by
-          apply mul_left_cancel₀ hs.ne'
-          rw [hpa] at hpb
-          linarith only [hpb,hv]
-        have qw : q 1=w := by
-          apply mul_left_cancel₀ hs.ne'
-          rw [hqA] at hqB
-          linarith only [hqB,hw]
+        have pv : p 1=v := by grind
+        have qw : q 1=w := by grind
         have pa := hp; have qa := hq
         unfold sphere dot at pa qa
         rw [hpa,pv] at pa
         rw [hqA,qw] at qa
-        have ph : p 2=h ∨ p 2= -h := by
-          have eq : (p 2-h)*(p 2+h)=0 := by nlinarith only [pa,hsq]
-          rcases mul_eq_zero.mp eq with e|e <;> [left;right] <;> linarith
-        have qH : q 2=H ∨ q 2= -H := by
-          have eq : (q 2-H)*(q 2+H)=0 := by nlinarith only [qa,Hsq]
-          rcases mul_eq_zero.mp eq with e|e <;> [left;right] <;> linarith
+        have ph : p 2=h ∨ p 2= -h := by grind
+        have qH : q 2=H ∨ q 2= -H := by grind
         apply arccos_le_arccos
         unfold dot
         rw [hpa,hqA,pv,qw]
@@ -100,20 +90,17 @@ theorem OMA.solution : type_of% @OMA.S_mo_351761.main := by
     · change (1/2:ℝ)*arccos (0*(1/2)+0*(sqrt 3/2)+1*0)=π/4; norm_num [arccos_zero]; ring
     · change (1/2:ℝ)*arccos (0*(-1/2)+0*(sqrt 3/2)+1*0)=π/4; norm_num [arccos_zero]; ring
     · change (1/2:ℝ)*arccos (1*(1/2)+0*(sqrt 3/2)+0*0)=π/6
-      simp only [one_mul,zero_mul,add_zero,ac];ring
+      grind
     · change (1/2:ℝ)*arccos (1*(-1/2)+0*(sqrt 3/2)+0*0)=π/3
-      simp only [one_mul,zero_mul,add_zero,an];ring
+      grind
     let r := sqrt 2/2
     let v := r*(sqrt 3-1)
     have r2 : r^2=1/2 := by dsimp [r];nlinarith
     have rp : 0<r := by dsimp [r];positivity
-    have vr : (sqrt 3/2-r*r)/r = v := by
-      apply (div_eq_iff (ne_of_gt rp)).2
-      dsimp [v]; nlinarith [congrArg (fun x : ℝ => x*sqrt 3) r2]
-    have wr : ((1/2:ℝ)-r*r)/r=0 := by rw [div_eq_zero_iff]; left;nlinarith
-    have rad : 1-r^2-v^2 = sqrt 3 - 3/2 := by
-      dsimp [v];rw [mul_pow,r2];nlinarith
-    have rc : r^2+v^2≤1 := by nlinarith [sq_nonneg (sqrt 3-3/2),rad]
+    have vr : (sqrt 3/2-r*r)/r = v := by grind
+    have wr : ((1/2:ℝ)-r*r)/r=0 := by grind
+    have rad : 1-r^2-v^2 = sqrt 3 - 3/2 := by grind
+    have rc : r^2+v^2≤1 := by nlinarith
     have c := sphericalMin r r r (sqrt 3/2) r (1/2) (π/6) (by nlinarith) rp (by linarith)
     dsimp only at c
     rw [vr,wr] at c
@@ -127,16 +114,9 @@ theorem OMA.solution : type_of% @OMA.S_mo_351761.main := by
     have hh : height r 0=r := by
       unfold height
       rw [show (1-r^2-(0:ℝ)^2)=r^2 by nlinarith,sqrt_sq (le_of_lt rp)]
-    have poly : sqrt 3 < 7/4 := by nlinarith [sq_nonneg (sqrt 3-7/4)]
-    have bound : r*r+v*0+h*r < sqrt 3/2 := by
-      have prod : (h*r)^2=(sqrt 3 - 3/2)/2 := by rw [mul_pow,hs,rad,r2];ring
-      have gap : 0 < (sqrt 3-1)/2 := by nlinarith [sq_nonneg (sqrt 3-1)]
-      have strict : h*r < (sqrt 3-1)/2 := by
-        by_contra! lower
-        have prodle := mul_self_le_mul_self gap.le lower
-        nlinarith only [prodle,prod,poly,s3]
-      nlinarith only [r2,strict]
-    have minbound : -1 ≤ r*r+v*0+h*r := by nlinarith [mul_nonneg hp rp.le]
+    have poly : sqrt 3 < 7/4 := by nlinarith
+    have bound : r*r+v*0+h*r < sqrt 3/2 := by nlinarith
+    have minbound : -1 ≤ r*r+v*0+h*r := by nlinarith
     have ac6 : arccos (sqrt 3/2)=π/6 := by
       rw [← cos_pi_div_six]; exact arccos_cos (by linarith) (by linarith)
     rw [← ac6]
