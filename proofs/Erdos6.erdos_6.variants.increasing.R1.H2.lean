@@ -10,7 +10,7 @@ open scoped BigOperators
 
 /-! ### Module 1: Discrete Variational Construction -/
 
-private lemma harmonic_pow_two_ge (n : ℕ) :
+private lemma zbC (n : ℕ) :
     1 + (n : ℝ) / 2 ≤ ∑ j ∈ Finset.range (2 ^ n), (1 : ℝ) / ((j + 1 : ℕ) : ℝ) := by
   induction n with
   | zero => simp
@@ -38,7 +38,7 @@ private lemma harmonic_pow_two_ge (n : ℕ) :
     rw [hcast]
     linarith
 
-private lemma sum_inv_sq_bounds (B : ℕ) (hB : 1 ≤ B) :
+private lemma zbI (B : ℕ) (hB : 1 ≤ B) :
     1 ≤ ∑ j ∈ Finset.range B, (1 : ℝ) / ((j + 1 : ℕ) : ℝ) ^ 2 ∧
     ∑ j ∈ Finset.range B, (1 : ℝ) / ((j + 1 : ℕ) : ℝ) ^ 2 ≤ 2 - 1 / (B : ℝ) := by
   induction B with
@@ -69,7 +69,7 @@ private lemma sum_inv_sq_bounds (B : ℕ) (hB : 1 ≤ B) :
           nlinarith
         linarith
 
-private lemma pi_sum_weight_factor {k L : ℕ} (hL : 1 ≤ L) (m : Fin k)
+private lemma zI {k L : ℕ} (hL : 1 ≤ L) (m : Fin k)
     (w : Fin k → Fin L → ℝ) :
     ∑ a ∈ (Finset.univ : Finset (Fin k → Fin L)).filter (fun a => a m = ⟨0, hL⟩),
       ∏ i ∈ Finset.univ.erase m, w i (a i) =
@@ -106,7 +106,7 @@ private lemma pi_sum_weight_factor {k L : ℕ} (hL : 1 ≤ L) (m : Fin k)
       exact (Finset.prod_attach S (fun i => w i (f i))).symm
   exact hprod.symm
 
-private lemma maynard_weights_from_params (M_target : ℝ) (B k L : ℕ)
+private lemma zbW (M_target : ℝ) (B k L : ℕ)
     (hB4 : 4 ≤ B) (hkB : k = 4 * B)
     (hS1_gt : 8 * max M_target 0 + 16 < ∑ j ∈ Finset.range B, (1 : ℝ) / ((j + 1 : ℕ) : ℝ))
     (hL_def : L = Nat.ceil (2 * (k : ℝ) *
@@ -123,7 +123,7 @@ private lemma maynard_weights_from_params (M_target : ℝ) (B k L : ℕ)
   have hB1 : 1 ≤ B := by omega
   set S0 : ℝ := ∑ j ∈ Finset.range B, (1 : ℝ) / ((j + 1 : ℕ) : ℝ) ^ 2 with hS0_def
   set S1 : ℝ := ∑ j ∈ Finset.range B, (1 : ℝ) / ((j + 1 : ℕ) : ℝ) with hS1_def
-  have hS0_bounds := sum_inv_sq_bounds B hB1
+  have hS0_bounds := zbI B hB1
   have hS0_ge : 1 ≤ S0 := hS0_bounds.1
   have hS0_lt : S0 < 2 := by
     have hpos : (0 : ℝ) < 1 / (B : ℝ) := by positivity
@@ -271,7 +271,7 @@ private lemma maynard_weights_from_params (M_target : ℝ) (B k L : ℕ)
       have hW_nonneg : ∀ a, 0 ≤ W a := fun a => Finset.prod_nonneg (fun i _ => sq_nonneg _)
       have hW_sum : ∑ a ∈ Um, W a = S0 ^ (k - 1) := by
         calc ∑ a ∈ Um, W a
-            = ∏ _i ∈ Sm, ∑ b : Fin L, (g b) ^ 2 := pi_sum_weight_factor hL1 m (fun _ b => (g b) ^ 2)
+            = ∏ _i ∈ Sm, ∑ b : Fin L, (g b) ^ 2 := zI hL1 m (fun _ b => (g b) ^ 2)
           _ = S0 ^ (k - 1) := by simp [hg_sum_sq, hSm_card]
       let Y : (Fin k → Fin L) → ℕ := fun a => ∑ i ∈ Sm, ((a i).val + 1)
       have hgood : ∀ a ∈ Um, Y a ≤ L - B →
@@ -360,7 +360,7 @@ private lemma maynard_weights_from_params (M_target : ℝ) (B k L : ℕ)
                   simp [w, hne]
                 rw [h1, h2]; ring
               simp_rw [hrew]
-              rw [pi_sum_weight_factor hL1 m w]
+              rw [zI hL1 m w]
               rw [← Finset.mul_prod_erase Sm _ hi]
               have h1 : ∑ b : Fin L, w i b =
                   ∑ b : Fin L, (((b.val + 1 : ℕ) : ℝ) - mu) ^ 2 * (g b) ^ 2 := by
@@ -400,7 +400,7 @@ private lemma maynard_weights_from_params (M_target : ℝ) (B k L : ℕ)
                   simp [w, hnei, hnej]
                 rw [h1, h2, h3]; ring
               simp_rw [hrew]
-              rw [pi_sum_weight_factor hL1 m w]
+              rw [zI hL1 m w]
               refine Finset.prod_eq_zero hi ?_
               simp only [w, true_or, ↓reduceIte]
               exact hg_centered
@@ -542,7 +542,7 @@ private lemma exists_maynard_weights (M_target : ℝ) :
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn2
   have hS1_gt : 8 * max M_target 0 + 16 < ∑ j ∈ Finset.range B, (1 : ℝ) / ((j + 1 : ℕ) : ℝ) := by
-    have h1 := harmonic_pow_two_ge n
+    have h1 := zbC n
     have h2 : 16 * max M_target 0 + 32 ≤ (n : ℝ) := by
       calc 16 * max M_target 0 + 32
           ≤ (Nat.ceil (16 * max M_target 0 + 32) : ℝ) := Nat.le_ceil _
@@ -552,7 +552,7 @@ private lemma exists_maynard_weights (M_target : ℝ) :
   let L : ℕ := Nat.ceil (2 * (k : ℝ) *
     ((∑ j ∈ Finset.range B, (1 : ℝ) / ((j + 1 : ℕ) : ℝ)) /
      (∑ j ∈ Finset.range B, (1 : ℝ) / ((j + 1 : ℕ) : ℝ) ^ 2))) + B
-  obtain ⟨hk1, hL1, c, hc⟩ := maynard_weights_from_params M_target B k L hB4 rfl hS1_gt rfl
+  obtain ⟨hk1, hL1, c, hc⟩ := zbW M_target B k L hB4 rfl hS1_gt rfl
   exact ⟨k, L, hk1, hL1, c, hc⟩
 
 /-! ### Module 2: Harmonic convolution for the reciprocal totient weights -/
@@ -563,29 +563,29 @@ open ArithmeticFunction
 private noncomputable def reciprocal : ArithmeticFunction ℝ :=
   ⟨fun n => (n : ℝ)⁻¹, by simp⟩
 
-private lemma reciprocal_mul (a b : ℕ) :
+private lemma zbq (a b : ℕ) :
     reciprocal (a * b) = reciprocal a * reciprocal b := by
   change ((↑(a * b) : ℝ))⁻¹ = (a : ℝ)⁻¹ * (b : ℝ)⁻¹
   rw [Nat.cast_mul, mul_inv]
 
-private lemma reciprocal_mult : reciprocal.IsMultiplicative :=
-  ⟨by simp [reciprocal], fun {_ _} _ => reciprocal_mul _ _⟩
+private lemma zbN : reciprocal.IsMultiplicative :=
+  ⟨by simp [reciprocal], fun {_ _} _ => zbq _ _⟩
 
-private lemma reciprocal_pmul_convolution (f g : ArithmeticFunction ℝ) :
+private lemma zbX (f g : ArithmeticFunction ℝ) :
     (f * g).pmul reciprocal = f.pmul reciprocal * g.pmul reciprocal := by
   ext n
   simp only [pmul_apply, mul_apply, Finset.sum_mul]
   refine Finset.sum_congr rfl (fun x hx => ?_)
-  rw [← (Nat.mem_divisorsAntidiagonal.mp hx).1, reciprocal_mul]
+  rw [← (Nat.mem_divisorsAntidiagonal.mp hx).1, zbq]
   ring
 
-private noncomputable def sqfreeTotient (W : ℕ) : ArithmeticFunction ℝ := by
+private noncomputable def zak (W : ℕ) : ArithmeticFunction ℝ := by
   classical
   exact ⟨fun n => if Squarefree n ∧ n.Coprime W then ((n.totient : ℝ))⁻¹ else 0, by simp⟩
 
-private lemma sqfreeTotient_mult (W : ℕ) : (sqfreeTotient W).IsMultiplicative := by
+private lemma zT (W : ℕ) : (zak W).IsMultiplicative := by
   classical
-  refine ⟨by simp [sqfreeTotient], ?_⟩
+  refine ⟨by simp [zak], ?_⟩
   intro a b hab
   change (if Squarefree (a * b) ∧ (a * b).Coprime W
       then (↑(a * b).totient : ℝ)⁻¹ else 0) =
@@ -602,14 +602,14 @@ private lemma sqfreeTotient_mult (W : ℕ) : (sqfreeTotient W).IsMultiplicative 
     · rw [if_neg (fun h => hb (hc.mp h).2), if_pos ha, if_neg hb, mul_zero]
   · rw [if_neg (fun h => ha (hc.mp h).1), if_neg ha, zero_mul]
 
-private noncomputable def totientCorrection (W : ℕ) : ArithmeticFunction ℝ :=
-  ((μ : ArithmeticFunction ℝ).pmul reciprocal) * sqfreeTotient W
+private noncomputable def zam (W : ℕ) : ArithmeticFunction ℝ :=
+  ((μ : ArithmeticFunction ℝ).pmul reciprocal) * zak W
 
-private lemma totientCorrection_mult (W : ℕ) : (totientCorrection W).IsMultiplicative :=
-  (isMultiplicative_moebius.intCast.pmul reciprocal_mult).mul (sqfreeTotient_mult W)
+private lemma zn (W : ℕ) : (zam W).IsMultiplicative :=
+  (isMultiplicative_moebius.intCast.pmul zbN).mul (zT W)
 
-private lemma totientCorrection_convolution (W : ℕ) :
-    totientCorrection W * reciprocal = sqfreeTotient W := by
+private lemma zch (W : ℕ) :
+    zam W * reciprocal = zak W := by
   have hzeta : (ζ : ArithmeticFunction ℝ).pmul reciprocal = reciprocal := zeta_pmul _
   have hone : (1 : ArithmeticFunction ℝ).pmul reciprocal = 1 := by
     ext n
@@ -619,10 +619,10 @@ private lemma totientCorrection_convolution (W : ℕ) :
     calc
       _ = (μ : ArithmeticFunction ℝ).pmul reciprocal * (ζ : ArithmeticFunction ℝ).pmul reciprocal := by
         rw [hzeta]
-      _ = 1 := by rw [← reciprocal_pmul_convolution, coe_moebius_mul_coe_zeta, hone]
-  rw [totientCorrection, mul_right_comm, hinv, one_mul]
+      _ = 1 := by rw [← zbX, coe_moebius_mul_coe_zeta, hone]
+  rw [zam, mul_right_comm, hinv, one_mul]
 
-private lemma convolution_prime_pow_succ (f g : ArithmeticFunction ℝ) {p : ℕ}
+private lemma zco (f g : ArithmeticFunction ℝ) {p : ℕ}
     (hp : p.Prime) (k : ℕ)
     (hf₁ : f 1 = 1) (hf : ∀ j : ℕ, 2 ≤ j → f (p ^ j) = 0) :
     (f * g) (p ^ (k + 1)) = g (p ^ (k + 1)) + f p * g (p ^ k) := by
@@ -634,11 +634,11 @@ private lemma convolution_prime_pow_succ (f g : ArithmeticFunction ℝ) {p : ℕ
   rw [hzero, zero_add, pow_one, pow_succ, Nat.mul_div_cancel _ hp.pos]
   ac_rfl
 
-private lemma totientCorrection_prime_pow_succ (W : ℕ) {p : ℕ} (hp : p.Prime) (k : ℕ) :
-    totientCorrection W (p ^ (k + 1)) =
-      sqfreeTotient W (p ^ (k + 1)) - reciprocal p * sqfreeTotient W (p ^ k) := by
-  unfold totientCorrection
-  rw [convolution_prime_pow_succ _ _ hp k]
+private lemma zg (W : ℕ) {p : ℕ} (hp : p.Prime) (k : ℕ) :
+    zam W (p ^ (k + 1)) =
+      zak W (p ^ (k + 1)) - reciprocal p * zak W (p ^ k) := by
+  unfold zam
+  rw [zco _ _ hp k]
   · rw [pmul_apply, intCoe_apply, moebius_apply_prime hp, Int.cast_neg, Int.cast_one]
     ring
   · rw [pmul_apply]
@@ -647,13 +647,13 @@ private lemma totientCorrection_prime_pow_succ (W : ℕ) {p : ℕ} (hp : p.Prime
     rw [pmul_apply, intCoe_apply, moebius_apply_prime_pow hp (by omega), if_neg (by omega),
       Int.cast_zero, zero_mul]
 
-private lemma sqfreeTotient_one (W : ℕ) : sqfreeTotient W 1 = 1 :=
-  (sqfreeTotient_mult W).1
+private lemma zbJ (W : ℕ) : zak W 1 = 1 :=
+  (zT W).1
 
-private lemma sqfreeTotient_prime (W : ℕ) {p : ℕ} (hp : p.Prime) :
-    sqfreeTotient W p = if p ∣ W then 0 else ((p : ℝ) - 1)⁻¹ := by
+private lemma zP (W : ℕ) {p : ℕ} (hp : p.Prime) :
+    zak W p = if p ∣ W then 0 else ((p : ℝ) - 1)⁻¹ := by
   classical
-  unfold sqfreeTotient
+  unfold zak
   change (if Squarefree p ∧ p.Coprime W then (↑p.totient : ℝ)⁻¹ else 0) = _
   rw [Nat.totient_prime hp, Nat.cast_sub hp.one_le, Nat.cast_one]
   by_cases h : p ∣ W
@@ -661,19 +661,19 @@ private lemma sqfreeTotient_prime (W : ℕ) {p : ℕ} (hp : p.Prime) :
       (hp.coprime_iff_not_dvd.mp hc.2) h)]
   · rw [if_neg h, if_pos ⟨hp.squarefree, hp.coprime_iff_not_dvd.mpr h⟩]
 
-private lemma sqfreeTotient_prime_pow (W : ℕ) {p k : ℕ} (hp : p.Prime) (hk : 2 ≤ k) :
-    sqfreeTotient W (p ^ k) = 0 := by
+private lemma zx (W : ℕ) {p k : ℕ} (hp : p.Prime) (hk : 2 ≤ k) :
+    zak W (p ^ k) = 0 := by
   have hsf : ¬ Squarefree (p ^ k) := by
     rw [Nat.squarefree_pow_iff hp.ne_one (by omega)]
     exact fun h => by omega
-  simp [sqfreeTotient, hsf]
+  simp [zak, hsf]
 
-private lemma totientCorrection_prime (W : ℕ) {p : ℕ} (hp : p.Prime) :
-    totientCorrection W p =
+private lemma zw (W : ℕ) {p : ℕ} (hp : p.Prime) :
+    zam W p =
       if p ∣ W then - (p : ℝ)⁻¹ else ((p : ℝ) * ((p : ℝ) - 1))⁻¹ := by
-  have h := totientCorrection_prime_pow_succ W hp 0
+  have h := zg W hp 0
   simp only [pow_zero, zero_add, pow_one] at h
-  rw [h, sqfreeTotient_one, mul_one, sqfreeTotient_prime W hp]
+  rw [h, zbJ, mul_one, zP W hp]
   change (if p ∣ W then 0 else ((p : ℝ) - 1)⁻¹) - (p : ℝ)⁻¹ = _
   by_cases hd : p ∣ W
   · simp [hd]
@@ -684,21 +684,21 @@ private lemma totientCorrection_prime (W : ℕ) {p : ℕ} (hp : p.Prime) :
     field_simp
     ring
 
-private lemma totientCorrection_prime_sq (W : ℕ) {p : ℕ} (hp : p.Prime) :
-    totientCorrection W (p ^ 2) =
+private lemma zq (W : ℕ) {p : ℕ} (hp : p.Prime) :
+    zam W (p ^ 2) =
       if p ∣ W then 0 else - ((p : ℝ) * ((p : ℝ) - 1))⁻¹ := by
-  rw [show (2 : ℕ) = 1 + 1 by rfl, totientCorrection_prime_pow_succ W hp,
-    sqfreeTotient_prime_pow W hp (by decide), pow_one, sqfreeTotient_prime W hp]
+  rw [show (2 : ℕ) = 1 + 1 by rfl, zg W hp,
+    zx W hp (by decide), pow_one, zP W hp]
   change 0 - (p : ℝ)⁻¹ * (if p ∣ W then 0 else ((p : ℝ) - 1)⁻¹) = _
   by_cases hd : p ∣ W <;> simp [hd, mul_comm]
 
-private lemma totientCorrection_prime_pow_ge_three (W : ℕ) {p k : ℕ}
-    (hp : p.Prime) (hk : 3 ≤ k) : totientCorrection W (p ^ k) = 0 := by
+private lemma zk (W : ℕ) {p k : ℕ}
+    (hp : p.Prime) (hk : 3 ≤ k) : zam W (p ^ k) = 0 := by
   obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
-  rw [totientCorrection_prime_pow_succ W hp, sqfreeTotient_prime_pow W hp (by omega),
-    sqfreeTotient_prime_pow W hp (by omega), mul_zero, sub_zero]
+  rw [zg W hp, zx W hp (by omega),
+    zx W hp (by omega), mul_zero, sub_zero]
 
-private lemma tsum_prime_pow_of_vanish {f : ℕ → ℝ} {p : ℕ}
+private lemma zv {f : ℕ → ℝ} {p : ℕ}
     (hf : ∀ k, 3 ≤ k → f (p ^ k) = 0) :
     Summable (fun k : ℕ => f (p ^ k)) ∧
     (∑' k : ℕ, f (p ^ k)) = f 1 + f p + f (p ^ 2) := by
@@ -708,14 +708,14 @@ private lemma tsum_prime_pow_of_vanish {f : ℕ → ℝ} {p : ℕ}
   rw [tsum_eq_sum hzero]
   simp [Finset.sum_range_succ]
 
-private lemma totientCorrection_local_mass (W : ℕ) {p : ℕ} (hp : p.Prime) :
-    (∑' k : ℕ, totientCorrection W (p ^ k)) =
+private lemma zC (W : ℕ) {p : ℕ} (hp : p.Prime) :
+    (∑' k : ℕ, zam W (p ^ k)) =
       if p ∣ W then 1 - (p : ℝ)⁻¹ else 1 := by
-  rw [(tsum_prime_pow_of_vanish (fun _ hk => totientCorrection_prime_pow_ge_three W hp hk)).2,
-    (totientCorrection_mult W).1, totientCorrection_prime W hp, totientCorrection_prime_sq W hp]
+  rw [(zv (fun _ hk => zk W hp hk)).2,
+    (zn W).1, zw W hp, zq W hp]
   by_cases hd : p ∣ W <;> simp [hd, sub_eq_add_neg]
 
-private lemma summable_of_local_mass_bound {f : ℕ → ℝ} (hf₀ : f 0 = 0) (hf₁ : f 1 = 1)
+private lemma zcb {f : ℕ → ℝ} (hf₀ : f 0 = 0) (hf₁ : f 1 = 1)
     (hf : ∀ n, 0 ≤ f n) (hmul : ∀ {m n}, m.Coprime n → f (m * n) = f m * f n)
     {b : ℕ → ℝ} (hb : ∀ n, 0 ≤ b n) (hbs : Summable b)
     (hs : ∀ p : ℕ, p.Prime → Summable (fun k : ℕ => f (p ^ k)))
@@ -752,31 +752,31 @@ private lemma summable_of_local_mass_bound {f : ℕ → ℝ} (hf₀ : f 0 = 0) (
     _ = Real.exp (∑ p ∈ N.primesBelow, b p) := by rw [Real.exp_sum]
     _ ≤ Real.exp (∑' p, b p) := Real.exp_le_exp.mpr (hbs.sum_le_tsum _ fun p _ => hb p)
 
-private noncomputable def weightedCorrection (W n : ℕ) : ℝ :=
-  |totientCorrection W n| * (n : ℝ) ^ (1 / 4 : ℝ)
+private noncomputable def zag (W n : ℕ) : ℝ :=
+  |zam W n| * (n : ℝ) ^ (1 / 4 : ℝ)
 
-private lemma weightedCorrection_nonneg (W n : ℕ) : 0 ≤ weightedCorrection W n :=
+private lemma zcl (W n : ℕ) : 0 ≤ zag W n :=
   mul_nonneg (abs_nonneg _) (Real.rpow_nonneg (Nat.cast_nonneg n) _)
 
-private lemma weightedCorrection_one (W : ℕ) : weightedCorrection W 1 = 1 := by
-  simp [weightedCorrection, (totientCorrection_mult W).1]
+private lemma z0 (W : ℕ) : zag W 1 = 1 := by
+  simp [zag, (zn W).1]
 
-private lemma weightedCorrection_mul (W : ℕ) {a b : ℕ} (h : a.Coprime b) :
-    weightedCorrection W (a * b) = weightedCorrection W a * weightedCorrection W b := by
-  rw [weightedCorrection, weightedCorrection, weightedCorrection,
-    (totientCorrection_mult W).2 h, abs_mul, Nat.cast_mul,
+private lemma za7 (W : ℕ) {a b : ℕ} (h : a.Coprime b) :
+    zag W (a * b) = zag W a * zag W b := by
+  rw [zag, zag, zag,
+    (zn W).2 h, abs_mul, Nat.cast_mul,
     Real.mul_rpow (Nat.cast_nonneg a) (Nat.cast_nonneg b)]
   ring
 
-private lemma weightedCorrection_pow_ge_three (W : ℕ) {p k : ℕ} (hp : p.Prime) (hk : 3 ≤ k) :
-    weightedCorrection W (p ^ k) = 0 := by
-  simp [weightedCorrection, totientCorrection_prime_pow_ge_three W hp hk]
+private lemma zs (W : ℕ) {p k : ℕ} (hp : p.Prime) (hk : 3 ≤ k) :
+    zag W (p ^ k) = 0 := by
+  simp [zag, zk W hp hk]
 
-private lemma weightedCorrection_local_mass_le {W : ℕ} (hW : 0 < W) {p : ℕ} (hp : p.Prime) :
-    (∑' k : ℕ, weightedCorrection W (p ^ k)) ≤
+private lemma zW {W : ℕ} (hW : 0 < W) {p : ℕ} (hp : p.Prime) :
+    (∑' k : ℕ, zag W (p ^ k)) ≤
       1 + max 4 (W : ℝ) * (p : ℝ) ^ (-3 / 2 : ℝ) := by
-  rw [(tsum_prime_pow_of_vanish (fun _ hk => weightedCorrection_pow_ge_three W hp hk)).2,
-    weightedCorrection_one]
+  rw [(zv (fun _ hk => zs W hp hk)).2,
+    z0]
   have hp2 : (2 : ℝ) ≤ p := by exact_mod_cast hp.two_le
   have hp0 : (0 : ℝ) < p := by linarith
   have hp1 : (1 : ℝ) ≤ p := by linarith
@@ -788,7 +788,7 @@ private lemma weightedCorrection_local_mass_le {W : ℕ} (hW : 0 < W) {p : ℕ} 
     norm_num
   have hnn : 0 ≤ (p : ℝ) ^ (-3 / 2 : ℝ) := Real.rpow_nonneg hp0.le _
   by_cases hd : p ∣ W
-  · simp only [weightedCorrection, totientCorrection_prime W hp, totientCorrection_prime_sq W hp,
+  · simp only [zag, zw W hp, zq W hp,
       if_pos hd, abs_neg, abs_of_pos (inv_pos.mpr hp0), abs_zero, zero_mul, add_zero]
     have hpW : (p : ℝ) ≤ W := by exact_mod_cast Nat.le_of_dvd hW hd
     have he : (p : ℝ)⁻¹ * (p : ℝ) ^ (1 / 2 : ℝ) = (p : ℝ) * (p : ℝ) ^ (-3 / 2 : ℝ) := by
@@ -797,13 +797,13 @@ private lemma weightedCorrection_local_mass_le {W : ℕ} (hW : 0 < W) {p : ℕ} 
     have h := (mul_le_mul_of_nonneg_left hpow (inv_nonneg.mpr hp0.le)).trans
       (he.trans_le (mul_le_mul_of_nonneg_right (hpW.trans (le_max_right (4 : ℝ) _)) hnn))
     linarith
-  · rw [show weightedCorrection W p =
+  · rw [show zag W p =
         ((p : ℝ) * ((p : ℝ) - 1))⁻¹ * (p : ℝ) ^ (1 / 4 : ℝ) by
-      rw [weightedCorrection, totientCorrection_prime W hp, if_neg hd,
+      rw [zag, zw W hp, if_neg hd,
         abs_of_pos (inv_pos.mpr (mul_pos hp0 ha))]]
-    rw [show weightedCorrection W (p ^ 2) =
+    rw [show zag W (p ^ 2) =
         ((p : ℝ) * ((p : ℝ) - 1))⁻¹ * (p : ℝ) ^ (1 / 2 : ℝ) by
-      rw [weightedCorrection, totientCorrection_prime_sq W hp, if_neg hd, abs_neg,
+      rw [zag, zq W hp, if_neg hd, abs_neg,
         abs_of_pos (inv_pos.mpr (mul_pos hp0 ha)), hsq]]
     have hden : ((p : ℝ) * ((p : ℝ) - 1))⁻¹ ≤ 2 * ((p : ℝ) ^ 2)⁻¹ := by
       rw [inv_eq_one_div, inv_eq_one_div, mul_one_div, div_le_div_iff₀ (mul_pos hp0 ha) (sq_pos_of_pos hp0)]
@@ -817,42 +817,42 @@ private lemma weightedCorrection_local_mass_le {W : ℕ} (hW : 0 < W) {p : ℕ} 
     have hmax := mul_le_mul_of_nonneg_right (le_max_left (4 : ℝ) (W : ℝ)) hnn
     linarith
 
-private lemma weightedCorrection_summable {W : ℕ} (hW : 0 < W) :
-    Summable (weightedCorrection W) := by
-  apply summable_of_local_mass_bound (by simp [weightedCorrection]) (weightedCorrection_one W)
-    (weightedCorrection_nonneg W) (fun h => weightedCorrection_mul W h)
+private lemma zb3 {W : ℕ} (hW : 0 < W) :
+    Summable (zag W) := by
+  apply zcb (by simp [zag]) (z0 W)
+    (zcl W) (fun h => za7 W h)
     (b := fun p : ℕ => max 4 (W : ℝ) * (p : ℝ) ^ (-3 / 2 : ℝ))
   · exact fun n => mul_nonneg (le_trans (by norm_num) (le_max_left _ _))
       (Real.rpow_nonneg (Nat.cast_nonneg n) _)
   · exact (Real.summable_nat_rpow.mpr (by norm_num)).mul_left _
-  · exact fun _ hp => (tsum_prime_pow_of_vanish
-      (fun _ hk => weightedCorrection_pow_ge_three W hp hk)).1
-  · exact fun _ hp => weightedCorrection_local_mass_le hW hp
+  · exact fun _ hp => (zv
+      (fun _ hk => zs W hp hk)).1
+  · exact fun _ hp => zW hW hp
 
-private lemma totientCorrection_norm_moment {W : ℕ} (hW : 0 < W) :
-    Summable (fun n : ℕ => |totientCorrection W n| * (1 + Real.log n)) := by
-  refine ((weightedCorrection_summable hW).mul_left 5).of_nonneg_of_le
+private lemma zy {W : ℕ} (hW : 0 < W) :
+    Summable (fun n : ℕ => |zam W n| * (1 + Real.log n)) := by
+  refine ((zb3 hW).mul_left 5).of_nonneg_of_le
     (fun n => mul_nonneg (abs_nonneg _) (by linarith [Real.log_natCast_nonneg n])) ?_
   intro n
   by_cases hn : n = 0
   · subst n
-    simp [weightedCorrection]
+    simp [zag]
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr hn
   have hr := Real.rpow_le_rpow_of_exponent_le hn1 (show (0 : ℝ) ≤ 1 / 4 by norm_num)
   rw [Real.rpow_zero] at hr
   have hl := Real.log_natCast_le_rpow_div n (show (0 : ℝ) < 1 / 4 by norm_num)
-  unfold weightedCorrection
+  unfold zag
   rw [mul_left_comm]
   exact mul_le_mul_of_nonneg_left (by linarith) (abs_nonneg _)
 
-private lemma totientCorrection_norm_summable {W : ℕ} (hW : 0 < W) :
-    Summable (fun n : ℕ => ‖totientCorrection W n‖) := by
-  refine (totientCorrection_norm_moment hW).of_nonneg_of_le (fun n => norm_nonneg _) (fun n => ?_)
+private lemma zt {W : ℕ} (hW : 0 < W) :
+    Summable (fun n : ℕ => ‖zam W n‖) := by
+  refine (zy hW).of_nonneg_of_le (fun n => norm_nonneg _) (fun n => ?_)
   rw [Real.norm_eq_abs]
-  conv_lhs => rw [← mul_one |totientCorrection W n|]
+  conv_lhs => rw [← mul_one |zam W n|]
   exact mul_le_mul_of_nonneg_left (by linarith [Real.log_natCast_nonneg n]) (abs_nonneg _)
 
-private lemma totient_prime_factor_product {W : ℕ} (hW : 0 < W) :
+private lemma zcd {W : ℕ} (hW : 0 < W) :
     ∏ p ∈ W.primeFactors, (1 - (p : ℝ)⁻¹) = (W.totient : ℝ) / W := by
   have hprod : (0 : ℝ) < ∏ p ∈ W.primeFactors, (p : ℝ) :=
     Finset.prod_pos (fun p hp => Nat.cast_pos.mpr (Nat.pos_of_mem_primeFactors hp))
@@ -874,37 +874,37 @@ private lemma totient_prime_factor_product {W : ℕ} (hW : 0 < W) :
 open Filter
 open scoped Topology
 
-private lemma totientCorrection_mass {W : ℕ} (hW : 0 < W) :
-    (∑' n : ℕ, totientCorrection W n) = (W.totient : ℝ) / W := by
-  have ht := (totientCorrection_mult W).eulerProduct (totientCorrection_norm_summable hW)
-  have he : (fun N : ℕ => ∏ p ∈ N.primesBelow, ∑' k : ℕ, totientCorrection W (p ^ k))
+private lemma za9 {W : ℕ} (hW : 0 < W) :
+    (∑' n : ℕ, zam W n) = (W.totient : ℝ) / W := by
+  have ht := (zn W).eulerProduct (zt hW)
+  have he : (fun N : ℕ => ∏ p ∈ N.primesBelow, ∑' k : ℕ, zam W (p ^ k))
       =ᶠ[atTop] (fun _ => (W.totient : ℝ) / W) := by
     filter_upwards [eventually_gt_atTop W] with N hN
-    rw [← totient_prime_factor_product hW]
+    rw [← zcd hW]
     have hsub : W.primeFactors ⊆ N.primesBelow := by
       intro p hp
       obtain ⟨hpp, hd, _⟩ := Nat.mem_primeFactors.mp hp
       exact Nat.mem_primesBelow.mpr ⟨(Nat.le_of_dvd hW hd).trans_lt hN, hpp⟩
     calc
-      ∏ p ∈ N.primesBelow, ∑' k : ℕ, totientCorrection W (p ^ k) =
-          ∏ p ∈ W.primeFactors, ∑' k : ℕ, totientCorrection W (p ^ k) := by
+      ∏ p ∈ N.primesBelow, ∑' k : ℕ, zam W (p ^ k) =
+          ∏ p ∈ W.primeFactors, ∑' k : ℕ, zam W (p ^ k) := by
         symm
         refine Finset.prod_subset hsub (fun p hp hpW => ?_)
         have hpp := Nat.prime_of_mem_primesBelow hp
-        rw [totientCorrection_local_mass W hpp,
+        rw [zC W hpp,
           if_neg (fun hd => hpW (Nat.mem_primeFactors.mpr ⟨hpp, hd, hW.ne'⟩))]
       _ = _ := Finset.prod_congr rfl (fun p hp => by
         obtain ⟨hpp, hd, _⟩ := Nat.mem_primeFactors.mp hp
-        rw [totientCorrection_local_mass W hpp, if_pos hd])
+        rw [zC W hpp, if_pos hd])
   exact tendsto_nhds_unique ht (tendsto_const_nhds.congr' he.symm)
 
-private lemma harmonic_reciprocal (N : ℕ) :
+private lemma zbB (N : ℕ) :
     ∑ n ∈ Finset.Ioc 0 N, reciprocal n = (harmonic N : ℝ) := by
   rw [harmonic_eq_sum_Icc]
   simp only [Rat.cast_sum, Rat.cast_inv, Rat.cast_natCast]
   rfl
 
-private lemma harmonic_div_log_error {x : ℝ} (hx : 1 ≤ x) {n : ℕ} (hn : 0 < n) :
+private lemma zbf {x : ℝ} (hx : 1 ≤ x) {n : ℕ} (hn : 0 < n) :
     |(harmonic ⌊x / (n : ℝ)⌋₊ : ℝ) - Real.log x| ≤ 1 + Real.log n := by
   have hn' : (0 : ℝ) < n := Nat.cast_pos.mpr hn
   by_cases h : 1 ≤ x / (n : ℝ)
@@ -922,12 +922,12 @@ private lemma harmonic_div_log_error {x : ℝ} (hx : 1 ≤ x) {n : ℕ} (hn : 0 
     rw [abs_of_nonneg (Real.log_nonneg hx)]
     linarith [Real.log_le_log (by positivity : 0 < x) hle]
 
-private lemma sum_inv_totient_asymp {W : ℕ} (hW : 0 < W) :
+private lemma zbV {W : ℕ} (hW : 0 < W) :
     ∃ C : ℝ, ∀ x : ℝ, 1 ≤ x →
-      |(∑ d ∈ Finset.Ioc 0 ⌊x⌋₊, sqfreeTotient W d) -
+      |(∑ d ∈ Finset.Ioc 0 ⌊x⌋₊, zak W d) -
         (W.totient : ℝ) / W * Real.log x| ≤ C := by
-  let g := totientCorrection W
-  have hg := totientCorrection_norm_moment hW
+  let g := zam W
+  have hg := zy hW
   refine ⟨∑' n : ℕ, |g n| * (1 + Real.log n), fun x hx => ?_⟩
   let F : ℕ → ℝ := fun n => g n * (harmonic ⌊x / (n : ℝ)⌋₊ : ℝ)
   have hz : ∀ n ∉ Finset.Ioc 0 ⌊x⌋₊, F n = 0 := by
@@ -943,13 +943,13 @@ private lemma sum_inv_totient_asymp {W : ℕ} (hW : 0 < W) :
         rw [div_lt_iff₀ (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn₀)), one_mul]
         exact hlt
       simp [F, Nat.floor_eq_zero.mpr hdiv]
-  have he : (∑ d ∈ Finset.Ioc 0 ⌊x⌋₊, sqfreeTotient W d) = ∑' n, F n := by
-    rw [tsum_eq_sum hz, ← totientCorrection_convolution W, sum_Ioc_mul_eq_sum_sum]
+  have he : (∑ d ∈ Finset.Ioc 0 ⌊x⌋₊, zak W d) = ∑' n, F n := by
+    rw [tsum_eq_sum hz, ← zch W, sum_Ioc_mul_eq_sum_sum]
     refine Finset.sum_congr rfl (fun n _ => ?_)
     change _ = g n * (harmonic ⌊x / (n : ℝ)⌋₊ : ℝ)
-    rw [harmonic_reciprocal, Nat.floor_div_natCast]
-  have hsum := (totientCorrection_norm_summable hW).of_norm.mul_right (Real.log x)
-  rw [he, ← totientCorrection_mass hW, ← tsum_mul_right]
+    rw [zbB, Nat.floor_div_natCast]
+  have hsum := (zt hW).of_norm.mul_right (Real.log x)
+  rw [he, ← za9 hW, ← tsum_mul_right]
   rw [← (summable_of_ne_finset_zero hz).tsum_sub hsum]
   have hpoint : ∀ n : ℕ,
       ‖F n - g n * Real.log x‖ ≤ |g n| * (1 + Real.log n) := by
@@ -959,14 +959,14 @@ private lemma sum_inv_totient_asymp {W : ℕ} (hW : 0 < W) :
     rw [← mul_sub, abs_mul]
     by_cases hn : n = 0
     · simp [g, hn]
-    exact mul_le_mul_of_nonneg_left (harmonic_div_log_error hx (Nat.pos_of_ne_zero hn)) (abs_nonneg _)
+    exact mul_le_mul_of_nonneg_left (zbf hx (Nat.pos_of_ne_zero hn)) (abs_nonneg _)
   have hn := hg.of_nonneg_of_le (fun n => norm_nonneg _) hpoint
   rw [← Real.norm_eq_abs]
   exact (norm_tsum_le_tsum_norm hn).trans (hn.tsum_le_tsum hpoint hg)
 
 /- ### Module 3: Uniform bounds for the local sieve factors -/
 
-private lemma cast_div_lower_bound {N d : ℕ} (hd : 0 < d) (hdN : d ≤ N) :
+private lemma zbv {N d : ℕ} (hd : 0 < d) (hdN : d ≤ N) :
     (N : ℝ) / (d : ℝ) ≤ 2 * ((N / d : ℕ) : ℝ) := by
   have hd' : (0 : ℝ) < d := Nat.cast_pos.mpr hd
   rw [div_le_iff₀ hd']
@@ -979,7 +979,7 @@ private lemma cast_div_lower_bound {N d : ℕ} (hd : 0 < d) (hdN : d ≤ N) :
     omega
   exact_mod_cast (show N ≤ 2 * (N / d) * d by rwa [mul_assoc])
 
-private lemma sum_prime_log_over_prime_le (N : ℕ) (hN : 0 < N) :
+private lemma zb1 (N : ℕ) (hN : 0 < N) :
     ∑ p ∈ (Finset.Ioc 0 N).filter Nat.Prime, Real.log p / (p : ℝ) ≤ 2 * Real.log N := by
   classical
   have he : ∑ d ∈ Finset.Ioc 0 N, vonMangoldt d * ((N / d : ℕ) : ℝ) =
@@ -998,7 +998,7 @@ private lemma sum_prime_log_over_prime_le (N : ℕ) (hN : 0 < N) :
       obtain ⟨hpd, hprime⟩ := Finset.mem_filter.mp hp
       rw [← mul_div_assoc, mul_comm (N : ℝ), mul_div_assoc, ← vonMangoldt_apply_prime hprime]
       have h := mul_le_mul_of_nonneg_left
-        (cast_div_lower_bound hprime.pos (Finset.mem_Ioc.mp hpd).2) (vonMangoldt_nonneg (n := p))
+        (zbv hprime.pos (Finset.mem_Ioc.mp hpd).2) (vonMangoldt_nonneg (n := p))
       simpa only [mul_left_comm (vonMangoldt p) 2] using h
     _ = 2 * ∑ n ∈ Finset.Ioc 0 N, Real.log n := by rw [← Finset.mul_sum, he]
     _ ≤ (N : ℝ) * (2 * Real.log N) := by
@@ -1008,7 +1008,7 @@ private lemma sum_prime_log_over_prime_le (N : ℕ) (hN : 0 < N) :
       simp only [Finset.sum_const, Nat.card_Ioc, Nat.sub_zero, nsmul_eq_mul] at h
       linarith
 
-private lemma powerset_weighted_sum {ι : Type*} [DecidableEq ι] (S : Finset ι)
+private lemma zbn {ι : Type*} [DecidableEq ι] (S : Finset ι)
     (w L : ι → ℝ) (hw : ∀ i ∈ S, 0 ≤ w i) :
     ∑ t ∈ S.powerset, (∏ i ∈ t, w i) * (∑ i ∈ t, L i) =
       (∏ i ∈ S, (1 + w i)) * ∑ i ∈ S, w i * L i / (1 + w i) := by
@@ -1032,18 +1032,18 @@ private lemma powerset_weighted_sum {ι : Type*} [DecidableEq ι] (S : Finset ι
       rw [mul_comm (1 + w a) (∏ i ∈ S, (1 + w i)), mul_assoc, mul_add, hcancel]
     ring
 
-private lemma sqfreeTotient_prod_primes {W : ℕ} {s : Finset ℕ}
+private lemma zL {W : ℕ} {s : Finset ℕ}
     (hprime : ∀ p ∈ s, p.Prime) (hW : ∀ p ∈ s, ¬ p ∣ W) :
-    sqfreeTotient W (∏ p ∈ s, p) = ∏ p ∈ s, ((p : ℝ) - 1)⁻¹ := by
-  rw [(sqfreeTotient_mult W).map_prod_of_prime s hprime]
+    zak W (∏ p ∈ s, p) = ∏ p ∈ s, ((p : ℝ) - 1)⁻¹ := by
+  rw [(zT W).map_prod_of_prime s hprime]
   exact Finset.prod_congr rfl (fun p hp => by
-    rw [sqfreeTotient_prime W (hprime p hp), if_neg (hW p hp)])
+    rw [zP W (hprime p hp), if_neg (hW p hp)])
 
-private lemma sum_small_products_le {W : ℕ} {T : Finset ℕ}
+private lemma zbh {W : ℕ} {T : Finset ℕ}
     (hp : ∀ p ∈ T, p.Prime) (hc : ∀ p ∈ T, ¬ p ∣ W) {x : ℝ} :
     ∑ s ∈ T.powerset.filter (fun s : Finset ℕ => (∏ p ∈ s, (p : ℝ)) ≤ x),
         ∏ p ∈ s, ((p : ℝ) - 1)⁻¹ ≤
-      ∑ d ∈ Finset.Ioc 0 ⌊x⌋₊, sqfreeTotient W d := by
+      ∑ d ∈ Finset.Ioc 0 ⌊x⌋₊, zak W d := by
   classical
   let S := T.powerset.filter (fun s : Finset ℕ => (∏ p ∈ s, (p : ℝ)) ≤ x)
   let g : Finset ℕ → ℕ := fun s => ∏ p ∈ s, p
@@ -1060,22 +1060,22 @@ private lemma sum_small_products_le {W : ℕ} {T : Finset ℕ}
     rw [show g s = ∏ p ∈ s, p from rfl, Nat.cast_prod]
     exact (Finset.mem_filter.mp hs).2
   calc
-    _ = ∑ s ∈ S, sqfreeTotient W (g s) := by
+    _ = ∑ s ∈ S, zak W (g s) := by
       refine Finset.sum_congr rfl (fun s hs => ?_)
-      exact (sqfreeTotient_prod_primes (hprime s hs) (fun p hp =>
+      exact (zL (hprime s hs) (fun p hp =>
         hc p (Finset.mem_powerset.mp (Finset.mem_filter.mp hs).1 hp))).symm
-    _ = ∑ a ∈ S.image g, sqfreeTotient W a := (Finset.sum_image hg).symm
+    _ = ∑ a ∈ S.image g, zak W a := (Finset.sum_image hg).symm
     _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg hsub (fun n _ _ => by
       change 0 ≤ if Squarefree n ∧ n.Coprime W then (n.totient : ℝ)⁻¹ else 0
       split <;> positivity)
 
-private lemma sifted_euler_product_le {W : ℕ} (hW : 0 < W) :
+private lemma zS {W : ℕ} (hW : 0 < W) :
     ∃ C : ℝ, ∀ R : ℝ, 2 ≤ R →
       ∏ p ∈ ((Finset.Ioc 0 ⌊R⌋₊).filter fun p => p.Prime ∧ ¬ p ∣ W),
           (1 + ((p : ℝ) - 1)⁻¹) ≤
         8 * ((W.totient : ℝ) / W) * Real.log R + C := by
   classical
-  obtain ⟨C, hC⟩ := sum_inv_totient_asymp hW
+  obtain ⟨C, hC⟩ := zbV hW
   refine ⟨2 * C, fun R hR => ?_⟩
   let T := (Finset.Ioc 0 ⌊R⌋₊).filter fun p => p.Prime ∧ ¬ p ∣ W
   let w : ℕ → ℝ := fun p => ((p : ℝ) - 1)⁻¹
@@ -1098,7 +1098,7 @@ private lemma sifted_euler_product_le {W : ℕ} (hW : 0 < W) :
         rw [Real.log_prod (fun p h => Nat.cast_ne_zero.mpr
           (hp p (Finset.mem_powerset.mp hs h)).ne_zero)]
       _ = A * ∑ p ∈ T, w p * Real.log p / (1 + w p) :=
-        powerset_weighted_sum T w (fun p => Real.log p) hw
+        zbn T w (fun p => Real.log p) hw
       _ = _ := by
         congr 1
         refine Finset.sum_congr rfl (fun p h => ?_)
@@ -1116,7 +1116,7 @@ private lemma sifted_euler_product_le {W : ℕ} (hW : 0 < W) :
       fun p h => Finset.mem_filter.mpr ⟨Finset.mem_of_mem_filter p h, hp p h⟩
     exact (Finset.sum_le_sum_of_subset_of_nonneg hs (fun p _ _ =>
       div_nonneg (Real.log_natCast_nonneg p) (Nat.cast_nonneg _))).trans
-      ((sum_prime_log_over_prime_le ⌊R⌋₊ hN1).trans (mul_le_mul_of_nonneg_left
+      ((zb1 ⌊R⌋₊ hN1).trans (mul_le_mul_of_nonneg_left
         (Real.log_le_log (Nat.cast_pos.mpr hN1) (Nat.floor_le (by linarith))) (by norm_num)))
   let bad := T.powerset.filter (fun s => ¬ value s ≤ R ^ 4)
   have hbad : ∑ s ∈ bad, weight s ≤ A / 2 := by
@@ -1147,7 +1147,7 @@ private lemma sifted_euler_product_le {W : ℕ} (hW : 0 < W) :
     rw [show bad = T.powerset.filter (fun s => ¬ value s ≤ R ^ 4) from rfl,
       Finset.sum_filter_add_sum_filter_not, hAeq]
   have hpow : (1 : ℝ) ≤ R ^ (4 : ℕ) := one_le_pow₀ (by linarith)
-  have hsmall := sum_small_products_le (W := W) (x := R ^ 4) hp hc
+  have hsmall := zbh (W := W) (x := R ^ 4) hp hc
   change (∑ s ∈ T.powerset.filter (fun s => value s ≤ R ^ 4), weight s) ≤ _ at hsmall
   have hmain := (abs_le.mp (hC (R ^ (4 : ℕ)) hpow)).2
   rw [Real.log_pow] at hmain
@@ -1156,7 +1156,7 @@ private lemma sifted_euler_product_le {W : ℕ} (hW : 0 < W) :
 
 /- ### Module 4: Comparing local sieve kernels -/
 
-private lemma abs_prod_sub_prod_le {ι : Type*} (s : Finset ι) (f g : ι → ℝ) :
+private lemma zbw {ι : Type*} (s : Finset ι) (f g : ι → ℝ) :
     |(∏ i ∈ s, f i) - ∏ i ∈ s, g i| ≤
       (∏ i ∈ s, (|g i| + |f i - g i|)) - ∏ i ∈ s, |g i| := by
   classical
@@ -1180,7 +1180,7 @@ private lemma abs_prod_sub_prod_le {ι : Type*} (s : Finset ι) (f g : ι → �
         exact add_le_add (mul_le_mul ha' ih (abs_nonneg _) (add_nonneg (abs_nonneg _) (abs_nonneg _))) le_rfl
       _ = _ := by unfold D; ring
 
-private lemma prod_add_sub_prod_le {ι : Type*} (s : Finset ι) (b δ : ι → ℝ)
+private lemma zbs {ι : Type*} (s : Finset ι) (b δ : ι → ℝ)
     (hb : ∀ i ∈ s, 1 ≤ b i) (hδ : ∀ i ∈ s, 0 ≤ δ i) :
     (∏ i ∈ s, (b i + δ i)) - ∏ i ∈ s, b i ≤
       (∏ i ∈ s, b i) * (Real.exp (∑ i ∈ s, δ i) - 1) := by
@@ -1192,7 +1192,7 @@ private lemma prod_add_sub_prod_le {ι : Type*} (s : Finset ι) (b δ : ι → �
     _ ≤ b i * Real.exp (δ i) := mul_le_mul_of_nonneg_left
       (by simpa [add_comm] using Real.add_one_le_exp (δ i)) (by linarith [hb i hi])
 
-private lemma abs_sum_kernel_difference_le {ι : Type*} [Fintype ι] [DecidableEq ι]
+private lemma zb5 {ι : Type*} [Fintype ι] [DecidableEq ι]
     {α : ι → Type*} [∀ i, Fintype (α i)] (f g : ∀ i, α i → ℝ)
     (w : (∀ i, α i) → ℝ) (C : ℝ) (hC₀ : 0 ≤ C) (hC : ∀ a, |w a| ≤ C)
     (b δ : ι → ℝ) (hb : ∀ i, b i = ∑ a : α i, |g i a|)
@@ -1204,13 +1204,13 @@ private lemma abs_sum_kernel_difference_le {ι : Type*} [Fintype ι] [DecidableE
   let u : (∀ i, α i) → ℝ := fun a =>
     (∏ i, (|g i (a i)| + |f i (a i) - g i (a i)|)) - ∏ i, |g i (a i)|
   have hu : ∀ a, |(∏ i, f i (a i)) - ∏ i, g i (a i)| ≤ u a :=
-    fun a => abs_prod_sub_prod_le Finset.univ (fun i => f i (a i)) (fun i => g i (a i))
+    fun a => zbw Finset.univ (fun i => f i (a i)) (fun i => g i (a i))
   have htail : ∑ a : ∀ i, α i, u a ≤ (∏ i, b i) * (Real.exp (∑ i, δ i) - 1) := by
     simp only [u, Finset.sum_sub_distrib]
     rw [← Fintype.prod_sum (fun i (a : α i) => |g i a| + |f i a - g i a|),
       ← Fintype.prod_sum (fun i (a : α i) => |g i a|)]
     simp only [Finset.sum_add_distrib, ← hb, ← hδ]
-    exact prod_add_sub_prod_le _ _ _ (fun i _ => hb₁ i)
+    exact zbs _ _ _ (fun i _ => hb₁ i)
       (fun i _ => hδ i ▸ Finset.sum_nonneg (fun _ _ => abs_nonneg _))
   rw [← Finset.sum_sub_distrib]
   calc
@@ -1222,7 +1222,7 @@ private lemma abs_sum_kernel_difference_le {ι : Type*} [Fintype ι] [DecidableE
       exact mul_le_mul (hC a) (hu a) (abs_nonneg _) hC₀
     _ ≤ _ := by rw [← Finset.mul_sum, mul_assoc]; exact mul_le_mul_of_nonneg_left htail hC₀
 
-private lemma inv_square_tail_le (D n : ℕ) (hD : 0 < D) :
+private lemma zbH (D n : ℕ) (hD : 0 < D) :
     ∑ j ∈ Finset.range n, ((D + j + 1 : ℕ) : ℝ)⁻¹ ^ 2 ≤ (D : ℝ)⁻¹ := by
   have hstrong : ∑ j ∈ Finset.range n, ((D + j + 1 : ℕ) : ℝ)⁻¹ ^ 2 ≤
       (D : ℝ)⁻¹ - ((D + n : ℕ) : ℝ)⁻¹ := by
@@ -1245,45 +1245,45 @@ private lemma inv_square_tail_le (D n : ℕ) (hD : 0 < D) :
       exact (add_le_add ih hstep).trans_eq (by ring)
   exact hstrong.trans (sub_le_self _ (inv_nonneg.mpr (Nat.cast_nonneg _)))
 
-private def sieveMask {ι : Type*} [DecidableEq ι] (m : Option ι) (a : Finset ι) : Finset ι :=
+private def zar {ι : Type*} [DecidableEq ι] (m : Option ι) (a : Finset ι) : Finset ι :=
   m.elim a (fun i => a.erase i)
 
-private lemma sieveMask_subset {ι : Type*} [DecidableEq ι] (m : Option ι) (a : Finset ι) :
-    sieveMask m a ⊆ a := by
+private lemma zbS {ι : Type*} [DecidableEq ι] (m : Option ι) (a : Finset ι) :
+    zar m a ⊆ a := by
   cases m with
   | none => exact Finset.Subset.rfl
   | some i => exact Finset.erase_subset _ _
 
-private noncomputable def sieveKernel {ι : Type*} [DecidableEq ι]
+private noncomputable def zaB {ι : Type*} [DecidableEq ι]
     (p : ℝ) (m : Option ι) (ab : Finset ι × Finset ι) : ℝ :=
   if ab.1.card ≤ 1 ∧ ab.2.card ≤ 1 then
-    let a := sieveMask m ab.1
-    let b := sieveMask m ab.2
+    let a := zar m ab.1
+    let b := zar m ab.2
     let q := m.elim p (fun _ => p - 1)
     ((p - 1)⁻¹) ^ (ab.1.card + ab.2.card) *
       (1 + (p ^ 2 * (a ∩ b).card - p * (a.card + b.card : ℕ)) / q)
   else 0
 
-private noncomputable def sieveDiagonal {ι : Type*} [DecidableEq ι]
+private noncomputable def zau {ι : Type*} [DecidableEq ι]
     (w : ℝ) (m : Option ι) (ab : Finset ι × Finset ι) : ℝ :=
-  if sieveMask m ab.1 = sieveMask m ab.2 then
-    w ^ (ab.1.card + ab.2.card - (sieveMask m ab.1).card)
+  if zar m ab.1 = zar m ab.2 then
+    w ^ (ab.1.card + ab.2.card - (zar m ab.1).card)
   else 0
 
-private lemma sieveKernel_sub_diagonal_le {ι : Type*} [DecidableEq ι]
+private lemma zbY {ι : Type*} [DecidableEq ι]
     {p : ℝ} (hp : 3 ≤ p) (m : Option ι) (ab : Finset ι × Finset ι) :
-    |sieveKernel p m ab - sieveDiagonal ((p - 1)⁻¹) m ab| ≤
+    |zaB p m ab - zau ((p - 1)⁻¹) m ab| ≤
       2 * (((p - 1)⁻¹) ^ (2 : ℕ)) := by
   obtain ⟨a, b⟩ := ab
   let w := (p - 1)⁻¹
-  let a' := sieveMask m a
-  let b' := sieveMask m b
+  let a' := zar m a
+  let b' := zar m b
   let q := m.elim p (fun _ => p - 1)
   have hq : 0 < q := by cases m <;> dsimp [q] <;> linarith
   have hw₀ : 0 < w := inv_pos.mpr (by linarith)
   have hw₁ : w ≤ 1 := inv_le_one_of_one_le₀ (by linarith)
-  have ha : a'.card ≤ a.card := Finset.card_le_card (sieveMask_subset _ _)
-  have hb : b'.card ≤ b.card := Finset.card_le_card (sieveMask_subset _ _)
+  have ha : a'.card ≤ a.card := Finset.card_le_card (zbS _ _)
+  have hb : b'.card ≤ b.card := Finset.card_le_card (zbS _ _)
   have hia : (a' ∩ b').card ≤ a'.card := Finset.card_le_card Finset.inter_subset_left
   have hib : (a' ∩ b').card ≤ b'.card := Finset.card_le_card Finset.inter_subset_right
   have hsquare : 0 ≤ w ^ 2 := sq_nonneg w
@@ -1377,14 +1377,14 @@ private lemma sieveKernel_sub_diagonal_le {ι : Type*} [DecidableEq ι]
     · rw [if_neg he, sub_zero, abs_zero]
       positivity
 
-private lemma sieveDiagonal_nonneg {ι : Type*} [DecidableEq ι] {w : ℝ} (hw : 0 ≤ w)
-    (m : Option ι) (ab : Finset ι × Finset ι) : 0 ≤ sieveDiagonal w m ab := by
-  unfold sieveDiagonal
+private lemma zbr {ι : Type*} [DecidableEq ι] {w : ℝ} (hw : 0 ≤ w)
+    (m : Option ι) (ab : Finset ι × Finset ι) : 0 ≤ zau w m ab := by
+  unfold zau
   split
   · exact pow_nonneg hw _
   · exact le_rfl
 
-private lemma sum_pow_card_finset {ι : Type*} [Fintype ι] [DecidableEq ι] (w : ℝ) :
+private lemma zO {ι : Type*} [Fintype ι] [DecidableEq ι] (w : ℝ) :
     (∑ a : Finset ι, w ^ a.card) = (1 + w) ^ Fintype.card ι := by
   calc
     _ = ∑ a ∈ (Finset.univ : Finset ι).powerset, ∏ _i ∈ a, w := by
@@ -1392,7 +1392,7 @@ private lemma sum_pow_card_finset {ι : Type*} [Fintype ι] [DecidableEq ι] (w 
     _ = ∏ _i : ι, (1 + w) := (Finset.prod_one_add _).symm
     _ = _ := by rw [Finset.prod_const, Finset.card_univ]
 
-private lemma erased_eq_iff {ι : Type*} [DecidableEq ι] (i : ι) (a b : Finset ι) :
+private lemma zbQ {ι : Type*} [DecidableEq ι] (i : ι) (a b : Finset ι) :
     b.erase i = a.erase i ↔ b = a.erase i ∨ b = insert i (a.erase i) := by
   constructor
   · intro h
@@ -1405,16 +1405,16 @@ private lemma erased_eq_iff {ι : Type*} [DecidableEq ι] (i : ι) (a b : Finset
     · rw [h, Finset.erase_idem]
     · rw [h, Finset.erase_insert (Finset.notMem_erase _ _)]
 
-private lemma sieveDiagonal_inner {ι : Type*} [Fintype ι] [DecidableEq ι]
+private lemma zby {ι : Type*} [Fintype ι] [DecidableEq ι]
     (w : ℝ) (m : Option ι) (a : Finset ι) :
-    (∑ b : Finset ι, sieveDiagonal w m (a, b)) =
+    (∑ b : Finset ι, zau w m (a, b)) =
       w ^ a.card * m.elim 1 (fun _ => 1 + w) := by
   classical
   cases m with
   | none =>
     simp only [Option.elim_none, mul_one]
     rw [Finset.sum_eq_single a]
-    · simp [sieveDiagonal, sieveMask]
+    · simp [zau, zar]
     · intro b _ hb
       exact if_neg (Ne.symm hb)
     · simp
@@ -1439,26 +1439,26 @@ private lemma sieveDiagonal_inner {ι : Type*} [Fintype ι] [DecidableEq ι]
       apply if_neg
       intro h
       have he : b.erase i = a.erase i := h.symm
-      exact hb (by simpa [a₀, a₁] using (erased_eq_iff i a b).mp he)
+      exact hb (by simpa [a₀, a₁] using (zbQ i a b).mp he)
 
-private lemma sieveDiagonal_mass {ι : Type*} [Fintype ι] [DecidableEq ι] {w : ℝ} (hw : 0 ≤ w)
+private lemma zbG {ι : Type*} [Fintype ι] [DecidableEq ι] {w : ℝ} (hw : 0 ≤ w)
     (m : Option ι) :
-    (∑ ab : Finset ι × Finset ι, |sieveDiagonal w m ab|) =
+    (∑ ab : Finset ι × Finset ι, |zau w m ab|) =
       (1 + w) ^ (Fintype.card ι + m.elim 0 (fun _ => 1)) := by
-  simp only [abs_of_nonneg (sieveDiagonal_nonneg hw _ _), Fintype.sum_prod_type,
-    sieveDiagonal_inner, ← Finset.sum_mul, sum_pow_card_finset]
+  simp only [abs_of_nonneg (zbr hw _ _), Fintype.sum_prod_type,
+    zby, ← Finset.sum_mul, zO]
   cases m <;> simp [pow_succ]
 
-private lemma sieveKernel_local_mass_bound {ι : Type*} [Fintype ι] [DecidableEq ι] {p : ℝ} (hp : 3 ≤ p)
+private lemma zb9 {ι : Type*} [Fintype ι] [DecidableEq ι] {p : ℝ} (hp : 3 ≤ p)
     (m : Option ι) :
-    (∑ ab : Finset ι × Finset ι, |sieveKernel p m ab - sieveDiagonal ((p - 1)⁻¹) m ab|) ≤
+    (∑ ab : Finset ι × Finset ι, |zaB p m ab - zau ((p - 1)⁻¹) m ab|) ≤
       2 * ((Fintype.card (Finset ι × Finset ι) : ℕ) : ℝ) * ((p - 1)⁻¹) ^ (2 : ℕ) := by
   calc
     _ ≤ ∑ _ab : Finset ι × Finset ι, 2 * ((p - 1)⁻¹) ^ (2 : ℕ) :=
-      Finset.sum_le_sum (fun ab _ => sieveKernel_sub_diagonal_le hp m ab)
+      Finset.sum_le_sum (fun ab _ => zbY hp m ab)
     _ = _ := by rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]; ring
 
-private lemma sum_inv_square_Ioc_le (D N : ℕ) (hD : 0 < D) :
+private lemma zbj (D N : ℕ) (hD : 0 < D) :
     (∑ j ∈ Finset.Ioc D N, ((j : ℝ)⁻¹) ^ 2) ≤ (D : ℝ)⁻¹ := by
   have he : (∑ j ∈ Finset.Ioc D N, ((j : ℝ)⁻¹) ^ 2) =
       ∑ j ∈ Finset.range (N - D), (((D + j + 1 : ℕ) : ℝ)⁻¹) ^ 2 := by
@@ -1478,98 +1478,98 @@ private lemma sum_inv_square_Ioc_le (D N : ℕ) (hD : 0 < D) :
     · intro _ _
       rfl
   rw [he]
-  exact inv_square_tail_le D (N - D) hD
+  exact zbH D (N - D) hD
 
-private noncomputable def siftedPrimes (W : ℕ) (R : ℝ) : Finset ℕ :=
+private noncomputable def zab (W : ℕ) (R : ℝ) : Finset ℕ :=
   (Finset.Ioc 0 ⌊R⌋₊).filter (fun p => p.Prime ∧ ¬ p ∣ W)
 
-private lemma siftedPrimes_prime {W : ℕ} {R : ℝ} {p : ℕ} (hp : p ∈ siftedPrimes W R) :
+private lemma za {W : ℕ} {R : ℝ} {p : ℕ} (hp : p ∈ zab W R) :
     p.Prime := (Finset.mem_filter.mp hp).2.1
 
-private lemma siftedPrimes_not_dvd {W : ℕ} {R : ℝ} {p : ℕ} (hp : p ∈ siftedPrimes W R) :
+private lemma zf {W : ℕ} {R : ℝ} {p : ℕ} (hp : p ∈ zab W R) :
     ¬ p ∣ W := (Finset.mem_filter.mp hp).2.2
 
-private noncomputable def localPrimeWeight (p : ℕ) : ℝ := ((p : ℝ) - 1)⁻¹
+private noncomputable def zae (p : ℕ) : ℝ := ((p : ℝ) - 1)⁻¹
 
-private lemma localPrimeWeight_nonneg {p : ℕ} (hp : p.Prime) : 0 ≤ localPrimeWeight p := by
+private lemma ze {p : ℕ} (hp : p.Prime) : 0 ≤ zae p := by
   have hp₂ : (2 : ℝ) ≤ p := by exact_mod_cast hp.two_le
   exact inv_nonneg.mpr (by linarith)
 
-private lemma siftedPrime_square_tail {D W : ℕ} (hD : 0 < D)
+private lemma za3 {D W : ℕ} (hD : 0 < D)
     (hW : ∀ p ≤ D, p.Prime → p ∣ W) (R : ℝ) :
-    ∑ p ∈ siftedPrimes W R, (localPrimeWeight p) ^ 2 ≤ 4 / (D : ℝ) := by
-  have hsub : siftedPrimes W R ⊆ Finset.Ioc D ⌊R⌋₊ := by
+    ∑ p ∈ zab W R, (zae p) ^ 2 ≤ 4 / (D : ℝ) := by
+  have hsub : zab W R ⊆ Finset.Ioc D ⌊R⌋₊ := by
     intro p hp
-    have hbound : D < p := lt_of_not_ge (fun h => siftedPrimes_not_dvd hp (hW p h (siftedPrimes_prime hp)))
+    have hbound : D < p := lt_of_not_ge (fun h => zf hp (hW p h (za hp)))
     exact Finset.mem_Ioc.mpr ⟨hbound, (Finset.mem_Ioc.mp (Finset.mem_of_mem_filter p hp)).2⟩
-  have hpoint : ∀ p ∈ siftedPrimes W R, (localPrimeWeight p) ^ 2 ≤ 4 * ((p : ℝ)⁻¹) ^ 2 := by
+  have hpoint : ∀ p ∈ zab W R, (zae p) ^ 2 ≤ 4 * ((p : ℝ)⁻¹) ^ 2 := by
     intro p hp
-    have hp₂ : (2 : ℝ) ≤ p := by exact_mod_cast (siftedPrimes_prime hp).two_le
+    have hp₂ : (2 : ℝ) ≤ p := by exact_mod_cast (za hp).two_le
     have hp₀ : (0 : ℝ) < p := by linarith
-    have hle : localPrimeWeight p ≤ 2 * (p : ℝ)⁻¹ := by
-      unfold localPrimeWeight
+    have hle : zae p ≤ 2 * (p : ℝ)⁻¹ := by
+      unfold zae
       rw [inv_eq_one_div, inv_eq_one_div, mul_one_div, div_le_div_iff₀ (by linarith) hp₀, one_mul]
       linarith
-    have hs := pow_le_pow_left₀ (localPrimeWeight_nonneg (siftedPrimes_prime hp)) hle 2
+    have hs := pow_le_pow_left₀ (ze (za hp)) hle 2
     exact hs.trans_eq (by ring)
   calc
-    _ ≤ ∑ p ∈ siftedPrimes W R, 4 * ((p : ℝ)⁻¹) ^ 2 := Finset.sum_le_sum hpoint
+    _ ≤ ∑ p ∈ zab W R, 4 * ((p : ℝ)⁻¹) ^ 2 := Finset.sum_le_sum hpoint
     _ ≤ ∑ p ∈ Finset.Ioc D ⌊R⌋₊, 4 * ((p : ℝ)⁻¹) ^ 2 :=
       Finset.sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => by positivity)
     _ ≤ _ := by
       rw [← Finset.mul_sum, div_eq_mul_inv]
-      exact mul_le_mul_of_nonneg_left (sum_inv_square_Ioc_le D ⌊R⌋₊ hD) (by norm_num)
+      exact mul_le_mul_of_nonneg_left (zbj D ⌊R⌋₊ hD) (by norm_num)
 
-private lemma global_sieve_kernel_difference {ι : Type*} [Fintype ι] [DecidableEq ι]
+private lemma z7 {ι : Type*} [Fintype ι] [DecidableEq ι]
     {D W : ℕ} (hD : 2 ≤ D) (hW : ∀ p ≤ D, p.Prime → p ∣ W) (R : ℝ) (m : Option ι)
-    (v : (siftedPrimes W R → Finset ι × Finset ι) → ℝ) {C : ℝ} (hC : 0 ≤ C)
+    (v : (zab W R → Finset ι × Finset ι) → ℝ) {C : ℝ} (hC : 0 ≤ C)
     (hv : ∀ a, |v a| ≤ C) :
-    |(∑ a : siftedPrimes W R → Finset ι × Finset ι, v a * ∏ p : siftedPrimes W R, sieveKernel p m (a p)) -
-      ∑ a : siftedPrimes W R → Finset ι × Finset ι,
-        v a * ∏ p : siftedPrimes W R, sieveDiagonal (localPrimeWeight p) m (a p)| ≤
-    C * (∏ p ∈ siftedPrimes W R, (1 + localPrimeWeight p)) ^ (Fintype.card ι + m.elim 0 (fun _ => 1)) *
+    |(∑ a : zab W R → Finset ι × Finset ι, v a * ∏ p : zab W R, zaB p m (a p)) -
+      ∑ a : zab W R → Finset ι × Finset ι,
+        v a * ∏ p : zab W R, zau (zae p) m (a p)| ≤
+    C * (∏ p ∈ zab W R, (1 + zae p)) ^ (Fintype.card ι + m.elim 0 (fun _ => 1)) *
       (Real.exp (8 * (Fintype.card (Finset ι × Finset ι) : ℝ) / D) - 1) := by
   classical
-  let T := siftedPrimes W R
+  let T := zab W R
   let K : ℝ := Fintype.card (Finset ι × Finset ι)
   let n := Fintype.card ι + m.elim 0 (fun _ => 1)
-  let b : T → ℝ := fun p => (1 + localPrimeWeight p) ^ n
+  let b : T → ℝ := fun p => (1 + zae p) ^ n
   let δ : T → ℝ := fun p => ∑ ab : Finset ι × Finset ι,
-    |sieveKernel (p : ℕ) m ab - sieveDiagonal (localPrimeWeight p) m ab|
+    |zaB (p : ℕ) m ab - zau (zae p) m ab|
   have hb : ∀ p : T, 1 ≤ b p := fun p => one_le_pow₀
-    (by linarith [localPrimeWeight_nonneg (siftedPrimes_prime p.2)])
-  have h := abs_sum_kernel_difference_le (ι := T) (α := fun _ => Finset ι × Finset ι)
-    (fun p => sieveKernel (p : ℕ) m) (fun p => sieveDiagonal (localPrimeWeight p) m)
-    v C hC hv b δ (fun p => (sieveDiagonal_mass
-      (localPrimeWeight_nonneg (siftedPrimes_prime p.2)) m).symm) (fun _ => rfl) hb
+    (by linarith [ze (za p.2)])
+  have h := zb5 (ι := T) (α := fun _ => Finset ι × Finset ι)
+    (fun p => zaB (p : ℕ) m) (fun p => zau (zae p) m)
+    v C hC hv b δ (fun p => (zbG
+      (ze (za p.2)) m).symm) (fun _ => rfl) hb
   have hδ : ∑ p : T, δ p ≤ 8 * K / (D : ℝ) := by
     calc
-      _ ≤ ∑ p : T, (2 * K) * (localPrimeWeight p) ^ 2 := by
+      _ ≤ ∑ p : T, (2 * K) * (zae p) ^ 2 := by
         refine Finset.sum_le_sum (fun p _ => ?_)
-        have hprime := siftedPrimes_prime p.2
-        have hdvd := siftedPrimes_not_dvd p.2
+        have hprime := za p.2
+        have hdvd := zf p.2
         have hgt : D < (p : ℕ) := lt_of_not_ge (fun he => hdvd (hW p he hprime))
         have hp3 : 3 ≤ (p : ℕ) := by omega
-        exact sieveKernel_local_mass_bound (by exact_mod_cast hp3) m
-      _ = 2 * K * ∑ p ∈ T, (localPrimeWeight p) ^ 2 := by
+        exact zb9 (by exact_mod_cast hp3) m
+      _ = 2 * K * ∑ p ∈ T, (zae p) ^ 2 := by
         rw [← Finset.mul_sum]
         exact congrArg (fun x : ℝ => 2 * K * x)
-          (Finset.sum_subtype T (fun _ => Iff.rfl) (fun p => (localPrimeWeight p) ^ 2)).symm
+          (Finset.sum_subtype T (fun _ => Iff.rfl) (fun p => (zae p) ^ 2)).symm
       _ ≤ 2 * K * (4 / (D : ℝ)) := mul_le_mul_of_nonneg_left
-        (siftedPrime_square_tail (by omega) hW R) (mul_nonneg (by norm_num) (Nat.cast_nonneg _))
+        (za3 (by omega) hW R) (mul_nonneg (by norm_num) (Nat.cast_nonneg _))
       _ = _ := by ring
-  have he : (∏ p : T, b p) = (∏ p ∈ T, (1 + localPrimeWeight p)) ^ n := by
+  have he : (∏ p : T, b p) = (∏ p ∈ T, (1 + zae p)) ^ n := by
     rw [← Finset.prod_pow]
-    exact (Finset.prod_subtype T (fun _ => Iff.rfl) (fun p => (1 + localPrimeWeight p) ^ n)).symm
+    exact (Finset.prod_subtype T (fun _ => Iff.rfl) (fun p => (1 + zae p) ^ n)).symm
   rw [he] at h
   exact h.trans (mul_le_mul_of_nonneg_left
     (sub_le_sub_right (Real.exp_le_exp.mpr hδ) 1)
     (mul_nonneg hC (pow_nonneg (Finset.prod_nonneg (fun p hp =>
-      by linarith [localPrimeWeight_nonneg (siftedPrimes_prime hp)])) _)))
+      by linarith [ze (za hp)])) _)))
 
 /- ### Affine progressions and the prime-count conclusion -/
 
-private lemma exists_sifted_affine_progression {ι : Type*} [Fintype ι] [DecidableEq ι]
+private lemma zX {ι : Type*} [Fintype ι] [DecidableEq ι]
     (h : ι → ℕ) (hh : Function.Injective h) {M b : ℕ} (hM : 0 < M)
     (hadm : ∀ p, p.Prime → ∃ x, ∀ i, ¬ p ∣ M * x + b + h i) (D : ℕ) :
     ∃ W ν : ℕ, 0 < W ∧ M ∣ W ∧ ν < W ∧ ν ≡ b [MOD M] ∧
@@ -1625,24 +1625,24 @@ private lemma exists_sifted_affine_progression {ι : Type*} [Fintype ι] [Decida
     exact hnp (((hv ▸ hdist : p ∣ δ (i, j)).trans hd).trans
       ((dvd_mul_left _ _).trans (dvd_mul_left _ _)))
 
-private noncomputable def primeLog (n : ℕ) : ℝ := if n.Prime then Real.log n else 0
+private noncomputable def zaR (n : ℕ) : ℝ := if n.Prime then Real.log n else 0
 
-private lemma primeLog_sum_le_card {ι : Type*} [Fintype ι] (n : ι → ℕ) {L : ℝ}
+private lemma zbt {ι : Type*} [Fintype ι] (n : ι → ℕ) {L : ℝ}
     (hL : ∀ i, (n i).Prime → Real.log (n i) ≤ L) :
-    ∑ i : ι, primeLog (n i) ≤
+    ∑ i : ι, zaR (n i) ≤
       (((Finset.univ : Finset ι).filter fun i => (n i).Prime).card : ℝ) * L := by
-  unfold primeLog
+  unfold zaR
   rw [← Finset.sum_filter]
   calc
     _ ≤ ∑ _i ∈ (Finset.univ : Finset ι).filter (fun i => (n i).Prime), L :=
       Finset.sum_le_sum (fun i hi => hL i (Finset.mem_filter.mp hi).2)
     _ = _ := by rw [Finset.sum_const, nsmul_eq_mul]
 
-private lemma exists_prime_count_of_moments {ι : Type*} [Fintype ι] (r : ℕ) (S : Finset ℕ)
+private lemma zcf {ι : Type*} [Fintype ι] (r : ℕ) (S : Finset ℕ)
     (f : ℕ → ι → ℕ) (u : ℕ → ℝ) {L : ℝ} (hL : 0 ≤ L)
     (hlog : ∀ n ∈ S, ∀ i, (f n i).Prime → Real.log (f n i) ≤ L)
     (h : (r : ℝ) * L * (∑ n ∈ S, u n ^ 2) <
-      ∑ n ∈ S, u n ^ 2 * ∑ i : ι, primeLog (f n i)) :
+      ∑ n ∈ S, u n ^ 2 * ∑ i : ι, zaR (f n i)) :
     ∃ n ∈ S, r ≤ ((Finset.univ : Finset ι).filter fun i => (f n i).Prime).card := by
   by_contra! hn
   apply (not_le_of_gt h)
@@ -1651,10 +1651,10 @@ private lemma exists_prime_count_of_moments {ι : Type*} [Fintype ι] (r : ℕ) 
   have hcard : (((Finset.univ : Finset ι).filter fun i => (f n i).Prime).card : ℝ) ≤ r :=
     Nat.cast_le.mpr (hn n hnS).le
   rw [mul_comm ((r : ℝ) * L)]
-  exact mul_le_mul_of_nonneg_left ((primeLog_sum_le_card (f n) (hlog n hnS)).trans
+  exact mul_le_mul_of_nonneg_left ((zbt (f n) (hlog n hnS)).trans
     (mul_le_mul_of_nonneg_right hcard hL)) (sq_nonneg _)
 
-private lemma exists_affine_parameter {M b n N : ℕ} (h : M * N + b < n)
+private lemma za5 {M b n N : ℕ} (h : M * N + b < n)
     (hmod : n ≡ b [MOD M]) :
     ∃ x, N < x ∧ n = M * x + b := by
   have hbn : b ≤ n := by omega
@@ -1666,155 +1666,155 @@ private lemma exists_affine_parameter {M b n N : ℕ} (h : M * N + b < n)
 
 /- ### Logarithmic boxes for the discrete variational weights -/
 
-private noncomputable def boxUpper {L : ℕ} (R : ℝ) (j : Fin L) : ℝ :=
+private noncomputable def zaE {L : ℕ} (R : ℝ) (j : Fin L) : ℝ :=
   R ^ (((j.val + 1 : ℕ) : ℝ) / L)
 
-private noncomputable def boxLower {L : ℕ} (R : ℝ) (j : Fin L) : ℝ :=
+private noncomputable def zaL {L : ℕ} (R : ℝ) (j : Fin L) : ℝ :=
   R ^ ((j.val : ℝ) / L)
 
-private noncomputable def logBox {L : ℕ} (R : ℝ) (j : Fin L) : Finset ℕ :=
-  Finset.Ioc (if j.val = 0 then 0 else ⌊boxLower R j⌋₊) ⌊boxUpper R j⌋₊
+private noncomputable def zaK {L : ℕ} (R : ℝ) (j : Fin L) : Finset ℕ :=
+  Finset.Ioc (if j.val = 0 then 0 else ⌊zaL R j⌋₊) ⌊zaE R j⌋₊
 
-private lemma boxLower_le_upper {L : ℕ} {R : ℝ} (hR : 1 ≤ R) (j : Fin L) :
-    boxLower R j ≤ boxUpper R j := by
-  unfold boxLower boxUpper
+private lemma zaX {L : ℕ} {R : ℝ} (hR : 1 ≤ R) (j : Fin L) :
+    zaL R j ≤ zaE R j := by
+  unfold zaL zaE
   exact Real.rpow_le_rpow_of_exponent_le hR (div_le_div_of_nonneg_right
     (by exact_mod_cast Nat.le_succ j.val) (Nat.cast_nonneg L))
 
-private lemma boxUpper_le_R {L : ℕ} {R : ℝ} (hR : 1 ≤ R) (j : Fin L) :
-    boxUpper R j ≤ R := by
-  unfold boxUpper
+private lemma zbR {L : ℕ} {R : ℝ} (hR : 1 ≤ R) (j : Fin L) :
+    zaE R j ≤ R := by
+  unfold zaE
   conv_rhs => rw [← Real.rpow_one R]
   exact Real.rpow_le_rpow_of_exponent_le hR ((div_le_one₀ (Nat.cast_pos.mpr
     (Nat.zero_lt_of_lt j.isLt))).mpr (by exact_mod_cast Nat.succ_le_of_lt j.isLt))
 
-private lemma logBox_subset {L : ℕ} {R : ℝ} (hR : 1 ≤ R) (j : Fin L) :
-    logBox R j ⊆ Finset.Ioc 0 ⌊R⌋₊ := by
+private lemma zbP {L : ℕ} {R : ℝ} (hR : 1 ≤ R) (j : Fin L) :
+    zaK R j ⊆ Finset.Ioc 0 ⌊R⌋₊ := by
   intro n hn
   obtain ⟨hlo, hhi⟩ := Finset.mem_Ioc.mp hn
   exact Finset.mem_Ioc.mpr ⟨(Nat.zero_le _).trans_lt hlo,
-    hhi.trans (Nat.floor_mono (boxUpper_le_R hR j))⟩
+    hhi.trans (Nat.floor_mono (zbR hR j))⟩
 
-private lemma logBox_disjoint {L : ℕ} {R : ℝ} (hR : 1 ≤ R) {i j : Fin L} (hij : i ≠ j) :
-    Disjoint (logBox R i) (logBox R j) := by
-  suffices H : ∀ a b : Fin L, a < b → Disjoint (logBox R a) (logBox R b) by
+private lemma zbg {L : ℕ} {R : ℝ} (hR : 1 ≤ R) {i j : Fin L} (hij : i ≠ j) :
+    Disjoint (zaK R i) (zaK R j) := by
+  suffices H : ∀ a b : Fin L, a < b → Disjoint (zaK R a) (zaK R b) by
     obtain h | h := lt_or_gt_of_ne hij
     · exact H _ _ h
     · exact (H _ _ h).symm
   intro a b h
   have hab : a.val < b.val := h
   have hb : b.val ≠ 0 := by omega
-  unfold logBox
+  unfold zaK
   rw [if_neg hb]
   apply Finset.Ioc_disjoint_Ioc_of_le
   apply Nat.floor_mono
   exact Real.rpow_le_rpow_of_exponent_le hR (div_le_div_of_nonneg_right
     (by exact_mod_cast Nat.succ_le_of_lt hab) (Nat.cast_nonneg L))
 
-private lemma logBox_product_le {ι : Type*} [Fintype ι] {L : ℕ} (hL : 0 < L)
+private lemma zbK {ι : Type*} [Fintype ι] {L : ℕ} (hL : 0 < L)
     {R : ℝ} (hR : 1 ≤ R) {a : ι → Fin L} {n : ι → ℕ}
-    (ha : ∑ i, ((a i).val + 1) ≤ L) (hn : ∀ i, n i ∈ logBox R (a i)) :
+    (ha : ∑ i, ((a i).val + 1) ≤ L) (hn : ∀ i, n i ∈ zaK R (a i)) :
     (∏ i, (n i : ℝ)) ≤ R := by
   have hR₀ : 0 < R := by linarith
   have hexp : (∑ i, (((a i).val + 1 : ℕ) : ℝ) / (L : ℝ)) ≤ 1 := by
     rw [← Finset.sum_div, div_le_one₀ (Nat.cast_pos.mpr hL), ← Nat.cast_sum]
     exact_mod_cast ha
   calc
-    _ ≤ ∏ i, boxUpper R (a i) := by
+    _ ≤ ∏ i, zaE R (a i) := by
       refine Finset.prod_le_prod (fun i _ => Nat.cast_nonneg _) (fun i _ => ?_)
       exact (Nat.cast_le.mpr (Finset.mem_Ioc.mp (hn i)).2).trans
         (Nat.floor_le (Real.rpow_nonneg hR₀.le _))
     _ = R ^ (∑ i, (((a i).val + 1 : ℕ) : ℝ) / (L : ℝ)) := (Real.rpow_sum_of_pos hR₀ _ _).symm
     _ ≤ R := (Real.rpow_le_rpow_of_exponent_le hR hexp).trans_eq (Real.rpow_one _)
 
-private lemma logBox_mass_asymp {W : ℕ} (hW : 0 < W) :
+private lemma zbL {W : ℕ} (hW : 0 < W) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ {L : ℕ} (R : ℝ), 1 ≤ R → ∀ j : Fin L,
-      |(∑ d ∈ logBox R j, sqfreeTotient W d) -
+      |(∑ d ∈ zaK R j, zak W d) -
         (W.totient : ℝ) / (W : ℝ) * Real.log R / (L : ℝ)| ≤ C := by
-  obtain ⟨C, hC⟩ := sum_inv_totient_asymp hW
+  obtain ⟨C, hC⟩ := zbV hW
   have hC₀ : 0 ≤ C := (abs_nonneg _).trans (hC 1 le_rfl)
   refine ⟨2 * C, by linarith, fun {L} R hR j => ?_⟩
   have hR₀ : 0 < R := by linarith
   have hL : (0 : ℝ) < L := Nat.cast_pos.mpr (Nat.zero_lt_of_lt j.isLt)
-  have hlo : 1 ≤ boxLower R j :=
+  have hlo : 1 ≤ zaL R j :=
     Real.one_le_rpow hR (div_nonneg (Nat.cast_nonneg _) hL.le)
-  have hhi : 1 ≤ boxUpper R j := hlo.trans (boxLower_le_upper hR j)
-  let f : ℝ → ℝ := fun x => ∑ d ∈ Finset.Ioc 0 ⌊x⌋₊, sqfreeTotient W d
+  have hhi : 1 ≤ zaE R j := hlo.trans (zaX hR j)
+  let f : ℝ → ℝ := fun x => ∑ d ∈ Finset.Ioc 0 ⌊x⌋₊, zak W d
   let ρ : ℝ := (W.totient : ℝ) / W
-  have hh : |f (boxUpper R j) - ρ * Real.log (boxUpper R j)| ≤ C := hC _ hhi
-  have hl : |f (boxLower R j) - ρ * Real.log (boxLower R j)| ≤ C := hC _ hlo
-  have hlog : Real.log (boxUpper R j) - Real.log (boxLower R j) = Real.log R / (L : ℝ) := by
-    unfold boxUpper boxLower
+  have hh : |f (zaE R j) - ρ * Real.log (zaE R j)| ≤ C := hC _ hhi
+  have hl : |f (zaL R j) - ρ * Real.log (zaL R j)| ≤ C := hC _ hlo
+  have hlog : Real.log (zaE R j) - Real.log (zaL R j) = Real.log R / (L : ℝ) := by
+    unfold zaE zaL
     rw [Real.log_rpow hR₀, Real.log_rpow hR₀, Nat.cast_add, Nat.cast_one]
     field_simp
     ring
   by_cases hj : j.val = 0
-  · have he : Real.log (boxUpper R j) = Real.log R / (L : ℝ) := by
-      unfold boxUpper
+  · have he : Real.log (zaE R j) = Real.log R / (L : ℝ) := by
+      unfold zaE
       rw [Real.log_rpow hR₀, hj]
       push_cast
       ring
-    rw [logBox, if_pos hj]
-    change |f (boxUpper R j) - ρ * Real.log R / (L : ℝ)| ≤ _
+    rw [zaK, if_pos hj]
+    change |f (zaE R j) - ρ * Real.log R / (L : ℝ)| ≤ _
     rw [mul_div_assoc, ← he]
     exact hh.trans (by linarith)
-  · rw [logBox, if_neg hj]
-    have he : ∑ d ∈ Finset.Ioc ⌊boxLower R j⌋₊ ⌊boxUpper R j⌋₊, sqfreeTotient W d =
-        f (boxUpper R j) - f (boxLower R j) := by
+  · rw [zaK, if_neg hj]
+    have he : ∑ d ∈ Finset.Ioc ⌊zaL R j⌋₊ ⌊zaE R j⌋₊, zak W d =
+        f (zaE R j) - f (zaL R j) := by
       unfold f
       rw [← Finset.Ioc_union_Ioc_eq_Ioc (Nat.zero_le _)
-        (Nat.floor_mono (boxLower_le_upper hR j)), Finset.sum_union
+        (Nat.floor_mono (zaX hR j)), Finset.sum_union
           (Finset.Ioc_disjoint_Ioc_of_le le_rfl), add_sub_cancel_left]
     rw [he]
-    change |f (boxUpper R j) - f (boxLower R j) - ρ * Real.log R / (L : ℝ)| ≤ _
+    change |f (zaE R j) - f (zaL R j) - ρ * Real.log R / (L : ℝ)| ≤ _
     rw [mul_div_assoc, ← hlog, mul_sub]
-    have he' : f (boxUpper R j) - f (boxLower R j) -
-        (ρ * Real.log (boxUpper R j) - ρ * Real.log (boxLower R j)) =
-        (f (boxUpper R j) - ρ * Real.log (boxUpper R j)) -
-        (f (boxLower R j) - ρ * Real.log (boxLower R j)) := by ring
+    have he' : f (zaE R j) - f (zaL R j) -
+        (ρ * Real.log (zaE R j) - ρ * Real.log (zaL R j)) =
+        (f (zaE R j) - ρ * Real.log (zaE R j)) -
+        (f (zaL R j) - ρ * Real.log (zaL R j)) := by ring
     rw [he']
-    have htri := abs_sub_le (f (boxUpper R j) - ρ * Real.log (boxUpper R j)) 0
-      (f (boxLower R j) - ρ * Real.log (boxLower R j))
+    have htri := abs_sub_le (f (zaE R j) - ρ * Real.log (zaE R j)) 0
+      (f (zaL R j) - ρ * Real.log (zaL R j))
     simp only [sub_zero, zero_sub, abs_neg] at htri
     exact htri.trans (by linarith only [hh, hl])
 
-private def primeSubsetValue {T : Finset ℕ} (s : Finset T) : ℕ :=
+private def zaa {T : Finset ℕ} (s : Finset T) : ℕ :=
   ∏ p ∈ s, (p : ℕ)
 
-private noncomputable def primeSubsetWeight {T : Finset ℕ} (s : Finset T) : ℝ :=
-  ∏ p ∈ s, localPrimeWeight p
+private noncomputable def zao {T : Finset ℕ} (s : Finset T) : ℝ :=
+  ∏ p ∈ s, zae p
 
-private lemma sum_sifted_subsets_eq (W : ℕ) (R : ℝ) (A : Finset ℕ)
+private lemma zbi (W : ℕ) (R : ℝ) (A : Finset ℕ)
     (hA : A ⊆ Finset.Ioc 0 ⌊R⌋₊) :
-    (∑ s ∈ (Finset.univ : Finset (Finset (siftedPrimes W R))).filter
-      (fun s => primeSubsetValue s ∈ A), primeSubsetWeight s) =
-        ∑ n ∈ A, sqfreeTotient W n := by
+    (∑ s ∈ (Finset.univ : Finset (Finset (zab W R))).filter
+      (fun s => zaa s ∈ A), zao s) =
+        ∑ n ∈ A, zak W n := by
   classical
-  let T := siftedPrimes W R
+  let T := zab W R
   let e : T ↪ ℕ := ⟨Subtype.val, Subtype.val_injective⟩
-  let S := (Finset.univ : Finset (Finset T)).filter (fun s => primeSubsetValue s ∈ A)
+  let S := (Finset.univ : Finset (Finset T)).filter (fun s => zaa s ∈ A)
   have hprime : ∀ s : Finset T, ∀ p ∈ s.map e, p.Prime := by
     intro s p hp
     obtain ⟨p, _, rfl⟩ := Finset.mem_map.mp hp
-    exact siftedPrimes_prime p.2
+    exact za p.2
   have hndvd : ∀ s : Finset T, ∀ p ∈ s.map e, ¬ p ∣ W := by
     intro s p hp
     obtain ⟨p, _, rfl⟩ := Finset.mem_map.mp hp
-    exact siftedPrimes_not_dvd p.2
-  have hval (s : Finset T) : (∏ p ∈ s.map e, p) = primeSubsetValue s := by
+    exact zf p.2
+  have hval (s : Finset T) : (∏ p ∈ s.map e, p) = zaa s := by
     rw [Finset.prod_map]; rfl
-  have hinj : Function.Injective (primeSubsetValue (T := T)) := by
+  have hinj : Function.Injective (zaa (T := T)) := by
     intro s t hst
     apply Finset.map_injective e
     rw [← Nat.primeFactors_prod (hprime s), ← Nat.primeFactors_prod (hprime t), hval, hval, hst]
-  have hweight (s : Finset T) : sqfreeTotient W (primeSubsetValue s) = primeSubsetWeight s := by
-    rw [← hval s, sqfreeTotient_prod_primes (hprime s) (hndvd s), Finset.prod_map]
+  have hweight (s : Finset T) : zak W (zaa s) = zao s := by
+    rw [← hval s, zL (hprime s) (hndvd s), Finset.prod_map]
     rfl
-  change (∑ s ∈ S, primeSubsetWeight s) = _
+  change (∑ s ∈ S, zao s) = _
   calc
-    _ = ∑ s ∈ S, sqfreeTotient W (primeSubsetValue s) :=
+    _ = ∑ s ∈ S, zak W (zaa s) :=
       Finset.sum_congr rfl (fun s _ => (hweight s).symm)
-    _ = ∑ n ∈ S.image primeSubsetValue, sqfreeTotient W n := (Finset.sum_image hinj.injOn).symm
+    _ = ∑ n ∈ S.image zaa, zak W n := (Finset.sum_image hinj.injOn).symm
     _ = _ := by
       refine Finset.sum_subset (fun n hn => ?_) (fun n hn hnS => ?_)
       · obtain ⟨s, hs, rfl⟩ := Finset.mem_image.mp hn
@@ -1822,7 +1822,7 @@ private lemma sum_sifted_subsets_eq (W : ℕ) (R : ℝ) (A : Finset ℕ)
       · by_contra hne
         have hgood : Squarefree n ∧ n.Coprime W := by
           by_contra h
-          exact hne (by simp [sqfreeTotient, h])
+          exact hne (by simp [zak, h])
         have hsub : n.primeFactors ⊆ T := by
           intro p hp
           obtain ⟨hp', hpd, hn₀⟩ := Nat.mem_primeFactors.mp hp
@@ -1839,14 +1839,14 @@ private lemma sum_sifted_subsets_eq (W : ℕ) (R : ℝ) (A : Finset ℕ)
           · intro hp
             exact Finset.mem_map.mpr ⟨⟨p, hsub hp⟩, Finset.mem_filter.mpr
               ⟨Finset.mem_attach _ _, hp⟩, rfl⟩
-        have hsn : primeSubsetValue s = n := by
+        have hsn : zaa s = n := by
           rw [← hval s, hs, Nat.prod_primeFactors_of_squarefree hgood.1]
         exact hnS (Finset.mem_image.mpr ⟨s, Finset.mem_filter.mpr
           ⟨Finset.mem_univ _, hsn.symm ▸ hn⟩, hsn⟩)
 
 /- ### Reindexing the diagonal by coordinates -/
 
-private def transposeSievePair {β ι : Type*} [Fintype β] [Fintype ι]
+private def zaO {β ι : Type*} [Fintype β] [Fintype ι]
     [DecidableEq β] [DecidableEq ι] :
     (β → Finset ι × Finset ι) ≃ (ι → Finset β × Finset β) where
   toFun a i := (Finset.univ.filter (fun p => i ∈ (a p).1),
@@ -1860,25 +1860,25 @@ private def transposeSievePair {β ι : Type*} [Fintype β] [Fintype ι]
     funext i
     apply Prod.ext <;> ext p <;> simp
 
-private noncomputable def sieveDiagonalCell {ι : Type*} [DecidableEq ι]
+private noncomputable def zaD {ι : Type*} [DecidableEq ι]
     (w : ℝ) (m : Option ι) (i : ι) (a b : Finset ι) : ℝ :=
   if some i = m then
     (if i ∈ a then w else 1) * (if i ∈ b then w else 1)
   else if (i ∈ a ↔ i ∈ b) then (if i ∈ a then w else 1) else 0
 
-private lemma sieveMask_mem {ι : Type*} [DecidableEq ι]
+private lemma zaY {ι : Type*} [DecidableEq ι]
     (m : Option ι) (a : Finset ι) (i : ι) :
-    i ∈ sieveMask m a ↔ some i ≠ m ∧ i ∈ a := by
-  cases m <;> simp [sieveMask]
+    i ∈ zar m a ↔ some i ≠ m ∧ i ∈ a := by
+  cases m <;> simp [zar]
 
-private lemma sieveDiagonal_eq_cells {ι : Type*} [Fintype ι] [DecidableEq ι]
+private lemma zbb {ι : Type*} [Fintype ι] [DecidableEq ι]
     (w : ℝ) (m : Option ι) (a b : Finset ι) :
-    sieveDiagonal w m (a, b) = ∏ i : ι, sieveDiagonalCell w m i a b := by
+    zau w m (a, b) = ∏ i : ι, zaD w m i a b := by
   classical
-  have he : sieveMask m a = sieveMask m b ↔
+  have he : zar m a = zar m b ↔
       ∀ i, some i ≠ m → (i ∈ a ↔ i ∈ b) := by
     rw [Finset.ext_iff]
-    simp only [sieveMask_mem]
+    simp only [zaY]
     constructor
     · intro h i hi
       simpa [hi] using h i
@@ -1886,66 +1886,66 @@ private lemma sieveDiagonal_eq_cells {ι : Type*} [Fintype ι] [DecidableEq ι]
       by_cases hi : some i = m
       · simp [hi]
       · simp [hi, h i hi]
-  by_cases h : sieveMask m a = sieveMask m b
-  · unfold sieveDiagonal
+  by_cases h : zar m a = zar m b
+  · unfold zau
     rw [if_pos h]
-    have hpoint : ∀ i : ι, sieveDiagonalCell w m i a b =
+    have hpoint : ∀ i : ι, zaD w m i a b =
         (if i ∈ a then w else 1) * (if some i = m ∧ i ∈ b then w else 1) := by
       intro i
       by_cases hi : some i = m
-      · simp [sieveDiagonalCell, hi]
-      · simp [sieveDiagonalCell, hi, (he.mp h) i hi]
+      · simp [zaD, hi]
+      · simp [zaD, hi, (he.mp h) i hi]
     simp only [hpoint, Finset.prod_mul_distrib]
     rw [← Finset.prod_filter, ← Finset.prod_filter]
     simp only [Finset.filter_mem_eq_inter, Finset.univ_inter, Finset.prod_const]
     have hcard : (Finset.univ.filter (fun i : ι => some i = m ∧ i ∈ b)).card =
-        b.card - (sieveMask m b).card := by
+        b.card - (zar m b).card := by
       have heq : Finset.univ.filter (fun i : ι => some i = m ∧ i ∈ b) =
           b.filter (fun i => some i = m) := by ext i; simp [and_comm]
       rw [heq]
-      have herase : b.filter (fun i => some i ≠ m) = sieveMask m b := by
+      have herase : b.filter (fun i => some i ≠ m) = zar m b := by
         ext i
-        simp [sieveMask_mem, and_comm]
+        simp [zaY, and_comm]
       have hsplit := Finset.card_filter_add_card_filter_not
         (s := b) (p := fun i => some i = m)
       rw [herase] at hsplit
       omega
     rw [hcard, ← pow_add, ← h]
-    have hle : (sieveMask m a).card ≤ b.card := h ▸ Finset.card_le_card (sieveMask_subset m b)
+    have hle : (zar m a).card ≤ b.card := h ▸ Finset.card_le_card (zbS m b)
     congr 1
     omega
-  · unfold sieveDiagonal
+  · unfold zau
     rw [if_neg h]
     obtain ⟨i, hn⟩ := not_forall.mp (he.not.mp h)
     have hi : some i ≠ m := fun hi => hn (fun hh => (hh hi).elim)
     have hab : ¬ (i ∈ a ↔ i ∈ b) := fun hh => hn (fun _ => hh)
     symm
-    exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp [sieveDiagonalCell, hi, hab])
+    exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp [zaD, hi, hab])
 
-private noncomputable def coordinateDiagonal {β ι : Type*} [DecidableEq β] [DecidableEq ι]
+private noncomputable def zay {β ι : Type*} [DecidableEq β] [DecidableEq ι]
     (w : β → ℝ) (m : Option ι) (i : ι) (st : Finset β × Finset β) : ℝ :=
   if some i = m then (∏ p ∈ st.1, w p) * (∏ p ∈ st.2, w p)
   else if st.1 = st.2 then ∏ p ∈ st.1, w p else 0
 
-private lemma prod_sieveDiagonal_transpose {β ι : Type*} [Fintype β] [Fintype ι]
+private lemma zb8 {β ι : Type*} [Fintype β] [Fintype ι]
     [DecidableEq β] [DecidableEq ι] (w : β → ℝ) (m : Option ι)
     (a : β → Finset ι × Finset ι) :
-    (∏ p : β, sieveDiagonal (w p) m (a p)) =
-      ∏ i : ι, coordinateDiagonal w m i (transposeSievePair a i) := by
+    (∏ p : β, zau (w p) m (a p)) =
+      ∏ i : ι, zay w m i (zaO a i) := by
   classical
-  have hc : (∏ p : β, sieveDiagonal (w p) m (a p)) =
-      ∏ p : β, ∏ i : ι, sieveDiagonalCell (w p) m i (a p).1 (a p).2 := by
-    exact Finset.prod_congr rfl (fun p _ => sieveDiagonal_eq_cells _ _ _ _)
+  have hc : (∏ p : β, zau (w p) m (a p)) =
+      ∏ p : β, ∏ i : ι, zaD (w p) m i (a p).1 (a p).2 := by
+    exact Finset.prod_congr rfl (fun p _ => zbb _ _ _ _)
   rw [hc, Finset.prod_comm]
   refine Finset.prod_congr rfl (fun i _ => ?_)
   let s : Finset β := Finset.univ.filter (fun p => i ∈ (a p).1)
   let t : Finset β := Finset.univ.filter (fun p => i ∈ (a p).2)
-  change (∏ p : β, sieveDiagonalCell (w p) m i (a p).1 (a p).2) =
-    coordinateDiagonal w m i (s, t)
+  change (∏ p : β, zaD (w p) m i (a p).1 (a p).2) =
+    zay w m i (s, t)
   by_cases hi : some i = m
-  · simp only [sieveDiagonalCell, coordinateDiagonal, if_pos hi, Finset.prod_mul_distrib]
+  · simp only [zaD, zay, if_pos hi, Finset.prod_mul_distrib]
     rw [← Finset.prod_filter, ← Finset.prod_filter]
-  · simp only [sieveDiagonalCell, coordinateDiagonal, if_neg hi]
+  · simp only [zaD, zay, if_neg hi]
     have he : s = t ↔ ∀ p : β, i ∈ (a p).1 ↔ i ∈ (a p).2 := by
       rw [Finset.ext_iff]
       simp [s, t]
@@ -1957,26 +1957,26 @@ private lemma prod_sieveDiagonal_transpose {β ι : Type*} [Fintype β] [Fintype
       obtain ⟨p, hp⟩ := not_forall.mp (he.not.mp h)
       exact Finset.prod_eq_zero (Finset.mem_univ p) (if_neg hp)
 
-private lemma sum_sieveDiagonal_transpose {β ι : Type*} [Fintype β] [Fintype ι]
+private lemma zb2 {β ι : Type*} [Fintype β] [Fintype ι]
     [DecidableEq β] [DecidableEq ι] (w : β → ℝ) (m : Option ι)
     (v : (ι → Finset β × Finset β) → ℝ) :
-    (∑ a : β → Finset ι × Finset ι, v (transposeSievePair a) * ∏ p : β, sieveDiagonal (w p) m (a p)) =
-      ∑ b : ι → Finset β × Finset β, v b * ∏ i : ι, coordinateDiagonal w m i (b i) := by
-  apply Fintype.sum_equiv transposeSievePair
+    (∑ a : β → Finset ι × Finset ι, v (zaO a) * ∏ p : β, zau (w p) m (a p)) =
+      ∑ b : ι → Finset β × Finset β, v b * ∏ i : ι, zay w m i (b i) := by
+  apply Fintype.sum_equiv zaO
   intro a
-  rw [prod_sieveDiagonal_transpose]
+  rw [zb8]
 
 /- ### Prime progression errors -/
 
-private def residueRange (N q a : ℕ) : Finset ℕ :=
+private def zaw (N q a : ℕ) : Finset ℕ :=
   (Finset.range (N + 1)).filter (fun n => n ≡ a [MOD q])
 
-private lemma residueRange_card_bounds {N q a : ℕ} (hq : 0 < q) :
-    N / q ≤ (residueRange N q a).card ∧ (residueRange N q a).card ≤ N / q + 1 := by
+private lemma za0 {N q a : ℕ} (hq : 0 < q) :
+    N / q ≤ (zaw N q a).card ∧ (zaw N q a).card ≤ N / q + 1 := by
   constructor
   · rw [← Finset.card_range (N / q)]
     refine Finset.card_le_card_of_injOn (fun j => q * j + a % q) (fun j hj => ?_) ?_
-    · change q * j + a % q ∈ residueRange N q a
+    · change q * j + a % q ∈ zaw N q a
       have hj' := Finset.mem_range.mp hj
       have hm := Nat.mod_lt a hq
       have hmul : q * (j + 1) ≤ q * (N / q) := Nat.mul_le_mul_left q (by omega)
@@ -1999,26 +1999,26 @@ private lemma residueRange_card_bounds {N q a : ℕ} (hq : 0 < q) :
         (Finset.mem_filter.mp hm).2.trans (Finset.mem_filter.mp hn).2.symm
       rw [← Nat.div_add_mod m q, ← Nat.div_add_mod n q, h, he]
 
-private lemma residueRange_error {x : ℝ} (hx : 0 ≤ x) {q a : ℕ} (hq : 0 < q) :
-    |((residueRange ⌊x⌋₊ q a).card : ℝ) - x / (q : ℝ)| ≤ 1 := by
-  obtain ⟨hl, hu⟩ := residueRange_card_bounds (N := ⌊x⌋₊) (a := a) hq
+private lemma zU {x : ℝ} (hx : 0 ≤ x) {q a : ℕ} (hq : 0 < q) :
+    |((zaw ⌊x⌋₊ q a).card : ℝ) - x / (q : ℝ)| ≤ 1 := by
+  obtain ⟨hl, hu⟩ := za0 (N := ⌊x⌋₊) (a := a) hq
   have hnn : 0 ≤ x / (q : ℝ) := div_nonneg hx (Nat.cast_nonneg q)
   have hf : (⌊x⌋₊ / q : ℕ) = ⌊x / (q : ℝ)⌋₊ := (Nat.floor_div_natCast _ _).symm
   rw [hf] at hl hu
-  have hrl : (↑⌊x / (q : ℝ)⌋₊ : ℝ) ≤ (residueRange ⌊x⌋₊ q a).card := by exact_mod_cast hl
-  have hru : ((residueRange ⌊x⌋₊ q a).card : ℝ) ≤ ↑⌊x / (q : ℝ)⌋₊ + 1 := by exact_mod_cast hu
+  have hrl : (↑⌊x / (q : ℝ)⌋₊ : ℝ) ≤ (zaw ⌊x⌋₊ q a).card := by exact_mod_cast hl
+  have hru : ((zaw ⌊x⌋₊ q a).card : ℝ) ≤ ↑⌊x / (q : ℝ)⌋₊ + 1 := by exact_mod_cast hu
   rw [abs_le]
   constructor
   · linarith [Nat.lt_floor_add_one (x / (q : ℝ))]
   · linarith [Nat.floor_le hnn]
 
-private lemma residueInterval_error {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) {q a : ℕ} (hq : 0 < q) :
+private lemma zbl {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) {q a : ℕ} (hq : 0 < q) :
     |(((Finset.Ioc ⌊x⌋₊ ⌊y⌋₊).filter (fun n => n ≡ a [MOD q])).card : ℝ) -
       (y - x) / (q : ℝ)| ≤ 2 := by
-  have he : residueRange ⌊x⌋₊ q a ∪
-      ((Finset.Ioc ⌊x⌋₊ ⌊y⌋₊).filter (fun n => n ≡ a [MOD q])) = residueRange ⌊y⌋₊ q a := by
+  have he : zaw ⌊x⌋₊ q a ∪
+      ((Finset.Ioc ⌊x⌋₊ ⌊y⌋₊).filter (fun n => n ≡ a [MOD q])) = zaw ⌊y⌋₊ q a := by
     ext n
-    simp only [residueRange, Finset.mem_union, Finset.mem_filter, Finset.mem_range, Finset.mem_Ioc]
+    simp only [zaw, Finset.mem_union, Finset.mem_filter, Finset.mem_range, Finset.mem_Ioc]
     have hh := Nat.floor_mono hxy
     constructor
     · rintro (⟨h, hr⟩ | ⟨⟨_, h⟩, hr⟩)
@@ -2028,7 +2028,7 @@ private lemma residueInterval_error {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) {
       by_cases hn' : n ≤ ⌊x⌋₊
       · exact Or.inl ⟨by omega, hr⟩
       · exact Or.inr ⟨⟨by omega, by omega⟩, hr⟩
-  have hdis : Disjoint (residueRange ⌊x⌋₊ q a)
+  have hdis : Disjoint (zaw ⌊x⌋₊ q a)
       ((Finset.Ioc ⌊x⌋₊ ⌊y⌋₊).filter (fun n => n ≡ a [MOD q])) := by
     refine Finset.disjoint_left.mpr (fun n hn hn' => ?_)
     have hl := Finset.mem_range.mp (Finset.mem_filter.mp hn).1
@@ -2040,57 +2040,57 @@ private lemma residueInterval_error {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) {
   push_cast at hcast
   have hdiff : (((Finset.Ioc ⌊x⌋₊ ⌊y⌋₊).filter (fun n => n ≡ a [MOD q])).card : ℝ) -
       (y - x) / (q : ℝ) =
-    (((residueRange ⌊y⌋₊ q a).card : ℝ) - y / (q : ℝ)) -
-      (((residueRange ⌊x⌋₊ q a).card : ℝ) - x / (q : ℝ)) := by
+    (((zaw ⌊y⌋₊ q a).card : ℝ) - y / (q : ℝ)) -
+      (((zaw ⌊x⌋₊ q a).card : ℝ) - x / (q : ℝ)) := by
     rw [sub_div]
     linarith only [hcast]
   rw [hdiff]
-  have htri := abs_sub_le (((residueRange ⌊y⌋₊ q a).card : ℝ) - y / (q : ℝ)) 0
-    (((residueRange ⌊x⌋₊ q a).card : ℝ) - x / (q : ℝ))
+  have htri := abs_sub_le (((zaw ⌊y⌋₊ q a).card : ℝ) - y / (q : ℝ)) 0
+    (((zaw ⌊x⌋₊ q a).card : ℝ) - x / (q : ℝ))
   simp only [sub_zero, zero_sub, abs_neg] at htri
   exact htri.trans (by
-    have h := add_le_add (residueRange_error (hx.trans hxy) (a := a) hq)
-      (residueRange_error hx (a := a) hq)
+    have h := add_le_add (zU (hx.trans hxy) (a := a) hq)
+      (zU hx (a := a) hq)
     norm_num at h ⊢
     exact h)
 
-private noncomputable def thetaProgression (x : ℝ) (q a : ℕ) : ℝ :=
+private noncomputable def zat (x : ℝ) (q a : ℕ) : ℝ :=
   ∑ p ∈ (Finset.range (⌊x⌋₊ + 1)).filter (fun p => p.Prime ∧ p ≡ a [MOD q]), Real.log p
 
-private noncomputable def progressionError (x : ℝ) (q a : ℕ) : ℝ :=
-  |thetaProgression x q a - x / (q.totient : ℝ)|
+private noncomputable def zaC (x : ℝ) (q a : ℕ) : ℝ :=
+  |zat x q a - x / (q.totient : ℝ)|
 
-private def coprimeResidues (q : ℕ) : Finset ℕ :=
+private def zaP (q : ℕ) : Finset ℕ :=
   (Finset.range (q + 2)).filter (fun a => a.Coprime q)
 
-private lemma coprimeResidues_nonempty (q : ℕ) : (coprimeResidues q).Nonempty :=
+private lemma zQ (q : ℕ) : (zaP q).Nonempty :=
   ⟨1, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), Nat.coprime_one_left _⟩⟩
 
-private noncomputable def worstProgressionError (x : ℝ) (q : ℕ) : ℝ :=
-  ((coprimeResidues q).image (progressionError x q)).max'
-    ((coprimeResidues_nonempty q).image _)
+private noncomputable def zad (x : ℝ) (q : ℕ) : ℝ :=
+  ((zaP q).image (zaC x q)).max'
+    ((zQ q).image _)
 
-private lemma exists_worst_progression_residue (x : ℝ) (q : ℕ) :
-    ∃ a : ℕ, a.Coprime q ∧ worstProgressionError x q = progressionError x q a := by
-  have h := Finset.max'_mem ((coprimeResidues q).image (progressionError x q))
-    ((coprimeResidues_nonempty q).image _)
+private lemma zh (x : ℝ) (q : ℕ) :
+    ∃ a : ℕ, a.Coprime q ∧ zad x q = zaC x q a := by
+  have h := Finset.max'_mem ((zaP q).image (zaC x q))
+    ((zQ q).image _)
   obtain ⟨a, ha, he⟩ := Finset.mem_image.mp h
   exact ⟨a, (Finset.mem_filter.mp ha).2, he.symm⟩
 
-private lemma worstProgressionError_nonneg (x : ℝ) (q : ℕ) : 0 ≤ worstProgressionError x q := by
-  obtain ⟨a, -, ha⟩ := exists_worst_progression_residue x q
+private lemma zb (x : ℝ) (q : ℕ) : 0 ≤ zad x q := by
+  obtain ⟨a, -, ha⟩ := zh x q
   exact ha ▸ abs_nonneg _
 
-private lemma progressionError_le_worst {x : ℝ} {q a : ℕ} (hq : 0 < q) (ha : a.Coprime q) :
-    progressionError x q a ≤ worstProgressionError x q := by
+private lemma zM {x : ℝ} {q a : ℕ} (hq : 0 < q) (ha : a.Coprime q) :
+    zaC x q a ≤ zad x q := by
   have hcop : (a % q).Coprime q := by
     change Nat.gcd (a % q) q = 1
     rw [← Nat.gcd_rec, Nat.gcd_comm]
     exact ha
-  have hamem : a % q ∈ coprimeResidues q :=
+  have hamem : a % q ∈ zaP q :=
     Finset.mem_filter.mpr ⟨Finset.mem_range.mpr ((Nat.mod_lt _ hq).trans (by omega)), hcop⟩
-  have he : progressionError x q (a % q) = progressionError x q a := by
-    unfold progressionError thetaProgression
+  have he : zaC x q (a % q) = zaC x q a := by
+    unfold zaC zat
     have hsets : ((Finset.range (⌊x⌋₊ + 1)).filter (fun p => p.Prime ∧ p ≡ a % q [MOD q])) =
         (Finset.range (⌊x⌋₊ + 1)).filter (fun p => p.Prime ∧ p ≡ a [MOD q]) := by
       ext p
@@ -2101,25 +2101,25 @@ private lemma progressionError_le_worst {x : ℝ} {q a : ℕ} (hq : 0 < q) (ha :
   rw [← he]
   exact Finset.le_max' _ _ (Finset.mem_image_of_mem _ hamem)
 
-private lemma progressionError_crude {x : ℝ} (hx : 2 ≤ x) {q a : ℕ} (hq : 0 < q)
+private lemma zbd {x : ℝ} (hx : 2 ≤ x) {q a : ℕ} (hq : 0 < q)
     (hqx : (q : ℝ) ≤ x) :
-    progressionError x q a ≤ (2 * Real.log x + 1) * (x / (q.totient : ℝ)) := by
+    zaC x q a ≤ (2 * Real.log x + 1) * (x / (q.totient : ℝ)) := by
   have hq' : (0 : ℝ) < q := Nat.cast_pos.mpr hq
   have hφ : (0 : ℝ) < q.totient := Nat.cast_pos.mpr (Nat.totient_pos.mpr hq)
   have hlog : 0 ≤ Real.log x := Real.log_nonneg (by linarith)
-  have hpos : 0 ≤ thetaProgression x q a := Finset.sum_nonneg (fun p _ => Real.log_natCast_nonneg p)
-  have hsize := (abs_le.mp (residueRange_error (by linarith : 0 ≤ x) (a := a) hq)).2
-  have hsz : ((residueRange ⌊x⌋₊ q a).card : ℝ) ≤ 2 * (x / (q.totient : ℝ)) := by
+  have hpos : 0 ≤ zat x q a := Finset.sum_nonneg (fun p _ => Real.log_natCast_nonneg p)
+  have hsize := (abs_le.mp (zU (by linarith : 0 ≤ x) (a := a) hq)).2
+  have hsz : ((zaw ⌊x⌋₊ q a).card : ℝ) ≤ 2 * (x / (q.totient : ℝ)) := by
     have h₁ : 1 ≤ x / (q : ℝ) := (le_div_iff₀ hq').mpr (by simpa using hqx)
     have h₂ : x / (q : ℝ) ≤ x / (q.totient : ℝ) :=
       div_le_div_of_nonneg_left (by linarith) hφ (Nat.cast_le.mpr (Nat.totient_le q))
     linarith
-  have ht : thetaProgression x q a ≤ (2 * (x / (q.totient : ℝ))) * Real.log x := by
+  have ht : zat x q a ≤ (2 * (x / (q.totient : ℝ))) * Real.log x := by
     have hsub : (Finset.range (⌊x⌋₊ + 1)).filter (fun p => p.Prime ∧ p ≡ a [MOD q]) ⊆
-        residueRange ⌊x⌋₊ q a := fun p hp =>
+        zaw ⌊x⌋₊ q a := fun p hp =>
       Finset.mem_filter.mpr ⟨(Finset.mem_filter.mp hp).1, (Finset.mem_filter.mp hp).2.2⟩
     apply (Finset.sum_le_sum_of_subset_of_nonneg hsub (fun p _ _ => Real.log_natCast_nonneg p)).trans
-    have hterm : ∀ p ∈ residueRange ⌊x⌋₊ q a, Real.log p ≤ Real.log x := by
+    have hterm : ∀ p ∈ zaw ⌊x⌋₊ q a, Real.log p ≤ Real.log x := by
       intro p hp
       by_cases hp₀ : p = 0
       · simpa [hp₀] using hlog
@@ -2127,95 +2127,73 @@ private lemma progressionError_crude {x : ℝ} (hx : 2 ≤ x) {q a : ℕ} (hq : 
         exact Real.log_le_log (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hp₀))
           ((Nat.cast_le.mpr (Nat.le_of_lt_succ hp')).trans (Nat.floor_le (by linarith)))
     calc
-      _ ≤ ∑ _p ∈ residueRange ⌊x⌋₊ q a, Real.log x := Finset.sum_le_sum hterm
-      _ = ((residueRange ⌊x⌋₊ q a).card : ℝ) * Real.log x := by simp [nsmul_eq_mul]
+      _ ≤ ∑ _p ∈ zaw ⌊x⌋₊ q a, Real.log x := Finset.sum_le_sum hterm
+      _ = ((zaw ⌊x⌋₊ q a).card : ℝ) * Real.log x := by simp [nsmul_eq_mul]
       _ ≤ _ := mul_le_mul_of_nonneg_right hsz hlog
-  unfold progressionError
+  unfold zaC
   rw [abs_le]
   constructor <;> nlinarith only [hpos, ht, div_nonneg (show 0 ≤ x by linarith) hφ.le,
     mul_nonneg (div_nonneg (show 0 ≤ x by linarith) hφ.le) hlog]
 
-private lemma worstProgressionError_crude {x : ℝ} (hx : 2 ≤ x) {q : ℕ} (hq : 0 < q)
+private lemma zb4 {x : ℝ} (hx : 2 ≤ x) {q : ℕ} (hq : 0 < q)
     (hqx : (q : ℝ) ≤ x) :
-    worstProgressionError x q ≤ (2 * Real.log x + 1) * (x / (q.totient : ℝ)) := by
-  obtain ⟨a, -, ha⟩ := exists_worst_progression_residue x q
+    zad x q ≤ (2 * Real.log x + 1) * (x / (q.totient : ℝ)) := by
+  obtain ⟨a, -, ha⟩ := zh x q
   rw [ha]
-  exact progressionError_crude hx hq hqx
+  exact zbd hx hq hqx
 
 private def HasBombieriVinogradov : Prop :=
   ∀ A : ℝ, 0 < A → ∃ B C : ℝ, ∀ x : ℝ, 2 ≤ x →
     ∀ a : ℕ → ℕ, (∀ q, (a q).Coprime q) →
-      ∑ q ∈ Finset.Icc 1 ⌊Real.sqrt x / Real.log x ^ B⌋₊, progressionError x q (a q)
+      ∑ q ∈ Finset.Icc 1 ⌊Real.sqrt x / Real.log x ^ B⌋₊, zaC x q (a q)
         ≤ C * x / Real.log x ^ A
 
-private lemma sum_worstProgressionError {hbv : HasBombieriVinogradov} {A : ℝ} (hA : 0 < A) :
+private lemma zaS {hbv : HasBombieriVinogradov} {A : ℝ} (hA : 0 < A) :
     ∃ B C : ℝ, ∀ x : ℝ, 2 ≤ x → ∀ Q : ℕ, Q ≤ ⌊Real.sqrt x / Real.log x ^ B⌋₊ →
-      ∑ q ∈ Finset.Icc 1 Q, worstProgressionError x q ≤ C * x / Real.log x ^ A := by
+      ∑ q ∈ Finset.Icc 1 Q, zad x q ≤ C * x / Real.log x ^ A := by
   obtain ⟨B, C, h⟩ := hbv A hA
   refine ⟨B, C, fun x hx Q hQ => ?_⟩
-  choose a ha he using (exists_worst_progression_residue x)
+  choose a ha he using (zh x)
   have hsum := h x hx a ha
   calc
-    _ ≤ ∑ q ∈ Finset.Icc 1 ⌊Real.sqrt x / Real.log x ^ B⌋₊, worstProgressionError x q :=
+    _ ≤ ∑ q ∈ Finset.Icc 1 ⌊Real.sqrt x / Real.log x ^ B⌋₊, zad x q :=
       Finset.sum_le_sum_of_subset_of_nonneg
         (fun q hq => Finset.mem_Icc.mpr ⟨(Finset.mem_Icc.mp hq).1, (Finset.mem_Icc.mp hq).2.trans hQ⟩)
-        (fun q _ _ => worstProgressionError_nonneg x q)
+        (fun q _ _ => zb x q)
     _ ≤ _ := by simp_rw [he]; exact hsum
 
-private lemma weighted_worstProgressionError_sq {x : ℝ} (hx : 2 ≤ x) {Q : ℕ}
-    (hQ : (Q : ℝ) ≤ x) (w : ℕ → ℝ) :
-    (∑ q ∈ Finset.Icc 1 Q, w q * worstProgressionError x q) ^ 2 ≤
-      (∑ q ∈ Finset.Icc 1 Q, worstProgressionError x q) * ((2 * Real.log x + 1) * x) *
-        ∑ q ∈ Finset.Icc 1 Q, (w q) ^ 2 / (q.totient : ℝ) := by
-  let I := Finset.Icc 1 Q
-  let E := worstProgressionError x
-  have hE : ∀ q, 0 ≤ E q := worstProgressionError_nonneg x
-  calc
-    _ ≤ (∑ q ∈ I, E q) * ∑ q ∈ I, (w q) ^ 2 * E q := by
-      exact Finset.sum_sq_le_sum_mul_sum_of_sq_le_mul I (fun q _ => hE q)
-        (fun q _ => mul_nonneg (sq_nonneg _) (hE q))
-        (fun q _ => by ring_nf; exact le_rfl)
-    _ ≤ _ := by
-      rw [mul_assoc]
-      apply mul_le_mul_of_nonneg_left _ (Finset.sum_nonneg (fun q _ => hE q))
-      rw [Finset.mul_sum]
-      refine Finset.sum_le_sum (fun q hq => ?_)
-      obtain ⟨hlo, hhi⟩ := Finset.mem_Icc.mp hq
-      have he := worstProgressionError_crude hx hlo ((Nat.cast_le.mpr hhi).trans hQ)
-      exact (mul_le_mul_of_nonneg_left he (sq_nonneg _)).trans_eq (by ring)
-
-private noncomputable def tupleBoxWeight {ι : Type*} [Fintype ι] [DecidableEq ι] {L : ℕ}
+private noncomputable def zaJ {ι : Type*} [Fintype ι] [DecidableEq ι] {L : ℕ}
     (R : ℝ) (c : (ι → Fin L) → ℝ) (n : ι → ℕ) : ℝ :=
-  ∑ a : ι → Fin L, c a * ∏ i : ι, (if n i ∈ logBox R (a i) then 1 else 0)
+  ∑ a : ι → Fin L, c a * ∏ i : ι, (if n i ∈ zaK R (a i) then 1 else 0)
 
-private lemma tupleBoxWeight_eq_sum_filter {ι : Type*} [Fintype ι] [DecidableEq ι] {L : ℕ}
+private lemma zB {ι : Type*} [Fintype ι] [DecidableEq ι] {L : ℕ}
     (R : ℝ) (c : (ι → Fin L) → ℝ) (n : ι → ℕ) :
-    tupleBoxWeight R c n = ∑ a ∈ Finset.univ.filter (fun a => ∀ i, n i ∈ logBox R (a i)), c a := by
+    zaJ R c n = ∑ a ∈ Finset.univ.filter (fun a => ∀ i, n i ∈ zaK R (a i)), c a := by
   classical
-  unfold tupleBoxWeight
+  unfold zaJ
   rw [Finset.sum_filter]
   refine Finset.sum_congr rfl (fun a _ => ?_)
-  by_cases ha : ∀ i, n i ∈ logBox R (a i)
+  by_cases ha : ∀ i, n i ∈ zaK R (a i)
   · simp [ha]
   · obtain ⟨i, hi⟩ := not_forall.mp ha
-    have he : (∏ j : ι, (if n j ∈ logBox R (a j) then (1 : ℝ) else 0)) = 0 :=
+    have he : (∏ j : ι, (if n j ∈ zaK R (a j) then (1 : ℝ) else 0)) = 0 :=
       Finset.prod_eq_zero (Finset.mem_univ i) (if_neg hi)
     rw [he, mul_zero]
     exact (if_neg ha).symm
 
-private lemma abs_tupleBoxWeight_le {ι : Type*} [Fintype ι] [DecidableEq ι] {L : ℕ}
+private lemma zH {ι : Type*} [Fintype ι] [DecidableEq ι] {L : ℕ}
     {R : ℝ} (hR : 1 ≤ R) (c : (ι → Fin L) → ℝ) {C : ℝ} (hC : 0 ≤ C)
     (hc : ∀ a, |c a| ≤ C) (n : ι → ℕ) :
-    |tupleBoxWeight R c n| ≤ C := by
+    |zaJ R c n| ≤ C := by
   classical
-  rw [tupleBoxWeight_eq_sum_filter]
-  let S : Finset (ι → Fin L) := Finset.univ.filter (fun a => ∀ i, n i ∈ logBox R (a i))
+  rw [zB]
+  let S : Finset (ι → Fin L) := Finset.univ.filter (fun a => ∀ i, n i ∈ zaK R (a i))
   have hsub : S.card ≤ 1 := by
     apply Finset.card_le_one.mpr
     intro a ha b hb
     funext i
     by_contra hn
-    exact Finset.disjoint_left.mp (logBox_disjoint hR hn) ((Finset.mem_filter.mp ha).2 i)
+    exact Finset.disjoint_left.mp (zbg hR hn) ((Finset.mem_filter.mp ha).2 i)
       ((Finset.mem_filter.mp hb).2 i)
   change |∑ a ∈ S, c a| ≤ C
   calc
@@ -2225,18 +2203,18 @@ private lemma abs_tupleBoxWeight_le {ι : Type*} [Fintype ι] [DecidableEq ι] {
       rw [Finset.sum_const, nsmul_eq_mul]
       exact (mul_le_mul_of_nonneg_right (by exact_mod_cast hsub) hC).trans_eq (one_mul _)
 
-private lemma tupleBoxWeight_support {ι : Type*} [Fintype ι] [DecidableEq ι] {L : ℕ}
+private lemma za8 {ι : Type*} [Fintype ι] [DecidableEq ι] {L : ℕ}
     (hL : 0 < L) {R : ℝ} (hR : 1 ≤ R) (c : (ι → Fin L) → ℝ)
     (hc : ∀ a, L < ∑ i, ((a i).val + 1) → c a = 0) (n : ι → ℕ)
-    (hn : R < ∏ i, (n i : ℝ)) : tupleBoxWeight R c n = 0 := by
+    (hn : R < ∏ i, (n i : ℝ)) : zaJ R c n = 0 := by
   classical
-  rw [tupleBoxWeight_eq_sum_filter]
+  rw [zB]
   refine Finset.sum_eq_zero (fun a ha => ?_)
   apply hc
   by_contra! h
-  exact (not_le_of_gt hn) (logBox_product_le hL hR h (Finset.mem_filter.mp ha).2)
+  exact (not_le_of_gt hn) (zbK hL hR h (Finset.mem_filter.mp ha).2)
 
-private lemma integrate_two_product_weights {ι : Type*} [Fintype ι] [DecidableEq ι]
+private lemma zz {ι : Type*} [Fintype ι] [DecidableEq ι]
     {σ δ : Type*} [Fintype σ] [Fintype δ]
     (a b : (ι → σ) → ℝ) (f g : ι → σ → δ → ℝ) (K : ι → δ → ℝ) :
     ∑ z : ι → δ,
@@ -2260,45 +2238,45 @@ private lemma integrate_two_product_weights {ι : Type*} [Fintype ι] [Decidable
       refine Finset.sum_congr rfl (fun y _ => ?_)
       rw [← Finset.mul_sum, ← Fintype.prod_sum (fun i t => f i (x i) t * g i (y i) t * K i t)]
 
-private noncomputable def boxMass {L : ℕ} (W : ℕ) (R : ℝ) (j : Fin L) : ℝ :=
-  ∑ n ∈ logBox R j, sqfreeTotient W n
+private noncomputable def zaM {L : ℕ} (W : ℕ) (R : ℝ) (j : Fin L) : ℝ :=
+  ∑ n ∈ zaK R j, zak W n
 
-private lemma sifted_box_mass {L W : ℕ} {R : ℝ} (hR : 1 ≤ R) (j : Fin L) :
-    (∑ s : Finset (siftedPrimes W R),
-      (if primeSubsetValue s ∈ logBox R j then 1 else 0) * primeSubsetWeight s) =
-      boxMass W R j := by
+private lemma zbT {L W : ℕ} {R : ℝ} (hR : 1 ≤ R) (j : Fin L) :
+    (∑ s : Finset (zab W R),
+      (if zaa s ∈ zaK R j then 1 else 0) * zao s) =
+      zaM W R j := by
   simp only [ite_mul, one_mul, zero_mul]
   rw [← Finset.sum_filter]
-  exact sum_sifted_subsets_eq W R (logBox R j) (logBox_subset hR j)
+  exact zbi W R (zaK R j) (zbP hR j)
 
-private lemma coordinateDiagonal_box_integral {ι : Type*} [DecidableEq ι]
+private lemma z5 {ι : Type*} [DecidableEq ι]
     {W L : ℕ} {R : ℝ} (hR : 1 ≤ R) (m : Option ι) (i : ι) (a b : Fin L) :
-    (∑ s : Finset (siftedPrimes W R) × Finset (siftedPrimes W R),
-      (if primeSubsetValue s.1 ∈ logBox R a then 1 else 0) *
-        (if primeSubsetValue s.2 ∈ logBox R b then 1 else 0) *
-        coordinateDiagonal (fun p : siftedPrimes W R => localPrimeWeight p) m i s) =
-      if some i = m then boxMass W R a * boxMass W R b
-      else if a = b then boxMass W R a else 0 := by
+    (∑ s : Finset (zab W R) × Finset (zab W R),
+      (if zaa s.1 ∈ zaK R a then 1 else 0) *
+        (if zaa s.2 ∈ zaK R b then 1 else 0) *
+        zay (fun p : zab W R => zae p) m i s) =
+      if some i = m then zaM W R a * zaM W R b
+      else if a = b then zaM W R a else 0 := by
   classical
-  let T := siftedPrimes W R
-  let f : Finset T → ℝ := fun s => if primeSubsetValue s ∈ logBox R a then 1 else 0
-  let g : Finset T → ℝ := fun s => if primeSubsetValue s ∈ logBox R b then 1 else 0
+  let T := zab W R
+  let f : Finset T → ℝ := fun s => if zaa s ∈ zaK R a then 1 else 0
+  let g : Finset T → ℝ := fun s => if zaa s ∈ zaK R b then 1 else 0
   change (∑ s : Finset T × Finset T, f s.1 * g s.2 *
-    coordinateDiagonal (fun p : T => localPrimeWeight p) m i s) = _
+    zay (fun p : T => zae p) m i s) = _
   rw [Fintype.sum_prod_type]
   by_cases hi : some i = m
-  · simp only [coordinateDiagonal, if_pos hi]
+  · simp only [zay, if_pos hi]
     have hp : ∀ s t : Finset T,
-        f s * g t * (primeSubsetWeight s * primeSubsetWeight t) =
-        (f s * primeSubsetWeight s) * (g t * primeSubsetWeight t) := fun _ _ => by ring
+        f s * g t * (zao s * zao t) =
+        (f s * zao s) * (g t * zao t) := fun _ _ => by ring
     change (∑ s : Finset T, ∑ t : Finset T,
-      f s * g t * (primeSubsetWeight s * primeSubsetWeight t)) = _
+      f s * g t * (zao s * zao t)) = _
     simp_rw [hp]
-    rw [← Finset.sum_mul_sum, sifted_box_mass hR a, sifted_box_mass hR b]
-  · simp only [coordinateDiagonal, if_neg hi]
+    rw [← Finset.sum_mul_sum, zbT hR a, zbT hR b]
+  · simp only [zay, if_neg hi]
     have hs : ∀ s : Finset T,
-         (∑ t : Finset T, f s * g t * (if s = t then primeSubsetWeight s else 0)) =
-           f s * g s * primeSubsetWeight s := by
+         (∑ t : Finset T, f s * g t * (if s = t then zao s else 0)) =
+           f s * g s * zao s := by
       intro s
       rw [Finset.sum_eq_single s]
       · rw [if_pos rfl]
@@ -2306,51 +2284,51 @@ private lemma coordinateDiagonal_box_integral {ι : Type*} [DecidableEq ι]
         rw [if_neg ht.symm, mul_zero]
       · simp
     change (∑ s : Finset T, ∑ t : Finset T,
-      f s * g t * (if s = t then primeSubsetWeight s else 0)) = _
+      f s * g t * (if s = t then zao s else 0)) = _
     simp_rw [hs]
     by_cases hab : a = b
     · subst b
-      rw [if_pos rfl, ← sifted_box_mass hR a]
+      rw [if_pos rfl, ← zbT hR a]
       refine Finset.sum_congr rfl (fun s _ => ?_)
-      change (if primeSubsetValue s ∈ logBox R a then (1 : ℝ) else 0) *
-          (if primeSubsetValue s ∈ logBox R a then (1 : ℝ) else 0) * primeSubsetWeight s =
-        (if primeSubsetValue s ∈ logBox R a then (1 : ℝ) else 0) * primeSubsetWeight s
+      change (if zaa s ∈ zaK R a then (1 : ℝ) else 0) *
+          (if zaa s ∈ zaK R a then (1 : ℝ) else 0) * zao s =
+        (if zaa s ∈ zaK R a then (1 : ℝ) else 0) * zao s
       split <;> simp
     · rw [if_neg hab]
       refine Finset.sum_eq_zero (fun s _ => ?_)
-      by_cases ha : primeSubsetValue s ∈ logBox R a
-      · have hb : primeSubsetValue s ∉ logBox R b := fun hb =>
-          Finset.disjoint_left.mp (logBox_disjoint hR hab) ha hb
+      by_cases ha : zaa s ∈ zaK R a
+      · have hb : zaa s ∉ zaK R b := fun hb =>
+          Finset.disjoint_left.mp (zbg hR hab) ha hb
         simp [f, g, ha, hb]
       · simp [f, g, ha]
 
-private noncomputable def boxMomentPolynomial {ι : Type*} [Fintype ι] [DecidableEq ι] {L : ℕ}
+private noncomputable def zac {ι : Type*} [Fintype ι] [DecidableEq ι] {L : ℕ}
     (c : (ι → Fin L) → ℝ) (m : Option ι) (x : Fin L → ℝ) : ℝ :=
   ∑ a : ι → Fin L, ∑ b : ι → Fin L, c a * c b *
     ∏ i : ι, (if some i = m then x (a i) * x (b i) else if a i = b i then x (a i) else 0)
 
-private lemma diagonal_eq_boxMomentPolynomial {ι : Type*} [Fintype ι] [DecidableEq ι]
+private lemma z4 {ι : Type*} [Fintype ι] [DecidableEq ι]
     {W L : ℕ} {R : ℝ} (hR : 1 ≤ R) (c : (ι → Fin L) → ℝ) (m : Option ι) :
-    (∑ z : siftedPrimes W R → Finset ι × Finset ι,
-      (let z' := transposeSievePair z
-       tupleBoxWeight R c (fun i => primeSubsetValue (z' i).1) *
-       tupleBoxWeight R c (fun i => primeSubsetValue (z' i).2)) *
-         ∏ p : siftedPrimes W R, sieveDiagonal (localPrimeWeight p) m (z p)) =
-      boxMomentPolynomial c m (boxMass W R) := by
-  rw [sum_sieveDiagonal_transpose (v := fun z =>
-    tupleBoxWeight R c (fun i => primeSubsetValue (z i).1) *
-    tupleBoxWeight R c (fun i => primeSubsetValue (z i).2))]
-  unfold tupleBoxWeight boxMomentPolynomial
-  let T := siftedPrimes W R
-  rw [integrate_two_product_weights c c
-    (fun _ j (s : Finset T × Finset T) => if primeSubsetValue s.1 ∈ logBox R j then 1 else 0)
-    (fun _ j (s : Finset T × Finset T) => if primeSubsetValue s.2 ∈ logBox R j then 1 else 0)
-    (fun i => coordinateDiagonal (fun p : T => localPrimeWeight p) m i)]
+    (∑ z : zab W R → Finset ι × Finset ι,
+      (let z' := zaO z
+       zaJ R c (fun i => zaa (z' i).1) *
+       zaJ R c (fun i => zaa (z' i).2)) *
+         ∏ p : zab W R, zau (zae p) m (z p)) =
+      zac c m (zaM W R) := by
+  rw [zb2 (v := fun z =>
+    zaJ R c (fun i => zaa (z i).1) *
+    zaJ R c (fun i => zaa (z i).2))]
+  unfold zaJ zac
+  let T := zab W R
+  rw [zz c c
+    (fun _ j (s : Finset T × Finset T) => if zaa s.1 ∈ zaK R j then 1 else 0)
+    (fun _ j (s : Finset T × Finset T) => if zaa s.2 ∈ zaK R j then 1 else 0)
+    (fun i => zay (fun p : T => zae p) m i)]
   refine Finset.sum_congr rfl (fun a _ => Finset.sum_congr rfl (fun b _ => ?_))
   congr 1
-  exact Finset.prod_congr rfl (fun i _ => coordinateDiagonal_box_integral hR m i (a i) (b i))
+  exact Finset.prod_congr rfl (fun i _ => z5 hR m i (a i) (b i))
 
-private lemma modEq_prod_iff {ι : Type*} [DecidableEq ι] (S : Finset ι) (q : ι → ℕ)
+private lemma zbO {ι : Type*} [DecidableEq ι] (S : Finset ι) (q : ι → ℕ)
     (hcop : Set.Pairwise (S : Set ι) (fun i j => (q i).Coprime (q j))) (a b : ℕ) :
     a ≡ b [MOD ∏ i ∈ S, q i] ↔ ∀ i ∈ S, a ≡ b [MOD q i] := by
   induction S using Finset.induction with
@@ -2366,7 +2344,7 @@ private lemma modEq_prod_iff {ι : Type*} [DecidableEq ι] (S : Finset ι) (q : 
     rw [Finset.prod_insert hi, ← Nat.modEq_and_modEq_iff_modEq_mul hcop', ih hsub]
     simp
 
-private lemma exists_sieve_residue {W ν : ℕ} (hW : 0 < W) (S : Finset ℕ)
+private lemma zbu {W ν : ℕ} (hW : 0 < W) (S : Finset ℕ)
     (hp : ∀ p ∈ S, p.Prime) (hndvd : ∀ p ∈ S, ¬ p ∣ W) (a : ℕ → ℕ) :
     ∃ z : ℕ, (∀ n, n ≡ z [MOD W * (∏ p ∈ S, p)] ↔
       n ≡ ν [MOD W] ∧ ∀ p ∈ S, p ∣ n + a p) := by
@@ -2397,7 +2375,7 @@ private lemma exists_sieve_residue {W ν : ℕ} (hW : 0 < W) (S : Finset ℕ)
     simp only [q, if_pos rfl]
     congr 1
     exact Finset.prod_congr rfl (fun p h => if_neg (hp p h).ne_zero)
-  rw [← hprod, modEq_prod_iff L q hcop]
+  rw [← hprod, zbO L q hcop]
   have hpoint : (∀ p ∈ L, n ≡ (z : ℕ) [MOD q p]) ↔ ∀ p ∈ L, n ≡ r p [MOD q p] :=
     ⟨fun h p hp => (h p hp).trans (z.2 p hp), fun h p hp => (h p hp).trans (z.2 p hp).symm⟩
   rw [hpoint]
@@ -2424,7 +2402,7 @@ private lemma exists_sieve_residue {W ν : ℕ} (hW : 0 < W) (S : Finset ℕ)
     · simpa [q, r] using hn
     · exact (hroot p hp).mpr (hs p hp)
 
-private lemma sieve_residue_shift_coprime {W ν : ℕ} (S : Finset ℕ)
+private lemma zbZ {W ν : ℕ} (S : Finset ℕ)
     (hp : ∀ p ∈ S, p.Prime) (hn : ∀ p ∈ S, ¬ p ∣ W) (a : ℕ → ℕ)
     {z c : ℕ} (hz : z ≡ ν [MOD W] ∧ ∀ p ∈ S, p ∣ z + a p)
     (hc : (ν + c).Coprime W)
@@ -2445,17 +2423,17 @@ private lemma sieve_residue_shift_coprime {W ν : ℕ} (S : Finset ℕ)
     have h₂ := Nat.modEq_zero_iff_dvd.mpr hdc
     exact hsep p hpS (Nat.ModEq.add_left_cancel' z (h₁.trans h₂.symm))
 
-private lemma thetaProgression_interval {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y)
+private lemma zcj {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y)
     (q a c : ℕ) :
-    (∑ n ∈ (Finset.Ioc ⌊x⌋₊ ⌊y⌋₊).filter (fun n => n ≡ a [MOD q]), primeLog (n + c)) =
-      thetaProgression (y + c) q (a + c) - thetaProgression (x + c) q (a + c) := by
+    (∑ n ∈ (Finset.Ioc ⌊x⌋₊ ⌊y⌋₊).filter (fun n => n ≡ a [MOD q]), zaR (n + c)) =
+      zat (y + c) q (a + c) - zat (x + c) q (a + c) := by
   classical
   let P : ℕ → Prop := fun p => p.Prime ∧ p ≡ a + c [MOD q]
   let I := (Finset.Ioc (⌊x⌋₊ + c) (⌊y⌋₊ + c)).filter P
   let S := ((Finset.Ioc ⌊x⌋₊ ⌊y⌋₊).filter (fun n => n ≡ a [MOD q])).filter
     (fun n => (n + c).Prime)
-  have he : (∑ n ∈ (Finset.Ioc ⌊x⌋₊ ⌊y⌋₊).filter (fun n => n ≡ a [MOD q]), primeLog (n + c)) =
-      ∑ n ∈ S, Real.log ((n + c : ℕ) : ℝ) := by simp only [S, Finset.sum_filter, primeLog]
+  have he : (∑ n ∈ (Finset.Ioc ⌊x⌋₊ ⌊y⌋₊).filter (fun n => n ≡ a [MOD q]), zaR (n + c)) =
+      ∑ n ∈ S, Real.log ((n + c : ℕ) : ℝ) := by simp only [S, Finset.sum_filter, zaR]
   rw [he]
   have hbij : (∑ n ∈ S, Real.log ((n + c : ℕ) : ℝ)) = ∑ p ∈ I, Real.log p := by
     refine Finset.sum_nbij' (fun n => n + c) (fun p => p - c) ?_ ?_ ?_ ?_ ?_
@@ -2479,7 +2457,7 @@ private lemma thetaProgression_interval {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ 
       omega
     · intro _ _
       rfl
-  rw [hbij, thetaProgression, thetaProgression, Nat.floor_add_natCast hx,
+  rw [hbij, zat, zat, Nat.floor_add_natCast hx,
     Nat.floor_add_natCast (hx.trans hxy)]
   let B := (Finset.range (⌊x⌋₊ + c + 1)).filter P
   let A := (Finset.range (⌊y⌋₊ + c + 1)).filter P
@@ -2504,57 +2482,57 @@ private lemma thetaProgression_interval {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ 
     omega
   rw [← hu, Finset.sum_union hd, add_sub_cancel_left]
 
-private lemma primeResidueInterval_error {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y)
+private lemma zcs {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y)
     {q a c : ℕ} (hq : 0 < q) (ha : (a + c).Coprime q) :
-    |(∑ n ∈ (Finset.Ioc ⌊x⌋₊ ⌊y⌋₊).filter (fun n => n ≡ a [MOD q]), primeLog (n + c)) -
+    |(∑ n ∈ (Finset.Ioc ⌊x⌋₊ ⌊y⌋₊).filter (fun n => n ≡ a [MOD q]), zaR (n + c)) -
       (y - x) / (q.totient : ℝ)| ≤
-      worstProgressionError (y + c) q + worstProgressionError (x + c) q := by
-  rw [thetaProgression_interval hx hxy]
-  have he : thetaProgression (y + c) q (a + c) - thetaProgression (x + c) q (a + c) -
+      zad (y + c) q + zad (x + c) q := by
+  rw [zcj hx hxy]
+  have he : zat (y + c) q (a + c) - zat (x + c) q (a + c) -
       (y - x) / (q.totient : ℝ) =
-    (thetaProgression (y + c) q (a + c) - (y + c) / (q.totient : ℝ)) -
-    (thetaProgression (x + c) q (a + c) - (x + c) / (q.totient : ℝ)) := by
+    (zat (y + c) q (a + c) - (y + c) / (q.totient : ℝ)) -
+    (zat (x + c) q (a + c) - (x + c) / (q.totient : ℝ)) := by
     rw [sub_div, add_div, add_div]
     ring
   rw [he]
   have htri := abs_sub_le
-    (thetaProgression (y + c) q (a + c) - (y + c) / (q.totient : ℝ)) 0
-    (thetaProgression (x + c) q (a + c) - (x + c) / (q.totient : ℝ))
+    (zat (y + c) q (a + c) - (y + c) / (q.totient : ℝ)) 0
+    (zat (x + c) q (a + c) - (x + c) / (q.totient : ℝ))
   simp only [sub_zero, zero_sub, abs_neg] at htri
-  exact htri.trans (add_le_add (progressionError_le_worst hq ha) (progressionError_le_worst hq ha))
+  exact htri.trans (add_le_add (zM hq ha) (zM hq ha))
 
 /- ### Expanding the sieve weights into congruence conditions -/
 
-private lemma card_le_one_cases {ι : Type*} [DecidableEq ι] {s : Finset ι} (h : s.card ≤ 1) :
+private lemma z6 {ι : Type*} [DecidableEq ι] {s : Finset ι} (h : s.card ≤ 1) :
     s = ∅ ∨ ∃ i, s = {i} := by
   rcases s.eq_empty_or_nonempty with he | ⟨i, hi⟩
   · exact Or.inl he
   · exact Or.inr ⟨i, Finset.Subset.antisymm (fun j hj => Finset.mem_singleton.mpr
       (Finset.card_le_one.mp h j hj i hi)) (Finset.singleton_subset_iff.mpr hi)⟩
 
-private noncomputable def localSieveCoeff {ι : Type*} [DecidableEq ι]
+private noncomputable def zah {ι : Type*} [DecidableEq ι]
     (p : ℝ) (r d : Finset ι) : ℝ :=
   if r.card ≤ 1 ∧ d ⊆ r then ((p - 1)⁻¹) ^ r.card * (-p) ^ d.card else 0
 
-private noncomputable def localPairMean {ι : Type*} [DecidableEq ι]
+private noncomputable def zal {ι : Type*} [DecidableEq ι]
     (p : ℝ) (m : Option ι) (d e : Finset ι) : ℝ :=
   if d ∪ e = ∅ then 1
-  else if (d ∪ e).card = 1 ∧ sieveMask m (d ∪ e) = d ∪ e
+  else if (d ∪ e).card = 1 ∧ zar m (d ∪ e) = d ∪ e
     then (m.elim p (fun _ => p - 1))⁻¹ else 0
 
-private lemma localSieveCoeff_empty {ι : Type*} [Fintype ι] [DecidableEq ι]
+private lemma zG {ι : Type*} [Fintype ι] [DecidableEq ι]
     (p : ℝ) (f : Finset ι → ℝ) :
-    (∑ d : Finset ι, localSieveCoeff p ∅ d * f d) = f ∅ := by
+    (∑ d : Finset ι, zah p ∅ d * f d) = f ∅ := by
   rw [Finset.sum_eq_single ∅]
-  · simp [localSieveCoeff]
+  · simp [zah]
   · intro d _ hd
     have hn : ¬d ⊆ ∅ := fun h => hd (Finset.subset_empty.mp h)
-    simp [localSieveCoeff, hn]
+    simp [zah, hn]
   · simp
 
-private lemma localSieveCoeff_singleton {ι : Type*} [Fintype ι] [DecidableEq ι]
+private lemma zi {ι : Type*} [Fintype ι] [DecidableEq ι]
     (p : ℝ) (i : ι) (f : Finset ι → ℝ) :
-    (∑ d : Finset ι, localSieveCoeff p {i} d * f d) = (p - 1)⁻¹ * (f ∅ - p * f {i}) := by
+    (∑ d : Finset ι, zah p {i} d * f d) = (p - 1)⁻¹ * (f ∅ - p * f {i}) := by
   classical
   rw [← Finset.sum_subset (s₁ := (Finset.univ.filter (fun d : Finset ι => d ⊆ {i})))
     (Finset.filter_subset _ _)]
@@ -2569,169 +2547,163 @@ private lemma localSieveCoeff_singleton {ι : Type*} [Fintype ι] [DecidableEq �
             (fun j hj => hi ((Finset.mem_singleton.mp (hd hj)) ▸ hj)))
       · rintro (rfl | rfl) <;> simp
     rw [he, Finset.sum_insert (by simp), Finset.sum_singleton]
-    simp [localSieveCoeff]
+    simp [zah]
     ring
   · intro d _ hd
     have hn : ¬ d ⊆ {i} := fun h => hd (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)
-    simp [localSieveCoeff, hn]
+    simp [zah, hn]
 
-private lemma sieveMask_singleton {ι : Type*} [DecidableEq ι] (m : Option ι) (i : ι) :
-    sieveMask m {i} = if some i = m then ∅ else {i} := by
+private lemma zl {ι : Type*} [DecidableEq ι] (m : Option ι) (i : ι) :
+    zar m {i} = if some i = m then ∅ else {i} := by
   by_cases h : some i = m
   · subst m
-    simp [sieveMask]
+    simp [zar]
   · cases m with
-    | none => simp [sieveMask]
+    | none => simp [zar]
     | some j =>
       rw [if_neg h]
       ext a
       have hij : i ≠ j := fun he => h (congrArg some he)
-      simp [sieveMask, Finset.mem_erase, Finset.mem_singleton, and_iff_right_of_imp
+      simp [zar, Finset.mem_erase, Finset.mem_singleton, and_iff_right_of_imp
         (fun ha : a = i => ha ▸ hij)]
 
-private lemma localPairMean_empty {ι : Type*} [DecidableEq ι] (p : ℝ) (m : Option ι) :
-    localPairMean p m (∅ : Finset ι) ∅ = 1 := by simp [localPairMean]
+private lemma zm {ι : Type*} [DecidableEq ι] (p : ℝ) (m : Option ι) :
+    zal p m (∅ : Finset ι) ∅ = 1 := by simp [zal]
 
-private lemma localPairMean_union_singleton {ι : Type*} [DecidableEq ι] (p : ℝ) (m : Option ι)
+private lemma zc {ι : Type*} [DecidableEq ι] (p : ℝ) (m : Option ι)
     {d e : Finset ι} {i : ι} (h : d ∪ e = {i}) :
-    localPairMean p m d e = if some i = m then 0 else (m.elim p (fun _ => p - 1))⁻¹ := by
-  unfold localPairMean
-  rw [h, sieveMask_singleton]
+    zal p m d e = if some i = m then 0 else (m.elim p (fun _ => p - 1))⁻¹ := by
+  unfold zal
+  rw [h, zl]
   by_cases hi : some i = m <;> simp [hi]
 
-private lemma localPairMean_two {ι : Type*} [DecidableEq ι] (p : ℝ) (m : Option ι)
+private lemma zbM {ι : Type*} [DecidableEq ι] (p : ℝ) (m : Option ι)
     {i j : ι} (hij : i ≠ j) :
-    localPairMean p m {i} {j} = 0 := by
+    zal p m {i} {j} = 0 := by
   have htwo : ({i} ∪ {j} : Finset ι).card = 2 := by
     rw [Finset.singleton_union, Finset.card_insert_of_notMem (by simpa using hij)]
     simp
   have he : ({i} ∪ {j} : Finset ι) ≠ ∅ := fun h => by simp [h] at htwo
-  unfold localPairMean
+  unfold zal
   rw [if_neg he, if_neg (fun h => by have := h.1; omega)]
 
-private lemma localPairMean_comm {ι : Type*} [DecidableEq ι] (p : ℝ) (m : Option ι)
-    (d e : Finset ι) :
-    localPairMean p m d e = localPairMean p m e d := by
-  unfold localPairMean
-  rw [Finset.union_comm]
-
-private lemma local_kernel_as_coefficient_sum {ι : Type*} [Fintype ι] [DecidableEq ι]
+private lemma z2 {ι : Type*} [Fintype ι] [DecidableEq ι]
     (p : ℝ) (m : Option ι) (a b : Finset ι) :
-    (∑ d : Finset ι, ∑ e : Finset ι, localSieveCoeff p a d * localSieveCoeff p b e *
-      localPairMean p m d e) = sieveKernel p m (a, b) := by
+    (∑ d : Finset ι, ∑ e : Finset ι, zah p a d * zah p b e *
+      zal p m d e) = zaB p m (a, b) := by
   classical
   by_cases ha : a.card ≤ 1
   · by_cases hb : b.card ≤ 1
     · let q := m.elim p (fun _ => p - 1)
-      let M := localPairMean p m
-      let C := localSieveCoeff (ι := ι) p
+      let M := zal p m
+      let C := zah (ι := ι) p
       have hsum : (∑ d : Finset ι, ∑ e : Finset ι, C a d * C b e * M d e) =
           ∑ d : Finset ι, C a d * (∑ e : Finset ι, C b e * M d e) := by
         refine Finset.sum_congr rfl (fun d _ => ?_)
         simp only [Finset.mul_sum, mul_assoc]
       change (∑ d : Finset ι, ∑ e : Finset ι, C a d * C b e * M d e) = _
       rw [hsum]
-      rcases card_le_one_cases ha with (rfl | ⟨i, rfl⟩) <;>
-        rcases card_le_one_cases hb with (rfl | ⟨j, rfl⟩)
-      · cases m <;> simp [C, M, localSieveCoeff_empty, localPairMean_empty, sieveKernel, sieveMask]
+      rcases z6 ha with (rfl | ⟨i, rfl⟩) <;>
+        rcases z6 hb with (rfl | ⟨j, rfl⟩)
+      · cases m <;> simp [C, M, zG, zm, zaB, zar]
       · dsimp only [C, M]
-        rw [localSieveCoeff_empty, localSieveCoeff_singleton, localPairMean_empty,
-          localPairMean_union_singleton p m (by simp : (∅ : Finset ι) ∪ {j} = {j})]
+        rw [zG, zi, zm,
+          zc p m (by simp : (∅ : Finset ι) ∪ {j} = {j})]
         by_cases h : some j = m <;>
-          simp [sieveKernel, sieveMask_singleton, h, show sieveMask m (∅ : Finset ι) = ∅ by cases m <;> simp [sieveMask],
+          simp [zaB, zl, h, show zar m (∅ : Finset ι) = ∅ by cases m <;> simp [zar],
             div_eq_mul_inv] <;> ring_nf <;> simp
       · dsimp only [C, M]
-        rw [localSieveCoeff_singleton]
-        simp_rw [localSieveCoeff_empty]
-        rw [localPairMean_empty, localPairMean_union_singleton p m (by simp : ({i} : Finset ι) ∪ ∅ = {i})]
+        rw [zi]
+        simp_rw [zG]
+        rw [zm, zc p m (by simp : ({i} : Finset ι) ∪ ∅ = {i})]
         by_cases h : some i = m <;>
-          simp [sieveKernel, sieveMask_singleton, h, show sieveMask m (∅ : Finset ι) = ∅ by cases m <;> simp [sieveMask],
+          simp [zaB, zl, h, show zar m (∅ : Finset ι) = ∅ by cases m <;> simp [zar],
             div_eq_mul_inv] <;> ring_nf <;> simp
       · dsimp only [C, M]
-        rw [localSieveCoeff_singleton]
-        simp_rw [localSieveCoeff_singleton]
-        rw [localPairMean_empty,
-          localPairMean_union_singleton p m (by simp : (∅ : Finset ι) ∪ {j} = {j}),
-          localPairMean_union_singleton p m (by simp : ({i} : Finset ι) ∪ ∅ = {i})]
+        rw [zi]
+        simp_rw [zi]
+        rw [zm,
+          zc p m (by simp : (∅ : Finset ι) ∪ {j} = {j}),
+          zc p m (by simp : ({i} : Finset ι) ∪ ∅ = {i})]
         by_cases hij : i = j
         · subst j
-          rw [localPairMean_union_singleton p m (by simp : ({i} : Finset ι) ∪ {i} = {i})]
+          rw [zc p m (by simp : ({i} : Finset ι) ∪ {i} = {i})]
           by_cases hi : some i = m <;>
-            simp [sieveKernel, sieveMask_singleton, hi, div_eq_mul_inv, pow_succ] <;> ring
-        · rw [localPairMean_two p m hij]
+            simp [zaB, zl, hi, div_eq_mul_inv, pow_succ] <;> ring
+        · rw [zbM p m hij]
           by_cases hi : some i = m <;> by_cases hj : some j = m
           · exact (hij (Option.some.inj (hi.trans hj.symm))).elim
-          all_goals simp [sieveKernel, sieveMask_singleton, hi, hj, Ne.symm hij, Finset.inter_singleton,
+          all_goals simp [zaB, zl, hi, hj, Ne.symm hij, Finset.inter_singleton,
             div_eq_mul_inv, pow_succ] <;> ring
-    · simp [localSieveCoeff, sieveKernel, hb]
-  · simp [localSieveCoeff, sieveKernel, ha]
+    · simp [zah, zaB, hb]
+  · simp [zah, zaB, ha]
 
-private noncomputable def expandedSieveWeight {β ι : Type*} [Fintype β] [DecidableEq β]
+private noncomputable def zaf {β ι : Type*} [Fintype β] [DecidableEq β]
     [Fintype ι] [DecidableEq ι] (p : β → ℝ) (y : (β → Finset ι) → ℝ)
     (d : β → Finset ι) : ℝ :=
-  ∑ r : β → Finset ι, y r * ∏ j : β, localSieveCoeff (p j) (r j) (d j)
+  ∑ r : β → Finset ι, y r * ∏ j : β, zah (p j) (r j) (d j)
 
-private def sievePairEquiv (β ι : Type*) :
+private def zbp (β ι : Type*) :
     ((β → Finset ι) × (β → Finset ι)) ≃ (β → Finset ι × Finset ι) where
   toFun d j := (d.1 j, d.2 j)
   invFun z := (fun j => (z j).1, fun j => (z j).2)
   left_inv d := Prod.ext rfl rfl
   right_inv z := funext (fun _ => Prod.eta _)
 
-private lemma expanded_modelMoment_eq_kernel {β ι : Type*} [Fintype β] [DecidableEq β]
+private lemma z8 {β ι : Type*} [Fintype β] [DecidableEq β]
     [Fintype ι] [DecidableEq ι] (p : β → ℝ) (y : (β → Finset ι) → ℝ) (m : Option ι) :
     (∑ d : β → Finset ι, ∑ e : β → Finset ι,
-      expandedSieveWeight p y d * expandedSieveWeight p y e *
-        ∏ j : β, localPairMean (p j) m (d j) (e j)) =
+      zaf p y d * zaf p y e *
+        ∏ j : β, zal (p j) m (d j) (e j)) =
       ∑ a : β → Finset ι × Finset ι, y (fun j => (a j).1) * y (fun j => (a j).2) *
-        ∏ j : β, sieveKernel (p j) m (a j) := by
+        ∏ j : β, zaB (p j) m (a j) := by
   classical
   rw [← Fintype.sum_prod_type' (fun (d e : β → Finset ι) =>
-    expandedSieveWeight p y d * expandedSieveWeight p y e *
-      ∏ j : β, localPairMean (p j) m (d j) (e j))]
+    zaf p y d * zaf p y e *
+      ∏ j : β, zal (p j) m (d j) (e j))]
   calc
-    (∑ d : (β → Finset ι) × (β → Finset ι), expandedSieveWeight p y d.1 *
-      expandedSieveWeight p y d.2 * ∏ j : β, localPairMean (p j) m (d.1 j) (d.2 j)) =
+    (∑ d : (β → Finset ι) × (β → Finset ι), zaf p y d.1 *
+      zaf p y d.2 * ∏ j : β, zal (p j) m (d.1 j) (d.2 j)) =
         ∑ z : β → Finset ι × Finset ι,
-          expandedSieveWeight p y (fun j => (z j).1) * expandedSieveWeight p y (fun j => (z j).2) *
-            ∏ j : β, localPairMean (p j) m (z j).1 (z j).2 := by
-      exact Fintype.sum_equiv (sievePairEquiv β ι) _ _ (fun _ => rfl)
+          zaf p y (fun j => (z j).1) * zaf p y (fun j => (z j).2) *
+            ∏ j : β, zal (p j) m (z j).1 (z j).2 := by
+      exact Fintype.sum_equiv (zbp β ι) _ _ (fun _ => rfl)
     _ = ∑ r : β → Finset ι, ∑ s : β → Finset ι, y r * y s *
-        ∏ j : β, sieveKernel (p j) m (r j, s j) := by
-      unfold expandedSieveWeight
-      rw [integrate_two_product_weights y y
-        (fun j r (z : Finset ι × Finset ι) => localSieveCoeff (p j) r z.1)
-        (fun j s (z : Finset ι × Finset ι) => localSieveCoeff (p j) s z.2)
-        (fun j z => localPairMean (p j) m z.1 z.2)]
+        ∏ j : β, zaB (p j) m (r j, s j) := by
+      unfold zaf
+      rw [zz y y
+        (fun j r (z : Finset ι × Finset ι) => zah (p j) r z.1)
+        (fun j s (z : Finset ι × Finset ι) => zah (p j) s z.2)
+        (fun j z => zal (p j) m z.1 z.2)]
       refine Finset.sum_congr rfl (fun r _ => Finset.sum_congr rfl (fun s _ => ?_))
       congr 1
       refine Finset.prod_congr rfl (fun j _ => ?_)
       rw [Fintype.sum_prod_type]
-      exact local_kernel_as_coefficient_sum (p j) m (r j) (s j)
+      exact z2 (p j) m (r j) (s j)
     _ = _ := by
       rw [← Fintype.sum_prod_type' (fun (r s : β → Finset ι) =>
-        y r * y s * ∏ j : β, sieveKernel (p j) m (r j, s j))]
-      exact Fintype.sum_equiv (sievePairEquiv β ι) _ _ (fun _ => rfl)
+        y r * y s * ∏ j : β, zaB (p j) m (r j, s j))]
+      exact Fintype.sum_equiv (zbp β ι) _ _ (fun _ => rfl)
 
-private def transposeSieveSets {β ι : Type*} [Fintype β] [DecidableEq ι]
+private def zaQ {β ι : Type*} [Fintype β] [DecidableEq ι]
     (a : β → Finset ι) (i : ι) : Finset β :=
   Finset.univ.filter (fun p => i ∈ a p)
 
-private def selectorPrimes {T : Finset ℕ} {ι : Type*} [DecidableEq ι]
+private def zai {T : Finset ℕ} {ι : Type*} [DecidableEq ι]
     (a : T → Finset ι) : Finset T :=
   Finset.univ.filter (fun p => a p ≠ ∅)
 
-private lemma primeSubsetValue_mono {T : Finset ℕ}
+private lemma zbm {T : Finset ℕ}
     (hT : ∀ p ∈ T, 0 < p) {s t : Finset T} (hst : s ⊆ t) :
-    primeSubsetValue s ≤ primeSubsetValue t :=
+    zaa s ≤ zaa t :=
   Finset.prod_le_prod_of_subset_of_one_le' hst (fun p _ _ => hT p p.2)
 
-private lemma selectorPrimes_le_product {ι : Type*} [Fintype ι] [DecidableEq ι]
+private lemma zaT {ι : Type*} [Fintype ι] [DecidableEq ι]
     {T : Finset ℕ} (hT : ∀ p ∈ T, 0 < p) (a : T → Finset ι) :
-    primeSubsetValue (selectorPrimes a) ≤
-      ∏ i : ι, primeSubsetValue (transposeSieveSets a i) := by
+    zaa (zai a) ≤
+      ∏ i : ι, zaa (zaQ a i) := by
   classical
-  unfold primeSubsetValue selectorPrimes transposeSieveSets
+  unfold zaa zai zaQ
   simp only [Finset.prod_filter]
   rw [Finset.prod_comm]
   refine Finset.prod_le_prod' (fun p _ => ?_)
@@ -2743,95 +2715,95 @@ private lemma selectorPrimes_le_product {ι : Type*} [Fintype ι] [DecidableEq �
     exact (pow_one (p : ℕ)).symm.trans_le
       (Nat.pow_le_pow_right (hT p p.2) hc)
 
-private noncomputable def boxArrayWeight {T : Finset ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι]
+private noncomputable def zan {T : Finset ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι]
     {L : ℕ} (R : ℝ) (c : (ι → Fin L) → ℝ) (a : T → Finset ι) : ℝ :=
-  tupleBoxWeight R c (fun i => primeSubsetValue (transposeSieveSets a i))
+  zaJ R c (fun i => zaa (zaQ a i))
 
-private lemma boxArrayWeight_support {ι : Type*} [Fintype ι] [DecidableEq ι] {T : Finset ℕ}
+private lemma z1 {ι : Type*} [Fintype ι] [DecidableEq ι] {T : Finset ℕ}
     (hT : ∀ p ∈ T, 0 < p) {L : ℕ} (hL : 0 < L) {R : ℝ} (hR : 1 ≤ R)
     (c : (ι → Fin L) → ℝ) (hc : ∀ a, L < ∑ i, ((a i).val + 1) → c a = 0)
-    {r : T → Finset ι} (hr : boxArrayWeight R c r ≠ 0) :
-    (primeSubsetValue (selectorPrimes r) : ℝ) ≤ R := by
+    {r : T → Finset ι} (hr : zan R c r ≠ 0) :
+    (zaa (zai r) : ℝ) ≤ R := by
   by_contra! h
   apply hr
-  unfold boxArrayWeight
-  apply tupleBoxWeight_support hL hR c hc
+  unfold zan
+  apply za8 hL hR c hc
   apply h.trans_le
   rw [← Nat.cast_prod]
-  exact_mod_cast selectorPrimes_le_product hT r
+  exact_mod_cast zaT hT r
 
-private lemma expandedSieveWeight_support {ι : Type*} [Fintype ι] [DecidableEq ι] {T : Finset ℕ}
+private lemma zF {ι : Type*} [Fintype ι] [DecidableEq ι] {T : Finset ℕ}
     (hT : ∀ p ∈ T, 0 < p) (y : (T → Finset ι) → ℝ) (R : ℝ)
-    (hy : ∀ r, y r ≠ 0 → (primeSubsetValue (selectorPrimes r) : ℝ) ≤ R)
-    {d : T → Finset ι} (hd : expandedSieveWeight (fun p : T => (p : ℕ)) y d ≠ 0) :
-    (∀ p, (d p).card ≤ 1) ∧ (primeSubsetValue (selectorPrimes d) : ℝ) ≤ R := by
+    (hy : ∀ r, y r ≠ 0 → (zaa (zai r) : ℝ) ≤ R)
+    {d : T → Finset ι} (hd : zaf (fun p : T => (p : ℕ)) y d ≠ 0) :
+    (∀ p, (d p).card ≤ 1) ∧ (zaa (zai d) : ℝ) ≤ R := by
   classical
   obtain ⟨r, hr⟩ : ∃ r : T → Finset ι, y r * ∏ p : T,
-      localSieveCoeff (p : ℕ) (r p) (d p) ≠ 0 := by
+      zah (p : ℕ) (r p) (d p) ≠ 0 := by
     by_contra! hh
     exact hd (Finset.sum_eq_zero (fun r _ => hh r))
   have hr₁ : ∀ p : T, (r p).card ≤ 1 ∧ d p ⊆ r p := by
     intro p
     by_contra h
-    have hzero : localSieveCoeff (p : ℕ) (r p) (d p) = 0 := if_neg h
+    have hzero : zah (p : ℕ) (r p) (d p) = 0 := if_neg h
     exact hr (by rw [Finset.prod_eq_zero (Finset.mem_univ p) hzero, mul_zero])
   have hr₂ : y r ≠ 0 := fun h => hr (by rw [h, zero_mul])
-  have hsub : selectorPrimes d ⊆ selectorPrimes r := by
+  have hsub : zai d ⊆ zai r := by
     intro p hp
     have hd' := (Finset.mem_filter.mp hp).2
     apply Finset.mem_filter.mpr
     refine ⟨Finset.mem_univ _, fun he => ?_⟩
     exact hd' (Finset.subset_empty.mp (he ▸ (hr₁ p).2))
   exact ⟨fun p => (Finset.card_le_card (hr₁ p).2).trans (hr₁ p).1,
-    (Nat.cast_le.mpr (primeSubsetValue_mono hT hsub)).trans (hy r hr₂)⟩
+    (Nat.cast_le.mpr (zbm hT hsub)).trans (hy r hr₂)⟩
 
-private noncomputable def boxScale (W L : ℕ) (R : ℝ) : ℝ :=
+private noncomputable def zaI (W L : ℕ) (R : ℝ) : ℝ :=
   ((W.totient : ℝ) / (W : ℝ)) * Real.log R / (L : ℝ)
 
-private lemma boxScale_pos {W L : ℕ} (hW : 0 < W) (hL : 0 < L) {R : ℝ} (hR : 1 < R) :
-    0 < boxScale W L R :=
+private lemma za6 {W L : ℕ} (hW : 0 < W) (hL : 0 < L) {R : ℝ} (hR : 1 < R) :
+    0 < zaI W L R :=
   div_pos (mul_pos (div_pos (Nat.cast_pos.mpr (Nat.totient_pos.mpr hW)) (Nat.cast_pos.mpr hW))
     (Real.log_pos hR)) (Nat.cast_pos.mpr hL)
 
-private lemma tendsto_boxScale_atTop {W L : ℕ} (hW : 0 < W) (hL : 0 < L) :
-    Tendsto (boxScale W L) atTop atTop := by
+private lemma zA {W L : ℕ} (hW : 0 < W) (hL : 0 < L) :
+    Tendsto (zaI W L) atTop atTop := by
   have hρ : (0 : ℝ) < W.totient / (W : ℝ) :=
     div_pos (Nat.cast_pos.mpr (Nat.totient_pos.mpr hW)) (Nat.cast_pos.mpr hW)
   have ht := Real.tendsto_log_atTop.const_mul_atTop hρ
   exact ht.atTop_div_const (Nat.cast_pos.mpr hL)
 
-private lemma tendsto_boxMass_div_scale {W L : ℕ} (hW : 0 < W) (j : Fin L) :
-    Tendsto (fun R : ℝ => boxMass W R j / boxScale W L R) atTop (𝓝 1) := by
-  obtain ⟨C, _, hC⟩ := logBox_mass_asymp hW
+private lemma zK {W L : ℕ} (hW : 0 < W) (j : Fin L) :
+    Tendsto (fun R : ℝ => zaM W R j / zaI W L R) atTop (𝓝 1) := by
+  obtain ⟨C, _, hC⟩ := zbL hW
   have hL : 0 < L := Nat.zero_lt_of_lt j.isLt
-  have habs : ∀ᶠ R : ℝ in atTop, |boxMass W R j - boxScale W L R| ≤ C := by
+  have habs : ∀ᶠ R : ℝ in atTop, |zaM W R j - zaI W L R| ≤ C := by
     filter_upwards [eventually_ge_atTop (1 : ℝ)] with R hR
     exact hC R hR j
   have ht : Tendsto (fun R : ℝ =>
-      (boxMass W R j - boxScale W L R) / boxScale W L R) atTop (𝓝 0) :=
+      (zaM W R j - zaI W L R) / zaI W L R) atTop (𝓝 0) :=
     tendsto_bdd_div_atTop_nhds_zero
       (habs.mono (fun t h => (abs_le.mp h).1))
       (habs.mono (fun t h => (abs_le.mp h).2))
-      (tendsto_boxScale_atTop hW hL)
+      (zA hW hL)
   have ht' := ht.add (tendsto_const_nhds (x := (1 : ℝ)) (f := (atTop : Filter ℝ)))
-  have he : (fun R : ℝ => (boxMass W R j - boxScale W L R) / boxScale W L R + 1)
-      =ᶠ[atTop] (fun R : ℝ => boxMass W R j / boxScale W L R) := by
+  have he : (fun R : ℝ => (zaM W R j - zaI W L R) / zaI W L R + 1)
+      =ᶠ[atTop] (fun R : ℝ => zaM W R j / zaI W L R) := by
     filter_upwards [eventually_gt_atTop (1 : ℝ)] with R hR
-    rw [sub_div, div_self (boxScale_pos hW hL hR).ne', sub_add_cancel]
+    rw [sub_div, div_self (za6 hW hL hR).ne', sub_add_cancel]
   simpa only [zero_add] using ht'.congr' he
 
-private def sieveDegree {ι : Type*} [Fintype ι] (m : Option ι) : ℕ :=
+private def zaF {ι : Type*} [Fintype ι] (m : Option ι) : ℕ :=
   Fintype.card ι + m.elim 0 (fun _ => 1)
 
-private lemma boxMomentPolynomial_scale {ι : Type*} [Fintype ι] [DecidableEq ι] {L : ℕ}
+private lemma zaW {ι : Type*} [Fintype ι] [DecidableEq ι] {L : ℕ}
     (c : (ι → Fin L) → ℝ) (m : Option ι) (u : ℝ) (x : Fin L → ℝ) :
-    boxMomentPolynomial c m (fun j => u * x j) =
-      u ^ sieveDegree m * boxMomentPolynomial c m x := by
+    zac c m (fun j => u * x j) =
+      u ^ zaF m * zac c m x := by
   classical
-  have hprod : (∏ i : ι, u * (if some i = m then u else 1)) = u ^ sieveDegree m := by
+  have hprod : (∏ i : ι, u * (if some i = m then u else 1)) = u ^ zaF m := by
     rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ]
     cases m with
-    | none => simp [sieveDegree]
+    | none => simp [zaF]
     | some j =>
       rw [show (∏ i : ι, if some i = some j then u else 1) = u by
         rw [Finset.prod_eq_single j]
@@ -2839,8 +2811,8 @@ private lemma boxMomentPolynomial_scale {ι : Type*} [Fintype ι] [DecidableEq �
         · intro i _ h
           simp [h]
         · simp]
-      simp [sieveDegree, pow_succ]
-  unfold boxMomentPolynomial
+      simp [zaF, pow_succ]
+  unfold zac
   simp only [Finset.mul_sum]
   refine Finset.sum_congr rfl (fun a _ => Finset.sum_congr rfl (fun b _ => ?_))
   have hpoint : ∀ i : ι,
@@ -2856,17 +2828,17 @@ private lemma boxMomentPolynomial_scale {ι : Type*} [Fintype ι] [DecidableEq �
   simp only [hpoint, Finset.prod_mul_distrib, hprod]
   ring
 
-private lemma tendsto_normalized_boxMoment {ι : Type*} [Fintype ι] [DecidableEq ι]
+private lemma zcc {ι : Type*} [Fintype ι] [DecidableEq ι]
     {W L : ℕ} (hW : 0 < W) (c : (ι → Fin L) → ℝ) (m : Option ι) :
-    Tendsto (fun R : ℝ => boxMomentPolynomial c m (fun j => boxMass W R j / boxScale W L R))
-      atTop (𝓝 (boxMomentPolynomial c m (fun _ => 1))) := by
-  unfold boxMomentPolynomial
+    Tendsto (fun R : ℝ => zac c m (fun j => zaM W R j / zaI W L R))
+      atTop (𝓝 (zac c m (fun _ => 1))) := by
+  unfold zac
   apply tendsto_finsetSum _ (fun a _ => ?_)
   apply tendsto_finsetSum _ (fun b _ => ?_)
   apply Tendsto.const_mul
   apply tendsto_finsetProd _ (fun i _ => ?_)
-  have h₁ := tendsto_boxMass_div_scale hW (a i)
-  have h₂ := tendsto_boxMass_div_scale hW (b i)
+  have h₁ := zK hW (a i)
+  have h₂ := zK hW (b i)
   by_cases hi : some i = m
   · simpa only [hi, if_true] using h₁.mul h₂
   · by_cases hab : a i = b i
@@ -2874,11 +2846,11 @@ private lemma tendsto_normalized_boxMoment {ι : Type*} [Fintype ι] [DecidableE
     · simpa only [hi, if_false, hab] using
         (tendsto_const_nhds (x := (0 : ℝ)) (f := (atTop : Filter ℝ)))
 
-private lemma boxMomentPolynomial_one_none {ι : Type*} [Fintype ι] [DecidableEq ι] {L : ℕ}
+private lemma zb6 {ι : Type*} [Fintype ι] [DecidableEq ι] {L : ℕ}
     (c : (ι → Fin L) → ℝ) :
-    boxMomentPolynomial c (none : Option ι) (fun _ => 1) = ∑ a : ι → Fin L, (c a) ^ 2 := by
+    zac c (none : Option ι) (fun _ => 1) = ∑ a : ι → Fin L, (c a) ^ 2 := by
   classical
-  unfold boxMomentPolynomial
+  unfold zac
   simp only [Option.some_ne_none, if_false]
   refine Finset.sum_congr rfl (fun a _ => ?_)
   rw [Finset.sum_eq_single a]
@@ -2889,7 +2861,7 @@ private lemma boxMomentPolynomial_one_none {ι : Type*} [Fintype ι] [DecidableE
     rw [Finset.prod_eq_zero (Finset.mem_univ i) (if_neg hi), mul_zero]
   · simp
 
-private lemma sum_agree_off_coordinate {ι σ : Type*} [Fintype ι] [DecidableEq ι] [Fintype σ] [DecidableEq σ]
+private lemma zaZ {ι σ : Type*} [Fintype ι] [DecidableEq ι] [Fintype σ] [DecidableEq σ]
     (a : ι → σ) (m : ι) (c : (ι → σ) → ℝ) :
     (∑ b ∈ (Finset.univ : Finset (ι → σ)).filter (fun b => ∀ i, i ≠ m → a i = b i), c b) =
       ∑ j : σ, c (Function.update a m j) := by
@@ -2915,13 +2887,13 @@ private lemma sum_agree_off_coordinate {ι σ : Type*} [Fintype ι] [DecidableEq
     · rw [Function.update_of_ne hi]
       exact ((Finset.mem_filter.mp hb).2 i hi).symm
 
-private lemma boxMomentPolynomial_one_some {ι : Type*} [Fintype ι] [DecidableEq ι] {L : ℕ}
+private lemma zb7 {ι : Type*} [Fintype ι] [DecidableEq ι] {L : ℕ}
     (c : (ι → Fin L) → ℝ) (m : ι) (j₀ : Fin L) :
-    boxMomentPolynomial c (some m) (fun _ => 1) =
+    zac c (some m) (fun _ => 1) =
       ∑ a ∈ (Finset.univ : Finset (ι → Fin L)).filter (fun a => a m = j₀),
         (∑ j : Fin L, c (Function.update a m j)) ^ 2 := by
   classical
-  unfold boxMomentPolynomial
+  unfold zac
   have hprod (a b : ι → Fin L) :
       (∏ i : ι, (if some i = some m then (1 : ℝ) * 1 else if a i = b i then 1 else 0)) =
         if ∀ i, i ≠ m → a i = b i then 1 else 0 := by
@@ -2945,7 +2917,7 @@ private lemma boxMomentPolynomial_one_some {ι : Type*} [Fintype ι] [DecidableE
         ∑ j : Fin L, c (Function.update a m j) := by
     simp only [mul_ite, mul_one, mul_zero]
     rw [← Finset.sum_filter]
-    exact sum_agree_off_coordinate a m c
+    exact zaZ a m c
   simp_rw [hinner]
   let U := (Finset.univ : Finset (ι → Fin L)).filter (fun a => a m = j₀)
   let e : (ι → Fin L) ≃ U × Fin L :=
@@ -2978,17 +2950,17 @@ private lemma boxMomentPolynomial_one_some {ι : Type*} [Fintype ι] [DecidableE
     ∑ j : Fin L, c (Function.update (a : ι → Fin L) m j)) = _
   rw [← Finset.sum_mul, pow_two]
 
-private lemma localSieveCoeff_sum_abs_le {ι : Type*} [Fintype ι] [DecidableEq ι]
+private lemma zcq {ι : Type*} [Fintype ι] [DecidableEq ι]
     {p : ℝ} (hp : 2 ≤ p) (d : Finset ι) :
-    (∑ r : Finset ι, |localSieveCoeff p r d|) ≤ (1 + (p - 1)⁻¹) ^ Fintype.card ι := by
+    (∑ r : Finset ι, |zah p r d|) ≤ (1 + (p - 1)⁻¹) ^ Fintype.card ι := by
   classical
   let w := (p - 1)⁻¹
   have hw : 0 ≤ w := inv_nonneg.mpr (by linarith)
   by_cases hd : d.card ≤ 1
-  · rcases card_le_one_cases hd with (rfl | ⟨i, rfl⟩)
-    · rw [← sum_pow_card_finset w]
+  · rcases z6 hd with (rfl | ⟨i, rfl⟩)
+    · rw [← zO w]
       refine Finset.sum_le_sum (fun r _ => ?_)
-      unfold localSieveCoeff
+      unfold zah
       split
       · rw [Finset.card_empty, pow_zero, mul_one, abs_of_nonneg (pow_nonneg hw _)]
       · rw [abs_zero]
@@ -2998,7 +2970,7 @@ private lemma localSieveCoeff_sum_abs_le {ι : Type*} [Fintype ι] [DecidableEq 
           unfold w
           field_simp [show p - 1 ≠ 0 by linarith]
           ring
-        simp only [localSieveCoeff, Finset.card_singleton, le_refl, Finset.Subset.rfl, and_self,
+        simp only [zah, Finset.card_singleton, le_refl, Finset.Subset.rfl, and_self,
           if_true, pow_one, abs_mul, abs_neg, abs_of_nonneg (show 0 ≤ (p - 1)⁻¹ from hw), abs_of_nonneg (show 0 ≤ p by linarith)]
         change w * p ≤ (1 + w) ^ Fintype.card ι
         rw [he]
@@ -3008,55 +2980,55 @@ private lemma localSieveCoeff_sum_abs_le {ι : Type*} [Fintype ι] [DecidableEq 
         have h : ¬ (r.card ≤ 1 ∧ ({i} : Finset ι) ⊆ r) := by
           rintro ⟨hc, hsub⟩
           exact hr (Finset.eq_of_subset_of_card_le hsub (by simpa using hc)).symm
-        rw [localSieveCoeff, if_neg h, abs_zero]
+        rw [zah, if_neg h, abs_zero]
       · simp
-  · have hz : ∀ r : Finset ι, localSieveCoeff p r d = 0 := by
+  · have hz : ∀ r : Finset ι, zah p r d = 0 := by
       intro r
-      unfold localSieveCoeff
+      unfold zah
       rw [if_neg (fun h => hd ((Finset.card_le_card h.2).trans h.1))]
     simp only [hz, abs_zero, Finset.sum_const_zero]
     exact pow_nonneg (by linarith) _
 
-private lemma expandedSieveWeight_abs_le {ι : Type*} [Fintype ι] [DecidableEq ι] {T : Finset ℕ}
+private lemma zcp {ι : Type*} [Fintype ι] [DecidableEq ι] {T : Finset ℕ}
     (hT : ∀ p ∈ T, 2 ≤ p) (y : (T → Finset ι) → ℝ) {C : ℝ} (hC : 0 ≤ C)
     (hy : ∀ r, |y r| ≤ C) (d : T → Finset ι) :
-    |expandedSieveWeight (fun p : T => (p : ℕ)) y d| ≤
-      C * (∏ p : T, (1 + localPrimeWeight p)) ^ Fintype.card ι := by
+    |zaf (fun p : T => (p : ℕ)) y d| ≤
+      C * (∏ p : T, (1 + zae p)) ^ Fintype.card ι := by
   classical
-  unfold expandedSieveWeight
+  unfold zaf
   calc
-      _ ≤ ∑ r : T → Finset ι, |y r * ∏ p : T, localSieveCoeff (p : ℕ) (r p) (d p)| :=
+      _ ≤ ∑ r : T → Finset ι, |y r * ∏ p : T, zah (p : ℕ) (r p) (d p)| :=
         Finset.abs_sum_le_sum_abs _ _
-      _ ≤ ∑ r : T → Finset ι, C * ∏ p : T, |localSieveCoeff (p : ℕ) (r p) (d p)| := by
+      _ ≤ ∑ r : T → Finset ι, C * ∏ p : T, |zah (p : ℕ) (r p) (d p)| := by
         refine Finset.sum_le_sum (fun r _ => ?_)
         rw [abs_mul, Finset.abs_prod]
         exact mul_le_mul_of_nonneg_right (hy r) (Finset.prod_nonneg (fun _ _ => abs_nonneg _))
-      _ = C * ∏ p : T, (∑ a : Finset ι, |localSieveCoeff (p : ℕ) a (d p)|) := by
+      _ = C * ∏ p : T, (∑ a : Finset ι, |zah (p : ℕ) a (d p)|) := by
         rw [← Finset.mul_sum, ← Fintype.prod_sum (fun (p : T) (r : Finset ι) =>
-          |localSieveCoeff (p : ℕ) r (d p)|)]
+          |zah (p : ℕ) r (d p)|)]
       _ ≤ _ := by
         rw [← Finset.prod_pow]
         apply mul_le_mul_of_nonneg_left _ hC
         refine Finset.prod_le_prod (fun p _ => Finset.sum_nonneg (fun _ _ => abs_nonneg _)) (fun p _ => ?_)
-        exact localSieveCoeff_sum_abs_le (by exact_mod_cast hT p p.2) (d p)
+        exact zcq (by exact_mod_cast hT p p.2) (d p)
 
-private lemma selectorPrimes_union_value_le {T : Finset ℕ} (hT : ∀ p ∈ T, 0 < p)
+private lemma zcg {T : Finset ℕ} (hT : ∀ p ∈ T, 0 < p)
     (s t : Finset T) :
-    primeSubsetValue (s ∪ t) ≤ primeSubsetValue s * primeSubsetValue t := by
+    zaa (s ∪ t) ≤ zaa s * zaa t := by
   classical
   have he := Finset.prod_union_inter (s₁ := s) (s₂ := t) (f := fun p : T => (p : ℕ))
-  change primeSubsetValue (s ∪ t) * primeSubsetValue (s ∩ t) =
-    primeSubsetValue s * primeSubsetValue t at he
+  change zaa (s ∪ t) * zaa (s ∩ t) =
+    zaa s * zaa t at he
   rw [← he]
   exact Nat.le_mul_of_pos_right _ (Finset.prod_pos (fun p _ => hT p p.2))
 
-private lemma count_supported_selectors {ι : Type*} [Fintype ι] [DecidableEq ι] {T : Finset ℕ}
+private lemma zaV {ι : Type*} [Fintype ι] [DecidableEq ι] {T : Finset ℕ}
     (hT : ∀ p ∈ T, 2 ≤ p) {R : ℝ} (hR : 0 ≤ R) (S : Finset (T → Finset ι))
-    (hS : ∀ d ∈ S, (∀ p, (d p).card ≤ 1) ∧ (primeSubsetValue (selectorPrimes d) : ℝ) ≤ R) :
-    (S.card : ℝ) ≤ R * (∏ p : T, (1 + localPrimeWeight p)) ^ Fintype.card ι := by
+    (hS : ∀ d ∈ S, (∀ p, (d p).card ≤ 1) ∧ (zaa (zai d) : ℝ) ≤ R) :
+    (S.card : ℝ) ≤ R * (∏ p : T, (1 + zae p)) ^ Fintype.card ι := by
   classical
-  let g : T → Finset ι → ℝ := fun p d => (localPrimeWeight p) ^ d.card
-  have hlocal : ∀ p : T, 0 ≤ localPrimeWeight p := by
+  let g : T → Finset ι → ℝ := fun p d => (zae p) ^ d.card
+  have hlocal : ∀ p : T, 0 ≤ zae p := by
     intro p
     have h : (2 : ℝ) ≤ (p : ℕ) := by exact_mod_cast hT p p.2
     exact inv_nonneg.mpr (by linarith)
@@ -3065,10 +3037,10 @@ private lemma count_supported_selectors {ι : Type*} [Fintype ι] [DecidableEq �
     _ ≤ ∑ d ∈ S, R * ∏ p : T, g p (d p) := by
       refine Finset.sum_le_sum (fun d hd => ?_)
       obtain ⟨hvalid, hR'⟩ := hS d hd
-      have hpos : (0 : ℝ) < primeSubsetValue (selectorPrimes d) := by
+      have hpos : (0 : ℝ) < zaa (zai d) := by
         exact Nat.cast_pos.mpr (Finset.prod_pos (fun p _ => by have := hT p p.2; omega))
-      have hprod : ((primeSubsetValue (selectorPrimes d) : ℕ) : ℝ)⁻¹ ≤ ∏ p : T, g p (d p) := by
-        rw [primeSubsetValue, Nat.cast_prod, ← Finset.prod_inv_distrib, selectorPrimes, Finset.prod_filter]
+      have hprod : ((zaa (zai d) : ℕ) : ℝ)⁻¹ ≤ ∏ p : T, g p (d p) := by
+        rw [zaa, Nat.cast_prod, ← Finset.prod_inv_distrib, zai, Finset.prod_filter]
         refine Finset.prod_le_prod (fun p _ => by split <;> positivity) (fun p _ => ?_)
         by_cases hp : d p = ∅
         · simp [hp, g]
@@ -3078,25 +3050,25 @@ private lemma count_supported_selectors {ι : Type*} [Fintype ι] [DecidableEq �
           have h : (2 : ℝ) ≤ (p : ℕ) := by exact_mod_cast hT p p.2
           exact inv_anti₀ (by linarith) (by linarith)
       calc
-        1 = (primeSubsetValue (selectorPrimes d) : ℝ) *
-            (primeSubsetValue (selectorPrimes d) : ℝ)⁻¹ := (mul_inv_cancel₀ hpos.ne').symm
+        1 = (zaa (zai d) : ℝ) *
+            (zaa (zai d) : ℝ)⁻¹ := (mul_inv_cancel₀ hpos.ne').symm
         _ ≤ R * (∏ p : T, g p (d p)) := mul_le_mul hR' hprod (inv_nonneg.mpr hpos.le) hR
     _ ≤ ∑ d : T → Finset ι, R * ∏ p : T, g p (d p) :=
       Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) (fun d _ _ =>
         mul_nonneg hR (Finset.prod_nonneg (fun p _ => pow_nonneg (hlocal p) _)))
     _ = _ := by
       rw [← Finset.mul_sum, ← Fintype.prod_sum g, ← Finset.prod_pow]
-      simp only [g, sum_pow_card_finset]
+      simp only [g, zO]
 
-private noncomputable def selectorRootWeight {ι : Type*} {T : Finset ℕ}
+private noncomputable def zap {ι : Type*} {T : Finset ℕ}
     (h : ι → ℕ) (n : ℕ) (d : T → Finset ι) : ℝ := by
   classical
   exact if ∀ p : T, ∀ i ∈ d p, (p : ℕ) ∣ n + h i then 1 else 0
 
-private lemma selectorRootWeight_mul {ι : Type*} [DecidableEq ι] {T : Finset ℕ}
+private lemma zbc {ι : Type*} [DecidableEq ι] {T : Finset ℕ}
     (h : ι → ℕ) (n : ℕ) (d e : T → Finset ι) :
-    selectorRootWeight h n d * selectorRootWeight h n e =
-      selectorRootWeight h n (fun p => d p ∪ e p) := by
+    zap h n d * zap h n e =
+      zap h n (fun p => d p ∪ e p) := by
   classical
   have he : (∀ p : T, ∀ i ∈ d p ∪ e p, (p : ℕ) ∣ n + h i) ↔
       (∀ p : T, ∀ i ∈ d p, (p : ℕ) ∣ n + h i) ∧ (∀ p : T, ∀ i ∈ e p, (p : ℕ) ∣ n + h i) := by
@@ -3105,34 +3077,34 @@ private lemma selectorRootWeight_mul {ι : Type*} [DecidableEq ι] {T : Finset �
         fun p i hi => hh p i (Finset.mem_union_right _ hi)⟩
     · rintro ⟨hd, he⟩ p i hi
       exact (Finset.mem_union.mp hi).elim (hd p i) (he p i)
-  unfold selectorRootWeight
+  unfold zap
   by_cases hd : ∀ p : T, ∀ i ∈ d p, (p : ℕ) ∣ n + h i
   · by_cases he' : ∀ p : T, ∀ i ∈ e p, (p : ℕ) ∣ n + h i
     · rw [if_pos hd, if_pos he', if_pos (he.mpr ⟨hd, he'⟩), one_mul]
     · rw [if_pos hd, if_neg he', if_neg (fun h => he' (he.mp h).2), mul_zero]
   · rw [if_neg hd, if_neg (fun h => hd (he.mp h).1), zero_mul]
 
-private noncomputable def sieveObservable {ι : Type*} (h : ι → ℕ) (m : Option ι) (n : ℕ) : ℝ :=
-  m.elim 1 (fun i => primeLog (n + h i))
+private noncomputable def zav {ι : Type*} (h : ι → ℕ) (m : Option ι) (n : ℕ) : ℝ :=
+  m.elim 1 (fun i => zaR (n + h i))
 
-private noncomputable def sieveObservedWeight {ι : Type*} [Fintype ι] [DecidableEq ι] {T : Finset ℕ}
+private noncomputable def zaN {ι : Type*} [Fintype ι] [DecidableEq ι] {T : Finset ℕ}
     (h : ι → ℕ) (coeff : (T → Finset ι) → ℝ) (n : ℕ) : ℝ :=
-  ∑ d : T → Finset ι, coeff d * selectorRootWeight h n d
+  ∑ d : T → Finset ι, coeff d * zap h n d
 
-private lemma sum_observedMoment_expanded {ι : Type*} [Fintype ι] [DecidableEq ι]
+private lemma zb0 {ι : Type*} [Fintype ι] [DecidableEq ι]
     {T : Finset ℕ} (h : ι → ℕ) (coeff : (T → Finset ι) → ℝ) (S : Finset ℕ) (m : Option ι) :
-    (∑ n ∈ S, sieveObservedWeight h coeff n ^ 2 * sieveObservable h m n) =
+    (∑ n ∈ S, zaN h coeff n ^ 2 * zav h m n) =
       ∑ d : T → Finset ι, ∑ e : T → Finset ι, coeff d * coeff e *
-        ∑ n ∈ S, selectorRootWeight h n (fun p => d p ∪ e p) * sieveObservable h m n := by
+        ∑ n ∈ S, zap h n (fun p => d p ∪ e p) * zav h m n := by
   classical
   calc
     _ = ∑ n ∈ S, ∑ d : T → Finset ι, ∑ e : T → Finset ι, coeff d * coeff e *
-          (selectorRootWeight h n (fun p => d p ∪ e p) * sieveObservable h m n) := by
+          (zap h n (fun p => d p ∪ e p) * zav h m n) := by
       refine Finset.sum_congr rfl (fun n _ => ?_)
-      rw [pow_two, sieveObservedWeight, Finset.sum_mul_sum, Finset.sum_mul]
+      rw [pow_two, zaN, Finset.sum_mul_sum, Finset.sum_mul]
       simp only [Finset.sum_mul]
       refine Finset.sum_congr rfl (fun d _ => Finset.sum_congr rfl (fun e _ => ?_))
-      rw [← selectorRootWeight_mul]
+      rw [← zbc]
       ring
     _ = _ := by
       rw [Finset.sum_comm]
@@ -3141,60 +3113,60 @@ private lemma sum_observedMoment_expanded {ι : Type*} [Fintype ι] [DecidableEq
       refine Finset.sum_congr rfl (fun e _ => ?_)
       rw [Finset.mul_sum]
 
-private def selectorModulus {ι : Type*} [DecidableEq ι] {T : Finset ℕ}
+private def zax {ι : Type*} [DecidableEq ι] {T : Finset ℕ}
     (W : ℕ) (d : T → Finset ι) : ℕ :=
-  W * primeSubsetValue (selectorPrimes d)
+  W * zaa (zai d)
 
-private lemma totient_selectorModulus {W : ℕ} {T : Finset ℕ}
+private lemma zR {W : ℕ} {T : Finset ℕ}
     (hp : ∀ p ∈ T, p.Prime) (hndvd : ∀ p ∈ T, ¬ p ∣ W) (s : Finset T) :
-    (W * primeSubsetValue s).totient = W.totient * ∏ p ∈ s, ((p : ℕ) - 1) := by
+    (W * zaa s).totient = W.totient * ∏ p ∈ s, ((p : ℕ) - 1) := by
   let e : T ↪ ℕ := ⟨Subtype.val, Subtype.val_injective⟩
-  have hmap : primeSubsetValue s = ∏ p ∈ s.map e, p := by rw [Finset.prod_map]; rfl
+  have hmap : zaa s = ∏ p ∈ s.map e, p := by rw [Finset.prod_map]; rfl
   have hprime : ∀ p ∈ s.map e, p.Prime := by
     intro p pp
     obtain ⟨p, _, rfl⟩ := Finset.mem_map.mp pp
     exact hp p p.2
-  have hcop : W.Coprime (primeSubsetValue s) :=
+  have hcop : W.Coprime (zaa s) :=
     Nat.Coprime.prod_right (fun p _ => ((hp p p.2).coprime_iff_not_dvd.mpr (hndvd p p.2)).symm)
   rw [Nat.totient_mul hcop, hmap, Nat.totient_eq_div_primeFactors_mul (∏ p ∈ s.map e, p),
     Nat.primeFactors_prod hprime, Nat.div_self (Finset.prod_pos (fun p hp => (hprime p hp).pos)),
     one_mul, Finset.prod_map]
   rfl
 
-private lemma selectorModulus_pos {ι : Type*} [DecidableEq ι] {W : ℕ} {T : Finset ℕ}
+private lemma zbz {ι : Type*} [DecidableEq ι] {W : ℕ} {T : Finset ℕ}
     (hW : 0 < W) (hp : ∀ p ∈ T, p.Prime) (d : T → Finset ι) :
-    0 < selectorModulus W d :=
+    0 < zax W d :=
   Nat.mul_pos hW (Finset.prod_pos (fun p _ => (hp p p.2).pos))
 
-private noncomputable def sieveTermError {ι : Type*} (h : ι → ℕ) (m : Option ι)
+private noncomputable def zaG {ι : Type*} (h : ι → ℕ) (m : Option ι)
     (x y : ℝ) (q : ℕ) : ℝ :=
-  m.elim 2 (fun i => worstProgressionError (y + h i) q + worstProgressionError (x + h i) q)
+  m.elim 2 (fun i => zad (y + h i) q + zad (x + h i) q)
 
-private lemma sieveTermError_nonneg {ι : Type*} (h : ι → ℕ) (m : Option ι)
-    (x y : ℝ) (q : ℕ) : 0 ≤ sieveTermError h m x y q := by
+private lemma zbk {ι : Type*} (h : ι → ℕ) (m : Option ι)
+    (x y : ℝ) (q : ℕ) : 0 ≤ zaG h m x y q := by
   cases m with
-  | none => norm_num [sieveTermError]
-  | some i => exact add_nonneg (worstProgressionError_nonneg _ _) (worstProgressionError_nonneg _ _)
+  | none => norm_num [zaG]
+  | some i => exact add_nonneg (zb _ _) (zb _ _)
 
-private lemma sieve_single_term_estimate {ι : Type*} [DecidableEq ι] {W ν : ℕ}
+private lemma zcv {ι : Type*} [DecidableEq ι] {W ν : ℕ}
     (hW : 0 < W) (h : ι → ℕ) (hcop : ∀ i, (ν + h i).Coprime W)
     {R x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) (hRx : R ≤ x)
-    (hsep : ∀ p ∈ siftedPrimes W R, Function.Injective (fun i => h i % p))
-    (m : Option ι) (d : siftedPrimes W R → Finset ι) :
+    (hsep : ∀ p ∈ zab W R, Function.Injective (fun i => h i % p))
+    (m : Option ι) (d : zab W R → Finset ι) :
     |(∑ n ∈ (Finset.Ioc ⌊x⌋₊ ⌊y⌋₊).filter (fun n => n ≡ ν [MOD W]),
-      selectorRootWeight h n d * sieveObservable h m n) -
+      zap h n d * zav h m n) -
       ((y - x) / (m.elim (W : ℝ) (fun _ => (W.totient : ℝ)))) *
-      (∏ p : siftedPrimes W R, localPairMean (p : ℕ) m (d p) ∅)| ≤
-      sieveTermError h m x y (selectorModulus W d) := by
+      (∏ p : zab W R, zal (p : ℕ) m (d p) ∅)| ≤
+      zaG h m x y (zax W d) := by
   classical
-  let T := siftedPrimes W R
-  let P := selectorPrimes d
-  let Q := selectorModulus W d
+  let T := zab W R
+  let P := zai d
+  let Q := zax W d
   let I := (Finset.Ioc ⌊x⌋₊ ⌊y⌋₊).filter (fun n => n ≡ ν [MOD W])
   let e : T ↪ ℕ := ⟨Subtype.val, Subtype.val_injective⟩
-  have hp : ∀ p ∈ T, p.Prime := fun p hp => siftedPrimes_prime hp
-  have hn : ∀ p ∈ T, ¬ p ∣ W := fun p hp => siftedPrimes_not_dvd hp
-  by_cases hg : ∀ p : T, (d p).card ≤ 1 ∧ sieveMask m (d p) = d p
+  have hp : ∀ p ∈ T, p.Prime := fun p hp => za hp
+  have hn : ∀ p ∈ T, ¬ p ∣ W := fun p hp => zf hp
+  by_cases hg : ∀ p : T, (d p).card ≤ 1 ∧ zar m (d p) = d p
   · let iₚ : (p : T) → p ∈ P → ι := fun p hp =>
       (Finset.nonempty_iff_ne_empty.mpr (Finset.mem_filter.mp hp).2).choose
     have hip (p : T) (hp : p ∈ P) : iₚ p hp ∈ d p :=
@@ -3207,7 +3179,7 @@ private lemma sieve_single_term_estimate {ι : Type*} [DecidableEq ι] {W ν : �
     have hQ : Q = W * ∏ p ∈ P.map e, p := by
       rw [Finset.prod_map]
       rfl
-    obtain ⟨z, hz⟩ := exists_sieve_residue (ν := ν) hW (P.map e)
+    obtain ⟨z, hz⟩ := zbu (ν := ν) hW (P.map e)
       (fun p hp' => by obtain ⟨p, _, rfl⟩ := Finset.mem_map.mp hp'; exact hp p p.2)
       (fun p hp' => by obtain ⟨p, _, rfl⟩ := Finset.mem_map.mp hp'; exact hn p p.2) a
     rw [← hQ] at hz
@@ -3227,51 +3199,51 @@ private lemma sieve_single_term_estimate {ι : Type*} [DecidableEq ι] {W ν : �
         have hdiv := hh p (Finset.mem_map_of_mem _ hs)
         rw [ha p hs] at hdiv
         rwa [Finset.card_le_one.mp (hg p).1 _ (hip p hs) _ hj] at hdiv
-    have hsum : (∑ n ∈ I, selectorRootWeight h n d * sieveObservable h m n) =
-        ∑ n ∈ (Finset.Ioc ⌊x⌋₊ ⌊y⌋₊).filter (fun n => n ≡ z [MOD Q]), sieveObservable h m n := by
+    have hsum : (∑ n ∈ I, zap h n d * zav h m n) =
+        ∑ n ∈ (Finset.Ioc ⌊x⌋₊ ⌊y⌋₊).filter (fun n => n ≡ z [MOD Q]), zav h m n := by
       have heq : I.filter (fun n => ∀ p : T, ∀ j ∈ d p, (p : ℕ) ∣ n + h j) =
           (Finset.Ioc ⌊x⌋₊ ⌊y⌋₊).filter (fun n => n ≡ z [MOD Q]) := by
         ext n
         simp only [I, Finset.mem_filter, hroot, hz, and_assoc]
-      simp only [selectorRootWeight, ite_mul, one_mul, zero_mul]
+      simp only [zap, ite_mul, one_mul, zero_mul]
       rw [← Finset.sum_filter, heq]
-    have hmean : (∏ p : T, localPairMean (p : ℕ) m (d p) ∅) =
+    have hmean : (∏ p : T, zal (p : ℕ) m (d p) ∅) =
         ∏ p ∈ P, (m.elim (p : ℝ) (fun _ => (p : ℝ) - 1))⁻¹ := by
       rw [show P = Finset.univ.filter (fun p => d p ≠ ∅) from rfl, Finset.prod_filter]
       refine Finset.prod_congr rfl (fun p _ => ?_)
       by_cases hu : d p = ∅
-      · simp [hu, localPairMean_empty]
+      · simp [hu, zm]
       · have hc : (d p).card = 1 := le_antisymm (hg p).1
           (Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hu))
-        simp [localPairMean, hu, hc, (hg p).2]
+        simp [zal, hu, hc, (hg p).2]
     rw [hsum, hmean]
-    have hQpos := selectorModulus_pos hW hp d
+    have hQpos := zbz hW hp d
     cases m with
     | none =>
-      simp only [sieveObservable, sieveTermError, Option.elim_none, Finset.sum_const, nsmul_eq_mul, mul_one]
+      simp only [zav, zaG, Option.elim_none, Finset.sum_const, nsmul_eq_mul, mul_one]
       have hscale : (y - x) / (W : ℝ) * ∏ p ∈ P, (↑(p : ℕ) : ℝ)⁻¹ = (y - x) / (Q : ℝ) := by
         rw [Finset.prod_inv_distrib, div_eq_mul_inv, mul_assoc, ← mul_inv]
         congr 1
-        simp only [Q, selectorModulus, primeSubsetValue, P, Nat.cast_mul, Nat.cast_prod]
+        simp only [Q, zax, zaa, P, Nat.cast_mul, Nat.cast_prod]
       rw [hscale]
-      exact residueInterval_error hx hxy hQpos
+      exact zbl hx hxy hQpos
     | some j =>
-      simp only [sieveObservable, sieveTermError, Option.elim_some]
+      simp only [zav, zaG, Option.elim_some]
       have hscale : (y - x) / (W.totient : ℝ) * ∏ p ∈ P, ((↑(p : ℕ) : ℝ) - 1)⁻¹ =
           (y - x) / (Q.totient : ℝ) := by
         rw [Finset.prod_inv_distrib, div_eq_mul_inv, mul_assoc, ← mul_inv]
         congr 1
-        rw [show Q = W * primeSubsetValue P from rfl, totient_selectorModulus hp hn,
+        rw [show Q = W * zaa P from rfl, zR hp hn,
           Nat.cast_mul, Nat.cast_prod]
         congr 1
         apply congrArg (fun x : ℝ => (W.totient : ℝ) * x)
         exact Finset.prod_congr rfl (fun p _ => by rw [Nat.cast_sub (hp p p.2).one_le, Nat.cast_one])
       rw [hscale]
-      apply primeResidueInterval_error hx hxy hQpos
+      apply zcs hx hxy hQpos
       change (z + h j).Coprime Q
       rw [hQ]
       have hzm := (hz z).mp (Nat.ModEq.refl _)
-      apply sieve_residue_shift_coprime _ (fun p hp' => by
+      apply zbZ _ (fun p hp' => by
         obtain ⟨p, _, rfl⟩ := Finset.mem_map.mp hp'
         exact hp p p.2) (fun p hp' => by
         obtain ⟨p, _, rfl⟩ := Finset.mem_map.mp hp'
@@ -3283,26 +3255,26 @@ private lemma sieve_single_term_estimate {ι : Type*} [DecidableEq ι] {W ν : �
       intro he
       have hj : iₚ p hp' = j := hsep p p.2 he
       have hi := hip p hp'
-      rw [hj, ← (hg p).2, sieveMask_mem] at hi
+      rw [hj, ← (hg p).2, zaY] at hi
       exact hi.1 rfl
   · obtain ⟨p, hpbad⟩ := not_forall.mp hg
     have hne : d p ≠ ∅ := by
       intro h
       apply hpbad
       rw [h]
-      cases m <;> simp [sieveMask]
-    have hpzero : localPairMean (p : ℕ) m (d p) ∅ = 0 := by
-      simp only [localPairMean, Finset.union_empty, if_neg hne]
+      cases m <;> simp [zar]
+    have hpzero : zal (p : ℕ) m (d p) ∅ = 0 := by
+      simp only [zal, Finset.union_empty, if_neg hne]
       rw [if_neg (fun hh => hpbad ⟨hh.1.le, hh.2⟩)]
-    have hzero : ∑ n ∈ I, selectorRootWeight h n d * sieveObservable h m n = 0 := by
+    have hzero : ∑ n ∈ I, zap h n d * zav h m n = 0 := by
       refine Finset.sum_eq_zero (fun n hnI => ?_)
       by_cases hs : ∀ q : T, ∀ i ∈ d q, (q : ℕ) ∣ n + h i
-      · rw [selectorRootWeight, if_pos hs, one_mul]
+      · rw [zap, if_pos hs, one_mul]
         have hc : (d p).card ≤ 1 := Finset.card_le_one.mpr (fun i hi j hj => by
           apply hsep p p.2
           exact Nat.ModEq.add_left_cancel' n ((Nat.modEq_zero_iff_dvd.mpr (hs p i hi)).trans
             (Nat.modEq_zero_iff_dvd.mpr (hs p j hj)).symm))
-        have hmask : sieveMask m (d p) ≠ d p := fun he => hpbad ⟨hc, he⟩
+        have hmask : zar m (d p) ≠ d p := fun he => hpbad ⟨hc, he⟩
         cases m with
         | none => exact (hmask rfl).elim
         | some j =>
@@ -3329,11 +3301,11 @@ private lemma sieve_single_term_estimate {ι : Type*} [DecidableEq ι] {W ν : �
             · exact (hp p p.2).ne_one h1
             · omega
           exact if_neg hnprime
-      · rw [selectorRootWeight, if_neg hs, zero_mul]
+      · rw [zap, if_neg hs, zero_mul]
     rw [hzero, Finset.prod_eq_zero (Finset.mem_univ p) hpzero, mul_zero, sub_zero, abs_zero]
-    exact sieveTermError_nonneg _ _ _ _ _
+    exact zbk _ _ _ _ _
 
-private lemma weighted_pair_discrepancy {α : Type*} [Fintype α] (coeff : α → ℝ)
+private lemma zcm {α : Type*} [Fintype α] (coeff : α → ℝ)
     (obs pred err : α × α → ℝ) {B : ℝ} (hB : 0 ≤ B) (hc : ∀ d, |coeff d| ≤ B)
     (he : ∀ d, |obs d - pred d| ≤ err d) :
     |(∑ d : α × α, coeff d.1 * coeff d.2 * obs d) -
@@ -3363,105 +3335,105 @@ private lemma weighted_pair_discrepancy {α : Type*} [Fintype α] (coeff : α �
         Finset.mem_filter.mpr ⟨Finset.mem_univ _, hn.2⟩⟩)
     rcases hzero with h | h <;> simp [f, h]
 
-private lemma localPairMean_union {ι : Type*} [DecidableEq ι]
+private lemma zbA {ι : Type*} [DecidableEq ι]
     (p : ℝ) (m : Option ι) (d e : Finset ι) :
-    localPairMean p m d e = localPairMean p m (d ∪ e) ∅ := by
-  simp only [localPairMean, Finset.union_empty]
+    zal p m d e = zal p m (d ∪ e) ∅ := by
+  simp only [zal, Finset.union_empty]
 
-private noncomputable def sieveModelMoment {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (W : ℕ) (R : ℝ) (y : (siftedPrimes W R → Finset ι) → ℝ) (m : Option ι) : ℝ :=
-  ∑ a : siftedPrimes W R → Finset ι × Finset ι, y (fun p => (a p).1) * y (fun p => (a p).2) *
-    ∏ p : siftedPrimes W R, sieveKernel (p : ℕ) m (a p)
+private noncomputable def zaz {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (W : ℕ) (R : ℝ) (y : (zab W R → Finset ι) → ℝ) (m : Option ι) : ℝ :=
+  ∑ a : zab W R → Finset ι × Finset ι, y (fun p => (a p).1) * y (fun p => (a p).2) *
+    ∏ p : zab W R, zaB (p : ℕ) m (a p)
 
 set_option maxHeartbeats 1500000 in
-private lemma sieve_observed_difference_le {ι : Type*} [Fintype ι] [DecidableEq ι] {W ν : ℕ}
+private lemma zca {ι : Type*} [Fintype ι] [DecidableEq ι] {W ν : ℕ}
     (hW : 0 < W) (h : ι → ℕ) (hcop : ∀ i, (ν + h i).Coprime W)
     {R x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) (hRx : R ≤ x)
-    (hsep : ∀ p ∈ siftedPrimes W R, Function.Injective (fun i => h i % p))
-    (a : (siftedPrimes W R → Finset ι) → ℝ)
+    (hsep : ∀ p ∈ zab W R, Function.Injective (fun i => h i % p))
+    (a : (zab W R → Finset ι) → ℝ)
     (m : Option ι) {B : ℝ} (hB : 0 ≤ B)
-    (hcoeff : ∀ d, |expandedSieveWeight (fun p : siftedPrimes W R => (p : ℕ)) a d| ≤ B) :
-    let T := siftedPrimes W R;
-    let coeff := expandedSieveWeight (fun p : T => (p : ℕ)) a;
+    (hcoeff : ∀ d, |zaf (fun p : zab W R => (p : ℕ)) a d| ≤ B) :
+    let T := zab W R;
+    let coeff := zaf (fun p : T => (p : ℕ)) a;
     let S : Finset (T → Finset ι) := Finset.univ.filter (fun d => coeff d ≠ 0);
     let I := (Finset.Ioc ⌊x⌋₊ ⌊y⌋₊).filter (fun n => n ≡ ν [MOD W]);
-    |(∑ n ∈ I, sieveObservedWeight h coeff n ^ 2 * sieveObservable h m n) -
-      ((y - x) / m.elim (W : ℝ) (fun _ => (W.totient : ℝ))) * sieveModelMoment W R a m| ≤
-      B ^ 2 * (∑ de ∈ S ×ˢ S, sieveTermError h m x y (selectorModulus W (fun p => de.1 p ∪ de.2 p))) := by
+    |(∑ n ∈ I, zaN h coeff n ^ 2 * zav h m n) -
+      ((y - x) / m.elim (W : ℝ) (fun _ => (W.totient : ℝ))) * zaz W R a m| ≤
+      B ^ 2 * (∑ de ∈ S ×ˢ S, zaG h m x y (zax W (fun p => de.1 p ∪ de.2 p))) := by
   classical
   dsimp only
-  let T := siftedPrimes W R
-  let coeff := expandedSieveWeight (fun p : T => (p : ℕ)) a
+  let T := zab W R
+  let coeff := zaf (fun p : T => (p : ℕ)) a
   let I := (Finset.Ioc ⌊x⌋₊ ⌊y⌋₊).filter (fun n => n ≡ ν [MOD W])
   let F := (y - x) / m.elim (W : ℝ) (fun _ => (W.totient : ℝ))
   let obs : (T → Finset ι) × (T → Finset ι) → ℝ := fun de =>
-    ∑ n ∈ I, selectorRootWeight h n (fun p => de.1 p ∪ de.2 p) * sieveObservable h m n
+    ∑ n ∈ I, zap h n (fun p => de.1 p ∪ de.2 p) * zav h m n
   let pred : (T → Finset ι) × (T → Finset ι) → ℝ := fun de =>
-    F * ∏ p : T, localPairMean (p : ℕ) m (de.1 p) (de.2 p)
+    F * ∏ p : T, zal (p : ℕ) m (de.1 p) (de.2 p)
   let err : (T → Finset ι) × (T → Finset ι) → ℝ := fun de =>
-    sieveTermError h m x y (selectorModulus W (fun p => de.1 p ∪ de.2 p))
+    zaG h m x y (zax W (fun p => de.1 p ∪ de.2 p))
   have he : ∀ de, |obs de - pred de| ≤ err de := by
     intro de
     unfold obs pred err
-    have he' : (∏ p : T, localPairMean (p : ℕ) m (de.1 p) (de.2 p)) =
-        ∏ p : T, localPairMean (p : ℕ) m (de.1 p ∪ de.2 p) ∅ :=
-      Finset.prod_congr rfl (fun p _ => localPairMean_union _ _ _ _)
+    have he' : (∏ p : T, zal (p : ℕ) m (de.1 p) (de.2 p)) =
+        ∏ p : T, zal (p : ℕ) m (de.1 p ∪ de.2 p) ∅ :=
+      Finset.prod_congr rfl (fun p _ => zbA _ _ _ _)
     rw [he']
-    exact sieve_single_term_estimate hW h hcop hx hxy hRx hsep m _
-  change |(∑ n ∈ I, sieveObservedWeight h coeff n ^ 2 * sieveObservable h m n) -
-    F * sieveModelMoment W R a m| ≤ _
-  rw [sum_observedMoment_expanded, sieveModelMoment, ← expanded_modelMoment_eq_kernel]
+    exact zcv hW h hcop hx hxy hRx hsep m _
+  change |(∑ n ∈ I, zaN h coeff n ^ 2 * zav h m n) -
+    F * zaz W R a m| ≤ _
+  rw [zb0, zaz, ← z8]
   have hobs : (∑ d : T → Finset ι, ∑ e : T → Finset ι, coeff d * coeff e * obs (d, e)) =
       ∑ de : (T → Finset ι) × (T → Finset ι), coeff de.1 * coeff de.2 * obs de :=
     (Fintype.sum_prod_type' (fun (d e : T → Finset ι) => coeff d * coeff e * obs (d, e))).symm
   have hpred : F * (∑ d : T → Finset ι, ∑ e : T → Finset ι, coeff d * coeff e *
-      ∏ p : T, localPairMean (p : ℕ) m (d p) (e p)) =
+      ∏ p : T, zal (p : ℕ) m (d p) (e p)) =
       ∑ de : (T → Finset ι) × (T → Finset ι), coeff de.1 * coeff de.2 * pred de := by
     rw [Fintype.sum_prod_type]
     simp only [Finset.mul_sum]
     exact Finset.sum_congr rfl (fun d _ => Finset.sum_congr rfl (fun e _ => by unfold pred; ring))
   change |(∑ d : T → Finset ι, ∑ e : T → Finset ι, coeff d * coeff e * obs (d, e)) -
     F * (∑ d : T → Finset ι, ∑ e : T → Finset ι, coeff d * coeff e *
-      ∏ p : T, localPairMean (p : ℕ) m (d p) (e p))| ≤ _
+      ∏ p : T, zal (p : ℕ) m (d p) (e p))| ≤ _
   rw [hobs, hpred]
-  exact weighted_pair_discrepancy coeff obs pred err hB hcoeff he
+  exact zcm coeff obs pred err hB hcoeff he
 
-private lemma selectorPrimes_of_union {ι : Type*} [DecidableEq ι] {T : Finset ℕ}
+private lemma za4 {ι : Type*} [DecidableEq ι] {T : Finset ℕ}
     (d e : T → Finset ι) :
-    selectorPrimes (fun p => d p ∪ e p) = selectorPrimes d ∪ selectorPrimes e := by
+    zai (fun p => d p ∪ e p) = zai d ∪ zai e := by
   classical
   ext p
-  simp [selectorPrimes, Finset.union_eq_empty]
+  simp [zai, Finset.union_eq_empty]
   tauto
 
-private lemma selector_pair_sum_by_modulus {ι : Type*} [Fintype ι] [DecidableEq ι] {T : Finset ℕ}
+private lemma zD {ι : Type*} [Fintype ι] [DecidableEq ι] {T : Finset ℕ}
     (hT : ∀ p ∈ T, 0 < p) (S : Finset (T → Finset ι)) (W : ℕ) {R : ℝ}
-    (hS : ∀ d ∈ S, (primeSubsetValue (selectorPrimes d) : ℝ) ≤ R)
+    (hS : ∀ d ∈ S, (zaa (zai d) : ℝ) ≤ R)
     (E : ℕ → ℝ) (hE : ∀ q, 0 ≤ E q) :
-    (∑ de ∈ S ×ˢ S, E (selectorModulus W (fun p => de.1 p ∪ de.2 p))) ≤
-      ∑ s ∈ (Finset.univ : Finset (Finset T)).filter (fun s => (primeSubsetValue s : ℝ) ≤ R ^ 2),
-        ((Fintype.card (Finset ι × Finset ι) : ℝ) ^ s.card) * E (W * primeSubsetValue s) := by
+    (∑ de ∈ S ×ˢ S, E (zax W (fun p => de.1 p ∪ de.2 p))) ≤
+      ∑ s ∈ (Finset.univ : Finset (Finset T)).filter (fun s => (zaa s : ℝ) ≤ R ^ 2),
+        ((Fintype.card (Finset ι × Finset ι) : ℝ) ^ s.card) * E (W * zaa s) := by
   classical
   let P : ((T → Finset ι) × (T → Finset ι)) → Finset T :=
-    fun de => selectorPrimes de.1 ∪ selectorPrimes de.2
-  let Z := (Finset.univ : Finset (Finset T)).filter (fun s => (primeSubsetValue s : ℝ) ≤ R ^ 2)
+    fun de => zai de.1 ∪ zai de.2
+  let Z := (Finset.univ : Finset (Finset T)).filter (fun s => (zaa s : ℝ) ≤ R ^ 2)
   have hmap : ∀ de ∈ S ×ˢ S, P de ∈ Z := by
     intro de hde
     obtain ⟨hd, he⟩ := Finset.mem_product.mp hde
-    have hna := Nat.cast_nonneg (α := ℝ) (primeSubsetValue (selectorPrimes de.2))
+    have hna := Nat.cast_nonneg (α := ℝ) (zaa (zai de.2))
     have hR : 0 ≤ R := hna.trans (hS _ he)
     refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
-    have hu := (Nat.cast_le.mpr (selectorPrimes_union_value_le hT _ _) :
-      ((primeSubsetValue (P de) : ℕ) : ℝ) ≤
-        ↑(primeSubsetValue (selectorPrimes de.1) * primeSubsetValue (selectorPrimes de.2)))
+    have hu := (Nat.cast_le.mpr (zcg hT _ _) :
+      ((zaa (P de) : ℕ) : ℝ) ≤
+        ↑(zaa (zai de.1) * zaa (zai de.2)))
     rw [Nat.cast_mul] at hu
     exact hu.trans ((mul_le_mul (hS _ hd) (hS _ he) hna hR).trans_eq ((pow_two R).symm))
-  simp only [selectorModulus, selectorPrimes_of_union]
-  change (∑ de ∈ S ×ˢ S, E (W * primeSubsetValue (P de))) ≤ _
-  rw [← Finset.sum_fiberwise_of_maps_to' hmap (fun s => E (W * primeSubsetValue s))]
+  simp only [zax, za4]
+  change (∑ de ∈ S ×ˢ S, E (W * zaa (P de))) ≤ _
+  rw [← Finset.sum_fiberwise_of_maps_to' hmap (fun s => E (W * zaa s))]
   refine Finset.sum_le_sum (fun s _ => ?_)
   let F := (S ×ˢ S).filter (fun de => P de = s)
-  change (∑ _de ∈ F, E (W * primeSubsetValue s)) ≤ _
+  change (∑ _de ∈ F, E (W * zaa s)) ≤ _
   rw [Finset.sum_const, nsmul_eq_mul]
   apply mul_le_mul_of_nonneg_right _ (hE _)
   have hinj : Function.Injective (fun de : F =>
@@ -3490,37 +3462,37 @@ private lemma selector_pair_sum_by_modulus {ι : Type*} [Fintype ι] [DecidableE
   rw [Fintype.card_fun, Fintype.card_coe, Fintype.card_coe] at hcard
   exact_mod_cast hcard
 
-private lemma primeSubsetValue_injective {T : Finset ℕ} (hp : ∀ p ∈ T, p.Prime) :
-    Function.Injective (primeSubsetValue (T := T)) := by
+private lemma zct {T : Finset ℕ} (hp : ∀ p ∈ T, p.Prime) :
+    Function.Injective (zaa (T := T)) := by
   let e : T ↪ ℕ := ⟨Subtype.val, Subtype.val_injective⟩
   have hprime (s : Finset T) : ∀ p ∈ s.map e, p.Prime := by
     intro p pp
     obtain ⟨p, _, rfl⟩ := Finset.mem_map.mp pp
     exact hp p p.2
-  have he (s : Finset T) : (primeSubsetValue s).primeFactors = s.map e := by
-    rw [show primeSubsetValue s = ∏ p ∈ s.map e, p by rw [Finset.prod_map]; rfl,
+  have he (s : Finset T) : (zaa s).primeFactors = s.map e := by
+    rw [show zaa s = ∏ p ∈ s.map e, p by rw [Finset.prod_map]; rfl,
       Nat.primeFactors_prod (hprime s)]
   intro s t h
   apply Finset.map_injective e
   rw [← he, ← he, h]
 
-private lemma totient_moment_subsets_le {W : ℕ} {T : Finset ℕ}
+private lemma zck {W : ℕ} {T : Finset ℕ}
     (hW : 0 < W) (hp : ∀ p ∈ T, p.Prime) (hndvd : ∀ p ∈ T, ¬ p ∣ W)
     (K : ℕ) (Z : Finset (Finset T)) :
-    (∑ s ∈ Z, ((K : ℝ) ^ s.card) ^ 2 / ((W * primeSubsetValue s).totient : ℝ)) ≤
-      (1 / (W.totient : ℝ)) * (∏ p : T, (1 + localPrimeWeight p)) ^ (K ^ 2) := by
-  let w : T → ℝ := fun p => localPrimeWeight p
+    (∑ s ∈ Z, ((K : ℝ) ^ s.card) ^ 2 / ((W * zaa s).totient : ℝ)) ≤
+      (1 / (W.totient : ℝ)) * (∏ p : T, (1 + zae p)) ^ (K ^ 2) := by
+  let w : T → ℝ := fun p => zae p
   let z : T → ℝ := fun p => (K : ℝ) ^ 2 * w p
   have hφ : (0 : ℝ) < W.totient := Nat.cast_pos.mpr (Nat.totient_pos.mpr hW)
-  have hw : ∀ p : T, 0 ≤ w p := fun p => localPrimeWeight_nonneg (hp p p.2)
-  have he (s : Finset T) : ((K : ℝ) ^ s.card) ^ 2 / ((W * primeSubsetValue s).totient : ℝ) =
+  have hw : ∀ p : T, 0 ≤ w p := fun p => ze (hp p p.2)
+  have he (s : Finset T) : ((K : ℝ) ^ s.card) ^ 2 / ((W * zaa s).totient : ℝ) =
       (1 / (W.totient : ℝ)) * ∏ p ∈ s, z p := by
-    rw [totient_selectorModulus hp hndvd, Nat.cast_mul, Nat.cast_prod]
+    rw [zR hp hndvd, Nat.cast_mul, Nat.cast_prod]
     have hprod : (∏ p ∈ s, (((p : ℕ) - 1 : ℕ) : ℝ)) = (∏ p ∈ s, (((p : ℕ) : ℝ) - 1)) := by
       refine Finset.prod_congr (rfl : s = s) (fun (p : T) _ => ?_)
       rw [Nat.cast_sub (hp p p.2).one_le, Nat.cast_one]
     rw [hprod]
-    unfold z w localPrimeWeight
+    unfold z w zae
     rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.prod_inv_distrib,
       ← pow_mul, mul_comm s.card 2, pow_mul, div_eq_mul_inv, mul_inv, one_div]
     ring
@@ -3538,15 +3510,15 @@ private lemma totient_moment_subsets_le {W : ℕ} {T : Finset ℕ}
       have h := one_add_mul_le_pow (a := w p) (show -2 ≤ w p by linarith [hw p]) (K ^ 2)
       simpa [z, Nat.cast_pow] using h
 
-private lemma weighted_progression_sq_of_injection {α : Type*} (S : Finset α)
+private lemma zJ {α : Type*} (S : Finset α)
     (q : α → ℕ) (hq : Set.InjOn q S) (w : α → ℝ) {x : ℝ} (hx : 2 ≤ x) {Q : ℕ}
     (hQ : (Q : ℝ) ≤ x) (hmap : ∀ s ∈ S, q s ∈ Finset.Icc 1 Q) :
-    (∑ s ∈ S, w s * worstProgressionError x (q s)) ^ 2 ≤
-      (∑ q ∈ Finset.Icc 1 Q, worstProgressionError x q) * ((2 * Real.log x + 1) * x) *
+    (∑ s ∈ S, w s * zad x (q s)) ^ 2 ≤
+      (∑ q ∈ Finset.Icc 1 Q, zad x q) * ((2 * Real.log x + 1) * x) *
       ∑ s ∈ S, (w s) ^ 2 / ((q s).totient : ℝ) := by
   classical
-  let E := worstProgressionError x
-  have hE : ∀ j, 0 ≤ E j := worstProgressionError_nonneg x
+  let E := zad x
+  have hE : ∀ j, 0 ≤ E j := zb x
   have hs : ∑ s ∈ S, E (q s) ≤ ∑ j ∈ Finset.Icc 1 Q, E j := by
     rw [← Finset.sum_image hq]
     exact Finset.sum_le_sum_of_subset_of_nonneg
@@ -3557,7 +3529,7 @@ private lemma weighted_progression_sq_of_injection {α : Type*} (S : Finset α)
     rw [Finset.mul_sum]
     refine Finset.sum_le_sum (fun s hs => ?_)
     obtain ⟨hl, hu⟩ := Finset.mem_Icc.mp (hmap s hs)
-    have h := worstProgressionError_crude hx hl ((Nat.cast_le.mpr hu).trans hQ)
+    have h := zb4 hx hl ((Nat.cast_le.mpr hu).trans hQ)
     exact (mul_le_mul_of_nonneg_left h (sq_nonneg _)).trans_eq (by ring)
   have hlog : 0 ≤ Real.log x := Real.log_nonneg (by linarith)
   calc
@@ -3569,7 +3541,7 @@ private lemma weighted_progression_sq_of_injection {α : Type*} (S : Finset α)
       exact mul_le_mul hs hg (Finset.sum_nonneg (fun s _ => mul_nonneg (sq_nonneg _) (hE (q s))))
         (Finset.sum_nonneg (fun j _ => hE j))
 
-private lemma weighted_bv_algebra {x z C D l A B : ℝ} {d j : ℕ}
+private lemma zbx {x z C D l A B : ℝ} {d j : ℕ}
     (hx : 0 ≤ x) (hl : 1 ≤ l) (hC : 0 ≤ C) (hD : 0 ≤ D)
     (hA : 0 ≤ A) (hB : 0 ≤ B)
     (ha : A ≤ C * x / l ^ (d + 2 * j + 1)) (hb : B ≤ D * l ^ d)
@@ -3596,54 +3568,54 @@ private lemma weighted_bv_algebra {x z C D l A B : ℝ} {d j : ℕ}
   rw [mul_pow, Real.sq_sqrt hnn]
   exact hbound
 
-private lemma weighted_progression_from_bv (hbv : HasBombieriVinogradov) (d j : ℕ) :
+private lemma zce (hbv : HasBombieriVinogradov) (d j : ℕ) :
     ∃ B C : ℝ, 0 ≤ C ∧ ∀ {α : Type} (S : Finset α) (q : α → ℕ) (w : α → ℝ)
       {t D : ℝ} {Q : ℕ}, 2 ≤ t → 1 ≤ Real.log t → (Q : ℝ) ≤ t →
       Q ≤ ⌊Real.sqrt t / Real.log t ^ B⌋₊ →
       Set.InjOn q S → (∀ s ∈ S, q s ∈ Finset.Icc 1 Q) → 0 ≤ D →
       (∑ s ∈ S, (w s) ^ 2 / ((q s).totient : ℝ)) ≤ D * (Real.log t) ^ d →
-      ∑ s ∈ S, w s * worstProgressionError t (q s) ≤
+      ∑ s ∈ S, w s * zad t (q s) ≤
         Real.sqrt (3 * C * D) * (t / (Real.log t) ^ j) := by
   have hA : (0 : ℝ) < ((d + 2 * j + 1 : ℕ) : ℝ) := by positivity
-  obtain ⟨B, C, h⟩ := sum_worstProgressionError (hbv := hbv) hA
+  obtain ⟨B, C, h⟩ := zaS (hbv := hbv) hA
   refine ⟨B, max C 0, le_max_right _ _, ?_⟩
   intro α S q w t D Q ht hlog hQt hQ hinj hmap hD htot
   have ha := h t ht Q hQ
   rw [Real.rpow_natCast] at ha
-  have ham : ∑ q ∈ Finset.Icc 1 Q, worstProgressionError _ q ≤
+  have ham : ∑ q ∈ Finset.Icc 1 Q, zad _ q ≤
       max C 0 * t / (Real.log t) ^ (d + 2 * j + 1) := ha.trans
     (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right (le_max_left _ _) (by linarith)) (by positivity))
-  exact weighted_bv_algebra (show 0 ≤ t by linarith) hlog (le_max_right _ _) hD
-    (Finset.sum_nonneg (fun _ _ => worstProgressionError_nonneg _ _))
+  exact zbx (show 0 ≤ t by linarith) hlog (le_max_right _ _) hD
+    (Finset.sum_nonneg (fun _ _ => zb _ _))
     (Finset.sum_nonneg (fun s _ => div_nonneg (sq_nonneg _) (Nat.cast_nonneg _)))
-    ham htot (weighted_progression_sq_of_injection S q hinj w ht hQt hmap)
+    ham htot (zJ S q hinj w ht hQt hmap)
 
-private noncomputable def coefficientBound {α : Type*} [Fintype α] (c : α → ℝ) : ℝ :=
+private noncomputable def zaA {α : Type*} [Fintype α] (c : α → ℝ) : ℝ :=
   1 + ∑ a : α, |c a|
 
-private lemma coefficientBound_pos {α : Type*} [Fintype α] (c : α → ℝ) :
-    0 < coefficientBound c := by
-  unfold coefficientBound
+private lemma zu {α : Type*} [Fintype α] (c : α → ℝ) :
+    0 < zaA c := by
+  unfold zaA
   linarith [Finset.sum_nonneg (s := (Finset.univ : Finset α)) (fun a _ => abs_nonneg (c a))]
 
-private lemma abs_coeff_le_bound {α : Type*} [Fintype α] (c : α → ℝ) (a : α) :
-    |c a| ≤ coefficientBound c :=
+private lemma zV {α : Type*} [Fintype α] (c : α → ℝ) (a : α) :
+    |c a| ≤ zaA c :=
   (Finset.single_le_sum (fun a _ => abs_nonneg (c a)) (Finset.mem_univ a)).trans
-    (by unfold coefficientBound; linarith)
+    (by unfold zaA; linarith)
 
-private noncomputable def sieveEulerProduct (W : ℕ) (R : ℝ) : ℝ :=
-  ∏ p ∈ siftedPrimes W R, (1 + localPrimeWeight p)
+private noncomputable def zaq (W : ℕ) (R : ℝ) : ℝ :=
+  ∏ p ∈ zab W R, (1 + zae p)
 
-private lemma sieveEulerProduct_ge_one (W : ℕ) (R : ℝ) : 1 ≤ sieveEulerProduct W R :=
-  Finset.one_le_prod (fun p hp => by linarith [localPrimeWeight_nonneg (siftedPrimes_prime hp)])
+private lemma zj (W : ℕ) (R : ℝ) : 1 ≤ zaq W R :=
+  Finset.one_le_prod (fun p hp => by linarith [ze (za hp)])
 
-private lemma sieveEulerProduct_subtype (W : ℕ) (R : ℝ) :
-    (∏ p : siftedPrimes W R, (1 + localPrimeWeight p)) = sieveEulerProduct W R :=
-  (Finset.prod_subtype (siftedPrimes W R) (fun _ => Iff.rfl) (fun p => 1 + localPrimeWeight p)).symm
+private lemma zr (W : ℕ) (R : ℝ) :
+    (∏ p : zab W R, (1 + zae p)) = zaq W R :=
+  (Finset.prod_subtype (zab W R) (fun _ => Iff.rfl) (fun p => 1 + zae p)).symm
 
-private lemma exists_sieveEulerProduct_log_bound {W : ℕ} (hW : 0 < W) :
-    ∃ A : ℝ, 0 < A ∧ ∀ R : ℝ, 2 ≤ R → sieveEulerProduct W R ≤ A * Real.log R := by
-  obtain ⟨C, hC⟩ := sifted_euler_product_le hW
+private lemma zo {W : ℕ} (hW : 0 < W) :
+    ∃ A : ℝ, 0 < A ∧ ∀ R : ℝ, 2 ≤ R → zaq W R ≤ A * Real.log R := by
+  obtain ⟨C, hC⟩ := zS hW
   let ρ := (W.totient : ℝ) / W
   have hρ : 0 ≤ ρ := by positivity
   let A := 8 * ρ + max C 0 / Real.log 2 + 1
@@ -3655,27 +3627,27 @@ private lemma exists_sieveEulerProduct_log_bound {W : ℕ} (hW : 0 < W) :
       _ = max C 0 / Real.log 2 * Real.log 2 := (div_mul_cancel₀ _ hl₂.ne').symm
       _ ≤ _ := mul_le_mul_of_nonneg_left (Real.log_le_log (by norm_num) hR)
         (div_nonneg (le_max_right _ _) hl₂.le)
-  have hh : sieveEulerProduct W R ≤ 8 * ρ * Real.log R + C := hC R hR
+  have hh : zaq W R ≤ 8 * ρ * Real.log R + C := hC R hR
   dsimp [A]
   linarith [le_max_left C 0]
 
-private lemma eventual_sieveEulerProduct_le_scale {W L : ℕ} (hW : 0 < W) (hL : 0 < L) :
-    ∀ᶠ R : ℝ in atTop, sieveEulerProduct W R ≤ (9 * (L : ℝ)) * boxScale W L R := by
-  obtain ⟨C, hC⟩ := sifted_euler_product_le hW
-  have hg := (tendsto_boxScale_atTop (L := 1) hW Nat.one_pos).eventually_ge_atTop C
+private lemma zN {W L : ℕ} (hW : 0 < W) (hL : 0 < L) :
+    ∀ᶠ R : ℝ in atTop, zaq W R ≤ (9 * (L : ℝ)) * zaI W L R := by
+  obtain ⟨C, hC⟩ := zS hW
+  have hg := (zA (L := 1) hW Nat.one_pos).eventually_ge_atTop C
   filter_upwards [eventually_ge_atTop (2 : ℝ), hg] with R hR hc
-  have hmain : sieveEulerProduct W R ≤ 8 * ((W.totient : ℝ) / W) * Real.log R + C := hC R hR
-  simp only [boxScale, Nat.cast_one, div_one] at hc
+  have hmain : zaq W R ≤ 8 * ((W.totient : ℝ) / W) * Real.log R + C := hC R hR
+  simp only [zaI, Nat.cast_one, div_one] at hc
   have hl : (L : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hL.ne'
-  have he : 9 * (L : ℝ) * boxScale W L R = 9 * ((W.totient : ℝ) / W) * Real.log R := by
-    unfold boxScale
+  have he : 9 * (L : ℝ) * zaI W L R = 9 * ((W.totient : ℝ) / W) * Real.log R := by
+    unfold zaI
     calc
       _ = 9 * ((((W.totient : ℝ) / W) * Real.log R / L) * L) := by ring
       _ = _ := by rw [div_mul_cancel₀ _ hl]; ring
   rw [he]
   linarith only [hc, hmain]
 
-private lemma normalized_error_bound {a b A U K C ε : ℝ} {n : ℕ}
+private lemma zbe {a b A U K C ε : ℝ} {n : ℕ}
     (hU : 0 < U) (hA : 0 ≤ A) (hK : 0 ≤ K) (hC : 0 ≤ C) (hε : 0 ≤ ε)
     (h : |a - b| ≤ C * A ^ n * ε) (hAK : A ≤ K * U) :
     |a / U ^ n - b / U ^ n| ≤ C * K ^ n * ε := by
@@ -3686,14 +3658,14 @@ private lemma normalized_error_bound {a b A U K C ε : ℝ} {n : ℕ}
       mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hA hAK _) hC) hε
     _ = _ := by rw [mul_pow]; ring
 
-private lemma exists_sieve_model_approximation {ι : Type*} [Fintype ι] [DecidableEq ι]
+private lemma zY {ι : Type*} [Fintype ι] [DecidableEq ι]
     {L : ℕ} (hL : 0 < L) (c : (ι → Fin L) → ℝ) {ε : ℝ} (hε : 0 < ε) :
     ∃ D : ℕ, 2 ≤ D ∧ ∀ W : ℕ, 0 < W → (∀ p ≤ D, p.Prime → p ∣ W) →
       ∀ᶠ R : ℝ in atTop, ∀ m : Option ι,
-        |sieveModelMoment W R (boxArrayWeight R c) m / boxScale W L R ^ sieveDegree m -
-          boxMomentPolynomial c m (fun _ => 1)| ≤ ε := by
+        |zaz W R (zan R c) m / zaI W L R ^ zaF m -
+          zac c m (fun _ => 1)| ≤ ε := by
   classical
-  let C := coefficientBound c
+  let C := zaA c
   let K : ℝ := 8 * Fintype.card (Finset ι × Finset ι)
   let B : ℝ := C ^ 2 * (9 * (L : ℝ)) ^ (Fintype.card ι + 1)
   have hB : 0 ≤ B := by dsimp [B]; positivity
@@ -3707,83 +3679,83 @@ private lemma exists_sieve_model_approximation {ι : Type*} [Fintype ι] [Decida
   refine ⟨D, hD, fun W hW hWD => ?_⟩
   apply eventually_all.mpr
   intro m
-  let n := sieveDegree m
-  let U := boxScale W L
+  let n := zaF m
+  let U := zaI W L
   let Tail := Real.exp (K / (D : ℝ)) - 1
   have hTail : 0 ≤ Tail := sub_nonneg.mpr (Real.one_le_exp_iff.mpr (by dsimp [K]; positivity))
   have hK : (1 : ℝ) ≤ 9 * (L : ℝ) := by
     have hh : (1 : ℝ) ≤ L := by exact_mod_cast hL
     linarith
-  have hn : n ≤ Fintype.card ι + 1 := by cases m <;> simp [n, sieveDegree]
-  have hlim := tendsto_normalized_boxMoment hW c m
+  have hn : n ≤ Fintype.card ι + 1 := by cases m <;> simp [n, zaF]
+  have hlim := zcc hW c m
   have herr : ∀ᶠ R : ℝ in atTop,
-      |boxMomentPolynomial c m (fun j => boxMass W R j / U R) -
-        boxMomentPolynomial c m (fun _ => 1)| < ε / 2 := by
+      |zac c m (fun j => zaM W R j / U R) -
+        zac c m (fun _ => 1)| < ε / 2 := by
     simpa only [Real.dist_eq] using Metric.tendsto_nhds.mp hlim _ (show (0 : ℝ) < ε / 2 by linarith)
-  filter_upwards [eventually_gt_atTop (1 : ℝ), eventual_sieveEulerProduct_le_scale hW hL, herr]
+  filter_upwards [eventually_gt_atTop (1 : ℝ), zN hW hL, herr]
     with R hR hA hlimR
-  have hU : 0 < U R := boxScale_pos hW hL hR
+  have hU : 0 < U R := za6 hW hL hR
   have hUn : 0 < U R ^ n := pow_pos hU _
-  have hC : 0 ≤ C := (coefficientBound_pos c).le
-  let T := siftedPrimes W R
+  have hC : 0 ≤ C := (zu c).le
+  let T := zab W R
   let v : (T → Finset ι × Finset ι) → ℝ := fun z =>
-    boxArrayWeight R c (fun p => (z p).1) * boxArrayWeight R c (fun p => (z p).2)
+    zan R c (fun p => (z p).1) * zan R c (fun p => (z p).2)
   have hv : ∀ z, |v z| ≤ C ^ 2 := by
     intro z
     dsimp only [v]
     rw [abs_mul, pow_two]
     exact mul_le_mul
-      (abs_tupleBoxWeight_le hR.le c hC (abs_coeff_le_bound c) _)
-      (abs_tupleBoxWeight_le hR.le c hC (abs_coeff_le_bound c) _) (abs_nonneg _) hC
-  have h := global_sieve_kernel_difference hD hWD R m v (sq_nonneg C) hv
+      (zH hR.le c hC (zV c) _)
+      (zH hR.le c hC (zV c) _) (abs_nonneg _) hC
+  have h := z7 hD hWD R m v (sq_nonneg C) hv
   have hd : (∑ z : T → Finset ι × Finset ι, v z *
-      ∏ p : T, sieveDiagonal (localPrimeWeight p) m (z p)) = boxMomentPolynomial c m (boxMass W R) :=
-    diagonal_eq_boxMomentPolynomial hR.le c m
+      ∏ p : T, zau (zae p) m (z p)) = zac c m (zaM W R) :=
+    z4 hR.le c m
   rw [hd] at h
-  have hlhs : |sieveModelMoment W R (boxArrayWeight R c) m -
-      boxMomentPolynomial c m (boxMass W R)| ≤ C ^ 2 * sieveEulerProduct W R ^ n * Tail := h
-  have hpoly : boxMomentPolynomial c m (fun j => boxMass W R j / U R) =
-      boxMomentPolynomial c m (boxMass W R) / U R ^ n := by
-    have he : boxMass W R = fun j : Fin L => U R * (boxMass W R j / U R) := by
+  have hlhs : |zaz W R (zan R c) m -
+      zac c m (zaM W R)| ≤ C ^ 2 * zaq W R ^ n * Tail := h
+  have hpoly : zac c m (fun j => zaM W R j / U R) =
+      zac c m (zaM W R) / U R ^ n := by
+    have he : zaM W R = fun j : Fin L => U R * (zaM W R j / U R) := by
       funext j
       rw [mul_div_left_comm, div_self hU.ne', mul_one]
-    have hm := boxMomentPolynomial_scale c m (U R) (fun j => boxMass W R j / U R)
+    have hm := zaW c m (U R) (fun j => zaM W R j / U R)
     rw [← he] at hm
     exact (eq_div_iff hUn.ne').mpr (by rw [mul_comm]; exact hm.symm)
-  have hnorm := normalized_error_bound hU (le_trans zero_le_one (sieveEulerProduct_ge_one W R))
+  have hnorm := zbe hU (le_trans zero_le_one (zj W R))
     (zero_le_one.trans hK) (sq_nonneg C) hTail hlhs hA
   rw [← hpoly] at hnorm
   have hnorm' : _ ≤ B * Tail := hnorm.trans
     (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hK hn) (sq_nonneg C)) hTail)
   have htri := abs_sub_le
-    (sieveModelMoment W R (boxArrayWeight R c) m / U R ^ n)
-    (boxMomentPolynomial c m (fun j => boxMass W R j / U R))
-    (boxMomentPolynomial c m (fun _ => 1))
+    (zaz W R (zan R c) m / U R ^ n)
+    (zac c m (fun j => zaM W R j / U R))
+    (zac c m (fun _ => 1))
   exact htri.trans (by linarith only [hnorm', hlimR, hsmall])
 
-private noncomputable def sieveRadius (X : ℝ) : ℝ := X ^ (1 / 8 : ℝ)
+private noncomputable def zaj (X : ℝ) : ℝ := X ^ (1 / 8 : ℝ)
 
-private lemma tendsto_sieveRadius : Tendsto sieveRadius atTop atTop :=
+private lemma tendsto_sieveRadius : Tendsto zaj atTop atTop :=
   tendsto_rpow_atTop (by norm_num)
 
-private lemma sieveRadius_sq {X : ℝ} (hX : 0 ≤ X) :
-    sieveRadius X ^ (2 : ℕ) = X ^ (1 / 4 : ℝ) := by
-  unfold sieveRadius
+private lemma zbo {X : ℝ} (hX : 0 ≤ X) :
+    zaj X ^ (2 : ℕ) = X ^ (1 / 4 : ℝ) := by
+  unfold zaj
   rw [← Real.rpow_natCast, ← Real.rpow_mul hX]
   norm_num
 
-private lemma eventually_sieveRadius_geometry :
-    ∀ᶠ X : ℝ in atTop, 2 ≤ sieveRadius X ∧ sieveRadius X ≤ X / 2 := by
+private lemma zd :
+    ∀ᶠ X : ℝ in atTop, 2 ≤ zaj X ∧ zaj X ≤ X / 2 := by
   have hlarge := (tendsto_rpow_atTop (y := 7 / 8) (by norm_num)).eventually_ge_atTop 2
   filter_upwards [tendsto_sieveRadius.eventually_ge_atTop 2, hlarge, eventually_ge_atTop (0 : ℝ)]
     with X hX hpow hX₀
   refine ⟨hX, (le_div_iff₀ (by norm_num : (0 : ℝ) < 2)).mpr ?_⟩
   calc
-    sieveRadius X * 2 ≤ X ^ (1 / 8 : ℝ) * X ^ (7 / 8 : ℝ) :=
+    zaj X * 2 ≤ X ^ (1 / 8 : ℝ) * X ^ (7 / 8 : ℝ) :=
       mul_le_mul_of_nonneg_left hpow (by exact zero_le_two.trans hX)
     _ = X := by rw [← Real.rpow_add_of_nonneg hX₀ (by norm_num) (by norm_num)]; norm_num
 
-private lemma eventually_log_power_le_rpow (a : ℝ) {b c : ℝ} (hb : 0 < b) (hc : 0 < c) :
+private lemma zE (a : ℝ) {b c : ℝ} (hb : 0 < b) (hc : 0 < c) :
     ∀ᶠ t : ℝ in atTop, Real.log t ^ a ≤ c * t ^ b := by
   have ht := (isLittleO_log_rpow_rpow_atTop a hb).bound hc
   filter_upwards [ht, eventually_ge_atTop (1 : ℝ)] with t h ht₁
@@ -3791,11 +3763,11 @@ private lemma eventually_log_power_le_rpow (a : ℝ) {b c : ℝ} (hb : 0 < b) (h
   simpa only [Real.norm_of_nonneg (Real.rpow_nonneg hn _),
     Real.norm_of_nonneg (Real.rpow_nonneg (zero_le_one.trans ht₁) _)] using h
 
-private lemma eventually_rpow_quarter_bv_range {A B : ℝ} (hA : 0 < A) :
+private lemma zZ {A B : ℝ} (hA : 0 < A) :
     ∀ᶠ t : ℝ in atTop,
       A * t ^ (1 / 4 : ℝ) ≤ t ∧ A * t ^ (1 / 4 : ℝ) ≤ Real.sqrt t / Real.log t ^ B := by
   have h₁ := (tendsto_rpow_atTop (y := 3 / 4) (by norm_num)).eventually_ge_atTop A
-  have h₂ := eventually_log_power_le_rpow B (b := 1 / 4) (by norm_num) (inv_pos.mpr hA)
+  have h₂ := zE B (b := 1 / 4) (by norm_num) (inv_pos.mpr hA)
   filter_upwards [h₁, h₂, eventually_gt_atTop (1 : ℝ)] with t ht₁ ht₂ ht
   have ht₀ : 0 < t := by linarith
   have hpow : 0 ≤ t ^ (1 / 4 : ℝ) := Real.rpow_nonneg ht₀.le _
@@ -3813,10 +3785,10 @@ private lemma eventually_rpow_quarter_bv_range {A B : ℝ} (hA : 0 < A) :
         rw [mul_mul_mul_comm, mul_inv_cancel₀ hA.ne', one_mul]
       _ = t ^ (1 / 2 : ℝ) := by rw [← Real.rpow_add ht₀]; norm_num
 
-private lemma quarter_growth_of_endpoint {X t : ℝ} (hX : 0 ≤ X) (ht : X / 2 ≤ t) :
-    sieveRadius X ^ (2 : ℕ) ≤ 2 * t ^ (1 / 4 : ℝ) := by
+private lemma zcu {X t : ℝ} (hX : 0 ≤ X) (ht : X / 2 ≤ t) :
+    zaj X ^ (2 : ℕ) ≤ 2 * t ^ (1 / 4 : ℝ) := by
   have ht' : 0 ≤ t := by linarith
-  rw [sieveRadius_sq hX]
+  rw [zbo hX]
   calc
     X ^ (1 / 4 : ℝ) ≤ (2 * t) ^ (1 / 4 : ℝ) :=
       Real.rpow_le_rpow hX (by linarith) (by norm_num)
@@ -3826,122 +3798,122 @@ private lemma quarter_growth_of_endpoint {X t : ℝ} (hX : 0 ≤ X) (ht : X / 2 
       conv_rhs => rw [← Real.rpow_one (2 : ℝ)]
       exact Real.rpow_le_rpow_of_exponent_le (by norm_num) (by norm_num)
 
-private lemma tendsto_endpoint {η : ℝ} (hη : 0 < η) (c : ℕ) :
+private lemma za2 {η : ℝ} (hη : 0 < η) (c : ℕ) :
     Tendsto (fun X : ℝ => η * X + (c : ℝ)) atTop atTop :=
   (tendsto_id.const_mul_atTop hη).atTop_add tendsto_const_nhds
 
-private lemma eventual_bv_sieve_cutoff {W : ℕ} (hW : 0 < W) (B : ℝ) {η : ℝ}
+private lemma za1 {W : ℕ} (hW : 0 < W) (B : ℝ) {η : ℝ}
     (hη : (1 / 2 : ℝ) ≤ η) (c : ℕ) :
     ∀ᶠ X : ℝ in atTop,
       let t := η * X + (c : ℝ)
-      (⌊(W : ℝ) * sieveRadius X ^ (2 : ℕ)⌋₊ : ℝ) ≤ t ∧
-      ⌊(W : ℝ) * sieveRadius X ^ (2 : ℕ)⌋₊ ≤ ⌊Real.sqrt t / Real.log t ^ B⌋₊ := by
+      (⌊(W : ℝ) * zaj X ^ (2 : ℕ)⌋₊ : ℝ) ≤ t ∧
+      ⌊(W : ℝ) * zaj X ^ (2 : ℕ)⌋₊ ≤ ⌊Real.sqrt t / Real.log t ^ B⌋₊ := by
   have hη' : 0 < η := by linarith
   have hW' : (0 : ℝ) < W := Nat.cast_pos.mpr hW
-  have h := (tendsto_endpoint hη' c).eventually
-    (eventually_rpow_quarter_bv_range (B := B) (show 0 < 2 * (W : ℝ) by positivity))
+  have h := (za2 hη' c).eventually
+    (zZ (B := B) (show 0 < 2 * (W : ℝ) by positivity))
   filter_upwards [h, eventually_ge_atTop (0 : ℝ)] with X hQ hX
   let t := η * X + (c : ℝ)
   have ht : X / 2 ≤ t := by
     dsimp [t]
     nlinarith [mul_nonneg (sub_nonneg.mpr hη) hX, Nat.cast_nonneg (α := ℝ) c]
-  have hbound : (W : ℝ) * sieveRadius X ^ (2 : ℕ) ≤ (2 * (W : ℝ)) * t ^ (1 / 4 : ℝ) := by
-    have hmul := mul_le_mul_of_nonneg_left (quarter_growth_of_endpoint hX ht) hW'.le
+  have hbound : (W : ℝ) * zaj X ^ (2 : ℕ) ≤ (2 * (W : ℝ)) * t ^ (1 / 4 : ℝ) := by
+    have hmul := mul_le_mul_of_nonneg_left (zcu hX ht) hW'.le
     simpa only [← mul_assoc, mul_comm (W : ℝ) 2] using hmul
-  have hf : (⌊(W : ℝ) * sieveRadius X ^ (2 : ℕ)⌋₊ : ℝ) ≤ (W : ℝ) * sieveRadius X ^ (2 : ℕ) :=
+  have hf : (⌊(W : ℝ) * zaj X ^ (2 : ℕ)⌋₊ : ℝ) ≤ (W : ℝ) * zaj X ^ (2 : ℕ) :=
     Nat.floor_le (by positivity)
   exact ⟨hf.trans (hbound.trans hQ.1), Nat.le_floor (hf.trans (hbound.trans hQ.2))⟩
 
-private noncomputable def sieveWeightAt {ι : Type*} [Fintype ι] [DecidableEq ι] {L : ℕ}
+private noncomputable def zbD {ι : Type*} [Fintype ι] [DecidableEq ι] {L : ℕ}
     (W : ℕ) (R : ℝ) (c : (ι → Fin L) → ℝ) (h : ι → ℕ) : ℕ → ℝ :=
-  sieveObservedWeight h (expandedSieveWeight (fun p : siftedPrimes W R => (p : ℕ)) (boxArrayWeight R c))
+  zaN h (zaf (fun p : zab W R => (p : ℕ)) (zan R c))
 
-private noncomputable def sieveInterval (W ν : ℕ) (X : ℝ) : Finset ℕ :=
+private noncomputable def zbE (W ν : ℕ) (X : ℝ) : Finset ℕ :=
   (Finset.Ioc ⌊X / 2⌋₊ ⌊X⌋₊).filter (fun n => n ≡ ν [MOD W])
 
-private noncomputable def observedMomentAt {ι : Type*} [Fintype ι] [DecidableEq ι] {L : ℕ}
+private noncomputable def zas {ι : Type*} [Fintype ι] [DecidableEq ι] {L : ℕ}
     (W ν : ℕ) (X : ℝ) (c : (ι → Fin L) → ℝ) (h : ι → ℕ) (m : Option ι) : ℝ :=
-  ∑ n ∈ sieveInterval W ν X, sieveWeightAt W (sieveRadius X) c h n ^ 2 * sieveObservable h m n
+  ∑ n ∈ zbE W ν X, zbD W (zaj X) c h n ^ 2 * zav h m n
 
-private lemma apply_observed_error {ι : Type*} [Fintype ι] [DecidableEq ι] {L W ν : ℕ}
+private lemma zbU {ι : Type*} [Fintype ι] [DecidableEq ι] {L W ν : ℕ}
     (hW : 0 < W) (h : ι → ℕ) (hcop : ∀ i, (ν + h i).Coprime W) {X : ℝ}
-    (hX : 0 ≤ X) (hR : 1 ≤ sieveRadius X) (hRX : sieveRadius X ≤ X / 2)
+    (hX : 0 ≤ X) (hR : 1 ≤ zaj X) (hRX : zaj X ≤ X / 2)
     (hsep : ∀ p, p.Prime → ¬ p ∣ W → Function.Injective (fun i => h i % p))
     (c : (ι → Fin L) → ℝ) (m : Option ι) :
-    let R := sieveRadius X;
-    let T := siftedPrimes W R;
-    let coeff := expandedSieveWeight (fun p : T => (p : ℕ)) (boxArrayWeight R c);
+    let R := zaj X;
+    let T := zab W R;
+    let coeff := zaf (fun p : T => (p : ℕ)) (zan R c);
     let S : Finset (T → Finset ι) := Finset.univ.filter (fun d => coeff d ≠ 0);
-    |observedMomentAt W ν X c h m -
+    |zas W ν X c h m -
         ((X / 2) / m.elim (W : ℝ) (fun _ => (W.totient : ℝ))) *
-        sieveModelMoment W R (boxArrayWeight R c) m| ≤
-      (coefficientBound c * sieveEulerProduct W R ^ Fintype.card ι) ^ 2 *
-        (∑ de ∈ S ×ˢ S, sieveTermError h m (X / 2) X (selectorModulus W (fun p => de.1 p ∪ de.2 p))) := by
+        zaz W R (zan R c) m| ≤
+      (zaA c * zaq W R ^ Fintype.card ι) ^ 2 *
+        (∑ de ∈ S ×ˢ S, zaG h m (X / 2) X (zax W (fun p => de.1 p ∪ de.2 p))) := by
   classical
   dsimp only
-  let R := sieveRadius X
-  let T := siftedPrimes W R
-  let C := coefficientBound c
-  let A := sieveEulerProduct W R
-  have hC := (coefficientBound_pos c).le
-  have hA := (sieveEulerProduct_ge_one W R).trans' zero_le_one
-  have ha : ∀ d, |expandedSieveWeight (fun p : T => (p : ℕ)) (boxArrayWeight R c) d| ≤ C * A ^ Fintype.card ι := by
+  let R := zaj X
+  let T := zab W R
+  let C := zaA c
+  let A := zaq W R
+  have hC := (zu c).le
+  have hA := (zj W R).trans' zero_le_one
+  have ha : ∀ d, |zaf (fun p : T => (p : ℕ)) (zan R c) d| ≤ C * A ^ Fintype.card ι := by
     intro d
-    change _ ≤ C * sieveEulerProduct W R ^ Fintype.card ι
-    rw [← sieveEulerProduct_subtype W R]
-    exact expandedSieveWeight_abs_le (fun p hp => (siftedPrimes_prime hp).two_le)
-      (boxArrayWeight R c) hC (fun a => abs_tupleBoxWeight_le hR c hC (abs_coeff_le_bound c) _) d
-  have he := sieve_observed_difference_le hW h hcop (show 0 ≤ X / 2 by linarith)
+    change _ ≤ C * zaq W R ^ Fintype.card ι
+    rw [← zr W R]
+    exact zcp (fun p hp => (za hp).two_le)
+      (zan R c) hC (fun a => zH hR c hC (zV c) _) d
+  have he := zca hW h hcop (show 0 ≤ X / 2 by linarith)
     (show X / 2 ≤ X by linarith) hRX
-    (fun p hp => hsep p (siftedPrimes_prime hp) (siftedPrimes_not_dvd hp))
-    (boxArrayWeight R c) m (mul_nonneg hC (pow_nonneg hA _)) ha
+    (fun p hp => hsep p (za hp) (zf hp))
+    (zan R c) m (mul_nonneg hC (pow_nonneg hA _)) ha
   dsimp only at he
   rw [show X - X / 2 = X / 2 by ring] at he
   exact he
 
-private lemma eventually_observed_none_error {ι : Type*} [Fintype ι] [DecidableEq ι] {W ν L : ℕ}
+private lemma zci {ι : Type*} [Fintype ι] [DecidableEq ι] {W ν L : ℕ}
     (hW : 0 < W) (hL : 0 < L) (h : ι → ℕ) (hcop : ∀ i, (ν + h i).Coprime W)
     (hsep : ∀ p, p.Prime → ¬ p ∣ W → Function.Injective (fun i => h i % p))
     (c : (ι → Fin L) → ℝ) (hc : ∀ a, L < ∑ i, ((a i).val + 1) → c a = 0) :
     ∀ᶠ X : ℝ in atTop,
-      |observedMomentAt W ν X c h none -
+      |zas W ν X c h none -
         (X / 2 / (W : ℝ)) *
-        sieveModelMoment W (sieveRadius X) (boxArrayWeight (sieveRadius X) c) none| ≤ X := by
+        zaz W (zaj X) (zan (zaj X) c) none| ≤ X := by
   classical
-  obtain ⟨A₀, hA₀, hA⟩ := exists_sieveEulerProduct_log_bound hW
+  obtain ⟨A₀, hA₀, hA⟩ := zo hW
   let k := Fintype.card ι
-  let C := coefficientBound c
+  let C := zaA c
   let K := 2 * C ^ 2 * A₀ ^ (4 * k)
   have hK : 0 < K := by
-    have hC : 0 < C := coefficientBound_pos c
+    have hC : 0 < C := zu c
     dsimp [K]
     positivity
-  have hlog := eventually_log_power_le_rpow (↑(4 * k : ℕ)) (b := 1 / 2) (by norm_num) (inv_pos.mpr hK)
-  filter_upwards [eventually_sieveRadius_geometry, eventually_ge_atTop (1 : ℝ), hlog] with X hgeom hX hlogX
-  let R := sieveRadius X
-  let A := sieveEulerProduct W R
-  let T := siftedPrimes W R
-  let coeff := expandedSieveWeight (fun p : T => (p : ℕ)) (boxArrayWeight R c)
+  have hlog := zE (↑(4 * k : ℕ)) (b := 1 / 2) (by norm_num) (inv_pos.mpr hK)
+  filter_upwards [zd, eventually_ge_atTop (1 : ℝ), hlog] with X hgeom hX hlogX
+  let R := zaj X
+  let A := zaq W R
+  let T := zab W R
+  let coeff := zaf (fun p : T => (p : ℕ)) (zan R c)
   let S : Finset (T → Finset ι) := Finset.univ.filter (fun d => coeff d ≠ 0)
   have hR1 : 1 ≤ R := one_le_two.trans hgeom.1
   have hR0 : 0 ≤ R := zero_le_one.trans hR1
-  have hA' : 0 ≤ A := zero_le_one.trans (sieveEulerProduct_ge_one W R)
-  have hp : ∀ p ∈ T, Nat.Prime p := fun p hp => siftedPrimes_prime hp
-  have hcount := count_supported_selectors (T := T) (fun p hp' => (hp p hp').two_le) hR0 S
-    (fun d hd => expandedSieveWeight_support (fun p hp' => (hp p hp').pos)
-      (boxArrayWeight R c) R (fun _ hr => boxArrayWeight_support (fun p hp' => (hp p hp').pos)
+  have hA' : 0 ≤ A := zero_le_one.trans (zj W R)
+  have hp : ∀ p ∈ T, Nat.Prime p := fun p hp => za hp
+  have hcount := zaV (T := T) (fun p hp' => (hp p hp').two_le) hR0 S
+    (fun d hd => zF (fun p hp' => (hp p hp').pos)
+      (zan R c) R (fun _ hr => z1 (fun p hp' => (hp p hp').pos)
         hL hR1 c hc hr) (Finset.mem_filter.mp hd).2)
-  rw [sieveEulerProduct_subtype] at hcount
-  have herror := apply_observed_error hW h hcop (zero_le_one.trans hX) hR1 hgeom.2 hsep c none
+  rw [zr] at hcount
+  have herror := zbU hW h hcop (zero_le_one.trans hX) hR1 hgeom.2 hsep c none
   dsimp only at herror
-  have hsum : (∑ de ∈ S ×ˢ S, sieveTermError h none (X / 2) X
-      (selectorModulus W (fun p => de.1 p ∪ de.2 p))) = 2 * (S.card : ℝ) ^ 2 := by
-    simp only [sieveTermError, Option.elim_none, Finset.sum_const, nsmul_eq_mul,
+  have hsum : (∑ de ∈ S ×ˢ S, zaG h none (X / 2) X
+      (zax W (fun p => de.1 p ∪ de.2 p))) = 2 * (S.card : ℝ) ^ 2 := by
+    simp only [zaG, Option.elim_none, Finset.sum_const, nsmul_eq_mul,
       Finset.card_product, Nat.cast_mul]
     ring
   have h₁ := herror.trans (show (C * A ^ k) ^ 2 *
-      (∑ de ∈ S ×ˢ S, sieveTermError h none (X / 2) X
-        (selectorModulus W (fun p => de.1 p ∪ de.2 p))) ≤
+      (∑ de ∈ S ×ˢ S, zaG h none (X / 2) X
+        (zax W (fun p => de.1 p ∪ de.2 p))) ≤
       2 * C ^ 2 * R ^ 2 * A ^ (4 * k) by
       rw [hsum]
       calc
@@ -3960,13 +3932,13 @@ private lemma eventually_observed_none_error {ι : Type*} [Fintype ι] [Decidabl
     _ ≤ K * (R ^ 2 * (K⁻¹ * X ^ (1 / 2 : ℝ))) := by
       exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hlogX (sq_nonneg _)) hK.le
     _ = X ^ (3 / 4 : ℝ) := by
-      rw [show R ^ 2 = X ^ (1 / 4 : ℝ) from sieveRadius_sq (by linarith)]
+      rw [show R ^ 2 = X ^ (1 / 4 : ℝ) from zbo (by linarith)]
       calc
         _ = (K * K⁻¹) * (X ^ (1 / 4 : ℝ) * X ^ (1 / 2 : ℝ)) := by ring
         _ = _ := by rw [mul_inv_cancel₀ hK.ne', one_mul, ← Real.rpow_add (by linarith)]; norm_num
     _ ≤ X := (Real.rpow_le_rpow_of_exponent_le hX (by norm_num : (3 / 4 : ℝ) ≤ 1)).trans_eq (Real.rpow_one _)
 
-private lemma bv_coefficient_cancellation {C A D t l : ℝ} (hl : 0 < l) (k : ℕ) :
+private lemma zcw {C A D t l : ℝ} (hl : 0 < l) (k : ℕ) :
     (C * (A * l) ^ k) ^ 2 * (D * (t / l ^ (2 * k + 2))) =
       ((C * A ^ k) ^ 2 * D) * (t / l ^ 2) := by
   have he : l ^ (2 * k) = (l ^ k) ^ 2 := by rw [← pow_mul, Nat.mul_comm]
@@ -3974,7 +3946,7 @@ private lemma bv_coefficient_cancellation {C A D t l : ℝ} (hl : 0 < l) (k : �
   field_simp
   ring
 
-private lemma endpoint_error_arithmetic {X t l K : ℝ} (hX : 0 ≤ X) (ht : 0 ≤ t) (htX : t ≤ 2 * X)
+private lemma zaU {X t l K : ℝ} (hX : 0 ≤ X) (ht : 0 ≤ t) (htX : t ≤ 2 * X)
     (hl : 1 ≤ l) (hK : 0 ≤ K) (hKl : 4 * K ≤ l) : K * (t / l ^ 2) ≤ X / 2 := by
   have hl₀ : 0 < l := by linarith
   have hl' : l ≤ l ^ 2 := by nlinarith [mul_nonneg hl₀.le (sub_nonneg.mpr hl)]
@@ -3983,46 +3955,46 @@ private lemma endpoint_error_arithmetic {X t l K : ℝ} (hX : 0 ≤ X) (ht : 0 �
   have h₂ := mul_le_mul_of_nonneg_right (hKl.trans hl') (show 0 ≤ X / 2 by linarith)
   nlinarith only [h₁, h₂]
 
-private lemma eventually_endpoint_weighted_error {ι : Type*} [Fintype ι] [DecidableEq ι] {W L : ℕ}
+private lemma zp {ι : Type*} [Fintype ι] [DecidableEq ι] {W L : ℕ}
     (hW : 0 < W) (hbv : HasBombieriVinogradov) (c : (ι → Fin L) → ℝ)
     {η : ℝ} (hη₀ : (1 / 2 : ℝ) ≤ η) (hη₁ : η ≤ 1) (v : ℕ) :
     ∀ᶠ X : ℝ in atTop,
-      let R := sieveRadius X;
+      let R := zaj X;
       let t := η * X + (v : ℝ);
-      (coefficientBound c * sieveEulerProduct W R ^ Fintype.card ι) ^ 2 *
-        (∑ s ∈ (Finset.univ : Finset (Finset (siftedPrimes W R))).filter
-          (fun s => (primeSubsetValue s : ℝ) ≤ R ^ 2),
+      (zaA c * zaq W R ^ Fintype.card ι) ^ 2 *
+        (∑ s ∈ (Finset.univ : Finset (Finset (zab W R))).filter
+          (fun s => (zaa s : ℝ) ≤ R ^ 2),
           (Fintype.card (Finset ι × Finset ι) : ℝ) ^ s.card *
-          worstProgressionError t (W * primeSubsetValue s)) ≤ X / 2 := by
+          zad t (W * zaa s)) ≤ X / 2 := by
   classical
   let k := Fintype.card ι
   let K := Fintype.card (Finset ι × Finset ι)
   let j := 2 * k + 2
   let d := K ^ 2
-  let C := coefficientBound c
-  have hC : 0 ≤ C := (coefficientBound_pos c).le
-  obtain ⟨A₀, hA₀, hEuler⟩ := exists_sieveEulerProduct_log_bound hW
-  obtain ⟨B, Cbv, hCbv, hbound⟩ := weighted_progression_from_bv hbv d j
+  let C := zaA c
+  have hC : 0 ≤ C := (zu c).le
+  obtain ⟨A₀, hA₀, hEuler⟩ := zo hW
+  obtain ⟨B, Cbv, hCbv, hbound⟩ := zce hbv d j
   let D := (1 / (W.totient : ℝ)) * A₀ ^ d
   have hD : 0 ≤ D := by dsimp [D]; positivity
   let N := Real.sqrt (3 * Cbv * D)
   let Tail := (C * A₀ ^ k) ^ 2 * N
   have hTail : 0 ≤ Tail := by dsimp [Tail, N]; positivity
   have hη : 0 < η := by linarith
-  have ht := tendsto_endpoint hη v
+  have ht := za2 hη v
   have hlog := Real.tendsto_log_atTop.comp ht
-  filter_upwards [eventually_sieveRadius_geometry, eventually_ge_atTop ((v : ℝ) + 1),
-    eventual_bv_sieve_cutoff hW B hη₀ v, ht.eventually_ge_atTop 2,
+  filter_upwards [zd, eventually_ge_atTop ((v : ℝ) + 1),
+    za1 hW B hη₀ v, ht.eventually_ge_atTop 2,
     hlog.eventually_ge_atTop 1, hlog.eventually_ge_atTop (4 * Tail)] with X hgeom hX hcut ht₂ hlog₁ hlogTail
   dsimp only [Function.comp_apply] at ht₂ hlog₁ hlogTail
   dsimp only
-  let R := sieveRadius X
-  let T := siftedPrimes W R
-  let A := sieveEulerProduct W R
+  let R := zaj X
+  let T := zab W R
+  let A := zaq W R
   let t : ℝ := η * X + v
-  let Z := (Finset.univ : Finset (Finset T)).filter (fun s => (primeSubsetValue s : ℝ) ≤ R ^ 2)
+  let Z := (Finset.univ : Finset (Finset T)).filter (fun s => (zaa s : ℝ) ≤ R ^ 2)
   let Q := ⌊(W : ℝ) * R ^ (2 : ℕ)⌋₊
-  let q : Finset T → ℕ := fun s => W * primeSubsetValue s
+  let q : Finset T → ℕ := fun s => W * zaa s
   let w : Finset T → ℝ := fun s => (K : ℝ) ^ s.card
   have hX₀ : 0 ≤ X := by linarith [Nat.cast_nonneg (α := ℝ) v]
   have ht₀ : 0 ≤ t := by linarith only [ht₂]
@@ -4033,78 +4005,78 @@ private lemma eventually_endpoint_weighted_error {ι : Type*} [Fintype ι] [Deci
   have hRt : R ≤ t := hgeom.2.trans (by
     dsimp [t]
     nlinarith [mul_nonneg (sub_nonneg.mpr hη₀) hX₀, Nat.cast_nonneg (α := ℝ) v])
-  have hA : 0 ≤ A := zero_le_one.trans (sieveEulerProduct_ge_one W R)
+  have hA : 0 ≤ A := zero_le_one.trans (zj W R)
   have hAbound : A ≤ A₀ * Real.log t := (hEuler R hgeom.1).trans
     (mul_le_mul_of_nonneg_left (Real.log_le_log (by linarith only [hgeom.1]) hRt) hA₀.le)
-  have hp : ∀ p ∈ T, p.Prime := fun p hp => siftedPrimes_prime hp
-  have hnot : ∀ p ∈ T, ¬ p ∣ W := fun p hp => siftedPrimes_not_dvd hp
+  have hp : ∀ p ∈ T, p.Prime := fun p hp => za hp
+  have hnot : ∀ p ∈ T, ¬ p ∣ W := fun p hp => zf hp
   have hinj : Function.Injective q := fun s t he =>
-    primeSubsetValue_injective hp (Nat.eq_of_mul_eq_mul_left hW he)
+    zct hp (Nat.eq_of_mul_eq_mul_left hW he)
   have hmap : ∀ s ∈ Z, q s ∈ Finset.Icc 1 Q := by
     intro s hs
-    have hp₀ : 0 < primeSubsetValue s := Finset.prod_pos (fun p _ => (hp p p.2).pos)
+    have hp₀ : 0 < zaa s := Finset.prod_pos (fun p _ => (hp p p.2).pos)
     refine Finset.mem_Icc.mpr ⟨Nat.mul_pos hW hp₀, Nat.le_floor ?_⟩
-    change (↑(W * primeSubsetValue s) : ℝ) ≤ _
+    change (↑(W * zaa s) : ℝ) ≤ _
     rw [Nat.cast_mul]
     exact mul_le_mul_of_nonneg_left (Finset.mem_filter.mp hs).2 (Nat.cast_nonneg W)
-  have htot := totient_moment_subsets_le hW hp hnot K Z
-  rw [sieveEulerProduct_subtype] at htot
+  have htot := zck hW hp hnot K Z
+  rw [zr] at htot
   have htotal : ∑ s ∈ Z, (w s) ^ 2 / ((q s).totient : ℝ) ≤ D * Real.log t ^ d :=
     htot.trans (by
       calc
         _ ≤ (1 / (W.totient : ℝ)) * (A₀ * Real.log t) ^ d :=
           mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hA hAbound _) (by positivity)
         _ = _ := by dsimp [D]; rw [mul_pow]; ring)
-  have hBV : ∑ s ∈ Z, w s * worstProgressionError t (q s) ≤ N * (t / (Real.log t) ^ j) :=
+  have hBV : ∑ s ∈ Z, w s * zad t (q s) ≤ N * (t / (Real.log t) ^ j) :=
     hbound Z q w ht₂ hlog₁ hcut.1 hcut.2 hinj.injOn hmap hD htotal
-  have hE : 0 ≤ ∑ s ∈ Z, w s * worstProgressionError t (q s) :=
-    Finset.sum_nonneg (fun s _ => mul_nonneg (pow_nonneg (Nat.cast_nonneg K) _) (worstProgressionError_nonneg _ _))
+  have hE : 0 ≤ ∑ s ∈ Z, w s * zad t (q s) :=
+    Finset.sum_nonneg (fun s _ => mul_nonneg (pow_nonneg (Nat.cast_nonneg K) _) (zb _ _))
   have hcoef : (C * A ^ k) ^ 2 ≤ (C * (A₀ * Real.log t) ^ k) ^ 2 :=
     pow_le_pow_left₀ (mul_nonneg hC (pow_nonneg hA _))
       (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hA hAbound _) hC) 2
-  change (C * A ^ k) ^ 2 * (∑ s ∈ Z, w s * worstProgressionError t (q s)) ≤ X / 2
+  change (C * A ^ k) ^ 2 * (∑ s ∈ Z, w s * zad t (q s)) ≤ X / 2
   calc
     _ ≤ (C * (A₀ * Real.log t) ^ k) ^ 2 * (N * (t / (Real.log t) ^ j)) :=
       mul_le_mul hcoef hBV hE (sq_nonneg _)
-    _ = Tail * (t / Real.log t ^ 2) := bv_coefficient_cancellation (by linarith) k
-    _ ≤ _ := endpoint_error_arithmetic hX₀ ht₀ htX hlog₁ hTail hlogTail
+    _ = Tail * (t / Real.log t ^ 2) := zcw (by linarith) k
+    _ ≤ _ := zaU hX₀ ht₀ htX hlog₁ hTail hlogTail
 
-private lemma eventually_observed_some_error {ι : Type*} [Fintype ι] [DecidableEq ι] {W ν L : ℕ}
+private lemma z9 {ι : Type*} [Fintype ι] [DecidableEq ι] {W ν L : ℕ}
     (hW : 0 < W) (hL : 0 < L) (hbv : HasBombieriVinogradov)
     (h : ι → ℕ) (hcop : ∀ i, (ν + h i).Coprime W)
     (hsep : ∀ p, p.Prime → ¬ p ∣ W → Function.Injective (fun i => h i % p))
     (c : (ι → Fin L) → ℝ) (hc : ∀ a, L < ∑ i, ((a i).val + 1) → c a = 0) (m : ι) :
     ∀ᶠ X : ℝ in atTop,
-      |observedMomentAt W ν X c h (some m) -
+      |zas W ν X c h (some m) -
         (X / 2 / (W.totient : ℝ)) *
-        sieveModelMoment W (sieveRadius X) (boxArrayWeight (sieveRadius X) c) (some m)| ≤ X := by
+        zaz W (zaj X) (zan (zaj X) c) (some m)| ≤ X := by
   classical
-  have he₁ := eventually_endpoint_weighted_error hW hbv c (η := 1) (by norm_num) le_rfl (h m)
-  have he₂ := eventually_endpoint_weighted_error hW hbv c (η := 1 / 2) le_rfl (by norm_num) (h m)
-  filter_upwards [eventually_sieveRadius_geometry, eventually_ge_atTop (0 : ℝ), he₁, he₂]
+  have he₁ := zp hW hbv c (η := 1) (by norm_num) le_rfl (h m)
+  have he₂ := zp hW hbv c (η := 1 / 2) le_rfl (by norm_num) (h m)
+  filter_upwards [zd, eventually_ge_atTop (0 : ℝ), he₁, he₂]
     with X hgeom hX he₁ he₂
   dsimp only at he₁ he₂
-  let R := sieveRadius X
-  let T := siftedPrimes W R
-  let coeff := expandedSieveWeight (fun p : T => (p : ℕ)) (boxArrayWeight R c)
+  let R := zaj X
+  let T := zab W R
+  let coeff := zaf (fun p : T => (p : ℕ)) (zan R c)
   let S : Finset (T → Finset ι) := Finset.univ.filter (fun d => coeff d ≠ 0)
-  let F := (coefficientBound c * sieveEulerProduct W R ^ Fintype.card ι) ^ 2
+  let F := (zaA c * zaq W R ^ Fintype.card ι) ^ 2
   have hR1 : 1 ≤ R := one_le_two.trans hgeom.1
-  have hp : ∀ p ∈ T, Nat.Prime p := fun p hp => siftedPrimes_prime hp
-  have hs : ∀ d ∈ S, (primeSubsetValue (selectorPrimes d) : ℝ) ≤ R := fun d hd =>
-    (expandedSieveWeight_support (fun p hp' => (hp p hp').pos)
-      (boxArrayWeight R c) R (fun _ hr => boxArrayWeight_support (fun p hp' => (hp p hp').pos)
+  have hp : ∀ p ∈ T, Nat.Prime p := fun p hp => za hp
+  have hs : ∀ d ∈ S, (zaa (zai d) : ℝ) ≤ R := fun d hd =>
+    (zF (fun p hp' => (hp p hp').pos)
+      (zan R c) R (fun _ hr => z1 (fun p hp' => (hp p hp').pos)
         hL hR1 c hc hr) (Finset.mem_filter.mp hd).2).2
-  have hs₁ := selector_pair_sum_by_modulus (fun p hp' => (hp p hp').pos) S W hs
-    (worstProgressionError (X + h m)) (worstProgressionError_nonneg _)
-  have hs₂ := selector_pair_sum_by_modulus (fun p hp' => (hp p hp').pos) S W hs
-    (worstProgressionError (X / 2 + h m)) (worstProgressionError_nonneg _)
-  have herror := apply_observed_error hW h hcop hX hR1 hgeom.2 hsep c (some m)
+  have hs₁ := zD (fun p hp' => (hp p hp').pos) S W hs
+    (zad (X + h m)) (zb _)
+  have hs₂ := zD (fun p hp' => (hp p hp').pos) S W hs
+    (zad (X / 2 + h m)) (zb _)
+  have herror := zbU hW h hcop hX hR1 hgeom.2 hsep c (some m)
   dsimp only at herror
   refine herror.trans ?_
   change F * (∑ de ∈ S ×ˢ S,
-    (worstProgressionError (X + h m) (selectorModulus W (fun p => de.1 p ∪ de.2 p)) +
-    worstProgressionError (X / 2 + h m) (selectorModulus W (fun p => de.1 p ∪ de.2 p)))) ≤ X
+    (zad (X + h m) (zax W (fun p => de.1 p ∪ de.2 p)) +
+    zad (X / 2 + h m) (zax W (fun p => de.1 p ∪ de.2 p)))) ≤ X
   rw [Finset.sum_add_distrib, mul_add]
   rw [one_mul] at he₁
   rw [show (1 / 2 : ℝ) * X = X / 2 by ring] at he₂
@@ -4113,28 +4085,28 @@ private lemma eventually_observed_some_error {ι : Type*} [Fintype ι] [Decidabl
   have hb₂ := (mul_le_mul_of_nonneg_left hs₂ hF).trans he₂
   linarith only [hb₁, hb₂]
 
-private noncomputable def sieveMomentScale {ι : Type*} [Fintype ι] (W L : ℕ) (X : ℝ)
+private noncomputable def zaH {ι : Type*} [Fintype ι] (W L : ℕ) (X : ℝ)
     (m : Option ι) : ℝ :=
   (X / 2 / m.elim (W : ℝ) (fun _ => (W.totient : ℝ))) *
-    boxScale W L (sieveRadius X) ^ sieveDegree m
+    zaI W L (zaj X) ^ zaF m
 
-private lemma sieveMomentScale_ratio {ι : Type*} [Fintype ι] {W L : ℕ}
+private lemma zba {ι : Type*} [Fintype ι] {W L : ℕ}
     (hW : 0 < W) (hL : 0 < L) {X : ℝ} (hX : 0 < X) (m : ι) :
-    sieveMomentScale W L X (some m) =
-    sieveMomentScale W L X (none : Option ι) * (Real.log X / (8 * (L : ℝ))) := by
+    zaH W L X (some m) =
+    zaH W L X (none : Option ι) * (Real.log X / (8 * (L : ℝ))) := by
   have hW' : (W : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hW.ne'
   have hφ : (W.totient : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.totient_pos.mpr hW).ne'
   have hL' : (L : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hL.ne'
-  simp only [sieveMomentScale, sieveDegree, Option.elim_some, Option.elim_none, Nat.add_zero, pow_succ]
-  have he : boxScale W L (sieveRadius X) =
+  simp only [zaH, zaF, Option.elim_some, Option.elim_none, Nat.add_zero, pow_succ]
+  have he : zaI W L (zaj X) =
       ((W.totient : ℝ) / W) * (Real.log X / (8 * (L : ℝ))) := by
-    unfold boxScale sieveRadius
+    unfold zaI zaj
     rw [Real.log_rpow hX]
     field_simp
   rw [he]
   field_simp
 
-private lemma combine_model_and_observed {e X α U a b c : ℝ} {d : ℕ}
+private lemma zcn {e X α U a b c : ℝ} {d : ℕ}
     (hα : 0 ≤ α) (hU : 0 < U) (hX : X ≤ e * (α * U ^ d))
     (hab : |a - α * b| ≤ X) (hbc : |b / U ^ d - c| ≤ e) :
     (c - 2 * e) * (α * U ^ d) ≤ a ∧ a ≤ (c + 2 * e) * (α * U ^ d) := by
@@ -4147,30 +4119,30 @@ private lemma combine_model_and_observed {e X α U a b c : ℝ} {d : ℕ}
   obtain ⟨hal, hau⟩ := abs_le.mp hab
   constructor <;> nlinarith only [hlo', hhi', hal, hau, hX]
 
-private lemma eventually_sieve_moment_between {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
+private lemma z3 {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
     {W ν L : ℕ} (hW : 0 < W) (hL : 0 < L) (hbv : HasBombieriVinogradov)
     (h : ι → ℕ) (hcop : ∀ i, (ν + h i).Coprime W)
     (hsep : ∀ p, p.Prime → ¬ p ∣ W → Function.Injective (fun i => h i % p))
     (c : (ι → Fin L) → ℝ) (hc : ∀ a, L < ∑ i, ((a i).val + 1) → c a = 0) {ε : ℝ} (hε : 0 < ε)
     (hmodel : ∀ᶠ R : ℝ in atTop, ∀ m : Option ι,
-      |sieveModelMoment W R (boxArrayWeight R c) m / boxScale W L R ^ sieveDegree m -
-        boxMomentPolynomial c m (fun _ => 1)| ≤ ε) :
+      |zaz W R (zan R c) m / zaI W L R ^ zaF m -
+        zac c m (fun _ => 1)| ≤ ε) :
     ∀ᶠ X : ℝ in atTop, ∀ m : Option ι,
-      (boxMomentPolynomial c m (fun _ => 1) - 2 * ε) * sieveMomentScale W L X m
-        ≤ observedMomentAt W ν X c h m ∧
-      observedMomentAt W ν X c h m
-        ≤ (boxMomentPolynomial c m (fun _ => 1) + 2 * ε) * sieveMomentScale W L X m := by
-  let U : ℝ → ℝ := fun X => boxScale W L (sieveRadius X)
-  have hU := (tendsto_boxScale_atTop hW hL).comp tendsto_sieveRadius
+      (zac c m (fun _ => 1) - 2 * ε) * zaH W L X m
+        ≤ zas W ν X c h m ∧
+      zas W ν X c h m
+        ≤ (zac c m (fun _ => 1) + 2 * ε) * zaH W L X m := by
+  let U : ℝ → ℝ := fun X => zaI W L (zaj X)
+  have hU := (zA hW hL).comp tendsto_sieveRadius
   have hobs : ∀ᶠ X : ℝ in atTop, ∀ m : Option ι,
-      |observedMomentAt W ν X c h m -
+      |zas W ν X c h m -
         (X / 2 / m.elim (W : ℝ) (fun _ => (W.totient : ℝ))) *
-          sieveModelMoment W (sieveRadius X) (boxArrayWeight (sieveRadius X) c) m| ≤ X := by
+          zaz W (zaj X) (zan (zaj X) c) m| ≤ X := by
     apply eventually_all.mpr
     intro m
     cases m with
-    | none => exact eventually_observed_none_error hW hL h hcop hsep c hc
-    | some m => exact eventually_observed_some_error hW hL hbv h hcop hsep c hc m
+    | none => exact zci hW hL h hcop hsep c hc
+    | some m => exact z9 hW hL hbv h hcop hsep c hc m
   filter_upwards [eventually_gt_atTop (0 : ℝ), tendsto_sieveRadius.eventually hmodel,
     hU.eventually_ge_atTop (1 : ℝ), hU.eventually_ge_atTop (2 * (W : ℝ) / ε), hobs]
     with X hX hb hU₁ hU₂ ha
@@ -4184,21 +4156,21 @@ private lemma eventually_sieve_moment_between {ι : Type*} [Fintype ι] [Decidab
     cases m
     · exact le_rfl
     · exact Nat.cast_le.mpr (Nat.totient_le W)
-  have hdeg : 1 ≤ sieveDegree m := by
+  have hdeg : 1 ≤ zaF m := by
     have hk := Fintype.card_pos_iff.mpr (inferInstance : Nonempty ι)
-    unfold sieveDegree
+    unfold zaF
     omega
   have hUpos : 0 < U X := lt_of_lt_of_le zero_lt_one hU₁
-  have hpow : U X ≤ U X ^ sieveDegree m :=
+  have hpow : U X ≤ U X ^ zaF m :=
     (pow_one (U X)).symm.trans_le (pow_le_pow_right₀ hU₁ hdeg)
-  have hεpow : 2 * P ≤ ε * U X ^ sieveDegree m := by
+  have hεpow : 2 * P ≤ ε * U X ^ zaF m := by
     have h₁ : 2 * (W : ℝ) ≤ U X * ε := (div_le_iff₀ hε).mp hU₂
     have h₂ := mul_le_mul_of_nonneg_right hpow hε.le
     have h₃ := mul_le_mul_of_nonneg_left hPW (by norm_num : (0 : ℝ) ≤ 2)
     linarith only [h₁, h₂, h₃]
   have hα : 0 ≤ X / 2 / P := div_nonneg
     (div_nonneg hX.le (show (0 : ℝ) ≤ 2 by norm_num)) hP.le
-  have hXs : X ≤ ε * (X / 2 / P * U X ^ sieveDegree m) := by
+  have hXs : X ≤ ε * (X / 2 / P * U X ^ zaF m) := by
     have hh := mul_le_mul_of_nonneg_left hεpow hα
     have he : X / 2 / P * (2 * P) = X := by
       calc
@@ -4207,9 +4179,9 @@ private lemma eventually_sieve_moment_between {ι : Type*} [Fintype ι] [Decidab
         _ = X := by ring
     rw [he] at hh
     exact hh.trans_eq (by ring)
-  exact combine_model_and_observed hα hUpos hXs (ha m) (hb m)
+  exact zcn hα hUpos hXs (ha m) (hb m)
 
-private lemma maynard_moment_gap_algebra {r I J L s ℓ b c : ℝ}
+private lemma zcr {r I J L s ℓ b c : ℝ}
     (hr : 0 ≤ r) (hI : 0 < I) (hL : 0 < L) (hs : 0 < s) (hℓ : 0 < ℓ)
     (hJ : 128 * (r + 1) * I < J / L) (hb : b ≤ 2 * I * s)
     (hc : (J / 2) * (s * (ℓ / (8 * L))) ≤ c) :
@@ -4226,7 +4198,7 @@ private lemma maynard_moment_gap_algebra {r I J L s ℓ b c : ℝ}
     _ < (J / 2) * (s * (ℓ / (8 * L))) := hh.trans_eq he
     _ ≤ _ := hc
 
-private lemma small_error_budget {k : ℕ} {I : ℝ} (hI : 0 < I) :
+private lemma zbF {k : ℕ} {I : ℝ} (hI : 0 < I) :
     ∃ ε : ℝ, 0 < ε ∧ 2 * ε ≤ I ∧ (k : ℝ) * (2 * ε) ≤ I / 2 := by
   have hk : (0 : ℝ) ≤ k := Nat.cast_nonneg k
   let ε := I / (4 * ((k : ℝ) + 1))
@@ -4274,57 +4246,57 @@ private lemma maynard_affine_for_weight {r k L : ℕ} (hk : 0 < k) (hL : 0 < L)
       exact h₃
     have hh := mul_le_mul_of_nonneg_right h₂ hI'.le
     nlinarith only [h₁, hh]
-  obtain ⟨ε, hε, hεI, hεJ⟩ := small_error_budget (k := k) hI'
-  obtain ⟨D, _, hmodel⟩ := exists_sieve_model_approximation hL c hε
+  obtain ⟨ε, hε, hεI, hεJ⟩ := zbF (k := k) hI'
+  obtain ⟨D, _, hmodel⟩ := zY hL c hε
   obtain ⟨W, ν, hW, hMW, _, hν, hWD, hcop, hsep⟩ :=
-    exists_sifted_affine_progression h hinj hM hadm D
-  have he := eventually_sieve_moment_between hW hL hbv h hcop hsep c hc hε (hmodel W hW hWD)
+    zX h hinj hM hadm D
+  have he := z3 hW hL hbv h hcop hsep c hc hε (hmodel W hW hWD)
   let B : ℕ := Finset.univ.sup h
   have hB : ∀ i, h i ≤ B := fun i => Finset.le_sup (f := h) (Finset.mem_univ i)
   have hall : ∀ᶠ X : ℝ in atTop,
       (∀ m : Option (Fin k),
-        (boxMomentPolynomial c m (fun _ => 1) - 2 * ε) * sieveMomentScale W L X m
-          ≤ observedMomentAt W ν X c h m ∧
-        observedMomentAt W ν X c h m
-          ≤ (boxMomentPolynomial c m (fun _ => 1) + 2 * ε) * sieveMomentScale W L X m) ∧
-      2 ≤ sieveRadius X ∧ 2 ≤ X ∧ (B : ℝ) ≤ X ∧ 2 * ((M * N + b : ℕ) : ℝ) ≤ X := by
-    filter_upwards [he, eventually_sieveRadius_geometry, eventually_ge_atTop (2 : ℝ),
+        (zac c m (fun _ => 1) - 2 * ε) * zaH W L X m
+          ≤ zas W ν X c h m ∧
+        zas W ν X c h m
+          ≤ (zac c m (fun _ => 1) + 2 * ε) * zaH W L X m) ∧
+      2 ≤ zaj X ∧ 2 ≤ X ∧ (B : ℝ) ≤ X ∧ 2 * ((M * N + b : ℕ) : ℝ) ≤ X := by
+    filter_upwards [he, zd, eventually_ge_atTop (2 : ℝ),
       eventually_ge_atTop (B : ℝ), eventually_ge_atTop (2 * ((M * N + b : ℕ) : ℝ))]
       with X hmom hR hX hBX hXN
     exact ⟨hmom, hR.1, hX, hBX, hXN⟩
   obtain ⟨X, hmom, hR, hX, hBX, hXN⟩ := hall.exists
   have hX₀ : 0 < X := by linarith
   have hℓ : 0 < Real.log X := Real.log_pos (by linarith)
-  let s := sieveMomentScale W L X (none : Option (Fin k))
+  let s := zaH W L X (none : Option (Fin k))
   have hs : 0 < s := by
-    unfold s sieveMomentScale
+    unfold s zaH
     simp only [Option.elim_none]
     exact mul_pos (div_pos (div_pos hX₀ (by norm_num)) (Nat.cast_pos.mpr hW))
-      (pow_pos (boxScale_pos hW hL (by linarith)) _)
+      (pow_pos (za6 hW hL (by linarith)) _)
   let v := s * (Real.log X / (8 * (L : ℝ)))
   have hv : 0 ≤ v := mul_nonneg hs.le (div_nonneg hℓ.le (by positivity))
-  have hs1 : observedMomentAt W ν X c h none ≤ 2 * I * s := by
+  have hs1 : zas W ν X c h none ≤ 2 * I * s := by
     have hh := (hmom (none : Option (Fin k))).2
-    rw [boxMomentPolynomial_one_none] at hh
+    rw [zb6] at hh
     exact hh.trans (mul_le_mul_of_nonneg_right (by linarith only [hεI]) hs.le)
-  have hpoint (m : Fin k) : (Jm m - 2 * ε) * v ≤ observedMomentAt W ν X c h (some m) := by
+  have hpoint (m : Fin k) : (Jm m - 2 * ε) * v ≤ zas W ν X c h (some m) := by
     have hh := (hmom (some m)).1
-    rw [boxMomentPolynomial_one_some c m ⟨0, hL⟩, sieveMomentScale_ratio hW hL hX₀] at hh
+    rw [zb7 c m ⟨0, hL⟩, zba hW hL hX₀] at hh
     exact hh
-  have hs2 : (J / 2) * v ≤ ∑ m : Fin k, observedMomentAt W ν X c h (some m) := by
+  have hs2 : (J / 2) * v ≤ ∑ m : Fin k, zas W ν X c h (some m) := by
     have hh := Finset.sum_le_sum (fun m (_ : m ∈ (Finset.univ : Finset (Fin k))) => hpoint m)
     rw [← Finset.sum_mul, Finset.sum_sub_distrib, Finset.sum_const,
       Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hh
     exact (mul_le_mul_of_nonneg_right
       (show J / 2 ≤ J - (k : ℝ) * (2 * ε) by linarith only [hI_J, hεJ]) hv).trans hh
-  have hgap := maynard_moment_gap_algebra hr hI' hL' hs hℓ hIJ hs1 hs2
-  let S := sieveInterval W ν X
-  let u := sieveWeightAt W (sieveRadius X) c h
-  have hnone : observedMomentAt W ν X c h none = ∑ n ∈ S, u n ^ 2 := by
-    simp only [observedMomentAt, sieveObservable, Option.elim_none, mul_one, S, u]
-  have hsome : (∑ m : Fin k, observedMomentAt W ν X c h (some m)) =
-      ∑ n ∈ S, u n ^ 2 * ∑ i : Fin k, primeLog (n + h i) := by
-    simp only [observedMomentAt, sieveObservable, Option.elim_some, S, u]
+  have hgap := zcr hr hI' hL' hs hℓ hIJ hs1 hs2
+  let S := zbE W ν X
+  let u := zbD W (zaj X) c h
+  have hnone : zas W ν X c h none = ∑ n ∈ S, u n ^ 2 := by
+    simp only [zas, zav, Option.elim_none, mul_one, S, u]
+  have hsome : (∑ m : Fin k, zas W ν X c h (some m)) =
+      ∑ n ∈ S, u n ^ 2 * ∑ i : Fin k, zaR (n + h i) := by
+    simp only [zas, zav, Option.elim_some, S, u]
     rw [Finset.sum_comm]
     exact Finset.sum_congr rfl (fun n _ => (Finset.mul_sum ..).symm)
   rw [hnone, hsome] at hgap
@@ -4339,14 +4311,14 @@ private lemma maynard_affine_for_weight {r k L : ℕ} (hk : 0 < k) (hL : 0 < L)
     have hh := Real.log_le_log (Nat.cast_pos.mpr hp.pos) hsum
     rw [Real.log_pow] at hh
     exact hh
-  obtain ⟨n, hn, hrn⟩ := exists_prime_count_of_moments r S (fun n i => n + h i) u
+  obtain ⟨n, hn, hrn⟩ := zcf r S (fun n i => n + h i) u
     (show 0 ≤ 2 * Real.log X by positivity) hlog hgap
   have hmod : n ≡ b [MOD M] := ((Finset.mem_filter.mp hn).2.of_dvd hMW).trans hν
   have hbig : M * N + b < n := by
     have hlt := (Nat.floor_lt (show 0 ≤ X / 2 by positivity)).mp
       (Finset.mem_Ioc.mp (Finset.mem_filter.mp hn).1).1
     exact_mod_cast (show ((M * N + b : ℕ) : ℝ) < n by linarith)
-  obtain ⟨x, hx, rfl⟩ := exists_affine_parameter hbig hmod
+  obtain ⟨x, hx, rfl⟩ := za5 hbig hmod
   exact ⟨x, hx, hrn⟩
 
 end MaynardH2
