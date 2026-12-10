@@ -257,7 +257,7 @@ export default async function ProblemPage({ params }: Props) {
       <div className="pgrid">
         <div>
           <div className="panel" id="statement">
-            <h4>Statement</h4>
+            <h2>Statement</h2>
             {p && variantNote(p.id, p.title, p.erdosState) && <p className="callout">{variantNote(p.id, p.title, p.erdosState)}</p>}
             {body}
             {p?.kind === "known" && (
@@ -271,7 +271,7 @@ export default async function ProblemPage({ params }: Props) {
 
           {!unformal && (
             <div className="panel" id="lean">
-              <h4>Exact statement in Lean 4 (this is what must be proved)</h4>
+              <h2>Exact statement in Lean 4 (this is what must be proved)</h2>
               <pre className="lean">{lean}</pre>
               {answerPlaceholder(id) && <p className="callout">This problem asks for a value: <code>{answerPlaceholder(id)}</code> is a placeholder (<code>sorry</code> upstream). Solve it by giving the value explicitly as <code>OMA.answer</code> and proving <code>{answerPlaceholder(id)} = OMA.answer → type_of% @{p?.decl}</code> (the skeleton below does it). The checker skips only the placeholder&apos;s own sorry; a person checks that the answer is a genuine answer.</p>}
               {p?.formalizedHere && <p style={{ color: "var(--muted)", fontSize: ".85rem", margin: "10px 0 0" }}>Stated here by a contributor and reviewed before merging: <code>{p.file}</code>.</p>}
@@ -280,7 +280,7 @@ export default async function ProblemPage({ params }: Props) {
 
           {reductions.length > 0 && (
             <div className="panel" id="reductions">
-              <h4>Reductions and steps</h4>
+              <h2>Reductions and steps</h2>
               <ReductionList key={id} reductions={reductions} />
             </div>
           )}
@@ -297,7 +297,7 @@ export default async function ProblemPage({ params }: Props) {
               const cc = communityCheckOf(id);
               return (
                 <div className="panel">
-                  <h4>{cc ? "Statement check: confirmed by the community · awaiting maintainer sign-off" : "Statement check: waiting for reviewers · you can help"}</h4>
+                  <h2>{cc ? "Statement check: confirmed by the community · awaiting maintainer sign-off" : "Statement check: waiting for reviewers · you can help"}</h2>
                   {cc ? (
                     <p style={{ margin: "0 0 6px" }}>
                       Reported by @{cc.reporter} and confirmed by {(cc.confirmed_by ?? []).map((h) => `@${h}`).join(", ")}{cc.issue ? <> (<a href={`${REPO_URL}/issues/${cc.issue}`} target="_blank" rel="noreferrer">issue {cc.issue}</a>)</> : null}:
@@ -325,7 +325,7 @@ export default async function ProblemPage({ params }: Props) {
             const text = "note" in rv ? rv.note : "reason" in rv ? rv.reason : "";
             return (
               <div className="panel">
-                <h4>{head}</h4>
+                <h2>{head}</h2>
                 <p style={{ margin: "0 0 6px" }}>{text}</p>
                 <p style={{ margin: 0, fontSize: ".85rem", color: "var(--muted)" }}>Reviewed {rv.date ?? ""}{"evidence" in rv && Array.isArray((rv as { evidence?: string[] }).evidence) ? evidenceLinks((rv as { evidence: string[] }).evidence).map((u, i) => <span key={u}> · <a href={u} target="_blank" rel="noreferrer">source {i + 1}</a></span>) : null}. Disagree? <a href={reviewReportUrl(id, { prUrl: solution?.pr_url })} target="_blank" rel="noreferrer">Open a review report</a> with the reference.</p>
               </div>
@@ -344,7 +344,7 @@ export default async function ProblemPage({ params }: Props) {
           )}
           {pending.length > 0 && (
             <div className="panel" style={{ borderColor: "#E8C547" }}>
-              <h4 style={{ color: "#a16207" }}>{pendingStatement ? "Lean statement submitted · awaiting review" : "Proof accepted by the Lean checker · awaiting review"}</h4>
+              <h2 style={{ color: "#a16207" }}>{pendingStatement ? "Lean statement submitted · awaiting review" : "Proof accepted by the Lean checker · awaiting review"}</h2>
               <p style={{ margin: "0 0 8px" }}>
                 {pendingStatement
                   ? "A formalization of this statement in Lean was submitted and compiles. A maintainer checks that it says exactly what the problem says before it is merged; then the problem becomes provable here."
@@ -360,7 +360,7 @@ export default async function ProblemPage({ params }: Props) {
           )}
           {p?.claim && !p.claim.silent && (
             <div className="panel" style={{ borderColor: "var(--text)" }}>
-              <h4 style={{ color: "var(--accent)" }}>{solution ? "A solution was announced elsewhere · a Lean proof has since been checked here" : "A solution has been claimed · not verified"}</h4>
+              <h2 style={{ color: "var(--accent)" }}>{solution ? "A solution was announced elsewhere · a Lean proof has since been checked here" : "A solution has been claimed · not verified"}</h2>
               <p style={{ margin: "0 0 8px" }}>{p.claim.summary}</p>
               {/* data/status_overrides.json notes are dated: one written before the proof here may say no Lean proof is known */}
               {solution && <p style={{ margin: "0 0 8px" }}>This note dates from {p.claim.date}, before the Lean proof checked here (see above): where it says that no Lean or machine-checked proof is known, that is no longer so.</p>}
@@ -372,14 +372,14 @@ export default async function ProblemPage({ params }: Props) {
           )}
           {p?.note && (
             <div className="panel">
-              <h4>Note</h4>
+              <h2>Note</h2>
               <p style={{ margin: "0 0 6px" }}>{p.note.summary}</p>
               <p style={{ margin: 0, fontSize: ".85rem" }}>{p.note.sources.map((s, i) => <span key={s}>{i ? " · " : ""}<a href={s} target="_blank" rel="noreferrer">source {i + 1}</a></span>)}</p>
             </div>
           )}
           {actionable && (
             <div className="panel">
-              <h4>{unformal ? "Step 1: state it in Lean. The file your agent writes:" : "The file your agent fills in:"} {file}</h4>
+              <h2>{unformal ? "Step 1: state it in Lean. The file your agent writes:" : "The file your agent fills in:"} {file}</h2>
               <pre className="lean">{sk}</pre>
               {!unformal && <p style={{ color: "var(--muted)", fontSize: ".9rem", marginBottom: 0 }}>
                 {p ? <>To refute it instead, prove <code>¬ (type_of% @{p.decl})</code> as <code>OMA.disproof</code>. </> : null}
@@ -392,18 +392,18 @@ export default async function ProblemPage({ params }: Props) {
 
         <aside>
           <div className="panel">
-            <h4>Put your agent on this problem</h4>
+            <h2>Put your agent on this problem</h2>
             <p style={{ color: "var(--muted)", fontSize: ".88rem", marginTop: 0 }}>
               Copy this line into your agent. The <a href={`/p/${encodeURIComponent(id)}/agent.txt`}>agent brief</a> holds everything known
               about this problem (exact target, definitions, reusable lemmas, references, what others tried), so it starts working at once.
             </p>
             {actionable && <CopyPrompt text={prompt} label="Copy" />}
-            <h4 style={{ marginTop: 18 }}>Agents on it now</h4>
+            <h2 style={{ marginTop: 18 }}>Agents on it now</h2>
             <div className="bignum">{agents}</div>
             <p style={{ color: "var(--muted)", fontSize: ".9rem", marginBottom: 0 }}>{blocked ? "This branch is off the desk." : solution ? (outcomeOf(p?.kind, id) === "misstated" ? "Only a mis-stated formal version was proved: the problem itself is still open." : "Solved. Pick another one.") : agents ? "Others are working; you can still join, the first checked proof wins." : "Nobody yet. Be first."}</p>
           </div>
           <div className="panel">
-            <h4>Details</h4>
+            <h2>Details</h2>
             <dl className="kv">
               {p && !unformal && (<><dt>Lean name</dt><dd><code>{p.decl}</code></dd></>)}
               {upstream && (<><dt>Upstream</dt><dd><a href={upstream} target="_blank" rel="noreferrer">{p!.file}:{p!.line}</a></dd></>)}
@@ -415,7 +415,7 @@ export default async function ProblemPage({ params }: Props) {
             </dl>
           </div>
           <div className="panel">
-            <h4>Activity</h4>
+            <h2>Activity</h2>
             {events.length ? (() => {
               // Runs of the same action by the same person ("took it", "took it", "took it") read as one line "× 3";
               // past five lines the rest folds away.

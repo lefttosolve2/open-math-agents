@@ -1,83 +1,74 @@
 import OMAStatements.S_mo_258066
-import Mathlib
+
+namespace OMA.Mo258066
 
 open OMA.S_mo_258066
 
-namespace OMA.H_mo_258066
+-- Extend the table (4, m, 7) by adding three every period.
+private def lift (m a : ℕ) : ℕ :=
+  3 * (a / 3) + (if a % 3 = 0 then 4 else if a % 3 = 1 then m else 7)
 
-/-- values 5, 5, 8 on residues 0, 1, 2, shifted by multiples of 3 -/
-def F (x : ℕ) : ℕ := x - x % 3 + 5 + 3 * (x % 3 / 2)
+private theorem kup_lift {m : ℕ} (hmin : 4 ≤ m) (hmax : m ≤ 7) :
+    Kup 3 (lift m) := by
+  refine ⟨?_, monotone_nat_of_le_succ ?_, ?_, rfl⟩
+  · intro a
+    unfold lift
+    split_ifs <;> omega
+  · intro a
+    unfold lift
+    split_ifs <;> omega
+  · intro a
+    unfold lift
+    split_ifs <;> omega
 
-/-- values 5, 8, 8 on residues 0, 1, 2, shifted by multiples of 3 -/
-def G (x : ℕ) : ℕ := x - x % 3 + 5 + 3 * ((x % 3 + 2) / 3)
+private theorem lift_mod {m : ℕ} (hm : m % 3 = 1) (a : ℕ) :
+    lift m a % 3 = 1 := by
+  unfold lift
+  split_ifs <;> omega
 
-theorem kupF : Kup 3 F := by
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · intro a; unfold F; omega
-  · intro a b hab; unfold F; omega
-  · intro a; unfold F; omega
-  · unfold F; norm_num
+private theorem pd_zero_end {H : ℕ → ℕ} {a b : ℕ} (h : PD H a b 0) : b = H a := by
+  cases h
+  rfl
 
-theorem kupG : Kup 3 G := by
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · intro a; unfold G; omega
-  · intro a b hab; unfold G; omega
-  · intro a; unfold G; omega
-  · unfold G; norm_num
-
-theorem res (a : ℕ) : F a % 3 = G a % 3 := by
-  unfold F G; omega
-
-theorem noPD : ∀ x y j, PD F x y j → x % 3 = 2 → y = x + 3 → False := by
-  intro x y j h
-  induction h with
-  | proj a =>
-    intro ha hy
-    unfold F at hy
-    omega
-  | step h1 h2 h3 ih =>
-    intro ha hy
-    apply ih
-    · omega
-    · unfold F; omega
-
-theorem inv {H : ℕ → ℕ} : ∀ x y m, PD H x y m →
-    m = 0 ∨ ∃ j, m = j + 1 ∧ x < y ∧ y < H x ∧ PD H y (H x) j := by
-  intro x y m h
+private theorem pd_one_end {H : ℕ → ℕ} {a b : ℕ} (h : PD H a b 1) : H a = H b := by
   cases h with
-  | proj => left; rfl
-  | step h1 h2 h3 => right; exact ⟨_, rfl, h1, h2, h3⟩
+  | step _ _ h => exact pd_zero_end h
 
-theorem boundF : Bound F 1 := by
+-- In the table (4, 7, 7), the function increases at every input congruent to one.
+private theorem lift_seven_lt {b c : ℕ} (hbc : b < c) (hc : c % 3 = 1) :
+    lift 7 b < lift 7 c := by
+  unfold lift
+  split_ifs <;> omega
+
+private theorem bound_lift_seven : Bound (lift 7) 1 := by
   intro a b k h
-  rcases inv a b k h with rfl | ⟨j, rfl, h1, h2, h3⟩
-  · omega
-  rcases inv b (F a) j h3 with rfl | ⟨j', rfl, h4, h5, h6⟩
-  · omega
-  exfalso
-  have hb : F b ≤ F (F a - 1) := kupF.2.1 (by omega)
-  have e1 : F b = F a + 3 := by
-    unfold F at hb h5 ⊢
+  induction h with
+  | proj => omega
+  | @step a b k _ hb h ih =>
+    have hk : k ≠ 1 := by
+      intro he
+      subst k
+      exact (ne_of_lt (lift_seven_lt hb (lift_mod (by decide) a))) (pd_one_end h)
     omega
-  exact noPD (F a) (F b) j' h6 (by unfold F; omega) e1
 
-theorem notBoundG : ¬ Bound G 1 := by
+private theorem not_bound_lift_four : ¬ Bound (lift 4) 1 := by
   intro h
-  have e0 : G 0 = 5 := by unfold G; norm_num
-  have e4 : G 4 = 11 := by unfold G; norm_num
-  have e5 : G 5 = 11 := by unfold G; norm_num
-  have p0 : PD G 5 (G 5) 0 := PD.proj 5
-  rw [e5, ← e4] at p0
-  have p1 : PD G 4 (G 0) 1 := PD.step (by rw [e0]; norm_num) (by rw [e0, e4]; norm_num) (by
-    rw [e0]; exact p0)
-  have p2 : PD G 0 4 2 := PD.step (by norm_num) (by rw [e0]; norm_num) p1
-  have := h 0 4 2 p2
-  omega
+  -- The successive intervals are [0, 2), [2, 4), and the projective [4, 7).
+  have hp : PD (lift 4) 0 2 2 := by
+    refine PD.step (by decide) (by decide) ?_
+    change PD (lift 4) 2 4 1
+    refine PD.step (by decide) (by decide) ?_
+    exact PD.proj 4
+  exact (by decide : ¬ (2 : ℕ) ≤ 1) (h 0 2 2 hp)
 
-end OMA.H_mo_258066
+end OMA.Mo258066
 
+open OMA.Mo258066 in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_258066.main) := by
   intro h
-  have := h 3 (by norm_num) OMA.H_mo_258066.F OMA.H_mo_258066.G OMA.H_mo_258066.kupF
-    OMA.H_mo_258066.kupG OMA.H_mo_258066.res 1
-  exact OMA.H_mo_258066.notBoundG (this.1 OMA.H_mo_258066.boundF)
+  have hmod (a : ℕ) : lift 7 a % 3 = lift 4 a % 3 :=
+    (lift_mod (by decide) a).trans (lift_mod (by decide) a).symm
+  exact not_bound_lift_four
+    ((h 3 (by decide) (lift 7) (lift 4)
+      (kup_lift (by decide) (by decide)) (kup_lift (by decide) (by decide)) hmod 1).mp
+      bound_lift_seven)
