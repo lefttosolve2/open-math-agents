@@ -1,0 +1,20 @@
+{
+  "id": "oeis-a159619-shift-identity",
+  "title": "Shift identity for two greedy Thue–Morse subsequences",
+  "statement": "Is $\\mathrm{A159619}(n)=\\mathrm{A026491}(n+1)-1$ for every integer $n\\ge1$, with the OEIS offsets $1$ for A159619 and $0$ for A026491?",
+  "why_open": "Left to Solve verified that the printed n+2 shift is an offset error. Its statement review explicitly leaves the intended n+1 equality open. The existing proof concerns the printed shift.",
+  "references": [
+    "https://oeis.org/A159619",
+    "https://oeis.org/A026491",
+    "https://lefttosolve.com/p/oeis-a159619"
+  ],
+  "fields": [
+    "Number Theory",
+    "Sequences & Series"
+  ],
+  "authors": [
+    "R. J. Mathar"
+  ],
+  "year": 2021,
+  "proposer": "JJYYY-JJY"
+}
