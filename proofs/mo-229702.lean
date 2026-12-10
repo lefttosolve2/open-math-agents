@@ -36,9 +36,7 @@ theorem F_summable : Summable (fun n => ‖F n‖) := by
   have hφ : Function.Injective φ := by
     intro m n h
     simp only [φ, Prod.mk.injEq] at h
-    calc m = b m ^ 2 * a m := (hab m).symm
-      _ = b n ^ 2 * a n := by rw [h.1, h.2]
-      _ = n := hab n
+    grind
   let g : ℕ × ℕ → ℝ := fun x => (1 / (x.1 : ℝ) ^ 2) * (1 / (x.2 : ℝ) ^ 2)
   have hg : Summable g := by
     have h2 : Summable (fun k : ℕ => 1 / (k : ℝ) ^ 2) := Real.summable_one_div_nat_pow.mpr one_lt_two
@@ -52,16 +50,15 @@ theorem F_summable : Summable (fun n => ‖F n‖) := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · rw [F_zero, norm_zero]; positivity
   have ha0 : a n ≠ 0 := fun h => by simpa [h] using hsq n
-  have hb0 : b n ≠ 0 := by
-    intro h; have := hab n; rw [h] at this; simp at this; omega
+  have hb0 : b n ≠ 0 := by grind
   have hrad : a n ≤ radical n :=
     radical_le_of_squarefree_dvd (hsq n) hn.ne' (Dvd.intro_left _ (hab n))
   have hnorm : ‖F n‖ = 1 / ((n : ℝ) * ((radical n : ℕ) : ℝ)) := by
     simp only [F]
-    rw [norm_div, norm_one, norm_mul, Complex.norm_natCast, Complex.norm_natCast]
+    simp
   rw [hnorm, div_mul_div_comm, one_mul]
-  have hapos : (0 : ℝ) < a n := by exact_mod_cast Nat.pos_of_ne_zero ha0
-  have hbpos : (0 : ℝ) < b n := by exact_mod_cast Nat.pos_of_ne_zero hb0
+  have hapos : (0 : ℝ) < a n := by positivity
+  have hbpos : (0 : ℝ) < b n := by positivity
   apply one_div_le_one_div_of_le (by positivity)
   have hn' : (n : ℝ) = (b n : ℝ) ^ 2 * a n := by exact_mod_cast (hab n).symm
   have hr : (a n : ℝ) ≤ ((radical n : ℕ) : ℝ) := by exact_mod_cast hrad

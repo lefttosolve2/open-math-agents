@@ -71,14 +71,8 @@ lemma U_pow (s x : ℝ) (hx : x ≠ 0) (h : x + x⁻¹ = s) (n : ℕ) :
     have hxx : x * x⁻¹ = 1 := mul_inv_cancel₀ hx
     have e1 : x ^ (n + 1 + 1) = x * x ^ (n + 1) := by ring
     have e2 : (x⁻¹) ^ (n + 1 + 1) = x⁻¹ * (x⁻¹) ^ (n + 1) := by ring
-    have e3 : x⁻¹ * x ^ (n + 1) = x ^ n := by
-      rw [pow_succ]
-      calc x⁻¹ * (x ^ n * x) = (x * x⁻¹) * x ^ n := by ring
-        _ = x ^ n := by rw [hxx, one_mul]
-    have e4 : x * (x⁻¹) ^ (n + 1) = (x⁻¹) ^ n := by
-      rw [pow_succ]
-      calc x * ((x⁻¹) ^ n * x⁻¹) = (x * x⁻¹) * (x⁻¹) ^ n := by ring
-        _ = (x⁻¹) ^ n := by rw [hxx, one_mul]
+    have e3 : x⁻¹ * x ^ (n + 1) = x ^ n := by grind
+    have e4 : x * (x⁻¹) ^ (n + 1) = (x⁻¹) ^ n := by grind
     rw [e1, e2]
     linear_combination e3 + e4
 
@@ -116,18 +110,12 @@ lemma core (t w x : ℝ) (ht2 : t ^ 2 = 20) (ht0 : 0 < t) (hw0 : 0 ≤ w) (hw2 :
   have htl : 4.4 < t := by nlinarith
   have htu : t < 4.5 := by nlinarith
   have hquad : x ^ 2 - (6 + t) / 2 * x + 1 = 0 := by rw [hal]; nlinarith
-  have hx5 : 5 < x := by
-    have h1 : (6 + t) / 4 ≤ x := by rw [hal]; linarith
-    by_contra hcon
-    push Not at hcon
-    nlinarith
+  have hx5 : 5 < x := by nlinarith
   have hx0 : x ≠ 0 := by linarith
   have hinv : x + x⁻¹ = (6 + t) / 2 := by
     field_simp
     nlinarith
-  have hxinv : x⁻¹ < 1 / 5 := by
-    rw [inv_lt_comm₀ (by linarith) (by norm_num)]
-    simpa using hx5
+  have hxinv : x⁻¹ < 1 / 5 := by nlinarith
   have hxinv0 : 0 < x⁻¹ := inv_pos.mpr (by linarith)
   -- the formula
   have hc := (c_formula t ht0 ht2 n).1
@@ -137,18 +125,14 @@ lemma core (t w x : ℝ) (ht2 : t ^ 2 = 20) (ht0 : 0 < t) (hw0 : 0 ≤ w) (hw2 :
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
     have h1 : (x⁻¹) ^ m ≤ 1 := pow_le_one₀ hxinv0.le (by linarith)
     rw [pow_succ]
-    nlinarith [pow_nonneg hxinv0.le m]
+    nlinarith
   have hpow0 : 0 ≤ (x⁻¹) ^ n := pow_nonneg hxinv0.le n
   have hv : |U ((6 - t) / 2) n| ≤ 2 := by
     rw [abs_le]
     constructor <;> nlinarith
   rw [abs_le] at hv
   rw [round_eq_iff, Set.mem_Ico]
-  have key : 1 / t * x ^ n = (c n : ℝ) + (U ((6 - t) / 2) n - (x⁻¹) ^ n) / t := by
-    have hxn : x ^ n = (c n : ℝ) * t + (U ((6 - t) / 2) n - (x⁻¹) ^ n) := by linarith
-    rw [hxn]
-    generalize (U ((6 - t) / 2) n - (x⁻¹) ^ n) = D
-    field_simp
+  have key : 1 / t * x ^ n = (c n : ℝ) + (U ((6 - t) / 2) n - (x⁻¹) ^ n) / t := by grind
   rw [key]
   have hd : |(U ((6 - t) / 2) n - (x⁻¹) ^ n) / t| < 1 / 2 := by
     rw [abs_div, abs_of_pos ht0, div_lt_iff₀ ht0, abs_lt]
@@ -158,8 +142,8 @@ lemma core (t w x : ℝ) (ht2 : t ^ 2 = 20) (ht0 : 0 < t) (hw0 : 0 ≤ w) (hw2 :
 
 theorem a_eq_c (n : ℕ) (hn : 1 ≤ n) : a n = c n := by
   have h20 : ((6 - 4) * 6 + 8 : ℝ) = 20 := by norm_num
-  have ht2 : (√((6 - 4) * 6 + 8 : ℝ)) ^ 2 = 20 := by rw [h20]; exact Real.sq_sqrt (by norm_num)
-  have ht0 : 0 < √((6 - 4) * 6 + 8 : ℝ) := by rw [h20]; exact Real.sqrt_pos.mpr (by norm_num)
+  have ht2 : (√((6 - 4) * 6 + 8 : ℝ)) ^ 2 = 20 := by grind
+  have ht0 : 0 < √((6 - 4) * 6 + 8 : ℝ) := by simp_all
   have hpos : (0 : ℝ) ≤ 6 * (6 + √((6 - 4) * 6 + 8 : ℝ) - 2) - 4 := by nlinarith
   have hw2 : (√2 * √(6 * (6 + √((6 - 4) * 6 + 8 : ℝ) - 2) - 4)) ^ 2
       = 40 + 12 * √((6 - 4) * 6 + 8 : ℝ) := by

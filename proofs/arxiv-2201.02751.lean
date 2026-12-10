@@ -7,9 +7,7 @@ lemma key {G : Type*} [CommGroup G] [Finite G] (χ : G →* ℤˣ) (hs : Functio
     (m : G) (hm : χ m = 1) (hker : ∀ x, χ x = 1 → ∃ y, x = y ^ 2 ∨ x = m * y ^ 2) :
     2 * Nat.card χ.ker = Nat.card G ∧ m ∈ χ.ker ∧
       ∀ H : Subgroup G, 2 * Nat.card H = Nat.card G → m ∈ H → H = χ.ker := by
-  have hrange : Nat.card χ.range = 2 := by
-    rw [MonoidHom.range_eq_top.2 hs, Subgroup.card_top, Nat.card_eq_fintype_card]
-    rfl
+  have hrange : Nat.card χ.range = 2 := by simp_all
   have hcard : 2 * Nat.card χ.ker = Nat.card G := by
     rw [← Subgroup.card_mul_index χ.ker, Subgroup.index_ker, hrange, mul_comm]
   refine ⟨hcard, hm, fun H hH hmH => ?_⟩
@@ -17,7 +15,7 @@ lemma key {G : Type*} [CommGroup G] [Finite G] (χ : G →* ℤˣ) (hs : Functio
   have hidx : H.index = 2 := by
     have h1 := Subgroup.card_mul_index H
     have h2 : Nat.card H * H.index = Nat.card H * 2 := by rw [h1, ← hH, mul_comm]
-    exact Nat.eq_of_mul_eq_mul_left hpos h2
+    nlinarith
   have hle : χ.ker ≤ H := by
     intro x hx
     obtain ⟨y, rfl | rfl⟩ := hker x hx
@@ -34,8 +32,7 @@ lemma isSquare_iff_exists (p : ℕ) (a : ZMod p) : IsSquare a ↔ ∃ x : ZMod p
   constructor
   · rintro ⟨r, hr⟩
     exact ⟨r, by rw [hr, sq]⟩
-  · rintro ⟨r, hr⟩
-    exact ⟨r, by rw [← hr, sq]⟩
+  · aesop
 
 lemma mem_iff_unit {n p : ℕ} (hc : p.Coprime n) (L : Subgroup (ZMod n)ˣ) :
     (∃ c ∈ L, (c : ZMod n) = (p : ZMod n)) ↔ ZMod.unitOfCoprime p hc ∈ L := by
@@ -43,8 +40,7 @@ lemma mem_iff_unit {n p : ℕ} (hc : p.Coprime n) (L : Subgroup (ZMod n)ˣ) :
   · rintro ⟨c, hc', hcp⟩
     have : c = ZMod.unitOfCoprime p hc := Units.ext (by rw [hcp, ZMod.coe_unitOfCoprime])
     rwa [← this]
-  · intro h
-    exact ⟨_, h, ZMod.coe_unitOfCoprime p hc⟩
+  · tauto
 
 lemma coprime_of (p q : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (hq : q.Prime) (hpq : p ≠ q) :
     p.Coprime (4 * q) := by
@@ -94,16 +90,12 @@ lemma chiq_neg (hq2 : q ≠ 2) (t : (ZMod q)ˣ) :
     ((quadraticChar (ZMod q)).toUnitHom t = -1 ↔ ¬ IsSquare (t : ZMod q)) := by
   rw [← chiq_iff hq2]
   constructor
-  · intro h h'
-    rw [h] at h'
-    exact absurd h' (by decide)
+  · simp_all
   · exact int_units _
 
 lemma chi4_one : ZMod.χ₄.toUnitHom (1 : (ZMod 4)ˣ) = 1 := map_one _
 
-lemma chi4_neg : ZMod.χ₄.toUnitHom (-1 : (ZMod 4)ˣ) = -1 := by
-  rw [Units.ext_iff, MulChar.coe_toUnitHom]
-  decide
+lemma chi4_neg : ZMod.χ₄.toUnitHom (-1 : (ZMod 4)ˣ) = -1 := by rfl
 
 lemma chiP_iff (hq2 : q ≠ 2) (s : (ZMod 4)ˣ) (t : (ZMod q)ˣ) :
     chiP q (s, t) = 1 ↔ (IsSquare (t : ZMod q) ↔ (q % 4 = 1 ∨ s = 1)) := by
@@ -129,13 +121,7 @@ lemma chiP_iff (hq2 : q ≠ 2) (s : (ZMod 4)ˣ) (t : (ZMod q)ˣ) :
 
 lemma q_mod (hq2 : q ≠ 2) : q % 4 = 1 ∨ q % 4 = 3 := by
   have := hqf.out.eq_one_or_self_of_dvd 2
-  have hodd : q % 2 = 1 := by
-    rcases Nat.mod_two_eq_zero_or_one q with h | h
-    · exfalso
-      rcases this (Nat.dvd_of_mod_eq_zero h) with h' | h'
-      · omega
-      · exact hq2 h'.symm
-    · exact h
+  have hodd : q % 2 = 1 := by omega
   omega
 
 lemma e_neg_one (hq2 : q ≠ 2) : e hq2 (-1) = (-1, -1) := by
@@ -167,7 +153,7 @@ theorem odd_case (hq2 : q ≠ 2) :
   have hne4 : (-1 : (ZMod 4)ˣ) ≠ 1 := by decide
   have hm : χ (-1) = 1 := by
     rw [hχx, e_neg_one hq2]
-    simp only [Units.val_neg, Units.val_one, hneg1, hne4, or_false]
+    tauto
   have hs : Function.Surjective χ := by
     obtain ⟨g, hg⟩ := FiniteField.exists_nonsquare (hchar hq2)
     have hg0 : g ≠ 0 := fun h => hg (h ▸ ⟨0, by ring⟩)
@@ -214,7 +200,7 @@ theorem odd_case (hq2 : q ≠ 2) :
         · simp only [Prod.snd_mul, Prod.pow_snd, Units.val_mul, Units.val_neg, Units.val_one,
             Units.val_pow_eq_pow_val, Units.val_mk0]
           rw [hr]
-          linear_combination (-(r * r)) * hi
+          grind
     · have h2 : ¬ (q % 4 = 1 ∨ s = 1) := fun h => hsq (hx.2 h)
       rw [not_or] at h2
       have hs1 : s = -1 := (units4 s).resolve_left h2.2
@@ -259,13 +245,7 @@ theorem odd_case (hq2 : q ≠ 2) :
   rw [hfst, hsnd]
   have hp4 : p % 4 = 1 ∨ p % 4 = 3 := by
     have := hp.eq_one_or_self_of_dvd 2
-    have hodd : p % 2 = 1 := by
-      rcases Nat.mod_two_eq_zero_or_one p with h | h
-      · exfalso
-        rcases this (Nat.dvd_of_mod_eq_zero h) with h' | h'
-        · omega
-        · exact hp2 h'.symm
-      · exact h
+    have hodd : p % 2 = 1 := by omega
     omega
   rcases q_mod hq2 with hq1 | hq3
   · rw [ZMod.exists_sq_eq_prime_iff_of_mod_four_eq_one hq1 hp2]
@@ -291,31 +271,12 @@ theorem two_case :
       ∀ H : Subgroup (ZMod (4 * 2))ˣ, 2 * Nat.card H = Nat.card (ZMod (4 * 2))ˣ →
         (-1 : (ZMod (4 * 2))ˣ) ∈ H → H = L := by
   let χ : (ZMod 8)ˣ →* ℤˣ := ZMod.χ₈.toUnitHom
-  have hχ : ∀ x : (ZMod 8)ˣ, χ x = 1 ↔ ZMod.χ₈ (x : ZMod 8) = 1 := by
-    intro x
-    rw [Units.ext_iff, MulChar.coe_toUnitHom, Units.val_one]
+  have hχ : ∀ x : (ZMod 8)ˣ, χ x = 1 ↔ ZMod.χ₈ (x : ZMod 8) = 1 := by decide
   have hm : χ (-1) = 1 := by
     rw [hχ]
     decide
-  have hs : Function.Surjective χ := by
-    intro u
-    rcases Int.units_eq_one_or u with rfl | rfl
-    · exact ⟨1, map_one _⟩
-    · refine ⟨ZMod.unitOfCoprime 3 (by norm_num), int_units _ ?_⟩
-      rw [Ne, hχ, ZMod.coe_unitOfCoprime]
-      decide
-  have hker : ∀ x, χ x = 1 → ∃ y, x = y ^ 2 ∨ x = -1 * y ^ 2 := by
-    intro x hx
-    rw [hχ] at hx
-    have h8 : ∀ a : ZMod 8, ZMod.χ₈ a = 1 → a = 1 ∨ a = -1 := by decide
-    refine ⟨1, ?_⟩
-    rcases h8 _ hx with h | h
-    · left
-      rw [one_pow]
-      exact Units.ext h
-    · right
-      rw [one_pow, mul_one]
-      exact Units.ext (by rw [h, Units.val_neg, Units.val_one])
+  have hs : Function.Surjective χ := by decide
+  have hker : ∀ x, χ x = 1 → ∃ y, x = y ^ 2 ∨ x = -1 * y ^ 2 := by decide
   obtain ⟨hcard, hmem, huniq⟩ := key χ hs (-1) hm hker
   refine ⟨χ.ker, ?_, hcard, hmem, huniq⟩
   intro p hp hp2 _

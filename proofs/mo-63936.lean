@@ -90,28 +90,20 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_63936.main) := by
             2 * v.1 * ((u.1 + v.1) * (1 + 3 * u.2 ^ 2))) * (u.2 ^ 2 - v.2 ^ 2) = 0 := by
           linear_combination (-(u.1 ^ 2 + u.1 * v.1 + v.1 ^ 2 - 1 - 2 * u.2 ^ 2)) * e2 +
             ((u.1 + v.1) * (1 + 3 * u.2 ^ 2)) * e1
-        have hx : v.1 = u.1 := by
-          have := (mul_eq_zero.mp h1).resolve_left hd.ne'; linarith
-        have hy : v.2 = u.2 ∨ v.2 = -u.2 := by
-          have := (mul_eq_zero.mp h2).resolve_left hd.ne'
-          exact sq_eq_sq_iff_eq_or_eq_neg.mp (by linarith)
+        have hx : v.1 = u.1 := by nlinarith
+        have hy : v.2 = u.2 ∨ v.2 = -u.2 := by grind
         rcases hy with hy | hy
         · left; exact Prod.ext hx hy
         · right; exact Prod.ext hx hy
       calc (U ∩ F ⁻¹' {q}).encard ≤ ({u, (u.1, -u.2)} : Set (ℝ × ℝ)).encard :=
             Set.encard_le_encard hsub
         _ ≤ ({(u.1, -u.2)} : Set (ℝ × ℝ)).encard + 1 := Set.encard_insert_le _ _
-        _ = 2 := by rw [Set.encard_singleton]; rfl
+        _ = 2 := by norm_num
   have h4 := h F hpoly hprop hloc (0, 113)
-  have hsub : ({(3, 2), (3, -2), (-3, 2)} : Set (ℝ × ℝ)) ⊆ F ⁻¹' {(0, 113)} := by
-    intro v hv
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hv
-    rcases hv with rfl | rfl | rfl <;> simp only [F, Set.mem_preimage, Set.mem_singleton_iff,
-      Prod.mk.injEq] <;> norm_num
+  have hsub : ({(3, 2), (3, -2), (-3, 2)} : Set (ℝ × ℝ)) ⊆ F ⁻¹' {(0, 113)} := by grind
   have h3 : ({(3, 2), (3, -2), (-3, 2)} : Set (ℝ × ℝ)).encard = 3 := by
     rw [Set.encard_eq_three]
-    refine ⟨_, _, _, ?_, ?_, ?_, rfl⟩ <;> simp only [ne_eq, Prod.mk.injEq] <;> norm_num
+    grind
   have := (Set.encard_le_encard hsub).trans h4
   rw [h3] at this
-  exact absurd this (by decide)
-
+  tauto

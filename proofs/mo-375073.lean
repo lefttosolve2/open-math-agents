@@ -48,8 +48,7 @@ theorem key (a : ℝ) (ha : 0 < a) (α : ℝ → ℂ)
         simp
       · simp
     have hsc : signedCurvature α s = (star (T s) * T' s).im := rfl
-    have e : T' s = T s * (star (T s) * T' s) := by
-      linear_combination (-(T' s)) * hunit s hs
+    have e : T' s = T s * (star (T s) * T' s) := by grind
     rw [hsc]
     calc T' s = T s * (star (T s) * T' s) := e
       _ = T s * (Complex.I * (((star (T s) * T' s).im : ℝ) : ℂ)) := by rw [← hwI]
@@ -89,10 +88,10 @@ theorem key (a : ℝ) (ha : 0 < a) (α : ℝ → ℂ)
       (fun t ht => (hh t ht).deriv) hs h0
     simp only [neg_zero] at h1
     rw [h1]
-    linear_combination (star u * u + 1) * hunit 0 h0
+    grind
   have hTeq : ∀ s ∈ Set.Ioo (-a) a, u ^ 2 * star (T (-s)) = T s := by
     intro s hs
-    linear_combination (T s) * hconst s hs - (u ^ 2 * star (T (-s))) * hunit s hs
+    grind
   have hg : ∀ s ∈ Set.Ioo (-a) a,
       HasDerivAt (fun t => α 0 - u ^ 2 * star (α (-t) - α 0) - α t) 0 s := by
     intro s hs
@@ -121,10 +120,5 @@ theorem OMA.solution : type_of% @OMA.S_mo_375073.main := by
     ⟨by linarith [hs.2], by linarith [hs.1]⟩
   ext z
   constructor
-  · rintro ⟨_, ⟨t, ht, rfl⟩, rfl⟩
-    refine ⟨-t, hneg t ht, ?_⟩
-    have := hkey (-t) (hneg t ht)
-    rw [neg_neg] at this
-    exact this
-  · rintro ⟨s, hs, rfl⟩
-    exact ⟨α (-s), ⟨-s, hneg s hs, rfl⟩, (hkey s hs).symm⟩
+  · grind
+  · grind

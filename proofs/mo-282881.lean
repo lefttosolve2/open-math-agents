@@ -51,10 +51,7 @@ theorem part2 (n k m : ℕ) (hm0 : 0 < m) (hmn : m ≤ n) (hk : k = m ^ 2) :
   obtain ⟨A, hA⟩ : ∃ A : Matrix (Fin n) (Fin n) ℝ,
       ∀ i j, A i j = if i.val < m ∧ j.val < m then 1 else 0 :=
     ⟨Matrix.of fun i j => if i.val < m ∧ j.val < m then 1 else 0, fun i j => rfl⟩
-  have h01 : ∀ i j, A i j = 0 ∨ A i j = 1 := by
-    intro i j
-    rw [hA]
-    by_cases h : i.val < m ∧ j.val < m <;> simp [h]
+  have h01 : ∀ i j, A i j = 0 ∨ A i j = 1 := by grind
   have hrowsum : ∀ i : Fin n, ∑ j : Fin n, (if j.val < m then (1 : ℝ) else 0) = m := by
     intro i
     rw [← Finset.sum_filter, Finset.sum_const, card_lt n m hmn]
@@ -62,12 +59,7 @@ theorem part2 (n k m : ℕ) (hm0 : 0 < m) (hmn : m ≤ n) (hk : k = m ^ 2) :
   refine ⟨A, h01, ?_, ?_⟩
   · have h := sum_eq_numOnes A h01
     have : ∑ i, ∑ j, A i j = ((m : ℝ) * m) := by
-      have e : ∀ i : Fin n, ∑ j, A i j = if i.val < m then (m : ℝ) else 0 := by
-        intro i
-        by_cases hi : i.val < m
-        · simp only [hA, hi, true_and, if_true]
-          exact hrowsum i
-        · simp [hA, hi]
+      have e : ∀ i : Fin n, ∑ j, A i j = if i.val < m then (m : ℝ) else 0 := by aesop
       simp_rw [e]
       rw [← Finset.sum_filter, Finset.sum_const, card_lt n m hmn]
       simp
@@ -87,8 +79,7 @@ theorem part2 (n k m : ℕ) (hm0 : 0 < m) (hmn : m ≤ n) (hk : k = m ^ 2) :
       funext i
       simp only [mulVec, dotProduct, map_apply, hA, Pi.smul_apply, smul_eq_mul, hv]
       by_cases hi : i.val < m
-      · simp only [hi, true_and, ↓reduceIte, mul_one]
-        rw [Finset.sum_congr rfl (fun j _ => e' j), hrowC]
+      · grind
       · simp [hi]
     refine ⟨v, ?_, ?_⟩
     · intro h

@@ -15,10 +15,7 @@ abbrev Z (x : ℕ) := (Nat.zeckendorf x).toFinset
 theorem top_two {x : ℕ} (hx : 0 < x) : 2 ≤ top x :=
   Nat.le_greatestFib.mpr (by change 1 ≤ x; omega)
 
-theorem top_mem {x : ℕ} (hx : 0 < x) : top x ∈ Z x := by
-  change _ ∈ (Nat.zeckendorf x).toFinset
-  rw [Nat.zeckendorf_of_pos hx]
-  simp
+theorem top_mem {x : ℕ} (hx : 0 < x) : top x ∈ Z x := by simp_all
 
 theorem entry_le_sum (l : List ℕ) {k : ℕ} (h : k ∈ l) :
     Nat.fib k ≤ (l.map Nat.fib).sum := by
@@ -27,8 +24,7 @@ theorem entry_le_sum (l : List ℕ) {k : ℕ} (h : k ∈ l) :
   | cons z l ih =>
     rcases List.mem_cons.mp h with rfl | hm
     · simp
-    · simp only [List.map_cons, List.sum_cons]
-      exact (ih hm).trans (Nat.le_add_left _ _)
+    · grind
 
 theorem mem_le_top {k x : ℕ} (h : k ∈ Z x) : k ≤ top x := by
   apply Nat.le_greatestFib.mpr
@@ -49,8 +45,7 @@ theorem gap {x : ℕ} (hx : 0 < x) : top x - 1 ∉ Z x := by
 
 theorem pair_rep {j t : ℕ} (hj : 2 ≤ j) (ht : j + 2 ≤ t) :
     Nat.zeckendorf (Nat.fib t + Nat.fib j) = [t,j] := by
-  have h : List.IsZeckendorfRep [t,j] := by
-    simp [List.IsZeckendorfRep, ht, hj, List.isChain_cons_cons]
+  have h : List.IsZeckendorfRep [t,j] := by tauto
   simpa using Nat.zeckendorf_sum_fib h
 
 theorem common_pair {x j t : ℕ} (hj : 2 ≤ j) (ht : j + 2 ≤ t)
@@ -88,10 +83,7 @@ theorem f_len (n : ℕ) : (f n).length = n + 1 := by
   | zero => rfl
   | succ n ih => simp [f_succ, ih]
 
-theorem boundary (l : List ℕ) (x : ℕ) : (l ++ [x]).getD l.length 0 = x := by
-  induction l with
-  | nil => rfl
-  | cons _ _ ih => exact ih
+theorem boundary (l : List ℕ) (x : ℕ) : (l ++ [x]).getD l.length 0 = x := by simp
 
 theorem v_succ (n : ℕ) : v (n+1) = pick n := by
   unfold v
@@ -119,7 +111,7 @@ theorem list_bound (l : List ℕ) {k : ℕ} (h : k ∈ l) : k ≤ l.foldr max 0 
   | cons z l ih =>
     rcases List.mem_cons.mp h with rfl | hm
     · exact le_max_left _ _
-    · exact (ih hm).trans (le_max_right _ _)
+    · grind
 
 theorem has_candidate {n : ℕ} (hx : 0 < v n) : ∃ u, eligible n u := by
   let j := top (v n)
@@ -176,10 +168,8 @@ theorem measure_bound (v₀ w : ℕ → ℕ) (hv : Function.Injective v₀) (b :
       refine ⟨max K (w i), ?_⟩
       intro n hn
       by_cases hn' : v₀ n < b
-      · exact (hK n hn').trans (le_max_left _ _)
-      · have e : n = i := hv (by omega)
-        rw [e]
-        exact le_max_right _ _
+      · grind
+      · grind
     · refine ⟨K, ?_⟩
       intro n hn
       have hne : v₀ n ≠ b := fun e => he ⟨n,e⟩
@@ -197,9 +187,7 @@ theorem top_eventually (b : ℕ) : ∃ N, ∀ n ≥ N, b < top (v n) := by
 theorem large_ascent (b : ℕ) : ∃ n, b < top (v n) ∧ top (v n) < top (v (n+1)) := by
   obtain ⟨N,hN⟩ := top_eventually b
   by_contra h
-  have hs (n : ℕ) (hn : N ≤ n) : top (v (n+1)) ≤ top (v n) := by
-    by_contra! hlt
-    exact h ⟨n,hN n hn,hlt⟩
+  have hs (n : ℕ) (hn : N ≤ n) : top (v (n+1)) ≤ top (v n) := by grind
   have hdown (t : ℕ) : top (v (N+t)) ≤ top (v N) := by
     induction t with
     | zero => exact le_rfl
@@ -234,7 +222,7 @@ theorem all_hit {m : ℕ} (hm : 0 < m) : ∃ n, v n = m := by
   change j ≤ B at hB
   have hj : 2 ≤ j := top_two hm
   let t := if j ∈ Z (v n) then s-1 else s
-  have htr : s-1 ≤ t ∧ t ≤ s := by dsimp [t]; split <;> omega
+  have htr : s-1 ≤ t ∧ t ≤ s := by grind
   have ht : j+2 ≤ t := by omega
   let u := Nat.fib t + Nat.fib j
   have hc : common (v n) u = 1 := by

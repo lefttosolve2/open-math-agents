@@ -57,17 +57,8 @@ theorem lkZ_tab (f : ℕ → ℕ → Bool) (i j : ℤ) : lkZ (tab f) i j =
     if 0 ≤ i + 18 ∧ i ≤ 18 ∧ 0 ≤ j + 18 ∧ j ≤ 18 then f (i + 18).toNat (j + 18).toNat else false := by
   unfold lkZ lkN tab
   by_cases h : 0 ≤ i + 18 ∧ i ≤ 18 ∧ 0 ≤ j + 18 ∧ j ≤ 18
-  · have ha : (i + 18).toNat < 37 := by omega
-    have hb : (j + 18).toNat < 37 := by omega
-    simp [h, ha, hb]
-  · rw [if_neg h]
-    by_cases h0 : 0 ≤ i + 18 ∧ 0 ≤ j + 18
-    · rw [if_pos h0]
-      by_cases ha : (i + 18).toNat < 37
-      · have hb : ¬ (j + 18).toNat < 37 := by omega
-        simp [ha, hb]
-      · simp [ha]
-    · rw [if_neg h0]
+  · grind
+  · grind
 
 def stp (G : List (List Bool)) : List (List Bool) :=
   tab fun a b => rule (lkZ G ((a:ℤ) - 18) ((b:ℤ) - 18)) (lkZ G ((a:ℤ) - 18 + 1) ((b:ℤ) - 18))
@@ -84,15 +75,8 @@ theorem sim_ok (t : ℕ) : t ≤ 18 → ∀ i j : ℤ, cell 670 t i j = lkZ (sim
     intro _ i j
     simp only [cell, sim, lkZ_tab]
     by_cases h : 0 ≤ i + 18 ∧ i ≤ 18 ∧ 0 ≤ j + 18 ∧ j ≤ 18
-    · rw [if_pos h]
-      by_cases h2 : i = 0 ∧ j = 0
-      · obtain ⟨rfl, rfl⟩ := h2; decide
-      · have : ¬ ((i + 18).toNat = 18 ∧ (j + 18).toNat = 18) := by omega
-        simp [h2]
-        omega
-    · rw [if_neg h]
-      have : ¬ (i = 0 ∧ j = 0) := by omega
-      simp [this]
+    · grind
+    · grind
   | succ t ih =>
     intro ht i j
     have ih' := ih (by omega)
@@ -101,7 +85,7 @@ theorem sim_ok (t : ℕ) : t ≤ 18 → ∀ i j : ℤ, cell 670 t i j = lkZ (sim
     · rw [if_pos h, cell_succ]
       have e1 : (((i + 18).toNat : ℕ) : ℤ) - 18 = i := by omega
       have e2 : (((j + 18).toNat : ℕ) : ℤ) - 18 = j := by omega
-      rw [e1, e2, ih', ih', ih', ih', ih']
+      grind
     · rw [if_neg h]
       exact cone (t+1) i j (by omega)
 
@@ -278,7 +262,7 @@ theorem closed (t : ℕ) (ht : 15 ≤ t) :
     rw [← Finset.sum_range_reflect]
     apply Finset.sum_congr rfl
     intro u hu
-    have hu' : u ≤ t := by have := Finset.mem_range.mp hu; omega
+    have hu' : u ≤ t := by grind
     have e1 : ((t + 1 - 1 - u : ℕ) : ℤ) = (t:ℤ) - u := by omega
     have e2 : t - (t + 1 - 1 - u) = u := by omega
     rw [e1, e2, axis t ht u hu']
@@ -286,11 +270,11 @@ theorem closed (t : ℕ) (ht : 15 ≤ t) :
   by_cases hodd : t % 2 = 1
   · simp [hodd, sumA]
   · rw [if_neg hodd, ← sumB t (by omega)]
-    exact Finset.sum_congr rfl (fun u _ => by simp [hodd])
+    grind
 
 theorem rec (m : ℕ) (hm : 15 ≤ m) : a (m + 3) = 2 * a (m + 2) + a (m + 1) - 2 * a m := by
   rw [closed (m+3) (by omega), closed (m+2) (by omega), closed (m+1) (by omega), closed m hm]
-  split_ifs <;> first | (exfalso; omega) | ring
+  grind
 
 open PowerSeries in
 theorem coeffL (f : ℕ → ℚ) (n : ℕ) :
@@ -316,9 +300,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a283607.main := by
     have := rec m hm
     exact_mod_cast this
   refine ⟨?_, ?_⟩
-  · intro n hn
-    obtain ⟨m, rfl⟩ : ∃ m, n = m + 3 := ⟨n - 3, by omega⟩
-    exact hrec m (by omega)
+  · grind
   · ext n
     rw [coeffL]
     have hC (c : ℕ) [c.AtLeastTwo] : (OfNat.ofNat c : PowerSeries ℚ) = C (OfNat.ofNat c) :=

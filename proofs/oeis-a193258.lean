@@ -57,10 +57,7 @@ private theorem stage_invariants (t : ℕ) :
     have hm := missing_spec ({1} : Finset ℕ)
     have hcovered : 1 ∈ covered ({1} : Finset ℕ) := by
       exact ⟨by decide, 1, by simp, 1, by simp, by decide⟩
-    have hne : firstMissing ({1} : Finset ℕ) ≠ 1 := by
-      intro h
-      rw [h] at hm
-      exact hm.2 hcovered
+    have hne : firstMissing ({1} : Finset ℕ) ≠ 1 := by grind
     exact ⟨by simp, by omega⟩
   | succ t ih =>
     let s := (stage t).1
@@ -91,13 +88,8 @@ private theorem mem_stage_iff (t x : ℕ) :
     change x ∈ insert (a (t + 1 + 1)) (stage t).1 ↔ _
     rw [Finset.mem_insert, ih]
     constructor
-    · rintro (h | ⟨i, hi, h⟩)
-      · exact ⟨t + 1, le_rfl, h.symm⟩
-      · exact ⟨i, by omega, h⟩
-    · rintro ⟨i, hi, h⟩
-      rcases lt_or_eq_of_le hi with hlt | heq
-      · exact Or.inr ⟨i, by omega, h⟩
-      · exact Or.inl (by simpa only [heq] using h.symm)
+    · grind
+    · grind
 
 private theorem mem_S_of_mem_stage {t x : ℕ} (h : x ∈ (stage t).1) : x ∈ S := by
   obtain ⟨i, _, hi⟩ := (mem_stage_iff t x).mp h

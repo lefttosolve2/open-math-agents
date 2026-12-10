@@ -24,7 +24,7 @@ theorem int_jacobson : IsJacobsonRing ℤ := by
       have hu := hx x
       rw [Int.isUnit_iff] at hu
       have hpos : 0 < x * x := mul_self_pos.2 hx0
-      rcases hu with h1 | h1 <;> nlinarith
+      omega
     · rintro rfl y
       simp
   · have := hP.isMaximal h
@@ -52,7 +52,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_373158.main := by
     rw [eq_top_iff]
     intro x _
     by_cases hx : x = 0
-    · rw [hx]; exact Subalgebra.zero_mem _
+    · simp_all
     · have hu : Units.mk0 x hx ∈ Submonoid.closure (S : Set Kˣ) := by rw [hS]; trivial
       simpa using key _ hu
   have := int_jacobson
@@ -64,9 +64,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_373158.main := by
       ext m
       simp only [Ideal.mem_comap, Ideal.mem_bot, algebraMap_int_eq, eq_intCast]
       constructor
-      · intro h
-        by_contra hm
-        exact hcon ⟨m, hm, h⟩
+      · grind
       · intro h; rw [h, Int.cast_zero]
     have hmax := Ideal.isMaximal_comap_of_isIntegral_of_isMaximal (R := ℤ) (⊥ : Ideal K)
     rw [hbot] at hmax
@@ -81,10 +79,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_373158.main := by
   have h1 : ((n.natAbs : ℤ) : K) = 0 := by
     rw [Int.natCast_natAbs]
     rcases abs_choice n with h | h <;> rw [h] <;> simp [hn]
-  have h1' : (n.natAbs : K) = 0 := by rw [← Int.cast_natCast]; exact h1
+  have h1' : (n.natAbs : K) = 0 := by simp_all
   have hfg' : AddGroup.FG K := Module.Finite.iff_addGroup_fg.1 hfin
   have htors : IsAddTorsion K := fun x => by
     rw [isOfFinAddOrder_iff_nsmul_eq_zero]
     refine ⟨n.natAbs, Int.natAbs_pos.2 hn0, ?_⟩
-    rw [nsmul_eq_mul, h1', zero_mul]
+    grind
   exact AddCommGroup.finite_of_fg_isAddTorsion K htors

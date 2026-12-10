@@ -1,14 +1,7 @@
 import OMAStatements.S_mo_266359
 import Mathlib
 open OMA.S_mo_266359 Filter Topology
-private lemma splitSq (v x : ℂ) : v^2=x^2 ↔ v=x ∨ v= -x := by
- constructor
- · intro h
-   have : (v-x)*(v+x)=0 := by linear_combination h
-   rcases mul_eq_zero.mp this with h|h
-   · left; linear_combination h
-   · right; linear_combination h
- · rintro (rfl|rfl) <;> ring
+private lemma splitSq (v x : ℂ) : v^2=x^2 ↔ v=x ∨ v= -x := by grind
 private lemma branch (s : ℂ) (hs : s^2=1) : ((0,0,0) : P) ∈ closure offExceptional := by
  let t : ℕ → ℂ := fun n => 1/(n+1)
  have ht : Tendsto t atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
@@ -29,18 +22,11 @@ theorem OMA.solution : type_of% @OMA.S_mo_266359.main := by
    rcases h with ⟨h,k⟩
    constructor
    · rintro ⟨a,b,hab,_,hw,hz,hay⟩
-     have hy : y=0 := by
-       by_contra hy
-       have ha := (mul_eq_zero.mp hay).resolve_right hy
-       have hb : b ≠ 0 := hab.resolve_left (not_not_intro ha)
-       have := (mul_eq_zero.mp hz).resolve_left hb
-       have hz' : z=0 := by linear_combination this / 2
-       simp [hz'] at k
-       exact hy (sq_eq_zero_iff.mp k.symm)
+     have hy : y=0 := by grind
      subst y
      have hx : x=0 := by simpa using h.symm
      have hz' : z=0 := by simpa using k
-     subst x; subst z; simpa using hn
+     grind
    · rintro ⟨rfl,rfl,rfl,_⟩; exact ⟨0,1, by norm_num⟩
  · apply Set.Subset.antisymm
    · apply (IsClosed.closure_subset_iff _).2
@@ -50,7 +36,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_266359.main := by
        have he := sub_eq_zero.mp ((mul_eq_zero.mp hu).resolve_left hx)
        subst u
        simp only [mul_pow] at k
-       exact ⟨rfl, sub_eq_zero.mpr (mul_left_cancel₀ (pow_ne_zero 2 hx) k)⟩
+       grind
      · apply IsClosed.inter (isClosed_eq (by fun_prop) (by fun_prop)) (isClosed_eq (by unfold F; fun_prop) continuous_const)
    · rintro ⟨x,u,v⟩ ⟨hu,hv⟩
      change u=x at hu; subst u
