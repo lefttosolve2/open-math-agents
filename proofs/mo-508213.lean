@@ -16,18 +16,6 @@ theorem pa_succ (l : List ℤ) (k : ℕ) : partialAlt l (k + 1) = l.getD k 0 - p
   rw [show k + 1 - j = (k - j) + 1 by omega, pow_succ]
   ring
 
-theorem total (l : List ℤ) (n : ℕ) :
-    (∑ j ∈ Finset.Icc 1 n, (-1) ^ j * l.getD (j - 1) 0) = (-1) ^ n * partialAlt l n := by
-  unfold partialAlt
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro j hj
-  rw [Finset.mem_Icc] at hj
-  rw [← mul_assoc, ← pow_add]
-  congr 1
-  rw [show n + (n - j) = j + 2 * (n - j) by omega, pow_add, pow_mul]
-  simp
-
 theorem part1 : ∀ l : List ℤ, Valid l →
       ∀ i, i < l.length → l.getD i 0 = 1 → i = 0 ∨ i = l.length - 1 := by
   intro l ⟨ht, hp⟩ i hi h1
