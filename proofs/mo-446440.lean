@@ -1,17 +1,14 @@
 import OMAStatements.S_mo_446440
-import Mathlib
 open Real
-
 theorem OMA.solution : type_of% @OMA.S_mo_446440.main := by
   intro a b ep el k1 k3 E u hab hu heq v hv
-  have huc := hu.continuous
-  have hdc := hu.continuous_deriv (by norm_num)
-  have hvc := hv.continuous
-  have hvdc := hv.continuous_deriv (by norm_num)
+  have := hu.continuous
+  have := hu.continuous_deriv one_le_two
+  have := hv.continuous
+  have := hv.continuous_deriv le_rfl
   let K := fun x => k1 * (cos (u x))^2 + k3 * (sin (u x))^2
   let B := fun x => (k3-k1) * sin (u x) * cos (u x)
   let P := fun x => (ep-el) * E^2 * sin (u x) * cos (u x)
-  change (∫ x in a..b, K x * deriv u x * deriv v x + (B x * (deriv u x)^2 - P x) * v x) = _
   apply intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le (f := fun x => K x * deriv u x * v x) hab.le
   · apply Continuous.continuousOn
     dsimp [K]; fun_prop
@@ -33,4 +30,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_446440.main := by
     apply HasDerivAt.congr_deriv hd
     linear_combination v x * h
   · apply Continuous.intervalIntegrable
-    dsimp [K,B,P]; fun_prop
+    fun_prop
