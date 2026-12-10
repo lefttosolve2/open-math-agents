@@ -8,25 +8,17 @@ would have degree three at every vertex, in conflict with the degree-sum formula
 -- Adapted from joshuadc11 (PR #13396), following TheWaler (PR #142).
 open RamseyNumbers SimpleGraph
 
-private def G8 : SimpleGraph (Fin 8) where
-  Adj u v := Nat.dist u.1 v.1 = 1 ∨ Nat.dist u.1 v.1 = 4 ∨ Nat.dist u.1 v.1 = 7
-  symm := ⟨by decide⟩
-  loopless := ⟨by decide⟩
-
-private instance : DecidableRel G8.Adj := fun _ _ => inferInstanceAs (Decidable (_ ∨ _))
-
-private lemma hG8 : G8.CliqueFree 3 ∧ G8ᶜ.CliqueFree 4 := by unfold CliqueFree; decide +kernel
-
 private lemma degree_lt {V : Type} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
     {k} (h : G.CliqueFree 3) (hc : Gᶜ.CliqueFree k) (v : V) : G.degree v < k :=
   lt_of_not_ge fun le => hc.mono le _
     ⟨by simpa using G.isIndepSet_neighborSet_of_triangleFree h v, rfl⟩
 
 theorem OMA.solution : type_of% @RamseyNumbers.ramsey_number_three_four := by
-  classical
   rw [classicalRamsey_eq_sInf]
   refine IsLeast.csInf_eq ⟨?_, fun n hn => by_contra fun hlt =>
-    (monotone_nat_of_le_succ (f := (IsGraphRamsey · 3 4)) (fun m => IsGraphRamsey.succ m 3 4) (by omega : n ≤ 8) hn) G8 hG8⟩
+    (monotone_nat_of_le_succ (f := (IsGraphRamsey · 3 4)) (IsGraphRamsey.succ · 3 4) (by omega : n ≤ 8) hn)
+      (fromRel fun u v : Fin 8 => (u - v) % 3 = 1) (by unfold CliqueFree; decide +kernel)⟩
+  classical
   have h6 : IsGraphRamsey 6 3 3 := by
     rintro K ⟨h, hc⟩
     have := degree_lt K h hc 0

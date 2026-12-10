@@ -1,35 +1,31 @@
 import FormalConjectures.Wikipedia.NoetherProblem
 
-/-! The invariant-field map is constructed as an algebra homomorphism, so scalar compatibility follows from its structure. -/
-
-namespace OMA.Noether2
-
 open MvPolynomial NoetherProblem Equiv
 
-noncomputable abbrev ph (K : Type) {ι : Type} [Field K] (σ : Perm ι) :
-    FractionRing (MvPolynomial ι K) ≃ₐ[K] FractionRing (MvPolynomial ι K) :=
+variable (K : Type) {L ι : Type} [Field K] [Field L] [Algebra K L]
+
+abbrev F (I : Type) := FractionRing (MvPolynomial I K)
+
+noncomputable abbrev ph (σ : Perm ι) : F K ι ≃ₐ[K] F K ι :=
   IsFractionRing.algEquivOfAlgEquiv (renameEquiv K σ)
 
-variable {K L ι : Type} [Field K] [Field L] [Algebra K L]
-
 lemma pa (σ : Perm ι) (a : MvPolynomial ι K) :
-    ph K σ (algebraMap _ _ a) = algebraMap _ _ (rename σ a) := by
-  rw [IsFractionRing.algEquivOfAlgEquiv_algebraMap]
-  rfl
+    ph K σ (algebraMap _ _ a) = algebraMap _ _ (rename σ a) :=
+  IsFractionRing.algEquivOfAlgEquiv_algebraMap _ a
 
-lemma p1 (y : FractionRing (MvPolynomial ι K)) : ph K (1 : Perm ι) y = y := by
+lemma p1 : ph K (1 : Perm ι) = 1 := AlgEquiv.ext fun y => by
   obtain ⟨a, b, -, rfl⟩ := IsFractionRing.div_surjective (A := MvPolynomial ι K) y
-  simp [rename_id]
+  simp
 
 variable [Fintype ι]
 
-lemma m (e : L ≃ₐ[K] FractionRing (MvPolynomial ι K)) (E : IntermediateField K L)
+lemma m (e : L ≃ₐ[K] F K ι) (E : IntermediateField K L)
     (hE : ∀ x : L, x ∈ E ↔ ∀ σ : Perm ι, e.symm (ph K σ (e x)) = x) :
     IsRationalExtension K E (Fin (Fintype.card ι)) := by
   classical
   set P := MvPolynomial (Fin (Fintype.card ι)) K
   set A := MvPolynomial ι K
-  set FR := FractionRing A
+  set FR := F K ι
   let s := esymmAlgEquiv ι K rfl
   let f : P →ₐ[K] L := e.symm.toAlgHom.comp ((IsScalarTower.toAlgHom K A FR).comp
     ((symmetricSubalgebra ι K).val.comp s.toAlgHom))
@@ -42,15 +38,13 @@ lemma m (e : L ≃ₐ[K] FractionRing (MvPolynomial ι K)) (E : IntermediateFiel
   let : Algebra P E := g.toAlgebra
   have hg : ∀ p, (algebraMap P E p : L) = e.symm (algebraMap A FR (s p : A)) := fun _ => rfl
   have : FaithfulSMul P E := (faithfulSMul_iff_algebraMap_injective P E).2 ginj
-  have hsurj : ∀ z : E, ∃ x y, z = algebraMap P E x / algebraMap P E y := fun z => by
-    have hz : ∀ σ : Perm ι, ph K σ (e z) = e z := fun σ => e.symm_apply_eq.1 ((hE z).1 z.2 σ)
+  have : IsFractionRing P E := .of_field _ _ fun z => by
     obtain ⟨p, q, hq, hpq⟩ := IsFractionRing.div_surjective (A := A) (e z)
     have hq0 : q ≠ 0 := nonZeroDivisors.ne_zero hq
     have haq : algebraMap A FR q ≠ 0 := (map_ne_zero_iff _ (IsFractionRing.injective A FR)).2 hq0
     set Q := ∏ σ : Perm ι, rename σ q with hQd
     obtain ⟨R, hR⟩ : q ∣ Q := by
-      simpa [hQd, rename_id] using Finset.dvd_prod_of_mem (fun σ : Perm ι => rename σ q)
-        (Finset.mem_univ (1 : Perm ι))
+      simpa [hQd] using Finset.dvd_prod_of_mem (fun σ : Perm ι => rename σ q) (Finset.mem_univ 1)
     have hQsym : Q.IsSymmetric := fun τ => by
       simp only [hQd, map_prod, rename_rename]
       exact Fintype.prod_equiv (Equiv.mulLeft τ) _ _ fun σ => rfl
@@ -60,41 +54,26 @@ lemma m (e : L ≃ₐ[K] FractionRing (MvPolynomial ι K)) (E : IntermediateFiel
       rw [← hpq, hR, map_mul, map_mul, div_mul_eq_mul_div, eq_div_iff haq]
       ring
     have hPsym : (p * R).IsSymmetric := fun τ => IsFractionRing.injective A FR (by
-      rw [← pa, hkey, map_mul, hz, pa, hQsym τ])
+      rw [← pa, hkey, map_mul, e.symm_apply_eq.1 ((hE z).1 z.2 τ), pa, hQsym τ])
     refine ⟨s.symm ⟨p * R, hPsym⟩, s.symm ⟨Q, hQsym⟩, ?_⟩
     have hgy : algebraMap P E (s.symm ⟨Q, hQsym⟩) ≠ 0 :=
       (map_ne_zero_iff _ ginj).2 (by simpa [Subtype.ext_iff] using hQ0)
     rw [eq_div_iff hgy]
     exact Subtype.ext (e.injective (by simpa [hg] using hkey.symm))
-  have : IsFractionRing P E := IsFractionRing.of_field P E hsurj
   have : IsScalarTower K P E := .of_algebraMap_eq' g.comp_algebraMap.symm
-  exact ⟨⟨((IsLocalization.algEquiv (nonZeroDivisors P) (FractionRing P) E).restrictScalars K).symm⟩⟩
+  exact ⟨⟨((FractionRing.algEquiv P E).restrictScalars K).symm⟩⟩
 
-end OMA.Noether2
-
-open OMA.Noether2 Equiv IntermediateField in
+open IntermediateField in
 theorem OMA.solution : type_of% @NoetherProblem.noether_problem.variants.two := by
   intro K L ι _ _ _ _ _ hι e H hH
   classical
-  by_cases htriv : ∀ h ∈ H, h = 1
-  · obtain rfl : H = ⊥ := (Subgroup.eq_bot_iff_forall H).2 htriv
-    exact ⟨ι, ⟨⟨((equivOfEq fixedField_bot).trans topEquiv).trans e⟩⟩⟩
-  · push Not at htriv
-    obtain ⟨h, hh, hne⟩ := htriv
-    obtain ⟨σ, rfl⟩ := hH h hh
-    have hσ : σ ≠ 1 := by
-      rintro rfl
-      exact hne (AlgEquiv.ext fun x => (congrArg e.symm (p1 _)).trans (e.symm_apply_apply x))
-    have hall : ∀ τ : Perm ι, τ = 1 ∨ τ = σ := fun τ => by
-      by_contra hc
-      push Not at hc
-      have := Fintype.two_lt_card_iff.2 ⟨1, σ, τ, hσ.symm, hc.1.symm, fun h => hc.2 h.symm⟩
-      simp [Fintype.card_perm, hι] at this
-    refine ⟨_, m e _ fun x => ?_⟩
-    rw [mem_fixedField_iff]
-    refine ⟨fun hx τ => ?_, fun hx h' hh' => ?_⟩
-    · rcases hall τ with rfl | rfl
-      · rw [p1, e.symm_apply_apply]
-      · exact hx _ hh
-    · obtain ⟨τ, rfl⟩ := hH h' hh'
-      exact hx τ
+  obtain rfl | ⟨h, hh, hne⟩ := H.bot_or_exists_ne_one
+  · exact ⟨ι, ⟨⟨((equivOfEq fixedField_bot).trans topEquiv).trans e⟩⟩⟩
+  obtain ⟨σ, rfl⟩ := hH h hh
+  refine ⟨_, m _ e _ fun x => (mem_fixedField_iff _ _).trans ⟨fun hx τ => ?_, fun hx h' hh' => ?_⟩⟩
+  · by_contra hc
+    have := Fintype.two_lt_card_iff.2 ⟨1, σ, τ, by rintro rfl; simp [p1, AlgEquiv.ext_iff] at hne,
+      by rintro rfl; simp [p1] at hc, by rintro rfl; exact hc (hx _ hh)⟩
+    simp [Fintype.card_perm, hι] at this
+  obtain ⟨τ, rfl⟩ := hH h' hh'
+  exact hx τ

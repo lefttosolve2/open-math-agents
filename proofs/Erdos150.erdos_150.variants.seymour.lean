@@ -8,7 +8,6 @@ open SimpleGraph
 
 theorem OMA.solution : type_of% @Erdos150.erdos_150.variants.seymour := by
   intro m
-  classical
   let L : Fin (3 * m + 2) := ⟨3 * m, by omega⟩
   let R : Fin (3 * m + 2) := ⟨3 * m + 1, by omega⟩
   let p (i : Fin m) (k : ℕ) : Fin (3 * m + 2) :=
@@ -24,9 +23,8 @@ theorem OMA.solution : type_of% @Erdos150.erdos_150.variants.seymour := by
   have hmem (f : Fin m → Fin 3) (i : Fin m) (k : ℕ) : p i k ∈ T f ↔ k = (f i).1 + 1 :=
     ⟨fun ⟨i', hi'⟩ => by obtain ⟨rfl, rfl⟩ := hp_eq (by omega) hi'.symm; rfl,
      fun h => ⟨i, h ▸ rfl⟩⟩
-  have hLR {f} : L ∉ T f ∧ R ∉ T f := by
-    constructor <;> rintro ⟨i, h⟩ <;> have := congrArg Fin.val h <;> dsimp [p, L, R] at this <;>
-      split_ifs at this <;> omega
+  have hLR {f} : L ∉ T f ∧ R ∉ T f :=
+    ⟨fun ⟨i, h⟩ => by have := (hmem f i 0).1 ⟨i, h⟩; omega, fun ⟨i, h⟩ => by have := (hmem f i 4).1 ⟨i, h⟩; omega⟩
   have hadj (i : Fin m) (k : ℕ) (hk : k < 4) : G.Adj (p i k) (p i (k + 1)) :=
     ⟨fun h => by
       have := congrArg Fin.val h
@@ -34,26 +32,21 @@ theorem OMA.solution : type_of% @Erdos150.erdos_150.variants.seymour := by
      Or.inl ⟨i, k, hk, rfl, rfl⟩⟩
   have hcut (f : Fin m → Fin 3) : Erdos150.IsMinimalCut G (T f) := by
     refine ⟨fun hcon => ?_, fun S hS => ?_⟩
-    · let left (v : Fin (3 * m + 2)) : Prop :=
-        v.1 = 3 * m ∨ ∃ (i : Fin m) (k : ℕ), k ≤ (f i).1 ∧ v = p i k
+    · let left (v : Fin (3 * m + 2)) : Prop := v.1 = 3 * m ∨ ∃ i, ∃ k ≤ (f i).1, v = p i k
       have hleft (i : Fin m) (k : ℕ) : left (p i k) ↔ k ≤ (f i).1 := by
         refine ⟨?_, fun hk => Or.inr ⟨i, k, hk, rfl⟩⟩
         rintro (h | ⟨i', _ | k', hk', h⟩)
         · dsimp [p] at h; split_ifs at h <;> omega
         · have h := congrArg Fin.val h; dsimp [p] at h; split_ifs at h <;> omega
         · obtain ⟨rfl, rfl⟩ := hp_eq (by omega) h; exact hk'
-      have hwalk {u v : ↥(T f)ᶜ} (w : (G.induce (T f)ᶜ).Walk u v) : left u.1 → left v.1 := by
-        induction w with
-        | nil => exact id
-        | @cons a b _ h _ ih =>
-          rcases a with ⟨a, ha⟩; rcases b with ⟨b, hb⟩
-          rcases h.2 with ⟨i, k, -, rfl, rfl⟩ | ⟨i, k, -, rfl, rfl⟩ <;>
-            refine fun h => ih ?_ <;> simp only [hleft, hmem, Set.mem_compl_iff] at ha hb h ⊢ <;> omega
       obtain ⟨w⟩ := hcon ⟨L, hLR.1⟩ ⟨R, hLR.2⟩
-      rcases hwalk w (Or.inl rfl) with h | ⟨i, k, hk, h⟩
-      · dsimp [R] at h; omega
-      · have h := congrArg Fin.val h
-        dsimp [p, R] at h; split_ifs at h <;> omega
+      obtain ⟨⟨⟨⟨_, ha⟩, _, hb⟩, h⟩, -, h1, h2⟩ :=
+        w.exists_boundary_dart {v | left v.1} (Or.inl rfl) fun h => by
+          rcases h with h | ⟨i, k, hk, h⟩
+          · dsimp [R] at h; omega
+          · have := (hleft i 4).1 (Or.inr ⟨i, k, hk, h⟩); omega
+      rcases h.2 with ⟨i, k, -, rfl, rfl⟩ | ⟨i, k, -, rfl, rfl⟩ <;>
+        simp only [Set.mem_ofPred, hleft, hmem, Set.mem_compl_iff] at ha hb h1 h2 <;> omega
     · have hL : L ∉ S := fun h => hLR.1 (hS.1 h)
       have hR : R ∉ S := fun h => hLR.2 (hS.1 h)
       have hfree (i : Fin m) (k : ℕ) (hk : k ≠ (f i).1 + 1) : p i k ∉ S :=
@@ -62,10 +55,10 @@ theorem OMA.solution : type_of% @Erdos150.erdos_150.variants.seymour := by
           (h : ∀ k, a ≤ k → k ≤ b → p i k ∉ S) :
           (G.induce Sᶜ).Reachable ⟨p i a, h a le_rfl hab⟩ ⟨p i b, h b hab le_rfl⟩ := by
         induction b, hab using Nat.le_induction with
-        | base => exact .rfl
+        | base => rfl
         | succ k hak ih =>
           exact (ih (by omega) fun t ht1 ht2 => h t ht1 (by omega)).trans
-            (show (G.induce Sᶜ).Adj ⟨p i k, _⟩ ⟨p i (k + 1), _⟩ from hadj i k (by omega)).reachable
+            (Adj.reachable (hadj i k (by omega)))
       obtain ⟨_, ⟨i₀, rfl⟩, hi₀⟩ := Set.exists_of_ssubset hS
       have hLR' : (G.induce Sᶜ).Reachable ⟨L, hL⟩ ⟨R, hR⟩ :=
         hseg i₀ 0 4 (by omega) le_rfl fun k _ _ =>
@@ -83,10 +76,6 @@ theorem OMA.solution : type_of% @Erdos150.erdos_150.variants.seymour := by
           · obtain rfl : v = L := Fin.ext hv2; rfl
           · obtain rfl : v = R := Fin.ext (by dsimp [R]; omega); exact hLR'
       exact fun a b => (hfromL a).symm.trans (hfromL b)
-  have hinj : Function.Injective T := fun f g h => funext fun i =>
-    Fin.ext (Nat.succ.inj ((hmem g i _).mp (h ▸ ⟨i, rfl⟩)))
   exact le_csSup_of_le (Set.finite_range _).bddAbove ⟨G, rfl⟩ (by
-    have h := Nat.card_le_card_of_injective
-      (fun f : Fin m → Fin 3 => (⟨T f, hcut f⟩ : {S | Erdos150.IsMinimalCut G S}))
-      fun f g h => hinj (congrArg Subtype.val h)
-    rwa [Nat.card_fun, Nat.card_fin, Nat.card_fin] at h)
+    simpa using Set.ncard_le_ncard_of_injOn T (fun f _ => hcut f) (s := .univ) fun f _ g _ h =>
+      funext fun i => Fin.ext (Nat.succ.inj ((hmem g i _).mp (h ▸ ⟨i, rfl⟩))))

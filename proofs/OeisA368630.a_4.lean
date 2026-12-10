@@ -5,9 +5,11 @@ open PowerSeries Finset
 namespace G368630
 noncomputable section
 
+lemma hs (D : ℚ⟦X⟧) : HasSubst (X * D) := .of_constantCoeff_zero' (by simp)
+
 lemma cs (F D : ℚ⟦X⟧) (n : ℕ) :
     coeff n (F.subst (X * D)) = ∑ k ∈ range (n + 1), coeff k F * coeff (n - k) (D ^ k) := by
-  rw [coeff_subst' (.of_constantCoeff_zero' (by simp)), finsum_eq_sum_of_support_subset _
+  rw [coeff_subst' (hs D), finsum_eq_sum_of_support_subset _
     (s := range (n + 1)) fun k hk => by
       by_contra h; exact hk (by simp_all [mul_pow, coeff_X_pow_mul'])]
   exact sum_congr rfl fun k hk => by
@@ -46,8 +48,6 @@ lemma hsub {F D : ℚ⟦X⟧} (hF : Hz F) (hD : Hz D) : Hz (F.subst (X * D)) := 
 
 lemma he : Hz (exp ℚ) := fun n => ⟨1, by simp [coeff_exp, Nat.factorial_ne_zero]⟩
 
-
-lemma hs (D : ℚ⟦X⟧) : HasSubst (X * D) := .of_constantCoeff_zero' (by simp)
 
 lemma K (h : ℚ⟦X⟧) {a b : ℚ⟦X⟧} {e : ℕ} (ha : HasSubst a) (hb : HasSubst b)
     (H : X ^ e ∣ a - b) : X ^ e ∣ h.subst a - h.subst b := by
@@ -148,52 +148,19 @@ lemma sp : ∃ c, OeisA368630.IsGeneratingSequence c := by
 end
 end G368630
 
-open PowerSeries in
+open PowerSeries OeisA368630 G368630 Finset in
 theorem OMA.solution : type_of% @OeisA368630.a_4 := by
-  have hs : OeisA368630.IsGeneratingSequence OeisA368630.a :=
-    Classical.epsilon_spec G368630.sp
-  have h1 := congrArg (coeff 1) hs.2
-  rw [G368630.cs, G368630.cs] at h1
-  norm_num [Finset.sum_range_succ, coeff_zero_eq_constantCoeff,
-    constantCoeff_inv, hs.1] at h1
-  have hi : coeff 1 ((OeisA368630.egf OeisA368630.a)⁻¹) = -1 := by
-    have h := congrArg (coeff 1) (PowerSeries.mul_inv_cancel
-      (OeisA368630.egf OeisA368630.a) (by rw [hs.1]; norm_num))
-    rw [coeff_one_mul] at h
-    norm_num [constantCoeff_inv, hs.1, h1] at h
-    linarith
-  have h2 := congrArg (coeff 2) hs.2
-  rw [G368630.cs, G368630.cs] at h2
-  norm_num [Finset.sum_range_succ, coeff_zero_eq_constantCoeff,
-    coeff_one_pow, constantCoeff_inv, hs.1, h1, hi] at h2
-  have hf2 : coeff 2 (OeisA368630.egf OeisA368630.a) = 7 / 2 := by linarith
-  have hi2 : coeff 2 ((OeisA368630.egf OeisA368630.a)⁻¹) = -(5 / 2) := by
-    have h := congrArg (coeff 2) (PowerSeries.mul_inv_cancel
-      (OeisA368630.egf OeisA368630.a) (by rw [hs.1]; norm_num))
-    rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk] at h
-    norm_num [Finset.sum_range_succ, coeff_zero_eq_constantCoeff,
-      constantCoeff_inv, hs.1, h1, hi, hf2] at h
-    linarith
-  have hi22 : coeff 2 (((OeisA368630.egf OeisA368630.a)⁻¹) ^ 2) = -4 := by
-    rw [pow_two, coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-    norm_num [Finset.sum_range_succ, coeff_zero_eq_constantCoeff,
-      constantCoeff_inv, hs.1, hi, hi2]
-  have h3 := congrArg (coeff 3) hs.2
-  rw [G368630.cs, G368630.cs] at h3
-  norm_num [Finset.sum_range_succ, coeff_zero_eq_constantCoeff,
-    coeff_one_pow, constantCoeff_inv, hs.1, h1, hi, hf2, hi22] at h3
-  have hf3 : coeff 3 (OeisA368630.egf OeisA368630.a) = 68 / 3 := by linarith
-  have hi3 : coeff 3 ((OeisA368630.egf OeisA368630.a)⁻¹) = -(50 / 3) := by
-    have h := congrArg (coeff 3) (PowerSeries.mul_inv_cancel
-      (OeisA368630.egf OeisA368630.a) (by rw [hs.1]; norm_num))
-    rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk] at h
-    norm_num [Finset.sum_range_succ, coeff_zero_eq_constantCoeff,
-      constantCoeff_inv, hs.1, h1, hi, hf2, hi2, hf3] at h
-    linarith
-  have h4 := congrArg (coeff 4) hs.2
-  rw [G368630.cs, G368630.cs] at h4
-  norm_num [Finset.sum_range_succ, coeff_zero_eq_constantCoeff, pow_succ,
-    coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk,
-    constantCoeff_inv, hs.1, h1, hi, hf2, hi2, hf3, hi3] at h4
-  norm_num [OeisA368630.egf] at h4
-  exact_mod_cast (show (OeisA368630.a 4 : ℚ) = 4933 by linarith)
+  have h : IsGeneratingSequence a := Classical.epsilon_spec sp
+  have m := PowerSeries.mul_inv_cancel (egf a) (by simp [h.1])
+  have e1 := congrArg (coeff 1) h.2
+  have e2 := congrArg (coeff 2) h.2
+  have e3 := congrArg (coeff 3) h.2
+  have e4 := congrArg (coeff 4) h.2
+  have m1 := congrArg (coeff 1) m
+  have m2 := congrArg (coeff 2) m
+  have m3 := congrArg (coeff 3) m
+  rw [coeff_mul] at m1 m2 m3
+  have g : coeff 4 (egf a) = a 4 / 24 := by norm_num [egf]
+  norm_num [cs, sum_range_succ, pow_succ, coeff_mul, Nat.sum_antidiagonal_eq_sum_range_succ_mk,
+    h.1] at e1 e2 e3 e4 m1 m2 m3
+  exact_mod_cast (show (a 4 : ℚ) = 4933 by grind)

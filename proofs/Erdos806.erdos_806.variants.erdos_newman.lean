@@ -5,20 +5,13 @@ import FormalConjectures.ErdosProblems.«806»
 open Finset Filter Real
 open scoped Pointwise
 
-private def rep {n : ℕ} (x : ZMod n) : ℕ := if x.val = 0 then n else x.val
-
-private lemma rep_cast {n : ℕ} [NeZero n] (x : ZMod n) : (rep x : ZMod n) = x := by
-  unfold rep; split
-  · rename_i h; simpa [h] using ZMod.natCast_zmod_val x
-  · exact ZMod.natCast_zmod_val x
-
 private lemma exists_uncovered {n m l : ℕ} [NeZero n]
     (hcount : n ^ l * (l ^ 2) ^ m < (n - m) ^ m) :
     ∃ A : Finset ℕ, A ⊆ Icc 1 n ∧ A.card = m ∧
       ∀ B : Finset ℤ, A.map Nat.castEmbedding ⊆ B + B → l < B.card := by
   classical
   let U := Fin m ↪ ZMod n; let V := Fin l → ZMod n
-  let sums (b : V) : Finset (ZMod n) := univ.image fun p : Fin l × Fin l => b p.1 + b p.2
+  let sums (b : V) : Finset (ZMod n) := univ.image fun p : Fin l × Fin l => b p.1 + b p.2 - 1
   let bad (b : V) : Finset U := univ.filter fun a => ∀ i, a i ∈ sums b
   have hb (b : V) : (bad b).card ≤ (l ^ 2) ^ m := by
     let f (a : bad b) (i : Fin m) : sums b := ⟨a.1 i, (mem_filter.mp a.2).2 i⟩
@@ -27,38 +20,27 @@ private lemma exists_uncovered {n m l : ℕ} [NeZero n]
     simp only [Fintype.card_coe, Fintype.card_fun, Fintype.card_fin] at h
     exact h.trans (Nat.pow_le_pow_left (card_image_le.trans (by simp [pow_two])) _)
   have hcov : ((univ : Finset V).biUnion bad).card ≤ n ^ l * (l ^ 2) ^ m :=
-    card_biUnion_le.trans <| (sum_le_sum fun b _ => hb b).trans_eq (by simp [V, ZMod.card])
-  have hu : (n - m) ^ m ≤ (univ : Finset U).card := by
-    simp only [card_univ, U, Fintype.card_embedding_eq, Fintype.card_fin, ZMod.card,
-      Nat.descFactorial_eq_prod_range]
-    exact (by simp : (n - m) ^ m = ∏ _ ∈ range m, (n - m)) ▸
-      prod_le_prod' fun _ hi => Nat.sub_le_sub_left (mem_range.mp hi).le n
+    card_biUnion_le.trans <| (sum_le_sum fun b _ => hb b).trans_eq (by simp [V])
+  have hu : (n - m) ^ m ≤ (univ : Finset U).card :=
+    ((Nat.pow_le_pow_left (by omega) m).trans (n.pow_sub_le_descFactorial m)).trans_eq (by simp [U])
   obtain ⟨a, -, ha⟩ := exists_mem_notMem_of_card_lt_card (hcov.trans_lt (hcount.trans_le hu))
-  let A := univ.image fun i : Fin m => rep (a i)
-  have hrinj : Function.Injective (@rep n) := fun _ _ h => by
-    simpa only [rep_cast] using congrArg (fun x : ℕ => (x : ZMod n)) h
-  refine ⟨A, fun q hq => ?_, by
-    change (univ.image fun i : Fin m => rep (a i)).card = m
-    rw [card_image_of_injective _ (show Function.Injective (fun i => rep (a i)) from hrinj.comp a.injective)]
-    simp, fun B hB => ?_⟩
+  refine ⟨univ.image fun i : Fin m => (a i).val + 1, fun q hq => ?_,
+    (card_image_of_injective _ fun i j h => a.injective <| ZMod.val_injective n <| by simpa using h).trans (card_fin m),
+    fun B hB => ?_⟩
   · obtain ⟨i, -, rfl⟩ := mem_image.mp hq
-    refine mem_Icc.mpr ?_; unfold rep; split
-    · exact ⟨Nat.one_le_iff_ne_zero.mpr (NeZero.ne _), le_rfl⟩
-    · have := (a i).val_lt; omega
+    exact mem_Icc.mpr ⟨Nat.le_add_left _ _, (a i).val_lt⟩
   · by_contra! hsm
-    let W := B.image fun x : ℤ => (x : ZMod n)
-    have hW : W.card ≤ l := card_image_le.trans hsm
-    let b (i : Fin l) : ZMod n := if h : i.1 < W.card then (W.equivFin.symm ⟨i.1, h⟩).1 else 0
-    have hb' : (↑W : Set (ZMod n)) ⊆ Set.range b := fun w hw =>
-      let j := W.equivFin ⟨w, hw⟩
-      ⟨⟨j.1, j.2.trans_le hW⟩, by simp [b, j.2, j]⟩
+    let b (i : Fin l) : ZMod n := if h : i.1 < B.card then ((B.equivFin.symm ⟨i.1, h⟩ : ℤ) : ZMod n) else 0
+    have hb' (u) (hu : u ∈ B) : (u : ZMod n) ∈ Set.range b :=
+      let j := B.equivFin ⟨u, hu⟩
+      ⟨⟨j.1, j.2.trans_le hsm⟩, by simp [b, j.2, j]⟩
     refine ha (mem_biUnion.mpr ⟨b, mem_univ _, mem_filter.mpr ⟨mem_univ _, fun i => ?_⟩⟩)
-    have hj : (rep (a i) : ℤ) ∈ B + B :=
+    have hj : (((a i).val + 1 : ℕ) : ℤ) ∈ B + B :=
       hB (Finset.mem_map.mpr ⟨_, mem_image.mpr ⟨i, mem_univ _, rfl⟩, rfl⟩)
     obtain ⟨u, hu, v, hv, he⟩ := mem_add.mp hj
-    obtain ⟨j, hj⟩ := hb' (mem_image.mpr ⟨u, hu, rfl⟩)
-    obtain ⟨k, hk⟩ := hb' (mem_image.mpr ⟨v, hv, rfl⟩)
-    exact mem_image.mpr ⟨(j, k), mem_univ _, by rw [hj, hk, ← Int.cast_add, he, Int.cast_natCast, rep_cast]⟩
+    obtain ⟨j, hj⟩ := hb' u hu
+    obtain ⟨k, hk⟩ := hb' v hv
+    exact mem_image.mpr ⟨(j, k), mem_univ _, by rw [hj, hk, ← Int.cast_add, he]; simp [ZMod.cast_id]⟩
 
 theorem OMA.solution : type_of% @Erdos806.erdos_806.variants.erdos_newman := by
   refine ⟨1 / 32, by norm_num, ?_⟩
