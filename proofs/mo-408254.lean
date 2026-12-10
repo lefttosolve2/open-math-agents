@@ -18,6 +18,10 @@ import Mathlib.Algebra.Polynomial.Derivative
 import Mathlib.Algebra.Polynomial.Eval.Algebra
 import Mathlib.Tactic.FinCases
 import Mathlib.Algebra.BigOperators.Fin
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 20000 in
+section
 
 /-!
 # Full column rank of the cobordism matrix
@@ -252,8 +256,6 @@ private def smallA (k : Fin 15) : Matrix (Fin (k.val+13-5)) (Fin ((k.val+13)/2+1
 private def smallB (k : Fin 15) : Matrix (Fin ((k.val+13)/2+1)) (Fin (k.val+13-5)) F :=
   fun i j => dig smallBTable k.val i.val j.val
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 private theorem smallA_sound : ∀ (k : Fin 15) i j,
     smallA k i j = e7 (k.val+13) (i.val+6) j.val := by
   simp only [e7, Nat.choose_eq_fast_choose]
@@ -261,8 +263,6 @@ private theorem smallA_sound : ∀ (k : Fin 15) i j,
     (@Nat.decidableForallFin _ _ fun k => @Nat.decidableForallFin _ _ fun i =>
       @Nat.decidableForallFin _ _ fun _j => inferInstance) rfl
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 private theorem smallB_sound : ∀ (k : Fin 15) i j,
     (smallB k * smallA k) i j = (1 : Matrix _ _ F) i j := by
   exact @of_decide_eq_true _
@@ -849,38 +849,24 @@ private def powTable (t:E) (k:ℕ) : E :=
   let raw := (#[67384927283849124819680161856254516892858399977179695852789486070660238742436001250, 1, 397571070974709836436112954951901649667864559865360205531457967816895408580372407375, 331479430268055198006937151833185787251368882090887451907615346680765988529652687390, 265443277407410567170139519674474647327844900766899209897463275402784416588420886197, 199516087758927800145022070730924497900628760078629042009759863547063319543190684092, 133477691539407385148734061938847686460557948547208251067030989340291904975327126099, 2840441519897445379613028194180115465624392118513382062377396726716614719479482078740, 2774143517209380779045803220859694542269082185127919877884066590485708259111287195755, 3170513705157582804557206943725420231010780076083125414099851320195754035192957416585, 3104145995861759511137392977833003087424149211620640955892103965852209356140516593968, 3039038835555056728879433709240447001105696721948589326546623180663360104134573656487, 2973076208308066444014263354251979043934214230818841969485856846845331706755156206838, 2906038305891856481529453685755272013035967743134535540833694969172861450972425128221, 2378422038051335710482169727337215049318580813312232541248393711964894151446912827197, 2311881873648142795090516536194111905188220334582997765415304900577114507456951803412, 2708399926983155349760019217914052256094162799497851723351672057644947901512241112242, 2642778157626353313885764100404054252225725037286713670502896277449207431363616510593, 2576527751109378754076264248303428962338853018789043889416156341511135527121072203176, 2510675092629780776611820951294315070028627095806437328277778369345755276697795969527, 2444811836876360944324861652672839449977210452715969520884148711655708199261154798446, 1916721541485161812709500355571688132380159280837906852649590469706170466839457946686, 1850200460371683137371988835790838842148418006927123917416531486948357773180407137469, 2246730855402149760078188314128855092076488087180068485877294920099148975540587390131, 2180099710558324212964027732935269330036658194636436407051164934983656072151001281450, 2114038147794441743765566897294642411067692916482631597866371954815676113089146203001, 2047879161245861513940540102712188364693038217783496427416839049922535923504423505352, 1982204098169152366908423184340379519552110279804221707788858899412245346629343684503, 1454063940808658411280138949571493749433661793878431166062656728816711524160168311143, 1388324755625100293478893837955129280897784910663890564993414876345797335771803338726, 1784096819809898056891014584331274840347527044400262264630955593328584665563281543388, 1718605286889320816470001286160886614847283917988085115166369629563338700390203985107, 1652920127756709710640867063626702243174199483163058809795401053093832163292774122658, 1586784716112526596363614392611700349161245931121956888691751711283585233555332045809, 1520717545878790888348950994522881642563658489833052706897245921320190874756031424960, 992421804961729701169383942174218769069304041216884620275225187392776419517233776568, 926639976375594580978119063107654816514721619210635567745060632306326220458330557583, 1322376138618542386592875097850944101531826792596831620401205399659621714659187578413, 1255977359348102224740913642182814522618510637345206842482634551878032792289214304764, 1190151122758175770001365059785163769814711423997982813859615825550401084277174970147, 1124259189139066686294598700244026345033499950438600863349731451559219015598957507698, 1058050310471506269986990343886406543778750331089459259823336124523096997166783101417, 530290085525278260942055300654721797427292992789309784868274576096561486126504870625, 464380578042697786577666444761142372720866943073186246305872159461474746851954435640, 860370109448407334331893250672283462191843810058333035010805394951981864134129347670, 794772200841577288214796363919444791411454869946972750485204189113843961106068153853, 727755629501186932371113333699726509308987275911401719618844191734623740248385568372, 661753723837670178801421082309216625984625123388826553993951504033093284258744163523, 596656655845407138485146243773591446208880816798846911350545379425369379309631964906] : Array ℕ)[t.re.val+7*t.im.val]!
   let v := raw/49^k % 49
   ⟨((v%7:ℕ):F),((v/7:ℕ):F)⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem jg0 : ∀ s b : Fin 7, ∀ h : Fin 3, fastg 0 s b h = gTable 0 s b h.val := by
   exact @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun s => (@Nat.decidableForallFin _ _ fun b => (@Nat.decidableForallFin _ _ fun _h => inferInstance))) rfl
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem jg1 : ∀ s b : Fin 7, ∀ h : Fin 3, fastg 1 s b h = gTable 1 s b h.val := by
   exact @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun s => (@Nat.decidableForallFin _ _ fun b => (@Nat.decidableForallFin _ _ fun _h => inferInstance))) rfl
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem jg2 : ∀ s b : Fin 7, ∀ h : Fin 3, fastg 2 s b h = gTable 2 s b h.val := by
   exact @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun s => (@Nat.decidableForallFin _ _ fun b => (@Nat.decidableForallFin _ _ fun _h => inferInstance))) rfl
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem jg3 : ∀ s b : Fin 7, ∀ h : Fin 3, fastg 3 s b h = gTable 3 s b h.val := by
   exact @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun s => (@Nat.decidableForallFin _ _ fun b => (@Nat.decidableForallFin _ _ fun _h => inferInstance))) rfl
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem jg4 : ∀ s b : Fin 7, ∀ h : Fin 3, fastg 4 s b h = gTable 4 s b h.val := by
   exact @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun s => (@Nat.decidableForallFin _ _ fun b => (@Nat.decidableForallFin _ _ fun _h => inferInstance))) rfl
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem jg5 : ∀ s b : Fin 7, ∀ h : Fin 3, fastg 5 s b h = gTable 5 s b h.val := by
   exact @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun s => (@Nat.decidableForallFin _ _ fun b => (@Nat.decidableForallFin _ _ fun _h => inferInstance))) rfl
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem jg6 : ∀ s b : Fin 7, ∀ h : Fin 3, fastg 6 s b h = gTable 6 s b h.val := by
   exact @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun s => (@Nat.decidableForallFin _ _ fun b => (@Nat.decidableForallFin _ _ fun _h => inferInstance))) rfl
 
@@ -894,13 +880,9 @@ theorem gtCheck : ∀ r s b : Fin 7, ∀ h : Fin 3, fastg r s b h = gTable r s b
   · exact jg4
   · exact jg5
   · exact jg6
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem ja0true : ∀ i : Fin 10, ((ctxt 0 true i).2.all (fun n => decide (ue n.s n.t = em (ctxt 0 true i).1) && (true || !n.der))) = true := by
   exact @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _i => inferInstance) rfl
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem ja0false : ∀ i : Fin 10, ((ctxt 0 false i).2.all (fun n => decide (ue n.s n.t = em (ctxt 0 false i).1) && (false || !n.der))) = true := by
   exact @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _i => inferInstance) rfl
 
@@ -910,13 +892,9 @@ private theorem jar0 : ∀ (e:Bool) (i:Fin 10), ((ctxt 0 e i).2.all (fun n => de
   · exact ja0false
   · exact ja0true
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem ja1true : ∀ i : Fin 10, ((ctxt 1 true i).2.all (fun n => decide (ue n.s n.t = em (ctxt 1 true i).1) && (true || !n.der))) = true := by
   exact @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _i => inferInstance) rfl
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem ja1false : ∀ i : Fin 10, ((ctxt 1 false i).2.all (fun n => decide (ue n.s n.t = em (ctxt 1 false i).1) && (false || !n.der))) = true := by
   exact @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _i => inferInstance) rfl
 
@@ -926,13 +904,9 @@ private theorem jar1 : ∀ (e:Bool) (i:Fin 10), ((ctxt 1 e i).2.all (fun n => de
   · exact ja1false
   · exact ja1true
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem ja2true : ∀ i : Fin 10, ((ctxt 2 true i).2.all (fun n => decide (ue n.s n.t = em (ctxt 2 true i).1) && (true || !n.der))) = true := by
   exact @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _i => inferInstance) rfl
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem ja2false : ∀ i : Fin 10, ((ctxt 2 false i).2.all (fun n => decide (ue n.s n.t = em (ctxt 2 false i).1) && (false || !n.der))) = true := by
   exact @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _i => inferInstance) rfl
 
@@ -942,13 +916,9 @@ private theorem jar2 : ∀ (e:Bool) (i:Fin 10), ((ctxt 2 e i).2.all (fun n => de
   · exact ja2false
   · exact ja2true
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem ja3true : ∀ i : Fin 10, ((ctxt 3 true i).2.all (fun n => decide (ue n.s n.t = em (ctxt 3 true i).1) && (true || !n.der))) = true := by
   exact @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _i => inferInstance) rfl
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem ja3false : ∀ i : Fin 10, ((ctxt 3 false i).2.all (fun n => decide (ue n.s n.t = em (ctxt 3 false i).1) && (false || !n.der))) = true := by
   exact @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _i => inferInstance) rfl
 
@@ -958,13 +928,9 @@ private theorem jar3 : ∀ (e:Bool) (i:Fin 10), ((ctxt 3 e i).2.all (fun n => de
   · exact ja3false
   · exact ja3true
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem ja4true : ∀ i : Fin 10, ((ctxt 4 true i).2.all (fun n => decide (ue n.s n.t = em (ctxt 4 true i).1) && (true || !n.der))) = true := by
   exact @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _i => inferInstance) rfl
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem ja4false : ∀ i : Fin 10, ((ctxt 4 false i).2.all (fun n => decide (ue n.s n.t = em (ctxt 4 false i).1) && (false || !n.der))) = true := by
   exact @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _i => inferInstance) rfl
 
@@ -974,13 +940,9 @@ private theorem jar4 : ∀ (e:Bool) (i:Fin 10), ((ctxt 4 e i).2.all (fun n => de
   · exact ja4false
   · exact ja4true
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem ja5true : ∀ i : Fin 10, ((ctxt 5 true i).2.all (fun n => decide (ue n.s n.t = em (ctxt 5 true i).1) && (true || !n.der))) = true := by
   exact @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _i => inferInstance) rfl
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem ja5false : ∀ i : Fin 10, ((ctxt 5 false i).2.all (fun n => decide (ue n.s n.t = em (ctxt 5 false i).1) && (false || !n.der))) = true := by
   exact @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _i => inferInstance) rfl
 
@@ -990,13 +952,9 @@ private theorem jar5 : ∀ (e:Bool) (i:Fin 10), ((ctxt 5 e i).2.all (fun n => de
   · exact ja5false
   · exact ja5true
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem ja6true : ∀ i : Fin 10, ((ctxt 6 true i).2.all (fun n => decide (ue n.s n.t = em (ctxt 6 true i).1) && (true || !n.der))) = true := by
   exact @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _i => inferInstance) rfl
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem ja6false : ∀ i : Fin 10, ((ctxt 6 false i).2.all (fun n => decide (ue n.s n.t = em (ctxt 6 false i).1) && (false || !n.der))) = true := by
   exact @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _i => inferInstance) rfl
 
@@ -1016,568 +974,286 @@ theorem admissChecks : ∀ (r:Fin 7) (e:Bool) (i:Fin 10), ((ctxt r e i).2.all (f
   · exact jar4
   · exact jar5
   · exact jar6
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_00_0 : ∀ b:Fin 7, lsum (ctxt 0 false 0).2 (fun n => nt0 n 0 b) = 0 ∧ lsum (ctxt 0 false 0).2 (fun n => nt1 n 0 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_00_1 : ∀ b:Fin 7, lsum (ctxt 0 false 1).2 (fun n => nt0 n 0 b) = 0 ∧ lsum (ctxt 0 false 1).2 (fun n => nt1 n 0 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_00_2 : ∀ b:Fin 7, lsum (ctxt 0 false 2).2 (fun n => nt0 n 0 b) = 0 ∧ lsum (ctxt 0 false 2).2 (fun n => nt1 n 0 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_00_3 : ∀ b:Fin 7, lsum (ctxt 0 false 3).2 (fun n => nt0 n 0 b) = 0 ∧ lsum (ctxt 0 false 3).2 (fun n => nt1 n 0 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_00_4 : ∀ b:Fin 7, lsum (ctxt 0 false 4).2 (fun n => nt0 n 0 b) = 0 ∧ lsum (ctxt 0 false 4).2 (fun n => nt1 n 0 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_00_5 : ∀ b:Fin 7, lsum (ctxt 0 false 5).2 (fun n => nt0 n 0 b) = 0 ∧ lsum (ctxt 0 false 5).2 (fun n => nt1 n 0 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_00_6 : ∀ b:Fin 7, lsum (ctxt 0 false 6).2 (fun n => nt0 n 0 b) = 0 ∧ lsum (ctxt 0 false 6).2 (fun n => nt1 n 0 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_00_7 : ∀ b:Fin 7, lsum (ctxt 0 false 7).2 (fun n => nt0 n 0 b) = 0 ∧ lsum (ctxt 0 false 7).2 (fun n => nt1 n 0 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_00_8 : ∀ b:Fin 7, lsum (ctxt 0 false 8).2 (fun n => nt0 n 0 b) = 0 ∧ lsum (ctxt 0 false 8).2 (fun n => nt1 n 0 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_00_9 : ∀ b:Fin 7, lsum (ctxt 0 false 9).2 (fun n => nt0 n 0 b) = 0 ∧ lsum (ctxt 0 false 9).2 (fun n => nt1 n 0 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_01_0 : ∀ b:Fin 7, lsum (ctxt 0 true 0).2 (fun n => nt0 n 0 b) = 0 ∧ lsum (ctxt 0 true 0).2 (fun n => nt1 n 0 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_01_1 : ∀ b:Fin 7, lsum (ctxt 0 true 1).2 (fun n => nt0 n 0 b) = 0 ∧ lsum (ctxt 0 true 1).2 (fun n => nt1 n 0 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_01_2 : ∀ b:Fin 7, lsum (ctxt 0 true 2).2 (fun n => nt0 n 0 b) = 0 ∧ lsum (ctxt 0 true 2).2 (fun n => nt1 n 0 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_01_3 : ∀ b:Fin 7, lsum (ctxt 0 true 3).2 (fun n => nt0 n 0 b) = 0 ∧ lsum (ctxt 0 true 3).2 (fun n => nt1 n 0 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_01_4 : ∀ b:Fin 7, lsum (ctxt 0 true 4).2 (fun n => nt0 n 0 b) = 0 ∧ lsum (ctxt 0 true 4).2 (fun n => nt1 n 0 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_01_5 : ∀ b:Fin 7, lsum (ctxt 0 true 5).2 (fun n => nt0 n 0 b) = 0 ∧ lsum (ctxt 0 true 5).2 (fun n => nt1 n 0 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_01_6 : ∀ b:Fin 7, lsum (ctxt 0 true 6).2 (fun n => nt0 n 0 b) = 0 ∧ lsum (ctxt 0 true 6).2 (fun n => nt1 n 0 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_01_7 : ∀ b:Fin 7, lsum (ctxt 0 true 7).2 (fun n => nt0 n 0 b) = 0 ∧ lsum (ctxt 0 true 7).2 (fun n => nt1 n 0 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_01_8 : ∀ b:Fin 7, lsum (ctxt 0 true 8).2 (fun n => nt0 n 0 b) = 0 ∧ lsum (ctxt 0 true 8).2 (fun n => nt1 n 0 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_01_9 : ∀ b:Fin 7, lsum (ctxt 0 true 9).2 (fun n => nt0 n 0 b) = 0 ∧ lsum (ctxt 0 true 9).2 (fun n => nt1 n 0 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_10_0 : ∀ b:Fin 7, lsum (ctxt 1 false 0).2 (fun n => nt0 n 1 b) = 0 ∧ lsum (ctxt 1 false 0).2 (fun n => nt1 n 1 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_10_1 : ∀ b:Fin 7, lsum (ctxt 1 false 1).2 (fun n => nt0 n 1 b) = 0 ∧ lsum (ctxt 1 false 1).2 (fun n => nt1 n 1 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_10_2 : ∀ b:Fin 7, lsum (ctxt 1 false 2).2 (fun n => nt0 n 1 b) = 0 ∧ lsum (ctxt 1 false 2).2 (fun n => nt1 n 1 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_10_3 : ∀ b:Fin 7, lsum (ctxt 1 false 3).2 (fun n => nt0 n 1 b) = 0 ∧ lsum (ctxt 1 false 3).2 (fun n => nt1 n 1 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_10_4 : ∀ b:Fin 7, lsum (ctxt 1 false 4).2 (fun n => nt0 n 1 b) = 0 ∧ lsum (ctxt 1 false 4).2 (fun n => nt1 n 1 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_10_5 : ∀ b:Fin 7, lsum (ctxt 1 false 5).2 (fun n => nt0 n 1 b) = 0 ∧ lsum (ctxt 1 false 5).2 (fun n => nt1 n 1 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_10_6 : ∀ b:Fin 7, lsum (ctxt 1 false 6).2 (fun n => nt0 n 1 b) = 0 ∧ lsum (ctxt 1 false 6).2 (fun n => nt1 n 1 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_10_7 : ∀ b:Fin 7, lsum (ctxt 1 false 7).2 (fun n => nt0 n 1 b) = 0 ∧ lsum (ctxt 1 false 7).2 (fun n => nt1 n 1 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_10_8 : ∀ b:Fin 7, lsum (ctxt 1 false 8).2 (fun n => nt0 n 1 b) = 0 ∧ lsum (ctxt 1 false 8).2 (fun n => nt1 n 1 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_10_9 : ∀ b:Fin 7, lsum (ctxt 1 false 9).2 (fun n => nt0 n 1 b) = 0 ∧ lsum (ctxt 1 false 9).2 (fun n => nt1 n 1 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_11_0 : ∀ b:Fin 7, lsum (ctxt 1 true 0).2 (fun n => nt0 n 1 b) = 0 ∧ lsum (ctxt 1 true 0).2 (fun n => nt1 n 1 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_11_1 : ∀ b:Fin 7, lsum (ctxt 1 true 1).2 (fun n => nt0 n 1 b) = 0 ∧ lsum (ctxt 1 true 1).2 (fun n => nt1 n 1 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_11_2 : ∀ b:Fin 7, lsum (ctxt 1 true 2).2 (fun n => nt0 n 1 b) = 0 ∧ lsum (ctxt 1 true 2).2 (fun n => nt1 n 1 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_11_3 : ∀ b:Fin 7, lsum (ctxt 1 true 3).2 (fun n => nt0 n 1 b) = 0 ∧ lsum (ctxt 1 true 3).2 (fun n => nt1 n 1 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_11_4 : ∀ b:Fin 7, lsum (ctxt 1 true 4).2 (fun n => nt0 n 1 b) = 0 ∧ lsum (ctxt 1 true 4).2 (fun n => nt1 n 1 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_11_5 : ∀ b:Fin 7, lsum (ctxt 1 true 5).2 (fun n => nt0 n 1 b) = 0 ∧ lsum (ctxt 1 true 5).2 (fun n => nt1 n 1 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_11_6 : ∀ b:Fin 7, lsum (ctxt 1 true 6).2 (fun n => nt0 n 1 b) = 0 ∧ lsum (ctxt 1 true 6).2 (fun n => nt1 n 1 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_11_7 : ∀ b:Fin 7, lsum (ctxt 1 true 7).2 (fun n => nt0 n 1 b) = 0 ∧ lsum (ctxt 1 true 7).2 (fun n => nt1 n 1 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_11_8 : ∀ b:Fin 7, lsum (ctxt 1 true 8).2 (fun n => nt0 n 1 b) = 0 ∧ lsum (ctxt 1 true 8).2 (fun n => nt1 n 1 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_11_9 : ∀ b:Fin 7, lsum (ctxt 1 true 9).2 (fun n => nt0 n 1 b) = 0 ∧ lsum (ctxt 1 true 9).2 (fun n => nt1 n 1 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_20_0 : ∀ b:Fin 7, lsum (ctxt 2 false 0).2 (fun n => nt0 n 2 b) = 0 ∧ lsum (ctxt 2 false 0).2 (fun n => nt1 n 2 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_20_1 : ∀ b:Fin 7, lsum (ctxt 2 false 1).2 (fun n => nt0 n 2 b) = 0 ∧ lsum (ctxt 2 false 1).2 (fun n => nt1 n 2 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_20_2 : ∀ b:Fin 7, lsum (ctxt 2 false 2).2 (fun n => nt0 n 2 b) = 0 ∧ lsum (ctxt 2 false 2).2 (fun n => nt1 n 2 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_20_3 : ∀ b:Fin 7, lsum (ctxt 2 false 3).2 (fun n => nt0 n 2 b) = 0 ∧ lsum (ctxt 2 false 3).2 (fun n => nt1 n 2 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_20_4 : ∀ b:Fin 7, lsum (ctxt 2 false 4).2 (fun n => nt0 n 2 b) = 0 ∧ lsum (ctxt 2 false 4).2 (fun n => nt1 n 2 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_20_5 : ∀ b:Fin 7, lsum (ctxt 2 false 5).2 (fun n => nt0 n 2 b) = 0 ∧ lsum (ctxt 2 false 5).2 (fun n => nt1 n 2 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_20_6 : ∀ b:Fin 7, lsum (ctxt 2 false 6).2 (fun n => nt0 n 2 b) = 0 ∧ lsum (ctxt 2 false 6).2 (fun n => nt1 n 2 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_20_7 : ∀ b:Fin 7, lsum (ctxt 2 false 7).2 (fun n => nt0 n 2 b) = 0 ∧ lsum (ctxt 2 false 7).2 (fun n => nt1 n 2 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_20_8 : ∀ b:Fin 7, lsum (ctxt 2 false 8).2 (fun n => nt0 n 2 b) = 0 ∧ lsum (ctxt 2 false 8).2 (fun n => nt1 n 2 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_20_9 : ∀ b:Fin 7, lsum (ctxt 2 false 9).2 (fun n => nt0 n 2 b) = 0 ∧ lsum (ctxt 2 false 9).2 (fun n => nt1 n 2 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_21_0 : ∀ b:Fin 7, lsum (ctxt 2 true 0).2 (fun n => nt0 n 2 b) = 0 ∧ lsum (ctxt 2 true 0).2 (fun n => nt1 n 2 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_21_1 : ∀ b:Fin 7, lsum (ctxt 2 true 1).2 (fun n => nt0 n 2 b) = 0 ∧ lsum (ctxt 2 true 1).2 (fun n => nt1 n 2 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_21_2 : ∀ b:Fin 7, lsum (ctxt 2 true 2).2 (fun n => nt0 n 2 b) = 0 ∧ lsum (ctxt 2 true 2).2 (fun n => nt1 n 2 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_21_3 : ∀ b:Fin 7, lsum (ctxt 2 true 3).2 (fun n => nt0 n 2 b) = 0 ∧ lsum (ctxt 2 true 3).2 (fun n => nt1 n 2 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_21_4 : ∀ b:Fin 7, lsum (ctxt 2 true 4).2 (fun n => nt0 n 2 b) = 0 ∧ lsum (ctxt 2 true 4).2 (fun n => nt1 n 2 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_21_5 : ∀ b:Fin 7, lsum (ctxt 2 true 5).2 (fun n => nt0 n 2 b) = 0 ∧ lsum (ctxt 2 true 5).2 (fun n => nt1 n 2 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_21_6 : ∀ b:Fin 7, lsum (ctxt 2 true 6).2 (fun n => nt0 n 2 b) = 0 ∧ lsum (ctxt 2 true 6).2 (fun n => nt1 n 2 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_21_7 : ∀ b:Fin 7, lsum (ctxt 2 true 7).2 (fun n => nt0 n 2 b) = 0 ∧ lsum (ctxt 2 true 7).2 (fun n => nt1 n 2 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_21_8 : ∀ b:Fin 7, lsum (ctxt 2 true 8).2 (fun n => nt0 n 2 b) = 0 ∧ lsum (ctxt 2 true 8).2 (fun n => nt1 n 2 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_21_9 : ∀ b:Fin 7, lsum (ctxt 2 true 9).2 (fun n => nt0 n 2 b) = 0 ∧ lsum (ctxt 2 true 9).2 (fun n => nt1 n 2 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_30_0 : ∀ b:Fin 7, lsum (ctxt 3 false 0).2 (fun n => nt0 n 3 b) = 0 ∧ lsum (ctxt 3 false 0).2 (fun n => nt1 n 3 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_30_1 : ∀ b:Fin 7, lsum (ctxt 3 false 1).2 (fun n => nt0 n 3 b) = 0 ∧ lsum (ctxt 3 false 1).2 (fun n => nt1 n 3 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_30_2 : ∀ b:Fin 7, lsum (ctxt 3 false 2).2 (fun n => nt0 n 3 b) = 0 ∧ lsum (ctxt 3 false 2).2 (fun n => nt1 n 3 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_30_3 : ∀ b:Fin 7, lsum (ctxt 3 false 3).2 (fun n => nt0 n 3 b) = 0 ∧ lsum (ctxt 3 false 3).2 (fun n => nt1 n 3 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_30_4 : ∀ b:Fin 7, lsum (ctxt 3 false 4).2 (fun n => nt0 n 3 b) = 0 ∧ lsum (ctxt 3 false 4).2 (fun n => nt1 n 3 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_30_5 : ∀ b:Fin 7, lsum (ctxt 3 false 5).2 (fun n => nt0 n 3 b) = 0 ∧ lsum (ctxt 3 false 5).2 (fun n => nt1 n 3 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_30_6 : ∀ b:Fin 7, lsum (ctxt 3 false 6).2 (fun n => nt0 n 3 b) = 0 ∧ lsum (ctxt 3 false 6).2 (fun n => nt1 n 3 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_30_7 : ∀ b:Fin 7, lsum (ctxt 3 false 7).2 (fun n => nt0 n 3 b) = 0 ∧ lsum (ctxt 3 false 7).2 (fun n => nt1 n 3 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_30_8 : ∀ b:Fin 7, lsum (ctxt 3 false 8).2 (fun n => nt0 n 3 b) = 0 ∧ lsum (ctxt 3 false 8).2 (fun n => nt1 n 3 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_30_9 : ∀ b:Fin 7, lsum (ctxt 3 false 9).2 (fun n => nt0 n 3 b) = 0 ∧ lsum (ctxt 3 false 9).2 (fun n => nt1 n 3 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_31_0 : ∀ b:Fin 7, lsum (ctxt 3 true 0).2 (fun n => nt0 n 3 b) = 0 ∧ lsum (ctxt 3 true 0).2 (fun n => nt1 n 3 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_31_1 : ∀ b:Fin 7, lsum (ctxt 3 true 1).2 (fun n => nt0 n 3 b) = 0 ∧ lsum (ctxt 3 true 1).2 (fun n => nt1 n 3 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_31_2 : ∀ b:Fin 7, lsum (ctxt 3 true 2).2 (fun n => nt0 n 3 b) = 0 ∧ lsum (ctxt 3 true 2).2 (fun n => nt1 n 3 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_31_3 : ∀ b:Fin 7, lsum (ctxt 3 true 3).2 (fun n => nt0 n 3 b) = 0 ∧ lsum (ctxt 3 true 3).2 (fun n => nt1 n 3 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_31_4 : ∀ b:Fin 7, lsum (ctxt 3 true 4).2 (fun n => nt0 n 3 b) = 0 ∧ lsum (ctxt 3 true 4).2 (fun n => nt1 n 3 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_31_5 : ∀ b:Fin 7, lsum (ctxt 3 true 5).2 (fun n => nt0 n 3 b) = 0 ∧ lsum (ctxt 3 true 5).2 (fun n => nt1 n 3 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_31_6 : ∀ b:Fin 7, lsum (ctxt 3 true 6).2 (fun n => nt0 n 3 b) = 0 ∧ lsum (ctxt 3 true 6).2 (fun n => nt1 n 3 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_31_7 : ∀ b:Fin 7, lsum (ctxt 3 true 7).2 (fun n => nt0 n 3 b) = 0 ∧ lsum (ctxt 3 true 7).2 (fun n => nt1 n 3 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_31_8 : ∀ b:Fin 7, lsum (ctxt 3 true 8).2 (fun n => nt0 n 3 b) = 0 ∧ lsum (ctxt 3 true 8).2 (fun n => nt1 n 3 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_31_9 : ∀ b:Fin 7, lsum (ctxt 3 true 9).2 (fun n => nt0 n 3 b) = 0 ∧ lsum (ctxt 3 true 9).2 (fun n => nt1 n 3 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_40_0 : ∀ b:Fin 7, lsum (ctxt 4 false 0).2 (fun n => nt0 n 4 b) = 0 ∧ lsum (ctxt 4 false 0).2 (fun n => nt1 n 4 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_40_1 : ∀ b:Fin 7, lsum (ctxt 4 false 1).2 (fun n => nt0 n 4 b) = 0 ∧ lsum (ctxt 4 false 1).2 (fun n => nt1 n 4 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_40_2 : ∀ b:Fin 7, lsum (ctxt 4 false 2).2 (fun n => nt0 n 4 b) = 0 ∧ lsum (ctxt 4 false 2).2 (fun n => nt1 n 4 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_40_3 : ∀ b:Fin 7, lsum (ctxt 4 false 3).2 (fun n => nt0 n 4 b) = 0 ∧ lsum (ctxt 4 false 3).2 (fun n => nt1 n 4 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_40_4 : ∀ b:Fin 7, lsum (ctxt 4 false 4).2 (fun n => nt0 n 4 b) = 0 ∧ lsum (ctxt 4 false 4).2 (fun n => nt1 n 4 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_40_5 : ∀ b:Fin 7, lsum (ctxt 4 false 5).2 (fun n => nt0 n 4 b) = 0 ∧ lsum (ctxt 4 false 5).2 (fun n => nt1 n 4 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_40_6 : ∀ b:Fin 7, lsum (ctxt 4 false 6).2 (fun n => nt0 n 4 b) = 0 ∧ lsum (ctxt 4 false 6).2 (fun n => nt1 n 4 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_40_7 : ∀ b:Fin 7, lsum (ctxt 4 false 7).2 (fun n => nt0 n 4 b) = 0 ∧ lsum (ctxt 4 false 7).2 (fun n => nt1 n 4 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_40_8 : ∀ b:Fin 7, lsum (ctxt 4 false 8).2 (fun n => nt0 n 4 b) = 0 ∧ lsum (ctxt 4 false 8).2 (fun n => nt1 n 4 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_40_9 : ∀ b:Fin 7, lsum (ctxt 4 false 9).2 (fun n => nt0 n 4 b) = 0 ∧ lsum (ctxt 4 false 9).2 (fun n => nt1 n 4 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_41_0 : ∀ b:Fin 7, lsum (ctxt 4 true 0).2 (fun n => nt0 n 4 b) = 0 ∧ lsum (ctxt 4 true 0).2 (fun n => nt1 n 4 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_41_1 : ∀ b:Fin 7, lsum (ctxt 4 true 1).2 (fun n => nt0 n 4 b) = 0 ∧ lsum (ctxt 4 true 1).2 (fun n => nt1 n 4 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_41_2 : ∀ b:Fin 7, lsum (ctxt 4 true 2).2 (fun n => nt0 n 4 b) = 0 ∧ lsum (ctxt 4 true 2).2 (fun n => nt1 n 4 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_41_3 : ∀ b:Fin 7, lsum (ctxt 4 true 3).2 (fun n => nt0 n 4 b) = 0 ∧ lsum (ctxt 4 true 3).2 (fun n => nt1 n 4 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_41_4 : ∀ b:Fin 7, lsum (ctxt 4 true 4).2 (fun n => nt0 n 4 b) = 0 ∧ lsum (ctxt 4 true 4).2 (fun n => nt1 n 4 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_41_5 : ∀ b:Fin 7, lsum (ctxt 4 true 5).2 (fun n => nt0 n 4 b) = 0 ∧ lsum (ctxt 4 true 5).2 (fun n => nt1 n 4 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_41_6 : ∀ b:Fin 7, lsum (ctxt 4 true 6).2 (fun n => nt0 n 4 b) = 0 ∧ lsum (ctxt 4 true 6).2 (fun n => nt1 n 4 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_41_7 : ∀ b:Fin 7, lsum (ctxt 4 true 7).2 (fun n => nt0 n 4 b) = 0 ∧ lsum (ctxt 4 true 7).2 (fun n => nt1 n 4 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_41_8 : ∀ b:Fin 7, lsum (ctxt 4 true 8).2 (fun n => nt0 n 4 b) = 0 ∧ lsum (ctxt 4 true 8).2 (fun n => nt1 n 4 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_41_9 : ∀ b:Fin 7, lsum (ctxt 4 true 9).2 (fun n => nt0 n 4 b) = 0 ∧ lsum (ctxt 4 true 9).2 (fun n => nt1 n 4 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_50_0 : ∀ b:Fin 7, lsum (ctxt 5 false 0).2 (fun n => nt0 n 5 b) = 0 ∧ lsum (ctxt 5 false 0).2 (fun n => nt1 n 5 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_50_1 : ∀ b:Fin 7, lsum (ctxt 5 false 1).2 (fun n => nt0 n 5 b) = 0 ∧ lsum (ctxt 5 false 1).2 (fun n => nt1 n 5 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_50_2 : ∀ b:Fin 7, lsum (ctxt 5 false 2).2 (fun n => nt0 n 5 b) = 0 ∧ lsum (ctxt 5 false 2).2 (fun n => nt1 n 5 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_50_3 : ∀ b:Fin 7, lsum (ctxt 5 false 3).2 (fun n => nt0 n 5 b) = 0 ∧ lsum (ctxt 5 false 3).2 (fun n => nt1 n 5 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_50_4 : ∀ b:Fin 7, lsum (ctxt 5 false 4).2 (fun n => nt0 n 5 b) = 0 ∧ lsum (ctxt 5 false 4).2 (fun n => nt1 n 5 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_50_5 : ∀ b:Fin 7, lsum (ctxt 5 false 5).2 (fun n => nt0 n 5 b) = 0 ∧ lsum (ctxt 5 false 5).2 (fun n => nt1 n 5 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_50_6 : ∀ b:Fin 7, lsum (ctxt 5 false 6).2 (fun n => nt0 n 5 b) = 0 ∧ lsum (ctxt 5 false 6).2 (fun n => nt1 n 5 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_50_7 : ∀ b:Fin 7, lsum (ctxt 5 false 7).2 (fun n => nt0 n 5 b) = 0 ∧ lsum (ctxt 5 false 7).2 (fun n => nt1 n 5 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_50_8 : ∀ b:Fin 7, lsum (ctxt 5 false 8).2 (fun n => nt0 n 5 b) = 0 ∧ lsum (ctxt 5 false 8).2 (fun n => nt1 n 5 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_50_9 : ∀ b:Fin 7, lsum (ctxt 5 false 9).2 (fun n => nt0 n 5 b) = 0 ∧ lsum (ctxt 5 false 9).2 (fun n => nt1 n 5 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_51_0 : ∀ b:Fin 7, lsum (ctxt 5 true 0).2 (fun n => nt0 n 5 b) = 0 ∧ lsum (ctxt 5 true 0).2 (fun n => nt1 n 5 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_51_1 : ∀ b:Fin 7, lsum (ctxt 5 true 1).2 (fun n => nt0 n 5 b) = 0 ∧ lsum (ctxt 5 true 1).2 (fun n => nt1 n 5 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_51_2 : ∀ b:Fin 7, lsum (ctxt 5 true 2).2 (fun n => nt0 n 5 b) = 0 ∧ lsum (ctxt 5 true 2).2 (fun n => nt1 n 5 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_51_3 : ∀ b:Fin 7, lsum (ctxt 5 true 3).2 (fun n => nt0 n 5 b) = 0 ∧ lsum (ctxt 5 true 3).2 (fun n => nt1 n 5 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_51_4 : ∀ b:Fin 7, lsum (ctxt 5 true 4).2 (fun n => nt0 n 5 b) = 0 ∧ lsum (ctxt 5 true 4).2 (fun n => nt1 n 5 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_51_5 : ∀ b:Fin 7, lsum (ctxt 5 true 5).2 (fun n => nt0 n 5 b) = 0 ∧ lsum (ctxt 5 true 5).2 (fun n => nt1 n 5 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_51_6 : ∀ b:Fin 7, lsum (ctxt 5 true 6).2 (fun n => nt0 n 5 b) = 0 ∧ lsum (ctxt 5 true 6).2 (fun n => nt1 n 5 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_51_7 : ∀ b:Fin 7, lsum (ctxt 5 true 7).2 (fun n => nt0 n 5 b) = 0 ∧ lsum (ctxt 5 true 7).2 (fun n => nt1 n 5 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_51_8 : ∀ b:Fin 7, lsum (ctxt 5 true 8).2 (fun n => nt0 n 5 b) = 0 ∧ lsum (ctxt 5 true 8).2 (fun n => nt1 n 5 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_51_9 : ∀ b:Fin 7, lsum (ctxt 5 true 9).2 (fun n => nt0 n 5 b) = 0 ∧ lsum (ctxt 5 true 9).2 (fun n => nt1 n 5 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_60_0 : ∀ b:Fin 7, lsum (ctxt 6 false 0).2 (fun n => nt0 n 6 b) = 0 ∧ lsum (ctxt 6 false 0).2 (fun n => nt1 n 6 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_60_1 : ∀ b:Fin 7, lsum (ctxt 6 false 1).2 (fun n => nt0 n 6 b) = 0 ∧ lsum (ctxt 6 false 1).2 (fun n => nt1 n 6 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_60_2 : ∀ b:Fin 7, lsum (ctxt 6 false 2).2 (fun n => nt0 n 6 b) = 0 ∧ lsum (ctxt 6 false 2).2 (fun n => nt1 n 6 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_60_3 : ∀ b:Fin 7, lsum (ctxt 6 false 3).2 (fun n => nt0 n 6 b) = 0 ∧ lsum (ctxt 6 false 3).2 (fun n => nt1 n 6 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_60_4 : ∀ b:Fin 7, lsum (ctxt 6 false 4).2 (fun n => nt0 n 6 b) = 0 ∧ lsum (ctxt 6 false 4).2 (fun n => nt1 n 6 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_60_5 : ∀ b:Fin 7, lsum (ctxt 6 false 5).2 (fun n => nt0 n 6 b) = 0 ∧ lsum (ctxt 6 false 5).2 (fun n => nt1 n 6 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_60_6 : ∀ b:Fin 7, lsum (ctxt 6 false 6).2 (fun n => nt0 n 6 b) = 0 ∧ lsum (ctxt 6 false 6).2 (fun n => nt1 n 6 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_60_7 : ∀ b:Fin 7, lsum (ctxt 6 false 7).2 (fun n => nt0 n 6 b) = 0 ∧ lsum (ctxt 6 false 7).2 (fun n => nt1 n 6 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_60_8 : ∀ b:Fin 7, lsum (ctxt 6 false 8).2 (fun n => nt0 n 6 b) = 0 ∧ lsum (ctxt 6 false 8).2 (fun n => nt1 n 6 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_60_9 : ∀ b:Fin 7, lsum (ctxt 6 false 9).2 (fun n => nt0 n 6 b) = 0 ∧ lsum (ctxt 6 false 9).2 (fun n => nt1 n 6 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_61_0 : ∀ b:Fin 7, lsum (ctxt 6 true 0).2 (fun n => nt0 n 6 b) = 0 ∧ lsum (ctxt 6 true 0).2 (fun n => nt1 n 6 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_61_1 : ∀ b:Fin 7, lsum (ctxt 6 true 1).2 (fun n => nt0 n 6 b) = 0 ∧ lsum (ctxt 6 true 1).2 (fun n => nt1 n 6 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_61_2 : ∀ b:Fin 7, lsum (ctxt 6 true 2).2 (fun n => nt0 n 6 b) = 0 ∧ lsum (ctxt 6 true 2).2 (fun n => nt1 n 6 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_61_3 : ∀ b:Fin 7, lsum (ctxt 6 true 3).2 (fun n => nt0 n 6 b) = 0 ∧ lsum (ctxt 6 true 3).2 (fun n => nt1 n 6 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_61_4 : ∀ b:Fin 7, lsum (ctxt 6 true 4).2 (fun n => nt0 n 6 b) = 0 ∧ lsum (ctxt 6 true 4).2 (fun n => nt1 n 6 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_61_5 : ∀ b:Fin 7, lsum (ctxt 6 true 5).2 (fun n => nt0 n 6 b) = 0 ∧ lsum (ctxt 6 true 5).2 (fun n => nt1 n 6 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_61_6 : ∀ b:Fin 7, lsum (ctxt 6 true 6).2 (fun n => nt0 n 6 b) = 0 ∧ lsum (ctxt 6 true 6).2 (fun n => nt1 n 6 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_61_7 : ∀ b:Fin 7, lsum (ctxt 6 true 7).2 (fun n => nt0 n 6 b) = 0 ∧ lsum (ctxt 6 true 7).2 (fun n => nt1 n 6 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_61_8 : ∀ b:Fin 7, lsum (ctxt 6 true 8).2 (fun n => nt0 n 6 b) = 0 ∧ lsum (ctxt 6 true 8).2 (fun n => nt1 n 6 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem lcl_61_9 : ∀ b:Fin 7, lsum (ctxt 6 true 9).2 (fun n => nt0 n 6 b) = 0 ∧ lsum (ctxt 6 true 9).2 (fun n => nt1 n 6 b) = 0 :=
   @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 theorem localChecks (r : Fin 7) (e : Bool) (i : Fin 10) (b : Fin 7) :
     lsum (ctxt r e i).2 (fun n => nt0 n r b) = 0 ∧ lsum (ctxt r e i).2 (fun n => nt1 n r b) = 0 := by
   revert b i e r
@@ -1638,38 +1314,24 @@ theorem localChecks (r : Fin 7) (e : Bool) (i : Fin 10) (b : Fin 7) :
     · exact lcl_6_false
     · exact lcl_6_true
   exact (Fin.cases lcl_0 (Fin.cases lcl_1 (Fin.cases lcl_2 (Fin.cases lcl_3 (Fin.cases lcl_4 (Fin.cases lcl_5 (Fin.cases lcl_6 (fun i => Fin.elim0 i))))))))
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem powZeroCheck0 : ∀ b:Fin 7, powTable (⟨((0:Fin 7).val:F),(b.val:F)⟩:E) 0 = 1 := by
   exact @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem powZeroCheck1 : ∀ b:Fin 7, powTable (⟨((1:Fin 7).val:F),(b.val:F)⟩:E) 0 = 1 := by
   exact @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem powZeroCheck2 : ∀ b:Fin 7, powTable (⟨((2:Fin 7).val:F),(b.val:F)⟩:E) 0 = 1 := by
   exact @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem powZeroCheck3 : ∀ b:Fin 7, powTable (⟨((3:Fin 7).val:F),(b.val:F)⟩:E) 0 = 1 := by
   exact @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem powZeroCheck4 : ∀ b:Fin 7, powTable (⟨((4:Fin 7).val:F),(b.val:F)⟩:E) 0 = 1 := by
   exact @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem powZeroCheck5 : ∀ b:Fin 7, powTable (⟨((5:Fin 7).val:F),(b.val:F)⟩:E) 0 = 1 := by
   exact @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem powZeroCheck6 : ∀ b:Fin 7, powTable (⟨((6:Fin 7).val:F),(b.val:F)⟩:E) 0 = 1 := by
   exact @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
 
@@ -1684,38 +1346,24 @@ private theorem powZeroCheck : ∀ a:Fin 7, ∀ b:Fin 7, powTable (⟨(a.val:F),
   · exact powZeroCheck5
   · exact powZeroCheck6
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem powStepCheck0 : ∀ b:Fin 7, ∀ k:Fin 48, powTable (⟨((0:Fin 7).val:F),(b.val:F)⟩:E) (k.val+1) = powTable (⟨((0:Fin 7).val:F),(b.val:F)⟩:E) k.val*(1-(⟨((0:Fin 7).val:F),(b.val:F)⟩:E)) := by
   exact @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun b => (@Nat.decidableForallFin _ _ fun _k => inferInstance)) rfl
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem powStepCheck1 : ∀ b:Fin 7, ∀ k:Fin 48, powTable (⟨((1:Fin 7).val:F),(b.val:F)⟩:E) (k.val+1) = powTable (⟨((1:Fin 7).val:F),(b.val:F)⟩:E) k.val*(1-(⟨((1:Fin 7).val:F),(b.val:F)⟩:E)) := by
   exact @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun b => (@Nat.decidableForallFin _ _ fun _k => inferInstance)) rfl
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem powStepCheck2 : ∀ b:Fin 7, ∀ k:Fin 48, powTable (⟨((2:Fin 7).val:F),(b.val:F)⟩:E) (k.val+1) = powTable (⟨((2:Fin 7).val:F),(b.val:F)⟩:E) k.val*(1-(⟨((2:Fin 7).val:F),(b.val:F)⟩:E)) := by
   exact @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun b => (@Nat.decidableForallFin _ _ fun _k => inferInstance)) rfl
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem powStepCheck3 : ∀ b:Fin 7, ∀ k:Fin 48, powTable (⟨((3:Fin 7).val:F),(b.val:F)⟩:E) (k.val+1) = powTable (⟨((3:Fin 7).val:F),(b.val:F)⟩:E) k.val*(1-(⟨((3:Fin 7).val:F),(b.val:F)⟩:E)) := by
   exact @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun b => (@Nat.decidableForallFin _ _ fun _k => inferInstance)) rfl
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem powStepCheck4 : ∀ b:Fin 7, ∀ k:Fin 48, powTable (⟨((4:Fin 7).val:F),(b.val:F)⟩:E) (k.val+1) = powTable (⟨((4:Fin 7).val:F),(b.val:F)⟩:E) k.val*(1-(⟨((4:Fin 7).val:F),(b.val:F)⟩:E)) := by
   exact @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun b => (@Nat.decidableForallFin _ _ fun _k => inferInstance)) rfl
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem powStepCheck5 : ∀ b:Fin 7, ∀ k:Fin 48, powTable (⟨((5:Fin 7).val:F),(b.val:F)⟩:E) (k.val+1) = powTable (⟨((5:Fin 7).val:F),(b.val:F)⟩:E) k.val*(1-(⟨((5:Fin 7).val:F),(b.val:F)⟩:E)) := by
   exact @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun b => (@Nat.decidableForallFin _ _ fun _k => inferInstance)) rfl
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem powStepCheck6 : ∀ b:Fin 7, ∀ k:Fin 48, powTable (⟨((6:Fin 7).val:F),(b.val:F)⟩:E) (k.val+1) = powTable (⟨((6:Fin 7).val:F),(b.val:F)⟩:E) k.val*(1-(⟨((6:Fin 7).val:F),(b.val:F)⟩:E)) := by
   exact @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun b => (@Nat.decidableForallFin _ _ fun _k => inferInstance)) rfl
 
@@ -1730,38 +1378,24 @@ private theorem powStepCheck : ∀ a:Fin 7, ∀ b:Fin 7, ∀ k:Fin 48, powTable 
   · exact powStepCheck5
   · exact powStepCheck6
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem powLastCheck0 : ∀ b:Fin 7, powTable (⟨((0:Fin 7).val:F),(b.val:F)⟩:E) 48*(1-(⟨((0:Fin 7).val:F),(b.val:F)⟩:E)) = 1-(⟨((0:Fin 7).val:F),(b.val:F)⟩:E) := by
   exact @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem powLastCheck1 : ∀ b:Fin 7, powTable (⟨((1:Fin 7).val:F),(b.val:F)⟩:E) 48*(1-(⟨((1:Fin 7).val:F),(b.val:F)⟩:E)) = 1-(⟨((1:Fin 7).val:F),(b.val:F)⟩:E) := by
   exact @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem powLastCheck2 : ∀ b:Fin 7, powTable (⟨((2:Fin 7).val:F),(b.val:F)⟩:E) 48*(1-(⟨((2:Fin 7).val:F),(b.val:F)⟩:E)) = 1-(⟨((2:Fin 7).val:F),(b.val:F)⟩:E) := by
   exact @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem powLastCheck3 : ∀ b:Fin 7, powTable (⟨((3:Fin 7).val:F),(b.val:F)⟩:E) 48*(1-(⟨((3:Fin 7).val:F),(b.val:F)⟩:E)) = 1-(⟨((3:Fin 7).val:F),(b.val:F)⟩:E) := by
   exact @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem powLastCheck4 : ∀ b:Fin 7, powTable (⟨((4:Fin 7).val:F),(b.val:F)⟩:E) 48*(1-(⟨((4:Fin 7).val:F),(b.val:F)⟩:E)) = 1-(⟨((4:Fin 7).val:F),(b.val:F)⟩:E) := by
   exact @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem powLastCheck5 : ∀ b:Fin 7, powTable (⟨((5:Fin 7).val:F),(b.val:F)⟩:E) 48*(1-(⟨((5:Fin 7).val:F),(b.val:F)⟩:E)) = 1-(⟨((5:Fin 7).val:F),(b.val:F)⟩:E) := by
   exact @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem powLastCheck6 : ∀ b:Fin 7, powTable (⟨((6:Fin 7).val:F),(b.val:F)⟩:E) 48*(1-(⟨((6:Fin 7).val:F),(b.val:F)⟩:E)) = 1-(⟨((6:Fin 7).val:F),(b.val:F)⟩:E) := by
   exact @of_decide_eq_true _ (@Nat.decidableForallFin _ _ fun _b => inferInstance) rfl
 
@@ -1856,8 +1490,6 @@ private theorem row_0_50 : rowProp 0 50 := @of_decide_eq_true _ (rowDec 0 50) rf
 private theorem row_0_51 : rowProp 0 51 := @of_decide_eq_true _ (rowDec 0 51) rfl
 private theorem row_0_52 : rowProp 0 52 := @of_decide_eq_true _ (rowDec 0 52) rfl
 private theorem row_0_53 : rowProp 0 53 := @of_decide_eq_true _ (rowDec 0 53) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem rcases_0 : ∀ q:Fin 54, rowProp 0 q :=
   (Fin.cases row_0_0 (Fin.cases row_0_1 (Fin.cases row_0_2 (Fin.cases row_0_3 (Fin.cases row_0_4 (Fin.cases row_0_5 (Fin.cases row_0_6 (Fin.cases row_0_7 (Fin.cases row_0_8 (Fin.cases row_0_9 (Fin.cases row_0_10 (Fin.cases row_0_11 (Fin.cases row_0_12 (Fin.cases row_0_13 (Fin.cases row_0_14 (Fin.cases row_0_15 (Fin.cases row_0_16 (Fin.cases row_0_17 (Fin.cases row_0_18 (Fin.cases row_0_19 (Fin.cases row_0_20 (Fin.cases row_0_21 (Fin.cases row_0_22 (Fin.cases row_0_23 (Fin.cases row_0_24 (Fin.cases row_0_25 (Fin.cases row_0_26 (Fin.cases row_0_27 (Fin.cases row_0_28 (Fin.cases row_0_29 (Fin.cases row_0_30 (Fin.cases row_0_31 (Fin.cases row_0_32 (Fin.cases row_0_33 (Fin.cases row_0_34 (Fin.cases row_0_35 (Fin.cases row_0_36 (Fin.cases row_0_37 (Fin.cases row_0_38 (Fin.cases row_0_39 (Fin.cases row_0_40 (Fin.cases row_0_41 (Fin.cases row_0_42 (Fin.cases row_0_43 (Fin.cases row_0_44 (Fin.cases row_0_45 (Fin.cases row_0_46 (Fin.cases row_0_47 (Fin.cases row_0_48 (Fin.cases row_0_49 (Fin.cases row_0_50 (Fin.cases row_0_51 (Fin.cases row_0_52 (Fin.cases row_0_53 (fun i => Fin.elim0 i)))))))))))))))))))))))))))))))))))))))))))))))))))))))
 private theorem row_1_0 : rowProp 1 0 := @of_decide_eq_true _ (rowDec 1 0) rfl
@@ -1914,8 +1546,6 @@ private theorem row_1_50 : rowProp 1 50 := @of_decide_eq_true _ (rowDec 1 50) rf
 private theorem row_1_51 : rowProp 1 51 := @of_decide_eq_true _ (rowDec 1 51) rfl
 private theorem row_1_52 : rowProp 1 52 := @of_decide_eq_true _ (rowDec 1 52) rfl
 private theorem row_1_53 : rowProp 1 53 := @of_decide_eq_true _ (rowDec 1 53) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem rcases_1 : ∀ q:Fin 54, rowProp 1 q :=
   (Fin.cases row_1_0 (Fin.cases row_1_1 (Fin.cases row_1_2 (Fin.cases row_1_3 (Fin.cases row_1_4 (Fin.cases row_1_5 (Fin.cases row_1_6 (Fin.cases row_1_7 (Fin.cases row_1_8 (Fin.cases row_1_9 (Fin.cases row_1_10 (Fin.cases row_1_11 (Fin.cases row_1_12 (Fin.cases row_1_13 (Fin.cases row_1_14 (Fin.cases row_1_15 (Fin.cases row_1_16 (Fin.cases row_1_17 (Fin.cases row_1_18 (Fin.cases row_1_19 (Fin.cases row_1_20 (Fin.cases row_1_21 (Fin.cases row_1_22 (Fin.cases row_1_23 (Fin.cases row_1_24 (Fin.cases row_1_25 (Fin.cases row_1_26 (Fin.cases row_1_27 (Fin.cases row_1_28 (Fin.cases row_1_29 (Fin.cases row_1_30 (Fin.cases row_1_31 (Fin.cases row_1_32 (Fin.cases row_1_33 (Fin.cases row_1_34 (Fin.cases row_1_35 (Fin.cases row_1_36 (Fin.cases row_1_37 (Fin.cases row_1_38 (Fin.cases row_1_39 (Fin.cases row_1_40 (Fin.cases row_1_41 (Fin.cases row_1_42 (Fin.cases row_1_43 (Fin.cases row_1_44 (Fin.cases row_1_45 (Fin.cases row_1_46 (Fin.cases row_1_47 (Fin.cases row_1_48 (Fin.cases row_1_49 (Fin.cases row_1_50 (Fin.cases row_1_51 (Fin.cases row_1_52 (Fin.cases row_1_53 (fun i => Fin.elim0 i)))))))))))))))))))))))))))))))))))))))))))))))))))))))
 private theorem row_2_0 : rowProp 2 0 := @of_decide_eq_true _ (rowDec 2 0) rfl
@@ -1972,8 +1602,6 @@ private theorem row_2_50 : rowProp 2 50 := @of_decide_eq_true _ (rowDec 2 50) rf
 private theorem row_2_51 : rowProp 2 51 := @of_decide_eq_true _ (rowDec 2 51) rfl
 private theorem row_2_52 : rowProp 2 52 := @of_decide_eq_true _ (rowDec 2 52) rfl
 private theorem row_2_53 : rowProp 2 53 := @of_decide_eq_true _ (rowDec 2 53) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem rcases_2 : ∀ q:Fin 54, rowProp 2 q :=
   (Fin.cases row_2_0 (Fin.cases row_2_1 (Fin.cases row_2_2 (Fin.cases row_2_3 (Fin.cases row_2_4 (Fin.cases row_2_5 (Fin.cases row_2_6 (Fin.cases row_2_7 (Fin.cases row_2_8 (Fin.cases row_2_9 (Fin.cases row_2_10 (Fin.cases row_2_11 (Fin.cases row_2_12 (Fin.cases row_2_13 (Fin.cases row_2_14 (Fin.cases row_2_15 (Fin.cases row_2_16 (Fin.cases row_2_17 (Fin.cases row_2_18 (Fin.cases row_2_19 (Fin.cases row_2_20 (Fin.cases row_2_21 (Fin.cases row_2_22 (Fin.cases row_2_23 (Fin.cases row_2_24 (Fin.cases row_2_25 (Fin.cases row_2_26 (Fin.cases row_2_27 (Fin.cases row_2_28 (Fin.cases row_2_29 (Fin.cases row_2_30 (Fin.cases row_2_31 (Fin.cases row_2_32 (Fin.cases row_2_33 (Fin.cases row_2_34 (Fin.cases row_2_35 (Fin.cases row_2_36 (Fin.cases row_2_37 (Fin.cases row_2_38 (Fin.cases row_2_39 (Fin.cases row_2_40 (Fin.cases row_2_41 (Fin.cases row_2_42 (Fin.cases row_2_43 (Fin.cases row_2_44 (Fin.cases row_2_45 (Fin.cases row_2_46 (Fin.cases row_2_47 (Fin.cases row_2_48 (Fin.cases row_2_49 (Fin.cases row_2_50 (Fin.cases row_2_51 (Fin.cases row_2_52 (Fin.cases row_2_53 (fun i => Fin.elim0 i)))))))))))))))))))))))))))))))))))))))))))))))))))))))
 private theorem row_3_0 : rowProp 3 0 := @of_decide_eq_true _ (rowDec 3 0) rfl
@@ -2030,8 +1658,6 @@ private theorem row_3_50 : rowProp 3 50 := @of_decide_eq_true _ (rowDec 3 50) rf
 private theorem row_3_51 : rowProp 3 51 := @of_decide_eq_true _ (rowDec 3 51) rfl
 private theorem row_3_52 : rowProp 3 52 := @of_decide_eq_true _ (rowDec 3 52) rfl
 private theorem row_3_53 : rowProp 3 53 := @of_decide_eq_true _ (rowDec 3 53) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem rcases_3 : ∀ q:Fin 54, rowProp 3 q :=
   (Fin.cases row_3_0 (Fin.cases row_3_1 (Fin.cases row_3_2 (Fin.cases row_3_3 (Fin.cases row_3_4 (Fin.cases row_3_5 (Fin.cases row_3_6 (Fin.cases row_3_7 (Fin.cases row_3_8 (Fin.cases row_3_9 (Fin.cases row_3_10 (Fin.cases row_3_11 (Fin.cases row_3_12 (Fin.cases row_3_13 (Fin.cases row_3_14 (Fin.cases row_3_15 (Fin.cases row_3_16 (Fin.cases row_3_17 (Fin.cases row_3_18 (Fin.cases row_3_19 (Fin.cases row_3_20 (Fin.cases row_3_21 (Fin.cases row_3_22 (Fin.cases row_3_23 (Fin.cases row_3_24 (Fin.cases row_3_25 (Fin.cases row_3_26 (Fin.cases row_3_27 (Fin.cases row_3_28 (Fin.cases row_3_29 (Fin.cases row_3_30 (Fin.cases row_3_31 (Fin.cases row_3_32 (Fin.cases row_3_33 (Fin.cases row_3_34 (Fin.cases row_3_35 (Fin.cases row_3_36 (Fin.cases row_3_37 (Fin.cases row_3_38 (Fin.cases row_3_39 (Fin.cases row_3_40 (Fin.cases row_3_41 (Fin.cases row_3_42 (Fin.cases row_3_43 (Fin.cases row_3_44 (Fin.cases row_3_45 (Fin.cases row_3_46 (Fin.cases row_3_47 (Fin.cases row_3_48 (Fin.cases row_3_49 (Fin.cases row_3_50 (Fin.cases row_3_51 (Fin.cases row_3_52 (Fin.cases row_3_53 (fun i => Fin.elim0 i)))))))))))))))))))))))))))))))))))))))))))))))))))))))
 private theorem row_4_0 : rowProp 4 0 := @of_decide_eq_true _ (rowDec 4 0) rfl
@@ -2088,8 +1714,6 @@ private theorem row_4_50 : rowProp 4 50 := @of_decide_eq_true _ (rowDec 4 50) rf
 private theorem row_4_51 : rowProp 4 51 := @of_decide_eq_true _ (rowDec 4 51) rfl
 private theorem row_4_52 : rowProp 4 52 := @of_decide_eq_true _ (rowDec 4 52) rfl
 private theorem row_4_53 : rowProp 4 53 := @of_decide_eq_true _ (rowDec 4 53) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem rcases_4 : ∀ q:Fin 54, rowProp 4 q :=
   (Fin.cases row_4_0 (Fin.cases row_4_1 (Fin.cases row_4_2 (Fin.cases row_4_3 (Fin.cases row_4_4 (Fin.cases row_4_5 (Fin.cases row_4_6 (Fin.cases row_4_7 (Fin.cases row_4_8 (Fin.cases row_4_9 (Fin.cases row_4_10 (Fin.cases row_4_11 (Fin.cases row_4_12 (Fin.cases row_4_13 (Fin.cases row_4_14 (Fin.cases row_4_15 (Fin.cases row_4_16 (Fin.cases row_4_17 (Fin.cases row_4_18 (Fin.cases row_4_19 (Fin.cases row_4_20 (Fin.cases row_4_21 (Fin.cases row_4_22 (Fin.cases row_4_23 (Fin.cases row_4_24 (Fin.cases row_4_25 (Fin.cases row_4_26 (Fin.cases row_4_27 (Fin.cases row_4_28 (Fin.cases row_4_29 (Fin.cases row_4_30 (Fin.cases row_4_31 (Fin.cases row_4_32 (Fin.cases row_4_33 (Fin.cases row_4_34 (Fin.cases row_4_35 (Fin.cases row_4_36 (Fin.cases row_4_37 (Fin.cases row_4_38 (Fin.cases row_4_39 (Fin.cases row_4_40 (Fin.cases row_4_41 (Fin.cases row_4_42 (Fin.cases row_4_43 (Fin.cases row_4_44 (Fin.cases row_4_45 (Fin.cases row_4_46 (Fin.cases row_4_47 (Fin.cases row_4_48 (Fin.cases row_4_49 (Fin.cases row_4_50 (Fin.cases row_4_51 (Fin.cases row_4_52 (Fin.cases row_4_53 (fun i => Fin.elim0 i)))))))))))))))))))))))))))))))))))))))))))))))))))))))
 private theorem row_5_0 : rowProp 5 0 := @of_decide_eq_true _ (rowDec 5 0) rfl
@@ -2146,8 +1770,6 @@ private theorem row_5_50 : rowProp 5 50 := @of_decide_eq_true _ (rowDec 5 50) rf
 private theorem row_5_51 : rowProp 5 51 := @of_decide_eq_true _ (rowDec 5 51) rfl
 private theorem row_5_52 : rowProp 5 52 := @of_decide_eq_true _ (rowDec 5 52) rfl
 private theorem row_5_53 : rowProp 5 53 := @of_decide_eq_true _ (rowDec 5 53) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem rcases_5 : ∀ q:Fin 54, rowProp 5 q :=
   (Fin.cases row_5_0 (Fin.cases row_5_1 (Fin.cases row_5_2 (Fin.cases row_5_3 (Fin.cases row_5_4 (Fin.cases row_5_5 (Fin.cases row_5_6 (Fin.cases row_5_7 (Fin.cases row_5_8 (Fin.cases row_5_9 (Fin.cases row_5_10 (Fin.cases row_5_11 (Fin.cases row_5_12 (Fin.cases row_5_13 (Fin.cases row_5_14 (Fin.cases row_5_15 (Fin.cases row_5_16 (Fin.cases row_5_17 (Fin.cases row_5_18 (Fin.cases row_5_19 (Fin.cases row_5_20 (Fin.cases row_5_21 (Fin.cases row_5_22 (Fin.cases row_5_23 (Fin.cases row_5_24 (Fin.cases row_5_25 (Fin.cases row_5_26 (Fin.cases row_5_27 (Fin.cases row_5_28 (Fin.cases row_5_29 (Fin.cases row_5_30 (Fin.cases row_5_31 (Fin.cases row_5_32 (Fin.cases row_5_33 (Fin.cases row_5_34 (Fin.cases row_5_35 (Fin.cases row_5_36 (Fin.cases row_5_37 (Fin.cases row_5_38 (Fin.cases row_5_39 (Fin.cases row_5_40 (Fin.cases row_5_41 (Fin.cases row_5_42 (Fin.cases row_5_43 (Fin.cases row_5_44 (Fin.cases row_5_45 (Fin.cases row_5_46 (Fin.cases row_5_47 (Fin.cases row_5_48 (Fin.cases row_5_49 (Fin.cases row_5_50 (Fin.cases row_5_51 (Fin.cases row_5_52 (Fin.cases row_5_53 (fun i => Fin.elim0 i)))))))))))))))))))))))))))))))))))))))))))))))))))))))
 private theorem row_6_0 : rowProp 6 0 := @of_decide_eq_true _ (rowDec 6 0) rfl
@@ -2204,8 +1826,6 @@ private theorem row_6_50 : rowProp 6 50 := @of_decide_eq_true _ (rowDec 6 50) rf
 private theorem row_6_51 : rowProp 6 51 := @of_decide_eq_true _ (rowDec 6 51) rfl
 private theorem row_6_52 : rowProp 6 52 := @of_decide_eq_true _ (rowDec 6 52) rfl
 private theorem row_6_53 : rowProp 6 53 := @of_decide_eq_true _ (rowDec 6 53) rfl
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem rcases_6 : ∀ q:Fin 54, rowProp 6 q :=
   (Fin.cases row_6_0 (Fin.cases row_6_1 (Fin.cases row_6_2 (Fin.cases row_6_3 (Fin.cases row_6_4 (Fin.cases row_6_5 (Fin.cases row_6_6 (Fin.cases row_6_7 (Fin.cases row_6_8 (Fin.cases row_6_9 (Fin.cases row_6_10 (Fin.cases row_6_11 (Fin.cases row_6_12 (Fin.cases row_6_13 (Fin.cases row_6_14 (Fin.cases row_6_15 (Fin.cases row_6_16 (Fin.cases row_6_17 (Fin.cases row_6_18 (Fin.cases row_6_19 (Fin.cases row_6_20 (Fin.cases row_6_21 (Fin.cases row_6_22 (Fin.cases row_6_23 (Fin.cases row_6_24 (Fin.cases row_6_25 (Fin.cases row_6_26 (Fin.cases row_6_27 (Fin.cases row_6_28 (Fin.cases row_6_29 (Fin.cases row_6_30 (Fin.cases row_6_31 (Fin.cases row_6_32 (Fin.cases row_6_33 (Fin.cases row_6_34 (Fin.cases row_6_35 (Fin.cases row_6_36 (Fin.cases row_6_37 (Fin.cases row_6_38 (Fin.cases row_6_39 (Fin.cases row_6_40 (Fin.cases row_6_41 (Fin.cases row_6_42 (Fin.cases row_6_43 (Fin.cases row_6_44 (Fin.cases row_6_45 (Fin.cases row_6_46 (Fin.cases row_6_47 (Fin.cases row_6_48 (Fin.cases row_6_49 (Fin.cases row_6_50 (Fin.cases row_6_51 (Fin.cases row_6_52 (Fin.cases row_6_53 (fun i => Fin.elim0 i)))))))))))))))))))))))))))))))))))))))))))))))))))))))
 private theorem allFastRows : ∀ r:Fin 7, ∀ q:Fin 54, rowProp r q :=
@@ -2277,8 +1897,6 @@ private theorem invL0_50 : invPair 876937709139494137685597360984 18455848342343
 private theorem invL0_51 : invPair 1039288577253350472692476343531 18455848342343109367364256019723844729573885006 := invPair_ok rfl
 private theorem invL0_52 : invPair 822820753101542026016637700135 18455848342343109116343623202284164789564931862 := invPair_ok rfl
 private theorem invL0_53 : invPair 985171621215398361023516682682 18455848342343109197755720332264599982626387862 := invPair_ok rfl
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 0 in
 private theorem invFixed0 : ∀ q : Fin 54, invPair (certA 0 q) (certB 0 q) :=
   Fin.cases invL0_0 (Fin.cases invL0_1 (Fin.cases invL0_2 (Fin.cases invL0_3 (Fin.cases invL0_4 (Fin.cases invL0_5 (Fin.cases invL0_6 (Fin.cases invL0_7 (Fin.cases invL0_8 (Fin.cases invL0_9 (Fin.cases invL0_10 (Fin.cases invL0_11 (Fin.cases invL0_12 (Fin.cases invL0_13 (Fin.cases invL0_14 (Fin.cases invL0_15 (Fin.cases invL0_16 (Fin.cases invL0_17 (Fin.cases invL0_18 (Fin.cases invL0_19 (Fin.cases invL0_20 (Fin.cases invL0_21 (Fin.cases invL0_22 (Fin.cases invL0_23 (Fin.cases invL0_24 (Fin.cases invL0_25 (Fin.cases invL0_26 (Fin.cases invL0_27 (Fin.cases invL0_28 (Fin.cases invL0_29 (Fin.cases invL0_30 (Fin.cases invL0_31 (Fin.cases invL0_32 (Fin.cases invL0_33 (Fin.cases invL0_34 (Fin.cases invL0_35 (Fin.cases invL0_36 (Fin.cases invL0_37 (Fin.cases invL0_38 (Fin.cases invL0_39 (Fin.cases invL0_40 (Fin.cases invL0_41 (Fin.cases invL0_42 (Fin.cases invL0_43 (Fin.cases invL0_44 (Fin.cases invL0_45 (Fin.cases invL0_46 (Fin.cases invL0_47 (Fin.cases invL0_48 (Fin.cases invL0_49 (Fin.cases invL0_50 (Fin.cases invL0_51 (Fin.cases invL0_52 (Fin.cases invL0_53 ((fun i => Fin.elim0 i)))))))))))))))))))))))))))))))))))))))))))))))))))))))
 private theorem invL1_0 : invPair 228590656991472386683700394543715365 167643919251808577499962833965542434420037078770 := invPair_ok rfl
@@ -2335,8 +1953,6 @@ private theorem invL1_50 : invPair 1935060522329476914723861870878 9384030973491
 private theorem invL1_51 : invPair 1935037983008735327708688947874 199676380265433570337846245132101923066807340999 := invPair_ok rfl
 private theorem invL1_52 : invPair 1935015443660624993353435108527 46682757782996536233760608226532508372882274367 := invPair_ok rfl
 private theorem invL1_53 : invPair 1934992904312514658998181269180 20229135071032252939580493837344598470470340571 := invPair_ok rfl
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 0 in
 private theorem invFixed1 : ∀ q : Fin 54, invPair (certA 1 q) (certB 1 q) :=
   Fin.cases invL1_0 (Fin.cases invL1_1 (Fin.cases invL1_2 (Fin.cases invL1_3 (Fin.cases invL1_4 (Fin.cases invL1_5 (Fin.cases invL1_6 (Fin.cases invL1_7 (Fin.cases invL1_8 (Fin.cases invL1_9 (Fin.cases invL1_10 (Fin.cases invL1_11 (Fin.cases invL1_12 (Fin.cases invL1_13 (Fin.cases invL1_14 (Fin.cases invL1_15 (Fin.cases invL1_16 (Fin.cases invL1_17 (Fin.cases invL1_18 (Fin.cases invL1_19 (Fin.cases invL1_20 (Fin.cases invL1_21 (Fin.cases invL1_22 (Fin.cases invL1_23 (Fin.cases invL1_24 (Fin.cases invL1_25 (Fin.cases invL1_26 (Fin.cases invL1_27 (Fin.cases invL1_28 (Fin.cases invL1_29 (Fin.cases invL1_30 (Fin.cases invL1_31 (Fin.cases invL1_32 (Fin.cases invL1_33 (Fin.cases invL1_34 (Fin.cases invL1_35 (Fin.cases invL1_36 (Fin.cases invL1_37 (Fin.cases invL1_38 (Fin.cases invL1_39 (Fin.cases invL1_40 (Fin.cases invL1_41 (Fin.cases invL1_42 (Fin.cases invL1_43 (Fin.cases invL1_44 (Fin.cases invL1_45 (Fin.cases invL1_46 (Fin.cases invL1_47 (Fin.cases invL1_48 (Fin.cases invL1_49 (Fin.cases invL1_50 (Fin.cases invL1_51 (Fin.cases invL1_52 (Fin.cases invL1_53 ((fun i => Fin.elim0 i)))))))))))))))))))))))))))))))))))))))))))))))))))))))
 private theorem invL2_0 : invPair 13643263932987963988515736252622746 104391903530148139964739708976080754897420360404 := invPair_ok rfl
@@ -2393,8 +2009,6 @@ private theorem invL2_50 : invPair 141742335867607453816211532 90691197256226984
 private theorem invL2_51 : invPair 141742144286376073249797131 90691197149220079307198751763392674114954170693 := invPair_ok rfl
 private theorem invL2_52 : invPair 141741952705144692683382730 90691197042213174504782027482440216458825170693 := invPair_ok rfl
 private theorem invL2_53 : invPair 141741761123913312116968329 90691196935206269702365303201487725569765601092 := invPair_ok rfl
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 0 in
 private theorem invFixed2 : ∀ q : Fin 54, invPair (certA 2 q) (certB 2 q) :=
   Fin.cases invL2_0 (Fin.cases invL2_1 (Fin.cases invL2_2 (Fin.cases invL2_3 (Fin.cases invL2_4 (Fin.cases invL2_5 (Fin.cases invL2_6 (Fin.cases invL2_7 (Fin.cases invL2_8 (Fin.cases invL2_9 (Fin.cases invL2_10 (Fin.cases invL2_11 (Fin.cases invL2_12 (Fin.cases invL2_13 (Fin.cases invL2_14 (Fin.cases invL2_15 (Fin.cases invL2_16 (Fin.cases invL2_17 (Fin.cases invL2_18 (Fin.cases invL2_19 (Fin.cases invL2_20 (Fin.cases invL2_21 (Fin.cases invL2_22 (Fin.cases invL2_23 (Fin.cases invL2_24 (Fin.cases invL2_25 (Fin.cases invL2_26 (Fin.cases invL2_27 (Fin.cases invL2_28 (Fin.cases invL2_29 (Fin.cases invL2_30 (Fin.cases invL2_31 (Fin.cases invL2_32 (Fin.cases invL2_33 (Fin.cases invL2_34 (Fin.cases invL2_35 (Fin.cases invL2_36 (Fin.cases invL2_37 (Fin.cases invL2_38 (Fin.cases invL2_39 (Fin.cases invL2_40 (Fin.cases invL2_41 (Fin.cases invL2_42 (Fin.cases invL2_43 (Fin.cases invL2_44 (Fin.cases invL2_45 (Fin.cases invL2_46 (Fin.cases invL2_47 (Fin.cases invL2_48 (Fin.cases invL2_49 (Fin.cases invL2_50 (Fin.cases invL2_51 (Fin.cases invL2_52 (Fin.cases invL2_53 ((fun i => Fin.elim0 i)))))))))))))))))))))))))))))))))))))))))))))))))))))))
 private theorem invL3_0 : invPair 122789749916272837192257337806295343 33577342890308938287035108531686900394920959978 := invPair_ok rfl
@@ -2445,16 +2059,8 @@ private theorem invL3_44 : invPair 53663943331114441068085044657495450 313778197
 private theorem invL3_45 : invPair 231062897258626603814027198328999058 34197813116345928086829653553742186718691293788 := invPair_ok rfl
 private theorem invL3_46 : invPair 178270615913720175759663745579810422 1850620533277284598054771434041932414418045440 := invPair_ok rfl
 private theorem invL3_47 : invPair 1953111050913770502802121248958 50357021225961816842660075197052740232195632 := invPair_ok rfl
-private theorem invL3_48 : invPair 1953111050913770502802121248958 50357021225961816842660075197052740232195632 := invPair_ok rfl
-private theorem invL3_49 : invPair 1953111050913770502802121248958 50357021225961816842660075197052740232195632 := invPair_ok rfl
-private theorem invL3_50 : invPair 1953111050913770502802121248958 50357021225961816842660075197052740232195632 := invPair_ok rfl
-private theorem invL3_51 : invPair 1953111050913770502802121248958 50357021225961816842660075197052740232195632 := invPair_ok rfl
-private theorem invL3_52 : invPair 1953111050913770502802121248958 50357021225961816842660075197052740232195632 := invPair_ok rfl
-private theorem invL3_53 : invPair 1953111050913770502802121248958 50357021225961816842660075197052740232195632 := invPair_ok rfl
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 0 in
 private theorem invFixed3 : ∀ q : Fin 54, invPair (certA 3 q) (certB 3 q) :=
-  Fin.cases invL3_0 (Fin.cases invL3_1 (Fin.cases invL3_2 (Fin.cases invL3_3 (Fin.cases invL3_4 (Fin.cases invL3_5 (Fin.cases invL3_6 (Fin.cases invL3_7 (Fin.cases invL3_8 (Fin.cases invL3_9 (Fin.cases invL3_10 (Fin.cases invL3_11 (Fin.cases invL3_12 (Fin.cases invL3_13 (Fin.cases invL3_14 (Fin.cases invL3_15 (Fin.cases invL3_16 (Fin.cases invL3_17 (Fin.cases invL3_18 (Fin.cases invL3_19 (Fin.cases invL3_20 (Fin.cases invL3_21 (Fin.cases invL3_22 (Fin.cases invL3_23 (Fin.cases invL3_24 (Fin.cases invL3_25 (Fin.cases invL3_26 (Fin.cases invL3_27 (Fin.cases invL3_28 (Fin.cases invL3_29 (Fin.cases invL3_30 (Fin.cases invL3_31 (Fin.cases invL3_32 (Fin.cases invL3_33 (Fin.cases invL3_34 (Fin.cases invL3_35 (Fin.cases invL3_36 (Fin.cases invL3_37 (Fin.cases invL3_38 (Fin.cases invL3_39 (Fin.cases invL3_40 (Fin.cases invL3_41 (Fin.cases invL3_42 (Fin.cases invL3_43 (Fin.cases invL3_44 (Fin.cases invL3_45 (Fin.cases invL3_46 (Fin.cases invL3_47 (Fin.cases invL3_48 (Fin.cases invL3_49 (Fin.cases invL3_50 (Fin.cases invL3_51 (Fin.cases invL3_52 (Fin.cases invL3_53 ((fun i => Fin.elim0 i)))))))))))))))))))))))))))))))))))))))))))))))))))))))
+  Fin.cases invL3_0 (Fin.cases invL3_1 (Fin.cases invL3_2 (Fin.cases invL3_3 (Fin.cases invL3_4 (Fin.cases invL3_5 (Fin.cases invL3_6 (Fin.cases invL3_7 (Fin.cases invL3_8 (Fin.cases invL3_9 (Fin.cases invL3_10 (Fin.cases invL3_11 (Fin.cases invL3_12 (Fin.cases invL3_13 (Fin.cases invL3_14 (Fin.cases invL3_15 (Fin.cases invL3_16 (Fin.cases invL3_17 (Fin.cases invL3_18 (Fin.cases invL3_19 (Fin.cases invL3_20 (Fin.cases invL3_21 (Fin.cases invL3_22 (Fin.cases invL3_23 (Fin.cases invL3_24 (Fin.cases invL3_25 (Fin.cases invL3_26 (Fin.cases invL3_27 (Fin.cases invL3_28 (Fin.cases invL3_29 (Fin.cases invL3_30 (Fin.cases invL3_31 (Fin.cases invL3_32 (Fin.cases invL3_33 (Fin.cases invL3_34 (Fin.cases invL3_35 (Fin.cases invL3_36 (Fin.cases invL3_37 (Fin.cases invL3_38 (Fin.cases invL3_39 (Fin.cases invL3_40 (Fin.cases invL3_41 (Fin.cases invL3_42 (Fin.cases invL3_43 (Fin.cases invL3_44 (Fin.cases invL3_45 (Fin.cases invL3_46 (Fin.cases invL3_47 (Fin.cases invL3_47 (Fin.cases invL3_47 (Fin.cases invL3_47 (Fin.cases invL3_47 (Fin.cases invL3_47 (Fin.cases invL3_47 ((fun i => Fin.elim0 i)))))))))))))))))))))))))))))))))))))))))))))))))))))))
 private theorem invL4_0 : invPair 91143020040261451173184440095490164 137167130485888350006912401136269203073076583998 := invPair_ok rfl
 private theorem invL4_1 : invPair 46577551829521982748198270823899145 28618974593120376868005579481122111176981783784 := invPair_ok rfl
 private theorem invL4_2 : invPair 180278386229934992093708776761988313 172963778591835759513893817573668447229080775460 := invPair_ok rfl
@@ -2509,8 +2115,6 @@ private theorem invL4_50 : invPair 391315155719469767784258453716 56291955837283
 private theorem invL4_51 : invPair 391315155707740304638509489569 5573443167406268992109126454850286433893090860 := invPair_ok rfl
 private theorem invL4_52 : invPair 391315155723379588832841441765 5593226282875390526127657662233167901448707565 := invPair_ok rfl
 private theorem invL4_53 : invPair 391315155711650125687092477618 5625598653643043943910327779631091508134402333 := invPair_ok rfl
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 0 in
 private theorem invFixed4 : ∀ q : Fin 54, invPair (certA 4 q) (certB 4 q) :=
   Fin.cases invL4_0 (Fin.cases invL4_1 (Fin.cases invL4_2 (Fin.cases invL4_3 (Fin.cases invL4_4 (Fin.cases invL4_5 (Fin.cases invL4_6 (Fin.cases invL4_7 (Fin.cases invL4_8 (Fin.cases invL4_9 (Fin.cases invL4_10 (Fin.cases invL4_11 (Fin.cases invL4_12 (Fin.cases invL4_13 (Fin.cases invL4_14 (Fin.cases invL4_15 (Fin.cases invL4_16 (Fin.cases invL4_17 (Fin.cases invL4_18 (Fin.cases invL4_19 (Fin.cases invL4_20 (Fin.cases invL4_21 (Fin.cases invL4_22 (Fin.cases invL4_23 (Fin.cases invL4_24 (Fin.cases invL4_25 (Fin.cases invL4_26 (Fin.cases invL4_27 (Fin.cases invL4_28 (Fin.cases invL4_29 (Fin.cases invL4_30 (Fin.cases invL4_31 (Fin.cases invL4_32 (Fin.cases invL4_33 (Fin.cases invL4_34 (Fin.cases invL4_35 (Fin.cases invL4_36 (Fin.cases invL4_37 (Fin.cases invL4_38 (Fin.cases invL4_39 (Fin.cases invL4_40 (Fin.cases invL4_41 (Fin.cases invL4_42 (Fin.cases invL4_43 (Fin.cases invL4_44 (Fin.cases invL4_45 (Fin.cases invL4_46 (Fin.cases invL4_47 (Fin.cases invL4_48 (Fin.cases invL4_49 (Fin.cases invL4_50 (Fin.cases invL4_51 (Fin.cases invL4_52 (Fin.cases invL4_53 ((fun i => Fin.elim0 i)))))))))))))))))))))))))))))))))))))))))))))))))))))))
 private theorem invL5_0 : invPair 3707208009511211705621085383611460 108740592166183406607872548843630257516833943203 := invPair_ok rfl
@@ -2567,8 +2171,6 @@ private theorem invL5_50 : invPair 1170424026688930742481310437998 1765750970896
 private theorem invL5_51 : invPair 1170424026688930728238626261116 71728182041593397476866511855603669638806739991 := invPair_ok rfl
 private theorem invL5_52 : invPair 1170424026688930747228871830292 70778592012645236516210685782651164394325398187 := invPair_ok rfl
 private theorem invL5_53 : invPair 1170424026688930732986187653410 141253243045140852581527137617597837121666898026 := invPair_ok rfl
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 0 in
 private theorem invFixed5 : ∀ q : Fin 54, invPair (certA 5 q) (certB 5 q) :=
   Fin.cases invL5_0 (Fin.cases invL5_1 (Fin.cases invL5_2 (Fin.cases invL5_3 (Fin.cases invL5_4 (Fin.cases invL5_5 (Fin.cases invL5_6 (Fin.cases invL5_7 (Fin.cases invL5_8 (Fin.cases invL5_9 (Fin.cases invL5_10 (Fin.cases invL5_11 (Fin.cases invL5_12 (Fin.cases invL5_13 (Fin.cases invL5_14 (Fin.cases invL5_15 (Fin.cases invL5_16 (Fin.cases invL5_17 (Fin.cases invL5_18 (Fin.cases invL5_19 (Fin.cases invL5_20 (Fin.cases invL5_21 (Fin.cases invL5_22 (Fin.cases invL5_23 (Fin.cases invL5_24 (Fin.cases invL5_25 (Fin.cases invL5_26 (Fin.cases invL5_27 (Fin.cases invL5_28 (Fin.cases invL5_29 (Fin.cases invL5_30 (Fin.cases invL5_31 (Fin.cases invL5_32 (Fin.cases invL5_33 (Fin.cases invL5_34 (Fin.cases invL5_35 (Fin.cases invL5_36 (Fin.cases invL5_37 (Fin.cases invL5_38 (Fin.cases invL5_39 (Fin.cases invL5_40 (Fin.cases invL5_41 (Fin.cases invL5_42 (Fin.cases invL5_43 (Fin.cases invL5_44 (Fin.cases invL5_45 (Fin.cases invL5_46 (Fin.cases invL5_47 (Fin.cases invL5_48 (Fin.cases invL5_49 (Fin.cases invL5_50 (Fin.cases invL5_51 (Fin.cases invL5_52 (Fin.cases invL5_53 ((fun i => Fin.elim0 i)))))))))))))))))))))))))))))))))))))))))))))))))))))))
 private theorem invL6_0 : invPair 39094615197148793195259339764961304 125121012028918992482944388869494515357493994452 := invPair_ok rfl
@@ -2625,8 +2227,6 @@ private theorem invL6_50 : invPair 1549600279448850278810377005705 2363542768023
 private theorem invL6_51 : invPair 1549600279448850278851900867308 20533075481671098969427031965808662207033432711 := invPair_ok rfl
 private theorem invL6_52 : invPair 1549600279448850278796535718504 13213322758096131624417605962807680260454077236 := invPair_ok rfl
 private theorem invL6_53 : invPair 1549600279448850278838059580107 10110970559529345710377984376769181498075327867 := invPair_ok rfl
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 0 in
 private theorem invFixed6 : ∀ q : Fin 54, invPair (certA 6 q) (certB 6 q) :=
   Fin.cases invL6_0 (Fin.cases invL6_1 (Fin.cases invL6_2 (Fin.cases invL6_3 (Fin.cases invL6_4 (Fin.cases invL6_5 (Fin.cases invL6_6 (Fin.cases invL6_7 (Fin.cases invL6_8 (Fin.cases invL6_9 (Fin.cases invL6_10 (Fin.cases invL6_11 (Fin.cases invL6_12 (Fin.cases invL6_13 (Fin.cases invL6_14 (Fin.cases invL6_15 (Fin.cases invL6_16 (Fin.cases invL6_17 (Fin.cases invL6_18 (Fin.cases invL6_19 (Fin.cases invL6_20 (Fin.cases invL6_21 (Fin.cases invL6_22 (Fin.cases invL6_23 (Fin.cases invL6_24 (Fin.cases invL6_25 (Fin.cases invL6_26 (Fin.cases invL6_27 (Fin.cases invL6_28 (Fin.cases invL6_29 (Fin.cases invL6_30 (Fin.cases invL6_31 (Fin.cases invL6_32 (Fin.cases invL6_33 (Fin.cases invL6_34 (Fin.cases invL6_35 (Fin.cases invL6_36 (Fin.cases invL6_37 (Fin.cases invL6_38 (Fin.cases invL6_39 (Fin.cases invL6_40 (Fin.cases invL6_41 (Fin.cases invL6_42 (Fin.cases invL6_43 (Fin.cases invL6_44 (Fin.cases invL6_45 (Fin.cases invL6_46 (Fin.cases invL6_47 (Fin.cases invL6_48 (Fin.cases invL6_49 (Fin.cases invL6_50 (Fin.cases invL6_51 (Fin.cases invL6_52 (Fin.cases invL6_53 ((fun i => Fin.elim0 i)))))))))))))))))))))))))))))))))))))))))))))))))))))))
 private theorem idot7Check : ∀ (r : Fin 7) (q : Fin 54) (s j : Fin 6),

@@ -16,12 +16,14 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Algebra.BigOperators.Group.Finset.Preimage
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
+set_option maxHeartbeats 2000000 in
+section
+set_option maxRecDepth 200000 in
+section
 
 -- Step `oeis-a060432.R1.H1`. The whole problem `oeis-a060432` is already proved on main (`proofs/oeis-a060432.lean`,
--- merged in pull request #55293 by @rleshner). This file reuses that proof verbatim, renaming its
 -- final theorem to `oma_root_main`, and derives the step from it.
 namespace OMA.QuotaConstruction
-
 
 /-- Integer sites in increasing order. The index n gives n+1 sites. -/
 structure Sites (n : ℕ) where
@@ -38,7 +40,6 @@ def admissible {n : ℕ} (s : Sites n) : Prop := ∀ d > 0, (s.distance d).card 
 def diameter {n : ℕ} (s : Sites n) := (s.point (Fin.last n) - s.point 0).toNat
 
 end Sites
-
 
 end OMA.QuotaConstruction
 namespace OMA.QuotaConstruction
@@ -315,7 +316,6 @@ theorem fullSpan {K a b : ℕ} (m M : ℕ)
 
 end OMA.QuotaConstruction
 
-
 namespace OMA.QuotaConstruction
 
 def wordRange (K a b : ℕ) : Prop := ∀ j, a≤j → j<b → alternative K j=true → fastCheck K j=true
@@ -326,8 +326,8 @@ theorem merge_words {K a b c : ℕ} (l : wordRange K a b) (r : wordRange K b c) 
   · exact l j lo h flag
   · exact r j (by omega) hi flag
 
-theorem checked_words {K a b : ℕ} (h : a≤b)
-    (test : intervalCheck (fun j => !alternative K j || fastCheck K j) a (b-a)=true) : wordRange K a b := by
+theorem checked_words {K a b : ℕ} (h : a≤b := by decide)
+    (test : intervalCheck (fun j => !alternative K j || fastCheck K j) a (b-a)=true := by decide +kernel) : wordRange K a b := by
   intro j lo hi flag
   have e := interval_sound (f:=fun j => !alternative K j || fastCheck K j) lo (by omega) test
   simpa [flag] using e
@@ -339,651 +339,446 @@ theorem alt_off {K j : ℕ} (h : 46<K) : alternative K j=false := by
   rw [show K=t+47 by omega]
   rfl
 
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_1_1 : wordRange 1 1 2 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
 private theorem allWords_1 : wordRange 1 1 2 :=
   witness_1_1
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_2_1 : wordRange 2 1 3 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
 private theorem allWords_2 : wordRange 2 1 3 :=
   witness_2_1
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_3_1 : wordRange 3 1 4 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
 private theorem allWords_3 : wordRange 3 1 4 :=
   witness_3_1
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_4_1 : wordRange 4 1 5 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
 private theorem allWords_4 : wordRange 4 1 5 :=
   witness_4_1
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_5_1 : wordRange 5 1 5 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_5_5 : wordRange 5 5 6 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
 private theorem allWords_5 : wordRange 5 1 6 :=
   (merge_words witness_5_1 witness_5_5)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_6_1 : wordRange 6 1 5 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_6_5 : wordRange 6 5 7 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
 private theorem allWords_6 : wordRange 6 1 7 :=
   (merge_words witness_6_1 witness_6_5)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_7_1 : wordRange 7 1 5 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_7_5 : wordRange 7 5 8 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
 private theorem allWords_7 : wordRange 7 1 8 :=
   (merge_words witness_7_1 witness_7_5)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_8_1 : wordRange 8 1 5 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_8_5 : wordRange 8 5 9 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
 private theorem allWords_8 : wordRange 8 1 9 :=
   (merge_words witness_8_1 witness_8_5)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_9_1 : wordRange 9 1 5 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_9_5 : wordRange 9 5 9 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_9_9 : wordRange 9 9 10 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
 private theorem allWords_9 : wordRange 9 1 10 :=
   (merge_words witness_9_1 (merge_words witness_9_5 witness_9_9))
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_10_1 : wordRange 10 1 5 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_10_5 : wordRange 10 5 9 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_10_9 : wordRange 10 9 11 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
 private theorem allWords_10 : wordRange 10 1 11 :=
   (merge_words witness_10_1 (merge_words witness_10_5 witness_10_9))
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_11_1 : wordRange 11 1 5 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_11_5 : wordRange 11 5 9 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_11_9 : wordRange 11 9 12 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
 private theorem allWords_11 : wordRange 11 1 12 :=
   (merge_words witness_11_1 (merge_words witness_11_5 witness_11_9))
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_12_1 : wordRange 12 1 5 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_12_5 : wordRange 12 5 9 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_12_9 : wordRange 12 9 13 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
 private theorem allWords_12 : wordRange 12 1 13 :=
   (merge_words witness_12_1 (merge_words witness_12_5 witness_12_9))
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_13_1 : wordRange 13 1 5 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_13_5 : wordRange 13 5 9 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_13_9 : wordRange 13 9 13 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_13_13 : wordRange 13 13 14 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
 private theorem allWords_13 : wordRange 13 1 14 :=
   (merge_words (merge_words witness_13_1 witness_13_5) (merge_words witness_13_9 witness_13_13))
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_14_1 : wordRange 14 1 5 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_14_5 : wordRange 14 5 9 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_14_9 : wordRange 14 9 13 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_14_13 : wordRange 14 13 15 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
 private theorem allWords_14 : wordRange 14 1 15 :=
   (merge_words (merge_words witness_14_1 witness_14_5) (merge_words witness_14_9 witness_14_13))
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_15_1 : wordRange 15 1 5 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_15_5 : wordRange 15 5 9 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_15_9 : wordRange 15 9 13 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_15_13 : wordRange 15 13 16 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
 private theorem allWords_15 : wordRange 15 1 16 :=
   (merge_words (merge_words witness_15_1 witness_15_5) (merge_words witness_15_9 witness_15_13))
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_16_1 : wordRange 16 1 5 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_16_5 : wordRange 16 5 9 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_16_9 : wordRange 16 9 13 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_16_13 : wordRange 16 13 17 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
 private theorem allWords_16 : wordRange 16 1 17 :=
   (merge_words (merge_words witness_16_1 witness_16_5) (merge_words witness_16_9 witness_16_13))
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_17_1 : wordRange 17 1 5 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_17_5 : wordRange 17 5 9 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_17_9 : wordRange 17 9 13 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_17_13 : wordRange 17 13 17 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_17_17 : wordRange 17 17 18 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
 private theorem allWords_17 : wordRange 17 1 18 :=
   (merge_words (merge_words witness_17_1 witness_17_5) (merge_words witness_17_9 (merge_words witness_17_13 witness_17_17)))
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_18_1 : wordRange 18 1 5 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_18_5 : wordRange 18 5 9 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_18_9 : wordRange 18 9 13 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_18_13 : wordRange 18 13 17 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_18_17 : wordRange 18 17 19 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
 private theorem allWords_18 : wordRange 18 1 19 :=
   (merge_words (merge_words witness_18_1 witness_18_5) (merge_words witness_18_9 (merge_words witness_18_13 witness_18_17)))
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_19_1 : wordRange 19 1 5 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_19_5 : wordRange 19 5 9 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_19_9 : wordRange 19 9 13 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_19_13 : wordRange 19 13 17 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_19_17 : wordRange 19 17 20 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
 private theorem allWords_19 : wordRange 19 1 20 :=
   (merge_words (merge_words witness_19_1 witness_19_5) (merge_words witness_19_9 (merge_words witness_19_13 witness_19_17)))
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_20_1 : wordRange 20 1 5 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_20_5 : wordRange 20 5 9 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_20_9 : wordRange 20 9 13 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_20_13 : wordRange 20 13 17 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_20_17 : wordRange 20 17 21 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
 private theorem allWords_20 : wordRange 20 1 21 :=
   (merge_words (merge_words witness_20_1 witness_20_5) (merge_words witness_20_9 (merge_words witness_20_13 witness_20_17)))
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_21_1 : wordRange 21 1 5 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_21_5 : wordRange 21 5 9 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_21_9 : wordRange 21 9 13 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_21_13 : wordRange 21 13 17 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_21_17 : wordRange 21 17 21 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_21_21 : wordRange 21 21 22 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
 private theorem allWords_21 : wordRange 21 1 22 :=
   (merge_words (merge_words witness_21_1 (merge_words witness_21_5 witness_21_9)) (merge_words witness_21_13 (merge_words witness_21_17 witness_21_21)))
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_22_1 : wordRange 22 1 5 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_22_5 : wordRange 22 5 9 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_22_9 : wordRange 22 9 13 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_22_13 : wordRange 22 13 17 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_22_17 : wordRange 22 17 21 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_22_21 : wordRange 22 21 23 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
 private theorem allWords_22 : wordRange 22 1 23 :=
   (merge_words (merge_words witness_22_1 (merge_words witness_22_5 witness_22_9)) (merge_words witness_22_13 (merge_words witness_22_17 witness_22_21)))
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_23_1 : wordRange 23 1 15 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_23_15 : wordRange 23 15 19 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_23_19 : wordRange 23 19 24 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
 private theorem allWords_23 : wordRange 23 1 24 :=
   (merge_words witness_23_1 (merge_words witness_23_15 witness_23_19))
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_24_1 : wordRange 24 1 16 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_24_16 : wordRange 24 16 20 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_24_20 : wordRange 24 20 25 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
 private theorem allWords_24 : wordRange 24 1 25 :=
   (merge_words witness_24_1 (merge_words witness_24_16 witness_24_20))
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_25_1 : wordRange 25 1 17 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_25_17 : wordRange 25 17 21 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_25_21 : wordRange 25 21 26 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
 private theorem allWords_25 : wordRange 25 1 26 :=
   (merge_words witness_25_1 (merge_words witness_25_17 witness_25_21))
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_26_1 : wordRange 26 1 27 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
 private theorem allWords_26 : wordRange 26 1 27 :=
   witness_26_1
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_27_1 : wordRange 27 1 28 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
 private theorem allWords_27 : wordRange 27 1 28 :=
   witness_27_1
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_28_1 : wordRange 28 1 29 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
 private theorem allWords_28 : wordRange 28 1 29 :=
   witness_28_1
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_29_1 : wordRange 29 1 30 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
 private theorem allWords_29 : wordRange 29 1 30 :=
   witness_29_1
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_30_1 : wordRange 30 1 31 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
 private theorem allWords_30 : wordRange 30 1 31 :=
   witness_30_1
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_31_1 : wordRange 31 1 32 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
 private theorem allWords_31 : wordRange 31 1 32 :=
   witness_31_1
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_32_1 : wordRange 32 1 33 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
 private theorem allWords_32 : wordRange 32 1 33 :=
   witness_32_1
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_33_1 : wordRange 33 1 34 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
 private theorem allWords_33 : wordRange 33 1 34 :=
   witness_33_1
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_34_1 : wordRange 34 1 35 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
 private theorem allWords_34 : wordRange 34 1 35 :=
   witness_34_1
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_35_1 : wordRange 35 1 36 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
 private theorem allWords_35 : wordRange 35 1 36 :=
   witness_35_1
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_36_1 : wordRange 36 1 37 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
 private theorem allWords_36 : wordRange 36 1 37 :=
   witness_36_1
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_37_1 : wordRange 37 1 38 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
 private theorem allWords_37 : wordRange 37 1 38 :=
   witness_37_1
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_38_1 : wordRange 38 1 39 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
 private theorem allWords_38 : wordRange 38 1 39 :=
   witness_38_1
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_39_1 : wordRange 39 1 40 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
 private theorem allWords_39 : wordRange 39 1 40 :=
   witness_39_1
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_40_1 : wordRange 40 1 41 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
 private theorem allWords_40 : wordRange 40 1 41 :=
   witness_40_1
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_41_1 : wordRange 41 1 42 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
 private theorem allWords_41 : wordRange 41 1 42 :=
   witness_41_1
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_42_1 : wordRange 42 1 43 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
 private theorem allWords_42 : wordRange 42 1 43 :=
   witness_42_1
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_43_1 : wordRange 43 1 44 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
 private theorem allWords_43 : wordRange 43 1 44 :=
   witness_43_1
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_44_1 : wordRange 44 1 45 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
 private theorem allWords_44 : wordRange 44 1 45 :=
   witness_44_1
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_45_1 : wordRange 45 1 46 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
 private theorem allWords_45 : wordRange 45 1 46 :=
   witness_45_1
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 private theorem witness_46_1 : wordRange 46 1 47 :=
-  checked_words (by decide) (by decide +kernel)
+  checked_words
 
 private theorem allWords_46 : wordRange 46 1 47 :=
   witness_46_1
@@ -1072,7 +867,7 @@ def pathEnd : ℕ→List (ℕ×ℕ)→ℕ
   | a, [] => a
   | _, (b,_)::xs => pathEnd b xs
 
-theorem path_sound (K a : ℕ) (xs : List (ℕ×ℕ)) (h : certifiedPath K a xs=true) :
+theorem path_sound (K a : ℕ) (xs : List (ℕ×ℕ)) (h : certifiedPath K a xs=true := by decide +kernel) :
     series K a (pathEnd a xs) := by
   induction xs generalizing a with
   | nil => intro d l r; change d<a at r; omega
@@ -1086,530 +881,320 @@ end OMA.QuotaConstruction
 
 namespace OMA.QuotaConstruction
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_23 : series 23 24 276 :=
-  path_sound 23 24 [(46,0),(54,0),(64,0),(69,0),(75,0),(87,0),(92,0),(115,0),(138,0),(161,0),(184,0),(207,0),(230,0),(253,0),(276,0)] (by decide +kernel)
+  path_sound 23 24 [(46,0),(54,0),(64,0),(69,0),(75,0),(87,0),(92,0),(115,0),(138,0),(161,0),(184,0),(207,0),(230,0),(253,0),(276,0)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_24 : series 24 25 300 :=
-  path_sound 24 25 [(48,0),(56,0),(66,0),(72,0),(78,0),(87,0),(96,0),(120,0),(144,0),(168,0),(192,0),(216,0),(240,0),(264,0),(288,0),(300,0)] (by decide +kernel)
+  path_sound 24 25 [(48,0),(56,0),(66,0),(72,0),(78,0),(87,0),(96,0),(120,0),(144,0),(168,0),(192,0),(216,0),(240,0),(264,0),(288,0),(300,0)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_25 : series 25 26 325 :=
-  path_sound 25 26 [(50,0),(58,0),(74,0),(75,0),(82,0),(96,0),(100,0),(125,0),(150,0),(175,0),(200,0),(225,0),(250,0),(275,0),(300,0),(325,0)] (by decide +kernel)
+  path_sound 25 26 [(50,0),(58,0),(74,0),(75,0),(82,0),(96,0),(100,0),(125,0),(150,0),(175,0),(200,0),(225,0),(250,0),(275,0),(300,0),(325,0)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_26 : series 26 27 351 :=
-  path_sound 26 27 [(52,0),(56,0),(62,0),(68,0),(78,0),(82,0),(87,0),(96,0),(104,0),(130,0),(156,0),(182,0),(208,0),(234,0),(260,0),(286,0),(312,0),(338,0),(345,0),(351,0)] (by decide +kernel)
+  path_sound 26 27 [(52,0),(56,0),(62,0),(68,0),(78,0),(82,0),(87,0),(96,0),(104,0),(130,0),(156,0),(182,0),(208,0),(234,0),(260,0),(286,0),(312,0),(338,0),(345,0),(351,0)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_27 : series 27 28 378 :=
-  path_sound 27 28 [(54,0),(56,0),(60,0),(64,0),(68,0),(80,0),(81,0),(84,0),(87,0),(90,0),(96,0),(102,0),(108,0),(120,0),(135,0),(162,0),(189,0),(216,0),(243,0),(270,0),(297,0),(324,0),(351,0),(370,0),(378,0)] (by decide +kernel)
+  path_sound 27 28 [(54,0),(56,0),(60,0),(64,0),(68,0),(80,0),(81,0),(84,0),(87,0),(90,0),(96,0),(102,0),(108,0),(120,0),(135,0),(162,0),(189,0),(216,0),(243,0),(270,0),(297,0),(324,0),(351,0),(370,0),(378,0)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_28 : series 28 29 406 :=
-  path_sound 28 29 [(56,0),(58,0),(62,0),(66,0),(70,0),(82,0),(84,0),(87,0),(90,0),(96,0),(102,0),(112,0),(120,0),(140,0),(168,0),(196,0),(224,0),(252,0),(280,0),(308,0),(336,0),(363,0),(364,1),(392,0),(398,0),(406,0)] (by decide +kernel)
+  path_sound 28 29 [(56,0),(58,0),(62,0),(66,0),(70,0),(82,0),(84,0),(87,0),(90,0),(96,0),(102,0),(112,0),(120,0),(140,0),(168,0),(196,0),(224,0),(252,0),(280,0),(308,0),(336,0),(363,0),(364,1),(392,0),(398,0),(406,0)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_29 : series 29 30 435 :=
-  path_sound 29 30 [(58,0),(60,0),(64,0),(68,0),(72,0),(87,0),(90,0),(93,0),(99,0),(105,0),(116,0),(145,0),(174,0),(203,0),(231,0),(232,1),(259,0),(261,1),(288,0),(290,1),(317,0),(319,1),(345,0),(348,1),(374,0),(377,1),(403,0),(406,1),(425,0),(432,0),(435,1)] (by decide +kernel)
+  path_sound 29 30 [(58,0),(60,0),(64,0),(68,0),(72,0),(87,0),(90,0),(93,0),(99,0),(105,0),(116,0),(145,0),(174,0),(203,0),(231,0),(232,1),(259,0),(261,1),(288,0),(290,1),(317,0),(319,1),(345,0),(348,1),(374,0),(377,1),(403,0),(406,1),(425,0),(432,0),(435,1)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_30 : series 30 31 465 :=
-  path_sound 30 31 [(60,0),(62,0),(66,0),(70,0),(74,0),(90,0),(93,0),(96,0),(102,0),(108,0),(120,0),(150,0),(180,0),(208,0),(210,1),(238,0),(240,1),(266,0),(270,1),(296,0),(300,1),(326,0),(330,1),(356,0),(360,1),(385,0),(390,1),(416,0),(420,1),(444,0),(450,1),(455,0),(465,0)] (by decide +kernel)
+  path_sound 30 31 [(60,0),(62,0),(66,0),(70,0),(74,0),(90,0),(93,0),(96,0),(102,0),(108,0),(120,0),(150,0),(180,0),(208,0),(210,1),(238,0),(240,1),(266,0),(270,1),(296,0),(300,1),(326,0),(330,1),(356,0),(360,1),(385,0),(390,1),(416,0),(420,1),(444,0),(450,1),(455,0),(465,0)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_31 : series 31 32 496 :=
-  path_sound 31 32 [(62,0),(64,0),(68,0),(72,0),(76,0),(93,0),(96,0),(99,0),(105,0),(114,0),(124,0),(155,0),(186,0),(215,0),(217,1),(245,0),(248,1),(275,0),(279,1),(305,0),(310,1),(336,0),(341,1),(366,0),(372,1),(396,0),(403,1),(427,0),(434,1),(456,0),(465,1),(485,0),(488,0),(496,1)] (by decide +kernel)
+  path_sound 31 32 [(62,0),(64,0),(68,0),(72,0),(76,0),(93,0),(96,0),(99,0),(105,0),(114,0),(124,0),(155,0),(186,0),(215,0),(217,1),(245,0),(248,1),(275,0),(279,1),(305,0),(310,1),(336,0),(341,1),(366,0),(372,1),(396,0),(403,1),(427,0),(434,1),(456,0),(465,1),(485,0),(488,0),(496,1)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_32 : series 32 33 528 :=
-  path_sound 32 33 [(64,0),(66,0),(70,0),(74,0),(78,0),(96,0),(99,0),(102,0),(108,0),(114,0),(128,0),(160,0),(192,0),(220,0),(224,1),(252,0),(256,1),(282,0),(288,1),(314,0),(320,1),(344,0),(352,1),(376,0),(384,1),(407,0),(416,1),(440,0),(448,1),(468,0),(480,1),(502,0),(512,1),(517,0),(528,0)] (by decide +kernel)
+  path_sound 32 33 [(64,0),(66,0),(70,0),(74,0),(78,0),(96,0),(99,0),(102,0),(108,0),(114,0),(128,0),(160,0),(192,0),(220,0),(224,1),(252,0),(256,1),(282,0),(288,1),(314,0),(320,1),(344,0),(352,1),(376,0),(384,1),(407,0),(416,1),(440,0),(448,1),(468,0),(480,1),(502,0),(512,1),(517,0),(528,0)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_33 : series 33 34 561 :=
-  path_sound 33 34 [(66,0),(68,0),(72,0),(76,0),(99,0),(102,0),(108,0),(114,0),(132,0),(165,0),(198,0),(225,0),(231,1),(258,0),(264,1),(289,0),(297,1),(322,0),(330,1),(353,0),(363,1),(385,0),(396,1),(418,0),(429,1),(450,0),(462,1),(481,0),(495,1),(515,0),(528,1),(546,0),(561,1)] (by decide +kernel)
+  path_sound 33 34 [(66,0),(68,0),(72,0),(76,0),(99,0),(102,0),(108,0),(114,0),(132,0),(165,0),(198,0),(225,0),(231,1),(258,0),(264,1),(289,0),(297,1),(322,0),(330,1),(353,0),(363,1),(385,0),(396,1),(418,0),(429,1),(450,0),(462,1),(481,0),(495,1),(515,0),(528,1),(546,0),(561,1)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_34 : series 34 35 595 :=
-  path_sound 34 35 [(68,0),(72,0),(76,0),(80,0),(102,0),(105,0),(111,0),(117,0),(136,0),(170,0),(203,0),(204,1),(232,0),(238,1),(264,0),(272,1),(296,0),(306,1),(330,0),(340,1),(362,0),(374,1),(396,0),(408,1),(429,0),(442,1),(462,0),(476,1),(494,0),(510,1),(528,0),(544,1),(560,0),(578,1),(582,0),(589,0),(594,0),(595,1)] (by decide +kernel)
+  path_sound 34 35 [(68,0),(72,0),(76,0),(80,0),(102,0),(105,0),(111,0),(117,0),(136,0),(170,0),(203,0),(204,1),(232,0),(238,1),(264,0),(272,1),(296,0),(306,1),(330,0),(340,1),(362,0),(374,1),(396,0),(408,1),(429,0),(442,1),(462,0),(476,1),(494,0),(510,1),(528,0),(544,1),(560,0),(578,1),(582,0),(589,0),(594,0),(595,1)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_35 : series 35 36 630 :=
-  path_sound 35 36 [(70,0),(72,0),(76,0),(80,0),(105,0),(108,0),(114,0),(120,0),(140,0),(175,0),(210,0),(237,0),(245,1),(271,0),(280,1),(305,0),(315,1),(339,0),(350,1),(371,0),(385,1),(407,0),(420,1),(440,0),(455,1),(473,0),(490,1),(506,0),(525,1),(540,0),(560,1),(575,0),(595,1),(610,0),(630,1)] (by decide +kernel)
+  path_sound 35 36 [(70,0),(72,0),(76,0),(80,0),(105,0),(108,0),(114,0),(120,0),(140,0),(175,0),(210,0),(237,0),(245,1),(271,0),(280,1),(305,0),(315,1),(339,0),(350,1),(371,0),(385,1),(407,0),(420,1),(440,0),(455,1),(473,0),(490,1),(506,0),(525,1),(540,0),(560,1),(575,0),(595,1),(610,0),(630,1)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_36 : series 36 37 666 :=
-  path_sound 36 37 [(72,0),(76,0),(80,0),(84,0),(108,0),(111,0),(117,0),(123,0),(144,0),(180,0),(213,0),(216,1),(244,0),(252,1),(278,0),(288,1),(312,0),(324,1),(348,0),(360,1),(380,0),(396,1),(416,0),(432,1),(450,0),(468,1),(486,0),(504,1),(520,0),(540,1),(555,0),(576,1),(588,0),(612,1),(624,0),(648,1),(652,0),(658,0),(660,0),(666,1)] (by decide +kernel)
+  path_sound 36 37 [(72,0),(76,0),(80,0),(84,0),(108,0),(111,0),(117,0),(123,0),(144,0),(180,0),(213,0),(216,1),(244,0),(252,1),(278,0),(288,1),(312,0),(324,1),(348,0),(360,1),(380,0),(396,1),(416,0),(432,1),(450,0),(468,1),(486,0),(504,1),(520,0),(540,1),(555,0),(576,1),(588,0),(612,1),(624,0),(648,1),(652,0),(658,0),(660,0),(666,1)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_37 : series 37 38 703 :=
-  path_sound 37 38 [(74,0),(76,0),(78,0),(80,0),(82,0),(84,0),(111,0),(112,0),(114,0),(117,0),(120,0),(123,0),(126,0),(132,0),(148,0),(185,0),(220,0),(222,1),(249,0),(259,1),(285,0),(296,1),(320,0),(333,1),(355,0),(370,1),(390,0),(407,1),(427,0),(444,1),(461,0),(481,1),(497,0),(518,1),(532,0),(555,1),(569,0),(592,1),(603,0),(629,1),(639,0),(666,1),(675,0),(703,1)] (by decide +kernel)
+  path_sound 37 38 [(74,0),(76,0),(78,0),(80,0),(82,0),(84,0),(111,0),(112,0),(114,0),(117,0),(120,0),(123,0),(126,0),(132,0),(148,0),(185,0),(220,0),(222,1),(249,0),(259,1),(285,0),(296,1),(320,0),(333,1),(355,0),(370,1),(390,0),(407,1),(427,0),(444,1),(461,0),(481,1),(497,0),(518,1),(532,0),(555,1),(569,0),(592,1),(603,0),(629,1),(639,0),(666,1),(675,0),(703,1)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_38 : series 38 39 741 :=
-  path_sound 38 39 [(76,0),(78,0),(80,0),(82,0),(84,0),(86,0),(114,0),(117,0),(120,0),(123,0),(126,0),(129,0),(132,0),(152,0),(190,0),(224,0),(228,1),(255,0),(266,1),(292,0),(304,1),(328,0),(342,1),(364,0),(380,1),(400,0),(418,1),(438,0),(456,1),(472,0),(494,1),(510,0),(532,1),(546,0),(570,1),(583,0),(608,1),(616,0),(646,1),(656,0),(684,1),(690,0),(722,1),(726,0),(728,0),(741,1)] (by decide +kernel)
+  path_sound 38 39 [(76,0),(78,0),(80,0),(82,0),(84,0),(86,0),(114,0),(117,0),(120,0),(123,0),(126,0),(129,0),(132,0),(152,0),(190,0),(224,0),(228,1),(255,0),(266,1),(292,0),(304,1),(328,0),(342,1),(364,0),(380,1),(400,0),(418,1),(438,0),(456,1),(472,0),(494,1),(510,0),(532,1),(546,0),(570,1),(583,0),(608,1),(616,0),(646,1),(656,0),(684,1),(690,0),(722,1),(726,0),(728,0),(741,1)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_39 : series 39 40 780 :=
-  path_sound 39 40 [(78,0),(80,0),(82,0),(84,0),(86,0),(88,0),(117,0),(120,0),(123,0),(126,0),(129,0),(132,0),(138,0),(156,0),(195,0),(231,0),(234,1),(260,0),(273,1),(299,0),(312,1),(335,0),(351,1),(372,0),(390,1),(408,0),(429,1),(448,0),(468,1),(483,0),(507,1),(520,0),(546,1),(559,0),(585,1),(595,0),(624,1),(631,0),(663,1),(671,0),(702,1),(705,0),(741,1),(743,0),(780,1)] (by decide +kernel)
+  path_sound 39 40 [(78,0),(80,0),(82,0),(84,0),(86,0),(88,0),(117,0),(120,0),(123,0),(126,0),(129,0),(132,0),(138,0),(156,0),(195,0),(231,0),(234,1),(260,0),(273,1),(299,0),(312,1),(335,0),(351,1),(372,0),(390,1),(408,0),(429,1),(448,0),(468,1),(483,0),(507,1),(520,0),(546,1),(559,0),(585,1),(595,0),(624,1),(631,0),(663,1),(671,0),(702,1),(705,0),(741,1),(743,0),(780,1)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_40 : series 40 41 820 :=
-  path_sound 40 41 [(80,0),(82,0),(84,0),(86,0),(88,0),(90,0),(120,0),(123,0),(126,0),(129,0),(132,0),(138,0),(160,0),(200,0),(235,0),(240,1),(266,0),(280,1),(305,0),(320,1),(342,0),(360,1),(380,0),(400,1),(418,0),(440,1),(456,0),(480,1),(494,0),(520,1),(532,0),(560,1),(570,0),(600,1),(610,0),(640,1),(648,0),(680,1),(684,0),(720,1),(820,2)] (by decide +kernel)
+  path_sound 40 41 [(80,0),(82,0),(84,0),(86,0),(88,0),(90,0),(120,0),(123,0),(126,0),(129,0),(132,0),(138,0),(160,0),(200,0),(235,0),(240,1),(266,0),(280,1),(305,0),(320,1),(342,0),(360,1),(380,0),(400,1),(418,0),(440,1),(456,0),(480,1),(494,0),(520,1),(532,0),(560,1),(570,0),(600,1),(610,0),(640,1),(648,0),(680,1),(684,0),(720,1),(820,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_41 : series 41 42 861 :=
-  path_sound 41 42 [(82,0),(84,0),(86,0),(88,0),(90,0),(123,0),(126,0),(129,0),(132,0),(135,0),(138,0),(144,0),(164,0),(205,0),(241,0),(246,1),(272,0),(287,1),(312,0),(328,1),(350,0),(369,1),(390,0),(410,1),(427,0),(451,1),(468,0),(492,1),(504,0),(533,1),(545,0),(574,1),(583,0),(615,1),(623,0),(656,1),(660,0),(697,1),(700,0),(738,1),(861,2)] (by decide +kernel)
+  path_sound 41 42 [(82,0),(84,0),(86,0),(88,0),(90,0),(123,0),(126,0),(129,0),(132,0),(135,0),(138,0),(144,0),(164,0),(205,0),(241,0),(246,1),(272,0),(287,1),(312,0),(328,1),(350,0),(369,1),(390,0),(410,1),(427,0),(451,1),(468,0),(492,1),(504,0),(533,1),(545,0),(574,1),(583,0),(615,1),(623,0),(656,1),(660,0),(697,1),(700,0),(738,1),(861,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_42 : series 42 43 903 :=
-  path_sound 42 43 [(84,0),(86,0),(88,0),(90,0),(92,0),(126,0),(129,0),(132,0),(135,0),(138,0),(144,0),(168,0),(210,0),(245,0),(252,1),(278,0),(294,1),(318,0),(336,1),(357,0),(378,1),(398,0),(420,1),(436,0),(462,1),(477,0),(504,1),(516,0),(546,1),(558,0),(588,1),(595,0),(630,1),(636,0),(672,1),(675,0),(714,1),(715,0),(756,1),(903,2)] (by decide +kernel)
+  path_sound 42 43 [(84,0),(86,0),(88,0),(90,0),(92,0),(126,0),(129,0),(132,0),(135,0),(138,0),(144,0),(168,0),(210,0),(245,0),(252,1),(278,0),(294,1),(318,0),(336,1),(357,0),(378,1),(398,0),(420,1),(436,0),(462,1),(477,0),(504,1),(516,0),(546,1),(558,0),(588,1),(595,0),(630,1),(636,0),(672,1),(675,0),(714,1),(715,0),(756,1),(903,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_43 : series 43 44 946 :=
-  path_sound 43 44 [(86,0),(88,0),(90,0),(92,0),(94,0),(129,0),(132,0),(135,0),(138,0),(141,0),(144,0),(150,0),(172,0),(215,0),(252,0),(258,1),(284,0),(301,1),(325,0),(344,1),(365,0),(387,1),(406,0),(430,1),(445,0),(473,1),(487,0),(516,1),(528,0),(559,1),(568,0),(602,1),(609,0),(645,1),(649,0),(688,1),(689,0),(731,1),(946,2)] (by decide +kernel)
+  path_sound 43 44 [(86,0),(88,0),(90,0),(92,0),(94,0),(129,0),(132,0),(135,0),(138,0),(141,0),(144,0),(150,0),(172,0),(215,0),(252,0),(258,1),(284,0),(301,1),(325,0),(344,1),(365,0),(387,1),(406,0),(430,1),(445,0),(473,1),(487,0),(516,1),(528,0),(559,1),(568,0),(602,1),(609,0),(645,1),(649,0),(688,1),(689,0),(731,1),(946,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_44 : series 44 45 990 :=
-  path_sound 44 45 [(88,0),(90,0),(92,0),(94,0),(96,0),(132,0),(135,0),(138,0),(141,0),(144,0),(150,0),(176,0),(220,0),(256,0),(264,1),(290,0),(308,1),(332,0),(352,1),(372,0),(396,1),(414,0),(440,1),(455,0),(484,1),(497,0),(528,1),(539,0),(572,1),(580,0),(616,1),(621,0),(660,1),(662,0),(704,1),(990,2)] (by decide +kernel)
+  path_sound 44 45 [(88,0),(90,0),(92,0),(94,0),(96,0),(132,0),(135,0),(138,0),(141,0),(144,0),(150,0),(176,0),(220,0),(256,0),(264,1),(290,0),(308,1),(332,0),(352,1),(372,0),(396,1),(414,0),(440,1),(455,0),(484,1),(497,0),(528,1),(539,0),(572,1),(580,0),(616,1),(621,0),(660,1),(662,0),(704,1),(990,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_45 : series 45 46 1035 :=
-  path_sound 45 46 [(90,0),(92,0),(94,0),(96,0),(135,0),(138,0),(141,0),(144,0),(147,0),(150,0),(156,0),(180,0),(225,0),(263,0),(270,1),(295,0),(315,1),(339,0),(360,1),(379,0),(405,1),(423,0),(450,1),(463,0),(495,1),(507,0),(540,1),(549,0),(585,1),(592,0),(630,1),(633,0),(675,1),(1035,2)] (by decide +kernel)
+  path_sound 45 46 [(90,0),(92,0),(94,0),(96,0),(135,0),(138,0),(141,0),(144,0),(147,0),(150,0),(156,0),(180,0),(225,0),(263,0),(270,1),(295,0),(315,1),(339,0),(360,1),(379,0),(405,1),(423,0),(450,1),(463,0),(495,1),(507,0),(540,1),(549,0),(585,1),(592,0),(630,1),(633,0),(675,1),(1035,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_46 : series 46 47 1081 :=
-  path_sound 46 47 [(92,0),(94,0),(96,0),(98,0),(138,0),(141,0),(144,0),(147,0),(150,0),(156,0),(184,0),(230,0),(267,0),(276,1),(300,0),(322,1),(345,0),(368,1),(386,0),(414,1),(432,0),(460,1),(472,0),(506,1),(518,0),(552,1),(560,0),(598,1),(603,0),(644,1),(648,0),(690,1),(1081,2)] (by decide +kernel)
+  path_sound 46 47 [(92,0),(94,0),(96,0),(98,0),(138,0),(141,0),(144,0),(147,0),(150,0),(156,0),(184,0),(230,0),(267,0),(276,1),(300,0),(322,1),(345,0),(368,1),(386,0),(414,1),(432,0),(460,1),(472,0),(506,1),(518,0),(552,1),(560,0),(598,1),(603,0),(644,1),(648,0),(690,1),(1081,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_47 : series 47 48 1128 :=
-  path_sound 47 48 [(94,0),(96,0),(98,0),(100,0),(141,0),(144,0),(147,0),(150,0),(156,0),(162,0),(188,0),(235,0),(273,0),(282,1),(307,0),(329,1),(352,0),(376,1),(395,0),(423,1),(440,0),(470,1),(481,0),(517,1),(528,0),(564,1),(570,0),(611,1),(616,0),(658,1),(659,0),(705,1),(1128,2)] (by decide +kernel)
+  path_sound 47 48 [(94,0),(96,0),(98,0),(100,0),(141,0),(144,0),(147,0),(150,0),(156,0),(162,0),(188,0),(235,0),(273,0),(282,1),(307,0),(329,1),(352,0),(376,1),(395,0),(423,1),(440,0),(470,1),(481,0),(517,1),(528,0),(564,1),(570,0),(611,1),(616,0),(658,1),(659,0),(705,1),(1128,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_48 : series 48 49 1176 :=
-  path_sound 48 49 [(96,0),(98,0),(100,0),(102,0),(144,0),(147,0),(150,0),(153,0),(156,0),(162,0),(192,0),(240,0),(277,0),(288,1),(312,0),(336,1),(360,0),(384,1),(402,0),(432,1),(448,0),(480,1),(490,0),(528,1),(539,0),(576,1),(582,0),(624,1),(627,0),(672,1),(1176,2)] (by decide +kernel)
+  path_sound 48 49 [(96,0),(98,0),(100,0),(102,0),(144,0),(147,0),(150,0),(153,0),(156,0),(162,0),(192,0),(240,0),(277,0),(288,1),(312,0),(336,1),(360,0),(384,1),(402,0),(432,1),(448,0),(480,1),(490,0),(528,1),(539,0),(576,1),(582,0),(624,1),(627,0),(672,1),(1176,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_49 : series 49 50 1225 :=
-  path_sound 49 50 [(98,0),(100,0),(102,0),(147,0),(150,0),(153,0),(156,0),(162,0),(168,0),(196,0),(245,0),(284,0),(294,1),(319,0),(343,1),(365,0),(392,1),(409,0),(441,1),(456,0),(490,1),(500,0),(539,1),(549,0),(588,1),(593,0),(637,1),(639,0),(686,1),(1225,2)] (by decide +kernel)
+  path_sound 49 50 [(98,0),(100,0),(102,0),(147,0),(150,0),(153,0),(156,0),(162,0),(168,0),(196,0),(245,0),(284,0),(294,1),(319,0),(343,1),(365,0),(392,1),(409,0),(441,1),(456,0),(490,1),(500,0),(539,1),(549,0),(588,1),(593,0),(637,1),(639,0),(686,1),(1225,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_50 : series 50 51 1275 :=
-  path_sound 50 51 [(100,0),(102,0),(104,0),(150,0),(153,0),(156,0),(159,0),(162,0),(168,0),(200,0),(250,0),(288,0),(300,1),(324,0),(350,1),(372,0),(400,1),(416,0),(450,1),(465,0),(500,1),(510,0),(550,1),(558,0),(600,1),(603,0),(650,1),(1275,2)] (by decide +kernel)
+  path_sound 50 51 [(100,0),(102,0),(104,0),(150,0),(153,0),(156,0),(159,0),(162,0),(168,0),(200,0),(250,0),(288,0),(300,1),(324,0),(350,1),(372,0),(400,1),(416,0),(450,1),(465,0),(500,1),(510,0),(550,1),(558,0),(600,1),(603,0),(650,1),(1275,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_51 : series 51 52 1326 :=
-  path_sound 51 52 [(102,0),(104,0),(106,0),(153,0),(156,0),(159,0),(162,0),(168,0),(174,0),(204,0),(255,0),(295,0),(306,1),(330,0),(357,1),(379,0),(408,1),(425,0),(459,1),(474,0),(510,1),(520,0),(561,1),(568,0),(612,1),(615,0),(663,1),(1326,2)] (by decide +kernel)
+  path_sound 51 52 [(102,0),(104,0),(106,0),(153,0),(156,0),(159,0),(162,0),(168,0),(174,0),(204,0),(255,0),(295,0),(306,1),(330,0),(357,1),(379,0),(408,1),(425,0),(459,1),(474,0),(510,1),(520,0),(561,1),(568,0),(612,1),(615,0),(663,1),(1326,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_52 : series 52 53 1378 :=
-  path_sound 52 53 [(104,0),(106,0),(108,0),(156,0),(159,0),(162,0),(165,0),(168,0),(174,0),(208,0),(260,0),(299,0),(312,1),(336,0),(364,1),(385,0),(416,1),(432,0),(468,1),(482,0),(520,1),(528,0),(572,1),(578,0),(624,1),(1378,2)] (by decide +kernel)
+  path_sound 52 53 [(104,0),(106,0),(108,0),(156,0),(159,0),(162,0),(165,0),(168,0),(174,0),(208,0),(260,0),(299,0),(312,1),(336,0),(364,1),(385,0),(416,1),(432,0),(468,1),(482,0),(520,1),(528,0),(572,1),(578,0),(624,1),(1378,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_53 : series 53 54 1431 :=
-  path_sound 53 54 [(106,0),(108,0),(159,0),(162,0),(165,0),(168,0),(174,0),(180,0),(212,0),(265,0),(305,0),(318,1),(342,0),(371,1),(392,0),(424,1),(440,0),(477,1),(490,0),(530,1),(539,0),(583,1),(588,0),(636,1),(637,0),(689,1),(1431,2)] (by decide +kernel)
+  path_sound 53 54 [(106,0),(108,0),(159,0),(162,0),(165,0),(168,0),(174,0),(180,0),(212,0),(265,0),(305,0),(318,1),(342,0),(371,1),(392,0),(424,1),(440,0),(477,1),(490,0),(530,1),(539,0),(583,1),(588,0),(636,1),(637,0),(689,1),(1431,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_54 : series 54 55 1485 :=
-  path_sound 54 55 [(108,0),(110,0),(162,0),(165,0),(168,0),(171,0),(174,0),(180,0),(216,0),(270,0),(309,0),(324,1),(348,0),(378,1),(400,0),(432,1),(448,0),(486,1),(498,0),(540,1),(546,0),(594,1),(600,0),(648,1),(1485,2)] (by decide +kernel)
+  path_sound 54 55 [(108,0),(110,0),(162,0),(165,0),(168,0),(171,0),(174,0),(180,0),(216,0),(270,0),(309,0),(324,1),(348,0),(378,1),(400,0),(432,1),(448,0),(486,1),(498,0),(540,1),(546,0),(594,1),(600,0),(648,1),(1485,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_55 : series 55 56 1540 :=
-  path_sound 55 56 [(110,0),(112,0),(165,0),(168,0),(171,0),(174,0),(180,0),(186,0),(220,0),(275,0),(316,0),(330,1),(354,0),(385,1),(406,0),(440,1),(455,0),(495,1),(507,0),(550,1),(557,0),(605,1),(609,0),(660,1),(1540,2)] (by decide +kernel)
+  path_sound 55 56 [(110,0),(112,0),(165,0),(168,0),(171,0),(174,0),(180,0),(186,0),(220,0),(275,0),(316,0),(330,1),(354,0),(385,1),(406,0),(440,1),(455,0),(495,1),(507,0),(550,1),(557,0),(605,1),(609,0),(660,1),(1540,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_56 : series 56 57 1596 :=
-  path_sound 56 57 [(112,0),(114,0),(168,0),(171,0),(174,0),(180,0),(186,0),(224,0),(280,0),(320,0),(336,1),(360,0),(392,1),(413,0),(448,1),(462,0),(504,1),(516,0),(560,1),(566,0),(616,1),(618,0),(672,1),(1596,2)] (by decide +kernel)
+  path_sound 56 57 [(112,0),(114,0),(168,0),(171,0),(174,0),(180,0),(186,0),(224,0),(280,0),(320,0),(336,1),(360,0),(392,1),(413,0),(448,1),(462,0),(504,1),(516,0),(560,1),(566,0),(616,1),(618,0),(672,1),(1596,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_57 : series 57 58 1653 :=
-  path_sound 57 58 [(114,0),(171,0),(174,0),(177,0),(180,0),(186,0),(192,0),(228,0),(285,0),(327,0),(342,1),(365,0),(399,1),(420,0),(456,1),(469,0),(513,1),(525,0),(570,1),(575,0),(627,1),(630,0),(684,1),(1653,2)] (by decide +kernel)
+  path_sound 57 58 [(114,0),(171,0),(174,0),(177,0),(180,0),(186,0),(192,0),(228,0),(285,0),(327,0),(342,1),(365,0),(399,1),(420,0),(456,1),(469,0),(513,1),(525,0),(570,1),(575,0),(627,1),(630,0),(684,1),(1653,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_58 : series 58 59 1711 :=
-  path_sound 58 59 [(116,0),(174,0),(177,0),(180,0),(186,0),(192,0),(232,0),(290,0),(330,0),(348,1),(372,0),(406,1),(426,0),(464,1),(476,0),(522,1),(532,0),(580,1),(584,0),(638,1),(639,0),(696,1),(1711,2)] (by decide +kernel)
+  path_sound 58 59 [(116,0),(174,0),(177,0),(180,0),(186,0),(192,0),(232,0),(290,0),(330,0),(348,1),(372,0),(406,1),(426,0),(464,1),(476,0),(522,1),(532,0),(580,1),(584,0),(638,1),(639,0),(696,1),(1711,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_59 : series 59 60 1770 :=
-  path_sound 59 60 [(118,0),(177,0),(180,0),(183,0),(186,0),(192,0),(198,0),(236,0),(295,0),(337,0),(354,1),(377,0),(413,1),(433,0),(472,1),(485,0),(531,1),(540,0),(590,1),(594,0),(649,1),(1770,2)] (by decide +kernel)
+  path_sound 59 60 [(118,0),(177,0),(180,0),(183,0),(186,0),(192,0),(198,0),(236,0),(295,0),(337,0),(354,1),(377,0),(413,1),(433,0),(472,1),(485,0),(531,1),(540,0),(590,1),(594,0),(649,1),(1770,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_60 : series 60 61 1830 :=
-  path_sound 60 61 [(120,0),(180,0),(183,0),(186,0),(192,0),(198,0),(240,0),(300,0),(341,0),(360,1),(384,0),(420,1),(440,0),(480,1),(492,0),(540,1),(550,0),(600,1),(602,0),(660,1),(1830,2)] (by decide +kernel)
+  path_sound 60 61 [(120,0),(180,0),(183,0),(186,0),(192,0),(198,0),(240,0),(300,0),(341,0),(360,1),(384,0),(420,1),(440,0),(480,1),(492,0),(540,1),(550,0),(600,1),(602,0),(660,1),(1830,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_61 : series 61 62 1891 :=
-  path_sound 61 62 [(122,0),(183,0),(186,0),(189,0),(192,0),(198,0),(204,0),(244,0),(305,0),(348,0),(366,1),(389,0),(427,1),(447,0),(488,1),(499,0),(549,1),(558,0),(610,1),(612,0),(671,1),(1891,2)] (by decide +kernel)
+  path_sound 61 62 [(122,0),(183,0),(186,0),(189,0),(192,0),(198,0),(204,0),(244,0),(305,0),(348,0),(366,1),(389,0),(427,1),(447,0),(488,1),(499,0),(549,1),(558,0),(610,1),(612,0),(671,1),(1891,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_62 : series 62 63 1953 :=
-  path_sound 62 63 [(124,0),(186,0),(189,0),(192,0),(198,0),(204,0),(248,0),(310,0),(352,0),(372,1),(395,0),(434,1),(454,0),(496,1),(506,0),(558,1),(567,0),(620,1),(621,0),(682,1),(1953,2)] (by decide +kernel)
+  path_sound 62 63 [(124,0),(186,0),(189,0),(192,0),(198,0),(204,0),(248,0),(310,0),(352,0),(372,1),(395,0),(434,1),(454,0),(496,1),(506,0),(558,1),(567,0),(620,1),(621,0),(682,1),(1953,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_63 : series 63 64 2016 :=
-  path_sound 63 64 [(126,0),(189,0),(192,0),(198,0),(204,0),(210,0),(252,0),(315,0),(359,0),(378,1),(400,0),(441,1),(460,0),(504,1),(515,0),(567,1),(575,0),(630,1),(2016,2)] (by decide +kernel)
+  path_sound 63 64 [(126,0),(189,0),(192,0),(198,0),(204,0),(210,0),(252,0),(315,0),(359,0),(378,1),(400,0),(441,1),(460,0),(504,1),(515,0),(567,1),(575,0),(630,1),(2016,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_64 : series 64 65 2080 :=
-  path_sound 64 65 [(128,0),(192,0),(195,0),(198,0),(204,0),(210,0),(256,0),(320,0),(363,0),(384,1),(406,0),(448,1),(468,0),(512,1),(522,0),(576,1),(584,0),(640,1),(2080,2)] (by decide +kernel)
+  path_sound 64 65 [(128,0),(192,0),(195,0),(198,0),(204,0),(210,0),(256,0),(320,0),(363,0),(384,1),(406,0),(448,1),(468,0),(512,1),(522,0),(576,1),(584,0),(640,1),(2080,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_65 : series 65 66 2145 :=
-  path_sound 65 66 [(130,0),(195,0),(198,0),(204,0),(210,0),(216,0),(260,0),(325,0),(369,0),(390,1),(412,0),(455,1),(474,0),(520,1),(529,0),(585,1),(592,0),(650,1),(2145,2)] (by decide +kernel)
+  path_sound 65 66 [(130,0),(195,0),(198,0),(204,0),(210,0),(216,0),(260,0),(325,0),(369,0),(390,1),(412,0),(455,1),(474,0),(520,1),(529,0),(585,1),(592,0),(650,1),(2145,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_66 : series 66 67 2211 :=
-  path_sound 66 67 [(132,0),(198,0),(201,0),(204,0),(210,0),(216,0),(264,0),(330,0),(373,0),(396,1),(418,0),(462,1),(480,0),(528,1),(536,0),(594,1),(600,0),(660,1),(2211,2)] (by decide +kernel)
+  path_sound 66 67 [(132,0),(198,0),(201,0),(204,0),(210,0),(216,0),(264,0),(330,0),(373,0),(396,1),(418,0),(462,1),(480,0),(528,1),(536,0),(594,1),(600,0),(660,1),(2211,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_67 : series 67 68 2278 :=
-  path_sound 67 68 [(134,0),(201,0),(204,0),(210,0),(216,0),(222,0),(268,0),(335,0),(380,0),(402,1),(424,0),(469,1),(487,0),(536,1),(545,0),(603,1),(609,0),(670,1),(2278,2)] (by decide +kernel)
+  path_sound 67 68 [(134,0),(201,0),(204,0),(210,0),(216,0),(222,0),(268,0),(335,0),(380,0),(402,1),(424,0),(469,1),(487,0),(536,1),(545,0),(603,1),(609,0),(670,1),(2278,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_68 : series 68 69 2346 :=
-  path_sound 68 69 [(136,0),(204,0),(207,0),(210,0),(216,0),(222,0),(272,0),(340,0),(384,0),(408,1),(430,0),(476,1),(494,0),(544,1),(552,0),(612,1),(616,0),(680,1),(2346,2)] (by decide +kernel)
+  path_sound 68 69 [(136,0),(204,0),(207,0),(210,0),(216,0),(222,0),(272,0),(340,0),(384,0),(408,1),(430,0),(476,1),(494,0),(544,1),(552,0),(612,1),(616,0),(680,1),(2346,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_69 : series 69 70 2415 :=
-  path_sound 69 70 [(138,0),(207,0),(210,0),(216,0),(222,0),(228,0),(276,0),(345,0),(390,0),(414,1),(435,0),(483,1),(500,0),(552,1),(560,0),(621,1),(625,0),(690,1),(2415,2)] (by decide +kernel)
+  path_sound 69 70 [(138,0),(207,0),(210,0),(216,0),(222,0),(228,0),(276,0),(345,0),(390,0),(414,1),(435,0),(483,1),(500,0),(552,1),(560,0),(621,1),(625,0),(690,1),(2415,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_70 : series 70 71 2485 :=
-  path_sound 70 71 [(140,0),(210,0),(213,0),(216,0),(222,0),(228,0),(280,0),(350,0),(395,0),(420,1),(440,0),(490,1),(508,0),(560,1),(568,0),(630,1),(634,0),(700,1),(2485,2)] (by decide +kernel)
+  path_sound 70 71 [(140,0),(210,0),(213,0),(216,0),(222,0),(228,0),(280,0),(350,0),(395,0),(420,1),(440,0),(490,1),(508,0),(560,1),(568,0),(630,1),(634,0),(700,1),(2485,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_71 : series 71 72 2556 :=
-  path_sound 71 72 [(142,0),(143,0),(213,0),(214,0),(216,0),(217,0),(222,0),(223,0),(228,0),(229,0),(234,0),(235,0),(284,0),(355,0),(401,0),(426,1),(447,0),(497,1),(515,0),(568,1),(575,0),(639,1),(642,0),(710,1),(2556,2)] (by decide +kernel)
+  path_sound 71 72 [(142,0),(143,0),(213,0),(214,0),(216,0),(217,0),(222,0),(223,0),(228,0),(229,0),(234,0),(235,0),(284,0),(355,0),(401,0),(426,1),(447,0),(497,1),(515,0),(568,1),(575,0),(639,1),(642,0),(710,1),(2556,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_72 : series 72 73 2628 :=
-  path_sound 72 73 [(144,0),(145,0),(216,0),(217,0),(222,0),(223,0),(228,0),(229,0),(234,0),(235,0),(288,0),(360,0),(405,0),(432,1),(452,0),(504,1),(520,0),(576,1),(582,0),(648,1),(650,0),(720,1),(2628,2)] (by decide +kernel)
+  path_sound 72 73 [(144,0),(145,0),(216,0),(217,0),(222,0),(223,0),(228,0),(229,0),(234,0),(235,0),(288,0),(360,0),(405,0),(432,1),(452,0),(504,1),(520,0),(576,1),(582,0),(648,1),(650,0),(720,1),(2628,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_73 : series 73 74 2701 :=
-  path_sound 73 74 [(146,0),(147,0),(219,0),(220,0),(222,0),(223,0),(228,0),(229,0),(234,0),(235,0),(240,0),(241,0),(292,0),(365,0),(412,0),(438,1),(459,0),(511,1),(528,0),(584,1),(590,0),(657,1),(659,0),(730,1),(2701,2)] (by decide +kernel)
+  path_sound 73 74 [(146,0),(147,0),(219,0),(220,0),(222,0),(223,0),(228,0),(229,0),(234,0),(235,0),(240,0),(241,0),(292,0),(365,0),(412,0),(438,1),(459,0),(511,1),(528,0),(584,1),(590,0),(657,1),(659,0),(730,1),(2701,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_74 : series 74 75 2775 :=
-  path_sound 74 75 [(148,0),(149,0),(222,0),(223,0),(228,0),(229,0),(234,0),(235,0),(240,0),(241,0),(296,0),(370,0),(416,0),(444,1),(464,0),(518,1),(534,0),(592,1),(598,0),(666,1),(2775,2)] (by decide +kernel)
+  path_sound 74 75 [(148,0),(149,0),(222,0),(223,0),(228,0),(229,0),(234,0),(235,0),(240,0),(241,0),(296,0),(370,0),(416,0),(444,1),(464,0),(518,1),(534,0),(592,1),(598,0),(666,1),(2775,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_75 : series 75 76 2850 :=
-  path_sound 75 76 [(150,0),(151,0),(225,0),(226,0),(228,0),(229,0),(234,0),(235,0),(240,0),(241,0),(246,0),(247,0),(300,0),(375,0),(423,0),(450,1),(470,0),(525,1),(540,0),(600,1),(605,0),(675,1),(2850,2)] (by decide +kernel)
+  path_sound 75 76 [(150,0),(151,0),(225,0),(226,0),(228,0),(229,0),(234,0),(235,0),(240,0),(241,0),(246,0),(247,0),(300,0),(375,0),(423,0),(450,1),(470,0),(525,1),(540,0),(600,1),(605,0),(675,1),(2850,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_76 : series 76 77 2926 :=
-  path_sound 76 77 [(152,0),(153,0),(228,0),(229,0),(234,0),(235,0),(240,0),(241,0),(246,0),(247,0),(304,0),(380,0),(426,0),(456,1),(476,0),(532,1),(548,0),(608,1),(612,0),(684,1),(2926,2)] (by decide +kernel)
+  path_sound 76 77 [(152,0),(153,0),(228,0),(229,0),(234,0),(235,0),(240,0),(241,0),(246,0),(247,0),(304,0),(380,0),(426,0),(456,1),(476,0),(532,1),(548,0),(608,1),(612,0),(684,1),(2926,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_77 : series 77 78 3003 :=
-  path_sound 77 78 [(154,0),(155,0),(231,0),(232,0),(234,0),(235,0),(240,0),(241,0),(246,0),(247,0),(252,0),(253,0),(308,0),(385,0),(433,0),(462,1),(481,0),(539,1),(555,0),(616,1),(620,0),(693,1),(3003,2)] (by decide +kernel)
+  path_sound 77 78 [(154,0),(155,0),(231,0),(232,0),(234,0),(235,0),(240,0),(241,0),(246,0),(247,0),(252,0),(253,0),(308,0),(385,0),(433,0),(462,1),(481,0),(539,1),(555,0),(616,1),(620,0),(693,1),(3003,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_78 : series 78 79 3081 :=
-  path_sound 78 79 [(156,0),(157,0),(234,0),(235,0),(240,0),(241,0),(246,0),(247,0),(252,0),(253,0),(312,0),(389,0),(390,1),(437,0),(468,1),(488,0),(546,1),(560,0),(624,1),(628,0),(702,1),(3081,2)] (by decide +kernel)
+  path_sound 78 79 [(156,0),(157,0),(234,0),(235,0),(240,0),(241,0),(246,0),(247,0),(252,0),(253,0),(312,0),(389,0),(390,1),(437,0),(468,1),(488,0),(546,1),(560,0),(624,1),(628,0),(702,1),(3081,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_79 : series 79 80 3160 :=
-  path_sound 79 80 [(158,0),(159,0),(237,0),(240,0),(241,0),(246,0),(247,0),(252,0),(253,0),(258,0),(259,0),(316,0),(395,0),(444,0),(474,1),(493,0),(553,1),(568,0),(632,1),(636,0),(711,1),(3160,2)] (by decide +kernel)
+  path_sound 79 80 [(158,0),(159,0),(237,0),(240,0),(241,0),(246,0),(247,0),(252,0),(253,0),(258,0),(259,0),(316,0),(395,0),(444,0),(474,1),(493,0),(553,1),(568,0),(632,1),(636,0),(711,1),(3160,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_80 : series 80 81 3200 :=
-  path_sound 80 81 [(160,0),(161,0),(240,0),(241,0),(246,0),(247,0),(252,0),(253,0),(258,0),(259,0),(320,0),(399,0),(400,1),(448,0),(480,1),(500,0),(560,1),(575,0),(640,1),(644,0),(720,1),(3200,2)] (by decide +kernel)
+  path_sound 80 81 [(160,0),(161,0),(240,0),(241,0),(246,0),(247,0),(252,0),(253,0),(258,0),(259,0),(320,0),(399,0),(400,1),(448,0),(480,1),(500,0),(560,1),(575,0),(640,1),(644,0),(720,1),(3200,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_81 : series 81 82 3240 :=
-  path_sound 81 82 [(162,0),(163,0),(243,0),(246,0),(247,0),(252,0),(253,0),(258,0),(259,0),(264,0),(265,0),(324,0),(405,0),(455,0),(486,1),(505,0),(567,1),(581,0),(648,1),(651,0),(729,1),(3240,2)] (by decide +kernel)
+  path_sound 81 82 [(162,0),(163,0),(243,0),(246,0),(247,0),(252,0),(253,0),(258,0),(259,0),(264,0),(265,0),(324,0),(405,0),(455,0),(486,1),(505,0),(567,1),(581,0),(648,1),(651,0),(729,1),(3240,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_82 : series 82 83 3280 :=
-  path_sound 82 83 [(164,0),(165,0),(246,0),(247,0),(252,0),(253,0),(258,0),(259,0),(264,0),(265,0),(328,0),(408,0),(410,1),(459,0),(492,1),(510,0),(574,1),(588,0),(656,1),(658,0),(738,1),(3280,2)] (by decide +kernel)
+  path_sound 82 83 [(164,0),(165,0),(246,0),(247,0),(252,0),(253,0),(258,0),(259,0),(264,0),(265,0),(328,0),(408,0),(410,1),(459,0),(492,1),(510,0),(574,1),(588,0),(656,1),(658,0),(738,1),(3280,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_83 : series 83 84 3320 :=
-  path_sound 83 84 [(166,0),(167,0),(249,0),(252,0),(253,0),(258,0),(259,0),(264,0),(265,0),(270,0),(271,0),(332,0),(414,0),(415,1),(465,0),(498,1),(516,0),(581,1),(595,0),(664,1),(665,0),(747,1),(3320,2)] (by decide +kernel)
+  path_sound 83 84 [(166,0),(167,0),(249,0),(252,0),(253,0),(258,0),(259,0),(264,0),(265,0),(270,0),(271,0),(332,0),(414,0),(415,1),(465,0),(498,1),(516,0),(581,1),(595,0),(664,1),(665,0),(747,1),(3320,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_84 : series 84 85 3360 :=
-  path_sound 84 85 [(168,0),(169,0),(252,0),(253,0),(258,0),(259,0),(264,0),(265,0),(270,0),(271,0),(336,0),(417,0),(420,1),(469,0),(504,1),(522,0),(588,1),(602,0),(672,1),(3360,2)] (by decide +kernel)
+  path_sound 84 85 [(168,0),(169,0),(252,0),(253,0),(258,0),(259,0),(264,0),(265,0),(270,0),(271,0),(336,0),(417,0),(420,1),(469,0),(504,1),(522,0),(588,1),(602,0),(672,1),(3360,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_85 : series 85 86 3400 :=
-  path_sound 85 86 [(170,0),(171,0),(255,0),(258,0),(259,0),(264,0),(265,0),(270,0),(271,0),(276,0),(277,0),(340,0),(424,0),(425,1),(476,0),(510,1),(528,0),(595,1),(609,0),(680,1),(3400,2)] (by decide +kernel)
+  path_sound 85 86 [(170,0),(171,0),(255,0),(258,0),(259,0),(264,0),(265,0),(270,0),(271,0),(276,0),(277,0),(340,0),(424,0),(425,1),(476,0),(510,1),(528,0),(595,1),(609,0),(680,1),(3400,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_86 : series 86 87 3440 :=
-  path_sound 86 87 [(172,0),(173,0),(258,0),(259,0),(264,0),(265,0),(270,0),(271,0),(276,0),(277,0),(344,0),(427,0),(430,1),(480,0),(516,1),(534,0),(602,1),(616,0),(688,1),(3440,2)] (by decide +kernel)
+  path_sound 86 87 [(172,0),(173,0),(258,0),(259,0),(264,0),(265,0),(270,0),(271,0),(276,0),(277,0),(344,0),(427,0),(430,1),(480,0),(516,1),(534,0),(602,1),(616,0),(688,1),(3440,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_87 : series 87 88 3480 :=
-  path_sound 87 88 [(174,0),(175,0),(261,0),(264,0),(265,0),(270,0),(271,0),(276,0),(277,0),(282,0),(283,0),(348,0),(433,0),(435,1),(486,0),(522,1),(540,0),(609,1),(623,0),(696,1),(3480,2)] (by decide +kernel)
+  path_sound 87 88 [(174,0),(175,0),(261,0),(264,0),(265,0),(270,0),(271,0),(276,0),(277,0),(282,0),(283,0),(348,0),(433,0),(435,1),(486,0),(522,1),(540,0),(609,1),(623,0),(696,1),(3480,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_88 : series 88 89 3520 :=
-  path_sound 88 89 [(176,0),(177,0),(264,0),(265,0),(270,0),(271,0),(276,0),(277,0),(282,0),(283,0),(352,0),(436,0),(440,1),(490,0),(528,1),(546,0),(616,1),(630,0),(704,1),(3520,2)] (by decide +kernel)
+  path_sound 88 89 [(176,0),(177,0),(264,0),(265,0),(270,0),(271,0),(276,0),(277,0),(282,0),(283,0),(352,0),(436,0),(440,1),(490,0),(528,1),(546,0),(616,1),(630,0),(704,1),(3520,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_89 : series 89 90 3560 :=
-  path_sound 89 90 [(178,0),(179,0),(267,0),(270,0),(271,0),(276,0),(277,0),(282,0),(283,0),(288,0),(289,0),(356,0),(443,0),(445,1),(497,0),(534,1),(552,0),(623,1),(636,0),(712,1),(3560,2)] (by decide +kernel)
+  path_sound 89 90 [(178,0),(179,0),(267,0),(270,0),(271,0),(276,0),(277,0),(282,0),(283,0),(288,0),(289,0),(356,0),(443,0),(445,1),(497,0),(534,1),(552,0),(623,1),(636,0),(712,1),(3560,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_90 : series 90 91 3600 :=
-  path_sound 90 91 [(180,0),(181,0),(270,0),(271,0),(276,0),(277,0),(282,0),(283,0),(288,0),(289,0),(360,0),(446,0),(450,1),(501,0),(540,1),(558,0),(630,1),(642,0),(720,1),(3600,2)] (by decide +kernel)
+  path_sound 90 91 [(180,0),(181,0),(270,0),(271,0),(276,0),(277,0),(282,0),(283,0),(288,0),(289,0),(360,0),(446,0),(450,1),(501,0),(540,1),(558,0),(630,1),(642,0),(720,1),(3600,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_91 : series 91 92 3640 :=
-  path_sound 91 92 [(182,0),(183,0),(273,0),(276,0),(277,0),(282,0),(283,0),(288,0),(289,0),(294,0),(295,0),(364,0),(452,0),(455,1),(508,0),(546,1),(564,0),(637,1),(649,0),(728,1),(3640,2)] (by decide +kernel)
+  path_sound 91 92 [(182,0),(183,0),(273,0),(276,0),(277,0),(282,0),(283,0),(288,0),(289,0),(294,0),(295,0),(364,0),(452,0),(455,1),(508,0),(546,1),(564,0),(637,1),(649,0),(728,1),(3640,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_92 : series 92 93 3680 :=
-  path_sound 92 93 [(184,0),(185,0),(276,0),(277,0),(282,0),(283,0),(288,0),(289,0),(294,0),(295,0),(368,0),(456,0),(460,1),(512,0),(552,1),(570,0),(644,1),(656,0),(736,1),(3680,2)] (by decide +kernel)
+  path_sound 92 93 [(184,0),(185,0),(276,0),(277,0),(282,0),(283,0),(288,0),(289,0),(294,0),(295,0),(368,0),(456,0),(460,1),(512,0),(552,1),(570,0),(644,1),(656,0),(736,1),(3680,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_93 : series 93 94 3720 :=
-  path_sound 93 94 [(186,0),(187,0),(279,0),(282,0),(283,0),(288,0),(289,0),(294,0),(295,0),(300,0),(301,0),(372,0),(462,0),(465,1),(519,0),(558,1),(575,0),(651,1),(663,0),(744,1),(3720,2)] (by decide +kernel)
+  path_sound 93 94 [(186,0),(187,0),(279,0),(282,0),(283,0),(288,0),(289,0),(294,0),(295,0),(300,0),(301,0),(372,0),(462,0),(465,1),(519,0),(558,1),(575,0),(651,1),(663,0),(744,1),(3720,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_94 : series 94 95 3760 :=
-  path_sound 94 95 [(188,0),(189,0),(282,0),(283,0),(288,0),(289,0),(294,0),(295,0),(300,0),(301,0),(376,0),(465,0),(470,1),(522,0),(564,1),(580,0),(658,1),(670,0),(752,1),(3760,2)] (by decide +kernel)
+  path_sound 94 95 [(188,0),(189,0),(282,0),(283,0),(288,0),(289,0),(294,0),(295,0),(300,0),(301,0),(376,0),(465,0),(470,1),(522,0),(564,1),(580,0),(658,1),(670,0),(752,1),(3760,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_95 : series 95 96 3800 :=
-  path_sound 95 96 [(190,0),(191,0),(285,0),(288,0),(289,0),(294,0),(295,0),(300,0),(301,0),(306,0),(307,0),(380,0),(471,0),(475,1),(529,0),(570,1),(587,0),(665,1),(676,0),(760,1),(3800,2)] (by decide +kernel)
+  path_sound 95 96 [(190,0),(191,0),(285,0),(288,0),(289,0),(294,0),(295,0),(300,0),(301,0),(306,0),(307,0),(380,0),(471,0),(475,1),(529,0),(570,1),(587,0),(665,1),(676,0),(760,1),(3800,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_96 : series 96 97 3840 :=
-  path_sound 96 97 [(192,0),(193,0),(288,0),(289,0),(294,0),(295,0),(300,0),(301,0),(306,0),(307,0),(384,0),(474,0),(480,1),(533,0),(576,1),(592,0),(672,1),(684,0),(768,1),(3840,2)] (by decide +kernel)
+  path_sound 96 97 [(192,0),(193,0),(288,0),(289,0),(294,0),(295,0),(300,0),(301,0),(306,0),(307,0),(384,0),(474,0),(480,1),(533,0),(576,1),(592,0),(672,1),(684,0),(768,1),(3840,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_97 : series 97 98 3880 :=
-  path_sound 97 98 [(194,0),(195,0),(291,0),(294,0),(295,0),(300,0),(301,0),(306,0),(307,0),(312,0),(313,0),(388,0),(480,0),(485,1),(540,0),(582,1),(599,0),(679,1),(690,0),(776,1),(3880,2)] (by decide +kernel)
+  path_sound 97 98 [(194,0),(195,0),(291,0),(294,0),(295,0),(300,0),(301,0),(306,0),(307,0),(312,0),(313,0),(388,0),(480,0),(485,1),(540,0),(582,1),(599,0),(679,1),(690,0),(776,1),(3880,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_98 : series 98 99 3920 :=
-  path_sound 98 99 [(195,0),(196,0),(197,0),(293,0),(294,0),(295,0),(300,0),(301,0),(306,0),(307,0),(312,0),(313,0),(392,0),(484,0),(490,1),(544,0),(588,1),(604,0),(686,1),(696,0),(784,1),(3920,2)] (by decide +kernel)
+  path_sound 98 99 [(195,0),(196,0),(197,0),(293,0),(294,0),(295,0),(300,0),(301,0),(306,0),(307,0),(312,0),(313,0),(392,0),(484,0),(490,1),(544,0),(588,1),(604,0),(686,1),(696,0),(784,1),(3920,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_99 : series 99 100 3960 :=
-  path_sound 99 100 [(196,0),(198,0),(199,0),(295,0),(297,0),(300,0),(301,0),(306,0),(307,0),(312,0),(313,0),(318,0),(319,0),(396,0),(490,0),(495,1),(550,0),(594,1),(610,0),(693,1),(703,0),(792,1),(3960,2)] (by decide +kernel)
+  path_sound 99 100 [(196,0),(198,0),(199,0),(295,0),(297,0),(300,0),(301,0),(306,0),(307,0),(312,0),(313,0),(318,0),(319,0),(396,0),(490,0),(495,1),(550,0),(594,1),(610,0),(693,1),(703,0),(792,1),(3960,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_100 : series 100 101 4000 :=
-  path_sound 100 101 [(197,0),(200,0),(201,0),(297,0),(300,0),(301,0),(306,0),(307,0),(312,0),(313,0),(318,0),(319,0),(400,0),(493,0),(500,1),(555,0),(600,1),(616,0),(700,1),(710,0),(800,1),(4000,2)] (by decide +kernel)
+  path_sound 100 101 [(197,0),(200,0),(201,0),(297,0),(300,0),(301,0),(306,0),(307,0),(312,0),(313,0),(318,0),(319,0),(400,0),(493,0),(500,1),(555,0),(600,1),(616,0),(700,1),(710,0),(800,1),(4000,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_101 : series 101 102 4040 :=
-  path_sound 101 102 [(198,0),(202,0),(203,0),(299,0),(303,0),(306,0),(307,0),(312,0),(313,0),(318,0),(319,0),(324,0),(325,0),(404,0),(500,0),(505,1),(561,0),(606,1),(622,0),(707,1),(716,0),(808,1),(4040,2)] (by decide +kernel)
+  path_sound 101 102 [(198,0),(202,0),(203,0),(299,0),(303,0),(306,0),(307,0),(312,0),(313,0),(318,0),(319,0),(324,0),(325,0),(404,0),(500,0),(505,1),(561,0),(606,1),(622,0),(707,1),(716,0),(808,1),(4040,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_102 : series 102 103 4080 :=
-  path_sound 102 103 [(199,0),(204,0),(205,0),(301,0),(306,0),(307,0),(312,0),(313,0),(318,0),(319,0),(324,0),(325,0),(408,0),(503,0),(510,1),(565,0),(612,1),(628,0),(714,1),(724,0),(816,1),(4080,2)] (by decide +kernel)
+  path_sound 102 103 [(199,0),(204,0),(205,0),(301,0),(306,0),(307,0),(312,0),(313,0),(318,0),(319,0),(324,0),(325,0),(408,0),(503,0),(510,1),(565,0),(612,1),(628,0),(714,1),(724,0),(816,1),(4080,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_103 : series 103 104 4120 :=
-  path_sound 103 104 [(200,0),(206,0),(207,0),(303,0),(309,0),(312,0),(313,0),(318,0),(319,0),(324,0),(325,0),(330,0),(331,0),(412,0),(508,0),(509,0),(515,1),(572,0),(618,1),(634,0),(721,1),(730,0),(824,1),(4120,2)] (by decide +kernel)
+  path_sound 103 104 [(200,0),(206,0),(207,0),(303,0),(309,0),(312,0),(313,0),(318,0),(319,0),(324,0),(325,0),(330,0),(331,0),(412,0),(508,0),(509,0),(515,1),(572,0),(618,1),(634,0),(721,1),(730,0),(824,1),(4120,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_104 : series 104 105 4160 :=
-  path_sound 104 105 [(201,0),(208,0),(209,0),(305,0),(312,0),(313,0),(318,0),(319,0),(324,0),(325,0),(330,0),(331,0),(416,0),(512,0),(520,1),(576,0),(624,1),(640,0),(728,1),(736,0),(832,1),(4160,2)] (by decide +kernel)
+  path_sound 104 105 [(201,0),(208,0),(209,0),(305,0),(312,0),(313,0),(318,0),(319,0),(324,0),(325,0),(330,0),(331,0),(416,0),(512,0),(520,1),(576,0),(624,1),(640,0),(728,1),(736,0),(832,1),(4160,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_105 : series 105 106 4200 :=
-  path_sound 105 106 [(202,0),(210,0),(211,0),(307,0),(315,0),(318,0),(319,0),(324,0),(325,0),(330,0),(331,0),(336,0),(337,0),(420,0),(516,0),(519,0),(525,1),(582,0),(630,1),(645,0),(735,1),(744,0),(840,1),(4200,2)] (by decide +kernel)
+  path_sound 105 106 [(202,0),(210,0),(211,0),(307,0),(315,0),(318,0),(319,0),(324,0),(325,0),(330,0),(331,0),(336,0),(337,0),(420,0),(516,0),(519,0),(525,1),(582,0),(630,1),(645,0),(735,1),(744,0),(840,1),(4200,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_106 : series 106 107 4240 :=
-  path_sound 106 107 [(203,0),(212,0),(213,0),(309,0),(318,0),(319,0),(324,0),(325,0),(330,0),(331,0),(336,0),(337,0),(424,0),(520,0),(522,0),(530,1),(586,0),(636,1),(650,0),(742,1),(750,0),(848,1),(4240,2)] (by decide +kernel)
+  path_sound 106 107 [(203,0),(212,0),(213,0),(309,0),(318,0),(319,0),(324,0),(325,0),(330,0),(331,0),(336,0),(337,0),(424,0),(520,0),(522,0),(530,1),(586,0),(636,1),(650,0),(742,1),(750,0),(848,1),(4240,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_107 : series 107 108 4280 :=
-  path_sound 107 108 [(204,0),(214,0),(215,0),(311,0),(321,0),(324,0),(325,0),(330,0),(331,0),(336,0),(337,0),(342,0),(343,0),(428,0),(524,0),(528,0),(535,1),(593,0),(642,1),(657,0),(749,1),(756,0),(856,1),(4280,2)] (by decide +kernel)
+  path_sound 107 108 [(204,0),(214,0),(215,0),(311,0),(321,0),(324,0),(325,0),(330,0),(331,0),(336,0),(337,0),(342,0),(343,0),(428,0),(524,0),(528,0),(535,1),(593,0),(642,1),(657,0),(749,1),(756,0),(856,1),(4280,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_108 : series 108 109 4320 :=
-  path_sound 108 109 [(205,0),(216,0),(217,0),(313,0),(324,0),(325,0),(330,0),(331,0),(336,0),(337,0),(342,0),(343,0),(432,0),(528,0),(531,0),(540,1),(597,0),(648,1),(662,0),(756,1),(764,0),(864,1),(4320,2)] (by decide +kernel)
+  path_sound 108 109 [(205,0),(216,0),(217,0),(313,0),(324,0),(325,0),(330,0),(331,0),(336,0),(337,0),(342,0),(343,0),(432,0),(528,0),(531,0),(540,1),(597,0),(648,1),(662,0),(756,1),(764,0),(864,1),(4320,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_109 : series 109 110 4360 :=
-  path_sound 109 110 [(206,0),(218,0),(219,0),(315,0),(327,0),(330,0),(331,0),(336,0),(337,0),(342,0),(343,0),(348,0),(349,0),(436,0),(532,0),(537,0),(545,1),(604,0),(654,1),(669,0),(763,1),(770,0),(872,1),(4360,2)] (by decide +kernel)
+  path_sound 109 110 [(206,0),(218,0),(219,0),(315,0),(327,0),(330,0),(331,0),(336,0),(337,0),(342,0),(343,0),(348,0),(349,0),(436,0),(532,0),(537,0),(545,1),(604,0),(654,1),(669,0),(763,1),(770,0),(872,1),(4360,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_110 : series 110 111 4400 :=
-  path_sound 110 111 [(207,0),(220,0),(221,0),(317,0),(330,0),(331,0),(336,0),(337,0),(342,0),(343,0),(348,0),(349,0),(440,0),(536,0),(540,0),(550,1),(608,0),(660,1),(674,0),(770,1),(777,0),(880,1),(4400,2)] (by decide +kernel)
+  path_sound 110 111 [(207,0),(220,0),(221,0),(317,0),(330,0),(331,0),(336,0),(337,0),(342,0),(343,0),(348,0),(349,0),(440,0),(536,0),(540,0),(550,1),(608,0),(660,1),(674,0),(770,1),(777,0),(880,1),(4400,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_111 : series 111 112 4440 :=
-  path_sound 111 112 [(208,0),(222,0),(223,0),(319,0),(333,0),(336,0),(337,0),(342,0),(343,0),(348,0),(349,0),(354,0),(355,0),(444,0),(540,0),(547,0),(555,1),(615,0),(666,1),(680,0),(777,1),(784,0),(888,1),(4440,2)] (by decide +kernel)
+  path_sound 111 112 [(208,0),(222,0),(223,0),(319,0),(333,0),(336,0),(337,0),(342,0),(343,0),(348,0),(349,0),(354,0),(355,0),(444,0),(540,0),(547,0),(555,1),(615,0),(666,1),(680,0),(777,1),(784,0),(888,1),(4440,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_112 : series 112 113 4480 :=
-  path_sound 112 113 [(209,0),(224,0),(225,0),(321,0),(336,0),(337,0),(342,0),(343,0),(348,0),(349,0),(354,0),(355,0),(448,0),(544,0),(550,0),(560,1),(618,0),(672,1),(685,0),(784,1),(791,0),(896,1),(4480,2)] (by decide +kernel)
+  path_sound 112 113 [(209,0),(224,0),(225,0),(321,0),(336,0),(337,0),(342,0),(343,0),(348,0),(349,0),(354,0),(355,0),(448,0),(544,0),(550,0),(560,1),(618,0),(672,1),(685,0),(784,1),(791,0),(896,1),(4480,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_113 : series 113 114 4520 :=
-  path_sound 113 114 [(210,0),(226,0),(227,0),(323,0),(339,0),(342,0),(343,0),(348,0),(349,0),(354,0),(355,0),(360,0),(361,0),(452,0),(548,0),(556,0),(565,1),(625,0),(678,1),(692,0),(791,1),(798,0),(904,1),(4520,2)] (by decide +kernel)
+  path_sound 113 114 [(210,0),(226,0),(227,0),(323,0),(339,0),(342,0),(343,0),(348,0),(349,0),(354,0),(355,0),(360,0),(361,0),(452,0),(548,0),(556,0),(565,1),(625,0),(678,1),(692,0),(791,1),(798,0),(904,1),(4520,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_114 : series 114 115 4560 :=
-  path_sound 114 115 [(211,0),(228,0),(229,0),(325,0),(342,0),(343,0),(348,0),(349,0),(354,0),(355,0),(360,0),(361,0),(456,0),(552,0),(560,0),(570,1),(629,0),(684,1),(696,0),(798,1),(804,0),(912,1),(4560,2)] (by decide +kernel)
+  path_sound 114 115 [(211,0),(228,0),(229,0),(325,0),(342,0),(343,0),(348,0),(349,0),(354,0),(355,0),(360,0),(361,0),(456,0),(552,0),(560,0),(570,1),(629,0),(684,1),(696,0),(798,1),(804,0),(912,1),(4560,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_115 : series 115 116 4600 :=
-  path_sound 115 116 [(212,0),(230,0),(231,0),(327,0),(345,0),(348,0),(349,0),(354,0),(355,0),(360,0),(361,0),(366,0),(367,0),(460,0),(556,0),(566,0),(575,1),(636,0),(690,1),(704,0),(805,1),(811,0),(920,1),(4600,2)] (by decide +kernel)
+  path_sound 115 116 [(212,0),(230,0),(231,0),(327,0),(345,0),(348,0),(349,0),(354,0),(355,0),(360,0),(361,0),(366,0),(367,0),(460,0),(556,0),(566,0),(575,1),(636,0),(690,1),(704,0),(805,1),(811,0),(920,1),(4600,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_116 : series 116 117 4640 :=
-  path_sound 116 117 [(213,0),(232,0),(233,0),(329,0),(348,0),(349,0),(354,0),(355,0),(360,0),(361,0),(366,0),(367,0),(463,0),(464,0),(560,0),(569,0),(580,1),(640,0),(696,1),(708,0),(812,1),(818,0),(928,1),(4640,2)] (by decide +kernel)
+  path_sound 116 117 [(213,0),(232,0),(233,0),(329,0),(348,0),(349,0),(354,0),(355,0),(360,0),(361,0),(366,0),(367,0),(463,0),(464,0),(560,0),(569,0),(580,1),(640,0),(696,1),(708,0),(812,1),(818,0),(928,1),(4640,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_117 : series 117 118 4680 :=
-  path_sound 117 118 [(214,0),(234,0),(235,0),(331,0),(351,0),(354,0),(355,0),(360,0),(361,0),(366,0),(367,0),(372,0),(373,0),(468,0),(564,0),(576,0),(585,1),(646,0),(702,1),(716,0),(819,1),(825,0),(936,1),(4680,2)] (by decide +kernel)
+  path_sound 117 118 [(214,0),(234,0),(235,0),(331,0),(351,0),(354,0),(355,0),(360,0),(361,0),(366,0),(367,0),(372,0),(373,0),(468,0),(564,0),(576,0),(585,1),(646,0),(702,1),(716,0),(819,1),(825,0),(936,1),(4680,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_118 : series 118 119 4720 :=
-  path_sound 118 119 [(215,0),(236,0),(237,0),(333,0),(354,0),(355,0),(360,0),(361,0),(366,0),(367,0),(372,0),(373,0),(469,0),(472,0),(568,0),(579,0),(590,1),(650,0),(708,1),(720,0),(826,1),(832,0),(944,1),(4720,2)] (by decide +kernel)
+  path_sound 118 119 [(215,0),(236,0),(237,0),(333,0),(354,0),(355,0),(360,0),(361,0),(366,0),(367,0),(372,0),(373,0),(469,0),(472,0),(568,0),(579,0),(590,1),(650,0),(708,1),(720,0),(826,1),(832,0),(944,1),(4720,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_119 : series 119 120 4760 :=
-  path_sound 119 120 [(216,0),(238,0),(239,0),(335,0),(357,0),(360,0),(361,0),(366,0),(367,0),(372,0),(373,0),(378,0),(379,0),(475,0),(476,0),(572,0),(585,0),(595,1),(657,0),(714,1),(728,0),(833,1),(839,0),(952,1),(4760,2)] (by decide +kernel)
+  path_sound 119 120 [(216,0),(238,0),(239,0),(335,0),(357,0),(360,0),(361,0),(366,0),(367,0),(372,0),(373,0),(378,0),(379,0),(475,0),(476,0),(572,0),(585,0),(595,1),(657,0),(714,1),(728,0),(833,1),(839,0),(952,1),(4760,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_120 : series 120 121 4800 :=
-  path_sound 120 121 [(217,0),(240,0),(241,0),(337,0),(360,0),(361,0),(366,0),(367,0),(372,0),(373,0),(378,0),(379,0),(475,0),(480,0),(576,0),(588,0),(600,1),(660,0),(720,1),(732,0),(840,1),(845,0),(960,1),(4800,2)] (by decide +kernel)
+  path_sound 120 121 [(217,0),(240,0),(241,0),(337,0),(360,0),(361,0),(366,0),(367,0),(372,0),(373,0),(378,0),(379,0),(475,0),(480,0),(576,0),(588,0),(600,1),(660,0),(720,1),(732,0),(840,1),(845,0),(960,1),(4800,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_121 : series 121 122 4840 :=
-  path_sound 121 122 [(218,0),(242,0),(243,0),(339,0),(363,0),(366,0),(367,0),(372,0),(373,0),(378,0),(379,0),(384,0),(385,0),(481,0),(484,0),(580,0),(594,0),(605,1),(668,0),(726,1),(740,0),(847,1),(852,0),(968,1),(4840,2)] (by decide +kernel)
+  path_sound 121 122 [(218,0),(242,0),(243,0),(339,0),(363,0),(366,0),(367,0),(372,0),(373,0),(378,0),(379,0),(384,0),(385,0),(481,0),(484,0),(580,0),(594,0),(605,1),(668,0),(726,1),(740,0),(847,1),(852,0),(968,1),(4840,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_122 : series 122 123 4880 :=
-  path_sound 122 123 [(219,0),(244,0),(245,0),(341,0),(366,0),(367,0),(372,0),(373,0),(378,0),(379,0),(384,0),(385,0),(481,0),(488,0),(584,0),(597,0),(610,1),(672,0),(732,1),(744,0),(854,1),(858,0),(976,1),(4880,2)] (by decide +kernel)
+  path_sound 122 123 [(219,0),(244,0),(245,0),(341,0),(366,0),(367,0),(372,0),(373,0),(378,0),(379,0),(384,0),(385,0),(481,0),(488,0),(584,0),(597,0),(610,1),(672,0),(732,1),(744,0),(854,1),(858,0),(976,1),(4880,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_123 : series 123 124 4920 :=
-  path_sound 123 124 [(220,0),(246,0),(247,0),(343,0),(369,0),(372,0),(373,0),(378,0),(379,0),(384,0),(385,0),(390,0),(391,0),(487,0),(492,0),(588,0),(604,0),(615,1),(678,0),(738,1),(751,0),(861,1),(865,0),(984,1),(4920,2)] (by decide +kernel)
+  path_sound 123 124 [(220,0),(246,0),(247,0),(343,0),(369,0),(372,0),(373,0),(378,0),(379,0),(384,0),(385,0),(390,0),(391,0),(487,0),(492,0),(588,0),(604,0),(615,1),(678,0),(738,1),(751,0),(861,1),(865,0),(984,1),(4920,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_124 : series 124 125 4960 :=
-  path_sound 124 125 [(221,0),(248,0),(249,0),(345,0),(372,0),(373,0),(378,0),(379,0),(384,0),(385,0),(390,0),(391,0),(487,0),(496,0),(592,0),(607,0),(620,1),(682,0),(744,1),(756,0),(868,1),(872,0),(992,1),(4960,2)] (by decide +kernel)
+  path_sound 124 125 [(221,0),(248,0),(249,0),(345,0),(372,0),(373,0),(378,0),(379,0),(384,0),(385,0),(390,0),(391,0),(487,0),(496,0),(592,0),(607,0),(620,1),(682,0),(744,1),(756,0),(868,1),(872,0),(992,1),(4960,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_125 : series 125 126 5000 :=
-  path_sound 125 126 [(222,0),(250,0),(251,0),(347,0),(375,0),(378,0),(379,0),(384,0),(385,0),(390,0),(391,0),(396,0),(397,0),(493,0),(500,0),(596,0),(613,0),(625,1),(689,0),(750,1),(763,0),(875,1),(879,0),(1000,1),(5000,2)] (by decide +kernel)
+  path_sound 125 126 [(222,0),(250,0),(251,0),(347,0),(375,0),(378,0),(379,0),(384,0),(385,0),(390,0),(391,0),(396,0),(397,0),(493,0),(500,0),(596,0),(613,0),(625,1),(689,0),(750,1),(763,0),(875,1),(879,0),(1000,1),(5000,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_126 : series 126 127 5040 :=
-  path_sound 126 127 [(223,0),(252,0),(253,0),(349,0),(378,0),(379,0),(384,0),(385,0),(390,0),(391,0),(396,0),(397,0),(493,0),(504,0),(600,0),(616,0),(630,1),(693,0),(756,1),(768,0),(882,1),(885,0),(1008,1),(5040,2)] (by decide +kernel)
+  path_sound 126 127 [(223,0),(252,0),(253,0),(349,0),(378,0),(379,0),(384,0),(385,0),(390,0),(391,0),(396,0),(397,0),(493,0),(504,0),(600,0),(616,0),(630,1),(693,0),(756,1),(768,0),(882,1),(885,0),(1008,1),(5040,2)]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem fullRow_127 : series 127 128 5080 :=
-  path_sound 127 128 [(224,0),(254,0),(255,0),(351,0),(381,0),(384,0),(385,0),(390,0),(391,0),(396,0),(397,0),(402,0),(403,0),(499,0),(508,0),(604,0),(623,0),(635,1),(700,0),(762,1),(775,0),(889,1),(892,0),(1016,1),(5080,2)] (by decide +kernel)
+  path_sound 127 128 [(224,0),(254,0),(255,0),(351,0),(381,0),(384,0),(385,0),(390,0),(391,0),(396,0),(397,0),(402,0),(403,0),(499,0),(508,0),(604,0),(623,0),(635,1),(700,0),(762,1),(775,0),(889,1),(892,0),(1016,1),(5080,2)]
 
 theorem finite_series {K : ℕ} (lo : 23≤K) (hi : K<128) : series K (K+1) (min (40*K) (finiteCount (K-1) K)) := by
   interval_cases K
@@ -1721,7 +1306,6 @@ theorem finite_series {K : ℕ} (lo : 23≤K) (hi : K<128) : series K (K+1) (min
 
 end OMA.QuotaConstruction
 
-
 namespace OMA.QuotaConstruction
 
 namespace Sites
@@ -1799,8 +1383,6 @@ theorem lower_bound {n k j : ℕ} (s : Sites n) (ha : s.admissible)
 
 end OMA.QuotaConstruction
 
-
-
 namespace OMA.QuotaConstruction
 
 /-- For a walk of integers, each repeated visit to a level requires a weak
@@ -1830,8 +1412,6 @@ theorem visit_bound (f : ℕ → ℕ) (d n : ℕ) :
     split_ifs at * <;> (try simp only [Finset.card_insert_of_notMem hn]) <;> omega
 
 end OMA.QuotaConstruction
-
-
 
 namespace OMA.QuotaConstruction
 
@@ -1962,8 +1542,6 @@ theorem comparison_range {p : ℕ→ℕ} {N lo L d : ℕ} (hp : StrictMono p)
 
 end OMA.QuotaConstruction
 
-
-
 namespace OMA.QuotaConstruction
 
 /-- Local site at time a in B(i,H), including the final endpoint. -/
@@ -1997,9 +1575,6 @@ theorem falling_gap (H i t : ℕ) (h : t ≤ H) :
   have e : H = H-t+t := by omega
   nlinarith
 
-theorem block_end (H i : ℕ) :
-    site H i (2*(H-i)+1) = i+(H-i)*(H+i+1) := site_odd _ _ _
-
 /-- Source indices in a negative two-step comparison lie in the progression
 of step H+i+1, and targets in that of step H+i. For a fixed difference the
 source t is unique. -/
@@ -2031,8 +1606,6 @@ theorem negative_unique {H i t v t' v' d : ℕ}
 end OMA.QuotaConstruction
 
 namespace OMA.QuotaConstruction
-
-
 
 def span (H m : ℕ) := 2*(H-low m)+1
 
@@ -2266,12 +1839,6 @@ def rank (H a : ℕ) := (localIndex H a)/2
 
 theorem index_bounds (H a : ℕ) : localIndex H a < span H (blockAt H a) :=
   (local_address H a).2
-
-theorem rank_bound {H a : ℕ} (h : low (blockAt H a)≤H) :
-    rank H a ≤ 2*H-stride H a+1 := by
-  have hu := index_bounds H a
-  dsimp [rank,stride,span] at *
-  omega
 
 theorem index_loc (H a : ℕ) : a = startTime H (blockAt H a) + localIndex H a :=
   (local_address H a).1
@@ -2683,18 +2250,6 @@ end OMA.QuotaConstruction
 
 namespace OMA.QuotaConstruction
 
-
-
-
-
-
-
-
-
-
-
-
-
 private theorem filtered_product {α β : Type*} (S : Finset α) (T : Finset β)
     (P : α×β → Prop) [DecidablePred P] :
     ((S×ˢT).filter P).card = ∑ s ∈ S, (T.filter (fun t => P (s,t))).card := by
@@ -2724,7 +2279,7 @@ theorem flat_num (H d lo hi trim : ℕ) :
     rw [e,Nat.card_Ico]
   · simp [h]
 
-theorem drop_test (H i D : ℕ) (hs : 0<H+i) : allowedDrop H i D ↔ dropTest H i D := by
+theorem drop_test (H i D : ℕ) (hs : 0<H+i := by simp [low]) : allowedDrop H i D ↔ dropTest H i D := by
   simp only [allowedDrop,dropTest,decide_eq_true_eq]
   constructor
   · rintro ⟨h,hp,h₁,h₂⟩
@@ -2862,9 +2417,6 @@ end OMA.QuotaConstruction
 
 namespace OMA.QuotaConstruction
 
-
-
-
 def triSite (K t : ℕ) := triOff K (t%3)+(t/3)*triStride K (t%3)
 def triplePrefix (K j t : ℕ) := if t≤3*j then triSite K t else triSite K (3*j)+(t-3*j)
 
@@ -2890,7 +2442,7 @@ theorem tri_inc {K j t : ℕ} (hj : j<K) (ht : t<3*j) : triSite K t<triSite K (t
   · rw [h,tri_site2,show 3*u+2+1=3*(u+1) by omega,tri_site0]
     nlinarith
 
-theorem prefix_strict {K j : ℕ} (hj : j<K) : StrictMono (triplePrefix K j) := by
+theorem prefix_strict {K j : ℕ} (hj : j<K := by omega) : StrictMono (triplePrefix K j) := by
   apply strictMono_nat_of_lt_succ
   intro t
   by_cases h : t<3*j
@@ -2935,10 +2487,6 @@ private theorem neighboring_ap {S a b a' b' U V : ℕ} (hS : 0<S)
   subst b'
   have he' : a*S=a'*S := by omega
   exact ⟨Nat.eq_of_mul_eq_mul_right hS he',rfl⟩
-
-
-
-
 
 end OMA.QuotaConstruction
 
@@ -3069,7 +2617,7 @@ theorem odd_time {H m : ℕ} (h : 2*m+1≤H+1) :
   have e := even_time (H:=H) (m:=m) (by omega)
   simpa only [rowTime,Finset.sum_range_succ,e] using congrArg (fun x => x+(H-2*m)) e
 
-theorem double_range_sum (i H : ℕ) (hi : i≤H+1) :
+theorem double_range_sum (i H : ℕ) (hi : i≤H+1 := by omega) :
     2*(∑ g ∈ Finset.Icc i H, g) = (H+1-i)*(H+i) := by
   induction H with
   | zero =>
@@ -3091,7 +2639,7 @@ theorem mid_mass {H m : ℕ} (hv : low m≤H) :
     site H (low m) (H-2*m) = ∑ g ∈ Finset.Icc (low m) H, g := by
   let T := H-2*m
   have et : H=2*m+T := by dsimp [T,low] at *; omega
-  have sum := double_range_sum (low m) H (by omega)
+  have sum := double_range_sum (low m) H
   have hh : H+1-low m=T := by dsimp [low,T]; omega
   rw [hh] at sum
   change site H (low m) T = _
@@ -3108,8 +2656,8 @@ theorem mid_mass {H m : ℕ} (hv : low m≤H) :
 theorem full_mass {H m : ℕ} (hv : low m≤H) :
     site H (low m) (span H m) =
       (∑ g ∈ Finset.Icc (low m) H, g) + ∑ g ∈ Finset.Icc (low m+1) H, g := by
-  have a := double_range_sum (low m) H (by omega)
-  have b := double_range_sum (low m+1) H (by omega)
+  have a := double_range_sum (low m) H
+  have b := double_range_sum (low m+1) H
   have c : H+1-low m = (H-low m)+1 := by omega
   have e : H+1-(low m+1)=H-low m := by omega
   rw [c] at a
@@ -3243,7 +2791,7 @@ theorem shift_strict {p : ℕ→ℕ} (h : StrictMono p) (a : ℕ) : StrictMono (
 theorem construction_strict (H j : ℕ) : StrictMono (construction H j) := by
   unfold construction
   split
-  · exact join_mono (prefix_strict (by omega)) (shift_strict (regular_strict H) _) _
+  · exact join_mono (prefix_strict) (shift_strict (regular_strict H) _) _
   · exact join_mono (regular_strict _) (shift_strict (regular_strict H) _) _
 
 theorem regular_zero (H : ℕ) : regularPoint H 0=0 := by
@@ -3309,8 +2857,6 @@ theorem construction_end {H j : ℕ} (hH : 0<H) (hj : j≤H+1) :
 end OMA.QuotaConstruction
 
 namespace OMA.QuotaConstruction
-
-
 
 theorem rep_congr {p q : ℕ→ℕ} {N d : ℕ} (he : ∀ t≤N, p t=q t) :
     representations p N d=representations q N d := by
@@ -3392,7 +2938,6 @@ theorem construction_envelope {H j d : ℕ} (hH : 0<H) (hj : j≤H+1) (hD : H+2�
       exact hp
 
 end OMA.QuotaConstruction
-
 
 namespace OMA.QuotaConstruction
 
@@ -3638,12 +3183,6 @@ theorem regular_advance {H t last : ℕ} (ht : t+2≤rowTime H last) (hi : last�
   dsimp [jump,low] at e
   omega
 
-theorem regular_shift_advance {H first last t : ℕ} (ht : t+2≤rowTime H last-rowTime H first)
-    (hi : last≤H) :
-    H+1 ≤ shift (regularPoint H) (rowTime H first) (t+2)-shift (regularPoint H) (rowTime H first) t := by
-  have h := regular_advance (t:=rowTime H first+t) (last:=last) (by omega) hi
-  simpa only [shift,Nat.add_assoc] using h
-
 theorem middle_seam {H j t : ℕ} (hj : 0<j) (hr : j<H)
     (he : t+1=rowTime (H+1) j) :
     H+1+j ≤ gapValue (regularPoint (H+1)) t +
@@ -3790,7 +3329,7 @@ theorem small_low {H j d : ℕ} (sml : 2*j<H+1) (hj : 0<j) (hd : 0<d) (hl : d<H+
   have tot : totalGaps H j=3*j+M := by dsimp [totalGaps,M]; omega
   let P := triplePrefix (H+1) j
   let Q := shift (regularPoint H) (2*j)
-  have hp : StrictMono P := prefix_strict (by omega)
+  have hp : StrictMono P := prefix_strict
   have hq : StrictMono Q := shift_strict (regular_strict _) _
   unfold construction
   rw [if_pos sml,tot]
@@ -3841,7 +3380,6 @@ theorem small_low {H j d : ℕ} (sml : 2*j<H+1) (hj : 0<j) (hd : 0<d) (hl : d<H+
     simpa only [Q,shift,Nat.add_assoc] using hh
 
 end OMA.QuotaConstruction
-
 
 namespace OMA.QuotaConstruction
 
@@ -3896,7 +3434,7 @@ theorem small_max {H j : ℕ} (sml : 2*j<H+1) (hj : 0<j) :
   let N := 3*j
   let M := rowTime H H-2*j
   let G := join P N Q
-  have hp : StrictMono P := prefix_strict (by omega)
+  have hp : StrictMono P := prefix_strict
   have hq : StrictMono Q := shift_strict (regular_strict _) _
   have hG : StrictMono G := join_mono hp hq _
   obtain ⟨cut,_⟩ := small_cut sml (by omega)
@@ -4000,7 +3538,6 @@ theorem small_max {H j : ℕ} (sml : 2*j<H+1) (hj : 0<j) :
     exact Prod.ext ac (hG.injective ebd)
 
 end OMA.QuotaConstruction
-
 
 namespace OMA.QuotaConstruction
 
@@ -4247,12 +3784,9 @@ theorem div_count_refine {K d : ℕ} (hK : 0<K) (hd : 0<d) :
 
 end OMA.QuotaConstruction
 
-
 namespace OMA.QuotaConstruction
 
-
-
-theorem prefix_formula {K j d : ℕ} (hK : 0<K) (hd : K≤d) :
+theorem prefix_formula {K j d : ℕ} (hd : K≤d) (hK : 0<K := by omega) :
     prefixBound K j d=4+sameCap (2*K) (j+1) d+2*sameCap (2*K+1) j d+
       sameCap (2*K+1) j (d-K)+sameCap (2*K+1) j (d+K) := by
   have a : d+1-(1+K)=d-K := by omega
@@ -4316,7 +3850,7 @@ theorem divisors_separate {K d : ℕ} (hK : 64≤K) (hd : K≤d) (hu : d<40*K)
 
 theorem prefix_sharp {K j d : ℕ} (hK : 64≤K) (hj : 0<j) (hd : K≤d) (hu : d<40*K) :
     prefixBound K j d ≤ 2*j+4 := by
-  rw [prefix_formula (by omega) hd]
+  rw [prefix_formula hd]
   have all := congr_exclusive (by omega : 0<K) hd
   have separate := divisors_separate hK hd hu
   have x := cap_le (2*K) (j+1) d
@@ -4327,7 +3861,6 @@ theorem prefix_sharp {K j d : ℕ} (hK : 64≤K) (hj : 0<j) (hd : K≤d) (hu : d
   split_ifs at * <;> omega
 
 end OMA.QuotaConstruction
-
 
 namespace OMA.QuotaConstruction
 
@@ -4419,7 +3952,6 @@ theorem mixed_overlap {K H d j : ℕ} (hK : 1 ≤ K) (eK : H+1=K) (hd : 0<d)
 
 end OMA.QuotaConstruction
 
-
 namespace OMA.QuotaConstruction
 
 theorem mixed_weight {H d j Q : ℕ} (hH : 0<H) (hd : 0<d) (hj : 0<j) (hJ : j ≤ H+1)
@@ -4499,7 +4031,6 @@ private theorem overlap_room (K d j : ℕ) :
 
 end OMA.QuotaConstruction
 
-
 namespace OMA.QuotaConstruction
 
 theorem weighted_coarse {K d : ℕ} (hK : 0<K) (hd : 0<d) :
@@ -4576,12 +4107,11 @@ theorem drop_restrict {H d lo hi I : ℕ}
   apply (Finset.sum_le_sum single).trans
   simp [Nat.mul_comm]
 
-
 theorem drop_cut2 {H d lo hi : ℕ} (hd : H<d) :
     dropBound H d lo hi ≤ 2*(min hi (((d+1-H)/2-1)/2)+1-lo) := by
   apply drop_restrict
   intro m _ _ e he ht
-  obtain ⟨h,hp,h₁,h₂⟩ := (drop_test H (low m) (d+e) (by simp [low])).mpr ht
+  obtain ⟨h,hp,h₁,h₂⟩ := (drop_test H (low m) (d+e)).mpr ht
   have hh : 2 ≤ h := by
     by_contra! hn
     have h1 : h=1 := by omega
@@ -4594,7 +4124,7 @@ theorem drop_cut3 {H d lo hi : ℕ} (hd : 3*H<d) (top : low hi ≤ H) :
     dropBound H d lo hi ≤ 2*(min hi (((d+1-2*H)/3-1)/2)+1-lo) := by
   apply drop_restrict
   intro m _ hm e he ht
-  obtain ⟨h,hp,h₁,h₂⟩ := (drop_test H (low m) (d+e) (by simp [low])).mpr ht
+  obtain ⟨h,hp,h₁,h₂⟩ := (drop_test H (low m) (d+e)).mpr ht
   have lowle : low m ≤ H := by dsimp [low] at *; omega
   have hh : 3 ≤ h := by
     by_contra! hn
@@ -4605,14 +4135,13 @@ theorem drop_cut3 {H d lo hi : ℕ} (hd : 3*H<d) (top : low hi ≤ H) :
 
 end OMA.QuotaConstruction
 
-
 namespace OMA.QuotaConstruction
 
 theorem drop_cut3_rows {H d lo hi : ℕ} (hd : 2*H+low hi < d) :
     dropBound H d lo hi ≤ 2*(min hi (((d+1-2*H)/3-1)/2)+1-lo) := by
   apply drop_restrict
   intro m _ hm e he ht
-  obtain ⟨h,hp,h₁,h₂⟩ := (drop_test H (low m) (d+e) (by simp [low])).mpr ht
+  obtain ⟨h,hp,h₁,h₂⟩ := (drop_test H (low m) (d+e)).mpr ht
   have hh : 3 ≤ h := by
     by_contra! hn
     have x := Nat.mul_le_mul_right (H+low m) (show h ≤ 2 by omega)
@@ -4647,7 +4176,7 @@ theorem small_multiple {s x : ℕ} (hp : 0 < s) (hu : x < 3*s) (hv : s∣x) :
 
 theorem prefix_light {K j d : ℕ} (hK : 64 ≤ K) (hd : K+2 ≤ d) (cap : d < 4*K)
     (exception : d≠2*K ∧ d≠2*K+1 ∧ d≠3*K+1 ∧ d≠3*K+2) : prefixBound K j d ≤ 4 := by
-  rw [prefix_formula (by omega) (by omega)]
+  rw [prefix_formula (by omega)]
   have inactive {x : ℕ} (hu : x < 3*(2*K+1)) (h : x≠0 ∧ x≠2*K+1 ∧ x≠2*(2*K+1)) :
       ¬2*K+1∣x := fun e => by have f := small_multiple (by omega) hu e; omega
   have a : ¬2*K∣d := fun e => by
@@ -4660,7 +4189,7 @@ theorem prefix_light {K j d : ℕ} (hK : 64 ≤ K) (hd : K+2 ≤ d) (cap : d < 4
 
 theorem prefix_third {K j d : ℕ} (hK : 64 ≤ K) (hd : 3*K ≤ d) (cap : d < 4*K) :
     prefixBound K j d ≤ j+4 := by
-  rw [prefix_formula (by omega) (by omega)]
+  rw [prefix_formula (by omega)]
   have a : ¬2*K∣d := fun e => by
     have f := small_multiple (by omega : 0 < 2*K) (by omega : d < 3*(2*K)) e
     omega
@@ -4703,7 +4232,7 @@ theorem small_twice_flat {H j : ℕ} (hK : 64 ≤ H+1) (hj : 2*j < H+1) :
 
 theorem prefix_twice {K j : ℕ} (hK : 64 ≤ K) :
     prefixBound K j (2*K) ≤ j+4 := by
-  rw [prefix_formula (by omega) (by omega)]
+  rw [prefix_formula (by omega)]
   have a := divisors_separate hK (d:=2*K) (by omega) (by omega) (dvd_refl _)
   have bound := cap_le (2*K) (j+1) (2*K)
   have single : sameCap (2*K) (j+1) (2*K)=j := by simp [sameCap, Nat.div_self (by omega : 0<2*K)]
@@ -4712,7 +4241,6 @@ theorem prefix_twice {K j : ℕ} (hK : 64 ≤ K) :
   omega
   
 end OMA.QuotaConstruction
-
 
 namespace OMA.QuotaConstruction
 
@@ -4799,7 +4327,6 @@ theorem merged_envelope {H j d : ℕ} (hK : 64≤H+1) (hj : 0<j) (hJ : j≤H+1)
     omega
 
 end OMA.QuotaConstruction
-
 
 namespace OMA.QuotaConstruction
 
@@ -4911,7 +4438,6 @@ theorem moderate_arithmetic {K d : ℕ} (hk : 128≤K) (hd : 4*K≤d) (hu : d<8*
     linarith only [cap,qk,hk,part1,part2,part3,part4,part5,part6,part7]
 
 end OMA.QuotaConstruction
-
 
 namespace OMA.QuotaConstruction
 
@@ -5050,7 +4576,6 @@ theorem near128 {H j d : ℕ} (size : 128≤H+1) (hj : 0<j) (hJ : j≤H+1)
 
 end OMA.QuotaConstruction
 
-
 namespace OMA.QuotaConstruction
 
 def widthPairs (p : ℕ→ℕ) (N d l : ℕ) :=
@@ -5154,7 +4679,6 @@ theorem regular_lengths {H t N : ℕ} (ht : 0 < t) (hl : t ≤ H) (tail : N ≤ 
 
 end OMA.QuotaConstruction
 
-
 namespace OMA.QuotaConstruction
 
 theorem first_only {H a : ℕ} (hH : 0 < H) (valid : low (blockAt H a) ≤ H)
@@ -5216,7 +4740,6 @@ private theorem gap_code_injective {u v H l : ℕ} (ul : u<2*(H-l)+1)
         (if (v+2)%2=0 then l+(v+2)/2 else H-(v+2)/2)) (uu : u+2<2*(H-l)+1)
     (vv : v+2<2*(H-l)+1) : u=v := by
   split_ifs at eq <;> omega
-
 
 theorem three_count {H t N : ℕ} (tail : N ≤ rowTime H H) :
     (widthPairs (regularPoint H) N (H+t) 3).card ≤ 
@@ -5292,7 +4815,6 @@ theorem regular_short {H t N : ℕ} (ht : 0 < t) (hl : t ≤ H) (tail : N ≤ ro
   split_ifs at c <;> omega
 
 end OMA.QuotaConstruction
-
 
 namespace OMA.QuotaConstruction
 
@@ -5457,7 +4979,6 @@ theorem changed_shape {H j t a b : ℕ} (sml : 2*j < H+1) (hh : 0 < H)
 
 end OMA.QuotaConstruction
 
-
 namespace OMA.QuotaConstruction
 
 theorem small_near {H j t : ℕ} (hh : 0 < H) (sml : 2*j < H+1) (ht : 0 < t) (lim : t+1 ≤ H) :
@@ -5608,7 +5129,6 @@ theorem mixed_near {H j t : ℕ} (hj : 0 < j) (hJ : j ≤ H+1) (large : H+1 ≤ 
 
 end OMA.QuotaConstruction
 
-
 namespace OMA.QuotaConstruction
 
 private theorem reg_coarse (H d lo hi trim : ℕ) :
@@ -5757,7 +5277,6 @@ theorem large128 {H j d : ℕ} (size : 128 ≤ H+1) (hj : 0 < j) (hJ : j ≤ H+1
 
 end OMA.QuotaConstruction
 
-
 namespace OMA.QuotaConstruction
 
 def evalDigits (B n : ℕ) (f : ℕ→ℕ) := ∑ i ∈ Finset.range n, f i*B^i
@@ -5840,7 +5359,6 @@ theorem radix_pair_count {B N d : ℕ} {p : ℕ→ℕ} (hp : StrictMono p) (widt
   rw [product,radix_digit (by omega) _ _ (by change L+d < 2*L+1; dsimp [L]; omega) cnt (fun i _ => (cap i).trans_lt width)]
 
 end OMA.QuotaConstruction
-
 
 namespace OMA.QuotaConstruction
 
@@ -5930,8 +5448,6 @@ theorem marks_mono {L : List ℕ} (h : ∀ x∈L, 0 < x) : StrictMono (marks L) 
     | zero => simp [marks,marks_zero,p]
     | succ t => exact Nat.add_lt_add_left (tail (show t < t+1 by omega)) g
 
-
-
 def pack (B : ℕ) : List ℕ→Pack
   | [] => ⟨1,1,1⟩
   | g::L =>
@@ -5957,8 +5473,6 @@ theorem pack_spec {L : List ℕ} (B : ℕ) (pos : ∀ g∈L,0 < g) :
     · conv_rhs => rw [sitePoly,Finset.sum_range_succ']
       simp only [marks,Nat.add_sub_add_left,Nat.sub_zero,pow_add]
       exact Nat.add_comm _ _
-
-
 
 theorem digits_spec {B start z n : ℕ} (h : digitsOK B n start z=true) (i : ℕ) (hi : i < n) :
     z/(B^i)%B ≤ start+i := by
@@ -6024,17 +5538,7 @@ theorem cert_sound {L : List ℕ} {N D : ℕ} (verified : cert L N D=true) :
 
 end OMA.QuotaConstruction
 
-
 namespace OMA.QuotaConstruction
-
-
-
-
-
-
-
-
-
 
 def rowCheck (K j : ℕ) := cert (finiteWord K j) (finiteCount (K-1) j) (finiteDiameter (K-1) j)
 
@@ -6058,18 +5562,9 @@ theorem finite_dia_eq (H j : ℕ) : finiteDiameter H j=totalDiameter H j := by
       nlinarith
   omega
 
-
-
-
-
 end OMA.QuotaConstruction
 
-
 namespace OMA.QuotaConstruction
-
-
-
-
 
 theorem joinPack_assoc (a b c : Pack) : joinPack (joinPack a b) c=joinPack a (joinPack b c) := by
   cases a; cases b; cases c
@@ -6077,11 +5572,6 @@ theorem joinPack_assoc (a b c : Pack) : joinPack (joinPack a b) c=joinPack a (jo
   constructor
   · ring
   constructor <;> ring
-
-theorem joinPack_left (a : Pack) : joinPack emptyPack a=a := by cases a; simp [joinPack,emptyPack]
-theorem joinPack_right (a : Pack) : joinPack a emptyPack=a := by cases a; simp [joinPack,emptyPack]
-
-
 
 theorem pairPacks_eval (xs : List Pack) :
     (pairPacks xs).foldr joinPack emptyPack=xs.foldr joinPack emptyPack := by
@@ -6094,8 +5584,6 @@ theorem pairPacks_eval (xs : List Pack) :
       cases xs with
       | nil => rfl
       | cons y ys => exact False.elim (h x y ys rfl)
-
-
 
 theorem multiPack_spec (n : ℕ) (xs : List Pack) : multiPack n xs=xs.foldr joinPack emptyPack := by
   induction n generalizing xs with
@@ -6115,20 +5603,15 @@ theorem foldPack_spec (B : ℕ) (L : List ℕ) :
       1+(v.back+v.scale*B^g)=B^g*v.scale+(1+v.back)
     refine ⟨rfl,?_,?_⟩ <;> ring
 
-
-
 theorem fastPack_eq (B : ℕ) (L : List ℕ) : fastPack B L=pack B L := by
   unfold fastPack
   rw [multiPack_spec]
   exact foldPack_spec _ _
 
-
-
 theorem fastCheck_eq (K j : ℕ) : fastCheck K j=rowCheck K j := by
   simp only [fastCheck,rowCheck,cert,fastPack_eq]
 
 end OMA.QuotaConstruction
-
 
 namespace OMA.QuotaConstruction
 
@@ -6196,10 +5679,7 @@ theorem from_witness (all : ∀ H j, 0<j → j≤H+1 →
 
 end OMA.QuotaConstruction
 
-
 namespace OMA.QuotaConstruction
-
-
 
 theorem quickWeight_eq (K d q : ℕ) : quickWeight K d q=weighted K d q := by
   induction q with
@@ -6210,11 +5690,9 @@ theorem quickWeight_eq (K d q : ℕ) : quickWeight K d q=weighted K d q := by
     rw [Finset.sum_Icc_succ_top (by omega : 1 ≤ q+1)]
     simp only [weighted,Nat.dvd_iff_mod_eq_zero]
 
-
-
 theorem prefix_major {K j j' d : ℕ} (hp : 0 < K) (hd : K ≤ d) (hj : j ≤ j') :
     prefixBound K j d ≤ prefixAt K j' d := by
-  rw [prefix_formula hp hd]
+  rw [prefix_formula hd hp]
   have mono (s t u D : ℕ) (h : t≤u) : sameCap s t D ≤ sameCap s u D := by
     unfold sameCap
     split
@@ -6226,10 +5704,6 @@ theorem prefix_major {K j j' d : ℕ} (hp : 0 < K) (hd : K ≤ d) (hj : j ≤ j'
   have e := mono (2*K+1) j j' (d+K) hj
   unfold prefixAt
   exact Nat.add_le_add (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add_left a 4) z) c) e
-
-
-
-
 
 theorem column_sound {H j d : ℕ} (hH : 0 < H) (hj : 0 < j) (hJ : j ≤ H+1)
     (hd : H+1 < d) (yes : columnBudget (H+1) d=true) :
@@ -6268,8 +5742,6 @@ theorem column_sound {H j d : ℕ} (hH : 0 < H) (hj : 0 < j) (hJ : j ≤ H+1)
     dsimp only [K,Q] at *
     omega
 
-
-
 theorem easy_sound {H j d : ℕ} (hH : 0 < H) (hj : 0 < j) (hJ : j ≤ H+1) (hd : 0 < d)
     (hit : easyCell (H+1) j d=true) :
     representations (construction H j) (totalGaps H j) d ≤ d := by
@@ -6298,14 +5770,7 @@ theorem easy_sound {H j d : ℕ} (hH : 0 < H) (hj : 0 < j) (hJ : j ≤ H+1) (hd 
 
 end OMA.QuotaConstruction
 
-
 namespace OMA.QuotaConstruction
-
-
-
-
-
-
 
 theorem flat_rows (H d lo hi trim : ℕ) : flatBound H d lo hi trim=
     ∑ m ∈ Finset.Icc lo hi,(flatTerm H d trim (H+low m)+flatTerm H d trim (H+low m+1)) := by
@@ -6371,8 +5836,6 @@ theorem trimmed_cost (H d h trim : ℕ) : (∑ m∈Finset.Icc 0 h,rowCost H d tr
       ignore_trim (by omega : 0<h+1)]
     omega
 
-
-
 def fastBound (H j d : ℕ) :=
   let K:=H+1
   let q:=2*(d/K)+1
@@ -6385,17 +5848,12 @@ def fastBound (H j d : ℕ) :=
 theorem fastBound_eq {H j d : ℕ} (hd : H+1≤d) : envelope H j d=fastBound H j d := by
   unfold envelope fastBound stepBase
   by_cases h : 2*j<H+1
-  · simp only [if_pos h,total_rows,trimmed_cost,prefix_formula (Nat.zero_lt_succ H) hd,prefixAt,Nat.add_assoc]
+  · simp only [if_pos h,total_rows,trimmed_cost,prefix_formula hd (Nat.zero_lt_succ H),prefixAt,Nat.add_assoc]
   · simp only [if_neg h,total_rows,cost_slice,prefixCosts,Nat.sub_zero]
 
 end OMA.QuotaConstruction
 
-
 namespace OMA.QuotaConstruction
-
-
-
-
 
 theorem costAt_cached (H d n m r : ℕ) (hr : r≤n) :
     costAt (costTable H d n m (prefixCosts H d m)) r=prefixCosts H d (m+r) := by
@@ -6408,8 +5866,6 @@ theorem costAt_cached (H d n m r : ℕ) (hr : r≤n) :
       change costAt (costTable H d n (m+1) (prefixCosts H d (m+1))) r = _
       rw [ih _ _ (by omega),show m+1+r=m+(r+1) by omega]
 
-
-
 theorem cachedBound_eq (H j d : ℕ) (hj : j≤H+1) :
     cachedBound H j d (costTable H d ((H-1)/2+1) 0 0)
     (costTable (H+1) d (H/2+1) 0 0) = fastBound H j d := by
@@ -6420,10 +5876,7 @@ theorem cachedBound_eq (H j d : ℕ) (hj : j≤H+1) :
 
 end OMA.QuotaConstruction
 
-
 namespace OMA.QuotaConstruction
-
-
 
 theorem smooth_major {K a d : ℕ} (ha : a≤d) (q : ℕ) : weighted K d q ≤ smoothWeight K a q := by
   rw [←quickWeight_eq]
@@ -6433,8 +5886,6 @@ theorem smooth_major {K a d : ℕ} (ha : a≤d) (q : ℕ) : weighted K d q ≤ s
     rw [quickWeight,smoothWeight]
     have h := Nat.div_le_div_right (c:=q+1) ha
     split_ifs <;> omega
-
-
 
 theorem wide_sound {H j a d Q : ℕ} (hH : 0<H) (hj : 0<j) (hJ : j≤H+1)
     (hd : H+1<d) (ha : a≤d) (hz : d/(H+1)≤Q) (verified : wideTest (H+1) a Q=true) :
@@ -6471,22 +5922,11 @@ theorem wide_sound {H j a d Q : ℕ} (hH : 0<H) (hj : 0<j) (hJ : j≤H+1)
 
 end OMA.QuotaConstruction
 
-
 namespace OMA.QuotaConstruction
-
-
 
 end OMA.QuotaConstruction
 
 namespace OMA.QuotaConstruction
-
-
-
-
-
-
-
-
 
 theorem cell_verified {K j d : ℕ} (hK : 1<K) (hj : 0<j) (hJ : j≤K) (hd : K<d)
     (alt : alternative K j=false) (yes : columnCheck K d=true) :
@@ -6504,29 +5944,11 @@ theorem cell_verified {K j d : ℕ} (hK : 1<K) (hj : 0<j) (hJ : j≤K) (hd : K<d
     simp only [remainingCell,alt,Bool.false_or,Bool.or_eq_true,decide_eq_true_eq,Nat.add_sub_cancel,cachedBound_eq H j d hJ,←fastBound_eq hd.le] at cell
     exact cell.elim (easy_sound hH hj hJ pos) ((construction_envelope hH hJ hD).trans)
 
-
-
-
-
-
-
-
-
-
-
 end OMA.QuotaConstruction
-
 
 namespace OMA.QuotaConstruction
 
-
-
-
-
-
-
 end OMA.QuotaConstruction
-
 
 namespace OMA.QuotaConstruction
 
