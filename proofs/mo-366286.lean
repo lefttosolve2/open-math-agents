@@ -1,25 +1,11 @@
 import OMAStatements.S_mo_366286
 
-/-! At each zero or pole, squaring the tame symbol gives a power equation
-in the leading constant of g. Two such equations can be merged using
-Bézout coefficients. The compatibility tests make this operation reversible.
-This proves the classification including common zeros, poles and constants.
-Based on the question of Daniil Rudenko, https://mathoverflow.net/questions/366286.
--/
 
 section
 noncomputable section
 namespace OMA.S_mo_366286
 
-
-
-
-
-
-
-
-
-lemma combineRows_iff (c : ℂˣ) (q r : Row) :
+lemma qv (c : ℂˣ) (q r : Row) :
     rowHolds c (combineRows q r) ↔ c^q.1=q.2 ∧ c^r.1=r.2 := by
   let d : ℤ := Int.gcd q.1 r.1
   let w := q.2 ^ Int.gcdA q.1 r.1 * r.2 ^ Int.gcdB q.1 r.1
@@ -45,7 +31,7 @@ lemma combineRows_iff (c : ℂˣ) (q r : Row) :
       rw [←forward hq hr,←zpow_mul,←zpow_mul,left,right]
       exact ⟨hq,hr⟩
 
-theorem compressRows_iff (c : ℂˣ) (qs : List Row) :
+theorem qq (c : ℂˣ) (qs : List Row) :
     rowHolds c (compressRows qs) ↔ ∀ q∈qs, c^q.1=q.2 := by
   induction qs with
   | nil => simp [compressRows,rowHolds]
@@ -58,9 +44,9 @@ theorem compressRows_iff (c : ℂˣ) (qs : List Row) :
       exact ⟨False.elim,fun hh => ih.mpr hh.2⟩
     | some r =>
       simp only [h,rowHolds] at ih
-      simp only [Option.bind_some,combineRows_iff,ih]
+      simp only [Option.bind_some,qv,ih]
 
-lemma combineRows_norm {q r s : Row} (h : combineRows q r = some s) :
+lemma qr {q r s : Row} (h : combineRows q r = some s) :
     0 ≤ s.1 ∧ (s.1=0 → s.2=1) := by
   unfold combineRows at h
   dsimp only at h
@@ -75,7 +61,7 @@ lemma combineRows_norm {q r s : Row} (h : combineRows q r = some s) :
     simp only [hq,hr,Int.zero_ediv,zpow_zero] at ok
     simp [←ok.1,←ok.2]
 
-lemma compressRows_norm {qs : List Row} {s : Row} (h : compressRows qs = some s) :
+lemma qn {qs : List Row} {s : Row} (h : compressRows qs = some s) :
     0 ≤ s.1 ∧ (s.1=0 → s.2=1) := by
   cases qs with
   | nil =>
@@ -86,11 +72,11 @@ lemma compressRows_norm {qs : List Row} {s : Row} (h : compressRows qs = some s)
     simp only [compressRows] at h
     cases hg : compressRows qs with
     | none => simp [hg] at h
-    | some r => exact combineRows_norm (by simpa [hg] using h)
+    | some r => exact qr (by simpa [hg] using h)
 
-lemma compressed_has_root {qs : List Row} {s : Row} (h : compressRows qs = some s) :
+lemma qg {qs : List Row} {s : Row} (h : compressRows qs = some s) :
     ∃ c : ℂˣ, c^s.1=s.2 := by
-  obtain ⟨hs,h0⟩ := compressRows_norm h
+  obtain ⟨hs,h0⟩ := qn h
   by_cases hz : s.1=0
   · exact ⟨1,by simp [h0 hz,hz]⟩
   have hh : 0<s.1.toNat := by omega
@@ -104,10 +90,7 @@ lemma compressed_has_root {qs : List Row} {s : Row} (h : compressRows qs = some 
   rw [ha,zpow_natCast]
   exact Units.ext hz'
 
-
-
-
-lemma compressRows_exponent {qs : List Row} {s : Row} (h : compressRows qs=some s) :
+lemma qb {qs : List Row} {s : Row} (h : compressRows qs=some s) :
     s.1 = (exponentGCD qs : ℤ) := by
   induction qs generalizing s with
   | nil =>
@@ -125,7 +108,7 @@ lemma compressRows_exponent {qs : List Row} {s : Row} (h : compressRows qs=some 
       injection h with hh
       simp [←hh,exponentGCD,hi]
 
-lemma all_roots (c₀ c w : ℂˣ) (n : ℤ) (h : c₀^n=w) :
+lemma qG (c₀ c w : ℂˣ) (n : ℤ) (h : c₀^n=w) :
     (c^n=w ↔ (c/c₀)^n=1) := by rw [div_zpow,h,div_eq_one]
 
 end OMA.S_mo_366286
@@ -136,35 +119,20 @@ open Polynomial
 namespace OMA.S_mo_366286
 noncomputable section
 
-
-
-
-lemma residual_ne_zero {p : ℂ[X]} (hp : p≠0) (x : ℂ) : residual p x ≠ 0 :=
+lemma q1 {p : ℂ[X]} (hp : p≠0) (x : ℂ) : residual p x ≠ 0 :=
   eval_divByMonic_pow_rootMultiplicity_ne_zero x hp
 
-
-
-lemma asUnit_val {z : ℂ} (hz : z≠0) : (asUnit z : ℂ) = z := by simp [asUnit,hz]
-
-
-
-
-
-
-
-
-
-
+lemma q8 {z : ℂ} (hz : z≠0) : (asUnit z : ℂ) = z := by simp [asUnit,hz]
 
 def tame (f g : RatFunc ℂ) (x : ℂ) : ℂˣ :=
   (-1 : ℂˣ) ^ (ord f x * ord g x) * (unitOf f x ^ ord g x / unitOf g x ^ ord f x)
 
-lemma unitOf_val {f : RatFunc ℂ} (hf : f≠0) (x : ℂ) :
+lemma qj {f : RatFunc ℂ} (hf : f≠0) (x : ℂ) :
     (unitOf f x : ℂ) = residual f.num x / residual f.denom x := by
-  simp [unitOf,asUnit_val (residual_ne_zero (RatFunc.num_ne_zero hf) x),
-    asUnit_val (residual_ne_zero f.denom_ne_zero x)]
+  simp [unitOf,q8 (q1 (RatFunc.num_ne_zero hf) x),
+    q8 (q1 f.denom_ne_zero x)]
 
-lemma ord_off {f : RatFunc ℂ} {x : ℂ} (hx : x ∉ support f) : ord f x=0 := by
+lemma qE {f : RatFunc ℂ} {x : ℂ} (hx : x ∉ support f) : ord f x=0 := by
   simp only [support,Finset.mem_union,Multiset.mem_toFinset,not_or] at hx
   have num (p : ℂ[X]) (hp : x∉p.roots) : p.rootMultiplicity x=0 := by
     by_cases h : p=0
@@ -172,11 +140,11 @@ lemma ord_off {f : RatFunc ℂ} {x : ℂ} (hx : x ∉ support f) : ord f x=0 := 
     · exact rootMultiplicity_eq_zero (fun hr => hp ((mem_roots h).mpr hr))
   simp [ord,num f.num hx.1,num f.denom hx.2]
 
-lemma tame_off (f g : RatFunc ℂ) (x : ℂ) (hx : x ∉ support f ∪ support g) : tame f g x=1 := by
+lemma qI (f g : RatFunc ℂ) (x : ℂ) (hx : x ∉ support f ∪ support g) : tame f g x=1 := by
   rw [Finset.mem_union,not_or] at hx
-  simp [tame,ord_off hx.1,ord_off hx.2]
+  simp [tame,qE hx.1,qE hx.2]
 
-lemma sign_iff_sq (a : ℂˣ) : a=1 ∨ a= -1 ↔ a^2=1 := by
+lemma qD (a : ℂˣ) : a=1 ∨ a= -1 ↔ a^2=1 := by
   constructor
   · rintro (rfl|rfl) <;> norm_num
   · intro h
@@ -185,7 +153,7 @@ lemma sign_iff_sq (a : ℂˣ) : a=1 ∨ a= -1 ↔ a^2=1 := by
     have h' := eq_or_eq_neg_of_sq_eq_sq _ _ (show (a:ℂ)^2=(1:ℂ)^2 by simpa using ha)
     exact h'.imp Units.ext Units.ext
 
-lemma tame_sq_one_iff (f g : RatFunc ℂ) (x : ℂ) :
+lemma qu (f g : RatFunc ℂ) (x : ℂ) :
     tame f g x ^ 2 = 1 ↔ leading g ^ (2 * ord f x) =
       (unitOf f x ^ ord g x / normalizedUnit g x ^ ord f x) ^ 2 := by
   let m := ord f x
@@ -206,42 +174,40 @@ lemma tame_sq_one_iff (f g : RatFunc ℂ) (x : ℂ) :
   rw [hi,div_eq_one]
   exact eq_comm
 
-lemma tame_sign_iff (f g : RatFunc ℂ) (x : ℂ) : tame f g x=1 ∨ tame f g x= -1 ↔
+lemma qh (f g : RatFunc ℂ) (x : ℂ) : tame f g x=1 ∨ tame f g x= -1 ↔
     leading g ^ (2 * ord f x) =
       (unitOf f x ^ ord g x / normalizedUnit g x ^ ord f x) ^ 2 :=
-  (sign_iff_sq _).trans (tame_sq_one_iff f g x)
+  (qD _).trans (qu f g x)
 
-
-
-lemma scale_repr (b : ℂˣ) (f : RatFunc ℂ) :
+lemma qw (b : ℂˣ) (f : RatFunc ℂ) :
     scale b f = algebraMap ℂ[X] (RatFunc ℂ) (C (b:ℂ)*f.num) /
       algebraMap ℂ[X] (RatFunc ℂ) f.denom := by
   rw [map_mul,RatFunc.algebraMap_C,mul_div_assoc,RatFunc.num_div_denom]
   rfl
 
-lemma scale_denom_dvd (b : ℂˣ) (f : RatFunc ℂ) : (scale b f).denom ∣ f.denom :=
-  (RatFunc.denom_dvd f.denom_ne_zero).mpr ⟨_,scale_repr b f⟩
+lemma qa (b : ℂˣ) (f : RatFunc ℂ) : (scale b f).denom ∣ f.denom :=
+  (RatFunc.denom_dvd f.denom_ne_zero).mpr ⟨_,qw b f⟩
 
-lemma scale_cancel (b : ℂˣ) (f : RatFunc ℂ) : scale b⁻¹ (scale b f)=f := by
+lemma qC (b : ℂˣ) (f : RatFunc ℂ) : scale b⁻¹ (scale b f)=f := by
   simp [scale]
 
-lemma denom_scale (b : ℂˣ) (f : RatFunc ℂ) : (scale b f).denom = f.denom := by
-  apply Polynomial.eq_of_dvd_of_natDegree_le_of_leadingCoeff (scale_denom_dvd b f)
+lemma q3 (b : ℂˣ) (f : RatFunc ℂ) : (scale b f).denom = f.denom := by
+  apply Polynomial.eq_of_dvd_of_natDegree_le_of_leadingCoeff (qa b f)
   · apply Polynomial.natDegree_le_of_dvd _ (scale b f).denom_ne_zero
-    simpa [scale_cancel] using (scale_denom_dvd b⁻¹ (scale b f))
+    simpa [qC] using (qa b⁻¹ (scale b f))
   · rw [(RatFunc.monic_denom _).leadingCoeff,(RatFunc.monic_denom _).leadingCoeff]
 
-lemma num_scale (b : ℂˣ) (f : RatFunc ℂ) : (scale b f).num = C (b:ℂ)*f.num := by
-  have eq := (RatFunc.num_mul_eq_mul_denom_iff (x:=scale b f) f.denom_ne_zero).mpr (scale_repr b f)
-  rw [denom_scale] at eq
+lemma qf (b : ℂˣ) (f : RatFunc ℂ) : (scale b f).num = C (b:ℂ)*f.num := by
+  have eq := (RatFunc.num_mul_eq_mul_denom_iff (x:=scale b f) f.denom_ne_zero).mpr (qw b f)
+  rw [q3] at eq
   exact mul_right_cancel₀ f.denom_ne_zero eq
 
-lemma multiplicity_C_mul (b : ℂˣ) (p : ℂ[X]) (x : ℂ) :
+lemma q4 (b : ℂˣ) (p : ℂ[X]) (x : ℂ) :
     (C (b:ℂ)*p).rootMultiplicity x = p.rootMultiplicity x := by
   classical
   rw [←Polynomial.count_roots, Polynomial.roots_C_mul _ b.ne_zero, Polynomial.count_roots]
 
-lemma residual_C_mul (b : ℂˣ) (p : ℂ[X]) (x : ℂ) :
+lemma qx (b : ℂˣ) (p : ℂ[X]) (x : ℂ) :
     residual (C (b:ℂ)*p) x = (b:ℂ)*residual p x := by
   let h : ℂ[X] := (X-C x)^p.rootMultiplicity x
   have hmon : h.Monic := (monic_X_sub_C _).pow _
@@ -251,39 +217,39 @@ lemma residual_C_mul (b : ℂˣ) (p : ℂ[X]) (x : ℂ) :
       _ = C (b:ℂ)*(h*(p /ₘ h)) := by rw [hfac]
       _ = _ := by ring
   unfold residual
-  rw [multiplicity_C_mul]
+  rw [q4]
   change ((C (b:ℂ)*p) /ₘ h).eval x = (b:ℂ)*(p /ₘ h).eval x
   rw [heq,Polynomial.mul_divByMonic_cancel_left _ hmon,Polynomial.eval_mul,Polynomial.eval_C]
 
-lemma ord_scale (b : ℂˣ) (f : RatFunc ℂ) (x : ℂ) : ord (scale b f) x=ord f x := by
-  simp [ord,num_scale,denom_scale,multiplicity_C_mul]
+lemma qF (b : ℂˣ) (f : RatFunc ℂ) (x : ℂ) : ord (scale b f) x=ord f x := by
+  simp [ord,qf,q3,q4]
 
-lemma support_scale (b : ℂˣ) (f : RatFunc ℂ) : support (scale b f)=support f := by
-  simp [support,num_scale,denom_scale,Polynomial.roots_C_mul _ b.ne_zero]
+lemma qz (b : ℂˣ) (f : RatFunc ℂ) : support (scale b f)=support f := by
+  simp [support,qf,q3,Polynomial.roots_C_mul _ b.ne_zero]
 
-lemma scale_ne_zero (b : ℂˣ) {f : RatFunc ℂ} (hf : f≠0) : scale b f ≠ 0 :=
+lemma q6 (b : ℂˣ) {f : RatFunc ℂ} (hf : f≠0) : scale b f ≠ 0 :=
   mul_ne_zero ((_root_.map_ne_zero RatFunc.C).mpr b.ne_zero) hf
 
-lemma unitOf_scale (b : ℂˣ) {f : RatFunc ℂ} (hf : f≠0) (x : ℂ) :
+lemma qB (b : ℂˣ) {f : RatFunc ℂ} (hf : f≠0) (x : ℂ) :
     unitOf (scale b f) x = b*unitOf f x := by
   apply Units.ext
-  rw [unitOf_val (scale_ne_zero b hf),Units.val_mul,unitOf_val hf,num_scale,denom_scale,residual_C_mul]
+  rw [qj (q6 b hf),Units.val_mul,qj hf,qf,q3,qx]
   ring
 
-lemma leading_val {f : RatFunc ℂ} (hf : f≠0) :
+lemma qt {f : RatFunc ℂ} (hf : f≠0) :
     (leading f : ℂ) = f.num.leadingCoeff / f.denom.leadingCoeff := by
-  simp [leading,asUnit_val (Polynomial.leadingCoeff_ne_zero.mpr (RatFunc.num_ne_zero hf)),
-    asUnit_val (Polynomial.leadingCoeff_ne_zero.mpr f.denom_ne_zero)]
+  simp [leading,q8 (Polynomial.leadingCoeff_ne_zero.mpr (RatFunc.num_ne_zero hf)),
+    q8 (Polynomial.leadingCoeff_ne_zero.mpr f.denom_ne_zero)]
 
-lemma leading_scale (b : ℂˣ) {f : RatFunc ℂ} (hf : f≠0) : leading (scale b f) = b*leading f := by
+lemma qi (b : ℂˣ) {f : RatFunc ℂ} (hf : f≠0) : leading (scale b f) = b*leading f := by
   apply Units.ext
-  rw [leading_val (scale_ne_zero b hf),Units.val_mul,leading_val hf,num_scale,denom_scale,
+  rw [qt (q6 b hf),Units.val_mul,qt hf,qf,q3,
     Polynomial.leadingCoeff_mul,Polynomial.leadingCoeff_C]
   ring
 
-lemma normalizedUnit_scale (b : ℂˣ) {f : RatFunc ℂ} (hf : f≠0) (x : ℂ) :
+lemma qd (b : ℂˣ) {f : RatFunc ℂ} (hf : f≠0) (x : ℂ) :
     normalizedUnit (scale b f) x = normalizedUnit f x := by
-  simp [normalizedUnit,unitOf_scale b hf,leading_scale b hf]
+  simp [normalizedUnit,qB b hf,qi b hf]
 
 end
 end OMA.S_mo_366286
@@ -296,11 +262,10 @@ noncomputable section
 
 abbrev emb (p : ℂ[X]) : RatFunc ℂ := algebraMap ℂ[X] (RatFunc ℂ) p
 
-
-def RepresentsAt (x : ℂ) (f : RatFunc ℂ) (u : ℂ) : Prop :=
+def q0 (x : ℂ) (f : RatFunc ℂ) (u : ℂ) : Prop :=
   ∃ p q : ℂ[X], p.eval x ≠ 0 ∧ q.eval x ≠ 0 ∧ f=emb p/emb q ∧ u=p.eval x/q.eval x
 
-lemma RepresentsAt.eval {x u : ℂ} {f : RatFunc ℂ} (h : RepresentsAt x f u) :
+lemma q0.eval {x u : ℂ} {f : RatFunc ℂ} (h : q0 x f u) :
     RatFunc.eval (RingHom.id ℂ) x f = u := by
   obtain ⟨p,q,hp,hq,hf,rfl⟩ := h
   have hq' : q ≠0 := fun he => hq (by simp [he])
@@ -313,76 +278,76 @@ lemma RepresentsAt.eval {x u : ℂ} {f : RatFunc ℂ} (h : RepresentsAt x f u) :
   simp only [Polynomial.eval_mul] at heq
   simpa [RatFunc.eval] using (div_eq_div_iff hd' hq).mpr heq
 
-lemma RepresentsAt.mul {x u v : ℂ} {f g : RatFunc ℂ}
-    (h : RepresentsAt x f u) (k : RepresentsAt x g v) : RepresentsAt x (f*g) (u*v) := by
+lemma q0.mul {x u v : ℂ} {f g : RatFunc ℂ}
+    (h : q0 x f u) (k : q0 x g v) : q0 x (f*g) (u*v) := by
   obtain ⟨p,q,hp,hq,rfl,rfl⟩ := h
   obtain ⟨r,s,hr,hs,rfl,rfl⟩ := k
   exact ⟨p*r,q*s,by simpa only [Polynomial.eval_mul] using mul_ne_zero hp hr,
     by simpa only [Polynomial.eval_mul] using mul_ne_zero hq hs,
     by simp [emb,div_mul_div_comm], by simp [div_mul_div_comm]⟩
 
-lemma RepresentsAt.inv {x u : ℂ} {f : RatFunc ℂ}
-    (h : RepresentsAt x f u) : RepresentsAt x f⁻¹ u⁻¹ := by
+lemma q0.inv {x u : ℂ} {f : RatFunc ℂ}
+    (h : q0 x f u) : q0 x f⁻¹ u⁻¹ := by
   obtain ⟨p,q,hp,hq,rfl,rfl⟩ := h
   exact ⟨q,p,hq,hp,by simp, by simp⟩
 
-lemma represents_one (x : ℂ) : RepresentsAt x 1 1 :=
+lemma qy (x : ℂ) : q0 x 1 1 :=
   ⟨1,1,by simp,by simp,by simp [emb],by simp⟩
 
-lemma RepresentsAt.pow {x u : ℂ} {f : RatFunc ℂ} (h : RepresentsAt x f u) (n : ℕ) :
-    RepresentsAt x (f^n) (u^n) := by
+lemma q0.pow {x u : ℂ} {f : RatFunc ℂ} (h : q0 x f u) (n : ℕ) :
+    q0 x (f^n) (u^n) := by
   induction n with
-  | zero => simpa using represents_one x
+  | zero => simpa using qy x
   | succ k ih => simpa [pow_succ] using ih.mul h
 
-lemma RepresentsAt.zpow {x u : ℂ} {f : RatFunc ℂ} (h : RepresentsAt x f u) (n : ℤ) :
-    RepresentsAt x (f^n) (u^n) := by
+lemma q0.zpow {x u : ℂ} {f : RatFunc ℂ} (h : q0 x f u) (n : ℤ) :
+    q0 x (f^n) (u^n) := by
   cases n with
   | ofNat k => simpa using h.pow k
   | negSucc k => simpa using (h.pow (k+1)).inv
 
-def regPoly (p : ℂ[X]) (x : ℂ) := p /ₘ (X - C x)^p.rootMultiplicity x
+def qk (p : ℂ[X]) (x : ℂ) := p /ₘ (X - C x)^p.rootMultiplicity x
 
-def regPart (f : RatFunc ℂ) (x : ℂ) := emb (regPoly f.num x) / emb (regPoly f.denom x)
+def qe (f : RatFunc ℂ) (x : ℂ) := emb (qk f.num x) / emb (qk f.denom x)
 
-lemma represents_reg {f : RatFunc ℂ} (hf : f≠0) (x : ℂ) :
-    RepresentsAt x (regPart f x) (unitOf f x : ℂ) :=
-  ⟨_,_,residual_ne_zero (RatFunc.num_ne_zero hf) x,residual_ne_zero f.denom_ne_zero x,rfl,unitOf_val hf x⟩
+lemma qc {f : RatFunc ℂ} (hf : f≠0) (x : ℂ) :
+    q0 x (qe f x) (unitOf f x : ℂ) :=
+  ⟨_,_,q1 (RatFunc.num_ne_zero hf) x,q1 f.denom_ne_zero x,rfl,qj hf x⟩
 
-def localParam (x : ℂ) := emb (X-C x)
+def q7 (x : ℂ) := emb (X-C x)
 
-lemma localParam_ne_zero (x : ℂ) : localParam x ≠0 :=
+lemma q5 (x : ℂ) : q7 x ≠0 :=
   RatFunc.algebraMap_ne_zero (X_sub_C_ne_zero x)
 
-lemma factor_at (f : RatFunc ℂ) (x : ℂ) : f = (localParam x)^(ord f x)*regPart f x := by
-  have h (p : ℂ[X]) : emb p = localParam x ^ p.rootMultiplicity x * emb (regPoly p x) := by
-    change _=emb (X-C x) ^ p.rootMultiplicity x * emb (regPoly p x)
-    rw [←map_pow,←map_mul,regPoly,p.pow_mul_divByMonic_rootMultiplicity_eq x]
+lemma qp (f : RatFunc ℂ) (x : ℂ) : f = (q7 x)^(ord f x)*qe f x := by
+  have h (p : ℂ[X]) : emb p = q7 x ^ p.rootMultiplicity x * emb (qk p x) := by
+    change _=emb (X-C x) ^ p.rootMultiplicity x * emb (qk p x)
+    rw [←map_pow,←map_mul,qk,p.pow_mul_divByMonic_rootMultiplicity_eq x]
   calc
     f = emb f.num/emb f.denom := (RatFunc.num_div_denom f).symm
     _ = _ := by
       rw [h f.num,h f.denom]
-      simp [ord,regPart,zpow_sub₀ (localParam_ne_zero x),div_eq_mul_inv,mul_comm,mul_left_comm,mul_assoc]
+      simp [ord,qe,zpow_sub₀ (q5 x),div_eq_mul_inv,mul_comm,mul_left_comm,mul_assoc]
 
-lemma regPart_ne_zero {f : RatFunc ℂ} (hf : f≠0) (x : ℂ) : regPart f x ≠0 := by
+lemma qH {f : RatFunc ℂ} (hf : f≠0) (x : ℂ) : qe f x ≠0 := by
   intro he
-  exact hf (by simpa [he] using factor_at f x)
+  exact hf (by simpa [he] using qp f x)
 
-lemma tame_is_original (f g : RatFunc ℂ) (hf : f≠0) (hg : g≠0) (x : ℂ) :
+lemma qo (f g : RatFunc ℂ) (hf : f≠0) (hg : g≠0) (x : ℂ) :
     (tame f g x : ℂ) = (-1 : ℂ) ^ (ord f x*ord g x) *
        RatFunc.eval (RingHom.id ℂ) x (f^(ord g x)/g^(ord f x)) := by
   let m := ord f x
   let n := ord g x
-  let t := localParam x
-  let F := regPart f x
-  let G := regPart g x
-  have ht : t≠0 := localParam_ne_zero x
+  let t := q7 x
+  let F := qe f x
+  let G := qe g x
+  have ht : t≠0 := q5 x
   have hx : f^n/g^m = F^n/G^m := by
     calc
-      _ = (t^m*F)^n/(t^n*G)^m := congrArg₂ (fun a b : RatFunc ℂ => a^n/b^m) (factor_at f x) (factor_at g x)
+      _ = (t^m*F)^n/(t^n*G)^m := congrArg₂ (fun a b : RatFunc ℂ => a^n/b^m) (qp f x) (qp g x)
       _ = _ := by
         rw [mul_zpow,mul_zpow,←zpow_mul,←zpow_mul,mul_comm n m,mul_div_mul_left _ _ (zpow_ne_zero _ ht)]
-  have he := (((represents_reg hf x).zpow n).mul ((represents_reg hg x).zpow m).inv).eval
+  have he := (((qc hf x).zpow n).mul ((qc hg x).zpow m).inv).eval
   rw [←div_eq_mul_inv,←div_eq_mul_inv] at he
   change _ = _ * RatFunc.eval _ _ (f^n/g^m)
   rw [hx,he]
@@ -396,28 +361,22 @@ section
 noncomputable section
 namespace OMA.S_mo_366286
 
-
-
-
-
-def goodPair (f g : RatFunc ℂ) : Prop :=
+def q2 (f g : RatFunc ℂ) : Prop :=
   ∀ x : ℂ, tame f g x = 1 ∨ tame f g x = -1
 
-
-
-lemma original_iff (f g : RatFunc ℂ) : goodPair f g ↔ rowHolds (leading g) (solve f g) := by
+lemma ql (f g : RatFunc ℂ) : q2 f g ↔ rowHolds (leading g) (solve f g) := by
   classical
-  rw [solve,compressRows_iff]
+  rw [solve,qq]
   constructor
   · intro hg q hm
     obtain ⟨x,_,rfl⟩ := List.mem_map.mp hm
-    exact (tame_sign_iff f g x).mp (hg x)
+    exact (qh f g x).mp (hg x)
   · intro hs x
     by_cases hx : x ∈ support f ∪ support g
-    · exact (tame_sign_iff f g x).mpr (hs (symbolRow f g x) (List.mem_map.mpr ⟨x,Finset.mem_toList.mpr hx,rfl⟩))
-    · exact Or.inl (tame_off f g x hx)
+    · exact (qh f g x).mpr (hs (symbolRow f g x) (List.mem_map.mpr ⟨x,Finset.mem_toList.mpr hx,rfl⟩))
+    · exact Or.inl (qI f g x hx)
 
-lemma count_power_fiber (n : ℕ) (hn : 0<n) (w v : ℂˣ) (hv : v^n=w) :
+lemma qm (n : ℕ) (hn : 0<n) (w v : ℂˣ) (hv : v^n=w) :
     Nat.card {z : ℂˣ // z^n=w} = n := by
   have hne : NeZero n := ⟨hn.ne'⟩
   let e : {z : ℂˣ // z^n=w} ≃ rootsOfUnity n ℂ := {
@@ -435,43 +394,41 @@ section
 noncomputable section
 namespace OMA.S_mo_366286
 
-
-
-lemma withLeading_iff (f g : RatFunc ℂ) (hg : g ≠ 0) (c : ℂˣ) :
-    goodPair f (withLeading g c) ↔ rowHolds c (solve f g) := by
-  rw [original_iff]
+lemma q9 (f g : RatFunc ℂ) (hg : g ≠ 0) (c : ℂˣ) :
+    q2 f (withLeading g c) ↔ rowHolds c (solve f g) := by
+  rw [ql]
   have same : solve f (withLeading g c) = solve f g := by
     unfold solve symbolRows withLeading
-    rw [support_scale]
+    rw [qz]
     have eqrow : symbolRow f (scale (c / leading g) g) = symbolRow f g := by
       funext x
-      simp [symbolRow,ord_scale,normalizedUnit_scale _ hg]
+      simp [symbolRow,qF,qd _ hg]
     rw [eqrow]
   rw [same]
   unfold withLeading
-  rw [leading_scale _ hg]
+  rw [qi _ hg]
   simp
 
 theorem classification (f g : RatFunc ℂ) (_hf : f ≠ 0) (hg : g ≠ 0) :
-    (goodPair f g ↔ rowHolds (leading g) (solve f g)) ∧
-    (∀ c : ℂˣ, goodPair f (withLeading g c) ↔ rowHolds c (solve f g)) ∧
+    (q2 f g ↔ rowHolds (leading g) (solve f g)) ∧
+    (∀ c : ℂˣ, q2 f (withLeading g c) ↔ rowHolds c (solve f g)) ∧
     ∀ (n : ℤ) (w : ℂˣ), solve f g = some (n,w) →
       n = (exponentGCD (symbolRows f g) : ℤ) ∧
-      (∃ c₀ : ℂˣ, ∀ c : ℂˣ, goodPair f (withLeading g c) ↔ (c/c₀)^n = 1) ∧
-      (0<n → Nat.card { c : ℂˣ // goodPair f (withLeading g c) } = n.toNat) := by
-  refine ⟨original_iff _ _,withLeading_iff f g hg,?_⟩
+      (∃ c₀ : ℂˣ, ∀ c : ℂˣ, q2 f (withLeading g c) ↔ (c/c₀)^n = 1) ∧
+      (0<n → Nat.card { c : ℂˣ // q2 f (withLeading g c) } = n.toNat) := by
+  refine ⟨ql _ _,q9 f g hg,?_⟩
   intro n w hw
-  obtain ⟨v,hv⟩ := compressed_has_root hw
+  obtain ⟨v,hv⟩ := qg hw
   change v^n=w at hv
-  have hconst (c : ℂˣ) : goodPair f (withLeading g c) ↔ c^n=w := by
-    rw [withLeading_iff f g hg,hw]
+  have hconst (c : ℂˣ) : q2 f (withLeading g c) ↔ c^n=w := by
+    rw [q9 f g hg,hw]
     rfl
-  refine ⟨compressRows_exponent hw,⟨v,fun c => (hconst c).trans (all_roots v c w n hv)⟩,?_⟩
+  refine ⟨qb hw,⟨v,fun c => (hconst c).trans (qG v c w n hv)⟩,?_⟩
   intro hn
   have hnat : n = (n.toNat : ℤ) := by omega
   have eqn (z : ℂˣ) : z^n = z^n.toNat := by conv_lhs => rw [hnat,zpow_natCast]
   have e := Equiv.subtypeEquivRight (fun c => (hconst c).trans (by rw [eqn]))
-  exact (Nat.card_congr e).trans (count_power_fiber n.toNat (by omega) w v (by rwa [←eqn]))
+  exact (Nat.card_congr e).trans (qm n.toNat (by omega) w v (by rwa [←eqn]))
 
 end OMA.S_mo_366286
 end
@@ -480,15 +437,13 @@ section
 noncomputable section
 namespace OMA.S_mo_366286
 
-
-
-private lemma valid_iff (f g : RatFunc ℂ) (hf : f≠0) (hg : g≠0) :
-    sourcePair f g ↔ goodPair f g := by
-  unfold sourcePair goodPair
+private lemma qA (f g : RatFunc ℂ) (hf : f≠0) (hg : g≠0) :
+    sourcePair f g ↔ q2 f g := by
+  unfold sourcePair q2
   apply forall_congr'
   intro x
   dsimp only
-  rw [←tame_is_original f g hf hg x]
+  rw [←qo f g hf hg x]
   constructor
   · rintro (h|h)
     · exact Or.inl (Units.ext h)
@@ -504,9 +459,9 @@ theorem source_classification (f g : RatFunc ℂ) (hf : f ≠ 0) (hg : g ≠ 0) 
       n = (exponentGCD (symbolRows f g) : ℤ) ∧
       (∃ c₀ : ℂˣ, ∀ c : ℂˣ, sourcePair f (withLeading g c) ↔ (c/c₀)^n = 1) ∧
       (0<n → Nat.card { c : ℂˣ // sourcePair f (withLeading g c) } = n.toNat) := by
-  have hs (c : ℂˣ) : sourcePair f (withLeading g c) ↔ goodPair f (withLeading g c) :=
-    valid_iff _ _ hf (scale_ne_zero _ hg)
-  simp_rw [valid_iff f g hf hg,hs]
+  have hs (c : ℂˣ) : sourcePair f (withLeading g c) ↔ q2 f (withLeading g c) :=
+    qA _ _ hf (q6 _ hg)
+  simp_rw [qA f g hf hg,hs]
   exact classification f g hf hg
 
 end OMA.S_mo_366286
