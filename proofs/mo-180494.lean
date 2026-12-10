@@ -1,18 +1,15 @@
 import OMAStatements.S_mo_180494
-
 namespace OMA.P_mo_180494
 
 open OMA.S_mo_180494
 
-/-! ### Part 1: Natural transformations and simplicial homotopies on nerves -/
-
-private def idFunc (C : Cat) : Func C C where
+private def q0 (C : Cat) : Func C C where
   obj X := X
   map f := f
   map_id _ := rfl
   map_comp _ _ := rfl
 
-private def compFunc {C D E : Cat} (G : Func D E) (F : Func C D) : Func C E where
+private def q3 {C D E : Cat} (G : Func D E) (F : Func C D) : Func C E where
   obj X := G.obj (F.obj X)
   map f := G.map (F.map f)
   map_id X := by rw [F.map_id, G.map_id]
@@ -36,7 +33,7 @@ private def htHom {C D : Cat} {F G : Func C D} (η : NatTrans F G)
   | ⟨1, _⟩, ⟨1, _⟩, _ => G.map f
   | ⟨1, _⟩, ⟨0, _⟩, h => False.elim (Nat.not_succ_le_zero 0 h)
 
-private theorem htHom_id {C D : Cat} {F G : Func C D} (η : NatTrans F G)
+private theorem q4 {C D : Cat} {F G : Func C D} (η : NatTrans F G)
     (X : C.Obj) (a : Fin 2) :
     htHom η (C.id X) a a (Nat.le_refl a.1) = D.id (htObj F G X a) := by
   rcases a with ⟨a, ha⟩
@@ -44,7 +41,7 @@ private theorem htHom_id {C D : Cat} {F G : Func C D} (η : NatTrans F G)
   | 0, _ => exact F.map_id X
   | 1, _ => exact G.map_id X
 
-private theorem htHom_comp {C D : Cat} {F G : Func C D} (η : NatTrans F G)
+private theorem q5 {C D : Cat} {F G : Func C D} (η : NatTrans F G)
     {X Y Z : C.Obj} (g : C.Hom Y Z) (f : C.Hom X Y)
     (a b c : Fin 2) (hab : a.1 ≤ b.1) (hbc : b.1 ≤ c.1) :
     htHom η (C.comp g f) a c (Nat.le_trans hab hbc) =
@@ -70,7 +67,7 @@ private theorem htHom_comp {C D : Cat} {F G : Func C D} (η : NatTrans F G)
   | 1, _, 0, _, 1, _ => exact False.elim (Nat.not_succ_le_zero 0 hab)
   | 1, _, 1, _, 0, _ => exact False.elim (Nat.not_succ_le_zero 0 hbc)
 
-private def nerveHomotopy {C D : Cat} {F G : Func C D} (η : NatTrans F G) :
+private def q6 {C D : Cat} {F G : Func C D} (η : NatTrans F G) :
     SimpHomotopy (nerveMap F) (nerveMap G) where
   homotopy := {
     app := fun p => {
@@ -78,330 +75,323 @@ private def nerveHomotopy {C D : Cat} {F G : Func C D} (η : NatTrans F G) :
       hom := fun i j hij =>
         htHom η (p.1.hom i j hij) (p.2.down.1 i) (p.2.down.1 j) (p.2.down.2 i j hij)
       hom_refl := fun i => by
-        rw [p.1.hom_refl i, htHom_id]
+        rw [p.1.hom_refl i, q4]
       hom_trans := fun i j k hij hjk => by
-        rw [p.1.hom_trans i j k hij hjk, htHom_comp]
+        rw [p.1.hom_trans i j k hij hjk, q5]
     }
     naturality := fun _ _ => rfl
   }
   at_zero _ := rfl
   at_one _ := rfl
 
-private def nerveHomotopyIdComp {C D : Cat} (F : Func C D) (G : Func D C)
-    (η : NatTrans (idFunc C) (compFunc G F)) :
+private def q7 {C D : Cat} (F : Func C D) (G : Func D C)
+    (η : NatTrans (q0 C) (q3 G F)) :
     SimpHomotopy (idSSetHom (nerve C)) (compSSetHom (nerveMap G) (nerveMap F)) where
-  homotopy := (nerveHomotopy η).homotopy
+  homotopy := (q6 η).homotopy
   at_zero _ := rfl
   at_one _ := rfl
 
-/-! ### Part 2: Products, path-object endpoints, and Brown's factorization lemma -/
-
-private theorem id_isIso (C : Cat) (X : C.Obj) : IsIso C (C.id X) :=
+private theorem q8 (C : Cat) (X : C.Obj) : IsIso C (C.id X) :=
   ⟨C.id X, C.id_comp (C.id X), C.id_comp (C.id X)⟩
 
-private theorem id_isWeq (C : CFO) (X : C.cat.Obj) : C.isWeq (C.cat.id X) :=
-  C.iso_isWeq (C.cat.id X) (id_isIso C.cat X)
+private theorem q9 (C : CFO) (X : C.cat.Obj) : C.isWeq (C.cat.id X) :=
+  C.iso_isWeq (C.cat.id X) (q8 C.cat X)
 
-private theorem id_isFib (C : CFO) (X : C.cat.Obj) : C.isFib (C.cat.id X) :=
-  C.iso_isFib (C.cat.id X) (id_isIso C.cat X)
+private theorem qa (C : CFO) (X : C.cat.Obj) : C.isFib (C.cat.id X) :=
+  C.iso_isFib (C.cat.id X) (q8 C.cat X)
 
-private def prodObj (C : CFO) (A B : C.cat.Obj) : C.cat.Obj :=
+private def qb (C : CFO) (A B : C.cat.Obj) : C.cat.Obj :=
   C.pbObj (C.toTerm B) (C.toTerm_isFib B) (C.toTerm A)
 
-private def prodFst (C : CFO) (A B : C.cat.Obj) : C.cat.Hom (prodObj C A B) A :=
+private def qc (C : CFO) (A B : C.cat.Obj) : C.cat.Hom (qb C A B) A :=
   C.pbFst (C.toTerm B) (C.toTerm_isFib B) (C.toTerm A)
 
-private def prodSnd (C : CFO) (A B : C.cat.Obj) : C.cat.Hom (prodObj C A B) B :=
+private def qd (C : CFO) (A B : C.cat.Obj) : C.cat.Hom (qb C A B) B :=
   C.pbSnd (C.toTerm B) (C.toTerm_isFib B) (C.toTerm A)
 
-private def prodPair (C : CFO) {Z A B : C.cat.Obj}
-    (u : C.cat.Hom Z A) (v : C.cat.Hom Z B) : C.cat.Hom Z (prodObj C A B) :=
+private def qe (C : CFO) {Z A B : C.cat.Obj}
+    (u : C.cat.Hom Z A) (v : C.cat.Hom Z B) : C.cat.Hom Z (qb C A B) :=
   C.pbLift (C.toTerm B) (C.toTerm_isFib B) (C.toTerm A) u v (C.toTerm_uniq _ _)
 
-private theorem prodFst_pair (C : CFO) {Z A B : C.cat.Obj}
+private theorem qf (C : CFO) {Z A B : C.cat.Obj}
     (u : C.cat.Hom Z A) (v : C.cat.Hom Z B) :
-    C.cat.comp (prodFst C A B) (prodPair C u v) = u :=
+    C.cat.comp (qc C A B) (qe C u v) = u :=
   C.pbLift_fst _ _ _ u v _
 
-private theorem prodSnd_pair (C : CFO) {Z A B : C.cat.Obj}
+private theorem qg (C : CFO) {Z A B : C.cat.Obj}
     (u : C.cat.Hom Z A) (v : C.cat.Hom Z B) :
-    C.cat.comp (prodSnd C A B) (prodPair C u v) = v :=
+    C.cat.comp (qd C A B) (qe C u v) = v :=
   C.pbLift_snd _ _ _ u v _
 
-private theorem prod_uniq (C : CFO) {Z A B : C.cat.Obj}
-    (h₁ h₂ : C.cat.Hom Z (prodObj C A B))
-    (h1 : C.cat.comp (prodFst C A B) h₁ = C.cat.comp (prodFst C A B) h₂)
-    (h2 : C.cat.comp (prodSnd C A B) h₁ = C.cat.comp (prodSnd C A B) h₂) :
+private theorem qh (C : CFO) {Z A B : C.cat.Obj}
+    (h₁ h₂ : C.cat.Hom Z (qb C A B))
+    (h1 : C.cat.comp (qc C A B) h₁ = C.cat.comp (qc C A B) h₂)
+    (h2 : C.cat.comp (qd C A B) h₁ = C.cat.comp (qd C A B) h₂) :
     h₁ = h₂ :=
   C.pbLift_uniq _ _ _ h₁ h₂ h1 h2
 
-private def prodSwap (C : CFO) (A B : C.cat.Obj) :
-    C.cat.Hom (prodObj C A B) (prodObj C B A) :=
-  prodPair C (prodSnd C A B) (prodFst C A B)
+private def qi (C : CFO) (A B : C.cat.Obj) :
+    C.cat.Hom (qb C A B) (qb C B A) :=
+  qe C (qd C A B) (qc C A B)
 
-private theorem prodSwap_isIso (C : CFO) (A B : C.cat.Obj) :
-    IsIso C.cat (prodSwap C A B) := by
-  refine ⟨prodSwap C B A, ?_, ?_⟩
-  · apply prod_uniq C
-    · dsimp only [prodSwap]
-      rw [C.cat.assoc, prodFst_pair, prodSnd_pair, C.cat.comp_id]
-    · dsimp only [prodSwap]
-      rw [C.cat.assoc, prodSnd_pair, prodFst_pair, C.cat.comp_id]
-  · apply prod_uniq C
-    · dsimp only [prodSwap]
-      rw [C.cat.assoc, prodFst_pair, prodSnd_pair, C.cat.comp_id]
-    · dsimp only [prodSwap]
-      rw [C.cat.assoc, prodSnd_pair, prodFst_pair, C.cat.comp_id]
+private theorem qj (C : CFO) (A B : C.cat.Obj) :
+    IsIso C.cat (qi C A B) := by
+  refine ⟨qi C B A, ?_, ?_⟩
+  · apply qh C
+    · dsimp only [qi]
+      rw [C.cat.assoc, qf, qg, C.cat.comp_id]
+    · dsimp only [qi]
+      rw [C.cat.assoc, qg, qf, C.cat.comp_id]
+  · apply qh C
+    · dsimp only [qi]
+      rw [C.cat.assoc, qf, qg, C.cat.comp_id]
+    · dsimp only [qi]
+      rw [C.cat.assoc, qg, qf, C.cat.comp_id]
 
-private theorem prodSnd_isFib (C : CFO) (A B : C.cat.Obj) :
-    C.isFib (prodSnd C A B) := by
-  have heq : prodSnd C A B = C.cat.comp (prodFst C B A) (prodSwap C A B) := by
-    rw [prodSwap, prodFst_pair]
+private theorem qk (C : CFO) (A B : C.cat.Obj) :
+    C.isFib (qd C A B) := by
+  have heq : qd C A B = C.cat.comp (qc C B A) (qi C A B) := by
+    rw [qi, qf]
   rw [heq]
-  exact C.fib_comp _ _ (C.pbFst_isFib _ _ _) (C.iso_isFib _ (prodSwap_isIso C A B))
+  exact C.fib_comp _ _ (C.pbFst_isFib _ _ _) (C.iso_isFib _ (qj C A B))
 
 private def d0 (C : CFO) (Y : C.cat.Obj) : C.cat.Hom (C.pathObj Y) Y :=
-  C.cat.comp (prodFst C Y Y) (C.pathEnd Y)
+  C.cat.comp (qc C Y Y) (C.pathEnd Y)
 
 private def d1 (C : CFO) (Y : C.cat.Obj) : C.cat.Hom (C.pathObj Y) Y :=
-  C.cat.comp (prodSnd C Y Y) (C.pathEnd Y)
+  C.cat.comp (qd C Y Y) (C.pathEnd Y)
 
-private theorem d0_isFib (C : CFO) (Y : C.cat.Obj) : C.isFib (d0 C Y) :=
+private theorem ql (C : CFO) (Y : C.cat.Obj) : C.isFib (d0 C Y) :=
   C.fib_comp _ _ (C.pbFst_isFib _ _ _) (C.pathEnd_isFib Y)
 
-private theorem d0_comp_refl (C : CFO) (Y : C.cat.Obj) :
+private theorem qm (C : CFO) (Y : C.cat.Obj) :
     C.cat.comp (d0 C Y) (C.pathRefl Y) = C.cat.id Y :=
-  (C.cat.assoc (prodFst C Y Y) (C.pathEnd Y) (C.pathRefl Y)).symm.trans (C.pathEnd_fst_refl Y)
+  (C.cat.assoc (qc C Y Y) (C.pathEnd Y) (C.pathRefl Y)).symm.trans (C.pathEnd_fst_refl Y)
 
-private theorem d1_comp_refl (C : CFO) (Y : C.cat.Obj) :
+private theorem qn (C : CFO) (Y : C.cat.Obj) :
     C.cat.comp (d1 C Y) (C.pathRefl Y) = C.cat.id Y :=
-  (C.cat.assoc (prodSnd C Y Y) (C.pathEnd Y) (C.pathRefl Y)).symm.trans (C.pathEnd_snd_refl Y)
+  (C.cat.assoc (qd C Y Y) (C.pathEnd Y) (C.pathRefl Y)).symm.trans (C.pathEnd_snd_refl Y)
 
-private theorem d0_isWeq (C : CFO) (Y : C.cat.Obj) : C.isWeq (d0 C Y) := by
+private theorem qo (C : CFO) (Y : C.cat.Obj) : C.isWeq (d0 C Y) := by
   apply C.weq_of_comp_right (d0 C Y) (C.pathRefl Y)
-  · rw [d0_comp_refl]
-    exact id_isWeq C Y
+  · rw [qm]
+    exact q9 C Y
   · exact C.pathRefl_isWeq Y
 
-private def pathPbObj (C : CFO) {A Y : C.cat.Obj} (f : C.cat.Hom A Y) : C.cat.Obj :=
-  C.pbObj (d0 C Y) (d0_isFib C Y) f
+private def qp (C : CFO) {A Y : C.cat.Obj} (f : C.cat.Hom A Y) : C.cat.Obj :=
+  C.pbObj (d0 C Y) (ql C Y) f
 
-private def pathPbFst (C : CFO) {A Y : C.cat.Obj} (f : C.cat.Hom A Y) :
-    C.cat.Hom (pathPbObj C f) A :=
-  C.pbFst (d0 C Y) (d0_isFib C Y) f
+private def qq (C : CFO) {A Y : C.cat.Obj} (f : C.cat.Hom A Y) :
+    C.cat.Hom (qp C f) A :=
+  C.pbFst (d0 C Y) (ql C Y) f
 
-private def pathPbSnd (C : CFO) {A Y : C.cat.Obj} (f : C.cat.Hom A Y) :
-    C.cat.Hom (pathPbObj C f) (C.pathObj Y) :=
-  C.pbSnd (d0 C Y) (d0_isFib C Y) f
+private def qr (C : CFO) {A Y : C.cat.Obj} (f : C.cat.Hom A Y) :
+    C.cat.Hom (qp C f) (C.pathObj Y) :=
+  C.pbSnd (d0 C Y) (ql C Y) f
 
-private theorem pathPb_comm (C : CFO) {A Y : C.cat.Obj} (f : C.cat.Hom A Y) :
-    C.cat.comp f (pathPbFst C f) = C.cat.comp (d0 C Y) (pathPbSnd C f) :=
-  C.pbComm (d0 C Y) (d0_isFib C Y) f
+private theorem qs (C : CFO) {A Y : C.cat.Obj} (f : C.cat.Hom A Y) :
+    C.cat.comp f (qq C f) = C.cat.comp (d0 C Y) (qr C f) :=
+  C.pbComm (d0 C Y) (ql C Y) f
 
-private theorem pathPbFst_isFib (C : CFO) {A Y : C.cat.Obj} (f : C.cat.Hom A Y) :
-    C.isFib (pathPbFst C f) :=
-  C.pbFst_isFib (d0 C Y) (d0_isFib C Y) f
+private theorem qt (C : CFO) {A Y : C.cat.Obj} (f : C.cat.Hom A Y) :
+    C.isFib (qq C f) :=
+  C.pbFst_isFib (d0 C Y) (ql C Y) f
 
-private theorem pathPbFst_isWeq (C : CFO) {A Y : C.cat.Obj} (f : C.cat.Hom A Y) :
-    C.isWeq (pathPbFst C f) :=
-  C.pbFst_isWeq (d0 C Y) (d0_isFib C Y) f (d0_isWeq C Y)
+private theorem qu (C : CFO) {A Y : C.cat.Obj} (f : C.cat.Hom A Y) :
+    C.isWeq (qq C f) :=
+  C.pbFst_isWeq (d0 C Y) (ql C Y) f (qo C Y)
 
-/-- Brown's factorization lemma: `d1 ∘ pathPbSnd : A ×_Y Y^I -> Y` is a fibration. -/
-private theorem pathPb_right_isFib (C : CFO) {A Y : C.cat.Obj} (f : C.cat.Hom A Y) :
-    C.isFib (C.cat.comp (d1 C Y) (pathPbSnd C f)) := by
-  let fId : C.cat.Hom (prodObj C A Y) (prodObj C Y Y) :=
-    prodPair C (C.cat.comp f (prodFst C A Y)) (prodSnd C A Y)
+private theorem qv (C : CFO) {A Y : C.cat.Obj} (f : C.cat.Hom A Y) :
+    C.isFib (C.cat.comp (d1 C Y) (qr C f)) := by
+  let fId : C.cat.Hom (qb C A Y) (qb C Y Y) :=
+    qe C (C.cat.comp f (qc C A Y)) (qd C A Y)
   let Q : C.cat.Obj := C.pbObj (C.pathEnd Y) (C.pathEnd_isFib Y) fId
-  let q1 : C.cat.Hom Q (prodObj C A Y) := C.pbFst (C.pathEnd Y) (C.pathEnd_isFib Y) fId
+  let q1 : C.cat.Hom Q (qb C A Y) := C.pbFst (C.pathEnd Y) (C.pathEnd_isFib Y) fId
   let q2 : C.cat.Hom Q (C.pathObj Y) := C.pbSnd (C.pathEnd Y) (C.pathEnd_isFib Y) fId
-  let uP : C.cat.Hom (pathPbObj C f) (prodObj C A Y) :=
-    prodPair C (pathPbFst C f) (C.cat.comp (d1 C Y) (pathPbSnd C f))
-  have hP : C.cat.comp fId uP = C.cat.comp (C.pathEnd Y) (pathPbSnd C f) := by
-    apply prod_uniq C
-    · rw [C.cat.assoc, prodFst_pair, ← C.cat.assoc, prodFst_pair, pathPb_comm]
-      exact (C.cat.assoc (prodFst C Y Y) (C.pathEnd Y) (pathPbSnd C f)).symm
-    · rw [C.cat.assoc, prodSnd_pair, prodSnd_pair]
-      exact (C.cat.assoc (prodSnd C Y Y) (C.pathEnd Y) (pathPbSnd C f)).symm
-  let phi : C.cat.Hom (pathPbObj C f) Q :=
-    C.pbLift (C.pathEnd Y) (C.pathEnd_isFib Y) fId uP (pathPbSnd C f) hP
+  let uP : C.cat.Hom (qp C f) (qb C A Y) :=
+    qe C (qq C f) (C.cat.comp (d1 C Y) (qr C f))
+  have hP : C.cat.comp fId uP = C.cat.comp (C.pathEnd Y) (qr C f) := by
+    apply qh C
+    · rw [C.cat.assoc, qf, ← C.cat.assoc, qf, qs]
+      exact (C.cat.assoc (qc C Y Y) (C.pathEnd Y) (qr C f)).symm
+    · rw [C.cat.assoc, qg, qg]
+      exact (C.cat.assoc (qd C Y Y) (C.pathEnd Y) (qr C f)).symm
+  let phi : C.cat.Hom (qp C f) Q :=
+    C.pbLift (C.pathEnd Y) (C.pathEnd_isFib Y) fId uP (qr C f) hP
   have hphi_fst : C.cat.comp q1 phi = uP := C.pbLift_fst _ _ _ _ _ _
-  have hphi_snd : C.cat.comp q2 phi = pathPbSnd C f := C.pbLift_snd _ _ _ _ _ _
-  have hQ : C.cat.comp f (C.cat.comp (prodFst C A Y) q1) = C.cat.comp (d0 C Y) q2 := by
+  have hphi_snd : C.cat.comp q2 phi = qr C f := C.pbLift_snd _ _ _ _ _ _
+  have hQ : C.cat.comp f (C.cat.comp (qc C A Y) q1) = C.cat.comp (d0 C Y) q2 := by
     have hcomm : C.cat.comp fId q1 = C.cat.comp (C.pathEnd Y) q2 :=
       C.pbComm (C.pathEnd Y) (C.pathEnd_isFib Y) fId
-    have h1 := congrArg (C.cat.comp (prodFst C Y Y)) hcomm
-    rw [C.cat.assoc, prodFst_pair, ← C.cat.assoc] at h1
-    exact h1.trans (C.cat.assoc (prodFst C Y Y) (C.pathEnd Y) q2)
-  let psi : C.cat.Hom Q (pathPbObj C f) :=
-    C.pbLift (d0 C Y) (d0_isFib C Y) f (C.cat.comp (prodFst C A Y) q1) q2 hQ
-  have hpsi_fst : C.cat.comp (pathPbFst C f) psi = C.cat.comp (prodFst C A Y) q1 :=
+    have h1 := congrArg (C.cat.comp (qc C Y Y)) hcomm
+    rw [C.cat.assoc, qf, ← C.cat.assoc] at h1
+    exact h1.trans (C.cat.assoc (qc C Y Y) (C.pathEnd Y) q2)
+  let psi : C.cat.Hom Q (qp C f) :=
+    C.pbLift (d0 C Y) (ql C Y) f (C.cat.comp (qc C A Y) q1) q2 hQ
+  have hpsi_fst : C.cat.comp (qq C f) psi = C.cat.comp (qc C A Y) q1 :=
     C.pbLift_fst _ _ _ _ _ _
-  have hpsi_snd : C.cat.comp (pathPbSnd C f) psi = q2 :=
+  have hpsi_snd : C.cat.comp (qr C f) psi = q2 :=
     C.pbLift_snd _ _ _ _ _ _
   have hphi_iso : IsIso C.cat phi := by
     refine ⟨psi, ?_, ?_⟩
-    · apply C.pbLift_uniq (d0 C Y) (d0_isFib C Y) f
-      · change C.cat.comp (pathPbFst C f) (C.cat.comp psi phi) =
-          C.cat.comp (pathPbFst C f) (C.cat.id _)
-        rw [C.cat.assoc, hpsi_fst, ← C.cat.assoc, hphi_fst, prodFst_pair, C.cat.comp_id]
-      · change C.cat.comp (pathPbSnd C f) (C.cat.comp psi phi) =
-          C.cat.comp (pathPbSnd C f) (C.cat.id _)
+    · apply C.pbLift_uniq (d0 C Y) (ql C Y) f
+      · change C.cat.comp (qq C f) (C.cat.comp psi phi) =
+          C.cat.comp (qq C f) (C.cat.id _)
+        rw [C.cat.assoc, hpsi_fst, ← C.cat.assoc, hphi_fst, qf, C.cat.comp_id]
+      · change C.cat.comp (qr C f) (C.cat.comp psi phi) =
+          C.cat.comp (qr C f) (C.cat.id _)
         rw [C.cat.assoc, hpsi_snd, hphi_snd, C.cat.comp_id]
     · apply C.pbLift_uniq (C.pathEnd Y) (C.pathEnd_isFib Y) fId
       · change C.cat.comp q1 (C.cat.comp phi psi) = C.cat.comp q1 (C.cat.id Q)
         rw [C.cat.assoc, hphi_fst, C.cat.comp_id]
-        apply prod_uniq C
-        · rw [C.cat.assoc, prodFst_pair, hpsi_fst]
-        · rw [C.cat.assoc, prodSnd_pair, ← C.cat.assoc, hpsi_snd]
+        apply qh C
+        · rw [C.cat.assoc, qf, hpsi_fst]
+        · rw [C.cat.assoc, qg, ← C.cat.assoc, hpsi_snd]
           have hcomm : C.cat.comp fId q1 = C.cat.comp (C.pathEnd Y) q2 :=
             C.pbComm (C.pathEnd Y) (C.pathEnd_isFib Y) fId
-          have h2 := congrArg (C.cat.comp (prodSnd C Y Y)) hcomm
-          rw [C.cat.assoc, prodSnd_pair] at h2
-          exact (h2.trans (C.cat.assoc (prodSnd C Y Y) (C.pathEnd Y) q2)).symm
+          have h2 := congrArg (C.cat.comp (qd C Y Y)) hcomm
+          rw [C.cat.assoc, qg] at h2
+          exact (h2.trans (C.cat.assoc (qd C Y Y) (C.pathEnd Y) q2)).symm
       · change C.cat.comp q2 (C.cat.comp phi psi) = C.cat.comp q2 (C.cat.id Q)
         rw [C.cat.assoc, hphi_snd, hpsi_snd, C.cat.comp_id]
-  have hfac : C.cat.comp (d1 C Y) (pathPbSnd C f) =
-      C.cat.comp (prodSnd C A Y) (C.cat.comp q1 phi) := by
-    rw [hphi_fst, prodSnd_pair]
+  have hfac : C.cat.comp (d1 C Y) (qr C f) =
+      C.cat.comp (qd C A Y) (C.cat.comp q1 phi) := by
+    rw [hphi_fst, qg]
   rw [hfac]
-  exact C.fib_comp _ _ (prodSnd_isFib C A Y)
+  exact C.fib_comp _ _ (qk C A Y)
     (C.fib_comp _ _ (C.pbFst_isFib _ _ _) (C.iso_isFib _ hphi_iso))
 
-/-! ### Part 3: Functorial fibrant replacement on `SpanCat` and homotopy equivalence -/
-
-private def replaceObj (C : CFO) {X Y : C.cat.Obj} (s : SpanObj C X Y) : FibSpanObj C X Y where
+private def qw (C : CFO) {X Y : C.cat.Obj} (s : SpanObj C X Y) : FibSpanObj C X Y where
   span := {
-    apex := pathPbObj C s.right
-    left := C.cat.comp s.left (pathPbFst C s.right)
-    right := C.cat.comp (d1 C Y) (pathPbSnd C s.right)
+    apex := qp C s.right
+    left := C.cat.comp s.left (qq C s.right)
+    right := C.cat.comp (d1 C Y) (qr C s.right)
     left_trivFib :=
-      ⟨C.weq_comp _ _ s.left_trivFib.1 (pathPbFst_isWeq C s.right),
-       C.fib_comp _ _ s.left_trivFib.2 (pathPbFst_isFib C s.right)⟩
+      ⟨C.weq_comp _ _ s.left_trivFib.1 (qu C s.right),
+       C.fib_comp _ _ s.left_trivFib.2 (qt C s.right)⟩
   }
-  right_fib := pathPb_right_isFib C s.right
+  right_fib := qv C s.right
 
-private def replaceMapHom (C : CFO) {X Y : C.cat.Obj} {s t : SpanObj C X Y}
-    (m : SpanHom C s t) : C.cat.Hom (pathPbObj C s.right) (pathPbObj C t.right) :=
-  C.pbLift (d0 C Y) (d0_isFib C Y) t.right
-    (C.cat.comp m.hom (pathPbFst C s.right))
-    (pathPbSnd C s.right)
-    (by rw [C.cat.assoc, m.right_comm, pathPb_comm])
+private def qx (C : CFO) {X Y : C.cat.Obj} {s t : SpanObj C X Y}
+    (m : SpanHom C s t) : C.cat.Hom (qp C s.right) (qp C t.right) :=
+  C.pbLift (d0 C Y) (ql C Y) t.right
+    (C.cat.comp m.hom (qq C s.right))
+    (qr C s.right)
+    (by rw [C.cat.assoc, m.right_comm, qs])
 
-private theorem replaceMapHom_fst (C : CFO) {X Y : C.cat.Obj} {s t : SpanObj C X Y}
+private theorem qy (C : CFO) {X Y : C.cat.Obj} {s t : SpanObj C X Y}
     (m : SpanHom C s t) :
-    C.cat.comp (pathPbFst C t.right) (replaceMapHom C m) =
-      C.cat.comp m.hom (pathPbFst C s.right) :=
+    C.cat.comp (qq C t.right) (qx C m) =
+      C.cat.comp m.hom (qq C s.right) :=
   C.pbLift_fst _ _ _ _ _ _
 
-private theorem replaceMapHom_snd (C : CFO) {X Y : C.cat.Obj} {s t : SpanObj C X Y}
+private theorem qz (C : CFO) {X Y : C.cat.Obj} {s t : SpanObj C X Y}
     (m : SpanHom C s t) :
-    C.cat.comp (pathPbSnd C t.right) (replaceMapHom C m) = pathPbSnd C s.right :=
+    C.cat.comp (qr C t.right) (qx C m) = qr C s.right :=
   C.pbLift_snd _ _ _ _ _ _
 
-private def replaceMap (C : CFO) {X Y : C.cat.Obj} {s t : SpanObj C X Y}
-    (m : SpanHom C s t) : SpanHom C (replaceObj C s).span (replaceObj C t).span where
-  hom := replaceMapHom C m
+private def qA (C : CFO) {X Y : C.cat.Obj} {s t : SpanObj C X Y}
+    (m : SpanHom C s t) : SpanHom C (qw C s).span (qw C t).span where
+  hom := qx C m
   left_comm := by
-    dsimp only [replaceObj]
-    rw [← C.cat.assoc, replaceMapHom_fst, C.cat.assoc, m.left_comm]
+    dsimp only [qw]
+    rw [← C.cat.assoc, qy, C.cat.assoc, m.left_comm]
   right_comm := by
-    dsimp only [replaceObj]
-    rw [← C.cat.assoc, replaceMapHom_snd]
+    dsimp only [qw]
+    rw [← C.cat.assoc, qz]
 
-private def replaceFunc (C : CFO) (X Y : C.cat.Obj) :
+private def qB (C : CFO) (X Y : C.cat.Obj) :
     Func (SpanCat C X Y) (SpanCat' C X Y) where
-  obj s := replaceObj C s
-  map m := replaceMap C m
+  obj s := qw C s
+  map m := qA C m
   map_id s := by
-    dsimp only [SpanCat, SpanCat', replaceMap]
+    dsimp only [SpanCat, SpanCat', qA]
     congr 1
-    apply C.pbLift_uniq (d0 C Y) (d0_isFib C Y) s.right
-    · have hL := replaceMapHom_fst C ((SpanCat C X Y).id s)
+    apply C.pbLift_uniq (d0 C Y) (ql C Y) s.right
+    · have hL := qy C ((SpanCat C X Y).id s)
       dsimp only [SpanCat] at hL
       rw [C.cat.id_comp] at hL
-      have hR : C.cat.comp (pathPbFst C s.right) (C.cat.id (pathPbObj C s.right)) =
-          pathPbFst C s.right := C.cat.comp_id _
+      have hR : C.cat.comp (qq C s.right) (C.cat.id (qp C s.right)) =
+          qq C s.right := C.cat.comp_id _
       exact hL.trans hR.symm
-    · have hL := replaceMapHom_snd C ((SpanCat C X Y).id s)
-      have hR : C.cat.comp (pathPbSnd C s.right) (C.cat.id (pathPbObj C s.right)) =
-          pathPbSnd C s.right := C.cat.comp_id _
+    · have hL := qz C ((SpanCat C X Y).id s)
+      have hR : C.cat.comp (qr C s.right) (C.cat.id (qp C s.right)) =
+          qr C s.right := C.cat.comp_id _
       exact hL.trans hR.symm
   map_comp {s t u} g f := by
-    dsimp only [SpanCat, SpanCat', replaceMap]
+    dsimp only [SpanCat, SpanCat', qA]
     congr 1
-    apply C.pbLift_uniq (d0 C Y) (d0_isFib C Y) u.right
-    · have hL := replaceMapHom_fst C ((SpanCat C X Y).comp g f)
+    apply C.pbLift_uniq (d0 C Y) (ql C Y) u.right
+    · have hL := qy C ((SpanCat C X Y).comp g f)
       dsimp only [SpanCat] at hL
-      have hR : C.cat.comp (pathPbFst C u.right)
-          (C.cat.comp (replaceMapHom C g) (replaceMapHom C f)) =
-          C.cat.comp (C.cat.comp g.hom f.hom) (pathPbFst C s.right) := by
-        rw [C.cat.assoc, replaceMapHom_fst C g, ← C.cat.assoc, replaceMapHom_fst C f, C.cat.assoc]
+      have hR : C.cat.comp (qq C u.right)
+          (C.cat.comp (qx C g) (qx C f)) =
+          C.cat.comp (C.cat.comp g.hom f.hom) (qq C s.right) := by
+        rw [C.cat.assoc, qy C g, ← C.cat.assoc, qy C f, C.cat.assoc]
       exact hL.trans hR.symm
-    · have hL := replaceMapHom_snd C ((SpanCat C X Y).comp g f)
-      have hR : C.cat.comp (pathPbSnd C u.right)
-          (C.cat.comp (replaceMapHom C g) (replaceMapHom C f)) =
-          pathPbSnd C s.right := by
-        rw [C.cat.assoc, replaceMapHom_snd C g, replaceMapHom_snd C f]
+    · have hL := qz C ((SpanCat C X Y).comp g f)
+      have hR : C.cat.comp (qr C u.right)
+          (C.cat.comp (qx C g) (qx C f)) =
+          qr C s.right := by
+        rw [C.cat.assoc, qz C g, qz C f]
       exact hL.trans hR.symm
 
-private def replaceUnitHom (C : CFO) {X Y : C.cat.Obj} (s : SpanObj C X Y) :
-    C.cat.Hom s.apex (pathPbObj C s.right) :=
-  C.pbLift (d0 C Y) (d0_isFib C Y) s.right
+private def qC (C : CFO) {X Y : C.cat.Obj} (s : SpanObj C X Y) :
+    C.cat.Hom s.apex (qp C s.right) :=
+  C.pbLift (d0 C Y) (ql C Y) s.right
     (C.cat.id s.apex)
     (C.cat.comp (C.pathRefl Y) s.right)
-    (by rw [C.cat.comp_id, C.cat.assoc, d0_comp_refl, C.cat.id_comp])
+    (by rw [C.cat.comp_id, C.cat.assoc, qm, C.cat.id_comp])
 
-private theorem replaceUnitHom_fst (C : CFO) {X Y : C.cat.Obj} (s : SpanObj C X Y) :
-    C.cat.comp (pathPbFst C s.right) (replaceUnitHom C s) = C.cat.id s.apex :=
+private theorem qD (C : CFO) {X Y : C.cat.Obj} (s : SpanObj C X Y) :
+    C.cat.comp (qq C s.right) (qC C s) = C.cat.id s.apex :=
   C.pbLift_fst _ _ _ _ _ _
 
-private theorem replaceUnitHom_snd (C : CFO) {X Y : C.cat.Obj} (s : SpanObj C X Y) :
-    C.cat.comp (pathPbSnd C s.right) (replaceUnitHom C s) = C.cat.comp (C.pathRefl Y) s.right :=
+private theorem qE (C : CFO) {X Y : C.cat.Obj} (s : SpanObj C X Y) :
+    C.cat.comp (qr C s.right) (qC C s) = C.cat.comp (C.pathRefl Y) s.right :=
   C.pbLift_snd _ _ _ _ _ _
 
-private def replaceUnitApp (C : CFO) {X Y : C.cat.Obj} (s : SpanObj C X Y) :
-    SpanHom C s (replaceObj C s).span where
-  hom := replaceUnitHom C s
+private def qF (C : CFO) {X Y : C.cat.Obj} (s : SpanObj C X Y) :
+    SpanHom C s (qw C s).span where
+  hom := qC C s
   left_comm := by
-    dsimp only [replaceObj]
-    rw [← C.cat.assoc, replaceUnitHom_fst, C.cat.comp_id]
+    dsimp only [qw]
+    rw [← C.cat.assoc, qD, C.cat.comp_id]
   right_comm := by
-    dsimp only [replaceObj]
-    rw [← C.cat.assoc, replaceUnitHom_snd, C.cat.assoc, d1_comp_refl, C.cat.id_comp]
+    dsimp only [qw]
+    rw [← C.cat.assoc, qE, C.cat.assoc, qn, C.cat.id_comp]
 
-private theorem replaceUnit_nat (C : CFO) {X Y : C.cat.Obj} {s t : SpanObj C X Y}
+private theorem qG (C : CFO) {X Y : C.cat.Obj} {s t : SpanObj C X Y}
     (m : SpanHom C s t) :
-    (SpanCat C X Y).comp (replaceUnitApp C t) m =
-      (SpanCat C X Y).comp (replaceMap C m) (replaceUnitApp C s) := by
-  dsimp only [SpanCat, replaceUnitApp, replaceMap]
+    (SpanCat C X Y).comp (qF C t) m =
+      (SpanCat C X Y).comp (qA C m) (qF C s) := by
+  dsimp only [SpanCat, qF, qA]
   congr 1
-  apply C.pbLift_uniq (d0 C Y) (d0_isFib C Y) t.right
-  · change C.cat.comp (pathPbFst C t.right) (C.cat.comp (replaceUnitHom C t) m.hom) =
-      C.cat.comp (pathPbFst C t.right) (C.cat.comp (replaceMapHom C m) (replaceUnitHom C s))
-    rw [C.cat.assoc, replaceUnitHom_fst, C.cat.id_comp,
-        C.cat.assoc, replaceMapHom_fst, ← C.cat.assoc, replaceUnitHom_fst, C.cat.comp_id]
-  · change C.cat.comp (pathPbSnd C t.right) (C.cat.comp (replaceUnitHom C t) m.hom) =
-      C.cat.comp (pathPbSnd C t.right) (C.cat.comp (replaceMapHom C m) (replaceUnitHom C s))
-    rw [C.cat.assoc, replaceUnitHom_snd, ← C.cat.assoc, m.right_comm,
-        C.cat.assoc, replaceMapHom_snd, replaceUnitHom_snd]
+  apply C.pbLift_uniq (d0 C Y) (ql C Y) t.right
+  · change C.cat.comp (qq C t.right) (C.cat.comp (qC C t) m.hom) =
+      C.cat.comp (qq C t.right) (C.cat.comp (qx C m) (qC C s))
+    rw [C.cat.assoc, qD, C.cat.id_comp,
+        C.cat.assoc, qy, ← C.cat.assoc, qD, C.cat.comp_id]
+  · change C.cat.comp (qr C t.right) (C.cat.comp (qC C t) m.hom) =
+      C.cat.comp (qr C t.right) (C.cat.comp (qx C m) (qC C s))
+    rw [C.cat.assoc, qE, ← C.cat.assoc, m.right_comm,
+        C.cat.assoc, qz, qE]
 
-private def replaceUnit (C : CFO) (X Y : C.cat.Obj) :
-    NatTrans (idFunc (SpanCat C X Y)) (compFunc (spanIncl C X Y) (replaceFunc C X Y)) where
-  app s := replaceUnitApp C s
-  naturality m := replaceUnit_nat C m
+private def qH (C : CFO) (X Y : C.cat.Obj) :
+    NatTrans (q0 (SpanCat C X Y)) (q3 (spanIncl C X Y) (qB C X Y)) where
+  app s := qF C s
+  naturality m := qG C m
 
 private def replaceUnit' (C : CFO) (X Y : C.cat.Obj) :
-    NatTrans (idFunc (SpanCat' C X Y)) (compFunc (replaceFunc C X Y) (spanIncl C X Y)) where
-  app s := replaceUnitApp C s.span
-  naturality m := replaceUnit_nat C m
+    NatTrans (q0 (SpanCat' C X Y)) (q3 (qB C X Y) (spanIncl C X Y)) where
+  app s := qF C s.span
+  naturality m := qG C m
 
 private def spanInclHomotopyEquiv (C : CFO) (X Y : C.cat.Obj) :
     IsSimpHomotopyEquiv (nerveMap (spanIncl C X Y)) where
-  inv := nerveMap (replaceFunc C X Y)
-  leftHomotopy := nerveHomotopyIdComp (spanIncl C X Y) (replaceFunc C X Y) (replaceUnit' C X Y)
-  rightHomotopy := nerveHomotopyIdComp (replaceFunc C X Y) (spanIncl C X Y) (replaceUnit C X Y)
-
-/-! ### Part 4: Concrete non-degeneracy witness via the CFO of setoids -/
+  inv := nerveMap (qB C X Y)
+  leftHomotopy := q7 (spanIncl C X Y) (qB C X Y) (replaceUnit' C X Y)
+  rightHomotopy := q7 (qB C X Y) (spanIncl C X Y) (qH C X Y)
 
 private structure SetoidObj : Type 1 where
   carrier : Type
@@ -414,7 +404,7 @@ private structure SetoidHom (A B : SetoidObj) : Type where
   fn : A.carrier → B.carrier
   resp : ∀ {x y}, A.rel x y → B.rel (fn x) (fn y)
 
-private def setoidCat : Cat where
+private def qI : Cat where
   Obj := SetoidObj
   Hom := SetoidHom
   id A := { fn := fun x => x, resp := fun h => h }
@@ -423,22 +413,22 @@ private def setoidCat : Cat where
   comp_id _ := rfl
   assoc _ _ _ := rfl
 
-private def setoidWeq {A B : SetoidObj} (f : SetoidHom A B) : Prop :=
+private def qJ {A B : SetoidObj} (f : SetoidHom A B) : Prop :=
   (∀ x y : A.carrier, B.rel (f.fn x) (f.fn y) → A.rel x y) ∧
   (∀ b : B.carrier, ∃ a : A.carrier, B.rel (f.fn a) b)
 
-private def setoidFib {A B : SetoidObj} (f : SetoidHom A B) : Prop :=
+private def qK {A B : SetoidObj} (f : SetoidHom A B) : Prop :=
   ∀ (a : A.carrier) (b : B.carrier), B.rel (f.fn a) b →
     ∃ a' : A.carrier, A.rel a a' ∧ f.fn a' = b
 
-private def setoidTerm : SetoidObj where
+private def qL : SetoidObj where
   carrier := PUnit
   rel _ _ := True
   refl _ := True.intro
   symm _ := True.intro
   trans _ _ := True.intro
 
-private def setoidPbObj {A B C : SetoidObj} (p : SetoidHom A B) (g : SetoidHom C B) :
+private def qM {A B C : SetoidObj} (p : SetoidHom A B) (g : SetoidHom C B) :
     SetoidObj where
   carrier := { q : C.carrier × A.carrier // g.fn q.1 = p.fn q.2 }
   rel q₁ q₂ := C.rel q₁.1.1 q₂.1.1 ∧ A.rel q₁.1.2 q₂.1.2
@@ -446,17 +436,17 @@ private def setoidPbObj {A B C : SetoidObj} (p : SetoidHom A B) (g : SetoidHom C
   symm h := ⟨C.symm h.1, A.symm h.2⟩
   trans h₁ h₂ := ⟨C.trans h₁.1 h₂.1, A.trans h₁.2 h₂.2⟩
 
-private def setoidPathObj (Y : SetoidObj) : SetoidObj where
+private def qN (Y : SetoidObj) : SetoidObj where
   carrier := { q : Y.carrier × Y.carrier // Y.rel q.1 q.2 }
   rel q₁ q₂ := Y.rel q₁.1.1 q₂.1.1 ∧ Y.rel q₁.1.2 q₂.1.2
   refl q := ⟨Y.refl q.1.1, Y.refl q.1.2⟩
   symm h := ⟨Y.symm h.1, Y.symm h.2⟩
   trans h₁ h₂ := ⟨Y.trans h₁.1 h₂.1, Y.trans h₁.2 h₂.2⟩
 
-private def setoidCFO : CFO where
-  cat := setoidCat
-  isWeq f := setoidWeq f
-  isFib f := setoidFib f
+private def qO : CFO where
+  cat := qI
+  isWeq f := qJ f
+  isFib f := qK f
   iso_isWeq {A B} f := by
     rintro ⟨g, hgf, hfg⟩
     constructor
@@ -497,8 +487,8 @@ private def setoidCFO : CFO where
   fib_comp {A B C} g f hg hf a c h := by
     rcases hg (f.fn a) c h with ⟨b', hb', hgb'⟩
     rcases hf a b' hb' with ⟨a', ha', hfa'⟩
-    exact ⟨a', ha', by dsimp only [setoidCat]; rw [hfa', hgb']⟩
-  term := setoidTerm
+    exact ⟨a', ha', by dsimp only [qI]; rw [hfa', hgb']⟩
+  term := qL
   toTerm _ := { fn := fun _ => PUnit.unit, resp := fun _ => True.intro }
   toTerm_uniq f g := by
     cases f with
@@ -511,11 +501,11 @@ private def setoidCFO : CFO where
         cases fn2 x
         rfl
   toTerm_isFib A a b _ := ⟨a, A.refl a, by cases b; rfl⟩
-  pbObj p _ g := setoidPbObj p g
+  pbObj p _ g := qM p g
   pbFst _ _ _ := { fn := fun q => q.1.1, resp := fun h => h.1 }
   pbSnd _ _ _ := { fn := fun q => q.1.2, resp := fun h => h.2 }
   pbComm _ _ _ := by
-    dsimp only [setoidCat]
+    dsimp only [qI]
     congr 1
     funext q
     exact q.2
@@ -552,7 +542,7 @@ private def setoidCFO : CFO where
       rcases hpw.2 (g.fn c) with ⟨a₀, ha₀⟩
       rcases hp a₀ (g.fn c) ha₀ with ⟨a, _, hpa⟩
       exact ⟨⟨(c, a), hpa.symm⟩, C.refl c⟩
-  pathObj Y := setoidPathObj Y
+  pathObj Y := qN Y
   pathRefl Y := {
     fn := fun y => ⟨(y, y), Y.refl y⟩
     resp := fun h => ⟨h, h⟩
@@ -572,7 +562,7 @@ private def setoidCFO : CFO where
   pathEnd_fst_refl _ := rfl
   pathEnd_snd_refl _ := rfl
 
-private def indiscreteBool : SetoidObj where
+private def qP : SetoidObj where
   carrier := Bool
   rel _ _ := True
   refl _ := True.intro
@@ -583,23 +573,23 @@ private theorem witness_nondegenerate :
     ∃ (C : CFO) (X Y : C.cat.Obj),
       Nonempty (SpanCat' C X Y).Obj ∧
       ∃ s : (SpanCat C X Y).Obj, ¬ C.isFib s.right := by
-  refine ⟨setoidCFO, setoidTerm, indiscreteBool, ?_, ?_⟩
+  refine ⟨qO, qL, qP, ?_, ?_⟩
   · refine ⟨{
       span := {
-        apex := indiscreteBool
-        left := setoidCFO.toTerm indiscreteBool
-        right := setoidCat.id indiscreteBool
+        apex := qP
+        left := qO.toTerm qP
+        right := qI.id qP
         left_trivFib :=
           ⟨⟨fun _ _ _ => True.intro, fun _ => ⟨false, True.intro⟩⟩,
-           setoidCFO.toTerm_isFib indiscreteBool⟩
+           qO.toTerm_isFib qP⟩
       }
-      right_fib := id_isFib setoidCFO indiscreteBool
+      right_fib := qa qO qP
     }⟩
   · refine ⟨{
-      apex := setoidTerm
-      left := setoidCat.id setoidTerm
+      apex := qL
+      left := qI.id qL
       right := { fn := fun _ => false, resp := fun _ => True.intro }
-      left_trivFib := ⟨id_isWeq setoidCFO setoidTerm, id_isFib setoidCFO setoidTerm⟩
+      left_trivFib := ⟨q9 qO qL, qa qO qL⟩
     }, ?_⟩
     intro hfib
     rcases hfib PUnit.unit true True.intro with ⟨_, _, hEq⟩
