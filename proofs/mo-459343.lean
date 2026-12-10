@@ -8,15 +8,13 @@ theorem OMA.solution : type_of% @OMA.S_mo_459343.main := by
   rw [hab.gcd_eq_one, Nat.cast_one] at hbez
   set x1 : ℤ := c * Nat.gcdA a b
   set y1 : ℤ := -(c * Nat.gcdB a b)
-  have hsol : (a : ℤ) * x1 - b * y1 = c := by
-    have : (c : ℤ) = c * (a * Nat.gcdA a b + b * Nat.gcdB a b) := by rw [← hbez, mul_one]
-    rw [this]; simp only [x1, y1]; ring
+  have hsol : (a : ℤ) * x1 - b * y1 = c := by grind
   set m : ℤ := |x1| + |y1| + 1
   have hbz : (1 : ℤ) ≤ b := by exact_mod_cast hb
   have haz : (1 : ℤ) ≤ a := by exact_mod_cast ha
   let X : ℕ → ℤ := fun j => x1 + b * (m + j)
   let Y : ℕ → ℤ := fun j => y1 + a * (m + j)
-  have hm : 1 ≤ m := by have := abs_nonneg x1; have := abs_nonneg y1; omega
+  have hm : 1 ≤ m := by grind
   have hX : ∀ j : ℕ, 1 ≤ X j := by
     intro j
     have h1 : m + j ≤ b * (m + j) := by nlinarith
@@ -31,8 +29,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_459343.main := by
     have := abs_nonneg x1
     have := abs_nonneg y1
     simp only [Y]; omega
-  have hXY : ∀ j : ℕ, (a : ℤ) * X j - b * Y j = c := by
-    intro j; simp only [X, Y]; linear_combination hsol
+  have hXY : ∀ j : ℕ, (a : ℤ) * X j - b * Y j = c := by grind
   set N : ℕ := ∏ j ∈ Finset.range k, ((X j).toNat * (Y j).toNat) with hN
   have hNpos : 0 < N := by
     apply Finset.prod_pos

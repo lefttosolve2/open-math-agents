@@ -29,7 +29,7 @@ private lemma length_le_primeFactorsList_length {l : List ℕ} (hl : ∀ x ∈ l
       obtain ⟨p, hp, hpdvd⟩ := Nat.exists_prime_and_dvd (by omega : x ≠ 1)
       have hmem : p ∈ x.primeFactorsList :=
         (Nat.mem_primeFactorsList hx_ne).mpr ⟨hp, hpdvd⟩
-      exact List.length_pos_of_mem hmem
+      grind
     have hih := ih hxs
     omega
 
@@ -69,11 +69,7 @@ private lemma ncard_biUnion_finset {α β : Type*} [DecidableEq β] (t : Finset 
     have hfin_a : (s a).Finite := hfin a (Finset.mem_insert_self a t)
     have hfin_t : (⋃ b ∈ (t : Set β), s b).Finite :=
       t.finite_toSet.biUnion (fun b hb => hfin b (Finset.mem_insert_of_mem hb))
-    have hdisj_at : Disjoint (s a) (⋃ b ∈ (t : Set β), s b) := by
-      rw [Set.disjoint_iUnion₂_right]
-      intro b hb
-      exact hdisj (Finset.mem_insert_self a t) (Finset.mem_insert_of_mem hb)
-        (fun h => ha (h ▸ hb))
+    have hdisj_at : Disjoint (s a) (⋃ b ∈ (t : Set β), s b) := by aesop
     rw [Set.ncard_union_eq hdisj_at hfin_a hfin_t]
     congr 1
     exact ih (hdisj.subset (Finset.coe_subset.mpr (Finset.subset_insert a t)))
@@ -97,8 +93,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a334996.main := by
       have := OMA.S_oeis_a334996.length_le_primeFactorsList_length hge
       rw [hprod] at this
       omega
-    · rintro ⟨m, _, _, hge, hprod⟩
-      exact ⟨hge, hprod⟩
+    · grind
   rw [hunion]
   symm
   apply OMA.S_oeis_a334996.ncard_biUnion_finset
@@ -106,6 +101,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a334996.main := by
     change Disjoint (S m1) (S m2)
     rw [Set.disjoint_left]
     intro l h1 h2
-    exact hne (h1.1.symm.trans h2.1)
+    grind
   · intro m _
     exact OMA.S_oeis_a334996.finite_fixed_len n m

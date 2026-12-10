@@ -44,7 +44,7 @@ private theorem no_return {k r : ℕ} (hk : 1 < k) (hit : ∃ t, trajectory k t 
   · have hshort : trajectory k (t - r) = 1 := calc
       trajectory k (t - r) = trajectory k (t - r + r) := by
         rw [trajectory_add, hreturn]
-      _ = trajectory k t := by rw [Nat.sub_add_cancel hrt]
+      _ = trajectory k t := by grind
       _ = 1 := ht
     exact Nat.find_min hit (by omega : t - r < t) hshort
   · have hsum : r - t + t = r := Nat.sub_add_cancel (by omega)
@@ -71,10 +71,8 @@ private theorem away_of_not_toward {k t : ℕ} (hk : 0 < k)
   simp only [directedToward, trajectory_succ, stoppedStep, if_neg hlive, collatzStep] at h
   simp only [directedAway, trajectory_succ, stoppedStep, if_neg hlive, collatzStep]
   by_cases he : Even (trajectory k t)
-  · simp only [if_pos he] at h ⊢
-    exact Or.inr ⟨he, by omega, by omega⟩
-  · simp only [if_neg he] at h ⊢
-    exact Or.inl ⟨Nat.not_even_iff_odd.mp he, by omega, by omega⟩
+  · grind
+  · grind
 
 private theorem first_break {k : ℕ} (hk : 2 < k) (hit : ∃ t, trajectory k t = 1) :
     ∃ t : ℕ, 0 < t ∧
@@ -82,11 +80,7 @@ private theorem first_break {k : ℕ} (hk : 2 < k) (hit : ∃ t, trajectory k t 
   classical
   let m := Nat.find hit
   have hm : trajectory k m = 1 := Nat.find_spec hit
-  have hm0 : m ≠ 0 := by
-    intro he
-    rw [he] at hm
-    change k = 1 at hm
-    omega
+  have hm0 : m ≠ 0 := by aesop
   obtain ⟨p, hp⟩ := Nat.exists_eq_succ_of_ne_zero hm0
   have hp_lt : p < m := by omega
   have hp1 : trajectory k (p + 1) = 1 := by
@@ -111,18 +105,14 @@ private theorem first_break {k : ℕ} (hk : 2 < k) (hit : ∃ t, trajectory k t 
   obtain ⟨ht_pos, ht_fail⟩ := Nat.find_spec hex
   have ht_le : t ≤ p := Nat.find_min' hex ⟨hp_pos, hp_away⟩
   refine ⟨t, ht_pos, ?_, ?_⟩
-  · intro s hs hst
-    by_contra h
-    exact Nat.find_min hex hst ⟨hs, h⟩
+  · aesop
   · exact away_of_not_toward (by omega)
       (Nat.find_min hit (lt_of_le_of_lt ht_le hp_lt))
       (no_return (by omega) hit ht_pos) ht_fail
 
 private theorem index_zero : IsTerm 0 2 := by
   constructor
-  · refine ⟨by decide, by decide, ?_⟩
-    intro t ht hle
-    omega
+  · grind
   · intro j hj
     have hpos : 0 < j := hj.1
     obtain ⟨d, hd⟩ := hj.2.1

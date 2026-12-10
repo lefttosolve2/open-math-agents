@@ -122,20 +122,15 @@ theorem inv_comm {m : Type} [Fintype m] [DecidableEq m] (N J : Matrix m m ℝ)
     (h : N * J = J * N) : N⁻¹ * J = J * N⁻¹ := by
   by_cases hd : IsUnit N.det
   · calc N⁻¹ * J = N⁻¹ * J * (N * N⁻¹) := by rw [Matrix.mul_nonsing_inv N hd, Matrix.mul_one]
-      _ = N⁻¹ * (J * N) * N⁻¹ := by simp only [Matrix.mul_assoc]
+      _ = N⁻¹ * (J * N) * N⁻¹ := by grind
       _ = N⁻¹ * (N * J) * N⁻¹ := by rw [h]
-      _ = (N⁻¹ * N) * J * N⁻¹ := by simp only [Matrix.mul_assoc]
-      _ = J * N⁻¹ := by rw [Matrix.nonsing_inv_mul N hd, Matrix.one_mul]
+      _ = (N⁻¹ * N) * J * N⁻¹ := by grind
+      _ = J * N⁻¹ := by simp_all
   · rw [Matrix.nonsing_inv_apply_not_isUnit N hd, Matrix.zero_mul, Matrix.mul_zero]
 
 theorem cov_comm {n : ℕ} (H J : Matrix (V n) (V n) ℝ) (a : ℝ) (h1 : H * J = J * H)
     (h2 : Hᵀ * J = J * Hᵀ) : covariance H a * J = J * covariance H a := by
-  have e1 : H * Hᵀ * J = J * (H * Hᵀ) := by
-    calc H * Hᵀ * J = H * (Hᵀ * J) := Matrix.mul_assoc _ _ _
-      _ = H * (J * Hᵀ) := by rw [h2]
-      _ = (H * J) * Hᵀ := (Matrix.mul_assoc _ _ _).symm
-      _ = (J * H) * Hᵀ := by rw [h1]
-      _ = J * (H * Hᵀ) := Matrix.mul_assoc _ _ _
+  have e1 : H * Hᵀ * J = J * (H * Hᵀ) := by grind
   have hN : (H * Hᵀ + a • (1 : Matrix (V n) (V n) ℝ)) * J =
       J * (H * Hᵀ + a • (1 : Matrix (V n) (V n) ℝ)) := by
     rw [Matrix.add_mul, Matrix.mul_add, e1]
@@ -146,11 +141,11 @@ theorem cov_comm {n : ℕ} (H J : Matrix (V n) (V n) ℝ) (a : ℝ) (h1 : H * J 
     generalize (H * Hᵀ + a • (1 : Matrix (V n) (V n) ℝ))⁻¹ = X at hI ⊢
     calc Hᵀ * X * H * J = Hᵀ * X * (H * J) := Matrix.mul_assoc _ _ _
       _ = Hᵀ * X * (J * H) := by rw [h1]
-      _ = Hᵀ * (X * J) * H := by simp only [Matrix.mul_assoc]
+      _ = Hᵀ * (X * J) * H := by grind
       _ = Hᵀ * (J * X) * H := by rw [hI]
-      _ = (Hᵀ * J) * X * H := by simp only [Matrix.mul_assoc]
+      _ = (Hᵀ * J) * X * H := by grind
       _ = (J * Hᵀ) * X * H := by rw [h2]
-      _ = J * (Hᵀ * X * H) := by simp only [Matrix.mul_assoc]
+      _ = J * (Hᵀ * X * H) := by grind
   unfold covariance
   rw [Matrix.sub_mul, Matrix.mul_sub, Matrix.one_mul, Matrix.mul_one, e2]
 
@@ -161,10 +156,8 @@ theorem cov_symm {n : ℕ} (H : Matrix (V n) (V n) ℝ) (a : ℝ) :
     simp [Matrix.transpose_add, Matrix.transpose_mul, Matrix.transpose_smul]
   unfold covariance
   calc (1 - Hᵀ * (H * Hᵀ + a • (1 : Matrix (V n) (V n) ℝ))⁻¹ * H)ᵀ
-      = 1 - (Hᵀ * (H * Hᵀ + a • (1 : Matrix (V n) (V n) ℝ))⁻¹ * H)ᵀ := by
-        rw [Matrix.transpose_sub, Matrix.transpose_one]
-    _ = 1 - Hᵀ * (((H * Hᵀ + a • (1 : Matrix (V n) (V n) ℝ))⁻¹)ᵀ * Hᵀᵀ) := by
-        rw [Matrix.transpose_mul, Matrix.transpose_mul]
+      = 1 - (Hᵀ * (H * Hᵀ + a • (1 : Matrix (V n) (V n) ℝ))⁻¹ * H)ᵀ := by simp
+    _ = 1 - Hᵀ * (((H * Hᵀ + a • (1 : Matrix (V n) (V n) ℝ))⁻¹)ᵀ * Hᵀᵀ) := by simp
     _ = 1 - Hᵀ * ((H * Hᵀ + a • (1 : Matrix (V n) (V n) ℝ))⁻¹ * H) := by
         rw [Matrix.transpose_nonsing_inv, hNt, Matrix.transpose_transpose]
     _ = 1 - Hᵀ * (H * Hᵀ + a • (1 : Matrix (V n) (V n) ℝ))⁻¹ * H := by
@@ -201,14 +194,12 @@ theorem cov_eq {n : ℕ} (H K : Matrix (V n) (V n) ℝ) (hK : K * (1 + Hᵀ * H)
   have e4 : H * Hᵀ * (H * K * Hᵀ) = H * Hᵀ - H * K * Hᵀ := by
     calc H * Hᵀ * (H * K * Hᵀ) = H * (Hᵀ * H * K) * Hᵀ := by simp only [Matrix.mul_assoc]
       _ = H * (1 - K) * Hᵀ := by rw [e1]
-      _ = H * Hᵀ - H * K * Hᵀ := by rw [Matrix.mul_sub, Matrix.mul_one, Matrix.sub_mul]
+      _ = H * Hᵀ - H * K * Hᵀ := by grind
   have hinv : (H * Hᵀ + (1 : ℝ) • (1 : Matrix (V n) (V n) ℝ))⁻¹ = 1 - H * K * Hᵀ := by
     apply Matrix.inv_eq_right_inv
     rw [one_smul, Matrix.add_mul, Matrix.one_mul, Matrix.mul_sub, Matrix.mul_one, e4]
     abel
-  have e3 : Hᵀ * (1 - H * K * Hᵀ) * H = Hᵀ * H - Hᵀ * H * K * (Hᵀ * H) := by
-    rw [Matrix.mul_sub, Matrix.mul_one, Matrix.sub_mul]
-    simp only [Matrix.mul_assoc]
+  have e3 : Hᵀ * (1 - H * K * Hᵀ) * H = Hᵀ * H - Hᵀ * H * K * (Hᵀ * H) := by grind
   unfold covariance
   rw [hinv, e3, e1, Matrix.sub_mul, Matrix.one_mul, e2]
   abel
