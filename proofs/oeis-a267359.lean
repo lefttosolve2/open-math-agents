@@ -60,9 +60,7 @@ private theorem evenRow (s : ℕ) : a (2 * s + 6) = 1111101 * 10 ^ (4 * s + 6) :
       | (simp only [add_zero, zero_add]; congr 1; omega)
   rw [Finset.sum_congr rfl h]
   simp only [Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_range]
-  split_ifs <;> first
-    | omega
-    | ring
+  grind
 
 /-- Odd rows from 5 on read `0100011...1`. -/
 private theorem oddRow (s : ℕ) : 9 * a (2 * s + 5) = 9001 * 10 ^ (4 * s + 6) - 1 := by
@@ -83,15 +81,9 @@ private theorem oddRow (s : ℕ) : 9 * a (2 * s + 5) = 9001 * 10 ^ (4 * s + 6) -
       | (simp only [add_zero, zero_add]; congr 1; omega)
   rw [Finset.sum_congr rfl h, Finset.sum_sub_distrib, mul_sub, full]
   simp only [Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_range]
-  split_ifs <;> first
-    | omega
-    | ring
+  grind
 
-private theorem small : a 0 = 1 ∧ a 1 = 11 ∧ a 2 = 11100 ∧ a 3 = 101111 ∧ a 4 = 111110000 := by
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;>
-  · unfold a
-    simp only [Finset.sum_range_succ, Finset.sum_range_zero, pat]
-    simp
+private theorem small : a 0 = 1 ∧ a 1 = 11 ∧ a 2 = 11100 ∧ a 3 = 101111 ∧ a 4 = 111110000 := by tauto
 
 private theorem rowRec (m : ℕ) : a (m + 9) = 10001 * a (m + 7) - 10000 * a (m + 5) := by
   rcases Nat.even_or_odd' m with ⟨s, hs | hs⟩
@@ -132,8 +124,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a267359.main := by
   simp only [map_add, map_sub, scale, coeff_mul_X_pow', coeff_X_pow, coeff_X,
     coeff_one, f, coeff_mk]
   by_cases hn : 9 ≤ n
-  · simp (disch := omega) only [if_pos, if_neg]
-    linarith [recurrence n hn]
+  · grind
   · obtain ⟨v0, v1, v2, v3, v4⟩ := small
     have v5 := oddRow 0
     have v6 := evenRow 0

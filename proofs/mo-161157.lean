@@ -43,12 +43,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_161157.main := by
       refine ⟨{B | B ∈ L ∧ (B ∩ S).Nonempty}, fun B hB => hB.1, forward (fun B hB => hB.2) ?_⟩
       intro x hx
       obtain ⟨B, hB, heq⟩ := ht x hx
-      exact ⟨B, ⟨hB, by rw [heq]; exact ⟨x, rfl⟩⟩, heq⟩
-    · rintro ⟨M, hML, hmin⟩ x hx
-      obtain ⟨B, hB, heq⟩ := backward hmin x hx
-      exact ⟨B, hML hB, heq⟩
+      aesop
+    · grind
   · intro P L S hit
-    exact ⟨forward hit, backward⟩
+    grind
   · intro P L A _ hsub hother x hx
     obtain ⟨B, hB, hne, hxB⟩ := hother x hx
     refine ⟨B, hB, Set.Subset.antisymm ?_ ?_⟩

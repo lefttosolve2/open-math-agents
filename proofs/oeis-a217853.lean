@@ -16,7 +16,7 @@ theorem a_id_helper' {a b : ℕ} (ha : 2 ≤ a) (hb : 2 < b) : b < (a ^ b - 1) /
     b = ∑ _ ∈ Finset.range b, (1 : ℕ) := by simp
     _ < _ := by
       refine Finset.sum_lt_sum (fun i hi => Nat.one_le_pow _ _ (by lia)) ?_
-      exact ⟨1, Finset.mem_range.mpr (by lia), by simpa using! ha⟩
+      aesop
 
 theorem b_id_helper' {a b : ℕ} (ha : 2 ≤ a) (hb : 2 < b) : 2 ≤ (a ^ b + 1) / (a + 1) := by
   rw [Nat.le_div_iff_mul_le (Nat.zero_lt_succ _)]
@@ -38,13 +38,13 @@ theorem bp_helper' {b p : ℕ} (hb : 0 < b) (hp : 1 ≤ p) :
   have hi_bsquared : 1 ≤ b ^ 2 := Nat.one_le_pow _ _ hb
   calc
     b ^ (2 * p) - 1 - (b ^ 2 - 1) = b ^ (2 * p) - (1 + (b ^ 2 - 1)) := by rw [Nat.sub_sub]
-    _ = b ^ (2 * p) - (1 + b ^ 2 - 1) := by rw [Nat.add_sub_assoc hi_bsquared]
-    _ = b ^ (2 * p) - b ^ 2 := by rw [Nat.add_sub_cancel_left]
+    _ = b ^ (2 * p) - (1 + b ^ 2 - 1) := by omega
+    _ = b ^ (2 * p) - b ^ 2 := by simp
     _ = b ^ (p * 2) - b ^ 2 := by rw [mul_comm]
     _ = (b ^ p) ^ 2 - b ^ 2 := by rw [pow_mul]
     _ = (b ^ p + b) * (b ^ p - b) := by rw [Nat.sq_sub_sq]
     _ = (b ^ p - b) * (b ^ p + b) := by rw [mul_comm]
-    _ = (b ^ (p - 1 + 1) - b) * (b ^ p + b) := by rw [Nat.sub_add_cancel hp]
+    _ = (b ^ (p - 1 + 1) - b) * (b ^ p + b) := by grind
     _ = (b * b ^ (p - 1) - b) * (b ^ p + b) := by rw [pow_succ']
     _ = (b * b ^ (p - 1) - b * 1) * (b ^ p + b) := by rw [mul_one]
     _ = b * (b ^ (p - 1) - 1) * (b ^ p + b) := by rw [Nat.mul_sub_left_distrib]
@@ -59,9 +59,7 @@ theorem cipolla {b : ℕ} (b_ge_two : 2 ≤ b) {p : ℕ} (p_prime : p.Prime)
   have hi_A : 1 < A := by lia
   have hi_B : 1 < B := b_id_helper' b_ge_two p_gt_two
   have hi_b : 0 < b := by lia
-  have hi_bsquared : 0 < b ^ 2 - 1 := by
-    have := Nat.pow_le_pow_left b_ge_two 2
-    lia
+  have hi_bsquared : 0 < b ^ 2 - 1 := by aesop
   have hi_bpowtwop : 1 ≤ b ^ (2 * p) := Nat.one_le_pow (2 * p) b hi_b
   have p_odd : Odd p := p_prime.odd_of_ne_two p_gt_two.ne.symm
   have AB_not_prime : ¬Nat.Prime (A * B) := Nat.not_prime_mul hi_A.ne' hi_B.ne'
@@ -86,11 +84,8 @@ theorem cipolla {b : ℕ} (b_ge_two : 2 ≤ b) {p : ℕ} (p_prime : p.Prime)
     have : ↑b ^ (p - 1) ≡ 1 [ZMOD ↑p] := Int.ModEq.pow_card_sub_one_eq_one p_prime this
     have h2 : (p : ℤ) ∣ (b : ℤ) ^ (p - 1) - 1 := Int.ModEq.dvd (Int.ModEq.symm this)
     have h1 : 1 ≤ b ^ (p - 1) := Nat.one_le_pow _ _ hi_b
-    have h3 : (p : ℤ) ∣ ((b ^ (p - 1) - 1 : ℕ) : ℤ) := by
-      rw [Nat.cast_sub h1]
-      push_cast
-      exact h2
-    exact Int.natCast_dvd_natCast.mp h3
+    have h3 : (p : ℤ) ∣ ((b ^ (p - 1) - 1 : ℕ) : ℤ) := by grind
+    omega
   have ha₄ : b ^ 2 - 1 ∣ b ^ (p - 1) - 1 := by
     obtain ⟨k, hk⟩ := p_odd
     have : 2 ∣ p - 1 := ⟨k, by simp [hk]⟩
@@ -102,9 +97,7 @@ theorem cipolla {b : ℕ} (b_ge_two : 2 ≤ b) {p : ℕ} (p_prime : p.Prime)
   have ha₅ : 2 * p * (b ^ 2 - 1) ∣ (b ^ 2 - 1) * (A * B - 1) := by
     suffices q : 2 * p * (b ^ 2 - 1) ∣ b * (b ^ (p - 1) - 1) * (b ^ p + b) by rwa [ha₁]
     have q₁ : Nat.Coprime p (b ^ 2 - 1) :=
-      haveI q₂ : ¬p ∣ b ^ 2 - 1 := by
-        rw [mul_comm] at not_dvd
-        exact mt (fun h : p ∣ b ^ 2 - 1 => dvd_mul_of_dvd_left h _) not_dvd
+      haveI q₂ : ¬p ∣ b ^ 2 - 1 := by grind
       (Nat.Prime.coprime_iff_not_dvd p_prime).mpr q₂
     have q₂ : p * (b ^ 2 - 1) ∣ b ^ (p - 1) - 1 := Nat.Coprime.mul_dvd_of_dvd_of_dvd q₁ ha₃ ha₄
     have q₃ : p * (b ^ 2 - 1) * 2 ∣ (b ^ (p - 1) - 1) * (b ^ p + b) := mul_dvd_mul q₂ ha₂

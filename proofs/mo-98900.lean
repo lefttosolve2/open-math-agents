@@ -19,9 +19,7 @@ lemma chi_sum (s : ℂ) :
   have e1 : ZMod.toAddCircle (1 : ZMod 3) = (((1 : ℝ) / 3 : ℝ) : UnitAddCircle) := by
     have := ZMod.toAddCircle_natCast (N := 3) 1
     simpa using this
-  have e2 : ZMod.toAddCircle (2 : ZMod 3) = (((2 : ℝ) / 3 : ℝ) : UnitAddCircle) := by
-    have := ZMod.toAddCircle_natCast (N := 3) 2
-    simpa using this
+  have e2 : ZMod.toAddCircle (2 : ZMod 3) = (((2 : ℝ) / 3 : ℝ) : UnitAddCircle) := by rfl
   rw [e1, e2]
 
 lemma key (s : ℂ) (hs : s ≠ 1) :
@@ -48,8 +46,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_98900.main) := by
   · intro s hs0 hs1
     have hs : s ≠ 1 := by rintro rfl; simp at hs1
     rw [M98900.key s hs]
-    have h3 : (3 : ℂ) ^ s ≠ 0 := by
-      rw [Ne, Complex.cpow_eq_zero_iff]; norm_num
+    have h3 : (3 : ℂ) ^ s ≠ 0 := by simp
     have h3' : (1 - (3 : ℂ) ^ (-s)) ≠ 0 := by
       intro hc
       have hx : (3 : ℂ) ^ (-s) = 1 := (sub_eq_zero.1 hc).symm
@@ -62,10 +59,5 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_98900.main) := by
         Real.rpow_lt_one_of_one_lt_of_neg (by norm_num) (by simp; linarith)
       linarith
     constructor
-    · intro hz
-      rcases mul_eq_zero.1 hz with h | h
-      · exact absurd h h3
-      · rcases mul_eq_zero.1 h with h | h
-        · exact absurd h h3'
-        · exact h
+    · grind
     · intro hz; rw [hz]; ring
