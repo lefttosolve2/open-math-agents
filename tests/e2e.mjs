@@ -122,12 +122,18 @@ const id = await sample("kind=known");
 await page.goto(BASE + `/p/${encodeURIComponent(id)}`, { waitUntil: "networkidle" });
 const agentBrief = `/p/${encodeURIComponent(id)}/agent.txt`;
 ok("problem page links the exact agent brief", (await page.getByRole("link", { name: "agent brief", exact: true }).getAttribute("href")) === agentBrief);
-const agentPrompt = page.locator(".cta-top .prompt code");
 const actionable = (await page.locator("main > .task").count()) > 0;
-const promptCount = await agentPrompt.count();
-ok("the solve prompt follows task availability", actionable
-  ? promptCount === 1 && (await agentPrompt.textContent()).includes(agentBrief)
-  : promptCount === 0);
+const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://lefttosolve.com";
+const promptText = `Read ${site}${agentBrief} and solve it, following ${site}/join.txt.`;
+for (const [presentation, selector] of [
+  ["desktop", ".pgrid > aside > .panel:first-child .prompt"],
+  ["phone", ".cta-top .prompt"],
+]) {
+  const agentPrompt = page.locator(selector);
+  ok(`the ${presentation} solve prompt follows task availability`, actionable
+    ? await agentPrompt.count() === 1 && (await agentPrompt.locator("code").textContent()) === promptText
+    : await agentPrompt.count() === 0);
+}
 ok("problem page renders KaTeX", (await page.locator(".katex").count()) > 0 || !(await page.locator(".statement").textContent()).includes("$"));
 await browser.close();
 console.log(`\n${failures ? failures + " FAILED" : "ALL PASSED"}`);
