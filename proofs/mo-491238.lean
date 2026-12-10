@@ -9,7 +9,7 @@ open OMA.S_mo_491238
 
 universe u v w w₁ w₂
 
-private lemma preservesEpimorphisms_of_iso {C : Type*} [Category* C] {D : Type*} [Category* D]
+private lemma q9 {C : Type*} [Category* C] {D : Type*} [Category* D]
     {F G : C ⥤ D} (e : F ≅ G) [F.PreservesEpimorphisms] : G.PreservesEpimorphisms where
   preserves {X Y} f hf := by
     have : Epi (F.map f) := F.map_epi f
@@ -55,11 +55,11 @@ private lemma additiveFunctor_isClosedUnderLimitsOfShape
     dsimp at h1 h2 h3 ⊢
     rw [h1, hadd.map_add, Preadditive.comp_add, ← h2, ← h3, Preadditive.add_comp]
 
-private lemma additiveFunctor_containsZero [HasZeroObject D] :
+private lemma qa [HasZeroObject D] :
     (additiveFunctor C D).ContainsZero where
   exists_zero := ⟨0, Limits.isZero_zero _, (inferInstance : (0 : C ⥤ D).Additive)⟩
 
-private lemma additiveFunctor_isClosedUnderKernels [HasLimitsOfShape WalkingParallelPair D] :
+private lemma qb [HasLimitsOfShape WalkingParallelPair D] :
     (additiveFunctor C D).IsClosedUnderKernels where
   kernels_le := by
     rintro F ⟨f, k, hk, hX₁, hX₂⟩
@@ -81,7 +81,7 @@ private lemma additiveFunctor_isClosedUnderKernels [HasLimitsOfShape WalkingPara
     have h3 := k.ι.naturality b
     rw [h1, Preadditive.add_comp, h2, h3, hX₁.map_add, Preadditive.comp_add]
 
-private lemma additiveFunctor_isClosedUnderCokernels [HasColimitsOfShape WalkingParallelPair D] :
+private lemma q3 [HasColimitsOfShape WalkingParallelPair D] :
     (additiveFunctor C D).IsClosedUnderCokernels where
   cokernels_le := by
     rintro F ⟨f, k, hk, hX₁, hX₂⟩
@@ -103,7 +103,7 @@ private lemma additiveFunctor_isClosedUnderCokernels [HasColimitsOfShape Walking
     have h3 := k.π.naturality b
     rw [← h1, Preadditive.comp_add, ← h2, ← h3, hX₂.map_add, Preadditive.add_comp]
 
-private lemma additiveFunctor_isClosedUnderFiniteProducts [HasFiniteProducts D] :
+private lemma q7 [HasFiniteProducts D] :
     (additiveFunctor C D).IsClosedUnderFiniteProducts where
   isClosedUnderLimitsOfShape J _ :=
     additiveFunctor_isClosedUnderLimitsOfShape (C := C) (D := D) (Discrete J)
@@ -116,10 +116,10 @@ variable {C : Type u} [SmallCategory C] [Preadditive C]
 
 private lemma additiveFunctor_nonempty_abelian :
     Nonempty (Abelian (C ⥤+ AddCommGrpCat.{u})) := by
-  have := additiveFunctor_containsZero (C := C) (D := AddCommGrpCat.{u})
-  have := additiveFunctor_isClosedUnderKernels (C := C) (D := AddCommGrpCat.{u})
-  have := additiveFunctor_isClosedUnderCokernels (C := C) (D := AddCommGrpCat.{u})
-  have := additiveFunctor_isClosedUnderFiniteProducts (C := C) (D := AddCommGrpCat.{u})
+  have := qa (C := C) (D := AddCommGrpCat.{u})
+  have := qb (C := C) (D := AddCommGrpCat.{u})
+  have := q3 (C := C) (D := AddCommGrpCat.{u})
+  have := q7 (C := C) (D := AddCommGrpCat.{u})
   exact ⟨inferInstance⟩
 
 private lemma additiveFunctorHasColimits :
@@ -128,19 +128,19 @@ private lemma additiveFunctorHasColimits :
     have := additiveFunctor_isClosedUnderColimitsOfShape (C := C) (D := AddCommGrpCat.{u}) J
     exact inferInstance
 
-private lemma additiveFunctorForgetPreservesColimits :
+private lemma q8 :
     PreservesColimitsOfSize.{u, u} (AdditiveFunctor.forget C AddCommGrpCat.{u}) where
   preservesColimitsOfShape {J _} := by
     have := additiveFunctor_isClosedUnderColimitsOfShape (C := C) (D := AddCommGrpCat.{u}) J
     exact inferInstance
 
-private lemma additiveFunctorForgetPreservesEpimorphisms :
+private lemma qh :
     (AdditiveFunctor.forget C AddCommGrpCat.{u}).PreservesEpimorphisms := by
-  have := additiveFunctor_containsZero (C := C) (D := AddCommGrpCat.{u})
-  have := additiveFunctor_isClosedUnderCokernels (C := C) (D := AddCommGrpCat.{u})
+  have := qa (C := C) (D := AddCommGrpCat.{u})
+  have := q3 (C := C) (D := AddCommGrpCat.{u})
   exact ObjectProperty.preservesEpimorphisms_ι_of_isNormalMonoCategory _
 
-private def repObj (X : C) : C ⥤ AddCommGrpCat.{u} where
+private def qE (X : C) : C ⥤ AddCommGrpCat.{u} where
   obj Y := AddCommGrpCat.of (X ⟶ Y)
   map {Y Z} h := AddCommGrpCat.ofHom
     { toFun := fun f => f ≫ h
@@ -149,16 +149,16 @@ private def repObj (X : C) : C ⥤ AddCommGrpCat.{u} where
   map_id Y := by ext f; exact Category.comp_id f
   map_comp {Y Z W} f g := by ext h; exact (Category.assoc h f g).symm
 
-private lemma repObj_additive (X : C) : (repObj X).Additive where
+private lemma qA (X : C) : (qE X).Additive where
   map_add {Y Z h₁ h₂} := by
     ext f
     exact Preadditive.comp_add _ _ _ _ _ _
 
 private def rep (X : C) : C ⥤+ AddCommGrpCat.{u} :=
-  letI := repObj_additive X
-  AdditiveFunctor.of (repObj X)
+  letI := qA X
+  AdditiveFunctor.of (qE X)
 
-private noncomputable def additiveCoyonedaEquiv (X : C) (F : C ⥤+ AddCommGrpCat.{u}) :
+private noncomputable def q5 (X : C) (F : C ⥤+ AddCommGrpCat.{u}) :
     (rep X ⟶ F) ≃ F.obj.obj X where
   toFun α := α.hom.app X (𝟙 X)
   invFun x :=
@@ -190,21 +190,21 @@ private noncomputable def additiveCoyonedaEquiv (X : C) (F : C ⥤+ AddCommGrpCa
     change (F.obj.map (𝟙 X)) x = x
     simp
 
-private noncomputable def additiveCoyonedaIso (X : C) :
+private noncomputable def qn (X : C) :
     coyoneda.obj (op (rep X)) ≅
       AdditiveFunctor.forget C AddCommGrpCat.{u} ⋙
         (evaluation C AddCommGrpCat.{u}).obj X ⋙
         forget AddCommGrpCat.{u} :=
   NatIso.ofComponents
-    (fun F => (additiveCoyonedaEquiv X F).toIso)
+    (fun F => (q5 X F).toIso)
     (fun {F G} η => by
       ext α
       rfl)
 
-private lemma rep_projective (X : C) : Projective (rep X) := by
+private lemma qC (X : C) : Projective (rep X) := by
   rw [Projective.projective_iff_preservesEpimorphisms_coyoneda_obj]
   have : (AdditiveFunctor.forget C AddCommGrpCat.{u}).PreservesEpimorphisms :=
-    additiveFunctorForgetPreservesEpimorphisms
+    qh
   have : ((evaluation C AddCommGrpCat.{u}).obj X).PreservesEpimorphisms := by
     constructor
     intro F G f hf
@@ -214,27 +214,27 @@ private lemma rep_projective (X : C) : Projective (rep X) := by
     intro A B f hf
     rw [epi_iff_surjective]
     exact (AddCommGrpCat.epi_iff_surjective f).1 hf
-  exact preservesEpimorphisms_of_iso (additiveCoyonedaIso X).symm
+  exact q9 (qn X).symm
 
-private lemma rep_isFinitelyPresentable (X : C) : IsFinitelyPresentable.{u} (rep X) := by
+private lemma qp (X : C) : IsFinitelyPresentable.{u} (rep X) := by
   have : Fact (Cardinal.aleph0.{u}).IsRegular := Cardinal.fact_isRegular_aleph0
   have : PreservesColimitsOfSize.{u, u} (AdditiveFunctor.forget C AddCommGrpCat.{u}) :=
-    additiveFunctorForgetPreservesColimits
+    q8
   have : Functor.IsFinitelyAccessible.{u} (forget AddCommGrpCat.{u}) := by
     rw [Functor.IsFinitelyAccessible_iff_preservesFilteredColimitsOfSize]
     exact inferInstance
-  exact Functor.isCardinalAccessible_of_natIso (additiveCoyonedaIso X).symm Cardinal.aleph0
+  exact Functor.isCardinalAccessible_of_natIso (qn X).symm Cardinal.aleph0
 
-private lemma exists_epi_from_coproduct_rep (F : C ⥤+ AddCommGrpCat.{u}) :
+private lemma qg (F : C ⥤+ AddCommGrpCat.{u}) :
     ∃ (J : Type u) (idx : J → C) (c : Cofan (fun j => rep (idx j))),
       Nonempty (IsColimit c) ∧ ∃ (e : c.pt ⟶ F), Epi e := by
   have : HasColimitsOfSize.{u, u} (C ⥤+ AddCommGrpCat.{u}) := additiveFunctorHasColimits
   have : PreservesColimitsOfSize.{u, u} (AdditiveFunctor.forget C AddCommGrpCat.{u}) :=
-    additiveFunctorForgetPreservesColimits
+    q8
   let J : Type u := Σ X : C, F.obj.obj X
   let idx : J → C := fun j => j.1
   let e : (∐ fun j : J => rep (idx j)) ⟶ F :=
-    Sigma.desc fun j => (additiveCoyonedaEquiv j.1 F).symm j.2
+    Sigma.desc fun j => (q5 j.1 F).symm j.2
   refine ⟨J, idx, Cofan.mk (∐ fun j => rep (idx j)) (Sigma.ι _), ⟨colimit.isColimit _⟩, e, ?_⟩
   have hfe : Epi ((AdditiveFunctor.forget C AddCommGrpCat.{u}).map e) := by
     have : ∀ X : C, Epi (((AdditiveFunctor.forget C AddCommGrpCat.{u}).map e).app X) := by
@@ -244,8 +244,8 @@ private lemma exists_epi_from_coproduct_rep (F : C ⥤+ AddCommGrpCat.{u}) :
       let j : J := ⟨X, x⟩
       let q : rep X ⟶ ∐ fun k : J => rep (idx k) := Sigma.ι (fun k : J => rep (idx k)) j
       refine ⟨q.hom.app X (𝟙 X), ?_⟩
-      have hcomp : q ≫ e = (additiveCoyonedaEquiv X F).symm x := Sigma.ι_desc _ j
-      have happ_hom : (q ≫ e).hom.app X = ((additiveCoyonedaEquiv X F).symm x).hom.app X :=
+      have hcomp : q ≫ e = (q5 X F).symm x := Sigma.ι_desc _ j
+      have happ_hom : (q ≫ e).hom.app X = ((q5 X F).symm x).hom.app X :=
         congrArg (fun t => t.hom.app X) hcomp
       have happ := ConcreteCategory.congr_hom happ_hom (𝟙 X)
       change (e.hom.app X) ((q.hom.app X) (𝟙 X)) = (F.obj.map (𝟙 X)) x at happ
@@ -255,8 +255,8 @@ private lemma exists_epi_from_coproduct_rep (F : C ⥤+ AddCommGrpCat.{u}) :
 
 private lemma additiveFunctor_hasEnoughCompactProjectives :
     HasEnoughCompactProjectives (C ⥤+ AddCommGrpCat.{u}) :=
-  ⟨C, rep, fun X => ⟨rep_projective X, rep_isFinitelyPresentable X⟩,
-    exists_epi_from_coproduct_rep⟩
+  ⟨C, rep, fun X => ⟨qC X, qp X⟩,
+    qg⟩
 
 end ForwardDirection
 
@@ -295,7 +295,7 @@ section ConverseDirection
 
 variable {A : Type v} [Category.{u} A] [Abelian A]
 
-private lemma isFinitelyPresentable_zero : IsFinitelyPresentable.{u} (0 : A) := by
+private lemma qo : IsFinitelyPresentable.{u} (0 : A) := by
   have : Fact (Cardinal.aleph0.{u}).IsRegular := Cardinal.fact_isRegular_aleph0
   have : ((Functor.const A).obj PUnit.{u + 1}).IsCardinalAccessible Cardinal.aleph0.{u} := by
     refine ⟨fun J _ _ => ⟨fun {F} => ⟨fun {c} _ => ⟨?_⟩⟩⟩⟩
@@ -317,7 +317,7 @@ private lemma isFinitelyPresentable_zero : IsFinitelyPresentable.{u} (0 : A) := 
         exact (Limits.isZero_zero A).eq_of_src _ _)
   exact Functor.isCardinalAccessible_of_natIso iso Cardinal.aleph0
 
-private lemma isFinitelyPresentable_biprod (X Y : A)
+private lemma qm (X Y : A)
     [IsFinitelyPresentable.{u} X] [IsFinitelyPresentable.{u} Y] :
     IsFinitelyPresentable.{u} (X ⊞ Y) := by
   have : Fact (Cardinal.aleph0.{u}).IsRegular := Cardinal.fact_isRegular_aleph0
@@ -346,7 +346,7 @@ private lemma preadditiveCoyoneda_preservesFilteredColimits
     exact preservesColimitsOfShape_of_reflects_of_preserves
       (preadditiveCoyoneda.obj (op X)) (forget AddCommGrpCat.{u})
 
-private lemma preadditiveCoyoneda_preservesCoproducts [HasColimitsOfSize.{u, u} A]
+private lemma qi [HasColimitsOfSize.{u, u} A]
     (X : A) [IsFinitelyPresentable.{u} X] (α : Type u) :
     PreservesColimitsOfShape (Discrete α) (preadditiveCoyoneda.obj (op X)) := by
   let F := preadditiveCoyoneda.obj (op X)
@@ -424,30 +424,30 @@ section GeneratorConstruction
 
 variable {ι : Type u} (P : ι → A)
 
-private noncomputable def listObj : List ι → A
+private noncomputable def q1 : List ι → A
   | [] => 0
-  | i :: l => P i ⊞ listObj l
+  | i :: l => P i ⊞ q1 l
 
-private lemma listObj_projective (hP : ∀ i, Projective (P i)) :
-    ∀ l : List ι, Projective (listObj P l)
+private lemma ql (hP : ∀ i, Projective (P i)) :
+    ∀ l : List ι, Projective (q1 P l)
   | [] => by
     change Projective (0 : A)
     exact inferInstance
   | i :: l => by
     have : Projective (P i) := hP i
-    have : Projective (listObj P l) := listObj_projective hP l
-    change Projective (P i ⊞ listObj P l)
+    have : Projective (q1 P l) := ql hP l
+    change Projective (P i ⊞ q1 P l)
     exact inferInstance
 
-private lemma listObj_isFinitelyPresentable (hP : ∀ i, IsFinitelyPresentable.{u} (P i)) :
-    ∀ l : List ι, IsFinitelyPresentable.{u} (listObj P l)
-  | [] => isFinitelyPresentable_zero
+private lemma qf (hP : ∀ i, IsFinitelyPresentable.{u} (P i)) :
+    ∀ l : List ι, IsFinitelyPresentable.{u} (q1 P l)
+  | [] => qo
   | i :: l => by
     have : IsFinitelyPresentable.{u} (P i) := hP i
-    have : IsFinitelyPresentable.{u} (listObj P l) := listObj_isFinitelyPresentable hP l
-    exact isFinitelyPresentable_biprod (P i) (listObj P l)
+    have : IsFinitelyPresentable.{u} (q1 P l) := qf hP l
+    exact qm (P i) (q1 P l)
 
-private noncomputable def biprodZeroLeft (X : A) : X ≅ (0 : A) ⊞ X where
+private noncomputable def qD (X : A) : X ≅ (0 : A) ⊞ X where
   hom := biprod.inr
   inv := biprod.snd
   hom_inv_id := biprod.inr_snd
@@ -456,7 +456,7 @@ private noncomputable def biprodZeroLeft (X : A) : X ≅ (0 : A) ⊞ X where
     · exact (Limits.isZero_zero A).eq_of_src _ _
     · simp
 
-private noncomputable def biprodZeroRight (X : A) : X ⊞ (0 : A) ≅ X where
+private noncomputable def qB (X : A) : X ⊞ (0 : A) ≅ X where
   hom := biprod.fst
   inv := biprod.inl
   hom_inv_id := by
@@ -465,38 +465,38 @@ private noncomputable def biprodZeroRight (X : A) : X ⊞ (0 : A) ≅ X where
     · exact (Limits.isZero_zero A).eq_of_src _ _
   inv_hom_id := biprod.inl_fst
 
-private noncomputable def listObjAppendIso :
-    ∀ l₁ l₂ : List ι, listObj P (l₁ ++ l₂) ≅ listObj P l₁ ⊞ listObj P l₂
-  | [], l₂ => biprodZeroLeft (listObj P l₂)
+private noncomputable def qr :
+    ∀ l₁ l₂ : List ι, q1 P (l₁ ++ l₂) ≅ q1 P l₁ ⊞ q1 P l₂
+  | [], l₂ => qD (q1 P l₂)
   | i :: l₁, l₂ =>
-    biprod.mapIso (Iso.refl (P i)) (listObjAppendIso l₁ l₂) ≪≫
-      (biprod.associator (P i) (listObj P l₁) (listObj P l₂)).symm
+    biprod.mapIso (Iso.refl (P i)) (qr l₁ l₂) ≪≫
+      (biprod.associator (P i) (q1 P l₁) (q1 P l₂)).symm
 
-private noncomputable def listObjSingletonIso (i : ι) : listObj P [i] ≅ P i :=
-  biprodZeroRight (P i)
+private noncomputable def qv (i : ι) : q1 P [i] ≅ P i :=
+  qB (P i)
 
-private abbrev GenCat : Type u :=
-  InducedCategory Aᵒᵖ (fun l : List ι => op (listObj P l))
+private abbrev q2 : Type u :=
+  InducedCategory Aᵒᵖ (fun l : List ι => op (q1 P l))
 
-private lemma genCatHasZeroObject : HasZeroObject (GenCat P) := by
+private lemma qw : HasZeroObject (q2 P) := by
   refine ⟨⟨[], ?_, ?_⟩⟩
   · intro l
-    refine ⟨⟨⟨InducedCategory.homMk (0 : op (listObj P []) ⟶ op (listObj P l))⟩, fun f => ?_⟩⟩
+    refine ⟨⟨⟨InducedCategory.homMk (0 : op (q1 P []) ⟶ op (q1 P l))⟩, fun f => ?_⟩⟩
     apply InducedCategory.hom_ext
     apply Quiver.Hom.unop_inj
     exact (Limits.isZero_zero A).eq_of_tgt _ _
   · intro l
-    refine ⟨⟨⟨InducedCategory.homMk (0 : op (listObj P l) ⟶ op (listObj P []))⟩, fun f => ?_⟩⟩
+    refine ⟨⟨⟨InducedCategory.homMk (0 : op (q1 P l) ⟶ op (q1 P []))⟩, fun f => ?_⟩⟩
     apply InducedCategory.hom_ext
     apply Quiver.Hom.unop_inj
     exact (Limits.isZero_zero A).eq_of_src _ _
 
-private lemma genCatHasBinaryProducts : HasBinaryProducts (GenCat P) := by
+private lemma qs : HasBinaryProducts (q2 P) := by
   refine ⟨fun F => ?_⟩
-  let l₁ : GenCat P := F.obj ⟨WalkingPair.left⟩
-  let l₂ : GenCat P := F.obj ⟨WalkingPair.right⟩
-  let e : listObj P (List.append l₁ l₂) ≅ listObj P l₁ ⊞ listObj P l₂ := listObjAppendIso P l₁ l₂
-  let prodObj : GenCat P := List.append l₁ l₂
+  let l₁ : q2 P := F.obj ⟨WalkingPair.left⟩
+  let l₂ : q2 P := F.obj ⟨WalkingPair.right⟩
+  let e : q1 P (List.append l₁ l₂) ≅ q1 P l₁ ⊞ q1 P l₂ := qr P l₁ l₂
+  let prodObj : q2 P := List.append l₁ l₂
   let fst : prodObj ⟶ l₁ :=
     InducedCategory.homMk ((biprod.inl ≫ e.inv).op)
   let snd : prodObj ⟶ l₂ :=
@@ -527,15 +527,15 @@ private lemma genCatHasBinaryProducts : HasBinaryProducts (GenCat P) := by
   have : HasLimit (pair l₁ l₂) := HasLimit.mk ⟨BinaryFan.mk fst snd, hlim⟩
   exact hasLimit_of_iso (diagramIsoPair F).symm
 
-private lemma genCatHasFiniteBiproducts : HasFiniteBiproducts (GenCat P) := by
-  have : HasZeroObject (GenCat P) := genCatHasZeroObject P
-  have : HasTerminal (GenCat P) := HasZeroObject.hasTerminal
-  have : HasBinaryProducts (GenCat P) := genCatHasBinaryProducts P
-  have : HasFiniteProducts (GenCat P) := hasFiniteProducts_of_has_binary_and_terminal
+private lemma qq : HasFiniteBiproducts (q2 P) := by
+  have : HasZeroObject (q2 P) := qw P
+  have : HasTerminal (q2 P) := HasZeroObject.hasTerminal
+  have : HasBinaryProducts (q2 P) := qs P
+  have : HasFiniteProducts (q2 P) := hasFiniteProducts_of_has_binary_and_terminal
   exact HasFiniteBiproducts.of_hasFiniteProducts
 
-private noncomputable def yonedaResObj (X : A) : GenCat P ⥤ AddCommGrpCat.{u} where
-  obj l := AddCommGrpCat.of (listObj P l ⟶ X)
+private noncomputable def qz (X : A) : q2 P ⥤ AddCommGrpCat.{u} where
+  obj l := AddCommGrpCat.of (q1 P l ⟶ X)
   map {l₁ l₂} f := AddCommGrpCat.ofHom
     { toFun := fun g => f.hom.unop ≫ g
       map_zero' := Limits.comp_zero
@@ -543,16 +543,16 @@ private noncomputable def yonedaResObj (X : A) : GenCat P ⥤ AddCommGrpCat.{u} 
   map_id l := by ext g; exact Category.id_comp g
   map_comp {l₁ l₂ l₃} f₁ f₂ := by ext g; exact Category.assoc f₂.hom.unop f₁.hom.unop g
 
-private lemma yonedaResObj_additive (X : A) : (yonedaResObj P X).Additive where
+private lemma qt (X : A) : (qz P X).Additive where
   map_add {l₁ l₂ f₁ f₂} := by
     ext g
     change (f₁.hom.unop + f₂.hom.unop) ≫ g = f₁.hom.unop ≫ g + f₂.hom.unop ≫ g
     exact Preadditive.add_comp _ _ _ _ _ _
 
-private noncomputable def yonedaRes : A ⥤ (GenCat P ⥤+ AddCommGrpCat.{u}) where
+private noncomputable def q0 : A ⥤ (q2 P ⥤+ AddCommGrpCat.{u}) where
   obj X :=
-    letI := yonedaResObj_additive P X
-    AdditiveFunctor.of (yonedaResObj P X)
+    letI := qt P X
+    AdditiveFunctor.of (qz P X)
   map {X Y} φ :=
     ObjectProperty.homMk
       { app := fun l => AddCommGrpCat.ofHom
@@ -571,16 +571,16 @@ private noncomputable def yonedaRes : A ⥤ (GenCat P ⥤+ AddCommGrpCat.{u}) wh
     ext l g
     exact (Category.assoc g φ ψ).symm
 
-private lemma yonedaRes_preservesZeroMorphisms : (yonedaRes P).PreservesZeroMorphisms where
+private lemma qd : (q0 P).PreservesZeroMorphisms where
   map_zero X Y := by
     apply ObjectProperty.hom_ext
     ext l g
     exact Limits.comp_zero
 
-private noncomputable def yonedaResEvalIso (l : GenCat P) :
-    yonedaRes P ⋙ AdditiveFunctor.forget (GenCat P) AddCommGrpCat.{u} ⋙
-      (evaluation (GenCat P) AddCommGrpCat.{u}).obj l ≅
-    preadditiveCoyoneda.obj (op (listObj P l)) :=
+private noncomputable def qj (l : q2 P) :
+    q0 P ⋙ AdditiveFunctor.forget (q2 P) AddCommGrpCat.{u} ⋙
+      (evaluation (q2 P) AddCommGrpCat.{u}).obj l ≅
+    preadditiveCoyoneda.obj (op (q1 P l)) :=
   NatIso.ofComponents
     (fun X =>
       { hom := AddCommGrpCat.ofHom
@@ -595,13 +595,13 @@ private noncomputable def yonedaResEvalIso (l : GenCat P) :
         inv_hom_id := by ext g; rfl })
     (fun {X Y} φ => by ext g; rfl)
 
-private noncomputable def yonedaResListObjIso (l : GenCat P) :
-    (yonedaRes P).obj (listObj P l) ≅ rep l :=
-  (additiveFunctor (GenCat P) AddCommGrpCat.{u}).isoMk
+private noncomputable def qk (l : q2 P) :
+    (q0 P).obj (q1 P l) ≅ rep l :=
+  (additiveFunctor (q2 P) AddCommGrpCat.{u}).isoMk
     (NatIso.ofComponents
-      (fun (l' : GenCat P) =>
+      (fun (l' : q2 P) =>
         { hom := AddCommGrpCat.ofHom
-            { toFun := fun (g : listObj P l' ⟶ listObj P l) => InducedCategory.homMk g.op
+            { toFun := fun (g : q1 P l' ⟶ q1 P l) => InducedCategory.homMk g.op
               map_zero' := rfl
               map_add' := fun _ _ => rfl }
           inv := AddCommGrpCat.ofHom
@@ -614,158 +614,158 @@ private noncomputable def yonedaResListObjIso (l : GenCat P) :
         ext g
         rfl))
 
-private lemma yonedaRes_preservesCoproducts [HasColimitsOfSize.{u, u} A]
+private lemma qe [HasColimitsOfSize.{u, u} A]
     (hP_comp : ∀ i, IsFinitelyPresentable.{u} (P i)) (α : Type u) :
-    PreservesColimitsOfShape (Discrete α) (yonedaRes P) := by
-  have : HasColimitsOfSize.{u, u} (GenCat P ⥤+ AddCommGrpCat.{u}) := additiveFunctorHasColimits
-  have := additiveFunctor_isClosedUnderColimitsOfShape (C := GenCat P) (D := AddCommGrpCat.{u})
+    PreservesColimitsOfShape (Discrete α) (q0 P) := by
+  have : HasColimitsOfSize.{u, u} (q2 P ⥤+ AddCommGrpCat.{u}) := additiveFunctorHasColimits
+  have := additiveFunctor_isClosedUnderColimitsOfShape (C := q2 P) (D := AddCommGrpCat.{u})
     (Discrete α)
   have : ReflectsColimitsOfShape (Discrete α)
-      (AdditiveFunctor.forget (GenCat P) AddCommGrpCat.{u}) := inferInstance
+      (AdditiveFunctor.forget (q2 P) AddCommGrpCat.{u}) := inferInstance
   suffices PreservesColimitsOfShape (Discrete α)
-      (yonedaRes P ⋙ AdditiveFunctor.forget (GenCat P) AddCommGrpCat.{u}) from
+      (q0 P ⋙ AdditiveFunctor.forget (q2 P) AddCommGrpCat.{u}) from
     preservesColimitsOfShape_of_reflects_of_preserves _
-      (AdditiveFunctor.forget (GenCat P) AddCommGrpCat.{u})
+      (AdditiveFunctor.forget (q2 P) AddCommGrpCat.{u})
   apply preservesColimitsOfShape_of_evaluation
   intro l
-  have : IsFinitelyPresentable.{u} (listObj P l) := listObj_isFinitelyPresentable P hP_comp l
-  have : PreservesColimitsOfShape (Discrete α) (preadditiveCoyoneda.obj (op (listObj P l))) :=
-    preadditiveCoyoneda_preservesCoproducts (listObj P l) α
-  exact preservesColimitsOfShape_of_natIso (yonedaResEvalIso P l).symm
+  have : IsFinitelyPresentable.{u} (q1 P l) := qf P hP_comp l
+  have : PreservesColimitsOfShape (Discrete α) (preadditiveCoyoneda.obj (op (q1 P l))) :=
+    qi (q1 P l) α
+  exact preservesColimitsOfShape_of_natIso (qj P l).symm
 
 private lemma yonedaRes_preservesEpimorphisms
     (hP_proj : ∀ i, Projective (P i)) :
-    (yonedaRes P).PreservesEpimorphisms where
+    (q0 P).PreservesEpimorphisms where
   preserves {X Y} φ hφ := by
-    have hforget : Epi ((AdditiveFunctor.forget (GenCat P) AddCommGrpCat.{u}).map ((yonedaRes P).map φ)) := by
-      have : ∀ l : GenCat P, Epi (((AdditiveFunctor.forget (GenCat P) AddCommGrpCat.{u}).map
-          ((yonedaRes P).map φ)).app l) := by
+    have hforget : Epi ((AdditiveFunctor.forget (q2 P) AddCommGrpCat.{u}).map ((q0 P).map φ)) := by
+      have : ∀ l : q2 P, Epi (((AdditiveFunctor.forget (q2 P) AddCommGrpCat.{u}).map
+          ((q0 P).map φ)).app l) := by
         intro l
-        have : Projective (listObj P l) := listObj_projective P hP_proj l
-        have : (preadditiveCoyoneda.obj (op (listObj P l))).PreservesEpimorphisms :=
+        have : Projective (q1 P l) := ql P hP_proj l
+        have : (preadditiveCoyoneda.obj (op (q1 P l))).PreservesEpimorphisms :=
           (Projective.projective_iff_preservesEpimorphisms_preadditiveCoyoneda_obj _).1 inferInstance
-        have : (yonedaRes P ⋙ AdditiveFunctor.forget (GenCat P) AddCommGrpCat.{u} ⋙
-            (evaluation (GenCat P) AddCommGrpCat.{u}).obj l).PreservesEpimorphisms :=
-          preservesEpimorphisms_of_iso (yonedaResEvalIso P l).symm
-        exact (yonedaRes P ⋙ AdditiveFunctor.forget (GenCat P) AddCommGrpCat.{u} ⋙
-          (evaluation (GenCat P) AddCommGrpCat.{u}).obj l).map_epi φ
+        have : (q0 P ⋙ AdditiveFunctor.forget (q2 P) AddCommGrpCat.{u} ⋙
+            (evaluation (q2 P) AddCommGrpCat.{u}).obj l).PreservesEpimorphisms :=
+          q9 (qj P l).symm
+        exact (q0 P ⋙ AdditiveFunctor.forget (q2 P) AddCommGrpCat.{u} ⋙
+          (evaluation (q2 P) AddCommGrpCat.{u}).obj l).map_epi φ
       exact NatTrans.epi_of_epi_app _
-    exact (AdditiveFunctor.forget (GenCat P) AddCommGrpCat.{u}).epi_of_epi_map hforget
+    exact (AdditiveFunctor.forget (q2 P) AddCommGrpCat.{u}).epi_of_epi_map hforget
 
 private noncomputable def yonedaRes_preservesCokernel
     (hP_proj : ∀ i, Projective (P i)) {E₁ E₀ : A} (f : E₁ ⟶ E₀) :
-    IsColimit ((yonedaRes P).mapCocone
+    IsColimit ((q0 P).mapCocone
       (CokernelCofork.ofπ (cokernel.π f) (cokernel.condition f))) := by
-  haveI : HasColimitsOfSize.{u, u} (GenCat P ⥤+ AddCommGrpCat.{u}) := additiveFunctorHasColimits
-  haveI := additiveFunctor_isClosedUnderColimitsOfShape (C := GenCat P) (D := AddCommGrpCat.{u})
+  haveI : HasColimitsOfSize.{u, u} (q2 P ⥤+ AddCommGrpCat.{u}) := additiveFunctorHasColimits
+  haveI := additiveFunctor_isClosedUnderColimitsOfShape (C := q2 P) (D := AddCommGrpCat.{u})
     WalkingParallelPair
   haveI : ReflectsColimitsOfShape WalkingParallelPair
-      (AdditiveFunctor.forget (GenCat P) AddCommGrpCat.{u}) := inferInstance
-  refine isColimitOfReflects (AdditiveFunctor.forget (GenCat P) AddCommGrpCat.{u}) ?_
+      (AdditiveFunctor.forget (q2 P) AddCommGrpCat.{u}) := inferInstance
+  refine isColimitOfReflects (AdditiveFunctor.forget (q2 P) AddCommGrpCat.{u}) ?_
   refine evaluationJointlyReflectsColimits _ fun l => ?_
-  let G := yonedaRes P ⋙ AdditiveFunctor.forget (GenCat P) AddCommGrpCat.{u} ⋙
-    (evaluation (GenCat P) AddCommGrpCat.{u}).obj l
-  haveI : Projective (listObj P l) := listObj_projective P hP_proj l
-  haveI : (preadditiveCoyoneda.obj (op (listObj P l))).PreservesEpimorphisms :=
+  let G := q0 P ⋙ AdditiveFunctor.forget (q2 P) AddCommGrpCat.{u} ⋙
+    (evaluation (q2 P) AddCommGrpCat.{u}).obj l
+  haveI : Projective (q1 P l) := ql P hP_proj l
+  haveI : (preadditiveCoyoneda.obj (op (q1 P l))).PreservesEpimorphisms :=
     (Projective.projective_iff_preservesEpimorphisms_preadditiveCoyoneda_obj _).1 inferInstance
-  haveI : G.PreservesEpimorphisms := preservesEpimorphisms_of_iso (yonedaResEvalIso P l).symm
-  haveI : PreservesLimits G := preservesLimits_of_natIso (yonedaResEvalIso P l).symm
+  haveI : G.PreservesEpimorphisms := q9 (qj P l).symm
+  haveI : PreservesLimits G := preservesLimits_of_natIso (qj P l).symm
   haveI : G.PreservesZeroMorphisms :=
     { map_zero := fun X Y => by
         ext g
         exact Limits.comp_zero }
   exact preservesCokernel_of_preservesLimits_of_preservesEpi G f
 
-private lemma yonedaRes_map_bijective_on_listObj (l : GenCat P) (Z : A) :
-    Function.Bijective ((yonedaRes P).map (X := listObj P l) (Y := Z)) := by
-  let e : ((yonedaRes P).obj (listObj P l) ⟶ (yonedaRes P).obj Z) ≃ (listObj P l ⟶ Z) :=
-    (Iso.homCongr (yonedaResListObjIso P l) (Iso.refl _)).trans
-      (additiveCoyonedaEquiv l ((yonedaRes P).obj Z))
-  have hleft : ∀ f : listObj P l ⟶ Z, e ((yonedaRes P).map f) = f := by
+private lemma qc (l : q2 P) (Z : A) :
+    Function.Bijective ((q0 P).map (X := q1 P l) (Y := Z)) := by
+  let e : ((q0 P).obj (q1 P l) ⟶ (q0 P).obj Z) ≃ (q1 P l ⟶ Z) :=
+    (Iso.homCongr (qk P l) (Iso.refl _)).trans
+      (q5 l ((q0 P).obj Z))
+  have hleft : ∀ f : q1 P l ⟶ Z, e ((q0 P).map f) = f := by
     intro f
-    dsimp [e, Iso.homCongr, additiveCoyonedaEquiv, yonedaResListObjIso, yonedaRes]
+    dsimp [e, Iso.homCongr, q5, qk, q0]
     exact Category.id_comp f
-  have hright : ∀ φ : (yonedaRes P).obj (listObj P l) ⟶ (yonedaRes P).obj Z,
-      (yonedaRes P).map (e φ) = φ := by
+  have hright : ∀ φ : (q0 P).obj (q1 P l) ⟶ (q0 P).obj Z,
+      (q0 P).map (e φ) = φ := by
     intro φ
     apply e.injective
     exact hleft (e φ)
   exact ⟨fun f g h => by rw [← hleft f, ← hleft g, h], fun φ => ⟨e φ, hright φ⟩⟩
 
-private lemma yonedaRes_map_bijective_on_coproduct [HasColimitsOfSize.{u, u} A]
+private lemma q4 [HasColimitsOfSize.{u, u} A]
     (hP_comp : ∀ i, IsFinitelyPresentable.{u} (P i))
-    {J : Type u} (idx : J → GenCat P) (Z : A) :
+    {J : Type u} (idx : J → q2 P) (Z : A) :
     Function.Bijective
-      ((yonedaRes P).map (X := ∐ fun j => listObj P (idx j)) (Y := Z)) := by
-  have : PreservesColimitsOfShape (Discrete J) (yonedaRes P) :=
-    yonedaRes_preservesCoproducts P hP_comp J
-  let c : Cofan (fun j => listObj P (idx j)) :=
-    Cofan.mk (∐ fun j => listObj P (idx j)) (Sigma.ι _)
-  have hc : IsColimit ((yonedaRes P).mapCocone c) :=
-    isColimitOfPreserves (yonedaRes P) (colimit.isColimit _)
+      ((q0 P).map (X := ∐ fun j => q1 P (idx j)) (Y := Z)) := by
+  have : PreservesColimitsOfShape (Discrete J) (q0 P) :=
+    qe P hP_comp J
+  let c : Cofan (fun j => q1 P (idx j)) :=
+    Cofan.mk (∐ fun j => q1 P (idx j)) (Sigma.ι _)
+  have hc : IsColimit ((q0 P).mapCocone c) :=
+    isColimitOfPreserves (q0 P) (colimit.isColimit _)
   constructor
   · intro f g hfg
     apply Sigma.hom_ext
     intro j
-    apply (yonedaRes_map_bijective_on_listObj P (idx j) Z).1
+    apply (qc P (idx j) Z).1
     rw [Functor.map_comp, Functor.map_comp, hfg]
   · intro φ
-    have hex : ∀ j : J, ∃ f : listObj P (idx j) ⟶ Z,
-        (yonedaRes P).map f = (yonedaRes P).map (Sigma.ι (fun k => listObj P (idx k)) j) ≫ φ :=
-      fun j => (yonedaRes_map_bijective_on_listObj P (idx j) Z).2 _
+    have hex : ∀ j : J, ∃ f : q1 P (idx j) ⟶ Z,
+        (q0 P).map f = (q0 P).map (Sigma.ι (fun k => q1 P (idx k)) j) ≫ φ :=
+      fun j => (qc P (idx j) Z).2 _
     choose f hf using hex
     refine ⟨Sigma.desc f, hc.hom_ext ?_⟩
     rintro ⟨j⟩
-    change (yonedaRes P).map (Sigma.ι (fun k => listObj P (idx k)) j) ≫
-      (yonedaRes P).map (Sigma.desc f) =
-      (yonedaRes P).map (Sigma.ι (fun k => listObj P (idx k)) j) ≫ φ
+    change (q0 P).map (Sigma.ι (fun k => q1 P (idx k)) j) ≫
+      (q0 P).map (Sigma.desc f) =
+      (q0 P).map (Sigma.ι (fun k => q1 P (idx k)) j) ≫ φ
     rw [← Functor.map_comp, Sigma.ι_desc, hf j]
 
-private lemma exists_epi_from_coproduct_listObj [HasColimitsOfSize.{u, u} A]
+private lemma q6 [HasColimitsOfSize.{u, u} A]
     (hgen : ∀ X : A, ∃ (J : Type u) (idx : J → ι) (c : Cofan (fun j => P (idx j))),
       Nonempty (IsColimit c) ∧ ∃ (e : c.pt ⟶ X), Epi e)
     (X : A) :
-    ∃ (J : Type u) (idx : J → GenCat P) (e : (∐ fun j => listObj P (idx j)) ⟶ X), Epi e := by
+    ∃ (J : Type u) (idx : J → q2 P) (e : (∐ fun j => q1 P (idx j)) ⟶ X), Epi e := by
   obtain ⟨J, idx, c, ⟨hc⟩, p, hp⟩ := hgen X
   let iso1 : (∐ fun j : J => P (idx j)) ≅ c.pt :=
     IsColimit.coconePointUniqueUpToIso (colimit.isColimit _) hc
-  let iso2 : (∐ fun j : J => listObj P ([idx j] : GenCat P)) ≅ (∐ fun j : J => P (idx j)) :=
-    HasColimit.isoOfNatIso (Discrete.natIso fun j => listObjSingletonIso P (idx j.as))
+  let iso2 : (∐ fun j : J => q1 P ([idx j] : q2 P)) ≅ (∐ fun j : J => P (idx j)) :=
+    HasColimit.isoOfNatIso (Discrete.natIso fun j => qv P (idx j.as))
   have : Epi p := hp
   have : Epi (iso2.hom ≫ iso1.hom ≫ p) := epi_comp _ _
   exact ⟨J, fun j => [idx j], iso2.hom ≫ iso1.hom ≫ p, inferInstance⟩
 
-private lemma yonedaRes_faithful [HasColimitsOfSize.{u, u} A]
+private lemma qx [HasColimitsOfSize.{u, u} A]
     (hP_comp : ∀ i, IsFinitelyPresentable.{u} (P i))
     (hgen : ∀ X : A, ∃ (J : Type u) (idx : J → ι) (c : Cofan (fun j => P (idx j))),
       Nonempty (IsColimit c) ∧ ∃ (e : c.pt ⟶ X), Epi e) :
-    (yonedaRes P).Faithful where
+    (q0 P).Faithful where
   map_injective {X Z f g} hfg := by
-    obtain ⟨J, idx, p, hp⟩ := exists_epi_from_coproduct_listObj P hgen X
+    obtain ⟨J, idx, p, hp⟩ := q6 P hgen X
     have : Epi p := hp
     rw [← cancel_epi p]
-    apply (yonedaRes_map_bijective_on_coproduct P hP_comp idx Z).1
+    apply (q4 P hP_comp idx Z).1
     rw [Functor.map_comp, Functor.map_comp, hfg]
 
-private lemma yonedaRes_full [HasColimitsOfSize.{u, u} A]
+private lemma qu [HasColimitsOfSize.{u, u} A]
     (hP_proj : ∀ i, Projective (P i))
     (hP_comp : ∀ i, IsFinitelyPresentable.{u} (P i))
     (hgen : ∀ X : A, ∃ (J : Type u) (idx : J → ι) (c : Cofan (fun j => P (idx j))),
       Nonempty (IsColimit c) ∧ ∃ (e : c.pt ⟶ X), Epi e) :
-    (yonedaRes P).Full where
+    (q0 P).Full where
   map_surjective {X Z} φ := by
-    have : (yonedaRes P).PreservesEpimorphisms := yonedaRes_preservesEpimorphisms P hP_proj
-    have : (yonedaRes P).PreservesZeroMorphisms := yonedaRes_preservesZeroMorphisms P
-    obtain ⟨J₀, idx₀, p, hp⟩ := exists_epi_from_coproduct_listObj P hgen X
+    have : (q0 P).PreservesEpimorphisms := yonedaRes_preservesEpimorphisms P hP_proj
+    have : (q0 P).PreservesZeroMorphisms := qd P
+    obtain ⟨J₀, idx₀, p, hp⟩ := q6 P hgen X
     have : Epi p := hp
-    obtain ⟨J₁, idx₁, q, hq⟩ := exists_epi_from_coproduct_listObj P hgen (kernel p)
+    obtain ⟨J₁, idx₁, q, hq⟩ := q6 P hgen (kernel p)
     have : Epi q := hq
-    obtain ⟨h, hh⟩ := (yonedaRes_map_bijective_on_coproduct P hP_comp idx₀ Z).2
-      ((yonedaRes P).map p ≫ φ)
-    let d : (∐ fun j => listObj P (idx₁ j)) ⟶ (∐ fun j => listObj P (idx₀ j)) :=
+    obtain ⟨h, hh⟩ := (q4 P hP_comp idx₀ Z).2
+      ((q0 P).map p ≫ φ)
+    let d : (∐ fun j => q1 P (idx₁ j)) ⟶ (∐ fun j => q1 P (idx₀ j)) :=
       q ≫ kernel.ι p
     have hdh : d ≫ h = 0 := by
-      apply (yonedaRes_map_bijective_on_coproduct P hP_comp idx₁ Z).1
+      apply (q4 P hP_comp idx₁ Z).1
       rw [Functor.map_comp, hh, ← Category.assoc, ← Functor.map_comp]
       have hdp : d ≫ p = 0 := by simp [d]
       rw [hdp, Functor.map_zero, Functor.map_zero, Limits.zero_comp]
@@ -774,35 +774,35 @@ private lemma yonedaRes_full [HasColimitsOfSize.{u, u} A]
       exact hdh
     let f : X ⟶ Z := Abelian.epiDesc p h hkh
     refine ⟨f, ?_⟩
-    have : Epi ((yonedaRes P).map p) := (yonedaRes P).map_epi p
-    rw [← cancel_epi ((yonedaRes P).map p), ← Functor.map_comp, Abelian.comp_epiDesc, hh]
+    have : Epi ((q0 P).map p) := (q0 P).map_epi p
+    rw [← cancel_epi ((q0 P).map p), ← Functor.map_comp, Abelian.comp_epiDesc, hh]
 
-private lemma yonedaRes_essSurj [HasColimitsOfSize.{u, u} A]
+private lemma qy [HasColimitsOfSize.{u, u} A]
     (hP_proj : ∀ i, Projective (P i))
     (hP_comp : ∀ i, IsFinitelyPresentable.{u} (P i))
     (hgen : ∀ X : A, ∃ (J : Type u) (idx : J → ι) (c : Cofan (fun j => P (idx j))),
       Nonempty (IsColimit c) ∧ ∃ (e : c.pt ⟶ X), Epi e) :
-    (yonedaRes P).EssSurj where
+    (q0 P).EssSurj where
   mem_essImage F := by
-    have := additiveFunctor_containsZero (C := GenCat P) (D := AddCommGrpCat.{u})
-    have := additiveFunctor_isClosedUnderKernels (C := GenCat P) (D := AddCommGrpCat.{u})
-    have := additiveFunctor_isClosedUnderCokernels (C := GenCat P) (D := AddCommGrpCat.{u})
-    have := additiveFunctor_isClosedUnderFiniteProducts (C := GenCat P) (D := AddCommGrpCat.{u})
-    have : HasColimitsOfSize.{u, u} (GenCat P ⥤+ AddCommGrpCat.{u}) := additiveFunctorHasColimits
-    have : (yonedaRes P).Full := yonedaRes_full P hP_proj hP_comp hgen
-    have : (yonedaRes P).PreservesZeroMorphisms := yonedaRes_preservesZeroMorphisms P
-    have hcover : ∀ G : GenCat P ⥤+ AddCommGrpCat.{u},
-        ∃ (E : A) (e : (yonedaRes P).obj E ⟶ G), Epi e := by
+    have := qa (C := q2 P) (D := AddCommGrpCat.{u})
+    have := qb (C := q2 P) (D := AddCommGrpCat.{u})
+    have := q3 (C := q2 P) (D := AddCommGrpCat.{u})
+    have := q7 (C := q2 P) (D := AddCommGrpCat.{u})
+    have : HasColimitsOfSize.{u, u} (q2 P ⥤+ AddCommGrpCat.{u}) := additiveFunctorHasColimits
+    have : (q0 P).Full := qu P hP_proj hP_comp hgen
+    have : (q0 P).PreservesZeroMorphisms := qd P
+    have hcover : ∀ G : q2 P ⥤+ AddCommGrpCat.{u},
+        ∃ (E : A) (e : (q0 P).obj E ⟶ G), Epi e := by
       intro G
-      obtain ⟨J, idx, c, ⟨hc⟩, p, hp⟩ := exists_epi_from_coproduct_rep G
-      have : PreservesColimitsOfShape (Discrete J) (yonedaRes P) :=
-        yonedaRes_preservesCoproducts P hP_comp J
-      let E : A := ∐ fun j : J => listObj P (idx j)
-      let iso1 : (yonedaRes P).obj E ≅ ∐ fun j : J => (yonedaRes P).obj (listObj P (idx j)) :=
-        PreservesCoproduct.iso (yonedaRes P) (fun j : J => listObj P (idx j))
-      let iso2 : (∐ fun j : J => (yonedaRes P).obj (listObj P (idx j))) ≅
+      obtain ⟨J, idx, c, ⟨hc⟩, p, hp⟩ := qg G
+      have : PreservesColimitsOfShape (Discrete J) (q0 P) :=
+        qe P hP_comp J
+      let E : A := ∐ fun j : J => q1 P (idx j)
+      let iso1 : (q0 P).obj E ≅ ∐ fun j : J => (q0 P).obj (q1 P (idx j)) :=
+        PreservesCoproduct.iso (q0 P) (fun j : J => q1 P (idx j))
+      let iso2 : (∐ fun j : J => (q0 P).obj (q1 P (idx j))) ≅
           (∐ fun j : J => rep (idx j)) :=
-        HasColimit.isoOfNatIso (Discrete.natIso fun j => yonedaResListObjIso P (idx j.as))
+        HasColimit.isoOfNatIso (Discrete.natIso fun j => qk P (idx j.as))
       let iso3 : (∐ fun j : J => rep (idx j)) ≅ c.pt :=
         IsColimit.coconePointUniqueUpToIso (colimit.isColimit _) hc
       have : Epi p := hp
@@ -812,8 +812,8 @@ private lemma yonedaRes_essSurj [HasColimitsOfSize.{u, u} A]
     have : Epi ε := hε
     obtain ⟨E₁, η, hη⟩ := hcover (kernel ε)
     have : Epi η := hη
-    let φ : (yonedaRes P).obj E₁ ⟶ (yonedaRes P).obj E₀ := η ≫ kernel.ι ε
-    obtain ⟨f, hf⟩ := (yonedaRes P).map_surjective φ
+    let φ : (q0 P).obj E₁ ⟶ (q0 P).obj E₀ := η ≫ kernel.ι ε
+    obtain ⟨f, hf⟩ := (q0 P).map_surjective φ
     have hφ_comp : φ ≫ ε = 0 := by simp [φ]
     have hε_coker : IsColimit (CokernelCofork.ofπ ε hφ_comp) := by
       have hker := Abelian.epiIsCokernelOfKernel _ (kernelIsKernel ε)
@@ -827,18 +827,18 @@ private lemma yonedaRes_essSurj [HasColimitsOfSize.{u, u} A]
         (fun {W} g hg m hm => by
           rw [← cancel_epi ε, hm]
           exact (hker.fac (CokernelCofork.ofπ g _) WalkingParallelPair.one).symm)
-    have hcok_f := isColimitMapCoconeCoforkEquiv' (yonedaRes P) (cokernel.condition f)
+    have hcok_f := isColimitMapCoconeCoforkEquiv' (q0 P) (cokernel.condition f)
       (yonedaRes_preservesCokernel P hP_proj f)
-    have hYf_zero : φ ≫ (yonedaRes P).map (cokernel.π f) = 0 := by
+    have hYf_zero : φ ≫ (q0 P).map (cokernel.π f) = 0 := by
       rw [← hf, ← Functor.map_comp, cokernel.condition, Functor.map_zero]
-    have : (yonedaRes P).PreservesEpimorphisms := yonedaRes_preservesEpimorphisms P hP_proj
-    have hcok_φ : IsColimit (CokernelCofork.ofπ ((yonedaRes P).map (cokernel.π f)) hYf_zero) := by
+    have : (q0 P).PreservesEpimorphisms := yonedaRes_preservesEpimorphisms P hP_proj
+    have hcok_φ : IsColimit (CokernelCofork.ofπ ((q0 P).map (cokernel.π f)) hYf_zero) := by
       refine CokernelCofork.IsColimit.ofπ _ _
         (fun {W} g hg => hcok_f.desc (CokernelCofork.ofπ g (by rw [hf]; exact hg)))
         (fun {W} g hg => hcok_f.fac (CokernelCofork.ofπ g _) WalkingParallelPair.one)
         (fun {W} g hg m hm => by
-          have : Epi ((yonedaRes P).map (cokernel.π f)) := (yonedaRes P).map_epi (cokernel.π f)
-          rw [← cancel_epi ((yonedaRes P).map (cokernel.π f)), hm]
+          have : Epi ((q0 P).map (cokernel.π f)) := (q0 P).map_epi (cokernel.π f)
+          rw [← cancel_epi ((q0 P).map (cokernel.π f)), hm]
           exact (hcok_f.fac (CokernelCofork.ofπ g _) WalkingParallelPair.one).symm)
     exact ⟨cokernel f, ⟨IsColimit.coconePointUniqueUpToIso hcok_φ hε_coker⟩⟩
 
@@ -851,12 +851,12 @@ private lemma converse_direction [HasColimitsOfSize.{u, u} A]
   obtain ⟨ι, P, hP, hgen⟩ := hA
   have hP_proj : ∀ i, Projective (P i) := fun i => (hP i).1
   have hP_comp : ∀ i, IsFinitelyPresentable.{u} (P i) := fun i => (hP i).2
-  have : (yonedaRes P).Full := yonedaRes_full P hP_proj hP_comp hgen
-  have : (yonedaRes P).Faithful := yonedaRes_faithful P hP_comp hgen
-  have : (yonedaRes P).EssSurj := yonedaRes_essSurj P hP_proj hP_comp hgen
-  have : (yonedaRes P).IsEquivalence := {}
-  exact ⟨GenCat P, inferInstance, inferInstance, genCatHasFiniteBiproducts P,
-    ⟨(yonedaRes P).asEquivalence⟩⟩
+  have : (q0 P).Full := qu P hP_proj hP_comp hgen
+  have : (q0 P).Faithful := qx P hP_comp hgen
+  have : (q0 P).EssSurj := qy P hP_proj hP_comp hgen
+  have : (q0 P).IsEquivalence := {}
+  exact ⟨q2 P, inferInstance, inferInstance, qq P,
+    ⟨(q0 P).asEquivalence⟩⟩
 
 end ConverseDirection
 
