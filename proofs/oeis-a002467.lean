@@ -1,79 +1,52 @@
 import OMAStatements.S_oeis_a002467
-import Mathlib
 
-namespace OMA.A002467Proof
+open Finset NormedSpace
 
-open Finset
+private theorem derangementRatio (n : ℕ) :
+    (numDerangements n : ℝ) / n.factorial =
+      ∑ k ∈ range (n + 1), (-1 : ℝ) ^ k / k.factorial := by
+  rw [← Int.cast_natCast, numDerangements_sum]
+  push_cast
+  rw [sum_div]
+  refine sum_congr rfl fun k hk => ?_
+  have h := mem_range_succ_iff.mp hk
+  rw [Nat.ascFactorial_eq_div, add_tsub_cancel_of_le h]
+  push_cast [Nat.factorial_dvd_factorial h]
+  field
 
-lemma der_eq (n : ℕ) : (numDerangements n : ℝ)
-    = (n.factorial : ℝ) * ∑ m ∈ range (n + 1), (-1 : ℝ) ^ m / (m.factorial : ℝ) := by
-  induction n with
-  | zero => simp
-  | succ k ih =>
-    have h := numDerangements_succ k
-    have h' : (numDerangements (k + 1) : ℝ)
-        = ((k : ℝ) + 1) * (numDerangements k : ℝ) - (-1) ^ k := by exact_mod_cast h
-    have hk : (k.factorial : ℝ) ≠ 0 := by positivity
-    rw [h', ih, Finset.sum_range_succ _ (k + 1), Nat.factorial_succ]
-    push_cast
-    field_simp
-    ring
-
-lemma der_le (n : ℕ) : numDerangements n ≤ n.factorial := by
-  have h := card_derangements_eq_numDerangements (Fin n)
-  rw [Fintype.card_fin] at h
-  rw [← h]
-  calc Fintype.card (derangements (Fin n)) ≤ Fintype.card (Equiv.Perm (Fin n)) :=
-        Fintype.card_le_of_injective Subtype.val Subtype.val_injective
-    _ = n.factorial := by rw [Fintype.card_perm, Fintype.card_fin]
-
-lemma key (k : ℕ) :
-    |(numDerangements (k + 2) : ℝ) - ((k + 2).factorial : ℝ) * Real.exp (-1)| < 1 / 2 := by
-  have hb := Real.exp_bound (x := -1) (by norm_num) (n := k + 3) (by omega)
-  have hF : (0 : ℝ) < ((k + 2).factorial : ℝ) := by positivity
-  rw [der_eq]
-  have e : ((k + 2).factorial : ℝ) * ∑ m ∈ range (k + 2 + 1), (-1 : ℝ) ^ m / (m.factorial : ℝ)
-      - (k + 2).factorial * Real.exp (-1)
-      = -((k + 2).factorial * (Real.exp (-1) - ∑ m ∈ range (k + 3), (-1 : ℝ) ^ m / (m.factorial : ℝ))) := by
-    ring
-  rw [e, abs_neg, abs_mul, abs_of_pos hF]
-  have hb' : |Real.exp (-1) - ∑ m ∈ range (k + 3), (-1 : ℝ) ^ m / (m.factorial : ℝ)|
-      ≤ ((k : ℝ) + 4) / (((k : ℝ) + 3) * ((k + 2).factorial : ℝ) * ((k : ℝ) + 3)) := by
-    refine hb.trans (le_of_eq ?_)
-    rw [Nat.factorial_succ (k + 2)]
-    simp only [abs_neg, abs_one, one_pow, one_mul]
-    push_cast
-    ring
-  calc ((k + 2).factorial : ℝ) * |Real.exp (-1) - ∑ m ∈ range (k + 3), (-1 : ℝ) ^ m / (m.factorial : ℝ)|
-      ≤ ((k + 2).factorial : ℝ) * (((k : ℝ) + 4) / (((k : ℝ) + 3) * ((k + 2).factorial : ℝ) * ((k : ℝ) + 3))) :=
-        mul_le_mul_of_nonneg_left hb' hF.le
-    _ = ((k : ℝ) + 4) / (((k : ℝ) + 3) * ((k : ℝ) + 3)) := by field_simp
-    _ < 1 / 2 := by
-        have hk : (0 : ℝ) ≤ (k : ℝ) := Nat.cast_nonneg k
-        rw [div_lt_div_iff₀ (by positivity) (by norm_num)]
-        nlinarith
-
-end OMA.A002467Proof
+private theorem derangementError (n : ℕ) :
+    |Real.exp (-1) * n.factorial - (numDerangements n : ℝ)| ≤ 1 / ((n : ℝ) + 1) := by
+  have decreasing : Antitone (fun k : ℕ => (k.factorial : ℝ)⁻¹) :=
+    fun _ _ h => inv_anti₀ (by positivity) (by exact_mod_cast Nat.factorial_le h)
+  have summable : Summable (fun k : ℕ => (k.factorial : ℝ)⁻¹) := by
+    simpa [one_div] using Real.summable_pow_div_factorial 1
+  have error := alternating_series_error_bound _ decreasing summable (n + 1)
+  simp_rw [← div_eq_mul_inv] at error
+  rw [(expSeries_div_hasSum_exp (-1 : ℝ)).tsum_eq, ← Real.exp_eq_exp_ℝ,
+    ← derangementRatio] at error
+  have positive : (0 : ℝ) < n.factorial := by positivity
+  have scaled := mul_le_mul_of_nonneg_right error (abs_nonneg (n.factorial : ℝ))
+  rw [← abs_mul, sub_mul, div_mul_cancel₀ _ positive.ne', abs_of_pos positive,
+    Nat.factorial_succ] at scaled
+  refine scaled.trans_eq ?_
+  push_cast
+  field
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a002467.main := by
   intro n hn
-  have hcast : ∀ m : ℕ, ((OMA.S_oeis_a002467.a m : ℤ) : ℝ)
-      = (m.factorial : ℝ) - (numDerangements m : ℝ) := by
-    intro m
-    unfold OMA.S_oeis_a002467.a
-    push_cast [Nat.cast_sub (OMA.A002467Proof.der_le m)]
-    rfl
-  have he : (1 : ℝ) / Real.exp 1 = Real.exp (-1) := by rw [Real.exp_neg, one_div]
-  rw [he, round_eq, eq_comm, Int.floor_eq_iff, hcast]
-  rcases n with _ | _ | k
+  have count : numDerangements n ≤ n.factorial := by
+    simpa only [card_derangements_fin_eq_numDerangements, Fintype.card_perm, Fintype.card_fin]
+      using Fintype.card_le_of_injective
+        (Subtype.val : derangements (Fin n) → Equiv.Perm (Fin n)) Subtype.val_injective
+  rw [one_div, ← Real.exp_neg, eq_comm, round_eq_iff, Set.mem_Ico,
+    Int.cast_natCast, OMA.S_oeis_a002467.a, Nat.cast_sub count]
+  have error := derangementError n
+  rcases n with _ | _ | n
   · omega
-  · have h2 : (2 : ℝ) ≤ Real.exp 1 := by
-      have := Real.add_one_le_exp (1 : ℝ); linarith
-    have hpos : (0 : ℝ) < Real.exp (-1) := Real.exp_pos _
-    have hle : Real.exp (-1) ≤ 1 / 2 := by
-      rw [Real.exp_neg, inv_eq_one_div]
-      exact div_le_div_of_nonneg_left (by norm_num) (by norm_num) h2
-    norm_num [numDerangements]
-    constructor <;> linarith
-  · have h := abs_lt.mp (OMA.A002467Proof.key k)
-    constructor <;> linarith [h.1, h.2]
+  · norm_num [numDerangements] at error ⊢
+    exact ⟨by linarith [le_abs_self (Real.exp (-1))], by linarith [Real.exp_pos (-1)]⟩
+  · have half : 1 / (((n + 2 : ℕ) : ℝ) + 1) < 1 / 2 := by
+      gcongr
+      exact_mod_cast (show 2 < n + 2 + 1 by omega)
+    have bounds := abs_lt.mp (error.trans_lt half)
+    constructor <;> linarith [bounds.1, bounds.2]
