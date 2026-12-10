@@ -30,25 +30,6 @@ private lemma H_step_ab (a b : ℤ) :
     H (a + 1) (b + 1) ≤ H a b + 1 ∧ H a b ≤ H (a + 1) (b + 1) + 1 := by
   unfold H; omega
 
-/-- Fast linear evaluation of `H` in each of the 6 hexagonal sectors. -/
-private lemma H_sector_pos_ge {a b : ℤ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : b ≤ a) :
-    (H a b : ℤ) = a := by unfold H; omega
-
-private lemma H_sector_pos_le {a b : ℤ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a ≤ b) :
-    (H a b : ℤ) = b := by unfold H; omega
-
-private lemma H_sector_neg_pos {a b : ℤ} (ha : a ≤ 0) (hb : 0 ≤ b) :
-    (H a b : ℤ) = b - a := by unfold H; omega
-
-private lemma H_sector_pos_neg {a b : ℤ} (ha : 0 ≤ a) (hb : b ≤ 0) :
-    (H a b : ℤ) = a - b := by unfold H; omega
-
-private lemma H_sector_neg_le {a b : ℤ} (ha : a ≤ 0) (hb : b ≤ 0) (hab : a ≤ b) :
-    (H a b : ℤ) = -a := by unfold H; omega
-
-private lemma H_sector_neg_ge {a b : ℤ} (ha : a ≤ 0) (hb : b ≤ 0) (hab : b ≤ a) :
-    (H a b : ℤ) = -b := by unfold H; omega
-
 /-- Fast bound characterizing `H a b = k`. -/
 private lemma H_le_iff (a b : ℤ) (k : ℕ) :
     H a b ≤ k ↔ -(k : ℤ) ≤ a ∧ a ≤ k ∧ -(k : ℤ) ≤ b ∧ b ≤ k ∧ -(k : ℤ) ≤ a - b ∧ a - b ≤ k := by
@@ -347,11 +328,11 @@ private lemma card_seg (s : Finset ℤ) (f : ℤ → ℤ × ℤ) (hf : Function.
   Finset.card_image_of_injective s hf
 
 private lemma card_union6 {α : Type*} [DecidableEq α] (s₁ s₂ s₃ s₄ s₅ s₆ : Finset α)
-    (h12 : Disjoint s₁ s₂) (h13 : Disjoint s₁ s₃) (h14 : Disjoint s₁ s₄)
-    (h15 : Disjoint s₁ s₅) (h16 : Disjoint s₁ s₆)
-    (h23 : Disjoint s₂ s₃) (h24 : Disjoint s₂ s₄) (h25 : Disjoint s₂ s₅) (h26 : Disjoint s₂ s₆)
-    (h34 : Disjoint s₃ s₄) (h35 : Disjoint s₃ s₅) (h36 : Disjoint s₃ s₆)
-    (h45 : Disjoint s₄ s₅) (h46 : Disjoint s₄ s₆) (h56 : Disjoint s₅ s₆) :
+    (h12 : Disjoint s₁ s₂ := by rw [Finset.disjoint_left]; intro ⟨a, b⟩ h1 h2; simp [s₁, s₂, K] at h1 h2; omega) (h13 : Disjoint s₁ s₃ := by rw [Finset.disjoint_left]; intro ⟨a, b⟩ h1 h2; simp [s₁, s₃, K] at h1 h2; omega) (h14 : Disjoint s₁ s₄ := by rw [Finset.disjoint_left]; intro ⟨a, b⟩ h1 h2; simp [s₁, s₄, K] at h1 h2; omega)
+    (h15 : Disjoint s₁ s₅ := by rw [Finset.disjoint_left]; intro ⟨a, b⟩ h1 h2; simp [s₁, s₅, K] at h1 h2; omega) (h16 : Disjoint s₁ s₆ := by rw [Finset.disjoint_left]; intro ⟨a, b⟩ h1 h2; simp [s₁, s₆, K] at h1 h2; omega)
+    (h23 : Disjoint s₂ s₃ := by rw [Finset.disjoint_left]; intro ⟨a, b⟩ h1 h2; simp [s₂, s₃, K] at h1 h2; omega) (h24 : Disjoint s₂ s₄ := by rw [Finset.disjoint_left]; intro ⟨a, b⟩ h1 h2; simp [s₂, s₄, K] at h1 h2; omega) (h25 : Disjoint s₂ s₅ := by rw [Finset.disjoint_left]; intro ⟨a, b⟩ h1 h2; simp [s₂, s₅, K] at h1 h2; omega) (h26 : Disjoint s₂ s₆ := by rw [Finset.disjoint_left]; intro ⟨a, b⟩ h1 h2; simp [s₂, s₆, K] at h1 h2; omega)
+    (h34 : Disjoint s₃ s₄ := by rw [Finset.disjoint_left]; intro ⟨a, b⟩ h1 h2; simp [s₃, s₄, K] at h1 h2; omega) (h35 : Disjoint s₃ s₅ := by rw [Finset.disjoint_left]; intro ⟨a, b⟩ h1 h2; simp [s₃, s₅, K] at h1 h2; omega) (h36 : Disjoint s₃ s₆ := by rw [Finset.disjoint_left]; intro ⟨a, b⟩ h1 h2; simp [s₃, s₆, K] at h1 h2; omega)
+    (h45 : Disjoint s₄ s₅ := by rw [Finset.disjoint_left]; intro ⟨a, b⟩ h1 h2; simp [s₄, s₅, K] at h1 h2; omega) (h46 : Disjoint s₄ s₆ := by rw [Finset.disjoint_left]; intro ⟨a, b⟩ h1 h2; simp [s₄, s₆, K] at h1 h2; omega) (h56 : Disjoint s₅ s₆ := by rw [Finset.disjoint_left]; intro ⟨a, b⟩ h1 h2; simp [s₅, s₆, K] at h1 h2; omega) :
     (s₁ ∪ s₂ ∪ s₃ ∪ s₄ ∪ s₅ ∪ s₆).card =
       s₁.card + s₂.card + s₃.card + s₄.card + s₅.card + s₆.card := by
   rw [Finset.card_union_of_disjoint, Finset.card_union_of_disjoint, Finset.card_union_of_disjoint,
@@ -396,21 +377,6 @@ private lemma ncard_V (k : ℕ) (hk : 1 ≤ k) :
         ⟨_, ⟨_, _⟩, rfl, rfl⟩) <;> omega
   rw [heq, Set.ncard_coe_finset]
   have hcard := card_union6 s₁ s₂ s₃ s₄ s₅ s₆
-    (by rw [Finset.disjoint_left]; intro ⟨a, b⟩ h1 h2; simp [s₁, s₂, K] at h1 h2; omega)
-    (by rw [Finset.disjoint_left]; intro ⟨a, b⟩ h1 h2; simp [s₁, s₃, K] at h1 h2; omega)
-    (by rw [Finset.disjoint_left]; intro ⟨a, b⟩ h1 h2; simp [s₁, s₄, K] at h1 h2; omega)
-    (by rw [Finset.disjoint_left]; intro ⟨a, b⟩ h1 h2; simp [s₁, s₅, K] at h1 h2; omega)
-    (by rw [Finset.disjoint_left]; intro ⟨a, b⟩ h1 h2; simp [s₁, s₆, K] at h1 h2; omega)
-    (by rw [Finset.disjoint_left]; intro ⟨a, b⟩ h1 h2; simp [s₂, s₃, K] at h1 h2; omega)
-    (by rw [Finset.disjoint_left]; intro ⟨a, b⟩ h1 h2; simp [s₂, s₄, K] at h1 h2; omega)
-    (by rw [Finset.disjoint_left]; intro ⟨a, b⟩ h1 h2; simp [s₂, s₅, K] at h1 h2; omega)
-    (by rw [Finset.disjoint_left]; intro ⟨a, b⟩ h1 h2; simp [s₂, s₆, K] at h1 h2; omega)
-    (by rw [Finset.disjoint_left]; intro ⟨a, b⟩ h1 h2; simp [s₃, s₄, K] at h1 h2; omega)
-    (by rw [Finset.disjoint_left]; intro ⟨a, b⟩ h1 h2; simp [s₃, s₅, K] at h1 h2; omega)
-    (by rw [Finset.disjoint_left]; intro ⟨a, b⟩ h1 h2; simp [s₃, s₆, K] at h1 h2; omega)
-    (by rw [Finset.disjoint_left]; intro ⟨a, b⟩ h1 h2; simp [s₄, s₅, K] at h1 h2; omega)
-    (by rw [Finset.disjoint_left]; intro ⟨a, b⟩ h1 h2; simp [s₄, s₆, K] at h1 h2; omega)
-    (by rw [Finset.disjoint_left]; intro ⟨a, b⟩ h1 h2; simp [s₅, s₆, K] at h1 h2; omega)
   rw [show U = s₁ ∪ s₂ ∪ s₃ ∪ s₄ ∪ s₅ ∪ s₆ from rfl, hcard]
   have c1 : s₁.card = k := by
     rw [card_seg _ _ (fun _ _ h => (Prod.mk.inj h).2), Int.card_Ico]; dsimp [K]; omega
@@ -660,21 +626,6 @@ private lemma ncard_T0 (k : ℕ) :
         omega
   rw [heq, Set.ncard_coe_finset]
   have hcard := card_union6 s₁ s₂ s₃ s₄ s₅ s₆
-    (by rw [Finset.disjoint_left]; intro ⟨a, b⟩ h1 h2; simp [s₁, s₂, K] at h1 h2; omega)
-    (by rw [Finset.disjoint_left]; intro ⟨a, b⟩ h1 h2; simp [s₁, s₃, K] at h1 h2; omega)
-    (by rw [Finset.disjoint_left]; intro ⟨a, b⟩ h1 h2; simp [s₁, s₄, K] at h1 h2; omega)
-    (by rw [Finset.disjoint_left]; intro ⟨a, b⟩ h1 h2; simp [s₁, s₅, K] at h1 h2; omega)
-    (by rw [Finset.disjoint_left]; intro ⟨a, b⟩ h1 h2; simp [s₁, s₆, K] at h1 h2; omega)
-    (by rw [Finset.disjoint_left]; intro ⟨a, b⟩ h1 h2; simp [s₂, s₃, K] at h1 h2; omega)
-    (by rw [Finset.disjoint_left]; intro ⟨a, b⟩ h1 h2; simp [s₂, s₄, K] at h1 h2; omega)
-    (by rw [Finset.disjoint_left]; intro ⟨a, b⟩ h1 h2; simp [s₂, s₅, K] at h1 h2; omega)
-    (by rw [Finset.disjoint_left]; intro ⟨a, b⟩ h1 h2; simp [s₂, s₆, K] at h1 h2; omega)
-    (by rw [Finset.disjoint_left]; intro ⟨a, b⟩ h1 h2; simp [s₃, s₄, K] at h1 h2; omega)
-    (by rw [Finset.disjoint_left]; intro ⟨a, b⟩ h1 h2; simp [s₃, s₅, K] at h1 h2; omega)
-    (by rw [Finset.disjoint_left]; intro ⟨a, b⟩ h1 h2; simp [s₃, s₆, K] at h1 h2; omega)
-    (by rw [Finset.disjoint_left]; intro ⟨a, b⟩ h1 h2; simp [s₄, s₅, K] at h1 h2; omega)
-    (by rw [Finset.disjoint_left]; intro ⟨a, b⟩ h1 h2; simp [s₄, s₆, K] at h1 h2; omega)
-    (by rw [Finset.disjoint_left]; intro ⟨a, b⟩ h1 h2; simp [s₅, s₆, K] at h1 h2; omega)
   rw [show U = s₁ ∪ s₂ ∪ s₃ ∪ s₄ ∪ s₅ ∪ s₆ from rfl, hcard]
   have c1 : s₁.card = k + 1 := by
     rw [card_seg _ _ (fun _ _ h => (Prod.mk.inj h).2), Int.card_Icc]; dsimp [K]; omega

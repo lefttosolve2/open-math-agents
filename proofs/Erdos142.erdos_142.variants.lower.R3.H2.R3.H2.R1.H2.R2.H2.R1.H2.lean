@@ -1,10 +1,10 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R3_H2_R3_H2_R1_H2_R2_H2_R1
 import Mathlib
+open OMA.R_Erdos142_erdos_142_variants_lower_R3 (card_le_r)
 
 /-!
 # Progression-free subsets of ZMod p are no larger than progression-free subsets of [1, p]
 
-Step H2 of reduction R3.H2.R3.H2.R1.H2.R2.H2.R1 of Erdős 142 (reduction by @DPS0340): for
 k ≥ 2 and p > 0, a subset E of ZMod p containing no a + i d, i < k, with d ≠ 0 has at most
 r_k(p) elements.
 
@@ -14,7 +14,6 @@ terms lie in [1, p]), so reducing mod p gives a progression in E with step d ≠
 S has no k-term progression of positive step and |S| ≤ r_k(p) by the definition of r_k.
 
 The lemmas apFree_iff and card_le_r are copied from reduction R3 of Erdős 142
-(credit @mucoucah).
 -/
 
 namespace OMAModLift
@@ -57,14 +56,6 @@ lemma apFree_iff {A : Set ℕ} {k : ℕ} (hk : 1 < k) :
       rw [hs] at hcard
       exact hk'.ne (by simpa using hcard)
     exact (hno ⟨a, d, hd, fun i hi => hsub (hmem i hi)⟩).elim
-
-lemma card_le_r {k N : ℕ} {S : Finset ℕ} (hS : S ⊆ Finset.Icc 1 N)
-    (hf : (S : Set ℕ).IsAPOfLengthFree k) : S.card ≤ r k N := by
-  unfold r Set.IsAPOfLengthFree.maxCard
-  refine le_csSup ?_ ⟨S, hS, hf, rfl⟩
-  refine ⟨N, ?_⟩
-  rintro _ ⟨U, hU, -, rfl⟩
-  simpa using Finset.card_le_card hU
 
 /-- A subset of ZMod p with no k-term progression of nonzero step has at most r_k(p) elements:
 its set of representatives in [1, p] has no integer progression of positive step. -/

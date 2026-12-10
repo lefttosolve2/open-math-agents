@@ -21,7 +21,6 @@ Proof by induction on `n`:
 -/
 
 -- Step oeis-a227036.R1.H1: hypothesis H1 of reduction oeis-a227036.R1
--- Credit: @tomduenas
 
 namespace DragonH1Proof
 
@@ -253,16 +252,6 @@ private def child2 (P : ℤ × ℤ) : ℤ × ℤ :=
   if (P.1 + P.2) % 2 = 0 then (P.1 - P.2 - 1, P.1 + P.2 + 1)
   else (P.1 - P.2, P.1 + P.2 + 1)
 
-private lemma parentSq_child1 (P : ℤ × ℤ) : parentSq (child1 P) = P := by
-  obtain ⟨x, y⟩ := P
-  simp only [child1, parentSq]
-  split_ifs <;> (ext <;> omega)
-
-private lemma parentSq_child2 (P : ℤ × ℤ) : parentSq (child2 P) = P := by
-  obtain ⟨x, y⟩ := P
-  simp only [child2, parentSq]
-  split_ifs <;> (ext <;> omega)
-
 private lemma child_eq_or (s : ℤ × ℤ) : s = child1 (parentSq s) ∨ s = child2 (parentSq s) := by
   obtain ⟨a, b⟩ := s
   by_cases ha : a % 2 = 0 <;> by_cases hb : b % 2 = 0
@@ -310,7 +299,7 @@ private lemma parentEdge_not_mem {n : ℕ} {f : GridEdge} (hf : f ∉ dragonEdge
     parentEdge f ∉ dragonEdges n := fun h => hf ((mem_dragonEdges_succ_iff n f).mpr h)
 
 private lemma preimage_not_mem {n : ℕ} {e f : GridEdge}
-    (he : e ∉ dragonEdges n) (hf : parentEdge f = e) :
+    (he : e ∉ dragonEdges n) (hf : parentEdge f = e := by simp [parentEdge]; split_ifs <;> first | omega | (congr 1 <;> omega)) :
     f ∉ dragonEdges (n + 1) := by
   rw [mem_dragonEdges_succ_iff, hf]; exact he
 
@@ -356,9 +345,9 @@ private lemma lift_dualAdj {n : ℕ} {P₁ P₂ s₁ : ℤ × ℤ}
       Relation.ReflTransGen (DualAdj (n + 1)) (x - y, x + y) (x - y - 1, x + y + 1) ∧
       Relation.ReflTransGen (DualAdj (n + 1)) (x - y - 1, x + y + 1) (x - y, x + y) := by
     have hf1 : GridEdge.vert (x - y) (x + y) ∉ dragonEdges (n + 1) :=
-      preimage_not_mem hL (by simp [parentEdge]; split_ifs <;> first | omega | (congr 1 <;> omega))
+      preimage_not_mem hL
     have hf2 : GridEdge.horiz (x - y - 1) (x + y + 1) ∉ dragonEdges (n + 1) :=
-      preimage_not_mem hL (by simp [parentEdge]; split_ifs <;> first | omega | (congr 1 <;> omega))
+      preimage_not_mem hL
     have d1 := dualAdj_step_V hf1
     have d2 := dualAdj_step_H hf2
     have e2 : (x - y - 1, x + y + 1 - 1) = (x - y - 1, x + y) := by ext <;> omega
@@ -370,9 +359,9 @@ private lemma lift_dualAdj {n : ℕ} {P₁ P₂ s₁ : ℤ × ℤ}
       Relation.ReflTransGen (DualAdj (n + 1)) (x - y, x + y) (x - y - 1, x + y + 1) ∧
       Relation.ReflTransGen (DualAdj (n + 1)) (x - y - 1, x + y + 1) (x - y, x + y) := by
     have hf1 : GridEdge.horiz (x - y) (x + y + 1) ∉ dragonEdges (n + 1) :=
-      preimage_not_mem hR (by simp [parentEdge]; split_ifs <;> first | omega | (congr 1 <;> omega))
+      preimage_not_mem hR
     have hf2 : GridEdge.vert (x - y) (x + y + 1) ∉ dragonEdges (n + 1) :=
-      preimage_not_mem hR (by simp [parentEdge]; split_ifs <;> first | omega | (congr 1 <;> omega))
+      preimage_not_mem hR
     have d1 := dualAdj_step_H hf1
     have d2 := dualAdj_step_V hf2
     have e1 : (x - y, x + y + 1 - 1) = (x - y, x + y) := by ext <;> omega
@@ -384,9 +373,9 @@ private lemma lift_dualAdj {n : ℕ} {P₁ P₂ s₁ : ℤ × ℤ}
       Relation.ReflTransGen (DualAdj (n + 1)) (x - y - 1, x + y) (x - y, x + y + 1) ∧
       Relation.ReflTransGen (DualAdj (n + 1)) (x - y, x + y + 1) (x - y - 1, x + y) := by
     have hf1 : GridEdge.vert (x - y) (x + y) ∉ dragonEdges (n + 1) :=
-      preimage_not_mem hB (by simp [parentEdge]; split_ifs <;> first | omega | (congr 1 <;> omega))
+      preimage_not_mem hB
     have hf2 : GridEdge.horiz (x - y) (x + y + 1) ∉ dragonEdges (n + 1) :=
-      preimage_not_mem hB (by simp [parentEdge]; split_ifs <;> first | omega | (congr 1 <;> omega))
+      preimage_not_mem hB
     have d1 := dualAdj_step_V hf1
     have d2 := dualAdj_step_H hf2
     have e2 : (x - y, x + y + 1 - 1) = (x - y, x + y) := by ext <;> omega
@@ -398,9 +387,9 @@ private lemma lift_dualAdj {n : ℕ} {P₁ P₂ s₁ : ℤ × ℤ}
       Relation.ReflTransGen (DualAdj (n + 1)) (x - y - 1, x + y) (x - y, x + y + 1) ∧
       Relation.ReflTransGen (DualAdj (n + 1)) (x - y, x + y + 1) (x - y - 1, x + y) := by
     have hf1 : GridEdge.horiz (x - y - 1) (x + y + 1) ∉ dragonEdges (n + 1) :=
-      preimage_not_mem hT (by simp [parentEdge]; split_ifs <;> first | omega | (congr 1 <;> omega))
+      preimage_not_mem hT
     have hf2 : GridEdge.vert (x - y) (x + y + 1) ∉ dragonEdges (n + 1) :=
-      preimage_not_mem hT (by simp [parentEdge]; split_ifs <;> first | omega | (congr 1 <;> omega))
+      preimage_not_mem hT
     have d1 := dualAdj_step_H hf1
     have d2 := dualAdj_step_V hf2
     have e1 : (x - y - 1, x + y + 1 - 1) = (x - y - 1, x + y) := by ext <;> omega
@@ -420,7 +409,7 @@ private lemma lift_dualAdj {n : ℕ} {P₁ P₂ s₁ : ℤ × ℤ}
       by_cases hxy : (x + y) % 2 = 0
       · -- P₁ even: c1 = (x-y, x+y), c2 = (x-y-1, x+y+1). Bottom edge hits c1 directly.
         have hf : GridEdge.horiz (x - y) (x + y) ∉ dragonEdges (n + 1) :=
-          preimage_not_mem he (by simp [parentEdge]; split_ifs <;> first | omega | (congr 1 <;> omega))
+          preimage_not_mem he
         have dstep := (dualAdj_step_H hf).1
         have hp2 : parentSq (x - y, x + y - 1) = (x, y - 1) := by
           simp [parentSq]; split_ifs <;> (ext <;> omega)
@@ -449,9 +438,9 @@ private lemma lift_dualAdj {n : ℕ} {P₁ P₂ s₁ : ℤ × ℤ}
               exact hnp.2 ⟨hL, hR, he, hT⟩
       · -- P₁ odd: c1 = (x-y-1, x+y), c2 = (x-y, x+y+1). Bottom edge hits BOTH via (x-y, x+y) ∈ P₂!
         have hf1 : GridEdge.vert (x - y) (x + y) ∉ dragonEdges (n + 1) :=
-          preimage_not_mem he (by simp [parentEdge]; split_ifs <;> first | omega | (congr 1 <;> omega))
+          preimage_not_mem he
         have hf2 : GridEdge.horiz (x - y) (x + y + 1) ∉ dragonEdges (n + 1) :=
-          preimage_not_mem he (by simp [parentEdge]; split_ifs <;> first | omega | (congr 1 <;> omega))
+          preimage_not_mem he
         have hp2 : parentSq (x - y, x + y) = (x, y - 1) := by
           simp [parentSq]; split_ifs <;> (ext <;> omega)
         rcases hs1 with rfl | rfl
@@ -471,9 +460,9 @@ private lemma lift_dualAdj {n : ℕ} {P₁ P₂ s₁ : ℤ × ℤ}
       by_cases hxy : (x + y) % 2 = 0
       · -- P₁ even: left edge hits BOTH c1 and c2 via (x-y-1, x+y) ∈ P₂!
         have hf1 : GridEdge.vert (x - y) (x + y) ∉ dragonEdges (n + 1) :=
-          preimage_not_mem he (by simp [parentEdge]; split_ifs <;> first | omega | (congr 1 <;> omega))
+          preimage_not_mem he
         have hf2 : GridEdge.horiz (x - y - 1) (x + y + 1) ∉ dragonEdges (n + 1) :=
-          preimage_not_mem he (by simp [parentEdge]; split_ifs <;> first | omega | (congr 1 <;> omega))
+          preimage_not_mem he
         have hp2 : parentSq (x - y - 1, x + y) = (x - 1, y) := by
           simp [parentSq]; split_ifs <;> (ext <;> omega)
         rcases hs1 with rfl | rfl
@@ -489,7 +478,7 @@ private lemma lift_dualAdj {n : ℕ} {P₁ P₂ s₁ : ℤ × ℤ}
             Relation.ReflTransGen.single dstep⟩
       · -- P₁ odd: c1 = (x-y-1, x+y), c2 = (x-y, x+y+1). Left edge hits c1 directly.
         have hf : GridEdge.vert (x - y - 1) (x + y) ∉ dragonEdges (n + 1) :=
-          preimage_not_mem he (by simp [parentEdge]; split_ifs <;> first | omega | (congr 1 <;> omega))
+          preimage_not_mem he
         have dstep := (dualAdj_step_V hf).1
         have hp2 : parentSq (x - y - 1 - 1, x + y) = (x - 1, y) := by
           simp [parentSq]; split_ifs <;> (ext <;> omega)
@@ -521,7 +510,7 @@ private lemma lift_dualAdj {n : ℕ} {P₁ P₂ s₁ : ℤ × ℤ}
       by_cases hxy : (x + (y - 1)) % 2 = 0
       · -- P₁ even: c1 = (x-(y-1), x+(y-1)), c2 = (x-(y-1)-1, x+(y-1)+1). Top edge hits c2 directly.
         have hf' : GridEdge.horiz (x - y) (x + y + 1) ∉ dragonEdges (n + 1) :=
-          preimage_not_mem he (by simp [parentEdge]; split_ifs <;> first | omega | (congr 1 <;> omega))
+          preimage_not_mem he
         have dstep := (dualAdj_step_H hf').2
         have e1 : (x - y, x + y + 1 - 1) = (x - (y - 1) - 1, x + (y - 1) + 1) := by ext <;> omega
         rw [e1] at dstep
@@ -551,9 +540,9 @@ private lemma lift_dualAdj {n : ℕ} {P₁ P₂ s₁ : ℤ × ℤ}
             Relation.ReflTransGen.single dstep⟩
       · -- P₁ odd (so x+y is even): top edge hits BOTH c1 and c2 via (x-y, x+y) ∈ P₂!
         have hf1 : GridEdge.horiz (x - y) (x + y) ∉ dragonEdges (n + 1) :=
-          preimage_not_mem he (by simp [parentEdge]; split_ifs <;> first | omega | (congr 1 <;> omega))
+          preimage_not_mem he
         have hf2 : GridEdge.vert (x - y + 1) (x + y) ∉ dragonEdges (n + 1) :=
-          preimage_not_mem he (by simp [parentEdge]; split_ifs <;> first | omega | (congr 1 <;> omega))
+          preimage_not_mem he
         have hp2 : parentSq (x - y, x + y) = (x, y) := by
           simp [parentSq]; split_ifs <;> (ext <;> omega)
         rcases hs1 with rfl | rfl
@@ -576,9 +565,9 @@ private lemma lift_dualAdj {n : ℕ} {P₁ P₂ s₁ : ℤ × ℤ}
       by_cases hxy : (x - 1 + y) % 2 = 0
       · -- P₁ even (so x+y odd): right edge hits BOTH c1 and c2 via (x-y-1, x+y) ∈ P₂!
         have hf1 : GridEdge.horiz (x - y - 1) (x + y) ∉ dragonEdges (n + 1) :=
-          preimage_not_mem he (by simp [parentEdge]; split_ifs <;> first | omega | (congr 1 <;> omega))
+          preimage_not_mem he
         have hf2 : GridEdge.vert (x - y - 1) (x + y) ∉ dragonEdges (n + 1) :=
-          preimage_not_mem he (by simp [parentEdge]; split_ifs <;> first | omega | (congr 1 <;> omega))
+          preimage_not_mem he
         have hp2 : parentSq (x - y - 1, x + y) = (x, y) := by
           simp [parentSq]; split_ifs <;> (ext <;> omega)
         rcases hs1 with rfl | rfl
@@ -596,7 +585,7 @@ private lemma lift_dualAdj {n : ℕ} {P₁ P₂ s₁ : ℤ × ℤ}
             Relation.ReflTransGen.single dstep⟩
       · -- P₁ odd (so x+y even): right edge hits c2 directly!
         have hf : GridEdge.vert (x - y) (x + y) ∉ dragonEdges (n + 1) :=
-          preimage_not_mem he (by simp [parentEdge]; split_ifs <;> first | omega | (congr 1 <;> omega))
+          preimage_not_mem he
         have dstep := (dualAdj_step_V hf).2
         have e1 : (x - y - 1, x + y) = (x - 1 - y, x - 1 + y + 1) := by ext <;> omega
         rw [e1] at dstep
