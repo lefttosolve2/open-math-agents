@@ -1,5 +1,4 @@
 import OMAStatements.S_mo_403318
-
 open Set Filter Function
 open scoped Topology unitInterval
 
@@ -7,277 +6,272 @@ namespace DendriteConstruction
 
 private abbrev Cube := ℕ → I
 
-/-- The first index of an arm added at stage n. Arm zero is the initial interval. -/
 private def start : ℕ → ℕ
   | 0 => 1
   | n+1 => start n + (n+1)
 
-private theorem start_succ (n : ℕ) : start (n+1) = start n + n + 1 := by
+private theorem q0 (n : ℕ) : start (n+1) = start n + n + 1 := by
   simp only [start]
   omega
 
-private theorem start_strict : StrictMono start :=
-  strictMono_nat_of_lt_succ fun n => by rw [start_succ]; omega
+private theorem q1 : StrictMono start :=
+  strictMono_nat_of_lt_succ fun n => by rw [q0]; omega
 
-private theorem lt_start (n : ℕ) : n < start n := by
+private theorem q2 (n : ℕ) : n < start n := by
   induction n with
   | zero => decide
-  | succ n ih => rw [start_succ]; omega
+  | succ n ih => rw [q0]; omega
 
-private theorem exists_born (i : ℕ) : ∃ n, i < start (n+1) :=
-  ⟨i, (lt_start i).trans (start_strict (Nat.lt_succ_self i))⟩
+private theorem q3 (i : ℕ) : ∃ n, i < start (n+1) :=
+  ⟨i, (q2 i).trans (q1 (Nat.lt_succ_self i))⟩
 
-private def born (i : ℕ) : ℕ := Nat.find (exists_born i)
+private def born (i : ℕ) : ℕ := Nat.find (q3 i)
 
-private theorem born_spec (i : ℕ) : i < start (born i + 1) :=
-  Nat.find_spec (exists_born i)
+private theorem q4 (i : ℕ) : i < start (born i + 1) :=
+  Nat.find_spec (q3 i)
 
-private theorem start_born_le {i : ℕ} (hi : 0 < i) : start (born i) ≤ i := by
+private theorem q5 {i : ℕ} (hi : 0 < i) : start (born i) ≤ i := by
   cases hn : born i with
   | zero => change 1 ≤ i; omega
   | succ n =>
-    have h : n < Nat.find (exists_born i) := by
+    have h : n < Nat.find (q3 i) := by
       change n < born i
       rw [hn]
       omega
-    exact Nat.le_of_not_gt (Nat.find_min (exists_born i) h)
+    exact Nat.le_of_not_gt (Nat.find_min (q3 i) h)
 
-private theorem born_eq {i n : ℕ} (hl : start n ≤ i) (hu : i < start (n+1)) :
+private theorem q6 {i n : ℕ} (hl : start n ≤ i) (hu : i < start (n+1)) :
     born i = n := by
-  have hle : born i ≤ n := Nat.find_min' (exists_born i) hu
+  have hle : born i ≤ n := Nat.find_min' (q3 i) hu
   apply le_antisymm hle
   by_contra! h
-  exact (not_lt_of_ge ((start_strict.monotone (by omega : born i + 1 ≤ n)).trans hl))
-    (born_spec i)
+  exact (not_lt_of_ge ((q1.monotone (by omega : born i + 1 ≤ n)).trans hl))
+    (q4 i)
 
-private abbrev RatInside := Ioo (0 : ℚ) 1
+private abbrev q7 := Ioo (0 : ℚ) 1
 
-private noncomputable def rationalEnum : ℕ ≃ RatInside := by
-  letI : Infinite RatInside := Ioo.infinite zero_lt_one
+private noncomputable def q8 : ℕ ≃ q7 := by
+  letI : Infinite q7 := Ioo.infinite zero_lt_one
   exact Classical.choice inferInstance
 
 private noncomputable def q (j : ℕ) : I :=
-  ⟨(rationalEnum j : ℚ), by
+  ⟨(q8 j : ℚ), by
     constructor
-    · exact_mod_cast (rationalEnum j).2.1.le
-    · exact_mod_cast (rationalEnum j).2.2.le⟩
+    · exact_mod_cast (q8 j).2.1.le
+    · exact_mod_cast (q8 j).2.2.le⟩
 
 private theorem q_pos (j : ℕ) : 0 < q j := by
-  change (0 : ℝ) < (rationalEnum j : ℚ)
-  exact_mod_cast (rationalEnum j).2.1
+  change (0 : ℝ) < (q8 j : ℚ)
+  exact_mod_cast (q8 j).2.1
 
-private theorem q_lt_one (j : ℕ) : q j < 1 := by
-  change ((rationalEnum j : ℚ) : ℝ) < 1
-  exact_mod_cast (rationalEnum j).2.2
+private theorem q9 (j : ℕ) : q j < 1 := by
+  change ((q8 j : ℚ) : ℝ) < 1
+  exact_mod_cast (q8 j).2.2
 
 private theorem q_inj : Injective q := by
   intro i j h
-  apply rationalEnum.injective
+  apply q8.injective
   apply Subtype.ext
   exact Rat.cast_injective (congrArg Subtype.val h)
 
-private theorem q_dense : DenseRange q := by
+private theorem qa : DenseRange q := by
   apply dense_of_exists_between
   intro a b hab
   change (a : ℝ) < (b : ℝ) at hab
   obtain ⟨r, har, hrb⟩ := exists_rat_btwn hab
-  have hr : r ∈ RatInside := by
+  have hr : r ∈ q7 := by
     constructor
     · exact_mod_cast a.2.1.trans_lt har
     · exact_mod_cast hrb.trans_le b.2.2
-  obtain ⟨j, hj⟩ := rationalEnum.surjective ⟨r, hr⟩
+  obtain ⟨j, hj⟩ := q8.surjective ⟨r, hr⟩
   refine ⟨q j, mem_range_self j, ?_⟩
-  change (a : ℝ) < (rationalEnum j : ℚ) ∧ ((rationalEnum j : ℚ) : ℝ) < (b : ℝ)
+  change (a : ℝ) < (q8 j : ℚ) ∧ ((q8 j : ℚ) : ℝ) < (b : ℝ)
   simpa only [hj] using And.intro har hrb
 
-private def parent (n : ℕ) : ℕ := (Nat.unpair n).1
-private def sample (n : ℕ) : ℕ := (Nat.unpair n).2
+private def qb (n : ℕ) : ℕ := (Nat.unpair n).1
+private def qc (n : ℕ) : ℕ := (Nat.unpair n).2
 
-private theorem parent_lt_start (n : ℕ) : parent n < start n :=
-  (Nat.unpair_left_le n).trans_lt (lt_start n)
+private theorem qd (n : ℕ) : qb n < start n :=
+  (Nat.unpair_left_le n).trans_lt (q2 n)
 
-private theorem parent_lt_index (i : ℕ) (hi : i ≠ 0) : parent (born i) < i :=
-  (parent_lt_start (born i)).trans_le (start_born_le (Nat.pos_of_ne_zero hi))
+private theorem qe (i : ℕ) (hi : i ≠ 0) : qb (born i) < i :=
+  (qd (born i)).trans_le (q5 (Nat.pos_of_ne_zero hi))
 
 private noncomputable def base (i : ℕ) : Cube :=
   if _hi : i = 0 then ⊥
-  else Function.update (base (parent (born i))) (parent (born i)) (q (sample (born i)))
+  else Function.update (base (qb (born i))) (qb (born i)) (q (qc (born i)))
 termination_by i
-decreasing_by exact parent_lt_index i _hi
+decreasing_by exact qe i _hi
 
 private noncomputable def arm (i : ℕ) (t : I) : Cube := Function.update (base i) i t
 
-private noncomputable def site (n : ℕ) : Cube := arm (parent n) (q (sample n))
+private noncomputable def site (n : ℕ) : Cube := arm (qb n) (q (qc n))
 
-private theorem base_zero : base 0 = ⊥ := by rw [base]; simp
+private theorem qf : base 0 = ⊥ := by rw [base]; simp
 
-private theorem base_of_ne_zero {i : ℕ} (hi : i ≠ 0) : base i = site (born i) := by
+private theorem qg {i : ℕ} (hi : i ≠ 0) : base i = site (born i) := by
   rw [base, dif_neg hi]
   rfl
 
-private theorem arm_self (i : ℕ) (t : I) : arm i t i = t := Function.update_self _ _ _
+private theorem qh (i : ℕ) (t : I) : arm i t i = t := Function.update_self _ _ _
 
-private theorem arm_ne {i j : ℕ} (h : j ≠ i) (t : I) : arm i t j = base i j :=
+private theorem qi {i j : ℕ} (h : j ≠ i) (t : I) : arm i t j = base i j :=
   Function.update_of_ne h _ _
 
-private theorem base_support {i j : ℕ} (h : i ≤ j) : base i j = 0 := by
+private theorem qj {i j : ℕ} (h : i ≤ j) : base i j = 0 := by
   induction i using Nat.strong_induction_on with
   | h i ih =>
     by_cases hi : i = 0
     · subst i
-      rw [base_zero]
+      rw [qf]
       rfl
-    · have hp := parent_lt_index i hi
-      rw [base_of_ne_zero hi, site, arm_ne (by omega : j ≠ parent (born i))]
+    · have hp := qe i hi
+      rw [qg hi, site, qi (by omega : j ≠ qb (born i))]
       exact ih _ hp (by omega)
 
-private theorem arm_support {i j : ℕ} (h : i < j) (t : I) : arm i t j = 0 :=
-  (arm_ne (Nat.ne_of_gt h) t).trans (base_support h.le)
+private theorem qk {i j : ℕ} (h : i < j) (t : I) : arm i t j = 0 :=
+  (qi (Nat.ne_of_gt h) t).trans (qj h.le)
 
-private theorem arm_zero (i : ℕ) : arm i 0 = base i := by
-  conv_lhs => rw [← base_support (le_refl i)]
+private theorem ql (i : ℕ) : arm i 0 = base i := by
+  conv_lhs => rw [← qj (le_refl i)]
   exact Function.update_eq_self i (base i)
 
-private theorem site_injective : Injective site := by
+private theorem qm : Injective site := by
   intro n m h
-  have hp : parent n = parent m := by
-    rcases lt_trichotomy (parent n) (parent m) with hlt | heq | hgt
-    · have hc := congrFun h (parent m)
-      rw [site, arm_support hlt, site, arm_self] at hc
+  have hp : qb n = qb m := by
+    rcases lt_trichotomy (qb n) (qb m) with hlt | heq | hgt
+    · have hc := congrFun h (qb m)
+      rw [site, qk hlt, site, qh] at hc
       exact ((q_pos _).ne hc).elim
     · exact heq
-    · have hc := congrFun h (parent n)
-      rw [site, arm_self, site, arm_support hgt] at hc
+    · have hc := congrFun h (qb n)
+      rw [site, qh, site, qk hgt] at hc
       exact ((q_pos _).ne' hc).elim
-  have hs : sample n = sample m := by
+  have hs : qc n = qc m := by
     apply q_inj
-    have hc := congrFun h (parent n)
-    change arm (parent n) (q (sample n)) (parent n) =
-      arm (parent m) (q (sample m)) (parent n) at hc
-    simpa only [← hp, arm_self] using hc
+    have hc := congrFun h (qb n)
+    change arm (qb n) (q (qc n)) (qb n) =
+      arm (qb m) (q (qc m)) (qb n) at hc
+    simpa only [← hp, qh] using hc
   calc
-    n = Nat.pair (parent n) (sample n) := (Nat.pair_unpair n).symm
-    _ = Nat.pair (parent m) (sample m) := by rw [hp, hs]
+    n = Nat.pair (qb n) (qc n) := (Nat.pair_unpair n).symm
+    _ = Nat.pair (qb m) (qc m) := by rw [hp, hs]
     _ = m := Nat.pair_unpair m
 
-/-- Projection to the first i coordinates, with later coordinates set to zero. -/
 private def cut (i : ℕ) (x : Cube) : Cube := fun j => if j < i then x j else 0
 
-private theorem cut_apply_lt {i j : ℕ} (h : j < i) (x : Cube) : cut i x j = x j := if_pos h
-private theorem cut_apply_ge {i j : ℕ} (h : i ≤ j) (x : Cube) : cut i x j = 0 :=
+private theorem qn {i j : ℕ} (h : j < i) (x : Cube) : cut i x j = x j := if_pos h
+private theorem qo {i j : ℕ} (h : i ≤ j) (x : Cube) : cut i x j = 0 :=
   if_neg (not_lt_of_ge h)
 
-private theorem cut_eq_of_support {i : ℕ} {x : Cube} (h : ∀ j, i ≤ j → x j = 0) :
+private theorem qp {i : ℕ} {x : Cube} (h : ∀ j, i ≤ j → x j = 0) :
     cut i x = x := by
   funext j
   by_cases hj : j < i
-  · exact cut_apply_lt hj x
-  · rw [cut_apply_ge (Nat.le_of_not_gt hj), h j (Nat.le_of_not_gt hj)]
+  · exact qn hj x
+  · rw [qo (Nat.le_of_not_gt hj), h j (Nat.le_of_not_gt hj)]
 
-/-- A positive coordinate records travel along its arm. Its earlier coordinates
-must then agree with the point at which that arm was attached. -/
 private def tree : Set Cube := {x | ∀ i, 0 < x i → cut i x = base i}
 
-private theorem mem_tree {x : Cube} : x ∈ tree ↔ ∀ i, 0 < x i → cut i x = base i := Iff.rfl
+private theorem qq {x : Cube} : x ∈ tree ↔ ∀ i, 0 < x i → cut i x = base i := Iff.rfl
 
-private theorem bot_mem_tree : (⊥ : Cube) ∈ tree := fun _ h => (lt_irrefl _ h).elim
+private theorem qr : (⊥ : Cube) ∈ tree := fun _ h => (lt_irrefl _ h).elim
 
-private theorem cut_arm_self (i : ℕ) (t : I) : cut i (arm i t) = base i := by
+private theorem qs (i : ℕ) (t : I) : cut i (arm i t) = base i := by
   funext j
   by_cases hj : j < i
-  · rw [cut_apply_lt hj, arm_ne hj.ne]
-  · rw [cut_apply_ge (Nat.le_of_not_gt hj), base_support (Nat.le_of_not_gt hj)]
+  · rw [qn hj, qi hj.ne]
+  · rw [qo (Nat.le_of_not_gt hj), qj (Nat.le_of_not_gt hj)]
 
-private theorem arm_mem_of_base_mem {i : ℕ} (hi : base i ∈ tree) (t : I) : arm i t ∈ tree := by
+private theorem qt {i : ℕ} (hi : base i ∈ tree) (t : I) : arm i t ∈ tree := by
   intro j hj
   rcases lt_trichotomy j i with hlt | rfl | hgt
   · have heb : cut j (arm i t) = cut j (base i) := by
       funext k
       by_cases hk : k < j
-      · simp only [cut_apply_lt hk, arm_ne (hk.trans hlt).ne]
-      · simp only [cut_apply_ge (Nat.le_of_not_gt hk)]
+      · simp only [qn hk, qi (hk.trans hlt).ne]
+      · simp only [qo (Nat.le_of_not_gt hk)]
     rw [heb]
-    exact hi j (arm_ne hlt.ne t ▸ hj)
-  · exact cut_arm_self _ _
-  · exact (lt_irrefl _ (arm_support hgt t ▸ hj)).elim
+    exact hi j (qi hlt.ne t ▸ hj)
+  · exact qs _ _
+  · exact (lt_irrefl _ (qk hgt t ▸ hj)).elim
 
-private theorem base_mem (i : ℕ) : base i ∈ tree := by
+private theorem qu (i : ℕ) : base i ∈ tree := by
   induction i using Nat.strong_induction_on with
   | h i ih =>
     by_cases hi : i = 0
-    · simpa only [hi, base_zero] using bot_mem_tree
-    · rw [base_of_ne_zero hi]
-      exact arm_mem_of_base_mem (ih _ (parent_lt_index i hi)) _
+    · simpa only [hi, qf] using qr
+    · rw [qg hi]
+      exact qt (ih _ (qe i hi)) _
 
-private theorem arm_mem (i : ℕ) (t : I) : arm i t ∈ tree :=
-  arm_mem_of_base_mem (base_mem i) t
+private theorem qv (i : ℕ) (t : I) : arm i t ∈ tree :=
+  qt (qu i) t
 
-private theorem cut_succ_arm {x : Cube} (hx : x ∈ tree) {i : ℕ} (hi : 0 < x i) :
+private theorem qw {x : Cube} (hx : x ∈ tree) {i : ℕ} (hi : 0 < x i) :
     cut (i+1) x = arm i (x i) := by
   funext j
   rcases lt_trichotomy j i with hlt | rfl | hgt
-  · rw [cut_apply_lt (by omega), arm_ne hlt.ne, ← hx i hi, cut_apply_lt hlt]
-  · rw [cut_apply_lt (Nat.lt_succ_self _), arm_self]
-  · rw [cut_apply_ge (by omega), arm_support hgt]
+  · rw [qn (by omega), qi hlt.ne, ← hx i hi, qn hlt]
+  · rw [qn (Nat.lt_succ_self _), qh]
+  · rw [qo (by omega), qk hgt]
 
-private theorem cut_mem {x : Cube} (hx : x ∈ tree) (n : ℕ) : cut n x ∈ tree := by
+private theorem qx {x : Cube} (hx : x ∈ tree) (n : ℕ) : cut n x ∈ tree := by
   intro i hi
   have hin : i < n := by
     by_contra! h
-    rw [cut_apply_ge h] at hi
+    rw [qo h] at hi
     exact lt_irrefl _ hi
   have he : cut i (cut n x) = cut i x := by
     funext j
     by_cases hj : j < i
-    · rw [cut_apply_lt hj, cut_apply_lt (hj.trans hin), cut_apply_lt hj]
-    · simp only [cut_apply_ge (Nat.le_of_not_gt hj)]
+    · rw [qn hj, qn (hj.trans hin), qn hj]
+    · simp only [qo (Nat.le_of_not_gt hj)]
   rw [he]
-  exact hx i (cut_apply_lt hin x ▸ hi)
+  exact hx i (qn hin x ▸ hi)
 
-private theorem continuous_cut (n : ℕ) : Continuous (cut n) := by
+private theorem qy (n : ℕ) : Continuous (cut n) := by
   apply continuous_pi
   intro i
   by_cases hi : i < n
   · simpa only [cut, if_pos hi] using (continuous_apply i : Continuous fun x : Cube => x i)
   · simpa only [cut, if_neg hi] using (continuous_const : Continuous fun _ : Cube => (0 : I))
 
-private theorem tree_closed : IsClosed tree := by
+private theorem qz : IsClosed tree := by
   have he : tree = ⋂ i : ℕ, {x : Cube | x i = 0} ∪ {x : Cube | cut i x = base i} := by
     ext x
-    simp only [mem_tree, mem_iInter, mem_union, mem_ofPred_eq]
+    simp only [qq, mem_iInter, mem_union, mem_ofPred_eq]
     exact forall_congr' fun i => Iff.intro
       (fun h => (eq_or_ne (x i) 0).imp_right fun hi => h (bot_lt_iff_ne_bot.mpr hi))
       (fun h hi => h.resolve_left hi.ne')
   rw [he]
   exact isClosed_iInter fun i => (isClosed_eq (continuous_apply i) continuous_const).union
-    (isClosed_eq (continuous_cut i) continuous_const)
+    (isClosed_eq (qy i) continuous_const)
 
-private theorem continuous_arm (i : ℕ) : Continuous (arm i) := by
+private theorem qA (i : ℕ) : Continuous (arm i) := by
   exact (continuous_const : Continuous fun _ : I => base i).update i continuous_id
 
-private theorem cut_tendsto (x : Cube) : Tendsto (fun n => cut n x) atTop (𝓝 x) := by
+private theorem qB (x : Cube) : Tendsto (fun n => cut n x) atTop (𝓝 x) := by
   apply tendsto_pi_nhds.mpr
   intro i
   apply Filter.EventuallyEq.tendsto
   filter_upwards [eventually_gt_atTop i] with n hn
-  exact cut_apply_lt hn x
-
+  exact qn hn x
 
 private def level (n : ℕ) : Set Cube := {x ∈ tree | ∀ j, n ≤ j → x j = 0}
 
-private theorem base_mem_level (n : ℕ) : base n ∈ level n := ⟨base_mem n, fun _ => base_support⟩
+private theorem qC (n : ℕ) : base n ∈ level n := ⟨qu n, fun _ => qj⟩
 
-private theorem bot_mem_level (n : ℕ) : (⊥ : Cube) ∈ level n := ⟨bot_mem_tree, fun _ _ => rfl⟩
+private theorem qD (n : ℕ) : (⊥ : Cube) ∈ level n := ⟨qr, fun _ _ => rfl⟩
 
-private theorem level_zero : level 0 = {(⊥ : Cube)} := by
+private theorem qE : level 0 = {(⊥ : Cube)} := by
   ext x
   constructor
   · intro hx
     exact mem_singleton_iff.mpr (funext fun j => hx.2 j (Nat.zero_le j))
   · rintro rfl
-    exact bot_mem_level 0
+    exact qD 0
 
-private theorem level_succ (n : ℕ) : level (n+1) = level n ∪ range (arm n) := by
+private theorem qF (n : ℕ) : level (n+1) = level n ∪ range (arm n) := by
   ext x
   constructor
   · intro hx
@@ -286,44 +280,44 @@ private theorem level_succ (n : ℕ) : level (n+1) = level n ∪ range (arm n) :
         rcases eq_or_lt_of_le hj with rfl | hj
         · exact hn
         · exact hx.2 j hj⟩
-    · exact Or.inr ⟨x n, (cut_succ_arm hx.1 (bot_lt_iff_ne_bot.mpr hn)).symm.trans
-        (cut_eq_of_support hx.2)⟩
+    · exact Or.inr ⟨x n, (qw hx.1 (bot_lt_iff_ne_bot.mpr hn)).symm.trans
+        (qp hx.2)⟩
   · rintro (hx | ⟨t, rfl⟩)
     · exact ⟨hx.1, fun j hj => hx.2 j (by omega)⟩
-    · exact ⟨arm_mem n t, fun j hj => arm_support hj t⟩
+    · exact ⟨qv n t, fun j hj => qk hj t⟩
 
-private theorem level_preconnected (n : ℕ) : IsPreconnected (level n) := by
+private theorem qG (n : ℕ) : IsPreconnected (level n) := by
   induction n with
-  | zero => rw [level_zero]; exact isPreconnected_singleton
+  | zero => rw [qE]; exact isPreconnected_singleton
   | succ n ih =>
-    rw [level_succ]
-    exact ih.union (base n) (base_mem_level n) ⟨0, arm_zero n⟩
-      (isPreconnected_range (continuous_arm n))
+    rw [qF]
+    exact ih.union (base n) (qC n) ⟨0, ql n⟩
+      (isPreconnected_range (qA n))
 
-private theorem tree_eq_closure : tree = closure (⋃ n, level n) := by
+private theorem qH : tree = closure (⋃ n, level n) := by
   apply Subset.antisymm
   · intro x hx
-    apply mem_closure_of_tendsto (cut_tendsto x)
+    apply mem_closure_of_tendsto (qB x)
     exact Eventually.of_forall fun n => mem_iUnion.mpr
-      ⟨n, cut_mem hx n, fun _ h => cut_apply_ge h x⟩
-  · exact closure_minimal (iUnion_subset fun n x hx => hx.1) tree_closed
+      ⟨n, qx hx n, fun _ h => qo h x⟩
+  · exact closure_minimal (iUnion_subset fun n x hx => hx.1) qz
 
-private theorem tree_preconnected : IsPreconnected tree := by
-  rw [tree_eq_closure]
-  exact (isPreconnected_iUnion ⟨⊥, mem_iInter.mpr bot_mem_level⟩ level_preconnected).closure
+private theorem qI : IsPreconnected tree := by
+  rw [qH]
+  exact (isPreconnected_iUnion ⟨⊥, mem_iInter.mpr qD⟩ qG).closure
 
 private abbrev X := ↥tree
 
-private def root : X := ⟨⊥, bot_mem_tree⟩
+private def root : X := ⟨⊥, qr⟩
 
-private noncomputable def armPoint (i : ℕ) (t : I) : X := ⟨arm i t, arm_mem i t⟩
+private noncomputable def qJ (i : ℕ) (t : I) : X := ⟨arm i t, qv i t⟩
 
-private noncomputable def vertex (n : ℕ) : X := armPoint (parent n) (q (sample n))
+private noncomputable def qK (n : ℕ) : X := qJ (qb n) (q (qc n))
 
-private theorem tree_preconnectedSpace : PreconnectedSpace X :=
-  isPreconnected_iff_preconnectedSpace.mp tree_preconnected
+private theorem qL : PreconnectedSpace X :=
+  isPreconnected_iff_preconnectedSpace.mp qI
 
-private theorem min_mem {x y : Cube} (hx : x ∈ tree) (hy : y ∈ tree) : x ⊓ y ∈ tree := by
+private theorem qM {x y : Cube} (hx : x ∈ tree) (hy : y ∈ tree) : x ⊓ y ∈ tree := by
   intro i hi
   have hxi : 0 < x i := hi.trans_le (min_le_left _ _)
   have hyi : 0 < y i := hi.trans_le (min_le_right _ _)
@@ -331,24 +325,24 @@ private theorem min_mem {x y : Cube} (hx : x ∈ tree) (hy : y ∈ tree) : x ⊓
   by_cases hj : j < i
   · have hxe := congrFun (hx i hxi) j
     have hye := congrFun (hy i hyi) j
-    rw [cut_apply_lt hj] at hxe hye ⊢
+    rw [qn hj] at hxe hye ⊢
     change min (x j) (y j) = base i j
     rw [hxe, hye, min_self]
-  · rw [cut_apply_ge (Nat.le_of_not_gt hj), base_support (Nat.le_of_not_gt hj)]
+  · rw [qo (Nat.le_of_not_gt hj), qj (Nat.le_of_not_gt hj)]
 
-private def meet (x y : X) : X := ⟨x.1 ⊓ y.1, min_mem x.2 y.2⟩
+private def meet (x y : X) : X := ⟨x.1 ⊓ y.1, qM x.2 y.2⟩
 
-private theorem meet_apply (x y : X) (i : ℕ) : (meet x y).1 i = min (x.1 i) (y.1 i) := rfl
+private theorem qN (x y : X) (i : ℕ) : (meet x y).1 i = min (x.1 i) (y.1 i) := rfl
 
-private theorem meet_le_left (x y : X) : meet x y ≤ x :=
+private theorem qO (x y : X) : meet x y ≤ x :=
   fun _ => min_le_left _ _
 
-private theorem meet_le_right (x y : X) : meet x y ≤ y :=
+private theorem qP (x y : X) : meet x y ≤ y :=
   fun _ => min_le_right _ _
 
-private theorem root_le (x : X) : root ≤ x := fun _ => bot_le
+private theorem qQ (x : X) : root ≤ x := fun _ => bot_le
 
-private theorem chain_below {x y z : X} (hy : y ≤ x) (hz : z ≤ x) :
+private theorem qR {x y z : X} (hy : y ≤ x) (hz : z ≤ x) :
     y ≤ z ∨ z ≤ y := by
   by_cases h : y ≤ z
   · exact Or.inl h
@@ -362,21 +356,19 @@ private theorem chain_below {x y z : X} (hy : y ≤ x) (hz : z ≤ x) :
     · have hzp : 0 < z.1 j := bot_le.trans_lt hj
       have hxp : 0 < x.1 j := hzp.trans_le (hz j)
       have he := congrFun ((z.2 j hzp).trans (x.2 j hxp).symm) i
-      simp only [cut_apply_lt hij] at he
+      simp only [qn hij] at he
       exact (not_lt_of_ge (hy i)) (he ▸ hi)
     · exact lt_asymm hi hj
     · have hyp : 0 < y.1 i := bot_le.trans_lt hi
       have hxp : 0 < x.1 i := hyp.trans_le (hy i)
       have he := congrFun ((y.2 i hyp).trans (x.2 i hxp).symm) j
-      simp only [cut_apply_lt hji] at he
+      simp only [qn hji] at he
       exact (not_lt_of_ge (hz j)) (he ▸ hj)
 
-/-- Clamp to the ends of an ordered interval. Points below a common upper
-bound are comparable, so this coordinatewise operation stays in the tree. -/
-private theorem interval_connected {a b : X} (hab : a ≤ b) : IsPreconnected (Icc a b) := by
-  let := tree_preconnectedSpace
+private theorem qS {a b : X} (hab : a ≤ b) : IsPreconnected (Icc a b) := by
+  let := qL
   let clamp : X → X := fun x => ⟨a.1 ⊔ (meet x b).1, by
-    rcases chain_below hab (meet_le_right x b) with h | h
+    rcases qR hab (qP x b) with h | h
     · rw [sup_eq_right.mpr h]
       exact (meet x b).2
     · rw [sup_eq_left.mpr h]
@@ -392,7 +384,7 @@ private theorem interval_connected {a b : X} (hab : a ≤ b) : IsPreconnected (I
     constructor
     · rintro ⟨y, rfl⟩
       change a.1 ≤ a.1 ⊔ (meet y b).1 ∧ a.1 ⊔ (meet y b).1 ≤ b.1
-      exact ⟨le_sup_left, sup_le hab (meet_le_right y b)⟩
+      exact ⟨le_sup_left, sup_le hab (qP y b)⟩
     · intro hx
       refine ⟨x, Subtype.ext ?_⟩
       change a.1 ⊔ (x.1 ⊓ b.1) = x.1
@@ -400,21 +392,20 @@ private theorem interval_connected {a b : X} (hab : a ≤ b) : IsPreconnected (I
   rw [← hr]
   exact isPreconnected_range hc
 
-private theorem connected_between {S : Set X}
+private theorem qT {S : Set X}
     (h : ∀ x ∈ S, ∀ y ∈ S, Icc (meet x y) x ∪ Icc (meet x y) y ⊆ S) :
     IsPreconnected S := by
   apply isPreconnected_of_forall_pair
   intro x hx y hy
-  have hx' := meet_le_left x y
-  have hy' := meet_le_right x y
+  have hx' := qO x y
+  have hy' := qP x y
   exact ⟨_, h x hx y hy, Or.inl ⟨hx', le_rfl⟩, Or.inr ⟨hy', le_rfl⟩,
-    (interval_connected hx').union _ ⟨le_rfl, hx'⟩ ⟨le_rfl, hy'⟩ (interval_connected hy')⟩
+    (qS hx').union _ ⟨le_rfl, hx'⟩ ⟨le_rfl, hy'⟩ (qS hy')⟩
 
-private theorem continuous_coord (i : ℕ) : Continuous (fun x : X => x.1 i) :=
+private theorem qU (i : ℕ) : Continuous (fun x : X => x.1 i) :=
   (continuous_apply i).comp continuous_subtype_val
 
-
-private theorem coord_ball_between {a b c p : I} {r : ℝ} (hab : a ≤ b) (hbc : b ≤ c)
+private theorem qV {a b c p : I} {r : ℝ} (hab : a ≤ b) (hbc : b ≤ c)
     (ha : a ∈ Metric.ball p r) (hc : c ∈ Metric.ball p r) : b ∈ Metric.ball p r := by
   change (a : ℝ) ≤ b at hab
   change (b : ℝ) ≤ c at hbc
@@ -424,7 +415,7 @@ private theorem coord_ball_between {a b c p : I} {r : ℝ} (hab : a ≤ b) (hbc 
   exact abs_lt.mpr ⟨(abs_lt.mp ha).1.trans_le (sub_le_sub_right hab _),
     (sub_le_sub_right hbc _).trans_lt (abs_lt.mp hc).2⟩
 
-private theorem tree_locallyConnected : LocallyConnectedSpace X := by
+private theorem qW : LocallyConnectedSpace X := by
   rw [locallyConnectedSpace_iff_connected_subsets]
   intro x U hU
   have hb := (Filter.hasBasis_pi fun i : ℕ => Metric.nhds_basis_ball (x := x.1 i)).comap
@@ -432,34 +423,33 @@ private theorem tree_locallyConnected : LocallyConnectedSpace X := by
   rw [← nhds_pi, ← nhds_subtype_eq_comap (h := x.2)] at hb
   obtain ⟨⟨A,r⟩, hAr, hsub⟩ := hb.mem_iff.mp hU
   refine ⟨_, hb.mem_of_mem hAr, ?_, hsub⟩
-  apply connected_between
+  apply qT
   intro y hy z hz u hu
   have hm (i : ℕ) (hi : i ∈ A) : (meet y z).1 i ∈ Metric.ball (x.1 i) (r i) := by
-    rw [meet_apply]
+    rw [qN]
     rcases le_total (y.1 i) (z.1 i) with h | h
     · rw [min_eq_left h]
       exact hy i hi
     · rw [min_eq_right h]
       exact hz i hi
   rcases hu with hu | hu <;> intro i hi
-  · exact coord_ball_between (hu.1 i) (hu.2 i) (hm i hi) (hy i hi)
-  · exact coord_ball_between (hu.1 i) (hu.2 i) (hm i hi) (hz i hi)
+  · exact qV (hu.1 i) (hu.2 i) (hm i hi) (hy i hi)
+  · exact qV (hu.1 i) (hu.2 i) (hm i hi) (hz i hi)
 
-/-- An upward direction from z is indexed by the coordinate that first increases. -/
 private def rises (z : X) : Set ℕ :=
   {i | cut i z.1 = base i ∧ (∀ j, i < j → z.1 j = 0) ∧ z.1 i < 1}
 
-private theorem rises_le {z x : X} {i : ℕ} (hi : i ∈ rises z) (hx : z.1 i < x.1 i) :
+private theorem qX {z x : X} {i : ℕ} (hi : i ∈ rises z) (hx : z.1 i < x.1 i) :
     z ≤ x := by
   intro j
   rcases lt_trichotomy j i with hj | rfl | hj
   · have h := congrFun (hi.1.trans (x.2 i (bot_le.trans_lt hx)).symm) j
-    simpa only [cut_apply_lt hj] using h.le
+    simpa only [qn hj] using h.le
   · exact hx.le
   · rw [hi.2.1 j hj]
     exact bot_le
 
-private theorem rises_disjoint {z x : X} {i j : ℕ} (hi : i ∈ rises z) (hj : j ∈ rises z)
+private theorem qY {z x : X} {i j : ℕ} (hi : i ∈ rises z) (hj : j ∈ rises z)
     (hxi : z.1 i < x.1 i) (hxj : z.1 j < x.1 j) : i = j := by
   suffices h : ∀ {a b}, a ∈ rises z → b ∈ rises z →
       z.1 a < x.1 a → z.1 b < x.1 b → ¬ a < b by
@@ -467,10 +457,10 @@ private theorem rises_disjoint {z x : X} {i j : ℕ} (hi : i ∈ rises z) (hj : 
       (Nat.le_of_not_gt (h hi hj hxi hxj))
   intro a b _ hb hxa hxb hab
   have he := congrFun (hb.1.trans (x.2 b (bot_le.trans_lt hxb)).symm) a
-  simp only [cut_apply_lt hab] at he
+  simp only [qn hab] at he
   exact hxa.ne he
 
-private theorem rises_exists {z x : X} (hle : z ≤ x) (hne : x ≠ z) :
+private theorem qZ {z x : X} (hle : z ≤ x) (hne : x ≠ z) :
     ∃ i ∈ rises z, z.1 i < x.1 i := by
   classical
   have hex : ∃ i, z.1 i < x.1 i := by
@@ -482,27 +472,25 @@ private theorem rises_exists {z x : X} (hle : z ≤ x) (hne : x ≠ z) :
   · rw [← x.2 i (bot_le.trans_lt hi)]
     funext j
     by_cases hj : j < i
-    · rw [cut_apply_lt hj, cut_apply_lt hj]
+    · rw [qn hj, qn hj]
       exact le_antisymm (hle j) (le_of_not_gt (Nat.find_min hex hj))
-    · simp only [cut_apply_ge (Nat.le_of_not_gt hj)]
+    · simp only [qo (Nat.le_of_not_gt hj)]
   · intro j hj
     by_contra h
     have hzj : 0 < z.1 j := bot_lt_iff_ne_bot.mpr h
     have he := congrFun ((z.2 j hzj).trans (x.2 j (hzj.trans_le (hle j))).symm) i
-    simp only [cut_apply_lt hj] at he
+    simp only [qn hj] at he
     exact hi.ne he
 
-private abbrev Direction (z : X) := {_u : Unit // z ≠ root} ⊕ ↥(rises z)
+private abbrev z0 (z : X) := {_u : Unit // z ≠ root} ⊕ ↥(rises z)
 
-/-- Deleting a point leaves a region toward the root when one exists,
-and one region for each possible first increase in a coordinate. -/
-private def region (z : X) : Direction z → Set X
+private def z1 (z : X) : z0 z → Set X
   | .inl _ => {x | ¬ z ≤ x}
   | .inr i => {x | z.1 i < x.1 i}
 
-private abbrev Puncture (z : X) := ↥({x : X | x ≠ z} : Set X)
+private abbrev z2 (z : X) := ↥({x : X | x ≠ z} : Set X)
 
-private theorem open_region (z : X) (d : Direction z) : IsOpen (region z d) := by
+private theorem z3 (z : X) (d : z0 z) : IsOpen (z1 z d) := by
   cases d with
   | inl h =>
     change IsOpen ({x : X | z ≤ x}ᶜ)
@@ -511,16 +499,16 @@ private theorem open_region (z : X) (d : Direction z) : IsOpen (region z d) := b
       simp only [mem_iInter, mem_ofPred_eq]
       rfl
     rw [he]
-    exact (isClosed_iInter fun i => isClosed_le continuous_const (continuous_coord i)).isOpen_compl
-  | inr i => exact isOpen_lt continuous_const (continuous_coord i)
+    exact (isClosed_iInter fun i => isClosed_le continuous_const (qU i)).isOpen_compl
+  | inr i => exact isOpen_lt continuous_const (qU i)
 
-private theorem region_excludes (z : X) (d : Direction z) : z ∉ region z d := by
+private theorem z4 (z : X) (d : z0 z) : z ∉ z1 z d := by
   cases d with
   | inl h => exact fun hn => hn le_rfl
   | inr i => exact lt_irrefl (z.1 i)
 
-private theorem region_preconnected (z : X) (d : Direction z) : IsPreconnected (region z d) := by
-  apply connected_between
+private theorem z5 (z : X) (d : z0 z) : IsPreconnected (z1 z d) := by
+  apply qT
   intro x hx y hy u hu
   cases d with
   | inl h =>
@@ -529,30 +517,30 @@ private theorem region_preconnected (z : X) (d : Direction z) : IsPreconnected (
     · exact fun hz => hy (hz.trans hu.2)
   | inr i =>
     have hm : z.1 i < (meet x y).1 i := by
-      rw [meet_apply]
+      rw [qN]
       exact lt_min hx hy
     rcases hu with hu | hu <;> exact hm.trans_le (hu.1 i)
 
-private theorem region_nonempty (z : X) (d : Direction z) : (region z d).Nonempty := by
+private theorem z6 (z : X) (d : z0 z) : (z1 z d).Nonempty := by
   cases d with
-  | inl h => exact ⟨root, fun h' => h.2 (le_antisymm h' (root_le z))⟩
-  | inr i => exact ⟨armPoint i 1, by change z.1 i < arm i 1 i; rw [arm_self]; exact i.2.2.2⟩
+  | inl h => exact ⟨root, fun h' => h.2 (le_antisymm h' (qQ z))⟩
+  | inr i => exact ⟨qJ i 1, by change z.1 i < arm i 1 i; rw [qh]; exact i.2.2.2⟩
 
-private theorem region_unique (z : X) {x : X} (hx : x ≠ z) : ∃! d, x ∈ region z d := by
+private theorem z7 (z : X) {x : X} (hx : x ≠ z) : ∃! d, x ∈ z1 z d := by
   classical
   by_cases h : z ≤ x
-  · obtain ⟨i, hi, hxi⟩ := rises_exists h hx
+  · obtain ⟨i, hi, hxi⟩ := qZ h hx
     refine ⟨Sum.inr ⟨i, hi⟩, hxi, ?_⟩
     rintro (j | j) hj
     · exact (hj h).elim
-    · exact congrArg Sum.inr (Subtype.ext (rises_disjoint j.2 hi hj hxi))
-  · have hz : z ≠ root := fun he => h (he ▸ root_le x)
+    · exact congrArg Sum.inr (Subtype.ext (qY j.2 hi hj hxi))
+  · have hz : z ≠ root := fun he => h (he ▸ qQ x)
     refine ⟨Sum.inl ⟨(), hz⟩, h, ?_⟩
     rintro (j | j) hj
     · exact congrArg Sum.inl (Subtype.ext (Subsingleton.elim _ _))
-    · exact (h (rises_le j.2 hj)).elim
+    · exact (h (qX j.2 hj)).elim
 
-private theorem clopen_of_open_partition {A L : Type*} [TopologicalSpace A] (r : L → Set A)
+private theorem z8 {A L : Type*} [TopologicalSpace A] (r : L → Set A)
     (ho : ∀ l, IsOpen (r l)) (hu : ∀ a, ∃! l, a ∈ r l) (l : L) : IsClopen (r l) := by
   classical
   choose label hm he using hu
@@ -566,12 +554,12 @@ private theorem clopen_of_open_partition {A L : Type*} [TopologicalSpace A] (r :
   rw [hh]
   exact isOpen_iUnion fun j => ho j
 
-private theorem component_labels {A L : Type*} [TopologicalSpace A] (r : L → Set A)
+private theorem z9 {A L : Type*} [TopologicalSpace A] (r : L → Set A)
     (ho : ∀ l, IsOpen (r l)) (hc : ∀ l, IsPreconnected (r l))
     (hn : ∀ l, (r l).Nonempty) (hu : ∀ a, ∃! l, a ∈ r l) :
     Nonempty (ConnectedComponents A ≃ L) := by
   classical
-  have hcl := clopen_of_open_partition r ho hu
+  have hcl := z8 r ho hu
   choose label hm he using hu
   have hsame {a b : A} :
       ConnectedComponents.mk a = ConnectedComponents.mk b ↔ label a = label b := by
@@ -592,83 +580,80 @@ private theorem component_labels {A L : Type*} [TopologicalSpace A] (r : L → S
     obtain ⟨a, ha⟩ := hn l
     exact ⟨ConnectedComponents.mk a, (he a l ha).symm⟩
 
-private theorem directions_equiv (z : X) :
-    Nonempty (ConnectedComponents (Puncture z) ≃ Direction z) := by
-  apply component_labels (fun d => Subtype.val ⁻¹' region z d)
-  · exact fun d => (open_region z d).preimage continuous_subtype_val
+private theorem za (z : X) :
+    Nonempty (ConnectedComponents (z2 z) ≃ z0 z) := by
+  apply z9 (fun d => Subtype.val ⁻¹' z1 z d)
+  · exact fun d => (z3 z d).preimage continuous_subtype_val
   · intro d
     apply Topology.IsInducing.subtypeVal.isPreconnected_image.mp
-    have he : Subtype.val '' (Subtype.val ⁻¹' region z d : Set (Puncture z)) = region z d := by
+    have he : Subtype.val '' (Subtype.val ⁻¹' z1 z d : Set (z2 z)) = z1 z d := by
       apply image_preimage_eq_of_subset
       intro x hx
-      exact ⟨⟨x, fun h => region_excludes z d (h ▸ hx)⟩, rfl⟩
+      exact ⟨⟨x, fun h => z4 z d (h ▸ hx)⟩, rfl⟩
     rw [he]
-    exact region_preconnected z d
+    exact z5 z d
   · intro d
-    obtain ⟨x, hx⟩ := region_nonempty z d
-    exact ⟨⟨x, fun h => region_excludes z d (h ▸ hx)⟩, hx⟩
-  · exact fun x => region_unique z x.2
+    obtain ⟨x, hx⟩ := z6 z d
+    exact ⟨⟨x, fun h => z4 z d (h ▸ hx)⟩, hx⟩
+  · exact fun x => z7 z x.2
 
-
-private theorem vertex_pos (n : ℕ) : 0 < (vertex n).1 (parent n) := by
-  change 0 < arm (parent n) (q (sample n)) (parent n)
-  rw [arm_self]
+private theorem zb (n : ℕ) : 0 < (qK n).1 (qb n) := by
+  change 0 < arm (qb n) (q (qc n)) (qb n)
+  rw [qh]
   exact q_pos _
 
-private theorem vertex_ne_root (n : ℕ) : vertex n ≠ root := by
+private theorem zc (n : ℕ) : qK n ≠ root := by
   intro h
-  have hp := vertex_pos n
+  have hp := zb n
   rw [h] at hp
   exact (lt_irrefl (0 : I)) hp
 
-private theorem base_eq_point_of_zero {z : X} {i : ℕ} (hi : i ∈ rises z) (hz : z.1 i = 0) :
+private theorem zd {z : X} {i : ℕ} (hi : i ∈ rises z) (hz : z.1 i = 0) :
     base i = z.1 := by
   rw [← hi.1]
-  exact cut_eq_of_support (fun j hj => (eq_or_lt_of_le hj).elim (fun h => h ▸ hz) (hi.2.1 j))
+  exact qp (fun j hj => (eq_or_lt_of_le hj).elim (fun h => h ▸ hz) (hi.2.1 j))
 
-/-- At an attachment site the upward regions are the continuation of its
-original arm and the arms first added at that stage. -/
-private theorem rises_vertex (n : ℕ) :
-    rises (vertex n) = insert (parent n) (Ico (start n) (start (n+1))) := by
+private theorem ze (n : ℕ) :
+    rises (qK n) = insert (qb n) (Ico (start n) (start (n+1))) := by
   ext i
-  have hp : parent n < start n := parent_lt_start n
+  have hp : qb n < start n := qd n
   constructor
   · intro hi
-    by_cases hz : (vertex n).1 i = 0
-    · have hbase := base_eq_point_of_zero hi hz
+    by_cases hz : (qK n).1 i = 0
+    · have hbase := zd hi hz
       have hi0 : i ≠ 0 := by
         intro he
-        rw [he, base_zero] at hbase
-        exact vertex_ne_root n (Subtype.ext hbase.symm)
-      have hb : born i = n := site_injective ((base_of_ne_zero hi0).symm.trans hbase)
-      exact Or.inr ⟨hb ▸ start_born_le (Nat.pos_of_ne_zero hi0), hb ▸ born_spec i⟩
+        rw [he, qf] at hbase
+        exact zc n (Subtype.ext hbase.symm)
+      have hb : born i = n := qm ((qg hi0).symm.trans hbase)
+      exact Or.inr ⟨hb ▸ q5 (Nat.pos_of_ne_zero hi0), hb ▸ q4 i⟩
     · apply Or.inl
-      rcases lt_trichotomy i (parent n) with h | h | h
-      · exact (ne_of_gt (vertex_pos n) (hi.2.1 _ h)).elim
+      rcases lt_trichotomy i (qb n) with h | h | h
+      · exact (ne_of_gt (zb n) (hi.2.1 _ h)).elim
       · exact h
-      · exact (hz (arm_support h _)).elim
+      · exact (hz (qk h _)).elim
   · rintro (rfl | hi)
-    · exact ⟨cut_arm_self _ _, fun j hj => arm_support hj _, by
-        change arm (parent n) (q (sample n)) (parent n) < 1
-        rw [arm_self]
-        exact q_lt_one _⟩
+    · exact ⟨qs _ _, fun j hj => qk hj _, by
+        change arm (qb n) (q (qc n)) (qb n) < 1
+        rw [qh]
+        exact q9 _⟩
     · have hpi := hp.trans_le hi.1
       rw [mem_Ico] at hi
       have hi0 : i ≠ 0 := by omega
-      refine ⟨?_, fun j hj => arm_support (hpi.trans hj) _, ?_⟩
-      · rw [base_of_ne_zero hi0, born_eq hi.1 hi.2]
-        exact cut_eq_of_support fun j hj => arm_support (hpi.trans_le hj) _
-      · change arm (parent n) (q (sample n)) i < 1
-        rw [arm_support hpi]
+      refine ⟨?_, fun j hj => qk (hpi.trans hj) _, ?_⟩
+      · rw [qg hi0, q6 hi.1 hi.2]
+        exact qp fun j hj => qk (hpi.trans_le hj) _
+      · change arm (qb n) (q (qc n)) i < 1
+        rw [qk hpi]
         exact zero_lt_one
 
-private theorem rises_card_vertex (n : ℕ) : (rises (vertex n)).encard = (n : ℕ∞) + 2 := by
-  rw [rises_vertex, encard_insert_of_notMem (fun h => (parent_lt_start n).not_ge h.1)]
+private theorem zf (n : ℕ) : (rises (qK n)).encard = (n : ℕ∞) + 2 := by
+  rw [ze, encard_insert_of_notMem (fun h => (qd n).not_ge h.1)]
   have hf : (Ico (start n) (start (n+1))).Finite := Set.finite_Ico _ _
-  rw [← hf.cast_ncard_eq, ncard_Ico_nat, show start (n+1) - start n = n+1 by rw [start_succ]; omega]
+  rw [← hf.cast_ncard_eq, ncard_Ico_nat, show start (n+1) - start n = n+1 by rw [q0]; omega]
   simp [add_assoc]; norm_num
 
-private theorem rises_card_le_one {z : X} (hz : z ∉ range vertex) :
+private theorem zg {z : X} (hz : z ∉ range qK) :
     (rises z).encard ≤ 1 := by
   apply (ENat.card_le_one_iff_subsingleton _).mpr
   constructor
@@ -678,68 +663,68 @@ private theorem rises_card_le_one {z : X} (hz : z ∉ range vertex) :
   · subst z
     have only_zero (k : ↥(rises root)) : k.1 = 0 := by
       by_contra h
-      have hb := (base_of_ne_zero h).symm.trans (base_eq_point_of_zero k.2 rfl)
-      exact vertex_ne_root (born k) (Subtype.ext hb)
+      have hb := (qg h).symm.trans (zd k.2 rfl)
+      exact zc (born k) (Subtype.ext hb)
     exact (only_zero i).trans (only_zero j).symm
   · have hpos (k : ↥(rises z)) : z.1 k ≠ 0 := by
       intro hk
-      have hb := base_eq_point_of_zero k.2 hk
+      have hb := zd k.2 hk
       by_cases hk0 : k.1 = 0
-      · exact hroot (Subtype.ext (hb.symm.trans (hk0 ▸ base_zero)))
-      · exact hz ⟨born k, Subtype.ext ((base_of_ne_zero hk0).symm.trans hb)⟩
+      · exact hroot (Subtype.ext (hb.symm.trans (hk0 ▸ qf)))
+      · exact hz ⟨born k, Subtype.ext ((qg hk0).symm.trans hb)⟩
     rcases lt_trichotomy i.1 j.1 with h | h | h
     · exact (hpos j (i.2.2.1 _ h)).elim
     · exact h
     · exact (hpos i (j.2.2.1 _ h)).elim
 
-private noncomputable def punctureCard (z : X) : ℕ∞ := ENat.card (ConnectedComponents (Puncture z))
+private noncomputable def zh (z : X) : ℕ∞ := ENat.card (ConnectedComponents (z2 z))
 
-private theorem punctureCard_vertex (n : ℕ) : punctureCard (vertex n) = ↑(n+3 : ℕ) := by
-  obtain ⟨e⟩ := directions_equiv (vertex n)
-  have hone : ENat.card {_u : Unit // vertex n ≠ root} = 1 := by
-    exact (ENat.card_congr (Equiv.subtypeUnivEquiv fun _ => vertex_ne_root n)).trans (by simp)
-  change ENat.card (ConnectedComponents (Puncture (vertex n))) = _
+private theorem zi (n : ℕ) : zh (qK n) = ↑(n+3 : ℕ) := by
+  obtain ⟨e⟩ := za (qK n)
+  have hone : ENat.card {_u : Unit // qK n ≠ root} = 1 := by
+    exact (ENat.card_congr (Equiv.subtypeUnivEquiv fun _ => zc n)).trans (by simp)
+  change ENat.card (ConnectedComponents (z2 (qK n))) = _
   rw [ENat.card_congr e, ENat.card_sum, hone]
-  change 1 + (rises (vertex n)).encard = _
-  rw [rises_card_vertex]
+  change 1 + (rises (qK n)).encard = _
+  rw [zf]
   simp [add_left_comm]; norm_num
 
-private theorem punctureCard_le_two {z : X} (hz : z ∉ range vertex) : punctureCard z ≤ 2 := by
-  obtain ⟨e⟩ := directions_equiv z
-  change ENat.card (ConnectedComponents (Puncture z)) ≤ _
+private theorem zj {z : X} (hz : z ∉ range qK) : zh z ≤ 2 := by
+  obtain ⟨e⟩ := za z
+  change ENat.card (ConnectedComponents (z2 z)) ≤ _
   rw [ENat.card_congr e, ENat.card_sum]
-  exact add_le_add ENat.card_le_one (rises_card_le_one hz)
+  exact add_le_add ENat.card_le_one (zg hz)
 
-private theorem range_vertex_dense : DenseRange vertex := by
+private theorem zk : DenseRange qK := by
   have hArm (i : ℕ) (t : I) : arm i t ∈ closure (range site) := by
     have hclosed : IsClosed (arm i ⁻¹' closure (range site)) :=
-      isClosed_closure.preimage (continuous_arm i)
-    apply isClosed_property q_dense hclosed (fun j => ?_) t
+      isClosed_closure.preimage (qA i)
+    apply isClosed_property qa hclosed (fun j => ?_) t
     apply subset_closure
-    exact ⟨Nat.pair i j, by simp [site, parent, sample]⟩
+    exact ⟨Nat.pair i j, by simp [site, qb, qc]⟩
   have hLev : ∀ n, level n ⊆ closure (range site) := by
     intro n
     induction n with
     | zero =>
-      rw [level_zero, singleton_subset_iff]
-      simpa only [arm_zero, base_zero] using hArm 0 0
+      rw [qE, singleton_subset_iff]
+      simpa only [ql, qf] using hArm 0 0
     | succ n ih =>
-      rw [level_succ]
+      rw [qF]
       exact union_subset ih (fun _ ⟨t, ht⟩ => ht ▸ hArm n t)
   intro x
   rw [Topology.IsEmbedding.subtypeVal.closure_eq_preimage_closure_image, ← range_comp]
   change x.1 ∈ closure (range site)
   apply closure_minimal (iUnion_subset hLev) isClosed_closure
-  rw [← tree_eq_closure]
+  rw [← qH]
   exact x.2
 
-private abbrev UnitCircle := ↥(Metric.sphere (0 : ℂ) 1)
+private abbrev zl := ↥(Metric.sphere (0 : ℂ) 1)
 
-private theorem circle_puncture_connected (p : UnitCircle) :
-    IsPreconnected ({p}ᶜ : Set UnitCircle) := by
+private theorem zm (p : zl) :
+    IsPreconnected ({p}ᶜ : Set zl) := by
   have hp : ‖p.1‖ = 1 := by simpa only [Metric.mem_sphere, dist_zero_right] using p.2
   let e := stereographic hp
-  have he : range e.symm = ({p}ᶜ : Set UnitCircle) := by
+  have he : range e.symm = ({p}ᶜ : Set zl) := by
     rw [← stereographic_source hp]
     change range e.symm = e.source
     ext x
@@ -751,17 +736,17 @@ private theorem circle_puncture_connected (p : UnitCircle) :
   rw [← he]
   exact isPreconnected_range (continuous_stereoInvFun hp)
 
-private theorem cannot_separate {z x y : X} {i : ℕ} (hi : i ∈ rises z)
+private theorem zn {z x y : X} {i : ℕ} (hi : i ∈ rises z)
     (hx : x ≠ z) (hy : z.1 i < y.1 i) (hx' : x.1 i ≤ z.1 i)
     {S : Set X} (hS : IsPreconnected S) (hxs : x ∈ S) (hys : y ∈ S) :
     z ∈ S := by
   by_contra hz
-  let d : Direction z := .inr ⟨i, hi⟩
-  have hcl : IsClopen (Subtype.val ⁻¹' region z d : Set (Puncture z)) :=
-    clopen_of_open_partition (fun d => Subtype.val ⁻¹' region z d)
-      (fun d => (open_region z d).preimage continuous_subtype_val)
-      (fun a => region_unique z a.2) d
-  have hpre : IsPreconnected (Subtype.val ⁻¹' S : Set (Puncture z)) := by
+  let d : z0 z := .inr ⟨i, hi⟩
+  have hcl : IsClopen (Subtype.val ⁻¹' z1 z d : Set (z2 z)) :=
+    z8 (fun d => Subtype.val ⁻¹' z1 z d)
+      (fun d => (z3 z d).preimage continuous_subtype_val)
+      (fun a => z7 z a.2) d
+  have hpre : IsPreconnected (Subtype.val ⁻¹' S : Set (z2 z)) := by
     apply Topology.IsInducing.subtypeVal.isPreconnected_image.mp
     rw [image_preimage_eq_of_subset]
     · exact hS
@@ -769,14 +754,12 @@ private theorem cannot_separate {z x y : X} {i : ℕ} (hi : i ∈ rises z)
       exact ⟨⟨a, fun h => hz (h ▸ ha)⟩, rfl⟩
   have hne : y ≠ z := fun e => hy.ne (congrArg (fun s : X => s.1 i) e).symm
   have hs := hpre.subset_isClopen hcl ⟨⟨y, hne⟩, hys, hy⟩
-  exact not_lt_of_ge hx' (hs (show (⟨x, hx⟩ : Puncture z) ∈ Subtype.val ⁻¹' S from hxs))
+  exact not_lt_of_ge hx' (hs (show (⟨x, hx⟩ : z2 z) ∈ Subtype.val ⁻¹' S from hxs))
 
-/-- Two points with distinct values in a coordinate have an intermediate
-separator. On a circle, removing such a separator leaves a connected set. -/
-private theorem no_circle : ¬ ∃ f : UnitCircle → X, Continuous f ∧ Injective f := by
+private theorem zo : ¬ ∃ f : zl → X, Continuous f ∧ Injective f := by
   rintro ⟨f, hfc, hfi⟩
-  let a : UnitCircle := ⟨1, by simp⟩
-  let b : UnitCircle := ⟨-1, by simp⟩
+  let a : zl := ⟨1, by simp⟩
+  let b : zl := ⟨-1, by simp⟩
   have hab : a ≠ b := by
     intro h
     have h' : (1 : ℂ) = -1 := congrArg Subtype.val h
@@ -785,56 +768,55 @@ private theorem no_circle : ¬ ∃ f : UnitCircle → X, Continuous f ∧ Inject
     by_contra! h
     exact hab (hfi (Subtype.ext (funext h)))
   obtain ⟨i, hi⟩ := hdiff
-  suffices h : ∀ a b : UnitCircle, (f a).1 i < (f b).1 i → False by
+  suffices h : ∀ a b : zl, (f a).1 i < (f b).1 i → False by
     rcases lt_or_gt_of_ne hi with hh | hh
     · exact h a b hh
     · exact h b a hh
   intro u v huv
   obtain ⟨t, hut, htv⟩ := exists_between huv
-  let z := armPoint i t
-  have hzi : z.1 i = t := arm_self _ _
+  let z := qJ i t
+  have hzi : z.1 i = t := qh _ _
   have hz : i ∈ rises z :=
-    ⟨cut_arm_self _ _, fun _ hj => arm_support hj _, hzi.symm ▸ htv.trans_le le_top⟩
+    ⟨qs _ _, fun _ hj => qk hj _, hzi.symm ▸ htv.trans_le le_top⟩
   have hne : f u ≠ z := fun h => hut.ne (congrArg (fun w : X => w.1 i) h |>.trans hzi)
   have hne' : f v ≠ z := fun h => htv.ne (hzi.symm.trans (congrArg (fun w : X => w.1 i) h).symm)
   have hsep {S : Set X} (hs : IsPreconnected S) (hu : f u ∈ S) (hv : f v ∈ S) : z ∈ S :=
-    cannot_separate hz hne (hzi.symm ▸ htv) (hzi.symm ▸ hut.le) hs hu hv
+    zn hz hne (hzi.symm ▸ htv) (hzi.symm ▸ hut.le) hs hu hv
   by_cases hmem : z ∈ range f
   · obtain ⟨p, hp⟩ := hmem
-    have hnot : z ∉ f '' ({p}ᶜ : Set UnitCircle) := by
+    have hnot : z ∉ f '' ({p}ᶜ : Set zl) := by
       rintro ⟨w, hw, hw'⟩
       exact hw (hfi (hw'.trans hp.symm))
-    exact hnot (hsep ((circle_puncture_connected p).image f hfc.continuousOn)
+    exact hnot (hsep ((zm p).image f hfc.continuousOn)
       ⟨u, fun e => hne (e ▸ hp), rfl⟩ ⟨v, fun e => hne' (e ▸ hp), rfl⟩)
-  · let : PreconnectedSpace UnitCircle := by
+  · let : PreconnectedSpace zl := by
       apply isPreconnected_iff_preconnectedSpace.mp
       exact isPreconnected_sphere (by rw [Complex.rank_real_complex]; norm_num) 0 1
     exact hmem (hsep (isPreconnected_range hfc) (mem_range_self u) (mem_range_self v))
 
-
-private theorem unique_degree (n : ℕ) (hn : 2 < n) : ∃! z : X, punctureCard z = (n : ℕ∞) := by
+private theorem zp (n : ℕ) (hn : 2 < n) : ∃! z : X, zh z = (n : ℕ∞) := by
   obtain ⟨m, rfl⟩ : ∃ m : ℕ, n = m + 3 := ⟨n - 3, by omega⟩
-  refine ⟨vertex m, punctureCard_vertex m, ?_⟩
+  refine ⟨qK m, zi m, ?_⟩
   intro z hz
-  have hmem : z ∈ range vertex := by
+  have hmem : z ∈ range qK := by
     by_contra h
-    have hle := punctureCard_le_two h
+    have hle := zj h
     rw [hz] at hle
     norm_cast at hle
   obtain ⟨k, rfl⟩ := hmem
-  rw [punctureCard_vertex] at hz
+  rw [zi] at hz
   norm_cast at hz
-  exact congrArg vertex (by omega : k = m)
+  exact congrArg qK (by omega : k = m)
 
 end DendriteConstruction
 
 open DendriteConstruction in
 theorem OMA.solution : type_of% @OMA.S_mo_403318.main := by
-  let : PreconnectedSpace X := tree_preconnectedSpace
+  let : PreconnectedSpace X := qL
   have hc : ConnectedSpace X := ⟨⟨root⟩⟩
   refine ⟨X, inferInstance, ⟨?_, inferInstance, hc,
-    tree_locallyConnected, inferInstance, no_circle⟩, unique_degree, ?_⟩
-  · exact isCompact_iff_compactSpace.mp tree_closed.isCompact
-  · refine Dense.mono ?_ (show Dense (range vertex) from range_vertex_dense)
+    qW, inferInstance, zo⟩, zp, ?_⟩
+  · exact isCompact_iff_compactSpace.mp qz.isCompact
+  · refine Dense.mono ?_ (show Dense (range qK) from zk)
     rintro _ ⟨n, rfl⟩
-    exact ⟨n+3, by omega, punctureCard_vertex n⟩
+    exact ⟨n+3, by omega, zi n⟩

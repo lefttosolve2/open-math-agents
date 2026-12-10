@@ -1,21 +1,14 @@
 import OMAStatements.S_mo_363137
 
-/-!
-Order the assignments of unmarked elements to the marked elements lexicographically.
-At the first differing coordinate, changing just that coordinate gives an earlier
-partition. The two affected parts can be merged in any common coarsening.
--/
-
 namespace MO363137
 
 open Finset OMA.S_mo_363137
 
 noncomputable section
 
-private abbrev Partition (n : ℕ) := Finpartition (univ : Finset (Fin n))
+private abbrev q0 (n : ℕ) := Finpartition (univ : Finset (Fin n))
 
-/-- Refinement is containment of the corresponding equivalence relations. -/
-private theorem le_iff_part_eq {n : ℕ} {P Q : Partition n} :
+private theorem q1 {n : ℕ} {P Q : q0 n} :
     P ≤ Q ↔ ∀ x y, P.part x = P.part y → Q.part x = Q.part y := by
   constructor
   · intro h x y hxy
@@ -30,88 +23,88 @@ private theorem le_iff_part_eq {n : ℕ} {P Q : Partition n} :
     apply (Q.mem_part_iff_part_eq_part (mem_univ y) (mem_univ x)).mpr
     exact h y x ((P.part_eq_of_mem hp hy).trans (P.part_eq_of_mem hp hx).symm)
 
-private abbrev fiberDec {n : ℕ} (f : Fin n → Fin n) : DecidableRel (Setoid.ker f).r :=
+private abbrev q2 {n : ℕ} (f : Fin n → Fin n) : DecidableRel (Setoid.ker f).r :=
   fun x y => inferInstanceAs (Decidable (f x = f y))
 
-private def fibers {n : ℕ} (f : Fin n → Fin n) : Partition n := by
-  letI : DecidableRel (Setoid.ker f).r := fiberDec f
+private def q3 {n : ℕ} (f : Fin n → Fin n) : q0 n := by
+  letI : DecidableRel (Setoid.ker f).r := q2 f
   exact Finpartition.ofSetoid (Setoid.ker f)
 
-private theorem mem_part_fibers {n : ℕ} (f : Fin n → Fin n) (x y : Fin n) :
-    y ∈ (fibers f).part x ↔ f x = f y := by
-  let : DecidableRel (Setoid.ker f).r := fiberDec f
-  unfold fibers
+private theorem q4 {n : ℕ} (f : Fin n → Fin n) (x y : Fin n) :
+    y ∈ (q3 f).part x ↔ f x = f y := by
+  let : DecidableRel (Setoid.ker f).r := q2 f
+  unfold q3
   exact Finpartition.mem_part_ofSetoid_iff_rel (s := Setoid.ker f)
 
-private theorem part_eq_fibers {n : ℕ} (f : Fin n → Fin n) (x y : Fin n) :
-    (fibers f).part x = (fibers f).part y ↔ f x = f y :=
-  ((fibers f).mem_part_iff_part_eq_part (mem_univ x) (mem_univ y)).symm.trans
-    ((mem_part_fibers f y x).trans eq_comm)
+private theorem q5 {n : ℕ} (f : Fin n → Fin n) (x y : Fin n) :
+    (q3 f).part x = (q3 f).part y ↔ f x = f y :=
+  ((q3 f).mem_part_iff_part_eq_part (mem_univ x) (mem_univ y)).symm.trans
+    ((q4 f y x).trans eq_comm)
 
-private theorem fibers_le {n : ℕ} (f : Fin n → Fin n) (P : Partition n) :
-    fibers f ≤ P ↔ ∀ x y, f x = f y → P.part x = P.part y := by
-  simp only [le_iff_part_eq, part_eq_fibers]
+private theorem q6 {n : ℕ} (f : Fin n → Fin n) (P : q0 n) :
+    q3 f ≤ P ↔ ∀ x y, f x = f y → P.part x = P.part y := by
+  simp only [q1, q5]
 
-private abbrev Outside {n : ℕ} (B : Finset (Fin n)) := {x : Fin n // x ∉ B}
-private abbrev Anchor {n : ℕ} (B : Finset (Fin n)) := {x : Fin n // x ∈ B}
-private abbrev Assign {n : ℕ} (B : Finset (Fin n)) := Outside B → Anchor B
+private abbrev q7 {n : ℕ} (B : Finset (Fin n)) := {x : Fin n // x ∉ B}
+private abbrev q8 {n : ℕ} (B : Finset (Fin n)) := {x : Fin n // x ∈ B}
+private abbrev q9 {n : ℕ} (B : Finset (Fin n)) := q7 B → q8 B
 
-private def full {n : ℕ} (B : Finset (Fin n)) (f : Assign B) (x : Fin n) : Fin n :=
+private def full {n : ℕ} (B : Finset (Fin n)) (f : q9 B) (x : Fin n) : Fin n :=
   if h : x ∈ B then x else (f ⟨x, h⟩).val
 
-private theorem full_anchor {n : ℕ} (B : Finset (Fin n)) (f : Assign B) (x : Anchor B) :
+private theorem qa {n : ℕ} (B : Finset (Fin n)) (f : q9 B) (x : q8 B) :
     full B f x = x := by
   simp [full, x.property]
 
-private theorem full_outside {n : ℕ} (B : Finset (Fin n)) (f : Assign B) (x : Outside B) :
+private theorem qb {n : ℕ} (B : Finset (Fin n)) (f : q9 B) (x : q7 B) :
     full B f x = f x := by
   simp [full, x.property]
 
-private theorem full_mem {n : ℕ} (B : Finset (Fin n)) (f : Assign B) (x : Fin n) :
+private theorem qc {n : ℕ} (B : Finset (Fin n)) (f : q9 B) (x : Fin n) :
     full B f x ∈ B := by
   by_cases h : x ∈ B
-  · exact (full_anchor B f ⟨x, h⟩).symm ▸ h
-  · rw [full_outside B f ⟨x, h⟩]
+  · exact (qa B f ⟨x, h⟩).symm ▸ h
+  · rw [qb B f ⟨x, h⟩]
     exact (f ⟨x, h⟩).property
 
-private def assigned {n : ℕ} (B : Finset (Fin n)) (f : Assign B) : Partition n :=
-  fibers (full B f)
+private def qd {n : ℕ} (B : Finset (Fin n)) (f : q9 B) : q0 n :=
+  q3 (full B f)
 
-private theorem assigned_separates {n : ℕ} (B : Finset (Fin n)) (f : Assign B) :
-    Separates B (assigned B f) := by
+private theorem qe {n : ℕ} (B : Finset (Fin n)) (f : q9 B) :
+    Separates B (qd B f) := by
   intro p hp
-  obtain ⟨x, hx⟩ := (assigned B f).nonempty_of_mem_parts hp
-  rw [← (assigned B f).part_eq_of_mem hp hx]
+  obtain ⟨x, hx⟩ := (qd B f).nonempty_of_mem_parts hp
+  rw [← (qd B f).part_eq_of_mem hp hx]
   apply Finset.card_eq_one.mpr
   refine ⟨full B f x, ?_⟩
   ext y
   apply Iff.trans Finset.mem_inter
   rw [Finset.mem_singleton]
-  change (y ∈ (fibers (full B f)).part x ∧ y ∈ B) ↔ _
-  rw [mem_part_fibers]
+  change (y ∈ (q3 (full B f)).part x ∧ y ∈ B) ↔ _
+  rw [q4]
   constructor
   · rintro ⟨hf, hy⟩
-    rw [full_anchor B f ⟨y, hy⟩] at hf
+    rw [qa B f ⟨y, hy⟩] at hf
     exact hf.symm
   · rintro rfl
-    have hm := full_mem B f x
-    exact ⟨(full_anchor B f ⟨full B f x, hm⟩).symm, hm⟩
+    have hm := qc B f x
+    exact ⟨(qa B f ⟨full B f x, hm⟩).symm, hm⟩
 
-private theorem assigned_injective {n : ℕ} (B : Finset (Fin n)) :
-    Function.Injective (assigned B) := by
+private theorem qf {n : ℕ} (B : Finset (Fin n)) :
+    Function.Injective (qd B) := by
   intro f g h
   funext x
   apply Subtype.ext
-  let y : Anchor B := f x
-  have hy : y.val ∈ (assigned B f).part x.val :=
-    (mem_part_fibers _ _ _).mpr ((full_outside B f x).trans (full_anchor B f y).symm)
+  let y : q8 B := f x
+  have hy : y.val ∈ (qd B f).part x.val :=
+    (q4 _ _ _).mpr ((qb B f x).trans (qa B f y).symm)
   rw [h] at hy
-  have hg := (mem_part_fibers (full B g) x.val y.val).mp hy
-  rw [full_outside B g x, full_anchor B g y] at hg
+  have hg := (q4 (full B g) x.val y.val).mp hy
+  rw [qb B g x, qa B g y] at hg
   exact hg.symm
 
-private theorem assigned_surjective {n : ℕ} (B : Finset (Fin n)) (P : Partition n)
-    (hP : Separates B P) : ∃ f, assigned B f = P := by
+private theorem qg {n : ℕ} (B : Finset (Fin n)) (P : q0 n)
+    (hP : Separates B P) : ∃ f, qd B f = P := by
   classical
   have hs (x : Fin n) : ∃ y, P.part x ∩ B = {y} :=
     Finset.card_eq_one.mp (hP _ (P.part_mem.mpr (mem_univ x)))
@@ -131,114 +124,113 @@ private theorem assigned_surjective {n : ℕ} (B : Finset (Fin n)) (P : Partitio
     · intro h
       exact P.eq_of_mem_parts (P.part_mem.mpr (mem_univ x)) (P.part_mem.mpr (mem_univ y))
         (hbm x).1 (h.symm ▸ (hbm y).1)
-  let f : Assign B := fun x => ⟨b x, (hbm x).2⟩
+  let f : q9 B := fun x => ⟨b x, (hbm x).2⟩
   have hf (x : Fin n) : full B f x = b x := by
     by_cases hx : x ∈ B
-    · rw [full_anchor B f ⟨x, hx⟩]
+    · rw [qa B f ⟨x, hx⟩]
       exact hone x x (P.mem_part (mem_univ x)) hx
-    · exact full_outside B f ⟨x, hx⟩
+    · exact qb B f ⟨x, hx⟩
   refine ⟨f, le_antisymm ?_ ?_⟩
-  · apply (fibers_le _ _).mpr
+  · apply (q6 _ _).mpr
     intro x y h
     rw [hf, hf] at h
     exact (hrel x y).mpr h
-  · apply le_iff_part_eq.mpr
+  · apply q1.mpr
     intro x y h
-    apply (part_eq_fibers (full B f) x y).mpr
+    apply (q5 (full B f) x y).mpr
     rw [hf, hf]
     exact (hrel x y).mp h
 
-private def collapse {n : ℕ} (a b x : Fin n) : Fin n := if x = b then a else x
+private def qh {n : ℕ} (a b x : Fin n) : Fin n := if x = b then a else x
 
-private theorem collapse_cases {n : ℕ} {a b c d : Fin n}
-    (h : collapse a b c = collapse a b d) :
+private theorem qi {n : ℕ} {a b c d : Fin n}
+    (h : qh a b c = qh a b d) :
     c = d ∨ (c = a ∧ d = b) ∨ (c = b ∧ d = a) := by
-  by_cases hc : c = b <;> by_cases hd : d = b <;> simp_all [collapse, eq_comm]
+  by_cases hc : c = b <;> by_cases hd : d = b <;> simp_all [qh, eq_comm]
 
-private theorem collapse_same {n : ℕ} {a b : Fin n} (hab : a ≠ b) :
-    collapse a b a = collapse a b b := by
-  simp [collapse, hab]
+private theorem qj {n : ℕ} {a b : Fin n} (hab : a ≠ b) :
+    qh a b a = qh a b b := by
+  simp [qh, hab]
 
-/-- The coarsenings of the merge are exactly those which put its two anchors together. -/
-private theorem merge_le {n : ℕ} (f : Fin n → Fin n) {a b : Fin n}
-    (ha : f a = a) (hb : f b = b) (hab : a ≠ b) (Q : Partition n) :
-    fibers (collapse a b ∘ f) ≤ Q ↔ fibers f ≤ Q ∧ Q.part a = Q.part b := by
-  simp only [fibers_le, Function.comp_apply]
+private theorem qk {n : ℕ} (f : Fin n → Fin n) {a b : Fin n}
+    (ha : f a = a) (hb : f b = b) (hab : a ≠ b) (Q : q0 n) :
+    q3 (qh a b ∘ f) ≤ Q ↔ q3 f ≤ Q ∧ Q.part a = Q.part b := by
+  simp only [q6, Function.comp_apply]
   constructor
   · intro h
-    refine ⟨fun x y hxy => h x y (congrArg (collapse a b) hxy), h a b ?_⟩
+    refine ⟨fun x y hxy => h x y (congrArg (qh a b) hxy), h a b ?_⟩
     rw [ha, hb]
-    exact collapse_same hab
+    exact qj hab
   · rintro ⟨h, hQ⟩ x y hxy
-    rcases collapse_cases hxy with he | ⟨hx, hy⟩ | ⟨hx, hy⟩
+    rcases qi hxy with he | ⟨hx, hy⟩ | ⟨hx, hy⟩
     · exact h x y he
     · exact (h x a (hx.trans ha.symm)).trans (hQ.trans (h y b (hy.trans hb.symm)).symm)
     · exact (h x b (hx.trans hb.symm)).trans (hQ.symm.trans (h y a (hy.trans ha.symm)).symm)
 
-private theorem merge_covBy {n : ℕ} (f : Fin n → Fin n) {a b : Fin n}
+private theorem ql {n : ℕ} (f : Fin n → Fin n) {a b : Fin n}
     (ha : f a = a) (hb : f b = b) (hab : a ≠ b) :
-    fibers f ⋖ fibers (collapse a b ∘ f) := by
-  have hle : fibers f ≤ fibers (collapse a b ∘ f) := by
-    apply (fibers_le _ _).mpr
+    q3 f ⋖ q3 (qh a b ∘ f) := by
+  have hle : q3 f ≤ q3 (qh a b ∘ f) := by
+    apply (q6 _ _).mpr
     intro x y h
-    exact (part_eq_fibers _ _ _).mpr (congrArg (collapse a b) h)
-  have hnot : ¬ fibers (collapse a b ∘ f) ≤ fibers f := by
+    exact (q5 _ _ _).mpr (congrArg (qh a b) h)
+  have hnot : ¬ q3 (qh a b ∘ f) ≤ q3 f := by
     intro h
-    have he := ((merge_le f ha hb hab _).mp h).2
-    exact hab (ha.symm.trans (((part_eq_fibers f a b).mp he).trans hb))
+    have he := ((qk f ha hb hab _).mp h).2
+    exact hab (ha.symm.trans (((q5 f a b).mp he).trans hb))
   refine ⟨lt_of_le_not_ge hle hnot, ?_⟩
   intro Q hQ hT
   have hAnch : Q.part a = Q.part b := by
     by_contra hne
     apply hQ.not_ge
-    apply le_iff_part_eq.mpr
+    apply q1.mpr
     intro x y h
-    have hc := (part_eq_fibers _ x y).mp (le_iff_part_eq.mp hT.le x y h)
-    have hKeep := (fibers_le f Q).mp hQ.le
-    apply (part_eq_fibers f x y).mpr
-    rcases collapse_cases hc with he | ⟨hx, hy⟩ | ⟨hx, hy⟩
+    have hc := (q5 _ x y).mp (q1.mp hT.le x y h)
+    have hKeep := (q6 f Q).mp hQ.le
+    apply (q5 f x y).mpr
+    rcases qi hc with he | ⟨hx, hy⟩ | ⟨hx, hy⟩
     · exact he
     · exact False.elim (hne ((hKeep x a (hx.trans ha.symm)).symm.trans
         (h.trans (hKeep y b (hy.trans hb.symm)))))
     · exact False.elim (hne ((hKeep y a (hy.trans ha.symm)).symm.trans
         (h.symm.trans (hKeep x b (hx.trans hb.symm)))))
-  exact hT.not_ge ((merge_le f ha hb hab Q).mpr ⟨hQ.le, hAnch⟩)
+  exact hT.not_ge ((qk f ha hb hab Q).mpr ⟨hQ.le, hAnch⟩)
 
-private theorem collapse_update {n : ℕ} {B : Finset (Fin n)} (f : Assign B)
-    (x : Outside B) (a : Anchor B) (hab : a.val ≠ (f x).val) :
-    collapse a.val (f x).val ∘ full B (Function.update f x a) =
-      collapse a.val (f x).val ∘ full B f := by
+private theorem qm {n : ℕ} {B : Finset (Fin n)} (f : q9 B)
+    (x : q7 B) (a : q8 B) (hab : a.val ≠ (f x).val) :
+    qh a.val (f x).val ∘ full B (Function.update f x a) =
+      qh a.val (f x).val ∘ full B f := by
   funext y
-  change collapse a.val (f x).val (full B (Function.update f x a) y) =
-    collapse a.val (f x).val (full B f y)
+  change qh a.val (f x).val (full B (Function.update f x a) y) =
+    qh a.val (f x).val (full B f y)
   by_cases hy : y ∈ B
-  · rw [full_anchor B (Function.update f x a) ⟨y, hy⟩, full_anchor B f ⟨y, hy⟩]
-  · rw [full_outside B (Function.update f x a) ⟨y, hy⟩, full_outside B f ⟨y, hy⟩]
-    by_cases hyx : (⟨y, hy⟩ : Outside B) = x
+  · rw [qa B (Function.update f x a) ⟨y, hy⟩, qa B f ⟨y, hy⟩]
+  · rw [qb B (Function.update f x a) ⟨y, hy⟩, qb B f ⟨y, hy⟩]
+    by_cases hyx : (⟨y, hy⟩ : q7 B) = x
     · rw [hyx, Function.update_self]
-      exact collapse_same hab
+      exact qj hab
     · rw [Function.update_of_ne hyx]
 
-theorem order_exists (n : ℕ) (B : Finset (Fin n)) :
-    ∃ (t : ℕ) (σ : Fin t → Partition n),
+theorem qn (n : ℕ) (B : Finset (Fin n)) :
+    ∃ (t : ℕ) (σ : Fin t → q0 n),
       Function.Injective σ ∧ (∀ P, Separates B P ↔ ∃ i, σ i = P) ∧
-      ∀ i k : Fin t, i < k → ∀ τ : Partition n,
+      ∀ i k : Fin t, i < k → ∀ τ : q0 n,
         σ i < τ → σ k < τ → ∃ j < k, ∃ χ, σ j ⋖ χ ∧ σ k ⋖ χ ∧ χ ≤ τ := by
   classical
-  let : Fintype (Lex (Assign B)) := Fintype.ofEquiv (Assign B) toLex
-  let t := Fintype.card (Lex (Assign B))
-  let e : Fin t ≃o Lex (Assign B) := Fintype.orderIsoFinOfCardEq _ rfl
-  let σ (i : Fin t) := assigned B (ofLex (e i))
+  let : Fintype (Lex (q9 B)) := Fintype.ofEquiv (q9 B) toLex
+  let t := Fintype.card (Lex (q9 B))
+  let e : Fin t ≃o Lex (q9 B) := Fintype.orderIsoFinOfCardEq _ rfl
+  let σ (i : Fin t) := qd B (ofLex (e i))
   refine ⟨t, σ, ?_, ?_, ?_⟩
   · intro i j hij
-    exact e.injective (ofLex.injective (assigned_injective B hij))
+    exact e.injective (ofLex.injective (qf B hij))
   · intro P
     constructor
     · intro hP
-      obtain ⟨f, hf⟩ := assigned_surjective B P hP
+      obtain ⟨f, hf⟩ := qg B P hP
       exact ⟨e.symm (toLex f), by simpa [σ] using hf⟩
     · rintro ⟨i, rfl⟩
-      exact assigned_separates B _
+      exact qe B _
   · intro i k hik τ hiτ hkτ
     let f := ofLex (e i)
     let g := ofLex (e k)
@@ -248,28 +240,28 @@ theorem order_exists (n : ℕ) (B : Finset (Fin n)) :
     let a := f x
     let b := g x
     have hab : a.val ≠ b.val := fun h => hx.ne (Subtype.ext h)
-    let g' : Assign B := Function.update g x a
+    let g' : q9 B := Function.update g x a
     let j := e.symm (toLex g')
     have hj : j < k := by
       apply e.lt_iff_lt.mp
       change e (e.symm (toLex g')) < e k
       rw [e.apply_symm_apply]
       exact Pi.toLex_update_lt_self_iff.mpr hx
-    have hjg : σ j = assigned B g' := by
+    have hjg : σ j = qd B g' := by
       simp [σ, j]
-    let χ := fibers (collapse a.val b.val ∘ full B g)
-    have hχ : χ = fibers (collapse a.val b.val ∘ full B g') :=
-      congrArg fibers (collapse_update g x a hab).symm
+    let χ := q3 (qh a.val b.val ∘ full B g)
+    have hχ : χ = q3 (qh a.val b.val ∘ full B g') :=
+      congrArg q3 (qm g x a hab).symm
     refine ⟨j, hj, χ, ?_, ?_, ?_⟩
     · rw [hjg, hχ]
-      exact merge_covBy (full B g') (full_anchor B g' a) (full_anchor B g' b) hab
-    · exact merge_covBy (full B g) (full_anchor B g a) (full_anchor B g b) hab
-    · apply (merge_le (full B g) (full_anchor B g a) (full_anchor B g b) hab τ).mpr
+      exact ql (full B g') (qa B g' a) (qa B g' b) hab
+    · exact ql (full B g) (qa B g a) (qa B g b) hab
+    · apply (qk (full B g) (qa B g a) (qa B g b) hab τ).mpr
       refine ⟨hkτ.le, ?_⟩
-      have hxA := ((fibers_le (full B f) τ).mp hiτ.le) x.val a.val
-        ((full_outside B f x).trans (full_anchor B f a).symm)
-      have hxB := ((fibers_le (full B g) τ).mp hkτ.le) x.val b.val
-        ((full_outside B g x).trans (full_anchor B g b).symm)
+      have hxA := ((q6 (full B f) τ).mp hiτ.le) x.val a.val
+        ((qb B f x).trans (qa B f a).symm)
+      have hxB := ((q6 (full B g) τ).mp hkτ.le) x.val b.val
+        ((qb B g x).trans (qa B g b).symm)
       exact hxA.symm.trans hxB
 
 end
@@ -278,4 +270,4 @@ end MO363137
 
 theorem OMA.solution : type_of% @OMA.S_mo_363137.main := by
   intro n B _
-  exact MO363137.order_exists n B
+  exact MO363137.qn n B
