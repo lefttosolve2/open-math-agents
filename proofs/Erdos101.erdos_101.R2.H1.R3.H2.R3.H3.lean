@@ -1,26 +1,5 @@
 import OMAReductions.R_Erdos101_erdos_101_R2_H1_R3_H2_R3
-import Mathlib
-
-/-!
-# Barycentric Ratio Law, First-Entry Cherry Energy, and Middle-Pivot Bijection
-Proved hypotheses `H1`, `H2`, `H3` for `Erdos101.erdos_101.R2.H1.R3.H2.R3`.
--/
-
--- Credit: @DPS0340
-
-namespace Scratch101R2H1R3H2R3
-
-open EuclideanGeometry SimpleGraph.TripartiteFromTriangles Finset
-open scoped BigOperators Classical
-
-theorem h3_middle_pivot_star :
-    ∀ η₀ : ℝ, 0 < η₀ →
-      ∀ (S : Finset ℝ²) (T₀ : Finset (S × S × S)),
-        1 ≤ S.card → ExplicitDisjoint T₀ → η₀ * (S.card : ℝ) ^ 2 ≤ T₀.card →
-        ∃ y₀ : S,
-          η₀ * S.card ≤ (T₀.filter (fun e => e.2.1 = y₀)).card ∧
-          ((T₀.filter (fun e => e.2.1 = y₀)).image (fun e => e.1)).card =
-            (T₀.filter (fun e => e.2.1 = y₀)).card := by
+theorem OMA.solution : OMA.R_Erdos101_erdos_101_R2_H1_R3_H2_R3.H3 := by
   intro η₀ hη₀ S T₀ hS1 hED hT₀
   have hSpos : 0 < S.card := by omega
   obtain ⟨p₀, hp₀⟩ := Finset.card_pos.mp hSpos
@@ -52,7 +31,3 @@ theorem h3_middle_pivot_star :
   have hz : z1 = z2 := hED.inj₂ h1T h2T
   subst hz
   rfl
-
-end Scratch101R2H1R3H2R3
-
-theorem OMA.solution : OMA.R_Erdos101_erdos_101_R2_H1_R3_H2_R3.H3 := Scratch101R2H1R3H2R3.h3_middle_pivot_star
