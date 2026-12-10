@@ -95,21 +95,9 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_503598.main) := by
       · have e : sectionAt E x = ∅ := by ext y; simp [sectionAt, E, hi]
         have f : sectionAt F x = ∅ := by ext y; simp [sectionAt, F, hi, hx]
         rw [e, f]
-        exact ⟨@MeasurableSet.empty _ m, @MeasurableSet.empty _ m, rfl⟩
+        simp
   have hF := (hcav E F hEs hFs hE hsec).1
-  have hI : E ∩ F = V ×ˢ L := by
-    ext p
-    rcases p with ⟨x,y⟩
-    simp only [E, F, mem_inter_iff, mem_prod, mem_union, mem_diff]
-    constructor
-    · rintro ⟨⟨hi, hl⟩, hv | hu⟩
-      · exact hv
-      · exfalso
-        have h1 : y < (1/2 : ℝ) := hl.2
-        have h2 : (1/2 : ℝ) ≤ y := hu.2.1
-        linarith
-    · intro h
-      exact ⟨⟨Vsub h.1, h.2⟩, Or.inl h⟩
+  have hI : E ∩ F = V ×ˢ L := by grind
   have hVL : @MeasurableSet _ n (V ×ˢ L) := hI ▸ hE.inter hF
   let T : ℚ → Set (ℝ × ℝ) := fun q => translate (q : ℝ) (V ×ˢ L)
   have hT (q : ℚ) : @MeasurableSet _ n (T q) ∧ ν (T q) = ν (V ×ˢ L) :=

@@ -20,16 +20,8 @@ lemma good_iff (L : List ℕ) : Good L ↔ L.IsChain R := by
   rw [List.isChain_iff_getElem]
   unfold Good R
   constructor
-  · intro h i hi he
-    have := h i hi
-    simp only [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi,
-      List.getElem?_eq_getElem (show i < L.length by omega), Option.getD_some] at this
-    exact this he
-  · intro h i hi he
-    have := h i hi
-    simp only [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi,
-      List.getElem?_eq_getElem (show i < L.length by omega), Option.getD_some] at he ⊢
-    exact this he
+  · grind
+  · grind
 
 /-- The `k`-th term (zero-based). -/
 noncomputable def t (k : ℕ) : ℕ := (terms k).headD 0
@@ -42,8 +34,7 @@ lemma mem_terms (k m : ℕ) : m ∈ terms k ↔ ∃ j, j ≤ k ∧ t j = m := by
     simp only [terms, List.mem_singleton]
     constructor
     · rintro rfl; exact ⟨0, le_rfl, rfl⟩
-    · rintro ⟨j, hj, rfl⟩; obtain rfl : j = 0 := by omega
-      rfl
+    · aesop
   | succ k ih =>
     show m ∈ next (terms k) :: terms k ↔ _
     rw [List.mem_cons, ih]

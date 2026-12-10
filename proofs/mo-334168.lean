@@ -32,16 +32,13 @@ instance : CharP kk.{u} 3 := by
   rw [← ZMod.natCast_eq_zero_iff]  
   constructor
   · intro h; have := congrArg ULift.down h; simpa using this
-  · intro h; apply ULift.down_injective; simpa using h
+  · aesop
 
 abbrev Γ := Lex (ℤ × ℤ)
 abbrev KK : Type u := HahnSeries Γ kk.{u}
 example : Finite kk.{u} := inferInstance
 instance : CharP KK.{u} 3 :=
   charP_of_injective_algebraMap (algebraMap kk.{u} KK.{u}).injective 3
-theorem three_eq : (3 : KK.{u}) = 0 := CharP.cast_eq_zero KK 3
-
-
 noncomputable def aa : KK.{u} := HahnSeries.single (toLex ((1:ℤ),(0:ℤ))) 1
 noncomputable def bb : KK.{u} := HahnSeries.single (toLex ((0:ℤ),(1:ℤ))) 1
 
@@ -89,10 +86,7 @@ noncomputable def dd (x : LL.{u}) : KK.{u} := aa * c1 x ^ 2 + bb * c2 x ^ 2 - aa
 
 noncomputable def pp (x : LL.{u}) : LL.{u} := mk (dd x * c1 x) (dd x * c2 x) (dd x * c3 x)
 
-theorem two_inv : (2 : kk.{u})⁻¹ = -1 := by
-  apply inv_eq_of_mul_eq_one_right
-  have h : (3 : kk.{u}) = 0 := CharP.cast_eq_zero kk 3
-  linear_combination -h
+theorem two_inv : (2 : kk.{u})⁻¹ = -1 := by grind
 
 noncomputable instance : RestrictedLieAlgebra kk.{u} 3 LL.{u} where
   pOp := pp
@@ -105,9 +99,9 @@ noncomputable instance : RestrictedLieAlgebra kk.{u} 3 LL.{u} where
     intro x y
     rw [jac3, two_inv]
     apply LL.ext <;> simp only [pp, dd, c1_lie, c2_lie, c3_lie, c1_add, c2_add, c3_add, c1_smul, c2_smul, c3_smul, c1_mk, c2_mk, c3_mk, c1_zero, c2_zero, c3_zero, map_pow, map_neg, map_one]
-    · linear_combination ((1)*(aa)*(c1 x)^2*(c1 y) + (1)*(aa)*(c1 x)*(c1 y)^2 + (1)*(bb)*(c1 x)*(c2 x)*(c2 y) + (1)*(bb)*(c2 x)*(c1 y)*(c2 y) + (-1)*(aa)*(bb)*(c1 x)*(c3 x)*(c3 y) + (-1)*(aa)*(bb)*(c3 x)*(c1 y)*(c3 y)) * three_eq
-    · linear_combination ((1)*(aa)*(c1 x)*(c2 x)*(c1 y) + (1)*(aa)*(c1 x)*(c1 y)*(c2 y) + (1)*(bb)*(c2 x)^2*(c2 y) + (1)*(bb)*(c2 x)*(c2 y)^2 + (-1)*(aa)*(bb)*(c2 x)*(c3 x)*(c3 y) + (-1)*(aa)*(bb)*(c3 x)*(c2 y)*(c3 y)) * three_eq
-    · linear_combination ((1)*(aa)*(c1 x)*(c3 x)*(c1 y) + (1)*(aa)*(c1 x)*(c1 y)*(c3 y) + (1)*(bb)*(c2 x)*(c3 x)*(c2 y) + (1)*(bb)*(c2 x)*(c2 y)*(c3 y) + (-1)*(aa)*(bb)*(c3 x)^2*(c3 y) + (-1)*(aa)*(bb)*(c3 x)*(c3 y)^2) * three_eq
+    · grind
+    · grind
+    · grind
 
 theorem aa_ne : aa.{u} ≠ 0 := HahnSeries.single_ne_zero one_ne_zero
 theorem bb_ne : bb.{u} ≠ 0 := HahnSeries.single_ne_zero one_ne_zero
@@ -134,7 +128,7 @@ theorem top_of_e1 (I : LieIdeal kk.{u} LL.{u}) (h : ∀ t : KK.{u}, mk t 0 0 ∈
   rw [eq_top_iff]
   intro z _
   rw [mk_decomp z]
-  exact add_mem (add_mem (h _) (h2 _)) (h3 _)
+  aesop
 
 theorem simple_ideal (I : LieIdeal kk.{u} LL.{u}) (x : LL.{u}) (hx : x ∈ I) (hx0 : x ≠ 0) :
     I = ⊤ := by
@@ -162,15 +156,12 @@ theorem rsimple : IsRestrictedSimple kk.{u} 3 LL.{u} := by
   by_cases h : ∃ x ∈ I, x ≠ 0
   · obtain ⟨x, hx, hx0⟩ := h
     exact Or.inr (simple_ideal I x hx hx0)
-  · push_neg at h
-    exact Or.inl ((LieSubmodule.eq_bot_iff I).2 h)
+  · aesop
 
 def par (g : Γ) : ZMod 2 × ZMod 2 := (((ofLex g).1 : ℤ), ((ofLex g).2 : ℤ))
 
 theorem par_add (g h : Γ) : par (g + h) = par g + par h := by
   simp [par, ofLex_add]
-
-theorem par_zero : par 0 = 0 := by simp [par]
 
 def PP (A : Set (ZMod 2 × ZMod 2)) (o : WithTop Γ) : Prop := ∃ g : Γ, o = ↑g ∧ par g ∈ A
 
@@ -194,7 +185,7 @@ theorem comb {x y : KK.{u}} {A B : Set (ZMod 2 × ZMod 2)} (hAB : Disjoint A B)
         rw [hgx, hgy]; intro e
         have : gx = gy := WithTop.coe_injective e
         subst this
-        exact Set.disjoint_left.1 hAB hpx hpy
+        grind
       rcases orderTop_add_ne hne with e | e
       · exact ⟨gx, e.trans hgx, Or.inl hpx⟩
       · exact ⟨gy, e.trans hgy, Or.inr hpy⟩
@@ -232,8 +223,8 @@ theorem dd_eq (y : LL.{u}) : dd y =
 theorem T_zero {s : Γ} {u : KK.{u}} (h : HahnSeries.single s (1 : kk.{u}) * u ^ 2 = 0) :
     u = 0 := by
   rcases mul_eq_zero.1 h with h | h
-  · exact absurd h (HahnSeries.single_ne_zero one_ne_zero)
-  · exact (pow_eq_zero_iff two_ne_zero).1 h
+  · simp_all
+  · grind
 
 theorem key (y : LL.{u}) (hy : y ≠ 0) : ∃ g : Γ, (dd y).orderTop = ↑g ∧ g ≠ 0 := by
   have h12 := comb (A := {par (toLex ((1:ℤ),(0:ℤ)))}) (B := {par (toLex ((0:ℤ),(1:ℤ)))})
@@ -256,9 +247,8 @@ theorem key (y : LL.{u}) (hy : y ≠ 0) : ∃ g : Γ, (dd y).orderTop = ↑g ∧
       apply LL.ext
       · simpa using T_zero a
       · simpa using T_zero b
-      · simpa using T_zero (neg_eq_zero.1 h3)
-    · rw [h0, HahnSeries.orderTop_zero] at hg
-      exact WithTop.top_ne_coe hg
+      · simp_all
+    · simp_all
   · refine ⟨g, hg, ?_⟩
     rintro rfl
     revert hpg; simp [par]

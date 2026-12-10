@@ -42,9 +42,7 @@ private theorem steps_bound (n : ℕ) : 2^steps n ≤ max 1 n := by
     by_cases small : n≤1
     · simp [small]
     by_cases even : n%2=0
-    · simp only [if_neg small,if_pos even]
-      have hh := ih (n/2) (by omega)
-      omega
+    · grind
     · simp only [if_neg small,if_neg even]
       have lehalf : (n-n/n.minFac)/2 ≤ n/2 := Nat.div_le_div_right (Nat.sub_le n _)
       have hh := ih ((n-n/n.minFac)/2) (lt_of_le_of_lt lehalf (Nat.div_lt_self (by omega) (by decide)))
@@ -101,7 +99,7 @@ private theorem s_even (s k : ℕ) : squarefree s (2*k)=squarefree (s+1) k := by
   by_cases z : k=0
   · subst k; simp [s_zero]
   rw [squarefree]
-  simp [z,show (2*k)%2=0 by omega,show (2*k)/2=k by omega]
+  simp_all
 
 private theorem s_odd (s k : ℕ) : squarefree s (2*k+1)=primeAt s*squarefree (s+1) k := by
   rw [squarefree]
@@ -126,10 +124,7 @@ private theorem increment (k s : ℕ) : squarefree s (k+1) ≤ primeAt s*squaref
       have ho := s_odd s (k/2)
       rw [← odd] at ho
       rw [he,ho]
-      calc
-        squarefree (s+1) (k/2+1) ≤ primeAt (s+1)*squarefree (s+1) (k/2) := hstep
-        _ ≤ (primeAt s*primeAt s)*squarefree (s+1) (k/2) := Nat.mul_le_mul_right _ hpp
-        _ = primeAt s*(primeAt s*squarefree (s+1) (k/2)) := by ring
+      nlinarith
 
 
 private theorem increase_by (s k m : ℕ) : squarefree s (k+m) ≤ (primeAt s)^m*squarefree s k := by
@@ -153,8 +148,7 @@ private theorem always_minimal (es : List ℕ) (s : ℕ) : (squarefree s (value 
       (squarefree s (value (e::es)))^2 = (squarefree s (2*value es+digitCost 0 e))^2 := by
         rw [value,Nat.add_comm (digitCost 0 e)]
       _ ≤ ((primeAt s)^(digitCost 0 e)*squarefree (s+1) (value es))^2 := Nat.pow_le_pow_left hz 2
-      _ = (primeAt s)^(2*digitCost 0 e)*(squarefree (s+1) (value es))^2 := by
-        rw [mul_pow,← pow_mul,Nat.mul_comm (digitCost 0 e) 2]
+      _ = (primeAt s)^(2*digitCost 0 e)*(squarefree (s+1) (value es))^2 := by ring
       _ ≤ index s (e::es) := Nat.mul_le_mul hp (ih (s+1))
 
 private theorem cost0 (j : ℕ) : digitCost j 0 = 0 := by rw [digitCost] <;> simp

@@ -43,16 +43,12 @@ lemma subst (n : ℕ) : ∫ t in (0:ℝ)..1, Real.sqrt ((1 - t) / t) * (1 - 8 * 
     rw [Set.uIoc_of_le pi_pos.le] at hu
     have hk := key_pt u hu
     simp only [Function.comp_apply]
-    have e2 : (1 - (1 - cos u) / 2) / ((1 - cos u) / 2) = (1 + cos u) / (1 - cos u) := by
-      have : (1 - (1 - cos u) / 2) = (1 + cos u) / 2 := by ring
-      rw [this, div_div_div_cancel_right₀ (by norm_num : (2:ℝ) ≠ 0)]
+    have e2 : (1 - (1 - cos u) / 2) / ((1 - cos u) / 2) = (1 + cos u) / (1 - cos u) := by grind
     have e3 : (1 - 8 * ((1 - cos u) / 2) + 16 * ((1 - cos u) / 2) ^ 2) = (2 * cos u - 1) ^ 2 := by
       ring
     rw [e2, e3, pow_mul]
-    calc Real.sqrt ((1 + cos u) / (1 - cos u)) * ((2 * cos u - 1) ^ 2) ^ n * (sin u / 2)
-        = (Real.sqrt ((1 + cos u) / (1 - cos u)) * sin u) * ((2 * cos u - 1) ^ 2) ^ n / 2 := by ring
-      _ = _ := by rw [hk]; ring
-  · exact (continuous_const.sub continuous_cos).div_const 2 |>.continuousOn
+    grind
+  · fun_prop
   · intro x _
     have := ((hasDerivAt_cos x).const_sub 1).div_const 2
     simpa using this
@@ -60,8 +56,6 @@ lemma subst (n : ℕ) : ∫ t in (0:ℝ)..1, Real.sqrt ((1 - t) / t) * (1 - 8 * 
     simp only [min_eq_left pi_pos.le, max_eq_right pi_pos.le] at hx
     have := sin_nonneg_of_nonneg_of_le_pi hx.1.le hx.2.le
     positivity
-
-lemma cont_term (j : ℕ) : Continuous fun u : ℝ => (1 + cos u) * (2 * cos u - 1) ^ j := by fun_prop
 
 lemma Krec (m : ℕ) :
     ((m:ℝ) + 3) * KK (m + 2) = 3 * ((m:ℝ) + 1) * KK m - 2 * ((m:ℝ) + 1) * KK (m + 1) := by
@@ -79,7 +73,7 @@ lemma Krec (m : ℕ) :
     have h2 : HasDerivAt (fun x => 1 + cos x) (-sin u) u := (hasDerivAt_cos u).const_add 1
     have h3 := hasDerivAt_sin u
     have := (h1.fun_mul h2).fun_mul h3
-    exact this.congr_deriv (by simp only [G']; ring)
+    grind
   have hint : IntervalIntegrable G' MeasureTheory.volume 0 π := by
     apply Continuous.intervalIntegrable
     simp only [G']; fun_prop
@@ -181,7 +175,7 @@ lemma KK_int (m : ℕ) : ∃ z : ℤ, KK m = π * z := by
   refine Finset.sum_congr rfl (fun k _ => ?_)
   have h0 := (A0 k).choose_spec
   have h1 := (A1 k).choose_spec
-  linear_combination ((-1:ℝ) ^ (m - k) * (m.choose k : ℝ)) * (h0 + h1)
+  grind
 
 lemma KK0 : KK 0 = π := by
   simp only [KK, pow_zero, mul_one]
@@ -219,27 +213,16 @@ lemma main_aux (m : ℕ) : ((riordan m : ℝ) * π = (-1) ^ m * KK m) ∧
       have P1' : (riordan (m + 1) : ℝ) * π = -s * KK (m + 1) := by rw [P1, pow_succ]; ring
       linear_combination (-((m:ℝ) + 3) * s) * hz + s * hrec - (3 * ((m:ℝ) + 1)) * P0
         - (2 * ((m:ℝ) + 1)) * P1'
-    have E' : ((m:ℝ) + 3) * (y : ℝ) = ((m:ℝ) + 1) * (2 * (riordan (m + 1) : ℝ) + 3 * (riordan m : ℝ)) := by
-      have hπ : π ≠ 0 := pi_ne_zero
-      exact mul_right_cancel₀ hπ E
+    have E' : ((m:ℝ) + 3) * (y : ℝ) = ((m:ℝ) + 1) * (2 * (riordan (m + 1) : ℝ) + 3 * (riordan m : ℝ)) := by simp_all
     have EZ : ((m:ℤ) + 3) * y = (((m + 1) * (2 * riordan (m + 1) + 3 * riordan m) : ℕ) : ℤ) := by
       have : (((m:ℤ) + 3) * y : ℤ) = ((((m + 1) * (2 * riordan (m + 1) + 3 * riordan m) : ℕ) : ℤ) : ℝ) := by
         push_cast; exact E'
       exact_mod_cast this
-    have hy0 : 0 ≤ y := by
-      by_contra h
-      have h' : y < 0 := not_le.mp h
-      have : ((m:ℤ) + 3) * y < 0 := mul_neg_of_pos_of_neg (by positivity) h'
-      rw [EZ] at this
-      exact absurd this (not_lt.mpr (Int.natCast_nonneg _))
-    have hN : (m + 1) * (2 * riordan (m + 1) + 3 * riordan m) = y.toNat * (m + 3) := by
-      have h1 : ((y.toNat : ℕ) : ℤ) = y := Int.toNat_of_nonneg hy0
-      have : (((m + 1) * (2 * riordan (m + 1) + 3 * riordan m) : ℕ) : ℤ) = ((y.toNat * (m + 3) : ℕ) : ℤ) := by
-        rw [← EZ]; push_cast; rw [h1]; ring
-      exact_mod_cast this
+    have hy0 : 0 ≤ y := by nlinarith
+    have hN : (m + 1) * (2 * riordan (m + 1) + 3 * riordan m) = y.toNat * (m + 3) := by grind
     have hR : riordan (m + 2) = y.toNat := by
       show (m + 1) * (2 * riordan (m + 1) + 3 * riordan m) / (m + 3) = y.toNat
-      exact Nat.div_eq_of_eq_mul_left (by omega) hN
+      simp_all
     have hyN : ((y.toNat : ℕ) : ℝ) = (y : ℝ) := by
       have h1 : ((y.toNat : ℕ) : ℤ) = y := Int.toNat_of_nonneg hy0
       exact_mod_cast h1

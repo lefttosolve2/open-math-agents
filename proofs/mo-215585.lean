@@ -22,15 +22,15 @@ theorem OMA.solution : type_of% @OMA.S_mo_215585.main := by
   let E := fun x y => U x * V y - V x * U y
   refine ⟨E, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · dsimp only [E]; fun_prop
-  · intro x y z; simp only [E, mU, mV]; ring
-  · intro x y z; simp only [E, mU, mV]; ring
+  · grind
+  · grind
   · intro x; dsimp only [E]; ring
   · simp [E, ua, ub, va, vb]
   · have expand (f : P → F) (hc : Continuous f) (hm : ∀ x y, f (x*y) = f x + f y) (x : P) :
         f x = f a * U x + f b * V x := by
       let g := fun y => f a * U y + f b * V y
       have cg : Continuous g := by dsimp [g]; fun_prop
-      have mg : ∀ x y, g (x*y) = g x + g y := by intro x y; simp only [g,mU,mV]; ring
+      have mg : ∀ x y, g (x*y) = g x + g y := by grind
       have eq := (h C (Multiplicative.ofAdd (f a)) (Multiplicative.ofAdd (f b))).unique
         (y₁ := charOf f hc hm) (y₂ := charOf g cg mg) ⟨rfl,rfl⟩ (by
           change g a = f a ∧ g b = f b
@@ -47,6 +47,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_215585.main := by
     simp only [ContinuousMulEquiv.symm_apply_apply] at inv
     have eab : E a b = 1 := by simp [E,ua,ub,va,vb]
     rw [eab] at inv
-    have nz : E (s a) (s b) ≠ 0 := by intro hz; rw [hz,mul_zero] at inv; exact one_ne_zero inv
+    have nz : E (s a) (s b) ≠ 0 := by grind
     have dich : ∀ i : F, i = 0 ∨ i = 1 := by decide
     rw [tr, (dich _).resolve_left nz, one_mul]

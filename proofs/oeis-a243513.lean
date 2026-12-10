@@ -87,16 +87,8 @@ theorem rg_iff {ι : Type} (g : ι → ℕ) (m : ℕ) (hm : m < 5) :
     (0 < m → (m = 1 ∧ ∃ j, g j = 0) ∨ (m = 2 ∧ ∃ j, g j = 1) ∨ (m = 3 ∧ ∃ j, g j = 2) ∨
       (m = 4 ∧ ∃ j, g j = 3)) ↔ (0 < m → ∃ j, g j + 1 = m) := by
   constructor
-  · intro h hm0
-    rcases h hm0 with ⟨h1, j, hj⟩ | ⟨h1, j, hj⟩ | ⟨h1, j, hj⟩ | ⟨h1, j, hj⟩ <;> exact ⟨j, by omega⟩
-  · intro h hm0
-    obtain ⟨j, hj⟩ := h hm0
-    have : m = 1 ∨ m = 2 ∨ m = 3 ∨ m = 4 := by omega
-    rcases this with h1 | h1 | h1 | h1
-    · exact Or.inl ⟨h1, j, by omega⟩
-    · exact Or.inr (Or.inl ⟨h1, j, by omega⟩)
-    · exact Or.inr (Or.inr (Or.inl ⟨h1, j, by omega⟩))
-    · exact Or.inr (Or.inr (Or.inr ⟨h1, j, by omega⟩))
+  · grind
+  · grind
 
 theorem valid_snoc {L : ℕ} (w : Fin (L + 1) → Fin 5) (x : Fin 5) :
     validWord (Fin.snoc w x : Fin (L + 2) → Fin 5) ↔ validWord w ∧ ok (info w) x = true := by
@@ -112,16 +104,14 @@ theorem valid_snoc {L : ℕ} (w : Fin (L + 1) → Fin 5) (x : Fin 5) :
           rwa [Fin.snoc_castSucc]
         obtain ⟨j, hj1, hj2⟩ := h _ hi'
         have hj3 := Fin.lt_def.mp hj1
-        have hj : j.val < L + 1 := by
-          have := i.isLt; simp only [Fin.val_castSucc] at hj3; omega
+        have hj : j.val < L + 1 := by omega
         refine ⟨⟨j.val, hj⟩, Fin.lt_def.mpr ?_, ?_⟩
         · simpa using hj3
         · rwa [snoc_val w x j ⟨j.val, hj⟩ rfl, Fin.snoc_castSucc] at hj2
       · have hx' : 0 < ((Fin.snoc w x : Fin (L + 2) → Fin 5) (Fin.last _)).val := by
           rwa [Fin.snoc_last]
         obtain ⟨j, hj1, hj2⟩ := h _ hx'
-        have hj : j.val < L + 1 := by
-          have := Fin.lt_def.mp hj1; simpa using this
+        have hj : j.val < L + 1 := by omega
         refine ⟨⟨j.val, hj⟩, ?_⟩
         rwa [snoc_val w x j ⟨j.val, hj⟩ rfl, Fin.snoc_last] at hj2
     · rintro ⟨h1, h2⟩ i hi
@@ -129,13 +119,13 @@ theorem valid_snoc {L : ℕ} (w : Fin (L + 1) → Fin 5) (x : Fin 5) :
       · rw [snoc_val' w x i hiL] at hi ⊢
         obtain ⟨j, hj⟩ := h2 hi
         refine ⟨Fin.castSucc j, Fin.lt_def.mpr ?_, ?_⟩
-        · have := j.isLt; simp only [Fin.val_castSucc]; omega
+        · grind
         · rwa [Fin.snoc_castSucc]
       · have hi' : i.val < L + 1 := by have := i.isLt; omega
         rw [snoc_val w x i ⟨i.val, hi'⟩ rfl] at hi ⊢
         obtain ⟨j, hj1, hj2⟩ := h1 _ hi
         refine ⟨Fin.castSucc j, Fin.lt_def.mpr ?_, ?_⟩
-        · have := Fin.lt_def.mp hj1; simpa using this
+        · grind
         · rwa [Fin.snoc_castSucc]
   have key2 : (∀ i j k : Fin (L + 2), j.val = i.val + 1 → k.val = j.val + 1 →
       (Fin.snoc w x : Fin (L + 2) → Fin 5) i ≠ (Fin.snoc w x : Fin (L + 2) → Fin 5) j →
@@ -194,8 +184,7 @@ theorem valid0 (w : Fin 1 → Fin 5) : validWord w ↔ w = fun _ => 0 := by
       exact Fin.not_lt_zero j hj
     exact Fin.ext this
   · rintro rfl
-    exact ⟨fun i hi => absurd hi (lt_irrefl 0), fun i j k hij _ => absurd hij (by
-      have := j.isLt; omega)⟩
+    decide
 
 theorem good_info : ∀ {L : ℕ} {w : Fin (L + 1) → Fin 5}, validWord w → good (info w) = true
   | 0, w, hw => by
@@ -235,7 +224,7 @@ theorem N_succ (L k' : ℕ) (hk : k' < 4) : N (L + 1) k' = ∑ k ∈ Finset.rang
   by_cases hw : validWord w
   · simp only [hw, true_and, ↓reduceIte]
     exact trans_count (info w) (good_info hw) k' hk
-  · simp only [hw, false_and, ↓reduceIte, Finset.sum_const_zero]
+  · simp_all
 
 theorem N_zero (k : ℕ) : N 0 k = if k = 0 then 1 else 0 := by
   have hc : cls (info (fun _ => 0 : Fin 1 → Fin 5)) = 0 := by decide

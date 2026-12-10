@@ -12,11 +12,7 @@ def edgeList : List (ℕ × ℕ) :=
 def adjB (a b : Fin 16) : Bool :=
   edgeList.contains (a.val, b.val) || edgeList.contains (b.val, a.val)
 
-lemma adjB_symm : ∀ a b : Fin 16, adjB a b = true → adjB b a = true := by
-  intro a b h
-  unfold adjB at h ⊢
-  rw [Bool.or_comm]
-  exact h
+lemma adjB_symm : ∀ a b : Fin 16, adjB a b = true → adjB b a = true := by decide
 
 set_option maxRecDepth 100000 in
 lemma adjB_irrefl : ∀ a : Fin 16, ¬ (adjB a a = true) := by decide
@@ -36,10 +32,7 @@ lemma cubicB : ∀ v : Fin 16, (Finset.univ.filter (fun w => adjB v w = true)).c
   decide
 
 lemma cubic (v : Fin 16) : (G.neighborSet v).ncard = 3 := by
-  have h : G.neighborSet v = ↑(Finset.univ.filter (fun w => adjB v w = true)) := by
-    ext w
-    simp only [SimpleGraph.mem_neighborSet, Finset.coe_filter, Finset.mem_univ, true_and]
-    exact Iff.rfl
+  have h : G.neighborSet v = ↑(Finset.univ.filter (fun w => adjB v w = true)) := by aesop
   rw [h, Set.ncard_coe_finset]
   exact cubicB v
 
@@ -70,7 +63,7 @@ lemma ham : G.IsHamiltonian := by
   · unfold hamWalk
     rw [SimpleGraph.Walk.cons_isCycle_iff]
     constructor
-    · simp [SimpleGraph.Walk.cons_isPath_iff]
+    · simp
     · simp
   · simp [hamWalk]
 
@@ -105,9 +98,7 @@ lemma deg3 (x : Fin 16 → Fin 16 → ℕ) (hx0 : ∀ v w, adjB v w = false → 
       ∀ w : Fin 16, w ≠ a → w ≠ b → w ≠ c → adjB v w = false) :
     ∑ w, x v w = x v a + x v b + x v c := by
   obtain ⟨⟨hab, hac, hbc⟩, hrest⟩ := h
-  have h3 : ∑ w ∈ ({a, b, c} : Finset (Fin 16)), x v w = x v a + x v b + x v c := by
-    rw [Finset.sum_insert (by simp [hab, hac]), Finset.sum_insert (by simp [hbc]),
-      Finset.sum_singleton, add_assoc]
+  have h3 : ∑ w ∈ ({a, b, c} : Finset (Fin 16)), x v w = x v a + x v b + x v c := by grind
   rw [← h3]
   symm
   apply Finset.sum_subset (Finset.subset_univ _)
@@ -142,30 +133,8 @@ lemma core (x : Fin 16 → Fin 16 → ℕ) (s : Fin 16 → ℕ)
   have d13 := (deg3 x hx0 13 10 12 14 (by decide)).symm.trans (hdeg 13)
   have d14 := (deg3 x hx0 14 6 13 15 (by decide)).symm.trans (hdeg 14)
   have d15 := (deg3 x hx0 15 0 7 14 (by decide)).symm.trans (hdeg 15)
-  have pA : s 0 + s 2 + s 4 = s 1 + s 3 + s 5 ∧ x 0 15 = x 5 6 := by
-    have e1 := hsym 1 0
-    have e2 := hsym 3 0
-    have e3 := hsym 1 2
-    have e4 := hsym 3 2
-    have e5 := hsym 5 2
-    have e6 := hsym 3 4
-    have e7 := hsym 5 4
-    have e8 := hsym 1 4
-    have b1 := hx1 0 15
-    have b2 := hx1 5 6
-    omega
-  have pB : s 8 + s 10 + s 12 = s 9 + s 11 + s 13 ∧ x 8 7 = x 13 14 := by
-    have e1 := hsym 9 8
-    have e2 := hsym 11 8
-    have e3 := hsym 9 10
-    have e4 := hsym 11 10
-    have e5 := hsym 13 10
-    have e6 := hsym 9 12
-    have e7 := hsym 11 12
-    have e8 := hsym 13 12
-    have b1 := hx1 8 7
-    have b2 := hx1 13 14
-    omega
+  have pA : s 0 + s 2 + s 4 = s 1 + s 3 + s 5 ∧ x 0 15 = x 5 6 := by grind
+  have pB : s 8 + s 10 + s 12 = s 9 + s 11 + s 13 ∧ x 8 7 = x 13 14 := by grind
   simp [Fin.sum_univ_succ] at htot
   have t0 := hs1 0
   have t1 := hs1 1
@@ -242,15 +211,12 @@ lemma no15 (v : Fin 16) (p : G.Walk v v) (hc : p.IsCycle) (hlen : p.length = 15)
     intro h
     have h' := adjB_of h.adj_sub
     rw [hab] at h'
-    exact Bool.false_ne_true h'
+    grind
   have hsym : ∀ a b, x a b = x b a := by
     intro a b
     rw [hx a b, hx b a]
     simp only [p.toSubgraph.adj_comm a b]
-  have hx1 : ∀ a b, x a b ≤ 1 := by
-    intro a b
-    rw [hx]
-    split_ifs <;> omega
+  have hx1 : ∀ a b, x a b ≤ 1 := by grind
   have hs1 : ∀ a, s a ≤ 1 := by
     intro a
     rw [hs]
