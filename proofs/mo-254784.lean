@@ -9,5 +9,5 @@ theorem OMA.solution : type_of% @OMA.S_mo_254784.main :=
      intro n
      have := h n
      simp [roll] at this
-     have : (1 - freq n) * (1 - 2 * freq n) * g n = 0 := by linear_combination 2 * this.1 - 2 * freq n * this.2
+     have : (1 - freq n) * (1 - 2 * freq n) * g n = 0 := by grind
      simp_all [freq, Complex.ext_iff]⟩

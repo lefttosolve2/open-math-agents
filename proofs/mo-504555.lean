@@ -101,7 +101,7 @@ lemma form_nonconstant {d : ℕ} (a : Fin (d+1) → ℝ) (ha : a ≠ 0) (m : ℝ
   have hz(t : ℝ) : (∑ i, a i*t^i.val)=0 := by
     have h := form_step a t
     rw [he,eval_C,eval_C,sub_self] at h
-    exact sq_eq_zero_iff.1 h.symm
+    grind
   have A : ofFn (d+1) a=0 := by
     apply Polynomial.funext
     intro t
@@ -134,14 +134,7 @@ lemma n (P : ℝ[X]) (m : ℕ) (t : ℝ) (ht : t∈Set.Icc (0:ℝ) 1)
   classical
   let Z : Fin m ⊕ Fin m → ℝ := Sum.elim L R
   let I : Fin m ⊕ Fin m → Fin m := Sum.elim id id
-  have hi (a) : ((I a).val:ℝ) < Z a ∧ Z a < (I a).val+1 := by
-    cases a with
-    | inl i =>
-      change (i.val:ℝ) < L i ∧ L i < i.val+1
-      exact ⟨(hl i).1,by linarith [(hl i).2.1,ht.2]⟩
-    | inr i =>
-      change (i.val:ℝ) < R i ∧ R i < i.val+1
-      exact ⟨by linarith [(hr i).1,ht.1],(hr i).2.1⟩
+  have hi (a) : ((I a).val:ℝ) < Z a ∧ Z a < (I a).val+1 := by grind
   have E : Function.Injective Z := by
     intro a b he
     have hh := p (I a) (I b) (Z b) (he ▸ hi a) (hi b)
@@ -162,11 +155,7 @@ lemma n (P : ℝ[X]) (m : ℕ) (t : ℝ) (ht : t∈Set.Icc (0:ℝ) 1)
         change R i=L i at he
         linarith [(hl i).2.1,(hr i).1]
       | inr j => exact congrArg Sum.inr hh
-  have hv (a) : Z a ∈ P.roots.toFinset := by
-    rw [Multiset.mem_toFinset,mem_roots hP]
-    cases a with
-    | inl i => exact (hl i).2.2
-    | inr i => exact (hr i).2.2
+  have hv (a) : Z a ∈ P.roots.toFinset := by aesop
   let F (a : Fin m ⊕ Fin m) : ↥P.roots.toFinset := ⟨Z a,hv a⟩
   have hc := Fintype.card_le_of_injective F (fun _ _ he => E (congrArg Subtype.val he))
   have hc' : 2*m ≤ P.roots.toFinset.card := by simpa [two_mul] using hc
@@ -178,11 +167,11 @@ lemma crossing_max (Q : ℝ[X]) (m : ℕ) (hdeg : Q.natDegree < 2*m)
   have s (x : ℝ) : Monotone (fun i : ℕ => Q.eval (x+i)) := by
     apply monotone_nat_of_le_succ
     intro i
-    simpa [Nat.cast_succ,add_assoc] using B (x+i)
+    grind
   intro t ht
   by_contra! h
   let y := (Q.eval (m:ℝ)+Q.eval t)/2
-  have hy : Q.eval (m:ℝ) < y ∧ y < Q.eval t := by dsimp [y]; constructor <;> linarith
+  have hy : Q.eval (m:ℝ) < y ∧ y < Q.eval t := by grind
   let P := Q-C y
   have hP : P ≠ 0 := by
     intro he
@@ -199,12 +188,12 @@ lemma crossing_max (Q : ℝ[X]) (m : ℕ) (hdeg : Q.natDegree < 2*m)
   have hL (i : Fin m) : ∃ z : ℝ, (i.val:ℝ) < z ∧ z < i.val+t ∧ P.IsRoot z := by
     obtain ⟨z,hz,he⟩ := intermediate_value_Ioo (show (i.val:ℝ) ≤ i.val+t by linarith [ht.1])
       Q.continuous.continuousOn ⟨low i i.isLt.le, u i⟩
-    exact ⟨z,hz.1,hz.2,by simpa [P,IsRoot,sub_eq_zero] using he⟩
+    aesop
   have hR (i : Fin m) : ∃ z : ℝ, (i.val:ℝ)+t < z ∧ z < i.val+1 ∧ P.IsRoot z := by
-    have hl : Q.eval ((i.val:ℝ)+1) < y := by exact_mod_cast low (i.val+1) i.isLt
+    have hl : Q.eval ((i.val:ℝ)+1) < y := by grind
     obtain ⟨z,hz,he⟩ := intermediate_value_Ioo' (show (i.val:ℝ)+t ≤ i.val+1 by linarith [ht.2])
       Q.continuous.continuousOn ⟨hl,u i⟩
-    exact ⟨z,hz.1,hz.2,by simpa [P,IsRoot,sub_eq_zero] using he⟩
+    aesop
   choose L hL using hL
   choose R hR using hR
   have hc := n P m t ht hP L R hL hR
@@ -249,6 +238,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_504555.main := by
       omega
     · intro t
       have h := form_step a t
-      linarith [sq_nonneg (∑ i, a i*t^i.val)]
+      nlinarith
   · exact form_nonconstant a ha _
   · exact form_mean a

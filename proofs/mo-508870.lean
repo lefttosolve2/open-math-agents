@@ -28,7 +28,7 @@ private theorem auxiliary {F P : Type} [Field F] (v : Principal F P) (D : P → 
     · subst p
       simp [ha] at hp ⊢
       linarith
-    · by_cases hm : p ∈ A <;> simp [he, hm] at hp ⊢ <;> linarith
+    · grind
 
 theorem OMA.solution : type_of% @OMA.S_mo_508870.main := by
   classical
@@ -47,7 +47,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_508870.main := by
     have ho : (v (f ^ m)).toAdd p = (m : ℤ) * (v f).toAdd p := by
       rw [map_pow]
       change (m • (v f).toAdd) p = _
-      rw [Finsupp.smul_apply, nsmul_eq_mul]
+      rfl
     have hg' := hg p
     have hf' := hf p
     rw [order_mul, ho, Int.cast_add, Int.cast_mul, Int.cast_natCast, Nat.cast_add, Nat.cast_mul]
@@ -62,7 +62,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_508870.main := by
     have hh := hg p
     dsimp [E] at hh
     by_cases hp : p ∈ A <;> simp [hp] at hh
-    · nlinarith [mul_nonneg (Nat.cast_nonneg (α := ℝ) m) hε]
+    · nlinarith
     · exact hh
   obtain ⟨b, hb⟩ := hbase
   refine ⟨⟨r+r*n, by omega, b*f^r, liftSection r b hb⟩, ?_⟩
@@ -70,7 +70,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_508870.main := by
   apply le_antisymm <;> apply Subfield.closure_mono
   · rintro x (hx | ⟨m, hm, g, j, hg, hj, rfl⟩)
     · exact Or.inl hx
-    · exact Or.inr ⟨m, hm, g, j, down m g hg, down m j hj, rfl⟩
+    · grind
   · rintro x (hx | ⟨m, hm, g, j, hg, hj, rfl⟩)
     · exact Or.inl hx
     · exact Or.inr ⟨m+m*n, by omega, g*f^m, j*f^m,

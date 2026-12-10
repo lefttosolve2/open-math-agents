@@ -31,9 +31,7 @@ lemma exists_family (σ : List (Set X) → Set X) (hS : IsStrategy σ) (p : List
   have hchain : ∀ c ⊆ Fam, IsChain (· ⊆ ·) c → c.Nonempty → ∃ ub ∈ Fam, ∀ s ∈ c, s ⊆ ub := by
     intro c hcF hc _
     refine ⟨⋃₀ c, ⟨?_, ?_⟩, fun s hs => Set.subset_sUnion_of_mem hs⟩
-    · intro V hV
-      obtain ⟨s, hs, hVs⟩ := Set.mem_sUnion.mp hV
-      exact (hcF hs).1 V hVs
+    · grind
     · intro V hV W hW hne
       obtain ⟨s, hs, hVs⟩ := Set.mem_sUnion.mp hV
       obtain ⟨t, ht, hWt⟩ := Set.mem_sUnion.mp hW
@@ -84,17 +82,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_498868.main := by
   have hfam := fun p (hp : Legal σ p) => exists_family σ hS p hp
   let F : List (Set X) → Set (Set X) := fun p =>
     if hp : Legal σ p then Classical.choose (hfam p hp) else ∅
-  have hF1 : ∀ p, ∀ V ∈ F p, Legal σ p ∧ IsOpen V ∧ V.Nonempty ∧ V ⊆ σ p := by
-    intro p V hV
-    by_cases hp : Legal σ p
-    · simp only [F, dif_pos hp] at hV
-      exact ⟨hp, (Classical.choose_spec (hfam p hp)).1 V hV⟩
-    · simp only [F, dif_neg hp] at hV
-      exact absurd hV (Set.notMem_empty V)
-  have hF2 : ∀ p, Legal σ p → (F p).PairwiseDisjoint fun V => σ (V :: p) := by
-    intro p hp
-    simp only [F, dif_pos hp]
-    exact (Classical.choose_spec (hfam p hp)).2.1
+  have hF1 : ∀ p, ∀ V ∈ F p, Legal σ p ∧ IsOpen V ∧ V.Nonempty ∧ V ⊆ σ p := by grind
+  have hF2 : ∀ p, Legal σ p → (F p).PairwiseDisjoint fun V => σ (V :: p) := by grind
   have hF3 : ∀ p, Legal σ p → ∀ W : Set X, IsOpen W → W.Nonempty → W ⊆ σ p →
       ∃ V ∈ F p, (σ (V :: p) ∩ W).Nonempty := by
     intro p hp

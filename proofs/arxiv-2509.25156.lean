@@ -10,9 +10,7 @@ namespace OMA.Proof_arxiv_2509_25156
 
 open Equiv OMA.S_arxiv_2509_25156
 
-lemma val_ofNat_of_le {n a : ℕ} (h : a ≤ n) : (Fin.ofNat (n + 1) a : ℕ) = a := by
-  rw [Fin.val_ofNat]
-  exact Nat.mod_eq_of_lt (by omega)
+lemma val_ofNat_of_le {n a : ℕ} (h : a ≤ n) : (Fin.ofNat (n + 1) a : ℕ) = a := by simp_all
 
 lemma w0P_val (n : ℕ) (i : Fin (n + 1)) :
     ((w0P n i : Fin (n + 1)) : ℕ) = if (i : ℕ) = 0 then 0 else n + 1 - i := by
@@ -22,9 +20,7 @@ lemma w0P_val (n : ℕ) (i : Fin (n + 1)) :
   by_cases h : (i : ℕ) = 0
   · have h0 : i = 0 := Fin.ext h
     simp [h0]
-  · have h0 : i ≠ 0 := fun e => h (by simp [e])
-    simp only [h0, if_false, h]
-    omega
+  · grind
 
 lemma P_val (n m : ℕ) (hm : m ≤ n) (i : Fin (n + 1)) :
     ((w0P n * ((List.range m).map (fun i => s n (i + 1))).prod) i : ℕ) =
@@ -45,18 +41,8 @@ lemma P_val (n m : ℕ) (hm : m ≤ n) (i : Fin (n + 1)) :
     rw [hs, swap_apply_def]
     have hi := i.isLt
     by_cases ha : (i : ℕ) = m
-    · have ha' : i = Fin.ofNat (n + 1) m := Fin.ext (by rw [h1, ha])
-      rw [if_pos ha', h2]
-      split_ifs <;> omega
-    · have ha' : i ≠ Fin.ofNat (n + 1) m := fun e => ha (by rw [e, h1])
-      rw [if_neg ha']
-      by_cases hb : (i : ℕ) = m + 1
-      · have hb' : i = Fin.ofNat (n + 1) (m + 1) := Fin.ext (by rw [h2, hb])
-        rw [if_pos hb', h1]
-        split_ifs <;> omega
-      · have hb' : i ≠ Fin.ofNat (n + 1) (m + 1) := fun e => hb (by rw [e, h2])
-        rw [if_neg hb']
-        split_ifs <;> omega
+    · grind
+    · grind
 
 theorem main_proof : ∀ n k : ℕ, 2 ≤ k → k ≤ n →
     ∀ j : ℕ, 1 ≤ j → j ≤ n → j ≠ k → IsRightDescent n (w n k) j := by

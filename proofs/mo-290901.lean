@@ -22,7 +22,7 @@ private theorem graph_map {V W : Type} [DecidableEq V] [DecidableEq W]
   change (s.map f).card ≤ 1 ∨ ∃ e ∈ F, s.map f ⊆ e
   rcases hs with hs | ⟨e, he, hse⟩
   · exact Or.inl (by simpa using hs)
-  · exact Or.inr ⟨e.map f, h e he, Finset.map_subset_map.mpr hse⟩
+  · grind
 private theorem edge_face {V : Type} [DecidableEq V] {E : Finset (Finset V)}
     {e : Finset V} (h : e ∈ E) : e ∈ (graph E).faces :=
   Or.inr ⟨e, h, Finset.Subset.rfl⟩
@@ -41,29 +41,20 @@ private def fst5 (i : Fin 3) : Fin 5 := ⟨i.val, by omega⟩
 private def match5 (i : Fin 4) : Fin 5 := ⟨i.val + (if 2 ≤ i.val then 1 else 0), by split <;> omega⟩
 private theorem short_path : Embeds (graph shortPath) (graph path) := by
   refine graph_map ⟨fst4, ?_⟩ ?_
-  · intro a b h; apply Fin.ext; exact congrArg (fun x : Fin 4 => x.val) h
-  · have h : ∀ e ∈ shortPath, e.image fst4 ∈ path := by decide
-    intro e he
-    rw [Finset.map_eq_image]
-    exact h e he
+  · decide
+  · decide
 private theorem short_triangle : Embeds (graph shortPath) (graph triangleEdge) := by
   refine graph_map ⟨fst5, ?_⟩ ?_
-  · intro a b h; apply Fin.ext; exact congrArg (fun x : Fin 5 => x.val) h
-  · have h : ∀ e ∈ shortPath, e.image fst5 ∈ triangleEdge := by decide
-    intro e he
-    rw [Finset.map_eq_image]
-    exact h e he
+  · decide
+  · decide
 private theorem match_path : Embeds (graph matching) (graph path) := by
   refine graph_map (Function.Embedding.refl _) ?_
   have h : ∀ e ∈ matching, e ∈ path := by decide
   simpa using h
 private theorem match_triangle : Embeds (graph matching) (graph triangleEdge) := by
   refine graph_map ⟨match5, ?_⟩ ?_
-  · intro a b; fin_cases a <;> fin_cases b <;> decide
-  · have h : ∀ e ∈ matching, e.image match5 ∈ triangleEdge := by decide
-    intro e he
-    rw [Finset.map_eq_image]
-    exact h e he
+  · decide
+  · decide
 private theorem middle_used : ∀ a b c : Fin 4, a ≠ c →
     ({a,b} : Finset _) ∈ path → ({b,c} : Finset _) ∈ path →
     ({a,b} : Finset _) = {1,2} ∨ ({b,c} : Finset _) = {1,2} := by decide
@@ -143,9 +134,9 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_290901.main) := by
   have distinct {x y : V} {i j : Fin 4} (hx : f x = i) (hy : f y = j) (h : i ≠ j) : x ≠ y :=
     fun he => h (hx.symm.trans ((congrArg f he).trans hy))
   apply no_path_in_triangle (g (m a)) (g (m b)) (g (m c)) (g (m d))
-  · exact fun h => distinct ha hc (by decide) (g.injective h)
-  · exact fun h => distinct ha hd (by decide) (g.injective h)
-  · exact fun h => distinct hb hd (by decide) (g.injective h)
+  · grind
+  · grind
+  · grind
   · exact mapped_edge hg triangle_size (distinct ha hb (by decide)) (lift_edge ends.1 ha hb)
   · exact mapped_edge hg triangle_size (distinct hb hc (by decide)) (lift_edge mid hb hc)
   · exact mapped_edge hg triangle_size (distinct hc hd (by decide)) (lift_edge ends.2 hc hd)

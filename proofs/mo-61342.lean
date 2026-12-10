@@ -31,34 +31,14 @@ private lemma g3_eq_conj : Equiv.swap 1 3 * g1 * (Equiv.swap 1 3)⁻¹ = g3 := b
 private def K2 : Subgroup (Equiv.Perm (Fin 4)) where
   carrier := {x | x = 1 ∨ x = g1}
   one_mem' := Or.inl rfl
-  mul_mem' := by
-    rintro a b (rfl | rfl) (rfl | rfl)
-    · exact Or.inl (by decide)
-    · exact Or.inr (by decide)
-    · exact Or.inr (by decide)
-    · exact Or.inl (by decide)
-  inv_mem' := by
-    rintro a (rfl | rfl)
-    · exact Or.inl (by decide)
-    · exact Or.inr (by decide)
+  mul_mem' := by decide
+  inv_mem' := by decide
 
 private def V4 : Subgroup (Equiv.Perm (Fin 4)) where
   carrier := {x | x = 1 ∨ x = g1 ∨ x = g2 ∨ x = g3}
   one_mem' := Or.inl rfl
-  mul_mem' := by
-    rintro a b (rfl | rfl | rfl | rfl) (rfl | rfl | rfl | rfl) <;>
-      first
-      | exact Or.inl (by decide)
-      | exact Or.inr (Or.inl (by decide))
-      | exact Or.inr (Or.inr (Or.inl (by decide)))
-      | exact Or.inr (Or.inr (Or.inr (by decide)))
-  inv_mem' := by
-    rintro a (rfl | rfl | rfl | rfl) <;>
-      first
-      | exact Or.inl (by decide)
-      | exact Or.inr (Or.inl (by decide))
-      | exact Or.inr (Or.inr (Or.inl (by decide)))
-      | exact Or.inr (Or.inr (Or.inr (by decide)))
+  mul_mem' := by decide
+  inv_mem' := by decide
 
 private def equivK2 : Fin 2 ≃ K2 where
   toFun i := match i with
@@ -68,9 +48,7 @@ private def equivK2 : Fin 2 ≃ K2 where
   left_inv i := by
     fin_cases i
     · rfl
-    · change (if g1 = 1 then (0 : Fin 2) else 1) = 1
-      have h : g1 ≠ 1 := by decide
-      simp [h]
+    · rfl
   right_inv x := by
     rcases x with ⟨x, rfl | rfl⟩
     · rfl
@@ -94,28 +72,14 @@ private def equivV4 : Fin 4 ≃ V4 where
     · rfl
     · have h1 : g1 ≠ 1 := by decide
       simp [h1]
-    · have h1 : g2 ≠ 1 := by decide
-      have h2 : g2 ≠ g1 := by decide
-      simp [h1, h2]
-    · have h1 : g3 ≠ 1 := by decide
-      have h2 : g3 ≠ g1 := by decide
-      have h3 : g3 ≠ g2 := by decide
-      simp [h1, h2, h3]
+    · rfl
+    · rfl
   right_inv x := by
     rcases x with ⟨x, rfl | rfl | rfl | rfl⟩
     · rfl
-    · ext
-      have h1 : g1 ≠ 1 := by decide
-      simp [h1]
-    · ext
-      have h1 : g2 ≠ 1 := by decide
-      have h2 : g2 ≠ g1 := by decide
-      simp [h1, h2]
-    · ext
-      have h1 : g3 ≠ 1 := by decide
-      have h2 : g3 ≠ g1 := by decide
-      have h3 : g3 ≠ g2 := by decide
-      simp [h1, h2, h3]
+    · rfl
+    · rfl
+    · rfl
 
 private lemma card_K2 : Nat.card K2 = 2 := by
   rw [Nat.card_congr equivK2.symm, Nat.card_fin]
@@ -170,11 +134,7 @@ private lemma fdrep_char_props (V : FDRep ℂ (Equiv.Perm (Fin 4))) :
   have hg3 : V.character g3 = V.character g1 := by
     rw [← g3_eq_conj, V.char_conj]
   rw [hg2, hg3] at hV4
-  have h4eq : V.character 1 + 3 * V.character g1 = 4 * (m4 : ℂ) := by
-    have hmul := congr_arg (fun t : ℂ => (4 : ℂ) * t) hV4
-    rw [← mul_assoc] at hmul
-    norm_num at hmul
-    linear_combination hmul + h1
+  have h4eq : V.character 1 + 3 * V.character g1 = 4 * (m4 : ℂ) := by grind
   refine ⟨⟨2 * (m2 : ℤ) - (d : ℤ), hg1_int⟩, ⟨(d : ℤ), by simpa using h1⟩, ?_⟩
   refine ⟨2 * (m2 : ℤ) - (d : ℤ) - (m4 : ℤ), ?_⟩
   push_cast

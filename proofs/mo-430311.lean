@@ -13,11 +13,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_430311.main := by
     have hre : (s + t * Complex.I).re = s.re := by simp
     have him : (s + t * Complex.I).im = s.im + t := by simp
     have hms : m ≤ s.im := hm ⟨s, hs, rfl⟩
-    have hgs : ‖g (s + t * Complex.I)‖ < ε / 2 := by
-      apply hT1
-      · rw [hre]; linarith [(hKS s hs).1]
-      · rw [hre]; linarith [(hKS s hs).2]
-      · rw [him]; linarith [le_max_right T (T1 - m)]
+    have hgs : ‖g (s + t * Complex.I)‖ < ε / 2 := by grind
     have := hft s hs
     calc ‖(f + g) (s + t * Complex.I) - h s‖
         = ‖(f (s + t * Complex.I) - h s) + g (s + t * Complex.I)‖ := by

@@ -23,13 +23,10 @@ theorem walk_finset {V : Type*} {R : Set (V × V)} {a y : V}
   | @tail b c _ hbc ih =>
     obtain ⟨F, hF, hw⟩ := ih
     refine ⟨insert (b, c) F, ?_, ?_⟩
-    · intro e he
-      rcases Finset.mem_insert.1 (Finset.mem_coe.1 he) with rfl | he'
-      · exact hbc
-      · exact hF (Finset.mem_coe.2 he')
+    · grind
     · have hw' : Relation.ReflTransGen (fun p q => (p, q) ∈ insert (b, c) F) a b :=
         Relation.ReflTransGen.mono (fun p q h => Finset.mem_insert_of_mem h) _ _ hw
-      exact hw'.tail (Finset.mem_insert_self _ _)
+      grind
 
 theorem finite_system {V I : Type*} (A : Set (V × V)) (c : I → V) (y : V)
     (h : PathSystem A c y) : ∃ R : I → Finset (V × V), FinSys A c y R := by
@@ -60,7 +57,7 @@ theorem cut_of_sys {V I : Type*} (A : Set (V × V)) (s c : I → V) (y : V)
     intro i
     by_cases h : s i ∈ W
     · obtain ⟨e, he, h1, h2⟩ := leave (hR.2.1 i) (hcW i h) hy
-      exact ⟨e, fun _ => ⟨he, h1, h2⟩⟩
+      grind
     · exact ⟨(x0, x0), fun h' => absurd h' h⟩
   choose g hg using hex
   refine ⟨g, fun i hi => ⟨hsub i (hg i hi).1, (hg i hi).2⟩, fun i j hi hj hij => ?_⟩
@@ -107,10 +104,10 @@ theorem finite_preds {V : Type*} (A : Set (V × V))
       intro m hm
       rw [hseqS]
       rcases Nat.lt_or_ge m (n + 1) with h | h
-      · exact Finset.mem_insert_of_mem (ih m (by omega))
+      · grind
       · obtain rfl : m = n + 1 := by omega
         rw [hseqS]
-        exact Finset.mem_insert_self _ _
+        simp
   apply hback
   refine ⟨fun n => (seq n).1, ?_, fun n => ?_⟩
   · have hne : ∀ m n, m < n → (seq m).1 ≠ (seq n).1 := by
@@ -139,9 +136,7 @@ theorem finite_moving {V I : Type*} (A : Set (V × V)) (c : I → V) (y : V)
   have hlast : ∀ i, ∃ z, c i ≠ y → (z, y) ∈ R i := by
     intro i
     by_cases hi : c i ≠ y
-    · rcases (hRw i).cases_tail with h | ⟨z, -, hz⟩
-      · exact absurd h.symm hi
-      · exact ⟨z, fun _ => hz⟩
+    · grind
     · exact ⟨y, fun h => absurd h hi⟩
   choose z hz using hlast
   refine Set.Finite.of_injOn (f := z) (t := {z | (z, y) ∈ A}) ?_ ?_ hy
@@ -253,8 +248,7 @@ theorem menger {V I : Type*} [Fintype I] (E : Finset (V × V)) (s : I → V) (x 
   let R : I → Set (V × V) := fun i => {a | ∃ k, ∃ e : {e // e ∈ E}, 0 < k ∧ k < m i ∧
     f^[k] (Sum.inl i) = Sum.inr e ∧ e.1 = a}
   refine ⟨R, ?_, ?_, ?_⟩
-  · rintro i a ⟨k, e, -, -, -, rfl⟩
-    exact e.2
+  · grind
   · intro i
     have hw : ∀ k, k < m i → Relation.ReflTransGen (fun a b => (a, b) ∈ R i) (s i)
         (loc E s (f^[k] (Sum.inl i))) := by
@@ -269,7 +263,7 @@ theorem menger {V I : Type*} [Fintype I] (E : Finset (V × V)) (s : I → V) (x 
           Function.iterate_succ_apply' f k (Sum.inl i)
         rw [hsucc]
         rcases hτ : f (f^[k] (Sum.inl i)) with j | e
-        · exact absurd (hsucc.trans hτ) (hmin i (k + 1) (by omega) hk j)
+        · grind
         · rw [hτ] at hadj
           rcases hadj with h | h
           · rw [h] at ih'
@@ -318,12 +312,7 @@ theorem sol : type_of% @OMA.S_mo_203311.main := by
     intro y
     by_cases hy : y ∈ U
     · exact ⟨s, fun i h => h, hin y hy⟩
-    · obtain ⟨b, hb, hP⟩ := hout y hy
-      refine ⟨b, fun i h => ?_, hP⟩
-      rcases hb i with h' | h'
-      · rw [← h', h]
-      · rw [h] at h'
-        exact absurd h' hy
+    · grind
   have hmov : ∀ y : V, {z | (z, y) ∈ A}.Finite → {i | s i ≠ y}.Finite := by
     intro y hy
     obtain ⟨c, hc, hP⟩ := hsys y
@@ -335,7 +324,7 @@ theorem sol : type_of% @OMA.S_mo_203311.main := by
   rcases subsingleton_or_nontrivial V with hV | hV
   · refine ⟨fun _ => ∅, fun _ => Set.empty_subset _, fun i => ?_, fun _ _ _ => Set.disjoint_empty _⟩
     obtain rfl : s i = x := Subsingleton.elim _ _
-    exact Relation.ReflTransGen.refl
+    rfl
   obtain ⟨y1, -, hy1⟩ := finite_preds A hback ∅ x (Finset.notMem_empty x)
   obtain ⟨y0, hy0⟩ := exists_ne y1
   obtain ⟨y2, hy2F, hy2⟩ := finite_preds A hback {y1} y0 (by simpa using hy0)
@@ -345,9 +334,7 @@ theorem sol : type_of% @OMA.S_mo_203311.main := by
     intro i _
     rw [Set.mem_union]
     by_cases h : s i = y1
-    · right
-      show s i ≠ y2
-      exact fun h2 => hy12 (h2.symm.trans h)
+    · grind
     · left
       exact h
   haveI : Finite I := Set.finite_univ_iff.mp hIfin
@@ -381,18 +368,11 @@ theorem sol : type_of% @OMA.S_mo_203311.main := by
       intro j e he
       simp only [E, Finset.mem_union, Finset.mem_biUnion, Finset.mem_univ, true_and,
         Finset.mem_filter]
-      exact Or.inr ⟨i0, hi0U, j, he⟩
+      grind
     · push Not at hT
       refine cut_of_sys A s b x RQ hRQ E W hxW ?_ ?_ x
-      · intro j e he
-        simp only [E, Finset.mem_union, Finset.mem_biUnion, Finset.mem_univ, true_and,
-          Finset.mem_filter]
-        exact Or.inl ⟨j, he⟩
-      · intro i hi
-        rcases hb i with h | h
-        · rw [h]
-          exact hi
-        · exact hT i h
+      · grind
+      · grind
   obtain ⟨R, hRE, hRw, hRd⟩ := menger E s x hcut
   exact ⟨R, fun i => (hRE i).trans hEA, hRw, hRd⟩
 

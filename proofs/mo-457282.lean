@@ -21,7 +21,7 @@ theorem psi_zero (x : ℝ) (h : x ∉ Icc (5 / 8 : ℝ) (7 / 8)) : psi x = 0 := 
   by_contra hc
   push Not at hc
   rw [abs_lt] at hc
-  exact h ⟨by linarith [hc.1], by linarith [hc.2]⟩
+  grind
 
 theorem dpsi_zero (x : ℝ) (h : x ∉ Icc (5 / 8 : ℝ) (7 / 8)) : deriv psi x = 0 := by
   apply deriv_of_notMem_tsupport
@@ -29,13 +29,13 @@ theorem dpsi_zero (x : ℝ) (h : x ∉ Icc (5 / 8 : ℝ) (7 / 8)) : deriv psi x 
   rw [this, Metric.mem_closedBall, Real.dist_eq]
   intro hc
   rw [abs_le] at hc
-  exact h ⟨by linarith [hc.1], by linarith [hc.2]⟩
+  grind
 
 theorem psi_one (x : ℝ) (h : x ∈ Icc (11 / 16 : ℝ) (13 / 16)) : psi x = 1 := by
   apply bump.one_of_mem_closedBall
   change x ∈ Metric.closedBall (3 / 4 : ℝ) (1 / 16)
   rw [Metric.mem_closedBall, Real.dist_eq, abs_le]
-  exact ⟨by linarith [h.1], by linarith [h.2]⟩
+  grind
 
 theorem psi_hd (y : ℝ) : HasDerivAt psi (deriv psi y) y :=
   (psi_smooth.differentiable (by simp)).differentiableAt.hasDerivAt
@@ -59,11 +59,7 @@ theorem q_lt {n m : ℕ} (h : n < m) : 2 * q n ≤ q m := by
 def act (a x : ℝ) : Prop :=
   a * x ∈ Icc (5 / 8 : ℝ) (7 / 8) ∨ a * (1 - x) ∈ Icc (5 / 8 : ℝ) (7 / 8)
 
-theorem pos_of (a t : ℝ) (ha : 2 ≤ a) (h : 5 / 8 ≤ a * t) : 0 < t := by
-  by_contra hx
-  push Not at hx
-  have := mul_nonpos_of_nonneg_of_nonpos (by linarith : (0 : ℝ) ≤ a) hx
-  linarith
+theorem pos_of (a t : ℝ) (ha : 2 ≤ a) (h : 5 / 8 ≤ a * t) : 0 < t := by nlinarith
 
 theorem small_of (a t : ℝ) (ha : 2 ≤ a) (h1 : 5 / 8 ≤ a * t) (h2 : a * t ≤ 7 / 8) :
     t ≤ 7 / 16 := by
@@ -80,12 +76,8 @@ theorem act_excl (a b x : ℝ) (ha : 2 ≤ a) (hab : 2 * a ≤ b) (h1 : act a x)
   have hb : 2 ≤ b := by linarith
   rcases h1 with ⟨h1l, h1u⟩ | ⟨h1l, h1u⟩ <;> rcases h2 with ⟨h2l, h2u⟩ | ⟨h2l, h2u⟩
   · exact big_of a b x ha hab h1l h2u
-  · have := small_of a x ha h1l h1u
-    have := small_of b (1 - x) hb h2l h2u
-    linarith
-  · have := small_of a (1 - x) ha h1l h1u
-    have := small_of b x hb h2l h2u
-    linarith
+  · nlinarith
+  · nlinarith
   · exact big_of a b (1 - x) ha hab h1l h2u
 
 theorem act_unique (n m : ℕ) (x : ℝ) (h1 : act (q n) x) (h2 : act (q m) x) : n = m := by
@@ -98,7 +90,7 @@ theorem out_of (n : ℕ) (x : ℝ) (hx : x ∉ Ioo (0 : ℝ) 1) : q n * x ∉ Ic
   rintro ⟨h1, h2⟩
   have := pos_of _ _ (q_ge n) h1
   have := small_of _ _ (q_ge n) h1 h2
-  exact hx ⟨by linarith, by linarith⟩
+  grind
 
 noncomputable def an (n : ℕ) : ℝ :=
   ∫ x in Ioo (0 : ℝ) 1, x ^ 2 * (deriv psi (q n * (1 - x)) * (q n * -1)) ^ 2
@@ -149,15 +141,10 @@ theorem sq_sum_disj (s : Finset ℕ) (a : ℕ → ℝ)
     (∑ n ∈ s, a n) ^ 2 = ∑ n ∈ s, a n ^ 2 := by
   by_cases hex : ∃ n0 ∈ s, a n0 ≠ 0
   · obtain ⟨n0, hn0, hne⟩ := hex
-    have h0 : ∀ m ∈ s, m ≠ n0 → a m = 0 := by
-      intro m hm hmn
-      by_contra hm0
-      exact hmn (h m hm n0 hn0 hm0 hne)
+    have h0 : ∀ m ∈ s, m ≠ n0 → a m = 0 := by grind
     rw [Finset.sum_eq_single_of_mem n0 hn0 h0,
       Finset.sum_eq_single_of_mem n0 hn0 (fun m hm hmn => by rw [h0 m hm hmn]; ring)]
-  · push Not at hex
-    rw [Finset.sum_eq_zero hex, Finset.sum_eq_zero (fun m hm => by rw [hex m hm]; ring)]
-    ring
+  · simp_all
 
 theorem ci (f : ℝ → ℝ) (hf : Continuous f) : IntegrableOn f (Ioo (0 : ℝ) 1) :=
   (hf.integrableOn_Icc (a := 0) (b := 1)).mono_set Ioo_subset_Icc_self
@@ -256,11 +243,7 @@ theorem Hn (n : ℕ) :
     field_simp
   have hqB : 0 ≤ (q n)⁻¹ * Bc := by positivity
   have hqA : 0 ≤ (q n)⁻¹ * Ac := by positivity
-  have hMa : an n ≤ Mn n ^ 2 * ((q n)⁻¹ * Bc) := by
-    have : Mn n * ((q n)⁻¹ * Bc) ≤ Mn n ^ 2 * ((q n)⁻¹ * Bc) := by
-      apply mul_le_mul_of_nonneg_right _ hqB
-      nlinarith
-    linarith
+  have hMa : an n ≤ Mn n ^ 2 * ((q n)⁻¹ * Bc) := by nlinarith
   have e2 : Cc * (Mn n ^ 2 * ((q n)⁻¹ * Bc))
       = 2 * (Mn n ^ 2 * ((q n)⁻¹ * Bc)) + 2 * Mn n ^ 2 * ((q n)⁻¹ * Ac) := by
     unfold Cc
@@ -318,8 +301,7 @@ theorem inW (w : ℝ → ℝ) (hw : w ∈ Submodule.span ℝ (Set.range u)) :
       = ∑ n ∈ c.support, c n ^ 2 * (x ^ 2 * du n x ^ 2) := by
     intro x
     rw [hd, sq_sum_disj, Finset.mul_sum]
-    · refine Finset.sum_congr rfl fun n _ => ?_
-      ring
+    · grind
     · intro n _ m _ hn hm
       apply act_unique n m x
       · by_contra hna
@@ -331,8 +313,7 @@ theorem inW (w : ℝ → ℝ) (hw : w ∈ Submodule.span ℝ (Set.range u)) :
     rw [hw_eq]
     change (∑ n ∈ c.support, c n * u n x) ^ 2 = _
     rw [sq_sum_disj]
-    · refine Finset.sum_congr rfl fun n _ => ?_
-      ring
+    · grind
     · intro n _ m _ hn hm
       apply act_unique n m x
       · by_contra hna
@@ -398,8 +379,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_457282.main) := by
         rw [OMA.W265.u_zero, mul_zero]
         intro hactj
         exact hj (Fin.ext (OMA.W265.act_unique _ _ x hactj hact))
-      · intro hni
-        exact absurd (Finset.mem_univ i0) hni
+      · simp
     intro himp
     rw [hsum] at himp
     exact hi0 (himp ⟨by linarith, by linarith⟩)

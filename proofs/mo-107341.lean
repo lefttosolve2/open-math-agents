@@ -33,10 +33,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_107341.main := by
   · rw [List.argmin_eq_none] at h
     have := hmem F hF
     rw [h] at this
-    exact List.not_mem_nil this
-  · rw [List.argmin_eq_none, List.filter_eq_nil_iff]
-    intro F _ hF
-    exact h ⟨F, of_decide_eq_true hF⟩
+    grind
+  · simp_all
   · have h1 := List.argmin_mem hF
     have hc : OMA.S_mo_107341.Covers adj F := of_decide_eq_true (List.mem_filter.mp h1).2
     exact ⟨hc, fun G hG => List.le_of_mem_argmin (hmem G hG) hF⟩
