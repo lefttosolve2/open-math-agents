@@ -46,9 +46,7 @@ instance : DecidableRel G.Adj := fun v w =>
     v.val < 203 ∧ w.val = 203 + v.val / 29 ∨
     w.val < 203 ∧ v.val = 203 + w.val / 29)))
 
-lemma center_inj : Function.Injective center := by
-  intro i j h
-  exact Fin.ext (Nat.add_left_cancel (congrArg Fin.val h))
+lemma center_inj : Function.Injective center := by decide
 
 lemma center_adj {i j : Fin 7} (h : i ≠ j) : G.Adj (center i) (center j) := by
   exact ⟨fun he => h (center_inj he), Or.inl ⟨by simp [center], by simp [center]⟩⟩
@@ -91,8 +89,7 @@ lemma center_order (r : Fin 7 → Fin 210) (hr : Function.Injective r) :
   have hlt {i j : Fin 7} (h : r i < r j) : (before i).card < (before j).card := by
     apply Finset.card_lt_card
     apply lt_of_le_of_ne
-    · intro k hk
-      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, lt_trans (Finset.mem_filter.mp hk).2 h⟩
+    · grind
     · intro heq
       have hi : i ∈ before j := Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩
       exact hnot i (heq ▸ hi)
@@ -104,7 +101,7 @@ lemma center_order (r : Fin 7 → Fin 210) (hr : Function.Injective r) :
     rcases lt_trichotomy (r i) (r j) with h | h | h
     · exact False.elim ((hlt h).ne hc)
     · exact h
-    · exact False.elim ((hlt h).ne hc.symm)
+    · grind
   exact ⟨Equiv.ofBijective f (Finite.injective_iff_bijective.mp hfinj), fun _ => rfl⟩
 
 lemma sum_bound (r : Fin 7 → Fin 210) (hr : Function.Injective r) :
@@ -112,8 +109,7 @@ lemma sum_bound (r : Fin 7 → Fin 210) (hr : Function.Injective r) :
                          a * (6 - a) + 29 * min a (6 - a)) := by
   obtain ⟨e, he⟩ := center_order r hr
   let cost (i : Fin 7) := i.val * (6 - i.val) + 29 * min i.val (6 - i.val)
-  have hsum : (∑ i : Fin 7, cost i) = 296 := by
-    norm_num [cost, Fin.sum_univ_succ]
+  have hsum : (∑ i : Fin 7, cost i) = 296 := by aesop
   simp_rw [he]
   change 296 ≤ ∑ i : Fin 7, cost (e i)
   rw [e.sum_comp cost, hsum]
@@ -134,9 +130,7 @@ lemma ranked_neighbor_partition {α : Type*} [Fintype α] (r : α → Fin 210)
   apply Finset.filter_congr
   intro w _
   by_cases h : p w
-  · have hne : r v ≠ r w := fun he => hv (hr he ▸ h)
-    simp only [h, true_and, not_lt]
-    exact lt_iff_le_and_ne.trans (and_iff_left hne)
+  · grind
   · simp [h]
 
 lemma local_bound (G : SimpleGraph (Fin 210)) [DecidableRel G.Adj]
@@ -163,14 +157,14 @@ lemma local_bound (G : SimpleGraph (Fin 210)) [DecidableRel G.Adj]
     apply Finset.card_le_card_of_injOn c _ hc.injOn
     intro j hj
     have h := (Finset.mem_filter.mp hj).2
-    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hadj (fun e => by subst j; exact lt_irrefl _ h), h⟩
+    grind
   have hb : b ≤ outDegree G rank (c i) := by
     rw [hOut]
     unfold b
     apply Finset.card_le_card_of_injOn c _ hc.injOn
     intro j hj
     have h := (Finset.mem_filter.mp hj).2
-    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hadj (fun e => by subst j; exact lt_irrefl _ h), h⟩
+    grind
   have ht : inDegree G rank (c i) + outDegree G rank (c i) = 35 := by
     rw [hIn, hOut]
     exact (ranked_neighbor_partition rank rank.injective (c i) (G.Adj (c i))
@@ -210,8 +204,7 @@ lemma center_sum_le (f : Fin 210 → ℕ) :
     (∑ i : Fin 7, f (center i)) ≤ ∑ v : Fin 210, f v := by
   classical
   calc
-    (∑ i : Fin 7, f (center i)) = ∑ v ∈ Finset.univ.image center, f v := by
-      rw [Finset.sum_image (fun _ _ _ _ h => center_inj h)]
+    (∑ i : Fin 7, f (center i)) = ∑ v ∈ Finset.univ.image center, f v := by rfl
     _ ≤ ∑ v : Fin 210, f v := Finset.sum_le_sum_of_subset (Finset.subset_univ _)
 
 lemma mixed_cost (rank : Fin 210 ≃ Fin 210) :

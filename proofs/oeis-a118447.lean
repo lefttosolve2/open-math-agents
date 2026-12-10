@@ -5,8 +5,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a118447.main := by
   intro S G h1 _ h2 n hn
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
   have z (k : ℕ) [k.AtLeastTwo] : d⁄dX ℚ (OfNat.ofNat k) = 0 := Derivation.map_natCast _ k
-  have hD : (-64 + 1280*X - 10240*X^2 + 40960*X^3 - 81920*X^4 + 65536*X^5)*G = 64*X - 768*X^2 + 3072*X^3 - 4096*X^4 + (-64*X + 384*X^2 - 2048*X^4)*S := by
-    linear_combination ((-8 + 64*X - 128*X^2)*S)*h2 + (64*X - 512*X^2 + 1024*X^3 + (64 - 1024*X + 6144*X^2 - 16384*X^3 + 16384*X^4)*G + (24 - 160*X + 128*X^2 + 512*X^3)*S + (-16 + 128*X - 256*X^2)*S^2 + (64 - 768*X + 3072*X^2 - 4096*X^3)*S^2*G + (-8 + 64*X - 128*X^2)*S^3 + (64 - 512*X + 1024*X^2)*S^4*G)*h1
+  have hD : (-64 + 1280*X - 10240*X^2 + 40960*X^3 - 81920*X^4 + 65536*X^5)*G = 64*X - 768*X^2 + 3072*X^3 - 4096*X^4 + (-64*X + 384*X^2 - 2048*X^4)*S := by grind
   have e1 := congrArg (d⁄dX ℚ) h1
   have e2 := congrArg (d⁄dX ℚ) hD
   simp [Derivation.leibniz, Derivation.leibniz_pow, z] at e1 e2

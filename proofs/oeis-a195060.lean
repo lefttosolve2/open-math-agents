@@ -21,32 +21,17 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a195060.main := by
       else if n % 4 = 1 then 3 * (n / 4 + 1) ^ 2 / 2
       else if n % 4 = 2 then (n / 4 + 1) * (3 * (n / 4) + 4) / 2
       else 3 * (n / 4 + 1) * (n / 4 + 1 + 1) / 2, by simp, ?_, ?_, ?_, ?_⟩
-    · intro k
-      beta_reduce
-      rw [if_neg (show ¬(4 * k + 4 = 0) by omega), if_pos (show (4 * k + 4) % 4 = 0 by omega),
-        show (4 * k + 4) / 4 = k + 1 by omega,
-        show (k + 1 + 1) * (3 * (k + 1) + 2) = (k + 2) * (3 * k + 5) by ring]
-    · intro k
-      beta_reduce
-      rw [if_neg (show ¬(4 * k + 1 = 0) by omega), if_neg (show ¬((4 * k + 1) % 4 = 0) by omega),
-        if_pos (show (4 * k + 1) % 4 = 1 by omega), show (4 * k + 1) / 4 = k by omega]
-    · intro k
-      beta_reduce
-      rw [if_neg (show ¬(4 * k + 2 = 0) by omega), if_neg (show ¬((4 * k + 2) % 4 = 0) by omega),
-        if_neg (show ¬((4 * k + 2) % 4 = 1) by omega), if_pos (show (4 * k + 2) % 4 = 2 by omega),
-        show (4 * k + 2) / 4 = k by omega]
-    · intro k
-      beta_reduce
-      rw [if_neg (show ¬(4 * k + 3 = 0) by omega), if_neg (show ¬((4 * k + 3) % 4 = 0) by omega),
-        if_neg (show ¬((4 * k + 3) % 4 = 1) by omega),
-        if_neg (show ¬((4 * k + 3) % 4 = 2) by omega), show (4 * k + 3) / 4 = k by omega]
+    · grind
+    · grind
+    · grind
+    · grind
   -- the three products are even
   have ev1 : ∀ k : ℕ, 2 * ((k + 2) * (3 * k + 5) / 2) = (k + 2) * (3 * k + 5) := by
     intro k
     have h : (k + 2) * (3 * k + 5) % 2 = 0 := by
       rw [Nat.mul_mod]
       rcases Nat.mod_two_eq_zero_or_one k with hk | hk
-      · rw [show (k + 2) % 2 = 0 by omega, zero_mul, Nat.zero_mod]
+      · simp_all
       · rw [show (3 * k + 5) % 2 = 0 by omega, mul_zero, Nat.zero_mod]
     have h2 := Nat.div_add_mod ((k + 2) * (3 * k + 5)) 2
     rw [h, add_zero] at h2
@@ -100,26 +85,9 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a195060.main := by
         generalize (j + 2) * (3 * j + 5) = A at e r ⊢
         generalize (j + 1 + 1) ^ 2 = Q at r ⊢
         omega
-    · rw [show 4 * k + 1 + 1 = 4 * k + 2 by ring, fB k, fC k]
-      have e := ev2 k
-      have r : (k + 1) * (3 * k + 4) = 3 * (k + 1) ^ 2 + (k + 1) := by ring
-      generalize (k + 1) * (3 * k + 4) = A at e r ⊢
-      generalize (k + 1) ^ 2 = Q at r ⊢
-      omega
-    · rw [show 4 * k + 2 + 1 = 4 * k + 3 by ring, fC k, fD k]
-      have e := ev2 k
-      have e' := ev3 k
-      have r : 3 * (k + 1) * (k + 1 + 1) = (k + 1) * (3 * k + 4) + 2 * (k + 1) := by ring
-      generalize (k + 1) * (3 * k + 4) = A at e r ⊢
-      generalize 3 * (k + 1) * (k + 1 + 1) = B at e' r ⊢
-      omega
-    · rw [show 4 * k + 3 + 1 = 4 * k + 4 by ring, fD k, fA k]
-      have e := ev3 k
-      have e' := ev1 k
-      have r : (k + 2) * (3 * k + 5) = 3 * (k + 1) * (k + 1 + 1) + 2 * (k + 2) := by ring
-      generalize 3 * (k + 1) * (k + 1 + 1) = B at e r ⊢
-      generalize (k + 2) * (3 * k + 5) = A at e' r ⊢
-      omega
+    · grind
+    · grind
+    · grind
   -- every value of f lies in the union
   have hall : ∀ i, IsGenPent (f i) ∨ IsConcHex (f i) ∨ IsTriMatch (f i) := by
     intro i
@@ -162,41 +130,28 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a195060.main := by
     rcases hx with ⟨m, hm⟩ | ⟨n, rfl⟩ | ⟨n, rfl⟩
     · obtain ⟨t, rfl | rfl⟩ := Int.eq_nat_or_neg m
       · rcases t with _ | _ | j
-        · refine Set.mem_range.mpr ⟨0, ?_⟩
-          rw [f0]
-          push_cast at hm
-          omega
-        · refine Set.mem_range.mpr ⟨1, ?_⟩
-          rw [v1]
-          push_cast at hm
-          omega
+        · grind
+        · grind
         · refine Set.mem_range.mpr ⟨4 * j + 4, ?_⟩
           rw [fA j]
-          have h2 : ((2 * x : ℕ) : ℤ) = (((j + 2) * (3 * j + 5) : ℕ) : ℤ) := by
-            push_cast at hm ⊢
-            linear_combination hm
+          have h2 : ((2 * x : ℕ) : ℤ) = (((j + 2) * (3 * j + 5) : ℕ) : ℤ) := by grind
           have h3 : 2 * x = (j + 2) * (3 * j + 5) := by exact_mod_cast h2
           generalize (j + 2) * (3 * j + 5) = A at h3 ⊢
           omega
       · rcases t with _ | j
-        · refine Set.mem_range.mpr ⟨0, ?_⟩
-          rw [f0]
-          push_cast at hm
-          omega
+        · grind
         · refine Set.mem_range.mpr ⟨4 * j + 2, ?_⟩
           rw [fC j]
-          have h2 : ((2 * x : ℕ) : ℤ) = (((j + 1) * (3 * j + 4) : ℕ) : ℤ) := by
-            push_cast at hm ⊢
-            linear_combination hm
+          have h2 : ((2 * x : ℕ) : ℤ) = (((j + 1) * (3 * j + 4) : ℕ) : ℤ) := by grind
           have h3 : 2 * x = (j + 1) * (3 * j + 4) := by exact_mod_cast h2
           generalize (j + 1) * (3 * j + 4) = A at h3 ⊢
           omega
     · rcases n with _ | j
-      · exact Set.mem_range.mpr ⟨0, by simp [f0]⟩
-      · exact Set.mem_range.mpr ⟨4 * j + 1, fB j⟩
+      · grind
+      · grind
     · rcases n with _ | j
-      · exact Set.mem_range.mpr ⟨0, by simp [f0]⟩
-      · exact Set.mem_range.mpr ⟨4 * j + 3, fD j⟩
+      · grind
+      · aesop
   have hinf : (Set.ofPred (fun x => IsGenPent x ∨ IsConcHex x ∨ IsTriMatch x)).Infinite := by
     refine Set.Infinite.mono ?_ (Set.infinite_range_of_injective hmono.injective)
     rintro _ ⟨i, rfl⟩

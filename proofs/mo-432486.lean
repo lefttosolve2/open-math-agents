@@ -84,8 +84,8 @@ lemma nat_eval_parity {t : Term} (ht : ExpOnly t) (i₀ : ℕ) :
       have ha0 : evaluate naturalOperations v a % 2 = 0 ∨
           evaluate naturalOperations v a % 2 = 1 := by omega
       rcases ha0 with h0 | h1
-      · rw [h0, zero_pow (Nat.succ_ne_zero m), Nat.zero_mod]
-      · rw [h1, one_pow, Nat.mod_eq_of_lt (by decide)]
+      · grind
+      · simp_all
     change (evaluate naturalOperations v a ^ evaluate naturalOperations v b) % 2 =
       if leftmost a = i₀ then 1 else 0
     rw [hpow]
@@ -118,19 +118,19 @@ end OMA.P_mo_432486
 theorem OMA.solution : type_of% @OMA.S_mo_432486.main := by
   refine ⟨OMA.P_mo_432486.unpackingE, ?_, ?_⟩
   · rintro e ((rfl | rfl) | ⟨s, t, _, _, _, rfl⟩)
-    · exact OMA.S_mo_432486.ExpOnly.var 0
-    · exact OMA.S_mo_432486.ExpOnly.var 0
-    · exact OMA.S_mo_432486.ExpOnly.var 0
+    · tauto
+    · tauto
+    · tauto
   · intro s t hs ht
     constructor
     · intro hring α op _ hE w
       have h0add : ∀ a : α, op.add op.zero a = a := fun a => by
         have h := hE (.var 0, .add .zero (.var 0)) (Or.inl (Or.inl rfl)) (fun _ => a)
-        simpa [OMA.S_mo_432486.evaluate] using h.symm
+        tauto
       have hcancel : ∀ a b : α, op.add (op.add a (op.neg b)) b = a := fun a b => by
         have h := hE (.var 0, .add (.add (.var 0) (.neg (.var 1))) (.var 1))
           (Or.inl (Or.inr rfl)) (fun k => if k = 0 then a else b)
-        simpa [OMA.S_mo_432486.evaluate] using h.symm
+        tauto
       have hlaw : OMA.S_mo_432486.Satisfies op (.var 0)
           (.add (.add (.var 0) (OMA.P_mo_432486.shiftTerm s))
             (.neg (OMA.P_mo_432486.shiftTerm t))) :=

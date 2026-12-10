@@ -46,7 +46,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_427994.main := by
     have e1 := e 1
     have e2 := e (-1)
     have e3 := e 2
-    have hc : c = 0 := by linear_combination (e3 - 3 * e1 - e2 + 3 * e0) / 18
-    have hb : b = 0 := by linear_combination (e1 - e2) / 4 - 4 * hc
-    have ha : a = 0 := by linear_combination -(e1 + e2 - 4 * e0) / 8
+    have hc : c = 0 := by grind
+    have hb : b = 0 := by grind
+    have ha : a = 0 := by grind
     exact ⟨ha, hb, hc⟩

@@ -14,15 +14,11 @@ private theorem memcut (S : Finset V) {a b : V} (h : G.Adj a b) :
   unfold cut
   simp only [Finset.mem_filter, SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet, h, true_and]
   constructor
-  · rintro ⟨x, hx, y, hy, he⟩
-    rcases Sym2.eq_iff.1 he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · exact ⟨fun _ => hy, fun _ => hx⟩
-    · exact ⟨fun h' => absurd h' hy, fun h' => absurd hx h'⟩
+  · grind
   · intro hab
     by_cases ha : a ∈ S
     · exact ⟨a, ha, b, hab.1 ha, rfl⟩
-    · have hb : b ∈ S := by by_contra hb; exact ha (hab.2 hb)
-      exact ⟨b, hb, a, ha, Sym2.eq_swap⟩
+    · aesop
 
 private theorem cut_sub (S : Finset V) : cut G S ⊆ G.edgeFinset := Finset.filter_subset _ _
 

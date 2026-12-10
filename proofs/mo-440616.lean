@@ -30,11 +30,9 @@ private lemma derivation_eq_sum_pderiv {k : Type*} [CommRing k] {n : ℕ}
     rw [hsum_apply]
     simp only [Derivation.coe_smul, Pi.smul_apply, smul_eq_mul]
     rw [Finset.sum_eq_single j]
-    · rw [MvPolynomial.pderiv_X_self, mul_one]
-    · intro i _ hij
-      rw [MvPolynomial.pderiv_X_of_ne hij.symm, mul_zero]
-    · intro hj
-      exact (hj (Finset.mem_univ j)).elim
+    · simp
+    · simp_all
+    · simp
   nth_rw 1 [hDD']
   dsimp only [D']
   rw [hsum_apply]
@@ -63,7 +61,7 @@ private lemma jacobian_criterion {k : Type*} [CommRing k] (n : ℕ)
     obtain ⟨⟨f, hf⟩, rfl⟩ := I.toCotangent_surjective m
     rw [derivationToCotangentHom_apply, derivation_eq_sum_pderiv _ f, map_sum, hv f hf]
     refine Finset.sum_congr rfl fun i _ => ?_
-    rw [MvPolynomial.mkDerivation_X, map_mul, hw i]
+    simp_all
 
 private lemma exists_cotangentHom_span_singleton_eq_one {R : Type*} [CommRing R]
     (f : R) (hnzd : ∀ g : R, g * f = 0 → g = 0) :
@@ -77,9 +75,8 @@ private lemma exists_cotangentHom_span_singleton_eq_one {R : Type*} [CommRing R]
   let qFun : I → R := fun x => Classical.choose (hmem x)
   have hqFun : ∀ x : I, f * qFun x = x.1 := fun x => (Classical.choose_spec (hmem x)).symm
   have huniq : ∀ (x : I) (g : R), f * g = x.1 → g = qFun x := fun x g hg => by
-    have hdiff : (g - qFun x) * f = 0 := by
-      rw [sub_mul, mul_comm g f, mul_comm (qFun x) f, hg, hqFun x, sub_self]
-    exact sub_eq_zero.mp (hnzd (g - qFun x) hdiff)
+    have hdiff : (g - qFun x) * f = 0 := by grind
+    grind
   let ψ : I →ₗ[R] (R ⧸ I) :=
     { toFun := fun x => Ideal.Quotient.mk I (qFun x)
       map_add' := fun x y => by
@@ -127,8 +124,7 @@ private lemma principal_ideal_criterion {k : Type*} [CommRing k] (n : ℕ)
   · intro hsurj
     obtain ⟨φ, hφ⟩ := exists_cotangentHom_span_singleton_eq_one f hnzd
     obtain ⟨D, hD⟩ := hsurj φ
-    have h1 : Ideal.Quotient.mk I (D f) = 1 := by
-      rw [← derivationToCotangentHom_apply I D f (Ideal.subset_span rfl), hD, hφ]
+    have h1 : Ideal.Quotient.mk I (D f) = 1 := by aesop
     have hsum_mem :
         1 - ∑ i : Fin n, D (MvPolynomial.X i) * MvPolynomial.pderiv i f ∈ I := by
       rw [← Ideal.Quotient.eq_zero_iff_mem, map_sub, map_one, ← derivation_eq_sum_pderiv D f,
@@ -215,17 +211,8 @@ private lemma loc_not_surjective :
   have hx_mem : x ∈ IsLocalRing.maximalIdeal R_loc :=
     (IsLocalization.AtPrime.to_map_mem_maximal_iff R_loc p Polynomial.X).mpr
       (Ideal.subset_span rfl)
-  have ha_mem : a ∈ IsLocalRing.maximalIdeal R_loc := by
-    rw [show a = x * x from sq x]
-    exact Ideal.mul_mem_left (IsLocalRing.maximalIdeal R_loc) x hx_mem
-  have hx_ne : x ≠ 0 := by
-    have hinj : Function.Injective (algebraMap (Polynomial ℚ) R_loc) :=
-      IsLocalization.injective R_loc fun s hs =>
-        mem_nonZeroDivisors_of_ne_zero fun h0 =>
-          (Ideal.mem_primeCompl_iff.mp hs) (by rw [h0]; exact p.zero_mem)
-    intro h0
-    apply Polynomial.X_ne_zero (R := ℚ)
-    exact hinj (by simpa only [map_zero] using h0)
+  have ha_mem : a ∈ IsLocalRing.maximalIdeal R_loc := by aesop
+  have hx_ne : x ≠ 0 := by aesop
   have ha_ne : a ≠ 0 := pow_ne_zero 2 hx_ne
   have ha_nzd : ∀ g : R_loc, g * a = 0 → g = 0 := fun g hg =>
     (mul_eq_zero.mp hg).resolve_right ha_ne
@@ -236,8 +223,7 @@ private lemma loc_not_surjective :
       intro i
       fin_cases i
       change IsSMulRegular (R_loc ⧸ (Ideal.ofList ([] : List R_loc) • ⊤ : Submodule R_loc R_loc)) a
-      have hbot : (Ideal.ofList ([] : List R_loc) • ⊤ : Submodule R_loc R_loc) = ⊥ := by
-        rw [Ideal.ofList_nil, Submodule.bot_smul]
+      have hbot : (Ideal.ofList ([] : List R_loc) • ⊤ : Submodule R_loc R_loc) = ⊥ := by simp
       let e : (R_loc ⧸ (Ideal.ofList ([] : List R_loc) • ⊤ : Submodule R_loc R_loc)) ≃ₗ[R_loc] R_loc :=
         Submodule.quotEquivOfEqBot _ hbot
       rw [e.isSMulRegular_congr a]
@@ -249,7 +235,7 @@ private lemma loc_not_surjective :
         rw [Ideal.ofList_singleton]
         refine Submodule.smul_le.2 fun r hr y _ => ?_
         obtain ⟨q, rfl⟩ := Ideal.mem_span_singleton.mp hr
-        exact Ideal.mul_mem_right y _ (Ideal.mul_mem_right q _ ha_mem)
+        simp_all
       exact (IsLocalRing.maximalIdeal.isMaximal R_loc).ne_top
         ((Ideal.eq_top_iff_one _).mpr (hle h1))
   have hnot_surj :

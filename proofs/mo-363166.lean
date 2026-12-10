@@ -17,9 +17,5 @@ theorem OMA.solution : type_of% @OMA.S_mo_363166.main := by
   have hp : equivIntegral vp up = algebraMap ℚ (RatFunc ℚ) (vp * ap) / RatFunc.X ^ 2 := by
     rw [equivIntegral, inv_snd _ _ (neg_ne_zero.mpr hX) _ hp0, map_mul]
     ring
-  have he : (0 = S + equivIntegral vm um + equivIntegral vp up) ↔ S = E / RatFunc.X ^ 2 := by
-    rw [hm, hp]
-    dsimp [E]
-    rw [map_sub, sub_div]
-    constructor <;> intro h <;> linear_combination -h
-  exact ⟨hm, hp, he, fun h => by rw [he.mp h, div_eq_zero_iff]; simp [hX]⟩
+  have he : (0 = S + equivIntegral vm um + equivIntegral vp up) ↔ S = E / RatFunc.X ^ 2 := by grind
+  grind

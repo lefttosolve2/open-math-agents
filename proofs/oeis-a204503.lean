@@ -12,14 +12,13 @@ private lemma char (m : ℕ) : IsTerm m ↔ m = 1 ∨ m = 4 ∨ m = 16 ∨ ∃ t
     have hml := Nat.mod_lt (k * k) (show 0 < 9 by omega)
     rw [hj] at hdm
     have h1 : 9 * (j * j) ≤ k * k := by omega
-    have h3 : 3 * j ≤ k := by by_contra hc; have := Nat.mul_self_le_mul_self (show k + 1 ≤ 3 * j by omega); nlinarith
-    have h4 : k < 3 * j + 3 := by by_contra hc; have := Nat.mul_self_le_mul_self (show 3 * j + 3 ≤ k by omega); nlinarith
+    have h3 : 3 * j ≤ k := by nlinarith
+    have h4 : k < 3 * j + 3 := by nlinarith
     rcases (show k = 3 * j ∨ k = 3 * j + 1 ∨ k = 3 * j + 2 by omega) with rfl | rfl | rfl
     · exact Or.inr (Or.inr (Or.inr ⟨j, by ring⟩))
     · have : j ≤ 1 := by nlinarith
       interval_cases j <;> norm_num
-    · have : j = 0 := by nlinarith
-      subst this; norm_num
+    · grind
   · rintro (rfl | rfl | rfl | ⟨t, rfl⟩)
     · exact ⟨⟨1, rfl⟩, ⟨0, rfl⟩⟩
     · exact ⟨⟨2, rfl⟩, ⟨0, rfl⟩⟩
@@ -34,12 +33,7 @@ private lemma small {m : ℕ} (hm : m < 36) : IsTerm m ↔ m = 0 ∨ m = 1 ∨ m
     · omega
     · have : t ≤ 1 := by nlinarith
       interval_cases t <;> norm_num
-  · rintro (rfl | rfl | rfl | rfl | rfl)
-    · exact Or.inr (Or.inr (Or.inr ⟨0, rfl⟩))
-    · exact Or.inl rfl
-    · exact Or.inr (Or.inl rfl)
-    · exact Or.inr (Or.inr (Or.inr ⟨1, rfl⟩))
-    · exact Or.inr (Or.inr (Or.inl rfl))
+  · aesop
 
 private lemma count_small {N : ℕ} (hN : N ≤ 36) :
     Nat.count IsTerm N = ((Finset.range N).filter (fun m => m = 0 ∨ m = 1 ∨ m = 4 ∨ m = 9 ∨ m = 16)).card := by
@@ -59,8 +53,8 @@ private lemma count_eq (t : ℕ) (ht : 2 ≤ t) : Nat.count IsTerm (9 * t ^ 2) =
       · nlinarith
       · nlinarith
       · have h1 : s ≤ k := by by_contra hc; have := Nat.mul_self_le_mul_self (show k + 1 ≤ s by omega); nlinarith
-        have h2 : k ≤ s := by by_contra hc; have := Nat.mul_self_le_mul_self (show s + 1 ≤ k by omega); nlinarith
-        obtain rfl : s = k := le_antisymm h1 h2; omega
+        have h2 : k ≤ s := by nlinarith
+        grind
     · rintro rfl; exact ⟨by omega, (char _).2 (Or.inr (Or.inr (Or.inr ⟨k, by ring⟩)))⟩
 
 private lemma a_large (n : ℕ) (hn : 5 < n) : a n = 9 * (n - 4) ^ 2 := by
@@ -84,16 +78,16 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a204503.main := by
   have cl (k : ℕ) (hk : 6 ≤ k) : c k = 9 * ((k : ℤ) - 4) ^ 2 := by
     simp only [c, if_neg (show k ≠ 0 by omega), a_large k (by omega)]
     have h4 : ((k - 4 : ℕ) : ℤ) = (k : ℤ) - 4 := by omega
-    rw [Nat.cast_mul, Nat.cast_pow, h4]; norm_num
+    grind
   have v0 : c 0 = 0 := rfl
-  have v1 : c 1 = 0 := by simp [c, a, nth_sm 0 0 (by omega) (by omega) (by decide)]
-  have v2 : c 2 = 1 := by simp [c, a, nth_sm 1 1 (by omega) (by omega) (by decide)]
+  have v1 : c 1 = 0 := by aesop
+  have v2 : c 2 = 1 := by aesop
   have v3 : c 3 = 4 := by simp [c, a, nth_sm 2 4 (by omega) (by omega) (by decide)]
   have v4 : c 4 = 9 := by simp [c, a, nth_sm 3 9 (by omega) (by omega) (by decide)]
   have v5 : c 5 = 16 := by simp [c, a, nth_sm 4 16 (by omega) (by omega) (by decide)]
-  have v6 : c 6 = 36 := by rw [cl 6 le_rfl]; norm_num
-  have v7 : c 7 = 81 := by rw [cl 7 (by omega)]; norm_num
-  have v8 : c 8 = 144 := by rw [cl 8 (by omega)]; norm_num
+  have v6 : c 6 = 36 := by grind
+  have v7 : c 7 = 81 := by grind
+  have v8 : c 8 = 144 := by grind
   rw [hD, hN]
   simp only [mul_add, mul_sub, map_add, map_sub, mul_left_comm (PowerSeries.mk c) (C _),
     coeff_C_mul, coeff_mul_X_pow', coeff_C, coeff_X_pow, coeff_mk]
@@ -107,4 +101,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a204503.main := by
     have e3 : ((n - 3 : ℕ) : ℤ) = (n : ℤ) - 3 := by omega
     have e2 : ((n - 2 : ℕ) : ℤ) = (n : ℤ) - 2 := by omega
     have e1 : ((n - 1 : ℕ) : ℤ) = (n : ℤ) - 1 := by omega
-    rw [e3, e2, e1, Nat.sub_zero]; ring
+    grind
