@@ -1,36 +1,30 @@
 import OMAReductions.R_wp_unique_games_conjecture_R1_H2_R1_H1_R1_H2_R1_H2_R1
+import Mathlib
 
--- Step wp-unique-games-conjecture.R1.H2.R1.H1.R1.H2.R1.H2.R1.H1: hypothesis H1 of reduction wp-unique-games-conjecture.R1.H2.R1.H1.R1.H2.R1.H2.R1
--- Credit: @ryanchard
-
-open OMA.S_wp_unique_games_conjecture in
 theorem OMA.solution : OMA.R_wp_unique_games_conjecture_R1_H2_R1_H1_R1_H2_R1_H2_R1.H1 := by
   unfold OMA.R_wp_unique_games_conjecture_R1_H2_R1_H1_R1_H2_R1_H2_R1.H1
-  intro h
-  intro Mat mb frac trans ε δ hε _hε2 hδ _hδ2
-  obtain ⟨m, hm⟩ := exists_nat_gt (1 / ε + 1 / δ)
-  have h1e : 0 ≤ 1 / ε := by positivity
-  have h1d : 0 ≤ 1 / δ := by positivity
-  have hm3 : (0 : ℝ) < (m : ℝ) + 3 := by positivity
-  have hmε : 1 / ((m : ℝ) + 3) ≤ ε := by
-    rw [one_div_le hm3 hε]
-    linarith
-  have hmδ : 1 / ((m : ℝ) + 3) ≤ δ := by
-    rw [one_div_le hm3 hδ]
-    linarith
+  dsimp only
+  intro h ε δ hε _ hδ _
+  obtain ⟨m, hm⟩ := exists_nat_one_div_lt (lt_min hε hδ)
+  have hthreshold : 1 / ((m : ℝ) + 3) ≤ min ε δ := by
+    calc
+      1 / ((m : ℝ) + 3) ≤ 1 / ((m : ℝ) + 1) :=
+        one_div_le_one_div_of_le (by positivity) (by linarith)
+      _ ≤ min ε δ := hm.le
+  obtain ⟨hεm, hδm⟩ := le_min_iff.mp hthreshold
   obtain ⟨r, hr⟩ := h m
   refine ⟨1 / ((r : ℚ) + 1), by positivity, ?_⟩
-  intro q s _hq hs c
-  have hq' : q = 2 ^ s := by
-    have := Fintype.card_congr c
-    simpa using this
-  subst hq'
-  obtain ⟨k, g, hg, hz⟩ := hr s hs c
-  refine ⟨k, g, hg, fun z => ⟨fun ha => ?_, fun ha => ?_⟩⟩
-  · obtain ⟨a, ha⟩ := ha
-    have hd : (((1 / ((r : ℚ) + 1)) : ℚ) : ℝ) = 1 / ((r : ℝ) + 1) := by push_cast; ring
-    rw [hd] at ha
-    obtain ⟨b, hb⟩ := (hz z).1 ⟨a, ha⟩
-    exact ⟨b, by linarith⟩
-  · intro a
-    exact le_trans ((hz z).2 ha a) hmε
+  intro q s _ hs c
+  have hq : q = 2 ^ s := by
+    simpa only [Fintype.card_fin, Fintype.card_fun, ZMod.card] using Fintype.card_congr c
+  subst q
+  obtain ⟨k, g, hg, hgap⟩ := hr s hs c
+  refine ⟨k, g, hg, ?_⟩
+  intro z
+  constructor
+  · intro hgood
+    push_cast at hgood
+    obtain ⟨a, ha⟩ := (hgap z).1 hgood
+    exact ⟨a, (sub_le_sub_left hδm 1).trans ha⟩
+  · intro hbad a
+    exact ((hgap z).2 hbad a).trans hεm

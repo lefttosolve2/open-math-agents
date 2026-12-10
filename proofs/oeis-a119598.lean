@@ -3,8 +3,12 @@ import OMAStatements.S_oeis_a119598
 -- Problem: A119598: Numbers that are repunits in four or more bases.
 -- Credit: @sobrien032
 
+namespace OMA.S_oeis_a119598_aux
+
+open OMA.S_oeis_a119598
+
 /-- A list of `k` equal digits `d` has the value `d * (1 + b + ... + b^(k-1))` in base `b`. -/
-theorem OMA.S_oeis_a119598_aux.ofDigits_replicate (b d k : ℕ) :
+theorem ofDigits_replicate (b d k : ℕ) :
     Nat.ofDigits b (List.replicate k d) = d * ∑ i ∈ Finset.range k, b ^ i := by
   induction k with
   | zero => simp
@@ -18,8 +22,8 @@ theorem OMA.S_oeis_a119598_aux.ofDigits_replicate (b d k : ℕ) :
 /-- A prime that is Brazilian in base `b` is `1 + b + ... + b^(m-1)` for some `m ≥ 3`: its digits
 are all equal to some `d`, so `p = d * (1 + b + ... + b^(k-1))`; then `d = 1` because `d < b < p`,
 and `k ≥ 3` because `k ≤ 2` would give `p ≤ 1` or `p = b + 1`. -/
-theorem OMA.S_oeis_a119598_aux.repunit_of_brazilian {p b : ℕ} (hp : p.Prime)
-    (h : OMA.S_oeis_a119598.IsBrazilianInBase p b) :
+theorem repunit_of_brazilian {p b : ℕ} (hp : p.Prime)
+    (h : IsBrazilianInBase p b) :
     ∃ m, 3 ≤ m ∧ p = ∑ i ∈ Finset.range m, b ^ i := by
   obtain ⟨hb1, hb2, hall⟩ := h
   have hp2 : 2 ≤ p := hp.two_le
@@ -31,7 +35,7 @@ theorem OMA.S_oeis_a119598_aux.repunit_of_brazilian {p b : ℕ} (hp : p.Prime)
   have hdb : d < b := Nat.digits_lt_base hb1 hd
   have hval : d * ∑ i ∈ Finset.range k, b ^ i = p := by
     have h0 := Nat.ofDigits_digits b p
-    rwa [hrep, OMA.S_oeis_a119598_aux.ofDigits_replicate] at h0
+    rwa [hrep, ofDigits_replicate] at h0
   have hd1 : d = 1 := by
     rcases hp.eq_one_or_self_of_dvd d ⟨_, hval.symm⟩ with h1 | h1
     · exact h1
@@ -43,21 +47,21 @@ theorem OMA.S_oeis_a119598_aux.repunit_of_brazilian {p b : ℕ} (hp : p.Prime)
   have hk3' : k < 3 := by omega
   interval_cases k <;> simp [Finset.sum_range_succ] at hval <;> omega
 
+end OMA.S_oeis_a119598_aux
+
+open OMA.S_oeis_a119598_aux in
 theorem OMA.solution : type_of% @OMA.S_oeis_a119598.main := by
   intro hG
   refine ⟨⟨by norm_num, by norm_num⟩, fun p => ⟨?_, ?_⟩⟩
-  · rintro ⟨hp, b, c, hbc, hb, hc⟩
-    obtain ⟨m, hm, hpm⟩ := OMA.S_oeis_a119598_aux.repunit_of_brazilian hp hb
-    obtain ⟨n, hn, hpn⟩ := OMA.S_oeis_a119598_aux.repunit_of_brazilian hp hc
-    rcases Nat.lt_or_gt_of_ne hbc with h | h
-    · rcases hG c b n m hb.1 h (by omega) (by omega) (hpn.symm.trans hpm) with
-        ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩
-      · exact Or.inl (hpn.trans (by decide))
-      · exact Or.inr (hpn.trans (by decide))
-    · rcases hG b c m n hc.1 h (by omega) (by omega) (hpm.symm.trans hpn) with
-        ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩
-      · exact Or.inl (hpm.trans (by decide))
-      · exact Or.inr (hpm.trans (by decide))
+  · rintro ⟨hp, b, c, different, hb, hc⟩
+    wlog order : c < b generalizing b c with swapped
+    · exact swapped c b different.symm hc hb (by omega)
+    obtain ⟨m, hm, valueB⟩ := repunit_of_brazilian hp hb
+    obtain ⟨n, hn, valueC⟩ := repunit_of_brazilian hp hc
+    rcases hG b c m n hc.1 order (by omega) (by omega) (valueB.symm.trans valueC) with
+      ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩
+    · exact Or.inl (valueB.trans (by decide))
+    · exact Or.inr (valueB.trans (by decide))
   · rintro (rfl | rfl)
     · refine ⟨by norm_num, 2, 5, by norm_num, ⟨by norm_num, by norm_num, ?_⟩,
         ⟨by norm_num, by norm_num, ?_⟩⟩ <;> norm_num
