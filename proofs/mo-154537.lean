@@ -10,7 +10,7 @@ private def rowTab {r : ℕ} (a b : Shape r) : Copies b ≃ Boxes a (plus a b) w
   toFun := fun ⟨i,k⟩ => ⟨(i, a.val i + k.val), by simp [plus, k.isLt]⟩
   invFun := fun ⟨⟨i,c⟩,h⟩ => ⟨i, ⟨c - a.val i, by change a.val i ≤ c ∧ c < a.val i + b.val i at h; omega⟩⟩
   left_inv := by rintro ⟨i,k⟩; simp
-  right_inv := by rintro ⟨⟨i,c⟩,h⟩; apply Subtype.ext; simp [Nat.add_sub_of_le h.1]
+  right_inv := by grind
 
 private theorem stepLR {r : ℕ} (a b : Shape r) : LR a b (plus a b) := by
   refine ⟨fun i => Nat.le_add_right _ _, rowTab a b, ?_, ?_, ?_⟩

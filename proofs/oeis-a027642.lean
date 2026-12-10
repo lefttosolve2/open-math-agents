@@ -35,8 +35,7 @@ theorem constantCoeff_H (j : ℕ) :
 
 theorem constantCoeff_H_ne_zero (j : ℕ) : constantCoeff (H j) ≠ 0 := by
   rw [constantCoeff_H]
-  exact div_ne_zero (by exact_mod_cast Nat.factorial_ne_zero j)
-    (by exact_mod_cast Nat.factorial_ne_zero (2*j))
+  positivity
 
 theorem H_ne_zero (j : ℕ) : H j ≠ 0 := by
   intro hz
@@ -49,8 +48,7 @@ theorem isUnit_H (j : ℕ) : IsUnit (H j) := by
   exact isUnit_iff_ne_zero.mpr (constantCoeff_H_ne_zero j)
 
 theorem h_recur_zero (j : ℕ) : h j 0 = (4*(j:ℚ)+2)*h (j+1) 0 := by
-  have hf (k : ℕ) : (k.factorial : ℚ) ≠ 0 := by
-    exact_mod_cast Nat.factorial_ne_zero k
+  have hf (k : ℕ) : (k.factorial : ℚ) ≠ 0 := by positivity
   unfold h
   field_simp [hf]
   have hj : 2*(j+1)+2*0 = 2*j+1+1 := by omega
@@ -60,8 +58,7 @@ theorem h_recur_zero (j : ℕ) : h j 0 = (4*(j:ℚ)+2)*h (j+1) 0 := by
 
 theorem h_recur_succ (j n : ℕ) :
     h j (n+1) = (4*(j:ℚ)+2)*h (j+1) (n+1) + h (j+2) n := by
-  have hf (k : ℕ) : (k.factorial : ℚ) ≠ 0 := by
-    exact_mod_cast Nat.factorial_ne_zero k
+  have hf (k : ℕ) : (k.factorial : ℚ) ≠ 0 := by positivity
   unfold h
   field_simp [hf]
   have h1 : j+(n+1) = j+n+1 := by omega
@@ -122,11 +119,7 @@ theorem ratio_step (j : ℕ) :
   have hd : ratio j - C (4*(j:ℚ)+2) = X^2*H (j+2)*(H (j+1))⁻¹ := by
     unfold ratio
     rw [h1]
-    calc
-      (C (4*(j:ℚ)+2)*H (j+1)+X^2*H (j+2))*(H (j+1))⁻¹ - C (4*(j:ℚ)+2)
-          = C (4*(j:ℚ)+2)*(H (j+1)*(H (j+1))⁻¹) +
-            X^2*H (j+2)*(H (j+1))⁻¹ - C (4*(j:ℚ)+2) := by ring
-      _ = X^2*H (j+2)*(H (j+1))⁻¹ := by rw [hv]; ring
+    grind
   have he : C (4*((j+1:ℕ):ℚ)+2)*ratio (j+2)+X^2 =
       H (j+1)*(H (j+3))⁻¹ := by
     unfold ratio
@@ -177,14 +170,9 @@ lemma coeff_mul_of_lower_zero (n : ℕ) (f g : ℚ⟦X⟧)
   apply Finset.sum_eq_single (n, 0)
   · intro p hp hne
     have hp' := Finset.HasAntidiagonal.mem_antidiagonal.mp hp
-    have hlt : p.1 < n := by
-      by_contra h
-      have he : p = (n, 0) := by
-        apply Prod.ext <;> omega
-      exact hne he
+    have hlt : p.1 < n := by grind
     rw [hf p.1 hlt, zero_mul]
-  · intro hnot
-    exact (hnot (Finset.HasAntidiagonal.mem_antidiagonal.mpr (by simp))).elim
+  · simp
 
 /-- A positive coefficient shift cannot support a nonzero infinite tail family
 when every multiplier has nonzero constant coefficient. -/
@@ -200,11 +188,7 @@ lemma shifted_chain_zero (d U : ℕ → ℚ⟦X⟧)
       have he := congrArg (coeff n) (hrec k)
       rw [coeff_mul_of_lower_zero n (d k) (U k)
         (fun i hi => ih i hi k), coeff_X_pow_mul'] at he
-      have hz : (if 4 ≤ n then coeff (n - 4) (d (k + 1)) else 0) = 0 := by
-        by_cases hn : 4 ≤ n
-        · rw [if_pos hn]
-          exact ih (n - 4) (by omega) (k + 1)
-        · rw [if_neg hn]
+      have hz : (if 4 ≤ n then coeff (n - 4) (d (k + 1)) else 0) = 0 := by grind
       rw [hz] at he
       exact (mul_eq_zero.mp he).resolve_right (hU k)
   intro k
@@ -267,13 +251,12 @@ lemma half_pow_even (n : ℕ) : (1 / 2 : ℚ) ^ (2 * n) = 1 / (4 : ℚ) ^ n := b
   calc
     _ = ((1 / 2 : ℚ) ^ 2) ^ n := pow_mul _ _ _
     _ = (1 / 4 : ℚ) ^ n := by norm_num
-    _ = 1 / (4 : ℚ) ^ n := by simp only [one_div, inv_pow]
+    _ = 1 / (4 : ℚ) ^ n := by simp
 
 lemma h_zero_half (n : ℕ) :
     h 0 n = (1 / 2 : ℚ) ^ (2 * n) / ((2 * n).factorial : ℚ) := by
-  have hn : (n.factorial : ℚ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero n
-  have h2n : ((2 * n).factorial : ℚ) ≠ 0 := by
-    exact_mod_cast Nat.factorial_ne_zero (2 * n)
+  have hn : (n.factorial : ℚ) ≠ 0 := by positivity
+  have h2n : ((2 * n).factorial : ℚ) ≠ 0 := by positivity
   have hp : (4 : ℚ) ^ n ≠ 0 := pow_ne_zero _ (by norm_num)
   rw [h, half_pow_even]
   simp only [Nat.zero_add, Nat.mul_zero]
@@ -281,12 +264,10 @@ lemma h_zero_half (n : ℕ) :
 
 lemma h_one_half (n : ℕ) :
     h 1 n = (1 / 2 : ℚ) ^ (2 * n + 1) / ((2 * n + 1).factorial : ℚ) := by
-  have hn : (n.factorial : ℚ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero n
-  have hg : ((2 * n + 1).factorial : ℚ) ≠ 0 := by
-    exact_mod_cast Nat.factorial_ne_zero (2 * n + 1)
+  have hn : (n.factorial : ℚ) ≠ 0 := by positivity
+  have hg : ((2 * n + 1).factorial : ℚ) ≠ 0 := by positivity
   have hp : (4 : ℚ) ^ n ≠ 0 := pow_ne_zero _ (by norm_num)
-  have hd : (2 * (n : ℚ) + 1 + 1) ≠ 0 := by
-    exact_mod_cast Nat.succ_ne_zero (2 * n + 1)
+  have hd : (2 * (n : ℚ) + 1 + 1) ≠ 0 := by grind
   rw [h, show 1 + n = n + 1 by omega,
     show 2 * 1 + 2 * n = (2 * n + 1) + 1 by omega,
     Nat.factorial_succ, Nat.factorial_succ, pow_succ, half_pow_even]
@@ -316,8 +297,7 @@ lemma H0_add_X_H1 : H 0 + X * H 1 = rescale (1 / 2 : ℚ) (exp ℚ) := by
 @[simp] lemma rescale_neg_H (j : ℕ) : rescale (-1 : ℚ) (H j) = H j := by
   ext n
   obtain ⟨k, hk | hk⟩ := Nat.even_or_odd' n
-  · rw [hk]
-    simp [coeff_H_even, pow_mul]
+  · simp_all
   · rw [hk]
     simp [coeff_H_odd]
 
@@ -325,9 +305,7 @@ lemma H0_sub_X_H1 : H 0 - X * H 1 = rescale (- (1 / 2 : ℚ)) (exp ℚ) := by
   have he := congrArg (rescale (-1 : ℚ)) H0_add_X_H1
   simpa [rescale_X, rescale_rescale, sub_eq_add_neg] using he
 
-lemma bernoulliEgf_eq_standard : bernoulliEgf = bernoulliPowerSeries ℚ := by
-  ext n
-  simp [bernoulliEgf, bernoulliPowerSeries]
+lemma bernoulliEgf_eq_standard : bernoulliEgf = bernoulliPowerSeries ℚ := by rfl
 
 lemma exp_sub_one_ne_zero : exp ℚ - 1 ≠ 0 := by
   intro he
@@ -349,21 +327,11 @@ theorem bernoulli_eq_Q : bernoulliEgf = (1 / 2 : ℚ) • Q 0 - X := by
     rw [← map_mul]
     norm_num
   let K : ℚ⟦X⟧ := C (1 / 2 : ℚ) * (H 0 * (H 1)⁻¹ - X)
-  have hsmall : K * (2 * X * H 1) = X * (H 0 - X * H 1) := by
-    calc
-      _ = (2 * C (1 / 2 : ℚ)) * X *
-          (H 0 * (H 1 * (H 1)⁻¹) - X * H 1) := by dsimp [K]; ring
-      _ = _ := by rw [hhalf, hinv]; ring
+  have hsmall : K * (2 * X * H 1) = X * (H 0 - X * H 1) := by grind
   have hfactor : exp ℚ - 1 = (2 * X * H 1) * (H 0 + X * H 1) := by
     rw [← hsquare, ← hprod]
     ring
-  have hK : K * (exp ℚ - 1) = X := by
-    calc
-      _ = (K * (2 * X * H 1)) * (H 0 + X * H 1) := by
-        rw [hfactor]
-        ring
-      _ = X * ((H 0 + X * H 1) * (H 0 - X * H 1)) := by rw [hsmall]; ring
-      _ = X := by rw [hprod, mul_one]
+  have hK : K * (exp ℚ - 1) = X := by grind
   have hb : bernoulliEgf = K := by
     apply mul_right_cancel₀ exp_sub_one_ne_zero
     rw [bernoulliEgf_eq_standard, bernoulliPowerSeries_mul_exp_sub_one, hK]
@@ -371,10 +339,7 @@ theorem bernoulli_eq_Q : bernoulliEgf = (1 / 2 : ℚ) • Q 0 - X := by
   norm_num only [Nat.mul_zero, Nat.zero_add]
   change C (1 / 2 : ℚ) * (H 0 * (H 1)⁻¹ - X) =
     C (1 / 2 : ℚ) * (X + H 0 * (H 1)⁻¹) - X
-  calc
-    _ = C (1 / 2 : ℚ) * (X + H 0 * (H 1)⁻¹) -
-        (2 * C (1 / 2 : ℚ)) * X := by ring
-    _ = _ := by rw [hhalf, one_mul]
+  grind
 
 end A027642Proof
 

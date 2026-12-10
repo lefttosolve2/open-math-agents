@@ -18,12 +18,7 @@ private lemma reach_from_le_n {a : ℕ → ℕ} {n x u v : ℕ}
   | @head y z hyz _ ih =>
     rcases ih hyz.2.1 with ⟨hz_lt, hz_reach⟩ | ⟨w, hw⟩
     · by_cases hy : y = n
-      · subst hy
-        have hbn : Function.update a y x y = x := Function.update_self y x a
-        rcases hyz with ⟨hz1, _, hstep⟩
-        rw [hbn] at hstep
-        have hzx : z + x = y := by omega
-        exact Or.inr ⟨z, hz1, by omega, hzx, hz_reach⟩
+      · grind
       · have hy_lt : y < n := by omega
         have hby : Function.update a n x y = a y := Function.update_of_ne hy x a
         rcases hyz with ⟨hz1, _, hstep⟩
@@ -46,9 +41,7 @@ private lemma reach_all_and_interval {a : ℕ → ℕ} (ha : IsA362248 a) :
     by_cases hn2 : 2 ≤ n
     · set R : Finset ℕ := (Finset.Icc 1 (n - 1)).filter fun i => Reach a (n - 1) i (n - 1)
       have hcard : a n = R.card := ha.2 n hn2
-      have hmem_top : n - 1 ∈ R := by
-        simp only [R, Finset.mem_filter, Finset.mem_Icc]
-        exact ⟨⟨by omega, le_rfl⟩, Relation.ReflTransGen.refl⟩
+      have hmem_top : n - 1 ∈ R := by grind
       have hne : R.Nonempty := ⟨n - 1, hmem_top⟩
       have hup : ∀ i ∈ R, ∀ k, i ≤ k → k ≤ n - 1 → k ∈ R := by
         intro i hi k hik hkn
@@ -58,18 +51,14 @@ private lemma reach_all_and_interval {a : ℕ → ℕ} (ha : IsA362248 a) :
         exact (reach_mono hkn hk_all).trans hi.2
       set m := R.min' hne
       have hm_mem : m ∈ R := Finset.min'_mem R hne
-      have hm_bounds : 1 ≤ m ∧ m ≤ n - 1 := by
-        have := (Finset.mem_filter.mp hm_mem).1
-        exact Finset.mem_Icc.mp this
+      have hm_bounds : 1 ≤ m ∧ m ≤ n - 1 := by grind
       have hR_eq_Icc : R = Finset.Icc m (n - 1) := by
         ext k
         constructor
         · intro hk
           have hk_le : k ≤ n - 1 := (Finset.mem_Icc.mp (Finset.mem_filter.mp hk).1).2
           exact Finset.mem_Icc.mpr ⟨Finset.min'_le R k hk, hk_le⟩
-        · intro hk
-          rcases Finset.mem_Icc.mp hk with ⟨hmk, hkn⟩
-          exact hup m hm_mem k hmk hkn
+        · grind
       have hcard_Icc : R.card = n - m := by
         rw [hR_eq_Icc, Nat.card_Icc]
         omega
@@ -85,8 +74,7 @@ private lemma reach_all_and_interval {a : ℕ → ℕ} (ha : IsA362248 a) :
       · subst hjeq; exact Relation.ReflTransGen.refl
       · have hstep1 : Reach a n n (n - a n) :=
           Relation.ReflTransGen.single ⟨by omega, by omega, Or.inr (by omega)⟩
-        have hmem_m : n - a n ∈ R := by
-          rw [hR_final]; exact Finset.mem_Icc.mpr ⟨le_rfl, by omega⟩
+        have hmem_m : n - a n ∈ R := by grind
         have hstep2 : Reach a n (n - a n) (n - 1) :=
           reach_mono (by omega) (Finset.mem_filter.mp hmem_m).2
         have hstep3 : Reach a n (n - 1) j :=
@@ -112,9 +100,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a362248.main := by
   refine ⟨?_, ?_⟩
   · intro j hj
     rw [Function.update_eq_self]
-    have hj' : j ∈ Finset.Icc 1 n := by
-      rcases Finset.mem_Icc.mp hj with ⟨h1, h2⟩
-      exact Finset.mem_Icc.mpr ⟨h1, by omega⟩
+    have hj' : j ∈ Finset.Icc 1 n := by grind
     exact hmain.1 j hj'
   · intro x hx
     have hreach := hx (n - 1) (Finset.mem_Icc.mpr ⟨by omega, le_rfl⟩)

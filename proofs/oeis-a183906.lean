@@ -130,14 +130,12 @@ theorem card_le_eq {N : ℕ} (x : Fin N → Fin 4) (w : Fin 4) :
     congr 1
     ext t
     simp only [mem_filter, mem_univ, true_and]
-    exact ⟨fun h => h.2, fun h => ⟨h ▸ hv.2, h⟩⟩
+    omega
   · intro t ht
     simp only [coe_filter, mem_univ, true_and, Set.mem_ofPred_eq] at ht ⊢
     exact ht
 
-theorem card_le0 {N : ℕ} (x : Fin N → Fin 4) : #{t | x t ≤ 0} = cnt x 0 := by
-  rw [card_le_eq, show (univ.filter (· ≤ (0 : Fin 4)) : Finset (Fin 4)) = {0} by decide,
-    sum_singleton]
+theorem card_le0 {N : ℕ} (x : Fin N → Fin 4) : #{t | x t ≤ 0} = cnt x 0 := by aesop
 
 theorem card_le1 {N : ℕ} (x : Fin N → Fin 4) : #{t | x t ≤ 1} = cnt x 0 + cnt x 1 := by
   rw [card_le_eq, show (univ.filter (· ≤ (1 : Fin 4)) : Finset (Fin 4)) = {0, 1} by decide,
@@ -161,7 +159,7 @@ theorem arr_mono (N a b c : ℕ) : Monotone (arr N a b c) := by
   intro i j hij
   have hij' : (i : ℕ) ≤ j := hij
   unfold arr
-  split_ifs <;> first | decide | (exfalso; omega)
+  grind
 
 theorem arr_le0 (N a b c : ℕ) (i : Fin N) : arr N a b c i ≤ 0 ↔ (i : ℕ) < a := by
   unfold arr
@@ -169,11 +167,11 @@ theorem arr_le0 (N a b c : ℕ) (i : Fin N) : arr N a b c i ≤ 0 ↔ (i : ℕ) 
 
 theorem arr_le1 (N a b c : ℕ) (i : Fin N) : arr N a b c i ≤ 1 ↔ (i : ℕ) < a + b := by
   unfold arr
-  split_ifs <;> simp [Fin.le_def] <;> omega
+  grind
 
 theorem arr_le2 (N a b c : ℕ) (i : Fin N) : arr N a b c i ≤ 2 ↔ (i : ℕ) < a + b + c := by
   unfold arr
-  split_ifs <;> simp [Fin.le_def] <;> omega
+  grind
 
 theorem cnt_arr (N a b c : ℕ) (h : a + b + c ≤ N) :
     cnt (arr N a b c) 0 = a ∧ cnt (arr N a b c) 1 = b ∧ cnt (arr N a b c) 2 = c ∧
@@ -216,8 +214,7 @@ theorem mem_S {N : ℕ} {l : Fin 4 →₀ ℕ} : l ∈ S N ↔ l 0 + l 1 + l 2 +
   constructor
   · rintro ⟨⟨h, -⟩, hW⟩
     exact ⟨h, hW⟩
-  · rintro ⟨h, hW⟩
-    exact ⟨⟨h, subset_univ _⟩, hW⟩
+  · simp
 
 theorem cnt_arr_fun (N : ℕ) (l : Fin 4 →₀ ℕ) (h : l 0 + l 1 + l 2 + l 3 = N) :
     cnt (arr N (l 0) (l 1) (l 2)) = ⇑l := by
@@ -227,9 +224,7 @@ theorem cnt_arr_fun (N : ℕ) (l : Fin 4 →₀ ℕ) (h : l 0 + l 1 + l 2 + l 3 
   · exact c0
   · exact c1
   · exact c2
-  · show cnt (arr N (l 0) (l 1) (l 2)) 3 = l 3
-    rw [c3]
-    omega
+  · grind
 
 theorem card_good (N : ℕ) [DecidablePred (fun x : Fin N → Fin 4 => Good x)] :
     #(univ.filter (fun x : Fin N → Fin 4 => Good x)) = #(S N) := by
@@ -293,37 +288,20 @@ theorem W_cap (m : Fin 4 → ℕ) : W (fun v => min (m v) 3) ↔ W m := by
   refine forall_congr' fun v => imp_congr ?_ (exists_congr fun u => forall_congr' fun y => ?_)
   · rw [lt_min_iff]
     omega
-  · rw [le_min_iff]
-    have := hind v y
-    have := hind u y
-    have := hind (v - u) y
-    omega
+  · grind
 
 theorem sum_P_indicator (l : Fin 4 →₀ ℕ) :
     (∑ c ∈ P, if ∀ v, min (l v) 3 = (c v : ℕ) then (1 : ℤ) else 0) =
       if W ⇑l then 1 else 0 := by
   set cl : Fin 4 → Fin 4 := fun v => ⟨min (l v) 3, by omega⟩
-  have key : ∀ c : Fin 4 → Fin 4, (∀ v, min (l v) 3 = (c v : ℕ)) ↔ c = cl := by
-    intro c
-    constructor
-    · intro h
-      funext v
-      exact Fin.ext (h v).symm
-    · rintro rfl v
-      rfl
+  have key : ∀ c : Fin 4 → Fin 4, (∀ v, min (l v) 3 = (c v : ℕ)) ↔ c = cl := by grind
   have hmem : cl ∈ P ↔ W ⇑l := by
     rw [P, mem_filter]
     have hc := W_cap ⇑l
-    exact ⟨fun h => hc.1 h.2, fun h => ⟨mem_univ _, hc.2 h⟩⟩
+    grind
   by_cases hW : W ⇑l
-  · rw [if_pos hW, sum_eq_single_of_mem cl (hmem.2 hW)]
-    · exact if_pos ((key cl).2 rfl)
-    · intro c _ hc
-      exact if_neg fun h => hc ((key c).1 h)
-  · rw [if_neg hW]
-    refine sum_eq_zero fun c hc => if_neg fun h => hW (hmem.1 ?_)
-    rw [← (key c).1 h]
-    exact hc
+  · simp_all
+  · simp_all
 
 theorem F_eq : F = ∑ c ∈ P, ∏ v, phi (c v) := by
   ext N
@@ -347,8 +325,7 @@ theorem phi_three : (1 - X) * phi 3 = X ^ 3 := by
   ext k
   rw [sub_mul, one_mul, map_sub, coeff_X_pow]
   rcases k with _ | k
-  · rw [coeff_zero_X_mul, phi, coeff_mk]
-    simp
+  · aesop
   · rw [coeff_succ_X_mul, phi, coeff_mk, coeff_mk]
     show ((if min (k + 1) 3 = 3 then 1 else 0) - (if min k 3 = 3 then 1 else 0) : ℤ) =
       if k + 1 = 3 then 1 else 0
@@ -358,10 +335,7 @@ theorem phi_mul (j : Fin 4) : (1 - X) * phi j = X ^ (j : ℕ) * (1 - X) ^ (e3 j)
   by_cases hj : j = 3
   · subst j
     simpa [e3] using phi_three
-  have hv : j.val < 3 := by
-    have hne : j.val ≠ 3 := fun h => hj (Fin.ext h)
-    have := j.isLt
-    omega
+  have hv : j.val < 3 := by omega
   rw [phi_below_three j hv]
   simp [e3, hj, mul_comm]
 

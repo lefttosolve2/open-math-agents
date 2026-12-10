@@ -128,56 +128,37 @@ lemma card_odd (n : ℕ) (p : Fin 4) : (odd n p).card = (S n).card := by
     simp only [S, odd, mem_filter, mem_univ, true_and] at hx ⊢
     obtain ⟨h1, h2, h3⟩ := hx
     refine ⟨fun i => ?_, ?_, fun i hi => ⟨?_, fun j hj => ?_⟩⟩
-    · split_ifs
-      · simp only
-        omega
-      · exact h1
+    · grind
     · have := sum_odd n p x (n - 3 * x.val)
       simp only [apply_ite Fin.val, Fin.val_mk] at this ⊢
       rw [this]
       omega
-    · rw [if_neg hi, if_pos trivial]
-      intro e
-      have := congrArg Fin.val e
-      simp only at this
-      exact h3 this.symm
+    · grind
     · rw [if_neg hi, if_neg hj]
   · intro c hc
     simp only [S, odd, mem_filter, mem_univ, true_and] at hc ⊢
     obtain ⟨h1, h2, h3⟩ := hc
     have hq : p + 1 ≠ p := by fin_cases p <;> decide
     have hsum : ∑ i, (c i).val = (c p).val + 3 * (c (p + 1)).val := by
-      have e : ∀ i, (c i).val = if i = p then (c p).val else (c (p + 1)).val := by
-        intro i
-        split_ifs with hi
-        · rw [hi]
-        · rw [(h3 i hi).2 (p + 1) hq]
+      have e : ∀ i, (c i).val = if i = p then (c p).val else (c (p + 1)).val := by grind
       rw [Finset.sum_congr rfl (fun i _ => e i), sum_odd]
     have hs : (c p).val + 3 * (c (p + 1)).val = n := by omega
     have hne := (h3 (p + 1) hq).1
     refine ⟨h1 _, by have := h1 p; omega, fun e => hne ?_⟩
     apply Fin.ext
     omega
-  · intro x _
-    exact if_neg (by fin_cases p <;> decide)
+  · simp
   · intro c hc
     simp only [odd, mem_filter, mem_univ, true_and] at hc
     obtain ⟨h1, h2, h3⟩ := hc
     have hq : p + 1 ≠ p := by fin_cases p <;> decide
     have hsum : ∑ i, (c i).val = (c p).val + 3 * (c (p + 1)).val := by
-      have e : ∀ i, (c i).val = if i = p then (c p).val else (c (p + 1)).val := by
-        intro i
-        split_ifs with hi
-        · rw [hi]
-        · rw [(h3 i hi).2 (p + 1) hq]
+      have e : ∀ i, (c i).val = if i = p then (c p).val else (c (p + 1)).val := by grind
       rw [Finset.sum_congr rfl (fun i _ => e i), sum_odd]
     have hs : (c p).val + 3 * (c (p + 1)).val = n := by omega
     funext i
     split_ifs with hi
-    · rw [hi]
-      apply Fin.ext
-      simp only
-      omega
+    · grind
     · exact ((h3 i hi).2 (p + 1) hq).symm
 
 lemma card_S (n : ℕ) (hn : 1 ≤ n) :
@@ -200,8 +181,7 @@ lemma card_S (n : ℕ) (hn : 1 ≤ n) :
     split_ifs with h4
     · simp only [mem_singleton]
       omega
-    · simp only [Finset.notMem_empty, not_false_eq_true, and_true]
-      omega
+    · grind
   rw [e1, e2]
   split_ifs with h4
   · rw [Finset.card_sdiff, Finset.singleton_inter_of_mem (by simp only [mem_Icc]; omega)]
@@ -221,12 +201,8 @@ lemma a_formula (n : ℕ) (hn : 1 ≤ n) : a n + 3 * (if n % 4 = 0 then 1 else 0
     unfold DM Shape at this
     rw [this]
     constructor
-    · rintro ⟨h1, h2, (h3 | ⟨p, hp⟩)⟩
-      · exact Or.inl ⟨h1, h2, h3⟩
-      · exact Or.inr ⟨p, h1, h2, hp⟩
-    · rintro (⟨h1, h2, h3⟩ | ⟨p, h1, h2, hp⟩)
-      · exact ⟨h1, h2, Or.inl h3⟩
-      · exact ⟨h1, h2, Or.inr ⟨p, hp⟩⟩
+    · tauto
+    · tauto
   have hdisj : Disjoint ((univ : Finset (Fin 4 → Fin (n + 1))).filter
         (fun c => (∀ i, 0 < (c i).val) ∧ ∑ i, (c i).val = n ∧ ∀ i j, c i = c j))
       (univ.biUnion (odd n)) := by
@@ -251,7 +227,7 @@ lemma a_formula (n : ℕ) (hn : 1 ≤ n) : a n + 3 * (if n % 4 = 0 then 1 else 0
   rw [hsplit, Finset.card_union_of_disjoint hdisj, card_all, Finset.card_biUnion hpair]
   simp only [card_odd, Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul]
   have := card_S n hn
-  split_ifs at this ⊢ with h1 h2 h2 <;> omega
+  grind
 
 lemma a_small : a 1 = 0 ∧ a 2 = 0 ∧ a 3 = 0 ∧ a 4 = 1 ∧ a 5 = 4 ∧ a 6 = 4 ∧ a 7 = 8 := by
   have h1 := a_formula 1 (by norm_num)
@@ -283,9 +259,7 @@ lemma a_rec (n : ℕ) : (a (n + 8) : ℤ) = a (n + 5) + a (n + 4) - a (n + 1) :=
     at h8
   rw [show (n + 4 - 1) / 3 = (n + 1 - 1) / 3 + 1 by omega] at h4
   rw [show (n + 5) % 4 = (n + 1) % 4 by omega] at h5
-  have : (a (n + 8) : ℤ) + a (n + 1) = a (n + 5) + a (n + 4) := by
-    have : a (n + 8) + a (n + 1) = a (n + 5) + a (n + 4) := by omega
-    exact_mod_cast this
+  have : (a (n + 8) : ℤ) + a (n + 1) = a (n + 5) + a (n + 4) := by omega
   linarith
 
 /-- The recurrence of the entry, for n > 10. -/
