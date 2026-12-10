@@ -15,12 +15,12 @@ lemma SmoothFun.ext {f g : SmoothFun U E} (h : ∀ x : U, f x = g x) : f = g := 
   exact (SmoothFun.mk.injEq _ _ _ _).mpr (funext h)
 
 omit [NormedSpace ℝ V] [NormedSpace ℂ E] in
-lemma extendZero_of_mem {f : U → E} {x : V} (hx : x ∈ (U : Set V)) :
+lemma zn {f : U → E} {x : V} (hx : x ∈ (U : Set V)) :
     extendZero (U : Set V) f x = f ⟨x, hx⟩ := by
   simp [extendZero, hx]
 
 omit [NormedSpace ℝ V] [NormedSpace ℂ E] in
-lemma extendZero_of_not_mem {f : U → E} {x : V} (hx : x ∉ (U : Set V)) :
+lemma zh {f : U → E} {x : V} (hx : x ∉ (U : Set V)) :
     extendZero (U : Set V) f x = 0 := by
   simp [extendZero, hx]
 
@@ -54,7 +54,7 @@ lemma extendZero_smul (c : ℂ) (f : SmoothFun U E) :
   · simp [extendZero, hx]; rfl
   · simp [extendZero, hx]
 
-lemma withSeminorms_smoothSeminormFamily (U : TopologicalSpace.Opens V) (E : Type*)
+lemma zb (U : TopologicalSpace.Opens V) (E : Type*)
     [NormedAddCommGroup E] [NormedSpace ℂ E] :
     WithSeminorms (smoothSeminormFamily U E) :=
   ⟨rfl⟩
@@ -70,37 +70,31 @@ lemma smoothSeminorm_bddAbove (K : CompactIn U) (k : ℕ) (f : SmoothFun U E) :
   rintro _ ⟨x, rfl⟩
   exact hM ⟨x.1, x.2, rfl⟩
 
-lemma norm_iteratedFDeriv_le_smoothSeminorm (K : CompactIn U) (k : ℕ) (f : SmoothFun U E)
+lemma zi (K : CompactIn U) (k : ℕ) (f : SmoothFun U E)
     {x : V} (hx : x ∈ K.1) :
     ‖iteratedFDeriv ℝ k (extendZero (U : Set V) f.toFun) x‖ ≤ smoothSeminorm U E K k f :=
   le_ciSup (smoothSeminorm_bddAbove K k f) ⟨x, hx⟩
 
-lemma smoothSeminorm_le_of_forall (K : CompactIn U) (k : ℕ) (f : SmoothFun U E) {C : ℝ}
+lemma zm (K : CompactIn U) (k : ℕ) (f : SmoothFun U E) {C : ℝ}
     (hC : 0 ≤ C) (hf : ∀ x ∈ K.1, ‖iteratedFDeriv ℝ k (extendZero (U : Set V) f.toFun) x‖ ≤ C) :
     smoothSeminorm U E K k f ≤ C :=
   Real.iSup_le (fun x => hf x.1 x.2) hC
 
 lemma smoothSeminorm_mono {K₁ K₂ : CompactIn U} (hK : K₁.1 ⊆ K₂.1) (k : ℕ) (f : SmoothFun U E) :
     smoothSeminorm U E K₁ k f ≤ smoothSeminorm U E K₂ k f :=
-  smoothSeminorm_le_of_forall K₁ k f (apply_nonneg _ _) fun _ hx =>
-    norm_iteratedFDeriv_le_smoothSeminorm K₂ k f (hK hx)
+  zm K₁ k f (apply_nonneg _ _) fun _ hx =>
+    zi K₂ k f (hK hx)
 
-lemma norm_apply_le_smoothSeminorm_zero (K : CompactIn U) (f : SmoothFun U E)
-    {x : V} (hx : x ∈ K.1) :
-    ‖f ⟨x, K.2.2 hx⟩‖ ≤ smoothSeminorm U E K 0 f := by
-  have h := norm_iteratedFDeriv_le_smoothSeminorm K 0 f hx
-  rwa [norm_iteratedFDeriv_zero, extendZero_of_mem (K.2.2 hx)] at h
-
-lemma smoothSeminorm_eq_zero_of_eventuallyEq {K : CompactIn U} (k : ℕ) (f : SmoothFun U E)
+lemma zC {K : CompactIn U} (k : ℕ) (f : SmoothFun U E)
     (h : ∀ x ∈ K.1, extendZero (U : Set V) f.toFun =ᶠ[𝓝 x] 0) :
     smoothSeminorm U E K k f = 0 := by
-  refine le_antisymm (smoothSeminorm_le_of_forall K k f le_rfl fun x hx => ?_) (apply_nonneg _ _)
+  refine le_antisymm (zm K k f le_rfl fun x hx => ?_) (apply_nonneg _ _)
   rw [(h x hx).iteratedFDeriv ℝ k |>.eq_of_nhds]
   simp
 
-lemma smoothSeminorm_pureTensor_le (K : CompactIn U) (k : ℕ) (φ : SmoothFun U ℂ) (e : E) :
+lemma zA (K : CompactIn U) (k : ℕ) (φ : SmoothFun U ℂ) (e : E) :
     smoothSeminorm U E K k (pureTensor U φ e) ≤ smoothSeminorm U ℂ K k φ * ‖e‖ := by
-  refine smoothSeminorm_le_of_forall K k _ (mul_nonneg (apply_nonneg _ _) (norm_nonneg _))
+  refine zm K k _ (mul_nonneg (apply_nonneg _ _) (norm_nonneg _))
     fun x hx => ?_
   let L : ℂ →L[ℝ] E := (ContinuousLinearMap.smulRight (1 : ℂ →L[ℂ] ℂ) e).restrictScalars ℝ
   have hEq : extendZero (U : Set V) (pureTensor U φ e).toFun =ᶠ[𝓝 x]
@@ -119,7 +113,7 @@ lemma smoothSeminorm_pureTensor_le (K : CompactIn U) (k : ℕ) (φ : SmoothFun U
       ≤ ‖L‖ * ‖iteratedFDeriv ℝ k (extendZero (U : Set V) φ.toFun) x‖ :=
         L.norm_compContinuousMultilinearMap_le _
     _ ≤ ‖e‖ * smoothSeminorm U ℂ K k φ :=
-        mul_le_mul hL (norm_iteratedFDeriv_le_smoothSeminorm K k φ hx) (norm_nonneg _) (norm_nonneg _)
+        mul_le_mul hL (zi K k φ hx) (norm_nonneg _) (norm_nonneg _)
     _ = smoothSeminorm U ℂ K k φ * ‖e‖ := mul_comm _ _
 
 lemma continuous_pureTensor_left (e : E) : Continuous (fun φ : SmoothFun U ℂ => pureTensor U φ e) := by
@@ -128,13 +122,13 @@ lemma continuous_pureTensor_left (e : E) : Continuous (fun φ : SmoothFun U ℂ 
       map_add' := fun φ₁ φ₂ => SmoothFun.ext fun x => add_smul _ _ _
       map_smul' := fun c φ => SmoothFun.ext fun x => mul_smul _ _ _ }
   change Continuous L
-  refine (withSeminorms_smoothSeminormFamily U ℂ).continuous_of_isBounded
-    (withSeminorms_smoothSeminormFamily U E) L fun ⟨K, k⟩ => ?_
+  refine (zb U ℂ).continuous_of_isBounded
+    (zb U E) L fun ⟨K, k⟩ => ?_
   refine ⟨{(K, k)}, ⟨‖e‖, norm_nonneg e⟩, ?_⟩
   intro φ
   simp only [Seminorm.comp_apply, Finset.sup_singleton, smoothSeminormFamily]
   change smoothSeminorm U E K k (pureTensor U φ e) ≤ ‖e‖ * smoothSeminorm U ℂ K k φ
-  simpa [mul_comm] using smoothSeminorm_pureTensor_le K k φ e
+  simpa [mul_comm] using zA K k φ e
 
 lemma continuous_pureTensor_right (φ : SmoothFun U ℂ) :
     Continuous (fun e : E => pureTensor U φ e) := by
@@ -144,12 +138,12 @@ lemma continuous_pureTensor_right (φ : SmoothFun U ℂ) :
       map_smul' := fun c e => SmoothFun.ext fun x => smul_comm _ _ _ }
   change Continuous L
   refine (norm_withSeminorms ℂ E).continuous_of_isBounded
-    (withSeminorms_smoothSeminormFamily U E) L fun ⟨K, k⟩ => ?_
+    (zb U E) L fun ⟨K, k⟩ => ?_
   refine ⟨{0}, ⟨smoothSeminorm U ℂ K k φ, apply_nonneg _ _⟩, ?_⟩
   intro e
   simp only [Seminorm.comp_apply, Finset.sup_singleton, smoothSeminormFamily]
   change smoothSeminorm U E K k (pureTensor U φ e) ≤ smoothSeminorm U ℂ K k φ * ‖e‖
-  exact smoothSeminorm_pureTensor_le K k φ e
+  exact zA K k φ e
 
 end BasicSmoothFun
 
@@ -199,7 +193,7 @@ noncomputable def countableSmoothSeminorms (U : TopologicalSpace.Opens V) (E : T
 lemma withSeminorms_countableSmoothSeminorms :
     WithSeminorms (countableSmoothSeminorms U E) := by
   rw [SeminormFamily.withSeminorms_iff_nhds_eq_iInf]
-  rw [(SeminormFamily.withSeminorms_iff_nhds_eq_iInf _).mp (withSeminorms_smoothSeminormFamily U E)]
+  rw [(SeminormFamily.withSeminorms_iff_nhds_eq_iInf _).mp (zb U E)]
   refine le_antisymm ?_ ?_
   · refine le_iInf fun ⟨m, k⟩ => ?_
     exact iInf_le _ (opensExhaustion U m, k)
@@ -237,7 +231,7 @@ lemma completeSpace_smoothFun [CompleteSpace E] : CompleteSpace (SmoothFun U E) 
         uniformity (SmoothFun U E) := by
       rw [uniformity_eq_comap_nhds_zero]
       refine mem_comap.mpr ⟨(smoothSeminormFamily U E (K, k)).ball 0 ε, ?_, ?_⟩
-      · exact (withSeminorms_smoothSeminormFamily U E).hasBasis_zero_ball.mem_iff.mpr
+      · exact (zb U E).hasBasis_zero_ball.mem_iff.mpr
           ⟨({(K, k)}, ε), hε, by simp [smoothSeminormFamily]⟩
       · intro p hp
         simpa [Seminorm.mem_ball_zero, smoothSeminormFamily] using hp
@@ -264,7 +258,7 @@ lemma completeSpace_smoothFun [CompleteSpace E] : CompleteSpace (SmoothFun U E) 
         iteratedFDeriv ℝ k (extendZero (U : Set V) (f n).toFun) x.1 := by
       rw [extendZero_sub, iteratedFDeriv_sub_apply hfm hfn]
     rw [← hsub]
-    exact (norm_iteratedFDeriv_le_smoothSeminorm K k (f m - f n) (Set.mem_singleton x.1)).trans_lt
+    exact (zi K k (f m - f n) (Set.mem_singleton x.1)).trans_lt
       (hN m hm n hn)
   -- Choose pointwise limits g k x for x ∈ U (and 0 outside U)
   let g : ∀ (k : ℕ), V → ContinuousMultilinearMap ℝ (fun _ : Fin k => V) E := fun k x =>
@@ -302,7 +296,7 @@ lemma completeSpace_smoothFun [CompleteSpace E] : CompleteSpace (SmoothFun U E) 
           iteratedFDeriv ℝ k (extendZero (U : Set V) (f n).toFun) x := by
         rw [extendZero_sub, iteratedFDeriv_sub_apply hfm hfn]
       rw [← hsub]
-      exact ((norm_iteratedFDeriv_le_smoothSeminorm K k (f m - f n) hx).trans_lt (hN m hm n hn)).le
+      exact ((zi K k (f m - f n) hx).trans_lt (hN m hm n hn)).le
     linarith
   -- Locally uniform convergence on U
   have hg_locUnif : ∀ k : ℕ,
@@ -378,13 +372,13 @@ lemma completeSpace_smoothFun [CompleteSpace E] : CompleteSpace (SmoothFun U E) 
       exact hhd.differentiableAt.differentiableWithinAt
   let lim : SmoothFun U E := ⟨limFun, hlim_cd⟩
   refine ⟨lim, ?_⟩
-  rw [(withSeminorms_smoothSeminormFamily U E).tendsto_nhds f lim]
+  rw [(zb U E).tendsto_nhds f lim]
   intro ⟨K, k⟩ ε hε
   rcases Metric.tendstoUniformlyOn_iff.mp (hg_unif k K) (ε / 2) (half_pos hε) |> eventually_atTop.mp with
     ⟨N, hN⟩
   refine eventually_atTop.mpr ⟨N, fun m hm => ?_⟩
   have hle : smoothSeminorm U E K k (f m - lim) ≤ ε / 2 := by
-    refine smoothSeminorm_le_of_forall K k (f m - lim) (half_pos hε).le fun x hx => ?_
+    refine zm K k (f m - lim) (half_pos hε).le fun x hx => ?_
     have hfm : ContDiffAt ℝ (k : WithTop ℕ∞) (extendZero (U : Set V) (f m).toFun) x :=
       ((f m).contDiffOn.contDiffAt (U.isOpen.mem_nhds (K.2.2 hx))).of_le (by exact_mod_cast le_top)
     have hfl : ContDiffAt ℝ (k : WithTop ℕ∞) (extendZero (U : Set V) lim.toFun) x :=
@@ -433,7 +427,7 @@ lemma joint_continuity_of_clm {W : Type*} [NormedAddCommGroup W] [NormedSpace �
     refine Set.eq_univ_of_forall fun u => ?_
     have hcont : Continuous (T u) := (T u).continuous
     obtain ⟨t, C, hC, hbound⟩ :=
-      Seminorm.bound_of_continuous (withSeminorms_smoothSeminormFamily Y ℂ)
+      Seminorm.bound_of_continuous (zb Y ℂ)
         ((normSeminorm ℂ F).comp (T u).toLinearMap) hcont.norm
     have hfinK : IsCompact (⋃ p ∈ t, (p.1 : Set W)) :=
       t.isCompact_biUnion fun p _ => p.1.2.1
@@ -471,7 +465,7 @@ lemma joint_continuity_of_clm {W : Type*} [NormedAddCommGroup W] [NormedSpace �
     have hpre : (fun v => u₀ + v) ⁻¹' S (m, r, N) ∈ 𝓝 (0 : SmoothFun X E) :=
       hcont.continuousAt.preimage_mem_nhds (by simpa using hu₀)
     exact hpre
-  rcases (withSeminorms_smoothSeminormFamily X E).hasBasis_zero_ball.mem_iff.mp h0nhds with
+  rcases (zb X E).hasBasis_zero_ball.mem_iff.mp h0nhds with
     ⟨⟨t, δ⟩, hδ, hball⟩
   have hfinKX : IsCompact (⋃ p ∈ t, (p.1 : Set V)) :=
     t.isCompact_biUnion fun p _ => p.1.2.1
@@ -652,7 +646,7 @@ lemma isCompact_boxSet {n : ℕ} (c r : Fin n → ℝ) : IsCompact (boxSet c r) 
   rw [h]
   exact isCompact_Icc
 
-lemma isClosed_innerBoxSet {n : ℕ} (c r : Fin n → ℝ) : IsClosed (innerBoxSet c r) := by
+lemma zD {n : ℕ} (c r : Fin n → ℝ) : IsClosed (innerBoxSet c r) := by
   have h : innerBoxSet c r = ⋂ i : Fin n, (fun x : Fin n → ℝ => x i) ⁻¹' Set.Icc (c i - r i) (c i + r i) := by
     ext x; simp [innerBoxSet]
   rw [h]
@@ -691,7 +685,7 @@ lemma norm_cubeExp {n : ℕ} (r : Fin n → ℝ) (p : Fin n → ℤ) (x : Fin n 
   simp only [cubeExp, norm_prod]
   refine Finset.prod_eq_one fun i _ => norm_fourier_apply (p i) _
 
-lemma contDiff_cubeExp {n : ℕ} (r : Fin n → ℝ) (p : Fin n → ℤ) :
+lemma zy {n : ℕ} (r : Fin n → ℝ) (p : Fin n → ℤ) :
     ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (cubeExp r p) := by
   have h : cubeExp r p = fun x => Complex.exp (cubeExpLinear r p x) :=
     funext (cubeExp_eq_cexp r p)
@@ -702,12 +696,12 @@ lemma contDiff_cubeExp {n : ℕ} (r : Fin n → ℝ) (p : Fin n → ℤ) :
 def freqWeight {n : ℕ} (p : Fin n → ℤ) : ℝ :=
   ∏ i : Fin n, (1 + |(p i : ℝ)|)
 
-lemma one_le_freqWeight {n : ℕ} (p : Fin n → ℤ) : 1 ≤ freqWeight p := by
+lemma zx {n : ℕ} (p : Fin n → ℤ) : 1 ≤ freqWeight p := by
   refine Finset.one_le_prod fun i _ => ?_
   linarith [abs_nonneg (p i : ℝ)]
 
-lemma freqWeight_pos {n : ℕ} (p : Fin n → ℤ) : 0 < freqWeight p :=
-  lt_of_lt_of_le zero_lt_one (one_le_freqWeight p)
+lemma ze {n : ℕ} (p : Fin n → ℤ) : 0 < freqWeight p :=
+  lt_of_lt_of_le zero_lt_one (zx p)
 
 lemma abs_coord_le_freqWeight {n : ℕ} (p : Fin n → ℤ) (i : Fin n) :
     |(p i : ℝ)| ≤ freqWeight p := by
@@ -724,7 +718,7 @@ lemma abs_coord_le_freqWeight {n : ℕ} (p : Fin n → ℤ) (i : Fin n) :
 lemma norm_cubeExpLinear_le {n : ℕ} {r : Fin n → ℝ} (hr : ∀ i, 0 < r i) (p : Fin n → ℤ) :
     ‖cubeExpLinear r p‖ ≤ (∑ i : Fin n, Real.pi / (2 * r i)) * freqWeight p := by
   refine ContinuousLinearMap.opNorm_le_bound _
-    (mul_nonneg (Finset.sum_nonneg fun i _ => by have := hr i; positivity) (freqWeight_pos p).le)
+    (mul_nonneg (Finset.sum_nonneg fun i _ => by have := hr i; positivity) (ze p).le)
     fun x => ?_
   simp only [cubeExpLinear, FunLike.coe_sum, Finset.sum_apply, smul_apply,
     ContinuousLinearMap.comp_apply, ContinuousLinearMap.proj_apply, Complex.ofRealCLM_apply,
@@ -770,7 +764,7 @@ lemma norm_iteratedFDeriv_cubeExp_le {n : ℕ} {r : Fin n → ℝ} (hr : ∀ i, 
     _ = ((∑ i : Fin n, Real.pi / (2 * r i)) ^ k) * (freqWeight p) ^ k := mul_pow _ _ k
 
 /-- Summability of `(freqWeight p)⁻¹ ^ 2` over `p : Fin n → ℤ`. -/
-lemma summable_inv_freqWeight_sq (n : ℕ) :
+lemma zd (n : ℕ) :
     Summable (fun p : Fin n → ℤ => (freqWeight p)⁻¹ ^ 2) := by
   induction n with
   | zero =>
@@ -809,7 +803,7 @@ noncomputable def iterFourierCoeff {E : Type*} [NormedAddCommGroup E] [NormedSpa
         (fourier (T := 4 * r 0) (-p 0) (t : AddCircle (4 * r 0))) •
           iterFourierCoeff (Fin.tail c) (Fin.tail r) (fun y => f (Fin.cons t y)) (Fin.tail p)
 
-lemma continuous_iterFourierCoeff_param {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+lemma zo {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     {α : Type*} [TopologicalSpace α] :
     ∀ {n : ℕ} (c r : Fin n → ℝ) (F : α → (Fin n → ℝ) → E) (p : Fin n → ℤ),
       Continuous (Function.uncurry F) →
@@ -828,7 +822,7 @@ lemma continuous_iterFourierCoeff_param {E : Type*} [NormedAddCommGroup E] [Norm
       exact hF.comp hcons
     have hinner : Continuous (fun q : α × ℝ =>
         iterFourierCoeff (Fin.tail c) (Fin.tail r) (G q) (Fin.tail p)) :=
-      continuous_iterFourierCoeff_param (Fin.tail c) (Fin.tail r) G (Fin.tail p) hG
+      zo (Fin.tail c) (Fin.tail r) G (Fin.tail p) hG
     have hintegrand : Continuous (fun q : α × ℝ =>
         (fourier (T := 4 * r 0) (-p 0) (q.2 : AddCircle (4 * r 0))) •
           iterFourierCoeff (Fin.tail c) (Fin.tail r) (G q) (Fin.tail p)) := by
@@ -838,7 +832,7 @@ lemma continuous_iterFourierCoeff_param {E : Type*} [NormedAddCommGroup E] [Norm
     refine Continuous.const_smul ?_ _
     exact intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' hintegrand _ _
 
-lemma iterFourierCoeff_comp_clm {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+lemma zv {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     [CompleteSpace E] [NormedAddCommGroup F] [NormedSpace ℂ F] [CompleteSpace F]
     (L : E →L[ℂ] F) :
     ∀ {n : ℕ} (c r : Fin n → ℝ) (f : (Fin n → ℝ) → E) (p : Fin n → ℤ),
@@ -854,7 +848,7 @@ lemma iterFourierCoeff_comp_clm {E F : Type*} [NormedAddCommGroup E] [NormedSpac
           iterFourierCoeff (Fin.tail c) (Fin.tail r) (fun y => f (Fin.cons t y)) (Fin.tail p)) := by
       have h1 : Continuous (fun t : ℝ =>
           iterFourierCoeff (Fin.tail c) (Fin.tail r) (fun y => f (Fin.cons t y)) (Fin.tail p)) :=
-        continuous_iterFourierCoeff_param (Fin.tail c) (Fin.tail r)
+        zo (Fin.tail c) (Fin.tail r)
           (fun t y => f (Fin.cons t y)) (Fin.tail p)
           (hf.comp continuous_fin_cons)
       exact ((map_continuous (fourier (-p 0))).comp (AddCircle.continuous_mk' _)).smul h1
@@ -862,7 +856,7 @@ lemma iterFourierCoeff_comp_clm {E F : Type*} [NormedAddCommGroup E] [NormedSpac
     refine intervalIntegral.integral_congr fun t _ => ?_
     rw [map_smul]
     congr 1
-    exact iterFourierCoeff_comp_clm L (Fin.tail c) (Fin.tail r) (fun y => f (Fin.cons t y))
+    exact zv L (Fin.tail c) (Fin.tail r) (fun y => f (Fin.cons t y))
       (Fin.tail p) (hf.comp (continuous_fin_cons.comp (continuous_const.prodMk continuous_id)))
 
 lemma iterFourierCoeff_add {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
@@ -880,7 +874,7 @@ lemma iterFourierCoeff_add {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E
             iterFourierCoeff (Fin.tail c) (Fin.tail r) (fun y => h (Fin.cons t y)) (Fin.tail p)) := by
       intro h hh
       refine ((map_continuous (fourier (-p 0))).comp (AddCircle.continuous_mk' _)).smul ?_
-      exact continuous_iterFourierCoeff_param (Fin.tail c) (Fin.tail r)
+      exact zo (Fin.tail c) (Fin.tail r)
         (fun t y => h (Fin.cons t y)) (Fin.tail p) (hh.comp continuous_fin_cons)
     rw [← intervalIntegral.integral_add ((hcont f hf).intervalIntegrable _ _)
       ((hcont g hg).intervalIntegrable _ _)]
@@ -896,7 +890,7 @@ lemma iterFourierCoeff_smul {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ 
     [CompleteSpace E] (a : ℂ) {n : ℕ} (c r : Fin n → ℝ) (f : (Fin n → ℝ) → E) (p : Fin n → ℤ)
     (hf : Continuous f) :
     iterFourierCoeff c r (fun x => a • f x) p = a • iterFourierCoeff c r f p :=
-  (iterFourierCoeff_comp_clm (a • ContinuousLinearMap.id ℂ E) c r f p hf).symm
+  (zv (a • ContinuousLinearMap.id ℂ E) c r f p hf).symm
 
 lemma norm_iterFourierCoeff_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] :
     ∀ {n : ℕ} (c r : Fin n → ℝ) (_hr : ∀ i, 0 < r i) (f : (Fin n → ℝ) → E) (p : Fin n → ℤ)
@@ -952,7 +946,7 @@ lemma hasDerivAt_iterFourierCoeff {E : Type*} [NormedAddCommGroup E] [NormedSpac
     have hcontG : Continuous (Function.uncurry G) := by
       have h1 : Continuous (fun q : ℝ × ℝ =>
           iterFourierCoeff (Fin.tail c) (Fin.tail r) (fun y => F q.1 (Fin.cons q.2 y)) (Fin.tail p)) :=
-        continuous_iterFourierCoeff_param (Fin.tail c) (Fin.tail r)
+        zo (Fin.tail c) (Fin.tail r)
           (fun (q : ℝ × ℝ) y => F q.1 (Fin.cons q.2 y)) (Fin.tail p)
           (hF.comp ((continuous_fst.comp continuous_fst).prodMk
             (continuous_fin_cons.comp ((continuous_snd.comp continuous_fst).prodMk continuous_snd))))
@@ -961,7 +955,7 @@ lemma hasDerivAt_iterFourierCoeff {E : Type*} [NormedAddCommGroup E] [NormedSpac
     have hcontG' : Continuous (Function.uncurry G') := by
       have h1 : Continuous (fun q : ℝ × ℝ =>
           iterFourierCoeff (Fin.tail c) (Fin.tail r) (fun y => F' q.1 (Fin.cons q.2 y)) (Fin.tail p)) :=
-        continuous_iterFourierCoeff_param (Fin.tail c) (Fin.tail r)
+        zo (Fin.tail c) (Fin.tail r)
           (fun (q : ℝ × ℝ) y => F' q.1 (Fin.cons q.2 y)) (Fin.tail p)
           (hF'.comp ((continuous_fst.comp continuous_fst).prodMk
             (continuous_fin_cons.comp ((continuous_snd.comp continuous_fst).prodMk continuous_snd))))
@@ -1015,7 +1009,7 @@ lemma partialDeriv_eq_zero_of_outside {E : Type*} [NormedAddCommGroup E] [Normed
     (hsupp : ∀ x, x ∉ innerBoxSet c r → f x = 0) :
     ∀ x, x ∉ innerBoxSet c r → partialDeriv j f x = 0 := by
   intro x hx
-  have hopen : IsOpen (innerBoxSet c r)ᶜ := (isClosed_innerBoxSet c r).isOpen_compl
+  have hopen : IsOpen (innerBoxSet c r)ᶜ := (zD c r).isOpen_compl
   have hEq : f =ᶠ[𝓝 x] 0 := by
     filter_upwards [hopen.mem_nhds hx] with y hy
     exact hsupp y hy
@@ -1066,8 +1060,8 @@ lemma iterFourierCoeff_ibp {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E
     · -- Case j = 0: reduce to ℂ via Hahn-Banach and use Mathlib's `fourierCoeffOn_of_hasDerivAt`
       refine eq_of_forall_dual_eq_complex fun ℓ => ?_
       rw [map_smul]
-      rw [iterFourierCoeff_comp_clm ℓ c r f p hf.continuous]
-      rw [iterFourierCoeff_comp_clm ℓ c r (partialDeriv 0 f) p (contDiff_partialDeriv 0 hf).continuous]
+      rw [zv ℓ c r f p hf.continuous]
+      rw [zv ℓ c r (partialDeriv 0 f) p (contDiff_partialDeriv 0 hf).continuous]
       have hℓf : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (ℓ ∘ f) :=
         (ℓ.restrictScalars ℝ).contDiff.comp hf
       have hℓdf : ℓ ∘ partialDeriv 0 f = partialDeriv 0 (ℓ ∘ f) := by
@@ -1127,7 +1121,7 @@ lemma iterFourierCoeff_ibp {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E
           ((contDiff_partialDeriv 0 hℓf).continuous.comp continuous_fin_cons)
           hdiff_coord
       have hg'_cont : Continuous g' :=
-        continuous_iterFourierCoeff_param (Fin.tail c) (Fin.tail r)
+        zo (Fin.tail c) (Fin.tail r)
           (fun s y => partialDeriv 0 (ℓ ∘ f) (Fin.cons s y)) (Fin.tail p)
           ((contDiff_partialDeriv 0 hℓf).continuous.comp continuous_fin_cons)
       have hga : g (c 0 - 2 * r 0) = 0 := by
@@ -1306,7 +1300,7 @@ lemma norm_iterFourierCoeff_le_list {E : Type*} [NormedAddCommGroup E] [NormedSp
     simpa [List.map_cons, List.prod_cons, iterPartialDeriv, mul_assoc, mul_left_comm, mul_comm] using h1
 
 /-- Rapid decay of `iterFourierCoeff` in `freqWeight p`. -/
-lemma norm_iterFourierCoeff_decay {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+lemma zF {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     [CompleteSpace E] {n : ℕ} (c r : Fin n → ℝ) (hr : ∀ i, 0 < r i) (d : ℕ)
     (f : (Fin n → ℝ) → E) (p : Fin n → ℤ)
     (hf : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) f)
@@ -1401,7 +1395,7 @@ lemma norm_iterFourierCoeff_decay {E : Type*} [NormedAddCommGroup E] [NormedSpac
       (∏ j ∈ S, ((2 * r j) / (Real.pi * |(p j : ℝ)|)) ^ d) * M :=
     hlist.trans (mul_le_mul_of_nonneg_left hcoeff_bound
       (Finset.prod_nonneg fun j _ => by have := hr j; positivity))
-  have hfw0 : 0 ≤ (freqWeight p) ^ d := pow_nonneg (freqWeight_pos p).le d
+  have hfw0 : 0 ≤ (freqWeight p) ^ d := pow_nonneg (ze p).le d
   calc ‖iterFourierCoeff c r f p‖ * (freqWeight p) ^ d
       ≤ ((∏ j ∈ S, ((2 * r j) / (Real.pi * |(p j : ℝ)|)) ^ d) * M) * (freqWeight p) ^ d :=
         mul_le_mul_of_nonneg_right h1 hfw0
@@ -1443,11 +1437,11 @@ lemma hasSum_iterFourierSeries_complex :
     have hsumm : Summable (fun p : Fin (n + 1) → ℤ =>
         cubeExp r p x * iterFourierCoeff c r f p) := by
       refine Summable.of_norm_bounded
-        ((summable_inv_freqWeight_sq (n + 1)).mul_left
+        ((zd (n + 1)).mul_left
           ((∏ j : Fin (n + 1), (max 1 (4 * r j / Real.pi)) ^ 2) * M)) fun p => ?_
       rw [norm_mul, norm_cubeExp, one_mul]
-      have hdec := norm_iterFourierCoeff_decay c r hr 2 f p hf hsupp hM0 hM
-      have hfw : 0 < (freqWeight p) ^ 2 := pow_pos (freqWeight_pos p) 2
+      have hdec := zF c r hr 2 f p hf hsupp hM0 hM
+      have hfw : 0 < (freqWeight p) ^ 2 := pow_pos (ze p) 2
       rw [inv_pow]
       exact (le_mul_inv_iff₀ hfw).mpr (by simpa [mul_comm] using hdec)
     -- Equivalence (ℤ × (Fin n → ℤ)) ≃ (Fin (n + 1) → ℤ)
@@ -1471,7 +1465,7 @@ lemma hasSum_iterFourierSeries_complex :
       have hab : c 0 - 2 * r 0 < c 0 + 2 * r 0 := by linarith
       have hlen : (c 0 - 2 * r 0) + 4 * r 0 = c 0 + 2 * r 0 := by ring
       have hg_cont : Continuous g :=
-        continuous_iterFourierCoeff_param (Fin.tail c) (Fin.tail r)
+        zo (Fin.tail c) (Fin.tail r)
           (fun t y => f (Fin.cons t y)) q (hf.continuous.comp continuous_fin_cons)
       have hg_zero : ∀ t, t ∉ Set.Icc (c 0 - r 0) (c 0 + r 0) → g t = 0 := by
         intro t ht
@@ -1598,11 +1592,11 @@ lemma hasSum_iterFourierSeries {E : Type*} [NormedAddCommGroup E] [NormedSpace �
   obtain ⟨M, hM0, hM⟩ := hM_exists
   have hsumm : Summable (fun p : Fin n → ℤ => cubeExp r p x • iterFourierCoeff c r f p) := by
     refine Summable.of_norm_bounded
-      ((summable_inv_freqWeight_sq n).mul_left
+      ((zd n).mul_left
         ((∏ j : Fin n, (max 1 (4 * r j / Real.pi)) ^ 2) * M)) fun p => ?_
     rw [norm_smul, norm_cubeExp, one_mul]
-    have hdec := norm_iterFourierCoeff_decay c r hr 2 f p hf hsupp hM0 hM
-    have hfw : 0 < (freqWeight p) ^ 2 := pow_pos (freqWeight_pos p) 2
+    have hdec := zF c r hr 2 f p hf hsupp hM0 hM
+    have hfw : 0 < (freqWeight p) ^ 2 := pow_pos (ze p) 2
     rw [inv_pow]
     exact (le_mul_inv_iff₀ hfw).mpr (by simpa [mul_comm] using hdec)
   rw [hsumm.hasSum_iff]
@@ -1615,7 +1609,7 @@ lemma hasSum_iterFourierSeries {E : Type*} [NormedAddCommGroup E] [NormedSpace �
   have hcongr : (fun p : Fin n → ℤ => ℓ (cubeExp r p x • iterFourierCoeff c r f p)) =
       fun p : Fin n → ℤ => cubeExp r p x * iterFourierCoeff c r (ℓ ∘ f) p := by
     ext p
-    rw [map_smul, smul_eq_mul, iterFourierCoeff_comp_clm ℓ c r f p hf.continuous]
+    rw [map_smul, smul_eq_mul, zv ℓ c r f p hf.continuous]
   rw [hcongr]
   exact hpt.tsum_eq
 
@@ -1652,13 +1646,13 @@ structure CubePOU {n : ℕ} (U : TopologicalSpace.Opens (Fin n → ℝ)) where
     Set.Finite { i : ι | (K.1 ∩ boxSet (c i) (fun _ => r i)).Nonempty }
   sum_eq_one : ∀ x ∈ (U : Set (Fin n → ℝ)), ∑' i : ι, χ i x = 1
 
-lemma mem_boxSet_iff_mem_closedBall {n : ℕ} (c : Fin n → ℝ) {r : ℝ} (hr : 0 < r) (x : Fin n → ℝ) :
+lemma zp {n : ℕ} (c : Fin n → ℝ) {r : ℝ} (hr : 0 < r) (x : Fin n → ℝ) :
     x ∈ boxSet c (fun _ => r) ↔ x ∈ Metric.closedBall c (2 * r) := by
   simp only [boxSet, Set.mem_ofPred_eq, Set.mem_Icc, Metric.mem_closedBall,
     dist_pi_le_iff (by positivity : 0 ≤ 2 * r), Real.dist_eq, abs_le]
   constructor <;> intro h i <;> have hi := h i <;> constructor <;> linarith
 
-lemma mem_innerBoxSet_iff_mem_closedBall {n : ℕ} (c : Fin n → ℝ) {r : ℝ} (hr : 0 < r) (x : Fin n → ℝ) :
+lemma zu {n : ℕ} (c : Fin n → ℝ) {r : ℝ} (hr : 0 < r) (x : Fin n → ℝ) :
     x ∈ innerBoxSet c (fun _ => r) ↔ x ∈ Metric.closedBall c r := by
   simp only [innerBoxSet, Set.mem_ofPred_eq, Set.mem_Icc, Metric.mem_closedBall, dist_pi_le_iff hr.le,
     Real.dist_eq, abs_le]
@@ -1763,7 +1757,7 @@ noncomputable def makeCubePOU {n : ℕ} (U : TopologicalSpace.Opens (Fin n → �
     fun i => ((hlists_spec i.1).1 _ (List.get_mem _ _)).2
   have hbox_sub : ∀ i : ι, boxSet (c i) (fun _ => r i) ⊆ (U : Set (Fin n → ℝ)) := by
     intro i x hx
-    rw [mem_boxSet_iff_mem_closedBall (c i) (hr i)] at hx
+    rw [zp (c i) (hr i)] at hx
     exact hopenShell_U i.1 (hball_sub_shell i hx)
   -- Local finiteness on compacts
   have hlocfin : ∀ L : CompactIn U,
@@ -1793,7 +1787,7 @@ noncomputable def makeCubePOU {n : ℕ} (U : TopologicalSpace.Opens (Fin n → �
     have hsub_fin : { i : ι | (L.1 ∩ boxSet (c i) (fun _ => r i)).Nonempty } ⊆
         ⋃ m ∈ Finset.range (M + 2), (fun k : Fin (lists m).length => (⟨m, k⟩ : ι)) '' Set.univ := by
       intro i ⟨x, hxL, hxbox⟩
-      rw [mem_boxSet_iff_mem_closedBall (c i) (hr i)] at hxbox
+      rw [zp (c i) (hr i)] at hxbox
       have hxsh : x ∈ openShell i.1 := hball_sub_shell i hxbox
       have hlt : i.1 < M + 2 := by
         by_contra hge
@@ -1847,7 +1841,7 @@ noncomputable def makeCubePOU {n : ℕ} (U : TopologicalSpace.Opens (Fin n → �
     have hsupp : y ∈ Function.support (b i) := hne
     rw [(b i).support_eq] at hsupp
     have hybox : y ∈ boxSet (c i) (fun _ => r i) := by
-      rw [mem_boxSet_iff_mem_closedBall (c i) (hr i)]
+      rw [zp (c i) (hr i)]
       exact Metric.ball_subset_closedBall (Metric.ball_subset_ball (by linarith [hr i]) hsupp)
     exact hi ((Set.Finite.mem_toFinset _).mpr ⟨y, hy, hybox⟩)
   have hS_pos : ∀ x ∈ (U : Set (Fin n → ℝ)), 1 ≤ S_sum x := by
@@ -1882,7 +1876,7 @@ noncomputable def makeCubePOU {n : ℕ} (U : TopologicalSpace.Opens (Fin n → �
     simp only [χ]
     split_ifs with hxU
     · have hnot : x ∉ Metric.closedBall (c i) (r i) := by
-        rwa [← mem_innerBoxSet_iff_mem_closedBall (c i) (hr i)]
+        rwa [← zu (c i) (hr i)]
       have hbi0 : b i x = 0 := by
         by_contra hne
         have : x ∈ Function.support (b i) := hne
@@ -1910,7 +1904,7 @@ noncomputable def makeCubePOU {n : ℕ} (U : TopologicalSpace.Opens (Fin n → �
         have hr0 := hr i
         exact ⟨by linarith [hk.1], by linarith [hk.2]⟩
       have hopen : IsOpen (innerBoxSet (c i) (fun _ => r i))ᶜ :=
-        (isClosed_innerBoxSet _ _).isOpen_compl
+        (zD _ _).isOpen_compl
       have hEq : χ i =ᶠ[𝓝 x] 0 := by
         filter_upwards [hopen.mem_nhds hnot] with y hy
         exact hχ_zero i y hy
@@ -1939,7 +1933,7 @@ noncomputable def makeCubePOU {n : ℕ} (U : TopologicalSpace.Opens (Fin n → �
       contDiff_η := fun i => (ηb i).contDiff
       χ_zero_outside := hχ_zero
       η_one_on_inner := fun i x hx =>
-        (ηb i).one_of_mem_closedBall ((mem_innerBoxSet_iff_mem_closedBall (c i) (hr i) x).mp hx)
+        (ηb i).one_of_mem_closedBall ((zu (c i) (hr i) x).mp hx)
       η_zero_outside := fun i x hx => by
         by_contra hne
         have : x ∈ Function.support (ηb i) := hne
@@ -1964,29 +1958,9 @@ noncomputable def CubePOU.basis (P : CubePOU U) (i : P.ι) (p : Fin n → ℤ) :
   contDiffOn := by
     have hcd : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞)
         (fun x : Fin n → ℝ => (P.η i x : ℂ) * cubeExp (fun _ => P.r i) p x) :=
-      (Complex.ofRealCLM.contDiff.comp (P.contDiff_η i)).mul (contDiff_cubeExp _ p)
+      (Complex.ofRealCLM.contDiff.comp (P.contDiff_η i)).mul (zy _ p)
     refine hcd.contDiffOn.congr fun x hx => ?_
     simp [extendZero, hx]
-
-lemma CubePOU.basis_vanish_outside (P : CubePOU U) (i : P.ι) (p : Fin n → ℤ)
-    (K : CompactIn U) (hdisj : Disjoint K.1 (boxSet (P.c i) (fun _ => P.r i))) (k : ℕ) :
-    smoothSeminorm U ℂ K k (P.basis i p) = 0 ∧
-      smoothSeminorm U ℂ K k (conjSmooth (P.basis i p)) = 0 := by
-  have hopen : IsOpen (Metric.closedBall (P.c i) (3 * P.r i / 2))ᶜ :=
-    Metric.isClosed_closedBall.isOpen_compl
-  have hsub : K.1 ⊆ (Metric.closedBall (P.c i) (3 * P.r i / 2))ᶜ := by
-    intro x hxK hmem
-    have hbox : x ∈ boxSet (P.c i) (fun _ => P.r i) := by
-      rw [mem_boxSet_iff_mem_closedBall (P.c i) (P.hr i)]
-      exact Metric.closedBall_subset_closedBall (by linarith [P.hr i]) hmem
-    exact Set.disjoint_left.mp hdisj hxK hbox
-  constructor
-  · refine smoothSeminorm_eq_zero_of_eventuallyEq k (P.basis i p) fun x hx => ?_
-    filter_upwards [hopen.mem_nhds (hsub hx), U.isOpen.mem_nhds (K.2.2 hx)] with y hy hyU
-    simp [extendZero, hyU, CubePOU.basis, P.η_zero_outside i y hy]
-  · refine smoothSeminorm_eq_zero_of_eventuallyEq k (conjSmooth (P.basis i p)) fun x hx => ?_
-    filter_upwards [hopen.mem_nhds (hsub hx), U.isOpen.mem_nhds (K.2.2 hx)] with y hy hyU
-    simp [extendZero, hyU, conjSmooth, CubePOU.basis, P.η_zero_outside i y hy]
 
 /-- Global `C^k` bound for `fun x => (P.η i x : ℂ) * cubeExp (fun _ => P.r i) p x`. -/
 lemma CubePOU.norm_iteratedFDeriv_basis_full_le (P : CubePOU U) (i : P.ι) (k : ℕ) :
@@ -2010,7 +1984,7 @@ lemma CubePOU.norm_iteratedFDeriv_basis_full_le (P : CubePOU U) (i : P.ι) (k : 
       have hxout : x ∈ (Metric.closedBall (P.c i) (3 * P.r i / 2))ᶜ := by
         intro hmem
         apply hx
-        rw [mem_boxSet_iff_mem_closedBall (P.c i) (P.hr i)]
+        rw [zp (P.c i) (P.hr i)]
         exact Metric.closedBall_subset_closedBall (by linarith [P.hr i]) hmem
       have hEq : fη =ᶠ[𝓝 x] 0 := by
         filter_upwards [hopen.mem_nhds hxout] with y hy
@@ -2023,7 +1997,7 @@ lemma CubePOU.norm_iteratedFDeriv_basis_full_le (P : CubePOU U) (i : P.ι) (k : 
   let C : ℝ := ∑ j ∈ Finset.range (k + 1), (k.choose j : ℝ) * Mη j * R ^ (k - j)
   refine ⟨C, Finset.sum_nonneg fun j _ => by have := hMη0 j; positivity, fun p x => ?_⟩
   have hleib := norm_iteratedFDeriv_mul_le (𝕜 := ℝ) (N := (⊤ : ℕ∞)) (n := k) hfη
-    (contDiff_cubeExp (fun _ => P.r i) p) x (by exact_mod_cast le_top)
+    (zy (fun _ => P.r i) p) x (by exact_mod_cast le_top)
   refine hleib.trans ?_
   calc ∑ j ∈ Finset.range (k + 1), (k.choose j : ℝ) * ‖iteratedFDeriv ℝ j fη x‖ *
         ‖iteratedFDeriv ℝ (k - j) (cubeExp (fun _ => P.r i) p) x‖
@@ -2032,7 +2006,7 @@ lemma CubePOU.norm_iteratedFDeriv_basis_full_le (P : CubePOU U) (i : P.ι) (k : 
         refine Finset.sum_le_sum fun j hj => ?_
         have hce := norm_iteratedFDeriv_cubeExp_le (r := fun _ => P.r i) (fun _ => P.hr i) (k - j) p x
         have hpow : (freqWeight p) ^ (k - j) ≤ (freqWeight p) ^ k :=
-          pow_le_pow_right₀ (one_le_freqWeight p) (Nat.sub_le k j)
+          pow_le_pow_right₀ (zx p) (Nat.sub_le k j)
         have hce' : ‖iteratedFDeriv ℝ (k - j) (cubeExp (fun _ => P.r i) p) x‖ ≤
             R ^ (k - j) * (freqWeight p) ^ k :=
           hce.trans (mul_le_mul_of_nonneg_left hpow (pow_nonneg hR0 _))
@@ -2048,16 +2022,16 @@ lemma CubePOU.basis_seminorm_le (P : CubePOU U) (i : P.ι) (k : ℕ) :
       smoothSeminorm U ℂ K k (conjSmooth (P.basis i p)) ≤ C * (freqWeight p) ^ k := by
   obtain ⟨C, hC0, hC⟩ := P.norm_iteratedFDeriv_basis_full_le i k
   refine ⟨C, hC0, fun K p => ⟨?_, ?_⟩⟩
-  · refine smoothSeminorm_le_of_forall K k (P.basis i p)
-      (mul_nonneg hC0 (pow_nonneg (freqWeight_pos p).le k)) fun x hx => ?_
+  · refine zm K k (P.basis i p)
+      (mul_nonneg hC0 (pow_nonneg (ze p).le k)) fun x hx => ?_
     have hEq : extendZero (U : Set (Fin n → ℝ)) (P.basis i p).toFun =ᶠ[𝓝 x]
         fun y => (P.η i y : ℂ) * cubeExp (fun _ => P.r i) p y := by
       filter_upwards [U.isOpen.mem_nhds (K.2.2 hx)] with y hy
       simp [extendZero, hy, CubePOU.basis]
     rw [(hEq.iteratedFDeriv ℝ k).eq_of_nhds]
     exact hC p x
-  · refine smoothSeminorm_le_of_forall K k (conjSmooth (P.basis i p))
-      (mul_nonneg hC0 (pow_nonneg (freqWeight_pos p).le k)) fun x hx => ?_
+  · refine zm K k (conjSmooth (P.basis i p))
+      (mul_nonneg hC0 (pow_nonneg (ze p).le k)) fun x hx => ?_
     have hEq : extendZero (U : Set (Fin n → ℝ)) (conjSmooth (P.basis i p)).toFun =ᶠ[𝓝 x]
         Complex.conjCLE.toContinuousLinearMap ∘
           (fun y => (P.η i y : ℂ) * cubeExp (fun _ => P.r i) p y) := by
@@ -2067,7 +2041,7 @@ lemma CubePOU.basis_seminorm_le (P : CubePOU U) (i : P.ι) (k : ℕ) :
     have hcd : ContDiffAt ℝ (k : WithTop ℕ∞)
         (fun y => (P.η i y : ℂ) * cubeExp (fun _ => P.r i) p y) x :=
       ((Complex.ofRealCLM.contDiff.comp (P.contDiff_η i)).mul
-        (contDiff_cubeExp _ p)).contDiffAt.of_le (by exact_mod_cast le_top)
+        (zy _ p)).contDiffAt.of_le (by exact_mod_cast le_top)
     rw [Complex.conjCLE.toContinuousLinearMap.iteratedFDeriv_comp_left hcd le_rfl]
     have hnorm : ‖Complex.conjCLE.toContinuousLinearMap‖ ≤ 1 := by
       refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun z => by simp
@@ -2107,7 +2081,7 @@ lemma CubePOU.contDiff_piece {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ
       have hri := P.hr i
       exact ⟨by linarith [hk.1], by linarith [hk.2]⟩
     have hopen : IsOpen (innerBoxSet (P.c i) (fun _ => P.r i))ᶜ :=
-      (isClosed_innerBoxSet _ _).isOpen_compl
+      (zD _ _).isOpen_compl
     have hEq : P.piece i u =ᶠ[𝓝 x] 0 := by
       filter_upwards [hopen.mem_nhds hnot] with y hy
       exact P.piece_zero_outside i u y hy
@@ -2154,7 +2128,7 @@ lemma CubePOU.norm_iteratedFDeriv_piece_le {E : Type*} [NormedAddCommGroup E] [N
         have h2 : ‖iteratedFDeriv ℝ (k - j) (extendZero (U : Set (Fin n → ℝ)) u.toFun) x‖ ≤
             (Finset.range (k + 1)).sup (fun m => smoothSeminorm U E (P.boxCompact i) m) u := by
           have hmem : k - j ∈ Finset.range (k + 1) := Finset.mem_range.mpr (Nat.lt_succ_of_le (Nat.sub_le k j))
-          exact (norm_iteratedFDeriv_le_smoothSeminorm (P.boxCompact i) (k - j) u hx).trans
+          exact (zi (P.boxCompact i) (k - j) u hx).trans
             (Seminorm.le_def.mp
               (Finset.le_sup (f := fun m => smoothSeminorm U E (P.boxCompact i) m) hmem) u)
         exact mul_le_mul h1 h2 (norm_nonneg _) (mul_nonneg (Nat.cast_nonneg _) (hMχ0 j))
@@ -2192,11 +2166,11 @@ lemma CubePOU.coeff_pureTensor {E : Type*} [NormedAddCommGroup E] [NormedSpace �
   have h : P.piece i (pureTensor U φ e) = L ∘ P.piece i φ := by
     ext x
     by_cases hx : x ∈ (U : Set (Fin n → ℝ))
-    · simp only [CubePOU.piece, extendZero_of_mem hx, pureTensor, Function.comp_apply, L,
+    · simp only [CubePOU.piece, zn hx, pureTensor, Function.comp_apply, L,
         ContinuousLinearMap.smulRight_apply, one_apply_eq_self, smul_eq_mul, mul_smul]
-    · simp only [CubePOU.piece, extendZero_of_not_mem hx, smul_zero, Function.comp_apply, map_zero]
+    · simp only [CubePOU.piece, zh hx, smul_zero, Function.comp_apply, map_zero]
   simp only [CubePOU.coeff, h]
-  rw [← iterFourierCoeff_comp_clm L _ _ _ p (P.contDiff_piece i φ).continuous]
+  rw [← zv L _ _ _ p (P.contDiff_piece i φ).continuous]
   simp [L]
 
 lemma extendZero_finset_sum {V E α : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
@@ -2235,7 +2209,7 @@ lemma CubePOU.coeff_decay {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     have hsup_le : (Finset.range (k + 1)).sup (fun j => smoothSeminorm U E (P.boxCompact i) j) u ≤ q u :=
       Seminorm.le_def.mp (Finset.sup_mono (Finset.range_mono (Nat.succ_le_succ hk))) u
     exact h1.trans (mul_le_mul hCk_le hsup_le (apply_nonneg _ _) hCmax0)
-  have hdec := norm_iterFourierCoeff_decay (P.c i) (fun _ => P.r i) (fun _ => P.hr i) d
+  have hdec := zF (P.c i) (fun _ => P.r i) (fun _ => P.hr i) d
     (P.piece i u) p (P.contDiff_piece i u) (P.piece_zero_outside i u)
     (mul_nonneg hCmax0 (apply_nonneg _ _)) hM
   simpa [CubePOU.coeff, D, q, mul_assoc] using hdec
@@ -2271,7 +2245,7 @@ lemma CubePOU.hasSum_piece {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E
   let term : (Fin n → ℤ) → (Fin n → ℝ) → E := fun p x =>
     ((P.η i x : ℂ) * cubeExp (fun _ => P.r i) p x) • P.coeff i p u
   have hterm_cd : ∀ p, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (term p) := fun p =>
-    ((Complex.ofRealCLM.contDiff.comp (P.contDiff_η i)).mul (contDiff_cubeExp _ p)).smul
+    ((Complex.ofRealCLM.contDiff.comp (P.contDiff_η i)).mul (zy _ p)).smul
       contDiff_const
   -- Uniform summable derivative bounds for `term p`
   have hv_exists : ∀ k : ℕ, ∃ Ck ≥ 0, ∀ (p : Fin n → ℤ) (x : Fin n → ℝ),
@@ -2286,7 +2260,7 @@ lemma CubePOU.hasSum_piece {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E
     have hbase_cd : ContDiffAt ℝ (k : WithTop ℕ∞)
         (fun y => (P.η i y : ℂ) * cubeExp (fun _ => P.r i) p y) x :=
       ((Complex.ofRealCLM.contDiff.comp (P.contDiff_η i)).mul
-        (contDiff_cubeExp _ p)).contDiffAt.of_le (by exact_mod_cast le_top)
+        (zy _ p)).contDiffAt.of_le (by exact_mod_cast le_top)
     have hterm_eq : term p = L ∘ fun y => (P.η i y : ℂ) * cubeExp (fun _ => P.r i) p y := by
       ext y; simp [term, L]
     rw [hterm_eq, L.iteratedFDeriv_comp_left hbase_cd le_rfl]
@@ -2298,7 +2272,7 @@ lemma CubePOU.hasSum_piece {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E
       (L.norm_compContinuousMultilinearMap_le _).trans
         (mul_le_mul hL (hCb p x) (norm_nonneg _) (norm_nonneg _))
     have hdec : ‖P.coeff i p u‖ * (freqWeight p) ^ (k + 2) ≤ M := hCc u p
-    have hfw : 0 < freqWeight p := freqWeight_pos p
+    have hfw : 0 < freqWeight p := ze p
     have h2 : ‖P.coeff i p u‖ * (freqWeight p) ^ k ≤ M * (freqWeight p)⁻¹ ^ 2 := by
       rw [inv_pow, le_mul_inv_iff₀ (pow_pos hfw 2)]
       calc ‖P.coeff i p u‖ * (freqWeight p) ^ k * (freqWeight p) ^ 2
@@ -2312,7 +2286,7 @@ lemma CubePOU.hasSum_piece {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E
   choose Ck hCk0 hCk using hv_exists
   let v : ℕ → (Fin n → ℤ) → ℝ := fun k p => Ck k * (freqWeight p)⁻¹ ^ 2
   have hv_summ : ∀ k : ℕ, Summable (v k) := fun k =>
-    (summable_inv_freqWeight_sq n).mul_left (Ck k)
+    (zd n).mul_left (Ck k)
   -- Pointwise identity: `P.piece i u x = ∑' p, term p x` for all `x : Fin n → ℝ`
   have hpt_eq : P.piece i u = fun x => ∑' p : Fin n → ℤ, term p x := by
     ext x
@@ -2336,16 +2310,16 @@ lemma CubePOU.hasSum_piece {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E
     · have hnotball : x ∉ Metric.closedBall (P.c i) (3 * P.r i / 2) := by
         intro hmem
         apply hx
-        rw [mem_boxSet_iff_mem_closedBall (P.c i) (P.hr i)]
+        rw [zp (P.c i) (P.hr i)]
         exact Metric.closedBall_subset_closedBall (by linarith [P.hr i]) hmem
       have hnotin : x ∉ innerBoxSet (P.c i) (fun _ => P.r i) := by
         intro hmem
         apply hnotball
         exact Metric.closedBall_subset_closedBall (by linarith [P.hr i])
-          ((mem_innerBoxSet_iff_mem_closedBall (P.c i) (P.hr i) x).mp hmem)
+          ((zu (P.c i) (P.hr i) x).mp hmem)
       simp [P.piece_zero_outside i u x hnotin, term, P.η_zero_outside i x hnotball]
   -- Now prove convergence in `SmoothFun U E` using `iteratedFDeriv_tsum`!
-  rw [HasSum, (withSeminorms_smoothSeminormFamily U E).tendsto_nhds]
+  rw [HasSum, (zb U E).tendsto_nhds]
   intro ⟨K, k⟩ ε hε
   -- For any Finset s, `iteratedFDeriv ℝ k (piece - ∑_{p∈s} term p) x = ∑'_{p∉s} iteratedFDeriv ℝ k (term p) x`
   have htsum_deriv : ∀ x : Fin n → ℝ,
@@ -2366,7 +2340,7 @@ lemma CubePOU.hasSum_piece {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E
       P.pieceSmooth i u) < ε
   have hle : smoothSeminorm U E K k ((∑ p ∈ s, pureTensor U (P.basis i p) (P.coeff i p u)) -
       P.pieceSmooth i u) ≤ (∑' p, v k p) - ∑ p ∈ s, v k p := by
-    refine smoothSeminorm_le_of_forall K k _ ?_ fun x hx => ?_
+    refine zm K k _ ?_ fun x hx => ?_
     · have hsum_le : ∑ p ∈ s, v k p ≤ ∑' p, v k p :=
         (hv_summ k).sum_le_tsum s (fun p _ => mul_nonneg (hCk0 k) (by positivity))
       linarith
@@ -2377,8 +2351,8 @@ lemma CubePOU.hasSum_piece {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E
       rw [extendZero_sub, Pi.sub_apply, extendZero_finset_sum]
       congr 1
       · refine Finset.sum_congr rfl fun p _ => ?_
-        simp [extendZero_of_mem hy, pureTensor, CubePOU.basis, term]
-      · simp [extendZero_of_mem hy, CubePOU.pieceSmooth, CubePOU.piece]
+        simp [zn hy, pureTensor, CubePOU.basis, term]
+      · simp [zn hy, CubePOU.pieceSmooth, CubePOU.piece]
     rw [(hEq.iteratedFDeriv ℝ k).eq_of_nhds]
     have hcd1 : ContDiffAt ℝ (k : WithTop ℕ∞) (fun y => ∑ p ∈ s, term p y) x :=
       (ContDiff.sum fun p _ => (hterm_cd p).of_le (by exact_mod_cast le_top)).contDiffAt
@@ -2415,13 +2389,13 @@ lemma CubePOU.hasSum_pieces {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ 
     (P : CubePOU U) (u : SmoothFun U E) :
     HasSum (fun i : P.ι => P.pieceSmooth i u) u := by
   classical
-  rw [HasSum, (withSeminorms_smoothSeminormFamily U E).tendsto_nhds]
+  rw [HasSum, (zb U E).tendsto_nhds]
   intro ⟨K, k⟩ ε hε
   let F : Finset P.ι := (P.locally_finite K).toFinset
   refine eventually_atTop.mpr ⟨F, fun s hs => ?_⟩
   change smoothSeminorm U E K k ((∑ i ∈ s, P.pieceSmooth i u) - u) < ε
   have hzero : smoothSeminorm U E K k ((∑ i ∈ s, P.pieceSmooth i u) - u) = 0 := by
-    refine smoothSeminorm_eq_zero_of_eventuallyEq k _ fun x hx => ?_
+    refine zC k _ fun x hx => ?_
     -- Find a compact neighborhood L ⊆ U of x
     rcases Metric.isOpen_iff.mp U.isOpen x (K.2.2 hx) with ⟨δ, hδ, hball⟩
     let L : CompactIn U := ⟨Metric.closedBall x (δ / 2), isCompact_closedBall _ _,
@@ -2434,7 +2408,7 @@ lemma CubePOU.hasSum_pieces {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ 
     let W : Set (Fin n → ℝ) :=
       Metric.ball x (δ / 2) ∩ ⋂ i ∈ FL \ s, (innerBoxSet (P.c i) (fun _ => P.r i))ᶜ
     have hW_open : IsOpen W :=
-      Metric.isOpen_ball.inter (isOpen_biInter_finset fun i _ => (isClosed_innerBoxSet _ _).isOpen_compl)
+      Metric.isOpen_ball.inter (isOpen_biInter_finset fun i _ => (zD _ _).isOpen_compl)
     have hxW : x ∈ W := by
       refine ⟨Metric.mem_ball_self (half_pos hδ), Set.mem_iInter₂.mpr fun i hi => ?_⟩
       have hiNotS : i ∉ s := (Finset.mem_sdiff.mp hi).2
@@ -2453,7 +2427,7 @@ lemma CubePOU.hasSum_pieces {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ 
         (∑ i ∈ s, (P.χ i y : ℂ)) • u.toFun ⟨y, hyU⟩ := by
       rw [extendZero_finset_sum, Finset.sum_smul]
       refine Finset.sum_congr rfl fun i _ => ?_
-      simp [extendZero_of_mem hyU, CubePOU.pieceSmooth]
+      simp [zn hyU, CubePOU.pieceSmooth]
     have hsum_one : ∑ i ∈ s, P.χ i y = 1 := by
       have htsum : ∑' i : P.ι, P.χ i y = 1 := P.sum_eq_one y hyU
       rw [← htsum]
@@ -2474,7 +2448,7 @@ lemma CubePOU.hasSum_pieces {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ 
           have hri := P.hr i
           exact ⟨by linarith [hj.1], by linarith [hj.2]⟩
         exact P.χ_zero_outside i y hnotin
-    rw [extendZero_sub, Pi.sub_apply, hsum_eval, extendZero_of_mem hyU]
+    rw [extendZero_sub, Pi.sub_apply, hsum_eval, zn hyU]
     have hsumC : (∑ i ∈ s, (P.χ i y : ℂ)) = 1 := by
       rw [← Complex.ofReal_sum, hsum_one, Complex.ofReal_one]
     rw [hsumC, one_smul, sub_self]
@@ -2617,7 +2591,7 @@ lemma prodPiece_zero_outside (PX : CubePOU X) (PY : CubePOU Y) (i : PX.ι) (j : 
   · simp [prodPiece, PX.χ_zero_outside i _ h1]
   · simp [prodPiece, PY.χ_zero_outside j _ h2]
 
-lemma contDiff_prodPiece (PX : CubePOU X) (PY : CubePOU Y) (i : PX.ι) (j : PY.ι)
+lemma zG (PX : CubePOU X) (PY : CubePOU Y) (i : PX.ι) (j : PY.ι)
     (f : SmoothFun (prodOpens X Y) ℂ) :
     ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (prodPiece PX PY i j f) := by
   rw [contDiff_iff_contDiffAt]
@@ -2658,7 +2632,7 @@ lemma contDiff_prodPiece (PX : CubePOU X) (PY : CubePOU Y) (i : PX.ι) (j : PY.�
         exact ⟨by linarith [hb.1], by linarith [hb.2]⟩
     have hopen : IsOpen (innerBoxSet (Fin.append (PX.c i) (PY.c j))
         (Fin.append (fun _ => PX.r i) (fun _ => PY.r j)))ᶜ :=
-      (isClosed_innerBoxSet _ _).isOpen_compl
+      (zD _ _).isOpen_compl
     have hEq : prodPiece PX PY i j f =ᶠ[𝓝 z] 0 := by
       filter_upwards [hopen.mem_nhds hnot] with w hw
       exact prodPiece_zero_outside PX PY i j f w hw
@@ -2670,7 +2644,7 @@ noncomputable def prodPieceSmooth (PX : CubePOU X) (PY : CubePOU Y) (i : PX.ι) 
   contDiffOn := by
     have hcd : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞)
         (fun p : (Fin n → ℝ) × (Fin n → ℝ) => prodPiece PX PY i j f (prodAppendLIE n p)) :=
-      (contDiff_prodPiece PX PY i j f).comp (prodAppendLIE n).contDiff
+      (zG PX PY i j f).comp (prodAppendLIE n).contDiff
     refine hcd.contDiffOn.congr fun p hp => ?_
     simp [extendZero, hp, prodPiece]
 
@@ -2688,7 +2662,7 @@ lemma prodCoeff_add (PX : CubePOU X) (PY : CubePOU Y) (i : PX.ι) (j : PY.ι)
     simp [prodPiece, extendZero_add, mul_add]
   simp only [prodCoeff, h]
   exact iterFourierCoeff_add _ _ _ _ _
-    (contDiff_prodPiece PX PY i j f).continuous (contDiff_prodPiece PX PY i j g).continuous
+    (zG PX PY i j f).continuous (zG PX PY i j g).continuous
 
 lemma prodCoeff_smul (PX : CubePOU X) (PY : CubePOU Y) (i : PX.ι) (j : PY.ι)
     (p q : Fin n → ℤ) (c : ℂ) (f : SmoothFun (prodOpens X Y) ℂ) :
@@ -2698,7 +2672,7 @@ lemma prodCoeff_smul (PX : CubePOU X) (PY : CubePOU Y) (i : PX.ι) (j : PY.ι)
     simp only [prodPiece, extendZero_smul, Pi.smul_apply, smul_eq_mul]
     ring
   simp only [prodCoeff, h]
-  simpa [smul_eq_mul] using iterFourierCoeff_smul c _ _ _ _ (contDiff_prodPiece PX PY i j f).continuous
+  simpa [smul_eq_mul] using iterFourierCoeff_smul c _ _ _ _ (zG PX PY i j f).continuous
 
 lemma prodCoeff_decay (PX : CubePOU X) (PY : CubePOU Y) (i : PX.ι) (j : PY.ι) (d : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (f : SmoothFun (prodOpens X Y) ℂ) (p q : Fin n → ℤ),
@@ -2776,15 +2750,15 @@ lemma prodCoeff_decay (PX : CubePOU X) (PY : CubePOU Y) (i : PX.ι) (j : PY.ι) 
           have h2 : ‖iteratedFDeriv ℝ (k - m) (extendZero (prodOpens X Y : Set _) f.toFun ∘
               (prodAppendLIE n).symm) z‖ ≤ qSem f := by
             rw [hnorm_iso]
-            exact (norm_iteratedFDeriv_le_smoothSeminorm (prodBoxCompact PX PY i j) (k - m) f hxy_box).trans
+            exact (zi (prodBoxCompact PX PY i j) (k - m) f hxy_box).trans
               (Seminorm.le_def.mp
                 (Finset.le_sup (f := fun l => smoothSeminorm (prodOpens X Y) ℂ (prodBoxCompact PX PY i j) l) hmem) f)
           exact mul_le_mul h1 h2 (norm_nonneg _) (mul_nonneg (Nat.cast_nonneg _) (hMχ0 m))
       _ = Ck k * qSem f := by simp only [Ck, Finset.sum_mul]
       _ ≤ Cmax * qSem f := mul_le_mul_of_nonneg_right
           (Finset.le_sup' Ck (Finset.mem_range.mpr (Nat.lt_succ_of_le hk))) (apply_nonneg _ _)
-  have hdec := norm_iterFourierCoeff_decay cXY rXY hrXY d (prodPiece PX PY i j f) (Fin.append p q)
-    (contDiff_prodPiece PX PY i j f) (prodPiece_zero_outside PX PY i j f)
+  have hdec := zF cXY rXY hrXY d (prodPiece PX PY i j f) (Fin.append p q)
+    (zG PX PY i j f) (prodPiece_zero_outside PX PY i j f)
     (mul_nonneg hCmax0 (apply_nonneg _ _)) hM
   rw [freqWeight_append] at hdec
   simpa [prodCoeff, D, qSem, mul_assoc] using hdec
@@ -2807,9 +2781,9 @@ lemma prod_hasSum_piece (PX : CubePOU X) (PY : CubePOU Y) (i : PX.ι) (j : PY.ι
   have hterm_cd : ∀ pq, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (term pq) := fun pq =>
     contDiff_const.mul
       (((Complex.ofRealCLM.contDiff.comp ((PX.contDiff_η i).comp contDiff_fst)).mul
-        ((contDiff_cubeExp _ pq.1).comp contDiff_fst)).mul
+        ((zy _ pq.1).comp contDiff_fst)).mul
       ((Complex.ofRealCLM.contDiff.comp ((PY.contDiff_η j).comp contDiff_snd)).mul
-        ((contDiff_cubeExp _ pq.2).comp contDiff_snd)))
+        ((zy _ pq.2).comp contDiff_snd)))
   have hv_exists : ∀ k : ℕ, ∃ Ck ≥ 0, ∀ (pq : (Fin n → ℤ) × (Fin n → ℤ))
       (xy : (Fin n → ℝ) × (Fin n → ℝ)),
       ‖iteratedFDeriv ℝ k (term pq) xy‖ ≤ Ck * ((freqWeight pq.1)⁻¹ ^ 2 * (freqWeight pq.2)⁻¹ ^ 2) := by
@@ -2833,11 +2807,11 @@ lemma prod_hasSum_piece (PX : CubePOU X) (PY : CubePOU Y) (i : PX.ι) (j : PY.ι
     have hfst : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞)
         (fun w : (Fin n → ℝ) × (Fin n → ℝ) => (PX.η i w.1 : ℂ) * cubeExp (fun _ => PX.r i) pq.1 w.1) :=
       (Complex.ofRealCLM.contDiff.comp ((PX.contDiff_η i).comp contDiff_fst)).mul
-        ((contDiff_cubeExp _ pq.1).comp contDiff_fst)
+        ((zy _ pq.1).comp contDiff_fst)
     have hsnd : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞)
         (fun w : (Fin n → ℝ) × (Fin n → ℝ) => (PY.η j w.2 : ℂ) * cubeExp (fun _ => PY.r j) pq.2 w.2) :=
       (Complex.ofRealCLM.contDiff.comp ((PY.contDiff_η j).comp contDiff_snd)).mul
-        ((contDiff_cubeExp _ pq.2).comp contDiff_snd)
+        ((zy _ pq.2).comp contDiff_snd)
     have hsm : term pq = prodCoeff PX PY i j pq.1 pq.2 f •
         fun w => ((PX.η i w.1 : ℂ) * cubeExp (fun _ => PX.r i) pq.1 w.1) *
           ((PY.η j w.2 : ℂ) * cubeExp (fun _ => PY.r j) pq.2 w.2) := rfl
@@ -2864,12 +2838,12 @@ lemma prod_hasSum_piece (PX : CubePOU X) (PY : CubePOU Y) (i : PX.ι) (j : PY.ι
               have hcomp := (ContinuousLinearMap.fst ℝ (Fin n → ℝ) (Fin n → ℝ)).iteratedFDeriv_comp_right
                 (i := m) (f := fun y => (PX.η i y : ℂ) * cubeExp (fun _ => PX.r i) pq.1 y)
                 ((Complex.ofRealCLM.contDiff.comp (PX.contDiff_η i)).mul
-                  (contDiff_cubeExp _ pq.1)) xy (by exact_mod_cast le_top)
+                  (zy _ pq.1)) xy (by exact_mod_cast le_top)
               have hfst_norm : ‖ContinuousLinearMap.fst ℝ (Fin n → ℝ) (Fin n → ℝ)‖ ≤ 1 :=
                 ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun w => by
                   rw [one_mul]; exact le_max_left ‖w.1‖ ‖w.2‖
               have hpow : (freqWeight pq.1) ^ m ≤ (freqWeight pq.1) ^ k :=
-                pow_le_pow_right₀ (one_le_freqWeight pq.1) (Nat.le_of_lt_succ (Finset.mem_range.mp hm))
+                pow_le_pow_right₀ (zx pq.1) (Nat.le_of_lt_succ (Finset.mem_range.mp hm))
               have hle_comp : ‖iteratedFDeriv ℝ m (fun w : (Fin n → ℝ) × (Fin n → ℝ) =>
                   (PX.η i w.1 : ℂ) * cubeExp (fun _ => PX.r i) pq.1 w.1) xy‖ ≤
                   ‖iteratedFDeriv ℝ m (fun y => (PX.η i y : ℂ) * cubeExp (fun _ => PX.r i) pq.1 y) xy.1‖ *
@@ -2885,7 +2859,7 @@ lemma prod_hasSum_piece (PX : CubePOU X) (PY : CubePOU Y) (i : PX.ι) (j : PY.ι
                     ‖ContinuousLinearMap.fst ℝ (Fin n → ℝ) (Fin n → ℝ)‖ ^ m := hle_comp
                 _ ≤ (Cx m * (freqWeight pq.1) ^ m) * 1 ^ m :=
                     mul_le_mul (hCx m pq.1 xy.1) (pow_le_pow_left₀ (norm_nonneg _) hfst_norm m)
-                      (by positivity) (mul_nonneg (hCx0 m) (pow_nonneg (freqWeight_pos _).le _))
+                      (by positivity) (mul_nonneg (hCx0 m) (pow_nonneg (ze _).le _))
                 _ ≤ Cx m * (freqWeight pq.1) ^ k := by
                     rw [one_pow, mul_one]
                     exact mul_le_mul_of_nonneg_left hpow (hCx0 m)
@@ -2895,14 +2869,14 @@ lemma prod_hasSum_piece (PX : CubePOU X) (PY : CubePOU Y) (i : PX.ι) (j : PY.ι
               have hcomp := (ContinuousLinearMap.snd ℝ (Fin n → ℝ) (Fin n → ℝ)).iteratedFDeriv_comp_right
                 (i := k - m) (f := fun y => (PY.η j y : ℂ) * cubeExp (fun _ => PY.r j) pq.2 y)
                 ((Complex.ofRealCLM.contDiff.comp (PY.contDiff_η j)).mul
-                  (contDiff_cubeExp _ pq.2)) xy
+                  (zy _ pq.2)) xy
                 (show (((k - m : ℕ) : ℕ∞) : WithTop ℕ∞) ≤ ((⊤ : ℕ∞) : WithTop ℕ∞) from
                   WithTop.coe_le_coe.mpr le_top)
               have hsnd_norm : ‖ContinuousLinearMap.snd ℝ (Fin n → ℝ) (Fin n → ℝ)‖ ≤ 1 :=
                 ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun w => by
                   rw [one_mul]; exact le_max_right ‖w.1‖ ‖w.2‖
               have hpow : (freqWeight pq.2) ^ (k - m) ≤ (freqWeight pq.2) ^ k :=
-                pow_le_pow_right₀ (one_le_freqWeight pq.2) (Nat.sub_le k m)
+                pow_le_pow_right₀ (zx pq.2) (Nat.sub_le k m)
               have hle_comp : ‖iteratedFDeriv ℝ (k - m) (fun w : (Fin n → ℝ) × (Fin n → ℝ) =>
                   (PY.η j w.2 : ℂ) * cubeExp (fun _ => PY.r j) pq.2 w.2) xy‖ ≤
                   ‖iteratedFDeriv ℝ (k - m) (fun y => (PY.η j y : ℂ) * cubeExp (fun _ => PY.r j) pq.2 y) xy.2‖ *
@@ -2918,20 +2892,20 @@ lemma prod_hasSum_piece (PX : CubePOU X) (PY : CubePOU Y) (i : PX.ι) (j : PY.ι
                     ‖ContinuousLinearMap.snd ℝ (Fin n → ℝ) (Fin n → ℝ)‖ ^ (k - m) := hle_comp
                 _ ≤ (Cy (k - m) * (freqWeight pq.2) ^ (k - m)) * 1 ^ (k - m) :=
                     mul_le_mul (hCy (k - m) pq.2 xy.2) (pow_le_pow_left₀ (norm_nonneg _) hsnd_norm _)
-                      (by positivity) (mul_nonneg (hCy0 _) (pow_nonneg (freqWeight_pos _).le _))
+                      (by positivity) (mul_nonneg (hCy0 _) (pow_nonneg (ze _).le _))
                 _ ≤ Cy (k - m) * (freqWeight pq.2) ^ k := by
                     rw [one_pow, mul_one]
                     exact mul_le_mul_of_nonneg_left hpow (hCy0 _)
             exact mul_le_mul (mul_le_mul_of_nonneg_left h1 (Nat.cast_nonneg _)) h2
               (norm_nonneg _) (mul_nonneg (Nat.cast_nonneg _)
-                (mul_nonneg (hCx0 m) (pow_nonneg (freqWeight_pos _).le _)))
+                (mul_nonneg (hCx0 m) (pow_nonneg (ze _).le _)))
         _ = Cprod * (freqWeight pq.1 * freqWeight pq.2) ^ k := by
             simp only [Cprod, Finset.sum_mul, mul_pow]
             refine Finset.sum_congr rfl fun m _ => by ring
     have hdec : ‖prodCoeff PX PY i j pq.1 pq.2 f‖ * (freqWeight pq.1 * freqWeight pq.2) ^ (k + 2) ≤ M :=
       hCc f pq.1 pq.2
     have hfw : 0 < freqWeight pq.1 * freqWeight pq.2 :=
-      mul_pos (freqWeight_pos pq.1) (freqWeight_pos pq.2)
+      mul_pos (ze pq.1) (ze pq.2)
     have hdec2 : ‖prodCoeff PX PY i j pq.1 pq.2 f‖ * (freqWeight pq.1 * freqWeight pq.2) ^ k ≤
         M * ((freqWeight pq.1)⁻¹ ^ 2 * (freqWeight pq.2)⁻¹ ^ 2) := by
       have hinv : (freqWeight pq.1)⁻¹ ^ 2 * (freqWeight pq.2)⁻¹ ^ 2 =
@@ -2953,12 +2927,12 @@ lemma prod_hasSum_piece (PX : CubePOU X) (PY : CubePOU Y) (i : PX.ι) (j : PY.ι
   let v : ℕ → ((Fin n → ℤ) × (Fin n → ℤ)) → ℝ := fun k pq =>
     Ck k * ((freqWeight pq.1)⁻¹ ^ 2 * (freqWeight pq.2)⁻¹ ^ 2)
   have hv_summ : ∀ k : ℕ, Summable (v k) := fun k =>
-    ((summable_inv_freqWeight_sq n).mul_of_nonneg (summable_inv_freqWeight_sq n)
+    ((zd n).mul_of_nonneg (zd n)
       (fun _ => by positivity) (fun _ => by positivity)).mul_left (Ck k)
   -- Pointwise identity
   let fullPiece : ((Fin n → ℝ) × (Fin n → ℝ)) → ℂ := fun xy => prodPiece PX PY i j f (prodAppendLIE n xy)
   have hfull_cd : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) fullPiece :=
-    (contDiff_prodPiece PX PY i j f).comp (prodAppendLIE n).contDiff
+    (zG PX PY i j f).comp (prodAppendLIE n).contDiff
   have hpt_eq : fullPiece = fun xy => ∑' pq : (Fin n → ℤ) × (Fin n → ℤ), term pq xy := by
     ext ⟨x, y⟩
     by_cases hxy : (x, y) ∈ (prodBoxCompact PX PY i j).1
@@ -2972,7 +2946,7 @@ lemma prod_hasSum_piece (PX : CubePOU X) (PY : CubePOU Y) (i : PX.ι) (j : PY.ι
           simp only [cXY, rXY, Fin.append_right]
           exact hxy.2 b
       have hinv := hasSum_iterFourierSeries_complex cXY rXY hrXY
-        (prodPiece PX PY i j f) (contDiff_prodPiece PX PY i j f)
+        (prodPiece PX PY i j f) (zG PX PY i j f)
         (prodPiece_zero_outside PX PY i j f) (prodAppendLIE n (x, y)) hz
       let eZ : ((Fin n → ℤ) × (Fin n → ℤ)) ≃ (Fin (n + n) → ℤ) :=
         { toFun := fun pq => Fin.append pq.1 pq.2
@@ -3014,27 +2988,27 @@ lemma prod_hasSum_piece (PX : CubePOU X) (PY : CubePOU Y) (i : PX.ι) (j : PY.ι
       · have hnotball : x ∉ Metric.closedBall (PX.c i) (3 * PX.r i / 2) := by
           intro hmem
           apply hx'
-          rw [mem_boxSet_iff_mem_closedBall (PX.c i) (PX.hr i)]
+          rw [zp (PX.c i) (PX.hr i)]
           exact Metric.closedBall_subset_closedBall (by linarith [PX.hr i]) hmem
         have hnotin : x ∉ innerBoxSet (PX.c i) (fun _ => PX.r i) := by
           intro hmem
           apply hnotball
           exact Metric.closedBall_subset_closedBall (by linarith [PX.hr i])
-            ((mem_innerBoxSet_iff_mem_closedBall (PX.c i) (PX.hr i) x).mp hmem)
+            ((zu (PX.c i) (PX.hr i) x).mp hmem)
         simp [fullPiece, prodPiece, PX.χ_zero_outside i x hnotin, term, PX.η_zero_outside i x hnotball]
       · have hnotball : y ∉ Metric.closedBall (PY.c j) (3 * PY.r j / 2) := by
           intro hmem
           apply hy'
-          rw [mem_boxSet_iff_mem_closedBall (PY.c j) (PY.hr j)]
+          rw [zp (PY.c j) (PY.hr j)]
           exact Metric.closedBall_subset_closedBall (by linarith [PY.hr j]) hmem
         have hnotin : y ∉ innerBoxSet (PY.c j) (fun _ => PY.r j) := by
           intro hmem
           apply hnotball
           exact Metric.closedBall_subset_closedBall (by linarith [PY.hr j])
-            ((mem_innerBoxSet_iff_mem_closedBall (PY.c j) (PY.hr j) y).mp hmem)
+            ((zu (PY.c j) (PY.hr j) y).mp hmem)
         simp [fullPiece, prodPiece, PY.χ_zero_outside j y hnotin, term, PY.η_zero_outside j y hnotball]
   -- Finish via `iteratedFDeriv_tsum_apply`
-  rw [HasSum, (withSeminorms_smoothSeminormFamily (prodOpens X Y) ℂ).tendsto_nhds]
+  rw [HasSum, (zb (prodOpens X Y) ℂ).tendsto_nhds]
   intro ⟨K, k⟩ ε hε
   have htsum_deriv : ∀ xy, iteratedFDeriv ℝ k fullPiece xy =
       ∑' pq : (Fin n → ℤ) × (Fin n → ℤ), iteratedFDeriv ℝ k (term pq) xy := by
@@ -3054,7 +3028,7 @@ lemma prod_hasSum_piece (PX : CubePOU X) (PY : CubePOU Y) (i : PX.ι) (j : PY.ι
   have hle : smoothSeminorm (prodOpens X Y) ℂ K k
       ((∑ pq ∈ s, prodCoeff PX PY i j pq.1 pq.2 f • tensorProd (PX.basis i pq.1) (PY.basis j pq.2)) -
         prodPieceSmooth PX PY i j f) ≤ (∑' pq, v k pq) - ∑ pq ∈ s, v k pq := by
-    refine smoothSeminorm_le_of_forall K k _ ?_ fun xy hxy => ?_
+    refine zm K k _ ?_ fun xy hxy => ?_
     · have hsum_le : ∑ pq ∈ s, v k pq ≤ ∑' pq, v k pq :=
         (hv_summ k).sum_le_tsum s (fun _ _ => mul_nonneg (hCk0 k) (by positivity))
       linarith
@@ -3066,9 +3040,9 @@ lemma prod_hasSum_piece (PX : CubePOU X) (PY : CubePOU Y) (i : PX.ι) (j : PY.ι
       rw [extendZero_sub, Pi.sub_apply, extendZero_finset_sum]
       congr 1
       · refine Finset.sum_congr rfl fun pq _ => ?_
-        simp only [extendZero_of_mem hw, tensorProd, CubePOU.basis, term]
+        simp only [zn hw, tensorProd, CubePOU.basis, term]
         rfl
-      · simp [extendZero_of_mem hw, prodPieceSmooth, fullPiece, prodPiece]
+      · simp [zn hw, prodPieceSmooth, fullPiece, prodPiece]
     rw [(hEq.iteratedFDeriv ℝ k).eq_of_nhds]
     have hcd1 : ContDiffAt ℝ (k : WithTop ℕ∞) (fun w => ∑ pq ∈ s, term pq w) xy :=
       (ContDiff.sum fun pq _ => (hterm_cd pq).of_le (by exact_mod_cast le_top)).contDiffAt
@@ -3104,7 +3078,7 @@ lemma prod_hasSum_piece (PX : CubePOU X) (PY : CubePOU Y) (i : PX.ι) (j : PY.ι
 lemma prod_hasSum_pieces (PX : CubePOU X) (PY : CubePOU Y) (f : SmoothFun (prodOpens X Y) ℂ) :
     HasSum (fun ij : PX.ι × PY.ι => prodPieceSmooth PX PY ij.1 ij.2 f) f := by
   classical
-  rw [HasSum, (withSeminorms_smoothSeminormFamily (prodOpens X Y) ℂ).tendsto_nhds]
+  rw [HasSum, (zb (prodOpens X Y) ℂ).tendsto_nhds]
   intro ⟨K, k⟩ ε hε
   let KX : CompactIn X := ⟨Prod.fst '' K.1, K.2.1.image continuous_fst,
     by rintro _ ⟨p, hp, rfl⟩; exact (K.2.2 hp).1⟩
@@ -3117,7 +3091,7 @@ lemma prod_hasSum_pieces (PX : CubePOU X) (PY : CubePOU Y) (f : SmoothFun (prodO
       ((∑ ij ∈ s, prodPieceSmooth PX PY ij.1 ij.2 f) - f) < ε
   have hzero : smoothSeminorm (prodOpens X Y) ℂ K k
       ((∑ ij ∈ s, prodPieceSmooth PX PY ij.1 ij.2 f) - f) = 0 := by
-    refine smoothSeminorm_eq_zero_of_eventuallyEq k _ fun xy hxy => ?_
+    refine zC k _ fun xy hxy => ?_
     rcases Metric.isOpen_iff.mp X.isOpen xy.1 (K.2.2 hxy).1 with ⟨δ₁, hδ₁, hball₁⟩
     rcases Metric.isOpen_iff.mp Y.isOpen xy.2 (K.2.2 hxy).2 with ⟨δ₂, hδ₂, hball₂⟩
     let LX : CompactIn X := ⟨Metric.closedBall xy.1 (δ₁ / 2), isCompact_closedBall _ _,
@@ -3131,9 +3105,9 @@ lemma prod_hasSum_pieces (PX : CubePOU X) (PY : CubePOU Y) (f : SmoothFun (prodO
     let WY : Set (Fin n → ℝ) :=
       Metric.ball xy.2 (δ₂ / 2) ∩ ⋂ j ∈ FLY \ FY, (innerBoxSet (PY.c j) (fun _ => PY.r j))ᶜ
     have hWX_open : IsOpen WX :=
-      Metric.isOpen_ball.inter (isOpen_biInter_finset fun _ _ => (isClosed_innerBoxSet _ _).isOpen_compl)
+      Metric.isOpen_ball.inter (isOpen_biInter_finset fun _ _ => (zD _ _).isOpen_compl)
     have hWY_open : IsOpen WY :=
-      Metric.isOpen_ball.inter (isOpen_biInter_finset fun _ _ => (isClosed_innerBoxSet _ _).isOpen_compl)
+      Metric.isOpen_ball.inter (isOpen_biInter_finset fun _ _ => (zD _ _).isOpen_compl)
     have hxWX : xy.1 ∈ WX := by
       refine ⟨Metric.mem_ball_self (half_pos hδ₁), Set.mem_iInter₂.mpr fun i hi => ?_⟩
       have hiNotF : i ∉ FX := (Finset.mem_sdiff.mp hi).2
@@ -3189,12 +3163,12 @@ lemma prod_hasSum_pieces (PX : CubePOU X) (PY : CubePOU Y) (f : SmoothFun (prodO
       dsimp only
       rw [← Finset.sum_mul_sum, ← Complex.ofReal_sum, ← Complex.ofReal_sum, hsumX, hsumY]
       simp
-    rw [extendZero_sub, Pi.sub_apply, extendZero_finset_sum, extendZero_of_mem hwXY]
+    rw [extendZero_sub, Pi.sub_apply, extendZero_finset_sum, zn hwXY]
     have heval : ∑ ij ∈ s, extendZero (prodOpens X Y : Set _) (prodPieceSmooth PX PY ij.1 ij.2 f).toFun w =
         (∑ ij ∈ s, (PX.χ ij.1 w.1 : ℂ) * (PY.χ ij.2 w.2 : ℂ)) * f.toFun ⟨w, hwXY⟩ := by
       rw [Finset.sum_mul]
       refine Finset.sum_congr rfl fun ij _ => ?_
-      simp [extendZero_of_mem hwXY, prodPieceSmooth]
+      simp [zn hwXY, prodPieceSmooth]
     rw [heval, hsum_s, one_mul, sub_self]
     rfl
   rw [hzero]
@@ -3266,10 +3240,6 @@ section CStarModuleHelpers
 variable {A : Type*} [NonUnitalCStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [SMul A E] [CStarModule A E]
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] [SMul A F] [CStarModule A F]
-
-omit [StarOrderedRing A] in
-lemma eq_zero_of_forall_inner_left_eq_zero {x : E} (h : ∀ z : E, inner A z x = 0) : x = 0 :=
-  (CStarModule.inner_self (A := A)).mp (h x)
 
 omit [StarOrderedRing A] in
 lemma eq_zero_of_forall_inner_right_eq_zero {x : E} (h : ∀ z : E, inner A x z = 0) : x = 0 :=
@@ -3372,49 +3342,38 @@ noncomputable def adjointOpHom (S : adjointableHom A E F) : adjointableHom A F E
     adjoint_symm (A := A) (Classical.choose_spec S.2.2)⟩
 
 omit [StarOrderedRing A] in
-lemma inner_adjointOpHom (S : adjointableHom A E F) (e : E) (f : F) :
+lemma zE (S : adjointableHom A E F) (e : E) (f : F) :
     inner A f (S.1 e) = inner A ((adjointOpHom S).1 f) e :=
   Classical.choose_spec S.2.2 e f
 
-omit [StarOrderedRing A] in
-lemma inner_adjointOpHom_symm (S : adjointableHom A E F) (f : F) (e : E) :
-    inner A e ((adjointOpHom S).1 f) = inner A (S.1 e) f :=
-  adjoint_symm (A := A) (inner_adjointOpHom S) f e
-
 lemma norm_adjointOpHom (S : adjointableHom A E F) :
     ‖adjointOpHom S‖ = ‖S‖ :=
-  adjoint_norm_eq (A := A) (inner_adjointOpHom S)
-
-omit [StarOrderedRing A] in
-lemma adjointOpHom_adjointOpHom (S : adjointableHom A E F) :
-    adjointOpHom (adjointOpHom S) = S := by
-  apply Subtype.ext
-  exact adjoint_unique (A := A) (inner_adjointOpHom (adjointOpHom S)) (inner_adjointOpHom_symm S)
+  adjoint_norm_eq (A := A) (zE S)
 
 omit [StarOrderedRing A] in
 lemma adjointOpHom_add (S₁ S₂ : adjointableHom A E F) :
     adjointOpHom (S₁ + S₂) = adjointOpHom S₁ + adjointOpHom S₂ := by
   apply Subtype.ext
-  refine adjoint_unique (A := A) (inner_adjointOpHom (S₁ + S₂)) fun e f => ?_
+  refine adjoint_unique (A := A) (zE (S₁ + S₂)) fun e f => ?_
   simp only [Submodule.coe_add, add_apply, CStarModule.inner_add_right,
-    CStarModule.inner_add_left, inner_adjointOpHom]
+    CStarModule.inner_add_left, zE]
 
 omit [StarOrderedRing A] in
 lemma adjointOpHom_sub (S₁ S₂ : adjointableHom A E F) :
     adjointOpHom (S₁ - S₂) = adjointOpHom S₁ - adjointOpHom S₂ := by
   apply Subtype.ext
-  refine adjoint_unique (A := A) (inner_adjointOpHom (S₁ - S₂)) fun e f => ?_
+  refine adjoint_unique (A := A) (zE (S₁ - S₂)) fun e f => ?_
   simp only [Submodule.coe_sub, sub_apply, CStarModule.inner_sub_right,
-    CStarModule.inner_sub_left, inner_adjointOpHom]
+    CStarModule.inner_sub_left, zE]
 
 omit [StarOrderedRing A] in
 lemma adjointOpHom_smul (c : ℂ) (S : adjointableHom A E F) :
     adjointOpHom (c • S) = star c • adjointOpHom S := by
   apply Subtype.ext
-  refine adjoint_unique (A := A) (inner_adjointOpHom (c • S)) fun e f => ?_
+  refine adjoint_unique (A := A) (zE (c • S)) fun e f => ?_
   simp only [SetLike.val_smul, smul_apply,
     CStarModule.inner_smul_right_complex, CStarModule.inner_smul_left_complex,
-    star_star, inner_adjointOpHom]
+    star_star, zE]
 
 lemma continuous_adjointOpHom :
     Continuous (adjointOpHom (A := A) (E := E) (F := F)) := by
@@ -3436,13 +3395,13 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E
 /-- `conjSmooth` preserves all smooth seminorms. -/
 lemma smoothSeminorm_conjSmooth (K : CompactIn U) (k : ℕ) (φ : SmoothFun U ℂ) :
     smoothSeminorm U ℂ K k (conjSmooth φ) ≤ smoothSeminorm U ℂ K k φ := by
-  refine smoothSeminorm_le_of_forall K k (conjSmooth φ) (apply_nonneg _ _) fun x hx => ?_
+  refine zm K k (conjSmooth φ) (apply_nonneg _ _) fun x hx => ?_
   have hEq : extendZero (U : Set (Fin n → ℝ)) (conjSmooth φ).toFun =
       Complex.conjCLE.toContinuousLinearMap ∘ extendZero (U : Set (Fin n → ℝ)) φ.toFun := by
     ext y
     by_cases hy : y ∈ (U : Set (Fin n → ℝ))
-    · simp [extendZero_of_mem hy, conjSmooth]
-    · simp [extendZero_of_not_mem hy]
+    · simp [zn hy, conjSmooth]
+    · simp [zh hy]
   rw [hEq]
   have hcd : ContDiffAt ℝ (k : WithTop ℕ∞) (extendZero (U : Set (Fin n → ℝ)) φ.toFun) x :=
     (φ.contDiffOn.contDiffAt (U.isOpen.mem_nhds (K.2.2 hx))).of_le (by exact_mod_cast le_top)
@@ -3455,7 +3414,7 @@ lemma smoothSeminorm_conjSmooth (K : CompactIn U) (k : ℕ) (φ : SmoothFun U �
           ‖iteratedFDeriv ℝ k (extendZero (U : Set (Fin n → ℝ)) φ.toFun) x‖ :=
         ContinuousLinearMap.norm_compContinuousMultilinearMap_le _ _
     _ ≤ 1 * smoothSeminorm U ℂ K k φ :=
-        mul_le_mul hnorm (norm_iteratedFDeriv_le_smoothSeminorm K k φ hx) (norm_nonneg _) zero_le_one
+        mul_le_mul hnorm (zi K k φ hx) (norm_nonneg _) zero_le_one
     _ = smoothSeminorm U ℂ K k φ := one_mul _
 
 lemma continuous_conjSmooth : Continuous (conjSmooth (U := U)) := by
@@ -3464,9 +3423,9 @@ lemma continuous_conjSmooth : Continuous (conjSmooth (U := U)) := by
       map_zero' := by apply SmoothFun.ext; intro x; simp [conjSmooth]
       map_add' := fun φ ψ => by apply SmoothFun.ext; intro x; simp [conjSmooth] }
   refine continuous_of_continuousAt_zero hadd ?_
-  rw [ContinuousAt, map_zero, (withSeminorms_smoothSeminormFamily U ℂ).tendsto_nhds]
+  rw [ContinuousAt, map_zero, (zb U ℂ).tendsto_nhds]
   intro ⟨K, k⟩ ε hε
-  rw [((withSeminorms_smoothSeminormFamily U ℂ).hasBasis_zero_ball).eventually_iff]
+  rw [((zb U ℂ).hasBasis_zero_ball).eventually_iff]
   refine ⟨({(K, k)}, ε), hε, fun φ hφ => ?_⟩
   simp only [Seminorm.mem_ball_zero, Finset.sup_singleton, smoothSeminormFamily] at hφ
   change smoothSeminorm U ℂ K k (conjSmooth φ - 0) < ε
@@ -3488,7 +3447,7 @@ lemma compactDist_bound {V Z : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     ∃ (K : CompactIn W) (m : ℕ) (C : ℝ), 0 ≤ C ∧
       ∀ φ : SmoothFun W ℂ,
         ‖μ φ‖ ≤ C * (Finset.range (m + 1)).sup (fun j => smoothSeminorm W ℂ K j) φ := by
-  obtain ⟨s, C, hC⟩ := Seminorm.bound_of_continuous (withSeminorms_smoothSeminormFamily W ℂ)
+  obtain ⟨s, C, hC⟩ := Seminorm.bound_of_continuous (zb W ℂ)
     ((normSeminorm ℂ Z).comp μ.toLinearMap) (continuous_norm.comp μ.continuous)
   let Kset : Set V := ⋃ p ∈ s, p.1.1
   have hKcomp : IsCompact Kset := s.isCompact_biUnion fun p _ => p.1.2.1
@@ -3514,17 +3473,17 @@ lemma compactDist_bound {V Z : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 lemma CubePOU.basis_seminorm_zero_of_disjoint (P : CubePOU U) (K : CompactIn U) (i : P.ι)
     (hi : ¬ (K.1 ∩ boxSet (P.c i) (fun _ => P.r i)).Nonempty) (k : ℕ) (p : Fin n → ℤ) :
     smoothSeminorm U ℂ K k (P.basis i p) = 0 := by
-  refine smoothSeminorm_eq_zero_of_eventuallyEq k (P.basis i p) fun x hx => ?_
+  refine zC k (P.basis i p) fun x hx => ?_
   have hnotball : x ∉ Metric.closedBall (P.c i) (3 * P.r i / 2) := by
     intro hmem
     apply hi
     refine ⟨x, hx, ?_⟩
-    rw [mem_boxSet_iff_mem_closedBall (P.c i) (P.hr i)]
+    rw [zp (P.c i) (P.hr i)]
     exact Metric.closedBall_subset_closedBall (by linarith [P.hr i]) hmem
   have hopen : IsOpen (Metric.closedBall (P.c i) (3 * P.r i / 2))ᶜ :=
     Metric.isClosed_closedBall.isOpen_compl
   filter_upwards [hopen.mem_nhds hnotball, U.isOpen.mem_nhds (K.2.2 hx)] with y hy hyU
-  rw [extendZero_of_mem hyU]
+  rw [zn hyU]
   simp [CubePOU.basis, P.η_zero_outside i y hy]
 
 lemma CubePOU.conj_basis_seminorm_zero_of_disjoint (P : CubePOU U) (K : CompactIn U) (i : P.ι)
@@ -3540,20 +3499,20 @@ lemma CubePOU.coeff_smulSmooth (P : CubePOU U) (i : P.ι) (p : Fin n → ℤ)
   have h : P.piece i (smulSmooth A a u) = (actCLM A E a) ∘ P.piece i u := by
     ext x
     by_cases hx : x ∈ (U : Set (Fin n → ℝ))
-    · simp only [CubePOU.piece, extendZero_of_mem hx, smulSmooth, Function.comp_apply]
+    · simp only [CubePOU.piece, zn hx, smulSmooth, Function.comp_apply]
       change (P.χ i x : ℂ) • (actCLM A E a (u.toFun ⟨x, hx⟩)) =
         actCLM A E a ((P.χ i x : ℂ) • u.toFun ⟨x, hx⟩)
       exact (map_smul (actCLM A E a) (P.χ i x : ℂ) (u.toFun ⟨x, hx⟩)).symm
-    · simp only [CubePOU.piece, extendZero_of_not_mem hx, smul_zero, Function.comp_apply, map_zero]
+    · simp only [CubePOU.piece, zh hx, smul_zero, Function.comp_apply, map_zero]
   simp only [CubePOU.coeff, h]
-  rw [← iterFourierCoeff_comp_clm (actCLM A E a) _ _ _ p (P.contDiff_piece i u).continuous]
+  rw [← zv (actCLM A E a) _ _ _ p (P.contDiff_piece i u).continuous]
   rfl
 
 /-- Positive summable weights on any `Encodable` type. -/
 noncomputable def encWeight {α : Type*} [Encodable α] (a : α) : ℝ :=
   (1 / 2 : ℝ) ^ (Encodable.encode a + 1)
 
-lemma encWeight_pos {α : Type*} [Encodable α] (a : α) : 0 < encWeight a := by
+lemma zl {α : Type*} [Encodable α] (a : α) : 0 < encWeight a := by
   unfold encWeight; positivity
 
 lemma summable_encWeight {α : Type*} [Encodable α] : Summable (encWeight (α := α)) := by
@@ -3562,7 +3521,7 @@ lemma summable_encWeight {α : Type*} [Encodable α] : Summable (encWeight (α :
     simpa [pow_succ] using h.mul_right (1 / 2 : ℝ)
   exact hnat.comp_injective Encodable.encode_injective
 
-lemma finset_sup_seminorm_apply_le {ι G : Type*} [AddCommGroup G] [Module ℂ G]
+lemma zf {ι G : Type*} [AddCommGroup G] [Module ℂ G]
     (s : Finset ι) (q : ι → Seminorm ℂ G) (x : G) (M : ℝ) (hM : 0 ≤ M)
     (h : ∀ i ∈ s, q i x ≤ M) :
     (s.sup q) x ≤ M := by
@@ -3582,7 +3541,7 @@ noncomputable def canonicalPairing (U : TopologicalSpace.Opens (Fin n → ℝ))
   let P := makeCubePOU U
   ∑' i : P.ι, ∑' p : Fin n → ℤ, inner A (P.coeff i p u) (μ (conjSmooth (P.basis i p)))
 
-lemma canonicalPairing_support_and_bound (μ : CompactDist U E) :
+lemma zg (μ : CompactDist U E) :
     let P := makeCubePOU U
     ∃ (F : Finset P.ι) (d : ℕ) (D : P.ι → ℝ),
       (∀ i, 0 ≤ D i) ∧
@@ -3614,7 +3573,7 @@ lemma canonicalPairing_support_and_bound (μ : CompactDist U E) :
       exact hi ((Set.Finite.mem_toFinset _).mpr hne)
     have hsup0 : (Finset.range (m + 1)).sup (fun j => smoothSeminorm U ℂ K j)
         (conjSmooth (P.basis i p)) ≤ 0 :=
-      finset_sup_seminorm_apply_le _ _ _ 0 le_rfl fun j _ =>
+      zf _ _ _ 0 le_rfl fun j _ =>
         le_of_eq (P.conj_basis_seminorm_zero_of_disjoint K i hdisj j p)
     have hnorm0 : ‖μ (conjSmooth (P.basis i p))‖ ≤ 0 :=
       (hμ _).trans (mul_nonpos_of_nonneg_of_nonpos hC0 hsup0)
@@ -3622,13 +3581,13 @@ lemma canonicalPairing_support_and_bound (μ : CompactDist U E) :
   · have hμ_le : ‖μ (conjSmooth (P.basis i p))‖ ≤ C * Cmax i * (freqWeight p) ^ m := by
       have hsup : (Finset.range (m + 1)).sup (fun j => smoothSeminorm U ℂ K j)
           (conjSmooth (P.basis i p)) ≤ Cmax i * (freqWeight p) ^ m := by
-        refine finset_sup_seminorm_apply_le _ _ _ _
-          (mul_nonneg (hCmax0 i) (pow_nonneg (freqWeight_pos p).le m)) fun j hj => ?_
+        refine zf _ _ _ _
+          (mul_nonneg (hCmax0 i) (pow_nonneg (ze p).le m)) fun j hj => ?_
         have hjm : j ≤ m := Nat.le_of_lt_succ (Finset.mem_range.mp hj)
         have h1 : Cb i j ≤ Cmax i := Finset.le_sup' (fun l => Cb i l) hj
         have h2 : (freqWeight p) ^ j ≤ (freqWeight p) ^ m :=
-          pow_le_pow_right₀ (one_le_freqWeight p) hjm
-        exact (hCb i j p).trans (mul_le_mul h1 h2 (pow_nonneg (freqWeight_pos p).le j) (hCmax0 i))
+          pow_le_pow_right₀ (zx p) hjm
+        exact (hCb i j p).trans (mul_le_mul h1 h2 (pow_nonneg (ze p).le j) (hCmax0 i))
       calc ‖μ (conjSmooth (P.basis i p))‖
           ≤ C * (Finset.range (m + 1)).sup (fun j => smoothSeminorm U ℂ K j)
               (conjSmooth (P.basis i p)) := hμ _
@@ -3636,7 +3595,7 @@ lemma canonicalPairing_support_and_bound (μ : CompactDist U E) :
         _ = C * Cmax i * (freqWeight p) ^ m := by ring
     let q := (Finset.range (n * (m + 2) + 1)).sup (fun j => smoothSeminorm U E (P.boxCompact i) j)
     have hdec : ‖P.coeff i p u‖ * (freqWeight p) ^ m ≤ Cc i * q u * (freqWeight p)⁻¹ ^ 2 := by
-      rw [inv_pow, le_mul_inv_iff₀ (pow_pos (freqWeight_pos p) 2)]
+      rw [inv_pow, le_mul_inv_iff₀ (pow_pos (ze p) 2)]
       calc ‖P.coeff i p u‖ * (freqWeight p) ^ m * (freqWeight p) ^ 2
           = ‖P.coeff i p u‖ * (freqWeight p) ^ (m + 2) := by ring
         _ ≤ Cc i * q u := hCc i u p
@@ -3649,16 +3608,16 @@ lemma canonicalPairing_support_and_bound (μ : CompactDist U E) :
           mul_le_mul_of_nonneg_left hdec (mul_nonneg hC0 (hCmax0 i))
       _ = D i * q u * (freqWeight p)⁻¹ ^ 2 := by ring
 
-lemma canonicalPairing_summable_inner (u : SmoothFun U E) (μ : CompactDist U E)
+lemma zj (u : SmoothFun U E) (μ : CompactDist U E)
     (i : (makeCubePOU U).ι) :
     Summable (fun p : Fin n → ℤ =>
       inner A ((makeCubePOU U).coeff i p u) (μ (conjSmooth ((makeCubePOU U).basis i p)))) := by
-  obtain ⟨_, d, D, hD0, _, hbound⟩ := canonicalPairing_support_and_bound (A := A) μ
+  obtain ⟨_, d, D, hD0, _, hbound⟩ := zg (A := A) μ
   refine Summable.of_norm_bounded ?_ (fun p => hbound i u p)
-  exact (summable_inv_freqWeight_sq n).mul_left _
+  exact (zd n).mul_left _
 
 omit [StarOrderedRing A] in
-lemma canonicalPairing_eq_finset_sum (u : SmoothFun U E) (μ : CompactDist U E)
+lemma zc (u : SmoothFun U E) (μ : CompactDist U E)
     (F : Finset (makeCubePOU U).ι)
     (hF : ∀ i ∉ F, ∀ p : Fin n → ℤ, μ (conjSmooth ((makeCubePOU U).basis i p)) = 0) :
     canonicalPairing A U E u μ =
@@ -3669,7 +3628,7 @@ lemma canonicalPairing_eq_finset_sum (u : SmoothFun U E) (μ : CompactDist U E)
   simp_rw [hF i hi]
   simp
 
-lemma isCanonicalPairing_canonicalPairing :
+lemma za :
     IsCanonicalPairing A U E (canonicalPairing A U E) where
   on_pureTensor := by
     intro φ e μ
@@ -3714,40 +3673,40 @@ lemma isCanonicalPairing_canonicalPairing :
     exact tsum_congr hpiece
   add_left := by
     intro u₁ u₂ μ
-    obtain ⟨F, _, _, _, hF, _⟩ := canonicalPairing_support_and_bound (A := A) μ
-    rw [canonicalPairing_eq_finset_sum A (u₁ + u₂) μ F hF,
-      canonicalPairing_eq_finset_sum A u₁ μ F hF,
-      canonicalPairing_eq_finset_sum A u₂ μ F hF, ← Finset.sum_add_distrib]
+    obtain ⟨F, _, _, _, hF, _⟩ := zg (A := A) μ
+    rw [zc A (u₁ + u₂) μ F hF,
+      zc A u₁ μ F hF,
+      zc A u₂ μ F hF, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun i _ => ?_
-    have hs1 := canonicalPairing_summable_inner (A := A) u₁ μ i
-    have hs2 := canonicalPairing_summable_inner (A := A) u₂ μ i
+    have hs1 := zj (A := A) u₁ μ i
+    have hs2 := zj (A := A) u₂ μ i
     rw [← hs1.tsum_add hs2]
     refine tsum_congr fun p => ?_
     rw [(makeCubePOU U).coeff_add i p u₁ u₂, CStarModule.inner_add_left]
   smul_left := by
     intro c u μ
-    obtain ⟨F, _, _, _, hF, _⟩ := canonicalPairing_support_and_bound (A := A) μ
-    rw [canonicalPairing_eq_finset_sum A (c • u) μ F hF,
-      canonicalPairing_eq_finset_sum A u μ F hF, Finset.smul_sum]
+    obtain ⟨F, _, _, _, hF, _⟩ := zg (A := A) μ
+    rw [zc A (c • u) μ F hF,
+      zc A u μ F hF, Finset.smul_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
-    rw [← ((canonicalPairing_summable_inner (A := A) u μ i).hasSum.const_smul (star c)).tsum_eq]
+    rw [← ((zj (A := A) u μ i).hasSum.const_smul (star c)).tsum_eq]
     refine tsum_congr fun p => ?_
     rw [(makeCubePOU U).coeff_smul i p c u, CStarModule.inner_smul_left_complex]
   smulA_left := by
     intro a u μ
-    obtain ⟨F, _, _, _, hF, _⟩ := canonicalPairing_support_and_bound (A := A) μ
-    rw [canonicalPairing_eq_finset_sum A (smulSmooth A a u) μ F hF,
-      canonicalPairing_eq_finset_sum A u μ F hF, Finset.sum_mul]
+    obtain ⟨F, _, _, _, hF, _⟩ := zg (A := A) μ
+    rw [zc A (smulSmooth A a u) μ F hF,
+      zc A u μ F hF, Finset.sum_mul]
     refine Finset.sum_congr rfl fun i _ => ?_
-    have hs := (canonicalPairing_summable_inner (A := A) u μ i).hasSum.mul_right (star a)
+    have hs := (zj (A := A) u μ i).hasSum.mul_right (star a)
     rw [← hs.tsum_eq]
     refine tsum_congr fun p => ?_
     rw [(makeCubePOU U).coeff_smulSmooth A i p a u, CStarModule.inner_op_smul_left]
   add_right := by
     intro u μ₁ μ₂
     classical
-    obtain ⟨F₁, _, _, _, hF₁, _⟩ := canonicalPairing_support_and_bound (A := A) μ₁
-    obtain ⟨F₂, _, _, _, hF₂, _⟩ := canonicalPairing_support_and_bound (A := A) μ₂
+    obtain ⟨F₁, _, _, _, hF₁, _⟩ := zg (A := A) μ₁
+    obtain ⟨F₂, _, _, _, hF₂, _⟩ := zg (A := A) μ₂
     let F := F₁ ∪ F₂
     have hF12 : ∀ i ∉ F, ∀ p : Fin n → ℤ, (μ₁ + μ₂) (conjSmooth ((makeCubePOU U).basis i p)) = 0 := by
       intro i hi p
@@ -3758,49 +3717,49 @@ lemma isCanonicalPairing_canonicalPairing :
       fun i hi p => hF₁ i (fun h => hi (Finset.mem_union_left F₂ h)) p
     have hF2' : ∀ i ∉ F, ∀ p : Fin n → ℤ, μ₂ (conjSmooth ((makeCubePOU U).basis i p)) = 0 :=
       fun i hi p => hF₂ i (fun h => hi (Finset.mem_union_right F₁ h)) p
-    rw [canonicalPairing_eq_finset_sum A u (μ₁ + μ₂) F hF12,
-      canonicalPairing_eq_finset_sum A u μ₁ F hF1',
-      canonicalPairing_eq_finset_sum A u μ₂ F hF2', ← Finset.sum_add_distrib]
+    rw [zc A u (μ₁ + μ₂) F hF12,
+      zc A u μ₁ F hF1',
+      zc A u μ₂ F hF2', ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun i _ => ?_
-    have hs1 := canonicalPairing_summable_inner (A := A) u μ₁ i
-    have hs2 := canonicalPairing_summable_inner (A := A) u μ₂ i
+    have hs1 := zj (A := A) u μ₁ i
+    have hs2 := zj (A := A) u μ₂ i
     rw [← hs1.tsum_add hs2]
     refine tsum_congr fun p => ?_
     simp [CStarModule.inner_add_right]
   smul_right := by
     intro c u μ
-    obtain ⟨F, _, _, _, hF, _⟩ := canonicalPairing_support_and_bound (A := A) μ
+    obtain ⟨F, _, _, _, hF, _⟩ := zg (A := A) μ
     have hFc : ∀ i ∉ F, ∀ p : Fin n → ℤ, (c • μ) (conjSmooth ((makeCubePOU U).basis i p)) = 0 := by
       intro i hi p; simp [hF i hi p]
-    rw [canonicalPairing_eq_finset_sum A u (c • μ) F hFc,
-      canonicalPairing_eq_finset_sum A u μ F hF, Finset.smul_sum]
+    rw [zc A u (c • μ) F hFc,
+      zc A u μ F hF, Finset.smul_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
-    rw [← ((canonicalPairing_summable_inner (A := A) u μ i).hasSum.const_smul c).tsum_eq]
+    rw [← ((zj (A := A) u μ i).hasSum.const_smul c).tsum_eq]
     refine tsum_congr fun p => ?_
     simp [CStarModule.inner_smul_right_complex]
   smulA_right := by
     intro a u μ
-    obtain ⟨F, _, _, _, hF, _⟩ := canonicalPairing_support_and_bound (A := A) μ
+    obtain ⟨F, _, _, _, hF, _⟩ := zg (A := A) μ
     have hFa : ∀ i ∉ F, ∀ p : Fin n → ℤ,
         (smulDist A a μ) (conjSmooth ((makeCubePOU U).basis i p)) = 0 := by
       intro i hi p; simp [smulDist, hF i hi p]
-    rw [canonicalPairing_eq_finset_sum A u (smulDist A a μ) F hFa,
-      canonicalPairing_eq_finset_sum A u μ F hF, Finset.mul_sum]
+    rw [zc A u (smulDist A a μ) F hFa,
+      zc A u μ F hF, Finset.mul_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
-    have hs := (canonicalPairing_summable_inner (A := A) u μ i).hasSum.mul_left a
+    have hs := (zj (A := A) u μ i).hasSum.mul_left a
     rw [← hs.tsum_eq]
     refine tsum_congr fun p => ?_
     simp [smulDist, actCLM, CStarModule.inner_op_smul_right]
   continuous_left := by
     intro μ
     let P := makeCubePOU U
-    obtain ⟨F, d, D, hD0, hF, hbound⟩ := canonicalPairing_support_and_bound (A := A) μ
+    obtain ⟨F, d, D, hD0, hF, hbound⟩ := zg (A := A) μ
     let S : ℝ := ∑' p : Fin n → ℤ, (freqWeight p)⁻¹ ^ 2
     have hS0 : 0 ≤ S := tsum_nonneg fun p => by positivity
     let hadd : AddMonoidHom (SmoothFun U E) A :=
       { toFun := fun u => canonicalPairing A U E u μ
         map_zero' := by
-          rw [canonicalPairing_eq_finset_sum A 0 μ F hF]
+          rw [zc A 0 μ F hF]
           refine Finset.sum_eq_zero fun i _ => ?_
           have hc0 : ∀ p, (makeCubePOU U).coeff i p (0 : SmoothFun U E) = 0 := fun p => by
             have h0 : (makeCubePOU U).coeff i p ((0 : ℂ) • (0 : SmoothFun U E)) =
@@ -3809,12 +3768,12 @@ lemma isCanonicalPairing_canonicalPairing :
             simpa using h0
           simp [hc0]
         map_add' := fun u₁ u₂ => by
-          rw [canonicalPairing_eq_finset_sum A (u₁ + u₂) μ F hF,
-            canonicalPairing_eq_finset_sum A u₁ μ F hF,
-            canonicalPairing_eq_finset_sum A u₂ μ F hF, ← Finset.sum_add_distrib]
+          rw [zc A (u₁ + u₂) μ F hF,
+            zc A u₁ μ F hF,
+            zc A u₂ μ F hF, ← Finset.sum_add_distrib]
           refine Finset.sum_congr rfl fun i _ => ?_
-          have hs1 := canonicalPairing_summable_inner (A := A) u₁ μ i
-          have hs2 := canonicalPairing_summable_inner (A := A) u₂ μ i
+          have hs1 := zj (A := A) u₁ μ i
+          have hs2 := zj (A := A) u₂ μ i
           rw [← hs1.tsum_add hs2]
           refine tsum_congr fun p => ?_
           rw [P.coeff_add i p u₁ u₂, CStarModule.inner_add_left] }
@@ -3827,12 +3786,12 @@ lemma isCanonicalPairing_canonicalPairing :
       linarith
     let s : Finset (CompactIn U × ℕ) :=
       F.biUnion fun i => (Finset.range (n * (d + 2) + 1)).image fun j => (P.boxCompact i, j)
-    rw [((withSeminorms_smoothSeminormFamily U E).hasBasis_zero_ball).eventually_iff]
+    rw [((zb U E).hasBasis_zero_ball).eventually_iff]
     refine ⟨(s, ε / M), div_pos hε hMpos, fun u hu => ?_⟩
     simp only [Seminorm.mem_ball_zero] at hu
     rw [dist_zero_right]
     change ‖canonicalPairing A U E u μ‖ < ε
-    rw [canonicalPairing_eq_finset_sum A u μ F hF]
+    rw [zc A u μ F hF]
     have hle : ‖∑ i ∈ F, ∑' p : Fin n → ℤ, inner A (P.coeff i p u) (μ (conjSmooth (P.basis i p)))‖ ≤
         ((∑ i ∈ F, D i) * S) * (s.sup (smoothSeminormFamily U E) u) := by
       calc ‖∑ i ∈ F, ∑' p : Fin n → ℤ, inner A (P.coeff i p u) (μ (conjSmooth (P.basis i p)))‖
@@ -3841,7 +3800,7 @@ lemma isCanonicalPairing_canonicalPairing :
         _ ≤ ∑ i ∈ F, ∑' p : Fin n → ℤ, ‖inner A (P.coeff i p u) (μ (conjSmooth (P.basis i p)))‖ := by
             refine Finset.sum_le_sum fun i _ => ?_
             exact norm_tsum_le_tsum_norm (Summable.of_nonneg_of_le (fun _ => norm_nonneg _)
-              (fun p => hbound i u p) ((summable_inv_freqWeight_sq n).mul_left _))
+              (fun p => hbound i u p) ((zd n).mul_left _))
         _ ≤ ∑ i ∈ F, D i * (s.sup (smoothSeminormFamily U E) u) * S := by
             refine Finset.sum_le_sum fun i hi => ?_
             have hq : (Finset.range (n * (d + 2) + 1)).sup
@@ -3858,8 +3817,8 @@ lemma isCanonicalPairing_canonicalPairing :
                 (mul_le_mul_of_nonneg_left hq (hD0 i)) (by positivity))
             have htsum_le := Summable.tsum_le_tsum hterm
               (Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun p => hbound i u p)
-                ((summable_inv_freqWeight_sq n).mul_left _))
-              ((summable_inv_freqWeight_sq n).mul_left _)
+                ((zd n).mul_left _))
+              ((zd n).mul_left _)
             simpa only [tsum_mul_left, S] using htsum_le
         _ = ((∑ i ∈ F, D i) * S) * (s.sup (smoothSeminormFamily U E) u) := by
             rw [Finset.sum_mul, Finset.sum_mul]
@@ -3882,8 +3841,8 @@ lemma isCanonicalPairing_canonicalPairing :
           simp
         map_add' := fun μ₁ μ₂ => by
           classical
-          obtain ⟨F₁, _, _, _, hF₁, _⟩ := canonicalPairing_support_and_bound (A := A) μ₁
-          obtain ⟨F₂, _, _, _, hF₂, _⟩ := canonicalPairing_support_and_bound (A := A) μ₂
+          obtain ⟨F₁, _, _, _, hF₁, _⟩ := zg (A := A) μ₁
+          obtain ⟨F₂, _, _, _, hF₂, _⟩ := zg (A := A) μ₂
           let F := F₁ ∪ F₂
           have hF12 : ∀ i ∉ F, ∀ p : Fin n → ℤ, (μ₁ + μ₂) (conjSmooth ((makeCubePOU U).basis i p)) = 0 := by
             intro i hi p
@@ -3893,12 +3852,12 @@ lemma isCanonicalPairing_canonicalPairing :
             fun i hi p => hF₁ i (fun h => hi (Finset.mem_union_left F₂ h)) p
           have hF2' : ∀ i ∉ F, ∀ p : Fin n → ℤ, μ₂ (conjSmooth ((makeCubePOU U).basis i p)) = 0 :=
             fun i hi p => hF₂ i (fun h => hi (Finset.mem_union_right F₁ h)) p
-          rw [canonicalPairing_eq_finset_sum A u (μ₁ + μ₂) F hF12,
-            canonicalPairing_eq_finset_sum A u μ₁ F hF1',
-            canonicalPairing_eq_finset_sum A u μ₂ F hF2', ← Finset.sum_add_distrib]
+          rw [zc A u (μ₁ + μ₂) F hF12,
+            zc A u μ₁ F hF1',
+            zc A u μ₂ F hF2', ← Finset.sum_add_distrib]
           refine Finset.sum_congr rfl fun i _ => ?_
-          rw [← (canonicalPairing_summable_inner (A := A) u μ₁ i).tsum_add
-            (canonicalPairing_summable_inner (A := A) u μ₂ i)]
+          rw [← (zj (A := A) u μ₁ i).tsum_add
+            (zj (A := A) u μ₂ i)]
           exact tsum_congr fun p => by simp [CStarModule.inner_add_right] }
     refine continuous_of_continuousAt_zero hadd ?_
     rw [ContinuousAt, map_zero, Metric.tendsto_nhds]
@@ -3910,7 +3869,7 @@ lemma isCanonicalPairing_canonicalPairing :
     let B : Set (SmoothFun U ℂ) :=
       Set.range fun ip : P.ι × (Fin n → ℤ) => ((α ip.1 ip.2 : ℂ) • conjSmooth (P.basis ip.1 ip.2))
     have hB_bdd : IsVonNBounded ℂ B := by
-      rw [(withSeminorms_smoothSeminormFamily U ℂ).isVonNBounded_iff_seminorm_bddAbove]
+      rw [(zb U ℂ).isVonNBounded_iff_seminorm_bddAbove]
       rintro ⟨K, k⟩
       let FK : Finset P.ι := (P.locally_finite K).toFinset
       have hbi : ∀ i : P.ι, ∃ Mi ≥ 0, ∀ p : Fin n → ℤ,
@@ -3920,21 +3879,21 @@ lemma isCanonicalPairing_canonicalPairing :
         obtain ⟨Cc, hCc0, hCc⟩ := P.coeff_decay (E := E) i (k + 2)
         let q := (Finset.range (n * (k + 2) + 1)).sup (fun j => smoothSeminorm U E (P.boxCompact i) j)
         refine ⟨(encWeight i)⁻¹ * Cb * (Cc * q u),
-          mul_nonneg (mul_nonneg (inv_nonneg.mpr (encWeight_pos i).le) hCb0)
+          mul_nonneg (mul_nonneg (inv_nonneg.mpr (zl i).le) hCb0)
             (mul_nonneg hCc0 (apply_nonneg _ _)), fun p => ?_⟩
         rw [map_smul_eq_mul, Complex.norm_real, Real.norm_of_nonneg
-          (mul_nonneg (mul_nonneg (inv_nonneg.mpr (encWeight_pos i).le)
-            (pow_nonneg (freqWeight_pos p).le 2)) (norm_nonneg _))]
+          (mul_nonneg (mul_nonneg (inv_nonneg.mpr (zl i).le)
+            (pow_nonneg (ze p).le 2)) (norm_nonneg _))]
         calc α i p * smoothSeminorm U ℂ K k (conjSmooth (P.basis i p))
             ≤ α i p * (Cb * (freqWeight p) ^ k) :=
               mul_le_mul_of_nonneg_left (hCb K p).2
-                (mul_nonneg (mul_nonneg (inv_nonneg.mpr (encWeight_pos i).le)
-                  (pow_nonneg (freqWeight_pos p).le 2)) (norm_nonneg _))
+                (mul_nonneg (mul_nonneg (inv_nonneg.mpr (zl i).le)
+                  (pow_nonneg (ze p).le 2)) (norm_nonneg _))
           _ = (encWeight i)⁻¹ * Cb * (‖P.coeff i p u‖ * (freqWeight p) ^ (k + 2)) := by
               simp only [α]; ring
           _ ≤ (encWeight i)⁻¹ * Cb * (Cc * q u) :=
               mul_le_mul_of_nonneg_left (hCc u p)
-                (mul_nonneg (inv_nonneg.mpr (encWeight_pos i).le) hCb0)
+                (mul_nonneg (inv_nonneg.mpr (zl i).le) hCb0)
       choose Mi hMi0 hMi using hbi
       refine ⟨∑ i ∈ FK, Mi i, ?_⟩
       rintro _ ⟨_, ⟨⟨i, p⟩, rfl⟩, rfl⟩
@@ -3947,7 +3906,7 @@ lemma isCanonicalPairing_canonicalPairing :
         exact Finset.sum_nonneg fun j _ => hMi0 j
     let W : ℝ := (∑' i : P.ι, encWeight i) * (∑' p : Fin n → ℤ, (freqWeight p)⁻¹ ^ 2) + 1
     have hWpos : 0 < W := by
-      have h1 : 0 ≤ ∑' i : P.ι, encWeight i := tsum_nonneg fun i => (encWeight_pos i).le
+      have h1 : 0 ≤ ∑' i : P.ι, encWeight i := tsum_nonneg fun i => (zl i).le
       have h2 : 0 ≤ ∑' p : Fin n → ℤ, (freqWeight p)⁻¹ ^ 2 := tsum_nonneg fun p => by positivity
       linarith [mul_nonneg h1 h2]
     have hbasis := ContinuousLinearMap.hasBasis_nhds_zero_of_basis (E := SmoothFun U ℂ) (F := E)
@@ -3956,17 +3915,17 @@ lemma isCanonicalPairing_canonicalPairing :
     refine ⟨(B, ε / W), ⟨hB_bdd, div_pos hε hWpos⟩, fun μ hμ => ?_⟩
     rw [dist_zero_right]
     change ‖canonicalPairing A U E u μ‖ < ε
-    obtain ⟨F, _, _, _, hF, hbound⟩ := canonicalPairing_support_and_bound (A := A) μ
-    rw [canonicalPairing_eq_finset_sum A u μ F hF]
+    obtain ⟨F, _, _, _, hF, hbound⟩ := zg (A := A) μ
+    rw [zc A u μ F hF]
     have hterm_le : ∀ (i : P.ι) (p : Fin n → ℤ),
         ‖inner A (P.coeff i p u) (μ (conjSmooth (P.basis i p)))‖ ≤
           encWeight i * (freqWeight p)⁻¹ ^ 2 * (ε / W) := by
       intro i p
       by_cases hc : P.coeff i p u = 0
       · simp only [hc, CStarModule.inner_zero_left, norm_zero]
-        exact mul_nonneg (mul_nonneg (encWeight_pos i).le (by positivity)) (div_pos hε hWpos).le
+        exact mul_nonneg (mul_nonneg (zl i).le (by positivity)) (div_pos hε hWpos).le
       · have hα_pos : 0 < α i p :=
-          mul_pos (mul_pos (inv_pos.mpr (encWeight_pos i)) (pow_pos (freqWeight_pos p) 2))
+          mul_pos (mul_pos (inv_pos.mpr (zl i)) (pow_pos (ze p) 2))
             (norm_pos_iff.mpr hc)
         have hmem : ((α i p : ℂ) • conjSmooth (P.basis i p)) ∈ B := ⟨(i, p), rfl⟩
         have hlt : ‖μ ((α i p : ℂ) • conjSmooth (P.basis i p))‖ < ε / W := by
@@ -3974,14 +3933,14 @@ lemma isCanonicalPairing_canonicalPairing :
         rw [map_smul, norm_smul, Complex.norm_real, Real.norm_of_nonneg hα_pos.le] at hlt
         have h1 : ‖P.coeff i p u‖ * ‖μ (conjSmooth (P.basis i p))‖ ≤
             encWeight i * (freqWeight p)⁻¹ ^ 2 * (ε / W) := by
-          have hwi := (encWeight_pos i).ne'
-          have hfw := (freqWeight_pos p).ne'
+          have hwi := (zl i).ne'
+          have hfw := (ze p).ne'
           have hprod : ‖P.coeff i p u‖ * ‖μ (conjSmooth (P.basis i p))‖ =
               encWeight i * (freqWeight p)⁻¹ ^ 2 * (α i p * ‖μ (conjSmooth (P.basis i p))‖) := by
             simp only [α, inv_pow]
             field_simp [hwi, hfw]
           rw [hprod]
-          exact mul_le_mul_of_nonneg_left hlt.le (mul_nonneg (encWeight_pos i).le (by positivity))
+          exact mul_le_mul_of_nonneg_left hlt.le (mul_nonneg (zl i).le (by positivity))
         exact (CStarModule.norm_inner_le E).trans h1
     have hsum_le : ‖∑ i ∈ F, ∑' p : Fin n → ℤ, inner A (P.coeff i p u) (μ (conjSmooth (P.basis i p)))‖ ≤
         (∑' i : P.ι, encWeight i) * (∑' p : Fin n → ℤ, (freqWeight p)⁻¹ ^ 2) * (ε / W) := by
@@ -3991,19 +3950,19 @@ lemma isCanonicalPairing_canonicalPairing :
         _ ≤ ∑ i ∈ F, ∑' p : Fin n → ℤ, ‖inner A (P.coeff i p u) (μ (conjSmooth (P.basis i p)))‖ := by
             refine Finset.sum_le_sum fun i _ => ?_
             exact norm_tsum_le_tsum_norm (Summable.of_nonneg_of_le (fun _ => norm_nonneg _)
-              (fun p => hbound i u p) ((summable_inv_freqWeight_sq n).mul_left _))
+              (fun p => hbound i u p) ((zd n).mul_left _))
         _ ≤ ∑ i ∈ F, encWeight i * ((∑' p : Fin n → ℤ, (freqWeight p)⁻¹ ^ 2) * (ε / W)) := by
             refine Finset.sum_le_sum fun i _ => ?_
             have hle_p := Summable.tsum_le_tsum (fun p => hterm_le i p)
               (Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun p => hbound i u p)
-                ((summable_inv_freqWeight_sq n).mul_left _))
-              (((summable_inv_freqWeight_sq n).mul_left (encWeight i)).mul_right (ε / W))
+                ((zd n).mul_left _))
+              (((zd n).mul_left (encWeight i)).mul_right (ε / W))
             simpa only [tsum_mul_left, tsum_mul_right, mul_assoc] using hle_p
         _ = (∑ i ∈ F, encWeight i) * ((∑' p : Fin n → ℤ, (freqWeight p)⁻¹ ^ 2) * (ε / W)) := by
             rw [Finset.sum_mul]
         _ ≤ (∑' i : P.ι, encWeight i) * ((∑' p : Fin n → ℤ, (freqWeight p)⁻¹ ^ 2) * (ε / W)) := by
             refine mul_le_mul_of_nonneg_right
-              (summable_encWeight.sum_le_tsum F (fun j _ => (encWeight_pos j).le)) ?_
+              (summable_encWeight.sum_le_tsum F (fun j _ => (zl j).le)) ?_
             exact mul_nonneg (tsum_nonneg fun p => by positivity) (div_pos hε hWpos).le
         _ = (∑' i : P.ι, encWeight i) * (∑' p : Fin n → ℤ, (freqWeight p)⁻¹ ^ 2) * (ε / W) := by
             ring
@@ -4165,14 +4124,14 @@ lemma prodCoeff_tensorProd {n : ℕ} {X Y : TopologicalSpace.Opens (Fin n → �
     rw [hxy_eq, hx_eq, hy_eq]
     by_cases hx : x ∈ (X : Set (Fin n → ℝ)) <;> by_cases hy : y ∈ (Y : Set (Fin n → ℝ))
     · have hxy : (x, y) ∈ (prodOpens X Y : Set _) := ⟨hx, hy⟩
-      simp only [extendZero_of_mem hx, extendZero_of_mem hy, extendZero_of_mem hxy, tensorProd]
+      simp only [zn hx, zn hy, zn hxy, tensorProd]
       ring
     · have hxy : (x, y) ∉ (prodOpens X Y : Set _) := fun h => hy h.2
-      simp [extendZero_of_not_mem hy, extendZero_of_not_mem hxy]
+      simp [zh hy, zh hxy]
     · have hxy : (x, y) ∉ (prodOpens X Y : Set _) := fun h => hx h.1
-      simp [extendZero_of_not_mem hx, extendZero_of_not_mem hxy]
+      simp [zh hx, zh hxy]
     · have hxy : (x, y) ∉ (prodOpens X Y : Set _) := fun h => hx h.1
-      simp [extendZero_of_not_mem hx, extendZero_of_not_mem hxy]
+      simp [zh hx, zh hxy]
   simp only [prodCoeff, hpiece]
   exact iterFourierCoeff_append_mul (PX.c i) (fun _ => PX.r i) (PY.c j) (fun _ => PY.r j)
     (PX.piece i φ) (PY.piece j ψ) p q (PX.contDiff_piece i φ).continuous (PY.contDiff_piece j ψ).continuous
@@ -4191,7 +4150,7 @@ def compactSnd {V W : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
   ⟨Prod.snd '' K.1, K.2.1.image continuous_snd, by rintro _ ⟨p, hp, rfl⟩; exact (K.2.2 hp).2⟩
 
 /-- Seminorm bound on `tensorProd φ ψ`. -/
-lemma smoothSeminorm_tensorProd_le {n : ℕ} {X Y : TopologicalSpace.Opens (Fin n → ℝ)}
+lemma zz {n : ℕ} {X Y : TopologicalSpace.Opens (Fin n → ℝ)}
     (K : CompactIn (prodOpens X Y)) (k : ℕ) (φ : SmoothFun X ℂ) (ψ : SmoothFun Y ℂ) :
     smoothSeminorm (prodOpens X Y) ℂ K k (tensorProd φ ψ) ≤
       (2 : ℝ) ^ k *
@@ -4199,7 +4158,7 @@ lemma smoothSeminorm_tensorProd_le {n : ℕ} {X Y : TopologicalSpace.Opens (Fin 
         ((Finset.range (k + 1)).sup (fun j => smoothSeminorm Y ℂ (compactSnd K) j) ψ) := by
   let qX := (Finset.range (k + 1)).sup (fun j => smoothSeminorm X ℂ (compactFst K) j)
   let qY := (Finset.range (k + 1)).sup (fun j => smoothSeminorm Y ℂ (compactSnd K) j)
-  refine smoothSeminorm_le_of_forall K k (tensorProd φ ψ)
+  refine zm K k (tensorProd φ ψ)
     (mul_nonneg (mul_nonneg (by positivity) (apply_nonneg qX φ)) (apply_nonneg qY ψ)) fun xy hxy => ?_
   have hEq : extendZero (prodOpens X Y : Set _) (tensorProd φ ψ).toFun =
       fun w : (Fin n → ℝ) × (Fin n → ℝ) =>
@@ -4250,7 +4209,7 @@ lemma smoothSeminorm_tensorProd_le {n : ℕ} {X Y : TopologicalSpace.Opens (Fin 
                 hnorm.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) hfst_norm j) (norm_nonneg _))
             _ = ‖iteratedFDeriv ℝ j (extendZero (X : Set _) φ.toFun) xy.1‖ := by simp
             _ ≤ smoothSeminorm X ℂ (compactFst K) j φ :=
-                norm_iteratedFDeriv_le_smoothSeminorm (compactFst K) j φ ⟨xy, hxy, rfl⟩
+                zi (compactFst K) j φ ⟨xy, hxy, rfl⟩
             _ ≤ qX φ := Seminorm.le_def.mp
                 (Finset.le_sup (f := fun l => smoothSeminorm X ℂ (compactFst K) l) hj) φ
         have h2 : ‖iteratedFDeriv ℝ (k - j) (fun w : (Fin n → ℝ) × (Fin n → ℝ) =>
@@ -4278,7 +4237,7 @@ lemma smoothSeminorm_tensorProd_le {n : ℕ} {X Y : TopologicalSpace.Opens (Fin 
                 hnorm.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) hsnd_norm _) (norm_nonneg _))
             _ = ‖iteratedFDeriv ℝ (k - j) (extendZero (Y : Set _) ψ.toFun) xy.2‖ := by simp
             _ ≤ smoothSeminorm Y ℂ (compactSnd K) (k - j) ψ :=
-                norm_iteratedFDeriv_le_smoothSeminorm (compactSnd K) (k - j) ψ ⟨xy, hxy, rfl⟩
+                zi (compactSnd K) (k - j) ψ ⟨xy, hxy, rfl⟩
             _ ≤ qY ψ := Seminorm.le_def.mp
                 (Finset.le_sup (f := fun l => smoothSeminorm Y ℂ (compactSnd K) l) hmem) ψ
         exact mul_le_mul (mul_le_mul_of_nonneg_left h1 (Nat.cast_nonneg _)) h2
@@ -4298,13 +4257,13 @@ lemma continuous_tensorProd_left {n : ℕ} {X Y : TopologicalSpace.Opens (Fin n 
       map_zero' := by apply SmoothFun.ext; intro p; simp [tensorProd]
       map_add' := fun φ₁ φ₂ => by apply SmoothFun.ext; intro p; simp [tensorProd, add_mul] }
   refine continuous_of_continuousAt_zero L ?_
-  rw [ContinuousAt, map_zero, (withSeminorms_smoothSeminormFamily (prodOpens X Y) ℂ).tendsto_nhds]
+  rw [ContinuousAt, map_zero, (zb (prodOpens X Y) ℂ).tendsto_nhds]
   intro ⟨K, k⟩ ε hε
   let qY := (Finset.range (k + 1)).sup (fun j => smoothSeminorm Y ℂ (compactSnd K) j) ψ
   let M : ℝ := (2 : ℝ) ^ k * qY + 1
   have hMpos : 0 < M := by have : 0 ≤ qY := apply_nonneg _ _; positivity
   let s : Finset (CompactIn X × ℕ) := (Finset.range (k + 1)).image fun j => (compactFst K, j)
-  rw [((withSeminorms_smoothSeminormFamily X ℂ).hasBasis_zero_ball).eventually_iff]
+  rw [((zb X ℂ).hasBasis_zero_ball).eventually_iff]
   refine ⟨(s, ε / M), div_pos hε hMpos, fun φ hφ => ?_⟩
   simp only [Seminorm.mem_ball_zero] at hφ
   change smoothSeminorm (prodOpens X Y) ℂ K k (tensorProd φ ψ - 0) < ε
@@ -4316,7 +4275,7 @@ lemma continuous_tensorProd_left {n : ℕ} {X Y : TopologicalSpace.Opens (Fin n 
     exact Finset.le_sup (f := smoothSeminormFamily X ℂ) hmem
   calc smoothSeminorm (prodOpens X Y) ℂ K k (tensorProd φ ψ)
       ≤ (2 : ℝ) ^ k * ((Finset.range (k + 1)).sup (fun j => smoothSeminorm X ℂ (compactFst K) j) φ) * qY :=
-        smoothSeminorm_tensorProd_le K k φ ψ
+        zz K k φ ψ
     _ = ((2 : ℝ) ^ k * qY) * ((Finset.range (k + 1)).sup (fun j => smoothSeminorm X ℂ (compactFst K) j) φ) := by ring
     _ ≤ M * (s.sup (smoothSeminormFamily X ℂ) φ) :=
         mul_le_mul (by linarith) hsup (apply_nonneg _ _) hMpos.le
@@ -4337,16 +4296,16 @@ noncomputable def conjSwap {n : ℕ} {X Y : TopologicalSpace.Opens (Fin n → �
       by_cases hx : x ∈ (X : Set _) <;> by_cases hy : y ∈ (Y : Set _)
       · have hxy : (x, y) ∈ (prodOpens X Y : Set _) := ⟨hx, hy⟩
         have hyx : (y, x) ∈ (prodOpens Y X : Set _) := ⟨hy, hx⟩
-        simp [extendZero_of_mem hxy, extendZero_of_mem hyx, swapLIE]
+        simp [zn hxy, zn hyx, swapLIE]
       · have hxy : (x, y) ∉ (prodOpens X Y : Set _) := fun h => hy h.2
         have hyx : (y, x) ∉ (prodOpens Y X : Set _) := fun h => hy h.1
-        simp [extendZero_of_not_mem hxy, extendZero_of_not_mem hyx, swapLIE]
+        simp [zh hxy, zh hyx, swapLIE]
       · have hxy : (x, y) ∉ (prodOpens X Y : Set _) := fun h => hx h.1
         have hyx : (y, x) ∉ (prodOpens Y X : Set _) := fun h => hx h.2
-        simp [extendZero_of_not_mem hxy, extendZero_of_not_mem hyx, swapLIE]
+        simp [zh hxy, zh hyx, swapLIE]
       · have hxy : (x, y) ∉ (prodOpens X Y : Set _) := fun h => hx h.1
         have hyx : (y, x) ∉ (prodOpens Y X : Set _) := fun h => hx h.2
-        simp [extendZero_of_not_mem hxy, extendZero_of_not_mem hyx, swapLIE]
+        simp [zh hxy, zh hyx, swapLIE]
     rw [hEq]
     exact Complex.conjCLE.contDiff.comp_contDiffOn
       (g.contDiffOn.comp swapLIE.contDiff.contDiffOn (fun p hp => ⟨hp.2, hp.1⟩))
@@ -4376,19 +4335,19 @@ lemma continuous_conjSwap {n : ℕ} {X Y : TopologicalSpace.Opens (Fin n → ℝ
       map_zero' := by apply SmoothFun.ext; intro p; simp [conjSwap]
       map_add' := conjSwap_add }
   refine continuous_of_continuousAt_zero L ?_
-  rw [ContinuousAt, map_zero, (withSeminorms_smoothSeminormFamily (prodOpens X Y) ℂ).tendsto_nhds]
+  rw [ContinuousAt, map_zero, (zb (prodOpens X Y) ℂ).tendsto_nhds]
   intro ⟨K, k⟩ ε hε
   let K' : CompactIn (prodOpens Y X) :=
     ⟨swapLIE '' K.1, K.2.1.image swapLIE.continuous,
       by rintro _ ⟨p, hp, rfl⟩; exact ⟨(K.2.2 hp).2, (K.2.2 hp).1⟩⟩
-  rw [((withSeminorms_smoothSeminormFamily (prodOpens Y X) ℂ).hasBasis_zero_ball).eventually_iff]
+  rw [((zb (prodOpens Y X) ℂ).hasBasis_zero_ball).eventually_iff]
   refine ⟨({(K', k)}, ε), hε, fun g hg => ?_⟩
   simp only [Seminorm.mem_ball_zero, Finset.sup_singleton, smoothSeminormFamily] at hg
   change smoothSeminorm (prodOpens X Y) ℂ K k (conjSwap g - 0) < ε
   rw [sub_zero]
   have hle : smoothSeminorm (prodOpens X Y) ℂ K k (conjSwap g) ≤
       smoothSeminorm (prodOpens Y X) ℂ K' k g := by
-    refine smoothSeminorm_le_of_forall K k (conjSwap g) (apply_nonneg _ _) fun p hp => ?_
+    refine zm K k (conjSwap g) (apply_nonneg _ _) fun p hp => ?_
     have hEq : extendZero (prodOpens X Y : Set _) (conjSwap g).toFun =
         Complex.conjCLE.toContinuousLinearMap ∘
           (extendZero (prodOpens Y X : Set _) g.toFun ∘ swapLIE) := by
@@ -4396,16 +4355,16 @@ lemma continuous_conjSwap {n : ℕ} {X Y : TopologicalSpace.Opens (Fin n → ℝ
       by_cases hx : x ∈ (X : Set _) <;> by_cases hy : y ∈ (Y : Set _)
       · have hxy : (x, y) ∈ (prodOpens X Y : Set _) := ⟨hx, hy⟩
         have hyx : (y, x) ∈ (prodOpens Y X : Set _) := ⟨hy, hx⟩
-        simp [extendZero_of_mem hxy, extendZero_of_mem hyx, conjSwap, swapLIE]
+        simp [zn hxy, zn hyx, conjSwap, swapLIE]
       · have hxy : (x, y) ∉ (prodOpens X Y : Set _) := fun h => hy h.2
         have hyx : (y, x) ∉ (prodOpens Y X : Set _) := fun h => hy h.1
-        simp [extendZero_of_not_mem hxy, extendZero_of_not_mem hyx, conjSwap, swapLIE]
+        simp [zh hxy, zh hyx, conjSwap, swapLIE]
       · have hxy : (x, y) ∉ (prodOpens X Y : Set _) := fun h => hx h.1
         have hyx : (y, x) ∉ (prodOpens Y X : Set _) := fun h => hx h.2
-        simp [extendZero_of_not_mem hxy, extendZero_of_not_mem hyx, conjSwap, swapLIE]
+        simp [zh hxy, zh hyx, conjSwap, swapLIE]
       · have hxy : (x, y) ∉ (prodOpens X Y : Set _) := fun h => hx h.1
         have hyx : (y, x) ∉ (prodOpens Y X : Set _) := fun h => hx h.2
-        simp [extendZero_of_not_mem hxy, extendZero_of_not_mem hyx, conjSwap, swapLIE]
+        simp [zh hxy, zh hyx, conjSwap, swapLIE]
     rw [hEq]
     have hcd : ContDiffAt ℝ (k : WithTop ℕ∞) (extendZero (prodOpens Y X : Set _) g.toFun ∘ swapLIE) p :=
       ((g.contDiffOn.contDiffAt ((prodOpens Y X).isOpen.mem_nhds ⟨(K.2.2 hp).2, (K.2.2 hp).1⟩)).comp p
@@ -4422,7 +4381,7 @@ lemma continuous_conjSwap {n : ℕ} {X Y : TopologicalSpace.Opens (Fin n → ℝ
           exact mul_le_mul_of_nonneg_right hnorm (norm_nonneg _)
       _ = ‖iteratedFDeriv ℝ k (extendZero (prodOpens Y X : Set _) g.toFun) (swapLIE p)‖ := one_mul _
       _ ≤ smoothSeminorm (prodOpens Y X) ℂ K' k g :=
-          norm_iteratedFDeriv_le_smoothSeminorm K' k g ⟨p, hp, rfl⟩
+          zi K' k g ⟨p, hp, rfl⟩
   exact hle.trans_lt hg
 
 end KernelHelpers
@@ -4438,7 +4397,7 @@ variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] [CompleteSpace F
 
 omit [StarOrderedRing A] [CompleteSpace F] in
 /-- Support and decay bound for a kernel `K : CompactDist (prodOpens X Y) (adjointableHom A E F)`. -/
-lemma kernel_support_and_bound (K : CompactDist (prodOpens X Y) (adjointableHom A E F)) :
+lemma zt (K : CompactDist (prodOpens X Y) (adjointableHom A E F)) :
     let PX := makeCubePOU X
     ∃ (FX : Finset PX.ι) (KY : CompactIn Y) (m : ℕ) (D : PX.ι → ℝ),
       (∀ i, 0 ≤ D i) ∧
@@ -4474,13 +4433,13 @@ lemma kernel_support_and_bound (K : CompactDist (prodOpens X Y) (adjointableHom 
       hi ((Set.Finite.mem_toFinset _).mpr hne)
     have hsup0 : (Finset.range (m + 1)).sup (fun j => smoothSeminorm (prodOpens X Y) ℂ KXY j)
         (tensorProd (PX.basis i p) ψ) ≤ 0 := by
-      refine finset_sup_seminorm_apply_le _ _ _ 0 le_rfl fun j _ => ?_
+      refine zf _ _ _ 0 le_rfl fun j _ => ?_
       have hqX0 : (Finset.range (j + 1)).sup (fun l => smoothSeminorm X ℂ KX l) (PX.basis i p) ≤ 0 :=
-        finset_sup_seminorm_apply_le _ _ _ 0 le_rfl fun l _ =>
+        zf _ _ _ 0 le_rfl fun l _ =>
           le_of_eq (PX.basis_seminorm_zero_of_disjoint KX i hdisj l p)
       have hqX_eq : (Finset.range (j + 1)).sup (fun l => smoothSeminorm X ℂ KX l) (PX.basis i p) = 0 :=
         le_antisymm hqX0 (apply_nonneg _ _)
-      have hle := smoothSeminorm_tensorProd_le KXY j (PX.basis i p) ψ
+      have hle := zz KXY j (PX.basis i p) ψ
       simp only [KX, hqX_eq, mul_zero, zero_mul] at hle
       exact hle
     have hnorm0 : ‖K (tensorProd (PX.basis i p) ψ)‖ ≤ 0 :=
@@ -4491,30 +4450,30 @@ lemma kernel_support_and_bound (K : CompactDist (prodOpens X Y) (adjointableHom 
     have hK_le : ‖K (tensorProd (PX.basis i p) ψ)‖ ≤ C * (2 : ℝ) ^ m * Cmax i * (freqWeight p) ^ m * qY ψ := by
       have hsup : (Finset.range (m + 1)).sup (fun j => smoothSeminorm (prodOpens X Y) ℂ KXY j)
           (tensorProd (PX.basis i p) ψ) ≤ (2 : ℝ) ^ m * Cmax i * (freqWeight p) ^ m * qY ψ := by
-        refine finset_sup_seminorm_apply_le _ _ _ _
+        refine zf _ _ _ _
           (mul_nonneg (mul_nonneg (mul_nonneg (by positivity) (hCmax0 i))
-            (pow_nonneg (freqWeight_pos p).le m)) (apply_nonneg qY ψ)) fun j hj => ?_
+            (pow_nonneg (ze p).le m)) (apply_nonneg qY ψ)) fun j hj => ?_
         have hjm : j ≤ m := Nat.le_of_lt_succ (Finset.mem_range.mp hj)
         have hqX_le : (Finset.range (j + 1)).sup (fun l => smoothSeminorm X ℂ KX l) (PX.basis i p) ≤
             Cmax i * (freqWeight p) ^ m := by
-          refine finset_sup_seminorm_apply_le _ _ _ _
-            (mul_nonneg (hCmax0 i) (pow_nonneg (freqWeight_pos p).le m)) fun l hl => ?_
+          refine zf _ _ _ _
+            (mul_nonneg (hCmax0 i) (pow_nonneg (ze p).le m)) fun l hl => ?_
           have hlm : l ≤ m := (Nat.le_of_lt_succ (Finset.mem_range.mp hl)).trans hjm
           have hl_mem : l ∈ Finset.range (m + 1) := Finset.mem_range.mpr (Nat.lt_succ_of_le hlm)
           exact (hCb i l p).trans (mul_le_mul (Finset.le_sup' (fun r => Cb i r) hl_mem)
-            (pow_le_pow_right₀ (one_le_freqWeight p) hlm)
-            (pow_nonneg (freqWeight_pos p).le l) (hCmax0 i))
+            (pow_le_pow_right₀ (zx p) hlm)
+            (pow_nonneg (ze p).le l) (hCmax0 i))
         have hqY_le : (Finset.range (j + 1)).sup (fun l => smoothSeminorm Y ℂ KY l) ψ ≤ qY ψ :=
           Seminorm.le_def.mp (Finset.sup_mono (Finset.range_mono (Nat.succ_le_succ hjm))) ψ
         have h2le : (2 : ℝ) ^ j ≤ (2 : ℝ) ^ m := pow_le_pow_right₀ (by norm_num) hjm
         calc smoothSeminorm (prodOpens X Y) ℂ KXY j (tensorProd (PX.basis i p) ψ)
             ≤ (2 : ℝ) ^ j * ((Finset.range (j + 1)).sup (fun l => smoothSeminorm X ℂ KX l) (PX.basis i p)) *
                 ((Finset.range (j + 1)).sup (fun l => smoothSeminorm Y ℂ KY l) ψ) :=
-              smoothSeminorm_tensorProd_le KXY j (PX.basis i p) ψ
+              zz KXY j (PX.basis i p) ψ
           _ ≤ (2 : ℝ) ^ m * (Cmax i * (freqWeight p) ^ m) * qY ψ :=
               mul_le_mul (mul_le_mul h2le hqX_le (apply_nonneg _ _) (by positivity))
                 hqY_le (apply_nonneg _ _)
-                (mul_nonneg (by positivity) (mul_nonneg (hCmax0 i) (pow_nonneg (freqWeight_pos p).le m)))
+                (mul_nonneg (by positivity) (mul_nonneg (hCmax0 i) (pow_nonneg (ze p).le m)))
           _ = (2 : ℝ) ^ m * Cmax i * (freqWeight p) ^ m * qY ψ := by ring
       calc ‖K (tensorProd (PX.basis i p) ψ)‖
           ≤ C * (Finset.range (m + 1)).sup (fun j => smoothSeminorm (prodOpens X Y) ℂ KXY j)
@@ -4522,7 +4481,7 @@ lemma kernel_support_and_bound (K : CompactDist (prodOpens X Y) (adjointableHom 
         _ ≤ C * ((2 : ℝ) ^ m * Cmax i * (freqWeight p) ^ m * qY ψ) := mul_le_mul_of_nonneg_left hsup hC0
         _ = C * (2 : ℝ) ^ m * Cmax i * (freqWeight p) ^ m * qY ψ := by ring
     have hdec : ‖PX.coeff i p u‖ * (freqWeight p) ^ m ≤ Cc i * qX u * (freqWeight p)⁻¹ ^ 2 := by
-      rw [inv_pow, le_mul_inv_iff₀ (pow_pos (freqWeight_pos p) 2)]
+      rw [inv_pow, le_mul_inv_iff₀ (pow_pos (ze p) 2)]
       calc ‖PX.coeff i p u‖ * (freqWeight p) ^ m * (freqWeight p) ^ 2
           = ‖PX.coeff i p u‖ * (freqWeight p) ^ (m + 2) := by ring
         _ ≤ Cc i * qX u := hCc i u p
@@ -4544,15 +4503,15 @@ noncomputable def kernelToOpFun (K : CompactDist (prodOpens X Y) (adjointableHom
   ∑' i : PX.ι, ∑' p : Fin n → ℤ, (K (tensorProd (PX.basis i p) ψ)).1 (PX.coeff i p u)
 
 omit [StarOrderedRing A] in
-lemma kernelToOpFun_summable_inner (K : CompactDist (prodOpens X Y) (adjointableHom A E F))
+lemma zs (K : CompactDist (prodOpens X Y) (adjointableHom A E F))
     (u : SmoothFun X E) (ψ : SmoothFun Y ℂ) (i : (makeCubePOU X).ι) :
     Summable (fun p : Fin n → ℤ =>
       (K (tensorProd ((makeCubePOU X).basis i p) ψ)).1 ((makeCubePOU X).coeff i p u)) := by
-  obtain ⟨_, _, _, _, _, _, hbound⟩ := kernel_support_and_bound A K
-  exact Summable.of_norm_bounded ((summable_inv_freqWeight_sq n).mul_left _) (fun p => hbound i u p ψ)
+  obtain ⟨_, _, _, _, _, _, hbound⟩ := zt A K
+  exact Summable.of_norm_bounded ((zd n).mul_left _) (fun p => hbound i u p ψ)
 
 omit [StarOrderedRing A] [CompleteSpace E] [CompleteSpace F] in
-lemma kernelToOpFun_eq_finset_sum (K : CompactDist (prodOpens X Y) (adjointableHom A E F))
+lemma zk (K : CompactDist (prodOpens X Y) (adjointableHom A E F))
     (u : SmoothFun X E) (ψ : SmoothFun Y ℂ) (FX : Finset (makeCubePOU X).ι)
     (hFX : ∀ i ∉ FX, ∀ (p : Fin n → ℤ) (ψ' : SmoothFun Y ℂ),
       K (tensorProd ((makeCubePOU X).basis i p) ψ') = 0) :
@@ -4572,7 +4531,7 @@ lemma kernelToOpFun_joint_bound (K : CompactDist (prodOpens X Y) (adjointableHom
           C * ((sX.sup (smoothSeminormFamily X E) : Seminorm ℂ (SmoothFun X E)) u) *
             ((sY.sup (smoothSeminormFamily Y ℂ) : Seminorm ℂ (SmoothFun Y ℂ)) ψ) := by
   let PX := makeCubePOU X
-  obtain ⟨FX, KY, m, D, hD0, hFX, hbound⟩ := kernel_support_and_bound A K
+  obtain ⟨FX, KY, m, D, hD0, hFX, hbound⟩ := zt A K
   let sX : Finset (CompactIn X × ℕ) :=
     FX.biUnion fun i => (Finset.range (n * (m + 2) + 1)).image fun j => (PX.boxCompact i, j)
   let sY : Finset (CompactIn Y × ℕ) := (Finset.range (m + 1)).image fun j => (KY, j)
@@ -4582,9 +4541,9 @@ lemma kernelToOpFun_joint_bound (K : CompactDist (prodOpens X Y) (adjointableHom
   have hS0 : 0 ≤ S := tsum_nonneg fun p => by positivity
   let C : ℝ := (∑ i ∈ FX, D i) * S
   refine ⟨sX, sY, C, mul_nonneg (Finset.sum_nonneg fun i _ => hD0 i) hS0, fun u ψ => ?_⟩
-  rw [kernelToOpFun_eq_finset_sum A K u ψ FX hFX]
+  rw [zk A K u ψ FX hFX]
   have hqY : (Finset.range (m + 1)).sup (fun j => smoothSeminorm Y ℂ KY j) ψ ≤ qYtot ψ := by
-    refine finset_sup_seminorm_apply_le _ _ ψ (qYtot ψ) (apply_nonneg _ _) fun j hj => ?_
+    refine zf _ _ ψ (qYtot ψ) (apply_nonneg _ _) fun j hj => ?_
     have hmem : (KY, j) ∈ sY := Finset.mem_image.mpr ⟨j, hj, rfl⟩
     exact Seminorm.le_def.mp (Finset.le_sup (f := smoothSeminormFamily Y ℂ) hmem) ψ
   calc ‖∑ i ∈ FX, ∑' p : Fin n → ℤ, (K (tensorProd (PX.basis i p) ψ)).1 (PX.coeff i p u)‖
@@ -4593,12 +4552,12 @@ lemma kernelToOpFun_joint_bound (K : CompactDist (prodOpens X Y) (adjointableHom
     _ ≤ ∑ i ∈ FX, ∑' p : Fin n → ℤ, ‖(K (tensorProd (PX.basis i p) ψ)).1 (PX.coeff i p u)‖ := by
         refine Finset.sum_le_sum fun i _ => ?_
         exact norm_tsum_le_tsum_norm (Summable.of_nonneg_of_le (fun _ => norm_nonneg _)
-          (fun p => hbound i u p ψ) ((summable_inv_freqWeight_sq n).mul_left _))
+          (fun p => hbound i u p ψ) ((zd n).mul_left _))
     _ ≤ ∑ i ∈ FX, (D i * qXtot u * qYtot ψ) * S := by
         refine Finset.sum_le_sum fun i hi => ?_
         have hqX : (Finset.range (n * (m + 2) + 1)).sup (fun j => smoothSeminorm X E (PX.boxCompact i) j) u ≤
             qXtot u := by
-          refine finset_sup_seminorm_apply_le _ _ u (qXtot u) (apply_nonneg _ _) fun j hj => ?_
+          refine zf _ _ u (qXtot u) (apply_nonneg _ _) fun j hj => ?_
           have hmem : (PX.boxCompact i, j) ∈ sX :=
             Finset.mem_biUnion.mpr ⟨i, hi, Finset.mem_image.mpr ⟨j, hj, rfl⟩⟩
           exact Seminorm.le_def.mp (Finset.le_sup (f := smoothSeminormFamily X E) hmem) u
@@ -4610,8 +4569,8 @@ lemma kernelToOpFun_joint_bound (K : CompactDist (prodOpens X Y) (adjointableHom
               (mul_nonneg (hD0 i) (apply_nonneg _ _))) (by positivity))
         have hle := Summable.tsum_le_tsum hterm
           (Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun p => hbound i u p ψ)
-            ((summable_inv_freqWeight_sq n).mul_left _))
-          ((summable_inv_freqWeight_sq n).mul_left _)
+            ((zd n).mul_left _))
+          ((zd n).mul_left _)
         simpa only [tsum_mul_left, S] using hle
     _ = C * qXtot u * qYtot ψ := by
         have h1 : (∑ i ∈ FX, D i * qXtot u * qYtot ψ * S) =
@@ -4627,13 +4586,13 @@ noncomputable def kernelToOpDist (K : CompactDist (prodOpens X Y) (adjointableHo
   let lin : SmoothFun Y ℂ →ₗ[ℂ] F :=
     { toFun := fun ψ => kernelToOpFun A K u ψ
       map_add' := fun ψ₁ ψ₂ => by
-        obtain ⟨FX, _, _, _, _, hFX, _⟩ := kernel_support_and_bound A K
-        rw [kernelToOpFun_eq_finset_sum A K u (ψ₁ + ψ₂) FX hFX,
-          kernelToOpFun_eq_finset_sum A K u ψ₁ FX hFX,
-          kernelToOpFun_eq_finset_sum A K u ψ₂ FX hFX, ← Finset.sum_add_distrib]
+        obtain ⟨FX, _, _, _, _, hFX, _⟩ := zt A K
+        rw [zk A K u (ψ₁ + ψ₂) FX hFX,
+          zk A K u ψ₁ FX hFX,
+          zk A K u ψ₂ FX hFX, ← Finset.sum_add_distrib]
         refine Finset.sum_congr rfl fun i _ => ?_
-        rw [← (kernelToOpFun_summable_inner A K u ψ₁ i).tsum_add
-          (kernelToOpFun_summable_inner A K u ψ₂ i)]
+        rw [← (zs A K u ψ₁ i).tsum_add
+          (zs A K u ψ₂ i)]
         refine tsum_congr fun p => ?_
         have htp : tensorProd (PX.basis i p) (ψ₁ + ψ₂) =
             tensorProd (PX.basis i p) ψ₁ + tensorProd (PX.basis i p) ψ₂ := by
@@ -4641,12 +4600,12 @@ noncomputable def kernelToOpDist (K : CompactDist (prodOpens X Y) (adjointableHo
         rw [htp, map_add]
         rfl
       map_smul' := fun c ψ => by
-        obtain ⟨FX, _, _, _, _, hFX, _⟩ := kernel_support_and_bound A K
+        obtain ⟨FX, _, _, _, _, hFX, _⟩ := zt A K
         simp only [RingHom.id_apply]
-        rw [kernelToOpFun_eq_finset_sum A K u (c • ψ) FX hFX,
-          kernelToOpFun_eq_finset_sum A K u ψ FX hFX, Finset.smul_sum]
+        rw [zk A K u (c • ψ) FX hFX,
+          zk A K u ψ FX hFX, Finset.smul_sum]
         refine Finset.sum_congr rfl fun i _ => ?_
-        rw [← ((kernelToOpFun_summable_inner A K u ψ i).hasSum.const_smul c).tsum_eq]
+        rw [← ((zs A K u ψ i).hasSum.const_smul c).tsum_eq]
         refine tsum_congr fun p => ?_
         have htp : tensorProd (PX.basis i p) (c • ψ) = c • tensorProd (PX.basis i p) ψ := by
           apply SmoothFun.ext; intro q; simp [tensorProd]; ring
@@ -4662,7 +4621,7 @@ noncomputable def kernelToOpDist (K : CompactDist (prodOpens X Y) (adjointableHo
       have hMpos : 0 < M := by
         have : 0 ≤ C * (sX.sup (smoothSeminormFamily X E) u) := mul_nonneg hC0 (apply_nonneg _ _)
         linarith
-      rw [((withSeminorms_smoothSeminormFamily Y ℂ).hasBasis_zero_ball).eventually_iff]
+      rw [((zb Y ℂ).hasBasis_zero_ball).eventually_iff]
       refine ⟨(sY, ε / M), div_pos hε hMpos, fun ψ hψ => ?_⟩
       simp only [Seminorm.mem_ball_zero] at hψ
       rw [dist_zero_right]
@@ -4682,25 +4641,25 @@ noncomputable def kernelToOpCLM (K : CompactDist (prodOpens X Y) (adjointableHom
     { toFun := kernelToOpDist A K
       map_add' := fun u₁ u₂ => by
         ext ψ
-        obtain ⟨FX, _, _, _, _, hFX, _⟩ := kernel_support_and_bound A K
+        obtain ⟨FX, _, _, _, _, hFX, _⟩ := zt A K
         change kernelToOpFun A K (u₁ + u₂) ψ = kernelToOpFun A K u₁ ψ + kernelToOpFun A K u₂ ψ
-        rw [kernelToOpFun_eq_finset_sum A K (u₁ + u₂) ψ FX hFX,
-          kernelToOpFun_eq_finset_sum A K u₁ ψ FX hFX,
-          kernelToOpFun_eq_finset_sum A K u₂ ψ FX hFX, ← Finset.sum_add_distrib]
+        rw [zk A K (u₁ + u₂) ψ FX hFX,
+          zk A K u₁ ψ FX hFX,
+          zk A K u₂ ψ FX hFX, ← Finset.sum_add_distrib]
         refine Finset.sum_congr rfl fun i _ => ?_
-        rw [← (kernelToOpFun_summable_inner A K u₁ ψ i).tsum_add
-          (kernelToOpFun_summable_inner A K u₂ ψ i)]
+        rw [← (zs A K u₁ ψ i).tsum_add
+          (zs A K u₂ ψ i)]
         refine tsum_congr fun p => ?_
         rw [PX.coeff_add i p u₁ u₂, map_add]
       map_smul' := fun c u => by
         ext ψ
-        obtain ⟨FX, _, _, _, _, hFX, _⟩ := kernel_support_and_bound A K
+        obtain ⟨FX, _, _, _, _, hFX, _⟩ := zt A K
         simp only [RingHom.id_apply]
         change kernelToOpFun A K (c • u) ψ = c • kernelToOpFun A K u ψ
-        rw [kernelToOpFun_eq_finset_sum A K (c • u) ψ FX hFX,
-          kernelToOpFun_eq_finset_sum A K u ψ FX hFX, Finset.smul_sum]
+        rw [zk A K (c • u) ψ FX hFX,
+          zk A K u ψ FX hFX, Finset.smul_sum]
         refine Finset.sum_congr rfl fun i _ => ?_
-        rw [← ((kernelToOpFun_summable_inner A K u ψ i).hasSum.const_smul c).tsum_eq]
+        rw [← ((zs A K u ψ i).hasSum.const_smul c).tsum_eq]
         refine tsum_congr fun p => ?_
         rw [PX.coeff_smul i p c u, map_smul] }
   { toLinearMap := lin
@@ -4714,11 +4673,11 @@ noncomputable def kernelToOpCLM (K : CompactDist (prodOpens X Y) (adjointableHom
       obtain ⟨sX, sY, C, hC0, hbound⟩ := kernelToOpFun_joint_bound A K
       let qYtot : Seminorm ℂ (SmoothFun Y ℂ) := sY.sup (smoothSeminormFamily Y ℂ)
       have hB_sY : BddAbove (qYtot '' B) := by
-        have hbdd := ((withSeminorms_smoothSeminormFamily Y ℂ).isVonNBounded_iff_seminorm_bddAbove).mp hB
+        have hbdd := ((zb Y ℂ).isVonNBounded_iff_seminorm_bddAbove).mp hB
         choose M hM using hbdd
         refine ⟨∑ p ∈ sY, max (M p) 0, ?_⟩
         rintro _ ⟨ψ, hψ, rfl⟩
-        refine finset_sup_seminorm_apply_le sY (smoothSeminormFamily Y ℂ) ψ _
+        refine zf sY (smoothSeminormFamily Y ℂ) ψ _
           (Finset.sum_nonneg fun p _ => le_max_right _ _) fun p hp => ?_
         exact ((hM p ⟨ψ, hψ, rfl⟩).trans (le_max_left _ _)).trans
           (Finset.single_le_sum (fun q _ => le_max_right _ _) hp)
@@ -4726,7 +4685,7 @@ noncomputable def kernelToOpCLM (K : CompactDist (prodOpens X Y) (adjointableHom
       let MY' := max MY 0
       let M : ℝ := C * MY' + 1
       have hMpos : 0 < M := by have : 0 ≤ C * MY' := mul_nonneg hC0 (le_max_right _ _); linarith
-      rw [((withSeminorms_smoothSeminormFamily X E).hasBasis_zero_ball).eventually_iff]
+      rw [((zb X E).hasBasis_zero_ball).eventually_iff]
       refine ⟨(sX, ε / M), div_pos hε hMpos, fun u hu ψ hψ => ?_⟩
       simp only [Seminorm.mem_ball_zero] at hu
       rw [Metric.mem_ball, dist_zero_right]
@@ -4744,7 +4703,7 @@ noncomputable def kernelToOpCLM (K : CompactDist (prodOpens X Y) (adjointableHom
         _ = ε := mul_div_cancel₀ ε hMpos.ne' }
 
 omit [StarOrderedRing A] in
-lemma kernelToOpCLM_pureTensor (K : CompactDist (prodOpens X Y) (adjointableHom A E F))
+lemma zq (K : CompactDist (prodOpens X Y) (adjointableHom A E F))
     (φ : SmoothFun X ℂ) (ψ : SmoothFun Y ℂ) (e : E) :
     (kernelToOpCLM A K (pureTensor X φ e)) ψ = (K (tensorProd φ ψ)).1 e := by
   let PX := makeCubePOU X
@@ -4796,12 +4755,12 @@ lemma kernelToOpCLM_smulSmooth (K : CompactDist (prodOpens X Y) (adjointableHom 
     kernelToOpCLM A K (smulSmooth A a u) = smulDist A a (kernelToOpCLM A K u) := by
   let PX := makeCubePOU X
   ext ψ
-  obtain ⟨FX, _, _, _, _, hFX, _⟩ := kernel_support_and_bound A K
+  obtain ⟨FX, _, _, _, _, hFX, _⟩ := zt A K
   change kernelToOpFun A K (smulSmooth A a u) ψ = actCLM A F a (kernelToOpFun A K u ψ)
-  rw [kernelToOpFun_eq_finset_sum A K (smulSmooth A a u) ψ FX hFX,
-    kernelToOpFun_eq_finset_sum A K u ψ FX hFX, map_sum]
+  rw [zk A K (smulSmooth A a u) ψ FX hFX,
+    zk A K u ψ FX hFX, map_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
-  have hs := (kernelToOpFun_summable_inner A K u ψ i).hasSum.map (actCLM A F a).toAddMonoidHom
+  have hs := (zs A K u ψ i).hasSum.map (actCLM A F a).toAddMonoidHom
     (actCLM A F a).continuous
   change HasSum (fun p : Fin n → ℤ => actCLM A F a ((K (tensorProd (PX.basis i p) ψ)).1 (PX.coeff i p u)))
     (actCLM A F a (∑' p : Fin n → ℤ, (K (tensorProd (PX.basis i p) ψ)).1 (PX.coeff i p u))) at hs
@@ -4824,12 +4783,12 @@ noncomputable def adjointKernel (K : CompactDist (prodOpens X Y) (adjointableHom
 noncomputable def kernelToOp (K : CompactDist (prodOpens X Y) (adjointableHom A E F)) :
     ↥(adjointableOpSubmodule A X Y E F
       (canonicalPairing A X E) (canonicalPairing A Y F)
-      (isCanonicalPairing_canonicalPairing A) (isCanonicalPairing_canonicalPairing A)) :=
+      (za A) (za A)) :=
   ⟨kernelToOpCLM A K, kernelToOpCLM_smulSmooth A K, kernelToOpCLM A (adjointKernel A K), by
     let P_X := canonicalPairing A X E
     let P_Y := canonicalPairing A Y F
-    let hPX := isCanonicalPairing_canonicalPairing A (U := X) (E := E)
-    let hPY := isCanonicalPairing_canonicalPairing A (U := Y) (E := F)
+    let hPX := za A (U := X) (E := E)
+    let hPY := za A (U := Y) (E := F)
     let T := kernelToOpCLM A K
     let Tstar := kernelToOpCLM A (adjointKernel A K)
     -- Step 1: check on pure tensors
@@ -4838,10 +4797,10 @@ noncomputable def kernelToOp (K : CompactDist (prodOpens X Y) (adjointableHom A 
           star (P_X (pureTensor X φ e) (Tstar (pureTensor Y ψ f))) := by
       intro φ e ψ f
       dsimp only [P_X, P_Y, T, Tstar]
-      rw [hPY.on_pureTensor, hPX.on_pureTensor, kernelToOpCLM_pureTensor, kernelToOpCLM_pureTensor]
+      rw [hPY.on_pureTensor, hPX.on_pureTensor, zq, zq]
       simp only [adjointKernel, ContinuousLinearMap.coe_mk', LinearMap.coe_mk, AddHom.coe_mk,
         conjSwap_tensorProd]
-      rw [inner_adjointOpHom, CStarModule.star_inner]
+      rw [zE, CStarModule.star_inner]
     -- Step 2: extend in `v` for fixed `u = pureTensor X φ e`
     have hfixed_u : ∀ (φ : SmoothFun X ℂ) (e : E) (v : SmoothFun Y F),
         P_Y v (T (pureTensor X φ e)) = star (P_X (pureTensor X φ e) (Tstar v)) := by
@@ -4893,10 +4852,10 @@ noncomputable def kernelToOp (K : CompactDist (prodOpens X Y) (adjointableHom A 
 noncomputable def opSlice
     (T : ↥(adjointableOpSubmodule A X Y E F
       (canonicalPairing A X E) (canonicalPairing A Y F)
-      (isCanonicalPairing_canonicalPairing A) (isCanonicalPairing_canonicalPairing A)))
+      (za A) (za A)))
     (φ : SmoothFun X ℂ) (ψ : SmoothFun Y ℂ) : adjointableHom A E F :=
-  let hPX := isCanonicalPairing_canonicalPairing A (U := X) (E := E)
-  let hPY := isCanonicalPairing_canonicalPairing A (U := Y) (E := F)
+  let hPX := za A (U := X) (E := E)
+  let hPY := za A (U := Y) (E := F)
   let S : E →L[ℂ] F :=
     { toFun := fun e => (T.1 (pureTensor X φ e)) ψ
       map_add' := fun e₁ e₂ => by
@@ -4944,7 +4903,7 @@ noncomputable def opSlice
 lemma opSlice_norm_bound
     (T : ↥(adjointableOpSubmodule A X Y E F
       (canonicalPairing A X E) (canonicalPairing A Y F)
-      (isCanonicalPairing_canonicalPairing A) (isCanonicalPairing_canonicalPairing A))) :
+      (za A) (za A))) :
     ∃ (KX : CompactIn X) (KY : CompactIn Y) (s r : ℕ) (C : ℝ),
       0 ≤ C ∧ ∀ (φ : SmoothFun X ℂ) (ψ : SmoothFun Y ℂ),
         ‖opSlice A T φ ψ‖ ≤
@@ -4960,9 +4919,9 @@ lemma opSlice_norm_bound
   change ‖(T.1 (pureTensor X φ e)) ψ‖ ≤ C * qX φ * qY ψ * ‖e‖
   have hpt : (Finset.range (s + 1)).sup (fun j => smoothSeminorm X E KX j) (pureTensor X φ e) ≤
       qX φ * ‖e‖ := by
-    refine finset_sup_seminorm_apply_le _ _ _ (qX φ * ‖e‖)
+    refine zf _ _ _ (qX φ * ‖e‖)
       (mul_nonneg (apply_nonneg qX φ) (norm_nonneg e)) fun j hj => ?_
-    exact (smoothSeminorm_pureTensor_le KX j φ e).trans
+    exact (zA KX j φ e).trans
       (mul_le_mul_of_nonneg_right
         (Seminorm.le_def.mp (Finset.le_sup (f := fun l => smoothSeminorm X ℂ KX l) hj) φ)
         (norm_nonneg e))
@@ -4974,10 +4933,10 @@ lemma opSlice_norm_bound
     _ = C * qX φ * qY ψ * ‖e‖ := by ring
 
 /-- Support and decay bound for `opToKernelFun T`. -/
-lemma opToKernel_support_and_bound
+lemma zw
     (T : ↥(adjointableOpSubmodule A X Y E F
       (canonicalPairing A X E) (canonicalPairing A Y F)
-      (isCanonicalPairing_canonicalPairing A) (isCanonicalPairing_canonicalPairing A))) :
+      (za A) (za A))) :
     let PX := makeCubePOU X
     let PY := makeCubePOU Y
     ∃ (FX : Finset PX.ι) (FY : Finset PY.ι) (m : ℕ) (D : PX.ι → PY.ι → ℝ),
@@ -5027,45 +4986,45 @@ lemma opToKernel_support_and_bound
       · have hdisj : ¬ (KX.1 ∩ boxSet (PX.c ij.1) (fun _ => PX.r ij.1)).Nonempty := fun hne =>
           hi ((Set.Finite.mem_toFinset _).mpr hne)
         have hqX0 : (Finset.range (s + 1)).sup (fun l => smoothSeminorm X ℂ KX l) (PX.basis ij.1 pq.1) = 0 :=
-          le_antisymm (finset_sup_seminorm_apply_le _ _ _ 0 le_rfl fun l _ =>
+          le_antisymm (zf _ _ _ 0 le_rfl fun l _ =>
             le_of_eq (PX.basis_seminorm_zero_of_disjoint KX ij.1 hdisj l pq.1)) (apply_nonneg _ _)
         have hle := hslice (PX.basis ij.1 pq.1) (PY.basis ij.2 pq.2)
         simpa [hqX0] using hle
       · have hdisj : ¬ (KY.1 ∩ boxSet (PY.c ij.2) (fun _ => PY.r ij.2)).Nonempty := fun hne =>
           hj ((Set.Finite.mem_toFinset _).mpr hne)
         have hqY0 : (Finset.range (r + 1)).sup (fun l => smoothSeminorm Y ℂ KY l) (PY.basis ij.2 pq.2) = 0 :=
-          le_antisymm (finset_sup_seminorm_apply_le _ _ _ 0 le_rfl fun l _ =>
+          le_antisymm (zf _ _ _ 0 le_rfl fun l _ =>
             le_of_eq (PY.basis_seminorm_zero_of_disjoint KY ij.2 hdisj l pq.2)) (apply_nonneg _ _)
         have hle := hslice (PX.basis ij.1 pq.1) (PY.basis ij.2 pq.2)
         simpa [hqY0] using hle
     exact norm_le_zero_iff.mp hnorm0
   · have hqX : (Finset.range (s + 1)).sup (fun l => smoothSeminorm X ℂ KX l) (PX.basis i pq.1) ≤
         Cxmax i * (freqWeight pq.1) ^ m := by
-      refine finset_sup_seminorm_apply_le _ _ _ _
-        (mul_nonneg (hCxmax0 i) (pow_nonneg (freqWeight_pos _).le m)) fun l hl => ?_
+      refine zf _ _ _ _
+        (mul_nonneg (hCxmax0 i) (pow_nonneg (ze _).le m)) fun l hl => ?_
       have hlm : l ≤ m := (Nat.le_of_lt_succ (Finset.mem_range.mp hl)).trans (le_max_left s r)
       exact (hCx i l pq.1).trans (mul_le_mul (Finset.le_sup' (fun t => Cx i t) hl)
-        (pow_le_pow_right₀ (one_le_freqWeight _) hlm)
-        (pow_nonneg (freqWeight_pos _).le l) (hCxmax0 i))
+        (pow_le_pow_right₀ (zx _) hlm)
+        (pow_nonneg (ze _).le l) (hCxmax0 i))
     have hqY : (Finset.range (r + 1)).sup (fun l => smoothSeminorm Y ℂ KY l) (PY.basis j pq.2) ≤
         Cymax j * (freqWeight pq.2) ^ m := by
-      refine finset_sup_seminorm_apply_le _ _ _ _
-        (mul_nonneg (hCymax0 j) (pow_nonneg (freqWeight_pos _).le m)) fun l hl => ?_
+      refine zf _ _ _ _
+        (mul_nonneg (hCymax0 j) (pow_nonneg (ze _).le m)) fun l hl => ?_
       have hlm : l ≤ m := (Nat.le_of_lt_succ (Finset.mem_range.mp hl)).trans (le_max_right s r)
       exact (hCy j l pq.2).trans (mul_le_mul (Finset.le_sup' (fun t => Cy j t) hl)
-        (pow_le_pow_right₀ (one_le_freqWeight _) hlm)
-        (pow_nonneg (freqWeight_pos _).le l) (hCymax0 j))
+        (pow_le_pow_right₀ (zx _) hlm)
+        (pow_nonneg (ze _).le l) (hCymax0 j))
     have hsl : ‖opSlice A T (PX.basis i pq.1) (PY.basis j pq.2)‖ ≤
         C * Cxmax i * Cymax j * (freqWeight pq.1 * freqWeight pq.2) ^ m := by
       calc ‖opSlice A T (PX.basis i pq.1) (PY.basis j pq.2)‖
           ≤ C * (Cxmax i * (freqWeight pq.1) ^ m) * (Cymax j * (freqWeight pq.2) ^ m) :=
             (hslice _ _).trans (mul_le_mul (mul_le_mul_of_nonneg_left hqX hC0) hqY
-              (apply_nonneg _ _) (mul_nonneg hC0 (mul_nonneg (hCxmax0 i) (pow_nonneg (freqWeight_pos _).le m))))
+              (apply_nonneg _ _) (mul_nonneg hC0 (mul_nonneg (hCxmax0 i) (pow_nonneg (ze _).le m))))
         _ = C * Cxmax i * Cymax j * (freqWeight pq.1 * freqWeight pq.2) ^ m := by rw [mul_pow]; ring
     let qf := (Finset.range ((n + n) * (m + 2) + 1)).sup
       (fun l => smoothSeminorm (prodOpens X Y) ℂ (prodBoxCompact PX PY i j) l) f
     have hfw : 0 < freqWeight pq.1 * freqWeight pq.2 :=
-      mul_pos (freqWeight_pos pq.1) (freqWeight_pos pq.2)
+      mul_pos (ze pq.1) (ze pq.2)
     have hdec : ‖prodCoeff PX PY i j pq.1 pq.2 f‖ * (freqWeight pq.1 * freqWeight pq.2) ^ m ≤
         Cc i j * qf * ((freqWeight pq.1)⁻¹ ^ 2 * (freqWeight pq.2)⁻¹ ^ 2) := by
       have hinv : (freqWeight pq.1)⁻¹ ^ 2 * (freqWeight pq.2)⁻¹ ^ 2 =
@@ -5093,30 +5052,30 @@ lemma opToKernel_support_and_bound
 noncomputable def opToKernelFun
     (T : ↥(adjointableOpSubmodule A X Y E F
       (canonicalPairing A X E) (canonicalPairing A Y F)
-      (isCanonicalPairing_canonicalPairing A) (isCanonicalPairing_canonicalPairing A)))
+      (za A) (za A)))
     (f : SmoothFun (prodOpens X Y) ℂ) : adjointableHom A E F :=
   let PX := makeCubePOU X
   let PY := makeCubePOU Y
   ∑' ij : PX.ι × PY.ι, ∑' pq : (Fin n → ℤ) × (Fin n → ℤ),
     prodCoeff PX PY ij.1 ij.2 pq.1 pq.2 f • opSlice A T (PX.basis ij.1 pq.1) (PY.basis ij.2 pq.2)
 
-lemma opToKernelFun_summable_inner
+lemma zB
     (T : ↥(adjointableOpSubmodule A X Y E F
       (canonicalPairing A X E) (canonicalPairing A Y F)
-      (isCanonicalPairing_canonicalPairing A) (isCanonicalPairing_canonicalPairing A)))
+      (za A) (za A)))
     (f : SmoothFun (prodOpens X Y) ℂ) (i : (makeCubePOU X).ι) (j : (makeCubePOU Y).ι) :
     Summable (fun pq : (Fin n → ℤ) × (Fin n → ℤ) =>
       prodCoeff (makeCubePOU X) (makeCubePOU Y) i j pq.1 pq.2 f •
         opSlice A T ((makeCubePOU X).basis i pq.1) ((makeCubePOU Y).basis j pq.2)) := by
-  obtain ⟨_, _, _, _, _, _, hbound⟩ := opToKernel_support_and_bound A T
+  obtain ⟨_, _, _, _, _, _, hbound⟩ := zw A T
   refine Summable.of_norm_bounded ?_ (fun pq => hbound i j f pq)
-  exact ((summable_inv_freqWeight_sq n).mul_of_nonneg (summable_inv_freqWeight_sq n)
+  exact ((zd n).mul_of_nonneg (zd n)
     (fun _ => by positivity) (fun _ => by positivity)).mul_left _
 
-lemma opToKernelFun_eq_finset_sum
+lemma zr
     (T : ↥(adjointableOpSubmodule A X Y E F
       (canonicalPairing A X E) (canonicalPairing A Y F)
-      (isCanonicalPairing_canonicalPairing A) (isCanonicalPairing_canonicalPairing A)))
+      (za A) (za A)))
     (f : SmoothFun (prodOpens X Y) ℂ)
     (FX : Finset (makeCubePOU X).ι) (FY : Finset (makeCubePOU Y).ι)
     (hF : ∀ ij ∉ FX ×ˢ FY, ∀ pq : (Fin n → ℤ) × (Fin n → ℤ),
@@ -5134,29 +5093,29 @@ lemma opToKernelFun_eq_finset_sum
 noncomputable def opToKernel
     (T : ↥(adjointableOpSubmodule A X Y E F
       (canonicalPairing A X E) (canonicalPairing A Y F)
-      (isCanonicalPairing_canonicalPairing A) (isCanonicalPairing_canonicalPairing A))) :
+      (za A) (za A))) :
     CompactDist (prodOpens X Y) (adjointableHom A E F) :=
   let PX := makeCubePOU X
   let PY := makeCubePOU Y
   let lin : SmoothFun (prodOpens X Y) ℂ →ₗ[ℂ] adjointableHom A E F :=
     { toFun := opToKernelFun A T
       map_add' := fun f g => by
-        obtain ⟨FX, FY, _, _, _, hF, _⟩ := opToKernel_support_and_bound A T
-        rw [opToKernelFun_eq_finset_sum A T (f + g) FX FY hF,
-          opToKernelFun_eq_finset_sum A T f FX FY hF,
-          opToKernelFun_eq_finset_sum A T g FX FY hF, ← Finset.sum_add_distrib]
+        obtain ⟨FX, FY, _, _, _, hF, _⟩ := zw A T
+        rw [zr A T (f + g) FX FY hF,
+          zr A T f FX FY hF,
+          zr A T g FX FY hF, ← Finset.sum_add_distrib]
         refine Finset.sum_congr rfl fun ij _ => ?_
-        rw [← (opToKernelFun_summable_inner A T f ij.1 ij.2).tsum_add
-          (opToKernelFun_summable_inner A T g ij.1 ij.2)]
+        rw [← (zB A T f ij.1 ij.2).tsum_add
+          (zB A T g ij.1 ij.2)]
         refine tsum_congr fun pq => ?_
         rw [prodCoeff_add, add_smul]
       map_smul' := fun c f => by
-        obtain ⟨FX, FY, _, _, _, hF, _⟩ := opToKernel_support_and_bound A T
+        obtain ⟨FX, FY, _, _, _, hF, _⟩ := zw A T
         simp only [RingHom.id_apply]
-        rw [opToKernelFun_eq_finset_sum A T (c • f) FX FY hF,
-          opToKernelFun_eq_finset_sum A T f FX FY hF, Finset.smul_sum]
+        rw [zr A T (c • f) FX FY hF,
+          zr A T f FX FY hF, Finset.smul_sum]
         refine Finset.sum_congr rfl fun ij _ => ?_
-        rw [← ((opToKernelFun_summable_inner A T f ij.1 ij.2).hasSum.const_smul c).tsum_eq]
+        rw [← ((zB A T f ij.1 ij.2).hasSum.const_smul c).tsum_eq]
         refine tsum_congr fun pq => ?_
         rw [prodCoeff_smul, mul_smul] }
   { toLinearMap := lin
@@ -5164,11 +5123,11 @@ noncomputable def opToKernel
       refine continuous_of_continuousAt_zero lin.toAddMonoidHom ?_
       rw [ContinuousAt, map_zero, Metric.tendsto_nhds]
       intro ε hε
-      obtain ⟨FX, FY, m, D, hD0, hF, hbound⟩ := opToKernel_support_and_bound A T
+      obtain ⟨FX, FY, m, D, hD0, hF, hbound⟩ := zw A T
       let S2 : ℝ := ∑' pq : (Fin n → ℤ) × (Fin n → ℤ), (freqWeight pq.1)⁻¹ ^ 2 * (freqWeight pq.2)⁻¹ ^ 2
       have hS2_summ : Summable (fun pq : (Fin n → ℤ) × (Fin n → ℤ) =>
           (freqWeight pq.1)⁻¹ ^ 2 * (freqWeight pq.2)⁻¹ ^ 2) :=
-        (summable_inv_freqWeight_sq n).mul_of_nonneg (summable_inv_freqWeight_sq n)
+        (zd n).mul_of_nonneg (zd n)
           (fun _ => by positivity) (fun _ => by positivity)
       have hS2_0 : 0 ≤ S2 := tsum_nonneg fun _ => by positivity
       let M : ℝ := (∑ ij ∈ FX ×ˢ FY, D ij.1 ij.2) * S2 + 1
@@ -5181,12 +5140,12 @@ noncomputable def opToKernel
           (Finset.range ((n + n) * (m + 2) + 1)).image fun l => (prodBoxCompact PX PY ij.1 ij.2, l)
       let qtot : Seminorm ℂ (SmoothFun (prodOpens X Y) ℂ) :=
         s.sup (smoothSeminormFamily (prodOpens X Y) ℂ)
-      rw [((withSeminorms_smoothSeminormFamily (prodOpens X Y) ℂ).hasBasis_zero_ball).eventually_iff]
+      rw [((zb (prodOpens X Y) ℂ).hasBasis_zero_ball).eventually_iff]
       refine ⟨(s, ε / M), div_pos hε hMpos, fun f hf => ?_⟩
       simp only [Seminorm.mem_ball_zero] at hf
       rw [dist_zero_right]
       change ‖opToKernelFun A T f‖ < ε
-      rw [opToKernelFun_eq_finset_sum A T f FX FY hF]
+      rw [zr A T f FX FY hF]
       have hle : ‖∑ ij ∈ FX ×ˢ FY, ∑' pq : (Fin n → ℤ) × (Fin n → ℤ),
             prodCoeff PX PY ij.1 ij.2 pq.1 pq.2 f • opSlice A T (PX.basis ij.1 pq.1) (PY.basis ij.2 pq.2)‖ ≤
           ((∑ ij ∈ FX ×ˢ FY, D ij.1 ij.2) * S2) * qtot f := by
@@ -5203,7 +5162,7 @@ noncomputable def opToKernel
               have hq : (Finset.range ((n + n) * (m + 2) + 1)).sup
                   (fun l => smoothSeminorm (prodOpens X Y) ℂ (prodBoxCompact PX PY ij.1 ij.2) l) f ≤
                   qtot f := by
-                refine finset_sup_seminorm_apply_le _ _ f (qtot f) (apply_nonneg _ _) fun l hl => ?_
+                refine zf _ _ f (qtot f) (apply_nonneg _ _) fun l hl => ?_
                 have hmem : (prodBoxCompact PX PY ij.1 ij.2, l) ∈ s :=
                   Finset.mem_biUnion.mpr ⟨ij, hij, Finset.mem_image.mpr ⟨l, hl, rfl⟩⟩
                 exact Seminorm.le_def.mp (Finset.le_sup (f := smoothSeminormFamily (prodOpens X Y) ℂ) hmem) f
@@ -5229,17 +5188,17 @@ noncomputable def opToKernel
 lemma opToKernel_tensorProd
     (T : ↥(adjointableOpSubmodule A X Y E F
       (canonicalPairing A X E) (canonicalPairing A Y F)
-      (isCanonicalPairing_canonicalPairing A) (isCanonicalPairing_canonicalPairing A)))
+      (za A) (za A)))
     (φ : SmoothFun X ℂ) (ψ : SmoothFun Y ℂ) :
     opToKernel A T (tensorProd φ ψ) = opSlice A T φ ψ := by
   let PX := makeCubePOU X
   let PY := makeCubePOU Y
   apply Subtype.ext
   ext e
-  obtain ⟨FX, FY, _, _, _, hF, hbound⟩ := opToKernel_support_and_bound A T
+  obtain ⟨FX, FY, _, _, _, hF, hbound⟩ := zw A T
   have hS2_summ : Summable (fun pq : (Fin n → ℤ) × (Fin n → ℤ) =>
       (freqWeight pq.1)⁻¹ ^ 2 * (freqWeight pq.2)⁻¹ ^ 2) :=
-    (summable_inv_freqWeight_sq n).mul_of_nonneg (summable_inv_freqWeight_sq n)
+    (zd n).mul_of_nonneg (zd n)
       (fun _ => by positivity) (fun _ => by positivity)
   let ev : adjointableHom A E F →+ F :=
     { toFun := fun S => S.1 e
@@ -5248,7 +5207,7 @@ lemma opToKernel_tensorProd
   have hev_cont : Continuous ev :=
     (ContinuousLinearMap.apply ℂ F e).continuous.comp continuous_subtype_val
   change ev (opToKernelFun A T (tensorProd φ ψ)) = (T.1 (pureTensor X φ e)) ψ
-  rw [opToKernelFun_eq_finset_sum A T (tensorProd φ ψ) FX FY hF, map_sum]
+  rw [zr A T (tensorProd φ ψ) FX FY hF, map_sum]
   -- Evaluate each `(i, j)` summand using `PX.hasSum_piece` and `PY.hasSum_piece`
   have hij_eq : ∀ (i : PX.ι) (j : PY.ι),
       ev (∑' pq : (Fin n → ℤ) × (Fin n → ℤ),
@@ -5259,8 +5218,8 @@ lemma opToKernel_tensorProd
     have hs_all : Summable (fun pq : (Fin n → ℤ) × (Fin n → ℤ) =>
         ev (prodCoeff PX PY i j pq.1 pq.2 (tensorProd φ ψ) •
           opSlice A T (PX.basis i pq.1) (PY.basis j pq.2))) :=
-      ((opToKernelFun_summable_inner A T (tensorProd φ ψ) i j).hasSum.map ev hev_cont).summable
-    have hts_ev := ((opToKernelFun_summable_inner A T (tensorProd φ ψ) i j).hasSum.map ev hev_cont).tsum_eq
+      ((zB A T (tensorProd φ ψ) i j).hasSum.map ev hev_cont).summable
+    have hts_ev := ((zB A T (tensorProd φ ψ) i j).hasSum.map ev hev_cont).tsum_eq
     rw [← hts_ev]
     change ∑' pq : (Fin n → ℤ) × (Fin n → ℤ),
       ev (prodCoeff PX PY i j pq.1 pq.2 (tensorProd φ ψ) •
@@ -5376,12 +5335,12 @@ lemma opToKernel_kernelToOp (K : CompactDist (prodOpens X Y) (adjointableHom A E
   rw [opToKernel_tensorProd]
   apply Subtype.ext
   ext e
-  exact kernelToOpCLM_pureTensor A K φ ψ e
+  exact zq A K φ ψ e
 
 lemma kernelToOp_opToKernel
     (T : ↥(adjointableOpSubmodule A X Y E F
       (canonicalPairing A X E) (canonicalPairing A Y F)
-      (isCanonicalPairing_canonicalPairing A) (isCanonicalPairing_canonicalPairing A))) :
+      (za A) (za A))) :
     kernelToOp A (opToKernel A T) = T := by
   apply Subtype.ext
   have hEq := eq_of_eq_on_pureTensor
@@ -5389,7 +5348,7 @@ lemma kernelToOp_opToKernel
     (kernelToOp A (opToKernel A T)).1.continuous T.1.continuous fun φ e => by
       ext ψ
       change (kernelToOpCLM A (opToKernel A T) (pureTensor X φ e)) ψ = (T.1 (pureTensor X φ e)) ψ
-      rw [kernelToOpCLM_pureTensor, opToKernel_tensorProd]
+      rw [zq, opToKernel_tensorProd]
       rfl
   ext u ψ
   exact DFunLike.congr_fun (DFunLike.congr_fun hEq u) ψ
@@ -5418,7 +5377,7 @@ noncomputable def kernelToOpLinear :
     CompactDist (prodOpens X Y) (adjointableHom A E F) →ₗ[ℂ]
       ↥(adjointableOpSubmodule A X Y E F
         (canonicalPairing A X E) (canonicalPairing A Y F)
-        (isCanonicalPairing_canonicalPairing A) (isCanonicalPairing_canonicalPairing A)) where
+        (za A) (za A)) where
   toFun := kernelToOp A
   map_add' K₁ K₂ := by
     apply Subtype.ext
@@ -5429,7 +5388,7 @@ noncomputable def kernelToOpLinear :
         ext ψ
         change (kernelToOpCLM A (K₁ + K₂) (pureTensor X φ e)) ψ =
           (kernelToOpCLM A K₁ (pureTensor X φ e)) ψ + (kernelToOpCLM A K₂ (pureTensor X φ e)) ψ
-        rw [kernelToOpCLM_pureTensor, kernelToOpCLM_pureTensor, kernelToOpCLM_pureTensor]
+        rw [zq, zq, zq]
         rfl
     ext u ψ
     exact DFunLike.congr_fun (DFunLike.congr_fun hEq u) ψ
@@ -5443,7 +5402,7 @@ noncomputable def kernelToOpLinear :
         ext ψ
         change (kernelToOpCLM A (c • K) (pureTensor X φ e)) ψ =
           c • (kernelToOpCLM A K (pureTensor X φ e)) ψ
-        rw [kernelToOpCLM_pureTensor, kernelToOpCLM_pureTensor]
+        rw [zq, zq]
         rfl
     ext u ψ
     exact DFunLike.congr_fun (DFunLike.congr_fun hEq u) ψ
@@ -5521,14 +5480,14 @@ lemma rapid_decay_factorization {ι₁ ι₂ : Type*} [Encodable ι₁] [Encodab
       D i j p q ≤ (H (max (Encodable.encode i) k) * (freqWeight p)⁻¹ ^ k) *
         (H (max (Encodable.encode j) l) * (freqWeight q)⁻¹ ^ l) := by
     intro i j p q k l
-    have hfp : 0 < (freqWeight p) ^ k := pow_pos (freqWeight_pos p) k
-    have hfq : 0 < (freqWeight q) ^ l := pow_pos (freqWeight_pos q) l
+    have hfp : 0 < (freqWeight p) ^ k := pow_pos (ze p) k
+    have hfq : 0 < (freqWeight q) ^ l := pow_pos (ze q) l
     have hpow_le : (freqWeight p) ^ k * (freqWeight q) ^ l ≤
         (freqWeight p * freqWeight q) ^ (max k l) := by
       rw [mul_pow]
-      exact mul_le_mul (pow_le_pow_right₀ (one_le_freqWeight p) (le_max_left k l))
-        (pow_le_pow_right₀ (one_le_freqWeight q) (le_max_right k l))
-        (pow_nonneg (freqWeight_pos q).le l) (pow_nonneg (freqWeight_pos p).le _)
+      exact mul_le_mul (pow_le_pow_right₀ (zx p) (le_max_left k l))
+        (pow_le_pow_right₀ (zx q) (le_max_right k l))
+        (pow_nonneg (ze q).le l) (pow_nonneg (ze p).le _)
     have hprod : D i j p q * ((freqWeight p) ^ k * (freqWeight q) ^ l) ≤
         H (max (Encodable.encode i) k) * H (max (Encodable.encode j) l) :=
       calc D i j p q * ((freqWeight p) ^ k * (freqWeight q) ^ l)
@@ -5548,36 +5507,36 @@ lemma rapid_decay_factorization {ι₁ ι₂ : Type*} [Encodable ι₁] [Encodab
   let b : ι₂ → (Fin n → ℤ) → ℝ := fun j q => ⨅ l : ℕ, H (max (Encodable.encode j) l) * (freqWeight q)⁻¹ ^ l
   have ha_bdd : ∀ (i : ι₁) (p : Fin n → ℤ),
       BddBelow (Set.range fun k : ℕ => H (max (Encodable.encode i) k) * (freqWeight p)⁻¹ ^ k) :=
-    fun i p => ⟨0, by rintro _ ⟨k, rfl⟩; exact mul_nonneg (hH_pos _).le (pow_nonneg (inv_nonneg.mpr (freqWeight_pos p).le) k)⟩
+    fun i p => ⟨0, by rintro _ ⟨k, rfl⟩; exact mul_nonneg (hH_pos _).le (pow_nonneg (inv_nonneg.mpr (ze p).le) k)⟩
   have hb_bdd : ∀ (j : ι₂) (q : Fin n → ℤ),
       BddBelow (Set.range fun l : ℕ => H (max (Encodable.encode j) l) * (freqWeight q)⁻¹ ^ l) :=
-    fun j q => ⟨0, by rintro _ ⟨l, rfl⟩; exact mul_nonneg (hH_pos _).le (pow_nonneg (inv_nonneg.mpr (freqWeight_pos q).le) l)⟩
+    fun j q => ⟨0, by rintro _ ⟨l, rfl⟩; exact mul_nonneg (hH_pos _).le (pow_nonneg (inv_nonneg.mpr (ze q).le) l)⟩
   have ha0 : ∀ (i : ι₁) (p : Fin n → ℤ), 0 ≤ a i p := fun i p =>
-    le_ciInf fun k => mul_nonneg (hH_pos _).le (pow_nonneg (inv_nonneg.mpr (freqWeight_pos p).le) k)
+    le_ciInf fun k => mul_nonneg (hH_pos _).le (pow_nonneg (inv_nonneg.mpr (ze p).le) k)
   have hb0 : ∀ (j : ι₂) (q : Fin n → ℤ), 0 ≤ b j q := fun j q =>
-    le_ciInf fun l => mul_nonneg (hH_pos _).le (pow_nonneg (inv_nonneg.mpr (freqWeight_pos q).le) l)
+    le_ciInf fun l => mul_nonneg (hH_pos _).le (pow_nonneg (inv_nonneg.mpr (ze q).le) l)
   refine ⟨a, b, ha0, hb0, fun i k => ?_, fun j l => ?_, fun i j p q => ?_⟩
   · refine ⟨H (max (Encodable.encode i) k), (hH_pos _).le, fun p => ?_⟩
     have hle : a i p ≤ H (max (Encodable.encode i) k) * (freqWeight p)⁻¹ ^ k :=
       ciInf_le (ha_bdd i p) k
     calc a i p * (freqWeight p) ^ k
         ≤ (H (max (Encodable.encode i) k) * (freqWeight p)⁻¹ ^ k) * (freqWeight p) ^ k :=
-          mul_le_mul_of_nonneg_right hle (pow_nonneg (freqWeight_pos p).le k)
+          mul_le_mul_of_nonneg_right hle (pow_nonneg (ze p).le k)
       _ = H (max (Encodable.encode i) k) := by
-          rw [inv_pow, mul_assoc, inv_mul_cancel₀ (pow_pos (freqWeight_pos p) k).ne', mul_one]
+          rw [inv_pow, mul_assoc, inv_mul_cancel₀ (pow_pos (ze p) k).ne', mul_one]
   · refine ⟨H (max (Encodable.encode j) l), (hH_pos _).le, fun q => ?_⟩
     have hle : b j q ≤ H (max (Encodable.encode j) l) * (freqWeight q)⁻¹ ^ l :=
       ciInf_le (hb_bdd j q) l
     calc b j q * (freqWeight q) ^ l
         ≤ (H (max (Encodable.encode j) l) * (freqWeight q)⁻¹ ^ l) * (freqWeight q) ^ l :=
-          mul_le_mul_of_nonneg_right hle (pow_nonneg (freqWeight_pos q).le l)
+          mul_le_mul_of_nonneg_right hle (pow_nonneg (ze q).le l)
       _ = H (max (Encodable.encode j) l) := by
-          rw [inv_pow, mul_assoc, inv_mul_cancel₀ (pow_pos (freqWeight_pos q) l).ne', mul_one]
+          rw [inv_pow, mul_assoc, inv_mul_cancel₀ (pow_pos (ze q) l).ne', mul_one]
   · -- Prove `D i j p q ≤ a i p * b j q` by taking `⨅` over `l`, then `⨅` over `k`
     have hstep1 : ∀ k : ℕ, D i j p q ≤ (H (max (Encodable.encode i) k) * (freqWeight p)⁻¹ ^ k) * b j q := by
       intro k
       have hpos : 0 < H (max (Encodable.encode i) k) * (freqWeight p)⁻¹ ^ k :=
-        mul_pos (hH_pos _) (pow_pos (inv_pos.mpr (freqWeight_pos p)) k)
+        mul_pos (hH_pos _) (pow_pos (inv_pos.mpr (ze p)) k)
       rw [← div_le_iff₀' hpos]
       refine le_ciInf fun l => ?_
       rw [div_le_iff₀' hpos]
@@ -5609,11 +5568,11 @@ lemma continuous_kernelToOp : Continuous (kernelToOpLinear A (X := X) (Y := Y) (
   -- For each `i, p`, let `d i p = sSup { ‖PX.coeff i p u‖ | u ∈ B₁ }` (0 if `B₁ = ∅`)
   have hB₁_seminorms : ∀ (K : CompactIn X) (k : ℕ), ∃ M ≥ 0, ∀ u ∈ B₁, smoothSeminorm X E K k u ≤ M := by
     intro K k
-    obtain ⟨M, hM⟩ := ((withSeminorms_smoothSeminormFamily X E).isVonNBounded_iff_seminorm_bddAbove).mp hB₁ (K, k)
+    obtain ⟨M, hM⟩ := ((zb X E).isVonNBounded_iff_seminorm_bddAbove).mp hB₁ (K, k)
     exact ⟨max M 0, le_max_right _ _, fun u hu => (hM ⟨u, hu, rfl⟩).trans (le_max_left _ _)⟩
   have hB₂_seminorms : ∀ (K : CompactIn Y) (k : ℕ), ∃ M ≥ 0, ∀ ψ ∈ B₂, smoothSeminorm Y ℂ K k ψ ≤ M := by
     intro K k
-    obtain ⟨M, hM⟩ := ((withSeminorms_smoothSeminormFamily Y ℂ).isVonNBounded_iff_seminorm_bddAbove).mp hB₂ (K, k)
+    obtain ⟨M, hM⟩ := ((zb Y ℂ).isVonNBounded_iff_seminorm_bddAbove).mp hB₂ (K, k)
     exact ⟨max M 0, le_max_right _ _, fun ψ hψ => (hM ⟨ψ, hψ, rfl⟩).trans (le_max_left _ _)⟩
   have hd_bdd : ∀ (i : PX.ι) (k : ℕ), ∃ M ≥ 0, ∀ (u : SmoothFun X E) (_ : u ∈ B₁) (p : Fin n → ℤ),
       ‖PX.coeff i p u‖ * (freqWeight p) ^ k ≤ M := by
@@ -5624,7 +5583,7 @@ lemma continuous_kernelToOp : Continuous (kernelToOpLinear A (X := X) (Y := Y) (
     have hMmax0 : 0 ≤ Mmax := Finset.sum_nonneg fun j _ => hMj0 j
     refine ⟨Cc * Mmax, mul_nonneg hCc0 hMmax0, fun u hu p => ?_⟩
     have hsup : (Finset.range (n * k + 1)).sup (fun j => smoothSeminorm X E (PX.boxCompact i) j) u ≤ Mmax :=
-      finset_sup_seminorm_apply_le _ _ u Mmax hMmax0 fun j hj =>
+      zf _ _ u Mmax hMmax0 fun j hj =>
         (hMj j u hu).trans (Finset.single_le_sum (fun l _ => hMj0 l) hj)
     exact (hCc u p).trans (mul_le_mul_of_nonneg_left hsup hCc0)
   let d : PX.ι → (Fin n → ℤ) → ℝ := fun i p => sSup ((fun u => ‖PX.coeff i p u‖) '' B₁)
@@ -5648,23 +5607,23 @@ lemma continuous_kernelToOp : Continuous (kernelToOpLinear A (X := X) (Y := Y) (
     obtain ⟨M, hM0, hM⟩ := hd_bdd i k
     refine ⟨M, hM0, fun p => ?_⟩
     by_cases hne : B₁.Nonempty
-    · rw [← le_div_iff₀ (pow_pos (freqWeight_pos p) k)]
+    · rw [← le_div_iff₀ (pow_pos (ze p) k)]
       refine csSup_le (hne.image _) ?_
       rintro _ ⟨u, hu, rfl⟩
-      rw [le_div_iff₀ (pow_pos (freqWeight_pos p) k)]
+      rw [le_div_iff₀ (pow_pos (ze p) k)]
       exact hM u hu p
     · rw [Set.not_nonempty_iff_eq_empty] at hne
       simp [d, hne, hM0]
   -- Define the single von Neumann bounded set `B ⊆ SmoothFun (prodOpens X Y) ℂ`
   let α : PX.ι → (Fin n → ℤ) → ℝ := fun i p => (encWeight i)⁻¹ * (freqWeight p) ^ 2 * d i p
   have hα0 : ∀ i p, 0 ≤ α i p := fun i p =>
-    mul_nonneg (mul_nonneg (inv_nonneg.mpr (encWeight_pos i).le) (pow_nonneg (freqWeight_pos p).le 2))
+    mul_nonneg (mul_nonneg (inv_nonneg.mpr (zl i).le) (pow_nonneg (ze p).le 2))
       (hd_nonneg i p)
   let B : Set (SmoothFun (prodOpens X Y) ℂ) :=
     { f | ∃ (i : PX.ι) (p : Fin n → ℤ) (ψ : SmoothFun Y ℂ), ψ ∈ B₂ ∧
         f = (α i p : ℂ) • tensorProd (PX.basis i p) ψ }
   have hB_bdd : IsVonNBounded ℂ B := by
-    rw [(withSeminorms_smoothSeminormFamily (prodOpens X Y) ℂ).isVonNBounded_iff_seminorm_bddAbove]
+    rw [(zb (prodOpens X Y) ℂ).isVonNBounded_iff_seminorm_bddAbove]
     rintro ⟨KXY, k⟩
     let KX := compactFst KXY
     let KY := compactSnd KXY
@@ -5681,31 +5640,31 @@ lemma continuous_kernelToOp : Continuous (kernelToOpLinear A (X := X) (Y := Y) (
       obtain ⟨Md, hMd0, hMd⟩ := hd_decay i (k + 2)
       refine ⟨(2 : ℝ) ^ k * MY * (encWeight i)⁻¹ * Cmax * Md,
         mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by positivity) hMY0)
-          (inv_nonneg.mpr (encWeight_pos i).le)) hCmax0) hMd0, fun p ψ hψ => ?_⟩
+          (inv_nonneg.mpr (zl i).le)) hCmax0) hMd0, fun p ψ hψ => ?_⟩
       rw [map_smul_eq_mul, Complex.norm_real, Real.norm_of_nonneg (hα0 i p)]
       have hqX : (Finset.range (k + 1)).sup (fun j => smoothSeminorm X ℂ KX j) (PX.basis i p) ≤
           Cmax * (freqWeight p) ^ k := by
-        refine finset_sup_seminorm_apply_le _ _ _ _
-          (mul_nonneg hCmax0 (pow_nonneg (freqWeight_pos p).le k)) fun j hj => ?_
+        refine zf _ _ _ _
+          (mul_nonneg hCmax0 (pow_nonneg (ze p).le k)) fun j hj => ?_
         have hjk : j ≤ k := Nat.le_of_lt_succ (Finset.mem_range.mp hj)
         exact (hCb j KX p).1.trans (mul_le_mul (Finset.le_sup' Cb hj)
-          (pow_le_pow_right₀ (one_le_freqWeight p) hjk)
-          (pow_nonneg (freqWeight_pos p).le j) hCmax0)
+          (pow_le_pow_right₀ (zx p) hjk)
+          (pow_nonneg (ze p).le j) hCmax0)
       have hqY : (Finset.range (k + 1)).sup (fun j => smoothSeminorm Y ℂ KY j) ψ ≤ MY :=
-        finset_sup_seminorm_apply_le _ _ ψ MY hMY0 fun j hj =>
+        zf _ _ ψ MY hMY0 fun j hj =>
           (hMYj j ψ hψ).trans (Finset.single_le_sum (fun l _ => hMYj0 l) hj)
       calc α i p * smoothSeminorm (prodOpens X Y) ℂ KXY k (tensorProd (PX.basis i p) ψ)
           ≤ α i p * ((2 : ℝ) ^ k * (Cmax * (freqWeight p) ^ k) * MY) :=
-            mul_le_mul_of_nonneg_left ((smoothSeminorm_tensorProd_le KXY k (PX.basis i p) ψ).trans
+            mul_le_mul_of_nonneg_left ((zz KXY k (PX.basis i p) ψ).trans
               (mul_le_mul (mul_le_mul_of_nonneg_left hqX (by positivity)) hqY (apply_nonneg _ _)
-                (mul_nonneg (by positivity) (mul_nonneg hCmax0 (pow_nonneg (freqWeight_pos p).le k)))))
+                (mul_nonneg (by positivity) (mul_nonneg hCmax0 (pow_nonneg (ze p).le k)))))
               (hα0 i p)
         _ = (2 : ℝ) ^ k * MY * (encWeight i)⁻¹ * Cmax * (d i p * (freqWeight p) ^ (k + 2)) := by
             simp only [α]; ring
         _ ≤ (2 : ℝ) ^ k * MY * (encWeight i)⁻¹ * Cmax * Md :=
             mul_le_mul_of_nonneg_left (hMd p)
               (mul_nonneg (mul_nonneg (mul_nonneg (by positivity) hMY0)
-                (inv_nonneg.mpr (encWeight_pos i).le)) hCmax0)
+                (inv_nonneg.mpr (zl i).le)) hCmax0)
     choose Mi hMi0 hMi using hbi
     refine ⟨∑ i ∈ FK, Mi i, ?_⟩
     rintro _ ⟨_, ⟨i, p, ψ, hψ, rfl⟩, rfl⟩
@@ -5716,17 +5675,17 @@ lemma continuous_kernelToOp : Continuous (kernelToOpLinear A (X := X) (Y := Y) (
       change smoothSeminorm (prodOpens X Y) ℂ KXY k ((α i p : ℂ) • tensorProd (PX.basis i p) ψ) ≤ _
       rw [map_smul_eq_mul]
       have hqX0 : (Finset.range (k + 1)).sup (fun j => smoothSeminorm X ℂ KX j) (PX.basis i p) = 0 :=
-        le_antisymm (finset_sup_seminorm_apply_le _ _ _ 0 le_rfl fun j _ =>
+        le_antisymm (zf _ _ _ 0 le_rfl fun j _ =>
           le_of_eq (PX.basis_seminorm_zero_of_disjoint KX i hdisj j p)) (apply_nonneg _ _)
       have htp0 : smoothSeminorm (prodOpens X Y) ℂ KXY k (tensorProd (PX.basis i p) ψ) = 0 :=
-        le_antisymm (by have h := smoothSeminorm_tensorProd_le KXY k (PX.basis i p) ψ; simpa [KX, hqX0] using h)
+        le_antisymm (by have h := zz KXY k (PX.basis i p) ψ; simpa [KX, hqX0] using h)
           (apply_nonneg _ _)
       rw [htp0, mul_zero]
       exact Finset.sum_nonneg fun l _ => hMi0 l
   -- Now apply `hasBasis_nhds_zero_of_basis` on `CompactDist (prodOpens X Y) (adjointableHom A E F)`
   let W : ℝ := (∑' i : PX.ι, encWeight i) * (∑' p : Fin n → ℤ, (freqWeight p)⁻¹ ^ 2) + 1
   have hWpos : 0 < W := by
-    have h1 : 0 ≤ ∑' i : PX.ι, encWeight i := tsum_nonneg fun i => (encWeight_pos i).le
+    have h1 : 0 ≤ ∑' i : PX.ι, encWeight i := tsum_nonneg fun i => (zl i).le
     have h2 : 0 ≤ ∑' p : Fin n → ℤ, (freqWeight p)⁻¹ ^ 2 := tsum_nonneg fun p => by positivity
     linarith [mul_nonneg h1 h2]
   have hbasisK := ContinuousLinearMap.hasBasis_nhds_zero_of_basis
@@ -5736,8 +5695,8 @@ lemma continuous_kernelToOp : Continuous (kernelToOpLinear A (X := X) (Y := Y) (
   refine ⟨(B, ε / W), ⟨hB_bdd, div_pos hε hWpos⟩, fun K hK u hu ψ hψ => ?_⟩
   rw [Metric.mem_ball, dist_zero_right]
   change ‖kernelToOpFun A K u ψ‖ < ε
-  obtain ⟨FX, _, _, _, _, hFX, hbound⟩ := kernel_support_and_bound A K
-  rw [kernelToOpFun_eq_finset_sum A K u ψ FX hFX]
+  obtain ⟨FX, _, _, _, _, hFX, hbound⟩ := zt A K
+  rw [zk A K u ψ FX hFX]
   have hterm : ∀ (i : PX.ι) (p : Fin n → ℤ),
       ‖(K (tensorProd (PX.basis i p) ψ)).1 (PX.coeff i p u)‖ ≤
         encWeight i * (freqWeight p)⁻¹ ^ 2 * (ε / W) := by
@@ -5745,10 +5704,10 @@ lemma continuous_kernelToOp : Continuous (kernelToOpLinear A (X := X) (Y := Y) (
     by_cases hd0 : d i p = 0
     · have hc0 : PX.coeff i p u = 0 := norm_le_zero_iff.mp ((hd_le_coeff i p u hu).trans (le_of_eq hd0))
       simp only [hc0, map_zero, norm_zero]
-      exact mul_nonneg (mul_nonneg (encWeight_pos i).le (by positivity)) (div_pos hε hWpos).le
+      exact mul_nonneg (mul_nonneg (zl i).le (by positivity)) (div_pos hε hWpos).le
     · have hdpos : 0 < d i p := lt_of_le_of_ne (hd_nonneg i p) (Ne.symm hd0)
       have hαpos : 0 < α i p :=
-        mul_pos (mul_pos (inv_pos.mpr (encWeight_pos i)) (pow_pos (freqWeight_pos p) 2)) hdpos
+        mul_pos (mul_pos (inv_pos.mpr (zl i)) (pow_pos (ze p) 2)) hdpos
       have hmem : ((α i p : ℂ) • tensorProd (PX.basis i p) ψ) ∈ B := ⟨i, p, ψ, hψ, rfl⟩
       have hlt : ‖K ((α i p : ℂ) • tensorProd (PX.basis i p) ψ)‖ < ε / W := by
         simpa [Metric.mem_ball, dist_zero_right] using hK _ hmem
@@ -5757,8 +5716,8 @@ lemma continuous_kernelToOp : Continuous (kernelToOpLinear A (X := X) (Y := Y) (
       rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg hαpos.le] at hlt
       have hprod : ‖(K (tensorProd (PX.basis i p) ψ)).1‖ * d i p =
           encWeight i * (freqWeight p)⁻¹ ^ 2 * (α i p * ‖(K (tensorProd (PX.basis i p) ψ)).1‖) := by
-        have hwi := (encWeight_pos i).ne'
-        have hfw := (freqWeight_pos p).ne'
+        have hwi := (zl i).ne'
+        have hfw := (ze p).ne'
         simp only [α, inv_pow]; field_simp [hwi, hfw]
       calc ‖(K (tensorProd (PX.basis i p) ψ)).1 (PX.coeff i p u)‖
           ≤ ‖(K (tensorProd (PX.basis i p) ψ)).1‖ * ‖PX.coeff i p u‖ :=
@@ -5767,7 +5726,7 @@ lemma continuous_kernelToOp : Continuous (kernelToOpLinear A (X := X) (Y := Y) (
             mul_le_mul_of_nonneg_left (hd_le_coeff i p u hu) (norm_nonneg _)
         _ = encWeight i * (freqWeight p)⁻¹ ^ 2 * (α i p * ‖(K (tensorProd (PX.basis i p) ψ)).1‖) := hprod
         _ ≤ encWeight i * (freqWeight p)⁻¹ ^ 2 * (ε / W) :=
-            mul_le_mul_of_nonneg_left hlt.le (mul_nonneg (encWeight_pos i).le (by positivity))
+            mul_le_mul_of_nonneg_left hlt.le (mul_nonneg (zl i).le (by positivity))
   have hsum_le : ‖∑ i ∈ FX, ∑' p : Fin n → ℤ, (K (tensorProd (PX.basis i p) ψ)).1 (PX.coeff i p u)‖ ≤
       (∑' i : PX.ι, encWeight i) * (∑' p : Fin n → ℤ, (freqWeight p)⁻¹ ^ 2) * (ε / W) := by
     calc _ ≤ ∑ i ∈ FX, ‖∑' p : Fin n → ℤ, (K (tensorProd (PX.basis i p) ψ)).1 (PX.coeff i p u)‖ :=
@@ -5775,18 +5734,18 @@ lemma continuous_kernelToOp : Continuous (kernelToOpLinear A (X := X) (Y := Y) (
       _ ≤ ∑ i ∈ FX, ∑' p : Fin n → ℤ, ‖(K (tensorProd (PX.basis i p) ψ)).1 (PX.coeff i p u)‖ := by
           refine Finset.sum_le_sum fun i _ => ?_
           exact norm_tsum_le_tsum_norm (Summable.of_nonneg_of_le (fun _ => norm_nonneg _)
-            (fun p => hbound i u p ψ) ((summable_inv_freqWeight_sq n).mul_left _))
+            (fun p => hbound i u p ψ) ((zd n).mul_left _))
       _ ≤ ∑ i ∈ FX, encWeight i * ((∑' p : Fin n → ℤ, (freqWeight p)⁻¹ ^ 2) * (ε / W)) := by
           refine Finset.sum_le_sum fun i _ => ?_
           have hle := Summable.tsum_le_tsum (fun p => hterm i p)
             (Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun p => hbound i u p ψ)
-              ((summable_inv_freqWeight_sq n).mul_left _))
-            (((summable_inv_freqWeight_sq n).mul_left (encWeight i)).mul_right (ε / W))
+              ((zd n).mul_left _))
+            (((zd n).mul_left (encWeight i)).mul_right (ε / W))
           simpa only [tsum_mul_left, tsum_mul_right, mul_assoc] using hle
       _ = (∑ i ∈ FX, encWeight i) * ((∑' p : Fin n → ℤ, (freqWeight p)⁻¹ ^ 2) * (ε / W)) := by
           rw [Finset.sum_mul]
       _ ≤ (∑' i : PX.ι, encWeight i) * ((∑' p : Fin n → ℤ, (freqWeight p)⁻¹ ^ 2) * (ε / W)) :=
-          mul_le_mul_of_nonneg_right (summable_encWeight.sum_le_tsum FX (fun l _ => (encWeight_pos l).le))
+          mul_le_mul_of_nonneg_right (summable_encWeight.sum_le_tsum FX (fun l _ => (zl l).le))
             (mul_nonneg (tsum_nonneg fun p => by positivity) (div_pos hε hWpos).le)
       _ = (∑' i : PX.ι, encWeight i) * (∑' p : Fin n → ℤ, (freqWeight p)⁻¹ ^ 2) * (ε / W) := by ring
   have hltW : (∑' i : PX.ι, encWeight i) * (∑' p : Fin n → ℤ, (freqWeight p)⁻¹ ^ 2) < W := by simp [W]
@@ -5798,7 +5757,7 @@ lemma continuous_kernelToOp : Continuous (kernelToOpLinear A (X := X) (Y := Y) (
 noncomputable def kernelLinearEquiv :
     ↥(adjointableOpSubmodule A X Y E F
       (canonicalPairing A X E) (canonicalPairing A Y F)
-      (isCanonicalPairing_canonicalPairing A) (isCanonicalPairing_canonicalPairing A)) ≃ₗ[ℂ]
+      (za A) (za A)) ≃ₗ[ℂ]
     CompactDist (prodOpens X Y) (adjointableHom A E F) where
   toFun := opToKernel A
   invFun := kernelToOp A
@@ -5817,12 +5776,6 @@ noncomputable def kernelLinearEquiv :
       rw [map_smul]
       exact congrArg (c • ·) (kernelToOp_opToKernel A T)
     rw [← h1, opToKernel_kernelToOp]
-
-lemma kernelLinearEquiv_apply
-    (T : ↥(adjointableOpSubmodule A X Y E F
-      (canonicalPairing A X E) (canonicalPairing A Y F)
-      (isCanonicalPairing_canonicalPairing A) (isCanonicalPairing_canonicalPairing A))) :
-    kernelLinearEquiv A T = opToKernel A T := rfl
 
 set_option maxHeartbeats 800000 in
 /-- Continuity of `opToKernel : L_A^* → CompactDist (prodOpens X Y) (adjointableHom A E F)`. -/
@@ -5843,7 +5796,7 @@ lemma continuous_opToKernel :
   have hB_seminorms : ∀ (K : CompactIn (prodOpens X Y)) (k : ℕ),
       ∃ M ≥ 0, ∀ f ∈ B, smoothSeminorm (prodOpens X Y) ℂ K k f ≤ M := by
     intro K k
-    obtain ⟨M, hM⟩ := ((withSeminorms_smoothSeminormFamily (prodOpens X Y) ℂ).isVonNBounded_iff_seminorm_bddAbove).mp hB (K, k)
+    obtain ⟨M, hM⟩ := ((zb (prodOpens X Y) ℂ).isVonNBounded_iff_seminorm_bddAbove).mp hB (K, k)
     exact ⟨max M 0, le_max_right _ _, fun f hf => (hM ⟨f, hf, rfl⟩).trans (le_max_left _ _)⟩
   have hd_bdd : ∀ (i : PX.ι) (j : PY.ι) (N : ℕ), ∃ M ≥ 0,
       ∀ (f : SmoothFun (prodOpens X Y) ℂ) (_ : f ∈ B) (p q : Fin n → ℤ),
@@ -5856,7 +5809,7 @@ lemma continuous_opToKernel :
     refine ⟨Cc * Mmax, mul_nonneg hCc0 hMmax0, fun f hf p q => ?_⟩
     have hsup : (Finset.range ((n + n) * N + 1)).sup
         (fun l => smoothSeminorm (prodOpens X Y) ℂ (prodBoxCompact PX PY i j) l) f ≤ Mmax :=
-      finset_sup_seminorm_apply_le _ _ f Mmax hMmax0 fun l hl =>
+      zf _ _ f Mmax hMmax0 fun l hl =>
         (hMl l f hf).trans (Finset.single_le_sum (fun r _ => hMl0 r) hl)
     exact (hCc f p q).trans (mul_le_mul_of_nonneg_left hsup hCc0)
   let d : PX.ι → PY.ι → (Fin n → ℤ) → (Fin n → ℤ) → ℝ :=
@@ -5879,20 +5832,20 @@ lemma continuous_opToKernel :
   let D : PX.ι → PY.ι → (Fin n → ℤ) → (Fin n → ℤ) → ℝ := fun i j p q =>
     (encWeight i)⁻¹ * (encWeight j)⁻¹ * (freqWeight p) ^ 2 * (freqWeight q) ^ 2 * d i j p q
   have hD0 : ∀ i j p q, 0 ≤ D i j p q := fun i j p q =>
-    mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (inv_nonneg.mpr (encWeight_pos i).le)
-      (inv_nonneg.mpr (encWeight_pos j).le)) (pow_nonneg (freqWeight_pos p).le 2))
-      (pow_nonneg (freqWeight_pos q).le 2)) (hd0 i j p q)
+    mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (inv_nonneg.mpr (zl i).le)
+      (inv_nonneg.mpr (zl j).le)) (pow_nonneg (ze p).le 2))
+      (pow_nonneg (ze q).le 2)) (hd0 i j p q)
   have hD_dec : ∀ (i : PX.ι) (j : PY.ι) (N : ℕ), ∃ M ≥ 0, ∀ (p q : Fin n → ℤ),
       D i j p q * (freqWeight p * freqWeight q) ^ N ≤ M := by
     intro i j N
     obtain ⟨M, hM0, hM⟩ := hd_bdd i j (N + 2)
     refine ⟨(encWeight i)⁻¹ * (encWeight j)⁻¹ * M,
-      mul_nonneg (mul_nonneg (inv_nonneg.mpr (encWeight_pos i).le)
-        (inv_nonneg.mpr (encWeight_pos j).le)) hM0, fun p q => ?_⟩
+      mul_nonneg (mul_nonneg (inv_nonneg.mpr (zl i).le)
+        (inv_nonneg.mpr (zl j).le)) hM0, fun p q => ?_⟩
     have hd_N2 : d i j p q * (freqWeight p * freqWeight q) ^ (N + 2) ≤ M := by
       by_cases hne : B.Nonempty
       · have hpos : 0 < (freqWeight p * freqWeight q) ^ (N + 2) :=
-          pow_pos (mul_pos (freqWeight_pos p) (freqWeight_pos q)) (N + 2)
+          pow_pos (mul_pos (ze p) (ze q)) (N + 2)
         rw [← le_div_iff₀ hpos]
         refine csSup_le (hne.image _) ?_
         rintro _ ⟨f, hf, rfl⟩
@@ -5905,7 +5858,7 @@ lemma continuous_opToKernel :
       simp only [D, mul_pow]; ring
     rw [heq]
     exact mul_le_mul_of_nonneg_left hd_N2
-      (mul_nonneg (inv_nonneg.mpr (encWeight_pos i).le) (inv_nonneg.mpr (encWeight_pos j).le))
+      (mul_nonneg (inv_nonneg.mpr (zl i).le) (inv_nonneg.mpr (zl j).le))
   -- Apply rapid-decay factorization!
   obtain ⟨a, b, ha0, hb0, ha_dec, hb_dec, hD_le⟩ := rapid_decay_factorization D hD0 hD_dec
   -- Construct von Neumann bounded sets `B_X ⊆ SmoothFun X E` and `B_Y ⊆ SmoothFun Y ℂ`
@@ -5914,7 +5867,7 @@ lemma continuous_opToKernel :
   let BY : Set (SmoothFun Y ℂ) :=
     { ψ | ∃ (j : PY.ι) (q : Fin n → ℤ), ψ = (b j q : ℂ) • PY.basis j q }
   have hBX_bdd : IsVonNBounded ℂ BX := by
-    rw [(withSeminorms_smoothSeminormFamily X E).isVonNBounded_iff_seminorm_bddAbove]
+    rw [(zb X E).isVonNBounded_iff_seminorm_bddAbove]
     rintro ⟨K, k⟩
     let FK : Finset PX.ι := (PX.locally_finite K).toFinset
     have hbi : ∀ i : PX.ι, ∃ Mi ≥ 0, ∀ (p : Fin n → ℤ) (e : E), ‖e‖ ≤ 1 →
@@ -5925,7 +5878,7 @@ lemma continuous_opToKernel :
       refine ⟨Cb * Ma, mul_nonneg hCb0 hMa0, fun p e he => ?_⟩
       calc smoothSeminorm X E K k (pureTensor X ((a i p : ℂ) • PX.basis i p) e)
           ≤ smoothSeminorm X ℂ K k ((a i p : ℂ) • PX.basis i p) * ‖e‖ :=
-            smoothSeminorm_pureTensor_le K k _ e
+            zA K k _ e
         _ ≤ smoothSeminorm X ℂ K k ((a i p : ℂ) • PX.basis i p) * 1 :=
             mul_le_mul_of_nonneg_left he (apply_nonneg _ _)
         _ = a i p * smoothSeminorm X ℂ K k (PX.basis i p) := by
@@ -5943,12 +5896,12 @@ lemma continuous_opToKernel :
       change smoothSeminorm X E K k (pureTensor X ((a i p : ℂ) • PX.basis i p) e) ≤ _
       have h0 : smoothSeminorm X E K k (pureTensor X ((a i p : ℂ) • PX.basis i p) e) ≤ 0 := by
         calc _ ≤ smoothSeminorm X ℂ K k ((a i p : ℂ) • PX.basis i p) * ‖e‖ :=
-              smoothSeminorm_pureTensor_le K k _ e
+              zA K k _ e
           _ = 0 := by
               rw [map_smul_eq_mul, PX.basis_seminorm_zero_of_disjoint K i hdisj k p, mul_zero, zero_mul]
       exact h0.trans (Finset.sum_nonneg fun l _ => hMi0 l)
   have hBY_bdd : IsVonNBounded ℂ BY := by
-    rw [(withSeminorms_smoothSeminormFamily Y ℂ).isVonNBounded_iff_seminorm_bddAbove]
+    rw [(zb Y ℂ).isVonNBounded_iff_seminorm_bddAbove]
     rintro ⟨K, k⟩
     let FK : Finset PY.ι := (PY.locally_finite K).toFinset
     have hbj : ∀ j : PY.ι, ∃ Mj ≥ 0, ∀ q : Fin n → ℤ,
@@ -5976,8 +5929,8 @@ lemma continuous_opToKernel :
   let W : ℝ := (∑' i : PX.ι, encWeight i) * (∑' j : PY.ι, encWeight j) *
       (∑' p : Fin n → ℤ, (freqWeight p)⁻¹ ^ 2) * (∑' q : Fin n → ℤ, (freqWeight q)⁻¹ ^ 2) + 1
   have hWpos : 0 < W := by
-    have h1 : 0 ≤ ∑' i : PX.ι, encWeight i := tsum_nonneg fun i => (encWeight_pos i).le
-    have h2 : 0 ≤ ∑' j : PY.ι, encWeight j := tsum_nonneg fun j => (encWeight_pos j).le
+    have h1 : 0 ≤ ∑' i : PX.ι, encWeight i := tsum_nonneg fun i => (zl i).le
+    have h2 : 0 ≤ ∑' j : PY.ι, encWeight j := tsum_nonneg fun j => (zl j).le
     have h3 : 0 ≤ ∑' p : Fin n → ℤ, (freqWeight p)⁻¹ ^ 2 := tsum_nonneg fun p => by positivity
     have h4 : 0 ≤ ∑' q : Fin n → ℤ, (freqWeight q)⁻¹ ^ 2 := tsum_nonneg fun q => by positivity
     linarith [mul_nonneg (mul_nonneg (mul_nonneg h1 h2) h3) h4]
@@ -5989,11 +5942,11 @@ lemma continuous_opToKernel :
   refine ⟨(BX, (BY, ε / W)), ⟨hBX_bdd, hBY_bdd, div_pos hε hWpos⟩, fun T hT f hf => ?_⟩
   rw [Metric.mem_ball, dist_zero_right]
   change ‖opToKernelFun A T f‖ < ε
-  obtain ⟨FX, FY, _, _, _, hF, hbound⟩ := opToKernel_support_and_bound A T
-  rw [opToKernelFun_eq_finset_sum A T f FX FY hF]
+  obtain ⟨FX, FY, _, _, _, hF, hbound⟩ := zw A T
+  rw [zr A T f FX FY hF]
   have hS2_summ : Summable (fun pq : (Fin n → ℤ) × (Fin n → ℤ) =>
       (freqWeight pq.1)⁻¹ ^ 2 * (freqWeight pq.2)⁻¹ ^ 2) :=
-    (summable_inv_freqWeight_sq n).mul_of_nonneg (summable_inv_freqWeight_sq n)
+    (zd n).mul_of_nonneg (zd n)
       (fun _ => by positivity) (fun _ => by positivity)
   have hslice_le : ∀ (i : PX.ι) (j : PY.ι) (p q : Fin n → ℤ),
       a i p * b j q * ‖opSlice A T (PX.basis i p) (PY.basis j q)‖ ≤ ε / W := by
@@ -6045,14 +5998,14 @@ lemma continuous_opToKernel :
       have hrew : d i j pq.1 pq.2 =
           encWeight i * encWeight j * ((freqWeight pq.1)⁻¹ ^ 2 * (freqWeight pq.2)⁻¹ ^ 2) *
             D i j pq.1 pq.2 := by
-        have hwi := (encWeight_pos i).ne'
-        have hwj := (encWeight_pos j).ne'
-        have hfp := (freqWeight_pos pq.1).ne'
-        have hfq := (freqWeight_pos pq.2).ne'
+        have hwi := (zl i).ne'
+        have hwj := (zl j).ne'
+        have hfp := (ze pq.1).ne'
+        have hfq := (ze pq.2).ne'
         simp only [D, inv_pow]; field_simp [hwi, hwj, hfp, hfq]
       rw [hrew]
       exact mul_le_mul_of_nonneg_left (hD_le i j pq.1 pq.2)
-        (mul_nonneg (mul_nonneg (encWeight_pos i).le (encWeight_pos j).le) (by positivity))
+        (mul_nonneg (mul_nonneg (zl i).le (zl j).le) (by positivity))
     calc ‖prodCoeff PX PY i j pq.1 pq.2 f‖ * ‖opSlice A T (PX.basis i pq.1) (PY.basis j pq.2)‖
         ≤ d i j pq.1 pq.2 * ‖opSlice A T (PX.basis i pq.1) (PY.basis j pq.2)‖ :=
           mul_le_mul_of_nonneg_right (hd_le_coeff i j pq.1 pq.2 f hf) (norm_nonneg _)
@@ -6063,7 +6016,7 @@ lemma continuous_opToKernel :
             (a i pq.1 * b j pq.2 * ‖opSlice A T (PX.basis i pq.1) (PY.basis j pq.2)‖) := by ring
       _ ≤ encWeight i * encWeight j * ((freqWeight pq.1)⁻¹ ^ 2 * (freqWeight pq.2)⁻¹ ^ 2) * (ε / W) :=
           mul_le_mul_of_nonneg_left (hslice_le i j pq.1 pq.2)
-            (mul_nonneg (mul_nonneg (encWeight_pos i).le (encWeight_pos j).le) (by positivity))
+            (mul_nonneg (mul_nonneg (zl i).le (zl j).le) (by positivity))
   have hS2_eq : (∑' pq : (Fin n → ℤ) × (Fin n → ℤ), (freqWeight pq.1)⁻¹ ^ 2 * (freqWeight pq.2)⁻¹ ^ 2) =
       (∑' p : Fin n → ℤ, (freqWeight p)⁻¹ ^ 2) * (∑' q : Fin n → ℤ, (freqWeight q)⁻¹ ^ 2) := by
     rw [hS2_summ.tsum_prod]
@@ -6099,10 +6052,10 @@ lemma continuous_opToKernel :
             ((∑' p : Fin n → ℤ, (freqWeight p)⁻¹ ^ 2) * (∑' q : Fin n → ℤ, (freqWeight q)⁻¹ ^ 2) * (ε / W)) := by
           refine mul_le_mul_of_nonneg_right ?_ ?_
           · exact mul_le_mul
-              (summable_encWeight.sum_le_tsum FX (fun i _ => (encWeight_pos i).le))
-              (summable_encWeight.sum_le_tsum FY (fun j _ => (encWeight_pos j).le))
-              (Finset.sum_nonneg fun j _ => (encWeight_pos j).le)
-              (tsum_nonneg fun i => (encWeight_pos i).le)
+              (summable_encWeight.sum_le_tsum FX (fun i _ => (zl i).le))
+              (summable_encWeight.sum_le_tsum FY (fun j _ => (zl j).le))
+              (Finset.sum_nonneg fun j _ => (zl j).le)
+              (tsum_nonneg fun i => (zl i).le)
           · exact mul_nonneg (mul_nonneg (tsum_nonneg fun _ => by positivity)
               (tsum_nonneg fun _ => by positivity)) (div_pos hε hWpos).le
       _ = (∑' i : PX.ι, encWeight i) * (∑' j : PY.ι, encWeight j) *
@@ -6120,7 +6073,7 @@ lemma continuous_opToKernel :
 noncomputable def kernelContinuousLinearEquiv :
     ↥(adjointableOpSubmodule A X Y E F
       (canonicalPairing A X E) (canonicalPairing A Y F)
-      (isCanonicalPairing_canonicalPairing A) (isCanonicalPairing_canonicalPairing A)) ≃L[ℂ]
+      (za A) (za A)) ≃L[ℂ]
     CompactDist (prodOpens X Y) (adjointableHom A E F) where
   toLinearEquiv := kernelLinearEquiv A
   continuous_toFun := continuous_opToKernel A
@@ -6143,9 +6096,9 @@ theorem main_proof :
           ((Φ.symm K).1 (pureTensor X φ e)) ψ = (K (tensorProd φ ψ)).1 e := by
   intro n X Y A E F _ _ _ _ _ _ _ _ _ _ _ _ _
   refine ⟨canonicalPairing A X E, canonicalPairing A Y F,
-    isCanonicalPairing_canonicalPairing A, isCanonicalPairing_canonicalPairing A,
+    za A, za A,
     kernelContinuousLinearEquiv A, fun K φ ψ e => ?_⟩
-  exact kernelToOpCLM_pureTensor A K φ ψ e
+  exact zq A K φ ψ e
 
 end ContinuityAndMain
 
