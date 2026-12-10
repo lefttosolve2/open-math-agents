@@ -24,11 +24,9 @@ theorem mem_A (p q : ℕ) (s : ℤ) : s ∈ A p q ↔ ((q : ℤ) - p) ∣ 1 - s 
 
 theorem A_comm (p q : ℕ) : A p q = A q p := by
   ext s
-  constructor
-  · rintro ⟨m, n, h, rfl⟩
-    exact ⟨n, m, by linarith, by ring⟩
-  · rintro ⟨m, n, h, rfl⟩
-    exact ⟨n, m, by linarith, by ring⟩
+  constructor <;> (
+    rintro ⟨m, n, h, rfl⟩
+    exact ⟨n, m, by linarith, by ring⟩)
 
 theorem f_comm (p q : ℕ) : f (p, q) = f (q, p) := by
   simp only [f, first, second, A_comm p q]
@@ -53,8 +51,8 @@ theorem f_eq {p q a b : ℕ} (ha : a.Prime) (hb : b.Prime) (hab : a < b)
   exact h2 y hy.2.2 (by omega) hy.1 hy.2.1
 
 theorem f_eq' {p q a b d r : ℕ} (h : (q : ℤ) - p = d) (hr : p % d = r) (ha : a.Prime)
-    (hb : b.Prime) (hab : a < b) (hc : (d : ℤ) ∣ 1 - a * r ∧ (d : ℤ) ∣ 1 - b * r ∧
-      ∀ y < b, y ≠ a → y.Prime → ¬ (d : ℤ) ∣ 1 - y * r) : f (p, q) = (a, b) := by
+    (hb : b.Prime := by norm_num) (hab : a < b := by norm_num) (hc : (d : ℤ) ∣ 1 - a * r ∧ (d : ℤ) ∣ 1 - b * r ∧
+      ∀ y < b, y ≠ a → y.Prime → ¬ (d : ℤ) ∣ 1 - y * r := by decide) : f (p, q) = (a, b) := by
   have e : ∀ s : ℤ, s ∈ A p q ↔ (d : ℤ) ∣ 1 - s * r := fun s => by
     rw [mem_A, h]
     exact dvd_iff_dvd_of_dvd_sub ⟨-s * (p / d : ℕ), by rw [← hr, Int.natCast_mod]; push_cast; rw [Int.emod_def]; ring⟩
@@ -62,19 +60,19 @@ theorem f_eq' {p q a b d r : ℕ} (h : (q : ℤ) - p = d) (hr : p % d = r) (ha :
     rw [e] <;> exact hc.2.2 y (by omega) (by omega) hp
 
 theorem f_one {p q : ℕ} (h : (q : ℤ) - p = 1) : f (p, q) = (2, 3) :=
-  f_eq' h (Nat.mod_one p) Nat.prime_two Nat.prime_three (by norm_num) (by decide)
+  f_eq' h (Nat.mod_one p) Nat.prime_two Nat.prime_three
 
 theorem f_two {p q : ℕ} (h : (q : ℤ) - p = 2) (hp : p % 2 = 1) : f (p, q) = (3, 5) :=
-  f_eq' h hp Nat.prime_three Nat.prime_five (by norm_num) (by decide)
+  f_eq' h hp Nat.prime_three Nat.prime_five
 
 theorem f_four_one {p q : ℕ} (h : (q : ℤ) - p = 4) (hp : p % 4 = 1) : f (p, q) = (5, 13) :=
-  f_eq' h hp Nat.prime_five (by norm_num) (by norm_num) (by decide)
+  f_eq' h hp Nat.prime_five
 
 theorem f_four_three {p q : ℕ} (h : (q : ℤ) - p = 4) (hp : p % 4 = 3) : f (p, q) = (3, 7) :=
-  f_eq' h hp Nat.prime_three (by norm_num) (by norm_num) (by decide)
+  f_eq' h hp Nat.prime_three
 
 theorem f_eight {p q : ℕ} (h : (q : ℤ) - p = 8) (hp : p % 8 = 5) : f (p, q) = (5, 13) :=
-  f_eq' h hp Nat.prime_five (by norm_num) (by norm_num) (by decide)
+  f_eq' h hp Nat.prime_five
 
 /-- For `p < q` at distance `1`, `2` or `4`, the first image is a fixed point. -/
 theorem key (p q : ℕ) (hp : p.Prime) (hq : q.Prime) (h : q = p + 1 ∨ q = p + 2 ∨ q = p + 4) :

@@ -1,6 +1,5 @@
 import OMAReductions.R_mo_210576_R1
 import Mathlib
--- Credit: @LordMike
 
 /-! Cut the Hamiltonian path into the consecutive triples `f (3j), f (3j+1), f (3j+2)`. -/
 
@@ -30,11 +29,7 @@ theorem OMA.solution : OMA.R_mo_210576_R1.H1 := by
       · right; right; rw [← hfi, ← h]
     · rintro t ⟨⟨j, hj, rfl⟩, hv⟩
       have hji : j = i / 3 := by
-        rcases hv with h | h | h
-        · have := hinj _ _ hi (by omega) (hfi.trans h)
-          omega
-        · have := hinj _ _ hi (by omega) (hfi.trans h)
-          omega
-        · have := hinj _ _ hi (by omega) (hfi.trans h)
-          omega
+        rcases hv with h | h | h <;> (
+          have := hinj _ _ hi (by omega) (hfi.trans h)
+          omega)
       rw [hji]

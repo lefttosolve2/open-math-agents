@@ -40,12 +40,6 @@ private def q9 {W : ℕ} (s : AntState W) : AntState W :=
     dir := s.dir
     grid := fun a b => s.grid (-a) (2 - b) }
 
-private lemma dx_neg {W : ℕ} (d : Fin 4) : dx W d + dx W (d + 2) = 0 := by
-  fin_cases d <;> simp [dx]
-
-private lemma dy_neg (d : Fin 4) : dy d + dy (d + 2) = 0 := by
-  fin_cases d <;> decide
-
 private lemma revRot180_invol {W : ℕ} (s : AntState W) :
     q9 (q9 s) = s := by
   cases s with
@@ -502,7 +496,7 @@ private def halfState (n : ℕ) : AntState (3 * n + 1) :=
     dir := 3
     grid := halfGrid n }
 
-private lemma q0 {W a b : ℕ} (ha : a < W) (hb : b < W) (hne : a ≠ b) :
+private lemma q0 {W a b : ℕ} (ha : a < W := by omega) (hb : b < W := by omega) (hne : a ≠ b := by omega) :
     (a : ZMod W) ≠ (b : ZMod W) := by
   have : NeZero W := ⟨by omega⟩
   intro heq
@@ -512,19 +506,19 @@ private lemma q0 {W a b : ℕ} (ha : a < W) (hb : b < W) (hne : a ≠ b) :
 
 private lemma q1 {W a : ℕ} (ha0 : 0 < a) (ha : a < W) :
     (a : ZMod W) ≠ 0 := by
-  simpa using q0 (W := W) (a := a) (b := 0) ha (by omega) (by omega)
+  simpa using q0 (W := W) (a := a) (b := 0) ha
 
-private lemma q6 (W : ℕ) (hW : 1 ≤ W) :
+private lemma q6 (W : ℕ) (hW : 1 ≤ W := by omega) :
     (-1 : ZMod W) = ((W - 1 : ℕ) : ZMod W) := by
   have : NeZero W := ⟨by omega⟩
   rw [Nat.cast_sub hW, ZMod.natCast_self, zero_sub, Nat.cast_one]
 
-private lemma q10 (W : ℕ) (hW : 2 ≤ W) :
+private lemma q10 (W : ℕ) (hW : 2 ≤ W := by omega) :
     (-2 : ZMod W) = ((W - 2 : ℕ) : ZMod W) := by
   have : NeZero W := ⟨by omega⟩
   rw [Nat.cast_sub hW, ZMod.natCast_self, zero_sub, Nat.cast_ofNat]
 
-private lemma q2 (W : ℕ) (hW : 4 ≤ W) :
+private lemma q2 (W : ℕ) (hW : 4 ≤ W := by omega) :
     (-4 : ZMod W) = ((W - 4 : ℕ) : ZMod W) := by
   have : NeZero W := ⟨by omega⟩
   rw [Nat.cast_sub hW, ZMod.natCast_self, zero_sub, Nat.cast_ofNat]
@@ -567,63 +561,63 @@ private lemma start_phase {n : ℕ} (hn : 2 ≤ n) :
     · obtain ⟨i, hi, rfl⟩ := ha
       rw [hb_eq, hmatch1.2.2.2 i hi b.val hb_lt]
       simp only [fwdGrid, q5, ZMod.val_natCast, Nat.mod_eq_of_lt hb_lt]
-      rw [q6 W (by omega)]
+      rw [q6 W]
       interval_cases i
       · -- W - 1
         have h1 : ((W - 1 : ℕ) : ZMod W) + (0 : ℕ) = ((W - 1 : ℕ) : ZMod W) := by simp
         rw [h1]
         have hne0 := q1 (W := W) (a := W - 1) (by omega) (by omega)
-        have hne4 := q0 (W := W) (a := W - 1) (b := 4) (by omega) (by omega) (by omega)
-        have hne5 := q0 (W := W) (a := W - 1) (b := 5) (by omega) (by omega) (by omega)
+        have hne4 := q0 (W := W) (a := W - 1) (b := 4)
+        have hne5 := q0 (W := W) (a := W - 1) (b := 5)
         rw [if_neg hne0, if_neg (by simpa using hne4), if_neg (by simpa using hne5), if_pos rfl]
         rfl
       · -- 0
         have h1 : ((W - 1 : ℕ) : ZMod W) + (1 : ℕ) = 0 := by
-          rw [← q6 W (by omega)]; simp
+          rw [← q6 W]; simp
         rw [h1, if_pos rfl]; rfl
       · -- 1
         have h1 : ((W - 1 : ℕ) : ZMod W) + (2 : ℕ) = ((1 : ℕ) : ZMod W) := by
-          rw [← q6 W (by omega)]; push_cast; ring
+          rw [← q6 W]; push_cast; ring
         rw [h1]
         have hne0 := q1 (W := W) (a := 1) (by omega) (by omega)
-        have hne4 := q0 (W := W) (a := 1) (b := 4) (by omega) (by omega) (by omega)
-        have hne5 := q0 (W := W) (a := 1) (b := 5) (by omega) (by omega) (by omega)
-        have hneW := q0 (W := W) (a := 1) (b := W - 1) (by omega) (by omega) (by omega)
+        have hne4 := q0 (W := W) (a := 1) (b := 4)
+        have hne5 := q0 (W := W) (a := 1) (b := 5)
+        have hneW := q0 (W := W) (a := 1) (b := W - 1)
         rw [if_neg hne0, if_neg (by simpa using hne4), if_neg (by simpa using hne5), if_neg hneW]
         rfl
       · -- 2
         have h1 : ((W - 1 : ℕ) : ZMod W) + (3 : ℕ) = ((2 : ℕ) : ZMod W) := by
-          rw [← q6 W (by omega)]; push_cast; ring
+          rw [← q6 W]; push_cast; ring
         rw [h1]
         have hne0 := q1 (W := W) (a := 2) (by omega) (by omega)
-        have hne4 := q0 (W := W) (a := 2) (b := 4) (by omega) (by omega) (by omega)
-        have hne5 := q0 (W := W) (a := 2) (b := 5) (by omega) (by omega) (by omega)
-        have hneW := q0 (W := W) (a := 2) (b := W - 1) (by omega) (by omega) (by omega)
+        have hne4 := q0 (W := W) (a := 2) (b := 4)
+        have hne5 := q0 (W := W) (a := 2) (b := 5)
+        have hneW := q0 (W := W) (a := 2) (b := W - 1)
         rw [if_neg hne0, if_neg (by simpa using hne4), if_neg (by simpa using hne5), if_neg hneW]
         rfl
       · -- 3
         have h1 : ((W - 1 : ℕ) : ZMod W) + (4 : ℕ) = ((3 : ℕ) : ZMod W) := by
-          rw [← q6 W (by omega)]; push_cast; ring
+          rw [← q6 W]; push_cast; ring
         rw [h1]
         have hne0 := q1 (W := W) (a := 3) (by omega) (by omega)
-        have hne4 := q0 (W := W) (a := 3) (b := 4) (by omega) (by omega) (by omega)
-        have hne5 := q0 (W := W) (a := 3) (b := 5) (by omega) (by omega) (by omega)
-        have hneW := q0 (W := W) (a := 3) (b := W - 1) (by omega) (by omega) (by omega)
+        have hne4 := q0 (W := W) (a := 3) (b := 4)
+        have hne5 := q0 (W := W) (a := 3) (b := 5)
+        have hneW := q0 (W := W) (a := 3) (b := W - 1)
         rw [if_neg hne0, if_neg (by simpa using hne4), if_neg (by simpa using hne5), if_neg hneW]
         rfl
       · -- 4
         have h1 : ((W - 1 : ℕ) : ZMod W) + (5 : ℕ) = ((4 : ℕ) : ZMod W) := by
-          rw [← q6 W (by omega)]; push_cast; ring
+          rw [← q6 W]; push_cast; ring
         rw [h1]
         have hne0 := q1 (W := W) (a := 4) (by omega) (by omega)
         rw [if_neg hne0, if_pos (by simp)]
         rfl
       · -- 5
         have h1 : ((W - 1 : ℕ) : ZMod W) + (6 : ℕ) = ((5 : ℕ) : ZMod W) := by
-          rw [← q6 W (by omega)]; push_cast; ring
+          rw [← q6 W]; push_cast; ring
         rw [h1]
         have hne0 := q1 (W := W) (a := 5) (by omega) (by omega)
-        have hne4 := q0 (W := W) (a := 5) (b := 4) (by omega) (by omega) (by omega)
+        have hne4 := q0 (W := W) (a := 5) (b := 4)
         rw [if_neg hne0, if_neg (by simpa using hne4), if_pos (by simp)]
         rfl
     · push Not at ha
@@ -647,27 +641,27 @@ private lemma fwd_step {n k : ℕ} (hn : 2 ≤ n) (hk : k + 2 < n) :
     refine ⟨by simp [q4, fwdInit, base], rfl, rfl, ?_⟩
     intro i hi y hy
     simp only [q4, fwdGrid, q5, ZMod.val_natCast, Nat.mod_eq_of_lt hy, base]
-    rw [← Nat.cast_add, q6 W (by omega)]
+    rw [← Nat.cast_add, q6 W]
     interval_cases i
     · have hne0 := q1 (W := W) (a := 3 * k + 4 + 0) (by omega) (by omega)
       rw [if_neg hne0, if_pos (by simp)]; rfl
     · have hne0 := q1 (W := W) (a := 3 * k + 4 + 1) (by omega) (by omega)
-      have hne4 := q0 (W := W) (a := 3 * k + 4 + 1) (b := 3 * k + 4) (by omega) (by omega) (by omega)
+      have hne4 := q0 (W := W) (a := 3 * k + 4 + 1) (b := 3 * k + 4)
       rw [if_neg hne0, if_neg hne4, if_pos (by push_cast; ring)]; rfl
     · have hne0 := q1 (W := W) (a := 3 * k + 4 + 2) (by omega) (by omega)
-      have hne4 := q0 (W := W) (a := 3 * k + 4 + 2) (b := 3 * k + 4) (by omega) (by omega) (by omega)
-      have hne5 := q0 (W := W) (a := 3 * k + 4 + 2) (b := 3 * k + 5) (by omega) (by omega) (by omega)
-      have hneW := q0 (W := W) (a := 3 * k + 4 + 2) (b := W - 1) (by omega) (by omega) (by omega)
+      have hne4 := q0 (W := W) (a := 3 * k + 4 + 2) (b := 3 * k + 4)
+      have hne5 := q0 (W := W) (a := 3 * k + 4 + 2) (b := 3 * k + 5)
+      have hneW := q0 (W := W) (a := 3 * k + 4 + 2) (b := W - 1)
       rw [if_neg hne0, if_neg hne4, if_neg hne5, if_neg hneW]; rfl
     · have hne0 := q1 (W := W) (a := 3 * k + 4 + 3) (by omega) (by omega)
-      have hne4 := q0 (W := W) (a := 3 * k + 4 + 3) (b := 3 * k + 4) (by omega) (by omega) (by omega)
-      have hne5 := q0 (W := W) (a := 3 * k + 4 + 3) (b := 3 * k + 5) (by omega) (by omega) (by omega)
-      have hneW := q0 (W := W) (a := 3 * k + 4 + 3) (b := W - 1) (by omega) (by omega) (by omega)
+      have hne4 := q0 (W := W) (a := 3 * k + 4 + 3) (b := 3 * k + 4)
+      have hne5 := q0 (W := W) (a := 3 * k + 4 + 3) (b := 3 * k + 5)
+      have hneW := q0 (W := W) (a := 3 * k + 4 + 3) (b := W - 1)
       rw [if_neg hne0, if_neg hne4, if_neg hne5, if_neg hneW]; rfl
     · have hne0 := q1 (W := W) (a := 3 * k + 4 + 4) (by omega) (by omega)
-      have hne4 := q0 (W := W) (a := 3 * k + 4 + 4) (b := 3 * k + 4) (by omega) (by omega) (by omega)
-      have hne5 := q0 (W := W) (a := 3 * k + 4 + 4) (b := 3 * k + 5) (by omega) (by omega) (by omega)
-      have hneW := q0 (W := W) (a := 3 * k + 4 + 4) (b := W - 1) (by omega) (by omega) (by omega)
+      have hne4 := q0 (W := W) (a := 3 * k + 4 + 4) (b := 3 * k + 4)
+      have hne5 := q0 (W := W) (a := 3 * k + 4 + 4) (b := 3 * k + 5)
+      have hneW := q0 (W := W) (a := 3 * k + 4 + 4) (b := W - 1)
       rw [if_neg hne0, if_neg hne4, if_neg hne5, if_neg hneW]; rfl
   obtain ⟨hmatch1, hout1, hnz1⟩ := localRunNZ_sound hW5 base 30 fwdInit fwdEnd
     (q4 n k) valid_fwd hmatch0 run_fwd
@@ -688,27 +682,27 @@ private lemma fwd_step {n k : ℕ} (hn : 2 ≤ n) (hk : k + 2 < n) :
     · obtain ⟨i, hi, rfl⟩ := ha
       rw [hb_eq, hmatch1.2.2.2 i hi b.val hb_lt]
       simp only [fwdGrid, q5, ZMod.val_natCast, Nat.mod_eq_of_lt hb_lt, base]
-      rw [← Nat.cast_add, q6 W (by omega)]
+      rw [← Nat.cast_add, q6 W]
       interval_cases i
       · have hne0 := q1 (W := W) (a := 3 * k + 4 + 0) (by omega) (by omega)
-        have hne4 := q0 (W := W) (a := 3 * k + 4 + 0) (b := 3 * (k + 1) + 4) (by omega) (by omega) (by omega)
-        have hne5 := q0 (W := W) (a := 3 * k + 4 + 0) (b := 3 * (k + 1) + 5) (by omega) (by omega) (by omega)
-        have hneW := q0 (W := W) (a := 3 * k + 4 + 0) (b := W - 1) (by omega) (by omega) (by omega)
+        have hne4 := q0 (W := W) (a := 3 * k + 4 + 0) (b := 3 * (k + 1) + 4)
+        have hne5 := q0 (W := W) (a := 3 * k + 4 + 0) (b := 3 * (k + 1) + 5)
+        have hneW := q0 (W := W) (a := 3 * k + 4 + 0) (b := W - 1)
         rw [if_neg hne0, if_neg hne4, if_neg hne5, if_neg hneW]; rfl
       · have hne0 := q1 (W := W) (a := 3 * k + 4 + 1) (by omega) (by omega)
-        have hne4 := q0 (W := W) (a := 3 * k + 4 + 1) (b := 3 * (k + 1) + 4) (by omega) (by omega) (by omega)
-        have hne5 := q0 (W := W) (a := 3 * k + 4 + 1) (b := 3 * (k + 1) + 5) (by omega) (by omega) (by omega)
-        have hneW := q0 (W := W) (a := 3 * k + 4 + 1) (b := W - 1) (by omega) (by omega) (by omega)
+        have hne4 := q0 (W := W) (a := 3 * k + 4 + 1) (b := 3 * (k + 1) + 4)
+        have hne5 := q0 (W := W) (a := 3 * k + 4 + 1) (b := 3 * (k + 1) + 5)
+        have hneW := q0 (W := W) (a := 3 * k + 4 + 1) (b := W - 1)
         rw [if_neg hne0, if_neg hne4, if_neg hne5, if_neg hneW]; rfl
       · have hne0 := q1 (W := W) (a := 3 * k + 4 + 2) (by omega) (by omega)
-        have hne4 := q0 (W := W) (a := 3 * k + 4 + 2) (b := 3 * (k + 1) + 4) (by omega) (by omega) (by omega)
-        have hne5 := q0 (W := W) (a := 3 * k + 4 + 2) (b := 3 * (k + 1) + 5) (by omega) (by omega) (by omega)
-        have hneW := q0 (W := W) (a := 3 * k + 4 + 2) (b := W - 1) (by omega) (by omega) (by omega)
+        have hne4 := q0 (W := W) (a := 3 * k + 4 + 2) (b := 3 * (k + 1) + 4)
+        have hne5 := q0 (W := W) (a := 3 * k + 4 + 2) (b := 3 * (k + 1) + 5)
+        have hneW := q0 (W := W) (a := 3 * k + 4 + 2) (b := W - 1)
         rw [if_neg hne0, if_neg hne4, if_neg hne5, if_neg hneW]; rfl
       · have hne0 := q1 (W := W) (a := 3 * k + 4 + 3) (by omega) (by omega)
         rw [if_neg hne0, if_pos (by push_cast; ring)]; rfl
       · have hne0 := q1 (W := W) (a := 3 * k + 4 + 4) (by omega) (by omega)
-        have hne4 := q0 (W := W) (a := 3 * k + 4 + 4) (b := 3 * (k + 1) + 4) (by omega) (by omega) (by omega)
+        have hne4 := q0 (W := W) (a := 3 * k + 4 + 4) (b := 3 * (k + 1) + 4)
         rw [if_neg hne0, if_neg hne4, if_pos (by push_cast; ring)]; rfl
     · push Not at ha
       rw [hout1 a ha b]
@@ -756,19 +750,19 @@ private lemma bounce_phase {n : ℕ} (hn : 2 ≤ n) :
   have hmatch0 : q7 base 6 bncInit (q4 n (n - 2)) := by
     refine ⟨?_, rfl, rfl, ?_⟩
     · simp only [q4, bncInit, base, h3n2]
-      rw [q2 W (by omega), ← Nat.cast_add, show W - 4 + 1 = W - 3 by omega]
+      rw [q2 W, ← Nat.cast_add, show W - 4 + 1 = W - 3 by omega]
     · intro i hi y hy
       simp only [q4, fwdGrid, q5, ZMod.val_natCast, Nat.mod_eq_of_lt hy,
         base, h3n2, h3n1]
-      rw [q2 W (by omega), q6 W (by omega)]
+      rw [q2 W, q6 W]
       interval_cases i
       · -- W - 4
         have h1 : ((W - 4 : ℕ) : ZMod W) + (0 : ℕ) = ((W - 4 : ℕ) : ZMod W) := by simp
         rw [h1]
         have hne0 := q1 (W := W) (a := W - 4) (by omega) (by omega)
-        have hne3 := q0 (W := W) (a := W - 4) (b := W - 3) (by omega) (by omega) (by omega)
-        have hne2 := q0 (W := W) (a := W - 4) (b := W - 2) (by omega) (by omega) (by omega)
-        have hne1 := q0 (W := W) (a := W - 4) (b := W - 1) (by omega) (by omega) (by omega)
+        have hne3 := q0 (W := W) (a := W - 4) (b := W - 3)
+        have hne2 := q0 (W := W) (a := W - 4) (b := W - 2)
+        have hne1 := q0 (W := W) (a := W - 4) (b := W - 1)
         rw [if_neg hne0, if_neg hne3, if_neg hne2, if_neg hne1]; rfl
       · -- W - 3
         have h1 : ((W - 4 : ℕ) : ZMod W) + (1 : ℕ) = ((W - 3 : ℕ) : ZMod W) := by
@@ -781,35 +775,35 @@ private lemma bounce_phase {n : ℕ} (hn : 2 ≤ n) :
           rw [← Nat.cast_add, show W - 4 + 2 = W - 2 by omega]
         rw [h1]
         have hne0 := q1 (W := W) (a := W - 2) (by omega) (by omega)
-        have hne3 := q0 (W := W) (a := W - 2) (b := W - 3) (by omega) (by omega) (by omega)
+        have hne3 := q0 (W := W) (a := W - 2) (b := W - 3)
         rw [if_neg hne0, if_neg hne3, if_pos rfl]; rfl
       · -- W - 1
         have h1 : ((W - 4 : ℕ) : ZMod W) + (3 : ℕ) = ((W - 1 : ℕ) : ZMod W) := by
           rw [← Nat.cast_add, show W - 4 + 3 = W - 1 by omega]
         rw [h1]
         have hne0 := q1 (W := W) (a := W - 1) (by omega) (by omega)
-        have hne3 := q0 (W := W) (a := W - 1) (b := W - 3) (by omega) (by omega) (by omega)
-        have hne2 := q0 (W := W) (a := W - 1) (b := W - 2) (by omega) (by omega) (by omega)
+        have hne3 := q0 (W := W) (a := W - 1) (b := W - 3)
+        have hne2 := q0 (W := W) (a := W - 1) (b := W - 2)
         rw [if_neg hne0, if_neg hne3, if_neg hne2, if_pos rfl]; rfl
       · -- 0
         have h1 : ((W - 4 : ℕ) : ZMod W) + (4 : ℕ) = 0 := by
-          rw [← q2 W (by omega)]; push_cast; ring
+          rw [← q2 W]; push_cast; ring
         rw [h1, if_pos rfl]; rfl
       · -- 1
         have h1 : ((W - 4 : ℕ) : ZMod W) + (5 : ℕ) = ((1 : ℕ) : ZMod W) := by
-          rw [← q2 W (by omega)]; push_cast; ring
+          rw [← q2 W]; push_cast; ring
         rw [h1]
         have hne0 := q1 (W := W) (a := 1) (by omega) (by omega)
-        have hne3 := q0 (W := W) (a := 1) (b := W - 3) (by omega) (by omega) (by omega)
-        have hne2 := q0 (W := W) (a := 1) (b := W - 2) (by omega) (by omega) (by omega)
-        have hne1 := q0 (W := W) (a := 1) (b := W - 1) (by omega) (by omega) (by omega)
+        have hne3 := q0 (W := W) (a := 1) (b := W - 3)
+        have hne2 := q0 (W := W) (a := 1) (b := W - 2)
+        have hne1 := q0 (W := W) (a := 1) (b := W - 1)
         rw [if_neg hne0, if_neg hne3, if_neg hne2, if_neg hne1]; rfl
   obtain ⟨hmatch1, hout1, hnz1⟩ := localRunNZ_sound hW6 base 40 bncInit bncEnd
     (q4 n (n - 2)) valid_bnc hmatch0 run_bnc
   refine ⟨?_, hnz1⟩
   have hx1 : (antStep^[40] (q4 n (n - 2))).x = ((3 * (n - 2) + 4 : ℕ) : ZMod W) := by
     rw [hmatch1.1, h3n2]; simp only [bncEnd, base]
-    rw [q2 W (by omega), ← Nat.cast_add, show W - 4 + 1 = W - 3 by omega]
+    rw [q2 W, ← Nat.cast_add, show W - 4 + 1 = W - 3 by omega]
   have hy1 : (antStep^[40] (q4 n (n - 2))).y = 0 := by rw [hmatch1.2.1]; rfl
   have hd1 : (antStep^[40] (q4 n (n - 2))).dir = 3 := Fin.ext hmatch1.2.2.1
   cases hs : antStep^[40] (q4 n (n - 2)) with
@@ -825,48 +819,48 @@ private lemma bounce_phase {n : ℕ} (hn : 2 ≤ n) :
       rw [hb_eq, hmatch1.2.2.2 i hi b.val hb_lt]
       simp only [bwdGrid, q5, ZMod.val_natCast, Nat.mod_eq_of_lt hb_lt,
         base, h3n3, h3n2]
-      simp only [q2 W (by omega), q10 W (by omega)]
+      simp only [q2 W, q10 W]
       interval_cases i
       · -- W - 4
         have h1 : ((W - 4 : ℕ) : ZMod W) + (0 : ℕ) = ((W - 4 : ℕ) : ZMod W) := by simp
         rw [h1]
         have hne0 := q1 (W := W) (a := W - 4) (by omega) (by omega)
-        have hne1 := q0 (W := W) (a := W - 4) (b := 1) (by omega) (by omega) (by omega)
+        have hne1 := q0 (W := W) (a := W - 4) (b := 1)
         rw [if_neg hne0, if_neg (by simpa using hne1), if_pos rfl]; rfl
       · -- W - 3
         have h1 : ((W - 4 : ℕ) : ZMod W) + (1 : ℕ) = ((W - 3 : ℕ) : ZMod W) := by
           rw [← Nat.cast_add, show W - 4 + 1 = W - 3 by omega]
         rw [h1]
         have hne0 := q1 (W := W) (a := W - 3) (by omega) (by omega)
-        have hne1 := q0 (W := W) (a := W - 3) (b := 1) (by omega) (by omega) (by omega)
-        have hne4 := q0 (W := W) (a := W - 3) (b := W - 4) (by omega) (by omega) (by omega)
+        have hne1 := q0 (W := W) (a := W - 3) (b := 1)
+        have hne4 := q0 (W := W) (a := W - 3) (b := W - 4)
         rw [if_neg hne0, if_neg (by simpa using hne1), if_neg hne4, if_pos rfl]; rfl
       · -- W - 2
         have h1 : ((W - 4 : ℕ) : ZMod W) + (2 : ℕ) = ((W - 2 : ℕ) : ZMod W) := by
           rw [← Nat.cast_add, show W - 4 + 2 = W - 2 by omega]
         rw [h1]
         have hne0 := q1 (W := W) (a := W - 2) (by omega) (by omega)
-        have hne1 := q0 (W := W) (a := W - 2) (b := 1) (by omega) (by omega) (by omega)
-        have hne4 := q0 (W := W) (a := W - 2) (b := W - 4) (by omega) (by omega) (by omega)
-        have hne3 := q0 (W := W) (a := W - 2) (b := W - 3) (by omega) (by omega) (by omega)
+        have hne1 := q0 (W := W) (a := W - 2) (b := 1)
+        have hne4 := q0 (W := W) (a := W - 2) (b := W - 4)
+        have hne3 := q0 (W := W) (a := W - 2) (b := W - 3)
         rw [if_neg hne0, if_neg (by simpa using hne1), if_neg hne4, if_neg hne3, if_pos rfl]; rfl
       · -- W - 1
         have h1 : ((W - 4 : ℕ) : ZMod W) + (3 : ℕ) = ((W - 1 : ℕ) : ZMod W) := by
           rw [← Nat.cast_add, show W - 4 + 3 = W - 1 by omega]
         rw [h1]
         have hne0 := q1 (W := W) (a := W - 1) (by omega) (by omega)
-        have hne1 := q0 (W := W) (a := W - 1) (b := 1) (by omega) (by omega) (by omega)
-        have hne4 := q0 (W := W) (a := W - 1) (b := W - 4) (by omega) (by omega) (by omega)
-        have hne3 := q0 (W := W) (a := W - 1) (b := W - 3) (by omega) (by omega) (by omega)
-        have hne2 := q0 (W := W) (a := W - 1) (b := W - 2) (by omega) (by omega) (by omega)
+        have hne1 := q0 (W := W) (a := W - 1) (b := 1)
+        have hne4 := q0 (W := W) (a := W - 1) (b := W - 4)
+        have hne3 := q0 (W := W) (a := W - 1) (b := W - 3)
+        have hne2 := q0 (W := W) (a := W - 1) (b := W - 2)
         rw [if_neg hne0, if_neg (by simpa using hne1), if_neg hne4, if_neg hne3, if_neg hne2]; rfl
       · -- 0
         have h1 : ((W - 4 : ℕ) : ZMod W) + (4 : ℕ) = 0 := by
-          rw [← q2 W (by omega)]; push_cast; ring
+          rw [← q2 W]; push_cast; ring
         rw [h1, if_pos rfl]; rfl
       · -- 1
         have h1 : ((W - 4 : ℕ) : ZMod W) + (5 : ℕ) = ((1 : ℕ) : ZMod W) := by
-          rw [← q2 W (by omega)]; push_cast; ring
+          rw [← q2 W]; push_cast; ring
         rw [h1]
         have hne0 := q1 (W := W) (a := 1) (by omega) (by omega)
         rw [if_neg hne0, if_pos (by simp)]; rfl
@@ -876,17 +870,17 @@ private lemma bounce_phase {n : ℕ} (hn : 2 ≤ n) :
       have hne0 : a ≠ 0 := by have := ha 4 (by omega); intro h; apply this; rw [h]; simp [base]
       have hne1 : a ≠ 1 := by have := ha 5 (by omega); intro h; apply this; rw [h]; simp [base]; ring
       have hne4 : a ≠ ((W - 4 : ℕ) : ZMod W) := by
-        have := ha 0 (by omega); intro h; apply this; rw [h, ← q2 W (by omega)]; simp [base]
+        have := ha 0 (by omega); intro h; apply this; rw [h, ← q2 W]; simp [base]
       have hne3 : a ≠ ((W - 3 : ℕ) : ZMod W) := by
         have := ha 1 (by omega); intro h; apply this; rw [h]; simp only [base]
-        rw [q2 W (by omega), ← Nat.cast_add, show W - 4 + 1 = W - 3 by omega]
+        rw [q2 W, ← Nat.cast_add, show W - 4 + 1 = W - 3 by omega]
       have hne2 : a ≠ ((W - 2 : ℕ) : ZMod W) := by
         have := ha 2 (by omega); intro h; apply this; rw [h]; simp only [base]
-        rw [q2 W (by omega), ← Nat.cast_add, show W - 4 + 2 = W - 2 by omega]
+        rw [q2 W, ← Nat.cast_add, show W - 4 + 2 = W - 2 by omega]
       have hne1' : a ≠ (-1 : ZMod W) := by
         have := ha 3 (by omega); intro h; apply this; rw [h]; simp only [base]; push_cast; ring
       have hne2' : a ≠ (-2 : ZMod W) := by
-        rw [q10 W (by omega)]; exact hne2
+        rw [q10 W]; exact hne2
       rw [if_neg hne0, if_neg hne3, if_neg hne2, if_neg hne1',
         if_neg hne0, if_neg hne1, if_neg hne4, if_neg hne3, if_neg hne2']
 
@@ -901,32 +895,32 @@ private lemma bwd_step {n k : ℕ} (hn : 2 ≤ n) (hk : k + 2 < n) :
     · simp only [q3, bwdInit, base]; push_cast; ring
     · intro i hi y hy
       simp only [q3, bwdGrid, q5, ZMod.val_natCast, Nat.mod_eq_of_lt hy, base]
-      rw [← Nat.cast_add, q10 W (by omega)]
+      rw [← Nat.cast_add, q10 W]
       interval_cases i
       · have hne0 := q1 (W := W) (a := 3 * k + 3 + 0) (by omega) (by omega)
-        have hne1 := q0 (W := W) (a := 3 * k + 3 + 0) (b := 1) (by omega) (by omega) (by omega)
-        have hne6 := q0 (W := W) (a := 3 * k + 3 + 0) (b := 3 * (k + 1) + 3) (by omega) (by omega) (by omega)
-        have hne7 := q0 (W := W) (a := 3 * k + 3 + 0) (b := 3 * (k + 1) + 4) (by omega) (by omega) (by omega)
-        have hneW := q0 (W := W) (a := 3 * k + 3 + 0) (b := W - 2) (by omega) (by omega) (by omega)
+        have hne1 := q0 (W := W) (a := 3 * k + 3 + 0) (b := 1)
+        have hne6 := q0 (W := W) (a := 3 * k + 3 + 0) (b := 3 * (k + 1) + 3)
+        have hne7 := q0 (W := W) (a := 3 * k + 3 + 0) (b := 3 * (k + 1) + 4)
+        have hneW := q0 (W := W) (a := 3 * k + 3 + 0) (b := W - 2)
         rw [if_neg hne0, if_neg (by simpa using hne1), if_neg hne6, if_neg hne7, if_neg hneW]; rfl
       · have hne0 := q1 (W := W) (a := 3 * k + 3 + 1) (by omega) (by omega)
-        have hne1 := q0 (W := W) (a := 3 * k + 3 + 1) (b := 1) (by omega) (by omega) (by omega)
-        have hne6 := q0 (W := W) (a := 3 * k + 3 + 1) (b := 3 * (k + 1) + 3) (by omega) (by omega) (by omega)
-        have hne7 := q0 (W := W) (a := 3 * k + 3 + 1) (b := 3 * (k + 1) + 4) (by omega) (by omega) (by omega)
-        have hneW := q0 (W := W) (a := 3 * k + 3 + 1) (b := W - 2) (by omega) (by omega) (by omega)
+        have hne1 := q0 (W := W) (a := 3 * k + 3 + 1) (b := 1)
+        have hne6 := q0 (W := W) (a := 3 * k + 3 + 1) (b := 3 * (k + 1) + 3)
+        have hne7 := q0 (W := W) (a := 3 * k + 3 + 1) (b := 3 * (k + 1) + 4)
+        have hneW := q0 (W := W) (a := 3 * k + 3 + 1) (b := W - 2)
         rw [if_neg hne0, if_neg (by simpa using hne1), if_neg hne6, if_neg hne7, if_neg hneW]; rfl
       · have hne0 := q1 (W := W) (a := 3 * k + 3 + 2) (by omega) (by omega)
-        have hne1 := q0 (W := W) (a := 3 * k + 3 + 2) (b := 1) (by omega) (by omega) (by omega)
-        have hne6 := q0 (W := W) (a := 3 * k + 3 + 2) (b := 3 * (k + 1) + 3) (by omega) (by omega) (by omega)
-        have hne7 := q0 (W := W) (a := 3 * k + 3 + 2) (b := 3 * (k + 1) + 4) (by omega) (by omega) (by omega)
-        have hneW := q0 (W := W) (a := 3 * k + 3 + 2) (b := W - 2) (by omega) (by omega) (by omega)
+        have hne1 := q0 (W := W) (a := 3 * k + 3 + 2) (b := 1)
+        have hne6 := q0 (W := W) (a := 3 * k + 3 + 2) (b := 3 * (k + 1) + 3)
+        have hne7 := q0 (W := W) (a := 3 * k + 3 + 2) (b := 3 * (k + 1) + 4)
+        have hneW := q0 (W := W) (a := 3 * k + 3 + 2) (b := W - 2)
         rw [if_neg hne0, if_neg (by simpa using hne1), if_neg hne6, if_neg hne7, if_neg hneW]; rfl
       · have hne0 := q1 (W := W) (a := 3 * k + 3 + 3) (by omega) (by omega)
-        have hne1 := q0 (W := W) (a := 3 * k + 3 + 3) (b := 1) (by omega) (by omega) (by omega)
+        have hne1 := q0 (W := W) (a := 3 * k + 3 + 3) (b := 1)
         rw [if_neg hne0, if_neg (by simpa using hne1), if_pos (by push_cast; ring)]; rfl
       · have hne0 := q1 (W := W) (a := 3 * k + 3 + 4) (by omega) (by omega)
-        have hne1 := q0 (W := W) (a := 3 * k + 3 + 4) (b := 1) (by omega) (by omega) (by omega)
-        have hne6 := q0 (W := W) (a := 3 * k + 3 + 4) (b := 3 * (k + 1) + 3) (by omega) (by omega) (by omega)
+        have hne1 := q0 (W := W) (a := 3 * k + 3 + 4) (b := 1)
+        have hne6 := q0 (W := W) (a := 3 * k + 3 + 4) (b := 3 * (k + 1) + 3)
         rw [if_neg hne0, if_neg (by simpa using hne1), if_neg hne6, if_pos (by push_cast; ring)]; rfl
   obtain ⟨hmatch1, hout1, hnz1⟩ := localRunNZ_sound hW5 base 18 bwdInit bwdEnd
     (q3 n (k + 1)) valid_bwd hmatch0 run_bwd
@@ -947,32 +941,32 @@ private lemma bwd_step {n k : ℕ} (hn : 2 ≤ n) (hk : k + 2 < n) :
     · obtain ⟨i, hi, rfl⟩ := ha
       rw [hb_eq, hmatch1.2.2.2 i hi b.val hb_lt]
       simp only [bwdGrid, q5, ZMod.val_natCast, Nat.mod_eq_of_lt hb_lt, base]
-      rw [← Nat.cast_add, q10 W (by omega)]
+      rw [← Nat.cast_add, q10 W]
       interval_cases i
       · have hne0 := q1 (W := W) (a := 3 * k + 3 + 0) (by omega) (by omega)
-        have hne1 := q0 (W := W) (a := 3 * k + 3 + 0) (b := 1) (by omega) (by omega) (by omega)
+        have hne1 := q0 (W := W) (a := 3 * k + 3 + 0) (b := 1)
         rw [if_neg hne0, if_neg (by simpa using hne1), if_pos (by simp)]; rfl
       · have hne0 := q1 (W := W) (a := 3 * k + 3 + 1) (by omega) (by omega)
-        have hne1 := q0 (W := W) (a := 3 * k + 3 + 1) (b := 1) (by omega) (by omega) (by omega)
-        have hne3 := q0 (W := W) (a := 3 * k + 3 + 1) (b := 3 * k + 3) (by omega) (by omega) (by omega)
+        have hne1 := q0 (W := W) (a := 3 * k + 3 + 1) (b := 1)
+        have hne3 := q0 (W := W) (a := 3 * k + 3 + 1) (b := 3 * k + 3)
         rw [if_neg hne0, if_neg (by simpa using hne1), if_neg hne3, if_pos (by push_cast; ring)]; rfl
       · have hne0 := q1 (W := W) (a := 3 * k + 3 + 2) (by omega) (by omega)
-        have hne1 := q0 (W := W) (a := 3 * k + 3 + 2) (b := 1) (by omega) (by omega) (by omega)
-        have hne3 := q0 (W := W) (a := 3 * k + 3 + 2) (b := 3 * k + 3) (by omega) (by omega) (by omega)
-        have hne4 := q0 (W := W) (a := 3 * k + 3 + 2) (b := 3 * k + 4) (by omega) (by omega) (by omega)
-        have hneW := q0 (W := W) (a := 3 * k + 3 + 2) (b := W - 2) (by omega) (by omega) (by omega)
+        have hne1 := q0 (W := W) (a := 3 * k + 3 + 2) (b := 1)
+        have hne3 := q0 (W := W) (a := 3 * k + 3 + 2) (b := 3 * k + 3)
+        have hne4 := q0 (W := W) (a := 3 * k + 3 + 2) (b := 3 * k + 4)
+        have hneW := q0 (W := W) (a := 3 * k + 3 + 2) (b := W - 2)
         rw [if_neg hne0, if_neg (by simpa using hne1), if_neg hne3, if_neg hne4, if_neg hneW]; rfl
       · have hne0 := q1 (W := W) (a := 3 * k + 3 + 3) (by omega) (by omega)
-        have hne1 := q0 (W := W) (a := 3 * k + 3 + 3) (b := 1) (by omega) (by omega) (by omega)
-        have hne3 := q0 (W := W) (a := 3 * k + 3 + 3) (b := 3 * k + 3) (by omega) (by omega) (by omega)
-        have hne4 := q0 (W := W) (a := 3 * k + 3 + 3) (b := 3 * k + 4) (by omega) (by omega) (by omega)
-        have hneW := q0 (W := W) (a := 3 * k + 3 + 3) (b := W - 2) (by omega) (by omega) (by omega)
+        have hne1 := q0 (W := W) (a := 3 * k + 3 + 3) (b := 1)
+        have hne3 := q0 (W := W) (a := 3 * k + 3 + 3) (b := 3 * k + 3)
+        have hne4 := q0 (W := W) (a := 3 * k + 3 + 3) (b := 3 * k + 4)
+        have hneW := q0 (W := W) (a := 3 * k + 3 + 3) (b := W - 2)
         rw [if_neg hne0, if_neg (by simpa using hne1), if_neg hne3, if_neg hne4, if_neg hneW]; rfl
       · have hne0 := q1 (W := W) (a := 3 * k + 3 + 4) (by omega) (by omega)
-        have hne1 := q0 (W := W) (a := 3 * k + 3 + 4) (b := 1) (by omega) (by omega) (by omega)
-        have hne3 := q0 (W := W) (a := 3 * k + 3 + 4) (b := 3 * k + 3) (by omega) (by omega) (by omega)
-        have hne4 := q0 (W := W) (a := 3 * k + 3 + 4) (b := 3 * k + 4) (by omega) (by omega) (by omega)
-        have hneW := q0 (W := W) (a := 3 * k + 3 + 4) (b := W - 2) (by omega) (by omega) (by omega)
+        have hne1 := q0 (W := W) (a := 3 * k + 3 + 4) (b := 1)
+        have hne3 := q0 (W := W) (a := 3 * k + 3 + 4) (b := 3 * k + 3)
+        have hne4 := q0 (W := W) (a := 3 * k + 3 + 4) (b := 3 * k + 4)
+        have hneW := q0 (W := W) (a := 3 * k + 3 + 4) (b := W - 2)
         rw [if_neg hne0, if_neg (by simpa using hne1), if_neg hne3, if_neg hne4, if_neg hneW]; rfl
     · push Not at ha
       rw [hout1 a ha b]
@@ -1019,24 +1013,24 @@ private lemma finish_phase {n : ℕ} (hn : 2 ≤ n) :
     refine ⟨by simp [q3, finInit], rfl, rfl, ?_⟩
     intro i hi y hy
     simp only [q3, bwdGrid, q5, ZMod.val_natCast, Nat.mod_eq_of_lt hy, zero_add]
-    rw [q10 W (by omega)]
+    rw [q10 W]
     interval_cases i
     · simp [finInit]
     · have hne0 := q1 (W := W) (a := 1) (by omega) (by omega)
       rw [if_neg hne0, if_pos (by simp)]; rfl
     · have hne0 := q1 (W := W) (a := 2) (by omega) (by omega)
-      have hne1 := q0 (W := W) (a := 2) (b := 1) (by omega) (by omega) (by omega)
-      have hne3 := q0 (W := W) (a := 2) (b := 3) (by omega) (by omega) (by omega)
-      have hne4 := q0 (W := W) (a := 2) (b := 4) (by omega) (by omega) (by omega)
-      have hneW := q0 (W := W) (a := 2) (b := W - 2) (by omega) (by omega) (by omega)
+      have hne1 := q0 (W := W) (a := 2) (b := 1)
+      have hne3 := q0 (W := W) (a := 2) (b := 3)
+      have hne4 := q0 (W := W) (a := 2) (b := 4)
+      have hneW := q0 (W := W) (a := 2) (b := W - 2)
       rw [if_neg hne0, if_neg (by simpa using hne1), if_neg (by simpa using hne3),
         if_neg (by simpa using hne4), if_neg hneW]; rfl
     · have hne0 := q1 (W := W) (a := 3) (by omega) (by omega)
-      have hne1 := q0 (W := W) (a := 3) (b := 1) (by omega) (by omega) (by omega)
+      have hne1 := q0 (W := W) (a := 3) (b := 1)
       rw [if_neg hne0, if_neg (by simpa using hne1), if_pos (by simp)]; rfl
     · have hne0 := q1 (W := W) (a := 4) (by omega) (by omega)
-      have hne1 := q0 (W := W) (a := 4) (b := 1) (by omega) (by omega) (by omega)
-      have hne3 := q0 (W := W) (a := 4) (b := 3) (by omega) (by omega) (by omega)
+      have hne1 := q0 (W := W) (a := 4) (b := 1)
+      have hne3 := q0 (W := W) (a := 4) (b := 3)
       rw [if_neg hne0, if_neg (by simpa using hne1), if_neg (by simpa using hne3), if_pos (by simp)]; rfl
   obtain ⟨hmatch1, hout1, hnz1⟩ := localRunNZ_sound hW5 (0 : ZMod W) 16 finInit finEnd
     (q3 n 0) valid_fin hmatch0 run_fin
@@ -1056,22 +1050,22 @@ private lemma finish_phase {n : ℕ} (hn : 2 ≤ n) :
     · obtain ⟨i, hi, rfl⟩ := ha
       rw [hb_eq, hmatch1.2.2.2 i hi b.val hb_lt]
       simp only [halfGrid, q5, ZMod.val_natCast, Nat.mod_eq_of_lt hb_lt, zero_add]
-      rw [q10 W (by omega)]
+      rw [q10 W]
       interval_cases i
       · simp [finEnd]
       · have hne0 := q1 (W := W) (a := 1) (by omega) (by omega)
-        have hne2 := q0 (W := W) (a := 1) (b := 2) (by omega) (by omega) (by omega)
-        have hneW := q0 (W := W) (a := 1) (b := W - 2) (by omega) (by omega) (by omega)
+        have hne2 := q0 (W := W) (a := 1) (b := 2)
+        have hneW := q0 (W := W) (a := 1) (b := W - 2)
         rw [if_neg hne0, if_neg (by simpa using hne2), if_neg hneW]; rfl
       · have hne0 := q1 (W := W) (a := 2) (by omega) (by omega)
         rw [if_neg hne0, if_pos (by simp)]; rfl
       · have hne0 := q1 (W := W) (a := 3) (by omega) (by omega)
-        have hne2 := q0 (W := W) (a := 3) (b := 2) (by omega) (by omega) (by omega)
-        have hneW := q0 (W := W) (a := 3) (b := W - 2) (by omega) (by omega) (by omega)
+        have hne2 := q0 (W := W) (a := 3) (b := 2)
+        have hneW := q0 (W := W) (a := 3) (b := W - 2)
         rw [if_neg hne0, if_neg (by simpa using hne2), if_neg hneW]; rfl
       · have hne0 := q1 (W := W) (a := 4) (by omega) (by omega)
-        have hne2 := q0 (W := W) (a := 4) (b := 2) (by omega) (by omega) (by omega)
-        have hneW := q0 (W := W) (a := 4) (b := W - 2) (by omega) (by omega) (by omega)
+        have hne2 := q0 (W := W) (a := 4) (b := 2)
+        have hneW := q0 (W := W) (a := 4) (b := W - 2)
         rw [if_neg hne0, if_neg (by simpa using hne2), if_neg hneW]; rfl
     · push Not at ha
       rw [hout1 a ha b]
@@ -1095,12 +1089,12 @@ private lemma revRot180_halfState {n : ℕ} (hn : 2 ≤ n) :
   · funext a b
     simp only [halfGrid, q5]
     have h2ne : (2 : ZMod W) ≠ -2 := by
-      rw [q10 W (by omega)]
-      exact q0 (W := W) (a := 2) (b := W - 2) (by omega) (by omega) (by omega)
+      rw [q10 W]
+      exact q0 (W := W) (a := 2) (b := W - 2)
     have h2ne0 : (2 : ZMod W) ≠ 0 :=
       q1 (W := W) (a := 2) (by omega) (by omega)
     have hm2ne0 : (-2 : ZMod W) ≠ 0 := by
-      rw [q10 W (by omega)]
+      rw [q10 W]
       exact q1 (W := W) (a := W - 2) (by omega) (by omega)
     by_cases ha0 : a = 0
     · subst ha0

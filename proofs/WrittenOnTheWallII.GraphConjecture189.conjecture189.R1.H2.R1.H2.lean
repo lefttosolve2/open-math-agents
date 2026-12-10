@@ -2,7 +2,6 @@ import OMAReductions.R_WrittenOnTheWallII_GraphConjecture189_conjecture189_R1_H2
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 -- Step WrittenOnTheWallII.GraphConjecture189.conjecture189.R1.H2.R1.H2: hypothesis H2 of reduction WrittenOnTheWallII.GraphConjecture189.conjecture189.R1.H2.R1
--- Credit: @rudyschnare-tech
 
 /-!
 # Written on the Wall II, Conjecture 189: diameter five cannot occur
@@ -97,24 +96,15 @@ theorem OMA.d5_arith_1 (a0 a1 a3 a5 w1134 w2113 w4311 w5431 : ℕ)
       subst h3
       omega
     · have h2 : a3 = 2 ∨ a3 = 3 := by omega
-      rcases h2 with rfl | rfl
-      · have h3 : a5 = 4 := by omega
+      rcases h2 with rfl | rfl <;> (
+        have h3 : a5 = 4 := by omega
         subst h3
-        omega
-      · have h3 : a5 = 4 := by omega
-        subst h3
-        omega
+        omega)
     · have h2 : a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
-      rcases h2 with rfl | rfl | rfl
-      · have h3 : a5 = 4 := by omega
+      rcases h2 with rfl | rfl | rfl <;> (
+        have h3 : a5 = 4 := by omega
         subst h3
-        omega
-      · have h3 : a5 = 4 := by omega
-        subst h3
-        omega
-      · have h3 : a5 = 4 := by omega
-        subst h3
-        omega
+        omega)
   · have h1 : a1 = 1 ∨ a1 = 2 ∨ a1 = 3 := by omega
     rcases h1 with rfl | rfl | rfl
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 := by omega
@@ -123,47 +113,31 @@ theorem OMA.d5_arith_1 (a0 a1 a3 a5 w1134 w2113 w4311 w5431 : ℕ)
         subst h3
         omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl | rfl
       · have h3 : a5 = 3 := by omega
         subst h3
         omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl | rfl
       · have h3 : a5 = 3 := by omega
         subst h3
         omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
   · have h1 : a1 = 2 ∨ a1 = 3 ∨ a1 = 4 := by omega
     rcases h1 with rfl | rfl | rfl
     · have h2 : a3 = 0 ∨ a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
@@ -172,129 +146,57 @@ theorem OMA.d5_arith_1 (a0 a1 a3 a5 w1134 w2113 w4311 w5431 : ℕ)
         subst h3
         omega
       · have h3 : a5 = 2 ∨ a5 = 3 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl | rfl
       · have h3 : a5 = 2 ∨ a5 = 3 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
     · have h2 : a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
-      rcases h2 with rfl | rfl | rfl
-      · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-      · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-      · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+      rcases h2 with rfl | rfl | rfl <;> (
+        have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
+        rcases h3 with rfl | rfl | rfl <;> omega)
   · have h1 : a1 = 3 ∨ a1 = 4 := by omega
     rcases h1 with rfl | rfl
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl | rfl
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl | rfl <;> omega
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
     · have h2 : a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl | rfl <;> omega
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
   · have h1 : a1 = 4 := by omega
     subst h1
     have h2 : a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
     rcases h2 with rfl | rfl | rfl
     · have h3 : a5 = 0 ∨ a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-      rcases h3 with rfl | rfl | rfl | rfl | rfl
-      · omega
-      · omega
-      · omega
-      · omega
-      · omega
+      rcases h3 with rfl | rfl | rfl | rfl | rfl <;> omega
     · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-      rcases h3 with rfl | rfl | rfl | rfl
-      · omega
-      · omega
-      · omega
-      · omega
+      rcases h3 with rfl | rfl | rfl | rfl <;> omega
     · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-      rcases h3 with rfl | rfl | rfl
-      · omega
-      · omega
-      · omega
+      rcases h3 with rfl | rfl | rfl <;> omega
 
 theorem OMA.d5_arith_2 (a0 a1 a3 a5 w2113 w2133 w4311 w5431 : ℕ)
     (hP : OMA.D5Prof a0 a1 a3 a5)
@@ -323,24 +225,15 @@ theorem OMA.d5_arith_2 (a0 a1 a3 a5 w2113 w2133 w4311 w5431 : ℕ)
       subst h3
       omega
     · have h2 : a3 = 2 ∨ a3 = 3 := by omega
-      rcases h2 with rfl | rfl
-      · have h3 : a5 = 4 := by omega
+      rcases h2 with rfl | rfl <;> (
+        have h3 : a5 = 4 := by omega
         subst h3
-        omega
-      · have h3 : a5 = 4 := by omega
-        subst h3
-        omega
+        omega)
     · have h2 : a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
-      rcases h2 with rfl | rfl | rfl
-      · have h3 : a5 = 4 := by omega
+      rcases h2 with rfl | rfl | rfl <;> (
+        have h3 : a5 = 4 := by omega
         subst h3
-        omega
-      · have h3 : a5 = 4 := by omega
-        subst h3
-        omega
-      · have h3 : a5 = 4 := by omega
-        subst h3
-        omega
+        omega)
   · have h1 : a1 = 1 ∨ a1 = 2 ∨ a1 = 3 := by omega
     rcases h1 with rfl | rfl | rfl
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 := by omega
@@ -349,47 +242,31 @@ theorem OMA.d5_arith_2 (a0 a1 a3 a5 w2113 w2133 w4311 w5431 : ℕ)
         subst h3
         omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl | rfl
       · have h3 : a5 = 3 := by omega
         subst h3
         omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl | rfl
       · have h3 : a5 = 3 := by omega
         subst h3
         omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
   · have h1 : a1 = 2 ∨ a1 = 3 ∨ a1 = 4 := by omega
     rcases h1 with rfl | rfl | rfl
     · have h2 : a3 = 0 ∨ a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
@@ -398,129 +275,57 @@ theorem OMA.d5_arith_2 (a0 a1 a3 a5 w2113 w2133 w4311 w5431 : ℕ)
         subst h3
         omega
       · have h3 : a5 = 2 ∨ a5 = 3 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl | rfl
       · have h3 : a5 = 2 ∨ a5 = 3 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
     · have h2 : a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
-      rcases h2 with rfl | rfl | rfl
-      · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-      · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-      · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+      rcases h2 with rfl | rfl | rfl <;> (
+        have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
+        rcases h3 with rfl | rfl | rfl <;> omega)
   · have h1 : a1 = 3 ∨ a1 = 4 := by omega
     rcases h1 with rfl | rfl
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl | rfl
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl | rfl <;> omega
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
     · have h2 : a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl | rfl <;> omega
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
   · have h1 : a1 = 4 := by omega
     subst h1
     have h2 : a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
     rcases h2 with rfl | rfl | rfl
     · have h3 : a5 = 0 ∨ a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-      rcases h3 with rfl | rfl | rfl | rfl | rfl
-      · omega
-      · omega
-      · omega
-      · omega
-      · omega
+      rcases h3 with rfl | rfl | rfl | rfl | rfl <;> omega
     · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-      rcases h3 with rfl | rfl | rfl | rfl
-      · omega
-      · omega
-      · omega
-      · omega
+      rcases h3 with rfl | rfl | rfl | rfl <;> omega
     · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-      rcases h3 with rfl | rfl | rfl
-      · omega
-      · omega
-      · omega
+      rcases h3 with rfl | rfl | rfl <;> omega
 
 theorem OMA.d5_arith_3 (a0 a1 a3 a5 w3312 w4311 w5431 : ℕ)
     (hP : OMA.D5Prof a0 a1 a3 a5)
@@ -549,24 +354,15 @@ theorem OMA.d5_arith_3 (a0 a1 a3 a5 w3312 w4311 w5431 : ℕ)
       subst h3
       omega
     · have h2 : a3 = 2 ∨ a3 = 3 := by omega
-      rcases h2 with rfl | rfl
-      · have h3 : a5 = 4 := by omega
+      rcases h2 with rfl | rfl <;> (
+        have h3 : a5 = 4 := by omega
         subst h3
-        omega
-      · have h3 : a5 = 4 := by omega
-        subst h3
-        omega
+        omega)
     · have h2 : a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
-      rcases h2 with rfl | rfl | rfl
-      · have h3 : a5 = 4 := by omega
+      rcases h2 with rfl | rfl | rfl <;> (
+        have h3 : a5 = 4 := by omega
         subst h3
-        omega
-      · have h3 : a5 = 4 := by omega
-        subst h3
-        omega
-      · have h3 : a5 = 4 := by omega
-        subst h3
-        omega
+        omega)
   · have h1 : a1 = 1 ∨ a1 = 2 ∨ a1 = 3 := by omega
     rcases h1 with rfl | rfl | rfl
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 := by omega
@@ -575,47 +371,31 @@ theorem OMA.d5_arith_3 (a0 a1 a3 a5 w3312 w4311 w5431 : ℕ)
         subst h3
         omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl | rfl
       · have h3 : a5 = 3 := by omega
         subst h3
         omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl | rfl
       · have h3 : a5 = 3 := by omega
         subst h3
         omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
   · have h1 : a1 = 2 ∨ a1 = 3 ∨ a1 = 4 := by omega
     rcases h1 with rfl | rfl | rfl
     · have h2 : a3 = 0 ∨ a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
@@ -624,129 +404,57 @@ theorem OMA.d5_arith_3 (a0 a1 a3 a5 w3312 w4311 w5431 : ℕ)
         subst h3
         omega
       · have h3 : a5 = 2 ∨ a5 = 3 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl | rfl
       · have h3 : a5 = 2 ∨ a5 = 3 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
     · have h2 : a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
-      rcases h2 with rfl | rfl | rfl
-      · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-      · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-      · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+      rcases h2 with rfl | rfl | rfl <;> (
+        have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
+        rcases h3 with rfl | rfl | rfl <;> omega)
   · have h1 : a1 = 3 ∨ a1 = 4 := by omega
     rcases h1 with rfl | rfl
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl | rfl
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl | rfl <;> omega
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
     · have h2 : a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl | rfl <;> omega
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
   · have h1 : a1 = 4 := by omega
     subst h1
     have h2 : a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
     rcases h2 with rfl | rfl | rfl
     · have h3 : a5 = 0 ∨ a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-      rcases h3 with rfl | rfl | rfl | rfl | rfl
-      · omega
-      · omega
-      · omega
-      · omega
-      · omega
+      rcases h3 with rfl | rfl | rfl | rfl | rfl <;> omega
     · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-      rcases h3 with rfl | rfl | rfl | rfl
-      · omega
-      · omega
-      · omega
-      · omega
+      rcases h3 with rfl | rfl | rfl | rfl <;> omega
     · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-      rcases h3 with rfl | rfl | rfl
-      · omega
-      · omega
-      · omega
+      rcases h3 with rfl | rfl | rfl <;> omega
 
 theorem OMA.d5_arith_4 (a0 a1 a3 a5 w1124 w4311 w5431 : ℕ)
     (hP : OMA.D5Prof a0 a1 a3 a5)
@@ -775,24 +483,15 @@ theorem OMA.d5_arith_4 (a0 a1 a3 a5 w1124 w4311 w5431 : ℕ)
       subst h3
       omega
     · have h2 : a3 = 2 ∨ a3 = 3 := by omega
-      rcases h2 with rfl | rfl
-      · have h3 : a5 = 4 := by omega
+      rcases h2 with rfl | rfl <;> (
+        have h3 : a5 = 4 := by omega
         subst h3
-        omega
-      · have h3 : a5 = 4 := by omega
-        subst h3
-        omega
+        omega)
     · have h2 : a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
-      rcases h2 with rfl | rfl | rfl
-      · have h3 : a5 = 4 := by omega
+      rcases h2 with rfl | rfl | rfl <;> (
+        have h3 : a5 = 4 := by omega
         subst h3
-        omega
-      · have h3 : a5 = 4 := by omega
-        subst h3
-        omega
-      · have h3 : a5 = 4 := by omega
-        subst h3
-        omega
+        omega)
   · have h1 : a1 = 1 ∨ a1 = 2 ∨ a1 = 3 := by omega
     rcases h1 with rfl | rfl | rfl
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 := by omega
@@ -801,47 +500,31 @@ theorem OMA.d5_arith_4 (a0 a1 a3 a5 w1124 w4311 w5431 : ℕ)
         subst h3
         omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl | rfl
       · have h3 : a5 = 3 := by omega
         subst h3
         omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl | rfl
       · have h3 : a5 = 3 := by omega
         subst h3
         omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
   · have h1 : a1 = 2 ∨ a1 = 3 ∨ a1 = 4 := by omega
     rcases h1 with rfl | rfl | rfl
     · have h2 : a3 = 0 ∨ a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
@@ -850,129 +533,57 @@ theorem OMA.d5_arith_4 (a0 a1 a3 a5 w1124 w4311 w5431 : ℕ)
         subst h3
         omega
       · have h3 : a5 = 2 ∨ a5 = 3 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl | rfl
       · have h3 : a5 = 2 ∨ a5 = 3 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
     · have h2 : a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
-      rcases h2 with rfl | rfl | rfl
-      · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-      · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-      · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+      rcases h2 with rfl | rfl | rfl <;> (
+        have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
+        rcases h3 with rfl | rfl | rfl <;> omega)
   · have h1 : a1 = 3 ∨ a1 = 4 := by omega
     rcases h1 with rfl | rfl
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl | rfl
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl | rfl <;> omega
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
     · have h2 : a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl | rfl <;> omega
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
   · have h1 : a1 = 4 := by omega
     subst h1
     have h2 : a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
     rcases h2 with rfl | rfl | rfl
     · have h3 : a5 = 0 ∨ a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-      rcases h3 with rfl | rfl | rfl | rfl | rfl
-      · omega
-      · omega
-      · omega
-      · omega
-      · omega
+      rcases h3 with rfl | rfl | rfl | rfl | rfl <;> omega
     · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-      rcases h3 with rfl | rfl | rfl | rfl
-      · omega
-      · omega
-      · omega
-      · omega
+      rcases h3 with rfl | rfl | rfl | rfl <;> omega
     · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-      rcases h3 with rfl | rfl | rfl
-      · omega
-      · omega
-      · omega
+      rcases h3 with rfl | rfl | rfl <;> omega
 
 theorem OMA.d5_arith_5 (a0 a1 a3 a5 w4311 w5431 : ℕ)
     (hP : OMA.D5Prof a0 a1 a3 a5)
@@ -999,24 +610,15 @@ theorem OMA.d5_arith_5 (a0 a1 a3 a5 w4311 w5431 : ℕ)
       subst h3
       omega
     · have h2 : a3 = 2 ∨ a3 = 3 := by omega
-      rcases h2 with rfl | rfl
-      · have h3 : a5 = 4 := by omega
+      rcases h2 with rfl | rfl <;> (
+        have h3 : a5 = 4 := by omega
         subst h3
-        omega
-      · have h3 : a5 = 4 := by omega
-        subst h3
-        omega
+        omega)
     · have h2 : a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
-      rcases h2 with rfl | rfl | rfl
-      · have h3 : a5 = 4 := by omega
+      rcases h2 with rfl | rfl | rfl <;> (
+        have h3 : a5 = 4 := by omega
         subst h3
-        omega
-      · have h3 : a5 = 4 := by omega
-        subst h3
-        omega
-      · have h3 : a5 = 4 := by omega
-        subst h3
-        omega
+        omega)
   · have h1 : a1 = 1 ∨ a1 = 2 ∨ a1 = 3 := by omega
     rcases h1 with rfl | rfl | rfl
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 := by omega
@@ -1025,47 +627,31 @@ theorem OMA.d5_arith_5 (a0 a1 a3 a5 w4311 w5431 : ℕ)
         subst h3
         omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl | rfl
       · have h3 : a5 = 3 := by omega
         subst h3
         omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl | rfl
       · have h3 : a5 = 3 := by omega
         subst h3
         omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
   · have h1 : a1 = 2 ∨ a1 = 3 ∨ a1 = 4 := by omega
     rcases h1 with rfl | rfl | rfl
     · have h2 : a3 = 0 ∨ a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
@@ -1074,129 +660,57 @@ theorem OMA.d5_arith_5 (a0 a1 a3 a5 w4311 w5431 : ℕ)
         subst h3
         omega
       · have h3 : a5 = 2 ∨ a5 = 3 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl | rfl
       · have h3 : a5 = 2 ∨ a5 = 3 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
     · have h2 : a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
-      rcases h2 with rfl | rfl | rfl
-      · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-      · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-      · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+      rcases h2 with rfl | rfl | rfl <;> (
+        have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
+        rcases h3 with rfl | rfl | rfl <;> omega)
   · have h1 : a1 = 3 ∨ a1 = 4 := by omega
     rcases h1 with rfl | rfl
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl | rfl
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl | rfl <;> omega
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
     · have h2 : a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl | rfl <;> omega
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
   · have h1 : a1 = 4 := by omega
     subst h1
     have h2 : a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
     rcases h2 with rfl | rfl | rfl
     · have h3 : a5 = 0 ∨ a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-      rcases h3 with rfl | rfl | rfl | rfl | rfl
-      · omega
-      · omega
-      · omega
-      · omega
-      · omega
+      rcases h3 with rfl | rfl | rfl | rfl | rfl <;> omega
     · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-      rcases h3 with rfl | rfl | rfl | rfl
-      · omega
-      · omega
-      · omega
-      · omega
+      rcases h3 with rfl | rfl | rfl | rfl <;> omega
     · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-      rcases h3 with rfl | rfl | rfl
-      · omega
-      · omega
-      · omega
+      rcases h3 with rfl | rfl | rfl <;> omega
 
 theorem OMA.d5_arith_6 (a0 a1 a3 a5 w1134 w2113 w4311 w4431 : ℕ)
     (hP : OMA.D5Prof a0 a1 a3 a5)
@@ -1225,24 +739,15 @@ theorem OMA.d5_arith_6 (a0 a1 a3 a5 w1134 w2113 w4311 w4431 : ℕ)
       subst h3
       omega
     · have h2 : a3 = 2 ∨ a3 = 3 := by omega
-      rcases h2 with rfl | rfl
-      · have h3 : a5 = 4 := by omega
+      rcases h2 with rfl | rfl <;> (
+        have h3 : a5 = 4 := by omega
         subst h3
-        omega
-      · have h3 : a5 = 4 := by omega
-        subst h3
-        omega
+        omega)
     · have h2 : a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
-      rcases h2 with rfl | rfl | rfl
-      · have h3 : a5 = 4 := by omega
+      rcases h2 with rfl | rfl | rfl <;> (
+        have h3 : a5 = 4 := by omega
         subst h3
-        omega
-      · have h3 : a5 = 4 := by omega
-        subst h3
-        omega
-      · have h3 : a5 = 4 := by omega
-        subst h3
-        omega
+        omega)
   · have h1 : a1 = 1 ∨ a1 = 2 ∨ a1 = 3 := by omega
     rcases h1 with rfl | rfl | rfl
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 := by omega
@@ -1251,47 +756,31 @@ theorem OMA.d5_arith_6 (a0 a1 a3 a5 w1134 w2113 w4311 w4431 : ℕ)
         subst h3
         omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl | rfl
       · have h3 : a5 = 3 := by omega
         subst h3
         omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl | rfl
       · have h3 : a5 = 3 := by omega
         subst h3
         omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
   · have h1 : a1 = 2 ∨ a1 = 3 ∨ a1 = 4 := by omega
     rcases h1 with rfl | rfl | rfl
     · have h2 : a3 = 0 ∨ a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
@@ -1300,129 +789,57 @@ theorem OMA.d5_arith_6 (a0 a1 a3 a5 w1134 w2113 w4311 w4431 : ℕ)
         subst h3
         omega
       · have h3 : a5 = 2 ∨ a5 = 3 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl | rfl
       · have h3 : a5 = 2 ∨ a5 = 3 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
     · have h2 : a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
-      rcases h2 with rfl | rfl | rfl
-      · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-      · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-      · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+      rcases h2 with rfl | rfl | rfl <;> (
+        have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
+        rcases h3 with rfl | rfl | rfl <;> omega)
   · have h1 : a1 = 3 ∨ a1 = 4 := by omega
     rcases h1 with rfl | rfl
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl | rfl
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl | rfl <;> omega
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
     · have h2 : a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl | rfl <;> omega
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
   · have h1 : a1 = 4 := by omega
     subst h1
     have h2 : a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
     rcases h2 with rfl | rfl | rfl
     · have h3 : a5 = 0 ∨ a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-      rcases h3 with rfl | rfl | rfl | rfl | rfl
-      · omega
-      · omega
-      · omega
-      · omega
-      · omega
+      rcases h3 with rfl | rfl | rfl | rfl | rfl <;> omega
     · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-      rcases h3 with rfl | rfl | rfl | rfl
-      · omega
-      · omega
-      · omega
-      · omega
+      rcases h3 with rfl | rfl | rfl | rfl <;> omega
     · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-      rcases h3 with rfl | rfl | rfl
-      · omega
-      · omega
-      · omega
+      rcases h3 with rfl | rfl | rfl <;> omega
 
 theorem OMA.d5_arith_7 (a0 a1 a3 a5 w1134 w2113 w4311 w4331 : ℕ)
     (hP : OMA.D5Prof a0 a1 a3 a5)
@@ -1452,24 +869,15 @@ theorem OMA.d5_arith_7 (a0 a1 a3 a5 w1134 w2113 w4311 w4331 : ℕ)
       subst h3
       omega
     · have h2 : a3 = 2 ∨ a3 = 3 := by omega
-      rcases h2 with rfl | rfl
-      · have h3 : a5 = 4 := by omega
+      rcases h2 with rfl | rfl <;> (
+        have h3 : a5 = 4 := by omega
         subst h3
-        omega
-      · have h3 : a5 = 4 := by omega
-        subst h3
-        omega
+        omega)
     · have h2 : a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
-      rcases h2 with rfl | rfl | rfl
-      · have h3 : a5 = 4 := by omega
+      rcases h2 with rfl | rfl | rfl <;> (
+        have h3 : a5 = 4 := by omega
         subst h3
-        omega
-      · have h3 : a5 = 4 := by omega
-        subst h3
-        omega
-      · have h3 : a5 = 4 := by omega
-        subst h3
-        omega
+        omega)
   · have h1 : a1 = 1 ∨ a1 = 2 ∨ a1 = 3 := by omega
     rcases h1 with rfl | rfl | rfl
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 := by omega
@@ -1478,47 +886,31 @@ theorem OMA.d5_arith_7 (a0 a1 a3 a5 w1134 w2113 w4311 w4331 : ℕ)
         subst h3
         omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl | rfl
       · have h3 : a5 = 3 := by omega
         subst h3
         omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl | rfl
       · have h3 : a5 = 3 := by omega
         subst h3
         omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
   · have h1 : a1 = 2 ∨ a1 = 3 ∨ a1 = 4 := by omega
     rcases h1 with rfl | rfl | rfl
     · have h2 : a3 = 0 ∨ a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
@@ -1527,129 +919,57 @@ theorem OMA.d5_arith_7 (a0 a1 a3 a5 w1134 w2113 w4311 w4331 : ℕ)
         subst h3
         omega
       · have h3 : a5 = 2 ∨ a5 = 3 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl | rfl
       · have h3 : a5 = 2 ∨ a5 = 3 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
     · have h2 : a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
-      rcases h2 with rfl | rfl | rfl
-      · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-      · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-      · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+      rcases h2 with rfl | rfl | rfl <;> (
+        have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
+        rcases h3 with rfl | rfl | rfl <;> omega)
   · have h1 : a1 = 3 ∨ a1 = 4 := by omega
     rcases h1 with rfl | rfl
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl | rfl
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl | rfl <;> omega
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
     · have h2 : a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl | rfl <;> omega
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
   · have h1 : a1 = 4 := by omega
     subst h1
     have h2 : a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
     rcases h2 with rfl | rfl | rfl
     · have h3 : a5 = 0 ∨ a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-      rcases h3 with rfl | rfl | rfl | rfl | rfl
-      · omega
-      · omega
-      · omega
-      · omega
-      · omega
+      rcases h3 with rfl | rfl | rfl | rfl | rfl <;> omega
     · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-      rcases h3 with rfl | rfl | rfl | rfl
-      · omega
-      · omega
-      · omega
-      · omega
+      rcases h3 with rfl | rfl | rfl | rfl <;> omega
     · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-      rcases h3 with rfl | rfl | rfl
-      · omega
-      · omega
-      · omega
+      rcases h3 with rfl | rfl | rfl <;> omega
 
 theorem OMA.d5_arith_8 (a0 a1 a3 a5 w1134 w2113 w3213 w5421 : ℕ)
     (hP : OMA.D5Prof a0 a1 a3 a5)
@@ -1680,24 +1000,15 @@ theorem OMA.d5_arith_8 (a0 a1 a3 a5 w1134 w2113 w3213 w5421 : ℕ)
       subst h3
       omega
     · have h2 : a3 = 2 ∨ a3 = 3 := by omega
-      rcases h2 with rfl | rfl
-      · have h3 : a5 = 4 := by omega
+      rcases h2 with rfl | rfl <;> (
+        have h3 : a5 = 4 := by omega
         subst h3
-        omega
-      · have h3 : a5 = 4 := by omega
-        subst h3
-        omega
+        omega)
     · have h2 : a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
-      rcases h2 with rfl | rfl | rfl
-      · have h3 : a5 = 4 := by omega
+      rcases h2 with rfl | rfl | rfl <;> (
+        have h3 : a5 = 4 := by omega
         subst h3
-        omega
-      · have h3 : a5 = 4 := by omega
-        subst h3
-        omega
-      · have h3 : a5 = 4 := by omega
-        subst h3
-        omega
+        omega)
   · have h1 : a1 = 1 ∨ a1 = 2 ∨ a1 = 3 := by omega
     rcases h1 with rfl | rfl | rfl
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 := by omega
@@ -1706,47 +1017,31 @@ theorem OMA.d5_arith_8 (a0 a1 a3 a5 w1134 w2113 w3213 w5421 : ℕ)
         subst h3
         omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl | rfl
       · have h3 : a5 = 3 := by omega
         subst h3
         omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl | rfl
       · have h3 : a5 = 3 := by omega
         subst h3
         omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
   · have h1 : a1 = 2 ∨ a1 = 3 ∨ a1 = 4 := by omega
     rcases h1 with rfl | rfl | rfl
     · have h2 : a3 = 0 ∨ a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
@@ -1755,129 +1050,57 @@ theorem OMA.d5_arith_8 (a0 a1 a3 a5 w1134 w2113 w3213 w5421 : ℕ)
         subst h3
         omega
       · have h3 : a5 = 2 ∨ a5 = 3 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl | rfl
       · have h3 : a5 = 2 ∨ a5 = 3 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
     · have h2 : a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
-      rcases h2 with rfl | rfl | rfl
-      · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-      · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-      · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+      rcases h2 with rfl | rfl | rfl <;> (
+        have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
+        rcases h3 with rfl | rfl | rfl <;> omega)
   · have h1 : a1 = 3 ∨ a1 = 4 := by omega
     rcases h1 with rfl | rfl
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl | rfl
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl | rfl <;> omega
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
     · have h2 : a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl | rfl <;> omega
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
   · have h1 : a1 = 4 := by omega
     subst h1
     have h2 : a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
     rcases h2 with rfl | rfl | rfl
     · have h3 : a5 = 0 ∨ a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-      rcases h3 with rfl | rfl | rfl | rfl | rfl
-      · omega
-      · omega
-      · omega
-      · omega
-      · omega
+      rcases h3 with rfl | rfl | rfl | rfl | rfl <;> omega
     · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-      rcases h3 with rfl | rfl | rfl | rfl
-      · omega
-      · omega
-      · omega
-      · omega
+      rcases h3 with rfl | rfl | rfl | rfl <;> omega
     · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-      rcases h3 with rfl | rfl | rfl
-      · omega
-      · omega
-      · omega
+      rcases h3 with rfl | rfl | rfl <;> omega
 
 theorem OMA.d5_arith_9 (a0 a1 a3 a5 w1134 w2113 w5421 : ℕ)
     (hP : OMA.D5Prof a0 a1 a3 a5)
@@ -1907,24 +1130,15 @@ theorem OMA.d5_arith_9 (a0 a1 a3 a5 w1134 w2113 w5421 : ℕ)
       subst h3
       omega
     · have h2 : a3 = 2 ∨ a3 = 3 := by omega
-      rcases h2 with rfl | rfl
-      · have h3 : a5 = 4 := by omega
+      rcases h2 with rfl | rfl <;> (
+        have h3 : a5 = 4 := by omega
         subst h3
-        omega
-      · have h3 : a5 = 4 := by omega
-        subst h3
-        omega
+        omega)
     · have h2 : a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
-      rcases h2 with rfl | rfl | rfl
-      · have h3 : a5 = 4 := by omega
+      rcases h2 with rfl | rfl | rfl <;> (
+        have h3 : a5 = 4 := by omega
         subst h3
-        omega
-      · have h3 : a5 = 4 := by omega
-        subst h3
-        omega
-      · have h3 : a5 = 4 := by omega
-        subst h3
-        omega
+        omega)
   · have h1 : a1 = 1 ∨ a1 = 2 ∨ a1 = 3 := by omega
     rcases h1 with rfl | rfl | rfl
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 := by omega
@@ -1933,47 +1147,31 @@ theorem OMA.d5_arith_9 (a0 a1 a3 a5 w1134 w2113 w5421 : ℕ)
         subst h3
         omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl | rfl
       · have h3 : a5 = 3 := by omega
         subst h3
         omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl | rfl
       · have h3 : a5 = 3 := by omega
         subst h3
         omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
   · have h1 : a1 = 2 ∨ a1 = 3 ∨ a1 = 4 := by omega
     rcases h1 with rfl | rfl | rfl
     · have h2 : a3 = 0 ∨ a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
@@ -1982,129 +1180,57 @@ theorem OMA.d5_arith_9 (a0 a1 a3 a5 w1134 w2113 w5421 : ℕ)
         subst h3
         omega
       · have h3 : a5 = 2 ∨ a5 = 3 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl | rfl
       · have h3 : a5 = 2 ∨ a5 = 3 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
     · have h2 : a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
-      rcases h2 with rfl | rfl | rfl
-      · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-      · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-      · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+      rcases h2 with rfl | rfl | rfl <;> (
+        have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
+        rcases h3 with rfl | rfl | rfl <;> omega)
   · have h1 : a1 = 3 ∨ a1 = 4 := by omega
     rcases h1 with rfl | rfl
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl | rfl
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl | rfl <;> omega
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
     · have h2 : a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl | rfl <;> omega
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
   · have h1 : a1 = 4 := by omega
     subst h1
     have h2 : a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
     rcases h2 with rfl | rfl | rfl
     · have h3 : a5 = 0 ∨ a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-      rcases h3 with rfl | rfl | rfl | rfl | rfl
-      · omega
-      · omega
-      · omega
-      · omega
-      · omega
+      rcases h3 with rfl | rfl | rfl | rfl | rfl <;> omega
     · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-      rcases h3 with rfl | rfl | rfl | rfl
-      · omega
-      · omega
-      · omega
-      · omega
+      rcases h3 with rfl | rfl | rfl | rfl <;> omega
     · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-      rcases h3 with rfl | rfl | rfl
-      · omega
-      · omega
-      · omega
+      rcases h3 with rfl | rfl | rfl <;> omega
 
 theorem OMA.d5_arith_10 (a0 a1 a3 a5 : ℕ)
     (hP : OMA.D5Prof a0 a1 a3 a5)
@@ -2129,24 +1255,15 @@ theorem OMA.d5_arith_10 (a0 a1 a3 a5 : ℕ)
       subst h3
       omega
     · have h2 : a3 = 2 ∨ a3 = 3 := by omega
-      rcases h2 with rfl | rfl
-      · have h3 : a5 = 4 := by omega
+      rcases h2 with rfl | rfl <;> (
+        have h3 : a5 = 4 := by omega
         subst h3
-        omega
-      · have h3 : a5 = 4 := by omega
-        subst h3
-        omega
+        omega)
     · have h2 : a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
-      rcases h2 with rfl | rfl | rfl
-      · have h3 : a5 = 4 := by omega
+      rcases h2 with rfl | rfl | rfl <;> (
+        have h3 : a5 = 4 := by omega
         subst h3
-        omega
-      · have h3 : a5 = 4 := by omega
-        subst h3
-        omega
-      · have h3 : a5 = 4 := by omega
-        subst h3
-        omega
+        omega)
   · have h1 : a1 = 1 ∨ a1 = 2 ∨ a1 = 3 := by omega
     rcases h1 with rfl | rfl | rfl
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 := by omega
@@ -2155,47 +1272,31 @@ theorem OMA.d5_arith_10 (a0 a1 a3 a5 : ℕ)
         subst h3
         omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl | rfl
       · have h3 : a5 = 3 := by omega
         subst h3
         omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl | rfl
       · have h3 : a5 = 3 := by omega
         subst h3
         omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
   · have h1 : a1 = 2 ∨ a1 = 3 ∨ a1 = 4 := by omega
     rcases h1 with rfl | rfl | rfl
     · have h2 : a3 = 0 ∨ a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
@@ -2204,129 +1305,57 @@ theorem OMA.d5_arith_10 (a0 a1 a3 a5 : ℕ)
         subst h3
         omega
       · have h3 : a5 = 2 ∨ a5 = 3 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl | rfl
       · have h3 : a5 = 2 ∨ a5 = 3 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
     · have h2 : a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
-      rcases h2 with rfl | rfl | rfl
-      · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-      · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-      · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+      rcases h2 with rfl | rfl | rfl <;> (
+        have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
+        rcases h3 with rfl | rfl | rfl <;> omega)
   · have h1 : a1 = 3 ∨ a1 = 4 := by omega
     rcases h1 with rfl | rfl
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl | rfl
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl | rfl <;> omega
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
     · have h2 : a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl | rfl <;> omega
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
   · have h1 : a1 = 4 := by omega
     subst h1
     have h2 : a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
     rcases h2 with rfl | rfl | rfl
     · have h3 : a5 = 0 ∨ a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-      rcases h3 with rfl | rfl | rfl | rfl | rfl
-      · omega
-      · omega
-      · omega
-      · omega
-      · omega
+      rcases h3 with rfl | rfl | rfl | rfl | rfl <;> omega
     · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-      rcases h3 with rfl | rfl | rfl | rfl
-      · omega
-      · omega
-      · omega
-      · omega
+      rcases h3 with rfl | rfl | rfl | rfl <;> omega
     · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-      rcases h3 with rfl | rfl | rfl
-      · omega
-      · omega
-      · omega
+      rcases h3 with rfl | rfl | rfl <;> omega
 
 theorem OMA.d5_arith_11 (a0 a1 a3 a5 w2113 : ℕ)
     (hP : OMA.D5Prof a0 a1 a3 a5)
@@ -2353,24 +1382,15 @@ theorem OMA.d5_arith_11 (a0 a1 a3 a5 w2113 : ℕ)
       subst h3
       omega
     · have h2 : a3 = 2 ∨ a3 = 3 := by omega
-      rcases h2 with rfl | rfl
-      · have h3 : a5 = 4 := by omega
+      rcases h2 with rfl | rfl <;> (
+        have h3 : a5 = 4 := by omega
         subst h3
-        omega
-      · have h3 : a5 = 4 := by omega
-        subst h3
-        omega
+        omega)
     · have h2 : a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
-      rcases h2 with rfl | rfl | rfl
-      · have h3 : a5 = 4 := by omega
+      rcases h2 with rfl | rfl | rfl <;> (
+        have h3 : a5 = 4 := by omega
         subst h3
-        omega
-      · have h3 : a5 = 4 := by omega
-        subst h3
-        omega
-      · have h3 : a5 = 4 := by omega
-        subst h3
-        omega
+        omega)
   · have h1 : a1 = 1 ∨ a1 = 2 ∨ a1 = 3 := by omega
     rcases h1 with rfl | rfl | rfl
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 := by omega
@@ -2379,47 +1399,31 @@ theorem OMA.d5_arith_11 (a0 a1 a3 a5 w2113 : ℕ)
         subst h3
         omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl | rfl
       · have h3 : a5 = 3 := by omega
         subst h3
         omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl | rfl
       · have h3 : a5 = 3 := by omega
         subst h3
         omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
   · have h1 : a1 = 2 ∨ a1 = 3 ∨ a1 = 4 := by omega
     rcases h1 with rfl | rfl | rfl
     · have h2 : a3 = 0 ∨ a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
@@ -2428,129 +1432,57 @@ theorem OMA.d5_arith_11 (a0 a1 a3 a5 w2113 : ℕ)
         subst h3
         omega
       · have h3 : a5 = 2 ∨ a5 = 3 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl | rfl
       · have h3 : a5 = 2 ∨ a5 = 3 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
     · have h2 : a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
-      rcases h2 with rfl | rfl | rfl
-      · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-      · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-      · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+      rcases h2 with rfl | rfl | rfl <;> (
+        have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
+        rcases h3 with rfl | rfl | rfl <;> omega)
   · have h1 : a1 = 3 ∨ a1 = 4 := by omega
     rcases h1 with rfl | rfl
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl | rfl
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl | rfl <;> omega
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
     · have h2 : a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl | rfl <;> omega
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
   · have h1 : a1 = 4 := by omega
     subst h1
     have h2 : a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
     rcases h2 with rfl | rfl | rfl
     · have h3 : a5 = 0 ∨ a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-      rcases h3 with rfl | rfl | rfl | rfl | rfl
-      · omega
-      · omega
-      · omega
-      · omega
-      · omega
+      rcases h3 with rfl | rfl | rfl | rfl | rfl <;> omega
     · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-      rcases h3 with rfl | rfl | rfl | rfl
-      · omega
-      · omega
-      · omega
-      · omega
+      rcases h3 with rfl | rfl | rfl | rfl <;> omega
     · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-      rcases h3 with rfl | rfl | rfl
-      · omega
-      · omega
-      · omega
+      rcases h3 with rfl | rfl | rfl <;> omega
 
 theorem OMA.d5_arith_12 (a0 a1 a3 a5 w2113 : ℕ)
     (hP : OMA.D5Prof a0 a1 a3 a5)
@@ -2576,24 +1508,15 @@ theorem OMA.d5_arith_12 (a0 a1 a3 a5 w2113 : ℕ)
       subst h3
       omega
     · have h2 : a3 = 2 ∨ a3 = 3 := by omega
-      rcases h2 with rfl | rfl
-      · have h3 : a5 = 4 := by omega
+      rcases h2 with rfl | rfl <;> (
+        have h3 : a5 = 4 := by omega
         subst h3
-        omega
-      · have h3 : a5 = 4 := by omega
-        subst h3
-        omega
+        omega)
     · have h2 : a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
-      rcases h2 with rfl | rfl | rfl
-      · have h3 : a5 = 4 := by omega
+      rcases h2 with rfl | rfl | rfl <;> (
+        have h3 : a5 = 4 := by omega
         subst h3
-        omega
-      · have h3 : a5 = 4 := by omega
-        subst h3
-        omega
-      · have h3 : a5 = 4 := by omega
-        subst h3
-        omega
+        omega)
   · have h1 : a1 = 1 ∨ a1 = 2 ∨ a1 = 3 := by omega
     rcases h1 with rfl | rfl | rfl
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 := by omega
@@ -2602,47 +1525,31 @@ theorem OMA.d5_arith_12 (a0 a1 a3 a5 w2113 : ℕ)
         subst h3
         omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl | rfl
       · have h3 : a5 = 3 := by omega
         subst h3
         omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl | rfl
       · have h3 : a5 = 3 := by omega
         subst h3
         omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
   · have h1 : a1 = 2 ∨ a1 = 3 ∨ a1 = 4 := by omega
     rcases h1 with rfl | rfl | rfl
     · have h2 : a3 = 0 ∨ a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
@@ -2651,129 +1558,57 @@ theorem OMA.d5_arith_12 (a0 a1 a3 a5 w2113 : ℕ)
         subst h3
         omega
       · have h3 : a5 = 2 ∨ a5 = 3 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl | rfl
       · have h3 : a5 = 2 ∨ a5 = 3 := by omega
-        rcases h3 with rfl | rfl
-        · omega
-        · omega
+        rcases h3 with rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
     · have h2 : a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
-      rcases h2 with rfl | rfl | rfl
-      · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-      · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-      · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+      rcases h2 with rfl | rfl | rfl <;> (
+        have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
+        rcases h3 with rfl | rfl | rfl <;> omega)
   · have h1 : a1 = 3 ∨ a1 = 4 := by omega
     rcases h1 with rfl | rfl
     · have h2 : a3 = 1 ∨ a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl | rfl
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl | rfl <;> omega
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
     · have h2 : a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
       rcases h2 with rfl | rfl | rfl
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl | rfl <;> omega
       · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl | rfl <;> omega
       · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-        rcases h3 with rfl | rfl | rfl
-        · omega
-        · omega
-        · omega
+        rcases h3 with rfl | rfl | rfl <;> omega
   · have h1 : a1 = 4 := by omega
     subst h1
     have h2 : a3 = 2 ∨ a3 = 3 ∨ a3 = 4 := by omega
     rcases h2 with rfl | rfl | rfl
     · have h3 : a5 = 0 ∨ a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-      rcases h3 with rfl | rfl | rfl | rfl | rfl
-      · omega
-      · omega
-      · omega
-      · omega
-      · omega
+      rcases h3 with rfl | rfl | rfl | rfl | rfl <;> omega
     · have h3 : a5 = 1 ∨ a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-      rcases h3 with rfl | rfl | rfl | rfl
-      · omega
-      · omega
-      · omega
-      · omega
+      rcases h3 with rfl | rfl | rfl | rfl <;> omega
     · have h3 : a5 = 2 ∨ a5 = 3 ∨ a5 = 4 := by omega
-      rcases h3 with rfl | rfl | rfl
-      · omega
-      · omega
-      · omega
+      rcases h3 with rfl | rfl | rfl <;> omega
 
 theorem OMA.d5_even_count {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (x : V) :
     SimpleGraph.distEven G x = ∑ y : V, (G.dist x y + 1) % 2 := by
@@ -2790,9 +1625,7 @@ theorem OMA.d5_deg_count {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph
     (hc : G.Connected) (x : V) : ∑ y : V, (1 - G.dist x y / 2) = G.degree x + 1 := by
   rw [← OMA.R_WrittenOnTheWallII_GraphConjecture189_conjecture189_R1.dist_le_one_count hc x]
   refine Finset.sum_congr rfl (fun y _ => ?_)
-  split_ifs with h
-  · omega
-  · omega
+  split_ifs with h <;> omega
 
 theorem OMA.d5_self_count {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     (hc : G.Connected) (u : V) : ∑ y : V, (1 - G.dist u y) = 1 := by

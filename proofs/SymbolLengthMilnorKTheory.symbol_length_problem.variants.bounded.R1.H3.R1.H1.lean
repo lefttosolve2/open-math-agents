@@ -7,7 +7,6 @@ SPDX-License-Identifier: Apache-2.0
 Target: SymbolLengthMilnorKTheory.symbol_length_problem.variants.bounded.R1.H3.R1.H1.
 
 Source and credit for the Lang isotropy argument and the mod-two Milnor/Pfister
-norm and slot lemmas: @hyprspacecoyote,
 proofs/SymbolLengthMilnorKTheory.symbol_length_problem.variants.zero_mem_of_lt.R1.H2.R1.H1.lean
 in lefttosolve2/open-math-agents, commit
 80f021ac20907f3a7b76343467c1ab1943aa09ed.
@@ -104,33 +103,6 @@ theorem steinberg2 (hi : ∃ i : F, i * i = -1) (s t e : Fˣ) (h : (s : F) + t =
     eq_neg_of_add_eq_zero_left (by rw [← add_assoc]; exact hst)
   rw [h3, neg_eq_self]
 
-/-- If `e = a x² + b y²` then `{a, b} = {e, a b}`. -/
-theorem slot2 (hi : ∃ i : F, i * i = -1) (a b e : Fˣ) (x y : F) (h : (e : F) = a * x ^ 2 + b * y ^ 2) :
-    of 2 a * of 2 b = of 2 e * of 2 (a * b) := by
-  by_cases hx : x = 0
-  · have hy : y ≠ 0 := by rintro rfl; subst hx; simp at h
-    have he : e = b * (Units.mk0 y hy) ^ 2 := by ext; simp [h, hx]
-    rw [he, of_mul, of_sq, add_zero, of_mul, mul_add, of_mul_self hi, add_zero, of_comm hi]
-  by_cases hy : y = 0
-  · have he : e = a * (Units.mk0 x hx) ^ 2 := by ext; simp [h, hy]
-    rw [he, of_mul, of_sq, add_zero, of_mul, mul_add, of_mul_self hi, zero_add]
-  set s := a * (Units.mk0 x hx) ^ 2
-  set t := b * (Units.mk0 y hy) ^ 2
-  have hst := steinberg2 hi s t e (by simp [s, t, h])
-  have e1 : of 2 s = of 2 a := by simp only [s, of_mul, of_sq, add_zero]
-  have e2 : of 2 t = of 2 b := by simp only [t, of_mul, of_sq, add_zero]
-  have e3 : of 2 (s * t) = of 2 (a * b) := by
-    simp only [s, t, of_mul, of_sq, add_zero]
-  rw [e1, e2, e3] at hst
-  exact hst
-
-/-- If `u = x² + b z² ≠ 0` then `{u, b} = 0`. -/
-theorem norm_slot (hi : ∃ i : F, i * i = -1) (b u : Fˣ) (x z : F) (h : (u : F) = x ^ 2 + b * z ^ 2) :
-    of 2 u * of 2 b = 0 := by
-  have := slot2 hi b 1 u z x (by rw [h]; simp; ring)
-  rw [of_one, mul_zero, mul_one] at this
-  exact this.symm
-
 end OMA.Artin2K
 
 namespace OMA.PfK
@@ -157,11 +129,6 @@ lemma commute_S (hi : ∃ i : F, i * i = -1) (a : Fˣ) (l : List Fˣ) :
 def Qv : List Fˣ → Set F
   | [] => {y | ∃ x, y = x ^ 2}
   | a :: l => {y | ∃ q₁ ∈ Qv l, ∃ q₂ ∈ Qv l, y = q₁ + a * q₂}
-
-/-- Values (including `0`) of the pure part of `<<l>>`. -/
-def Pv : List Fˣ → Set F
-  | [] => {0}
-  | a :: l => {y | ∃ p ∈ Pv l, ∃ q ∈ Qv l, y = p + a * q}
 
 /-- Values of a Pfister form are norms: `{l, q} = 0`. -/
 theorem norm_Qv (hi : ∃ i : F, i * i = -1) :
@@ -223,36 +190,6 @@ theorem norm_Qv (hi : ∃ i : F, i * i = -1) :
         rw [ha, of_mul, of_mul, of_inv, OMA.Artin2K.neg_eq_self, add_mul, add_mul, hcw, zero_add]
       rw [hsplit, mul_add, ← mul_assoc, ← mul_assoc, ih u₁ hu1, ih u₂ hu2, zero_mul, add_zero]
     rw [t1, t2, add_zero]
-
-/-- Slot lemma: a nonzero value `e` of the pure part of `<<l>>` is a slot of `{l}`. -/
-theorem slot_Pv (hi : ∃ i : F, i * i = -1) :
-    ∀ (l : List Fˣ) (e : Fˣ), (e : F) ∈ Pv l → ∃ l' : List Fˣ, S l = of 2 e * S l' := by
-  intro l
-  induction l with
-  | nil =>
-    rintro e he
-    exact absurd (show (e : F) = 0 from he) e.ne_zero
-  | cons a l ih =>
-    rintro e ⟨p, hp, q, hq, he⟩
-    by_cases hq0 : q = 0
-    · obtain ⟨l', hl'⟩ := ih e (by rw [he, hq0, mul_zero, add_zero]; exact hp)
-      refine ⟨a :: l', ?_⟩
-      rw [S_cons, hl', S_cons, ← mul_assoc, ← mul_assoc, of_comm hi a e]
-    set uq := Units.mk0 q hq0 with huqdef
-    have hnorm := norm_Qv hi l uq (by simpa [huqdef] using hq)
-    have hSa : S (a :: l) = S l * of 2 (a * uq) := by
-      rw [S_cons, (commute_S hi a l).eq, of_mul, mul_add, hnorm, add_zero]
-    by_cases hp0 : p = 0
-    · refine ⟨l, ?_⟩
-      have : e = a * uq := by ext; simp [he, hp0, huqdef]
-      rw [hSa, ← this, (commute_S hi e l).eq]
-    set up := Units.mk0 p hp0 with hupdef
-    obtain ⟨l', hl'⟩ := ih up (by simpa [hupdef] using hp)
-    set c := a * uq
-    have hst := steinberg2 hi up c e (by simp [hupdef, c, huqdef, he])
-    refine ⟨(up * c) :: l', ?_⟩
-    rw [hSa, hl', S_cons, mul_assoc, ← (commute_S hi c l').eq, ← mul_assoc, hst, mul_assoc]
-
 
 end OMA.PfK
 

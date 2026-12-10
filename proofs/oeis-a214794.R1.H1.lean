@@ -1,7 +1,6 @@
 import OMAReductions.R_oeis_a214794_R1
 
 -- Step oeis-a214794.R1.H1.
--- Credit: @AlexZander-666
 -- SPDX-License-Identifier: Apache-2.0
 -- The Cassini induction is reused from the merged Apache-2.0 reduction
 -- reductions/oeis-a214794.R1.lean at main commit
@@ -286,64 +285,6 @@ lemma matrix_return_coprime_lcm (A : Matrix ι ι ℤ) {m n T U : ℕ}
   · exact matrix_return_of_dvd A m (Nat.dvd_lcm_left T U) hm
   · exact matrix_return_of_dvd A n (Nat.dvd_lcm_right T U) hn
 
-lemma matrix_return_pairwise_prod {κ : Type*} [DecidableEq κ]
-    (A : Matrix ι ι ℤ) (s : Finset κ) (f : κ → ℕ) {T : ℕ}
-    (hcop : ∀ i ∈ s, ∀ j ∈ s, i ≠ j → Nat.Coprime (f i) (f j))
-    (hret : ∀ i ∈ s, ((Int.castRingHom (ZMod (f i))).mapMatrix A) ^ T = 1) :
-    ((Int.castRingHom (ZMod (∏ i ∈ s, f i))).mapMatrix A) ^ T = 1 := by
-  revert hcop hret
-  induction s using Finset.induction_on with
-  | empty =>
-    intro _ _
-    simp only [Finset.prod_empty]
-    exact Subsingleton.elim _ _
-  | @insert a s ha ih =>
-    intro hcop hret
-    rw [Finset.prod_insert ha]
-    apply matrix_return_coprime A
-    · apply Nat.Coprime.prod_right
-      intro b hb
-      exact hcop a (Finset.mem_insert_self a s) b (Finset.mem_insert_of_mem hb)
-        (fun hab => ha (hab.symm ▸ hb))
-    · exact hret a (Finset.mem_insert_self a s)
-    · apply ih
-      · intro a ha b hb hab
-        exact hcop a (Finset.mem_insert_of_mem ha) b (Finset.mem_insert_of_mem hb) hab
-      · intro b hb
-        exact hret b (Finset.mem_insert_of_mem hb)
-
-lemma matrix_return_pairwise_prod_lcm {κ : Type*} [DecidableEq κ]
-    (A : Matrix ι ι ℤ) (s : Finset κ) (f P : κ → ℕ)
-    (hcop : ∀ i ∈ s, ∀ j ∈ s, i ≠ j → Nat.Coprime (f i) (f j))
-    (hret : ∀ i ∈ s, ((Int.castRingHom (ZMod (f i))).mapMatrix A) ^ P i = 1) :
-    ((Int.castRingHom (ZMod (∏ i ∈ s, f i))).mapMatrix A) ^ s.lcm P = 1 := by
-  apply matrix_return_pairwise_prod A s f hcop
-  intro i hi
-  exact matrix_return_of_dvd A (f i) (Finset.dvd_lcm hi) (hret i hi)
-
-lemma matrix_return_of_modulus_dvd (A : Matrix ι ι ℤ) {m n T : ℕ}
-    (hmn : m ∣ n)
-    (hn : ((Int.castRingHom (ZMod n)).mapMatrix A) ^ T = 1) :
-    ((Int.castRingHom (ZMod m)).mapMatrix A) ^ T = 1 := by
-  apply (matrix_return_iff_entry_dvd A m T).mpr
-  intro i j
-  exact (Int.natCast_dvd_natCast.mpr hmn).trans
-    ((matrix_return_iff_entry_dvd A n T).mp hn i j)
-
-lemma finset_lcm_pos {κ : Type*} (s : Finset κ) (P : κ → ℕ)
-    (hp : ∀ i ∈ s, 0 < P i) : 0 < s.lcm P := by
-  apply Nat.pos_of_ne_zero
-  exact Finset.lcm_ne_zero_iff.mpr (fun i hi => Nat.ne_of_gt (hp i hi))
-
-lemma common_dvd_mul_lcm_le {d T U : ℕ} (hT : 0 < T)
-    (hdT : d ∣ T) (hdU : d ∣ U) :
-    d * Nat.lcm T U ≤ T * U := by
-  calc
-    d * Nat.lcm T U ≤ Nat.gcd T U * Nat.lcm T U :=
-      Nat.mul_le_mul_right _ (Nat.le_of_dvd (Nat.gcd_pos_of_pos_left U hT)
-        (Nat.dvd_gcd hdT hdU))
-    _ = T * U := Nat.gcd_mul_lcm T U
-
 end PisanoSupport
 
 namespace PisanoBounds
@@ -550,7 +491,6 @@ lemma odd_endpoint_roots {p a r : ℕ} (hp : p.Prime) (h29 : p ≠ 29)
     push_cast at hz
     linear_combination hz
 
-
 end OddRootSupport
 
 namespace PisanoSupport
@@ -638,7 +578,6 @@ lemma prime_power_size {p e : ℕ} (hp : 3 ≤ p) (he : 2 ≤ e)
       nlinarith [hs]
   omega
 
-
 end PisanoSupport
 
 namespace PisanoSupport
@@ -713,17 +652,12 @@ lemma prime_power_endpoint (p e : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (hp5 : p �
       exact prime_power_size (by have := hp.two_le; omega) he hn
     · exact short_period_of_next_neg21 (by omega) hd hx
 
-
 end PisanoSupport
 
 namespace PisanoSupport
 lemma small_no_endpoint {n : ℕ} (hn : 13 < n) (hn54 : n ≤ 54) (ho : Odd n)
     (hcomp : ¬ n.Prime) (hd : n ∣ Nat.fib (n-6)+13) : False := by
   interval_cases n <;> norm_num [Nat.fib] at *
-lemma return_twenty_nine : Q (ZMod 29)^14 = 1 := by
-  change Q (ZMod 29)^(13+1) = 1
-  rw [fib_matrix_nat]
-  decide
 end PisanoSupport
 
 namespace PisanoBounds

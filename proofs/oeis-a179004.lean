@@ -112,7 +112,6 @@ lemma card_neighbors_le_four {n m : ℕ} (v : Cell n m) :
   rw [card_neighbors_eq]
   dsimp only [ii]; split_ifs <;> omega
 
-
 lemma rl {n m : ℕ} (T : Finset (Cell n m)) (r : ℕ) :
     (∑ v ∈ T, ii (v.1.val = r)) ≤ m := by
   calc (∑ v ∈ T, ii (v.1.val = r))
@@ -289,20 +288,20 @@ lemma opp_ge_of_two {n m : ℕ} {c : Cell n m → Bool} {v w₁ w₂ : Cell n m}
   calc 2 = ({w₁, w₂} : Finset (Cell n m)).card := (Finset.card_pair hne).symm
     _ ≤ ((neighbors v).filter (fun w => c w ≠ c v)).card := Finset.card_le_card hsub
 
-lemma goodCfg_int {n m : ℕ} {i j : ℕ} (hi : i < n) (hj : j < m)
-    (hi0 : 0 < i) (hin : i + 1 < n) (hj0 : 0 < j) (hjm : j + 1 < m) :
+lemma goodCfg_int {n m : ℕ} {i j : ℕ} (hi : i < n) (hj : j < m := by omega)
+    (hi0 : 0 < i := by omega) (hin : i + 1 < n := by omega) (hj0 : 0 < j := by omega) (hjm : j + 1 < m := by omega) :
     goodCfg n m (⟨i, hi⟩, ⟨j, hj⟩) = decide ((i + j) % 3 ≠ 0) := by
   unfold goodCfg
   simp [show i ≠ 0 by omega, show j ≠ 0 by omega, show i + 1 ≠ n by omega, show j + 1 ≠ m by omega]
 
-lemma goodCfg_top {n m : ℕ} {j : ℕ} (hn : 4 ≤ n) (hj : j < m) (hj0 : 0 < j) (hjm : j + 1 < m) :
+lemma goodCfg_top {n m : ℕ} {j : ℕ} (hn : 4 ≤ n) (hj : j < m) (hj0 : 0 < j := by omega) (hjm : j + 1 < m := by omega) :
     goodCfg n m (⟨0, by omega⟩, ⟨j, hj⟩) = decide (j % 3 = 2) := by
   unfold goodCfg
   simp only [show j ≠ 0 by omega, show j + 1 ≠ m by omega, show (0 : ℕ) + 1 ≠ n by omega,
     and_false, false_and, ↓reduceIte, true_and, zero_add]
   rcases m3 j with h | h | h <;> simp [h]
 
-lemma goodCfg_bot {n m : ℕ} {j : ℕ} (hn : 4 ≤ n) (hj : j < m) (hj0 : 0 < j) (hjm : j + 1 < m) :
+lemma goodCfg_bot {n m : ℕ} {j : ℕ} (hn : 4 ≤ n) (hj : j < m) (hj0 : 0 < j := by omega) (hjm : j + 1 < m := by omega) :
     goodCfg n m (⟨n - 1, by omega⟩, ⟨j, hj⟩) = decide ((n - 1 + j) % 3 = 1) := by
   unfold goodCfg
   simp only [show n - 1 ≠ 0 by omega, show n - 1 + 1 = n by omega, show j ≠ 0 by omega,
@@ -310,14 +309,14 @@ lemma goodCfg_bot {n m : ℕ} {j : ℕ} (hn : 4 ≤ n) (hj : j < m) (hj0 : 0 < j
   rcases m3 (n - 1 + j) with h | h | h <;>
     simp [h]
 
-lemma goodCfg_left {n m : ℕ} {i : ℕ} (hm : 4 ≤ m) (hi : i < n) (hi0 : 0 < i) (hin : i + 1 < n) :
+lemma goodCfg_left {n m : ℕ} {i : ℕ} (hm : 4 ≤ m) (hi : i < n) (hi0 : 0 < i := by omega) (hin : i + 1 < n := by omega) :
     goodCfg n m (⟨i, hi⟩, ⟨0, by omega⟩) = decide (i % 3 = 2) := by
   unfold goodCfg
   simp only [show i ≠ 0 by omega, show i + 1 ≠ n by omega, show (0 : ℕ) + 1 ≠ m by omega,
     and_false, false_and, ↓reduceIte, true_and, add_zero]
   rcases m3 i with h | h | h <;> simp [h]
 
-lemma goodCfg_right {n m : ℕ} {i : ℕ} (hm : 4 ≤ m) (hi : i < n) (hi0 : 0 < i) (hin : i + 1 < n) :
+lemma goodCfg_right {n m : ℕ} {i : ℕ} (hm : 4 ≤ m) (hi : i < n) (hi0 : 0 < i := by omega) (hin : i + 1 < n := by omega) :
     goodCfg n m (⟨i, hi⟩, ⟨m - 1, by omega⟩) = decide ((i + (m - 1)) % 3 = 1) := by
   unfold goodCfg
   simp only [show i ≠ 0 by omega, show i + 1 ≠ n by omega, show m - 1 ≠ 0 by omega,
@@ -345,7 +344,7 @@ lemma goodCfg_cnm {n m : ℕ} (hn : 4 ≤ n) (hm : 4 ≤ m) :
   simp [show n - 1 ≠ 0 by omega, show n - 1 + 1 = n by omega,
     show m - 1 ≠ 0 by omega, show m - 1 + 1 = m by omega]
 
-lemma goodCfg_val_top_or_c {n m : ℕ} (hn : 4 ≤ n) (hm : 4 ≤ m) {j : ℕ} (hj : j < m) :
+lemma goodCfg_val_top_or_c {n m : ℕ} (hn : 4 ≤ n) (hm : 4 ≤ m) {j : ℕ} (hj : j < m := by omega) :
     goodCfg n m (⟨0, by omega⟩, ⟨j, hj⟩) =
       if j = 0 then true else if j + 1 = m then decide (m % 3 ≠ 1) else decide (j % 3 = 2) := by
   by_cases h0 : j = 0
@@ -354,9 +353,9 @@ lemma goodCfg_val_top_or_c {n m : ℕ} (hn : 4 ≤ n) (hm : 4 ≤ m) {j : ℕ} (
     · have hj_eq : j = m - 1 := by omega
       subst hj_eq
       simp [h0, hm1, goodCfg_c0m hn hm]
-    · simp [h0, hm1, goodCfg_top hn hj (by omega) (by omega)]
+    · simp [h0, hm1, goodCfg_top hn hj]
 
-lemma goodCfg_val_bot_or_c {n m : ℕ} (hn : 4 ≤ n) (hm : 4 ≤ m) {j : ℕ} (hj : j < m) :
+lemma goodCfg_val_bot_or_c {n m : ℕ} (hn : 4 ≤ n) (hm : 4 ≤ m) {j : ℕ} (hj : j < m := by omega) :
     goodCfg n m (⟨n - 1, by omega⟩, ⟨j, hj⟩) =
       if j = 0 then decide (n % 3 ≠ 1)
       else if j + 1 = m then decide ((n + m) % 3 ≠ 1)
@@ -367,9 +366,9 @@ lemma goodCfg_val_bot_or_c {n m : ℕ} (hn : 4 ≤ n) (hm : 4 ≤ m) {j : ℕ} (
     · have hj_eq : j = m - 1 := by omega
       subst hj_eq
       simp [h0, hm1, goodCfg_cnm hn hm]
-    · simp [h0, hm1, goodCfg_bot hn hj (by omega) (by omega)]
+    · simp [h0, hm1, goodCfg_bot hn hj]
 
-lemma goodCfg_val_left_or_c {n m : ℕ} (hn : 4 ≤ n) (hm : 4 ≤ m) {i : ℕ} (hi : i < n) :
+lemma goodCfg_val_left_or_c {n m : ℕ} (hn : 4 ≤ n) (hm : 4 ≤ m) {i : ℕ} (hi : i < n := by omega) :
     goodCfg n m (⟨i, hi⟩, ⟨0, by omega⟩) =
       if i = 0 then true else if i + 1 = n then decide (n % 3 ≠ 1) else decide (i % 3 = 2) := by
   by_cases h0 : i = 0
@@ -378,9 +377,9 @@ lemma goodCfg_val_left_or_c {n m : ℕ} (hn : 4 ≤ n) (hm : 4 ≤ m) {i : ℕ} 
     · have hi_eq : i = n - 1 := by omega
       subst hi_eq
       simp [h0, hn1, goodCfg_cn0 hn hm]
-    · simp [h0, hn1, goodCfg_left hm hi (by omega) (by omega)]
+    · simp [h0, hn1, goodCfg_left hm hi]
 
-lemma goodCfg_val_right_or_c {n m : ℕ} (hn : 4 ≤ n) (hm : 4 ≤ m) {i : ℕ} (hi : i < n) :
+lemma goodCfg_val_right_or_c {n m : ℕ} (hn : 4 ≤ n) (hm : 4 ≤ m) {i : ℕ} (hi : i < n := by omega) :
     goodCfg n m (⟨i, hi⟩, ⟨m - 1, by omega⟩) =
       if i = 0 then decide (m % 3 ≠ 1)
       else if i + 1 = n then decide ((n + m) % 3 ≠ 1)
@@ -391,12 +390,12 @@ lemma goodCfg_val_right_or_c {n m : ℕ} (hn : 4 ≤ n) (hm : 4 ≤ m) {i : ℕ}
     · have hi_eq : i = n - 1 := by omega
       subst hi_eq
       simp [h0, hn1, goodCfg_cnm hn hm]
-    · simp [h0, hn1, goodCfg_right hm hi (by omega) (by omega)]
+    · simp [h0, hn1, goodCfg_right hm hi]
 
-lemma nf {n m : ℕ} {a b : Cell n m} (h : a.1.val ≠ b.1.val) : a ≠ b :=
+lemma nf {n m : ℕ} {a b : Cell n m} (h : a.1.val ≠ b.1.val := by dsimp; omega) : a ≠ b :=
   fun he => h (congrArg (fun p : Cell n m => p.1.val) he)
 
-lemma ns {n m : ℕ} {a b : Cell n m} (h : a.2.val ≠ b.2.val) : a ≠ b :=
+lemma ns {n m : ℕ} {a b : Cell n m} (h : a.2.val ≠ b.2.val := by dsimp; omega) : a ≠ b :=
   fun he => h (congrArg (fun p : Cell n m => p.2.val) he)
 
 lemma goodCfg_happy {n m : ℕ} (hn : 4 ≤ n) (hm : 4 ≤ m) : Happy (goodCfg n m) := by
@@ -413,7 +412,7 @@ lemma goodCfg_happy {n m : ℕ} (hn : 4 ≤ n) (hm : 4 ≤ m) : Happy (goodCfg n
       rw [hdeg]
       have h1 : 1 ≤ opp (goodCfg n m) (⟨0, hi⟩, ⟨0, hj⟩) := by
         refine opp_ge_of_one (w := (⟨0, hi⟩, ⟨1, by omega⟩)) (Or.inl ⟨rfl, Or.inl rfl⟩) ?_
-        rw [goodCfg_c00 hn hm, goodCfg_top hn (by omega) (by omega) (by omega)]; decide
+        rw [goodCfg_c00 hn hm, goodCfg_top hn (by omega)]; decide
       omega
     · by_cases hjm : j + 1 = m
       · have hj_eq : j = m - 1 := by omega
@@ -424,7 +423,7 @@ lemma goodCfg_happy {n m : ℕ} (hn : 4 ≤ n) (hm : 4 ≤ m) : Happy (goodCfg n
         have h1 : 1 ≤ opp (goodCfg n m) (⟨0, hi⟩, ⟨m - 1, hj⟩) := by
           refine opp_ge_of_one (w := (⟨0, hi⟩, ⟨m - 2, by omega⟩))
             (Or.inl ⟨rfl, Or.inr (by dsimp; omega)⟩) ?_
-          rw [goodCfg_c0m hn hm, goodCfg_top hn (by omega) (by omega) (by omega)]
+          rw [goodCfg_c0m hn hm, goodCfg_top hn (by omega)]
           rcases m3 m with h | h | h
           · simp [h, show (m - 2) % 3 = 1 by omega]
           · simp [h, show (m - 2) % 3 = 2 by omega]
@@ -438,37 +437,37 @@ lemma goodCfg_happy {n m : ℕ} (hn : 4 ≤ n) (hm : 4 ≤ m) : Happy (goodCfg n
           · refine opp_ge_of_two (w₁ := (⟨0, hi⟩, ⟨j - 1, by omega⟩))
               (w₂ := (⟨1, by omega⟩, ⟨j, hj⟩)) ?_
               (Or.inl ⟨rfl, Or.inr (by dsimp; omega)⟩) (Or.inr ⟨rfl, Or.inl rfl⟩) ?_ ?_
-            · exact nf (by dsimp; omega)
-            · rw [goodCfg_top hn hj (by omega) (by omega), goodCfg_val_top_or_c hn hm (by omega)]
+            · exact nf
+            · rw [goodCfg_top hn hj, goodCfg_val_top_or_c hn hm]
               by_cases h1 : j - 1 = 0
               · rw [if_pos h1]; simp [hmod]
               · rw [if_neg h1, if_neg (by omega)]; simp [hmod, show (j - 1) % 3 = 2 by omega]
-            · rw [goodCfg_top hn hj (by omega) (by omega),
-                goodCfg_int (by omega) hj (by omega) (by omega) (by omega) (by omega)]
+            · rw [goodCfg_top hn hj,
+                goodCfg_int (by omega) hj]
               simp [hmod, show (1 + j) % 3 = 1 by omega]
           · refine opp_ge_of_two (w₁ := (⟨0, hi⟩, ⟨j + 1, by omega⟩))
               (w₂ := (⟨1, by omega⟩, ⟨j, hj⟩)) ?_
               (Or.inl ⟨rfl, Or.inl rfl⟩) (Or.inr ⟨rfl, Or.inl rfl⟩) ?_ ?_
-            · exact nf (by dsimp; omega)
-            · rw [goodCfg_top hn hj (by omega) (by omega), goodCfg_val_top_or_c hn hm (by omega),
+            · exact nf
+            · rw [goodCfg_top hn hj, goodCfg_val_top_or_c hn hm,
                 if_neg (by omega)]
               by_cases h2 : j + 1 + 1 = m
               · rw [if_pos h2]
                 have hm3 : m % 3 = 0 := by omega
                 simp [hmod, hm3]
               · rw [if_neg h2]; simp [hmod, show (j + 1) % 3 = 2 by omega]
-            · rw [goodCfg_top hn hj (by omega) (by omega),
-                goodCfg_int (by omega) hj (by omega) (by omega) (by omega) (by omega)]
+            · rw [goodCfg_top hn hj,
+                goodCfg_int (by omega) hj]
               simp [hmod, show (1 + j) % 3 = 2 by omega]
           · refine opp_ge_of_two (w₁ := (⟨0, hi⟩, ⟨j - 1, by omega⟩))
               (w₂ := (⟨1, by omega⟩, ⟨j, hj⟩)) ?_
               (Or.inl ⟨rfl, Or.inr (by dsimp; omega)⟩) (Or.inr ⟨rfl, Or.inl rfl⟩) ?_ ?_
-            · exact nf (by dsimp; omega)
-            · rw [goodCfg_top hn hj (by omega) (by omega), goodCfg_val_top_or_c hn hm (by omega),
+            · exact nf
+            · rw [goodCfg_top hn hj, goodCfg_val_top_or_c hn hm,
                 if_neg (by omega), if_neg (by omega)]
               simp [hmod, show (j - 1) % 3 = 1 by omega]
-            · rw [goodCfg_top hn hj (by omega) (by omega),
-                goodCfg_int (by omega) hj (by omega) (by omega) (by omega) (by omega)]
+            · rw [goodCfg_top hn hj,
+                goodCfg_int (by omega) hj]
               simp [hmod, show (1 + j) % 3 = 0 by omega]
         omega
   · by_cases hin : i + 1 = n
@@ -482,7 +481,7 @@ lemma goodCfg_happy {n m : ℕ} (hn : 4 ≤ n) (hm : 4 ≤ m) : Happy (goodCfg n
         have h1 : 1 ≤ opp (goodCfg n m) (⟨n - 1, hi⟩, ⟨0, hj⟩) := by
           refine opp_ge_of_one (w := (⟨n - 2, by omega⟩, ⟨0, hj⟩))
             (Or.inr ⟨rfl, Or.inr (by dsimp; omega)⟩) ?_
-          rw [goodCfg_cn0 hn hm, goodCfg_left hm (by omega) (by omega) (by omega)]
+          rw [goodCfg_cn0 hn hm, goodCfg_left hm (by omega)]
           rcases m3 n with h | h | h
           · simp [h, show (n - 2) % 3 = 1 by omega]
           · simp [h, show (n - 2) % 3 = 2 by omega]
@@ -497,7 +496,7 @@ lemma goodCfg_happy {n m : ℕ} (hn : 4 ≤ n) (hm : 4 ≤ m) : Happy (goodCfg n
           have h1 : 1 ≤ opp (goodCfg n m) (⟨n - 1, hi⟩, ⟨m - 1, hj⟩) := by
             refine opp_ge_of_one (w := (⟨n - 1, hi⟩, ⟨m - 2, by omega⟩))
               (Or.inl ⟨rfl, Or.inr (by dsimp; omega)⟩) ?_
-            rw [goodCfg_cnm hn hm, goodCfg_bot hn (by omega) (by omega) (by omega)]
+            rw [goodCfg_cnm hn hm, goodCfg_bot hn (by omega)]
             rcases m3 (n + m) with h | h | h
             · simp [h, show (n - 1 + (m - 2)) % 3 = 0 by omega]
             · simp [h, show (n - 1 + (m - 2)) % 3 = 1 by omega]
@@ -511,44 +510,44 @@ lemma goodCfg_happy {n m : ℕ} (hn : 4 ≤ n) (hm : 4 ≤ m) : Happy (goodCfg n
             · refine opp_ge_of_two (w₁ := (⟨n - 1, hi⟩, ⟨j + 1, by omega⟩))
                 (w₂ := (⟨n - 2, by omega⟩, ⟨j, hj⟩)) ?_
                 (Or.inl ⟨rfl, Or.inl rfl⟩) (Or.inr ⟨rfl, Or.inr (by dsimp; omega)⟩) ?_ ?_
-              · exact nf (by dsimp; omega)
-              · rw [goodCfg_bot hn hj (by omega) (by omega), goodCfg_val_bot_or_c hn hm (by omega),
+              · exact nf
+              · rw [goodCfg_bot hn hj, goodCfg_val_bot_or_c hn hm,
                   if_neg (by omega)]
                 by_cases h2 : j + 1 + 1 = m
                 · rw [if_pos h2]
                   have hnm : (n + m) % 3 = 0 := by omega
                   simp [hmod, hnm]
                 · rw [if_neg h2]; simp [hmod, show (n - 1 + (j + 1)) % 3 = 1 by omega]
-              · rw [goodCfg_bot hn hj (by omega) (by omega),
-                  goodCfg_int (by omega) hj (by omega) (by omega) (by omega) (by omega)]
+              · rw [goodCfg_bot hn hj,
+                  goodCfg_int (by omega) hj]
                 simp [hmod, show (n - 2 + j) % 3 = 2 by omega]
             · refine opp_ge_of_two (w₁ := (⟨n - 1, hi⟩, ⟨j + 1, by omega⟩))
                 (w₂ := (⟨n - 2, by omega⟩, ⟨j, hj⟩)) ?_
                 (Or.inl ⟨rfl, Or.inl rfl⟩) (Or.inr ⟨rfl, Or.inr (by dsimp; omega)⟩) ?_ ?_
-              · exact nf (by dsimp; omega)
-              · rw [goodCfg_bot hn hj (by omega) (by omega), goodCfg_val_bot_or_c hn hm (by omega),
+              · exact nf
+              · rw [goodCfg_bot hn hj, goodCfg_val_bot_or_c hn hm,
                   if_neg (by omega)]
                 by_cases h2 : j + 1 + 1 = m
                 · rw [if_pos h2]
                   have hnm1 : (n + m) % 3 = 1 := by omega
                   simp [hmod, hnm1]
                 · rw [if_neg h2]; simp [hmod, show (n - 1 + (j + 1)) % 3 = 2 by omega]
-              · rw [goodCfg_bot hn hj (by omega) (by omega),
-                  goodCfg_int (by omega) hj (by omega) (by omega) (by omega) (by omega)]
+              · rw [goodCfg_bot hn hj,
+                  goodCfg_int (by omega) hj]
                 simp [hmod, show (n - 2 + j) % 3 = 0 by omega]
             · refine opp_ge_of_two (w₁ := (⟨n - 1, hi⟩, ⟨j - 1, by omega⟩))
                 (w₂ := (⟨n - 2, by omega⟩, ⟨j, hj⟩)) ?_
                 (Or.inl ⟨rfl, Or.inr (by dsimp; omega)⟩) (Or.inr ⟨rfl, Or.inr (by dsimp; omega)⟩) ?_ ?_
-              · exact nf (by dsimp; omega)
-              · rw [goodCfg_bot hn hj (by omega) (by omega), goodCfg_val_bot_or_c hn hm (by omega)]
+              · exact nf
+              · rw [goodCfg_bot hn hj, goodCfg_val_bot_or_c hn hm]
                 by_cases h1 : j - 1 = 0
                 · rw [if_pos h1]
                   have hn3 : n % 3 = 2 := by omega
                   simp [hmod, hn3]
                 · rw [if_neg h1, if_neg (by omega)]
                   simp [hmod, show (n - 1 + (j - 1)) % 3 = 1 by omega]
-              · rw [goodCfg_bot hn hj (by omega) (by omega),
-                  goodCfg_int (by omega) hj (by omega) (by omega) (by omega) (by omega)]
+              · rw [goodCfg_bot hn hj,
+                  goodCfg_int (by omega) hj]
                 simp [hmod, show (n - 2 + j) % 3 = 1 by omega]
           omega
     · by_cases hj0 : j = 0
@@ -561,37 +560,37 @@ lemma goodCfg_happy {n m : ℕ} (hn : 4 ≤ n) (hm : 4 ≤ m) : Happy (goodCfg n
           · refine opp_ge_of_two (w₁ := (⟨i - 1, by omega⟩, ⟨0, hj⟩))
               (w₂ := (⟨i, hi⟩, ⟨1, by omega⟩)) ?_
               (Or.inr ⟨rfl, Or.inr (by dsimp; omega)⟩) (Or.inl ⟨rfl, Or.inl rfl⟩) ?_ ?_
-            · exact ns (by dsimp; omega)
-            · rw [goodCfg_left hm hi (by omega) (by omega), goodCfg_val_left_or_c hn hm (by omega)]
+            · exact ns
+            · rw [goodCfg_left hm hi, goodCfg_val_left_or_c hn hm]
               by_cases h1 : i - 1 = 0
               · rw [if_pos h1]; simp [hmod]
               · rw [if_neg h1, if_neg (by omega)]; simp [hmod, show (i - 1) % 3 = 2 by omega]
-            · rw [goodCfg_left hm hi (by omega) (by omega),
-                goodCfg_int hi (by omega) (by omega) (by omega) (by omega) (by omega)]
+            · rw [goodCfg_left hm hi,
+                goodCfg_int hi]
               simp [hmod, show (i + 1) % 3 = 1 by omega]
           · refine opp_ge_of_two (w₁ := (⟨i + 1, by omega⟩, ⟨0, hj⟩))
               (w₂ := (⟨i, hi⟩, ⟨1, by omega⟩)) ?_
               (Or.inr ⟨rfl, Or.inl rfl⟩) (Or.inl ⟨rfl, Or.inl rfl⟩) ?_ ?_
-            · exact ns (by dsimp; omega)
-            · rw [goodCfg_left hm hi (by omega) (by omega), goodCfg_val_left_or_c hn hm (by omega),
+            · exact ns
+            · rw [goodCfg_left hm hi, goodCfg_val_left_or_c hn hm,
                 if_neg (by omega)]
               by_cases h2 : i + 1 + 1 = n
               · rw [if_pos h2]
                 have hn3 : n % 3 = 0 := by omega
                 simp [hmod, hn3]
               · rw [if_neg h2]; simp [hmod, show (i + 1) % 3 = 2 by omega]
-            · rw [goodCfg_left hm hi (by omega) (by omega),
-                goodCfg_int hi (by omega) (by omega) (by omega) (by omega) (by omega)]
+            · rw [goodCfg_left hm hi,
+                goodCfg_int hi]
               simp [hmod, show (i + 1) % 3 = 2 by omega]
           · refine opp_ge_of_two (w₁ := (⟨i - 1, by omega⟩, ⟨0, hj⟩))
               (w₂ := (⟨i, hi⟩, ⟨1, by omega⟩)) ?_
               (Or.inr ⟨rfl, Or.inr (by dsimp; omega)⟩) (Or.inl ⟨rfl, Or.inl rfl⟩) ?_ ?_
-            · exact ns (by dsimp; omega)
-            · rw [goodCfg_left hm hi (by omega) (by omega), goodCfg_val_left_or_c hn hm (by omega),
+            · exact ns
+            · rw [goodCfg_left hm hi, goodCfg_val_left_or_c hn hm,
                 if_neg (by omega), if_neg (by omega)]
               simp [hmod, show (i - 1) % 3 = 1 by omega]
-            · rw [goodCfg_left hm hi (by omega) (by omega),
-                goodCfg_int hi (by omega) (by omega) (by omega) (by omega) (by omega)]
+            · rw [goodCfg_left hm hi,
+                goodCfg_int hi]
               simp [hmod, show (i + 1) % 3 = 0 by omega]
         omega
       · by_cases hjm : j + 1 = m
@@ -605,8 +604,8 @@ lemma goodCfg_happy {n m : ℕ} (hn : 4 ≤ n) (hm : 4 ≤ m) : Happy (goodCfg n
             · refine opp_ge_of_two (w₁ := (⟨i + 1, by omega⟩, ⟨m - 1, hj⟩))
                 (w₂ := (⟨i, hi⟩, ⟨m - 2, by omega⟩)) ?_
                 (Or.inr ⟨rfl, Or.inl rfl⟩) (Or.inl ⟨rfl, Or.inr (by dsimp; omega)⟩) ?_ ?_
-              · exact ns (by dsimp; omega)
-              · rw [goodCfg_right hm hi (by omega) (by omega), goodCfg_val_right_or_c hn hm (by omega),
+              · exact ns
+              · rw [goodCfg_right hm hi, goodCfg_val_right_or_c hn hm,
                   if_neg (by omega)]
                 by_cases h2 : i + 1 + 1 = n
                 · rw [if_pos h2]
@@ -614,14 +613,14 @@ lemma goodCfg_happy {n m : ℕ} (hn : 4 ≤ n) (hm : 4 ≤ m) : Happy (goodCfg n
                   simp [hmod, hnm]
                 · rw [if_neg h2]
                   simp [hmod, show (i + 1 + (m - 1)) % 3 = 1 by omega]
-              · rw [goodCfg_right hm hi (by omega) (by omega),
-                  goodCfg_int hi (by omega) (by omega) (by omega) (by omega) (by omega)]
+              · rw [goodCfg_right hm hi,
+                  goodCfg_int hi]
                 simp [hmod, show (i + (m - 2)) % 3 = 2 by omega]
             · refine opp_ge_of_two (w₁ := (⟨i + 1, by omega⟩, ⟨m - 1, hj⟩))
                 (w₂ := (⟨i, hi⟩, ⟨m - 2, by omega⟩)) ?_
                 (Or.inr ⟨rfl, Or.inl rfl⟩) (Or.inl ⟨rfl, Or.inr (by dsimp; omega)⟩) ?_ ?_
-              · exact ns (by dsimp; omega)
-              · rw [goodCfg_right hm hi (by omega) (by omega), goodCfg_val_right_or_c hn hm (by omega),
+              · exact ns
+              · rw [goodCfg_right hm hi, goodCfg_val_right_or_c hn hm,
                   if_neg (by omega)]
                 by_cases h2 : i + 1 + 1 = n
                 · rw [if_pos h2]
@@ -629,22 +628,22 @@ lemma goodCfg_happy {n m : ℕ} (hn : 4 ≤ n) (hm : 4 ≤ m) : Happy (goodCfg n
                   simp [hmod, hnm1]
                 · rw [if_neg h2]
                   simp [hmod, show (i + 1 + (m - 1)) % 3 = 2 by omega]
-              · rw [goodCfg_right hm hi (by omega) (by omega),
-                  goodCfg_int hi (by omega) (by omega) (by omega) (by omega) (by omega)]
+              · rw [goodCfg_right hm hi,
+                  goodCfg_int hi]
                 simp [hmod, show (i + (m - 2)) % 3 = 0 by omega]
             · refine opp_ge_of_two (w₁ := (⟨i - 1, by omega⟩, ⟨m - 1, hj⟩))
                 (w₂ := (⟨i, hi⟩, ⟨m - 2, by omega⟩)) ?_
                 (Or.inr ⟨rfl, Or.inr (by dsimp; omega)⟩) (Or.inl ⟨rfl, Or.inr (by dsimp; omega)⟩) ?_ ?_
-              · exact ns (by dsimp; omega)
-              · rw [goodCfg_right hm hi (by omega) (by omega), goodCfg_val_right_or_c hn hm (by omega)]
+              · exact ns
+              · rw [goodCfg_right hm hi, goodCfg_val_right_or_c hn hm]
                 by_cases h1 : i - 1 = 0
                 · rw [if_pos h1]
                   have hm3 : m % 3 = 2 := by omega
                   simp [hmod, hm3]
                 · rw [if_neg h1, if_neg (by omega)]
                   simp [hmod, show (i - 1 + (m - 1)) % 3 = 1 by omega]
-              · rw [goodCfg_right hm hi (by omega) (by omega),
-                  goodCfg_int hi (by omega) (by omega) (by omega) (by omega) (by omega)]
+              · rw [goodCfg_right hm hi,
+                  goodCfg_int hi]
                 simp [hmod, show (i + (m - 2)) % 3 = 1 by omega]
           omega
         · -- Interior cell: 1 ≤ i ≤ n - 2, 1 ≤ j ≤ m - 2
@@ -656,66 +655,66 @@ lemma goodCfg_happy {n m : ℕ} (hn : 4 ≤ n) (hm : 4 ≤ m) : Happy (goodCfg n
             · refine opp_ge_of_two (w₁ := (⟨i - 1, by omega⟩, ⟨j, hj⟩))
                 (w₂ := (⟨i, hi⟩, ⟨j - 1, by omega⟩)) ?_
                 (Or.inr ⟨rfl, Or.inr (by dsimp; omega)⟩) (Or.inl ⟨rfl, Or.inr (by dsimp; omega)⟩) ?_ ?_
-              · exact nf (by dsimp; omega)
-              · rw [goodCfg_int hi hj (by omega) (by omega) (by omega) (by omega)]
+              · exact nf
+              · rw [goodCfg_int hi hj]
                 by_cases h1 : i - 1 = 0
                 · have hi1 : i = 1 := by omega
                   subst hi1
                   have heq : (⟨1 - 1, by omega⟩ : Fin n) = ⟨0, by omega⟩ := Fin.ext rfl
-                  rw [heq, goodCfg_top hn hj (by omega) (by omega)]
+                  rw [heq, goodCfg_top hn hj]
                   simp [hmod, show j % 3 = 2 by omega]
-                · rw [goodCfg_int (by omega) hj (by omega) (by omega) (by omega) (by omega)]
+                · rw [goodCfg_int (by omega) hj]
                   simp [hmod, show (i - 1 + j) % 3 = 2 by omega]
-              · rw [goodCfg_int hi hj (by omega) (by omega) (by omega) (by omega)]
+              · rw [goodCfg_int hi hj]
                 by_cases h1 : j - 1 = 0
                 · have hj1 : j = 1 := by omega
                   subst hj1
                   have heq : (⟨1 - 1, by omega⟩ : Fin m) = ⟨0, by omega⟩ := Fin.ext rfl
-                  rw [heq, goodCfg_left hm hi (by omega) (by omega)]
+                  rw [heq, goodCfg_left hm hi]
                   simp [hmod, show i % 3 = 2 by omega]
-                · rw [goodCfg_int hi (by omega) (by omega) (by omega) (by omega) (by omega)]
+                · rw [goodCfg_int hi]
                   simp [hmod, show (i + (j - 1)) % 3 = 2 by omega]
             · refine opp_ge_of_two (w₁ := (⟨i - 1, by omega⟩, ⟨j, hj⟩))
                 (w₂ := (⟨i, hi⟩, ⟨j - 1, by omega⟩)) ?_
                 (Or.inr ⟨rfl, Or.inr (by dsimp; omega)⟩) (Or.inl ⟨rfl, Or.inr (by dsimp; omega)⟩) ?_ ?_
-              · exact nf (by dsimp; omega)
-              · rw [goodCfg_int hi hj (by omega) (by omega) (by omega) (by omega)]
+              · exact nf
+              · rw [goodCfg_int hi hj]
                 by_cases h1 : i - 1 = 0
                 · have hi1 : i = 1 := by omega
                   subst hi1
                   have heq : (⟨1 - 1, by omega⟩ : Fin n) = ⟨0, by omega⟩ := Fin.ext rfl
-                  rw [heq, goodCfg_top hn hj (by omega) (by omega)]
+                  rw [heq, goodCfg_top hn hj]
                   simp [hmod, show j % 3 = 0 by omega]
-                · rw [goodCfg_int (by omega) hj (by omega) (by omega) (by omega) (by omega)]
+                · rw [goodCfg_int (by omega) hj]
                   simp [hmod, show (i - 1 + j) % 3 = 0 by omega]
-              · rw [goodCfg_int hi hj (by omega) (by omega) (by omega) (by omega)]
+              · rw [goodCfg_int hi hj]
                 by_cases h1 : j - 1 = 0
                 · have hj1 : j = 1 := by omega
                   subst hj1
                   have heq : (⟨1 - 1, by omega⟩ : Fin m) = ⟨0, by omega⟩ := Fin.ext rfl
-                  rw [heq, goodCfg_left hm hi (by omega) (by omega)]
+                  rw [heq, goodCfg_left hm hi]
                   simp [hmod, show i % 3 = 0 by omega]
-                · rw [goodCfg_int hi (by omega) (by omega) (by omega) (by omega) (by omega)]
+                · rw [goodCfg_int hi]
                   simp [hmod, show (i + (j - 1)) % 3 = 0 by omega]
             · refine opp_ge_of_two (w₁ := (⟨i + 1, by omega⟩, ⟨j, hj⟩))
                 (w₂ := (⟨i, hi⟩, ⟨j + 1, by omega⟩)) ?_
                 (Or.inr ⟨rfl, Or.inl rfl⟩) (Or.inl ⟨rfl, Or.inl rfl⟩) ?_ ?_
-              · exact nf (by dsimp; omega)
-              · rw [goodCfg_int hi hj (by omega) (by omega) (by omega) (by omega)]
+              · exact nf
+              · rw [goodCfg_int hi hj]
                 by_cases h1 : i + 1 + 1 = n
                 · have hi1 : i + 1 = n - 1 := by omega
                   have heq : (⟨i + 1, by omega⟩ : Fin n) = ⟨n - 1, by omega⟩ := Fin.ext hi1
-                  rw [heq, goodCfg_bot hn hj (by omega) (by omega)]
+                  rw [heq, goodCfg_bot hn hj]
                   simp [hmod, show (n - 1 + j) % 3 = 0 by omega]
-                · rw [goodCfg_int (by omega) hj (by omega) (by omega) (by omega) (by omega)]
+                · rw [goodCfg_int (by omega) hj]
                   simp [hmod, show (i + 1 + j) % 3 = 0 by omega]
-              · rw [goodCfg_int hi hj (by omega) (by omega) (by omega) (by omega)]
+              · rw [goodCfg_int hi hj]
                 by_cases h1 : j + 1 + 1 = m
                 · have hj1 : j + 1 = m - 1 := by omega
                   have heq : (⟨j + 1, by omega⟩ : Fin m) = ⟨m - 1, by omega⟩ := Fin.ext hj1
-                  rw [heq, goodCfg_right hm hi (by omega) (by omega)]
+                  rw [heq, goodCfg_right hm hi]
                   simp [hmod, show (i + (m - 1)) % 3 = 0 by omega]
-                · rw [goodCfg_int hi (by omega) (by omega) (by omega) (by omega) (by omega)]
+                · rw [goodCfg_int hi]
                   simp [hmod, show (i + (j + 1)) % 3 = 0 by omega]
           omega
 

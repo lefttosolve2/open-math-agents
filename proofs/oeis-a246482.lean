@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a246482
 import Mathlib
+set_option maxHeartbeats 800000 in
+section
 
 namespace OMA.Edges246482
 open OMA.S_oeis_a246482 Finset PowerSeries
@@ -202,37 +204,28 @@ private def O5 (s : Mask) : ℤ :=
 private def O6 (s : Mask) : ℤ :=
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 64].getD (code s) 0
 
-set_option maxHeartbeats 800000 in
 private theorem baseE : ∀ s : Mask, (V g s 0 : ℤ) = E0 s := by decide +kernel
 
-set_option maxHeartbeats 800000 in
 private theorem baseO : ∀ s : Mask, (V g s 1 : ℤ) = O0 s := by decide +kernel
 
-set_option maxHeartbeats 800000 in
 private theorem advanceE0 : ∀ s : Mask,
     ∑ u ∈ s.powerset, O0 (s\u)*E0 u = E0 s + E1 s + E2 s + E3 s + E4 s + E5 s + E6 s := by decide +kernel
 
-set_option maxHeartbeats 800000 in
 private theorem advanceE1 : ∀ s : Mask,
     ∑ u ∈ s.powerset, O0 (s\u)*E1 u = E1 s + 2*E2 s + 3*E3 s + 4*E4 s + 5*E5 s + 6*E6 s := by decide +kernel
 
-set_option maxHeartbeats 800000 in
 private theorem advanceE2 : ∀ s : Mask,
     ∑ u ∈ s.powerset, O0 (s\u)*E2 u = E2 s + 3*E3 s + 6*E4 s + 10*E5 s + 15*E6 s := by decide +kernel
 
-set_option maxHeartbeats 800000 in
 private theorem advanceE3 : ∀ s : Mask,
     ∑ u ∈ s.powerset, O0 (s\u)*E3 u = E3 s + 4*E4 s + 10*E5 s + 20*E6 s := by decide +kernel
 
-set_option maxHeartbeats 800000 in
 private theorem advanceE4 : ∀ s : Mask,
     ∑ u ∈ s.powerset, O0 (s\u)*E4 u = E4 s + 5*E5 s + 15*E6 s := by decide +kernel
 
-set_option maxHeartbeats 800000 in
 private theorem advanceE5 : ∀ s : Mask,
     ∑ u ∈ s.powerset, O0 (s\u)*E5 u = E5 s + 6*E6 s := by decide +kernel
 
-set_option maxHeartbeats 800000 in
 private theorem advanceE6 : ∀ s : Mask,
     ∑ u ∈ s.powerset, O0 (s\u)*E6 u = E6 s := by decide +kernel
 
@@ -250,31 +243,24 @@ private theorem valueE (t : ℕ) (s : Mask) : (V g s (2*t) : ℤ) =
     push_cast
     ring
 
-set_option maxHeartbeats 800000 in
 private theorem advanceO0 : ∀ s : Mask,
     ∑ u ∈ s.powerset, O0 (s\u)*O0 u = O0 s + O1 s + O2 s + O3 s + O4 s + O5 s + O6 s := by decide +kernel
 
-set_option maxHeartbeats 800000 in
 private theorem advanceO1 : ∀ s : Mask,
     ∑ u ∈ s.powerset, O0 (s\u)*O1 u = O1 s + 2*O2 s + 3*O3 s + 4*O4 s + 5*O5 s + 6*O6 s := by decide +kernel
 
-set_option maxHeartbeats 800000 in
 private theorem advanceO2 : ∀ s : Mask,
     ∑ u ∈ s.powerset, O0 (s\u)*O2 u = O2 s + 3*O3 s + 6*O4 s + 10*O5 s + 15*O6 s := by decide +kernel
 
-set_option maxHeartbeats 800000 in
 private theorem advanceO3 : ∀ s : Mask,
     ∑ u ∈ s.powerset, O0 (s\u)*O3 u = O3 s + 4*O4 s + 10*O5 s + 20*O6 s := by decide +kernel
 
-set_option maxHeartbeats 800000 in
 private theorem advanceO4 : ∀ s : Mask,
     ∑ u ∈ s.powerset, O0 (s\u)*O4 u = O4 s + 5*O5 s + 15*O6 s := by decide +kernel
 
-set_option maxHeartbeats 800000 in
 private theorem advanceO5 : ∀ s : Mask,
     ∑ u ∈ s.powerset, O0 (s\u)*O5 u = O5 s + 6*O6 s := by decide +kernel
 
-set_option maxHeartbeats 800000 in
 private theorem advanceO6 : ∀ s : Mask,
     ∑ u ∈ s.powerset, O0 (s\u)*O6 u = O6 s := by decide +kernel
 
@@ -330,13 +316,10 @@ private theorem generating :
   simp only [map_add,map_sub,map_nsmul,coeff_mul_X_pow',coeff_X_pow,S,coeff_mk]
   by_cases hn : 12 ≤ n
   · simp (disch := omega) only [if_pos, if_neg, nsmul_eq_mul, value]
-    by_cases parity : n%2=0
-    · simp (disch := omega) only [if_pos, if_neg, P0, P1]
+    by_cases parity : n%2=0 <;> (
+      simp (disch := omega) only [if_pos, if_neg, P0, P1]
       push_cast [Nat.cast_sub (by omega : 1 ≤ n), Nat.cast_sub (by omega : 2 ≤ n), Nat.cast_sub (by omega : 3 ≤ n), Nat.cast_sub (by omega : 4 ≤ n), Nat.cast_sub (by omega : 5 ≤ n), Nat.cast_sub (by omega : 6 ≤ n), Nat.cast_sub (by omega : 7 ≤ n), Nat.cast_sub (by omega : 8 ≤ n), Nat.cast_sub (by omega : 9 ≤ n), Nat.cast_sub (by omega : 10 ≤ n), Nat.cast_sub (by omega : 11 ≤ n)]
-      ring
-    · simp (disch := omega) only [if_pos, if_neg, P0, P1]
-      push_cast [Nat.cast_sub (by omega : 1 ≤ n), Nat.cast_sub (by omega : 2 ≤ n), Nat.cast_sub (by omega : 3 ≤ n), Nat.cast_sub (by omega : 4 ≤ n), Nat.cast_sub (by omega : 5 ≤ n), Nat.cast_sub (by omega : 6 ≤ n), Nat.cast_sub (by omega : 7 ≤ n), Nat.cast_sub (by omega : 8 ≤ n), Nat.cast_sub (by omega : 9 ≤ n), Nat.cast_sub (by omega : 10 ≤ n), Nat.cast_sub (by omega : 11 ≤ n)]
-      ring
+      ring)
   · interval_cases n <;> norm_num [value,P0,P1]
 
 theorem result : type_of% @OMA.S_oeis_a246482.main := by

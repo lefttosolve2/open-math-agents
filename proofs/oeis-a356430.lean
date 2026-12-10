@@ -1,4 +1,8 @@
 import OMAStatements.S_oeis_a356430
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 1000000 in
+section
 
 /-!
 A proof of Scott R. Shannon's joint conjecture for OEIS A356430.
@@ -25,8 +29,6 @@ noncomputable def seq : ℕ → ℕ
   | 0 => 1
   | k+1 => (terms k).getD 0 0
 
-theorem seq_next (k : ℕ) : seq (k+2) = next (terms k) := rfl
-
 theorem terms_rev (k : ℕ) : (terms k).reverse = (List.range (k+2)).map seq := by
   induction k with
   | zero => rfl
@@ -44,7 +46,6 @@ private theorem unused_iff (k v : ℕ) :
     v ∉ terms k ↔ ∀ j < k+2, seq j ≠ v := by
   rw [← List.mem_reverse, terms_rev]
   simp
-
 
 private theorem canonical_step (k : ℕ) (hy : 1 < seq (k+1)) :
     IsLeast {v | admissible seq k v} (seq (k+2)) := by
@@ -144,7 +145,6 @@ theorem goes_large {f : ℕ → ℕ} (hf : GoodSeq f) (B : ℕ) : ∃ N, ∀ n �
   by_contra! h
   have := hb (show n ∈ f ⁻¹' Set.Iic B from h)
   omega
-
 
 end A430
 
@@ -298,12 +298,12 @@ theorem front_spec (f : ℕ → ℕ) (t : ℕ) {p : ℕ} (hp : 0 < p) :
   dsimp [k] at *
   omega
 
-theorem earlier_multiple {f : ℕ → ℕ} {t p v : ℕ} (hp : 0 < p) (hv : 0 < v)
-    (hd : p ∣ v) (hlt : v < front f t p) : v ∈ seen f t := by
+theorem earlier_multiple {f : ℕ → ℕ} {t p v : ℕ} (hp : 0 < p)
+    (hd : p ∣ v) (hlt : v < front f t p) (hv : 0 < v := by omega) : v ∈ seen f t := by
   by_contra h
   exact (Nat.not_le_of_gt hlt) ((front_spec f t hp).2 ⟨hv,hd,h⟩)
 
-theorem front_mono {f : ℕ → ℕ} {t u p : ℕ} (hp : 0 < p) (h : t ≤ u) :
+theorem front_mono {f : ℕ → ℕ} {t u p : ℕ} (h : t ≤ u) (hp : 0 < p := by decide) :
     front f t p ≤ front f u p := by
   obtain ⟨hpos,hd,hnew⟩ := (front_spec f u hp).1
   exact (front_spec f t hp).2 ⟨hpos,hd,fun hs => hnew (seen_mono h hs)⟩
@@ -339,7 +339,7 @@ theorem control_passed {f : ℕ → ℕ} (hf : GoodSeq f) {t k p : ℕ} (hk : k+
     (hp : p.Prime) (hd : p ∣ (f (k+1)).divisors.card) (hy : p ∣ f (k+2)) :
     f (k+2) < front f t p := by
   have he := output_eq_front hf hp hd hy
-  have hm := front_mono (f := f) hp.pos hk.le
+  have hm := front_mono (f := f) hk.le hp.pos
   apply lt_of_le_of_ne (he ▸ hm)
   intro hv
   exact (front_spec f t hp.pos).1.2.2 (mem_seen_iff.mpr ⟨k+2,hk,hv⟩)
@@ -394,7 +394,7 @@ theorem count_outputs_le {f : ℕ → ℕ} (hf : GoodSeq f) {t : ℕ} {U A : Fin
     _ = _ := (card_image_of_injective J inj).symm
     _ ≤ _ := card_le_card hout
 
-theorem front_le_mul (f : ℕ → ℕ) (hf : GoodSeq f) (t : ℕ) {p : ℕ} (hp : 0 < p) :
+theorem front_le_mul (f : ℕ → ℕ) (hf : GoodSeq f) (t : ℕ) {p : ℕ} (hp : 0 < p := by decide) :
     front f t p ≤ p*(t+1) := by
   by_contra! h
   let I := Icc 1 (t+1)
@@ -402,8 +402,8 @@ theorem front_le_mul (f : ℕ → ℕ) (hf : GoodSeq f) (t : ℕ) {p : ℕ} (hp 
     intro x hx
     obtain ⟨i,hi,rfl⟩ := mem_image.mp hx
     obtain ⟨h1,h2⟩ := mem_Icc.mp hi
-    exact earlier_multiple hp (Nat.mul_pos hp h1) (dvd_mul_right ..)
-      ((Nat.mul_le_mul_left _ h2).trans_lt h)
+    exact earlier_multiple hp (dvd_mul_right ..)
+      ((Nat.mul_le_mul_left _ h2).trans_lt h) (Nat.mul_pos hp h1)
   have hcard := card_le_card hs
   rw [card_image_of_injective _ (fun i j he => Nat.eq_of_mul_eq_mul_left hp he),
     seen_card hf] at hcard
@@ -578,7 +578,7 @@ theorem mem_exactMult {M x q e : ℕ} (hx : 0 < x) (hM : x ≤ M) (hq : q.Prime)
   simp only [exactMult, mem_sdiff, mem_multi, hq.pow_dvd_iff_le_factorization hx.ne', h]
   omega
 
-theorem exactMult_bound {M q e : ℕ} (hq : 0 < q) :
+theorem exactMult_bound {M q e : ℕ} (hq : 0 < q := by decide) :
     ((exactMult M q e).card : ℚ) ≤ (M : ℚ) * ((q:ℚ)-1) / q^(e+1) + 1 := by
   have hsub : multi M (q^(e+1)) ⊆ multi M (q^e) := by
     intro x hx
@@ -692,7 +692,7 @@ theorem tail_scaled (M A d r : ℕ) (hA : 2 ≤ A) (hd : 0 < d) :
     _ = (M:ℚ)*(∑ q ∈ Icc A M, 1/(q:ℚ)^(d+1)) := by rw [mul_sum]; simp [div_eq_mul_inv]
     _ ≤ _ := by gcongr
 
-theorem tail_bound (M A d : ℕ) (hA : 2 ≤ A) (hd : 0 < d) :
+theorem tail_bound (M A d : ℕ) (hA : 2 ≤ A := by decide) (hd : 0 < d := by decide) :
     ((tailPowers M A (d+1)).card:ℚ) ≤ (M:ℚ) * (1/(A:ℚ)^(d+1) + 1/((d:ℚ)*A^d)) := by
   simpa using tail_scaled M A d 0 hA hd
 
@@ -733,7 +733,7 @@ theorem high5_bound (M : ℕ) : ((highGates M 5).card : ℚ) ≤ 5*(M:ℚ)/48 :=
     obtain ⟨⟨hx,hM⟩,p,hp,hp5,hpd⟩ := mem_highGates.mp hx
     obtain ⟨q,hq,hqx,h⟩ := gate_power hx hp hpd
     exact mem_tailPowers hx hM hq.two_le hqx (dvd_trans (pow_dvd_pow q (by omega)) h)
-  have h := tail_bound M 2 3 (by decide) (by decide)
+  have h := tail_bound M 2 3
   norm_num at h
   have hc : ((highGates M 5).card:ℚ) ≤ (tailPowers M 2 4).card := by exact_mod_cast card_le_card sub
   linarith
@@ -786,24 +786,23 @@ theorem high7_bound (M : ℕ) : ((highGates M 7).card : ℚ) ≤ 99*(M:ℚ)/1000
   have u2 := card_union_q (s0 ∪ s1) s2
   have u3 := card_union_q (s0 ∪ s1 ∪ s2) s3
   have u4 := card_union_q (s0 ∪ s1 ∪ s2 ∪ s3) s4
-  have h0 := exactMult_bound (M := M) (q := 2) (e := 6) (by decide)
+  have h0 := exactMult_bound (M := M) (q := 2) (e := 6)
   change ((s0).card:ℚ) ≤ _ at h0
   norm_num at h0
   have h1 := multi_bound M (2^10)
   change ((s1).card:ℚ) ≤ _ at h1
   norm_num at h1
-  have h2 := exactMult_bound (M := M) (q := 3) (e := 6) (by decide)
+  have h2 := exactMult_bound (M := M) (q := 3) (e := 6)
   change ((s2).card:ℚ) ≤ _ at h2
   norm_num at h2
   have h3 := multi_bound M (3^10)
   change ((s3).card:ℚ) ≤ _ at h3
   norm_num at h3
-  have h4 := tail_bound M 5 5 (by decide) (by decide)
+  have h4 := tail_bound M 5 5
   change ((s4).card:ℚ) ≤ _ at h4
   norm_num at h4
   linarith [show (0:ℚ) ≤ M by positivity]
 
-set_option maxHeartbeats 700000 in
 /-- A predecessor offering the prime 5 has some prime valuation congruent to 4 modulo 5. -/
 theorem single5_bound (M : ℕ) : ((singleGate M 5).card : ℚ) ≤ 17*(M:ℚ)/400+5 := by
   let s0 := exactMult M 2 4
@@ -875,28 +874,28 @@ theorem single5_bound (M : ℕ) : ((singleGate M 5).card : ℚ) ≤ 17*(M:ℚ)/4
   have u8 := card_union_q (s0 ∪ s1 ∪ s2 ∪ s3 ∪ s4 ∪ s5 ∪ s6 ∪ s7) s8
   have u9 := card_union_q (s0 ∪ s1 ∪ s2 ∪ s3 ∪ s4 ∪ s5 ∪ s6 ∪ s7 ∪ s8) s9
   have u10 := card_union_q (s0 ∪ s1 ∪ s2 ∪ s3 ∪ s4 ∪ s5 ∪ s6 ∪ s7 ∪ s8 ∪ s9) s10
-  have h0 := exactMult_bound (M := M) (q := 2) (e := 4) (by decide)
+  have h0 := exactMult_bound (M := M) (q := 2) (e := 4)
   change ((s0).card:ℚ) ≤ _ at h0
   norm_num at h0
-  have h1 := exactMult_bound (M := M) (q := 2) (e := 9) (by decide)
+  have h1 := exactMult_bound (M := M) (q := 2) (e := 9)
   change ((s1).card:ℚ) ≤ _ at h1
   norm_num at h1
   have h2 := multi_bound M (2^14)
   change ((s2).card:ℚ) ≤ _ at h2
   norm_num at h2
-  have h3 := exactMult_bound (M := M) (q := 3) (e := 4) (by decide)
+  have h3 := exactMult_bound (M := M) (q := 3) (e := 4)
   change ((s3).card:ℚ) ≤ _ at h3
   norm_num at h3
   have h4 := multi_bound M (3^9)
   change ((s4).card:ℚ) ≤ _ at h4
   norm_num at h4
-  have h5 := exactMult_bound (M := M) (q := 5) (e := 4) (by decide)
+  have h5 := exactMult_bound (M := M) (q := 5) (e := 4)
   change ((s5).card:ℚ) ≤ _ at h5
   norm_num at h5
   have h6 := multi_bound M (5^9)
   change ((s6).card:ℚ) ≤ _ at h6
   norm_num at h6
-  have h7 := exactMult_bound (M := M) (q := 7) (e := 4) (by decide)
+  have h7 := exactMult_bound (M := M) (q := 7) (e := 4)
   change ((s7).card:ℚ) ≤ _ at h7
   norm_num at h7
   have h8 := multi_bound M (7^9)
@@ -905,7 +904,7 @@ theorem single5_bound (M : ℕ) : ((singleGate M 5).card : ℚ) ≤ 17*(M:ℚ)/4
   have h9 := multi_bound M (11^4)
   change ((s9).card:ℚ) ≤ _ at h9
   norm_num at h9
-  have h10 := tail_bound M 13 3 (by decide) (by decide)
+  have h10 := tail_bound M 13 3
   change ((s10).card:ℚ) ≤ _ at h10
   norm_num at h10
   linarith [show (0:ℚ) ≤ M by positivity]
@@ -1035,7 +1034,7 @@ theorem large_outputs {f : ℕ → ℕ} (hf : GoodSeq f) (h0 : f 0 = 1) (h1 : f 
     apply square_of_odd_count (hf.positive _).ne'
     intro hc
     have hle := output_le_front hf Nat.prime_two hc
-    exact (not_lt_of_ge (hle.trans (front_mono (by decide : 0<2) hk.le))) (mem_filter.mp hv).2
+    exact (not_lt_of_ge (hle.trans (front_mono hk.le (by decide : 0<2)))) (mem_filter.mp hv).2
 
 theorem record_control {f : ℕ → ℕ} (hf : GoodSeq f) (h0 : f 0 = 1) (h1 : f 1 = 2)
     {t : ℕ} (ht : 3 ≤ t) :
@@ -1073,7 +1072,7 @@ theorem record_control {f : ℕ → ℕ} (hf : GoodSeq f) (h0 : f 0 = 1) (h1 : f
     have hgt : H < x := by
       by_contra! hb
       exact hn (mem_multi.mpr ⟨hb,hz,hdv⟩)
-    exact mem_filter.mpr ⟨earlier_multiple hp.pos (by omega) ((dvd_mul_left p 2).trans hdv)
+    exact mem_filter.mpr ⟨earlier_multiple hp.pos ((dvd_mul_left p 2).trans hdv)
       (hv.trans_lt hpass),hgt⟩
   have hc := (card_le_card ins).trans (large_outputs hf h0 h1 t)
   rw [card_sdiff_of_subset sub,multi_card,multi_card] at hc
@@ -1174,8 +1173,8 @@ theorem wheel_mem {p v x : ℕ} {P : Finset ℕ} (hp : 0 < p) (hv : 0 < v) :
     rw [Nat.mul_comm]
     omega
 
-theorem wheel_estimate (p v : ℕ) (P : Finset ℕ) (hp : 0 < p) (hv : 0 < v)
-    (hP : ∀ q ∈ P, q.Prime) :
+theorem wheel_estimate (p v : ℕ) (P : Finset ℕ) (hp : 0 < p)
+    (hP : ∀ q ∈ P, q.Prime) (hv : 0 < v := by omega) :
     |((wheel p v P).card : ℚ) - v/(p:ℚ)*density P| ≤ (2:ℚ)^P.card := by
   let k := (v-1)/p
   have e := abs_le.mp (sieve_error P hP k)
@@ -1194,11 +1193,11 @@ theorem wheel_estimate (p v : ℕ) (P : Finset ℕ) (hp : 0 < p) (hv : 0 < v)
   constructor <;> nlinarith [mul_nonneg (sub_nonneg.mpr hka) hD.1,
     mul_nonneg (sub_nonneg.mpr hkb) hD.1]
 
-theorem wheel_seen {f : ℕ → ℕ} {t p v : ℕ} {P : Finset ℕ} (hp : 0 < p)
-    (hv : 0 < v) (hF : v ≤ front f t p) : wheel p v P ⊆ seen f t := by
+theorem wheel_seen {f : ℕ → ℕ} {t p v : ℕ} {P : Finset ℕ}
+    (hv : 0 < v) (hF : v ≤ front f t p) (hp : 0 < p := by decide) : wheel p v P ⊆ seen f t := by
   intro x hx
   obtain ⟨k,hk,rfl,hlt,_⟩ := (wheel_mem hp hv).mp hx
-  exact earlier_multiple hp (Nat.mul_pos hp hk) (dvd_mul_right ..) (hlt.trans_le hF)
+  exact earlier_multiple hp (dvd_mul_right ..) (hlt.trans_le hF) (Nat.mul_pos hp hk)
 
 theorem wheel_high {f : ℕ → ℕ} (hf : GoodSeq f) (h0 : f 0=1) (h1 : f 1=2)
     (t : ℕ) {p v b : ℕ} (hp : p.Prime) (hb : 3 ≤ b) (hbp : b ≤ p) (hv : 0 < v)
@@ -1207,7 +1206,7 @@ theorem wheel_high {f : ℕ → ℕ} (hf : GoodSeq f) (h0 : f 0=1) (h1 : f 1=2)
   have low (x : ℕ) (hx : x ∈ wheel p v (belowPrimes b)) : p ≤ x := by
     obtain ⟨k,hk,rfl,_⟩ := (wheel_mem hp.pos hv).mp hx
     exact Nat.le_mul_of_pos_right _ hk
-  apply count_outputs_le hf (wheel_seen hp.pos hv hF)
+  apply count_outputs_le hf (wheel_seen hv hF hp.pos)
     (fun hx => by have := low _ hx;omega) (fun hx => by have := low _ hx;omega)
   intro j hj hx
   obtain ⟨k,hk,he,_,hr⟩ := (wheel_mem hp.pos hv).mp hx
@@ -1239,7 +1238,7 @@ theorem large_front_lt {f : ℕ → ℕ} (hf : GoodSeq f) (h0 : f 0=1) (h1 : f 1
   let e := P.card
   have hfit := wheel_high hf h0 h1 t hp (by omega : 3 ≤ p) le_rfl (by omega : 0 < n) hF
   have hcount : ((wheel p n P).card : ℚ) ≤ A := by exact_mod_cast hfit
-  have hcard := abs_le.mp (wheel_estimate p n P hp.pos (by omega)
+  have hcard := abs_le.mp (wheel_estimate p n P hp.pos
     (fun q h => (below_mem.mp h).2))
   have hd := below_density p hp.two_le
   have hpq : (0:ℚ) < p := by exact_mod_cast hp.pos
@@ -1275,8 +1274,8 @@ theorem sevenBound {f : ℕ → ℕ} (hf : GoodSeq f) (h0 : f 0=1) (h1 : f 1=2) 
   have hv' := wheel_high hf h0 h1 t (by decide : Nat.Prime 7) (by decide : 3≤7) le_rfl hv le_rfl
   have hw : ((wheel 7 v (belowPrimes 7)).card : ℚ) ≤ (highGates (peak f t) 7).card := by
     exact_mod_cast hv'
-  have hse := (abs_le.mp (wheel_estimate 7 v (belowPrimes 7) (by decide) hv
-    (fun q h => (below_mem.mp h).2))).1
+  have hse := (abs_le.mp (wheel_estimate 7 v (belowPrimes 7) (by decide)
+    (fun q h => (below_mem.mp h).2) hv)).1
   have hP : belowPrimes 7 = {2,3,5} := by decide
   rw [hP] at hse hw
   norm_num [density] at hse
@@ -1296,7 +1295,7 @@ theorem front_record_bounds {f : ℕ → ℕ} (hf : GoodSeq f) (h0 : f 0=1) (h1 
   obtain ⟨p,hp,hpow,hpass,hpeak⟩ := record_control hf h0 h1 (by dsimp [t];omega : 3 ≤ t)
   have hs := gate_size (by omega : 262144 ≤ M) hpow
   have hfront : H ≤ 2*n := by
-    simpa only [t,show n-1+1=n by omega] using (front_le_mul f hf t (p := 2) (by decide))
+    simpa only [t,show n-1+1=n by omega] using (front_le_mul f hf t (p := 2))
   have hM := crude_record hn hmin hfront hs hpeak
   have hseven := sevenBound hf h0 h1 t
   have h7 : front f t 7 < n := by change 100*front f t 7 ≤ 26*M+30000 at hseven;omega
@@ -1323,7 +1322,7 @@ open scoped BigOperators
 def residueBlock (L U d r : ℕ) : Finset ℕ :=
   (Ico L U).filter (fun x => Nat.ModEq d x r)
 
-theorem residueBlock_bounds (L U d r : ℕ) (hd : 0 < d) (hLU : L ≤ U) :
+theorem residueBlock_bounds (L U d r : ℕ) (hLU : L ≤ U) (hd : 0 < d := by decide) :
     ((U : ℚ) - L) / d - 1 ≤ (residueBlock L U d r).card ∧
     ((residueBlock L U d r).card : ℚ) ≤ ((U : ℚ) - L) / d + 1 := by
   have hc := Nat.Ico_filter_modEq_card L U hd r
@@ -1386,7 +1385,7 @@ theorem fourthExceptions_bound (L U : ℕ) (hLU : L ≤ U) :
       have qpos : 0 < q := by have := (mem_Icc.mp hq).1; omega
       calc
         _ ≤ ((U : ℚ)-L) / ((q^4 : ℕ) : ℚ) + 1 :=
-          (residueBlock_bounds L U (q^4) 0 (by positivity) hLU).2
+          (residueBlock_bounds L U (q^4) 0 hLU (by positivity)).2
         _ = _ := by push_cast; ring
     _ = ((U : ℚ)-L) * (∑ q ∈ Icc 7 U.sqrt.sqrt, 1/(q : ℚ)^4) + (Icc 7 U.sqrt.sqrt).card := by
       simp [sum_add_distrib, mul_sum]
@@ -1397,8 +1396,6 @@ theorem fourthExceptions_bound (L U : ℕ) (hLU : L ≤ U) :
       linarith
 
 end A430
-
-
 
 namespace A430
 open Finset
@@ -1476,7 +1473,7 @@ theorem scaledClass_card_lower (L U : ℕ) (hLU : L ≤ U) (t : ValTriple) :
   rw [hc, Nat.cast_sum]
   have hs : ∑ r ∈ units30, (((U:ℚ)-L) / (scaleOf t * 30 : ℕ) - 1) ≤
       ∑ r ∈ units30, ((residueBlock L U (scaleOf t * 30) (scaleOf t * r)).card : ℚ) :=
-    sum_le_sum fun r _ => (residueBlock_bounds L U _ _ (by have := scales_positive t; positivity) hLU).1
+    sum_le_sum fun r _ => (residueBlock_bounds L U _ _ hLU (by have := scales_positive t; positivity)).1
   have hc8 : units30.card = 8 := by decide
   simp [hc8] at hs
   have he : ((U:ℚ)-L) * (8 / ((scaleOf t : ℚ)*30)) =
@@ -1500,8 +1497,6 @@ theorem cleanUnion_card_lower (L U : ℕ) (hLU : L ≤ U) :
 
 end A430
 
-
-
 namespace A430
 open Finset
 
@@ -1520,7 +1515,6 @@ private theorem prime_of_small_exponent {p e : ℕ} (hp : Nat.Prime p)
 private theorem prime_below_seven {q : ℕ} (hq : q.Prime) (h : q < 7) :
     q = 2 ∨ q = 3 ∨ q = 5 := by interval_cases q <;> norm_num at *
 
-set_option maxRecDepth 4096 in
 theorem cleanUnion_sdiff_subset (L U : ℕ) :
     cleanUnion L U \ fourthExceptions L U ⊆ (Ico L U).filter safe3 := by
   intro x hx
@@ -1582,14 +1576,12 @@ theorem safe3_count (L U : ℕ) (hLU : L ≤ U) :
 
 end A430
 
-
-
 namespace A430
 open Finset
 
 private theorem odd3_block_upper (L R : ℕ) (hle : L ≤ R) :
     6*(residueBlock L R 6 3).card ≤ R-L+6 := by
-  have h := (residueBlock_bounds L R 6 3 (by decide) hle).2
+  have h := (residueBlock_bounds L R 6 3 hle).2
   have h' : 6*((residueBlock L R 6 3).card : ℚ) ≤ (R:ℚ)-L+6 := by norm_num at h; linarith
   rw [← Nat.cast_sub hle] at h'
   exact_mod_cast h'
@@ -1645,8 +1637,8 @@ theorem front_three_catchup {f : ℕ → ℕ} (hf : GoodSeq f) (h0 : f 0=1) (h1 
   have hst : s ≤ t := by have := mem_range.mp hsi; omega
   change front f s 2 ≤ front f s 3 at hsc
   let L := front f s 2
-  have hLR : L ≤ R := hsc.trans (front_mono (by decide) hst)
-  have hLH : L ≤ H := front_mono (by decide) hst
+  have hLR : L ≤ R := hsc.trans (front_mono hst)
+  have hLH : L ≤ H := front_mono hst
   have hlpos : 0 < L := (front_spec f s (p:=2) (by decide)).1.1
   have hlast {j : ℕ} (h1j : s < j) (h2j : j ≤ t) : front f j 3 < front f j 2 := by
     by_contra! h
@@ -1661,7 +1653,7 @@ theorem front_three_catchup {f : ℕ → ℕ} (hf : GoodSeq f) (h0 : f 0=1) (h1 
     intro x hx
     obtain ⟨hmem,hclean⟩ := mem_filter.mp hx
     obtain ⟨hlo,hhi⟩ := mem_Ico.mp hmem
-    obtain ⟨i,hi,rfl⟩ := mem_seen_iff.mp (earlier_multiple (by decide) (hlpos.trans_le hlo) hclean.1 hhi)
+    obtain ⟨i,hi,rfl⟩ := mem_seen_iff.mp (earlier_multiple (by decide) hclean.1 hhi (hlpos.trans_le hlo))
     by_cases hb : i < s
     · have his : f i ∈ seen f s := mem_seen_iff.mpr ⟨i,hb,rfl⟩
       have hne : L ≠ f i := by
@@ -1685,8 +1677,8 @@ theorem front_three_catchup {f : ℕ → ℕ} (hf : GoodSeq f) (h0 : f 0=1) (h1 
     have hft := clean_next hf k (hk.symm ▸ hclean) (hk2.symm ▸ hlast (by omega) hit.le)
     rw [hk2] at hft
     have h3s := (front_spec f (i+1) (p:=3) (by decide)).1
-    have hpast := front_mono (f:=f) (p:=3) (by decide) (show s ≤ i + 1 by omega)
-    have hu := front_mono (f:=f) (p:=3) (by decide) hit.le
+    have hpast := front_mono (f:=f) (p:=3) (show s ≤ i + 1 by omega)
+    have hu := front_mono (f:=f) (p:=3) hit.le
     have hne : f (i+1) ≠ R := by
       intro h
       exact (front_spec f t (p:=3) (by decide)).1.2.2 (mem_seen_iff.mpr ⟨i+1,hit,h⟩)
@@ -1718,8 +1710,8 @@ end A430
 namespace A430
 open Finset
 
-theorem wheel_dvd {p v x : ℕ} {P : Finset ℕ} (hp : 0 < p) (hv : 0 < v)
-    (h : x ∈ wheel p v P) : p ∣ x := by
+theorem wheel_dvd {p v x : ℕ} {P : Finset ℕ} (hv : 0 < v)
+    (h : x ∈ wheel p v P) (hp : 0 < p := by decide) : p ∣ x := by
   obtain ⟨k,_,rfl,_⟩ := (wheel_mem hp hv).mp h
   exact dvd_mul_right ..
 
@@ -1728,8 +1720,8 @@ theorem wheel_avoids {p v x q : ℕ} {P : Finset ℕ} (hp : 0 < p) (hv : 0 < v)
   obtain ⟨k,_,rfl,_,hk⟩ := (wheel_mem hp hv).mp h
   exact fun d => hk q hqP ((hq.dvd_mul.mp d).resolve_left hd)
 
-theorem mem_wheel_of {x p v : ℕ} {P : Finset ℕ} (hp : 0 < p) (hx : 0 < x) (hv : x < v)
-    (hd : p ∣ x) (h : ∀ q ∈ P, ¬q ∣ x) : x ∈ wheel p v P := by
+theorem mem_wheel_of {x p v : ℕ} {P : Finset ℕ} (hx : 0 < x) (hv : x < v)
+    (hd : p ∣ x) (h : ∀ q ∈ P, ¬q ∣ x) (hp : 0 < p := by decide) : x ∈ wheel p v P := by
   obtain ⟨k,rfl⟩ := hd
   exact (wheel_mem hp (hx.trans hv)).mpr ⟨k,Nat.pos_of_mul_pos_left hx,rfl,hv,
     fun q hq hd => h q hq (dvd_mul_of_dvd_right hd _)⟩
@@ -1739,8 +1731,8 @@ theorem small_wheels (v : ℕ) (hv : 0 < v) :
     |((wheel 3 v (belowPrimes 3)).card : ℚ) - v/6| ≤ 2 ∧
     |((wheel 5 v (belowPrimes 5)).card : ℚ) - v/15| ≤ 4 ∧
     |((wheel 35 v (belowPrimes 5)).card : ℚ) - v/105| ≤ 4 := by
-  have E (p b : ℕ) (hp : 0 < p) := wheel_estimate p v (belowPrimes b) hp hv
-    (fun q h => (below_mem.mp h).2)
+  have E (p b : ℕ) (hp : 0 < p) := wheel_estimate p v (belowPrimes b) hp
+    (fun q h => (below_mem.mp h).2) hv
   have d2 : density (belowPrimes 2) = 1 := by
     rw [show belowPrimes 2 = ∅ by decide]; simp [density]
   have d3 : density (belowPrimes 3) = 1/2 := by
@@ -1795,12 +1787,12 @@ theorem total_upper {f : ℕ → ℕ} (hf : GoodSeq f) (h0 : f 0=1) (h1 : f 1=2)
     · apply mem_union_left
       apply mem_union_left
       apply mem_union_left
-      exact mem_wheel_of (by decide) hxpos hh h2 (by rw [show belowPrimes 2=∅ by decide]; simp)
+      exact mem_wheel_of hxpos hh h2 (by rw [show belowPrimes 2=∅ by decide]; simp)
     by_cases h3 : 3∣x
     · apply mem_union_left
       apply mem_union_left
       apply mem_union_right
-      exact mem_wheel_of (by decide) hxpos hh h3 (by simpa [show belowPrimes 3={2} by decide] using h2)
+      exact mem_wheel_of hxpos hh h3 (by simpa [show belowPrimes 3={2} by decide] using h2)
     exact mem_union_right _ (mem_filter.mpr ⟨hx,h2,h3,h⟩)
   have hb : t ≤ W2.card + W3.card + E.card + T.card + 1 := by
     calc
@@ -1838,14 +1830,14 @@ theorem disjoint_lower {f : ℕ → ℕ} (hf : GoodSeq f) {t n : ℕ}
   let W3 := wheel 3 R (belowPrimes 3)
   let W5 := wheel 5 n (belowPrimes 5)
   have d23 : Disjoint W2 W3 := disjoint_left.mpr (fun x ha hb =>
-    wheel_avoids (by decide) hR Nat.prime_two (by decide) (by decide) hb (wheel_dvd (by decide) hH ha))
+    wheel_avoids (by decide) hR Nat.prime_two (by decide) (by decide) hb (wheel_dvd hH ha))
   have d25 : Disjoint W2 W5 := disjoint_left.mpr (fun x ha hb =>
-    wheel_avoids (by decide) hn Nat.prime_two (by decide) (by decide) hb (wheel_dvd (by decide) hH ha))
+    wheel_avoids (by decide) hn Nat.prime_two (by decide) (by decide) hb (wheel_dvd hH ha))
   have d35 : Disjoint W3 W5 := disjoint_left.mpr (fun x ha hb =>
-    wheel_avoids (by decide) hn Nat.prime_three (by decide) (by decide) hb (wheel_dvd (by decide) hR ha))
+    wheel_avoids (by decide) hn Nat.prime_three (by decide) (by decide) hb (wheel_dvd hR ha))
   have hsub : W2 ∪ W3 ∪ W5 ⊆ seen f t := union_subset
-    (union_subset (wheel_seen (by decide) hH le_rfl) (wheel_seen (by decide) hR le_rfl))
-    (wheel_seen (by decide) hn hF)
+    (union_subset (wheel_seen hH le_rfl) (wheel_seen hR le_rfl))
+    (wheel_seen hn hF)
   have hc := card_le_card hsub
   rw [card_union_of_disjoint (disjoint_union_left.mpr ⟨d25,d35⟩),card_union_of_disjoint d23,
     seen_card hf] at hc
@@ -1867,7 +1859,7 @@ theorem five_gate_budget {f : ℕ → ℕ} (hf : GoodSeq f) (h0 : f 0=1) (h1 : f
   let W := wheel 5 n (belowPrimes 5)
   let V := wheel 35 F7 (belowPrimes 5)
   have hF7 : 0 < F7 := (front_spec f t (p := 7) (by decide)).1.1
-  have dv (x : ℕ) (h : x ∈ W) : 5 ∣ x := wheel_dvd (by decide) hn h
+  have dv (x : ℕ) (h : x ∈ W) : 5 ∣ x := wheel_dvd hn h
   have avoid (x : ℕ) (hx : x ∈ W) (q : ℕ) (hq : q ∈ belowPrimes 5) : ¬q ∣ x := by
     obtain ⟨hl,hp⟩ := below_mem.mp hq
     have hq5 : ¬q ∣ 5 := by
@@ -1877,7 +1869,7 @@ theorem five_gate_budget {f : ℕ → ℕ} (hf : GoodSeq f) (h0 : f 0=1) (h1 : f
       · omega
     exact wheel_avoids (by decide) hn hp hq hq5 hx
   have hdelta : (W \ V).card ≤ (singleGate M 5 ∪ highGates M 11).card := by
-    apply count_outputs_le hf (sdiff_subset.trans (wheel_seen (by decide) hn hF))
+    apply count_outputs_le hf (sdiff_subset.trans (wheel_seen hn hF))
     · intro hx
       have h := dv _ (mem_sdiff.mp hx).1
       rw [h0] at h
@@ -1906,7 +1898,7 @@ theorem five_gate_budget {f : ℕ → ℕ} (hf : GoodSeq f) (h0 : f 0=1) (h1 : f
       apply hnv
       have h35 : 35 ∣ f (k+2) :=
         Nat.Coprime.mul_dvd_of_dvd_of_dvd (by decide : Nat.Coprime 5 7) (dv _ hw) hy
-      exact mem_wheel_of (by decide) (hf.positive _) (control_passed hf hk hp hd hy) h35 (avoid _ hw)
+      exact mem_wheel_of (hf.positive _) (control_passed hf hk hp hd hy) h35 (avoid _ hw)
   have hc : W.card ≤ (singleGate M 5).card + (highGates M 11).card + V.card := by
     have hsplit : W.card ≤ (W \ V).card + V.card := card_le_card_sdiff_add_card
     have hu := card_union_le (singleGate M 5) (highGates M 11)
@@ -2034,7 +2026,7 @@ private theorem medium_crude {f : ℕ → ℕ} (hf : GoodSeq f) (h0 : f 0=1) (h1
   obtain ⟨p,hp,hpow,hpass,hpeak⟩ := record_control hf h0 h1 (by dsimp [t];omega : 3 ≤ t)
   have hs := medium_gate_size (by omega : 16384 ≤ M) hpow
   have hfront : front f t 2 ≤ 2*n := by
-    simpa only [t,show n-1+1=n by omega] using (front_le_mul f hf t (p := 2) (by decide))
+    simpa only [t,show n-1+1=n by omega] using (front_le_mul f hf t (p := 2))
   have hE : 128 ≤ M.sqrt := Nat.le_sqrt.mpr (by omega)
   have hsq := Nat.sqrt_le M
   have hsmall : 128*M.sqrt ≤ M := (Nat.mul_le_mul_right _ hE).trans hsq
@@ -2053,7 +2045,7 @@ private theorem medium_high_front {f : ℕ → ℕ} (hf : GoodSeq f) (h0 : f 0=1
   let e := P.card
   have hfit := wheel_high hf h0 h1 t hp (by omega : 3 ≤ p) le_rfl (by omega : 0 < n) hF
   have hcount : ((wheel p n P).card : ℚ) ≤ A := by exact_mod_cast hfit
-  have hcard := abs_le.mp (wheel_estimate p n P hp.pos (by omega)
+  have hcard := abs_le.mp (wheel_estimate p n P hp.pos
     (fun q h => (below_mem.mp h).2))
   have hd := below_density p hp.two_le
   have hpq : (0:ℚ) < p := by exact_mod_cast hp.pos
@@ -2161,7 +2153,7 @@ theorem medium_large_outputs {f : ℕ → ℕ} (hf : GoodSeq f) (ha : MediumAnch
   have hlarge {j : ℕ} (hj : f j ∈ U) : 16384 ≤ j := by
     by_contra! h
     have hp := val_le_peak (f:=f) h
-    have hF := front_mono (f:=f) (by decide : 0<2) ht
+    have hF := front_mono (f:=f) ht (by decide : 0<2)
     have hhigh := (mem_filter.mp hj).2
     have hc := ha.peak_before
     omega
@@ -2177,7 +2169,7 @@ theorem medium_large_outputs {f : ℕ → ℕ} (hf : GoodSeq f) (ha : MediumAnch
         apply square_of_odd_count (hf.positive _).ne'
         intro hgate
         have hle := output_le_front hf Nat.prime_two hgate
-        exact (not_lt_of_ge (hle.trans (front_mono (by decide : 0<2) hk.le))) (mem_filter.mp hv).2
+        exact (not_lt_of_ge (hle.trans (front_mono hk.le (by decide : 0<2)))) (mem_filter.mp hv).2
       · intro h
         obtain ⟨j,hj,he⟩ := mem_seen_iff.mp (mem_filter.mp h).1
         have hki := hf.injective he
@@ -2226,7 +2218,7 @@ theorem medium_record_control {f : ℕ → ℕ} (hf : GoodSeq f) (h0 : f 0 = 1) 
     have hgt : H < x := by
       by_contra! hb
       exact hn (mem_multi.mpr ⟨hb,hz,hdv⟩)
-    exact mem_filter.mpr ⟨earlier_multiple hp.pos (by omega) ((dvd_mul_left p 2).trans hdv)
+    exact mem_filter.mpr ⟨earlier_multiple hp.pos ((dvd_mul_left p 2).trans hdv)
       (hv.trans_lt hpass),hgt⟩
   have hc := (card_le_card ins).trans (show ((seen f t).filter fun x => front f t 2 < x).card ≤ (peak f t).sqrt-110 by
     have := medium_large_outputs hf ha ht; omega)
@@ -2240,7 +2232,6 @@ theorem medium_record_control {f : ℕ → ℕ} (hf : GoodSeq f) (h0 : f 0 = 1) 
   change M ≤ H + d*(M.sqrt-110+1)
   rw [Nat.mul_add,Nat.mul_one] at h3' ⊢
   omega
-
 
 end A430
 
@@ -2372,7 +2363,6 @@ theorem medium_safe3_count (L U : ℕ) (hLU : L ≤ U) :
   rw [← Nat.cast_sub hLU] at hint
   exact_mod_cast hint
 
-
 end A430
 
 /- MediumCross -/
@@ -2380,7 +2370,7 @@ namespace A430
 open Finset
 private theorem mid_odd3_block_upper (L R : ℕ) (hle : L ≤ R) :
     6*(residueBlock L R 6 3).card ≤ R-L+6 := by
-  have h := (residueBlock_bounds L R 6 3 (by decide) hle).2
+  have h := (residueBlock_bounds L R 6 3 hle).2
   have h' : 6*((residueBlock L R 6 3).card : ℚ) ≤ (R:ℚ)-L+6 := by norm_num at h; linarith
   rw [← Nat.cast_sub hle] at h'
   exact_mod_cast h'
@@ -2421,8 +2411,8 @@ theorem medium_three_catchup {f : ℕ → ℕ} (hf : GoodSeq f) (h0 : f 0=1) (_h
   have hst : s ≤ t := by have := mem_range.mp hsi; omega
   change front f s 2 ≤ front f s 3 at hsc
   let L := front f s 2
-  have hLR : L ≤ R := hsc.trans (front_mono (by decide) hst)
-  have hLH : L ≤ H := front_mono (by decide) hst
+  have hLR : L ≤ R := hsc.trans (front_mono hst)
+  have hLH : L ≤ H := front_mono hst
   have hlpos : 0 < L := (front_spec f s (p:=2) (by decide)).1.1
   have hlast {j : ℕ} (h1j : s < j) (h2j : j ≤ t) : front f j 3 < front f j 2 := by
     by_contra! h
@@ -2437,7 +2427,7 @@ theorem medium_three_catchup {f : ℕ → ℕ} (hf : GoodSeq f) (h0 : f 0=1) (_h
     intro x hx
     obtain ⟨hmem,hclean⟩ := mem_filter.mp hx
     obtain ⟨hlo,hhi⟩ := mem_Ico.mp hmem
-    obtain ⟨i,hi,rfl⟩ := mem_seen_iff.mp (earlier_multiple (by decide) (hlpos.trans_le hlo) hclean.1 hhi)
+    obtain ⟨i,hi,rfl⟩ := mem_seen_iff.mp (earlier_multiple (by decide) hclean.1 hhi (hlpos.trans_le hlo))
     by_cases hb : i < s
     · have his : f i ∈ seen f s := mem_seen_iff.mpr ⟨i,hb,rfl⟩
       have hne : L ≠ f i := by
@@ -2461,8 +2451,8 @@ theorem medium_three_catchup {f : ℕ → ℕ} (hf : GoodSeq f) (h0 : f 0=1) (_h
     have hft := mid_clean_next hf k (hk.symm ▸ hclean) (hk2.symm ▸ hlast (by omega) hit.le)
     rw [hk2] at hft
     have h3s := (front_spec f (i+1) (p:=3) (by decide)).1
-    have hpast := front_mono (f:=f) (p:=3) (by decide) (show s ≤ i + 1 by omega)
-    have hu := front_mono (f:=f) (p:=3) (by decide) hit.le
+    have hpast := front_mono (f:=f) (p:=3) (show s ≤ i + 1 by omega)
+    have hu := front_mono (f:=f) (p:=3) hit.le
     have hne : f (i+1) ≠ R := by
       intro h
       exact (front_spec f t (p:=3) (by decide)).1.2.2 (mem_seen_iff.mpr ⟨i+1,hit,h⟩)
@@ -2510,28 +2500,28 @@ theorem medium_disjoint_lower {f : ℕ → ℕ} (hf : GoodSeq f) {t n : ℕ}
   let W3 := wheel 3 R (belowPrimes 3)
   let W5 := wheel 5 n (belowPrimes 5)
   have d23 : Disjoint W2 W3 := disjoint_left.mpr (fun x ha hb =>
-    wheel_avoids (by decide) hR Nat.prime_two (by decide) (by decide) hb (wheel_dvd (by decide) hH ha))
+    wheel_avoids (by decide) hR Nat.prime_two (by decide) (by decide) hb (wheel_dvd hH ha))
   have d25 : Disjoint W2 W5 := disjoint_left.mpr (fun x ha hb =>
-    wheel_avoids (by decide) hn Nat.prime_two (by decide) (by decide) hb (wheel_dvd (by decide) hH ha))
+    wheel_avoids (by decide) hn Nat.prime_two (by decide) (by decide) hb (wheel_dvd hH ha))
   have d35 : Disjoint W3 W5 := disjoint_left.mpr (fun x ha hb =>
-    wheel_avoids (by decide) hn Nat.prime_three (by decide) (by decide) hb (wheel_dvd (by decide) hR ha))
+    wheel_avoids (by decide) hn Nat.prime_three (by decide) (by decide) hb (wheel_dvd hR ha))
   have hsub : W2 ∪ W3 ∪ W5 ⊆ seen f t := union_subset
-    (union_subset (wheel_seen (by decide) hH le_rfl) (wheel_seen (by decide) hR le_rfl))
-    (wheel_seen (by decide) hn hF)
+    (union_subset (wheel_seen hH le_rfl) (wheel_seen hR le_rfl))
+    (wheel_seen hn hF)
   let W7 := wheel 7 5000 (belowPrimes 7)
-  have h7t := wheel_seen (f:=f) (t:=t) (P:=belowPrimes 7) (by decide : 0<7) (by decide : 0<5000)
-    (ha.seven.trans (front_mono (by decide) ht0))
+  have h7t := wheel_seen (f:=f) (t:=t) (P:=belowPrimes 7) (by decide : 0<5000)
+    (ha.seven.trans (front_mono ht0)) (by decide : 0<7)
   have hx {p : ℕ} {Y : Finset ℕ} (hp : p.Prime) (hplt : p<7) (hY : ∀ x∈Y, p∣x) : Disjoint Y W7 := by
     refine disjoint_left.mpr ?_
     intro x hy hw
     have hnd : ¬p∣7 := fun h => (Nat.ne_of_lt hplt) ((Nat.prime_dvd_prime_iff_eq hp (by decide)).mp h)
     exact wheel_avoids (by decide : 0<7) (by decide : 0<5000) hp (below_mem.mpr ⟨hplt,hp⟩) hnd hw (hY x hy)
   have hd7 : Disjoint (W2∪W3∪W5) W7 := disjoint_union_left.mpr ⟨disjoint_union_left.mpr
-     ⟨hx Nat.prime_two (by decide) (fun _ h => wheel_dvd (by decide) hH h),
-      hx Nat.prime_three (by decide) (fun _ h => wheel_dvd (by decide) hR h)⟩,
-      hx (by decide : Nat.Prime 5) (by decide) (fun _ h => wheel_dvd (by decide) hn h)⟩
-  have h7 := (abs_le.mp (wheel_estimate 7 5000 (belowPrimes 7) (by decide) (by decide)
-    (fun q h => (below_mem.mp h).2))).1
+     ⟨hx Nat.prime_two (by decide) (fun _ h => wheel_dvd hH h),
+      hx Nat.prime_three (by decide) (fun _ h => wheel_dvd hR h)⟩,
+      hx (by decide : Nat.Prime 5) (by decide) (fun _ h => wheel_dvd hn h)⟩
+  have h7 := (abs_le.mp (wheel_estimate 7 5000 (belowPrimes 7) (by decide)
+    (fun q h => (below_mem.mp h).2) (by decide))).1
   have hD : density (belowPrimes 7) = (4:ℚ)/15 := by decide +kernel
   have hC : (2:ℚ)^(belowPrimes 7).card = 8 := by decide +kernel
   change -(2:ℚ)^(belowPrimes 7).card ≤ (W7.card:ℚ) - (5000:ℚ)/7*density (belowPrimes 7) at h7
@@ -2546,7 +2536,6 @@ theorem medium_disjoint_lower {f : ℕ → ℕ} (hf : GoodSeq f) {t n : ℕ}
   have h5 := (abs_le.mp (small_wheels n hn).2.2.1).1
   change (H:ℚ)/2 + (R:ℚ)/6 + (n:ℚ)/15+180 ≤ t + 7
   linarith
-
 
 end A430
 
@@ -2587,7 +2576,7 @@ theorem medium_separated {f : ℕ → ℕ} (hf : GoodSeq f) (h0 : f 0=1) (h1 : f
     (Nat.mul_le_mul_right _ (show 2*p ≤ 6 by omega)) _)
   have hm' : M+654 ≤ H+6*E := by omega
   have hmaxq : (M:ℚ)+654 ≤ H+6*(E:ℚ) := by exact_mod_cast hm'
-  have hHH : H ≤ 2*n := by simpa only [H,ht] using (front_le_mul f hf t (p:=2) (by decide))
+  have hHH : H ≤ 2*n := by simpa only [H,ht] using (front_le_mul f hf t (p:=2))
   have hHHq : (H:ℚ) ≤ 2*(n:ℚ) := by exact_mod_cast hHH
   have hqd : H.sqrt.sqrt ≤ 27 := by
     have htmp : H ≤ 524288 := by omega
@@ -2723,12 +2712,6 @@ def step (s : State) : Option State := do
     let b := insertFront s.normalFront s.normalBits (z-z/3)
     some ⟨u,r,b.1,b.2,s.thirdFront,s.thirdBits⟩
 
-def run : Nat → State → Option State
-  | 0, s => some s
-  | k+1, s => match step s with
-    | none => none
-    | some t => run k t
-
 end A355269
 
 /- Weights -/
@@ -2742,12 +2725,6 @@ def factorWeight (weight : Nat) : Nat → Nat → Nat → Nat
     if p=n then (weight+1)*acc else
     let w := strip 24 (n/p) p 1
     factorWeight weight fuel w.1 (acc*(weight*w.2+1))
-
-theorem factorGcd_eq (k n acc : Nat) :
-    factorGcd k n acc = factorWeight 2 k n acc := by
-  induction k generalizing n acc with
-  | zero => rfl
-  | succ k ih => simp [factorGcd,factorWeight,ih]
 
 end A355269
 
@@ -2790,14 +2767,12 @@ end A355269
 /- PrimeTreeData -/
 namespace A355269
 def trialTree : FactorTree := (.pair 0xc8ce0e2635e9d6900c39bcff53a0b91a49f291aa80f6e276bddb0e9e84277e3f5af3ffe908f95f81ecf4d75019af36058a322268537db84700c666d64c51cb8df0335fe411bd2db770ad80464a5f9a703b1ee62490686cf7f2a2f331f35d61f4ccdc0188a123654a4bddd01d72689d36117cc1846393f319918e57655e61b7f476de9aff5385911db0884bff292f10092af1afa8b80c74ae9ea8b128ed3e8378ac4c607d3b3594a0c4a37bf14e091f07c5f255968e867920fbd2af551d1f57c7d182d (.pair 0x6ab773d4e0c91d61fb5e923003e83afd08e7abe32f0bcc2d1847a55ace27cb9c9e3c253dfabf0d401773b129199dae951a788b2474e9374afc9c9dfa724a581a76e24d1dfe21a5654e4bd477f3fc64a5804fe7d2ad (.pair 0x129a58002b8ff52dc25b7cd17be3dbfa268fb63f10e89a2cc06ae0df2d5b15a80df3919d141 (.pair 0x404b1388841c66fce98adf253f35b355 (.pair 0xe3791ca76a32b9 (.pair 0x65e88f (.pair 0x143 (.leaf 17) (.leaf 19)) (.pair 0x50c5 (.leaf 23) (.pair 0x383 (.leaf 29) (.leaf 31)))) (.pair 0x23b6d0437 (.pair 0xfecf (.leaf 37) (.pair 0x6e3 (.leaf 41) (.leaf 43))) (.pair 0x23e19 (.leaf 47) (.pair 0xc37 (.leaf 53) (.leaf 59))))) (.pair 0x485b2c5de43e46e77d (.pair 0x63bed507 (.pair 0xff7 (.leaf 61) (.leaf 67)) (.pair 0x63f71 (.leaf 71) (.pair 0x1687 (.leaf 73) (.leaf 79)))) (.pair 0xb9b457e25b (.pair 0xaeefb (.leaf 83) (.pair 0x21b9 (.leaf 89) (.leaf 97))) (.pair 0x10fc21 (.leaf 101) (.pair 0x2b0d (.leaf 103) (.leaf 107)))))) (.pair 0x4a127bbc30ccd7c93308e020c1950bad110ef61be3d (.pair 0x4f748b0ee77ed05306d1 (.pair 0x689538671 (.pair 0x301d (.leaf 109) (.leaf 113)) (.pair 0x22c765 (.leaf 127) (.pair 0x461b (.leaf 131) (.leaf 137)))) (.pair 0xc27df857661 (.pair 0x2fb841 (.leaf 139) (.pair 0x57e3 (.leaf 149) (.leaf 151))) (.pair 0x413621 (.leaf 157) (.pair 0x6a55 (.leaf 163) (.leaf 167))))) (.pair 0xeea7f978100656605e2b3ad (.pair 0x2505159dd491 (.pair 0x5586a3 (.leaf 173) (.pair 0x7e8f (.leaf 179) (.leaf 181))) (.pair 0x6ecf3b (.leaf 191) (.pair 0x9485 (.leaf 193) (.leaf 197)))) (.pair 0x6725b4e64b5d (.pair 0x8ee05b (.leaf 199) (.pair 0xb7cd (.leaf 211) (.leaf 223))) (.pair 0xb8d0a7 (.leaf 227) (.pair 0xd06d (.leaf 229) (.leaf 233))))))) (.pair 0x5bc8ef210534f0333af65d67e30379b977d0929719bf4754265054647877b8356bd19434d66e3575554369f0c5413a6d (.pair 0x1c91ec2f4c26215fd0a799722aa01ec1416e67159ed9af (.pair 0x17c4fc695247616a3f4e573 (.pair 0xe384dd5e23 (.pair 0xe0ff (.leaf 239) (.leaf 241)) (.pair 0x102dedd (.leaf 251) (.pair 0x10807 (.leaf 257) (.leaf 263)))) (.pair 0x1abeb5831c871 (.pair 0x1341eff (.leaf 269) (.pair 0x1253b (.leaf 271) (.leaf 277))) (.pair 0x163888f (.leaf 281) (.pair 0x143e7 (.leaf 283) (.leaf 293))))) (.pair 0x133b3c9f5f921d0507000bd5 (.pair 0x2da147fe0d3 (.pair 0x174f5 (.leaf 307) (.leaf 311)) (.pair 0x1f521a7 (.leaf 313) (.pair 0x199df (.leaf 317) (.leaf 331)))) (.pair 0x6be50caf337b7 (.pair 0x26ebcbf (.leaf 337) (.pair 0x1d90f (.leaf 347) (.leaf 349))) (.pair 0x2c5ab09 (.leaf 353) (.pair 0x202a9 (.leaf 359) (.leaf 367)))))) (.pair 0x3366efb5eeaf4a726f7f3e8d533f82c4f01179211ab55f560a3 (.pair 0x91df9acab83c34b6fdbbf061 (.pair 0x79ad35eaf89 (.pair 0x22837 (.leaf 373) (.leaf 379)) (.pair 0x386863f (.leaf 383) (.pair 0x25b41 (.leaf 389) (.leaf 397)))) (.pair 0x132e89e9376c19 (.pair 0x418949b (.leaf 401) (.pair 0x29d6b (.leaf 409) (.leaf 419))) (.pair 0x4aedb5b (.leaf 421) (.pair 0x2d8ff (.leaf 431) (.leaf 433))))) (.pair 0x5a353827d7e49aa3c7f5011bf83 (.pair 0x1e42a1927fce7f (.pair 0x534666d (.leaf 439) (.pair 0x308fb (.leaf 443) (.leaf 449))) (.pair 0x5d0651b (.leaf 457) (.pair 0x341c3 (.leaf 461) (.leaf 463)))) (.pair 0x2fb272597f54fd (.pair 0x67e44fb (.leaf 467) (.pair 0x38f39 (.leaf 479) (.leaf 487))) (.pair 0x7587c67 (.leaf 491) (.pair 0x3d475 (.leaf 499) (.leaf 503)))))))) (.pair 0x1e1b4cac263760e279761f88bfdd9093e3620e7921f6c95019ef1d0864c0937f95fbaa1c0c585c13834bae00be5b9ca3b1c9f7ff59f27528adf0eea2db2c1a9a2bfb67291385460946a0e4ca0231681ce9617ae2614ea3c72c39fcb6d0e9bc721a19bcde58ec3c89b82b2f688b81 (.pair 0x1ceb05e4c26f8160ef14b724fde399d50a155ade121838527e585f8e38a10c7ca7753ea21e39998a8484f3372b056c4b863096f5ef (.pair 0x47fd7018f9ee2b7301cdcc659b333ddd5dd68df49a247efa10b (.pair 0x11e07160deb2f40062420baf87 (.pair 0x255420942871 (.pair 0x40be5 (.leaf 509) (.leaf 521)) (.pair 0x939999d (.leaf 523) (.pair 0x483f7 (.leaf 541) (.leaf 547)))) (.pair 0x7a994883349377 (.pair 0xaa2acff (.leaf 557) (.pair 0x4e35b (.leaf 563) (.leaf 569))) (.pair 0xb870189 (.leaf 571) (.pair 0x52b0b (.leaf 577) (.leaf 587))))) (.pair 0x406eaf02d7b8127a6cc98d7b5d (.pair 0x483e9d684ad5 (.pair 0x56b87 (.leaf 593) (.leaf 599)) (.pair 0xd5445c3 (.leaf 601) (.pair 0x5ad7b (.leaf 607) (.leaf 613)))) (.pair 0xe451352ebca269 (.pair 0xe5d4485 (.leaf 617) (.pair 0x5f5bd (.leaf 619) (.leaf 631))) (.pair 0xfe50d95 (.leaf 641) (.pair 0x65915 (.leaf 643) (.leaf 647)))))) (.pair 0x66d584dbfa932d0acc7c2a9235d025e0911769c9829f80eae5d552d (.pair 0xc8901778bf857346a67c98abb7 (.pair 0x75dec461f00f (.pair 0x690f7 (.leaf 653) (.leaf 659)) (.pair 0x11f36ba9 (.leaf 661) (.pair 0x6f3c5 (.leaf 673) (.leaf 677)))) (.pair 0x1b399405df9e1d9 (.pair 0x13b8340d (.leaf 683) (.pair 0x76427 (.leaf 691) (.leaf 701))) (.pair 0x1616f5fd (.leaf 709) (.pair 0x7f9d9 (.leaf 719) (.leaf 727))))) (.pair 0x8342192519f04a2da69675c044e3b (.pair 0x26a9c83b1da0183 (.pair 0x17fd41e1 (.leaf 733) (.pair 0x860d5 (.leaf 739) (.leaf 743))) (.pair 0x19c977e3 (.leaf 751) (.pair 0x8ca4d (.leaf 757) (.leaf 761)))) (.pair 0x36518f1ed35fae9 (.pair 0x1be2655f (.leaf 769) (.pair 0x9485f (.leaf 773) (.leaf 787))) (.pair 0x1f2afcb7 (.leaf 797) (.pair 0xa02e3 (.leaf 809) (.leaf 811))))))) (.pair 0x10a85a34d72271600d2e66862f14f42697f4569d1e66463d607df4ac3c34477f3f8371b586a24bb637c95b6bd7df423f7560e566bdb07b0858f (.pair 0x27de70581d76c11a6805839ff571556d355468293cba55421bf70f14b (.pair 0x805f914875686d3aa08ead1974f (.pair 0x1617af25e97db (.pair 0xa4f63 (.leaf 821) (.leaf 823)) (.pair 0x2248eb29 (.leaf 827) (.pair 0xa9ceb (.leaf 829) (.leaf 839)))) (.pair 0x5cf8b00af78429d (.pair 0x256db61f (.leaf 853) (.pair 0xb3ba3 (.leaf 857) (.leaf 859))) (.pair 0x27be57c3 (.leaf 863) (.pair 0xbca1d (.leaf 877) (.leaf 881))))) (.pair 0x4f8184524c2c10e41143a135300745 (.pair 0x7aaea27de49124f (.pair 0x2a578f87 (.leaf 883) (.pair 0xc469d (.leaf 887) (.leaf 907))) (.pair 0x2e5bc8f9 (.leaf 911) (.pair 0xd06f7 (.leaf 919) (.leaf 929)))) (.pair 0xa5e789be0bdcc2b (.pair 0x31c4e00f (.leaf 937) (.pair 0xd98f7 (.leaf 941) (.leaf 947))) (.pair 0x3555f625 (.leaf 953) (.pair 0xe53cd (.leaf 967) (.leaf 971)))))) (.pair 0x6af598df3aaa225a0f938180585901efd95add728543ffde043042964d (.pair 0x370d4a30dc7c6a96bdf65cae84ef (.pair 0x366c79245c90d (.pair 0xea787 (.leaf 977) (.leaf 983)) (.pair 0x3b6bc7cb (.leaf 991) (.pair 0xf5995 (.leaf 997) (.leaf 1009)))) (.pair 0x102f4743ff914eeb (.pair 0x3ed19b5b (.leaf 1013) (.pair 0xfe00f (.leaf 1019) (.leaf 1021))) (.pair 0x41f4bfb1 (.leaf 1031) (.pair 0x106087 (.leaf 1033) (.leaf 1039))))) (.pair 0x1f160b4ad00a9581484379d9bf47083 (.pair 0x140d45bb525c35eb (.pair 0x45b8fd8f (.leaf 1049) (.pair 0x1103e7 (.leaf 1051) (.leaf 1061))) (.pair 0x499fcbe5 (.leaf 1063) (.pair 0x11bb13 (.leaf 1069) (.leaf 1087)))) (.pair 0x18cdf977900c91c9 (.pair 0x4df88247 (.leaf 1091) (.pair 0x124bad (.leaf 1093) (.leaf 1097))) (.pair 0x5170c36f (.leaf 1103) (.pair 0x12e6e1 (.leaf 1109) (.leaf 1117)))))))))
-private theorem good_leaf {p : Nat} (h : p.Prime) : (FactorTree.leaf p).valid=true :=
+private theorem good_leaf {p : Nat} (h : p.Prime := by norm_num) : (FactorTree.leaf p).valid=true :=
   decide_eq_true h
 private theorem good_pair {p : Nat} {l r : FactorTree} (hp : p=l.den*r.den)
     (hl : l.valid=true) (hr : r.valid=true) : (FactorTree.pair p l r).valid=true := by simp [FactorTree.valid,hp,hl,hr]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem trialTree_valid : trialTree.valid = true :=
-  (good_pair rfl (good_pair rfl (good_pair rfl (good_pair rfl (good_pair rfl (good_pair rfl (good_pair rfl (good_leaf (p := 17) (by norm_num)) (good_leaf (p := 19) (by norm_num))) (good_pair rfl (good_leaf (p := 23) (by norm_num)) (good_pair rfl (good_leaf (p := 29) (by norm_num)) (good_leaf (p := 31) (by norm_num))))) (good_pair rfl (good_pair rfl (good_leaf (p := 37) (by norm_num)) (good_pair rfl (good_leaf (p := 41) (by norm_num)) (good_leaf (p := 43) (by norm_num)))) (good_pair rfl (good_leaf (p := 47) (by norm_num)) (good_pair rfl (good_leaf (p := 53) (by norm_num)) (good_leaf (p := 59) (by norm_num)))))) (good_pair rfl (good_pair rfl (good_pair rfl (good_leaf (p := 61) (by norm_num)) (good_leaf (p := 67) (by norm_num))) (good_pair rfl (good_leaf (p := 71) (by norm_num)) (good_pair rfl (good_leaf (p := 73) (by norm_num)) (good_leaf (p := 79) (by norm_num))))) (good_pair rfl (good_pair rfl (good_leaf (p := 83) (by norm_num)) (good_pair rfl (good_leaf (p := 89) (by norm_num)) (good_leaf (p := 97) (by norm_num)))) (good_pair rfl (good_leaf (p := 101) (by norm_num)) (good_pair rfl (good_leaf (p := 103) (by norm_num)) (good_leaf (p := 107) (by norm_num))))))) (good_pair rfl (good_pair rfl (good_pair rfl (good_pair rfl (good_leaf (p := 109) (by norm_num)) (good_leaf (p := 113) (by norm_num))) (good_pair rfl (good_leaf (p := 127) (by norm_num)) (good_pair rfl (good_leaf (p := 131) (by norm_num)) (good_leaf (p := 137) (by norm_num))))) (good_pair rfl (good_pair rfl (good_leaf (p := 139) (by norm_num)) (good_pair rfl (good_leaf (p := 149) (by norm_num)) (good_leaf (p := 151) (by norm_num)))) (good_pair rfl (good_leaf (p := 157) (by norm_num)) (good_pair rfl (good_leaf (p := 163) (by norm_num)) (good_leaf (p := 167) (by norm_num)))))) (good_pair rfl (good_pair rfl (good_pair rfl (good_leaf (p := 173) (by norm_num)) (good_pair rfl (good_leaf (p := 179) (by norm_num)) (good_leaf (p := 181) (by norm_num)))) (good_pair rfl (good_leaf (p := 191) (by norm_num)) (good_pair rfl (good_leaf (p := 193) (by norm_num)) (good_leaf (p := 197) (by norm_num))))) (good_pair rfl (good_pair rfl (good_leaf (p := 199) (by norm_num)) (good_pair rfl (good_leaf (p := 211) (by norm_num)) (good_leaf (p := 223) (by norm_num)))) (good_pair rfl (good_leaf (p := 227) (by norm_num)) (good_pair rfl (good_leaf (p := 229) (by norm_num)) (good_leaf (p := 233) (by norm_num)))))))) (good_pair rfl (good_pair rfl (good_pair rfl (good_pair rfl (good_pair rfl (good_leaf (p := 239) (by norm_num)) (good_leaf (p := 241) (by norm_num))) (good_pair rfl (good_leaf (p := 251) (by norm_num)) (good_pair rfl (good_leaf (p := 257) (by norm_num)) (good_leaf (p := 263) (by norm_num))))) (good_pair rfl (good_pair rfl (good_leaf (p := 269) (by norm_num)) (good_pair rfl (good_leaf (p := 271) (by norm_num)) (good_leaf (p := 277) (by norm_num)))) (good_pair rfl (good_leaf (p := 281) (by norm_num)) (good_pair rfl (good_leaf (p := 283) (by norm_num)) (good_leaf (p := 293) (by norm_num)))))) (good_pair rfl (good_pair rfl (good_pair rfl (good_leaf (p := 307) (by norm_num)) (good_leaf (p := 311) (by norm_num))) (good_pair rfl (good_leaf (p := 313) (by norm_num)) (good_pair rfl (good_leaf (p := 317) (by norm_num)) (good_leaf (p := 331) (by norm_num))))) (good_pair rfl (good_pair rfl (good_leaf (p := 337) (by norm_num)) (good_pair rfl (good_leaf (p := 347) (by norm_num)) (good_leaf (p := 349) (by norm_num)))) (good_pair rfl (good_leaf (p := 353) (by norm_num)) (good_pair rfl (good_leaf (p := 359) (by norm_num)) (good_leaf (p := 367) (by norm_num))))))) (good_pair rfl (good_pair rfl (good_pair rfl (good_pair rfl (good_leaf (p := 373) (by norm_num)) (good_leaf (p := 379) (by norm_num))) (good_pair rfl (good_leaf (p := 383) (by norm_num)) (good_pair rfl (good_leaf (p := 389) (by norm_num)) (good_leaf (p := 397) (by norm_num))))) (good_pair rfl (good_pair rfl (good_leaf (p := 401) (by norm_num)) (good_pair rfl (good_leaf (p := 409) (by norm_num)) (good_leaf (p := 419) (by norm_num)))) (good_pair rfl (good_leaf (p := 421) (by norm_num)) (good_pair rfl (good_leaf (p := 431) (by norm_num)) (good_leaf (p := 433) (by norm_num)))))) (good_pair rfl (good_pair rfl (good_pair rfl (good_leaf (p := 439) (by norm_num)) (good_pair rfl (good_leaf (p := 443) (by norm_num)) (good_leaf (p := 449) (by norm_num)))) (good_pair rfl (good_leaf (p := 457) (by norm_num)) (good_pair rfl (good_leaf (p := 461) (by norm_num)) (good_leaf (p := 463) (by norm_num))))) (good_pair rfl (good_pair rfl (good_leaf (p := 467) (by norm_num)) (good_pair rfl (good_leaf (p := 479) (by norm_num)) (good_leaf (p := 487) (by norm_num)))) (good_pair rfl (good_leaf (p := 491) (by norm_num)) (good_pair rfl (good_leaf (p := 499) (by norm_num)) (good_leaf (p := 503) (by norm_num))))))))) (good_pair rfl (good_pair rfl (good_pair rfl (good_pair rfl (good_pair rfl (good_pair rfl (good_leaf (p := 509) (by norm_num)) (good_leaf (p := 521) (by norm_num))) (good_pair rfl (good_leaf (p := 523) (by norm_num)) (good_pair rfl (good_leaf (p := 541) (by norm_num)) (good_leaf (p := 547) (by norm_num))))) (good_pair rfl (good_pair rfl (good_leaf (p := 557) (by norm_num)) (good_pair rfl (good_leaf (p := 563) (by norm_num)) (good_leaf (p := 569) (by norm_num)))) (good_pair rfl (good_leaf (p := 571) (by norm_num)) (good_pair rfl (good_leaf (p := 577) (by norm_num)) (good_leaf (p := 587) (by norm_num)))))) (good_pair rfl (good_pair rfl (good_pair rfl (good_leaf (p := 593) (by norm_num)) (good_leaf (p := 599) (by norm_num))) (good_pair rfl (good_leaf (p := 601) (by norm_num)) (good_pair rfl (good_leaf (p := 607) (by norm_num)) (good_leaf (p := 613) (by norm_num))))) (good_pair rfl (good_pair rfl (good_leaf (p := 617) (by norm_num)) (good_pair rfl (good_leaf (p := 619) (by norm_num)) (good_leaf (p := 631) (by norm_num)))) (good_pair rfl (good_leaf (p := 641) (by norm_num)) (good_pair rfl (good_leaf (p := 643) (by norm_num)) (good_leaf (p := 647) (by norm_num))))))) (good_pair rfl (good_pair rfl (good_pair rfl (good_pair rfl (good_leaf (p := 653) (by norm_num)) (good_leaf (p := 659) (by norm_num))) (good_pair rfl (good_leaf (p := 661) (by norm_num)) (good_pair rfl (good_leaf (p := 673) (by norm_num)) (good_leaf (p := 677) (by norm_num))))) (good_pair rfl (good_pair rfl (good_leaf (p := 683) (by norm_num)) (good_pair rfl (good_leaf (p := 691) (by norm_num)) (good_leaf (p := 701) (by norm_num)))) (good_pair rfl (good_leaf (p := 709) (by norm_num)) (good_pair rfl (good_leaf (p := 719) (by norm_num)) (good_leaf (p := 727) (by norm_num)))))) (good_pair rfl (good_pair rfl (good_pair rfl (good_leaf (p := 733) (by norm_num)) (good_pair rfl (good_leaf (p := 739) (by norm_num)) (good_leaf (p := 743) (by norm_num)))) (good_pair rfl (good_leaf (p := 751) (by norm_num)) (good_pair rfl (good_leaf (p := 757) (by norm_num)) (good_leaf (p := 761) (by norm_num))))) (good_pair rfl (good_pair rfl (good_leaf (p := 769) (by norm_num)) (good_pair rfl (good_leaf (p := 773) (by norm_num)) (good_leaf (p := 787) (by norm_num)))) (good_pair rfl (good_leaf (p := 797) (by norm_num)) (good_pair rfl (good_leaf (p := 809) (by norm_num)) (good_leaf (p := 811) (by norm_num)))))))) (good_pair rfl (good_pair rfl (good_pair rfl (good_pair rfl (good_pair rfl (good_leaf (p := 821) (by norm_num)) (good_leaf (p := 823) (by norm_num))) (good_pair rfl (good_leaf (p := 827) (by norm_num)) (good_pair rfl (good_leaf (p := 829) (by norm_num)) (good_leaf (p := 839) (by norm_num))))) (good_pair rfl (good_pair rfl (good_leaf (p := 853) (by norm_num)) (good_pair rfl (good_leaf (p := 857) (by norm_num)) (good_leaf (p := 859) (by norm_num)))) (good_pair rfl (good_leaf (p := 863) (by norm_num)) (good_pair rfl (good_leaf (p := 877) (by norm_num)) (good_leaf (p := 881) (by norm_num)))))) (good_pair rfl (good_pair rfl (good_pair rfl (good_leaf (p := 883) (by norm_num)) (good_pair rfl (good_leaf (p := 887) (by norm_num)) (good_leaf (p := 907) (by norm_num)))) (good_pair rfl (good_leaf (p := 911) (by norm_num)) (good_pair rfl (good_leaf (p := 919) (by norm_num)) (good_leaf (p := 929) (by norm_num))))) (good_pair rfl (good_pair rfl (good_leaf (p := 937) (by norm_num)) (good_pair rfl (good_leaf (p := 941) (by norm_num)) (good_leaf (p := 947) (by norm_num)))) (good_pair rfl (good_leaf (p := 953) (by norm_num)) (good_pair rfl (good_leaf (p := 967) (by norm_num)) (good_leaf (p := 971) (by norm_num))))))) (good_pair rfl (good_pair rfl (good_pair rfl (good_pair rfl (good_leaf (p := 977) (by norm_num)) (good_leaf (p := 983) (by norm_num))) (good_pair rfl (good_leaf (p := 991) (by norm_num)) (good_pair rfl (good_leaf (p := 997) (by norm_num)) (good_leaf (p := 1009) (by norm_num))))) (good_pair rfl (good_pair rfl (good_leaf (p := 1013) (by norm_num)) (good_pair rfl (good_leaf (p := 1019) (by norm_num)) (good_leaf (p := 1021) (by norm_num)))) (good_pair rfl (good_leaf (p := 1031) (by norm_num)) (good_pair rfl (good_leaf (p := 1033) (by norm_num)) (good_leaf (p := 1039) (by norm_num)))))) (good_pair rfl (good_pair rfl (good_pair rfl (good_leaf (p := 1049) (by norm_num)) (good_pair rfl (good_leaf (p := 1051) (by norm_num)) (good_leaf (p := 1061) (by norm_num)))) (good_pair rfl (good_leaf (p := 1063) (by norm_num)) (good_pair rfl (good_leaf (p := 1069) (by norm_num)) (good_leaf (p := 1087) (by norm_num))))) (good_pair rfl (good_pair rfl (good_leaf (p := 1091) (by norm_num)) (good_pair rfl (good_leaf (p := 1093) (by norm_num)) (good_leaf (p := 1097) (by norm_num)))) (good_pair rfl (good_leaf (p := 1103) (by norm_num)) (good_pair rfl (good_leaf (p := 1109) (by norm_num)) (good_leaf (p := 1117) (by norm_num))))))))))
+  (good_pair rfl (good_pair rfl (good_pair rfl (good_pair rfl (good_pair rfl (good_pair rfl (good_pair rfl (good_leaf (p := 17)) (good_leaf (p := 19))) (good_pair rfl (good_leaf (p := 23)) (good_pair rfl (good_leaf (p := 29)) (good_leaf (p := 31))))) (good_pair rfl (good_pair rfl (good_leaf (p := 37)) (good_pair rfl (good_leaf (p := 41)) (good_leaf (p := 43)))) (good_pair rfl (good_leaf (p := 47)) (good_pair rfl (good_leaf (p := 53)) (good_leaf (p := 59)))))) (good_pair rfl (good_pair rfl (good_pair rfl (good_leaf (p := 61)) (good_leaf (p := 67))) (good_pair rfl (good_leaf (p := 71)) (good_pair rfl (good_leaf (p := 73)) (good_leaf (p := 79))))) (good_pair rfl (good_pair rfl (good_leaf (p := 83)) (good_pair rfl (good_leaf (p := 89)) (good_leaf (p := 97)))) (good_pair rfl (good_leaf (p := 101)) (good_pair rfl (good_leaf (p := 103)) (good_leaf (p := 107))))))) (good_pair rfl (good_pair rfl (good_pair rfl (good_pair rfl (good_leaf (p := 109)) (good_leaf (p := 113))) (good_pair rfl (good_leaf (p := 127)) (good_pair rfl (good_leaf (p := 131)) (good_leaf (p := 137))))) (good_pair rfl (good_pair rfl (good_leaf (p := 139)) (good_pair rfl (good_leaf (p := 149)) (good_leaf (p := 151)))) (good_pair rfl (good_leaf (p := 157)) (good_pair rfl (good_leaf (p := 163)) (good_leaf (p := 167)))))) (good_pair rfl (good_pair rfl (good_pair rfl (good_leaf (p := 173)) (good_pair rfl (good_leaf (p := 179)) (good_leaf (p := 181)))) (good_pair rfl (good_leaf (p := 191)) (good_pair rfl (good_leaf (p := 193)) (good_leaf (p := 197))))) (good_pair rfl (good_pair rfl (good_leaf (p := 199)) (good_pair rfl (good_leaf (p := 211)) (good_leaf (p := 223)))) (good_pair rfl (good_leaf (p := 227)) (good_pair rfl (good_leaf (p := 229)) (good_leaf (p := 233)))))))) (good_pair rfl (good_pair rfl (good_pair rfl (good_pair rfl (good_pair rfl (good_leaf (p := 239)) (good_leaf (p := 241))) (good_pair rfl (good_leaf (p := 251)) (good_pair rfl (good_leaf (p := 257)) (good_leaf (p := 263))))) (good_pair rfl (good_pair rfl (good_leaf (p := 269)) (good_pair rfl (good_leaf (p := 271)) (good_leaf (p := 277)))) (good_pair rfl (good_leaf (p := 281)) (good_pair rfl (good_leaf (p := 283)) (good_leaf (p := 293)))))) (good_pair rfl (good_pair rfl (good_pair rfl (good_leaf (p := 307)) (good_leaf (p := 311))) (good_pair rfl (good_leaf (p := 313)) (good_pair rfl (good_leaf (p := 317)) (good_leaf (p := 331))))) (good_pair rfl (good_pair rfl (good_leaf (p := 337)) (good_pair rfl (good_leaf (p := 347)) (good_leaf (p := 349)))) (good_pair rfl (good_leaf (p := 353)) (good_pair rfl (good_leaf (p := 359)) (good_leaf (p := 367))))))) (good_pair rfl (good_pair rfl (good_pair rfl (good_pair rfl (good_leaf (p := 373)) (good_leaf (p := 379))) (good_pair rfl (good_leaf (p := 383)) (good_pair rfl (good_leaf (p := 389)) (good_leaf (p := 397))))) (good_pair rfl (good_pair rfl (good_leaf (p := 401)) (good_pair rfl (good_leaf (p := 409)) (good_leaf (p := 419)))) (good_pair rfl (good_leaf (p := 421)) (good_pair rfl (good_leaf (p := 431)) (good_leaf (p := 433)))))) (good_pair rfl (good_pair rfl (good_pair rfl (good_leaf (p := 439)) (good_pair rfl (good_leaf (p := 443)) (good_leaf (p := 449)))) (good_pair rfl (good_leaf (p := 457)) (good_pair rfl (good_leaf (p := 461)) (good_leaf (p := 463))))) (good_pair rfl (good_pair rfl (good_leaf (p := 467)) (good_pair rfl (good_leaf (p := 479)) (good_leaf (p := 487)))) (good_pair rfl (good_leaf (p := 491)) (good_pair rfl (good_leaf (p := 499)) (good_leaf (p := 503))))))))) (good_pair rfl (good_pair rfl (good_pair rfl (good_pair rfl (good_pair rfl (good_pair rfl (good_leaf (p := 509)) (good_leaf (p := 521))) (good_pair rfl (good_leaf (p := 523)) (good_pair rfl (good_leaf (p := 541)) (good_leaf (p := 547))))) (good_pair rfl (good_pair rfl (good_leaf (p := 557)) (good_pair rfl (good_leaf (p := 563)) (good_leaf (p := 569)))) (good_pair rfl (good_leaf (p := 571)) (good_pair rfl (good_leaf (p := 577)) (good_leaf (p := 587)))))) (good_pair rfl (good_pair rfl (good_pair rfl (good_leaf (p := 593)) (good_leaf (p := 599))) (good_pair rfl (good_leaf (p := 601)) (good_pair rfl (good_leaf (p := 607)) (good_leaf (p := 613))))) (good_pair rfl (good_pair rfl (good_leaf (p := 617)) (good_pair rfl (good_leaf (p := 619)) (good_leaf (p := 631)))) (good_pair rfl (good_leaf (p := 641)) (good_pair rfl (good_leaf (p := 643)) (good_leaf (p := 647))))))) (good_pair rfl (good_pair rfl (good_pair rfl (good_pair rfl (good_leaf (p := 653)) (good_leaf (p := 659))) (good_pair rfl (good_leaf (p := 661)) (good_pair rfl (good_leaf (p := 673)) (good_leaf (p := 677))))) (good_pair rfl (good_pair rfl (good_leaf (p := 683)) (good_pair rfl (good_leaf (p := 691)) (good_leaf (p := 701)))) (good_pair rfl (good_leaf (p := 709)) (good_pair rfl (good_leaf (p := 719)) (good_leaf (p := 727)))))) (good_pair rfl (good_pair rfl (good_pair rfl (good_leaf (p := 733)) (good_pair rfl (good_leaf (p := 739)) (good_leaf (p := 743)))) (good_pair rfl (good_leaf (p := 751)) (good_pair rfl (good_leaf (p := 757)) (good_leaf (p := 761))))) (good_pair rfl (good_pair rfl (good_leaf (p := 769)) (good_pair rfl (good_leaf (p := 773)) (good_leaf (p := 787)))) (good_pair rfl (good_leaf (p := 797)) (good_pair rfl (good_leaf (p := 809)) (good_leaf (p := 811)))))))) (good_pair rfl (good_pair rfl (good_pair rfl (good_pair rfl (good_pair rfl (good_leaf (p := 821)) (good_leaf (p := 823))) (good_pair rfl (good_leaf (p := 827)) (good_pair rfl (good_leaf (p := 829)) (good_leaf (p := 839))))) (good_pair rfl (good_pair rfl (good_leaf (p := 853)) (good_pair rfl (good_leaf (p := 857)) (good_leaf (p := 859)))) (good_pair rfl (good_leaf (p := 863)) (good_pair rfl (good_leaf (p := 877)) (good_leaf (p := 881)))))) (good_pair rfl (good_pair rfl (good_pair rfl (good_leaf (p := 883)) (good_pair rfl (good_leaf (p := 887)) (good_leaf (p := 907)))) (good_pair rfl (good_leaf (p := 911)) (good_pair rfl (good_leaf (p := 919)) (good_leaf (p := 929))))) (good_pair rfl (good_pair rfl (good_leaf (p := 937)) (good_pair rfl (good_leaf (p := 941)) (good_leaf (p := 947)))) (good_pair rfl (good_leaf (p := 953)) (good_pair rfl (good_leaf (p := 967)) (good_leaf (p := 971))))))) (good_pair rfl (good_pair rfl (good_pair rfl (good_pair rfl (good_leaf (p := 977)) (good_leaf (p := 983))) (good_pair rfl (good_leaf (p := 991)) (good_pair rfl (good_leaf (p := 997)) (good_leaf (p := 1009))))) (good_pair rfl (good_pair rfl (good_leaf (p := 1013)) (good_pair rfl (good_leaf (p := 1019)) (good_leaf (p := 1021)))) (good_pair rfl (good_leaf (p := 1031)) (good_pair rfl (good_leaf (p := 1033)) (good_leaf (p := 1039)))))) (good_pair rfl (good_pair rfl (good_pair rfl (good_leaf (p := 1049)) (good_pair rfl (good_leaf (p := 1051)) (good_leaf (p := 1061)))) (good_pair rfl (good_leaf (p := 1063)) (good_pair rfl (good_leaf (p := 1069)) (good_leaf (p := 1087))))) (good_pair rfl (good_pair rfl (good_leaf (p := 1091)) (good_pair rfl (good_leaf (p := 1093)) (good_leaf (p := 1097)))) (good_pair rfl (good_leaf (p := 1103)) (good_pair rfl (good_leaf (p := 1109)) (good_leaf (p := 1117))))))))))
 def trialDen : Nat := 0xc8ce0e2635e9d6900c39bcff53a0b91a49f291aa80f6e276bddb0e9e84277e3f5af3ffe908f95f81ecf4d75019af36058a322268537db84700c666d64c51cb8df0335fe411bd2db770ad80464a5f9a703b1ee62490686cf7f2a2f331f35d61f4ccdc0188a123654a4bddd01d72689d36117cc1846393f319918e57655e61b7f476de9aff5385911db0884bff292f10092af1afa8b80c74ae9ea8b128ed3e8378ac4c607d3b3594a0c4a37bf14e091f07c5f255968e867920fbd2af551d1f57c7d182d
 theorem trialTree_den : trialTree.den = trialDen := rfl
 theorem smallFactor_eq (n : Nat) : smallFactor n = if n%2 = 0 then 2 else if n%3 = 0 then 3 else if n%5 = 0 then 5 else if n%7 = 0 then 7 else if n%11 = 0 then 11 else if n%13 = 0 then 13 else if Nat.gcd n trialDen = 1 then n else trialTree.pick n := by rfl
@@ -2812,8 +2787,6 @@ private def covered (q : Nat) : Bool :=
     trialDen % q == 0 ||
     (List.range 35).any (fun k => 2 ≤ k && k < q && q%k == 0)
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 private theorem all_covered : (List.range 1122).all covered = true := by decide +kernel
 
 theorem trial_covers : ∀ q ∈ Finset.range 1122,
@@ -3019,12 +2992,6 @@ def step (s : State) : Option State := do
   if z=0 || (z==s.ix+1) != special (s.ix+1) then none else
     some ⟨s.ix+1,z,replace s.caps (z/p) p⟩
 
-def run : Nat → State → Option State
-  | 0, s => some s
-  | k+1, s => match step s with
-    | none => none
-    | some t => run k t
-
 end A430.Check
 
 /- Front430 -/
@@ -3131,12 +3098,6 @@ def stepW (s : State) (idx : Nat) : Option State := do
       (z==s.ix+1) != special (s.ix+1) || !clearAll s.caps d z then none else
     some ⟨s.ix+1,z,replace s.caps (z/p) p⟩
 
-def runW : Nat → Nat → State → Option State
-  | 0,_,s => some s
-  | k+1,pack,s => match stepW s (pack%8) with
-    | none => none
-    | some t => runW k (pack/8) t
-
 end A430.Check
 
 /- Pack -/
@@ -3153,7 +3114,7 @@ def runV : Nat → Nat → State → Option State
 def Reach (s t : State) : Prop :=
   ∀ (P : State → Prop), (∀ s i t, stepW s i = some t → P s → P t) → P s → P t
 
-theorem reach_run {k code : Nat} {s t : State} (h : runV k code s=some t) :
+theorem reach_run {k code : Nat} {s t : State} (h : runV k code s=some t := by decide +kernel) :
     Reach s t := by
   induction k generalizing code s with
   | zero =>
@@ -3371,203 +3332,71 @@ end A430.Check
 
 /- Packed2To16384 -/
 namespace A430.Check
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def st2 : State := ⟨2,2,⟨1,0,0,0,0,0,0,0⟩⟩
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def st514 : State := ⟨514,717,⟨358,239,85,19,0,0,0,0⟩⟩
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def st1026 : State := ⟨1026,1430,⟨715,475,175,43,1,0,0,0⟩⟩
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def st1538 : State := ⟨1538,2142,⟨1071,713,265,71,1,0,0,0⟩⟩
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def st2050 : State := ⟨2050,2858,⟨1429,951,355,89,1,0,0,0⟩⟩
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def st2562 : State := ⟨2562,3561,⟨1786,1187,443,113,11,0,0,0⟩⟩
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def st3074 : State := ⟨3074,4281,⟨2142,1427,529,137,11,1,0,0⟩⟩
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def st3586 : State := ⟨3586,4998,⟨2499,1665,619,161,11,1,0,0⟩⟩
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def st4098 : State := ⟨4098,5709,⟨2854,1903,709,187,13,1,0,0⟩⟩
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def st4610 : State := ⟨4610,6424,⟨3212,2141,797,209,13,1,0,0⟩⟩
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def st5122 : State := ⟨5122,7140,⟨3570,2379,883,229,13,1,0,0⟩⟩
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def st5634 : State := ⟨5634,7852,⟨3926,2617,973,253,17,1,0,0⟩⟩
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def st6146 : State := ⟨6146,8566,⟨4283,2853,1061,283,17,1,0,0⟩⟩
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def st6658 : State := ⟨6658,2149,⟨4640,3091,1147,307,19,1,0,0⟩⟩
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def st7170 : State := ⟨7170,9994,⟨4997,3329,1237,329,19,1,0,0⟩⟩
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def st7682 : State := ⟨7682,10708,⟨5354,3565,1327,353,19,1,0,0⟩⟩
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def st8194 : State := ⟨8194,11420,⟨5710,3803,1421,373,23,1,0,0⟩⟩
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def st8706 : State := ⟨8706,12134,⟨6067,4043,1505,401,23,1,0,0⟩⟩
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def st9218 : State := ⟨9218,12848,⟨6424,4281,1591,421,23,13,0,0⟩⟩
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def st9730 : State := ⟨9730,13558,⟨6779,4519,1685,443,29,13,0,0⟩⟩
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def st10242 : State := ⟨10242,14271,⟨7136,4757,1771,469,29,13,0,0⟩⟩
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def st10754 : State := ⟨10754,14985,⟨7494,4995,1859,493,29,13,0,0⟩⟩
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def st11266 : State := ⟨11266,15702,⟨7851,5231,1949,517,31,13,0,0⟩⟩
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def st11778 : State := ⟨11778,16413,⟨8206,5471,2041,539,31,13,0,0⟩⟩
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def st12290 : State := ⟨12290,17126,⟨8563,5707,2131,563,31,13,0,0⟩⟩
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def st12802 : State := ⟨12802,11105,⟨8920,5945,2221,583,37,13,0,0⟩⟩
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def st13314 : State := ⟨13314,18554,⟨9277,6183,2309,611,37,13,0,0⟩⟩
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def st13826 : State := ⟨13826,19263,⟨9633,6421,2399,637,37,13,0,0⟩⟩
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def st14338 : State := ⟨14338,19980,⟨9990,6657,2491,653,41,13,0,0⟩⟩
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def st14850 : State := ⟨14850,12925,⟨10344,6895,2585,679,41,17,0,0⟩⟩
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def st15362 : State := ⟨15362,21402,⟨10701,7133,2675,703,41,17,0,0⟩⟩
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def st15874 : State := ⟨15874,22116,⟨11058,7371,2761,727,43,17,0,0⟩⟩
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def st16384 : State := ⟨16384,22827,⟨11414,7609,2849,749,43,17,0,0⟩⟩
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-theorem ck514 : Reach st2 st514 := reach_run (k:=512) (code:=0x1411c41162082423098a0848c404444620938d046208882312118828c2111016208e282314045a08c14410462084829310638822c41050462088813120a20a30445c4118826442462082823109090d18828e202c4111046282) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-theorem ck1026 : Reach st514 st1026 := reach_run (k:=512) (code:=0x23141011189034414608a3882310444118a022423102c88231051c2146202208b1041411990444118828e20a31021a428d8823c411620220a304471085882220a31041a09310414099208e28231302208b104441188223a04c) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-theorem ck1538 : Reach st1026 st1538 := reach_run (k:=512) (code:=0x41162823898462088828c4044126341050462823880b110441462042823104441a310d238508c4104846208886462088822c411c50462084424c40841162088a0c6209388231404411920d1890562088848c411c904e610888) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-theorem ck2050 : Reach st1538 st2050 := reach_run (k:=512) (code:=0x4421a3120441462082828c41338824c4045046208240b10442146208e20930a2314119208c4118a0222346214c71016208881314105046208240b104724119a40450460888823141118231211c4146208222310484118842) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-theorem ck2562 : Reach st2050 st2562 := reach_run (k:=512) (code:=0x118c10484620a38828c4046824c410484620888231111c44462121085882234118a0228231047105188c444246202208b10414118508e208c481104588645e208c21090462823934118822208c424104588388822c111c50462) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-theorem ck3074 : Reach st2562 st3074 := reach_run (k:=512) (code:=0x8231404444608a084c620888231411c411620824131051f1091880882664822e204c4111046243410464822208c412710462809208c2111046208d045188238824c4320a08cc848204c48110458813ae208c2111211880b290) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-theorem ck3586 : Reach st3074 st3586 := reach_run (k:=512) (code:=0x41211882221346202b882310444118822202c441105188299c4058d0414118a0820a310444c231111c411890220931046212310444118848e231462088828c414104634045046204e240b10444118822208b104110593411c) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-theorem ck4098 : Reach st3586 st4098 := reach_run (k:=512) (code:=0x48471051886444098824c681314044126208e4823104441458830412620828230851c41a312044119208880b10444146208e2823084121a3105041462022093084714118821282310478823ac1104816208e44231404c822c46) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-theorem ck4610 : Reach st4098 st4610 := reach_run (k:=512) (code:=0x12310468828c4044119208e280b1044411890220a3084688231045c44462025208c608242310444146208e208b10214119208208c4b02122310472411882234118a022223104121188e28e208c4411051882234058822208c) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-theorem ck5122 : Reach st4610 st5122 := reach_run (k:=512) (code:=0x1118a310471211b10444118908282308412058828e2189884220931041411883444116204e208b10444058824088c44110458234712118822208c444624266208280b1045c411884510518828202c411104628238824c4104) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-theorem ck5634 : Reach st5122 st5634 := reach_run (k:=512) (code:=0x42220a310410498820a08c411c9045880882d18222c4118822208c5047328231041051882120a3101084652c11c411882231098902208c84444118d049c4118a02482314104e05882220a3104710498d06828231411e204c48) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-theorem ck6146 : Reach st5634 st6146 := reach_run (k:=512) (code:=0x2310444118824e208c50110918810908c462211231051c411882134118508208c48110518828e208c41110462223883458820848c42471051883110498820a04c41110746240b8822c4111046209910458808a08c411c4868c) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-theorem ck6658 : Reach st6146 st6658 := reach_run (k:=512) (code:=0x710918808822b10478823104441189035c4146208242310484118a022423104711118822204c50108458820a08cca08e208c4811049884d04118822208c50171411990412058828c4146202341262847141188220a23130822) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-theorem ck7170 : Reach st6658 st7170 := reach_run (k:=512) (code:=0x10504620848231405c9046108898162220428c40441260d11c5046208882312118822c41110518823881316808a08c2860908c41110c8c904710498810a08c41d104462408888c411c4458c21110462120a08c41a0908c414) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-theorem ck7682 : Reach st7170 st7682 := reach_run (k:=512) (code:=0xc411c21262042423141041a311044146208e2123104ca208c404411920824131051c411882220931046280b10445046208dc4468c411104620888231404e4116208e24231044411ac41041192048823141271823120441462) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-theorem ck8194 : Reach st7682 st8194 := reach_run (k:=512) (code:=0x2c44410462208848b18238908c41110462123c6a0998820a08c411710462408823241410162088d046c502714118420905623111046210a208c11171046208882312104146218910162093882314049a08c5046208c411105) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-theorem ck8706 : Reach st8194 st8706 := reach_run (k:=512) (code:=0x1104588238a08c41a2204b1011111882888318824e208c50114118820908c41110262423884998820882c4119208c481a20a31051c4118822208e2810848c41110162234710462208822c41050466411104624238428c4111) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-theorem ck9218 : Reach st8706 st9218 := reach_run (k:=512) (code:=0x20884231411994118820908c41471046b10111118822208c211104624238828c1111046341110462808428c40971308c41090518820824c74105016208e4823120a23146208be204c41108458d04714118220908c414044624) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-theorem ck9730 : Reach st9218 st9730 := reach_run (k:=512) (code:=0x1192082d04628238823120441190990502620882231411c504620888231111e208c9062209310471405882220d1890820a310424118834a71046c4045046208240d62088828c411c4126208c42462220a08c4044146208b880b) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-theorem ck10242 : Reach st9730 st10242 := reach_run (k:=512) (code:=0x1710462809208c4084416208d104621238824c4105046208882312044146208e690462088828c41050458c10484620a38828c4043a126208c48462088812c4c23846458822208c4120d08c501104988238848c411104628088) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-theorem ck10754 : Reach st10242 st10754 := reach_run (k:=512) (code:=0x208280b10444118908e2311620822231049882314044119088e240b08444328c41041262082823268238508c404411608a220e310444118848e208b046824231050409888220a998864710462088823120441462088823104) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-theorem ck11266 : Reach st10754 st11266 := reach_run (k:=512) (code:=0x2310471045881090d1882220a3101104988238a08c4111411880888d18820908c4127104622098a118823c42462088848c411c444620888231410582312044146208e240b1a0828231404904620824230845c4146202231163) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-theorem ck11778 : Reach st11266 st11778 := reach_run (k:=512) (code:=0x504648231046498110518828e208c41110462820a6118820842c4628e088c4811045882234118822208c4417104988720a08c4121046210883464a08e208c4111051920c6209308214118a08e088c48110518848202c413288) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-theorem ck12290 : Reach st11778 st12290 := reach_run (k:=512) (code:=0x8a08c41b4712118822112310410498822208c50470846240d10458828c4118d0441098a08e48230844411882e810a3101104988238908cc822208c4828828c4106888c414710262108822c410484620888231109c6822c410) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-theorem ck12802 : Reach st12290 st12802 := reach_run (k:=512) (code:=0x18a088c11888820a310444058424e208c5012411821226098822208b101710498d0414058848208c484460a31091c411842288231a08f10458820908c412710c8b10110498820a08c411109188238828c410a418c410904628) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-theorem ck13314 : Reach st12802 st13314 := reach_run (k:=512) (code:=0x3458822202c424708458808824c4104446208823462423882324104251882984118808a08c411c487462088228c4044126208c502648238822c4044468c40a101620888231409c504620824231046444d1880a208c411c484) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-theorem ck13826 : Reach st13314 st13826 := reach_run (k:=512) (code:=0x4e208c481104588c444118821208c9047141193041211b1048411882234116208e2823104441189c48c444620488231049c6823140450462042423118888231411c904620828231044411890210a310ca3880b10424118a082) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-theorem ck14338 : Reach st13826 st14338 := reach_run (k:=512) (code:=0x2312118822208b104710462820a08c4d08282310111118828e20c58822208c5011049883412118824e21231014413310414118821208c4868e208c90444118824f08462809208c14471046208d10518820824c21050466c82) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-theorem ck14850 : Reach st14338 st14850 := reach_run (k:=512) (code:=0x31085c41461082834610902231404c508c411c4846208884d18813e208b1024411948238e04c48110458821208c6822208c50471111882226058822088c441104988238848c411104621204c51882220531051c4118d046208b1) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-theorem ck15362 : Reach st14850 st15362 := reach_run (k:=512) (code:=0x44610a082310851046208e2d0462088823120c8828c4312208c4127101622088748c50410462088822c90638424c410504628231068c48110458428e208c41110462420822c4104868c414710462208824c4118a08c411104) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-theorem ck15874 : Reach st15362 st15874 := reach_run (k:=512) (code:=0x8828c21471046208882310919208c4105046208e690518808824c410501610844231211c4146088d1046208a208c404a4118c11c48462088414c4044116341050464823822324c08888c41478823104468231205c50462082) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-theorem ck16384 : Reach st15874 st16384 := reach_run (k:=510) (code:=0x82220a310110458d0414118822e208c481118a310410918822208c4744710518820848c41110c8c4862209304471409843445046202208c90444118824e208c5011045883411118822208c48471113310444118828208c48) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
+theorem ck514 : Reach st2 st514 := reach_run (k:=512) (code:=0x1411c41162082423098a0848c404444620938d046208882312118828c2111016208e282314045a08c14410462084829310638822c41050462088813120a20a30445c4118826442462082823109090d18828e202c4111046282)
+theorem ck1026 : Reach st514 st1026 := reach_run (k:=512) (code:=0x23141011189034414608a3882310444118a022423102c88231051c2146202208b1041411990444118828e20a31021a428d8823c411620220a304471085882220a31041a09310414099208e28231302208b104441188223a04c)
+theorem ck1538 : Reach st1026 st1538 := reach_run (k:=512) (code:=0x41162823898462088828c4044126341050462823880b110441462042823104441a310d238508c4104846208886462088822c411c50462084424c40841162088a0c6209388231404411920d1890562088848c411c904e610888)
+theorem ck2050 : Reach st1538 st2050 := reach_run (k:=512) (code:=0x4421a3120441462082828c41338824c4045046208240b10442146208e20930a2314119208c4118a0222346214c71016208881314105046208240b104724119a40450460888823141118231211c4146208222310484118842)
+theorem ck2562 : Reach st2050 st2562 := reach_run (k:=512) (code:=0x118c10484620a38828c4046824c410484620888231111c44462121085882234118a0228231047105188c444246202208b10414118508e208c481104588645e208c21090462823934118822208c424104588388822c111c50462)
+theorem ck3074 : Reach st2562 st3074 := reach_run (k:=512) (code:=0x8231404444608a084c620888231411c411620824131051f1091880882664822e204c4111046243410464822208c412710462809208c2111046208d045188238824c4320a08cc848204c48110458813ae208c2111211880b290)
+theorem ck3586 : Reach st3074 st3586 := reach_run (k:=512) (code:=0x41211882221346202b882310444118822202c441105188299c4058d0414118a0820a310444c231111c411890220931046212310444118848e231462088828c414104634045046204e240b10444118822208b104110593411c)
+theorem ck4098 : Reach st3586 st4098 := reach_run (k:=512) (code:=0x48471051886444098824c681314044126208e4823104441458830412620828230851c41a312044119208880b10444146208e2823084121a3105041462022093084714118821282310478823ac1104816208e44231404c822c46)
+theorem ck4610 : Reach st4098 st4610 := reach_run (k:=512) (code:=0x12310468828c4044119208e280b1044411890220a3084688231045c44462025208c608242310444146208e208b10214119208208c4b02122310472411882234118a022223104121188e28e208c4411051882234058822208c)
+theorem ck5122 : Reach st4610 st5122 := reach_run (k:=512) (code:=0x1118a310471211b10444118908282308412058828e2189884220931041411883444116204e208b10444058824088c44110458234712118822208c444624266208280b1045c411884510518828202c411104628238824c4104)
+theorem ck5634 : Reach st5122 st5634 := reach_run (k:=512) (code:=0x42220a310410498820a08c411c9045880882d18222c4118822208c5047328231041051882120a3101084652c11c411882231098902208c84444118d049c4118a02482314104e05882220a3104710498d06828231411e204c48)
+theorem ck6146 : Reach st5634 st6146 := reach_run (k:=512) (code:=0x2310444118824e208c50110918810908c462211231051c411882134118508208c48110518828e208c41110462223883458820848c42471051883110498820a04c41110746240b8822c4111046209910458808a08c411c4868c)
+theorem ck6658 : Reach st6146 st6658 := reach_run (k:=512) (code:=0x710918808822b10478823104441189035c4146208242310484118a022423104711118822204c50108458820a08cca08e208c4811049884d04118822208c50171411990412058828c4146202341262847141188220a23130822)
+theorem ck7170 : Reach st6658 st7170 := reach_run (k:=512) (code:=0x10504620848231405c9046108898162220428c40441260d11c5046208882312118822c41110518823881316808a08c2860908c41110c8c904710498810a08c41d104462408888c411c4458c21110462120a08c41a0908c414)
+theorem ck7682 : Reach st7170 st7682 := reach_run (k:=512) (code:=0xc411c21262042423141041a311044146208e2123104ca208c404411920824131051c411882220931046280b10445046208dc4468c411104620888231404e4116208e24231044411ac41041192048823141271823120441462)
+theorem ck8194 : Reach st7682 st8194 := reach_run (k:=512) (code:=0x2c44410462208848b18238908c41110462123c6a0998820a08c411710462408823241410162088d046c502714118420905623111046210a208c11171046208882312104146218910162093882314049a08c5046208c411105)
+theorem ck8706 : Reach st8194 st8706 := reach_run (k:=512) (code:=0x1104588238a08c41a2204b1011111882888318824e208c50114118820908c41110262423884998820882c4119208c481a20a31051c4118822208e2810848c41110162234710462208822c41050466411104624238428c4111)
+theorem ck9218 : Reach st8706 st9218 := reach_run (k:=512) (code:=0x20884231411994118820908c41471046b10111118822208c211104624238828c1111046341110462808428c40971308c41090518820824c74105016208e4823120a23146208be204c41108458d04714118220908c414044624)
+theorem ck9730 : Reach st9218 st9730 := reach_run (k:=512) (code:=0x1192082d04628238823120441190990502620882231411c504620888231111e208c9062209310471405882220d1890820a310424118834a71046c4045046208240d62088828c411c4126208c42462220a08c4044146208b880b)
+theorem ck10242 : Reach st9730 st10242 := reach_run (k:=512) (code:=0x1710462809208c4084416208d104621238824c4105046208882312044146208e690462088828c41050458c10484620a38828c4043a126208c48462088812c4c23846458822208c4120d08c501104988238848c411104628088)
+theorem ck10754 : Reach st10242 st10754 := reach_run (k:=512) (code:=0x208280b10444118908e2311620822231049882314044119088e240b08444328c41041262082823268238508c404411608a220e310444118848e208b046824231050409888220a998864710462088823120441462088823104)
+theorem ck11266 : Reach st10754 st11266 := reach_run (k:=512) (code:=0x2310471045881090d1882220a3101104988238a08c4111411880888d18820908c4127104622098a118823c42462088848c411c444620888231410582312044146208e240b1a0828231404904620824230845c4146202231163)
+theorem ck11778 : Reach st11266 st11778 := reach_run (k:=512) (code:=0x504648231046498110518828e208c41110462820a6118820842c4628e088c4811045882234118822208c4417104988720a08c4121046210883464a08e208c4111051920c6209308214118a08e088c48110518848202c413288)
+theorem ck12290 : Reach st11778 st12290 := reach_run (k:=512) (code:=0x8a08c41b4712118822112310410498822208c50470846240d10458828c4118d0441098a08e48230844411882e810a3101104988238908cc822208c4828828c4106888c414710262108822c410484620888231109c6822c410)
+theorem ck12802 : Reach st12290 st12802 := reach_run (k:=512) (code:=0x18a088c11888820a310444058424e208c5012411821226098822208b101710498d0414058848208c484460a31091c411842288231a08f10458820908c412710c8b10110498820a08c411109188238828c410a418c410904628)
+theorem ck13314 : Reach st12802 st13314 := reach_run (k:=512) (code:=0x3458822202c424708458808824c4104446208823462423882324104251882984118808a08c411c487462088228c4044126208c502648238822c4044468c40a101620888231409c504620824231046444d1880a208c411c484)
+theorem ck13826 : Reach st13314 st13826 := reach_run (k:=512) (code:=0x4e208c481104588c444118821208c9047141193041211b1048411882234116208e2823104441189c48c444620488231049c6823140450462042423118888231411c904620828231044411890210a310ca3880b10424118a082)
+theorem ck14338 : Reach st13826 st14338 := reach_run (k:=512) (code:=0x2312118822208b104710462820a08c4d08282310111118828e20c58822208c5011049883412118824e21231014413310414118821208c4868e208c90444118824f08462809208c14471046208d10518820824c21050466c82)
+theorem ck14850 : Reach st14338 st14850 := reach_run (k:=512) (code:=0x31085c41461082834610902231404c508c411c4846208884d18813e208b1024411948238e04c48110458821208c6822208c50471111882226058822088c441104988238848c411104621204c51882220531051c4118d046208b1)
+theorem ck15362 : Reach st14850 st15362 := reach_run (k:=512) (code:=0x44610a082310851046208e2d0462088823120c8828c4312208c4127101622088748c50410462088822c90638424c410504628231068c48110458428e208c41110462420822c4104868c414710462208824c4118a08c411104)
+theorem ck15874 : Reach st15362 st15874 := reach_run (k:=512) (code:=0x8828c21471046208882310919208c4105046208e690518808824c410501610844231211c4146088d1046208a208c404a4118c11c48462088414c4044116341050464823822324c08888c41478823104468231205c50462082)
+theorem ck16384 : Reach st15874 st16384 := reach_run (k:=510) (code:=0x82220a310110458d0414118822e208c481118a310410918822208c4744710518820848c41110c8c4862209304471409843445046202208c90444118824e208c5011045883411118822208c48471113310444118828208c48)
 theorem replay : Reach st2 st16384 := (Reach.trans (Reach.trans (Reach.trans (Reach.trans (Reach.trans ck514 ck1026) (Reach.trans ck1538 ck2050)) (Reach.trans (Reach.trans ck2562 ck3074) (Reach.trans ck3586 ck4098))) (Reach.trans (Reach.trans (Reach.trans ck4610 ck5122) (Reach.trans ck5634 ck6146)) (Reach.trans (Reach.trans ck6658 ck7170) (Reach.trans ck7682 ck8194)))) (Reach.trans (Reach.trans (Reach.trans (Reach.trans ck8706 ck9218) (Reach.trans ck9730 ck10242)) (Reach.trans (Reach.trans ck10754 ck11266) (Reach.trans ck11778 ck12290))) (Reach.trans (Reach.trans (Reach.trans ck12802 ck13314) (Reach.trans ck13826 ck14338)) (Reach.trans (Reach.trans ck14850 ck15362) (Reach.trans ck15874 ck16384)))))
 end A430.Check
 
@@ -3594,9 +3423,9 @@ open Finset Check
 private theorem anchorMatches : Matches st16384 :=
   replay Matches (fun _ _ _ h hm => checked_progress hm h) initial_match
 
-private theorem anchor_front {p v : Nat} (hp : p ∈ primes)
-    (hval : seek st16384.caps p 20 (cap st16384.caps p+1)=v)
-    (hv : 0 < v) : front seq 16384 p=v := by
+private theorem anchor_front {p v : Nat} (hp : p ∈ primes := by decide)
+    (hval : seek st16384.caps p 20 (cap st16384.caps p+1)=v := by decide +kernel)
+    (hv : 0 < v := by decide) : front seq 16384 p=v := by
   have eq := least_multiple st16384.caps hp (by omega : seek st16384.caps p 20 (cap st16384.caps p+1) ≠ 0)
   rw [hval] at eq
   apply (front_spec seq 16384 (prime_ok hp).pos).unique
@@ -3611,11 +3440,11 @@ private theorem anchor_front {p v : Nat} (hp : p ∈ primes)
     exact eq.2 ⟨hw.1,Bool.eq_false_iff.mpr (fun hu => hw.2.2 ((mem w hw.1).mp hu)),hw.2.1⟩
 
 theorem anchor_front2 : front seq 16384 2=22830 :=
-  anchor_front (by decide) (by decide +kernel) (by decide)
+  anchor_front
 theorem anchor_front3 : front seq 16384 3=22830 :=
-  anchor_front (by decide) (by decide +kernel) (by decide)
+  anchor_front
 theorem anchor_front7 : front seq 16384 7=5257 :=
-  anchor_front (by decide) (by decide +kernel) (by decide)
+  anchor_front
 
 theorem anchor_peak : peak seq 16384 < front seq 16384 2 := by
   obtain ⟨i,hi,he⟩ := peak_attained (f:=seq) (by decide : 0<16384)
